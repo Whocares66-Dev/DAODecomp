@@ -173,10 +173,9 @@ void EffectList::CollectMatchingEffects(void *out, int type, unsigned char inclu
 
 // From src/Game/0x00A64A80_EffectList_CollectEffectsMatchingPattern.cpp
 // FUNCTION: 0x00A64A80
-void EffectList::CollectEffectsMatchingPattern(void *out, EffectMatcherVector *patternArg)
+void EffectList::CollectEffectsMatchingPattern(ECBase::ECDynArray<CGameEffect *> *outEffects,
+                                               EffectMatcherVector *pattern)
 {
-    std::vector<CGameEffect *> *outEffects = static_cast<std::vector<CGameEffect *> *>(out);
-    EffectMatcherVector *pattern = patternArg;
     for (unsigned int i = 0; i < effects.size(); ++i)
     {
         CGameEffect **elem = effects.GetOrDefault(i);
@@ -279,7 +278,8 @@ void EffectsHolder::CollectMatchingEffects(void *outEffects, int type, int creat
 
 // From src/Game/0x00A64D80_EffectsHolder_CollectEffects.cpp
 // FUNCTION: 0x00A64D80
-void EffectsHolder::CollectEffects(void *pattern, EffectMatcherVector *matchers, bool includeAll)
+void EffectsHolder::CollectEffects(ECBase::ECDynArray<CGameEffect *> *outEffects, EffectMatcherVector *matchers,
+                                   bool includeAll)
 {
     EffectList *list = GetEffectList();
     if (list != 0)
@@ -300,24 +300,9 @@ void EffectsHolder::CollectEffects(void *pattern, EffectMatcherVector *matchers,
             r.flag = false;
             matchers->push_back(r);
         }
-        list->CollectEffectsMatchingPattern(pattern, matchers);
+        list->CollectEffectsMatchingPattern(outEffects, matchers);
     }
 }
-
-namespace
-{
-struct InvalidEffectPattern
-{
-    EffectMatcherVector matchers;
-    __forceinline InvalidEffectPattern(EffectMatcher &rule) : matchers(0)
-    {
-        rule.fn = &EffectMatcherVector::InvalidWordIs;
-        rule.arg = 1;
-        rule.flag = false;
-        matchers.push_back(rule);
-    }
-};
-} // namespace
 
 // FUNCTION: 0x00A64E20
 void EffectList::WriteToSave(Gff4::BlockRef *saveStruct)
@@ -332,8 +317,8 @@ void EffectList::WriteToSave(Gff4::BlockRef *saveStruct)
     ECBase::ECDynArray<CGameEffect *> invalidEffects;
     {
         EffectMatcher invalid;
-        InvalidEffectPattern pattern(invalid);
-        CollectEffectsMatchingPattern(&invalidEffects, &pattern.matchers);
+        EffectMatcherVector pattern(invalid, &EffectMatcherVector::InvalidWordIs, 1, false);
+        CollectEffectsMatchingPattern(&invalidEffects, &pattern);
     }
 
     list.ResizeList(total - invalidEffects.size());
@@ -358,7 +343,7 @@ CGameEffect *EffectList::GetTopAnimationEffect()
 
 // From src/Game/0x00A64FA0_EffectsHolder_GetAbilityEffects.cpp
 // FUNCTION: 0x00A64FA0
-void EffectsHolder::GetAbilityEffects(void *pattern)
+void EffectsHolder::GetAbilityEffects(ECBase::ECDynArray<CGameEffect *> *outEffects)
 {
     EffectMatcher r;
     EffectMatcherVector matchers(r, &EffectMatcherVector::AbilityIs, 0, true);
@@ -378,7 +363,7 @@ void EffectsHolder::GetAbilityEffects(void *pattern)
     r.arg = 10;
     r.flag = true;
     matchers.push_back(r);
-    CollectEffects(pattern, &matchers, false);
+    CollectEffects(outEffects, &matchers, false);
 }
 
 // Slot 3 of the effects table: the shared "return 0" body (0x004137B0).

@@ -8,16 +8,16 @@
 #define NOMINMAX
 #endif
 
-#include "SpeedTree.h"
-#include "CSpeedTreeRT.h"
-#include "CSpeedWind.h"
-#include "ECSpeedTreeAllocator.h"
-
 #include "GraphicsStructures/SpeedTreeForest.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
 #include "GraphicsStructures/SpeedTreeLibrary.h"
 #include "GraphicsStructures/SpeedTreeModel.h"
 #include "GraphicsStructures/SpeedTreeWorld.h"
+
+#include "SpeedTree.h"
+#include "CSpeedTreeRT.h"
+#include "CSpeedWind.h"
+#include "ECSpeedTreeAllocator.h"
 
 #include "CClientExoApp.h"
 #include "CInstancePhysicsNode.h"
@@ -837,7 +837,7 @@ void GraphicsStructures::SpeedTreeInstance::SetLod(float lod)
 }
 
 // FUNCTION: 0x0052CE50
-__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(BillboardVertex *quad)
+void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(BillboardVertex *quad)
 {
     quad[0].attributes[1].w = billboardFade;
     quad[1].attributes[1].w = billboardFade;
@@ -870,19 +870,19 @@ inline __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::GetKindL
 // Out-of-line bodies of SpeedTreeInstance's accessors: Cull's register use
 // relies on them being in this unit.
 // FUNCTION: 0x0052CF20
-__declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsActive()
+bool GraphicsStructures::SpeedTreeInstance::IsActive()
 {
     return unk8;
 }
 
 // FUNCTION: 0x0052CF30
-__declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsVisible()
+bool GraphicsStructures::SpeedTreeInstance::IsVisible()
 {
     return visible;
 }
 
 // FUNCTION: 0x0052CF40
-__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::SetVisible(bool visible)
+void GraphicsStructures::SpeedTreeInstance::SetVisible(bool visible)
 {
     if (visible)
     {
@@ -923,7 +923,7 @@ unsigned char SpeedTreeForest::GetWorldBoundingSphere(Math::Sphere *sphere)
 
 } // namespace GraphicsStructures
 
-static __forceinline float Rsqrt(float x)
+static inline float Rsqrt(float x)
 {
     float r;
     _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
@@ -1656,18 +1656,18 @@ void GraphicsStructures::SpeedTreeWorld::WindProxy::SetPosition(void *pos)
 // FUNCTION: 0x0052EA80
 void __cdecl SpeedTree::GetShaderMatrices(ECBase::ECDynArray<Math::VectorUA4f> *dest)
 {
-    (*dest)[0] = Math::VectorUA4f(&s_lightProbeIrradiance[0].row[0]);
-    (*dest)[1] = Math::VectorUA4f(&s_lightProbeIrradiance[0].row[1]);
-    (*dest)[2] = Math::VectorUA4f(&s_lightProbeIrradiance[0].row[2]);
-    (*dest)[3] = Math::VectorUA4f(&s_lightProbeIrradiance[0].row[3]);
-    (*dest)[4] = Math::VectorUA4f(&s_lightProbeIrradiance[1].row[0]);
-    (*dest)[5] = Math::VectorUA4f(&s_lightProbeIrradiance[1].row[1]);
-    (*dest)[6] = Math::VectorUA4f(&s_lightProbeIrradiance[1].row[2]);
-    (*dest)[7] = Math::VectorUA4f(&s_lightProbeIrradiance[1].row[3]);
-    (*dest)[8] = Math::VectorUA4f(&s_lightProbeIrradiance[2].row[0]);
-    (*dest)[9] = Math::VectorUA4f(&s_lightProbeIrradiance[2].row[1]);
-    (*dest)[10] = Math::VectorUA4f(&s_lightProbeIrradiance[2].row[2]);
-    (*dest)[11] = Math::VectorUA4f(&s_lightProbeIrradiance[2].row[3]);
+    (*dest)[0] = Math::VectorUA4f(s_lightProbeIrradiance[0].row[0].m128_f32);
+    (*dest)[1] = Math::VectorUA4f(s_lightProbeIrradiance[0].row[1].m128_f32);
+    (*dest)[2] = Math::VectorUA4f(s_lightProbeIrradiance[0].row[2].m128_f32);
+    (*dest)[3] = Math::VectorUA4f(s_lightProbeIrradiance[0].row[3].m128_f32);
+    (*dest)[4] = Math::VectorUA4f(s_lightProbeIrradiance[1].row[0].m128_f32);
+    (*dest)[5] = Math::VectorUA4f(s_lightProbeIrradiance[1].row[1].m128_f32);
+    (*dest)[6] = Math::VectorUA4f(s_lightProbeIrradiance[1].row[2].m128_f32);
+    (*dest)[7] = Math::VectorUA4f(s_lightProbeIrradiance[1].row[3].m128_f32);
+    (*dest)[8] = Math::VectorUA4f(s_lightProbeIrradiance[2].row[0].m128_f32);
+    (*dest)[9] = Math::VectorUA4f(s_lightProbeIrradiance[2].row[1].m128_f32);
+    (*dest)[10] = Math::VectorUA4f(s_lightProbeIrradiance[2].row[2].m128_f32);
+    (*dest)[11] = Math::VectorUA4f(s_lightProbeIrradiance[2].row[3].m128_f32);
 }
 
 // FUNCTION: 0x0052ED30
@@ -1698,11 +1698,10 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
         {
             Math::Matrix4x4f m;
             m = wind->GetWindMatrix(j);
-            windMatrices[i][j * 4] = Math::VectorUA4f(&m.row0);
-            windMatrices[i][j * 4 + 1] = Math::VectorUA4f(&m.row1);
-            windMatrices[i][j * 4 + 2] = Math::VectorUA4f(&m.row2);
-            const void *row3 = &m.row3;
-            windMatrices[i][j * 4 + 3] = Math::VectorUA4f(row3);
+            windMatrices[i][j * 4] = Math::VectorUA4f(&m.row0.x);
+            windMatrices[i][j * 4 + 1] = Math::VectorUA4f(&m.row1.x);
+            windMatrices[i][j * 4 + 2] = Math::VectorUA4f(&m.row2.x);
+            windMatrices[i][j * 4 + 3] = Math::VectorUA4f(&m.row3.x);
         }
         for (unsigned j = n; j < 7; j++)
         {
@@ -1860,7 +1859,7 @@ void SpeedTreeModel::SetFrondMaterialMaps(CSpeedTreeRT::SMapBank *mapBank)
     }
 }
 
-static __forceinline const ECBase::ECString *ParameterName(const ECBase::ECString &name)
+static inline const ECBase::ECString *ParameterName(const ECBase::ECString &name)
 {
     return &name;
 }
@@ -2126,7 +2125,7 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     lightDirection = SpeedTree::LightDirection;
     lightDiffuse = SpeedTree::LightDiffuse;
     SpeedTree::GetShaderMatrices(&irradianceParams);
-    Math::VectorUA4f tint(&g_treeColorLevelTint);
+    Math::VectorUA4f tint(&g_treeColorLevelTint.x);
     tint.x = tint.w * tint.x;
     tint.y = tint.y * tint.w;
     tint.z = tint.w * tint.z;
@@ -2322,7 +2321,7 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
             p.y = position.y;
             p.z = position.z;
             p.w = 1.0f;
-            __declspec(align(16)) Math::VectorUA4f vec(&p);
+            __declspec(align(16)) Math::VectorUA4f vec(&p.x);
             simulatableNode = new CInstancePhysicsNode(this, vec, &q2.x);
             Physics::PhysicsObject *object = physicsObject;
             SpeedTreeModel *tree = model;
@@ -2650,7 +2649,7 @@ void SpeedTreeForest::UpdateLightProbe()
         {
             Renderer::ObjectNodeLightReference *ref = group->SlotAt(0)->light.Get();
             ObjectNodeLightProbe *node = static_cast<ObjectNodeLightProbe *>(ref->node);
-            if (node->vf10() == 3)
+            if (node->GetLightType() == 3)
             {
                 SpeedTree::SetShaderMatrices(node->GetIrradianceRed(), node->GetIrradianceGreen(),
                                              node->GetIrradianceBlue());
@@ -2860,7 +2859,7 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateModels()
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00532A50
-__declspec(noinline) void SpeedTreeForest::DrawBillboards(Renderer::RenderContext *context, bool perFrame)
+void SpeedTreeForest::DrawBillboards(Renderer::RenderContext *context, bool perFrame)
 {
     if (g_captureMovie)
     {
@@ -3750,10 +3749,10 @@ void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *inst
         {
             Math::Matrix4x4f matrix;
             matrix = instance->ownedBuffer->GetWindMatrix(i);
-            s_windMatrices[4 * i] = VectorUA4f(&matrix.row0);
-            s_windMatrices[4 * i + 1] = VectorUA4f(&matrix.row1);
-            s_windMatrices[4 * i + 2] = VectorUA4f(&matrix.row2);
-            s_windMatrices[4 * i + 3] = VectorUA4f(&matrix.row3);
+            s_windMatrices[4 * i] = VectorUA4f(&matrix.row0.x);
+            s_windMatrices[4 * i + 1] = VectorUA4f(&matrix.row1.x);
+            s_windMatrices[4 * i + 2] = VectorUA4f(&matrix.row2.x);
+            s_windMatrices[4 * i + 3] = VectorUA4f(&matrix.row3.x);
         }
 
         for (unsigned i = count; i < 7; ++i)
@@ -4238,7 +4237,7 @@ __forceinline bool GraphicsStructures::SpeedTreeLibrary::AddModel(SpeedTreeModel
 }
 
 // The literal converts to a temporary before the mesh is read, as the exe does.
-static __forceinline void AssignMeshName(GraphicsStructures::Mesh *target, const ECBase::ECString &name)
+static inline void AssignMeshName(GraphicsStructures::Mesh *target, const ECBase::ECString &name)
 {
     target->name = name;
 }

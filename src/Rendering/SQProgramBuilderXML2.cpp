@@ -236,7 +236,7 @@ int Renderer::SQProgramBuilderXML2::GetCurrentState()
 
 // From src/Rendering/0x00472900_Renderer_SQProgramBuilderXML2_ReadProgramId.cpp
 // FUNCTION: 0x00472900
-void Renderer::SQProgramBuilderXML2::ReadProgramId(wchar_t **attrs)
+void Renderer::SQProgramBuilderXML2::ReadProgramId(const wchar_t **attrs)
 {
     int state = GetCurrentState();
     if (state != 3)
@@ -321,7 +321,7 @@ void Renderer::SQProgramBuilderXML2::StartElement(const wchar_t *name, const wch
             return;
         }
         items.push_back(1);
-        ReadProgramId(const_cast<wchar_t **>(attrs));
+        ReadProgramId(attrs);
         return;
     }
     else if (_wcsicmp(name, L"SubmissionGroup") == 0)

@@ -18,7 +18,6 @@
 #include "ChunkPool.h"
 #include "TexManager/TextureLoadTask.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Graphics/Texture.h"
 #include <d3d9.h>
 #include <string.h>
@@ -98,11 +97,6 @@ __declspec(noinline) inline unsigned int Graphics::TextureInternal::GetLevels()
     return levels;
 }
 
-static inline Graphics::TextureInternal *GetInternal(Multithreading::SynchSafePointer<Graphics::Texture> *t)
-{
-    return t->Get()->GetNativeTexture();
-}
-
 struct DimensionsResult
 {
     int w, h;
@@ -111,11 +105,11 @@ struct DimensionsResult
 static __forceinline DimensionsResult Dimensions(Multithreading::SynchSafePointer<Graphics::Texture> *texture)
 {
     DimensionsResult r;
-    r.w = GetInternal(texture)->GetWidth();
-    r.h = GetInternal(texture)->GetHeight();
+    r.w = texture->Get()->GetNativeTexture()->GetWidth();
+    r.h = texture->Get()->GetNativeTexture()->GetHeight();
     if (r.w == -1)
     {
-        r.w = GetInternal(texture)->GetEdgeLength();
+        r.w = texture->Get()->GetNativeTexture()->GetEdgeLength();
         r.h = r.w;
     }
     return r;
@@ -308,7 +302,7 @@ void TexManager::TextureManager::ColorizeMipLevels(TexturePtr &texture)
     Graphics::Texture2D *tex;
     DimensionsResult dims = Dimensions(&texture);
     int w = dims.w, h = dims.h;
-    int levels = (int)GetInternal(&texture)->GetLevels();
+    int levels = texture.Get()->GetNativeTexture()->GetLevels();
     Math::PointUA4f low(0.0f, 255.0f, 0.0f, 255.0f);
     Math::PointUA4f high(255.0f, 0.0f, 0.0f, 255.0f);
     int count = static_cast<int>(static_cast<__int64>(h) * w);

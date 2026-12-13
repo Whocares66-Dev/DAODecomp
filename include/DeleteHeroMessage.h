@@ -1,10 +1,13 @@
 #pragma once
 #include "Messages/GameMessage.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class DeleteHeroMessage : public Messages::GameMessage
 {
   public:
-    DeleteHeroMessage() : field_0x4(0)
+    DeleteHeroMessage() : heroIndex(0)
     {
     }
 
@@ -19,5 +22,5 @@ class DeleteHeroMessage : public Messages::GameMessage
     virtual void Read(Messages::DataStream *stream);
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
     static Messages::Message *Create();
-    int field_0x4;
+    int heroIndex; // +0x04, index into SaveLoadProxy::heroList (0x006D0900)
 };

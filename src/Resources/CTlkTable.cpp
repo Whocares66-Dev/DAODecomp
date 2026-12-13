@@ -31,6 +31,9 @@ extern CTlkTable *g_tlkTable;
 inline Messages::ClassInfo *CTlkTable::StaticClassInfo(){
     DAO_CLASS_INFO_BODY(Messages::MessageObserver::StaticClassInfo())}
 
+// FUNCTION: 0x00ACED50 `dynamic initializer for 'ECBase::ECDynArray<CTlkTable::TlkEntry>::s_default''
+// FUNCTION: 0x00AD5860 `dynamic atexit destructor for 'ECBase::ECDynArray<CTlkTable::TlkEntry>::s_default''
+
 // FUNCTION: 0x004E4220 CTlkTable::TlkEntry::~TlkEntry
 
 // FUNCTION: 0x004E4230
@@ -93,15 +96,15 @@ TlkFile *CTlkTable::Create(ECBase::ECString path)
     return result;
 }
 
-static __forceinline unsigned int ReadDwordInline(Gff4::StructReader &entry, unsigned int fieldId,
-                                                  unsigned int *fallback)
+static inline unsigned int ReadDwordInline(Gff4::StructReader &entry, unsigned int fieldId, unsigned int *fallback)
 {
     Gff4::TemplateView entryTemplate;
     Gff4::Field *keyField = entry.GetTemplateView(&entryTemplate)->FindFieldById(fieldId);
     return entry.ReadDword(keyField, fallback);
 }
 
-static __forceinline const wchar_t *ReadStringPtrInline(Gff4::StructReader &entry, unsigned int fieldId, const wchar_t **fallback)
+static inline const wchar_t *ReadStringPtrInline(Gff4::StructReader &entry, unsigned int fieldId,
+                                                 const wchar_t **fallback)
 {
     Gff4::TemplateView stringTemplate;
     Gff4::Field *stringField = entry.GetTemplateView(&stringTemplate)->FindFieldById(fieldId);

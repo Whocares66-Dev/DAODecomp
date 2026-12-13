@@ -164,7 +164,7 @@ Gff4::StructReader Gff4::StructReader::GetStructField(Field *field)
 }
 
 // FUNCTION: 0x004D5360
-Gff4::StructReader *Gff4::ImageView::GetRootStructReader(StructReader *out)
+Gff4::StructReader *Gff4::ImageView::GetRootStructReader(StructReader *out) const
 {
     FileHeader *header = data;
     unsigned int len = size;
@@ -182,9 +182,9 @@ Gff4::StructReader *Gff4::ImageView::GetRootStructReader(StructReader *out)
 }
 
 // FUNCTION: 0x004D53A0
-Gff4::TemplateView *Gff4::ImageView::GetTemplateView(TemplateView *out, unsigned int index)
+Gff4::TemplateView *Gff4::ImageView::GetTemplateView(TemplateView *out, unsigned int index) const
 {
-    char *base = reinterpret_cast<char *>(data);
+    char *base = data->Bytes();
     // The template records immediately follow the fixed file header.
     TemplateRecord *record = reinterpret_cast<TemplateRecord *>(data + 1) + index;
     Field *fields = 0;
@@ -205,7 +205,7 @@ Gff4::StructReader *Gff4::GenericRef::GetStructReader(StructReader *out)
         out->typeIndex = typeIndex;
         unsigned int imageOffset = header->dataOffset + offset;
         out->imageSize = length;
-        char *target = reinterpret_cast<char *>(header) + imageOffset;
+        char *target = header->Bytes() + imageOffset;
         out->image = header;
         out->dataPtr = target;
         if (!ImageView::ContainsAddress(header, length, target))

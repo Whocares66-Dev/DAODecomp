@@ -33,12 +33,12 @@ class Resources
 {
   public:
     int State();
-    int LockSource();
-    int UnlockSource();
+    int LockSource() const;   // 0x004D5540
+    int UnlockSource() const; // 0x004D5570
     ECBase::ECString GetSourceName();
     bool SourceIsRim();
-    void *Data();
-    int Size();
+    void *Data() const; // 0x004D56D0
+    int Size() const;   // 0x004D57B0
     ECBase::ECString GetName();
     void Release();
     void Assign(const Resources *other);

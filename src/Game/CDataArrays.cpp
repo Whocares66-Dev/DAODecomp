@@ -78,11 +78,11 @@ template Array<Vector3f> &Array<Vector3f>::operator=(const Array &);
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00A59F10
-Math::Vector4f *CDataArrays::GetVector(unsigned int index)
+const Vector3f *CDataArrays::GetVector(unsigned int index)
 {
     if (vectors && index < vectors->size)
-        return reinterpret_cast<Math::Vector4f *>(&(*vectors)[index]);
-    return reinterpret_cast<Math::Vector4f *>(const_cast<Vector3f *>(&Vector3f::Zero()));
+        return &(*vectors)[index];
+    return &Vector3f::Zero();
 }
 
 // FUNCTION: 0x00A59F60 GraphicsStructures::Array<Vector3f>::Array(const GraphicsStructures::Array<Vector3f> &)
@@ -111,9 +111,9 @@ template <> void GraphicsStructures::Array<Math::PointUA4f>::SetCapacity(unsigne
     }
 }
 
-// The header's generic PushBack compiles differently for this element type (the exe copies it member by member).
+// The save reader appends the four components directly from the quaternion.
 // FUNCTION: 0x00A5A0B0
-template <> void GraphicsStructures::Array<Math::PointUA4f>::PushBack(const Math::PointUA4f &value)
+template <> template <> void GraphicsStructures::Array<Math::PointUA4f>::PushBack<Quaternion>(const Quaternion &value)
 {
     if (size == capacity)
     {
@@ -341,7 +341,7 @@ void Gff4::BlockRef::SetListElementVector4(unsigned int index, const Math::Point
 }
 
 // FUNCTION: 0x00A5A9B0
-void CDataArrays::SetVector(unsigned int index, Math::Vector4f *value)
+void CDataArrays::SetVector(unsigned int index, const Math::Vector4f *value)
 {
     if (!vectors)
         vectors = new GraphicsStructures::Array<Vector3f>(0);
@@ -728,7 +728,7 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int *parent, Gff4::BlockRe
     int fieldRead;
     unsigned int dataStruct;
     unsigned int item;
-    Math::PointUA4f quat;
+    Quaternion quat(0.0f, 0.0f, 0.0f, 1.0f);
     Vector3f vec(0, 0, 0);
     if (block->block)
     {
@@ -786,8 +786,7 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int *parent, Gff4::BlockRe
             array.size = 0;
             unsigned int count = quatList.GetListCount();
             for (unsigned int i = 0; i < count; ++i)
-                quaternions->PushBack(reinterpret_cast<const Math::PointUA4f &>(
-                    static_cast<const Quaternion &>(quatList.GetListElementQuaternion(i))));
+                quaternions->PushBack(quatList.GetListElementQuaternion(i));
         }
 
         block->GetStructFieldRef(&vectorList, Gff4::FieldId::SavegameDataarrayVector);

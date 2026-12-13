@@ -9,7 +9,10 @@
 #include <fmod_event.hpp>
 
 #include "ECBase/ECDynArray.h"
-namespace FMOD { class Event; }
+namespace FMOD
+{
+class Event;
+}
 
 namespace EclipsePrivate
 {
@@ -19,8 +22,8 @@ class CMusicThemeContent_FMOD : public EclipsePrivate::CMusicThemeContent
     virtual ~CMusicThemeContent_FMOD(); // slot 0, 0x005C3E40
     virtual bool SetTheme(const ECBase::ECString &name,
                           int delay); // override slot 1, matched, 0x005C0E20
-    virtual bool SetTrack(const ECBase::ECString *name, bool p2,
-                          bool p3);                          // override slot 2, matched, 0x005BFDF0
+    virtual bool SetTrack(const ECBase::ECString *name, bool returnToMain,
+                          bool force);                       // override slot 2, matched, 0x005BFDF0
     virtual void Update(float dt, bool mode);                // override slot 3, 0x005C4B10
     virtual void Restart();                                  // override slot 4, matched, 0x005C4060
     virtual void SetPaused(bool paused);                     // override slot 5, matched, 0x005BFF20
@@ -32,7 +35,7 @@ class CMusicThemeContent_FMOD : public EclipsePrivate::CMusicThemeContent
     virtual bool HasTrackEnded();                            // override slot 11, matched, 0x005C0200
     virtual void GetDebugText(ECBase::ECString *out);        // override slot 12, matched, 0x005C13A0
     virtual bool GetCurrentTrackName(ECBase::ECString *out); // override slot 13, matched, 0x005C3A60
-    void StopAllEvents(bool param_1);
+    void StopAllEvents(bool immediate);
     void StopMusicEvent(FMOD::Event *event, bool immediate);
     void SetMusicEventVolume(FMOD::Event *event, float volume);
     void SetMusicEventPitch(FMOD::Event *event, float pitch);
@@ -41,7 +44,7 @@ class CMusicThemeContent_FMOD : public EclipsePrivate::CMusicThemeContent
     bool IsMusicEventPlaying(FMOD::Event *event, bool needChannels);
     bool HasProjectFileChanged();
     CMusicThemeContent_FMOD();
-    void UpdateVolumeAndPitch(float param_1);
+    void UpdateVolumeAndPitch(float dt);
     bool CollectSyncPoints(FMOD::ChannelGroup *group);
     bool LoadTheme();                         // 0x005C27A0
     bool SwitchTrack(ECBase::ECString *name); // 0x005C2D00

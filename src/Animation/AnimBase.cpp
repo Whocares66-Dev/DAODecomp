@@ -38,15 +38,15 @@ template __declspec(noinline) void Map<int, AnimClip *>::Tree::_Mybase::_Erase(M
 template __declspec(noinline) void Map<int, AnimBase::ClipEventsEntry *>::Tree::_Mybase::_Erase(
     Map<int, AnimBase::ClipEventsEntry *>::Tree::_Nodeptr);
 
-static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self, const ECBase::ECString *name)
+static inline int NodeLength(const ECBase::ECString &tree, AnimBase *self, const ECBase::ECString *name)
 {
     Graphics::IAnimatable *node = self->modelLods->currentModel->AsAnimatable();
     int r = (int)(node->GetClipLength(name, &tree) * 1000.0);
     return r;
 }
 
-static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name,
-                                          ECBase::ECDynArray<Math::VectorUA4f> *values)
+static inline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name,
+                                   ECBase::ECDynArray<Math::VectorUA4f> *values)
 {
     node->GetMaterialInstance()->SetVector4ArrayParameter(&name, values, false);
 }
@@ -54,18 +54,6 @@ static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const
 extern CRules *g_rules;
 
 extern const unsigned int DAT_00AF046C;
-
-static __forceinline const Vector3 &GetZeroVector()
-{
-    __pragma(inline_depth(0)) const Vector3 &z = Vector3::Zero();
-    __pragma(inline_depth(255)) return z;
-}
-
-static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wchar_t *extension)
-{
-    ECBase::ECString suffix(extension);
-    return name.EndsWithNoCase(suffix, 4);
-}
 
 // From src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp
 // FUNCTION: 0x00A5C7F0
@@ -495,12 +483,10 @@ bool AnimBase::SetTintMask(ECBase::ECString *meshName, ECBase::ECString *texture
     const ECBase::ECString *textureName = texture;
     if (!textureName->empty())
     {
-        Graphics::IRenderableNode *node =
-            modelLods->currentModel->FindRenderableNodeByName(meshName);
+        Graphics::IRenderableNode *node = modelLods->currentModel->FindRenderableNodeByName(meshName);
         if (node != 0)
         {
-            node->GetMaterialInstance()
-                ->SetTextureParameter(L"mml_tTintMask", *textureName);
+            node->GetMaterialInstance()->SetTextureParameter(L"mml_tTintMask", *textureName);
         }
     }
     return true;
@@ -542,7 +528,7 @@ bool AnimBase::StopAnimationById(int id)
 
 // From src/Animation/0x00A5D330_AnimBase_ForwardAnimatable30.cpp
 // FUNCTION: 0x00A5D330
-void AnimBase::ForwardAnimatable30(Math::Vector4f * arg)
+void AnimBase::ForwardAnimatable30(Math::Vector4f *arg)
 {
     Graphics::IBaseObject *m = modelLods->currentModel;
     if (m)
@@ -735,8 +721,8 @@ void AnimBase::OnModelActivated(int state)
     }
     if (state == 1)
     {
-        Math::VectorUA4f previous(&color);
-        color.Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(0.0f, 0.0f, 0.0f, -1.0f));
+        Math::VectorUA4f previous(color);
+        color = Math::VectorUA4f(0.0f, 0.0f, 0.0f, -1.0f);
         SetColor(&previous.x);
         SetTintColor(&tintColor, true);
     }
@@ -887,13 +873,9 @@ void AnimBase::RemoveFromScene()
     sceneInstance = 0;
 }
 
-static __forceinline void CopyNormalizedVector4f(Math::Vector4f *__restrict out, const Math::Vector4f &src)
+static inline void CopyNormalizedVector4f(Math::Vector4f *out, const Math::Vector4f &src)
 {
-    Math::Vector4f v;
-    v.x = src.x;
-    v.y = src.y;
-    v.z = src.z;
-    v.w = src.w;
+    Math::Vector4f v(src);
     v.NormalizeW();
     out->v = v.v;
 }
@@ -1287,15 +1269,15 @@ bool AnimBase::IsAnimationLooping(unsigned int animId)
 
 // From src/Animation/0x00A5EE50_AnimBase_GetNodeLengthByName.cpp
 // FUNCTION: 0x00A5EE50
-int AnimBase::GetNodeLengthByName(const ECBase::ECString *param_1)
+int AnimBase::GetNodeLengthByName(const ECBase::ECString *name)
 {
-    ECBase::ECString *tree = FindTreeNameForClip(param_1);
+    ECBase::ECString *tree = FindTreeNameForClip(name);
     if (tree != 0)
     {
         Graphics::IAnimatable *node = modelLods->currentModel->AsAnimatable();
-        return (int)(node->GetClipLength(param_1, tree) * 1000.0);
+        return (int)(node->GetClipLength(name, tree) * 1000.0);
     }
-    return NodeLength(L"", this, param_1);
+    return NodeLength(L"", this, name);
 }
 
 // FUNCTION: 0x00A5EF30
@@ -1606,8 +1588,8 @@ float AnimBase::GetWeightById(int animId, ECBase::ECString *treeName)
 
 // From src/Animation/0x00A5F860_AnimBase_PlayAnimationByName.cpp
 // FUNCTION: 0x00A5F860
-bool AnimBase::PlayAnimationByName(ECBase::ECString *name, ECBase::ECString *treeName, float speed, float startOffset, float weight,
-                                   float blend)
+bool AnimBase::PlayAnimationByName(ECBase::ECString *name, ECBase::ECString *treeName, float speed, float startOffset,
+                                   float weight, float blend)
 {
     bool result = false;
     Graphics::IBaseObject *holder = modelLods->currentModel;
@@ -1742,8 +1724,8 @@ void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
 
 // From src/Animation/0x00A5FCC0_AnimBase_SetCurrentAnimation.cpp
 // FUNCTION: 0x00A5FCC0
-void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float startOffset, const ECBase::ECString *name, const ECBase::ECString *treeName,
-                                   bool startRootMotion)
+void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float startOffset,
+                                   const ECBase::ECString *name, const ECBase::ECString *treeName, bool startRootMotion)
 {
     if (IsAnimationLooping(animId))
     {
@@ -1780,8 +1762,8 @@ void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float s
     PlayCurrentAnimation(startOffset, startRootMotion);
 }
 
-static __forceinline void SetNamedAnimation(AnimBase *self, int animId, float blend, const ECBase::ECString &name,
-                                            const ECBase::ECString &treeName)
+static inline void SetNamedAnimation(AnimBase *self, int animId, float blend, const ECBase::ECString &name,
+                                     const ECBase::ECString &treeName)
 {
     self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, &name, &treeName, true);
 }
@@ -1862,8 +1844,8 @@ bool AnimBase::CacheClipEvents(Map<int, ClipEventsEntry *> *cache, const ECBase:
 
 // From src/Animation/0x00A60220_AnimBase_SetCurrentAnimationByName.cpp
 // FUNCTION: 0x00A60220
-void AnimBase::SetCurrentAnimationByName(const ECBase::ECString *name, float speed, float blend, float startOffset, const ECBase::ECString *treeName,
-                                         bool startRootMotion)
+void AnimBase::SetCurrentAnimationByName(const ECBase::ECString *name, float speed, float blend, float startOffset,
+                                         const ECBase::ECString *treeName, bool startRootMotion)
 {
     SetCurrentAnimation(0, speed, blend, startOffset, name, treeName, startRootMotion);
 }
@@ -2002,11 +1984,8 @@ bool AnimBase::StopAnimation(const ECBase::ECString &clip, const ECBase::ECStrin
 }
 
 // FUNCTION: 0x00A60740
-
-#pragma inline_depth(0)
 bool AnimBase::StopClipGroup(ECBase::ECDynArray<ECBase::ECString> *clips)
 {
-    ECBase::ECDynArray<ECBase::ECString> *v = clips;
     bool result = false;
     Graphics::IBaseObject *model = modelLods->currentModel;
     if (model != 0)
@@ -2014,28 +1993,17 @@ bool AnimBase::StopClipGroup(ECBase::ECDynArray<ECBase::ECString> *clips)
         Graphics::IAnimatable *m = model->AsAnimatable();
         if (m != 0)
         {
-            ECBase::ECString *tree = FindTreeNameForClip(v->At(0));
+            ECBase::ECString *tree = FindTreeNameForClip(clips->At(0));
             if (tree != 0)
             {
-                result = m->StopAnimationNodes(tree, v);
-                unsigned int i = 0;
-                if (v->size() > 0)
-                {
-                    do
-                    {
-                        ECBase::ECString *clip;
-                        clip = (*v).GetOrDefault(i);
-                        ReleaseClipAttachments(*clip);
-                        ++i;
-                    } while (i < v->size());
-                }
+                result = m->StopAnimationNodes(tree, clips);
+                for (unsigned int i = 0; i < clips->size(); ++i)
+                    ReleaseClipAttachments(*clips->GetOrDefault(i));
             }
         }
     }
     return result;
 }
-
-#pragma inline_depth()
 
 // FUNCTION: 0x00A60810
 void AnimBase::SetBlendTreePriority(const ECBase::ECString *treeName, int position)
@@ -2076,21 +2044,15 @@ void AnimBase::SetBlendTreePriority(const ECBase::ECString *treeName, int positi
     }
 }
 
-static __forceinline void StripAnbSuffix(ECBase::ECString &s)
-{
-    if (s.EndsWithNoCase(L".anb", 4))
-    {
-        s.resize(s.size() - 4);
-    }
-}
-
 // FUNCTION: 0x00A60980
 void AnimBase::MoveTreeBefore(ECBase::ECString *treeName, ECBase::ECString *beforeName)
 {
     ECBase::ECString treeCopy(*treeName);
-    StripAnbSuffix(treeCopy);
+    if (treeCopy.EndsWithNoCase(L".anb", 4))
+        treeCopy.resize(treeCopy.size() - 4);
     ECBase::ECString beforeCopy(*beforeName);
-    StripAnbSuffix(beforeCopy);
+    if (beforeCopy.EndsWithNoCase(L".anb", 4))
+        beforeCopy.resize(beforeCopy.size() - 4);
     Multithreading::ScopedLock lock(&mutex, true);
     int from = treeNames.IndexOf(treeCopy);
     int to = treeNames.IndexOf(beforeCopy);
@@ -2110,7 +2072,7 @@ void AnimBase::AddLodModelName(ECBase::ECString *name, unsigned int level)
 
 // FUNCTION: 0x00A60B50
 AnimBase::AnimBase()
-    : flags(1), sceneInstance(0), modelLods(0), tintColor(GetZeroVector()), color(0.0f, 1.0f, 0.0f, 0.0f),
+    : flags(1), sceneInstance(0), modelLods(0), tintColor(Vector3::Zero()), color(0.0f, 1.0f, 0.0f, 0.0f),
       treeRecords(0), treeNames(0), rootMotion(), transitionMap(0), mutex(true, 0), clipSoundHandles(),
       currentAnimName(), speed(0.0f), blend(0.0f), currentAnimId(0), nextAnimId(1), previousAnimId(0),
       ownerLodLevel(-1), requestedLodMask(0), unavailableLevels(0), modelActivatedCallback(0),
@@ -2125,11 +2087,11 @@ bool AnimBase::SetHeraldryMap(unsigned char index, const ECBase::ECString &textu
 {
     if (index < 3 && !texture.empty() && modelLods->currentModel != 0)
     {
-        ECBase::ECDynArray<Graphics::IRenderableNode *> local38(0);
-        modelLods->currentModel->GetNodesOfKind(1, &local38);
-        if (index < local38.InlineSize())
+        ECBase::ECDynArray<Graphics::IRenderableNode *> nodes(0);
+        modelLods->currentModel->GetNodesOfKind(1, &nodes);
+        if (index < nodes.InlineSize())
         {
-            (*local38.At(index))->GetMaterialInstance()->SetTextureParameter(L"mml_tHeraldryMap", texture);
+            (*nodes.At(index))->GetMaterialInstance()->SetTextureParameter(L"mml_tHeraldryMap", texture);
         }
     }
     return true;
@@ -2148,8 +2110,7 @@ bool AnimBase::ResetGore()
         for (int i = 0; i < count; ++i)
         {
             Graphics::IRenderableNode *elem = list[i];
-            Graphics::MaterialObjectInstance *mo =
-                elem->GetMaterialInstance();
+            Graphics::MaterialObjectInstance *mo = elem->GetMaterialInstance();
             if (mo != 0)
             {
                 mo->SetTextureParameter(L"mml_tGoreMap", L"Gore_Default");
@@ -2208,8 +2169,7 @@ bool AnimBase::ApplyModelOpacity(Graphics::IBaseObject *modelPtr, float opacity,
                 bits = 0x80010;
             for (unsigned i = 0; i < count; ++i)
             {
-                Graphics::MaterialObjectInstance *mat =
-                    list[i]->GetMaterialInstance();
+                Graphics::MaterialObjectInstance *mat = list[i]->GetMaterialInstance();
                 Graphics::MaterialStateOverride *state = &mat->stateOverride;
                 if (!state->SetMaterialOpacity(4, opacity))
                 {
@@ -2243,8 +2203,7 @@ bool AnimBase::ApplyModelOpacity(Graphics::IBaseObject *modelPtr, float opacity,
             list = nodes.Begin();
             for (unsigned i = 0; i < count2; ++i)
             {
-                Graphics::MaterialObjectInstance *mat =
-                    list[i]->GetMaterialInstance();
+                Graphics::MaterialObjectInstance *mat = list[i]->GetMaterialInstance();
                 mat->stateOverride.End();
                 Graphics::IRenderableNode *node = list[i];
                 node->SetRenderFlag(0x80010, false);
@@ -2384,8 +2343,7 @@ inline bool AnimBase::AddTreeResource(Multithreading::SynchSafePointer<Animation
         Graphics::IAnimatable *h = m->AsAnimatable();
         if (h != 0)
         {
-            if (h->AddAnimationTree(
-                    *(&treeRef)))
+            if (h->AddAnimationTree(treeRef))
             {
                 return true;
             }
@@ -2401,11 +2359,11 @@ bool AnimBase::AddTree(const ECBase::ECString &tree, unsigned int flags)
     if (!tree.empty())
     {
         ECBase::ECString name(tree);
-        if (HasTreeSuffix(name, L".anb"))
+        if (name.EndsWithNoCase(L".anb", 4))
             name.resize(name.size() - 4);
-        else if (HasTreeSuffix(name, L".cub"))
+        else if (name.EndsWithNoCase(L".cub", 4))
             name.resize(name.size() - 4);
-        else if (HasTreeSuffix(name, L".dlb"))
+        else if (name.EndsWithNoCase(L".dlb", 4))
             name.resize(name.size() - 4);
 
         Multithreading::ScopedLock lock(&mutex, true);

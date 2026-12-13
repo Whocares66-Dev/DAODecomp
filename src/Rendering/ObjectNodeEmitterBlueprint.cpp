@@ -16,6 +16,9 @@ extern template void std::vector<ECBase::ECDynArray<unsigned int> >::resize(size
 
 extern const int DAT_00AF7EA0;
 
+// FUNCTION: 0x00ACF870 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::s_default''
+// FUNCTION: 0x00AD5E70 `dynamic atexit destructor for 'ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::s_default''
+
 // FUNCTION: 0x0055FFE0
 unsigned GraphicsStructures::ObjectNodeEmitterBlueprint::GetNodeSize()
 {

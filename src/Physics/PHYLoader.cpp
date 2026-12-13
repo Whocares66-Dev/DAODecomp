@@ -9,6 +9,7 @@
 #include "Gff4/FieldIds.h"
 #include "Gff4/GenericRef.h"
 #include "Gff4/ListPtr.h"
+#include "Gff4/ReadList.h"
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
 #include "GraphicsStructures/PHYBuilder.h"
 #include "GraphicsStructures/PHYToXMLBuilder.h"
@@ -17,29 +18,28 @@
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Quaternion.h"
-#include "dao_vc8_intrin.h"
 #include <limits>
 #include <string.h>
-
-#pragma intrinsic(_WriteBarrier, _ReadWriteBarrier)
 
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 extern ECBase::ECString g_mmhExtension;
 extern const unsigned int DAT_00AF046C;
 
+namespace
+{
+enum PhyLabel
+{
+    kNode = 0x65646f6e,            // "node"
+    kMesh = 0x6868736d,            // "mshh"
+    kCollisionObject = 0x6a626f63, // "cobj"
+    kJoint = 0x20746e6a,           // "jnt "
+    kShape = 0x70616873            // "shap"
+};
+} // namespace
+
 namespace Gff4
 {
-inline GenericRef MakeRef(FileHeader *image, unsigned imageSize, unsigned offset, unsigned type)
-{
-    GenericRef ref;
-    ref.imageSize = imageSize;
-    ref.image = image;
-    ref.a = offset;
-    ref.typeIndex = type & 0xffff;
-    return ref;
-}
-
 // FUNCTION: 0x00589CB0
 void *__cdecl CopyFloatVector4At(void *out, void *data, int offset)
 {
@@ -84,9 +84,8 @@ Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field 
 // FUNCTION: 0x00589D70
 Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, const void *defaultValue)
 {
-    Gff4::TemplateView buf;
     Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
-    ReadFloatVector4(result, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
+    ReadFloatVector4(result, GetTemplateView().FindFieldById(id), defaultValue);
     return result;
 }
 
@@ -249,6 +248,13 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
 
 namespace
 {
+inline void ReadJointVector(Gff4::StructReader &reader, unsigned id, const Vector3f &initial, Vector3f &out)
+{
+    Math::Vector4f value;
+    reader.ReadFloatVector3(&value, FindField(reader, id), &initial.x);
+    out.simd = value.v;
+}
+
 inline float ReadJointMaximum(Gff4::StructReader *r, unsigned int id, float &def)
 {
     Gff4::Field *f = FindField(*r, id);
@@ -287,40 +293,16 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     part->SetJointType(jointType);
     part->SetJointTarget(targetName.c_str());
 
-    {
-        Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp, FindField(*reader, Gff4::FieldId::MMHJointLocalNormal1), &Vector3f::UnitX().x);
-        vec1.simd = tmp.v;
-    }
-    {
-        Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp, FindField(*reader, Gff4::FieldId::MMHJointLocalNormal2), &Vector3f::UnitX().x);
-        vec2.simd = tmp.v;
-    }
+    ReadJointVector(*reader, Gff4::FieldId::MMHJointLocalNormal1, Vector3f::UnitX(), vec1);
+    ReadJointVector(*reader, Gff4::FieldId::MMHJointLocalNormal2, Vector3f::UnitX(), vec2);
     part->SetJointLocalNormals(&vec1, &vec2);
 
-    {
-        Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp, FindField(*reader, Gff4::FieldId::MMHJointLocalAnchor1), &Vector3f::Zero().x);
-        vec1.simd = tmp.v;
-    }
-    {
-        Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp, FindField(*reader, Gff4::FieldId::MMHJointLocalAnchor2), &Vector3f::Zero().x);
-        vec2.simd = tmp.v;
-    }
+    ReadJointVector(*reader, Gff4::FieldId::MMHJointLocalAnchor1, Vector3f::Zero(), vec1);
+    ReadJointVector(*reader, Gff4::FieldId::MMHJointLocalAnchor2, Vector3f::Zero(), vec2);
     part->SetJointLocalAnchors(&vec1, &vec2);
 
-    {
-        Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp, FindField(*reader, Gff4::FieldId::MMHJointLocalAxis1), &Vector3f::UnitZ().x);
-        vec1.simd = tmp.v;
-    }
-    {
-        Math::Vector4f tmp;
-        reader->ReadFloatVector3(&tmp, FindField(*reader, Gff4::FieldId::MMHJointLocalAxis2), &Vector3f::UnitZ().x);
-        vec2.simd = tmp.v;
-    }
+    ReadJointVector(*reader, Gff4::FieldId::MMHJointLocalAxis1, Vector3f::UnitZ(), vec1);
+    ReadJointVector(*reader, Gff4::FieldId::MMHJointLocalAxis2, Vector3f::UnitZ(), vec2);
     part->SetJointLocalAxes(&vec1, &vec2);
 
     part->SetJointMaxForce(ReadJointMaximum(reader, Gff4::FieldId::MMHJointMaxForce, s_unlimited));
@@ -564,13 +546,12 @@ Gff4::ListPtr *Gff4::StructReader::GetListPtrById(Gff4::ListPtr *__restrict out,
     Field *f = FindField(*this, id);
     if (f != 0)
     {
-        int idx;
-        memcpy(&idx, dataPtr + f->offset, sizeof(idx));
-        if (idx != -1)
+        const unsigned offset = ReadListOffset(*this, f);
+        if (offset != ~0u)
         {
             FileHeader *h = image;
             const char *data = h->Data();
-            out->list = ListPointer::HeaderAt(data, idx);
+            out->list = ListPointer::HeaderAt(data, offset);
             out->image = h;
             out->imageSize = imageSize;
             return out;
@@ -613,10 +594,10 @@ void GraphicsStructures::PHYLoader::ReadPHYCollisionObject(Gff4::StructReader *r
         const int label = child.GetTemplateView().GetLabel();
         switch (label)
         {
-        case 0x20746e6a: // "jnt "
+        case kJoint:
             ReadPHYJoint(&child);
             break;
-        case 0x70616873: // "shap"
+        case kShape:
             ReadPHYShape(&child);
             break;
         }
@@ -638,10 +619,15 @@ PHYLoader::~PHYLoader()
 
 } // namespace GraphicsStructures
 
-static inline unsigned ReadPhyNodeCount(const unsigned *p)
+static inline void ReadPhyChildRef(Gff4::GenericRef &ref, const Gff4::ListPtr &list, unsigned index)
 {
-    _ReadWriteBarrier();
-    return *p;
+    const unsigned type = list.list[1 + 2 * index];
+    const unsigned offset = list.list[2 + 2 * index];
+    const unsigned typeIndex = type & 0xffff;
+    ref.image = list.image;
+    ref.imageSize = list.imageSize;
+    ref.a = offset;
+    ref.typeIndex = typeIndex;
 }
 
 // FUNCTION: 0x0058BA10
@@ -650,35 +636,23 @@ void GraphicsStructures::PHYLoader::ReadPHYNode(Gff4::StructReader *reader)
     ECBase::ECString nodeName = reader->ReadWStringById(Gff4::FieldId::MMHName, ECBase::ECString());
     part->BeginNode(nodeName);
 
-    union {
-        Gff4::ListPtr listRef;
-        Gff4::GenericRef genericRef;
-    } ref;
-    reader->GetListPtrById(&ref.listRef, Gff4::FieldId::MMHChildren);
-    const volatile Gff4::ListPtr &children = ref.listRef;
-    const unsigned *list = children.list;
-    const unsigned count = list ? *list : 0;
-    _WriteBarrier();
-    if (count > 0)
+    Gff4::ListPtr listRef;
+    reader->GetListPtrById(&listRef, Gff4::FieldId::MMHChildren);
+    const unsigned count = listRef.Count();
+    for (unsigned i = 0; i < count; ++i)
     {
-        const unsigned imageSize = ref.listRef.imageSize;
-        Gff4::FileHeader *image = ref.listRef.image;
-        const unsigned *offsetWord = list + 2;
-        for (unsigned i = 0; i < ReadPhyNodeCount(&count); ++i)
+        Gff4::GenericRef genericRef;
+        ReadPhyChildRef(genericRef, listRef, i);
+        Gff4::StructReader child;
+        genericRef.GetStructReader(&child);
+        const int label = child.GetTemplateView().GetLabel();
+        if (label == kNode || label == kMesh)
         {
-            ref.genericRef = Gff4::MakeRef(image, imageSize, *offsetWord, offsetWord[-1]);
-            Gff4::StructReader child;
-            ref.genericRef.GetStructReader(&child);
-            const int label = child.GetTemplateView().GetLabel();
-            if (label == 0x65646f6e || label == 0x6868736d)
-            {
-                ReadPHYNode(&child);
-            }
-            else if (label == 0x6a626f63)
-            {
-                ReadPHYCollisionObject(&child);
-            }
-            offsetWord += 2;
+            ReadPHYNode(&child);
+        }
+        else if (label == kCollisionObject)
+        {
+            ReadPHYCollisionObject(&child);
         }
     }
     part->EndNode();
@@ -695,42 +669,27 @@ bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
     }
     part->BeginRoot(name.c_str());
 
-    union {
-        float volume;
-        unsigned remaining;
-    } state;
     {
-        state.volume = 0.0f;
-        Gff4::TemplateView view;
-        Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MMHObjectVolume);
-        state.volume = reader->ReadFloat(field, &state.volume);
-        part->SetObjectVolume(state.volume);
+        float volume = 0.0f;
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHObjectVolume);
+        volume = reader->ReadFloat(field, &volume);
+        part->SetObjectVolume(volume);
     }
 
     Gff4::ListPtr listRef;
     reader->GetListPtrById(&listRef, Gff4::FieldId::MMHChildren);
-    const unsigned *list = listRef.list;
     const unsigned count = listRef.Count();
-    _WriteBarrier();
-    if (count > 0)
+    for (unsigned i = 0; i < count; ++i)
     {
-        const unsigned imageSize = listRef.imageSize;
-        Gff4::FileHeader *image = listRef.image;
-        const unsigned *offsetWord = list + 2;
-        state.remaining = count;
-        do
+        Gff4::GenericRef childRef;
+        ReadPhyChildRef(childRef, listRef, i);
+        Gff4::StructReader child;
+        childRef.GetStructReader(&child);
+        const int label = child.GetTemplateView().GetLabel();
+        if (label == kNode || label == kMesh)
         {
-            Gff4::GenericRef childRef = Gff4::MakeRef(image, imageSize, *offsetWord, offsetWord[-1]);
-            Gff4::StructReader child;
-            childRef.GetStructReader(&child);
-            Gff4::TemplateView view;
-            const int label = child.GetTemplateView(&view)->GetLabel();
-            if (label == 0x65646f6e || label == 0x6868736d)
-            {
-                ReadPHYNode(&child);
-            }
-            offsetWord += 2;
-        } while (--state.remaining > 0);
+            ReadPHYNode(&child);
+        }
     }
     return true;
 }

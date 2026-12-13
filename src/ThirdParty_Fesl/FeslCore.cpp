@@ -656,7 +656,7 @@ extern const char *g_gsumFinishTimeKey;
 
 extern LegacyCommand *g_gsumCommandTable[];
 
-}
+} // namespace Fesl
 
 inline const char *Environment(int mode)
 {
@@ -3205,7 +3205,7 @@ void FUN_00420510(int count, const char *input, char *output)
     // HACK(0x00420510): read the input pointer once through a lvalue so it is loaded into ebx at entry
     // (the exe keeps it live across the Base64Decode call; a plain parameter is loaded only after the call).
     const char *volatile *ps = &input;
-    // HACK(0x00420510): phantom identical-arm test on `output` puts the output home load before the 
+    // HACK(0x00420510): phantom identical-arm test on `output` puts the output home load before the
     // access (output home dead there, so temp/i get the exe's slots); tail merging removes the branch.
     const char *in = output ? *ps : *ps;
     input = in; // HACK(0x00420510): named intermediate; its symbol number sets the operand order at the branch-1 `|`
@@ -11584,7 +11584,7 @@ void ServiceHubImpl::InitializeTransport()
 void ServiceHubImpl::FUN_00430100()
 {
     if (services[18])
-        goto done;
+        return;
     theaterConnection = FUN_00426D60(0x1fa0);
     theaterConnection->SetTimeout(0);
     void *p = FeslAllocImpl(sizeof(TransactorImpl));
@@ -11592,18 +11592,7 @@ void ServiceHubImpl::FUN_00430100()
     theaterConnection->SetListener(theaterTransactor);
     theaterTransactor->transport = theaterConnection;
     theaterTransactor->transactionTransport = &DAT_00BF1DE0;
-    Fesl::IdleListener *q = theaterTransactor;
-    for (int i = 0; i < 16; ++i)
-    {
-        if (!listeners[i])
-        {
-            listeners[i] = q;
-            services[18] = FUN_004297C0(this);
-        done:
-            _ReadWriteBarrier();
-            return;
-        }
-    }
+    AddListener(theaterTransactor);
     services[18] = FUN_004297C0(this);
 }
 

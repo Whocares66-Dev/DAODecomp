@@ -159,7 +159,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out, const Math::Vector4f *from);
     virtual void OnPositionChanged(const Math::Vector4f *position, int flag);
     virtual void OnOrientationChanged();
-    virtual bool InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
+    virtual bool InMeleeReach(CCCreature *other, Math::Vector4f *spot);
     virtual int LoadFromStruct(Gff4::BlockRef *saveStruct);
     virtual void RemoveVisualEffects();
     virtual bool ShouldShowInteractiveEffect();
@@ -168,7 +168,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual float PersonalSpace();
     virtual void Play(int animId, float speed, float blend, unsigned char flag);
     virtual bool OnAnimationEvent(AnimationEvent *event, bool skip);
-    virtual void EventHandler(int event, int a, void *data, int b, int c);
+    virtual void EventHandler(int event, int a, AIEventPayload payload, int b, int c);
     virtual bool FadeOutFinishedAnimation(AnimationEvent *event);
     virtual void PlayImpactSound(int weaponMaterial, Math::Vector4f *position);
     virtual bool RaiseProjectileLaunched(AnimationEvent *eventRecord);
@@ -201,8 +201,8 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void AIUpdate(float dt);
     virtual void ForScript_SetPlot(unsigned char p);
     virtual int IsImmortal(); // 0x006A3750: returns 1/0 in eax (mov eax,1 / xor eax,eax)
-    virtual void ForScript_Engine_SetImmortal(int param_1);
-    virtual void ForScript_SetGroupId(int param_1);
+    virtual void ForScript_Engine_SetImmortal(int value);
+    virtual void ForScript_SetGroupId(int group);
     virtual SubActionProgress *GetOrCreateSubActionProgress();
     virtual void EndManualPlacement();
     virtual void SetPlotDestination(bool value);
@@ -218,13 +218,13 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual float GetHeight(bool a);
     virtual void SetMouseOver(int value); // 0x0069FFF0: loads the dword argument and passes it
                                           // on to the bag's slot unchanged
-    virtual void SetGlow(int param_1);
+    virtual void SetGlow(int mode);
     virtual void AppendModelObjects(
         std::vector<Graphics::IBaseObject *> *outVector); // slot 111, 0x006B7330 (CCObject's 0x0069A920 pushes
-                                                               // into it with std::vector<GraphicsStructures::Object
-                                                               // *>::push_back 0x0049D170)
-    virtual void SetTag(ECBase::ECString *tag);                            // new slot 112, 0x006A2170 (ret 4: passes its
-                                                               // argument on to CCObject::SetTag 0x00696590)
+                                                          // into it with std::vector<GraphicsStructures::Object
+                                                          // *>::push_back 0x0049D170)
+    virtual void SetTag(ECBase::ECString *tag);           // new slot 112, 0x006A2170 (ret 4: passes its
+                                                          // argument on to CCObject::SetTag 0x00696590)
     virtual CCCreature *vf1C4()
     {
         return this;
@@ -236,8 +236,8 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void ReleaseAnimationState();
     virtual int IsDead();
     virtual int LoadTemplate(const ResRef *resref, bool flag,
-                             ECBase::ECString *tag);   // new slot 117, matched, 0x006A27B0
-    virtual void OnCreated(bool async);                // new slot 118, matched, 0x006C2010
+                             ECBase::ECString *tag); // new slot 117, matched, 0x006A27B0
+    virtual void OnCreated(bool async);              // new slot 118, matched, 0x006C2010
     virtual void MarkEffectsDirty();
     virtual unsigned int GetDefaultEffectFlags(); // SEffectsHolder override slot 3, 0x006A9000
     virtual void SEffectsHolder_SetControllerInteractionCount(unsigned char count); // 0x006BA790
@@ -250,18 +250,18 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void SEffectsHolder_SetAbilityUpkeepCost(float value);
     // ItemPossessor's slots (table at +0x440, CCCreature::vftable_at_440
     // 0x00B10334)
-    virtual CCItem *FindItemByTag(ECBase::ECString *tag);                // slot 1, 0x006A2E60
+    virtual CCItem *FindItemByTag(ECBase::ECString *tag);              // slot 1, 0x006A2E60
     virtual ItemMove TakeItemsByTag(ECBase::ECString *tag, int count); // slot 2, 0x006B3410
     virtual int CountItemsByTag(ECBase::ECString *tag);                // slot 3, 0x006A2EA0
-    virtual unsigned int GetOwnerId();                     // slot 5 (shared body 0x007EBCF0)
-    virtual ItemLocation *GetItemLocation();               // slot 6, 0x006BA800
-    virtual void OnItemAdded(CCItem *item);                  // slot 7, 0x006A2EE0
-    virtual void OnItemRemoved(CCItem *item);                // slot 8, 0x006A2FA0
+    virtual unsigned int GetOwnerId();                                 // slot 5 (shared body 0x007EBCF0)
+    virtual ItemLocation *GetItemLocation();                           // slot 6, 0x006BA800
+    virtual void OnItemAdded(CCItem *item);                            // slot 7, 0x006A2EE0
+    virtual void OnItemRemoved(CCItem *item);                          // slot 8, 0x006A2FA0
     // matched methods not in the vtable listing above (exact signatures)
     void AddAbility(int abilityId, CCItem *sourceObject); // 0x006A8A70
-    void AddPerceived(CCCreature *other, bool flag);    // 0x006B3240
-    void AddWeaponAnimationTrees(int kind);             // 0x006B8E70
-    void AdjustControllerInteractionCount(bool param);  // 0x006A0E30
+    void AddPerceived(CCCreature *other, bool flag);      // 0x006B3240
+    void AddWeaponAnimationTrees(int kind);               // 0x006B8E70
+    void AdjustControllerInteractionCount(bool param);    // 0x006A0E30
     void ApplyAnimationTree(int kind, const ECBase::ECString *name,
                             bool flag);                  // 0x006B5B30
     void ApplyControllerInteraction(unsigned char flag); // 0x0069EB60 (a byte: SetControllerInteractionCount 0x0069EBB0
@@ -271,24 +271,24 @@ class CCCreature : public CCObject, public ItemPossessor
                                                          // 0x00748520 on its argument;
                                                          // SETCREATUREGORELEVEL 0x0065D650 passes +0x7B0
     static void __cdecl ApplyHeadMorph(CAppearance *appearance,
-                                       AnimBase *anim);         // 0x006BD700
-    static void ApplyHandItemStealth(CCItem *item);               // 0x006BC360
-    void ApplySavedPortraitSettings();                          // 0x006ADA50
-    bool ApplySpawnDead();                                      // 0x006BF710
-    void ApplyWieldModelTrees(const CCItem *weapon, int kind);  // 0x006B78D0
-    bool BuildAttackImpactSoundKey(AnimEvent *event, unsigned int *key);     // 0x006A04A0
+                                       AnimBase *anim);                       // 0x006BD700
+    static void ApplyHandItemStealth(CCItem *item);                           // 0x006BC360
+    void ApplySavedPortraitSettings();                                        // 0x006ADA50
+    bool ApplySpawnDead();                                                    // 0x006BF710
+    void ApplyWieldModelTrees(const CCItem *weapon, int kind);                // 0x006B78D0
+    bool BuildAttackImpactSoundKey(AnimEvent *event, unsigned int *key);      // 0x006A04A0
     bool BuildEquipSoundKey(AnimEvent *event, unsigned int *key, bool right); // 0x0069E970
-    bool BuildFootDownSoundKey(AnimEvent *event, unsigned int *key);         // 0x006AAAA0
+    bool BuildFootDownSoundKey(AnimEvent *event, unsigned int *key);          // 0x006AAAA0
     bool BuildModel(CAppearance *input, char update, unsigned char rebuild,
-                    bool preserve);                               // 0x006BDC70
-    bool BuildMovementSoundKey(AnimEvent *event, unsigned int *key);           // 0x0069E7F0
-    bool BuildProjectileFireSoundKey(AnimEvent *event, unsigned int *key);     // 0x0069E910
-    bool BuildProjectileLoadSoundKey(AnimEvent *event, unsigned int *key);     // 0x0069E8E0
-    bool BuildSwishSoundKey(AnimEvent *event, unsigned int *key);      // 0x0069E940
+                    bool preserve);                                             // 0x006BDC70
+    bool BuildMovementSoundKey(AnimEvent *event, unsigned int *key);            // 0x0069E7F0
+    bool BuildProjectileFireSoundKey(AnimEvent *event, unsigned int *key);      // 0x0069E910
+    bool BuildProjectileLoadSoundKey(AnimEvent *event, unsigned int *key);      // 0x0069E8E0
+    bool BuildSwishSoundKey(AnimEvent *event, unsigned int *key);               // 0x0069E940
     bool BuildUnequipSoundKey(AnimEvent *event, unsigned int *key, bool right); // 0x0069E9A0
-    bool CanBePushedAside();                                      // 0x006A8D10
-    bool CanBleed();                                              // 0x006A3A30
-    bool CanCorpseDecay();                                        // 0x006A3AD0
+    bool CanBePushedAside();                                                    // 0x006A8D10
+    bool CanBleed();                                                            // 0x006A3A30
+    bool CanCorpseDecay();                                                      // 0x006A3AD0
     static int s_corpseFadeMs;
     static int s_stealthCrustVfxId;
     static int s_corpseDecayStepMs;
@@ -297,13 +297,13 @@ class CCCreature : public CCObject, public ItemPossessor
                             unsigned char *reason); // 0x006AF630
     bool CanLevelUp();                              // 0x006ACBC0
     int CanPerceive(unsigned int id, CCArea *area, CRoom *r,
-                    const float *pos);                            // 0x006A2BB0
+                    const float *pos);                      // 0x006A2BB0
     bool CanPerformPlaceableAction(CCPlaceable *placeable); // 0x006A8860
     void CheckRoamDistance();                               // 0x006A2D30
     void ChooseAmbientIdle();                               // 0x006A26D0
-    float ClampReach60(float value);              // 0x0069F330 (caps ranged reach at 60.0f; member never reads this)
+    float ClampReach60(float value);                // 0x0069F330 (caps ranged reach at 60.0f; member never reads this)
     static void ClearHandItemStealth(CCItem *item); // 0x006BC340
-    void ClearRootMotionFlags();                  // 0x006A3CD0
+    void ClearRootMotionFlags();                    // 0x006A3CD0
     bool ControllerOverlaps(const Math::Vector4f *position); // 0x006B1600
     static void __cdecl CopyNeckTintToBody(CAppearance *appearance, AnimBase *anim,
                                            TintBlock *tintBlock); // 0x006B7400
@@ -326,20 +326,20 @@ class CCCreature : public CCObject, public ItemPossessor
     void EnsurePartyTactics();                                    // 0x006A9030
     void EnterCombat();                                           // 0x006ABA40
     unsigned char Equip(CCItem *item, int slot, int weaponSet);   // 0x006BC7F0
-    bool EventStringHasPlayHit(AnimEvent *event);                      // 0x0069E720
-    Math::Vector4f *EyesLocal(Math::Vector4f *out);                    // 0x006A1BF0
+    bool EventStringHasPlayHit(AnimEvent *event);                 // 0x0069E720
+    Math::Vector4f *EyesLocal(Math::Vector4f *out);               // 0x006A1BF0
     void FillCastRecordFromEffect(CDataArrays *effect);           // 0x006A3B90
     CCItem *FindAbilityItem(int abilityId, ECBase::ECString *tag,
-                          bool allowAny);                      // 0x006A6400
-    Physics::PhysicsActor *FindCoarseSelectionActor();         // 0x006A19E0 (returns
-                                                               // PhysicsObject::FindActorByName, slot 25, of the
-                                                               // model's physics object +0x1BC)
-    int FindDeathblowSyncPlacement(CCCreature *target);        // 0x006A3780
+                            bool allowAny);                      // 0x006A6400
+    Physics::PhysicsActor *FindCoarseSelectionActor();           // 0x006A19E0 (returns
+                                                                 // PhysicsObject::FindActorByName, slot 25, of the
+                                                                 // model's physics object +0x1BC)
+    int FindDeathblowSyncPlacement(CCCreature *target);          // 0x006A3780
     void ForEachHandSlotItem(void(__cdecl *callback)(CCItem *)); // 0x006A0ED0
     void ForScript_AddItemProperty(CCItem *item, int propertyId,
-                                   int power);      // 0x006AC9A0
-    void ForScript_ScaleEquippedItems(int param_1); // 0x006A88F0
-    void ForScript_ClearPerceptionList();           // 0x006B8D20
+                                   int power);    // 0x006AC9A0
+    void ForScript_ScaleEquippedItems(int level); // 0x006A88F0
+    void ForScript_ClearPerceptionList();         // 0x006B8D20
     // 0x006AE8B0, ret 4: GuiFSCommand::CreatureCanUseItem passes the item and
     // widens al (movzx at 0x0071527D)
     bool ForScript_CanUseItem(CCItem *item);
@@ -359,64 +359,64 @@ class CCCreature : public CCObject, public ItemPossessor
                                          bool destroyInventory); // 0x006C1E30: LOADITEMSFROMTEMPLATE pushes setne cl
                                                                  // unextended (0x0065D964); the body tests the low byte
     void ForScript_RemoveItemProperty(CCItem *self,
-                                      unsigned int propertyId);   // 0x006B3540
-    void ForScript_SetClassRank(int classId, unsigned int rank);  // 0x006B6120
-    void ForScript_SetControllable(bool value);                   // 0x006A5F40
+                                      unsigned int propertyId);                   // 0x006B3540
+    void ForScript_SetClassRank(int classId, unsigned int rank);                  // 0x006B6120
+    void ForScript_SetControllable(bool value);                                   // 0x006A5F40
     void ForScript_SetSoundSet(const ECBase::ECString *name, bool updateDefault); // 0x006BD0E0
-    void ForScript_SpawnBodyBag(bool flag);                       // 0x006A91E0
-    void ForScript_SwitchWeaponSet(unsigned int index);           // 0x006A8FA0
-    void ForwardAnimationEventToMovementController(AnimEvent *event);  // 0x006A05B0
-    unsigned char GetAppearanceHasTurnAttacks();                  // 0x006A8AA0 (returns the entry
-                                                                  // byte unnormalised)
-    float GetAttributeBase(unsigned int index);                   // 0x0071A230
-    float GetControllerHeight();                                  // 0x0069EE10
-    int GetDeathblowAttackAnimationId();                          // 0x006A9140
-    int GetDecayBehaviour();                                      // 0x006A3A80
-    unsigned char GetGender();                                    // 0x006A3650
-    void GetHandItems(unsigned int *mainHand, unsigned int *offHand);           // 0x006A2B40
-    float GetHandWeaponArmourPenetration(CCCreature *target, int hand); // 0x006A87E0
+    void ForScript_SpawnBodyBag(bool flag);                                       // 0x006A91E0
+    void ForScript_SwitchWeaponSet(unsigned int index);                           // 0x006A8FA0
+    void ForwardAnimationEventToMovementController(AnimEvent *event);             // 0x006A05B0
+    unsigned char GetAppearanceHasTurnAttacks();                                  // 0x006A8AA0 (returns the entry
+                                                                                  // byte unnormalised)
+    float GetAttributeBase(unsigned int index);                                   // 0x0071A230
+    float GetControllerHeight();                                                  // 0x0069EE10
+    int GetDeathblowAttackAnimationId();                                          // 0x006A9140
+    int GetDecayBehaviour();                                                      // 0x006A3A80
+    unsigned char GetGender();                                                    // 0x006A3650
+    void GetHandItems(unsigned int *mainHand, unsigned int *offHand);             // 0x006A2B40
+    float GetHandWeaponArmourPenetration(CCCreature *target, int hand);           // 0x006A87E0
     unsigned int GetHandWeaponSoundMaterial(AnimEvent *event,
-                                            const bool *hand);    // 0x0069E7B0
-    float GetHandWeaponStrengthModifier(int hand);                // 0x006A8770
-    int GetKillerDeathAnimation();                                // 0x006BF8A0
-    int GetLevel();                                               // 0x00630460
-    LookAt *GetLookAt();                                          // 0x0069E9D0
-    AttackRecord *GetMainHandAttackRecord();                              // 0x006A0160
-    CCObject *GetAttackTarget(AttackRecord *record);                      // 0x006A0480 (ret 4; never reads this)
-    int MergeAttackResults(int a, int b);                                 // 0x0069F530 (ret 8; never reads this)
-    int GetMinimapFlags();                                        // 0x006A4270
-    bool GetMoveToLocationTarget(Math::Vector4f *targetOut);      // 0x006AD9A0 (writes the whole 16-byte vector)
-    AttackRecord *GetOffHandAttackRecord();                               // 0x006A0170
-    CCParty *GetParty();                                          // 0x006A2CC0
-    int GetRacialType();                                          // 0x006A7D90
-    CCCreatureStats *GetStats();                                  // 0x0069FE20
-    int GetSummonEffectObject();                                  // 0x006BCE50
-    unsigned int GetSurfaceSoundRow();                            // 0x006A0590
-    bool GetSwingResults(int *result, int *wieldMask);            // 0x006A40D0
-    bool GetSyncTreeName(ECBase::ECString *outName);              // 0x006A51C0
-    unsigned int GetVegetationSoundRow();                         // 0x006A05A0
-    int GetWeaponBaseDamage(int hand);                            // 0x006A86F0
-    float GetWeaponCombatRating(int hand);                        // 0x006A8680
-    int GetWeaponStyle();                                         // 0x006A3C30
-    void HandleEmptiedBodyBag(bool param);                        // 0x006A93F0
-    void HandleEquipAnimationEvent(unsigned int eventId);         // 0x006A64B0
-    bool HasEquippableSlotMatch(CCItem *item);                      // 0x0069F110
-    bool HasLootableBodyBag();                                    // 0x006AB100
-    bool HasLootableItems();                                      // 0x006A90D0
-    bool HasParalyzeEffect();                                     // 0x006B9050
-    bool HasPoisonEffect();                                       // 0x006B90E0
-    int HasRangedWeapon();                                        // 0x006A2AD0
-    bool HeadTransform(float *out);                               // 0x006A1EF0 (out goes to the head node's
-                                                                  // GetWorldTranslation, IAnimatableNode slot 2)
-    bool InPartyByte();                                           // 0x0069F140
-    bool InStrikingReach(CCObject *target);                       // 0x006A3DC0 (target: its objectType +0x14 is tested
-                                                                  // for 6, then CCObject slot 29 GetStrikePoint;
-                                                                  // CSSubActionHandler::Swing 0x007A87C0 passes its
-                                                                  // CCObject target)
-    void InitMembers();                                           // 0x006B4070
-    bool IsActivePartyMember();                                   // 0x006A2CE0
-    bool IsControlled();                                          // 0x006A7D30
-    CastRecord *GetCastRecord();                                  // 0x006A0180
+                                            const bool *hand); // 0x0069E7B0
+    float GetHandWeaponStrengthModifier(int hand);             // 0x006A8770
+    int GetKillerDeathAnimation();                             // 0x006BF8A0
+    int GetLevel();                                            // 0x00630460
+    LookAt *GetLookAt();                                       // 0x0069E9D0
+    AttackRecord *GetMainHandAttackRecord();                   // 0x006A0160
+    CCObject *GetAttackTarget(AttackRecord *record);           // 0x006A0480 (ret 4; never reads this)
+    int MergeAttackResults(int a, int b);                      // 0x0069F530 (ret 8; never reads this)
+    int GetMinimapFlags();                                     // 0x006A4270
+    bool GetMoveToLocationTarget(Math::Vector4f *targetOut);   // 0x006AD9A0 (writes the whole 16-byte vector)
+    AttackRecord *GetOffHandAttackRecord();                    // 0x006A0170
+    CCParty *GetParty();                                       // 0x006A2CC0
+    int GetRacialType();                                       // 0x006A7D90
+    CCCreatureStats *GetStats();                               // 0x0069FE20
+    int GetSummonEffectObject();                               // 0x006BCE50
+    unsigned int GetSurfaceSoundRow();                         // 0x006A0590
+    bool GetSwingResults(int *result, int *wieldMask);         // 0x006A40D0
+    bool GetSyncTreeName(ECBase::ECString *outName);           // 0x006A51C0
+    unsigned int GetVegetationSoundRow();                      // 0x006A05A0
+    int GetWeaponBaseDamage(int hand);                         // 0x006A86F0
+    float GetWeaponCombatRating(int hand);                     // 0x006A8680
+    int GetWeaponStyle();                                      // 0x006A3C30
+    void HandleEmptiedBodyBag(bool param);                     // 0x006A93F0
+    void HandleEquipAnimationEvent(unsigned int eventId);      // 0x006A64B0
+    bool HasEquippableSlotMatch(CCItem *item);                 // 0x0069F110
+    bool HasLootableBodyBag();                                 // 0x006AB100
+    bool HasLootableItems();                                   // 0x006A90D0
+    bool HasParalyzeEffect();                                  // 0x006B9050
+    bool HasPoisonEffect();                                    // 0x006B90E0
+    int HasRangedWeapon();                                     // 0x006A2AD0
+    bool HeadTransform(float *out);                            // 0x006A1EF0 (out goes to the head node's
+                                                               // GetWorldTranslation, IAnimatableNode slot 2)
+    bool InPartyByte();                                        // 0x0069F140
+    bool InStrikingReach(CCObject *target);                    // 0x006A3DC0 (target: its objectType +0x14 is tested
+                                                               // for 6, then CCObject slot 29 GetStrikePoint;
+                                                               // CSSubActionHandler::Swing 0x007A87C0 passes its
+                                                               // CCObject target)
+    void InitMembers();                                        // 0x006B4070
+    bool IsActivePartyMember();                                // 0x006A2CE0
+    bool IsControlled();                                       // 0x006A7D30
+    CastRecord *GetCastRecord();                               // 0x006A0180
     int ForScript_GetClassRank(int classId);
     int IsHostileTo(int otherId);               // 0x006A2B80
     bool IsInCombat();                          // 0x006A2580
@@ -428,9 +428,9 @@ class CCCreature : public CCObject, public ItemPossessor
     int IsStillPerceived(unsigned int id, int flag, bool, CCArea *area, CRoom *room, const Math::Vector4f *,
                          unsigned char *stealthed); // 0x006A8D60
     bool IsWithinCombatApproachRange(unsigned int *outId, const Math::Vector4f *tpos,
-                                     bool checkFacing);                                          // 0x006A8380
-    void JoinPartyInventory(Inventory *partyInventory);                                          // 0x006A8C10
-    void LeaveCombat();                                                                          // 0x006ABBF0
+                                     bool checkFacing);                                            // 0x006A8380
+    void JoinPartyInventory(Inventory *partyInventory);                                            // 0x006A8C10
+    void LeaveCombat();                                                                            // 0x006ABBF0
     int Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef *saveStruct, bool async); // 0x006ABDC0
     int LoadAppearance(CAppearance *a, bool async, bool flag, bool force);                         // 0x006C1E00
     void LoadEquipItemList(CResGFF *gff, unsigned int *gffStruct,
@@ -452,18 +452,18 @@ class CCCreature : public CCObject, public ItemPossessor
     void MoveLootToBag(CCPlaceable *bag);                                                             // 0x006B9620
     void MoveToLocation(Math::Vector4f *point, int run, float distance, int playerIssued, int delay); // 0x006ADF70
     MovementPath *Movement();                                                                         // 0x006A2570
-    void OnAnimEventAttackImpact(AnimEvent *event);                                                        // 0x006A6230
+    void OnAnimEventAttackImpact(AnimEvent *event);                                                   // 0x006A6230
     bool OnHideShowNodeEvent(AnimEvent *event);                                                       // 0x006A05C0
     void OnAnimEventDeathblowDamage(AnimEvent *event);                                                // 0x006A62F0
-    bool OnAnimEventDeathblowDieMerge(AnimEvent *animEvent);                                               // 0x006BFC80
-    bool OnAnimEventDecapitateVFX(AnimEvent *event);                                                       // 0x006A5C10
-    bool OnAnimEventWeaponBlocked(AnimEvent *event);                                                       // 0x006A5B70
-    bool PlayAnimationEventSound(AnimEvent *animEvent);                                                    // 0x006B6290
-    bool OnAttachPointEvent(AnimEvent *event);                                                             // 0x0069E5B0
-    void OnAttackImpactReactionEvent(AnimEvent *event);                                                    // 0x006AB040
-    bool OnDeathblowAttackEvent(AnimEvent *event);                                                         // 0x006AABB0
-    bool OnDecapitateEvent(AnimEvent *event);                                                              // 0x006AAC20
-    bool OnEquipAnimationEvent(AnimEvent *event);                                                          // 0x006AAC00
+    bool OnAnimEventDeathblowDieMerge(AnimEvent *animEvent);                                          // 0x006BFC80
+    bool OnAnimEventDecapitateVFX(AnimEvent *event);                                                  // 0x006A5C10
+    bool OnAnimEventWeaponBlocked(AnimEvent *event);                                                  // 0x006A5B70
+    bool PlayAnimationEventSound(AnimEvent *animEvent);                                               // 0x006B6290
+    bool OnAttachPointEvent(AnimEvent *event);                                                        // 0x0069E5B0
+    void OnAttackImpactReactionEvent(AnimEvent *event);                                               // 0x006AB040
+    bool OnDeathblowAttackEvent(AnimEvent *event);                                                    // 0x006AABB0
+    bool OnDecapitateEvent(AnimEvent *event);                                                         // 0x006AAC20
+    bool OnEquipAnimationEvent(AnimEvent *event);                                                     // 0x006AAC00
     void OnGroupChanged(unsigned int oldGroup,
                         unsigned int newGroup);              // 0x006B8250
     void OnHealthChanged(float oldHealth, bool playEffects); // 0x006BC4B0
@@ -472,18 +472,18 @@ class CCCreature : public CCObject, public ItemPossessor
     void OnManaStaminaChanged(float oldValue);               // 0x006AFB90
     void OnModelLoaded(int mode);                            // 0x006C04C0
     static void OnModelLoadedCallback(unsigned int creatureId,
-                                      int mode);                    // 0x006C13B0
-    int PathBlocker();                                              // 0x006A7E10
-    int PickPauseTwitchAnimation();                                 // 0x006A01E0 (library name; its body is a
-                                                                    // free function: no this)
+                                      int mode); // 0x006C13B0
+    int PathBlocker();                           // 0x006A7E10
+    int PickPauseTwitchAnimation();              // 0x006A01E0 (library name; its body is a
+                                                 // free function: no this)
     bool PlaceInPartyFormation(CCCreature *controlled, Math::Vector4f *position); // 0x006AA440
-    void PlaceObstacle();                                           // 0x006A3BC0
-    int PlayAttackAnimationRow(int row);                            // 0x006A41A0
-    bool PlayMissEvadeReaction(AnimEvent *event, AttackRecord *handRecord);      // 0x006AAE20
+    void PlaceObstacle();                                                         // 0x006A3BC0
+    int PlayAttackAnimationRow(int row);                                          // 0x006A41A0
+    bool PlayMissEvadeReaction(AnimEvent *event, AttackRecord *handRecord);       // 0x006AAE20
     bool PlayMovementSoundInstance(SoundEventInstance *inst, const ECBase::ECString *eventName,
-                                   FMOD::Event **out);          // 0x006AA940
-    void PlaySoundSet(int soundSetId, float volume, bool flag); // 0x006B5740
-    void PlaySoundSetVoice(int strId, unsigned char force);     // 0x0069FE50
+                                   FMOD::Event **out);            // 0x006AA940
+    void PlaySoundSet(int soundSetId, float volume, bool flag);   // 0x006B5740
+    void PlaySoundSetVoice(int strId, unsigned char force);       // 0x0069FE50
     bool PushAside(CCCreature *other, const Math::Vector4f *dir); // 0x006AC0A0
     int QueueDriveCommand(float x, float y, float z,
                           bool playerIssued); // 0x006A21C0
@@ -493,42 +493,42 @@ class CCCreature : public CCObject, public ItemPossessor
                             int h, int i);          // 0x0069EF30
     void QueuePerceivedOfGroup(unsigned int group); // 0x006B8470
     int QueueStartConversation(int targetId, int where, int isStatic,
-                               const ECBase::ECString *conversation); // 0x0069EE80
-    int QueueTurnCommand(float angle);                        // 0x006A22D0
-    void RaiseAbilityImpact(AnimationEvent *param_1);           // 0x006AF430
-    void RaiseAttackImpact(AnimEvent *swing, AttackRecord *impact);        // 0x006A6080
-    bool ReapplyGoreThreshold(CAppearance *app);              // 0x006B19B0
-    int RebuildAppearanceFromEquipment();                     // 0x006C1BF0
-    void RebuildPhysicsAtPosition();                          // 0x006B7530
-    bool RecheckWeaponsDrawn(bool a, bool b);                 // 0x006A8580
-    void RefreshCommandDisplayStrings();                      // 0x006AE550
-    void RefreshControllerInteraction();                      // 0x0069EBD0
-    void RefreshEffectList();                                 // 0x006B9470
-    void RefreshMeleeRing(unsigned int index);                // 0x006AC510
-    void RefreshHandItemStealth();                            // 0x006BC420
-    void RefreshInputEffectGroups();                          // 0x0069F200
-    void RefreshPoolMemberState();                            // 0x006BBCB0
+                               const ECBase::ECString *conversation);                         // 0x0069EE80
+    int QueueTurnCommand(float angle);                                                        // 0x006A22D0
+    void RaiseAbilityImpact(AnimationEvent *event);                                           // 0x006AF430
+    void RaiseAttackImpact(AnimEvent *swing, AttackRecord *impact);                           // 0x006A6080
+    bool ReapplyGoreThreshold(CAppearance *app);                                              // 0x006B19B0
+    int RebuildAppearanceFromEquipment();                                                     // 0x006C1BF0
+    void RebuildPhysicsAtPosition();                                                          // 0x006B7530
+    bool RecheckWeaponsDrawn(bool a, bool b);                                                 // 0x006A8580
+    void RefreshCommandDisplayStrings();                                                      // 0x006AE550
+    void RefreshControllerInteraction();                                                      // 0x0069EBD0
+    void RefreshEffectList();                                                                 // 0x006B9470
+    void RefreshMeleeRing(unsigned int index);                                                // 0x006AC510
+    void RefreshHandItemStealth();                                                            // 0x006BC420
+    void RefreshInputEffectGroups();                                                          // 0x0069F200
+    void RefreshPoolMemberState();                                                            // 0x006BBCB0
     int RefreshTriggerMembership(const Math::Vector4f *oldPos, const Math::Vector4f *newPos); // 0x006B2F70
-    void RefreshWeaponStyleTrees();                           // 0x006B8D40
-    void RefreshWieldedWeapons(int slot);                     // 0x006A6640
-    void ReleaseAreaSlot();                                   // 0x006A0D40
-    void ReleaseMeleeRingClaim(int targetId);                 // 0x006A3610
-    bool ReleasePortrait();                                   // 0x0069F470
-    void ReloadHeldItemModel(unsigned char slot);             // 0x006A0730
-    void ReloadHeldItemModels();                              // 0x006A0710
+    void RefreshWeaponStyleTrees();                                                           // 0x006B8D40
+    void RefreshWieldedWeapons(int slot);                                                     // 0x006A6640
+    void ReleaseAreaSlot();                                                                   // 0x006A0D40
+    void ReleaseMeleeRingClaim(int targetId);                                                 // 0x006A3610
+    bool ReleasePortrait();                                                                   // 0x0069F470
+    void ReloadHeldItemModel(unsigned char slot);                                             // 0x006A0730
+    void ReloadHeldItemModels();                                                              // 0x006A0710
     void RemoveAbility(int abilityId, ECBase::ECString *tag,
-                       unsigned char flag);          // 0x006A8A40 (the tag goes on as
-                                                     // CCCreatureStats::RemoveAbility 0x0071EF00's tag)
-    void RemoveFloaty();                             // 0x0069E4C0
+                       unsigned char flag);            // 0x006A8A40 (the tag goes on as
+                                                       // CCCreatureStats::RemoveAbility 0x0071EF00's tag)
+    void RemoveFloaty();                               // 0x0069E4C0
     static void RemoveItemGhostEffect(CCItem *item);   // 0x006BBF10
     static void RemoveItemStealthEffect(CCItem *item); // 0x006BC290
-    void RemoveTemporaryAnimationTrees();            // 0x006B5D00
-    unsigned char RenderPortrait();                  // 0x0069ED50
+    void RemoveTemporaryAnimationTrees();              // 0x006B5D00
+    unsigned char RenderPortrait();                    // 0x0069ED50
     void ReserveAreaSlot(Math::Vector4f *position,
                          const Math::Vector4f &orientation); // 0x006A0CE0 (UpdatePartyAreaSlot 0x006AE780 passes
-                                                      // the slot position and a local zero Vector3)
-    void ResetPooledCreature();                       // 0x006AB900
-    void ResetRootMotion();                           // 0x006A2150
+                                                             // the slot position and a local zero Vector3)
+    void ResetPooledCreature();                              // 0x006AB900
+    void ResetRootMotion();                                  // 0x006A2150
     int ReattachAreasOfEffect(const Math::Vector4f *position,
                               unsigned int areaId);                        // 0x006B3070
     unsigned char UpdateTriggerSet(ECBase::ECDynArray<unsigned int> *ids); // 0x006AE100
@@ -557,12 +557,12 @@ class CCCreature : public CCObject, public ItemPossessor
     void SetLookAtOffset(float yaw, float pitch);               // 0x0069EAC0
     void SetLookAtTarget(int id, int slot);                     // 0x0069EAA0
     void SetRacialType(int race);                               // 0x006A7D50
-    void SetSelectionVfx(int param_1, bool param_2);            // 0x006A5F90
+    void SetSelectionVfx(int row, bool force);                  // 0x006A5F90
     void SetSoundMaterials(bool keepFootstepAndSize);           // 0x006A0910
     void SetStealthEnabled(int enabled);                        // 0x006A2400
     void SetupMovementPath();                                   // 0x006A2A40
     void SignalAttackPending(unsigned int targetId);            // 0x006A4000
-    void SnapToGround(Math::Vector4f *position);                        // 0x006A5DE0
+    void SnapToGround(Math::Vector4f *position);                // 0x006A5DE0
     void SnapToGround(bool skipOverlapTest);                    // 0x006B1790
     void SnapshotAppearance();                                  // 0x0069F3A0
     void StartRootMotionLunge(__m128 *pos);                     // 0x006A3C50
@@ -572,13 +572,13 @@ class CCCreature : public CCObject, public ItemPossessor
                     bool flag);                         // 0x006ADCF0
     void StopAllSounds();                               // 0x0069E590
     void StopMovement(bool setStopping);                // 0x006A9430
-    bool SwingIsMainHand(AnimEvent *event);                  // 0x0069E690
+    bool SwingIsMainHand(AnimEvent *event);             // 0x0069E690
     void SwitchModalAbilityOff(unsigned int abilityId); // 0x006B9970
     bool SetItemObjectForAbility(CDataArrays *data, int ability, int objectId,
                                  int index); // 0x006A0DA0 (this unused: every caller passes the creature)
-    void SyncPositionFromController();                  // 0x006B2220
-    bool ThrottleUpdate(float *param_1);                // 0x006A5200
-    void TickApproachTimer();                           // 0x006A2D10
+    void SyncPositionFromController();       // 0x006B2220
+    bool ThrottleUpdate(float *dt);          // 0x006A5200
+    void TickApproachTimer();                // 0x006A2D10
     int TriggerPerception(unsigned long targetId, bool partyMember, CCArea *area, CRoom *room,
                           const Math::Vector4f &position);      // 0x006B32A0
     void TurnToAngle(float angle);                              // 0x006ADE40
@@ -594,13 +594,13 @@ class CCCreature : public CCObject, public ItemPossessor
     void UpdateIdleTwitch();                                    // 0x006AB6E0
     void UpdateLightSubsetIndex();                              // 0x006A5490
     void UpdateLookAt(float dt);                                // 0x0069EAF0
-    float *UpdateMapIconPosition(float dt);                    // 0x006A9480
+    float *UpdateMapIconPosition(float dt);                     // 0x006A9480
     void UpdateMeleeRingCentre(int ringIndex);                  // 0x006A3060
     void UpdateModelOnScreen();                                 // 0x006A42E0
     void UpdateMovementSoundState(float dt);                    // 0x006AD8F0
     void UpdatePartyAreaSlot();                                 // 0x006AE780
     bool UpdatePortrait();                                      // 0x006AE2D0
-    void UpdateSelectionRing(bool param_1);                     // 0x006AAC50
+    void UpdateSelectionRing(bool force);                       // 0x006AAC50
     void UpdateSoundEmitters(float elapsed);                    // 0x006AA4D0
     void UpdateTerrainTilt();                                   // 0x006A7520 (UpdateBodyTilt 0x006A7AE0 calls it
                                                                 // with ecx = this, no arguments)
@@ -714,25 +714,25 @@ class CCCreature : public CCObject, public ItemPossessor
     ECBase::ECDynArray<void *> field_0x850; // +0x850 (built by 0x005D27A0 in 0x006BA890)
     unsigned char dialogNotEmpty;           // +0x860
     unsigned char unk861[0xF];
-    SoundEmitter soundEmitter;        // +0x870
-    SoundEmitter soundEmitter2;       // +0x8D0
-    int bodySoundMaterial;            // +0x930
-    int movementSoundMaterial;        // +0x934
-    int mainHandSoundMaterial;        // +0x938
-    int offHandSoundMaterial;         // +0x93C
-    int offHandSwingSoundTime;                       // +0x940
-    int mainHandSwingSoundTime;                       // +0x944
+    SoundEmitter soundEmitter;              // +0x870
+    SoundEmitter soundEmitter2;             // +0x8D0
+    int bodySoundMaterial;                  // +0x930
+    int movementSoundMaterial;              // +0x934
+    int mainHandSoundMaterial;              // +0x938
+    int offHandSoundMaterial;               // +0x93C
+    int offHandSwingSoundTime;              // +0x940
+    int mainHandSwingSoundTime;             // +0x944
     SoundEventInstance *offHandSwingSound;  // +0x948
-    SoundEventInstance *mainHandSwingSound;  // +0x94C
-    int field950;                     // +0x950
-    float walkRunBlend;               // +0x954
-    unsigned char soundMovementState; // +0x958
+    SoundEventInstance *mainHandSwingSound; // +0x94C
+    int field950;                           // +0x950
+    float walkRunBlend;                     // +0x954
+    unsigned char soundMovementState;       // +0x958
     unsigned char unk959[0x3];
     SoundEventInstance *alternatingSoundB; // +0x95C
     SoundEventInstance *alternatingSoundA; // +0x960
-    int alternatingSoundTime;                      // +0x964
-    bool alternatingSoundUsesA;                     // +0x968
-    bool disable2daProbabilities;                     // +0x969
+    int alternatingSoundTime;              // +0x964
+    bool alternatingSoundUsesA;            // +0x968
+    bool disable2daProbabilities;          // +0x969
     unsigned short unk96A;
     ECBase::ECString soundSetName;     // +0x96C (PlaySoundSetVoice 0x0069FE50 copies
                                        // it with ECString's pool-allocator copy)
@@ -764,7 +764,7 @@ class CCCreature : public CCObject, public ItemPossessor
     SubActionProgress *subActionProgress; // +0xB64
     int lightSubsetIndex;                 // +0xB68
     unsigned char surfaceSoundRow;        // +0xB6C
-    unsigned char weaponTrailsEnabled;                 // +0xB6D
+    unsigned char weaponTrailsEnabled;    // +0xB6D
     unsigned short unkB6E;
     SmartData::Attribute<bool> userSelected; // +0xB70
     unsigned char seenByParty;               // +0xB80

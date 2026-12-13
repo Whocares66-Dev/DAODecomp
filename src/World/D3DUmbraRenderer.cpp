@@ -2,14 +2,11 @@
 #include "D3DDriver/D3DUmbraRenderer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include <cstring>
+#include <d3dx9math.h>
 
 template __declspec(noinline) void std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::push_back(
     const D3DDriver::D3DUmbraRenderer::DebugLine &);
 template __declspec(noinline) bool std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::empty() const;
-
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
-void __cdecl _invalid_parameter_noinfo();
 
 // The unit's first COMDAT: its constructor and destructor unwind into it.
 // FUNCTION: 0x00877270
@@ -17,7 +14,6 @@ inline Renderer::IUmbraRenderer::~IUmbraRenderer()
 {
 }
 
-extern "C" void *__stdcall D3DXMatrixLookAtLH(void *, const void *, const void *, const void *);
 IDirect3DVertexShader9 *g_umbraSavedVertexShader;
 IDirect3DPixelShader9 *g_umbraSavedPixelShader;
 
@@ -26,7 +22,8 @@ IDirect3DPixelShader9 *g_umbraSavedPixelShader;
 // FUNCTION: 0x008772A0
 void D3DDriver::D3DUmbraRenderer::CreatePositionVertexDeclaration()
 {
-    D3DVERTEXELEMENT9 elems[2] = {{0, 0, 2, 0, 0, 0}, {0xff, 0, 0x11, 0, 0, 0}};
+    D3DVERTEXELEMENT9 elems[2] = {{0, 0, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0},
+                                  D3DDECL_END()};
     device->CreateVertexDeclaration(elems, &vertexDeclaration);
 }
 
@@ -34,22 +31,22 @@ void D3DDriver::D3DUmbraRenderer::CreatePositionVertexDeclaration()
 // FUNCTION: 0x00877300
 void D3DDriver::D3DUmbraRenderer::BeginBatch()
 {
-    device->GetRenderState((D3DRENDERSTATETYPE)0xe, &savedRenderStates[0]);
-    device->GetRenderState((D3DRENDERSTATETYPE)8, &savedRenderStates[1]);
-    device->GetRenderState((D3DRENDERSTATETYPE)0xa8, &savedRenderStates[2]);
-    device->GetRenderState((D3DRENDERSTATETYPE)0x16, &savedRenderStates[3]);
-    device->GetRenderState((D3DRENDERSTATETYPE)7, &savedRenderStates[4]);
-    device->GetRenderState((D3DRENDERSTATETYPE)0x1b, &savedRenderStates[5]);
-    device->GetRenderState((D3DRENDERSTATETYPE)0x34, &savedRenderStates[6]);
-    device->GetRenderState((D3DRENDERSTATETYPE)0xf, &savedRenderStates[7]);
-    device->SetRenderState((D3DRENDERSTATETYPE)0xe, 0);
-    device->SetRenderState((D3DRENDERSTATETYPE)8, 3);
-    device->SetRenderState((D3DRENDERSTATETYPE)0xa8, 0);
-    device->SetRenderState((D3DRENDERSTATETYPE)0x16, 1);
-    device->SetRenderState((D3DRENDERSTATETYPE)7, 1);
-    device->SetRenderState((D3DRENDERSTATETYPE)0x1b, 0);
-    device->SetRenderState((D3DRENDERSTATETYPE)0x34, 0);
-    device->SetRenderState((D3DRENDERSTATETYPE)0xf, 0);
+    device->GetRenderState(D3DRS_ZWRITEENABLE, &savedRenderStates[0]);
+    device->GetRenderState(D3DRS_FILLMODE, &savedRenderStates[1]);
+    device->GetRenderState(D3DRS_COLORWRITEENABLE, &savedRenderStates[2]);
+    device->GetRenderState(D3DRS_CULLMODE, &savedRenderStates[3]);
+    device->GetRenderState(D3DRS_ZENABLE, &savedRenderStates[4]);
+    device->GetRenderState(D3DRS_ALPHABLENDENABLE, &savedRenderStates[5]);
+    device->GetRenderState(D3DRS_STENCILENABLE, &savedRenderStates[6]);
+    device->GetRenderState(D3DRS_ALPHATESTENABLE, &savedRenderStates[7]);
+    device->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+    device->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
+    device->SetRenderState(D3DRS_COLORWRITEENABLE, 0);
+    device->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+    device->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
+    device->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+    device->SetRenderState(D3DRS_STENCILENABLE, FALSE);
+    device->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
     device->GetVertexShader(&g_umbraSavedVertexShader);
     device->GetPixelShader(&g_umbraSavedPixelShader);
     device->SetVertexShader(0);
@@ -61,14 +58,14 @@ void D3DDriver::D3DUmbraRenderer::BeginBatch()
 // FUNCTION: 0x008774A0
 void D3DDriver::D3DUmbraRenderer::EndBatch()
 {
-    device->SetRenderState((D3DRENDERSTATETYPE)0xe, savedRenderStates[0]);
-    device->SetRenderState((D3DRENDERSTATETYPE)8, savedRenderStates[1]);
-    device->SetRenderState((D3DRENDERSTATETYPE)0xa8, savedRenderStates[2]);
-    device->SetRenderState((D3DRENDERSTATETYPE)0x16, savedRenderStates[3]);
-    device->SetRenderState((D3DRENDERSTATETYPE)7, savedRenderStates[4]);
-    device->SetRenderState((D3DRENDERSTATETYPE)0x1b, savedRenderStates[5]);
-    device->SetRenderState((D3DRENDERSTATETYPE)0x34, savedRenderStates[6]);
-    device->SetRenderState((D3DRENDERSTATETYPE)0xf, savedRenderStates[7]);
+    device->SetRenderState(D3DRS_ZWRITEENABLE, savedRenderStates[0]);
+    device->SetRenderState(D3DRS_FILLMODE, savedRenderStates[1]);
+    device->SetRenderState(D3DRS_COLORWRITEENABLE, savedRenderStates[2]);
+    device->SetRenderState(D3DRS_CULLMODE, savedRenderStates[3]);
+    device->SetRenderState(D3DRS_ZENABLE, savedRenderStates[4]);
+    device->SetRenderState(D3DRS_ALPHABLENDENABLE, savedRenderStates[5]);
+    device->SetRenderState(D3DRS_STENCILENABLE, savedRenderStates[6]);
+    device->SetRenderState(D3DRS_ALPHATESTENABLE, savedRenderStates[7]);
     device->SetVertexShader(g_umbraSavedVertexShader);
     device->SetPixelShader(g_umbraSavedPixelShader);
     if (g_umbraSavedVertexShader != 0)
@@ -84,9 +81,9 @@ void D3DDriver::D3DUmbraRenderer::EndBatch()
 // From src/World/0x008775A0_D3DDriver_D3DUmbraRenderer_SetCamera.cpp
 // FUNCTION: 0x008775A0
 void D3DDriver::D3DUmbraRenderer::SetCamera(const Umbra::Matrix4x4 *cellToCamera, const Umbra::Matrix4x4 *projection,
-                                             Math::Vector4f *eye, Math::Vector4f *target, Math::Vector4f *up)
+                                            D3DXVECTOR3 *eye, D3DXVECTOR3 *target, D3DXVECTOR3 *up)
 {
-    D3DMATRIX m;
+    D3DXMATRIX m;
     eye->z = eye->z * -1.0;
     target->z = target->z * -1.0;
     up->z = up->z * -1.0;
@@ -95,18 +92,18 @@ void D3DDriver::D3DUmbraRenderer::SetCamera(const Umbra::Matrix4x4 *cellToCamera
     m._32 = m._32 * -1.0;
     m._33 = m._33 * -1.0;
     m._34 = m._34 * -1.0;
-    device->SetTransform(D3DTS_PROJECTION, (const D3DMATRIX *)projection);
+    device->SetTransform(D3DTS_PROJECTION, &projection->d3d);
     device->SetTransform(D3DTS_VIEW, &m);
 }
 
 // From src/World/0x00877640_D3DDriver_D3DUmbraRenderer_DrawQuery.cpp
 // FUNCTION: 0x00877640
 void D3DDriver::D3DUmbraRenderer::DrawQuery(Umbra::Commander::OcclusionQuery *query)
-
 {
-    D3DDeviceStateCache *sc = &this->driver->stateCache;
-    sc->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, query->getVertexCount(), query->getTriangleCount(),
-                               query->getTriangles(), D3DFMT_INDEX32, query->getVertices(), 0xc);
+    D3DDeviceStateCache &stateCache = driver->stateCache;
+    stateCache.DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, query->getVertexCount(), query->getTriangleCount(),
+                                      query->getTriangles(), D3DFMT_INDEX32, query->getVertices(),
+                                      sizeof(Umbra::Vector3));
 }
 
 // From src/World/0x00877C30_D3DDriver_D3DUmbraRenderer_ReleaseResources.cpp
@@ -142,31 +139,16 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
         driver->SetRenderState(4, 0);
         device->SetVertexShader(0);
         device->SetPixelShader(0);
-        D3DMATRIX m;
-        m._43 = 0.0f;
-        m._42 = 0.0f;
-        m._41 = 0.0f;
-        m._34 = 0.0f;
-        m._32 = 0.0f;
-        m._31 = 0.0f;
-        m._24 = 0.0f;
-        m._23 = 0.0f;
-        m._21 = 0.0f;
-        m._14 = 0.0f;
-        m._13 = 0.0f;
-        m._12 = 0.0f;
-        m._44 = 1.0f;
-        m._33 = 1.0f;
-        m._22 = 1.0f;
-        m._11 = 1.0f;
+        D3DXMATRIX m;
+        D3DXMatrixIdentity(&m);
         device->SetTransform(D3DTS_WORLD, &m);
-        device->SetFVF(2);
+        device->SetFVF(D3DFVF_XYZ);
         for (unsigned int i = 0; i < debugLines.size(); ++i)
         {
             DebugLine *line = &debugLines[i];
-            float vertices[2][3];
-            memcpy(vertices[0], &line->from, sizeof(vertices[0]));
-            memcpy(vertices[1], &line->to, sizeof(vertices[1]));
+            D3DVECTOR vertices[2];
+            memcpy(&vertices[0], &line->from, sizeof(vertices[0]));
+            memcpy(&vertices[1], &line->to, sizeof(vertices[1]));
             D3DMATERIAL9 material;
             material.Diffuse.r = 0.0f;
             material.Diffuse.g = 0.0f;
@@ -194,7 +176,7 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
 
 // From src/World/0x00878740_D3DDriver_D3DUmbraRenderer_DrawLine.cpp
 // FUNCTION: 0x00878740
-void D3DDriver::D3DUmbraRenderer::DrawLine(const Vector3f *from, const Vector3f *to, const Math::Vector4f *color)
+void D3DDriver::D3DUmbraRenderer::DrawLine(const Vector3f *from, const Vector3f *to, const Umbra::Vector4 *color)
 {
     Math::Vector4f tmp;
     __declspec(align(16)) DebugLine line;
@@ -246,7 +228,7 @@ D3DDriver::D3DUmbraRenderer::D3DUmbraRenderer(IDirect3DDevice9 *device, D3DGraph
 bool D3DDriver::D3DUmbraRenderer::CreateQuery(int key)
 {
     IDirect3DQuery9 *query = 0;
-    if (device->CreateQuery(D3DQUERYTYPE_OCCLUSION, &query) >= 0)
+    if (SUCCEEDED(device->CreateQuery(D3DQUERYTYPE_OCCLUSION, &query)))
     {
         queries[key] = query;
         return true;
@@ -273,15 +255,15 @@ int D3DDriver::D3DUmbraRenderer::EndQuery(int key)
 bool D3DDriver::D3DUmbraRenderer::GetQueryResult(int key, int *data, bool flush)
 {
     IDirect3DQuery9 *q = queries[key];
-    int wait = flush != 0;
-    int r;
+    DWORD flags = flush ? D3DGETDATA_FLUSH : 0;
+    HRESULT result;
     do
     {
-        r = q->GetData(data, 4, wait);
-        if (r != 1)
+        result = q->GetData(data, sizeof(*data), flags);
+        if (result != S_FALSE)
             break;
-    } while (flush == 1);
-    return r == 0;
+    } while (flush == true);
+    return result == S_OK;
 }
 
 // From src/World/0x00879120_D3DDriver_D3DUmbraRenderer_DestroyQuery.cpp

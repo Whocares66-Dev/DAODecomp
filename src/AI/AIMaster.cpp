@@ -20,6 +20,7 @@
 #include "CSSubActionHandler.h"
 #include "EffectsManager.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include "Clock.h"
@@ -133,94 +134,85 @@ inline __declspec(noinline) void *Container12::PopFront()
     return data->PopFront();
 }
 
-// FUNCTION: 0x0064A630
-int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, int param_5, void *param_6)
+static __forceinline CAIEvent *CreateQueuedEvent(int day, int ms, ObjectId caller, ObjectId target, int kind,
+                                                 void *data)
 {
-    CAIEvent *node = new CAIEvent();
-    node->dueDay = param_1;
-    node->dueMilliseconds = param_2;
-    node->callerId = param_3;
-    node->targetId = param_4;
-    node->kind = param_5;
-    node->data = param_6;
-    int found = 0;
+    CAIEvent *event = new CAIEvent();
+    event->dueDay = day;
+    event->dueMilliseconds = ms;
+    event->callerId = caller;
+    event->targetId = target;
+    event->kind = kind;
+    event->payload.data = data;
+    return event;
+}
+
+static inline int CompareEventTime(const CAIEvent *event, int day, int ms)
+{
+    int queuedMs = event->dueMilliseconds;
+    int queuedDay = event->dueDay;
+    EC::WorldTimer *timer = g_clientExoApp->worldTimer;
+    return timer->CompareTimes(queuedDay, queuedMs, day, ms);
+}
+
+// FUNCTION: 0x0064A630
+int AIMaster::AddEventNow(int day, int ms, int caller, int target, int kind, void *data)
+{
+    CAIEvent *node = CreateQueuedEvent(day, ms, caller, target, kind, data);
+    int inserted = 0;
     PooledListNode *it = eventQueue.GetFrontNode();
-    while (it != 0 && !found)
+    while (it != 0 && !inserted)
     {
-        CAIEvent *pv = static_cast<CAIEvent *>(eventQueue.GetNodeValue(it));
-        int b = pv->dueMilliseconds;
-        int a = pv->dueDay;
-        EC::WorldTimer *wt = g_clientExoApp->worldTimer;
-        if (wt->CompareTimes(a, b, param_1, param_2) == 1)
+        CAIEvent *queued = static_cast<CAIEvent *>(eventQueue.GetNodeValue(it));
+        if (CompareEventTime(queued, day, ms) == 1)
         {
             eventQueue.InsertBefore(node, it);
-            found = 1;
+            inserted = 1;
         }
         else
         {
             eventQueue.StepForward(&it);
         }
     }
-    if (!found)
+    if (!inserted)
         eventQueue.PushBack(node);
     return 1;
 }
 
 // FUNCTION: 0x0064A740
-int AIMaster::AddEventLater(int day, int time, int param_3, int param_4, int param_5, void *param_6)
+int AIMaster::AddEventLater(int day, int ms, int caller, int target, int kind, void *data)
 {
-    int inserted;
-    CAIEvent *node = new CAIEvent();
-    inserted = 0;
-    node->dueDay = day;
-    node->dueMilliseconds = time;
-    node->callerId = param_3;
-    node->targetId = param_4;
-    node->kind = param_5;
-    node->data = param_6;
+    CAIEvent *node = CreateQueuedEvent(day, ms, caller, target, kind, data);
+    int inserted = 0;
     PooledListNode *back = eventQueue.GetBackNode();
-    if (back != 0)
+    while (back != 0 && !inserted)
     {
-        do
+        CAIEvent *queued = static_cast<CAIEvent *>(eventQueue.GetNodeValue(back));
+        if (CompareEventTime(queued, day, ms) == -1)
         {
-            if (inserted)
-                break;
-            CAIEvent *ev = static_cast<CAIEvent *>(eventQueue.GetNodeValue(back));
-            int ms1 = ev->dueMilliseconds;
-            int day1 = ev->dueDay;
-            EC::WorldTimer *wt = g_clientExoApp->worldTimer;
-            if (wt->CompareTimes(day1, ms1, day, time) == -1)
-            {
-                eventQueue.InsertAfter(node, back);
-                inserted = 1;
-            }
-            else
-            {
-                eventQueue.StepBack(&back);
-            }
-        } while (back != 0);
+            eventQueue.InsertAfter(node, back);
+            inserted = 1;
+        }
+        else
+        {
+            eventQueue.StepBack(&back);
+        }
     }
     if (!inserted)
-    {
         eventQueue.PushFront(node);
-    }
     return 1;
 }
 
 // From src/AI/0x0064A850_AIMaster_EventPending.cpp
 // FUNCTION: 0x0064A850
-int AIMaster::EventPending(int param_1, int param_2)
+int AIMaster::EventPending(int day, int ms)
 {
     if (eventQueue.IsEmpty() == 1)
     {
         return 0;
     }
-    CAIEvent *pv = static_cast<CAIEvent *>(eventQueue.GetFrontValue());
-    int b = pv->dueMilliseconds;
-    int a = pv->dueDay;
-    EC::WorldTimer *wt = g_clientExoApp->worldTimer;
-    int r = wt->CompareTimes(a, b, param_1, param_2);
-    return r <= 0;
+    CAIEvent *queued = static_cast<CAIEvent *>(eventQueue.GetFrontValue());
+    return CompareEventTime(queued, day, ms) <= 0;
 }
 
 // From src/AI/0x0064A8A0_AIMaster_PopEvent.cpp
@@ -243,41 +235,41 @@ void AIMaster::ProcessEvent(CAIEvent **ev)
     {
         return;
     }
-    int a4 = e->dueDay;
-    int a2 = e->dueMilliseconds;
-    int y = e->callerId;
-    int type = e->kind;
-    ObjectId objectId = e->targetId;
-    void *p = e->data;
+    int dueDay = e->dueDay;
+    int dueMs = e->dueMilliseconds;
+    ObjectId caller = e->callerId;
+    int kind = e->kind;
+    ObjectId target = e->targetId;
+    AIEventPayload payload = e->payload;
     delete e;
     *ev = 0;
-    CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(target);
     if (obj != 0)
     {
         if (obj->AsObject() != 0)
         {
-            CCObject *h = obj->AsObject();
-            if (h == 0)
+            CCObject *object = obj->AsObject();
+            if (object == 0)
             {
                 return;
             }
-            h->EventHandler(type, y, p, a4, a2);
+            object->EventHandler(kind, caller, payload, dueDay, dueMs);
             return;
         }
         if (obj->objectType == 4)
         {
-            (obj->AsArea())->HandleEvent(type, y, p, a4, a2);
+            obj->AsArea()->HandleEvent(kind, caller, payload, dueDay, dueMs);
             return;
         }
         if (obj->objectType == 3)
         {
-            (obj->AsModule())->EventHandler(type, y, p, a4, a2);
+            obj->AsModule()->EventHandler(kind, caller, payload, dueDay, dueMs);
             return;
         }
     }
-    if (p != 0)
+    if (payload.data != 0)
     {
-        DeleteEventData(type, p);
+        DeleteEventData(kind, payload.data);
     }
 }
 
@@ -287,9 +279,8 @@ void AIMaster::WriteEventQueue(Gff4::BlockRef *saveRef)
     PooledListNode *node;
     Gff4::BlockRef rec;
     Gff4::BlockRef list;
-    Gff4::BlockRef handle;
     unsigned int index;
-    saveRef->GetGenericListField(&list, 0x40f6);
+    saveRef->GetGenericListField(&list, Gff4::FieldId::SavegameEventQueue);
     index = 0;
     Gff4::GenericBlockRef elem;
     if (list.block != 0)
@@ -317,7 +308,7 @@ void AIMaster::WriteEventQueue(Gff4::BlockRef *saveRef)
                 }
             }
             q->StepForward(&node);
-            index = index + 1;
+            ++index;
         }
     }
 }
@@ -329,7 +320,7 @@ int AIMaster::Load(Gff4::BlockRef *save)
     Gff4::BlockRef handle;
     Gff4::BlockRef list;
 
-    save->GetGenericListField(&list, 0x40f6);
+    save->GetGenericListField(&list, Gff4::FieldId::SavegameEventQueue);
     Gff4::GenericBlockRef elem;
     handle.block = 0;
     handle.blockOffset = 0;
@@ -359,7 +350,7 @@ int AIMaster::Load(Gff4::BlockRef *save)
                     }
                 }
             }
-            index = index + 1;
+            ++index;
         } while (index < count);
     }
     return 1;
@@ -404,7 +395,7 @@ void AIMaster::ClearEvents()
         }
         else
         {
-            DeleteEventData(type, e->data);
+            DeleteEventData(type, e->payload.data);
             delete e;
         }
     }
@@ -412,21 +403,21 @@ void AIMaster::ClearEvents()
 
 // From src/AI/0x0064ACE0_AIMaster_AddEventDeltaTime.cpp
 // FUNCTION: 0x0064ACE0
-int AIMaster::AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, void *a6)
+int AIMaster::AddEventDeltaTime(int days, int ms, int caller, int target, int kind, void *data)
 {
-    int outMs;
-    int outDay;
-    unsigned int curMs;
+    int dueMs;
+    int dueDay;
+    int curMs;
     int curDay;
     g_clientExoApp->worldTimer->WorldTime(&curDay, &curMs);
-    EC::WorldTimer *wt = g_clientExoApp->worldTimer;
-    if (wt->AddTime(curDay, curMs, days, ms, &outDay, &outMs) == 0)
+    EC::WorldTimer *timer = g_clientExoApp->worldTimer;
+    if (timer->AddTime(curDay, curMs, days, ms, &dueDay, &dueMs) == 0)
     {
-        if ((unsigned)ms > 0u)
+        if (ms > 0u)
         {
-            return AddEventLater(outDay, outMs, a3, a4, a5, a6);
+            return AddEventLater(dueDay, dueMs, caller, target, kind, data);
         }
-        return AddEventNow(outDay, outMs, a3, a4, a5, a6);
+        return AddEventNow(dueDay, dueMs, caller, target, kind, data);
     }
     return 0;
 }
@@ -440,37 +431,25 @@ int AIMaster::DeliverNow(ObjectId callerId, ObjectId targetId, int kind, void *d
     ev->callerId = callerId;
     ev->targetId = targetId;
     ev->kind = kind;
-    ev->data = data;
+    ev->payload.data = data;
     ProcessEvent(&ev);
     return 1;
 }
 
 // From src/AI/0x0064AE30_AIMaster_UpdateState.cpp
 // FUNCTION: 0x0064AE30
-void AIMaster::UpdateState(int param_1, int param_2, unsigned char param_3)
+void AIMaster::UpdateState(int day, int ms, unsigned char limitTime)
 {
     static unsigned int s_unboundedQueueLength = 500;
     static unsigned int s_eventsPerBudgetStep = 10;
     static int s_budgetMicrosecondsPerStep = 100;
-    bool bVar1 = true;
-    if (param_3 == 0 || (unsigned int)eventQueue.GetCount() > s_unboundedQueueLength)
-    {
-        param_3 = bVar1;
-    }
-    else
-    {
-        param_3 = 0;
-    }
+    bool first = true;
+    bool unbounded = !limitTime || eventQueue.GetCount() > s_unboundedQueueLength;
     unsigned __int64 budget = (eventQueue.GetCount() / s_eventsPerBudgetStep) * s_budgetMicrosecondsPerStep + 1000U;
     unsigned __int64 start = Clock::Microseconds();
-    int iVar4 = EventPending(param_1, param_2);
-    if (iVar4 == 0)
+    while (EventPending(day, ms))
     {
-        return;
-    }
-    do
-    {
-        if (!param_3 && !bVar1)
+        if (!unbounded && !first)
         {
             unsigned __int64 elapsed = Clock::Microseconds() - start;
             if (elapsed > budget)
@@ -480,19 +459,18 @@ void AIMaster::UpdateState(int param_1, int param_2, unsigned char param_3)
         }
         CAIEvent *ev = PopEvent();
         ProcessEvent(&ev);
-        bVar1 = false;
-        iVar4 = EventPending(param_1, param_2);
-    } while (iVar4 != 0);
+        first = false;
+    }
 }
 
 // From src/AI/0x0064AF00_AIMaster_Update.cpp
 // FUNCTION: 0x0064AF00
-void AIMaster::Update(unsigned char param_1)
+void AIMaster::Update(unsigned char limitTime)
 {
-    int b = 0;
-    unsigned int a = 0;
-    g_clientExoApp->worldTimer->WorldTime(&b, &a);
-    UpdateState(b, a, param_1);
+    int day = 0;
+    int ms = 0;
+    g_clientExoApp->worldTimer->WorldTime(&day, &ms);
+    UpdateState(day, ms, limitTime);
 }
 
 // From src/AI/0x0064AF50_AIMaster_AIMaster.cpp
@@ -684,7 +662,7 @@ int AIMaster::DefineSaveStruct(Gff4::RootedFile *gffSchema)
 {
     CAIEvent::RegisterSaveStructs(gffSchema);
     Gff4::Template local(0x534d4941);
-    AddField(local, 0x40f6, 0xa000ffff);
+    AddField(local, Gff4::FieldId::SavegameEventQueue, 0xa000ffff);
     return gffSchema->AddTemplate(&local);
 }
 

@@ -13,6 +13,7 @@
 #include "Math/Vector3f.h"
 #include "CCTrigger.h"
 #include "Gff4/RootedFile.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Gff4/BlockRef.h"
 #include <math.h>
 #include <xmmintrin.h>
@@ -1206,7 +1207,7 @@ void CCTrigger::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *regist
     SaveSchema::AddObjectEventScriptField(templ, registry);
     SaveSchema::AddCommandListAndActionQueueFields(templ, registry);
     CCObject::SaveSchema_ScriptVarTable(templ, registry);
-    templ->AddField(Gff4::FieldId::SavegameAreaTriggerType, Gff4::FieldType(5));
+    templ->AddField(Gff4::FieldId::SavegameAreaTriggerType, Gff4::FieldType(Gff4::kFieldTypeSint32));
     templ->AddField(Gff4::FieldId::SavegameAreaTriggerGeometry, Gff4::FieldType(0x8000000a));
 }
 
@@ -1215,11 +1216,11 @@ void CCTrigger::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *regist
 void CCTriggerTrap::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     CCTrigger::DefineSaveStruct(templ, registry);
-    templ->AddField(Gff4::FieldId::SavegameAreaTriggerDetectable, Gff4::FieldType(0));
-    templ->AddField(Gff4::FieldId::SavegameAreaTriggerDisarmable, Gff4::FieldType(0));
-    templ->AddField(Gff4::FieldId::SavegameAreaTriggerDCDetectCheck, Gff4::FieldType(5));
-    templ->AddField(Gff4::FieldId::SavegameAreaTriggerDCDisarmCheck, Gff4::FieldType(5));
-    templ->AddField(Gff4::FieldId::SavegameAreaTriggerLastDisarmed, Gff4::FieldType(5));
+    templ->AddField(Gff4::FieldId::SavegameAreaTriggerDetectable, Gff4::FieldType(Gff4::kFieldTypeUint8));
+    templ->AddField(Gff4::FieldId::SavegameAreaTriggerDisarmable, Gff4::FieldType(Gff4::kFieldTypeUint8));
+    templ->AddField(Gff4::FieldId::SavegameAreaTriggerDCDetectCheck, Gff4::FieldType(Gff4::kFieldTypeSint32));
+    templ->AddField(Gff4::FieldId::SavegameAreaTriggerDCDisarmCheck, Gff4::FieldType(Gff4::kFieldTypeSint32));
+    templ->AddField(Gff4::FieldId::SavegameAreaTriggerLastDisarmed, Gff4::FieldType(Gff4::kFieldTypeSint32));
 }
 
 // From src/World/0x0079B930_CCTriggerAreaTransition_DefineSaveStruct.cpp
@@ -1227,7 +1228,7 @@ void CCTriggerTrap::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *re
 void __cdecl CCTriggerAreaTransition::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     CCTrigger::DefineSaveStruct(templ, registry);
-    templ->AddField(Gff4::FieldId::SavegameAreaTriggerLoadScreen, Gff4::FieldType(5));
+    templ->AddField(Gff4::FieldId::SavegameAreaTriggerLoadScreen, Gff4::FieldType(Gff4::kFieldTypeSint32));
 }
 
 // From src/Audio/0x0079B960_CCTriggerAudioReverb_DefineSaveStruct.cpp
@@ -1235,7 +1236,7 @@ void __cdecl CCTriggerAreaTransition::DefineSaveStruct(Gff4::Template *templ, Gf
 void CCTriggerAudioReverb::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     CCTrigger::DefineSaveStruct(templ, registry);
-    templ->AddField(Gff4::FieldId::SavegameAreaTriggerReverbPreset, Gff4::FieldType(0xe));
+    templ->AddField(Gff4::FieldId::SavegameAreaTriggerReverbPreset, Gff4::FieldType(Gff4::kFieldTypeString));
 }
 
 // From src/Audio/0x0079B990_CCTriggerAudioMusicVolume_DefineSaveStruct.cpp
@@ -1243,10 +1244,12 @@ void CCTriggerAudioReverb::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedF
 void __cdecl CCTriggerAudioMusicVolume::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     CCTrigger::DefineSaveStruct(templ, registry);
-    templ->AddField(Gff4::FieldId::SavegameAreaTriggerMusicVolumeEnterState, Gff4::FieldType(5));
-    templ->AddField(Gff4::FieldId::SavegameAreaTriggerMusicVolumeExitState, Gff4::FieldType(5));
-    templ->AddField(Gff4::FieldId::SavegameAreaTriggerMusicVolumeEnterStateDelay, Gff4::FieldType(8));
-    templ->AddField(Gff4::FieldId::SavegameAreaTriggerMusicVolumeExitStateDelay, Gff4::FieldType(8));
+    templ->AddField(Gff4::FieldId::SavegameAreaTriggerMusicVolumeEnterState, Gff4::FieldType(Gff4::kFieldTypeSint32));
+    templ->AddField(Gff4::FieldId::SavegameAreaTriggerMusicVolumeExitState, Gff4::FieldType(Gff4::kFieldTypeSint32));
+    templ->AddField(Gff4::FieldId::SavegameAreaTriggerMusicVolumeEnterStateDelay,
+                    Gff4::FieldType(Gff4::kFieldTypeFloat32));
+    templ->AddField(Gff4::FieldId::SavegameAreaTriggerMusicVolumeExitStateDelay,
+                    Gff4::FieldType(Gff4::kFieldTypeFloat32));
 }
 
 // FUNCTION: 0x0079BA00

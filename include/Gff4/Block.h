@@ -56,30 +56,30 @@ class Block
         memcpy(data + offset, value, sizeof(*value));
     }
     void WriteVector4AlignedAt(unsigned int offset, const __m128 *source); // 0x005FE3E0
-    void WriteByte(unsigned int offset, const unsigned char *value);   // 0x0062A040
-    LocString ReadTlkStringAt(unsigned int offset, TypeWord typeWord); // 0x0062F700
+    void WriteByte(unsigned int offset, const unsigned char *value);       // 0x0062A040
+    LocString ReadTlkStringAt(unsigned int offset, TypeWord typeWord);     // 0x0062F700
     void WriteUInt64(unsigned int offset,
-                     const unsigned long long *value);                  // 0x00642DF0
-    void WriteVector4At(unsigned int offset, const float *q);           // 0x00695470
-    void WriteUInt16(unsigned int offset, const unsigned short *value); // 0x006EACE0
-    bool IsUnset(unsigned int offset, TypeWord typeWord);         // 0x004DACD0
+                     const unsigned long long *value);                        // 0x00642DF0
+    void WriteVector4At(unsigned int offset, const float *q);                 // 0x00695470
+    template <class T> void WriteUInt16(unsigned int offset, const T *value); // 0x006EACE0
+    bool IsUnset(unsigned int offset, TypeWord typeWord);                     // 0x004DACD0
     // readers and writers. The second argument of the *Checked readers is the
     // field's type word (callers pass it from Field::typeWord); the string
     // readers take their result's address (the library's rows)
-    void SetString(unsigned int field, const ECBase::ECString *text);          // 0x00478A40
-    void SetStringPtr(unsigned int offset, const wchar_t **str);              // 0x00475930
+    void SetString(unsigned int field, const ECBase::ECString *text);           // 0x00478A40
+    void SetStringPtr(unsigned int offset, const wchar_t **str);                // 0x00475930
     ECBase::ECString ReadStringChecked(unsigned int offset, TypeWord typeWord); // 0x004784F0
     unsigned int ReadUint32Checked(unsigned int offset,
                                    TypeWord typeWord); // 0x00479A90
     unsigned char ReadByteChecked(unsigned int offset,
                                   TypeWord typeWord); // 0x00479AB0
     float *ReadVector3Checked(float *out, unsigned int offset,
-                              TypeWord typeWord); // 0x005FEA20
+                              TypeWord typeWord);                                        // 0x005FEA20
     static const wchar_t *__cdecl GetBlockData(const Block *block, unsigned int offset); // 0x0062A060
     const wchar_t *GetBlockDataChecked(unsigned int offset, TypeWord typeWord) const;    // 0x0062A180
     void SetLocalisedString(unsigned int fieldId,
-                            LocString *localisedString);            // 0x006303C0
-    void StoreFloat(int offset, const float *value);                // 0x0062F0C0
+                            LocString *localisedString);       // 0x006303C0
+    void StoreFloat(int offset, const float *value);           // 0x0062F0C0
     float ReadFloatAt(unsigned int offset, TypeWord typeWord); // 0x00630AE0
     unsigned long long ReadUInt64Checked(unsigned int offset,
                                          TypeWord typeWord); // 0x00643980
@@ -98,11 +98,11 @@ class Block
     static unsigned short __cdecl ReadUInt16(Gff4::Block *file,
                                              int offset); // 0x006A4D50
 
-    File *file;            // +0x00
-    unsigned int typeWord; // +0x04
-    char *data;            // +0x08
-    unsigned int size;     // +0x0C
-    char *buffer;          // +0x10
+    File *file;                           // +0x00
+    unsigned int typeWord;                // +0x04
+    char *data;                           // +0x08
+    unsigned int size;                    // +0x0C
+    char *buffer;                         // +0x10
     Map<unsigned int, Block *> *children; // +0x14
 };
 } // namespace Gff4

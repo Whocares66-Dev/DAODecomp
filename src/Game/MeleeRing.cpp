@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "Math/Vector3f.h"
 #include "MeleeRing.h"
 #include "MeleeRings.h"
 #include "CClientExoApp.h"
@@ -11,7 +12,6 @@
 // from MeleeRing.h math types.
 #include "Pathfinding/World.h"
 #include <algorithm>
-#include <utility>
 #include "Angle.h"
 #include "Geometry.h"
 #pragma intrinsic(fabs, sqrt)
@@ -19,6 +19,7 @@
 #include "IRoomLayout.h"
 #include <vector>
 
+extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
 extern template void std::list<unsigned int>::push_back(const unsigned int &);
 
 template __declspec(noinline) void std::vector<MeleeRing *>::resize(size_type); // 0x0063D330
@@ -52,7 +53,7 @@ void MeleeRing::WrapAngle(float *degrees)
 
 // From src/Game/0x007CAD50_MeleeRing_ArcLength.cpp
 // FUNCTION: 0x007CAD50
-float __stdcall MeleeRing::ArcLength(float start, float end)
+float MeleeRing::ArcLength(float start, float end)
 {
     float d = end - start;
     if (end < start)
@@ -71,26 +72,14 @@ void Core::PointerArray::DeleteAllRaw()
     }
 }
 
-// FUNCTION: 0x007CADD0
-template <> inline __declspec(noinline) FixedArray<std::pair<unsigned int, float> >::FixedArray(unsigned int count)
-{
-    data = 0;
-    this->count = count;
-    if (count > 0)
-    {
-        data = new unsigned __int64[count]();
-    }
-}
+// FUNCTION: 0x007CADD0 FixedArray<MeleeRings::EdgeDistanceKey>::FixedArray<MeleeRings::EdgeDistanceKey>
 
 // From src/Game/0x007CAE30_MeleeRing_FloorToPlace.cpp
 // FUNCTION: 0x007CAE30
 unsigned int MeleeRing::FloorToPlace(float degrees)
 {
-    unsigned int local;
     float q = degrees / degreesPerPlace;
-    float f = (float)floor((double)q);
-    local = (unsigned int)f;
-    return local;
+    return static_cast<unsigned int>(floor(q));
 }
 
 // From src/Game/0x007CAE80_MeleeRing_CeilToPlace.cpp
@@ -98,8 +87,7 @@ unsigned int MeleeRing::FloorToPlace(float degrees)
 unsigned int MeleeRing::CeilToPlace(float degrees)
 {
     float q = degrees / degreesPerPlace;
-    float c = (float)ceil((double)q);
-    return (unsigned int)c;
+    return static_cast<unsigned int>(ceil(q));
 }
 
 // From src/Game/0x007CAED0_MeleeRing_PlaceFree.cpp
@@ -142,7 +130,7 @@ unsigned int MeleeRing::PlaceOfPoint(Math::Vector4f *point)
     d.v = v;
     Math::Vector4f n;
     Vector3::Normalized(&n, &d);
-    float angle = Vector3::SignedAngleBetween(&n, Vector3::UnitY());
+    float angle = Vector3::SignedAngleBetween(&n.x, &Vector3::UnitY()->x);
     WrapAngle(&angle);
     return FloorToPlace(angle);
 }
@@ -151,12 +139,11 @@ unsigned int MeleeRing::PlaceOfPoint(Math::Vector4f *point)
 // FUNCTION: 0x007CAFF0
 unsigned int MeleeRing::WrapPlaceIndex(int index)
 {
-    _ReadWriteBarrier();
     unsigned int count = places.count;
     if (index < 0)
         return index + count;
-    if (index > (int)(count - 1))
-        index = index % (int)count;
+    if (index > static_cast<int>(count - 1))
+        index %= static_cast<int>(count);
     return index;
 }
 
@@ -174,7 +161,7 @@ bool MeleeRing::RunFree(int start, unsigned int span, unsigned int id, bool near
         {
             unsigned int rightIndex = WrapPlaceIndex(start + distance);
             unsigned int leftIndex = WrapPlaceIndex(left);
-            if (PlaceFree(PlaceSlot(rightIndex), id, nearOK) && PlaceFree(PlaceSlot(leftIndex), id, nearOK))
+            if (PlaceFree(places[rightIndex], id, nearOK) && PlaceFree(places[leftIndex], id, nearOK))
             {
                 free = true;
             }
@@ -254,10 +241,10 @@ void MeleeRing::ClearClaimMargin(unsigned int id)
     {
         do
         {
-            Place *p = PlaceSlot(i);
+            Place *p = places[i];
             if (p->claimMarginId == id)
             {
-                Place *q = PlaceSlot(i);
+                Place *q = places[i];
                 q->claimMarginId = 0xffffffff;
             }
             i = i + 1;
@@ -272,10 +259,10 @@ void MeleeRing::ClearBodyMargin(unsigned int id)
     unsigned int i = 0;
     while (i < places.count)
     {
-        if (PlaceSlot(i)->bodyMarginId == id)
+        if (places[i]->bodyMarginId == id)
         {
 
-            PlaceSlot(i)->bodyMarginId = 0xffffffff;
+            places[i]->bodyMarginId = 0xffffffff;
         }
         ++i;
     }
@@ -324,34 +311,7 @@ template <> FixedArray<double>::FixedArray(unsigned int count)
 // FUNCTION: 0x007CB2F0 FixedArray<Math::Vector4f*>::Resize
 
 // From src/Game/0x007CB370_FixedArray_Resize.cpp
-// FUNCTION: 0x007CB370
-template <> inline __declspec(noinline) void FixedArray<std::pair<unsigned int, float> >::Resize(unsigned int count)
-{
-    if (count > 0)
-    {
-        std::pair<unsigned int, float> *dst =
-            reinterpret_cast<std::pair<unsigned int, float> *>(new unsigned __int64[count]());
-        unsigned int n = this->count;
-        if (count < this->count)
-            n = count;
-        unsigned int i = 0;
-        if (n > 0)
-        {
-            do
-            {
-                dst[i] = Data()[i];
-                ++i;
-            } while (i < n);
-        }
-        ::operator delete(data);
-        data = dst;
-        this->count = count;
-    }
-    else
-    {
-        Free();
-    }
-}
+// FUNCTION: 0x007CB370 FixedArray<MeleeRings::EdgeDistanceKey>::Resize
 
 // From src/Game/0x007CB400_MeleeRing_BuildPlaces.cpp
 // FUNCTION: 0x007CB400
@@ -363,8 +323,7 @@ void MeleeRing::BuildPlaces()
     ValidateCountIndex();
     radius = radius + 0.10000000149011612;
     unsigned int count = s_placesPerRing[countIndex];
-    float fVar1 = (float)count;
-    degreesPerPlace = 360.0 / fVar1;
+    degreesPerPlace = 360.0f / count;
     corners.DeleteAllRaw();
     corners.Resize(count);
     i = 0;
@@ -372,12 +331,12 @@ void MeleeRing::BuildPlaces()
     {
         do
         {
-            Vector3 *unit = Vector3::UnitY();
+            Vector3 *unit = &Vector3::UnitY()->xyz;
             float r = radius;
 
-            __declspec(align(16)) float out[4];
-            Vector3 *v = Quaternion::RotateVector(
-                (Vector3 *)out, &Quaternion::FromYawPitchRoll((float)i * -degreesPerPlace, 0.0f, 0.0f), unit);
+            Math::Vector4f out;
+            Math::Vector4f *v =
+                Quaternion::RotateVector(&out, &Quaternion::FromYawPitchRoll(i * -degreesPerPlace, 0.0f, 0.0f), unit);
             float vx = v->x;
             float vy = v->y;
             float vz = v->z;
@@ -397,18 +356,11 @@ void MeleeRing::BuildPlaces()
             {
                 p = 0;
             }
-            Math::Vector4f **pp;
-            if (i >= corners.count)
-                pp = &FixedArray<Math::Vector4f *>::s_default;
-            else
-                pp = corners.Data() + i;
-            ++i;
-            *pp = p;
+            corners[i++] = p;
         } while (i < count);
     }
-    FixedArray<Place *> *placeArray = &places;
-    placeArray->DeleteAllRaw();
-    placeArray->Resize(count);
+    places.DeleteAllRaw();
+    places.Resize(count);
     unsigned int j = 0;
     unsigned int last = count - 1;
     if (last != 0)
@@ -431,13 +383,7 @@ void MeleeRing::BuildPlaces()
             {
                 pl = 0;
             }
-            MeleeRing::Place **pp;
-            if (j >= placeArray->count)
-                pp = &FixedArray<Place *>::s_default;
-            else
-                pp = placeArray->Data() + j;
-            ++j;
-            *pp = pl;
+            places[j++] = pl;
         } while (j < last);
     }
     MeleeRing::Place *__restrict pl = static_cast<MeleeRing::Place *>(::operator new(sizeof(MeleeRing::Place)));
@@ -456,32 +402,20 @@ void MeleeRing::BuildPlaces()
     {
         pl = 0;
     }
-    Place **pp = last >= placeArray->count ? &FixedArray<Place *>::s_default : placeArray->Data() + last;
-    *pp = pl;
+    places[last] = pl;
 }
 
 // From src/Game/0x007CB620_MeleeRing_PlaceMiddle.cpp
 // FUNCTION: 0x007CB620
-Math::Vector4f *MeleeRing::PlaceMiddle(Math::Vector4f *param_1, unsigned int *param_2)
+Math::Vector4f *MeleeRing::PlaceMiddle(Math::Vector4f *out, unsigned int *indices)
 {
     Math::Vector4f a, b, r;
-    Math::Vector4f **pp;
-    if (*param_2 >= corners.count)
-        pp = (&FixedArray<Math::Vector4f *>::s_default);
-    else
-        pp = corners.Data() + *param_2;
-    (*pp)->Add(&a, &centre);
-
-    unsigned int i1 = param_2[1];
-    if (i1 >= corners.count)
-        pp = (&FixedArray<Math::Vector4f *>::s_default);
-    else
-        pp = corners.Data() + i1;
-    (*pp)->Add(&b, &centre);
+    corners[indices[0]]->Add(&a, &centre);
+    corners[indices[1]]->Add(&b, &centre);
 
     r.v = _mm_add_ps(a.v, b.v);
-    Vector3::DivideScalar(param_1, &r, 2.0f);
-    return param_1;
+    Vector3::DivideScalar(out, &r, 2.0f);
+    return out;
 }
 
 // From src/Game/0x007CB6B0_MeleeRing_PlaceDirection.cpp
@@ -520,11 +454,9 @@ bool MeleeRing::PlaceFacesAway(unsigned int *index, const Math::Vector4f *point)
 // FUNCTION: 0x007CB790
 bool MeleeRing::PlaceCoveredByCircle(unsigned int *idx, Math::Vector4f *circle, float radius)
 {
-    __declspec(align(16)) Math::Vector4f a, b;
-    (*(idx[0] >= corners.count ? &FixedArray<Math::Vector4f *>::s_default : &corners.Data()[idx[0]]))
-        ->Add(&a, &centre);
-    (*(idx[1] >= corners.count ? &FixedArray<Math::Vector4f *>::s_default : &corners.Data()[idx[1]]))
-        ->Add(&b, &centre);
+    Math::Vector4f a, b;
+    corners[idx[0]]->Add(&a, &centre);
+    corners[idx[1]]->Add(&b, &centre);
     if (Geometry::SegmentMeetsCircle(&centre, &a, circle, radius))
         return true;
     if (Geometry::SegmentMeetsCircle(&a, &b, circle, radius))
@@ -542,8 +474,8 @@ void MeleeRing::MarkClaimMargin(int from, int to, unsigned int id)
     do
     {
         unsigned int w = WrapPlaceIndex(from);
-        if (PlaceSlot(w)->claimMarginId == 0xffffffff)
-            PlaceSlot(w)->claimMarginId = id;
+        if (places[w]->claimMarginId == 0xffffffff)
+            places[w]->claimMarginId = id;
         ++i;
         --from;
     } while (i <= s_claimMarginPlaces);
@@ -552,8 +484,8 @@ void MeleeRing::MarkClaimMargin(int from, int to, unsigned int id)
     do
     {
         unsigned int w = WrapPlaceIndex(i + to);
-        if (PlaceSlot(w)->claimMarginId == 0xffffffff)
-            PlaceSlot(w)->claimMarginId = id;
+        if (places[w]->claimMarginId == 0xffffffff)
+            places[w]->claimMarginId = id;
         ++i;
     } while (i <= s_claimMarginPlaces);
 }
@@ -571,8 +503,8 @@ void MeleeRing::MarkMargin(int low, int high, unsigned int id)
     do
     {
         unsigned int idx = WrapPlaceIndex(i);
-        if (PlaceSlot(idx)->bodyMarginId == -1)
-            PlaceSlot(idx)->bodyMarginId = id;
+        if (places[idx]->bodyMarginId == -1)
+            places[idx]->bodyMarginId = id;
         i = i - 1;
         n = n - 1;
     } while (n != 0);
@@ -580,8 +512,8 @@ void MeleeRing::MarkMargin(int low, int high, unsigned int id)
     do
     {
         unsigned int idx = WrapPlaceIndex(k + high);
-        if (PlaceSlot(idx)->bodyMarginId == -1)
-            PlaceSlot(idx)->bodyMarginId = id;
+        if (places[idx]->bodyMarginId == -1)
+            places[idx]->bodyMarginId = id;
         k = k + 1;
     } while (k <= mx);
 }
@@ -606,8 +538,8 @@ unsigned int MeleeRing::WidthInPlaces(float width)
     sum.v = _mm_add_ps(centre.v, tmp.v);
     for (; i < places.Size(); ++i)
     {
-        MeleeRing::Place **slot = &PlaceSlot(i);
-        if (!PlaceCoveredByCircle(&(*slot)->lowCorner, &sum, width))
+        Place *&place = places[i];
+        if (!PlaceCoveredByCircle(&place->lowCorner, &sum, width))
             return result;
         result = result + 2;
     }
@@ -625,14 +557,8 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
 {
     static float s_standPointStepFraction = 0.1f;
     Math::Vector4f *o = out;
-    MeleeRing::Place **pp;
-    if (index >= places.count)
-        pp = &FixedArray<Place *>::s_default;
-    else
-        pp = places.Data() + index;
-
     Math::Vector4f dir;
-    PlaceDirection(&dir, &(*pp)->index);
+    PlaceDirection(&dir, &places[index]->lowCorner);
 
     Math::Vector4f sc = ScaledXYZ(dir, den);
 
@@ -680,10 +606,10 @@ void MeleeRing::ClearBody(unsigned int id)
     {
         do
         {
-            Place *p = PlaceSlot(i);
+            Place *p = places[i];
             if (p->slot.id == id)
             {
-                Place *q = PlaceSlot(i);
+                Place *q = places[i];
                 q->slot.Clear();
             }
             i = i + 1;
@@ -707,7 +633,7 @@ unsigned int MeleeRing::s_claimMarginPlaces = 1;
 float MeleeRing::s_standPointMinStep = 0.01f;
 
 // folded in the exe with Stub::SetFloatPair_0x1C (0x00586420)
-__declspec(noinline) void MeleeRing::SetDisabledArc(float start, float end)
+void MeleeRing::SetDisabledArc(float start, float end)
 {
     disabledStart = start;
     disabledEnd = end;
@@ -715,28 +641,19 @@ __declspec(noinline) void MeleeRing::SetDisabledArc(float start, float end)
 
 static inline float RingDistance(const Math::Vector4f *point, const Math::Vector4f &position)
 {
-    __declspec(align(16)) Math::Vector4f p;
+    Math::Vector4f p;
     p.x = position.x;
     p.y = position.y;
     p.z = position.z;
-    __declspec(align(16)) Math::Vector4f d;
+    Math::Vector4f d;
     d.v = _mm_sub_ps(point->v, p.v);
     float q = (d.x * d.x + d.y * d.y) + d.z * d.z;
     return sqrtf(q);
 }
 
-template <>
-inline void std::swap<unsigned int, float>(std::pair<unsigned int, float> &left,
-                                                  std::pair<unsigned int, float> &right)
-{
-    std::pair<unsigned int, float> tmp = left;
-    left = right;
-    right = tmp;
-}
-
 // From src/Game/0x007CBCA0_MeleeRings_BuildEdgeDistanceKeys.cpp
 // FUNCTION: 0x007CBCA0
-void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned, float> > *keys, const Math::Vector4f *point)
+void MeleeRings::BuildEdgeDistanceKeys(FixedArray<EdgeDistanceKey> *keys, const Math::Vector4f *point)
 {
     keys->Resize(rings.InlineSize());
     unsigned count = keys->count;
@@ -752,34 +669,28 @@ void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned, float> > *
 
 // From src/Game/0x007CBDD0_MeleeRing_Clear.cpp
 
-template <class T> static inline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
-{
-    __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
-}
-
 // FUNCTION: 0x007CBDD0
 void MeleeRing::Clear()
 {
-    if (CallListSize(&claimants) > 0)
+    if (claimants.size() > 0)
         return;
     if (updateAlways)
         return;
     for (unsigned int i = 0; i < places.Size();)
     {
-        PlaceAt(i)->disabled = false;
-        PlaceAt(i)->nearOnly = false;
-        Place *p = PlaceAt(i);
+        places[i]->disabled = false;
+        places[i]->nearOnly = false;
+        Place *p = places[i];
         Slot *s = &p->slot;
         s->val = 65505.0f;
         s->id = -1;
-        PlaceAt(i)->bodyMarginId = -1;
-        PlaceAt(i)->claimId = -1;
-        PlaceAt(i++)->claimMarginId = -1;
+        places[i]->bodyMarginId = -1;
+        places[i]->claimId = -1;
+        places[i++]->claimMarginId = -1;
     }
 }
 
-// FUNCTION: 0x007CBEB0 std::_Insertion_sort<std::pair<unsigned int,float>*,LodLess>
+// FUNCTION: 0x007CBEB0 std::_Insertion_sort<MeleeRings::EdgeDistanceKey*,LodLess>
 
 // From src/Game/0x007CBF30_MeleeRing_MeleeRing.cpp
 // FUNCTION: 0x007CBF30
@@ -811,10 +722,10 @@ void MeleeRing::ReleaseClaim(unsigned int id)
     {
         do
         {
-            Place *p = PlaceSlot(i);
+            Place *p = places[i];
             if (p->claimId == want)
             {
-                Place *q = PlaceSlot(i);
+                Place *q = places[i];
                 q->claimId = 0xffffffff;
             }
             i = i + 1;
@@ -834,21 +745,20 @@ void MeleeRings::ReleaseClaim(unsigned int id)
     }
 }
 
-// FUNCTION: 0x007CC0B0 std::_Sort<std::pair<unsigned int,float>*,int,LodLess>
+// FUNCTION: 0x007CC0B0 std::_Sort<MeleeRings::EdgeDistanceKey*,int,LodLess>
 
 // FUNCTION: 0x007CC1A0
-MeleeRing *MeleeRings::NearestUsableRing(const Math::Vector4f *param_1)
+MeleeRing *MeleeRings::NearestUsableRing(const Math::Vector4f *position)
 {
     unsigned int i = 0;
-    FixedArray<std::pair<unsigned int, float> > keys(i);
-    BuildEdgeDistanceKeys(&keys, param_1);
+    FixedArray<EdgeDistanceKey> keys(i);
+    BuildEdgeDistanceKeys(&keys, position);
     std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
     for (; i < keys.Size(); ++i)
     {
-        std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
+        EdgeDistanceKey *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
         MeleeRing *ring = Slot(e->first);
-        typedef float(__thiscall * ArcLengthCall)(MeleeRing *, float, float);
-        if (!(((ArcLengthCall)&MeleeRing::ArcLength)(ring, ring->disabledStart, ring->disabledEnd) >= 360.0f))
+        if (!(ring->ArcLength(ring->disabledStart, ring->disabledEnd) >= 360.0f))
         {
             return ring;
         }
@@ -880,10 +790,8 @@ bool MeleeRing::Claim(Math::Vector4f *out, unsigned int id, unsigned int areaId,
         {
             iteration = ++step;
             index = WrapPlaceIndex((step >> 1) * direction + centrePlace);
-            Place *&place =
-                *(index >= places.count ? &FixedArray<Place *>::s_default : &places.Data()[index]);
-            unsigned int claimant = (unsigned int &)id;
-            if (PlaceFree(place, claimant, nearOK) && RunFree(index, (unsigned int &)span, claimant, nearOK) &&
+            Place *place = places[index];
+            if (PlaceFree(place, id, nearOK) && RunFree(index, span, id, nearOK) &&
                 StandPoint(out, index, areaId, distance, standRadius, space, nearOK))
             {
                 width = index; // Reuse the width variable for the selected place.
@@ -898,8 +806,7 @@ bool MeleeRing::Claim(Math::Vector4f *out, unsigned int id, unsigned int areaId,
                         do
                         {
                             unsigned int slot = WrapPlaceIndex(index + width);
-                            Place *claimedPlace = *(slot >= places.count ? &FixedArray<Place *>::s_default
-                                                                         : &places.Data()[slot]);
+                            Place *claimedPlace = places[slot];
                             ++index;
                             claimedPlace->claimId = id;
                         } while ((int)index <= (int)half);
@@ -922,8 +829,7 @@ void MeleeRing::GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float star
     WrapAngle(&start);
     WrapAngle(&end);
     unsigned int index = FloorToPlace(start);
-    typedef float(__thiscall * ArcLengthCall)(MeleeRing *, float, float);
-    unsigned int count = CeilToPlace(((ArcLengthCall)&MeleeRing::ArcLength)(this, start, end));
+    unsigned int count = CeilToPlace(ArcLength(start, end));
     unsigned int first = index;
     for (; index < first + count; ++index)
     {
@@ -945,23 +851,22 @@ void MeleeRing::GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float star
 
 // From src/Game/0x007CC5B0_MeleeRings_ClaimNearest.cpp
 // FUNCTION: 0x007CC5B0
-unsigned char MeleeRings::ClaimNearest(Math::Vector4f *out, unsigned int attackerId, unsigned int area, Math::Vector4f *position, float space,
-                                       float offset, unsigned char claim)
+unsigned char MeleeRings::ClaimNearest(Math::Vector4f *out, unsigned int attackerId, unsigned int area,
+                                       Math::Vector4f *position, float space, float offset, bool claim)
 {
-    if (claim != 0)
+    if (claim)
     {
         ReleaseClaim(attackerId);
     }
     unsigned int i = 0;
-    FixedArray<std::pair<unsigned int, float> > keys(i);
+    FixedArray<EdgeDistanceKey> keys(i);
     BuildEdgeDistanceKeys(&keys, position);
     std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
     for (; i < keys.Size(); ++i)
     {
-        std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
+        EdgeDistanceKey *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
         MeleeRing *ring = Slot(e->first);
-        if (ring->Claim(out, attackerId, area, position, space,
-                        offset, *(bool *)&claim))
+        if (ring->Claim(out, attackerId, area, position, space, offset, claim))
         {
             return 1;
         }
@@ -989,12 +894,10 @@ void MeleeRing::PlacesCoveredBy(ECBase::ECDynArray<int> *out, Math::Vector4f *po
     unsigned int k = 1;
     if (places.count > 1)
     {
-
         do
         {
             v = static_cast<int>(WrapPlaceIndex(index + k));
-            Place *p = *(static_cast<unsigned int>(v) >= places.count ? &FixedArray<Place *>::s_default
-                                                                      : &places.Data()[v]);
+            Place *p = places[v];
             if (p->nearOnly || PlaceFacesAway(&p->lowCorner, point) ||
                 !PlaceCoveredByCircle(&p->lowCorner, point, radius))
                 break;
@@ -1005,18 +908,16 @@ void MeleeRing::PlacesCoveredBy(ECBase::ECDynArray<int> *out, Math::Vector4f *po
     k = 1;
     if (places.count > 1)
     {
-
         do
         {
+            Math::Vector4f *volatile &circleCenter = point;
             v = static_cast<int>(WrapPlaceIndex(index - k));
-            Place *p = *(static_cast<unsigned int>(v) >= places.count ? &FixedArray<Place *>::s_default
-                                                                      : &places.Data()[v]);
-            if (p->nearOnly || PlaceFacesAway(&p->lowCorner, *(Math::Vector4f **)&point) ||
-                !PlaceCoveredByCircle(&p->lowCorner, *(Math::Vector4f *volatile *)&point, radius))
+            Place *p = places[v];
+            if (p->nearOnly || PlaceFacesAway(&p->lowCorner, point) ||
+                !PlaceCoveredByCircle(&p->lowCorner, circleCenter, radius))
                 break;
             out->push_back(v);
             ++k;
-
         } while (k < places.count);
     }
 }
@@ -1027,8 +928,8 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
 {
     ClearBody(id);
     Math::Vector4f p = PointAtRingHeight(position);
-    __declspec(align(16)) Math::Vector4f d;
-    __declspec(align(16)) Math::Vector4f copy;
+    Math::Vector4f d;
+    Math::Vector4f copy;
     __m128 cv = _mm_load_ps(&centre.x);
     __m128 pv = p.v;
     _mm_store_ps(&d.x, _mm_sub_ps(pv, cv));
@@ -1036,7 +937,7 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
     float dist2 = d.x * d.x + d.y * d.y + d.z * d.z;
     float dist = sqrtf(dist2);
     _mm_store_ps(&d.x, copy.v);
-    __declspec(align(16)) Math::Vector4f q;
+    Math::Vector4f q;
     q.x = p.x;
     q.y = p.y;
     q.z = p.z;
@@ -1129,4 +1030,4 @@ MeleeRings::~MeleeRings()
     DestroyRings();
 }
 
-std::pair<unsigned, float> MeleeRings::s_emptyEdgeKey;
+MeleeRings::EdgeDistanceKey MeleeRings::s_emptyEdgeKey;

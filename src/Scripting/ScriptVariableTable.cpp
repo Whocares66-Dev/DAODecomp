@@ -15,6 +15,7 @@
 #include "Gff4/Block.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Gff4/File.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/RootedFile.h"
@@ -52,7 +53,7 @@ static inline ScriptVariable &GetScriptVariable(ECBase::ECDynArray<ScriptVariabl
     return ECBase::ECDynArray<ScriptVariable>::s_default;
 }
 
-__forceinline const ECBase::ECString &AsString(const wchar_t *const &pointer)
+inline const ECBase::ECString &AsString(const wchar_t *const &pointer)
 {
     return *reinterpret_cast<const ECBase::ECString *>(&pointer);
 }
@@ -124,7 +125,7 @@ ECBase::ECString Gff4::GenericBlockRef::GetWideString()
 // FUNCTION: 0x007025B0
 Gff4::Block *Gff4::File::NewInt32Value(const int *value)
 {
-    Block *block = NewBlockFwd(TypeWord(5), 0, 0);
+    Block *block = NewBlockFwd(TypeWord(Gff4::kFieldTypeSint32), 0, 0);
     block->WriteInt32(0, value);
     return block;
 }
@@ -132,7 +133,7 @@ Gff4::Block *Gff4::File::NewInt32Value(const int *value)
 // FUNCTION: 0x007025E0
 Gff4::Block *Gff4::File::NewFloatValue(const float *value)
 {
-    Block *block = NewBlockFwd(TypeWord(8), 0, 0);
+    Block *block = NewBlockFwd(TypeWord(Gff4::kFieldTypeFloat32), 0, 0);
     block->StoreFloat(0, value);
     return block;
 }
@@ -219,7 +220,7 @@ void __cdecl ScriptVariable::FreeValue(ScriptVariable *record)
 
 // From src/Scripting/0x00702760_ScriptVariableKey_GetName.cpp
 // FUNCTION: 0x00702760
-ECBase::ECString ScriptVariableKey::GetName()
+ECBase::ECString ScriptVariableKey::GetName() const
 {
     ScriptVariableNames *names = table ? table : &ScriptVariableNames::s_instance;
     return ECBase::ECString(names->entries[mode]->GetName());
@@ -231,7 +232,7 @@ void Gff4::GenericBlockRef::SetInt32(int value)
     File *f = block->file;
     Block *child = f->NewInt32Value(&value);
     block->SetChild(offset + 4, child);
-    unsigned int type = 5;
+    unsigned int type = Gff4::kFieldTypeSint32;
     block->WriteUint32(offset, &type);
 }
 
@@ -241,8 +242,8 @@ void Gff4::GenericBlockRef::SetFloat(float value)
     File *f = block->file;
     Block *child = f->NewFloatValue(&value);
     block->SetChild(offset + 4, child);
-    *(unsigned int *)&value = 8;
-    block->WriteUint32(offset, (unsigned int *)&value);
+    unsigned int *type = new (&value) unsigned int(Gff4::kFieldTypeFloat32);
+    block->WriteUint32(offset, type);
 }
 
 // FUNCTION: 0x00702840
@@ -272,70 +273,40 @@ int Gff4::GenericBlockRef::GetInt32()
 // FUNCTION: 0x007028A0
 Gff4::Block *Gff4::File::NewUInt32Value(const unsigned int *value)
 {
-    Block *block = NewBlockFwd(TypeWord(4), 0, 0);
+    Block *block = NewBlockFwd(TypeWord(Gff4::kFieldTypeUint32), 0, 0);
     block->WriteUint32(0, value);
     return block;
 }
 
 // FUNCTION: 0x007028D0 std::_Copy_backward_opt<ScriptVariable*,ScriptVariable*>
 
-// From src/Scripting/0x00702930_ScriptVariableKey_GetName.cpp
-// FUNCTION: 0x00702930
-ECBase::ECString ScriptVariableKey::GetName() const
+static inline ScriptVariableNames::Entry *ResolveEntry(const ScriptVariableKey &key)
 {
-    int m = this->mode;
-    ScriptVariableNames *t = this->table;
-    ScriptVariableNames::Entry *p = ScriptVariableNames::GetEntryAt(t != 0 ? t : &ScriptVariableNames::s_instance, m);
-    const ECBase::ECString &src = p->GetName();
-    return ECBase::ECString(src);
+    unsigned int id = key.mode;
+    ScriptVariableNames *names = key.table;
+    return ScriptVariableNames::GetEntryAt(names ? names : &ScriptVariableNames::s_instance, id);
 }
 
-// From src/Scripting/0x00702970_ScriptVariableKey_operator.cpp
-// FUNCTION: 0x00702970
-bool ScriptVariableKey::operator==(ScriptVariableKey *other)
+// FUNCTION: 0x00702930
+ECBase::ECString ScriptVariableKey::GetName()
 {
-    if (this->mode == other->mode && this->table == other->table)
-    {
+    return ResolveEntry(*this)->GetName();
+}
+
+// FUNCTION: 0x00702970
+bool ScriptVariableKey::operator==(const ScriptVariableKey &other) const
+{
+    if (mode == other.mode && table == other.table)
         return true;
-    }
-    if (this->table != other->table)
+    if (table != other.table)
     {
-        int m1 = this->mode;
-        ScriptVariableNames *p = this->table;
-        if (p == 0)
+        unsigned int left = ResolveEntry(*this)->nameCRC;
+        unsigned int right = ResolveEntry(other)->nameCRC;
+        if (left == right)
         {
-            p = &ScriptVariableNames::s_instance;
-        }
-        int a = ScriptVariableNames::GetEntryAt(p, m1)->nameCRC;
-        int m2 = other->mode;
-        ScriptVariableNames *q = other->table;
-        if (q == 0)
-        {
-            q = &ScriptVariableNames::s_instance;
-        }
-        int b = ScriptVariableNames::GetEntryAt(q, m2)->nameCRC;
-        if (a == b)
-        {
-            ScriptVariableNames *p3 = this->table;
-            int m3 = this->mode;
-            if (p3 == 0)
-            {
-                p3 = &ScriptVariableNames::s_instance;
-            }
-            if (ScriptVariableNames::GetEntryAt(p3, m3)->next == 0)
-            {
-                ScriptVariableNames *q3 = other->table;
-                int m4 = other->mode;
-                if (q3 == 0)
-                {
-                    q3 = &ScriptVariableNames::s_instance;
-                }
-                if (ScriptVariableNames::GetEntryAt(q3, m4)->next == 0)
-                {
-                    return true;
-                }
-            }
-            return GetName() == other->GetName();
+            if (!ResolveEntry(*this)->next && !ResolveEntry(other)->next)
+                return true;
+            return GetName() == other.GetName();
         }
     }
     return false;
@@ -359,7 +330,7 @@ void Gff4::GenericBlockRef::SetWideString(ECBase::ECString value)
     unsigned int count = wcslen(text) + 1;
     Block *child = NewWideStringBlock(file, count, text);
     block->SetChild(offset + 4, child);
-    unsigned int type = 14;
+    unsigned int type = Gff4::kFieldTypeString;
     block->WriteUint32(offset, &type);
 }
 
@@ -369,8 +340,8 @@ void Gff4::GenericBlockRef::SetUInt32(unsigned int value)
     File *f = block->file;
     Block *child = f->NewUInt32Value(&value);
     block->SetChild(offset + 4, child);
-    value = 4;
-    block->WriteUint32(offset, &value);
+    unsigned int type = Gff4::kFieldTypeUint32;
+    block->WriteUint32(offset, &type);
 }
 
 // From src/Scripting/0x00702BC0_ScriptVariableTable_WriteValueField.cpp
@@ -429,11 +400,10 @@ void ScriptVariableTable::AddValueField(ScriptVariable *record, Gff4::BlockRef *
 // FUNCTION: 0x00702D50
 ScriptVariable *ScriptVariableTable::FindVariable(const ScriptVariableKey *key, unsigned char variableType)
 {
-    // Equality resolves both names through the non-const ScriptVariableKey::GetName (0x00702760).
     unsigned int typeIndex = variableType;
     for (unsigned int i = 0; i < byType[typeIndex].Count(); ++i)
     {
-        if (byType[typeIndex].GetOrDefault(i)->id == const_cast<ScriptVariableKey *>(key))
+        if (byType[typeIndex].GetOrDefault(i)->id == *key)
         {
             return byType[typeIndex].GetOrDefault(i);
         }
@@ -1026,8 +996,8 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                                     const wchar_t *def32;
                                     if (elem.block &&
                                         elem.GetUInt8(Gff4::FieldId::ScriptVarTableType, (def8 = 0)) == key.type &&
-                                        key.id.NameEquals_wstring(&elem.GetStringById(Gff4::FieldId::ScriptVarTableName,
-                                                                                      AsString(def32 = 0))))
+                                        key.id.NameEquals_wstring(
+                                            elem.GetStringById(Gff4::FieldId::ScriptVarTableName, AsString(def32 = 0))))
                                     {
                                         AddValueField(&key, &elem);
                                         goto nextVariable;
@@ -1060,8 +1030,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                     Gff4::BlockRef tmp;
                     elem = *list.GetStructListElement(&tmp, base + i);
                     elem.SetUInt8(Gff4::FieldId::ScriptVarTableType, key.type);
-                    elem.SetStringById(Gff4::FieldId::ScriptVarTableName,
-                                       &static_cast<const ScriptVariableKey &>(key.id).GetName());
+                    elem.SetStringById(Gff4::FieldId::ScriptVarTableName, &key.id.GetName());
                     AddValueField(&key, &elem);
                 }
             }
@@ -1179,8 +1148,7 @@ void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef *save, int create
                         const wchar_t *defaultValue = 0;
                         name = elem.GetStringById(Gff4::FieldId::ScriptVarTableName, AsString(defaultValue));
                     }
-                    unsigned char kind =
-                        elem.GetUInt8(Gff4::FieldId::ScriptVarTableType, reinterpret_cast<const unsigned char &>(def));
+                    unsigned char kind = elem.GetUInt8(Gff4::FieldId::ScriptVarTableType, def);
                     Gff4::GenericBlockRef gref = elem.GetGenericRefField(Gff4::FieldId::ScriptVarTableValue);
                     ScriptVariableKey key(GetVariableNames(), &name, 1);
                     switch (kind)
@@ -1313,7 +1281,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                                 const wchar_t *fallback;
                                 if (element.block &&
                                     generic.GetTypeWord().ClearStructFlag() == GetSaveLabelForType(variable.type) &&
-                                    variable.id.NameEquals_wstring(&element.GetStringById(
+                                    variable.id.NameEquals_wstring(element.GetStringById(
                                         Gff4::FieldId::ScriptVarTableName, AsString(fallback = 0))))
                                 {
                                     WriteValueField(&variable, &element);
@@ -1348,8 +1316,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                     element.blockOffset = source->blockOffset;
                     element.offset = source->offset;
                 }
-                element.SetStringById(Gff4::FieldId::ScriptVarTableName,
-                                      &static_cast<const ScriptVariableKey &>(variable.id).GetName());
+                element.SetStringById(Gff4::FieldId::ScriptVarTableName, &variable.id.GetName());
                 WriteValueField(&variable, &element);
             }
         }

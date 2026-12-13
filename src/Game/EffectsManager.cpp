@@ -17,6 +17,7 @@
 #include "AnimBase.h"
 #include "Game/ScriptConstants.h"
 #include "AIMaster.h"
+#include "Math/Vector3f.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -694,8 +695,8 @@ int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effec
         orientation.z = 0.0f;
         if (area != 0)
         {
-            position.v = effect->GetVector(0)->v;
-            orientation.v = effect->GetVector(1)->v;
+            position.v = effect->GetVector(0)->simd;
+            orientation.v = effect->GetVector(1)->simd;
         }
         else
         {

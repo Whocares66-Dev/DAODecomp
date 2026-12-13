@@ -6,17 +6,6 @@
 #include <math.h>
 namespace GraphicsStructures
 {
-struct AmbientColor
-{
-    float v[4];
-    AmbientColor()
-    {
-        v[0] = 0.0;
-        v[1] = 0.0;
-        v[2] = 0.0;
-        v[3] = 0.0;
-    }
-};
 class ObjectNodeAmbientLight : public ObjectNodeLight
 {
   public:
@@ -29,9 +18,9 @@ class ObjectNodeAmbientLight : public ObjectNodeLight
                        int otherRoom); // 0x0053D040
     virtual void GetMemoryFootprint(int *nodeBytes,
                                     int *otherBytes); // 0x0053C9E0
-    virtual int vf10();
+    virtual int GetLightType();
     void Color(float *out); // 0x0053CD90 (ICF-folded with ObjectNodePointLight::Color)
-    AmbientColor color;     // +0x1A0
+    Math::Vector4f color;   // +0x1A0
 };
 
 // The ambient light's blueprint, 0x150 bytes (structs.csv): its colour at
@@ -53,11 +42,11 @@ class ObjectNodeAmbientLightBlueprint : public ObjectNodeBlueprint
     virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *objectBlueprint,
                                     Graphics::GraphicsDriver *readerWord); // 0x0055F7E0
-    virtual unsigned GetNodeSize();                   // 0x0055F440
+    virtual unsigned GetNodeSize();                                        // 0x0055F440
     static ObjectNodeAmbientLight *ConstructNode(void *memory, Object *owner,
                                                  ObjectNodeBlueprint *blueprint); // 0x0055F280
-    Math::Vector4f color;                                // +0x130
-    bool useVariationTint;                               // +0x140, GFF field 0x18C4
+    Math::Vector4f color;                                                         // +0x130
+    bool useVariationTint;                                                        // +0x140, GFF field 0x18C4
     char pad141[0x0F];
 };
 } // namespace GraphicsStructures

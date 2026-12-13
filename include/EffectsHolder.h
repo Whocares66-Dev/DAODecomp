@@ -1,10 +1,20 @@
 #pragma once
 #include "dao_vc8_intrin.h"
-namespace Gff4 { class RootedFile; }
+#include "ECBase/ECDynArray.h"
+namespace Gff4
+{
+class RootedFile;
+}
 class SEffectsHolder;
-namespace Gff4 { class BlockRef; }
+namespace Gff4
+{
+class BlockRef;
+}
 class EffectIndices;
-namespace Gff4 { class Template; }
+namespace Gff4
+{
+class Template;
+}
 class CGameEffect;
 class EffectList;
 class EffectMatcherVector;
@@ -32,8 +42,8 @@ class EffectsHolder
     static void __cdecl AddEffectListField(Gff4::Template *, Gff4::RootedFile *);
     static void __cdecl AddEffectList(Gff4::Template *, Gff4::RootedFile *); // 0x0079F1E0
     void CollectMatchingEffects(void *, int, int, int, int, int);
-    void CollectEffects(void *, EffectMatcherVector *, bool);
-    void GetAbilityEffects(void *);
+    void CollectEffects(ECBase::ECDynArray<CGameEffect *> *, EffectMatcherVector *, bool); // 0x00A64D80
+    void GetAbilityEffects(ECBase::ECDynArray<CGameEffect *> *);                           // 0x00A64FA0
     unsigned char notify;
     bool immediate;
 };

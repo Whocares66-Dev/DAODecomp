@@ -18,14 +18,35 @@ namespace Graphics
 {
 class Texture;
 }
-namespace Graphics { class IMoviePlayer; }
-namespace Renderer { class ShaderParameter; }
-namespace Renderer { struct ClearColor; }
-namespace Math { struct Float4; }
-namespace Graphics { class MemoryFootprintTally; }
+namespace Graphics
+{
+class IMoviePlayer;
+}
+namespace Renderer
+{
+class ShaderParameter;
+}
+namespace Renderer
+{
+struct ClearColor;
+}
+namespace Math
+{
+struct Float4;
+}
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 class IExternalDeviceCaps;
-namespace Graphics { class ICamera; }
-namespace Renderer { class SubmissionQueueNULL; }
+namespace Graphics
+{
+class ICamera;
+}
+namespace Renderer
+{
+class SubmissionQueueNULL;
+}
 namespace Renderer
 {
 class ThreadedGraphicsDriver;
@@ -55,7 +76,7 @@ class IGraphicsInternal : public IGraphics
   public:
     IGraphicsInternal();
     virtual void EnableGameRendering();
-    virtual bool StartRenderer(HWND__ * a, unsigned int b, unsigned int c, bool d, bool e, int f);
+    virtual bool StartRenderer(HWND__ *a, unsigned int b, unsigned int c, bool d, bool e, int f);
     virtual bool ChangeDisplayMode(HWND__ *hwnd, int height, int width, bool fullscreen);
     virtual bool StopRenderer();
     virtual bool DestroyRegisteredObjects();
@@ -65,7 +86,7 @@ class IGraphicsInternal : public IGraphics
     virtual void SetCurrentScene(Graphics::ISceneInstance *scene);
     virtual Graphics::ISceneInstance *GetCurrentScene();
     virtual void SetPlayerPosition(const Math::Vector4f *position);
-    virtual void *CreateSceneCamera(ECBase::ECString *name);
+    virtual Graphics::ICamera *CreateSceneCamera(ECBase::ECString *name);
     virtual void vf30(Graphics::ICamera *object);
     virtual Graphics::ISceneInstance *CreateScene();
     virtual void DestroyScene(Graphics::ISceneInstance *scene);
@@ -85,11 +106,13 @@ class IGraphicsInternal : public IGraphics
     virtual void RegisterObject(Graphics::IBaseObject *obj);
     virtual void UnregisterObject(Graphics::IBaseObject *obj);
     virtual Graphics::IBaseObject *CreateDebugBox(Math::Vector4f *min, Math::Vector4f *max);
-    virtual void *CreateDebugMesh(std::vector<float> *points);
+    virtual Graphics::IBaseObject *CreateDebugMesh(std::vector<float> *points);
     virtual Graphics::IBaseObject *CreateModelNode(const ECBase::ECString &model, const ECBase::ECString &name, int a3,
                                                    int a4, int a5);
-    virtual Graphics::IBaseObject *CreateModelNodeFromNames(ECBase::ECDynArray<ECBase::ECString> *names, const ECBase::ECString *a2, int a3, int a4, int a5);
-    virtual Graphics::IBaseObject *CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2, Graphics::IBaseObject *a3, int a4, int a5, int a6);
+    virtual Graphics::IBaseObject *CreateModelNodeFromNames(ECBase::ECDynArray<ECBase::ECString> *names,
+                                                            const ECBase::ECString *a2, int a3, int a4, int a5);
+    virtual Graphics::IBaseObject *CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2,
+                                                           Graphics::IBaseObject *a3, int a4, int a5, int a6);
     virtual void RequestScreenshot(Renderer::ShaderParameter *request, bool deferred, bool hideInterface);
     virtual void SaveScreenshots();
     virtual void SetScreenshotSequence(const ECBase::ECString &name);
@@ -108,8 +131,8 @@ class IGraphicsInternal : public IGraphics
     virtual Renderer::ScaleformRenderer *GetScaleformRenderer();
     virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer,
                              const Multithreading::SynchSafePointer<Graphics::Texture> &renderTarget); // 0x0052B490
-    virtual void RemoveGuiMovie(GPtr<GFxMovieView> movie);                               // 0x00529B10
-    virtual void MarkMixGuiMoviesDirty();                                                // 0x0052BBA0
+    virtual void RemoveGuiMovie(GPtr<GFxMovieView> movie);                                             // 0x00529B10
+    virtual void MarkMixGuiMoviesDirty();                                                              // 0x0052BBA0
     virtual bool GetFlag_0xCB();
     virtual void SetFlag_0xCB(bool value);
     virtual void ResetDevice();
@@ -140,7 +163,7 @@ class IGraphicsInternal : public IGraphics
     void AddOffscreenScene(Graphics::ISceneInstance *scene);                                          // 0x00529520
     void BuildMixGuiQuad();                                                                           // 0x00529530
     void BuildVignetteMesh();                                                                         // 0x005297B0
-    void DeferDelete(Math::Float4 *obj);                                                               // 0x00529C00
+    void DeferDelete(Math::Float4 *obj);                                                              // 0x00529C00
     void FlushDeferredDeletes();                                                                      // 0x00529C20
     void TickScene(Graphics::ISceneInstance *scene, bool tickFaces, bool stepWorld, bool frameFirst); // 0x0052A090
     void HandleDeviceEvents();                                                                        // 0x0052A210
@@ -186,10 +209,10 @@ class IGraphicsInternal : public IGraphics
     char padEE[2];
     Renderer::ScaleformRenderer *fieldF0;               // +0xF0
     DefaultSet<GuiMovieEntry> guiMovies;                // +0xF4
-    Graphics::MaterialObjectInstance *objD;                                         // +0x104
-    Graphics::Batch *objE;                                         // +0x108
+    Graphics::MaterialObjectInstance *objD;             // +0x104
+    Graphics::Batch *objE;                              // +0x108
     Graphics::MaterialObjectInstance *vignetteMaterial; // +0x10C
-    Graphics::Batch *vignetteMesh;                                 // +0x110
+    Graphics::Batch *vignetteMesh;                      // +0x110
     bool gameRenderingFlag;                             // +0x114
     bool f_115;                                         // +0x115
     char pad116[2];
@@ -201,11 +224,11 @@ class IGraphicsInternal : public IGraphics
     ECFileAccess::ImageTextInfo *f150;                   // +0x150
     unsigned char hideInterface;                         // +0x154
     char pad155[3];
-    Renderer::SubmissionQueueNULL *field158;                          // +0x158
+    Renderer::SubmissionQueueNULL *field158; // +0x158
     ECBase::ECDynArray<unsigned int> vec15C; // +0x15C
     bool loadingScreenOn;                    // +0x16C
     char pad16D[3];
-    UpdateAndRenderLoadingGUITask *loadingTask;       // +0x170
+    UpdateAndRenderLoadingGUITask *loadingTask;         // +0x170
     ECBase::ECDynArray<Math::Float4 *> deferredDeletes; // +0x174
 };
 } // namespace Eclipse

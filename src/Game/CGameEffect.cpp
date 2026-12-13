@@ -12,16 +12,16 @@
 extern CRules *g_rules;
 
 // FUNCTION: 0x00424030
-void CGameEffect::SetInvalidWord(int param_1)
+void CGameEffect::SetInvalidWord(int word)
 {
-    invalid = param_1;
+    invalid = word;
 }
 
 // FUNCTION: 0x00A650C0
 void CGameEffect::ReadEffectRow()
 {
     C2DASource *table = g_rules->gdaStore->FindTable(0x88);
-    if (table != 0 && effectType >= 0xc)
+    if (table != 0 && effectType >= 12)
     {
         table->GetIntByRowId(effectType, 0x76e5bbcb, &animationPriority);
         table->GetIntByRowId(effectType, 0x43c8d895, &animation);
@@ -97,8 +97,7 @@ int CGameEffect::GetAnimationPriority()
 // FUNCTION: 0x00A653A0
 int CGameEffect::GetIgnoreDeath()
 {
-    int r = GetEffectsTableInt(0xb2b84870, 0);
-    return r;
+    return GetEffectsTableInt(0xb2b84870, 0);
 }
 
 // FUNCTION: 0x00A653B0
@@ -110,168 +109,114 @@ bool CGameEffect::ConsidersHostile()
 // FUNCTION: 0x00A653D0
 bool CGameEffect::IsSync()
 {
-    float f;
     if (syncState != -1)
         return syncState == 1;
     syncState = 0;
     if (effectType == 7)
-    {
         syncState = GetInteger(0) > 0;
-    }
     else
     {
         int ability = abilityId;
-        if (ability != 0)
+        if (ability != 0 && GetAnimationPriority() > 0 && GetAnimation() != 0)
         {
-            if (GetAnimationPriority() > 0)
-            {
-                if (GetAnimation() != 0)
-                {
-                    C2DASource *table = g_rules->gdaStore->FindTable(0x65);
-                    if (table != 0)
-                    {
-                        if (table->GetFloatByRowId(ability, 0x414a699c, &f))
-                        {
-                            int nv;
-                            if (f > 0.0f)
-                                nv = 1;
-                            else
-                                nv = 0;
-                            syncState = nv;
-                        }
-                    }
-                }
-            }
+            C2DASource *table = g_rules->gdaStore->FindTable(0x65);
+            float value;
+            if (table && table->GetFloatByRowId(ability, 0x414a699c, &value))
+                syncState = value > 0.0f;
         }
     }
     return syncState == 1;
 }
 
-// FUNCTION: 0x00A65490
-void CGameEffect::WriteToSave(CResGFF *resGff, unsigned int * parentStruct, Gff4::BlockRef *blockRef)
+static inline void WriteEffectInt(Gff4::BlockRef *block, unsigned int field, int value)
 {
-    Gff4::BlockRef *this_00 = blockRef;
-    int scratch;
-    Gff4::BlockRef a;
-    Gff4::BlockRef b;
+    block->SetInt32(field, value);
+}
 
-    unsigned int *ps = parentStruct;
-
-    if ((blockRef->block != 0)
-            ? (a.block = 0, a.blockOffset = 0, a.offset = 0, b.block = 0, b.blockOffset = 0, b.offset = 0, true)
-            : (a.block = 0, a.blockOffset = 0, a.offset = 0, b.block = 0, b.blockOffset = 0, b.offset = 0, false))
+// FUNCTION: 0x00A65490
+void CGameEffect::WriteToSave(CResGFF *resGff, unsigned int *parentStruct, Gff4::BlockRef *blockRef)
+{
+    Gff4::BlockRef dataBlock(0, 0, 0);
+    Gff4::BlockRef engineBlock(0, 0, 0);
+    if (blockRef->block != 0)
     {
-        scratch = id;
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectID, scratch);
-        scratch = effectType;
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectType, scratch);
-        scratch = durationType;
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectDurationType, scratch);
-        scratch = duration;
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectDuration, scratch);
-        scratch = elapsed;
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectTimeIndex, scratch);
-        scratch = GetAnimation();
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectAnimation, scratch);
-        scratch = GetAnimationPriority();
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectPriority, scratch);
-        this_00->SetUInt32(Gff4::FieldId::SavegameEffectCreator, creatorId);
-        scratch = abilityId;
-        this_00->SetInt32(Gff4::FieldId::SavegameEffectAbilityID, scratch);
-        if (this_00->HasField(Gff4::FieldId::SavegameEffectResource2))
+        WriteEffectInt(blockRef, Gff4::FieldId::SavegameEffectID, id);
+        WriteEffectInt(blockRef, Gff4::FieldId::SavegameEffectType, effectType);
+        WriteEffectInt(blockRef, Gff4::FieldId::SavegameEffectDurationType, durationType);
+        WriteEffectInt(blockRef, Gff4::FieldId::SavegameEffectDuration, duration);
+        WriteEffectInt(blockRef, Gff4::FieldId::SavegameEffectTimeIndex, elapsed);
+        WriteEffectInt(blockRef, Gff4::FieldId::SavegameEffectAnimation, GetAnimation());
+        WriteEffectInt(blockRef, Gff4::FieldId::SavegameEffectPriority, GetAnimationPriority());
+        blockRef->SetUInt32(Gff4::FieldId::SavegameEffectCreator, creatorId);
+        WriteEffectInt(blockRef, Gff4::FieldId::SavegameEffectAbilityID, abilityId);
+        if (blockRef->HasField(Gff4::FieldId::SavegameEffectResource2))
         {
-            scratch = aoeObjectId;
-            this_00->SetInt32(Gff4::FieldId::SavegameEffectResource2, scratch);
+            WriteEffectInt(blockRef, Gff4::FieldId::SavegameEffectResource2, aoeObjectId);
         }
-        if (this_00->HasField(Gff4::FieldId::SavegameEffectFlags))
+        if (blockRef->HasField(Gff4::FieldId::SavegameEffectFlags))
         {
-            scratch = GetFlags();
-            this_00->SetInt32(Gff4::FieldId::SavegameEffectFlags, scratch);
+            WriteEffectInt(blockRef, Gff4::FieldId::SavegameEffectFlags, GetFlags());
         }
-        a = this_00->GetStructField(Gff4::FieldId::SavegameDataarray);
-        b = this_00->GetStructField(Gff4::FieldId::SavegameEffectEngineData);
+        dataBlock = blockRef->GetStructField(Gff4::FieldId::SavegameDataarray);
+        engineBlock = blockRef->GetStructField(Gff4::FieldId::SavegameEffectEngineData);
     }
     else
     {
-        resGff->WriteFieldDWORD(ps, id, "Id");
-        resGff->WriteFieldWORD(ps, (unsigned short)effectType, "Type");
-        resGff->WriteFieldBYTE(ps, (unsigned char)durationType, "DurationType");
-        resGff->WriteFieldDWORD(ps, duration, "Duration");
-        resGff->WriteFieldDWORD(ps, elapsed, "Time");
-        resGff->WriteFieldDWORD(ps, creatorId, "CreatorId");
-        resGff->WriteFieldDWORD(ps, abilityId, "AbilityId");
+        resGff->WriteFieldDWORD(parentStruct, id, "Id");
+        resGff->WriteFieldWORD(parentStruct, effectType, "Type");
+        resGff->WriteFieldBYTE(parentStruct, durationType, "DurationType");
+        resGff->WriteFieldDWORD(parentStruct, duration, "Duration");
+        resGff->WriteFieldDWORD(parentStruct, elapsed, "Time");
+        resGff->WriteFieldDWORD(parentStruct, creatorId, "CreatorId");
+        resGff->WriteFieldDWORD(parentStruct, abilityId, "AbilityId");
     }
-    CDataArrays::WriteToSave(resGff, parentStruct, &a);
-    engineParams.WriteToSave(resGff, parentStruct, &b);
+    CDataArrays::WriteToSave(resGff, parentStruct, &dataBlock);
+    engineParams.WriteToSave(resGff, parentStruct, &engineBlock);
 }
 
 // FUNCTION: 0x00A656F0
-void CGameEffect::ReadFromSave(CResGFF *resGff, unsigned int * parentStruct, Gff4::BlockRef *blockRef)
+void CGameEffect::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4::BlockRef *blockRef)
 {
-    Gff4::BlockRef *block = blockRef;
-    unsigned int scratch;
-    Gff4::BlockRef v1;
-    Gff4::BlockRef v2;
-    if (block->block != 0)
+    Gff4::BlockRef dataBlock(0, 0, 0);
+    Gff4::BlockRef engineBlock(0, 0, 0);
+    if (blockRef->block != 0)
     {
-        v1.block = 0;
-        v1.blockOffset = 0;
-        v1.offset = 0;
-        v2.block = 0;
-        v2.blockOffset = 0;
-        v2.offset = 0;
-        scratch = 0;
-        this->id = block->GetRawDword(Gff4::FieldId::SavegameEffectID, scratch);
-        scratch = this->effectType;
-        this->effectType = block->GetRawDword(Gff4::FieldId::SavegameEffectType, scratch);
-        scratch = this->durationType;
-        this->durationType = block->GetRawDword(Gff4::FieldId::SavegameEffectDurationType, scratch);
-        scratch = this->duration;
-        this->duration = block->GetRawDword(Gff4::FieldId::SavegameEffectDuration, scratch);
-        scratch = this->elapsed;
-        this->elapsed = block->GetRawDword(Gff4::FieldId::SavegameEffectTimeIndex, scratch);
-        scratch = GetAnimation();
-        this->animation = block->GetRawDword(Gff4::FieldId::SavegameEffectAnimation, scratch);
-        scratch = this->GetAnimationPriority();
-        this->animationPriority = block->GetRawDword(Gff4::FieldId::SavegameEffectPriority, scratch);
-        scratch = this->creatorId;
-        this->SetCreator(block->GetRawDword(Gff4::FieldId::SavegameEffectCreator, scratch));
-        scratch = this->abilityId;
-        this->abilityId = block->GetRawDword(Gff4::FieldId::SavegameEffectAbilityID, scratch);
-        if (block->HasField(Gff4::FieldId::SavegameEffectResource2))
+        id = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectID, 0);
+        effectType = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectType, effectType);
+        durationType = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectDurationType, durationType);
+        duration = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectDuration, duration);
+        elapsed = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectTimeIndex, elapsed);
+        animation = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectAnimation, GetAnimation());
+        animationPriority = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectPriority, GetAnimationPriority());
+        SetCreator(blockRef->GetRawDword(Gff4::FieldId::SavegameEffectCreator, creatorId));
+        abilityId = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectAbilityID, abilityId);
+        if (blockRef->HasField(Gff4::FieldId::SavegameEffectResource2))
         {
-            scratch = this->aoeObjectId;
-            this->aoeObjectId = block->GetRawDword(Gff4::FieldId::SavegameEffectResource2, scratch);
+            aoeObjectId = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectResource2, aoeObjectId);
         }
-        if (!block->IsFieldUnset(Gff4::FieldId::SavegameEffectFlags))
+        if (!blockRef->IsFieldUnset(Gff4::FieldId::SavegameEffectFlags))
         {
-            scratch = GetFlags();
-            this->flags = block->GetRawDword(Gff4::FieldId::SavegameEffectFlags, scratch);
+            flags = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectFlags, GetFlags());
         }
-        v1 = block->GetStructField(Gff4::FieldId::SavegameDataarray);
-        if (block->HasField(Gff4::FieldId::SavegameEffectEngineData))
+        dataBlock = blockRef->GetStructField(Gff4::FieldId::SavegameDataarray);
+        if (blockRef->HasField(Gff4::FieldId::SavegameEffectEngineData))
         {
-            v2 = block->GetStructField(Gff4::FieldId::SavegameEffectEngineData);
-            engineParams.ReadFromSave(resGff, parentStruct, &v2);
+            engineBlock = blockRef->GetStructField(Gff4::FieldId::SavegameEffectEngineData);
+            engineParams.ReadFromSave(resGff, parentStruct, &engineBlock);
         }
     }
     else
     {
-        v1.block = 0;
-        v1.blockOffset = 0;
-        v1.offset = 0;
-        v2.block = 0;
-        v2.blockOffset = 0;
-        v2.offset = 0;
-        this->id = resGff->ReadFieldDWORD(parentStruct, "Id", (int *)&scratch, 0);
-        this->effectType = resGff->ReadFieldWORD(parentStruct, "Type", (int *)&scratch, 0);
-        this->durationType = resGff->ReadFieldBYTE(parentStruct, "DurationType", (int *)&scratch, 0);
-        this->duration = resGff->ReadFieldDWORD(parentStruct, "Duration", (int *)&scratch, 0);
-        this->elapsed = resGff->ReadFieldDWORD(parentStruct, "Time", (int *)&scratch, 0);
-        this->SetCreator(resGff->ReadFieldDWORD(parentStruct, "CreatorId", (int *)&scratch, 0));
-        this->abilityId = resGff->ReadFieldDWORD(parentStruct, "AbilityId", (int *)&scratch, 0);
+        int success;
+        id = resGff->ReadFieldDWORD(parentStruct, "Id", &success, 0);
+        effectType = resGff->ReadFieldWORD(parentStruct, "Type", &success, 0);
+        durationType = resGff->ReadFieldBYTE(parentStruct, "DurationType", &success, 0);
+        duration = resGff->ReadFieldDWORD(parentStruct, "Duration", &success, 0);
+        elapsed = resGff->ReadFieldDWORD(parentStruct, "Time", &success, 0);
+        SetCreator(resGff->ReadFieldDWORD(parentStruct, "CreatorId", &success, 0));
+        abilityId = resGff->ReadFieldDWORD(parentStruct, "AbilityId", &success, 0);
     }
-    CDataArrays::ReadFromSave(resGff, parentStruct, &v1);
+    CDataArrays::ReadFromSave(resGff, parentStruct, &dataBlock);
 }
 
 // Folded getter of +0x3C (0x004F6A90); placed after ReadFromSave so VC8 keeps the call out of line.

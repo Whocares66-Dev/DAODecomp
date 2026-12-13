@@ -197,8 +197,10 @@ void Physics::ConvexShapePrototype::GetMemoryFootprint(int *sizeOut, int *extraO
 // FUNCTION: 0x0081B690
 Physics::MeshShapePrototype::~MeshShapePrototype()
 {
-    delete (char *)vertices;
-    delete (char *)triangleIndices;
+    void *vertexData = vertices;
+    ::operator delete(vertexData);
+    void *indexData = triangleIndices;
+    ::operator delete(indexData);
     delete cookedMesh;
 }
 
@@ -210,8 +212,10 @@ Physics::MeshShapePrototype::~MeshShapePrototype()
 // FUNCTION: 0x0081B720
 Physics::ConvexShapePrototype::~ConvexShapePrototype()
 {
-    delete (char *)points;
-    delete (char *)triangles;
+    void *vertexData = points;
+    ::operator delete(vertexData);
+    void *indexData = triangles;
+    ::operator delete(indexData);
     delete cookedMesh;
 }
 

@@ -20,6 +20,8 @@ unsigned int Graphics::MaterialParameterNames::FindId(const ECBase::ECString *na
     return 0xffffffff;
 }
 
+// FUNCTION: 0x00AD5B20 `Graphics::MaterialParameterNames::GetName'::`4'::`dynamic atexit destructor for 's_emptyName''
+
 // FUNCTION: 0x00506870
 ECBase::ECString *Graphics::MaterialParameterNames::GetName(unsigned int id)
 {
@@ -49,6 +51,8 @@ Graphics::MaterialParameterNames::MaterialParameterNames() : NameMap(0)
 {
 }
 
+// FUNCTION: 0x00AD5B30 `Graphics::MaterialParameterNames::Get'::`2'::`dynamic atexit destructor for 's_instance''
+
 // FUNCTION: 0x00506CD0
 Graphics::MaterialParameterNames *Graphics::MaterialParameterNames::Get()
 {
@@ -74,4 +78,6 @@ unsigned int Graphics::MaterialParameterNames::GetOrAddId(const ECBase::ECString
 
 unsigned int Graphics::MaterialParameterNames::s_nextId;
 
+// FUNCTION: 0x00ACF280 `dynamic initializer for 'Graphics::MaterialParameterNames::s_mutex''
+// FUNCTION: 0x00AD5B10 `dynamic atexit destructor for 'Graphics::MaterialParameterNames::s_mutex''
 Multithreading::Mutex Graphics::MaterialParameterNames::s_mutex(1, 0);

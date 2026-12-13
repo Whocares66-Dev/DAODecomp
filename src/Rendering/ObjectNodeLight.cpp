@@ -132,46 +132,40 @@ void *GraphicsStructures::ObjectNodeAmbientLight::GetExportValue(int tag, unsign
 // FUNCTION: 0x0053C960
 void GraphicsStructures::ObjectNodePointLight::GetMemoryFootprint(int *nodeBytes, int *otherBytes)
 {
-    int *puVar1 = nodeBytes;
-    int *puVar2 = otherBytes;
     int baseNodeBytes;
     int baseOtherBytes;
-    *puVar1 = 0;
-    *puVar2 = 0;
-    *puVar1 = *puVar1 + 0x1c0;
+    *nodeBytes = 0;
+    *otherBytes = 0;
+    *nodeBytes += sizeof(*this);
     GraphicsStructures::ObjectNode::GetMemoryFootprint(&baseNodeBytes, &baseOtherBytes);
-    *puVar1 = *puVar1 + baseNodeBytes;
-    *puVar2 = *puVar2 + baseOtherBytes;
+    *nodeBytes += baseNodeBytes;
+    *otherBytes += baseOtherBytes;
 }
 
 // FUNCTION: 0x0053C9A0
 void GraphicsStructures::ObjectNodeLightProbe::GetMemoryFootprint(int *nodeBytes, int *otherBytes)
 {
-    int *puVar1 = nodeBytes;
-    int *puVar2 = otherBytes;
     int baseNodeBytes;
     int baseOtherBytes;
-    *puVar1 = 0;
-    *puVar2 = 0;
-    *puVar1 = *puVar1 + 0x1a0;
+    *nodeBytes = 0;
+    *otherBytes = 0;
+    *nodeBytes += sizeof(*this);
     GraphicsStructures::ObjectNode::GetMemoryFootprint(&baseNodeBytes, &baseOtherBytes);
-    *puVar1 = *puVar1 + baseNodeBytes;
-    *puVar2 = *puVar2 + baseOtherBytes;
+    *nodeBytes += baseNodeBytes;
+    *otherBytes += baseOtherBytes;
 }
 
 // FUNCTION: 0x0053C9E0
 void GraphicsStructures::ObjectNodeAmbientLight::GetMemoryFootprint(int *nodeBytes, int *otherBytes)
 {
-    int *puVar1 = nodeBytes;
-    int *puVar2 = otherBytes;
     int baseNodeBytes;
     int baseOtherBytes;
-    *puVar1 = 0;
-    *puVar2 = 0;
-    *puVar1 = *puVar1 + 0x1b0;
+    *nodeBytes = 0;
+    *otherBytes = 0;
+    *nodeBytes += sizeof(*this);
     GraphicsStructures::ObjectNode::GetMemoryFootprint(&baseNodeBytes, &baseOtherBytes);
-    *puVar1 = *puVar1 + baseNodeBytes;
-    *puVar2 = *puVar2 + baseOtherBytes;
+    *nodeBytes += baseNodeBytes;
+    *otherBytes += baseOtherBytes;
 }
 
 // FUNCTION: 0x0053CA20
@@ -263,7 +257,7 @@ void GraphicsStructures::ObjectNodeLight::MarkPriority()
 }
 
 // FUNCTION: 0x0053CC40
-int GraphicsStructures::ObjectNodeLight::Get()
+int GraphicsStructures::ObjectNodeLight::GetAffectDomain()
 {
     return affectDomain;
 }
@@ -287,7 +281,8 @@ void ObjectNodeLight::GetPosition(float *out)
 
 // FUNCTION: 0x0053CCA0
 GraphicsStructures::ObjectNodePointLight::ObjectNodePointLight(Object *a, ObjectNodeBlueprint *b)
-    : ObjectNodeLight(a, b), radius(0.0f), intensity(1.0f), flickerMultiplier(1.0f), brightness(0.0f)
+    : ObjectNodeLight(a, b), color(0.0f, 0.0f, 0.0f, 0.0f), radius(0.0f), intensity(1.0f), flickerMultiplier(1.0f),
+      brightness(0.0f)
 {
 }
 
@@ -301,42 +296,38 @@ GraphicsStructures::ObjectNodePointLight::~ObjectNodePointLight()
 {
 }
 
+static inline void ApplyLightTint(const Math::Vector4f &color, const Math::VectorUA4f &t, float *out)
+{
+    out[0] = color.x * t.x;
+    out[1] = color.y * t.y;
+    out[2] = color.z * t.z;
+    out[3] = color.w * t.w;
+}
+
 // FUNCTION: 0x0053CD90
 void GraphicsStructures::ObjectNodePointLight::Color(float *out)
 {
-    if (useVariationTint == 0)
-    {
-        memcpy(out, color.v, sizeof(color.v));
-        return;
-    }
-    float *t = &owner->variationTint.x;
-    out[0] = color.v[0] * t[0];
-    out[1] = color.v[1] * t[1];
-    out[2] = color.v[2] * t[2];
-    out[3] = color.v[3] * t[3];
+    if (!useVariationTint)
+        memcpy(out, &color, sizeof(color));
+    else
+        ApplyLightTint(color, owner->variationTint, out);
 }
 
 // ICF-folded with 0x0053CD90 above (same machine code).
 void GraphicsStructures::ObjectNodeAmbientLight::Color(float *out)
 {
-    if (useVariationTint == 0)
-    {
-        memcpy(out, color.v, sizeof(color.v));
-        return;
-    }
-    float *t = &owner->variationTint.x;
-    out[0] = color.v[0] * t[0];
-    out[1] = color.v[1] * t[1];
-    out[2] = color.v[2] * t[2];
-    out[3] = color.v[3] * t[3];
+    if (!useVariationTint)
+        memcpy(out, &color, sizeof(color));
+    else
+        ApplyLightTint(color, owner->variationTint, out);
 }
 
 // FUNCTION: 0x0053CE10
 void GraphicsStructures::ObjectNodePointLight::SetColor(const float *colour)
 {
-    if (owner->FindExportValueByTarget(color.v) == 0)
+    if (owner->FindExportValueByTarget(&color) == 0)
     {
-        memcpy(color.v, colour, sizeof(color.v));
+        memcpy(&color, colour, sizeof(color));
     }
     RefreshBrightness();
 }
@@ -370,7 +361,7 @@ GraphicsStructures::ObjectNodeLightProbe::~ObjectNodeLightProbe()
 
 // FUNCTION: 0x0053CF70
 GraphicsStructures::ObjectNodeAmbientLight::ObjectNodeAmbientLight(Object *owner, ObjectNodeBlueprint *blueprint)
-    : GraphicsStructures::ObjectNodeLight(owner, blueprint)
+    : GraphicsStructures::ObjectNodeLight(owner, blueprint), color(0.0f, 0.0f, 0.0f, 0.0f)
 {
 }
 
@@ -538,7 +529,7 @@ int GraphicsStructures::ObjectNode::GetKind()
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-int GraphicsStructures::ObjectNodeLight::vf10()
+int GraphicsStructures::ObjectNodeLight::GetLightType()
 {
     return 0;
 }
@@ -577,19 +568,19 @@ int Graphics::IAnimatableNode::vf30()
 }
 
 // the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)
-int GraphicsStructures::ObjectNodeAmbientLight::vf10()
+int GraphicsStructures::ObjectNodeAmbientLight::GetLightType()
 {
     return 2;
 }
 
 // the exe folds this trivial body with Stub::ReturnThree (0x004CE240)
-int GraphicsStructures::ObjectNodeLightProbe::vf10()
+int GraphicsStructures::ObjectNodeLightProbe::GetLightType()
 {
     return 3;
 }
 
 // the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
-int GraphicsStructures::ObjectNodePointLight::vf10()
+int GraphicsStructures::ObjectNodePointLight::GetLightType()
 {
     return 1;
 }

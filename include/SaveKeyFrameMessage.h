@@ -1,6 +1,9 @@
 #pragma once
 #include "Messages/GameMessage.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class SaveKeyFrameMessage : public Messages::GameMessage
 {
@@ -17,5 +20,5 @@ class SaveKeyFrameMessage : public Messages::GameMessage
     virtual void vf24(int, int);
     virtual void vf28(int);
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
-    static SaveKeyFrameMessage *Create();
+    static Messages::Message *Create();
 };

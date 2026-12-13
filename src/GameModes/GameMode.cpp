@@ -43,12 +43,12 @@ class CameraRig;
 
 extern CClientExoApp *g_clientExoApp;
 
-static __forceinline int GetLastAxisX(const GameMode *mode)
+static inline int GetLastAxisX(const GameMode *mode)
 {
     return mode->lastAxis.x;
 }
 
-static __forceinline int GetLastAxisY(const GameMode *mode)
+static inline int GetLastAxisY(const GameMode *mode)
 {
     return mode->lastAxis.y;
 }
@@ -58,7 +58,7 @@ extern "C" DWORD __stdcall GetTickCount();
 
 unsigned int GameMode::s_timeInModes[13];
 
-static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
+static inline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
 {
     return game->platform;
 }

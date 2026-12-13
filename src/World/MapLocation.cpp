@@ -7,19 +7,10 @@
 #include "CGameObjectArray.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/Template.h"
-
-namespace
-{
-enum FieldTypeCode
-{
-    kFieldTypeSint8 = 1,
-    kFieldTypeString = 14,
-    kFieldTypeTlkString = 17
-};
-} // namespace
 
 // File-scope constants in .rdata (0x00B24758..0x00B24767) immediately preceding MapLocationConnection's vftable.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -167,22 +158,20 @@ void MapLocation::LoadFromSave(Gff4::BlockRef *block)
             if (!loc.GetText()->empty())
                 name.Set(loc);
         }
-        const unsigned char &defaultByte = reinterpret_cast<const unsigned char &>(value);
         if (block->HasField(Gff4::FieldId::SavegameWorldmapMapPinLastState))
         {
             value = 0;
             lastState.Set(
-                static_cast<signed char>(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinLastState, defaultByte)));
+                static_cast<signed char>(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinLastState, value)));
         }
         value = 0;
-        state.Set(static_cast<signed char>(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinState, defaultByte)));
+        state.Set(static_cast<signed char>(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinState, value)));
         value = 0;
-        recentlyActivated.Set(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, defaultByte) ==
-                              1);
+        recentlyActivated.Set(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, value) == 1);
         if (block->HasField(Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously))
         {
             value = 0;
-            activatedOnce = block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, defaultByte) != 0;
+            activatedOnce = block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, value) != 0;
         }
     }
 }
@@ -250,12 +239,12 @@ unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder)
 {
     Template t(0x4c50414d);
     CGameObject::DefineObjectIdField(&t, schemaBuilder);
-    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinName, kFieldTypeTlkString);
-    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinTag, kFieldTypeString);
-    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinState, kFieldTypeSint8);
-    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinLastState, kFieldTypeSint8);
-    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, kFieldTypeSint8);
-    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, kFieldTypeSint8);
+    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinName, Gff4::kFieldTypeTlkString);
+    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinTag, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinState, Gff4::kFieldTypeSint8);
+    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinLastState, Gff4::kFieldTypeSint8);
+    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, Gff4::kFieldTypeSint8);
+    AddField(t, Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, Gff4::kFieldTypeSint8);
     return schemaBuilder->AddTemplate(&t);
 }
 } // namespace Gff4

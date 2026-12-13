@@ -26,13 +26,14 @@ class MaterialStateManager : public IMemoryFootprint
     void SetState(Multithreading::SynchSafePointer<MaterialState> *state);
     void Shutdown();
     void Register(Multithreading::SynchSafePointer<MaterialState>);
-    Multithreading::SynchSafePointer<MaterialState> Load(ECBase::ECString *, GraphicsDriver *);
-    Multithreading::SynchSafePointer<MaterialState> FindOrLoad(ECBase::ECString *);
+    Multithreading::SynchSafePointer<MaterialState> Load(const ECBase::ECString *name,
+                                                         GraphicsDriver *device);             // 0x004FC720
+    Multithreading::SynchSafePointer<MaterialState> FindOrLoad(const ECBase::ECString *name); // 0x004FC960
     static ECBase::ECString s_defaultStateName;
     static MaterialStateManager *Get();
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialState> > IMemoryFootprint_data;
-    Multithreading::SynchSafePointer<MaterialState> sp14;
-    Multithreading::SynchSafePointer<MaterialState> sp1c;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialState> > registeredStates;
+    Multithreading::SynchSafePointer<MaterialState> defaultState;
+    Multithreading::SynchSafePointer<MaterialState> currentState;
     unsigned activeSamplerMask;
     GraphicsDriver *graphicsDriver;
     unsigned char renderStateOverrideBuffers[2][51];

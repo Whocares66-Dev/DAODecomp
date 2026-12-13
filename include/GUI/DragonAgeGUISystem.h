@@ -14,8 +14,14 @@
 #include "GUI/DragData.h"
 #include "GUI/HighlightInfo.h"
 class PopupData;
-namespace ECBase { class ECString; }
-namespace ECBase { template <class T> class ECDynArray; }
+namespace ECBase
+{
+class ECString;
+}
+namespace ECBase
+{
+template <class T> class ECDynArray;
+}
 class CycleFullScreenGUILeftMessage;
 class CycleFullScreenGUIRightMessage;
 class DisplayContextMenuMessage;
@@ -148,22 +154,22 @@ class DragonAgeGUISystem : public GUISystem
 {
   public:
     DAO_DECLARE_CLASS_INFO(GUISystem::StaticClassInfo())
-    virtual Messages::ClassInfo *GetClassInfo(); // slot 0, 0x00610B10
-    virtual SmartData::SmartObject *Clone();     // slot 1, 0x006116B0
-    virtual void RegisterClass();                // slot 2, 0x00616990
-    virtual void RegisterMessageHandlers();      // slot 3, 0x00616780
-    virtual ~DragonAgeGUISystem();               // slot 4, 0x00611720 (deleting; body
-                                                 // 0x00610B60)
-    virtual bool Initialize(ECBase::ECString *arg);          // slot 5, 0x0060AE60
-    virtual bool Shutdown();                     // slot 7 0x006065B0
-    virtual void CacheInGameScenes();            // slot 9 0x006065C0
-    virtual void Unload();                       // slot 10 0x0060EBD0
-    virtual bool ShowScene(int sceneId);         // slot 13 0x0060AEB0 (one argument, ret 4, returns al)
-    virtual bool CloseScene(int sceneId);        // slot 14 0x00606650
-    virtual bool HideScene(int sceneId);         // slot 15 0x006066F0
-    virtual void PopAllFullScreens();            // slot 16 0x0060F240
-    virtual void InvokeOnScene(int sceneId, ECBase::ECString *function,
-                               ECBase::ECString *argument);          // slot 22 0x0060EBF0
+    virtual Messages::ClassInfo *GetClassInfo();    // slot 0, 0x00610B10
+    virtual SmartData::SmartObject *Clone();        // slot 1, 0x006116B0
+    virtual void RegisterClass();                   // slot 2, 0x00616990
+    virtual void RegisterMessageHandlers();         // slot 3, 0x00616780
+    virtual ~DragonAgeGUISystem();                  // slot 4, 0x00611720 (deleting; body
+                                                    // 0x00610B60)
+    virtual bool Initialize(ECBase::ECString *arg); // slot 5, 0x0060AE60
+    virtual bool Shutdown();                        // slot 7 0x006065B0
+    virtual void CacheInGameScenes();               // slot 9 0x006065C0
+    virtual void Unload();                          // slot 10 0x0060EBD0
+    virtual bool ShowScene(int sceneId);            // slot 13 0x0060AEB0 (one argument, ret 4, returns al)
+    virtual bool CloseScene(int sceneId);           // slot 14 0x00606650
+    virtual bool HideScene(int sceneId);            // slot 15 0x006066F0
+    virtual void PopAllFullScreens();               // slot 16 0x0060F240
+    virtual void InvokeOnScene(int sceneId, const ECBase::ECString &function,
+                               const ECBase::ECString &argument);    // slot 22 0x0060EBF0
     virtual void SetShowBookBack(bool show);                         // slot 25 0x0060B1A0
     virtual bool GetShowBookBack();                                  // slot 26 0x00610B50
     virtual void ShowHud();                                          // slot 27 0x00606CA0
@@ -209,25 +215,25 @@ class DragonAgeGUISystem : public GUISystem
     virtual bool CloseTactics();                                     // slot 67 0x00610AB0
     virtual void SetDefaultCursorName(const ECBase::ECString &name); // slot 69 0x0060BBC0
     virtual bool ShowAchievementUnlocked(ECBase::ECString *a, ECBase::ECString *b, ECBase::ECString *icon,
-                                         float d);     // slot 70 0x00606690
-    virtual void OnGameModeChanged();                  // slot 77 0x0060BC60
+                                         float d);                 // slot 70 0x00606690
+    virtual void OnGameModeChanged();                              // slot 77 0x0060BC60
     virtual void PrintMovieHierarchy(ECBase::ECString *movieName); // slot 78 0x00606C70
     virtual bool IsMovieOnStage(const ECBase::ECString *movieName,
                                 const ECBase::ECString *name); // slot 79 0x0060C920
     virtual void CallFunctionOnMovie(ECBase::ECString *name, ECBase::ECString *a,
                                      ECBase::ECString *b); // slot 80 0x0060C990
-    virtual void ShowFadeMap();                // slot 85 0x006109E0
-    virtual void CloseFadeMap();               // slot 86 0x006109F0
-    virtual void ShowLevelUp();                // slot 87 0x00610A40
-    virtual void CloseLevelUp();               // slot 88 0x00610A50
-    virtual bool ShowPartyPicker();            // slot 89 0x00610AC0
-    virtual bool ClosePartyPicker();           // slot 90 0x00610AD0
+    virtual void ShowFadeMap();                            // slot 85 0x006109E0
+    virtual void CloseFadeMap();                           // slot 86 0x006109F0
+    virtual void ShowLevelUp();                            // slot 87 0x00610A40
+    virtual void CloseLevelUp();                           // slot 88 0x00610A50
+    virtual bool ShowPartyPicker();                        // slot 89 0x00610AC0
+    virtual bool ClosePartyPicker();                       // slot 90 0x00610AD0
 
     Math::Vector4f *WorldToMapPosition(Math::Vector4f *out, float x, float y); // 0x0060CA10
     Math::Vector4f *ClampToMapRadius(Math::Vector4f *out, float x, float y, float cx, float cy, float radius,
-                                     bool *inside);                                                        // 0x0060BDE0
-    DragonAgeGUISystem();                                                                                  // 0x00613B40
-    DragonAgeGUISystem(const DragonAgeGUISystem &other);                                                   // 0x00610660
+                                     bool *inside);      // 0x0060BDE0
+    DragonAgeGUISystem();                                // 0x00613B40
+    DragonAgeGUISystem(const DragonAgeGUISystem &other); // 0x00610660
     // this in ecx: HandleMessage_PopGUIScreenMessage sets it (mov ecx,esi at
     // 0x0060F287); the body does not read it
     void FinishFullScreenGUIForMode();                                      // 0x0060B200
@@ -277,21 +283,21 @@ class DragonAgeGUISystem : public GUISystem
     bool HandleMessage(const ::GUI::UpdateFloatyLayerStageSizeMessage &message); // 0x00606840, never reads this
     // int like fullScreens' elements: the parameter's own slot is passed to
     // RemoveValue (lea eax,[esp+8] at 0x0060FAD1)
-    void HideAndUnstack(int sceneId);                              // 0x0060FAC0
-    int IsFullScreenPanelShown();                                  // 0x00606DB0
-    void PopFullScreen();                                          // 0x0060F1E0
-    void SelectAdjacentCharacter(int direction);                   // 0x0060EE60 (ret 4 at 0x0060F0C5;
-                                                                   // the select handlers push 1 / -1)
-    void SelectDefaultCharacter();                                 // 0x0060C890
-    void SetAllGuiHighlights(bool on);                             // 0x0060EAE0
-    void SetFollowerForGui(int followerId);                        // 0x00606C60
-    void SetGuiHighlight(unsigned index, bool highlight, int arg); // 0x0060EA60
-    void SetSelectedChar(unsigned int creatureId);                 // 0x0060C830
-    void ShowAndPushScene(int sceneId);                            // 0x00610CE0
-    void ShowOnlyFullScreen(int sceneId);                          // 0x00611740
-    bool ShowPendingDialogBox();                                   // 0x0060BA80
-    bool ShowPopup(PopupData *popupData);                               // 0x00606BD0
-    void UpdateSharedMapCreatures(int, ECBase::ECDynArray<unsigned int> *, float);             // 0x00610D50
+    void HideAndUnstack(int sceneId);                                              // 0x0060FAC0
+    int IsFullScreenPanelShown();                                                  // 0x00606DB0
+    void PopFullScreen();                                                          // 0x0060F1E0
+    void SelectAdjacentCharacter(int direction);                                   // 0x0060EE60 (ret 4 at 0x0060F0C5;
+                                                                                   // the select handlers push 1 / -1)
+    void SelectDefaultCharacter();                                                 // 0x0060C890
+    void SetAllGuiHighlights(bool on);                                             // 0x0060EAE0
+    void SetFollowerForGui(int followerId);                                        // 0x00606C60
+    void SetGuiHighlight(unsigned index, bool highlight, int arg);                 // 0x0060EA60
+    void SetSelectedChar(unsigned int creatureId);                                 // 0x0060C830
+    void ShowAndPushScene(int sceneId);                                            // 0x00610CE0
+    void ShowOnlyFullScreen(int sceneId);                                          // 0x00611740
+    bool ShowPendingDialogBox();                                                   // 0x0060BA80
+    bool ShowPopup(PopupData *popupData);                                          // 0x00606BD0
+    void UpdateSharedMapCreatures(int, ECBase::ECDynArray<unsigned int> *, float); // 0x00610D50
 
     int field134; // +0x134
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,

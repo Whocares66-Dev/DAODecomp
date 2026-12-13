@@ -2,6 +2,8 @@
 
 #include "PCH/CorePCH.h"
 #include "CGameObject.h"
+#include "Gff4/FieldTypeCode.h"
+#include "Gff4/FieldIds.h"
 #include "EC/GameObjectProxy.h"
 #include "CGameObjectArray.h"
 #include "WorldDatabase.h"
@@ -173,7 +175,7 @@ void CGameObject::DefineObjectIdField(Gff4::Template *saveTemplate, Gff4::Rooted
 {
     (void)registry;
     Gff4::Template *schema = saveTemplate;
-    schema->AddField(0x17, Gff4::FieldType(5));
+    schema->AddField(Gff4::FieldId::ObjectID, Gff4::FieldType(Gff4::kFieldTypeSint32));
 }
 
 // Slot 7: not a module (0x004137B0, the shared "return 0").

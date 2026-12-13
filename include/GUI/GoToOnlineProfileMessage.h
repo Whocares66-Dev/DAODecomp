@@ -1,7 +1,10 @@
 #pragma once
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 namespace GUI
 {
 class GoToOnlineProfileMessage : public Messages::Message
@@ -27,7 +30,7 @@ class GoToOnlineProfileMessage : public Messages::Message
         static ECBase::ECString s_name(L"GoToOnlineProfileMessage");
         return &s_name;
     }
-    static GoToOnlineProfileMessage *Create();
+    static Messages::Message *Create();
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
 };
 } // namespace GUI

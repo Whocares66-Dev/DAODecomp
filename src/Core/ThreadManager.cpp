@@ -241,10 +241,11 @@ bool Multithreading::TaskPriorityMap::Remove(Task *&task)
 {
     TaskKeyOf keyOf = {};
     unsigned int key = keyOf(task);
-    const_iterator it = find(key);
+    iterator it;
+    it = find(key);
     if (it != end())
     {
-        return const_cast<TaskDeque &>(it->second).Remove(task);
+        return it->second.Remove(task);
     }
     return false;
 }

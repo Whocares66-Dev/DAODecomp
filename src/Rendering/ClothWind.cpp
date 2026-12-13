@@ -174,16 +174,16 @@ void GraphicsStructures::ClothWind::Reset()
 }
 
 // FUNCTION: 0x00586570
-void GraphicsStructures::ClothWind::SetDirection(float *direction)
+void GraphicsStructures::ClothWind::SetDirection(const Math::Vector4f *direction)
 {
-    this->direction.v = *(__m128 *)direction;
+    this->direction.v = direction->v;
 }
 
 // FUNCTION: 0x00586590
-void GraphicsStructures::ClothWind::SetGustDirectionChange(float change, float *axisRatio)
+void GraphicsStructures::ClothWind::SetGustDirectionChange(float change, const Math::Vector4f *axisRatio)
 {
     gustDirectionChange = change;
-    gustAxisRatio.v = *(__m128 *)axisRatio;
+    gustAxisRatio.v = axisRatio->v;
 }
 
 // FUNCTION: 0x005865B0

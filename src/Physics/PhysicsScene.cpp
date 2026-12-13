@@ -521,7 +521,7 @@ float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Vector3f *start,
     v.z = nn->z * distance;
     v.v = _mm_sub_ps(_mm_add_ps(point->simd, v.v), start->simd);
     Math::Vector4f *nd2 = Vector3::Normalized(&n, &dir);
-    return Vector3::AngleBetweenUnitDegrees(Vector3::Normalized(&dir, &v), nd2);
+    return Vector3::AngleBetweenUnitDegrees(&Vector3::Normalized(&dir, &v)->x, &nd2->x);
 }
 
 // FUNCTION: 0x008221F0 NxUserRaycastReport::`scalar deleting destructor'
@@ -1209,8 +1209,8 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                     if (u >= 0.0f && u <= 1.0f)
                     {
                         NxVec3 edgePt = bestCorner + edge * u;
-                        maxVal = Vector3::AngleBetweenUnitDegrees(&Vector3::Normalized(ToNxVec3(edgePt - rayStart)),
-                                                                  &hitDirNorm);
+                        maxVal = Vector3::AngleBetweenUnitDegrees(
+                            Vector3::Normalized(ToNxVec3(edgePt - rayStart)).simd.m128_f32, &hitDirNorm.x);
                         if (maxVal < bestAngle)
                             bestAngle = maxVal;
                     }

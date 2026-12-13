@@ -260,18 +260,17 @@ void Graphics::MaterialObject::GetMemoryFootprint(int *size, int *video_size)
     *size += name54.size() * sizeof(wchar_t);
 
     {
-        TextureMap::Iterator it;
-        const TextureMap *texMap = &textureDefaults;
-        texMap->Begin(it);
+        TextureMap::ConstIterator it;
+        textureDefaults.Begin(it);
         while (it.valid)
         {
             *size += sizeof(unsigned int);
-            texMap->Next(it);
+            textureDefaults.Next(it);
         }
     }
 
     {
-        Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Iterator it;
+        Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::ConstIterator it;
         vector4ArrayDefaults.Begin(it);
         while (it.valid)
         {
@@ -282,7 +281,7 @@ void Graphics::MaterialObject::GetMemoryFootprint(int *size, int *video_size)
     }
 
     {
-        Map<unsigned int, float>::Iterator it;
+        Map<unsigned int, float>::ConstIterator it;
         floatDefaults.Begin(it);
         while (it.valid)
         {
@@ -292,7 +291,7 @@ void Graphics::MaterialObject::GetMemoryFootprint(int *size, int *video_size)
     }
 
     {
-        Map<unsigned int, void *>::Iterator it;
+        Map<unsigned int, void *>::ConstIterator it;
         matrixDefaults.Begin(it);
         while (it.valid)
         {
@@ -468,7 +467,7 @@ template <> __declspec(noinline) Map<unsigned int, Math::VectorUA4f>::Map(Math::
 void Graphics::MaterialObject::SetMaterial(const ECBase::ECString &name)
 {
     MaterialManager *manager = MaterialManager::Get();
-    handle = manager->GetMaterial(const_cast<ECBase::ECString *>(&name), materialId);
+    handle = manager->GetMaterial(&name, materialId);
     Material *material = handle.Get();
     semantic = material->GetDefaultSemantic();
 }
@@ -604,7 +603,8 @@ void Graphics::MaterialObject::SetTextureParameter(const ECBase::ECString *name,
 }
 
 // FUNCTION: 0x00502840
-void Graphics::MaterialObject::SetTextureParameterByName(const ECBase::ECString *name, ECBase::ECString *resourceName)
+void Graphics::MaterialObject::SetTextureParameterByName(const ECBase::ECString *name,
+                                                         const ECBase::ECString *resourceName)
 {
     TexManager::TextureManager::TexturePtr texture = TexManager::TextureManager::Get()->Load(*resourceName, 0, 1);
     SetTextureParameter(name, texture);

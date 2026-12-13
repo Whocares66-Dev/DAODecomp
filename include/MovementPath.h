@@ -27,8 +27,8 @@ class MovementPath
     void SetFailed(bool value, int unused);
     void Reset();
     void Cancel();
-    bool SetStart(int areaId, const Vector4f &pos, const Vector4f &facing);
-    bool SetGoal(int areaId, const Vector4f *position, const Vector4f *direction);
+    bool SetStart(int areaId, const Vector4f &pos, const __m128 &facing);
+    bool SetGoal(int areaId, const Vector4f *position, const __m128 *direction);
     void SetObstacle(const Vector4f *position, int areaId, unsigned char flagA, unsigned char flagB);
     bool IsFree(const Vector4f *position, int areaId, bool flagA, bool flagB);
     static int RandomWaitMs();

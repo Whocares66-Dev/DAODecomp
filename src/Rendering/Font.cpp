@@ -15,6 +15,8 @@
 
 extern const unsigned int DAT_00AF046C;
 
+// FUNCTION: 0x00ACF690 `dynamic initializer for 's_defaultFontFace''
+// FUNCTION: 0x00AD5D80 `dynamic atexit destructor for 's_defaultFontFace''
 ECBase::ECString s_defaultFontFace(L"Arial");
 
 // From
@@ -86,6 +88,8 @@ GraphicsStructures::Font::~Font()
 }
 
 // From src/Rendering/0x0053C4D0_GraphicsStructures_Font_Flush.cpp
+// FUNCTION: 0x00AD5DC0 `GraphicsStructures::Font::Flush'::`5'::`dynamic atexit destructor for 's_defaultSemantic''
+
 // FUNCTION: 0x0053C4D0
 void GraphicsStructures::Font::Flush(Renderer::RenderContext *context)
 {
@@ -142,10 +146,16 @@ void GraphicsStructures::Font::DrawText(const ECBase::ECString *text, int x, int
     }
 }
 
+// FUNCTION: 0x00ACF6B0 `dynamic initializer for 'GraphicsStructures::Font::s_defaultMaterialName''
+// FUNCTION: 0x00AD5D90 `dynamic atexit destructor for 'GraphicsStructures::Font::s_defaultMaterialName''
 ECBase::ECString GraphicsStructures::Font::s_defaultMaterialName(L"Arial12.mao");
 
+// FUNCTION: 0x00ACF6D0 `dynamic initializer for 'GraphicsStructures::Font::s_defaultDefinitionName''
+// FUNCTION: 0x00AD5DA0 `dynamic atexit destructor for 'GraphicsStructures::Font::s_defaultDefinitionName''
 ECBase::ECString GraphicsStructures::Font::s_defaultDefinitionName(L"Arial12.fnt");
 
+// FUNCTION: 0x00ACF6F0 `dynamic initializer for 'GraphicsStructures::Font::s_defaultSemanticName''
+// FUNCTION: 0x00AD5DB0 `dynamic atexit destructor for 'GraphicsStructures::Font::s_defaultSemanticName''
 ECBase::ECString GraphicsStructures::Font::s_defaultSemanticName(L"Default");
 
 // From src/Rendering/0x0053C770_GraphicsStructures_Font_Font.cpp

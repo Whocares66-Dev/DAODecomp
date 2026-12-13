@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 #include <xmmintrin.h>
 #include <wchar.h>
 #pragma intrinsic(wcscmp)
@@ -8,7 +9,7 @@ namespace Math
 {
 class Vector4f;
 class PointUA4f;
-}
+} // namespace Math
 namespace Animation
 {
 struct BlendNode;
@@ -57,6 +58,7 @@ class ExportValue
     void *GetValuePointer();
     // the name, read through the accessor for the value type (all four fold to 0x009601A0)
     template <unsigned int Type> const wchar_t *GetName() const;
+    template <unsigned int Type> void GetMemoryFootprint(int *system, int *other) const;
     // The animation controller routines (Object::UpdateAnimationControllers 0x00549E30 calls the four Update*Controller
     // with ecx = the export value): they read the neutral value at +0 and write the result through target (+0x10).
     // The helpers whose bodies don't read ecx are members too: their callers load it (mov ecx,esi / mov ecx,edi).
@@ -69,7 +71,7 @@ class ExportValue
                           unsigned int base); // 0x00544140
     float AccumulateOverrideFloat(float *out, Animation::ClipContribution *entries, unsigned int count,
                                   Animation::TrackCursor *tracks, unsigned int trackBase); // 0x005442B0
-    void ApplyAdditiveFloat(void *out, Animation::ClipContribution *entries, unsigned int count,
+    void ApplyAdditiveFloat(float *out, Animation::ClipContribution *entries, unsigned int count,
                             Animation::TrackCursor *tracks, unsigned int base); // 0x00544370
     void BlendTreeFloat(float *out, Animation::BlendNode *nodes, unsigned int count, Animation::TrackCursor *tracks,
                         unsigned int trackBase); // 0x00544410
@@ -108,21 +110,21 @@ class ExportValue
                                  Animation::ClipContribution *overrides, unsigned int overrideCount,
                                  Animation::ClipContribution *additives, unsigned int additiveCount,
                                  Animation::TrackCursor *tracks, unsigned int trackCount, int trackStride,
-                                 const Math::Vector4f *animationScale, unsigned int trackBase);  // 0x00545170
-    void AccumulateWeightedFloat(float *accum, float *value, float *totalWeight, float weight);  // 0x00810E30
-    void AddScaledFloat(float *dest, float *src, float scale);                                   // 0x00810E70
-    float *GetNeutralFloat();                                                                    // 0x00810E90
+                                 const Math::Vector4f *animationScale, unsigned int trackBase); // 0x00545170
+    void AccumulateWeightedFloat(float *accum, float *value, float *totalWeight, float weight); // 0x00810E30
+    void AddScaledFloat(float *dest, float *src, float scale);                                  // 0x00810E70
+    float *GetNeutralFloat();                                                                   // 0x00810E90
     void AccumulateWeightedVector4(Math::PointUA4f *accum, const Math::PointUA4f *sample, float *totalWeight,
-                                   float weight);                                                // 0x00810F40
-    void AddScaledVector4(Math::PointUA4f *dest, const Math::PointUA4f *vec, float scale);       // 0x00810FE0
+                                   float weight);                                          // 0x00810F40
+    void AddScaledVector4(Math::PointUA4f *dest, const Math::PointUA4f *vec, float scale); // 0x00810FE0
     void AccumulateWeightedVector3(Vector3f *accum, const Vector3f *sample, float *totalWeight,
                                    float weight); // 0x00811030
     void AccumulateWeightedRotation(Quaternion *accum, const Quaternion *quat, float *totalWeight,
-                                    float weight);                                               // 0x00811130
-    void ComposeAdditiveRotation(Quaternion *dest, const Quaternion *quat, float weight);        // 0x008111E0
-    const Vector3f &GetNeutralVector3();                                                         // 0x00811270
-    const Math::PointUA4f &GetNeutralVector4();                                                  // 0x008112A0
-    const Quaternion &GetNeutralRotation();                                                      // 0x008112E0
+                                    float weight);                                        // 0x00811130
+    void ComposeAdditiveRotation(Quaternion *dest, const Quaternion *quat, float weight); // 0x008111E0
+    const Vector3f &GetNeutralVector3();                                                  // 0x00811270
+    const Math::PointUA4f &GetNeutralVector4();                                           // 0x008112A0
+    const Quaternion &GetNeutralRotation();                                               // 0x008112E0
 };
 } // namespace GraphicsStructures
 
@@ -130,4 +132,13 @@ class ExportValue
 template <unsigned int Type> const wchar_t *GraphicsStructures::ExportValue::GetName() const
 {
     return name;
+}
+
+// The four value types report the storage preceding the type tag.
+// Folded with Graphics::MaterialArtVector4f::GetMemoryFootprint at 0x0050F210.
+template <unsigned int Type> void GraphicsStructures::ExportValue::GetMemoryFootprint(int *system, int *other) const
+{
+    *system = 0;
+    *other = 0;
+    *system += offsetof(ExportValue, valueType);
 }

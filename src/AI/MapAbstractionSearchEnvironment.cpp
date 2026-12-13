@@ -318,8 +318,8 @@ void Pathfinding::World::StampCreature(bool lift, const PathEnd &stamp, float ra
 
 // From src/AI/0x00A46CC0_Pathfinding_World_StampPatch.cpp
 // FUNCTION: 0x00A46CC0
-void Pathfinding::World::StampPatch(int a1, unsigned int areaId, Math::Vector4f *position, void *facing, Pathfinding::Grid *extra,
-                                    int mode)
+void Pathfinding::World::StampPatch(int a1, unsigned int areaId, Math::Vector4f *position, void *facing,
+                                    Pathfinding::Grid *extra, int mode)
 {
     AreaGridEntry *slot = areaGrids->Find((int)areaId);
     if (slot == 0)
@@ -332,7 +332,7 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, Math::Vector4f 
         return;
     }
     Quaternion dir(0.0f, 0.0f, 0.0f, 1.0f);
-    dir = Quaternion::FromTo(Vector3::UnitY(), static_cast<Vector3 *>(facing));
+    dir = Quaternion::FromTo(&Vector3::UnitY()->x, static_cast<const float *>(facing));
     int outer = 0;
     if (extra->columns > 0)
     {
@@ -382,8 +382,8 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, Math::Vector4f 
 
 // From src/AI/0x00A46E60_Pathfinding_World_StampPlaceablePatch.cpp
 // FUNCTION: 0x00A46E60
-void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, void *orientation, Pathfinding::Grid *patch,
-                                             int mode)
+void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, void *orientation,
+                                             Pathfinding::Grid *patch, int mode)
 {
     AreaGridEntry *found = areaGrids->Find(areaId);
     if (found == 0)
@@ -401,7 +401,7 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f 
     q.y = 0;
     q.z = 0;
     q.w = 1;
-    q = Quaternion::FromTo(Vector3::UnitY(), static_cast<Vector3 *>(orientation));
+    q = Quaternion::FromTo(&Vector3::UnitY()->x, static_cast<const float *>(orientation));
 
     int j = 0;
     int i = 0;
@@ -440,7 +440,8 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f 
 
 // From src/AI/0x00A46FC0_Pathfinding_World_CircleClear.cpp
 // FUNCTION: 0x00A46FC0
-bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position, float radius, unsigned char flagA, unsigned char flagB)
+bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position, float radius, unsigned char flagA,
+                                     unsigned char flagB)
 {
     AreaGridEntry *found = areaGrids->Find(areaId);
     if (found == 0)

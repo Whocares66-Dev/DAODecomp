@@ -8,7 +8,7 @@
 // Action's (Stub::NoOp 0x005BDCF0, NoOp_4 0x00455850, ReturnFalse 0x005C5E80).
 // Members: the constructor 0x007DBB60 zeroes +0x28 and +0x30 (0x007DBBCA,
 // 0x007DBBCD) and constructs the vectors at +0x34 (0x006827E0) and +0x44
-// (0x007D77A0), which end at 0x54. +0x2C is read by Update/Reset as a pointer
+// (0x007D77A0), which end at 0x54. +0x2C is read by Update as a pointer
 // to the time resource (the matched definitions); the destructor 0x007D96D0
 // removes +0x28 from the screen effect list and deletes it.
 #include "EC/Cutscene/Actor/Action.h"
@@ -38,8 +38,8 @@ class Actor::ActionFrameBufferEffect : public Actor::Action
 
     struct Key
     {
-        Renderer::FBFloat32Resource *res;
-        float def;
+        Renderer::FBFloat32Resource *resource;
+        float defaultValue;
         signed char curve;
     };
 
@@ -56,8 +56,7 @@ class Actor::ActionFrameBufferEffect : public Actor::Action
 
     Renderer::FrameBufferEffect *effect;           // +0x28: owned
     Renderer::FrameBufferResource *timeResource;   // +0x2C
-    unsigned char addedToScreenList;               // +0x30: cleared in the constructor
-    char pad31[3];                                 // +0x31
+    bool addedToScreenList;                        // +0x30: cleared in the constructor
     ECBase::ECDynArray<Key> keys;                  // +0x34: constructor 0x006827E0
     ECBase::ECDynArray<ParameterValue> parameters; // +0x44: constructor 0x007D77A0
 };

@@ -15,6 +15,8 @@
 
 extern const unsigned int DAT_00AF046C;
 
+// FUNCTION: 0x0055F340 GraphicsStructures::GetZeroVector4
+
 // FUNCTION: 0x0055F460
 void GraphicsStructures::ObjectNodeLightProbeBlueprint::ClearIrradiance()
 {
@@ -33,7 +35,8 @@ void GraphicsStructures::ObjectNodeLightProbeBlueprint::ClearIrradiance()
 }
 
 // FUNCTION: 0x0055F710
-void GraphicsStructures::ObjectNodeLightProbeBlueprint::CollectResourceFootprint(Graphics::MemoryFootprintTally *collector)
+void GraphicsStructures::ObjectNodeLightProbeBlueprint::CollectResourceFootprint(
+    Graphics::MemoryFootprintTally *collector)
 {
     ObjectNodeBlueprint::CollectResourceFootprint(collector);
     if (envMapHandle.target != 0)
@@ -59,11 +62,12 @@ void GraphicsStructures::ObjectNodeLightProbeBlueprint::GetMemoryFootprint(int *
 
 // FUNCTION: 0x0055F7E0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeAmbientLightBlueprint::Instantiate(
-    char **cursor, void *aux, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *arg6)
+    char **cursor, void *aux, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
+    Graphics::GraphicsDriver *arg6)
 {
     ObjectNodeAmbientLight *node = ConstructNode(*cursor, owner, this);
     *cursor += sizeof(ObjectNodeAmbientLight);
-    memcpy(node->color.v, &color.x, sizeof(node->color.v));
+    memcpy(&node->color, &color, sizeof(color));
     InitNode(owner, aux, node, arg6);
     node->instantiated = 1;
     node->useVariationTint = GetUseVariationTint();
@@ -82,7 +86,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeAmbientLightBluepr
 
 // FUNCTION: 0x0055F910
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeLightProbeBlueprint::Instantiate(
-    char **cursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
+    char **cursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
+    Graphics::GraphicsDriver *readerWord)
 {
     ObjectNodeLightProbe *node = ConstructNode(*cursor, owner, this);
     *cursor = *cursor + sizeof(ObjectNodeLightProbe);

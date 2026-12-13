@@ -12,7 +12,7 @@ namespace Graphics
 {
 class IBaseObject;
 class ISceneInstance;
-}
+} // namespace Graphics
 
 class CCVisualEffect : public CCObject
 {
@@ -25,7 +25,7 @@ class CCVisualEffect : public CCObject
         return this;
     }
     virtual void AddToScene(Graphics::ISceneInstance *scene); // 0x007E9AB0
-    virtual void ResetVisualState();      // 0x007E9910
+    virtual void ResetVisualState();                          // 0x007E9910
     virtual void RestoreState()
     {
     }
@@ -59,9 +59,9 @@ class CCVisualEffect : public CCObject
     ECBase::ECString &GetCessationSoundName();              // 0x007E9DA0
     float GetCessationSoundVolume();                        // 0x007E9DC0
     float GetCessationSoundPitch();                         // 0x007E9DE0
-    bool LoadModel(const ECBase::ECString &modelName, Graphics::IBaseObject *crustTarget,
-                   bool crustEffect); // 0x007EA1C0
-    void PlayPhaseSound(int phase);   // 0x007EA220
+    bool LoadModel(ECBase::ECString &modelName, Graphics::IBaseObject *crustTarget,
+                   unsigned char crustEffect); // 0x007EA1C0
+    void PlayPhaseSound(int phase);            // 0x007EA220
     bool LoadFromRow(const VisualEffectParams &params, Graphics::IBaseObject *crustTarget,
                      float size); // 0x007EA550
     bool SetPhase(int phase);     // 0x007EAB50

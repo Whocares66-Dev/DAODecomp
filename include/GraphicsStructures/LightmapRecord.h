@@ -15,7 +15,7 @@ struct MeshLightmapRecord
     {
     }
     MeshLightmapRecord(const ECBase::ECString &texture, const Math::VectorUA4f *transform, const ECBase::ECString &mesh)
-        : textureName(texture), offsetScale(transform), meshName(mesh)
+        : textureName(texture), offsetScale(*transform), meshName(mesh)
     {
     }
 

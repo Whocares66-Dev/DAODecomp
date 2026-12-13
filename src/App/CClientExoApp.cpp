@@ -373,10 +373,8 @@ void LoadModuleSkipUnauthorizedMessage::InitType()
 }
 
 // FUNCTION: 0x005D4A50
-inline Messages::ClassInfo *CClientExoApp::StaticClassInfo()
-{
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
-}
+inline Messages::ClassInfo *CClientExoApp::StaticClassInfo(){
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
 
 // FUNCTION: 0x005D4AB0 GameModeData::~GameModeData
 
@@ -530,11 +528,12 @@ int CClientExoApp::UnloadModuleResources()
         delete pm;
         this->projectileManager = 0;
     }
-    void *u = moduleSubsystem;
-    if (u != 0)
+    // 0x005D5312 calls slot 3 with 1, consistent with a deleting destructor. Neither the null store
+    // at 0x005DC638 nor the pointer copy at 0x005DB0A1 identifies the class.
+    if (moduleSubsystem != 0)
     {
         typedef void(__thiscall * Slot3Fn)(void *, int);
-        (*reinterpret_cast<Slot3Fn **>(u))[3](u, 1);
+        (*reinterpret_cast<Slot3Fn **>(moduleSubsystem))[3](moduleSubsystem, 1);
         moduleSubsystem = 0;
     }
     ReleaseRimByName(L"moduleglobal.rim");

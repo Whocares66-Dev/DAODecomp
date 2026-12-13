@@ -25,21 +25,21 @@ class TxnPacket;
 class AchievementManagerImpl : public AchievementManager, public IdleListener, public ConnectionLifecycleListener
 {
   public:
-    explicit AchievementManagerImpl(::ServiceHubImpl *hub);    // 0x00440070
-    virtual ~AchievementManagerImpl();                         // 0x00440450 (scalar deleting 0x00440880)
-    virtual void AddListener(AchievementManagerListener *);    // 0x00440400
-    virtual void RemoveListener(AchievementManagerListener *); // 0x00440240
-    virtual int GetStatus() const;                             // 0x00870300
-    virtual void PrimarySlot10();                              // 0x00440270
-    virtual int PrimarySlot14(char *buffer, int size);         // 0x0043E780
-    virtual void PrimarySlot18(char *buffer, unsigned size);   // 0x00437C80
-    virtual int PrimarySlot1C() const;                         // 0x00437DC0
-    virtual int GetOfflineAwardBufferSize() const;             // 0x00437630
-    virtual AchievementGroupList *PrimarySlot24();                          // 0x0043FD20
-    virtual AchievementGroup *PrimarySlot28(const char *name);             // 0x0043FD30
-    virtual AchievementGrant *FindGrantByName(const char *name);           // 0x0043B620
-    virtual AchievementAwardList *GetAwards();                             // 0x0043B8F0
-    virtual AchievementAward *FindAwardByName(const char *name);           // 0x0043B950
+    explicit AchievementManagerImpl(::ServiceHubImpl *hub);       // 0x00440070
+    virtual ~AchievementManagerImpl();                            // 0x00440450 (scalar deleting 0x00440880)
+    virtual void AddListener(AchievementManagerListener *);       // 0x00440400
+    virtual void RemoveListener(AchievementManagerListener *);    // 0x00440240
+    virtual int GetStatus() const;                                // 0x00870300
+    virtual void PrimarySlot10();                                 // 0x00440270
+    virtual int ReadLocalAchievementData(char *buffer, int size); // 0x0043E780
+    virtual void WriteLocalAchievementData(unsigned char *buffer, unsigned size); // 0x00437C80
+    virtual int GetLocalAchievementDataSize() const;                              // 0x00437DC0
+    virtual int GetOfflineAwardBufferSize() const;                                // 0x00437630
+    virtual AchievementGroupList *PrimarySlot24();                                // 0x0043FD20
+    virtual AchievementGroup *PrimarySlot28(const char *name);                    // 0x0043FD30
+    virtual AchievementGrant *FindGrantByName(const char *name);                  // 0x0043B620
+    virtual AchievementAwardList *GetAwards();                                    // 0x0043B8F0
+    virtual AchievementAward *FindAwardByName(const char *name);                  // 0x0043B950
     virtual void RequestOwnedGrantsByGroup(const AchievementService::Owner *owners, unsigned count, const char **names,
                                            unsigned nameCount); // 0x0043C740
     virtual void RequestOwnedGrants(const AchievementService::Owner *owners, unsigned count, const char **names,
@@ -51,7 +51,7 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     virtual AchievementAwardList *GetOwnedAwards();             // 0x00537D70
     virtual void ClearOwnedAwards();                            // 0x00440430
     virtual void PrimarySlot54(const AchievementService::Owner *owner, const char **names,
-                               unsigned count);                                        // 0x0043E900
+                               unsigned count); // 0x0043E900
     virtual void UnsetAchievements(const AchievementService::Owner *owner, const char **names,
                                    unsigned count); // 0x0043D650
     virtual void EvalAchievements(const AchievementService::Owner *owner, const char **names,
@@ -75,7 +75,7 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     virtual void vf20(unsigned tick); // 0x00455850
     virtual int vf24();               // 0x00875210
     virtual int vf28();               // 0x004137B0
-    virtual int vf2C();               // 0x00424040
+    virtual int vf2C();               // 0x00424040 folded with GetDemanglerType. Listener +0x44 reads error.
     virtual int vf30();               // 0x004137B0
     virtual void vf04();              // 0x00441F80 (slot 1 of the +8 base)
     int FUN_004419B0(const AchievementManagerParameters::OfflineAwardId *ids, unsigned count); // 0x004419B0
@@ -116,7 +116,7 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     int positivePointAwardCount; // +0x40
     int offlineAwardCount;       // +0x44, number of IDs passed to 0x004419B0
     int state;
-    int error;
+    int error; // +0x4C
     AchievementGrantList granted;
     AchievementGroupList groupList;
     AchievementAwardList awards;
@@ -137,4 +137,4 @@ class AchievementManagerImpl;
 } // namespace Fesl
 class ServiceHubImpl;
 
-::Fesl::AchievementManagerImpl * FUN_004405D0(::ServiceHubImpl *);
+::Fesl::AchievementManagerImpl *FUN_004405D0(::ServiceHubImpl *);

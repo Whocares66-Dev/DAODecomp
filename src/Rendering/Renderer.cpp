@@ -38,8 +38,10 @@
 #include "Renderer/RenderContext.h"
 #include "Renderer/Renderer.h"
 #include "Renderer/EclipseUmbraCommander.h"
-namespace Graphics { class ICamera; }
-
+namespace Graphics
+{
+class ICamera;
+}
 
 namespace Graphics
 {
@@ -84,9 +86,6 @@ void __cdecl SetGraphicsDetailLevel(int level);
 namespace Renderer
 {
 class RenderContext;
-FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
-void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
-void __cdecl ProcessFBEffectRequests();
 void SetLowEndHardwareMode(bool lowEnd);
 void __cdecl AutoDetectVideoSettings();
 void SelectDepthPath();
@@ -259,17 +258,12 @@ void Renderer::SetLowEndHardwareMode(bool lowEnd)
     }
 }
 
-static inline Renderer::FrameBufferEffect *FindEffectByName(const ECBase::ECString &name)
-{
-    return Renderer::FindFrameBufferEffect(const_cast<ECBase::ECString *>(&name));
-}
-
 // FUNCTION: 0x00459230
 void Renderer::SelectDepthPath()
 {
     FrameBufferEffect *fx;
     {
-        fx = FindEffectByName(L"da_depth");
+        fx = ::Renderer::FindFrameBufferEffect(L"da_depth");
     }
     if (fx == 0)
     {
@@ -278,7 +272,7 @@ void Renderer::SelectDepthPath()
         }
         ProcessFBEffectRequests();
         {
-            fx = FindEffectByName(L"da_depth");
+            fx = ::Renderer::FindFrameBufferEffect(L"da_depth");
         }
         if (fx == 0)
         {
@@ -632,8 +626,8 @@ void Renderer::SaveQueuedScreenshots()
 } // namespace Renderer
 
 // FUNCTION: 0x0045A7E0
-Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ * a2, int a3, int a4, unsigned char a5, unsigned char a6,
-                             unsigned char a7, unsigned char a8, bool a9)
+Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ *a2, int a3, int a4, unsigned char a5,
+                             unsigned char a6, unsigned char a7, unsigned char a8, bool a9)
     : device(dev), synch14(0), synch20(0), physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag41(1), flag44(1),
       flag45(a5), flag46(a6), frameEffects((InitializeClearColor(clearColor), 3)), savedFrameEffects(0),
       moviePlayer78(0), flag7C(1)
@@ -669,8 +663,7 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ * a2, int a3,
         {
             Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
             delete physicsDebugMaterial;
-            physicsDebugMaterial =
-                manager->CreateInstance(&s_physicsMaterialName);
+            physicsDebugMaterial = manager->CreateInstance(&s_physicsMaterialName);
             if (physicsDebugMaterial != 0)
             {
                 physicsDebugMaterial->SelectSemantic(&s_physicsSemanticName);
@@ -704,17 +697,16 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, Multithreading::Sync
       flag45(0), flag46(0), clearFlags(3), unk4C(0), frameEffects((InitializeClearColor(clearColor), 3)),
       moviePlayer78(0), flag7C(1)
 {
-    r10 =
-        device->CreateTextureRenderTarget(synch14.Get()->GetNativeTexture(), 2, 0x1c);
+    r10 = device->CreateTextureRenderTarget(synch14.Get()->GetNativeTexture(), 2, 0x1c);
     device->SetClearDepth(1.0f);
     flag40 = true;
 }
 
 // FUNCTION: 0x0045AB20
 Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev)
-    : driverManager(0), device(dev), synch14(0), unk1C(0), synch20(0),
-      physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag40(true), flag41(0), flag42(1), flag43(1), flag44(0),
-      flag45(0), frameEffects((InitializeClearColor(clearColor), 3))
+    : driverManager(0), device(dev), synch14(0), unk1C(0), synch20(0), physicsDebugMaterial(0), vec2C(0),
+      consoleFont(0), flag40(true), flag41(0), flag42(1), flag43(1), flag44(0), flag45(0),
+      frameEffects((InitializeClearColor(clearColor), 3))
 {
     moviePlayer78 = 0;
     flag7C = 1;
@@ -761,8 +753,7 @@ namespace Renderer
 Renderer *__cdecl CreateRenderer(Graphics::GraphicsDriver *driver, HWND__ *window, void *name, int width, int height,
                                  int unused1, int unused2, int depth, int stencil, int offscreen, bool flags)
 {
-    Renderer *renderer =
-        new Renderer(driver, window, width, height, 1, offscreen, depth, stencil, flags);
+    Renderer *renderer = new Renderer(driver, window, width, height, 1, offscreen, depth, stencil, flags);
     if (!renderer->IsValid())
     {
         delete renderer;

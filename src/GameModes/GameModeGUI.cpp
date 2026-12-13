@@ -247,7 +247,7 @@ bool GameModeGUI::HandleMessage(const ShowAllGuiLabelsMessage &msg)
 {
     ECBase::ECString text(static_cast<long>(msg.showLabels), 0);
     ECBase::ECString name(L"Map.ShowAllLabels");
-    g_clientExoApp->guiSystem->InvokeOnScene(0xf, &name, &text);
+    g_clientExoApp->guiSystem->InvokeOnScene(0xf, name, text);
     return true;
 }
 

@@ -22,7 +22,6 @@ class World
   public:
     World();
     ~World();
-    static World *s_instance;
     static World *CreateInstance();
     static void DestroyInstance();
     bool AddAreaGrid(unsigned int areaId, unsigned int gridFlags, Gff4::StructReader reader, const wchar_t *name);
@@ -41,12 +40,17 @@ class World
                        unsigned char *record);
     void StampPatch(int a1, unsigned int areaId, Math::Vector4f *position, void *facing, Grid *extra, int mode);
     void StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, void *orientation, Grid *patch, int mode);
-    bool CircleClear(int areaId, const Math::Vector4f *position, float radius, unsigned char flagA, unsigned char flagB);
+    bool CircleClear(int areaId, const Math::Vector4f *position, float radius, unsigned char flagA,
+                     unsigned char flagB);
     bool TriangleClear(int areaId, Math::Vector4f *p0, Math::Vector4f *p1, Math::Vector4f *p2);
     float GetCellHeight(int areaId, const Math::Vector4f &position);
     int Step(const PathEnd &start, const PathEnd &goal, unsigned int params, Path **pathPtr, float timeLimit);
     AreaGridMap *areaGrids; // +0x0
-    Pathfinder pathfinder; // +0x4
-    EC::ITimer *timer;     // +0xE0
+    Pathfinder pathfinder;  // +0x4
+    EC::ITimer *timer;      // +0xE0
+
+  private:
+    struct SingletonStorage;
+    static SingletonStorage *s_instance;
 };
 } // namespace Pathfinding

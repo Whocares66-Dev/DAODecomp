@@ -3,21 +3,22 @@
 
 #include "PCH/GUIPCH.h"
 #include "GUI/DragonAgeGUISystem.h"
-#include "AIMaster.h"
 #include "Ability.h"
+#include "AIMaster.h"
 #include "AttachRuneToItemMessage.h"
 #include "CCArea.h"
 #include "CCCreature.h"
 #include "CCCreatureStats.h"
+#include "CClientExoApp.h"
 #include "CCModule.h"
 #include "CCObject.h"
 #include "CCParty.h"
-#include "CClientExoApp.h"
-#include "CScriptEvent.h"
 #include "CodexEntry.h"
 #include "CreatureAbilities.h"
+#include "CScriptEvent.h"
 #include "CycleFullScreenGUILeftMessage.h"
 #include "CycleFullScreenGUIRightMessage.h"
+#include "dao_vc8_intrin.h"
 #include "DetachRuneFromItemMessage.h"
 #include "DisplayContextMenuMessage.h"
 #include "DisplayLastFullScreenGUIMessage.h"
@@ -25,17 +26,35 @@
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
 #include "FloatyLayer.h"
+#include "Game/ScriptConstants.h"
+#include "GameMode.h"
+#include "GameModeCharGen.h"
+#include "GameModeController.h"
+#include "GameModeData.h"
+#include "GameModeExplore.h"
+#include "GameModeGUI.h"
+#include "gfx/GFxEvent.h"
 #include "GFxMovieView.h"
 #include "GUI/DialogBoxClosedMessage.h"
 #include "GUI/DragData.h"
 #include "GUI/ForceInventoryRefreshMessage.h"
+#include "GUI/GoToCodexMessage.h"
+#include "GUI/GoToForgotPasswordMessage.h"
+#include "GUI/GoToForumsMessage.h"
+#include "GUI/GoToGuiWithFollowerMessage.h"
+#include "GUI/GoToItemMessage.h"
+#include "GUI/GoToJournalPRCTabMessage.h"
+#include "GUI/GoToLevelUpMessage.h"
+#include "GUI/GoToOnlineProfileMessage.h"
+#include "GUI/GoToQuestMessage.h"
+#include "GUI/GoToStoreMessage.h"
 #include "GUI/GUIAchievementUnlocked.h"
 #include "GUI/GUIArmyControl.h"
 #include "GUI/GUIBookback.h"
 #include "GUI/GUIChampionshipScoreboard.h"
 #include "GUI/GUIChanters.h"
-#include "GUI/GUICharGen.h"
 #include "GUI/GUICharacterRecord.h"
+#include "GUI/GUICharGen.h"
 #include "GUI/GUICommunityFeatures.h"
 #include "GUI/GUIContentManager.h"
 #include "GUI/GUIConversation.h"
@@ -75,16 +94,6 @@
 #include "GUI/GUITooltips.h"
 #include "GUI/GUITournamentScoreboard.h"
 #include "GUI/GUIWorldMap.h"
-#include "GUI/GoToCodexMessage.h"
-#include "GUI/GoToForgotPasswordMessage.h"
-#include "GUI/GoToForumsMessage.h"
-#include "GUI/GoToGuiWithFollowerMessage.h"
-#include "GUI/GoToItemMessage.h"
-#include "GUI/GoToJournalPRCTabMessage.h"
-#include "GUI/GoToLevelUpMessage.h"
-#include "GUI/GoToOnlineProfileMessage.h"
-#include "GUI/GoToQuestMessage.h"
-#include "GUI/GoToStoreMessage.h"
 #include "GUI/HideCharGenGUIMessage.h"
 #include "GUI/HideContainerGUIMessage.h"
 #include "GUI/HideConversationGUIMessage.h"
@@ -104,13 +113,6 @@
 #include "GUI/StopDraggingMessage.h"
 #include "GUI/TestSoundSetMessage.h"
 #include "GUI/UpdateFloatyLayerStageSizeMessage.h"
-#include "Game/ScriptConstants.h"
-#include "GameMode.h"
-#include "GameModeCharGen.h"
-#include "GameModeController.h"
-#include "GameModeData.h"
-#include "GameModeExplore.h"
-#include "GameModeGUI.h"
 #include "GuiCommands.h"
 #include "GuiMovie.h"
 #include "HideContextMenuMessage.h"
@@ -157,8 +159,6 @@
 #include "UpdatePortraitMessage.h"
 #include "VC8StringOperations.h"
 #include "WorldMap.h"
-#include "dao_vc8_intrin.h"
-#include "gfx/GFxEvent.h"
 #include <math.h>
 #include <string.h>
 #include <vector>
@@ -1041,7 +1041,7 @@ Messages::Message *GUI::ShowCharGenGUIMessage::Create()
 
 // From src/GUI/0x00607280_GUI_HideCharGenGUIMessage_Create.cpp
 // FUNCTION: 0x00607280
-GUI::HideCharGenGUIMessage *GUI::HideCharGenGUIMessage::Create()
+Messages::Message *GUI::HideCharGenGUIMessage::Create()
 {
     return new HideCharGenGUIMessage();
 }
@@ -1077,7 +1077,7 @@ Messages::Message *GUI::HideContainerGUIMessage::Create()
 
 // From src/GUI/0x006074A0_GUI_UpdateFloatyLayerStageSizeMessage_Create.cpp
 // FUNCTION: 0x006074A0
-GUI::UpdateFloatyLayerStageSizeMessage *GUI::UpdateFloatyLayerStageSizeMessage::Create()
+Messages::Message *GUI::UpdateFloatyLayerStageSizeMessage::Create()
 {
     return new UpdateFloatyLayerStageSizeMessage();
 }
@@ -1139,7 +1139,7 @@ Messages::Message *GUI::GoToForumsMessage::Create()
 
 // From src/GUI/0x006078A0_GUI_GoToOnlineProfileMessage_CreateDefault.cpp
 // FUNCTION: 0x006078A0
-GUI::GoToOnlineProfileMessage *GUI::GoToOnlineProfileMessage::Create()
+Messages::Message *GUI::GoToOnlineProfileMessage::Create()
 {
     return new GoToOnlineProfileMessage();
 }
@@ -3053,7 +3053,8 @@ void GUI::DragonAgeGUISystem::Unload()
 
 // From src/GUI/0x0060EBF0_GUI_DragonAgeGUISystem_InvokeOnScene.cpp
 // FUNCTION: 0x0060EBF0
-void GUI::DragonAgeGUISystem::InvokeOnScene(int sceneId, ECBase::ECString *function, ECBase::ECString *argument)
+void GUI::DragonAgeGUISystem::InvokeOnScene(int sceneId, const ECBase::ECString &function,
+                                            const ECBase::ECString &argument)
 {
     GUIScene *scene = Scene(sceneId);
     if (scene != 0)
@@ -3061,11 +3062,11 @@ void GUI::DragonAgeGUISystem::InvokeOnScene(int sceneId, ECBase::ECString *funct
         GuiMovie *movie = scaleformManager->FindMovie(*scene->filename.GetValueAddress());
         if (movie != 0)
         {
-            ECBase::ECString a = argument->Trim(L" \t");
+            ECBase::ECString a = argument.Trim(L" \t");
             GFxValue result;
             GFxValue args[1];
             args[0].SetStringW(a.c_str());
-            movie->Invoke(function->ToNarrow().c_str(), &result, args, 1);
+            movie->Invoke(function.ToNarrow().c_str(), &result, args, 1);
         }
     }
 }

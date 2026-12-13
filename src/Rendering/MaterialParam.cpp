@@ -134,19 +134,18 @@ void MaterialTextureParam::SetValue(const void *data, unsigned int bytes, Materi
 bool Graphics::MaterialParamRef::Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block,
                                        GraphicsDriver *driver)
 {
-    if (this->data != 0)
+    if (data != 0)
     {
-        switch (this->usage)
+        switch (usage)
         {
         default:
-            if (this->vertexShaderHandle != 0)
+            if (vertexShaderHandle != 0)
             {
-                driver->SetShaderParameterData(vs, this->vertexShaderHandle, const_cast<void *>(this->data),
-                                               this->size);
+                driver->SetShaderParameterData(vs, vertexShaderHandle, data, size);
             }
-            if (this->pixelShaderHandle != 0)
+            if (pixelShaderHandle != 0)
             {
-                driver->SetShaderParameterData(ps, this->pixelShaderHandle, const_cast<void *>(this->data), this->size);
+                driver->SetShaderParameterData(ps, pixelShaderHandle, data, size);
             }
             break;
         case 0x12:
@@ -155,19 +154,17 @@ bool Graphics::MaterialParamRef::Apply(VertexShader *vs, PixelShader *ps, Materi
         case 0x2d:
         case 0x2e:
         case 0x2f:
-            if (this->vertexShaderHandle != 0)
+            if (vertexShaderHandle != 0)
             {
-                unsigned n = this->size / sizeof(Math::Vector4f);
-                unsigned m = this->vertexRegisterCount;
-                n = n < m ? n : m;
-                driver->SetVertexShaderConstantsFloat(this->vertexRegister, static_cast<const float *>(this->data), n);
+                const unsigned vectors = size / sizeof(Math::Vector4f);
+                const unsigned count = vectors < vertexRegisterCount ? vectors : vertexRegisterCount;
+                driver->SetVertexShaderConstantsFloat(vertexRegister, static_cast<const float *>(data), count);
             }
-            if (this->pixelShaderHandle != 0)
+            if (pixelShaderHandle != 0)
             {
-                unsigned n = this->size / sizeof(Math::Vector4f);
-                unsigned m = this->pixelRegisterCount;
-                n = n < m ? n : m;
-                driver->SetPixelShaderConstantsFloat(this->pixelRegister, static_cast<const float *>(this->data), n);
+                const unsigned vectors = size / sizeof(Math::Vector4f);
+                const unsigned count = vectors < pixelRegisterCount ? vectors : pixelRegisterCount;
+                driver->SetPixelShaderConstantsFloat(pixelRegister, static_cast<const float *>(data), count);
             }
             break;
         }
@@ -310,7 +307,7 @@ void TemplateShaderParam<Math::Matrix4x4f>::SetValue(const void *data, unsigned 
     if (flag1C != 0)
     {
         Math::Matrix4x4f transposed;
-        const_cast<Math::Matrix4x4f *>(static_cast<const Math::Matrix4x4f *>(data))->Transpose(&transposed);
+        static_cast<const Math::Matrix4x4f *>(data)->Transpose(&transposed);
         block->WriteParameter(this, &transposed, sizeof(transposed));
         return;
     }

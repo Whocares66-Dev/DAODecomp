@@ -28,21 +28,13 @@
 #include "SmartData/IndexedPointerArrayTraits.h"
 #include "ECBase/ECDynArray.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 extern template void std::vector<unsigned int>::resize(size_type);
-
-namespace
-{
-enum FieldTypeCode
-{
-    kFieldTypeFloat32 = 8,
-    kFieldTypeString = 14
-};
-} // namespace
 
 // FUNCTION: 0x007C5510 ECBase::ECDynArray<MapTrail>::At
 
@@ -489,8 +481,8 @@ namespace Gff4
 unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *builder)
 {
     Gff4::Template local('RPAM');
-    AddField(local, Gff4::FieldId::SavegameWorldmapTravelPointPosX, kFieldTypeFloat32);
-    AddField(local, Gff4::FieldId::SavegameWorldmapTravelPointPosY, kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameWorldmapTravelPointPosX, Gff4::kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameWorldmapTravelPointPosY, Gff4::kFieldTypeFloat32);
     return builder->AddTemplate(&local);
 }
 
@@ -640,8 +632,8 @@ int MapObject::SaveTemplate(Gff4::RootedFile *rf)
     AddField(local, Gff4::FieldId::SavegameWorldmapMapPinList, locId | 0xc0000000);
     AddField(local, Gff4::FieldId::SavegameWorldmapMapTravelPathBefore, travelId | 0xc0000000);
     AddField(local, Gff4::FieldId::SavegameWorldmapMapTravelPathAfter, travelId | 0xc0000000);
-    AddField(local, Gff4::FieldId::SavegameWorldmapMapTag, kFieldTypeString);
-    AddField(local, Gff4::FieldId::SavegameWorldmapMapPlayerLoc, kFieldTypeString);
+    AddField(local, Gff4::FieldId::SavegameWorldmapMapTag, Gff4::kFieldTypeString);
+    AddField(local, Gff4::FieldId::SavegameWorldmapMapPlayerLoc, Gff4::kFieldTypeString);
     return rf->AddTemplate(&local);
 }
 
@@ -662,22 +654,16 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
         unsigned int def = 0;
         CGameObject_data.Set(save->GetRawDword(Gff4::FieldId::ObjectID, def));
     }
-    struct
-    {
-        Gff4::BlockRef element;
-        Gff4::BlockRef locations;
-        Gff4::BlockRef after;
-        Gff4::BlockRef before;
-        Gff4::BlockRef afterElement;
-    } blocks;
-    save->GetStructListField(&blocks.locations, Gff4::FieldId::SavegameWorldmapMapPinList);
-    if (blocks.locations.block)
+    Gff4::BlockRef locations;
+    save->GetStructListField(&locations, Gff4::FieldId::SavegameWorldmapMapPinList);
+    if (locations.block)
     {
         Gff4::BlockRef element(0, 0, 0);
-        unsigned int count = blocks.locations.GetListCount();
+        unsigned int count = locations.GetListCount();
         for (unsigned int i = 0; i < count; ++i)
         {
-            element = *blocks.locations.GetStructListElement(&blocks.element, i);
+            Gff4::BlockRef item;
+            element = *locations.GetStructListElement(&item, i);
             if (element.block)
             {
                 ECBase::ECString tag =
@@ -690,13 +676,15 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
     }
     ECBase::ECDynArray<MapTravelPoint *> *before = travelPathBeforeRandomEncounter.GetValueAddress();
     before->DestroyAll(0);
-    save->GetStructListField(&blocks.before, Gff4::FieldId::SavegameWorldmapMapTravelPathBefore);
-    if (blocks.before.block)
+    Gff4::BlockRef beforeList;
+    save->GetStructListField(&beforeList, Gff4::FieldId::SavegameWorldmapMapTravelPathBefore);
+    if (beforeList.block)
     {
-        unsigned int count = blocks.before.GetListCount();
+        unsigned int count = beforeList.GetListCount();
         for (unsigned int i = 0; i < count; ++i)
         {
-            const Gff4::BlockRef *__restrict source = blocks.before.GetStructListElement(&blocks.element, i);
+            Gff4::BlockRef item;
+            const Gff4::BlockRef *__restrict source = beforeList.GetStructListElement(&item, i);
             Gff4::BlockRef element = *source;
             if (element.block)
             {
@@ -710,15 +698,16 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
 
     ECBase::ECDynArray<MapTravelPoint *> *after = travelPathAfterRandomEncounter.GetValueAddress();
     after->DestroyAll(0);
-    save->GetStructListField(&blocks.after, Gff4::FieldId::SavegameWorldmapMapTravelPathAfter);
-    if (blocks.after.block)
+    Gff4::BlockRef afterList;
+    save->GetStructListField(&afterList, Gff4::FieldId::SavegameWorldmapMapTravelPathAfter);
+    if (afterList.block)
     {
-        unsigned int count = blocks.after.GetListCount();
+        unsigned int count = afterList.GetListCount();
         for (unsigned int i = 0; i < count; ++i)
         {
-            Gff4::BlockRef &element = blocks.element;
-            const Gff4::BlockRef *__restrict source = blocks.after.GetStructListElement(&blocks.afterElement, i);
-            element = *source;
+            Gff4::BlockRef item;
+            const Gff4::BlockRef *__restrict source = afterList.GetStructListElement(&item, i);
+            Gff4::BlockRef element = *source;
             if (element.block)
             {
                 MapTravelPoint *point = new MapTravelPoint;

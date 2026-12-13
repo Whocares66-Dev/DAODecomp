@@ -54,6 +54,6 @@ Multithreading::Mutex::~Mutex()
 }
 
 // folded in the exe with Stub::NoOp_4 (0x00455850)
-__declspec(noinline) void Multithreading::Mutex::SetLockLevel(int)
+void Multithreading::Mutex::SetLockLevel(int)
 {
 }

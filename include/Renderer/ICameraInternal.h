@@ -24,7 +24,7 @@ class PerspectiveCamera;
 class ICameraInternal : public Graphics::ICamera
 {
   public:
-    virtual ~ICameraInternal();                                            // slot 0, 0x00465CE0
+    virtual ~ICameraInternal(); // slot 0, 0x00465CE0
     virtual void SetPositionOrientation(const float *position,
                                         const float *rotation); // override slot 1, matched, 0x00465880
     virtual void SetViewport(int x, int y, int width,
@@ -32,17 +32,17 @@ class ICameraInternal : public Graphics::ICamera
     virtual void SetVec120(float *color); // override slot 4, matched, 0x00465850
     virtual float *GetVec120();           // override slot 5, matched, 0x00465870
     virtual void SetNearFar(float nearValue,
-                            float farValue);      // override slot 6, matched, 0x00465670
-    virtual void SetFloat13C(float value);        // override slot 8, matched, 0x004656C0
-    virtual void SetFloat138(float value);        // override slot 9, matched, 0x00465690
-    virtual const ECBase::ECString *GetName();    // override slot 10, matched, 0x004655A0
-    virtual float *GetForward(float *out);         // override slot 11, matched, 0x00465A60
-    virtual float *GetUp(float *out);              // override slot 12, matched, 0x00465B30
-    virtual float *GetRight(float *out);           // override slot 13, matched, 0x00465B70
-    virtual float *GetPosition(float *out);        // override slot 14, matched, 0x00465A20
+                            float farValue);                 // override slot 6, matched, 0x00465670
+    virtual void SetFloat13C(float value);                   // override slot 8, matched, 0x004656C0
+    virtual void SetFloat138(float value);                   // override slot 9, matched, 0x00465690
+    virtual const ECBase::ECString *GetName();               // override slot 10, matched, 0x004655A0
+    virtual float *GetForward(float *out);                   // override slot 11, matched, 0x00465A60
+    virtual float *GetUp(float *out);                        // override slot 12, matched, 0x00465B30
+    virtual float *GetRight(float *out);                     // override slot 13, matched, 0x00465B70
+    virtual float *GetPosition(float *out);                  // override slot 14, matched, 0x00465A20
     virtual Quaternion *GetOrientation(Quaternion *outQuat); // override slot 15, matched, 0x004656D0
-    virtual float GetFar();                       // override slot 16, matched, 0x00465760
-    virtual void ProjectToScreenInt(const Math::Vector4f &world, int *x, int *y,
+    virtual float GetFar();                                  // override slot 16, matched, 0x00465760
+    virtual void ProjectToScreenInt(const Math::Vector4f &world, long *x, long *y,
                                     char *inFront); // override slot 18, matched, 0x00465700
     virtual void ProjectToScreen(const Math::Vector4f &world, float *x, float *y,
                                  char *inFront);                      // override slot 19, matched, 0x00465BB0

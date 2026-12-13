@@ -35,16 +35,17 @@ class FlatRef
     FlatFile *file;
     unsigned int index;
     unsigned int dataOffset;
-    void *GetFieldPtr(Field *field);
+    void *GetFieldPtr(Field *field) const; // 0x00A2AA10
     // Two setters the exe keeps apart by the value's type: 0x00569170 copies an aligned 16-byte vector with movaps (and
     // aligns its frame), 0x0057F720 assigns a Math::Vector4f (its operator=: a copy behind a self check).
     void SetVector4Field(Field *field, const float *value);          // 0x00569170
     void SetVector4Field(Field *field, const Math::Vector4f &value); // 0x0057F720
-    inline __declspec(noinline) void SetDwordField(Field *field, const unsigned int *value) // 0x005691A0
+    // Both signed and unsigned 32-bit fields use the same store.
+    template <class T> inline __declspec(noinline) void SetDwordField(Field *field, const T *value) const // 0x005691A0
     {
         if (field)
         {
-            unsigned int *p = static_cast<unsigned int *>(GetFieldPtr(field));
+            T *p = static_cast<T *>(GetFieldPtr(field));
             *p = *value;
         }
     }
@@ -56,8 +57,8 @@ class FlatRef
             *p = *value;
         }
     }
-    TemplateView *GetTemplateView(TemplateView *);
-    TemplateView GetTemplateView();
+    TemplateView *GetTemplateView(TemplateView *) const; // 0x00A2AE90
+    TemplateView GetTemplateView() const;
     void SetOffsetField(Field *field, unsigned int value);
     void SetOffsetFieldById(int, unsigned int);
     FlatRef *Set(FlatFile *file, unsigned int index, unsigned int offset);
@@ -92,7 +93,7 @@ class FlatRef
     void SetFloat16Field(Field *field, float *matrix);
     void SetFloat4Field(Field *, const float *);
     FlatRef *GetFieldRef(FlatRef *out, Field *field);
-    unsigned char *GetDataPtr();
+    unsigned char *GetDataPtr() const; // 0x00A2A9C0
     void SetGenericRef(Field *field, TypeWord type, unsigned int offset);
     void SetStructRefField(Field *field, FlatRef *target);
 };

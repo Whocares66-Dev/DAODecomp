@@ -175,19 +175,19 @@ class GUIPaperdoll : public SmartData::SmartObject
     class CommandCreateCreature : public Command
     {
       public:
-        CommandCreateCreature(int req, CCCreature *src, void *pd, bool a,
-                              bool b);    // 0x007B2070
-        virtual ~CommandCreateCreature(); // slot 0, 0x007B2120
-        virtual void Execute();           // slot 1, 0x007C0BF0
-        virtual void Finish();            // slot 2, 0x007B1680
-        int request;                      // +0x08
-        int pad0C;                        // +0x0C
-        CAppearance appearance;           // +0x10
-        CCCreature *pendingCreature;      // +0x200
-        CCCreature *source;               // +0x204
-        GUIPaperdoll *paperdoll;          // +0x208
-        bool flagA;                       // +0x20C
-        bool flagB;                       // +0x20D
+        CommandCreateCreature(int req, CCCreature *src, GUIPaperdoll *pd, bool loadPreset,
+                              bool noPoseSync); // 0x007B2070
+        virtual ~CommandCreateCreature();       // slot 0, 0x007B2120
+        virtual void Execute();                 // slot 1, 0x007C0BF0
+        virtual void Finish();                  // slot 2, 0x007B1680
+        int request;                            // +0x08
+        int pad0C;                              // +0x0C
+        CAppearance appearance;                 // +0x10
+        CCCreature *pendingCreature;            // +0x200
+        CCCreature *source;                     // +0x204
+        GUIPaperdoll *paperdoll;                // +0x208
+        bool loadPreset;                        // +0x20C
+        bool noPoseSync;                        // +0x20D
     };
 
     DAO_DECLARE_CLASS_INFO(Messages::MessageReceiver::StaticClassInfo())
@@ -200,26 +200,26 @@ class GUIPaperdoll : public SmartData::SmartObject
     virtual void RegisterMessageHandlers();      // override slot 3, 0x007BD640
     virtual ~GUIPaperdoll();                     // override slot 4, 0x007BCAA0
 
-    void RefreshTokens();                                       // 0x007B1720
-    void UnregisterToken();                                     // 0x007B21B0
-    void RemovePaperCreature();                                 // 0x007B2230
-    void SetOrientation(float *quaternion);                     // 0x007B22A0
-    void UpdateCharacterPortrait();                             // 0x007B2AF0
-    void SetModelParts3And4Flag(bool flag);                     // 0x007B2D80
-    void LoadHeadFromCharFile(ECBase::ECString *fileName);                  // 0x007B4210
-    void Update(float dt);                                      // 0x007B4BB0
+    void RefreshTokens();                                             // 0x007B1720
+    void UnregisterToken();                                           // 0x007B21B0
+    void RemovePaperCreature();                                       // 0x007B2230
+    void SetOrientation(float *quaternion);                           // 0x007B22A0
+    void UpdateCharacterPortrait();                                   // 0x007B2AF0
+    void SetModelParts3And4Flag(bool flag);                           // 0x007B2D80
+    void LoadHeadFromCharFile(ECBase::ECString *fileName);            // 0x007B4210
+    void Update(float dt);                                            // 0x007B4BB0
     void Refresh(CCCreature *hero, bool loadPreset, bool noPoseSync); // 0x007B8470
-    void RefreshSourceCreature();                               // 0x007B8870
-    void Teardown();                                            // 0x007B8D10
+    void RefreshSourceCreature();                                     // 0x007B8870
+    void Teardown();                                                  // 0x007B8D10
     // 0x007BB080 is an instance Shutdown() that tail-calls Teardown(); the
     // address library gives both 0x007BB080 and static 0x007BC7B0 the name
     // GUI::GUIPaperdoll::Shutdown, which C++ cannot overload in one class.
     void ShutdownInstance();
     void Setup();                                                                               // 0x007BB890
-    void SetTextureHandle(Multithreading::SynchSafePointer<Graphics::Texture> handlePtr);                     // 0x007BBF80
+    void SetTextureHandle(Multithreading::SynchSafePointer<Graphics::Texture> handlePtr);       // 0x007BBF80
     void SetMode(int mode);                                                                     // 0x007BBFF0
     void SetCreature(CCCreature *source, bool loadHeadPreset, bool useCachedCreature, int arg); // 0x007BC110
-    void BindToMovie(GuiMovie *movie);                                                              // 0x007BC600
+    void BindToMovie(GuiMovie *movie);                                                          // 0x007BC600
     static void Shutdown();                                                                     // 0x007BC7B0
     void RegisterTokens();                                                                      // 0x007BD030
     void UpdateCharGenScreenshot();                                                             // 0x007C0190
@@ -230,7 +230,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     void RefreshPaperCreature(CAppearance *appearance);
     static void ReadCharFile(ECBase::ECString *fileName, CharData *out);
     void LoadHeadPresetFile(Gff4::StructReader *structReader, bool flag);
-    void ReadSlidersFromRecipe();                    // 0x00805F20
+    void ReadSlidersFromRecipe();                     // 0x00805F20
     void ApplySliderValues(float *values, bool keep); // 0x00808510
 
     // Morph / portrait getters & setters (0x007FDB40 .. 0x0080AD80)
@@ -262,7 +262,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     unsigned int GetEyeShapeCount();                         // 0x00A11120
     void GetEyeShapeTargets(int shape, ECBase::ECString *outFace, ECBase::ECString *outLashes,
                             float *outWeight); // 0x007FE330
-    int GetNoseShapeCount();                   // 0x007FE610
+    unsigned int GetNoseShapeCount();          // 0x007FE610
     void GetNoseShapeTarget(int shape, ECBase::ECString *outName,
                             float *outWeight); // 0x007FE650
     float GetPortraitLookUpDown();             // 0x007FE900
@@ -322,7 +322,7 @@ class GUIPaperdoll : public SmartData::SmartObject
                                int index); // 0x007FF760
     int FindMorphMaterialVectorParam(const ECBase::ECString &material, const ECBase::ECString &parameter,
                                      int index); // 0x007FF840
-    int GetTattooCount();                        // 0x007FF970
+    unsigned int GetTattooCount();               // 0x007FF970
     float GetListIndex(const ECBase::ECString &name,
                        ECBase::ECDynArray<ECBase::ECString> list); // 0x007FFB70
     void SetMorphTexture(const ECBase::ECString &part, const ECBase::ECString &parameter,
@@ -407,15 +407,15 @@ class GUIPaperdoll : public SmartData::SmartObject
         paperCreature;    // +0x5C
     unsigned char flag6C; // +0x6C
     char pad_006D[0x3];
-    Graphics::IBaseObject *obj70;                             // +0x70
-    Graphics::IBaseObject *obj74;                             // +0x74
+    Graphics::IBaseObject *obj70;                                           // +0x70
+    Graphics::IBaseObject *obj74;                                           // +0x74
     Multithreading::SynchSafePointer<Graphics::Texture> renderTargetHandle; // +0x78
-    Renderer::Renderer *p80;                                  // +0x80
-    Graphics::ISceneInstance *p84;                            // +0x84
-    GraphicsStructures::SceneCamera *sceneCamera;             // +0x88
-    SmartData::TokenStringNotifier tokenObserver;             // +0x8C
-    unsigned char flagD8;                                     // +0xD8
-    unsigned char flagD9;                                     // +0xD9
+    Renderer::Renderer *p80;                                                // +0x80
+    Graphics::ISceneInstance *p84;                                          // +0x84
+    GraphicsStructures::SceneCamera *sceneCamera;                           // +0x88
+    SmartData::TokenStringNotifier tokenObserver;                           // +0x8C
+    unsigned char flagD8;                                                   // +0xD8
+    unsigned char flagD9;                                                   // +0xD9
     char pad_00DA[0x2];
     Map<unsigned int, unsigned int> tree; // +0xDC
     ECBase::ECDynArray<int> vecF0;        // +0xF0
@@ -431,86 +431,86 @@ class GUIPaperdoll : public SmartData::SmartObject
         attr144; // +0x144
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr154;                                        // +0x154
-    float cameraPitch;                                  // +0x164
-    float field_0x168;                                  // +0x168
-    float field_0x16C;                                  // +0x16C
-    Math::Vector4f cameraPosition;                      // +0x170
-    Math::Vector4f cameraTargetPosition;                // +0x180
-    Math::Vector4f cameraPivot;                         // +0x190
-    Quaternion cameraOrientation;                       // +0x1A0
-    Quaternion cameraTargetOrientation;                 // +0x1B0
-    int cameraBlendActive;                              // +0x1C0
-    int snapNextCameraPreset;                           // +0x1C4
-    float cameraBlendElapsed;                           // +0x1C8
-    float idleAnimationTimer;                           // +0x1CC
-    GraphicsStructures::Object *headMorphModel;         // +0x1D0
-    ECBase::ECDynArray<ECBase::ECString> vec1D4;        // +0x1D4
-    HeadPreset *morphRecipe;                            // +0x1E4
-    ECBase::ECDynArray<HeadPreset::ModelWeight> vec1E8; // +0x1E8
-    float mouthHeight;                                  // +0x1F8
-    float lipSize;                                      // +0x1FC
-    float mouthWidth;                                   // +0x200
-    float overbiteUnderbite;                            // +0x204
-    float eyeSpacing;                                   // +0x208
-    float eyeHeight;                                    // +0x20C
-    float eyeSize;                                      // +0x210
-    float eyeColor;                                     // +0x214
-    float eyeShadowColor;                               // +0x218
-    float eyeShadowIntensity;                           // +0x21C
-    float eyeShape;                                     // +0x220
-    float cheekboneDepth;                               // +0x224
-    float cheekboneWidth;                               // +0x228
-    float cheekShallowFull;                             // +0x22C
-    float cheekboneHeight;                              // +0x230
-    float cheekWidth;                                   // +0x234
-    float browDepth;                                    // +0x238
-    float browHeight;                                   // +0x23C
-    float chinHeight;                                   // +0x240
-    float chinDepth;                                    // +0x244
-    float chinWidth;                                    // +0x248
-    float jawWidth;                                     // +0x24C
-    float bridgeDepth;                                  // +0x250
-    float bridgeWidth;                                  // +0x254
-    float noseHeight;                                   // +0x258
-    float noseDepth;                                    // +0x25C
-    float tipWidth;                                     // +0x260
-    float noseSize;                                     // +0x264
-    float tipDepth;                                     // +0x268
-    float nostrilWidth;                                 // +0x26C
-    float noseShape;                                    // +0x270
-    float earHeight;                                    // +0x274
-    float earSize;                                      // +0x278
-    float neckThickness;                                // +0x27C
-    float tattoo;                                       // +0x280
-    float tattooColor;                                  // +0x284
-    float tattooIntensity;                              // +0x288
-    float eyebrows;                                     // +0x28C
-    float stubble;                                      // +0x290
-    float eyebrowColor;                                 // +0x294
-    float headPreset;                                   // +0x298
-    float hair;                                         // +0x29C
-    float beard;                                        // +0x2A0
-    float hairColor;                                    // +0x2A4
-    float skinComplexion;                               // +0x2A8
-    float skinTone;                                     // +0x2AC
-    float blushColor;                                   // +0x2B0
-    float blushIntensity;                               // +0x2B4
-    float lipColor;                                     // +0x2B8
-    float lipIntensity;                                 // +0x2BC
-    ECBase::ECDynArray<TattooEntry> tattoos;            // +0x2C0
-    IPaperdollLister *lister2d0;                        // +0x2D0
-    int renderTargetWidth;                              // +0x2D4
-    int renderTargetHeight;                             // +0x2D8
-    ECBase::ECDynArray<Command *> commands;             // +0x2DC
-    CommandCreateMorph *lastMorph;                      // +0x2EC
-    int creatureRequestId;                              // +0x2F0
-    int morphApplyRequestId;                            // +0x2F4
-    GraphicsStructures::Object *morphSub2f8;            // +0x2F8
-    ECBase::ECDynArray<ECBase::ECString> morphSub2fc;   // +0x2FC
-    GUIPaperdoll *screenshotPaperdoll;                  // +0x30C
-    Multithreading::SynchSafePointer<Graphics::Texture> sync310;      // +0x310
-    int creatureSelectionMode;                          // +0x318
+        attr154;                                                 // +0x154
+    float cameraPitch;                                           // +0x164
+    float field_0x168;                                           // +0x168
+    float field_0x16C;                                           // +0x16C
+    Math::Vector4f cameraPosition;                               // +0x170
+    Math::Vector4f cameraTargetPosition;                         // +0x180
+    Math::Vector4f cameraPivot;                                  // +0x190
+    Quaternion cameraOrientation;                                // +0x1A0
+    Quaternion cameraTargetOrientation;                          // +0x1B0
+    int cameraBlendActive;                                       // +0x1C0
+    int snapNextCameraPreset;                                    // +0x1C4
+    float cameraBlendElapsed;                                    // +0x1C8
+    float idleAnimationTimer;                                    // +0x1CC
+    GraphicsStructures::Object *headMorphModel;                  // +0x1D0
+    ECBase::ECDynArray<ECBase::ECString> vec1D4;                 // +0x1D4
+    HeadPreset *morphRecipe;                                     // +0x1E4
+    ECBase::ECDynArray<HeadPreset::ModelWeight> vec1E8;          // +0x1E8
+    float mouthHeight;                                           // +0x1F8
+    float lipSize;                                               // +0x1FC
+    float mouthWidth;                                            // +0x200
+    float overbiteUnderbite;                                     // +0x204
+    float eyeSpacing;                                            // +0x208
+    float eyeHeight;                                             // +0x20C
+    float eyeSize;                                               // +0x210
+    float eyeColor;                                              // +0x214
+    float eyeShadowColor;                                        // +0x218
+    float eyeShadowIntensity;                                    // +0x21C
+    float eyeShape;                                              // +0x220
+    float cheekboneDepth;                                        // +0x224
+    float cheekboneWidth;                                        // +0x228
+    float cheekShallowFull;                                      // +0x22C
+    float cheekboneHeight;                                       // +0x230
+    float cheekWidth;                                            // +0x234
+    float browDepth;                                             // +0x238
+    float browHeight;                                            // +0x23C
+    float chinHeight;                                            // +0x240
+    float chinDepth;                                             // +0x244
+    float chinWidth;                                             // +0x248
+    float jawWidth;                                              // +0x24C
+    float bridgeDepth;                                           // +0x250
+    float bridgeWidth;                                           // +0x254
+    float noseHeight;                                            // +0x258
+    float noseDepth;                                             // +0x25C
+    float tipWidth;                                              // +0x260
+    float noseSize;                                              // +0x264
+    float tipDepth;                                              // +0x268
+    float nostrilWidth;                                          // +0x26C
+    float noseShape;                                             // +0x270
+    float earHeight;                                             // +0x274
+    float earSize;                                               // +0x278
+    float neckThickness;                                         // +0x27C
+    float tattoo;                                                // +0x280
+    float tattooColor;                                           // +0x284
+    float tattooIntensity;                                       // +0x288
+    float eyebrows;                                              // +0x28C
+    float stubble;                                               // +0x290
+    float eyebrowColor;                                          // +0x294
+    float headPreset;                                            // +0x298
+    float hair;                                                  // +0x29C
+    float beard;                                                 // +0x2A0
+    float hairColor;                                             // +0x2A4
+    float skinComplexion;                                        // +0x2A8
+    float skinTone;                                              // +0x2AC
+    float blushColor;                                            // +0x2B0
+    float blushIntensity;                                        // +0x2B4
+    float lipColor;                                              // +0x2B8
+    float lipIntensity;                                          // +0x2BC
+    ECBase::ECDynArray<TattooEntry> tattoos;                     // +0x2C0
+    IPaperdollLister *lister2d0;                                 // +0x2D0
+    int renderTargetWidth;                                       // +0x2D4
+    int renderTargetHeight;                                      // +0x2D8
+    ECBase::ECDynArray<Command *> commands;                      // +0x2DC
+    CommandCreateMorph *lastMorph;                               // +0x2EC
+    int creatureRequestId;                                       // +0x2F0
+    int morphApplyRequestId;                                     // +0x2F4
+    GraphicsStructures::Object *morphSub2f8;                     // +0x2F8
+    ECBase::ECDynArray<ECBase::ECString> morphSub2fc;            // +0x2FC
+    GUIPaperdoll *screenshotPaperdoll;                           // +0x30C
+    Multithreading::SynchSafePointer<Graphics::Texture> sync310; // +0x310
+    int creatureSelectionMode;                                   // +0x318
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h).
@@ -539,13 +539,11 @@ class GUI::GUIPaperdoll::SliderEntry
     SliderEntry()
     {
     }
-    SliderEntry(int morphId, unsigned int textId, Setter set, Getter get, bool integral, float lo,
-                              float hi)
+    SliderEntry(int morphId, unsigned int textId, Setter set, Getter get, bool integral, float lo, float hi)
         : id(morphId), text(textId), setter(set), getter(get), isInteger(integral), rangeMin(lo), rangeMax(hi)
     {
     }
-    SliderEntry(int morphId, const wchar_t *text, Setter set, Getter get, bool integral, float lo,
-                              float hi)
+    SliderEntry(int morphId, const wchar_t *text, Setter set, Getter get, bool integral, float lo, float hi)
         : id(morphId), text(text), setter(set), getter(get), isInteger(integral), rangeMin(lo), rangeMax(hi)
     {
     }

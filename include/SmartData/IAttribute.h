@@ -78,6 +78,10 @@ class IAttribute
     {
         return FindMember(token);
     }
+    bool HasMemberByName(const ECBase::ECString &name)
+    {
+        return HasMember(GetMemberId(&name));
+    }
     // A member by name: GetMemberId (slot 6), then FindMember through the slot-0
     // thunk 0x006796E0 (inline in CClientOptions::ApplyChangedOptions
     // 0x005E1370, +0xD3..+0xEA, on a tab's IAttribute base).

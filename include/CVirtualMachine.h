@@ -28,8 +28,8 @@ class CVirtualMachine
     int PopReturnAddress(int *outValue);               // 0x00A2D140
     int PushReturnAddress(int value);                  // 0x00A2D180
     int GetReturnInteger(int *outType, int *outValue); // 0x00A2D1B0
-    int StackPeekString(ECBase::ECString **outString, int depth);  // 0x00A2D1E0
-    void RequestDebuggerBreak(int value);              // 0x00A2D230
+    int StackPeekString(ECBase::ECString **outString, int depth);           // 0x00A2D1E0
+    void RequestDebuggerBreak(int value);                                   // 0x00A2D230
     void SetCommandImplementer(CVirtualMachineCmdImplementer *implementer); // 0x00A2D240
     int StackPushInteger(int value);                                        // 0x00A2D650
     int StackPushFloat(float value);                                        // 0x00A2D690
@@ -39,7 +39,7 @@ class CVirtualMachine
     int StackPushResource(const ECBase::ECString *s);                       // 0x00A2D890
     int StackPushEngineStructure(int type, void *structure);                // 0x00A2D920
     int StackPushObject(int value);                                         // 0x00A2D980
-    void RunDebugSession(int *programCounter);                             // 0x00A2D9C0
+    void RunDebugSession(int *programCounter);                              // 0x00A2D9C0
     int LoadScript(ECBase::ECString *scriptName);                           // 0x00A2DC10
     int PushScript(CVirtualMachineScript *scriptState);                     // 0x00A2DE20
     int StackPushNewArray(int arrayType);                                   // 0x00A2F140
@@ -49,7 +49,7 @@ class CVirtualMachine
     int StackPopString(ECBase::ECString *out);                              // 0x00A2F4C0
     int StackPopArray(ScriptArray **out);                                   // 0x00A2F520
     int StackPopResource(ECBase::ECString *out);                            // 0x00A2F5F0
-    int StackPopEngineStructure(int type, void **out);                      // 0x00A2F650
+    int StackPopEngineStructure(int type, void *out);                       // 0x00A2F650
     int StackPopObject(int *out);                                           // 0x00A2F6D0
     int StackPopValue(ScriptStackValue *value);                             // 0x00A2F720
     int StackPopCells(int count);                                           // 0x00A2F780
@@ -59,7 +59,7 @@ class CVirtualMachine
                        ResumeRecord *extra);   // 0x00A301B0
     int RunLoadedScript(int param, char keep); // 0x00A31D00
     int RunScript(ECBase::ECString *script, int id, int valid,
-                  int eventType);                             // 0x00A31E70
+                  int eventType);                                             // 0x00A31E70
     int RunScriptSituation(CVirtualMachineScript *savedScript, int a, int b); // 0x00A320B0
 
     ScriptVariableNames *variableNames; // +0x0, zeroed by the constructor; the

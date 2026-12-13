@@ -135,7 +135,8 @@ Math::VectorUA4f *Renderer::FrameBufferFilter::GetVector4Parameter(const ECBase:
 // From
 // src/Rendering/0x0045D150_Renderer_FrameBufferFilter_GetTextureParameter.cpp
 // FUNCTION: 0x0045D150
-Multithreading::SynchSafePointer<Graphics::Texture> *Renderer::FrameBufferFilter::GetTextureParameter(const ECBase::ECString *name)
+Multithreading::SynchSafePointer<Graphics::Texture> *Renderer::FrameBufferFilter::GetTextureParameter(
+    const ECBase::ECString *name)
 {
     if (enabled)
     {
@@ -160,7 +161,8 @@ float *Renderer::FrameBufferFilter::SetFloatParameter(const ECBase::ECString *na
 // From
 // src/Rendering/0x0045D1B0_Renderer_FrameBufferFilter_SetVector4Parameter.cpp
 // FUNCTION: 0x0045D1B0
-Math::VectorUA4f *Renderer::FrameBufferFilter::SetVector4Parameter(const ECBase::ECString *name, const Math::VectorUA4f *initial)
+Math::VectorUA4f *Renderer::FrameBufferFilter::SetVector4Parameter(const ECBase::ECString *name,
+                                                                   const Math::VectorUA4f *initial)
 {
     if (enabled && ownsMaterial)
     {
@@ -304,7 +306,8 @@ void Renderer::FBIAssignEclipseParameter::Execute()
 // From
 // src/Rendering/0x0045D5F0_Renderer_FBIAssignVector4fFromResource_FBIAssignVector4fFromResource.cpp
 // FUNCTION: 0x0045D5F0
-Renderer::FBIAssignVector4fFromResource::FBIAssignVector4fFromResource(FBVector4fResource *resource, FrameBufferFilter *filter, wchar_t *param)
+Renderer::FBIAssignVector4fFromResource::FBIAssignVector4fFromResource(FBVector4fResource *resource,
+                                                                       FrameBufferFilter *filter, wchar_t *param)
     : FrameBufferInstruction(4)
 {
     if (filter != 0 && resource != 0 && param != 0)
@@ -331,7 +334,7 @@ void Renderer::FBIAssignVector4fFromResource::Execute()
 {
     if (this->enabled != 0)
     {
-        this->dest->VectorUA4f::VectorUA4f(&this->source->value);
+        *this->dest = this->source->value;
     }
 }
 
@@ -364,7 +367,8 @@ void Renderer::FBICopyTargetToTarget::Execute()
 // From
 // src/Rendering/0x0045D780_Renderer_FBICopyBackbufferToTarget_FBICopyBackbufferToTarget.cpp
 // FUNCTION: 0x0045D780
-Renderer::FBICopyBackbufferToTarget::FBICopyBackbufferToTarget(FBRenderTargetResource *target) : FrameBufferInstruction(8)
+Renderer::FBICopyBackbufferToTarget::FBICopyBackbufferToTarget(FBRenderTargetResource *target)
+    : FrameBufferInstruction(8)
 {
     if (target != 0)
     {
@@ -402,7 +406,9 @@ void Renderer::FBICopyTargetToTarget::Refresh()
 
 // From src/Rendering/0x0045D850_Renderer_FBIRunSemantic_FBIRunSemantic.cpp
 // FUNCTION: 0x0045D850
-::Renderer::FBIRunSemantic::FBIRunSemantic(FrameBufferFilter *filter, Graphics::MaterialSemantic *semantic, FBRenderTargetResource *target) : FrameBufferInstruction(11)
+::Renderer::FBIRunSemantic::FBIRunSemantic(FrameBufferFilter *filter, Graphics::MaterialSemantic *semantic,
+                                           FBRenderTargetResource *target)
+    : FrameBufferInstruction(11)
 {
     if (semantic != 0 && filter != 0)
     {
@@ -431,7 +437,8 @@ void ::Renderer::FBIRunSemantic::Execute()
 // From
 // src/Rendering/0x0045D8C0_Renderer_FBIDumpRenderTarget_FBIDumpRenderTarget.cpp
 // FUNCTION: 0x0045D8C0
-Renderer::FBIDumpRenderTarget::FBIDumpRenderTarget(FBRenderTargetResource *target, ECBase::ECString *path) : FrameBufferInstruction(13)
+Renderer::FBIDumpRenderTarget::FBIDumpRenderTarget(FBRenderTargetResource *target, ECBase::ECString *path)
+    : FrameBufferInstruction(13)
 {
     if (target != 0)
     {
@@ -482,7 +489,7 @@ int Renderer::IFBGenericSurfaceResource::ParseSize(const wchar_t *text, float *s
     }
     wcsncpy(s_buffer, text, count);
     const wchar_t *delimiters = s_sizeSeparators;
-    int result = 0;
+    unsigned result = 0;
     s_buffer[count] = 0;
     wchar_t *tok = wcstok(s_buffer, delimiters);
     if (_wcsicmp(tok, L"backbuffer_width") == 0)
@@ -502,22 +509,22 @@ int Renderer::IFBGenericSurfaceResource::ParseSize(const wchar_t *text, float *s
         const wchar_t *star = wcschr(text, L'*');
         if (star != 0)
         {
-            int v = _wtoi(text + (star - text) + 1);
-            float f = (float)(unsigned)v;
-            *scale = f;
-            return v * result;
+            const unsigned offset = star - text;
+            const unsigned multiplier = _wtoi(text + offset + 1);
+            *scale = multiplier;
+            return multiplier * result;
         }
         const wchar_t *slash = wcschr(text, L'/');
         if (slash != 0)
         {
-            int v = _wtoi(text + (slash - text) + 1);
-            if (v != 0)
+            const unsigned offset = slash - text;
+            const unsigned divisor = _wtoi(text + offset + 1);
+            if (divisor != 0)
             {
-                float f = (float)(unsigned)v;
-                float inv = 1.0f / f;
-                *scale = inv;
-                float r = (float)(unsigned)result;
-                return (unsigned int)(r * inv);
+                const float inverse = 1.0f / divisor;
+                *scale = inverse;
+                const unsigned pixels = result * inverse;
+                return pixels;
             }
         }
     }
@@ -606,7 +613,7 @@ void Renderer::FBFloat32Resource::SetAttribute(const wchar_t *name, const wchar_
     const wchar_t *nm = name;
     if (_wcsicmp(nm, L"value") == 0)
     {
-        float v = (float)_wtof(value);
+        float v = _wtof(value);
         this->value = v;
         float d = rangeMin - rangeMax;
         if (fabsf(d) > Math::EPSILON)
@@ -741,6 +748,11 @@ Renderer::FBVector4fResource::FBVector4fResource(const ECBase::ECString &name) :
     value = Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f);
 }
 
+static inline unsigned ScaledViewportSize(float size, float scale)
+{
+    return size * scale;
+}
+
 // From src/Rendering/0x0045E190_Renderer_FBIBindTarget_FBIBindTarget.cpp
 // FUNCTION: 0x0045E190
 ::Renderer::FBIBindTarget::FBIBindTarget(FBRenderTargetResource *target, int slot, int viewportMode)
@@ -754,19 +766,20 @@ Renderer::FBVector4fResource::FBVector4fResource(const ECBase::ECString &name) :
         if (viewportMode == 1 || viewportMode == 2)
         {
             viewport = D3DDriver::GetCurrentDriver()->CreateViewport();
-            Graphics::RenderTarget *s = target->renderTarget;
-            Graphics::IViewport *in = s->viewport;
-            unsigned w = s->GetWidth();
-            unsigned h = s->GetHeight();
-            float sy = ::Renderer::FrameBufferEffects::s_viewportScaleY;
-            unsigned mh = ::Renderer::FrameBufferEffects::s_mainHeight;
-            float sx = ::Renderer::FrameBufferEffects::s_viewportScaleX;
-            unsigned mrh = g_mainRenderTarget->GetHeight();
-            unsigned mw = ::Renderer::FrameBufferEffects::s_mainWidth;
-            unsigned mrw = g_mainRenderTarget->GetWidth();
-            viewport->Set((unsigned)(((float)mw / (float)mrw) * (float)w),
-                          (unsigned)(((float)mh / (float)mrh) * (float)h), (unsigned)((float)w * sx),
-                          (unsigned)((float)h * sy), in->GetY(), in->GetMax());
+            Graphics::RenderTarget *surface = target->renderTarget;
+            Graphics::IViewport *sourceViewport = surface->viewport;
+            const unsigned width = surface->GetWidth();
+            const unsigned height = surface->GetHeight();
+            const float scaleY = FrameBufferEffects::s_viewportScaleY;
+            const unsigned mainHeight = FrameBufferEffects::s_mainHeight;
+            const float scaleX = FrameBufferEffects::s_viewportScaleX;
+            const unsigned mainTargetHeight = g_mainRenderTarget->GetHeight();
+            const unsigned mainWidth = FrameBufferEffects::s_mainWidth;
+            const unsigned mainTargetWidth = g_mainRenderTarget->GetWidth();
+            viewport->Set(static_cast<unsigned>((static_cast<float>(mainWidth) / mainTargetWidth) * width),
+                          static_cast<unsigned>((static_cast<float>(mainHeight) / mainTargetHeight) * height),
+                          ScaledViewportSize(width, scaleX), ScaledViewportSize(height, scaleY), sourceViewport->GetY(),
+                          sourceViewport->GetMax());
         }
         else
         {
@@ -791,29 +804,31 @@ void ::Renderer::FBIBindTarget::Execute()
         Graphics::RenderTarget *first = target->renderTarget;
         SetRenderTarget(first, slot);
         Graphics::RenderTarget *view = target->renderTarget;
-        Graphics::GraphicsDriver *g = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        Graphics::IViewport *o = view->viewport;
+        Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+        Graphics::IViewport *sourceViewport = view->viewport;
         if (scaleViewport)
         {
-            unsigned b = view->GetWidth();
-            unsigned c = view->GetHeight();
-            float sy = FrameBufferEffects::s_viewportScaleY;
-            unsigned mh = FrameBufferEffects::s_mainHeight;
-            float sx = FrameBufferEffects::s_viewportScaleX;
-            unsigned d = g_mainRenderTarget->GetHeight();
-            unsigned mw = FrameBufferEffects::s_mainWidth;
-            unsigned e = g_mainRenderTarget->GetWidth();
+            const unsigned width = view->GetWidth();
+            const unsigned height = view->GetHeight();
+            const float scaleY = FrameBufferEffects::s_viewportScaleY;
+            const unsigned mainHeight = FrameBufferEffects::s_mainHeight;
+            const float scaleX = FrameBufferEffects::s_viewportScaleX;
+            const unsigned mainTargetHeight = g_mainRenderTarget->GetHeight();
+            const unsigned mainWidth = FrameBufferEffects::s_mainWidth;
+            const unsigned mainTargetWidth = g_mainRenderTarget->GetWidth();
 
-            viewport->Set((unsigned)(((float)mw / (float)e) * (float)b), (unsigned)(((float)mh / (float)d) * (float)c),
-                          (unsigned)((float)b * sx), (unsigned)((float)c * sy), o->GetY(), o->GetMax());
+            viewport->Set(static_cast<unsigned>((static_cast<float>(mainWidth) / mainTargetWidth) * width),
+                          static_cast<unsigned>((static_cast<float>(mainHeight) / mainTargetHeight) * height),
+                          ScaledViewportSize(width, scaleX), ScaledViewportSize(height, scaleY), sourceViewport->GetY(),
+                          sourceViewport->GetMax());
         }
         if (viewport != 0)
         {
-            g->ApplyViewport(viewport);
+            driver->ApplyViewport(viewport);
         }
         else
         {
-            g->ApplyViewport(o);
+            driver->ApplyViewport(sourceViewport);
         }
         return;
     }
@@ -827,18 +842,20 @@ void ::Renderer::FBIBindTarget::Refresh()
     FBRenderTargetResource *owner = target;
     if (owner)
     {
-        Graphics::RenderTarget *s = owner->renderTarget;
+        Graphics::RenderTarget *surface = owner->renderTarget;
         if (viewport)
         {
-            float sy = FrameBufferEffects::s_viewportScaleY;
-            float sx = FrameBufferEffects::s_viewportScaleX;
-            unsigned h = FrameBufferEffects::s_mainHeight;
-            unsigned a = g_mainRenderTarget->GetHeight();
-            unsigned w = FrameBufferEffects::s_mainWidth;
-            unsigned b = g_mainRenderTarget->GetWidth();
-            viewport->Set((unsigned)((float)s->GetWidth() * ((float)w / (float)b)),
-                          (unsigned)((float)s->GetHeight() * ((float)h / (float)a)), (unsigned)((float)s->GetWidth() * sx),
-                          (unsigned)((float)s->GetHeight() * sy), viewport->GetY(), viewport->GetMax());
+            const float scaleY = FrameBufferEffects::s_viewportScaleY;
+            const float scaleX = FrameBufferEffects::s_viewportScaleX;
+            const unsigned mainHeight = FrameBufferEffects::s_mainHeight;
+            const unsigned mainTargetHeight = g_mainRenderTarget->GetHeight();
+            const unsigned mainWidth = FrameBufferEffects::s_mainWidth;
+            const unsigned mainTargetWidth = g_mainRenderTarget->GetWidth();
+            viewport->Set(
+                static_cast<unsigned>(surface->GetWidth() * (static_cast<float>(mainWidth) / mainTargetWidth)),
+                static_cast<unsigned>(surface->GetHeight() * (static_cast<float>(mainHeight) / mainTargetHeight)),
+                static_cast<unsigned>(surface->GetWidth() * scaleX),
+                static_cast<unsigned>(surface->GetHeight() * scaleY), viewport->GetY(), viewport->GetMax());
         }
     }
 }
@@ -852,16 +869,17 @@ Renderer::FBIBindBackBuffer::FBIBindBackBuffer(int viewportMode) : FrameBufferIn
     this->field_0x10 = 0;
     if (viewportMode == 1 || viewportMode == 2)
     {
-        Graphics::GraphicsDriver *drv = D3DDriver::GetCurrentDriver();
-        this->field_0x10 = drv->CreateViewport();
-        float fVar8 = g_mainRenderTarget->viewport->GetMax();
-        float fVar9 = g_mainRenderTarget->viewport->GetY();
-        float fVar3 = ::Renderer::FrameBufferEffects::s_viewportScaleY;
-        unsigned int iVar6 = g_mainRenderTarget->GetHeight();
-        float fVar2 = ::Renderer::FrameBufferEffects::s_viewportScaleX;
-        unsigned int iVar7 = g_mainRenderTarget->GetWidth();
-        this->field_0x10->Set(::Renderer::FrameBufferEffects::s_mainWidth, ::Renderer::FrameBufferEffects::s_mainHeight,
-                              (unsigned int)((float)iVar7 * fVar2), (unsigned int)((float)iVar6 * fVar3), fVar9, fVar8);
+        Graphics::GraphicsDriver *driver = D3DDriver::GetCurrentDriver();
+        this->field_0x10 = driver->CreateViewport();
+        const float maxDepth = g_mainRenderTarget->viewport->GetMax();
+        const float minDepth = g_mainRenderTarget->viewport->GetY();
+        const float scaleY = FrameBufferEffects::s_viewportScaleY;
+        const unsigned height = g_mainRenderTarget->GetHeight();
+        const float scaleX = FrameBufferEffects::s_viewportScaleX;
+        const unsigned width = g_mainRenderTarget->GetWidth();
+        this->field_0x10->Set(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
+                              ScaledViewportSize(width, scaleX), ScaledViewportSize(height, scaleY), minDepth,
+                              maxDepth);
     }
     this->enabled = 1;
 }
@@ -877,19 +895,20 @@ void Renderer::FBIBindBackBuffer::Execute()
     ::Renderer::BindMainRenderTarget(this->field_0x10 == 0);
     if (this->field_0xD != 0)
     {
-        float fVar7 = g_mainRenderTarget->viewport->GetMax();
-        float fVar8 = g_mainRenderTarget->viewport->GetY();
-        float fVar3 = FrameBufferEffects::s_viewportScaleY;
-        unsigned int iVar4 = g_mainRenderTarget->GetHeight();
-        float fVar2 = FrameBufferEffects::s_viewportScaleX;
-        unsigned int iVar5 = g_mainRenderTarget->GetWidth();
+        const float maxDepth = g_mainRenderTarget->viewport->GetMax();
+        const float minDepth = g_mainRenderTarget->viewport->GetY();
+        const float scaleY = FrameBufferEffects::s_viewportScaleY;
+        const unsigned height = g_mainRenderTarget->GetHeight();
+        const float scaleX = FrameBufferEffects::s_viewportScaleX;
+        const unsigned width = g_mainRenderTarget->GetWidth();
         this->field_0x10->Set(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
-                              (unsigned int)((float)iVar5 * fVar2), (unsigned int)((float)iVar4 * fVar3), fVar8, fVar7);
+                              ScaledViewportSize(width, scaleX), ScaledViewportSize(height, scaleY), minDepth,
+                              maxDepth);
     }
     if (this->field_0x10 != 0)
     {
-        Graphics::GraphicsDriver *p = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        p->ApplyViewport(this->field_0x10);
+        Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+        driver->ApplyViewport(this->field_0x10);
     }
 }
 
@@ -899,15 +918,14 @@ void Renderer::FBIBindBackBuffer::Refresh()
 {
     if (field_0x10 != 0)
     {
-        float sy = FrameBufferEffects::s_viewportScaleY;
-        unsigned int h = g_mainRenderTarget->GetHeight();
-        float sx = FrameBufferEffects::s_viewportScaleX;
-        unsigned int w = g_mainRenderTarget->GetWidth();
-        int mh = FrameBufferEffects::s_mainHeight;
-        int mw = FrameBufferEffects::s_mainWidth;
-        field_0x10->Set(mw, mh, (unsigned int)((float)w * sx), (unsigned int)((float)h * sy),
-                        field_0x10->GetY(),
-                        field_0x10->GetMax());
+        const float scaleY = FrameBufferEffects::s_viewportScaleY;
+        const unsigned height = g_mainRenderTarget->GetHeight();
+        const float scaleX = FrameBufferEffects::s_viewportScaleX;
+        const unsigned width = g_mainRenderTarget->GetWidth();
+        const int mainHeight = FrameBufferEffects::s_mainHeight;
+        const int mainWidth = FrameBufferEffects::s_mainWidth;
+        field_0x10->Set(mainWidth, mainHeight, ScaledViewportSize(width, scaleX), ScaledViewportSize(height, scaleY),
+                        field_0x10->GetY(), field_0x10->GetMax());
     }
 }
 
@@ -923,8 +941,7 @@ bool Renderer::FBRenderTargetResource::ApplyProperties(const wchar_t *name)
     ECBase::ECString s(name);
     if (FBEclipseResource::IsRegistered(&s))
     {
-        Multithreading::SynchSafePointer<Graphics::Texture> *shared =
-            GetSharedTarget(&s);
+        Multithreading::SynchSafePointer<Graphics::Texture> *shared = GetSharedTarget(&s);
         Graphics::TextureInternal *a = shared->Get()->GetNativeTexture();
         width = a->GetWidth();
         height = a->GetHeight();
@@ -1031,29 +1048,31 @@ void Renderer::FBEclipseResource::OnEvent(int event)
     }
     if (event == 2)
     {
-        int e = engineValue;
-        if (e == 0)
+        const int source = engineValue;
+        if (source == 0)
         {
-            DisplaySettings r;
-            Graphics::GraphicsDriver *d = D3DDriver::GetCurrentDriver();
-            r = d->GetDisplaySettings();
-            value = (float)(unsigned)r.width;
+            DisplaySettings settings;
+            Graphics::GraphicsDriver *driver = D3DDriver::GetCurrentDriver();
+            settings = driver->GetDisplaySettings();
+            const unsigned width = settings.width;
+            value = width;
             return;
         }
-        if (e == 1)
+        if (source == 1)
         {
-            DisplaySettings r;
-            Graphics::GraphicsDriver *d = D3DDriver::GetCurrentDriver();
-            r = d->GetDisplaySettings();
-            value = (float)(unsigned)r.height;
+            DisplaySettings settings;
+            Graphics::GraphicsDriver *driver = D3DDriver::GetCurrentDriver();
+            settings = driver->GetDisplaySettings();
+            const unsigned height = settings.height;
+            value = height;
             return;
         }
-        if (e == 2)
+        if (source == 2)
         {
             value = g_graphics->frameSeconds + value;
             return;
         }
-        if (e == 3)
+        if (source == 3)
         {
             value = g_sceneFocalPlane;
             return;
@@ -1066,21 +1085,23 @@ void Renderer::FBEclipseResource::OnEvent(int event)
         {
             value = 0.0f;
         }
-        int e = engineValue;
-        if (e == 0)
+        const int source = engineValue;
+        if (source == 0)
         {
-            DisplaySettings r;
-            Graphics::GraphicsDriver *d = D3DDriver::GetCurrentDriver();
-            r = d->GetDisplaySettings();
-            value = (float)(unsigned)r.width;
+            DisplaySettings settings;
+            Graphics::GraphicsDriver *driver = D3DDriver::GetCurrentDriver();
+            settings = driver->GetDisplaySettings();
+            const unsigned width = settings.width;
+            value = width;
             return;
         }
-        if (e == 1)
+        if (source == 1)
         {
-            DisplaySettings r;
-            Graphics::GraphicsDriver *d = D3DDriver::GetCurrentDriver();
-            r = d->GetDisplaySettings();
-            value = (float)(unsigned)r.height;
+            DisplaySettings settings;
+            Graphics::GraphicsDriver *driver = D3DDriver::GetCurrentDriver();
+            settings = driver->GetDisplaySettings();
+            const unsigned height = settings.height;
+            value = height;
             return;
         }
         return;
@@ -1098,27 +1119,20 @@ void Renderer::FBEclipseResource::OnEvent(int event)
 // FUNCTION: 0x0045F080
 void FloatRamp::Advance(float dt)
 {
-    float zero = 0.0f;
-    if (duration > zero && elapsed < duration)
+    if (duration > 0.0f && elapsed < duration)
     {
-        dt = elapsed + dt;
-        elapsed = dt;
+        elapsed += dt;
         if (duration < elapsed)
         {
             elapsed = duration;
         }
-        dt = elapsed / duration;
-        // Stand-in: the exe stores the fraction and multiplies by it from memory on both paths.
-        volatile float &t = fraction;
-        t = dt;
-        if (dt >= 1.0f)
+        fraction = elapsed / duration;
+        if (fraction >= 1.0f)
         {
-            t = 1.0f;
+            fraction = 1.0f;
             active = 0;
-            current = (to - from) * t + from;
-            return;
         }
-        current = (to - from) * t + from;
+        current = (to - from) * fraction + from;
     }
 }
 
@@ -1189,7 +1203,8 @@ void Renderer::FBIAssignFloat32ToResource::Execute()
 // From
 // src/Rendering/0x0045F3A0_Renderer_FBIAssignFloat32FromResource_FBIAssignFloat32FromResource.cpp
 // FUNCTION: 0x0045F3A0
-Renderer::FBIAssignFloat32FromResource::FBIAssignFloat32FromResource(FBFloat32Resource *resource, FrameBufferFilter *filter, const wchar_t *param)
+Renderer::FBIAssignFloat32FromResource::FBIAssignFloat32FromResource(FBFloat32Resource *resource,
+                                                                     FrameBufferFilter *filter, const wchar_t *param)
     : FrameBufferInstruction(1)
 {
     if (filter != 0 && resource != 0 && param != 0)
@@ -1283,22 +1298,21 @@ void Renderer::FBIDumpRenderTarget::Execute()
 // FUNCTION: 0x0045F610
 void Renderer::FrameBufferEffect::RemoveDependent(FrameBufferEffect *effect)
 {
-    ECBase::ECDynArray<FrameBufferEffect *> *d = &dependents;
     unsigned int index = 0;
-    unsigned int count = d->size();
+    const unsigned count = dependents.size();
     bool removed = false;
     do
     {
-        if ((unsigned int)index >= (unsigned int)count)
+        if (index >= count)
         {
             return;
         }
-        if ((*d)[index] == effect)
+        if (dependents[index] == effect)
         {
             removed = true;
-            d->RemoveAt(index);
+            dependents.RemoveAt(index);
         }
-        index = index + 1;
+        ++index;
     } while (!removed);
 }
 
@@ -1324,8 +1338,7 @@ void Renderer::FrameBufferStage::Refresh()
 {
     for (unsigned int i = 0; i < filters.size(); ++i)
     {
-        FrameBufferFilter *const *p =
-            &filters[i];
+        FrameBufferFilter *const *p = &filters[i];
         (*p)->Refresh();
     }
 }
@@ -1347,8 +1360,7 @@ void Renderer::FrameBufferEffect::Refresh()
 {
     for (unsigned int i = 0; i < stages.size(); ++i)
     {
-        FrameBufferStage **p =
-            &stages[i];
+        FrameBufferStage **p = &stages[i];
         (*p)->Refresh();
     }
 }
@@ -1502,27 +1514,9 @@ void Renderer::FrameBufferStage::Run(int ev)
 {
     if (ev == event)
     {
-        FrameBufferFilter **begin = filters.RawFirst();
-        FrameBufferFilter **base;
-        int n = begin == 0 ? 0 : filters.RawLast() - begin;
-        if (n != 0)
-        {
-            if (begin > filters.RawLast())
-            {
-                _invalid_parameter_noinfo();
-            }
-            if (begin >= filters.RawLast())
-            {
-                _invalid_parameter_noinfo();
-            }
-            base = begin;
-        }
-        else
-        {
-            base = 0;
-        }
-        int count = filters.RawFirst() == 0 ? 0 : filters.RawLast() - filters.RawFirst();
-        for (unsigned i = 0; i < (unsigned)count; ++i)
+        FrameBufferFilter *const *base = filters.GetData();
+        const unsigned count = filters.size();
+        for (unsigned i = 0; i < count; ++i)
         {
             base[i]->Execute();
         }
@@ -1543,21 +1537,11 @@ void Renderer::FrameBufferStage::RunOwnEvent()
 // FUNCTION: 0x004600B0
 void Renderer::FrameBufferEffect::Run(int event)
 {
-    if (enabled != 0 && minLod <= (int)g_graphicsDetailLevel)
+    if (enabled != 0 && minLod <= g_graphicsDetailLevel)
     {
         BroadcastEvent(event);
-        ECBase::ECDynArray<FrameBufferStage *> *v = &stages;
-        FrameBufferStage **items = v->DataOrNull();
-        FrameBufferStage **first = v->RawFirst();
-        int count;
-        if (first == 0)
-        {
-            count = 0;
-        }
-        else
-        {
-            count = ((int)v->RawLast() - (int)first) >> 2;
-        }
+        FrameBufferStage **items = stages.DataOrNull();
+        const int count = stages.size();
         for (int i = 0; i < count; ++i)
         {
             items[i]->Run(event);
@@ -1690,8 +1674,8 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
     {
         if (!iswdigit(*token))
             return false;
-        FrameBufferInstruction *ins = new FBIAssignFloat32ToResource(
-            static_cast<FBFloat32Resource *>(resource), (float)_wtof(token));
+        FrameBufferInstruction *ins =
+            new FBIAssignFloat32ToResource(static_cast<FBFloat32Resource *>(resource), _wtof(token));
         if (ins->enabled)
         {
             filter->AddInstruction(ins);
@@ -1738,7 +1722,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
     }
     if (iswdigit(*token))
     {
-        FrameBufferInstruction *ins = new FBIAssignFloat32(filter, lhs, (float)_wtof(token));
+        FrameBufferInstruction *ins = new FBIAssignFloat32(filter, lhs, _wtof(token));
         if (ins->enabled)
         {
             filter->AddInstruction(ins);
@@ -1769,11 +1753,9 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
     }
     FrameBufferInstruction *ins;
     if (!_wcsicmp(field.c_str(), L"width"))
-        ins = new FBIAssignFloat32(filter, lhs,
-                                   static_cast<float>(static_cast<unsigned int>(target->width)));
+        ins = new FBIAssignFloat32(filter, lhs, static_cast<unsigned>(target->width));
     else if (!_wcsicmp(field.c_str(), L"height"))
-        ins = new FBIAssignFloat32(filter, lhs,
-                                   static_cast<float>(static_cast<unsigned int>(target->height)));
+        ins = new FBIAssignFloat32(filter, lhs, static_cast<unsigned>(target->height));
     else
         return false;
     if (ins && ins->enabled)
@@ -1846,9 +1828,8 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
         int dstKind = dst->kind;
         if (srcKind != 0 || dstKind != 0)
             return false;
-        FBICopyTargetToTarget *created =
-            new FBICopyTargetToTarget(static_cast<FBRenderTargetResource *>(src),
-                                      static_cast<FBRenderTargetResource *>(dst), mode);
+        FBICopyTargetToTarget *created = new FBICopyTargetToTarget(static_cast<FBRenderTargetResource *>(src),
+                                                                   static_cast<FBRenderTargetResource *>(dst), mode);
         instruction = created;
     }
     if (instruction)
@@ -1864,15 +1845,6 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
 }
 
 #pragma strict_gs_check(off)
-
-// Isolate legacy dependency declarations supplied by the consolidated headers.
-
-
-namespace Renderer
-{
-FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
-
-}
 
 namespace Renderer
 {
@@ -2268,45 +2240,33 @@ FBTextureResource::~FBTextureResource()
 // FUNCTION: 0x00461990
 Renderer::FrameBufferResource *__cdecl Renderer::CreateFrameBufferResource(const wchar_t *name, int kind)
 {
-    FrameBufferResource *pvVar2 = 0;
+    FrameBufferResource *resource = 0;
     if (name != 0)
     {
-        ECBase::ECString s(name);
+        ECBase::ECString resourceName(name);
         switch (kind)
         {
-        case 0: {
-            FBRenderTargetResource *r = new FBRenderTargetResource(s);
-            pvVar2 = r;
+        case 0:
+            resource = new FBRenderTargetResource(resourceName);
             break;
-        }
-        case 2: {
-            FBTextureResource *r = new FBTextureResource(s);
-            pvVar2 = r;
+        case 2:
+            resource = new FBTextureResource(resourceName);
             break;
-        }
-        case 3: {
-            FBFloat32Resource *r = new FBFloat32Resource(s);
-            pvVar2 = r;
+        case 3:
+            resource = new FBFloat32Resource(resourceName);
             break;
-        }
-        case 4: {
-            FBVector4fResource *r = new FBVector4fResource(s);
-            pvVar2 = r;
+        case 4:
+            resource = new FBVector4fResource(resourceName);
             break;
-        }
-        case 5: {
-            FBEclipseResource *r = new FBEclipseResource(s);
-            pvVar2 = r;
+        case 5:
+            resource = new FBEclipseResource(resourceName);
             break;
-        }
-        case 1: {
-            FBBackbufferResource *r = new FBBackbufferResource(s, 1);
-            pvVar2 = r;
+        case 1:
+            resource = new FBBackbufferResource(resourceName, 1);
             break;
-        }
         }
     }
-    return pvVar2;
+    return resource;
 }
 
 // From src/Rendering/0x00461B30_Renderer_FBRenderTargetResource_AdoptShared.cpp
@@ -2323,12 +2283,12 @@ void Renderer::FBRenderTargetResource::AdoptShared(Multithreading::SynchSafePoin
             Graphics::TextureInternal *native = shared->Get()->GetNativeTexture();
             renderTarget = dev->CreateTextureRenderTarget(native, 0, depthFormat);
             textureHandle = *shared;
-            unsigned uVar4 = renderTarget->GetWidth();
-            unsigned uVar5 = renderTarget->GetHeight();
+            const int targetWidth = renderTarget->GetWidth();
+            const int targetHeight = renderTarget->GetHeight();
             configurationFlags |= 8;
-            height = uVar5;
-            width = uVar4;
-            renderTarget->viewport->Set(0, 0, uVar4, uVar5, 0.0f, 1.0f);
+            height = targetHeight;
+            width = targetWidth;
+            renderTarget->viewport->Set(0, 0, targetWidth, targetHeight, 0.0f, 1.0f);
             renderTarget->widthScale = widthScale;
             renderTarget->heightScale = heightScale;
             ownsRenderTarget = 1;
@@ -2367,11 +2327,10 @@ bool Renderer::FBRenderTargetResource::Create()
         ReleaseTexture();
         TexManager::TextureManager *tm = TexManager::TextureManager::Get();
         unsigned flags = configurationFlags;
-        unsigned char fB = (unsigned char)((flags >> 1) & 1);
-        unsigned char fA = (unsigned char)((flags >> 2) & 1);
-        unsigned cnt = s_anonymousCount;
-        s_anonymousCount = cnt + 1;
-        AssignTargetCanon(this, tm, (GetName() + L"_FBE") + (unsigned long)cnt, fB, fA);
+        unsigned char fB = (flags >> 1) & 1;
+        unsigned char fA = (flags >> 2) & 1;
+        const unsigned long index = s_anonymousCount++;
+        AssignTargetCanon(this, tm, (GetName() + L"_FBE") + index, fB, fA);
         if (textureHandle.target != 0)
         {
             Graphics::TextureInternal *o = textureHandle.Get()->GetNativeTexture();

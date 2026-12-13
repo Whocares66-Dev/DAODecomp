@@ -15,7 +15,7 @@ template <class T> class Array
     ~Array();
     void SetCapacity(unsigned int capacity);
     void SetSize(unsigned int size);
-    void PushBack(const T &value);
+    template <class U> void PushBack(const U &value);
     T &operator[](unsigned int index);
     const T &operator[](unsigned int index) const;
     Array &operator=(const Array &other);
@@ -88,7 +88,7 @@ template <class T> void Array<T>::SetSize(unsigned int size)
     this->size = size;
 }
 
-template <class T> void Array<T>::PushBack(const T &value)
+template <class T> template <class U> void Array<T>::PushBack(const U &value)
 {
     if (size == capacity)
     {

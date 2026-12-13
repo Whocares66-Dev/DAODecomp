@@ -27,7 +27,7 @@ namespace Renderer
 {
 struct VertexStreamEntry;
 class IUmbraRenderer;
-}
+} // namespace Renderer
 namespace ECBase
 {
 class ECString;
@@ -102,8 +102,9 @@ class GraphicsDriver
     virtual IndexRenderStream *CreateIndexStream(const void *initial, unsigned int size, unsigned int flags,
                                                  unsigned int formatIndex) = 0; // 0x58
     virtual void DestroyStream(RenderStream *stream) = 0;                       // 0x5C
-    virtual Batch *CreateIndexedBatch(RenderStream *indexBuffer, ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams,
-                                      unsigned int indexCount, unsigned int primitiveType, int p5, int p6, int p7,
+    virtual Batch *CreateIndexedBatch(RenderStream *indexBuffer,
+                                      ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams, unsigned int indexCount,
+                                      unsigned int primitiveType, int p5, int p6, int p7,
                                       GraphicsStructures::VertexElement *elements, int vertexCount, int unused,
                                       bool alternateType) = 0; // 0x60
     virtual Batch *CreateBatch(ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams, unsigned int vertexCount,
@@ -113,11 +114,13 @@ class GraphicsDriver
     virtual Batch *CreateBatchWithPrimitive(ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams, int count,
                                             int primitive, int a4, int firstVertex,
                                             GraphicsStructures::VertexElement *elements, int a7) = 0; // 0x68
-    virtual void DestroyBatch(Batch *batch) = 0;                                                             // 0x6C
+    virtual void DestroyBatch(Batch *batch) = 0;                                                      // 0x6C
     virtual void DrawBatch(Batch *batch, int p2, int p3, const D3DDriver::VertexStreamBinding *p4,
-                           IndexRenderStream * p5) = 0;                                                            // 0x70
-    virtual void DrawBatchRange(Batch *batch, int p2, int p3, int p4, int p5, const D3DDriver::VertexStreamBinding *p6, IndexRenderStream *p7) = 0; // 0x74
-    virtual void DrawBatchIndexedRange(Batch *batch, int p2, int p3, int p4, int p5, int p6, int p7, int p8, const D3DDriver::VertexStreamBinding *p9,
+                           IndexRenderStream *p5) = 0; // 0x70
+    virtual void DrawBatchRange(Batch *batch, int p2, int p3, int p4, int p5, const D3DDriver::VertexStreamBinding *p6,
+                                IndexRenderStream *p7) = 0; // 0x74
+    virtual void DrawBatchIndexedRange(Batch *batch, int p2, int p3, int p4, int p5, int p6, int p7, int p8,
+                                       const D3DDriver::VertexStreamBinding *p9,
                                        IndexRenderStream *p10) = 0; // 0x78
     virtual RenderFX *CreateEffectFromMemory(const void *data,
                                              unsigned int size) = 0; // 0x7C
@@ -127,9 +130,9 @@ class GraphicsDriver
     virtual VertexShader *CreateVertexShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
                                                        const ECBase::ECString &c) = 0; // 0x88
     virtual VertexShader *CreateVertexShaderFromBytecode(void *bytecode) = 0;          // 0x8C
-    virtual void DestroyShader(Shader *shader) = 0;                                      // 0x90
-    virtual void SetPixelShader(Shader *shader) = 0;                                     // 0x94
-    virtual void SetVertexShader(Shader *shader) = 0;                                    // 0x98
+    virtual void DestroyShader(Shader *shader) = 0;                                    // 0x90
+    virtual void SetPixelShader(Shader *shader) = 0;                                   // 0x94
+    virtual void SetVertexShader(Shader *shader) = 0;                                  // 0x98
     virtual void SetRenderState(int state,
                                 unsigned int value) = 0; // 0x9C
     virtual void SetSamplerStateUnchecked(int sampler, int state,
@@ -149,10 +152,10 @@ class GraphicsDriver
                                                          unsigned int dataSize) = 0; // 0xB8
     virtual void SetTextureLoadSize(int width, int height) = 0;                      // 0xBC
     virtual Texture2D *CreateTextureFromMemory(const void *data,
-                                               unsigned int size) = 0; // 0xC0
-    virtual void DestroyTexture(TextureInternal *texture) = 0;                    // 0xC4
-    virtual void UpdateTexture(Texture2D *src, Texture2D *dst) = 0;               // 0xC8
-    virtual void CopyBackBufferToSurface(RenderTarget *target, int index) = 0;    // 0xCC
+                                               unsigned int size) = 0;         // 0xC0
+    virtual void DestroyTexture(TextureInternal *texture) = 0;                 // 0xC4
+    virtual void UpdateTexture(Texture2D *src, Texture2D *dst) = 0;            // 0xC8
+    virtual void CopyBackBufferToSurface(RenderTarget *target, int index) = 0; // 0xCC
     virtual RenderTarget *CreateBackBufferRenderTarget(int index,
                                                        int a2) = 0; // 0xD0
     virtual RenderTarget *CreateTextureRenderTarget(TextureInternal *texture, int depthMode,
@@ -162,12 +165,13 @@ class GraphicsDriver
     virtual void StretchRect(RenderTarget *src, RenderTarget *dst, const tagRECT *srcRect, const tagRECT *dstRect,
                              int filter) = 0; // 0xE0
     virtual GraphicsStructures::FontGlyphBatch *CreateFontGlyphBatch(const ECBase::ECString *name, int sizeA, int sizeB,
-                                                                     int flags); // 0xE4 (0x0053A970)
+                                                                     int flags);   // 0xE4 (0x0053A970)
     virtual void DestroyFontGlyphBatch(GraphicsStructures::FontGlyphBatch *batch); // 0xE8 (0x0053AC50)
-    virtual unsigned int PackColor(const float *color) = 0; // 0xEC
+    virtual unsigned int PackColor(const float *color) = 0;                        // 0xEC
     virtual void GetClearColor(float *r, float *g, float *b,
                                float *a); // 0xF0 (0x0041D430)
-    virtual bool LoadMeshFromXFile(const ECBase::ECString *filename, GraphicsStructures::Array<Math::Point4f> *positions,
+    virtual bool LoadMeshFromXFile(const ECBase::ECString *filename,
+                                   GraphicsStructures::Array<Math::Point4f> *positions,
                                    GraphicsStructures::Array<Math::Point4f> *normals,
                                    GraphicsStructures::Array<Math::Point4f> *tangents,
                                    GraphicsStructures::Array<Math::Point4f> *binormals,
@@ -176,14 +180,14 @@ class GraphicsDriver
     {
         return false;
     }
-    virtual IDirect3DDevice9 *GetDevice();       // 0xF8 (base: ReturnZero)
-    virtual GraphicsDriver *GetWrappedDriver();  // 0xFC
+    virtual IDirect3DDevice9 *GetDevice();              // 0xF8 (base: ReturnZero)
+    virtual GraphicsDriver *GetWrappedDriver();         // 0xFC
     virtual void BindSwapSurface(SwapChain *swapChain); // 0x100 (0x0053A7A0)
     virtual void PresentSurfaceRect(SwapChain *swapChain, int left, int right, int top, int bottom,
-                                    HWND__ *window);            // 0x104 (0x0053A7E0)
+                                    HWND__ *window);   // 0x104 (0x0053A7E0)
     virtual void PresentSurface(SwapChain *swapChain); // 0x108 (0x0053A7B0)
     virtual void SetRenderTargetTexture(RenderTarget *target, int index, bool a,
-                                        bool b); // 0x10C (0x0053AA80)
+                                        bool b);     // 0x10C (0x0053AA80)
     virtual void ApplyViewport(IViewport *viewport); // 0x110 (0x0053A820)
     // 0x114 and 0x118 look a parameter of a device shader up by its narrow name
     // (the pool char string, ECBase::PoolCharString: BinkVideo::CreateDrawResources
@@ -195,9 +199,9 @@ class GraphicsDriver
     virtual int vfunction69(PixelShader *shader,
                             const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> >
                                 &name); // 0x114 (0x0053A830)
-    virtual D3DDriver::ShaderParameter *vfunction70(Shader *shader,
-                            const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> >
-                                &name);                // 0x118 (0x0053A870, one body with slot 72)
+    virtual D3DDriver::ShaderParameter *vfunction70(
+        Shader *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> >
+                            &name);                               // 0x118 (0x0053A870, one body with slot 72)
     virtual void SetTexture(TextureInternal *texture, int stage); // 0x11C (0x0053A850)
     virtual void vfunction72(TextureInternal *texture,
                              int sampler); // 0x120 (folded with slot 70)
@@ -212,8 +216,8 @@ class GraphicsDriver
                                           float *data); // 0x134 (0x0053A8B0)
     virtual void SetShaderParameterScalar(Shader *shader, D3DDriver::ShaderParameter *parameter,
                                           const float *data); // 0x138 (0x0053A890)
-    virtual void SetShaderParameterData(Shader *shader, D3DDriver::ShaderParameter *parameter, void *data,
-                                        int size); // 0x13C (0x0053A930)
+    virtual void SetShaderParameterData(Shader *shader, D3DDriver::ShaderParameter *parameter, const void *data,
+                                        unsigned int size); // 0x13C (0x0053A930)
     virtual void SetVertexShaderConstantsFloat(int startRegister, const float *data,
                                                int count) = 0; // 0x140
     virtual void SetVertexShaderConstantsInt(int startRegister, int *data,
@@ -227,9 +231,9 @@ class GraphicsDriver
     virtual void SaveToFileOther(RenderTarget *target, const ECBase::ECString &path, int format, Rect rect,
                                  ECFileAccess::ImageTextInfo *info); // 0x154 (0x0053ACD0)
     virtual void *LockBuffer(RenderStream *buffer, unsigned int offset, unsigned int size,
-                             unsigned int flags);        // 0x158 (0x0053AA00)
-    virtual void UnlockBuffer(RenderStream *buffer);     // 0x15C (0x0053AA50)
-    virtual bool ResetDevice();                        // 0x160 (base: ReturnTrue)
+                             unsigned int flags);                          // 0x158 (0x0053AA00)
+    virtual void UnlockBuffer(RenderStream *buffer);                       // 0x15C (0x0053AA50)
+    virtual bool ResetDevice();                                            // 0x160 (base: ReturnTrue)
     virtual Renderer::IUmbraRenderer *GetUmbraRenderer();                  // 0x164 (base: ReturnZero)
     virtual void DestroyUmbraRenderer(Renderer::IUmbraRenderer *renderer); // 0x168 (base: NoOp_4)
     virtual void LockTexture(Texture2D *texture, int level, const tagRECT *rect, LockedRect *locked,
@@ -238,10 +242,10 @@ class GraphicsDriver
                                     unsigned int flags); // 0x170 (0x0053AAB0)
     virtual void SetGammaRamp(const unsigned short *red, const unsigned short *green,
                               const unsigned short *blue); // 0x174 (base: NoOp_12)
-    virtual void SetMaxAnisotropy(int value);   // 0x178 (base: NoOp_4)
-    virtual int GetMaxAnisotropy();             // 0x17C (base: ReturnOne)
-    virtual void FlushUmbraLines();             // 0x180 (base: NoOp)
-    virtual float GetAspectCorrection();        // 0x184
+    virtual void SetMaxAnisotropy(int value);              // 0x178 (base: NoOp_4)
+    virtual int GetMaxAnisotropy();                        // 0x17C (base: ReturnOne)
+    virtual void FlushUmbraLines();                        // 0x180 (base: NoOp)
+    virtual float GetAspectCorrection();                   // 0x184
 
     void ApplyBrightnessContrastGamma(float brightness, float contrast,
                                       float gamma); // 0x0053AB10 (ret 0xC)

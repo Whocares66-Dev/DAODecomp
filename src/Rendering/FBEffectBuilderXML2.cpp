@@ -29,8 +29,6 @@ FrameBufferResource *__cdecl CreateFrameBufferResource(const wchar_t *name, int 
 bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *filter, wchar_t *line);
 extern unsigned char g_readCinematicsElements;
 int __cdecl ParseFBEffectEvent(const wchar_t *eventName);
-void __cdecl QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file,
-                                  const ECBase::ECString &effect);
 } // namespace Renderer
 
 // FUNCTION: 0x00469870 Core::ListQueue<int>::Top
@@ -482,7 +480,9 @@ void __cdecl Renderer::FBEffectBuilderXML2::StartElementHandler(void *userData, 
 }
 
 // FUNCTION: 0x0046A360
-Renderer::FBEffectBuilderXML2::FBEffectBuilderXML2(XMLParser2::IXMLParser *parser, std::vector<FrameBufferEffect *> *out) : items(0)
+Renderer::FBEffectBuilderXML2::FBEffectBuilderXML2(XMLParser2::IXMLParser *parser,
+                                                   std::vector<FrameBufferEffect *> *out)
+    : items(0)
 {
     counter = 0;
     expat = parser->GetExpatParser();

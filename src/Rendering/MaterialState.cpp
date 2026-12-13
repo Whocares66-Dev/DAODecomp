@@ -601,3 +601,6 @@ void Graphics::MaterialState::Clone(Multithreading::SynchSafePointer<MaterialSta
     copy.Get()->samplerStates = samplerStates;
     copy.Get()->self.MakeWeak();
 }
+
+// FUNCTION: 0x00ACF060 `dynamic initializer for 'ECBase::ECDynArray<Graphics::MaterialStateEntry>::s_default''
+// FUNCTION: 0x00AD5A10 `dynamic atexit destructor for 'ECBase::ECDynArray<Graphics::MaterialStateEntry>::s_default''

@@ -4,6 +4,7 @@
 #include "PCH/DataPCH.h"
 #include "SaveGame.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "CClientExoApp.h"
 #include "CClientOptions.h"
 #include "CCParty.h"
@@ -35,6 +36,7 @@
 #include "LockerUploadRequest.h"
 #include "CCPlaceable.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include <new>
 #include <time.h>
 #include <tinyxml.h>
 
@@ -197,7 +199,8 @@ bool Gff4::Handle::IsReferenceNull()
 // FUNCTION: 0x00642DF0
 void Gff4::Block::WriteUInt64(unsigned int offset, const unsigned long long *value)
 {
-    *reinterpret_cast<unsigned long long *>(data + offset) = *value;
+    unsigned long long *field = new (data + offset) unsigned long long;
+    *field = *value;
 }
 
 // FUNCTION: 0x00642E10
@@ -406,20 +409,6 @@ Gff4::BlockRef Gff4::Handle::ResolveReference()
     return r;
 }
 
-static inline bool IsScalarField(Gff4::TypeWord type)
-{
-    bool isList = ((type >> 31) & 1) != 0;
-    if (isList)
-        return false;
-    bool isReference = ((type >> 29) & 1) != 0;
-    if (isReference)
-        return false;
-    bool isStruct = ((type >> 30) & 1) != 0;
-    if (isStruct)
-        return false;
-    return true;
-}
-
 // FUNCTION: 0x006432A0
 void Gff4::BlockRef::SetWideString(int fieldId, const wchar_t **text)
 {
@@ -428,10 +417,7 @@ void Gff4::BlockRef::SetWideString(int fieldId, const wchar_t **text)
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        Gff4::TypeWord type = field->typeWord;
-        if (!IsScalarField(type))
-            return;
-        if ((type & 0xffff) == 0xe)
+        if (IsScalarField(field->typeWord, Gff4::kFieldTypeString))
         {
             block->SetStringPtr(GetFieldOffset(field) + blockOffset, text);
         }
@@ -465,10 +451,7 @@ void Gff4::BlockRef::SetUInt64(unsigned int fieldId, const unsigned long long &v
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        Gff4::TypeWord type = field->typeWord;
-        if (!IsScalarField(type))
-            return;
-        if ((type & 0xffff) != 6)
+        if (!IsScalarField(field->typeWord, Gff4::kFieldTypeUint64))
             return;
         block->WriteUInt64(GetFieldOffset(field) + blockOffset, &value);
     }
@@ -642,76 +625,69 @@ unsigned long long Gff4::Block::ReadUInt64Checked(unsigned int offset, TypeWord 
 Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool create)
 {
     const unsigned int areaListField = Gff4::FieldId::SavegameAreaList;
-    const unsigned int areaNameField = 1;
+    const unsigned int areaNameField = Gff4::FieldId::Tag;
     Gff4::BlockRef out;
 
-    if (!saveFile)
-        goto missing;
-
+    if (saveFile)
     {
-        struct AreaReferences
-        {
-            Gff4::BlockRef genericList;
-            Gff4::BlockRef structList;
-            Gff4::BlockRef area;
-            Gff4::BlockRef root;
-            Gff4::BlockRef resolved;
-            Gff4::BlockRef result;
-        } refs = {BlockRef(), BlockRef(), BlockRef(), saveFile->GetRootRef()};
+        BlockRef genericList, structList;
+        BlockRef root = saveFile->GetRootRef();
+        BlockRef resolved;
 
-        if (!refs.root.block)
+        if (!root.block)
             goto missing;
-        refs.root.GetGenericListField(&refs.genericList, areaListField);
-        refs.root.GetStructListField(&refs.structList, areaListField);
-        if (!refs.genericList.block && !refs.structList.block)
+        root.GetGenericListField(&genericList, areaListField);
+        root.GetStructListField(&structList, areaListField);
+        if (!genericList.block && !structList.block)
             goto missing;
 
         unsigned int count = 0;
-        if (refs.genericList.block)
-            count = refs.genericList.GetListCount();
-        else if (refs.structList.block)
-            count = refs.structList.GetListCount();
+        if (genericList.block)
+            count = genericList.GetListCount();
+        else if (structList.block)
+            count = structList.GetListCount();
 
         for (unsigned int i = 0; i < count; ++i)
         {
-            Gff4::BlockRef *handle;
-            if (refs.genericList.block)
+            BlockRef area, result;
+            BlockRef *handle;
+            if (genericList.block)
             {
-                Gff4::GenericBlockRef element = refs.genericList.GetGenericListElement(i);
+                Gff4::GenericBlockRef element = genericList.GetGenericListElement(i);
                 if (!element.block)
                     continue;
-                handle = element.ResolveStruct(&refs.resolved);
-                refs.area.offset = handle->offset;
+                handle = element.ResolveStruct(&resolved);
+                area.offset = handle->offset;
             }
-            else if (refs.structList.block)
+            else if (structList.block)
             {
-                handle = refs.structList.GetStructListElement(&refs.result, i);
-                refs.area.offset = handle->offset;
+                handle = structList.GetStructListElement(&result, i);
+                area.offset = handle->offset;
             }
             else
                 continue;
 
             Gff4::Block *block = handle->block;
             unsigned int blockOffset = handle->blockOffset;
-            refs.area.blockOffset = blockOffset;
-            refs.area.block = block;
+            area.blockOffset = blockOffset;
+            area.block = block;
             if (block)
             {
                 const wchar_t *defaultName = 0;
-                const wchar_t *savedName = refs.area.GetWideStringPointer(areaNameField, defaultName);
+                const wchar_t *savedName = area.GetWideStringPointer(areaNameField, defaultName);
                 if (areaName == savedName)
                 {
                     if (create)
                     {
-                        if (refs.genericList.block)
-                            refs.genericList.RemoveListElement(i);
-                        else if (refs.structList.block)
-                            refs.structList.RemoveListElement(i);
+                        if (genericList.block)
+                            genericList.RemoveListElement(i);
+                        else if (structList.block)
+                            structList.RemoveListElement(i);
                         break;
                     }
                     out.block = block;
                     out.blockOffset = blockOffset;
-                    out.offset = refs.area.offset;
+                    out.offset = area.offset;
                     return out;
                 }
             }
@@ -719,36 +695,41 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
 
         if (create)
         {
-            Gff4::BlockRef *handle;
-            unsigned int typeWord;
-            if (refs.genericList.block)
+            BlockRef area;
+            Gff4::Block *block;
+            unsigned int blockOffset, typeWord;
+            if (genericList.block)
             {
-                unsigned int index = refs.genericList.GetListCount();
-                refs.genericList.ResizeList(index + 1);
-                Gff4::GenericBlockRef created = refs.genericList.GetGenericListElement(index);
+                unsigned int index = genericList.GetListCount();
+                genericList.ResizeList(index + 1);
+                Gff4::GenericBlockRef created = genericList.GetGenericListElement(index);
                 if (!created.block)
                     goto missing;
                 created.NewStructBlock(s_areaTemplate);
-                handle = created.ResolveStruct(&refs.result);
+                BlockRef result;
+                BlockRef *handle = created.ResolveStruct(&result);
+                blockOffset = handle->blockOffset;
+                block = handle->block;
                 typeWord = handle->offset;
             }
-            else if (refs.structList.block)
+            else if (structList.block)
             {
-                handle = refs.structList.AppendStructListElement(&refs.result);
+                BlockRef result;
+                BlockRef *handle = structList.AppendStructListElement(&result);
+                blockOffset = handle->blockOffset;
+                block = handle->block;
                 typeWord = handle->offset;
             }
             else
                 goto missing;
 
-            Gff4::Block *block = handle->block;
-            unsigned int blockOffset = handle->blockOffset;
-            refs.area.offset = typeWord;
-            refs.area.blockOffset = blockOffset;
-            refs.area.block = block;
+            area.offset = typeWord;
+            area.blockOffset = blockOffset;
+            area.block = block;
             if (block)
             {
                 const wchar_t *name = areaName.c_str();
-                refs.area.SetWideString(areaNameField, &name);
+                area.SetWideString(areaNameField, &name);
                 out.block = block;
                 out.blockOffset = blockOffset;
                 out.offset = typeWord;
@@ -1550,11 +1531,10 @@ void SaveGame::RecordStorySoFarLevelUp()
                 BlockRef property = AppendEntry(list);
                 if (property.block)
                 {
-                    int power = 0;
+                    unsigned int power = 0;
                     item->SumPropertyPower(ids[i], &power, 1);
                     property.SetUInt32(Gff4::FieldId::SavegameStorySoFarItemProperty, ids[i]);
-                    property.SetUInt32(Gff4::FieldId::SavegameStorySoFarItemPower,
-                                       reinterpret_cast<const unsigned int &>(power));
+                    property.SetUInt32(Gff4::FieldId::SavegameStorySoFarItemPower, power);
                 }
             }
         }
@@ -1642,18 +1622,18 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
 unsigned char SaveGame::BuildMetaTemplate(Gff4::RootedFile *file)
 {
     Gff4::Template t(0);
-    AddField(t, Gff4::FieldId::SavegameMetaName, 0xe);
-    AddField(t, Gff4::FieldId::SavegameMetaAreaName, 0xe);
-    AddField(t, Gff4::FieldId::SavegameJournalStoryText, 0xe);
-    AddField(t, Gff4::FieldId::SavegameMetaTimePlayed, 5);
-    AddField(t, Gff4::FieldId::SavegameMetaLevel, 5);
-    AddField(t, Gff4::FieldId::SavegameMetaClass, 5);
-    AddField(t, Gff4::FieldId::SavegameMetaGender, 5);
-    AddField(t, Gff4::FieldId::SavegameMetaRace, 5);
-    AddField(t, Gff4::FieldId::SavegameMetaBackground, 5);
-    AddField(t, Gff4::FieldId::SavegameMetaSaveName, 0xe);
-    AddField(t, 0x41a9, 0xe);
-    AddField(t, 0x41aa, 0xe);
+    AddField(t, Gff4::FieldId::SavegameMetaName, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::SavegameMetaAreaName, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::SavegameJournalStoryText, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::SavegameMetaTimePlayed, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameMetaLevel, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameMetaClass, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameMetaGender, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameMetaRace, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameMetaBackground, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameMetaSaveName, Gff4::kFieldTypeString);
+    AddField(t, 0x41a9, Gff4::kFieldTypeString);
+    AddField(t, 0x41aa, Gff4::kFieldTypeString);
     file->DefineRootTemplate(&t);
     return file->CommitRootBlock();
 }
@@ -1666,7 +1646,7 @@ unsigned int SaveGame::BuildGameStateTemplate(Gff4::RootedFile *file)
     Gff4::Template tmpl(0x54534d47);
     AddField(tmpl, Gff4::FieldId::SavegameWorldTimer, worldTimerType | 0x40000000);
     AddField(tmpl, Gff4::FieldId::SavegameAIMaster, aiMasterType | 0x40000000);
-    AddField(tmpl, Gff4::FieldId::SavegameEffectStartingID, 5U);
+    AddField(tmpl, Gff4::FieldId::SavegameEffectStartingID, Gff4::kFieldTypeSint32);
     return file->AddTemplate(&tmpl);
 }
 
@@ -1674,9 +1654,9 @@ unsigned int SaveGame::BuildGameStateTemplate(Gff4::RootedFile *file)
 unsigned int SaveGame::BuildVersionTemplate(Gff4::RootedFile *file)
 {
     Gff4::Template tmpl(0x53524556);
-    AddField(tmpl, Gff4::FieldId::SavegameBuildNumber, 5U);
-    AddField(tmpl, Gff4::FieldId::SavegameSaveVersionInternal, 5U);
-    AddField(tmpl, Gff4::FieldId::SavegameCheatUsed, 0U);
+    AddField(tmpl, Gff4::FieldId::SavegameBuildNumber, Gff4::kFieldTypeSint32);
+    AddField(tmpl, Gff4::FieldId::SavegameSaveVersionInternal, Gff4::kFieldTypeSint32);
+    AddField(tmpl, Gff4::FieldId::SavegameCheatUsed, Gff4::kFieldTypeUint8);
     return file->AddTemplate(&tmpl);
 }
 
@@ -1684,10 +1664,10 @@ unsigned int SaveGame::BuildVersionTemplate(Gff4::RootedFile *file)
 unsigned int SaveGame::BuildStoryEventTemplate(Gff4::RootedFile *file)
 {
     Gff4::Template tmpl(0x45465353);
-    AddField(tmpl, Gff4::FieldId::SavegameStorySoFarEventID, 4);
-    AddField(tmpl, Gff4::FieldId::SavegameStorySoFarGameTime, 4);
-    AddField(tmpl, Gff4::FieldId::SavegameStorySoFarUTC, 6);
-    AddField(tmpl, Gff4::FieldId::SavegameStorySoFarScreenshot, 0xe);
+    AddField(tmpl, Gff4::FieldId::SavegameStorySoFarEventID, Gff4::kFieldTypeUint32);
+    AddField(tmpl, Gff4::FieldId::SavegameStorySoFarGameTime, Gff4::kFieldTypeUint32);
+    AddField(tmpl, Gff4::FieldId::SavegameStorySoFarUTC, Gff4::kFieldTypeUint64);
+    AddField(tmpl, Gff4::FieldId::SavegameStorySoFarScreenshot, Gff4::kFieldTypeString);
     return file->AddTemplate(&tmpl);
 }
 
@@ -1695,34 +1675,34 @@ unsigned int SaveGame::BuildStoryEventTemplate(Gff4::RootedFile *file)
 unsigned int SaveGame::BuildStoryLevelUpTemplate(Gff4::RootedFile *file)
 {
     Gff4::Template root(0x4c465353);
-    AddField(root, Gff4::FieldId::SavegameStorySoFarEventID, 4);
-    AddField(root, Gff4::FieldId::SavegameStorySoFarGameTime, 4);
-    AddField(root, Gff4::FieldId::SavegameStorySoFarUTC, 6);
-    AddField(root, Gff4::FieldId::SavegameStorySoFarArea, 0xe);
-    AddField(root, Gff4::FieldId::SavegameStorySoFarLevel, 5);
-    AddField(root, Gff4::FieldId::SavegameStorySoFarMoney, 5);
-    AddField(root, Gff4::FieldId::SavegameStorySoFarCurrentHealth, 5);
-    AddField(root, Gff4::FieldId::SavegameStorySoFarTotalHealth, 5);
-    AddField(root, Gff4::FieldId::SavegameStorySoFarCurrentStamina, 5);
-    AddField(root, Gff4::FieldId::SavegameStorySoFarTotalStamina, 5);
-    AddField(root, Gff4::FieldId::SavegameStorySoFarCurrentXP, 5);
-    AddField(root, Gff4::FieldId::SavegameStorySoFarSpellList, 0x80000004);
-    AddField(root, Gff4::FieldId::SavegameStorySoFarTalentList, 0x80000004);
-    AddField(root, Gff4::FieldId::SavegameStorySoFarSkillList, 0x80000004);
+    AddField(root, Gff4::FieldId::SavegameStorySoFarEventID, Gff4::kFieldTypeUint32);
+    AddField(root, Gff4::FieldId::SavegameStorySoFarGameTime, Gff4::kFieldTypeUint32);
+    AddField(root, Gff4::FieldId::SavegameStorySoFarUTC, Gff4::kFieldTypeUint64);
+    AddField(root, Gff4::FieldId::SavegameStorySoFarArea, Gff4::kFieldTypeString);
+    AddField(root, Gff4::FieldId::SavegameStorySoFarLevel, Gff4::kFieldTypeSint32);
+    AddField(root, Gff4::FieldId::SavegameStorySoFarMoney, Gff4::kFieldTypeSint32);
+    AddField(root, Gff4::FieldId::SavegameStorySoFarCurrentHealth, Gff4::kFieldTypeSint32);
+    AddField(root, Gff4::FieldId::SavegameStorySoFarTotalHealth, Gff4::kFieldTypeSint32);
+    AddField(root, Gff4::FieldId::SavegameStorySoFarCurrentStamina, Gff4::kFieldTypeSint32);
+    AddField(root, Gff4::FieldId::SavegameStorySoFarTotalStamina, Gff4::kFieldTypeSint32);
+    AddField(root, Gff4::FieldId::SavegameStorySoFarCurrentXP, Gff4::kFieldTypeSint32);
+    AddField(root, Gff4::FieldId::SavegameStorySoFarSpellList, 0x80000000u | Gff4::kFieldTypeUint32);
+    AddField(root, Gff4::FieldId::SavegameStorySoFarTalentList, 0x80000000u | Gff4::kFieldTypeUint32);
+    AddField(root, Gff4::FieldId::SavegameStorySoFarSkillList, 0x80000000u | Gff4::kFieldTypeUint32);
 
     Gff4::Template a(0x41465353);
-    AddField(a, Gff4::FieldId::SavegameStorySoFarAttributeBase, 5);
-    AddField(a, Gff4::FieldId::SavegameStorySoFarAttributeModifier, 5);
+    AddField(a, Gff4::FieldId::SavegameStorySoFarAttributeBase, Gff4::kFieldTypeSint32);
+    AddField(a, Gff4::FieldId::SavegameStorySoFarAttributeModifier, Gff4::kFieldTypeSint32);
     AddField(root, Gff4::FieldId::SavegameStorySoFarAttributeList, file->AddTemplate(&a) | 0xc0000000);
 
     Gff4::Template b(0x50514553);
-    AddField(b, Gff4::FieldId::SavegameStorySoFarEquipmentSlotID, 4);
-    AddField(b, Gff4::FieldId::SavegameStorySoFarEquipmentResRef, 0xe);
-    AddField(b, Gff4::FieldId::SavegameStorySoFarEquipmentStackSize, 5);
+    AddField(b, Gff4::FieldId::SavegameStorySoFarEquipmentSlotID, Gff4::kFieldTypeUint32);
+    AddField(b, Gff4::FieldId::SavegameStorySoFarEquipmentResRef, Gff4::kFieldTypeString);
+    AddField(b, Gff4::FieldId::SavegameStorySoFarEquipmentStackSize, Gff4::kFieldTypeSint32);
 
     Gff4::Template c(0x49465353);
-    AddField(c, Gff4::FieldId::SavegameStorySoFarItemProperty, 4);
-    AddField(c, Gff4::FieldId::SavegameStorySoFarItemPower, 4);
+    AddField(c, Gff4::FieldId::SavegameStorySoFarItemProperty, Gff4::kFieldTypeUint32);
+    AddField(c, Gff4::FieldId::SavegameStorySoFarItemPower, Gff4::kFieldTypeUint32);
     AddField(b, Gff4::FieldId::SavegameStorySoFarItemData, file->AddTemplate(&c) | 0xc0000000);
     AddField(root, Gff4::FieldId::SavegameStorySoFarEquipmentList, file->AddTemplate(&b) | 0xc0000000);
     return file->AddTemplate(&root);
@@ -1732,17 +1712,17 @@ unsigned int SaveGame::BuildStoryLevelUpTemplate(Gff4::RootedFile *file)
 unsigned int SaveGame::BuildAddInTemplate(Gff4::RootedFile *file)
 {
     Gff4::Template t(0x4e494441);
-    AddField(t, Gff4::FieldId::StructSavegameAddinUID, 0xe);
-    AddField(t, Gff4::FieldId::StructSavegameAddinENUS, 0xe);
-    AddField(t, Gff4::FieldId::StructSavegameAddinFRFR, 0xe);
-    AddField(t, Gff4::FieldId::StructSavegameAddinITIT, 0xe);
-    AddField(t, Gff4::FieldId::StructSavegameAddinDEDE, 0xe);
-    AddField(t, Gff4::FieldId::StructSavegameAddinESES, 0xe);
-    AddField(t, Gff4::FieldId::StructSavegameAddinPLPL, 0xe);
-    AddField(t, Gff4::FieldId::StructSavegameAddinRURU, 0xe);
-    AddField(t, Gff4::FieldId::StructSavegameAddinPseudo, 0xe);
-    AddField(t, Gff4::FieldId::StructSavegameAddinCSCZ, 0xe);
-    AddField(t, Gff4::FieldId::StructSavegameAddinHUHU, 0xe);
+    AddField(t, Gff4::FieldId::StructSavegameAddinUID, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::StructSavegameAddinENUS, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::StructSavegameAddinFRFR, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::StructSavegameAddinITIT, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::StructSavegameAddinDEDE, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::StructSavegameAddinESES, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::StructSavegameAddinPLPL, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::StructSavegameAddinRURU, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::StructSavegameAddinPseudo, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::StructSavegameAddinCSCZ, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::StructSavegameAddinHUHU, Gff4::kFieldTypeString);
     return file->AddTemplate(&t);
 }
 

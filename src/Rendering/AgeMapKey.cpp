@@ -203,12 +203,6 @@ int GraphicsStructures::EmitterUpdateTask::Execute(float unused)
     return 3;
 }
 
-// The guarded Vector3::UnitY static is aligned for the box sampler's movaps loads.
-static inline const Vector3f &AlignedVector(const Vector3 *v)
-{
-    return *reinterpret_cast<const Vector3f *>(v);
-}
-
 static inline void Cross(Math::Vector4f &result, float leftZ, float leftY, float leftX, const Vector3 &right)
 {
     result.x = leftY * right.z - leftZ * right.y;
@@ -358,11 +352,11 @@ void GraphicsStructures::SpawnVolumeBox::Sample(Math::Vector4f *outPosition, Mat
             break;
         case 2:
             outPosition->y = minY;
-            normal.v = (-AlignedVector(Vector3::UnitY())).simd;
+            normal.v = (-*Vector3::UnitY()).simd;
             break;
         case 3:
             outPosition->y = maxY;
-            normal.v = AlignedVector(Vector3::UnitY()).simd;
+            normal.v = Vector3::UnitY()->simd;
             break;
         case 4:
             outPosition->z = minZ;
@@ -389,9 +383,9 @@ void GraphicsStructures::SpawnVolumeBox::Sample(Math::Vector4f *outPosition, Mat
                 break;
             case 1:
                 if (outPosition->y - minY < maxY - outPosition->y)
-                    normal.v = (-AlignedVector(Vector3::UnitY())).simd;
+                    normal.v = (-*Vector3::UnitY()).simd;
                 else
-                    normal.v = AlignedVector(Vector3::UnitY()).simd;
+                    normal.v = Vector3::UnitY()->simd;
                 break;
             default:
                 if (outPosition->z - minZ < maxZ - outPosition->z)
@@ -434,10 +428,10 @@ void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateCont
                                                                const Vector3f &forward, const Vector3f &cameraUp,
                                                                const Vector3f &cameraRight)
 {
-    ctx->vectors[1].v = forward.simd;
-    ctx->vectors[3].v = cameraRight.simd;
-    ctx->vectors[2].v = cameraUp.simd;
-    ctx->vectors[0].v = position.simd;
+    ctx->cameraForward.simd = forward.simd;
+    ctx->cameraRight.simd = cameraRight.simd;
+    ctx->cameraUp.simd = cameraUp.simd;
+    ctx->cameraPosition.simd = position.simd;
     if (params.alignmentMode != 0 && (params.flags1 & 8) == 0)
     {
         ctx->inheritsMotion = 1;
@@ -742,7 +736,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         {
             Math::Vector4f transformed;
             Math::Vector4f *r = Math::Matrix4x4f::MultiplyVector4(&transformed, worldMatrix, *Math::Vector4f::UnitZW());
-            vel.NormalizedW(&r->x);
+            vel.NormalizedW(*r);
         }
     }
     if ((this->emitterBlueprint->flags131 & 0x80) != 0)
@@ -764,7 +758,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     if (this->params.spawnSpreadY != 0.0)
     {
         int sample = Random15();
-        const Vector3 *axis = Vector3::UnitY();
+        const Vector3 *axis = &Vector3::UnitY()->xyz;
         float scale = static_cast<float>(sample * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadY;
         Math::Vector4f transformed;
         Math::Vector4f *result = Vector3::RotateAboutAxis(
@@ -1028,7 +1022,7 @@ void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
     {
         Vector3f scaled = Scaled(rowAxis, y);
         Vector3f row;
-        row = scaled + (rowOrigin + Vector3f(particle->position));
+        row = scaled + (rowOrigin + Vector3f(particle->position.simd));
         for (unsigned x = 0; x < blueprint->splat.gridColumns; ++x, ++index)
         {
             Vector3f point;
@@ -1038,10 +1032,9 @@ void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
     } while (++y < blueprint->splat.gridRows);
 gridDone:
 
-    unsigned i = 0;
     Physics::IPhysicsScene *scene = owner->GetScene()->GetPhysicsScene(0);
     Math::CollisionOutputParameter collisionResult;
-    for (; i < points.size; ++i)
+    for (unsigned i = 0; i < points.size; ++i)
     {
         const Vector3f &point = points[i];
         if (scene->RaycastClosestSegment(&collisionResult, Coordinates(RayPoint(point, 2.0)),
@@ -1079,8 +1072,7 @@ gridDone:
         // HACK(0x005405E0): the vertex-loop row counter reuses rowStep's storage (dead after the line above;
         // the original packs both into one slot). As one symbol rowStep is no longer the later of the two Steps in
         // c2's stack-symbol list, so columnStep keeps the step slot with the compare written in the original's order.
-        unsigned &y = reinterpret_cast<unsigned &>(rowStep);
-        y = 0;
+        unsigned &y = *new (&rowStep) unsigned(0); // HACK(0x005405E0): begin a new object in the dead float slot
         float threshold = step * 0.75;
         for (; y < rows; ++y)
         {
@@ -1117,7 +1109,7 @@ gridDone:
                 vertex->position[0] = hit.x;
                 vertex->position[1] = hit.y;
                 bool invalid = hit.z == s_infinity;
-                float height = invalid ? particle->position.m128_f32[2] : hit.z;
+                float height = invalid ? particle->position.z : hit.z;
                 vertex->position[2] = height;
                 if (maximum > threshold || invalid)
                     vertex->v2 = 0.0f;
@@ -1137,7 +1129,7 @@ gridDone:
         Array<Splat> &splats = splatObject->arr;
         splats.SetSize(splats.size + 1);
         Splat &splat = splats[splats.size - 1];
-        splat.position.simd = particle->position;
+        splat.position.simd = particle->position.simd;
         splat.poolSlot = slot;
         splat.inverseLife = 1.0 / blueprint->splat.lifetime;
         splat.age = 0.0f;
@@ -1211,7 +1203,8 @@ void GraphicsStructures::ObjectNodeEmitter::SetUserParameters(UserParamMap *m)
             Graphics::MaterialObjectInstance *instance = materialInstance;
             if (!instance)
                 return;
-            materialInstance->SetParameter(L"mml_vUserColorMultiplier", m->GetValue(copy), false);
+            const UserParamMap &parameters = *m;
+            materialInstance->SetParameter(L"mml_vUserColorMultiplier", parameters.GetValue(copy), false);
         }
     }
 }

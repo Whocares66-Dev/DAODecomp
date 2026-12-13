@@ -16,15 +16,15 @@ namespace Graphics
 class MaterialParameterNames : private ECBase::ECHashMap<ECBase::ECString, unsigned int>
 {
   public:
-    unsigned int FindId(const ECBase::ECString *name); // 0x005067A0
-    ECBase::ECString *GetName(unsigned int id); // 0x00506870
-    ~MaterialParameterNames();            // 0x00506A00
-    MaterialParameterNames();             // 0x00506C60
-    static MaterialParameterNames *Get(); // 0x00506CD0
+    unsigned int FindId(const ECBase::ECString *name);     // 0x005067A0
+    ECBase::ECString *GetName(unsigned int id);            // 0x00506870
+    ~MaterialParameterNames();                             // 0x00506A00
+    MaterialParameterNames();                              // 0x00506C60
+    static MaterialParameterNames *Get();                  // 0x00506CD0
     unsigned int GetOrAddId(const ECBase::ECString *name); // 0x00506D40
     unsigned int GetOrAddId(const ECBase::ECString &name)
     {
-        return GetOrAddId(const_cast<ECBase::ECString *>(&name));
+        return GetOrAddId(&name);
     }
 
   private:

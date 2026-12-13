@@ -652,17 +652,6 @@ SmartData::SmartObject *GameModeController::Clone()
     return new GameModeController(*this);
 }
 
-// The switched-to mode, the mode it was requested from and the force flag,
-// stored in that order.
-static inline void SetSwitchFields(GameModeController *self, int mode, int filed, int force)
-{
-    self->currentMode = mode;
-    *(volatile int *)&self->requestedFromMode = filed;
-    *(volatile int *)&self->requestForce = force;
-    self->clearedAtSwitch = 0;
-    self->currentModeAttribute.Set(mode);
-}
-
 namespace Messages
 {
 void __cdecl RegisterFactories();
@@ -678,7 +667,7 @@ static inline void RegisterControllerToken(const ECBase::ECString &name, GameMod
 }
 
 static inline void RegisterControllerMember(SmartData::IAttribute &owner, const ECBase::ECString &name,
-                                                   SmartData::IAttribute *member)
+                                            SmartData::IAttribute *member)
 {
     unsigned hash = Crc32Wide(name.c_str(), name.size());
     owner.AddMember(hash, member);
@@ -765,7 +754,12 @@ void GameModeController::SwitchMode()
         nextData = request.data;
     }
     IsLogSuppressed();
-    SetSwitchFields(this, nextMode, request.filedInMode, request.force);
+    currentMode = nextMode;
+    int &filedInMode = requestedFromMode;
+    filedInMode = request.filedInMode;
+    requestForce = request.force;
+    clearedAtSwitch = 0;
+    currentModeAttribute.Set(nextMode);
     if (nextMode == ScriptConst::GM_INVALID)
     {
         if (nextData != 0)
@@ -862,15 +856,14 @@ bool __cdecl CreateDirectory(const ECBase::ECString &, bool);
 
 }
 
-static inline void SetLocalized(ECFileAccess::ImageTextInfo *info, const LocString &value,
-                                       const ECBase::ECString &key)
+static inline void SetLocalized(ECFileAccess::ImageTextInfo *info, const LocString &value, const ECBase::ECString &key)
 {
     ECBase::ECString &dest = info->map[key];
-    dest = *const_cast<LocString &>(value).GetText();
+    dest = *value.GetText();
 }
 
 static inline void SetText(ECFileAccess::ImageTextInfo *info, const ECBase::ECString &value,
-                                  const ECBase::ECString &key)
+                           const ECBase::ECString &key)
 {
     info->map[key] = value;
 }

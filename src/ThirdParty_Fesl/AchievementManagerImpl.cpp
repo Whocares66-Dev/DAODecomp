@@ -235,8 +235,7 @@ AchievementGrant::AchievementGrant()
     count = 0;
 }
 
-static __forceinline void AppendGroupEntries(GroupMap::iterator group,
-                                             eastl::list<AchievementGrant> &out)
+static __forceinline void AppendGroupEntries(GroupMap::iterator group, eastl::list<AchievementGrant> &out)
 {
     for (DefinitionMap::iterator entry = group->second.entries.begin(); entry != group->second.entries.end();)
     {
@@ -680,8 +679,10 @@ static __forceinline void AppendEntriesLoop(Fesl::GroupMap::iterator cursor, cha
 }
 
 // FUNCTION: 0x00437C80
-void Fesl::AchievementManagerImpl::PrimarySlot18(char *out, unsigned int size)
+void Fesl::AchievementManagerImpl::WriteLocalAchievementData(unsigned char *buffer, unsigned int size)
 {
+    // The profile stores a byte list. The records inside it are formatted text.
+    char *out = reinterpret_cast<char *>(buffer);
     char storage[96];
     if (out && size > 0x80)
     {
@@ -710,7 +711,7 @@ static void CountEntriesLoop(Fesl::GroupMap::const_iterator cursor, int &n)
 }
 
 // FUNCTION: 0x00437DC0
-int Fesl::AchievementManagerImpl::PrimarySlot1C() const
+int Fesl::AchievementManagerImpl::GetLocalAchievementDataSize() const
 {
     int count = 0;
     GroupMap::const_iterator g = groups.begin();
@@ -1298,8 +1299,7 @@ bool AchievementGrant::vf14()
     return false;
 }
 
-static AchievementDefinitionEntry *FindAward(AchievementManagerImpl &manager, const char *name,
-                                                           const char *group)
+static AchievementDefinitionEntry *FindAward(AchievementManagerImpl &manager, const char *name, const char *group)
 {
     AchievementGroupEntry *entries = manager.FindGroup(group);
     if (!entries)
@@ -1402,8 +1402,8 @@ int AchievementAward::vf0C()
     return index;
 }
 
-static void Notify(void (AchievementManagerListener::*callback)(AchievementAward *, int),
-                                 AchievementAward *award, int result)
+static void Notify(void (AchievementManagerListener::*callback)(AchievementAward *, int), AchievementAward *award,
+                   int result)
 {
     AchievementManagerImpl *manager = GetAchievementManager();
     manager->callbacks.Notify2(callback, award, result);
@@ -2595,7 +2595,7 @@ void AchievementAward::FUN_0043E640(TxnPacket *input, int)
 
 } // namespace Fesl
 // FUNCTION: 0x0043E780
-int Fesl::AchievementManagerImpl::PrimarySlot14(char *data, int size)
+int Fesl::AchievementManagerImpl::ReadLocalAchievementData(char *data, int size)
 {
     if (state == 3)
         return -105;
@@ -3289,9 +3289,8 @@ void Fesl::AchievementManagerImpl::vf18()
 // Finds or inserts an achievement group by its key.
 // FUNCTION: 0x00441250 eastl::vector_map<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry,eastl::less<eastl::basic_string<char,eastl::allocator> >,eastl::allocator,eastl::vector<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry>,eastl::allocator> >::operator[]
 
-static eastl::pair<GroupMap::iterator, GroupMap::iterator> FindGroupRange(GroupMap *groups,
-                                                                                        const eastl::string &key,
-                                                                                        GroupMap::iterator end)
+static eastl::pair<GroupMap::iterator, GroupMap::iterator> FindGroupRange(GroupMap *groups, const eastl::string &key,
+                                                                          GroupMap::iterator end)
 {
     // Capture the range before the out-of-line search.
     GroupMap::iterator pos = eastl::lower_bound(groups->mpBegin, end, key, groups->value_comp());

@@ -1814,3 +1814,97 @@ annotated function changed status, unit_vs_exe's differing bodies 57 -> 57.
   comparisons but expands two ECDynArray destructors from 5 to 42 bytes. Moving the
   declarations past the includes gives VC8 error C2908. Compare the unannotated
   template bodies as well when regrouping includes.
+
+## Vector operations and script key lookup (2026-12-12)
+
+- ShadowMaps::Partition::SetUpLightCamera (0x00452F90) matches all 684 bytes with
+  `Vector3::Normalized(light.Cross(up))`, a separate camera matrix and copy, and a
+  local Umbra::Frustum. VC8 reuses the center's storage for the frustum on its own.
+  The comparison subtracts 1.0 before testing against 0.001f.
+- MeshParticle::ApplyMovementSpread (0x005ACB00) is 16 bytes off when both cross
+  products use the same inline helper. Passing the two x components by const float
+  reference for the first product restores the x87 load order. Its z expression
+  still reads direction.x from the vector. Reading it through the reference there
+  swaps one more multiply's operands and costs four bytes.
+- ScriptVariableKey::GetName (0x00702930) and operator== (0x00702970) can share
+  ResolveEntry. Read the key index before the table pointer and select the table
+  with a conditional expression in the GetEntryAt call. Assigning the default
+  table in a separate if leaves operator== exact but changes 16 bytes in GetName.
+- IGenericMeshFrustumCuller::SetCamera (0x00A242D0) matches all 435 bytes without
+  volatile reads. Save IsPerspective() in a local bool for both the member store
+  and branch, compute right cross forward in XYZ order, and pass a float half-angle
+  to the float overloads of cos and tan.
+- ModelPlacement::ReadLightmapAtlases (0x00A29690) uses a 0x128-byte stack frame.
+  Separate view and transform locals can grow it to 0x138. The last use of the
+  16-byte TemplateView is the atlas list lookup. Align the view to 16 bytes and
+  use placement new there once before the loop to start the Vector4f lifetime.
+
+## Scalar writes and copy constructors (2026-12-12)
+
+- PartyTacticEntry::WriteToSave (0x007AD880) can pass typed values directly to
+  SetUInt8 and SetUInt16. VC8 reuses the temporary slot when it sees both setters
+  and their underlying Block writers in Gff4/BlockRefScalarSetters.h. Keeping the
+  calls out of line also preserves the setter bodies and Journal::WriteToSave.
+  The writers modify memory through block->data, so a noalias promise on the
+  setters would be too strong.
+- Check the constructor target when changing vector types. At 0x0054DA0F,
+  Object::AttachToObjectNode calls 0x004621A0 to copy an aligned Vector4f into a
+  VectorUA4f. Passing the unaligned source directly can pass the file check but
+  selects the VectorUA4f copy constructor folded at 0x00933D70 in the exe.
+- Signed GFF4 reads use the same raw reader (0x0047C8E0) as unsigned reads.
+  BlockRef::GetInt32 preserves the address of the signed fallback. Converting
+  to unsigned by value makes a stack copy. In CCAreaOfEffectObject the address
+  at +0x4D4 is used twice, first for the ability and then for the flags. The
+  second call sees the newly loaded ability as its default.
+- Check array initialization before assuming a two-field sort key is std::pair.
+  MeleeRings zeroes each eight-byte key in FixedArray construction (0x007CADD0)
+  and Resize (0x007CB370). VC8 emits constructor loops and exception cleanup
+  with std::pair. The plain EdgeDistanceKey aggregate allows both functions to
+  use the shared FixedArray implementation and the standard swap.
+- When a routine repeats the same calls with literal masks and different stack
+  slots, try an inlined template for each iteration. In GroupedInputMappings
+  (0x00892850 and 0x00892DC0), VC8 expands eight mouse masks followed by eight
+  keyboard masks. Each step keeps its own InputWord locals alive across the
+  recursive call. The pair case builds the second key first. With /Ob1 the
+  recursive body needs __forceinline, but the two empty specializations do
+  not. This reproduces all 1,379 and 2,564 bytes without a padded frame struct.
+- Verify the target of a constructor call when removing a cast. The GOG calls
+  at 0x0054DA0F (AttachToObjectNode), 0x006CA64E (GetModelEyePlacement) and
+  0x007DC81A (ActionJumpToPlace::Update) all reach 0x004621A0. This conversion
+  from Vector4f to VectorUA4f copies four components with fld/fstp. Passing a
+  Quaternion directly can select the VectorUA4f copy at 0x00933D70, which
+  uses integer moves. At 0x0054DA0F the caller still passed the local byte
+  check after this change. Compare the COFF relocation to the GOG call
+  target and check the pure link before accepting the new expression.
+- Gff4::BlockRef::GetUInt8 (0x0062AB60) reads only the low byte on a
+  missing field. The caller can still store a full dword default. With the
+  default passed by const reference, VC8 emits the same 86 bytes for bool,
+  unsigned char, int and unsigned int. Check that all four symbols fold in
+  the pure link. Explicit GetUInt8<unsigned char> preserves a temporary
+  where passing a bool member directly would expose its address instead
+  (CCPlaceable::LoadFromStruct, 0x0074FE30).
+- ArmyInfo::WriteToSave (0x006FC680) reuses the incoming argument slot for
+  four successive field values. Include Gff4/BlockRefScalarSetters.h to
+  expose the SetUInt16 body to VC8 even though the call stays out of line.
+  With only the declaration, the same expressions reserve a separate stack
+  word and add two bytes to the function.
+- When a VM output slot can hold several pointer types, check who takes
+  its address after the pop. At 0x00A2F6B1 StackPopEngineStructure stores
+  EAX through the caller's address after checking the tag at 0x00A2F67F.
+  A separate void pointer in the caller changes stack allocation. Passing
+  the address of the typed local as a void pointer and using memcpy in
+  the callee for one pointer-sized value reproduces the single store and
+  keeps all 83 calls intact on VC8 x86.
+- Follow the same stack word across calls when inferring signedness.
+  RecordStorySoFarLevelUp passes the accumulator at ESP+0x44 to
+  SumPropertyPower (0x00647168) and then to SetUInt32 (0x006471B7).
+  An int accumulator converted to unsigned for the const reference adds
+  an eight-byte copy sequence. The individual modifiers are signed, but
+  the addition at 0x00755759 preserves the low 32 bits of the sum.
+- Check unannotated callees after changing inlining. Run
+  `python tools/link/pure_diff.py` after the pure link. For example,
+  `MaterialObjectInstance::ClearParameters` (0x004F4A60) still matches
+  when VC8 inlines the first erase step into the four provider maps.
+  Their shared `DeleteValues` body (0x007F93A0) grows from 143 to 174
+  bytes. Keep the explicit noinline instantiations of `_Tree::_Erase`
+  so the call at 0x007F940A goes directly to 0x004D94A0.

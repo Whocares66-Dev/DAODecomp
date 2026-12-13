@@ -31,9 +31,9 @@ class AchievementManager : public ManagerBase
     virtual void PrimarySlot10() = 0;
     // The profile reader splits the buffer in place. The writer puts a version and checksum in the first
     // 0x80 bytes and appends text records after them. Slot 0x1C counts only records marked for saving.
-    virtual int PrimarySlot14(char *buffer, int size) = 0;
-    virtual void PrimarySlot18(char *buffer, unsigned size) = 0;
-    virtual int PrimarySlot1C() const = 0;
+    virtual int ReadLocalAchievementData(char *buffer, int size) = 0;
+    virtual void WriteLocalAchievementData(unsigned char *buffer, unsigned size) = 0;
+    virtual int GetLocalAchievementDataSize() const = 0;
     virtual int GetOfflineAwardBufferSize() const = 0;
     virtual AchievementGroupList *PrimarySlot24() = 0;
     virtual AchievementGroup *PrimarySlot28(const char *name) = 0;

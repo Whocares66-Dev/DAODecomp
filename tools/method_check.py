@@ -7,6 +7,7 @@ usage: python tools/method_check.py <base> [HEAD]       the declarations added o
        python tools/method_check.py --all <header.h>...  every addressed declaration in the given headers
 Prints FAIL/PASS per declaration; exit 1 if anything fails."""
 
+import functools
 import re
 import subprocess
 import sys
@@ -15,10 +16,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daocheck  # noqa: E402
 import exe_functions as F  # noqa: E402
+import header_scopes  # noqa: E402
 import header_spans  # noqa: E402
 
 DECL = re.compile(
-    r"^\s*(?P<pre>(?:(?:virtual|static|inline|explicit|__forceinline)\s+)*)(?P<ret>[\w:<>,\s\*&]*?)\s*"
+    # A template prefix precedes the method specifiers. Treating it as
+    # part of the return type loses static and incorrectly implies thiscall.
+    r"^\s*(?:template\s*<[^<>;()]*>\s*)?"
+    r"(?P<pre>(?:(?:virtual|static|inline|explicit|__forceinline)\s+)*)(?P<ret>[\w:<>,\s\*&]*?)\s*"
     r"(?P<conv>__thiscall|__cdecl|__stdcall|__fastcall)?\s*(?P<qual>(?:\w+(?:<[^()]*?>)?::)*)(?P<name>~?\w+|operator\s*[^\s(]+)\s*"
     r"\((?P<params>[^;{]*)\)\s*(?:const)?\s*(?:=\s*0)?\s*[;{].*?//(?P<comment>.*)$"
 )
@@ -109,6 +114,22 @@ def param_type(p):
     return t
 
 
+@functools.lru_cache(maxsize=1)
+def definition_headers():
+    """Map qualified type names to candidate headers for a by-value parameter."""
+    root = Path("include")
+    headers = {}
+    for path in root.rglob("*.h"):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for name, _, _ in header_scopes.definitions(text):
+            headers.setdefault(name, set()).add(path.relative_to(root).as_posix())
+    return headers
+
+
+class IncompleteParameter(ValueError):
+    pass
+
+
 def declared_bytes(header, cls, ptypes):
     """the stack bytes of the declared parameters, measured by VC8 in the header's own context"""
     if not ptypes:
@@ -142,7 +163,8 @@ def declared_bytes(header, cls, ptypes):
         threading.get_ident(),
     )  # one per process/thread: no shared, locked file
     env = daocheck.compiler_environment(w, Path(".").resolve())
-    for body in bodies:
+
+    def compile_probe(body):
         (w / probe).write_text(body, encoding="utf-8")
         p = subprocess.run(
             [
@@ -161,11 +183,29 @@ def declared_bytes(header, cls, ptypes):
             errors="replace",
             check=False,
         )
-        m = re.search(r"to 'char \(\*\)\[(\d+)\]'", p.stdout)
-        if m and (
-            body is bodies[-1] or p.stdout.count("error C") == 1
-        ):  # the scoped probe: no other error (else the bound is a recovery guess)
+        return p.stdout
+
+    # VC8 prints a plausible bound after C2027 by counting an incomplete
+    # type as zero bytes. Retry with its definition after the original header.
+    missing = set()
+    for body in bodies:
+        output = compile_probe(body)
+        undefined = re.findall(r"error C2027: use of undefined type '([^']+)'", output)
+        if undefined:
+            missing.update(undefined)
+            candidates = [definition_headers().get(name, set()) for name in undefined]
+            if any(len(paths) != 1 for paths in candidates):
+                continue
+            headers = sorted(set().union(*candidates))
+            extra = "".join('#include "%s"\n' % h for h in headers)
+            output = compile_probe(body.replace("\n", "\n" + extra, 1))
+        m = re.search(r"to 'char \(\*\)\[(\d+)\]'", output)
+        if m and (output.count("error C") == 1 or (not missing and body is bodies[-1])):
             return int(m.group(1))
+    if missing:
+        raise IncompleteParameter(
+            "cannot measure by-value type " + ", ".join(sorted(missing))
+        )
     return None
 
 
@@ -393,9 +433,13 @@ def check(header, lines):
             hidden = returns_in_memory(header, cls, rtype)
         declared_stack = None
         if rb is not None and params is not None and not variadic:
-            want = declared_bytes(
-                header, cls, [param_type(p) for p in params if p.strip() != "..."]
-            )
+            try:
+                want = declared_bytes(
+                    header, cls, [param_type(p) for p in params if p.strip() != "..."]
+                )
+            except IncompleteParameter as error:
+                problems.append(str(error))
+                want = None
             declared_stack = want
             if want is not None and hidden:
                 want += 4

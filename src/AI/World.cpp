@@ -5,22 +5,20 @@
 #include <limits>
 #include "Pathfinding/World.h"
 
-namespace
+// The allocation owns the world in place. Its address survives the World
+// constructor, and delete destroys the world before freeing the allocation.
+struct Pathfinding::World::SingletonStorage
 {
-// Only CreateInstance allocates the singleton. Destroy it as its concrete type
-// because Pathfinding::World has a nonvirtual destructor.
-struct Instance : Pathfinding::World
-{
+    World world;
 };
-} // namespace
 
 // From src/AI/0x00A454D0_Pathfinding_World_CreateInstance.cpp
 // FUNCTION: 0x00A454D0
 Pathfinding::World *Pathfinding::World::CreateInstance()
 {
     if (!s_instance)
-        s_instance = new Instance;
-    return s_instance;
+        s_instance = new SingletonStorage;
+    return s_instance ? &s_instance->world : 0;
 }
 
 // From src/AI/0x00A45540_Pathfinding_World_DestroyInstance.cpp
@@ -29,12 +27,12 @@ void Pathfinding::World::DestroyInstance()
 {
     if (s_instance != 0)
     {
-        delete static_cast<Instance *>(s_instance);
+        delete s_instance;
         s_instance = 0;
     }
 }
 
-Pathfinding::World *Pathfinding::World::s_instance;
+Pathfinding::World::SingletonStorage *Pathfinding::World::s_instance;
 
 float DAT_00c4c0b4 = std::numeric_limits<float>::infinity();
 double DAT_00c4c0b8 = std::numeric_limits<double>::infinity();

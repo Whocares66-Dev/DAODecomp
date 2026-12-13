@@ -221,4 +221,5 @@ bool Math::AABB::vf0C(void *, void *, void *)
     return 0;
 }
 
+// FUNCTION: 0x00ACECA0 `dynamic initializer for 'Math::AABB::s_infinity''
 float Math::AABB::s_infinity = std::numeric_limits<float>::infinity();

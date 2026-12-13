@@ -742,97 +742,46 @@ void GUI::GUIPaperdoll::GetMorphSliderScales(int id, float *lo, float *hi)
 void GUI::GUIPaperdoll::GetEyeShapeTargets(int shape, ECBase::ECString *outFace, ECBase::ECString *outLashes,
                                            float *outWeight)
 {
-    float local_120[24];
-    const wchar_t *local_c0[48];
-
-    local_120[0] = 1.0f;
-    local_120[1] = 1.0f;
-    local_120[2] = 1.0f;
-    local_c0[0] = L"UHM_CHM_09a_0";
-    local_c0[1] = L"ULM_CHM_09a_0";
-    local_120[3] = 0.8f;
-    local_c0[2] = L"UHM_CHM_10a_0";
-    local_c0[3] = L"ULM_CHM_10a_0";
-    local_120[4] = 0.7f;
-    local_c0[4] = L"UHM_CHM_11a_0";
-    local_120[6] = 0.7f;
-    local_c0[5] = L"ULM_CHM_11a_0";
-    local_c0[6] = L"UHM_CHM_12a_0";
-    local_120[5] = 1.0f;
-    local_c0[7] = L"ULM_CHM_12a_0";
-    local_c0[8] = L"UHM_CHF_07a_0";
-    local_c0[9] = L"ULM_CHF_07a_0";
-    local_120[7] = 0.8f;
-    local_c0[10] = L"UHM_CHF_08a_0";
-    local_c0[11] = L"ULM_CHF_08a_0";
-    local_120[8] = 0.6f;
-    local_c0[12] = L"UHM_CHF_09a_0";
-    local_120[11] = 0.6f;
-    local_c0[13] = L"ULM_CHF_09a_0";
-    local_120[12] = 0.6f;
-    local_c0[14] = L"UHM_CHF_10a_0";
-    local_120[14] = 0.6f;
-    local_c0[15] = L"ULM_CHF_10a_0";
-    local_120[23] = 0.6f;
-    local_c0[16] = L"UHM_CDM_02a_0";
-    local_c0[17] = L"ULM_CDM_02a_0";
-    local_120[9] = 0.8f;
-    local_c0[18] = L"UHM_CDM_03a_0";
-    local_120[10] = 0.8f;
-    local_c0[19] = L"ULM_CDM_03a_0";
-    local_120[18] = 0.8f;
-    local_c0[20] = L"UHM_CDM_04a_0";
-    local_120[21] = 0.8f;
-    local_c0[21] = L"ULM_CDM_04a_0";
-    local_120[22] = 0.8f;
-    local_c0[22] = L"UHM_CDM_05a_0";
-    local_c0[23] = L"ULM_CDM_05a_0";
-    local_120[13] = 0.7f;
-    local_c0[24] = L"UHM_CDF_02a_0";
-    local_120[15] = 0.7f;
-    local_c0[25] = L"ULM_CDF_02a_0";
-    local_120[16] = 0.7f;
-    local_c0[26] = L"UHM_CDF_03a_0";
-    local_120[17] = 0.7f;
-    local_c0[27] = L"ULM_CDF_03a_0";
-    local_120[19] = 0.7f;
-    local_c0[28] = L"UHM_CDF_04a_0";
-    local_120[20] = 0.7f;
-    local_c0[29] = L"ULM_CDF_04a_0";
-    local_c0[30] = L"UHM_CDF_05a_0";
-    local_c0[31] = L"ULM_CDF_05a_0";
-    local_c0[32] = L"UHM_CEM_03a_0";
-    local_c0[33] = L"ULM_CEM_03a_0";
-    local_c0[34] = L"UHM_CEM_04a_0";
-    local_c0[35] = L"ULM_CEM_04a_0";
-    local_c0[36] = L"UHM_CEM_05a_0";
-    local_c0[37] = L"ULM_CEM_05a_0";
-    local_c0[38] = L"UHM_CEM_06a_0";
-    local_c0[39] = L"ULM_CEM_06a_0";
-    local_c0[40] = L"UHM_CEF_02a_0";
-    local_c0[41] = L"ULM_CEF_02a_0";
-    local_c0[42] = L"UHM_CEF_03a_0";
-    local_c0[43] = L"ULM_CEF_03a_0";
-    local_c0[44] = L"UHM_CEF_04a_0";
-    local_c0[45] = L"ULM_CEF_04a_0";
-    local_c0[46] = L"UHM_CEF_05a_0";
-    local_c0[47] = L"ULM_CEF_05a_0";
-
-    int iVar1 = GetHeroRaceGenderIndex();
-    outFace->Assign(local_c0[(shape + iVar1 * 4) * 2]);
-
-    iVar1 = GetHeroRaceGenderIndex();
-    outLashes->Assign(local_c0[(shape + iVar1 * 4) * 2 + 1]);
-
-    iVar1 = GetHeroRaceGenderIndex();
-    *outWeight = local_120[shape + iVar1 * 4];
+    // Four eye shapes per race and gender. Each name pair holds the face and eyelash targets.
+    const float weights[6][4] = {
+        {1.0f, 1.0f, 1.0f, 0.8f}, {0.7f, 1.0f, 0.7f, 0.8f}, {0.6f, 0.8f, 0.8f, 0.6f},
+        {0.6f, 0.7f, 0.6f, 0.7f}, {0.7f, 0.7f, 0.8f, 0.7f}, {0.7f, 0.8f, 0.8f, 0.6f},
+    };
+    const wchar_t *const names[6][4][2] = {
+        {{L"UHM_CHM_09a_0", L"ULM_CHM_09a_0"},
+         {L"UHM_CHM_10a_0", L"ULM_CHM_10a_0"},
+         {L"UHM_CHM_11a_0", L"ULM_CHM_11a_0"},
+         {L"UHM_CHM_12a_0", L"ULM_CHM_12a_0"}},
+        {{L"UHM_CHF_07a_0", L"ULM_CHF_07a_0"},
+         {L"UHM_CHF_08a_0", L"ULM_CHF_08a_0"},
+         {L"UHM_CHF_09a_0", L"ULM_CHF_09a_0"},
+         {L"UHM_CHF_10a_0", L"ULM_CHF_10a_0"}},
+        {{L"UHM_CDM_02a_0", L"ULM_CDM_02a_0"},
+         {L"UHM_CDM_03a_0", L"ULM_CDM_03a_0"},
+         {L"UHM_CDM_04a_0", L"ULM_CDM_04a_0"},
+         {L"UHM_CDM_05a_0", L"ULM_CDM_05a_0"}},
+        {{L"UHM_CDF_02a_0", L"ULM_CDF_02a_0"},
+         {L"UHM_CDF_03a_0", L"ULM_CDF_03a_0"},
+         {L"UHM_CDF_04a_0", L"ULM_CDF_04a_0"},
+         {L"UHM_CDF_05a_0", L"ULM_CDF_05a_0"}},
+        {{L"UHM_CEM_03a_0", L"ULM_CEM_03a_0"},
+         {L"UHM_CEM_04a_0", L"ULM_CEM_04a_0"},
+         {L"UHM_CEM_05a_0", L"ULM_CEM_05a_0"},
+         {L"UHM_CEM_06a_0", L"ULM_CEM_06a_0"}},
+        {{L"UHM_CEF_02a_0", L"ULM_CEF_02a_0"},
+         {L"UHM_CEF_03a_0", L"ULM_CEF_03a_0"},
+         {L"UHM_CEF_04a_0", L"ULM_CEF_04a_0"},
+         {L"UHM_CEF_05a_0", L"ULM_CEF_05a_0"}},
+    };
+    outFace->Assign(names[GetHeroRaceGenderIndex()][shape][0]);
+    outLashes->Assign(names[GetHeroRaceGenderIndex()][shape][1]);
+    *outWeight = weights[GetHeroRaceGenderIndex()][shape];
 }
 
 // FUNCTION: 0x007FE610
-int GUI::GUIPaperdoll::GetNoseShapeCount()
+unsigned int GUI::GUIPaperdoll::GetNoseShapeCount()
 {
-    int iVar1 = GetHeroRaceGenderIndex();
-    switch (iVar1)
+    switch (GetHeroRaceGenderIndex())
     {
     case 0:
     case 2:
@@ -1354,7 +1303,7 @@ int GUI::GUIPaperdoll::FindMorphMaterialVectorParam(const ECBase::ECString &mate
 }
 
 // FUNCTION: 0x007FF970
-int GUI::GUIPaperdoll::GetTattooCount()
+unsigned int GUI::GUIPaperdoll::GetTattooCount()
 {
     return tattoos.size();
 }
@@ -2208,15 +2157,15 @@ void GUI::GUIPaperdoll::SetTattoo(float value)
     }
     else
     {
-        int component = tattoos[(unsigned)tattoo].second;
-        SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", component, 0.0f);
+        unsigned previousComponent = tattoos[tattoo].second;
+        SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", previousComponent, 0.0f);
         tattoo = value;
-        TattooEntry &entry = tattoos[(unsigned)tattoo];
+        TattooEntry &entry = tattoos[tattoo];
         SetMorphTexture(L"FaceM1", L"mml_tTattooMask", entry.first);
-        int component2 = tattoos[(unsigned)tattoo].second;
+        unsigned component = tattoos[tattoo].second;
         if (entry.first.size() > 0)
         {
-            SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", component2, tattooIntensity);
+            SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", component, tattooIntensity);
         }
         QueueMorphUpdate();
     }
@@ -2226,13 +2175,12 @@ void GUI::GUIPaperdoll::SetTattoo(float value)
 void GUI::GUIPaperdoll::SetTattooIntensity(float value)
 {
     tattooIntensity = value;
-    float minV = Math::EPSILON;
-    if (!(tattoo < minV))
+    if (!(tattoo < Math::EPSILON))
     {
         if (tattoos.size() != 0)
         {
-            int comp = tattoos[(unsigned)tattoo].second;
-            SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", comp, tattooIntensity);
+            unsigned component = tattoos[tattoo].second;
+            SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", component, tattooIntensity);
             QueueMorphUpdate();
         }
     }
@@ -2311,12 +2259,12 @@ GUI::CharGenMorphConfig *__cdecl GUI::CharGenMorphConfig::Get()
 
 // The configuration's tattoo names, read through the const vector: size() and
 // the checked const operator[] (BuildTattooList 0x00804390).
-static __forceinline unsigned ConfigTattooCount(const GUI::CharGenMorphConfig *cfg)
+static inline unsigned ConfigTattooCount(const GUI::CharGenMorphConfig *cfg)
 {
     return cfg->tattoos.size();
 }
 
-static __forceinline const ECBase::ECString &ConfigTattooAt(const GUI::CharGenMorphConfig *cfg, unsigned i)
+static inline const ECBase::ECString &ConfigTattooAt(const GUI::CharGenMorphConfig *cfg, unsigned i)
 {
     return cfg->tattoos[i];
 }
@@ -2421,7 +2369,7 @@ void GUI::GUIPaperdoll::SetEyeShadowColor(float value)
 void GUI::GUIPaperdoll::SetTattooColor(float value)
 {
     tattooColor = value;
-    unsigned idx = (int)value;
+    unsigned idx = value;
     morphRecipe->names2[6] = CharGenMorphConfig::Get()->tattooColors[idx];
     morphRecipe->names2[7] = CharGenMorphConfig::Get()->tattooColors[idx];
     morphRecipe->names2[8] = CharGenMorphConfig::Get()->tattooColors[idx];
@@ -2439,10 +2387,10 @@ void GUI::GUIPaperdoll::SetEyebrowColor(float value)
     QueueMorphUpdate();
 }
 
-static __forceinline const unsigned int &HairComponent(GUI::GUIPaperdoll *doll, unsigned int index)
+static inline const unsigned int &HairComponent(GUI::GUIPaperdoll *doll, unsigned int index)
 {
     int race = doll->GetHeroRaceGenderIndex();
-    GUI::CharGenMorphConfig *__restrict config = GUI::CharGenMorphConfig::Get();
+    GUI::CharGenMorphConfig *config = GUI::CharGenMorphConfig::Get();
     return config->listD0[race][index];
 }
 
@@ -2455,12 +2403,12 @@ static __forceinline void ApplyHairWeight(GUI::GUIPaperdoll *doll, unsigned int 
 // FUNCTION: 0x008052C0
 void GUI::GUIPaperdoll::SetHair(float value)
 {
-    unsigned int index = (int)hair;
+    unsigned int index = hair;
     if (HairComponent(this, index) > 0)
         ApplyHairWeight(this, index, 0.0f, L"HairM1", L"g_vFacialHairWeights");
 
     hair = value;
-    index = (int)value;
+    index = value;
     int race = GetHeroRaceGenderIndex();
     CharGenMorphConfig *config = CharGenMorphConfig::Get();
     ECBase::ECString &name = config->list70[race][index];
@@ -2500,7 +2448,7 @@ void GUI::GUIPaperdoll::SetHairColor(float value)
     QueueMorphUpdate();
 }
 
-static __forceinline wchar_t &SkinCharacter(ECBase::ECString &s, unsigned i)
+static inline wchar_t &SkinCharacter(ECBase::ECString &s, unsigned i)
 {
     if (i <= s.size())
         return s[i];
@@ -2569,17 +2517,17 @@ void GUI::GUIPaperdoll::SetLipColor(float value)
     QueueMorphUpdate();
 }
 
-static __forceinline ECBase::ECDynArray<ECBase::ECString> &GetHairModels(GUI::CharGenMorphConfig *config, int index)
+static inline ECBase::ECDynArray<ECBase::ECString> &GetHairModels(GUI::CharGenMorphConfig *config, int index)
 {
     return config->list70[index];
 }
 
-static __forceinline ECBase::ECDynArray<unsigned int> &GetHairSubIndices(GUI::CharGenMorphConfig *config, int index)
+static inline ECBase::ECDynArray<unsigned int> &GetHairSubIndices(GUI::CharGenMorphConfig *config, int index)
 {
     return config->listD0[index];
 }
 
-static __forceinline ECBase::ECDynArray<ECBase::ECString> &GetBeards(GUI::CharGenMorphConfig *config, int index)
+static inline ECBase::ECDynArray<ECBase::ECString> &GetBeards(GUI::CharGenMorphConfig *config, int index)
 {
     return config->beards[index];
 }
@@ -2651,7 +2599,7 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
 
     noseShape = 0.0f;
     ECBase::ECString noseName;
-    for (i = 0; i < (unsigned int)GetNoseShapeCount(); ++i)
+    for (i = 0; i < GetNoseShapeCount(); ++i)
     {
         float shapeWeight;
         GetNoseShapeTarget(i, &noseName, &shapeWeight);
@@ -2773,14 +2721,8 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
     }
 }
 
-static __forceinline void CopyTargetWeight(GUI::GUIPaperdoll *doll, const ECBase::ECString &target,
-                                           const ECBase::ECString &name)
-{
-    doll->SetMorphTargetWeight(target, doll->GetMorphTargetWeight(name), true);
-}
-
 // Inline variant used by LoadHeadPresetFile (0x00809F50).
-static __forceinline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *reader, Gff4::Field *field)
+static inline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *reader, Gff4::Field *field)
 {
     if (field)
     {
@@ -2789,7 +2731,7 @@ static __forceinline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *read
         memcpy(&listOffset, fieldOffset + reader->dataPtr, sizeof(listOffset));
         if (listOffset != -1)
         {
-            unsigned elementType = static_cast<unsigned short>(field->typeWord);
+            unsigned elementType = field->typeWord & 0xffff;
             char *base = reader->image->Data();
             char *address = base + listOffset;
             return Gff4::ListReader(address, reader->image, reader->imageSize, elementType);
@@ -2798,24 +2740,24 @@ static __forceinline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *read
     return Gff4::ListReader(0, 0, 0, -1);
 }
 
-static __forceinline unsigned int StringCount(const Gff4::StructReader::ListPointer &list, bool valid)
+static inline unsigned int StringCount(const Gff4::StructReader::ListPointer &list, bool valid)
 {
     return valid ? *Gff4::StructReader::ListPointer::HeaderAt(list.data, list.offset) : 0;
 }
 
-static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float defaultValue)
+static inline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float defaultValue)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadFloat(field, &defaultValue);
 }
 
-static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float *defaultValue)
+static inline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float *defaultValue)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadFloat(field, defaultValue);
 }
 
-static __forceinline unsigned int ReadDwordField(Gff4::StructReader &reader, unsigned int id, unsigned int defaultValue)
+static inline unsigned int ReadDwordField(Gff4::StructReader &reader, unsigned int id, unsigned int defaultValue)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadDword(field, &defaultValue);
@@ -2890,7 +2832,7 @@ void GUI::GUIPaperdoll::SetSliderTargetWeight(const ECBase::ECString &name, floa
 
     if (!keep)
     {
-        CopyTargetWeight(this, s, name);
+        SetMorphTargetWeight(s, GetMorphTargetWeight(name), true);
     }
 
     SetMorphTargetWeight(s, -value, true);
@@ -3049,7 +2991,7 @@ void GUI::GUIPaperdoll::ApplySliderValues(float *values, bool keep)
     SetSliderTargetWeight(L"UH_NOS_01a_0", sliders[29], true, 0, keep);
     SetSliderTargetWeight(L"UH_NOS_02a_0", sliders[29], false, 0, keep);
 
-    for (unsigned int i = 0; i < static_cast<unsigned int>(GetNoseShapeCount()); ++i)
+    for (unsigned int i = 0; i < GetNoseShapeCount(); ++i)
     {
         ECBase::ECString name;
         float weight;
@@ -3180,10 +3122,8 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
 }
 
 // FUNCTION: 0x00809F50
-void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *structReader, bool applyRaceRule)
+void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *file, bool applyRaceRule)
 {
-    Gff4::StructReader *file = structReader;
-
     {
         Gff4::StructReader::ListPointer names;
         file->MakeListReader(&names, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphParts));
@@ -3349,7 +3289,7 @@ void GUI::GUIPaperdoll::LoadHeadPreset(float preset, bool refresh, bool queue)
     int race = GetHeroRaceGenderIndex();
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
     const ECBase::ECDynArray<ECBase::ECString> &list = cfg->headPresets[race];
-    LoadHeadPresetByName(&list[(unsigned)headPreset]);
+    LoadHeadPresetByName(&list[headPreset]);
     ReadSlidersFromRecipe();
     KeepNonSliderTargets();
     if (refresh)
@@ -3375,7 +3315,7 @@ void GUI::GUIPaperdoll::SetHeadPreset(float value)
     LoadHeadPreset(value, true, true);
 }
 
-static __forceinline unsigned ColorCount(ECBase::ECDynArray<ECBase::ECString> GUI::CharGenMorphConfig::*colors)
+static inline unsigned ColorCount(ECBase::ECDynArray<ECBase::ECString> GUI::CharGenMorphConfig::*colors)
 {
     const GUI::CharGenMorphConfig *config = GUI::CharGenMorphConfig::Get();
     return (config->*colors).size();
@@ -3401,7 +3341,7 @@ void GUI::GUIPaperdoll::BuildSliderEntries(std::vector<SliderEntry> *sliders)
     sliders->push_back(
         SliderEntry(6, 0x5b7ba, &GUIPaperdoll::SetEyeSize, &GUIPaperdoll::GetEyeSize, false, -1.0f, 1.0f));
     sliders->push_back(SliderEntry(7, 0x5b7be, &GUIPaperdoll::SetEyeColor, &GUIPaperdoll::GetEyeColor, true, 0.0f,
-                                   static_cast<float>(ColorCount(&CharGenMorphConfig::eyeColors)) - 1.0));
+                                   ColorCount(&CharGenMorphConfig::eyeColors) - 1.0f));
     sliders->push_back(SliderEntry(11, 0x5b7d1, &GUIPaperdoll::SetCheekboneDepth, &GUIPaperdoll::GetCheekboneDepth,
                                    false, -1.0f, 1.0f));
     sliders->push_back(SliderEntry(12, 0x5b7d3, &GUIPaperdoll::SetCheekboneWidth, &GUIPaperdoll::GetCheekboneWidth,
@@ -3425,7 +3365,7 @@ void GUI::GUIPaperdoll::BuildSliderEntries(std::vector<SliderEntry> *sliders)
     sliders->push_back(
         SliderEntry(21, 0x5b7d9, &GUIPaperdoll::SetJawWidth, &GUIPaperdoll::GetJawWidth, false, -1.0f, 1.0f));
     {
-        float shapes = static_cast<float>(static_cast<unsigned>(GetNoseShapeCount()));
+        float shapes = GetNoseShapeCount();
         sliders->push_back(
             SliderEntry(30, 0x5b7c2, &GUIPaperdoll::SetNoseShape, &GUIPaperdoll::GetNoseShape, true, 0.0f, shapes));
     }
@@ -3456,13 +3396,13 @@ void GUI::GUIPaperdoll::BuildSliderEntries(std::vector<SliderEntry> *sliders)
         sliders->push_back(SliderEntry(33, 0x5b7dd, &GUIPaperdoll::SetNeckThickness, &GUIPaperdoll::GetNeckThickness,
                                        false, -1.0f, 1.0f));
         {
-            float tattoos = static_cast<float>(static_cast<unsigned>(GetTattooCount())) - 0.999f;
+            float tattoos = GetTattooCount() - 0.999f;
             sliders->push_back(
                 SliderEntry(34, 0x5b7ad, &GUIPaperdoll::SetTattoo, &GUIPaperdoll::GetTattoo, true, 0.0f, tattoos));
         }
     }
     sliders->push_back(SliderEntry(35, 0x5b7ae, &GUIPaperdoll::SetTattooColor, &GUIPaperdoll::GetTattooColor, true,
-                                   0.0f, static_cast<float>(ColorCount(&CharGenMorphConfig::tattooColors)) - 1.0));
+                                   0.0f, ColorCount(&CharGenMorphConfig::tattooColors) - 1.0f));
     sliders->push_back(SliderEntry(36, 0x5b7af, &GUIPaperdoll::SetTattooIntensity, &GUIPaperdoll::GetTattooIntensity,
                                    false, 0.4f, 1.0f));
     sliders->push_back(
@@ -3471,15 +3411,15 @@ void GUI::GUIPaperdoll::BuildSliderEntries(std::vector<SliderEntry> *sliders)
         int race = GetHeroRaceGenderIndex();
         const CharGenMorphConfig *config = CharGenMorphConfig::Get();
         const unsigned count = config->headPresets[race].size();
-        sliders->push_back(SliderEntry(40, L"", &GUIPaperdoll::SetHeadPreset, &GUIPaperdoll::GetHeadPreset, true, 0.0f,
-                                       (float)count - 1.0));
+        sliders->push_back(
+            SliderEntry(40, L"", &GUIPaperdoll::SetHeadPreset, &GUIPaperdoll::GetHeadPreset, true, 0.0f, count - 1.0f));
     }
     {
         int race = GetHeroRaceGenderIndex();
         const CharGenMorphConfig *config = CharGenMorphConfig::Get();
         const unsigned count = config->list70[race].size();
         sliders->push_back(
-            SliderEntry(41, 0x5b7b0, &GUIPaperdoll::SetHair, &GUIPaperdoll::GetHair, true, 0.0f, (float)count - 1.0));
+            SliderEntry(41, 0x5b7b0, &GUIPaperdoll::SetHair, &GUIPaperdoll::GetHair, true, 0.0f, count - 1.0f));
     }
     sliders->push_back(SliderEntry(50, 0x5b7df, &GUIPaperdoll::SetPortraitLookUpDown,
                                    &GUIPaperdoll::GetPortraitLookUpDown, false, -30.0f, 30.0f));
@@ -3507,59 +3447,52 @@ void GUI::GUIPaperdoll::BuildSliderEntries(std::vector<SliderEntry> *sliders)
             race = GetHeroRaceGenderIndex();
             const CharGenMorphConfig *config = CharGenMorphConfig::Get();
             const unsigned count = config->beards[race].size();
-            sliders->push_back(SliderEntry(42, 0x5b7b1, &GUIPaperdoll::SetBeard, &GUIPaperdoll::GetBeard, true, 0.0f,
-                                           (float)count - 1.0));
+            sliders->push_back(
+                SliderEntry(42, 0x5b7b1, &GUIPaperdoll::SetBeard, &GUIPaperdoll::GetBeard, true, 0.0f, count - 1.0f));
             sliders->push_back(SliderEntry(43, 0x5b7b2, &GUIPaperdoll::SetHairColor, &GUIPaperdoll::GetHairColor, true,
-                                           0.0f,
-                                           static_cast<float>(ColorCount(&CharGenMorphConfig::hairColors)) - 1.0));
+                                           0.0f, ColorCount(&CharGenMorphConfig::hairColors) - 1.0f));
         }
         else
         {
             sliders->push_back(SliderEntry(43, 0x5b7b3, &GUIPaperdoll::SetHairColor, &GUIPaperdoll::GetHairColor, true,
-                                           0.0f,
-                                           static_cast<float>(ColorCount(&CharGenMorphConfig::hairColors)) - 1.0));
+                                           0.0f, ColorCount(&CharGenMorphConfig::hairColors) - 1.0f));
         }
         if (sourceCreature->GetRacialType() != 2)
         {
             sliders->push_back(
                 SliderEntry(38, 0x5b7b5, &GUIPaperdoll::SetStubble, &GUIPaperdoll::GetStubble, true, 0.0f, 15.0f));
             sliders->push_back(SliderEntry(39, 0x5b7b6, &GUIPaperdoll::SetEyebrowColor, &GUIPaperdoll::GetEyebrowColor,
-                                           true, 0.0f,
-                                           static_cast<float>(ColorCount(&CharGenMorphConfig::eyebrowColors)) - 1.0));
+                                           true, 0.0f, ColorCount(&CharGenMorphConfig::eyebrowColors) - 1.0f));
         }
         else
         {
             sliders->push_back(SliderEntry(39, 0x5b7b7, &GUIPaperdoll::SetEyebrowColor, &GUIPaperdoll::GetEyebrowColor,
-                                           true, 0.0f,
-                                           static_cast<float>(ColorCount(&CharGenMorphConfig::eyebrowColors)) - 1.0));
+                                           true, 0.0f, ColorCount(&CharGenMorphConfig::eyebrowColors) - 1.0f));
         }
     }
     else
     {
         sliders->push_back(SliderEntry(43, 0x5b7b3, &GUIPaperdoll::SetHairColor, &GUIPaperdoll::GetHairColor, true,
-                                       0.0f, static_cast<float>(ColorCount(&CharGenMorphConfig::hairColors)) - 1.0));
+                                       0.0f, ColorCount(&CharGenMorphConfig::hairColors) - 1.0f));
         sliders->push_back(SliderEntry(46, 0x5b7a7, &GUIPaperdoll::SetBlushColor, &GUIPaperdoll::GetBlushColor, true,
-                                       0.0f, static_cast<float>(ColorCount(&CharGenMorphConfig::blushColors)) - 1.0));
+                                       0.0f, ColorCount(&CharGenMorphConfig::blushColors) - 1.0f));
         sliders->push_back(SliderEntry(47, 0x5b7a8, &GUIPaperdoll::SetBlushIntensity, &GUIPaperdoll::GetBlushIntensity,
                                        false, 0.0f, 1.0f));
         sliders->push_back(SliderEntry(8, 0x5b7ab, &GUIPaperdoll::SetEyeShadowColor, &GUIPaperdoll::GetEyeShadowColor,
-                                       true, 0.0f,
-                                       static_cast<float>(ColorCount(&CharGenMorphConfig::eyeShadowColors)) - 1.0));
+                                       true, 0.0f, ColorCount(&CharGenMorphConfig::eyeShadowColors) - 1.0f));
         sliders->push_back(SliderEntry(9, 0x5b7ac, &GUIPaperdoll::SetEyeShadowIntensity,
                                        &GUIPaperdoll::GetEyeShadowIntensity, false, 0.0f, 1.0f));
         sliders->push_back(SliderEntry(48, 0x5b7a9, &GUIPaperdoll::SetLipColor, &GUIPaperdoll::GetLipColor, true, 0.0f,
-                                       static_cast<float>(ColorCount(&CharGenMorphConfig::lipColors)) - 1.0));
+                                       ColorCount(&CharGenMorphConfig::lipColors) - 1.0f));
         sliders->push_back(SliderEntry(49, 0x5b7aa, &GUIPaperdoll::SetLipIntensity, &GUIPaperdoll::GetLipIntensity,
                                        false, 0.0f, 1.0f));
         sliders->push_back(SliderEntry(39, 0x5b7b7, &GUIPaperdoll::SetEyebrowColor, &GUIPaperdoll::GetEyebrowColor,
-                                       true, 0.0f,
-                                       static_cast<float>(ColorCount(&CharGenMorphConfig::eyebrowColors)) - 1.0));
+                                       true, 0.0f, ColorCount(&CharGenMorphConfig::eyebrowColors) - 1.0f));
     }
     sliders->push_back(SliderEntry(44, 0x5b7a5, &GUIPaperdoll::SetSkinComplexion, &GUIPaperdoll::GetSkinComplexion,
-                                   true, 0.0f,
-                                   static_cast<float>(ColorCount(&CharGenMorphConfig::skinComplexions)) - 1.0));
+                                   true, 0.0f, ColorCount(&CharGenMorphConfig::skinComplexions) - 1.0f));
     sliders->push_back(SliderEntry(45, 0x5b7a6, &GUIPaperdoll::SetSkinTone, &GUIPaperdoll::GetSkinTone, true, 0.0f,
-                                   static_cast<float>(ColorCount(&CharGenMorphConfig::skinTones)) - 1.0));
+                                   ColorCount(&CharGenMorphConfig::skinTones) - 1.0f));
 }
 
 // The exe shares this with other identical functions (0x005BDCF0).

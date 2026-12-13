@@ -70,7 +70,7 @@ static inline void SetByteField(Gff4::FlatRef *out, unsigned int id, const unsig
     out->SetByteField(out->GetTemplateView().FindFieldById(id), v);
 }
 
-static inline Gff4::Field *FindTemplateField(Gff4::FlatRef *out, unsigned int id)
+static inline Gff4::Field *FindTemplateField(const Gff4::FlatRef *out, unsigned int id)
 {
     Gff4::TemplateView view;
     return out->GetTemplateView(&view)->FindFieldById(id);
@@ -81,7 +81,7 @@ static inline void SetOffsetById(Gff4::FlatRef *out, unsigned int id, unsigned i
     out->SetOffsetField(FindTemplateField(out, id), v);
 }
 
-static inline void SetDwordFieldById(Gff4::FlatRef *out, unsigned int id, const unsigned int &v)
+static inline void SetDwordFieldById(const Gff4::FlatRef *out, unsigned int id, const unsigned int &v)
 {
     out->SetDwordField(FindTemplateField(out, id), &v);
 }
@@ -647,61 +647,41 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMapElement(XML_Document_N
     flatRef->SetDword4Field(flatRef->GetTemplateView().FindFieldById(0x179b), &rgba.r);
 }
 
-static inline void SetFloat(Gff4::FlatRef *ref, Gff4::TemplateView &view, unsigned int id, const float &value)
-{
-    ref->SetFloatField(ref->GetTemplateView(&view)->FindFieldById(id), &value);
-}
-
-static inline void SetByte(Gff4::FlatRef *ref, Gff4::TemplateView &view, unsigned int id, const unsigned char &value)
-{
-    ref->SetByteField(ref->GetTemplateView(&view)->FindFieldById(id), &value);
-}
-
 // FUNCTION: 0x005982A0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLSpawnVolume(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
-    Gff4::TemplateView tmp;
-    struct
-    {
-        Math::Vector4f axis, maxCorner, minCorner;
-    } vectors;
     ECBase::ECString type(GetAttr(xmlNode, L"SpawnVolumeType", L"Mesh"));
     int kind = 0;
-    vectors.axis.x = 0.0f;
-    vectors.axis.y = 0.0f;
-    vectors.axis.z = 0.0f;
-    vectors.minCorner.x = 0.0f;
-    vectors.minCorner.y = 0.0f;
-    vectors.minCorner.z = 0.0f;
-    vectors.maxCorner.x = 0.0f;
-    vectors.maxCorner.y = 0.0f;
-    vectors.maxCorner.z = 0.0f;
+    Vector3f axis;
+    Vector3f minCorner;
+    Vector3f maxCorner;
     if (type.EqualsNoCase(L"Sphere") == 1)
     {
         kind = 1;
-        SetFloat(flatRef, tmp, 0x188e, GetAttr(xmlNode, L"Radius", L"1").WideToFloat());
+        SetFloatFieldById(flatRef, 0x188e, GetAttr(xmlNode, L"Radius", L"1").WideToFloat());
     }
     else if (type.EqualsNoCase(L"Cylinder") == 1)
     {
         kind = 2;
-        ParseVector3Text(GetAttr(xmlNode, L"Axis", L"0 0 1"), &vectors.axis.x);
-        SetFloat(flatRef, tmp, 0x188e, GetAttr(xmlNode, L"Radius", L"1").WideToFloat());
-        SetFloat(flatRef, tmp, 0x188f, GetAttr(xmlNode, L"Length", L"1").WideToFloat());
-        flatRef->SetVector4Field(flatRef->GetTemplateView(&tmp)->FindFieldById(0x1890), &vectors.axis.x);
+        ParseVector3Text(GetAttr(xmlNode, L"Axis", L"0 0 1"), &axis.x);
+        SetFloatFieldById(flatRef, 0x188e, GetAttr(xmlNode, L"Radius", L"1").WideToFloat());
+        SetFloatFieldById(flatRef, 0x188f, GetAttr(xmlNode, L"Length", L"1").WideToFloat());
+        flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(0x1890), &axis.x);
     }
     else if (type.EqualsNoCase(L"Box") == 1)
     {
         kind = 3;
-        ParseVector3Text(GetAttr(xmlNode, L"MinCorner", L"0 0 0"), &vectors.minCorner.x);
-        ParseVector3Text(GetAttr(xmlNode, L"MaxCorner", L"1 1 1"), &vectors.maxCorner.x);
-        flatRef->SetVector4FieldById(0x1891, &vectors.minCorner.x);
-        flatRef->SetVector4FieldById(0x1892, &vectors.maxCorner.x);
+        ParseVector3Text(GetAttr(xmlNode, L"MinCorner", L"0 0 0"), &minCorner.x);
+        ParseVector3Text(GetAttr(xmlNode, L"MaxCorner", L"1 1 1"), &maxCorner.x);
+        flatRef->SetVector4FieldById(0x1891, &minCorner.x);
+        flatRef->SetVector4FieldById(0x1892, &maxCorner.x);
     }
-    SetByte(flatRef, tmp, 0x188d, kind);
-    SetByte(flatRef, tmp, 0x179d, xmlNode->GetAttribute(L"SpawnWithinVolume", g_emptyString).WideToLong() != 0);
-    SetByte(flatRef, tmp, 0x179e, xmlNode->GetAttribute(L"InvertSpawnVolumeNormals", g_emptyString).WideToLong() != 0);
-    SetByte(flatRef, tmp, 0x1893,
-            xmlNode->GetAttribute(L"UseVolumeNormalsForDirection", g_emptyString).WideToLong() != 0);
+    SetByteFieldById(flatRef, 0x188d, kind);
+    SetByteFieldById(flatRef, 0x179d, xmlNode->GetAttribute(L"SpawnWithinVolume", g_emptyString).WideToLong() != 0);
+    SetByteFieldById(flatRef, 0x179e,
+                     xmlNode->GetAttribute(L"InvertSpawnVolumeNormals", g_emptyString).WideToLong() != 0);
+    SetByteFieldById(flatRef, 0x1893,
+                     xmlNode->GetAttribute(L"UseVolumeNormalsForDirection", g_emptyString).WideToLong() != 0);
 }
 
 // FUNCTION: 0x005988F0
@@ -1673,7 +1653,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelHierarchy(XML_Document_
             unsigned int index = 0;
             WStringMap<Gff4::FlatRef>::Iterator it;
             for (l0d4.Begin(it); it.valid; l0d4.Next(it), ++index)
-                SetDwordFieldById(const_cast<Gff4::FlatRef *>(&l0d4.Value(it)), 0x1882, index);
+                SetDwordFieldById(&l0d4.Value(it), 0x1882, index);
             SetDwordFieldById(out, 0x1883, index);
         }
     }
@@ -1875,11 +1855,8 @@ static inline void SetByteById(Gff4::FlatRef *out, unsigned int id, unsigned cha
 void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Node *node, Gff4::FlatRef *out)
 {
     unsigned char b;
-    union {
-        float f;
-        unsigned int u;
-        unsigned int cols;
-    };
+    float f;
+    unsigned int uintValue;
     float spawnSpread[2];
     float movementSpread[2];
     ParseFloatsText(node->GetAttribute(L"SpawnSpread", g_emptyString), 2, &spawnSpread[0]);
@@ -1914,9 +1891,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Nod
     SetFloatField(out, 0x182a, &(f = node->GetAttribute(L"TargetRadius", g_emptyString).WideToFloat()));
 
     SetDwordField(out, 0x1795,
-                  &(u = ParseOrientationBehavior(&node->GetAttribute(L"OrientationBehaviour", g_emptyString))));
+                  &(uintValue = ParseOrientationBehavior(&node->GetAttribute(L"OrientationBehaviour", g_emptyString))));
     SetDwordField(out, 0x1796,
-                  &(u = ParseParticleInheritance(&node->GetAttribute(L"ParticleInheritance", g_emptyString))));
+                  &(uintValue = ParseParticleInheritance(&node->GetAttribute(L"ParticleInheritance", g_emptyString))));
     SetByteField(
         out, 0x185a,
         &(b = static_cast<unsigned char>(ParseEmitterType(&node->GetAttribute(L"EmitterType", g_emptyString)))));
@@ -1946,7 +1923,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Nod
     out->SetStringField(0x188c, &node->GetAttribute(L"MeshParticleModel", g_emptyString));
 
     SetFloatField(out, 0x1786, &(f = GetAttr(node, L"InvMovementSpreadUpdateDelay", L"1000").WideToFloat()));
-    SetDwordField(out, 0x18a4, &(u = GetAttr(node, L"UVDistributionSize", L"1").WideToLongSigned()));
+    SetDwordField(out, 0x18a4, &(uintValue = GetAttr(node, L"UVDistributionSize", L"1").WideToLongSigned()));
 
     SetByteField(out, 0x18a5, &(b = node->GetAttribute(L"IgnoreDistortion", g_emptyString).WideToLongSigned() != 0));
     SetByteField(out, 0x18b1, &(b = node->GetAttribute(L"SplatEmitter", g_emptyString).WideToLongSigned() != 0));
@@ -1975,22 +1952,22 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Nod
     SetFloatField(out, 0x1889, &(f = GetAttr(node, L"AgeMapScaleYMultiplier", "1").WideToFloat()));
 
     unsigned int rows = node->GetAttribute(L"FlipbookRows", g_emptyString).WideToLong();
-    cols = node->GetAttribute(L"FlipbookColumns", g_emptyString).WideToLong();
+    uintValue = node->GetAttribute(L"FlipbookColumns", g_emptyString).WideToLong();
     unsigned int flipType = ParseFlipbookType(&node->GetAttribute(L"FlipbookType", g_emptyString));
 
     if (rows > 255)
     {
         rows = 1;
     }
-    if (cols > 255)
+    if (uintValue > 255)
     {
-        cols = 1;
+        uintValue = 1;
     }
     if (flipType > 255)
     {
         flipType = 0;
     }
-    if (rows == 1 && cols == 1 && flipType == 1)
+    if (rows == 1 && uintValue == 1 && flipType == 1)
     {
         flipType = 0;
     }
@@ -1999,7 +1976,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Nod
     SetFloatField(out, 0x1824, &(fps = node->GetAttribute(L"FramesPerSecond", g_emptyString).WideToFloat()));
     SetByteField(out, 0x182d, &(b = static_cast<unsigned char>(flipType)));
     SetByteField(out, 0x1825, &(b = static_cast<unsigned char>(rows)));
-    SetByteField(out, 0x1826, &(b = static_cast<unsigned char>(cols)));
+    SetByteField(out, 0x1826, &(b = static_cast<unsigned char>(uintValue)));
     SetByteField(out, 0x1827, &(b = node->GetAttribute(L"RandomStartFrame", g_emptyString).WideToLong() != 0));
     out->SetStringField(0x18b5, &node->GetAttribute(L"UserParamName", g_emptyString));
     SetByteField(out, 0x18c4, &(b = node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0));
@@ -2510,7 +2487,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLShape(XML_Document_Node *nod
 static inline void SetJointType(Gff4::FlatRef *out, unsigned int id, const unsigned int *v)
 {
     // VC8 emits a direct call through this member pointer and keeps the joint type in the input record.
-    void (Gff4::FlatRef::*setter)(Gff4::Field *, const unsigned int *) = &Gff4::FlatRef::SetDwordField;
+    void (Gff4::FlatRef::*setter)(Gff4::Field *, const unsigned int *) const = &Gff4::FlatRef::SetDwordField;
     (out->*setter)(out->GetTemplateView().FindFieldById(id), v);
 }
 
@@ -2602,74 +2579,67 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
         SetFloatField(ref, 0x17c8, &values.torque);
     }
     SetBoolById(ref, 0x17c9, node->GetAttribute(L"CollisionEnabled", g_emptyString).WideToLong() != 0);
-    Gff4::FlatFile *file = ref->file;
-    switch (values.type)
     {
-    case 0: {
+        Gff4::FlatFile *file = ref->file;
         Gff4::FlatRef child;
-        file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyCylinder, 0));
-        ref->SetStructRefFieldById(0x17c0, &child);
-        break;
-    }
-    case 1: {
-        Gff4::FlatRef child;
-        file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyJointD6, 0));
-        ref->SetStructRefFieldById(0x17c0, &child);
-        ReadXMLJointD6(values.node, &child);
-        break;
-    }
-    case 2: {
-        Gff4::FlatRef child;
-        file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyDistance, 0));
-        ref->SetStructRefFieldById(0x17c0, &child);
-        ReadXMLJointDistance(values.node, &child);
-        break;
-    }
-    case 3: {
-        Gff4::FlatRef child;
-        file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyFixed, 0));
-        ref->SetStructRefFieldById(0x17c0, &child);
-        break;
-    }
-    case 4: {
-        Gff4::FlatRef child;
-        file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPrismatic, 0));
-        ref->SetStructRefFieldById(0x17c0, &child);
-        break;
-    }
-    case 5: {
-        Gff4::FlatRef child;
-        file->GetRefAtOffset(&child, file->AllocStruct(tmplPhy328, 0));
-        ref->SetStructRefFieldById(0x17c0, &child);
-        break;
-    }
-    case 6: {
-        Gff4::FlatRef child;
-        file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPrismaticSpring, 0));
-        ref->SetStructRefFieldById(0x17c0, &child);
-        break;
-    }
-    case 7: {
-        Gff4::FlatRef child;
-        file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPulley, 0));
-        ref->SetStructRefFieldById(0x17c0, &child);
-        ReadXMLJointPulley(values.node, &child);
-        break;
-    }
-    case 8: {
-        Gff4::FlatRef child;
-        file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyRevolute, 0));
-        ref->SetStructRefFieldById(0x17c0, &child);
-        ReadXMLJointRevolute(values.node, &child);
-        break;
-    }
-    case 9: {
-        Gff4::FlatRef child;
-        file->GetRefAtOffset(&child, file->AllocStruct(tmplPhySpherical, 0));
-        ref->SetStructRefFieldById(0x17c0, &child);
-        ReadXMLJointSpherical(values.node, &child);
-        break;
-    }
+        switch (values.type)
+        {
+        case 0: {
+            file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyCylinder, 0));
+            ref->SetStructRefFieldById(0x17c0, &child);
+            break;
+        }
+        case 1: {
+            file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyJointD6, 0));
+            ref->SetStructRefFieldById(0x17c0, &child);
+            ReadXMLJointD6(values.node, &child);
+            break;
+        }
+        case 2: {
+            file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyDistance, 0));
+            ref->SetStructRefFieldById(0x17c0, &child);
+            ReadXMLJointDistance(values.node, &child);
+            break;
+        }
+        case 3: {
+            file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyFixed, 0));
+            ref->SetStructRefFieldById(0x17c0, &child);
+            break;
+        }
+        case 4: {
+            file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPrismatic, 0));
+            ref->SetStructRefFieldById(0x17c0, &child);
+            break;
+        }
+        case 5: {
+            file->GetRefAtOffset(&child, file->AllocStruct(tmplPhy328, 0));
+            ref->SetStructRefFieldById(0x17c0, &child);
+            break;
+        }
+        case 6: {
+            file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPrismaticSpring, 0));
+            ref->SetStructRefFieldById(0x17c0, &child);
+            break;
+        }
+        case 7: {
+            file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPulley, 0));
+            ref->SetStructRefFieldById(0x17c0, &child);
+            ReadXMLJointPulley(values.node, &child);
+            break;
+        }
+        case 8: {
+            file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyRevolute, 0));
+            ref->SetStructRefFieldById(0x17c0, &child);
+            ReadXMLJointRevolute(values.node, &child);
+            break;
+        }
+        case 9: {
+            file->GetRefAtOffset(&child, file->AllocStruct(tmplPhySpherical, 0));
+            ref->SetStructRefFieldById(0x17c0, &child);
+            ReadXMLJointSpherical(values.node, &child);
+            break;
+        }
+        }
     }
 }
 

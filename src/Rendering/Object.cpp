@@ -44,7 +44,6 @@
 #include "GraphicsStructures/ObjectNodeCrust.h"
 #include "Quaternion.h"
 #include "GraphicsStructures/Dependency.h"
-#include "Graphics/MaterialArtVector4f.h"
 #include "Animation/AnimationTask.h"
 #include "Animation/AnimationTree.h"
 #include <vector>
@@ -67,6 +66,7 @@
 #include "Graphics/Material.h"
 #include "Renderer/UmbraBinding.h"
 #include "Umbra/OBBModel.h"
+#include "Umbra/Matrix4x4.h"
 #include "GraphicsStructures/LightmapRecord.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "FacialAnimation/FacialAnimationManager.h"
@@ -95,7 +95,7 @@ ECBase::ECString GraphicsStructures::Object::s_rootBoneName(L"Root");
 
 namespace
 {
-__forceinline void CopyRotation(Quaternion &dest, const float *src)
+inline void CopyRotation(Quaternion &dest, const float *src)
 {
     dest.x = src[0];
     dest.y = src[1];
@@ -103,7 +103,7 @@ __forceinline void CopyRotation(Quaternion &dest, const float *src)
     dest.w = src[3];
 }
 
-__forceinline void CopyRotation(float *dest, const float *src)
+inline void CopyRotation(float *dest, const float *src)
 {
     dest[0] = src[0];
     dest[1] = src[1];
@@ -111,7 +111,7 @@ __forceinline void CopyRotation(float *dest, const float *src)
     dest[3] = src[3];
 }
 
-__forceinline void CopyRotation(float *dest, const Quaternion &src)
+inline void CopyRotation(float *dest, const Quaternion &src)
 {
     dest[0] = src.x;
     dest[1] = src.y;
@@ -203,12 +203,12 @@ GraphicsStructures::ObjectNode *GraphicsStructures::Object::FindRootNodeByName(c
 // The callees take the name by address; the exe passes a temporary bound to a
 // reference, whose address is taken again at the call (lea), not the
 // constructor's returned this.
-static __forceinline const ECBase::ECString *NameArgument(const ECBase::ECString &name)
+static inline const ECBase::ECString *NameArgument(const ECBase::ECString &name)
 {
     return &name;
 }
 
-#pragma intrinsic(_ReadBarrier, _WriteBarrier, _ReadWriteBarrier)
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern ECBase::ECString g_emptyString;
 
@@ -218,7 +218,7 @@ extern ECBase::ECString g_mouthBaseNodeName;
 
 extern ECBase::ECString g_neckNodeName;
 
-__forceinline void SetPoint(Math::Vector4f &v, float a, float b, float c, float d)
+inline void SetPoint(Math::Vector4f &v, float a, float b, float c, float d)
 {
     v.x = a;
     v.y = b;
@@ -226,14 +226,14 @@ __forceinline void SetPoint(Math::Vector4f &v, float a, float b, float c, float 
     v.w = d;
 }
 
-__forceinline float Midpoint(float a, float b)
+inline float Midpoint(float a, float b)
 {
     return a + (b / 2.0);
 }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-__forceinline void SetVec3(float *out, float x, float y, float z)
+inline void SetVec3(float *out, float x, float y, float z)
 {
     out[0] = x;
     out[1] = y;
@@ -243,29 +243,6 @@ __forceinline void SetVec3(float *out, float x, float y, float z)
 namespace GraphicsStructures
 {
 typedef ECBase::ECDynArray<ObjectNodeCrust *> CrustNodes;
-
-__forceinline void GetExportFootprint(ExportValue &value, int *system, int *other)
-{
-    Graphics::MaterialArtVector4f *material = reinterpret_cast<Graphics::MaterialArtVector4f *>(&value);
-    switch (value.valueType)
-    {
-    case 0:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
-        _ReadBarrier();
-        break;
-    case 1:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
-        _WriteBarrier();
-        break;
-    case 2:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
-        _ReadWriteBarrier();
-        break;
-    case 3:
-        material->Graphics::MaterialArtVector4f::GetMemoryFootprint(system, other);
-        break;
-    }
-}
 
 } // namespace GraphicsStructures
 template __declspec(noinline) void std::vector<Animation::TrackCursor>::resize(size_type newSize);
@@ -282,7 +259,7 @@ template __declspec(noinline) void std::list<GraphicsStructures::ObjectNode *>::
     GraphicsStructures::ObjectNode *const &value);
 
 #pragma inline_depth(0)
-static __forceinline void ClearObjectNodeQueue(Core::ListQueue<GraphicsStructures::ObjectNode *> &q)
+static inline void ClearObjectNodeQueue(Core::ListQueue<GraphicsStructures::ObjectNode *> &q)
 {
     q.clear();
 }
@@ -290,7 +267,7 @@ static __forceinline void ClearObjectNodeQueue(Core::ListQueue<GraphicsStructure
 #pragma inline_depth()
 template __declspec(noinline) bool std::vector<MeshLightmapRecord>::empty() const; // out of line (0x00543F80)
 
-static __forceinline void CopyRenderableNodeFlags(Graphics::IRenderableNode *dst, const Graphics::IRenderableNode *src)
+static inline void CopyRenderableNodeFlags(Graphics::IRenderableNode *dst, const Graphics::IRenderableNode *src)
 {
     unsigned old = dst->flags;
     unsigned value = src->flags;
@@ -303,7 +280,7 @@ static __forceinline void CopyRenderableNodeFlags(Graphics::IRenderableNode *dst
 
 template __declspec(noinline) void std::vector<Animation::ModelAnimationTree *>::resize(size_type);
 
-__forceinline bool IsTarget(const GraphicsStructures::ExportValue &value, const void *target)
+inline bool IsTarget(const GraphicsStructures::ExportValue &value, const void *target)
 {
     if (value.valueType > 3)
         return false;
@@ -482,7 +459,7 @@ bool GraphicsStructures::Object::HasTriggerSubObject()
 // Nearby callers depend on the register information VC8 derives from this
 // definition.
 // FUNCTION: 0x00542960
-__declspec(noinline) void GraphicsStructures::Object::SetForceUpdate(bool force)
+void GraphicsStructures::Object::SetForceUpdate(bool force)
 {
     forceUpdate = force;
 }
@@ -614,19 +591,19 @@ GraphicsStructures::ObjectAttachDependency::ObjectAttachDependency(Object *child
 {
     follower = childObject;
     const Math::Vector4f &t = *Math::Vector4f::UnitW();
-    offsetTranslation[0] = t.x;
-    offsetTranslation[1] = t.y;
-    offsetTranslation[2] = t.z;
-    offsetTranslation[3] = t.w;
+    offsetTranslation.x = t.x;
+    offsetTranslation.y = t.y;
+    offsetTranslation.z = t.z;
+    offsetTranslation.w = t.w;
     offsetRotation = *Quaternion::UnitW();
 }
 
 // FUNCTION: 0x00542EA0
 void GraphicsStructures::ObjectAttachDependency::SetOffsetTranslation(const Math::VectorUA4f *translation)
 {
-    if (static_cast<const void *>(offsetTranslation) != translation)
+    if (static_cast<const void *>(&offsetTranslation) != translation)
     {
-        memcpy(offsetTranslation, translation, sizeof(offsetTranslation));
+        memcpy(&offsetTranslation, translation, sizeof(offsetTranslation));
     }
 }
 
@@ -862,7 +839,7 @@ bool GraphicsStructures::Object::AttachEmitterTargetToObjectNode(const ECBase::E
     return result;
 }
 
-static __forceinline Math::Vector4f TriggerSegmentDelta(const Math::Vector4f &end, __m128 start)
+static inline Math::Vector4f TriggerSegmentDelta(const Math::Vector4f &end, __m128 start)
 {
     Math::Vector4f delta;
     delta.v = _mm_sub_ps(end.v, start);
@@ -878,7 +855,7 @@ static __forceinline Vector3f TriggerSegmentDirection(const Math::Vector4f &delt
     return Vector3::Normalized(input);
 }
 
-__forceinline void LoadVector3(Math::Vector4f &v, const Vector3f *p)
+inline void LoadVector3(Math::Vector4f &v, const Vector3f *p)
 {
     if (!p)
         memset(&v, 0, sizeof(Vector3));
@@ -1126,7 +1103,7 @@ void GraphicsStructures::Object::CollectResourceFootprint(Graphics::MemoryFootpr
     }
 }
 
-static __forceinline GraphicsStructures::ObjectNode *GetRootNode(GraphicsStructures::ObjectNode *node)
+static inline GraphicsStructures::ObjectNode *GetRootNode(GraphicsStructures::ObjectNode *node)
 {
     while (node->parent)
         node = node->parent;
@@ -1327,7 +1304,7 @@ float GraphicsStructures::ExportValue::AccumulateOverrideFloat(float *out, ::Ani
 
 // From src/Animation/0x00544370_Animation_ApplyAdditiveFloat.cpp
 // FUNCTION: 0x00544370
-void GraphicsStructures::ExportValue::ApplyAdditiveFloat(void *out, ::Animation::ClipContribution *entries,
+void GraphicsStructures::ExportValue::ApplyAdditiveFloat(float *out, ::Animation::ClipContribution *entries,
                                                          unsigned int count, ::Animation::TrackCursor *tracks,
                                                          unsigned int base)
 {
@@ -1342,7 +1319,7 @@ void GraphicsStructures::ExportValue::ApplyAdditiveFloat(void *out, ::Animation:
             if (track != 0)
             {
                 value = track->SampleFloatTrack(entries[i].time, &slot->key, &entries[i]);
-                AddScaledFloat(static_cast<float *>(out), &value, scale);
+                AddScaledFloat(out, &value, scale);
             }
         }
     }
@@ -1705,7 +1682,7 @@ void GraphicsStructures::Object::ApplyTintColor(Math::VectorUA4f *tint)
     {
         renderableNodes[i]->SetTintColor(tint);
     }
-    tintColor.Math::VectorUA4f::VectorUA4f(tint);
+    tintColor = *tint;
 }
 
 static inline void RefreshBoundsBox(GraphicsStructures::Object *self, Graphics::ISceneInstance *scene);
@@ -1813,7 +1790,7 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f *outCente
         Math::Matrix4x4f::FromQuaternionTranslationScale(&matrix, &orientation.x, &pos.x, &sc.x);
         Math::Vector4f mid(Midpoint(boundsMin.x, diff.x), Midpoint(boundsMin.y, diff.y), Midpoint(boundsMin.z, diff.z),
                            1.0f);
-        outCenter->NormalizedW(&Math::Matrix4x4f::MultiplyVector4(&diff, matrix, mid)->x);
+        outCenter->NormalizedW(*Math::Matrix4x4f::MultiplyVector4(&diff, matrix, mid));
         if (tracked && trackedNode)
         {
             diff.x = place.x;
@@ -2221,10 +2198,9 @@ void GraphicsStructures::Object::SetEnvModelCutAwayOverride(bool override)
 
 // From src/Rendering/0x00546700_GraphicsStructures_Object_SetVariationTint.cpp
 // FUNCTION: 0x00546700
-void GraphicsStructures::Object::SetVariationTint(const void *tint)
+void GraphicsStructures::Object::SetVariationTint(const Math::VectorUA4f *tint)
 {
-    Math::VectorUA4f &tintValue = variationTint;
-    tintValue.Math::VectorUA4f::VectorUA4f(tint);
+    variationTint = *tint;
     unsigned int count = renderableNodes.InlineSize();
     ECBase::ECString name(L"mml_vUserColorMultiplier");
     for (unsigned int i = 0; i < count; ++i)
@@ -2256,7 +2232,7 @@ void GraphicsStructures::Object::SetVariationTint(const void *tint)
                     Graphics::MaterialObjectInstance *material = mesh->materialInstance;
                     if (material != 0)
                     {
-                        material->SetParameter(name, tintValue, true);
+                        material->SetParameter(name, variationTint, true);
                     }
                 }
             }
@@ -2276,7 +2252,7 @@ void GraphicsStructures::Object::SetTintColor(const Vector3 *src)
 {
     Math::Vector4f rgb;
     __declspec(align(16)) Math::VectorUA4f color;
-    rgb.CopyXYZ(src);
+    rgb.CopyXYZ(&src->x);
     ApplyTintColor(color.SetFromVector3W(&rgb.x, tintColor.w));
 }
 
@@ -2771,7 +2747,7 @@ void GraphicsStructures::Object::UpdateBoundsBoxAndExports(double unused)
 
 // attachedObjects' first element as DetachFromPhysicsScene and
 // ReleaseNodePhysicsActor read it (an ECDynArray<Object *>, whose default is 0x00C318D0)
-static __forceinline GraphicsStructures::Object *&FirstAttachedObject(
+static inline GraphicsStructures::Object *&FirstAttachedObject(
     ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
 {
     if (objects.InlineSize() != 0)
@@ -3057,9 +3033,22 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
         count = exportValues.InlineSize();
         for (i = 0; i < count; ++i)
         {
-            ExportValue *e;
-            e = &exportValues[i];
-            GetExportFootprint(*e, &sys, &oth);
+            const ExportValue &value = exportValues[i];
+            switch (value.valueType)
+            {
+            case 0:
+                value.GetMemoryFootprint<0>(&sys, &oth);
+                break;
+            case 1:
+                value.GetMemoryFootprint<1>(&sys, &oth);
+                break;
+            case 2:
+                value.GetMemoryFootprint<2>(&sys, &oth);
+                break;
+            case 3:
+                value.GetMemoryFootprint<3>(&sys, &oth);
+                break;
+            }
             *system += sys;
             *other += oth;
         }
@@ -3275,7 +3264,7 @@ void GraphicsStructures::Object::ApplyLightmapRecords(ECBase::ECDynArray<MeshLig
                     }
                     if (found)
                     {
-                        mesh->OverrideTextures(const_cast<wchar_t *>(cur._Myptr->textureName.c_str()));
+                        mesh->OverrideTextures(cur._Myptr->textureName.c_str());
                         mesh->SetLightmapOffsetAndScale(&cur._Myptr->offsetScale);
                     }
                 }
@@ -3448,7 +3437,7 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
     }
 
     result = true;
-    if (Math::VectorUA4f::NotEqualsHomogeneous(&lastPlace, &place))
+    if (Math::VectorUA4f::NotEqualsHomogeneous(&lastPlace.x, &place.x))
         SetPlace(&place);
     if (Math::VectorUA4f::NotEquals4(&orientation.x, &lastOrientation.x))
         SetOrientation(&orientation);
@@ -3510,10 +3499,10 @@ done:
             m2.m30 = center.x;
             m2.m31 = center.y;
             m2.m32 = center.z;
-            Math::Matrix4x4f cell = m2;
-            proxy->setObjectToCellMatrix(cell.m);
+            Umbra::Matrix4x4 cell = Renderer::ToUmbraMatrix(m2);
+            proxy->setObjectToCellMatrix(cell);
             if (umbraProxy->shadowObject != 0)
-                umbraProxy->shadowObject->setObjectToCellMatrix(cell.m);
+                umbraProxy->shadowObject->setObjectToCellMatrix(cell);
         }
     }
     return result;
@@ -3918,8 +3907,8 @@ void GraphicsStructures::Object::RemoveDependent(Dependency *dependency)
 bool GraphicsStructures::Object::ApplyMorphByName(const ECBase::ECString *morphName, bool highLod)
 {
     D3DDriver::D3DGraphicsDriverManager *driverManager = D3DDriver::D3DGraphicsDriverManager::Get();
-    Multithreading::SynchSafePointer<Morph> morph = GraphicsStructuresManager::Get()->FindOrLoadMorph(
-        const_cast<ECBase::ECString *>(morphName), driverManager->GetCurrentDriver());
+    Multithreading::SynchSafePointer<Morph> morph =
+        GraphicsStructuresManager::Get()->FindOrLoadMorph(morphName, driverManager->GetCurrentDriver());
     if (morph.target == 0)
     {
         return false;
@@ -4085,8 +4074,8 @@ unsigned int GraphicsStructures::Object::GetUsePointCount()
     return usePointNodes.InlineSize();
 }
 
-static __forceinline bool BindFacialBone(FacialAnimation::FacialAnimationPlayer *player,
-                                         GraphicsStructures::ObjectNode *node, int level)
+static inline bool BindFacialBone(FacialAnimation::FacialAnimationPlayer *player, GraphicsStructures::ObjectNode *node,
+                                  int level)
 {
     FacialAnimation::IFaceAnimatableNode *faceNode = node;
     return player->BindBone(node->GetName(), faceNode, level);
@@ -4260,8 +4249,8 @@ bool GraphicsStructures::Object::HasPhysicsNodes()
 
 // The world translation is the matrix's last column; the orientation comes
 // from the matrix scaled by the object's uniform scale.
-static __forceinline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh, GraphicsStructures::Object *owner,
-                                        Math::Vector4f &place, Quaternion &orientation)
+static inline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh, GraphicsStructures::Object *owner,
+                                 Math::Vector4f &place, Quaternion &orientation)
 {
     Math::Matrix4x4f *matrix = static_cast<Graphics::IRenderableNode *>(mesh)->GetWorldMatrix();
     place.x = matrix->row0.w;
@@ -4489,7 +4478,7 @@ void GraphicsStructures::Object::AddEmitterNode(ObjectNodeEmitter *node)
 bool GraphicsStructures::Object::AttachToObjectNode(Object *targetObject, ObjectNode *targetNode,
                                                     const ECBase::ECString *nodeName,
                                                     const Math::VectorUA4f *offsetTranslation,
-                                                    const Math::VectorUA4f *offsetRotation)
+                                                    const Quaternion *offsetRotation)
 {
     if (targetObject == 0)
         return false;
@@ -4548,8 +4537,7 @@ bool GraphicsStructures::Object::AttachToObjectNode(Object *targetObject, Object
         {
             if (attach->IsObjectAttachment())
             {
-                static_cast<ObjectAttachDependency *>(attach)->SetOffsetRotation(
-                    *reinterpret_cast<const Math::Vector4f *>(offsetRotation));
+                static_cast<ObjectAttachDependency *>(attach)->SetOffsetRotation(Math::VectorUA4f(offsetRotation));
             }
         }
         transformsPending = true;
@@ -4667,7 +4655,7 @@ void GraphicsStructures::Object::UnbindEmittersFromPhysics(Graphics::IBaseObject
 }
 
 #pragma inline_depth(0)
-static __forceinline unsigned int OutOfLineVectorSize(const std::vector<Animation::ModelAnimationTree *> &v)
+static inline unsigned int OutOfLineVectorSize(const std::vector<Animation::ModelAnimationTree *> &v)
 {
     return v.size();
 }
@@ -4783,7 +4771,7 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
 namespace EC
 {
 // FUNCTION: 0x0054E770
-ModelPlacementOverrides::ModelPlacementOverrides(Math::VectorUA4f v) : parameters(), value(&v)
+ModelPlacementOverrides::ModelPlacementOverrides(Math::VectorUA4f v) : parameters(), value(v)
 {
 }
 } // namespace EC

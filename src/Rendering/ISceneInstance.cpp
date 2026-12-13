@@ -50,7 +50,8 @@
 #include "Multithreading/SynchSafePointerListBase.h"
 #include "Animation/AnimationTree.h"
 
-extern template class Multithreading::SynchSafePointer<Animation::AnimationTree>;
+extern template void Multithreading::SynchSafePointer<Animation::AnimationTree>::CopyFrom(
+    const Multithreading::SynchSafePointer<Animation::AnimationTree> &);
 
 // The executable calls resize, push_back (0x0054B3E0) and clear out of line.
 extern template void std::vector<Math::VectorUA4f>::resize(size_type); // 0x0046C420
@@ -431,10 +432,7 @@ AtmosphereSky &AtmosphereSky::operator=(const AtmosphereSky &source)
         v100 = s->v100;
     if (&v110 != &s->v110)
         v110 = s->v110;
-    v120 = s->v120;
-    v130 = s->v130;
-    v140 = s->v140;
-    v150 = s->v150;
+    skyMatrix = s->skyMatrix;
     if (&v160 != &s->v160)
         v160 = s->v160;
     owner = s->owner;
@@ -485,7 +483,7 @@ void Graphics::SetFogOverride(const FogOverride *fog_or_null)
         return;
     }
     g_fogOverrideEnabled = true;
-    g_fogOverrideColor = *(const __m128 *)&fog_or_null->red;
+    g_fogOverrideColor = fog_or_null->color;
     g_fogOverrideIntensity = fog_or_null->intensity;
     g_fogOverrideCap = fog_or_null->cap;
     g_fogOverrideZenith = fog_or_null->zenith;
@@ -566,7 +564,6 @@ void Graphics::ISceneInstance::UpdateObjects()
 // FUNCTION: 0x00538ED0 ECBase::ECList<GraphicsStructures::Object *>::Contains
 
 // FUNCTION: 0x00538F30 Multithreading::SynchSafePointer<Animation::AnimationTree>::~SynchSafePointer
-template Multithreading::SynchSafePointer<Animation::AnimationTree>::~SynchSafePointer();
 
 // FUNCTION: 0x00538FA0
 void Graphics::ISceneInstance::UpdateSky()
@@ -704,7 +701,7 @@ void Graphics::ISceneInstance::UpdateSky()
     sky[2].Math::VectorUA4f::VectorUA4f(atmosphere->vb0);
     sky[3].Math::VectorUA4f::VectorUA4f(atmosphere->vc0);
     sky[4].Math::VectorUA4f::VectorUA4f(atmosphere->v110);
-    memcpy(&sky[5], &atmosphere->v120, 4 * sizeof(__m128)); // the sky matrix, rows v120..v150
+    memcpy(&sky[5], &atmosphere->skyMatrix, sizeof(atmosphere->skyMatrix));
     cloud[0].Math::VectorUA4f::VectorUA4f(atmosphere->vd0);
     cloud[1].Math::VectorUA4f::VectorUA4f(atmosphere->ve0);
     cloud[2].Math::VectorUA4f::VectorUA4f(atmosphere->v160);

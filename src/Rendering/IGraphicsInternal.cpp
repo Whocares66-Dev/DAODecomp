@@ -50,7 +50,6 @@
 #include "GraphicsStructures.h"
 #include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 #include "Renderer/EclipseUmbraCommander.h"
-#include "SpeedTree.h"
 #include "TexManager.h"
 #include "Graphics/GraphicsDriver.h"
 #include "IGUISystem.h"
@@ -60,20 +59,8 @@
 #include "ECBase/ECString.h"
 #include <vector>
 #include "Math/Matrix4x4f.h"
-#include "Math/Float4.h"
-#include "Renderer/RenderContext.h"
-#include "Renderer/FBFloat32Resource.h"
 #include "Graphics.h"
-#include "Graphics/IAnimatable.h"
-#include "Graphics/IRenderable.h"
-#include "Graphics/IRenderableNode.h"
-#include "Renderer/LightState.h"
-#include "Graphics/MaterialParam.h"
-#include "GraphicsStructures/ObjectNodeMesh.h"
-#include "Renderer/FBRenderTargetResource.h"
-#include "Renderer/ShadowMaps/Partition.h"
 #include "Renderer/FrameBufferEffects.h"
-#include "GraphicsStructures/Object.h"
 #include "ECBase/ECDynArray.h"
 #include "DefaultSet.h"
 #include "GuiMovieEntry.h"
@@ -99,8 +86,6 @@ bool g_fullscreen;
 
 namespace Renderer
 {
-class RenderContext;
-
 void __cdecl SelectDepthPath();
 
 void __cdecl BindMainRenderTarget(unsigned char flag);
@@ -125,10 +110,6 @@ static inline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::Materia
     return manager->CreateInstance(&name);
 }
 
-#ifdef Yield
-#undef Yield
-#endif
-
 namespace Multithreading
 {
 
@@ -136,59 +117,6 @@ void __cdecl Sleep(unsigned int ms);
 
 } // namespace Multithreading
 #undef Yield
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
-
-extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
-
-extern "C" wchar_t *__cdecl wcstok(wchar_t *string, const wchar_t *delimiters);
-
-void __cdecl _invalid_parameter_noinfo();
-
-extern float g_sceneFocalPlane;
-
-namespace Renderer
-{
-namespace ShadowMaps
-{
-
-struct ShaderBuffer;
-
-extern ShaderBuffer s_shaderBuffer;
-
-} // namespace ShadowMaps
-} // namespace Renderer
-
-namespace GraphicsStructures
-{
-class SpeedTreeInstance;
-
-} // namespace GraphicsStructures
-
-namespace SpeedTree
-{
-
-void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
-
-} // namespace SpeedTree
-
-extern bool g_forceSimplePixelShader;
-
-extern bool g_materialGlobalFlag;
-
-extern unsigned int g_graphicsThreadId;
-
-extern bool g_multiProcessorMode;
-
-extern __m128 g_fogOverrideColor;
-
-extern float g_fogOverrideIntensity;
-
-extern float g_fogOverrideCap;
-
-extern float g_fogOverrideZenith;
 
 namespace Eclipse
 {
@@ -325,7 +253,7 @@ Graphics::ISceneInstance *Eclipse::IGraphicsInternal::CreateScene()
 }
 
 // FUNCTION: 0x00527530
-void *Eclipse::IGraphicsInternal::CreateSceneCamera(ECBase::ECString *name)
+Graphics::ICamera *Eclipse::IGraphicsInternal::CreateSceneCamera(ECBase::ECString *name)
 {
     return new GraphicsStructures::SceneCamera(name, false, 0);
 }
@@ -517,11 +445,6 @@ void __cdecl Graphics::SelectRenderThreadDriver(bool threaded)
     g->renderThreadDriver = g->directDriver;
 }
 
-namespace Graphics
-{
-class IRenderable;
-
-} // namespace Graphics
 // FUNCTION: 0x005279D0
 Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int a7, int a8, Vec4I c,
                                            ECFileAccess::ImageTextInfo *a13, bool a14, int a15)
@@ -728,7 +651,7 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateDebugBox(Math::Vector4f
 }
 
 // FUNCTION: 0x00527ED0
-void *Eclipse::IGraphicsInternal::CreateDebugMesh(std::vector<float> *points)
+Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateDebugMesh(std::vector<float> *points)
 {
     return GraphicsStructures::CreateTriangleMeshPrimitive(4, points, 0, false);
 }

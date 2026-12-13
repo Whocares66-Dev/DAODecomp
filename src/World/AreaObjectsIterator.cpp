@@ -94,8 +94,8 @@ unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, i
             __m128 b = offset->v;
             p.v = _mm_add_ps(b, a);
         }
-        int sx = 0;
-        int sy = 0;
+        long sx = 0;
+        long sy = 0;
         char ok = 0;
         Graphics::ICamera *camera = g_graphics->GetCurrentScene()->GetCamera();
         {
@@ -134,8 +134,8 @@ float __cdecl World::DistanceToCamera(CCObject *object, ...)
 // FUNCTION: 0x007C4EB0
 int __cdecl World::ObjectScreenX(CCObject *object)
 {
-    int x = 0;
-    int y = 0;
+    long x = 0;
+    long y = 0;
     char inFront = 0;
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
     Graphics::ICamera *camera = scene->GetCamera();

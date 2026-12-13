@@ -547,7 +547,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(const Multithreading::S
             if (node)
             {
                 Math::Vector4f base;
-                base.CopyXYZ(&sum);
+                base.CopyXYZ(&sum.x);
                 Math::Vector4f diff;
                 diff.v = _mm_sub_ps(node->translation.v, translation.v);
                 float factor = modelWeights[i].weight;

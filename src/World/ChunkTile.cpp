@@ -87,7 +87,7 @@
 
 namespace EC
 {
-__forceinline void ReleaseModel(Graphics::IBaseObject *p)
+inline void ReleaseModel(Graphics::IBaseObject *p)
 {
     if (p != 0)
     {
@@ -95,12 +95,12 @@ __forceinline void ReleaseModel(Graphics::IBaseObject *p)
     }
 }
 
-__forceinline float Sq(float x)
+inline float Sq(float x)
 {
     return x * x;
 }
 
-__forceinline float LenSq(V4 &d)
+inline float LenSq(V4 &d)
 {
     return (d.y * d.y + d.x * d.x) + d.z * d.z;
 }
@@ -119,7 +119,7 @@ extern unsigned char g_captureMovie;
 
 bool g_shadowPartitionActive;
 
-static __forceinline unsigned int CrcOf(const ECBase::ECString &s)
+static inline unsigned int CrcOf(const ECBase::ECString &s)
 {
     return Crc32Wide(s.c_str(), static_cast<int>(s.size()));
 }
@@ -145,11 +145,11 @@ float EC::TileFade::Begin()
     return result;
 }
 
-__declspec(noinline) EC::TileFade::TileFade() : active(0)
+EC::TileFade::TileFade() : active(0)
 {
 }
 
-__declspec(noinline) bool EC::CExteriorChunk::EnsurePoolId(int)
+bool EC::CExteriorChunk::EnsurePoolId(int)
 {
     return true;
 }
@@ -1344,7 +1344,7 @@ void EC::ModelPlacementArray::SetCapacity(unsigned int newCount)
     }
 }
 
-static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float fallback)
+static inline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float fallback)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadFloat(field, &fallback);
@@ -1419,8 +1419,8 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const ResRef &resource, ChunkM
 int EC::TileFade::s_activeCount;
 
 // Convert the name before VC8 evaluates the LoadTileLevel arguments.
-static __forceinline bool LoadLevelWithRef(EC::CExteriorChunk *chunk, int level, const ECBase::ECString &name,
-                                           EC::ChunkManager *&layout)
+static inline bool LoadLevelWithRef(EC::CExteriorChunk *chunk, int level, const ECBase::ECString &name,
+                                    EC::ChunkManager *&layout)
 {
     return chunk->LoadTileLevel(level, name, layout);
 }

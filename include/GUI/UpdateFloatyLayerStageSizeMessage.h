@@ -1,7 +1,10 @@
 #pragma once
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 namespace GUI
 {
 class UpdateFloatyLayerStageSizeMessage : public Messages::Message
@@ -10,7 +13,7 @@ class UpdateFloatyLayerStageSizeMessage : public Messages::Message
     UpdateFloatyLayerStageSizeMessage() : width(0), height(0)
     {
     }
-    static UpdateFloatyLayerStageSizeMessage *Create();
+    static Messages::Message *Create();
     virtual Messages::ClassInfo *GetType() const
     {
         return StaticClassInfo();

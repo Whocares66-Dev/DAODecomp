@@ -35,6 +35,15 @@
 #include <vector>
 #include <wchar.h>
 
+// FUNCTION: 0x00ACF950 `dynamic initializer for 'ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::s_default''
+// FUNCTION: 0x00AD5F20 `dynamic atexit destructor for 'ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::s_default''
+// FUNCTION: 0x00ACF970 `dynamic initializer for 'ECBase::ECDynArray<GUI::HeadPreset::MaterialValue>::s_default''
+// FUNCTION: 0x00AD5F00 `dynamic atexit destructor for 'ECBase::ECDynArray<GUI::HeadPreset::MaterialValue>::s_default''
+// FUNCTION: 0x00ACF990 `dynamic initializer for 'ECBase::ECDynArray<GUI::HeadPreset::MaterialVector>::s_default''
+// FUNCTION: 0x00AD5EF0 `dynamic atexit destructor for 'ECBase::ECDynArray<GUI::HeadPreset::MaterialVector>::s_default''
+// FUNCTION: 0x00ACF9B0 `dynamic initializer for 'ECBase::ECDynArray<GUI::HeadPreset::Texture>::s_default''
+// FUNCTION: 0x00AD5EE0 `dynamic atexit destructor for 'ECBase::ECDynArray<GUI::HeadPreset::Texture>::s_default''
+
 typedef GraphicsStructures::Morph::TargetMap::Base MorphTargetTable;
 
 // The hash reset expands the VC8 bucket assignment into erase and insert.
@@ -52,6 +61,9 @@ __forceinline void MorphTargetTable::_Myvec::assign(MorphTargetTable::_Myvec::si
 template __forceinline void MorphTargetTable::_Mybase::clear();
 
 typedef Map<unsigned int, TexManager::TextureManager::TexturePtr> TextureParameterMap;
+
+// MaterialObjectInstance emits the vector size used at both loop guards in WriteXML.
+extern template unsigned int std::vector<Math::VectorUA4f>::size() const;
 
 struct Float4ArrayView : VectorParameterArray
 {
@@ -193,7 +205,7 @@ Gff4::FlatRef *Gff4::FlatListRef::GetStructListElement(FlatRef *out, unsigned in
 // FUNCTION: 0x00569410 ECBase::ECDynArray<Math::VectorUA4f>::GetAt
 template <> Math::VectorUA4f *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
 {
-    return index < size() ? &(*this)[index] : &s_default;
+    return index < InlineSize() ? &(*this)[index] : &s_default;
 }
 
 // FUNCTION: 0x00569450
@@ -252,7 +264,7 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
     {
         const TextureParameterMap &m = material->textureDefaults;
-        TextureParameterMap::Iterator it;
+        TextureParameterMap::ConstIterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
             ECBase::ECString *name = names->GetName(m.Key(it));
@@ -409,7 +421,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::Morph::FindBlueprin
     const TargetMap::Cursor &found = cur;
     if (cur.second && targets.GetValue(cur).first == blueprintHandle)
     {
-        TargetNodeMap &inner = const_cast<TargetNodeMap &>(targets.GetValue(found).second);
+        TargetNodeMap &inner = targets.GetValue(found).second;
         const TargetNodeMap::Cursor innerCur = inner.FindCursor(name);
         if (innerCur.second)
         {
@@ -488,7 +500,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                 WriteMorphXmlText(stream, "<MaterialObjectParameters>\n");
 
                 {
-                    TextureParameterMap::Iterator it;
+                    TextureParameterMap::ConstIterator it;
                     for (textures.Begin(it); it.valid; textures.Next(it))
                     {
                         const ECBase::ECString &key =
@@ -507,7 +519,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                     }
                 }
                 {
-                    Map<unsigned int, VectorParameterArray>::Iterator it;
+                    Map<unsigned int, VectorParameterArray>::ConstIterator it;
                     for (arrays.Begin(it); it.valid; arrays.Next(it))
                     {
                         const ECBase::ECString &key =
@@ -517,8 +529,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                             WriteMorphXmlText(stream, "\t<vector4farray Name=\"")->ResetWideStringStream(key),
                             "\" value=\"");
                         unsigned int i = 0;
-                        __pragma(inline_depth(0)) unsigned int count = value.size();
-                        __pragma(inline_depth(255)) if (count > 0)
+                        if (value.size() > 0)
                         {
                             unsigned int byteOffset = 0;
                             do
@@ -541,15 +552,13 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                                 WriteMorphXmlText(stream, " ");
                                 ++i;
                                 byteOffset += sizeof(Math::VectorUA4f);
-                                __pragma(inline_depth(0)) count = value.size();
-                                __pragma(inline_depth(255))
-                            } while (i < count);
+                            } while (i < value.size());
                         }
                         WriteMorphXmlText(stream, "\"/>\n");
                     }
                 }
                 {
-                    Map<unsigned int, Math::VectorUA4f>::Iterator it;
+                    Map<unsigned int, Math::VectorUA4f>::ConstIterator it;
                     for (vectors.Begin(it); it.valid; vectors.Next(it))
                     {
                         const ECBase::ECString &key =
@@ -569,7 +578,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                     }
                 }
                 {
-                    Map<unsigned int, float>::Iterator it;
+                    Map<unsigned int, float>::ConstIterator it;
                     for (floats.Begin(it); it.valid; floats.Next(it))
                     {
                         const ECBase::ECString &key =
@@ -712,7 +721,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
     ref->SetStringField(2, &name);
     // SetVector4Field copies 16 aligned bytes. CopyXYZ writes only x, y and z.
     Math::Vector4f position;
-    position.CopyXYZ(&translation);
+    position.CopyXYZ(&translation.x);
     {
         Gff4::TemplateView view;
         ref->SetVector4Field(ref->GetTemplateView(&view)->FindFieldById(4), &position.x);
@@ -759,7 +768,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
     ECBase::ECDynArray<unsigned> ownsVectorArray(0);
     const float *floatValue;
     {
-        Map<unsigned, float>::Iterator it;
+        Map<unsigned, float>::ConstIterator it;
         floats.Begin(it);
         while (it.valid)
         {
@@ -774,7 +783,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         }
     }
     {
-        Map<unsigned, Math::VectorUA4f>::Iterator it;
+        Map<unsigned, Math::VectorUA4f>::ConstIterator it;
         vectors.Begin(it);
         while (it.valid)
         {
@@ -790,7 +799,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         }
     }
     {
-        Map<unsigned, VectorParameterArray>::Iterator it;
+        Map<unsigned, VectorParameterArray>::ConstIterator it;
         arrays.Begin(it);
         while (it.valid)
         {
@@ -802,7 +811,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         }
     }
     {
-        TextureParameterMap::Iterator it;
+        TextureParameterMap::ConstIterator it;
         textures.Begin(it);
         while (it.valid)
         {
@@ -1112,6 +1121,8 @@ template NodeParameters::~ECHashMap();
 
 // FUNCTION: 0x00570AA0 ECBase::ECHashMap<ECBase::ECString, ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<Math::VectorUA4f> > >::Insert
 
+// FUNCTION: 0x00AD5F10 `GraphicsStructures::Morph::ApplyMaterialParameters'::`47'::`dynamic atexit destructor for 's_nullTexture''
+
 // FUNCTION: 0x00570B30
 void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *preset)
 {
@@ -1214,6 +1225,6 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *p
             node.material->SetTextureParameter(&param.parameter, s_nullTexture);
         }
         else
-            node.material->SetTextureParameterByName(&param.parameter, const_cast<ECBase::ECString *>(&param.texture));
+            node.material->SetTextureParameterByName(&param.parameter, &param.texture);
     }
 }

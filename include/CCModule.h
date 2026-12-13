@@ -38,6 +38,7 @@ class TagIndexEntry
     wchar_t name[0x42];    // +0x0
     unsigned int objectId; // +0x84
 };
+struct AIEventPayload;
 class ArmyControl;
 class Journal;
 class TutorialControl;
@@ -63,15 +64,15 @@ class CCModule : public CGameObject, public CResIFO
     virtual CCModule *AsModule();
     virtual void GetDebugString(ECBase::ECString *outString);
     // matched methods not in the vtable listing above (exact signatures)
-    void CreateAreaList(const ResRef *name);                               // 0x005FE170
-    CCArea *CurrentArea();                                           // 0x005FE470
-    void DropAreaList();                                             // 0x005FE140
-    void EventHandler(int type, int a2, void *p, int a4, int a5);   // 0x005FF850
-    EventListener *FindEventListener(unsigned int eventId);     // 0x005FE8A0
-    unsigned int FindTagIndex(const wchar_t *tag);                   // 0x005FF370
-    bool ForScript_DoAreaTransition(ArrivalPoint *arrival);          // 0x00600A40
-    ECBase::ECString ForScript_GetName();                            // 0x0051B370
-    int ForScript_GetObjectByTag(const ECBase::ECString *tag, int offset); // 0x005FF450
+    void CreateAreaList(const ResRef *name);                                                // 0x005FE170
+    CCArea *CurrentArea();                                                                  // 0x005FE470
+    void DropAreaList();                                                                    // 0x005FE140
+    void EventHandler(int type, int caller, AIEventPayload payload, int dueDay, int dueMs); // 0x005FF850
+    EventListener *FindEventListener(unsigned int eventId);                                 // 0x005FE8A0
+    unsigned int FindTagIndex(const wchar_t *tag);                                          // 0x005FF370
+    bool ForScript_DoAreaTransition(ArrivalPoint *arrival);                                 // 0x00600A40
+    ECBase::ECString ForScript_GetName();                                                   // 0x0051B370
+    int ForScript_GetObjectByTag(const ECBase::ECString *tag, int offset);                  // 0x005FF450
     bool ForScript_LinkAreaMiniMaps(const ECBase::ECString &a,
                                     const ECBase::ECString &b); // 0x00602AF0: LINKAREAMINIMAPS 0x0065F7C0 passes two
                                                                 // CVirtualMachine::StackPopString results
@@ -81,32 +82,32 @@ class CCModule : public CGameObject, public CResIFO
     int GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType,
                          unsigned skip); // 0x005FF580
     void GetObjectsInAreaByTag(ECBase::ECString *tag, CCArea *area,
-                               std::vector<unsigned int> *out);     // 0x00601860
-    ECBase::ECString GetPartyPicker();                              // 0x0062EE20
-    int GetWaypointIdByTag(ECBase::ECString *tag);                              // 0x005FF890
-    int IsEventEnabled(int eventType);                              // 0x005FFE90: int (xor eax,eax; sete al)
-    int LoadAreas();                                                // 0x005FE230
-    int LoadModuleIFO();                                            // 0x00601E40
-    void LoadCampaignCif();                                         // 0x00604E30
-    void ReadCifAreaLists();                                        // 0x006048B0
-    int Load();                                                     // 0x00605430
-    int OnGameLoaded();                                             // 0x005FE900
-    void OpenCampaignCif(const ECBase::ECString &name);             // 0x00603090
-    void PreloadCifResources(const ECBase::ECString *name);                           // 0x00602780
-    bool ReadFromSave();                                            // 0x005FF8B0
-    void ReadRimTreesFromCifs(Gff4::StructReader *reader);                        // 0x005FF100
-    void ReadScriptVariablesFromCifs();                             // 0x005FF010
-    void ReleaseResources();                                        // 0x005FF740
-    int RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId);  // 0x00600270
-    void RestoreStateOnAreas();                                     // 0x005FE460
+                               std::vector<unsigned int> *out);    // 0x00601860
+    ECBase::ECString GetPartyPicker();                             // 0x0062EE20
+    int GetWaypointIdByTag(ECBase::ECString *tag);                 // 0x005FF890
+    int IsEventEnabled(int eventType);                             // 0x005FFE90: int (xor eax,eax; sete al)
+    int LoadAreas();                                               // 0x005FE230
+    int LoadModuleIFO();                                           // 0x00601E40
+    void LoadCampaignCif();                                        // 0x00604E30
+    void ReadCifAreaLists();                                       // 0x006048B0
+    int Load();                                                    // 0x00605430
+    int OnGameLoaded();                                            // 0x005FE900
+    void OpenCampaignCif(const ECBase::ECString &name);            // 0x00603090
+    void PreloadCifResources(const ECBase::ECString *name);        // 0x00602780
+    bool ReadFromSave();                                           // 0x005FF8B0
+    void ReadRimTreesFromCifs(Gff4::StructReader *reader);         // 0x005FF100
+    void ReadScriptVariablesFromCifs();                            // 0x005FF010
+    void ReleaseResources();                                       // 0x005FF740
+    int RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId); // 0x00600270
+    void RestoreStateOnAreas();                                    // 0x005FE460
     void RunEventScript(CScriptEvent *ev, ECBase::ECString *script, bool fire); // 0x005FE840
-    void RunEventScripts(CScriptEvent *event);                              // 0x005FEB00
-    void SetEventEnabled(int eventId, int bEnable);                 // 0x00601610
-    int SetNamedSlot(ECBase::ECString *a, int b);                   // 0x00602650
-    void SetSharedChar2DAName(ECBase::ECString name);               // 0x006523D0 (the 0x1C-byte
-                                                                    // string by value: ret 0x1C)
-    void SetSharedCharAreaName(ECBase::ECString name);              // 0x00652370 (the 0x1C-byte string by value: ret
-                                                                    // 0x1C, matched src/World)
+    void RunEventScripts(CScriptEvent *event);                                  // 0x005FEB00
+    void SetEventEnabled(int eventId, int bEnable);                             // 0x00601610
+    int SetNamedSlot(ECBase::ECString *a, int b);                               // 0x00602650
+    void SetSharedChar2DAName(ECBase::ECString name);                           // 0x006523D0 (the 0x1C-byte
+                                                                                // string by value: ret 0x1C)
+    void SetSharedCharAreaName(ECBase::ECString name);                // 0x00652370 (the 0x1C-byte string by value: ret
+                                                                      // 0x1C, matched src/World)
     void UnregisterEventListener(unsigned int listener, int eventId); // 0x005FFD50
     void RegisterEventListener(unsigned int listener,
                                int eventType); // 0x00601D00 (ret 8)
@@ -119,11 +120,11 @@ class CCModule : public CGameObject, public CResIFO
     int unk170;           // +0x170 (CCModule::Load 0x0060584C)
     bool hasCampaignCif;  // +0x174 (CCArea::LoadLayout 0x0067F290)
     unsigned char unk175[0x3];
-    std::set<int> disabledEvents;                            // +0x178
+    std::set<int> disabledEvents;                       // +0x178
     ECBase::ECDynArray<EventListener *> eventListeners; // +0x184
-    unsigned char flag194;                                   // +0x194
-    unsigned char unk195;                                    // +0x195
-    unsigned char xpScale;                                   // +0x196
+    unsigned char flag194;                              // +0x194
+    unsigned char unk195;                               // +0x195
+    unsigned char xpScale;                              // +0x196
     unsigned char pad197;
     ECBase::ECDynArray<TagIndexEntry> tagIndex; // +0x198
     LocString loc1;                             // +0x1A8
@@ -134,16 +135,16 @@ class CCModule : public CGameObject, public CResIFO
     ECBase::ECString name;                      // +0x230 (CCModule::Load 0x00605552, ForScript_GetName 0x0051B370)
     ECBase::ECString tag;                       // +0x24C
     ECBase::ECDynArray<ECBase::ECString> extraEventScriptNames; // +0x268
-    ECBase::ECDynArray<ECBase::ECString> clientScriptNames;                // +0x278
+    ECBase::ECDynArray<ECBase::ECString> clientScriptNames;     // +0x278
     ResRef startMovie;                                          // +0x288
     unsigned char pad2C9[3];
-    CSAreaList *areaList;                            // +0x2CC
-    WStringMap<int> areaMap;                         // +0x2D0
-    ECBase::ECDynArray<AreaListEntry> addInAreaMaps; // +0x2FC
-    Gff4::StructReader campaignStruct;                       // +0x30C
-    Gff4::ListReader areaListReader;                 // +0x31C
-    ECBase::ECDynArray<Gff4::ListReader> cifAreaLists;     // +0x32C: the array the module loads its GFF lists into
-    int unk33C;                                      // +0x33C
+    CSAreaList *areaList;                              // +0x2CC
+    WStringMap<int> areaMap;                           // +0x2D0
+    ECBase::ECDynArray<AreaListEntry> addInAreaMaps;   // +0x2FC
+    Gff4::StructReader campaignStruct;                 // +0x30C
+    Gff4::ListReader areaListReader;                   // +0x31C
+    ECBase::ECDynArray<Gff4::ListReader> cifAreaLists; // +0x32C: the array the module loads its GFF lists into
+    int unk33C;                                        // +0x33C
     ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > linkedMiniMaps; // +0x340
     ECBase::ECString sharedCharAreaName; // +0x350 (CCModule::Load 0x006057DF)
     ECBase::ECString partyPicker;        // +0x36C (CCModule::Load 0x006057FD)
@@ -160,7 +161,7 @@ class CCModule : public CGameObject, public CResIFO
     WorldMap *worldMap;                  // +0x48C
     Journal *journal;                    // +0x490
     ArmyControl *armyControl;            // +0x494
-    TutorialControl *tutorialControl;        // +0x498
+    TutorialControl *tutorialControl;    // +0x498
     unsigned char levelLoaded;           // +0x49C (CCModule::Load 0x006054A0)
     unsigned char pad49D[3];
     unsigned long loadTickCount; // +0x4A0 (CCModule::Load 0x00605861)

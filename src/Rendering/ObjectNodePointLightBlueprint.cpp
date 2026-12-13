@@ -6,7 +6,6 @@
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "GraphicsStructures/ObjectNodeAmbientLight.h"
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
-#include "GraphicsStructures/ZeroVector4.h"
 
 // FUNCTION: 0x0055F1E0
 void GraphicsStructures::ObjectNodePointLightBlueprint::GetMemoryFootprint(int *outBytes, int *outSecondBytes)
@@ -43,11 +42,6 @@ GraphicsStructures::ObjectNodeLightProbe *GraphicsStructures::ObjectNodeLightPro
 {
     return new (memory) ObjectNodeLightProbe(owner, blueprint);
 }
-
-// The header's inline GetZeroVector4, emitted here out of line.
-// FUNCTION: 0x0055F340 GraphicsStructures::GetZeroVector4
-extern __declspec(selectany)
-const Math::Vector4f *(__cdecl *const g_getZeroVector4)() = &GraphicsStructures::GetZeroVector4;
 
 // FUNCTION: 0x0055F380
 GraphicsStructures::ObjectNodePointLightBlueprint::ObjectNodePointLightBlueprint() : color(0.0f, 0.0f, 0.0f, 0.0f)

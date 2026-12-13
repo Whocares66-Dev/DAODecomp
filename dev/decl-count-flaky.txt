@@ -91,3 +91,44 @@
 # guard in UpdateSharedMapCreatures (0x00610D50) instead of testing the immediate 1.
 # In GFxAction.cpp, GASTextFieldCtorFunction.h includes GFxText.h. Including it earlier
 # as well changes 46 bytes in 0x0093BF20 when ResetAltProto is defined in the class.
+# 2026-12-12. ForScript_PreloadCharGen (0x007C0480) loads EDI before ESI at +0x5C5.
+# In GUIPaperdollScene.cpp, using ScriptConst::GENDER_FEMALE with Game/ScriptConstants.h
+# restores that order after the melee and animation header changes. Using the literal
+# 2 without that header swaps the loads even after removing the four scalar casts.
+# 2026-12-12. After introducing MeleeRings::EdgeDistanceKey and the GFF4 accessors,
+# include both GUIPaperdollScene.h and GUI/ComposeMorphTask.h immediately after
+# GamePCH.h in GUIPaperdollScene.cpp. Both classes have definitions in this unit.
+# This restores the two loads at 0x007C0480 + 0x5C5. In Store.cpp, including Store.h
+# immediately after GamePCH.h restores Store::Store (0x007ED830). In
+# DragonAgeGUISystem.cpp keep GUIPCH.h and DragonAgeGUISystem.h first, then sort
+# the remaining quoted includes case-insensitively for 0x00610D50.
+# 2026-12-12. With the shared framebuffer effect declarations, place
+# TreeInstanceArray.h and TreeInstance.h immediately after WorldPCH.h in
+# IRoomLayout.cpp. The framebuffer headers first swap the loads at +0x106
+# in TreeInstanceArray::Resize (0x00A289C0). With IAttribute::HasMemberByName,
+# TextureManager.cpp no longer includes the unused GraphicsCapabilitiesDriver.h.
+# Keeping it swaps loads at +0x17F and +0x4A0 in TextureManager::Load (0x00845D80).
+# 2026-12-12. With Vector3::UnitY returning the aligned Vector3f and the Quaternion
+# overload of VectorUA4f, these header orders restore VC8's original load order.
+# IRoomLayout.cpp now uses FrameBufferEffects, SpeedTreeForest, TreeInstance and
+# TreeInstanceArray after WorldPCH (0x00A289C0 +0x106). In EclipseUmbraScene.cpp,
+# sort includes after the PCH and class header (0x004678F0 +0x51E). In FloatyLayer.cpp,
+# group subsystem includes before root headers after the PCH and class header
+# (0x0063E5B0 +0x190). GraphicsStructures.cpp declares vector<unsigned int>::resize
+# and MakeBoxBodyPrototype beside the physics primitive builders. Declaring both
+# at the top swaps the EDX and EDI loads in BuildPrimitiveBlueprint (0x00557590 +0xFE).
+# 2026-12-12. With Vector3f's four-component view, keep IRoomLayout.h just after
+# WorldPCH.h (0x00A289C0 +0x106). In SpeedTreeForest.cpp the GraphicsStructures
+# tree headers precede the SpeedTree SDK headers. Reversing them adds 13 bytes
+# to SpeedTreeModel::BuildGeometry (0x005339E0). In GraphicsStructures.cpp the
+# four globals starting with s_frameStamp sit in the second GraphicsStructures
+# block, above CreateBoxPrimitive. Putting them in the first block swaps the
+# EDX and EDI loads at 0x00557590 +0xFE.
+# 2026-12-12. With the mutable ECHashMap cursor accessor, TextureManager::Load
+# (0x00845D80) swapped two loads at +0x17F and +0x4A0. Removing the GetInternal wrapper
+# and calling GetNativeTexture directly restored all 1751 bytes.
+# 2026-12-12. With Map::ConstIterator, put ModelAnimation.h immediately after
+# AnimationPCH.h (0x00815FB0), GUIPaperdoll.h beside GUIPaperdollScene.h
+# (0x007C0480), and CCModule.h before Store.h (0x007ED830). GraphicsStructures.cpp
+# uses Graphics/VertexRenderStream.h directly. Including the D3D implementation
+# header there changes BuildPrimitiveBlueprint (0x00557590).

@@ -1,5 +1,7 @@
 #pragma once
 
+class Quaternion;
+
 namespace Math
 {
 class Vector4f;
@@ -8,16 +10,17 @@ class VectorUA4f
 {
   public:
     VectorUA4f(const VectorUA4f &o);
-    VectorUA4f(const Vector4f &o); // 0x004621A0
+    VectorUA4f(const Vector4f &o);            // 0x004621A0
+    explicit VectorUA4f(const Quaternion *o); // folded with the Vector4f conversion at 0x004621A0
     VectorUA4f &operator=(const VectorUA4f &o);
     static int __cdecl Equals4(const float *a, const float *b);
     static bool __cdecl NotEquals4(const float *a, const float *b);
-    static float __cdecl Dot4(float *a, float *b);
-    static int __cdecl EqualsHomogeneous(void *a, void *b);
-    static bool __cdecl NotEqualsHomogeneous(void *a, void *b);
+    static float __cdecl Dot4(const float *a, const float *b);
+    static int __cdecl EqualsHomogeneous(const float *a, const float *b);
+    static bool __cdecl NotEqualsHomogeneous(const float *a, const float *b);
     VectorUA4f(float x, float y, float z, float w);
     void Set(float x, float y, float z, float w);
-    VectorUA4f(const void *src);
+    explicit VectorUA4f(const float *components); // 0x00933D70
     VectorUA4f()
     {
     }

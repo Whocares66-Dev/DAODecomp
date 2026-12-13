@@ -56,11 +56,11 @@ void Graphics::MaterialShaderManager::GetMemoryFootprint(int *total, int *video)
     unsigned count = vertexShaders.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        VertexShaderPointer *shader = &vertexShaders[i];
-        if (shader->IsValid())
+        VertexShaderPointer &shader = vertexShaders[i];
+        if (shader.IsValid())
         {
             int shaderTotal, shaderVideo;
-            shader->Get()->GetMemoryFootprint(&shaderTotal, &shaderVideo);
+            shader.Get()->GetMemoryFootprint(&shaderTotal, &shaderVideo);
             *total += shaderTotal;
             *video += shaderVideo;
         }
@@ -69,11 +69,11 @@ void Graphics::MaterialShaderManager::GetMemoryFootprint(int *total, int *video)
     count = pixelShaders.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        PixelShaderPointer *shader = &pixelShaders[i];
-        if (shader->IsValid())
+        PixelShaderPointer &shader = pixelShaders[i];
+        if (shader.IsValid())
         {
             int shaderTotal, shaderVideo;
-            shader->Get()->GetMemoryFootprint(&shaderTotal, &shaderVideo);
+            shader.Get()->GetMemoryFootprint(&shaderTotal, &shaderVideo);
             *total += shaderTotal;
             *video += shaderVideo;
         }
@@ -105,8 +105,7 @@ void Graphics::MaterialShaderManager::PurgeReleased()
     while (count != 0)
     {
         --count;
-        PixelShaderPointer &shader = pixelShaders[count];
-        if (!shader.IsValid())
+        if (!pixelShaders[count].IsValid())
         {
             pixelShaders.RemoveAt(count);
         }
@@ -117,8 +116,7 @@ void Graphics::MaterialShaderManager::PurgeReleased()
     while (count != 0)
     {
         --count;
-        VertexShaderPointer &shader = vertexShaders[count];
-        if (!shader.IsValid())
+        if (!vertexShaders[count].IsValid())
         {
             vertexShaders.RemoveAt(count);
         }

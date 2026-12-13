@@ -57,6 +57,7 @@ namespace Gff4
 {
 class RootedFile;
 }
+struct AIEventPayload;
 class IKDNode;
 class EventListener;
 class CCObject;
@@ -116,10 +117,10 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // bases at offsets: CGameObject +0x0, CResARE +0x18, SEffectsHolder +0xCC,
     // SmartData::SmartObject +0xD4
   public:
-    void RemoveCreature(IKDNode *node, CCCreature *creature);        // 0x0067B4F0
-    void RemoveFromCreatureTree(CCCreature *creature);               // 0x0067D0F0
-    void WriteToSave();                                        // 0x00683C80
-    void RestoreStateOnObjects();                              // 0x0067C0D0
+    void RemoveCreature(IKDNode *node, CCCreature *creature); // 0x0067B4F0
+    void RemoveFromCreatureTree(CCCreature *creature);        // 0x0067D0F0
+    void WriteToSave();                                       // 0x00683C80
+    void RestoreStateOnObjects();                             // 0x0067C0D0
     void GetReverbPresetAtPoint(float *point,
                                 ECBase::ECString *outName); // 0x0067DCB0
     // CCCreature::SnapToGround 0x006B1790: a free spot near pos along dir / a
@@ -143,39 +144,39 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                          int team); // 0x00687980 (reads the object's type byte
                                     // +0x14 for GetTeamMapForType; ret 8)
     void AddPooledObject(const ECBase::ECString &templateName,
-                         unsigned int id);                 // 0x00687360 (the creature pools' key, an ECString)
-    void AddToMobileObjectList(unsigned int objectId);     // 0x00682420
-    void AddToObjectLists(unsigned int objectId);          // 0x00682450
-    void AddToStaticObjectList(unsigned int id);           // 0x006823F0
-    bool AddWaitingObjects();                              // 0x0067F420
-    IKDNode *AllocCreatureTreeNode(int type);              // 0x00685A60
-    void ApplyAreaDataGrade(Resources *param_1);                // 0x0067AFD0
-    int ApplyEffectsAfterLoad();                           // 0x0067AA80
-    void ApplyReverbPreset(float fadeTime);                // 0x0067A080
+                         unsigned int id);             // 0x00687360 (the creature pools' key, an ECString)
+    void AddToMobileObjectList(unsigned int objectId); // 0x00682420
+    void AddToObjectLists(unsigned int objectId);      // 0x00682450
+    void AddToStaticObjectList(unsigned int id);       // 0x006823F0
+    bool AddWaitingObjects();                          // 0x0067F420
+    IKDNode *AllocCreatureTreeNode(int type);          // 0x00685A60
+    void ApplyAreaDataGrade(Resources *param_1);       // 0x0067AFD0
+    int ApplyEffectsAfterLoad();                       // 0x0067AA80
+    void ApplyReverbPreset(float fadeTime);            // 0x0067A080
     static IKDNode *BuildCreatureTreeNode(CCArea *self, KDCreatureList *a, KDCreatureList *b,
                                           int flag);                        // 0x00685D20
     static int __cdecl BuildSaveTemplate(Gff4::RootedFile *definition_arg); // 0x00686490
-    CCArea(CResRef resref, int unused, unsigned id);              // 0x00688CB0
-    virtual ~CCArea();                                            // 0x0068A7E0
-    virtual CCArea *AsArea()                                          // CGameObject slot 2, 0x0079AF30
+    CCArea(CResRef resref, int unused, unsigned id);                        // 0x00688CB0
+    virtual ~CCArea();                                                      // 0x0068A7E0
+    virtual CCArea *AsArea()                                                // CGameObject slot 2, 0x0079AF30
     {
         return this;
     }
-    virtual SEffectsHolder *AsEffectsHolder();             // CGameObject slot 15
-    virtual void GetDebugString(ECBase::ECString *);         // CGameObject slot 24
-    virtual EffectList *GetEffectList();         // EffectsHolder slot 2, 0x00689A90
-    virtual unsigned int Get();                  // SEffectsHolder slot 8
+    virtual SEffectsHolder *AsEffectsHolder();              // CGameObject slot 15
+    virtual void GetDebugString(ECBase::ECString *);        // CGameObject slot 24
+    virtual EffectList *GetEffectList();                    // EffectsHolder slot 2, 0x00689A90
+    virtual unsigned int Get();                             // SEffectsHolder slot 8
     virtual void RunEffectEventScript(CScriptEvent *event); // SEffectsHolder slot 10
-    virtual ObjectTimer *GetObjectTimer();              // SEffectsHolder slot 11
-    virtual Messages::ClassInfo *GetClassInfo(); // SmartObject slot 0
-    virtual void RegisterClass();                // SmartObject slot 2
-    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()         // StaticClassInfo 0x0067A5E0
+    virtual ObjectTimer *GetObjectTimer();                  // SEffectsHolder slot 11
+    virtual Messages::ClassInfo *GetClassInfo();            // SmartObject slot 0
+    virtual void RegisterClass();                           // SmartObject slot 2
+    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()                    // StaticClassInfo 0x0067A5E0
     // 0x0068C1E0: compiler-generated copy constructor CCArea(const CCArea&)
     CCObject *CreateObject(int type, const ResRef *templateRef,
-                       const Math::Vector4f *position); // 0x00687830
+                           const Math::Vector4f *position); // 0x00687830
     CCObject *CreateObjectFromTemplate(int type, const ResRef *templateRef,
                                        const Math::Vector4f *position); // 0x006861F0
-    bool CreatePool(const ResRef &name, unsigned int size);                   // 0x00687410
+    bool CreatePool(const ResRef &name, unsigned int size);             // 0x00687410
     void CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, bool filter,
                            ECBase::ECDynArray<CCCreature *> *out); // 0x0073F230 (filter passed on to
                                                                    // ObjectsNearCreature as pushed)
@@ -200,8 +201,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // the index in objectIds (sorted by x) to insert an object at x; 0 to append
     // (AddToObjectLists 0x006824AB: the out pointer and the float pushed, ecx =
     // this)
-    int FindObjectIndexByX(unsigned int *outIndex, float x);  // 0x0067CD00
-    CCObject *GetCCObjectById(unsigned int objectId);         // 0x0067AE90
+    int FindObjectIndexByX(unsigned int *outIndex, float x); // 0x0067CD00
+    CCObject *GetCCObjectById(unsigned int objectId);        // 0x0067AE90
     typedef AreaEntry StageEntry;
     StageEntry *FindNearestNamedEntry(const ECBase::ECString &name, const Math::Vector4f &position); // 0x0067CDD0
     int GetAreasOfEffectAffecting(
@@ -210,35 +211,35 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                                                    // int>::VectorContains 0x008663A0 (0x0073F033)
     void GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB,
                               std::vector<CCPlaceable *> *outDoors); // 0x00685100
-    int GetFirstObjectId(unsigned int *outId);                // 0x0067CC00
-    float GetGridCellSize();                                  // 0x0073DE50
-    float GetGridClearance(const Math::Vector4f *position);   // 0x0067C950
-    float GetGridHeightAt(const Math::Vector4f *position);                    // 0x0073DE20
-    float GetGroundHeight(const Math::Vector4f *position);                    // 0x0073D520
+    int GetFirstObjectId(unsigned int *outId);                       // 0x0067CC00
+    float GetGridCellSize();                                         // 0x0073DE50
+    float GetGridClearance(const Math::Vector4f *position);          // 0x0067C950
+    float GetGridHeightAt(const Math::Vector4f *position);           // 0x0073DE20
+    float GetGroundHeight(const Math::Vector4f *position);           // 0x0073D520
     float GroundHeight(const Math::Vector4f *position, bool *found,
                        Math::Vector4f *outNormal); // 0x00685430 (CCCreature::SnapToGround 0x006A5DE0: three
                                                    // arguments, ret 0xC, the height in st0)
-    int GetNextObjectId(unsigned int *outId); // 0x0067CC80
-    IRoomLayout *GetRoomById(int id);                // 0x0067B430
-    IRoomLayout *GetRoomByIndex(int index);   // 0x0067B3F0
-    unsigned int GetRoomCount();              // 0x0067B4B0
-    int GetRoomIdAt(const Math::Vector4f *point);             // 0x0067B3D0
+    int GetNextObjectId(unsigned int *outId);      // 0x0067CC80
+    IRoomLayout *GetRoomById(int id);              // 0x0067B430
+    IRoomLayout *GetRoomByIndex(int index);        // 0x0067B3F0
+    unsigned int GetRoomCount();                   // 0x0067B4B0
+    int GetRoomIdAt(const Math::Vector4f *point);  // 0x0067B3D0
     ECBase::ECDynArray<unsigned int> *GetTeam(int teamId, int teamType); // 0x0066E3D0
     // SEffectsHolder overrides (CCArea::vftable_at_cc 0x00B0DE7C: slot 9
     // 0x006898D0, slot 15 0x0067AB40, slot 16 0x0067C070, slot 17 0x00695360)
     unsigned char GetObjectType(); // 0x006898D0
     int CreateVisualForEffect(CGameEffect *effect);
-    int CreateVisual(VisualEffectParams *a0, int a1, int a2, Math::Vector4f * a3, Math::Vector4f * a4);
+    int CreateVisual(VisualEffectParams *a0, int a1, int a2, const Math::Vector4f *a3, const Math::Vector4f *a4);
     virtual void RemoveVfx(int handle, bool immediate); // 0x00695360
-    TeamMap *GetTeamMapForType(int object_type);       // 0x006863C0
-    void HandleEvent(int type, int a2, void *p, int a4,
-                     int a5);                 // 0x0067F180 (library name; was EventHandler)
+    TeamMap *GetTeamMapForType(int object_type);        // 0x006863C0
+    void HandleEvent(int type, int caller, AIEventPayload payload, int dueDay,
+                     int dueMs);              // 0x0067F180 (library name; was EventHandler)
     int ResortObjectByX(CGameObject *object); // 0x0067F660 (ret 4)
     void RegisterEventListener(unsigned int listener,
                                int eventType); // 0x00682930 (ret 8)
     unsigned int PlacePooledVfx(unsigned int owner, const Math::Vector4f *position,
                                 const Math::Vector4f *orientation); // 0x00685E50 (ret 0xC)
-    void CreatePoolCreatures();                     // 0x00687570
+    void CreatePoolCreatures();                                     // 0x00687570
     // 0x006849C0 / 0x00684DD0: the ids returned by value (the hidden result
     // first)
     ECBase::ECDynArray<unsigned int> GetNearestObjects(CCObject *source, int typeMask, int count, ECBase::ECString *tag,
@@ -250,26 +251,26 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // (vftable 0x00B0DA94, RTTI)
     bool HandleMessage(const OnMinimapScaleChangedMessage &msg); // 0x0067A370
     bool ImportanceFilterMatches(int importance, int areaMinImportance,
-                                 int mode); // 0x0067A170
-    bool IsChunkedLayout();                 // 0x0067B4D0
-    static bool IsCurrentAreaRoomLevel();   // 0x0067B860
-    int IsEventTypeEnabled(int eventType);  // 0x006800F0
+                                 int mode);                                                // 0x0067A170
+    bool IsChunkedLayout();                                                                // 0x0067B4D0
+    static bool IsCurrentAreaRoomLevel();                                                  // 0x0067B860
+    int IsEventTypeEnabled(int eventType);                                                 // 0x006800F0
     int IsLocationSafe(Math::Vector4f *position, MovementPath *path, bool checkCreatures); // 0x0073DE70
-    bool IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to); // 0x0067C530
+    bool IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to);             // 0x0067C530
     bool IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::Vector4f *to, MovementPath *controller,
                                    bool excludeCreatures); // 0x0067CFA0
     bool IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, MovementPath *mover, int limitToStartRadii,
                                    int testPushAside, unsigned int *outBlockerId,
-                                   int testWalkTarget);                                            // 0x0073D780
+                                   int testWalkTarget); // 0x0073D780
     bool LineOfSight(const Math::Vector4f *from, const Math::Vector4f *to, Math::Vector4f *out, int ignoreId,
                      int flags); // 0x0067C3F0
     bool LineOfSightRaised(const Math::Vector4f *from, const Math::Vector4f *to, int ignoreId, float fromRaise,
                            float toRaise,
-                           unsigned int flags);            // 0x0067C610
-    int Load();                                            // 0x0068B1B0
-    bool LoadLayout(unsigned int *are_gff);                        // 0x0067F290
-    bool LoadLevelPhysics(Resources *resource);            // 0x0067D850
-    unsigned char LoadPathfindExport(Resources *resource); // 0x0067D6F0
+                           unsigned int flags);                 // 0x0067C610
+    int Load();                                                 // 0x0068B1B0
+    bool LoadLayout(unsigned int *are_gff);                     // 0x0067F290
+    bool LoadLevelPhysics(Resources *resource);                 // 0x0067D850
+    unsigned char LoadPathfindExport(Resources *resource);      // 0x0067D6F0
     void LoadStaticPhysicsFile(const Math::Vector4f *position); // 0x0067B210
     unsigned int ObjectPassesSearchFilter(CCObject *candidate, unsigned int type_mask, ECBase::ECString *tag, int group,
                                           CCObject *source, int hostility, int living,
@@ -294,7 +295,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int ReadSoundList(unsigned int *areStruct,
                       Gff4::BlockRef *saveStructPtr); // 0x0067DA40
     int ReadStoreList(unsigned int *tree,
-                      Gff4::BlockRef *structRef);              // 0x0067AC00
+                      Gff4::BlockRef *structRef);                                // 0x0067AC00
     int ReadTriggerList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr); // 0x00687AC0
     int ReadWaypointList(unsigned int *areStruct,
                          Gff4::BlockRef *saveStructPtr); // 0x0067DE40
@@ -310,20 +311,20 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // NOTE: 0x00707020 actually operates on a SharedCharacterStage* (reads
     // SharedCharacterStage::previousActiveArea at +0x6E8); kept on CCArea to
     // match DAOAddressLibrary.
-    void RestorePreviousActive(); // 0x00707020
-    void ResumeAfterCutscene();   // 0x0067CAD0
-    IRoomLayout * RoomAt(const Math::Vector4f *point);      // 0x0067B3A0
+    void RestorePreviousActive();                     // 0x00707020
+    void ResumeAfterCutscene();                       // 0x0067CAD0
+    IRoomLayout *RoomAt(const Math::Vector4f *point); // 0x0067B3A0
     // 0x00687EC0: its first argument is a room (it calls slot 21,
     // IRoomLayout::CanSeeRoom, on it; RoomsSeen passes GetRoomById's result)
     bool RoomsConnectedForSight(IRoomLayout *room, unsigned int roomId);
-    void RoomsSeen(ECBase::ECDynArray<int> *param_1);       // 0x006886F0
-    void RunAreaEventScript(CScriptEvent *event);           // 0x0067D6D0
+    void RoomsSeen(ECBase::ECDynArray<int> *param_1);                   // 0x006886F0
+    void RunAreaEventScript(CScriptEvent *event);                       // 0x0067D6D0
     void RunEventScript(CScriptEvent *event, ECBase::ECString *script); // 0x0067BFB0
-    void SelectFrameBufferEffects(IRoomLayout *source);            // 0x0067E350
-    void SetCurrent(bool current);                          // 0x006880E0
-    void SetCurrentFrameEffects(bool active);               // 0x0067B1B0
-    void SetEventEnabled(int event, int enable);            // 0x00681750
-    void SetFocusObject(IRoomLayout *object);                      // 0x0067F5C0
+    void SelectFrameBufferEffects(IRoomLayout *source);                 // 0x0067E350
+    void SetCurrent(bool current);                                      // 0x006880E0
+    void SetCurrentFrameEffects(bool active);                           // 0x0067B1B0
+    void SetEventEnabled(int event, int enable);                        // 0x00681750
+    void SetFocusObject(IRoomLayout *object);                           // 0x0067F5C0
     unsigned char SetMusicVolumeStateByTag(const ECBase::ECString &tag,
                                            int state); // 0x0067C2E0
     void SetSceneActive(bool active);                  // 0x0067C3B0
@@ -333,17 +334,17 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                          float radius2); // 0x00685B50
     // 0x00686F70 reads the center at +0x10 and radius at +0x20.
     ECBase::ECDynArray<CreatureTreeEntry> *SpatialQuerySphere(RoomMask *roomMask, Math::Sphere *sphere);
-    void StopVfxByKey(int key);                                               // 0x0067D110
-    void SuspendForCutscene(bool emit);                                       // 0x0067C980
-    void UnloadRooms();                                                       // 0x0067B390
+    void StopVfxByKey(int key);         // 0x0067D110
+    void SuspendForCutscene(bool emit); // 0x0067C980
+    void UnloadRooms();                 // 0x0067B390
     void UnregisterEventListener(unsigned int listener_id,
-                                 int event_id);    // 0x0067FAF0
-    void UnregisterFromWorld();                    // 0x0067C130
-    int Update(float dt);                          // 0x0068AF30
-    void UpdateLayout();                           // 0x0067B200
-    int UpdateTimerAndEffects();                   // 0x0067A050
+                                 int event_id);     // 0x0067FAF0
+    void UnregisterFromWorld();                     // 0x0067C130
+    int Update(float dt);                           // 0x0068AF30
+    void UpdateLayout();                            // 0x0067B200
+    int UpdateTimerAndEffects();                    // 0x0067A050
     void UpdateTriggersAtListener(float *position); // 0x00682020
-    void VisitCreatures_NoOp();                    // 0x0073D710
+    void VisitCreatures_NoOp();                     // 0x0073D710
     int WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, const float &width, float height,
                  CWalkHitInfo *collision); // 0x00685920
     bool WalkRoomsForSight(IRoomLayout *roomp, IRoomLayout *originRoom,
@@ -383,13 +384,13 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // Map<int,?>::FindValue 0x005D0AB0 on this+0x218 and inserts a new 0x14-byte
     // TeamMap into its tree (std::map::insert 0x00A5F4B0)
     Map<int, TeamMap *> teamMaps; // +0x218
-    unsigned char gridMaskBytes;         // +0x22C
+    unsigned char gridMaskBytes;  // +0x22C
     int unk230;                   // +0x230
     int loadingFromSave;          // +0x234: set during CCArea::Load from save tree, cleared when load finishes
     unsigned short loadScreenId;  // +0x238
     int importanceFilter;         // +0x23C
     ECBase::ECDynArray<CCPlaceable *> waitingPlaceables;      // +0x240
-    ECBase::ECDynArray<CCCreature *> waitingCreatures;     // +0x250
+    ECBase::ECDynArray<CCCreature *> waitingCreatures;        // +0x250
     ScriptVariableTable variableTable;                        // +0x260
     bool isCurrent;                                           // +0x334 (SetCurrent 0x006880E0 compares the new
                                                               // value with it and stores it, a byte)
@@ -404,11 +405,11 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int unk388;                                               // +0x388
     ECBase::ECString eventScriptName; // +0x38C (CVirtualMachineCommands::HANDLEEVENT_STRING 0x006589F5:
                                       // ECString::operator= 0x004C2AB0 from it)
-    std::set<int> disabledEvents;                             // +0x3A8
-    ECBase::ECDynArray<EventListener *> eventListeners;  // +0x3B4
-    CScriptEvent *currentEvent;                               // +0x3C4
-    CScriptEvent *redirectedEvent;                            // +0x3C8
-    int unk3CC;                                               // +0x3CC
+    std::set<int> disabledEvents;     // +0x3A8
+    ECBase::ECDynArray<EventListener *> eventListeners; // +0x3B4
+    CScriptEvent *currentEvent;                         // +0x3C4
+    CScriptEvent *redirectedEvent;                      // +0x3C8
+    int unk3CC;                                         // +0x3CC
     int unk3D0;
     int unk3D4;
     int unk3D8;
@@ -455,7 +456,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     float mapPixelsX;                                                   // +0x578
     float mapPixelsY;                                                   // +0x57C
     Resources resources;                                                // +0x580
-    IKDNode *creatureTree;                                                 // +0x584
+    IKDNode *creatureTree;                                              // +0x584
     ECBase::ECDynArray<IKDNode *> treeLeavesByY;       // +0x588 (one element type with nodePools: default 0x00C34D34)
     ECBase::ECDynArray<IKDNode *> treeLeavesByX;       // +0x598
     ECBase::ECDynArray<CreatureTreeEntry> queryResult; // +0x5A8
@@ -467,7 +468,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     unsigned int treeNodesUsed[2];                  // +0x5D8
     int queryBranchesVisited;                       // +0x5E0
     int queryLeavesTested;                          // +0x5E4
-    int creatureTreeCount;                                     // +0x5E8
+    int creatureTreeCount;                          // +0x5E8
     int queryLeavesRejected;                        // +0x5EC
     int queryBranchesCulled;                        // +0x5F0
     Renderer::FrameBufferEffects *frameEffects;     // +0x5F4
@@ -487,8 +488,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     EC::ChunkManager *chunkManager_658;               // +0x658
     EffectList *effectList;                           // +0x65C
     unsigned int flags;                               // +0x660
-    unsigned int gridWidth;                              // +0x664
-    unsigned int gridHeight;                              // +0x668
+    unsigned int gridWidth;                           // +0x664
+    unsigned int gridHeight;                          // +0x668
     unsigned int noRest;                              // +0x66C
     ECBase::ECDynArray<unsigned int> staticObjectIds; // +0x670
     ECBase::ECDynArray<unsigned int> creatures;       // +0x680

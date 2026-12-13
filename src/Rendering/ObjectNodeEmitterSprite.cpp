@@ -510,7 +510,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
                 scaleY = scaleY * viewScale;
                 Vector3f right = ScaledAxis(scaleX * viewScale, particle.axisA);
                 Vector3f up = ScaledAxis(viewScale * scaleY, particle.axisB);
-                Vector3f position(particle.position);
+                Vector3f position(particle.position.simd);
                 Vector3f lower(F32vec4(position.simd) - F32vec4(up.simd));
                 Vector3f upper(F32vec4(position.simd) + F32vec4(up.simd));
                 float flip = particle.flipbookPosition;
@@ -600,7 +600,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
                     const __m128 &axisB = particle.axisB;
                     const float sy = scaleY;
                     Vector3f up = ScaledAxis(sy, axisB);
-                    Vector3f position(particle.position);
+                    Vector3f position(particle.position.simd);
                     Vector3f lower(F32vec4(position.simd) - F32vec4(up.simd));
                     Vector3f upper(F32vec4(position.simd) + F32vec4(up.simd));
                     Math::Vector4f flipVec;
@@ -664,8 +664,8 @@ template <> void Array<SpriteParticle>::SetCapacity(unsigned int n)
     {
         const SpriteParticle *source = &old[i];
         SpriteParticle *dest = &data[i];
-        dest->position = source->position;
-        dest->velocity = source->velocity;
+        dest->position.simd = source->position.simd;
+        dest->velocity.simd = source->velocity.simd;
         dest->age = source->age;
         dest->inverseLife = source->inverseLife;
         dest->scale = source->scale;
@@ -701,7 +701,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
     {
         PhysicsSpriteParticle *src = &(*array)[last];
         PhysicsSpriteParticle *dst = &(*array)[index];
-        *dst = *src;
+        memcpy(dst, src, sizeof(*dst));
         PhysicsSpriteParticle *tail = &(*array)[last];
         tail->physicsScene = 0;
         tail->actor = 0;
@@ -941,7 +941,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<T>::SpawnParticle(float *positi
         {
             p->flipbookPosition = 0.0f;
         }
-        Birth(&p->position, position, direction, directionGiven);
+        Birth(&p->position.simd, position, direction, directionGiven);
         if (emitterBlueprint->flags130 & 1)
         {
             static_cast<PhysicsSpriteParticle *>(p)->CreatePhysicsActor(
@@ -991,7 +991,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                 unsigned last = num - 1;
                 if (index != last)
                 {
-                    (*arr)[index] = (*arr)[last];
+                    memcpy(&(*arr)[index], &(*arr)[last], sizeof(SpriteParticle));
                 }
                 (*arr)[index].~SpriteParticle();
                 arr->SetSize(last);
@@ -1010,7 +1010,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                     {
                         SpriteParticle *from = &(*arr)[last];
                         SpriteParticle *to = &(*arr)[index];
-                        *to = *from;
+                        memcpy(to, from, sizeof(*to));
                         last = static_cast<const volatile unsigned &>(last);
                         _ReadWriteBarrier();
                     }

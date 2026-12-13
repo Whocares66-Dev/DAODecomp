@@ -67,7 +67,7 @@ Graphics::IndexRenderStream * ::Renderer::ThreadedGraphicsDriver::CreateIndexStr
 // src/Rendering/0x00A21F60_Renderer_ThreadedGraphicsDriver_CreateIndexedBatch.cpp
 // FUNCTION: 0x00A21F60
 Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateIndexedBatch(
-    Graphics::RenderStream *a1, ECBase::ECDynArray<::Renderer::VertexStreamEntry> *a2, unsigned int a3,
+    Graphics::RenderStream *a1, ECBase::ECDynArray< ::Renderer::VertexStreamEntry> *a2, unsigned int a3,
     unsigned int a4, int a5, int a6, int a7, GraphicsStructures::VertexElement *a8, int a9, int a10, bool a11)
 {
     return wrappedDriver->CreateIndexedBatch(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11);
@@ -75,9 +75,9 @@ Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateIndexedBatch(
 
 // From src/Rendering/0x00A21F70_Renderer_ThreadedGraphicsDriver_CreateBatch.cpp
 // FUNCTION: 0x00A21F70
-Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateBatch(ECBase::ECDynArray<::Renderer::VertexStreamEntry> *a1,
-                                                                  unsigned int a2, unsigned int a3, unsigned int a4,
-                                                                  GraphicsStructures::VertexElement *a5, int a6)
+Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateBatch(
+    ECBase::ECDynArray< ::Renderer::VertexStreamEntry> *a1, unsigned int a2, unsigned int a3, unsigned int a4,
+    GraphicsStructures::VertexElement *a5, int a6)
 {
     return wrappedDriver->CreateBatch(a1, a2, a3, a4, a5, a6);
 }
@@ -86,7 +86,7 @@ Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateBatch(ECBase::ECDynA
 // src/Rendering/0x00A21F80_Renderer_ThreadedGraphicsDriver_CreateBatchWithPrimitive.cpp
 // FUNCTION: 0x00A21F80
 Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateBatchWithPrimitive(
-    ECBase::ECDynArray<::Renderer::VertexStreamEntry> *a1, int a2, int a3, int a4, int a5,
+    ECBase::ECDynArray< ::Renderer::VertexStreamEntry> *a1, int a2, int a3, int a4, int a5,
     GraphicsStructures::VertexElement *a6, int a7)
 {
     return wrappedDriver->CreateBatchWithPrimitive(a1, a2, a3, a4, a5, a6, a7);
@@ -239,7 +239,8 @@ bool ::Renderer::ThreadedGraphicsDriver::IsInScene()
 // From
 // src/Rendering/0x00A220C0_Renderer_ThreadedGraphicsDriver_DrawBatchRange.cpp
 // FUNCTION: 0x00A220C0
-void ::Renderer::ThreadedGraphicsDriver::DrawBatchRange(Graphics::Batch *a0, int a1, int a2, int a3, int a4, const D3DDriver::VertexStreamBinding *a5,
+void ::Renderer::ThreadedGraphicsDriver::DrawBatchRange(Graphics::Batch *a0, int a1, int a2, int a3, int a4,
+                                                        const D3DDriver::VertexStreamBinding *a5,
                                                         Graphics::IndexRenderStream *a6)
 {
 }
@@ -247,8 +248,10 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatchRange(Graphics::Batch *a0, int
 // From
 // src/Rendering/0x00A220D0_Renderer_ThreadedGraphicsDriver_DrawBatchIndexedRange.cpp
 // FUNCTION: 0x00A220D0
-void ::Renderer::ThreadedGraphicsDriver::DrawBatchIndexedRange(Graphics::Batch *a0, int a1, int a2, int a3, int a4, int a5, int a6,
-                                                               int a7, const D3DDriver::VertexStreamBinding *a8, Graphics::IndexRenderStream *a9)
+void ::Renderer::ThreadedGraphicsDriver::DrawBatchIndexedRange(Graphics::Batch *a0, int a1, int a2, int a3, int a4,
+                                                               int a5, int a6, int a7,
+                                                               const D3DDriver::VertexStreamBinding *a8,
+                                                               Graphics::IndexRenderStream *a9)
 {
 }
 
@@ -297,15 +300,17 @@ void ::Renderer::ThreadedGraphicsDriver::vfunction72(Graphics::TextureInternal *
 // From src/Rendering/0x00A22150_Renderer_ThreadedGraphicsDriver_vfunction69.cpp
 // FUNCTION: 0x00A22150
 int ::Renderer::ThreadedGraphicsDriver::vfunction69(
-    Graphics::PixelShader *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
+    Graphics::PixelShader *shader,
+    const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
     return wrappedDriver->vfunction69(shader, name);
 }
 
 // From src/Rendering/0x00A22160_Renderer_ThreadedGraphicsDriver_vfunction70.cpp
 // FUNCTION: 0x00A22160
-D3DDriver::ShaderParameter *::Renderer::ThreadedGraphicsDriver::vfunction70(
-    Graphics::Shader *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
+D3DDriver::ShaderParameter * ::Renderer::ThreadedGraphicsDriver::vfunction70(
+    Graphics::Shader *shader,
+    const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
     return wrappedDriver->vfunction70(shader, name);
 }
@@ -781,8 +786,9 @@ void ::Renderer::ThreadedGraphicsDriver::SetScissorRect(const tagRECT *rect)
 
 // From src/Rendering/0x00A22BF0_Renderer_ThreadedGraphicsDriver_DrawBatch.cpp
 // FUNCTION: 0x00A22BF0
-void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int p2, int p3, const D3DDriver::VertexStreamBinding *p4,
-                                                 Graphics::IndexRenderStream *p5)
+void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int p2, int p3,
+                                                   const D3DDriver::VertexStreamBinding *p4,
+                                                   Graphics::IndexRenderStream *p5)
 {
     Graphics::Batch *batch = batchp;
     unsigned flags = batch->GetFlags();
@@ -1220,7 +1226,9 @@ void ::Renderer::ThreadedGraphicsDriver::SetTexture(Graphics::TextureInternal *t
 // From
 // src/Rendering/0x00A236C0_Renderer_ThreadedGraphicsDriver_SetShaderParameterData.cpp
 // FUNCTION: 0x00A236C0
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, const void *data, int size)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader *shader,
+                                                                D3DDriver::ShaderParameter *parameter, const void *data,
+                                                                int size)
 {
     GraphicsCommandRing *ring = commandRing;
     int total = size + 0x10;
@@ -1275,7 +1283,9 @@ skip:;
 // From
 // src/Rendering/0x00A23850_Renderer_ThreadedGraphicsDriver_SetShaderParameterScalar.cpp
 // FUNCTION: 0x00A23850
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar(Graphics::Shader *shader,
+                                                                  D3DDriver::ShaderParameter *parameter,
+                                                                  const float *data)
 {
     ThreadedGraphicsDriver::SetShaderParameterData(shader, parameter, data, 4);
 }
@@ -1283,7 +1293,8 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar(Graphics::Shad
 // From
 // src/Rendering/0x00A23870_Renderer_ThreadedGraphicsDriver_SetShaderParameterFloat4.cpp
 // FUNCTION: 0x00A23870
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterFloat4(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, float *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterFloat4(Graphics::Shader *shader,
+                                                                  D3DDriver::ShaderParameter *parameter, float *data)
 {
     ::Renderer::GraphicsCommandRing *ring = commandRing;
     ring->freeBytes += -0x1c;
@@ -1312,7 +1323,9 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterFloat4(Graphics::Shad
 // From
 // src/Rendering/0x00A23960_Renderer_ThreadedGraphicsDriver_SetShaderParameterVector.cpp
 // FUNCTION: 0x00A23960
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterVector(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterVector(Graphics::Shader *shader,
+                                                                  D3DDriver::ShaderParameter *parameter,
+                                                                  const float *data)
 {
     ThreadedGraphicsDriver::SetShaderParameterData(shader, parameter, data, 0x10);
 }
@@ -1320,7 +1333,9 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterVector(Graphics::Shad
 // From
 // src/Rendering/0x00A23980_Renderer_ThreadedGraphicsDriver_SetShaderParameterMatrix.cpp
 // FUNCTION: 0x00A23980
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterMatrix(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterMatrix(Graphics::Shader *shader,
+                                                                  D3DDriver::ShaderParameter *parameter,
+                                                                  const float *data)
 {
     ThreadedGraphicsDriver::SetShaderParameterData(shader, parameter, data, 0x40);
 }
@@ -1328,7 +1343,8 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterMatrix(Graphics::Shad
 // From
 // src/Rendering/0x00A239A0_Renderer_ThreadedGraphicsDriver_SetShaderParameterBool.cpp
 // FUNCTION: 0x00A239A0
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, bool value)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(Graphics::Shader *shader,
+                                                                D3DDriver::ShaderParameter *parameter, bool value)
 {
     ::Renderer::GraphicsCommandRing *ring = commandRing;
     ring->freeBytes -= 16;
@@ -1352,9 +1368,12 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(Graphics::Shader
 // From
 // src/Rendering/0x00A23A40_Renderer_ThreadedGraphicsDriver_SetShaderParameterData_Thunk.cpp
 // FUNCTION: 0x00A23A40
-void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader *shader, D3DDriver::ShaderParameter *parameter, void *data, int size)
+void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader *shader,
+                                                                D3DDriver::ShaderParameter *parameter, const void *data,
+                                                                unsigned int size)
 {
-    SetShaderParameterData(shader, parameter, static_cast<const void *>(data), size);
+    const int commandSize = size;
+    SetShaderParameterData(shader, parameter, data, commandSize);
 }
 
 // From

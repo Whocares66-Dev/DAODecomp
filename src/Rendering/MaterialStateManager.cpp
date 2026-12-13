@@ -14,8 +14,12 @@
 #include <utility>
 #include <vector>
 
+// FUNCTION: 0x00ACF0C0 `dynamic initializer for 's_fileExtension''
+// FUNCTION: 0x00AD5A20 `dynamic atexit destructor for 's_fileExtension''
 static const ECBase::ECString s_fileExtension(L".xml");
 
+// FUNCTION: 0x00ACF0E0 `dynamic initializer for 'Graphics::MaterialStateManager::s_defaultStateName''
+// FUNCTION: 0x00AD5A30 `dynamic atexit destructor for 'Graphics::MaterialStateManager::s_defaultStateName''
 ECBase::ECString Graphics::MaterialStateManager::s_defaultStateName(L"DefaultState.sta");
 
 // FUNCTION: 0x00ACF100 `dynamic initializer for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >::s_default''
@@ -32,11 +36,9 @@ Graphics::DeviceStatePair ECBase::ECDynArray<Graphics::DeviceStatePair>::s_defau
 // FUNCTION: 0x004FBB30
 void Graphics::MaterialStateManager::BeginState(Multithreading::SynchSafePointer<MaterialState> *statePtr)
 {
-    unsigned char *t;
-    unsigned char *u;
-    if (sp1c.target != 0)
+    if (currentState.IsValid())
     {
-        if (statePtr->Get()->GetSerial() == sp1c.Get()->GetSerial())
+        if (statePtr->Get()->GetSerial() == currentState.Get()->GetSerial())
         {
             if (activeSamplerMask == statePtr->Get()->word50)
             {
@@ -44,14 +46,14 @@ void Graphics::MaterialStateManager::BeginState(Multithreading::SynchSafePointer
             }
         }
     }
-    t = previousRenderStateOverrides;
+    unsigned char *t = previousRenderStateOverrides;
     previousRenderStateOverrides = renderStateOverrides;
     renderStateOverrides = t;
-    memset(t, 0, 0x33);
-    u = previousSamplerStateOverrides;
+    memset(t, 0, sizeof(renderStateOverrideBuffers[0]));
+    unsigned char *u = previousSamplerStateOverrides;
     previousSamplerStateOverrides = samplerStateOverrides;
     samplerStateOverrides = u;
-    memset(u, 0, 0xc0);
+    memset(u, 0, sizeof(samplerStateOverrideBuffers[0]));
 }
 
 // From src/Rendering/0x004FBBD0_Graphics_MaterialStateManager_LoadDefaults.cpp
@@ -73,9 +75,9 @@ void Graphics::MaterialStateManager::LoadDefaults()
     samplerStateOverrides = samplerStateOverrideBuffers[0];
     previousSamplerStateOverrides = samplerStateOverrideBuffers[1];
 
-    if (sp14.target)
+    if (defaultState.IsValid())
     {
-        ECBase::ECDynArray<DeviceStatePair> &states = sp14.Get()->GetDeviceStates();
+        ECBase::ECDynArray<DeviceStatePair> &states = defaultState.Get()->GetDeviceStates();
         int stateCount = states.size();
         for (int i = 0; i < stateCount; ++i)
         {
@@ -83,7 +85,7 @@ void Graphics::MaterialStateManager::LoadDefaults()
         }
 
         typedef ECBase::ECDynArray<MaterialSamplerState> Entries;
-        MaterialState *material = sp14.Get();
+        MaterialState *material = defaultState.Get();
         Entries &entries = material->GetSamplerStates();
         int entryCount = entries.size();
         for (int i = 0; i < entryCount; ++i)
@@ -104,11 +106,11 @@ void Graphics::MaterialStateManager::GetMemoryFootprint(int *main, int *other)
     *main += sizeof(MaterialStateManager);
     *main += s_fileExtension.size() * sizeof(wchar_t);
     *main += s_defaultStateName.size() * sizeof(wchar_t);
-    unsigned count = IMemoryFootprint_data.InlineSize();
+    unsigned count = registeredStates.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        Multithreading::SynchSafePointer<MaterialState> &state = IMemoryFootprint_data[i];
-        if (state.target != 0)
+        Multithreading::SynchSafePointer<MaterialState> &state = registeredStates[i];
+        if (state.IsValid())
         {
             int stateBytes, stateOther;
             state.Get()->GetMemoryFootprint(&stateBytes, &stateOther);
@@ -135,22 +137,22 @@ void Graphics::MaterialStateManager::ApplyState(Multithreading::SynchSafePointer
 
     if (forceSeparateAlphaBlend != 0)
     {
-        sp1c = 0;
+        currentState = 0;
         activeSamplerMask = -1;
     }
 
     unsigned int id = statePtr->Get()->word50;
-    if (sp1c.target != 0)
+    if (currentState.IsValid())
     {
-        if (statePtr->Get()->GetSerial() == sp1c.Get()->GetSerial() && activeSamplerMask == id)
+        if (statePtr->Get()->GetSerial() == currentState.Get()->GetSerial() && activeSamplerMask == id)
         {
             return;
         }
     }
 
     activeSamplerMask = id;
-    sp1c = *statePtr;
-    sp1c.MakeWeak();
+    currentState = *statePtr;
+    currentState.MakeWeak();
 
     DeviceStatePair *it = renderBegin;
     DeviceStatePair *renderEndCopy = renderEnd;
@@ -181,10 +183,9 @@ void Graphics::MaterialStateManager::ApplyState(Multithreading::SynchSafePointer
         }
     }
 
-    for (int i = 0; i < 0x33; ++i)
+    for (int i = 0; i < 51; ++i)
     {
-        if (defaultRenderStates[i] != 0x7fffffff && previousRenderStateOverrides[i] != 0 &&
-            renderStateOverrides[i] == 0)
+        if (defaultRenderStates[i] != INT_MAX && previousRenderStateOverrides[i] != 0 && renderStateOverrides[i] == 0)
         {
             driver->SetRenderState(i, defaultRenderStates[i]);
         }
@@ -195,7 +196,7 @@ void Graphics::MaterialStateManager::ApplyState(Multithreading::SynchSafePointer
         for (int type = 0; type < 12; ++type)
         {
             int idx = stage * 12 + type;
-            if (defaultSamplerStates[stage][type] != 0x7fffffff && previousSamplerStateOverrides[idx] != 0 &&
+            if (defaultSamplerStates[stage][type] != INT_MAX && previousSamplerStateOverrides[idx] != 0 &&
                 samplerStateOverrides[idx] == 0)
             {
                 driver->SetSamplerState(stage, type, defaultSamplerStates[stage][type]);
@@ -227,27 +228,22 @@ Graphics::MaterialStateManager::~MaterialStateManager()
 {
 }
 
-static inline int StateArraySize(ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> > *a)
-{
-    return a->RawFirst() == 0 ? 0 : (a->RawLast() - a->RawFirst());
-}
-
 // From src/Rendering/0x004FC480_Graphics_MaterialStateManager_Shutdown.cpp
 // FUNCTION: 0x004FC480
 void Graphics::MaterialStateManager::Shutdown()
 {
-    if (sp14.target != 0)
+    if (defaultState.IsValid())
     {
-        sp14 = 0;
+        defaultState = 0;
     }
-    int n = StateArraySize(&IMemoryFootprint_data);
+    unsigned n = registeredStates.InlineSize();
     _ReadWriteBarrier();
     while (n != 0)
     {
-        n = n - 1;
-        if (IMemoryFootprint_data[n].target == 0)
+        --n;
+        if (!registeredStates[n].IsValid())
         {
-            IMemoryFootprint_data.RemoveAt(n);
+            registeredStates.RemoveAt(n);
         }
     }
 }
@@ -256,14 +252,13 @@ void Graphics::MaterialStateManager::Shutdown()
 // FUNCTION: 0x004FC4F0
 void Graphics::MaterialStateManager::PurgeExpired()
 {
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialState> > *vec = &IMemoryFootprint_data;
-    unsigned index = vec->size();
+    unsigned index = registeredStates.InlineSize();
     _ReadWriteBarrier();
     while (index != 0)
     {
         --index;
-        if ((*vec)[index].target == 0)
-            vec->RemoveAt(index);
+        if (!registeredStates[index].IsValid())
+            registeredStates.RemoveAt(index);
     }
 }
 
@@ -271,15 +266,15 @@ void Graphics::MaterialStateManager::PurgeExpired()
 // FUNCTION: 0x004FC6B0
 void Graphics::MaterialStateManager::Register(Multithreading::SynchSafePointer<Graphics::MaterialState> v0)
 {
-    IMemoryFootprint_data.push_back(v0);
-    IMemoryFootprint_data.Back().MakeWeak();
+    registeredStates.push_back(v0);
+    registeredStates.Back().MakeWeak();
 }
 
 extern const unsigned int DAT_00AF046C;
 
 // FUNCTION: 0x004FC720
-Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateManager::Load(ECBase::ECString *name,
-                                                                                               GraphicsDriver *device)
+Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateManager::Load(
+    const ECBase::ECString *name, GraphicsDriver *device)
 {
     ECBase::ECString fileName(*name);
     fileName.append(s_fileExtension);
@@ -317,15 +312,15 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
 // From src/Rendering/0x004FC960_Graphics_MaterialStateManager_FindOrLoad.cpp
 // FUNCTION: 0x004FC960
 Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateManager::FindOrLoad(
-    ECBase::ECString *name)
+    const ECBase::ECString *name)
 {
-    unsigned count = IMemoryFootprint_data.size();
+    unsigned count = registeredStates.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        Multithreading::SynchSafePointer<MaterialState> *e = &IMemoryFootprint_data[i];
-        if (e->target != 0)
+        Multithreading::SynchSafePointer<MaterialState> *e = &registeredStates[i];
+        if (e->IsValid())
         {
-            if (e->Get()->GetName()->operator==(*name))
+            if (*e->Get()->GetName() == *name)
             {
                 Multithreading::SynchSafePointer<MaterialState> p(*e);
                 p.MakeStrong();
@@ -341,19 +336,21 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
 // From
 // src/Rendering/0x004FCA90_Graphics_MaterialStateManager_MaterialStateManager.cpp
 // FUNCTION: 0x004FCA90
-Graphics::MaterialStateManager::MaterialStateManager() : IMemoryFootprint_data(0), sp14(0), sp1c(0)
+Graphics::MaterialStateManager::MaterialStateManager() : registeredStates(0), defaultState(0), currentState(0)
 {
     activeSamplerMask = -1;
     forceSeparateAlphaBlend = 0;
     graphicsDriver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     if (graphicsDriver != 0)
     {
-        sp14 = FindOrLoad(&s_defaultStateName);
+        defaultState = FindOrLoad(&s_defaultStateName);
         LoadDefaults();
     }
 }
 
 // From src/Rendering/0x004FCB70_Graphics_MaterialStateManager_Get.cpp
+// FUNCTION: 0x00AD5A50 `Graphics::MaterialStateManager::Get'::`2'::`dynamic atexit destructor for 's_instance''
+
 // FUNCTION: 0x004FCB70
 Graphics::MaterialStateManager *Graphics::MaterialStateManager::Get()
 {

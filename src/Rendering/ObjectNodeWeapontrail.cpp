@@ -49,7 +49,8 @@ unsigned ObjectNodeWeapontrailBlueprint::GetNodeSize()
 }
 
 // FUNCTION: 0x005B0C70
-void ObjectNodeWeapontrail::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index)
+void ObjectNodeWeapontrail::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass,
+                                         unsigned int index)
 {
     if (enabled || fading)
     {
@@ -106,21 +107,21 @@ void ObjectNodeWeapontrail::CollectResourceFootprint(Graphics::MemoryFootprintTa
 
 } // namespace GraphicsStructures
 
-// Only the result needs 16-byte alignment. The inputs supply x, y and z.
+// Lerp reads only x, y and z, then stores one aligned SIMD vector.
 // FUNCTION: 0x005B0DB0
-float *__cdecl Vector3::Lerp(float *out, float *a, float *b, float t)
+Math::Vector4f *__cdecl Vector3::Lerp(Math::Vector4f *out, const Math::Vector4f *a, const Math::Vector4f *b, float t)
 {
     Math::Vector4f weightedB;
     Math::Vector4f weightedA;
-    weightedB.x = b[0] * t;
-    weightedB.y = b[1] * t;
-    weightedB.z = b[2] * t;
+    weightedB.x = b->x * t;
+    weightedB.y = b->y * t;
+    weightedB.z = b->z * t;
     const float remaining = 1.0f - t;
-    weightedA.x = a[0] * remaining;
-    weightedA.y = a[1] * remaining;
-    weightedA.z = a[2] * remaining;
+    weightedA.x = a->x * remaining;
+    weightedA.y = a->y * remaining;
+    weightedA.z = a->z * remaining;
     __m128 r = _mm_add_ps(_mm_load_ps(&weightedA.x), _mm_load_ps(&weightedB.x));
-    _mm_store_ps(out, r);
+    _mm_store_ps(&out->x, r);
     return out;
 }
 
@@ -150,7 +151,7 @@ using Math::Vector4f;
 
 inline void ScaleTrailOffset(Vector4f &offset, const Vector3f &direction, float bend)
 {
-    const float &x = direction.x, &y = direction.y, &z = direction.z;
+    const float x = direction.x, y = direction.y, z = direction.z;
     offset.x = x * bend;
     offset.y = y * bend;
     offset.z = z * bend;
@@ -196,11 +197,10 @@ inline void StorePosition(Vector3f &target, const Vector4f &v)
     memcpy(&target.x, &v.x, sizeof(Vector3));
 }
 
-inline __m128 Interpolate(Vector3f &a, Vector4f &b, float fraction)
+inline __m128 Interpolate(const Vector3f &a, const Vector4f &b, float fraction)
 {
     Vector4f result;
-    const float *p = Vector3::Lerp(&result.x, &a.x, &b.x, fraction);
-    return _mm_load_ps(p);
+    return _mm_load_ps(&Vector3::Lerp(&result, &a.xyzw, &b, fraction)->x);
 }
 
 } // namespace
@@ -317,16 +317,15 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
                     interpolated = *Quaternion::Slerp(&scratch, &previousRotation, &rotation, fraction);
                     Vector4f separation;
                     separation.v = _mm_sub_ps(Interpolate(history[0].start, base, fraction), halfMovement.v);
-                    float phase = static_cast<float>(LengthXYZ(separation) * reciprocal * 3.1415927410125732f * 0.5);
+                    float phase = static_cast<float>(LengthXYZ(separation) * reciprocal * Math::PI * 0.5);
                     float bend = static_cast<float>((cosf(phase) * radius * 0.5) * (0.5 * (alignment * -1.0) + 0.5));
                     Vector3f bendDirection(Vector3f::Uninitialized);
                     Vector4f offset;
                     ScaleTrailOffset(
                         offset, *Quaternion::RotateVector(&bendDirection, &interpolated, &Vector3f::UnitZ()), bend);
                     Vector4f linearPoint;
-                    const float *linearRoot = Vector3::Lerp(&linearPoint.x, &history[0].start.x, &base.x, fraction);
-                    // Lerp returns the aligned linearPoint passed as its output.
-                    root.v = AddPositions(&offset, reinterpret_cast<const Vector4f *>(linearRoot));
+                    const Vector4f *linearRoot = Vector3::Lerp(&linearPoint, &history[0].start.xyzw, &base, fraction);
+                    root.v = AddPositions(&offset, linearRoot);
                     Vector3f tipDirection(Vector3f::Uninitialized);
                     const Vector3f *axis = &Vector3f::UnitZ();
                     float trailLength = length;

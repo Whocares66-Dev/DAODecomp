@@ -1,11 +1,9 @@
 #pragma once
 #include "Umbra/Commander.h"
+#include "Umbra/Vector.h"
 
 struct Vector3f;
-namespace Math
-{
-class Vector4f;
-}
+struct D3DXVECTOR3;
 namespace Umbra
 {
 class Matrix4x4;
@@ -13,6 +11,13 @@ class Matrix4x4;
 
 namespace Renderer
 {
+// The command handlers construct Vector3f[2] with a 16-byte stride (0x0045CF20).
+// getLine3D fills the first three floats of each endpoint.
+inline Umbra::Vector3 &UmbraLinePoint(Vector3f &point)
+{
+    return reinterpret_cast<Umbra::Vector3 &>(point);
+}
+
 class IUmbraRenderer
 {
   public:
@@ -25,9 +30,9 @@ class IUmbraRenderer
     virtual void BeginBatch() = 0;
     virtual void EndBatch() = 0;
     virtual void DrawQuery(Umbra::Commander::OcclusionQuery *query) = 0;
-    virtual void SetCamera(const Umbra::Matrix4x4 *cellToCamera, const Umbra::Matrix4x4 *projection, Math::Vector4f *eye,
-                           Math::Vector4f *target, Math::Vector4f *up) = 0;
-    virtual void DrawLine(const Vector3f *from, const Vector3f *to, const Math::Vector4f *color) = 0;
+    virtual void SetCamera(const Umbra::Matrix4x4 *cellToCamera, const Umbra::Matrix4x4 *projection, D3DXVECTOR3 *eye,
+                           D3DXVECTOR3 *target, D3DXVECTOR3 *up) = 0;
+    virtual void DrawLine(const Vector3f *from, const Vector3f *to, const Umbra::Vector4 *color) = 0;
     virtual void FlushLines() = 0;
 };
 } // namespace Renderer

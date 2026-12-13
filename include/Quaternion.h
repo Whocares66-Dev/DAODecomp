@@ -62,7 +62,7 @@ class Quaternion : public Math::VectorUA4f
         z = z_;
         w = w_;
     }
-    static Quaternion FromTo(const Vector3 *from, const Vector3 *to);
+    static Quaternion FromTo(const float from[3], const float to[3]);
     static Quaternion FromYawPitchRoll(float yaw, float pitch, float roll);
     static float Yaw(Quaternion *q);
     static float Pitch(Quaternion *q);

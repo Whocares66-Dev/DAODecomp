@@ -226,7 +226,7 @@ bool CameraRig::UpdatePositionBlend(float dt, CameraRigBehaviour *b)
     }
     }
     Math::Vector4f position;
-    rawPosition.v = _mm_load_ps(Vector3::Lerp(&position.x, &b->startOrFocus.x, &b->targetOrOffset.x, local));
+    rawPosition.v = Vector3::Lerp(&position, &b->startOrFocus, &b->targetOrOffset, local)->v;
     return false;
 }
 

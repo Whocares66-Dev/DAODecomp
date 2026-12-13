@@ -32,7 +32,8 @@ unsigned GraphicsStructures::ObjectNodeClothBlueprint::GetNodeSize()
 
 // FUNCTION: 0x005B36C0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeClothBlueprint::Instantiate(
-    char **cursor, void *context, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
+    char **cursor, void *context, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
+    Graphics::GraphicsDriver *readerWord)
 {
     i190 = readerWord;
     if (sim == 0)
@@ -55,13 +56,13 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeClothBlueprint::In
     node->SetWindEnabled(clothDesc->windEnabled);
     node->SetWindSpace(clothDesc->windSpace);
     ClothWind *wind = &node->wind;
-    wind->SetDirection(&clothDesc->windDirection.x);
+    wind->SetDirection(&clothDesc->windDirection);
     wind->SetChannelResponse(clothDesc->windChannelResponse, clothDesc->windChannelRateLimit);
     wind->SetStrength(clothDesc->windStrength);
     wind->SetGustStrengthRange(clothDesc->gustStrengthMin, clothDesc->gustStrengthMax);
     wind->SetGustDurationRange(clothDesc->gustDurationMin, clothDesc->gustDurationMax);
     wind->SetGustIntervalRange(clothDesc->gustIntervalMin, clothDesc->gustIntervalMax);
-    wind->SetGustDirectionChange(clothDesc->gustDirectionChange, &clothDesc->gustAxisRatio.x);
+    wind->SetGustDirectionChange(clothDesc->gustDirectionChange, &clothDesc->gustAxisRatio);
     wind->SetWorldWindSamplePeriod(clothDesc->worldWindSamplePeriod);
     wind->SetUseWorldWindDirection(clothDesc->useWorldWindDirection);
     wind->SetScaleStrengthByWorldWind(clothDesc->scaleStrengthByWorldWind);
@@ -73,8 +74,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeClothBlueprint::In
     unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        ObjectNode *child =
-            children[i]->Instantiate(cursor, context, owner, target, objectBlueprint, i190);
+        ObjectNode *child = children[i]->Instantiate(cursor, context, owner, target, objectBlueprint, i190);
         if (child != 0)
         {
             node->AddChild(child);

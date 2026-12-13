@@ -7,6 +7,7 @@
 #include "ECBase/ECDynArray.h"
 
 #include "CCModule.h"
+#include "CAIEvent.h"
 #include "CSAreaList.h"
 #include "ObjectTimer.h"
 #include "EventListener.h"
@@ -60,6 +61,7 @@
 #include "SpellRimSlots.h"
 #include "GdaTables.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Game/ScriptConstants.h"
 #include "Gff4/Template.h"
 #include "Gff4/Block.h"
@@ -104,31 +106,6 @@ extern const unsigned int DAT_00AF0468;
 extern int g_timeBeforeDecay;
 
 extern ECBase::ECString g_emptyString;
-
-namespace
-{
-enum FieldTypeCode
-{
-    kFieldTypeUint8 = 0,
-    kFieldTypeSint8 = 1,
-    kFieldTypeUint16 = 2,
-    kFieldTypeSint16 = 3,
-    kFieldTypeUint32 = 4,
-    kFieldTypeSint32 = 5,
-    kFieldTypeUint64 = 6,
-    kFieldTypeSint64 = 7,
-    kFieldTypeFloat32 = 8,
-    kFieldTypeFloat64 = 9,
-    kFieldTypeVector3f = 10,
-    kFieldTypeVector4f = 12,
-    kFieldTypeQuaternionf = 13,
-    kFieldTypeString = 14,
-    kFieldTypeColor4f = 15,
-    kFieldTypeMatrix4x4f = 16,
-    kFieldTypeTlkString = 17
-};
-
-} // namespace
 
 namespace Gff4
 {
@@ -256,17 +233,7 @@ void Gff4::BlockRef::SetVector3(unsigned int label, Math::Vector4f *value)
     Gff4::Field *field = view.FindFieldById(label);
     if (field != 0)
     {
-        unsigned int t = field->typeWord;
-        bool neg = ((t >> 31) & 1) != 0;
-        if (neg)
-            return;
-        bool f29 = ((t >> 29) & 1) != 0;
-        if (f29)
-            return;
-        bool f30 = ((t >> 30) & 1) != 0;
-        if (f30)
-            return;
-        if ((t & 0xffff) != kFieldTypeVector3f)
+        if (!IsScalarField(field->typeWord, Gff4::kFieldTypeVector3f))
             return;
         block->WriteVector4AlignedAt(GetFieldOffset(field) + blockOffset, &value->v);
     }
@@ -648,18 +615,18 @@ Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned in
 
 // From src/World/0x005FF850_CCModule_EventHandler.cpp
 // FUNCTION: 0x005FF850
-void CCModule::EventHandler(int type, int a2, void *p, int a4, int a5)
+void CCModule::EventHandler(int type, int caller, AIEventPayload payload, int dueDay, int dueMs)
 {
     if (type == 1)
     {
-        if (p != 0)
+        if (payload.data != 0)
         {
-            g_pVirtualMachine->RunScriptSituation(static_cast<CVirtualMachineScript *>(p), CGameObject_data.Get(), 1);
+            g_pVirtualMachine->RunScriptSituation(payload.Situation(), CGameObject_data.Get(), 1);
         }
     }
-    else if (p != 0)
+    else if (payload.data != 0)
     {
-        RunEventScripts(static_cast<CScriptEvent *>(p));
+        RunEventScripts(payload.ScriptEvent());
     }
 }
 
@@ -1134,12 +1101,12 @@ unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)
 {
     Template t(0x55444f4d);
     CGameObject::DefineObjectIdField(&t, file);
-    AddField(t, Gff4::FieldId::SavegameCampaignResource, kFieldTypeString);
-    AddField(t, Gff4::FieldId::CampaignCIFEntryAreaList, kFieldTypeString);
-    AddField(t, Gff4::FieldId::CampaignCIFEntryArea, kFieldTypeString);
-    AddField(t, Gff4::FieldId::CampaignCIFEntryPosition, kFieldTypeVector3f);
-    AddField(t, Gff4::FieldId::CampaignCIFEntryOrientation, kFieldTypeVector3f);
-    AddField(t, Gff4::FieldId::SavegameCreatureTimeBeforeDecay, kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameCampaignResource, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::CampaignCIFEntryAreaList, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::CampaignCIFEntryArea, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::CampaignCIFEntryPosition, Gff4::kFieldTypeVector3f);
+    AddField(t, Gff4::FieldId::CampaignCIFEntryOrientation, Gff4::kFieldTypeVector3f);
+    AddField(t, Gff4::FieldId::SavegameCreatureTimeBeforeDecay, Gff4::kFieldTypeSint32);
     ScriptVariableTable::DefineSaveStruct(&t, file);
     GroupHostility::Save(&t, file);
     AddField(t, Gff4::FieldId::SavegameJournal, Journal::DefineSaveStruct(file) | 0x40000000);

@@ -125,7 +125,7 @@ Math::Vector4f AnimClip::SampleVectorKeys(const VectorKey *keys, unsigned int co
 // The original callers depend on the registers this out-of-line helper
 // preserves.
 // FUNCTION: 0x00A38EA0
-__declspec(noinline) bool Gff4::ImageView::HasGff4Header() const
+bool Gff4::ImageView::HasGff4Header() const
 {
     return IsValid();
 }

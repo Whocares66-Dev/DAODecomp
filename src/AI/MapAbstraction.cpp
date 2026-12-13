@@ -7,6 +7,7 @@
 #include "Gff4/FieldIds.h"
 #include "Gff4/ListReader.h"
 #include <deque>
+#include <new>
 #include <string.h>
 
 using namespace Pathfinding;
@@ -300,37 +301,31 @@ void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int
 Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReader *sr, Grid *grid)
 {
     unsigned int sectorSize;
-    // One slot serves both reads: the ListPointer from MakeListReader occupies the first 8 bytes of the ListReader that
-    // ReadList then fills (ListReader has a constructor, so the two cannot share a union).
-    Gff4::ListReader list;
-    Gff4::StructReader::ListPointer &memoryList = *(Gff4::StructReader::ListPointer *)&list;
-    sr->MakeListReader(&memoryList, FindField(*sr, Gff4::FieldId::AreaGridAbstractMemory));
-    if (memoryList.data)
+    // GOG reuses the same slot for the memory pointer and the sector reader.
+    Gff4::ListReader storage;
+    Gff4::StructReader::ListPointer *memoryList = new (&storage) Gff4::StructReader::ListPointer;
+    sr->MakeListReader(memoryList, FindField(*sr, Gff4::FieldId::AreaGridAbstractMemory));
+    if (!memoryList->data)
+        return 0;
+    const unsigned int offset = memoryList->offset;
+    if (offset == ~0u)
+        return 0;
+    char *__restrict base = memoryList->data;
+    Gff4::ListReader &list = *new (&storage) Gff4::ListReader;
+    sr->ReadList(&list, FindField(*sr, Gff4::FieldId::AreaGridAbstractSectors));
+    if (list.first == 0)
+        return 0;
+    const char *sectors = static_cast<const char *>(list.base);
+    const unsigned char *memory = Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(base, offset);
+    unsigned int memorySize = *Gff4::StructReader::ListPointer::HeaderAt(base, offset);
+    list.listAddress = *list.first;
+    const Block *blocks = Gff4::StructReader::ListPointer::EntriesAt<Block>(sectors, 0);
     {
-        const unsigned offset = memoryList.offset;
-        if (offset != ~0u)
-        {
-            char *__restrict base = memoryList.data;
-            sr->ReadList(&list, FindField(*sr, Gff4::FieldId::AreaGridAbstractSectors));
-            if (list.first != 0)
-            {
-                const char *sectors = static_cast<const char *>(list.base);
-                const char *listBytes = base;
-                const unsigned char *memory =
-                    Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(listBytes, offset);
-                unsigned int memorySize = *Gff4::StructReader::ListPointer::HeaderAt(listBytes, offset);
-                list.listAddress = *list.first;
-                const Block *blocks = Gff4::StructReader::ListPointer::EntriesAt<Block>(sectors, 0);
-                {
-                    unsigned int defaultSize = 0x10;
-                    Gff4::Field *field = FindField(*sr, Gff4::FieldId::AreaGridAbstractSectorSize);
-                    sectorSize = sr->ReadDword(field, &defaultSize);
-                }
-                return new MapAbstraction(grid, sectorSize, blocks, list.listAddress, memory, memorySize);
-            }
-        }
+        unsigned int defaultSize = 0x10;
+        Gff4::Field *field = FindField(*sr, Gff4::FieldId::AreaGridAbstractSectorSize);
+        sectorSize = sr->ReadDword(field, &defaultSize);
     }
-    return 0;
+    return new MapAbstraction(grid, sectorSize, blocks, list.listAddress, memory, memorySize);
 }
 
 // FUNCTION: 0x00A4AB30
@@ -514,36 +509,32 @@ int Pathfinding::MapAbstraction::FloodFindRegion(int column, int row, int block)
         }
 
         if ((int)cur + blockSize < blockSize * blockSize && !floodVisited[(int)cur + blockSize] &&
-            (unsigned char)grid->CanStepCoarse(
-                row0 + (int)cur / blockSize, col0 + (int)cur % blockSize, row0 + (int)cur / blockSize + 1,
-                col0 + (int)cur % blockSize) != 0)
+            (unsigned char)grid->CanStepCoarse(row0 + (int)cur / blockSize, col0 + (int)cur % blockSize,
+                                               row0 + (int)cur / blockSize + 1, col0 + (int)cur % blockSize) != 0)
         {
             queue.push_back((int)cur + blockSize);
             floodVisited[(int)cur + blockSize] = true;
         }
 
         if ((int)cur - blockSize >= 0 && !floodVisited[(int)cur - blockSize] &&
-            (unsigned char)grid->CanStepCoarse(
-                row0 + (int)cur / blockSize, col0 + (int)cur % blockSize, row0 + (int)cur / blockSize - 1,
-                col0 + (int)cur % blockSize) != 0)
+            (unsigned char)grid->CanStepCoarse(row0 + (int)cur / blockSize, col0 + (int)cur % blockSize,
+                                               row0 + (int)cur / blockSize - 1, col0 + (int)cur % blockSize) != 0)
         {
             queue.push_back((int)cur - blockSize);
             floodVisited[(int)cur - blockSize] = true;
         }
 
         if ((int)cur % blockSize > 0 && !floodVisited[(int)cur - 1] &&
-            (unsigned char)grid->CanStepCoarse(
-                row0 + (int)cur / blockSize, col0 + (int)cur % blockSize, row0 + (int)cur / blockSize,
-                col0 + (int)cur % blockSize - 1) != 0)
+            (unsigned char)grid->CanStepCoarse(row0 + (int)cur / blockSize, col0 + (int)cur % blockSize,
+                                               row0 + (int)cur / blockSize, col0 + (int)cur % blockSize - 1) != 0)
         {
             queue.push_back(left = (int)cur - 1);
             floodVisited[(int)cur - 1] = true;
         }
 
         if ((int)cur % blockSize < blockSize - 1 && !floodVisited[(int)cur + 1] &&
-            (unsigned char)grid->CanStepCoarse(
-                row0 + (int)cur / blockSize, col0 + (int)cur % blockSize, row0 + (int)cur / blockSize,
-                col0 + (int)cur % blockSize + 1) != 0)
+            (unsigned char)grid->CanStepCoarse(row0 + (int)cur / blockSize, col0 + (int)cur % blockSize,
+                                               row0 + (int)cur / blockSize, col0 + (int)cur % blockSize + 1) != 0)
         {
             queue.push_back((int)cur + 1);
             floodVisited[(int)cur + 1] = true;

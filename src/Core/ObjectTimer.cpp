@@ -10,22 +10,22 @@
 // FUNCTION: 0x006FA1D0
 void ObjectTimer::Update()
 {
-    int a = 0;
-    unsigned int b = 0;
-    int d = 0;
-    int c = 0;
-    EC::WorldTimer *wt = g_clientExoApp->worldTimer;
-    wt->WorldTime(&a, &b);
+    int day = 0;
+    int milliseconds = 0;
+    int elapsedDays = 0;
+    int elapsedMilliseconds = 0;
+    EC::WorldTimer *timer = g_clientExoApp->worldTimer;
+    timer->WorldTime(&day, &milliseconds);
     if (this->lastMilliseconds == 0 && this->lastDay == 0)
     {
-        this->lastMilliseconds = b;
-        this->lastDay = a;
+        this->lastMilliseconds = milliseconds;
+        this->lastDay = day;
         return;
     }
-    wt->SubtractTimes(a, b, this->lastDay, this->lastMilliseconds, &d, &c);
-    this->deltaMilliseconds = c;
-    this->lastDay = a;
-    this->lastMilliseconds = b;
+    timer->SubtractTimes(day, milliseconds, this->lastDay, this->lastMilliseconds, &elapsedDays, &elapsedMilliseconds);
+    this->deltaMilliseconds = elapsedMilliseconds;
+    this->lastDay = day;
+    this->lastMilliseconds = milliseconds;
 }
 
 // folded in the exe with Stub::ZeroDwords_0_4_8 (0x0041CAF0)

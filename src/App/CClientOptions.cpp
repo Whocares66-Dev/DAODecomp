@@ -59,13 +59,6 @@ static inline bool IsDifferent(const ECBase::ECString &value, const ECBase::ECSt
     return value != &other;
 }
 
-static inline SmartData::IAttribute *TabAttribute(SmartData::SmartObject *tab)
-{
-    // The tab array contains live SmartObjects. IAttribute is their second base
-    // at +0x1C.
-    return reinterpret_cast<SmartData::IAttribute *>(reinterpret_cast<char *>(tab) + 0x1c);
-}
-
 #undef CreateDirectory
 
 namespace ECFileAccess
@@ -257,7 +250,8 @@ float CClientOptions::GetGamma()
 // FUNCTION: 0x005DDD70 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 // FUNCTION: 0x005DDE30
-template <> inline ECBase::ECString *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(ECBase::ECString *out)
+template <>
+inline ECBase::ECString *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(ECBase::ECString *out)
 {
     LocString *loc = (LocString *)this->GetValueAddress();
     ECBase::ECString *text = loc->GetText();
@@ -352,13 +346,12 @@ void CClientOptions::SaveGroupToIni(unsigned int group, IniFile *ini)
 // FUNCTION: 0x005DEB80 std::_Make_heap<int *,int,int,std::less<int> >
 
 // FUNCTION: 0x005DEC10
-void CClientOptions::SendOptionTelemetry(unsigned int tab, ECBase::ECString *name, unsigned int id)
+void CClientOptions::SendOptionTelemetry(unsigned int tab, const ECBase::ECString &name, unsigned int id)
 {
-    SmartData::IAttribute *tabAttr = TabAttribute(*tabs.GetOrDefault(tab));
-    if ((unsigned char)tabAttr->HasMember(tabAttr->GetMemberId(name)) != 0)
+    if ((*tabs.GetOrDefault(tab))->HasMemberByName(name))
     {
-        ECBase::ECString current = (*tabs.GetOrDefault(tab))->FindMemberByName(*name)->GetText();
-        ECBase::ECString saved = (*g_ClientOptionsSaved->tabs.GetOrDefault(tab))->FindMemberByName(*name)->GetText();
+        ECBase::ECString current = (*tabs.GetOrDefault(tab))->FindMemberByName(name)->GetText();
+        ECBase::ECString saved = (*g_ClientOptionsSaved->tabs.GetOrDefault(tab))->FindMemberByName(name)->GetText();
         if (current != &saved)
         {
             ECBase::ECString message;
@@ -368,8 +361,7 @@ void CClientOptions::SendOptionTelemetry(unsigned int tab, ECBase::ECString *nam
     }
 }
 
-static inline const std::pair<int, int> &ResolutionAt(std::vector<std::pair<int, int> > &values,
-                                                             unsigned int index)
+static inline const std::pair<int, int> &ResolutionAt(std::vector<std::pair<int, int> > &values, unsigned int index)
 {
     if (index < values.size())
     {
@@ -528,7 +520,9 @@ static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartOb
 // FUNCTION: 0x005E0620 SmartData::IndexedMemberLookup<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>>::GetMemberName
 
 // FUNCTION: 0x005E06A0
-template <> SmartData::Attribute<int, SmartData::NoMemberLookup> *ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >::At(unsigned int index)
+template <>
+SmartData::Attribute<int, SmartData::NoMemberLookup> *ECBase::ECDynArray<
+    SmartData::Attribute<int, SmartData::NoMemberLookup> >::At(unsigned int index)
 {
     return index < size() ? &(*this)[index] : &s_default;
 }
@@ -622,8 +616,7 @@ void CClientOptions::ApplyChangedOptions()
         if (attr250.Get())
         {
             if (!IsLogSuppressed() && EngineServices::Get())
-                ECLog::Log(EngineServices::GetLog(), L".\\coptions.cpp", 0x470, 0x2e,
-                           L"EnableOnlineFeatures enabled.");
+                ECLog::Log(EngineServices::GetLog(), L".\\coptions.cpp", 0x470, 0x2e, L"EnableOnlineFeatures enabled.");
         }
         else
         {
@@ -1016,9 +1009,7 @@ bool CClientOptions::ApplyIniVersionDefaults()
         }
         if (attr58.Get() < 0x3ec)
         {
-            (startupMovies.GetAt(1))
-                ->GetValueAddress()
-                ->Assign(L"dragon_age_main.bik");
+            (startupMovies.GetAt(1))->GetValueAddress()->Assign(L"dragon_age_main.bik");
             (startupMovies.GetAt(2))->GetValueAddress()->Assign(L"");
         }
         if (attr58.Get() <= 0x3eb)
@@ -1068,12 +1059,6 @@ template <> ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::ECDynArra
     ECBase::ECDynArrayCopyAssign(*this, other);
 }
 
-static inline void SendTelemetry(CClientOptions *options, unsigned int tab, const ECBase::ECString &name,
-                                        unsigned int id)
-{
-    options->SendOptionTelemetry(tab, const_cast<ECBase::ECString *>(&name), id);
-}
-
 // FUNCTION: 0x005E6B60
 bool CClientOptions::HandleMessage(const CommitOptionsMessage &)
 {
@@ -1094,44 +1079,44 @@ bool CClientOptions::HandleMessage(const CommitOptionsMessage &)
     }
     if (EclipseGame::Get())
     {
-        SendTelemetry(this, 0, "DifficultyLevel", 0x4f7c8);
-        SendTelemetry(this, 0, "PlotAssist", 0x4f7cb);
-        SendTelemetry(this, 0, "ShowGore", 0x4f7c9);
-        SendTelemetry(this, 0, "ShowTutorials", 0x4f7ca);
-        SendTelemetry(this, 0, "AutoPauseCombat", 0x4f7cd);
-        SendTelemetry(this, 0, "AutoSave", 0x4f7ce);
-        SendTelemetry(this, 0, "SubtitlesLevel", 0x4f7cf);
-        SendTelemetry(this, 0, "ShowPartyDamageNumbers", 0x4f7d3);
-        SendTelemetry(this, 0, "ShowHostileDamageNumbers", 0x4f7d4);
-        SendTelemetry(this, 0, "ShowSpecialMoveFloaties", 0x601f5);
-        SendTelemetry(this, 1, "EnableOnlineAutoLogin", 0x5c001);
-        SendTelemetry(this, 1, "EnableOnlineTelemetry", 0x5c002);
-        SendTelemetry(this, 1, "AutoDownloadOffers", 0x5c003);
-        SendTelemetry(this, 1, "InstallPromptInGame", 0x5c004);
-        SendTelemetry(this, 1, "AutoScreenshots", 0x5c203);
-        SendTelemetry(this, 1, "AutoScreenshotsNotification", 0x61558);
-        SendTelemetry(this, 1, "AutoUploadScreenshot", 0x5c006);
-        SendTelemetry(this, 1, "AutoUploadAchievements", 0x5c007);
-        SendTelemetry(this, 1, "AutoUploadProfile", 0x5c008);
-        SendTelemetry(this, 1, "AutoUploadStats", 0x5c009);
-        SendTelemetry(this, 2, "InvertXAxis", 0x4f7d7);
-        SendTelemetry(this, 2, "InvertYAxis", 0x4f7d8);
-        SendTelemetry(this, 2, "SwapMouseButtons", 0x601f6);
-        SendTelemetry(this, 3, "SFXDisabled", 0x4f7d9);
-        SendTelemetry(this, 3, "MusicDisabled", 0x4f7da);
-        SendTelemetry(this, 3, "DialogDisabled", 0x4f7db);
-        SendTelemetry(this, 3, "UseStereoSound", 0x61c7f);
-        SendTelemetry(this, 3, "SoundFXVolume", 0x4f7dc);
-        SendTelemetry(this, 3, "DialogVolume", 0x4f7dd);
-        SendTelemetry(this, 3, "MusicVolume", 0x4f7de);
-        SendTelemetry(this, 4, "FullScreen", 0x4f7df);
-        SendTelemetry(this, 4, "UseVSync", 0x4f7e2);
-        SendTelemetry(this, 4, "Gamma", 0x4f7e6);
-        SendTelemetry(this, 4, "TexturePack", 0x5bfff);
-        SendTelemetry(this, 4, "GraphicsDetailLevel", 0x5aa23);
-        SendTelemetry(this, 4, "ForceLowSettings", 0x5bffe);
-        SendTelemetry(this, 4, "EnableFrameBufferEffects", 0x4f7eb);
-        SendTelemetry(this, 4, "AntialiasingLevel", 0x4f7f0);
+        SendOptionTelemetry(0, "DifficultyLevel", 0x4f7c8);
+        SendOptionTelemetry(0, "PlotAssist", 0x4f7cb);
+        SendOptionTelemetry(0, "ShowGore", 0x4f7c9);
+        SendOptionTelemetry(0, "ShowTutorials", 0x4f7ca);
+        SendOptionTelemetry(0, "AutoPauseCombat", 0x4f7cd);
+        SendOptionTelemetry(0, "AutoSave", 0x4f7ce);
+        SendOptionTelemetry(0, "SubtitlesLevel", 0x4f7cf);
+        SendOptionTelemetry(0, "ShowPartyDamageNumbers", 0x4f7d3);
+        SendOptionTelemetry(0, "ShowHostileDamageNumbers", 0x4f7d4);
+        SendOptionTelemetry(0, "ShowSpecialMoveFloaties", 0x601f5);
+        SendOptionTelemetry(1, "EnableOnlineAutoLogin", 0x5c001);
+        SendOptionTelemetry(1, "EnableOnlineTelemetry", 0x5c002);
+        SendOptionTelemetry(1, "AutoDownloadOffers", 0x5c003);
+        SendOptionTelemetry(1, "InstallPromptInGame", 0x5c004);
+        SendOptionTelemetry(1, "AutoScreenshots", 0x5c203);
+        SendOptionTelemetry(1, "AutoScreenshotsNotification", 0x61558);
+        SendOptionTelemetry(1, "AutoUploadScreenshot", 0x5c006);
+        SendOptionTelemetry(1, "AutoUploadAchievements", 0x5c007);
+        SendOptionTelemetry(1, "AutoUploadProfile", 0x5c008);
+        SendOptionTelemetry(1, "AutoUploadStats", 0x5c009);
+        SendOptionTelemetry(2, "InvertXAxis", 0x4f7d7);
+        SendOptionTelemetry(2, "InvertYAxis", 0x4f7d8);
+        SendOptionTelemetry(2, "SwapMouseButtons", 0x601f6);
+        SendOptionTelemetry(3, "SFXDisabled", 0x4f7d9);
+        SendOptionTelemetry(3, "MusicDisabled", 0x4f7da);
+        SendOptionTelemetry(3, "DialogDisabled", 0x4f7db);
+        SendOptionTelemetry(3, "UseStereoSound", 0x61c7f);
+        SendOptionTelemetry(3, "SoundFXVolume", 0x4f7dc);
+        SendOptionTelemetry(3, "DialogVolume", 0x4f7dd);
+        SendOptionTelemetry(3, "MusicVolume", 0x4f7de);
+        SendOptionTelemetry(4, "FullScreen", 0x4f7df);
+        SendOptionTelemetry(4, "UseVSync", 0x4f7e2);
+        SendOptionTelemetry(4, "Gamma", 0x4f7e6);
+        SendOptionTelemetry(4, "TexturePack", 0x5bfff);
+        SendOptionTelemetry(4, "GraphicsDetailLevel", 0x5aa23);
+        SendOptionTelemetry(4, "ForceLowSettings", 0x5bffe);
+        SendOptionTelemetry(4, "EnableFrameBufferEffects", 0x4f7eb);
+        SendOptionTelemetry(4, "AntialiasingLevel", 0x4f7f0);
     }
     CopyToSaved(false);
     return true;
@@ -1321,8 +1306,7 @@ CClientOptions::CClientOptions()
 
     for (unsigned int i = 0; i < startupMovies.size(); ++i)
     {
-        tabs[5]->AddNamedMember(ECBase::ECString((unsigned long)i, (const wchar_t *)0),
-                                startupMovies.GetAt(i));
+        tabs[5]->AddNamedMember(ECBase::ECString((unsigned long)i, (const wchar_t *)0), startupMovies.GetAt(i));
         v874[5].push_back(ECBase::ECString((unsigned long)i, (const wchar_t *)0));
     }
 

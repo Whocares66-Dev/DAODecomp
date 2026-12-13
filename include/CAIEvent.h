@@ -14,6 +14,30 @@ class CVirtualMachineScript;
 
 typedef unsigned int ObjectId;
 
+// The event kind selects the payload passed by value to CCObject::EventHandler (slot 50).
+// Kind 3 passes the word directly to Play as its animation ID (0x00698ABC, 0x00698AD9).
+struct AIEventPayload
+{
+    void *data;
+
+    CVirtualMachineScript *Situation() const
+    {
+        return static_cast<CVirtualMachineScript *>(data);
+    }
+
+    CScriptEvent *ScriptEvent() const
+    {
+        return static_cast<CScriptEvent *>(data);
+    }
+
+    int AnimationId() const
+    {
+        int id;
+        memcpy(&id, &data, sizeof(id));
+        return id;
+    }
+};
+
 class CAIEvent
 {
   public:
@@ -31,16 +55,10 @@ class CAIEvent
     static void DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry);
     static void __cdecl DefineScriptEventSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry);
     static void RegisterSaveStructs(Gff4::RootedFile *registry);
-    int dueDay;          // +0x4
-    int dueMilliseconds; // +0x8
-    ObjectId callerId;   // +0xC
-    ObjectId targetId;   // +0x10
-    int kind;            // +0x14
-    // +0x18: the payload, by kind: 1 and 0x1c a saved script situation, 10 and 24 a CScriptEvent,
-    // others (animation event, effect, data arrays, a play id) are plain data
-    union {
-        void *data;
-        CVirtualMachineScript *situation;
-        CScriptEvent *scriptEvent;
-    };
+    int dueDay;             // +0x4
+    int dueMilliseconds;    // +0x8
+    ObjectId callerId;      // +0xC
+    ObjectId targetId;      // +0x10
+    int kind;               // +0x14
+    AIEventPayload payload; // +0x18
 };

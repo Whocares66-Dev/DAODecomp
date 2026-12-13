@@ -67,7 +67,7 @@ Math::Vector4f *__cdecl Physics::ToNxVec3FromDoubles(Math::Vector4f *__restrict 
 // FUNCTION: 0x00837AA0
 NxVec3 __cdecl Physics::ToNxVec3FromVector4(const Math::VectorUA4f &vector4)
 {
-    Math::VectorUA4f local(&vector4);
+    Math::VectorUA4f local(vector4);
     local.DivideByW();
     return NxVec3(local.x, local.y, local.z);
 }

@@ -10,9 +10,9 @@
 
 // The string reader keeps the two offsets separate until it binds the list.
 static inline void SetList(Gff4::ListReader &list, unsigned int dataOffset, unsigned int offset,
-                                  Gff4::FileHeader *image, unsigned int size, unsigned int type)
+                           Gff4::FileHeader *image, unsigned int size, unsigned int type)
 {
-    list.base = reinterpret_cast<char *>(image) + dataOffset + offset;
+    list.base = image->Bytes() + dataOffset + offset;
     list.image = image;
     list.imageSize = size;
     list.elementType = type;

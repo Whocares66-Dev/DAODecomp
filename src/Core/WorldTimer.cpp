@@ -5,7 +5,7 @@
 #include "Clock.h"
 #include "Gff4/FieldIds.h"
 
-__forceinline float Wrap(float seconds, float perDay)
+static inline float Wrap(float seconds, float perDay)
 {
     while (seconds >= perDay)
         seconds -= perDay;
@@ -25,7 +25,7 @@ double EC::WorldTimer::Update()
         deltaSeconds = (float)((double)(__int64)(now - microseconds) / 1000000.0);
     }
     float step;
-    if ((double)deltaSeconds < (double)0.1f)
+    if (deltaSeconds < 0.1f)
     {
         step = deltaSeconds;
     }
@@ -36,7 +36,7 @@ double EC::WorldTimer::Update()
     microseconds = now;
     float dt = timeScale * step;
     deltaSeconds = dt;
-    totalSeconds = totalSeconds + (double)dt;
+    totalSeconds += dt;
     return totalSeconds;
 }
 
@@ -108,55 +108,53 @@ void EC::WorldTimer::SetWorldTime(int day, int ms, bool update)
 }
 
 // FUNCTION: 0x00A35AF0
-void EC::WorldTimer::WorldTime(int *day, unsigned int *ms)
+void EC::WorldTimer::WorldTime(int *day, int *ms)
 {
-    unsigned __int64 now = TotalMicroseconds();
+    const __int64 now = TotalMicroseconds();
     if (frozen == 1)
     {
         *day = frozenDay;
         *ms = frozenMilliseconds;
         return;
     }
-    __int64 total = (__int64)now / 1000;
+    const __int64 total = now / 1000;
     int days = (int)(total / millisecondsPerDay);
     int rem = (int)(total % millisecondsPerDay);
-    int d = dayOffset + days;
-    unsigned int m = (unsigned int)(millisecondOffset + rem);
-    unsigned int upd = (unsigned int)millisecondsPerDay;
-    while (m > 0xffffffffu - upd)
+    int currentDay = dayOffset + days;
+    unsigned int elapsed = millisecondOffset + rem;
+    const unsigned int dayLength = millisecondsPerDay;
+    // Negative offsets within one day wrap into the top of the unsigned range.
+    while (elapsed > 0xffffffffu - dayLength)
     {
-        d = d - 1;
-        m = m + upd;
+        --currentDay;
+        elapsed += dayLength;
     }
-    while (m >= upd)
+    while (elapsed >= dayLength)
     {
-        d = d + 1;
-        m = m - upd;
+        ++currentDay;
+        elapsed -= dayLength;
     }
-    *day = d;
-    *ms = m;
+    *day = currentDay;
+    *ms = elapsed;
 }
 
 // FUNCTION: 0x00A35B90
 int EC::WorldTimer::AddTime(int day1, int ms1, int day2, int ms2, int *outDay, int *outMs)
 {
-    if (ms1 < millisecondsPerDay)
+    if (ms1 >= millisecondsPerDay || ms2 >= millisecondsPerDay)
+        return -2;
+
+    int day = day2 + day1;
+    const unsigned int dayLength = millisecondsPerDay;
+    unsigned int ms = ms1 + ms2;
+    if (ms >= dayLength)
     {
-        if (ms2 < millisecondsPerDay)
-        {
-            int day = day2 + day1;
-            unsigned int ms = (unsigned int)(ms1 + ms2);
-            if (ms >= (unsigned int)millisecondsPerDay)
-            {
-                day = day + 1;
-                ms = ms - (unsigned int)millisecondsPerDay;
-            }
-            *outDay = day;
-            *outMs = (int)ms;
-            return 0;
-        }
+        ++day;
+        ms -= dayLength;
     }
-    return -2;
+    *outDay = day;
+    *outMs = ms;
+    return 0;
 }
 
 // FUNCTION: 0x00A35BE0
@@ -271,7 +269,7 @@ void EC::WorldTimer::Freeze()
     if (frozen == 0)
     {
         int day;
-        unsigned int ms;
+        int ms;
         WorldTime(&day, &ms);
         frozenDay = day;
         frozenMilliseconds = ms;
@@ -346,11 +344,10 @@ EC::WorldTimer::WorldTimer() : EC::ITimer()
 void EC::WorldTimer::Save(Gff4::BlockRef *writer)
 {
     int day;
-    unsigned int ms;
+    int ms;
     WorldTime(&day, &ms);
     writer->SetInt32(Gff4::FieldId::SavegameWorldTimerDay, day);
-    // The save schema stores signed milliseconds in the same word WorldTime fills.
-    writer->SetInt32(Gff4::FieldId::SavegameWorldTimerTime, reinterpret_cast<const int &>(ms));
+    writer->SetInt32(Gff4::FieldId::SavegameWorldTimerTime, ms);
 }
 
 // FUNCTION: 0x00A36010

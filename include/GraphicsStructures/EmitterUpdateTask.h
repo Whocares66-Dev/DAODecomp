@@ -1,6 +1,7 @@
 #pragma once
 #include "Multithreading/Task.h"
 #include "Quaternion.h"
+#include "Math/Vector3f.h"
 
 namespace GraphicsStructures
 {
@@ -13,18 +14,6 @@ struct EmitterUpdateContext
     // x, y, z zeroed and both rotations the identity.
     EmitterUpdateContext()
     {
-        vectors[0].x = 0.0f;
-        vectors[0].y = 0.0f;
-        vectors[0].z = 0.0f;
-        vectors[1].x = 0.0f;
-        vectors[1].y = 0.0f;
-        vectors[1].z = 0.0f;
-        vectors[2].x = 0.0f;
-        vectors[2].y = 0.0f;
-        vectors[2].z = 0.0f;
-        vectors[3].x = 0.0f;
-        vectors[3].y = 0.0f;
-        vectors[3].z = 0.0f;
         inheritPosition.x = 0.0f;
         inheritPosition.y = 0.0f;
         inheritPosition.z = 0.0f;
@@ -34,7 +23,10 @@ struct EmitterUpdateContext
         inheritRotation = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
         previousInheritRotationConjugate = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
     }
-    Math::Vector4f vectors[4];
+    Vector3f cameraPosition;                     // +0x00
+    Vector3f cameraForward;                      // +0x10
+    Vector3f cameraUp;                           // +0x20
+    Vector3f cameraRight;                        // +0x30
     unsigned char inheritsMotion;                // +0x40
     Math::Vector4f inheritPosition;              // +0x50
     Math::Vector4f previousInheritPosition;      // +0x60

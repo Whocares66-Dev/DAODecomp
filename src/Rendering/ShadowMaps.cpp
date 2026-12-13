@@ -301,6 +301,7 @@ template <class Out, class Left, class Right> Out *Vector3::Cross(Out *out, cons
 
 template Vector3 *Vector3::Cross(Vector3 *, const Vector3 *, const Vector3 *);
 template Math::Vector4f *Vector3::Cross(Math::Vector4f *, const Vector3 *, const Math::Vector4f *);
+template Math::Vector4f *Vector3::Cross(Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *);
 template Math::Vector4f *Vector3::Cross(Math::Vector4f *, const Math::Vector4f *, const Vector3f *);
 template Vector3f *Vector3::Cross(Vector3f *, const Math::Vector4f *, const Vector3f *);
 template Vector3f *Vector3::Cross(Vector3f *, const Vector3f *, const Vector3f *);
@@ -641,9 +642,9 @@ void ResolveCasterVisibility(Partition *partition)
 } // namespace Renderer
 
 // FUNCTION: 0x00452EF0
-Math::Vector4f *Math::Vector4f::NormalizedW(const float *source)
+Math::Vector4f *Math::Vector4f::NormalizedW(const Vector4f &source)
 {
-    Math::Vector4f tmp(source[0], source[1], source[2], source[3]);
+    Math::Vector4f tmp(source);
     tmp.NormalizeW();
     v = tmp.v;
     return this;
@@ -654,63 +655,30 @@ Math::Vector4f *Math::Vector4f::NormalizedW(const float *source)
 // FUNCTION: 0x00452F90
 unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(float *arg)
 {
-    struct CameraLocals
-    {
-        Math::Vector4f temp;
-        int unused[3];
-        float reach;
-        Math::Matrix4x4f::Row light;
-        Math::Matrix4x4f::Row up;
-        union {
-            __m128 center;
-            unsigned char frustumStorage[sizeof(Umbra::Frustum)];
-        };
-        Umbra::Matrix4x4 m;
-        Math::Vector4f nrm;
-        Umbra::Matrix4x4 copy;
-    } locals;
-    Math::Vector4f &temp = locals.temp;
-    __m128 &center = locals.center;
-    Umbra::Matrix4x4 &m = locals.m;
-    Umbra::Matrix4x4 &copy = locals.copy;
-    Math::Vector4f &nrm = locals.nrm;
-    Math::Matrix4x4f::Row &light = locals.light;
-    light.x = s_lightDirection.x;
-    light.y = s_lightDirection.y;
-    light.z = s_lightDirection.z;
-    locals.up.y = 0.0f;
-    locals.up.z = 1.0f;
-    float ad = fabsf(light.x * 0.0f + light.y * 0.0f + light.z);
+    const Vector3f light(s_lightDirection.x, s_lightDirection.y, s_lightDirection.z);
+    Vector3f up(0.0f, 0.0f, 1.0f);
+    const float ad = fabsf(light.Dot(up));
     if (ad - 1.0 < 0.001f)
     {
-        locals.up.y = 1.0f;
-        locals.up.z = 0.0f;
+        up.y = 1.0f;
+        up.z = 0.0f;
     }
-    Math::Vector4f &dir = temp;
-    dir.x = locals.up.z * light.y - light.z * locals.up.y;
-    dir.y = light.z * 0.0f - light.x * locals.up.z;
-    dir.z = locals.up.y * light.x - light.y * 0.0f;
-    Vector3::Normalized(&nrm, &dir);
+    const Vector3f nrm = Vector3::Normalized(light.Cross(up));
 
-    center = sliceCenter.v;
-    Math::Vector4f &diff = temp;
-    diff.v = _mm_sub_ps(sliceCorners[4].simd, center);
-    float len = sqrt((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z);
-    locals.reach = len > 80.0f ? len : 80.0f;
-    Math::Vector4f &scale = temp;
-    scale.x = locals.reach * s_lightDirection.x;
-    scale.y = locals.reach * s_lightDirection.y;
-    scale.z = locals.reach * s_lightDirection.z;
-    Math::Vector4f &pos = temp;
-    pos.v = _mm_sub_ps(center, scale.v);
+    const Vector3f center(sliceCenter.v);
+    const Vector3f diff = sliceCorners[4] - center;
+    const float len = sqrt(diff.Dot(diff));
+    const float reach = len > 80.0f ? len : 80.0f;
+    const Vector3f pos = center - Vector3f(s_lightDirection.x, s_lightDirection.y, s_lightDirection.z) * reach;
 
+    Umbra::Matrix4x4 m;
     m.row0.x = nrm.x;
     m.row0.y = nrm.y;
     m.row0.z = nrm.z;
     m.row0.w = 0.0f;
     m.row1.x = 0.0f;
-    m.row1.y = locals.up.y;
-    m.row1.z = locals.up.z;
+    m.row1.y = up.y;
+    m.row1.z = up.z;
     m.row1.w = 0.0f;
     m.row2.x = light.x;
     m.row2.y = light.y;
@@ -720,16 +688,15 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(float *arg)
     m.row3.y = pos.y;
     m.row3.z = pos.z;
     m.row3.w = 1.0f;
-    copy = m;
+    Umbra::Matrix4x4 copy = m;
     umbraCamera->setCameraToCellMatrix(copy);
-    new (locals.frustumStorage) Umbra::Frustum;
-    Umbra::Frustum &fr = *reinterpret_cast<Umbra::Frustum *>(locals.frustumStorage);
+    Umbra::Frustum fr;
     fr.left = -len;
     fr.right = len;
     fr.top = len;
     fr.bottom = -len;
     fr.nearPlane = 0.001f;
-    fr.farPlane = locals.reach + locals.reach;
+    fr.farPlane = reach + reach;
     fr.ortho = 1;
     umbraCamera->setFrustum(fr);
     ResolveCasterVisibility(this);
@@ -742,36 +709,24 @@ void Renderer::ShadowMaps::Partition::FitProjection(float *params)
     clearFilter->Execute();
     if (previousBoundsValid)
     {
-        float s = s_boundsSmoothing;
-        {
-            Math::Vector4f d;
-            Math::Vector4f t;
-            d.v = _mm_sub_ps(casterBounds.min.v, previousCasterBounds.min.v);
-            t.x = d.x * s;
-            t.y = d.y * s;
-            t.z = d.z * s;
-            _mm_store_ps(&casterBounds.min.x, _mm_add_ps(previousCasterBounds.min.v, t.v));
-        }
-        {
-            Math::Vector4f d;
-            Math::Vector4f t;
-            d.v = _mm_sub_ps(casterBounds.max.v, previousCasterBounds.max.v);
-            t.x = d.x * s;
-            t.y = d.y * s;
-            t.z = d.z * s;
-            _mm_store_ps(&casterBounds.max.x, _mm_add_ps(previousCasterBounds.max.v, t.v));
-        }
+        const float smoothing = s_boundsSmoothing;
+        const Vector3f oldMin(previousCasterBounds.min.v);
+        const Vector3f changeMin = (Vector3f(casterBounds.min.v) - oldMin) * smoothing;
+        _mm_store_ps(&casterBounds.min.x, _mm_add_ps(oldMin.simd, changeMin.simd));
+        const Vector3f oldMax(previousCasterBounds.max.v);
+        const Vector3f changeMax = (Vector3f(casterBounds.max.v) - oldMax) * smoothing;
+        _mm_store_ps(&casterBounds.max.x, _mm_add_ps(oldMax.simd, changeMax.simd));
     }
     if (casterCount > 0)
     {
-        float a = casterBounds.min.y;
-        float b = ceil(casterBounds.max.y);
-        float c = ceil(casterBounds.max.x);
-        float d = casterBounds.min.z;
-        float e = casterBounds.max.z;
-        float f = floor(a);
-        float g = floor(casterBounds.min.x);
-        Math::Matrix4x4f::OrthographicOffCenter(&projection, g, c, b, f, d, e);
+        const float minY = casterBounds.min.y;
+        const float upperY = ceil(casterBounds.max.y);
+        const float right = ceil(casterBounds.max.x);
+        const float nearPlane = casterBounds.min.z;
+        const float farPlane = casterBounds.max.z;
+        const float lowerY = floor(minY);
+        const float left = floor(casterBounds.min.x);
+        Math::Matrix4x4f::OrthographicOffCenter(&projection, left, right, upperY, lowerY, nearPlane, farPlane);
     }
     else
     {
@@ -1190,7 +1145,7 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
             Math::Vector4f in(center.x, center.y, center.z, 1.0f);
             Math::Vector4f outv;
             Math::Vector4f *transformed = Math::Matrix4x4f::MultiplyVector4(&outv, ShadowMaps::s_lightViewMatrix, in);
-            center.NormalizedW(&transformed->x);
+            center.NormalizedW(*transformed);
             partition->AddSphere(center, radius);
         }
     }
@@ -1229,7 +1184,7 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
                 v.y = sphere.center.y;
                 v.z = sphere.center.z;
                 v.w = 1.0f;
-                vs.NormalizedW(&Math::Matrix4x4f::MultiplyVector4(&out, ShadowMaps::s_lightViewMatrix, v)->x);
+                vs.NormalizedW(*Math::Matrix4x4f::MultiplyVector4(&out, ShadowMaps::s_lightViewMatrix, v));
                 partition->AddSphere(vs, sphere.radius);
                 unsigned int b = bounds->GetFlags();
                 unsigned int flags = n->flags;
@@ -1370,11 +1325,10 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
         return;
     }
     case 0x62: {
-        Vector3f pts[2];
-        Math::Vector4f v4(0.0f, 0.0f, 0.0f, 0.0f);
-        getLine3D(reinterpret_cast<Umbra::Vector3 &>(pts[0]), reinterpret_cast<Umbra::Vector3 &>(pts[1]),
-                  reinterpret_cast<Umbra::Vector4 &>(v4));
-        g_pUmbraRenderer->DrawLine(&pts[0], &pts[1], &v4);
+        Vector3f points[2];
+        __declspec(align(16)) Umbra::Vector4 color(0.0f, 0.0f, 0.0f, 0.0f);
+        getLine3D(UmbraLinePoint(points[0]), UmbraLinePoint(points[1]), color);
+        g_pUmbraRenderer->DrawLine(&points[0], &points[1], &color);
         return;
     }
     }

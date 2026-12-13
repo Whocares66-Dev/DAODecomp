@@ -621,9 +621,9 @@ static inline unsigned int PlotCount(Plots &plots)
     unsigned int offset = PlotListOffset(root, *field);
     if (offset == 0xffffffff)
         return 0;
-    const Gff4::FileHeader *image = root.image;
+    Gff4::FileHeader *image = root.image;
     const int dataBase = image->dataOffset;
-    const char *list = reinterpret_cast<const char *>(image) + dataBase + offset;
+    const char *list = image->Bytes() + dataBase + offset;
     unsigned count = 0;
     if (list)
         memcpy(&count, list, sizeof(count));
@@ -722,9 +722,11 @@ void PlotManager::Load(Gff4::BlockRef *save)
             Gff4::BlockRef item = *element;
             if (item.block)
             {
-                void *const empty = 0;
+                // GOG 0x0075E3C9 passes a single zero word. A missing field makes
+                // GetStringById read beyond that word when it copies the default.
+                const unsigned int defaultWord = 0;
                 ECBase::ECString key = item.GetStringById(Gff4::FieldId::SavegamePlotGuid,
-                                                          *reinterpret_cast<const ECBase::ECString *>(&empty));
+                                                          reinterpret_cast<const ECBase::ECString &>(defaultWord));
                 if (plots.HasKey(key))
                 {
                     ReadPlotFlags(*plots.Find(key), item);

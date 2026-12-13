@@ -16,19 +16,18 @@
 #include "WideStringStream.h"
 
 // FUNCTION: 0x004D4580
-float *Math::Vector4f::CopyXYZ(const void *src)
+float *Math::Vector4f::CopyXYZ(const float *xyz)
 {
-    const float *s = static_cast<const float *>(src);
-    x = s[0];
-    y = s[1];
-    z = s[2];
+    x = xyz[0];
+    y = xyz[1];
+    z = xyz[2];
     return &x;
 }
 
 // FUNCTION: 0x004D45A0
 Vector3f *Vector3f::FromVector4Homogeneous(const Math::VectorUA4f *v)
 {
-    Math::VectorUA4f local(v);
+    Math::VectorUA4f local(*v);
     local.DivideByW();
     x = local.x;
     y = local.y;
@@ -138,12 +137,10 @@ Math::Vector4f *__cdecl Math::Vector4f::DivideXYZ(Vector4f *out, const Vector4f 
 }
 
 // FUNCTION: 0x004D4880
-int __cdecl Math::VectorUA4f::EqualsHomogeneous(void *a, void *b)
+int __cdecl Math::VectorUA4f::EqualsHomogeneous(const float *a, const float *b)
 {
-    const VectorUA4f *va = static_cast<const VectorUA4f *>(a);
-    const VectorUA4f *vb = static_cast<const VectorUA4f *>(b);
-    Vector4f v0(va->x, va->y, va->z, va->w);
-    Vector4f v1(vb->x, vb->y, vb->z, vb->w);
+    Vector4f v0(a[0], a[1], a[2], a[3]);
+    Vector4f v1(b[0], b[1], b[2], b[3]);
     v0.NormalizeW();
     v1.NormalizeW();
     if (v0.x == v1.x && v0.y == v1.y && v0.z == v1.z && v0.w == v1.w)
@@ -154,7 +151,7 @@ int __cdecl Math::VectorUA4f::EqualsHomogeneous(void *a, void *b)
 }
 
 // FUNCTION: 0x004D4930
-bool __cdecl Math::VectorUA4f::NotEqualsHomogeneous(void *a, void *b)
+bool __cdecl Math::VectorUA4f::NotEqualsHomogeneous(const float *a, const float *b)
 {
     return !static_cast<unsigned char>(EqualsHomogeneous(a, b));
 }
@@ -229,11 +226,9 @@ Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)
 }
 
 // FUNCTION: 0x004D4B80
-float __cdecl Vector3::AngleBetweenUnit(void *a, void *b)
+float __cdecl Vector3::AngleBetweenUnit(const float *a, const float *b)
 {
-    const Vector3 *va = static_cast<const Vector3 *>(a);
-    const Vector3 *vb = static_cast<const Vector3 *>(b);
-    float dot = va->y * vb->y + va->x * vb->x + va->z * vb->z;
+    float dot = a[1] * b[1] + a[0] * b[0] + a[2] * b[2];
     float ad = fabsf(dot);
     if (ad >= 1.0f)
     {
@@ -243,7 +238,7 @@ float __cdecl Vector3::AngleBetweenUnit(void *a, void *b)
 }
 
 // FUNCTION: 0x004D4BF0
-float Vector3::AngleBetweenUnitDegrees(void *a, void *b)
+float Vector3::AngleBetweenUnitDegrees(const float *a, const float *b)
 {
     return static_cast<float>(AngleBetweenUnit(a, b) * 57.29582595825195);
 }
@@ -256,7 +251,7 @@ template <class V> float __cdecl Vector3::AngleBetweenRadians(const V *a, const 
     __declspec(align(16)) Vector3 normalizedB;
     // The second normalization reuses vb after its components have been read.
     Vector3 *unitB = Normalized(&normalizedB, &vb);
-    return AngleBetweenUnit(Normalized(&vb, &va), unitB);
+    return AngleBetweenUnit(&Normalized(&vb, &va)->x, &unitB->x);
 }
 
 template float __cdecl Vector3::AngleBetweenRadians(const Vector3 *, const Vector3 *);
@@ -273,24 +268,21 @@ template float Vector3::AngleBetween(const Vector3 *, const Vector3 *);
 template float Vector3::AngleBetween(const Math::Vector4f *, const Math::Vector4f *);
 
 // FUNCTION: 0x004D4CC0
-float Vector3::SignedAngleBetweenRadians(void *a, void *b)
+float Vector3::SignedAngleBetweenRadians(const float *a, const float *b)
 {
     float result = AngleBetweenUnit(a, b);
-    const Vector3 *pa = static_cast<const Vector3 *>(a);
-    const Vector3 *pb = static_cast<const Vector3 *>(b);
-    float r = (pb->y * pa->x - pa->y * pb->x < 0.0) ? -result : result;
-    return r;
+    return b[1] * a[0] - a[1] * b[0] < 0.0 ? -result : result;
 }
 
 // FUNCTION: 0x004D4D10
-float Vector3::SignedAngleBetween(void *a, void *b)
+float Vector3::SignedAngleBetween(const float *a, const float *b)
 {
     float r = SignedAngleBetweenRadians(a, b);
     return r * 57.29582595825195;
 }
 
 // FUNCTION: 0x004D4D40
-WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &vec)
+WideStringStream &__cdecl operator<<(WideStringStream &stream, const Math::VectorUA4f &vec)
 {
     stream.stream << L"[";
     stream.stream << vec.x << L" ";
@@ -315,7 +307,7 @@ Math::VectorUA4f &Math::VectorUA4f::operator=(const VectorUA4f &o)
 }
 
 // FUNCTION: 0x00933D70
-Math::VectorUA4f::VectorUA4f(const void *src)
+Math::VectorUA4f::VectorUA4f(const float *components)
 {
-    memcpy(this, src, sizeof(*this));
+    memcpy(this, components, sizeof(*this));
 }

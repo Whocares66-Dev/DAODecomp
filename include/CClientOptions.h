@@ -59,7 +59,7 @@ class CClientOptions : public SmartData::SmartObject
     void RevertAll();                                         // 0x005E5F60
     void SaveGroupToIni(unsigned int group, IniFile *ini);    // 0x005DE5B0
     void SaveToDragonAgeIni();                                // 0x005E6280
-    void SendOptionTelemetry(unsigned int tab, ECBase::ECString *name,
+    void SendOptionTelemetry(unsigned int tab, const ECBase::ECString &name,
                              unsigned int id); // 0x005DEC10
 
     SmartData::Attribute<int> attr58;                        // +0x58

@@ -29,7 +29,7 @@ class IConsole
     virtual void SetViewportHeight(int height) = 0;
     virtual void SetDisabled(bool disabled) = 0;
     virtual int AddMessage(const ECBase::ECString &text, int x, int y, float seconds) = 0;
-    virtual int PrintAt(ECBase::ECString *text, int row, int fromBottom, float seconds) = 0;
+    virtual int PrintAt(const ECBase::ECString &text, int row, int fromBottom, float seconds) = 0;
     virtual void vfunction14(int value) = 0; // slot 13: RTTI vftable of IConsole (14 slots) has
                                              // _purecall here; Console overrides it at 0x00844120
                                              // (library vfunction14: mov [ecx+0x13c],arg)

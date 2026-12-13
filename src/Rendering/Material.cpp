@@ -251,6 +251,8 @@ double DAT_00c31100 = std::numeric_limits<double>::infinity();
 // FUNCTION: 0x00ACF1D0 `dynamic initializer for 'DAT_00c310fc''
 // FUNCTION: 0x00ACF1E0 `dynamic initializer for 'DAT_00c31100''
 
+// FUNCTION: 0x00ACF1F0 `dynamic initializer for 'Graphics::Material::s_defaultSemanticName''
+// FUNCTION: 0x00AD5AC0 `dynamic atexit destructor for 'Graphics::Material::s_defaultSemanticName''
 ECBase::ECString Graphics::Material::s_defaultSemanticName(L"Default");
 
 // folded in the exe with Stub::GetAddress_0x1C (0x004FE8F0)

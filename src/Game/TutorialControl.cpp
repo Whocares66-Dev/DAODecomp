@@ -32,11 +32,6 @@ static inline void MarkAsSeen(CClientOptions *opt, int mode)
     opt->attr1C8.Set(marked);
 }
 
-static inline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function, const ECBase::ECString &argument)
-{
-    gui->InvokeOnScene(0x1e, const_cast<ECBase::ECString *>(&function), const_cast<ECBase::ECString *>(&argument));
-}
-
 // FUNCTION: 0x00692DF0
 void Messages::MessageReceiver::CallInitMessageReceiver()
 {
@@ -162,7 +157,7 @@ void TutorialControl::RefreshPopup()
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
-        InvokePopup(gui, L"PopupLayer.RefreshTrainingTutorial", L"");
+        gui->InvokeOnScene(0x1e, L"PopupLayer.RefreshTrainingTutorial", L"");
     }
 }
 
@@ -187,8 +182,7 @@ void TutorialControl::SendEvent(int type, int arg)
 
 // FUNCTION: 0x00693390
 Tutorial::Tutorial(LocString *title, LocString *text, ECBase::ECString *codexResRef)
-    : attr58(*title), attr8c(*text),
-      attrC0(*codexResRef)
+    : attr58(*title), attr8c(*text), attrC0(*codexResRef)
 {
     AddNamedMember(L"Title", &attr58);
     AddNamedMember(L"Text", &attr8c);

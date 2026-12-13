@@ -3,17 +3,14 @@
 // 16-aligned (Array<SpriteParticle>::operator[] 0x005502B0 strides 0x80).
 // Members from the constructor 0x0057BD40 (zeroes x, y, z of the five vectors
 // at +0x00, +0x10, +0x40, +0x50, +0x60, the floats +0x20..+0x30 and +0x70, the
-// bytes +0x74/+0x75) and the matched users. The vectors are __m128: their users
-// load and store them whole with movaps, and a particle is copied with one rep
-// movsd (ObjectNodeEmitterSprite<PhysicsSpriteParticle>::RemoveParticleSwapLast
-// 0x005521E0), so the type is trivially copyable (Math::Vector4f's operator= is
-// a user member). The destructor is out of line and empty:
+// bytes +0x74/+0x75) and the matched users. Position and velocity use both
+// SIMD and xyz access. RemoveParticleSwapLast (0x005521E0) moves the whole
+// particle with one rep movsd. The destructor is out of line and empty:
 // PhysicsSpriteParticle's destructor 0x00553FF0 calls it (folded with
 // folded no op 0x005BDCF0).
 #include <xmmintrin.h>
+#include "Math/Vector3f.h"
 class Quaternion;
-
-struct Vector3f;
 
 namespace GraphicsStructures
 {
@@ -60,8 +57,8 @@ class SpriteParticle
     void UpdateOrientation(EmitterUpdateContext *updateContext, EmitterParameters *params,
                            float dt); // 0x0057C7B0
 
-    __m128 position;        // +0x00
-    __m128 velocity;        // +0x10
+    Vector3f position;      // +0x00
+    Vector3f velocity;      // +0x10
     float age;              // +0x20 (negative: dead)
     float inverseLife;      // +0x24 (age * inverseLife >= 1: dead)
     float scale;            // +0x28
@@ -69,6 +66,13 @@ class SpriteParticle
     float flipbookPosition; // +0x30
     char pad34[0xC];
     union {
+        struct
+        {
+            // Vector3 routines read only the xyz lanes of each SIMD vector.
+            __declspec(align(16)) Vector3 axisAXYZ;  // +0x40
+            __declspec(align(16)) Vector3 axisBXYZ;  // +0x50
+            __declspec(align(16)) Vector3 normalXYZ; // +0x60
+        };
         __m128 axes[3]; // copied as a run of three vectors by Array<SpriteParticle>::SetCapacity
         struct
         {

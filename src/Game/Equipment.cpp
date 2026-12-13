@@ -7,6 +7,7 @@
 #include "Equipment.h"
 #include "CClientOptions.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/Template.h"
 #include "CCItem.h"
@@ -500,7 +501,7 @@ void Equipment::GetStoredItemIds(std::vector<unsigned int> &ids)
 // FUNCTION: 0x007982C0
 void Equipment::SaveSchema(Gff4::Template *builder, Gff4::RootedFile *itemListField)
 {
-    builder->AddField(Gff4::FieldId::SavegameEquipmentActiveSet, Gff4::FieldType(4));
+    builder->AddField(Gff4::FieldId::SavegameEquipmentActiveSet, Gff4::FieldType(Gff4::kFieldTypeUint32));
     ItemLocation::AddItemListToSchema(builder, itemListField, Gff4::FieldId::SavegameEquipmentItems);
 }
 

@@ -21,6 +21,7 @@
 #include "NoWinClassMacros.h"
 #include "Location.h"
 #include "CCPlaceable.h"
+#include "CAIEvent.h"
 #include "CCObject.h"
 #include "CGameObject.h"
 #include "CCArea.h"
@@ -783,7 +784,7 @@ void CCPlaceable::ForScript_SetLocName(const LocString &locName)
 }
 
 // FUNCTION: 0x0074D030
-void CCPlaceable::EventHandler(int type, int a, void *data, int b, int c)
+void CCPlaceable::EventHandler(int type, int a, AIEventPayload payload, int b, int c)
 {
     if (type == 0x19)
     {
@@ -796,7 +797,7 @@ void CCPlaceable::EventHandler(int type, int a, void *data, int b, int c)
     }
     else
     {
-        CCObject::EventHandler(type, a, data, b, c);
+        CCObject::EventHandler(type, a, payload, b, c);
     }
 }
 
@@ -912,9 +913,8 @@ Math::Vector4f *CCPlaceable::GetStrikePoint(Math::Vector4f *out, const Math::Vec
             if (s != 0)
             {
                 Math::Vector4f vv(0.0f, 0.0f, 0.0f, 1.0f);
-                float *v = &vv.x;
-                s->UpdateAndGetWorldTranslation(v);
-                out->NormalizedW(v);
+                s->UpdateAndGetWorldTranslation(&vv.x);
+                out->NormalizedW(vv);
             }
         }
     }
@@ -1160,8 +1160,7 @@ bool CCPlaceable::Covers(float *point)
                 pts.At(3)->x -= half;
                 float &y3 = pts.At(3)->y;
                 y3 += half;
-                Quaternion rotation =
-                    Quaternion::FromTo(Vector3::UnitY(), reinterpret_cast<const Vector3 *>(&orientation));
+                Quaternion rotation = Quaternion::FromTo(&Vector3::UnitY()->x, &orientation.x);
                 Math::Vector4f rotated;
                 Math::Vector4f *corner = RotatePatchPoint(rotated, rotation, *pts.At(0));
                 tmp.v = _mm_add_ps(corner->v, position.v);
@@ -1221,7 +1220,7 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
     forward.x = orientation.x;
     forward.y = orientation.y;
     forward.z = orientation.z;
-    Quaternion q = Quaternion::FromTo(Vector3::UnitY(), reinterpret_cast<const Vector3 *>(&forward));
+    Quaternion q = Quaternion::FromTo(&Vector3::UnitY()->x, &forward.x);
 
     // Extend the grid corner positions by half a unit to reach the patch boundary.
     grid->CellPosition(&lowerLeft, 0, 0, false, 0);
@@ -1604,8 +1603,11 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
         if (!blockRef->block)
             goto done;
         InventoryFlagsGuard guard(2);
-        unsigned int defaultValue = 0;
-        templateRef.CopyLowered(CResRef(blockRef->GetStringById(3, *(const ECBase::ECString *)&defaultValue)));
+        // GOG 0x0074F139 passes a single zero word. A missing field makes
+        // GetStringById read beyond that word when it copies the default.
+        const unsigned int defaultWord = 0;
+        templateRef.CopyLowered(CResRef(blockRef->GetStringById(
+            Gff4::FieldId::TemplateResRef, reinterpret_cast<const ECBase::ECString &>(defaultWord))));
         result = LoadTemplate(&templateRef, true, param5);
         result |= LoadFromStruct(blockRef);
     }
@@ -1978,7 +1980,7 @@ static inline void LoadOptionalInt(CCPlaceable &object, Gff4::BlockRef *save, Gf
     if (save->HasField(field))
     {
         int &value = object.*member;
-        value = save->GetRawDword(field, reinterpret_cast<const unsigned int &>(value));
+        value = save->GetInt32(field, value);
     }
 }
 
@@ -1992,7 +1994,8 @@ int CCPlaceable::LoadFromStruct(Gff4::BlockRef *save)
         CCObject::LoadFromStruct(save);
         SetMaxHealth(save->GetRawDword(Gff4::FieldId::SavegameObjectMaxHealth, GetMaxHealth()));
         SetCurrentHealth(save->GetRawDword(Gff4::FieldId::SavegameObjectHealth, GetHealth()), 1);
-        CCObject::SetObjectInteractive(save->GetUInt8(Gff4::FieldId::SavegameAreaPlaceableUseable, interactive) != 0);
+        CCObject::SetObjectInteractive(
+            save->GetUInt8<unsigned char>(Gff4::FieldId::SavegameAreaPlaceableUseable, interactive) != 0);
         SetIsBodyBag(save->GetUInt8(Gff4::FieldId::SavegameIsBodybag, isBodyBag != 0));
         {
             unsigned int id = lootableObjectId;

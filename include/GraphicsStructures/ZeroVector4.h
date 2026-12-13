@@ -4,7 +4,7 @@
 namespace GraphicsStructures
 {
 // The four-zero vector, built once (0x00C31BB0, guard 0x00C31BC0). The out-of-line copy is 0x0055F340
-// (ObjectNodePointLightBlueprint.cpp emits it); ObjectNodeLightProbeBlueprint::ClearIrradiance and the
+// (ObjectNodeLightProbeBlueprint.cpp emits it). ObjectNodeLightProbeBlueprint::ClearIrradiance and the
 // XMLToGff4Converter joint readers inline it.
 inline const Math::Vector4f *__cdecl GetZeroVector4()
 {

@@ -49,7 +49,7 @@ static inline float PropCurrent(CreatureProperties &p, unsigned int id)
 static inline const wchar_t *NameText(const LocString &name)
 {
     // GetText resolves the cached text on first use.
-    return const_cast<LocString &>(name).GetText()->c_str();
+    return name.GetText()->c_str();
 }
 
 // From src/App/0x006C9760_CKeyboardLCD_CKeyboardLCD.cpp

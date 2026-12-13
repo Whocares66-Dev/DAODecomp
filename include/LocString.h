@@ -40,23 +40,18 @@ class LocString
                                                          // ECString::operator=(const ECString&) 0x004C2AB0
     LocString &AssignText(const ECBase::ECString &text); // 0x004D1C30: Reset, then SetText(text), return *this
     void *SetStringId(unsigned int stringId);            // 0x004D1C50
-    void Resolve();                                      // 0x004D1D50
-    unsigned char EnsureResolved();                      // 0x004D1E90
-#ifdef LOCSTRING_GETTEXT_VOID
-    void *GetText();
-#elif defined(LOCSTRING_GETTEXT_REF)
-    const ECBase::ECString &GetText();
-#else
-    ECBase::ECString *GetText(); // 0x004D1EB0
-#endif
-    int HasText(); // 0x004D1ED0
+    void Resolve() const;                                // 0x004D1D50
+    unsigned char EnsureResolved() const;                // 0x004D1E90
+    ECBase::ECString *GetText() const;                   // 0x004D1EB0
+    int HasText() const;                                 // 0x004D1ED0
 
-    unsigned char resolved;  // +0x00
-    unsigned int stringId;   // +0x04
-    ECBase::ECString text;   // +0x08
-    unsigned char tlkFlag;   // +0x24
-    unsigned char hasText;   // +0x25
-    unsigned char isLiteral; // +0x26
+    // Resolving a string ID caches the lookup result without changing the ID or literal flags.
+    mutable unsigned char resolved; // +0x00
+    unsigned int stringId;          // +0x04
+    mutable ECBase::ECString text;  // +0x08
+    unsigned char tlkFlag;          // +0x24
+    mutable unsigned char hasText;  // +0x25
+    unsigned char isLiteral;        // +0x26
 
     // From 0x006CC570 (SaveLoadProxy::ReadMetaGender): the compiler-inlined
     // member-wise copy.

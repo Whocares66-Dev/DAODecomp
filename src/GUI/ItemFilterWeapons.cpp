@@ -15,6 +15,7 @@
 
 #include "ItemFilterBuybackSellback.h"
 #include "CCItem.h"
+#include <cstring>
 
 // From src/GUI/0x0080E010_ItemFilterWeapons_Accept.cpp
 // FUNCTION: 0x0080E010
@@ -44,7 +45,7 @@ bool ItemFilterAccessories::Accept(CCObject *item)
 // FUNCTION: 0x0080E090
 bool ItemFilter::IsCraftingItem(CCObject *item)
 {
-    return (item)->tagText.Find(L"_im_cft", 0) == 3;
+    return item->tagText.Find(L"_im_cft", 0) == 3;
 }
 
 // From src/GUI/0x0080E0C0_ItemFilterOther_Accept.cpp
@@ -59,7 +60,9 @@ bool ItemFilterOther::Accept(CCObject *item)
 // FUNCTION: 0x0080E100
 bool ItemFilterPlot::Accept(CCObject *item)
 {
-    return *(bool *)&item->plot; // the item's flag, not a member of this
+    bool plot;
+    std::memcpy(&plot, &item->plot, sizeof(plot));
+    return plot;
 }
 
 // FUNCTION: 0x0080E110
@@ -72,5 +75,5 @@ bool ItemFilterCrafting::Accept(CCObject *item)
 // FUNCTION: 0x0080E120
 bool ItemFilterBuybackSellback::Accept(CCObject *item)
 {
-    return ((CCItem *)item)->storeFlag.Get() != 0;
+    return static_cast<CCItem *>(item)->storeFlag.Get() != 0;
 }

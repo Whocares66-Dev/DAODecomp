@@ -102,7 +102,7 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
     }
     // The same out of line (0x00569BA0 for <ECString, ?>), on a cursor its caller holds const
     // (Morph::FindBlueprintNode 0x0056B400, ObjectNodeEmitter::SetUserParameters 0x005413E0).
-    const V &GetValue(const Cursor &cursor) const;
+    V &GetValue(const Cursor &cursor);
     const V &GetValue(const ConstCursor &cursor) const;
 
     __forceinline void Begin(Cursor &cursor)
@@ -191,7 +191,7 @@ template <class K, class V, class P> bool ECHashMap<K, V, P>::Contains(const K &
     return !this->empty() && this->find(key) != this->end();
 }
 
-template <class K, class V, class P> const V &ECHashMap<K, V, P>::GetValue(const Cursor &cursor) const
+template <class K, class V, class P> V &ECHashMap<K, V, P>::GetValue(const Cursor &cursor)
 {
     if (cursor.second)
     {

@@ -1,26 +1,23 @@
 #include "PCH/WorldPCH.h"
 
+#include "IRoomLayout.h"
+
 #include "Renderer/FrameBufferEffects.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
-
-#include "TreeInstanceArray.h"
 #include "TreeInstance.h"
-
-#include "IRoomLayout.h"
+#include "TreeInstanceArray.h"
 #include "IAreaLayout.h"
 #include "CRoom.h"
 #include "RoomMask.h"
-
 #include "EC/ModelPlacement.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "ECMemory/Pools.h"
-
 #include "Gff4/Field.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
-
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Quaternion.h"
@@ -420,36 +417,33 @@ void IRoomLayout::NoOp()
 // FUNCTION: 0x00A29690
 void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
 {
-    __declspec(align(16)) union {
-        Gff4::TemplateView view;
-        float storage[4];
-    } tv;
-    // The view and the vector share one slot; a union cannot hold Math::Vector4f (user constructors).
-    Math::Vector4f *transform = (Math::Vector4f *)tv.storage;
+    __declspec(align(16)) Gff4::TemplateView view;
     {
         unsigned int defaultId = 0;
-        Gff4::Field *idField = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf5);
+        Gff4::Field *idField = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::EnvModelID);
         objectParams.objectId = reader->ReadDword(idField, &defaultId);
     }
     {
         const wchar_t *defaultName = 0;
-        Gff4::Field *nameField = reader->GetTemplateView(&tv.view)->FindFieldById(0xbf7);
+        Gff4::Field *nameField = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::EnvModelFile);
         objectParams.name.Assign(reader->ReadStringPtr(nameField, &defaultName));
     }
     {
         const wchar_t *defaultPool = 0;
-        Gff4::Field *poolField = reader->GetTemplateView(&tv.view)->FindFieldById(0xcf8);
+        Gff4::Field *poolField = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::EnvModelInstanceID);
         objectParams.pool.Assign(reader->ReadStringPtr(poolField, &defaultPool));
     }
     objectParams.word.Assign(L"");
     objectParams.groupsMask = 0;
     objectParams.name2.Assign(L"");
     Gff4::ListReader list;
-    reader->ReadList(&list, reader->GetTemplateView(&tv.view)->FindFieldById(0xcfe));
+    reader->ReadList(&list, reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::EnvModelLightmapAtlasList));
     unsigned int count = Gff4::ListCount(list);
     unsigned int i = 0;
     if (i < count)
     {
+        // After the last field lookup, reuse the aligned view storage for the atlas transform.
+        Math::Vector4f *transform = new (&view) Math::Vector4f;
         const Math::Vector4f defaultTransform(0.0f, 0.0f, 0.0f, 1.0f);
         const wchar_t *stringDefaults[2] = {0, 0};
         do
@@ -457,12 +451,16 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
             Gff4::StructReader element = list.GetStructElement(i);
             Gff4::TemplateView stringViews[2];
             Gff4::TemplateView transformView;
-            Gff4::Field *textureField = element.GetTemplateView(&stringViews[0])->FindFieldById(0xcfb);
+            Gff4::Field *textureField =
+                element.GetTemplateView(&stringViews[0])->FindFieldById(Gff4::FieldId::EnvModelLightmapAtlas);
             ECBase::ECString textureName(element.ReadStringPtr(textureField, &stringDefaults[0]));
-            element.ReadFloatVector4(transform, element.GetTemplateView(&transformView)->FindFieldById(0xcfc),
-                                     &defaultTransform.x);
-            Math::VectorUA4f offsetScale(transform);
-            Gff4::Field *meshField = element.GetTemplateView(&stringViews[1])->FindFieldById(0xca3);
+            element.ReadFloatVector4(
+                transform,
+                element.GetTemplateView(&transformView)->FindFieldById(Gff4::FieldId::EnvModelLightmapOffsetScale),
+                &defaultTransform.x);
+            Math::VectorUA4f offsetScale(&transform->x);
+            Gff4::Field *meshField =
+                element.GetTemplateView(&stringViews[1])->FindFieldById(Gff4::FieldId::EnvModelLightmapPartID);
             ECBase::ECString meshName(element.ReadStringPtr(meshField, &stringDefaults[1]));
             LightmapAtlas atlas(textureName, &offsetScale, meshName);
             objectParams.meshes.push_back(atlas);
@@ -548,7 +546,7 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
                 ECBase::ECString key(ps);
                 Math::Vector4f value;
                 elem.ReadFloatVector4(&value, elem.GetTemplateView().FindFieldById(0xdb4), &defaults.x);
-                Math::VectorUA4f src(&value);
+                Math::VectorUA4f src(&value.x);
                 record->overrides.parameters[key] = src;
             }
             ++i;

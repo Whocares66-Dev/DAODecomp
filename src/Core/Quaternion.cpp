@@ -31,7 +31,7 @@ bool __cdecl Math::VectorUA4f::NotEquals4(const float *a, const float *b)
 }
 
 // FUNCTION: 0x004CB3B0
-float __cdecl Math::VectorUA4f::Dot4(float *a, float *b)
+float __cdecl Math::VectorUA4f::Dot4(const float *a, const float *b)
 {
     return a[1] * b[1] + a[0] * b[0] + a[2] * b[2] + a[3] * b[3];
 }
@@ -367,7 +367,7 @@ Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Ve
         Math::Vector4f up(-0.0f, -0.0f, 1.0f, 0.0f);
         Math::Vector4f difference;
         Math::Vector4f *sub = Math::Vector4f::SubHomogeneous(&difference, &up, &projection);
-        Math::Vector4f::NormalizedXYZ(&projectedUp.x, &sub->x);
+        Math::Vector4f::NormalizedXYZ(&projectedUp, sub);
         alignment = Math::Vector4f::Dot4(yAxis, projectedUp);
         alignment = 1.0 < (0.0f > alignment ? 0.0f : alignment) ? 1.0f : (0.0f > alignment ? 0.0f : alignment);
     }

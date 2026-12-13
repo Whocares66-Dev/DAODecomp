@@ -23,9 +23,9 @@ inline int KeyIntValue(const int &key)
 // From src/Input/0x00763650_PlayerSteering_PlayerSteering.cpp
 // FUNCTION: 0x00763650
 PlayerSteering::PlayerSteering(CCCreature *c)
-    : creature(c), direction(0.0f, 0.0f, 0.0f), magnitude(0.0f), reverse(0), changed(0), unk28(0.0f),
-      unk3C(0), cameraYaw(0.0f), unk3D(1), heading(0.0f), cameraTurning(0), facing(0.0f),
-      lastMovePoint(0.0f, 0.0f, 0.0f), lastMoveTick(0)
+    : creature(c), direction(0.0f, 0.0f, 0.0f), magnitude(0.0f), reverse(0), changed(0), unk28(0.0f), unk3C(0),
+      cameraYaw(0.0f), unk3D(1), heading(0.0f), cameraTurning(0), facing(0.0f), lastMovePoint(0.0f, 0.0f, 0.0f),
+      lastMoveTick(0)
 {
 }
 

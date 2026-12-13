@@ -122,7 +122,7 @@ bool World::RaycastClosest(RaycastHit *out, const float *from, const float *to, 
             xyz.x = hit.pointX;
             xyz.y = hit.pointY;
             xyz.z = hit.pointZ;
-            point.CopyXYZ(&xyz);
+            point.CopyXYZ(&xyz.x);
             out->position.v = point.v;
             ClassifyHit(out, &hit);
             out->isWalkable = static_cast<unsigned char>(~(static_cast<unsigned int>(hit.collisionMask) >> 24) & 1);
@@ -194,7 +194,7 @@ bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, con
                 xyz.x = hit.pointX;
                 xyz.y = hit.pointY;
                 xyz.z = hit.pointZ;
-                position.CopyXYZ(&xyz);
+                position.CopyXYZ(&xyz.x);
                 bestDistance = Math::Vector4f::Distance(position, origin);
             }
             for (unsigned int i = 1; i < hits.InlineSize(); ++i)
@@ -205,7 +205,7 @@ bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, con
                 xyz.x = hit.pointX;
                 xyz.y = hit.pointY;
                 xyz.z = hit.pointZ;
-                position.CopyXYZ(&xyz);
+                position.CopyXYZ(&xyz.x);
                 Math::Vector4f delta;
                 delta.v = _mm_sub_ps(position.v, origin.v);
                 float dx = delta.x, dy = delta.y, dz = delta.z;
@@ -224,14 +224,14 @@ bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, con
                 xyz.x = hit.pointX;
                 xyz.y = hit.pointY;
                 xyz.z = hit.pointZ;
-                position.CopyXYZ(&xyz);
+                position.CopyXYZ(&xyz.x);
             }
             {
                 Vector3 xyz;
                 xyz.x = hit.normalX;
                 xyz.y = hit.normalY;
                 xyz.z = hit.normalZ;
-                normal.CopyXYZ(&xyz);
+                normal.CopyXYZ(&xyz.x);
             }
             if (position.x == position.x && normal.x == normal.x)
             {
@@ -267,7 +267,7 @@ bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *cente
                 xyz.x = firstHit.pointX;
                 xyz.y = firstHit.pointY;
                 xyz.z = firstHit.pointZ;
-                position.CopyXYZ(&xyz);
+                position.CopyXYZ(&xyz.x);
                 bestDistance = Math::Vector4f::Distance(position, *centre);
             }
             for (unsigned int i = 1; i < hits.InlineSize(); ++i)
@@ -278,7 +278,7 @@ bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *cente
                 xyz.x = candidate.pointX;
                 xyz.y = candidate.pointY;
                 xyz.z = candidate.pointZ;
-                candidatePoint.CopyXYZ(&xyz);
+                candidatePoint.CopyXYZ(&xyz.x);
                 Math::Vector4f delta;
                 delta.v = _mm_sub_ps(candidatePoint.v, centre->v);
                 float dx = delta.x, dy = delta.y, dz = delta.z;
@@ -297,14 +297,14 @@ bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *cente
                 xyz.x = hit.pointX;
                 xyz.y = hit.pointY;
                 xyz.z = hit.pointZ;
-                position.CopyXYZ(&xyz);
+                position.CopyXYZ(&xyz.x);
             }
             {
                 Vector3 xyz;
                 xyz.x = hit.normalX;
                 xyz.y = hit.normalY;
                 xyz.z = hit.normalZ;
-                normal.CopyXYZ(&xyz);
+                normal.CopyXYZ(&xyz.x);
             }
             Math::Vector4f offset(normal.x * radius, normal.y * radius, normal.z * radius);
             outPos->position.v = _mm_add_ps(position.v, offset.v);
@@ -363,7 +363,7 @@ int World::Raycast(RaycastHit *results, int maxHits, Math::Vector4f *from, Math:
         xyz.x = hit.pointX;
         xyz.y = hit.pointY;
         xyz.z = hit.pointZ;
-        position.CopyXYZ(&xyz);
+        position.CopyXYZ(&xyz.x);
         result.position.v = position.v;
         // Exe quirk: results[count].type is not cleared before ClassifyHit, so an unclassified hit
         // inherits whatever type the caller's buffer held from an earlier ray.

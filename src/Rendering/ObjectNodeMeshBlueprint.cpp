@@ -160,12 +160,24 @@ void ObjectNodeMeshBlueprint::CollectMaterialNames(std::vector<ECBase::ECString>
     ObjectNodeBlueprint::CollectMaterialNames(names);
 }
 
-// The executable constructs these five ECStrings in CRT startup routines
-// (0x00ACFAA0..0x00ACFB20).
+// FUNCTION: 0x00ACFAA0 GraphicsStructures::`dynamic initializer for 's_diffuseName''
+// FUNCTION: 0x00AD5FF0 GraphicsStructures::`dynamic atexit destructor for 's_diffuseName''
 ECBase::ECString s_diffuseName(L"mml_tDiffuse");
+
+// FUNCTION: 0x00ACFAC0 GraphicsStructures::`dynamic initializer for 's_normalMapName''
+// FUNCTION: 0x00AD6000 GraphicsStructures::`dynamic atexit destructor for 's_normalMapName''
 ECBase::ECString s_normalMapName(L"mml_tNormalMap");
+
+// FUNCTION: 0x00ACFAE0 GraphicsStructures::`dynamic initializer for 's_specularMaskName''
+// FUNCTION: 0x00AD6010 GraphicsStructures::`dynamic atexit destructor for 's_specularMaskName''
 ECBase::ECString s_specularMaskName(L"mml_tSpecularMask");
+
+// FUNCTION: 0x00ACFB00 GraphicsStructures::`dynamic initializer for 's_tintMaskName''
+// FUNCTION: 0x00AD6020 GraphicsStructures::`dynamic atexit destructor for 's_tintMaskName''
 ECBase::ECString s_tintMaskName(L"mml_tTintMask");
+
+// FUNCTION: 0x00ACFB20 GraphicsStructures::`dynamic initializer for 's_heraldryMapName''
+// FUNCTION: 0x00AD6030 GraphicsStructures::`dynamic atexit destructor for 's_heraldryMapName''
 ECBase::ECString s_heraldryMapName(L"mml_tHeraldryMap");
 
 static inline Graphics::RenderStream *GetIndexBuffer(const GraphicsStructures::Mesh &mesh)

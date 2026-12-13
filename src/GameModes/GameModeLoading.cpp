@@ -1465,8 +1465,7 @@ void GameModeLoading::UpdateGameLoad()
                 if (!game.IsFieldUnset(Gff4::FieldId::SavegameEffectStartingID))
                 {
                     CGameEffect::s_nextEffectId =
-                        game.GetRawDword(Gff4::FieldId::SavegameEffectStartingID,
-                                         reinterpret_cast<const unsigned int &>(CGameEffect::s_nextEffectId));
+                        game.GetInt32(Gff4::FieldId::SavegameEffectStartingID, CGameEffect::s_nextEffectId);
                 }
                 else
                 {

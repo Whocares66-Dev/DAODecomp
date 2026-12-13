@@ -67,10 +67,6 @@ class Object : public ReferenceCount
     {
         set(static_cast<Property>(property), value);
     }
-    void setObjectToCellMatrix(const float *matrix)
-    {
-        setObjectToCellMatrix(*reinterpret_cast<const Matrix4x4 *>(matrix));
-    }
 };
 } // namespace Umbra
 

@@ -84,7 +84,7 @@ LocString::LocString(const wchar_t *s)
 
 // From src/Core/0x004D1D50_LocString_Resolve.cpp
 // FUNCTION: 0x004D1D50
-void LocString::Resolve()
+void LocString::Resolve() const
 {
     CScriptEvent::ResourceName s;
     if (g_tlkTable != 0)
@@ -112,7 +112,7 @@ void LocString::Resolve()
 
 // From src/Core/0x004D1E90_LocString_EnsureResolved.cpp
 // FUNCTION: 0x004D1E90
-unsigned char LocString::EnsureResolved()
+unsigned char LocString::EnsureResolved() const
 {
     if (resolved == 0)
     {
@@ -122,7 +122,7 @@ unsigned char LocString::EnsureResolved()
 }
 
 // FUNCTION: 0x004D1EB0
-ECBase::ECString *LocString::GetText()
+ECBase::ECString *LocString::GetText() const
 {
     if (!resolved)
     {
@@ -133,7 +133,7 @@ ECBase::ECString *LocString::GetText()
 
 // From src/Core/0x004D1ED0_LocString_HasText.cpp
 // FUNCTION: 0x004D1ED0
-int LocString::HasText()
+int LocString::HasText() const
 {
     if (EnsureResolved())
     {
@@ -153,7 +153,7 @@ bool LocString::operator==(const LocString &other) const
     {
         if (other.tlkFlag == tlkFlag)
         {
-            if (const_cast<LocString *>(&other)->GetText()->operator==(*const_cast<LocString *>(this)->GetText()))
+            if (*other.GetText() == *GetText())
                 return true;
         }
     }

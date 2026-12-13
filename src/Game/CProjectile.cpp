@@ -40,29 +40,23 @@ struct ScatterMissScratch
 
 struct ScatterMissVectors
 {
-    __declspec(align(16)) Vector3 backward;
+    Math::Vector4f backward;
     Math::Vector4f missDirection;
     Math::Vector4f delta;
-    __declspec(align(16)) Vector3 radialDirection;
+    Math::Vector4f radialDirection;
     __declspec(align(16)) Quaternion axisRotation;
-    __declspec(align(16)) Vector3 perpendicular;
+    Math::Vector4f perpendicular;
 };
 
 struct __declspec(align(16)) StickAttachment
 {
     Math::VectorUA4f offset;
     int pad[3];
-    Math::VectorUA4f rotation;
+    Quaternion rotation;
     GraphicsStructures::Object *hook;
 };
 
-struct LaunchRotationScratch
-{
-    Math::Vector4f direction;
-    Math::Vector4f delta;
-};
-
-static __forceinline void SetTrailActive(GraphicsStructures::ObjectNodeWeapontrail *trail, bool on)
+static inline void SetTrailActive(GraphicsStructures::ObjectNodeWeapontrail *trail, bool on)
 {
     if (trail->enabled != on)
     {
@@ -75,18 +69,18 @@ static __forceinline void SetTrailActive(GraphicsStructures::ObjectNodeWeapontra
     }
 }
 
-static __forceinline GraphicsStructures::ObjectNode *FindModelNodeByName(Graphics::IBaseObject *model,
-                                                                         const ECBase::ECString &name)
+static inline GraphicsStructures::ObjectNode *FindModelNodeByName(Graphics::IBaseObject *model,
+                                                                  const ECBase::ECString &name)
 {
     return model->AsAnimatable()->FindNodeByName(&name);
 }
 
 using Math::Vector4f;
 
-static __forceinline float Length(const Vector4f &vector, Vector4f &components)
+static inline float Length(const Vector4f &vector, Vector4f &components)
 {
     components.v = vector.v;
-    return sqrt((float)(components.x * components.x + components.y * components.y + components.z * components.z));
+    return sqrt(components.x * components.x + components.y * components.y + components.z * components.z);
 }
 
 extern const double DAT_00AE7118;
@@ -102,18 +96,18 @@ static __forceinline ProjectileCache::ProjectileEntry *GetProjectileEntry(unsign
     return static_cast<ProjectileCache::ProjectileEntry *>(g_projectileCache.GetEntry(row));
 }
 
-static __forceinline const float *RayEnd(Math::Vector4f &end, const Math::Vector4f &offset, const Math::Vector4f &to)
+static inline const float *RayEnd(Math::Vector4f &end, const Math::Vector4f &offset, const Math::Vector4f &to)
 {
     end.v = _mm_add_ps(offset.v, to.v);
     return &end.x;
 }
 
-static __forceinline const float *Coordinates(const Vector3f &v)
+static inline const float *Coordinates(const Vector3f &v)
 {
     return &v.x;
 }
 
-static __forceinline Vector3f ScaleDirection(const Vector3f &v, float width)
+static inline Vector3f ScaleDirection(const Vector3f &v, float width)
 {
     return Vector3f(v.x * width, v.y * width, v.z * width);
 }
@@ -403,37 +397,25 @@ GraphicsStructures::ObjectNode *CProjectile::GetTargetHookNode()
 // FUNCTION: 0x007E6F70
 void CProjectile::AttachToHoldNode()
 {
-    CCObject *obj = g_clientExoApp->GetObjectById(casterId);
-    if (obj != 0)
+    CCObject *caster = g_clientExoApp->GetObjectById(casterId);
+    AnimBase *animation = caster ? caster->GetAnimation() : 0;
+    Graphics::IBaseObject *casterModel = animation ? animation->modelLods->currentModel : 0;
+    Graphics::IAnimatable *parent = casterModel ? casterModel->AsAnimatable() : 0;
+    bool attached = false;
+    if (parent)
     {
-        AnimBase *a = obj->GetAnimation();
-        if (a != 0)
+        Graphics::IBaseObject *model = GetAnimation()->modelLods->currentModel;
+        GraphicsStructures::ObjectNode *node = GetCasterHoldNode();
+        if (model && node)
         {
-            Graphics::IBaseObject *t = a->modelLods->currentModel;
-            if (t != 0)
-            {
-                Graphics::IAnimatable *iVar4 = t->AsAnimatable();
-                if (iVar4 != 0)
-                {
-                    AnimBase *a2 = GetAnimation();
-                    Graphics::IBaseObject *piVar1 = a2->modelLods->currentModel;
-                    GraphicsStructures::ObjectNode *piVar6 = GetCasterHoldNode();
-                    if (piVar1 != 0 && piVar6 != 0)
-                    {
-                        __declspec(align(16)) Math::VectorUA4f afStack;
-                        Math::Vector4f::ScaledXYZ(&afStack.x, &Math::Vector4f::UnitZW()->x, holdOffset);
-                        if (piVar1->AttachToObjectNode(static_cast<GraphicsStructures::Object *>(iVar4), piVar6,
-                                                       piVar6->GetName(), &afStack, 0))
-                        {
-                            goto LAB_skip;
-                        }
-                    }
-                }
-            }
+            __declspec(align(16)) Math::VectorUA4f offset;
+            Math::Vector4f::ScaledXYZ(&offset.x, &Math::Vector4f::UnitZW()->x, holdOffset);
+            attached = model->AttachToObjectNode(static_cast<GraphicsStructures::Object *>(parent), node,
+                                                 node->GetName(), &offset, 0);
         }
     }
-    SetPosition(&sourcePosition, false);
-LAB_skip:
+    if (!attached)
+        SetPosition(&sourcePosition, false);
     if (attachedVfxRow != 0)
     {
         VisualEffectParams s;
@@ -473,9 +455,9 @@ Math::Vector4f *CProjectile::GetDestination(Math::Vector4f *out)
         GraphicsStructures::ObjectNode *hook = GetTargetHookNode();
         if (hook != 0)
         {
-            __declspec(align(16)) Math::Vector4f tmp(0.0f, 0.0f, 0.0f, 1.0f);
-            hook->GetWorldTranslation(&tmp.x);
-            out->NormalizedW(&tmp.x);
+            Math::Vector4f hookPosition(0.0f, 0.0f, 0.0f, 1.0f);
+            hook->GetWorldTranslation(&hookPosition.x);
+            out->NormalizedW(hookPosition);
             return out;
         }
         CCObject *obj = g_clientExoApp->GetObjectById(targetId);
@@ -492,34 +474,31 @@ Math::Vector4f *CProjectile::GetDestination(Math::Vector4f *out)
 void CProjectile::QueueAbilityCastImpact(CGameObject *receiver, ECBase::ECDynArray<unsigned int> *hitObjects)
 {
     Quaternion rotation;
-    __declspec(align(16)) Math::Vector4f yAxis;
-    CastRecord *piVar1 = GetCastRecord();
+    Math::Vector4f yAxis;
+    CastRecord *cast = GetCastRecord();
     CScriptEvent *ev = new CScriptEvent();
     ev->type = 0x1f;
     ev->creator = CGameObject_data.Get();
     ev->SetObject(0, eventTargetId);
     ev->SetObject(1, 0xffffffff);
-    CCCreature *ab = receiver->GetCreature();
-    if (ab != 0)
+    CCCreature *creature = receiver->GetCreature();
+    if (creature != 0)
     {
-        ab->SetItemObjectForAbility(ev, piVar1->ability, piVar1->itemId, 1);
+        creature->SetItemObjectForAbility(ev, cast->ability, cast->itemId, 1);
     }
-    ev->SetInteger(0, piVar1->ability);
-    ev->SetInteger(1, piVar1->result);
+    ev->SetInteger(0, cast->ability);
+    ev->SetInteger(1, cast->result);
     ev->SetVector(0, &position);
     ev->SetVector(1, GetModelRotation(&rotation)->GetYAxis(&yAxis));
     if (hitObjects == 0)
     {
-        ev->SetObject(2, piVar1->targetId);
+        ev->SetObject(2, cast->targetId);
     }
     else
     {
         for (unsigned int i = 0; i < hitObjects->size(); ++i)
         {
-            const unsigned int *elem = i < hitObjects->InlineSize()
-                                           ? &hitObjects->std::vector<unsigned int>::operator[](i)
-                                           : &ECBase::ECDynArray<unsigned int>::s_default;
-            ev->SetObject(i + 2, *elem);
+            ev->SetObject(i + 2, (*hitObjects)[i]);
         }
     }
     ev->ownScript = L"ability_core";
@@ -590,12 +569,12 @@ void CProjectile::ScatterMissAim()
     ScatterMissScratch scratch;
     ScatterMissVectors vectors;
     Vector4f targetPosition;
-    Vector3 &backward = vectors.backward;
+    Vector4f &backward = vectors.backward;
     Vector4f &missDirection = vectors.missDirection;
     Vector4f &delta = vectors.delta;
-    Vector3 &radialDirection = vectors.radialDirection;
+    Vector4f &radialDirection = vectors.radialDirection;
     Quaternion &axisRotation = vectors.axisRotation;
-    Vector3 &perpendicular = vectors.perpendicular;
+    Vector4f &perpendicular = vectors.perpendicular;
     float &scale = scratch.scatter.w;
 
     {
@@ -606,8 +585,8 @@ void CProjectile::ScatterMissAim()
 
     delta.v = _mm_sub_ps(targetPosition.v, position.v);
     {
-        Vector3 &normal = (Vector3 &)scratch.value;
-        Vector3::Normalized(&normal, (Vector3 *)&delta);
+        Vector4f &normal = scratch.value;
+        Vector3::Normalized(&normal, &delta);
         backward.x = -normal.x;
         backward.y = -normal.y;
         backward.z = -normal.z;
@@ -618,15 +597,15 @@ void CProjectile::ScatterMissAim()
         Vector3::Normalized(&perpendicular, &normal);
     }
 
-    axisRotation.FromAxisAngle(&backward.x, (float)(-(rand() % 180)) * 0.017453279346227646);
+    axisRotation.FromAxisAngle(&backward.x, -(rand() % 180) * 0.017453279346227646f);
     Quaternion::RotateVector(&radialDirection, &axisRotation, &perpendicular);
 
     delta.v = _mm_sub_ps(targetPosition.v, position.v);
-    scale = (float)(1.0 < Length(delta, scratch.value) / kProjectileScatterDistance
-                        ? 1.0
-                        : Length(delta, scratch.value) / kProjectileScatterDistance);
-    scale = (float)((double)rand() / 32767.0) * scale;
-    float scatterScale = scale < 0.20000000298023224 ? DAT_00B23A44 : scale;
+    scale = 1.0f < Length(delta, scratch.value) / kProjectileScatterDistance
+                ? 1.0f
+                : Length(delta, scratch.value) / kProjectileScatterDistance;
+    scale = (float)((double)rand() / RAND_MAX) * scale;
+    float scatterScale = scale < DAT_00B23A44 ? DAT_00B23A44 : scale;
 
     __m128 origin = position.v;
     Vector4f &offset = scratch.value;
@@ -636,10 +615,7 @@ void CProjectile::ScatterMissAim()
     delta.v = _mm_sub_ps(_mm_add_ps(offset.v, targetPosition.v), origin);
     Vector3::Normalized(&missDirection, &delta);
 
-    Vector4f reach;
-    reach.x = (float)(missDirection.x * 1000.0);
-    reach.y = (float)(missDirection.y * 1000.0);
-    reach.z = (float)(missDirection.z * 1000.0);
+    Vector4f reach(missDirection.x * 1000.0f, missDirection.y * 1000.0f, missDirection.z * 1000.0f);
     destination.v = _mm_add_ps(reach.v, position.v);
 
     Quaternion modelRotation =
@@ -658,65 +634,56 @@ void CProjectile::StickInTarget(CCObject *hitObject)
     GraphicsStructures::ObjectNode *target = GetTargetHookNode();
     if (!target)
         return;
-    AnimBase *a = hitObject->GetAnimation();
-    AnimBase *b = GetAnimation();
-    Graphics::IBaseObject *first = a->modelLods->currentModel;
-    GraphicsStructures::Object *hook = static_cast<GraphicsStructures::Object *>(first->AsAnimatable());
-    Graphics::IBaseObject *model = b->modelLods->currentModel;
+    AnimBase *targetAnimation = hitObject->GetAnimation();
+    AnimBase *projectileAnimation = GetAnimation();
+    Graphics::IBaseObject *targetModel = targetAnimation->modelLods->currentModel;
+    GraphicsStructures::Object *hook = static_cast<GraphicsStructures::Object *>(targetModel->AsAnimatable());
+    Graphics::IBaseObject *model = projectileAnimation->modelLods->currentModel;
     attachment.hook = hook;
     if (!model)
         return;
     Math::VectorUA4f &offset = attachment.offset;
-    Math::VectorUA4f &rotation = attachment.rotation;
+    Quaternion &rotation = attachment.rotation;
     offset.x = 0.0f;
     offset.y = 0.0f;
     offset.z = 0.0f;
     offset.w = 1.0f;
-    rotation.x = 0.0f;
-    rotation.y = 0.0f;
-    rotation.z = 0.0f;
-    rotation.w = 1.0f;
+    rotation = Quaternion(0, 0, 0, 1);
     GraphicsStructures::ObjectNode *spawn = FindModelNodeByName(model, s_spawnHookNodeName);
     GraphicsStructures::ObjectNode *impact = FindModelNodeByName(model, s_impactHookNodeName);
     if (spawn && impact)
     {
-        Math::Vector4f impactPos;
-        Math::Vector4f spawnPos;
-        spawnPos.x = 0.0f;
-        spawnPos.y = 0.0f;
-        spawnPos.z = 0.0f;
-        spawnPos.w = 1.0f;
-        impactPos.x = 0.0f;
-        impactPos.y = 0.0f;
-        impactPos.z = 0.0f;
-        impactPos.w = 1.0f;
+        Math::Vector4f spawnPos(0, 0, 0, 1);
+        Math::Vector4f impactPos(0, 0, 0, 1);
         spawn->GetWorldTranslation(&spawnPos.x);
         impact->GetWorldTranslation(&impactPos.x);
         Quaternion inverse(0, 0, 0, 1);
         target->UpdateAndGetWorldRotation(&inverse);
         Quaternion orientation;
-        b->GetOrientation(&orientation);
+        projectileAnimation->GetOrientation(&orientation);
         inverse.x = -inverse.x;
         inverse.y = -inverse.y;
         inverse.z = -inverse.z;
 
         Math::Vector4f direction;
-        direction.FromHomogeneous(Math::Vector4f::SubHomogeneous(&Math::Vector4f(), &spawnPos, &impactPos));
+        {
+            Math::Vector4f difference;
+            direction.FromHomogeneous(Math::Vector4f::SubHomogeneous(&difference, &spawnPos, &impactPos));
+        }
         int type = GetAttackRecord()->result;
         if (type == 5 || type == 3)
         {
             Math::Vector4f dest;
             direction.v = _mm_sub_ps(position.v, GetDestination(&dest)->v);
         }
-        memcpy(&offset, Quaternion::RotateVector(&Vector3(), &inverse, (Vector3 *)&direction), sizeof(Vector3));
+        {
+            Vector3 rotated;
+            memcpy(&offset, Quaternion::RotateVector(&rotated, &inverse, (Vector3 *)&direction), sizeof(rotated));
+        }
         offset.w = 1.0f;
         {
             Quaternion product;
-            const Quaternion *q = Quaternion::Multiply(&product, inverse, orientation);
-            rotation.x = q->x;
-            rotation.y = q->y;
-            rotation.z = q->z;
-            rotation.w = q->w;
+            rotation = *Quaternion::Multiply(&product, inverse, orientation);
         }
     }
     stuckInTarget = model->AttachToObjectNode(attachment.hook, target, target->GetName(), &offset, &rotation);
@@ -766,22 +733,28 @@ float CProjectile::ComputeLaunchAngle()
 // FUNCTION: 0x007E7F20
 Quaternion CProjectile::GetLaunchRotation()
 {
-    LaunchRotationScratch launch;
-    Vector4f *target = GetDestination(&launch.delta);
-    launch.delta.v = _mm_sub_ps(target->v, position.v);
-    Vector3::Normalized(&launch.direction, &launch.delta);
+    __m128 difference;
+    {
+        Vector4f target;
+        difference = _mm_sub_ps(GetDestination(&target)->v, position.v);
+    }
+    Vector4f direction;
+    {
+        const Vector4f delta(difference);
+        Vector3::Normalized(&direction, &delta);
+    }
 
     ProjectileCache::ProjectileEntry *entry = GetProjectileEntry(projectileRow);
     float angle;
     if (!entry->simulation)
     {
-        angle = Vector3::Elevation(&launch.direction);
+        angle = Vector3::Elevation(&direction);
     }
     else
     {
         angle = ComputeLaunchAngle();
     }
-    return Quaternion::FromYawPitchRoll(Vector3::ToAngle(launch.direction), angle, 0.0f);
+    return Quaternion::FromYawPitchRoll(Vector3::ToAngle(direction), angle, 0.0f);
 }
 
 // From src/Game/0x007E7FC0_CProjectile_SetWeaponTrailsActive.cpp
@@ -973,7 +946,7 @@ void CProjectile::RaiseAttackImpact(CGameObject *object, ECBase::ECDynArray<unsi
     ev->SetInteger(1, rec->effectId);
     ev->SetInteger(2, ammoBaseItem);
     ev->SetVector(0, &position);
-    __declspec(align(16)) Math::Vector4f yAxis;
+    Math::Vector4f yAxis;
     __declspec(align(16)) Quaternion rot;
     ev->SetVector(1, GetModelRotation(&rot)->GetYAxis(&yAxis));
     if (hitIds == 0)
@@ -1156,10 +1129,10 @@ void CProjectile::Arrive(Math::Vector4f *position)
     state = 3;
 }
 
-static __forceinline float RemainingW(__m128 d0, const Math::Vector4f &p)
+static __forceinline float RemainingDistance(__m128 destination, const Math::Vector4f &position)
 {
     Vector4f d;
-    d.v = _mm_sub_ps(d0, p.v);
+    d.v = _mm_sub_ps(destination, position.v);
     return sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
 }
 
@@ -1181,14 +1154,14 @@ void CProjectile::UpdateFlying(float step)
     {
         Vector4f toDest;
         {
-            Vector4f tmp;
-            GetDestination(&tmp);
+            Vector4f targetPosition;
+            GetDestination(&targetPosition);
             pos = &position;
             from.x = pos->x;
             from.y = pos->y;
             from.z = pos->z;
-            toDest.v = _mm_sub_ps(tmp.v, from.v);
-            destV = tmp.v;
+            toDest.v = _mm_sub_ps(targetPosition.v, from.v);
+            destV = targetPosition.v;
         }
         Vector4f newVel;
         ProjectileCache::ProjectileEntry *row = GetProjectileEntry(projectileRow);
@@ -1291,7 +1264,7 @@ void CProjectile::UpdateFlying(float step)
     }
     bool stopped = travelled < Math::EPSILON;
     ProjectileCache::ProjectileEntry *row = GetProjectileEntry(projectileRow);
-    bool arrived = !row->simulation && RemainingW(destV, *pos) < DAT_00B23A4C;
+    bool arrived = !row->simulation && RemainingDistance(destV, *pos) < DAT_00B23A4C;
     if (!stopped && !hit && !arrived)
     {
         Vector4f dirV;

@@ -3,6 +3,7 @@
 
 #include "PCH/AnimationPCH.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Animation/AnimationTreeBuilder.h"
 #include "Gff4/FlatListRef.h"
 #include "Gff4/FlatRef.h"
@@ -236,16 +237,16 @@ bool AnimationTreeBuilder::FillGff(Gff4::FlatFile *flatFile)
     Gff4::Template node(0);
     node.structSize = 0x1c;
     node.templateId = 0x65646f6e;
-    node.AddField(Gff4::FieldId::AnimationTreeNodeName, Gff4::FieldType(14), 0);
-    node.AddField(Gff4::FieldId::AnimationTreeNodeFile, Gff4::FieldType(14), 4);
-    node.AddField(Gff4::FieldId::AnimationTreeNodeFlags, Gff4::FieldType(4), 8);
-    node.AddField(Gff4::FieldId::AnimationTreeNodeWeight, Gff4::FieldType(8), 12);
-    node.AddField(Gff4::FieldId::AnimationTreeNodeFirstChild, Gff4::FieldType(4), 16);
-    node.AddField(Gff4::FieldId::AnimationTreeNodeNumChildren, Gff4::FieldType(4), 20);
-    node.AddField(Gff4::FieldId::AnimationTreeNodeParent, Gff4::FieldType(5), 24);
+    node.AddField(Gff4::FieldId::AnimationTreeNodeName, Gff4::FieldType(Gff4::kFieldTypeString), 0);
+    node.AddField(Gff4::FieldId::AnimationTreeNodeFile, Gff4::FieldType(Gff4::kFieldTypeString), 4);
+    node.AddField(Gff4::FieldId::AnimationTreeNodeFlags, Gff4::FieldType(Gff4::kFieldTypeUint32), 8);
+    node.AddField(Gff4::FieldId::AnimationTreeNodeWeight, Gff4::FieldType(Gff4::kFieldTypeFloat32), 12);
+    node.AddField(Gff4::FieldId::AnimationTreeNodeFirstChild, Gff4::FieldType(Gff4::kFieldTypeUint32), 16);
+    node.AddField(Gff4::FieldId::AnimationTreeNodeNumChildren, Gff4::FieldType(Gff4::kFieldTypeUint32), 20);
+    node.AddField(Gff4::FieldId::AnimationTreeNodeParent, Gff4::FieldType(Gff4::kFieldTypeSint32), 24);
     unsigned int type = flatFile->AddSortedTemplate(node);
     Gff4::Template tree(0x65657274);
-    tree.AddField(Gff4::FieldId::AnimationTreeName, Gff4::FieldType(14));
+    tree.AddField(Gff4::FieldId::AnimationTreeName, Gff4::FieldType(Gff4::kFieldTypeString));
     AddField(tree, Gff4::FieldId::AnimationTree, type | 0xc0000000u);
     flatFile->SetRootTemplate(&tree);
     Gff4::FlatRef root;

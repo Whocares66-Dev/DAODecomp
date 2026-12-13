@@ -76,16 +76,16 @@ inline D6JointPrototype::Drive::Drive() : type(0), spring(0.0f), damping(0.0f), 
 {
 }
 
-__forceinline SphericalJointPrototype::Limit::Limit()
+inline SphericalJointPrototype::Limit::Limit()
 {
 }
 
-__forceinline SphericalJointPrototype::Limit::Limit(float value, float restitution, float hardness)
+inline SphericalJointPrototype::Limit::Limit(float value, float restitution, float hardness)
     : value(value), restitution(restitution), hardness(hardness)
 {
 }
 
-__forceinline SphericalJointPrototype::TwistSettings::TwistSettings() : projectionDistance(0.01f)
+inline SphericalJointPrototype::TwistSettings::TwistSettings() : projectionDistance(0.01f)
 {
     low.value = 0.0f;
     low.restitution = 0.0f;
@@ -95,7 +95,7 @@ __forceinline SphericalJointPrototype::TwistSettings::TwistSettings() : projecti
     high.hardness = 1.0f;
 }
 
-__forceinline SphericalJointPrototype::TwistSettings::TwistSettings(float distance) : projectionDistance(distance)
+inline SphericalJointPrototype::TwistSettings::TwistSettings(float distance) : projectionDistance(distance)
 {
     low.hardness = 1.0f;
     high.hardness = 1.0f;
@@ -105,7 +105,7 @@ __forceinline SphericalJointPrototype::TwistSettings::TwistSettings(float distan
     high.restitution = 0.0f;
 }
 
-__forceinline SphericalJointPrototype::Springs::Springs()
+inline SphericalJointPrototype::Springs::Springs()
 {
     twist.spring = 0.0f;
     twist.damper = 0.0f;

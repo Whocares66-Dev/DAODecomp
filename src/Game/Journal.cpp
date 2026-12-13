@@ -53,6 +53,7 @@
 #include "OfferManager.h"
 #include "Gff4/Template.h"
 #include "Gff4/RootedFile.h"
+#include "Gff4/BlockRefScalarSetters.h"
 #include "SmartData/TokenManager.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "MessageRegistry.h"
@@ -121,11 +122,9 @@ template <class T> static inline const T &ZeroDefault(const unsigned int &word =
     return reinterpret_cast<const T &>(word);
 }
 
-// FUNCTION: 0x006EACE0
-void Gff4::Block::WriteUInt16(unsigned int offset, const unsigned short *value)
-{
-    memcpy(data + offset, value, sizeof(*value));
-}
+// FUNCTION: 0x006EACE0 Gff4::Block::WriteUInt16
+template void Gff4::Block::WriteUInt16<unsigned short>(unsigned int, const unsigned short *);
+template void Gff4::Block::WriteUInt16<short>(unsigned int, const short *);
 
 // FUNCTION: 0x006EAD00
 SetActiveQuestMessage::SetActiveQuestMessage()
@@ -189,29 +188,9 @@ void Journal::SetStoryText(LocString *tlkString)
 // FUNCTION: 0x006EB1E0 [thunk]:SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 // FUNCTION: 0x006EB1F0 SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// FUNCTION: 0x006EB250
-void Gff4::BlockRef::SetUInt16(unsigned int label, const unsigned short &value)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = view.FindFieldById(label);
-    if (field != 0)
-    {
-        unsigned int t = field->typeWord;
-        bool neg = ((t >> 31) & 1) != 0;
-        if (neg)
-            return;
-        bool f29 = ((t >> 29) & 1) != 0;
-        if (f29)
-            return;
-        bool f30 = ((t >> 30) & 1) != 0;
-        if (f30)
-            return;
-        if ((t & 0xffff) != 2)
-            return;
-        block->WriteUInt16(GetFieldOffset(field) + blockOffset, &value);
-    }
-}
+// FUNCTION: 0x006EB250 Gff4::BlockRef::SetUInt16
+template void Gff4::BlockRef::SetUInt16<unsigned short>(unsigned int, const unsigned short &);
+template void Gff4::BlockRef::SetUInt16<unsigned int>(unsigned int, const unsigned int &);
 
 // FUNCTION: 0x006EB2C0 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 // FUNCTION: 0x006EB2E0 SmartData::Attribute<JournalEntry *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
@@ -806,7 +785,8 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
             dest.SetStringById(Gff4::FieldId::SavegameJournalPlotDestinationTag, &tag);
             Gff4::BlockRef guids;
             dest.GetStructFieldRef(&guids, Gff4::FieldId::SavegameJournalPlotDestinationGuidList);
-            ECBase::ECDynArray<ECBase::ECString> &plotGuids = cursor.valid ? cursor.it->second : plotDestinationMap.defaultValue;
+            ECBase::ECDynArray<ECBase::ECString> &plotGuids =
+                cursor.valid ? cursor.it->second : plotDestinationMap.defaultValue;
             unsigned int guidCount = plotGuids.InlineSize();
             guids.ResizeList(guidCount);
             for (unsigned int j = 0; j < guidCount; ++j)
@@ -938,8 +918,7 @@ bool Journal::HandleMessage(const MarkCodexAsReadMessage &message)
     {
         if ((*v)[i] != 0)
         {
-            CodexEntry *r =
-                (*v)[i]->FindEntry(&message.name);
+            CodexEntry *r = (*v)[i]->FindEntry(&message.name);
             if (r != 0)
             {
                 *r->updated.GetValueAddress() = false;
@@ -1227,7 +1206,8 @@ void Journal::RebuildPlotDestinations()
             {
                 PlotDestinations::Tree::iterator it = cursor.it;
                 const ECBase::ECString &tag = cursor.valid ? it->first : plotDestinationMap.key;
-                ECBase::ECDynArray<ECBase::ECString> &guids = cursor.valid ? it->second : plotDestinationMap.defaultValue;
+                ECBase::ECDynArray<ECBase::ECString> &guids =
+                    cursor.valid ? it->second : plotDestinationMap.defaultValue;
                 ECBase::ECString text;
                 bool active = false;
                 for (unsigned i = 0; i < guids.size(); ++i)
@@ -1739,8 +1719,7 @@ void Journal::BuildChanterBoard(int requestedBoardId)
     }
 }
 
-static inline ECBase::ECDynArray<ConversationRecord *> *InsertConversationRecord(Journal *self,
-                                                                                        ConversationRecord *r)
+static inline ECBase::ECDynArray<ConversationRecord *> *InsertConversationRecord(Journal *self, ConversationRecord *r)
 {
     ECBase::ECDynArray<ConversationRecord *> *a = self->conversations.GetValueAddressForChange();
     a->InsertAt(r, 0);
@@ -2241,7 +2220,8 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 bool completed = false;
                 if (elem.HasField(Gff4::FieldId::SavegameJournalQuestCompleted))
                 {
-                    completed = elem.GetUInt8(Gff4::FieldId::SavegameJournalQuestCompleted, completed) != 0;
+                    completed =
+                        elem.GetUInt8<unsigned char>(Gff4::FieldId::SavegameJournalQuestCompleted, completed) != 0;
                 }
                 ECBase::ECString areaName("");
                 if (elem.HasField(Gff4::FieldId::SavegameJournalQuestGroup))
@@ -2251,7 +2231,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 bool updated = false;
                 if (elem.HasField(Gff4::FieldId::SavegameJournalQuestUpdated))
                 {
-                    updated = elem.GetUInt8(Gff4::FieldId::SavegameJournalQuestUpdated, updated) != 0;
+                    updated = elem.GetUInt8<unsigned char>(Gff4::FieldId::SavegameJournalQuestUpdated, updated) != 0;
                 }
                 UpdateEntry(resRef, name, description, parentPlot, areaTag, offerId, areaName, completed, updated);
             }
@@ -2290,7 +2270,8 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 bool completed = false;
                 if (elem.HasField(Gff4::FieldId::SavegameJournalQuestCompleted))
                 {
-                    completed = elem.GetUInt8(Gff4::FieldId::SavegameJournalQuestCompleted, completed) != 0;
+                    completed =
+                        elem.GetUInt8<unsigned char>(Gff4::FieldId::SavegameJournalQuestCompleted, completed) != 0;
                 }
                 ECBase::ECString areaName("");
                 if (elem.HasField(Gff4::FieldId::SavegameJournalQuestGroup))
@@ -2406,8 +2387,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                                     unsigned int lineStrRef = lineElem.GetRawDword(
                                         Gff4::FieldId::SavegameJournalConversationLineText, lineStrRefDefault);
                                     bool isPlayer =
-                                        lineElem.GetUInt8(Gff4::FieldId::SavegameJournalConversationLineReply,
-                                                          ZeroDefault<unsigned char>()) != 0;
+                                        lineElem.GetUInt8(Gff4::FieldId::SavegameJournalConversationLineReply, 0u) != 0;
                                     if (isPlayer)
                                     {
                                         AddPlayerConversationLine(lineStrRef);

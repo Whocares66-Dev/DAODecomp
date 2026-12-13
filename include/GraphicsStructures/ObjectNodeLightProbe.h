@@ -24,7 +24,7 @@ class ObjectNodeLightProbe : public ObjectNodeLight
                        int otherRoom); // 0x0053D3E0
     virtual void GetMemoryFootprint(int *nodeBytes,
                                     int *otherBytes); // 0x0053C9A0
-    virtual int vf10();
+    virtual int GetLightType();
     Multithreading::SynchSafePointer<Graphics::Texture> *GetEnvMapHandle(); // 0x0053C8E0
     Math::Matrix4x4f *GetIrradianceRed();                                   // 0x0053C8F0
     Math::Matrix4x4f *GetIrradianceGreen();                                 // 0x0053C900
@@ -47,20 +47,21 @@ class ObjectNodeLightProbeBlueprint : public ObjectNodeBlueprint
     ObjectNodeLightProbeBlueprint();          // 0x0055FE50
     virtual ~ObjectNodeLightProbeBlueprint(); // 0x0055FA10
     virtual void GetMemoryFootprint(int *outBytes,
-                                    int *outSecondBytes);                                           // 0x0055F790
-    virtual ObjectNode *Instantiate(char **, void *, Object *, Object *, ObjectBlueprint *, Graphics::GraphicsDriver *); // 0x0055F910
-    virtual unsigned GetNodeSize();                                                                 // 0x0055FA90
-    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *collector);                                         // 0x0055F710
+                                    int *outSecondBytes); // 0x0055F790
+    virtual ObjectNode *Instantiate(char **, void *, Object *, Object *, ObjectBlueprint *,
+                                    Graphics::GraphicsDriver *);                      // 0x0055F910
+    virtual unsigned GetNodeSize();                                                   // 0x0055FA90
+    virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *collector); // 0x0055F710
     static ObjectNodeLightProbe *ConstructNode(void *memory, Object *owner,
                                                ObjectNodeBlueprint *blueprint); // 0x0055F2E0
-    void ClearIrradiance();                                           // 0x0055F460
-    bool LoadIrradianceFile(const ECBase::ECString &fileName);        // 0x0055FCB0
-    void LoadEnvMap(const ECBase::ECString &name);                    // 0x0055FED0
-    ECBase::ECString envMapName;                                      // +0x130
-    Multithreading::SynchSafePointer<Graphics::Texture> envMapHandle; // +0x14C
-    int unk154[3];                                                    // +0x154
-    Math::Matrix4x4f irradianceRed;                                   // +0x160
-    Math::Matrix4x4f irradianceGreen;                                 // +0x1A0
-    Math::Matrix4x4f irradianceBlue;                                  // +0x1E0
+    void ClearIrradiance();                                                     // 0x0055F460
+    bool LoadIrradianceFile(const ECBase::ECString &fileName);                  // 0x0055FCB0
+    void LoadEnvMap(const ECBase::ECString &name);                              // 0x0055FED0
+    ECBase::ECString envMapName;                                                // +0x130
+    Multithreading::SynchSafePointer<Graphics::Texture> envMapHandle;           // +0x14C
+    int unk154[3];                                                              // +0x154
+    Math::Matrix4x4f irradianceRed;                                             // +0x160
+    Math::Matrix4x4f irradianceGreen;                                           // +0x1A0
+    Math::Matrix4x4f irradianceBlue;                                            // +0x1E0
 };
 } // namespace GraphicsStructures

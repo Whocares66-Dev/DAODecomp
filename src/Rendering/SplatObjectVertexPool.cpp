@@ -137,6 +137,11 @@ GraphicsStructures::SplatObjectVertexPool::~SplatObjectVertexPool()
 }
 
 // VertexPool::vertexStride and the offsets into both buffers are in bytes.
+static inline const unsigned char *SplatBytesAt(const void *buffer, unsigned int offset)
+{
+    return static_cast<const unsigned char *>(buffer) + offset;
+}
+
 static inline GraphicsStructures::SplatVertex *SplatVerticesAt(void *buffer, unsigned int offset)
 {
     return reinterpret_cast<GraphicsStructures::SplatVertex *>(static_cast<unsigned char *>(buffer) + offset);
@@ -183,7 +188,7 @@ GraphicsStructures::SplatVertex *GraphicsStructures::SplatObjectVertexPool::Allo
                 valid = it.valid;
             } while (valid);
         }
-        memmove(sourceVertices, SplatVerticesAt(sourceVertices, firstSlot * stride), usedSlotCount * stride);
+        memmove(sourceVertices, SplatBytesAt(sourceVertices, firstSlot * stride), usedSlotCount * stride);
         firstSlot = 0;
         nextSlot = usedSlotCount;
     }
@@ -207,7 +212,7 @@ void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, un
     unsigned int bytes = vertexStride * verticesPerSlot;
     unsigned int offset = slot * bytes;
     SplatVertex *verts = SplatVerticesAt(lockedVertices, offset);
-    memcpy(verts, SplatVerticesAt(sourceVertices, offset), bytes);
+    memcpy(verts, SplatBytesAt(sourceVertices, offset), bytes);
 
     float red = (float)((argb >> 16) & 0xFF);
     float green = (float)((argb >> 8) & 0xFF);

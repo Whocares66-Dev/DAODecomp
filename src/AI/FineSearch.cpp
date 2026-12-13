@@ -512,10 +512,10 @@ bool FineSearch::Search(SearchEnvironment *environment, unsigned start, unsigned
     keptNode = st;
     float h = environment->Cost(st, g, g);
     keptH = h;
-    width = pack(0.0f, h);
+    unsigned int initialCost = pack(0.0f, h);
     expansions = 0;
     outPath->resize(0, 0);
-    HeapPush(st, (unsigned *)&width);
+    HeapPush(st, &initialCost);
 
     unsigned current;
     while (keepGoing)

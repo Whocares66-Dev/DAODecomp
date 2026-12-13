@@ -43,12 +43,8 @@ struct Vector3
 
     // the 12-byte zero vector (static 0x00C2C028), always called out of line; the
     // 16-byte one (0x00465770, inlined or called) is Vector3f::Zero
-    static const Vector3 &Zero(); // 0x004D4F10
-    static inline Vector3 *UnitY()
-    {
-        __declspec(align(16)) static Vector3 s_vector(0.0f, 1.0f, 0.0f);
-        return &s_vector;
-    } // 0x004EDE20
+    static const Vector3 &Zero();    // 0x004D4F10
+    static inline Vector3f *UnitY(); // 0x004EDE20, movaps consumers use the full aligned vector
 
     static Vector3 *Normalized(Vector3 *__restrict out,
                                const Vector3 *v); // 0x00451A30
@@ -56,11 +52,11 @@ struct Vector3
                                        const Vector3 &v); // 0x0057BEC0 (rsqrtss, SpriteParticle)
     static Vector3f Normalized(const Vector3f &v);        // 0x00451A30, aligned input and result
     static void __cdecl NormalizedPair(const Vector3 &a, const Vector3 &b, float *outA, float *outB); // 0x0057BDF0
-    static Vector3 __cdecl Normalized(const Vector3 &v); // 0x00451A30 (return-by-value ABI)
+    static Vector3 __cdecl Normalized(const Vector3 &v);           // 0x00451A30 (return-by-value ABI)
     template <class V> static bool Equals(const V *a, const V *b); // 0x004D4EB0, xyz only
     template <class V> static Math::Vector4f *NormalizedOrXAxis(Math::Vector4f *out, const V *in); // 0x004EDE50
-    template <class V> static float ToAngle(const V &v);   // 0x004EE570
-    template <class V> static float Elevation(const V *v); // 0x004EE5A0
+    template <class V> static float ToAngle(const V &v);                                           // 0x004EE570
+    template <class V> static float Elevation(const V *v);                                         // 0x004EE5A0
     // The same on the x, y, z of a 16-aligned Math::Vector4f in place
     // (CCCreature::UpdateMovement 0x006BB98A/0x006BBACF/0x006BBADD pass &frame.direction).
     static Math::Vector4f *Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v); // 0x00451A30
@@ -76,7 +72,7 @@ struct Vector3
     template <class V> static float Magnitude(const V &v); // 0x00451990
     template <class Out, class Left, class Right>
     static Out *Cross(Out *out, const Left *a, const Right *b); // 0x00451AF0 (plain ret; returns out in eax)
-    Vector3 *FromHomogeneous(const Math::Vector4f *v); // 0x004CB4D0
+    Vector3 *FromHomogeneous(const Math::Vector4f *v);          // 0x004CB4D0
     static Math::Vector4f *DivideScalar(Math::Vector4f *out, const Math::Vector4f *v, float s); // 0x004D47E0
     static void *Scale3(void *out, const float *v, float s);                                    // 0x008D8B00
     // The same, return-by-value ABI, its result a 16-aligned vector read with movaps
@@ -88,22 +84,23 @@ struct Vector3
     static Math::Vector4f *FromSpherical(Math::Vector4f *out, float r, float a, float b);     // 0x004D4990
     static Math::Vector4f *FromSphericalVector(Math::Vector4f *out, const Math::Vector4f *v); // 0x004D4A10
     static Vector3f __cdecl ToSpherical(const Math::Vector4f *v);                             // 0x004D4A40
-    static float __cdecl AngleBetweenUnit(void *a, void *b);                                  // 0x004D4B80
-    static float AngleBetweenUnitDegrees(void *a, void *b);                                   // 0x004D4BF0
+    static float __cdecl AngleBetweenUnit(const float *a, const float *b);                    // 0x004D4B80
+    static float AngleBetweenUnitDegrees(const float *a, const float *b);                     // 0x004D4BF0
     template <class V> static float __cdecl AngleBetweenRadians(const V *a, const V *b);      // 0x004D4C20
     template <class V> static float AngleBetween(const V *a, const V *b);                     // 0x004D4C90
-    static float SignedAngleBetweenRadians(void *a, void *b);      // 0x004D4CC0
-    static float SignedAngleBetween(void *a, void *b);             // 0x004D4D10
-    template <class V> static bool NotEquals(const V *a, const V *b); // 0x004D4EF0
-    static float LengthSquared2D(const Math::Vector4f *vec);          // 0x004EADB0
+    static float SignedAngleBetweenRadians(const float *a, const float *b);                   // 0x004D4CC0
+    static float SignedAngleBetween(const float *a, const float *b);                          // 0x004D4D10
+    template <class V> static bool NotEquals(const V *a, const V *b);                         // 0x004D4EF0
+    static float LengthSquared2D(const Math::Vector4f *vec);                                  // 0x004EADB0
     static float *FromAngle(float *out,
                             float angle); // 0x004EAE30 (eax holds out at its ret)
     template <class Out, class V, class Axis>
     static Out *RotateAboutAxis(Out *__restrict out, const V *v, const Axis *axis, float angle); // 0x0053DFA0
-    static float *Lerp(float *out, float *a, float *b, float t); // 0x005B0DB0
-    static float Length2D(const Math::Vector4f *v);              // 0x00679FB0
-    bool IsZeroXYZ() const;                                      // 0x0062EA50
-    bool NotEquals3(const Vector3 *other) const;                 // 0x00764500
+    static Math::Vector4f *Lerp(Math::Vector4f *out, const Math::Vector4f *a, const Math::Vector4f *b,
+                                float t);           // 0x005B0DB0
+    static float Length2D(const Math::Vector4f *v); // 0x00679FB0
+    bool IsZeroXYZ() const;                         // 0x0062EA50
+    bool NotEquals3(const Vector3 *other) const;    // 0x00764500
 
     // Inline helpers some callers use to order their stores (no out-of-line copy
     // in the exe):

@@ -1,7 +1,10 @@
 #pragma once
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 namespace GUI
 {
@@ -28,7 +31,7 @@ class HideCharGenGUIMessage : public Messages::Message
         static ECBase::ECString s_name(L"HideCharGenGUIMessage");
         return &s_name;
     }
-    static HideCharGenGUIMessage *Create();
+    static Messages::Message *Create();
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
 };
 } // namespace GUI

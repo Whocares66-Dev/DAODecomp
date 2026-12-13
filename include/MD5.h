@@ -18,12 +18,18 @@ class MD5
 {
   public:
     void Init();
-    void Transform(unsigned int *state, unsigned int *x);
-    void Update(unsigned char *input, unsigned int inputLen);
+    void Transform(unsigned int *state, const unsigned int *x);
+    void Update(const char *input, unsigned int inputLen);
     void Final();
     void HashString(const ECBase::ECString *s, unsigned char *out);
-    unsigned int count[2];  // +0x0
-    unsigned int state[4];  // +0x8
+    unsigned int count[2];      // +0x0
+    unsigned int state[4];      // +0x8
     unsigned char buffer[0x80]; // +0x18
-    unsigned int digest[4]; // +0x98
+    unsigned char digest[16];   // +0x98
+
+  private:
+    unsigned char StateByte(unsigned int index) const
+    {
+        return reinterpret_cast<const unsigned char *>(state)[index];
+    }
 };

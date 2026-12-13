@@ -19,9 +19,9 @@ class FrameBufferFilter;
 class FrameBufferEffect
 {
   public:
-    FrameBufferEffect(const wchar_t *name); // 0x00461400
-    virtual ~FrameBufferEffect();           // 0x004614B0
-    virtual void Run(int event);            // 0x004600B0
+    FrameBufferEffect(const wchar_t *name);                // 0x00461400
+    virtual ~FrameBufferEffect();                          // 0x004614B0
+    virtual void Run(int event);                           // 0x004600B0
     static FrameBufferEffect *Create(const wchar_t *name); // 0x00455910
     static int __cdecl LoadEffectFile(const ECBase::ECString &name,
                                       ECBase::ECDynArray<FrameBufferEffect *> &effects); // 0x0045F1D0
@@ -61,6 +61,11 @@ class FrameBufferEffect
         return name;
     }
 };
+
+FrameBufferEffect *__cdecl FindFrameBufferEffect(const ECBase::ECString &name); // 0x00456E60
+void __cdecl QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file,
+                                  const ECBase::ECString &effect);
+void __cdecl ProcessFBEffectRequests();
 } // namespace Renderer
 
 // The effect's resource with a name.

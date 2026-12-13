@@ -1,6 +1,9 @@
 #pragma once
 #include "Messages/GameMessage.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class ShowFloatyMessage : public Messages::GameMessage
 {
   public:
@@ -18,6 +21,6 @@ class ShowFloatyMessage : public Messages::GameMessage
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
-    static Messages::GameMessage *Create();
+    static Messages::Message *Create();
     unsigned int floatyId;
 };

@@ -26,8 +26,7 @@ extern CClientOptions *g_ClientOptions;
 
 namespace GraphicsStructures
 {
-Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(ECBase::ECString *name);
-
+Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(const ECBase::ECString *name);
 }
 
 template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_type count);

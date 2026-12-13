@@ -23,9 +23,9 @@
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-inline float Dot(const float *a, const float *b)
+template <typename Vector> static inline float Dot3(const Math::Vector4f &a, const Vector &b)
 {
-    return a[1] * b[1] + a[0] * b[0] + a[2] * b[2];
+    return a.y * b.y + a.x * b.x + a.z * b.z;
 }
 
 inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
@@ -117,49 +117,45 @@ Renderer::ICuller *__cdecl Renderer::ICuller::Create(int kind)
 // FUNCTION: 0x00A242D0
 void Renderer::IGenericMeshFrustumCuller::SetCamera(ICameraInternal *camera)
 {
-    isPerspective = camera->IsPerspective();
-    if (isPerspective)
+    const bool perspective = camera->IsPerspective();
+    isPerspective = perspective;
+    if (perspective)
     {
         camera->GetPosition(&cameraPosition.x);
-        Math::Vector4f *fwd = &cameraForward;
-        camera->GetForward(&fwd->x);
-        camera->GetRight(&cameraRight.x);
-        struct
-        {
-            float unused, halfFov, aspect;
-            volatile float temp;
-            __m128 up;
-        } v;
-        v.up.m128_f32[0] = cameraRight.y * fwd->z - cameraRight.z * fwd->y;
-        double fx = ((volatile Math::Vector4f *)fwd)->x;
-        v.up.m128_f32[1] = fx * cameraRight.z - cameraRight.x * fwd->z;
-        v.up.m128_f32[2] = cameraRight.x * fwd->y - fwd->x * cameraRight.y;
-        cameraUp.v = v.up;
-        v.halfFov = (float)(camera->GetFieldOfView() * 0.5);
-        v.aspect = camera->GetAspectRatio();
-        v.temp = cos((double)v.halfFov);
-        secSideHigh = 1.0 / v.temp;
-        v.temp = v.aspect * v.halfFov;
-        v.temp = cos((double)v.temp);
-        secSideWide = 1.0 / v.temp;
-        v.temp = tan((double)v.halfFov);
-        v.temp = v.temp;
-        double tanH = v.temp;
+        Math::Vector4f &forward = cameraForward;
+        camera->GetForward(&forward.x);
+        Math::Vector4f &right = cameraRight;
+        camera->GetRight(&right.x);
+
+        Math::Vector4f up;
+        up.x = right.y * forward.z - right.z * forward.y;
+        up.y = right.z * forward.x - right.x * forward.z;
+        up.z = right.x * forward.y - right.y * forward.x;
+        cameraUp.v = up.v;
+
+        const float halfFov = camera->GetFieldOfView() * 0.5;
+        const float aspect = camera->GetAspectRatio();
+        const float cosH = cos(halfFov);
+        secSideHigh = 1.0 / cosH;
+        const float halfWide = aspect * halfFov;
+        const float cosW = cos(halfWide);
+        secSideWide = 1.0 / cosW;
+        const float tanH = tan(halfFov);
         tanSideHigh = tanH;
-        tanSideWide = tanH * v.aspect;
+        tanSideWide = tanH * aspect;
         nearDistance = camera->GetNear();
         farDistance = camera->GetFar();
     }
     camera->GetFrustumPlanes(frustumPlanes);
-    Math::AABB *vol = &volume;
-    vol->min.x = 9.999999944957273e+32f;
-    vol->min.y = 9.999999944957273e+32f;
-    vol->min.z = 9.999999944957273e+32f;
-    vol->UpdateCenter();
-    vol->max.x = -9.999999944957273e+32f;
-    vol->max.y = -9.999999944957273e+32f;
-    vol->max.z = -9.999999944957273e+32f;
-    vol->UpdateCenter();
+    Math::AABB &vol = volume;
+    vol.min.x = 1.0e33f;
+    vol.min.y = 1.0e33f;
+    vol.min.z = 1.0e33f;
+    vol.UpdateCenter();
+    vol.max.x = -1.0e33f;
+    vol.max.y = -1.0e33f;
+    vol.max.z = -1.0e33f;
+    vol.UpdateCenter();
 }
 
 // From
@@ -184,6 +180,13 @@ bool Renderer::IGenericMeshFrustumCuller::TestObject(Graphics::IRenderable *obje
     return false;
 }
 
+static inline double FrustumExtent(float tangent, float forward, float secant, float radius)
+{
+    const float halfExtent = tangent * forward;
+    const float margin = secant * radius;
+    return halfExtent + margin;
+}
+
 // From
 // src/Rendering/0x00A24500_Renderer_IGenericMeshFrustumCuller_TestSphere.cpp
 // FUNCTION: 0x00A24500
@@ -192,15 +195,15 @@ bool Renderer::IGenericMeshFrustumCuller::TestSphere(const Math::Vector4f *cente
     if (isPerspective)
     {
         Math::Vector4f dq(_mm_sub_ps(center->v, cameraPosition.v));
-        float fwd = cameraForward.z * dq.z + (cameraForward.x * dq.x + cameraForward.y * dq.y);
+        float fwd = Dot(cameraForward, dq);
         if (fwd > radius + farDistance || fwd < nearDistance - radius)
             return false;
-        float r = cameraRight.y * dq.y + cameraRight.x * dq.x + cameraRight.z * dq.z;
+        float r = Dot3(cameraRight, dq);
         r = fabsf(r);
-        if (r > (float)(tanSideWide * fwd) + (float)(secSideWide * radius))
+        if (r > FrustumExtent(tanSideWide, fwd, secSideWide, radius))
             return false;
-        float u = fabsf(cameraUp.y * dq.y + cameraUp.x * dq.x + cameraUp.z * dq.z);
-        if (u > (float)(tanSideHigh * fwd) + (float)(secSideHigh * radius))
+        float u = fabsf(Dot3(cameraUp, dq));
+        if (u > FrustumExtent(tanSideHigh, fwd, secSideHigh, radius))
             return false;
     }
     else
@@ -211,7 +214,7 @@ bool Renderer::IGenericMeshFrustumCuller::TestSphere(const Math::Vector4f *cente
             float v = Dot(frustumPlanes[i].normal, *center) + frustumPlanes[i].normal.w;
             if (v <= -radius)
                 return false;
-            i = i + 1;
+            ++i;
         } while (i < 6);
     }
     return true;
@@ -222,22 +225,14 @@ bool Renderer::IGenericMeshFrustumCuller::TestSphere(const Math::Vector4f *cente
 void Renderer::CShadowCasterCuller::SetCamera(ICameraInternal *camera)
 {
     IGenericMeshFrustumCuller::SetCamera(camera);
-    __declspec(align(16)) Math::Vector4f local;
-    local.x = 0.0f;
-    local.y = 0.0f;
-    local.z = 0.0f;
-    local.w = 1.0f;
-    __declspec(align(16)) Math::Vector4f out;
-    LightManagerDefault *mgr = (LightManagerDefault *)g_graphics->GetCurrentScene()->GetManager(1);
+    Math::Vector4f local(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f out;
+    LightManagerDefault *mgr = static_cast<LightManagerDefault *>(g_graphics->GetCurrentScene()->GetManager(1));
     if (mgr != 0)
     {
         mgr->GetShadowDirection(&local.x);
     }
-    float *pfVar1 = Math::Vector4f::NormalizedXYZ(&out.x, &local.x);
-    if (&local.x != pfVar1)
-    {
-        local = *(Math::Vector4f *)pfVar1;
-    }
+    local = *Math::Vector4f::NormalizedXYZ(&out, &local);
     sunDirection.x = local.x;
     sunDirection.y = local.y;
     sunDirection.z = local.z;
@@ -269,8 +264,8 @@ static const float s_infiniteTime = 1e32f;
 bool Renderer::CShadowCasterCuller::SweepSphereAgainstPlane(float *outLo, float *outHi, int plane,
                                                             const Math::Vector4f *point, float radius)
 {
-    float dot = Dot(&frustumPlanes[plane].normal.x, &sunDirection.x);
-    float d0 = Dot(&frustumPlanes[plane].normal.x, &point->x);
+    float dot = Dot3(frustumPlanes[plane].normal, sunDirection);
+    float d0 = Dot3(frustumPlanes[plane].normal, *point);
     float dist = d0 + frustumPlanes[plane].normal.w;
     if (dot == 0.0f)
     {
@@ -284,24 +279,8 @@ bool Renderer::CShadowCasterCuller::SweepSphereAgainstPlane(float *outLo, float 
     }
     float t1 = (radius - dist) / dot;
     float t2 = (-radius - dist) / dot;
-    if (t1 < t2)
-    {
-        radius = t1;
-    }
-    else
-    {
-        radius = t2;
-    }
-    *outLo = radius;
-    if (t1 > t2)
-    {
-        radius = t1;
-    }
-    else
-    {
-        radius = t2;
-    }
-    *outHi = radius;
+    *outLo = t1 < t2 ? t1 : t2;
+    *outHi = t1 > t2 ? t1 : t2;
     return true;
 }
 
@@ -331,7 +310,7 @@ bool Renderer::IGenericMeshFrustumCuller::TestNode(Graphics::IRenderableNode *co
             v.z = sphere.center.z;
             v.w = 1.0f;
             rows.row[3] = m->row[3];
-            c.NormalizedW(&Math::Matrix4x4f::MultiplyVector4(&out, rows, v)->x);
+            c.NormalizedW(*Math::Matrix4x4f::MultiplyVector4(&out, rows, v));
             return TestSphere(&c, sphere.radius) != 0;
         }
         return true;
@@ -384,32 +363,32 @@ bool Renderer::CShadowCasterCuller::IsSphereReachable(const Math::Vector4f *cent
             p.z = 0.0f;
             do
             {
-                float t18;
-                float t14;
-                if (SweepSphereAgainstPlane(&t18, &t14, plane, center, radius))
+                float entryTime;
+                float exitTime;
+                if (SweepSphereAgainstPlane(&entryTime, &exitTime, plane, center, radius))
                 {
                     float t = -1.0f;
-                    if (t18 >= 0.0f && t18 < sweepLimit)
+                    if (entryTime >= 0.0f && entryTime < sweepLimit)
                     {
-                        t = t18;
+                        t = entryTime;
                     }
-                    if (t14 >= 0.0f && t14 < sweepLimit)
+                    if (exitTime >= 0.0f && exitTime < sweepLimit)
                     {
-                        t = t14;
+                        t = exitTime;
                     }
                     if (t >= 0.0f)
                     {
                         p.x = sunDirection.x * t + center->x;
                         p.y = sunDirection.y * t + center->y;
                         p.z = t * sunDirection.z + center->z;
-                        float r2 = radius * 1.100000023841858;
+                        float r2 = radius * 1.1f;
                         if (IGenericMeshFrustumCuller::TestSphere(&p, r2))
                         {
                             return true;
                         }
                     }
                 }
-                plane = plane + 1;
+                ++plane;
             } while (plane < 6);
         }
         else
@@ -516,7 +495,7 @@ bool Renderer::CShadowCasterCuller::TestNode(Graphics::IRenderableNode *node)
                 v.z = sphere.center.z;
                 v.w = 1.0f;
                 rows.row[3] = m->row[3];
-                center.NormalizedW(&Math::Matrix4x4f::MultiplyVector4(&out, rows, v)->x);
+                center.NormalizedW(*Math::Matrix4x4f::MultiplyVector4(&out, rows, v));
                 radius = sphere.radius;
                 if (!MatchesCategory(object->owner))
                 {

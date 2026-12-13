@@ -53,13 +53,6 @@
 // FindResourceW/A; the engine member is FindResource
 #undef FindResource
 
-namespace Renderer
-{
-FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
-void __cdecl ProcessFBEffectRequests();
-void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
-} // namespace Renderer
-
 namespace
 {
 // Each builder records one bit. A parameter can be nested in either a pass or a parameter set.
@@ -585,12 +578,12 @@ void Graphics::MaterialEffectParamTemp::SetSamplerName(const ECBase::ECString &v
 // FUNCTION: 0x00509FB0
 void Graphics::MaterialEffectParamTemp::Build()
 {
-    Renderer::FrameBufferEffect *fb = Renderer::FindFrameBufferEffect(&effectID);
+    Renderer::FrameBufferEffect *fb = Renderer::FindFrameBufferEffect(effectID);
     if (fb == 0)
     {
         Renderer::QueueFBEffectRequest(0, effectName, effectID);
         Renderer::ProcessFBEffectRequests();
-        fb = Renderer::FindFrameBufferEffect(&effectID);
+        fb = Renderer::FindFrameBufferEffect(effectID);
     }
     Renderer::FrameBufferResource *res = fb->FindResource(&resourceID);
     fb->SetEnabled(true);

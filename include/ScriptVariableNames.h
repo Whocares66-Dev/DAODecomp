@@ -16,8 +16,8 @@ class ScriptVariableNames
         unsigned nameCRC;
         ECBase::ECString name;
         Entry *next;
-        bool NameEquals_wcharptr(const wchar_t *text);
-        bool NameEquals_wstring(const ECBase::ECString *other);
+        bool NameEquals_wcharptr(const wchar_t *text) const;          // 0x004E7740
+        bool NameEquals_wstring(const ECBase::ECString &other) const; // 0x004E7750
         const ECBase::ECString &GetName() const;
     };
     static Entry *GetEntryAt(ScriptVariableNames *table, unsigned int key); // 0x004C08D0

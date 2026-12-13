@@ -17,7 +17,7 @@
 #include "Math/Vector3f.h"
 #include "dao_x87.h"
 
-static __forceinline bool SelectSemanticNamed(Graphics::MaterialObjectInstance *m, const ECBase::ECString &name)
+static inline bool SelectSemanticNamed(Graphics::MaterialObjectInstance *m, const ECBase::ECString &name)
 {
     return m->SelectSemantic(&name);
 }

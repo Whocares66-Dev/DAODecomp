@@ -21,24 +21,24 @@ class ClothWind
     {
         ReleaseSampler();
     } // inline: ObjectNodeCloth's destructor calls ReleaseSampler through it
-    float *GetWindVector(float *out);                            // 0x005865B0
-    void ReleaseSampler();                                       // 0x00586490
-    void Update(float deltaTime, Math::Vector4f *position);      // 0x00586850
-    void Reset();                                                // 0x005864E0
-    void SampleWorldWind(Math::Vector4f *position);              // 0x005865F0
-    void SetDirection(float *direction);                         // 0x00586570
-    void SetGustDirectionChange(float change, float *axisRatio); // 0x00586590
-    void SetGustIntervalRange(float minimum, float maximum);     // 0x00586440
-    void SetScaleStrengthByWorldWind(bool enabled);              // 0x00586460
-    void SetStrength(float strength);                            // 0x00586400
-    void SetUseWorldWindDirection(bool enabled);                 // 0x00586470
-    void SetUseWorldWindParameters(bool enabled);                // 0x00586480
+    float *GetWindVector(float *out);                                           // 0x005865B0
+    void ReleaseSampler();                                                      // 0x00586490
+    void Update(float deltaTime, Math::Vector4f *position);                     // 0x00586850
+    void Reset();                                                               // 0x005864E0
+    void SampleWorldWind(Math::Vector4f *position);                             // 0x005865F0
+    void SetDirection(const Math::Vector4f *direction);                         // 0x00586570
+    void SetGustDirectionChange(float change, const Math::Vector4f *axisRatio); // 0x00586590
+    void SetGustIntervalRange(float minimum, float maximum);                    // 0x00586440
+    void SetScaleStrengthByWorldWind(bool enabled);                             // 0x00586460
+    void SetStrength(float strength);                                           // 0x00586400
+    void SetUseWorldWindDirection(bool enabled);                                // 0x00586470
+    void SetUseWorldWindParameters(bool enabled);                               // 0x00586480
 
     // These setters share out-of-line code with identical setters in other classes.
     void SetChannelResponse(float response, float rateLimit); // 0x005BDE60
     void SetGustStrengthRange(float minimum, float maximum);  // 0x00586420
     void SetGustDurationRange(float minimum, float maximum);  // 0x00A55D20
-    void SetWorldWindSamplePeriod(float seconds);             // 0x00795A40
+    void SetWorldWindSamplePeriod(float seconds); // 0x00795A40 folded with CreaturePropertyAttribute::SetModifier
 
     Math::Vector4f direction;               // +0x0
     float channelResponse;                  // +0x10

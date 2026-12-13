@@ -212,8 +212,8 @@ void GraphicsStructures::TransformBuilder::ApplyToMatrix(Math::Matrix4x4f &matri
 }
 
 // FUNCTION: 0x00588290
-__declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3ById(Math::Vector4f *outVector3, int fieldId,
-                                                                              const float *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector3ById(Math::Vector4f *outVector3, int fieldId,
+                                                         const float *defaultValue)
 {
     Gff4::TemplateView buf;
     ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
@@ -520,7 +520,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
                     {
                         Math::Vector4f vector;
                         Gff4::CopyFloatVector4At(&vector, base, byteOffset);
-                        Math::VectorUA4f value(&vector);
+                        Math::VectorUA4f value(&vector.x);
                         values.push_back(value);
                     }
 
@@ -678,9 +678,8 @@ static inline Morph::NodeInfo &GetMorphNode(Morph::NodeMap &nodes, const ECBase:
 }
 
 // FUNCTION: 0x005895D0
-bool MorphBuilderXML::Load(const Gff4::ImageView *source)
+bool MorphBuilderXML::Load(const Gff4::ImageView *image)
 {
-    Gff4::ImageView *image = const_cast<Gff4::ImageView *>(source);
     unsigned int count = 0;
     bool ok;
     if (!image->IsValid())
@@ -827,13 +826,12 @@ void GraphicsStructures::TransformBuilder::EndElement(const wchar_t *name)
 // FUNCTION: 0x00589B20
 bool GraphicsStructures::MorphBuilderXML::Load(const Resources *resourceHandle)
 {
-    Resources *r = const_cast<Resources *>(resourceHandle);
-    if (r->resource == 0)
+    if (resourceHandle->resource == 0)
     {
         return false;
     }
-    int size = r->Size();
-    Gff4::ImageView src(r->Data(), size);
+    int size = resourceHandle->Size();
+    Gff4::ImageView src(resourceHandle->Data(), size);
     return Load(&src);
 }
 

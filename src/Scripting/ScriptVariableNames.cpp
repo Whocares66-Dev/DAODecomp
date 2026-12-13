@@ -38,15 +38,15 @@ ChunkPool<ScriptVariableNames::Entry> g_scriptVarNameEntryPool(0x400);
 template ScriptVariableNames::Slot ECBase::ECDynArray<ScriptVariableNames::Slot>::s_default;
 
 // FUNCTION: 0x004E7740
-bool ScriptVariableNames::Entry::NameEquals_wcharptr(const wchar_t *text)
+bool ScriptVariableNames::Entry::NameEquals_wcharptr(const wchar_t *text) const
 {
     return name == text;
 }
 
 // FUNCTION: 0x004E7750
-bool ScriptVariableNames::Entry::NameEquals_wstring(const ECBase::ECString *other)
+bool ScriptVariableNames::Entry::NameEquals_wstring(const ECBase::ECString &other) const
 {
-    return name == *other;
+    return name == other;
 }
 
 // Folded at 0x00403C70 in the executable.
@@ -56,10 +56,10 @@ const ECBase::ECString &ScriptVariableNames::Entry::GetName() const
 }
 
 // FUNCTION: 0x004E77E0
-bool ScriptVariableKey::NameEquals_wstring(ECBase::ECString *other)
+bool ScriptVariableKey::NameEquals_wstring(const ECBase::ECString &other) const
 {
     if (mode == 0 && table == 0)
-        return other->operator==(g_emptyString);
+        return other == g_emptyString;
     return (table ? table : &ScriptVariableNames::s_instance)->GetEntry(mode)->NameEquals_wstring(other);
 }
 

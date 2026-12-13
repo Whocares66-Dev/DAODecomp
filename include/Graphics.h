@@ -34,10 +34,16 @@ extern bool g_fogOverrideEnabled;
 // The colour is four floats, copied as one __m128: no array member (the caller's frame has no /GS cookie).
 struct __declspec(align(16)) FogOverride
 {
-    float red, green, blue, alpha; // +0x00
-    float intensity;               // +0x10
-    float cap;                     // +0x14
-    float zenith;                  // +0x18
+    union {
+        struct
+        {
+            float red, green, blue, alpha;
+        };
+        __m128 color; // +0x00
+    };
+    float intensity; // +0x10
+    float cap;       // +0x14
+    float zenith;    // +0x18
 };
 void SetFogOverride(const FogOverride *fog_or_null);
 void SetForceSimplePixelShader(bool enable);

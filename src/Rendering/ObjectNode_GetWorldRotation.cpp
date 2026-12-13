@@ -12,6 +12,7 @@
 #include <vector>
 #include <string>
 #include "GraphicsStructures/ObjectNode.h"
+#include "Umbra/Matrix4x4.h"
 #include "Renderer/EclipseUmbraScene.h"
 #include "Physics/PhysicsObject.h"
 #include "Physics/RigidBodyPrototype.h"
@@ -310,8 +311,8 @@ void GraphicsStructures::ObjectNode::UpdateUmbraObjectBounds(Umbra::Object **umb
                 transform.m30 = s->center.x;
                 transform.m31 = s->center.y;
                 transform.m32 = s->center.z;
-                Math::Matrix4x4f objectToCell = transform;
-                obj->setObjectToCellMatrix(objectToCell.m);
+                Umbra::Matrix4x4 objectToCell = Renderer::ToUmbraMatrix(transform);
+                obj->setObjectToCellMatrix(objectToCell);
                 return;
             }
         }
@@ -642,7 +643,7 @@ bool GraphicsStructures::ObjectNode::ApplyMorph(Morph *morph, bool highLod, int 
         return true;
 
     Math::Vector4f offset;
-    offset.CopyXYZ(&nodeInfo->translation);
+    offset.CopyXYZ(&nodeInfo->translation.x);
     translation.v = _mm_add_ps(translation.v, offset.v);
     return true;
 }

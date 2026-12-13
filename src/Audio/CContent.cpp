@@ -10,7 +10,6 @@
 #include <fmod.hpp>
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
 #include "EclipsePrivate/CContent.h"
-namespace FMOD { class Event; }
 
 static float DAT_00c324fc = std::numeric_limits<float>::infinity();
 
@@ -50,29 +49,17 @@ EclipsePrivate::CContentRenderer *EclipsePrivate::CreateContentRenderer_FMOD()
 // From src/Audio/0x005BDDB0_EclipsePrivate_CContent_CContent.cpp
 // FUNCTION: 0x005BDDB0
 EclipsePrivate::CContent::CContent()
+    : position(0.0f, 0.0f, 0.0f), orientation(0.0f, 0.0f, 0.0f), velocity(0.0f, 0.0f, 0.0f)
 {
-    position.x = 0.0f;
-    position.y = 0.0f;
-    position.z = 0.0f;
-    orientation.x = 0.0f;
-    orientation.y = 0.0f;
-    orientation.z = 0.0f;
-    velocity.x = 0.0f;
-    velocity.y = 0.0f;
-    velocity.z = 0.0f;
     panLevel = 0.0f;
     directOcclusion = 0.0f;
     reverbOcclusion = 0.0f;
-    Math::Vector4f tmp;
-    tmp.x = 0.0f;
-    tmp.y = -1.0f;
-    tmp.z = 0.0f;
-    orientation.v = tmp.v;
+    orientation.v = Math::Vector4f(0.0f, -1.0f, 0.0f).v;
 }
 
 // From src/Audio/0x005BDE20_EclipsePrivate_CContent_LoadEvent.cpp
 // FUNCTION: 0x005BDE20
-bool EclipsePrivate::CContent::LoadEvent(const ECBase::ECString *name, bool flag, unsigned char wantsCallback)
+bool EclipsePrivate::CContent::LoadEvent(const ECBase::ECString *name, bool nonblocking, unsigned char wantsCallback)
 {
     eventPath = *name;
     return false;
@@ -147,7 +134,7 @@ int EclipsePrivate::CContent::GetParameterIndex(ECBase::ECString *)
 }
 
 // the exe folds this trivial body with bytes 33c0c3cccccc (0x004137B0)
-FMOD::Event * EclipsePrivate::CContent::GetEvent()
+FMOD::Event *EclipsePrivate::CContent::GetEvent()
 {
     return 0;
 }

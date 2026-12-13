@@ -79,7 +79,7 @@ void GraphicsStructures::Dependency::OnDetached()
 
 // From src/Core/0x00568D30_Math_Vector4f_AddHomogeneous.cpp
 // FUNCTION: 0x00568D30
-Math::Vector4f *Math::Vector4f::AddHomogeneous(const Vector4f *other)
+Math::Vector4f *Math::Vector4f::AddHomogeneous(const Float4 *other)
 {
     Math::Vector4f tmp(other->x, other->y, other->z, other->w);
     this->NormalizeW();
@@ -122,17 +122,16 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
     bool r = targetNode->EnsureTransformsUpdated();
     targetNode->GetWorldTranslation(&pos.x);
     targetNode->GetWorldRotation(&rot);
-    if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation, (float *)Math::Vector4f::UnitW()))
+    if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation.x, &Math::Vector4f::UnitW()->x))
     {
         __declspec(align(16)) Math::Float4 out;
         if (Math::VectorUA4f::NotEquals4(&rot.x, &Quaternion::UnitW()->x))
         {
-            pos.AddHomogeneous((const Math::Vector4f *)Quaternion::RotateVector4(
-                &out, &rot, reinterpret_cast<const Math::Float4 *>(offsetTranslation)));
+            pos.AddHomogeneous(Quaternion::RotateVector4(&out, &rot, &offsetTranslation));
         }
         else
         {
-            pos.AddHomogeneous((const Math::Vector4f *)&offsetTranslation);
+            pos.AddHomogeneous(&offsetTranslation);
         }
     }
     if (Math::VectorUA4f::NotEquals4(&offsetRotation.x, &Quaternion::UnitW()->x))

@@ -3,6 +3,7 @@
 
 #include "PCH/CorePCH.h"
 #include "Math/Vector3.h"
+#include "Math/VectorComponents.h"
 #include "Math/Vector3f.h"
 #include <math.h>
 #include "Math/Vector4f.h"
@@ -11,16 +12,16 @@
 #include "Quaternion.h"
 #include "Math/Math.h"
 
-inline void Multiply(volatile float &out, const volatile float &a, float b)
+static inline float LengthSquaredXYZ(const float xyz[3])
 {
-    out = a * b;
+    return xyz[0] * xyz[0] + xyz[1] * xyz[1] + xyz[2] * xyz[2];
 }
 
 // FUNCTION: 0x004EDE20 Vector3::UnitY
 // FUNCTION: 0x004EDE50
-template <class V> Math::Vector4f *__cdecl Vector3::NormalizedOrXAxis(Math::Vector4f *out, const V *v)
+template <class V> Math::Vector4f *__cdecl Vector3::NormalizedOrXAxis(Math::Vector4f *out, const V *input)
 {
-    float len2 = v->x * v->x + v->y * v->y + v->z * v->z;
+    float len2 = LengthSquaredXYZ(Math::VectorComponents(input));
     if (len2 <= 1e-06f)
     {
         const Vector3f *u = &Vector3f::UnitX();
@@ -33,16 +34,17 @@ template <class V> Math::Vector4f *__cdecl Vector3::NormalizedOrXAxis(Math::Vect
         float r;
         _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&len2)));
         float f = (3.0 - r * r * len2) * 0.5 * r;
-        float fy = f * v->y;
-        float fz;
-        Multiply(fz, v->z, f);
-        out->x = f * v->x;
+        const float *v = Math::VectorComponents(input);
+        float fy = f * v[1];
+        float fz = v[2] * f;
+        out->x = f * v[0];
         out->y = fy;
         out->z = fz;
     }
     return out;
 }
-template Math::Vector4f *Vector3::NormalizedOrXAxis(Math::Vector4f *, const Vector3 *);
+
+template Math::Vector4f *Vector3::NormalizedOrXAxis(Math::Vector4f *, const float *);
 template Math::Vector4f *Vector3::NormalizedOrXAxis(Math::Vector4f *, const Math::Vector4f *);
 
 static const float s_sineEaseTable[1001] = {
@@ -1065,7 +1067,7 @@ float __cdecl Math::SineEaseLookup(float t)
 }
 
 // FUNCTION: 0x004EDF80
-Quaternion Quaternion::FromTo(const Vector3 *from, const Vector3 *to)
+Quaternion Quaternion::FromTo(const float from[3], const float to[3])
 {
     static Vector3f s_cross;
     static Vector3f s_from;
@@ -1104,7 +1106,7 @@ Quaternion Quaternion::FromTo(const Vector3 *from, const Vector3 *to)
         return Quaternion(result.x, result.y, result.z, result.w);
     }
 
-    if (Vector3::Equals(from, Vector3::UnitY()))
+    if (Vector3::Equals(from, &Vector3::UnitY()->x))
         return Quaternion(0.0f, 0.0f, 1.0f, 0.0f);
     return Quaternion(0.0f, 1.0f, 0.0f, 0.0f);
 }

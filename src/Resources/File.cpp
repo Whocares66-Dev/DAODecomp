@@ -9,6 +9,7 @@
 #include "ECBase/ECString.h"
 #include "ECMemory/Pools.h"
 #include "Gff4/Field.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Gff4/Template.h"
 #include "Gff4/TypeWord.h"
 #include "Gff4/Block.h"
@@ -20,31 +21,6 @@
 #include "Map.h"
 
 template <> Gff4::Field ECBase::ECDynArray<Gff4::Field>::s_default = {0, 0, 0};
-
-// GFF4 primitive field type codes (low 16 bits of a type word).
-namespace
-{
-enum FieldTypeCode
-{
-    kFieldTypeUint8 = 0,
-    kFieldTypeSint8 = 1,
-    kFieldTypeUint16 = 2,
-    kFieldTypeSint16 = 3,
-    kFieldTypeUint32 = 4,
-    kFieldTypeSint32 = 5,
-    kFieldTypeUint64 = 6,
-    kFieldTypeSint64 = 7,
-    kFieldTypeFloat32 = 8,
-    kFieldTypeFloat64 = 9,
-    kFieldTypeVector3f = 10,
-    kFieldTypeVector4f = 12,
-    kFieldTypeQuaternionf = 13,
-    kFieldTypeString = 14,
-    kFieldTypeColor4f = 15,
-    kFieldTypeMatrix4x4f = 16,
-    kFieldTypeTlkString = 17
-};
-} // namespace
 
 extern const unsigned int DAT_00AF0F9C = 0xFFFFFFFFU;
 
@@ -117,31 +93,31 @@ unsigned int __cdecl GetPrimitiveSize(unsigned int type)
 {
     switch (type)
     {
-    case kFieldTypeUint8:
+    case Gff4::kFieldTypeUint8:
         return 1;
-    case kFieldTypeSint8:
+    case Gff4::kFieldTypeSint8:
         return 1;
-    case kFieldTypeUint16:
+    case Gff4::kFieldTypeUint16:
         return 2;
-    case kFieldTypeSint16:
+    case Gff4::kFieldTypeSint16:
         return 2;
-    case kFieldTypeUint64:
+    case Gff4::kFieldTypeUint64:
         return 8;
-    case kFieldTypeSint64:
+    case Gff4::kFieldTypeSint64:
         return 8;
-    case kFieldTypeFloat64:
+    case Gff4::kFieldTypeFloat64:
         return 8;
-    case kFieldTypeTlkString:
+    case Gff4::kFieldTypeTlkString:
         return 8;
-    case kFieldTypeVector3f:
+    case Gff4::kFieldTypeVector3f:
         return 0x10;
-    case kFieldTypeVector4f:
+    case Gff4::kFieldTypeVector4f:
         return 0x10;
-    case kFieldTypeQuaternionf:
+    case Gff4::kFieldTypeQuaternionf:
         return 0x10;
-    case kFieldTypeColor4f:
+    case Gff4::kFieldTypeColor4f:
         return 0x10;
-    case kFieldTypeMatrix4x4f:
+    case Gff4::kFieldTypeMatrix4x4f:
         return 0x40;
     default:
         return 4;
@@ -153,41 +129,41 @@ unsigned int __cdecl GetPrimitiveAlignment(unsigned int type)
 {
     switch (type)
     {
-    case kFieldTypeUint8:
+    case Gff4::kFieldTypeUint8:
         return 1;
-    case kFieldTypeSint8:
+    case Gff4::kFieldTypeSint8:
         return 1;
-    case kFieldTypeUint16:
+    case Gff4::kFieldTypeUint16:
         return 2;
-    case kFieldTypeSint16:
+    case Gff4::kFieldTypeSint16:
         return 2;
-    case kFieldTypeUint32:
+    case Gff4::kFieldTypeUint32:
         return 4;
-    case kFieldTypeSint32:
+    case Gff4::kFieldTypeSint32:
         return 4;
-    case kFieldTypeUint64:
+    case Gff4::kFieldTypeUint64:
         return 8;
-    case kFieldTypeSint64:
+    case Gff4::kFieldTypeSint64:
         return 8;
-    case kFieldTypeFloat32:
+    case Gff4::kFieldTypeFloat32:
         return 4;
-    case kFieldTypeFloat64:
+    case Gff4::kFieldTypeFloat64:
         return 8;
-    case kFieldTypeVector3f:
+    case Gff4::kFieldTypeVector3f:
         return 16;
     case 11:
         return 4;
-    case kFieldTypeVector4f:
+    case Gff4::kFieldTypeVector4f:
         return 16;
-    case kFieldTypeQuaternionf:
+    case Gff4::kFieldTypeQuaternionf:
         return 16;
-    case kFieldTypeString:
+    case Gff4::kFieldTypeString:
         return 4;
-    case kFieldTypeColor4f:
+    case Gff4::kFieldTypeColor4f:
         return 16;
-    case kFieldTypeMatrix4x4f:
+    case Gff4::kFieldTypeMatrix4x4f:
         return 16;
-    case kFieldTypeTlkString:
+    case Gff4::kFieldTypeTlkString:
         return 4;
     }
     return 4;
@@ -283,7 +259,7 @@ void Gff4::FileHeader::SetPlatform(int value)
 }
 
 // FUNCTION: 0x004D9840
-template <> inline __declspec(noinline) void Map<unsigned int, Gff4::Block *>::Begin(Iterator &first) const
+template <> inline __declspec(noinline) void Map<unsigned int, Gff4::Block *>::Begin(Iterator &first)
 {
     if (entries.size() == 0)
     {
@@ -291,7 +267,7 @@ template <> inline __declspec(noinline) void Map<unsigned int, Gff4::Block *>::B
     }
     else
     {
-        first.it = const_cast<Tree &>(entries).begin();
+        first.it = entries.begin();
         first.valid = true;
     }
 }
@@ -666,7 +642,7 @@ inline __declspec(noinline) bool Gff4::File::GetTypeLayout(File *file, TypeWord 
     unsigned int align = 0;
     unsigned int base = pad;
     unsigned int size;
-    if (typeWord.value != kFieldTypeString && !TypeFlag(typeWord, ListBit))
+    if (typeWord.value != Gff4::kFieldTypeString && !TypeFlag(typeWord, ListBit))
     {
         size = file->GetTypeSize(typeWord);
         align = file->GetTypeAlignment(typeWord);
@@ -675,7 +651,7 @@ inline __declspec(noinline) bool Gff4::File::GetTypeLayout(File *file, TypeWord 
     {
         unsigned int elementSize = 0;
         base = 4;
-        if (typeWord.value == kFieldTypeString)
+        if (typeWord.value == Gff4::kFieldTypeString)
         {
             elementSize = 2;
             align = 2;
@@ -725,7 +701,7 @@ Gff4::Block *Gff4::File::NewBlock(File *ctx, TypeWord typeWord, unsigned int cou
     memset(buffer, 0xff, total);
 
     Block *block = new Block(this, typeWord, blockData, size, buffer);
-    if (TypeFlag(typeWord, ListBit) || typeWord.value == kFieldTypeString)
+    if (TypeFlag(typeWord, ListBit) || typeWord.value == Gff4::kFieldTypeString)
     {
         memcpy(blockData, &count, sizeof(count));
         blockData += 4;
@@ -833,7 +809,7 @@ bool Gff4::File::WriteBlock(Block *block, unsigned int offset, unsigned char *de
             if (child)
             {
                 unsigned int key = children->Key(cursor);
-                unsigned int childOffset = block->ReadUint32Checked(key, TypeWord(kFieldTypeUint32));
+                unsigned int childOffset = block->ReadUint32Checked(key, TypeWord(Gff4::kFieldTypeUint32));
                 if (!WriteBlock(child, childOffset, dest, capacity))
                     return false;
             }
@@ -850,9 +826,9 @@ bool Gff4::File::AssignBlockOffsets(Block *block, unsigned int *outStart, unsign
         unsigned int base = *outEnd;
         unsigned int typeWord = block->typeWord;
         unsigned int count = 0;
-        if (typeWord == kFieldTypeString || TypeFlag(typeWord, ListBit))
+        if (typeWord == Gff4::kFieldTypeString || TypeFlag(typeWord, ListBit))
         {
-            count = block->ReadUint32Checked(0, TypeWord(kFieldTypeUint32));
+            count = block->ReadUint32Checked(0, TypeWord(Gff4::kFieldTypeUint32));
         }
 
         unsigned int size = 0;
@@ -910,15 +886,15 @@ bool Gff4::File::IsBlockSizeValid(Block *block)
 {
     unsigned int typeWord = block->typeWord;
     unsigned int expectedSize;
-    if (typeWord == kFieldTypeString)
+    if (typeWord == Gff4::kFieldTypeString)
     {
-        expectedSize = block->ReadUint32Checked(0, TypeWord(kFieldTypeUint32)) * 2 + 4;
+        expectedSize = block->ReadUint32Checked(0, TypeWord(Gff4::kFieldTypeUint32)) * 2 + 4;
         GetTypeAlignmentFwd(TypeWord(typeWord));
     }
     else if (TypeFlag(typeWord, ListBit))
     {
         typeWord &= 0x7fffffff;
-        unsigned int count = block->ReadUint32Checked(0, TypeWord(kFieldTypeUint32));
+        unsigned int count = block->ReadUint32Checked(0, TypeWord(Gff4::kFieldTypeUint32));
         expectedSize = GetTypeSizeFwd(TypeWord(typeWord)) * count + 4;
         GetTypeAlignmentFwd(TypeWord(typeWord));
     }
@@ -965,7 +941,7 @@ unsigned int Gff4::BlockRef::GetListCount()
     Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
-        return child->ReadUint32Checked(0, TypeWord(kFieldTypeUint32));
+        return child->ReadUint32Checked(0, TypeWord(Gff4::kFieldTypeUint32));
     }
     return 0;
 }
@@ -989,7 +965,7 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructListElement(BlockRef *out, unsigned int
 // FUNCTION: 0x004DB360
 Gff4::TypeWord Gff4::GenericBlockRef::GetTypeWord()
 {
-    return TypeWord(block->ReadUint32Checked(offset, TypeWord(kFieldTypeUint32)));
+    return TypeWord(block->ReadUint32Checked(offset, TypeWord(Gff4::kFieldTypeUint32)));
 }
 
 // FUNCTION: 0x004DB380 std::_Find<Gff4::Template *,Gff4::Template>
@@ -1334,7 +1310,7 @@ bool Gff4::File::ConvertToType(Block *block, File *sourceFile, TypeWord target, 
         unsigned int count = 0;
         bool isList = TypeFlag(source, ListBit);
         if (isList)
-            count = block->ReadUint32Checked(0, TypeWord(kFieldTypeUint32));
+            count = block->ReadUint32Checked(0, TypeWord(Gff4::kFieldTypeUint32));
         // VC8 reloads the stored count for the layout calculation.
         unsigned int size = 0, padded = 0, align = 0;
         GetTypeLayout(targetFile, target, count, 0, &size, &padded, &align);
@@ -1581,7 +1557,7 @@ bool Gff4::File::ReadBlockFromImage(const char *source, unsigned int limit, unsi
     {
         unsigned int count = 0;
         Gff4::Block *block = 0;
-        if (tw.value == kFieldTypeString || TypeFlag(tw, ListBit))
+        if (tw.value == Gff4::kFieldTypeString || TypeFlag(tw, ListBit))
         {
             memcpy(&count, image + pos, sizeof(count));
         }
@@ -1681,7 +1657,7 @@ bool Gff4::RootedFile::Load(const void *volatile image, unsigned int size)
 bool Gff4::File::ReadValueFromImage(const char *image, unsigned size, Block *block, unsigned base, TypeWord typeWord)
 {
     if (TypeFlag(typeWord, ListBit) || IsGenericValue(typeWord) || TypeFlag(typeWord, ReferenceBit) ||
-        typeWord.value == kFieldTypeString)
+        typeWord.value == Gff4::kFieldTypeString)
     {
         unsigned offset = base;
         TypeWord type = typeWord;
@@ -1696,12 +1672,12 @@ bool Gff4::File::ReadValueFromImage(const char *image, unsigned size, Block *blo
             {
                 type = typeWord.value & 0xdfffffff;
             }
-            else if (typeWord.value != kFieldTypeString)
+            else if (typeWord.value != Gff4::kFieldTypeString)
             {
                 return false;
             }
         }
-        unsigned imageOffset = block->ReadUint32Checked(offset, kFieldTypeUint32);
+        unsigned imageOffset = block->ReadUint32Checked(offset, Gff4::kFieldTypeUint32);
         if (imageOffset != 0xffffffff)
         {
             Block *child = 0;
@@ -1709,14 +1685,14 @@ bool Gff4::File::ReadValueFromImage(const char *image, unsigned size, Block *blo
                 return false;
         }
     }
-    else if (typeWord.value == kFieldTypeTlkString)
+    else if (typeWord.value == Gff4::kFieldTypeTlkString)
     {
         unsigned offset = base + 4;
-        unsigned imageOffset = block->ReadUint32Checked(offset, kFieldTypeTlkString);
+        unsigned imageOffset = block->ReadUint32Checked(offset, Gff4::kFieldTypeTlkString);
         if (imageOffset != 0 && imageOffset != 0xffffffff)
         {
             Block *child = 0;
-            if (!ReadBlockFromImage(image, size, imageOffset, kFieldTypeString, &child) ||
+            if (!ReadBlockFromImage(image, size, imageOffset, Gff4::kFieldTypeString, &child) ||
                 !block->SetChild(offset, child))
                 return false;
         }
@@ -1774,7 +1750,7 @@ bool Gff4::BlockRef::RemoveListElement(unsigned int index)
     Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
-        unsigned int count = child->ReadUint32Checked(0, TypeWord(kFieldTypeUint32));
+        unsigned int count = child->ReadUint32Checked(0, TypeWord(Gff4::kFieldTypeUint32));
         if (index < count)
         {
             unsigned int elemSize = child->file->GetTypeSizeFwd(ElementType(offset));

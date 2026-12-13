@@ -44,7 +44,7 @@ unsigned int GraphicsStructures::CrustHookMap::GetNodeCount(unsigned int hookId)
 bool GraphicsStructures::CrustHookMap::HasSameNodeCounts(const CrustHookMap &otherMap) const
 {
     bool same = true;
-    Hooks::Iterator i;
+    Hooks::ConstIterator i;
     Hooks::Tree::const_iterator first, second;
     for (hooks.Begin(i); i.valid; hooks.Next(i))
     {
@@ -69,17 +69,9 @@ bool GraphicsStructures::CrustHookMap::AttachObject(Object *childObject)
     if (!HasSameNodeCounts(*otherMap))
         return false;
     followedObject = childObject;
-    unsigned int hookCount = hooks.entries.size();
-    Hooks::Iterator i;
+    Hooks::ConstIterator i;
     Hooks::Tree::const_iterator first, second;
-    if (hookCount)
-    {
-        i.it = hooks.entries.begin();
-        i.valid = true;
-    }
-    else
-        i.valid = false;
-    for (; i.valid; hooks.Next(i))
+    for (hooks.Begin(i); i.valid; hooks.Next(i))
     {
         unsigned int key = hooks.Key(i);
         NodeList *otherNodes = FindOrDefault(otherMap->hooks, key, first);

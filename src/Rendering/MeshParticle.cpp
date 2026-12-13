@@ -19,12 +19,6 @@ inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
     return a.y * b.y + a.x * b.x + a.z * b.z;
 }
 
-// The rotation routines read the first three lanes of an aligned vector.
-static inline const Vector3 *AsVector3(const __m128 &v)
-{
-    return reinterpret_cast<const Vector3 *>(&v);
-}
-
 static inline __m128 AddVectors(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     const __m128 left = _mm_load_ps(&a.x);
@@ -44,12 +38,6 @@ static inline float VectorLength(const Math::Vector4f &v)
     double x = v.x;
     double z = v.z;
     return sqrtf(float(x * x + y * y + z * z));
-}
-
-static inline const __m128 &RotateParticleVector(Math::Vector4f &out, const Quaternion &rotation,
-                                                 const Math::Vector4f &vector)
-{
-    return Quaternion::RotateVector(&out, &rotation, AsVector3(vector.v))->v;
 }
 
 static inline Math::Vector4f ScaleXYZVal(const Math::Vector4f &v, float scale)
@@ -89,11 +77,11 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
     if (emitter->inheritsMotion && DAT_00AFDD34 < dt)
     {
         offset.v = _mm_sub_ps(position.v, emitter->previousInheritPosition.v);
-        position.v = RotateParticleVector(midpoint, emitter->previousInheritRotationConjugate, offset);
-        position.v =
-            _mm_add_ps(emitter->inheritPosition.v, RotateParticleVector(offset, emitter->inheritRotation, position));
-        velocity.v = RotateParticleVector(offset, emitter->previousInheritRotationConjugate, velocity);
-        velocity.v = RotateParticleVector(offset, emitter->inheritRotation, velocity);
+        position.v = Quaternion::RotateVector(&midpoint, &emitter->previousInheritRotationConjugate, &offset)->v;
+        position.v = _mm_add_ps(emitter->inheritPosition.v,
+                                Quaternion::RotateVector(&offset, &emitter->inheritRotation, &position)->v);
+        velocity.v = Quaternion::RotateVector(&offset, &emitter->previousInheritRotationConjugate, &velocity)->v;
+        velocity.v = Quaternion::RotateVector(&offset, &emitter->inheritRotation, &velocity)->v;
     }
 
     {
@@ -171,7 +159,7 @@ void GraphicsStructures::MeshParticle::InitRoll(const EmitterUpdateContext *, co
                                                 float base, float range, const Quaternion *emitterRotation)
 {
     Math::Vector4f rotated;
-    const Math::Vector4f axis(RotateParticleVector(rotated, *emitterRotation, params->defaultTangent));
+    const Math::Vector4f axis(Quaternion::RotateVector(&rotated, emitterRotation, &params->defaultTangent)->v);
     MeshParticleRandomSeed = NextParticleSeed(MeshParticleRandomSeed);
     float t = SignedSpread(MeshParticleRandomSeed);
     spinAxis.v = axis.v;
@@ -184,25 +172,25 @@ void GraphicsStructures::MeshParticle::GetOrientation(Quaternion *outQuat, const
     float len2 = Dot(velocity, velocity);
     if (len2 > 0.0f)
     {
-        *outQuat = Quaternion::FromTo(AsVector3(direction->v), AsVector3(velocity.v));
+        *outQuat = Quaternion::FromTo(&direction->x, &velocity.x);
     }
     else
     {
-        *outQuat = Quaternion::FromTo(AsVector3(Vector3f::UnitZ().simd), AsVector3(direction->v));
+        *outQuat = Quaternion::FromTo(&Vector3f::UnitZ().x, &direction->x);
     }
     Quaternion result;
     *outQuat = *Quaternion::Multiply(&result, *outQuat, *Quaternion().FromAxisAngle(&spinAxis.x, spinAngle));
 }
 
-// The component pointers preserve the x87 operand load order.
-static inline Math::Vector4f FirstSpreadAxis(const Math::Vector4f &direction, const Math::Vector4f &velocity,
-                                             const float *directionZ, const float *velocityY, const float *velocityZ)
+// Passing the x components by reference preserves the x87 load order for the first cross product.
+static inline Math::Vector4f FirstSpreadAxis(const Vector3f &direction, const Math::Vector4f &velocity,
+                                             const float &velocityX, const float &directionX)
 {
-    Math::Vector4f axis;
-    axis.x = direction.y * velocity.z - direction.z * velocity.y;
-    axis.y = velocityY[-1] * directionZ[0] - velocityY[1] * directionZ[-2];
-    axis.z = velocityZ[-1] * directionZ[-2] - velocityZ[-2] * direction.y;
-    return Math::Vector4f(axis.v);
+    Math::Vector4f cross;
+    cross.x = direction.y * velocity.z - direction.z * velocity.y;
+    cross.y = velocityX * direction.z - velocity.z * directionX;
+    cross.z = velocity.y * direction.x - velocityX * direction.y;
+    return Math::Vector4f(cross.v);
 }
 
 static inline Math::Vector4f CrossSpreadAxis(const Math::Vector4f &velocity, const Math::Vector4f &axis)
@@ -230,9 +218,7 @@ void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParamete
         Math::Vector4f firstAxis;
         Math::Vector4f secondAxis;
         Math::Vector4f rotated;
-        firstAxis.v = FirstSpreadAxis(emitter->vectors[1], speed, &emitter->vectors[1].v.m128_f32[2],
-                                      &speed.v.m128_f32[1], &speed.v.m128_f32[2])
-                          .v;
+        firstAxis.v = FirstSpreadAxis(emitter->cameraForward, velocity, velocity.x, emitter->cameraForward.x).v;
         secondAxis.v = CrossSpreadAxis(speed, firstAxis).v;
 
         if (parameters->movementSpreadX != 0.0f)

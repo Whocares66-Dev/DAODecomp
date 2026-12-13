@@ -48,8 +48,8 @@ class GroupedInputMappings : public SmartData::SmartObject
     {
       public:
         virtual ~GroupedInputs(); // slot 4, 0x008940B0
-        GroupedInputs(const ECBase::ECString &p, LocString *text, bool valid,
-                      bool hidden);                            // 0x00894140
+        GroupedInputs(const ECBase::ECString &p, const LocString &text, bool valid,
+                      bool hidden);                                                          // 0x00894140
         void AddInputBindingEntries(const unsigned int *index0, const unsigned int *index1); // 0x008944E0
         void AddMapperEntries(const unsigned int *first,
                               const unsigned int *second); // 0x00894490

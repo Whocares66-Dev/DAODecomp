@@ -63,14 +63,6 @@ inline BindingTextEntry::~BindingTextEntry()
         delete prototype;
     }
 }
-
-// The message headers do not agree yet on Create's return type (void* in most,
-// Message* or the class itself in others); the cast takes any of them and
-// generates no code.
-template <class T> inline MessageCreator CreatorOf()
-{
-    return reinterpret_cast<MessageCreator>(&T::Create);
-}
 } // namespace Messages
 
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> MessageFactoryEntries;
@@ -113,13 +105,12 @@ void RegisterMessageName(int typeId, const ECBase::ECString &name);
 
 template <class T> void MessageFactoryRegistry::RegisterText(const ECBase::ECString &name)
 {
-    entries[Crc32Wide(name.c_str(), (int)name.length())] =
-        Messages::MessageFactoryEntry(Messages::CreatorOf<T>(), name);
+    entries[Crc32Wide(name.c_str(), (int)name.length())] = Messages::MessageFactoryEntry(&T::Create, name);
 }
 
 template <class T> void Messages::BindingTextRegistry::RegisterBindingText(const ECBase::ECString &name)
 {
-    entries[Crc32Wide(name.c_str(), (int)name.length())] = BindingTextEntry(CreatorOf<T>(), name);
+    entries[Crc32Wide(name.c_str(), (int)name.length())] = BindingTextEntry(&T::Create, name);
 }
 
 // A message type's factory registered under its text name.

@@ -39,7 +39,7 @@ class SaveLoadProxy : public SmartData::SmartObject
 {
   public:
     // One row of a std::vector (stride 0x50: _Copy_opt 0x006CB5D0 `add esi,
-    // 0x50`, allocate 0x006CB570 n*5*16): two ECStrings and four scalars. No
+    // 0x50`, allocate 0x006CB570 n*5*16): two ECStrings, a slot, a kind and a file time. No
     // virtual functions. Copy/assignment copies +0x1C, +0x20, +0x28, +0x2C and
     // never reads +0x24 or +0x4C..+0x50, so nothing is known of them beyond the
     // size.
@@ -50,11 +50,11 @@ class SaveLoadProxy : public SmartData::SmartObject
         ~SaveEntry();                      // 0x006CB3D0, plain ret
         SaveEntry(const SaveEntry &other); // 0x006CB4F0, ret 4
 
-        ECBase::ECString first;     // +0x00
-        unsigned int slot;          // +0x1C
-        unsigned int kind;          // +0x20
-        unsigned __int64 timestamp; // +0x28, passed as one file time to AddHero
-        ECBase::ECString second;    // +0x30
+        ECBase::ECString characterFolder; // +0x00
+        unsigned int slot;                // +0x1C
+        unsigned int kind;                // +0x20
+        unsigned __int64 timestamp;       // +0x28, passed as one file time to AddHero
+        ECBase::ECString savePath;        // +0x30
     };
     SaveLoadProxy();                           // 0x006D2230
     SaveLoadProxy(const SaveLoadProxy &other); // 0x006D0530
@@ -68,16 +68,16 @@ class SaveLoadProxy : public SmartData::SmartObject
     static bool CanSaveOrLoad();         // 0x006CB740
     // SaveGame::Read 0x00645650: ecx = g_clientExoApp->saveLoadProxy, ret 4;
     // the body reads g_ClientOptions, not this.
-    void SetLastPlayedGame(const ECBase::ECString &path);       // 0x006CB8D0
-    bool CanOpenForRead(ECBase::ECString *path);                // 0x006CB910
-    unsigned char KeyFrameTimer(float dt);          // 0x006CB330
-    void PublishSavingEnabled();                    // 0x006CB6F0
-    void SetFlag_0x170(bool value);                 // 0x006CBA90
-    void SetMode(int value);                        // 0x006D1A50
-    void ResetForPregame();                         // 0x006D0720
-    void ChooseHero();                              // 0x006CBF10
-    void ChooseHeroAndRefreshSaves();               // 0x006D15D0
-    void ClearHeroList();                           // 0x006CE9D0
+    void SetLastPlayedGame(const ECBase::ECString &path); // 0x006CB8D0
+    bool CanOpenForRead(ECBase::ECString *path);          // 0x006CB910
+    unsigned char KeyFrameTimer(float dt);                // 0x006CB330
+    void PublishSavingEnabled();                          // 0x006CB6F0
+    void SetFlag_0x170(bool value);                       // 0x006CBA90
+    void SetMode(int value);                              // 0x006D1A50
+    void ResetForPregame();                               // 0x006D0720
+    void ChooseHero();                                    // 0x006CBF10
+    void ChooseHeroAndRefreshSaves();                     // 0x006D15D0
+    void ClearHeroList();                                 // 0x006CE9D0
     void AddHero(const ECBase::ECString &name, __int64 time, Gff4::StructReader reader, int slot,
                  int kind);                                              // 0x006CEA00
     void GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &folders); // 0x006CEFF0
@@ -89,7 +89,7 @@ class SaveLoadProxy : public SmartData::SmartObject
                          Gff4::StructReader meta,
                          const ECBase::ECString &screenshotPath); // 0x006CF550
     bool ImportHeroFromSave(unsigned int heroIndex, unsigned int saveIndex, bool appearanceOnly,
-                            bool refreshSaves);                   // 0x006D1850
+                            bool refreshSaves);                               // 0x006D1850
     void ReadMetaAreaName(Gff4::StructReader reader, ECBase::ECString *dest); // 0x006CC130
     void ReadMetaBackground(Gff4::StructReader reader, LocString *dest);      // 0x006CC6A0
     void ReadMetaGender(Gff4::StructReader reader, LocString *dest);          // 0x006CC570
@@ -100,7 +100,7 @@ class SaveLoadProxy : public SmartData::SmartObject
     void ReadMetaSaveName(Gff4::StructReader reader, ECBase::ECString *dest);   // 0x006CC1D0
     void ReadMetaStoryText(Gff4::StructReader reader, ECBase::ECString *dest);  // 0x006CC270
     void ReadMetaTimePlayed(Gff4::StructReader reader, ECBase::ECString *dest); // 0x006CC040
-    bool FindResumePath(ECBase::ECString *outPath);                 // 0x006CC8C0
+    bool FindResumePath(ECBase::ECString *outPath);                             // 0x006CC8C0
     void FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, long *outSlot, int *outKind,
                               unsigned __int64 *bestTime,
                               ECBase::ECString *outPath); // 0x006CDE50

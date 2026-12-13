@@ -116,7 +116,7 @@ class IGUISystem : public SmartData::SmartObject
     virtual void UncacheScene(int id)
     {
     } // slot 21
-    virtual void InvokeOnScene(int sceneId, ECBase::ECString *function, ECBase::ECString *argument)
+    virtual void InvokeOnScene(int sceneId, const ECBase::ECString &function, const ECBase::ECString &argument)
     {
     } // slot 22
     virtual void DisplayStatusMessage(ECBase::ECString *text, unsigned int colour)

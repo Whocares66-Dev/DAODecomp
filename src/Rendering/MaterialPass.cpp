@@ -41,11 +41,6 @@ ECBase::ECDynArray<char *> Graphics::MaterialPass::s_parameterPoolFullBlocks;
 
 // FUNCTION: 0x00ACF250 `dynamic initializer for 'ECBase::ECDynArray<Graphics::ParamRange>::s_default''
 
-namespace Renderer
-{
-FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
-} // namespace Renderer
-
 extern unsigned int g_materialApplyGeneration;
 
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
@@ -55,12 +50,12 @@ template __declspec(noinline) bool std::vector<char *>::empty() const;
 typedef ECBase::ECDynArray<Renderer::FrameBufferStage *> StageArray;
 
 // The vector's size and checked start as the exe's inline code computes them.
-static __forceinline unsigned StageCount(StageArray &v)
+static inline unsigned StageCount(StageArray &v)
 {
     return v.RawFirst() == 0 ? 0 : v.RawLast() - v.RawFirst();
 }
 
-static __forceinline Renderer::FrameBufferStage **StageData(StageArray &v, unsigned i)
+static inline Renderer::FrameBufferStage **StageData(StageArray &v, unsigned i)
 {
     Renderer::FrameBufferStage **begin = v.RawFirst();
     if (begin != 0 && i < StageCount(v))
@@ -872,7 +867,7 @@ void Graphics::MaterialPass::ResolveParameters()
         else if (artType == 8)
         {
             MaterialArtEffectTexture *effParam = static_cast<MaterialArtEffectTexture *>(artParam);
-            Renderer::FrameBufferEffect *effect = Renderer::FindFrameBufferEffect(&effParam->effectName);
+            Renderer::FrameBufferEffect *effect = Renderer::FindFrameBufferEffect(effParam->effectName);
             if (effect == 0)
             {
                 continue;
@@ -1191,8 +1186,7 @@ void Graphics::MaterialPass::LoadStateBlock(const ECBase::ECString &name)
     if (state.target == 0)
     {
         static Graphics::MaterialStateManager *s_stateManager = Graphics::MaterialStateManager::Get();
-        Multithreading::SynchSafePointer<Graphics::MaterialState> local =
-            s_stateManager->FindOrLoad(const_cast<ECBase::ECString *>(&name));
+        Multithreading::SynchSafePointer<Graphics::MaterialState> local = s_stateManager->FindOrLoad(&name);
         if (local.target != 0)
         {
             Graphics::MaterialState *st = local.Get();

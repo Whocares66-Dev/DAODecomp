@@ -22,19 +22,6 @@ class MovementAnimController
     virtual ~MovementAnimController();
     struct Data
     {
-        struct InputVector : public Vector3
-        {
-            float w;
-            // Only Data's constructor calls it. Stand-in: with plain x and y stores VC8 schedules
-            // MovementAnimController's vftable store after the first loads (0x00A69EC0, 7..12 bytes).
-            void Set(float x_, float y_, float z_)
-            {
-                volatile InputVector &v = *this;
-                v.x = x_;
-                v.y = y_;
-                z = z_;
-            }
-        };
         AnimBase *animBase;
         LeanController *lean;
         InclineController *incline;
@@ -69,20 +56,16 @@ class MovementAnimController
         bool locked;
         bool strafing;
         bool active;
-        char pad1[0x80 - 0x71];
-        InputVector previousInput[5];
-        float previousRemainingDistance;
-        float previousSpeed;
-        float previousTargetSpeed;
-        int previousState;
-        InputVector input[5];
-        float remainingDistance;
-        float speed;
-        float targetSpeed;
-        int state;
+        MovementInput previousInput; // +0x80
+        MovementInput input;         // +0xE0
 
-        // The speed arrays are filled by Speeds' loops and the input vectors by Set: each its own store group, so VC8
-        // keeps the member stores in this order (direct member stores alone are interleaved by the scheduler).
+        static Math::Vector4f &ClearXY(Math::Vector4f &v)
+        {
+            v.x = 0.0f;
+            v.y = 0.0f;
+            return v;
+        }
+
         __forceinline Data(AnimBase *p) : animBase(p), lean(0), incline(0), appearanceRow(0)
         {
             moveFlags = 0;
@@ -101,24 +84,24 @@ class MovementAnimController
             appliedPlayRate = 0.0f;
             strafing = false;
             active = false;
-            previousInput[0].Set(0.0f, 0.0f, 0.0f);
-            previousInput[1].Set(0.0f, 0.0f, 0.0f);
-            previousInput[2].Set(0.0f, 0.0f, 0.0f);
-            previousInput[3].Set(0.0f, 0.0f, 0.0f);
-            previousInput[4].Set(0.0f, 0.0f, 1.0f);
-            previousState = 0;
-            previousRemainingDistance = 0.0f;
-            previousSpeed = 0.0f;
-            previousTargetSpeed = 0.0f;
-            input[0].Set(0.0f, 0.0f, 0.0f);
-            input[1].Set(0.0f, 0.0f, 0.0f);
-            input[2].Set(0.0f, 0.0f, 0.0f);
-            input[3].Set(0.0f, 0.0f, 0.0f);
-            input[4].Set(0.0f, 0.0f, 1.0f);
-            state = 0;
-            remainingDistance = 0.0f;
-            speed = 0.0f;
-            targetSpeed = 0.0f;
+            ClearXY(previousInput.position).z = 0.0f;
+            ClearXY(previousInput.movementDirection).z = 0.0f;
+            ClearXY(previousInput.desiredFacing).z = 0.0f;
+            ClearXY(previousInput.facing).z = 0.0f;
+            ClearXY(previousInput.groundNormal).z = 1.0f;
+            previousInput.state = 0;
+            previousInput.remainingDistance = 0.0f;
+            previousInput.speed = 0.0f;
+            previousInput.targetSpeed = 0.0f;
+            ClearXY(input.position).z = 0.0f;
+            ClearXY(input.movementDirection).z = 0.0f;
+            ClearXY(input.desiredFacing).z = 0.0f;
+            ClearXY(input.facing).z = 0.0f;
+            ClearXY(input.groundNormal).z = 1.0f;
+            input.state = 0;
+            input.remainingDistance = 0.0f;
+            input.speed = 0.0f;
+            input.targetSpeed = 0.0f;
         }
     };
 
@@ -127,12 +110,10 @@ class MovementAnimController
         MOVEMENT_ANIM_NONE = 0
     };
 
-    char pad04[0xc];
     Data data;
     ECBase::ECString movementTreeName;
     ECBase::ECString combatTreeName;
     ECBase::ECString *currentTreeName;
-    char pad17C[4];
     static ECBase::ECDynArray<ECBase::ECString> s_leafNamesCombat, s_leafNamesNonCombat;
     // animation ids OnAnimEvent tests an event against (0x00C4C89C, 0x00C4C8AC)
     static ECBase::ECDynArray<MovementAnimId> s_runAnimIds, s_walkAnimIds;
@@ -143,7 +124,7 @@ class MovementAnimController
         s_nameRunForward;
     static ECBase::ECString s_nameWalkForwardLeft, s_nameWalkForwardRight, s_nameWalkBackwardLeft,
         s_nameWalkBackwardRight;
-    MovementAnimController(AnimBase *);
+    MovementAnimController(AnimBase *animBase);
     bool IsBackward() const
     {
         return ((data.moveFlags >> 1) & 1) != 0;
@@ -159,7 +140,7 @@ class MovementAnimController
     void StopLeafClips();
     void StartLeafClips(unsigned int offset);
     float ComputeRunBlend(float speed);
-    int GetTransitionClipId(char param_1);
+    int GetTransitionClipId(char forceNextStop);
     void SetRunLeanWeights(float leanValue, float blend);
     bool IsRunSpeed(float speed) const;
     void SetState(int state);
@@ -169,10 +150,10 @@ class MovementAnimController
     void ApplyModeWeights();
     unsigned int ComputeMoveFlags(int dt);
     void ClearTransition();
-    void PlayTransition(unsigned int param_1, float param_2);
+    void PlayTransition(unsigned int clipId, float speed);
     void ComputeMotionClass();
     void OnEnterMotionMode(int oldMode, unsigned int offset);
-    float ComputeRunLean(int dtMs, void *heading, float speed);
+    float ComputeRunLean(int dtMs, const Math::Vector4f *heading, float speed);
     float ComputePlayRate(float speed);
     void EnterIdle();
     float StopTriggerGuard();
@@ -180,12 +161,12 @@ class MovementAnimController
     void EnterStart();
     void EnterTurnInPlace();
     void SetInput(const MovementInput *in);
-    void LoadAppearance(unsigned short param, char param2);
+    void LoadAppearance(unsigned short appearanceRow, char gender);
     void UpdatePlayRate();
     void OnEnterIdleMode(int oldMode);
-    void OnEnterStartMode(int param);
-    void OnEnterStopMode(int param);
-    void OnEnterTurnMode(int mode);
+    void OnEnterStartMode(int oldMode);
+    void OnEnterStopMode(int oldMode);
+    void OnEnterTurnMode(int oldMode);
     void UpdateMotionWeights(int dt);
     void UpdateStrafeWeights(int dt);
     void SetMode(int mode, unsigned int offset);

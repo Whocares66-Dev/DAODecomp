@@ -12,7 +12,7 @@
 
 using Math::Plane;
 
-template <class T> static __forceinline float Dot(const Math::Vector4f &a, const T &b)
+template <class T> static inline float Dot(const Math::Vector4f &a, const T &b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }

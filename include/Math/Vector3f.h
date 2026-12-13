@@ -14,6 +14,7 @@
 
 #include <xmmintrin.h>
 #include "Math/Vector3.h"
+#include "Math/Vector4f.h"
 #include <math.h>
 
 namespace Math
@@ -26,7 +27,16 @@ struct __declspec(align(16)) Vector3f
     union {
         struct
         {
+            Vector3 xyz;
+        };
+        struct
+        {
             float x, y, z;
+        };
+        struct
+        {
+            // GetVector callers pass the aligned slot directly to CreateVisual and SetVector.
+            Math::Vector4f xyzw;
         };
         __m128 simd;
     };
@@ -123,6 +133,14 @@ struct __declspec(align(16)) Vector3f
     // the 16-byte element accessor 0x005728B0).
     Vector3f *FromVector4Homogeneous(const Math::VectorUA4f *v); // 0x004D45A0
 };
+
+// GOG stores XYZ at 0x00C30260, with the initialization guard at +0x10.
+// The sprite and age map code load the full 16-byte vector.
+inline Vector3f *Vector3::UnitY()
+{
+    static Vector3f s_vector(0.0f, 1.0f, 0.0f);
+    return &s_vector;
+}
 
 inline Vector3f Vector3::Normalized(const Vector3f &v)
 {

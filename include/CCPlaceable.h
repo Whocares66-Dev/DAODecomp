@@ -61,44 +61,44 @@ class CCPlaceable : public CCObject, public ItemPossessor
                            unsigned int flags); // slot 23, 0x00750370
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out,
                                            const Math::Vector4f *from); // slot 29, 0x0074D580
-    virtual void SetFacingAngle(float angle);           // slot 30, 0x0074BB10
+    virtual void SetFacingAngle(float angle);                           // slot 30, 0x0074BB10
     virtual void OnPositionChanged(const Math::Vector4f *position,
                                    int flag); // slot 31, 0x0074BB70
     virtual bool InMeleeReach(CCCreature *other,
-                              Math::Vector4f *position); // slot 33, 0x0074D0A0
-    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct);        // slot 34, 0x0074FE30
-    virtual bool ShouldShowInteractiveEffect();          // slot 37, 0x0074E940
+                              Math::Vector4f *position);    // slot 33, 0x0074D0A0
+    virtual int LoadFromStruct(Gff4::BlockRef *saveStruct); // slot 34, 0x0074FE30
+    virtual bool ShouldShowInteractiveEffect();             // slot 37, 0x0074E940
     virtual unsigned char MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float space, bool claim,
-                                        int flag);         // slot 38, 0x0074F240
+                                        int flag);                   // slot 38, 0x0074F240
     virtual bool OnAnimationEvent(AnimationEvent *event, bool skip); // slot 46, 0x0074C360
-    virtual void EventHandler(int event, int a, void *data, int b,
-                              int c);                                  // slot 50, 0x0074D030
+    virtual void EventHandler(int event, int a, AIEventPayload payload, int b,
+                              int c);                                   // slot 50, 0x0074D030
     virtual bool OnAnimEventAnimationDone(AnimationEvent *eventRecord); // slot 51, 0x0074D200
     virtual void PlayImpactSound(int weaponMaterial,
                                  Math::Vector4f *position); // slot 54, 0x0074C110
-    virtual void OnAnimEventProjectileLoad();  // slot 60, 0x00751410
+    virtual void OnAnimEventProjectileLoad();               // slot 60, 0x00751410
     virtual void SetLocation(CCArea *area, const Math::Vector4f *position,
-                             int flag);                          // slot 62, 0x00750B10
+                             int flag);                                                   // slot 62, 0x00750B10
     Math::Vector4f *GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *position); // 0x0074F650
-    virtual void RemoveFromArea();                               // slot 63, 0x00750A60
-    virtual short GetAction(unsigned int param_1);               // slot 64, 0x0074C720
-    virtual void AddToScene(Graphics::ISceneInstance *scene);                        // slot 65, 0x0074F7A0
-    virtual int GetHealth();                                     // slot 72, 0x00750F50
-    virtual void SetCurrentHealth(int value, bool playEffects);  // slot 73, 0x0074E8E0
-    virtual int GetMaxHealth();                                  // slot 74, 0x00750F60
-    virtual void SetMaxHealth(int value);                        // slot 75, 0x00750F70
-    virtual void ForScript_SetLocName(const LocString &locName); // slot 76, 0x0074CFC0
-    virtual void SetShownInRoom(bool on);                        // slot 77, 0x0074BDC0
-    virtual void SetActive(unsigned char active);                // slot 80, 0x0074F200
-    virtual void UpdateAILevel();                                // slot 85, 0x0074D840
-    virtual void RestoreState();                                 // slot 86, 0x007500D0
-    virtual void Update();                                       // slot 87, 0x0074DA40
-    virtual void AIUpdate(float dt);                             // slot 88, 0x0074D8C0
-    virtual bool IsPickable();                                   // slot 100, 0x00750ED0
-    virtual bool IsUsableNow();                                  // slot 101, 0x00750F90
-    virtual bool CanGlow();                                      // slot 103, 0x0074BCF0
-    virtual bool IsWithinCameraRange();                          // slot 104, 0x0074CA20
-    virtual bool IsRoomInView();                                 // slot 105, 0x0074CA70
+    virtual void RemoveFromArea();                                                        // slot 63, 0x00750A60
+    virtual short GetAction(unsigned int param_1);                                        // slot 64, 0x0074C720
+    virtual void AddToScene(Graphics::ISceneInstance *scene);                             // slot 65, 0x0074F7A0
+    virtual int GetHealth();                                                              // slot 72, 0x00750F50
+    virtual void SetCurrentHealth(int value, bool playEffects);                           // slot 73, 0x0074E8E0
+    virtual int GetMaxHealth();                                                           // slot 74, 0x00750F60
+    virtual void SetMaxHealth(int value);                                                 // slot 75, 0x00750F70
+    virtual void ForScript_SetLocName(const LocString &locName);                          // slot 76, 0x0074CFC0
+    virtual void SetShownInRoom(bool on);                                                 // slot 77, 0x0074BDC0
+    virtual void SetActive(unsigned char active);                                         // slot 80, 0x0074F200
+    virtual void UpdateAILevel();                                                         // slot 85, 0x0074D840
+    virtual void RestoreState();                                                          // slot 86, 0x007500D0
+    virtual void Update();                                                                // slot 87, 0x0074DA40
+    virtual void AIUpdate(float dt);                                                      // slot 88, 0x0074D8C0
+    virtual bool IsPickable();                                                            // slot 100, 0x00750ED0
+    virtual bool IsUsableNow();                                                           // slot 101, 0x00750F90
+    virtual bool CanGlow();                                                               // slot 103, 0x0074BCF0
+    virtual bool IsWithinCameraRange();                                                   // slot 104, 0x0074CA20
+    virtual bool IsRoomInView();                                                          // slot 105, 0x0074CA70
     virtual void UpdateInteractionMarker(bool force,
                                          bool highlightHeld); // slot 106, 0x0074CA80 (a bool: CCObject::SetVisible
                                                               // 0x0069AAA7 pushes a byte unextended)
@@ -112,19 +112,19 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual void RegisterMessageHandlers();      // 0x00750AE0
     // own slots
     virtual int LoadTemplate(const ResRef *resref, bool flag,
-                             ECBase::ECString *tag);           // slot 112, 0x0074BFB0
-    virtual void FinishLoad(unsigned int param_1); // slot 113, 0x007528D0
-    virtual LocString *GetLocString_0x590();       // slot 114, 0x00750EF0
+                             ECBase::ECString *tag);          // slot 112, 0x0074BFB0
+    virtual void FinishLoad(unsigned int param_1);            // slot 113, 0x007528D0
+    virtual LocString *GetLocString_0x590();                  // slot 114, 0x00750EF0
     virtual void SetLocString_0x590(const LocString *record); // slot 115, 0x00750F00
     // ItemPossessor's slots (table +0x440)
-    virtual CCItem *FindItemByTag(ECBase::ECString *tag);      // 0x0074CFA0
-    virtual unsigned int GetOwnerId();           // shared body 0x007EBCF0
-    virtual ItemLocation *GetItemLocation();     // 0x007510D0
-    virtual void OnItemAdded(CCItem *item);        // 0x0074BE00
-    virtual void OnItemRemoved(CCItem *item);      // 0x0074FC60
-    virtual void SetPlotDestination(bool value); // 0x0069F1E0
-    virtual void SetPlotGiver(bool flag);        // 0x0074E6A0
-    virtual CCPlaceable *AsPlaceable()           // CGameObject slot 9: Stub::ReturnThis 0x0079AF30
+    virtual CCItem *FindItemByTag(ECBase::ECString *tag); // 0x0074CFA0
+    virtual unsigned int GetOwnerId();                    // shared body 0x007EBCF0
+    virtual ItemLocation *GetItemLocation();              // 0x007510D0
+    virtual void OnItemAdded(CCItem *item);               // 0x0074BE00
+    virtual void OnItemRemoved(CCItem *item);             // 0x0074FC60
+    virtual void SetPlotDestination(bool value);          // 0x0069F1E0
+    virtual void SetPlotGiver(bool flag);                 // 0x0074E6A0
+    virtual CCPlaceable *AsPlaceable()                    // CGameObject slot 9: Stub::ReturnThis 0x0079AF30
     {
         return this;
     }
@@ -134,28 +134,28 @@ class CCPlaceable : public CCObject, public ItemPossessor
     }
 
     static Messages::ClassInfo s_classInfo;
-    static Messages::ClassInfo *StaticClassInfo();         // 0x0074BEA0
+    static Messages::ClassInfo *StaticClassInfo();                     // 0x0074BEA0
     static unsigned int BuildSaveTemplate(Gff4::RootedFile *registry); // 0x00751C30
     static void OnModelReadyCallback(unsigned int objectId,
-                                     int failed);              // 0x007520E0
-    int BlocksSight();                                         // 0x0067A670
-    bool IsInventoryEmpty()                                    // 0x006A4500
+                                     int failed); // 0x007520E0
+    int BlocksSight();                            // 0x0067A670
+    bool IsInventoryEmpty()                       // 0x006A4500
     {
         ItemLocation *loc = inventory.Get();
         return loc->ItemLocation::GetItemCount() == 0;
     }
     int InitFromTemplate(const ResRef *resref, unsigned int flags, ECBase::ECString *tag); // 0x0074BB30
-    void ReleaseAnimationState();                              // 0x0074BB90
-    bool DoorBlocks();                                         // 0x0074BCC0
-    void SetIsBodyBag(int flag);                               // 0x0074BD70
-    void SetRoomSeenState(int *state);                         // 0x0074BDE0
-    void UpdateTurn(float dt);                                 // 0x0074CE50
-    bool HandleMessage(const ::DisplayFloatyMessage &message); // 0x0074BE30
-    void PlayOpenContainerSound();                             // 0x0074C2B0
-    void RefreshActionLabels(bool enabled);                    // 0x0074C760
-    void CacheBodyBagAppearanceType(CCCreature *creature);           // 0x0074CB30
-    void GetBodyBagModelName(ECBase::ECString *out, CCCreature *creature);       // 0x0074CB80
-    float GetBodyBagPersonalSpace(CCCreature *creature);             // 0x0074CC30
+    void ReleaseAnimationState();                                                          // 0x0074BB90
+    bool DoorBlocks();                                                                     // 0x0074BCC0
+    void SetIsBodyBag(int flag);                                                           // 0x0074BD70
+    void SetRoomSeenState(int *state);                                                     // 0x0074BDE0
+    void UpdateTurn(float dt);                                                             // 0x0074CE50
+    bool HandleMessage(const ::DisplayFloatyMessage &message);                             // 0x0074BE30
+    void PlayOpenContainerSound();                                                         // 0x0074C2B0
+    void RefreshActionLabels(bool enabled);                                                // 0x0074C760
+    void CacheBodyBagAppearanceType(CCCreature *creature);                                 // 0x0074CB30
+    void GetBodyBagModelName(ECBase::ECString *out, CCCreature *creature);                 // 0x0074CB80
+    float GetBodyBagPersonalSpace(CCCreature *creature);                                   // 0x0074CC30
     int GetPatchUseSpot(const Math::Vector4f *target, Math::Vector4f *out, float radius, Math::Vector4f *first,
                         Math::Vector4f *second, float *distanceSquared); // 0x0074DFB0
     float GetModelTopHeight();                                           // 0x0074CC80
@@ -173,7 +173,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     void InitFields();                                                   // 0x0074EA90
     unsigned int LoadFromAreaInstance(CResGFF *gff, unsigned int *structHandle, Gff4::BlockRef *blockRef,
                                       unsigned int param_4,
-                                      ECBase::ECString * param_5); // 0x0074EFE0
+                                      ECBase::ECString *param_5); // 0x0074EFE0
     void RaiseTrapTriggeredEvent(unsigned int objectId,
                                  void *position);               // 0x0074F900
     void ForScript_SetPlaceableState(int param_1, int param_2); // 0x0074F9D0
@@ -183,11 +183,11 @@ class CCPlaceable : public CCObject, public ItemPossessor
                                             bool param_3);   // 0x0074FC10: SETPLACEABLEACTIONRESULT pushes both flags
                                                              // as setne results (0x0065EF35, 0x0065EF3D)
     bool HandleMessage(const ::AcquireItemMessage &message); // 0x0074FCC0
-    bool LoadWalkPatches(CResGFF *gff, unsigned int *ref);           // 0x007500E0
+    bool LoadWalkPatches(CResGFF *gff, unsigned int *ref);   // 0x007500E0
     void CollectNodePoints();                                // 0x00751EA0
     void OnModelReady(int failed);                           // 0x00751FB0
-    int LoadModel(const ECBase::ECString &modelName, int flags);   // 0x00752600
-    void InitBodyBagFromCreature(CCCreature *creature);            // 0x007526F0
+    int LoadModel(const ECBase::ECString &modelName, int flags); // 0x00752600
+    void InitBodyBagFromCreature(CCCreature *creature);          // 0x007526F0
 
     // own fields (the ItemPossessor sits at +0x440)
     SmartData::Attribute<bool> isPlaceable;          // +0x444 "IsPlaceable" (InitFields 0x0074EB02)

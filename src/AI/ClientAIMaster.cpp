@@ -49,17 +49,20 @@ void ClientAIMaster::DiscardDelayedPayload(int kind, void *payload)
 // FUNCTION: 0x006499B0 std::list<void *>::_Buynode
 template __declspec(noinline) std::list<void *>::_Nodeptr std::list<void *>::_Buynode();
 
+static inline int CompareDelayedEventTime(const CAIEvent *event, int day, int ms)
+{
+    int queuedMs = event->dueMilliseconds;
+    int queuedDay = event->dueDay;
+    EC::WorldTimer *timer = g_clientExoApp->worldTimer;
+    return timer->CompareTimes(queuedDay, queuedMs, day, ms);
+}
+
 // FUNCTION: 0x006499D0
 int ClientAIMaster::IsFrontEventDue(int day, int time)
 {
     if (delayedEvents.size() == 0)
         return 0;
-    CAIEvent *e = delayedEvents.front();
-    int ms = e->dueMilliseconds;
-    int d = e->dueDay;
-    EC::WorldTimer *w = g_clientExoApp->worldTimer;
-    int r = w->CompareTimes(d, ms, day, time);
-    return r <= 0;
+    return CompareDelayedEventTime(delayedEvents.front(), day, time) <= 0;
 }
 
 // FUNCTION: 0x00649A20
@@ -163,16 +166,13 @@ int ClientAIMaster::AddEventNow(int day, int time, int caller, int target, int k
     ev->callerId = caller;
     ev->targetId = target;
     ev->kind = kind;
-    ev->data = state;
+    ev->payload.data = state;
     int inserted = 0;
     delayedEvents.GetFirst(&pos);
     while (pos.second && !inserted)
     {
         CAIEvent *const &cur = pos.second ? *pos.first : delayedEvents.defaultValue;
-        int curMs = cur->dueMilliseconds;
-        int curDay = cur->dueDay;
-        EC::WorldTimer *timer = g_clientExoApp->worldTimer;
-        if (timer->CompareTimes(curDay, curMs, day, time) == 1)
+        if (CompareDelayedEventTime(cur, day, time) == 1)
         {
             delayedEvents.Insert(ev, pos);
             inserted = 1;
@@ -197,16 +197,13 @@ int ClientAIMaster::AddEventLater(int day, int time, int caller, int target, int
     ev->callerId = caller;
     ev->targetId = target;
     ev->kind = kind;
-    ev->data = state;
+    ev->payload.data = state;
     int inserted = 0;
     delayedEvents.Top(&pos);
     while (pos.second && !inserted)
     {
         CAIEvent *const &cur = pos.second ? *pos.first : delayedEvents.defaultValue;
-        int curMs = cur->dueMilliseconds;
-        int curDay = cur->dueDay;
-        EC::WorldTimer *timer = g_clientExoApp->worldTimer;
-        if (timer->CompareTimes(curDay, curMs, day, time) == -1)
+        if (CompareDelayedEventTime(cur, day, time) == -1)
         {
             delayedEvents.InsertListElementAfter(ev, pos);
             inserted = 1;
@@ -253,20 +250,19 @@ void ClientAIMaster::UpdateObjectsPaused()
 // FUNCTION: 0x0064A230
 int ClientAIMaster::AddEventDeltaTime(int days, int ms, int caller, int target, int kind, void *state)
 {
-    int local_4;
-    unsigned int local_8;
-    int local_c;
-    int local_10;
-    g_clientExoApp->worldTimer->WorldTime(&local_4, &local_8);
+    int curDay;
+    int curMs;
+    int dueDay;
+    int dueMs;
+    g_clientExoApp->worldTimer->WorldTime(&curDay, &curMs);
     EC::WorldTimer *timer = g_clientExoApp->worldTimer;
-    int iVar1 = timer->AddTime(local_4, local_8, days, ms, &local_c, &local_10);
-    if (iVar1 == 0)
+    if (timer->AddTime(curDay, curMs, days, ms, &dueDay, &dueMs) == 0)
     {
-        if ((unsigned)ms > 0)
+        if (ms > 0u)
         {
-            return AddEventLater(local_c, local_10, caller, target, kind, state);
+            return AddEventLater(dueDay, dueMs, caller, target, kind, state);
         }
-        return AddEventNow(local_c, local_10, caller, target, kind, state);
+        return AddEventNow(dueDay, dueMs, caller, target, kind, state);
     }
     return 0;
 }
@@ -274,10 +270,8 @@ int ClientAIMaster::AddEventDeltaTime(int days, int ms, int caller, int target, 
 // FUNCTION: 0x0064A2D0
 void ClientAIMaster::Update()
 {
-    int a4, a8, target, kind, t;
-    void *payload;
     timer->Update();
-    float dt = (float)(unsigned int)timer->deltaMilliseconds * 0.001f;
+    float dt = static_cast<unsigned int>(timer->deltaMilliseconds) * 0.001f;
     if (g_clientExoApp->worldClocksStopped)
     {
         UpdateObjectsPaused();
@@ -285,41 +279,40 @@ void ClientAIMaster::Update()
     }
     ECBase::ECList<unsigned int>::Cursor *cursor;
     int day;
-    unsigned int ms;
+    int ms;
     g_clientExoApp->worldTimer->WorldTime(&day, &ms);
-    if (IsFrontEventDue(day, ms) == 1)
-        do
+    while (IsFrontEventDue(day, ms) == 1)
+    {
+        CAIEvent *ev = PopFrontEvent();
+        if (ev)
         {
-            CAIEvent *ev = PopFrontEvent();
-            if (ev)
+            int dueDay = ev->dueDay;
+            int dueMs = ev->dueMilliseconds;
+            ObjectId caller = ev->callerId;
+            int kind = ev->kind;
+            ObjectId target = ev->targetId;
+            AIEventPayload payload = ev->payload;
+            delete ev;
+            CGameObject *obj = g_clientExoApp->GetGameObjectById(target);
+            // CGameObject slot 6: the object as a CCObject (CCObject's is the
+            // folded return-this 0x0079AF30)
+            if (obj && obj->AsObject())
             {
-                a4 = ev->dueDay;
-                a8 = ev->dueMilliseconds;
-                t = ev->callerId;
-                kind = ev->kind;
-                target = ev->targetId;
-                payload = ev->data;
-                delete ev;
-                CGameObject *obj = g_clientExoApp->GetGameObjectById(target);
-                // CGameObject slot 6: the object as a CCObject (CCObject's is the
-                // folded return-this 0x0079AF30)
-                if (obj && obj->AsObject())
+                CCObject *p = obj->AsObject();
+                if (p)
                 {
-                    CCObject *p = obj->AsObject();
-                    if (p)
-                    {
-                        p->EventHandler(kind, t, payload, a4, a8);
-                        continue;
-                    }
-                }
-                else if (target == -1 && kind == 1 && payload != 0)
-                {
-                    g_VirtualMachine->RunScriptSituation(static_cast<CVirtualMachineScript *>(payload), -1, 0);
+                    p->EventHandler(kind, caller, payload, dueDay, dueMs);
                     continue;
                 }
-                DiscardDelayedPayload(kind, payload);
             }
-        } while (IsFrontEventDue(day, ms) == 1);
+            else if (target == ~0u && kind == 1 && payload.data != 0)
+            {
+                g_VirtualMachine->RunScriptSituation(payload.Situation(), -1, 0);
+                continue;
+            }
+            DiscardDelayedPayload(kind, payload.data);
+        }
+    }
     walking = 1;
     cursor = &walkCursor;
     unsigned int first = *objectIds.GetFirst(cursor);

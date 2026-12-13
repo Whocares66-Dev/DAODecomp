@@ -4973,7 +4973,7 @@ ECBase::ECString *ShowAllGuiLabelsMessage::GetName()
 // FUNCTION: 0x00775B90
 void DeleteHeroMessage::Read(Messages::DataStream *stream)
 {
-    stream->ReadInt32(&field_0x4);
+    stream->ReadInt32(&heroIndex);
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -5976,7 +5976,7 @@ Messages::Message *SelectNextHostileTargetMessage::Create()
 
 // From src/Messaging/0x00777400_SelectPreviousHostileTargetMessage_Create.cpp
 // FUNCTION: 0x00777400
-Messages::GameMessage *SelectPreviousHostileTargetMessage::Create()
+Messages::Message *SelectPreviousHostileTargetMessage::Create()
 {
     return new SelectPreviousHostileTargetMessage();
 }
@@ -6307,7 +6307,7 @@ Messages::ClassInfo MarkCodexAsReadMessage::s_classInfo = {-1, 0};
 
 // From src/Messaging/0x00777DA0_SaveKeyFrameMessage_Create.cpp
 // FUNCTION: 0x00777DA0
-SaveKeyFrameMessage *SaveKeyFrameMessage::Create()
+Messages::Message *SaveKeyFrameMessage::Create()
 {
     return new SaveKeyFrameMessage();
 }
@@ -6507,7 +6507,7 @@ Messages::Message *PerformSecondaryActionOnTargetUnderCursorMessage::Create()
 
 // From src/Messaging/0x007784D0_DisplayContextMenuMessage_Create.cpp
 // FUNCTION: 0x007784D0
-DisplayContextMenuMessage *DisplayContextMenuMessage::Create()
+Messages::Message *DisplayContextMenuMessage::Create()
 {
     return new DisplayContextMenuMessage();
 }
@@ -6694,7 +6694,7 @@ Messages::Message *DisplayFloatyMessage::Create()
 
 // From src/Messaging/0x00778C60_ShowFloatyMessage_Create.cpp
 // FUNCTION: 0x00778C60
-Messages::GameMessage *ShowFloatyMessage::Create()
+Messages::Message *ShowFloatyMessage::Create()
 {
     return new ShowFloatyMessage();
 }
@@ -7962,7 +7962,6 @@ void SelectPartyMemberIndexMessage::vf20(int, int, int, int)
 
 namespace Messages
 {
-
 
 // T::StaticClassInfo() as RegisterFactories calls it out of line for the later messages (the exe's calls go to each
 // message's GetType, whose body is the same)

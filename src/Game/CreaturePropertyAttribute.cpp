@@ -12,6 +12,7 @@
 #include "Math/Math.h"
 #include "CreatureProperties.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Gff4/Template.h"
 
 // VC8 emits these save template IDs in reverse order in .bss.
@@ -560,15 +561,15 @@ void CreaturePropertyDepletable::ReadFromSave(Gff4::BlockRef *structReaderOrWrit
     CreaturePropertyAttribute::ReadFromSave(structReaderOrWriter);
     Gff4::BlockRef *r = structReaderOrWriter;
     current = r->GetFloat(0x3fae, current);
-    regenerationPropertyNonCombat = r->GetRawDword(0x3fb0, *(const unsigned int *)&regenerationPropertyNonCombat);
-    regenerationPropertyCombat = r->GetRawDword(0x3faf, *(const unsigned int *)&regenerationPropertyCombat);
+    regenerationPropertyNonCombat = r->GetInt32(0x3fb0, regenerationPropertyNonCombat);
+    regenerationPropertyCombat = r->GetInt32(0x3faf, regenerationPropertyCombat);
 }
 
 // From src/Game/0x0079D280_CreatureProperty_DefineSaveStruct.cpp
 // FUNCTION: 0x0079D280
 void CreatureProperty::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
-    templ->AddField(0x3fe1, Gff4::FieldType(2));
+    templ->AddField(0x3fe1, Gff4::FieldType(Gff4::kFieldTypeUint16));
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
@@ -595,7 +596,7 @@ namespace
 void CreaturePropertySimple::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     CreatureProperty::DefineSaveStruct(templ, registry);
-    templ->AddField(0x3fac, Gff4::FieldType(8));
+    templ->AddField(0x3fac, Gff4::FieldType(Gff4::kFieldTypeFloat32));
 }
 
 // From src/Game/0x0079D2D0_CreaturePropertyAttribute_DefineSaveStruct.cpp
@@ -603,7 +604,7 @@ void CreaturePropertySimple::DefineSaveStruct(Gff4::Template *templ, Gff4::Roote
 void CreaturePropertyAttribute::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     CreaturePropertySimple::DefineSaveStruct(templ, registry);
-    templ->AddField(0x3fad, Gff4::FieldType(8));
+    templ->AddField(0x3fad, Gff4::FieldType(Gff4::kFieldTypeFloat32));
 }
 
 // From src/Game/0x0079D300_CreaturePropertyDepletable_DefineSaveStruct.cpp

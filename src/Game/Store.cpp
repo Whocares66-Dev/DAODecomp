@@ -3,27 +3,26 @@
 
 // Store: a merchant (CCObject + ItemPossessor), 0x007EB340..0x007ED830.
 #include "PCH/GamePCH.h"
-#include "CCObject.h"
+#include "CCModule.h"
+#include "Store.h"
+#include "BuyItemMessage.h"
 #include "CCCreature.h"
 #include "CCItem.h"
-#include "CCModule.h"
+#include "CCObject.h"
 #include "CCParty.h"
 #include "CClientExoApp.h"
-#include "Store.h"
-
-#include "BuyItemMessage.h"
 #include "CExoGFF.h"
-#include "CloseStoreMessage.h"
 #include "CResGFF.h"
 #include "CResRef.h"
+#include "CloseStoreMessage.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
+#include "GUI/InvokeCallbackMessage.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
-#include "GUI/InvokeCallbackMessage.h"
 #include "IGUISystem.h"
 #include "Inventory.h"
 #include "InventoryFlagsGuard.h"
@@ -258,9 +257,11 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
     if (blockRef->block != 0)
     {
         InventoryFlagsGuard guard(2);
-        void *defaultValue = 0;
+        // GOG 0x007EB883 passes a single zero word. A missing field makes
+        // GetStringById read beyond that word when it copies the default.
+        const unsigned int defaultWord = 0;
         ResRef templateRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef,
-                                                   *reinterpret_cast<const ECBase::ECString *>(&defaultValue)));
+                                                   reinterpret_cast<const ECBase::ECString &>(defaultWord)));
         result = LoadTemplate(&templateRef, true, 0);
         if (result != 0)
             result = LoadFromStruct(blockRef);

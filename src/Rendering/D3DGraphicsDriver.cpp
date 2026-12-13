@@ -1222,8 +1222,8 @@ Graphics::SwapChain *D3DDriver::D3DGraphicsDriver::CreateSwapChain(HWND hwnd, in
     {
         pp.EnableAutoDepthStencil = TRUE;
         pp.AutoDepthStencilFormat = D3DFMT_D24S8;
-        device->CreateDepthStencilSurface(width, height, D3DFMT_D24S8, desc.MultiSampleType,
-                                          desc.MultiSampleQuality, TRUE, &depth, 0);
+        device->CreateDepthStencilSurface(width, height, D3DFMT_D24S8, desc.MultiSampleType, desc.MultiSampleQuality,
+                                          TRUE, &depth, 0);
     }
     device->CreateAdditionalSwapChain(&pp, &swap);
     return new D3DSwapChain(swap, this, hwnd, depth, copyBackBuffer);
@@ -1697,9 +1697,9 @@ static inline bool ReadVertexElement(const D3DVERTEXELEMENT9 *decl, unsigned int
     return element.Stream != 0xff || element.Type != D3DDECLTYPE_UNUSED;
 }
 
-static inline const float *VertexFloats(const unsigned char *base, unsigned short offset)
+static inline float ReadVertexFloat(const void *attribute, unsigned int component)
 {
-    return reinterpret_cast<const float *>(base + offset);
+    return static_cast<const float *>(attribute)[component];
 }
 
 // FUNCTION: 0x0086B610
@@ -1711,7 +1711,7 @@ bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(const ECBase::ECString *fil
 {
     D3DVERTEXELEMENT9 decl[MAX_FVF_DECL_SIZE];
     D3DINDEXBUFFER_DESC indexDesc;
-    unsigned long materialCount;
+    DWORD materialCount;
     ID3DXBuffer *adjacency;
     ID3DXBuffer *effects;
     ID3DXBuffer *materials;
@@ -1720,19 +1720,19 @@ bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(const ECBase::ECString *fil
 
     D3DXLoadMeshFromXW(filename->c_str(), D3DXMESH_MANAGED, device, &adjacency, &materials, &effects, &materialCount,
                        &mesh);
-    unsigned int vertexCount = mesh->GetNumVertices();
-    unsigned int stride = mesh->GetNumBytesPerVertex();
+    DWORD vertexCount = mesh->GetNumVertices();
+    DWORD stride = mesh->GetNumBytesPerVertex();
     mesh->GetDeclaration(decl);
     mesh->LockVertexBuffer(D3DLOCK_READONLY, &data);
     if (vertexCount > 0)
     {
-        unsigned int vertexOffset = 0;
-        unsigned int remainingVertices = vertexCount;
+        DWORD vertexOffset = 0;
+        DWORD remainingVertices = vertexCount;
         do
         {
             unsigned int textureSet = 0;
             unsigned int i = 0;
-            const unsigned char *vertexData = static_cast<const unsigned char *>(data) + vertexOffset;
+            const BYTE *vertexData = static_cast<const BYTE *>(data) + vertexOffset;
             D3DVERTEXELEMENT9 element;
             for (; ReadVertexElement(decl, i, element); ++i)
             {
@@ -1741,13 +1741,13 @@ bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(const ECBase::ECString *fil
                 switch (element.Type)
                 {
                 case D3DDECLTYPE_FLOAT4:
-                    value.w = VertexFloats(vertexData, element.Offset)[3];
+                    value.w = ReadVertexFloat(vertexData + element.Offset, 3);
                 case D3DDECLTYPE_FLOAT3:
-                    value.z = VertexFloats(vertexData, element.Offset)[2];
+                    value.z = ReadVertexFloat(vertexData + element.Offset, 2);
                 case D3DDECLTYPE_FLOAT2:
-                    value.y = VertexFloats(vertexData, element.Offset)[1];
+                    value.y = ReadVertexFloat(vertexData + element.Offset, 1);
                 case D3DDECLTYPE_FLOAT1:
-                    value.x = VertexFloats(vertexData, element.Offset)[0];
+                    value.x = ReadVertexFloat(vertexData + element.Offset, 0);
                 }
                 switch (element.Usage)
                 {
@@ -1781,22 +1781,22 @@ bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(const ECBase::ECString *fil
         } while (--remainingVertices != 0);
     }
     mesh->UnlockVertexBuffer();
-    unsigned int numFaces = mesh->GetNumFaces();
+    DWORD numFaces = mesh->GetNumFaces();
     IDirect3DIndexBuffer9 *indexBuffer;
     mesh->GetIndexBuffer(&indexBuffer);
     indexBuffer->GetDesc(&indexDesc);
     mesh->LockIndexBuffer(D3DLOCK_READONLY, &data);
-    unsigned int indexCount = numFaces * 3;
-    for (unsigned int k = 0; k < indexCount; ++k)
+    DWORD indexCount = numFaces * 3;
+    for (DWORD k = 0; k < indexCount; ++k)
     {
         unsigned int index;
         if (indexDesc.Format == D3DFMT_INDEX16)
         {
-            index = static_cast<const unsigned short *>(data)[k];
+            index = static_cast<const WORD *>(data)[k];
         }
         else if (indexDesc.Format == D3DFMT_INDEX32)
         {
-            index = static_cast<const unsigned int *>(data)[k];
+            index = static_cast<const DWORD *>(data)[k];
         }
         indexValues->push_back(index);
     }

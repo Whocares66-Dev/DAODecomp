@@ -7,13 +7,13 @@ class StateAnimator;
 class CCAreaOfEffectObject : public CCObject
 {
   public:
-    virtual ~CCAreaOfEffectObject();                      // 0x007E5770 (deleting destructor in slot 0
-                                                          // at 0x007E5930)
-    virtual CCAreaOfEffectObject *AsAreaOfEffectObject(); // slot 3 (CGameObject), 0x0079AF30 (returns this)
-    virtual void SaveToStruct(Gff4::BlockRef *saveStruct);          // override slot 21, matched, 0x007E4C70
+    virtual ~CCAreaOfEffectObject();                       // 0x007E5770 (deleting destructor in slot 0
+                                                           // at 0x007E5930)
+    virtual CCAreaOfEffectObject *AsAreaOfEffectObject();  // slot 3 (CGameObject), 0x0079AF30 (returns this)
+    virtual void SaveToStruct(Gff4::BlockRef *saveStruct); // override slot 21, matched, 0x007E4C70
     virtual void OnPositionChanged(const Math::Vector4f *position,
                                    int flag); // override slot 31, matched, 0x007E64A0
-    virtual void EventHandler(int event, int a, void *data, int b,
+    virtual void EventHandler(int event, int a, AIEventPayload payload, int b,
                               int c); // override slot 50, matched, 0x007E4A50
     virtual void SetLocation(CCArea *area, const Math::Vector4f *position,
                              int flag); // slot 62, 0x007E60D0
@@ -25,13 +25,13 @@ class CCAreaOfEffectObject : public CCObject
                                        unsigned char runNow); // override slot 95, matched, 0x007E4A30
     virtual int ContainsPoint(const float *point);            // override slot 96, matched, 0x007E4810
     // matched methods not in the vtable listing above (exact signatures)
-    void AttachToObject(unsigned int ownerId);                                                     // 0x007E64D0
-    CCAreaOfEffectObject(unsigned int id);                                                         // 0x007E5F10
+    void AttachToObject(unsigned int ownerId); // 0x007E64D0
+    CCAreaOfEffectObject(unsigned int id);     // 0x007E5F10
     static void CornerFromLocal(const Math::Vector4f *base, const Quaternion *q, float x, float y,
-                                Vector3f *out);                                                    // 0x007E4730
-    void ExitListedCreatures(int unused);                                                          // 0x007E5560
-    void FreeStateBuffers();                                                                       // 0x007E45E0
-    void GetCreaturesInside(ECBase::ECDynArray<unsigned int> *outIds);                                                       // 0x007E5E60
+                                Vector3f *out);                        // 0x007E4730
+    void ExitListedCreatures(int unused);                              // 0x007E5560
+    void FreeStateBuffers();                                           // 0x007E45E0
+    void GetCreaturesInside(ECBase::ECDynArray<unsigned int> *outIds); // 0x007E5E60
     int ReadFields(CResGFF *gff3Struct, unsigned int *resGff,
                    Gff4::BlockRef *gff4Struct); // 0x007E5060
     void ReattachToOwner(CCArea *area,
@@ -57,12 +57,12 @@ class CCAreaOfEffectObject : public CCObject
     int unk478;
     int unk47C;
     unsigned char unk480[3];
-    char shape;                   // +0x483
-    void *stateBuffer2;           // +0x484
+    char shape;                      // +0x483
+    void *stateBuffer2;              // +0x484
     Graphics::ISceneInstance *scene; // +0x488 (SetLocation copies CCArea::scene)
-    unsigned short *stateAnimIds; // +0x48C
-    StateAnimator *stateAnimator; // +0x490
-    int stateAnimatorReady;       // +0x494
+    unsigned short *stateAnimIds;    // +0x48C
+    StateAnimator *stateAnimator;    // +0x490
+    int stateAnimatorReady;          // +0x494
     int unk498;
     int effectId; // +0x49C
     int unk4A0;

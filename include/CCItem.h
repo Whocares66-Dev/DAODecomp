@@ -22,7 +22,7 @@ namespace Gff4
 {
 class Template;
 class RootedFile;
-}
+} // namespace Gff4
 
 class DetachRuneFromItemMessage;
 class RepairItemMessage;
@@ -44,13 +44,13 @@ class CCItem : public CCObject, public CItem
     virtual unsigned char LoadPlacementFromStruct(Gff4::StructReader *gff4Struct,
                                                   int b); // slot 22, 0x007545F0
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
-                           unsigned int flags);   // slot 23, 0x007572D0
+                           unsigned int flags);             // slot 23, 0x007572D0
     virtual int LoadFromStruct(Gff4::BlockRef *saveStruct); // slot 34, 0x00758340
-    virtual CCArea *GetArea();                    // slot 40, 0x00753030
-    virtual void EventHandler(int event, int a, void *data, int b,
-                              int c); // slot 50, 0x00753B10
-    virtual Graphics::IBaseObject *GetModelObject();   // slot 67, 0x00753E70
-    virtual CCItem *AsItem()             // CGameObject slot 5: Stub::ReturnThis 0x0079AF30
+    virtual CCArea *GetArea();                              // slot 40, 0x00753030
+    virtual void EventHandler(int event, int a, AIEventPayload payload, int b,
+                              int c);                // slot 50, 0x00753B10
+    virtual Graphics::IBaseObject *GetModelObject(); // slot 67, 0x00753E70
+    virtual CCItem *AsItem()                         // CGameObject slot 5: Stub::ReturnThis 0x0079AF30
     {
         return this;
     }
@@ -71,8 +71,8 @@ class CCItem : public CCObject, public CItem
     virtual int LoadTemplate(const ResRef *resref, bool flag,
                              ECBase::ECString *tagInfo);            // slot 112, 0x00755820
     virtual int LoadModel(ECBase::ECString *modelName, int unused); // slot 113, 0x007539B0
-    virtual void ReleaseAnimation();                    // slot 114, 0x00752B80
-    virtual void SetStackSize(int size);                // slot 115, 0x00752BA0
+    virtual void ReleaseAnimation();                                // slot 114, 0x00752B80
+    virtual void SetStackSize(int size);                            // slot 115, 0x00752BA0
     virtual int ReadEntryFields(CResGFF *gff,
                                 unsigned int *structHandle); // slot 116, 0x00753710
 
@@ -82,12 +82,12 @@ class CCItem : public CCObject, public CItem
         DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
     } // 0x00752DC0
     static void __cdecl SaveSchema(Gff4::Template *schema,
-                                   Gff4::RootedFile *file); // 0x007570F0
+                                   Gff4::RootedFile *file);                               // 0x007570F0
     static CCItem *CreateFromTemplate(const ResRef &resref, const ECBase::ECString &tag); // 0x00757EB0
     static bool __cdecl CreateItemsFromTemplate(const ResRef &resref, const ECBase::ECString &tag, int stackSize,
-                                                std::vector<CCItem *> *outItems);   // 0x007595A0
-    static void RemoveAllEffectsCallback(CCItem *item);                             // 0x0069EC40
-    static void ApplyAllEffectsCallback(CCItem *item);                              // 0x0069EC50
+                                                std::vector<CCItem *> *outItems); // 0x007595A0
+    static void RemoveAllEffectsCallback(CCItem *item);                           // 0x0069EC40
+    static void ApplyAllEffectsCallback(CCItem *item);                            // 0x0069EC50
     static unsigned char IsDroppableByte(CCItem *item);                           // 0x006A4440
     int GetReservationCount();                                                    // 0x006A9600
     bool HasReservation(unsigned int creatureId);                                 // 0x006AE360
@@ -124,7 +124,9 @@ class CCItem : public CCObject, public CItem
     void GetRequirement(int index, int *property, float *value,
                         CCCreature *creature); // 0x00755270
     void RecalculateCost();                    // 0x00755430
-    void SumPropertyPower(int propertyId, int *sum,
+    // Signed modifiers accumulate modulo 2^32. RecordStorySoFarLevelUp passes
+    // the same word directly to SetUInt32 (0x00647168, 0x006471B7).
+    void SumPropertyPower(int propertyId, unsigned int *sum,
                           char includeRunes); // 0x007556D0
     bool CanMergeWith(CCItem *other);         // 0x00755A70
     bool CanStack(CCItem *other);             // 0x00755CB0
@@ -142,13 +144,13 @@ class CCItem : public CCObject, public CItem
     void BuildOnHitEvents(std::vector<CScriptEvent *> *events, AttackRecord *record,
                           unsigned int creatorId);                       // 0x00757FC0
     void QueueOnHitEvents(AttackRecord *record, unsigned int creatorId); // 0x00758180
-    int CopyFrom(CCItem *src, int flag);                   // 0x007589D0
+    int CopyFrom(CCItem *src, int flag);                                 // 0x007589D0
     void ApplyPropertyVfx(CCItem *item, int index, unsigned int propertyId,
-                          int power);                                // 0x00758FD0
-    void ApplyProperty(CCObject *target, CCItem *item, int index);   // 0x00759190
-    CCItem *SplitOff(int count);                                     // 0x00759740
-    bool ApplyLastOnHitPropertyVfx(CCItem *outerItem);               // 0x00759880
-    void ApplyProperties(CCObject *wearer, CCItem *outerItem);       // 0x00759A40
+                          int power);                              // 0x00758FD0
+    void ApplyProperty(CCObject *target, CCItem *item, int index); // 0x00759190
+    CCItem *SplitOff(int count);                                   // 0x00759740
+    bool ApplyLastOnHitPropertyVfx(CCItem *outerItem);             // 0x00759880
+    void ApplyProperties(CCObject *wearer, CCItem *outerItem);     // 0x00759A40
 
     // own fields (CItem ends at +0x4A8)
     unsigned int wearerId;   // +0x4A8: the creature wearing it, -1 when not

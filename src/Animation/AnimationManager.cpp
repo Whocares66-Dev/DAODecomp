@@ -187,7 +187,7 @@ AnimationEvent *Animation::AnimationManager::PopEvent(unsigned char which)
 static inline char *ImageData(Gff4::FileHeader *header)
 {
     const unsigned int offset = header->dataOffset;
-    return reinterpret_cast<char *>(header) + offset;
+    return header->Bytes() + offset;
 }
 
 static inline const char *ResolveClipList(Gff4::StructReader &reader, const Gff4::Field *field)

@@ -1,7 +1,10 @@
 #pragma once
 #include "EffectsHolder.h"
 #include "CGameEffect.h"
-namespace Math { class Vector4f; }
+namespace Math
+{
+class Vector4f;
+}
 
 class CScriptEvent;
 class AnimBase;
@@ -26,12 +29,12 @@ class SEffectsHolder : public EffectsHolder
     virtual void SEffectsHolder_SetControllerInteractionCount(unsigned char count); // new slot 14
     virtual int CreateVisualForEffect(CGameEffect *effect); /* new slot 15, not yet matched, named
                                                         after CCArea::CreateVisualForEffect */
-    virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, Math::Vector4f *a3,
-                             Math::Vector4f *a4);                      // new slot 16, matched, 0x00689AA0
-    virtual void RemoveVfx(int handle, bool immediate);                /* new slot 17, not yet matched, named
-                                                                          after CCObject::RemoveVfx */
-    virtual void ApplyCameraShake(CGameEffect *effect);           /* new slot 18, not yet matched, named after
-                                                              CCObject::ApplyCameraShake */
+    virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, const Math::Vector4f *a3,
+                             const Math::Vector4f *a4);    // new slot 16, matched, 0x00689AA0
+    virtual void RemoveVfx(int handle, bool immediate);    /* new slot 17, not yet matched, named
+                                                              after CCObject::RemoveVfx */
+    virtual void ApplyCameraShake(CGameEffect *effect);    /* new slot 18, not yet matched, named after
+                                                       CCObject::ApplyCameraShake */
     virtual void SetAnimationPaused(unsigned char paused); /* new slot 19, not yet matched, named after
                                                               CCObject::SetAnimationPaused */
     virtual void ApplyDeathEffect();                       // new slot 20, matched, 0x007A1A40
@@ -51,16 +54,16 @@ CCObject::GetModelLodLevel */
                                          CCObject::IsNotDeathblowing */
     virtual bool IsActive();          /* new slot 27, matched, named after CCObject::IsActive */
     virtual void SEffectsHolder_OnSyncEffectApplied(
-        CGameEffect *effect);                                      /* new slot 28, not yet matched, named after
-                                                                      CCCreature::SEffectsHolder_OnSyncEffectApplied */
+        CGameEffect *effect);                                             /* new slot 28, not yet matched, named after
+                                                                             CCCreature::SEffectsHolder_OnSyncEffectApplied */
     virtual void SEffectsHolder_OnSyncEffectRemoved(CGameEffect *effect); /* new slot 29, not yet matched, named after
                                                                       CCCreature::SEffectsHolder_OnSyncEffectRemoved */
-    virtual void SEffectsHolder_OnDeath();                         /* new slot 30, not yet matched, named after
-                                                                      CCCreature::SEffectsHolder_OnDeath */
-    virtual void SEffectsHolder_OnRevive();                        /* new slot 31, not yet matched, named after
-                                                                      CCCreature::SEffectsHolder_OnRevive */
-    virtual void SEffectsHolder_SetAbilityUpkeepCost(float value); /* new slot 32, not yet matched, named after
-                                                                      CCCreature::SEffectsHolder_SetAbilityUpkeepCost */
+    virtual void SEffectsHolder_OnDeath();                                /* new slot 30, not yet matched, named after
+                                                                             CCCreature::SEffectsHolder_OnDeath */
+    virtual void SEffectsHolder_OnRevive();                               /* new slot 31, not yet matched, named after
+                                                                             CCCreature::SEffectsHolder_OnRevive */
+    virtual void SEffectsHolder_SetAbilityUpkeepCost(float value);        /* new slot 32, not yet matched, named after
+                                                                             CCCreature::SEffectsHolder_SetAbilityUpkeepCost */
     virtual void ReadFromSave(CResGFF *resGff, unsigned int *parentStruct,
                               Gff4::BlockRef *blockRef); // new slot 33, matched, 0x0079F220
     virtual ~SEffectsHolder()
@@ -82,8 +85,8 @@ CCObject::GetModelLodLevel */
     void RemoveAllEffectsAndDropQuiet();
     void RemoveEffectById(int effectId);
     int AddEffect(CGameEffect *effect);
-    bool IsHolderCreator(CGameEffect *effect); // 0x0079F4F0 (thiscall on the
-                                               // SEffectsHolder subobject)
-    int SyncPartner(CGameEffect *effect);      // 0x0079F510
+    bool IsHolderCreator(CGameEffect *effect);                                       // 0x0079F4F0 (thiscall on the
+                                                                                     // SEffectsHolder subobject)
+    int SyncPartner(CGameEffect *effect);                                            // 0x0079F510
     void GetVisualParams(CGameEffect *effect, VisualEffectParams *params, int *out); // 0x0079F540 (this unread)
 };

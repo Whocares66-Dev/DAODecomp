@@ -68,7 +68,7 @@ static inline void StorePropBase(CreatureProperties &props, unsigned int index, 
     props.dirty = true;
 }
 
-static __forceinline float InlineGetCurrent(CreatureProperties &props, unsigned int id)
+static inline float InlineGetCurrent(CreatureProperties &props, unsigned int id)
 {
     if (id < 1000 && id < props.InlineSize() && props[id])
     {
@@ -106,7 +106,7 @@ static inline float InlineGetCurrentDirect(CreatureProperties &props, unsigned i
     return 0.0f;
 }
 
-static __forceinline float InlineGetModifier(CreatureProperties &props, unsigned int id)
+static inline float InlineGetModifier(CreatureProperties &props, unsigned int id)
 {
     if (id < 1000 && id < props.InlineSize() && props[id])
     {
@@ -377,14 +377,14 @@ bool CCCreatureStats::ClassHasMana()
 }
 
 // FUNCTION: 0x0071A070
-void CCCreatureStats::SetClassHasMana(int param_1)
+void CCCreatureStats::SetClassHasMana(int classId)
 {
     C2DASource *table = g_rules->gdaStore->FindTable(3);
     if (table != 0)
     {
-        int local = 0;
-        table->GetIntByRowId(param_1, 0x34e302cf, &local);
-        classHasMana.Set(local != 0);
+        int hasMana = 0;
+        table->GetIntByRowId(classId, 0x34e302cf, &hasMana);
+        classHasMana.Set(hasMana != 0);
     }
 }
 
@@ -475,7 +475,8 @@ unsigned int CCCreatureStats::GetAutoLevelUp()
 // FUNCTION: 0x0071A210
 unsigned int CAppearance::GetRestrictionGroup()
 {
-    AppearanceCache::AppearanceEntry *entry = static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(appearanceType));
+    AppearanceCache::AppearanceEntry *entry =
+        static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(appearanceType));
     return entry->i9C.v;
 }
 
@@ -930,7 +931,6 @@ void CCCreatureStats::ReapplyPassivesForCondition()
     }
 }
 
-
 // FUNCTION: 0x0071BA40
 void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)
 {
@@ -1025,11 +1025,11 @@ bool CCCreatureStats::IsAbilityAvailable(unsigned int ability)
     {
         int level = creature->GetLevel();
         bool levelOk = level >= rec->prereqLevel.Get();
-        bool bVar1 = rec->prereqAbilityId.Get() == 0 || HasAbility(rec->prereqAbilityId.Get(), 0);
-        bool bVar2 =
+        bool abilityOk = rec->prereqAbilityId.Get() == 0 || HasAbility(rec->prereqAbilityId.Get(), 0);
+        bool attributeOk =
             rec->prereqAttributeId.Get() == 0 ||
             (double)creature->GetAttributeBase(rec->prereqAttributeId.Get()) >= (double)rec->prereqAttributeValue.Get();
-        bool bVar3 = true;
+        bool rankOk = true;
         if (GetAbilityType(ability, 0) == 1)
         {
             C2DASource *t = FindAbilityTable(g_rules->gdaStore);
@@ -1040,21 +1040,21 @@ bool CCCreatureStats::IsAbilityAvailable(unsigned int ability)
             t->GetBoolByRowId(id, 0x9c01305e, &flag);
             if (flag != 0)
             {
-                int iVar7 = 0;
+                int maxRank = 0;
                 int i = 0;
                 do
                 {
                     if (HasAbility(0x18707 - i, 0))
                     {
-                        iVar7 = 4 - i;
+                        maxRank = 4 - i;
                         break;
                     }
-                    i = i + 1;
+                    ++i;
                 } while (i < 4);
-                bVar3 = rec->rank.Get() <= iVar7;
+                rankOk = rec->rank.Get() <= maxRank;
             }
         }
-        return levelOk && bVar1 && bVar2 && bVar3;
+        return levelOk && abilityOk && attributeOk && rankOk;
     }
     return false;
 }
@@ -1425,7 +1425,7 @@ void CCCreatureStats::EnsureCreatureAbilities()
 
 #pragma inline_depth()
 // FUNCTION: 0x0071CE60
-float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, ECBase::ECString * b)
+float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, ECBase::ECString *b)
 {
     CooldownEntry *found = Cooldowns()->Find(a, b);
     if (found != 0)
@@ -1839,7 +1839,7 @@ unsigned int __cdecl CCCreatureStats::SaveSchema(Gff4::RootedFile *builder)
 }
 
 // FUNCTION: 0x0071DEE0
-void CCCreatureStats::CheckModalAbilities(char autoCancel, unsigned int ability, char shapechange)
+void CCCreatureStats::CheckModalAbilities(char autoCancel, int ability, char shapechange)
 {
     CCCreatureStats *volatile owner = this;
     _ReadWriteBarrier();
@@ -1865,15 +1865,16 @@ void CCCreatureStats::CheckModalAbilities(char autoCancel, unsigned int ability,
     ECBase::ECDynArray<int> *modes = &activeModalAbilities;
     if (modes != 0)
     {
-        ability = 0;
+        int &flags = ability;
+        flags = 0;
         int modeGroup = 0;
         for (unsigned int i = 0; i < modes->size(); ++i)
         {
             unsigned int id = (*modes)[i];
             if (autoCancel != 0)
             {
-                g_rules->GetInt(1, id, 0x56625c69, reinterpret_cast<int *>(&ability));
-                if ((ability & 1) != 0)
+                g_rules->GetInt(1, id, 0x56625c69, &flags);
+                if ((flags & 1) != 0)
                 {
                     owner->creature->SwitchModalAbilityOff(id);
                     continue;
@@ -2166,49 +2167,36 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
 // FUNCTION: 0x0071ECD0
 void CCCreatureStats::LoadTemplateAbilityList(CResGFF *gff, unsigned int *structure, int type)
 {
-    char *label = 0;
-    char *label_00 = 0;
-    CResGFF *g = gff;
+    const char *listLabel = 0;
+    const char *idLabel = 0;
     if (type == 2)
     {
-        label = "SpellList";
-        label_00 = "SpellNumber";
+        listLabel = "SpellList";
+        idLabel = "SpellNumber";
     }
     else if (type == 1)
     {
-        label = "TalentList";
-        label_00 = "TalentNumber";
+        listLabel = "TalentList";
+        idLabel = "TalentNumber";
     }
     else if (type == 3)
     {
-        label = "SkillList";
-        label_00 = "SkillID";
+        listLabel = "SkillList";
+        idLabel = "SkillID";
     }
-    CCCreatureStats *self = this;
-    CResGFF::ListRef local_18;
-    unsigned int local_20;
-    int local_1c;
-    int iVar1 = g->GetList(&local_18, structure, label);
-    if (iVar1 != 0)
+    CResGFF::ListRef list;
+    if (gff->GetList(&list, structure, listLabel))
     {
-        unsigned int index = 0;
-        unsigned int uVar2 = g->GetListCount(&local_18);
-        if (uVar2 > 0)
+        for (unsigned int index = 0; index < gff->GetListCount(&list); ++index)
         {
-            do
+            unsigned int entry;
+            if (gff->GetListElement(&entry, &list, index))
             {
-                iVar1 = g->GetListElement(&local_20, &local_18, index);
-                if (iVar1 != 0)
-                {
-                    uVar2 = g->ReadFieldINT(&local_20, label_00, &local_1c, -1);
-                    if (uVar2 != 0xffffffff)
-                    {
-                        self->AddAbility(uVar2, type, -1);
-                    }
-                }
-                index = index + 1;
-                uVar2 = g->GetListCount(&local_18);
-            } while (index < uVar2);
+                int success;
+                int abilityId = gff->ReadFieldINT(&entry, idLabel, &success, -1);
+                if (abilityId != -1)
+                    AddAbility(abilityId, type, -1);
+            }
         }
     }
 }
@@ -2286,8 +2274,7 @@ void CCCreatureStats::RemoveAbility(unsigned int ability, int type, ECBase::ECSt
                 if (tag)
                     s = *tag;
                 Cooldowns()->Remove(ab, &s);
-                ECBase::ECDynArray<unsigned int> *vec =
-                    GetAbilityList(GetAbilityType(ab, abilityType));
+                ECBase::ECDynArray<unsigned int> *vec = GetAbilityList(GetAbilityType(ab, abilityType));
                 vec->RemoveValue(ability);
                 CCCreature *cr = creature;
                 unsigned int v = cr->CGameObject_data.Get();
@@ -2348,8 +2335,7 @@ void CCCreatureStats::ForScript_CharGen_ClearAbilityList(unsigned int param)
     {
         if (i != 4)
         {
-            ECBase::ECDynArray<unsigned int> *abilities =
-                GetAbilityList(i);
+            ECBase::ECDynArray<unsigned int> *abilities = GetAbilityList(i);
             while (abilities->size() > 0)
                 RemoveAbility((*abilities)[0], i, 0, 1);
         }

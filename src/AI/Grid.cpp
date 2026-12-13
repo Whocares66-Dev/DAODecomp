@@ -56,11 +56,13 @@ bool Pathfinding::Grid::FindSubsetShift(unsigned int count, int rows, int column
 {
     if (rows != -1 && columns != -1)
     {
-        int product = rows * columns;
+        unsigned int height = rows;
+        unsigned int width = columns;
+        unsigned int product = height * width;
         int shift = 0;
         while (true)
         {
-            if (product == (int)count)
+            if (product == count)
             {
                 *outShift = shift;
                 return true;
@@ -68,7 +70,7 @@ bool Pathfinding::Grid::FindSubsetShift(unsigned int count, int rows, int column
             if (product == 0)
                 break;
             shift++;
-            product = ((unsigned int)rows >> shift) * ((unsigned int)columns >> shift);
+            product = (height >> shift) * (width >> shift);
         }
         return false;
     }
@@ -79,12 +81,12 @@ bool Pathfinding::Grid::FindSubsetShift(unsigned int count, int rows, int column
 // FUNCTION: 0x00A49010
 int Pathfinding::Grid::GetLightSubset(int row, int column)
 {
-    int iVar4 = row >> lightSubsetShift;
+    int subsetRow = row >> lightSubsetShift;
     int result = -1;
-    int iVar5 = column >> lightSubsetShift;
-    if (iVar4 < lightSubsetRows && iVar5 < lightSubsetColumns && iVar4 >= 0 && iVar5 >= 0)
+    int subsetColumn = column >> lightSubsetShift;
+    if (subsetRow < lightSubsetRows && subsetColumn < lightSubsetColumns && subsetRow >= 0 && subsetColumn >= 0)
     {
-        int idx = lightSubsetColumns * iVar4 + iVar5;
+        int idx = lightSubsetColumns * subsetRow + subsetColumn;
         if (lightSubsets8 != 0)
         {
             unsigned char b = lightSubsets8[idx];
@@ -101,17 +103,19 @@ int Pathfinding::Grid::GetLightSubset(int row, int column)
     return result;
 }
 
+static inline bool IsValidCell(const Grid &grid, int row, int column)
+{
+    return row < grid.rows && column < grid.columns && row >= 0 && column >= 0;
+}
+
 // From src/AI/0x00A49070_Pathfinding_Grid_CellKind.cpp
 // FUNCTION: 0x00A49070
 unsigned char Pathfinding::Grid::CellKind(int row, int column)
 {
     unsigned char result = 9;
-    if (this->cells != 0)
+    if (cells != 0 && IsValidCell(*this, row, column))
     {
-        if (row < this->rows && column < this->columns && row >= 0 && column >= 0)
-        {
-            result = this->cells[column + this->columns * row] & 0xf;
-        }
+        result = cells[column + columns * row] & 0xf;
     }
     return result;
 }
@@ -120,18 +124,13 @@ unsigned char Pathfinding::Grid::CellKind(int row, int column)
 // FUNCTION: 0x00A490B0
 void Pathfinding::Grid::AddPlaceableCounter(int row, int column)
 {
-    if (this->cells != 0)
+    if (cells != 0 && IsValidCell(*this, row, column))
     {
-        if (row < this->rows && column < this->columns && row >= 0 && column >= 0)
-        {
-            int idx = this->columns * row + column;
-            int count = (this->cells[idx] >> 4) & 3;
-            if (count < 3)
-            {
-                count = count + 1;
-            }
-            this->cells[idx] = this->cells[idx] ^ ((count << 4) ^ this->cells[idx]) & 0x30;
-        }
+        int idx = columns * row + column;
+        int count = (cells[idx] >> 4) & 3;
+        if (count < 3)
+            ++count;
+        cells[idx] ^= ((count << 4) ^ cells[idx]) & 0x30;
     }
 }
 
@@ -139,16 +138,13 @@ void Pathfinding::Grid::AddPlaceableCounter(int row, int column)
 // FUNCTION: 0x00A49110
 void Pathfinding::Grid::RemovePlaceableCounter(int row, int column)
 {
-    if (this->cells != 0)
+    if (cells != 0 && IsValidCell(*this, row, column))
     {
-        if (row < this->rows && column < this->columns && row >= 0 && column >= 0)
-        {
-            int idx = this->columns * row + column;
-            int count = (this->cells[idx] >> 4) & 3;
-            if (count > 0)
-                count = count - 1;
-            this->cells[idx] = this->cells[idx] ^ ((count << 4) ^ this->cells[idx]) & 0x30;
-        }
+        int idx = columns * row + column;
+        int count = (cells[idx] >> 4) & 3;
+        if (count > 0)
+            --count;
+        cells[idx] ^= ((count << 4) ^ cells[idx]) & 0x30;
     }
 }
 
@@ -157,9 +153,9 @@ void Pathfinding::Grid::RemovePlaceableCounter(int row, int column)
 int Pathfinding::Grid::CellCounter(int row, int column)
 {
     int result = 0;
-    if (this->cells != 0 && row < this->rows && column < this->columns && row >= 0 && column >= 0)
+    if (cells != 0 && IsValidCell(*this, row, column))
     {
-        result = (this->cells[this->columns * row + column] >> 4) & 3;
+        result = (cells[columns * row + column] >> 4) & 3;
     }
     return result;
 }
@@ -168,18 +164,13 @@ int Pathfinding::Grid::CellCounter(int row, int column)
 // FUNCTION: 0x00A491A0
 void Pathfinding::Grid::AddRingCounter(int row, int column)
 {
-    if (this->cells != 0)
+    if (cells != 0 && IsValidCell(*this, row, column))
     {
-        if (row < this->rows && column < this->columns && row >= 0 && column >= 0)
-        {
-            int idx = this->columns * row + column;
-            int level = this->cells[idx] >> 6;
-            if (level < 3)
-            {
-                level = level + 1;
-            }
-            this->cells[idx] = (unsigned char)((this->cells[idx] & 0x3f) | (level << 6));
-        }
+        int idx = columns * row + column;
+        int level = cells[idx] >> 6;
+        if (level < 3)
+            ++level;
+        cells[idx] = (cells[idx] & 0x3f) | (level << 6);
     }
 }
 
@@ -187,15 +178,13 @@ void Pathfinding::Grid::AddRingCounter(int row, int column)
 // FUNCTION: 0x00A491F0
 void Pathfinding::Grid::RemoveRingCounter(int row, int column)
 {
-    if (cells != 0 && row < rows && column < columns && row >= 0 && column >= 0)
+    if (cells != 0 && IsValidCell(*this, row, column))
     {
         int idx = columns * row + column;
-        int v = cells[idx] >> 6;
-        if (v > 0)
-        {
-            v = v - 1;
-        }
-        cells[idx] = (unsigned char)((cells[idx] & 0x3f) | (v << 6));
+        int level = cells[idx] >> 6;
+        if (level > 0)
+            --level;
+        cells[idx] = (cells[idx] & 0x3f) | (level << 6);
     }
 }
 
@@ -205,7 +194,7 @@ int Pathfinding::Grid::CellRingCounter(int row, int col)
 {
     unsigned char *data = cells;
     int result = 0;
-    if (data != 0 && row < rows && col < columns && row >= 0 && col >= 0)
+    if (data != 0 && IsValidCell(*this, row, col))
     {
         row = columns * row + col;
         _ReadWriteBarrier();
@@ -220,13 +209,8 @@ int Pathfinding::Grid::CellRingCounter(int row, int col)
 unsigned char Pathfinding::Grid::CellSoundData(int row, int column)
 {
     unsigned char result = 0;
-    if (this->soundData != 0)
-    {
-        if (row < this->rows && column < this->columns && row >= 0 && column >= 0)
-        {
-            result = this->soundData[column + this->columns * row];
-        }
-    }
+    if (soundData && IsValidCell(*this, row, column))
+        result = soundData[column + columns * row];
     return result;
 }
 
@@ -235,13 +219,8 @@ unsigned char Pathfinding::Grid::CellSoundData(int row, int column)
 float Pathfinding::Grid::CellHeight(int row, int column)
 {
     float result = 0.0f;
-    if (heights != 0 && row < rows)
-    {
-        if (column < columns && row >= 0 && column >= 0)
-        {
-            result = heights[columns * row + column] * 0.0625f;
-        }
-    }
+    if (heights && IsValidCell(*this, row, column))
+        result = heights[columns * row + column] * 0.0625f;
     return result;
 }
 
@@ -253,8 +232,7 @@ static float s_infinityCellHeight = std::numeric_limits<float>::infinity();
 float Pathfinding::Grid::CellHeightDifference(int row1, int column1, int row2, int column2)
 {
     float result = s_infinityCellHeight;
-    if (heights != 0 && row1 < rows && column1 < columns && row1 >= 0 && column1 >= 0 && row2 < rows &&
-        column2 < columns && row2 >= 0 && column2 >= 0)
+    if (heights != 0 && IsValidCell(*this, row1, column1) && IsValidCell(*this, row2, column2))
     {
         int diff = heights[columns * row1 + column1] - heights[columns * row2 + column2];
         int absDiff = abs(diff);
@@ -263,20 +241,28 @@ float Pathfinding::Grid::CellHeightDifference(int row1, int column1, int row2, i
     return result;
 }
 
+static __forceinline bool SetCellXY(const Grid &grid, Math::Vector4f *out, int row, int column)
+{
+    out->x = grid.origin.x;
+    out->y = grid.origin.y;
+    out->z = grid.origin.z;
+    if (IsValidCell(grid, row, column))
+    {
+        Math::Vector4f center;
+        center.x = column * grid.cellSize + grid.cellPadding + out->x;
+        out->x = center.x;
+        center.y = row * grid.cellSize + grid.cellPadding + out->y;
+        out->y = center.y;
+        return true;
+    }
+    return false;
+}
+
 // FUNCTION: 0x00A493B0
 Math::Vector4f *Pathfinding::Grid::CellCentreXY(Math::Vector4f *out, int row, int column)
 {
-    __declspec(align(16)) float tmp[3];
-    out->x = origin.x;
-    out->y = origin.y;
-    out->z = origin.z;
-    tmp[0] = 0.0f;
-    if (row < rows && column < columns && row >= 0 && column >= 0)
-    {
-        out->x = column * cellSize + cellPadding + out->x;
-        out->y = row * cellSize + cellPadding + out->y;
+    if (SetCellXY(*this, out, row, column))
         out->z = 0.0f;
-    }
     return out;
 }
 
@@ -284,7 +270,7 @@ Math::Vector4f *Pathfinding::Grid::CellCentreXY(Math::Vector4f *out, int row, in
 // FUNCTION: 0x00A49410
 int Pathfinding::Grid::RowOfPoint(const Math::Vector4f &point)
 {
-    int row = (int)(((point.y - cellPadding) - origin.y) / cellSize + 0.5);
+    int row = static_cast<int>(((point.y - cellPadding) - origin.y) / cellSize + 0.5);
     return row < 0 ? 0 : row;
 }
 
@@ -292,7 +278,7 @@ int Pathfinding::Grid::RowOfPoint(const Math::Vector4f &point)
 // FUNCTION: 0x00A49440
 int Pathfinding::Grid::ColumnOfPoint(const Math::Vector4f &point)
 {
-    int col = (int)(((point.x - cellPadding) - origin.x) / cellSize + 0.5);
+    int col = static_cast<int>(((point.x - cellPadding) - origin.x) / cellSize + 0.5);
     return col < 0 ? 0 : col;
 }
 
@@ -348,14 +334,11 @@ void Pathfinding::Grid::SetArrays(unsigned char *cells, short *heights, unsigned
 // FUNCTION: 0x00A49550
 void Pathfinding::Grid::SetCellKind(int row, int column, unsigned char kind)
 {
-    if (row < this->rows)
+    if (IsValidCell(*this, row, column))
     {
-        if (column < this->columns && row >= 0 && column >= 0)
-        {
-            int index = this->columns * row + column;
-            unsigned char *cell = this->cells + index;
-            *cell = *cell ^ ((this->cells[index] ^ kind) & 0xf);
-        }
+        int index = columns * row + column;
+        unsigned char *cell = cells + index;
+        *cell ^= (cells[index] ^ kind) & 0xf;
     }
 }
 
@@ -511,7 +494,7 @@ bool Pathfinding::Grid::TraceGround(Math::Vector4f *position, Graphics::ISceneIn
                 xyz.y = point.y;
                 xyz.z = point.z;
                 Math::Vector4f hitp;
-                hitp.CopyXYZ(&xyz);
+                hitp.CopyXYZ(&xyz.x);
                 Math::Vector4f aligned(hitp.x, hitp.y, hitp.z);
                 found = true;
                 Math::Vector4f candidate(aligned.v);
@@ -532,15 +515,8 @@ bool Pathfinding::Grid::TraceGround(Math::Vector4f *position, Graphics::ISceneIn
 Math::Vector4f *Pathfinding::Grid::CellPosition(Math::Vector4f *out, int row, int column, bool useTrace,
                                                 Graphics::ISceneInstance *scene)
 {
-    // The original aligns the stack for the local vector.
-    Math::Vector4f tmp;
-    out->x = origin.x;
-    out->y = origin.y;
-    out->z = origin.z;
-    if (row < rows && column < columns && row >= 0 && column >= 0)
+    if (SetCellXY(*this, out, row, column))
     {
-        out->x = column * cellSize + cellPadding + out->x;
-        out->y = row * cellSize + cellPadding + out->y;
         if (!useTrace)
         {
             out->z = CellHeight(row, column);
@@ -555,16 +531,9 @@ Math::Vector4f *Pathfinding::Grid::CellPosition(Math::Vector4f *out, int row, in
 // FUNCTION: 0x00A49BF0
 int Pathfinding::Grid::CanStepCoarse(int row1, int column1, int row2, int column2)
 {
-    if (CellKind(row1, column1) < 9)
-    {
-        if (CellKind(row2, column2) < 9)
-        {
-            if (CellHeightDifference(row1, column1, row2, column2) <= 0.5f)
-            {
-                return 1;
-            }
-        }
-    }
+    if (CellKind(row1, column1) < 9 && CellKind(row2, column2) < 9 &&
+        CellHeightDifference(row1, column1, row2, column2) <= 0.5f)
+        return 1;
     return 0;
 }
 

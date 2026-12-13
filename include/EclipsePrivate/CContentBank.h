@@ -39,8 +39,8 @@ class CContentBank
     CContentBank();
     virtual ~CContentBank();
     virtual bool Load();
-    virtual bool PrecacheGroup(ECBase::ECString *group, bool precache);
-    virtual bool Precache(bool precache);
+    virtual bool PrecacheGroup(ECBase::ECString *group, bool samplesOnly);
+    virtual bool Precache(bool samplesOnly);
     virtual unsigned GetMemoryUsedKB();
     virtual bool GetGroupProperty(ECBase::ECString *group, ECBase::ECString *property, int *value);
 

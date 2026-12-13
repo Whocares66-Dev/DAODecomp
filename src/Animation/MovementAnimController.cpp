@@ -28,15 +28,15 @@ inline bool TestFlag(unsigned flags, unsigned bit)
 extern CRules *g_rules;
 
 // MovementAnimController tuning constants in .rdata (0x00B59A60..0x00B59A80).
-extern const float kMoveAnimMinMotionWeight = 0.01f;    // 0x00B59A60 (StartLeafClips)
-extern const float kMoveAnimMaxBlend = 0.5f;            // 0x00B59A64
-extern const float kMoveAnimSpeedEpsilon = 1e-5f;       // 0x00B59A68
-static const float s_straightStartMaxDegrees = 45.0f;   // 0x00B59A6C
-static const float s_halfTurnStartMinDegrees = 157.5f;  // 0x00B59A70
-static const float kMoveAnimTurnMinDegrees = 30.0f;     // 0x00B59A74
-static const float s_turnRateExplore = 120.0f;          // 0x00B59A78
-static const float s_turnRateCombat = 240.0f;           // 0x00B59A7C
-static const float kMoveAnimMinPlayRate = 0.25f;        // 0x00B59A80
+extern const float kMoveAnimMinMotionWeight = 0.01f;   // 0x00B59A60 (StartLeafClips)
+extern const float kMoveAnimMaxBlend = 0.5f;           // 0x00B59A64
+extern const float kMoveAnimSpeedEpsilon = 1e-5f;      // 0x00B59A68
+static const float s_straightStartMaxDegrees = 45.0f;  // 0x00B59A6C
+static const float s_halfTurnStartMinDegrees = 157.5f; // 0x00B59A70
+static const float kMoveAnimTurnMinDegrees = 30.0f;    // 0x00B59A74
+static const float s_turnRateExplore = 120.0f;         // 0x00B59A78
+static const float s_turnRateCombat = 240.0f;          // 0x00B59A7C
+static const float kMoveAnimMinPlayRate = 0.25f;       // 0x00B59A80
 
 // The blend parameters and blend-node names (dynamic initialisers 0x00AD4DE0..0x00AD4FA0).
 ECBase::ECString MovementAnimController::s_paramMotion(L"Motion");
@@ -148,46 +148,46 @@ float MovementAnimController::ComputeRunBlend(float speed)
 
 // From src/Animation/0x00A69BA0_MovementAnimController_GetTransitionClipId.cpp
 // FUNCTION: 0x00A69BA0
-int MovementAnimController::GetTransitionClipId(char param_1)
+int MovementAnimController::GetTransitionClipId(char forceNextStop)
 {
-    int iVar1 = 0;
+    int clipId = 0;
     if (s_startStopEnabled != 0 && !data.strafing)
     {
-        if (param_1 != 0 || data.mode != 8 || (iVar1 = data.transitionClip, iVar1 == 0))
+        if (forceNextStop != 0 || data.mode != 8 || (clipId = data.transitionClip) == 0)
         {
-            iVar1 = data.nextStopClip;
+            clipId = data.nextStopClip;
         }
-        if (iVar1 == 1)
+        if (clipId == 1)
         {
-            iVar1 = 0;
+            clipId = 0;
         }
     }
-    return iVar1;
+    return clipId;
 }
 
 // From src/Animation/0x00A69BD0_MovementAnimController_SetRunLeanWeights.cpp
 // FUNCTION: 0x00A69BD0
 void MovementAnimController::SetRunLeanWeights(float leanValue, float blend)
 {
-    float a = 0.0f;
-    float b = 0.0f;
+    float rightWeight = 0.0f;
+    float leftWeight = 0.0f;
     if (data.moveFlags & 0xc)
     {
         if (leanValue > 0.0f)
         {
-            a = leanValue;
+            rightWeight = leanValue;
         }
         else if (leanValue < 0.0f)
         {
-            b = -leanValue;
+            leftWeight = -leanValue;
         }
     }
     else
     {
         data.lean->Reset();
     }
-    data.animBase->SetWeight(&s_nameRunLeanRight, a, blend, 0);
-    data.animBase->SetWeight(&s_nameRunLeanLeft, b, blend, 0);
+    data.animBase->SetWeight(&s_nameRunLeanRight, rightWeight, blend, 0);
+    data.animBase->SetWeight(&s_nameRunLeanLeft, leftWeight, blend, 0);
 }
 
 // From src/Animation/0x00A69C70_MovementAnimController_IsRunSpeed.cpp
@@ -204,8 +204,8 @@ bool MovementAnimController::IsRunSpeed(float speed) const
 // FUNCTION: 0x00A69C90
 void MovementAnimController::SetState(int state)
 {
-    data.previousState = this->data.state;
-    this->data.state = state;
+    data.previousInput.state = this->data.input.state;
+    this->data.input.state = state;
     if (state != 0)
     {
         data.active = true;
@@ -269,13 +269,18 @@ void MovementAnimController::ApplyModeWeights()
 // From
 // src/Animation/0x00A69EC0_MovementAnimController_MovementAnimController.cpp
 // FUNCTION: 0x00A69EC0
-MovementAnimController::MovementAnimController(AnimBase *param_1) : data(param_1)
+MovementAnimController::MovementAnimController(AnimBase *animBase) : data(animBase)
 {
     currentTreeName = &movementTreeName;
     ZeroTreeWeights();
 }
 
 // FUNCTION: 0x00A6A090 MovementAnimController::`scalar deleting destructor'
+
+static inline float DotXYZ(const Math::Vector4f &lhs, const Math::Vector4f &rhs)
+{
+    return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
+}
 
 // From src/Animation/0x00A6A0B0_MovementAnimController_ComputeMoveFlags.cpp
 // FUNCTION: 0x00A6A0B0
@@ -285,23 +290,23 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
     static const float s_backwardSectorMinDegrees = 91.0f;
     static const float s_directBackwardMinDegrees = 179.0f;
     unsigned int flags = 0;
-    float dot = data.input[2].Dot(data.input[3]);
-    const Vector3 &heading = data.input[3];
+    float dot = DotXYZ(data.input.facing, data.input.desiredFacing);
+    const Math::Vector4f &heading = data.input.facing;
     if (dot < 1.0f)
     {
         flags = 4;
-        float cross = data.input[2].y * heading.x - heading.y * data.input[2].x;
+        float cross = data.input.desiredFacing.y * heading.x - heading.y * data.input.desiredFacing.x;
         if (!(cross > 0.0f))
         {
             flags = 8;
         }
     }
     data.straightShare = 1.0f;
-    if (data.speed > 0.0f)
+    if (data.input.speed > 0.0f)
     {
         if (data.strafing)
         {
-            const Vector3 &motion = data.input[1];
+            const Math::Vector4f &motion = data.input.movementDirection;
             float ang = Vector3::AngleBetween(&motion, &heading);
 
             if (ang < s_forwardSectorMaxDegrees)
@@ -325,9 +330,9 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
 
             if (ang < s_directBackwardMinDegrees && ang > 1.0f)
             {
-                __declspec(align(16)) Vector3 local;
-                Vector3 *r = Vector3::Cross(&local, &motion, &heading);
-                if (r->z < 0.0f)
+                Math::Vector4f cross;
+                Math::Vector4f *turn = Vector3::Cross(&cross, &motion, &heading);
+                if (turn->z < 0.0f)
                     flags |= 0x10;
                 else
                     flags |= 0x20;
@@ -335,8 +340,8 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
         }
         else
         {
-            const Vector3 &direction = data.input[2];
-            float dot2 = direction.Dot(data.input[1]);
+            const Math::Vector4f &direction = data.input.desiredFacing;
+            float dot2 = DotXYZ(direction, data.input.movementDirection);
             if (dot2 > 0.0f)
             {
                 flags |= 1;
@@ -345,7 +350,7 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
             {
                 flags |= 2;
             }
-            float d = data.previousInput[0].z - data.input[0].z;
+            float d = data.previousInput.position.z - data.input.position.z;
             if (fabsf(d) > Math::EPSILON)
             {
                 flags |= 0x40;
@@ -373,112 +378,106 @@ void MovementAnimController::ClearTransition()
 
 // From src/Animation/0x00A6A300_MovementAnimController_PlayTransition.cpp
 // FUNCTION: 0x00A6A300
-void MovementAnimController::PlayTransition(unsigned int param_1, float param_2)
+void MovementAnimController::PlayTransition(unsigned int clipId, float speed)
 {
-    int animId = data.transitionClip;
+    int previousTransition = data.transitionClip;
     ClearTransition();
-    ECBase::ECString *pvVar2 = data.animBase->GetClipRootTreeName(param_1);
-    ECBase::ECString *pvVar3 = data.animBase->FindTreeNameForClip(&s_paramTransition);
-    bool bVar1 = false;
-    if (pvVar3 == pvVar2)
+    ECBase::ECString *clipTree = data.animBase->GetClipRootTreeName(clipId);
+    ECBase::ECString *transitionTree = data.animBase->FindTreeNameForClip(&s_paramTransition);
+    bool playing = false;
+    if (transitionTree == clipTree)
     {
-        bVar1 = data.animBase->PlayAnimationById(param_1, param_2, 0.0f, 1.0f, data.blend, 0, true);
+        playing = data.animBase->PlayAnimationById(clipId, speed, 0.0f, 1.0f, data.blend, 0, true);
     }
-    if (!bVar1)
+    if (!playing)
     {
         EndTransition();
     }
     else
     {
-        double fVar5;
-        double fVar6;
+        double weight;
         float *curve;
-        int idA;
-        AnimBase *pAVar4 = data.animBase;
-        data.transitionClip = param_1;
-        unsigned int animId_00 = pAVar4->nextAnimId;
-        fVar5 = pAVar4->GetWeightById(animId_00, 0);
-        if (fVar5 > 0.999999f)
+        AnimBase *animBase = data.animBase;
+        data.transitionClip = clipId;
+        unsigned int nextAnimId = animBase->nextAnimId;
+        weight = animBase->GetWeightById(nextAnimId, 0);
+        if (weight > 0.999999f)
         {
             SetBlankAnimation(this, 0, 2.5f, L"", L"");
-            curve = data.animBase->FindBlendCurve(animId_00, param_1, 0, 0);
+            curve = data.animBase->FindBlendCurve(nextAnimId, clipId, 0, 0);
             if (curve != 0)
             {
-                data.animBase->SetBlendCurveById(animId_00, curve, 0, 0);
-                data.animBase->SetRootBlendCurveById(animId_00, curve, false);
-                data.animBase->SetBlendCurveById(param_1, curve, 1, 0);
+                data.animBase->SetBlendCurveById(nextAnimId, curve, 0, 0);
+                data.animBase->SetRootBlendCurveById(nextAnimId, curve, false);
+                data.animBase->SetBlendCurveById(clipId, curve, 1, 0);
                 ActivateTree();
                 data.animBase->SetWeight(&s_paramMotion, 0.0f, data.blend, 0);
                 data.animBase->SetWeight(&s_paramTransition, 1.0f, data.blend, 0);
-                goto LAB_end;
+                return;
             }
         }
         else
         {
-            fVar5 = data.animBase->GetWeight(&s_paramMotion, 0);
-            if (fVar5 > 0.999999f)
+            weight = data.animBase->GetWeight(&s_paramMotion, 0);
+            if (weight > 0.999999f)
             {
-                fVar5 = data.animBase->GetWeight(&s_paramRun, 0);
-                pAVar4 = data.animBase;
-                if (fVar5 > 0.999999f)
+                weight = data.animBase->GetWeight(&s_paramRun, 0);
+                animBase = data.animBase;
+                if (weight > 0.999999f)
                 {
-                    curve = pAVar4->FindBlendCurve(0x46, param_1, 0, 0);
+                    curve = animBase->FindBlendCurve(0x46, clipId, 0, 0);
                 }
                 else
                 {
-                    fVar5 = pAVar4->GetWeight(&s_paramWalk, 0);
-                    if (!(fVar5 > 0.999999f))
-                        goto LAB_6b9;
-                    fVar5 = data.animBase->GetWeight(&s_paramWalkForward, 0);
-                    fVar6 = data.animBase->GetWeight(&s_paramWalkBackward, 0);
-                    pAVar4 = data.animBase;
-                    if (fVar5 > fVar6)
+                    weight = animBase->GetWeight(&s_paramWalk, 0);
+                    if (!(weight > 0.999999f))
+                        goto defaultBlend;
+                    double forwardWeight = data.animBase->GetWeight(&s_paramWalkForward, 0);
+                    double backwardWeight = data.animBase->GetWeight(&s_paramWalkBackward, 0);
+                    animBase = data.animBase;
+                    if (forwardWeight > backwardWeight)
                     {
-                        curve = pAVar4->FindBlendCurve(0x38, param_1, 0, 0);
+                        curve = animBase->FindBlendCurve(0x38, clipId, 0, 0);
                     }
                     else
                     {
-                        curve = pAVar4->FindBlendCurve(0x37, param_1, 0, 0);
+                        curve = animBase->FindBlendCurve(0x37, clipId, 0, 0);
                     }
                 }
                 if (curve != 0)
                 {
-                    data.animBase->SetBlendCurveById(param_1, curve, 1, 0);
-                    pAVar4 = data.animBase;
-                    pAVar4->SetBlendCurve(&s_paramTransition, curve, true, 0);
-                    pAVar4 = data.animBase;
-                    pAVar4->SetBlendCurve(&s_paramMotion, curve, false, 0);
+                    data.animBase->SetBlendCurveById(clipId, curve, 1, 0);
+                    data.animBase->SetBlendCurve(&s_paramTransition, curve, true, 0);
+                    data.animBase->SetBlendCurve(&s_paramMotion, curve, false, 0);
                     ActivateTree();
-                    data.animBase->SetWeightById(animId_00, 0.0f, data.blend, 0);
-                    data.animBase->SetRootWeightById(animId_00, 0.0f, data.blend);
+                    data.animBase->SetWeightById(nextAnimId, 0.0f, data.blend, 0);
+                    data.animBase->SetRootWeightById(nextAnimId, 0.0f, data.blend);
                     SetBlankAnimation(this, 0, 2.5f, L"", L"");
-                    goto LAB_end;
+                    return;
                 }
             }
             else
             {
-                if (animId != 0)
+                if (previousTransition != 0)
                 {
-                    curve = data.animBase->FindBlendCurve(animId, param_1, 0, 0);
+                    curve = data.animBase->FindBlendCurve(previousTransition, clipId, 0, 0);
                     if (curve != 0)
                     {
-                        data.animBase->SetBlendCurveById(param_1, curve, 1, 0);
-                        data.animBase->SetBlendCurveById(animId, curve, 0, 0);
-                        goto LAB_end;
+                        data.animBase->SetBlendCurveById(clipId, curve, 1, 0);
+                        data.animBase->SetBlendCurveById(previousTransition, curve, 0, 0);
+                        return;
                     }
                 }
             }
         }
-    LAB_6b9:
-        data.animBase->SetWeightById(animId_00, 0.0f, data.blend, 0);
-        data.animBase->SetRootWeightById(animId_00, 0.0f, data.blend);
+    defaultBlend:
+        data.animBase->SetWeightById(nextAnimId, 0.0f, data.blend, 0);
+        data.animBase->SetRootWeightById(nextAnimId, 0.0f, data.blend);
         SetBlankAnimation(this, 0, 2.5f, L"", L"");
         ActivateTree();
         data.animBase->SetWeight(&s_paramMotion, 0.0f, data.blend, 0);
         data.animBase->SetWeight(&s_paramTransition, 1.0f, data.blend, 0);
     }
-LAB_end:
-    return;
 }
 
 // From src/Animation/0x00A6A7E0_MovementAnimController_ComputeMotionClass.cpp
@@ -493,7 +492,7 @@ void MovementAnimController::ComputeMotionClass()
     }
     if (TestFlag(data.moveFlags, 0))
     {
-        float blend = ComputeRunBlend(data.speed);
+        float blend = ComputeRunBlend(data.input.speed);
         if (blend > 0.5f)
         {
             data.motionClass = 1;
@@ -532,7 +531,7 @@ void MovementAnimController::OnEnterMotionMode(int oldMode, unsigned int offset)
 
 // From src/Animation/0x00A6A9A0_MovementAnimController_ComputeRunLean.cpp
 // FUNCTION: 0x00A6A9A0
-float MovementAnimController::ComputeRunLean(int dtMs, void *heading, float speed)
+float MovementAnimController::ComputeRunLean(int dtMs, const Math::Vector4f *heading, float speed)
 {
     float result = 0.0f;
     if (data.lean != 0 && !data.combat && data.animBase->HasAnimationById(0x42, *currentTreeName))
@@ -561,50 +560,50 @@ float MovementAnimController::ComputeRunLean(int dtMs, void *heading, float spee
 // FUNCTION: 0x00A6AA70
 float MovementAnimController::ComputePlayRate(float speed)
 {
-    float fVar1;
-    float fVar2;
-    float local_8;
-    float local_4;
+    float highAnimSpeed;
+    float highGameSpeed;
+    float lowAnimSpeed;
+    float lowGameSpeed;
     float ratio;
     if (data.combat)
     {
         if (data.strafing)
         {
-            fVar1 = data.speeds.animSpeeds[2];
+            highAnimSpeed = data.speeds.animSpeeds[2];
         }
         else
         {
-            fVar1 = data.speeds.animSpeeds[3];
+            highAnimSpeed = data.speeds.animSpeeds[3];
         }
-        local_8 = fVar1;
-        fVar2 = data.speeds.gameSpeeds[2];
-        local_4 = fVar2;
+        lowAnimSpeed = highAnimSpeed;
+        highGameSpeed = data.speeds.gameSpeeds[2];
+        lowGameSpeed = highGameSpeed;
     }
     else
     {
-        local_8 = data.speeds.animSpeeds[0];
-        fVar1 = data.speeds.animSpeeds[1];
-        local_4 = data.speeds.gameSpeeds[0];
-        fVar2 = data.speeds.gameSpeeds[1];
+        lowAnimSpeed = data.speeds.animSpeeds[0];
+        highAnimSpeed = data.speeds.animSpeeds[1];
+        lowGameSpeed = data.speeds.gameSpeeds[0];
+        highGameSpeed = data.speeds.gameSpeeds[1];
     }
-    float r1 = speed / fVar1;
-    ratio = r1;
-    if (fabs(fVar2 - local_4) > Math::EPSILON)
+    float highSpeedRatio = speed / highAnimSpeed;
+    ratio = highSpeedRatio;
+    if (fabs(highGameSpeed - lowGameSpeed) > Math::EPSILON)
     {
-        if (fVar2 - Math::EPSILON < speed)
+        if (highGameSpeed - Math::EPSILON < speed)
         {
-            ratio = r1;
+            ratio = highSpeedRatio;
         }
-        else if (speed < local_4 - Math::EPSILON)
+        else if (speed < lowGameSpeed - Math::EPSILON)
         {
-            ratio = speed / local_8;
+            ratio = speed / lowAnimSpeed;
         }
         else
         {
-            float ll = local_4 / local_8;
-            float q = fVar2 / fVar1;
-            float t = (speed - local_4) / (fVar2 - local_4);
-            ratio = ll + t * (q - ll);
+            float lowRate = lowGameSpeed / lowAnimSpeed;
+            float highRate = highGameSpeed / highAnimSpeed;
+            float fraction = (speed - lowGameSpeed) / (highGameSpeed - lowGameSpeed);
+            ratio = lowRate + fraction * (highRate - lowRate);
         }
     }
     float result = data.playRateMultiplier * ratio;
@@ -655,7 +654,7 @@ void MovementAnimController::EnterStop()
     if (clip != 0)
     {
         float rate = 1.0f;
-        if (data.remainingDistance >= 0.0f)
+        if (data.input.remainingDistance >= 0.0f)
         {
             AnimClip *node = data.animBase->GetNodeById(clip);
             if (node)
@@ -663,7 +662,7 @@ void MovementAnimController::EnterStop()
                 Math::Vector4f gob(0.0f, 0.0f, 0.0f);
                 node->GetGobTranslation(0, &gob);
                 float mag = Vector3::Magnitude(node->endTranslation);
-                double r = data.remainingDistance / mag;
+                double r = data.input.remainingDistance / mag;
                 if (r < kMoveAnimMinPlayRate)
                 {
                     r = kMoveAnimMinPlayRate;
@@ -697,9 +696,9 @@ void MovementAnimController::EnterStart()
         {
             if (!TestFlag(data.moveFlags, 0))
                 goto end;
-            float angle = Vector3::AngleBetween<Vector3>(&data.input[1], &data.input[3]);
+            float angle = Vector3::AngleBetween(&data.input.movementDirection, &data.input.facing);
             bool odd = (data.moveFlags >> 2) & 1;
-            bool running = IsRunSpeed(data.targetSpeed);
+            bool running = IsRunSpeed(data.input.targetSpeed);
             if (angle < s_straightStartMaxDegrees)
                 clip = running ? 0x54 : 0x55;
             else if (angle < s_halfTurnStartMinDegrees)
@@ -725,8 +724,8 @@ void MovementAnimController::EnterStart()
             float length = sqrtf(
                 (node->endTranslation.y * node->endTranslation.y + node->endTranslation.x * node->endTranslation.x) +
                 node->endTranslation.z * node->endTranslation.z);
-            if (data.remainingDistance > 0.0f && data.remainingDistance < length)
-                translationScale = data.remainingDistance / length;
+            if (data.input.remainingDistance > 0.0f && data.input.remainingDistance < length)
+                translationScale = data.input.remainingDistance / length;
         }
         PlayTransition(clip, 1.0f);
         data.animBase->rootMotion.SetYawScale(yawScale);
@@ -741,7 +740,7 @@ end:
 // FUNCTION: 0x00A6AFF0
 void MovementAnimController::EnterTurnInPlace()
 {
-    float angle = Vector3::AngleBetween<Vector3>(&data.input[2], &data.input[3]);
+    float angle = Vector3::AngleBetween(&data.input.desiredFacing, &data.input.facing);
     if (angle > kMoveAnimTurnMinDegrees)
     {
         unsigned int id;
@@ -805,21 +804,22 @@ static const MovementAnimController::MovementAnimId s_walkAnimIdList[8] = {
 // FUNCTION: 0x00A6B180
 void MovementAnimController::SetInput(const MovementInput *in)
 {
-    for (int i = 0; i < 3; ++i)
-        *(__m128 *)&data.previousInput[i] = *(__m128 *)&data.input[i];
-    for (int i = 3; i < 5; ++i)
-        *(__m128 *)&data.previousInput[i] = *(__m128 *)&data.input[i];
-    data.previousSpeed = data.speed;
-    data.previousTargetSpeed = data.targetSpeed;
-    data.previousRemainingDistance = data.remainingDistance;
-    _mm_store_ps(&data.input[0].x, in->position.v);
-    _mm_store_ps(&data.input[1].x, in->movementDirection.v);
-    _mm_store_ps(&data.input[2].x, in->desiredFacing.v);
-    _mm_store_ps(&data.input[3].x, in->facing.v);
-    _mm_store_ps(&data.input[4].x, in->groundNormal.v);
-    data.speed = in->speed;
-    data.targetSpeed = in->targetSpeed;
-    data.remainingDistance = in->remainingDistance;
+    _mm_store_ps(&data.previousInput.position.x, data.input.position.v);
+    _mm_store_ps(&data.previousInput.movementDirection.x, data.input.movementDirection.v);
+    _mm_store_ps(&data.previousInput.desiredFacing.x, data.input.desiredFacing.v);
+    _mm_store_ps(&data.previousInput.facing.x, data.input.facing.v);
+    _mm_store_ps(&data.previousInput.groundNormal.x, data.input.groundNormal.v);
+    data.previousInput.speed = data.input.speed;
+    data.previousInput.targetSpeed = data.input.targetSpeed;
+    data.previousInput.remainingDistance = data.input.remainingDistance;
+    data.input.position.v = in->position.v;
+    data.input.movementDirection.v = in->movementDirection.v;
+    data.input.desiredFacing.v = in->desiredFacing.v;
+    data.input.facing.v = in->facing.v;
+    data.input.groundNormal.v = in->groundNormal.v;
+    data.input.speed = in->speed;
+    data.input.targetSpeed = in->targetSpeed;
+    data.input.remainingDistance = in->remainingDistance;
 }
 
 ECBase::ECDynArray<MovementAnimController::MovementAnimId> MovementAnimController::s_runAnimIds(s_runAnimIdList, 5);
@@ -830,9 +830,9 @@ ECBase::ECDynArray<MovementAnimController::MovementAnimId> MovementAnimControlle
 
 // From src/Animation/0x00A6B2B0_MovementAnimController_LoadAppearance.cpp
 // FUNCTION: 0x00A6B2B0
-void MovementAnimController::LoadAppearance(unsigned short param, char param2)
+void MovementAnimController::LoadAppearance(unsigned short appearanceRow, char gender)
 {
-    if (data.appearanceRow != param)
+    if (data.appearanceRow != appearanceRow)
     {
         if (data.lean)
         {
@@ -844,24 +844,15 @@ void MovementAnimController::LoadAppearance(unsigned short param, char param2)
             delete data.incline;
             data.incline = 0;
         }
-        bool has = g_rules->FindRow(2, param) != -1;
-        if (has)
+        bool hasAppearance = g_rules->FindRow(2, appearanceRow) != -1;
+        if (hasAppearance)
         {
             data.lean = new LeanController();
             data.incline = new InclineController();
         }
-        data.appearanceRow = param;
-        bool ok;
-        if (g_rules->GetString(2, param, 0xeb48d02a, &movementTreeName))
-        {
-            if (g_rules->GetString(2, data.appearanceRow, 0x75f492ec, &combatTreeName))
-            {
-                ok = true;
-                goto afterOk;
-            }
-        }
-        ok = false;
-    afterOk:
+        data.appearanceRow = appearanceRow;
+        bool foundTrees = g_rules->GetString(2, appearanceRow, 0xeb48d02a, &movementTreeName) &&
+                          g_rules->GetString(2, data.appearanceRow, 0x75f492ec, &combatTreeName);
         if (movementTreeName.size() > 0)
         {
             movementTreeName.resize(movementTreeName.size() - 4);
@@ -870,22 +861,22 @@ void MovementAnimController::LoadAppearance(unsigned short param, char param2)
         {
             combatTreeName.resize(combatTreeName.size() - 4);
         }
-        if (ok && param2 == 2)
+        if (foundTrees && gender == 2)
         {
-            bool fem;
-            fem = ECResMan::Manager()->HasResource(movementTreeName + L"_fem.anb");
-            if (fem)
+            bool hasFemaleTree;
+            hasFemaleTree = ECResMan::Manager()->HasResource(movementTreeName + L"_fem.anb");
+            if (hasFemaleTree)
             {
                 movementTreeName.append(L"_fem");
             }
-            fem = ECResMan::Manager()->HasResource(combatTreeName + L"_fem.anb");
-            if (fem)
+            hasFemaleTree = ECResMan::Manager()->HasResource(combatTreeName + L"_fem.anb");
+            if (hasFemaleTree)
             {
                 combatTreeName.append(L"_fem");
             }
         }
-        AnimBase *ab = data.animBase;
-        ab->SetWeight(currentTreeName, 0.0f, 4.0f, 0);
+        AnimBase *animBase = data.animBase;
+        animBase->SetWeight(currentTreeName, 0.0f, 4.0f, 0);
         Data::Speeds defaults;
         data.speeds = defaults;
         data.combat = false;
@@ -907,7 +898,7 @@ ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesCombat(s
 // FUNCTION: 0x00A6B5D0
 void MovementAnimController::UpdatePlayRate()
 {
-    float rate = ComputePlayRate(data.speed);
+    float rate = ComputePlayRate(data.input.speed);
     if (rate >= 0.0f && rate != data.appliedPlayRate)
     {
         data.appliedPlayRate = rate;
@@ -920,8 +911,7 @@ void MovementAnimController::UpdatePlayRate()
         for (unsigned i = 0; i < count; ++i)
         {
             const ECBase::ECString *name = &(*arr)[i];
-            AnimBase *__restrict ab = data.animBase;
-            ab->SetSpeed(name, rate, 0);
+            data.animBase->SetSpeed(name, rate, 0);
         }
     }
 }
@@ -944,11 +934,11 @@ void MovementAnimController::OnEnterIdleMode(int oldMode)
 
 // From src/Animation/0x00A6B710_MovementAnimController_OnEnterStartMode.cpp
 // FUNCTION: 0x00A6B710
-void MovementAnimController::OnEnterStartMode(int param)
+void MovementAnimController::OnEnterStartMode(int oldMode)
 {
     data.leafStartOffset = 0.0f;
     data.nextStopClip = 0;
-    switch (param)
+    switch (oldMode)
     {
     case 1:
     case 4:
@@ -962,9 +952,9 @@ void MovementAnimController::OnEnterStartMode(int param)
 
 // From src/Animation/0x00A6B760_MovementAnimController_OnEnterStopMode.cpp
 // FUNCTION: 0x00A6B760
-void MovementAnimController::OnEnterStopMode(int param)
+void MovementAnimController::OnEnterStopMode(int oldMode)
 {
-    switch (param)
+    switch (oldMode)
     {
     case 2:
     case 4:
@@ -976,9 +966,9 @@ void MovementAnimController::OnEnterStopMode(int param)
 
 // From src/Animation/0x00A6B780_MovementAnimController_OnEnterTurnMode.cpp
 // FUNCTION: 0x00A6B780
-void MovementAnimController::OnEnterTurnMode(int mode)
+void MovementAnimController::OnEnterTurnMode(int oldMode)
 {
-    switch (mode)
+    switch (oldMode)
     {
     case 1:
     case 0x10:
@@ -1008,7 +998,7 @@ void MovementAnimController::UpdateMotionWeights(int dt)
                 float lean = 0.0f;
                 if ((flags & 0xc) != 0)
                 {
-                    lean = ComputeRunLean(dt, &data.input[3], data.speed);
+                    lean = ComputeRunLean(dt, &data.input.facing, data.input.speed);
                 }
                 float w = 1.0f - fabsf(lean);
                 data.animBase->SetWeight(&s_nameWalkForward, w, data.blend, 0);
@@ -1020,7 +1010,7 @@ void MovementAnimController::UpdateMotionWeights(int dt)
                 data.animBase->SetWeight(&s_nameRunForward, 1.0f, data.blend, 0);
             }
         }
-        float rb = ComputeRunBlend(data.speed);
+        float rb = ComputeRunBlend(data.input.speed);
         data.animBase->SetWeight(&s_paramWalk, 1.0f - rb, data.blend, 0);
         data.animBase->SetWeight(&s_paramRun, rb, data.blend, 0);
         unsigned char s2 = (unsigned char)(data.moveFlags >> 1);
@@ -1137,7 +1127,7 @@ void MovementAnimController::UpdateNoMotion()
 {
     if (data.mode == 2)
     {
-        if (data.state == 3)
+        if (data.input.state == 3)
         {
             SetMode(8, 0);
         }
@@ -1160,7 +1150,7 @@ void MovementAnimController::UpdateNoMotion()
         }
         if (data.mode == 1)
         {
-            if (!data.combat && (data.moveFlags & 0xc) != 0 && data.state == 4)
+            if (!data.combat && (data.moveFlags & 0xc) != 0 && data.input.state == 4)
             {
                 SetMode(0x10, 0);
                 return;
@@ -1175,7 +1165,7 @@ void MovementAnimController::UpdateNoMotion()
             {
                 StopLeafClips();
             }
-            if (data.state != 0)
+            if (data.input.state != 0)
             {
                 return;
             }
@@ -1186,7 +1176,7 @@ void MovementAnimController::UpdateNoMotion()
         {
             return;
         }
-        if (data.state != 0)
+        if (data.input.state != 0)
         {
             return;
         }
@@ -1216,7 +1206,7 @@ void MovementAnimController::UpdateMotion(int dt)
         int t = data.animBase->GetAnimationTimeById(data.transitionClip);
         if (t < 0xfa)
         {
-            if (!IsRunSpeed(data.previousTargetSpeed) && IsRunSpeed(data.targetSpeed))
+            if (!IsRunSpeed(data.previousInput.targetSpeed) && IsRunSpeed(data.input.targetSpeed))
             {
                 SetMode(4, 0);
             }
@@ -1240,8 +1230,7 @@ void MovementAnimController::HardStop()
 // FUNCTION: 0x00A6BE40
 void MovementAnimController::SetCombat(bool combat)
 {
-    ECBase::ECString *pwVar1;
-    ECBase::ECString *pwVar3;
+    ECBase::ECString *activeTree;
     if (this->data.combat == combat)
     {
         return;
@@ -1254,24 +1243,24 @@ void MovementAnimController::SetCombat(bool combat)
     {
         return;
     }
-    bool bVar2 = false;
+    bool reactivate = false;
     if (data.mode != 1)
     {
         ZeroTreeWeights();
-        bVar2 = true;
+        reactivate = true;
     }
     StopLeafClips();
     if (!combat)
     {
-        pwVar1 = &movementTreeName;
-        data.animBase->SwapTreesIfOutOfOrder(pwVar1, &combatTreeName);
+        activeTree = &movementTreeName;
+        data.animBase->SwapTreesIfOutOfOrder(activeTree, &combatTreeName);
     }
     else
     {
-        pwVar1 = &combatTreeName;
-        data.animBase->SwapTreesIfOutOfOrder(pwVar1, &movementTreeName);
+        activeTree = &combatTreeName;
+        data.animBase->SwapTreesIfOutOfOrder(activeTree, &movementTreeName);
     }
-    currentTreeName = pwVar1;
+    currentTreeName = activeTree;
     this->data.combat = combat;
     if (combat)
     {
@@ -1286,7 +1275,7 @@ void MovementAnimController::SetCombat(bool combat)
             break;
         }
     }
-    if (bVar2)
+    if (reactivate)
     {
         ActivateTree();
         ApplyModeWeights();
@@ -1297,7 +1286,7 @@ void MovementAnimController::SetCombat(bool combat)
 // FUNCTION: 0x00A6BF00
 void MovementAnimController::Update(int dt)
 {
-    if (data.state == 0 || data.state == 3)
+    if (data.input.state == 0 || data.input.state == 3)
     {
         data.moveFlags = 0;
     }
@@ -1325,7 +1314,7 @@ void MovementAnimController::Update(int dt)
         }
     }
     data.previousMoveFlags = data.moveFlags;
-    data.previousState = data.state;
+    data.previousInput.state = data.input.state;
 }
 
 // From src/Animation/0x00A6BF70_MovementAnimController_EndTransition.cpp

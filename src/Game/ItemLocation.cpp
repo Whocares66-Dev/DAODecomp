@@ -558,8 +558,8 @@ void ItemLocation::AddItemListToSchema(Gff4::Template *schema, Gff4::RootedFile 
     AddField(*schema, id, file->AddTemplate(&t) | 0xc0000000);
 }
 
-// The string field's default is the address of a zero temporary (the exe
-// shares its slot with the dword field's -1).
+// GOG 0x007627BE reuses the item ID's default slot for a single zero word.
+// If TemplateResRef is missing, GetStringById reads past that word.
 // FUNCTION: 0x007626C0
 void ItemLocation::LoadItemList(Gff4::BlockRef *structReader, unsigned int listId)
 {
@@ -584,7 +584,8 @@ void ItemLocation::LoadItemList(Gff4::BlockRef *structReader, unsigned int listI
                     if (item == 0)
                     {
                         ECBase::ECString name = entry.GetStringById(
-                            Gff4::FieldId::TemplateResRef, reinterpret_cast<const ECBase::ECString &>((const int &)0));
+                            Gff4::FieldId::TemplateResRef,
+                            reinterpret_cast<const ECBase::ECString &>(static_cast<const unsigned int &>(0)));
                         if (name.size() > 0)
                         {
                             item = new CCItem(itemId, 0);

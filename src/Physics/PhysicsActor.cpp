@@ -65,12 +65,12 @@ __forceinline void AddDescShape(NxActorDesc_Template<PhysicsAllocator> &d, NxSha
     d.shapes.pushBack(s);
 }
 
-static __forceinline PhysicsScene *SceneOwner(PhysicsScene *scene)
+static inline PhysicsScene *SceneOwner(PhysicsScene *scene)
 {
     return static_cast<PhysicsScene *>(scene->nxScene->userData);
 }
 
-static __forceinline NxForceMode ToNxForceMode(int &mode)
+static inline NxForceMode ToNxForceMode(int &mode)
 {
     return static_cast<NxForceMode>(ToNxEnum(&mode));
 }
@@ -689,11 +689,11 @@ void Physics::PhysicsActor::ReleaseNxActorAt(unsigned int index)
         {
             const char *shapeName = shapes[j]->getName();
             shapes[j]->setName(0);
-            ::operator delete(const_cast<char *>(shapeName));
+            delete[] shapeName;
         }
         const char *actorName = actor->getName();
         actor->setName(0);
-        ::operator delete(const_cast<char *>(actorName));
+        delete[] actorName;
         PhysicsScene *s = scene;
         if (s != 0)
         {
@@ -794,11 +794,6 @@ Physics::PhysicsActor::~PhysicsActor()
         scene->RemoveDynamicActor(this);
 }
 
-static __forceinline void AllocateShapeName(NxShapeDesc &desc, int length)
-{
-    desc.name = static_cast<char *>(::operator new(length + 1));
-}
-
 static __forceinline void CopyShapeName(NxShapeDesc &desc, const ECBase::PoolCharString &name)
 {
     strcpy(const_cast<char *>(desc.name), name.c_str());
@@ -814,7 +809,7 @@ bool Physics::PhysicsActor::MakeBoxShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *
         int length = static_cast<int>(proto->name8.size());
         if (length > 0)
         {
-            AllocateShapeName(*p, length);
+            p->name = new char[length + 1];
             if (p->name)
                 CopyShapeName(*p, proto->name8.ToNarrow());
         }
@@ -841,7 +836,7 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(ECBase::ECDynArray<NxShapeDesc 
             int length = static_cast<int>(proto->name8.size());
             if (length > 0)
             {
-                AllocateShapeName(*desc, length);
+                desc->name = new char[length + 1];
                 if (desc->name)
                     CopyShapeName(*desc, proto->name8.ToNarrow());
             }
@@ -866,7 +861,7 @@ bool Physics::PhysicsActor::MakeSphereShapeDesc(ECBase::ECDynArray<NxShapeDesc *
     int length = static_cast<int>(proto->name8.size());
     if (length > 0)
     {
-        AllocateShapeName(*p, length);
+        p->name = new char[length + 1];
         if (p->name)
             CopyShapeName(*p, proto->name8.ToNarrow());
     }
@@ -888,7 +883,7 @@ void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(ECBase::ECDynArray<NxShape
     int length = static_cast<int>(proto->name8.size());
     if (length > 0)
     {
-        AllocateShapeName(*desc, length);
+        desc->name = new char[length + 1];
         if (desc->name)
             CopyShapeName(*desc, proto->name8.ToNarrow());
     }
@@ -916,7 +911,7 @@ void Physics::PhysicsActor::MakeConvexShapeDesc(ECBase::ECDynArray<NxShapeDesc *
     int length = static_cast<int>(proto->name8.size());
     if (length > 0)
     {
-        AllocateShapeName(*desc, length);
+        desc->name = new char[length + 1];
         if (desc->name)
             CopyShapeName(*desc, proto->name8.ToNarrow());
     }
@@ -1022,7 +1017,7 @@ void Physics::PhysicsActor::CreateTriggerShapes(float margin)
             NxShapeDesc *desc = slot->MakeTriggerBoxShapeDesc(margin);
             if (desc)
             {
-                char *name = static_cast<char *>(::operator new(sizeof("Trigger")));
+                char *name = new char[sizeof("Trigger")];
                 desc->name = name;
                 if (name)
                     memcpy(name, "Trigger", sizeof("Trigger"));

@@ -30,7 +30,6 @@ ScreenFade::ScreenFade()
 // FUNCTION: 0x0064C420
 void ScreenFade::SetBlurState(int mode)
 {
-    int state = mode;
     if (blurEffect != 0)
     {
         if (mode == 0)
@@ -38,16 +37,15 @@ void ScreenFade::SetBlurState(int mode)
             if (blurState != 0)
             {
                 blurEffect->SetEnabled(true);
-                Renderer::FBFloat32Resource *d = (Renderer::FBFloat32Resource *)(blurDirection);
-                if (d != 0)
+                if (blurDirection != 0)
                 {
-                    switch (d->kind)
+                    switch (blurDirection->kind)
                     {
                     case 3:
-                        d->SetValue(0.0f);
+                        static_cast<Renderer::FBFloat32Resource *>(blurDirection)->SetValue(0.0f);
                         break;
                     case 5:
-                        d->rangeMin = 0.0f;
+                        static_cast<Renderer::FBEclipseResource *>(blurDirection)->value = 0.0f;
                         break;
                     }
                 }
@@ -57,43 +55,40 @@ void ScreenFade::SetBlurState(int mode)
         {
             if (blurState != 1)
             {
-                float v = 0.0f;
-                Renderer::FBFloat32Resource *t = (Renderer::FBFloat32Resource *)(blurTime);
-                if (t != 0)
+                float time = 0.0f;
+                if (blurTime != 0)
                 {
-                    switch (t->kind)
+                    switch (blurTime->kind)
                     {
                     case 3:
-                        v = t->GetValue();
+                        time = static_cast<Renderer::FBFloat32Resource *>(blurTime)->GetValue();
                         break;
                     case 5:
-                        v = t->rangeMin;
+                        time = static_cast<Renderer::FBEclipseResource *>(blurTime)->value;
                         break;
                     }
                 }
-                Renderer::FBFloat32Resource *f = (Renderer::FBFloat32Resource *)(blurFadeOutStart);
-                if (f != 0)
+                if (blurFadeOutStart != 0)
                 {
-                    switch (f->kind)
+                    switch (blurFadeOutStart->kind)
                     {
                     case 3:
-                        f->SetValue(v);
+                        static_cast<Renderer::FBFloat32Resource *>(blurFadeOutStart)->SetValue(time);
                         break;
                     case 5:
-                        f->rangeMin = v;
+                        static_cast<Renderer::FBEclipseResource *>(blurFadeOutStart)->value = time;
                         break;
                     }
                 }
-                Renderer::FBFloat32Resource *d = (Renderer::FBFloat32Resource *)(blurDirection);
-                if (d != 0)
+                if (blurDirection != 0)
                 {
-                    switch (d->kind)
+                    switch (blurDirection->kind)
                     {
                     case 3:
-                        d->SetValue(1.0f);
+                        static_cast<Renderer::FBFloat32Resource *>(blurDirection)->SetValue(1.0f);
                         break;
                     case 5:
-                        d->rangeMin = 1.0f;
+                        static_cast<Renderer::FBEclipseResource *>(blurDirection)->value = 1.0f;
                         break;
                     }
                 }
@@ -107,7 +102,7 @@ void ScreenFade::SetBlurState(int mode)
             }
         }
     }
-    blurState = state;
+    blurState = mode;
 }
 
 // FUNCTION: 0x0064C540
@@ -155,10 +150,10 @@ void ScreenFade::SetColorFade(float value)
             switch (colorFadeTime->kind)
             {
             case 3:
-                ((Renderer::FBFloat32Resource *)colorFadeTime)->SetValue(value);
+                static_cast<Renderer::FBFloat32Resource *>(colorFadeTime)->SetValue(value);
                 break;
             case 5:
-                ((Renderer::FBFloat32Resource *)colorFadeTime)->rangeMin = value;
+                static_cast<Renderer::FBEclipseResource *>(colorFadeTime)->value = value;
                 break;
             }
         }
@@ -193,14 +188,14 @@ void ScreenFade::CreateEffects()
         {
             int resourceKind = p->kind;
             if (resourceKind == 4)
-                static_cast<Renderer::FBVector4fResource *>(p)->value.Math::VectorUA4f::VectorUA4f(&startColour);
+                static_cast<Renderer::FBVector4fResource *>(p)->value = startColour;
         }
         p = colorFadeEffect->FindResource(&static_cast<const ECBase::ECString &>(L"EndColour"));
         if (p != 0)
         {
             int resourceKind = p->kind;
             if (resourceKind == 4)
-                static_cast<Renderer::FBVector4fResource *>(p)->value.Math::VectorUA4f::VectorUA4f(&endColour);
+                static_cast<Renderer::FBVector4fResource *>(p)->value = endColour;
         }
         Renderer::FrameBufferResource *f;
         f = colorFadeEffect->FindResource(&static_cast<const ECBase::ECString &>(L"TimeToFade"));

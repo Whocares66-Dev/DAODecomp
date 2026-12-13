@@ -4,6 +4,7 @@
 #include "PCH/ResourcesPCH.h"
 #include "Endian.h"
 #include "Gff4/Field.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Gff4/FlatFile.h"
 #include "Gff4/FlatListRef.h"
 #include "Gff4/FlatRef.h"
@@ -19,33 +20,6 @@
 #include <vector>
 
 extern template Gff4::Field ECBase::ECDynArray<Gff4::Field>::s_default;
-
-// GFF4 primitive field type codes (low 16 bits of a type word).
-
-namespace
-{
-enum FieldTypeCode
-{
-    kFieldTypeUint8 = 0,
-    kFieldTypeSint8 = 1,
-    kFieldTypeUint16 = 2,
-    kFieldTypeSint16 = 3,
-    kFieldTypeUint32 = 4,
-    kFieldTypeSint32 = 5,
-    kFieldTypeUint64 = 6,
-    kFieldTypeSint64 = 7,
-    kFieldTypeFloat32 = 8,
-    kFieldTypeFloat64 = 9,
-    kFieldTypeVector3f = 10,
-    kFieldTypeVector4f = 12,
-    kFieldTypeQuaternionf = 13,
-    kFieldTypeString = 14,
-    kFieldTypeColor4f = 15,
-    kFieldTypeMatrix4x4f = 16,
-    kFieldTypeTlkString = 17
-};
-
-} // namespace
 
 namespace Gff4
 {
@@ -90,7 +64,7 @@ inline char *FieldAt(const Gff4::ImageView &image, unsigned int offset)
 inline char *DataAt(const Gff4::ImageView &image, unsigned int offset)
 {
     unsigned int dataBase = image.data->dataOffset;
-    return reinterpret_cast<char *>(image.data) + dataBase + offset;
+    return image.data->Bytes() + dataBase + offset;
 }
 
 } // namespace
@@ -118,49 +92,49 @@ void __cdecl SwapPrimitiveArray(unsigned int type, void *data, int count)
 {
     switch (type)
     {
-    case kFieldTypeUint16:
+    case Gff4::kFieldTypeUint16:
         Endian::SwapUInt16Array(data, count);
         return;
-    case kFieldTypeSint16:
+    case Gff4::kFieldTypeSint16:
         Endian::SwapWordArray(data, count);
         return;
-    case kFieldTypeUint32:
+    case Gff4::kFieldTypeUint32:
         Endian::SwapUInt32Array(data, count);
         return;
-    case kFieldTypeSint32:
+    case Gff4::kFieldTypeSint32:
         Endian::SwapDWordArray(data, count);
         return;
-    case kFieldTypeUint64:
+    case Gff4::kFieldTypeUint64:
         Endian::SwapUInt64Array(data, count);
         return;
-    case kFieldTypeSint64:
+    case Gff4::kFieldTypeSint64:
         Endian::SwapQWordArray(data, count);
         return;
-    case kFieldTypeFloat32:
+    case Gff4::kFieldTypeFloat32:
         Endian::SwapFloatArray(data, count);
         return;
-    case kFieldTypeFloat64:
+    case Gff4::kFieldTypeFloat64:
         Endian::SwapDoubleArray(data, count);
         return;
-    case kFieldTypeVector3f:
+    case Gff4::kFieldTypeVector3f:
         Endian::SwapVector3Array(data, count);
         return;
-    case kFieldTypeVector4f:
+    case Gff4::kFieldTypeVector4f:
         Endian::SwapVector4Array(data, count);
         return;
-    case kFieldTypeQuaternionf:
+    case Gff4::kFieldTypeQuaternionf:
         Endian::SwapVector4Array(data, count);
         return;
-    case kFieldTypeColor4f:
+    case Gff4::kFieldTypeColor4f:
         Endian::SwapColorArray(data, count);
         return;
-    case kFieldTypeMatrix4x4f:
+    case Gff4::kFieldTypeMatrix4x4f:
         SwapMatrix4x4fArray(data, count);
         return;
-    case kFieldTypeString:
+    case Gff4::kFieldTypeString:
         Endian::SwapUInt32Array(data, count);
         return;
-    case kFieldTypeTlkString:
+    case Gff4::kFieldTypeTlkString:
         Endian::SwapUInt32Array(data, count * 2);
         return;
     }
@@ -209,13 +183,13 @@ bool Gff4::FlatFile::FieldAlignmentGreater(const Field &a, const Field &b)
 }
 
 // FUNCTION: 0x00A2A9C0
-unsigned char *Gff4::FlatRef::GetDataPtr()
+unsigned char *Gff4::FlatRef::GetDataPtr() const
 {
     return file->data.Begin() + dataOffset;
 }
 
 // FUNCTION: 0x00A2AA10
-void *Gff4::FlatRef::GetFieldPtr(Field *field)
+void *Gff4::FlatRef::GetFieldPtr(Field *field) const
 {
     int off = field->offset;
     return GetDataPtr() + off;
@@ -237,7 +211,7 @@ void Gff4::FlatRef::SetOffsetField(Field *field, unsigned int value)
     if (field)
     {
         unsigned int flags = field->typeWord;
-        if (!IsReference(flags) && !static_cast<bool>((flags >> 31) & 1) && (flags & 0xffff) != kFieldTypeString)
+        if (!IsReference(flags) && !static_cast<bool>((flags >> 31) & 1) && (flags & 0xffff) != Gff4::kFieldTypeString)
             return;
         if ((flags & 0xffff) == 0xffff && !static_cast<bool>((flags >> 31) & 1))
             return;
@@ -283,14 +257,14 @@ void Gff4::FlatRef::SetStructRefField(Field *field, FlatRef *target)
 }
 
 // FUNCTION: 0x00A2AE90
-Gff4::TemplateView *Gff4::FlatRef::GetTemplateView(Gff4::TemplateView *out)
+Gff4::TemplateView *Gff4::FlatRef::GetTemplateView(Gff4::TemplateView *out) const
 {
     file->GetTemplateView(out, index);
     return out;
 }
 
 // The by-value overload: the same code, folded with FlatRef::GetTemplateView(void *) by the linker (/OPT:ICF).
-Gff4::TemplateView Gff4::FlatRef::GetTemplateView()
+Gff4::TemplateView Gff4::FlatRef::GetTemplateView() const
 {
     TemplateView view;
     file->GetTemplateView(&view, index);
@@ -392,9 +366,9 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
             targetType.value &= 0xdfffffff;
             value = field;
         }
-        if (!static_cast<bool>((targetType.value >> 30) & 1) && (targetType.value & 0xffff) == kFieldTypeString)
+        if (!static_cast<bool>((targetType.value >> 30) & 1) && (targetType.value & 0xffff) == Gff4::kFieldTypeString)
         {
-            SwapStructEndian(image, TypeWord(kFieldTypeString), valueOffset, visited);
+            SwapStructEndian(image, TypeWord(Gff4::kFieldTypeString), valueOffset, visited);
         }
         else
         {
@@ -415,7 +389,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
             SwapStructEndian(image, TypeWord(member->typeWord), memberOffset, visited);
         }
     }
-    else if ((type.value & 0xffff) == kFieldTypeString)
+    else if ((type.value & 0xffff) == Gff4::kFieldTypeString)
     {
         target = ReadDword(field);
         Endian::SwapUInt32Array(field, 1);
@@ -428,12 +402,12 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
             visited[target] = true;
         }
     }
-    else if ((type.value & 0xffff) == kFieldTypeTlkString)
+    else if ((type.value & 0xffff) == Gff4::kFieldTypeTlkString)
     {
         Endian::SwapUInt32Array(field, 1);
         unsigned int textOffset = ReadDword(field + sizeof(unsigned int));
         if (textOffset != 0)
-            SwapStructEndian(image, TypeWord(kFieldTypeString), offset + 4, visited);
+            SwapStructEndian(image, TypeWord(Gff4::kFieldTypeString), offset + 4, visited);
     }
     else if (GetPrimitiveSize(type.value) > 1)
     {

@@ -64,9 +64,8 @@ static inline __m128 CrossDirection(const Math::Vector4f &direction, const Math:
 // FUNCTION: 0x00A6DEC0 LeanController::`scalar deleting destructor'
 
 // FUNCTION: 0x00A6DEE0
-float LeanController::Update(unsigned int dtMs, void *headingData)
+float LeanController::Update(unsigned int dtMs, const Math::Vector4f *heading)
 {
-    const Math::Vector4f *heading = static_cast<const Math::Vector4f *>(headingData);
     if (direction.x == 0.0f && direction.y == 0.0f && direction.z == 0.0f)
     {
         direction.v = heading->v;

@@ -59,14 +59,12 @@ inline INetLayer::~INetLayer()
 {
 }
 
-static inline unsigned int GetSessionEntryPingReply(CNetLayerSessionListEntry *entries, unsigned int i,
-                                                           unsigned int k)
+static inline unsigned int GetSessionEntryPingReply(CNetLayerSessionListEntry *entries, unsigned int i, unsigned int k)
 {
     return k < 4 ? entries[i].pingReplyTicks[k] : 0xffffffff;
 }
 
-static inline unsigned int GetSessionEntryPingSend(CNetLayerSessionListEntry *entries, unsigned int i,
-                                                          unsigned int k)
+static inline unsigned int GetSessionEntryPingSend(CNetLayerSessionListEntry *entries, unsigned int i, unsigned int k)
 {
     return k < 4 ? entries[i].pingSendTicks[k] : 0xffffffff;
 }
@@ -1481,10 +1479,8 @@ int CNetLayer::QueueFragmentedMessage(int target, const void *data, unsigned int
         {
             CNetLayerWindow &window = windows[i];
             const int &player = window.connectionId;
-            if (player == target ||
-                (player != -2 &&
-                 ((window.inUse == 1 && target == -1) ||
-                  (target == -9 && AcceptsTargetMinusNine(GetPlayerInfo(player))))))
+            if (player == target || (player != -2 && ((window.inUse == 1 && target == -1) ||
+                                                      (target == -9 && AcceptsTargetMinusNine(GetPlayerInfo(player))))))
             {
                 if (fragment == 0)
                 {
@@ -1698,8 +1694,8 @@ int CNetLayer::FormatSessionEntryString(int index, ECBase::ECString *buffer)
 
 // FUNCTION: 0x00A35100
 int CNetLayer::StartSessionListing(int pageSize, int kind, int *hostAddress, unsigned short hostPort, int value,
-                                   unsigned short countA, ECBase::ECString *listA, unsigned short countB, ECBase::ECString *listB,
-                                   unsigned short countC, ECBase::ECString *listC)
+                                   unsigned short countA, ECBase::ECString *listA, unsigned short countB,
+                                   ECBase::ECString *listB, unsigned short countC, ECBase::ECString *listC)
 {
     if (sessionListingActive == 1)
         return 0;
@@ -1745,49 +1741,33 @@ int CNetLayer::StartSessionListing(int pageSize, int kind, int *hostAddress, uns
 int CNetLayer::RegisterListedHostEndpoints(int listKind)
 {
     int result = 0;
-    ECBase::ECString *host;
-    unsigned int remaining;
-    struct
-    {
-        unsigned outPort;
-        int outKind;
-        ECBase::ECString name;
-    } parsed;
+    ECBase::ECString listName;
 
     unsigned count;
     ECBase::ECString *list;
     if (static_cast<char>(listKind) == 1)
     {
-        if (!(historyHostCount > 0))
+        if (historyHostCount <= 0)
             goto done;
-        {
-            ECBase::ECString temp("History");
-            parsed.name = temp;
-        }
+        listName = "History";
         result = 1;
         count = historyHostCount;
         list = historyHosts;
     }
     else if (static_cast<char>(listKind) == 2)
     {
-        if (!(favoriteHostCount > 0))
+        if (favoriteHostCount <= 0)
             goto done;
-        {
-            ECBase::ECString temp("Favorite");
-            parsed.name = temp;
-        }
+        listName = "Favorite";
         result = 1;
         count = favoriteHostCount;
         list = favoriteHosts;
     }
     else
     {
-        if (static_cast<char>(listKind) != 3 || !(buddyHostCount > 0))
+        if (static_cast<char>(listKind) != 3 || buddyHostCount <= 0)
             goto done;
-        {
-            ECBase::ECString temp("Buddy");
-            parsed.name = temp;
-        }
+        listName = "Buddy";
         result = 1;
         count = buddyHostCount;
         list = buddyHosts;
@@ -1797,17 +1777,19 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
     {
         if (count > 0)
         {
-            host = list;
-            remaining = count;
+            ECBase::ECString *host = list;
+            unsigned remaining = count;
             while (remaining > 0)
             {
                 unsigned int *outAddress = static_cast<unsigned int *>(::operator new(0x10));
                 void *unused = ::operator new(0x10);
-                bool failed = internal->ParseAddressString(host->ToNarrow().c_str(), &parsed.outKind, outAddress,
-                                                           unused, &parsed.outPort) == 0;
+                unsigned outPort;
+                int outKind;
+                bool failed =
+                    internal->ParseAddressString(host->ToNarrow().c_str(), &outKind, outAddress, unused, &outPort) == 0;
                 if (!failed)
                 {
-                    FindOrAddEndpoint(parsed.outKind, outAddress, unused, parsed.outPort);
+                    FindOrAddEndpoint(outKind, outAddress, unused, outPort);
                     ::operator delete(outAddress);
                     ::operator delete(unused);
                 }

@@ -6,7 +6,10 @@
 #include "CClientExoApp.h"
 #include "CCModule.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldTypeCode.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/RootedFile.h"
+#include "Gff4/BlockRefScalarSetters.h"
 #include "ItemTemplate.h"
 #include "QuickslotEntry.h"
 #include "GuiAbilityRecords.h"
@@ -21,7 +24,12 @@ using ECBase::ECString;
 
 extern CRules *g_rules;
 
-extern const unsigned int g_quickbarFieldIds[5] = {16308, 16313, 16314, 16315, 16316};
+extern const unsigned int g_quickbarFieldIds[5] = {
+    Gff4::FieldId::SavegameQuickslots, Gff4::FieldId::SavegameQuickslots1, Gff4::FieldId::SavegameQuickslots2,
+    Gff4::FieldId::SavegameQuickslots3, Gff4::FieldId::SavegameQuickslots4};
+
+static const unsigned int kModuleListField = 0x3fd3;
+static const unsigned int kModuleOverrideListField = 0x3fd4;
 
 typedef Map<int, QuickslotEntry *> QuickbarMap;
 
@@ -30,11 +38,6 @@ typedef ECBase::ECDynArray<AbilityInstance *> AbilityInstanceList;
 static inline C2DASource *FindTableByName(GdaStore *store, const ECString &name)
 {
     return store->FindTableByName(name);
-}
-
-static inline void SaveQuickbarString(Gff4::BlockRef &block, unsigned int field, const ECString &value)
-{
-    block.SetStringById(field, &value);
 }
 
 static inline const wchar_t &characterOrTerminator(const ECString &text, ECString::size_type index)
@@ -94,11 +97,7 @@ QuickslotEntry::QuickslotEntry() : abilityId(0), resRef("")
     flag68 = true;
 }
 
-// FUNCTION: 0x0062A040
-void Gff4::Block::WriteByte(unsigned int offset, const unsigned char *value)
-{
-    data[offset] = *value;
-}
+// FUNCTION: 0x0062A040 Gff4::Block::WriteByte
 
 // FUNCTION: 0x0062A060
 const wchar_t *__cdecl Gff4::Block::GetBlockData(const Block *block, unsigned int offset)
@@ -119,17 +118,7 @@ void Gff4::BlockRef::SetInt8(unsigned int fieldId, const char &value)
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        unsigned int t = field->typeWord;
-        bool neg = ((t >> 31) & 1) != 0;
-        if (neg)
-            return;
-        bool f29 = ((t >> 29) & 1) != 0;
-        if (f29)
-            return;
-        bool f30 = ((t >> 30) & 1) != 0;
-        if (f30)
-            return;
-        if ((t & 0xffff) == 1)
+        if (IsScalarField(field->typeWord, Gff4::kFieldTypeSint8))
         {
             block->WriteByte(GetFieldOffset(field) + blockOffset, (const unsigned char *)&value);
         }
@@ -174,9 +163,8 @@ void CreatureAbilities::ReadItemDisplay(AbilityInstance *instance, const ResRef 
 {
     int abilityId;
     ECBase::ECString description;
-    ItemTemplate::ReadDisplay(*itemTemplate,
-                              instance->sourceItemName.GetValueAddress(), instance->itemIcon.GetValueAddress(),
-                              &description, &abilityId);
+    ItemTemplate::ReadDisplay(*itemTemplate, instance->sourceItemName.GetValueAddress(),
+                              instance->itemIcon.GetValueAddress(), &description, &abilityId);
 }
 
 // FUNCTION: 0x0062A260
@@ -196,7 +184,7 @@ const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const 
 
 // FUNCTION: 0x0062A300
 AbilityInstance *CreatureAbilities::FindInList(int abilityId, ECBase::ECDynArray<AbilityInstance *> *instanceList,
-                                             ECBase::ECString *itemTag)
+                                               ECBase::ECString *itemTag)
 {
     unsigned int i = 0;
     if (AbilityInstanceVectorSize(instanceList) > 0)
@@ -284,8 +272,8 @@ void CreatureAbilities::AddInstancesToStats(unsigned int abilityType, CCCreature
             if (instance->abilityTemplate.Get() != 0 && (abilityType != 4 || instance->sourceItem.Get() != 0xffffffff))
             {
                 unsigned int itemId = instance->sourceItem.Get();
-                creature->stats.Get()->AddAbility(
-                    instance->abilityTemplate.Get()->abilityId.Get(), abilityType, itemId);
+                creature->stats.Get()->AddAbility(instance->abilityTemplate.Get()->abilityId.Get(), abilityType,
+                                                  itemId);
             }
             ++i;
         } while (i < count);
@@ -305,8 +293,7 @@ void CreatureAbilities::RemoveInstancesFromStats(unsigned int abilityType, CCCre
             Ability *ability = instance->abilityTemplate.Get();
             if (ability != 0)
             {
-                creature->stats.Get()->RemoveAbility(ability->abilityId.Get(), abilityType,
-                                                                                0, 3);
+                creature->stats.Get()->RemoveAbility(ability->abilityId.Get(), abilityType, 0, 3);
             }
         }
     }
@@ -315,8 +302,7 @@ void CreatureAbilities::RemoveInstancesFromStats(unsigned int abilityType, CCCre
 // FUNCTION: 0x0062AA20
 bool CreatureAbilities::HasItemAbilitySource(int abilityId, ECBase::ECString *itemTag, int itemId)
 {
-    AbilityInstance *ai = FindInList(
-        abilityId, GetInstanceList(4)->GetValueAddress(), itemTag);
+    AbilityInstance *ai = FindInList(abilityId, GetInstanceList(4)->GetValueAddress(), itemTag);
     if (ai != 0)
     {
         SmartData::Attribute<unsigned int, ObjectIDMemberLookup> *source = &ai->sourceItem;
@@ -338,8 +324,7 @@ bool CreatureAbilities::CanUseItem(int abilityId, CCCreature *creature, ECString
     bool result = false;
     if (creature != 0)
     {
-        AbilityInstance *ai = FindInList(
-            abilityId, GetInstanceList(4)->GetValueAddress(), tag);
+        AbilityInstance *ai = FindInList(abilityId, GetInstanceList(4)->GetValueAddress(), tag);
         if (ai != 0)
         {
             unsigned int id = ai->sourceItem.Get();
@@ -356,7 +341,7 @@ bool CreatureAbilities::CanUseItem(int abilityId, CCCreature *creature, ECString
 // FUNCTION: 0x0062AAF0 std::_Tree<std::_Tmap_traits<int,QuickslotEntry *,std::less<int>,std::allocator<std::pair<int const ,QuickslotEntry *> >,0> >::find
 
 // FUNCTION: 0x0062AB60
-unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, const unsigned char &defaultValue)
+template <class T> unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, const T &defaultValue)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -365,8 +350,13 @@ unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, const unsigned char
     {
         return block->ReadByteChecked(blockOffset + GetFieldOffset(field), field->typeWord);
     }
-    return defaultValue;
+    return static_cast<unsigned char>(defaultValue);
 }
+
+template unsigned char Gff4::BlockRef::GetUInt8<unsigned char>(unsigned int, const unsigned char &);
+template unsigned char Gff4::BlockRef::GetUInt8<unsigned int>(unsigned int, const unsigned int &);
+template unsigned char Gff4::BlockRef::GetUInt8<int>(unsigned int, const int &);
+template unsigned char Gff4::BlockRef::GetUInt8<bool>(unsigned int, const bool &);
 
 // FUNCTION: 0x0062ABC0 ECBase::ECList<Ability *>::erase
 
@@ -430,8 +420,7 @@ int CreatureAbilities::NextFreeQuickslot(int from)
 // FUNCTION: 0x0062AF50
 void CreatureAbilities::DetachInstanceCooldown(int abilityId, int type, ECString *tag)
 {
-    AbilityInstance *ai =
-        FindInList(abilityId, GetInstanceList(type)->GetValueAddress(), tag);
+    AbilityInstance *ai = FindInList(abilityId, GetInstanceList(type)->GetValueAddress(), tag);
     if (ai != 0)
     {
         ai->SetCooldownEntry(0);
@@ -446,8 +435,7 @@ AbilityInstance *CreatureAbilities::FindInstance(int abilityId, ECBase::ECString
     {
         return 0;
     }
-    return FindInList(
-        abilityId, GetInstanceList(abilityType)->GetValueAddress(), itemTag);
+    return FindInList(abilityId, GetInstanceList(abilityType)->GetValueAddress(), itemTag);
 }
 
 // From src/Game/0x0062AFD0_CreatureAbilities_SetInstanceError.cpp
@@ -512,16 +500,17 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
                 {
                     Gff4::BlockRef item;
                     list.GetStructListElement(&item, index);
-                    item.SetUInt32(0x3fb7, entry->abilityId);
-                    item.SetStringById(0x3fb8, &entry->name);
-                    if (item.HasField(0x3fbf))
+                    item.SetUInt32(Gff4::FieldId::SavegameQuickslotAbility, entry->abilityId);
+                    item.SetStringById(Gff4::FieldId::SavegameQuickslotItemTag, &entry->name);
+                    if (item.HasField(Gff4::FieldId::SavegameQuickslotTemplate))
                     {
-                        SaveQuickbarString(item, 0x3fbf, ECString(entry->resRef.ToCString()));
+                        item.SetStringById(Gff4::FieldId::SavegameQuickslotTemplate,
+                                           &ECString(entry->resRef.ToCString()));
                     }
-                    if (item.HasField(0x3fcb))
+                    if (item.HasField(Gff4::FieldId::SavegameQuickslotNumber))
                     {
                         setting = static_cast<char>(bar.Key(cursor));
-                        item.SetInt8(0x3fcb, setting);
+                        item.SetInt8(Gff4::FieldId::SavegameQuickslotNumber, setting);
                     }
                 }
                 bar.Next(cursor);
@@ -529,25 +518,25 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
             }
         }
     }
-    if (saveStruct->HasField(0x3fbd))
+    if (saveStruct->HasField(Gff4::FieldId::SavegameCurentQbar))
     {
         unsigned int active = activeQuickbar;
-        saveStruct->SetUInt32(0x3fbd, active);
+        saveStruct->SetUInt32(Gff4::FieldId::SavegameCurentQbar, active);
     }
-    if (saveStruct->HasField(0x3fbe))
+    if (saveStruct->HasField(Gff4::FieldId::SavegameLockQbar))
     {
         setting = quickbarLocked.Get();
-        saveStruct->SetInt8(0x3fbe, setting);
+        saveStruct->SetInt8(Gff4::FieldId::SavegameLockQbar, setting);
     }
-    if (saveStruct->HasField(0x3fc9))
+    if (saveStruct->HasField(Gff4::FieldId::SavegameAutoLevelUp))
     {
         setting = static_cast<char>(autoLevelUp.Get());
-        saveStruct->SetInt8(0x3fc9, setting);
+        saveStruct->SetInt8(Gff4::FieldId::SavegameAutoLevelUp, setting);
     }
-    if (saveStruct->HasField(0x3fd3))
-        SaveQuickbarString(*saveStruct, 0x3fd3, GetModuleListWithCurrent());
-    if (saveStruct->HasField(0x3fd4))
-        SaveQuickbarString(*saveStruct, 0x3fd4, GetModuleOverrideListWithCurrent());
+    if (saveStruct->HasField(kModuleListField))
+        saveStruct->SetStringById(kModuleListField, &GetModuleListWithCurrent());
+    if (saveStruct->HasField(kModuleOverrideListField))
+        saveStruct->SetStringById(kModuleOverrideListField, &GetModuleOverrideListWithCurrent());
 }
 
 // The out-of-line DeleteAll AbilityChains::Clear (0x0062DA80) calls on g_guiAbilityRecords.
@@ -666,7 +655,6 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
         unsigned int defaultDword;
         unsigned int fieldByteOffset;
     } state;
-    unsigned char defaultByte;
     QuickbarMap *bar = quickbars;
     state.fieldByteOffset = 0;
     do
@@ -684,18 +672,19 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
                 {
                     Gff4::BlockRef elem;
                     list.GetStructListElement(&elem, index);
-                    int entryId = elem.GetRawDword(0x3fb7, state.defaultDword);
+                    int entryId = elem.GetRawDword(Gff4::FieldId::SavegameQuickslotAbility, state.defaultDword);
                     if (entryId != 0)
                     {
                         QuickslotEntry *entry = new QuickslotEntry;
                         entry->abilityId = entryId;
-                        entry->name.Assign(elem.GetWideStringPointer(0x3fb8, 0));
-                        entry->resRef.SetFromWideCString(elem.GetWideStringPointer(0x3fbf, 0));
+                        entry->name.Assign(elem.GetWideStringPointer(Gff4::FieldId::SavegameQuickslotItemTag, 0));
+                        entry->resRef.SetFromWideCString(
+                            elem.GetWideStringPointer(Gff4::FieldId::SavegameQuickslotTemplate, 0));
                         int slot = index;
-                        if (elem.HasField(0x3fcb))
+                        if (elem.HasField(Gff4::FieldId::SavegameQuickslotNumber))
                         {
                             unsigned int fallback = 0;
-                            unsigned char savedSlot = elem.GetUInt8(0x3fcb, *(const unsigned char *)&fallback);
+                            unsigned char savedSlot = elem.GetUInt8(Gff4::FieldId::SavegameQuickslotNumber, fallback);
                             slot = static_cast<char>(savedSlot);
                         }
                         bar->entries.insert(std::pair<const int, QuickslotEntry *>(slot, entry));
@@ -706,41 +695,40 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
             }
         }
         ++bar;
-        state.fieldByteOffset += 4;
-    } while (state.fieldByteOffset < 0x14);
+        state.fieldByteOffset += sizeof(g_quickbarFieldIds[0]);
+    } while (state.fieldByteOffset < sizeof(g_quickbarFieldIds));
 
-    if (saveStruct->HasField(0x3fbd))
+    if (saveStruct->HasField(Gff4::FieldId::SavegameCurentQbar))
     {
-        unsigned int fallback = activeQuickbar;
-        int v = saveStruct->GetRawDword(0x3fbd, fallback);
-        if (v < 5)
-        {
-            activeQuickbar = v;
-        }
+        int savedBar = saveStruct->GetRawDword(Gff4::FieldId::SavegameCurentQbar, activeQuickbar);
+        if (savedBar < 5)
+            activeQuickbar = savedBar;
     }
 
-    if (saveStruct->HasField(0x3fbe))
+    if (saveStruct->HasField(Gff4::FieldId::SavegameLockQbar))
     {
-        defaultByte = quickbarLocked.Get();
-        quickbarLocked.Set(saveStruct->GetUInt8(0x3fbe, defaultByte) != 0);
+        quickbarLocked.Set(saveStruct->GetUInt8(Gff4::FieldId::SavegameLockQbar, quickbarLocked.Get()) != 0);
     }
 
-    if (saveStruct->HasField(0x3fc9))
+    if (saveStruct->HasField(Gff4::FieldId::SavegameAutoLevelUp))
     {
-        defaultByte = static_cast<unsigned char>(autoLevelUp.Get());
-        autoLevelUp.Set(static_cast<char>(saveStruct->GetUInt8(0x3fc9, defaultByte)));
+        autoLevelUp.Set(static_cast<char>(
+            saveStruct->GetUInt8(Gff4::FieldId::SavegameAutoLevelUp, static_cast<unsigned char>(autoLevelUp.Get()))));
     }
 
-    if (saveStruct->HasField(0x3fd3))
+    if (saveStruct->HasField(kModuleListField))
     {
+        // Both module fields are checked before lookup. The original passes
+        // a single zero word instead of constructing a fallback ECString.
         unsigned int fallback = 0;
-        moduleList = saveStruct->GetStringById(0x3fd3, *(const ECBase::ECString *)&fallback);
+        moduleList = saveStruct->GetStringById(kModuleListField, reinterpret_cast<const ECString &>(fallback));
     }
 
-    if (saveStruct->HasField(0x3fd4))
+    if (saveStruct->HasField(kModuleOverrideListField))
     {
         state.defaultDword = 0;
-        moduleOverrideList = saveStruct->GetStringById(0x3fd4, *(const ECBase::ECString *)&state.defaultDword);
+        moduleOverrideList =
+            saveStruct->GetStringById(kModuleOverrideListField, reinterpret_cast<const ECString &>(state.defaultDword));
     }
 }
 
@@ -758,107 +746,68 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
     Ability *result = 0;
     if (g_guiAbilityRecords.entries.find(row) != g_guiAbilityRecords.entries.end())
         return g_guiAbilityRecords.FindValue(row);
-    unsigned int id;
 
-    struct
-    {
-        int guiType, useType;
-        float upkeepCost;
-        int showInCharGen;
-        unsigned char guiFlag;
-
-        int prerequisiteLevel, nameStrRef, prerequisiteValue, descriptionStrRef, conditionMode, tooltipStrRef;
-        float cost;
-        int conditions;
-        float cooldown;
-        int prerequisiteAttribute, abilityType;
-    } fields;
-    struct
-    {
-        int prerequisiteAbility, targetType;
-    } extra;
-    fields.cooldown = 0.0;
-    fields.cost = 0.0;
-    fields.abilityType = -1;
-    fields.upkeepCost = 0.0;
-    fields.useType = -1;
-    extra.targetType = -1;
-    extra.prerequisiteAbility = -1;
-    fields.prerequisiteLevel = -1;
-    fields.prerequisiteAttribute = -1;
-    fields.prerequisiteValue = -1;
-    fields.guiType = -1;
-    fields.nameStrRef = -1;
-    fields.descriptionStrRef = -1;
-    fields.tooltipStrRef = -1;
-    fields.showInCharGen = -1;
-    fields.guiFlag = 0;
-    fields.conditions = -1;
-    fields.conditionMode = -1;
+    float cooldown = 0.0f;
+    float cost = 0.0f;
+    int abilityType = -1;
+    float upkeepCost = 0.0f;
+    int useType = -1;
+    int targetType = -1;
+    int prerequisiteAbility = -1;
+    int prerequisiteLevel = -1;
+    int prerequisiteAttribute = -1;
+    int prerequisiteValue = -1;
+    int guiType = -1;
+    int nameStrRef = -1;
+    int descriptionStrRef = -1;
+    int tooltipStrRef = -1;
+    int showInCharGen = -1;
+    unsigned char guiFlag = 0;
+    int conditions = -1;
+    int conditionMode = -1;
 
     ECBase::ECString label;
+    ECBase::ECString icon;
+    if (g_rules->GetInt(1, row, 0xe1a8f4ea, &abilityType) && g_rules->GetInt(1, row, 0xacefc4c2, &useType) &&
+        g_rules->GetInt(1, row, 0x0f642429, &targetType) && g_rules->GetInt(1, row, 0xece22f72, &showInCharGen) &&
+        g_rules->GetString(1, row, 0xb49ca166, &label) && g_rules->GetString(1, row, 0xbcddb871, &icon) &&
+        g_rules->GetInt(1, row, 0x04d6c80a, &prerequisiteAbility) &&
+        g_rules->GetInt(1, row, 0xe17ef364, &prerequisiteLevel) &&
+        g_rules->GetInt(1, row, 0xb15c2b51, &prerequisiteAttribute) &&
+        g_rules->GetInt(1, row, 0x7cfe85d1, &prerequisiteValue) && g_rules->GetInt(1, row, 0xde32796d, &guiType) &&
+        g_rules->GetInt(1, row, 0xb1caee1d, &conditions) && g_rules->GetInt(1, row, 0x07342ea2, &conditionMode) &&
+        g_rules->GetFloat(1, row, 0x17f393ba, &cooldown) && g_rules->GetFloat(1, row, 0xf03d763e, &cost) &&
+        g_rules->GetFloat(1, row, 0x277e5e68, &upkeepCost) && g_rules->GetBool(0x6f, guiType, 0x9c01305e, &guiFlag) &&
+        g_rules->GetInt(1, row, 0x3273f70d, &nameStrRef) && g_rules->GetInt(1, row, 0x50a903b6, &descriptionStrRef) &&
+        g_rules->GetInt(1, row, 0xca603b31, &tooltipStrRef))
     {
-        ECBase::ECString icon;
-        id = row;
-        if (!g_rules->GetInt(1, id, 0xe1a8f4ea, &fields.abilityType))
-            goto finished;
-        if (g_rules->GetInt(1, id, 0xacefc4c2, &fields.useType) &&
-            g_rules->GetInt(1, id, 0x0f642429, &extra.targetType) &&
-            g_rules->GetInt(1, id, 0xece22f72, &fields.showInCharGen) &&
-            g_rules->GetString(1, id, 0xb49ca166, &label) && g_rules->GetString(1, id, 0xbcddb871, &icon) &&
-            g_rules->GetInt(1, id, 0x04d6c80a, &extra.prerequisiteAbility) &&
-            g_rules->GetInt(1, id, 0xe17ef364, &fields.prerequisiteLevel) &&
-            g_rules->GetInt(1, id, 0xb15c2b51, &fields.prerequisiteAttribute) &&
-            g_rules->GetInt(1, id, 0x7cfe85d1, &fields.prerequisiteValue) &&
-            g_rules->GetInt(1, id, 0xde32796d, &fields.guiType) &&
-            g_rules->GetInt(1, id, 0xb1caee1d, &fields.conditions) &&
-            g_rules->GetInt(1, id, 0x07342ea2, &fields.conditionMode) &&
-            g_rules->GetFloat(1, id, 0x17f393ba, &fields.cooldown) &&
-            g_rules->GetFloat(1, id, 0xf03d763e, &fields.cost) &&
-            g_rules->GetFloat(1, id, 0x277e5e68, &fields.upkeepCost) &&
-            g_rules->GetBool(0x6f, fields.guiType, 0x9c01305e, &fields.guiFlag) &&
-            g_rules->GetInt(1, id, 0x3273f70d, &fields.nameStrRef) &&
-            g_rules->GetInt(1, id, 0x50a903b6, &fields.descriptionStrRef) &&
-            g_rules->GetInt(1, id, 0xca603b31, &fields.tooltipStrRef))
-        {
-            result = new Ability;
-            Ability *ability = result;
-            ability->abilityId.Set(id);
-            ability->abilityType.Set(fields.abilityType);
-            ability->prereqAbilityId.Set(extra.prerequisiteAbility);
-            ability->prereqLevel.Set(fields.prerequisiteLevel);
-            ability->prereqAttributeId.Set(fields.prerequisiteAttribute);
-            ability->prereqAttributeValue.Set(fields.prerequisiteValue);
-            ability->guiType.Set(fields.guiType);
-            ability->conditions.Set(fields.conditions);
-            ability->conditionMode.Set(fields.conditionMode);
-            ability->cooldown.Set(fields.cooldown);
-            ability->cost.Set(fields.cost);
-            ability->costUpkeep.Set(fields.upkeepCost);
-            ability->showInCharGen.Set(fields.showInCharGen);
-            bool guiFlag;
-            memcpy(&guiFlag, &fields.guiFlag, sizeof(guiFlag));
-            ability->requiresCombatTraining.Set(guiFlag);
-            ability->useType.Set(fields.useType);
-            switch ((unsigned)fields.useType - 1)
-            {
-            case 0:
-            case 1:
-            case 2:
-            case 3:
-                break;
-            default:
-                ability->useType.Set(1);
-            }
-            ability->name.Set(label);
-            ability->nameStrRef.Set(fields.nameStrRef);
-            ability->descStrRef.Set(fields.descriptionStrRef);
-            ability->tooltipStrRef.Set(fields.tooltipStrRef);
-            ability->icon.Set(icon);
-            g_guiAbilityRecords.entries.insert(std::make_pair(id, ability));
-        }
+        result = new Ability;
+        result->abilityId.Set(row);
+        result->abilityType.Set(abilityType);
+        result->prereqAbilityId.Set(prerequisiteAbility);
+        result->prereqLevel.Set(prerequisiteLevel);
+        result->prereqAttributeId.Set(prerequisiteAttribute);
+        result->prereqAttributeValue.Set(prerequisiteValue);
+        result->guiType.Set(guiType);
+        result->conditions.Set(conditions);
+        result->conditionMode.Set(conditionMode);
+        result->cooldown.Set(cooldown);
+        result->cost.Set(cost);
+        result->costUpkeep.Set(upkeepCost);
+        result->showInCharGen.Set(showInCharGen);
+        bool requiresCombatTraining;
+        memcpy(&requiresCombatTraining, &guiFlag, sizeof(requiresCombatTraining));
+        result->requiresCombatTraining.Set(requiresCombatTraining);
+        result->useType.Set(useType);
+        if (static_cast<unsigned int>(useType) - 1 > 3)
+            result->useType.Set(1);
+        result->name.Set(label);
+        result->nameStrRef.Set(nameStrRef);
+        result->descStrRef.Set(descriptionStrRef);
+        result->tooltipStrRef.Set(tooltipStrRef);
+        result->icon.Set(icon);
+        g_guiAbilityRecords.entries.insert(std::make_pair(row, result));
     }
-finished:
     return result;
 }
 
@@ -976,20 +925,20 @@ void CCCreatureStats::DefineCPS1Schema(Gff4::Template *templateDef, Gff4::Rooted
 {
     SaveSchema_Fields(templateDef, file);
     Gff4::Template local(0x31535143);
-    AddField(local, 0x3fb7, 4);
-    AddField(local, 0x3fb8, 0xe);
-    AddField(local, 0x3fbf, 0xe);
-    AddField(local, 0x3fcb, 1);
+    AddField(local, Gff4::FieldId::SavegameQuickslotAbility, Gff4::kFieldTypeUint32);
+    AddField(local, Gff4::FieldId::SavegameQuickslotItemTag, Gff4::kFieldTypeString);
+    AddField(local, Gff4::FieldId::SavegameQuickslotTemplate, Gff4::kFieldTypeString);
+    AddField(local, Gff4::FieldId::SavegameQuickslotNumber, Gff4::kFieldTypeSint8);
     unsigned int ref = file->AddTemplate(&local) | 0xc0000000;
     for (unsigned int i = 0; i < 5; ++i)
     {
         AddField(*templateDef, g_quickbarFieldIds[i], ref);
     }
-    AddField(*templateDef, 0x3fbd, 4);
-    AddField(*templateDef, 0x3fbe, 1);
-    AddField(*templateDef, 0x3fc9, 1);
-    AddField(*templateDef, 0x3fd3, 0xe);
-    AddField(*templateDef, 0x3fd4, 0xe);
+    AddField(*templateDef, Gff4::FieldId::SavegameCurentQbar, Gff4::kFieldTypeUint32);
+    AddField(*templateDef, Gff4::FieldId::SavegameLockQbar, Gff4::kFieldTypeSint8);
+    AddField(*templateDef, Gff4::FieldId::SavegameAutoLevelUp, Gff4::kFieldTypeSint8);
+    AddField(*templateDef, kModuleListField, Gff4::kFieldTypeString);
+    AddField(*templateDef, kModuleOverrideListField, Gff4::kFieldTypeString);
 }
 
 // FUNCTION: 0x0062D6D0
@@ -1395,7 +1344,6 @@ void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
     }
     lastQueuedAbilities = *list;
 }
-
 
 // FUNCTION: 0x0062E9C0
 void AbilityChains::Find(CCCreatureStats *stats, int kind, int mask)

@@ -169,9 +169,9 @@ Math::Vector4f *__cdecl Math::Matrix4x4f::MultiplyVector4(Vector4f *out, const M
 }
 
 // FUNCTION: 0x004D37E0
-Math::Matrix4x4f *Math::Matrix4x4f::Transpose(Matrix4x4f *out)
+Math::Matrix4x4f *Math::Matrix4x4f::Transpose(Matrix4x4f *out) const
 {
-    float *s = m + 8;
+    const float *s = m + 8;
     float *d = out->m + 2;
     int i = 4;
     Vector3f t;

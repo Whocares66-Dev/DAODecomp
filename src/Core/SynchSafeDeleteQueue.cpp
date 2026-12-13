@@ -22,7 +22,7 @@ bool Multithreading::SynchSafeDeleteQueue::IsStillReferenced(SynchSafePointerLis
 
 // From src/Core/0x004CAAE0_Multithreading_SynchSafeDeleteQueue_Remove.cpp
 // FUNCTION: 0x004CAAE0
-void Multithreading::SynchSafeDeleteQueue::Remove(SynchSafePointerListBase *p)
+void Multithreading::SynchSafeDeleteQueue::Remove(const SynchSafePointerListBase *p)
 {
     if (flag != 1)
     {

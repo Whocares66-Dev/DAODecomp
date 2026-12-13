@@ -730,10 +730,7 @@ void GameModeExplore::UpdateLookAtOffset()
         Input *input = Input::Get();
         if (!InputIsDown(input, 0x19) && this->cameraRig != 0)
         {
-            __declspec(align(16)) Vector3 v;
-            v.x = creature->orientation.x;
-            v.y = creature->orientation.y;
-            v.z = creature->orientation.z;
+            Math::Vector4f v(creature->orientation.x, creature->orientation.y, creature->orientation.z);
             float pitch = Quaternion::Pitch(&this->cameraRig->orientation);
             a = Angle::Wrap(pitch - Vector3::Elevation(&v), -180.0f, 180.0f);
             CameraRig *rig = this->cameraRig;
@@ -2731,10 +2728,7 @@ void GameModeExplore::UpdateAim()
                  AimRecordValid(record, (unsigned char)g_abilityTargeting.GetAimTargetType());
     if (g_abilityTargeting.shape && valid)
     {
-        __declspec(align(16)) Math::Vector4f pos;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
+        Math::Vector4f pos(0.0f, 0.0f, 0.0f);
         bool outOfReach = false;
         CCObject *object = g_clientExoApp->GetObjectById(id);
         if (object)
@@ -2943,15 +2937,8 @@ void GameModeExplore::UseAbility(int a, int b, int c, int d, Math::Vector4f *e)
 // FUNCTION: 0x007116C0
 bool GameModeExplore::HandleMessage(const PerformAbilityOnTargetUnderCursorMessage &message)
 {
-    CCObject *object;
-    __declspec(align(16)) Math::Vector4f diff;
-    __declspec(align(16)) Math::Vector4f point;
-    struct
-    {
-        int range;
-        float radius;
-    } values;
-    object = g_clientExoApp->GetObjectById(s_guiTargetedPlayer.Get());
+    Math::Vector4f point;
+    CCObject *object = g_clientExoApp->GetObjectById(s_guiTargetedPlayer.Get());
     if (object != 0)
     {
         if (ValidTarget(object, (unsigned char)g_abilityTargeting.GetAimTargetType()))
@@ -3009,21 +2996,22 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnTargetUnderCursorMessa
     point.z = hit->position.z;
     if (g_abilityTargeting.shape == 2)
     {
-        g_rules->GetInt(1, g_abilityTargeting.ability, 0x81f2a384, &values.range);
-        g_rules->GetFloat(0x86, values.range, 0x45bd822c, &values.radius);
+        int rangeRow;
+        float radius;
+        g_rules->GetInt(1, g_abilityTargeting.ability, 0x81f2a384, &rangeRow);
+        g_rules->GetFloat(0x86, rangeRow, 0x45bd822c, &radius);
         CCObject *o = g_clientExoApp->GetObjectById(g_abilityTargeting.caster);
         if (o != 0)
         {
             Math::Vector4f *p = &o->position;
-            if (Math::Vector4f::Distance2D(&point, p) > values.radius)
+            if (Math::Vector4f::Distance2D(&point, p) > radius)
             {
-                diff.v = _mm_sub_ps(point.v, p->v);
+                Math::Vector4f diff(_mm_sub_ps(point.v, p->v));
                 Math::Vector4f norm;
                 point.v = _mm_add_ps(
-                    _mm_load_ps(&p->x),
-                    _mm_load_ps(&static_cast<Math::Vector4f *>(
-                                     Vector3::Scale3(&diff, &Vector3::Normalized(&norm, &diff)->x, values.radius))
-                                     ->x));
+                    p->v, _mm_load_ps(&static_cast<Math::Vector4f *>(
+                                           Vector3::Scale3(&diff, &Vector3::Normalized(&norm, &diff)->x, radius))
+                                           ->x));
             }
         }
     }
@@ -3262,7 +3250,7 @@ check: {
 // FUNCTION: 0x007121E0
 void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *list)
 {
-    int a, b;
+    long screenX, screenY;
     bool down = IsActionHeld(0x31);
     list->Clear(false);
     Input::AxisPoint axis;
@@ -3295,15 +3283,15 @@ void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *lis
                     Math::Vector4f pos;
                     pos.x = obj->position.x;
                     pos.y = obj->position.y;
-                    a = 0;
+                    screenX = 0;
                     pos.z = obj->position.z;
-                    b = 0;
+                    screenY = 0;
                     pos.w = 1.0f;
                     char hit;
-                    camera->ProjectToScreenInt(pos, &a, &b, &hit);
+                    camera->ProjectToScreenInt(pos, &screenX, &screenY, &hit);
                     int pt[2];
-                    pt[0] = a;
-                    pt[1] = b;
+                    pt[0] = screenX;
+                    pt[1] = screenY;
                     if ((hit && (char)rect.ContainsPointWithMargin(pt, 0, 0)) || (down && party->IsSelected((*ids)[i])))
                     {
                         list->push_back((*ids)[i]);

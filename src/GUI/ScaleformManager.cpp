@@ -200,6 +200,12 @@ void GUI::ScaleformManager::DispatchExternalInterface(GFxMovieView *obj, const c
 
 // FUNCTION: 0x00510CA0 GUI::GUIManager::Get
 
+// FUNCTION: 0x00510D20 std::_Tree<std::_Tset_traits<GuiMovie *, LayerLess, std::allocator<GuiMovie *>, 1> >::_Max
+
+// FUNCTION: 0x00510D40 std::_Tree<std::_Tset_traits<GuiMovie *, LayerLess, std::allocator<GuiMovie *>, 1> >::const_iterator::_Inc
+
+// FUNCTION: 0x00510DB0 std::_Allocate<ECInput::TypedCharacter>
+
 // FUNCTION: 0x00510E10 GFxState::GFxState
 
 // FUNCTION: 0x00510E70 GFxJpegSupportBase::~GFxJpegSupportBase
@@ -285,6 +291,8 @@ void *GUI::ScaleformDebugMemoryAllocator::AllocAligned(unsigned int size, unsign
 
 // GuiMovie.h's GetMovieView, emitted here (this is the first object that calls it).
 // FUNCTION: 0x00510FA0 GuiMovie::GetMovieView
+
+// FUNCTION: 0x00510FE0 GFxLog::`scalar deleting destructor'
 
 // FUNCTION: 0x00511010 GFxLogBase<GFxLog>::`scalar deleting destructor'
 
@@ -416,6 +424,8 @@ void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
 
 // FUNCTION: 0x00511350 Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,PlayMovieMessage,{GUI::ScaleformManager::HandleMessage,0}>::Handle
 
+// FUNCTION: 0x00511370 GFxState::`scalar deleting destructor'
+
 // From src/GUI/0x005113A0_EclipseGFxFileOpener_OpenFile.cpp
 // FUNCTION: 0x005113A0
 GFile *EclipseGFxFileOpener::OpenFile(const char *file)
@@ -433,6 +443,14 @@ bool GUI::ScaleformManager::MouseOverInterface()
     }
     return false;
 }
+
+// FUNCTION: 0x00511450 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieDef> > >::_Buynode
+
+// FUNCTION: 0x005114F0 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieView> > >::_Buynode
+
+// FUNCTION: 0x00511590 std::_Tree<std::_Tset_traits<GuiMovie *, LayerLess, std::allocator<GuiMovie *>, 1> >::_Buynode
+
+// FUNCTION: 0x005115D0 stdext::unchecked_copy<ECInput::TypedCharacter *, ECInput::TypedCharacter *>
 
 // FUNCTION: 0x00511640 std::_Find_if<std::_Tree::iterator,GUI::MovieViewEquals>
 
@@ -610,8 +628,14 @@ void GUI::ScaleformManager::UpdateAllLayouts()
 
 // FUNCTION: 0x00511E90 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieView> > >::_Erase
 
+// FUNCTION: 0x00511F30 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieDef> > >::_Ubound
+
 // FUNCTION: 0x00512000 DefaultSet<GuiMovie *, LayerLess>::DeleteAll
+// FUNCTION: 0x005120A0 ECBase::ECDynArray<GuiMovie *>::Back
+
 // FUNCTION: 0x00512100 DefaultSet<GuiMovie *, LayerLess>::Find<GUI::MovieViewEquals>
+
+// FUNCTION: 0x005121D0 std::vector<ECInput::TypedCharacter>::erase
 
 // FUNCTION: 0x005122A0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,StopMovieMessage,{ScaleformManager::HandleMessage,0}>
 
@@ -803,6 +827,8 @@ bool GUI::ScaleformManager::HandleMessage(const ::GUICursorScrollDownMessage &me
     return false;
 }
 
+// FUNCTION: 0x00512800 std::vector<ECInput::TypedCharacter>::clear
+
 // FUNCTION: 0x00512840 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorScrollUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
 
 // FUNCTION: 0x005128D0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorScrollDownMessage,{GUI::ScaleformManager::HandleMessage,0}>
@@ -898,6 +924,12 @@ void GUI::ScaleformManager::StopDragging(GuiMovie *movie)
     }
 }
 
+// FUNCTION: 0x00512A10 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieDef> > >::find
+
+// FUNCTION: 0x00512A90 std::_Tree<std::_Tset_traits<GuiMovie *, LayerLess, std::allocator<GuiMovie *>, 1> >::erase
+
+// FUNCTION: 0x00512D50 std::_Tree<std::_Tset_traits<GuiMovie *, LayerLess, std::allocator<GuiMovie *>, 1> >::erase
+
 // FUNCTION: 0x00512E20 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorLeftButtonDownMessage,{GUI::ScaleformManager::HandleMessage,0}>
 
 // FUNCTION: 0x00512EB0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorLeftButtonDblClickMessage,{GUI::ScaleformManager::HandleMessage,0}>
@@ -916,11 +948,17 @@ void GUI::ScaleformManager::StopDragging(GuiMovie *movie)
 
 // FUNCTION: 0x005132A0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorMiddleButtonUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
 
+// FUNCTION: 0x00513330 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieDef> > >::_Insert
+
+// FUNCTION: 0x00513530 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieView> > >::_Insert
+
 // FUNCTION: 0x00513730 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieDef> > >::erase
 
 // FUNCTION: 0x00513A20 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieView> > >::erase
 
 // FUNCTION: 0x00513CF0 std::_Tree<std::_Tset_traits<GuiMovie *, LayerLess> >::insert
+
+// FUNCTION: 0x00513D70 std::vector<ECInput::TypedCharacter>::_Buy
 
 // FUNCTION: 0x00513DC0 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieDef> > >::insert
 
@@ -929,6 +967,8 @@ void GUI::ScaleformManager::StopDragging(GuiMovie *movie)
 // FUNCTION: 0x00514120 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieDef> > >::erase
 
 // FUNCTION: 0x005141F0 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieView> > >::erase
+
+// FUNCTION: 0x005142C0 std::vector<ECInput::TypedCharacter>::operator=
 
 // FUNCTION: 0x005143E0 WStringMap<GPtr<GFxMovieDef>>::Insert
 
@@ -943,6 +983,8 @@ void GUI::ScaleformManager::StopDragging(GuiMovie *movie)
 // FUNCTION: 0x005145E0 ECBase::ECDynArray<ECInput::TypedCharacter>::ECDynArray
 
 // FUNCTION: 0x00514640 ECBase::ECDynArray<ECInput::WindowKeyEvent>::ECDynArray
+
+// FUNCTION: 0x005146A0 std::multiset<GuiMovie *, LayerLess>::~multiset
 
 // FUNCTION: 0x005146E0
 GPtr<GFxMovieDef> GUI::ScaleformManager::GetMovieDef(const ECBase::ECString &name)
@@ -1108,6 +1150,10 @@ static inline int ReadPointY(const Input::AxisPoint *p)
 }
 
 // Implicitly instantiated by ScaleformManager's constructors and LoadAtlasDescriptors.
+// FUNCTION: 0x00514FB0 std::map<ECBase::ECString, GPtr<GFxMovieDef> >::~map
+
+// FUNCTION: 0x00514FF0 std::map<ECBase::ECString, GPtr<GFxMovieView> >::~map
+
 // FUNCTION: 0x00515030 DefaultSet<GuiMovie *, LayerLess>::DefaultSet
 
 // FUNCTION: 0x005150C0 ECBase::ECDynArray<ECString >::InsertAt
@@ -1352,6 +1398,8 @@ void GUI::ScaleformManager::LoadAtlasDescriptors()
 
 // FUNCTION: 0x00515F10 WStringMap<GPtr<GFxMovieView> >::~WStringMap
 
+// FUNCTION: 0x00515FB0 std::vector<Multithreading::SynchSafePointer<Graphics::Texture> >::_Destroy
+
 // FUNCTION: 0x00515FE0
 void GUI::ScaleformManager::Initialize(const ECBase::ECString &language)
 {
@@ -1510,6 +1558,12 @@ void GUI::ScaleformManager::Update(float param_1, float param_2, bool param_3)
     s_updatePending = 0;
 }
 
+// FUNCTION: 0x00516920 std::vector<Multithreading::SynchSafePointer<Graphics::Texture> >::_Tidy
+
+// FUNCTION: 0x00516970 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::~ECDynArray
+
+// FUNCTION: 0x00516980 std::_Uninit_copy<Multithreading::SynchSafePointer<Graphics::Texture> *, Multithreading::SynchSafePointer<Graphics::Texture> *, std::allocator<Multithreading::SynchSafePointer<Graphics::Texture> > >
+
 // FUNCTION: 0x00516A20
 GImageInfoBase *GUI::ScaleformManager::LoadImage(const char *purl)
 {
@@ -1599,6 +1653,14 @@ GImageInfoBase *EclipseGFxImageLoader::LoadImage(const char *purl)
     return g_scaleformManager->LoadImage(purl);
 }
 
+// FUNCTION: 0x005173A0 std::vector<Multithreading::SynchSafePointer<Graphics::Texture> >::_Umove<Multithreading::SynchSafePointer<Graphics::Texture> *>
+
+// FUNCTION: 0x005173D0 std::vector<Multithreading::SynchSafePointer<Graphics::Texture> >::_Insert_n
+
+// FUNCTION: 0x00517670 std::vector<Multithreading::SynchSafePointer<Graphics::Texture> >::insert
+
+// FUNCTION: 0x00517700 std::vector<Multithreading::SynchSafePointer<Graphics::Texture> >::push_back
+
 // FUNCTION: 0x00517790
 GUI::ScaleformManager::ScaleformManager()
     : loader(*new GFxFileOpener, *new GFxZlibSupport, *new GFxJpegSupport), shuttingDown(false), running(true),
@@ -1681,6 +1743,8 @@ Messages::MessageReceiver *GUI::ScaleformManager::Clone()
 {
     return new ScaleformManager(*this);
 }
+
+// FUNCTION: 0x00518340 GUI::ScaleformManager::`scalar deleting destructor'
 
 // the exe folds this trivial body with Stub::NoOp_12 (0x0048D0A0)
 void EclipseGFxLog::LogMessageVarg(LogMessageType, const char *, va_list)

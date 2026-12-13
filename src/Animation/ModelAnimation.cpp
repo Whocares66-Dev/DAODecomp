@@ -2,9 +2,9 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
+#include "Animation/ModelAnimation.h"
 #include "Animation/AnimationManager.h"
 #include "AnimationEvent.h"
-#include "Animation/ModelAnimation.h"
 #include "Animation/ModelAnimationNode.h"
 #include "Clip.h"
 #include "Gff4/Field.h"

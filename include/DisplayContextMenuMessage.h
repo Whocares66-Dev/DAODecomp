@@ -1,6 +1,9 @@
 #pragma once
 #include "Messages/GameMessage.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class DisplayContextMenuMessage : public Messages::GameMessage
 {
@@ -18,5 +21,5 @@ class DisplayContextMenuMessage : public Messages::GameMessage
     virtual Messages::Message *Clone();
     virtual void InitType();
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
-    static DisplayContextMenuMessage *Create();
+    static Messages::Message *Create();
 };

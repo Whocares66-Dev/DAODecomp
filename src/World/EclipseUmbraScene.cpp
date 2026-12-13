@@ -1,31 +1,32 @@
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/EclipseUmbraScene.h"
-#include "Renderer/EclipseUmbraCommander.h"
-#include "Renderer/IPartitionUmbraCommander.h"
-#include "Renderer/OrthogonalCamera.h"
-#include "Renderer/ShadowMaps.h"
+#include "ECBase/ECList.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/MaterialObjectInstance.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "GraphicsStructures/SpeedTreeForest.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterGroup.h"
 #include "GraphicsStructures/ObjectNodeMesh.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
 #include "GraphicsStructures/TriangleIndices16.h"
 #include "Math/AABBAssignment.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Sphere.h"
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/IPartitionUmbraCommander.h"
+#include "Renderer/OrthogonalCamera.h"
+#include "Renderer/ShadowMaps.h"
+#include "SpeedTree.h"
 #include "Umbra/Camera.h"
 #include "Umbra/Cell.h"
 #include "Umbra/Matrix4x4.h"
 #include "Umbra/OBBModel.h"
 #include "Umbra/ReferenceCount.h"
 #include "Umbra/SphereModel.h"
-#include "ECBase/ECList.h"
-#include "Graphics.h"
-#include "SpeedTree.h"
+#include "Umbra/Vector.h"
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
 
@@ -53,11 +54,6 @@ extern "C" unsigned long __stdcall GetTickCount();
 
 namespace Renderer
 {
-template <class T> static inline const Umbra::Vector3 &AsUmbraVec3(const T &v)
-{
-    return reinterpret_cast<const Umbra::Vector3 &>(v);
-}
-
 unsigned __int64 EclipseUmbraScene::s_nonOpaquePassMask;
 
 // The local class's destructor, out of line: a jump into the imported Umbra::Commander::~Commander.
@@ -306,9 +302,9 @@ void EclipseUmbraScene::UpdateUmbraCamera(ICameraInternal *cam)
 // FUNCTION: 0x00466EB0
 Umbra::OBBModel *EclipseUmbraScene::CreateObbModel(const Math::AABB &bounds)
 {
-    Vector3 lowerBound(bounds.min.x, bounds.min.y, bounds.min.z);
-    Vector3 upperBound(bounds.max.x, bounds.max.y, bounds.max.z);
-    return Umbra::OBBModel::create(AsUmbraVec3(lowerBound), AsUmbraVec3(upperBound));
+    Umbra::Vector3 lowerBound = {bounds.min.x, bounds.min.y, bounds.min.z};
+    Umbra::Vector3 upperBound = {bounds.max.x, bounds.max.y, bounds.max.z};
+    return Umbra::OBBModel::create(lowerBound, upperBound);
 }
 
 } // namespace Renderer
@@ -488,7 +484,7 @@ static __forceinline void UpdateEmitterBounds(Umbra::Object *object, Math::AABB 
     if (Vector3::NotEquals(&upper, &lower))
     {
         object->set(7, false);
-        Math::Matrix4x4f matrix;
+        __declspec(align(16)) Umbra::Matrix4x4 matrix;
         memset(&matrix, 0, sizeof(matrix));
 
         static const volatile float minimumExtent = 0.001f;
@@ -497,25 +493,25 @@ static __forceinline void UpdateEmitterBounds(Umbra::Object *object, Math::AABB 
         if (x < 0.001f)
         {
             minimum = minimumExtent;
-            matrix.m00 = minimum;
+            matrix.row0.x = minimum;
         }
         else
         {
-            matrix.m00 = x;
+            matrix.row0.x = x;
             minimum = minimumExtent;
         }
         double y = static_cast<float>(upper.y - lower.y);
         if (y < 0.001f)
-            matrix.m11 = minimum;
+            matrix.row1.y = minimum;
         else
-            matrix.m11 = y;
+            matrix.row1.y = y;
         double z = static_cast<float>(upper.z - lower.z);
-        matrix.m22 = z < 0.001f ? minimum : z;
-        matrix.m30 = lower.x;
-        matrix.m31 = lower.y;
-        matrix.m32 = lower.z;
-        matrix.m33 = 1.0f;
-        object->setObjectToCellMatrix(matrix.m);
+        matrix.row2.z = z < 0.001f ? minimum : z;
+        matrix.row3.x = lower.x;
+        matrix.row3.y = lower.y;
+        matrix.row3.z = lower.z;
+        matrix.row3.w = 1.0f;
+        object->setObjectToCellMatrix(matrix);
     }
 }
 
@@ -644,13 +640,12 @@ EclipseUmbraScene::EclipseUmbraScene(Graphics::ISceneInstance *owner)
     camera = Umbra::Camera::create();
     camera->setBitMask(1);
     camera->setCell(cameraCell);
-    Vector3 center;
+    Umbra::Vector3 center;
     center.x = center.y = center.z = 0.0f;
-    Umbra::Matrix4x4 transform;
-    memcpy(&transform, Math::Matrix4x4f::GetIdentity(), sizeof(transform));
+    Umbra::Matrix4x4 transform = ToUmbraMatrix(*Math::Matrix4x4f::GetIdentity());
     camera->setCameraToCellMatrix(transform);
     cameraCell->setCellToWorldMatrix(transform);
-    unitSphereModel = Umbra::SphereModel::create(AsUmbraVec3(center), 1.0f);
+    unitSphereModel = Umbra::SphereModel::create(center, 1.0f);
     gui3dMask = 0;
     unsigned __int64 mask = Graphics::ParseMaterialCategory(L"3dgui");
     gui3dMask |= mask;
@@ -720,13 +715,13 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
             Math::Matrix4x4f world;
             world = *mesh->GetWorldMatrix();
             Math::Matrix4x4f transposed;
-            Math::Matrix4x4f transform = *world.Transpose(&transposed);
-            object->setObjectToCellMatrix(transform.m);
+            Umbra::Matrix4x4 transform = ToUmbraMatrix(*world.Transpose(&transposed));
+            object->setObjectToCellMatrix(transform);
             if (mesh->slot08() && !mesh->IsWorldPlacementBaked() &&
                 (static_cast<GraphicsStructures::Object *>(node->GetOwnerRenderable())->GetFlags() & 0x10000))
             {
                 secondary = Umbra::Object::create(model);
-                secondary->setObjectToCellMatrix(transform.m);
+                secondary->setObjectToCellMatrix(transform);
             }
         }
         else
@@ -755,15 +750,15 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
     case 6:
     case 7: {
         emitters.push_back(static_cast<GraphicsStructures::ObjectNodeEmitter *>(node));
-        Vector3f center(0.0f, 0.0f, 0.0f);
-        Vector3 halfExtents(1.0f, 1.0f, 1.0f);
-        model = Umbra::OBBModel::create(AsUmbraVec3(center), AsUmbraVec3(halfExtents));
+        Umbra::Vector3 center = {0.0f, 0.0f, 0.0f};
+        Umbra::Vector3 halfExtents = {1.0f, 1.0f, 1.0f};
+        model = Umbra::OBBModel::create(center, halfExtents);
         object = Umbra::Object::create(model);
         Math::Matrix4x4f world;
         world = *node->GetWorldMatrix();
         Math::Matrix4x4f transposed;
-        Math::Matrix4x4f transform = *world.Transpose(&transposed);
-        object->setObjectToCellMatrix(transform.m);
+        Umbra::Matrix4x4 transform = ToUmbraMatrix(*world.Transpose(&transposed));
+        object->setObjectToCellMatrix(transform);
         object->set(7, true);
         enabled = false;
         break;
@@ -787,8 +782,8 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
     }
     case 0x15: {
         object = Umbra::Object::create(unitSphereModel);
-        Math::Matrix4x4f identity = *Math::Matrix4x4f::GetIdentity();
-        object->setObjectToCellMatrix(identity.m);
+        Umbra::Matrix4x4 identity = ToUmbraMatrix(*Math::Matrix4x4f::GetIdentity());
+        object->setObjectToCellMatrix(identity);
         object->set(7, true);
         enabled = false;
         break;
@@ -808,14 +803,14 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
             transform.row3.x = sphere->center.x;
             transform.row3.y = sphere->center.y;
             transform.row3.z = sphere->center.z;
-            Math::Matrix4x4f copy = transform;
-            object->setObjectToCellMatrix(copy.m);
+            Umbra::Matrix4x4 copy = ToUmbraMatrix(transform);
+            object->setObjectToCellMatrix(copy);
             enabled = true;
         }
         else
         {
-            Math::Matrix4x4f identity = *Math::Matrix4x4f::GetIdentity();
-            object->setObjectToCellMatrix(identity.m);
+            Umbra::Matrix4x4 identity = ToUmbraMatrix(*Math::Matrix4x4f::GetIdentity());
+            object->setObjectToCellMatrix(identity);
             object->set(7, true);
         }
         break;

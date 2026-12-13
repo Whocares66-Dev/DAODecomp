@@ -44,7 +44,7 @@ extern template std::list<unsigned int>::size_type std::list<unsigned int>::size
 
 extern CRules *g_rules;
 
-WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &position);
+WideStringStream &__cdecl operator<<(WideStringStream &stream, const Math::VectorUA4f &position);
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
@@ -262,12 +262,12 @@ int CSCommandHandler::DropItemStart(Command *command, CCObject *object)
     {
         CDataArrays *d = new CDataArrays();
         CDataArrays *src = command->data;
-        d->SetVector(0, src->GetVector(0));
+        d->SetVector(0, &src->GetVector(0)->xyzw);
         o->AddSubAction(0xe, d, 0, 0, 0);
 
         d = new CDataArrays();
         src = command->data;
-        d->SetVector(0, src->GetVector(0));
+        d->SetVector(0, &src->GetVector(0)->xyzw);
         o->AddSubAction(0x28, d, 0, 0, 0);
 
         CDataArrays *b = new CDataArrays(*CommandData(command));
@@ -284,12 +284,12 @@ int CSCommandHandler::PickupItemStart(Command *command, CCObject *object)
     {
         CDataArrays *d = new CDataArrays();
         CDataArrays *src = command->data;
-        d->SetVector(0, src->GetVector(0));
+        d->SetVector(0, &src->GetVector(0)->xyzw);
         o->AddSubAction(0xe, d, 0, 0, 0);
 
         d = new CDataArrays();
         src = command->data;
-        d->SetVector(0, src->GetVector(0));
+        d->SetVector(0, &src->GetVector(0)->xyzw);
         o->AddSubAction(0x28, d, 0, 0, 0);
 
         CDataArrays *b = new CDataArrays(*CommandData(command));
@@ -762,8 +762,7 @@ int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerAr
         }
         if (placed)
         {
-            float distance =
-                Math::Vector4f::Distance2D(&position, &object->position);
+            float distance = Math::Vector4f::Distance2D(&position, &object->position);
             if ((double)distance > (double)object->PersonalSpace())
             {
                 CDataArrays *a = new CDataArrays();
@@ -1024,7 +1023,7 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
     Math::Vector4f position(0.0f, 0.0f, 0.0f);
     if (targetId == -1 || !target)
     {
-        position.v = command->data->GetVector(0)->v;
+        position.v = command->data->GetVector(0)->simd;
         targetId = -1;
     }
     else
@@ -1319,10 +1318,10 @@ int SubAction::Read(Gff4::BlockRef *gffStruct)
     uninterruptible = gffStruct->GetUInt8(0x415c, b) != 0;
     b = (unsigned char)savedField415D;
     savedField415D = gffStruct->GetUInt8(0x415d, b);
-    elapsedMs = gffStruct->GetRawDword(0x415e, *(const unsigned int *)&elapsedMs);
-    savedField415F = gffStruct->GetRawDword(0x415f, *(const unsigned int *)&savedField415F);
-    durationMs = gffStruct->GetRawDword(0x4160, *(const unsigned int *)&durationMs);
-    startDelayMs = gffStruct->GetRawDword(0x4161, *(const unsigned int *)&startDelayMs);
+    elapsedMs = gffStruct->GetInt32(0x415e, elapsedMs);
+    savedField415F = gffStruct->GetInt32(0x415f, savedField415F);
+    durationMs = gffStruct->GetInt32(0x4160, durationMs);
+    startDelayMs = gffStruct->GetInt32(0x4161, startDelayMs);
     Gff4::BlockRef buf = gffStruct->GetStructField(0x4162);
     if (buf.block != 0)
     {
@@ -1516,8 +1515,8 @@ int CSCommandHandler::MoveToLocationStart(Command *command, CCObject *object)
         self->AddSubAction(0x0e, b, 0, 0, 0);
 
         CDataArrays *c = new CDataArrays();
-        Math::Vector4f *vec = command->data->GetVector(1);
-        c->SetVector(0, vec);
+        const Vector3f *vec = command->data->GetVector(1);
+        c->SetVector(0, &vec->xyzw);
         self->AddSubAction(0x2a, c, 0, 0, 0);
 
         if (command->data->GetFlag(10) != 0)
@@ -1841,8 +1840,7 @@ applyDeathblow:
         }
         else
         {
-            newParams->distanceOffset =
-                -(CCObject::PersonalSpaces(creature, target) + 1.2f);
+            newParams->distanceOffset = -(CCObject::PersonalSpaces(creature, target) + 1.2f);
             newParams->blendTime = 0.15f;
         }
         unsigned tableId = 0x76;
@@ -2168,7 +2166,7 @@ int CSCommandHandler::MoveToObjectStart(Command *command, CCObject *object)
             position.z = self->position.z;
             trace << "Position before command: ";
             trace.stream.clear();
-            trace << *(const Vector3 *)&position;
+            trace << position;
         }
         {
             self->DebugTraceByTag(0x20, self->tagText, trace.str());

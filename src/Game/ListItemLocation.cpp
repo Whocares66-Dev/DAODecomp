@@ -3,6 +3,7 @@
 
 #include "ListItemLocation.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "InventoryFlagsGuard.h"
 #include <vector>
 #include "ListItemIteratorImpl.h"
@@ -247,7 +248,7 @@ void ListItemLocation::AddAt(CCItem *item, const ItemLocationKey &location)
 void __cdecl ListItemLocation::AddSaveFieldsToSchema(Gff4::Template *tmpl, Gff4::RootedFile *file, unsigned int listId)
 {
     ItemLocation::AddItemListToSchema(tmpl, file, listId);
-    tmpl->AddField(Gff4::FieldId::SavegameMaxItems, Gff4::FieldType(5));
+    tmpl->AddField(Gff4::FieldId::SavegameMaxItems, Gff4::FieldType(Gff4::kFieldTypeSint32));
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

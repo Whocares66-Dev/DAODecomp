@@ -445,7 +445,7 @@ void CreatureProperties::WriteToSaveList(Gff4::BlockRef *list, ECBase::ECDynArra
                     element = list->GetGenericListElement(first + i);
                     element.NewStructBlock((*properties)[static_cast<unsigned short>(pendingId)]->GetSaveStructType());
                     target = *element.ResolveStruct(&resolved);
-                    target.SetUInt16(propertyIdField, reinterpret_cast<const unsigned short &>(savedId));
+                    target.SetUInt16(propertyIdField, savedId);
                     (*properties)[static_cast<unsigned short>(pendingId)]->WriteToSave(&target);
                 }
             }

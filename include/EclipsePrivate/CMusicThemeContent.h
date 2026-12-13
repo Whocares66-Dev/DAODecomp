@@ -12,9 +12,9 @@ class CMusicThemeContent
     virtual bool SetTheme(const ECBase::ECString &name,
                           int delay); /* new slot 1, not yet matched, named after
                                          EclipsePrivate::CMusicThemeContent_FMOD::SetTheme */
-    virtual bool SetTrack(const ECBase::ECString *name, bool p2,
-                          bool p3);                   /* new slot 2, not yet matched, named after
-                                                         EclipsePrivate::CMusicThemeContent_FMOD::SetTrack */
+    virtual bool SetTrack(const ECBase::ECString *name, bool returnToMain,
+                          bool force);                /* new slot 2, not yet matched, named after
+                                                      EclipsePrivate::CMusicThemeContent_FMOD::SetTrack */
     virtual void Update(float dt, bool mode);         /* new slot 3, not yet matched, named after
                                                          EclipsePrivate::CMusicThemeContent_FMOD::Update */
     virtual void Restart();                           /* new slot 4, not yet matched, named after

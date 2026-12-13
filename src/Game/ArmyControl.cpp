@@ -6,7 +6,8 @@
 #include "AIMaster.h"
 #include "CClientExoApp.h"
 #include "CScriptEvent.h"
-#include "Gff4/BlockRef.h"
+#include "Gff4/BlockRefScalarSetters.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/RootedFile.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
@@ -20,9 +21,6 @@ extern CClientExoApp *g_clientExoApp;
 
 extern CRules *g_rules;
 
-// 0x006FC420: the army list's element access, out of line in the exe
-template __declspec(noinline) ArmyInfo *const &ECBase::ECDynArray<ArmyInfo *>::operator[](unsigned int n) const;
-
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass.
 // FUNCTION: 0x006FC3C0
@@ -31,7 +29,8 @@ inline __declspec(noinline) Messages::ClassInfo *ArmyControl::StaticClassInfo()
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
 
-// FUNCTION: 0x006FC420 ECBase::ECDynArray<ArmyInfo *>::operator[](unsigned int) const
+// The only caller (0x006FD32A) writes the army pointer through the returned slot.
+// FUNCTION: 0x006FC420 ECBase::ECDynArray<ArmyInfo *>::At(unsigned int)
 
 // FUNCTION: 0x006FC450
 void ArmyControl::ForScript_SetPlotActionsEnabled(bool value)
@@ -71,28 +70,15 @@ ArmyInfo::~ArmyInfo()
 // FUNCTION: 0x006FC680
 void ArmyInfo::WriteToSave(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *blk = saveStruct;
-    if (blk->block != 0)
+    if (saveStruct->block != 0)
     {
-        *(unsigned int *)&saveStruct = (unsigned short)armyId.Get();
-        blk->SetUInt16(0x41cc, *(unsigned short *)&saveStruct);
-        *(unsigned int *)&saveStruct = (unsigned short)state.Get();
-        blk->SetUInt16(0x41cd, *(unsigned short *)&saveStruct);
-        *(int *)&saveStruct = health.Get();
-        blk->SetInt32(0x41ce, *(int *)&saveStruct);
-        if (blk->HasField(0x41cf))
-        {
-            *(char *)&saveStruct = updated.Get();
-            blk->SetInt8(0x41cf, *(char *)&saveStruct);
-        }
+        saveStruct->SetUInt16(Gff4::FieldId::SavegamePlotActionID, static_cast<unsigned short>(armyId.Get()));
+        saveStruct->SetUInt16(Gff4::FieldId::SavegamePlotActionState, static_cast<unsigned short>(state.Get()));
+        saveStruct->SetInt32(Gff4::FieldId::SavegamePlotActionCount, health.Get());
+        if (saveStruct->HasField(Gff4::FieldId::SavegamePlotActionUpdated))
+            saveStruct->SetInt8(Gff4::FieldId::SavegamePlotActionUpdated, updated.Get());
     }
 }
-
-// ArmyControl::UpdateCooldowns (0x006FC7B0) stays in
-// src/Game/0x006FC7B0_ArmyControl_UpdateCooldowns.cpp: it assigns ArmyInfo's
-// event string (std::wstring in ArmyInfo.h) to CScriptEvent's ECString through
-// ECString's operator= (0x004C2AB0); it matches only once ArmyInfo.h declares
-// that member as ECBase::ECString.
 
 // FUNCTION: 0x006FC7B0
 int ArmyControl::UpdateCooldowns(float dt)
@@ -157,7 +143,7 @@ void ArmyControl::WriteToSave(Gff4::BlockRef *blk)
     if (blk->block != 0)
     {
         Gff4::BlockRef list;
-        blk->GetStructListField(&list, 0x41cb);
+        blk->GetStructListField(&list, Gff4::FieldId::SavegamePlotActionsList);
         if (list.block != 0)
         {
             unsigned int count = armyInfos.size();
@@ -170,9 +156,9 @@ void ArmyControl::WriteToSave(Gff4::BlockRef *blk)
             }
         }
         unsigned short v = enabled.Get();
-        blk->SetUInt16(0x41c9, v);
+        blk->SetUInt16(Gff4::FieldId::SavegamePlotActionsEnabled, v);
         v = (unsigned short)actionSet.Get();
-        blk->SetUInt16(0x41ca, v);
+        blk->SetUInt16(Gff4::FieldId::SavegamePlotActionsCurrentSet, v);
     }
 }
 
@@ -264,13 +250,13 @@ void ArmyInfo::ReadFromSave(Gff4::BlockRef *block)
 {
     if (block->block != 0)
     {
-        unsigned int stateValue = block->GetUInt16(0x41cd, 0);
+        unsigned int stateValue = block->GetUInt16(Gff4::FieldId::SavegamePlotActionState, 0);
         *state.GetValueAddress() = stateValue;
-        unsigned int healthValue = block->GetRawDword(0x41ce, 0);
+        unsigned int healthValue = block->GetRawDword(Gff4::FieldId::SavegamePlotActionCount, 0);
         *health.GetValueAddress() = healthValue;
-        if (block->HasField(0x41cf))
+        if (block->HasField(Gff4::FieldId::SavegamePlotActionUpdated))
         {
-            updated.Set(block->GetUInt8(0x41cf, 0) != 0);
+            updated.Set(block->GetUInt8<unsigned char>(Gff4::FieldId::SavegamePlotActionUpdated, 0) != 0);
         }
     }
 }
@@ -326,8 +312,7 @@ void ArmyControl::ForScript_SetPlotActionState(unsigned int id, int value)
     {
         if ((*vec)[i] == defaultArmyInfo)
         {
-            const ECBase::ECDynArray<ArmyInfo *> &slots = *vec;
-            const_cast<ArmyInfo *&>(slots[i]) = army;
+            *vec->At(i) = army;
             armies.NotifyObservers();
             return;
         }
@@ -439,7 +424,7 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
     ArmyInfo *info;
     if (saveStruct->block != 0)
     {
-        saveStruct->GetStructListField(&list, 0x41cb);
+        saveStruct->GetStructListField(&list, Gff4::FieldId::SavegamePlotActionsList);
         if (list.block != 0)
         {
             cur.block = 0;
@@ -452,7 +437,7 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
                 cur = *elem;
                 if (cur.block != 0)
                 {
-                    unsigned int id = cur.GetUInt16(0x41cc, 0);
+                    unsigned int id = cur.GetUInt16(Gff4::FieldId::SavegamePlotActionID, 0);
                     info = LookupArmyInfo(id);
                     if (info != 0)
                     {
@@ -464,13 +449,13 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
         bool value;
         {
             int d = 0;
-            value = saveStruct->GetUInt8(0x41c9, *(const unsigned char *)&d) != 0;
+            value = saveStruct->GetUInt8(Gff4::FieldId::SavegamePlotActionsEnabled, d) != 0;
         }
         *enabled.GetValueAddress() = value;
         unsigned int set;
         {
             int d = 0;
-            set = saveStruct->GetUInt8(0x41ca, *(const unsigned char *)&d);
+            set = saveStruct->GetUInt8(Gff4::FieldId::SavegamePlotActionsCurrentSet, d);
         }
         ForScript_SetPlotActionSet(set);
     }
@@ -481,10 +466,10 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
 unsigned int ArmyInfo::DefineSaveStruct(Gff4::RootedFile *a)
 {
     Gff4::Template local(0x49415450);
-    AddField(local, 0x41cc, 2);
-    AddField(local, 0x41cd, 2);
-    AddField(local, 0x41ce, 5);
-    AddField(local, 0x41cf, 1);
+    AddField(local, Gff4::FieldId::SavegamePlotActionID, 2);
+    AddField(local, Gff4::FieldId::SavegamePlotActionState, 2);
+    AddField(local, Gff4::FieldId::SavegamePlotActionCount, 5);
+    AddField(local, Gff4::FieldId::SavegamePlotActionUpdated, 1);
     return a->AddTemplate(&local);
 }
 
@@ -512,8 +497,8 @@ unsigned int __cdecl ArmyControl::SaveSchema(Gff4::RootedFile *builder)
 {
     unsigned int v = ArmyInfo::DefineSaveStruct(builder);
     Gff4::Template local(0x41415450);
-    AddField(local, 0x41c9, 2);
-    AddField(local, 0x41ca, 2);
-    AddField(local, 0x41cb, v | 0xc0000000);
+    AddField(local, Gff4::FieldId::SavegamePlotActionsEnabled, 2);
+    AddField(local, Gff4::FieldId::SavegamePlotActionsCurrentSet, 2);
+    AddField(local, Gff4::FieldId::SavegamePlotActionsList, v | 0xc0000000);
     return builder->AddTemplate(&local);
 }

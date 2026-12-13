@@ -17,10 +17,10 @@ class KDCreatureBranch : public IKDNode
     void GetSplit(int *outAxis, float *outSplit) const;
     KDCreatureBranch() throw();
     RoomMask *GetNodeMasks(RoomMask *out, IKDNode *node);
-    void Set(IKDNode *param_1, IKDNode *param_2, int param_3, float param_4);
+    void Set(IKDNode *leftChild, IKDNode *rightChild, int splitAxis, float splitPosition);
 
     IKDNode *left;
-    IKDNode *right;        // +0x8
+    IKDNode *right;     // +0x8
     float split;        // +0xC
     int axis;           // +0x10
     char pad_0014[0x4]; // +0x14 unproven

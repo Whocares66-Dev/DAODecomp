@@ -51,7 +51,7 @@ namespace GraphicsStructures
 {
 
 // FUNCTION: 0x00A284E0
-float *__cdecl ConvertFloat16ToFloat32(float *destination, unsigned short *source, unsigned int count)
+float *__cdecl ConvertFloat16ToFloat32(float *destination, const unsigned short *source, unsigned int count)
 {
     for (unsigned int i = 0; i < count; ++i)
     {

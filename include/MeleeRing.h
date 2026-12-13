@@ -24,7 +24,7 @@ class MeleeRing
     __declspec(noinline) void ClampRadius();
     __declspec(noinline) void ValidateCountIndex();
     void WrapAngle(float *degrees);
-    static float __stdcall ArcLength(float start, float end);
+    float ArcLength(float start, float end);
     unsigned int FloorToPlace(float degrees);
     unsigned int CeilToPlace(float degrees);
     __declspec(noinline) Math::Vector4f PointAtRingHeight(const Math::Vector4f &point);
@@ -57,7 +57,7 @@ class MeleeRing
         }
     };
     void BuildPlaces();
-    Math::Vector4f *PlaceMiddle(Math::Vector4f *param_1, unsigned int *param_2);
+    Math::Vector4f *PlaceMiddle(Math::Vector4f *out, unsigned int *indices);
     Math::Vector4f *PlaceDirection(Math::Vector4f *out, unsigned int *index);
     bool PlaceFacesAway(unsigned int *index, const Math::Vector4f *point);
     bool PlaceCoveredByCircle(unsigned int *idx, Math::Vector4f *circle, float radius);
@@ -70,34 +70,16 @@ class MeleeRing
                     bool nearOK);
     struct Place
     {
-        union {
-            unsigned lowCorner;
-            unsigned index;
-        };
+        unsigned lowCorner;
         unsigned highCorner;
         bool disabled;
         bool nearOnly;
-        char padA[2];
         Slot slot;
         unsigned bodyMarginId;
         unsigned claimId;
         unsigned claimMarginId;
     };
     void ClearBody(unsigned int id);
-    __forceinline Place *PlaceAt(unsigned int i)
-    {
-        return PlaceSlot(i);
-    }
-    // the inline accessor: the data slot, or the FixedArray default past the
-    // end
-    __forceinline Place *&PlaceSlot(unsigned int i)
-    {
-        return places[i];
-    }
-    __forceinline static void SetId(int *dst)
-    {
-        *dst = -1;
-    }
     void Clear();
     MeleeRing();
     void ReleaseClaim(unsigned int id);
@@ -115,7 +97,7 @@ class MeleeRing
         unsigned int count = hits.InlineSize();
         for (i = 0; i < count; ++i)
         {
-            Place *pl = PlaceSlot(hits[i]);
+            Place *pl = places[hits[i]];
             if (pl->slot.id == 0xffffffff || dist < pl->slot.val)
             {
                 pl->slot.val = dist;
@@ -141,7 +123,6 @@ class MeleeRing
     float disabledEnd;                       // +0x20
     float offset;                            // +0x24
     unsigned char updateAlways;              // +0x28
-    char pad_0029[0x3];                      // +0x29 unproven
     int crustId;                             // +0x2C
     Core::ListQueue<unsigned int> claimants; // +0x30
     FixedArray<Math::Vector4f *> corners;    // +0x40

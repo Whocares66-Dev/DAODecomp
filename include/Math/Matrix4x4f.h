@@ -38,7 +38,7 @@ class Matrix4x4f
     void SetRow(unsigned int row, const Vector4f &v);
     static Vector4f *__cdecl MultiplyVector4(Vector4f *out, const Matrix4x4f &matrix,
                                              const Vector4f &input); // 0x004D3730
-    Matrix4x4f *Transpose(Matrix4x4f *out);
+    Matrix4x4f *Transpose(Matrix4x4f *out) const;
 
     Matrix4x4f *InverseRigid(Matrix4x4f *out);
 

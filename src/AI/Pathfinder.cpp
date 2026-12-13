@@ -13,7 +13,7 @@ extern template void std::vector<unsigned int>::push_back(const unsigned int &);
 namespace
 {
 
-__forceinline float Length(__m128 direction)
+inline float Length(__m128 direction)
 {
     Math::Vector4f point(direction);
     return sqrtf(point.x * point.x + point.y * point.y + point.z * point.z);
@@ -26,17 +26,17 @@ __forceinline Math::Vector4f AlignedWaypoint(const Vector3 &source)
     return point;
 }
 
-__forceinline __m128 DifferenceFromLanes(const Math::Vector4f &left, const Math::Vector4f &right)
+inline __m128 DifferenceFromLanes(const Math::Vector4f &left, const Math::Vector4f &right)
 {
     return _mm_sub_ps(left.v, _mm_load_ps(&right.x));
 }
 
-__forceinline __m128 Difference(const Math::Vector4f &left, const Math::Vector4f &right)
+inline __m128 Difference(const Math::Vector4f &left, const Math::Vector4f &right)
 {
     return _mm_sub_ps(left.v, right.v);
 }
 
-__forceinline void AssignXYZ(Vector3 &out, const Vector3f &v)
+inline void AssignXYZ(Vector3 &out, const Vector3f &v)
 {
     out.x = v.x;
     out.y = v.y;

@@ -68,26 +68,33 @@ extern template class Multithreading::SynchSafePointer<GraphicsStructures::Mesh>
 extern template class Multithreading::SynchSafePointer<GraphicsStructures::Morph>;
 extern template class Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>;
 
+// FUNCTION: 0x00ACF9D0 `dynamic initializer for 'g_triangulateInfinity''
 float g_triangulateInfinity = std::numeric_limits<float>::infinity();
 
+// FUNCTION: 0x00ACF9E0 `dynamic initializer for 'DAT_00C31D8C''
+// FUNCTION: 0x00AD5F30 `dynamic atexit destructor for 'DAT_00C31D8C''
 ECBase::ECString DAT_00C31D8C(L".mor");
 
+// FUNCTION: 0x00ACFA00 `dynamic initializer for 'g_mmhExtension''
+// FUNCTION: 0x00AD5F40 `dynamic atexit destructor for 'g_mmhExtension''
 ECBase::ECString g_mmhExtension(L".mmh");
 
-// Built at startup (0x00ACFA20; atexit destructor 0x00AD5F50).
+// FUNCTION: 0x00ACFA20 `dynamic initializer for 's_mshExtension''
+// FUNCTION: 0x00AD5F50 `dynamic atexit destructor for 's_mshExtension''
 static ECBase::ECString s_mshExtension(L".msh");
 
+// FUNCTION: 0x00ACFA40 `dynamic initializer for 'g_xmlExtension''
+// FUNCTION: 0x00AD5F60 `dynamic atexit destructor for 'g_xmlExtension''
 ECBase::ECString g_xmlExtension(L".xml");
 
-// Built at startup (0x00ACFA60; atexit destructor 0x00AD5F70).
+// FUNCTION: 0x00ACFA60 `dynamic initializer for 's_phyExtension''
+// FUNCTION: 0x00AD5F70 `dynamic atexit destructor for 's_phyExtension''
 static ECBase::ECString s_phyExtension(L".phy");
 
 GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStructuresManager::s_instance = 0;
 
-// FUNCTION: 0x00ACFA20 `dynamic initializer for 's_mshExtension''
-// FUNCTION: 0x00AD5F50 `dynamic atexit destructor for 's_mshExtension''
-// FUNCTION: 0x00ACFA60 `dynamic initializer for 's_phyExtension''
-// FUNCTION: 0x00AD5F70 `dynamic atexit destructor for 's_phyExtension''
+// FUNCTION: 0x00ACFA80 `dynamic initializer for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::s_default''
+// FUNCTION: 0x00AD5FC0 `dynamic atexit destructor for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::s_default''
 
 extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
 
@@ -355,6 +362,9 @@ static inline bool MorphParseSucceeded(bool value)
 }
 
 // From src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp
+// FUNCTION: 0x00AD5F90 `GraphicsStructures::GraphicsStructuresManager::CreateCrustObject'::`5'::`dynamic atexit destructor for 's_doneEvent''
+// FUNCTION: 0x00AD5FB0 `GraphicsStructures::GraphicsStructuresManager::CreateCrustObject'::`5'::`dynamic atexit destructor for 's_task''
+
 // FUNCTION: 0x005733C0
 Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(ECBase::ECString *name,
                                                                                         ECBase::ECString *name2,
@@ -644,6 +654,9 @@ GraphicsStructures::DependencyList::~DependencyList()
 {
 }
 
+// FUNCTION: 0x00AD5FA0 `GraphicsStructures::GraphicsStructuresManager::CreateMergeObject'::`5'::`dynamic atexit destructor for 's_doneEvent''
+// FUNCTION: 0x00AD5FE0 `GraphicsStructures::GraphicsStructuresManager::CreateMergeObject'::`5'::`dynamic atexit destructor for 's_task''
+
 // FUNCTION: 0x005771B0
 Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(
     ECBase::ECDynArray<ECBase::ECString> *a, const ECBase::ECString &name, int c, int d, int e)
@@ -870,6 +883,9 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Eve
     objectParams.pool = *variant;
     objectParams.meshes.Clear(false);
 }
+
+// FUNCTION: 0x00AD5F80 `GraphicsStructures::GraphicsStructuresManager::CreateObject'::`5'::`dynamic atexit destructor for 's_doneEvent''
+// FUNCTION: 0x00AD5FD0 `GraphicsStructures::GraphicsStructuresManager::CreateObject'::`5'::`dynamic atexit destructor for 's_task''
 
 // FUNCTION: 0x00578340
 Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObject(ObjectParams *objectParams)
@@ -1199,7 +1215,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::G
 
 // FUNCTION: 0x00579A30
 Multithreading::SynchSafePointer<GraphicsStructures::Morph> GraphicsStructures::GraphicsStructuresManager::GetMorph(
-    ECBase::ECString *name)
+    const ECBase::ECString *name)
 {
     return FindOrLoadMorph(name, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
 }
@@ -1355,7 +1371,7 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorph(G
 namespace GraphicsStructures
 {
 // FUNCTION: 0x0057A260
-Multithreading::SynchSafePointer<Morph> LoadMorph(ECBase::ECString *name, Graphics::GraphicsDriver *device)
+Multithreading::SynchSafePointer<Morph> LoadMorph(const ECBase::ECString *name, Graphics::GraphicsDriver *device)
 {
     Multithreading::SynchSafePointer<Morph> result(0);
     ECBase::ECString lower = name->ToLowerAscii();
@@ -1523,7 +1539,7 @@ void GraphicsStructures::GraphicsStructuresManager::AddMesh(Multithreading::Sync
 
 // FUNCTION: 0x0057ADA0
 Multithreading::SynchSafePointer<GraphicsStructures::Morph> GraphicsStructures::GraphicsStructuresManager::
-    FindOrLoadMorph(ECBase::ECString *name, Graphics::GraphicsDriver *device)
+    FindOrLoadMorph(const ECBase::ECString *name, Graphics::GraphicsDriver *device)
 {
     Multithreading::SynchSafePointer<Morph> result(0);
     {

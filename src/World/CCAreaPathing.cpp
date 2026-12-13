@@ -664,8 +664,8 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
             else if (NearestFree(&start, &direction, 5.0f, path, 0, &start))
                 creature->SetPosition(&start, false);
         }
-        path->SetStart(area, start, creature->orientation);
-        path->SetGoal(area, &goal, &direction);
+        path->SetStart(area, start, creature->orientation.v);
+        path->SetGoal(area, &goal, &direction.v);
     }
     path->LiftObstacle();
     CCCreature *other = g_clientExoApp->GetCreatureById(path->targetId);
@@ -676,8 +676,8 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
     {
         const Math::Vector4f *__restrict facing = &creature->orientation;
         path->Clear();
-        path->SetStart(area, start, *facing);
-        path->SetGoal(area, &goal, &direction);
+        path->SetStart(area, start, facing->v);
+        path->SetGoal(area, &goal, &direction.v);
         path->AddWaypoint(start);
         path->AddWaypoint(goal);
         result = 1;
@@ -704,8 +704,8 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
             if (canWalk)
             {
                 path->Clear();
-                path->SetStart(area, start, creature->orientation);
-                path->SetGoal(area, &goal, &direction);
+                path->SetStart(area, start, creature->orientation.v);
+                path->SetGoal(area, &goal, &direction.v);
                 path->AddWaypoint(start);
                 path->AddWaypoint(goal);
                 result = 1;
@@ -817,9 +817,8 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
     difference.y = -dir.x;
     float lateralX = dir.y * radius;
     Math::Vector4f side(lateralX, difference.y * radius, 0.0f * radius);
-    ObjectsNearCreature(creature, (float)(creature->PersonalSpace() + 1.0), filter, out);
+    ObjectsNearCreature(creature, creature->PersonalSpace() + 1.0f, filter, out);
     Math::Vector4f end = Add(*pos, Math::Vector4f(dir.x * radius, lateralX, dir.z * radius));
-    float otherRadius;
     unsigned i = 0;
     if (i < CallVectorSize(out))
     {
@@ -829,15 +828,14 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
             if (!other)
                 continue;
             const Math::Vector4f *center = &other->position;
-            __m128 start = _mm_load_ps(&creature->position.x);
-            Math::Vector4f delta = MakeVector4f(_mm_sub_ps(center->v, start));
-            otherRadius = other->Movement()->parameters->radius;
+            const Math::Vector4f delta(_mm_sub_ps(center->v, _mm_load_ps(&creature->position.x)));
+            const float otherRadius = other->Movement()->parameters->radius;
             if (Dot(delta, dir) >= 0.0f)
             {
                 Math::Vector4f a(0.0f, 0.0f, 0.0f), b(0.0f, 0.0f, 0.0f);
                 int count =
                     Geometry::SegmentSphereIntersections(center, otherRadius, &creature->position, &end, &a, &b, 0);
-                if (radius > static_cast<double>(0.2f))
+                if (radius > 0.2f)
                 {
                     if (count > 0)
                         continue;
@@ -853,8 +851,8 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
                 if (count > 0)
                     continue;
             }
-            float radiusSquared = otherRadius * otherRadius;
-            Math::Vector4f fromStart = MakeVector4f(_mm_sub_ps(center->v, _mm_load_ps(&creature->position.x)));
+            const float radiusSquared = otherRadius * otherRadius;
+            const Math::Vector4f fromStart(_mm_sub_ps(center->v, _mm_load_ps(&creature->position.x)));
             difference.v = _mm_sub_ps(center->v, pos->v);
             if (radiusSquared < LengthSquared2D(fromStart) && radiusSquared < LengthSquared2D(difference))
             {

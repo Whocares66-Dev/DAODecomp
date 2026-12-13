@@ -22,7 +22,7 @@ int Resources::State()
 
 // From src/Resources/0x004D5540_Resources_LockSource.cpp
 // FUNCTION: 0x004D5540
-int Resources::LockSource()
+int Resources::LockSource() const
 {
     if (resource != 0)
     {
@@ -38,7 +38,7 @@ int Resources::LockSource()
 
 // From src/Resources/0x004D5570_Resources_UnlockSource.cpp
 // FUNCTION: 0x004D5570
-int Resources::UnlockSource()
+int Resources::UnlockSource() const
 {
     if (resource != 0)
     {
@@ -79,7 +79,7 @@ bool Resources::SourceIsRim()
 
 // From src/Resources/0x004D56D0_Resources_Data.cpp
 // FUNCTION: 0x004D56D0
-void *Resources::Data()
+void *Resources::Data() const
 {
     void *result = 0;
     if ((unsigned char)LockSource())
@@ -111,7 +111,7 @@ void *Resources::Data()
 
 // From src/Resources/0x004D57B0_Resources_Size.cpp
 // FUNCTION: 0x004D57B0
-int Resources::Size()
+int Resources::Size() const
 {
     int result = 0;
     if ((unsigned char)LockSource())
@@ -176,7 +176,7 @@ void Resources::Assign(const Resources *other)
 
 // From src/Resources/0x004D58E0_Resources_Resources_copy.cpp
 // FUNCTION: 0x004D58E0
-__declspec(noinline) Resources::Resources(const Resources &other)
+Resources::Resources(const Resources &other)
 {
     resource = 0;
     Assign(&other);
@@ -648,6 +648,6 @@ void WorldDatabase::ReleaseObjectPtr(EC::WDObject **slot)
     *slot = 0;
 }
 
-__declspec(noinline) void WorldDatabase::InitHooks()
+void WorldDatabase::InitHooks()
 {
 }

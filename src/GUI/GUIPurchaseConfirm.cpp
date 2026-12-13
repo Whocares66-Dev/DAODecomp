@@ -26,7 +26,7 @@ GUI::GUIPurchaseConfirm::~GUIPurchaseConfirm()
 
 // From src/Messaging/0x00724630_ConfirmPurchaseMessage_Create.cpp
 // FUNCTION: 0x00724630
-ConfirmPurchaseMessage *ConfirmPurchaseMessage::Create()
+Messages::Message *ConfirmPurchaseMessage::Create()
 {
     return new ConfirmPurchaseMessage();
 }

@@ -172,12 +172,7 @@ unsigned char SyncAlign::StepToGoal(float dt, Math::Vector4f *pos, Quaternion *r
         nextRotation = *Quaternion::Slerp(&tmp, rot, goalRot, fraction);
         done = 0;
     }
-    const float *n = Math::Vector4f::NormalizedXYZ(&normalized.x, &diff.x);
-    Math::Vector4f norm;
-    norm.x = n[0];
-    norm.y = n[1];
-    norm.z = n[2];
-    norm.w = n[3];
+    Math::Vector4f norm(*Math::Vector4f::NormalizedXYZ(&normalized, &diff));
     Math::Vector4f scale(step, step, step, 1.0f);
     norm.v = _mm_mul_ps(norm.v, scale.v);
     Math::Vector4f tmp;

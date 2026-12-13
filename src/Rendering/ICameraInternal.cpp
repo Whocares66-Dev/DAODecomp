@@ -18,9 +18,9 @@
 #include <xmmintrin.h>
 
 // VC8 lays out file-scope .bss in reverse order -> GOG 0x00C1EF38 (X), 0x00C1EF3C (Y)
-int g_lastProjectedScreenY;
+long g_lastProjectedScreenY;
 
-int g_lastProjectedScreenX;
+long g_lastProjectedScreenX;
 
 // FUNCTION: 0x004655A0
 const ECBase::ECString *Renderer::ICameraInternal::GetName()
@@ -106,13 +106,13 @@ Renderer::SubmissionQueue *Renderer::ICameraInternal::GetSubmissionQueue(int a0)
 
 // From src/Rendering/0x00465700_Renderer_ICameraInternal_ProjectToScreenInt.cpp
 // FUNCTION: 0x00465700
-void Renderer::ICameraInternal::ProjectToScreenInt(const Math::Vector4f &world, int *x, int *y, char *inFront)
+void Renderer::ICameraInternal::ProjectToScreenInt(const Math::Vector4f &world, long *x, long *y, char *inFront)
 {
     {
         float screenX, screenY;
         ProjectToScreen(world, &screenX, &screenY, inFront);
-        *x = (int)screenX;
-        *y = (int)screenY;
+        *x = static_cast<long>(screenX);
+        *y = static_cast<long>(screenY);
     }
     g_lastProjectedScreenX = *x;
     g_lastProjectedScreenY = *y;

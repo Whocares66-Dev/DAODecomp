@@ -144,8 +144,8 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, const Math::Vector
         }
         if (arrival)
         {
-            path->SetStart(area->CGameObject_data.Get(), *out, leaderDir);
-            path->SetGoal(area->CGameObject_data.Get(), &leaderPos, &leaderDir);
+            path->SetStart(area->CGameObject_data.Get(), *out, leaderDir.v);
+            path->SetGoal(area->CGameObject_data.Get(), &leaderPos, &leaderDir.v);
             path->parameters->moverId = follower->CGameObject_data.Get();
             path->targetId = objectId;
             if (!path->Direct(1, 1))
@@ -217,21 +217,18 @@ bool PartyFollow::LeaderPerceives(CCCreature *leader, CCCreature *follower)
 bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
 {
     static float s_followSlack = 2.0f;
-    // Keep the aligned geometry and the distance spill in a single local
-    // workspace.
+    // VC8 places the distance immediately before the aligned delta at 0x00760A78.
     struct
     {
-        Math::Vector4f target;
         int pad[3];
         float distance;
         Math::Vector4f delta;
-    } positions;
-    Math::Vector4f &target = positions.target;
-    Math::Vector4f &d = positions.delta;
+    } separation;
+    Math::Vector4f target;
 
-    d.x = follower->position.x;
-    d.y = follower->position.y;
-    d.z = follower->position.z;
+    separation.delta.x = follower->position.x;
+    separation.delta.y = follower->position.y;
+    separation.delta.z = follower->position.z;
     target.x = leader->position.x;
     target.y = leader->position.y;
     target.z = leader->position.z;
@@ -254,10 +251,10 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
         }
     }
 
-    d.v = _mm_sub_ps(d.v, _mm_load_ps(&target.x));
+    separation.delta.v = _mm_sub_ps(separation.delta.v, _mm_load_ps(&target.x));
     float zero = 0.0f;
-    float sum = d.y * d.y + d.x * d.x + zero * zero;
-    positions.distance = sqrt(sum);
+    float sum = separation.delta.y * separation.delta.y + separation.delta.x * separation.delta.x + zero * zero;
+    separation.distance = sqrt(sum);
 
     float threshold = (follower->PersonalSpace() + this->slotLength[slot]) + s_followSlack;
     int lstate = leader->movementController.state;
@@ -265,7 +262,7 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
     {
         threshold = (float)(threshold + 2.0);
     }
-    if (positions.distance < threshold)
+    if (separation.distance < threshold)
     {
         return false;
     }

@@ -18,10 +18,16 @@
 #include "Multithreading/ScopedLock.h"
 #include "Graphics/MaterialShaderPointer.h"
 
+// FUNCTION: 0x00ACECB0 `dynamic initializer for 'g_binkNoAlphaPixelShader''
+// FUNCTION: 0x00AD5820 `dynamic atexit destructor for 'g_binkNoAlphaPixelShader''
 Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> g_binkNoAlphaPixelShader(0);
 
+// FUNCTION: 0x00ACECD0 `dynamic initializer for 'g_binkAlphaPixelShader''
+// FUNCTION: 0x00AD5830 `dynamic atexit destructor for 'g_binkAlphaPixelShader''
 Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> g_binkAlphaPixelShader(0);
 
+// FUNCTION: 0x00ACECF0 `dynamic initializer for 'g_binkVertexShader''
+// FUNCTION: 0x00AD5840 `dynamic atexit destructor for 'g_binkVertexShader''
 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> g_binkVertexShader(0);
 
 Graphics::VertexRenderStream *g_binkQuadVertexBuffer;

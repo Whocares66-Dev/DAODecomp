@@ -454,7 +454,7 @@ void EC::ChunkManager::LoadTrees()
     }
     SpeedTree::SetLightDirection(&light.x);
     Math::VectorUA4f diffuse(diffuseColor[0], diffuseColor[1], diffuseColor[2], diffuseColor[3]);
-    SpeedTree::LightDiffuse.Math::VectorUA4f::VectorUA4f(&diffuse);
+    SpeedTree::LightDiffuse = diffuse;
 }
 
 // From src/World/0x005C8C50_IAreaLayout_FindRoomById.cpp

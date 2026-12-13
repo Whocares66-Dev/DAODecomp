@@ -3,6 +3,7 @@
 
 #include "PCH/GamePCH.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldTypeCode.h"
 #include "HostilityRow.h"
 #include "ECBase/ECDynArray.h"
 #include "Gff4/Template.h"
@@ -413,7 +414,7 @@ void HostilityRow::Load(Gff4::BlockRef *r)
 // FUNCTION: 0x0064BDA0
 void HostilityRow::DefineSaveStruct(Gff4::Template *schema, Gff4::RootedFile * /*file*/)
 {
-    schema->AddField(0x4043, Gff4::FieldType(4));
+    schema->AddField(0x4043, Gff4::FieldType(Gff4::kFieldTypeUint32));
     schema->AddField(0x4044, Gff4::FieldType(0x80000004));
 }
 

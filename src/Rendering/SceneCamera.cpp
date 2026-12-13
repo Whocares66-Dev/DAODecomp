@@ -102,10 +102,10 @@ float *GraphicsStructures::SceneCamera::GetRight(float *out)
 // From
 // src/Rendering/0x00537850_GraphicsStructures_SceneCamera_ProjectToScreenInt.cpp
 // FUNCTION: 0x00537850
-void GraphicsStructures::SceneCamera::ProjectToScreenInt(const Math::Vector4f &worldPoint, int *outX, int *outY,
-                                                         char *arg4)
+void GraphicsStructures::SceneCamera::ProjectToScreenInt(const Math::Vector4f &worldPoint, long *outX, long *outY,
+                                                         char *inFront)
 {
-    this->innerCamera->ProjectToScreenInt(worldPoint, outX, outY, arg4);
+    this->innerCamera->ProjectToScreenInt(worldPoint, outX, outY, inFront);
 }
 
 // From

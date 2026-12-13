@@ -31,6 +31,7 @@
 #include "ECBase/ECString.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "Renderer/EclipseUmbraScene.h"
+#include "Umbra/Matrix4x4.h"
 #include "Renderer/VertexStreamList.h"
 #include "TexManager/TextureManager.h"
 #include <new>
@@ -71,7 +72,8 @@ unsigned char GraphicsStructures::ObjectNodeTerrain::SetVectorParameter(ECBase::
 }
 
 // FUNCTION: 0x005B1EF0
-bool GraphicsStructures::ObjectNodeTerrain::SetVector4ArrayParameter(ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array)
+bool GraphicsStructures::ObjectNodeTerrain::SetVector4ArrayParameter(ECBase::ECString *name,
+                                                                     ECBase::ECDynArray<Math::VectorUA4f> *array)
 {
     Graphics::MaterialObjectInstance *inst = materialInstance;
     if (inst == 0)
@@ -188,8 +190,8 @@ void GraphicsStructures::ObjectNodeTerrain::SetTransform(Math::Sphere *sphere)
         tmp.m30 = bounds->center.x;
         tmp.m31 = bounds->center.y;
         tmp.m32 = bounds->center.z;
-        Math::Matrix4x4f copy = tmp;
-        obj->setObjectToCellMatrix(copy.m);
+        Umbra::Matrix4x4 copy = Renderer::ToUmbraMatrix(tmp);
+        obj->setObjectToCellMatrix(copy);
     }
 }
 
@@ -288,7 +290,8 @@ void Graphics::IRenderableNode::SetUserParameters(UserParamMap *)
 }
 
 // the exe folds this trivial body with Stub::NoOp_12 (0x0048D0A0)
-void Graphics::IRenderableNode::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index)
+void Graphics::IRenderableNode::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass,
+                                             unsigned int index)
 {
 }
 
@@ -476,8 +479,8 @@ GraphicsStructures::ObjectNodeTerrain::ObjectNodeTerrain(Object *owner, ObjectNo
 
 static __forceinline Graphics::Batch *CreateTerrainBatch(
     Graphics::GraphicsDriver *driver, Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &mesh,
-    ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams, unsigned count, GraphicsStructures::VertexElement *declaration,
-    unsigned &vertexCount, Graphics::Batch *previous)
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams, unsigned count,
+    GraphicsStructures::VertexElement *declaration, unsigned &vertexCount, Graphics::Batch *previous)
 {
     if (previous)
         driver->DestroyBatch(previous);
@@ -487,8 +490,8 @@ static __forceinline Graphics::Batch *CreateTerrainBatch(
 
 // FUNCTION: 0x005B2860
 inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, unsigned vertexCount, void *indices,
-                                                              unsigned indexCount, VertexElement *declaration, int indexSize,
-                                                              int)
+                                                              unsigned indexCount, VertexElement *declaration,
+                                                              int indexSize, int)
 {
     Graphics::GraphicsDriver *__restrict driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     if (!vertices || !indices || !declaration || !driver)
@@ -553,7 +556,8 @@ GraphicsStructures::ObjectNodeTerrain *GraphicsStructures::ObjectNodeTerrain::Cr
 
 // FUNCTION: 0x005B2B90
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeTerrainBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
+    Graphics::GraphicsDriver *readerWord)
 {
     ObjectNodeTerrain *node = ObjectNodeTerrain::Create(*cursor, owner, this);
     *cursor += sizeof(ObjectNodeTerrain);
@@ -583,12 +587,9 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeTerrainBlueprint::
 inline bool GraphicsStructures::ObjectNodeTerrain::LockMaskTextures(int *width, int *height, int *pitch, void **bitsV,
                                                                     void **bitsA, void **bitsA2)
 {
-    Multithreading::SynchSafePointer<Graphics::Texture> s1(
-        *materialInstance->GetTextureParameter(&maskNameV));
-    Multithreading::SynchSafePointer<Graphics::Texture> s2(
-        *materialInstance->GetTextureParameter(&maskNameA));
-    Multithreading::SynchSafePointer<Graphics::Texture> s3(
-        *materialInstance->GetTextureParameter(&maskNameA2));
+    Multithreading::SynchSafePointer<Graphics::Texture> s1(*materialInstance->GetTextureParameter(&maskNameV));
+    Multithreading::SynchSafePointer<Graphics::Texture> s2(*materialInstance->GetTextureParameter(&maskNameA));
+    Multithreading::SynchSafePointer<Graphics::Texture> s3(*materialInstance->GetTextureParameter(&maskNameA2));
     if (s1.target != 0 && s2.target != 0 && s3.target != 0)
     {
         s1.Get()->Lock(width, height, pitch, bitsV);
@@ -602,12 +603,9 @@ inline bool GraphicsStructures::ObjectNodeTerrain::LockMaskTextures(int *width, 
 // FUNCTION: 0x005B2E40
 inline bool GraphicsStructures::ObjectNodeTerrain::UnlockMaskTextures()
 {
-    Multithreading::SynchSafePointer<Graphics::Texture> p1(
-        *materialInstance->GetTextureParameter(&maskNameV));
-    Multithreading::SynchSafePointer<Graphics::Texture> p2(
-        *materialInstance->GetTextureParameter(&maskNameA));
-    Multithreading::SynchSafePointer<Graphics::Texture> p3(
-        *materialInstance->GetTextureParameter(&maskNameA2));
+    Multithreading::SynchSafePointer<Graphics::Texture> p1(*materialInstance->GetTextureParameter(&maskNameV));
+    Multithreading::SynchSafePointer<Graphics::Texture> p2(*materialInstance->GetTextureParameter(&maskNameA));
+    Multithreading::SynchSafePointer<Graphics::Texture> p3(*materialInstance->GetTextureParameter(&maskNameA2));
     if (p1.target != 0 && p2.target != 0 && p3.target != 0)
     {
         Graphics::Texture *t;

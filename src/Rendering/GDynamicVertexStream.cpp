@@ -66,7 +66,7 @@ void Renderer::GDynamicVertexStream::SetVertexData(const void *vertices, int cou
     vertexCount = count;
     vertexFormat = format;
     verticesUploaded = 0;
-    vertexStride = 4;
+    vertexStride = sizeof(GRenderer::VertexXY16i);
     switch (format)
     {
     case GRenderer::Vertex_None:
@@ -192,87 +192,103 @@ bool Renderer::GDynamicVertexStream::UploadVertexRange(int firstVertex, int coun
     return true;
 }
 
+// The packed x and y fields form the first four bytes of each color vertex.
+template <class Vertex> static inline void CopyVertexXY(Vertex &to, const Vertex &from)
+{
+    memcpy(&to, &from, sizeof(GRenderer::VertexXY16i));
+}
+
 // FUNCTION: 0x00A26810
 void Renderer::GDynamicVertexStream::CopyIndexedTriangles(void *dest, int baseVertex, int stride, int firstIndex,
                                                           int triangleCount)
 {
     const unsigned short *idx = sourceIndices + firstIndex;
-    const char *base = static_cast<const char *>(sourceVertices) + baseVertex * stride;
-    const unsigned *src = reinterpret_cast<const unsigned *>(base);
-    unsigned *words = static_cast<unsigned *>(dest);
-    char *out = static_cast<char *>(dest);
-    // The fixed formats are packed in one, two, or three 32-bit words.
+    char *bytes = static_cast<char *>(dest);
+    const void *base = static_cast<const char *>(sourceVertices) + baseVertex * stride;
     switch (stride)
     {
-    case sizeof(GRenderer::VertexXY16i):
+    case sizeof(GRenderer::VertexXY16i): {
+        typedef GRenderer::VertexXY16i Vertex;
+        const Vertex *src = static_cast<const Vertex *>(base);
+        Vertex *out = static_cast<Vertex *>(dest);
         if (triangleCount > 0)
         {
             do
             {
-                words[0] = src[*idx];
-                words[1] = src[idx[1]];
-                words[2] = src[idx[2]];
+                out[0] = src[idx[0]];
+                out[1] = src[idx[1]];
+                out[2] = src[idx[2]];
                 idx += 3;
-                words += 3;
+                out += 3;
                 --triangleCount;
             } while (triangleCount != 0);
         }
         break;
-    case sizeof(GRenderer::VertexXY16iC32):
+    }
+    case sizeof(GRenderer::VertexXY16iC32): {
+        typedef GRenderer::VertexXY16iC32 Vertex;
+        const Vertex *src = static_cast<const Vertex *>(base);
+        Vertex *out = static_cast<Vertex *>(dest);
         if (triangleCount > 0)
         {
             do
             {
-                words[0] = src[*idx * 2];
-                words[1] = src[*idx * 2 + 1];
+                CopyVertexXY(out[0], src[*idx]);
+                out[0].Color = src[*idx].Color;
                 ++idx;
-                words[2] = src[*idx * 2];
-                words[3] = src[*idx * 2 + 1];
+                CopyVertexXY(out[1], src[*idx]);
+                out[1].Color = src[*idx].Color;
                 ++idx;
-                words[4] = src[*idx * 2];
-                words[5] = src[*idx * 2 + 1];
+                CopyVertexXY(out[2], src[*idx]);
+                out[2].Color = src[*idx].Color;
                 ++idx;
-                words += 6;
+                out += 3;
                 --triangleCount;
             } while (triangleCount != 0);
         }
         break;
-    case sizeof(GRenderer::VertexXY16iCF32):
+    }
+    case sizeof(GRenderer::VertexXY16iCF32): {
+        typedef GRenderer::VertexXY16iCF32 Vertex;
+        const Vertex *src = static_cast<const Vertex *>(base);
+        Vertex *out = static_cast<Vertex *>(dest);
         if (triangleCount > 0)
         {
             do
             {
-                words[0] = src[*idx * 3];
-                words[1] = src[*idx * 3 + 1];
-                words[2] = src[*idx * 3 + 2];
+                CopyVertexXY(out[0], src[*idx]);
+                out[0].Color = src[*idx].Color;
+                out[0].Factors = src[*idx].Factors;
                 ++idx;
-                words[3] = src[*idx * 3];
-                words[4] = src[*idx * 3 + 1];
-                words[5] = src[*idx * 3 + 2];
+                CopyVertexXY(out[1], src[*idx]);
+                out[1].Color = src[*idx].Color;
+                out[1].Factors = src[*idx].Factors;
                 ++idx;
-                words[6] = src[*idx * 3];
-                words[7] = src[*idx * 3 + 1];
-                words[8] = src[*idx * 3 + 2];
+                CopyVertexXY(out[2], src[*idx]);
+                out[2].Color = src[*idx].Color;
+                out[2].Factors = src[*idx].Factors;
                 ++idx;
-                words += 9;
+                out += 3;
                 --triangleCount;
             } while (triangleCount != 0);
         }
         break;
+    }
     // The generic path writes all three vertices to the same address.
     default:
         if (triangleCount > 0)
         {
+            const char *src = static_cast<const char *>(base);
             int count = triangleCount;
             do
             {
-                memcpy(out, base + *idx * stride, stride);
+                memcpy(bytes, src + *idx * stride, stride);
                 ++idx;
-                memcpy(out, base + *idx * stride, stride);
+                memcpy(bytes, src + *idx * stride, stride);
                 ++idx;
-                memcpy(out, base + *idx * stride, stride);
+                memcpy(bytes, src + *idx * stride, stride);
                 ++idx;
-                out = out + stride * 3;
+                bytes += stride * 3;
                 --count;
             } while (count != 0);
         }

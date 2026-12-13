@@ -1145,7 +1145,7 @@ int CVirtualMachine::StackPopResource(ECBase::ECString *out)
 
 // From src/Scripting/0x00A2F650_CVirtualMachine_StackPopEngineStructure.cpp
 // FUNCTION: 0x00A2F650
-int CVirtualMachine::StackPopEngineStructure(int type, void **out)
+int CVirtualMachine::StackPopEngineStructure(int type, void *out)
 {
     int n = stack.GetDword_0x0();
     if (n <= 0)
@@ -1162,7 +1162,9 @@ int CVirtualMachine::StackPopEngineStructure(int type, void **out)
     {
         return 0;
     }
-    *out = implementer->CopyGameDefinedStructure(type, value);
+    // The destination is one VM slot. Its pointer type depends on the tag checked above.
+    void *copy = implementer->CopyGameDefinedStructure(type, value);
+    memcpy(out, &copy, sizeof(copy));
     stack.Truncate(n);
     return 1;
 }

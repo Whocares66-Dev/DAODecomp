@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include <new>
 #include "InventoryFlagsGuard.h"
 #include "Math/MathEpsilon.h"
 #include "SmartData/Attribute.h"
@@ -52,6 +53,7 @@
 #include "Gff4/Block.h"
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Gff4/File.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
@@ -400,7 +402,8 @@ Messages::Message *HideUberAlertMessage::Create()
 // FUNCTION: 0x0062F0C0
 void Gff4::Block::StoreFloat(int offset, const float *value)
 {
-    *reinterpret_cast<float *>(data + offset) = *value;
+    float *field = new (data + offset) float;
+    *field = *value;
 }
 
 // FUNCTION: 0x0062F0E0
@@ -547,17 +550,7 @@ void Gff4::BlockRef::SetFloat(unsigned int fieldId, const float &value)
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        unsigned int t = field->typeWord;
-        bool neg = ((t >> 31) & 1) != 0;
-        if (neg)
-            return;
-        bool f29 = ((t >> 29) & 1) != 0;
-        if (f29)
-            return;
-        bool f30 = ((t >> 30) & 1) != 0;
-        if (f30)
-            return;
-        if ((t & 0xffff) != 8)
+        if (!IsScalarField(field->typeWord, Gff4::kFieldTypeFloat32))
             return;
         block->StoreFloat(GetFieldOffset(field) + blockOffset, &value);
     }
@@ -952,7 +945,7 @@ void Gff4::Block::SetLocalisedString(unsigned int fieldId, LocString *localisedS
         const wchar_t *text = value->GetText()->c_str();
         File *owner = file;
         unsigned int count = wcslen(text) + 1;
-        Block *child = owner->NewBlockFwd(TypeWord(14), count, text);
+        Block *child = owner->NewBlockFwd(TypeWord(kFieldTypeString), count, text);
         SetChild(fieldId + 4, child);
         return;
     }
@@ -996,20 +989,8 @@ void Gff4::BlockRef::SetTlkString(unsigned int fieldId, LocString *value)
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        unsigned int t = field->typeWord;
-        bool neg = ((t >> 31) & 1) != 0;
-        if (!neg)
-        {
-            bool f29 = ((t >> 29) & 1) != 0;
-            if (!f29)
-            {
-                bool f30 = ((t >> 30) & 1) != 0;
-                if (!f30 && (t & 0xffff) == 0x11)
-                {
-                    block->SetLocalisedString(GetFieldOffset(field) + blockOffset, value);
-                }
-            }
-        }
+        if (IsScalarField(field->typeWord, Gff4::kFieldTypeTlkString))
+            block->SetLocalisedString(GetFieldOffset(field) + blockOffset, value);
     }
 }
 
@@ -1037,7 +1018,7 @@ LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &default
 // FUNCTION: 0x00630AE0
 float Gff4::Block::ReadFloatAt(unsigned int offset, TypeWord typeWord)
 {
-    if (offset + 4 <= this->size)
+    if (offset + sizeof(float) <= this->size)
     {
         return Data::ReadFloatAtOffset(this, offset);
     }
@@ -2928,47 +2909,46 @@ int CCParty::Remove(unsigned int id, int force)
 }
 
 // FUNCTION: 0x006379B0
-int CCParty::DefineSaveStruct(Gff4::RootedFile *param_1)
+int CCParty::DefineSaveStruct(Gff4::RootedFile *file)
 {
-    Gff4::Template t8(0x59545250);
-    CGameObject::DefineObjectIdField(&t8, param_1);
-    AddField(t8, 0x3f4c, SaveSchema::MakeCRL1Template(param_1) | 0xc0000000);
-    unsigned int v;
-    v = PlotManager::BuildSaveTemplate(param_1);
-    AddField(t8, 0x4010, v | 0x40000000);
-    AddField(t8, 0x4077, 0x80000004);
-    Inventory::SaveSchema(&t8, param_1);
-    AddField(t8, 0x3f96, 4);
-    AddField(t8, 0x3f8e, 4);
-    AddField(t8, 0x3fa3, 0);
-    AddField(t8, 0x3fa4, 0);
-    AddField(t8, 0x3fa5, 0);
-    AddField(t8, 0x3fa6, 0);
-    AddField(t8, 0x3fb6, 8);
-    AddField(t8, 0x3f92, 4);
-    AddField(t8, 0x3fab, 0);
+    Gff4::Template party(0x59545250);
+    CGameObject::DefineObjectIdField(&party, file);
+    AddField(party, Gff4::FieldId::SavegamePartyPoolMembers, SaveSchema::MakeCRL1Template(file) | 0xc0000000);
+    unsigned int plotType = PlotManager::BuildSaveTemplate(file);
+    AddField(party, Gff4::FieldId::SavegamePlotManager, plotType | 0x40000000);
+    AddField(party, Gff4::FieldId::SavegamePartySeenLines, 0x80000000u | Gff4::kFieldTypeUint32);
+    Inventory::SaveSchema(&party, file);
+    AddField(party, Gff4::FieldId::SavegamePartyLeader, Gff4::kFieldTypeUint32);
+    AddField(party, Gff4::FieldId::SavegameSelectedCharacter, Gff4::kFieldTypeUint32);
+    AddField(party, Gff4::FieldId::SavegamePartyAutoLevelDefault, Gff4::kFieldTypeUint8);
+    AddField(party, Gff4::FieldId::SavegamePartyQuickbarLocked, Gff4::kFieldTypeUint8);
+    AddField(party, Gff4::FieldId::SavegamePartyHoldPositions, Gff4::kFieldTypeUint8);
+    AddField(party, Gff4::FieldId::SavegamePartyRunInDriveMode, Gff4::kFieldTypeUint8);
+    AddField(party, Gff4::FieldId::SavegameQbarExpansionValue, Gff4::kFieldTypeFloat32);
+    AddField(party, Gff4::FieldId::SavegamePartyPickerGUIStatus, Gff4::kFieldTypeUint32);
+    AddField(party, Gff4::FieldId::SavegamePartyBackpackSort, Gff4::kFieldTypeUint8);
 
-    Gff4::Template tB(0x56525041);
-    AddField(tB, 0x3f94, 4);
-    AddField(tB, 0x3f95, 5);
-    AddField(tB, 0x3fa9, 0x11);
-    v = param_1->AddTemplate(&tB);
-    AddField(t8, 0x3f93, v | 0xc0000000);
+    Gff4::Template approval(0x56525041);
+    AddField(approval, Gff4::FieldId::SavegamePartyApprovalID, Gff4::kFieldTypeUint32);
+    AddField(approval, Gff4::FieldId::SavegamePartyApprovalLevel, Gff4::kFieldTypeSint32);
+    AddField(approval, Gff4::FieldId::SavegamePartyApprovalDesc, Gff4::kFieldTypeTlkString);
+    unsigned int approvalType = file->AddTemplate(&approval);
+    AddField(party, Gff4::FieldId::SavegamePartyApprovalList, approvalType | 0xc0000000);
 
-    Gff4::Template tA(0x54495450);
-    AddField(tA, 0x3f9c, 4);
-    AddField(tA, 0x3f9d, 4);
-    AddField(tA, 0x3f9e, 4);
-    AddField(tA, 0x3f9f, 4);
-    v = param_1->AddTemplate(&tA);
-    AddField(t8, 0x3fa0, v | 0xc0000000);
+    Gff4::Template storedItem(0x54495450);
+    AddField(storedItem, Gff4::FieldId::SavegamePartyItemStorageItem, Gff4::kFieldTypeUint32);
+    AddField(storedItem, Gff4::FieldId::SavegamePartyItemStorageOwner, Gff4::kFieldTypeUint32);
+    AddField(storedItem, Gff4::FieldId::SavegamePartyItemStorageSlot, Gff4::kFieldTypeUint32);
+    AddField(storedItem, Gff4::FieldId::SavegamePartyItemStorageWeaponset, Gff4::kFieldTypeUint32);
+    unsigned int storedItemType = file->AddTemplate(&storedItem);
+    AddField(party, Gff4::FieldId::SavegamePartyItemStorageList, storedItemType | 0xc0000000);
 
-    Gff4::Template tC(0x494e5450);
-    AddField(tC, 0x3fa1, 4);
-    v = param_1->AddTemplate(&tC);
-    AddField(t8, 0x3fa2, v | 0xc0000000);
+    Gff4::Template itemId(0x494e5450);
+    AddField(itemId, Gff4::FieldId::SavegamePartyNewItemID, Gff4::kFieldTypeUint32);
+    unsigned int itemIdType = file->AddTemplate(&itemId);
+    AddField(party, Gff4::FieldId::SavegamePartyNewItemList, itemIdType | 0xc0000000);
 
-    return param_1->AddTemplate(&t8);
+    return file->AddTemplate(&party);
 }
 
 // FUNCTION: 0x00637D50
@@ -3083,8 +3063,7 @@ void CCParty::Load()
         if (!root.IsFieldUnset(Gff4::FieldId::SavegamePartyBackpackSort))
         {
             unsigned int noSort = 0;
-            unsigned char sort = root.GetUInt8(Gff4::FieldId::SavegamePartyBackpackSort,
-                                               reinterpret_cast<const unsigned char &>(noSort));
+            unsigned char sort = root.GetUInt8(Gff4::FieldId::SavegamePartyBackpackSort, noSort);
             Backpack *backpack = *inventory->backpack.GetValueAddress();
             backpack->sortMode.Set(sort);
         }

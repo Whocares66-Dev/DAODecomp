@@ -5,6 +5,8 @@
 #include "Math/MathEpsilon.h"
 #include <stdlib.h>
 #include <xmmintrin.h>
+#include <d3dx9math.h>
+#include <new>
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/Renderer.h"
 #include "Renderer/FBRenderTargetResource.h"
@@ -365,6 +367,14 @@ void Renderer::EclipseUmbraCommander::FlushQueries()
     v3.Clear(false);
 }
 
+// The camera vectors are consumed here. Capture xyz before starting a D3DXVECTOR3
+// in the same storage used for the aligned camera calculation.
+static inline D3DXVECTOR3 *CameraXYZ(Math::Vector4f &v)
+{
+    const float x = v.x, y = v.y, z = v.z;
+    return new (&v) D3DXVECTOR3(x, y, z);
+}
+
 // FUNCTION: 0x0045C8E0
 void Renderer::EclipseUmbraCommander::command(unsigned cmd)
 {
@@ -483,24 +493,14 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         Umbra::Matrix4x4 projection, cellToCamera;
         viewer->getProjectionMatrix(projection, (Umbra::Commander::Viewer::Handedness)2);
         viewer->getCellToCameraMatrix(cellToCamera);
-        Math::Vector4f position;
-        position.x = 0.0f;
-        position.y = 0.0f;
-        position.z = 0.0f;
-        Math::Vector4f forward;
-        forward.x = 0.0f;
-        forward.y = 0.0f;
-        forward.z = 0.0f;
-        Math::Vector4f up;
-        up.x = 0.0f;
-        up.y = 0.0f;
-        up.z = 0.0f;
+        Math::Vector4f position(0.0f, 0.0f, 0.0f);
+        Math::Vector4f forward(0.0f, 0.0f, 0.0f);
+        Math::Vector4f up(0.0f, 0.0f, 0.0f);
         owner->viewCamera->GetPosition(&position.x);
         owner->viewCamera->GetForward(&forward.x);
         owner->viewCamera->GetUp(&up.x);
-        Math::Vector4f target;
-        target.v = _mm_add_ps(position.v, forward.v);
-        g_pUmbraRenderer->SetCamera(&cellToCamera, &projection, &position, &target, &up);
+        Math::Vector4f target(_mm_add_ps(position.v, forward.v));
+        g_pUmbraRenderer->SetCamera(&cellToCamera, &projection, CameraXYZ(position), CameraXYZ(target), CameraXYZ(up));
     }
         return;
     case 0x30: {
@@ -545,14 +545,9 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         return;
     case 0x62: {
         Vector3f points[2];
-        Math::Vector4f color;
-        color.x = 0.0f;
-        color.y = 0.0f;
-        color.z = 0.0f;
-        color.w = 0.0f;
-        getLine3D(*reinterpret_cast<Umbra::Vector3 *>(points), *reinterpret_cast<Umbra::Vector3 *>(points + 1),
-                  *reinterpret_cast<Umbra::Vector4 *>(&color));
-        g_pUmbraRenderer->DrawLine(points, points + 1, &color);
+        __declspec(align(16)) Umbra::Vector4 color(0.0f, 0.0f, 0.0f, 0.0f);
+        getLine3D(UmbraLinePoint(points[0]), UmbraLinePoint(points[1]), color);
+        g_pUmbraRenderer->DrawLine(&points[0], &points[1], &color);
     }
         return;
     }

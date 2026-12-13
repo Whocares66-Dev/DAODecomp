@@ -5,6 +5,7 @@
 #include "CCCreature.h"
 #include "Game/ScriptConstants.h"
 #include "CCAreaOfEffectObject.h"
+#include "CAIEvent.h"
 #include "StateAnimator.h"
 #include "AIMaster.h"
 #include "CCArea.h"
@@ -34,11 +35,6 @@ static inline CCCreature *LookupCreature(CGameObjectArray *objects, unsigned int
     if (objects->GetGameObject(id, &raw) == DAT_00B59409 && raw)
         return raw->GetCreature();
     return 0;
-}
-
-static inline const Vector3 &AsVector3(const Math::Vector4f &v)
-{
-    return *reinterpret_cast<const Vector3 *>(&v);
 }
 
 // FUNCTION: 0x007E45E0
@@ -193,7 +189,7 @@ void CCAreaOfEffectObject::RaiseEnterOrExitEvent(unsigned char enter, int, int t
 }
 
 // FUNCTION: 0x007E4A50
-void CCAreaOfEffectObject::EventHandler(int eventId, int a, void *b, int c, int d)
+void CCAreaOfEffectObject::EventHandler(int eventId, int a, AIEventPayload payload, int c, int d)
 {
     if (eventId == 0xb && this->effectId >= 0)
     {
@@ -212,7 +208,7 @@ void CCAreaOfEffectObject::EventHandler(int eventId, int a, void *b, int c, int 
             return;
         }
     }
-    CCObject::EventHandler(eventId, a, b, c, d);
+    CCObject::EventHandler(eventId, a, payload, c, d);
 }
 
 // FUNCTION: 0x007E4AF0
@@ -353,8 +349,7 @@ int CCAreaOfEffectObject::ReadFields(CResGFF *gff3Struct, unsigned int *resGff, 
     if (gff4Struct->block != 0)
     {
         result = CCObject::LoadFromStruct(gff4Struct);
-        this->areaEffectId =
-            gff4Struct->GetRawDword(Gff4::FieldId::SavegameAOEID, reinterpret_cast<const unsigned int &>(areaEffectId));
+        this->areaEffectId = gff4Struct->GetInt32(Gff4::FieldId::SavegameAOEID, areaEffectId);
         byteValue = this->shape;
         this->shape = gff4Struct->GetUInt8(Gff4::FieldId::SavegameAOEShape, byteValue);
         this->radius = gff4Struct->GetFloat(Gff4::FieldId::SavegameAOERadius, this->radius);
@@ -367,10 +362,9 @@ int CCAreaOfEffectObject::ReadFields(CResGFF *gff3Struct, unsigned int *resGff, 
         this->durationType = gff4Struct->GetUInt8(Gff4::FieldId::SavegameAOEDurationType, this->durationType);
         byteValue = this->placeAtOwnerPending;
         this->placeAtOwnerPending = gff4Struct->GetUInt8(Gff4::FieldId::SavegameAOELinked, byteValue);
-        const unsigned int &ability = reinterpret_cast<const unsigned int &>(abilityId);
-        abilityId = gff4Struct->GetRawDword(Gff4::FieldId::SavegameAOEAbilityID, ability);
+        abilityId = gff4Struct->GetInt32(Gff4::FieldId::SavegameAOEAbilityID, abilityId);
         // GOG passes the ability ID as the default for flags (lea ebx, [esi+0x4d4] at 0x007E5364).
-        this->flags = gff4Struct->GetRawDword(Gff4::FieldId::SavegameAOEFlags, ability);
+        this->flags = gff4Struct->GetInt32(Gff4::FieldId::SavegameAOEFlags, abilityId);
         if (gff4Struct->HasField(Gff4::FieldId::SavegameAOEStationary))
         {
             byteValue = this->stationary;
@@ -514,86 +508,63 @@ CCAreaOfEffectObject::~CCAreaOfEffectObject()
 // FUNCTION: 0x007E5950
 void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math::Vector4f *to)
 {
-    struct
-    {
-        union {
-            unsigned int present;
-            float minX;
-        };
-        CGameObject *object;
-        unsigned int effectId;
-    } scan;
-
     if (!GetArea())
         return;
 
-    Math::Vector4f destination;
-    Math::Vector4f fromOffset;
-    Math::Vector4f sum;
-    Math::Vector4f currentOffset;
-    Math::Vector4f saved;
-    Math::Vector4f stationaryOffset;
-    Math::Vector4f segmentOffset;
-    Math::Vector4f nearestStorage;
+    const Math::Vector4f destination(to ? to->v : position.v);
 
-    if (to)
-        destination.v = to->v;
-    else
-        destination.v = position.v;
-
-    ECBase::ECDynArray<unsigned int> *list = &GetArea()->objectIds;
-    scan.minX = destination.x;
+    const ECBase::ECDynArray<unsigned int> &list = GetArea()->objectIds;
+    float minX = destination.x;
+    float maxX = minX;
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     unsigned int start = 0;
-    float maxX = scan.minX;
     if (from)
     {
-        scan.minX = from->x > destination.x ? destination.x : from->x;
+        minX = from->x > destination.x ? destination.x : from->x;
         maxX = from->x < destination.x ? destination.x : from->x;
     }
-    GetArea()->FindObjectIndexByX(&start, (float)(scan.minX - radius - 0.5));
+    GetArea()->FindObjectIndexByX(&start, (float)(minX - radius - 0.5));
 
-    for (unsigned int i = start; i < list->size(); ++i)
+    for (unsigned int i = start; i < list.size(); ++i)
     {
-        if (objects->GetGameObject((*list)[i], &scan.object) == DAT_00B59409 && scan.object->AsObject() &&
-            scan.object->AsObject()->IsActive() && !scan.object->AsObject()->ForScript_IsDead())
+        CGameObject *object;
+        if (objects->GetGameObject(list[i], &object) == DAT_00B59409 && object->AsObject() &&
+            object->AsObject()->IsActive() && !object->AsObject()->ForScript_IsDead())
         {
-            if (scan.object->typeId == 6)
+            if (object->typeId == 6)
             {
-                CCCreature *creature = scan.object->GetCreature();
-                scan.present = CGameObject_data.Get();
-                scan.present = creature->triggerSet.VectorContains(scan.present);
+                CCCreature *creature = object->GetCreature();
+                unsigned int present = creature->triggerSet.VectorContains(CGameObject_data.Get());
 
                 bool inside = false;
                 if (shape == 'S')
                 {
                     if (from)
                     {
-                        sum.v = _mm_add_ps(creature->position.v, destination.v);
+                        const Math::Vector4f sum(_mm_add_ps(creature->position.v, destination.v));
+                        Math::Vector4f nearestStorage;
                         const Math::Vector4f *nearest =
                             Geometry::NearestPointOnSegment(&nearestStorage, &destination, from, &sum);
-                        saved.v = creature->position.v;
-                        __m128 point = nearest->v;
-                        segmentOffset.v = _mm_sub_ps(saved.v, point);
+                        const Math::Vector4f saved(creature->position.v);
+                        const Math::Vector4f segmentOffset(_mm_sub_ps(saved.v, nearest->v));
 
                         if (Vector3::Magnitude(segmentOffset) <= radius)
                         {
-                            fromOffset.v = _mm_sub_ps(saved.v, from->v);
-                            if (Vector3::Magnitude(fromOffset) > radius && !scan.present)
+                            const Math::Vector4f fromOffset(_mm_sub_ps(saved.v, from->v));
+                            if (Vector3::Magnitude(fromOffset) > radius && !present)
                             {
-                                scan.present = 1;
-                                scan.effectId = CGameObject_data.Get();
-                                creature->triggerSet.FindOrAppend(scan.effectId);
+                                present = 1;
+                                creature->triggerSet.FindOrAppend(CGameObject_data.Get());
                                 CCObject::RaiseEnterOrExitEvent(1, creatorId, creature->CGameObject_data.Get(),
                                                                 abilityId, 0);
                             }
                         }
-                        currentOffset.v = _mm_sub_ps(creature->position.v, from->v);
+                        const Math::Vector4f currentOffset(_mm_sub_ps(creature->position.v, from->v));
                         inside = Vector3::Magnitude(currentOffset) <= radius;
                     }
                     else
                     {
-                        stationaryOffset.v = _mm_sub_ps(creature->position.v, destination.v);
+                        const Math::Vector4f stationaryOffset(_mm_sub_ps(creature->position.v, destination.v));
                         if (Vector3::Magnitude(stationaryOffset) <= radius)
                             inside = true;
                     }
@@ -605,24 +576,22 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
 
                 if (inside)
                 {
-                    if (!scan.present)
+                    if (!present)
                     {
-                        scan.effectId = CGameObject_data.Get();
-                        creature->triggerSet.FindOrAppend(scan.effectId);
+                        creature->triggerSet.FindOrAppend(CGameObject_data.Get());
                         if (!creature->IsInConversation())
                             CCObject::RaiseEnterOrExitEvent(1, creatorId, creature->CGameObject_data.Get(), abilityId,
                                                             0);
                     }
                     continue;
                 }
-                else if (scan.present)
+                else if (present)
                 {
-                    scan.effectId = CGameObject_data.Get();
-                    creature->triggerSet.RemoveValue(scan.effectId);
+                    creature->triggerSet.RemoveValue(CGameObject_data.Get());
                     CCObject::RaiseEnterOrExitEvent(0, creatorId, creature->CGameObject_data.Get(), abilityId, 0);
                 }
             }
-            if (scan.object->AsObject()->position.x - maxX > radius)
+            if (object->AsObject()->position.x - maxX > radius)
                 return;
         }
     }
@@ -675,8 +644,8 @@ void CCAreaOfEffectObject::GetCreaturesInside(ECBase::ECDynArray<unsigned int> *
 CCAreaOfEffectObject::CCAreaOfEffectObject(unsigned int id)
     : CCObject(0xc, id), stationary(0), heartbeatPending(true), stampedGridCells(0)
 {
-    int day;
-    g_clientExoApp->worldTimer->WorldTime(&day, &id);
+    int day, ms;
+    g_clientExoApp->worldTimer->WorldTime(&day, &ms);
     radius = 0.0f;
     shape = 0;
     width = 0.0f;
@@ -739,7 +708,7 @@ void CCAreaOfEffectObject::SetLocation(CCArea *area, const Math::Vector4f *rawPo
     const Math::Vector4f *newPosition = rawPosition;
     if (shape == 'R' && corners)
     {
-        Quaternion rotation = Quaternion::FromTo(Vector3::UnitY(), &AsVector3(orientation));
+        Quaternion rotation = Quaternion::FromTo(&Vector3::UnitY()->x, &orientation.x);
         CornerFromLocal(newPosition, &rotation, length * 0.5, width * 0.5, &corners[0]);
         CornerFromLocal(newPosition, &rotation, length * 0.5, -width * 0.5, &corners[1]);
         CornerFromLocal(newPosition, &rotation, -length * 0.5, -width * 0.5, &corners[2]);

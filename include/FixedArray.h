@@ -15,7 +15,7 @@ template <class T> class FixedArray : public Core::PointerArray
     FixedArray(unsigned int count = 0);
     FixedArray(const FixedArray &other);
     ~FixedArray() throw();
-    // 0x007CB2F0 (<unsigned int>), 0x007CB370 (<std::pair<unsigned int,float>>):
+    // 0x007CB2F0 (<unsigned int>), 0x007CB370 (<MeleeRings::EdgeDistanceKey>):
     // new T[count] zeroed, the first min(count, old) elements copied, the old
     // storage freed; ret 4.
     void Copy(const FixedArray &source, unsigned int count); // 0x00750FD0 (unsigned int)

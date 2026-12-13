@@ -3,7 +3,10 @@
 #include <xmmintrin.h>
 #include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
-namespace FMOD { class Event; }
+namespace FMOD
+{
+class Event;
+}
 
 struct EventProperties;
 
@@ -23,7 +26,7 @@ class CContent
 {
   public:
     virtual ~CContent(); // slot 0, 0x005BDF10
-    virtual bool LoadEvent(const ECBase::ECString *name, bool flag,
+    virtual bool LoadEvent(const ECBase::ECString *name, bool nonblocking,
                            unsigned char wantsCallback); // new slot 1, matched, 0x005BDE20
     virtual bool EnsureEventLoaded();                    /* new slot 2, not yet matched, named after
                                                             EclipsePrivate::CContent_FMOD::EnsureEventLoaded */
@@ -45,11 +48,11 @@ class CContent
         unsigned long long ms); /* new slot 10, not yet matched, named after
                                    EclipsePrivate::CContent_FMOD::SetPlaybackPositionMs */
     virtual bool GetPlaybackPositionMs(
-        unsigned long long *outMs);                               /* new slot 11, not yet matched, named after
-                                                                     EclipsePrivate::CContent_FMOD::GetPlaybackPositionMs */
-    virtual bool GetPositionMs(unsigned int *outMs);              /* new slot 12, not yet matched, named after
-                                                                     EclipsePrivate::CContent_FMOD::GetPositionMs */
-    virtual bool GetLengthMs(unsigned long long *out, bool flag); /* new slot 13, not yet matched, named after
+        unsigned long long *outMs);                                        /* new slot 11, not yet matched, named after
+                                                                              EclipsePrivate::CContent_FMOD::GetPlaybackPositionMs */
+    virtual bool GetPositionMs(unsigned int *outMs);                       /* new slot 12, not yet matched, named after
+                                                                              EclipsePrivate::CContent_FMOD::GetPositionMs */
+    virtual bool GetLengthMs(unsigned long long *out, bool allowPlayback); /* new slot 13, not yet matched, named after
                                                                      EclipsePrivate::CContent_FMOD::GetLengthMs */
     virtual bool GetInfo(float *audibility, int *numInstances,
                          int *instancesActive); /* new slot 14, not yet matched, named after
@@ -68,10 +71,10 @@ class CContent
     virtual void GetOcclusion(float *direct,
                               float *reverb); // new slot 21, matched, 0x005BDE40
     virtual void SetOcclusion(float directOcclusion,
-                              float reverbOcclusion);    /* new slot 22, not yet matched, named after
-                                                            EclipsePrivate::CContent_FMOD::SetOcclusion */
-    virtual void GetPanLevel(float *panLevel);           // new slot 23, matched, 0x005BDE80
-    virtual void Set3DPanLevel(float panLevel);          // new slot 24, matched, 0x005BDE90
+                              float reverbOcclusion);             /* new slot 22, not yet matched, named after
+                                                                     EclipsePrivate::CContent_FMOD::SetOcclusion */
+    virtual void GetPanLevel(float *panLevel);                    // new slot 23, matched, 0x005BDE80
+    virtual void Set3DPanLevel(float panLevel);                   // new slot 24, matched, 0x005BDE90
     virtual void Set3DPosition(const Math::Vector4f *pos);        // new slot 25, matched, 0x005BDEC0
     virtual void Set3DOrientation(const Math::Vector4f *forward); // slot 26, folded at 0x005CE3A0
     virtual void Set3DVelocity(const Math::Vector4f *v);          // new slot 27, matched, 0x005BDEA0
@@ -80,26 +83,26 @@ class CContent
                                EclipsePrivate::CContent_FMOD::SetCustomRolloffMaxDistance
                              */
     virtual bool GetParameterInfoByIndex(int index,
-                                         ParamInfo *out); /* new slot 29, not yet matched, named after
-                                                             EclipsePrivate::CContent_FMOD::GetParameterInfoByIndex */
+                                         ParamInfo *out);                /* new slot 29, not yet matched, named after
+                                                                            EclipsePrivate::CContent_FMOD::GetParameterInfoByIndex */
     virtual bool SetParameterByIndex(int index, const ParamInfo *param); // slot 30, 0x00A1C470
     virtual bool SetParameter(const ECBase::ECString *name, float value,
-                              bool seek);                                      // slot 31, folded at 0x004137D0
-    virtual int GetParameterIndex(ECBase::ECString *name);                     /* new slot 32, not yet matched, named after
-                                                                      EclipsePrivate::CContent_FMOD::GetParameterIndex */
+                              bool seek);                          // slot 31, folded at 0x004137D0
+    virtual int GetParameterIndex(ECBase::ECString *name);         /* new slot 32, not yet matched, named after
+                                                          EclipsePrivate::CContent_FMOD::GetParameterIndex */
     virtual bool GetProperty(ECBase::ECString *name, void *value); /* new slot 33, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetProperty */
     virtual bool ApplyReverbInstance();                            /* new slot 34, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::ApplyReverbInstance
                                                                     */
     virtual void SetReverbPresetName(
-        const ECBase::ECString &name);                             /* new slot 35, not yet matched, named after
-                                                                      EclipsePrivate::CContent_FMOD::SetReverbPresetName */
-    virtual bool GetEventProperties(EventProperties *out, bool flag);          /* new slot 36, not yet matched, named after
-                                                                      EclipsePrivate::CContent_FMOD::GetEventProperties */
-    virtual bool SetEventProperties(EventProperties *a);                       // slot 37, 0x0091FC50
-    virtual bool GetGroupName(ECBase::ECString *outName);                      /* new slot 38, not yet matched, named after
-                                                                      EclipsePrivate::CContent_FMOD::GetGroupName */
+        const ECBase::ECString &name); /* new slot 35, not yet matched, named after
+                                          EclipsePrivate::CContent_FMOD::SetReverbPresetName */
+    virtual bool GetEventProperties(EventProperties *out, bool thisInstance); /* new slot 36, not yet matched, named
+                                                             after  EclipsePrivate::CContent_FMOD::GetEventProperties */
+    virtual bool SetEventProperties(EventProperties *a);                      // slot 37, 0x0091FC50
+    virtual bool GetGroupName(ECBase::ECString *outName);          /* new slot 38, not yet matched, named after
+                                                          EclipsePrivate::CContent_FMOD::GetGroupName */
     virtual void GetCategoryName(ECBase::ECString &outName) const; /* new slot 39, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetCategoryName */
     virtual bool ApplyVolumeAndPitch();                            /* new slot 40, not yet matched, named after
@@ -109,12 +112,12 @@ class CContent
                                   const ECBase::ECString &name); /* new slot 41, not yet matched, named after
                                                                     EclipsePrivate::CContent_FMOD::SetSoundDefIndex */
     virtual void GetSoundDefIndex(int *index,
-                                  ECBase::ECString &name);   /* new slot 42, not yet matched, named after
-                                                                EclipsePrivate::CContent_FMOD::GetSoundDefIndex */
-    virtual bool IsAmbientVO(const ECBase::ECString *param); /* new slot 43, not yet matched, named after
+                                  ECBase::ECString &name);  /* new slot 42, not yet matched, named after
+                                                               EclipsePrivate::CContent_FMOD::GetSoundDefIndex */
+    virtual bool IsAmbientVO(const ECBase::ECString *path); /* new slot 43, not yet matched, named after
                                                           EclipsePrivate::CContent_FMOD::IsAmbientVO */
-    virtual FMOD::Event *GetEvent();                         /* new slot 44, not yet matched, named after
-                                                      EclipsePrivate::CContent_FMOD::GetEvent */
+    virtual FMOD::Event *GetEvent();                        /* new slot 44, not yet matched, named after
+                                                     EclipsePrivate::CContent_FMOD::GetEvent */
     CContent();
     float directOcclusion;      // +0x10
     float reverbOcclusion;      // +0x14

@@ -25,7 +25,7 @@ class Dependency : public Graphics::IMemoryFootprint
     virtual void GetMemoryFootprint(int *total, int *other) = 0; // slot 1
     virtual void RemoveFromFollower() = 0;                       // slot 2 (NodeAttachDependency
                                                                  // 0x00542F20: no argument)
-    virtual void SetTarget(Object *target);                        // slot 3, 0x00568C40 (ret 4)
+    virtual void SetTarget(Object *target);                      // slot 3, 0x00568C40 (ret 4)
     virtual bool Update() = 0;         // slot 4 (NodeAttachDependency 0x00568CF0: mov al,1; ret)
     virtual bool IsAttachment();       // slot 5, folded return false
     virtual bool IsObjectAttachment(); // slot 6, folded return false
@@ -34,7 +34,7 @@ class Dependency : public Graphics::IMemoryFootprint
     void Initialize(Object *target, ObjectNode *node,
                     const ECBase::ECString *nodeName); // 0x00568BB0
     void Clear();                                      // 0x00568C00
-    bool IsBoundToNode(ObjectNode *node);                    // 0x00568C20
+    bool IsBoundToNode(ObjectNode *node);              // 0x00568C20
     void Forget();                                     // 0x00568C30
     void Detach();                                     // 0x00568D90
 
@@ -47,8 +47,7 @@ class Dependency : public Graphics::IMemoryFootprint
 // vftable 0x00AF8354; constructor 0x00542DD0 (ret 4) stores the follower at
 // +0x2C, then copies (0,0,0,1) into the two offsets member by member: +0x30
 // from Math::Vector4f::UnitW's static (0x00C1EEF0, built inline), +0x40 from
-// Math::VectorUA4f::UnitW 0x004CC020's result. The offsets are kept as float
-// storage here until the class's own files move onto the math headers.
+// Math::VectorUA4f::UnitW 0x004CC020's result.
 class ObjectAttachDependency : public Dependency
 {
   public:
@@ -58,7 +57,7 @@ class ObjectAttachDependency : public Dependency
     } // slot 0, 0x00542EF0 (scalar deleting)
     virtual void GetMemoryFootprint(int *total, int *other); // slot 1, 0x00568C70
     virtual void RemoveFromFollower();                       // slot 2, 0x0054A3E0
-    virtual void SetTarget(Object *target);                    // slot 3, 0x00568EF0
+    virtual void SetTarget(Object *target);                  // slot 3, 0x00568EF0
     virtual bool Update();                                   // slot 4, 0x00568DB0
     virtual bool IsAttachment()
     {
@@ -75,7 +74,7 @@ class ObjectAttachDependency : public Dependency
     void SetOffsetRotation(Math::VectorUA4f rotation); // 0x00542ED0 (by value, ret 0x10; stored
                                                        // member-wise at +0x40)
     Object *follower;                                  // +0x2C
-    float offsetTranslation[4];                        // +0x30
+    Math::Float4 offsetTranslation;                    // +0x30
     Quaternion offsetRotation;                         // +0x40
 };
 } // namespace GraphicsStructures

@@ -141,31 +141,27 @@ float *__cdecl Math::Vector4f::ScaledXYZ(float *out, const float *v, float s)
 }
 
 // FUNCTION: 0x00462060
-float *__cdecl Math::Vector4f::NormalizedXYZ(float *out, const float *v)
+Math::Vector4f *__cdecl Math::Vector4f::NormalizedXYZ(Math::Vector4f *out, const Math::Vector4f *v)
 {
-    Math::Vector4f local(v[0], v[1], v[2], v[3]);
+    Math::Vector4f local(*v);
     local.NormalizeW();
     float d = Dot4(local, local);
     if (d <= Math::EPSILON)
     {
         static Math::Vector4f s_unitX(1.0f, 0.0f, 0.0f, 0.0f);
-        out[0] = s_unitX.x;
-        out[1] = s_unitX.y;
-        out[2] = s_unitX.z;
-        out[3] = s_unitX.w;
+        out->x = s_unitX.x;
+        out->y = s_unitX.y;
+        out->z = s_unitX.z;
+        out->w = s_unitX.w;
         return out;
     }
     float inv = 1.0f / sqrtf(d);
-    out[0] = local.x;
-    out[1] = local.y;
-    out[2] = local.z;
-    out[3] = local.w;
-    Math::Vector4f result(_mm_load_ps(out));
-    local.x = inv;
-    local.y = inv;
-    local.z = inv;
-    local.w = 1.0f;
-    _mm_store_ps(out, _mm_mul_ps(result.v, local.v));
+    out->x = local.x;
+    out->y = local.y;
+    out->z = local.z;
+    out->w = local.w;
+    Math::Vector4f scale(inv, inv, inv, 1.0f);
+    out->v = _mm_mul_ps(out->v, scale.v);
     return out;
 }
 
@@ -184,6 +180,15 @@ Math::VectorUA4f::VectorUA4f(const Math::Vector4f &o)
     y = o.y;
     z = o.z;
     w = o.w;
+}
+
+// Converting a rotation copies its four components in the same order (0x0054DA0F, 0x006CA64E, 0x007DC81A).
+Math::VectorUA4f::VectorUA4f(const Quaternion *o)
+{
+    x = o->x;
+    y = o->y;
+    z = o->z;
+    w = o->w;
 }
 
 // FUNCTION: 0x004621D0
@@ -284,11 +289,12 @@ void Renderer::LightManagerDefault::PrepareFrame()
                     hp.w = 1.0f;
                     Math::Vector4f d;
                     Math::Vector4f n;
-                    shadowDirection.NormalizedW(
-                        Math::Vector4f::NormalizedXYZ(&n.x, &Math::Vector4f::SubHomogeneous(&d, &hp, &focus)->x));
+                    const Math::Vector4f *unit =
+                        Math::Vector4f::NormalizedXYZ(&n, Math::Vector4f::SubHomogeneous(&d, &hp, &focus));
+                    shadowDirection.NormalizedW(*unit);
                     return;
                 }
-                shadowDirection.NormalizedW(&focus.x);
+                shadowDirection.NormalizedW(focus);
             }
         }
     }
@@ -313,11 +319,6 @@ void Renderer::LightManagerDefault::SetSunOf(LightState *state, FixedArray<int> 
     state->SetSun(direction, v);
 }
 
-static inline const float *Components(const Math::Vector4f &v)
-{
-    return &v.x;
-}
-
 // FUNCTION: 0x00462520
 void Renderer::LightManagerDefault::BoundsOf(Graphics::IBaseObject *owner, Graphics::IRenderableNode *renderable,
                                              LightStateOwner *state, float *outCentre, float *outRadius)
@@ -331,7 +332,7 @@ void Renderer::LightManagerDefault::BoundsOf(Graphics::IBaseObject *owner, Graph
     {
         if (!owner->GetWorldBoundingSphere(&c, &r))
         {
-            c.NormalizedW(Components(owner->GetPlace()));
+            c.NormalizedW(owner->GetPlace());
         }
     }
     else
@@ -670,14 +671,14 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
                 if (group->size() > i)
                 {
                     LightSlot *p = group->slots.s_default; // HACK(0x00463E40): dead block, see above
-                    int a = p[0].fadeState;            // HACK(0x00463E40): dead block
-                    int b = p[1].fadeState;            // HACK(0x00463E40): dead block
-                    int c = p[2].fadeState;            // HACK(0x00463E40): dead block
-                    if (b == (int)mask)                // HACK(0x00463E40): dead block
-                        p[5].fadeState = a / b;        // HACK(0x00463E40): dead block
-                    p[1].fadeState = c;                // HACK(0x00463E40): dead block
-                    p[4].fadeState = a;                // HACK(0x00463E40): dead block
-                    break;                             // HACK(0x00463E40): dead block
+                    int a = p[0].fadeState;                // HACK(0x00463E40): dead block
+                    int b = p[1].fadeState;                // HACK(0x00463E40): dead block
+                    int c = p[2].fadeState;                // HACK(0x00463E40): dead block
+                    if (b == (int)mask)                    // HACK(0x00463E40): dead block
+                        p[5].fadeState = a / b;            // HACK(0x00463E40): dead block
+                    p[1].fadeState = c;                    // HACK(0x00463E40): dead block
+                    p[4].fadeState = a;                    // HACK(0x00463E40): dead block
+                    break;                                 // HACK(0x00463E40): dead block
                 }
                 sref = &group->slots.s_default;
             }
@@ -714,20 +715,20 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
             // ahead of candidateRef in register allocation.
             if (group->size() > i)
             {
-                LightSlot *p = group->slots.s_default;  // HACK(0x00463E40): dead block
-                int a = p[0].fadeState;                 // HACK(0x00463E40): dead block
-                int b = p[1].fadeState;                 // HACK(0x00463E40): dead block
-                if (b == (int)mask)                     // HACK(0x00463E40): dead block
-                    p[2].fadeState = a;                 // HACK(0x00463E40): dead block
-                if (b == removedSlots)                  // HACK(0x00463E40): dead block
-                    p[3].fadeState = a;                 // HACK(0x00463E40): dead block
-                p[0].fadeState = b;                     // HACK(0x00463E40): dead block
+                LightSlot *p = group->slots.s_default;      // HACK(0x00463E40): dead block
+                int a = p[0].fadeState;                     // HACK(0x00463E40): dead block
+                int b = p[1].fadeState;                     // HACK(0x00463E40): dead block
+                if (b == (int)mask)                         // HACK(0x00463E40): dead block
+                    p[2].fadeState = a;                     // HACK(0x00463E40): dead block
+                if (b == removedSlots)                      // HACK(0x00463E40): dead block
+                    p[3].fadeState = a;                     // HACK(0x00463E40): dead block
+                p[0].fadeState = b;                         // HACK(0x00463E40): dead block
                 if (group->slots.s_default->fadeState != 3) // HACK(0x00463E40): dead block
                     group->slots.s_default->fadeState = 3;  // HACK(0x00463E40): dead block
                 if (group->size() > i)                      // HACK(0x00463E40): dead block
-                    _invalid_parameter_noinfo();        // HACK(0x00463E40): dead block
-                if (group->size() > i)                  // HACK(0x00463E40): dead block
-                    _invalid_parameter_noinfo();        // HACK(0x00463E40): dead block
+                    _invalid_parameter_noinfo();            // HACK(0x00463E40): dead block
+                if (group->size() > i)                      // HACK(0x00463E40): dead block
+                    _invalid_parameter_noinfo();            // HACK(0x00463E40): dead block
             }
             ref = &group->slots.s_default;
         }
@@ -1017,9 +1018,9 @@ void Renderer::LightManagerDefault::AddObject(Graphics::IBaseObject *object)
     int added = 0;
     while (i < count)
     {
-        if ((*lights)[i]->Get() == 1)
+        if ((*lights)[i]->GetAffectDomain() == 1)
         {
-            if ((*lights)[i]->vf10() == 1)
+            if ((*lights)[i]->GetLightType() == 1)
             {
                 if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
                     figureStatic.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
@@ -1027,7 +1028,7 @@ void Renderer::LightManagerDefault::AddObject(Graphics::IBaseObject *object)
                     figureDynamic.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
             }
         }
-        else if ((*lights)[i]->vf10() == 1)
+        else if ((*lights)[i]->GetLightType() == 1)
         {
             if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
             {
@@ -1041,13 +1042,13 @@ void Renderer::LightManagerDefault::AddObject(Graphics::IBaseObject *object)
                 ++pointLights;
             }
         }
-        else if ((*lights)[i]->vf10() == 2)
+        else if ((*lights)[i]->GetLightType() == 2)
         {
             ambient.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
             ++lightsOfType2;
             ++added;
         }
-        else if ((*lights)[i]->vf10() == 3)
+        else if ((*lights)[i]->GetLightType() == 3)
         {
             probes.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
             ++lightsOfType3;
@@ -1068,9 +1069,9 @@ void Renderer::LightManagerDefault::RemoveObject(Graphics::IBaseObject *object)
     unsigned i = 0;
     while (i < count)
     {
-        if ((*lights)[i]->Get() == 1)
+        if ((*lights)[i]->GetAffectDomain() == 1)
         {
-            if ((*lights)[i]->vf10() == 1)
+            if ((*lights)[i]->GetLightType() == 1)
             {
                 if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
                     figureStatic.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
@@ -1078,7 +1079,7 @@ void Renderer::LightManagerDefault::RemoveObject(Graphics::IBaseObject *object)
                     figureDynamic.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
             }
         }
-        else if ((*lights)[i]->vf10() == 1)
+        else if ((*lights)[i]->GetLightType() == 1)
         {
             if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
             {
@@ -1091,12 +1092,12 @@ void Renderer::LightManagerDefault::RemoveObject(Graphics::IBaseObject *object)
                 --pointLights;
             }
         }
-        else if ((*lights)[i]->vf10() == 2)
+        else if ((*lights)[i]->GetLightType() == 2)
         {
             ambient.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
             --lightsOfType2;
         }
-        else if ((*lights)[i]->vf10() == 3)
+        else if ((*lights)[i]->GetLightType() == 3)
         {
             probes.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
             --lightsOfType3;

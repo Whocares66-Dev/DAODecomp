@@ -3,10 +3,7 @@
 #include "AnimBase.h"
 #include "LookAt.h"
 
-inline void *operator new(unsigned int, Quaternion *p)
-{
-    return p;
-}
+#include <new>
 
 // FUNCTION: 0x007F53C0
 float PartLookAtController::NormalizedToClipTime(float u)
@@ -28,6 +25,12 @@ static inline void AssignIdentity(Quaternion &rotation)
     rotation.w = identity->w;
 }
 
+static inline float TurnLimit(const LookAt::PartConfig *config, const Math::Vector4f &axis, const float *yawAxis)
+{
+    float blend = fabs(axis.x * yawAxis[0] + axis.y * yawAxis[1] + axis.z * yawAxis[2]);
+    return (1.0f - blend) * config->maxAllowedPitch + config->maxAllowedYaw * blend;
+}
+
 // FUNCTION: 0x007F53E0
 void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
 {
@@ -37,36 +40,26 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
         AssignIdentity(rotation);
         return;
     }
-    struct
+    Math::Vector4f inputYAxis;
+    Math::Vector4f inputNormal;
+    Math::Vector4f identityYAxis;
+    const Math::Vector4f *inputDirection = Vector3::Normalized(&inputNormal, q.GetYAxis(&inputYAxis));
+    Math::Vector4f identityNormal;
+    const Math::Vector4f *identityDirection =
+        Vector3::Normalized(&identityNormal, Quaternion::UnitW()->GetYAxis(&identityYAxis));
+    Math::Vector4f cross;
+    cross.x = identityDirection->y * inputDirection->z - identityDirection->z * inputDirection->y;
+    cross.y = identityDirection->z * inputDirection->x - identityDirection->x * inputDirection->z;
+    cross.z = identityDirection->x * inputDirection->y - identityDirection->y * inputDirection->x;
+
+    Math::Vector4f limitAxis;
+    Vector3::Normalized(&limitAxis, &cross);
+    float limit = TurnLimit(PartConfigFor(this), limitAxis, s_yawAxis);
+    if (fabs(q.w) < cos(limit * 0.5f))
     {
-        __declspec(align(16)) Vector3 cross;
-        __declspec(align(16)) Vector3 axis;
-        __declspec(align(16)) Vector3 identityNormal;
-        __declspec(align(16)) Vector3 stepAxis;
-        __declspec(align(16)) Vector3 identityYAxis;
-        __declspec(align(16)) Vector3 inputYAxis;
-        __declspec(align(16)) Vector3 inputNormal;
-        __declspec(align(16)) Vector3 stepCross;
-    } work;
-    {
-        Vector3 &axis = work.axis;
-        Vector3 *inputDirection = Vector3::Normalized(&work.inputNormal, q.GetYAxis(&work.inputYAxis));
-        Vector3 *identityDirection =
-            Vector3::Normalized(&work.identityNormal, Quaternion::UnitW()->GetYAxis(&work.identityYAxis));
-        Vector3 &cross = work.cross;
-        cross.x = identityDirection->y * inputDirection->z - identityDirection->z * inputDirection->y;
-        cross.y = identityDirection->z * inputDirection->x - identityDirection->x * inputDirection->z;
-        cross.z = identityDirection->x * inputDirection->y - identityDirection->y * inputDirection->x;
-        Vector3::Normalized(&axis, &cross);
-        float blend = fabs(axis.x * s_yawAxis[0] + axis.y * s_yawAxis[1] + axis.z * s_yawAxis[2]);
-        float limit =
-            (1.0f - blend) * PartConfigFor(this)->maxAllowedPitch + PartConfigFor(this)->maxAllowedYaw * blend;
-        if (fabs(q.w) < cos(limit * 0.5f))
-        {
-            Quaternion &tmp = *(Quaternion *)&work.identityNormal;
-            q = *tmp.FromAxisAngle(&axis.x, limit);
-            q = *new (&tmp) Quaternion(Quaternion::FromYawPitchRoll(Quaternion::Yaw(&q), Quaternion::Pitch(&q), 0.0f));
-        }
+        Quaternion &tmp = *new (&identityNormal) Quaternion;
+        q = *tmp.FromAxisAngle(&limitAxis.x, limit);
+        q = tmp.Quaternion::Quaternion(Quaternion::FromYawPitchRoll(Quaternion::Yaw(&q), Quaternion::Pitch(&q), 0.0f));
     }
     float dot = fabs(Math::VectorUA4f::Dot4(&rotation.x, &q.x));
     float frac =
@@ -77,6 +70,7 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
         newSpeed = speed;
     speed = newSpeed;
     float angle = newSpeed * dt;
+    Math::Vector4f stepAxis;
     if (angle > (3.1415927f / 2.0f) || cos(angle * 0.5f) <= dot)
     {
         rotation = q;
@@ -84,16 +78,16 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
     }
     else
     {
-        Quaternion &tmp = *(Quaternion *)&work.cross;
+        Math::Vector4f stepCross;
+        Quaternion &tmp = *new (&cross) Quaternion;
         tmp.FromAxisAngle(
             &Vector3::Normalized(
-                 &work.stepAxis,
-                 Vector3::Cross(&work.stepCross,
-                                Vector3::Normalized(&work.inputYAxis, rotation.GetYAxis(&work.inputNormal)),
-                                Vector3::Normalized(&work.identityYAxis, q.GetYAxis(&work.identityNormal))))
+                 &stepAxis,
+                 Vector3::Cross(&stepCross, Vector3::Normalized(&inputYAxis, rotation.GetYAxis(&inputNormal)),
+                                Vector3::Normalized(&identityYAxis, q.GetYAxis(new (&identityNormal) Math::Vector4f))))
                  ->x,
             angle);
-        rotation = *Quaternion::Multiply((Quaternion *)&work.stepAxis, tmp, rotation);
+        rotation = *Quaternion::Multiply(new (&stepAxis) Quaternion, tmp, rotation);
         rotation.Normalize();
     }
     const double kRadiansPerDegree = 3.14159f / 180.0f;
@@ -102,8 +96,9 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
     float pitch = Quaternion::Pitch(&rotation) * kRadiansPerDegree;
     yaw = min(max(yaw, PartConfigFor(this)->minAnimYaw), PartConfigFor(this)->maxAnimYaw);
     pitch = min(max(pitch, PartConfigFor(this)->minAnimPitch), PartConfigFor(this)->maxAnimPitch);
-    rotation = *new ((Quaternion *)&work.stepAxis)
-                   Quaternion(Quaternion::FromYawPitchRoll(yaw * kDegreesPerRadian, pitch * kDegreesPerRadian, 0.0f));
+    Quaternion &result = *new (&stepAxis) Quaternion;
+    rotation = result.Quaternion::Quaternion(
+        Quaternion::FromYawPitchRoll(yaw * kDegreesPerRadian, pitch * kDegreesPerRadian, 0.0f));
     const LookAt::PartConfig *config = PartConfigFor(this);
     float up = 0;
     float centre;
@@ -160,8 +155,8 @@ void PartLookAtController::StartClips()
 
 // FUNCTION: 0x007F5BC0
 PartLookAtController::PartLookAtController(void *partSettings, AnimBase *owner)
-    : settings(partSettings), minSpeed(0.0f), maxSpeed(0.0f), speed(-1.0f), host(owner),
-      hasClips(false), sweepLength(0.0f), rotation(0.0f, 0.0f, 0.0f, 1.0f)
+    : settings(partSettings), minSpeed(0.0f), maxSpeed(0.0f), speed(-1.0f), host(owner), hasClips(false),
+      sweepLength(0.0f), rotation(0.0f, 0.0f, 0.0f, 1.0f)
 {
     speedMultiplier = 1.0f;
     lastCentre = 0.0f;

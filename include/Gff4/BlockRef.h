@@ -118,26 +118,35 @@ class BlockRef
     }
 
     // scalar fields by id
-    void SetUInt8(unsigned int fieldId, const unsigned char &value);                     // 0x00478340
-    void SetInt8(unsigned int fieldId, const char &value);                               // 0x0062A090
-    void SetSint16(unsigned int fieldId, const short &value);                            // 0x006A4860
-    void SetUInt16(unsigned int label, const unsigned short &value);                     // 0x006EB250
-    __declspec(noalias) void SetInt32(unsigned int fieldId, const int &value);           // 0x004783B0
-    __declspec(noalias) void SetUInt32(unsigned int fieldId, const unsigned int &value); // 0x00478420
-    void SetUInt64(unsigned int fieldId, const unsigned long long &value);               // 0x00643390
-    void SetFloat(unsigned int fieldId, const float &value);                             // 0x0062F610
-    void SetVector3(unsigned int label, Math::Vector4f *value);                                              // 0x005FE630
+    void SetUInt8(unsigned int fieldId, const unsigned char &value);                        // 0x00478340
+    void SetInt8(unsigned int fieldId, const char &value);                                  // 0x0062A090
+    void SetSint16(unsigned int fieldId, const short &value);                               // 0x006A4860
+    template <class T> void SetUInt16(unsigned int label, const T &value);                  // 0x006EB250
+    __declspec(noalias) void SetInt32(unsigned int fieldId, const int &value);              // 0x004783B0
+    __declspec(noalias) void SetUInt32(unsigned int fieldId, const unsigned int &value);    // 0x00478420
+    void SetUInt64(unsigned int fieldId, const unsigned long long &value);                  // 0x00643390
+    void SetFloat(unsigned int fieldId, const float &value);                                // 0x0062F610
+    void SetVector3(unsigned int label, Math::Vector4f *value);                             // 0x005FE630
     void SetQuaternion(unsigned int label, const Quaternion *value);                        // 0x006968E0
     __declspec(noalias) void SetStringById(unsigned int id, const ECBase::ECString *value); // 0x004799E0
-    void SetWideString(int fieldId, const wchar_t **text);                                    // 0x006432A0
-    void SetTlkString(unsigned int fieldId, LocString *value);                                          // 0x00630810
-    __declspec(noalias) unsigned char GetUInt8(unsigned int fieldId, const unsigned char &defaultValue); // 0x0062AB60
-    unsigned short GetUInt16(int fieldId, const unsigned short &defaultValue);                           // 0x006AD530
+    void SetWideString(int fieldId, const wchar_t **text);                                  // 0x006432A0
+    void SetTlkString(unsigned int fieldId, LocString *value);                              // 0x00630810
+    // The field is a byte. Callers also pass 32-bit defaults, whose low byte is read on a miss.
+    template <class T>
+    __declspec(noalias) unsigned char GetUInt8(unsigned int fieldId, const T &defaultValue); // 0x0062AB60
+    unsigned short GetUInt16(int fieldId, const unsigned short &defaultValue);               // 0x006AD530
     __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId,
                                                  const unsigned int &defaultValue); // 0x0047C8E0
+
+    // Both signed and unsigned fields use the same raw reader. Pass the
+    // member itself as the fallback, even when it is a signed int.
+    int GetInt32(unsigned int fieldId, const int &defaultValue)
+    {
+        return GetRawDword(fieldId, reinterpret_cast<const unsigned int &>(defaultValue));
+    }
     unsigned long long GetUInt64(int fieldId,
                                  const unsigned long long &defaultValue); // 0x00643ED0
-    float GetFloat(unsigned int fieldId, const float &defaultValue); // 0x006315C0
+    float GetFloat(unsigned int fieldId, const float &defaultValue);      // 0x006315C0
     Math::Vector4f *ReadVector3ById(Math::Vector4f *out, unsigned int label,
                                     const Math::Vector4f &defaultValue);            // 0x005FF7A0
     Quaternion GetQuaternion(unsigned int fieldId, const Quaternion &defaultValue); // 0x00697C10
@@ -160,35 +169,35 @@ class BlockRef
     bool IsFieldUnset(unsigned int id);        // 0x004DB240
     BlockRef GetStructField(unsigned fieldId); // 0x004D9FC0
     BlockRef *GetStructFieldRef(BlockRef *outBlockRef,
-                                unsigned int fieldId);                 // 0x00A5A8E0
+                                unsigned int fieldId);             // 0x00A5A8E0
     BlockRef *GetStructListField(BlockRef *out, unsigned int id);  // 0x004DA040
     GenericBlockRef GetGenericRefField(unsigned int fieldId);      // 0x004DA0C0
     BlockRef *GetGenericListField(BlockRef *out, unsigned int id); // 0x004DA130
     Handle GetReferenceField(unsigned int fieldId);                // 0x00643310
 
     // lists
-    unsigned int GetListCount();                                 // 0x004DB2A0
-    void ResizeList(unsigned int count);                         // 0x004DD730
-    bool RemoveListElement(unsigned int index);                  // 0x004DD810
-    BlockRef *AppendStructListElement(BlockRef *outRef);              // 0x004DD910
+    unsigned int GetListCount();                                       // 0x004DB2A0
+    void ResizeList(unsigned int count);                               // 0x004DD730
+    bool RemoveListElement(unsigned int index);                        // 0x004DD810
+    BlockRef *AppendStructListElement(BlockRef *outRef);               // 0x004DD910
     BlockRef *GetStructListElement(BlockRef *out, unsigned int index); // 0x004DB2E0
     GenericBlockRef GetGenericListElement(unsigned int index);         // 0x004DA1C0
     void SetListUInt8(unsigned int index, const unsigned char &value); // 0x004782F0
-    unsigned char GetListElementByte(int index);                 // 0x0047C940
+    unsigned char GetListElementByte(int index);                       // 0x0047C940
     // GOG folds the signed and unsigned lists at 0x0067BAD0. CDataArrays::WriteToSave
     // passes both int and object ID elements by address (0x00A5AB03 and 0x00A5AC75).
     void SetListElementDword(unsigned int index, const unsigned int &value);
     void SetListElementDword(unsigned int index, const int &value);
-    unsigned int GetListElementDword(int n);                     // 0x0067D330
+    unsigned int GetListElementDword(int n);                          // 0x0067D330
     void SetListElementFloat(unsigned int index, const float &value); // 0x00A5A890
-    float GetListElementFloat(unsigned int index);               // 0x00A5B2D0
+    float GetListElementFloat(unsigned int index);                    // 0x00A5B2D0
     void SetListElementVector3(unsigned int index,
-                               const Vector3f *vec3);                               // 0x00799C30
-    Vector3f *GetListElementVector3(Vector3f *out, unsigned int index);             // 0x0079A770
+                               const Vector3f *vec3);                   // 0x00799C30
+    Vector3f *GetListElementVector3(Vector3f *out, unsigned int index); // 0x0079A770
     void SetListElementVector4(unsigned int index,
-                               const Math::PointUA4f *vec4); // 0x00A5A960
-    Quaternion GetListElementQuaternion(unsigned int index); // 0x00A5B330
+                               const Math::PointUA4f *vec4);           // 0x00A5A960
+    Quaternion GetListElementQuaternion(unsigned int index);           // 0x00A5B330
     void SetListElementString(int index, const ECBase::ECString *str); // 0x0069BE50
-    ECBase::ECString GetListElementString(int index);        // 0x0069BDE0
+    ECBase::ECString GetListElementString(int index);                  // 0x0069BDE0
 };
 } // namespace Gff4

@@ -429,7 +429,7 @@ bool Physics::PhysicsParticleActor::MakeBoxShapeDesc(NxShapeDesc **out, ShapePro
         NxBoxShapeDesc *p = new NxBoxShapeDesc;
         if (static_cast<int>(proto->name8.size()) > 0)
         {
-            p->name = static_cast<char *>(operator new(static_cast<int>(proto->name8.size()) + 1));
+            p->name = new char[proto->name8.size() + 1];
             if (p->name)
             {
                 strcpy(const_cast<char *>(p->name), proto->name8.ToNarrow().c_str());
@@ -455,7 +455,7 @@ bool Physics::PhysicsParticleActor::MakeSphereShapeDesc(NxShapeDesc **out, Shape
     NxSphereShapeDesc *p = new NxSphereShapeDesc;
     if (static_cast<int>(proto->name8.size()) > 0)
     {
-        p->name = static_cast<char *>(operator new(static_cast<int>(proto->name8.size()) + 1));
+        p->name = new char[proto->name8.size() + 1];
         if (p->name)
         {
             strcpy(const_cast<char *>(p->name), proto->name8.ToNarrow().c_str());

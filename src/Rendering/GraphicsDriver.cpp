@@ -71,25 +71,29 @@ void Graphics::GraphicsDriver::vfunction72(TextureInternal *texture, int sampler
 
 // The pixel and vertex shader interfaces use the same slots for these setters.
 // FUNCTION: 0x0053A890
-void Graphics::GraphicsDriver::SetShaderParameterScalar(Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
+void Graphics::GraphicsDriver::SetShaderParameterScalar(Shader *shader, D3DDriver::ShaderParameter *parameter,
+                                                        const float *data)
 {
     shader->SetParameterScalar(parameter, data);
 }
 
 // FUNCTION: 0x0053A8B0
-void Graphics::GraphicsDriver::SetShaderParameterFloat4(Shader *shader, D3DDriver::ShaderParameter *parameter, float *data)
+void Graphics::GraphicsDriver::SetShaderParameterFloat4(Shader *shader, D3DDriver::ShaderParameter *parameter,
+                                                        float *data)
 {
     shader->SetParameterVector2(parameter, data);
 }
 
 // FUNCTION: 0x0053A8D0
-void Graphics::GraphicsDriver::SetShaderParameterVector(Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
+void Graphics::GraphicsDriver::SetShaderParameterVector(Shader *shader, D3DDriver::ShaderParameter *parameter,
+                                                        const float *data)
 {
     shader->SetParameterVector(parameter, data);
 }
 
 // FUNCTION: 0x0053A8F0
-void Graphics::GraphicsDriver::SetShaderParameterMatrix(Shader *shader, D3DDriver::ShaderParameter *parameter, const float *data)
+void Graphics::GraphicsDriver::SetShaderParameterMatrix(Shader *shader, D3DDriver::ShaderParameter *parameter,
+                                                        const float *data)
 {
     shader->SetParameterMatrix(parameter, data);
 }
@@ -101,7 +105,8 @@ void Graphics::GraphicsDriver::SetShaderParameterBool(Shader *shader, D3DDriver:
 }
 
 // FUNCTION: 0x0053A930
-void Graphics::GraphicsDriver::SetShaderParameterData(Shader *shader, D3DDriver::ShaderParameter *parameter, void *data, int size)
+void Graphics::GraphicsDriver::SetShaderParameterData(Shader *shader, D3DDriver::ShaderParameter *parameter,
+                                                      const void *data, unsigned int size)
 {
     shader->SetParameterData(parameter, data, size);
 }

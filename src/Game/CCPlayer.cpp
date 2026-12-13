@@ -22,34 +22,7 @@
 #include "SaveSchema.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/FieldIds.h"
-
-// GFF4 primitive field type codes (low 16 bits of a type word).
-
-namespace
-{
-enum FieldTypeCode
-{
-    kFieldTypeUint8 = 0,
-    kFieldTypeSint8 = 1,
-    kFieldTypeUint16 = 2,
-    kFieldTypeSint16 = 3,
-    kFieldTypeUint32 = 4,
-    kFieldTypeSint32 = 5,
-    kFieldTypeUint64 = 6,
-    kFieldTypeSint64 = 7,
-    kFieldTypeFloat32 = 8,
-    kFieldTypeFloat64 = 9,
-    kFieldTypeVector3f = 10,
-    kFieldTypeVector4f = 12,
-    kFieldTypeQuaternionf = 13,
-    kFieldTypeString = 14,
-    kFieldTypeColor4f = 15,
-    kFieldTypeMatrix4x4f = 16,
-    kFieldTypeTlkString = 17
-};
-
-} // namespace
-
+#include "Gff4/FieldTypeCode.h"
 
 // FUNCTION: 0x0069D200
 CCParty *CCPlayer::CreateParty(unsigned int arg)
@@ -242,9 +215,11 @@ CCCreature *CCPlayer::CreateHero(unsigned int arg, Gff4::BlockRef *record, bool 
     CCCreature *hero = 0;
     if (record->block != 0)
     {
-        void *const defaultValue = 0;
+        // GOG 0x0069D978 passes a single zero word. A missing field makes
+        // GetStringById read beyond that word when it copies the default.
+        const unsigned int defaultWord = 0;
         tmpl.CopyLowered(CResRef(record->GetStringById(Gff4::FieldId::TemplateResRef,
-                                                       *reinterpret_cast<const ECBase::ECString *>(&defaultValue))));
+                                                       reinterpret_cast<const ECBase::ECString &>(defaultWord))));
     }
     hero = new CCCreature(arg, 1, 1);
     hero->playerId = playerId;
@@ -368,8 +343,7 @@ void CCPlayer::DestroyParty()
                     while (j < n)
                     {
                         unsigned int *aidp = c->ownedAreasOfEffect.GetOrDefault(j);
-                        CCAreaOfEffectObject *a =
-                            g_clientExoApp->GetAreaOfEffectObjectById(*aidp);
+                        CCAreaOfEffectObject *a = g_clientExoApp->GetAreaOfEffectObjectById(*aidp);
                         if (a != 0)
                         {
                             delete a;
@@ -483,11 +457,10 @@ unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder)
 {
     Template t(0x52594c50);
     AddField(t, Gff4::FieldId::SavegamePlayerCharChar, SaveSchema::MakeCRP1Template(builder) | 0x60000000);
-    AddField(t, Gff4::FieldId::SavegamePlayerMapZoom, kFieldTypeFloat32);
-    AddField(t, Gff4::FieldId::SavegamePlayerMapLegend, kFieldTypeUint8);
-    AddField(t, Gff4::FieldId::SavegamePlayerTimePlayed, kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegamePlayerMapZoom, Gff4::kFieldTypeFloat32);
+    AddField(t, Gff4::FieldId::SavegamePlayerMapLegend, Gff4::kFieldTypeUint8);
+    AddField(t, Gff4::FieldId::SavegamePlayerTimePlayed, Gff4::kFieldTypeSint32);
     return builder->AddTemplate(&t);
 }
-
 
 } // namespace Gff4

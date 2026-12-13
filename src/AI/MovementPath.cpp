@@ -211,20 +211,20 @@ void MovementPath::Cancel()
 
 // From src/AI/0x00A62990_MovementPath_SetStart.cpp
 // FUNCTION: 0x00A62990
-bool MovementPath::SetStart(int areaId, const Vector4f &pos, const Vector4f &facing)
+bool MovementPath::SetStart(int areaId, const Vector4f &pos, const __m128 &facing)
 {
     start.position = pos;
-    start.direction = facing;
+    start.direction = Math::Vector4f(facing);
     start.areaId = areaId;
     return true;
 }
 
 // From src/AI/0x00A629C0_MovementPath_SetGoal.cpp
 // FUNCTION: 0x00A629C0
-bool MovementPath::SetGoal(int areaId, const Vector4f *position, const Vector4f *direction)
+bool MovementPath::SetGoal(int areaId, const Vector4f *position, const __m128 *direction)
 {
     goal.position = *position;
-    goal.direction = *direction;
+    goal.direction = Math::Vector4f(*direction);
     goal.areaId = areaId;
     return true;
 }

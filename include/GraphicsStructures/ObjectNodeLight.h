@@ -27,8 +27,8 @@ class ILight
     virtual void MarkPriority() = 0;
     virtual void GetPosition(float *out) = 0;
     virtual ECBase::ECString *GetLightName() = 0;
-    virtual int vf10() = 0; // the light kind
-    virtual int Get() = 0;
+    virtual int GetLightType() = 0;
+    virtual int GetAffectDomain() = 0;
 };
 
 class ObjectNodeLight : public ObjectNode, public ILight
@@ -40,15 +40,15 @@ class ObjectNodeLight : public ObjectNode, public ILight
                                     int *b) = 0; // IMemoryFootprint slot 1 (_purecall on abstract base)
     virtual int GetKind();
     virtual void *GetExportValue(int id, unsigned char *type); // 0x0053C860
-    virtual void SetRoom(IRoomLayout *room);                          // 0x0053D150
+    virtual void SetRoom(IRoomLayout *room);                   // 0x0053D150
     virtual void Score(const Math::Vector4f *center, float size, int room,
                        int otherRoom) = 0; // slot 33
     virtual void RefreshBrightness();      // slot 34
     virtual void MarkPriority();           // 0x0053CC30
     virtual void GetPosition(float *out);
     virtual ECBase::ECString *GetLightName();
-    virtual int vf10();
-    virtual int Get();               // 0x0053CC40
+    virtual int GetLightType();
+    virtual int GetAffectDomain();   // 0x0053CC40, ILight slot 5, folded with SmartData::Attribute::Get
     bool PassesRoomTest(int roomId); // 0x0053D210
 
     float score;           // +0x184

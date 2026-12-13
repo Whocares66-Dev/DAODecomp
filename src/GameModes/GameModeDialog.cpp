@@ -121,7 +121,7 @@ static __forceinline void CopyReplyText(Conversation *&conversation, int replyIn
         AssignLocString(text, conversation->GetLineLocString(replyIndex));
 }
 
-static __forceinline void SendToGUISystem(GUI::InvokeCallbackMessage &message, IGUISystem *system)
+static inline void SendToGUISystem(GUI::InvokeCallbackMessage &message, IGUISystem *system)
 {
     Messages::Send(&message, system);
 }
@@ -403,12 +403,12 @@ Response::Response(const ECBase::ECString &text, int icon) : attrStr(text), attr
 
 // FUNCTION: 0x0068D420 Response::~Response
 
-static __forceinline Math::Vector4f MultiplyVectorDouble(const Math::Vector4f &a, double b)
+static inline Math::Vector4f MultiplyVectorDouble(const Math::Vector4f &a, double b)
 {
     return Math::Vector4f(static_cast<float>(a.x * b), static_cast<float>(a.y * b), static_cast<float>(a.z * b));
 }
 
-static __forceinline float DialogueNudgeScale()
+static inline float DialogueNudgeScale()
 {
     return 0.00060915947f;
 }
@@ -1627,7 +1627,7 @@ bool GameModeDialog::BeginConversation()
     return true;
 }
 
-static __forceinline const Quaternion &CopyCameraTransform(Math::Vector4f &position, const GameModeDialog &source)
+static inline const Quaternion &CopyCameraTransform(Math::Vector4f &position, const GameModeDialog &source)
 {
     position.x = source.savedCameraPosition.x;
     position.y = source.savedCameraPosition.y;

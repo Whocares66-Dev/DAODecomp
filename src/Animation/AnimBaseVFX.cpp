@@ -1,8 +1,14 @@
 #include "PCH/AnimationPCH.h"
 #include "AnimBaseVFX.h"
 #include "AnimModelLods.h"
-namespace ECBase { class ECString; }
-namespace Graphics { class IBaseObject; }
+namespace ECBase
+{
+class ECString;
+}
+namespace Graphics
+{
+class IBaseObject;
+}
 
 unsigned char g_vfxModelLoadInProgress;
 
@@ -20,8 +26,8 @@ AnimBaseVFX::~AnimBaseVFX()
 }
 
 // FUNCTION: 0x00A67860
-bool AnimBaseVFX::LoadModel(ECBase::ECString *modelName, unsigned int a2, unsigned int a3, int zero, Graphics::IBaseObject *crustTarget,
-                            bool useCrust)
+bool AnimBaseVFX::LoadModel(ECBase::ECString *modelName, unsigned int modelId, unsigned int modelOwner, int zero,
+                            Graphics::IBaseObject *crustTarget, unsigned char useCrust)
 {
     bool result = false;
     bool isGraphics = Multithreading::GetCurrentThreadId() == g_graphicsThreadId;
@@ -33,13 +39,12 @@ bool AnimBaseVFX::LoadModel(ECBase::ECString *modelName, unsigned int a2, unsign
     {
         if (crustTarget != 0)
         {
-            result = modelLods->LoadCrustModel(modelName, modelName, a2,
-                                               a3, zero, crustTarget);
+            result = modelLods->LoadCrustModel(modelName, modelName, modelId, modelOwner, zero, crustTarget);
         }
     }
     else
     {
-        result = modelLods->LoadModel(modelName, *modelName, a2, a3, zero, 0);
+        result = modelLods->LoadModel(modelName, *modelName, modelId, modelOwner, zero, 0);
     }
     if (isGraphics)
     {

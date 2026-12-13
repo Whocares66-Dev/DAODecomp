@@ -24,16 +24,16 @@ class D3DUmbraRenderer : public Renderer::IUmbraRenderer
   public:
     struct DebugLine
     {
-        struct Color
-        {
-            float r, g, b, a;
-            Color() : r(0.0f), g(0.0f), b(0.0f), a(0.0f)
-            {
-            }
-        };
         Math::VectorUA4f from;
         Math::VectorUA4f to;
-        Color color;
+        D3DCOLORVALUE color;
+        DebugLine()
+        {
+            color.r = 0.0f;
+            color.g = 0.0f;
+            color.b = 0.0f;
+            color.a = 0.0f;
+        }
         ~DebugLine()
         {
         }
@@ -48,9 +48,9 @@ class D3DUmbraRenderer : public Renderer::IUmbraRenderer
     virtual void BeginBatch();
     virtual void EndBatch();
     virtual void DrawQuery(Umbra::Commander::OcclusionQuery *query);
-    virtual void SetCamera(const Umbra::Matrix4x4 *cellToCamera, const Umbra::Matrix4x4 *projection, Math::Vector4f *eye,
-                           Math::Vector4f *target, Math::Vector4f *up);
-    virtual void DrawLine(const Vector3f *from, const Vector3f *to, const Math::Vector4f *color);
+    virtual void SetCamera(const Umbra::Matrix4x4 *cellToCamera, const Umbra::Matrix4x4 *projection, D3DXVECTOR3 *eye,
+                           D3DXVECTOR3 *target, D3DXVECTOR3 *up);
+    virtual void DrawLine(const Vector3f *from, const Vector3f *to, const Umbra::Vector4 *color);
     virtual void FlushLines();
 
     void CreatePositionVertexDeclaration();

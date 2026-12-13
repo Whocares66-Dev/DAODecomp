@@ -5,6 +5,7 @@
 #include "CScriptEvent.h"
 #include "CAIEvent.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Gff4/Template.h"
 #include "Math/Math.h"
 
@@ -17,7 +18,7 @@ CAIEvent::CAIEvent()
     callerId = 0xffffffff;
     targetId = 0xffffffff;
     kind = 0;
-    data = 0;
+    payload.data = 0;
 }
 
 // From src/AI/0x0079BDC0_CAIEvent_CAIEvent.cpp
@@ -66,11 +67,10 @@ void CAIEvent::WriteBaseToSave(Gff4::BlockRef *saveStruct)
 void CAIEvent::WriteToSaveWithData(Gff4::BlockRef *saveStruct)
 {
     WriteBaseToSave(saveStruct);
-    if (scriptEvent != 0)
+    if (payload.ScriptEvent() != 0)
     {
-        Gff4::BlockRef local =
-            saveStruct->GetStructField(Gff4::FieldId::SavegameEventScript);
-        scriptEvent->WriteToSave(&local);
+        Gff4::BlockRef local = saveStruct->GetStructField(Gff4::FieldId::SavegameEventScript);
+        payload.ScriptEvent()->WriteToSave(&local);
     }
 }
 
@@ -108,7 +108,7 @@ int CAIEvent::ReadBaseFromSave(Gff4::BlockRef *saveStruct)
     callerId = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventCallerID, callerId);
     targetId = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventTargetID, targetId);
     kind = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventID, kind);
-    data = 0;
+    payload.data = 0;
     return true;
 }
 
@@ -128,7 +128,7 @@ int CAIEvent::ReadFromSaveWithData(Gff4::BlockRef *saveStruct)
         delete ev;
         ev = 0;
     }
-    scriptEvent = ev;
+    payload.data = ev;
     return ok;
 }
 
@@ -164,11 +164,11 @@ int CAIEvent::ReadFromSave(Gff4::BlockRef *saveStruct)
 // FUNCTION: 0x0079C140
 void CAIEvent::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
-    templ->AddField(Gff4::FieldId::SavegameEventDay, Gff4::FieldType(4));
-    templ->AddField(Gff4::FieldId::SavegameEventTime, Gff4::FieldType(4));
-    templ->AddField(Gff4::FieldId::SavegameEventCallerID, Gff4::FieldType(4));
-    templ->AddField(Gff4::FieldId::SavegameEventTargetID, Gff4::FieldType(4));
-    templ->AddField(Gff4::FieldId::SavegameEventID, Gff4::FieldType(4));
+    templ->AddField(Gff4::FieldId::SavegameEventDay, Gff4::FieldType(Gff4::kFieldTypeUint32));
+    templ->AddField(Gff4::FieldId::SavegameEventTime, Gff4::FieldType(Gff4::kFieldTypeUint32));
+    templ->AddField(Gff4::FieldId::SavegameEventCallerID, Gff4::FieldType(Gff4::kFieldTypeUint32));
+    templ->AddField(Gff4::FieldId::SavegameEventTargetID, Gff4::FieldType(Gff4::kFieldTypeUint32));
+    templ->AddField(Gff4::FieldId::SavegameEventID, Gff4::FieldType(Gff4::kFieldTypeUint32));
 }
 
 // From src/AI/0x0079C1B0_CAIEvent_DefineScriptEventSaveStruct.cpp
@@ -176,8 +176,8 @@ void CAIEvent::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registr
 void __cdecl CAIEvent::DefineScriptEventSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     DefineSaveStruct(templ, registry);
-    templ->AddField(
-        Gff4::FieldId::SavegameEventScript, Gff4::FieldType(CScriptEvent::DefineSaveStruct(registry) | 0x40000000));
+    templ->AddField(Gff4::FieldId::SavegameEventScript,
+                    Gff4::FieldType(CScriptEvent::DefineSaveStruct(registry) | 0x40000000));
 }
 
 // From src/AI/0x0079C1F0_CAIEvent_RegisterSaveStructs.cpp

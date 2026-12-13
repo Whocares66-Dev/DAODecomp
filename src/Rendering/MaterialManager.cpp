@@ -12,7 +12,12 @@
 #include "Graphics.h"
 #include "Renderer/SubmissionQueueProgram.h"
 
+// FUNCTION: 0x00ACF020 `dynamic initializer for 'Graphics::MaterialManager::s_defaultMaterialName''
+// FUNCTION: 0x00AD59D0 `dynamic atexit destructor for 'Graphics::MaterialManager::s_defaultMaterialName''
 ECBase::ECString Graphics::MaterialManager::s_defaultMaterialName(L"Default_Missing.mat");
+
+// FUNCTION: 0x00ACF040 `dynamic initializer for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::s_default''
+// FUNCTION: 0x00AD59E0 `dynamic atexit destructor for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::s_default''
 
 static const wchar_t *s_standardMaterialNames[] = {L"Default_BadStream.mat",
                                                    L"Default_Missing.mat",
@@ -174,6 +179,8 @@ void Graphics::MaterialManager::ReleaseAll()
 }
 
 // From src/Rendering/0x004F8080_Graphics_MaterialManager_Get.cpp
+// FUNCTION: 0x00AD59F0 `Graphics::MaterialManager::Get'::`2'::`dynamic atexit destructor for 's_instance''
+
 // FUNCTION: 0x004F8080
 Graphics::MaterialManager *Graphics::MaterialManager::Get()
 {
@@ -189,7 +196,7 @@ void Graphics::MaterialManager::AddMaterial(MaterialHandle handle)
 }
 
 // FUNCTION: 0x004F8150
-Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(ECBase::ECString *name,
+Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(const ECBase::ECString *name,
                                                                  Graphics::GraphicsDriver *resourceContext)
 {
     ECBase::ECString path = *name + L".xml";
@@ -228,7 +235,7 @@ Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(ECBase::ECStrin
 
 // From src/Rendering/0x004F8370_Graphics_MaterialManager_GetMaterial.cpp
 // FUNCTION: 0x004F8370
-Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(ECBase::ECString *name,
+Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(const ECBase::ECString *name,
                                                                 Graphics::GraphicsDriver *resourceContext)
 {
     unsigned i = 0;

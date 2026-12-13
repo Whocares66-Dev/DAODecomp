@@ -15,7 +15,10 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Graphics/Material.h"
-namespace Graphics { class GraphicsDriver; }
+namespace Graphics
+{
+class GraphicsDriver;
+}
 
 namespace ECBase
 {
@@ -37,11 +40,11 @@ class MaterialManager : public IMemoryFootprint
     void ReleaseAll();                             // 0x004F8060
     static MaterialManager *Get();                 // 0x004F8080
     void AddMaterial(MaterialHandle handle);       // 0x004F80F0
-    MaterialHandle LoadMaterial(ECBase::ECString *name,
+    MaterialHandle LoadMaterial(const ECBase::ECString *name,
                                 Graphics::GraphicsDriver *resourceContext); // 0x004F8150
-    MaterialHandle GetMaterial(ECBase::ECString *name,
+    MaterialHandle GetMaterial(const ECBase::ECString *name,
                                Graphics::GraphicsDriver *resourceContext); // 0x004F8370
-    void LoadStandardMaterials();                      // 0x004F8500
+    void LoadStandardMaterials();                                          // 0x004F8500
     static ECBase::ECString s_defaultMaterialName;
 
     ECBase::ECDynArray<MaterialHandle> materials; // +0x04

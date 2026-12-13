@@ -1,9 +1,9 @@
 #include "GraphicsStructures.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/MaterialObjectManager.h"
+#include "Graphics/VertexRenderStream.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GraphicsStructures/LoadMorph.h"
 #include "GraphicsStructures/Mesh.h"
@@ -23,14 +23,6 @@
 #include <dao_x87.h>
 #include <stddef.h>
 #include <string.h>
-
-extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
-
-namespace Physics
-{
-RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
-                                                 const Quaternion *rotation);
-} // namespace Physics
 
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
@@ -65,10 +57,6 @@ float g_primitiveAlpha;
 
 namespace GraphicsStructures
 {
-unsigned short s_frameStamp = 1; // 0x00BF8510
-int s_primitiveTopologies[7] = {0, 1, 2, 3, 4, 4, 5};
-float s_primitivePointSize = 100.0f;
-unsigned int ClothWindRandomSeed;
 
 // FUNCTION: 0x005557F0
 GraphicsStructuresManager *CreateManager()
@@ -89,7 +77,7 @@ GraphicsStructuresManager *GetManager()
 }
 
 // FUNCTION: 0x00555820
-Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(ECBase::ECString *name)
+Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(const ECBase::ECString *name)
 {
     Graphics::GraphicsDriver *device = 0;
     D3DDriver::D3DGraphicsDriverManager *manager = D3DDriver::D3DGraphicsDriverManager::Get();
@@ -197,7 +185,7 @@ unsigned int __fastcall PackColorARGB(const Math::Vector4f *color)
     unsigned int r = color->x * 255.0;
     unsigned int g = color->y * 255.0;
     unsigned int b = color->z * 255.0;
-    return (((((a << 8) | r) << 8) | g) << 8) | b;
+    return (a << 24) | (r << 16) | (g << 8) | b;
 }
 
 // FUNCTION: 0x00555D30
@@ -227,8 +215,7 @@ void __cdecl SetPointSize(Graphics::IBaseObject *object, float size)
 // FUNCTION: 0x00555E30
 void __cdecl SetScreenSpace(Graphics::IBaseObject *object, bool screenSpace)
 {
-    float value = screenSpace ? 1.0f : 0.0f;
-    SetNodeTreeFloatParameter(RootNodeOf(object), "screenspace", value);
+    SetNodeTreeFloatParameter(RootNodeOf(object), "screenspace", screenSpace ? 1.0f : 0.0f);
 }
 
 // FUNCTION: 0x00555ED0
@@ -555,8 +542,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     const ECBase::ECString &meshName = mesh.Get()->name;
     ECBase::ECDynArray<ECBase::ECString> &names = result.Get()->meshNames;
     names.push_back(meshName);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > *meshes = &result.Get()->meshes;
-    meshes->push_back(mesh);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > &meshes = result.Get()->meshes;
+    meshes.push_back(mesh);
     result.Get()->rootNodeBlueprint = lineNode;
     result.Get()->driver = g_primitiveGraphicsDriver;
     result.Get()->isReady = 1;
@@ -567,6 +554,22 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
 static inline float PackedColor(const unsigned int &color)
 {
     return reinterpret_cast<const float &>(color);
+}
+
+// The sphere uses a triangle fan at each pole and two triangles per segment between rings.
+static inline int CapsuleStripIndex(int ring, int segment)
+{
+    return ((ring * 2 + 1) * g_primitiveSegments + segment * 2) * 3;
+}
+
+static inline int CapsuleEndFanIndex(int rings, int segment)
+{
+    return ((rings * 2 - 1) * g_primitiveSegments + segment) * 3;
+}
+
+static inline int CapsuleTubeIndex(int rings, int segment)
+{
+    return (g_primitiveSegments * rings + segment) * 6;
 }
 
 // FUNCTION: 0x00557B50
@@ -598,7 +601,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         vertices[g_primitiveSegments * rings * 3] = 0;
         vertices[g_primitiveSegments * rings * 3 + 1] = 0;
         vertices[g_primitiveSegments * rings * 3 + 2] = 1;
-        vertices[(g_primitiveSegments * rings + 1) * 3] = 0;
+        vertices[g_primitiveSegments * rings * 3 + 3] = 0;
         vertices[g_primitiveSegments * rings * 3 + 4] = 0;
         vertices[g_primitiveSegments * rings * 3 + 5] = -1;
         centre.z = 0;
@@ -606,44 +609,42 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         centre.z = 1;
         BuildCircleVertices(&centre.x, 1, g_primitiveSegments,
                             vertices + (rings * g_primitiveSegments + g_primitiveSegments + 2) * 3);
-        for (int j = 0; j < g_primitiveSegments; ++j)
+        for (int segment = 0; segment < g_primitiveSegments; ++segment)
         {
-            unsigned short current = j;
-            indices[j * 3] = current;
-            int next = j + 1;
-            indices[j * 3 + 1] = next % g_primitiveSegments;
-            indices[j * 3 + 2] = rings * g_primitiveSegments;
-            for (int k = 0; k < rings - 1; ++k)
+            unsigned short current = segment;
+            indices[segment * 3] = current;
+            const int next = segment + 1;
+            indices[segment * 3 + 1] = next % g_primitiveSegments;
+            indices[segment * 3 + 2] = rings * g_primitiveSegments;
+            for (int ring = 0; ring < rings - 1; ++ring)
             {
-                int row = static_cast<unsigned short>(k);
+                int row = static_cast<unsigned short>(ring);
                 int nextRow = row + 1;
-                indices[((k * 2 + 1) * g_primitiveSegments + j * 2) * 3] =
+                indices[CapsuleStripIndex(ring, segment)] = next % g_primitiveSegments + nextRow * g_primitiveSegments;
+                indices[CapsuleStripIndex(ring, segment) + 1] = row * g_primitiveSegments + current;
+                indices[CapsuleStripIndex(ring, segment) + 2] = nextRow * g_primitiveSegments + current;
+                indices[CapsuleStripIndex(ring, segment) + 3] =
                     next % g_primitiveSegments + nextRow * g_primitiveSegments;
-                indices[((k * 2 + 1) * g_primitiveSegments + j * 2) * 3 + 1] = row * g_primitiveSegments + current;
-                indices[((k * 2 + 1) * g_primitiveSegments + j * 2) * 3 + 2] = nextRow * g_primitiveSegments + current;
-                indices[((k * 2 + 1) * g_primitiveSegments + 1 + j * 2) * 3] =
-                    next % g_primitiveSegments + nextRow * g_primitiveSegments;
-                indices[((k * 2 + 1) * g_primitiveSegments + j * 2) * 3 + 4] =
-                    next % g_primitiveSegments + row * g_primitiveSegments;
-                indices[((k * 2 + 1) * g_primitiveSegments + j * 2) * 3 + 5] = row * g_primitiveSegments + current;
+                indices[CapsuleStripIndex(ring, segment) + 4] = next % g_primitiveSegments + row * g_primitiveSegments;
+                indices[CapsuleStripIndex(ring, segment) + 5] = row * g_primitiveSegments + current;
             }
-            indices[((rings * 2 - 1) * g_primitiveSegments + j) * 3] =
+            indices[CapsuleEndFanIndex(rings, segment)] =
                 next % g_primitiveSegments + (rings - 1) * g_primitiveSegments;
-            indices[((rings * 2 - 1) * g_primitiveSegments + j) * 3 + 1] = (rings - 1) * g_primitiveSegments + current;
-            indices[((rings * 2 - 1) * g_primitiveSegments + j) * 3 + 2] = rings * g_primitiveSegments + 1;
-            indices[(g_primitiveSegments * rings + j) * 6] =
+            indices[CapsuleEndFanIndex(rings, segment) + 1] = (rings - 1) * g_primitiveSegments + current;
+            indices[CapsuleEndFanIndex(rings, segment) + 2] = rings * g_primitiveSegments + 1;
+            indices[CapsuleTubeIndex(rings, segment)] =
                 next % g_primitiveSegments + 2 + (rings + 1) * g_primitiveSegments;
-            indices[(g_primitiveSegments * rings + j) * 6 + 1] = (rings + 1) * g_primitiveSegments + 2 + current;
-            indices[(g_primitiveSegments * rings + j) * 6 + 2] = rings * g_primitiveSegments + 2 + current;
-            indices[(g_primitiveSegments * rings + j) * 6 + 3] =
+            indices[CapsuleTubeIndex(rings, segment) + 1] = (rings + 1) * g_primitiveSegments + 2 + current;
+            indices[CapsuleTubeIndex(rings, segment) + 2] = rings * g_primitiveSegments + 2 + current;
+            indices[CapsuleTubeIndex(rings, segment) + 3] =
                 next % g_primitiveSegments + 2 + (rings + 1) * g_primitiveSegments;
-            indices[(g_primitiveSegments * rings + j) * 6 + 4] = rings * g_primitiveSegments + 2 + current;
-            indices[(g_primitiveSegments * rings + j) * 6 + 5] =
+            indices[CapsuleTubeIndex(rings, segment) + 4] = rings * g_primitiveSegments + 2 + current;
+            indices[CapsuleTubeIndex(rings, segment) + 5] =
                 next % g_primitiveSegments + 2 + rings * g_primitiveSegments;
         }
     }
     float *packed = new float[vertexCount * 4];
-    const unsigned int white = ~0u;
+    const unsigned int white = D3DCOLOR_ARGB(255, 255, 255, 255);
 
     for (int n = 0; n < vertexCount; ++n)
     {
@@ -656,8 +657,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     mesh.Get()->indexFormat = 0;
     mesh.Get()->deviceBuffer0 =
         g_primitiveGraphicsDriver->CreateVertexStream(packed, vertexCount * sizeof(PrimitiveVertex), 2, 1, 0, 0);
-    mesh.Get()->deviceBuffer1 =
-        g_primitiveGraphicsDriver->CreateIndexStream(indices, triangleCount * 6, 2, mesh.Get()->indexFormat);
+    mesh.Get()->deviceBuffer1 = g_primitiveGraphicsDriver->CreateIndexStream(
+        indices, triangleCount * 3 * sizeof(unsigned short), 2, mesh.Get()->indexFormat);
     delete[] vertices;
     delete[] indices;
     delete[] packed;
@@ -745,10 +746,10 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     root->children.push_back(tube);
     result.Get()->name = mesh.Get()->name;
     const ECBase::ECString &meshName = mesh.Get()->name;
-    ECBase::ECDynArray<ECBase::ECString> *meshNames = &result.Get()->meshNames;
-    meshNames->push_back(meshName);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > *meshes = &result.Get()->meshes;
-    meshes->push_back(mesh);
+    ECBase::ECDynArray<ECBase::ECString> &meshNames = result.Get()->meshNames;
+    meshNames.push_back(meshName);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > &meshes = result.Get()->meshes;
+    meshes.push_back(mesh);
     result.Get()->rootNodeBlueprint = root;
     result.Get()->driver = g_primitiveGraphicsDriver;
     result.Get()->isReady = 1;
@@ -794,8 +795,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     mesh.Get()->deviceBuffer0 =
         g_primitiveGraphicsDriver->CreateVertexStream(vertices, count * sizeof(PrimitiveVertex), 2, 1, 0, 0);
     if (indices && indexCount > 0)
-        mesh.Get()->deviceBuffer1 =
-            g_primitiveGraphicsDriver->CreateIndexStream(indices, indexCount * 2, 2, mesh.Get()->indexFormat);
+        mesh.Get()->deviceBuffer1 = g_primitiveGraphicsDriver->CreateIndexStream(
+            indices, indexCount * sizeof(unsigned short), 2, mesh.Get()->indexFormat);
     else
         mesh.Get()->deviceBuffer1 = 0;
     delete[] vertices;
@@ -827,8 +828,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     const ECBase::ECString &meshName = mesh.Get()->name;
     ECBase::ECDynArray<ECBase::ECString> &names = result.Get()->meshNames;
     names.push_back(meshName);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > *meshes = &result.Get()->meshes;
-    meshes->push_back(mesh);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > &meshes = result.Get()->meshes;
+    meshes.push_back(mesh);
     result.Get()->rootNodeBlueprint = node;
     result.Get()->driver = g_primitiveGraphicsDriver;
     result.Get()->isReady = 1;
@@ -973,7 +974,7 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *font, 
     g_primitiveSphereMesh = CreateSphereMesh();
 
     Math::Vector4f color(0.0f, 0.0f, 0.0f, 1.0f);
-    g_primitiveColor = Math::VectorUA4f(&color);
+    g_primitiveColor = Math::VectorUA4f(&color.x);
     g_primitiveMaterialText = 0;
     g_primitiveMaterialNoD = 1;
     g_primitiveMaterialW = 0;
@@ -1001,8 +1002,21 @@ static inline float *PrimitiveData(std::vector<float> *v)
     return 0;
 }
 
+extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
+
+namespace Physics
+{
+RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
+                                                 const Quaternion *rotation);
+} // namespace Physics
+
 namespace GraphicsStructures
 {
+unsigned short s_frameStamp = 1; // 0x00BF8510
+int s_primitiveTopologies[7] = {0, 1, 2, 3, 4, 4, 5};
+float s_primitivePointSize = 100.0f;
+unsigned int ClothWindRandomSeed;
+
 // FUNCTION: 0x00559260
 Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size,
                                                   bool physics, int collisionMask, bool collisionResponse,
@@ -1085,21 +1099,19 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
     int topology = s_primitiveTopologies[primitiveType];
     Multithreading::SynchSafePointer<ObjectBlueprint> blueprint(0);
     const unsigned *colorData = values->GetData();
-    float *pointData = PrimitiveData(points);
-    blueprint = BuildPrimitiveBlueprint(topology, pointData, colorData, count, indices, indexCount);
+    blueprint = BuildPrimitiveBlueprint(topology, PrimitiveData(points), colorData, count, indices, indexCount);
     if (physics)
     {
         Physics::MeshShapePrototype *mesh = new Physics::MeshShapePrototype;
         mesh->meshFlags |= 2;
-        mesh->indexSizeBytes = 2;
+        mesh->indexSizeBytes = sizeof(unsigned short);
         mesh->vertexCount = count;
         mesh->triangleCount = indexCount / 3;
         mesh->vertexStrideBytes = sizeof(Vector3);
         mesh->vertices = PrimitiveData(points);
         mesh->triangleIndices = indices;
         mesh->SetMesh(new Physics::MemoryStream);
-        Physics::PhysicsManager *manager = Physics::PhysicsManager::Get();
-        manager->CookTriangleMesh(mesh, mesh->GetMesh());
+        Physics::PhysicsManager::Get()->CookTriangleMesh(mesh, mesh->GetMesh());
         blueprint.Get()->rootNodeBlueprint->physicsDescription = new Physics::RigidBodyPrototype;
         blueprint.Get()->rootNodeBlueprint->physicsDescription->AddShape(mesh);
         {

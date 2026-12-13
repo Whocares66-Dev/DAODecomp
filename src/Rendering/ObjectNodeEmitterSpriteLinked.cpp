@@ -182,7 +182,7 @@ void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(float *positio
         const int scaleSample = (seed >> 16) & 0x7fff;
         const float scaleFactor = static_cast<float>(static_cast<float>(scaleSample) * signedScale - 1.0);
         p->scale = scaleFactor * params.scaleRange + 1.0f;
-        Birth(&p->position, position, direction, false);
+        Birth(&p->position.simd, position, direction, false);
         Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
         worldMatrix.ToQuaternion(&rotation, owner->GetScale());
         if (emitterBlueprint->flags130 & 1)
@@ -317,7 +317,7 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(float *
         const int scaleSample = (ParticleRandomSeedRibbon >> 16) & 0x7fff;
         const float scaleFactor = static_cast<float>(static_cast<float>(scaleSample) * signedScale - 1.0);
         p->scale = scaleFactor * self->params.scaleRange + 1.0f;
-        Birth(&p->position, position, direction, false);
+        Birth(&p->position.simd, position, direction, false);
         Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
         worldMatrix.ToQuaternion(&rotation, owner->GetScale());
         if ((emitterBlueprint->flags130 & 1) != 0)
@@ -399,7 +399,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                                                  params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier,
                                                  first->scale);
                 Vector3f previousPosition;
-                previousPosition.simd = first->position;
+                previousPosition.simd = first->position.simd;
                 Vector3f up;
                 up.simd = ScaleAxis(first->axisB, scaleY);
                 colour.w = colour.w * alpha;
@@ -446,7 +446,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                                                       &Math::Vector4f(F32vec4(next->axisB) + F32vec4(particle->axisB)),
                                                       2.0f));
                             up.simd = ScaleAxis(unit->v, width);
-                            currentPosition.simd = next->position;
+                            currentPosition.simd = next->position.simd;
                             emitterBlueprint->EvaluateAgeMap(
                                 colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, next->GetPercentLifeElapsed(),
                                 params.ageMapColorMultiplier, params.ageMapScaleXMultiplier,

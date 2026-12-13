@@ -11,6 +11,7 @@
 #include "SmartData/Attribute.h"
 
 #include "CCItem.h"
+#include "CAIEvent.h"
 #include "AttackRecord.h"
 #include "CCModule.h"
 #include "CCParty.h"
@@ -109,13 +110,6 @@ inline unsigned ReadDword(Gff4::BlockRef *source, unsigned id, unsigned initial,
 {
     storage = initial;
     return source->GetRawDword(id, storage);
-}
-
-template <class U> inline bool ReadByte(Gff4::BlockRef *source, unsigned id, unsigned initial, U &storage)
-{
-    storage.word = initial;
-    storage.flag = source->GetUInt8(id, storage.byte) != 0;
-    return storage.flag;
 }
 
 using ECBase::ECString;
@@ -519,7 +513,7 @@ int CCItem::LoadModel(ECBase::ECString *modelName, int unused)
 }
 
 // FUNCTION: 0x00753B10
-void CCItem::EventHandler(int type, int a, void *data, int b, int c)
+void CCItem::EventHandler(int type, int a, AIEventPayload payload, int b, int c)
 {
     if (type == 0x10)
     {
@@ -544,7 +538,7 @@ void CCItem::EventHandler(int type, int a, void *data, int b, int c)
             }
         }
     }
-    CCObject::EventHandler(type, a, data, b, c);
+    CCObject::EventHandler(type, a, payload, b, c);
 }
 
 // FUNCTION: 0x00753BE0
@@ -1000,7 +994,7 @@ void CCItem::RecalculateCost()
 }
 
 // FUNCTION: 0x007556D0
-void CCItem::SumPropertyPower(int propertyId, int *sum, char includeRunes)
+void CCItem::SumPropertyPower(int propertyId, unsigned int *sum, char includeRunes)
 {
     unsigned int i = 0;
     for (; i < properties.GetValueAddress()->InlineSize(); ++i)
@@ -1666,7 +1660,6 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
     {
         union {
             unsigned word;
-            unsigned char byte;
             bool flag;
         } low;
         unsigned short pad4; // Spacing between the two address-taken defaults in the frame.
@@ -1738,8 +1731,8 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
         if (source->HasField(Gff4::FieldId::SavegameItemCurrentVFXPropertyID) &&
             !source->IsFieldUnset(Gff4::FieldId::SavegameItemCurrentVFXPropertyID))
         {
-            currentVfxPropertyId = source->GetRawDword(Gff4::FieldId::SavegameItemCurrentVFXPropertyID,
-                                                       reinterpret_cast<const unsigned int &>(currentVfxPropertyId));
+            currentVfxPropertyId =
+                source->GetInt32(Gff4::FieldId::SavegameItemCurrentVFXPropertyID, currentVfxPropertyId);
         }
         if (source->HasField(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower) &&
             !source->IsFieldUnset(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower))
@@ -1755,11 +1748,15 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
 
         if (source->HasField(Gff4::FieldId::SavegameItemIrremovable))
         {
-            SetIrremovable(ReadByte(source, Gff4::FieldId::SavegameItemIrremovable, 0, defaults.low));
+            defaults.low.word = 0;
+            defaults.low.flag = source->GetUInt8(Gff4::FieldId::SavegameItemIrremovable, defaults.low.word) != 0;
+            SetIrremovable(defaults.low.flag);
         }
         if (source->HasField(Gff4::FieldId::SavegameItemIndestructible))
         {
-            SetIndestructible(ReadByte(source, Gff4::FieldId::SavegameItemIndestructible, 0, defaults.low));
+            defaults.low.word = 0;
+            defaults.low.flag = source->GetUInt8(Gff4::FieldId::SavegameItemIndestructible, defaults.low.word) != 0;
+            SetIndestructible(defaults.low.flag);
         }
         if (source->HasField(Gff4::FieldId::SavegameItemMaterialType))
         {
@@ -1768,13 +1765,15 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
         if (source->HasField(Gff4::FieldId::SavegameItemInfinite) &&
             !source->IsFieldUnset(Gff4::FieldId::SavegameItemInfinite))
         {
-            infiniteStock.Set(ReadByte(source, Gff4::FieldId::SavegameItemInfinite, 0, defaults.low));
+            defaults.low.word = 0;
+            defaults.low.flag = source->GetUInt8(Gff4::FieldId::SavegameItemInfinite, defaults.low.word) != 0;
+            infiniteStock.Set(defaults.low.flag);
         }
         if (source->HasField(Gff4::FieldId::SavegameItemHeraldry) &&
             !source->IsFieldUnset(Gff4::FieldId::SavegameItemHeraldry))
         {
             defaults.low.word = 0;
-            heraldry = source->GetUInt8(Gff4::FieldId::SavegameItemHeraldry, defaults.low.byte);
+            heraldry = source->GetUInt8(Gff4::FieldId::SavegameItemHeraldry, defaults.low.word);
         }
 
         Gff4::Field *field = source->GetField(Gff4::FieldId::ItemSubitemsResRefs);

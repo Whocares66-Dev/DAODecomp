@@ -13,12 +13,12 @@ void MD5::Init()
     state[2] = 0x98badcfe;
     state[3] = 0x10325476;
     memset(buffer, 0, sizeof(buffer));
-    memset(digest, 0, 16);
+    memset(digest, 0, sizeof(digest));
 }
 
 // From src/Core/0x004E3810_MD5_Transform.cpp
 // FUNCTION: 0x004E3810
-void MD5::Transform(unsigned int *state, unsigned int *x)
+void MD5::Transform(unsigned int *state, const unsigned int *x)
 {
     unsigned int a = state[0], b = state[1], c = state[2], d = state[3];
 
@@ -96,9 +96,14 @@ void MD5::Transform(unsigned int *state, unsigned int *x)
     state[3] += d;
 }
 
+static inline unsigned int ReadLittleEndianWord(const unsigned char *data)
+{
+    return data[0] | (data[1] << 8) | (data[2] << 16) | (static_cast<unsigned int>(data[3]) << 24);
+}
+
 // From src/Core/0x004E3F50_MD5_Update.cpp
 // FUNCTION: 0x004E3F50
-void MD5::Update(unsigned char *input, unsigned int inputLen)
+void MD5::Update(const char *input, unsigned int inputLen)
 {
     unsigned int index = (count[0] >> 3) & 0x3f;
     unsigned int newCount = count[0] + (inputLen << 3);
@@ -125,8 +130,7 @@ void MD5::Update(unsigned char *input, unsigned int inputLen)
             unsigned int j = 0;
             for (unsigned int i = 0; i < 16; i++)
             {
-                x[i] = (unsigned int)buf[j] | ((unsigned int)buf[j + 1] << 8) | ((unsigned int)buf[j + 2] << 16) |
-                       ((unsigned int)buf[j + 3] << 24);
+                x[i] = ReadLittleEndianWord(buf + j);
                 j += 4;
             }
             Transform(state, x);
@@ -139,43 +143,40 @@ void MD5::Update(unsigned char *input, unsigned int inputLen)
 // FUNCTION: 0x004E4060
 void MD5::Final()
 {
-    static unsigned char s_padding[0x40] = {0x80};
+    static char s_padding[0x40] = {'\x80'};
     unsigned int x[16];
     x[14] = count[0];
     x[15] = count[1];
-    int index = (int)((count[0] >> 3) & 0x3f);
+    int index = (count[0] >> 3) & 0x3f;
     Update(s_padding, index < 0x38 ? 0x38 - index : 0x78 - index);
     unsigned int i = 0;
-    unsigned char *q = buffer + 2;
+    const unsigned char *q = buffer + 2;
     do
     {
-        x[i] =
-            (unsigned int)q[-2] | ((unsigned int)q[-1] << 8) | ((unsigned int)q[0] << 16) | ((unsigned int)q[1] << 24);
-        x[i + 1] =
-            (unsigned int)q[2] | ((unsigned int)q[3] << 8) | ((unsigned int)q[4] << 16) | ((unsigned int)q[5] << 24);
+        x[i] = ReadLittleEndianWord(q - 2);
+        x[i + 1] = ReadLittleEndianWord(q + 2);
         q += 8;
         i += 2;
     } while (i < 14);
     Transform(state, x);
-    unsigned char *d = (unsigned char *)digest;
-    unsigned char *s2 = (unsigned char *)state;
-    d[0] = s2[0];
-    unsigned char *self = (unsigned char *)this;
-    d[1] = self[9];
-    d[2] = self[10];
-    d[3] = self[11];
-    d[4] = self[12];
-    d[5] = self[13];
-    d[6] = self[14];
-    d[7] = self[15];
-    d[8] = self[16];
-    d[9] = self[17];
-    d[10] = self[18];
-    d[11] = self[19];
-    d[12] = self[20];
-    d[13] = self[21];
-    d[14] = self[22];
-    d[15] = self[23];
+    // The original writes each byte of the little-endian state separately.
+    unsigned char *output = digest;
+    output[0] = StateByte(0);
+    output[1] = StateByte(1);
+    output[2] = StateByte(2);
+    output[3] = StateByte(3);
+    output[4] = StateByte(4);
+    output[5] = StateByte(5);
+    output[6] = StateByte(6);
+    output[7] = StateByte(7);
+    output[8] = StateByte(8);
+    output[9] = StateByte(9);
+    output[10] = StateByte(10);
+    output[11] = StateByte(11);
+    output[12] = StateByte(12);
+    output[13] = StateByte(13);
+    output[14] = StateByte(14);
+    output[15] = StateByte(15);
 }
 
 // From src/Core/0x004E41A0_MD5_HashString.cpp
@@ -183,11 +184,10 @@ void MD5::Final()
 void MD5::HashString(const ECBase::ECString *s, unsigned char *out)
 {
     Init();
-    const ECBase::ECString *str = s;
-    Update(reinterpret_cast<unsigned char *>(const_cast<char *>(str->ToNarrow().c_str())), str->size());
+    Update(s->ToNarrow().c_str(), s->size());
     Final();
     for (unsigned int i = 0; i < 16; i++)
     {
-        out[i] = ((unsigned char *)digest)[i];
+        out[i] = digest[i];
     }
 }

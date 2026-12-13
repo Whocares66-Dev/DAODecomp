@@ -296,8 +296,8 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, Graphics::IBaseObject *model, Mat
                     Quaternion product;
                     Quaternion conjugate;
                     const Quaternion *up = Quaternion::Multiply(&product, *orientation.Conjugate(&conjugate), rotation);
-                    // The product goes straight to the Vector4f copy constructor at 0x004621A0.
-                    outUp->Math::VectorUA4f::VectorUA4f(*reinterpret_cast<const Math::Vector4f *>(up));
+                    // The product goes straight to the component-wise conversion at 0x004621A0.
+                    outUp->Math::VectorUA4f::VectorUA4f(up);
                 }
                 return true;
             }
@@ -499,22 +499,19 @@ void LookAt::Update(float dt)
     }
 
     Math::Vector4f pos;
-    struct EyePlacement
-    {
-        Quaternion rotation;
-        Math::Vector4f target;
-        Quaternion offset;
-    } eyes;
+    Quaternion rotation;
+    Math::Vector4f target;
+    Quaternion offset;
     bool found = false;
-    SetXYZ(eyes.target, 0.0f, 0.0f, 0.0f);
+    SetXYZ(target, 0.0f, 0.0f, 0.0f);
     if (state == 1)
     {
         SetXYZ(pos, 0.0f, 0.0f, 0.0f);
-        eyes.rotation = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
-        eyes.offset = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
-        Quaternion *off = keepEyeOffsetRotation ? 0 : &eyes.offset;
-        GetObjectEyePlacement(owner, &pos, &eyes.rotation, off, 0);
-        SetEyePlacement(&pos, &eyes.rotation, off);
+        rotation = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
+        offset = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
+        Quaternion *off = keepEyeOffsetRotation ? 0 : &offset;
+        GetObjectEyePlacement(owner, &pos, &rotation, off, 0);
+        SetEyePlacement(&pos, &rotation, off);
 
         // RotateVector fills xyz in the first vector. The second holds the product until that call returns.
         Math::Vector4f directions[2];
@@ -523,7 +520,7 @@ void LookAt::Update(float dt)
         {
             const Math::Vector4f axis(0.0f, 1.0f, 0.0f);
             const Math::Vector4f *direction = Quaternion::RotateVector(
-                &tmp, Quaternion::Multiply(new (&directions[1]) Quaternion, eyes.rotation, eyes.offset), &axis);
+                &tmp, Quaternion::Multiply(new (&directions[1]) Quaternion, rotation, offset), &axis);
             forward = new (&directions[1]) Math::Vector4f(direction->v);
         }
 
@@ -577,10 +574,10 @@ void LookAt::Update(float dt)
                 CCObject *object = g_clientExoApp->GetObjectById(targetSlots[slot]);
                 if (object && (!object->GetCreature() || !object->GetCreature()->stealthMode))
                 {
-                    GetObjectEyePlacement(object, &eyes.target, 0, 0, &aim);
-                    if (Math::Vector4f::DistanceSquared(&pos, &eyes.target) < g_lookDistanceLimitsSquared[slot])
+                    GetObjectEyePlacement(object, &target, 0, 0, &aim);
+                    if (Math::Vector4f::DistanceSquared(&pos, &target) < g_lookDistanceLimitsSquared[slot])
                     {
-                        const Math::Vector4f diff(_mm_sub_ps(eyes.target.v, pos.v));
+                        const Math::Vector4f diff(_mm_sub_ps(target.v, pos.v));
                         Vector3::Normalized(&tmp, &diff);
                         if (Vector3::Dot3(&forward->x, &tmp.x) > 0.0f)
                         {
@@ -610,7 +607,7 @@ void LookAt::Update(float dt)
         double scaled = RandomUnitFloat() * range;
         SetTurnSpeedMultiplier(CRules::GetGlobalFloat(5, 0x3fc13de1, 0) + scaled);
     }
-    SetTargetPosition(found, &eyes.target);
+    SetTargetPosition(found, &target);
     Apply(dt, false);
 }
 

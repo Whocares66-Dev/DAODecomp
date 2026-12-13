@@ -55,14 +55,14 @@ class CDataArrays
     int GetFlag(unsigned int index);                 // 0x00A5A280
     int GetObject(unsigned int index);               // 0x00A5A2B0
     ECBase::ECString *GetString(unsigned int index); // 0x00A5A2E0
-    Math::Vector4f *GetVector(unsigned int index);   // 0x00A59F10
+    const Vector3f *GetVector(unsigned int index);   // 0x00A59F10
     void SetInteger(unsigned int index, int value);  // 0x00A5B710
     void SetFloat(unsigned int index, float value);  // 0x00A5B7D0
     void SetFlag(unsigned int index, int value);     // 0x00A5B890
     void SetObject(unsigned int index, int value);   // 0x00A5B950
     void SetString(unsigned int index,
-                   const ECBase::ECString *value);             // 0x00A5BA10
-    void SetVector(unsigned int index, Math::Vector4f *value); // 0x00A5A9B0
+                   const ECBase::ECString *value);                   // 0x00A5BA10
+    void SetVector(unsigned int index, const Math::Vector4f *value); // 0x00A5A9B0
     void ReadFromSave(CResGFF *resGff, unsigned int *parentStruct,
                       Gff4::BlockRef *blockRef); // 0x00A5BAD0
     void WriteToSave(CResGFF *resGff, unsigned int *parentStruct,

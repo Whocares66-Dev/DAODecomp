@@ -29,7 +29,6 @@
 #include "GraphicsStructures/Morph.h"
 #include "Multithreading/SynchSafePointerBodies.h"
 #include "Renderer/EclipseUmbraCommander.h"
-#include "dao_vc8_intrin.h"
 #include <wchar.h>
 
 #undef FindResource
@@ -47,15 +46,12 @@ extern float g_effectDeltaTime;
 extern ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames;
 extern unsigned char g_readCinematicsElements;
 
-void __cdecl ProcessFBEffectRequests();
 void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 void __cdecl ReleaseRenderTargets(unsigned char release);
 void __cdecl BindMainRenderTarget(unsigned char flag);
 bool IsFBEffectFileLoaded(ECBase::ECString *name);
-FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects);
 void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
-void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 void AddClearedResource(FBRenderTargetResource *effect);
 } // namespace Renderer
 
@@ -781,9 +777,9 @@ void ::Renderer::FrameBufferEffects::ClearTargets()
 namespace Renderer
 {
 // FUNCTION: 0x00456E60
-FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name)
+FrameBufferEffect *__cdecl FindFrameBufferEffect(const ECBase::ECString &name)
 {
-    return g_loadedFrameBufferEffects.Find(*name);
+    return g_loadedFrameBufferEffects.Find(name);
 }
 } // namespace Renderer
 
@@ -942,24 +938,15 @@ void FrameBufferEffects::Add(FrameBufferEffect *effect, unsigned char sort)
 }
 
 // FUNCTION: 0x00457430
-void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects)
+void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *loadedEffects)
 {
-    unsigned i = 0;
-    struct
-    {
-        unsigned char pad0, pad1, pad2;
-        bool handled;
-        unsigned count;
-        FrameBufferEffect *dependency;
-    } loop;
-
-    loop.handled = request->owner == 0;
-    loop.count = effects->size();
-    _ReadWriteBarrier();
-    while (i < loop.count)
+    ECBase::ECDynArray<FrameBufferEffect *> *const &effects = loadedEffects;
+    bool handled = request->owner == 0;
+    const unsigned count = effects->size();
+    for (unsigned i = 0; i < count; ++i)
     {
         FrameBufferEffect *effect = (*effects)[i];
-        FrameBufferEffect *loaded = FindFrameBufferEffect(&effect->name);
+        FrameBufferEffect *loaded = FindFrameBufferEffect(effect->name);
         if (loaded)
         {
             if (loaded != effect)
@@ -974,21 +961,18 @@ void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<F
             g_loadedFrameBufferEffects.Add(effect, 0);
         }
 
-        if (!loop.handled && request->effect.EqualsNoCase(effect->name))
+        if (!handled && request->effect.EqualsNoCase(effect->name))
         {
-            loop.handled = true;
+            handled = true;
+            FrameBufferEffect *dependency = effect;
+            AddUnique(&request->owner->requirements, dependency);
             FrameBufferEffect *owner = request->owner;
-            loop.dependency = effect;
-            AddUnique(&owner->requirements, loop.dependency);
-            loop.dependency = request->owner;
-            AddUnique(&effect->dependents, loop.dependency);
+            AddUnique(&effect->dependents, owner);
         }
-        ++i;
     }
 
-    if (loop.count == 0)
-        return;
-    g_loadedFrameBufferEffects.Sort();
+    if (count != 0)
+        g_loadedFrameBufferEffects.Sort();
 }
 } // namespace Renderer
 

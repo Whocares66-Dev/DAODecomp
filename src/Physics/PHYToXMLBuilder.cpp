@@ -12,10 +12,14 @@
 #include <NxTriangleMeshDesc.h>
 #include <cloth/NxClothMeshDesc.h>
 #include <stddef.h>
+#include <string.h>
 #include "Multithreading/SynchSafePointer.h"
 #include "Quaternion.h"
 
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+
+// The VC8 SDK's IID_PPV_ARGS helper needs an inline instantiation under /Ob1.
+template inline void **IID_PPV_ARGS_Helper(IXMLDOMDocument **);
 
 // PopNode calls the out-of-line single-argument resize at 0x005AE960.
 template __declspec(noinline) void std::vector<IXMLDOMElement *>::resize(size_type);
@@ -273,6 +277,14 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCollisionMask(unsigned mask)
     }
 }
 
+// Mesh descriptors specify byte strides, including for 16-bit triangle indices.
+template <class T> static inline T ReadTriangleIndex(const char *data, unsigned int index)
+{
+    T value;
+    memcpy(&value, data + index * sizeof(T), sizeof(value));
+    return value;
+}
+
 // FUNCTION: 0x005AD940
 void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStream *cookedStream)
 {
@@ -283,7 +295,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStre
     unsigned nverts, ntris, vstride, tstride;
     const char *verts;
     const char *tris;
-    unsigned char shortIndices;
+    bool shortIndices;
     switch (shapeType)
     {
     case 4: {
@@ -292,11 +304,11 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStre
         m->saveToDesc(d);
         pm->ReleaseConvexMesh(m);
         vstride = d.pointStrideBytes;
-        verts = (const char *)d.points;
+        verts = static_cast<const char *>(d.points);
         nverts = d.numVertices;
-        tris = (const char *)d.triangles;
+        tris = static_cast<const char *>(d.triangles);
         tstride = d.triangleStrideBytes;
-        shortIndices = (unsigned char)((d.flags >> 1) & 1);
+        shortIndices = (d.flags & NX_CF_16_BIT_INDICES) != 0;
         ntris = d.numTriangles;
         break;
     }
@@ -306,11 +318,11 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStre
         m->saveToDesc(d);
         pm->ReleaseTriangleMesh(m);
         vstride = d.pointStrideBytes;
-        verts = (const char *)d.points;
+        verts = static_cast<const char *>(d.points);
         nverts = d.numVertices;
-        tris = (const char *)d.triangles;
+        tris = static_cast<const char *>(d.triangles);
         tstride = d.triangleStrideBytes;
-        shortIndices = (unsigned char)((d.flags >> 1) & 1);
+        shortIndices = (d.flags & NX_MF_16_BIT_INDICES) != 0;
         ntris = d.numTriangles;
         break;
     }
@@ -320,11 +332,11 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStre
         m->saveToDesc(d);
         pm->ReleaseClothMesh(m);
         vstride = d.pointStrideBytes;
-        verts = (const char *)d.points;
+        verts = static_cast<const char *>(d.points);
         nverts = d.numVertices;
-        tris = (const char *)d.triangles;
+        tris = static_cast<const char *>(d.triangles);
         tstride = d.triangleStrideBytes;
-        shortIndices = (unsigned char)((d.flags >> 1) & 1);
+        shortIndices = (d.flags & NX_MF_16_BIT_INDICES) != 0;
         ntris = d.numTriangles;
         break;
     }
@@ -355,9 +367,9 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStre
     {
         for (unsigned i = 0; i < ntris; ++i)
         {
-            unsigned short a = ((const unsigned short *)tris)[0];
-            unsigned short b = ((const unsigned short *)tris)[1];
-            unsigned short c = ((const unsigned short *)tris)[2];
+            NxU16 a = ReadTriangleIndex<NxU16>(tris, 0);
+            NxU16 b = ReadTriangleIndex<NxU16>(tris, 1);
+            NxU16 c = ReadTriangleIndex<NxU16>(tris, 2);
             tris += tstride;
             ECBase::ECString::Format(&tmp, L"%hu %hu %hu\n", a, b, c);
             text.append(tmp);
@@ -367,9 +379,9 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStre
     {
         for (unsigned i = 0; i < ntris; ++i)
         {
-            unsigned a = ((const unsigned *)tris)[0];
-            unsigned b = ((const unsigned *)tris)[1];
-            unsigned c = ((const unsigned *)tris)[2];
+            NxU32 a = ReadTriangleIndex<NxU32>(tris, 0);
+            NxU32 b = ReadTriangleIndex<NxU32>(tris, 1);
+            NxU32 c = ReadTriangleIndex<NxU32>(tris, 2);
             tris += tstride;
             ECBase::ECString::Format(&tmp, L"%u %u %u\n", a, b, c);
             text.append(tmp);
@@ -517,7 +529,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetRevoluteSpring(const Math::Vector4f
 void GraphicsStructures::PHYToXMLBuilder::SetRevoluteMotor(float velocityTarget, float maxForce, bool freeSpin)
 {
     static const wchar_t *s_Motor = L"Motor";
-    ECBase::ECString::Format(&buffer, L"%f %f %d", velocityTarget, maxForce, (int)freeSpin);
+    ECBase::ECString::Format(&buffer, L"%f %f %d", velocityTarget, maxForce, freeSpin);
     SetAttribute(*nodes.rbegin(), s_Motor, buffer.c_str());
 }
 
@@ -598,8 +610,7 @@ int GraphicsStructures::PHYToXMLBuilder::PopNode()
 // FUNCTION: 0x005AEA10
 GraphicsStructures::PHYToXMLBuilder::PHYToXMLBuilder() : nodes(0), shapeType(-1), jointType(-1)
 {
-    CoCreateInstance(__uuidof(DOMDocument), 0, CLSCTX_ALL, __uuidof(*xmlDocument),
-                     reinterpret_cast<void **>(&xmlDocument));
+    CoCreateInstance(__uuidof(DOMDocument), 0, CLSCTX_ALL, IID_PPV_ARGS(&xmlDocument));
     static const wchar_t *s_PHY = L"PHY";
     IXMLDOMElement *element;
     CreateElement(xmlDocument, 0, s_PHY, &element);

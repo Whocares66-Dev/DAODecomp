@@ -11,8 +11,7 @@
 
 extern ECBase::ECString g_emptyString;
 
-static inline bool ResolveAlias(ECFileAccess::AliasNode *node, const ECBase::ECString &prefix,
-                                       ECBase::ECString &result)
+static inline bool ResolveAlias(ECFileAccess::AliasNode *node, const ECBase::ECString &prefix, ECBase::ECString &result)
 {
     for (; node; node = node->next)
     {
@@ -492,10 +491,10 @@ ECFileAccess::Aliases::~Aliases()
 }
 
 // FUNCTION: 0x004CA620
-bool ECFileAccess::Aliases::Add(ECBase::ECString *name, ECBase::ECString *path)
+bool ECFileAccess::Aliases::Add(const ECBase::ECString &name, const ECBase::ECString &path)
 {
     bool result = false;
-    if (name->size() > 0)
+    if (name.size() > 0)
     {
         AliasNode *cur = head;
         AliasNode *prev = 0;
@@ -508,13 +507,13 @@ bool ECFileAccess::Aliases::Add(ECBase::ECString *name, ECBase::ECString *path)
                 {
                     goto done;
                 }
-                if (cur->entry.first == *name)
+                if (cur->entry.first == name)
                 {
                     found = true;
                 }
                 else
                 {
-                    if (cur->entry.first > *name)
+                    if (cur->entry.first > name)
                     {
                         break;
                     }
@@ -528,8 +527,8 @@ bool ECFileAccess::Aliases::Add(ECBase::ECString *name, ECBase::ECString *path)
             }
         }
         AliasNode *node = new AliasNode;
-        node->entry.first = *name;
-        node->entry.second = *path;
+        node->entry.first = name;
+        node->entry.second = path;
         node->next = cur;
         if (prev != 0)
         {
@@ -546,17 +545,16 @@ done:
 }
 
 // FUNCTION: 0x004CA710
-bool ECFileAccess::Aliases::Remove(ECBase::ECString *name)
+bool ECFileAccess::Aliases::Remove(const ECBase::ECString &name)
 {
     bool result = false;
-    const ECBase::ECString &alias = *name;
-    if (alias.size() > 0)
+    if (name.size() > 0)
     {
         AliasNode *prev = 0;
         AliasNode *node = head;
         while (node != 0)
         {
-            if (node->entry.first == alias)
+            if (node->entry.first == name)
             {
                 if (prev != 0)
                 {

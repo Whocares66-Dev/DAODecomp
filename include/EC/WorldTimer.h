@@ -3,7 +3,10 @@
 #include <string.h>
 
 #include "EC/ITimer.h"
-namespace Gff4 { class BlockRef; }
+namespace Gff4
+{
+class BlockRef;
+}
 
 namespace Gff4
 {
@@ -27,7 +30,7 @@ class WorldTimer : public EC::ITimer
     void Advance();
     __int64 TotalMicroseconds();
     void SetWorldTime(int day, int ms, bool update);
-    void WorldTime(int *day, unsigned int *ms);
+    void WorldTime(int *day, int *ms);
     int AddTime(int day1, int ms1, int day2, int ms2, int *outDay, int *outMs);
     int CompareTimes(int day1, int ms1, int day2, int ms2);
     int DayNumber(unsigned int year, unsigned int month, unsigned int day);

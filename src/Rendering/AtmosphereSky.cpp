@@ -17,22 +17,6 @@ template <class T> static inline void SetVector(T &out, float x, float y, float 
     out.w = w;
 }
 
-static inline void CopyRows(Math::Matrix4x4f &out, const Math::Matrix4x4f &in)
-{
-    out.row[0] = in.row[0];
-    out.row[1] = in.row[1];
-    out.row[2] = in.row[2];
-    out.row[3] = in.row[3];
-}
-
-static inline void ScaleAxis(Math::Vector4f &axis, float scale, Math::Vector4f &factors)
-{
-    factors.x = scale;
-    factors.y = scale;
-    factors.z = scale;
-    axis.v = _mm_mul_ps(axis.v, factors.v);
-}
-
 static inline void ScaleIn(Math::Vector4f &a, float s, Math::Vector4f &b)
 {
     SetVector(b, s, s, s, 1);
@@ -74,12 +58,7 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
     Math::Vector4f broadcast;
     Math::Vector4f angular;
     Math::Vector4f weighted, mie;
-    struct
-    {
-        Math::Vector4f rotated, ray;
-    } rotatedRay;
-    Math::Vector4f &rotated = rotatedRay.rotated;
-    Math::Vector4f &ray = rotatedRay.ray;
+    Math::Vector4f rotated, ray;
     Math::Vector4f cross, normal;
     Math::Vector4f result;
     Math::Vector4f &scaled = weighted;
@@ -170,25 +149,22 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
         v160.w = 1.0f;
 
         const float inverseScale = 1.0f / static_cast<volatile float &>(m74);
-        ScaleAxis(angular, inverseScale, rotated);
-        ScaleAxis(broadcast, inverseScale, rotated);
-        ScaleAxis(weighted, inverseScale, rotated);
+        SetXYZ(rotated, inverseScale, inverseScale, inverseScale);
+        side.v = _mm_mul_ps(side.v, rotated.v);
+        SetXYZ(rotated, inverseScale, inverseScale, inverseScale);
+        up.v = _mm_mul_ps(up.v, rotated.v);
+        SetXYZ(rotated, inverseScale, inverseScale, inverseScale);
+        dir.v = _mm_mul_ps(dir.v, rotated.v);
         const float m[16] = {side.x, side.y, side.z, 0.5f, up.x, up.y, up.z, 0.5f, dir.x, dir.y, dir.z, 0, 0, 0, 0, 1};
         Math::Matrix4x4f matrix;
-        Math::Matrix4x4f &base = (matrix = m);
-        Math::Matrix4x4f &output = *reinterpret_cast<Math::Matrix4x4f *>(&v120);
-        CopyRows(output, base);
-        CopyRows(output, *Math::Matrix4x4f::Multiply(&matrix, &output, &rotation));
+        skyMatrix = (matrix = m);
+        skyMatrix = *Math::Matrix4x4f::Multiply(&matrix, &skyMatrix, &rotation);
         dirty = 0;
     }
     else
     {
         SetVector(v110, 0.0f, 0.0f, 0.0f, 0.0f);
-        const Math::Matrix4x4f *id = Math::Matrix4x4f::GetIdentity();
-        _mm_store_ps(v120.m128_f32, _mm_load_ps(id->row[0].m128_f32));
-        _mm_store_ps(v130.m128_f32, _mm_load_ps(id->row[1].m128_f32));
-        _mm_store_ps(v140.m128_f32, _mm_load_ps(id->row[2].m128_f32));
-        _mm_store_ps(v150.m128_f32, _mm_load_ps(id->row[3].m128_f32));
+        skyMatrix = *Math::Matrix4x4f::GetIdentity();
         v160.x = 0;
         v160.y = 1;
         v160.z = 0;
@@ -231,15 +207,8 @@ void AtmosphereSky::SetDefaults(int preset)
     m18 = 1.0f;
     m24 = 0.2f;
 
-    const __m128 *id = Math::Matrix4x4f::GetIdentity()->row;
-    Math::Vector4f up;
-    _mm_store_ps(v120.m128_f32, _mm_load_ps(id[0].m128_f32));
-    up.x = 0.0f;
-    up.y = 1.0f;
-    _mm_store_ps(v130.m128_f32, _mm_load_ps(id[1].m128_f32));
-    up.z = 0.0f;
-    _mm_store_ps(v140.m128_f32, _mm_load_ps(id[2].m128_f32));
-    _mm_store_ps(v150.m128_f32, _mm_load_ps(id[3].m128_f32));
+    skyMatrix = *Math::Matrix4x4f::GetIdentity();
+    Math::Vector4f up(0.0f, 1.0f, 0.0f);
     memcpy(&v160, &up, sizeof(float) * 3);
     v160.w = 1.0f;
     static_cast<volatile float &>(m74) = 10.0f;

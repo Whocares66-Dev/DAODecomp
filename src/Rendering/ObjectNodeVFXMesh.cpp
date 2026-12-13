@@ -6,6 +6,7 @@
 #define NOMINMAX
 #endif
 #include "GraphicsStructures/ObjectNodeMesh.h"
+#include "Umbra/Matrix4x4.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/Mesh.h"
@@ -321,8 +322,8 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
         Math::Matrix4x4f m;
         Math::Matrix4x4f transposed;
         m = *GetWorldMatrix();
-        Math::Matrix4x4f values = *m.Transpose(&transposed);
-        obj->setObjectToCellMatrix(values.m);
+        Umbra::Matrix4x4 values = Renderer::ToUmbraMatrix(*m.Transpose(&transposed));
+        obj->setObjectToCellMatrix(values);
     }
 }
 

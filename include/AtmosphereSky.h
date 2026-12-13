@@ -3,7 +3,7 @@
 // owns the block (sizeof 0x180). One class: the constructor (0x00538370) builds the Point4f members inline next to
 // owner and calls SetDefaults on itself, and operator= (0x00538490) copies every member through +0x170 in one
 // function; SetDefaults (0x0055C910) and Recompute (0x0055BFA0) never reach past +0x16C.
-#include <xmmintrin.h>
+#include "Math/Matrix4x4f.h"
 #include "Math/Point4f.h"
 
 namespace EC
@@ -50,7 +50,7 @@ class AtmosphereSky
     float m88;
     int pad8c;
     Math::Point4f v90, va0, vb0, vc0, vd0, ve0, vf0, v100, v110; // (0, 0, 0, 1) each: the constructor 0x00538370
-    __m128 v120, v130, v140, v150;
+    Math::Matrix4x4f skyMatrix;                                  // +0x120
     Math::Point4f v160;
     Graphics::ISceneInstance *owner; // +0x170
 };

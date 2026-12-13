@@ -36,32 +36,21 @@ class ObjectNodePointLightBlueprint : public ObjectNodeBlueprint
     virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *objectBlueprint,
                                     Graphics::GraphicsDriver *readerWord); // 0x0055FAC0
-    virtual unsigned GetNodeSize();                   // 0x0055F3E0
-    virtual unsigned char GetUseVariationTint();      // 0x0055F3F0
+    virtual unsigned GetNodeSize();                                        // 0x0055F3E0
+    virtual unsigned char GetUseVariationTint();                           // 0x0055F3F0
     static ObjectNodePointLight *ConstructNode(void *memory, Object *owner,
                                                ObjectNodeBlueprint *blueprint); // 0x0055F220
-    Math::Vector4f color;                                // +0x130 (node SetColor)
-    float radius;                                        // +0x140 (node radius)
-    int unk144;                                          // +0x144
-    float flicker[3];                                    // +0x148..+0x150 (the flicker controller's arguments; none
-                                                         // when [0] <= 0)
-    int mmhId;                                           // +0x154
-    int affectDomain;                                    // +0x158
-    bool isStatic;                                       // +0x15C
-    unsigned char version;                               // +0x15D (the MMH byte; Instantiate copies it to the node)
-    bool canBeOccluded;                                  // +0x15E
-    bool useVariationTint;                               // +0x15F
-};
-struct PointLightColor
-{
-    float v[4];
-    PointLightColor()
-    {
-        v[0] = 0.0f;
-        v[1] = 0.0f;
-        v[2] = 0.0f;
-        v[3] = 0.0f;
-    }
+    Math::Vector4f color;                                                       // +0x130 (node SetColor)
+    float radius;                                                               // +0x140 (node radius)
+    int unk144;                                                                 // +0x144
+    float flicker[3];      // +0x148..+0x150 (the flicker controller's arguments; none
+                           // when [0] <= 0)
+    int mmhId;             // +0x154
+    int affectDomain;      // +0x158
+    bool isStatic;         // +0x15C
+    unsigned char version; // +0x15D (the MMH byte; Instantiate copies it to the node)
+    bool canBeOccluded;    // +0x15E
+    bool useVariationTint; // +0x15F
 };
 class ObjectNodePointLight : public ObjectNodeLight
 {
@@ -76,14 +65,14 @@ class ObjectNodePointLight : public ObjectNodeLight
     virtual void RefreshBrightness();  // 0x0053CE60
     virtual void GetMemoryFootprint(int *nodeBytes,
                                     int *otherBytes); // 0x0053C960
-    virtual int vf10();
+    virtual int GetLightType();
     float Reach();                      // 0x0053C870
     void SetIntensity(float intensity); // 0x0053C880
     bool IsStatic() const;              // 0x0053C8D0
     void Color(float *out);             // 0x0053CD90 (ICF-folded with ObjectNodeAmbientLight::Color)
     void SetColor(const float *colour); // 0x0053CE10
     void SetRadius(float radius);       // 0x0053D0E0
-    PointLightColor color;              // +0x1A0
+    Math::Vector4f color;               // +0x1A0
     float radius;                       // +0x1B0
     float intensity;                    // +0x1B4
     float brightness;                   // +0x1B8

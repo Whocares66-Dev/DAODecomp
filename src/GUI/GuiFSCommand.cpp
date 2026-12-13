@@ -1168,26 +1168,17 @@ void GuiFSCommand::RemoveTokenObserverByID(GuiMovie *movie, const char *name)
 void GuiFSCommand::GetM2DAValueByIndex(GuiMovie *movie, const char *text)
 {
     WideStringStream ss;
-    unsigned int col;
-    int parsedTable;
-    int rowIndex;
-    {
-        int tableId;
-        int row;
-        ss << text;
-        tableId = 0;
-        ss.stream >> tableId;
-        row = 0;
-        ss.stream >> row;
-        col = 0;
-        ss.stream >> col;
-        parsedTable = tableId;
-        rowIndex = row;
-    }
+    ss << text;
+    int tableId = 0;
+    ss.stream >> tableId;
+    int rowIndex = 0;
+    ss.stream >> rowIndex;
+    unsigned col = 0;
+    ss.stream >> col;
     ECBase::ECString s;
     GFxValue ret(GFxValue::VT_Null);
     GdaStore *store = g_rules->gdaStore;
-    C2DASource *src = store->FindTable(parsedTable);
+    C2DASource *src = store->FindTable(tableId);
     if (src != 0)
     {
         int cellType = -1;
@@ -1223,26 +1214,17 @@ void GuiFSCommand::GetM2DAValueByIndex(GuiMovie *movie, const char *text)
 void GuiFSCommand::GetM2DAValue(GuiMovie *movie, const char *text)
 {
     WideStringStream ss;
-    unsigned int col;
-    int parsedTable;
-    int rowId;
-    {
-        int tableId;
-        int row;
-        ss << text;
-        tableId = 0;
-        ss.stream >> tableId;
-        row = 0;
-        ss.stream >> row;
-        col = 0;
-        ss.stream >> col;
-        parsedTable = tableId;
-        rowId = row;
-    }
+    ss << text;
+    int tableId = 0;
+    ss.stream >> tableId;
+    int rowId = 0;
+    ss.stream >> rowId;
+    unsigned col = 0;
+    ss.stream >> col;
     ECBase::ECString s;
     GFxValue ret(GFxValue::VT_Null);
     GdaStore *store = g_rules->gdaStore;
-    C2DASource *src = store->FindTable(parsedTable);
+    C2DASource *src = store->FindTable(tableId);
     if (src != 0)
     {
         int cellType = -1;
@@ -1279,29 +1261,17 @@ void GuiFSCommand::Get2DAValue(GuiMovie *movie, const char *text)
 {
     WideStringStream stream;
     stream << text;
-    int inputTable;
-    {
-        int tableId = 0;
-        stream.stream >> tableId;
-        inputTable = tableId;
-    }
-    int inputRow;
-    {
-        union {
-            int rowId;
-        } value;
-        value.rowId = 0;
-        stream.stream >> value.rowId;
-        inputRow = value.rowId;
-    }
-    int col = 0;
-    stream.stream >> (unsigned int &)col;
+    int tableId = 0;
+    stream.stream >> tableId;
+    int rowId = 0;
+    stream.stream >> rowId;
+    unsigned col = 0;
+    stream.stream >> col;
     ECBase::ECString result;
     GdaStore *store = g_rules->gdaStore;
-    C2DASource *table = store->FindTable(inputTable);
+    C2DASource *table = store->FindTable(tableId);
     if (table != 0)
     {
-        const int rowId = inputRow;
         int type = -1;
         table->GetCellTypeByRowId(rowId, col, &type);
         if (type == 1)
@@ -1384,30 +1354,18 @@ void GuiFSCommand::Get2DAValueByColumnName(GuiMovie *movie, const char *text)
 {
     WideStringStream stream;
     stream << text;
-    int inputTable;
-    {
-        int tableId = 0;
-        stream.stream >> tableId;
-        inputTable = tableId;
-    }
-    int inputRow;
-    {
-        union {
-            int rowId;
-        } value;
-        value.rowId = 0;
-        stream.stream >> value.rowId;
-        inputRow = value.rowId;
-    }
+    int tableId = 0;
+    stream.stream >> tableId;
+    int rowId = 0;
+    stream.stream >> rowId;
     ECBase::ECString key;
     key.ReadFrom(stream.stream);
     unsigned col = Hash(key.ToLowerAscii());
     ECBase::ECString result;
     GdaStore *store = g_rules->gdaStore;
-    C2DASource *table = store->FindTable(inputTable);
+    C2DASource *table = store->FindTable(tableId);
     if (table != 0)
     {
-        const int rowId = inputRow;
         int type = -1;
         table->GetCellTypeByRowId(rowId, col, &type);
         if (type == 1)

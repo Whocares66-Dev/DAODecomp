@@ -74,7 +74,7 @@ bool __cdecl GraphicsStructures::GetVertexElementMasks(const VertexElement *elem
 }
 
 // FUNCTION: 0x0053AFD0
-__declspec(noinline) unsigned int __cdecl GraphicsStructures::CountVertexElements(const VertexElement *elements)
+unsigned int __cdecl GraphicsStructures::CountVertexElements(const VertexElement *elements)
 {
     if (elements == 0)
     {

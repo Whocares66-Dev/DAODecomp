@@ -23,6 +23,7 @@
 
 namespace Math
 {
+struct Float4;
 class Vector4f
 {
   public:
@@ -75,7 +76,7 @@ class Vector4f
                                                       const Vector4f &b); // 0x004519D0
     static float __cdecl Dot4(const Vector4f &a, const Vector4f &b);      // 0x004D4950
     static float __cdecl DistanceSquared(const Vector4f *a,
-                                         const Vector4f *b);                                    // 0x0045B080
+                                         const Vector4f *b);                                          // 0x0045B080
     static __declspec(noalias) float __cdecl DistanceSquaredXY(const Vector4f *a, const Vector4f *b); // 0x004EADF0
     static float __cdecl Distance2D(const Vector4f *a,
                                     const Vector4f *b); // 0x0067A000
@@ -94,8 +95,8 @@ class Vector4f
         return &s_vector;
     }
     static float *__cdecl ScaledXYZ(float *out, const float *v,
-                                    float s);                        // 0x00462010
-    static float *__cdecl NormalizedXYZ(float *out, const float *v); // 0x00462060
+                                    float s);                                 // 0x00462010
+    static Vector4f *__cdecl NormalizedXYZ(Vector4f *out, const Vector4f *v); // 0x00462060
     static Vector4f *__cdecl Cross(Vector4f *out, const Vector4f *a,
                                    const Vector4f *b); // 0x004CB510
     static Vector4f *__cdecl AddHomogeneous(Vector4f *out, const Vector4f *a,
@@ -110,15 +111,15 @@ class Vector4f
                                        float s); // 0x004D4820
 
     Vector4f *FromHomogeneous(const Vector4f *point); // 0x004CB4D0, writes xyz only
-    Vector4f *NormalizedW(const float *source); // 0x00452EF0
-    Vector4f *NormalizeW();                     // 0x004D4650
-    void DivideInPlace(float s);                // 0x004D4210
+    Vector4f *NormalizedW(const Vector4f &source);    // 0x00452EF0
+    Vector4f *NormalizeW();                           // 0x004D4650
+    void DivideInPlace(float s);                      // 0x004D4210
     // x, y and z from a 3-vector, w untouched; returns this. All 54 calls (27 functions) run it on a 16-aligned
     // vector they then use as one (movaps, a Vector4f parameter or return slot), from 12-byte data.
-    float *CopyXYZ(const void *src);                               // 0x004D4580
-    Vector4f *SetFromVector3W(const float *xyz, float w);          // 0x004D4E90
-    Vector4f *AddHomogeneous(const Vector4f *other);               // 0x00568D30
-    Vector4f *Add(Vector4f *result, const Vector4f *other) const;  // 0x00A38A20
+    float *CopyXYZ(const float *xyz);                             // 0x004D4580
+    Vector4f *SetFromVector3W(const float *xyz, float w);         // 0x004D4E90
+    Vector4f *AddHomogeneous(const Float4 *other);                // 0x00568D30
+    Vector4f *Add(Vector4f *result, const Vector4f *other) const; // 0x00A38A20
 };
 
 } // namespace Math

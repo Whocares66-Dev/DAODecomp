@@ -59,8 +59,8 @@ template <class K, class V> class Map
         {
         }
     };
-    Iterator TryFind(const K &key);            // 0x004F2F00
-    Iterator Find(const K &key);               // 0x004FF0E0 (the same body as TryFind)
+    Iterator TryFind(const K &key); // 0x004F2F00
+    Iterator Find(const K &key);    // 0x004FF0E0 (the same body as TryFind)
     // GdaStore uses the unsigned-key copy at 0x004DF700. The int-key maps fold at 0x005329D0.
     bool Contains(const K &key)
     {
@@ -68,7 +68,7 @@ template <class K, class V> class Map
     }
     bool Insert(const K &key, const V &value); // 0x00533880
     V &operator[](const K &key);
-    V &ValueOrDefault(const Iterator &i);      // 0x0050B4D0
+    V &ValueOrDefault(const Iterator &i); // 0x0050B4D0
     // Erase (0x005B8130 <int,?>, ret 4; the library's WStringMap<?>::Erase,
     // INFERRED): when the iterator is valid, the tree's erase(iterator)
     // (0x00680220, which frees the node with no key destructor: a 4-byte key) on
@@ -83,7 +83,7 @@ template <class K, class V> class Map
     // in a register and reuses the key temporary's slot only when it is (the
     // frame is 4 bytes larger, or the id stays on the stack, when FindValue is
     // only declared).
-    V &FindValue(const K &key);                        // 0x0051F4F0
+    V &FindValue(const K &key); // 0x0051F4F0
     // 0x00519230 for owned GUI observers.
     void DeleteValues()
     {
@@ -94,13 +94,18 @@ template <class K, class V> class Map
     void ClearMapOfOwnedVectors();                     // 0x005BDF30
     void MapEraseDeleteVector(const K &key);           // 0x00680DE0
     __declspec(noalias) V &GetOrDefault(const K &key); // 0x007B49D0
-    __forceinline Iterator Begin() const
+    struct ConstIterator
+    {
+        typename Tree::const_iterator it;
+        bool valid;
+    };
+    __forceinline Iterator Begin()
     {
         bool nonempty = entries.size() != 0;
         Iterator first((typename Iterator::UninitTag()));
         if (nonempty)
         {
-            first.it = const_cast<Tree &>(entries).begin();
+            first.it = entries.begin();
             first.valid = true;
         }
         else
@@ -109,11 +114,11 @@ template <class K, class V> class Map
         }
         return first;
     }
-    __forceinline void Begin(Iterator &i) const
+    __forceinline void Begin(Iterator &i)
     {
         if (entries.size() != 0)
         {
-            i.it = const_cast<Tree &>(entries).begin();
+            i.it = entries.begin();
             i.valid = true;
         }
         else
@@ -121,15 +126,27 @@ template <class K, class V> class Map
             i.valid = false;
         }
     }
-    __forceinline const V &Value(const Iterator &i) const
+    void Begin(ConstIterator &i) const
+    {
+        if (entries.size() != 0)
+        {
+            i.it = entries.begin();
+            i.valid = true;
+        }
+        else
+        {
+            i.valid = false;
+        }
+    }
+    template <class Position> __forceinline const V &Value(const Position &i) const
     {
         return i.valid ? i.it->second : defaultValue;
     }
-    __forceinline const K &Key(const Iterator &i) const
+    template <class Position> __forceinline const K &Key(const Position &i) const
     {
         return i.valid ? i.it->first : key;
     }
-    __forceinline void Next(Iterator &i) const
+    template <class Position> __forceinline void Next(Position &i) const
     {
         if (i.valid)
         {

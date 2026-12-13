@@ -8,8 +8,8 @@ class TemplateView;
 class ImageView
 {
   public:
-    StructReader *GetRootStructReader(StructReader *out);
-    TemplateView *GetTemplateView(TemplateView *out, unsigned int index);
+    StructReader *GetRootStructReader(StructReader *out) const;                 // 0x004D5360
+    TemplateView *GetTemplateView(TemplateView *out, unsigned int index) const; // 0x004D53A0
     // 0x00A38EA0, an ordinary function among AnimClip's (its two callers there rely on the registers it leaves
     // alone). It is the same test as IsValid: the callers in other units behave as callers of that inline's
     // out-of-line copy do (ListTreeClips 0x0080ECF0), which the linker would have folded with this function.

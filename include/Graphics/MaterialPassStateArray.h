@@ -36,7 +36,7 @@ class MaterialPassStateArray
     MaterialPassStateArray(unsigned int count);
     ~MaterialPassStateArray(); // 0x004F3780
     void Clear();
-    void *GetDword_0x0(); // 0x004621C0: folded `mov eax,[ecx]` getter (reads data)
+    PassBinding *GetData(); // 0x004621C0: folded `mov eax,[ecx]` getter (reads data)
     void Resize(unsigned int count);
     PassBinding *data;
     unsigned int count;

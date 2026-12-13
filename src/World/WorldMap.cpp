@@ -11,6 +11,7 @@
 #include <xmmintrin.h>
 #include "MapObject.h"
 #include "WorldMap.h"
+#include "CAIEvent.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/Observer.h"
@@ -53,6 +54,7 @@
 #include "Gff4/RootedFile.h"
 #include "StringTable.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Game/ScriptConstants.h"
 
 Messages::ClassInfo WorldMap::s_classInfo = {-1, 0};
@@ -77,15 +79,6 @@ Messages::ClassInfo WorldMapClosedMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo WorldMapPreTransitionMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo WorldMapSwapMapsMessage::s_classInfo = {-1, 0};
-
-namespace
-{
-enum FieldTypeCode
-{
-    kFieldTypeUint32 = 4,
-    kFieldTypeString = 14
-};
-} // namespace
 
 // FUNCTION: 0x006FFB00
 void WorldMap::ForScript_SetWorldMapGuiStatus(int value)
@@ -411,9 +404,10 @@ void WorldMap::RaisePostTransitionEvent()
     ev->type = ScriptConst::EVENT_TYPE_WORLDMAP_POSTTRANSITION;
     ev->target = target;
     int day;
-    unsigned int milliseconds;
+    int milliseconds;
     g_clientExoApp->worldTimer->WorldTime(&day, &milliseconds);
-    g_clientExoApp->GetModule()->EventHandler(10, target, ev, day, milliseconds);
+    AIEventPayload payload = {ev};
+    g_clientExoApp->GetModule()->EventHandler(10, target, payload, day, milliseconds);
 }
 
 // FUNCTION: 0x00700990
@@ -803,11 +797,11 @@ unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder)
 {
     unsigned int w = MapObject::SaveTemplate(schemaBuilder);
     Template t(0x444c5257);
-    AddField(t, Gff4::FieldId::SavegameWorldmapPrimaryMap, kFieldTypeString);
-    AddField(t, Gff4::FieldId::SavegameWorldmapSecondaryMap, kFieldTypeString);
+    AddField(t, Gff4::FieldId::SavegameWorldmapPrimaryMap, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::SavegameWorldmapSecondaryMap, Gff4::kFieldTypeString);
     AddField(t, Gff4::FieldId::SavegameWorldmapMapList, w | 0xc0000000);
-    AddField(t, Gff4::FieldId::SavegameWorldmapGUIStatus, kFieldTypeUint32);
-    AddField(t, Gff4::FieldId::SavegameWorldmapLastPinClicked, kFieldTypeUint32);
+    AddField(t, Gff4::FieldId::SavegameWorldmapGUIStatus, Gff4::kFieldTypeUint32);
+    AddField(t, Gff4::FieldId::SavegameWorldmapLastPinClicked, Gff4::kFieldTypeUint32);
     return schemaBuilder->AddTemplate(&t);
 }
 

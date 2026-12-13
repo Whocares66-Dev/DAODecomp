@@ -91,8 +91,7 @@ void GraphicsStructures::PhysicsSpriteParticle::CreatePhysicsActor(Physics::Phys
     body.bodyType = 0;
     Physics::PhysicsParticleActor *particleActor = new Physics::PhysicsParticleActor(physicsScene);
     float gravity = emitter->params.gravityMultiplier;
-    particleActor->Create(position.m128_f32, velocity.m128_f32, gravity, &body, this,
-                          static_cast<const volatile int &>(actorType));
+    particleActor->Create(&position.x, &velocity.x, gravity, &body, this, static_cast<const volatile int &>(actorType));
     actor = particleActor;
 }
 
@@ -105,7 +104,7 @@ void GraphicsStructures::PhysicsSpriteParticle::UpdateFromPhysics(EmitterUpdateC
     {
         actor->AddForce(&params->worldAccelerationX, 5);
         actor->GetGlobalPose(&mtx);
-        mtx.GetTranslationDivW(position.m128_f32);
+        mtx.GetTranslationDivW(&position.x);
     }
 }
 
@@ -116,8 +115,8 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(const NxVec3 &contactP
     const double offset = 0.01f;
     const float *pointData = &contactPoint.x;
     const float *normalData = &contactNormal.x;
-    const Vector3 *b = reinterpret_cast<const Vector3 *>(&axisB);
-    const Vector3 *a = reinterpret_cast<const Vector3 *>(&axisA);
+    const Vector3 *b = &axisBXYZ;
+    const Vector3 *a = &axisAXYZ;
     Math::Vector4f particleNormal;
     Math::Vector4f scratch;
 
@@ -149,7 +148,7 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(const NxVec3 &contactP
     scratch.x = surfaceNormal.x * offset;
     scratch.y = surfaceNormal.y * offset;
     scratch.z = surfaceNormal.z * offset;
-    position = _mm_add_ps(particleNormal.v, scratch.v);
+    position.simd = _mm_add_ps(particleNormal.v, scratch.v);
     if (actor != 0)
     {
         ReleasePhysicsActor();

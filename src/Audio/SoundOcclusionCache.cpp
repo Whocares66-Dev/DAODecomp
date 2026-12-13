@@ -89,7 +89,7 @@ unsigned char SoundOcclusionCache::Query(const Math::Vector4f *from, const Math:
                 Math::Vector4f position;
                 Vector3 point(hit.point.x, hit.point.y, hit.point.z);
                 bool duplicate = false;
-                position.CopyXYZ(&point);
+                position.CopyXYZ(&point.x);
                 factor = position.x * position.x + position.y * position.y + position.z * position.z;
                 factor = sqrtf(factor);
                 for (unsigned j = 0; j < distances.size(); ++j)

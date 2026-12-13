@@ -41,6 +41,9 @@ void __cdecl GetShaderMatrices(ECBase::ECDynArray<Math::VectorUA4f> *destination
 void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
                                    unsigned int *outSize); // 0x0052ED30
 
+void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
+                                     unsigned int *outBytes); // 0x00534E80
+
 extern Math::Matrix4x4f s_lightProbeIrradiance[3];
 extern Math::VectorUA4f LightDirection;
 extern Math::VectorUA4f LightDiffuse; // 0x00C31728 (EC::ChunkManager::LoadTrees

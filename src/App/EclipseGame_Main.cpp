@@ -205,16 +205,6 @@ static inline void SetCameraViewport(Graphics::ICamera *camera, Eclipse::IGraphi
     camera->SetViewport(0, 0, graphics->vf40(), graphics->GetFrequency());
 }
 
-static inline void RemoveAliasByName(const ECBase::ECString &name)
-{
-    ECFileAccess::Aliases::Get()->Remove(const_cast<ECBase::ECString *>(&name));
-}
-
-static inline void AddAlias(const ECBase::ECString &name, const ECBase::ECString &path)
-{
-    ECFileAccess::Aliases::Get()->Add(const_cast<ECBase::ECString *>(&name), const_cast<ECBase::ECString *>(&path));
-}
-
 static inline void AddTextureSource(const ECBase::ECString &name, int priority, int flags)
 {
     ECResMan::Manager()->AddSource(&name, 1, priority, &g_resourceSourceSkipNames, 0, flags, 0);
@@ -472,8 +462,8 @@ void EclipseGame::SetTextureQuality(int level)
         {
             ReleaseSourceByName(L"PATCH_TEXTURES:");
             ReleaseSourceByName(L"TEXTURES:");
-            RemoveAliasByName(L"PATCH_TEXTURES");
-            RemoveAliasByName(L"TEXTURES");
+            ECFileAccess::Aliases::Get()->Remove(L"PATCH_TEXTURES");
+            ECFileAccess::Aliases::Get()->Remove(L"TEXTURES");
         }
         this->level = level;
         switch (level)
@@ -485,8 +475,9 @@ void EclipseGame::SetTextureQuality(int level)
             str4.Assign(L"medium");
             break;
         }
-        AddAlias(L"PATCH_TEXTURES", str20 + L"packages\\core\\textures\\patch_" + str4 + L"\\");
-        AddAlias(L"TEXTURES", str20 + L"packages\\core\\textures\\" + str4 + L"\\");
+        ECFileAccess::Aliases::Get()->Add(L"PATCH_TEXTURES",
+                                          str20 + L"packages\\core\\textures\\patch_" + str4 + L"\\");
+        ECFileAccess::Aliases::Get()->Add(L"TEXTURES", str20 + L"packages\\core\\textures\\" + str4 + L"\\");
         AddTextureSource(L"TEXTURES:", 0x186a3, 0);
         AddTextureSource(L"PATCH_TEXTURES:", 0xc351, 1);
         CClientExoApp *app = g_clientExoApp;
@@ -1250,9 +1241,7 @@ void EclipseGame::PauseWhileChunksPending()
 // FUNCTION: 0x00405A40
 void EclipseGame::ProcessCommandIni()
 {
-    ECFileAccess::FileAccess *f = new ECFileAccess::FileAccess(
-        const_cast<ECBase::ECString &>(static_cast<const ECBase::ECString &>(L".\\command.ini")), DAT_00AF0444,
-        DAT_00AF0458, 2);
+    ECFileAccess::FileAccess *f = new ECFileAccess::FileAccess(L".\\command.ini", DAT_00AF0444, DAT_00AF0458, 2);
     ECBase::ECString text;
     ECBase::ECString key;
     ECBase::ECString value;
@@ -1260,7 +1249,7 @@ void EclipseGame::ProcessCommandIni()
     unsigned pos = 0;
     if (f)
     {
-        char *buf = (char *)::operator new(f->Size() + 1);
+        char *buf = static_cast<char *>(::operator new(f->Size() + 1));
         if (buf)
         {
             unsigned n = f->Read(buf, 1, f->Size());
@@ -1960,8 +1949,7 @@ void EclipseGame::SetUpFileAliases()
             voFallbacks.push_back(localeName);
         }
         voFallbacks.push_back(L"en-us");
-        if (!FindLanguageEntry(
-                voDir, L"VO Language", wantedVo, voFallbacks, voLang))
+        if (!FindLanguageEntry(voDir, L"VO Language", wantedVo, voFallbacks, voLang))
         {
             if (voLang.size() != 0)
             {
@@ -1991,8 +1979,7 @@ void EclipseGame::SetUpFileAliases()
         tlkFallbacks.push_back((L"core_" + localeName) + L".tlk");
     }
     tlkFallbacks.push_back(L"core_en-us.tlk");
-    if (!FindLanguageEntry(
-            tlkDir, L"Locale Language (Talk Tables)", wantedTlk, tlkFallbacks, foundTlk))
+    if (!FindLanguageEntry(tlkDir, L"Locale Language (Talk Tables)", wantedTlk, tlkFallbacks, foundTlk))
     {
         if (foundTlk.size() != 0)
         {
@@ -2024,43 +2011,43 @@ void EclipseGame::SetUpFileAliases()
     ECFileAccess::CreateDirectory(userDir + L"AddIns", true);
     ECFileAccess::CreateDirectory(userDir + L"Offers", true);
 
-    AddAlias(L"OPTIONS", userDir + L"Settings\\");
-    AddAlias(L"PLAYERS", userDir + L"Characters\\");
-    AddAlias(L"LOGS", userDir + L"Logs\\");
-    AddAlias(L"SCREENSHOTS_USER", userDir + L"Screenshots\\User\\");
-    AddAlias(L"SCREENSHOTS_ACHIEVEMENT", userDir + L"Screenshots\\Achievements\\");
-    AddAlias(L"SCREENSHOTS_STORY", userDir + L"Screenshots\\Story\\");
-    AddAlias(L"SEEDEDCHARACTERS", userDir + L"Pre-release Characters\\");
-    AddAlias(L"BUILD_ADDINS", str20 + L"AddIns\\");
-    AddAlias(L"ADDINS", userDir + L"AddIns\\");
-    AddAlias(L"BUILD_OFFERS", str20 + L"Offers\\");
-    AddAlias(L"OFFERS", userDir + L"Offers\\");
-    AddAlias(L"WRITE_OVERRIDE", userDir + L"packages\\core\\override\\");
-    AddAlias(L"WRITE_PATCH", userDir + L"packages\\core\\patch\\");
-    AddAlias(L"WRITE_LOCALE", userDir + L"packages\\core\\locale\\");
-    AddAlias(L"WRITE_DATA", userDir + L"packages\\core\\data\\");
-    AddAlias(L"WRITE_MODULES", userDir + L"modules\\");
-    AddAlias(L"PACKAGES", str20 + L"packages\\");
-    AddAlias(L"OVERRIDE", str20 + L"packages\\core\\override\\");
-    AddAlias(L"PATCH", str20 + L"packages\\core\\patch\\");
-    AddAlias(L"LOCALE", str20 + L"packages\\core\\locale\\");
-    AddAlias(L"DATA", str20 + L"packages\\core\\data\\");
-    AddAlias(L"TOOLSET", str20 + L"packages\\core\\toolset\\");
-    AddAlias(L"MODULES", str20 + L"modules\\");
-    AddAlias(L"CURSORS", str20 + L"packages\\core\\data\\cursors\\");
-    AddAlias(L"ENV", str20 + L"packages\\core\\env\\");
-    AddAlias(L"AUDIO_SOUND", str20 + L"packages\\core\\audio\\sound\\");
-    AddAlias(L"AUDIO_VO", ((str20 + L"packages\\core\\audio\\vo\\") + voLang) + L"\\");
-    AddAlias(L"CAMP_OVERRIDE", L"\\override\\");
-    AddAlias(L"CAMP_TOOLSET", L"\\toolset\\");
-    AddAlias(L"CAMP_DATA", L"\\data\\");
-    AddAlias(L"CAMP_LOCALE", L"\\locale\\");
-    AddAlias(L"CAMP_PATCH", L"\\patch\\");
-    AddAlias(L"CAMP_AUDIO_SOUND", L"\\audio\\sound\\");
-    AddAlias(L"CAMP_AUDIO_VO", (L"\\audio\\vo\\" + voLang) + L"\\");
-    AddAlias(L"CHARACTERS", L"\\override\\");
-    AddAlias(L"CAMP_ENV", L"\\env\\");
-    AddAlias(L"ADDINS_ENV", L"\\core\\env\\");
+    ECFileAccess::Aliases::Get()->Add(L"OPTIONS", userDir + L"Settings\\");
+    ECFileAccess::Aliases::Get()->Add(L"PLAYERS", userDir + L"Characters\\");
+    ECFileAccess::Aliases::Get()->Add(L"LOGS", userDir + L"Logs\\");
+    ECFileAccess::Aliases::Get()->Add(L"SCREENSHOTS_USER", userDir + L"Screenshots\\User\\");
+    ECFileAccess::Aliases::Get()->Add(L"SCREENSHOTS_ACHIEVEMENT", userDir + L"Screenshots\\Achievements\\");
+    ECFileAccess::Aliases::Get()->Add(L"SCREENSHOTS_STORY", userDir + L"Screenshots\\Story\\");
+    ECFileAccess::Aliases::Get()->Add(L"SEEDEDCHARACTERS", userDir + L"Pre-release Characters\\");
+    ECFileAccess::Aliases::Get()->Add(L"BUILD_ADDINS", str20 + L"AddIns\\");
+    ECFileAccess::Aliases::Get()->Add(L"ADDINS", userDir + L"AddIns\\");
+    ECFileAccess::Aliases::Get()->Add(L"BUILD_OFFERS", str20 + L"Offers\\");
+    ECFileAccess::Aliases::Get()->Add(L"OFFERS", userDir + L"Offers\\");
+    ECFileAccess::Aliases::Get()->Add(L"WRITE_OVERRIDE", userDir + L"packages\\core\\override\\");
+    ECFileAccess::Aliases::Get()->Add(L"WRITE_PATCH", userDir + L"packages\\core\\patch\\");
+    ECFileAccess::Aliases::Get()->Add(L"WRITE_LOCALE", userDir + L"packages\\core\\locale\\");
+    ECFileAccess::Aliases::Get()->Add(L"WRITE_DATA", userDir + L"packages\\core\\data\\");
+    ECFileAccess::Aliases::Get()->Add(L"WRITE_MODULES", userDir + L"modules\\");
+    ECFileAccess::Aliases::Get()->Add(L"PACKAGES", str20 + L"packages\\");
+    ECFileAccess::Aliases::Get()->Add(L"OVERRIDE", str20 + L"packages\\core\\override\\");
+    ECFileAccess::Aliases::Get()->Add(L"PATCH", str20 + L"packages\\core\\patch\\");
+    ECFileAccess::Aliases::Get()->Add(L"LOCALE", str20 + L"packages\\core\\locale\\");
+    ECFileAccess::Aliases::Get()->Add(L"DATA", str20 + L"packages\\core\\data\\");
+    ECFileAccess::Aliases::Get()->Add(L"TOOLSET", str20 + L"packages\\core\\toolset\\");
+    ECFileAccess::Aliases::Get()->Add(L"MODULES", str20 + L"modules\\");
+    ECFileAccess::Aliases::Get()->Add(L"CURSORS", str20 + L"packages\\core\\data\\cursors\\");
+    ECFileAccess::Aliases::Get()->Add(L"ENV", str20 + L"packages\\core\\env\\");
+    ECFileAccess::Aliases::Get()->Add(L"AUDIO_SOUND", str20 + L"packages\\core\\audio\\sound\\");
+    ECFileAccess::Aliases::Get()->Add(L"AUDIO_VO", ((str20 + L"packages\\core\\audio\\vo\\") + voLang) + L"\\");
+    ECFileAccess::Aliases::Get()->Add(L"CAMP_OVERRIDE", L"\\override\\");
+    ECFileAccess::Aliases::Get()->Add(L"CAMP_TOOLSET", L"\\toolset\\");
+    ECFileAccess::Aliases::Get()->Add(L"CAMP_DATA", L"\\data\\");
+    ECFileAccess::Aliases::Get()->Add(L"CAMP_LOCALE", L"\\locale\\");
+    ECFileAccess::Aliases::Get()->Add(L"CAMP_PATCH", L"\\patch\\");
+    ECFileAccess::Aliases::Get()->Add(L"CAMP_AUDIO_SOUND", L"\\audio\\sound\\");
+    ECFileAccess::Aliases::Get()->Add(L"CAMP_AUDIO_VO", (L"\\audio\\vo\\" + voLang) + L"\\");
+    ECFileAccess::Aliases::Get()->Add(L"CHARACTERS", L"\\override\\");
+    ECFileAccess::Aliases::Get()->Add(L"CAMP_ENV", L"\\env\\");
+    ECFileAccess::Aliases::Get()->Add(L"ADDINS_ENV", L"\\core\\env\\");
 }
 
 // From src/App/0x00410BF0_Eclipse_InitializeTask_Execute.cpp
@@ -2083,8 +2070,7 @@ int Eclipse::InitializeTask::Execute(float dt)
     else
     {
         if (!IsLogSuppressed() && EngineServices::Get())
-            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc75, 0,
-                       L"Failed to Initialize Eclipse");
+            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc75, 0, L"Failed to Initialize Eclipse");
         Multithreading::ThreadManager::Get()->RequestShutdown();
         result = 5;
     }
@@ -2331,7 +2317,8 @@ template <> ECBase::ECString SmartData::Attribute<int, SmartData::NoMemberLookup
 // FUNCTION: 0x004134C0
 void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
                           SmartData::NamedMemberLookup>::
-    MembersFromString(const ECBase::ECString *, ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *out)
+    MembersFromString(const ECBase::ECString *,
+                      ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *out)
 {
     ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > members;
     // Copy the table contents and preserve the destination map's defaults.

@@ -622,8 +622,8 @@ void OffscreenIndicatorFloaty::Update(float dt)
     {
         return;
     }
-    int x = 0;
-    int y = 0;
+    long x = 0;
+    long y = 0;
     creature->GetOffscreenIndicatorPosition(&x, &y);
     int gameMode = g_clientExoApp->GetGameMode();
     bool inParty = creature->isInParty.Get();
@@ -659,8 +659,8 @@ showIndicator:
     lastScreenX = x;
     g_floatyBatchUpdateOffscreenIDs.push_back(floatyId);
     g_floatyBatchUpdateOffscreenTypes.push_back(indicatorType);
-    g_floatyBatchUpdateOffscreenXs.push_back(*(long *)&x);
-    g_floatyBatchUpdateOffscreenYs.push_back(*(long *)&y);
+    g_floatyBatchUpdateOffscreenXs.push_back(x);
+    g_floatyBatchUpdateOffscreenYs.push_back(y);
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)

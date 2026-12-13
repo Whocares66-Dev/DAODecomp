@@ -150,13 +150,13 @@ int CCVisualEffect::GetStopMode()
 
 // From src/Game/0x007E9B50_VisualEffectParams_SetTint.cpp
 // FUNCTION: 0x007E9B50
-void VisualEffectParams::SetTint(void *rgba)
+void VisualEffectParams::SetTint(const Math::VectorUA4f *rgba)
 {
     if (!tint)
     {
         tint = new Math::VectorUA4f;
     }
-    *tint = *static_cast<const Math::VectorUA4f *>(rgba);
+    *tint = *rgba;
 }
 
 // FUNCTION: 0x007E9B80
@@ -293,7 +293,7 @@ void VisualEffectCache::VisualEffectEntry::Load()
         t->GetIntByRowId(key, 0xadbb18bd, &c);
         unk0C = (a > 0 || b > 0 || c > 0) ? 1 : 0;
         t->GetBoolByRowId(key, 0x5c35c9c5, &pauseAnimate);
-        t->GetBoolByRowId(key, 0xbe06f2ef, reinterpret_cast<unsigned char *>(&crustEffect));
+        t->GetBoolByRowId(key, 0xbe06f2ef, &crustEffect);
         t->GetBoolByRowId(key, 0x9e459c07, &fixedOrientation);
         t->GetStringByRowId(key, 0x1109e419, &blendTreeName);
         t->GetStringByRowId(key, 0xf2692253, &tint);
@@ -341,7 +341,8 @@ CCVisualEffect::~CCVisualEffect()
 }
 
 // FUNCTION: 0x007EA1C0
-bool CCVisualEffect::LoadModel(const ECBase::ECString &modelName, Graphics::IBaseObject *crustTarget, bool crustEffect)
+bool CCVisualEffect::LoadModel(ECBase::ECString &modelName, Graphics::IBaseObject *crustTarget,
+                               unsigned char crustEffect)
 {
     AnimBaseVFX *anim = static_cast<AnimBaseVFX *>(GetAnimation());
     if (anim->modelLods->currentModel != 0)
@@ -350,8 +351,7 @@ bool CCVisualEffect::LoadModel(const ECBase::ECString &modelName, Graphics::IBas
     }
     unsigned int modelOwner = CGameObject_data.Get();
     unsigned int modelId = CGameObject_data.Get();
-    return anim->LoadModel(const_cast<ECBase::ECString *>(&modelName), modelId, modelOwner, 0, crustTarget,
-                           crustEffect);
+    return anim->LoadModel(&modelName, modelId, modelOwner, 0, crustTarget, crustEffect);
 }
 
 namespace
@@ -507,8 +507,8 @@ bool CCVisualEffect::LoadFromRow(const VisualEffectParams &params, Graphics::IBa
         }
     }
     name = name.Trim(L" 	");
-    bool crust = GetVisualEffectEntry(row)->crustEffect;
-    if (crust == true && !crustTarget)
+    const unsigned char crust = GetVisualEffectEntry(row)->crustEffect;
+    if (crust == 1 && !crustTarget)
         return false;
     if (!LoadModel(name, crustTarget, crust))
         return false;

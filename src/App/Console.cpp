@@ -4,6 +4,7 @@
 #define NOMINMAX
 #include "Console/Console.h"
 #include "Console/TemplateConsoleFunc.h"
+#include "Online/TextTable.h"
 #include "CVirtualMachine.h"
 #include "GraphicsStructures/Font.h"
 #include "Multithreading/ScopedLock.h"
@@ -38,13 +39,8 @@ extern const wchar_t g_consoleLineBreak[]; // "["
 
 extern const wchar_t g_consolePromptDelim[]; // "]"
 
-static inline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
-                                      float seconds)
-{
-    self->PrintAt(const_cast<ECBase::ECString *>(&text), row, fromBottom, seconds);
-}
-
-static inline void BeginConsoleLines(Map<int, Console::ConsoleString *> &lines, Map<int, Console::ConsoleString *>::Iterator &it)
+static inline void BeginConsoleLines(Map<int, Console::ConsoleString *> &lines,
+                                     Map<int, Console::ConsoleString *>::Iterator &it)
 {
     if (lines.entries.size() == 0)
     {
@@ -73,7 +69,7 @@ void Console::Console::EchoInput()
     {
         ECBase::ECString line(L">");
         line = line + inputLine;
-        PrintAt(&line, 0, 0, s_lineDuration);
+        PrintAt(line, 0, 0, s_lineDuration);
     }
 }
 
@@ -98,7 +94,7 @@ void Console::Console::GetLineScreenPosition(int *outX, int *outY, int mode, int
 
 // From src/App/0x00840D20_Console_Console_SetField_0x7C.cpp
 // FUNCTION: 0x00840D20
-void Console::Console::SetField_0x7C(Renderer::RenderContext * value)
+void Console::Console::SetField_0x7C(Renderer::RenderContext *value)
 {
     renderContext = value;
 }
@@ -144,7 +140,7 @@ const ECBase::ECString &Console::Console::ExecuteStream(WideStringStream *stream
         s_result = (line + L": ") + ExecuteCommand(line.c_str(), quiet);
         if (!quiet)
         {
-            CallPrintAt(this, s_result.c_str(), (unsigned short)lineNum, 0, s_lineDuration);
+            PrintAt(s_result.c_str(), (unsigned short)lineNum, 0, s_lineDuration);
         }
         ++lineNum;
     }
@@ -168,7 +164,7 @@ void Console::Console::PrintQueuedLines()
                 ECBase::ECString a(queuedLines[i]);
                 ECBase::ECString g =
                     ((ECBase::ECString(L" [") + a) + ECBase::ECString(L"] ")) + ExecuteCommand(a, true);
-                row = row + PrintAt(&g, row, 1, s_lineFadeSeconds);
+                row = row + PrintAt(g, row, 1, s_lineFadeSeconds);
             }
             i = i + 1;
         } while (i < count);
@@ -193,7 +189,7 @@ void Console::Console::PrintCompletions()
         unsigned int count = matchingFunctions.InlineSize();
         unsigned int index = static_cast<unsigned int>(completionIndex) % count;
         completionIndex = index;
-        PrintAt(const_cast<ECBase::ECString *>(&matchingFunctions[index]->GetName()), i + 2, 0, s_lineDuration);
+        PrintAt(matchingFunctions[index]->GetName(), i + 2, 0, s_lineDuration);
         ++completionIndex;
         ++i;
     } while (i < n);
@@ -467,7 +463,7 @@ const ECBase::ECString &Console::Console::RunCommandWithoutArguments(const ECBas
             s_result = *command->ExecuteNoArguments();
             if (!quiet)
             {
-                PrintAt(&s_result, 1, 0, s_lineDuration);
+                PrintAt(s_result, 1, 0, s_lineDuration);
             }
         }
     }
@@ -515,13 +511,13 @@ const ECBase::ECString &Console::Console::ExecuteCommand(const ECBase::ECString 
             }
             s_result = (ECBase::ECString(L"ERROR: Cannot execute function \"") + ECBase::ECString(line)) +
                        ECBase::ECString(L"\"");
-            CallPrintAt(this, s_result.c_str(), 1, 0, s_lineDuration);
+            PrintAt(s_result.c_str(), 1, 0, s_lineDuration);
             return s_result;
         }
         s_result = *command->Execute(&args);
         if (!quiet)
         {
-            PrintAt(&s_result, 1, 0, s_lineDuration);
+            PrintAt(s_result, 1, 0, s_lineDuration);
         }
     }
     return s_result;
@@ -545,12 +541,14 @@ bool Console::Console::AddFunction(ConsoleFunc *func, const ECBase::ECString &na
     return nameMap.Insert(key, func);
 }
 
+// FUNCTION: 0x00842F90 std::map<unsigned short,ECBase::ECString>::operator[]
+
 // FUNCTION: 0x00843090 ECBase::ECDynArray<Console::MessagePosition *>::DeleteAll
 
 // FUNCTION: 0x008431A0
-int Console::Console::PrintAt(ECBase::ECString *text, int row, int fromBottom, float seconds)
+int Console::Console::PrintAt(const ECBase::ECString &text, int row, int fromBottom, float seconds)
 {
-    if (text->empty())
+    if (text.empty())
         return 0;
 
     ECBase::ECDynArray<ECBase::ECString> lines(0);
@@ -558,14 +556,14 @@ int Console::Console::PrintAt(ECBase::ECString *text, int row, int fromBottom, f
     unsigned int i = 0;
     for (;;)
     {
-        if (ScanCharacter(*text, i) == L'\n' || ScanCharacter(*text, i) == 0)
+        if (ScanCharacter(text, i) == L'\n' || ScanCharacter(text, i) == 0)
         {
             static ECBase::ECString s_line;
-            s_line = text->CheckedSubstring(start, i - start + 1);
+            s_line = text.CheckedSubstring(start, i - start + 1);
             lines.push_back(s_line);
             start = i + 1;
         }
-        if (ScanCharacter(*text, i) == 0)
+        if (ScanCharacter(text, i) == 0)
             break;
         ++i;
     }
@@ -699,6 +697,12 @@ void Console::Console::Update()
     }
 }
 
+// The unsigned-short key table constructor folds with Online::TextTable at 0x00488930.
+template <> InputNames::TextTable<unsigned short>::TextTable(ECBase::ECString value)
+{
+    text = value;
+}
+
 // FUNCTION: 0x00843F90
 Console::Console::Console()
     : nameMap(0), messages(0), messagePositions(0), keyBindingTable(ECBase::ECString()), queuedLines(0), history(0),
@@ -751,14 +755,14 @@ ECBase::ECString *Console::Console::OnCharacter(unsigned short ch)
         }
         else
         {
-            ECBase::ECString binding(KeyBindings()[ch]);
+            ECBase::ECString binding(keyBindingTable.entries[ch]);
             {
                 ECBase::ECString cmd(binding.c_str());
                 s_result = ExecuteCommand(cmd, false);
             }
             {
                 ECBase::ECString out(s_result.c_str());
-                PrintAt(&out, 1, 0, s_lineDuration);
+                PrintAt(out, 1, 0, s_lineDuration);
             }
             lock.Unlock();
             return &s_result;
@@ -834,8 +838,7 @@ void Console::Console::AutoComplete()
         if (matchingFunctions.InlineSize() == 1)
         {
             inputLine = inputLine.CheckedSubstring(0, pos);
-            inputLine =
-                (inputLine + (*matchingFunctions.At(0))->GetName()) + ECBase::ECString(L" ");
+            inputLine = (inputLine + (*matchingFunctions.At(0))->GetName()) + ECBase::ECString(L" ");
         }
         else if (matchingFunctions.InlineSize() > 1)
         {
@@ -864,7 +867,7 @@ void Console::Console::FindMatchingFunctions(ECBase::ECString *prefix)
             func = nameMap.Value(iter);
             if (func != 0)
             {
-                ECBase::ECString &name = const_cast<ECBase::ECString &>(func->GetName());
+                const ECBase::ECString &name = func->GetName();
                 if (name.PrefixEqualsNoCase(prefix, n) == true)
                 {
                     matchingFunctions.push_back(func);
@@ -898,9 +901,9 @@ bool Console::Console::BindKey(unsigned short key, const ECBase::ECString &comma
 {
     if (command.size() == 0)
         return false;
-    if (KeyBindings()[key].size() != 0)
+    if (keyBindingTable.entries[key].size() != 0)
         return false;
-    KeyBindings()[key] = command;
+    keyBindingTable.entries[key] = command;
     return true;
 }
 
@@ -908,9 +911,9 @@ bool Console::Console::BindKey(unsigned short key, const ECBase::ECString &comma
 // FUNCTION: 0x00843EC0
 bool Console::Console::UnbindKey(unsigned short key)
 {
-    if (KeyBindings()[key].size() == 0)
+    if (keyBindingTable.entries[key].size() == 0)
         return false;
-    KeyBindings()[key].Assign(L"");
+    keyBindingTable.entries[key].Assign(L"");
     return true;
 }
 
@@ -957,7 +960,7 @@ const wchar_t *ExecuteFile(const wchar_t *args)
             Resources res = Resources::Find(name, DAT_00AF046C);
             if (res.resource != 0)
             {
-                ECBase::ECString text((const char *)res.Data(), res.Size());
+                ECBase::ECString text(static_cast<const char *>(res.Data()), res.Size());
                 WideStringStream ss;
                 ss.ResetWideStringStream(text);
                 Console::Get()->ExecuteStream(&ss, quiet);
@@ -985,7 +988,7 @@ bool AddTemplateFunction(const wchar_t *(*func)(const wchar_t *), const ECBase::
 // FUNCTION: 0x00844970
 void Console::Print(const ECBase::ECString &text, int channel, float seconds)
 {
-    Console::Get()->PrintAt(const_cast<ECBase::ECString *>(&text), channel, 0, seconds);
+    Console::Get()->PrintAt(text, channel, 0, seconds);
 }
 
 const float Console::s_lineFadeSeconds = 5.0f;

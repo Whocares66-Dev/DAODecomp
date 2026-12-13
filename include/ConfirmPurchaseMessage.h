@@ -1,6 +1,9 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class ConfirmPurchaseMessage : public Messages::Message
 {
@@ -18,6 +21,6 @@ class ConfirmPurchaseMessage : public Messages::Message
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();
-    static ConfirmPurchaseMessage *Create();
+    static Messages::Message *Create();
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
 };
