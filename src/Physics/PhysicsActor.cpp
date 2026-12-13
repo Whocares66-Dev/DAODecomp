@@ -159,7 +159,7 @@ static inline int Random15()
 
 static inline float RandomUnit()
 {
-    return (float)Random15() * 3.0518509447574615e-05;
+    return Random15() * (1.0f / 32767.0f);
 }
 
 // A box face's outward normal along one of its axes.
@@ -217,10 +217,11 @@ Vector3f *Physics::PhysicsActor::GetRandomPointInShape(Vector3f *out, NxShape *s
         Vector3f hi = ToNxVec3(p->getDimensions());
         unsigned int s1 = s_randomSeed * 0x343fd + 0x269ec3, s2 = s1 * 0x343fd + 0x269ec3, s3 = s2 * 0x343fd + 0x269ec3;
         s_randomSeed = s3;
+        const float scale = 2.0f / 32767.0f;
         int x = (s3 >> 16) & 0x7fff, y = (s2 >> 16) & 0x7fff, z = (s1 >> 16) & 0x7fff;
-        out->x = (float)(x * 6.103701889514923e-05 - 1.0) * hi.x + lo.x;
-        out->y = (float)(y * 6.103701889514923e-05 - 1.0) * hi.y + lo.y;
-        out->z = (float)((float)z * 6.103701889514923e-05 - 1.0) * hi.z + lo.z;
+        out->x = static_cast<float>(x * scale - 1.0f) * hi.x + lo.x;
+        out->y = static_cast<float>(y * scale - 1.0f) * hi.y + lo.y;
+        out->z = static_cast<float>(z * scale - 1.0f) * hi.z + lo.z;
         return out;
     }
     if (shape->isCapsule())
@@ -278,8 +279,8 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
         Vector3f axisY = ToNxVec3(box->getGlobalOrientation().getColumn(1));
         Vector3f axisZ = ToNxVec3(box->getGlobalOrientation().getColumn(2));
         unsigned int side = Random15();
-        float u = (float)(Random15() * 6.103701889514923e-05 - 1.0);
-        float v = (float)((float)Random15() * 6.103701889514923e-05 - 1.0);
+        float u = Random15() * (2.0f / 32767.0f) - 1.0f;
+        float v = Random15() * (2.0f / 32767.0f) - 1.0f;
         switch (side % 6)
         {
         case 0:
@@ -794,6 +795,8 @@ Physics::PhysicsActor::~PhysicsActor()
         scene->RemoveDynamicActor(this);
 }
 
+// PhysX keeps a const char pointer. The name buffers here and in Create are writable arrays
+// allocated by the actor and freed by ReleaseNxActorAt.
 static __forceinline void CopyShapeName(NxShapeDesc &desc, const ECBase::PoolCharString &name)
 {
     strcpy(const_cast<char *>(desc.name), name.c_str());
@@ -806,7 +809,7 @@ bool Physics::PhysicsActor::MakeBoxShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *
     if (!(box->dimensions.x <= 0.0f) && !(box->dimensions.y <= 0.0f) && !(box->dimensions.z <= 0.0f))
     {
         NxBoxShapeDesc *p = new NxBoxShapeDesc;
-        int length = static_cast<int>(proto->name8.size());
+        int length = proto->name8.size();
         if (length > 0)
         {
             p->name = new char[length + 1];
@@ -833,7 +836,7 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(ECBase::ECDynArray<NxShapeDesc 
         {
             NxCapsuleShapeDesc *desc = new NxCapsuleShapeDesc;
             Math::Matrix4x4f pose;
-            int length = static_cast<int>(proto->name8.size());
+            int length = proto->name8.size();
             if (length > 0)
             {
                 desc->name = new char[length + 1];
@@ -858,7 +861,7 @@ bool Physics::PhysicsActor::MakeSphereShapeDesc(ECBase::ECDynArray<NxShapeDesc *
     if (sphere->radius <= 0.0f)
         return false;
     NxSphereShapeDesc *p = new NxSphereShapeDesc;
-    int length = static_cast<int>(proto->name8.size());
+    int length = proto->name8.size();
     if (length > 0)
     {
         p->name = new char[length + 1];
@@ -880,7 +883,7 @@ void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(ECBase::ECDynArray<NxShape
     owner->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(1);
     NxTriangleMeshShapeDesc *desc = new NxTriangleMeshShapeDesc;
-    int length = static_cast<int>(proto->name8.size());
+    int length = proto->name8.size();
     if (length > 0)
     {
         desc->name = new char[length + 1];
@@ -908,7 +911,7 @@ void Physics::PhysicsActor::MakeConvexShapeDesc(ECBase::ECDynArray<NxShapeDesc *
     owner->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(1);
     NxConvexShapeDesc *desc = new NxConvexShapeDesc;
-    int length = static_cast<int>(proto->name8.size());
+    int length = proto->name8.size();
     if (length > 0)
     {
         desc->name = new char[length + 1];
@@ -1183,7 +1186,7 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, ISimulatableNode *
         desc.group = static_cast<NxActorGroup>(group);
         actorGroup = group;
 
-        int len = static_cast<int>(body->GetName().size());
+        int len = body->GetName().size();
         if (len > 0)
         {
             desc.name = new char[len + 1];
