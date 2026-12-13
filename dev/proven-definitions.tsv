@@ -591,7 +591,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x00420AE0		virtual	__thiscall	?vf18@TheaterTransactionTransportV2@Fesl@@UAEIPBVTxnPacket@2@DD@Z	unsigned Fesl::TheaterTransactionTransportV2::vf18(const Fesl::TxnPacket *fields, char enabled, char)	src/ThirdParty_Fesl/FeslCore.cpp
 0x00420B00		virtual	__thiscall	?vf1C@TheaterTransactionTransportV2@Fesl@@UAE_NPBVTxnPacket@2@@Z	bool Fesl::TheaterTransactionTransportV2::vf1C(const Fesl::TxnPacket *fields)	src/ThirdParty_Fesl/FeslCore.cpp
 0x00420B10		member	__thiscall	?FUN_00420B10@FeslObject@@QAEXHH@Z	void FeslObject::FUN_00420B10(int first, int second)	src/ThirdParty_Fesl/0x00420B10_FUN_00420B10.cpp
-0x00420B40		member	__thiscall	?FUN_00420B40@FeslObject@@QAEEPAI@Z	unsigned char FeslObject::FUN_00420B40(unsigned int* out)	src/ThirdParty_Fesl/0x00420B40_FUN_00420B40.cpp
+0x00420B40		virtual	__thiscall	?GetSessionId@UserInfoImpl@Fesl@@UAEEPA_K@Z	unsigned char Fesl::UserInfoImpl::GetSessionId(unsigned __int64 *out)	src/ThirdParty_Fesl/FeslCore.cpp
 0x00420B70		member	__thiscall	?FUN_00420B70@FeslObject@@QAEEPAI@Z	unsigned char FeslObject::FUN_00420B70(unsigned* out)	src/ThirdParty_Fesl/0x00420B70_FUN_00420B70.cpp
 0x00420BA0		member	__thiscall	?FUN_00420BA0@<unnamed-tag>@@QAEHH@Z	int FUN_00420BA0(int index)	src/ThirdParty_Fesl/0x00420BA0_FUN_00420BA0.cpp
 0x00420BC0		free	__cdecl	?FUN_00420BC0@@YA_JPAFI@Z	__int64 FUN_00420BC0(short* words, unsigned int count)	src/ThirdParty_Fesl/0x00420BC0_FUN_00420BC0.cpp
@@ -1399,7 +1399,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x004425C0		member	__thiscall	?FUN_004425C0@FeslList@@QAEXPAX_N@Z	void FeslList::FUN_004425C0(void* key, bool release)	src/ThirdParty_Fesl/0x004425C0_FUN_004425C0.cpp
 0x00442710		virtual	__thiscall	?FUN_00442710@UserManagerImpl@Fesl@@UAEPAVUserInfoImpl@2@_J@Z	UserInfoImpl *UserManagerImpl::FUN_00442710(__int64 id)	src/ThirdParty_Fesl/UserManagerImpl.cpp
 0x00442770		member	__thiscall	?FUN_00442770@Unnamed_00442770@@QAEPAUUnnamed_00442770_entry@@PBD@Z	Unnamed_00442770_entry* Unnamed_00442770::FUN_00442770(const char* name)	src/ThirdParty_Fesl/0x00442770_FUN_00442770.cpp
-0x00442810		free	__fastcall	?FUN_00442810@@YIPAUItem@@PAX0PAUKey@@@Z	Item* __fastcall FUN_00442810(void* context, void*, Key* key)	src/ThirdParty_Fesl/0x00442810_FUN_00442810.cpp
+0x00442810		virtual	__thiscall	?FUN_00442810@UserManagerImpl@Fesl@@UAEPAVUserInfo@2@PB_K@Z	Fesl::UserInfo *Fesl::UserManagerImpl::FUN_00442810(const unsigned __int64 *key)	src/ThirdParty_Fesl/UserManagerImpl.cpp
 0x004428E0		member	__thiscall	?FUN_004428E0@FeslList@@QAEXXZ	void FeslList::FUN_004428E0()	src/ThirdParty_Fesl/0x004428E0_FUN_004428E0.cpp
 0x00442930		free	__fastcall	?FUN_00442930@@YIXPAH@Z	void __fastcall FUN_00442930(int* self)	src/ThirdParty_Fesl/0x00442930_FUN_00442930.cpp
 0x00442950		virtual	__thiscall	??_GPointerPoolNode@Fesl@@UAEPAXI@Z	void *Fesl::PointerPoolNode::`scalar deleting destructor'(unsigned int flags)	src/ThirdParty_Fesl/UserManagerImpl.cpp

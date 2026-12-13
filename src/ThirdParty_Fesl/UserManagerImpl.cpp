@@ -151,7 +151,7 @@ UserInfo *UserManagerImpl::FUN_00442770(const char *name)
 }
 
 // FUNCTION: 0x00442810
-UserInfo *UserManagerImpl::FUN_00442810(const unsigned *key)
+UserInfo *UserManagerImpl::FUN_00442810(const unsigned __int64 *key)
 {
     UserInfo *result = 0;
     if (!key)
@@ -160,9 +160,9 @@ UserInfo *UserManagerImpl::FUN_00442810(const unsigned *key)
     while (node && !result)
     {
         UserInfo *entry = &entries.GetNext(node)->user;
-        unsigned words[2];
-        entry->GetSessionId(words);
-        if ((words[1] | words[0]) && words[0] == key[0] && words[1] == key[1])
+        unsigned __int64 externalId;
+        entry->GetSessionId(&externalId);
+        if (externalId && externalId == *key)
             result = entry;
     }
     return result;

@@ -15,10 +15,10 @@ class UserInfoImpl : public UserInfo
     virtual unsigned __int64 GetUnk88() const; // 0x00425560
     // Slot 3 folds with a FESL root getter at 0x0042F980.
     virtual unsigned GetUnkAC() const;
-    virtual int FUN_00420BA0(int index) const;         // 0x00420BA0
-    virtual unsigned __int64 GetUnkB0() const;         // 0x00425570
-    virtual unsigned char GetSessionId(unsigned *out); // 0x00420B40
-    virtual unsigned char FUN_00420B70(unsigned *out); // 0x00420B70
+    virtual int FUN_00420BA0(int index) const;                 // 0x00420BA0
+    virtual unsigned __int64 GetUnkB0() const;                 // 0x00425570
+    virtual unsigned char GetSessionId(unsigned __int64 *out); // 0x00420B40
+    virtual unsigned char FUN_00420B70(unsigned *out);         // 0x00420B70
 
     void SetSessionId(__int64 id); // 0x00420B10
 

@@ -37,7 +37,7 @@ class UserManagerImpl : public UserManager
     virtual bool vf14(const UserKey *key, const UserInfo *user); // slot 5, 0x004437E0
     virtual UserInfoImpl *FUN_00442710(__int64 id);              // slot 6, 0x00442710
     virtual UserInfo *FUN_00442770(const char *name);            // slot 7, 0x00442770
-    virtual UserInfo *FUN_00442810(const unsigned *key);         // slot 8, 0x00442810
+    virtual UserInfo *FUN_00442810(const unsigned __int64 *key); // slot 8, 0x00442810
     virtual UserInfo *FUN_00442890(int value);                   // slot 9, 0x00442890
     virtual UserInfo *GetCurrentUser()                           // slot 10, 0x004431A0
     {
@@ -64,7 +64,7 @@ class UserManagerImpl : public UserManager
     virtual void vf3C(const char **names, unsigned count, const char **namespaces,
                       const UserCallback &callback);                                 // slot 15, 0x00443E60
     virtual void vf44(__int64 *xuids, unsigned count, const UserCallback &callback); // slot 17, 0x00443C70
-    virtual void vf48(int a, int b, int c)                                        // slot 18, 0x0048D0A0
+    virtual void vf48(int a, int b, int c)                                           // slot 18, 0x0048D0A0
     {
     }
     virtual void FUN_00443350(UserInfo **users,
@@ -80,7 +80,7 @@ class UserManagerImpl : public UserManager
     UserInfoImpl *FUN_00443630(UserKey *value, __int64 id,
                                const char *name); // 0x00443630
 
-    void FUN_004438B0(TxnPacket *response, int unused);       // 0x004438B0
+    void FUN_004438B0(TxnPacket *response, int unused);                  // 0x004438B0
     void FUN_00443B80(TxnPacket *request, const UserCallback &callback); // 0x00443B80
 
     static void operator delete(void *p, unsigned int size)
@@ -98,4 +98,4 @@ class UserManagerImpl : public UserManager
 
 } // namespace Fesl
 
-::Fesl::UserManagerImpl * FUN_00443550(::ServiceHubImpl *);
+::Fesl::UserManagerImpl *FUN_00443550(::ServiceHubImpl *);
