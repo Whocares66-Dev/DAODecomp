@@ -20,6 +20,7 @@
 #include <string>
 #include <vector>
 #include "ECBase/ECString.h"
+#include "Graphics/DeviceState.h"
 #include "Graphics/MaterialStateOverride.h"
 #include "EC/ChunkTile.h"
 #include "EC/CExteriorChunk.h"
@@ -515,14 +516,14 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
                         continue;
                     }
                     state.Reset(fadeMode);
-                    state.AddState(0xb, 1);
+                    state.AddState(Graphics::DS_ALPHABLENDENABLE, 1);
                     int biasBits;
                     memcpy(&biasBits, &bias, sizeof(biasBits));
-                    state.AddState(0x2e, biasBits);
-                    state.AddState(5, 0xc);
-                    state.AddState(6, 0xd);
-                    state.AddState(0, 1);
-                    state.AddState(3, 0);
+                    state.AddState(Graphics::DS_DEPTHBIAS, biasBits);
+                    state.AddState(Graphics::DS_SRCBLEND, Graphics::BLEND_SRCALPHA);
+                    state.AddState(Graphics::DS_DESTBLEND, Graphics::BLEND_INVSRCALPHA);
+                    state.AddState(Graphics::DS_ZENABLE, Graphics::ZBUFFERENABLE_TRUE);
+                    state.AddState(Graphics::DS_ZWRITEENABLE, 0);
                     state.SetMaterialOpacity(fadeMode, opacity);
                 }
                 node->SetRenderFlag(fadeFlag, true);
