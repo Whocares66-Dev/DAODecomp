@@ -1571,12 +1571,12 @@ void Renderer::FrameBufferEffect::AddResource(FrameBufferResource *resource)
 }
 
 // FUNCTION: 0x004602D0
-Renderer::FrameBufferResource *Renderer::FrameBufferEffect::FindResource(const ECBase::ECString *name)
+Renderer::FrameBufferResource *Renderer::FrameBufferEffect::FindResource(const ECBase::ECString &name)
 {
     ResourceMap::iterator end = resources.map.end();
-    if (resources.map.find(*name) != end)
+    if (resources.map.find(name) != end)
     {
-        return resources.map[*name];
+        return resources.map[name];
     }
     return 0;
 }
@@ -1670,7 +1670,7 @@ bool __cdecl BindTargetToFilter(FrameBufferFilter *, FBRenderTargetResource *, w
 bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBufferEffect *effect)
 {
     ECBase::ECString name(lhs);
-    FrameBufferResource *resource = effect->FindResource(&name);
+    FrameBufferResource *resource = effect->FindResource(name);
     wchar_t *token = wcstok(0, L" \t");
     while (!_wcsicmp(token, L"="))
     {
@@ -1693,7 +1693,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
         return false;
     }
     name.Assign(token);
-    resource = effect->FindResource(&name);
+    resource = effect->FindResource(name);
     if (resource)
     {
         FrameBufferInstruction *ins = 0;
@@ -1744,7 +1744,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
         return false;
     ECBase::ECString base = name.CheckedSubstring(0u, pos);
     ECBase::ECString field = name.CheckedSubstring(pos + 1, name.size() - pos - 1);
-    resource = effect->FindResource(&base);
+    resource = effect->FindResource(base);
     if (!resource || (resource->kind != 0 && resource->kind != 1))
         return false;
     FBRenderTargetResource *target = 0;
@@ -1814,7 +1814,7 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
     register FrameBufferInstruction *instruction;
     if (source.EqualsNoCase(L"backbuffer"))
     {
-        FrameBufferResource *dst = e->FindResource(&dest);
+        FrameBufferResource *dst = e->FindResource(dest);
         if (!dst)
             return false;
         if (dst->kind != 0 && dst->kind != 1)
@@ -1826,10 +1826,10 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
     }
     else
     {
-        FrameBufferResource *src = e->FindResource(&source);
+        FrameBufferResource *src = e->FindResource(source);
         if (!src)
             return false;
-        FrameBufferResource *dst = e->FindResource(&dest);
+        FrameBufferResource *dst = e->FindResource(dest);
         if (!dst)
             return false;
         int srcKind = src->kind;
@@ -1895,7 +1895,7 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
         {
         case ReadTarget: {
             ECBase::ECString name(token);
-            resource = effect->FindResource(&name);
+            resource = effect->FindResource(name);
             if (resource && resource->kind != 0 && resource->kind != 1)
                 return false;
             if (resource && resource->kind == 1)
@@ -2061,7 +2061,7 @@ bool __cdecl Renderer::FBParseDump(FrameBufferFilter *filter, FrameBufferEffect 
         return false;
     }
     ECBase::ECString name(tok);
-    FrameBufferResource *target = effect->FindResource(&name);
+    FrameBufferResource *target = effect->FindResource(name);
     tok = wcstok(0, L" \t");
     ECBase::ECString path;
     if (tok == 0)

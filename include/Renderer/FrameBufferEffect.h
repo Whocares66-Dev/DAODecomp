@@ -35,7 +35,7 @@ class FrameBufferEffect
     FrameBufferStage *FindStage(const ECBase::ECString &name);                           // 0x0045FA60
     void ReleaseRequirements();                                                          // 0x0045FAE0
     void AddResource(FrameBufferResource *resource);                                     // 0x00460280
-    FrameBufferResource *FindResource(const ECBase::ECString *name);                     // 0x004602D0
+    FrameBufferResource *FindResource(const ECBase::ECString &name);                     // 0x004602D0
     void AddStage(FrameBufferStage *stage);                                              // 0x00460370
     static bool ParseRunInstruction(FrameBufferFilter *filter,
                                     FrameBufferEffect *effect) throw(); // 0x004610A0
@@ -67,10 +67,3 @@ void __cdecl QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECStri
                                   const ECBase::ECString &effect);
 void __cdecl ProcessFBEffectRequests();
 } // namespace Renderer
-
-// The effect's resource with a name.
-__forceinline Renderer::FrameBufferResource *FindEffectResource(Renderer::FrameBufferEffect *effect,
-                                                                const ECBase::ECString &name)
-{
-    return effect->FindResource(&name);
-}

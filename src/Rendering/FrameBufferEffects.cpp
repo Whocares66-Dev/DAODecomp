@@ -1197,7 +1197,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *r
                         field = element.GetTemplateView(&nameView)->FindFieldById(0x1593);
                         const wchar_t *name = element.ReadStringPtr(field, &noString);
                         resourceName.Assign(name);
-                        FrameBufferResource *resource = effect->FindResource(&resourceName);
+                        FrameBufferResource *resource = effect->FindResource(resourceName);
                         if (resource != 0)
                         {
                             Gff4::TemplateView valueView;
@@ -1389,8 +1389,7 @@ void ::Renderer::FrameBufferEffects::CreatePreallocatedResource()
     s_preallocatedResources = new FBRenderTargetResource *;
     int width = g_mainRenderTarget->GetWidth();
     int height = g_mainRenderTarget->GetHeight();
-    FBRenderTargetResource *resource =
-        new FBRenderTargetResource(static_cast<const ECBase::ECString &>(L"PreallocatedResource"));
+    FBRenderTargetResource *resource = new FBRenderTargetResource(L"PreallocatedResource");
     resource->width = width;
     resource->height = height;
     resource->SetFormat(3);
@@ -1457,8 +1456,7 @@ void ::Renderer::FrameBufferEffects::Startup(Graphics::GraphicsDriver *device, E
         SmartData::TokenManager::Get()->RegisterToken(L"FrameBuffer", &s_smartObject);
 
         LoadFBEffectFileByName(initialEffects);
-        g_defaultColorCurveTexture =
-            TexManager::TextureManager::Get()->Load(static_cast<const ECBase::ECString &>(L"da_defaultcc"), 1, 0);
+        g_defaultColorCurveTexture = TexManager::TextureManager::Get()->Load(L"da_defaultcc", 1, 0);
         s_started = 1;
         g_frameEffectsEnabled = 1;
     }

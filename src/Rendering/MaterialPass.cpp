@@ -872,7 +872,7 @@ void Graphics::MaterialPass::ResolveParameters()
             {
                 continue;
             }
-            Renderer::FrameBufferResource *res = effect->FindResource(&effParam->resourceName);
+            Renderer::FrameBufferResource *res = effect->FindResource(effParam->resourceName);
             if (res == 0)
             {
                 continue;

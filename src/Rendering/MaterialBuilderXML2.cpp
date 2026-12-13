@@ -585,7 +585,7 @@ void Graphics::MaterialEffectParamTemp::Build()
         Renderer::ProcessFBEffectRequests();
         fb = Renderer::FindFrameBufferEffect(effectID);
     }
-    Renderer::FrameBufferResource *res = fb->FindResource(&resourceID);
+    Renderer::FrameBufferResource *res = fb->FindResource(resourceID);
     fb->SetEnabled(true);
     if (res != 0)
     {

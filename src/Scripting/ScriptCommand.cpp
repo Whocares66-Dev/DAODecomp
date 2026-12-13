@@ -2907,7 +2907,7 @@ int CVirtualMachineCommands::FB_SETEFFECTRESOURCE(int, int)
         if (e == 0)
             return 0;
         {
-            Renderer::FBFloat32Resource *r = static_cast<Renderer::FBFloat32Resource *>(e->FindResource(&res));
+            Renderer::FBFloat32Resource *r = static_cast<Renderer::FBFloat32Resource *>(e->FindResource(res));
             if (r != 0 && r->kind == 3)
                 r->SetValue(value);
         }

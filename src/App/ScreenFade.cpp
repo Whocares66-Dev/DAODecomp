@@ -178,19 +178,19 @@ void ScreenFade::CreateEffects()
         {
             return;
         }
-        colorFadeTime = colorFadeEffect->FindResource(&static_cast<const ECBase::ECString &>(L"Time"));
+        colorFadeTime = colorFadeEffect->FindResource(L"Time");
         colorFadeValue = 0.0f;
         Math::VectorUA4f startColour(0.0f, 0.0f, 0.0f, 0.0f);
         Math::VectorUA4f endColour(0.0f, 0.0f, 0.0f, 1.0f);
         Renderer::FrameBufferResource *p;
-        p = colorFadeEffect->FindResource(&static_cast<const ECBase::ECString &>(L"StartColour"));
+        p = colorFadeEffect->FindResource(L"StartColour");
         if (p != 0)
         {
             int resourceKind = p->kind;
             if (resourceKind == 4)
                 static_cast<Renderer::FBVector4fResource *>(p)->value = startColour;
         }
-        p = colorFadeEffect->FindResource(&static_cast<const ECBase::ECString &>(L"EndColour"));
+        p = colorFadeEffect->FindResource(L"EndColour");
         if (p != 0)
         {
             int resourceKind = p->kind;
@@ -198,7 +198,7 @@ void ScreenFade::CreateEffects()
                 static_cast<Renderer::FBVector4fResource *>(p)->value = endColour;
         }
         Renderer::FrameBufferResource *f;
-        f = colorFadeEffect->FindResource(&static_cast<const ECBase::ECString &>(L"TimeToFade"));
+        f = colorFadeEffect->FindResource(L"TimeToFade");
         if (f != 0)
         {
             int resourceKind = f->kind;
@@ -225,9 +225,9 @@ void ScreenFade::CreateEffects()
         blurEffects.DeleteAll(false);
         if (blurEffect != 0)
         {
-            blurTime = blurEffect->FindResource(&static_cast<const ECBase::ECString &>(L"Time"));
-            blurFadeOutStart = blurEffect->FindResource(&static_cast<const ECBase::ECString &>(L"FadeOutStart"));
-            blurDirection = blurEffect->FindResource(&static_cast<const ECBase::ECString &>(L"FadeDirection"));
+            blurTime = blurEffect->FindResource(L"Time");
+            blurFadeOutStart = blurEffect->FindResource(L"FadeOutStart");
+            blurDirection = blurEffect->FindResource(L"FadeDirection");
             blurEffect->SetEnabled(false);
             g_screenFrameBufferEffects.Add(blurEffect, 1);
         }

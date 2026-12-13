@@ -5241,7 +5241,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
             Gff4::StructReader item = list.GetStructElement(i);
             ECBase::ECString resourceName(ReadText(&item, Gff4::FieldId::CutsceneActionFrameBufEffectParamName, 0));
             float value = ReadReal(&item, Gff4::FieldId::CutsceneActionFrameBufEffectParamValue, 0.0f);
-            Renderer::FrameBufferResource *resource = effect->FindResource(&resourceName);
+            Renderer::FrameBufferResource *resource = effect->FindResource(resourceName);
             if (!resource)
                 continue;
             unsigned char zero;
@@ -5282,7 +5282,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
         }
         {
             ECBase::ECString timeName(L"Time");
-            timeResource = effect->FindResource(&timeName);
+            timeResource = effect->FindResource(timeName);
         }
         if (timeResource && timeResource->kind == 5)
             static_cast<Renderer::FBEclipseResource *>(timeResource)->held = true;

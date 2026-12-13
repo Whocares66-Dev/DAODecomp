@@ -490,7 +490,7 @@ bool CCArea::ImportanceFilterMatches(int importance, int areaMinImportance, int 
 void __thiscall Renderer::FrameBufferEffect::SetFloatParameter(CCArea *, FrameBufferEffect *effect, const wchar_t *name,
                                                                float value)
 {
-    FrameBufferResource *resource = FindEffectResource(effect, name);
+    FrameBufferResource *resource = effect->FindResource(name);
     if (resource != 0 && resource->kind == 3)
     {
         static_cast<FBFloat32Resource *>(resource)->SetValue(value);

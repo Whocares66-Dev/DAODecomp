@@ -32,7 +32,6 @@ namespace Renderer
 class FBRenderTargetResource : public IFBGenericSurfaceResource
 {
   public:
-    FBRenderTargetResource(const std::basic_string<wchar_t> &);
     FBRenderTargetResource(const ECBase::ECString &);
     virtual void SetAttribute(const wchar_t *, const wchar_t *);
     virtual bool Create();

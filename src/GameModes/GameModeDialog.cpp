@@ -703,7 +703,7 @@ void GameModeDialog::Update(float dt)
             {
                 const float distance =
                     Vector3::Magnitude(PositionXYZ(cameraRig->finalPosition) - PositionXYZ(obj->position));
-                Renderer::FrameBufferResource *resource = FindEffectResource(depthOfFieldEffect, L"focus");
+                Renderer::FrameBufferResource *resource = depthOfFieldEffect->FindResource(L"focus");
                 if (resource)
                     dynamic_cast<Renderer::FBFloat32Resource *>(resource)->SetValue(distance);
             }
@@ -1147,7 +1147,7 @@ void GameModeDialog::InitDepthOfField()
                 bool found = focus->GetFloatByIndices(focusRow, focus->FindColumn(name.ToLowerAscii().Crc32()), &value);
                 if (found)
                 {
-                    Renderer::FrameBufferResource *res = depthOfFieldEffect->FindResource(&name);
+                    Renderer::FrameBufferResource *res = depthOfFieldEffect->FindResource(name);
                     if (res != 0)
                     {
                         dynamic_cast<Renderer::FBFloat32Resource *>(res)->SetValue(value);
