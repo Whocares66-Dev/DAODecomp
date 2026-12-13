@@ -163,7 +163,6 @@ class XMLToGff4Converter
     void ReadXMLBoundingBox(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);               // 0x0059A2E0
     void ReadXMLJointRevolute(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);             // 0x0059C110
     void ReadXMLJointSpherical(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);            // 0x0059C740
-    void DeleteAllStreamData(void *arg);                                                       // 0x0059D260
     void ReadPHYMeshShape(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);                 // 0x0059D8F0
     void StorePHYMeshShapeCookedData(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);      // 0x0059DBB0
     void ReadXMLModelHierarchy(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef, bool flag); // 0x0059DE20
