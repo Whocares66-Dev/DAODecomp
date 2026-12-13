@@ -79,7 +79,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxTranslator> GetTranslator() const
     {
-        return *(GFxTranslator *)GetStateAddRef(GFxState::State_Translator);
+        return GetTypedState<GFxTranslator>(GFxState::State_Translator);
     }
 
     inline void SetImageLoader(GFxImageLoader *milArg)
@@ -88,7 +88,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxImageLoader> GetImageLoader() const
     {
-        return *(GFxImageLoader *)GetStateAddRef(GFxState::State_ImageLoader);
+        return GetTypedState<GFxImageLoader>(GFxState::State_ImageLoader);
     }
 
     inline GImageInfoBase *LoadMovieImage(const char *urlArg)
@@ -103,7 +103,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxActionControl> GetActionControl() const
     {
-        return *(GFxActionControl *)GetStateAddRef(GFxState::State_ActionControl);
+        return GetTypedState<GFxActionControl>(GFxState::State_ActionControl);
     }
 
     inline void SetUserEventHandler(GFxUserEventHandler *riArg)
@@ -112,7 +112,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxUserEventHandler> GetUserEventHandler() const
     {
-        return *(GFxUserEventHandler *)GetStateAddRef(GFxState::State_UserEventHandler);
+        return GetTypedState<GFxUserEventHandler>(GFxState::State_UserEventHandler);
     }
 
     inline void SetFSCommandHandler(GFxFSCommandHandler *psArg)
@@ -121,7 +121,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxFSCommandHandler> GetFSCommandHandler() const
     {
-        return *(GFxFSCommandHandler *)GetStateAddRef(GFxState::State_FSCommandHandler);
+        return GetTypedState<GFxFSCommandHandler>(GFxState::State_FSCommandHandler);
     }
 
     inline void SetExternalInterface(GFxExternalInterface *p);
@@ -133,7 +133,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxFileOpener> GetFileOpener() const
     {
-        return *(GFxFileOpener *)GetStateAddRef(GFxState::State_FileOpener);
+        return GetTypedState<GFxFileOpener>(GFxState::State_FileOpener);
     }
 
     GFile *OpenFileEx(const char *pfilename, class GFxLog *plog);
@@ -146,7 +146,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxURLBuilder> GetURLBuilder() const
     {
-        return *(GFxURLBuilder *)GetStateAddRef(GFxState::State_URLBuilder);
+        return GetTypedState<GFxURLBuilder>(GFxState::State_URLBuilder);
     }
 
     inline void SetImageCreator(GFxImageCreator *trArg)
@@ -155,7 +155,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxImageCreator> GetImageCreator() const
     {
-        return *(GFxImageCreator *)GetStateAddRef(GFxState::State_ImageCreator);
+        return GetTypedState<GFxImageCreator>(GFxState::State_ImageCreator);
     }
 
     GImageInfoBase *CreateImageInfo(const GFxImageCreateInfo &info);
@@ -166,7 +166,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxParseControl> GetParseControl() const
     {
-        return *(GFxParseControl *)GetStateAddRef(GFxState::State_ParseControl);
+        return GetTypedState<GFxParseControl>(GFxState::State_ParseControl);
     }
 
     inline void SetProgressHandler(GFxProgressHandler *trArg)
@@ -175,7 +175,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxProgressHandler> GetProgressHandler() const
     {
-        return *(GFxProgressHandler *)GetStateAddRef(GFxState::State_ProgressHandler);
+        return GetTypedState<GFxProgressHandler>(GFxState::State_ProgressHandler);
     }
 
     inline void SetImportVisitor(GFxImportVisitor *ptr);
@@ -187,7 +187,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxFontPackParams> GetFontPackParams() const
     {
-        return *(GFxFontPackParams *)GetStateAddRef(GFxState::State_FontPackParams);
+        return GetTypedState<GFxFontPackParams>(GFxState::State_FontPackParams);
     }
 
     inline void SetFontCacheManager(GFxFontCacheManager *trArg)
@@ -196,7 +196,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxFontCacheManager> GetFontCacheManager() const
     {
-        return *(GFxFontCacheManager *)GetStateAddRef(GFxState::State_FontCacheManager);
+        return GetTypedState<GFxFontCacheManager>(GFxState::State_FontCacheManager);
     }
 
     inline void SetFontLib(GFxFontLib *pfl);
@@ -208,7 +208,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxFontProvider> GetFontProvider() const
     {
-        return *(GFxFontProvider *)GetStateAddRef(GFxState::State_FontProvider);
+        return GetTypedState<GFxFontProvider>(GFxState::State_FontProvider);
     }
 
     inline void SetFontMap(GFxFontMap *trArg)
@@ -217,7 +217,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxFontMap> GetFontMap() const
     {
-        return *(GFxFontMap *)GetStateAddRef(GFxState::State_FontMap);
+        return GetTypedState<GFxFontMap>(GFxState::State_FontMap);
     }
 
     inline void SetGradientParams(GFxGradientParams *trArg)
@@ -226,7 +226,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxGradientParams> GetGradientParams() const
     {
-        return *(GFxGradientParams *)GetStateAddRef(GFxState::State_GradientParams);
+        return GetTypedState<GFxGradientParams>(GFxState::State_GradientParams);
     }
 
     inline void SetPreprocessParams(GFxPreprocessParams *trArg)
@@ -235,7 +235,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxPreprocessParams> GetPreprocessParams() const
     {
-        return *(GFxPreprocessParams *)GetStateAddRef(GFxState::State_PreprocessParams);
+        return GetTypedState<GFxPreprocessParams>(GFxState::State_PreprocessParams);
     }
 
     inline void SetTaskManager(GFxTaskManager *ptr);
@@ -247,7 +247,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxTextClipboard> GetTextClipboard() const
     {
-        return *(GFxTextClipboard *)GetStateAddRef(GFxState::State_TextClipboard);
+        return GetTypedState<GFxTextClipboard>(GFxState::State_TextClipboard);
     }
 
     inline void SetTextKeyMap(GFxTextKeyMap *trArg)
@@ -256,7 +256,7 @@ class GFxSharedState : public GFxFileConstants
     }
     inline GPtr<GFxTextKeyMap> GetTextKeyMap() const
     {
-        return *(GFxTextKeyMap *)GetStateAddRef(GFxState::State_TextKeyMap);
+        return GetTypedState<GFxTextKeyMap>(GFxState::State_TextKeyMap);
     }
 
     inline void SetZlibSupport(class GFxZlibSupportBase *pzlib);
@@ -264,6 +264,15 @@ class GFxSharedState : public GFxFileConstants
 
     inline void SetIMEManager(GFxIMEManager *ptr);
     inline GPtr<GFxIMEManager> GetIMEManager() const;
+
+  private:
+    template <class T> GPtr<T> GetTypedState(GFxState::StateType type) const
+    {
+        // GetStateAddRef transfers one reference when the state is present.
+        GPtr<T> result;
+        result.GetRawRef() = static_cast<T *>(GetStateAddRef(type));
+        return result;
+    }
 };
 
 inline void GFxSharedState::SetLog(GFxLog *logArg)
@@ -272,7 +281,7 @@ inline void GFxSharedState::SetLog(GFxLog *logArg)
 }
 inline GPtr<GFxLog> GFxSharedState::GetLog() const
 {
-    return *(GFxLog *)GetStateAddRef(GFxState::State_Log);
+    return GetTypedState<GFxLog>(GFxState::State_Log);
 }
 inline void GFxSharedState::SetZlibSupport(GFxZlibSupportBase *pzlib)
 {
