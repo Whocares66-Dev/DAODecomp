@@ -1026,7 +1026,8 @@ int CSSubActionHandler::Talk(SubAction *subAction, CCObject *owner)
 static inline int BlockingPriority(CCCreature *creature)
 {
     const unsigned appearanceType = creature->appearance->appearanceType;
-    return static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(appearanceType))->iA4.v;
+    return static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(appearanceType))
+        ->blockingPriority;
 }
 
 static __forceinline int ResolveBlockers(CCCreature *creature, CreatureList *blockers, Math::Vector4f &goal,

@@ -16,49 +16,19 @@ class AppearanceCache : public TwoDimArrayCache
     class AppearanceEntry : public TwoDimArrayCache::Entry
     {
       public:
-        struct Byte0
-        {
-            unsigned char v;
-            Byte0() : v(0)
-            {
-            }
-        };
-        struct Int0
-        {
-            int v;
-            Int0() : v(0)
-            {
-            }
-        };
-        struct Int100
-        {
-            int v;
-            Int100() : v(100)
-            {
-            }
-        };
-        struct Flt2
-        {
-            float x;
-            float y;
-            Flt2() : x(0.0f), y(0.0f)
-            {
-            }
-        };
-
         virtual ~AppearanceEntry(); // slot 0, 0x0074A420
         virtual void Load();
         AppearanceEntry();
-        ECBase::ECString s0C; // +0xC
-        ECBase::ECString s28; // +0x28
-        ECBase::ECString s44; // +0x44
-        ECBase::ECString s60; // +0x60 (CCCreature::GetSyncTreeName 0x006A51C0
-                              // copies it with ECString::operator= 0x004C2AB0)
-        ECBase::ECString s7C; // +0x7C
-        Byte0 flag98;         // +0x98
-        Int0 i9C;             // +0x9C
-        Int0 iA0;             // +0xA0
-        Int100 iA4;           // +0xA4
+        ECBase::ECString s0C;         // +0xC
+        ECBase::ECString s28;         // +0x28
+        ECBase::ECString s44;         // +0x44
+        ECBase::ECString s60;         // +0x60 (CCCreature::GetSyncTreeName 0x006A51C0
+                                      // copies it with ECString::operator= 0x004C2AB0)
+        ECBase::ECString s7C;         // +0x7C
+        unsigned char hasTurnAttacks; // +0x98
+        int restrictionGroup;         // +0x9C
+        int defaultEffectFlags;       // +0xA0
+        int blockingPriority;         // +0xA4
         // +0xA8: the terrain tilt limits, copied whole (12 bytes) by
         // CCCreature::UpdateTerrainTilt 0x006A7520
         struct TerrainTilt

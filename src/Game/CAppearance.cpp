@@ -461,10 +461,10 @@ void AppearanceCache::AppearanceEntry::Load()
         table->GetStringByRowIndex(rowIndex, 0x4375dac6, &s44);
         table->GetStringByRowIndex(rowIndex, 0xd56e6e09, &s60);
         table->GetStringByRowIndex(rowIndex, 0x367842f0, &s7C);
-        table->GetBoolByRowIndex(rowIndex, 0xb0eac96b, &flag98.v);
-        table->GetIntByRowIndex(rowIndex, 0x9274062d, &i9C.v);
-        table->GetIntByRowIndex(rowIndex, 0x88d2a3e7, &iA0.v);
-        table->GetIntByRowIndex(rowIndex, 0x744dfb70, &iA4.v);
+        table->GetBoolByRowIndex(rowIndex, 0xb0eac96b, &hasTurnAttacks);
+        table->GetIntByRowIndex(rowIndex, 0x9274062d, &restrictionGroup);
+        table->GetIntByRowIndex(rowIndex, 0x88d2a3e7, &defaultEffectFlags);
+        table->GetIntByRowIndex(rowIndex, 0x744dfb70, &blockingPriority);
         table->GetFloatByRowIndex(rowIndex, 0xd11fce15, &terrainTilt.pitchLimit);
         table->GetFloatByRowIndex(rowIndex, 0x9b8a2cbe, &terrainTilt.rollLimit);
         table->GetIntByRowIndex(rowIndex, 0xb6d228cd, &terrainTilt.mode);
@@ -1200,6 +1200,7 @@ unsigned int __cdecl SaveGame::MakeAppearanceHeroTemplate(Gff4::RootedFile *writ
 // From src/Game/0x0074A260_AppearanceCache_AppearanceEntry_AppearanceEntry.cpp
 // FUNCTION: 0x0074A260
 AppearanceCache::AppearanceEntry::AppearanceEntry()
+    : hasTurnAttacks(0), restrictionGroup(0), defaultEffectFlags(0), blockingPriority(100)
 {
 }
 

@@ -478,7 +478,7 @@ unsigned int CAppearance::GetRestrictionGroup()
 {
     AppearanceCache::AppearanceEntry *entry =
         static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(appearanceType));
-    return entry->i9C.v;
+    return entry->restrictionGroup;
 }
 
 // FUNCTION: 0x0071A230

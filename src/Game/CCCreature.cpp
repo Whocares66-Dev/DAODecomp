@@ -5340,7 +5340,7 @@ void CCCreature::AddAbility(int abilityId, CCItem *sourceObject)
 // FUNCTION: 0x006A8AA0
 unsigned char CCCreature::GetAppearanceHasTurnAttacks()
 {
-    return AppearanceRow(appearance)->flag98.v;
+    return AppearanceRow(appearance)->hasTurnAttacks;
 }
 
 // FUNCTION: 0x006A8AC0
@@ -5510,7 +5510,7 @@ unsigned int CCCreature::GetDefaultEffectFlags()
     unsigned int result = 0;
     if (a != 0)
     {
-        result = AppearanceRow(a)->iA0.v;
+        result = AppearanceRow(a)->defaultEffectFlags;
     }
     return result;
 }
