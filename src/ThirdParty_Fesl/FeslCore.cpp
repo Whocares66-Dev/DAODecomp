@@ -894,15 +894,30 @@ void eastl::allocator::deallocate(void *p, size_t)
 
 namespace Fesl
 {
+static inline char *AllocateFieldKey(const TagFieldReader &reader)
+{
+    AllocatorImpl *allocator = Allocator::GetInstance();
+    return static_cast<char *>(allocator->vf07_Allocate(reader.GetKeyBufferSize(), 2));
+}
+
+static inline char *AllocateFieldValue(const TagFieldReader &reader)
+{
+    AllocatorImpl *allocator = Allocator::GetInstance();
+    return static_cast<char *>(allocator->vf07_Allocate(reader.GetValueBufferSize(), 2));
+}
+
+static inline void FreeFieldBuffer(char *buffer)
+{
+    Allocator::GetInstance()->vf08_Free(buffer, 2);
+}
+
 // Writes the entry count, then each key and value.
 // FUNCTION: 0x0041CF20
 int Fesl::TagFieldReader::Serialize(TagArchive *archive)
 {
     archive->WriteUInt16(GetCount());
-    AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
-    char *key = static_cast<char *>(allocator->vf07_Allocate(GetKeyBufferSize(), 2));
-    allocator = Fesl::Allocator::GetInstance();
-    char *value = static_cast<char *>(allocator->vf07_Allocate(GetValueBufferSize(), 2));
+    char *key = AllocateFieldKey(*this);
+    char *value = AllocateFieldValue(*this);
     const char *it = GetPrefix();
     while (ReadNextField(&it, key, GetKeyBufferSize()))
     {
@@ -910,8 +925,8 @@ int Fesl::TagFieldReader::Serialize(TagArchive *archive)
         GetStringField(key, value, GetValueBufferSize());
         archive->WriteString(value);
     }
-    Fesl::Allocator::GetInstance()->vf08_Free(key, 2);
-    Fesl::Allocator::GetInstance()->vf08_Free(value, 2);
+    FreeFieldBuffer(key);
+    FreeFieldBuffer(value);
     return archive->stream->error;
 }
 
@@ -920,18 +935,16 @@ int Fesl::TagFieldReader::Deserialize(TagArchive *archive)
 {
     unsigned short count = 0;
     archive->ReadUInt16(&count);
-    AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
-    char *key = static_cast<char *>(allocator->vf07_Allocate(GetKeyBufferSize(), 2));
-    allocator = Fesl::Allocator::GetInstance();
-    char *value = static_cast<char *>(allocator->vf07_Allocate(GetValueBufferSize(), 2));
+    char *key = AllocateFieldKey(*this);
+    char *value = AllocateFieldValue(*this);
     for (unsigned short i = 0; i < count; ++i)
     {
         archive->ReadString(key, GetKeyBufferSize());
         archive->ReadString(value, GetValueBufferSize());
         SetStringField(key, value);
     }
-    Fesl::Allocator::GetInstance()->vf08_Free(key, 2);
-    Fesl::Allocator::GetInstance()->vf08_Free(value, 2);
+    FreeFieldBuffer(key);
+    FreeFieldBuffer(value);
     return archive->stream->error;
 }
 
