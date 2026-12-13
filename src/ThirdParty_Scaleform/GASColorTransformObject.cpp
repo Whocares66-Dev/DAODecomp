@@ -8,42 +8,42 @@ bool GASColorTransformObject::GetMember(GASEnvironment *env, const GASString &na
 {
     if (name == "redMultiplier")
     {
-        *value = GASValue(ColorTransform.M_[0][0]);
+        *value = ColorTransform.M_[0][0];
         return true;
     }
     if (name == "greenMultiplier")
     {
-        *value = GASValue(ColorTransform.M_[1][0]);
+        *value = ColorTransform.M_[1][0];
         return true;
     }
     if (name == "blueMultiplier")
     {
-        *value = GASValue(ColorTransform.M_[2][0]);
+        *value = ColorTransform.M_[2][0];
         return true;
     }
     if (name == "alphaMultiplier")
     {
-        *value = GASValue(ColorTransform.M_[3][0]);
+        *value = ColorTransform.M_[3][0];
         return true;
     }
     if (name == "redOffset")
     {
-        *value = GASValue(ColorTransform.M_[0][1]);
+        *value = ColorTransform.M_[0][1];
         return true;
     }
     if (name == "greenOffset")
     {
-        *value = GASValue(ColorTransform.M_[1][1]);
+        *value = ColorTransform.M_[1][1];
         return true;
     }
     if (name == "blueOffset")
     {
-        *value = GASValue(ColorTransform.M_[2][1]);
+        *value = ColorTransform.M_[2][1];
         return true;
     }
     if (name == "alphaOffset")
     {
-        *value = GASValue(ColorTransform.M_[3][1]);
+        *value = ColorTransform.M_[3][1];
         return true;
     }
     if (name == "rgb")
@@ -51,7 +51,7 @@ bool GASColorTransformObject::GetMember(GASEnvironment *env, const GASString &na
         GASValue red, green, blue;
         const UInt rgb = (UByte(ColorTransform.M_[0][1]) << 16) | (UByte(ColorTransform.M_[1][1]) << 8) |
                          UByte(ColorTransform.M_[2][1]);
-        *value = GASValue(GASNumber(rgb));
+        *value = GASNumber(rgb);
         return true;
     }
     return GASObject::GetMember(env, name, value);
