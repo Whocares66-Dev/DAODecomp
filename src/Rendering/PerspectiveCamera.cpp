@@ -213,7 +213,7 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planes)
     Math::Matrix4x4f vp;
     Math::Matrix4x4f::Multiply(&vp, &GetProjectionMatrix(), &GetViewMatrix());
 
-    n.x = (volatile float &)vp.row3.x + vp.row0.x;
+    n.x = vp.row0.x + vp.row3.x;
     n.y = vp.row3.y + vp.row0.y;
     n.z = vp.row3.z + vp.row0.z;
     planes[0].SetFromNormalDistance(&n.v, vp.row3.w + vp.row0.w, true);
