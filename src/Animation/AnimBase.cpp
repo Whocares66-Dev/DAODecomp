@@ -749,10 +749,10 @@ void AnimBase::SetTintColor(const Vector3 *color, bool skipCompare)
     {
         return;
     }
-    float *dst = &tintColor.x;
-    dst[0] = color->x;
-    dst[1] = color->y;
-    dst[2] = color->z;
+    Vector3 &dst = tintColor;
+    dst.x = color->x;
+    dst.y = color->y;
+    dst.z = color->z;
     Graphics::IBaseObject *model = modelLods->currentModel;
     if (model != 0)
     {
