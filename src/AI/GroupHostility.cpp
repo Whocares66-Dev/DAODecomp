@@ -171,7 +171,7 @@ HostilityRow *GroupHostility::FindHostilityRow(volatile unsigned int group)
     while (hi - lo > 1)
     {
         int mid = (hi + lo) / 2;
-        if (group <= GetRow(hostility, mid)->groupId)
+        if (group <= (*hostility)[mid]->groupId)
         {
             hi = mid;
         }
@@ -189,10 +189,8 @@ HostilityRow *GroupHostility::FindHostilityRow(volatile unsigned int group)
 }
 
 // FUNCTION: 0x0064B900
-int GroupHostility::IsCreatureHostile(CCCreature *firstObject, CCCreature *secondObject)
+int GroupHostility::IsCreatureHostile(CCCreature *first, CCCreature *second)
 {
-    CCCreature *first = firstObject;
-    CCCreature *second = secondObject;
     if (!first || !second)
     {
         return 0;
@@ -260,7 +258,7 @@ int GroupHostility::IsCreatureHostileToGroup(unsigned int group, CCCreature *cre
     {
         return 0;
     }
-    unsigned int hi = group;
+    unsigned int hi;
     if (group > groupId)
     {
         hi = group;
