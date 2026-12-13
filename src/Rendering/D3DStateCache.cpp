@@ -110,6 +110,12 @@ D3DDriver::D3DStateCache::D3DStateCache() : device(0), stateChanges(0)
     stateChanges.ReserveIfAboveSize(0x400);
 }
 
+static inline D3DDriver::D3DStateChange *AppendStateChange(ECBase::ECDynArray<D3DDriver::D3DStateChange> &changes)
+{
+    changes.resize(changes.size() + 1);
+    return &changes.Back();
+}
+
 // FUNCTION: 0x0086E9E0
 void D3DDriver::D3DStateCache::SetVertexShader(IDirect3DVertexShader9 *vertex_shader, bool force)
 {
@@ -122,12 +128,9 @@ void D3DDriver::D3DStateCache::SetVertexShader(IDirect3DVertexShader9 *vertex_sh
             return;
         }
         ++changeCounter;
-        ECBase::ECDynArray<D3DStateChange> *sc = &stateChanges;
         int v = changeCounter;
         stamps.vs = v;
-        int n = sc->size();
-        sc->resize(n + 1);
-        D3DStateChange *p = &sc->Back();
+        D3DStateChange *p = AppendStateChange(stateChanges);
         p->stamp = v;
         p->type = D3DStateChange::VertexShader;
         p->vertexShader = vertex_shader;
@@ -148,10 +151,7 @@ void D3DDriver::D3DStateCache::SetPixelShader(IDirect3DPixelShader9 *pixel_shade
         ++changeCounter;
         int v = changeCounter;
         stamps.ps = v;
-        ECBase::ECDynArray<D3DStateChange> *vec = &stateChanges;
-        int n = vec->size();
-        vec->resize(n + 1);
-        D3DStateChange *p = &vec->Back();
+        D3DStateChange *p = AppendStateChange(stateChanges);
         p->stamp = v;
         p->type = D3DStateChange::PixelShader;
         p->pixelShader = pixel_shader;
@@ -172,10 +172,7 @@ void D3DDriver::D3DStateCache::SetRenderState(D3DRENDERSTATETYPE state, int valu
         ++changeCounter;
         int stamp = changeCounter;
         stamps.rs[state] = stamp;
-        ECBase::ECDynArray<D3DStateChange> *v = &stateChanges;
-        int size = v->size();
-        v->resize(size + 1);
-        D3DStateChange *p = &v->Back();
+        D3DStateChange *p = AppendStateChange(stateChanges);
         p->stamp = stamp;
         p->type = D3DStateChange::RenderState;
         p->renderState = state;
@@ -196,10 +193,7 @@ void D3DDriver::D3DStateCache::SetTexture(int stage, IDirect3DBaseTexture9 *text
         ++changeCounter;
         unsigned int v = changeCounter;
         stamps.tex[stage] = v;
-        ECBase::ECDynArray<D3DStateChange> *vec = &stateChanges;
-        int n = vec->size();
-        vec->resize(n + 1);
-        D3DStateChange *p = &vec->Back();
+        D3DStateChange *p = AppendStateChange(stateChanges);
         p->stamp = v;
         p->type = D3DStateChange::Texture;
         p->index = stage;
@@ -220,9 +214,7 @@ void D3DDriver::D3DStateCache::SetTextureStageState(int stage, D3DTEXTURESTAGEST
         ++changeCounter;
         int n = changeCounter;
         stamps.tss[stage][type] = n;
-        int count = stateChanges.size();
-        stateChanges.resize(count + 1);
-        D3DStateChange *p = &stateChanges.Back();
+        D3DStateChange *p = AppendStateChange(stateChanges);
         p->stamp = n;
         p->type = D3DStateChange::TextureStage;
         p->index = stage;
@@ -243,10 +235,7 @@ void D3DDriver::D3DStateCache::SetSamplerState(int sampler, D3DSAMPLERSTATETYPE 
         }
         int stamp = ++changeCounter;
         stamps.ss[sampler][type] = stamp;
-        ECBase::ECDynArray<D3DStateChange> &changes = stateChanges;
-        int n = changes.size();
-        changes.resize(n + 1);
-        D3DStateChange *e = &changes.Back();
+        D3DStateChange *e = AppendStateChange(stateChanges);
         e->stamp = stamp;
         e->type = D3DStateChange::Sampler;
         e->index = sampler;
@@ -266,12 +255,9 @@ void D3DDriver::D3DStateCache::SetVertexDeclaration(IDirect3DVertexDeclaration9 
             return;
         }
         ++changeCounter;
-        ECBase::ECDynArray<D3DStateChange> *v = &stateChanges;
         int id = changeCounter;
         stamps.decl = id;
-        int n = v->size();
-        v->resize(n + 1);
-        D3DStateChange *c = &v->Back();
+        D3DStateChange *c = AppendStateChange(stateChanges);
         c->stamp = id;
         c->type = D3DStateChange::VertexDeclaration;
     }
@@ -307,10 +293,7 @@ void D3DDriver::D3DStateCache::SetStreamSource(unsigned int stream, IDirect3DVer
         ++changeCounter;
         int stamp = changeCounter;
         stamps.stream[stream] = stamp;
-        ECBase::ECDynArray<D3DStateChange> *vec = &stateChanges;
-        int n = vec->size();
-        vec->resize(n + 1);
-        D3DStateChange *p = &vec->Back();
+        D3DStateChange *p = AppendStateChange(stateChanges);
         p->type = D3DStateChange::StreamSource;
         p->stamp = stamp;
         p->index = stream;
@@ -331,10 +314,7 @@ void D3DDriver::D3DStateCache::SetStreamSourceFreq(int stream, int setting, bool
         ++changeCounter;
         int v = changeCounter;
         stamps.freq[stream] = v;
-        ECBase::ECDynArray<D3DStateChange> *vec = &stateChanges;
-        int n = vec->size();
-        vec->resize(n + 1);
-        D3DStateChange *p = &vec->Back();
+        D3DStateChange *p = AppendStateChange(stateChanges);
         p->stamp = v;
         p->type = D3DStateChange::StreamFrequency;
         p->index = stream;
@@ -355,10 +335,7 @@ void D3DDriver::D3DStateCache::SetIndices(IDirect3DIndexBuffer9 *index_buffer, b
         ++changeCounter;
         unsigned int n = changeCounter;
         stamps.serial = n;
-        ECBase::ECDynArray<D3DStateChange> &v = stateChanges;
-        int count = v.size();
-        v.resize(count + 1);
-        D3DStateChange *p = &v.Back();
+        D3DStateChange *p = AppendStateChange(stateChanges);
         p->stamp = n;
         p->type = D3DStateChange::Indices;
     }
