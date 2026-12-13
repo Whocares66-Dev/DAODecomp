@@ -110,8 +110,8 @@ void __cdecl BuildCircleVertices(const float *centre, float radius, int count, f
     for (int i = 0; i < count; ++i)
     {
         float angle = i * step;
-        float s = sinf(angle);
-        out[3 * i] = s * radius + centre[0];
+        float sine = sinf(angle);
+        out[3 * i] = sine * radius + centre[0];
         out[3 * i + 1] = cosf(angle) * radius + centre[1];
         out[3 * i + 2] = centre[2];
     }
@@ -125,9 +125,9 @@ void __cdecl BuildSphereMesh(const Math::Vector4f *centre, float radius, int sli
     if (rings % 2 == 0)
         ++rings;
 
-    int nv = rings * slices;
-    int vertexCount = nv + 2;
-    int triangleCount = nv * 2;
+    int ringVertexCount = rings * slices;
+    int vertexCount = ringVertexCount + 2;
+    int triangleCount = ringVertexCount * 2;
     *outIndexCount = triangleCount * 3;
     *outVertexCount = vertexCount;
     *outVertices = new float[vertexCount * 3];
@@ -137,25 +137,25 @@ void __cdecl BuildSphereMesh(const Math::Vector4f *centre, float radius, int sli
     for (int i = 0; i < rings; ++i)
     {
         float angle = i * step;
-        float cs = cos(angle);
+        float cosine = cos(angle);
         Math::Vector4f offset;
         offset.x = 0.0f;
         offset.y = 0.0f;
-        offset.z = cs * radius;
-        Math::Vector4f c;
-        c.v = _mm_add_ps(centre->v, offset.v);
-        float sn = sin(angle);
-        BuildCircleVertices(&c.x, sn * radius, slices, *outVertices + i * slices * 3);
+        offset.z = cosine * radius;
+        Math::Vector4f ringCentre;
+        ringCentre.v = _mm_add_ps(centre->v, offset.v);
+        float sine = sin(angle);
+        BuildCircleVertices(&ringCentre.x, sine * radius, slices, *outVertices + i * slices * 3);
     }
 
-    float *p = *outVertices + nv * 3;
-    const Math::Vector4f &c = *centre;
-    p[0] = c.x;
-    p[1] = c.y;
-    p[2] = radius + c.z;
-    p[3] = c.x;
-    p[4] = c.y;
-    p[5] = c.z - radius;
+    float *poles = *outVertices + ringVertexCount * 3;
+    const Math::Vector4f &poleCentre = *centre;
+    poles[0] = poleCentre.x;
+    poles[1] = poleCentre.y;
+    poles[2] = radius + poleCentre.z;
+    poles[3] = poleCentre.x;
+    poles[4] = poleCentre.y;
+    poles[5] = poleCentre.z - radius;
     for (int i = 0; i < slices; ++i)
     {
         unsigned short current = i;
@@ -527,15 +527,15 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     fillNode->name2 = mesh.Get()->name + L"Fill";
     fillNode->boundingShape = fillChunk;
     fillNode->vertexCount = triVertCount;
-    const wchar_t *mat = GetPrimitiveMaterial(false, false, false);
-    fillNode->materialName.Assign(mat);
+    const wchar_t *material = GetPrimitiveMaterial(false, false, false);
+    fillNode->materialName.Assign(material);
 
     ObjectNodeMeshBlueprint *lineNode = new ObjectNodeMeshBlueprint;
     lineNode->name = mesh.Get()->name + L"Line";
     lineNode->name2 = mesh.Get()->name + L"Line";
     lineNode->boundingShape = lineChunk;
     lineNode->vertexCount = triVertCount;
-    lineNode->materialName.Assign(mat);
+    lineNode->materialName.Assign(material);
     lineNode->children.push_back(fillNode);
 
     result.Get()->name = mesh.Get()->name;
@@ -1029,7 +1029,7 @@ Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, 
         Physics::RigidBodyPrototype *rb =
             Physics::MakeBoxBodyPrototype(&HalfOf(diff.v), &HalfOf(diff.v), &Quaternion(true));
         rb->density = density;
-        rb->bodyType = (isDynamic == false);
+        rb->bodyType = !isDynamic;
         rb->collisionResponseEnabled = collisionResponse;
         rb->SetName(L"CubePrimitive");
         ECBase::ECDynArray<Physics::ShapePrototype *> shapes(rb->shapes);

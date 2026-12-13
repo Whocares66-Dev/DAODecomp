@@ -7,7 +7,6 @@
 #include "Quaternion.h"
 #include <math.h>
 #include <string.h>
-#include "dao_vc8_intrin.h"
 
 template <class T> static inline void SetVector(T &out, float x, float y, float z, float w)
 {
@@ -54,40 +53,37 @@ static inline void CopyVector(Math::Vector4f &a, const Math::Vector4f *b)
 void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, float airIndex, float molecularDensity,
                               float scatteringParameter)
 {
-    EC::ChunkManager *owner;
+    EC::ChunkManager *chunkManager;
     Math::Vector4f broadcast;
     Math::Vector4f angular;
     Math::Vector4f weighted, mie;
     Math::Vector4f rotated, ray;
     Math::Vector4f cross, normal;
     Math::Vector4f result;
-    Math::Vector4f &scaled = weighted;
     if (dirty)
     {
-        owner = layout;
+        chunkManager = layout;
     }
     else
     {
-        owner = layout;
+        chunkManager = layout;
         if (fabs(time - m88) < 0.001f)
             return;
     }
     float rayScale = m44;
     SetVector(ray, 6.95e-6f, 1.18e-5f, 2.44e-5f, 0);
     ScaleIn(ray, rayScale, broadcast);
-    float pi3 = (float)pow(3.1415927410125732, 3.0);
-    float concentration = (float)((m38 * 6.544000148773193 - 6.510000228881836) * 9.99999983775159e-18);
-    float factor = (float)(concentration * 0.4339999854564667 * 4.0 * pi3);
+    const float piCubed = pow(3.1415927410125732, 3.0);
+    const float concentration = (m38 * 6.544000148773193 - 6.510000228881836) * 9.99999983775159e-18;
+    const float factor = concentration * 0.4339999854564667 * 4.0 * piCubed;
 
-    Math::Vector4f &waves = angular;
-    waves.x = pow(1538461.5f, 2.0f);
-    waves.y = pow(1754386.0f, 2.0f);
-    waves.z = pow(2105263.25f, 2.0f);
-    Math::Vector4f &wavelengths = mie;
-    SetVector(wavelengths, waves.x, waves.y, waves.z, 0);
-    ScaleIn(wavelengths, 0.67f, broadcast);
-    ScaleTo(scaled, wavelengths, factor, broadcast);
-    ScaleTo(mie, scaled, m40, broadcast);
+    angular.x = pow(1538461.5f, 2.0f);
+    angular.y = pow(1754386.0f, 2.0f);
+    angular.z = pow(2105263.25f, 2.0f);
+    SetVector(mie, angular.x, angular.y, angular.z, 0);
+    ScaleIn(mie, 0.67f, broadcast);
+    ScaleTo(weighted, mie, factor, broadcast);
+    ScaleTo(mie, weighted, m40, broadcast);
 
     SetVector(v90, m50 * m50 + 1.0, m50 + m50, m3c, m48);
     ScaleToAngular(angular, ray, 3.0f, broadcast);
@@ -101,54 +97,49 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
 
     SetVector(vd0, m54, m58, m5c, m60);
     SetVector(ve0, cloudColor.r, cloudColor.g, cloudColor.b, m64);
-    float low = m24 * m0c;
-    float f = time * (m0c - low) + low;
+    float minimumFog = m24 * m0c;
+    float fog = time * (m0c - minimumFog) + minimumFog;
     m88 = time;
-    SetVector(vf0, fogColor.r, fogColor.g, fogColor.b, f * f);
-    SetVector(v100, 1.0f - m10, m4c, (float)(m14 * 0.017453279346227646), m18);
+    SetVector(vf0, fogColor.r, fogColor.g, fogColor.b, fog * fog);
+    SetVector(v100, 1.0f - m10, m4c, m14 * 0.017453279346227646, m18);
     SetVector(v110, m78, m80, m1c * m1c, 1.0f - m20);
 
-    if (owner)
+    if (chunkManager)
     {
-        Math::Vector4f &dir = scaled;
+        Math::Vector4f &dir = weighted;
         Math::Vector4f &side = angular;
         Math::Vector4f &up = broadcast;
-        Math::Vector4f &directionInput = up;
-        directionInput.x = -owner->sunlightDirection.x;
-        directionInput.y = -owner->sunlightDirection.y;
-        directionInput.z = -owner->sunlightDirection.z;
-        Vector3::Normalized(&dir, &directionInput);
+        up.x = -chunkManager->sunlightDirection.x;
+        up.y = -chunkManager->sunlightDirection.y;
+        up.z = -chunkManager->sunlightDirection.z;
+        Vector3::Normalized(&dir, &up);
         const Vector3f &z = Vector3f::UnitZ();
-        directionInput.x = z.y * dir.z - z.z * dir.y;
-        directionInput.y = dir.x * z.z - z.x * dir.z;
-        directionInput.z = dir.y * z.x - z.y * dir.x;
-        Vector3::Normalized(&side, &directionInput);
+        up.x = z.y * dir.z - z.z * dir.y;
+        up.y = dir.x * z.z - z.x * dir.z;
+        up.z = dir.y * z.x - z.y * dir.x;
+        Vector3::Normalized(&side, &up);
 
-        Math::Vector4f &cross3 = cross;
-        SetXYZ(cross3, side.z * dir.y - side.y * dir.z, side.x * dir.z - dir.x * side.z,
+        SetXYZ(cross, side.z * dir.y - side.y * dir.z, side.x * dir.z - dir.x * side.z,
                dir.x * side.y - side.x * dir.y);
-        Vector3::Normalized(&up, &cross3);
+        Vector3::Normalized(&up, &cross);
         Math::Matrix4x4f rotation;
         Math::Matrix4x4f::FromAxisAngle(&rotation, &dir.x, m7c);
         Quaternion &orientation = reinterpret_cast<Quaternion &>(result);
         orientation.FromAxisAngle(&dir.x, -m7c);
         Math::Vector4f &normalDir = normal;
-        Math::Vector4f &rotatedSide = cross3;
-        Math::Vector4f &perpendicular = rotated;
+        Math::Vector4f &rotatedSide = cross;
         Vector3::Normalized(&normalDir, &dir);
-        Vector3::Normalized(&rotatedSide, Quaternion::RotateVector(&perpendicular, &orientation, &side));
-        SetXYZ(perpendicular, rotatedSide.z * normalDir.y - rotatedSide.y * normalDir.z,
+        Vector3::Normalized(&rotatedSide, Quaternion::RotateVector(&rotated, &orientation, &side));
+        SetXYZ(rotated, rotatedSide.z * normalDir.y - rotatedSide.y * normalDir.z,
                rotatedSide.x * normalDir.z - normalDir.x * rotatedSide.z,
                normalDir.x * rotatedSide.y - rotatedSide.x * normalDir.y);
 
-        const Math::Vector4f *sunUp = Vector3::Normalized(&normalDir, &perpendicular);
-        const unsigned *xyz = sunUp->v.m128_u32;
-        v160.v.m128_u32[0] = xyz[0];
-        v160.v.m128_u32[1] = xyz[1];
-        static_cast<volatile unsigned &>(v160.v.m128_u32[2]) = xyz[2];
-        v160.w = 1.0f;
+        const Math::Vector4f *sunUp = Vector3::Normalized(&normalDir, &rotated);
+        Math::Point4f &sunDirection = v160;
+        memcpy(&sunDirection, sunUp, sizeof(float) * 3);
+        sunDirection.w = 1.0f;
 
-        const float inverseScale = 1.0f / static_cast<volatile float &>(m74);
+        const float inverseScale = 1.0f / m74;
         SetXYZ(rotated, inverseScale, inverseScale, inverseScale);
         side.v = _mm_mul_ps(side.v, rotated.v);
         SetXYZ(rotated, inverseScale, inverseScale, inverseScale);
@@ -165,11 +156,8 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
     {
         SetVector(v110, 0.0f, 0.0f, 0.0f, 0.0f);
         skyMatrix = *Math::Matrix4x4f::GetIdentity();
-        v160.x = 0;
-        v160.y = 1;
-        v160.z = 0;
-        v160.w = 0;
-        _WriteBarrier();
+        Math::Point4f &sunDirection = v160;
+        SetVector(sunDirection, 0.0f, 1.0f, 0.0f, 0.0f);
         dirty = 0;
     }
 }
@@ -209,9 +197,10 @@ void AtmosphereSky::SetDefaults(int preset)
 
     skyMatrix = *Math::Matrix4x4f::GetIdentity();
     Math::Vector4f up(0.0f, 1.0f, 0.0f);
-    memcpy(&v160, &up, sizeof(float) * 3);
-    v160.w = 1.0f;
-    static_cast<volatile float &>(m74) = 10.0f;
+    Math::Point4f &sunUp = v160;
+    memcpy(&sunUp, &up, sizeof(float) * 3);
+    sunUp.w = 1.0f;
+    m74 = 10.0f;
     m78 = 0.0f;
     m80 = 0.0f;
     m7c = 0.0f;
