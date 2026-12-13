@@ -118,7 +118,7 @@ template <class C> class GFxResourcePtr : public GFxResourceHandle
 
     GFxResourcePtr<C> &operator=(const GFxResourcePtr<C> &other)
     {
-        *((GFxResourceHandle *)this) = (const GFxResourceHandle &)other;
+        GFxResourceHandle::operator=(other);
         return *this;
     }
 
@@ -135,16 +135,16 @@ template <class C> class GFxResourcePtr : public GFxResourceHandle
 
     bool operator==(const GFxResourcePtr<C> &other) const
     {
-        return ((HType == other.HType) && (pResource == other.pResource));
+        return Equals(other);
     }
     bool operator!=(const GFxResourcePtr<C> &other) const
     {
-        return !operator==(other);
+        return !Equals(other);
     }
 
     void SetFromHandle(const GFxResourceHandle &src)
     {
-        *((GFxResourceHandle *)this) = src;
+        GFxResourceHandle::operator=(src);
     }
 };
 
