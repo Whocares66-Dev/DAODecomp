@@ -1,6 +1,4 @@
 #pragma once
-#define DAO_SMARTDATA_ATTRIBUTE_REAL // CGameObject.h: the legacy Attribute
-                                     // steps aside
 #include "SmartData/IAttribute.h"
 #include "Messages/Observable.h"
 #include "ECBase/ECString.h"
@@ -640,8 +638,7 @@ T Attribute<T, L, S, N>::Get() const throw()
 template <class T, template <class> class L, template <class> class S, class N>
 T *Attribute<T, L, S, N>::GetValueAddress()
 {
-    __assume(this != 0);
-    return &static_cast<S<T> *>(this)->value;
+    return &this->value;
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
@@ -776,14 +773,12 @@ bool Attribute<T, L, S, N>::SetFromAttribute(SmartData::IAttribute *other)
 template <class T, template <class> class L, template <class> class S, class N>
 int Attribute<T, L, S, N>::GetMemberCount()
 {
-    __assume(this != 0);
     return L<T>::GetMemberCountPolicy(&this->value);
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
 void *Attribute<T, L, S, N>::CreateMemberIterator()
 {
-    __assume(this != 0);
     return L<T>::CreateMemberIteratorPolicy(&this->value);
 }
 
@@ -796,7 +791,6 @@ Messages::Observable *Attribute<T, L, S, N>::GetObservable()
 
 template <class T, template <class> class L, template <class> class S, class N> void *Attribute<T, L, S, N>::GetOwner()
 {
-    __assume(this != 0);
     return L<T>::GetOwnerPolicy(&this->value);
 }
 
@@ -808,7 +802,6 @@ void Attribute<T, L, S, N>::RefreshData()
 template <class T, template <class> class L, template <class> class S, class N>
 Attribute<T, L, S, N> *Attribute<T, L, S, N>::Set(typename AttributeArg<T>::Type newValue)
 {
-    __assume(this != 0);
     if (this->value != newValue)
     {
         this->value = newValue;
