@@ -4074,7 +4074,7 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
     AddScene(GUIBookback::SceneId, new GUIBookback());
     AddScene(SceneBookFront, new GUIScene(L"BookFront", L"BookFront", 4, 0, 0));
     AddScene(0x3d, new GUIScene(L"PurchasingContent", L"PurchasingContent", 7, 0, 0x20));
-    AddScene(0x3e, new GUICredits());
+    AddScene(GUICredits::SceneId, new GUICredits());
     AddScene(0x3f, new GUIScene(L"NewGame", L"NewGame", 6, 0, 0x20));
 
     fullScreenRing.push_back(0);

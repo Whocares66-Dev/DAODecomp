@@ -3,12 +3,23 @@
 #include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
 #include "GUI/GUIScene.h"
+#include "IGUISystem.h"
 
 namespace GUI
 {
 class GUICredits : public GUI::GUIScene
 {
   public:
+    enum
+    {
+        SceneId = 0x3e
+    };
+
+    static GUICredits *FromSystem(IGUISystem &gui)
+    {
+        return static_cast<GUICredits *>(gui.Scene(SceneId));
+    }
+
     DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x0071F790
     {

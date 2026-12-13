@@ -2635,13 +2635,13 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
                     a = b;
                 }
             }
-            GUI::GUIScene *r = guiSystem->Scene(0x3e);
-            if (r != 0)
+            GUI::GUICredits *scene = GUI::GUICredits::FromSystem(*guiSystem);
+            if (scene != 0)
             {
-                static_cast<GUI::GUICredits *>(r)->credits = a;
+                scene->credits = a;
             }
         }
-        int credits = showCredits ? 62 : -1;
+        int credits = showCredits ? GUI::GUICredits::SceneId : -1;
         GameModePregameData *p = new GameModePregameData(credits, 0);
         gameModeController->SetGameMode(ScriptConst::GM_PREGAME, 0, p);
     }

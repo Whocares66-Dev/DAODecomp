@@ -180,8 +180,7 @@ void GameModePregame::Leave(int nextMode)
 // FUNCTION: 0x0064D050
 bool GameModePregame::HandleMessage(const ShowCreditsMessage &msg)
 {
-    const int creditsSceneId = 0x3e;
-    GUI::GUICredits *scene = static_cast<GUI::GUICredits *>(g_clientExoApp->GetGUISystem()->Scene(creditsSceneId));
+    GUI::GUICredits *scene = GUI::GUICredits::FromSystem(*g_clientExoApp->GetGUISystem());
     if (scene != 0)
     {
         ECBase::ECDynArray<ECBase::ECString> &creditsFiles = memberB8;
@@ -191,7 +190,7 @@ bool GameModePregame::HandleMessage(const ShowCreditsMessage &msg)
             SoundManager *sound = SoundManager::Get();
             sound->music->creditsUseChargenTrack = msg.creditsFileIndex != 0;
             GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->GetGUISystem());
-            gui->ShowAndPushScene(creditsSceneId);
+            gui->ShowAndPushScene(GUI::GUICredits::SceneId);
         }
     }
     return true;
