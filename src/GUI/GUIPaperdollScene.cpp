@@ -183,8 +183,6 @@ typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
-template __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryList::GetNext(DirectoryList::Cursor *cursor);
-
 extern template std::list<ECFileAccess::DirectoryEntry>::size_type std::list<ECFileAccess::DirectoryEntry>::size()
     const;
 
