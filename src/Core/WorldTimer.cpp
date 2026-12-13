@@ -4,6 +4,7 @@
 #include "Gff4/RootedFile.h"
 #include "Clock.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 
 static inline float Wrap(float seconds, float perDay)
 {
@@ -19,22 +20,15 @@ double EC::WorldTimer::Update()
     {
         return 0.0;
     }
-    unsigned __int64 now = Clock::Microseconds();
-    if ((__int64)now >= (__int64)microseconds)
+    const __int64 now = Clock::Microseconds();
+    if (now >= static_cast<__int64>(microseconds))
     {
-        deltaSeconds = (float)((double)(__int64)(now - microseconds) / 1000000.0);
+        const __int64 elapsed = now - microseconds;
+        deltaSeconds = static_cast<float>(elapsed / 1000000.0);
     }
-    float step;
-    if (deltaSeconds < 0.1f)
-    {
-        step = deltaSeconds;
-    }
-    else
-    {
-        step = 0.1f;
-    }
+    const float step = deltaSeconds < 0.1f ? deltaSeconds : 0.1f;
     microseconds = now;
-    float dt = timeScale * step;
+    const float dt = timeScale * step;
     deltaSeconds = dt;
     totalSeconds += dt;
     return totalSeconds;
@@ -48,8 +42,8 @@ float EC::WorldTimer::SinceUpdate()
         return 0.0f;
     }
     unsigned __int64 diff = Clock::Microseconds() - microseconds;
-    double seconds = diff / 1000000.0;
-    return (float)(seconds * timeScale);
+    const double seconds = diff / 1000000.0;
+    return static_cast<float>(seconds * timeScale);
 }
 
 // FUNCTION: 0x00A359E0
@@ -61,7 +55,7 @@ void EC::WorldTimer::SetFrozen(bool value)
         deltaSeconds = 0.0f;
         return;
     }
-    if (frozen == true)
+    if (frozen == 1)
     {
         frozen = false;
         microseconds = Clock::Microseconds();
@@ -75,7 +69,7 @@ void EC::WorldTimer::Advance()
     previousWorldMicroseconds = worldMicroseconds;
     if (fixedStep == 0)
     {
-        worldMicroseconds = (__int64)(GetTotalSeconds() * 1000.0 * 1000.0);
+        worldMicroseconds = static_cast<__int64>(GetTotalSeconds() * 1000.0 * 1000.0);
         return;
     }
     int step = 1000000 / fixedStepRate;
@@ -95,9 +89,9 @@ void EC::WorldTimer::SetWorldTime(int day, int ms, bool update)
     {
         Advance();
     }
-    __int64 q = TotalMicroseconds() / 1000;
-    int days = (int)(q / millisecondsPerDay);
-    int rem = (int)(q % millisecondsPerDay);
+    const __int64 total = TotalMicroseconds() / 1000;
+    const int days = static_cast<int>(total / millisecondsPerDay);
+    const int rem = static_cast<int>(total % millisecondsPerDay);
     dayOffset = day - days;
     millisecondOffset = ms - rem;
     if (frozen)
@@ -118,8 +112,8 @@ void EC::WorldTimer::WorldTime(int *day, int *ms)
         return;
     }
     const __int64 total = now / 1000;
-    int days = (int)(total / millisecondsPerDay);
-    int rem = (int)(total % millisecondsPerDay);
+    const int days = static_cast<int>(total / millisecondsPerDay);
+    const int rem = static_cast<int>(total % millisecondsPerDay);
     int currentDay = dayOffset + days;
     unsigned int elapsed = millisecondOffset + rem;
     const unsigned int dayLength = millisecondsPerDay;
@@ -178,60 +172,41 @@ int EC::WorldTimer::CompareTimes(int day1, int ms1, int day2, int ms2)
 // FUNCTION: 0x00A35C40
 int EC::WorldTimer::DayNumber(unsigned int year, unsigned int month, unsigned int day)
 {
+    // A year has twelve 28-day months. Invalid components fall back to year 1340, month 6 and day 1.
+    const unsigned int daysPerMonth = 28;
+    const unsigned int daysPerYear = 12 * daysPerMonth;
     unsigned int result;
-    if (year <= 0x7d00)
-    {
-        result = year * 0x150;
-    }
+    if (year <= 32000)
+        result = year * daysPerYear;
     else
-    {
-        result = 0x6dec0;
-    }
+        result = 1340 * daysPerYear;
     if (month >= 1 && month <= 12)
-    {
-        month = month - 1;
-        result = result + month * 0x1c;
-    }
+        result += (month - 1) * daysPerMonth;
     else
-    {
-        result += 0x8c;
-    }
-    if (day - 1 <= 27)
-    {
+        result += 5 * daysPerMonth;
+    if (day - 1 <= daysPerMonth - 1)
         result += day - 1;
-    }
-    return (int)result;
+    return result;
 }
 
 // FUNCTION: 0x00A35C90
 int EC::WorldTimer::MillisecondsOfDay(unsigned int hour, unsigned int minute, unsigned int second, int ms)
 {
-    int r;
-    if (hour <= 0x17)
-    {
-        r = minutesPerHour * hour * 60000;
-    }
+    // Out-of-range seconds use 56, the same default as the initial world time.
+    int result;
+    if (hour <= 23)
+        result = minutesPerHour * hour * 60000;
     else
-    {
-        r = minutesPerHour * 23 * 60000;
-    }
-    if (minute <= 0x3b)
-    {
-        r += minute * 60000;
-    }
+        result = minutesPerHour * 23 * 60000;
+    if (minute <= 59)
+        result += minute * 60000;
     else
-    {
-        r += 59 * 60000;
-    }
-    if (second <= 0x3b)
-    {
-        r += second * 1000;
-    }
+        result += 59 * 60000;
+    if (second <= 59)
+        result += second * 1000;
     else
-    {
-        r += 56000;
-    }
-    return r + ms;
+        result += 56 * 1000;
+    return result + ms;
 }
 
 // FUNCTION: 0x00A35CF0
@@ -239,25 +214,25 @@ int EC::WorldTimer::SecondsToDayMilliseconds(float seconds)
 {
     if (seconds < 0.0f)
         return 0;
-    float perDay = (float)secondsPerDay;
+    const float perDay = static_cast<float>(secondsPerDay);
     if (perDay > seconds)
-        return (int)(seconds * 1000.0);
-    return (int)(Wrap(seconds, perDay) * 1000.0);
+        return static_cast<int>(seconds * 1000.0);
+    return static_cast<int>(Wrap(seconds, perDay) * 1000.0);
 }
 
 // FUNCTION: 0x00A35D80
 int EC::WorldTimer::SecondsToDays(float seconds)
 {
-    float spd = (float)secondsPerDay;
-    if (seconds < spd)
+    const float perDay = static_cast<float>(secondsPerDay);
+    if (seconds < perDay)
     {
         return 0;
     }
     float remaining = seconds;
     int count = 0;
-    while (remaining >= spd)
+    while (remaining >= perDay)
     {
-        remaining -= spd;
+        remaining -= perDay;
         ++count;
     }
     return count;
@@ -295,9 +270,8 @@ void EC::WorldTimer::SetMinutesPerHour(unsigned char minutes)
     {
         minutesPerHour = 1;
     }
-    int m = minutesPerHour;
-    secondsPerDay = m * 0x5a0;
-    millisecondsPerDay = m * 0x15f900;
+    secondsPerDay = minutesPerHour * 24 * 60;
+    millisecondsPerDay = minutesPerHour * 24 * 60 * 1000;
 }
 
 // FUNCTION: 0x00A35E80
@@ -309,23 +283,20 @@ void EC::WorldTimer::SetDateTime(int year, int month, int day, int hour, int min
 // FUNCTION: 0x00A35ED0
 int EC::WorldTimer::SubtractTimes(int day1, int ms1, int day2, int ms2, int *outDay, int *outMs)
 {
-    unsigned int mpd;
-    int d;
-    unsigned int m;
     if (CompareTimes(day1, ms1, day2, ms2) == -1)
     {
         return -2;
     }
-    mpd = millisecondsPerDay;
-    d = day1 - day2;
-    m = ms1 - ms2;
-    if (m >= mpd)
+    const unsigned int dayLength = millisecondsPerDay;
+    int day = day1 - day2;
+    unsigned int ms = ms1 - ms2;
+    if (ms >= dayLength)
     {
-        d = d - 1;
-        m = m + mpd;
+        --day;
+        ms += dayLength;
     }
-    *outDay = d;
-    *outMs = m;
+    *outDay = day;
+    *outMs = ms;
     return 0;
 }
 
@@ -335,7 +306,7 @@ EC::WorldTimer::WorldTimer() : EC::ITimer()
     fixedStep = 0;
     SetMinutesPerHour(5);
     previousWorldMicroseconds = worldMicroseconds = microseconds;
-    SetDateTime(0x53c, 6, 1, 0x17, 0x3b, 0x38, 0, 0);
+    SetDateTime(1340, 6, 1, 23, 59, 56, 0, false);
     timeScale = 1.0f;
     frozen = 0;
 }
@@ -367,8 +338,8 @@ int EC::WorldTimer::Load(Gff4::BlockRef *reader)
 int EC::WorldTimer::DefineSaveStruct(Gff4::RootedFile *r)
 {
     Gff4::Template local('TDLW');
-    AddField(local, Gff4::FieldId::SavegameWorldTimerDay, 5);
-    AddField(local, Gff4::FieldId::SavegameWorldTimerTime, 5);
+    AddField(local, Gff4::FieldId::SavegameWorldTimerDay, Gff4::kFieldTypeSint32);
+    AddField(local, Gff4::FieldId::SavegameWorldTimerTime, Gff4::kFieldTypeSint32);
     return r->AddTemplate(&local);
 }
 
