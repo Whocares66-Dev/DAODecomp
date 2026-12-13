@@ -589,67 +589,72 @@ void Renderer::SQProgramBuilderXML2::ParseTrigger(wchar_t *text)
 
 // From src/Rendering/0x00473420_Renderer_SQProgramBuilderXML2_ParseSort.cpp
 // FUNCTION: 0x00473420
-void Renderer::SQProgramBuilderXML2::ParseSort(wchar_t *volatile text)
+void Renderer::SQProgramBuilderXML2::ParseSort(wchar_t *tok)
 {
-    // Read the incoming token before initializing the parser state.
-    wchar_t *tok = text;
-    int state = 0;
-    int material = 0;
-    int type = 0;
+    enum SortState
+    {
+        SkipFirstToken,
+        ReadKey,
+        ReadDirection,
+        Done
+    };
+    enum SortKey
+    {
+        Distance,
+        Material
+    };
+    enum SortOperation
+    {
+        Nearest = 0,
+        Farthest = 1,
+        SortByMaterial = 2
+    };
+
+    SortState state = SkipFirstToken;
+    SortKey key = Distance;
+    SortOperation direction = Nearest;
     if (tok == 0)
-    {
         tok = wcstok(0, L" \t");
-    }
-    while (tok != 0)
+    while (tok && state != Done)
     {
-        if (state == 3)
-            break;
         switch (state)
         {
-        case 0:
-            state = 1;
+        case SkipFirstToken:
+            state = ReadKey;
             break;
-        case 1:
+        case ReadKey:
             if (_wcsicmp(tok, L"distance") == 0)
             {
-                material = 0;
-                state = 2;
+                key = Distance;
+                state = ReadDirection;
             }
             else if (_wcsicmp(tok, L"material") == 0)
             {
-                material = 1;
-                state = 3;
+                key = Material;
+                state = Done;
             }
             break;
-        case 2:
+        case ReadDirection:
             if (_wcsicmp(tok, L"nearest") == 0)
-            {
-                type = 0;
-                state = 3;
-            }
-            else
-            {
-                if (_wcsicmp(tok, L"farthest") == 0)
-                {
-                    type = 1;
-                }
-                state = 3;
-            }
+                direction = Nearest;
+            else if (_wcsicmp(tok, L"farthest") == 0)
+                direction = Farthest;
+            state = Done;
             break;
         }
         tok = wcstok(0, L" \t");
     }
     ISubmissionOperation *op = 0;
-    switch (material)
+    switch (key)
     {
-    case 0:
-        if (type == 0)
-            op = ISubmissionOperation::Create(type);
-        else if (type == 1)
-            op = ISubmissionOperation::Create(type);
+    case Distance:
+        if (direction == Nearest)
+            op = ISubmissionOperation::Create(Nearest);
+        else if (direction == Farthest)
+            op = ISubmissionOperation::Create(Farthest);
         break;
-    case 1:
-        op = ISubmissionOperation::Create(2);
+    case Material:
+        op = ISubmissionOperation::Create(SortByMaterial);
         break;
     }
     if (op == 0)
