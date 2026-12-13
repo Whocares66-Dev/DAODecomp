@@ -68,7 +68,7 @@ void GeodesicSphere::SubdivideTriangle(unsigned int i0, unsigned int i1, unsigne
 // FUNCTION: 0x00A3CD60
 GeodesicSphere::GeodesicSphere(int levels)
 {
-    static float s_goldenRatio = (float)(((float)sqrt(5.0) + 1.0) * 0.5);
+    static float s_goldenRatio = (sqrtf(5.0f) + 1.0) * 0.5;
 
     static Vector3f s_icosahedronVertices[12] = {
         Vector3::Normalized(Vector3f(0, 1, s_goldenRatio)),  Vector3::Normalized(Vector3f(0, 1, -s_goldenRatio)),
@@ -80,18 +80,21 @@ GeodesicSphere::GeodesicSphere(int levels)
     static unsigned int s_icosahedronIndices[60] = {1, 4, 6, 0, 6,  4,  0,  2, 10, 0,  8, 2, 1, 3, 9, 1, 11, 3,  2, 5,
                                                     7, 3, 7, 5, 6,  10, 11, 7, 11, 10, 4, 9, 8, 5, 8, 9, 0,  10, 6, 0,
                                                     4, 8, 1, 6, 11, 1,  9,  4, 3,  11, 7, 3, 5, 9, 2, 7, 10, 2,  8, 5};
-    float scale = (float)pow(4.0, (double)(float)(unsigned int)levels);
-    vertices = new Vector3f[(unsigned int)scale * 10 + 2];
+    const unsigned int subdivisionLevels = levels;
+    const double exponent = static_cast<float>(subdivisionLevels);
+    const float scale = pow(4.0, exponent);
+    const unsigned int subdivisions = static_cast<unsigned int>(scale);
+    vertices = new Vector3f[subdivisions * 10 + 2];
     memcpy(vertices, s_icosahedronVertices, sizeof(s_icosahedronVertices));
-    count = 12;
+    count = _countof(s_icosahedronVertices);
 
     {
-        ECBase::ECDynArray<unsigned int> indices(s_icosahedronIndices, 60);
+        ECBase::ECDynArray<unsigned int> indices(s_icosahedronIndices, _countof(s_icosahedronIndices));
         ECBase::ECDynArray<unsigned int> next(0);
         next.ReserveIfAboveSize(indices.size() * 4);
         ECBase::ECDynArray<unsigned int> *src = &indices;
         ECBase::ECDynArray<unsigned int> *dst = &next;
-        for (unsigned level = 0; level < static_cast<unsigned>(levels); ++level)
+        for (unsigned level = 0; level < subdivisionLevels; ++level)
         {
             unsigned int n = src->size();
             for (unsigned i = 0; i < n; i += 3)
