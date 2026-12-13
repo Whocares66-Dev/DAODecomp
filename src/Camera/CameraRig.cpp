@@ -760,10 +760,8 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
     }
     if (fabs(wantedDistance - pullIn) > Math::EPSILON && pullIn < wantedDistance)
     {
-        volatile float step = s_pullInRate * dt;
-        double nextDistance = pullIn + step;
-        float limitedDistance = (nextDistance < wantedDistance) ? nextDistance : wantedDistance;
-        pullIn = limitedDistance;
+        const float step = s_pullInRate * dt;
+        pullIn = min(pullIn + step, wantedDistance);
 
         const float factor = pullIn;
         offset.x = factor * direction.x;
