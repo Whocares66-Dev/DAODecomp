@@ -12,15 +12,6 @@ namespace GUI
 class CharGenMorphConfig
 {
   public:
-    // One row of a keyword table LookupKeyword searches: a keyword (null ends
-    // nothing; a null keyword never matches) and the value returned for it. 8
-    // bytes a row (0x007FFD70 indexes rows by *8 and reads the value at +4).
-    struct KeywordEntry
-    {
-        const wchar_t *keyword;
-        int value;
-    };
-
     CharGenMorphConfig();                            // 0x00802CD0
     ~CharGenMorphConfig();                           // 0x007FFC10
     static CharGenMorphConfig *__cdecl Get();        // 0x008042D0
@@ -32,7 +23,6 @@ class CharGenMorphConfig
                                              const wchar_t **atts); // 0x00802260
     static void __cdecl EndElementCallback(void *userData,
                                            const wchar_t *name); // 0x007FFA60
-    // 0x007FFD70 LookupKeyword is file-local static in CharGenMorphConfigElements.cpp.
 
     ECBase::ECDynArray<unsigned int> ptrs0;               // +0x00
     ECBase::ECDynArray<ECBase::ECString> headPresets[6];  // +0x10
