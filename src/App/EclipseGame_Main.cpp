@@ -320,7 +320,8 @@ bool CopyFile(const ECBase::ECString &source, const ECBase::ECString &destinatio
 template __declspec(noinline) std::pair<std::list<Graphics::ISceneInstance *>::iterator, bool>::pair();
 template __declspec(noinline) void std::list<Graphics::ISceneInstance *>::push_back(Graphics::ISceneInstance *const &);
 
-static inline void AddNamedSource(const ECBase::ECString &name, unsigned key, int priority, void *skip, int flags)
+static inline void AddNamedSource(const ECBase::ECString &name, unsigned key, int priority,
+                                  ECBase::ECDynArray<ECBase::ECString> *skip, int flags)
 {
     ECResMan::Manager()->AddSource(&name, key, priority, skip, 0, flags, 0);
 }
@@ -1621,7 +1622,7 @@ bool __fastcall ECResMan::SetUpSources(EclipseGame *game)
     ECResMan::Manager()->RegisterSourceMaker(3, ErfSource::Create);
     ECResMan::Manager()->RegisterSourceMaker(1, DirectorySource::CreateTree);
     ECResMan::Manager()->RegisterSourceMaker(2, RIMSource::Create);
-    void *skip = &g_resourceSourceSkipNames;
+    ECBase::ECDynArray<ECBase::ECString> *skip = &g_resourceSourceSkipNames;
     AddNamedSource(L"AUDIO_SOUND:", 1, 0x186a8, skip, 0);
     AddNamedSource(L"AUDIO_VO:", 1, 0x186a6, skip, 0);
     AddNamedSource(L"DATA:", 1, 0x186a5, skip, 0);
