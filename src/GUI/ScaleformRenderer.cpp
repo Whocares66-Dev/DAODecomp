@@ -637,40 +637,33 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
 {
     GTextureD3D9Impl *tex = const_cast<GTextureD3D9Impl *>(static_cast<const GTextureD3D9Impl *>(texture));
     if (bitmaps != 0 && tex != 0 &&
-        ((tex->d3dTexture != 0 && (tex->d3dTexture)->HasDeviceTexture()) || tex->CallRecreate()))
+        ((tex->d3dTexture != 0 && tex->d3dTexture->HasDeviceTexture()) || tex->CallRecreate()))
     {
         ApplyBlendMode(blendMode);
         ApplySampleMode(0, 1);
         driver->SetRenderState(0xb, 1);
-        int fmt = tex->GetFormat();
-        if (fmt == 5)
-            goto four;
-        if (fmt == 14)
-            goto four;
-        if (fmt == 37)
-            goto four;
-        if (blendMode == 3 || blendMode == 6)
-            goto six;
-        SetPixelShader(5);
-        goto end;
-    six:
-        SetPixelShader(6);
-        goto end;
-    four:
-        SetPixelShader(4);
-    end:;
+
+        const int format = tex->GetFormat();
+        const bool useTextShader = format == 5 || format == 14 || format == 37;
+        if (useTextShader)
+            SetPixelShader(4);
+        else if (blendMode == Blend_Multiply || blendMode == Blend_Darken)
+            SetPixelShader(6);
+        else
+            SetPixelShader(5);
+
         ApplyCxform(&cxform);
         driver->SetTexture(tex->d3dTexture, 0);
-        int idx = currentPixelShader;
-        D3DDriver::ShaderParameter *v = pixelShaders[idx].texture0;
-        if (v != 0)
+        const int pixelIndex = currentPixelShader;
+        D3DDriver::ShaderParameter *atlasParameter = pixelShaders[pixelIndex].texture0;
+        if (atlasParameter)
         {
-            float r[4];
-            r[0] = tex->uvLeft;
-            r[1] = tex->uvTop;
-            r[2] = tex->uvRight;
-            r[3] = tex->uvBottom;
-            driver->SetShaderParameterData(pixelShaders[idx].shader, v, r, 0x10);
+            float bounds[4];
+            bounds[0] = tex->uvLeft;
+            bounds[1] = tex->uvTop;
+            bounds[2] = tex->uvRight;
+            bounds[3] = tex->uvBottom;
+            driver->SetShaderParameterData(pixelShaders[pixelIndex].shader, atlasParameter, bounds, sizeof(bounds));
         }
         driver->SetSamplerState(0, 0, 2);
         driver->SetSamplerState(0, 1, 2);
