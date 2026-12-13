@@ -10598,8 +10598,11 @@ void Fesl::TheaterService::FUN_0042D670(TxnPacket *msg, __int64 uid, int type)
 
 static inline void FormatInternalAddress(char *buffer, unsigned address)
 {
-    sprintf(buffer, "%hu.%hu.%hu.%hu", address >> 24, static_cast<unsigned char>(address >> 16),
-            static_cast<unsigned char>(address >> 8), static_cast<unsigned char>(address));
+    const unsigned char first = address >> 24;
+    const unsigned char second = (address >> 16) & 0xff;
+    const unsigned char third = (address >> 8) & 0xff;
+    const unsigned char fourth = address & 0xff;
+    sprintf(buffer, "%hu.%hu.%hu.%hu", first, second, third, fourth);
 }
 
 // Builds game session fields in a FESL object.
