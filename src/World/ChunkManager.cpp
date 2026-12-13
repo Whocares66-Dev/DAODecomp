@@ -207,24 +207,14 @@ float EC::ChunkManager::DistanceXY(const Math::Vector4f *pos, IRoomLayout *chunk
 // FUNCTION: 0x005C84D0
 int IAreaLayout::CountPendingRooms()
 {
-    int count = 0;
-    int index = 0;
-    int n = GetRoomCount();
-    if (n > 0)
+    int pending = 0;
+    for (int i = 0; i < GetRoomCount(); ++i)
     {
-        do
-        {
-            IRoomLayout *room = GetRoomAtIndex(index);
-            if (room != 0)
-            {
-                if (room->IsLoadPending())
-                    count = count + 1;
-            }
-            index = index + 1;
-            n = GetRoomCount();
-        } while (index < n);
+        IRoomLayout *room = GetRoomAtIndex(i);
+        if (room && room->IsLoadPending())
+            ++pending;
     }
-    return count;
+    return pending;
 }
 
 // FUNCTION: 0x005C8520
@@ -515,38 +505,31 @@ void EC::ChunkManager::LoadExteriorChunks()
         delete listener4E4;
     }
     listener4E4 = 0;
-    int iVar2 = ia4;
-    int iStack_4 = ia0;
-    if (iVar2 > 0 && iStack_4 > 0)
+    const int columns = ia4;
+    const int rows = ia0;
+    if (columns <= 0 || rows <= 0)
+        return;
+    rooms.Resize(rows * columns);
+    for (int y = 0; y < rows; ++y)
     {
-        rooms.Resize(iStack_4 * iVar2);
-        if (iStack_4 > 0)
+        for (int x = 0; x < columns; ++x)
         {
-            for (int y = 0; y < iStack_4; ++y)
+            const unsigned int key = y * columns + x;
+            const int roomId = GetRoomIdOfCell(key);
+            if (roomId < 0)
+                continue;
+            const ECBase::ECString &name = GetRoomName(roomId);
+            CExteriorChunk *chunk = NewExteriorChunk(roomId, key, name);
+            if (!chunk)
+                break;
+            chunk->BuildVisibilityMasks(0);
+            chunk->LoadTiles(this);
+            if (chunk->loadState != 3)
+                rooms[key] = chunk;
+            else
             {
-                for (int iStack_c = 0; iStack_c < iVar2; ++iStack_c)
-                {
-                    unsigned int key = y * iVar2 + iStack_c;
-                    int roomId = GetRoomIdOfCell(key);
-                    if (roomId >= 0)
-                    {
-                        const ECBase::ECString &name = GetRoomName(roomId);
-                        EC::CExteriorChunk *ch = NewExteriorChunk(roomId, key, name);
-                        if (ch == 0)
-                            break;
-                        ch->BuildVisibilityMasks(0);
-                        ch->LoadTiles(this);
-                        if (ch->loadState != 3)
-                        {
-                            rooms[key] = ch;
-                        }
-                        else
-                        {
-                            delete ch;
-                            rooms[key] = 0;
-                        }
-                    }
-                }
+                delete chunk;
+                rooms[key] = 0;
             }
         }
     }
