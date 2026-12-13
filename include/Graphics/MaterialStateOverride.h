@@ -11,7 +11,7 @@ class MaterialStateOverride
   public:
     int mode;
     ECBase::ECDynArray<DeviceStatePair> states;
-    void *builtForTechnique;
+    MaterialSemantic *builtForSemantic;
     MaterialObjectInstance *instance;
     unsigned char dirty;
     unsigned char hasOpacityOverride, pad2, pad3;
@@ -28,10 +28,6 @@ class MaterialStateOverride
     void ClearStates();
     void Reset(int);
     MaterialStateOverride();
-    unsigned int StatesSize() const
-    {
-        return (unsigned int)states.size();
-    }
     void Rebuild();
     void Apply();
 };

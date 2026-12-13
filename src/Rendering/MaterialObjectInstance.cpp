@@ -746,7 +746,7 @@ void Graphics::MaterialStateOverride::AddState(int state, int value)
     p.first = state;
     p.second = value;
     states.push_back(p);
-    builtForTechnique = 0;
+    builtForSemantic = 0;
 }
 
 // From src/Rendering/0x004F43C0_Graphics_MaterialStateOverride_SetOpacity.cpp
@@ -772,7 +772,7 @@ void Graphics::MaterialStateOverride::SetOpacity(float opacity)
 void Graphics::MaterialStateOverride::ClearStates()
 {
     states.Clear(false);
-    builtForTechnique = 0;
+    builtForSemantic = 0;
 }
 
 // From src/Rendering/0x004F44C0_Graphics_MaterialStateOverride_Reset.cpp
@@ -987,7 +987,7 @@ void Graphics::MaterialObjectInstance::RemoveTextureParameter(const ECBase::ECSt
 // src/Rendering/0x004F4D20_Graphics_MaterialStateOverride_MaterialStateOverride.cpp
 // FUNCTION: 0x004F4D20
 Graphics::MaterialStateOverride::MaterialStateOverride()
-    : mode(6), states(0), builtForTechnique(0), instance(0), dirty(0), hasOpacityOverride(0), passBindings(0)
+    : mode(6), states(0), builtForSemantic(0), instance(0), dirty(0), hasOpacityOverride(0), passBindings(0)
 {
     opacityValue = 0;
 }
@@ -1065,10 +1065,10 @@ Graphics::MaterialObjectInstance::~MaterialObjectInstance()
 // FUNCTION: 0x004F53F0
 void Graphics::MaterialStateOverride::Rebuild()
 {
-    if (instance && StatesSize())
+    if (instance && states.size())
     {
         MaterialSemantic *sem = instance->GetSemantic();
-        builtForTechnique = sem;
+        builtForSemantic = sem;
         if (sem)
         {
             MaterialTechnique *tech = sem->GetTechnique();
@@ -1112,10 +1112,10 @@ void Graphics::MaterialStateOverride::Apply()
 {
     if (instance != 0 && dirty != 0)
     {
-        if (builtForTechnique != instance->GetSemantic())
+        if (builtForSemantic != instance->GetSemantic())
         {
             Rebuild();
-            if (builtForTechnique == 0)
+            if (builtForSemantic == 0)
             {
                 return;
             }
