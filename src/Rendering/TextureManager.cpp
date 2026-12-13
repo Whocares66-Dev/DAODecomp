@@ -271,24 +271,24 @@ void TexManager::TextureManager::Shutdown()
 // FUNCTION: 0x008450A0
 int TexManager::TextureManager::GetImageFormat(const ECBase::ECString *wpath)
 {
-    const ECBase::ECString *s = wpath;
     int result = 4;
-    if ((int)s->size() > 4)
+    const int length = static_cast<int>(wpath->size());
+    if (length > 4)
     {
-        ECBase::ECString ext = s->CheckedSubstring(s->size() - 4, 0xffffffff);
-        if (ext.operator==(g_imageExtensionDds))
+        ECBase::ECString ext = wpath->CheckedSubstring(length - 4, ECBase::ECString::npos);
+        if (ext == g_imageExtensionDds)
         {
             result = 0;
         }
-        else if (ext.operator==(g_imageExtensionTga))
+        else if (ext == g_imageExtensionTga)
         {
             result = 1;
         }
-        else if (ext.operator==(g_imageExtensionPng))
+        else if (ext == g_imageExtensionPng)
         {
             result = 2;
         }
-        else if (ext.operator==(g_imageExtensionJpg))
+        else if (ext == g_imageExtensionJpg)
         {
             result = 3;
         }
@@ -410,27 +410,27 @@ SSP TexManager::TextureManager::FindCachedTexture(const ECBase::ECString &name)
 // From src/Rendering/0x008456D0_TexManager_MakeTextureHandle.cpp
 // FUNCTION: 0x008456D0
 SSP TexManager::TextureManager::MakeTextureHandle(const void *ddsData, unsigned int size, TexturePtr *existingHandle,
-                                                  int flag)
+                                                  int pool)
 {
     Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    const DDSFileHeader *header = static_cast<const DDSFileHeader *>(ddsData);
     if (existingHandle == 0)
     {
         SSP local(0);
-        Graphics::TextureInternal *r = MakeTexture(static_cast<const DDSFileHeader *>(ddsData), size, device, flag);
-        if (r != 0)
+        Graphics::TextureInternal *native = MakeTexture(header, size, device, pool);
+        if (native != 0)
         {
-            Graphics::Texture *target = new Graphics::Texture();
-            local = target;
-            local.Get()->SetNativeTexture(r);
+            local = new Graphics::Texture();
+            local.Get()->SetNativeTexture(native);
         }
         return local;
     }
     else
     {
         existingHandle->Get()->ReleaseNative();
-        Graphics::TextureInternal *r = MakeTexture(static_cast<const DDSFileHeader *>(ddsData), size, device, flag);
-        existingHandle->Get()->SetNativeTexture(r);
-        if (r == 0)
+        Graphics::TextureInternal *native = MakeTexture(header, size, device, pool);
+        existingHandle->Get()->SetNativeTexture(native);
+        if (native == 0)
         {
             *existingHandle = 0;
         }
@@ -964,7 +964,7 @@ TexManager::TextureManager::TextureManager()
     RECT rect = {0, 0, 1, 1};
     Graphics::LockedRect locked;
     static_cast<Graphics::Texture2D *>(submitResource)->LockLevel(0, &rect, &locked, 0);
-    *static_cast<int *>(locked.pBits) = 0;
+    memset(locked.pBits, 0, sizeof(D3DCOLOR));
     static_cast<Graphics::Texture2D *>(submitResource)->UnlockLevel(0);
 }
 
@@ -1049,16 +1049,16 @@ int TexManager::GetTextureHeight(const ECBase::ECString &name)
 bool TexManager::DDSResourceHelper::LoadResource(unsigned char *ddsBytes, unsigned size, Resource *resource,
                                                  void **outObject, unsigned *outObjectSize)
 {
-    unsigned char bl = g_graphics->f_c8;
-    TexManager::TextureManager::TexturePtr *h = new TexManager::TextureManager::TexturePtr(0);
-    *h = TexManager::TextureManager::Get()->MakeTextureHandle(ddsBytes, size, 0, bl == 0);
-    if (h->target != 0)
+    const unsigned char poolFlag = g_graphics->f_c8;
+    TextureManager::TexturePtr *handle = new TextureManager::TexturePtr(0);
+    *handle = TextureManager::Get()->MakeTextureHandle(ddsBytes, size, 0, poolFlag == 0);
+    if (handle->target != 0)
     {
-        *outObject = h;
-        *outObjectSize = 8;
+        *outObject = handle;
+        *outObjectSize = sizeof(*handle);
         return true;
     }
-    delete h;
+    delete handle;
     return false;
 }
 
