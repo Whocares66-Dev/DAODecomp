@@ -172,9 +172,23 @@ namespace Animation
 // The low bits identify the omitted quaternion component. Its reconstructed value is at index zero.
 extern const int g_rotationOrder[4][4] = {{0, 1, 2, 3}, {1, 0, 2, 3}, {1, 2, 0, 3}, {1, 2, 3, 0}};
 
-static __forceinline void FinishRotation(Quaternion &out, float (&component)[4], unsigned index, float remaining)
+static inline float ComponentMax(unsigned bits)
 {
-    component[0] = remaining <= 0.0f ? 0.0f : remaining * InverseRoot(remaining);
+    return static_cast<float>((1u << bits) - 1);
+}
+
+static inline float RotationScale(double maxComponent)
+{
+    return static_cast<float>(2.0 / (sqrt(2.0) * maxComponent));
+}
+
+static inline float MissingComponent(float remaining)
+{
+    return remaining <= 0.0f ? 0.0f : remaining * InverseRoot(remaining);
+}
+
+static inline void FinishRotation(Quaternion &out, const float (&component)[4], unsigned index)
+{
     out.x = component[g_rotationOrder[index][0]];
     out.y = component[g_rotationOrder[index][1]];
     out.z = component[g_rotationOrder[index][2]];
@@ -184,61 +198,26 @@ static __forceinline void FinishRotation(Quaternion &out, float (&component)[4],
 // FUNCTION: 0x00811370
 void __cdecl DecodeRotation32(unsigned int packed, Quaternion &out)
 {
-    static unsigned int s_guard;
-    static float s_max;
-    static float s_scale;
-    static float s_center;
-    static const float s_componentRange = 1023.0f;
-
-    unsigned int g = s_guard;
-    if ((g & 1) == 0)
-    {
-        s_max = s_componentRange;
-        g |= 1;
-        s_guard = g;
-    }
-    if ((g & 2) == 0)
-    {
-        g |= 2;
-        s_guard = g;
-        s_scale = static_cast<float>(2.0 / (sqrt(2.0) * s_max));
-    }
-    if ((g & 4) == 0)
-    {
-        s_guard = g | 4;
-        s_center = static_cast<float>(s_max * 0.5);
-    }
+    static const float s_max = ComponentMax(10);
+    static const float s_scale = RotationScale(s_max);
+    static const float s_center = s_max * 0.5f;
 
     const unsigned index = packed & 3;
     float component[4];
     component[1] = s_scale * ((packed >> 22) - s_center);
     component[2] = (((packed >> 12) & 0x3ff) - s_center) * s_scale;
     component[3] = (((packed >> 2) & 0x3ff) - s_center) * s_scale;
-    float v = 1.0f - (component[2] * component[2] + component[1] * component[1] + component[3] * component[3]);
-    FinishRotation(out, component, index, v);
+    const float remaining =
+        1.0f - (component[2] * component[2] + component[1] * component[1] + component[3] * component[3]);
+    component[0] = MissingComponent(remaining);
+    FinishRotation(out, component, index);
 }
 
 // FUNCTION: 0x00811500
 void DecodeRotation48(const unsigned short *packed, Quaternion &out)
 {
-    static unsigned s_guard;
-    static float s_scale;
-    static float s_center;
-    static const float s_componentCenter = 32767.5f;
-
-    unsigned flags = s_guard;
-    if ((flags & 1) == 0)
-    {
-        flags |= 1;
-        s_guard = flags;
-        s_scale = static_cast<float>(2.0 / (sqrt(2.0) * 65535.0));
-    }
-    if ((flags & 2) == 0)
-    {
-        flags |= 2;
-        s_center = s_componentCenter;
-        s_guard = flags;
-    }
+    static const float s_scale = RotationScale(ComponentMax(16));
+    static const float s_center = ComponentMax(16) * 0.5f;
 
     float component[4];
     const int p1 = packed[1];
@@ -248,59 +227,32 @@ void DecodeRotation48(const unsigned short *packed, Quaternion &out)
     component[2] = ((p1 & 0xfffe) - s_center) * s_scale;
     component[3] = packed[2];
     component[3] = (component[3] - s_center) * s_scale;
-    float x = 1.0f - ((component[1] * component[1] + component[2] * component[2]) + component[3] * component[3]);
-    FinishRotation(out, component, index, x);
+    const float remaining =
+        1.0f - (component[1] * component[1] + component[2] * component[2] + component[3] * component[3]);
+    component[0] = MissingComponent(remaining);
+    FinishRotation(out, component, index);
 }
 
 // FUNCTION: 0x00811660
 void DecodeRotation64(unsigned __int64 packed, Quaternion &out)
 {
-    static unsigned int s_guard;
-    static float s_max20;
-    static float s_max21;
-    static float s_scale20;
-    static float s_center20;
-    static float s_scale21;
-    static float s_center21;
+    static const float s_max20 = ComponentMax(20);
+    static const float s_max21 = ComponentMax(21);
+    static const float s_scale20 = RotationScale(s_max20);
+    static const float s_center20 = s_max20 * 0.5f;
+    static const float s_scale21 = RotationScale(s_max21);
+    static const float s_center21 = s_max21 * 0.5f;
+
     float component[4];
-
-    if (!(s_guard & 1))
-    {
-        s_guard |= 1;
-        s_max20 = 1048575.0f;
-    }
-    if (!(s_guard & 2))
-    {
-        s_guard |= 2;
-        s_max21 = 2097151.0f;
-    }
-    if (!(s_guard & 4))
-    {
-        s_guard |= 4;
-        s_scale20 = static_cast<float>(2.0 / (sqrt(2.0) * s_max20));
-    }
-    if (!(s_guard & 8))
-    {
-        s_guard |= 8;
-        s_center20 = static_cast<float>(s_max20 * 0.5);
-    }
-    if (!(s_guard & 0x10))
-    {
-        s_guard |= 0x10;
-        s_scale21 = static_cast<float>(2.0 / (sqrt(2.0) * s_max21));
-    }
-    if (!(s_guard & 0x20))
-    {
-        s_guard |= 0x20;
-        s_center21 = static_cast<float>(s_max21 * 0.5);
-    }
-
+    // The 21-, 21- and 20-bit fields and their half-integer offsets are all exact in a float.
     const unsigned index = static_cast<unsigned>(packed & 3);
-    component[1] = static_cast<float>(s_scale21 * (static_cast<double>(packed >> 43) - s_center21));
-    component[2] = static_cast<float>((static_cast<double>((packed >> 22) & 0x1fffff) - s_center21) * s_scale21);
-    component[3] = static_cast<float>((static_cast<double>((packed >> 2) & 0xfffff) - s_center20) * s_scale20);
-    float t = 1.0f - (component[1] * component[1] + component[2] * component[2] + component[3] * component[3]);
-    FinishRotation(out, component, index, t);
+    component[1] = s_scale21 * ((packed >> 43) - s_center21);
+    component[2] = (((packed >> 22) & 0x1fffff) - s_center21) * s_scale21;
+    component[3] = (((packed >> 2) & 0xfffff) - s_center20) * s_scale20;
+    const float remaining =
+        1.0f - (component[1] * component[1] + component[2] * component[2] + component[3] * component[3]);
+    component[0] = MissingComponent(remaining);
+    FinishRotation(out, component, index);
 }
 
 } // namespace Animation
