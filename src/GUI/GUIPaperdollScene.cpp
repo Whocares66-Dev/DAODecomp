@@ -33,6 +33,7 @@
 #include "Gff4/FieldIds.h"
 #include "Gff4/FlatListRef.h"
 #include "Gff4/FlatRef.h"
+#include "Gff4/ReadList.h"
 #include "Gff4/TemplateView.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
@@ -1295,26 +1296,6 @@ inline unsigned char ReadByteById(Gff4::StructReader &reader, unsigned int id)
     return reader.ReadByte(field, &fallback);
 }
 
-__forceinline Gff4::ListReader ReadListById(Gff4::StructReader &reader, unsigned id)
-{
-    Gff4::Field *field = FindField(reader, id);
-    if (field)
-    {
-        int fieldOffset = field->offset;
-        int offset;
-        memcpy(&offset, reader.dataPtr + fieldOffset, sizeof(offset));
-        if (offset != -1)
-        {
-            unsigned type = field->typeWord & 0xffff;
-            Gff4::FileHeader *image = reader.image;
-            unsigned size = reader.imageSize;
-            char *address = image->Data() + offset;
-            return Gff4::ListReader(address, image, size, type);
-        }
-    }
-    return Gff4::ListReader(0, 0, 0, ~0u);
-}
-
 // Adds each value of a list of scalars to the attribute's array, once.
 template <class T, class Read>
 static __forceinline void ReadUniqueValues(
@@ -1860,7 +1841,7 @@ void GUI::GUIPaperdoll::ReadCharFile(ECBase::ECString *fileName, CharData *out)
     out->a88.Set(ReadDwordById(character, Gff4::FieldId::CharBack, 0));
     out->a98.Set(character.ReadWStringById(Gff4::FieldId::CharName, ECBase::ECString()));
 
-    Gff4::ListReader attributes = ReadListById(character, Gff4::FieldId::CharAttributes);
+    Gff4::ListReader attributes = Gff4::ReadListField(character, FindField(character, Gff4::FieldId::CharAttributes));
     if (attributes.base)
     {
         ECBase::ECDynArray<SmartData::Attribute<unsigned int> > *ids = out->aC0.GetValueAddress();
