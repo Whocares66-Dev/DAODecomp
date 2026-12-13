@@ -623,9 +623,10 @@ ScriptVariable *ScriptVariableTable::CreateVariable(const ScriptVariableKey *nam
 // FUNCTION: 0x00703BF0
 ScriptVariable *ScriptVariableTable::FindOrCreateVariable(const ScriptVariableKey *name, int type, int create)
 {
-    const unsigned char variableType = static_cast<unsigned char>(type);
+    const unsigned char variableType = type;
+    const unsigned char createIfMissing = create;
     ScriptVariable *found = FindVariable(name, variableType);
-    if (found == 0 && static_cast<char>(create) != 0)
+    if (found == 0 && createIfMissing != 0)
     {
         return CreateVariable(name, variableType);
     }
@@ -954,6 +955,8 @@ void ScriptVariableTable::DefineSaveStruct(Gff4::Template *builder, Gff4::Rooted
     AddField(*builder, Gff4::FieldId::ScriptVarTable, 0xa000ffff);
 }
 
+typedef std::pair<unsigned int, unsigned int> IndexPair;
+
 // From src/Scripting/0x00704BA0_ScriptVariableTable_WriteToSaveFixedList.cpp
 // FUNCTION: 0x00704BA0
 void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
@@ -969,7 +972,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
             elem.block = 0;
             elem.blockOffset = 0;
             elem.offset = 0;
-            ECBase::ECDynArray<std::pair<unsigned int, unsigned int> > missing(0);
+            ECBase::ECDynArray<IndexPair> missing(0);
             unsigned int slot = 0;
             ECBase::ECDynArray<ScriptVariable> *cell = byType;
             do
@@ -1004,12 +1007,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                                     }
                                 }
                             }
-                            {
-                                std::pair<unsigned int, unsigned int> p;
-                                p.first = slot;
-                                p.second = idx;
-                                missing.push_back(p);
-                            }
+                            missing.push_back(IndexPair(slot, idx));
                         }
                     nextVariable:
                         ++idx;
@@ -1025,7 +1023,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                 list.ResizeList(base + extra);
                 for (unsigned int i = 0; i < extra; ++i)
                 {
-                    std::pair<unsigned int, unsigned int> p = missing[i];
+                    IndexPair p = missing[i];
                     key = GetScriptVariable(byType[p.first], p.second);
                     Gff4::BlockRef tmp;
                     elem = *list.GetStructListElement(&tmp, base + i);
@@ -1239,8 +1237,6 @@ void ScriptVariableTable::CopyFrom(ScriptVariableTable *source)
     }
 }
 
-typedef std::pair<unsigned int, unsigned int> IndexPair;
-
 // FUNCTION: 0x00705A70
 void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
 {
@@ -1275,9 +1271,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                                 {
                                     Gff4::BlockRef resolved;
                                     const Gff4::BlockRef *__restrict source = generic.ResolveStruct(&resolved);
-                                    element.block = source->block;
-                                    element.blockOffset = source->blockOffset;
-                                    element.offset = source->offset;
+                                    element = *source;
                                 }
                                 unsigned int fallback;
                                 if (element.block &&
@@ -1291,8 +1285,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                                 }
                             }
                         }
-                        __declspec(align(8)) IndexPair p(slot, idx);
-                        missing.push_back(p);
+                        missing.push_back(IndexPair(slot, idx));
                     }
                 nextVariable:
                     ++idx;
@@ -1307,16 +1300,14 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
             list.ResizeList(extra + base);
             for (unsigned int i = 0; i < extra; ++i)
             {
-                __declspec(align(8)) IndexPair p = missing[i];
+                IndexPair p = missing[i];
                 variable = byType[p.first][p.second];
                 Gff4::GenericBlockRef generic = list.GetGenericListElement(i + base);
                 generic.NewStructBlock(GetSaveLabelForType(variable.type));
                 {
                     Gff4::BlockRef resolved;
                     const Gff4::BlockRef *__restrict source = generic.ResolveStruct(&resolved);
-                    element.block = source->block;
-                    element.blockOffset = source->blockOffset;
-                    element.offset = source->offset;
+                    element = *source;
                 }
                 element.SetStringById(Gff4::FieldId::ScriptVarTableName, &variable.id.GetName());
                 WriteValueField(&variable, &element);
@@ -1347,9 +1338,8 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
         unsigned int count = list.GetListCount();
         for (unsigned int i = 0; i < count; ++i)
         {
-            Gff4::BlockRef resolved;
-            list.GetGenericListElement(i).ResolveStruct(&resolved);
-            Gff4::BlockRef &element = resolved;
+            Gff4::BlockRef element;
+            list.GetGenericListElement(i).ResolveStruct(&element);
 
             name = element.GetStringById(Gff4::FieldId::ScriptVarTableName, Gff4::ZeroWordDefault<ECBase::ECString>());
             unsigned char type = GetTypeForSaveLabel(element.GetStructLabel());
@@ -1366,8 +1356,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
                 union {
                     unsigned int u;
                     float f;
-                } fallback;
-                fallback.u = 0;
+                } fallback = {0};
                 fallback.f = element.GetFloat(Gff4::FieldId::ScriptVarTableValue, fallback.f);
                 ForScript_SetLocalFloat(&key, fallback.f, create, flag);
                 break;
