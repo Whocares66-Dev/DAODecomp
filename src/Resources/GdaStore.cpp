@@ -17,7 +17,12 @@ extern ECBase::ECString g_emptyString;
 
 typedef Map<unsigned int, C2DASource *> TableMap;
 
+// The indexed table reset expands one level of _Erase. CRules.cpp emits the normal range erase.
 typedef Map<unsigned int, M2DA *>::Tree IndexedTableTree;
+extern template IndexedTableTree::iterator IndexedTableTree::_Mybase::erase(IndexedTableTree::iterator,
+                                                                            IndexedTableTree::iterator);
+template __forceinline void IndexedTableTree::_Mybase::clear();
+template __forceinline void IndexedTableTree::_Mybase::_Erase(_Nodeptr);
 
 template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 
@@ -26,28 +31,6 @@ typedef TwoDimArrayCache::Entry *EntryPtr;
 template __declspec(noinline) std::pair<std::list<EntryPtr>::iterator, bool>::pair();
 template __declspec(noinline) void std::list<EntryPtr>::push_back(const EntryPtr &value);
 template __declspec(noinline) std::list<EntryPtr>::size_type std::list<EntryPtr>::size() const;
-
-// VC8 inlined one level of _Erase inside GdaStore::DeleteIndexedTables while keeping _Tree::erase(first, last)
-// at 201B (calling _Erase out of line).
-struct IndexedTableTreeAccess : IndexedTableTree
-{
-    __forceinline void ClearOneLevel()
-    {
-        _Nodeptr root = _Root();
-        for (_Nodeptr next = root; !_Isnil(next); root = next)
-        {
-            _Nodeptr right = _Right(next);
-            __pragma(inline_depth(0)) _Erase(right);
-            __pragma(inline_depth(255)) next = _Left(next);
-            this->_Alnod.destroy(root);
-            this->_Alnod.deallocate(root, 1);
-        }
-        _Root() = _Myhead;
-        _Mysize = 0;
-        _Lmost() = _Myhead;
-        _Rmost() = _Myhead;
-    }
-};
 
 // FUNCTION: 0x004DF4F0
 bool GdaStore::GetRowId(int row, int *value)
@@ -121,7 +104,7 @@ void GdaStore::DeleteIndexedTables()
             ++i;
         } while (i < tableSlotCount);
     }
-    static_cast<IndexedTableTreeAccess &>(nameMap.entries).ClearOneLevel();
+    nameMap.entries.clear();
 }
 
 // FUNCTION: 0x004DFA60

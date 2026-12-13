@@ -6,11 +6,19 @@
 #include "CRules.h"
 #include "PooledList.h"
 
+// GdaStore expands one level of _Erase in DeleteIndexedTables. Preserve normal inlining for range erase.
+typedef Map<unsigned int, M2DA *>::Tree IndexedTableTree;
+template IndexedTableTree::iterator IndexedTableTree::_Mybase::erase(IndexedTableTree::iterator,
+                                                                     IndexedTableTree::iterator);
+
 extern CRules *g_rules;
 
 void operator delete(void *p) throw();
 
-namespace ECBase { class ECString; }
+namespace ECBase
+{
+class ECString;
+}
 
 // From src/Game/0x00A2CB60_CRules_PurgeUnused.cpp
 // FUNCTION: 0x00A2CB60
