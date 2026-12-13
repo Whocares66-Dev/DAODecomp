@@ -1143,37 +1143,6 @@ void CameraRig::SetFOV(float fov, float seconds, int easeKind)
     behaviours[i]->scalarTo = fov;
 }
 
-static __forceinline void UpdateBehaviour(CameraRig *rig, float stepSeconds, unsigned &index, bool &completed)
-{
-    CameraRigBehaviour *behaviour = rig->behaviours[index];
-    switch (behaviour->kind)
-    {
-    case 0:
-        completed = rig->UpdatePositionBlend(stepSeconds, behaviour);
-        break;
-    case 1:
-        completed = rig->UpdateRotationBlend(stepSeconds, behaviour);
-        break;
-    case 2:
-        completed = rig->UpdateOrbit(stepSeconds, behaviour);
-        break;
-    case 3:
-        completed = rig->UpdateLookAt(stepSeconds, behaviour);
-        break;
-    case 4:
-        completed = rig->UpdateCutsceneCamera(stepSeconds, behaviour);
-        break;
-    case 5:
-        completed = rig->UpdateScalarBlend(stepSeconds, behaviour);
-    }
-    if (completed)
-    {
-        rig->behaviourPool.Release(&behaviour);
-        rig->behaviours.RemoveAt(index);
-        --index;
-    }
-}
-
 // FUNCTION: 0x006C4C60
 void CameraRig::Update(float dtSeconds)
 {
@@ -1183,10 +1152,10 @@ void CameraRig::Update(float dtSeconds)
         dtSeconds = s_maxStep;
     }
     const double step = 0.015f;
-    double negatedStepCount = dtSeconds / -step;
+
     rawPosition.v = finalPosition.v;
     bool completed = false;
-    int stepQuotient = static_cast<int>(negatedStepCount);
+    int stepQuotient = static_cast<int>(dtSeconds / -step);
     float remainingSeconds = dtSeconds;
     if (0 < 1 - stepQuotient)
     {
@@ -1201,7 +1170,33 @@ void CameraRig::Update(float dtSeconds)
                 stepSeconds = step;
             for (unsigned index = 0; index < list->InlineSize(); ++index)
             {
-                UpdateBehaviour(this, stepSeconds, index, completed);
+                CameraRigBehaviour *behaviour = behaviours[index];
+                switch (behaviour->kind)
+                {
+                case 0:
+                    completed = UpdatePositionBlend(stepSeconds, behaviour);
+                    break;
+                case 1:
+                    completed = UpdateRotationBlend(stepSeconds, behaviour);
+                    break;
+                case 2:
+                    completed = UpdateOrbit(stepSeconds, behaviour);
+                    break;
+                case 3:
+                    completed = UpdateLookAt(stepSeconds, behaviour);
+                    break;
+                case 4:
+                    completed = UpdateCutsceneCamera(stepSeconds, behaviour);
+                    break;
+                case 5:
+                    completed = UpdateScalarBlend(stepSeconds, behaviour);
+                }
+                if (completed)
+                {
+                    behaviourPool.Release(&behaviour);
+                    behaviours.RemoveAt(index);
+                    --index;
+                }
             }
             --stepsLeft;
             remainingSeconds = remainingSeconds - step;
