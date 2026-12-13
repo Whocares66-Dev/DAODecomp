@@ -261,29 +261,23 @@ ECString CreatureAbilities::GetModuleOverrideListWithCurrent()
 void CreatureAbilities::AddInstancesToStats(unsigned int abilityType, CCCreature *creature)
 {
     AbilityInstanceList *instances = GetInstanceList(abilityType)->GetValueAddress();
-    unsigned int count = instances->size();
-    unsigned int i = 0;
-    if (count > 0)
+    const unsigned int count = instances->size();
+    for (unsigned int i = 0; i < count; ++i)
     {
-        do
+        AbilityInstance *instance = (*instances)[i];
+        if (instance->abilityTemplate.Get() != 0 && (abilityType != 4 || instance->sourceItem.Get() != 0xffffffff))
         {
-            AbilityInstance *instance = (*instances)[i];
-            if (instance->abilityTemplate.Get() != 0 && (abilityType != 4 || instance->sourceItem.Get() != 0xffffffff))
-            {
-                unsigned int itemId = instance->sourceItem.Get();
-                creature->stats.Get()->AddAbility(instance->abilityTemplate.Get()->abilityId.Get(), abilityType,
-                                                  itemId);
-            }
-            ++i;
-        } while (i < count);
+            unsigned int itemId = instance->sourceItem.Get();
+            creature->stats.Get()->AddAbility(instance->abilityTemplate.Get()->abilityId.Get(), abilityType, itemId);
+        }
     }
 }
 
 // FUNCTION: 0x0062A980
 void CreatureAbilities::RemoveInstancesFromStats(unsigned int abilityType, CCCreature *creature)
 {
-    ECBase::ECDynArray<AbilityInstance *> *instances = GetInstanceList(abilityType)->GetValueAddress();
-    unsigned int count = instances->size();
+    AbilityInstanceList *instances = GetInstanceList(abilityType)->GetValueAddress();
+    const unsigned int count = instances->size();
     for (unsigned int i = 0; i < count; ++i)
     {
         AbilityInstance *instance = (*instances)[i];
@@ -372,13 +366,11 @@ template unsigned char Gff4::BlockRef::GetUInt8<ECBase::ECString>(unsigned int, 
 bool CreatureAbilities::HasQuickslotFor(int abilityId, ECBase::ECString *itemTag)
 {
     QuickbarMap &bar = quickbars[activeQuickbar];
-    QuickbarMap::Iterator cursor = bar.Begin();
-    while (cursor.valid)
+    for (QuickbarMap::Iterator cursor = bar.Begin(); cursor.valid; bar.Next(cursor))
     {
         QuickslotEntry *entry = bar.Value(cursor);
         if (entry && entry->abilityId == abilityId && (!itemTag || !itemTag->size() || *itemTag == entry->name))
             return true;
-        bar.Next(cursor);
     }
     return false;
 }
@@ -680,8 +672,7 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
                         int slot = index;
                         if (elem.HasField(Gff4::FieldId::SavegameQuickslotNumber))
                         {
-                            unsigned int fallback = 0;
-                            const char savedSlot = elem.GetUInt8(Gff4::FieldId::SavegameQuickslotNumber, fallback);
+                            const char savedSlot = elem.GetUInt8(Gff4::FieldId::SavegameQuickslotNumber, 0u);
                             slot = savedSlot;
                         }
                         bar->entries.insert(std::pair<const int, QuickslotEntry *>(slot, entry));
