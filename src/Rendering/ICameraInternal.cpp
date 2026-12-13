@@ -66,28 +66,28 @@ void Renderer::ICameraInternal::SetNearFar(float nearValue, float farValue)
 // FUNCTION: 0x00465690
 void Renderer::ICameraInternal::SetFloat138(float value)
 {
-    field138 = value;
+    zoomBlend = value;
 }
 
 // From src/Rendering/0x004656A0_Renderer_ICameraInternal_GetFloat138.cpp
 // FUNCTION: 0x004656A0
 float Renderer::ICameraInternal::GetFloat138()
 {
-    return unk138;
+    return zoomBlend;
 }
 
 // From src/Rendering/0x004656B0_Renderer_ICameraInternal_GetFloat13C.cpp
 // FUNCTION: 0x004656B0
 float Renderer::ICameraInternal::GetFloat13C()
 {
-    return unk13C;
+    return cutoff;
 }
 
 // From src/Rendering/0x004656C0_Renderer_ICameraInternal_SetFloat13C.cpp
 // FUNCTION: 0x004656C0
 void Renderer::ICameraInternal::SetFloat13C(float value)
 {
-    unk13C = value;
+    cutoff = value;
 }
 
 // From src/Rendering/0x004656D0_Renderer_ICameraInternal_GetOrientation.cpp
@@ -153,17 +153,16 @@ Renderer::ICameraInternal::~ICameraInternal()
 
 // From src/Rendering/0x00465850_Renderer_ICameraInternal_SetVec120.cpp
 // FUNCTION: 0x00465850
-void Renderer::ICameraInternal::SetVec120(float *color)
+void Renderer::ICameraInternal::SetVec120(float *value)
 {
-    __m128 v = _mm_load_ps(color);
-    _mm_store_ps(&f120, v);
+    shakeOffset.simd = _mm_load_ps(value);
 }
 
 // From src/Rendering/0x00465870_Renderer_ICameraInternal_GetVec120.cpp
 // FUNCTION: 0x00465870
 float *Renderer::ICameraInternal::GetVec120()
 {
-    return &f120;
+    return &shakeOffset.x;
 }
 
 // From
@@ -343,16 +342,13 @@ void Renderer::ICameraInternal::LoadSubmissionProgram()
 // From src/Rendering/0x00465DA0_Renderer_ICameraInternal_ICameraInternal.cpp
 // FUNCTION: 0x00465DA0
 Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queueType)
-    : cachedPosition(0.0f, 0.0f, 0.0f), cachedOrientation(0.0f, 0.0f, 0.0f, 1.0f), projectionDirty(true), name(nm)
+    : cachedPosition(0.0f, 0.0f, 0.0f), cachedOrientation(0.0f, 0.0f, 0.0f, 1.0f), projectionDirty(true), name(nm),
+      shakeOffset(Vector3f::Zero())
 {
-    const Vector3f &zv = Vector3f::Zero();
-    f120 = zv.x;
-    f124 = zv.y;
-    f128 = zv.z;
     nearDistance = 0.001f;
     farDistance = 1000.0f;
-    f138 = 0.0f;
-    f13c = 0.0f;
+    zoomBlend = 0.0f;
+    cutoff = 0.0f;
     queue = static_cast<SubmissionQueue *>(SubmissionQueue::Create(queueType));
     LoadSubmissionProgram();
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();

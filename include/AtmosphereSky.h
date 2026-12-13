@@ -22,7 +22,7 @@ class AtmosphereSky
     AtmosphereSky(Graphics::ISceneInstance *owner);        // 0x00538370
     AtmosphereSky &operator=(const AtmosphereSky &source); // 0x00538490
     void SetDefaults(int preset);                          // 0x0055C910
-    void Recompute(EC::ChunkManager *layout, float time, float airIndex, float molecularDensity,
+    void Recompute(EC::ChunkManager *layout, float fogBlend, float airIndex, float molecularDensity,
                    float scatteringParameter); // 0x0055BFA0
 
     // An RGB triple, set as a unit from the first three floats of a colour or vector.
@@ -67,7 +67,7 @@ class AtmosphereSky
     float moonRotation;                                          // +0x7C
     float moonCloudAlpha;                                        // +0x80
     int dirty;                                                   // +0x84
-    float lastTime;                                              // +0x88
+    float lastFogBlend;                                          // +0x88
     int pad8c;                                                   // +0x8C
     Math::Point4f v90, va0, vb0, vc0, vd0, ve0, vf0, v100, v110; // (0, 0, 0, 1) each: the constructor 0x00538370
     Math::Matrix4x4f skyMatrix;                                  // +0x120

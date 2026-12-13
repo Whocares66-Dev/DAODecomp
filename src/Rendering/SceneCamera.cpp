@@ -177,7 +177,7 @@ void GraphicsStructures::SceneCamera::SetScene(Graphics::ISceneInstance *scene)
 // From src/Rendering/0x00537A00_GraphicsStructures_SceneCamera_SceneCamera.cpp
 // FUNCTION: 0x00537A00
 GraphicsStructures::SceneCamera::SceneCamera(const ECBase::ECString *n, bool applyAspectCorrection, int orthogonal)
-    : name(*n), vec120(Vector3f::Zero())
+    : name(*n), shakeOffset(Vector3f::Zero())
 {
     ownsScene = false;
     scene = 0;
@@ -197,8 +197,7 @@ GraphicsStructures::SceneCamera::SceneCamera(const ECBase::ECString *n, bool app
 // FUNCTION: 0x00537B80
 void GraphicsStructures::SceneCamera::SetVec120(float *value)
 {
-    __m128 v = _mm_load_ps(value);
-    _mm_store_ps(&this->vec120.x, v);
+    shakeOffset.simd = _mm_load_ps(value);
 }
 
 // From src/Rendering/0x00537BA0_GraphicsStructures_SceneCamera_SceneCamera.cpp
@@ -237,7 +236,7 @@ void GraphicsStructures::SceneCamera::SetPositionOrientation(const float *positi
 // the exe folds this trivial body with Stub::GetAddress_0x30 (0x0050FC90)
 float *GraphicsStructures::SceneCamera::GetVec120()
 {
-    return &this->vec120.x;
+    return &this->shakeOffset.x;
 }
 
 // the exe folds this trivial body with Stub::GetAddress_0x8 (0x004F9390)

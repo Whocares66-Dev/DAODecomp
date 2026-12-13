@@ -1,5 +1,6 @@
 #pragma once
 #include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
 #include "Math/Matrix4x4f.h"
 #include <xmmintrin.h>
 #include "ECBase/ECString.h"
@@ -29,7 +30,7 @@ class ICameraInternal : public Graphics::ICamera
                                         const float *rotation); // override slot 1, matched, 0x00465880
     virtual void SetViewport(int x, int y, int width,
                              int height); // override slot 2, matched, 0x004655B0
-    virtual void SetVec120(float *color); // override slot 4, matched, 0x00465850
+    virtual void SetVec120(float *value); // override slot 4, matched, 0x00465850
     virtual float *GetVec120();           // override slot 5, matched, 0x00465870
     virtual void SetNearFar(float nearValue,
                             float farValue);                 // override slot 6, matched, 0x00465670
@@ -75,25 +76,11 @@ class ICameraInternal : public Graphics::ICamera
     Math::Matrix4x4f cameraToWorld;
     ECBase::ECString name;
     int pad11c;
-    union {
-        __m128 vec120;
-        struct
-        {
-            float f120, f124, f128;
-            int pad12c;
-        };
-    };
-    float nearDistance;
-    float farDistance;
-    union {
-        float field138;
-        float unk138;
-        float f138;
-    };
-    union {
-        float unk13C;
-        float f13c;
-    };
+    Vector3f shakeOffset; // +0x120
+    float nearDistance;   // +0x130
+    float farDistance;    // +0x134
+    float zoomBlend;      // +0x138: 1 - orbit zoom, also used by ShadowMaps::UpdateSplits
+    float cutoff;         // +0x13C: ISceneInstance::SetCutoff, used for fog interpolation
 };
 
 ICameraInternal *ResolveCamera(Graphics::ICamera *node); // 0x00459660

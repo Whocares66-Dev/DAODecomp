@@ -50,7 +50,7 @@ static inline void CopyVector(Math::Vector4f &a, const Math::Vector4f *b)
 }
 
 // FUNCTION: 0x0055BFA0
-void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, float airIndex, float molecularDensity,
+void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float fogBlend, float airIndex, float molecularDensity,
                               float scatteringParameter)
 {
     EC::ChunkManager *chunkManager;
@@ -67,7 +67,7 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
     else
     {
         chunkManager = layout;
-        if (fabs(time - lastTime) < 0.001f)
+        if (fabs(fogBlend - lastFogBlend) < 0.001f)
             return;
     }
     float rayScale = rayleighMultiplier;
@@ -99,8 +99,8 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
     SetVector(vd0, cloudDensity, cloudSharpness, cloudDepth, cloudRangeMultiplier1);
     SetVector(ve0, cloudColor.r, cloudColor.g, cloudColor.b, cloudRangeMultiplier2);
     float minimumFog = fogTacticalMultiplier * fogIntensity;
-    float fog = time * (fogIntensity - minimumFog) + minimumFog;
-    lastTime = time;
+    float fog = fogBlend * (fogIntensity - minimumFog) + minimumFog;
+    lastFogBlend = fogBlend;
     SetVector(vf0, fogColor.r, fogColor.g, fogColor.b, fog * fog);
     SetVector(v100, 1.0f - fogCap, atmosphereAlpha, fogZenith * 0.017453279346227646, m18);
     SetVector(v110, moonAlpha, moonCloudAlpha, fogWaterIntensity * fogWaterIntensity, 1.0f - fogWaterCap);
@@ -227,7 +227,7 @@ void AtmosphereSky::SetDefaults(int preset)
         break;
     }
 
-    lastTime = 0.0f;
+    lastFogBlend = 0.0f;
     dirty = 1;
     Recompute(0, 0.0f, 1.0003000497817993f, 2.544999973274718e+25f, 0.0035000001080334187f);
     dirty = 1;
