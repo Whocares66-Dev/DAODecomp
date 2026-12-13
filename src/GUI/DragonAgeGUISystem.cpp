@@ -2334,14 +2334,9 @@ void GUI::DragonAgeGUISystem::SetShowBookBack(bool show)
     g_clientExoApp->screenFade->SetBlurState(!show);
 }
 
-static inline GameModeGUI *GetGUIMode(GameModeController *controller)
-{
-    return static_cast<GameModeGUI *>(controller->modes[ScriptConst::GM_GUI]);
-}
-
 static inline bool FinishGUIMode(GameModeController *controller)
 {
-    GameModeGUI *mode = GetGUIMode(controller);
+    GameModeGUI *mode = GameModeGUI::FromController(*controller);
     if (mode)
     {
         mode->SetFinished();
@@ -2352,7 +2347,7 @@ static inline bool FinishGUIMode(GameModeController *controller)
 
 static inline void SetGUIScreen(GameModeController *controller, int screenId)
 {
-    GameModeGUI *mode = GetGUIMode(controller);
+    GameModeGUI *mode = GameModeGUI::FromController(*controller);
     if (mode)
         mode->SetScreen(screenId);
 }

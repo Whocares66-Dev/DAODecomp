@@ -4,6 +4,8 @@
 // the matched files.
 #include "SmartData/Attribute.h"
 #include "GameMode.h"
+#include "GameModeController.h"
+#include "Game/ScriptConstants.h"
 #include <stddef.h>
 namespace Messages
 {
@@ -13,7 +15,6 @@ class AreaTransitionMessage;
 class ExitToStartMenuMessage;
 class FindAbilityChainsMessage;
 class GiftItemMessage;
-class GameModeController;
 class PerformAbilityMessage;
 class ShowAllGuiLabelsMessage;
 class ShowPartyPickerMessage;
@@ -21,6 +22,11 @@ class ShowPartyPickerMessage;
 class GameModeGUI : public GameMode
 {
   public:
+    static GameModeGUI *FromController(GameModeController &controller)
+    {
+        return static_cast<GameModeGUI *>(controller.modes[ScriptConst::GM_GUI]);
+    }
+
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo();                    // override slot 0, 0x00718700
     virtual SmartData::SmartObject *Clone();                        // override slot 1, 0x00718DC0

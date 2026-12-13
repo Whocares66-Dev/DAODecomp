@@ -765,8 +765,7 @@ bool GameModeLoading::UseWorldMapAsScreen()
         WorldMap *worldMap = g_clientExoApp->GetWorldMap();
         if (worldMap->GetTravelState() != 0)
         {
-            static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_GUI])
-                ->popFullScreensOnLeave = 0;
+            GameModeGUI::FromController(*g_clientExoApp->gameModeController)->popFullScreensOnLeave = 0;
             SetScreen(ScriptConst::GUI_WORLD_MAP);
             GUI::GUIBookback *bookback = GUI::GUIBookback::FromSystem(*g_clientExoApp->guiSystem);
             if (bookback != 0)
