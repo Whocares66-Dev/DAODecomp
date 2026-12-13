@@ -184,6 +184,17 @@ inline Graphics::IBaseObject *GetAnimCurrentModel(AnimBase *anim)
     return anim->modelLods->currentModel;
 }
 
+static inline Physics::PhysicsObject *GetModelPhysics(AnimBase *anim)
+{
+    if (!anim)
+        return 0;
+    Graphics::IBaseObject *model = GetAnimCurrentModel(anim);
+    if (!model)
+        return 0;
+    GraphicsStructures::Object *obj = static_cast<GraphicsStructures::Object *>(model);
+    return obj ? obj->physicsObject : 0;
+}
+
 struct PositionReference
 {
     const Math::Vector4f &value;
@@ -250,8 +261,6 @@ inline bool IteratorValid(ItemIteratorHandle &it)
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern CClientOptions *g_ClientOptions;
-
-extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
 
@@ -759,7 +768,7 @@ void CCPlaceable::UpdateTurn(float dt)
         }
         Math::Vector4f direction;
         {
-            const float radians = -newFacing * 0.017453279346227646;
+            const float radians = -newFacing * 0.01745328f;
             float sine, cosine;
             DAO_SinCos(radians, &sine, &cosine);
             direction.x = sine;
@@ -863,20 +872,10 @@ bool CCPlaceable::HasLosMask()
 // FUNCTION: 0x0074D350
 bool CCPlaceable::SetCollisionBlocking(bool blocking)
 {
-    AnimBase *a = GetAnimation();
-    if (a == 0)
+    Physics::PhysicsObject *physics = GetModelPhysics(GetAnimation());
+    if (!physics)
         return false;
-    AnimModelLods *l = a->modelLods;
-    Graphics::IBaseObject *z = l->currentModel;
-    if (z == 0)
-        return false;
-    GraphicsStructures::Object *r = static_cast<GraphicsStructures::Object *>(z);
-    if (r == 0)
-        return false;
-    Physics::PhysicsObject *w = r->physicsObject;
-    if (w == 0)
-        return false;
-    w->SetGroupsMask(blocking ? collisionMask : 1);
+    physics->SetGroupsMask(blocking ? collisionMask : 1);
     return false;
 }
 
@@ -907,15 +906,16 @@ Math::Vector4f *CCPlaceable::GetStrikePoint(Math::Vector4f *out, const Math::Vec
     out->z = position.z;
     if (animBase != 0)
     {
-        Graphics::IBaseObject *b = animBase->modelLods->currentModel;
-        if (b != 0)
+        Graphics::IBaseObject *model = GetAnimCurrentModel(animBase);
+        if (model)
         {
-            GraphicsStructures::ObjectNode *s = static_cast<GraphicsStructures::ObjectNode *>(b->FindCrustHookNode(1));
-            if (s != 0)
+            GraphicsStructures::ObjectNode *hook =
+                static_cast<GraphicsStructures::ObjectNode *>(model->FindCrustHookNode(1));
+            if (hook)
             {
-                Math::Vector4f vv(0.0f, 0.0f, 0.0f, 1.0f);
-                s->UpdateAndGetWorldTranslation(&vv.x);
-                out->NormalizedW(vv);
+                Math::Vector4f translation(0.0f, 0.0f, 0.0f, 1.0f);
+                hook->UpdateAndGetWorldTranslation(&translation.x);
+                out->NormalizedW(translation);
             }
         }
     }
@@ -1020,7 +1020,8 @@ void CCPlaceable::AIUpdate(float dt)
             if (ownRoom != 0)
             {
                 float darkness = ownRoom->GetDarknessLevel();
-                if (!(unsigned char)Math::IsWithinTolerance(darkness, roomDarkness, Math::EPSILON))
+                const unsigned char withinTolerance = Math::IsWithinTolerance(darkness, roomDarkness, Math::EPSILON);
+                if (!withinTolerance)
                 {
                     roomDarkness = darkness;
                     Graphics::IBaseObject *model = CCObject::GetCurrentModel();
@@ -1081,7 +1082,8 @@ void CCPlaceable::Update()
 // FUNCTION: 0x0074DAA0
 void CCPlaceable::RaisePlaceableCollisionEvent(unsigned int creatureId)
 {
-    if (creatureId == static_cast<unsigned int>(g_clientExoApp->GetControlledCreatureId()) && collisionEventRaised == 0)
+    const unsigned int controlledId = g_clientExoApp->GetControlledCreatureId();
+    if (creatureId == controlledId && collisionEventRaised == 0)
     {
         CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
         if (creature != 0 && creature->movementController.state != 0)
@@ -1362,9 +1364,10 @@ void CCPlaceable::UnstampTrapPatch()
 // Folded with CCCreature::SetPlotDestination (0x0069F1E0).
 void CCPlaceable::SetPlotDestination(bool value)
 {
-    if (isPlotDestination != value)
+    const unsigned char destination = value;
+    if (isPlotDestination != destination)
     {
-        isPlotDestination = value;
+        isPlotDestination = destination;
         UpdatePlotMarker();
     }
 }
@@ -1372,9 +1375,10 @@ void CCPlaceable::SetPlotDestination(bool value)
 // FUNCTION: 0x0074E6A0
 void CCPlaceable::SetPlotGiver(bool flag)
 {
-    if (flag != isPlotGiver)
+    const unsigned char giver = flag;
+    if (giver != isPlotGiver)
     {
-        isPlotGiver = flag;
+        isPlotGiver = giver;
         Journal *journal = g_clientExoApp->GetJournal();
         if (journal != 0)
         {
@@ -1659,7 +1663,8 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
         else
             radius = radius * 4.0;
         spot.z = position.z;
-        if (Math::Vector4f::DistanceSquared(&spot, &position) > static_cast<double>(radius) * radius)
+        const double reach = radius;
+        if (Math::Vector4f::DistanceSquared(&spot, &position) > reach * reach)
         {
             Math::Vector4f diff(_mm_sub_ps(spot.v, position.v));
             Vector3::Normalized(&spot, &diff);
@@ -1779,29 +1784,15 @@ void CCPlaceable::AddToScene(Graphics::ISceneInstance *scene)
     {
         if (createTriggers != 0 || collisionMask == -1)
         {
-            AnimBase *anim = GetAnimation();
-            if (anim != 0)
+            Physics::PhysicsObject *physics = GetModelPhysics(GetAnimation());
+            if (physics)
             {
-                Graphics::IBaseObject *r = anim->modelLods->currentModel;
-                if (r != 0)
+                if (createTriggers)
+                    physics->CreateTriggerShapes(0.2f);
+                if (collisionMask == -1)
                 {
-                    GraphicsStructures::Object *obj = static_cast<GraphicsStructures::Object *>(r);
-                    if (obj != 0)
-                    {
-                        Physics::PhysicsObject *phys = obj->physicsObject;
-                        if (phys != 0)
-                        {
-                            if (createTriggers != 0)
-                            {
-                                phys->CreateTriggerShapes(0.2f);
-                            }
-                            if (collisionMask == -1)
-                            {
-                                collisionMask = phys->GetGroupsMask();
-                                ApplyWalkPatch(state, 0);
-                            }
-                        }
-                    }
+                    collisionMask = physics->GetGroupsMask();
+                    ApplyWalkPatch(state, 0);
                 }
             }
         }
@@ -1845,12 +1836,13 @@ void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, const Math::Vec
 // FUNCTION: 0x0074F9D0
 void CCPlaceable::ForScript_SetPlaceableState(int stateId, int immediate)
 {
-    if (stateTable != 0 && (state != static_cast<unsigned short>(stateId) || immediate != 0))
+    const unsigned short requestedState = stateId;
+    if (stateTable != 0 && (state != requestedState || immediate != 0))
     {
         if (baseType == ScriptConst::PLACEABLE_TYPE_DOOR)
             doorMoving = 1;
-        unsigned int transitionAnimation = stateTable->GetTransitionAnimation(state, stateId);
-        unsigned int stateAnimation = stateTable->GetTransitionAnimation(stateId, 0xffff);
+        unsigned int transitionAnimation = stateTable->GetTransitionAnimation(state, requestedState);
+        unsigned int stateAnimation = stateTable->GetTransitionAnimation(requestedState, 0xffff);
         if (immediate == 0)
         {
             if (transitionAnimation != 0)
@@ -1878,7 +1870,7 @@ void CCPlaceable::ForScript_SetPlaceableState(int stateId, int immediate)
                 area->roomsSeenDirty = 1;
         }
         unsigned short oldState = state;
-        state = static_cast<unsigned short>(stateId) < stateTable->stateCount ? stateId : 0;
+        state = requestedState < stateTable->stateCount ? stateId : 0;
         ApplyWalkPatch(oldState, 1);
         CCArea *a2 = Area();
         if (a2 != 0)
@@ -2003,8 +1995,7 @@ int CCPlaceable::LoadFromStruct(Gff4::BlockRef *save)
         }
         if (save->HasField(Gff4::FieldId::SavegameObjectTrapDetected))
         {
-            trapDetected =
-                save->GetUInt8(Gff4::FieldId::SavegameObjectTrapDetected, static_cast<unsigned char>(trapDetected));
+            trapDetected = save->GetUInt8<unsigned char>(Gff4::FieldId::SavegameObjectTrapDetected, trapDetected);
         }
         LoadOptionalInt(*this, save, Gff4::FieldId::SavegameObjectDCDetectCheck, &CCPlaceable::trapDetection);
         LoadOptionalInt(*this, save, Gff4::FieldId::SavegameObjectDCDisarmCheck, &CCPlaceable::trapDisarm);
@@ -2070,8 +2061,8 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *handle, unsigned int fla
     // Keep each template default at its member width until the field read.
     int defaultValue = autoRemoveKey;
     autoRemoveKey = gff->ReadFieldBYTE(handle, "AutoRemoveKey", &ok, defaultValue);
-    SetCurrentHealth(gff->ReadFieldSHORT(handle, "Health", &ok, static_cast<short>(GetHealth())), 1);
-    SetMaxHealth(gff->ReadFieldSHORT(handle, "MaxHealth", &ok, static_cast<short>(GetMaxHealth())));
+    SetCurrentHealth(gff->ReadFieldSHORT(handle, "Health", &ok, GetHealth()), 1);
+    SetMaxHealth(gff->ReadFieldSHORT(handle, "MaxHealth", &ok, GetMaxHealth()));
     keyName = gff->ReadFieldCExoString(handle, "KeyName", &ok, keyName);
     AssignLocString(locPopupText, gff->ReadFieldCExoLocString(handle, "LocPopupText", &ok, locPopupText));
     defaultValue = trapDisarmable;
@@ -2094,7 +2085,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *handle, unsigned int fla
     SetIsBodyBag(gff->ReadFieldBYTE(handle, "IsBodyBag", &ok, defaultValue));
     defaultId = lootableObjectId;
     lootableObjectId = gff->ReadFieldDWORD(handle, "LootableObjectId", &ok, defaultId);
-    state = static_cast<unsigned short>(gff->ReadFieldINT(handle, "InitialState", &ok, state));
+    state = gff->ReadFieldINT(handle, "InitialState", &ok, state);
     const bool previousInteractive = interactive;
     SetObjectInteractive(gff->ReadFieldBYTE(handle, "Useable", &ok, previousInteractive) != 0);
     defaultValue = isStatic;
@@ -2106,7 +2097,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *handle, unsigned int fla
         ForScript_SetPlot(true);
     artMode.CopyLowered(gff->ReadFieldCResRef(handle, "ArtMode", &ok, ResRef(artMode)));
     const unsigned short previousAppearance = appearance;
-    appearance = static_cast<unsigned short>(gff->ReadFieldDWORD(handle, "Appearance", &ok, previousAppearance));
+    appearance = gff->ReadFieldDWORD(handle, "Appearance", &ok, previousAppearance);
     defaultValue = pickLock;
     pickLock = gff->ReadFieldINT(handle, "PickLock", &ok, defaultValue);
     defaultValue = keyRequired;
@@ -2122,7 +2113,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *handle, unsigned int fla
     C2DASource *data = g_rules->gdaStore->FindTable(0x5d);
     unsigned short row = appearance;
     if (data->GetIntByRowId(row, 0x5010edc3, &value))
-        baseType = static_cast<unsigned char>(value);
+        baseType = value;
     float rate = 0.0f;
     data = g_rules->gdaStore->FindTable(0x5d);
     row = appearance;
