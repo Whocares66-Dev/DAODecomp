@@ -1021,13 +1021,7 @@ ProjectileCache::ProjectileEntry *ProjectileCache::CreateEntry()
     return new ProjectileEntry();
 }
 
-class __declspec(novtable) ProjectileCache::ProjectileEntry;
-
-// From src/Game/0x007E8BA0_ProjectileCache_ProjectileEntry_ProjectileEntry.cpp
-// FUNCTION: 0x007E8BA0
-ProjectileCache::ProjectileEntry::~ProjectileEntry()
-{
-}
+// FUNCTION: 0x007E8BA0 ProjectileCache::ProjectileEntry::~ProjectileEntry
 
 // FUNCTION: 0x007E8BF0 ProjectileCache::ProjectileEntry::`scalar deleting destructor'
 

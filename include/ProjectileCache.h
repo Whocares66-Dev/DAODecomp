@@ -16,7 +16,6 @@ class ProjectileCache : public TwoDimArrayCache
     {
       public:
         ProjectileEntry();
-        virtual ~ProjectileEntry();
         virtual void Load();
         ECBase::ECString modelName;
         float acceleration;
