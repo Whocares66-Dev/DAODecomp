@@ -864,22 +864,28 @@ void Fesl::AchievementAward::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
 
 namespace Fesl
 {
-// FUNCTION: 0x00438D40
-AchievementGrant *AchievementGrantList::At(int index)
+template <class T, class Collection> static inline T *AchievementAt(Collection &collection, int index)
 {
-    if (index >= 0 && static_cast<unsigned>(index) < values.size())
+    const unsigned position = index;
+    if (index >= 0 && position < collection.values.size())
     {
-        eastl::list<AchievementGrant>::iterator it = values.begin();
+        typename eastl::list<T>::iterator it = collection.values.begin();
         if (index > 0)
         {
-            int n = index;
+            int remaining = index;
             do
                 ++it;
-            while (--n);
+            while (--remaining);
         }
         return &*it;
     }
     return 0;
+}
+
+// FUNCTION: 0x00438D40
+AchievementGrant *AchievementGrantList::At(int index)
+{
+    return AchievementAt<AchievementGrant>(*this, index);
 }
 
 } // namespace Fesl
@@ -2947,19 +2953,7 @@ AchievementAward *AchievementAwardList::Find(const char *name)
 
 AchievementAward *AchievementAwardList::At(int index)
 {
-    if (index >= 0 && static_cast<unsigned>(index) < values.size())
-    {
-        eastl::list<AchievementAward>::iterator it = values.begin();
-        if (index > 0)
-        {
-            int n = index;
-            do
-                ++it;
-            while (--n);
-        }
-        return &*it;
-    }
-    return 0;
+    return AchievementAt<AchievementAward>(*this, index);
 }
 
 AchievementGroup *AchievementGroupList::Find(const char *name)
@@ -2976,53 +2970,17 @@ AchievementGroup *AchievementGroupList::Find(const char *name)
 
 AchievementGroup *AchievementGroupList::At(int index)
 {
-    if (index >= 0 && static_cast<unsigned>(index) < values.size())
-    {
-        eastl::list<AchievementGroup>::iterator it = values.begin();
-        if (index > 0)
-        {
-            int n = index;
-            do
-                ++it;
-            while (--n);
-        }
-        return &*it;
-    }
-    return 0;
+    return AchievementAt<AchievementGroup>(*this, index);
 }
 
 AchievementHistoryEntry *AchievementHistoryList::At(int index)
 {
-    if (index >= 0 && static_cast<unsigned>(index) < values.size())
-    {
-        eastl::list<AchievementHistoryEntry>::iterator it = values.begin();
-        if (index > 0)
-        {
-            int n = index;
-            do
-                ++it;
-            while (--n);
-        }
-        return &*it;
-    }
-    return 0;
+    return AchievementAt<AchievementHistoryEntry>(*this, index);
 }
 
 AwardHistoryRecord *AwardHistoryList::At(int index)
 {
-    if (index >= 0 && static_cast<unsigned>(index) < values.size())
-    {
-        eastl::list<AwardHistoryRecord>::iterator it = values.begin();
-        if (index > 0)
-        {
-            int n = index;
-            do
-                ++it;
-            while (--n);
-        }
-        return &*it;
-    }
-    return 0;
+    return AchievementAt<AwardHistoryRecord>(*this, index);
 }
 
 } // namespace Fesl
