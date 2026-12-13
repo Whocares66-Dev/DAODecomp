@@ -2784,7 +2784,7 @@ void GFxShapeBase::Display(GFxDisplayParams &params, bool edgeAADisabled, GFxCha
     GPtr<GFxScale9GridInfo> s9g;
 
     if (inst && inst->DoesScale9GridExist())
-        s9g = *inst->GetScale9GridInfo(params.Context.GetPixelScale() * rconfig.GetMaxCurvePixelError());
+        s9g.AdoptPtr(inst->GetScale9GridInfo(params.Context.GetPixelScale() * rconfig.GetMaxCurvePixelError()));
 
     if (PreTessellatedScaleKey != GFC_MAX_SINT32 && s9g.GetPtr() == 0)
     {

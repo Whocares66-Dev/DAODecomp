@@ -127,10 +127,10 @@ inline GPtr<GFxRenderConfig> GFxSharedState::GetRenderConfig() const
 
 inline void GFxSharedState::SetRenderConfig(GRenderer *rendererArg, Float maxErrorArg, UInt rendererFlagsArg)
 {
-    GPtr<GFxRenderConfig> piVar = *new GFxRenderConfig(rendererArg, rendererFlagsArg);
-    if (piVar)
-        piVar->SetMaxCurvePixelError(maxErrorArg);
-    SetState(GFxState::State_RenderConfig, piVar.GetPtr());
+    GPtr<GFxRenderConfig> config(new GFxRenderConfig(rendererArg, rendererFlagsArg), GPtr<GFxRenderConfig>::Adopt);
+    if (config)
+        config->SetMaxCurvePixelError(maxErrorArg);
+    SetState(GFxState::State_RenderConfig, config.GetPtr());
 }
 
 inline GPtr<GRenderer> GFxSharedState::GetRenderer() const

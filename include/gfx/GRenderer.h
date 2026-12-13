@@ -712,22 +712,22 @@ GRenderer::Cxform operator*(const GRenderer::Cxform &c1, const GRenderer::Cxform
 
 inline GTexture *GRenderer::CreateTextureFromImage(GImageBase *imArg, int targetWidthArg, int targetHeightArg)
 {
-    GPtr<GTexture> texureVar = *CreateTexture();
-    if (texureVar && texureVar->InitTexture(imArg, targetWidthArg, targetHeightArg))
+    GPtr<GTexture> texture(CreateTexture(), GPtr<GTexture>::Adopt);
+    if (texture && texture->InitTexture(imArg, targetWidthArg, targetHeightArg))
     {
-        texureVar->AddRef();
-        return texureVar;
+        texture->AddRef();
+        return texture;
     }
     return 0;
 }
 
 inline GTexture *GRenderer::CreateTextureFromFile(const char *filenameArg, int targetWidthArg, int targetHeightArg)
 {
-    GPtr<GTexture> texureVar = *CreateTexture();
-    if (texureVar && texureVar->InitTextureFromFile(filenameArg, targetWidthArg, targetHeightArg))
+    GPtr<GTexture> texture(CreateTexture(), GPtr<GTexture>::Adopt);
+    if (texture && texture->InitTextureFromFile(filenameArg, targetWidthArg, targetHeightArg))
     {
-        texureVar->AddRef();
-        return texureVar;
+        texture->AddRef();
+        return texture;
     }
     return 0;
 }
