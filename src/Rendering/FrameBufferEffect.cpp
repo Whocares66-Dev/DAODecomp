@@ -62,7 +62,6 @@ void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSaf
 void AddClearedResource(FBRenderTargetResource *effect);
 void SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 void __cdecl BindMainRenderTarget(unsigned char flag);
-bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);
 FrameBufferResource *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
 
 static inline FBRenderTargetResource *AsRenderTarget(FrameBufferResource *resource)
@@ -1779,11 +1778,9 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
     return false;
 }
 
-} // namespace Renderer
-
 // From src/Rendering/0x00460A40_Renderer_FBParseCopy.cpp
 // FUNCTION: 0x00460A40
-bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect *effect)
+bool __cdecl FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect *effect)
 {
     ECBase::ECString source(wcstok(0, L" \t"));
     enum CopyMode
@@ -1801,21 +1798,27 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
             return false;
     }
     ECBase::ECString dest(token);
-    int state = 0;
+    enum ParseState
+    {
+        ReadFilter,
+        ReadMode,
+        Finished
+    };
+    ParseState state = ReadFilter;
     token = wcstok(0, L" \t");
-    while (token && state != 2)
+    while (token && state != Finished)
     {
         switch (state)
         {
-        case 0:
-            state = _wcsicmp(token, L"filter") ? 2 : 1;
+        case ReadFilter:
+            state = _wcsicmp(token, L"filter") ? Finished : ReadMode;
             break;
-        case 1:
+        case ReadMode:
             if (!_wcsicmp(token, L"point"))
                 mode = PointFilter;
             else if (!_wcsicmp(token, L"linear"))
                 mode = LinearFilter;
-            state = 2;
+            state = Finished;
             break;
         }
         token = wcstok(0, L" \t");
@@ -1862,8 +1865,6 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
 
 #pragma strict_gs_check(off)
 
-namespace Renderer
-{
 // FUNCTION: 0x00460CE0
 bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
 {
@@ -2008,10 +2009,8 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
     return false;
 }
 
-} // namespace Renderer
-
 // FUNCTION: 0x004610A0
-bool Renderer::FrameBufferEffect::ParseRunInstruction(FrameBufferFilter *filter, FrameBufferEffect *) throw()
+bool FrameBufferEffect::ParseRunInstruction(FrameBufferFilter *filter, FrameBufferEffect *) throw()
 {
     FBIRunSemantic *instruction;
     wchar_t *token = wcstok(0, L" \t");
@@ -2055,14 +2054,8 @@ bool Renderer::FrameBufferEffect::ParseRunInstruction(FrameBufferFilter *filter,
     return false;
 }
 
-namespace Renderer
-{
-bool __cdecl FBParseDump(FrameBufferFilter *filter, FrameBufferEffect *effect);
-
-}
-
 // FUNCTION: 0x00461190
-bool __cdecl Renderer::FBParseDump(FrameBufferFilter *filter, FrameBufferEffect *effect)
+bool __cdecl FBParseDump(FrameBufferFilter *filter, FrameBufferEffect *effect)
 {
     wchar_t *tok = wcstok(0, L" \t");
     if (tok == 0)
@@ -2100,7 +2093,7 @@ bool __cdecl Renderer::FBParseDump(FrameBufferFilter *filter, FrameBufferEffect 
 // FUNCTION: 0x00461370 WStringMap<Renderer::FrameBufferResource *>::~WStringMap
 
 // FUNCTION: 0x00461400
-Renderer::FrameBufferEffect::FrameBufferEffect(const wchar_t *name)
+FrameBufferEffect::FrameBufferEffect(const wchar_t *name)
     : enabled(0), stages(0), resources(0), dependents(0), requirements(0)
 {
     layer = 0;
@@ -2110,29 +2103,17 @@ Renderer::FrameBufferEffect::FrameBufferEffect(const wchar_t *name)
 }
 
 // FUNCTION: 0x004614B0
-Renderer::FrameBufferEffect::~FrameBufferEffect()
+FrameBufferEffect::~FrameBufferEffect()
 {
     UpdateDependencies(6);
     stages.DeleteAll(true);
     resources.ClearAndDeleteValues();
 }
 
-namespace Renderer
-{
-bool __cdecl FBParseAssignment(wchar_t *name, FrameBufferFilter *filter, FrameBufferEffect *effect);
-
-bool __cdecl FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect *effect);
-
-bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect);
-
-bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *filter, wchar_t *line);
-
-} // namespace Renderer
-
 // FUNCTION: 0x00461550 Renderer::FrameBufferFilter::`scalar deleting destructor'
 
 // FUNCTION: 0x00461570
-bool __cdecl Renderer::FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *filter, wchar_t *line)
+bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *filter, wchar_t *line)
 {
     static const wchar_t *s_filterLineSeparators = L" \t";
     wchar_t *token = wcstok(line, s_filterLineSeparators);
@@ -2158,6 +2139,8 @@ bool __cdecl Renderer::FBParseFilterLine(FrameBufferEffect *effect, FrameBufferF
     }
     return false;
 }
+
+} // namespace Renderer
 
 // From
 // src/Rendering/0x00461640_Renderer_FBRenderTargetResource_SetAttribute.cpp
