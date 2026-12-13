@@ -69,9 +69,7 @@ static inline float LengthXYZ(const Math::Vector4f &v)
 
 static inline float LengthXYZ(__m128 v)
 {
-    Math::Vector4f t;
-    t.v = v;
-    return LengthXYZ(t);
+    return LengthXYZ(Math::Vector4f(v));
 }
 
 // VC8 emits these save template IDs in reverse order in .bss.
@@ -112,15 +110,13 @@ static inline Math::Vector4f TriggerScale(const Math::Vector4f &v, float t)
 // FUNCTION: 0x00798DE0
 int CCTrigger::GetNearestPointOnOutline(const Math::Vector4f *point, Math::Vector4f *out)
 {
-    const Math::Vector4f *__restrict query = point;
-    Math::Vector4f *result = out;
     Math::Vector4f best(0.0f, 0.0f, 0.0f);
     float bestDistance = 10000.0f;
     // Exe quirk: compares against cachedQuery, which GetNearestPointOnOutline never writes
     // (only cachedNearest is updated at 0x00798FF4).
     if (Vector3::Equals(point, &cachedQuery))
     {
-        result->v = _mm_load_ps(&cachedNearest.x);
+        out->v = cachedNearest.v;
         return true;
     }
 
@@ -137,7 +133,7 @@ int CCTrigger::GetNearestPointOnOutline(const Math::Vector4f *point, Math::Vecto
             // Unused, as in the original: without it VC8 allocates this in edi, not esi.
             Vector3f *vertices = points;
             Math::Vector4f delta;
-            delta = TriggerSubtract(query->v, points[index].simd);
+            delta = TriggerSubtract(point->v, points[index].simd);
             Math::Vector4f edge;
             edge = TriggerSubtract(points[indices[next]].simd, points[index].simd);
             const float t = TriggerDotXYZ(edge, delta) / TriggerDotXYZ(edge, edge);
@@ -156,7 +152,7 @@ int CCTrigger::GetNearestPointOnOutline(const Math::Vector4f *point, Math::Vecto
                 nearest.v = _mm_add_ps(points[index].simd, offset.v);
             }
             Math::Vector4f error;
-            error.v = _mm_sub_ps(query->v, nearest.v);
+            error.v = _mm_sub_ps(point->v, nearest.v);
             float distance = sqrtf(TriggerDotXYZ(error, error));
             if (distance < bestDistance)
             {
@@ -166,7 +162,7 @@ int CCTrigger::GetNearestPointOnOutline(const Math::Vector4f *point, Math::Vecto
         } while (++i < outlineCount);
     }
     _mm_store_ps(&cachedNearest.x, best.v);
-    result->v = best.v;
+    out->v = best.v;
     return true;
 }
 
@@ -346,14 +342,11 @@ int CCTrigger::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int
                     unsigned int elem;
                     if (gff->GetListElement(&elem, &list, i) != 0 && gff->GetStructType(&elem) == 3)
                     {
-                        Math::Vector4f p;
+                        Vector3f p;
                         p.x = gff->ReadFieldFLOAT(&elem, "XPoint", &success, 0.0f);
                         p.y = gff->ReadFieldFLOAT(&elem, "YPoint", &success, 0.0f);
                         p.z = gff->ReadFieldFLOAT(&elem, "ZPoint", &success, 0.0f);
-                        __m128 point = p.v;
-                        __m128 origin = position.v;
-                        __m128 *target = &this->points[i].simd;
-                        *target = _mm_add_ps(origin, point);
+                        this->points[i] = Vector3f(_mm_add_ps(position.v, p.simd));
                         this->outlineIndices[i] = i;
                     }
                     ++i;
@@ -524,21 +517,12 @@ void CCTrigger::SaveToStruct(Gff4::BlockRef *saveStruct)
     saveStruct->GetStructFieldRef(&blk, Gff4::FieldId::SavegameAreaTriggerGeometry);
     if (blk.block != 0 && this->points != 0)
     {
-        Math::Vector4f origin;
-        origin.x = this->position.x;
-        origin.y = this->position.y;
-        origin.z = this->position.z;
-        Gff4::BlockRef *ref = &blk;
-        ref->ResizeList(this->pointCount);
-        unsigned int index = 0;
-        if (0 < this->pointCount)
+        const Vector3f origin(position.x, position.y, position.z);
+        blk.ResizeList(this->pointCount);
+        for (int index = 0; index < pointCount; ++index)
         {
-            do
-            {
-                const Vector3f d(_mm_sub_ps(this->points[index].simd, origin.v));
-                ref->SetListElementVector3(index, &d);
-                ++index;
-            } while (static_cast<int>(index) < this->pointCount);
+            const Vector3f localPoint = points[index] - origin;
+            blk.SetListElementVector3(index, &localPoint);
         }
     }
 }
@@ -680,8 +664,7 @@ int CCTriggerAudioVolume::Load(CResGFF *gff, unsigned int *gffStruct, Gff4::Bloc
             boundingRadius = 0.0f;
             for (int i = 0; i < pointCount; ++i, ++p)
             {
-                Math::Vector4f diff;
-                diff.v = _mm_sub_ps(position.v, p->simd);
+                const Math::Vector4f diff(_mm_sub_ps(position.v, p->simd));
                 Math::Vector4f copy;
                 _mm_store_ps(&copy.x, diff.v);
                 boundingRadius = boundingRadius > LengthXYZ(diff) ? boundingRadius : LengthXYZ(copy.v);
