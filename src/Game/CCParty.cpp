@@ -100,12 +100,6 @@ extern template ItemRepository **SmartData::Attribute<ItemRepository *,
 extern template ECBase::ECDynArray<unsigned int> *SmartData::Attribute<
     ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetValueAddressForChange();
 
-template <class T> static inline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
-{
-    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
-    __pragma(inline_depth()) return n;
-}
-
 extern template void std::vector<unsigned int>::resize(size_type);
 
 extern LodManager g_lodManager;
@@ -766,57 +760,52 @@ void CCParty::UpdateMemberGuiStats()
     else
         ids = &activePartyIds;
     bool sentMoneyUpdate = false;
-    unsigned int i = 0;
-    if (CallVectorSize(ids) > 0)
+    for (unsigned int i = 0; i < ids->size(); ++i)
     {
-        do
+        CCCreature *c = g_clientExoApp->GetCreatureById((*ids)[i]);
+        if (c != 0)
         {
-            CCCreature *c = g_clientExoApp->GetCreatureById((*ids)[i]);
-            if (c != 0)
+            c->stats.Get()->RefreshCreatureAttributes();
+            c->stats.Get()->UpdateQuickbarUsable();
+            c->RefreshPoolMemberState();
+            Inventory *inv = c->inventory.Get();
+            if (inv->backpack.Get()->dirty)
             {
-                c->stats.Get()->RefreshCreatureAttributes();
-                c->stats.Get()->UpdateQuickbarUsable();
-                c->RefreshPoolMemberState();
-                Inventory *inv = c->inventory.Get();
-                if (inv->backpack.Get()->dirty)
+                inv->backpack.NotifyObservers();
+                inv->backpack.Get()->ClearDirty();
+            }
+            if (inv->plotItems.Get()->dirty)
+            {
+                inv->plotItems.NotifyObservers();
+                inv->plotItems.Get()->ClearDirty();
+            }
+            if (inv->money.Get()->dirty)
+            {
+                inv->money.NotifyObservers();
+                inv->money.Get()->ClearDirty();
+                if (!sentMoneyUpdate && g_clientExoApp != 0 && g_clientExoApp->GetModule() != 0)
                 {
-                    inv->backpack.NotifyObservers();
-                    inv->backpack.Get()->ClearDirty();
-                }
-                if (inv->plotItems.Get()->dirty)
-                {
-                    inv->plotItems.NotifyObservers();
-                    inv->plotItems.Get()->ClearDirty();
-                }
-                if (inv->money.Get()->dirty)
-                {
-                    inv->money.NotifyObservers();
-                    inv->money.Get()->ClearDirty();
-                    if (!sentMoneyUpdate && g_clientExoApp != 0 && g_clientExoApp->GetModule() != 0)
+                    AIMaster *ai = g_clientExoApp->aiMaster;
+                    if (ai != 0)
                     {
-                        AIMaster *ai = g_clientExoApp->aiMaster;
-                        if (ai != 0)
-                        {
-                            CCModule *mod = g_clientExoApp->GetModule();
-                            unsigned int moduleId = mod->CGameObject_data.Get();
-                            CScriptEvent *ev = new CScriptEvent();
-                            ev->type = 0x63;
-                            ev->creator = moduleId;
-                            int total = inv->money.Get()->total.Get();
-                            ev->SetInteger(0, total);
-                            ai->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
-                        }
-                        sentMoneyUpdate = true;
+                        CCModule *mod = g_clientExoApp->GetModule();
+                        unsigned int moduleId = mod->CGameObject_data.Get();
+                        CScriptEvent *ev = new CScriptEvent();
+                        ev->type = 0x63;
+                        ev->creator = moduleId;
+                        int total = inv->money.Get()->total.Get();
+                        ev->SetInteger(0, total);
+                        ai->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
                     }
-                }
-                c->RefreshCommandDisplayStrings();
-                if (c->GetStats() != 0)
-                {
-                    c->GetStats()->RefreshQueuedAbilities();
+                    sentMoneyUpdate = true;
                 }
             }
-            ++i;
-        } while (i < CallVectorSize(ids));
+            c->RefreshCommandDisplayStrings();
+            if (c->GetStats() != 0)
+            {
+                c->GetStats()->RefreshQueuedAbilities();
+            }
+        }
     }
 }
 
@@ -1881,20 +1870,14 @@ void __stdcall CCParty::RebuildSelectionIds(
     SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup> &objects)
 {
     ids.Clear(false);
-    unsigned int i = 0;
-    ECBase::ECDynArray<CCCreature *> *src = objects.GetValueAddress();
-    if (CallVectorSize(objects.GetValueAddress()) > 0)
+    for (unsigned int i = 0; i < objects.GetValueAddress()->size(); ++i)
     {
-        do
+        CCCreature *creature = (*objects.GetValueAddress())[i];
+        if (creature)
         {
-            CCCreature *creature = (*src)[i];
-            if (creature)
-            {
-                unsigned int id = creature->CGameObject_data.Get();
-                ids.push_back(id);
-            }
-            ++i;
-        } while (i < CallVectorSize(src));
+            unsigned int id = creature->CGameObject_data.Get();
+            ids.push_back(id);
+        }
     }
 }
 
@@ -2209,7 +2192,7 @@ bool CCParty::SetSelection(ECBase::ECDynArray<unsigned int> *ids, bool clearFirs
     if (!ids->InlineSize())
         return false;
     unsigned int i;
-    for (i = 0; i < CallVectorSize(ids); i++)
+    for (i = 0; i < ids->size(); i++)
     {
         if (g_clientExoApp->GetCreatureById((*ids)[i]) == 0)
             return false;
@@ -2219,21 +2202,16 @@ bool CCParty::SetSelection(ECBase::ECDynArray<unsigned int> *ids, bool clearFirs
         selectedIds.Clear(false);
         selectedCreatures.GetValueAddress()->Clear(false);
     }
-    i = 0;
-    if (i < CallVectorSize(ids))
+    for (i = 0; i < ids->size(); ++i)
     {
         ECBase::ECDynArray<unsigned int> &sel = selectedIds;
         ECBase::ECDynArray<CCCreature *> *av = selectedCreatures.GetValueAddress();
-        do
-        {
-            unsigned int &entry = (*ids)[i];
-            if (sel.IndexOf(entry) == -1)
-                sel.push_back(entry);
-            CCCreature *creature = g_clientExoApp->GetCreatureById((*ids)[i]);
-            if (av->IndexOf(creature) == -1)
-                av->push_back(creature);
-            i++;
-        } while (i < CallVectorSize(ids));
+        unsigned int &entry = (*ids)[i];
+        if (sel.IndexOf(entry) == -1)
+            sel.push_back(entry);
+        CCCreature *creature = g_clientExoApp->GetCreatureById((*ids)[i]);
+        if (av->IndexOf(creature) == -1)
+            av->push_back(creature);
     }
     selectedCreatures.NotifyObservers();
     return true;
