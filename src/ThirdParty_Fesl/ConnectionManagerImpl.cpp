@@ -2167,23 +2167,33 @@ void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
 {
     if (response->GetStatus() == 0)
     {
-        struct
+        class TermsOfServiceReply
         {
             TxnPacket *packet;
+
+          public:
             char version[32];
-        } reply;
-        reply.packet = response;
-        const int versionSize = sizeof(reply.version);
-        if (!response->GetString("version", reply.version, versionSize))
-            reply.version[0] = 0;
-        int len = strlen(reply.packet->data);
-        ConnectionSession *current = GetConnectionStateMachine()->session;
-        char *text = current->AllocTermsOfService(len);
-        if (text)
-            reply.packet->GetString("tos", text, len);
-        ConnectionStateMachine *ownerCopy = GetConnectionStateMachine();
-        char *__restrict destination = ownerCopy->tosVersion;
-        strncpy(destination, reply.version, versionSize);
+
+            explicit TermsOfServiceReply(TxnPacket *response) : packet(response)
+            {
+                if (!response->GetString("version", version, sizeof(version)))
+                    version[0] = 0;
+            }
+
+            void ReadText(ConnectionStateMachine *machine) const
+            {
+                const int len = strlen(packet->GetData());
+                ConnectionSession *session = machine->session;
+                char *text = session->AllocTermsOfService(len);
+                if (text)
+                    packet->GetString("tos", text, len);
+            }
+        };
+
+        const TermsOfServiceReply reply(response);
+        reply.ReadText(GetConnectionStateMachine());
+        char *__restrict destination = GetConnectionStateMachine()->tosVersion;
+        strncpy(destination, reply.version, sizeof(reply.version));
         ConnectionStateMachine *owner = GetConnectionStateMachine();
         ConnectionSession *__restrict session = owner->session;
         char *terms = session->termsOfService;
