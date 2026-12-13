@@ -133,7 +133,7 @@ void AnimModelLod::Entry::RequestResources()
                     if (s_extension == s_maoExtension)
                     {
                         Graphics::MaterialObjectManager::Handle h =
-                            Graphics::MaterialObjectManager::Get()->Find(&s_fileName);
+                            Graphics::MaterialObjectManager::Get()->Find(s_fileName);
                         if (h.target != 0)
                         {
                             ptrs.push_back(h);

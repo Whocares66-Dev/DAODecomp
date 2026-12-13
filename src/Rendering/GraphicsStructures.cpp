@@ -298,7 +298,7 @@ void __cdecl SetColor(Graphics::IBaseObject *object, const Math::VectorUA4f *col
 }
 
 // FUNCTION: 0x00556250
-void __cdecl SetNodeTreeMaterial(ObjectNode *node, const ECBase::ECString *materialName)
+void __cdecl SetNodeTreeMaterial(ObjectNode *node, const ECBase::ECString &materialName)
 {
     Graphics::MaterialObjectInstance *material = node->materialInstance;
     if (material != 0)
@@ -318,7 +318,7 @@ void __cdecl SetPrimitiveMaterial(Graphics::IBaseObject *object, bool wireframe,
 {
     static const double s_opaqueAlphaThreshold = 0.9999990000000025;
     ECBase::ECString name(GetPrimitiveMaterial(wireframe, noDepth, false));
-    SetNodeTreeMaterial(RootNodeOf(object), &name);
+    SetNodeTreeMaterial(RootNodeOf(object), name);
     unsigned int flags = 0;
     if (!g_primitiveMaterialNoD)
     {

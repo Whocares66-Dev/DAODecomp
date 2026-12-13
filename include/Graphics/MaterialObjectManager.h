@@ -27,16 +27,16 @@ class MaterialObjectManager : public IMemoryFootprint
     typedef Multithreading::SynchSafePointer<MaterialObject> Handle;
     virtual ~MaterialObjectManager();                                     // 0x004F7730
     virtual void GetMemoryFootprint(int *, int *);                        // 0x004F7020
-    static ECBase::ECString *GetDefaultMaterialName();                    // 0x004F6F30
+    static const ECBase::ECString &GetDefaultMaterialName();              // 0x004F6F30
     void ReloadAll();                                                     // 0x004F6F60
-    Handle Find(const ECBase::ECString *name);                            // 0x004F7230
-    Handle Load(const ECBase::ECString *name);                            // 0x004F72D0 (`this` unused;
+    Handle Find(const ECBase::ECString &name);                            // 0x004F7230
+    Handle Load(const ECBase::ECString &name);                            // 0x004F72D0 (`this` unused;
                                                                           // GetObject passes it in ecx)
     void Clear();                                                         // 0x004F7680
     MaterialObjectManager();                                              // 0x004F76B0
     static MaterialObjectManager *Get();                                  // 0x004F77C0
     void Register(Handle *handle);                                        // 0x004F7830
-    Handle GetObject(const ECBase::ECString *name);                       // 0x004F78E0
+    Handle GetObject(const ECBase::ECString &name);                       // 0x004F78E0
     MaterialObjectInstance *CreateInstance(const ECBase::ECString &name); // 0x004F79E0
 
     WStringMap<Handle> materials; // +0x04

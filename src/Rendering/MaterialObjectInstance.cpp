@@ -947,7 +947,7 @@ bool Graphics::MaterialObjectInstance::RenderPasses(Batch *p1, Renderer::RenderC
     if (!result)
     {
         MaterialObjectManager *manager = MaterialObjectManager::Get();
-        MaterialObjectManager::Handle fallback = manager->GetObject(&s_fallbackMaterialObjectName);
+        MaterialObjectManager::Handle fallback = manager->GetObject(s_fallbackMaterialObjectName);
         SetMaterialObject(&fallback);
         flag10 = result;
     }
@@ -1193,7 +1193,7 @@ bool Graphics::MaterialObjectInstance::Render(Batch *p1, Renderer::RenderContext
                     if (flag10 == 1)
                     {
                         MaterialObjectManager *m = MaterialObjectManager::Get();
-                        MaterialObjectManager::Handle fallback = m->GetObject(&s_fallbackMaterialObjectName);
+                        MaterialObjectManager::Handle fallback = m->GetObject(s_fallbackMaterialObjectName);
                         SetMaterialObject(&fallback);
                         flag10 = 0;
                     }

@@ -29,9 +29,9 @@ extern const unsigned int DAT_00AF046C;
 static ECBase::ECString s_defaultMaterialName(L"Default_Miss01.mao");
 
 // FUNCTION: 0x004F6F30
-ECBase::ECString *Graphics::MaterialObjectManager::GetDefaultMaterialName()
+const ECBase::ECString &Graphics::MaterialObjectManager::GetDefaultMaterialName()
 {
-    return &s_defaultMaterialName;
+    return s_defaultMaterialName;
 }
 
 // From src/Rendering/0x004F6F60_Graphics_MaterialObjectManager_ReloadAll.cpp
@@ -83,19 +83,19 @@ template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyF
 
 // From src/Rendering/0x004F7230_Graphics_MaterialObjectManager_Find.cpp
 // FUNCTION: 0x004F7230
-Handle Graphics::MaterialObjectManager::Find(const ECBase::ECString *name)
+Handle Graphics::MaterialObjectManager::Find(const ECBase::ECString &name)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    return materials.GetOrDefault(*name);
+    return materials.GetOrDefault(name);
 }
 
 // From src/Rendering/0x004F72D0_Graphics_MaterialObjectManager_Load.cpp
 // FUNCTION: 0x004F72D0
-Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString *name)
+Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString &name)
 {
-    ECBase::ECString a(*name);
-    ECBase::ECString b(*name);
+    ECBase::ECString a(name);
+    ECBase::ECString b(name);
     if (a.size() > 3)
     {
         ECBase::ECString sub = a.CheckedSubstring(a.size() - 4, ~0u);
@@ -117,7 +117,7 @@ Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString *name)
         a = b;
         res = Resources::Find(a, DAT_00AF046C);
     }
-    ECBase::ECString name2(*name);
+    ECBase::ECString name2(name);
     Handle obj(0);
     if (res.resource)
     {
@@ -179,7 +179,7 @@ void Graphics::MaterialObjectManager::Register(Handle *object)
 
 // From src/Rendering/0x004F78E0_Graphics_MaterialObjectManager_GetObject.cpp
 // FUNCTION: 0x004F78E0
-Handle Graphics::MaterialObjectManager::GetObject(const ECBase::ECString *name)
+Handle Graphics::MaterialObjectManager::GetObject(const ECBase::ECString &name)
 {
     Handle result = Find(name);
     if (result.target == 0)
@@ -191,8 +191,8 @@ Handle Graphics::MaterialObjectManager::GetObject(const ECBase::ECString *name)
         }
         if (result.target == 0)
         {
-            ECBase::ECString *other = GetDefaultMaterialName();
-            if (!name->EqualsNoCase(*other))
+            const ECBase::ECString &other = GetDefaultMaterialName();
+            if (!name.EqualsNoCase(other))
             {
                 result = GetObject(other);
             }
@@ -212,7 +212,7 @@ done:
 // FUNCTION: 0x004F79E0
 Graphics::MaterialObjectInstance *Graphics::MaterialObjectManager::CreateInstance(const ECBase::ECString &name)
 {
-    Handle local = GetObject(&name);
+    Handle local = GetObject(name);
     if (local.target == 0)
     {
         return 0;
