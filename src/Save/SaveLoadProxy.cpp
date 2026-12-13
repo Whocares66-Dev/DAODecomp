@@ -652,7 +652,8 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
     for (unsigned int i = 0; i < count; ++i)
     {
         HeroInfo *other = *heroes->GetOrDefault(i);
-        if (time > static_cast<__int64>(other->timestamp))
+        const __int64 otherTime = other->timestamp;
+        if (time > otherTime)
         {
             heroes->InsertAt(hero, i);
             return;
@@ -774,11 +775,12 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
 
     DateTimeLocalization::FormatDateAndTime(timeVal, info->lastPlayed.GetValueAddress());
     ECBase::ECDynArray<SaveFileInfo *> &saves = *saveFileList.GetValueAddress();
+    const __int64 saveTime = timeVal;
     unsigned int count = saves.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
         SaveFileInfo *existing = saves[i];
-        if (static_cast<__int64>(timeVal) > static_cast<__int64>(existing->key))
+        if (saveTime > static_cast<__int64>(existing->key))
         {
             saves.InsertAt(info, i);
             return;
