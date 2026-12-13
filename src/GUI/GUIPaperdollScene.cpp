@@ -1632,7 +1632,7 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
         CCCreature *sceneCreature = paperCreature.Get();
         sceneCreature->AddToScene(p84);
     }
-    static_cast<GraphicsStructures::Object *>(paperCreature.Get()->CCObject::GetCurrentModel())->SetFlagBits(0x2000);
+    PaperdollModel(paperCreature.Get())->SetFlagBits(0x2000);
     BuildTattooList(&tattoos);
 }
 
@@ -2124,8 +2124,8 @@ void GUI::GUIPaperdoll::Setup()
             CCWayPoint *waypoint = static_cast<SharedCharacterStage *>(module->overrideArea)->GetObjectList()[index];
             if (waypoint && waypoint->tagText == L"char_chargen")
             {
-                float *angles = &waypoint->orientation.x;
-                creatureOrientation = Quaternion::FromYawPitchRoll(angles[0], angles[1], angles[2]);
+                const Math::Vector4f &orientation = waypoint->orientation;
+                creatureOrientation = Quaternion::FromYawPitchRoll(orientation.x, orientation.y, orientation.z);
                 creaturePosition.v = waypoint->position.v;
                 UpdateCamera(0);
                 return;
@@ -2947,11 +2947,9 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
         AnimBase *b = paperdoll->paperCreature.Get()->GetAnimation();
         if (a && b)
         {
-            Graphics::IBaseObject *px = a->modelLods->currentModel;
-            GraphicsStructures::Object *x = static_cast<GraphicsStructures::Object *>(px);
-            Graphics::IBaseObject *py = b->modelLods->currentModel;
-            GraphicsStructures::Object *y = static_cast<GraphicsStructures::Object *>(py);
-            GUI::CopyEquipmentToPaperCreature(x, y, paperdoll->paperCreature.Get());
+            GraphicsStructures::Object *source = static_cast<GraphicsStructures::Object *>(a->modelLods->currentModel);
+            GraphicsStructures::Object *target = static_cast<GraphicsStructures::Object *>(b->modelLods->currentModel);
+            GUI::CopyEquipmentToPaperCreature(source, target, paperdoll->paperCreature.Get());
         }
         else
         {
