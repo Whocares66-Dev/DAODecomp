@@ -286,9 +286,9 @@ static __forceinline void WriteHeroicStats(TiXmlElement *root, CreaturePropertie
             heroicTable->GetIntByIndices(r, idCol, &id);
             TiXmlElement *elem = new TiXmlElement(name.ToUtf8().c_str());
             elem->SetAttribute("ID", id);
-            elem->SetAttribute("Current", (int)props->GetCurrent(id));
-            elem->SetAttribute("Base", (int)props->GetBase(id));
-            elem->SetAttribute("Total", (int)props->GetTotal(id));
+            elem->SetAttribute("Current", props->GetCurrent(id));
+            elem->SetAttribute("Base", props->GetBase(id));
+            elem->SetAttribute("Total", props->GetTotal(id));
             heroicList->LinkEndChild(elem);
         }
     }
@@ -344,7 +344,7 @@ static __forceinline void WriteHeroStats(ECBase::ECString &filePath)
 
     CreatureProperties *props = &stats->properties;
     int xpNeeded = 0;
-    int xp = (int)GetPropTotal(props, 0x13);
+    int xp = GetPropTotal(props, 0x13);
     C2DASource *expTable;
     {
         const ECBase::ECString tableName(L"exptable");
@@ -372,24 +372,24 @@ static __forceinline void WriteHeroStats(ECBase::ECString &filePath)
     int race = stats->GetRacialType();
     root->SetAttribute("Race", race);
     root->SetAttribute("Class", stats->GetClass());
-    root->SetAttribute("Gender", (int)appearance->gender);
+    root->SetAttribute("Gender", appearance->gender);
     root->SetAttribute("Area", areaName.ToUtf8().c_str());
     root->SetAttribute("Origin", stats->GetBackground());
     root->SetAttribute("SoundSet", hero->soundSetName.ToUtf8().c_str());
     SmartData::Attribute<Money *, SmartData::PointerMemberLookup> *moneyAttr = &hero->inventory.Get()->money;
     Money *money = moneyAttr->Get();
     root->SetAttribute("Money", money->total.Get());
-    root->SetAttribute("CurrentHealth", (int)GetPropCurrent(props, 7));
-    root->SetAttribute("MaxHealth", (int)GetPropTotal(props, 7));
-    root->SetAttribute("CurrentStamina", (int)GetPropCurrent(props, 8));
-    root->SetAttribute("MaxStamina", (int)GetPropTotal(props, 8));
+    root->SetAttribute("CurrentHealth", GetPropCurrent(props, 7));
+    root->SetAttribute("MaxHealth", GetPropTotal(props, 7));
+    root->SetAttribute("CurrentStamina", GetPropCurrent(props, 8));
+    root->SetAttribute("MaxStamina", GetPropTotal(props, 8));
     root->SetAttribute("Level", hero->GetLevel());
     root->SetAttribute("XP", xp);
     root->SetAttribute("XPNeeded", xpNeeded);
     root->SetAttribute("Platform", "PC");
     if (hero->portraitProperties.Get() != 0)
     {
-        root->SetAttribute("Tint", (int)hero->portraitProperties.Get()->portraitTint.Get());
+        root->SetAttribute("Tint", hero->portraitProperties.Get()->portraitTint.Get());
     }
 
     WriteAbilityList(root, stats, 2, "SpellList", "Spell");
@@ -404,8 +404,8 @@ static __forceinline void WriteHeroStats(ECBase::ECString &filePath)
         ECBase::ECString statName;
         g_rules->gdaStore->FindTable(0x62)->GetStringByRowId(statIds[i], 0x1f872a59, &statName);
         TiXmlElement *elem = new TiXmlElement(statName.ToUtf8().c_str());
-        elem->SetAttribute("Base", (int)props->GetBase(statIds[i]));
-        elem->SetAttribute("Modifier", (int)props->GetModifier(statIds[i]));
+        elem->SetAttribute("Base", props->GetBase(statIds[i]));
+        elem->SetAttribute("Modifier", props->GetModifier(statIds[i]));
         statList->LinkEndChild(elem);
     }
 
@@ -720,24 +720,20 @@ void GUI::GUIPaperdoll::SetOrientation(float *quaternion)
 // FUNCTION: 0x007B2310
 bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollLeftMessage &msg)
 {
-    float scale = (float)g_graphics->sceneTime;
-    float angle = (float)(scale * rotationSpeed * 0.0010000000474974513);
-    Quaternion local10;
-    Quaternion *quaternion = &creatureOrientation;
-    Quaternion *r = Quaternion::Multiply(&local10, *quaternion, Quaternion::FromYawPitchRoll(angle, 0.0f, 0.0f));
-    quaternion->x = r->x;
-    quaternion->y = r->y;
-    quaternion->z = r->z;
-    quaternion->w = r->w;
-    SetOrientation(&quaternion->x);
+    float elapsed = g_graphics->sceneTime;
+    float yaw = elapsed * rotationSpeed * 0.001f;
+    Quaternion product;
+    creatureOrientation =
+        *Quaternion::Multiply(&product, creatureOrientation, Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f));
+    SetOrientation(&creatureOrientation.x);
     return true;
 }
 
 // FUNCTION: 0x007B23A0
 bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollRightMessage &msg)
 {
-    float a = (float)g_graphics->sceneTime;
-    float yaw = (float)(-a * rotationSpeed * 0.0010000000474974513);
+    float elapsed = g_graphics->sceneTime;
+    float yaw = -elapsed * rotationSpeed * 0.001f;
     Quaternion product;
     creatureOrientation =
         *Quaternion::Multiply(&product, creatureOrientation, Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f));
@@ -751,7 +747,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
     if (cameraBlendActive != 0)
     {
         cameraBlendActive = 0;
-        cameraBlendElapsed = (float)((double)s_cameraBlendExtraSeconds + 4.0);
+        cameraBlendElapsed = s_cameraBlendExtraSeconds + 4.0;
         g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraTargetPosition, 0.0f, 0);
         g_clientExoApp->gameModeController->cameraRig->SetOrientation(&cameraTargetOrientation, 0.0f, false);
     }
@@ -767,14 +763,14 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
         float pitchDelta = msg.pitchDelta;
         if (-60.0 > pitchDelta + cameraPitch)
         {
-            pitchDelta = (float)(-60.0 - cameraPitch);
+            pitchDelta = -60.0 - cameraPitch;
         }
         else if (10.0 < pitchDelta + cameraPitch)
         {
-            pitchDelta = (float)(10.0 - cameraPitch);
+            pitchDelta = 10.0 - cameraPitch;
         }
         cameraPitch = pitchDelta + cameraPitch;
-        pitchDelta = (float)(pitchDelta * 0.017453279346227646);
+        pitchDelta = pitchDelta * 0.01745328f;
         __declspec(align(16)) Quaternion pitchRotation;
         {
             Math::Vector4f axis;
@@ -864,7 +860,7 @@ static inline float BoundsExtent(const Math::Vector4f &from, const Math::Vector4
     return Vector3::Magnitude(*xyz.FromHomogeneous(Math::Vector4f::SubHomogeneous(&difference, &from, &to)));
 }
 
-static inline void ScaleCameraAxis(Math::Vector4f *__restrict out, const Vector3 *__restrict axis, const float scale)
+static inline void ScaleCameraAxis(Math::Vector4f *out, const Vector3 *axis, const float scale)
 {
     out->x = scale * axis->x;
     out->y = scale * axis->y;
@@ -1026,7 +1022,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
     static float *const s_cameraHeightOffsetPtr = &s_cameraHeightOffset;
     static const float s_cameraFarDistance = 200.0f, s_charGenSubjectHeight = 1.9f, s_shaleSubjectHeight = 2.1f;
 
-    struct __declspec(align(16)) CameraWorkspace
+    struct CameraWorkspace
     {
         Math::Vector4f origin;
         Math::Vector4f ignored;
@@ -1141,16 +1137,16 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
             paperCreature.Get()->GetAnimation()->modelLods->currentModel->GetWorldBoundingBoxCorners(
                 &work.origin, &work.bottom, &right, &work.ignored, &work.ignored, &work.ignored, &work.ignored,
                 &work.ignored);
-            height = (float)(AppearanceHeight(paperCreature.Get()->appearance) * 1.100000023841858);
+            height = AppearanceHeight(paperCreature.Get()->appearance) * 1.1f;
             depth = BoundsExtent(work.origin, work.bottom, work.depthDifference, work.depthDirection);
             horizontalFit.subjectWidth = BoundsExtent(work.origin, right, work.widthDifference, work.widthDirection);
         }
         work.SetHalfHeight(height * 0.5);
-        height = (float)(view.fov * 0.017453279346227646 * 0.5);
+        height = view.fov * 0.01745328f * 0.5;
         height = tan(height);
-        height = (float)(work.HalfHeight() / height);
+        height = work.HalfHeight() / height;
         height = height * s_fitMargin;
-        height = (float)(height + depth * 0.5);
+        height = height + depth * 0.5;
         if (paperdollMode == 0 && paperCreature.Get() && paperCreature.Get()->appearance)
         {
             ECBase::ECString race;
@@ -1162,12 +1158,12 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
                 {
                     double metric;
                     metric = horizontalFit.viewport->GetWidth();
-                    depth = (float)(metric / horizontalFit.viewport->GetHeight());
+                    depth = metric / horizontalFit.viewport->GetHeight();
                     metric = horizontalFit.subjectWidth * 0.5;
-                    depth = (float)(depth * view.fov * 0.017453279346227646 * 0.5);
+                    depth = depth * view.fov * 0.01745328f * 0.5;
                     depth = tan(depth);
-                    depth = (float)(metric / depth);
-                    depth = (float)(depth + horizontalFit.subjectWidth * 0.4000000059604645);
+                    depth = metric / depth;
+                    depth = depth + horizontalFit.subjectWidth * 0.4f;
                     if (depth > height)
                         height = depth;
                 }
@@ -1179,8 +1175,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         cameraTargetOrientation =
             *::new (&work.bodyRotation) Quaternion(Quaternion::FromYawPitchRoll(s_yawDegrees, cameraPitch, 0));
         CopyCameraVector(cameraTargetPosition, creaturePosition);
-        cameraTargetPosition.z =
-            (float)(*s_cameraHeightOffsetPtr + work.HalfHeight() + view.offset + cameraTargetPosition.z);
+        cameraTargetPosition.z = *s_cameraHeightOffsetPtr + work.HalfHeight() + view.offset + cameraTargetPosition.z;
         work.bodyDir.x = 0;
         work.bodyDir.y = height;
         work.bodyDir.z = 0;
@@ -1196,7 +1191,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
             cameraTargetPosition.v = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), side.v);
         }
         CopyCameraVector(cameraPivot, creaturePosition);
-        cameraPivot.z = (float)(view.offset + work.HalfHeight() + cameraPivot.z);
+        cameraPivot.z = view.offset + work.HalfHeight() + cameraPivot.z;
     }
     if (paperdollMode == 1)
     {
@@ -1228,7 +1223,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         if (sceneCamera)
         {
             sceneCamera->SetPositionOrientation(&cameraPosition.x, &orientation.x);
-            float radians = (float)(view.fov * 0.017453279346227646);
+            float radians = view.fov * 0.01745328f;
             sceneCamera->SetFieldOfView(radians);
             sceneCamera->SetNearFar(0.1f, s_cameraFarDistance);
             Graphics::RenderTarget *viewport = p80->GetRenderTarget();
@@ -1270,7 +1265,7 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(ECBase::ECString *fileName)
                 {
                     if ((*vec)[i] == text)
                     {
-                        headPreset = (float)i;
+                        headPreset = i;
                         break;
                     }
                 }
@@ -1321,7 +1316,7 @@ __forceinline Gff4::ListReader ReadListById(Gff4::StructReader &reader, unsigned
         memcpy(&offset, reader.dataPtr + fieldOffset, sizeof(offset));
         if (offset != -1)
         {
-            unsigned type = static_cast<unsigned short>(field->typeWord);
+            unsigned type = field->typeWord & 0xffff;
             Gff4::FileHeader *image = reader.image;
             unsigned size = reader.imageSize;
             char *address = image->Data() + offset;
@@ -1347,7 +1342,7 @@ static __forceinline void ReadUniqueValues(
         ECBase::ECDynArray<SmartData::Attribute<T> > *values = attr.GetValueAddress();
         for (unsigned i = 0; i < count; ++i)
         {
-            SmartData::Attribute<T> value(static_cast<T>(read(data, offset + (i + 1) * sizeof(T))));
+            SmartData::Attribute<T> value(read(data, offset + (i + 1) * sizeof(T)));
             if (values->IndexOf(value) != -1)
                 continue;
             values->push_back(value);
@@ -1366,13 +1361,13 @@ void GUI::GUIPaperdoll::Update(float dt)
     }
     if (idleAnimationTimer <= 0.0f)
     {
-        int r = rand() % 5 + 0x280;
+        int animationId = rand() % 5 + 0x280;
         if (paperCreature.Get() != 0)
         {
-            paperCreature.Get()->Play(r, 1.0f, -2.0f, 1);
+            paperCreature.Get()->Play(animationId, 1.0f, -2.0f, 1);
         }
-        unsigned int u = static_cast<unsigned>(rand()) % 40;
-        idleAnimationTimer = (float)((float)u + 10.0 + idleAnimationTimer);
+        unsigned int delay = rand() % 40u;
+        idleAnimationTimer = delay + 10.0f + idleAnimationTimer;
     }
     if (paperCreature.Get() != 0)
     {
@@ -1382,17 +1377,17 @@ void GUI::GUIPaperdoll::Update(float dt)
     {
         if (cameraBlendActive != 0)
         {
-            Math::Vector4f *pCur = &cameraPosition;
-            Math::Vector4f *pTgt = &cameraTargetPosition;
-            float d = Math::Vector4f::DistanceSquared(pTgt, pCur);
-            if (!(d < Math::EPSILON))
+            Math::Vector4f *position = &cameraPosition;
+            Math::Vector4f *target = &cameraTargetPosition;
+            float distanceSquared = Math::Vector4f::DistanceSquared(target, position);
+            if (!(distanceSquared < Math::EPSILON))
             {
-                float v = cameraBlendElapsed + dt;
-                cameraBlendElapsed = v;
-                float lim = (float)(s_cameraBlendExtraSeconds + 4.0);
-                if (v > lim)
+                float blend = cameraBlendElapsed + dt;
+                cameraBlendElapsed = blend;
+                float duration = s_cameraBlendExtraSeconds + 4.0;
+                if (blend > duration)
                 {
-                    pCur->v = pTgt->v;
+                    position->v = target->v;
                     cameraOrientation = cameraTargetOrientation;
                     cameraBlendActive = 0;
                     cameraBlendElapsed = 0.0f;
@@ -1401,15 +1396,15 @@ void GUI::GUIPaperdoll::Update(float dt)
                 }
                 else
                 {
-                    v = (float)(v / (s_cameraBlendExtraSeconds + 4.0));
+                    blend = blend / (s_cameraBlendExtraSeconds + 4.0);
                     {
-                        Math::Vector4f tmp;
-                        pCur->v = Vector3::Lerp(&tmp, pCur, pTgt, v)->v;
+                        Math::Vector4f blendedPosition;
+                        position->v = Vector3::Lerp(&blendedPosition, position, target, blend)->v;
                     }
                     {
                         Quaternion blended;
                         cameraOrientation =
-                            *Quaternion::Slerp(&blended, &cameraOrientation, &cameraTargetOrientation, v);
+                            *Quaternion::Slerp(&blended, &cameraOrientation, &cameraTargetOrientation, blend);
                     }
                     g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraPosition, 0.0f, 0);
                     g_clientExoApp->gameModeController->cameraRig->SetOrientation(&cameraOrientation, 0.0f, false);
@@ -1573,7 +1568,7 @@ void GUI::GUIPaperdoll::Refresh(CCCreature *hero, bool loadPreset, bool noPoseSy
             int race = GetHeroRaceGenderIndex();
             CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
             ECBase::ECDynArray<ECBase::ECString> *presets = &cfg->headPresets[race];
-            ECBase::ECString *name = presets->At((unsigned int)headPreset);
+            ECBase::ECString *name = presets->At(headPreset);
             LoadHeadPresetByName(name);
             ReadSlidersFromRecipe();
             KeepNonSliderTargets();
@@ -1665,17 +1660,17 @@ bool GUI::GUIPaperdoll::HandleMessage(const EquipmentChangedMessage &msg)
 }
 
 // FUNCTION: 0x007B8900
-bool GUI::GUIPaperdoll::HandleMessage(const CharGenAssignAbilityMessage &param_1)
+bool GUI::GUIPaperdoll::HandleMessage(const CharGenAssignAbilityMessage &message)
 {
-    const int *abilityId = &param_1.abilityId;
-    if (*abilityId < 0)
+    const int &abilityId = message.abilityId;
+    if (abilityId < 0)
     {
-        vecF0.RemoveValue(-*abilityId);
+        vecF0.RemoveValue(-abilityId);
         return true;
     }
-    if (!vecF0.VectorContains(*abilityId))
+    if (!vecF0.VectorContains(abilityId))
     {
-        vecF0.push_back(*abilityId);
+        vecF0.push_back(abilityId);
     }
     return true;
 }
@@ -2260,7 +2255,7 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
             arg = src->appearance->appearanceType;
             CCCreature *target = paperCreature.Get();
             MovementController *movement = &target->movementController;
-            movement->SetAppearanceType((unsigned short)arg, src->GetGender());
+            movement->SetAppearanceType(arg, src->GetGender());
             unsigned int kind = sourceCreature->appearance->GetModelKind(0);
             paperCreature.Get()->CreateAnimBase(kind);
             ScriptVariableKey key;
@@ -2669,7 +2664,7 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
         int raceGender = GetHeroRaceGenderIndex();
         CharGenMorphConfig *config = CharGenMorphConfig::Get();
         ECDynArray<ECString> &presets = config->headPresets[raceGender];
-        const ECString &preset = presets[static_cast<unsigned>(headPreset)];
+        const ECString &preset = presets[headPreset];
         FlatRef root;
         WriteString(*file.GetRootRef(&root), Gff4::FieldId::CharHeadName, preset);
     }
@@ -2692,7 +2687,7 @@ GUI::HeadPreset::HeadPreset()
 }
 
 // FUNCTION: 0x007BFE10
-GUI::GUIPaperdoll::GUIPaperdoll(int arg1, int arg2)
+GUI::GUIPaperdoll::GUIPaperdoll(int width, int height)
     : sourceCreature(0), paperCreature(0), flag6C(0), obj70(0), obj74(0), renderTargetHandle(0), p80(0), p84(0),
       sceneCamera(0), tokenObserver(L"GUI.SelectedChar.Equipment", new EquipmentChangedMessage(), this), flagD9(1),
       vecF0(0), attr100(ECBase::ECDynArray<CharData *>(0)), rotationSpeed(25.0f),
@@ -2700,10 +2695,10 @@ GUI::GUIPaperdoll::GUIPaperdoll(int arg1, int arg2)
       paperdollMode(0), attr144(0), attr154(false), cameraPitch(GUI::GUIPaperdoll::s_initialCameraPitch),
       cameraPosition(0.0f, 0.0f, 0.0f), cameraTargetPosition(0.0f, 0.0f, 0.0f), cameraPivot(0.0f, 0.0f, 0.0f),
       cameraOrientation(0.0f, 0.0f, 0.0f, 1.0f), cameraTargetOrientation(0.0f, 0.0f, 0.0f, 1.0f), cameraBlendActive(0),
-      snapNextCameraPreset(1), cameraBlendElapsed(0.0f), idleAnimationTimer((float)((unsigned int)rand() % 40u) + 10.0),
-      headMorphModel(0), vec1D4(0), morphRecipe(0), vec1E8(0), tattoos(0), lister2d0(0), renderTargetWidth(arg1),
-      renderTargetHeight(arg2), commands(0), lastMorph(0), creatureRequestId(0), morphApplyRequestId(0), morphSub2f8(0),
-      morphSub2fc(0), screenshotPaperdoll(0), sync310(0), creatureSelectionMode(0)
+      snapNextCameraPreset(1), cameraBlendElapsed(0.0f), idleAnimationTimer(rand() % 40u + 10.0f), headMorphModel(0),
+      vec1D4(0), morphRecipe(0), vec1E8(0), tattoos(0), lister2d0(0), renderTargetWidth(width),
+      renderTargetHeight(height), commands(0), lastMorph(0), creatureRequestId(0), morphApplyRequestId(0),
+      morphSub2f8(0), morphSub2fc(0), screenshotPaperdoll(0), sync310(0), creatureSelectionMode(0)
 {
     memset(&mouthHeight, 0, 200);
     ResetMorphEditor();
@@ -2921,9 +2916,9 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
             if (!noPoseSync && oldPaperdoll->paperCreature.Get()->GetAnimation())
             {
                 int id = paperdoll->paperCreature.Get()->GetAnimation()->currentAnimId;
-                int t = paperdoll->paperCreature.Get()->GetAnimation()->GetAnimationTimeById(id);
+                int timeMs = paperdoll->paperCreature.Get()->GetAnimation()->GetAnimationTimeById(id);
                 pendingCreature->Play(id, 1.0f, -1.0f, 1);
-                pendingCreature->GetAnimation()->SetAnimationTimeById(id, (float)(t * 0.0010000000474974513));
+                pendingCreature->GetAnimation()->SetAnimationTimeById(id, timeMs * 0.001f);
             }
             GUIPaperdoll *portraitPaperdoll = paperdoll;
             if (portraitPaperdoll->paperCreature.Get()->portraitRenderer)

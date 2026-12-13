@@ -2230,12 +2230,12 @@ void PlaySoundSetEntryMessage::Read(Messages::DataStream *stream)
 // FUNCTION: 0x0060AE60
 bool GUI::DragonAgeGUISystem::Initialize(ECBase::ECString *arg)
 {
-    bool bVar1 = GUISystem::Initialize(arg);
+    bool initialized = GUISystem::Initialize(arg);
     GuiCommands::RegisterDragonAgeCommands(&scaleformManager->commands);
     EclipseGame *game = GetEclipseGame();
     if (game->f1E8 != 0)
         CacheScene(ScriptConst::GUI_START_MENU);
-    return bVar1;
+    return initialized;
 }
 
 static __forceinline void SendSceneTutorial(int eventType)
@@ -2638,19 +2638,19 @@ void GUI::DragonAgeGUISystem::OnGameModeChanged()
     }
     else
     {
-        bool bVar2 =
+        bool fullScreenPanelShown =
             (gameMode == ScriptConst::GM_GUI || gameMode == ScriptConst::GM_CHARGEN) && (char)IsFullScreenPanelShown();
-        bool bVar1 = gameMode == ScriptConst::GM_GUI && dialogBoxUp;
-        bool bVar7 = false;
+        bool dialogShown = gameMode == ScriptConst::GM_GUI && dialogBoxUp;
+        bool loadingSave = false;
         if (gameMode == ScriptConst::GM_LOADING)
         {
-            GameMode *m = g_clientExoApp->gameModeController->modes[ScriptConst::GM_LOADING];
-            if (m != 0)
+            GameMode *loading = g_clientExoApp->gameModeController->modes[ScriptConst::GM_LOADING];
+            if (loading != 0)
             {
-                bVar7 = m->GetLoadKind() == LoadingKindSave;
+                loadingSave = loading->GetLoadKind() == LoadingKindSave;
             }
         }
-        if (!bVar2 && !bVar1 && !bVar7)
+        if (!fullScreenPanelShown && !dialogShown && !loadingSave)
         {
             if (gameMode == ScriptConst::GM_GUI)
             {
@@ -2673,9 +2673,8 @@ void GUI::DragonAgeGUISystem::OnGameModeChanged()
 }
 
 // FUNCTION: 0x0060BDE0
-inline __declspec(noinline) Math::Vector4f *GUI::DragonAgeGUISystem::ClampToMapRadius(Math::Vector4f *out, float x,
-                                                                                      float y, float cx, float cy,
-                                                                                      float radius, bool *inside)
+Math::Vector4f *GUI::DragonAgeGUISystem::ClampToMapRadius(Math::Vector4f *out, float x, float y, float cx, float cy,
+                                                          float radius, bool *inside)
 {
     float mapX = x;
     float mapY = y;
@@ -2683,37 +2682,35 @@ inline __declspec(noinline) Math::Vector4f *GUI::DragonAgeGUISystem::ClampToMapR
     bool inBounds = true;
     if (radius > angle)
     {
-        Math::Vector4f a;
-        Math::Vector4f b;
-        a.x = x;
-        a.y = y;
-        a.z = angle;
-        b.x = cx;
-        b.y = cy;
-        b.z = 0.0f;
-        CCArea *areaRaw = g_clientExoApp->GetControlledCreatureArea();
-        _mm_store_ps(&a.x, _mm_sub_ps(a.v, _mm_load_ps(&b.x)));
-        b.v = a.v;
-        float dx = b.x;
-        float dy = b.y;
-        CCArea *area = areaRaw;
-        float d2 = (dx * dx + dy * dy) + b.z * b.z;
-        float dist = (float)sqrt((double)d2);
-        dist = dist * area->minimapScale;
-        if (dist < radius + 5.0)
+        Math::Vector4f point;
+        Math::Vector4f offset;
+        point.x = x;
+        point.y = y;
+        point.z = angle;
+        offset.x = cx;
+        offset.y = cy;
+        offset.z = 0.0f;
+        CCArea *area = g_clientExoApp->GetControlledCreatureArea();
+        offset.v = _mm_sub_ps(point.v, offset.v);
+        float dx = offset.x;
+        float dy = offset.y;
+        float distanceSquared = (dx * dx + dy * dy) + offset.z * offset.z;
+        float distance = sqrt(distanceSquared);
+        distance = distance * area->minimapScale;
+        if (distance < radius + 5.0)
         {
             inBounds = true;
         }
         else
         {
             inBounds = false;
-            mapX = ((x - cx) / dist) * radius + cx;
-            mapY = ((y - cy) / dist) * radius + cy;
-            float fy = y - cy;
-            float fx = x - cx;
-            float ang = (float)atan2((double)fy, (double)fx);
-            float m = (float)(ang * 57.29577791868205);
-            angle = (float)(m + 90.0);
+            mapX = ((x - cx) / distance) * radius + cx;
+            mapY = ((y - cy) / distance) * radius + cy;
+            float deltaY = y - cy;
+            float deltaX = x - cx;
+            float radians = atan2(deltaY, deltaX);
+            float degrees = radians * 57.29577791868205;
+            angle = degrees + 90.0;
         }
     }
     *inside = inBounds;
@@ -2813,9 +2810,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowInventoryGUIMessage
 // FUNCTION: 0x0060C670
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowContainerGUIMessage &message)
 {
-    bool canAdd = message.canAddItems;
-    int v4 = (int)message.container;
-    GUI::ShowInventoryGUIMessage msg(v4, canAdd);
+    GUI::ShowInventoryGUIMessage msg(message.container, message.canAddItems);
     return HandleMessage(msg);
 }
 
@@ -2825,35 +2820,35 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowContainerGUIMessage
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToLevelUpMessage &message)
 {
     g_clientExoApp->GetParty();
-    unsigned int id;
+    unsigned int controlledId;
     if (g_clientExoApp == 0)
     {
-        id = 0xffffffff;
+        controlledId = 0xffffffff;
     }
     else
     {
-        id = g_clientExoApp->GetControlledCreatureId();
+        controlledId = g_clientExoApp->GetControlledCreatureId();
     }
-    CCCreature *a = g_clientExoApp->GetCreatureById(id);
-    CCCreature *b = g_clientExoApp->GetCreatureById(message.creatureId);
+    CCCreature *controlled = g_clientExoApp->GetCreatureById(controlledId);
+    CCCreature *requested = g_clientExoApp->GetCreatureById(message.creatureId);
     unsigned int target = 0xffffffff;
-    if (a != 0 && a->canLevelUp.Get() && message.preferControlledCreature)
+    if (controlled != 0 && controlled->canLevelUp.Get() && message.preferControlledCreature)
     {
-        target = id;
+        target = controlledId;
     }
-    else if (b != 0 && b->CanLevelUp())
+    else if (requested != 0 && requested->CanLevelUp())
     {
         target = message.creatureId;
     }
     if (target != 0xffffffff)
     {
-        CCModule *mod = g_clientExoApp->GetModule();
-        unsigned int pv = mod->CGameObject_data.Get();
-        CScriptEvent *ev = new CScriptEvent();
-        ev->creator = pv;
-        ev->type = ScriptConst::EVENT_TYPE_PLAYERLEVELUP;
-        ev->SetObject(0, target);
-        g_clientExoApp->aiMaster->DeliverNow(pv, pv, AIEventKindScript, ev);
+        CCModule *module = g_clientExoApp->GetModule();
+        unsigned int moduleId = module->CGameObject_data.Get();
+        CScriptEvent *event = new CScriptEvent();
+        event->creator = moduleId;
+        event->type = ScriptConst::EVENT_TYPE_PLAYERLEVELUP;
+        event->SetObject(0, target);
+        g_clientExoApp->aiMaster->DeliverNow(moduleId, moduleId, AIEventKindScript, event);
     }
     return true;
 }
@@ -2945,23 +2940,23 @@ void GUI::DragonAgeGUISystem::CallFunctionOnMovie(ECBase::ECString *name, ECBase
 namespace GUI
 {
 // FUNCTION: 0x0060CA10
-__declspec(noinline) Math::Vector4f *DragonAgeGUISystem::WorldToMapPosition(Math::Vector4f *output, float x, float y)
+Math::Vector4f *DragonAgeGUISystem::WorldToMapPosition(Math::Vector4f *output, float x, float y)
 {
     CCArea *area = g_clientExoApp->GetControlledCreatureArea();
-    float a = area->minimapLeft.Get();
+    float left = area->minimapLeft.Get();
     area = g_clientExoApp->GetControlledCreatureArea();
-    float b = area->minimapTop.Get();
+    float top = area->minimapTop.Get();
     area = g_clientExoApp->GetControlledCreatureArea();
-    float c = area->minimapRight.Get();
+    float right = area->minimapRight.Get();
     area = g_clientExoApp->GetControlledCreatureArea();
-    float d = area->minimapBottom.Get();
+    float bottom = area->minimapBottom.Get();
     area = g_clientExoApp->GetControlledCreatureArea();
-    float e = area->mapPixelsX;
+    float pixelWidth = area->mapPixelsX;
     area = g_clientExoApp->GetControlledCreatureArea();
-    float t = (x - a) / (c - a);
-    output->x = t * e;
-    float t2 = (y - b) / (d - b);
-    output->y = t2 * area->mapPixelsY;
+    float normalizedX = (x - left) / (right - left);
+    output->x = normalizedX * pixelWidth;
+    float normalizedY = (y - top) / (bottom - top);
+    output->y = normalizedY * area->mapPixelsY;
     output->z = 0.0f;
     return output;
 }
@@ -3111,12 +3106,12 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
         return;
     }
     unsigned int count = list->size();
-    unsigned int index = (unsigned int)list->IndexOf(selectedChar.Get());
+    unsigned int index = list->IndexOf(selectedChar.Get());
     if (index == 0xffffffff)
     {
         return;
     }
-    unsigned int step = count + (unsigned int)direction;
+    unsigned int step = count + direction;
     ECBase::ECDynArray<unsigned int> *summons = party->summons.GetValueAddress();
     // Exe quirk (0x0060EF8A..0x0060EFEC): skip summons; take any id other than -1;
     // take -1 only if it is the selected creature or unavailable.
@@ -3267,11 +3262,11 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StartDraggingMessage &m
             Input::Get()->AxisPair(&out, &key);
         }
         GFxMouseEvent ev;
-        float fx = (float)out.x;
+        float fx = out.x;
         ev.SpecialKeysState.States = 0;
         ev.x = fx;
         ev.Type = GFxEvent::MouseDown;
-        ev.y = (float)out.y;
+        ev.y = out.y;
         ev.ScrollDelta = 0.0f;
         ev.Button = 0;
         ev.MouseIndex = 0;
@@ -3766,7 +3761,7 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, ECBase::ECDy
         return;
     float &timer = field158;
     double delta = dt;
-    timer = (float)(delta + timer);
+    timer = (delta + timer);
     if (!(timer >= 0.06666667014360428f) && sceneId == 42)
         return;
     unsigned int n = creatures.size();
@@ -3850,9 +3845,8 @@ void GUI::DragonAgeGUISystem::ShowOnlyFullScreen(int sceneId)
 // From
 // src/GUI/0x00611780_GUI_DragonAgeGUISystem_HandleMessage_DisplayLastFullScreenGUIMessage.cpp
 // FUNCTION: 0x00611780
-bool GUI::DragonAgeGUISystem::HandleMessage(const ::DisplayLastFullScreenGUIMessage &message_)
+bool GUI::DragonAgeGUISystem::HandleMessage(const ::DisplayLastFullScreenGUIMessage &)
 {
-    int message = (int)&message_;
     g_clientExoApp->SetGameMode(ScriptConst::GM_GUI, 0, 0);
     ShowOnlyFullScreen(lastRingFullScreen);
     return true;
@@ -3865,11 +3859,11 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::CycleFullScreenGUILeftMessag
 {
     if (fullScreens.size() == 1)
     {
-        int idx = fullScreenRing.IndexOf(fullScreens[0]);
-        if (idx != -1)
+        int index = fullScreenRing.IndexOf(fullScreens[0]);
+        if (index != -1)
         {
-            unsigned int r = (fullScreenRing.size() + (unsigned int)idx - 1U) % fullScreenRing.size();
-            ShowOnlyFullScreen(fullScreenRing[r]);
+            unsigned int previous = (fullScreenRing.size() + index - 1U) % fullScreenRing.size();
+            ShowOnlyFullScreen(fullScreenRing[previous]);
         }
     }
     return true;
@@ -3882,11 +3876,11 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::CycleFullScreenGUIRightMessa
 {
     if (fullScreens.size() == 1)
     {
-        int idx = fullScreenRing.IndexOf(fullScreens[0]);
-        if (idx != -1)
+        int index = fullScreenRing.IndexOf(fullScreens[0]);
+        if (index != -1)
         {
-            unsigned int r = ((unsigned int)idx + 1U) % fullScreenRing.size();
-            ShowOnlyFullScreen(fullScreenRing[r]);
+            unsigned int next = (index + 1U) % fullScreenRing.size();
+            ShowOnlyFullScreen(fullScreenRing[next]);
         }
     }
     return true;
