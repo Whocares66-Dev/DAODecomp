@@ -135,8 +135,8 @@ void GFxActionLogger::LogScriptWarning(const char *fmtArg, ...)
 #define MATH_WRAP_FUNC1(funcname)                                                                                      \
     void GAS_Math_##funcname(const GASFnCall &fnArg)                                                                   \
     {                                                                                                                  \
-        GASNumber argVar = fnArg.Arg(0).ToNumber(fnArg.Env);                                                           \
-        fnArg.Result->SetNumber((GASNumber)funcname(argVar));                                                          \
+        GASNumber value = fnArg.Arg(0).ToNumber(fnArg.Env);                                                            \
+        fnArg.Result->SetNumber(funcname(value));                                                                      \
     }
 
 // FUNCTION: 0x0092FFD0
@@ -184,19 +184,19 @@ MATH_WRAP_FUNC1(tan);
 #define MATH_WRAP_FUNC2_EXP(funcname, expr)                                                                            \
     void GAS_Math_##funcname(const GASFnCall &fnArg)                                                                   \
     {                                                                                                                  \
-        GASNumber arg0Var = fnArg.Arg(0).ToNumber(fnArg.Env);                                                          \
-        GASNumber arg1Var = fnArg.Arg(1).ToNumber(fnArg.Env);                                                          \
-        fnArg.Result->SetNumber((GASNumber)(expr));                                                                    \
+        GASNumber first = fnArg.Arg(0).ToNumber(fnArg.Env);                                                            \
+        GASNumber second = fnArg.Arg(1).ToNumber(fnArg.Env);                                                           \
+        fnArg.Result->SetNumber(expr);                                                                                 \
     }
 
 // FUNCTION: 0x00930380
-MATH_WRAP_FUNC2_EXP(atan2, (atan2(arg0Var, arg1Var)));
+MATH_WRAP_FUNC2_EXP(atan2, atan2(first, second));
 
 // FUNCTION: 0x009303F0
-MATH_WRAP_FUNC2_EXP(max, (arg0Var > arg1Var ? arg0Var : arg1Var));
+MATH_WRAP_FUNC2_EXP(max, first > second ? first : second);
 
 // FUNCTION: 0x00930460
-MATH_WRAP_FUNC2_EXP(min, (arg0Var < arg1Var ? arg0Var : arg1Var));
+MATH_WRAP_FUNC2_EXP(min, first < second ? first : second);
 
 void GFxActionLogger::LogScriptMessage(const char *fmtArg, ...)
 {
@@ -260,14 +260,13 @@ bool GAS_Invoke(const GASValue &methodArg, GASValue *resultArg, const GASValue &
 }
 
 // FUNCTION: 0x009304D0
-MATH_WRAP_FUNC2_EXP(pow, (pow(arg0Var, arg1Var)));
+MATH_WRAP_FUNC2_EXP(pow, pow(first, second));
 
 // FUNCTION: 0x00930540
 void GAS_Math_round(const GASFnCall &fnArg)
 {
-
-    GASNumber arg0Var = fnArg.Arg(0).ToNumber(fnArg.Env);
-    fnArg.Result->SetNumber((GASNumber)floor(arg0Var + 0.5f));
+    GASNumber value = fnArg.Arg(0).ToNumber(fnArg.Env);
+    fnArg.Result->SetNumber(floor(value + 0.5f));
 }
 
 // FUNCTION: 0x009305A0
@@ -292,53 +291,39 @@ void GASKeyAsObject::KeyGetCode(const GASFnCall &fnArg)
 void GAS_GlobalParseInt(const GASFnCall &fnArg)
 {
     if (fnArg.NArgs < 1)
-    {
-
         return;
-    }
 
-    int radixVar = 10;
-    GASString strVar(fnArg.Arg(0).ToString(fnArg.Env));
-    UInt lenVar = strVar.GetSize();
-    UInt offsetVar = 0;
+    int radix = 10;
+    GASString text(fnArg.Arg(0).ToString(fnArg.Env));
+    UInt length = text.GetSize();
+    UInt offset = 0;
 
     if (fnArg.NArgs >= 2)
     {
-        radixVar = fnArg.Arg(1).ToInt32(fnArg.Env);
-        if ((radixVar < 2) || (radixVar > 36))
+        radix = fnArg.Arg(1).ToInt32(fnArg.Env);
+        if (radix < 2 || radix > 36)
         {
-
             fnArg.Result->SetNumber(GASNumberUtil::NaN());
             return;
         }
     }
-    else
+    else if (length > 1 && text[0] == '0')
     {
-
-        if (lenVar > 1)
+        ++offset;
+        radix = 8;
+        if (length > offset && (text[offset] == 'x' || text[offset] == 'X'))
         {
-            if (strVar[offsetVar] == '0')
-            {
-                offsetVar++;
-                radixVar = 8;
-                if (lenVar > offsetVar)
-                {
-                    if ((strVar[offsetVar] == 'x') || (strVar[offsetVar] == 'X'))
-                    {
-                        radixVar = 16;
-                        offsetVar++;
-                    }
-                }
-            }
+            radix = 16;
+            ++offset;
         }
     }
 
-    const char *startVar = strVar.ToCStr() + offsetVar;
-    char *stopVar = 0;
-    long resultVar = strtol(strVar.ToCStr() + offsetVar, &stopVar, radixVar);
+    const char *start = text.ToCStr() + offset;
+    char *end = 0;
+    long number = strtol(text.ToCStr() + offset, &end, radix);
 
-    if (startVar != stopVar || radixVar == 8)
-        fnArg.Result->SetInt(resultVar);
+    if (start != end || radix == 8)
+        fnArg.Result->SetInt(number);
     else
         fnArg.Result->SetNumber(GASNumberUtil::NaN());
 }
@@ -349,12 +334,12 @@ void GAS_GlobalParseFloat(const GASFnCall &fnArg)
     if (fnArg.NArgs < 1)
         return;
 
-    GASString sa0Var(fnArg.Arg(0).ToString(fnArg.Env));
-    const char *startVar = sa0Var.ToCStr();
-    char *stopVar = 0;
-    GASNumber resultVar = (GASNumber)strtod(sa0Var.ToCStr(), &stopVar);
+    GASString text(fnArg.Arg(0).ToString(fnArg.Env));
+    const char *start = text.ToCStr();
+    char *end = 0;
+    GASNumber number = strtod(text.ToCStr(), &end);
 
-    fnArg.Result->SetNumber((startVar != stopVar) ? resultVar : GASNumberUtil::NaN());
+    fnArg.Result->SetNumber((start != end) ? number : GASNumberUtil::NaN());
 }
 
 // FUNCTION: 0x009307F0
@@ -1070,7 +1055,7 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
 
             int iVar = 0;
             const char *functionNameVar = ActionString(&instructionDataArg[3 + iVar]);
-            iVar += (int)strlen(functionNameVar) + 1;
+            iVar += strlen(functionNameVar) + 1;
 
             int argCountVar = instructionDataArg[3 + iVar] | (instructionDataArg[3 + iVar + 1] << 8);
             iVar += 2;
@@ -1108,7 +1093,7 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
                 int argRegisterVar = instructionDataArg[3 + iVar];
                 iVar++;
                 const char *argNameVar = ActionString(&instructionDataArg[3 + iVar]);
-                iVar += (int)strlen(argNameVar) + 1;
+                iVar += strlen(argNameVar) + 1;
 
                 Log("\t\targ[%d] - reg[%d] - '%s'\n", argiVar, argRegisterVar, argNameVar);
             }
@@ -1123,7 +1108,7 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
 
             int iVar = 0;
             const char *functionNameVar = ActionString(&instructionDataArg[3 + iVar]);
-            iVar += (int)strlen(functionNameVar) + 1;
+            iVar += strlen(functionNameVar) + 1;
 
             int argCountVar = instructionDataArg[3 + iVar] | (instructionDataArg[3 + iVar + 1] << 8);
             iVar += 2;
@@ -1133,7 +1118,7 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
             for (int argiVar = 0; argiVar < argCountVar; argiVar++)
             {
                 const char *argNameVar = ActionString(&instructionDataArg[3 + iVar]);
-                iVar += (int)strlen(argNameVar) + 1;
+                iVar += strlen(argNameVar) + 1;
 
                 Log("\t\targ[%d] - '%s'\n", argiVar, argNameVar);
             }
@@ -1265,14 +1250,14 @@ GASObject *GFxAction_CreateMathGlobalObject(GASStringContext *scArg)
 
     GASObject *mathVar = new GASObject;
 
-    mathVar->SetConstMemberRaw(scArg, "E", (GASNumber)2.7182818284590452354);
-    mathVar->SetConstMemberRaw(scArg, "LN2", (GASNumber)0.69314718055994530942);
-    mathVar->SetConstMemberRaw(scArg, "LOG2E", (GASNumber)1.4426950408889634074);
-    mathVar->SetConstMemberRaw(scArg, "LN10", (GASNumber)2.30258509299404568402);
-    mathVar->SetConstMemberRaw(scArg, "LOG10E", (GASNumber)0.43429448190325182765);
-    mathVar->SetConstMemberRaw(scArg, "PI", (GASNumber)3.14159265358979323846);
-    mathVar->SetConstMemberRaw(scArg, "SQRT1_2", (GASNumber)0.7071067811865475244);
-    mathVar->SetConstMemberRaw(scArg, "SQRT2", (GASNumber)1.4142135623730950488);
+    mathVar->SetConstMemberRaw(scArg, "E", 2.7182818284590452354);
+    mathVar->SetConstMemberRaw(scArg, "LN2", 0.69314718055994530942);
+    mathVar->SetConstMemberRaw(scArg, "LOG2E", 1.4426950408889634074);
+    mathVar->SetConstMemberRaw(scArg, "LN10", 2.30258509299404568402);
+    mathVar->SetConstMemberRaw(scArg, "LOG10E", 0.43429448190325182765);
+    mathVar->SetConstMemberRaw(scArg, "PI", 3.14159265358979323846);
+    mathVar->SetConstMemberRaw(scArg, "SQRT1_2", 0.7071067811865475244);
+    mathVar->SetConstMemberRaw(scArg, "SQRT2", 1.4142135623730950488);
 
     mathVar->SetConstMemberRaw(scArg, "abs", &GAS_Math_fabs);
     mathVar->SetConstMemberRaw(scArg, "acos", &GAS_Math_acos);
@@ -1315,12 +1300,12 @@ void GAS_GlobalASnative(const GASFnCall &fnArg)
     fnArg.Result->SetUndefined();
     if (fnArg.NArgs >= 2)
     {
-        UInt classIdVar = (UInt)fnArg.Arg(0).ToUInt32(fnArg.Env);
-        UInt funcIdVar = (UInt)fnArg.Arg(1).ToUInt32(fnArg.Env);
-        if (classIdVar == 800 && funcIdVar == 2)
+        UInt classId = fnArg.Arg(0).ToUInt32(fnArg.Env);
+        UInt functionId = fnArg.Arg(1).ToUInt32(fnArg.Env);
+        if (classId == 800 && functionId == 2)
         {
-            GPtr<GASFunctionObject> funcVar = *new GASCFunctionObject(GAS_ASnativeMouseButtonStates);
-            fnArg.Result->SetAsFunction(GASFunctionRef(funcVar));
+            GPtr<GASFunctionObject> function = *new GASCFunctionObject(GAS_ASnativeMouseButtonStates);
+            fnArg.Result->SetAsFunction(GASFunctionRef(function));
         }
     }
 }
@@ -1396,81 +1381,83 @@ void GAS_GlobalIMECommand(const GASFnCall &fnArg)
 // FUNCTION: 0x009325D0
 void GAS_SetIMECandidateListStyle(const GASFnCall &fnArg)
 {
-
     if (fnArg.NArgs >= 1)
     {
-        GFxASCharacter *const originalTargetVar = fnArg.Env->GetTarget();
-        GFxMovieRoot *rootVar = originalTargetVar->GetMovieRoot();
-        GPtr<GFxIMEManager> imeMgrVar = rootVar->GetIMEManager();
-        if (imeMgrVar)
+        GFxASCharacter *const target = fnArg.Env->GetTarget();
+        GFxMovieRoot *root = target->GetMovieRoot();
+        GPtr<GFxIMEManager> manager = root->GetIMEManager();
+        if (manager)
         {
-            GPtr<GASObject> objVar = fnArg.Arg(0).ToObject(fnArg.Env);
-            if (objVar)
+            GPtr<GASObject> properties = fnArg.Arg(0).ToObject(fnArg.Env);
+            if (properties)
             {
-                GFxIMECandidateListStyle stVar;
-                GASValue valVar;
-                if (objVar->GetMember(fnArg.Env, fnArg.Env->CreateConstString("textColor"), &valVar))
+                GFxIMECandidateListStyle style;
+                GASValue value;
+                if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("textColor"), &value))
                 {
-                    GASNumber nVar = valVar.ToNumber(fnArg.Env);
-                    if (!GASNumberUtil::IsNaNOrInfinity(nVar))
-                        stVar.SetTextColor((UInt32)nVar);
+                    GASNumber number = value.ToNumber(fnArg.Env);
+                    if (!GASNumberUtil::IsNaNOrInfinity(number))
+                        style.SetTextColor(static_cast<UInt32>(number));
                 }
-                if (objVar->GetMember(fnArg.Env, fnArg.Env->CreateConstString("backgroundColor"), &valVar))
+                if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("backgroundColor"), &value))
                 {
-                    GASNumber nVar = valVar.ToNumber(fnArg.Env);
-                    if (!GASNumberUtil::IsNaNOrInfinity(nVar))
-                        stVar.SetBackgroundColor((UInt32)nVar);
+                    GASNumber number = value.ToNumber(fnArg.Env);
+                    if (!GASNumberUtil::IsNaNOrInfinity(number))
+                        style.SetBackgroundColor(static_cast<UInt32>(number));
                 }
-                if (objVar->GetMember(fnArg.Env, fnArg.Env->CreateConstString("indexBackgroundColor"), &valVar))
+                if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("indexBackgroundColor"), &value))
                 {
-                    GASNumber nVar = valVar.ToNumber(fnArg.Env);
-                    if (!GASNumberUtil::IsNaNOrInfinity(nVar))
-                        stVar.SetIndexBackgroundColor((UInt32)nVar);
+                    GASNumber number = value.ToNumber(fnArg.Env);
+                    if (!GASNumberUtil::IsNaNOrInfinity(number))
+                        style.SetIndexBackgroundColor(static_cast<UInt32>(number));
                 }
-                if (objVar->GetMember(fnArg.Env, fnArg.Env->CreateConstString("selectedTextColor"), &valVar))
+                if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("selectedTextColor"), &value))
                 {
-                    GASNumber nVar = valVar.ToNumber(fnArg.Env);
-                    if (!GASNumberUtil::IsNaNOrInfinity(nVar))
-                        stVar.SetSelectedTextColor((UInt32)nVar);
+                    GASNumber number = value.ToNumber(fnArg.Env);
+                    if (!GASNumberUtil::IsNaNOrInfinity(number))
+                        style.SetSelectedTextColor(static_cast<UInt32>(number));
                 }
-                if (objVar->GetMember(fnArg.Env, fnArg.Env->CreateConstString("selectedTextBackgroundColor"), &valVar))
+                if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("selectedTextBackgroundColor"),
+                                          &value))
                 {
-                    GASNumber nVar = valVar.ToNumber(fnArg.Env);
-                    if (!GASNumberUtil::IsNaNOrInfinity(nVar))
-                        stVar.SetSelectedBackgroundColor((UInt32)nVar);
+                    GASNumber number = value.ToNumber(fnArg.Env);
+                    if (!GASNumberUtil::IsNaNOrInfinity(number))
+                        style.SetSelectedBackgroundColor(static_cast<UInt32>(number));
                 }
-                if (objVar->GetMember(fnArg.Env, fnArg.Env->CreateConstString("selectedIndexBackgroundColor"), &valVar))
+                if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("selectedIndexBackgroundColor"),
+                                          &value))
                 {
-                    GASNumber nVar = valVar.ToNumber(fnArg.Env);
-                    if (!GASNumberUtil::IsNaNOrInfinity(nVar))
-                        stVar.SetSelectedIndexBackgroundColor((UInt32)nVar);
+                    GASNumber number = value.ToNumber(fnArg.Env);
+                    if (!GASNumberUtil::IsNaNOrInfinity(number))
+                        style.SetSelectedIndexBackgroundColor(static_cast<UInt32>(number));
                 }
-                if (objVar->GetMember(fnArg.Env, fnArg.Env->CreateConstString("fontSize"), &valVar))
+                if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("fontSize"), &value))
                 {
-                    GASNumber nVar = valVar.ToNumber(fnArg.Env);
-                    if (!GASNumberUtil::IsNaNOrInfinity(nVar))
-                        stVar.SetFontSize((UInt)nVar);
+                    GASNumber number = value.ToNumber(fnArg.Env);
+                    if (!GASNumberUtil::IsNaNOrInfinity(number))
+                        style.SetFontSize(static_cast<UInt>(number));
                 }
 
-                if (objVar->GetMember(fnArg.Env, fnArg.Env->CreateConstString("readingWindowTextColor"), &valVar))
+                if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("readingWindowTextColor"), &value))
                 {
-                    GASNumber nVar = valVar.ToNumber(fnArg.Env);
-                    if (!GASNumberUtil::IsNaNOrInfinity(nVar))
-                        stVar.SetReadingWindowTextColor((UInt)nVar);
+                    GASNumber number = value.ToNumber(fnArg.Env);
+                    if (!GASNumberUtil::IsNaNOrInfinity(number))
+                        style.SetReadingWindowTextColor(static_cast<UInt>(number));
                 }
-                if (objVar->GetMember(fnArg.Env, fnArg.Env->CreateConstString("readingWindowBackgroundColor"), &valVar))
+                if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("readingWindowBackgroundColor"),
+                                          &value))
                 {
-                    GASNumber nVar = valVar.ToNumber(fnArg.Env);
-                    if (!GASNumberUtil::IsNaNOrInfinity(nVar))
-                        stVar.SetReadingWindowBackgroundColor((UInt)nVar);
+                    GASNumber number = value.ToNumber(fnArg.Env);
+                    if (!GASNumberUtil::IsNaNOrInfinity(number))
+                        style.SetReadingWindowBackgroundColor(static_cast<UInt>(number));
                 }
-                if (objVar->GetMember(fnArg.Env, fnArg.Env->CreateConstString("readingWindowFontSize"), &valVar))
+                if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("readingWindowFontSize"), &value))
                 {
-                    GASNumber nVar = valVar.ToNumber(fnArg.Env);
-                    if (!GASNumberUtil::IsNaNOrInfinity(nVar))
-                        stVar.SetReadingWindowFontSize((UInt)nVar);
+                    GASNumber number = value.ToNumber(fnArg.Env);
+                    if (!GASNumberUtil::IsNaNOrInfinity(number))
+                        style.SetReadingWindowFontSize(static_cast<UInt>(number));
                 }
-                imeMgrVar->SetCandidateListStyle(stVar);
+                manager->SetCandidateListStyle(style);
             }
         }
     }
@@ -1479,70 +1466,70 @@ void GAS_SetIMECandidateListStyle(const GASFnCall &fnArg)
 // FUNCTION: 0x00932C80
 void GAS_GetIMECandidateListStyle(const GASFnCall &fnArg)
 {
-    GFxASCharacter *const originalTargetVar = fnArg.Env->GetTarget();
-    GFxMovieRoot *rootVar = originalTargetVar->GetMovieRoot();
-    GPtr<GFxIMEManager> imeMgrVar = rootVar->GetIMEManager();
-    if (imeMgrVar)
+    GFxASCharacter *const target = fnArg.Env->GetTarget();
+    GFxMovieRoot *root = target->GetMovieRoot();
+    GPtr<GFxIMEManager> manager = root->GetIMEManager();
+    if (manager)
     {
-        GFxIMECandidateListStyle stVar;
-        if (imeMgrVar->GetCandidateListStyle(&stVar))
+        GFxIMECandidateListStyle style;
+        if (manager->GetCandidateListStyle(&style))
         {
-            GPtr<GASObject> objVar = *new GASObject(fnArg.Env);
-            if (stVar.HasTextColor())
+            GPtr<GASObject> properties = *new GASObject(fnArg.Env);
+            if (style.HasTextColor())
             {
-                GASNumber cVar = (GASNumber)(stVar.GetTextColor() & 0xFFFFFFu);
-                objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "textColor", GASValue(cVar));
+                GASNumber number = style.GetTextColor() & 0xFFFFFFu;
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "textColor", GASValue(number));
             }
-            if (stVar.HasBackgroundColor())
+            if (style.HasBackgroundColor())
             {
-                GASNumber cVar = (GASNumber)(stVar.GetBackgroundColor() & 0xFFFFFFu);
-                objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "backgroundColor", GASValue(cVar));
+                GASNumber number = style.GetBackgroundColor() & 0xFFFFFFu;
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "backgroundColor", GASValue(number));
             }
-            if (stVar.HasIndexBackgroundColor())
+            if (style.HasIndexBackgroundColor())
             {
-                GASNumber cVar = (GASNumber)(stVar.GetIndexBackgroundColor() & 0xFFFFFFu);
-                objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "indexBackgroundColor", GASValue(cVar));
+                GASNumber number = style.GetIndexBackgroundColor() & 0xFFFFFFu;
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "indexBackgroundColor", GASValue(number));
             }
-            if (stVar.HasSelectedTextColor())
+            if (style.HasSelectedTextColor())
             {
-                GASNumber cVar = (GASNumber)(stVar.GetSelectedTextColor() & 0xFFFFFFu);
-                objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "selectedTextColor", GASValue(cVar));
+                GASNumber number = style.GetSelectedTextColor() & 0xFFFFFFu;
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "selectedTextColor", GASValue(number));
             }
-            if (stVar.HasSelectedBackgroundColor())
+            if (style.HasSelectedBackgroundColor())
             {
-                GASNumber cVar = (GASNumber)(stVar.GetSelectedBackgroundColor() & 0xFFFFFFu);
-                objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "selectedTextBackgroundColor", GASValue(cVar));
+                GASNumber number = style.GetSelectedBackgroundColor() & 0xFFFFFFu;
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "selectedTextBackgroundColor", GASValue(number));
             }
-            if (stVar.HasSelectedIndexBackgroundColor())
+            if (style.HasSelectedIndexBackgroundColor())
             {
-                GASNumber cVar = (GASNumber)(stVar.GetSelectedIndexBackgroundColor() & 0xFFFFFFu);
-                objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "selectedIndexBackgroundColor", GASValue(cVar));
+                GASNumber number = style.GetSelectedIndexBackgroundColor() & 0xFFFFFFu;
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "selectedIndexBackgroundColor", GASValue(number));
             }
-            if (stVar.HasFontSize())
+            if (style.HasFontSize())
             {
-                GASNumber cVar = (GASNumber)stVar.GetFontSize();
-                objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "fontSize", GASValue(cVar));
-            }
-
-            if (stVar.HasReadingWindowTextColor())
-            {
-                GASNumber cVar = (GASNumber)stVar.GetReadingWindowTextColor();
-                objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "readingWindowTextColor", GASValue(cVar));
+                GASNumber number = style.GetFontSize();
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "fontSize", GASValue(number));
             }
 
-            if (stVar.HasReadingWindowBackgroundColor())
+            if (style.HasReadingWindowTextColor())
             {
-                GASNumber cVar = (GASNumber)stVar.GetReadingWindowBackgroundColor();
-                objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "readingWindowBackgroundColor", GASValue(cVar));
+                GASNumber number = style.GetReadingWindowTextColor();
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "readingWindowTextColor", GASValue(number));
             }
 
-            if (stVar.HasReadingWindowFontSize())
+            if (style.HasReadingWindowBackgroundColor())
             {
-                GASNumber cVar = (GASNumber)stVar.GetReadingWindowFontSize();
-                objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "readingWindowFontSize", GASValue(cVar));
+                GASNumber number = style.GetReadingWindowBackgroundColor();
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "readingWindowBackgroundColor", GASValue(number));
             }
 
-            fnArg.Result->SetAsObject(objVar);
+            if (style.HasReadingWindowFontSize())
+            {
+                GASNumber number = style.GetReadingWindowFontSize();
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "readingWindowFontSize", GASValue(number));
+            }
+
+            fnArg.Result->SetAsObject(properties);
         }
     }
 }
@@ -1914,50 +1901,48 @@ void GASKeyAsObject::KeyIsToggled(const GASFnCall &fnArg)
 // FUNCTION: 0x009343E0
 void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
 {
-    UInt versionVar = fnArg.Env->GetVersion();
+    UInt version = fnArg.Env->GetVersion();
 
     GASSERT(fnArg.NArgs == 3 || fnArg.NArgs == 4);
-    GASSERT((versionVar == 5) ? (fnArg.NArgs == 3) : true);
+    GASSERT(version != 5 || fnArg.NArgs == 3);
 
     GASObjectInterface *const obj = fnArg.Arg(0).ToObjectInterface(fnArg.Env);
     if (!obj)
         return;
 
-    const GASValue &arg1Var = fnArg.Arg(1);
-    GPtr<GASArrayObject> ropsVar;
+    const GASValue &names = fnArg.Arg(1);
+    GPtr<GASArrayObject> properties;
 
-    if (arg1Var.IsString())
+    if (names.IsString())
     {
-
-        ropsVar = GASStringProto::StringSplit(fnArg.Env, arg1Var.ToString(fnArg.Env), ",");
+        properties = GASStringProto::StringSplit(fnArg.Env, names.ToString(fnArg.Env), ",");
     }
-    else if (arg1Var.IsObject())
+    else if (names.IsObject())
     {
-        GASObject *_propsVar = fnArg.Arg(1).ToObject(fnArg.Env);
-        if (_propsVar == NULL)
+        GASObject *propertyObject = fnArg.Arg(1).ToObject(fnArg.Env);
+        if (propertyObject == NULL)
         {
             GASSERT(fnArg.Arg(1).GetType() == GASValue::NULLTYPE);
         }
-        else if (_propsVar->GetObjectType() == GASObject::Object_Array)
-            ropsVar = static_cast<GASArrayObject *>(_propsVar);
-        else if (_propsVar->GetObjectType() == GASObject::Object_String)
-            ropsVar = GASStringProto::StringSplit(fnArg.Env, arg1Var.ToString(fnArg.Env), ",");
+        else if (propertyObject->GetObjectType() == GASObject::Object_Array)
+            properties = static_cast<GASArrayObject *>(propertyObject);
+        else if (propertyObject->GetObjectType() == GASObject::Object_String)
+            properties = GASStringProto::StringSplit(fnArg.Env, names.ToString(fnArg.Env), ",");
         else
             return;
     }
-    else if (!arg1Var.IsNull())
+    else if (!names.IsNull())
         return;
 
-    UByte setTrueVar = (UByte)(fnArg.Arg(2).ToInt32(fnArg.Env) & GASPropFlags::PropFlag_Mask);
+    UByte setFlags = fnArg.Arg(2).ToInt32(fnArg.Env) & GASPropFlags::PropFlag_Mask;
 
-    UByte setFalseVar = (UByte)((fnArg.NArgs == 3 ? (versionVar == 5 ? ~0 : 0) : fnArg.Arg(3).ToUInt32(fnArg.Env)) &
-                                GASPropFlags::PropFlag_Mask);
+    UByte clearFlags =
+        (fnArg.NArgs == 3 ? (version == 5 ? ~0 : 0) : fnArg.Arg(3).ToUInt32(fnArg.Env)) & GASPropFlags::PropFlag_Mask;
 
-    GASStringContext *scVar = fnArg.Env->GetSC();
+    GASStringContext *context = fnArg.Env->GetSC();
 
-    if (!ropsVar)
+    if (!properties)
     {
-
         struct MemberVisitor : GASObjectInterface::MemberVisitor
         {
             GASObjectInterface *obj;
@@ -1973,30 +1958,30 @@ void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
             // FUNCTION: 0x00930980
             virtual void Visit(const GASString &nameArg, const GASValue &, UByte flagsArg)
             {
-                GASPropFlags flVar(flagsArg);
-                flVar.SetFlags(SetTrue, SetFalse);
-                obj->SetMemberFlags(pSC, nameArg, flVar.Flags);
+                GASPropFlags flags(flagsArg);
+                flags.SetFlags(SetTrue, SetFalse);
+                obj->SetMemberFlags(pSC, nameArg, flags.Flags);
             }
-        } visitorVar(scVar, obj, setTrueVar, setFalseVar);
+        } visitor(context, obj, setFlags, clearFlags);
 
-        obj->VisitMembers(scVar, &visitorVar, GASObject::VisitMember_DontEnum);
+        obj->VisitMembers(context, &visitor, GASObject::VisitMember_DontEnum);
     }
     else
     {
-        for (int iVar = 0, nVar = ropsVar->GetSize(); iVar < nVar; ++iVar)
+        for (int i = 0, count = properties->GetSize(); i < count; ++i)
         {
-            const GASValue *elemVar = ropsVar->GetElementPtr(iVar);
-            if (elemVar == 0)
+            const GASValue *element = properties->GetElementPtr(i);
+            if (element == 0)
                 continue;
 
-            GASString keyVar = elemVar->ToString(fnArg.Env);
-            GASMember memberVar;
-            if (obj->FindMember(scVar, keyVar, &memberVar))
+            GASString key = element->ToString(fnArg.Env);
+            GASMember member;
+            if (obj->FindMember(context, key, &member))
             {
-                GASPropFlags flVar = memberVar.GetMemberFlags();
-                flVar.SetFlags(setTrueVar, setFalseVar);
+                GASPropFlags flags = member.GetMemberFlags();
+                flags.SetFlags(setFlags, clearFlags);
 
-                obj->SetMemberFlags(scVar, keyVar, flVar.Flags);
+                obj->SetMemberFlags(context, key, flags.Flags);
             }
         }
     }
@@ -2172,7 +2157,7 @@ bool GASActionBuffer::ResolveFrameNumber(GASEnvironment *env, const GASValue &fr
     if (frameValue.GetType() == GASValue::STRING)
     {
         GASString str(frameValue.ToString(env));
-        int len = (int)str.GetLength();
+        int len = str.GetLength();
         for (int i = 0; i < len; ++i)
         {
             if (str.GetCharAt(i) == ':')
@@ -2418,7 +2403,7 @@ struct TryData
     }
     inline UInt GetCatchRegister() const
     {
-        return (HasCatch() && CatchInRegister()) ? UInt(pData[7]) : ~0u;
+        return (HasCatch() && CatchInRegister()) ? pData[7] : ~0u;
     }
 };
 
@@ -2646,7 +2631,7 @@ bool GAS_InvokeParsed(const GASValue &method, GASValue *presult, GASObjectInterf
                 ++p;
         }
 
-        nargs = (UInt)(penv->GetTopIndex() - base);
+        nargs = penv->GetTopIndex() - base;
         int half = (int)nargs >> 1;
         UInt low = 0, high = nargs;
         for (int i = 0; i < half; ++i, ++low, --high)
@@ -3057,7 +3042,7 @@ GASValue *GASEnvironment::FindLocal(const GASString &varnameArg) const
             GASValue *trVar = localFrameVar->Variables.get_CaseCheck(varnameArg, IsCaseSensitive());
             if (trVar)
                 return trVar;
-            int version = (int)GetVersion();
+            int version = GetVersion();
             if (version >= 5 &&
                 GetBuiltin(GASBuiltin_arguments).CompareBuiltIn_CaseCheck(varnameArg, IsCaseSensitive()))
                 break;
@@ -3792,7 +3777,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
         virtual void Visit(const GASString &nameArg, const GASValue &valArg, UByte flagsArg)
         {
             GUNUSED(valArg);
-            obj->SetMemberFlags(psc, nameArg, (UByte)(flagsArg | GASPropFlags::PropFlag_DontEnum));
+            obj->SetMemberFlags(psc, nameArg, flagsArg | GASPropFlags::PropFlag_DontEnum);
         }
     } visitor(&sc, pGlobal);
     pGlobal->VisitMembers(&sc, &visitor, GASObjectInterface::VisitMember_DontEnum);
@@ -4029,11 +4014,10 @@ bool GASEnvironment::GetVariableRaw(const GetVarParams *pparams) const
 // FUNCTION: 0x0093D340
 bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets, GASString *varName) const
 {
-    const GASEnvironment *env = this;
     if (pparams->pVarName->IsEmpty())
     {
         if (pparams->pResult)
-            pparams->pResult->SetAsCharacter(env->GetTarget());
+            pparams->pResult->SetAsCharacter(GetTarget());
         return true;
     }
 
@@ -4052,7 +4036,7 @@ bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets,
 
     if (*p == '/')
     {
-        current.SetAsCharacter(env->GetTarget()->GetASRootMovie());
+        current.SetAsCharacter(GetTarget()->GetASRootMovie());
         currentFound = true;
         p++;
         length--;
@@ -4065,7 +4049,7 @@ bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets,
         delim = onlySlashesDelim;
     }
 
-    StringTokenizer parser(env->GetSC(), p, length, delim);
+    StringTokenizer parser(GetSC(), p, length, delim);
     char sep = 0;
 
     bool first_token = true;
@@ -4081,7 +4065,7 @@ bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets,
             }
             GASValue member;
             bool memberFound = false;
-            if (current.IsCharacter() || (!currentFound && GAS_IsRelativePathToken(env->GetSC(), token)))
+            if (current.IsCharacter() || (!currentFound && GAS_IsRelativePathToken(GetSC(), token)))
             {
                 if (!currentFound)
                 {
@@ -4093,10 +4077,10 @@ bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets,
                             current.SetAsCharacter(pobj->ToASCharacter());
                     }
                     if (current.IsUndefined())
-                        current.SetAsCharacter(env->GetTarget());
+                        current.SetAsCharacter(GetTarget());
                     currentFound = true;
                 }
-                GFxASCharacter *pm = current.ToASCharacter(env)->GetRelativeTarget(token, first_token);
+                GFxASCharacter *pm = current.ToASCharacter(this)->GetRelativeTarget(token, first_token);
                 if (pm)
                 {
                     member.SetAsCharacter(pm);
@@ -4114,7 +4098,7 @@ bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets,
                     rawParams.ppLastTarget = 0;
                     rawParams.pOwner = 0;
                     rawParams.ExcludeFlags = 0;
-                    memberFound = env->GetVariableRaw(&rawParams);
+                    memberFound = GetVariableRaw(&rawParams);
                 }
                 else
                 {
@@ -4125,10 +4109,10 @@ bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets,
                     }
                     else
                     {
-                        GASObjectInterface *piobj = current.ToObjectInterface(env);
+                        GASObjectInterface *piobj = current.ToObjectInterface(this);
                         if (piobj)
                         {
-                            memberFound = piobj->GetMember(const_cast<GASEnvironment *>(env), token, &member);
+                            memberFound = piobj->GetMember(const_cast<GASEnvironment *>(this), token, &member);
                             if (!memberFound)
                             {
                                 member.SetUndefined();
@@ -4151,7 +4135,7 @@ bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets,
                     if (pparams->ppLastTarget)
                         *pparams->ppLastTarget = 0;
                     if (varName)
-                        *varName = env->GetBuiltin(GASBuiltin_empty_);
+                        *varName = GetBuiltin(GASBuiltin_empty_);
                 }
                 break;
             }
@@ -4165,14 +4149,14 @@ bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets,
             {
                 delim = parser.SetDelimiters(regularDelim);
                 if (pparams->ppLastTarget && current.IsCharacter())
-                    *pparams->ppLastTarget = current.ToASCharacter(env);
+                    *pparams->ppLastTarget = current.ToASCharacter(this);
                 goto next_token;
             }
         }
         else if (sep == '.')
         {
             if (pparams->ppLastTarget && current.IsCharacter())
-                *pparams->ppLastTarget = current.ToASCharacter(env);
+                *pparams->ppLastTarget = current.ToASCharacter(this);
             goto next_token;
         }
         if (sep == '/')
@@ -4184,7 +4168,7 @@ bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets,
     }
     if (pparams->ppLastTarget && current.IsCharacter())
     {
-        *pparams->ppLastTarget = current.ToASCharacter(env);
+        *pparams->ppLastTarget = current.ToASCharacter(this);
     }
     if (pparams->pOwner &&
         (!pparams->pOwner->IsObject() && !pparams->pOwner->IsCharacter() && !pparams->pOwner->IsFunction()))
@@ -4396,7 +4380,7 @@ bool GAS_Invoke(const char *methodName, GASValue *result, GASObjectInterface *pt
 void GASActionBuffer::Execute(GASEnvironment *penv)
 {
     GTL::garray<GASWithStackEntry> withStack;
-    Execute(penv, 0, (int)pBufferData->GetLength(), 0, withStack, ExecuteType(0));
+    Execute(penv, 0, pBufferData->GetLength(), 0, withStack, ExecuteType(0));
 }
 
 // FUNCTION: 0x0093DF70
@@ -4426,7 +4410,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
     if (verboseAction)
         log.LogAction("\n");
 
-    int len = (int)GetLength();
+    int len = GetLength();
     int StopPc = StartPc + (ExecBytes < len ? ExecBytes : len);
 
     for (int pc = StartPc; pc < StopPc;)
@@ -4751,10 +4735,10 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 st.Bound = env->Top(2).ToBool(env);
                 if (st.Bound)
                 {
-                    st.BoundLT.x = GFC_PIXELS_TO_TWIPS((Float)env->Top(6).ToNumber(env));
-                    st.BoundLT.y = GFC_PIXELS_TO_TWIPS((Float)env->Top(5).ToNumber(env));
-                    st.BoundRB.x = GFC_PIXELS_TO_TWIPS((Float)env->Top(4).ToNumber(env));
-                    st.BoundRB.y = GFC_PIXELS_TO_TWIPS((Float)env->Top(3).ToNumber(env));
+                    st.BoundLT.x = GFC_PIXELS_TO_TWIPS(env->Top(6).ToNumber(env));
+                    st.BoundLT.y = GFC_PIXELS_TO_TWIPS(env->Top(5).ToNumber(env));
+                    st.BoundRB.x = GFC_PIXELS_TO_TWIPS(env->Top(4).ToNumber(env));
+                    st.BoundRB.y = GFC_PIXELS_TO_TWIPS(env->Top(3).ToNumber(env));
                     env->Drop(4);
                 }
 
@@ -4910,7 +4894,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             }
 
             case 0x34:
-                env->Push((GASNumber)env->GetTarget()->GetMovieRoot()->GetASTimerMs());
+                env->Push(static_cast<GASNumber>(env->GetTarget()->GetMovieRoot()->GetASTimerMs()));
                 break;
 
             case 0x35: {
@@ -5071,7 +5055,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 GASNumber x = env->Top1().ToNumber(env);
                 if (y != 0)
                 {
-                    result = (GASNumber)fmod(x, y);
+                    result = fmod(x, y);
                 }
                 env->Drop2();
                 env->Push(result);
@@ -5767,7 +5751,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
 
             case 0x83: {
                 const char *url = ActionString(&Buffer[pc + 3]);
-                UInt urlLen = (UInt)strlen(url);
+                UInt urlLen = strlen(url);
                 const char *target = ActionString(&Buffer[pc + 3 + urlLen + 1]);
 
                 if (verboseAction)
@@ -5853,7 +5837,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                     if (frame >= ptargetSprite->GetLoadingFrame())
                     {
                         UInt len = GetLength();
-                        UInt curpc = (UInt)NextPc;
+                        UInt curpc = NextPc;
                         for (UInt i = 0; i < skip && curpc < len; ++i)
                         {
                             UByte cmd = Buffer[curpc++];
@@ -5872,7 +5856,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                         }
                         else
                         {
-                            NextPc = (int)curpc;
+                            NextPc = curpc;
                         }
                     }
                 }
@@ -5924,7 +5908,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 i += 3;
 
                 GASString name = env->CreateString(ActionString(&Buffer[i]));
-                i += (int)name.GetSize() + 1;
+                i += name.GetSize() + 1;
 
                 int nargs = Buffer[i] | (Buffer[i + 1] << 8);
                 i += 2;
@@ -5944,7 +5928,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
 
                     const char *pargStr = ActionString(&Buffer[i]);
                     UPInt argLen = strlen(pargStr);
-                    i += (int)func->AddArg(argReg, env->CreateString(pargStr, argLen)).Name.GetSize() + 1;
+                    i += func->AddArg(argReg, env->CreateString(pargStr, argLen)).Name.GetSize() + 1;
                 }
 
                 int codeLength = Buffer[i] | (Buffer[i + 1] << 8);
@@ -6080,7 +6064,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                     else if (type == 0)
                     {
                         const GASString str(env->CreateString(ActionString(&Buffer[i + 3])));
-                        i += (int)str.GetSize() + 1;
+                        i += str.GetSize() + 1;
                         env->Push(str);
 
                         if (verboseAction)
@@ -6244,14 +6228,14 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 i += 3;
 
                 GASString name = env->CreateString(ActionString(&Buffer[i]));
-                i += (int)name.GetSize() + 1;
+                i += name.GetSize() + 1;
 
                 int nargs = Buffer[i] | (Buffer[i + 1] << 8);
                 i += 2;
 
                 for (int n = 0; n < nargs; n++)
                 {
-                    i += (int)func->AddArg(0, env->CreateString(ActionString(&Buffer[i]))).Name.GetSize() + 1;
+                    i += func->AddArg(0, env->CreateString(ActionString(&Buffer[i]))).Name.GetSize() + 1;
                 }
 
                 int codeLength = Buffer[i] | (Buffer[i + 1] << 8);
@@ -6359,9 +6343,9 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
         do
         {
             GASTryBlock tb = env->PopTryBlock();
-            UInt topIdx = (UInt)env->GetTopIndex();
-            if (topIdx > (UInt)tb.StackTop)
-                env->Drop(topIdx - (UInt)tb.StackTop);
+            UInt topIdx = env->GetTopIndex();
+            if (topIdx > tb.StackTop)
+                env->Drop(topIdx - tb.StackTop);
 
             TryData td(tb.pActionData);
             if (td.HasFinally())
@@ -6425,9 +6409,9 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
             GASTryBlock tb = PopTryBlock();
             --(*ptryBlocksCount);
 
-            UInt topIdx = (UInt)GetTopIndex();
-            if (topIdx > (UInt)tb.StackTop)
-                Drop(topIdx - (UInt)tb.StackTop);
+            UInt topIdx = GetTopIndex();
+            if (topIdx > tb.StackTop)
+                Drop(topIdx - tb.StackTop);
 
             TryData td(tb.pActionData);
             int tryStart;
@@ -6485,7 +6469,7 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
             --n;
         }
     } while (caught);
-    return (int)pactionBuffer->GetLength();
+    return pactionBuffer->GetLength();
 }
 
 // FUNCTION: 0x0093ACF0
