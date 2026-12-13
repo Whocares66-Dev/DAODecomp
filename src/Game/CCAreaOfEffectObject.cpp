@@ -91,9 +91,9 @@ void CCAreaOfEffectObject::SetCreatorId(unsigned int creatorId)
 void CCAreaOfEffectObject::CornerFromLocal(const Math::Vector4f *base, const Quaternion *q, float x, float y,
                                            Vector3f *out)
 {
-    __declspec(align(16)) Vector3 v(x, y, 0.0f);
+    const Vector3f local(x, y, 0.0f);
     Math::Vector4f r;
-    out->simd = _mm_add_ps(base->v, Quaternion::RotateVector(&r, q, &v)->v);
+    out->simd = _mm_add_ps(base->v, Quaternion::RotateVector(&r, q, &local.xyz)->v);
 }
 
 // FUNCTION: 0x007E4780
@@ -126,8 +126,8 @@ void CCAreaOfEffectObject::AIUpdate(float arg)
 // FUNCTION: 0x007E4810
 int CCAreaOfEffectObject::ContainsPoint(const float *point)
 {
-    const __m128 pt = _mm_load_ps(point);
-    Math::Vector4f d(_mm_sub_ps(pt, this->position.v));
+    const Vector3f query(_mm_load_ps(point));
+    const Vector3f d = query - Vector3f(this->position.v);
     float dist = (d.x * d.x + d.y * d.y) + d.z * d.z;
     float r2 = this->radius * this->radius;
     if (dist <= r2)
@@ -145,8 +145,8 @@ int CCAreaOfEffectObject::ContainsPoint(const float *point)
                 for (int i = 0; i < 4; ++i)
                 {
                     int j = (i == 3) ? 0 : i + 1;
-                    Math::Vector4f p(_mm_sub_ps(pt, c[i].simd));
-                    Math::Vector4f edge(_mm_sub_ps(this->corners[j].simd, this->corners[i].simd));
+                    const Vector3f p = query - c[i];
+                    const Vector3f edge = this->corners[j] - this->corners[i];
                     float cross = edge.x * p.y - p.x * edge.y;
                     if (cross > zero)
                     {
