@@ -304,11 +304,6 @@ int CNetLayerWindow::FlushQueuedFrames()
     return 1;
 }
 
-static inline CNetLayerWindow::FrameHeader *GetFrameHeader(void *payload)
-{
-    return static_cast<CNetLayerWindow::FrameHeader *>(payload);
-}
-
 // FUNCTION: 0x00A41D00
 void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, unsigned short frameBufferId)
 {
@@ -506,11 +501,6 @@ void CNetLayerWindow::SendPendingFrames()
             SendQueuedFrame(id);
         }
     }
-}
-
-static inline unsigned short ReadNetworkWord(const unsigned char (&bytes)[2])
-{
-    return (bytes[0] << 8) + bytes[1];
 }
 
 // FUNCTION: 0x00A42380

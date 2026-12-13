@@ -312,7 +312,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
 
     if (length < DAT_00B58E10)
         return 0;
-    const CNetLayerWindow::FrameHeader *header = static_cast<const CNetLayerWindow::FrameHeader *>(frame);
+    const CNetLayerWindow::FrameHeader *header = CNetLayerWindow::GetFrameHeader(frame);
     unsigned char *bytes = static_cast<unsigned char *>(frame);
     if ((header->messageFlags & 4) == 0)
         return owner->DeliverFrame(sender, bytes + DAT_00B58E10, length - DAT_00B58E10, 0);
@@ -1251,16 +1251,21 @@ unsigned int CNetLayer::ComputeCrc32(unsigned char *data, unsigned int length)
     return crc;
 }
 
+static inline unsigned short ComputeFrameChecksum(CNetLayer *layer, void *packet, unsigned int length)
+{
+    const unsigned int skip = DAT_00B58E14;
+    return layer->ComputeCrc32(static_cast<unsigned char *>(packet) + skip, length - skip);
+}
+
 // FUNCTION: 0x00A346A0
 void CNetLayer::StampFrameChecksum(void *packet, unsigned int length)
 {
     if (length >= DAT_00B58E10)
     {
-        unsigned int skip = DAT_00B58E14;
-        unsigned short checksum = ComputeCrc32(static_cast<unsigned char *>(packet) + skip, length - skip);
-        CNetLayerWindow::FrameHeader *header = static_cast<CNetLayerWindow::FrameHeader *>(packet);
+        const unsigned short checksum = ComputeFrameChecksum(this, packet, length);
+        CNetLayerWindow::FrameHeader *header = CNetLayerWindow::GetFrameHeader(packet);
         header->checksum[0] = checksum >> 8;
-        header->checksum[1] = checksum;
+        header->checksum[1] = checksum & 0xff;
     }
 }
 
@@ -1269,9 +1274,9 @@ int CNetLayer::VerifyFrameChecksum(void *packet, unsigned int length)
 {
     if (length < DAT_00B58E10)
         return 0;
-    unsigned short checksum = ComputeCrc32(static_cast<unsigned char *>(packet) + DAT_00B58E14, length - DAT_00B58E14);
-    const CNetLayerWindow::FrameHeader *header = static_cast<const CNetLayerWindow::FrameHeader *>(packet);
-    unsigned short stored = (header->checksum[0] << 8) + header->checksum[1];
+    const unsigned short checksum = ComputeFrameChecksum(this, packet, length);
+    const CNetLayerWindow::FrameHeader *header = CNetLayerWindow::GetFrameHeader(packet);
+    const unsigned short stored = CNetLayerWindow::ReadNetworkWord(header->checksum);
     if (stored == checksum && header->marker == 'R')
         return 1;
     return 0;

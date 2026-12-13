@@ -25,7 +25,7 @@ class CNetLayerWindow
     int QueueFrameSecondary(unsigned short frameBufferId);       // 0x00A42AB0
     int ReceiveFrame(void *frame, unsigned int size);            // 0x00A42B10
     void ReleaseAllFrames();                                     // 0x00A42110
-    void Reset(CNetLayer *netLayer);                                  // 0x00A41B90
+    void Reset(CNetLayer *netLayer);                             // 0x00A41B90
     void ResetCompressionStreams();                              // 0x00A417C0
     // 0x00A41D00: the third argument is a 16-bit frame buffer id (SendQueuedFrame
     // pushes its 16-bit argument as it is at 0x00A41F46; SendFrame hands it on to
@@ -101,4 +101,14 @@ class CNetLayerWindow
         unsigned char fragmentCount[2]; // +0x8
         unsigned char payloadLength[2]; // +0xA, low word when extendedLength is set
     };
+
+    static FrameHeader *GetFrameHeader(void *payload)
+    {
+        return static_cast<FrameHeader *>(payload);
+    }
+
+    static unsigned short ReadNetworkWord(const unsigned char (&bytes)[2])
+    {
+        return (bytes[0] << 8) + bytes[1];
+    }
 };
