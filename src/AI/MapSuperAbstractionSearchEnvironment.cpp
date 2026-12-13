@@ -4,7 +4,6 @@
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
 #define PATHFINDING_SEARCH_ENVIRONMENT_IMPLEMENTATION
-#define PATHFINDING_MAP_ABSTRACTION_SEARCH_ENVIRONMENT_IMPLEMENTATION
 #include <limits>
 #include <deque>
 #include <vector>
@@ -237,19 +236,7 @@ Pathfinding::MapAbstractionSearchEnvironment::MapAbstractionSearchEnvironment(Ma
 {
 }
 
-// The original destructor omits the derived vptr store.
-// Apply novtable after compiling the constructor, which initializes that vptr.
-
-namespace Pathfinding
-{
-class __declspec(novtable) MapAbstractionSearchEnvironment;
-
-}
-
-// FUNCTION: 0x00A45EA0
-Pathfinding::MapAbstractionSearchEnvironment::~MapAbstractionSearchEnvironment()
-{
-}
+// FUNCTION: 0x00A45EA0 Pathfinding::MapAbstractionSearchEnvironment::~MapAbstractionSearchEnvironment
 
 // FUNCTION: 0x00A45F20
 void Pathfinding::MapAbstractionSearchEnvironment::GetSuccessors(unsigned int node, std::vector<unsigned int> *outNodes)
