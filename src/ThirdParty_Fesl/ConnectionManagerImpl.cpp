@@ -1351,14 +1351,20 @@ ConnectionState16::ConnectionState16(StateMachine *owner) : ConnectionStateHandl
     pending = false;
 }
 
+// The first word of each activation selects the payload carried through StateHandler::OnActivate.
+template <class T, int expectedType> static inline const T *GetActivation(const void *value)
+{
+    const T *input = static_cast<const T *>(value);
+    return input ? (input->type == expectedType ? input : 0) : 0;
+}
+
 // FUNCTION: 0x00432D10
 void ConnectionState16::OnActivate(const void *value)
 {
     GetConnectionStateMachine()->connectionState = 3;
     pending = true;
-    const Activation *activation = static_cast<const Activation *>(value);
-    const Activation *a = activation ? (activation->type == 1 ? activation : 0) : 0;
-    if (activation)
+    const Activation *a = GetActivation<Activation, 1>(value);
+    if (value)
         reason = a->reason;
     else
         reason = 0;
@@ -1375,10 +1381,9 @@ ConnectionState18::ConnectionState18(StateMachine *owner) : ConnectionStateHandl
 // FUNCTION: 0x00432D80
 inline void ConnectionState18::OnActivate(const void *value)
 {
-    const Activation *p = static_cast<const Activation *>(value);
-    if (p)
+    if (value)
     {
-        const Activation *src = p->type == 0 ? p : 0;
+        const Activation *src = GetActivation<Activation, 0>(value);
         activation = *src;
     }
     else
@@ -1531,8 +1536,7 @@ void ConnectionState7::vf4C()
 // FUNCTION: 0x00433420
 void ConnectionState8::OnActivate(const void *value)
 {
-    const LoginActivation *activation = static_cast<const LoginActivation *>(value);
-    data = (activation ? (activation->type == 3 ? activation : 0) : 0)->data;
+    data = GetActivation<LoginActivation, 3>(value)->data;
     GetConnectionStateMachine()->GetListeners()->Notify(&ConnectionListener::vf50);
 }
 
@@ -2855,13 +2859,12 @@ void ConnectionState7::OnActivate(const void *value)
             return;
         }
     }
-    const LoginCredentials *login = static_cast<const LoginCredentials *>(value);
-    if (!login)
+    if (!value)
     {
         machine->GetListeners()->Notify(&ConnectionListener::OnConnected);
         return;
     }
-    login = login->type == 2 ? login : 0;
+    const LoginCredentials *login = GetActivation<LoginCredentials, 2>(value);
     FUN_00435360(login->text04, login->text84, login->textA4, login->encrypted,
                  machine->tosVersion[0] ? machine->tosVersion : 0);
 }
@@ -2908,8 +2911,7 @@ void Fesl::ConnectionState9::FUN_00435EC0(TxnPacket *field, int unused)
 // FUNCTION: 0x00435FE0
 void Fesl::ConnectionState10::OnActivate(const void *param)
 {
-    const CountryActivation *src = static_cast<const CountryActivation *>(param);
-    const CountryActivation *value = src ? (src->type == 4 ? src : 0) : 0;
+    const CountryActivation *value = GetActivation<CountryActivation, 4>(param);
     record = *value;
     FUN_00435560(record.countryCode);
 }
@@ -3030,8 +3032,7 @@ void Fesl::ConnectionState11::OnActivate(const void *value)
 {
     pendingRequestId = 0;
     clearText = 0;
-    const Activation *node = static_cast<const Activation *>(value);
-    const Activation *p = node ? (node->type == 5 ? node : 0) : 0;
+    const Activation *p = GetActivation<Activation, 5>(value);
     ConnectionStateMachine *owner = GetConnectionStateMachine();
     AccountInfo *account = owner->session->account;
     if (p)
@@ -3135,8 +3136,7 @@ void ConnectionState9::OnActivate(const void *value)
 // FUNCTION: 0x00436840
 void ConnectionState12::OnActivate(const void *value)
 {
-    const Activation *input = static_cast<const Activation *>(value);
-    const Activation *p = input ? (input->type == 6 ? input : 0) : 0;
+    const Activation *p = GetActivation<Activation, 6>(value);
     int kind = p ? p->kind : 0;
     name[0] = 0;
     switch (kind)
@@ -3162,8 +3162,7 @@ void ConnectionState12::OnActivate(const void *value)
 // FUNCTION: 0x00436920
 void ConnectionState13::OnActivate(const void *value)
 {
-    const NameActivation *activation = static_cast<const NameActivation *>(value);
-    const NameRequest *source = &(activation ? (activation->type == 7 ? activation : 0) : 0)->record;
+    const NameRequest *source = &GetActivation<NameActivation, 7>(value)->record;
     record = AllocateStorage<NameRequest>();
     if (record)
         new (record) NameRequest;
