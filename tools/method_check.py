@@ -132,6 +132,15 @@ class IncompleteParameter(ValueError):
     pass
 
 
+def probe_scope(cls):
+    """Open the namespaces of a VC8 probe without splitting qualified template arguments."""
+    prefix = cls.partition("<")[0].rpartition("::")[0]
+    namespaces = prefix.split("::") if prefix else []
+    opened = "".join("namespace %s { " % n for n in namespaces)
+    base = cls[len(prefix) + 2 :] if prefix else cls
+    return opened, base, "}" * len(namespaces)
+
+
 def declared_bytes(header, cls, ptypes):
     """the stack bytes of the declared parameters, measured by VC8 in the header's own context"""
     if not ptypes:
@@ -143,16 +152,12 @@ def declared_bytes(header, cls, ptypes):
     inc = header[len("include/") :] if header.startswith("include/") else header
     w = Path("build/method_check").resolve()
     w.mkdir(parents=True, exist_ok=True)
-    ns = cls.rsplit("::", 1)[0] if "::" in cls else ""
-    opened = ("namespace %s {\n" % " { namespace ".join(ns.split("::"))) if ns else ""
-    closed = ("}" * len(ns.split("::")) + "\n") if ns else ""
+    opened, base, closed = probe_scope(cls)
     bodies = []
-    if (
-        cls and "<" not in cls
-    ):  # inside the class's scope first: a derived class sees its typedefs
+    if base:  # a derived class sees the nested types of the specialization
         bodies.append(
             '#include "%s"\n%sstruct dao_scope : %s { enum { n = %s }; };\nchar (*dao_probe)[dao_scope::n] = 1;\n%s'
-            % (inc, opened, cls.split("::")[-1], terms, closed)
+            % (inc, opened, base, terms, closed)
         )
     bodies.append(
         '#include "%s"\n%schar (*dao_probe)[%s] = 1;\n%s' % (inc, opened, terms, closed)
@@ -223,20 +228,16 @@ def returns_in_memory(header, cls, rtype):
     inc = header[len("include/") :] if header.startswith("include/") else header
     w = Path("build/method_check").resolve()
     w.mkdir(parents=True, exist_ok=True)
-    ns = cls.split("::")
-    scope_open = "".join("namespace %s { " % n for n in ns[:-1]) if len(ns) > 1 else ""
+    scope_open, base, closed = probe_scope(cls)
     expr = (
         "(__is_class(%s) || __is_union(%s)) && !(__is_pod(%s) && (sizeof(%s) == 1 || sizeof(%s) == 2 || sizeof(%s) == 4 "
         "|| sizeof(%s) == 8))"
     ) % ((rtype,) * 7)
-    closed = "}" * (len(ns) - 1) if len(ns) > 1 else ""
     bodies = []
-    if (
-        cls and "<" not in cls
-    ):  # inside the class's scope first: a derived class sees its typedefs (`typedef void* Handle`)
+    if base:
         bodies.append(
             '#include "%s"\n%sstruct dao_scope : %s { enum { n = (%s) ? 2 : 1 }; };\nchar (*dao_probe)[dao_scope::n] = 1;\n%s'
-            % (inc, scope_open, ns[-1], expr, closed)
+            % (inc, scope_open, base, expr, closed)
         )
     bodies.append(
         '#include "%s"\n%schar (*dao_probe)[(%s) ? 2 : 1] = 1;\n%s'
@@ -325,6 +326,7 @@ def check(header, lines):
         if qual:
             cls = (cls + "::" if cls else "") + qual
             in_class = True
+        class_name = re.sub(r"<.*>", "", cls).split("::")[-1]
         is_static = "static" in m.group("pre")
         conv = m.group("conv") or ""
         params = header_spans.split_params(m.group("params"))
@@ -382,7 +384,7 @@ def check(header, lines):
             folded = re.search(
                 r"\bfold(?:ed|s)?\b|\bCOMDAT\b|identical body", m.group("comment"), re.I
             )
-            ctor_overload = name == cls.split("::")[-1] and libname.startswith(
+            ctor_overload = name == class_name and libname.startswith(
                 name + "_"
             )  # X::X_Suffix: an X::X overload
             # F_<Class>: the library's name for the overload F(const Class &) (HandleMessage_SetFullScreenGUIMessage)
@@ -411,7 +413,7 @@ def check(header, lines):
             in_class and not is_static and conv == "__stdcall"
         )  # 4: `this` passed on the stack
         callee_pops = (member or conv == "__stdcall") and not variadic
-        ctor = name == cls.split("::")[-1]
+        ctor = name == class_name
         rtype = re.sub(
             r"\b(virtual|static|inline|explicit|__forceinline|const)\b",
             "",

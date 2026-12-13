@@ -8,10 +8,13 @@ import subprocess
 
 import classdb
 
-HEADER_OPEN = re.compile(
-    r"\b(namespace|class|struct|union)\s+(?:__declspec\s*\(\w+(?:\([^()]*\))?\)\s*)*"
-    r"([A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)\s*(?::(?!:)[^{;()]*)?\{"
-)
+_HEAD = r"\b(namespace|class|struct|union)\s+(?:__declspec\s*\(\w+(?:\([^()]*\))?\)\s*)*"
+_NAME = r"[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*"
+_BODY = r"\s*(?::(?!:)[^{;()]*)?\{"
+HEADER_OPEN = re.compile(_HEAD + "(" + _NAME + ")" + _BODY)
+# Declaration lookup must preserve the specialization to resolve its nested
+# types. The class inventory has its own policy on template arguments.
+_SCOPE_OPEN = re.compile(_HEAD + "(" + _NAME + r"(?:\s*<[^;{}()]*?>)?)" + _BODY)
 
 
 def class_spans(text, openings=HEADER_OPEN):
@@ -52,7 +55,7 @@ PADRE = re.compile(
 def _brace_events(text):
     """[(index, name or None)] for each `{` (the scope it opens, None for a plain block) and (index, False) for each `}`."""
     code = classdb.strip(text)
-    opens = {m.end() - 1: m for m in HEADER_OPEN.finditer(code)}
+    opens = {m.end() - 1: m for m in _SCOPE_OPEN.finditer(code)}
     out = []
     for i, ch in enumerate(code):
         if ch == "{":
@@ -65,7 +68,7 @@ def _brace_events(text):
 
 def scope_at(text, pos):
     """The enclosing namespaces and classes (outermost first) of a position in header text: the one definition of a
-    declaration's scope (the same brace stack and opening pattern as class_spans)."""
+    declaration's scope, including class template arguments on specializations."""
     stack = []
     for i, name in _brace_events(text):
         if i >= pos:
@@ -82,7 +85,7 @@ def scope_at(text, pos):
 def _brace_kinds(text):
     """[(index, kind or None)] for each `{` (namespace/class/struct/union or None for a plain block), (index, False) for `}`."""
     code = classdb.strip(text)
-    opens = {m.end() - 1: m for m in HEADER_OPEN.finditer(code)}
+    opens = {m.end() - 1: m for m in _SCOPE_OPEN.finditer(code)}
     out = []
     for i, ch in enumerate(code):
         if ch == "{":

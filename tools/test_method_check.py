@@ -34,6 +34,22 @@ class MethodDeclarationTests(unittest.TestCase):
         self.assertEqual(decl["name"], "GetAbilityVector")
 
 
+class SpecializationTests(unittest.TestCase):
+    def test_nested_type_in_specialization(self):
+        import header_spans
+        from method_check import returns_in_memory
+
+        text = "namespace Face { template <> class List<Anim::Group> : public Base<int> { Iterator Insert(); }; }"
+        pos = text.index("Iterator")
+        self.assertTrue(header_spans.in_class_at(text, pos))
+        self.assertEqual(header_spans.scope_at(text, pos), ["Face", "List<Anim::Group>"])
+
+        header = "include/OC3Ent/Face/FxActor.h"
+        cls = "OC3Ent::Face::FxList<FxAnimGroup>"
+        self.assertEqual(declared_bytes(header, cls, ["const FxAnimGroup &", "Iterator"]), 8)
+        self.assertTrue(returns_in_memory(header, cls, "Iterator"))
+
+
 class ParameterSizeTests(unittest.TestCase):
     def test_forward_declared_payload(self):
         params = ["int", "int", "AIEventPayload", "int", "int"]
