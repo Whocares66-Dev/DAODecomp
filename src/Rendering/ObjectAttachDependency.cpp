@@ -102,18 +102,14 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
     {
         return false;
     }
-    Math::Vector4f pos;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    pos.w = 1.0f;
-    __declspec(align(16)) Quaternion rot(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f pos(0.0f, 0.0f, 0.0f, 1.0f);
+    Quaternion rot(0.0f, 0.0f, 0.0f, 1.0f);
     const bool updated = targetNode->EnsureTransformsUpdated();
     targetNode->GetWorldTranslation(&pos.x);
     targetNode->GetWorldRotation(&rot);
     if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation.x, &Math::Vector4f::UnitW()->x))
     {
-        __declspec(align(16)) Math::Float4 out;
+        Math::Float4 out;
         if (Math::VectorUA4f::NotEquals4(&rot.x, &Quaternion::UnitW()->x))
         {
             pos.AddHomogeneous(Quaternion::RotateVector4(&out, &rot, &offsetTranslation));

@@ -252,7 +252,7 @@ void GraphicsStructures::ClothWind::SampleWorldWind(Math::Vector4f *position)
             worldWindStrength = state->GetStrength();
             state->GetSmoothedOscillationValues(&wind.x);
             direction.v = _mm_add_ps(gustDirectionOffset.v, wind.v);
-            __declspec(align(16)) Math::Vector4f out;
+            Math::Vector4f out;
             direction.v = Vector3::Normalized(&out, &direction)->v;
             directionXChannel.target = direction.x;
             directionYChannel.target = direction.y;
