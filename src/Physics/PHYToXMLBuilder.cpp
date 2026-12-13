@@ -291,53 +291,53 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStre
     static const wchar_t *s_VertexData = L"VertexData";
     static const wchar_t *s_length = L"length";
     static const wchar_t *s_IndexData = L"IndexData";
-    Physics::PhysicsManager *pm = Physics::PhysicsManager::Get();
-    unsigned nverts, ntris, vstride, tstride;
-    const char *verts;
-    const char *tris;
+    Physics::PhysicsManager *manager = Physics::PhysicsManager::Get();
+    unsigned vertexCount, triangleCount, vertexStride, triangleStride;
+    const void *vertices;
+    const void *triangles;
     bool shortIndices;
     switch (shapeType)
     {
     case 4: {
-        NxConvexMeshDesc d;
-        NxConvexMesh *m = pm->CreateConvexMesh(cookedStream);
-        m->saveToDesc(d);
-        pm->ReleaseConvexMesh(m);
-        vstride = d.pointStrideBytes;
-        verts = static_cast<const char *>(d.points);
-        nverts = d.numVertices;
-        tris = static_cast<const char *>(d.triangles);
-        tstride = d.triangleStrideBytes;
-        shortIndices = (d.flags & NX_CF_16_BIT_INDICES) != 0;
-        ntris = d.numTriangles;
+        NxConvexMeshDesc desc;
+        NxConvexMesh *mesh = manager->CreateConvexMesh(cookedStream);
+        mesh->saveToDesc(desc);
+        manager->ReleaseConvexMesh(mesh);
+        vertexStride = desc.pointStrideBytes;
+        vertices = desc.points;
+        vertexCount = desc.numVertices;
+        triangles = desc.triangles;
+        triangleStride = desc.triangleStrideBytes;
+        shortIndices = (desc.flags & NX_CF_16_BIT_INDICES) != 0;
+        triangleCount = desc.numTriangles;
         break;
     }
     case 5: {
-        NxTriangleMeshDesc d;
-        NxTriangleMesh *m = pm->CreateTriangleMesh(cookedStream);
-        m->saveToDesc(d);
-        pm->ReleaseTriangleMesh(m);
-        vstride = d.pointStrideBytes;
-        verts = static_cast<const char *>(d.points);
-        nverts = d.numVertices;
-        tris = static_cast<const char *>(d.triangles);
-        tstride = d.triangleStrideBytes;
-        shortIndices = (d.flags & NX_MF_16_BIT_INDICES) != 0;
-        ntris = d.numTriangles;
+        NxTriangleMeshDesc desc;
+        NxTriangleMesh *mesh = manager->CreateTriangleMesh(cookedStream);
+        mesh->saveToDesc(desc);
+        manager->ReleaseTriangleMesh(mesh);
+        vertexStride = desc.pointStrideBytes;
+        vertices = desc.points;
+        vertexCount = desc.numVertices;
+        triangles = desc.triangles;
+        triangleStride = desc.triangleStrideBytes;
+        shortIndices = (desc.flags & NX_MF_16_BIT_INDICES) != 0;
+        triangleCount = desc.numTriangles;
         break;
     }
     case 6: {
-        NxClothMeshDesc d;
-        NxClothMesh *m = pm->CreateClothMesh(cookedStream);
-        m->saveToDesc(d);
-        pm->ReleaseClothMesh(m);
-        vstride = d.pointStrideBytes;
-        verts = static_cast<const char *>(d.points);
-        nverts = d.numVertices;
-        tris = static_cast<const char *>(d.triangles);
-        tstride = d.triangleStrideBytes;
-        shortIndices = (d.flags & NX_MF_16_BIT_INDICES) != 0;
-        ntris = d.numTriangles;
+        NxClothMeshDesc desc;
+        NxClothMesh *mesh = manager->CreateClothMesh(cookedStream);
+        mesh->saveToDesc(desc);
+        manager->ReleaseClothMesh(mesh);
+        vertexStride = desc.pointStrideBytes;
+        vertices = desc.points;
+        vertexCount = desc.numVertices;
+        triangles = desc.triangles;
+        triangleStride = desc.triangleStrideBytes;
+        shortIndices = (desc.flags & NX_MF_16_BIT_INDICES) != 0;
+        triangleCount = desc.numTriangles;
         break;
     }
     default:
@@ -346,18 +346,18 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStre
     delete cookedStream;
     ECBase::ECString tmp;
     ECBase::ECString text;
-    for (unsigned i = 0; i < nverts; ++i)
+    for (unsigned i = 0; i < vertexCount; ++i)
     {
-        const NxVec3 *point = (const NxVec3 *)verts;
+        const NxVec3 *point = static_cast<const NxVec3 *>(vertices);
         __declspec(align(64)) NxVec3 v(point->x, point->y, point->z);
-        verts += vstride;
+        vertices = static_cast<const char *>(vertices) + vertexStride;
         ECBase::ECString::Format(&tmp, L"%f %f %f\n", v.x, v.y, v.z);
         text.append(tmp);
     }
     IXMLDOMElement *element;
     CreateElement(xmlDocument, *nodes.rbegin(), s_VertexData, &element);
     wchar_t buf[512];
-    swprintf(buf, L"%u", nverts);
+    swprintf(buf, L"%u", vertexCount);
     SetAttribute(element, s_length, buf);
     BSTR value = SysAllocString(text.c_str());
     element->put_text(value);
@@ -365,24 +365,26 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStre
     text.resize(0);
     if (shortIndices)
     {
-        for (unsigned i = 0; i < ntris; ++i)
+        for (unsigned i = 0; i < triangleCount; ++i)
         {
-            NxU16 a = ReadTriangleIndex<NxU16>(tris, 0);
-            NxU16 b = ReadTriangleIndex<NxU16>(tris, 1);
-            NxU16 c = ReadTriangleIndex<NxU16>(tris, 2);
-            tris += tstride;
+            const char *indices = static_cast<const char *>(triangles);
+            NxU16 a = ReadTriangleIndex<NxU16>(indices, 0);
+            NxU16 b = ReadTriangleIndex<NxU16>(indices, 1);
+            NxU16 c = ReadTriangleIndex<NxU16>(indices, 2);
+            triangles = indices + triangleStride;
             ECBase::ECString::Format(&tmp, L"%hu %hu %hu\n", a, b, c);
             text.append(tmp);
         }
     }
     else
     {
-        for (unsigned i = 0; i < ntris; ++i)
+        for (unsigned i = 0; i < triangleCount; ++i)
         {
-            NxU32 a = ReadTriangleIndex<NxU32>(tris, 0);
-            NxU32 b = ReadTriangleIndex<NxU32>(tris, 1);
-            NxU32 c = ReadTriangleIndex<NxU32>(tris, 2);
-            tris += tstride;
+            const char *indices = static_cast<const char *>(triangles);
+            NxU32 a = ReadTriangleIndex<NxU32>(indices, 0);
+            NxU32 b = ReadTriangleIndex<NxU32>(indices, 1);
+            NxU32 c = ReadTriangleIndex<NxU32>(indices, 2);
+            triangles = indices + triangleStride;
             ECBase::ECString::Format(&tmp, L"%u %u %u\n", a, b, c);
             text.append(tmp);
         }
@@ -445,30 +447,30 @@ void GraphicsStructures::PHYToXMLBuilder::SetJointTarget(const wchar_t *wideTarg
 }
 
 // FUNCTION: 0x005ADF90
-void GraphicsStructures::PHYToXMLBuilder::SetJointLocalAnchors(const Vector3f *param_1, const Vector3f *param_2)
+void GraphicsStructures::PHYToXMLBuilder::SetJointLocalAnchors(const Vector3f *anchor1, const Vector3f *anchor2)
 {
     static const wchar_t *s_LocalAnchor1 = L"LocalAnchor1";
     static const wchar_t *s_LocalAnchor2 = L"LocalAnchor2";
-    SetAttribute(*nodes.rbegin(), s_LocalAnchor1, FormatVec3(&param_1->x));
-    SetAttribute(*nodes.rbegin(), s_LocalAnchor2, FormatVec3(&param_2->x));
+    SetAttribute(*nodes.rbegin(), s_LocalAnchor1, FormatVec3(&anchor1->x));
+    SetAttribute(*nodes.rbegin(), s_LocalAnchor2, FormatVec3(&anchor2->x));
 }
 
 // FUNCTION: 0x005AE040
-void GraphicsStructures::PHYToXMLBuilder::SetJointLocalAxes(const Vector3f *a, const Vector3f *b)
+void GraphicsStructures::PHYToXMLBuilder::SetJointLocalAxes(const Vector3f *axis1, const Vector3f *axis2)
 {
     static const wchar_t *s_LocalAxis1 = L"LocalAxis1";
     static const wchar_t *s_LocalAxis2 = L"LocalAxis2";
-    SetAttribute(*nodes.rbegin(), s_LocalAxis1, FormatVec3(&a->x));
-    SetAttribute(*nodes.rbegin(), s_LocalAxis2, FormatVec3(&b->x));
+    SetAttribute(*nodes.rbegin(), s_LocalAxis1, FormatVec3(&axis1->x));
+    SetAttribute(*nodes.rbegin(), s_LocalAxis2, FormatVec3(&axis2->x));
 }
 
 // FUNCTION: 0x005AE0F0
-void GraphicsStructures::PHYToXMLBuilder::SetJointLocalNormals(const Vector3f *param_1, const Vector3f *param_2)
+void GraphicsStructures::PHYToXMLBuilder::SetJointLocalNormals(const Vector3f *normal1, const Vector3f *normal2)
 {
     static const wchar_t *s_LocalNormal1 = L"LocalNormal1";
     static const wchar_t *s_LocalNormal2 = L"LocalNormal2";
-    SetAttribute(*nodes.rbegin(), s_LocalNormal1, FormatVec3(&param_1->x));
-    SetAttribute(*nodes.rbegin(), s_LocalNormal2, FormatVec3(&param_2->x));
+    SetAttribute(*nodes.rbegin(), s_LocalNormal1, FormatVec3(&normal1->x));
+    SetAttribute(*nodes.rbegin(), s_LocalNormal2, FormatVec3(&normal2->x));
 }
 
 // FUNCTION: 0x005AE1A0
@@ -481,14 +483,14 @@ void GraphicsStructures::PHYToXMLBuilder::SetJointCollisionEnabled(bool enabled)
 }
 
 // FUNCTION: 0x005AE230
-void GraphicsStructures::PHYToXMLBuilder::SetDistanceLimits(float a, float b)
+void GraphicsStructures::PHYToXMLBuilder::SetDistanceLimits(float minDistance, float maxDistance)
 {
     static const wchar_t *s_MinDistance = L"MinDistance";
     static const wchar_t *s_MaxDistance = L"MaxDistance";
     wchar_t buf[256];
-    swprintf(buf, L"%f", b);
+    swprintf(buf, L"%f", maxDistance);
     SetAttribute(*nodes.rbegin(), s_MaxDistance, buf);
-    swprintf(buf, L"%f", a);
+    swprintf(buf, L"%f", minDistance);
     SetAttribute(*nodes.rbegin(), s_MinDistance, buf);
 }
 
@@ -512,10 +514,8 @@ void GraphicsStructures::PHYToXMLBuilder::SetDistanceSpring(const Math::Vector4f
 void GraphicsStructures::PHYToXMLBuilder::SetRevoluteLimits(const Vector3f *low, const Vector3f *high)
 {
     static const wchar_t *s_Limit = L"Limit";
-    ECBase::ECString *str = &buffer;
-    ECBase::ECString::Format(str, L"%f %f %f %f %f %f", low->x, low->y, low->z, high->x, high->y, high->z);
-    const wchar_t *s = str->c_str();
-    SetAttribute(*nodes.rbegin(), s_Limit, s);
+    ECBase::ECString::Format(&buffer, L"%f %f %f %f %f %f", low->x, low->y, low->z, high->x, high->y, high->z);
+    SetAttribute(*nodes.rbegin(), s_Limit, buffer.c_str());
 }
 
 // FUNCTION: 0x005AE4E0
@@ -554,8 +554,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalTwistLimits(const Vector3f
 {
     static const wchar_t *s_TwistLimit = L"TwistLimit";
     ECBase::ECString::Format(&buffer, L"%f %f %f %f %f %f", low->x, low->y, low->z, high->x, high->y, high->z);
-    const wchar_t *value = buffer.c_str();
-    SetAttribute(*nodes.rbegin(), s_TwistLimit, value);
+    SetAttribute(*nodes.rbegin(), s_TwistLimit, buffer.c_str());
 }
 
 // FUNCTION: 0x005AE790
