@@ -1180,12 +1180,11 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
             GRange range;
             bool b = IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range);
             if (b)
-                ApplyLinkStyle((s->GetButtonsState() & 1) ? Activate : Hover, static_cast<SInt8>(id.MouseIndex),
-                               &range);
+                ApplyLinkStyle((s->GetButtonsState() & 1) ? Activate : Hover, MouseIndex(id), &range);
             else
             {
-                ApplyLinkStyle(Deactivate, static_cast<SInt8>(id.MouseIndex), 0);
-                ApplyLinkStyle(Leave, static_cast<SInt8>(id.MouseIndex), 0);
+                ApplyLinkStyle(Deactivate, MouseIndex(id), 0);
+                ApplyLinkStyle(Leave, MouseIndex(id), 0);
             }
             SetHandCursor(b);
             movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
@@ -1197,7 +1196,7 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
         }
         else if (IsHandCursor())
         {
-            ApplyLinkStyle(Leave, static_cast<SInt8>(id.MouseIndex), 0);
+            ApplyLinkStyle(Leave, MouseIndex(id), 0);
             Flags &= ~Flags_HandCursor;
             movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
         }
