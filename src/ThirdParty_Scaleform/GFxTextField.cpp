@@ -217,7 +217,7 @@ void GFxTextClipboard::SetText(const GFxString &strArg)
     ReleaseStyledText();
     UPInt lenVar = strArg.GetLength();
     PlainText.Resize(lenVar + 1);
-    GUTF8Util::DecodeString(PlainText.GetBuffer(), strArg.ToCStr(), SPInt(lenVar));
+    GUTF8Util::DecodeString(PlainText.GetBuffer(), strArg.ToCStr(), lenVar);
     OnTextStore(PlainText.ToWStr(), PlainText.GetLength());
 }
 
@@ -442,11 +442,21 @@ void GFxEditTextCharacter::UpdateVariable()
     }
 }
 
+static inline GFxEditTextCharacter *TextFieldCharacter(const GASFnCall &fn)
+{
+    return static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+}
+
+static inline SInt SignedTextIndexArgument(const GASFnCall &fn)
+{
+    return static_cast<SInt>(fn.Arg(0).ToNumber(fn.Env));
+}
+
 static inline bool GetTextFieldReceiver(const GASFnCall &fn, GFxEditTextCharacter *&field)
 {
     if (!fn.ThisPtr || fn.ThisPtr->GetObjectType() != GASObjectInterface::Object_TextField)
         return false;
-    field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+    field = TextFieldCharacter(fn);
     return true;
 }
 
@@ -524,15 +534,15 @@ void GASTextFieldProto::replaceText(const GASFnCall &fn)
 {
     if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        GFxEditTextCharacter *field = TextFieldCharacter(fn);
         if (!field->HasStyleSheet() && fn.NArgs >= 3)
         {
             GASNumber begin = fn.Arg(0).ToNumber(fn.Env);
             GASNumber end = fn.Arg(1).ToNumber(fn.Env);
             GASString text = fn.Arg(2).ToString(fn.Env);
             UInt length = text.GetLength();
-            UPInt first = UPInt(begin);
-            UPInt last = UPInt(end);
+            const UPInt first = UPInt(begin);
+            const UPInt last = UPInt(end);
             if (first <= last)
             {
                 const GFxTextFormat *textFormat;
@@ -576,7 +586,7 @@ void GASTextFieldProto::replaceSel(const GASFnCall &fn)
 {
     if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        GFxEditTextCharacter *field = TextFieldCharacter(fn);
         if (!field->HasStyleSheet() && fn.NArgs >= 1 && field->pDocument->HasEditorKit())
         {
             GASString text = fn.Arg(0).ToString(fn.Env);
@@ -652,7 +662,7 @@ void GASTextFieldProto::getCharIndexAtPoint(const GASFnCall &fn)
             GASNumber y = fn.Arg(1).ToNumber(fn.Env);
             UPInt index = field->pDocument->GetCharIndexAtPoint(Float(PixelsToTwips(x)), Float(PixelsToTwips(y)));
             if (!GTL::IsMax(index))
-                fn.Result->SetNumber(GASNumber(index));
+                fn.Result->SetNumber(index);
             else
                 fn.Result->SetNumber(-1);
         }
@@ -671,7 +681,7 @@ void GASTextFieldProto::getLineIndexAtPoint(const GASFnCall &fn)
             GASNumber y = fn.Arg(1).ToNumber(fn.Env);
             UInt index = field->pDocument->GetLineIndexAtPoint(Float(PixelsToTwips(x)), Float(PixelsToTwips(y)));
             if (!GTL::IsMax(index))
-                fn.Result->SetNumber(GASNumber(index));
+                fn.Result->SetNumber(index);
             else
                 fn.Result->SetNumber(-1);
         }
@@ -683,17 +693,17 @@ void GASTextFieldProto::getLineOffset(const GASFnCall &fn)
 {
     if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        GFxEditTextCharacter *field = TextFieldCharacter(fn);
         if (fn.NArgs >= 1)
         {
-            SInt index = SInt(fn.Arg(0).ToNumber(fn.Env));
+            const SInt index = SignedTextIndexArgument(fn);
             if (index < 0)
                 fn.Result->SetNumber(-1);
             else
             {
-                UPInt offset = field->pDocument->GetLineOffset(UInt(index));
+                UPInt offset = field->pDocument->GetLineOffset(index);
                 if (!GTL::IsMax(offset))
-                    fn.Result->SetNumber(GASNumber(offset));
+                    fn.Result->SetNumber(offset);
                 else
                     fn.Result->SetNumber(-1);
             }
@@ -706,17 +716,17 @@ void GASTextFieldProto::getLineLength(const GASFnCall &fn)
 {
     if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        GFxEditTextCharacter *field = TextFieldCharacter(fn);
         if (fn.NArgs >= 1)
         {
-            SInt index = SInt(fn.Arg(0).ToNumber(fn.Env));
+            const SInt index = SignedTextIndexArgument(fn);
             if (index < 0)
                 fn.Result->SetNumber(-1);
             else
             {
-                UPInt length = field->pDocument->GetLineLength(UInt(index));
+                UPInt length = field->pDocument->GetLineLength(index);
                 if (!GTL::IsMax(length))
-                    fn.Result->SetNumber(GASNumber(length));
+                    fn.Result->SetNumber(length);
                 else
                     fn.Result->SetNumber(-1);
             }
@@ -729,20 +739,20 @@ void GASTextFieldProto::getLineMetrics(const GASFnCall &fn)
 {
     if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        GFxEditTextCharacter *field = TextFieldCharacter(fn);
         if (fn.NArgs >= 1)
         {
-            SInt index = SInt(fn.Arg(0).ToNumber(fn.Env));
+            const SInt index = SignedTextIndexArgument(fn);
             GFxTextDocView::LineMetrics metrics;
-            if (index >= 0 && field->pDocument->GetLineMetrics(UInt(index), &metrics))
+            if (index >= 0 && field->pDocument->GetLineMetrics(index, &metrics))
             {
                 GPtr<GASObject> object(new GASObject(fn.Env), GPtr<GASObject>::Adopt);
-                object->SetConstMemberRaw(fn.Env->GetSC(), "ascent", TwipsToPixels(GASNumber(metrics.Ascent)));
-                object->SetConstMemberRaw(fn.Env->GetSC(), "descent", TwipsToPixels(GASNumber(metrics.Descent)));
-                object->SetConstMemberRaw(fn.Env->GetSC(), "width", TwipsToPixels(GASNumber(metrics.Width)));
-                object->SetConstMemberRaw(fn.Env->GetSC(), "height", TwipsToPixels(GASNumber(metrics.Height)));
-                object->SetConstMemberRaw(fn.Env->GetSC(), "leading", TwipsToPixels(GASNumber(metrics.Leading)));
-                object->SetConstMemberRaw(fn.Env->GetSC(), "x", TwipsToPixels(GASNumber(metrics.FirstCharXOff)));
+                object->SetConstMemberRaw(fn.Env->GetSC(), "ascent", TwipsToPixels<GASNumber>(metrics.Ascent));
+                object->SetConstMemberRaw(fn.Env->GetSC(), "descent", TwipsToPixels<GASNumber>(metrics.Descent));
+                object->SetConstMemberRaw(fn.Env->GetSC(), "width", TwipsToPixels<GASNumber>(metrics.Width));
+                object->SetConstMemberRaw(fn.Env->GetSC(), "height", TwipsToPixels<GASNumber>(metrics.Height));
+                object->SetConstMemberRaw(fn.Env->GetSC(), "leading", TwipsToPixels<GASNumber>(metrics.Leading));
+                object->SetConstMemberRaw(fn.Env->GetSC(), "x", TwipsToPixels<GASNumber>(metrics.FirstCharXOff));
                 fn.Result->SetAsObject(object);
             }
             else
@@ -756,20 +766,20 @@ void GASTextFieldProto::getLineText(const GASFnCall &fn)
 {
     if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        GFxEditTextCharacter *field = TextFieldCharacter(fn);
         if (fn.NArgs >= 1)
         {
-            SInt index = SInt(fn.Arg(0).ToNumber(fn.Env));
+            const SInt index = SignedTextIndexArgument(fn);
             if (index < 0)
                 fn.Result->SetUndefined();
             else
             {
                 UPInt length = 0;
-                const wchar_t *line = field->pDocument->GetLineText(UInt(index), &length);
+                const wchar_t *line = field->pDocument->GetLineText(index, &length);
                 if (line)
                 {
                     GFxString text;
-                    text.AppendString(line, SPInt(length));
+                    text.AppendString(line, length);
                     GASString string = fn.Env->CreateString(text);
                     fn.Result->SetString(string);
                 }
@@ -785,17 +795,17 @@ void GASTextFieldProto::getFirstCharInParagraph(const GASFnCall &fn)
 {
     if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        GFxEditTextCharacter *field = TextFieldCharacter(fn);
         if (fn.NArgs >= 1)
         {
-            SInt index = SInt(fn.Arg(0).ToNumber(fn.Env));
+            const SInt index = SignedTextIndexArgument(fn);
             if (index < 0)
                 fn.Result->SetNumber(-1);
             else
             {
-                UPInt offset = field->pDocument->GetFirstCharInParagraph(UInt(index));
+                UPInt offset = field->pDocument->GetFirstCharInParagraph(index);
                 if (!GTL::IsMax(offset))
-                    fn.Result->SetNumber(GASNumber(offset));
+                    fn.Result->SetNumber(offset);
                 else
                     fn.Result->SetNumber(-1);
             }
@@ -808,17 +818,17 @@ void GASTextFieldProto::getLineIndexOfChar(const GASFnCall &fn)
 {
     if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        GFxEditTextCharacter *field = TextFieldCharacter(fn);
         if (fn.NArgs >= 1)
         {
-            SInt index = SInt(fn.Arg(0).ToNumber(fn.Env));
+            const SInt index = SignedTextIndexArgument(fn);
             if (index < 0)
                 fn.Result->SetNumber(-1);
             else
             {
-                UInt offset = field->pDocument->GetLineIndexOfChar(UInt(index));
+                UInt offset = field->pDocument->GetLineIndexOfChar(index);
                 if (!GTL::IsMax(offset))
-                    fn.Result->SetNumber(GASNumber(offset));
+                    fn.Result->SetNumber(offset);
                 else
                     fn.Result->SetNumber(-1);
             }
@@ -836,8 +846,8 @@ void GASTextFieldProto::copyToClipboard(const GASFnCall &fn)
         if (editor)
         {
             bool richText = editor->DoesUseRichClipboard();
-            UInt first = UInt(editor->GetBeginSelection());
-            UInt last = UInt(editor->GetEndSelection());
+            UInt first = editor->GetBeginSelection();
+            UInt last = editor->GetEndSelection();
             if (fn.NArgs >= 1)
                 richText = fn.Arg(0).ToBool(fn.Env);
             if (fn.NArgs >= 2)
@@ -859,8 +869,8 @@ void GASTextFieldProto::cutToClipboard(const GASFnCall &fn)
         {
             GFxTextEditorKit *editor = field->pDocument->GetEditorKit();
             bool richText = editor->DoesUseRichClipboard();
-            UInt first = UInt(editor->GetBeginSelection());
-            UInt last = UInt(editor->GetEndSelection());
+            UInt first = editor->GetBeginSelection();
+            UInt last = editor->GetEndSelection();
             if (fn.NArgs >= 1)
                 richText = fn.Arg(0).ToBool(fn.Env);
             if (fn.NArgs >= 2)
@@ -883,8 +893,8 @@ void GASTextFieldProto::pasteFromClipboard(const GASFnCall &fn)
         {
             GFxTextEditorKit *editor = field->pDocument->GetEditorKit();
             bool richText = editor->DoesUseRichClipboard();
-            UInt first = UInt(editor->GetBeginSelection());
-            UInt last = UInt(editor->GetEndSelection());
+            UInt first = editor->GetBeginSelection();
+            UInt last = editor->GetEndSelection();
             if (fn.NArgs >= 1)
                 richText = fn.Arg(0).ToBool(fn.Env);
             if (fn.NArgs >= 2)
@@ -1277,7 +1287,7 @@ void GFxEditTextCharacterDef::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg)
     if (hasFontVar)
     {
         FontId = GFxResourceId(inVar->ReadU16());
-        TextHeight = Float(inVar->ReadU16());
+        TextHeight = inVar->ReadU16();
         inVar->LogParse("  HasFont: font id = %d\n", FontId.GetIdIndex());
 
         GFxResourceHandle hresVar;
@@ -1301,10 +1311,10 @@ void GFxEditTextCharacterDef::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg)
     {
         SetHasLayout();
         Alignment = alignment(inVar->ReadU8());
-        LeftMargin = Float(inVar->ReadU16());
-        RightMargin = Float(inVar->ReadU16());
-        Indent = Float(inVar->ReadS16());
-        Leading = Float(inVar->ReadS16());
+        LeftMargin = inVar->ReadU16();
+        RightMargin = inVar->ReadU16();
+        Indent = inVar->ReadS16();
+        Leading = inVar->ReadS16();
         inVar->LogParse("  HasLayout: alignment = %d, leftmarg = %f, rightmarg = "
                         "%f, indent = %f, leading = %f\n",
                         int(Alignment), LeftMargin, RightMargin, Indent, Leading);
@@ -1328,7 +1338,7 @@ void GFxEditTextCharacterDef::InitEmptyTextDef()
 {
     SetEmptyTextDef();
 
-    Color = GColor(UByte(0), UByte(0), UByte(0), UByte(255));
+    Color = GColor(0, 0, 0, 255);
     TextHeight = PixelsToTwips(12.f);
     SetReadOnly();
     SetSelectable();
@@ -1575,18 +1585,18 @@ void GASTextFieldProto::MakeStyle(const GASFnCall &fnArg, const GFxTextHighlight
     }
     if (hinfoArg.HasUnderlineColor())
     {
-        GASNumber cVar = GASNumber(hinfoArg.GetUnderlineColor().ToColor32() & 0xFFFFFFu);
-        objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "underlineColor", GASValue(cVar));
+        const GASNumber color = hinfoArg.GetUnderlineColor().ToColor32() & 0xFFFFFFu;
+        objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "underlineColor", GASValue(color));
     }
     if (hinfoArg.HasBackgroundColor())
     {
-        GASNumber cVar = GASNumber(hinfoArg.GetBackgroundColor().ToColor32() & 0xFFFFFFu);
-        objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "backgroundColor", GASValue(cVar));
+        const GASNumber color = hinfoArg.GetBackgroundColor().ToColor32() & 0xFFFFFFu;
+        objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "backgroundColor", GASValue(color));
     }
     if (hinfoArg.HasTextColor())
     {
-        GASNumber cVar = GASNumber(hinfoArg.GetTextColor().ToColor32() & 0xFFFFFFu);
-        objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "textColor", GASValue(cVar));
+        const GASNumber color = hinfoArg.GetTextColor().ToColor32() & 0xFFFFFFu;
+        objVar->SetConstMemberRaw(fnArg.Env->GetSC(), "textColor", GASValue(color));
     }
     fnArg.Result->SetAsObject(objVar);
 }
@@ -1595,7 +1605,7 @@ static GINLINE void GetTextFieldObject(const GASFnCall &fn, GPtr<GASTextFieldObj
 {
     if (fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        GFxEditTextCharacter *field = TextFieldCharacter(fn);
         obj = field->ASTextFieldObj;
     }
     else if (fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextFieldASObject)
@@ -1693,10 +1703,10 @@ void GASTextFieldProto::getCharBoundaries(const GASFnCall &fn)
                 GPtr<GASRectangleObject> rectangle(new GASRectangleObject(fn.Env), GPtr<GASRectangleObject>::Adopt);
 
                 GASRect bounds;
-                bounds.Left = TwipsToPixels(GASNumber(characterBounds.Left));
-                bounds.Top = TwipsToPixels(GASNumber(characterBounds.Top));
-                bounds.Right = TwipsToPixels(GASNumber(characterBounds.Right));
-                bounds.Bottom = TwipsToPixels(GASNumber(characterBounds.Bottom));
+                bounds.Left = TwipsToPixels<GASNumber>(characterBounds.Left);
+                bounds.Top = TwipsToPixels<GASNumber>(characterBounds.Top);
+                bounds.Right = TwipsToPixels<GASNumber>(characterBounds.Right);
+                bounds.Bottom = TwipsToPixels<GASNumber>(characterBounds.Bottom);
 
                 rectangle->SetProperties(fn.Env, bounds);
 
@@ -1724,10 +1734,10 @@ void GASTextFieldProto::getExactCharBoundaries(const GASFnCall &fn)
                 GPtr<GASRectangleObject> rectangle(new GASRectangleObject(fn.Env), GPtr<GASRectangleObject>::Adopt);
 
                 GASRect bounds;
-                bounds.Left = TwipsToPixels(GASNumber(characterBounds.Left));
-                bounds.Top = TwipsToPixels(GASNumber(characterBounds.Top));
-                bounds.Right = TwipsToPixels(GASNumber(characterBounds.Right));
-                bounds.Bottom = TwipsToPixels(GASNumber(characterBounds.Bottom));
+                bounds.Left = TwipsToPixels<GASNumber>(characterBounds.Left);
+                bounds.Top = TwipsToPixels<GASNumber>(characterBounds.Top);
+                bounds.Right = TwipsToPixels<GASNumber>(characterBounds.Right);
+                bounds.Bottom = TwipsToPixels<GASNumber>(characterBounds.Bottom);
                 rectangle->SetProperties(fn.Env, bounds);
 
                 fn.Result->SetAsObject(rectangle.GetPtr());
@@ -1879,7 +1889,7 @@ void GASTextFieldProto::getTextFormat(const GASFnCall &fn)
 {
     if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        GFxEditTextCharacter *field = TextFieldCharacter(fn);
         UPInt first = 0, last = GFC_MAX_UPINT;
         if (fn.NArgs >= 1)
         {
