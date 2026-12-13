@@ -24,6 +24,6 @@ class PendingLoads : public ECBase::ECHashMap<ECBase::ECString, TextureLoadTask 
     // TextureLoadTask queued on the thread manager
     Multithreading::SynchSafePointer<Graphics::Texture> QueueLoad(ECBase::ECString *name, int flag,
                                                                   const Resources &resource);
-    ChunkPool<TextureLoadTask> pool; // +0x48
+    TextureLoadTaskPool pool; // +0x48
 };
 } // namespace TexManager

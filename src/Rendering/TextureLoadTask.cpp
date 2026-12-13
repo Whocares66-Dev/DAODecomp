@@ -1,12 +1,10 @@
-// The original translation unit of 0x00849C50..0x0084ACC0: ChunkPool<TextureLoadTask>, TextureLoadTask,
-// TextureLoadTaskPool, and PendingLoads.
+// The original translation unit of 0x00849C50..0x0084ACC0: ChunkPool<TextureLoadTask>, TextureLoadTask and
+// PendingLoads.
 
 #include "PCH/GraphicsPCH.h"
 #include "TexManager/TextureLoadTask.h"
-#include "TexManager/TextureLoadTaskPool.h"
 #include "TexManager/PendingLoads.h"
 #include "TexManager/TextureManager.h"
-#include "ChunkPool.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECStringHashParams.h"
@@ -16,7 +14,6 @@
 #include "Multithreading/ThreadManager.h"
 #include "Resource.h"
 #include "SmartData/Attribute.h"
-#include <new>
 
 template __declspec(noinline) TexManager::TextureLoadTask *&stdext::hash_map<
     ECBase::ECString, TexManager::TextureLoadTask *,
@@ -124,16 +121,7 @@ void TexManager::PendingLoads::WaitAndClear()
     clear();
 }
 
-// FUNCTION: 0x0084AC60
-TexManager::TextureLoadTask *TexManager::TextureLoadTaskPool::AllocateTask()
-{
-    TextureLoadTask *t = Acquire();
-    if (t)
-    {
-        new (t) TextureLoadTask();
-    }
-    return t;
-}
+// FUNCTION: 0x0084AC60 ChunkPool<TexManager::TextureLoadTask>::AcquireAndInit
 
 // FUNCTION: 0x0084ACC0
 Multithreading::SynchSafePointer<Graphics::Texture> TexManager::PendingLoads::QueueLoad(ECBase::ECString *name,
@@ -153,7 +141,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::PendingLoads::Qu
     Multithreading::SynchSafePointer<Graphics::Texture> texture(tex);
     if (size() >= 0x400)
         WaitAndClear();
-    TextureLoadTask *task = static_cast<TextureLoadTaskPool *>(&pool)->AllocateTask();
+    TextureLoadTask *task = pool.AcquireAndInit();
     if (task != 0)
     {
         task->name = *name;

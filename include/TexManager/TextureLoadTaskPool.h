@@ -4,12 +4,5 @@
 
 namespace TexManager
 {
-class TextureLoadTaskPool : public ChunkPool<TextureLoadTask>
-{
-  public:
-    __forceinline TextureLoadTaskPool(unsigned int initialCount) : ChunkPool<TextureLoadTask>(initialCount)
-    {
-    }
-    TextureLoadTask *AllocateTask();
-};
+typedef ChunkPool<TextureLoadTask> TextureLoadTaskPool;
 } // namespace TexManager
