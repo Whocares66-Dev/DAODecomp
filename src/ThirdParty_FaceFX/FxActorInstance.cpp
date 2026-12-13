@@ -37,112 +37,13 @@ static inline bool EqualNames(FxName &name, const FxName &other)
     return *name.entry == *other.entry;
 }
 
-static __forceinline FxAnimGroup *GetGroup(FxActor *actor, unsigned index)
-{
-    unsigned count = actor->animGroups.count;
-    FxAnimGroup *group;
-    if (index == 0)
-    {
-        group = &actor->defaultGroup;
-    }
-    else if (index <= count)
-    {
-        group = &actor->animGroups.data[index - 1];
-    }
-    else
-    {
-        index -= count + 1;
-        if (!actor->animGroupList.head)
-        {
-            actor->animGroupList.head = static_cast<FxAnimGroupNode *>(FxAlloc(sizeof(FxAnimGroupNode)));
-            FxAnimGroupNode::Construct(actor->animGroupList.head);
-            actor->animGroupList.head->next = actor->animGroupList.head;
-            actor->animGroupList.head->prev = actor->animGroupList.head;
-        }
-        FxAnimGroupNode *node = actor->animGroupList.head->next;
-        for (unsigned i = index; i; --i)
-            node = node->next;
-        group = &node->group;
-    }
-    return group;
-}
-
 static __forceinline FxAnim *FindAnim(FxActor *actor, const FxName &animation, const FxName &group)
 {
-    const unsigned arrayCount = actor->animGroups.count;
-    unsigned count = arrayCount;
-    if (!actor->animGroupList.head)
-    {
-        actor->animGroupList.head = static_cast<FxAnimGroupNode *>(FxAlloc(sizeof(FxAnimGroupNode)));
-        FxAnimGroupNode::Construct(actor->animGroupList.head);
-        actor->animGroupList.head->next = actor->animGroupList.head;
-        actor->animGroupList.head->prev = actor->animGroupList.head;
-    }
-    FxAnimGroupNode *node = actor->animGroupList.head->next;
-    if (!actor->animGroupList.head)
-    {
-        actor->animGroupList.head = static_cast<FxAnimGroupNode *>(FxAlloc(sizeof(FxAnimGroupNode)));
-        FxAnimGroupNode::Construct(actor->animGroupList.head);
-        actor->animGroupList.head->next = actor->animGroupList.head;
-        actor->animGroupList.head->prev = actor->animGroupList.head;
-    }
-    FxAnimGroupNode *end = actor->animGroupList.head;
-    unsigned index = 0;
-    if (node != end)
-    {
-        do
-        {
-            FxName &candidate = node->group.name;
-            bool same;
-            if (candidate.entry)
-            {
-                same = *candidate.entry == *group.entry;
-            }
-            else
-            {
-                candidate.entry = FxName::NullName.entry;
-                same = *candidate.entry == *group.entry;
-            }
-            if (same)
-            {
-                count = index + arrayCount + 1;
-                goto found;
-            }
-            node = node->next;
-            ++index;
-        } while (node != end);
-    }
-    for (index = 0; index < count; ++index)
-    {
-        FxName &candidate = actor->animGroups.data[index].name;
-        bool same;
-        if (candidate.entry)
-        {
-            same = *candidate.entry == *group.entry;
-        }
-        else
-        {
-            candidate.entry = FxName::NullName.entry;
-            same = *candidate.entry == *group.entry;
-        }
-        if (same)
-        {
-            count = index + 1;
-            goto found;
-        }
-    }
-    if (EqualNames(actor->defaultGroup.name, group))
-    {
-        count = 0;
-        goto found;
-    }
-    return 0;
-
-found:
-    index = count;
+    unsigned count = actor->animGroups.count;
+    unsigned index = actor->FindAnimGroupIndex(group, count);
     if (index == ~0u)
         return 0;
-    FxAnimGroup *g = GetGroup(actor, index);
+    FxAnimGroup *g = actor->GetAnimGroup(index);
     count = g->anims.count;
     for (index = 0; index < count; ++index)
     {

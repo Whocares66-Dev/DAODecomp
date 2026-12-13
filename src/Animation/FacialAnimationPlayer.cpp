@@ -524,36 +524,12 @@ FacialAnimation::FacialAnimationPlayer::~FacialAnimationPlayer()
     poses.Clear(false);
 }
 
-static __forceinline FxAnimGroup *GetGroup(FxActor *actor, unsigned index)
-{
-    unsigned count = actor->animGroups.count;
-    FxAnimGroup *group;
-    if (index == 0)
-    {
-        group = &actor->defaultGroup;
-    }
-    else if (index <= count)
-    {
-        group = &actor->animGroups.data[index - 1];
-    }
-    else
-    {
-        index -= count + 1;
-        FxAnimGroupNode *node = actor->animGroupList.GetHead();
-        node = node->next;
-        for (unsigned i = index; i; --i)
-            node = node->next;
-        group = &node->group;
-    }
-    return group;
-}
-
 static __forceinline FxAnim *FindAnim(FxActor *actor, const FxName &animation, const FxName &group)
 {
     unsigned index = actor->FindAnimGroupIndex(group, actor->animGroups.count);
     if (index == ~0u)
         return 0;
-    FxAnimGroup *g = GetGroup(actor, index);
+    FxAnimGroup *g = actor->GetAnimGroup(index);
     const unsigned count = g->anims.count;
     for (index = 0; index < count; ++index)
     {

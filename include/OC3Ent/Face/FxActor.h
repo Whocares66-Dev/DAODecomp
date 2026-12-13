@@ -117,6 +117,30 @@ class FxActor : public FxNamedObject
         return ~0u;
     }
 
+    __forceinline FxAnimGroup *GetAnimGroup(unsigned index)
+    {
+        unsigned count = animGroups.count;
+        FxAnimGroup *group;
+        if (index == 0)
+        {
+            group = &defaultGroup;
+        }
+        else if (index <= count)
+        {
+            group = &animGroups.data[index - 1];
+        }
+        else
+        {
+            index -= count + 1;
+            FxAnimGroupNode *node = animGroupList.GetHead();
+            node = node->next;
+            for (unsigned i = index; i; --i)
+                node = node->next;
+            group = &node->group;
+        }
+        return group;
+    }
+
     static bool RemoveActor(FxActor *actor);                         // 0x00A0AAF0
     FxActor();                                                       // 0x00A0AF20
     virtual FxClass *vf00();                                         // 0x00A0B520
