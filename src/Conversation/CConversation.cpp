@@ -78,7 +78,7 @@ static inline unsigned char ReadLineAmbient(ConversationFile *dlg, int line)
 
 static inline void ReadCutStruct(const Gff4::GenericRef *value, Gff4::StructReader &reader)
 {
-    Gff4::GenericRef ref = {value->image, value->imageSize, value->a, static_cast<unsigned short>(value->typeIndex)};
+    Gff4::GenericRef ref = {value->image, value->imageSize, value->a, value->typeIndex & 0xffff};
     ref.GetStructReader(&reader);
 }
 
@@ -1156,6 +1156,9 @@ static __forceinline unsigned int LineLabel(ConversationFile &dlgImage, unsigned
     return reader.GetTemplateView(&lineView)->GetLabel();
 }
 
+static const unsigned int EntryLabel = 0x5952544e; // NTRY
+static const unsigned int ReplyLabel = 0x594c5052; // RPLY
+
 // From src/Conversation/0x007F1100_Conversation_FirstAvailable.cpp
 // FUNCTION: 0x007F1100
 int Conversation::FirstAvailable(unsigned int count, const unsigned int *lines)
@@ -1163,7 +1166,7 @@ int Conversation::FirstAvailable(unsigned int count, const unsigned int *lines)
     for (unsigned int i = 0; i < count; ++i)
     {
         unsigned int line = lines[i];
-        if (LineLabel(dlgImage, line) == 0x5952544e && IsLineAvailable(line))
+        if (LineLabel(dlgImage, line) == EntryLabel && IsLineAvailable(line))
             return line;
     }
     return -1;
@@ -1176,7 +1179,7 @@ int Conversation::FirstAvailableReply(unsigned int count, const unsigned int *li
     for (unsigned int i = 0; i < count; ++i)
     {
         unsigned int line = lines[i];
-        if (LineLabel(dlgImage, line) == 0x594c5052 && IsLineAvailable(line))
+        if (LineLabel(dlgImage, line) == ReplyLabel && IsLineAvailable(line))
             return line;
     }
     return -1;
@@ -1386,13 +1389,12 @@ bool Conversation::OfferReplies(int line)
     const unsigned int *children = Children(dlgImage, line);
     ECBase::ECDynArray<unsigned int> replies(0);
     unsigned int firstEmpty = ~0u;
-    const unsigned int replyLabel = 0x594c5052; // RPLY
     Gff4::StructReader item;
     for (unsigned int i = 0; i < count; ++i)
     {
         unsigned int id = children[i];
         ReadLineStruct(dlgImage, id, item);
-        if (item.GetTemplateView().GetLabel() == replyLabel && IsLineAvailable(id))
+        if (item.GetTemplateView().GetLabel() == ReplyLabel && IsLineAvailable(id))
         {
             if (!ambient && file->GetLineText(id).GetText()->size() == 0)
             {
@@ -1448,26 +1450,6 @@ bool Conversation::BindParticipant(unsigned int objectId)
         p->bound = 1;
     }
     return true;
-}
-
-// The line getters use the embedded GFF image as their receiver.
-static __forceinline Conversation::DialogueLineResult PresentDialogueLine(Conversation &dialog, int line,
-                                                                          unsigned speaker, LocString &text)
-{
-    if (!dialog.ambient && g_clientExoApp->player)
-    {
-        CAmbientDialogManager::Get()->Clear(speaker, false, false);
-        ConversationFile &data = dialog.dlgImage;
-        if (!data.IsLineSkip(line) && (text.GetText()->size() || data.LineHasCut(line)))
-        {
-            if (!dialog.BeginOnce())
-                return Conversation::DialogueFailed;
-            GetDialogMode(g_clientExoApp->GetGameModeController())->ShowLine(speaker, line);
-            return Conversation::DialogueShown;
-        }
-        return Conversation::DialoguePassed;
-    }
-    return Conversation::DialogueFailed;
 }
 
 // FUNCTION: 0x007F1EF0
@@ -1539,12 +1521,26 @@ bool Conversation::PlayLine(int line)
                 result = DialoguePassed;
             }
         }
-        else
+        else if (!ambient && g_clientExoApp->player)
         {
-            result = PresentDialogueLine(*this, line, speaker, text);
-            if (result == DialogueFailed)
-                return false;
+            CAmbientDialogManager::Get()->Clear(speaker, false, false);
+            if (!data.IsLineSkip(line) && (text.GetText()->size() || data.LineHasCut(line)))
+            {
+                if (!BeginOnce())
+                    result = DialogueFailed;
+                else
+                {
+                    GetDialogMode(g_clientExoApp->GetGameModeController())->ShowLine(speaker, line);
+                    result = DialogueShown;
+                }
+            }
+            else
+                result = DialoguePassed;
         }
+        else
+            result = DialogueFailed;
+        if (result == DialogueFailed)
+            return false;
         if (result == DialogueShown)
             passedLineCount = 0;
         else
@@ -1945,9 +1941,10 @@ int __cdecl Conversation::ResolveObjectTag(ECBase::ECString *tag, int ownerId, i
             {
                 index = tag->CheckedSubstring(9, ECBase::ECString::npos).WideToLongSigned();
             }
-            if (list.size() > static_cast<unsigned int>(index))
+            const unsigned int slot = index;
+            if (list.size() > slot)
             {
-                int v = *list.At(index);
+                int v = *list.At(slot);
                 return v == ownerId ? -1 : v;
             }
         }
