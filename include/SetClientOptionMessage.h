@@ -1,7 +1,10 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class SetClientOptionMessage : public Messages::GameMessage
 {
@@ -10,7 +13,6 @@ class SetClientOptionMessage : public Messages::GameMessage
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();
-    virtual ~SetClientOptionMessage();
     virtual void Read(Messages::DataStream *stream);
     virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);

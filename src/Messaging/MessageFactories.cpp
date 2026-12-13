@@ -4757,13 +4757,7 @@ ECBase::ECString *SetClientOptionMessage::GetName()
 
 // FUNCTION: 0x007757D0 SetClientOptionMessage::SetClientOptionMessage
 
-// The constructors store the vftable; the original destructor omits that store.
-class __declspec(novtable) SetClientOptionMessage;
-
-// FUNCTION: 0x00775850
-SetClientOptionMessage::~SetClientOptionMessage()
-{
-}
+// FUNCTION: 0x00775850 SetClientOptionMessage::~SetClientOptionMessage
 
 // From src/Messaging/0x007758C0_RestoreDefaultsMessage_InitType.cpp
 // FUNCTION: 0x007758C0
