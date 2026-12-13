@@ -1727,15 +1727,7 @@ void Journal::BeginConversationRecord()
     while (cur->InlineSize() > static_cast<unsigned int>(maxConversationRecords))
     {
         ConversationRecord *p = *arr->GetLast();
-        if (arr->RawFirst() != 0)
-        {
-            ConversationRecord **&last = arr->RawLastRef();
-            unsigned int n = last - arr->RawFirst();
-            if (n > 0)
-            {
-                --last;
-            }
-        }
+        arr->pop_back();
         delete p;
     }
 }
