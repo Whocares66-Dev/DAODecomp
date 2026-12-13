@@ -41,19 +41,21 @@ enum PhyLabel
 namespace Gff4
 {
 // FUNCTION: 0x00589CB0
-void *__cdecl CopyFloatVector4At(void *out, void *data, int offset)
+template <class V> V *__cdecl CopyFloatVector4At(V *__restrict dst, const char *data, int offset)
 {
-    const float *src = reinterpret_cast<const float *>(static_cast<const char *>(data) + offset);
-    float *__restrict dst = static_cast<float *>(out);
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
-    dst[3] = src[3];
+    const float *src = reinterpret_cast<const float *>(data + offset);
+    dst->x = src[0];
+    dst->y = src[1];
+    dst->z = src[2];
+    dst->w = src[3];
     return dst;
 }
 
+template Quaternion *CopyFloatVector4At(Quaternion *__restrict dst, const char *data, int offset);
+template Math::Vector4f *CopyFloatVector4At(Math::Vector4f *__restrict dst, const char *data, int offset);
+
 // FUNCTION: 0x00589CE0
-void *__cdecl ReadFloatVector4At(void *out, void *data, int offset)
+Quaternion *__cdecl ReadFloatVector4At(Quaternion *out, const char *data, int offset)
 {
     CopyFloatVector4At(out, data, offset);
     return out;
@@ -62,31 +64,26 @@ void *__cdecl ReadFloatVector4At(void *out, void *data, int offset)
 } // namespace Gff4
 
 // FUNCTION: 0x00589D00
-Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field *field, const void *defaultValue)
+Quaternion *Gff4::StructReader::ReadFloatVector4(Quaternion *out, Field *field, const Quaternion *defaultValue)
 {
     if (field != 0)
     {
         Gff4::ImageView buf;
         Gff4::FileHeader *p = GetQword_0x0(&buf)->data;
-        char *data = p->Data();
+        const char *data = p->Data();
         int offset = field->offset + (dataPtr - data);
         ReadFloatVector4At(out, data, offset);
         return out;
     }
-    const float *def = static_cast<const float *>(defaultValue);
-    out->x = def[0];
-    out->y = def[1];
-    out->z = def[2];
-    out->w = def[3];
+    *out = *defaultValue;
     return out;
 }
 
 // FUNCTION: 0x00589D70
-Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, const void *defaultValue)
+Quaternion *Gff4::StructReader::ReadFloatVector4ById(Quaternion *out, unsigned int id, const Quaternion *defaultValue)
 {
-    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
-    ReadFloatVector4(result, GetTemplateView().FindFieldById(id), defaultValue);
-    return result;
+    ReadFloatVector4(out, GetTemplateView().FindFieldById(id), defaultValue);
+    return out;
 }
 
 static inline void ReadPhyStruct(Gff4::StructReader *reader, unsigned id, Gff4::StructReader &out)
@@ -157,7 +154,7 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
     }
     Quaternion rotation;
     {
-        Math::Vector4f defRot(0.0f, 0.0f, 0.0f, 1.0f);
+        Quaternion defRot(0.0f, 0.0f, 0.0f, 1.0f);
         reader->ReadFloatVector4ById(&rotation, Gff4::FieldId::MMHShapeRotation, &defRot);
     }
     ECBase::ECString materialName = reader->ReadWStringById(Gff4::FieldId::MMHShapePmatName, ECBase::ECString());
@@ -347,28 +344,31 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
                 jointData.ReadDwordById(Gff4::FieldId::MMHJoint6dofTwistMotion, &def));
         }
 
-        Math::Vector4f tmp1;
-        part->SetD6LinearLimit(
-            *jointData.ReadFloatVector4ById(&tmp1, Gff4::FieldId::MMHJoint6dofLinearLimit, &GetZeroVector4()->x));
+        Math::Vector4f linearLimit;
+        part->SetD6LinearLimit(*jointData.ReadFloatVector4ById(&linearLimit, Gff4::FieldId::MMHJoint6dofLinearLimit,
+                                                               &GetZeroVector4()->x));
 
-        Math::Vector4f tmp2;
-        limitA = *jointData.ReadFloatVector4ById(&tmp2, Gff4::FieldId::MMHJoint6dofSwing1Limit, &GetZeroVector4()->x);
-        Math::Vector4f tmp3;
-        limitB = *jointData.ReadFloatVector4ById(&tmp3, Gff4::FieldId::MMHJoint6dofSwing2Limit, &GetZeroVector4()->x);
+        Math::Vector4f swing1Limit;
+        limitA =
+            *jointData.ReadFloatVector4ById(&swing1Limit, Gff4::FieldId::MMHJoint6dofSwing1Limit, &GetZeroVector4()->x);
+        Math::Vector4f swing2Limit;
+        limitB =
+            *jointData.ReadFloatVector4ById(&swing2Limit, Gff4::FieldId::MMHJoint6dofSwing2Limit, &GetZeroVector4()->x);
         part->SetD6SwingLimits(limitA, limitB);
 
-        Math::Vector4f tmp4;
-        limitA = *jointData.ReadFloatVector4ById(&tmp4, Gff4::FieldId::MMHJoint6dofTwistLimitLow, &GetZeroVector4()->x);
-        Math::Vector4f tmp5;
-        limitB =
-            *jointData.ReadFloatVector4ById(&tmp5, Gff4::FieldId::MMHJoint6dofTwistLimitHigh, &GetZeroVector4()->x);
+        Math::Vector4f twistLimitLow;
+        limitA = *jointData.ReadFloatVector4ById(&twistLimitLow, Gff4::FieldId::MMHJoint6dofTwistLimitLow,
+                                                 &GetZeroVector4()->x);
+        Math::Vector4f twistLimitHigh;
+        limitB = *jointData.ReadFloatVector4ById(&twistLimitHigh, Gff4::FieldId::MMHJoint6dofTwistLimitHigh,
+                                                 &GetZeroVector4()->x);
         part->SetD6TwistLimits(limitA, limitB);
 
-        Math::Vector4f defOrient(0.0f, 0.0f, 0.0f, 1.0f);
         {
-            Quaternion tmp;
-            part->SetD6DriveOrientation(*reinterpret_cast<Quaternion *>(
-                jointData.ReadFloatVector4ById(&tmp, Gff4::FieldId::MMHJoint6dofDriveOrientation, &defOrient)));
+            Quaternion defOrient(0.0f, 0.0f, 0.0f, 1.0f);
+            Quaternion orientation;
+            part->SetD6DriveOrientation(
+                *jointData.ReadFloatVector4ById(&orientation, Gff4::FieldId::MMHJoint6dofDriveOrientation, &defOrient));
         }
 
         driveType = ReadUIntById(jointData, Gff4::FieldId::MMHJoint6dofDriveXDriveType, 0);

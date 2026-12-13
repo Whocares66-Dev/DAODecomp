@@ -93,8 +93,8 @@ class Block
                                           unsigned int offset); // 0x0062A1A0
     static unsigned long long __cdecl ReadUInt64(Gff4::Block *file,
                                                  int offset); // 0x00643400
-    static float *__cdecl ReadFloatVector4At(float *out, Gff4::Block *structPtr,
-                                             unsigned int offset); // 0x006954A0
+    static Quaternion *__cdecl ReadFloatVector4At(Quaternion *out, Gff4::Block *structPtr,
+                                                  unsigned int offset); // 0x006954A0
     static unsigned short __cdecl ReadUInt16(Gff4::Block *file,
                                              int offset); // 0x006A4D50
 

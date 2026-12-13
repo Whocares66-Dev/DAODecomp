@@ -728,13 +728,9 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
         position.simd = root.ReadFloatVector3ById(&pos, Gff4::FieldId::Position, &zero.x)->v;
     }
     {
-        Math::Vector4f identity(0.0f, 0.0f, 0.0f, 1.0f);
-        Math::Vector4f read;
-        Math::Vector4f *rot = root.ReadFloatVector4ById(&read, Gff4::FieldId::Orientation, &identity);
-        rotation.x = rot->x;
-        rotation.y = rot->y;
-        rotation.z = rot->z;
-        rotation.w = rot->w;
+        Quaternion identity(0.0f, 0.0f, 0.0f, 1.0f);
+        Quaternion read;
+        rotation = *root.ReadFloatVector4ById(&read, Gff4::FieldId::Orientation, &identity);
     }
     if (owner)
     {

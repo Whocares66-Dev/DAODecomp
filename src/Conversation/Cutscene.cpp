@@ -2634,29 +2634,19 @@ void Stage::FindCameraByTag(Gff4::StructReader *out, const wchar_t *tag)
 char Stage::GetPlacePose(ECBase::ECString *tag, Math::Vector4f *position, Quaternion *orientation)
 {
     Gff4::StructReader local;
-    Math::Vector4f def;
-    Math::Vector4f outv;
     FindPlaceByTag(&local, tag->c_str());
     if (local.dataPtr != 0)
     {
-        def.x = 0.0f;
-        def.y = 0.0f;
-        def.z = 0.0f;
         {
+            Math::Vector4f outv;
+            Math::Vector4f def(0.0f, 0.0f, 0.0f);
             Gff4::TemplateView tmp;
             local.ReadFloatVector3(&outv, local.GetTemplateView(&tmp)->FindFieldById(Gff4::FieldId::Position), &def.x);
+            position->v = outv.v;
         }
-        def.x = 0.0f;
-        def.y = 0.0f;
-        def.z = 0.0f;
-        def.w = 1.0f;
-        position->v = outv.v;
-        Math::Vector4f rotation;
-        Math::Vector4f *p = local.ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, &def);
-        orientation->x = p->x;
-        orientation->y = p->y;
-        orientation->z = p->z;
-        orientation->w = p->w;
+        Quaternion identity(0.0f, 0.0f, 0.0f, 1.0f);
+        Quaternion rotation;
+        *orientation = *local.ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, &identity);
         return 1;
     }
     return 0;
@@ -2687,26 +2677,17 @@ bool Stage::GetCameraPose(const ECBase::ECString &tag, Math::Vector4f &position,
     FindCameraByTag(&camera, tag.c_str());
     if (camera.dataPtr)
     {
-        Math::Vector4f fallback;
         {
-            fallback.x = 0.0f;
-            fallback.y = 0.0f;
-            fallback.z = 0.0f;
+            Math::Vector4f fallback(0.0f, 0.0f, 0.0f);
             Math::Vector4f value;
             camera.ReadFloatVector3(&value, camera.GetTemplateView().FindFieldById(Gff4::FieldId::Position),
                                     &fallback.x);
             position.v = value.v;
-            fallback.x = 0.0f;
-            fallback.y = 0.0f;
-            fallback.z = 0.0f;
-            fallback.w = 1.0f;
-            // A 4-aligned slot (Math::Vector4f would be 16-aligned and move the frame).
+        }
+        {
+            Quaternion identity(0.0f, 0.0f, 0.0f, 1.0f);
             Quaternion ori;
-            Math::Vector4f *result = camera.ReadFloatVector4ById(&ori, Gff4::FieldId::Orientation, &fallback);
-            orientation.x = result->x;
-            orientation.y = result->y;
-            orientation.z = result->z;
-            orientation.w = result->w;
+            orientation = *camera.ReadFloatVector4ById(&ori, Gff4::FieldId::Orientation, &identity);
         }
         fov = ReadReal(&camera, Gff4::FieldId::StageCameraFOV, 0.0f);
         unsigned char defaultType = 0;
@@ -6106,14 +6087,8 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
         Math::Vector4f position;
         reader->ReadFloatVector3(&position, FieldById(reader, Gff4::FieldId::CutsceneLodOriginPos), &origin.x);
         lodOriginPos.v = position.v;
-        // A 4-aligned slot (Math::Vector4f would be 16-aligned and move the frame).
         Quaternion ori;
-        Math::Vector4f *__restrict q =
-            reader->ReadFloatVector4ById(&ori, Gff4::FieldId::CutsceneLodOriginOri, Quaternion::UnitW());
-        lodOriginOri.x = q->x;
-        lodOriginOri.y = q->y;
-        lodOriginOri.z = q->z;
-        lodOriginOri.w = q->w;
+        lodOriginOri = *reader->ReadFloatVector4ById(&ori, Gff4::FieldId::CutsceneLodOriginOri, Quaternion::UnitW());
     }
     henchmanActions = ReadActionList(reader, Gff4::FieldId::CutsceneHenchmanActions);
     henchmanTag = reader->ReadWStringById(Gff4::FieldId::CutsceneHenchmanTag, ECString());
@@ -6167,13 +6142,9 @@ static inline void ReadActorPosition(Gff4::StructReader *r, unsigned posId, Math
 
 static inline void ReadActorOrientation(Gff4::StructReader *r, unsigned oriId, Quaternion &orientation)
 {
-    Math::Vector4f out;
-    Math::Vector4f identity(0.0f, 0.0f, 0.0f, 1.0f);
-    Math::Vector4f *__restrict q = r->ReadFloatVector4ById(&out, oriId, &identity);
-    orientation.x = q->x;
-    orientation.y = q->y;
-    orientation.z = q->z;
-    orientation.w = q->w;
+    Quaternion out;
+    Quaternion identity(0.0f, 0.0f, 0.0f, 1.0f);
+    orientation = *r->ReadFloatVector4ById(&out, oriId, &identity);
 }
 
 static inline void ReadActionEntry(const Gff4::ListPtr &list, const Gff4::GenericListEntry &entry,

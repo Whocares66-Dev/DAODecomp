@@ -236,12 +236,8 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
                                       Vector3f().simd.m128_f32);
                 p->position = position.v;
 
-                Math::Vector4f rotation;
-                Math::Vector4f *r = elem.ReadFloatVector4ById(&rotation, 5, &rotationDefault);
-                p->orientation.x = r->x;
-                p->orientation.y = r->y;
-                p->orientation.z = r->z;
-                p->orientation.w = r->w;
+                Quaternion rotation;
+                p->orientation = *elem.ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, &rotationDefault);
 
                 Gff4::Field *scaleField = elem.GetTemplateView(&scaleTemplate)->FindFieldById(0xd1c);
                 p->scale = elem.ReadFloat(scaleField, &scaleDefault);
@@ -480,14 +476,9 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
         reader->ReadFloatVector3(&position, reader->GetTemplateView().FindFieldById(4), &defaultPosition.x);
     }
     record->position.simd = position.v;
-    const Math::Vector4f defaultRotation(0.0f, 0.0f, 0.0f, 1.0f);
-    Math::VectorUA4f rotation;
-    const Math::Vector4f *q = reader->ReadFloatVector4ById(&rotation, 5, &defaultRotation);
-    Quaternion &orientation = record->orientation;
-    orientation.x = q->x;
-    orientation.y = q->y;
-    orientation.z = q->z;
-    orientation.w = q->w;
+    const Quaternion defaultRotation(0.0f, 0.0f, 0.0f, 1.0f);
+    Quaternion rotation;
+    record->orientation = *reader->ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, &defaultRotation);
 
     record->isProp = (record->objectParams.name.size() > 4 &&
                       record->objectParams.name.CheckedSubstring(0u, 4u).EqualsNoCase(L"prp_"))

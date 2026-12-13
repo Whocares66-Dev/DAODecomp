@@ -914,19 +914,22 @@ void ChunkTile::CollectModels(ECBase::ECDynArray<Graphics::IBaseObject *> *out)
 // FUNCTION: 0x005CD970
 void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager *parent)
 {
-    Math::Vector4f pos;
     Math::Vector4f defA(0.0f, 0.0f, 0.0f);
-    reader->ReadFloatVector3(&pos, FindField(*reader, Gff4::FieldId::Position), &defA.x);
     {
+        Math::Vector4f pos;
+        reader->ReadFloatVector3(&pos, FindField(*reader, Gff4::FieldId::Position), &defA.x);
         position.simd = pos.v;
-        Math::Vector4f tmp(0.0f, 0.0f, 0.0f, 1.0f);
-        Math::Vector4f *q = reader->ReadFloatVector4ById(&pos, Gff4::FieldId::Orientation, &tmp);
-        rotation.x = q->x;
-        rotation.y = q->y;
-        rotation.z = q->z;
-        rotation.w = q->w;
+    }
+    {
+        Quaternion rot;
+        Quaternion identity(0.0f, 0.0f, 0.0f, 1.0f);
+        rotation = *reader->ReadFloatVector4ById(&rot, Gff4::FieldId::Orientation, &identity);
+    }
+    {
+        Math::Vector4f tmp;
         if (parent != 0)
         {
+            Math::Vector4f pos;
             parent->GetRoomBoundsMin(&pos, roomId);
             parent->GetRoomBoundsMax(&defA, roomId);
             SetBounds(&pos, &defA);
@@ -956,6 +959,7 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             defA.x = -unitZ->x;
             defA.y = -unitZ->y;
             defA.z = -unitZ->z;
+            Math::Vector4f pos;
             reader->ReadFloatVector3(&pos, FindField(*reader, Gff4::FieldId::EnvRoomDynShadowDirection), &defA.x);
             tmp.x = pos.x;
             tmp.y = pos.y;

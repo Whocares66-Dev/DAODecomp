@@ -578,7 +578,7 @@ void Gff4::Block::WriteVector4At(unsigned int offset, const float *q)
 }
 
 // FUNCTION: 0x006954A0
-float *__cdecl Gff4::Block::ReadFloatVector4At(float *out, Gff4::Block *structPtr, unsigned int offset)
+Quaternion *__cdecl Gff4::Block::ReadFloatVector4At(Quaternion *out, Gff4::Block *structPtr, unsigned int offset)
 {
     Gff4::CopyFloatVector4At(out, structPtr->data, offset);
     return out;
@@ -1365,7 +1365,7 @@ void Gff4::BlockRef::SetQuaternion(unsigned int label, const Quaternion *value)
 // FUNCTION: 0x006969D0
 Quaternion *__cdecl Gff4::Block::ReadQuaternion(Quaternion *out, Gff4::Block *file, int offset)
 {
-    ReadFloatVector4At(&out->x, file, offset);
+    ReadFloatVector4At(out, file, offset);
     return out;
 }
 
@@ -1963,18 +1963,13 @@ unsigned char CCObject::LoadPlacementFromStruct(Gff4::StructReader *reader, int 
                                  reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::Position), &position.x);
     }
     SetPosition(&loadedPosition, false);
-    Quaternion *rot = &placementRotation;
     {
-        Math::Vector4f orientation;
-        Math::Vector4f *read = reader->ReadFloatVector4ById(&orientation, Gff4::FieldId::Orientation, rot);
-        rot->x = read->x;
-        rot->y = read->y;
-        rot->z = read->z;
-        rot->w = read->w;
+        Quaternion orientation;
+        placementRotation = *reader->ReadFloatVector4ById(&orientation, Gff4::FieldId::Orientation, &placementRotation);
     }
     {
         Math::Vector4f yAxis;
-        SetOrientation(rot->GetYAxis(&yAxis));
+        SetOrientation(placementRotation.GetYAxis(&yAxis));
     }
     return 1;
 }

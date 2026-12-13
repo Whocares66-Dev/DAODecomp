@@ -56,16 +56,6 @@ ECBase::ECString g_morphBuilderMorExtension(L".mor");
 
 ECBase::ECString g_morphNameAttribute(L"Name");
 
-static __forceinline Graphics::MaterialObject *MakeMaterial(Graphics::GraphicsDriver *p)
-{
-    Graphics::MaterialObject *materialObject;
-    if (p == 0)
-        materialObject = 0;
-    else
-        materialObject = new Graphics::MaterialObject(p);
-    return materialObject;
-}
-
 // FUNCTION: 0x005567E0 ECBase::ECDynArray<float>::Clear
 
 // FUNCTION: 0x00587BD0
@@ -92,8 +82,8 @@ GraphicsStructures::Morph *GraphicsStructures::MorphBuilderXML::TakeMorph()
 
 // FUNCTION: 0x00587C30
 GraphicsStructures::MaterialObjectInstancePropertiesBuilder::MaterialObjectInstancePropertiesBuilder(
-    Graphics::GraphicsDriver *makeMaterialObject)
-    : builder(0, (materialObject = MakeMaterial(makeMaterialObject)))
+    Graphics::GraphicsDriver *driver)
+    : materialObject(!driver ? 0 : new Graphics::MaterialObject(driver)), builder(0, materialObject)
 {
 }
 
@@ -154,7 +144,7 @@ GraphicsStructures::MaterialObjectInstancePropertiesBuilder::~MaterialObjectInst
 namespace Gff4
 {
 // FUNCTION: 0x00587F00
-inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
+float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
 {
     const float *values = reinterpret_cast<const float *>(static_cast<const char *>(base) + offset);
     dst[0] = values[0];

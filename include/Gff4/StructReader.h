@@ -35,9 +35,9 @@ ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset);
 ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 unsigned char ReadByte(void *base, int fieldOffset);
-void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
+template <class V> V *__cdecl CopyFloatVector4At(V *__restrict dst, const char *data, int offset);
 float *CopyFloatVector3(float *__restrict dst, const void *base, int offset);
-void *__cdecl ReadFloatVector4At(void *out, void *data, int offset);
+Quaternion *__cdecl ReadFloatVector4At(Quaternion *out, const char *data, int offset);
 Math::Matrix4x4f *__cdecl ReadMatrix4At(Math::Matrix4x4f *out, const char *base, int offset);
 Math::VectorUA4f *__cdecl ReadVector4At(Math::VectorUA4f *out, const char *base, int offset);
 
@@ -117,7 +117,9 @@ class StructReader
     StructReader *ReadStructById(StructReader *out, unsigned int id);
     StructReader ReadStructById(unsigned int id);
     __declspec(noalias) Math::Vector4f *ReadFloatVector4(Math::Vector4f *out, Field *field, const float *defaultValue);
-    Math::Vector4f *ReadFloatVector4(Math::Vector4f *out, Field *field, const void *defaultValue);
+    // The orientation overloads read an unaligned quaternion. All 13 calls to
+    // 0x00589D70 supply rotations, including ReadNodeRotation at 0x0058CF60.
+    Quaternion *ReadFloatVector4(Quaternion *out, Field *field, const Quaternion *defaultValue); // 0x00589D00
     // MakeListReader writes the start of the image data and the list's byte offset.
     struct ListPointer
     {
@@ -152,8 +154,8 @@ class StructReader
     __declspec(noalias) ListPointer *MakeListReader(ListPointer *out, Field *field);
     __declspec(noalias) ListPointer *GetListReaderById(ListPointer *out, unsigned int id);
     Math::Vector4f *ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, const float *defaultValue); // 0x0057E790
-    __declspec(noalias) Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id,
-                                                             const void *defaultValue);                   // 0x00589D70
+    __declspec(noalias) Quaternion *ReadFloatVector4ById(Quaternion *out, unsigned int id,
+                                                         const Quaternion *defaultValue);                 // 0x00589D70
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue); // 0x00587F20
     __declspec(noalias) Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId,
                                                              const float *defaultValue); // 0x00588290

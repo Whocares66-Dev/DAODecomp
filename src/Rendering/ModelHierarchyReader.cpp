@@ -64,10 +64,10 @@ static inline void ReadChild(const Gff4::ListPtr &list, unsigned index, Gff4::St
 {
     const unsigned *offsetWord = list.list + 2 * (index + 1);
     Gff4::GenericRef ref;
-    const unsigned type = offsetWord[-1];
+    const unsigned typeAndFlags = offsetWord[-1];
     const unsigned offset = *offsetWord;
     ref.image = list.image;
-    ref.typeIndex = static_cast<unsigned short>(type);
+    ref.typeIndex = typeAndFlags & 0xffffu;
     ref.imageSize = list.imageSize;
     ref.a = offset;
     ref.GetStructReader(&reader);
@@ -198,7 +198,9 @@ namespace Gff4
 // FUNCTION: 0x0058C600
 inline __declspec(noinline) unsigned short ReadUInt16At(const char *base, int offset)
 {
-    return *reinterpret_cast<const unsigned short *>(base + offset);
+    unsigned short word[1];
+    memcpy(word, base + offset, sizeof(word));
+    return word[0];
 }
 
 // FUNCTION: 0x0058C610 std::_Copy_opt<GraphicsStructures::TriangleIndices16 *,GraphicsStructures::TriangleIndices16 *>
@@ -387,12 +389,8 @@ Math::VectorUA4f *Gff4::StructReader::ReadVector4(Math::VectorUA4f *out, Field *
 // FUNCTION: 0x0058CF60
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeRotation(Gff4::StructReader *reader, ObjectNodeBlueprint *node)
 {
-    Math::Float4 buf;
-    Math::Vector4f *p = reader->ReadFloatVector4ById(&buf, Gff4::FieldId::MMHRotation, &Quaternion(true));
-    node->rotation.x = p->x;
-    node->rotation.y = p->y;
-    node->rotation.z = p->z;
-    node->rotation.w = p->w;
+    Quaternion buf;
+    node->rotation = *reader->ReadFloatVector4ById(&buf, Gff4::FieldId::MMHRotation, &Quaternion(true));
     return true;
 }
 
@@ -1952,15 +1950,13 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             .v;
     bp->invMovementSpreadUpdateDelay =
         ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeInvEmitterMovementSpreadUpdateDelay, 0.0f);
-    const double radiansPerDegree = 0.017453279346227646;
-    bp->spawnSpreadX =
-        (float)(ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitSpawnSpreadX, 0.0f) * radiansPerDegree);
-    bp->spawnSpreadY =
-        (float)(ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitSpawnSpreadY, 0.0f) * radiansPerDegree);
+    const float radiansPerDegree = 0.01745328f;
+    bp->spawnSpreadX = ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitSpawnSpreadX, 0.0f) * radiansPerDegree;
+    bp->spawnSpreadY = ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitSpawnSpreadY, 0.0f) * radiansPerDegree;
     bp->movementSpreadX =
-        (float)(ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitMovementSpreadX, 0.0f) * radiansPerDegree);
+        ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitMovementSpreadX, 0.0f) * radiansPerDegree;
     bp->movementSpreadY =
-        (float)(ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitMovementSpreadY, 0.0f) * radiansPerDegree);
+        ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitMovementSpreadY, 0.0f) * radiansPerDegree;
 
     bp->wsC = structReader->ReadWStringById(Gff4::FieldId::MMHEmitterTargetName, ECBase::ECString());
     bp->targetAttraction = ReadSpawnFloat(structReader, Gff4::FieldId::MMHEmitterTargetAttraction, 0.0f);

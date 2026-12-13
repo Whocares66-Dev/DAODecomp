@@ -319,7 +319,7 @@ Gff4::FlatRef Gff4::FlatRef::GetFieldRefById(unsigned int id)
     FlatRef ref;
     if (field != 0)
     {
-        ref.Set(file, static_cast<unsigned short>(field->typeWord), field->offset + dataOffset);
+        ref.Set(file, field->typeWord & 0xffffu, field->offset + dataOffset);
         return ref;
     }
     ref.Set(file, 0, 0);
@@ -474,7 +474,7 @@ unsigned int Gff4::FlatFile::AppendByteArray(unsigned int count, const void *src
 {
     if (count == 0)
     {
-        return static_cast<unsigned int>(-1);
+        return ~0u;
     }
     unsigned int r = AppendData(1, 1, src, true, count);
     refs.insert(RefMap::value_type(r, 0x80000000));
@@ -897,7 +897,7 @@ void GraphicsStructures::MeshXMLBuilder::WriteIndexFormat()
 // Even an aligned record advances to the following 16-byte boundary.
 static inline unsigned int AlignedChunkBytes(unsigned __int64 bytes)
 {
-    return 16 + static_cast<unsigned>(bytes) - (static_cast<unsigned>(bytes) & 15);
+    return static_cast<unsigned>(16 + bytes - (bytes & 15));
 }
 
 // FUNCTION: 0x00581640
@@ -1249,9 +1249,9 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
 
     Math::Vector4f sum;
     sum.v = _mm_add_ps(minPos.v, maxPos.v);
-    float cx = static_cast<float>(sum.x * 0.5);
-    float cy = static_cast<float>(sum.y * 0.5);
-    float cz = static_cast<float>(sum.z * 0.5);
+    float cx = sum.x * 0.5f;
+    float cy = sum.y * 0.5f;
+    float cz = sum.z * 0.5f;
     Math::Vector4f center(cx, cy, cz);
     Math::Vector4f diff;
     diff.v = _mm_sub_ps(minPos.v, center.v);
