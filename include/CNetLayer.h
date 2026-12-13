@@ -89,14 +89,14 @@ class CNetLayer : public INetLayer
                                        unsigned int size); // 0x00A33E60
     virtual unsigned int vfunction60();                    // 0x00A35710
     virtual int ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *arg4,
-                                   unsigned int *outPort); // 0x00A33E50
-    virtual ECBase::ECString *GetHostAddressPortString();  // 0x00A34FC0
-    virtual ECBase::ECString *GetLocalHostAddressString(); // 0x00A345D0
-    virtual unsigned int GetUdpSocket();                   // 0x00A345E0
-    virtual void ReturnToStartMenu(int value);             // 0x00A345F0
-    virtual void vf65(void *unused);                       // 0x00455850
-    virtual void vfunction67(unsigned short value);        // 0x00A35720
-    virtual unsigned short vfunction68();                  // 0x00A35730
+                                   unsigned long *outPort); // 0x00A33E50
+    virtual ECBase::ECString *GetHostAddressPortString();   // 0x00A34FC0
+    virtual ECBase::ECString *GetLocalHostAddressString();  // 0x00A345D0
+    virtual unsigned int GetUdpSocket();                    // 0x00A345E0
+    virtual void ReturnToStartMenu(int value);              // 0x00A345F0
+    virtual void vf65(void *unused);                        // 0x00455850
+    virtual void vfunction67(unsigned short value);         // 0x00A35720
+    virtual unsigned short vfunction68();                   // 0x00A35730
     virtual int GetPlayerEndpointId(int playerIndex,
                                     int *outEndpointId); // 0x00A337B0
     virtual unsigned int HasQueuedOutgoing();            // 0x00A35740

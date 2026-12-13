@@ -37,7 +37,9 @@ class INetLayer
     virtual int BeginResolveHost(ECBase::ECString *host, int seconds) = 0;
     virtual int PollResolveHost(unsigned int *outAddress) = 0;
     virtual int EndResolveHost() = 0;
-    virtual int StartSessionListing(int pageSize, int kind, int *hostAddress, unsigned short hostPort, int value, unsigned short countA, ECBase::ECString *listA, unsigned short countB, ECBase::ECString *listB, unsigned short countC, ECBase::ECString *listC) = 0;
+    virtual int StartSessionListing(int pageSize, int kind, int *hostAddress, unsigned short hostPort, int value,
+                                    unsigned short countA, ECBase::ECString *listA, unsigned short countB,
+                                    ECBase::ECString *listB, unsigned short countC, ECBase::ECString *listC) = 0;
     virtual int KeepHostEndpointAlive() = 0;
     virtual int RegisterListedHostEndpoints(int listKind) = 0;
     virtual int HasSessionListEntries() = 0;
@@ -77,7 +79,7 @@ class INetLayer
     virtual void QueueReceivedDatagram(const void *data, unsigned int size) = 0;
     virtual unsigned int vfunction60() = 0;
     virtual int ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *arg4,
-                                   unsigned int *outPort) = 0;
+                                   unsigned long *outPort) = 0;
     virtual ECBase::ECString *GetHostAddressPortString() = 0;
     virtual ECBase::ECString *GetLocalHostAddressString() = 0;
     virtual unsigned int GetUdpSocket() = 0;

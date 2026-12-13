@@ -22,7 +22,7 @@ class CNetLayerInternal
     int AdvanceDatagramRead();
     int EndReadDatagrams();
     int ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *unused,
-                           unsigned int *outPort);
+                           unsigned long *outPort);
     int FindOrAddEndpoint(int kind, const void *address, void *unused, unsigned int port);
     int GetEndpointPort(unsigned int endpointId);
     int GetEndpointAddress(unsigned int endpointId, int *outKind, unsigned int **outAddress, int unused,

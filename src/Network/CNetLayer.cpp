@@ -881,7 +881,7 @@ int CNetLayer::FindOrAddEndpoint(int kind, const void *address, void *unused, un
 
 // FUNCTION: 0x00A33E50
 int CNetLayer::ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *arg4,
-                                  unsigned int *outPort)
+                                  unsigned long *outPort)
 {
     return internal->ParseAddressString(text, outKind, outAddress, arg4, outPort);
 }
@@ -1776,7 +1776,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
             {
                 unsigned int *outAddress = static_cast<unsigned int *>(::operator new(0x10));
                 void *unused = ::operator new(0x10);
-                unsigned outPort;
+                unsigned long outPort;
                 int outKind;
                 bool failed =
                     internal->ParseAddressString(host->ToNarrow().c_str(), &outKind, outAddress, unused, &outPort) == 0;

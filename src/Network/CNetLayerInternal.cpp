@@ -124,8 +124,7 @@ int CNetLayerInternal::BeginReadDatagrams()
 // FUNCTION: 0x00A40A70
 int CNetLayerInternal::ReadNextDatagram(unsigned int *outSender, void **outData, unsigned int *outSize)
 {
-    int result = bufferPool->GetData(readCurrentId, outData, outSize,
-                                     outSender, &readNextId, reading);
+    int result = bufferPool->GetData(readCurrentId, outData, outSize, outSender, &readNextId, reading);
     if (result == 1)
     {
         bufferPool->Unlock();
@@ -157,11 +156,11 @@ int CNetLayerInternal::EndReadDatagrams()
 // From src/Network/0x00A40B40_CNetLayerInternal_ParseAddressString.cpp
 // FUNCTION: 0x00A40B40
 int CNetLayerInternal::ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *unused,
-                                          unsigned int *outPort)
+                                          unsigned long *outPort)
 {
     unsigned long a, b, c, d;
     char buf[32];
-    int n = sscanf(text, "%lu.%lu.%lu.%lu:%lu", &a, &b, &c, &d, (unsigned long *)outPort);
+    int n = sscanf(text, "%lu.%lu.%lu.%lu:%lu", &a, &b, &c, &d, outPort);
     strcpy(buf, text);
     char *cp = strtok(buf, ":");
     if (n == 5)
