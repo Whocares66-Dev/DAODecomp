@@ -1,4 +1,5 @@
 #pragma once
+#include "XMLParser2/ExpatApi.h"
 
 namespace XMLParser2
 {
@@ -9,7 +10,7 @@ class IXMLParser
     {
     }
     virtual bool Parse() = 0;
-    virtual void *GetExpatParser() = 0;
+    virtual XML_Parser GetExpatParser() = 0;
 };
 
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);

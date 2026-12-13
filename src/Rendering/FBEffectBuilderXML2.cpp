@@ -58,7 +58,7 @@ void Renderer::FBEffectBuilderXML2::PushState(int state)
 // From
 // src/Rendering/0x00469980_Renderer_FBEffectBuilderXML2_StartResourceElement.cpp
 // FUNCTION: 0x00469980
-void Renderer::FBEffectBuilderXML2::StartResourceElement(wchar_t *element, wchar_t **attrs)
+void Renderer::FBEffectBuilderXML2::StartResourceElement(const wchar_t *element, const wchar_t **attrs)
 {
     if (!element || !attrs)
         return;
@@ -134,7 +134,7 @@ create:
 }
 
 // FUNCTION: 0x00469BA0
-void Renderer::FBEffectBuilderXML2::OnCharacterData(wchar_t *text, int length)
+void Renderer::FBEffectBuilderXML2::OnCharacterData(const wchar_t *text, int length)
 {
     static wchar_t s_text[512];
     if (stateValue != 10 && stateValue != 11 && stateValue == 7)
@@ -176,14 +176,14 @@ void Renderer::FBEffectBuilderXML2::OnCharacterData(wchar_t *text, int length)
 // From
 // src/Rendering/0x00469CA0_Renderer_FBEffectBuilderXML2_CharacterDataHandler.cpp
 // FUNCTION: 0x00469CA0
-void __cdecl Renderer::FBEffectBuilderXML2::CharacterDataHandler(void *userData, wchar_t *text, int length)
+void XMLCALL Renderer::FBEffectBuilderXML2::CharacterDataHandler(void *userData, const XML_Char *text, int length)
 {
     static_cast<FBEffectBuilderXML2 *>(userData)->OnCharacterData(text, length);
 }
 
 namespace Renderer
 {
-static __forceinline bool EndChild(FBEffectBuilderXML2 &builder, wchar_t *element)
+static __forceinline bool EndChild(FBEffectBuilderXML2 &builder, const wchar_t *element)
 {
     if (_wcsicmp(element, L"Resources") == 0 || _wcsicmp(element, L"implementation") == 0)
     {
@@ -223,7 +223,7 @@ static __forceinline bool EndChild(FBEffectBuilderXML2 &builder, wchar_t *elemen
 } // namespace Renderer
 
 // FUNCTION: 0x00469CC0
-void Renderer::FBEffectBuilderXML2::OnEndElement(wchar_t *element)
+void Renderer::FBEffectBuilderXML2::OnEndElement(const wchar_t *element)
 {
     int state = stateValue;
     if (state == 10)
@@ -271,7 +271,7 @@ void Renderer::FBEffectBuilderXML2::OnEndElement(wchar_t *element)
 }
 
 // FUNCTION: 0x00469E60
-void Renderer::FBEffectBuilderXML2::ReadElementAttributes(wchar_t **attrs)
+void Renderer::FBEffectBuilderXML2::ReadElementAttributes(const wchar_t **attrs)
 {
     if (stateValue == 10)
     {
@@ -375,13 +375,13 @@ buildFilter:
 // From
 // src/Rendering/0x0046A1B0_Renderer_FBEffectBuilderXML2_EndElementHandler.cpp
 // FUNCTION: 0x0046A1B0
-void __cdecl Renderer::FBEffectBuilderXML2::EndElementHandler(void *userData, wchar_t *name)
+void XMLCALL Renderer::FBEffectBuilderXML2::EndElementHandler(void *userData, const XML_Char *name)
 {
     static_cast<FBEffectBuilderXML2 *>(userData)->OnEndElement(name);
 }
 
 // FUNCTION: 0x0046A1C0
-void Renderer::FBEffectBuilderXML2::OnStartElement(wchar_t *element, wchar_t **attrs)
+void Renderer::FBEffectBuilderXML2::OnStartElement(const wchar_t *element, const wchar_t **attrs)
 {
     if (stateValue == 10 || stateValue == 11)
         return;
@@ -469,7 +469,8 @@ void Renderer::FBEffectBuilderXML2::OnStartElement(wchar_t *element, wchar_t **a
 // From
 // src/Rendering/0x0046A340_Renderer_FBEffectBuilderXML2_StartElementHandler.cpp
 // FUNCTION: 0x0046A340
-void __cdecl Renderer::FBEffectBuilderXML2::StartElementHandler(void *userData, wchar_t *name, wchar_t **attrs)
+void XMLCALL Renderer::FBEffectBuilderXML2::StartElementHandler(void *userData, const XML_Char *name,
+                                                                const XML_Char **attrs)
 {
     static_cast<FBEffectBuilderXML2 *>(userData)->OnStartElement(name, attrs);
 }

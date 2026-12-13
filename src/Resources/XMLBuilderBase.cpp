@@ -7,8 +7,8 @@
 #include "XMLParser2/ExpatApi.h"
 
 // FUNCTION: 0x008523F0
-void __cdecl XMLParser2::XMLBuilderBase::StartElementCallback(void *userData, const wchar_t *name,
-                                                              const wchar_t **attrs)
+void XMLCALL XMLParser2::XMLBuilderBase::StartElementCallback(void *userData, const XML_Char *name,
+                                                              const XML_Char **attrs)
 {
     static_cast<IBuilder *>(userData)->StartElement(name, attrs);
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include "XMLParser2/ExpatApi.h"
 #include "XMLParser2/IBuilder.h"
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -35,7 +36,7 @@ class MaterialBuilderXML2 : public XMLParser2::IBuilder
     bool built;                                           // +0x0C
     ECBase::ECDynArray<MaterialBuilderTemp *> stack;      // +0x10, the open elements
     bool reuseMaterial;                                   // +0x20, build into `material` instead of a new one
-    void *parser;                                         // +0x24
+    XML_Parser parser;                                    // +0x24
     bool inMeta;                                          // +0x28
     ECBase::ECDynArray<MaterialParamSetTemp *> paramSets; // +0x2C
 };

@@ -1,4 +1,5 @@
 #pragma once
+#include "XMLParser2/ExpatApi.h"
 #include "XMLParser2/IBuilder.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -30,6 +31,6 @@ class FontBuilderXML2 : public XMLParser2::IBuilder
     unsigned characterCount;
     unsigned characterCapacity;
     bool insideMeta;
-    void *parser;
+    XML_Parser parser;
 };
 } // namespace GraphicsStructures

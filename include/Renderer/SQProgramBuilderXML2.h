@@ -1,4 +1,5 @@
 #pragma once
+#include "XMLParser2/ExpatApi.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -58,7 +59,7 @@ class SQProgramBuilderXML2 : public XMLParser2::IBuilder
     void ParseExclude(wchar_t *arg);                                    // 0x00473B50
     void ParseInstruction(wchar_t *text);                               // 0x00473C80
 
-    void *xmlParser;                 // +0x04
+    XML_Parser xmlParser;            // +0x04
     SubmissionQueueProgram *program; // +0x08
     SubmissionGroup *group;          // +0x0C
     SubmissionStage *stage;          // +0x10

@@ -1,4 +1,5 @@
 #pragma once
+#include "XMLParser2/ExpatApi.h"
 #include "Math/VectorUA4f.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -23,8 +24,8 @@ class MaterialObjectBuilderXML2 : public XMLParser2::IBuilder
                               const wchar_t **attrs); // 0x00507E00
     virtual void EndElement(const wchar_t *name);     // 0x005077F0
     virtual void CharacterData(const wchar_t *, int);
-    virtual MaterialObject *TakeMaterialObject();                                      // 0x00507700
-    virtual void ReadAttributes(const wchar_t **);                                     // 0x00508220
+    virtual MaterialObject *TakeMaterialObject();                                                        // 0x00507700
+    virtual void ReadAttributes(const wchar_t **);                                                       // 0x00508220
     MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser, Graphics::MaterialObject *materialObject); // 0x00507FE0
     MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser,
                               Graphics::GraphicsDriver *device); // 0x00508110
@@ -42,7 +43,7 @@ class MaterialObjectBuilderXML2 : public XMLParser2::IBuilder
     Math::VectorUA4f vec;                      // +D0
     float value;                               // +E0
     int fE4;                                   // +E4
-    void *parserHandle;                        // +E8
+    XML_Parser parserHandle;                   // +E8
     unsigned char fEC;                         // +EC
 };
 } // namespace Graphics

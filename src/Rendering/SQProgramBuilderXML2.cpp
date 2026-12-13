@@ -19,7 +19,7 @@ inline void SetName(Renderer::SubmissionGroup *group, const ECBase::ECString &na
 }
 
 // FUNCTION: 0x00472490
-void __cdecl XMLParser2::XMLBuilderBase::CharacterDataCallback(void *userData, const wchar_t *text, int count)
+void XMLCALL XMLParser2::XMLBuilderBase::CharacterDataCallback(void *userData, const XML_Char *text, int count)
 {
     static_cast<IBuilder *>(userData)->CharacterData(text, count);
 }

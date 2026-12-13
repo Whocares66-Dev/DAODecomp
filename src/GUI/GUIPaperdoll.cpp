@@ -40,13 +40,11 @@ extern const unsigned int DAT_00AF046C;
 template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::resize(size_type);
 extern template void std::vector<ECBase::ECString>::resize(size_type);
 
-extern "C" int __cdecl XML_GetSpecifiedAttributeCount(void *parser);
-
 namespace
 {
 struct CharGenMorphUserData
 {
-    void *parser;
+    XML_Parser parser;
     GUI::CharGenMorphConfig *config;
 };
 
@@ -1674,10 +1672,8 @@ bool GUI::CharGenMorphConfig::Load(const ECBase::ECString &resourceName)
     if (res.resource != 0)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
-        void *expat = parser->GetExpatParser();
-        CharGenMorphUserData data;
-        data.parser = expat;
-        data.config = this;
+        XML_Parser expat = parser->GetExpatParser();
+        CharGenMorphUserData data = {expat, this};
         XML_SetUserData(expat, &data);
         XML_SetElementHandler(expat, StartElementCallback, EndElementCallback);
         parser->Parse();

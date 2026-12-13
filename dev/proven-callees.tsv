@@ -462,7 +462,6 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x004694F0	Stub::JumpMember4VirtualSlot1	unknown	?SetPositionOrientation@SceneCamera@GraphicsStructures@@UAEXPBM0@Z	virtual	__thiscall	3	""
 0x00469740	Renderer::SubmissionQueueNULL::`scalar deleting destructor'	Rendering	??_GSubmissionQueueNULL@Renderer@@UAEPAXI@Z	virtual	__thiscall	3	
 0x00469940	Renderer::FBEffectBuilderXML2::`scalar deleting destructor'	Rendering	??_GFBEffectBuilderXML2@Renderer@@UAEPAXI@Z	virtual	__thiscall	2	
-0x00469980	Renderer::FBEffectBuilderXML2::StartResourceElement	Rendering	?StartResourceElement@FBEffectBuilderXML2@Renderer@@QAEXPA_WPAPA_W@Z	member	__thiscall	1	
 0x0046C5E0	Animation::AnimSceneManagerDefault::`scalar deleting destructor'	Animation	??_GAnimSceneManagerDefault@Animation@@UAEPAXI@Z	virtual	__thiscall	3	
 0x0046C600	Graphics::ISceneSubManager::`scalar deleting destructor'	Rendering	??_GISceneSubManager@Graphics@@UAEPAXI@Z	virtual	__thiscall	3	
 0x0046C760	std::vector<void*>::_Tidy	ThirdParty:STL	?_Tidy@?$vector@PAX@std@@QAEXXZ	member	__thiscall	248	??1?$vector@PAX@std@@QAE@XZ ?_Tidy@?$vector@PAVCurve@Cutscene@EC@@@std@@QAEXXZ ?_Tidy@?$vector@I@std@@QAEXXZ ?_Tidy@?$vector@PAVMeleeRing@@@std@@QAEXXZ ?_Tidy@?$vector@PAVCGameEffect@@@std@@QAEXXZ ?_Tidy@?$vector@PAXV?$allocator@PAX@std@@@std@@IAEXXZ ?_Tidy@?$vector@PAVRIMTree@@@std@@QAEXXZ ?_Tidy@?$vector@PAXV?$allocator@PAX@std@@@std@@QAEXXZ ?_Tidy@?$vector@VTemplate@Gff4@@V?$allocator@VTemplate

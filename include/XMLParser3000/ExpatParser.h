@@ -1,4 +1,5 @@
 #pragma once
+#include "XMLParser2/ExpatApi.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
 
@@ -18,17 +19,17 @@ class ExpatParser
     void CharacterData(const wchar_t *text, int len);              // 0x00851830
     void EndElement(const wchar_t *name);                          // 0x00851850
     void StartElement(const wchar_t *name, const wchar_t **attrs); // 0x00851AB0
-    static void __cdecl StartElementHandler(void *userData, const wchar_t *name,
-                                            const wchar_t **attrs); // 0x00851CC0
-    static void __cdecl EndElementHandler(void *userData,
-                                          const wchar_t *name); // 0x008519F0
-    static void __cdecl CharacterDataHandler(void *userData, const wchar_t *s,
+    static void XMLCALL StartElementHandler(void *userData, const XML_Char *name,
+                                            const XML_Char **attrs); // 0x00851CC0
+    static void XMLCALL EndElementHandler(void *userData,
+                                          const XML_Char *name); // 0x008519F0
+    static void XMLCALL CharacterDataHandler(void *userData, const XML_Char *s,
                                              int len); // 0x008519D0
 
-    static void *s_memorySuite2[3];
+    static XML_Memory_Handling_Suite s_memorySuite2;
     static unsigned char s_active;
 
-    void *parser;                                      // +0x0
+    XML_Parser parser;                                 // +0x0
     ECBase::ECDynArray<XMLNodeBuilder *> builderStack; // +0x4
 };
 } // namespace XMLParser3000

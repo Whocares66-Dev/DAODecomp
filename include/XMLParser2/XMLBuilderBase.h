@@ -1,4 +1,5 @@
 #pragma once
+#include "XMLParser2/ExpatApi.h"
 #include "XMLParser2/IBuilder.h"
 #include "XMLParser2/IXMLParser.h"
 #include "ECBase/ECString.h"
@@ -40,14 +41,14 @@ class XMLBuilderBase : public IBuilder
     {
     }
 
-    static void __cdecl StartElementCallback(void *userData, const wchar_t *name,
-                                             const wchar_t **attrs); // 0x008523F0
-    static void __cdecl EndElementCallback(void *userData,
-                                           const wchar_t *name); // 0x005076E0
-    static void __cdecl CharacterDataCallback(void *userData, const wchar_t *text,
+    static void XMLCALL StartElementCallback(void *userData, const XML_Char *name,
+                                             const XML_Char **attrs); // 0x008523F0
+    static void XMLCALL EndElementCallback(void *userData,
+                                           const XML_Char *name); // 0x005076E0
+    static void XMLCALL CharacterDataCallback(void *userData, const XML_Char *text,
                                               int count); // 0x00472490
 
   protected:
-    void *parser; // +4: the expat parser (IXMLParser::GetExpatParser)
+    XML_Parser parser; // +4: the expat parser (IXMLParser::GetExpatParser)
 };
 } // namespace XMLParser2

@@ -9,7 +9,7 @@
 #include "XMLParser2/ExpatApi.h"
 
 // FUNCTION: 0x005076E0
-void __cdecl XMLParser2::XMLBuilderBase::EndElementCallback(void *userData, const wchar_t *name)
+void XMLCALL XMLParser2::XMLBuilderBase::EndElementCallback(void *userData, const XML_Char *name)
 {
     static_cast<IBuilder *>(userData)->EndElement(name);
 }

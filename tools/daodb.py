@@ -57,13 +57,14 @@ def third_party(*parts):
     return here
 
 
-# The engine includes the same TinyXML and zlib headers used to build the libraries in BUILD.md section 4.
+# The engine includes the same TinyXML, zlib and Expat headers used to build the libraries in BUILD.md section 4.
 # tools/third_party/fetch_sources.py provides EASTL with EABase at EASTL_COMMIT.
 EASTL_COMMIT = "59dbb36532c825de81ceadacaa08325644631c24"
 EASTL_FOLDER = "eastl-dao-" + EASTL_COMMIT[:12]
 THIRD_PARTY_INCLUDE = (
     ("tinyxml-2.5.3", "tinyxml"),
     ("zlib-1.2.3", "zlib-1.2.3"),
+    ("expat-1.95.7", "expat-1.95.7", "lib"),
     (EASTL_FOLDER, "EASTL-" + EASTL_COMMIT, "include"),
 )
 

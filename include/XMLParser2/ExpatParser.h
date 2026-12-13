@@ -1,4 +1,5 @@
 #pragma once
+#include "XMLParser2/ExpatApi.h"
 
 namespace XMLParser2
 {
@@ -11,7 +12,7 @@ class ExpatParser
     ~ExpatParser() throw();               // 0x00851510
     bool Parse(void *buffer, int length); // 0x00851520
 
-    static void *s_memorySuite[3];
-    void *parser;
+    static XML_Memory_Handling_Suite s_memorySuite;
+    XML_Parser parser;
 };
 } // namespace XMLParser2
