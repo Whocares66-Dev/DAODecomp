@@ -14,9 +14,6 @@ class ArrayItemIteratorImpl : public ItemIteratorImpl
     virtual ItemLocationKey CurrentLocation() = 0;
 
   protected:
-    ECBase::ECDynArray<CCItem *> items;
-    union {
-        unsigned int index;
-        int unk14;
-    };
+    ECBase::ECDynArray<CCItem *> items; // +0x04
+    unsigned int index;                 // +0x14
 };

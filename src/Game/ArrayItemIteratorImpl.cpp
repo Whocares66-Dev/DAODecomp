@@ -20,18 +20,16 @@ static inline void PreviousEntry(MapItemIteratorImpl::ItemMap &map, MapItemItera
     }
 }
 
-
-
 // FUNCTION: 0x00764200
 void ArrayItemIteratorImpl::Next()
 {
-    unk14 += 1;
+    ++index;
 }
 
 // FUNCTION: 0x00764210
 void ArrayItemIteratorImpl::Previous()
 {
-    unk14 -= 1;
+    --index;
 }
 
 // FUNCTION: 0x00764220 ItemIteratorImpl::~ItemIteratorImpl
