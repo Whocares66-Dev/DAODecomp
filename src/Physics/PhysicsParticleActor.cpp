@@ -332,6 +332,14 @@ void Physics::PhysicsParticleActor::AddLocalTorque(const float *v, int mode)
     s->mutex.Unlock();
 }
 
+static inline float BoxOffsetFromSeed(unsigned int seed)
+{
+    const int bits = (seed >> 16) & 0x7fff;
+    const float sample = bits;
+    const double unitScale = 2.0f / 32767.0f;
+    return sample * unitScale - 1.0;
+}
+
 // FUNCTION: 0x0081A030
 Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, NxShape *shape)
 {
@@ -346,20 +354,16 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
     if (shape->isBox())
     {
         NxBoxShape *box = shape->isBox();
-        Vector3f a = ToNxVec3(box->getGlobalPosition());
-        Vector3f b = ToNxVec3(box->getDimensions());
+        const Vector3f center = ToNxVec3(box->getGlobalPosition());
+        const Vector3f extent = ToNxVec3(box->getDimensions());
         static unsigned int s_randomSeed;
         unsigned int c1 = s_randomSeed * 0x343fd + 0x269ec3;
         unsigned int c2 = c1 * 0x343fd + 0x269ec3;
         unsigned int c3 = c2 * 0x343fd + 0x269ec3;
         s_randomSeed = c3;
-        int r3 = (c3 >> 16) & 0x7fff;
-        int r2 = (c2 >> 16) & 0x7fff;
-        int r1 = (c1 >> 16) & 0x7fff;
-        const double unitScale = 2.0f / 32767.0f;
-        out->x = static_cast<float>(r3 * unitScale - 1.0) * b.x + a.x;
-        out->y = static_cast<float>(r2 * unitScale - 1.0) * b.y + a.y;
-        out->z = static_cast<float>(static_cast<float>(r1) * unitScale - 1.0) * b.z + a.z;
+        out->x = BoxOffsetFromSeed(c3) * extent.x + center.x;
+        out->y = BoxOffsetFromSeed(c2) * extent.y + center.y;
+        out->z = BoxOffsetFromSeed(c1) * extent.z + center.z;
         return out;
     }
     if (shape->isSphere())
