@@ -348,8 +348,7 @@ bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, unsigned int speakerI
     if (g_clientExoApp->GetGameModeController()->GetGameMode() == ScriptConst::GM_DIALOG &&
         !g_clientExoApp->GetGameModeController()->currentModeObject->IsFinished())
     {
-        GameModeDialog *dialog =
-            static_cast<GameModeDialog *>(g_clientExoApp->GetGameModeController()->modes[ScriptConst::GM_DIALOG]);
+        GameModeDialog *dialog = GameModeDialog::FromController(*g_clientExoApp->GetGameModeController());
         if (dialog->IsParticipant(speakerId))
             return false;
     }

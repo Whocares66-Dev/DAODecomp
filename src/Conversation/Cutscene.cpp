@@ -70,6 +70,7 @@
 #include "EngineServices.h"
 #include "FacialAnimation/FacialAnimationManager.h"
 #include "GameModeCutscene.h"
+#include "Game/ScriptConstants.h"
 #include "GameModeDialog.h"
 #include "Graphics/IMoviePlayer.h"
 #include "AnimBaseWield.h"
@@ -157,17 +158,12 @@ static inline unsigned PartyLeaderId()
 
 static inline GameModeCutscene *CutsceneMode(GameModeController *controller)
 {
-    return static_cast<GameModeCutscene *>(controller->modes[5]);
-}
-
-static inline GameModeDialog *DialogMode(GameModeController *controller)
-{
-    return static_cast<GameModeDialog *>(controller->modes[4]);
+    return static_cast<GameModeCutscene *>(controller->modes[ScriptConst::GM_CUTSCENE]);
 }
 
 static inline void ClearCutsceneSubtitle(GameModeController *controller, LocString &line)
 {
-    if (controller->GetGameMode() == 5)
+    if (controller->GetGameMode() == ScriptConst::GM_CUTSCENE)
     {
         GameModeCutscene *cutscene = CutsceneMode(controller);
         cutscene->ClearSubtitle(*line.GetText());
@@ -1773,14 +1769,14 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                 CCObject *obj = actor->boundPlaceableId != -1 ? g_clientExoApp->GetObjectById(actor->boundPlaceableId)
                                                               : actor->GetMappedCreature();
                 GameModeController *controller = g_clientExoApp->gameModeController;
-                if (controller->GetGameMode() == 5)
+                if (controller->GetGameMode() == ScriptConst::GM_CUTSCENE)
                 {
                     GameModeCutscene *mode = CutsceneMode(controller);
                     mode->SetSubtitle(line, isSpeaking);
                 }
-                else if (controller->GetGameMode() == 4)
+                else if (controller->GetGameMode() == ScriptConst::GM_DIALOG)
                 {
-                    GameModeDialog *mode = DialogMode(controller);
+                    GameModeDialog *mode = GameModeDialog::FromController(*controller);
                     mode->SetNPCLine(line, isSpeaking);
                 }
                 if (IsLogSuppressed())
@@ -1821,14 +1817,14 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                 if (actor->player->state == 3 && g_clientExoApp)
                 {
                     GameModeController *controller = g_clientExoApp->gameModeController;
-                    if (controller->GetGameMode() == 5)
+                    if (controller->GetGameMode() == ScriptConst::GM_CUTSCENE)
                     {
                         GameModeCutscene *mode = CutsceneMode(controller);
                         mode->ClearSubtitle(*text.GetText());
                     }
-                    else if (controller->GetGameMode() == 4)
+                    else if (controller->GetGameMode() == ScriptConst::GM_DIALOG)
                     {
-                        DialogMode(controller)->InvokeConversationOnNPCLineFinished();
+                        GameModeDialog::FromController(*controller)->InvokeConversationOnNPCLineFinished();
                     }
                 }
             }
@@ -7359,7 +7355,7 @@ bool CutscenePlayer::Update(float dt)
                 if (!animatic.empty() && GetEclipseGame() && !flag)
                 {
                     state = 7;
-                    static_cast<GameModeMovie *>(g_clientExoApp->GetGameModeController()->modes[10])
+                    static_cast<GameModeMovie *>(g_clientExoApp->GetGameModeController()->modes[ScriptConst::GM_MOVIE])
                         ->PlayMovie(animatic + L".bik");
                 }
             }

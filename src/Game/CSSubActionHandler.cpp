@@ -1164,12 +1164,12 @@ void __cdecl CSSubActionHandler::ReactToCreatureInTheWay(CCCreature *creature, C
 // FUNCTION: 0x007A3B90
 void __cdecl CSSubActionHandler::KeepWalkerOutOfConversation(CCCreature *creature, const Math::Vector4f &direction)
 {
-    if (g_clientExoApp->GetGameMode() != 4)
+    if (g_clientExoApp->GetGameMode() != ScriptConst::GM_DIALOG)
         return;
     MovementPath *mp = creature->Movement();
     if (mp == 0 || mp->inTheWayState == 4)
         return;
-    GameModeDialog *dlg = static_cast<GameModeDialog *>(g_clientExoApp->gameModeController->modes[4]);
+    GameModeDialog *dlg = GameModeDialog::FromController(*g_clientExoApp->gameModeController);
 
     float distance = creature->PersonalSpace() * 2.0f;
     Math::Vector4f off(direction.x * distance, direction.y * distance, direction.z * distance);

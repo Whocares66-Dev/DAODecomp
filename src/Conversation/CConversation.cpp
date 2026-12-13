@@ -56,11 +56,6 @@ static inline ECBase::ECString *StringArgument(const ECBase::ECString &value)
     return const_cast<ECBase::ECString *>(&value);
 }
 
-static inline GameModeDialog *GetDialogMode(GameModeController *controller)
-{
-    return static_cast<GameModeDialog *>(controller->modes[ScriptConst::GM_DIALOG]);
-}
-
 static inline void PushBackUnique(ECBase::ECDynArray<unsigned int> &v, unsigned int value)
 {
     if (v.IndexOf(value) == -1)
@@ -95,7 +90,7 @@ bool Conversation::BeginOnce()
     if (!dialogueModeEntered && g_clientExoApp->player)
     {
         dialogueModeEntered = result;
-        GameModeDialog *mode = GetDialogMode(g_clientExoApp->gameModeController);
+        GameModeDialog *mode = GameModeDialog::FromController(*g_clientExoApp->gameModeController);
         result = mode->BeginConversation();
     }
     return result;
@@ -107,13 +102,13 @@ bool Conversation::LeaveDialogueMode(bool endConversation)
 {
     if (endConversation)
     {
-        GameModeDialog *m = GetDialogMode(g_clientExoApp->gameModeController);
+        GameModeDialog *m = GameModeDialog::FromController(*g_clientExoApp->gameModeController);
         m->EndConversation(this);
         return true;
     }
     if (dialogueModeEntered)
     {
-        GameModeDialog *m = GetDialogMode(g_clientExoApp->gameModeController);
+        GameModeDialog *m = GameModeDialog::FromController(*g_clientExoApp->gameModeController);
         m->AbortConversation();
         dialogueModeEntered = false;
     }
@@ -1422,13 +1417,13 @@ bool Conversation::OfferReplies(int line)
         }
         else
         {
-            GetDialogMode(g_clientExoApp->gameModeController)->lineTimer = 0.0f;
+            GameModeDialog::FromController(*g_clientExoApp->gameModeController)->lineTimer = 0.0f;
             ++passedLineCount;
             return Advance(firstEmpty);
         }
     }
     if (dialogueModeEntered)
-        GetDialogMode(g_clientExoApp->gameModeController)->ShowResponses(&replies, waits);
+        GameModeDialog::FromController(*g_clientExoApp->gameModeController)->ShowResponses(&replies, waits);
     passedLineCount = 0;
     return true;
 }
@@ -1530,7 +1525,7 @@ bool Conversation::PlayLine(int line)
                     result = DialogueFailed;
                 else
                 {
-                    GetDialogMode(g_clientExoApp->GetGameModeController())->ShowLine(speaker, line);
+                    GameModeDialog::FromController(*g_clientExoApp->GetGameModeController())->ShowLine(speaker, line);
                     result = DialogueShown;
                 }
             }
@@ -1556,11 +1551,11 @@ bool Conversation::PlayLine(int line)
         return false;
     if (!ambient)
     {
-        GetDialogMode(g_clientExoApp->GetGameModeController())->npcLine = line;
+        GameModeDialog::FromController(*g_clientExoApp->GetGameModeController())->npcLine = line;
         if (skipped)
             return OfferReplies(line);
         ECBase::ECDynArray<unsigned> responses(0);
-        GetDialogMode(g_clientExoApp->gameModeController)->ShowResponses(&responses, false);
+        GameModeDialog::FromController(*g_clientExoApp->gameModeController)->ShowResponses(&responses, false);
     }
     return true;
 }

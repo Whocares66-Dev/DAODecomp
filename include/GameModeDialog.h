@@ -17,6 +17,8 @@
 #include "AIMaster.h"
 #include "ConversationData.h"
 #include "GameMode.h"
+#include "GameModeController.h"
+#include "Game/ScriptConstants.h"
 #include "Quaternion.h"
 #include <list>
 #include <string>
@@ -44,47 +46,52 @@ class FrameBufferEffect;
 class GameModeDialog : public GameMode
 {
   public:
+    static GameModeDialog *FromController(GameModeController &controller)
+    {
+        return static_cast<GameModeDialog *>(controller.modes[ScriptConst::GM_DIALOG]);
+    }
+
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
-    virtual int vf78(int arg);                        // new slot 30, 0x00917480 (the shared
-                                                      // Stub::ReturnOne_4: mov eax,1; ret 4)
-    virtual Messages::ClassInfo *GetClassInfo();      // override slot 0, 0x0068F0C0
-    virtual SmartData::SmartObject *Clone();          // override slot 1, 0x00691C80
-    virtual void RegisterClass();                     // override slot 2, 0x0068F2A0
-    virtual void RegisterMessageHandlers();           // override slot 3, 0x0068F280
-    virtual ~GameModeDialog();                        // override slot 4, 0x0068FA50
-    virtual bool AcceptData(GameModeData *data);              // override slot 5, 0x0068FDA0
-    virtual void Enter();                             // override slot 6, 0x0068FE40
-    virtual void Leave(int arg);                      // override slot 7, 0x006910D0
-    virtual void Update(float dt);                    // override slot 8, 0x0068DDD0
-    virtual bool TakesData();                         // override slot 9, 0x004137C0
-    virtual bool IsFinished();                        // override slot 11, 0x00561A60
-    virtual bool ShouldUpdateLod();                   // override slot 17, 0x00692200
-    virtual void UpdateCursorShape(float dt);         // override slot 28, 0x0068CD50
-    void AbortConversation();                         // 0x0068F470
-    bool BeginConversation();                         // 0x006913E0
-    void AddKeptCreature(unsigned int creatureId);    // 0x0068F820
-    void AddResponse(int reply_index);                // 0x00690810
-    void DeactivateHostiles();                        // 0x0068F6B0
-    void EndConversation(Conversation *conversation); // 0x0068F640
-    GameModeDialog(GameModeController *arg1, CameraRig *camera);           // 0x00690E70
-    GameModeDialog(const GameModeDialog &other);      // 0x006918F0
-    CCCreature *GetCameraPartner();                         // 0x0068D270
-    CCCreature *GetHeroCreature();                          // 0x0068CFA0
-    ECBase::ECString GetReplyIconLabel(int icon);     // 0x0068CD80
-    void InitDepthOfField();                                                          // 0x0068FA70
-    void InvokeConversationOnNPCLineFinished();                                       // 0x0068CC60
-    bool IsParticipant(unsigned int creatureId);                                      // 0x0068CC30
-    bool IsPointInBounds(float *xy);                                                  // 0x0068CCF0
-    void MarkFinished();                                                              // 0x0068D810
-    bool QueueReply(unsigned int index);                                              // 0x0068D020
-    void ReactivateHostiles();                                                        // 0x0068F7A0
-    void ResetConversationState();                                                    // 0x0068F420
-    void SetNPCLine(const ECBase::ECString &text, bool hasVO);                        // 0x0068CED0
-    void ShowLine(unsigned int speakerId, int lineId);                                // 0x0068E250
+    virtual int vf78(int arg);                                   // new slot 30, 0x00917480 (the shared
+                                                                 // Stub::ReturnOne_4: mov eax,1; ret 4)
+    virtual Messages::ClassInfo *GetClassInfo();                 // override slot 0, 0x0068F0C0
+    virtual SmartData::SmartObject *Clone();                     // override slot 1, 0x00691C80
+    virtual void RegisterClass();                                // override slot 2, 0x0068F2A0
+    virtual void RegisterMessageHandlers();                      // override slot 3, 0x0068F280
+    virtual ~GameModeDialog();                                   // override slot 4, 0x0068FA50
+    virtual bool AcceptData(GameModeData *data);                 // override slot 5, 0x0068FDA0
+    virtual void Enter();                                        // override slot 6, 0x0068FE40
+    virtual void Leave(int arg);                                 // override slot 7, 0x006910D0
+    virtual void Update(float dt);                               // override slot 8, 0x0068DDD0
+    virtual bool TakesData();                                    // override slot 9, 0x004137C0
+    virtual bool IsFinished();                                   // override slot 11, 0x00561A60
+    virtual bool ShouldUpdateLod();                              // override slot 17, 0x00692200
+    virtual void UpdateCursorShape(float dt);                    // override slot 28, 0x0068CD50
+    void AbortConversation();                                    // 0x0068F470
+    bool BeginConversation();                                    // 0x006913E0
+    void AddKeptCreature(unsigned int creatureId);               // 0x0068F820
+    void AddResponse(int reply_index);                           // 0x00690810
+    void DeactivateHostiles();                                   // 0x0068F6B0
+    void EndConversation(Conversation *conversation);            // 0x0068F640
+    GameModeDialog(GameModeController *arg1, CameraRig *camera); // 0x00690E70
+    GameModeDialog(const GameModeDialog &other);                 // 0x006918F0
+    CCCreature *GetCameraPartner();                              // 0x0068D270
+    CCCreature *GetHeroCreature();                               // 0x0068CFA0
+    ECBase::ECString GetReplyIconLabel(int icon);                // 0x0068CD80
+    void InitDepthOfField();                                     // 0x0068FA70
+    void InvokeConversationOnNPCLineFinished();                  // 0x0068CC60
+    bool IsParticipant(unsigned int creatureId);                 // 0x0068CC30
+    bool IsPointInBounds(float *xy);                             // 0x0068CCF0
+    void MarkFinished();                                         // 0x0068D810
+    bool QueueReply(unsigned int index);                         // 0x0068D020
+    void ReactivateHostiles();                                   // 0x0068F7A0
+    void ResetConversationState();                               // 0x0068F420
+    void SetNPCLine(const ECBase::ECString &text, bool hasVO);   // 0x0068CED0
+    void ShowLine(unsigned int speakerId, int lineId);           // 0x0068E250
     void ShowResponses(ECBase::ECDynArray<unsigned int> *replies,
-                       bool continueWaits);                                   // 0x00690B70
-    void PlaceDialogueCamera();                                               // 0x0068D4B0
-    bool TakeReply(int index);                                                // 0x0068D8F0
+                       bool continueWaits); // 0x00690B70
+    void PlaceDialogueCamera();             // 0x0068D4B0
+    bool TakeReply(int index);              // 0x0068D8F0
 
     ConversationData conversationData;                    // +0x84
     ObjectId speakerId;                                   // +0x16C structs.csv

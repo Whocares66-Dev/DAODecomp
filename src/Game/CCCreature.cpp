@@ -2654,10 +2654,10 @@ bool CCCreature::IsInConversation()
     bool result = false;
     GameModeController *gmc = g_clientExoApp->gameModeController;
     GameMode *mode = gmc->currentModeObject;
-    if (mode != 0 && mode->modeNumber == 4)
+    if (mode != 0 && mode->modeNumber == ScriptConst::GM_DIALOG)
     {
         unsigned int id = CGameObject_data.Get();
-        GameModeDialog *dlg = static_cast<GameModeDialog *>(gmc->modes[4]);
+        GameModeDialog *dlg = GameModeDialog::FromController(*gmc);
         result = dlg->IsParticipant(id);
     }
     return result;
@@ -11989,9 +11989,12 @@ void CCCreature::Update()
     GameMode *mode = controller->currentModeObject;
     if (!mode)
         return;
-    if (mode->modeNumber == 4 &&
-        static_cast<GameModeDialog *>(controller->modes[4])->IsParticipant(CGameObject_data.Get()))
-        return;
+    if (mode->modeNumber == ScriptConst::GM_DIALOG)
+    {
+        unsigned int id = CGameObject_data.Get();
+        if (GameModeDialog::FromController(*controller)->IsParticipant(id))
+            return;
+    }
 
     unsigned __int64 start = Clock::Microseconds();
     CCParty *party = GetParty();
