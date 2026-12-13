@@ -267,26 +267,6 @@ HeroInfo::~HeroInfo()
 {
 }
 
-// SelectHeroMessage retains the original start pointer across the read barrier.
-template <class T> inline unsigned DynArrayGetCount(const ECBase::ECDynArray<T> &arr, T *begin)
-{
-    return begin == 0 ? 0 : arr.RawLast() - begin;
-}
-
-template <class T> inline T &DynArrayElementAt(ECBase::ECDynArray<T> &arr, unsigned index, T *begin)
-{
-    if (!(index < DynArrayGetCount(arr, begin)))
-        _invalid_parameter_noinfo();
-    return arr.RawFirst()[index];
-}
-
-template <class T> inline T &DynArrayAt(ECBase::ECDynArray<T> &arr, unsigned index, T *begin)
-{
-    if (begin && index < DynArrayGetCount(arr, begin))
-        return DynArrayElementAt(arr, index, begin);
-    return ECBase::ECDynArray<T>::s_default;
-}
-
 // FUNCTION: 0x006CBD40 [thunk]:HeroInfo::`vector deleting destructor'
 // FUNCTION: 0x006CBD50 [thunk]:HeroInfo::`vector deleting destructor'
 // FUNCTION: 0x006CBD60 [thunk]:HeroInfo::`vector deleting destructor'
@@ -1220,14 +1200,11 @@ bool SaveLoadProxy::HandleMessage(const SelectHeroMessage &msg)
 {
     if (msg.heroIndex >= 0)
     {
-        const unsigned idx = msg.heroIndex;
         ECBase::ECDynArray<HeroInfo *> *list = heroList.GetValueAddress();
-        HeroInfo **first = list->RawFirst();
-        unsigned count = list->InlineSize();
-        _ReadWriteBarrier();
-        if (idx < count)
+        const unsigned count = list->InlineSize();
+        if (msg.heroIndex < count)
         {
-            HeroInfo *h = DynArrayAt(*list, idx, first);
+            HeroInfo *h = (*list)[msg.heroIndex];
             if (h != 0)
             {
                 *currentHero.GetValueAddress() = *h->name.GetValueAddress();
