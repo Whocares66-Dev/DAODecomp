@@ -41,7 +41,7 @@ struct __declspec(align(16)) Vector3f
         __m128 simd;
     };
 
-    __forceinline Vector3f()
+    Vector3f()
     {
         x = 0.0f;
         y = 0.0f;
@@ -52,47 +52,47 @@ struct __declspec(align(16)) Vector3f
     {
         Uninitialized
     };
-    explicit __forceinline Vector3f(Initialization)
+    explicit Vector3f(Initialization)
     {
     }
-    __forceinline Vector3f(float a, float b, float c) : x(a), y(b), z(c)
+    Vector3f(float a, float b, float c) : x(a), y(b), z(c)
     {
     }
-    __forceinline Vector3f(__m128 a) : simd(a)
+    Vector3f(__m128 a) : simd(a)
     {
     }
-    __forceinline Vector3f &operator=(const Vector3f &o)
+    Vector3f &operator=(const Vector3f &o)
     {
         simd = o.simd;
         return *this;
     }
-    __forceinline Vector3f operator+(const Vector3f &o) const
+    Vector3f operator+(const Vector3f &o) const
     {
         return Vector3f(_mm_add_ps(simd, o.simd));
     }
-    __forceinline Vector3f operator-(const Vector3f &o) const
+    Vector3f operator-(const Vector3f &o) const
     {
         return Vector3f(_mm_sub_ps(simd, o.simd));
     }
-    __forceinline Vector3f operator*(const float &s) const
+    Vector3f operator*(const float &s) const
     {
         return Vector3f(x * s, y * s, z * s);
     }
-    __forceinline Vector3f ScaledDirection(const float &distance) const
+    Vector3f ScaledDirection(const float &distance) const
     {
         const float dx = x;
         const float scale = distance;
         return Vector3f(dx * scale, y * scale, z * scale);
     }
-    __forceinline Vector3f operator-() const
+    Vector3f operator-() const
     {
         return Vector3f(-x, -y, -z);
     }
-    __forceinline Vector3f Cross(const Vector3f &o) const
+    Vector3f Cross(const Vector3f &o) const
     {
         return Vector3f(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x);
     }
-    __forceinline float Dot(const Vector3f &o) const
+    float Dot(const Vector3f &o) const
     {
         return x * o.x + y * o.y + z * o.z;
     }
@@ -101,27 +101,27 @@ struct __declspec(align(16)) Vector3f
     // joint readers: Zero 0x00465770 (static 0x00C1EF40, guard 0x00C1EF50),
     // UnitX 0x00451960 (0x00C1E870, guard 0x00C1E880), UnitZ (0x00C1EED0).
     // Their out-of-line copies are called where the compiler did not inline them.
-    static inline const Vector3f &Zero()
+    static const Vector3f &Zero()
     {
         static Vector3f s_vector;
         return s_vector;
     }
-    static inline const Vector3f &UnitX()
+    static const Vector3f &UnitX()
     {
         static Vector3f s_vector(1.0f, 0.0f, 0.0f);
         return s_vector;
     }
-    static inline const Vector3f &UnitZ()
+    static const Vector3f &UnitZ()
     {
         static Vector3f s_vector(0.0f, 0.0f, 1.0f);
         return s_vector;
     }
     // From a Vector3: ObjectNode's constructor builds its 16-aligned
     // unk120/unk130 from Vector3f::Zero()'s static.
-    __forceinline Vector3f(const Vector3 &v) : x(v.x), y(v.y), z(v.z)
+    Vector3f(const Vector3 &v) : x(v.x), y(v.y), z(v.z)
     {
     }
-    __forceinline Vector3f(const Vector3f &o)
+    Vector3f(const Vector3f &o)
     {
         x = o.x;
         y = o.y;
