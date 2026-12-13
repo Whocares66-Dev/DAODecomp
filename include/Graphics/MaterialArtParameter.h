@@ -1,6 +1,11 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
 
+namespace ECBase
+{
+class ECString;
+}
+
 namespace Graphics
 {
 
@@ -27,7 +32,7 @@ class MaterialArtParameter : public IMemoryFootprint
     virtual void SetMax(ECBase::ECString *text);
     virtual bool Validate();
     void SetName(ECBase::ECString *name); // 0x0050F070: MaterialParameterNames' id for the name
-    ECBase::ECString *GetName(); // 0x0050F090
+    ECBase::ECString *GetName();          // 0x0050F090
     // Out of line, `mov al,[ecx+4]; ret`, at 0x004ECF60 (the library's
     // MaterialArtParameter::IsDefault, folded with G2DA::IsLoaded): whether a
     // default was read (MaterialObject::ApplyParamDefaults 0x005028C0 calls it).
