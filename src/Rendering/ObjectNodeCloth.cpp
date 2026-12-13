@@ -93,7 +93,8 @@ void GraphicsStructures::ObjectNodeCloth::UpdateBonePalette()
 }
 
 // FUNCTION: 0x00563550
-bool GraphicsStructures::ObjectNodeCloth::SetRestMesh(Graphics::GraphicsDriver *driver, MeshChunk *prototype, bool tearable)
+bool GraphicsStructures::ObjectNodeCloth::SetRestMesh(Graphics::GraphicsDriver *driver, MeshChunk *prototype,
+                                                      bool tearable)
 {
     restMesh = prototype;
     this->tearable = tearable;
@@ -206,8 +207,7 @@ bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(const ECBase::E
         delete materialInstance;
     }
     Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
-    Graphics::MaterialObjectInstance *instance =
-        manager->CreateInstance(materialName);
+    Graphics::MaterialObjectInstance *instance = manager->CreateInstance(materialName);
     materialInstance = instance;
     if (instance != 0)
     {
@@ -247,7 +247,8 @@ int ObjectNodeMesh::GetVertexCount()
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x005637B0
-void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *matrix, Math::Matrix4x4f *c)
+void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *matrix,
+                                                               Math::Matrix4x4f *c)
 {
     ObjectNode::UpdateWorldTransform(a, matrix, c);
     if (!physicsCloth)
@@ -360,7 +361,7 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     owner->transformsPending = true;
     windDeltaTime = static_cast<float>(g_graphics->sceneTime * 0.0010000000474974513);
 
-    if (!(*physicsCloth->footprint->numIndicesPtr > 0))
+    if (!(*physicsCloth->meshData->numIndicesPtr > 0))
     {
         return;
     }
@@ -510,24 +511,24 @@ static inline void *GetShadowForUpload(Graphics::RenderStream *stream, unsigned 
 // FUNCTION: 0x00564300
 void GraphicsStructures::ObjectNodeCloth::UploadSimulationResults()
 {
-    if (*physicsCloth->footprint->numIndicesPtr > 0)
+    if (*physicsCloth->meshData->numIndicesPtr > 0)
     {
         CopyParentVertexData();
         D3DDriver::D3DGraphicsDriverManager *manager = D3DDriver::D3DGraphicsDriverManager::Get();
         Graphics::GraphicsDriver *driver = manager->GetCurrentDriver();
 
-        unsigned int vertexBytes = *physicsCloth->footprint->numVerticesPtr * vertexStride;
+        unsigned int vertexBytes = *physicsCloth->meshData->numVerticesPtr * vertexStride;
         void *dst = GetShadowForUpload(vertexBuffer, vertexBytes);
-        memcpy(dst, physicsCloth->footprint->verticesPosBegin, *physicsCloth->footprint->numVerticesPtr * vertexStride);
+        memcpy(dst, physicsCloth->meshData->verticesPosBegin, *physicsCloth->meshData->numVerticesPtr * vertexStride);
         dst = driver->LockBuffer(vertexBuffer, 0, 0, 1);
-        memcpy(dst, physicsCloth->footprint->verticesPosBegin, *physicsCloth->footprint->numVerticesPtr * vertexStride);
+        memcpy(dst, physicsCloth->meshData->verticesPosBegin, *physicsCloth->meshData->numVerticesPtr * vertexStride);
         driver->UnlockBuffer(vertexBuffer);
 
-        unsigned int indexBytes = *physicsCloth->footprint->numIndicesPtr * 4;
+        unsigned int indexBytes = *physicsCloth->meshData->numIndicesPtr * 4;
         dst = GetShadowForUpload(indexBuffer, indexBytes);
-        memcpy(dst, physicsCloth->footprint->indicesBegin, *physicsCloth->footprint->numIndicesPtr * 4);
+        memcpy(dst, physicsCloth->meshData->indicesBegin, *physicsCloth->meshData->numIndicesPtr * 4);
         dst = driver->LockBuffer(indexBuffer, 0, 0, 1);
-        memcpy(dst, physicsCloth->footprint->indicesBegin, *physicsCloth->footprint->numIndicesPtr * 4);
+        memcpy(dst, physicsCloth->meshData->indicesBegin, *physicsCloth->meshData->numIndicesPtr * 4);
         driver->UnlockBuffer(indexBuffer);
 
         hasUploadedSimulationResults = true;
@@ -550,7 +551,8 @@ void GraphicsStructures::ObjectNodeCloth::Render(Renderer::RenderContext *contex
 }
 
 // FUNCTION: 0x00564760
-void GraphicsStructures::ObjectNodeCloth::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index)
+void GraphicsStructures::ObjectNodeCloth::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass,
+                                                       unsigned int index)
 {
     if (simulationResultsPending)
     {
@@ -558,9 +560,7 @@ void GraphicsStructures::ObjectNodeCloth::RenderPasses(Renderer::RenderContext *
     }
     if (hasUploadedSimulationResults)
     {
-        materialInstance->RenderPasses(GetDrawBatch(), context, instanceCount,
-                                       pass,
-                                       index);
+        materialInstance->RenderPasses(GetDrawBatch(), context, instanceCount, pass, index);
     }
 }
 
@@ -600,13 +600,11 @@ Math::Matrix4x4f *GraphicsStructures::ObjectNodeCloth::GetWorldMatrix()
 
 // FUNCTION: 0x00564EB0
 GraphicsStructures::ObjectNodeCloth::ObjectNodeCloth(Object *owner, ObjectNodeBlueprint *blueprint)
-    : ObjectNode(owner, blueprint), blueprintFlag(false),
-      physicsCloth(0), restMesh(0), tearable(false), uvRanges(0), vertexDeclaration(0),
-      simulationWorldMatrix(Math::Matrix4x4f::GetIdentity()->m), vertexStride(0),
+    : ObjectNode(owner, blueprint), blueprintFlag(false), physicsCloth(0), restMesh(0), tearable(false), uvRanges(0),
+      vertexDeclaration(0), simulationWorldMatrix(Math::Matrix4x4f::GetIdentity()->m), vertexStride(0),
       simulationResultsPending(false), hasUploadedSimulationResults(false), simulateGate(true), simulationEnabled(true),
       simulationTransformChanged(false), workingVertices(0), restVertexCount(0), vertexBuffer(0), indexBuffer(0),
-      windEnabled(false), windSpace(1),
-      windWorldMatrix(Math::Matrix4x4f::GetIdentity()->m), unk5B0(false),
+      windEnabled(false), windSpace(1), windWorldMatrix(Math::Matrix4x4f::GetIdentity()->m), unk5B0(false),
       beyondUpdateDistance(false), windDeltaTime(0.0f)
 {
     if (GetEclipseGame() != 0)
@@ -787,9 +785,7 @@ void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(Physics::PhysicsOb
             return;
         }
         ObjectNodeClothBlueprint *clothBlueprint = blueprint->GetClothBlueprint();
-        physicsCloth = physicsObject
-                           ->CreateCloth(clothBlueprint->clothDesc,
-                                         GetName(), meshData);
+        physicsCloth = physicsObject->CreateCloth(clothBlueprint->clothDesc, GetName(), meshData);
     }
 }
 

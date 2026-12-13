@@ -27,7 +27,7 @@ class PhysicsScene;
 class PhysicsCloth : public IPhysicsCloth
 {
   public:
-    PhysicsCloth(GraphicsStructures::ClothDescription *, Physics::MeshFootprint *, PhysicsObject *, ISimulatableNode *);
+    PhysicsCloth(GraphicsStructures::ClothDescription *, MeshFootprint *, PhysicsObject *, ISimulatableNode *);
     virtual ~PhysicsCloth();
     virtual void GetMemoryFootprint(int *, int *);
     void FreeMeshData();
@@ -42,10 +42,7 @@ class PhysicsCloth : public IPhysicsCloth
     bool CreateNxCloth();
     bool Create(int);
     GraphicsStructures::ClothDescription *description;
-    union {
-        Physics::MeshFootprint *meshData;
-        MeshFootprint *footprint;
-    };
+    MeshFootprint *meshData; // +0x08, passed to CopyNamedDesc and released by FreeMeshData
     PhysicsObject *physicsObject;
     PhysicsScene *scene;
     ISimulatableNode *simulatableNode;

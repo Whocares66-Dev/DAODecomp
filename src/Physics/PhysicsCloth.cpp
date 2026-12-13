@@ -2,12 +2,6 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#pragma include_alias(                                                                                                 \
-    "NxMat34.h",                                                                                                       \
-    "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
-// clang-format off
-#pragma include_alias(<NxMat34.h>, <C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h>)
-// clang-format on
 #pragma push_macro("min")
 #pragma push_macro("max")
 #undef min
@@ -30,11 +24,6 @@
 #include "GraphicsStructures/ClothDescription.h"
 #include "Physics/NxConversions.h"
 
-namespace Physics
-{
-class __declspec(novtable) IPhysicsCloth;
-}
-
 // FUNCTION: 0x00AD3810 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default''
 // FUNCTION: 0x00AD8A70 `dynamic atexit destructor for 'ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default''
 
@@ -42,22 +31,22 @@ namespace Physics
 {
 NxGroupsMask __cdecl ToNxGroupsMask(const NxGroupsMask &mask);
 NxMeshData __cdecl CopyNamedDesc(const MeshFootprint *src);
-}
+} // namespace Physics
 
 // From src/Physics/0x00830240_Physics_PhysicsCloth_FreeMeshData.cpp
 // FUNCTION: 0x00830240
 void Physics::PhysicsCloth::FreeMeshData()
 {
-    if (footprint != 0)
+    if (meshData != 0)
     {
-        ::operator delete(footprint->verticesPosBegin);
-        ::operator delete(footprint->numVerticesPtr);
-        ::operator delete(footprint->indicesBegin);
-        ::operator delete(footprint->numIndicesPtr);
-        ::operator delete(footprint->parentIndicesBegin);
-        ::operator delete(footprint->numParentIndicesPtr);
-        ::operator delete(footprint);
-        footprint = 0;
+        ::operator delete(meshData->verticesPosBegin);
+        ::operator delete(meshData->numVerticesPtr);
+        ::operator delete(meshData->indicesBegin);
+        ::operator delete(meshData->numIndicesPtr);
+        ::operator delete(meshData->parentIndicesBegin);
+        ::operator delete(meshData->numParentIndicesPtr);
+        ::operator delete(meshData);
+        meshData = 0;
     }
 }
 
@@ -72,21 +61,21 @@ void Physics::PhysicsCloth::PutToSleep()
 // FUNCTION: 0x008302C0
 bool Physics::PhysicsCloth::IsDynamic()
 {
-    return !(nxCloth->getFlags() & 2);
+    return !(nxCloth->getFlags() & NX_CLF_STATIC);
 }
 
 // From src/Physics/0x008302E0_Physics_PhysicsCloth_SetStatic.cpp
 // FUNCTION: 0x008302E0
 void Physics::PhysicsCloth::SetStatic()
 {
-    nxCloth->setFlags(nxCloth->getFlags() | 2);
+    nxCloth->setFlags(nxCloth->getFlags() | NX_CLF_STATIC);
 }
 
 // From src/Physics/0x00830310_Physics_PhysicsCloth_ClearStatic.cpp
 // FUNCTION: 0x00830310
 void Physics::PhysicsCloth::ClearStatic()
 {
-    nxCloth->setFlags(nxCloth->getFlags() & 0xfffffffd);
+    nxCloth->setFlags(nxCloth->getFlags() & ~NX_CLF_STATIC);
 }
 
 // From src/Physics/0x00830340_Physics_PhysicsCloth_GetMemoryFootprint.cpp
@@ -99,8 +88,8 @@ void Physics::PhysicsCloth::GetMemoryFootprint(int *size, int *other)
 
 // From src/Physics/0x00830360_Physics_PhysicsCloth_PhysicsCloth.cpp
 // FUNCTION: 0x00830360
-Physics::PhysicsCloth::PhysicsCloth(GraphicsStructures::ClothDescription *description, Physics::MeshFootprint *meshData, Physics::PhysicsObject *physicsObject,
-                                    ISimulatableNode *simulatableNode)
+Physics::PhysicsCloth::PhysicsCloth(GraphicsStructures::ClothDescription *description, MeshFootprint *meshData,
+                                    PhysicsObject *physicsObject, ISimulatableNode *simulatableNode)
 {
     this->description = description;
     this->meshData = meshData;
@@ -123,14 +112,11 @@ Physics::PhysicsCloth::~PhysicsCloth()
     FreeMeshData();
 }
 
-static inline void WakeUpCloth(NxCloth *cloth, float wakeUpCounter);
-static inline NxClothMesh *CreateNxClothMesh(NxScene *nxScene, NxStream &buf);
-
 // From src/Physics/0x00830410_Physics_PhysicsCloth_WakeUp.cpp
 // FUNCTION: 0x00830410
 void Physics::PhysicsCloth::WakeUp()
 {
-    WakeUpCloth(nxCloth, description->wakeUpCounter);
+    nxCloth->wakeUp(description->wakeUpCounter);
 }
 
 // From src/Physics/0x00830430_Physics_PhysicsCloth_CreateClothMesh.cpp
@@ -147,7 +133,7 @@ bool Physics::PhysicsCloth::CreateClothMesh()
         return false;
     }
     Physics::MemoryReadStream buf = ms->MakeReadStream();
-    NxClothMesh *res = CreateNxClothMesh(scene->nxScene, buf);
+    NxClothMesh *res = scene->nxScene->getPhysicsSDK().createClothMesh(buf);
     nxClothMesh = res;
     return res != 0;
 }
@@ -156,67 +142,51 @@ bool Physics::PhysicsCloth::CreateClothMesh()
 // FUNCTION: 0x008304F0
 void Physics::PhysicsCloth::AttachToShapes()
 {
-    PhysicsCloth *self = this;
-    ECBase::ECDynArray<GraphicsStructures::ClothAttachment> *ev = &self->description->attachments;
-    unsigned count = ev->size();
-    unsigned i = 0;
-    if (count > 0)
+    ECBase::ECDynArray<GraphicsStructures::ClothAttachment> &attachments = description->attachments;
+    unsigned count = attachments.size();
+    for (unsigned i = 0; i < count; ++i)
     {
-        do
+        GraphicsStructures::ClothAttachment &attachment = attachments[i];
+        if (attachment.type == 1)
         {
-            GraphicsStructures::ClothAttachment *e = &(*ev)[i];
-            if (e->type == 1)
+            ECBase::ECDynArray<PhysicsActor *> &actors = physicsObject->actors;
+            for (unsigned j = 0; j < actors.size(); ++j)
             {
-                ECBase::ECDynArray<PhysicsActor *> *actors = &self->physicsObject->actors;
-                for (unsigned j = 0; j < actors->size(); ++j)
+                NxActor *actor = actors[j]->GetNxActor(0);
+                int actorIndex = 1;
+                while (actor != 0)
                 {
-                    Physics::PhysicsActor **pa = &(*actors)[j];
-                    NxActor *actor = (*pa)->GetNxActor(0);
-                    int iter = 1;
-                    while (actor != 0)
+                    for (unsigned k = 0; k < actor->getNbShapes(); ++k)
                     {
-                        unsigned k = 0;
-                        if (actor->getNbShapes() > 0)
-                        {
-                            unsigned cnt;
-                            do
-                            {
-                                NxShape *const *arr = actor->getShapes();
-                                NxShape *p1 = arr[k];
-                                self->nxCloth->attachToShape(p1, e->flags);
-                                NxGroupsMask flags1 = p1->getGroupsMask();
-                                flags1.bits0 |= 0x800000;
-                                p1->setGroupsMask(flags1);
-                                ++k;
-                                cnt = actor->getNbShapes();
-                            } while (k < cnt);
-                        }
-                        PhysicsActor **el = &(*actors)[j];
-                        actor = (*el)->GetNxActor(iter);
-                        iter = iter + 1;
+                        NxShape *shape = actor->getShapes()[k];
+                        nxCloth->attachToShape(shape, attachment.flags);
+                        NxGroupsMask mask = shape->getGroupsMask();
+                        mask.bits0 |= 0x800000;
+                        shape->setGroupsMask(mask);
                     }
+                    actor = actors[j]->GetNxActor(actorIndex);
+                    ++actorIndex;
                 }
+            }
+        }
+        else
+        {
+            ShapeRef shape = physicsObject->FindShapeByName(&attachment.shapeName);
+            if (shape.ptr == 0)
+                return;
+            if (attachment.type == 2)
+            {
+                nxCloth->attachToShape(shape.ptr, attachment.flags);
             }
             else
             {
-                ShapeRef shape = self->physicsObject->FindShapeByName(&e->shapeName);
-                if (shape.ptr == 0)
-                    return;
-                if (e->type == 2)
-                {
-                    self->nxCloth->attachToShape(shape.ptr, e->flags);
-                }
-                else
-                {
-                    self->nxCloth->attachVertexToShape(e->vertexId, shape.ptr, ToNxVec3FromVector4(e->localPos),
-                                                       e->flags);
-                }
-                NxGroupsMask flags2 = shape.ptr->getGroupsMask();
-                flags2.bits0 |= 0x800000;
-                shape.ptr->setGroupsMask(flags2);
+                nxCloth->attachVertexToShape(attachment.vertexId, shape.ptr, ToNxVec3FromVector4(attachment.localPos),
+                                             attachment.flags);
             }
-            ++i;
-        } while (i < count);
+            NxGroupsMask mask = shape.ptr->getGroupsMask();
+            mask.bits0 |= 0x800000;
+            shape.ptr->setGroupsMask(mask);
+        }
     }
 }
 
@@ -270,7 +240,7 @@ bool Physics::PhysicsCloth::CreateNxCloth()
         mask.bits3 = 0;
         desc.groupsMask = ToNxGroupsMask(mask);
     }
-    desc.flags = (description->flags & ~0x208) | 4;
+    desc.flags = (description->flags & ~(NX_CLF_COLLISION_TWOWAY | NX_CLF_SELFCOLLISION)) | NX_CLF_DISABLE_COLLISION;
     desc.meshData = CopyNamedDesc(meshData);
     desc.collisionGroup = static_cast<NxCollisionGroup>(collisionGroup);
     desc.clothMesh = nxClothMesh;
@@ -284,7 +254,7 @@ bool Physics::PhysicsCloth::CreateNxCloth()
 
 // From src/Physics/0x00830CB0_Physics_PhysicsCloth_Create.cpp
 // FUNCTION: 0x00830CB0
-bool Physics::PhysicsCloth::Create(int arg)
+bool Physics::PhysicsCloth::Create(int group)
 {
     if (description == 0)
         return false;
@@ -294,16 +264,6 @@ bool Physics::PhysicsCloth::Create(int arg)
         return false;
     if (!CreateClothMesh())
         return false;
-    collisionGroup = arg;
+    collisionGroup = group;
     return CreateNxCloth() ? true : false;
-}
-
-static inline void WakeUpCloth(NxCloth *cloth, float wakeUpCounter)
-{
-    cloth->wakeUp(wakeUpCounter);
-}
-
-static inline NxClothMesh *CreateNxClothMesh(NxScene *nxScene, NxStream &buf)
-{
-    return nxScene->getPhysicsSDK().createClothMesh(buf);
 }
