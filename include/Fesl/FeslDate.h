@@ -22,7 +22,7 @@ class FeslDate
     }
     // slot 0, 0x0041CF00 (scalar deleting: stores the vftable, then operator
     // delete when bit 0 of the flag)
-    virtual __forceinline ~FeslDate()
+    virtual ~FeslDate()
     {
     }
     virtual int Parse(const char *text); // slot 1, 0x0041D820 (ret 4): sscanf of the text, then
@@ -41,7 +41,7 @@ class FeslDate
     int SetDate(int month, signed char day, short year);  // 0x0041D7E0
 
   protected:
-    __forceinline int SetParsedMonth(int value)
+    int SetParsedMonth(int value)
     {
         if (value > 0 && value < 13)
         {
@@ -51,9 +51,9 @@ class FeslDate
         return -2;
     }
 
-    __forceinline void SetLocalDate(int newMonth, signed char newDay, short newYear);
+    inline void SetLocalDate(int newMonth, signed char newDay, short newYear);
 
-    __forceinline int SetMonth(int value)
+    int SetMonth(int value)
     {
         if (value - 1U <= 11)
         {
@@ -63,7 +63,7 @@ class FeslDate
         return -2;
     }
 
-    __forceinline int SetYear(short value)
+    int SetYear(short value)
     {
         if (value >= 1900)
         {
