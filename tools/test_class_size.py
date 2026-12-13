@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import alloc_index
 import classcheck
 import class_size as sizes
 import daodb
@@ -20,6 +21,39 @@ def code(*ops):
             op += " " + operation
         out.append((i + 1, op, args))
     return out
+
+
+class AllocationTraceTests(unittest.TestCase):
+    def test_final_vftable_after_base_initialization(self):
+        # All six allocations call the reference-count constructor first.
+        # GFxLog also initializes its secondary vptr before its primary one.
+        for site, vftable in (
+            (0x0041BAC7, 0x00AE0B04),
+            (0x0041BBB0, 0x00AE0B04),
+            (0x0041BC4B, 0x00AE0B04),
+            (0x0090C818, 0x00B47F84),
+            (0x00915908, 0x00AF53B0),
+            (0x00915975, 0x00AF5320),
+        ):
+            with self.subTest(site=site):
+                self.assertEqual(
+                    alloc_index.trace(site + 5, {"eax"}),
+                    (0x00418F90, vftable, vftable),
+                )
+
+    def test_stores_must_immediately_follow_the_call(self):
+        trace = alloc_index.Code(b"", 0, alloc_index.is_vftable)
+        body = alloc_index.insns(0x0090C81D, 16)
+        call = next(i for i, ins in enumerate(body) if ins.address == 0x0090C849)
+        # A branch or register change breaks the sequence of initializer stores.
+        for stop in (0x0090C821, 0x0090C823):
+            with self.subTest(stop=stop):
+                sequence = body[: call + 1] + alloc_index.insns(stop, 1) + body[call + 1 :]
+                with patch.object(trace, "insns", return_value=sequence):
+                    self.assertEqual(
+                        trace.trace(0x0090C81D, {"eax"}),
+                        (0x00418F90, 0x00AF5318, 0x00AF5318),
+                    )
 
 
 class SizeEvidence(unittest.TestCase):

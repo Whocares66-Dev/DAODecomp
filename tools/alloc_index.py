@@ -124,16 +124,36 @@ class Code:
         last_vt = None
         first = None
         vt_after = None
+        finishing = False
         for ins in self.insns(start_va, limit):
             m = ins.mnemonic
             ops = ins.operands
+            if finishing:
+                # An inlined base constructor can call a method before the derived
+                # vftable store. Follow only contiguous immediate field stores
+                # through a surviving alias (e.g. GFxLog at 0x0091593A).
+                if not (
+                    m == "mov"
+                    and len(ops) == 2
+                    and ops[0].type == x86.X86_OP_MEM
+                    and ops[1].type == x86.X86_OP_IMM
+                    and reg(ins, ops[0].mem.base) in regs
+                    and not ops[0].mem.index
+                    and ops[0].mem.disp >= 0
+                ):
+                    break
             if m in ("ret", "jmp", "int3"):
                 break
             if m == "call":
                 if want_call and "ecx" in regs:
-                    if first is not None or not (ops and ops[0].type == x86.X86_OP_IMM):
-                        break  # a second call on obj (a method), or an indirect one: stop
-                    first = ops[0].imm & 0xFFFFFFFF
+                    if not ops or ops[0].type != x86.X86_OP_IMM:
+                        break
+                    if first is None:
+                        first = ops[0].imm & 0xFFFFFFFF
+                    elif vt_after is not None:
+                        finishing = True
+                    else:
+                        break
                 regs -= {"eax", "ecx", "edx"}
                 if not regs:
                     break
@@ -266,7 +286,7 @@ def build():
 
 def load():
     st = os.stat(EXE)
-    key = (st.st_size, int(st.st_mtime), 6)
+    key = (st.st_size, int(st.st_mtime), 7)
     try:
         with open(CACHE, "rb") as f:
             k, data = pickle.load(f)
