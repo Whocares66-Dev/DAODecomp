@@ -5,10 +5,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "Physics/IPhysicsScene.h"
 #include "Math/CollisionOutputParameter.h"
-#include "dao_vc8_intrin.h"
 #include <limits>
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 using namespace Pathfinding;
 
@@ -108,6 +105,14 @@ static inline bool IsValidCell(const Grid &grid, int row, int column)
     return row < grid.rows && column < grid.columns && row >= 0 && column >= 0;
 }
 
+static inline bool TryGetCellIndex(const Grid &grid, int row, int column, int &index)
+{
+    if (!IsValidCell(grid, row, column))
+        return false;
+    index = grid.columns * row + column;
+    return true;
+}
+
 // From src/AI/0x00A49070_Pathfinding_Grid_CellKind.cpp
 // FUNCTION: 0x00A49070
 unsigned char Pathfinding::Grid::CellKind(int row, int column)
@@ -124,9 +129,9 @@ unsigned char Pathfinding::Grid::CellKind(int row, int column)
 // FUNCTION: 0x00A490B0
 void Pathfinding::Grid::AddPlaceableCounter(int row, int column)
 {
-    if (cells != 0 && IsValidCell(*this, row, column))
+    int idx;
+    if (cells && TryGetCellIndex(*this, row, column, idx))
     {
-        int idx = columns * row + column;
         int count = (cells[idx] >> 4) & 3;
         if (count < 3)
             ++count;
@@ -138,9 +143,9 @@ void Pathfinding::Grid::AddPlaceableCounter(int row, int column)
 // FUNCTION: 0x00A49110
 void Pathfinding::Grid::RemovePlaceableCounter(int row, int column)
 {
-    if (cells != 0 && IsValidCell(*this, row, column))
+    int idx;
+    if (cells && TryGetCellIndex(*this, row, column, idx))
     {
-        int idx = columns * row + column;
         int count = (cells[idx] >> 4) & 3;
         if (count > 0)
             --count;
@@ -164,9 +169,9 @@ int Pathfinding::Grid::CellCounter(int row, int column)
 // FUNCTION: 0x00A491A0
 void Pathfinding::Grid::AddRingCounter(int row, int column)
 {
-    if (cells != 0 && IsValidCell(*this, row, column))
+    int idx;
+    if (cells && TryGetCellIndex(*this, row, column, idx))
     {
-        int idx = columns * row + column;
         int level = cells[idx] >> 6;
         if (level < 3)
             ++level;
@@ -178,9 +183,9 @@ void Pathfinding::Grid::AddRingCounter(int row, int column)
 // FUNCTION: 0x00A491F0
 void Pathfinding::Grid::RemoveRingCounter(int row, int column)
 {
-    if (cells != 0 && IsValidCell(*this, row, column))
+    int idx;
+    if (cells && TryGetCellIndex(*this, row, column, idx))
     {
-        int idx = columns * row + column;
         int level = cells[idx] >> 6;
         if (level > 0)
             --level;
@@ -192,13 +197,11 @@ void Pathfinding::Grid::RemoveRingCounter(int row, int column)
 // FUNCTION: 0x00A49240
 int Pathfinding::Grid::CellRingCounter(int row, int col)
 {
-    unsigned char *data = cells;
     int result = 0;
-    if (data != 0 && IsValidCell(*this, row, col))
+    int index;
+    if (cells && TryGetCellIndex(*this, row, col, index))
     {
-        row = columns * row + col;
-        _ReadWriteBarrier();
-        unsigned char value = data[row];
+        const unsigned char value = cells[index];
         result = (value & 0xc0) > 0x40 ? 1 : value >> 6;
     }
     return result;
