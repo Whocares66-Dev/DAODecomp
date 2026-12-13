@@ -17,11 +17,16 @@
 #include "CCItem.h"
 #include <cstring>
 
+static inline CCItem *FilterItem(CCObject *item)
+{
+    return static_cast<CCItem *>(item);
+}
+
 // From src/GUI/0x0080E010_ItemFilterWeapons_Accept.cpp
 // FUNCTION: 0x0080E010
 bool ItemFilterWeapons::Accept(CCObject *item)
 {
-    unsigned int slots = static_cast<CCItem *>(item)->GetEquippableSlots();
+    unsigned int slots = FilterItem(item)->GetEquippableSlots();
     return (slots & 0x10005) != 0;
 }
 
@@ -29,15 +34,15 @@ bool ItemFilterWeapons::Accept(CCObject *item)
 // FUNCTION: 0x0080E030
 bool ItemFilterArmour::Accept(CCObject *item)
 {
-    CCItem *p = static_cast<CCItem *>(item);
-    return (p->GetEquippableSlots() & 0xc80f0) != 0 || p->GetEquippableSlots() == 2;
+    CCItem *candidate = FilterItem(item);
+    return (candidate->GetEquippableSlots() & 0xc80f0) != 0 || candidate->GetEquippableSlots() == 2;
 }
 
 // From src/GUI/0x0080E070_ItemFilterAccessories_Accept.cpp
 // FUNCTION: 0x0080E070
 bool ItemFilterAccessories::Accept(CCObject *item)
 {
-    unsigned int slots = static_cast<CCItem *>(item)->GetEquippableSlots();
+    unsigned int slots = FilterItem(item)->GetEquippableSlots();
     return (slots & 0x1e00) != 0;
 }
 
@@ -52,7 +57,7 @@ bool ItemFilter::IsCraftingItem(CCObject *item)
 // FUNCTION: 0x0080E0C0
 bool ItemFilterOther::Accept(CCObject *item)
 {
-    unsigned int slots = static_cast<CCItem *>(item)->GetEquippableSlots();
+    unsigned int slots = FilterItem(item)->GetEquippableSlots();
     return (slots & 0xd9ef7) == 0 && !IsCraftingItem(item);
 }
 
@@ -75,5 +80,5 @@ bool ItemFilterCrafting::Accept(CCObject *item)
 // FUNCTION: 0x0080E120
 bool ItemFilterBuybackSellback::Accept(CCObject *item)
 {
-    return static_cast<CCItem *>(item)->storeFlag.Get() != 0;
+    return FilterItem(item)->storeFlag.Get() != 0;
 }
