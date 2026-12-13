@@ -1546,7 +1546,8 @@ Fesl::AchievementGrant *Fesl::AchievementManagerImpl::FindGrantByName(const char
 {
     if (!name || !*name)
         return 0;
-    if (static_cast<int>(granted.Count()) <= 0)
+    const int count = granted.Count();
+    if (count <= 0)
     {
         FUN_0043B390();
         return granted.Find(name);
@@ -1602,7 +1603,8 @@ Fesl::AchievementAwardList *Fesl::AchievementManagerImpl::GetAwards()
 {
     if (!IsOnline())
         return 0;
-    if (static_cast<int>(awards.Count()) <= 0)
+    const int count = awards.Count();
+    if (count <= 0)
         FUN_0043B6F0();
     return &awards;
 }
@@ -1612,7 +1614,8 @@ Fesl::AchievementAward *Fesl::AchievementManagerImpl::FindAwardByName(const char
 {
     if (name && *name && FUN_00436E80())
     {
-        if (static_cast<int>(awards.Count()) <= 0)
+        const int count = awards.Count();
+        if (count <= 0)
             FUN_0043B6F0();
         return awards.Find(name);
     }
@@ -2171,15 +2174,21 @@ void AchievementManagerImpl::FUN_0043D390(TxnPacket *response, AchievementGrantL
     Allocator::GetInstance()->vf08_Free(list, 2);
 }
 
-// Collects matching achievement records and dispatches a revoke request.
-// FUNCTION: 0x0043D650
-void AchievementManagerImpl::UnsetAchievements(const AchievementService::Owner *owner, const char **names,
-                                               unsigned count)
+static inline AchievementGrantList *CreateGrantList()
 {
     AchievementGrantList *list =
         static_cast<AchievementGrantList *>(Allocator::GetInstance()->vf07_Allocate(sizeof(AchievementGrantList), 2));
     if (list)
         new (list) AchievementGrantList;
+    return list;
+}
+
+// Collects matching achievement records and dispatches a revoke request.
+// FUNCTION: 0x0043D650
+void AchievementManagerImpl::UnsetAchievements(const AchievementService::Owner *owner, const char **names,
+                                               unsigned count)
+{
+    AchievementGrantList *list = CreateGrantList();
     for (unsigned i = 0; i < count; ++i)
     {
         AchievementGrant item;
@@ -2284,28 +2293,32 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
             }
         }
     }
-    if (static_cast<int>(added.values.size()) > 0)
+    const int addedCount = added.values.size();
+    if (addedCount > 0)
     {
         FUN_0041E7B0('ACHI', 'EVNG', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
         int code = manager->TranslateError(0);
         callbacks.Notify3(&AchievementManagerListener::OnAchievementListReceived, &added, code, &achievementResults);
     }
-    if (static_cast<int>(removed.values.size()) > 0)
+    const int removedCount = removed.values.size();
+    if (removedCount > 0)
     {
         FUN_0041E7B0('ACHI', 'EVNR', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
         int code = manager->TranslateError(0);
         callbacks.Notify3(&AchievementManagerListener::OnClientError, &removed, code, &achievementResults);
     }
-    if (static_cast<int>(changed.values.size()) > 0)
+    const int changedCount = changed.values.size();
+    if (changedCount > 0)
     {
         FUN_0041E7B0('ACHI', 'EVNP', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
         int code = manager->TranslateError(0);
         callbacks.Notify3(&AchievementManagerListener::vf30, &changed, code, &awardResults);
     }
-    if (static_cast<int>(deleted.values.size()) > 0)
+    const int deletedCount = deleted.values.size();
+    if (deletedCount > 0)
     {
         FUN_0041E7B0('ACHI', 'EVND', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
@@ -2583,10 +2596,7 @@ const char *AchievementAward::GetName() const
 // FUNCTION: 0x0043E900
 void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owner, const char **names, unsigned count)
 {
-    AchievementGrantList *list =
-        static_cast<AchievementGrantList *>(Allocator::GetInstance()->vf07_Allocate(sizeof(AchievementGrantList), 2));
-    if (list)
-        new (list) AchievementGrantList;
+    AchievementGrantList *list = CreateGrantList();
     for (unsigned i = 0; i < count; ++i)
     {
         AchievementGrant item;
@@ -2626,16 +2636,7 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
     {
         FUN_0041E7B0('ACHI', 'EVNG', 0);
         GetAchievementManager()->lastStatus = 0;
-        typedef void (AchievementManagerListener::*Notify)(AchievementGrantList *, int, AwardResults *);
-        Notify notify = &AchievementManagerListener::OnAchievementListReceived;
-        ++callbacks.dispatchDepth;
-        void **end = callbacks.entries.end();
-        for (void **it = callbacks.entries.begin(); it != end; ++it)
-            if (*it)
-                (static_cast<AchievementManagerListener *>(*it)->*notify)(list, 0, &results);
-        if (callbacks.extraEntry)
-            (static_cast<AchievementManagerListener *>(callbacks.extraEntry)->*notify)(list, 0, &results);
-        --callbacks.dispatchDepth;
+        callbacks.Notify3(&AchievementManagerListener::OnAchievementListReceived, list, 0, &results);
         list->~AchievementGrantList();
         Allocator::GetInstance()->vf08_Free(list, 2);
         return;
@@ -2887,7 +2888,8 @@ Fesl::AchievementGroup *Fesl::AchievementManagerImpl::PrimarySlot28(const char *
 {
     if (s && *s)
     {
-        if (static_cast<int>(groupList.Count()) <= 0)
+        const int count = groupList.Count();
+        if (count <= 0)
             RebuildGroupList();
         return groupList.Find(s);
     }
