@@ -21,8 +21,6 @@ unsigned int g_renderThreadId;
 
 Multithreading::ThreadManager *g_threadManager;
 
-extern "C" char *__cdecl _strdup(const char *);
-
 struct ThreadNameInfo
 {
     unsigned int dwType;
@@ -30,8 +28,6 @@ struct ThreadNameInfo
     unsigned int dwThreadID;
     unsigned int dwFlags;
 };
-
-void *__cdecl memset(void *, int, unsigned int);
 
 // From src/Core/0x004BBD40_Multithreading_GetCurrentThreadId.cpp
 
