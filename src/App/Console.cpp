@@ -80,13 +80,18 @@ void Console::Console::GetLineScreenPosition(int *outX, int *outY, int mode, int
     float y = 0.0f;
     switch (mode)
     {
-    case 0:
-        y = (float)static_cast<GraphicsStructures::Font *>(font)->GetGlyphBatch()->GetLineHeight() * index;
+    case 0: {
+        float lineHeight = static_cast<GraphicsStructures::Font *>(font)->GetGlyphBatch()->GetLineHeight();
+        y = lineHeight * index;
         break;
-    case 1:
-        y = (float)static_cast<GraphicsStructures::Font *>(font)->GetViewportHeight() -
-            (float)static_cast<GraphicsStructures::Font *>(font)->GetGlyphBatch()->GetLineHeight() * (index + 1);
+    }
+    case 1: {
+        GraphicsStructures::Font *consoleFont = static_cast<GraphicsStructures::Font *>(font);
+        float height = consoleFont->GetViewportHeight();
+        float lineHeight = consoleFont->GetGlyphBatch()->GetLineHeight();
+        y = height - lineHeight * (index + 1);
         break;
+    }
     }
     *outX = (unsigned)left;
     *outY = (unsigned)y;
@@ -133,14 +138,14 @@ void Console::Console::SetDisabled(bool disabled)
 const ECBase::ECString &Console::Console::ExecuteStream(WideStringStream *stream, bool quiet)
 {
     ECBase::ECString line;
-    unsigned int lineNum = 3;
+    unsigned short lineNum = 3;
     while (!stream->AtEnd())
     {
         stream->GetLine(line);
         s_result = (line + L": ") + ExecuteCommand(line.c_str(), quiet);
         if (!quiet)
         {
-            PrintAt(s_result.c_str(), (unsigned short)lineNum, 0, s_lineDuration);
+            PrintAt(s_result.c_str(), lineNum, 0, s_lineDuration);
         }
         ++lineNum;
     }
@@ -161,12 +166,12 @@ void Console::Console::PrintQueuedLines()
         do
         {
             {
-                ECBase::ECString a(queuedLines[i]);
-                ECBase::ECString g =
-                    ((ECBase::ECString(L" [") + a) + ECBase::ECString(L"] ")) + ExecuteCommand(a, true);
-                row = row + PrintAt(g, row, 1, s_lineFadeSeconds);
+                ECBase::ECString command(queuedLines[i]);
+                ECBase::ECString line =
+                    ((ECBase::ECString(L" [") + command) + ECBase::ECString(L"] ")) + ExecuteCommand(command, true);
+                row += PrintAt(line, row, 1, s_lineFadeSeconds);
             }
-            i = i + 1;
+            ++i;
         } while (i < count);
     }
     printingQueuedLines = 0;
@@ -187,7 +192,7 @@ void Console::Console::PrintCompletions()
     do
     {
         unsigned int count = matchingFunctions.InlineSize();
-        unsigned int index = static_cast<unsigned int>(completionIndex) % count;
+        unsigned int index = completionIndex % count;
         completionIndex = index;
         PrintAt(matchingFunctions[index]->GetName(), i + 2, 0, s_lineDuration);
         ++completionIndex;
@@ -200,16 +205,15 @@ void Console::Console::PrintCompletions()
 void Console::Console::ExtendToCommonPrefix()
 {
     unsigned int pos = inputLine.length();
-    unsigned int r = inputLine.find_last_of(L" \t\n", pos);
-    if (r != (unsigned int)-1)
-        pos += (unsigned int)-1 - r;
+    unsigned int separator = inputLine.find_last_of(L" \t\n", pos);
+    if (separator != ECBase::ECString::npos)
+        pos -= separator + 1;
     bool more = true;
     do
     {
-        unsigned int i = 0;
         wchar_t c = 0;
         unsigned int n = matchingFunctions.InlineSize();
-        for (i = 0; i < n; ++i)
+        for (unsigned int i = 0; i < n; ++i)
         {
             const ECBase::ECString &s = matchingFunctions[i]->GetName();
             if (s.length() <= pos)
@@ -346,6 +350,8 @@ bool Console::Console::IsNotTraceCommand(const ECBase::ECString &text)
 // FUNCTION: 0x00841B20
 void Console::Console::NavigateHistory(bool previous)
 {
+    // Both early exits share the epilogue at 0x00841BDC. Without the barriers VC8
+    // merges the guard with the earlier return after assigning the selected line.
     if (history.InlineSize() == 0 || unkEE == 1 || isOpen == 0)
     {
         _ReadWriteBarrier();
@@ -361,8 +367,8 @@ void Console::Console::NavigateHistory(bool previous)
     else
     {
         ++historyIndex;
-        int index = historyIndex;
-        if (index >= (int)history.size())
+        int count = history.size();
+        if (historyIndex >= count)
         {
             historyIndex = history.size();
             inputLine.Assign(L"");
@@ -528,7 +534,7 @@ static inline unsigned int ConsoleLineCount(const ECBase::ECDynArray<ECBase::ECS
     const ECBase::ECString *first = lines.RawFirst();
     if (first == 0)
         return 0;
-    return static_cast<unsigned int>(lines.RawLast() - first);
+    return lines.RawLast() - first;
 }
 
 // FUNCTION: 0x00842950 std::_Tree<std::_Tmap_traits<int,Console::ConsoleString *,std::less<int>,std::allocator<std::pair<int const ,Console::ConsoleString *> >,0> >::insert
@@ -807,16 +813,13 @@ void Console::Console::HandleCharacter(unsigned short ch)
 // FUNCTION: 0x00843AF0
 ECBase::ECDynArray<ECBase::ECString> *Console::Console::GetMatchingNames(ECBase::ECString *prefix)
 {
-    Console *self = this;
-    int count;
-    FindMatchingFunctions((prefix));
+    FindMatchingFunctions(prefix);
     matchingNames.Clear(false);
-    count = self->matchingFunctions.size();
-    for (unsigned i = 0; (int)i < count; ++i)
+    int count = matchingFunctions.size();
+    for (int i = 0; i < count; ++i)
     {
-        ConsoleFunc **p = self->matchingFunctions.GetOrDefault(i);
-        const ECBase::ECString &value = (*p)->GetName();
-        matchingNames.push_back(value);
+        ConsoleFunc *function = *matchingFunctions.GetOrDefault(i);
+        matchingNames.push_back(function->GetName());
     }
     return &matchingNames;
 }
@@ -886,7 +889,7 @@ void Console::Console::SetOpen(unsigned char open)
     {
         ClearInput();
         unkEE = 0;
-        historyIndex = (int)history.size();
+        historyIndex = history.size();
         return;
     }
     if (inputLine.size() > 0)
@@ -975,8 +978,7 @@ const wchar_t *ExecuteFile(const wchar_t *args)
 bool AddTemplateFunction(const wchar_t *(*func)(const wchar_t *), const ECBase::ECString &name)
 {
     Console *console = Console::Get();
-    typedef const wchar_t *(*Command)(const wchar_t *);
-    ConsoleFunc *command = TemplateConsoleFunc<Command>::Create(name, func);
+    ConsoleFunc *command = TemplateConsoleFunc<WideCommand>::Create(name, func);
     bool added = console->AddFunction(command, name);
     if (!added)
         delete command;
