@@ -2,19 +2,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #define WIN32_LEAN_AND_MEAN
 #include <winsock2.h>
+#include <string.h>
 #include "DirtySDK/Socket.h"
 
 namespace DirtySDK
 {
-union SocketWord {
-    unsigned short word;
-    struct
-    {
-        unsigned char lo;
-        unsigned char hi;
-    } bytes;
-};
-
 char g_socketInAddrBuf[20];
 
 static __forceinline void formatOctet(char *&p, int n)
@@ -92,38 +84,47 @@ char *SocketFormatDottedQuad(const unsigned char *addr, char *buf, int len)
 // FUNCTION: 0x0044A3E0
 unsigned short SocketHtons(unsigned short value)
 {
-    return (unsigned short)(((unsigned char)value << 8) | (unsigned char)(value >> 8));
+    unsigned char lo = value;
+    unsigned char hi = value >> 8;
+    return (lo << 8) | hi;
 }
 
 // FUNCTION: 0x0044A3F0
 unsigned int SocketHtonl(unsigned int value)
 {
-    return value >> 24 |
-           (((((unsigned char)value << 8) | (unsigned char)(value >> 8)) << 8 | (unsigned char)(value >> 16)) << 8);
+    unsigned char b0 = value;
+    unsigned char b1 = value >> 8;
+    unsigned char b2 = value >> 16;
+    unsigned int result = (b0 << 8) | b1;
+    result = (result << 8) | b2;
+    return (result << 8) | (value >> 24);
 }
 
 // FUNCTION: 0x0044A410
 unsigned short SocketNtohs(unsigned short value)
 {
-    SocketWord result;
-    result.bytes.hi = value;
-    result.bytes.lo = value >> 8;
-    return result.word;
+    unsigned char bytes[2];
+    bytes[1] = value;
+    bytes[0] = value >> 8;
+    unsigned short result;
+    memcpy(&result, bytes, sizeof(result));
+    return result;
 }
 
 // FUNCTION: 0x0044A430
-unsigned SocketNtohl(volatile unsigned value)
+unsigned SocketNtohl(unsigned value)
 {
-    unsigned char *bytes = (unsigned char *)&value;
-    unsigned v = value;
-    bytes[3] = v;
-    v >>= 8;
-    bytes[2] = v;
-    v >>= 8;
-    bytes[1] = v;
-    v >>= 8;
-    bytes[0] = v;
-    return value;
+    unsigned char bytes[4];
+    bytes[3] = value;
+    value >>= 8;
+    bytes[2] = value;
+    value >>= 8;
+    bytes[1] = value;
+    value >>= 8;
+    bytes[0] = value;
+    unsigned result;
+    memcpy(&result, bytes, sizeof(result));
+    return result;
 }
 
 // FUNCTION: 0x0044A460
