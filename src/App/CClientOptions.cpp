@@ -938,15 +938,14 @@ bool CClientOptions::ApplyIniVersionDefaults()
     }
     else
     {
-        // The INI reader here calls the out-of-line destructor.
-        __pragma(inline_depth(0)) IniFile ini;
+        IniFile ini;
         ECBase::ECString value;
         if (!ini.ReadIniString(value, settingsDirectory + L"DragonAge.ini", s_groupNames[0], "IniVersion"))
         {
             needApply = true;
         }
     }
-    __pragma(inline_depth(255)) if (needApply)
+    if (needApply)
     {
         if (iniVersion.Get() < 0x410)
         {
@@ -1155,8 +1154,8 @@ CClientOptions::CClientOptions()
         RegisterMessageHandlers();
     }
 
-    __pragma(inline_depth(0)) tabs.resize(6);
-    __pragma(inline_depth(255)) groupOptionNames.resize(6);
+    tabs.Resize(6);
+    groupOptionNames.resize(6);
     for (int i = 0; i < 6; ++i)
     {
         tabs[i] = new SmartData::SmartObject();
