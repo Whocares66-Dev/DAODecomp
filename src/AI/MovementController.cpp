@@ -596,10 +596,11 @@ float MovementController::DistanceToEnd(MoveUpdateFrame *frame)
 {
     float result = 0.0f;
     MovementPath *p = path;
-    ECBase::ECDynArray<Pathfinding::Waypoint> *w = &p->path->waypoints;
-    ::Vector3 *first = w->RawFirst();
+    const ECBase::ECDynArray<Pathfinding::Waypoint> &waypoints = p->path->waypoints;
+    const Pathfinding::Waypoint *first = waypoints.RawFirst();
     MoveUpdateFrame *f = (MoveUpdateFrame *volatile &)frame;
-    if ((first == 0 ? 0 : (w->RawLast() - first)) > 0)
+    const int count = first ? waypoints.RawLast() - first : 0;
+    if (count > 0)
     {
         Math::Vector4f wp;
         p->GetWaypoint(&wp, p->path->waypoints.size() - 1);
