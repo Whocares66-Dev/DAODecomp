@@ -309,7 +309,7 @@ template <class C, class Base> class garray_base
 
     void resize(UPInt new_size)
     {
-        ((Base *)this)->resize_impl(new_size);
+        static_cast<Base *>(this)->resize_impl(new_size);
     }
 
     void reserve(UPInt rsize)
@@ -1129,7 +1129,7 @@ class ghash_set
 
         C &operator*() const
         {
-            return const_cast<ghash_set *>(const_iterator::pHash)->E(const_iterator::Index).value;
+            return const_iterator::pHash->pTable->at(const_iterator::Index).value;
         }
 
         C *operator->() const
@@ -1170,11 +1170,16 @@ class ghash_set
 
     const_iterator begin() const
     {
-        return const_cast<ghash_set *>(this)->begin();
+        if (!pTable)
+            return end();
+        size_t index = 0;
+        while (index <= pTable->SizeMask && E(index).is_empty())
+            ++index;
+        return const_iterator(this, index);
     }
     const_iterator end() const
     {
-        return const_cast<ghash_set *>(this)->end();
+        return const_iterator();
     }
 
     template <class K> iterator find(const K &key)
@@ -1194,11 +1199,17 @@ class ghash_set
 
     template <class K> const_iterator find(const K &key) const
     {
-        return const_cast<ghash_set *>(this)->find(key);
+        ptrdiff_t index = find_index(key);
+        if (index >= 0)
+            return const_iterator(this, index);
+        return end();
     }
     template <class K> const_iterator find_alt(const K &key) const
     {
-        return const_cast<ghash_set *>(this)->find_alt(key);
+        ptrdiff_t index = find_index_alt(key);
+        if (index >= 0)
+            return const_iterator(this, index);
+        return end();
     }
 
   private:
@@ -1315,14 +1326,11 @@ class ghash_set
 
     entry &E(size_t index)
     {
-
-        GASSERT(index <= pTable->SizeMask);
-        return *(((entry *)(pTable + 1)) + index);
+        return pTable->at(index);
     }
     const entry &E(size_t index) const
     {
-        GASSERT(index <= pTable->SizeMask);
-        return *(((entry *)(pTable + 1)) + index);
+        return pTable->at(index);
     }
 
     void set_raw_capacity(size_t newSize)
@@ -1381,6 +1389,13 @@ class ghash_set
     {
         size_t EntryCount;
         size_t SizeMask;
+
+        entry &at(size_t index)
+        {
+            GASSERT(index <= SizeMask);
+            // The entry array immediately follows the table header.
+            return reinterpret_cast<entry *>(this + 1)[index];
+        }
     };
     table *pTable;
 };
