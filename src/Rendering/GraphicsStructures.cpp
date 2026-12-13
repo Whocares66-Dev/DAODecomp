@@ -618,6 +618,14 @@ static inline int CapsuleTubeIndex(int rings, int segment)
     return (g_primitiveSegments * rings + segment) * 6;
 }
 
+static inline float PackedWhite()
+{
+    const D3DCOLOR white = D3DCOLOR_ARGB(255, 255, 255, 255);
+    float packedWhite;
+    memcpy(&packedWhite, &white, sizeof(packedWhite));
+    return packedWhite;
+}
+
 // FUNCTION: 0x00557B50
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
 {
@@ -690,7 +698,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         }
     }
     float *packed = new float[vertexCount * 4];
-    const float packedWhite = PackedColor(D3DCOLOR_ARGB(255, 255, 255, 255));
+    const float packedWhite = PackedWhite();
 
     for (int n = 0; n < vertexCount; ++n)
     {
