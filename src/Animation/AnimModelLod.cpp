@@ -11,8 +11,6 @@
 
 extern const unsigned int DAT_00AF0468;
 
-template __declspec(noinline) bool std::vector<Resources>::empty() const;
-
 extern ECBase::ECString g_emptyString;
 
 // FUNCTION: 0x00A6CB00
@@ -159,7 +157,7 @@ void AnimModelLod::Entry::RequestResources()
             }
         }
     }
-    resourcesReady = resources.empty();
+    resourcesReady = resources.IsEmpty();
 }
 
 // FUNCTION: 0x00A6D960

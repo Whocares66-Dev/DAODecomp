@@ -17,8 +17,7 @@
 template __declspec(noinline) void Map<int, Console::ConsoleString *>::Tree::_Mybase::_Erase(
     Map<int, Console::ConsoleString *>::Tree::_Nodeptr);
 
-// Update calls both empty() instantiations out of line.
-template __declspec(noinline) bool std::vector<Console::ConsoleString *>::empty() const;
+// Console::Update calls the ECString specialization emitted by GuiFSCommand (0x0051D2C0).
 extern template bool std::vector<ECBase::ECString>::empty() const;
 
 static inline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int pos)
@@ -393,7 +392,7 @@ void Console::Console::RemoveMessage(int id)
 // FUNCTION: 0x00841CC0
 void Console::Console::DrawStrings()
 {
-    if (treeA.entries.size() == 0 && treeB.entries.size() == 0 && messages.empty() && isOpen == 0)
+    if (treeA.entries.size() == 0 && treeB.entries.size() == 0 && messages.IsEmpty() && isOpen == 0)
     {
         return;
     }
@@ -687,7 +686,7 @@ void Console::Console::Update()
     {
         if (queuedLines.empty() && treeA.entries.size() == 0 && treeB.entries.size() == 0)
         {
-            if (messages.empty() && isOpen == 0)
+            if (messages.IsEmpty() && isOpen == 0)
                 return;
         }
         PrintQueuedLines();

@@ -10,7 +10,6 @@
 #include "ECBase/ECDynArray.h"
 
 #undef FindResource
-template __declspec(noinline) bool std::vector<Renderer::FrameBufferEffect *>::empty() const;
 
 // From src/App/0x0064C3F0_ScreenFade_ScreenFade.cpp
 // FUNCTION: 0x0064C3F0
@@ -187,7 +186,7 @@ void ScreenFade::CreateEffects()
     {
         ECBase::ECDynArray<Renderer::FrameBufferEffect *> effects(0);
         Renderer::LoadFrameBufferEffects(L"da_colorfade", &effects);
-        if (!effects.empty())
+        if (!effects.IsEmpty())
         {
             colorFadeEffect = effects[0];
             effects.RemoveAt(0);
@@ -224,7 +223,7 @@ void ScreenFade::CreateEffects()
     {
         ECBase::ECDynArray<Renderer::FrameBufferEffect *> blurEffects(0);
         Renderer::LoadFrameBufferEffects(L"da_blurdesaturate", &blurEffects);
-        if (!blurEffects.empty())
+        if (!blurEffects.IsEmpty())
         {
             blurEffect = blurEffects[0];
             blurEffects.RemoveAt(0);
