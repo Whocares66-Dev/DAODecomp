@@ -12,22 +12,22 @@ class FxArchive;
 class FxVec3
 {
   public:
-    __forceinline FxVec3()
+    FxVec3()
     {
     }
-    __forceinline FxVec3(float x, float y, float z) : x(x), y(y), z(z)
+    FxVec3(float x, float y, float z) : x(x), y(y), z(z)
     {
     }
 
-    __forceinline FxVec3 operator-(const FxVec3 &other) const
+    FxVec3 operator-(const FxVec3 &other) const
     {
         return FxVec3(x - other.x, y - other.y, z - other.z);
     }
-    __forceinline FxVec3 operator*(float factor) const
+    FxVec3 operator*(float factor) const
     {
         return FxVec3(x * factor, y * factor, z * factor);
     }
-    __forceinline FxVec3 &operator+=(const FxVec3 &other)
+    FxVec3 &operator+=(const FxVec3 &other)
     {
         x += other.x;
         y += other.y;

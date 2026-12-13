@@ -13,13 +13,13 @@ class FxArchive;
 
 // Real-number helpers of the inline quaternion code (inlined into FacialAnimationPlayer::ApplyPose 0x0084F550:
 // the squares are rounded to float one by one and the unit test compares against the double 1.0).
-__forceinline float FxSquare(float value)
+inline float FxSquare(float value)
 {
     float squared = (float)(value * value);
     return squared;
 }
 
-__forceinline bool FxRealEquality(float a, double b)
+inline bool FxRealEquality(float a, double b)
 {
     float diff = (float)(a - b);
     return diff < FLT_EPSILON && diff > -FLT_EPSILON;
@@ -28,15 +28,15 @@ __forceinline bool FxRealEquality(float a, double b)
 class FxQuat
 {
   public:
-    __forceinline FxQuat() : w(1.0f), x(0.0f), y(0.0f), z(0.0f)
+    FxQuat() : w(1.0f), x(0.0f), y(0.0f), z(0.0f)
     {
     }
-    __forceinline FxQuat(float w, float x, float y, float z) : w(w), x(x), y(y), z(z)
+    FxQuat(float w, float x, float y, float z) : w(w), x(x), y(y), z(z)
     {
     }
 
     // Conjugate; equals the inverse for a unit quaternion.
-    __forceinline FxQuat GetInverse() const
+    FxQuat GetInverse() const
     {
         return FxQuat(w, -x, -y, -z);
     }

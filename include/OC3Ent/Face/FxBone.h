@@ -42,10 +42,10 @@ class FxBone : public FxNamedObject
 
 template <> struct FxArrayStorage<FxBone> : public FxArrayFields<FxBone>
 {
-    __forceinline FxArrayStorage()
+    FxArrayStorage()
     {
     }
-    explicit __forceinline FxArrayStorage(unsigned length)
+    explicit FxArrayStorage(unsigned length)
     {
         if (length == 0)
             data = 0;
@@ -54,7 +54,7 @@ template <> struct FxArrayStorage<FxBone> : public FxArrayFields<FxBone>
         capacity = length;
         count = 0;
     }
-    explicit __forceinline FxArrayStorage(const FxArrayFields<FxBone> *source)
+    explicit FxArrayStorage(const FxArrayFields<FxBone> *source)
     {
         unsigned length = source->count;
         FxBone *buffer;
@@ -79,7 +79,7 @@ template <> struct FxArrayStorage<FxBone> : public FxArrayFields<FxBone>
     }
 };
 
-template <> __forceinline FxArray<FxBone>::FxArray(unsigned int length) : FxArrayStorage<FxBone>(length)
+template <> inline FxArray<FxBone>::FxArray(unsigned int length) : FxArrayStorage<FxBone>(length)
 {
 }
 
