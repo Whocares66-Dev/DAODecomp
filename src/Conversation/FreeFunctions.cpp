@@ -105,8 +105,7 @@ void __cdecl CutsceneShake_MakeOctaveNoise(unsigned int seed, float frequency, b
 
 // FUNCTION: 0x00A3C530
 void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float frequency, int noiseType,
-                             bool correlated, float roughness, float rampIn, float rampOut, float **table,
-                             unsigned int *count)
+                             bool correlated, float roughness, float rampIn, float rampOut, float **table, int *count)
 {
     float duration = stop - start;
     int n = 1 - static_cast<int>(duration / -0.01f);

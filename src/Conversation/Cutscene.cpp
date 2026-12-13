@@ -1580,10 +1580,9 @@ AnimBase *EC::Cutscene::Actor::GetEntity()
 }
 
 // FUNCTION: 0x007CF450
-void EC::Cutscene::Actor::SetModelPlace(Math::Vector4f *arg, unsigned char storeBase)
+void EC::Cutscene::Actor::SetModelPlace(Math::Vector4f *pos, unsigned char storeBase)
 {
     Math::Vector4f v;
-    Math::Vector4f *__restrict pos = arg;
     float emitterHeight = 0.0f;
     CClientExoApp *app = g_clientExoApp;
     CutscenePlayer *pl = player;
@@ -4936,10 +4935,10 @@ EC::Cutscene::Actor::ActionShake::ActionShake(Gff4::StructReader *reader, EC::Cu
         unsigned int n = curves.size();
         if (i >= n)
             break;
-        unsigned int count;
+        int count;
         CutsceneShake_MakeNoise(start, stop, noiseSeed, noiseFrequency, noiseType, noiseCorrelated, noiseRoughness,
                                 rampIn, rampOut, CurveTable(i), &count);
-        for (int j = 0; j < static_cast<int>(count); ++j)
+        for (int j = 0; j < count; ++j)
         {
             float *p = *CurveTable(i) + j;
             *p = EvalCurve(i, j * 0.01f) * *p;
