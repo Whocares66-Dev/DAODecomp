@@ -110,6 +110,11 @@ void GASObject::GetPointProperties(GASEnvironment *env, GASPoint &point)
     point.SetPoint(coord[GFxPoint_X].ToNumber(env), coord[GFxPoint_Y].ToNumber(env));
 }
 
+static inline GASPointObject *PointReceiver(const GASFnCall &fn)
+{
+    return static_cast<GASPointObject *>(fn.ThisPtr);
+}
+
 // FUNCTION: 0x009C6BC0
 void GASPointProto::equals(const GASFnCall &fn)
 {
@@ -120,7 +125,7 @@ void GASPointProto::equals(const GASFnCall &fn)
         if (other && other->GetObjectType() == Object_Point)
         {
             CHECK_THIS_PTR(fn, Point, "Point");
-            GASPointObject *point = static_cast<GASPointObject *>(fn.ThisPtr);
+            GASPointObject *point = PointReceiver(fn);
             GASPoint rhs, lhs;
             point->GetPointProperties(fn.Env, lhs);
             GFxObject_GetPointProperties(fn.Env, other, rhs);
@@ -134,7 +139,7 @@ void GASPointProto::equals(const GASFnCall &fn)
 void GASPointProto::offset(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Point, "Point");
-    GASPointObject *point = static_cast<GASPointObject *>(fn.ThisPtr);
+    GASPointObject *point = PointReceiver(fn);
     GASValue x, y;
     if (fn.NArgs > 0)
     {
@@ -153,7 +158,7 @@ void GASPointProto::offset(const GASFnCall &fn)
 void GASPointProto::toString(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Point, "Point");
-    GASPointObject *point = static_cast<GASPointObject *>(fn.ThisPtr);
+    GASPointObject *point = PointReceiver(fn);
     if (point)
     {
         GASValue values[GFxPoint_NumProperties];
@@ -187,7 +192,7 @@ bool GASPointObject::GetMember(GASEnvironment *penv, const GASString &name, GASV
 void GASPointProto::normalize(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Point, "Point");
-    GASPointObject *point = static_cast<GASPointObject *>(fn.ThisPtr);
+    GASPointObject *point = PointReceiver(fn);
     if (fn.NArgs > 0)
     {
         GASValue length(fn.Arg(0));
@@ -215,44 +220,29 @@ GASPointObject::GASPointObject(GASEnvironment *penv) : GASObject()
 // FUNCTION: 0x009C70D0
 void GASPointProto::add(const GASFnCall &fn)
 {
-    GASPointObject *result = new GASPointObject(fn.Env);
-    if (fn.NArgs > 0)
+    GPtr<GASPointObject> result(new GASPointObject(fn.Env), GPtr<GASPointObject>::Adopt);
+    GASObject *other = fn.NArgs > 0 ? fn.Arg(0).ToObject(fn.Env) : 0;
+    if (other)
     {
-        GASObject *other = fn.Arg(0).ToObject(fn.Env);
-        if (other)
-        {
-            if (!fn.CheckThisPtr(Object_Point))
-            {
-                fn.ThisPtrError("Point", NULL, 0);
-                if (result)
-                    result->Release();
-            }
-            else
-            {
-                GASPointObject *point = static_cast<GASPointObject *>(fn.ThisPtr);
-                GASPoint lhs, rhs;
-                point->GetPointProperties(fn.Env, lhs);
-                GFxObject_GetPointProperties(fn.Env, other, rhs);
-                lhs.x += rhs.x;
-                lhs.y += rhs.y;
-                result->SetProperties(fn.Env, lhs);
-                goto setResult;
-            }
-            return;
-        }
+        CHECK_THIS_PTR(fn, Point, "Point");
+        GASPointObject *point = PointReceiver(fn);
+        GASPoint lhs, rhs;
+        point->GetPointProperties(fn.Env, lhs);
+        GFxObject_GetPointProperties(fn.Env, other, rhs);
+        lhs.x += rhs.x;
+        lhs.y += rhs.y;
+        result->SetProperties(fn.Env, lhs);
     }
-    result->SetProperties(fn.Env->GetSC(), GFxPoint_NanParams);
-setResult:
+    else
+        result->SetProperties(fn.Env->GetSC(), GFxPoint_NanParams);
     fn.Result->SetAsObject(result);
-    if (result)
-        result->Release();
 }
 
 // FUNCTION: 0x009C7200
 void GASPointProto::clone(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Point, "Point");
-    GASPointObject *point = static_cast<GASPointObject *>(fn.ThisPtr);
+    GASPointObject *point = PointReceiver(fn);
     GPtr<GASPointObject> result(new GASPointObject(fn.Env), GPtr<GASPointObject>::Adopt);
     GASValue values[GFxPoint_NumProperties];
     GASStringContext *context = fn.Env->GetSC();
@@ -264,43 +254,28 @@ void GASPointProto::clone(const GASFnCall &fn)
 // FUNCTION: 0x009C72D0
 void GASPointProto::subtract(const GASFnCall &fn)
 {
-    GASPointObject *result = new GASPointObject(fn.Env);
-    if (fn.NArgs > 0)
+    GPtr<GASPointObject> result(new GASPointObject(fn.Env), GPtr<GASPointObject>::Adopt);
+    GASObject *other = fn.NArgs > 0 ? fn.Arg(0).ToObject(fn.Env) : 0;
+    if (other)
     {
-        GASObject *other = fn.Arg(0).ToObject(fn.Env);
-        if (other)
-        {
-            if (!fn.CheckThisPtr(Object_Point))
-            {
-                fn.ThisPtrError("Point", NULL, 0);
-                if (result)
-                    result->Release();
-            }
-            else
-            {
-                GASPointObject *point = static_cast<GASPointObject *>(fn.ThisPtr);
-                GASPoint lhs, rhs;
-                point->GetPointProperties(fn.Env, lhs);
-                GFxObject_GetPointProperties(fn.Env, other, rhs);
-                lhs.x = (-rhs.x) + lhs.x;
-                lhs.y = (-rhs.y) + lhs.y;
-                result->SetProperties(fn.Env, lhs);
-                goto setResult;
-            }
-            return;
-        }
+        CHECK_THIS_PTR(fn, Point, "Point");
+        GASPointObject *point = PointReceiver(fn);
+        GASPoint lhs, rhs;
+        point->GetPointProperties(fn.Env, lhs);
+        GFxObject_GetPointProperties(fn.Env, other, rhs);
+        lhs.x = (-rhs.x) + lhs.x;
+        lhs.y = (-rhs.y) + lhs.y;
+        result->SetProperties(fn.Env, lhs);
     }
-    result->SetProperties(fn.Env->GetSC(), GFxPoint_NanParams);
-setResult:
+    else
+        result->SetProperties(fn.Env->GetSC(), GFxPoint_NanParams);
     fn.Result->SetAsObject(result);
-    if (result)
-        result->Release();
 }
 
 // FUNCTION: 0x009C7400
 void GASPointCtorFunction::interpolate(const GASFnCall &fn)
 {
-    GASPointObject *result = new GASPointObject(fn.Env);
+    GPtr<GASPointObject> result(new GASPointObject(fn.Env), GPtr<GASPointObject>::Adopt);
     bool success = false;
     if (fn.NArgs > 2)
     {
@@ -322,14 +297,12 @@ void GASPointCtorFunction::interpolate(const GASFnCall &fn)
     if (!success)
         result->SetProperties(fn.Env->GetSC(), GFxPoint_NanParams);
     fn.Result->SetAsObject(result);
-    if (result)
-        result->Release();
 }
 
 // FUNCTION: 0x009C7550
 void GASPointCtorFunction::polar(const GASFnCall &fn)
 {
-    GASPointObject *result = new GASPointObject(fn.Env);
+    GPtr<GASPointObject> result(new GASPointObject(fn.Env), GPtr<GASPointObject>::Adopt);
     if (fn.NArgs > 1)
     {
         GASValue radiusValue(fn.Arg(0));
@@ -346,8 +319,6 @@ void GASPointCtorFunction::polar(const GASFnCall &fn)
         result->SetProperties(fn.Env->GetSC(), GFxPoint_NanParams);
     }
     fn.Result->SetAsObject(result);
-    if (result)
-        result->Release();
 }
 
 // FUNCTION: 0x009C7660 GASPointProto::GlobalCtor
@@ -355,7 +326,7 @@ void GASPointProto::GlobalCtor(const GASFnCall &call)
 {
     GPtr<GASPointObject> point;
     if (call.ThisPtr && call.ThisPtr->GetObjectType() == GASObject::Object_Point && !call.ThisPtr->IsBuiltinPrototype())
-        point = static_cast<GASPointObject *>(call.ThisPtr);
+        point = PointReceiver(call);
     else
         point.AdoptPtr(new GASPointObject(call.Env));
     call.Result->SetAsObject(point.GetPtr());
