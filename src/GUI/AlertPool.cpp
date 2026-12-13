@@ -8,6 +8,7 @@
 #include "CCCreature.h"
 #include "CClientExoApp.h"
 #include "CRules.h"
+#include "Game/ScriptConstants.h"
 #include "GuiAbilityRecords.h"
 #include "Journal.h"
 #include "LocString.h"
@@ -52,12 +53,11 @@ Alert::Alert()
 // FUNCTION: 0x00628500
 int Notifications::FindByType(int type)
 {
-    unsigned int i = 0;
-    while (i < alerts.GetValueAddress()->size())
+    const unsigned int alertType = type;
+    for (unsigned int i = 0; i < alerts.GetValueAddress()->size(); ++i)
     {
-        if ((*alerts.GetValueAddress())[i]->type.Get() == static_cast<unsigned int>(type))
+        if ((*alerts.GetValueAddress())[i]->type.Get() == alertType)
             return i;
-        ++i;
     }
     return -1;
 }
@@ -210,7 +210,7 @@ Notifications::Notifications()
 // FUNCTION: 0x00629620
 void Notifications::AddItemsReceived()
 {
-    if (g_clientExoApp->GetGameMode() == 9)
+    if (g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING)
         return;
     if (FindByType(3) != -1)
         return;
@@ -225,7 +225,7 @@ void Notifications::AddItemsReceived()
 // FUNCTION: 0x00629690
 void Notifications::AddMoney(int amount)
 {
-    if (g_clientExoApp->GetGameMode() == 9)
+    if (g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING)
         return;
     Alert *a;
     int idx = FindByType(5);
@@ -308,11 +308,12 @@ void Notifications::AddApprovalChange(int follower, int amount)
     {
         return;
     }
+    const unsigned int followerId = follower;
     int index = -1;
     for (unsigned int i = 0; i < alerts.GetValueAddress()->size(); ++i)
     {
         if ((*alerts.GetValueAddress())[i]->type.Get() == 8 &&
-            (*alerts.GetValueAddress())[i]->objectId.Get() == static_cast<unsigned int>(follower))
+            (*alerts.GetValueAddress())[i]->objectId.Get() == followerId)
         {
             index = i;
             break;
@@ -323,7 +324,7 @@ void Notifications::AddApprovalChange(int follower, int amount)
         Alert *alert = pool.AcquireAndInit();
         alert->type.Set(8);
         alert->integerArg.Set(amount);
-        alert->objectId.Set(follower);
+        alert->objectId.Set(followerId);
         alerts.GetValueAddressForChange()->push_back(alert);
         alerts.NotifyObservers();
     }
@@ -360,7 +361,7 @@ void Notifications::AddApprovalChange(int follower, int amount)
 // FUNCTION: 0x00629AB0
 void Notifications::AddOfferAlert()
 {
-    if (g_clientExoApp->GetGameMode() == 9)
+    if (g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING)
         return;
     if (FindByType(9) != -1)
         return;
@@ -375,7 +376,7 @@ void Notifications::AddOfferAlert()
 // FUNCTION: 0x00629B20
 void Notifications::AddConnectionLostAlert()
 {
-    if (g_clientExoApp->GetGameMode() == 9)
+    if (g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING)
         return;
     if (FindByType(12) != -1)
         return;
@@ -411,7 +412,7 @@ Alert *Notifications::GetOrCreateByType(int type)
 // FUNCTION: 0x00629C20
 void Notifications::AddScreenshotAlert(ECBase::ECString *text, ECBase::ECString *icon, bool wasUber)
 {
-    if (g_clientExoApp->GetGameMode() != 9)
+    if (g_clientExoApp->GetGameMode() != ScriptConst::GM_LOADING)
     {
         Alert *s = GetOrCreateByType(0);
         if (s != 0)
@@ -427,7 +428,7 @@ void Notifications::AddScreenshotAlert(ECBase::ECString *text, ECBase::ECString 
 // FUNCTION: 0x00629CA0
 void Notifications::AddJournalAlert(ECBase::ECString *plot, ECBase::ECString *text, bool flag, bool wasUber)
 {
-    if (g_clientExoApp->GetGameMode() != 9)
+    if (g_clientExoApp->GetGameMode() != ScriptConst::GM_LOADING)
     {
         Alert *a = GetOrCreateByType(1);
         if (a != 0)
@@ -442,7 +443,7 @@ void Notifications::AddJournalAlert(ECBase::ECString *plot, ECBase::ECString *te
 // FUNCTION: 0x00629D00
 void Notifications::AddCodexAlert(ECBase::ECString *entry, bool wasUber)
 {
-    if (g_clientExoApp->GetGameMode() != 9)
+    if (g_clientExoApp->GetGameMode() != ScriptConst::GM_LOADING)
     {
         Alert *a = GetOrCreateByType(2);
         if (a != 0)
@@ -494,7 +495,7 @@ void Notifications::HideUberAlert()
                 AddCodexAlert(a->questResRef.GetValueAddress(), true);
                 break;
             case 7:
-                AddAbilityAlert(a->objectId.Get(), static_cast<unsigned int>(a->integerArg.Get()), true);
+                AddAbilityAlert(a->objectId.Get(), a->integerArg.Get(), true);
                 break;
             }
             delete a;
