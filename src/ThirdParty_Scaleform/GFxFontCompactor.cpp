@@ -234,22 +234,19 @@ bool GFxFontCompactor::glyphsEqual(UInt pos1, const GFxFontCompactor *p2, UInt p
     return true;
 }
 
+static inline void StoreFontMetric(GFxPathDataEncoder<GFxFontCompactor::ContainerType> &encoder, UInt pos, int value)
+{
+    (*encoder.Data)[pos] = UByte(value);
+    (*encoder.Data)[pos + 1] = UByte(value >> 8);
+}
+
 // Writes three 16-bit font metric values into paged storage at FontStartPos.
 // FUNCTION: 0x009D82D0
 void GFxFontCompactor::SetFontMetrics(int ascent, int descent, int leading)
 {
-    UInt pos = FontStartPos + 4;
-    (*Encoder.Data)[pos] = UByte(ascent);
-    ++pos;
-    (*Encoder.Data)[pos] = UByte(ascent >> 8);
-    pos = FontStartPos + 6;
-    (*Encoder.Data)[pos] = UByte(descent);
-    ++pos;
-    (*Encoder.Data)[pos] = UByte(descent >> 8);
-    pos = FontStartPos + 8;
-    (*Encoder.Data)[pos] = UByte(leading);
-    ++pos;
-    (*Encoder.Data)[pos] = UByte(leading >> 8);
+    StoreFontMetric(Encoder, FontStartPos + 4, ascent);
+    StoreFontMetric(Encoder, FontStartPos + 6, descent);
+    StoreFontMetric(Encoder, FontStartPos + 8, leading);
 }
 
 // Hashes two bytes in reverse order and inserts into the U16 hash table.
