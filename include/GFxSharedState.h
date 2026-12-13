@@ -269,9 +269,7 @@ class GFxSharedState : public GFxFileConstants
     template <class T> GPtr<T> GetTypedState(GFxState::StateType type) const
     {
         // GetStateAddRef transfers one reference when the state is present.
-        GPtr<T> result;
-        result.GetRawRef() = static_cast<T *>(GetStateAddRef(type));
-        return result;
+        return GPtr<T>(static_cast<T *>(GetStateAddRef(type)), GPtr<T>::Adopt);
     }
 };
 

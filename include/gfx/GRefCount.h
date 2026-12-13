@@ -110,6 +110,13 @@ template <class C> class GPtr
     GINLINE GPtr() : pObject(0)
     {
     }
+    enum AdoptRef
+    {
+        Adopt
+    };
+    GINLINE GPtr(C *pobj, AdoptRef) : pObject(pobj)
+    {
+    }
     GINLINE GPtr(C &robj)
     {
         pObject = &robj;
