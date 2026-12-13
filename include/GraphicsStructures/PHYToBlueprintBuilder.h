@@ -22,6 +22,8 @@
 
 namespace Physics
 {
+class CapsuleShapePrototype;
+class MeshShapePrototype;
 class ShapePrototype;
 } // namespace Physics
 namespace GraphicsStructures
@@ -133,6 +135,15 @@ class PHYToBlueprintBuilder : public PHYBuilder
     int jointType;
 
   private:
+    // The loader selects the prototype type before calling its setters. Each setter checks the active pointer.
+    inline Physics::D6JointPrototype &GetD6Joint();
+    inline Physics::DistanceJointPrototype &GetDistanceJoint();
+    inline Physics::PulleyJointPrototype &GetPulleyJoint();
+    inline Physics::RevoluteJointPrototype &GetRevoluteJoint();
+    inline Physics::SphericalJointPrototype &GetSphericalJoint();
+    inline Physics::CapsuleShapePrototype &GetCapsuleShape();
+    inline Physics::MeshShapePrototype &GetMeshShape();
+
     void CopyJointLimitSoftDesc(Physics::D6JointPrototype::SoftLimit &dest, const Math::Vector4f &src);
     void CopyJointSpringDesc(Vector3 &dest, const Math::Vector4f &src);
     void CopyJointSpringDesc(Physics::RevoluteJointPrototype::Limit &dest, const Vector3f &src);
