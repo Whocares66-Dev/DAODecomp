@@ -71,12 +71,10 @@ void GASExternalInterfaceCtorFunction::Call(const GASFnCall &fn)
             methodName = fn.Arg(0).ToString(fn.Env);
             nArgs = fn.NArgs - 1;
         }
-        UInt32 argStorage[sizeof(GFxValue) * 10 / sizeof(UInt32)];
-        GFxValue *pargArray;
-        if (nArgs > 10)
-            pargArray = (GFxValue *)GALLOC(sizeof(GFxValue) * nArgs);
-        else
-            pargArray = (GFxValue *)argStorage;
+        const UInt maxStackArgs = 10;
+        UInt64 argStorage[sizeof(GFxValue) * maxStackArgs / sizeof(UInt64)];
+        GFxValue *pargArray =
+            static_cast<GFxValue *>(nArgs > maxStackArgs ? GALLOC(sizeof(GFxValue) * nArgs) : argStorage);
         proot->pRetValHolder->ResetPos();
         for (UInt i = 0; i < nArgs; ++i)
         {
@@ -87,12 +85,13 @@ void GASExternalInterfaceCtorFunction::Call(const GASFnCall &fn)
         proot->ExternalIntfRetVal.SetUndefined();
         proot->pExtIntfHandler->Callback(proot, methodName.IsEmpty() ? NULL : methodName.ToCStr(), pargArray, nArgs);
         *fn.Result = proot->ExternalIntfRetVal;
-        if (nArgs > sizeof(argStorage) / sizeof(argStorage[0]))
+        // The executable frees the buffer only above 40 arguments, counting its 32-bit words.
+        if (nArgs > sizeof(argStorage) / sizeof(UInt32))
             GFREE(pargArray);
     }
     else
     {
-        const_cast<GASFnCall &>(fn).LogScriptWarning("Warning: ExternalInterface.call - handler is not installed.\n");
+        fn.LogScriptWarning("Warning: ExternalInterface.call - handler is not installed.\n");
         fn.Result->SetUndefined();
     }
 }
