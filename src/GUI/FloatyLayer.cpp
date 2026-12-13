@@ -540,6 +540,11 @@ unsigned int FloatyLayer::AddFloaty(CCObject *owner, int kind)
     return 0;
 }
 
+static inline unsigned int &MessageCount(Map<unsigned int, unsigned int> &counts, CGameObject *target)
+{
+    return counts.entries[target->CGameObject_data.Get()];
+}
+
 // FUNCTION: 0x0063E5B0
 void FloatyLayer::Update()
 {
@@ -568,7 +573,7 @@ void FloatyLayer::Update()
             if (f->IsKind(2))
             {
                 CGameObject *obj = f->targetObject;
-                messageCounts.entries[obj->CGameObject_data.Get()]++;
+                MessageCount(messageCounts, obj)++;
             }
         }
 
@@ -589,7 +594,7 @@ void FloatyLayer::Update()
                     if (f->IsKind(2))
                     {
                         CGameObject *obj = f->targetObject;
-                        messageCounts.entries[obj->CGameObject_data.Get()]--;
+                        MessageCount(messageCounts, obj)--;
                     }
                     RemoveFloaty(id);
                 }
@@ -599,7 +604,7 @@ void FloatyLayer::Update()
                     if (f->IsKind(2))
                     {
                         CGameObject *obj = f->targetObject;
-                        offset = messageCounts.entries[obj->CGameObject_data.Get()];
+                        offset = MessageCount(messageCounts, obj);
                     }
                     if (f->stagePositionChanged || offset != f->lastStackOffset)
                     {
@@ -618,7 +623,7 @@ void FloatyLayer::Update()
                     if (f->IsKind(2))
                     {
                         CGameObject *obj = f->targetObject;
-                        messageCounts.entries[obj->CGameObject_data.Get()]--;
+                        MessageCount(messageCounts, obj)--;
                     }
                 }
             }
