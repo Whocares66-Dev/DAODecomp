@@ -54,7 +54,7 @@ void CameraControllerBase::AddWheelZoomIn()
     int code = 0x17;
     if (!Input::Get()->IsDown(&code))
     {
-        wheelNotches++;
+        ++wheelNotches;
     }
 }
 
@@ -64,7 +64,7 @@ void CameraControllerBase::AddWheelZoomOut()
     int key = 0x17;
     if (!Input::Get()->IsDown(&key))
     {
-        wheelNotches = wheelNotches - 1;
+        --wheelNotches;
     }
 }
 
@@ -89,8 +89,7 @@ void CameraControllerBase::ApplyZoomDelta(float delta)
 // FUNCTION: 0x007EDC10
 Math::Vector4f *CameraControllerBase::GetOrbitOffset(Math::Vector4f *out)
 {
-    CameraRig *r = rig;
-    Vector3::FromSpherical(out, farRadius, r->measuredYaw, r->measuredPitch);
+    Vector3::FromSpherical(out, farRadius, rig->measuredYaw, rig->measuredPitch);
     return out;
 }
 
@@ -107,7 +106,7 @@ Math::Vector4f *CameraControllerBase::GetPivotOffset(Math::Vector4f *out)
 void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, float dt, unsigned int *horizontal,
                                      int *vertical, char *directional)
 {
-    static const double s_orbitMouseScale = 0.03999999910593033;
+    static const double s_orbitMouseScale = 0.04f;
     static const double s_minOrbitRate = -20.0;
 
     if (horizontal && vertical)
@@ -138,7 +137,7 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
         bool activate = true;
         float threshold = g_ClientOptions->debugOptions.delayCameraLookTime.Get();
         int useTime = threshold > 0.0f;
-        int distance = (int)g_ClientOptions->debugOptions.delayCameraLookOffset.Get();
+        int distance = static_cast<int>(g_ClientOptions->debugOptions.delayCameraLookOffset.Get());
         int useDistance = distance > 0;
         bool instant = pan || InputIsDown(6);
         if ((useTime || useDistance) && !instant)
@@ -206,26 +205,26 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
     }
     else
     {
-        float factor = (float)(0.05000000074505806 / dt);
-        float sx = (float)(g_ClientOptions->mouseSensitivity.Get() * s_orbitMouseScale);
-        float sy = (float)(g_ClientOptions->mouseSensitivity.Get() * s_orbitMouseScale);
-        *yaw = (float)CLAMP(dx * sx * factor, s_minOrbitRate, 20.0);
+        float factor = 0.05f / dt;
+        float sx = g_ClientOptions->mouseSensitivity.Get() * s_orbitMouseScale;
+        float sy = g_ClientOptions->mouseSensitivity.Get() * s_orbitMouseScale;
+        *yaw = CLAMP(dx * sx * factor, s_minOrbitRate, 20.0f);
         if (dy)
         {
-            float y = (float)CLAMP(dy * sy * factor, s_minOrbitRate, 20.0);
+            float y = CLAMP(dy * sy * factor, s_minOrbitRate, 20.0f);
             if (!IsTacticalView())
                 *pitch = y;
             else
-                *zoom = (float)(y * -1.0);
+                *zoom = y * -1.0f;
         }
         else
         {
             if (InputIsDown(23))
-                *zoom = (float)(g_ClientOptions->mouseZoomSensitivity.Get() * dt * 5.0);
+                *zoom = g_ClientOptions->mouseZoomSensitivity.Get() * dt * kCameraKeyZoomSpeed;
             else if (InputIsDown(24))
-                *zoom = (float)(-dt * g_ClientOptions->mouseZoomSensitivity.Get() * 5.0);
+                *zoom = -dt * g_ClientOptions->mouseZoomSensitivity.Get() * kCameraKeyZoomSpeed;
             else
-                *zoom = (float)wheelNotches;
+                *zoom = wheelNotches;
         }
         if (dx || dy || *zoom != 0.0f)
             lastInputAnalog = 0;
@@ -233,13 +232,13 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
         {
             if (lookLatched != 1 && InputIsDown(26))
             {
-                keyTurnRate = (float)(keyTurnRate - dt * 3.0);
-                *yaw = keyTurnRate = CLAMP(keyTurnRate, -1.0f, -0.1f);
+                keyTurnRate = keyTurnRate - dt * kCameraKeyTurnAccel;
+                *yaw = keyTurnRate = CLAMP(keyTurnRate, -kCameraKeyTurnMax, -kCameraKeyTurnMin);
             }
             else if (lookLatched != 1 && InputIsDown(27))
             {
-                keyTurnRate = (float)(dt * 3.0 + keyTurnRate);
-                *yaw = keyTurnRate = CLAMP(keyTurnRate, kCameraKeyTurnMin, 1.0f);
+                keyTurnRate = dt * kCameraKeyTurnAccel + keyTurnRate;
+                *yaw = keyTurnRate = CLAMP(keyTurnRate, kCameraKeyTurnMin, kCameraKeyTurnMax);
             }
             else
                 keyTurnRate = 0.0f;
@@ -253,17 +252,17 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
         cameraRig->trailing = 0;
     }
     if (g_ClientOptions->invertXAxis.Get())
-        *yaw = (float)(*yaw * -1.0);
+        *yaw *= -1.0f;
     if (g_ClientOptions->invertYAxis.Get())
-        *pitch = (float)(*pitch * -1.0);
+        *pitch *= -1.0f;
     if (InputIsDown(9))
     {
-        *pitch = (float)(*pitch + 0.4000000059604645);
+        *pitch = *pitch + 0.4f;
         lastInputAnalog = 0;
     }
     else if (InputIsDown(10))
     {
-        *pitch = (float)(*pitch - 0.4000000059604645);
+        *pitch = *pitch - 0.4f;
         lastInputAnalog = 0;
     }
 
@@ -296,55 +295,28 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
     }
 }
 
-#undef CLAMP
-#undef DAO_MIN
-#undef DAO_MAX
-
 // FUNCTION: 0x007EE680
-void CameraControllerBase::OnZoomChanged(float param_1)
+void CameraControllerBase::OnZoomChanged(float delta)
 {
-    float fVar1;
-    CCModule *pCVar2;
-
-    if (zoomSetting > zoomLeast)
-    {
-        fVar1 = zoomSetting;
-    }
-    else
-    {
-        fVar1 = zoomLeast;
-    }
-    if (fVar1 < zoomMost)
-    {
-        if (zoomSetting > zoomLeast)
-        {
-            fVar1 = zoomSetting;
-        }
-        else
-        {
-            fVar1 = zoomLeast;
-        }
-    }
-    else
-    {
-        fVar1 = zoomMost;
-    }
-    zoomSetting = fVar1;
+    zoomSetting = CLAMP(zoomSetting, zoomLeast, zoomMost);
     field_0x28 = 0.0f;
-    if (((zoomMost == fVar1) || (param_1 > 0.0f)) && (pCVar2 = g_clientExoApp->GetModule(), pCVar2 != 0) &&
-        (pCVar2 = g_clientExoApp->GetModule(), pCVar2->tutorialControl != 0))
+    if ((zoomMost == zoomSetting || delta > 0.0f) && g_clientExoApp->GetModule() &&
+        g_clientExoApp->GetModule()->tutorialControl)
     {
-        pCVar2 = g_clientExoApp->GetModule();
-        pCVar2->tutorialControl->SendEvent(0x429, 0);
+        CCModule *module = g_clientExoApp->GetModule();
+        module->tutorialControl->SendEvent(0x429, 0);
     }
     blocked = 0;
 }
 
+#undef CLAMP
+#undef DAO_MIN
+#undef DAO_MAX
+
 // FUNCTION: 0x007EE750
 float CameraControllerBase::GetZoomRange()
 {
-    float a = (float)fabs((double)zoomLeast);
-    return a + (float)fabs((double)zoomMost);
+    return fabsf(zoomLeast) + fabsf(zoomMost);
 }
 
 // FUNCTION: 0x007EE770
@@ -354,7 +326,7 @@ float CameraControllerBase::NormalizeZoom(float zoom)
     float range = GetZoomRange();
     if (range > 0.0f)
     {
-        float a = (float)fabs((double)zoomLeast);
+        float a = fabsf(zoomLeast);
         zoom = a + zoom;
         result = zoom / range;
     }
@@ -407,17 +379,16 @@ void CameraControllerBase::TurnBehind(unsigned int id)
     CCCreature *creature = FindCreature(id);
     if (creature != 0)
     {
-        float yaw = Angle::Wrap((float)(Vector3::ToAngle(creature->orientation) + 270.0), 0.0f, 360.0f);
-        rig->SetYaw((float)(yaw * 0.017453279346227646));
+        float yaw = Angle::Wrap(Vector3::ToAngle(creature->orientation) + 270.0f, 0.0f, 360.0f);
+        rig->SetYaw(yaw * 0.017453279346227646f);
     }
 }
 
 // FUNCTION: 0x007EE8F0
 Math::Vector4f *CameraControllerBase::GetCameraPlace(Math::Vector4f *out)
 {
-    CCCreature *target;
     unsigned int id = targetId;
-    target = FindCreature(id);
+    CCCreature *target = FindCreature(id);
     if (!target)
     {
         out->x = 0.0f;
@@ -449,8 +420,8 @@ void CameraControllerBase::ResetBehind()
 }
 
 // FUNCTION: 0x007EE9B0
-CameraControllerBase::CameraControllerBase(CameraRig *param_1)
-    : farRadius(0.0f), lookLatchTime(0.0f), closeRadius(1.0f), rig(param_1), targetId(0xffffffff), field_0x28(0.0f),
+CameraControllerBase::CameraControllerBase(CameraRig *cameraRig)
+    : farRadius(0.0f), lookLatchTime(0.0f), closeRadius(1.0f), rig(cameraRig), targetId(0xffffffff), field_0x28(0.0f),
       lookLatched(0), targetHeight(0.0f), lookLatchSum(0), field30(0.0f), field24(0), resetPending(0), blocked(0),
       followedObjects(0)
 {
@@ -508,14 +479,13 @@ void CameraControllerBase::UpdateTargetHeight(float dt)
     }
     dt = speed * dt < distance ? speed * dt : distance;
     if (height < targetHeight)
-        dt = (float)(dt * -1.0);
+        dt *= -1.0f;
     targetHeight = dt + targetHeight;
 }
 
 // FUNCTION: 0x007EEB70
 void CameraControllerBase::Update(float dt)
 {
-    CameraControllerBase *self = this;
     if (resetPending != 0)
     {
         ResetBehind();
@@ -525,40 +495,39 @@ void CameraControllerBase::Update(float dt)
     Math::Vector4f place;
     float yaw, pitch, zoomIn;
     ReadInput(&yaw, &pitch, &zoomIn, dt, 0, 0, 0);
-    int hasInput = (yaw == 0.0f && pitch == 0.0f && zoomIn == 0.0f) ? 0 : 1;
-    self->hadInput = hasInput;
+    hadInput = yaw == 0.0f && pitch == 0.0f && zoomIn == 0.0f ? 0 : 1;
 
-    int lockMode = self->pitchLock;
-    if (self->pitchLock == 1)
+    int lockMode = pitchLock;
+    if (pitchLock == 1)
     {
         pitch = 0.0f;
     }
-    self->rig->orbitBlendMode = lockMode;
-    CameraRig *ratesRig = self->rig;
+    rig->orbitBlendMode = lockMode;
+    CameraRig *ratesRig = rig;
     ratesRig->yawRate = -yaw;
     ratesRig->pitchRate = -pitch;
-    if (self->scriptZoomTarget != -9999.0f)
+    if (scriptZoomTarget != -9999.0f)
     {
         if (dt != 65505.0)
         {
-            if (self->scriptZoomTarget > self->zoomSetting)
+            if (scriptZoomTarget > zoomSetting)
             {
-                float zoom = dt + self->zoomSetting;
-                self->zoomSetting = zoom;
-                if (self->zoomMost < zoom)
+                float zoom = dt + zoomSetting;
+                zoomSetting = zoom;
+                if (zoomMost < zoom)
                 {
-                    self->zoomSetting = self->zoomMost;
-                    self->scriptZoomTarget = -9999.0f;
+                    zoomSetting = zoomMost;
+                    scriptZoomTarget = -9999.0f;
                 }
             }
             else
             {
-                float zoom = self->zoomSetting - dt;
-                self->zoomSetting = zoom;
-                if (zoom < self->zoomLeast)
+                float zoom = zoomSetting - dt;
+                zoomSetting = zoom;
+                if (zoom < zoomLeast)
                 {
-                    self->zoomSetting = self->zoomLeast;
-                    self->scriptZoomTarget = -9999.0f;
+                    zoomSetting = zoomLeast;
+                    scriptZoomTarget = -9999.0f;
                 }
             }
         }
@@ -567,10 +536,10 @@ void CameraControllerBase::Update(float dt)
     {
         ApplyZoomDelta(zoomIn);
     }
-    self->rig->SetZoom(GetNormalizedZoom());
-    if (self->rig->IsPositionBlending())
+    rig->SetZoom(GetNormalizedZoom());
+    if (rig->IsPositionBlending())
     {
-        CameraRig *r = self->rig;
+        CameraRig *r = rig;
         const Math::Vector4f *p = GetCameraPlace(&place);
         r->SetPositionTarget(p);
     }
@@ -598,31 +567,31 @@ bool CameraControllerBase::IsCameraAboveRoofCutoff()
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool CameraControllerBase::IsPanDragging()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool CameraControllerBase::IsTacticalCamera()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool CameraControllerBase::IsTacticalView()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool CameraControllerBase::vf3C()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool CameraControllerBase::vf44()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)

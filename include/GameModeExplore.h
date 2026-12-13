@@ -76,26 +76,26 @@ class GameModeExplore : public GameMode
   public:
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     // Exe-proven static members of GameModeExplore
-    static int g_aimRing;                                      // 0x00C0679C
-    static bool g_aimRemake;                                   // 0x00C35E74
-    static bool s_dragSelecting;                               // 0x00C35E75
-    static bool s_dragBoxMoved;                                // 0x00C35E76
-    static bool s_movePressed;                                 // 0x00C35E77
-    static float s_postCutsceneInputFilterTimer;               // 0x00C35E78
-    static CursorTarget g_abilityTargeting;                    // 0x00C35F60
-    static SmartData::Attribute<unsigned int> s_guiTargetedPlayer; // 0x00C35FF0
-    static SmartData::Attribute<float> s_targetRadius;         // 0x00C36000
-    static Input::AxisPoint s_dragSelectStart;                      // 0x00C36010
-    static ECBase::ECDynArray<unsigned int> s_dragSelection;   // 0x00C36018
-    static SmartData::Attribute<int> s_crossHairPosX;          // 0x00C36028
-    static SmartData::Attribute<int> s_crossHairPosY;          // 0x00C36038
+    static int g_aimRing;                                                              // 0x00C0679C
+    static bool g_aimRemake;                                                           // 0x00C35E74
+    static bool s_dragSelecting;                                                       // 0x00C35E75
+    static bool s_dragBoxMoved;                                                        // 0x00C35E76
+    static bool s_movePressed;                                                         // 0x00C35E77
+    static float s_postCutsceneInputFilterTimer;                                       // 0x00C35E78
+    static CursorTarget g_abilityTargeting;                                            // 0x00C35F60
+    static SmartData::Attribute<unsigned int> s_guiTargetedPlayer;                     // 0x00C35FF0
+    static SmartData::Attribute<float> s_targetRadius;                                 // 0x00C36000
+    static Input::AxisPoint s_dragSelectStart;                                         // 0x00C36010
+    static ECBase::ECDynArray<unsigned int> s_dragSelection;                           // 0x00C36018
+    static SmartData::Attribute<int> s_crossHairPosX;                                  // 0x00C36028
+    static SmartData::Attribute<int> s_crossHairPosY;                                  // 0x00C36038
     static SmartData::Attribute<unsigned int, ObjectIDMemberLookup> s_pendingTargetId; // 0x00C36048
-    static SmartData::Attribute<float> s_cameraPositionX;      // 0x00C36058
-    static SmartData::Attribute<float> s_cameraPositionY;      // 0x00C36068
-    static SmartData::Attribute<float> s_cameraOrientationY;   // 0x00C36078
-    static SmartData::Attribute<float> s_cameraPivotPositionX; // 0x00C36088
-    static SmartData::Attribute<float> s_cameraPivotPositionY; // 0x00C36098
-    static bool s_steeringReset;                               // 0x00C371B8
+    static SmartData::Attribute<float> s_cameraPositionX;                              // 0x00C36058
+    static SmartData::Attribute<float> s_cameraPositionY;                              // 0x00C36068
+    static SmartData::Attribute<float> s_cameraOrientationY;                           // 0x00C36078
+    static SmartData::Attribute<float> s_cameraPivotPositionX;                         // 0x00C36088
+    static SmartData::Attribute<float> s_cameraPivotPositionY;                         // 0x00C36098
+    static bool s_steeringReset;                                                       // 0x00C371B8
 
     virtual void UpdateLookAtOffset();                      // new slot 30, 0x0070B7D0
     virtual int vf7C(int arg);                              // new slot 31, 0x00917480
@@ -120,56 +120,55 @@ class GameModeExplore : public GameMode
     virtual void UpdateInputContext();                      // override slot 29, 0x00710120
     bool AimObjectValid(unsigned int id, unsigned int arg); // 0x0070F090
     bool AimRecordValid(World::RaycastHit *record,
-                        unsigned char flags);     // 0x0070F030
-    int AimRingEffect(int param_1, char param_2); // 0x0070AB20
-    int AttackTarget(CCCreature *creature);       // address 70b980 (ret 4; upstream signature row
-                                                  // erroneously has 0 params __stdcall(void *this))
-    int AttackTargetById(int id);                 // 0x0070C970
-    void BeginDragSelect();                       // 0x0070BDB0
+                        unsigned char flags);      // 0x0070F030
+    int AimRingEffect(int shape, char outOfReach); // 0x0070AB20
+    int AttackTarget(CCCreature *creature);        // address 70b980 (ret 4; upstream signature row
+                                                   // erroneously has 0 params __stdcall(void *this))
+    int AttackTargetById(int id);                  // 0x0070C970
+    void BeginDragSelect();                        // 0x0070BDB0
     void BeginScriptTargeting(int a0, float a1, float a2, int a3, int a4, int a5,
                               ECBase::ECString a6);         // 0x0070BB70
     void BeginTargeting(int ability, int caster, int item); // 0x0070BA30
-    bool CanMoveTo(World::RaycastHit *param);                          // 0x0070C840
+    bool CanMoveTo(World::RaycastHit *param);               // 0x0070C840
     void CastCursorRay();                                   // 0x0070B590
     void CheckTargeting();                                  // 0x00711E80
     void ClearAllGlow();                                    // 0x0070D410
     void ClearCursorLookTarget();                           // 0x0070BF00
     void EndTargeting();                                    // 0x007113F0
     void FlagSteeringReset();                               // 0x0070AB00
-    GameModeExplore(GameModeController *a, CameraRig *b);                        // 0x00713920
-    int GetHostileTargetOfCreature(CCCreature *creature);         // 0x0070F2F0
+    GameModeExplore(GameModeController *a, CameraRig *b);   // 0x00713920
+    int GetHostileTargetOfCreature(CCCreature *creature);   // 0x0070F2F0
     int GetHostileTargetOfCreatureId(int id);               // 0x00710B60
-    static void GetObjectCursorName(CCObject *volatile obj,
-                                    ECBase::ECString *out);            // 0x0070CDA0
-    static int GetPrimaryActionKind(CCObject *param_1);                    // 0x0070CAD0
-    static int GetSecondaryActionKind(CCObject *object);                   // 0x0070CC50
-    int GetTargetingStartObjectId();                                   // 0x0070C7D0
-    static int __cdecl IsCreatureTargetCandidate(CCObject *creature);      // 0x0070BFA0
-    static int __cdecl IsHostileTargetCandidate(CCObject *object);         // 0x0070EF20
-    static int __cdecl IsUsableObjectCandidate(CCObject *obj);             // 0x0070EFA0
-    void MarkAimedArea();                                              // 0x00710B90
-    int MoveTo(int id, Math::Vector4f *dest, int mode);                // 0x0070BE80
-    bool PerformActionOnTarget(CCObject *target, int kind, int flag);      // 0x00712830
-    World::RaycastHit *PickUnderCursor();                              // 0x0070EAA0
-    void RebuildDragSelection(ECBase::ECDynArray<unsigned int> *list); // 0x007121E0
-    void RefreshObjectGlow();                                          // 0x0070D2B0
-    void SetDragSelectHighlight(ECBase::ECDynArray<unsigned int> *param_1,
-                                unsigned char param_2); // 0x0070C900
-    void SetHoverObject(ObjectId id);                   // 0x0070C040
-    void TeleportPlayerToCursor();                      // 0x0070D490
-    void UpdateAim();                                   // 0x00710F80
-    void UpdateCursor();                                // 0x0070F270
-    void UpdateDragSelect();                            // 0x00712450
-    void UpdateHighlightedObject();                     // 0x0070D6E0
-    void UpdateHoverObject();                           // 0x0070D170
-    void UpdateInteractionMarkers();                    // 0x0070D340
-    void UpdatePartyFollowers();                        // 0x0070C020
-    void UpdatePlayerSteering(float dt);                // 0x0070BE60
-    void UpdateSelectedTargetMarker();                  // 0x00712700
-    void UseAbility(int a, int b, int c, int d, Math::Vector4f * e); // 0x00711680
-    bool ValidTarget(CCObject *t, unsigned char flags);     // 0x0070D550
-    void SelectTarget(int param_1); // 0x0070D030
-    void AutoLevelUpParty();        // 0x0070D760
+    static void GetObjectCursorName(CCObject *obj,
+                                    ECBase::ECString *out);                                      // 0x0070CDA0
+    static int GetPrimaryActionKind(CCObject *obj);                                              // 0x0070CAD0
+    static int GetSecondaryActionKind(CCObject *object);                                         // 0x0070CC50
+    int GetTargetingStartObjectId();                                                             // 0x0070C7D0
+    static int __cdecl IsCreatureTargetCandidate(CCObject *creature);                            // 0x0070BFA0
+    static int __cdecl IsHostileTargetCandidate(CCObject *object);                               // 0x0070EF20
+    static int __cdecl IsUsableObjectCandidate(CCObject *obj);                                   // 0x0070EFA0
+    void MarkAimedArea();                                                                        // 0x00710B90
+    int MoveTo(int id, Math::Vector4f *dest, int mode);                                          // 0x0070BE80
+    bool PerformActionOnTarget(CCObject *target, int kind, int flag);                            // 0x00712830
+    World::RaycastHit *PickUnderCursor();                                                        // 0x0070EAA0
+    void RebuildDragSelection(ECBase::ECDynArray<unsigned int> *list);                           // 0x007121E0
+    void RefreshObjectGlow();                                                                    // 0x0070D2B0
+    void SetDragSelectHighlight(ECBase::ECDynArray<unsigned int> *ids, unsigned char highlight); // 0x0070C900
+    void SetHoverObject(ObjectId id);                                                            // 0x0070C040
+    void TeleportPlayerToCursor();                                                               // 0x0070D490
+    void UpdateAim();                                                                            // 0x00710F80
+    void UpdateCursor();                                                                         // 0x0070F270
+    void UpdateDragSelect();                                                                     // 0x00712450
+    void UpdateHighlightedObject();                                                              // 0x0070D6E0
+    void UpdateHoverObject();                                                                    // 0x0070D170
+    void UpdateInteractionMarkers();                                                             // 0x0070D340
+    void UpdatePartyFollowers();                                                                 // 0x0070C020
+    void UpdatePlayerSteering(float dt);                                                         // 0x0070BE60
+    void UpdateSelectedTargetMarker();                                                           // 0x00712700
+    void UseAbility(int a, int b, int c, int d, Math::Vector4f *e);                              // 0x00711680
+    bool ValidTarget(CCObject *t, unsigned char flags);                                          // 0x0070D550
+    void SelectTarget(int targetId);                                                             // 0x0070D030
+    void AutoLevelUpParty();                                                                     // 0x0070D760
 
     int unk84;                       // +0x84
     float unk88;                     // +0x88

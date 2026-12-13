@@ -17,21 +17,21 @@ class CameraControllerBase
 {
   public:
     virtual void OnTargetChanged(CCObject *target,
-                                 CCObject *p2) = 0;          // new slot 0, 0x008E17D6
-    virtual void OnZoomChanged(float param_1);           // new slot 1, 0x007EE680
-    virtual bool IsTacticalCamera();                     // new slot 2, 0x005C5E80
-    virtual bool IsTacticalView();                       // new slot 3, 0x005C5E80
-    virtual ~CameraControllerBase();                     // new slot 4, 0x007EEA50
-    virtual void SyncZoomToScene();                      // new slot 5, 0x007EE980
-    virtual void vf18();                                 // new slot 6, 0x005BDCF0
-    virtual void Update(float dt);                       // new slot 7, 0x007EEB70
-    virtual void SnapToTarget();                         // new slot 8, 0x005BDCF0
-    virtual void ResetBehind();                          // new slot 9, 0x007EE9A0
-    virtual void vf28(ObjectId actor, const Math::Vector4f *position); // new slot 10, 0x00738C90
-    virtual ECBase::ECString GetModeName() = 0;          // new slot 11, 0x008E17D6
+                                 CCObject *previous) = 0;                       // new slot 0, 0x008E17D6
+    virtual void OnZoomChanged(float delta);                                    // new slot 1, 0x007EE680
+    virtual bool IsTacticalCamera();                                            // new slot 2, 0x005C5E80
+    virtual bool IsTacticalView();                                              // new slot 3, 0x005C5E80
+    virtual ~CameraControllerBase();                                            // new slot 4, 0x007EEA50
+    virtual void SyncZoomToScene();                                             // new slot 5, 0x007EE980
+    virtual void vf18();                                                        // new slot 6, 0x005BDCF0
+    virtual void Update(float dt);                                              // new slot 7, 0x007EEB70
+    virtual void SnapToTarget();                                                // new slot 8, 0x005BDCF0
+    virtual void ResetBehind();                                                 // new slot 9, 0x007EE9A0
+    virtual void vf28(ObjectId actor, const Math::Vector4f *position);          // new slot 10, 0x00738C90
+    virtual ECBase::ECString GetModeName() = 0;                                 // new slot 11, 0x008E17D6
     virtual Math::Vector4f *GetFocus(Math::Vector4f *__restrict out) const = 0; // new slot 12, 0x008E17D6
-    virtual Math::Vector4f *GetPivotOffset(Math::Vector4f *out);        // new slot 13, 0x007EDC40
-    virtual bool IsCameraAboveRoofCutoff();              // new slot 14, 0x005C5E80
+    virtual Math::Vector4f *GetPivotOffset(Math::Vector4f *out);                // new slot 13, 0x007EDC40
+    virtual bool IsCameraAboveRoofCutoff();                                     // new slot 14, 0x005C5E80
     virtual bool vf3C();                                 // new slot 15, 0x005C5E80 (slot name unproven; exe
                                                          // target is the shared ReturnFalse)
     virtual bool vf40();                                 // new slot 16, Stub::ReturnTrue 0x004137C0
@@ -41,7 +41,7 @@ class CameraControllerBase
     void AddWheelZoomIn();                               // 0x007EDB60
     void AddWheelZoomOut();                              // 0x007EDB90
     void ApplyZoomDelta(float delta);                    // 0x007EDBD0
-    CameraControllerBase(CameraRig *param_1);            // 0x007EE9B0
+    CameraControllerBase(CameraRig *cameraRig);          // 0x007EE9B0
     void ClearWheelAccumulator();                        // 0x007EDBC0
     CCCreature *FindCreature(unsigned int id);           // 0x007EE810
     Math::Vector4f *GetCameraPlace(Math::Vector4f *out); // 0x007EE8F0
@@ -49,9 +49,8 @@ class CameraControllerBase
     Math::Vector4f *GetOrbitOffset(Math::Vector4f *out); // 0x007EDC10
     float GetZoomRange();                                // 0x007EE750
     float NormalizeZoom(float zoom);                     // 0x007EE770
-    __declspec(noalias) void ReadInput(float *yaw, float *pitch, float *zoom, float dt, unsigned int *horizontal,
-                                       int *vertical,
-                                       char *directional);      // 0x007EDC60
+    void ReadInput(float *yaw, float *pitch, float *zoom, float dt, unsigned int *horizontal, int *vertical,
+                   char *directional);                          // 0x007EDC60
     void SetObjectFollowed(unsigned int objectId, bool follow); // 0x007EED00
     void SetTarget(unsigned int id);                            // 0x007EE840
     void TurnBehind(unsigned int id);                           // 0x007EE880

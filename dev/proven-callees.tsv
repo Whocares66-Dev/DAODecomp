@@ -2696,7 +2696,6 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0070C340	SetQuickslotMessage::`scalar deleting destructor'	Messaging	??_GSetQuickslotMessage@@UAEPAXI@Z	virtual	__thiscall	3	
 0x0070C5A0	GameModeExplore::GameModeExplore(const GameModeExplore&)	GameModes	??0GameModeExplore@@QAE@ABV0@@Z	member	__thiscall	2	
 0x0070C750	GameModeExplore::`scalar deleting destructor'	GameModes	??_GGameModeExplore@@UAEPAXI@Z	virtual	__thiscall	2	
-0x0070D030	GameModeExplore::SelectTarget	GameModes	?SelectTarget@GameModeExplore@@QAEXH@Z	member	__thiscall	8	
 0x0070D760	GameModeExplore::AutoLevelUpParty	GameModes	?AutoLevelUpParty@GameModeExplore@@QAEXXZ	member	__thiscall	1	
 0x00710B90	GameModeExplore::MarkAimedArea	GameModes	?MarkAimedArea@GameModeExplore@@QAEXXZ	member	__thiscall	1	
 0x00712830	GameModeExplore::PerformActionOnTarget	GameModes	?PerformActionOnTarget@GameModeExplore@@QAEDPAXHH@Z	member	__thiscall	3	?PerformActionOnTarget@GameModeExplore@@QAE_NPAXHH@Z
