@@ -17,8 +17,8 @@ class ISceneInstance;
 class CCVisualEffect : public CCObject
 {
   public:
-    explicit CCVisualEffect(unsigned int ownerId); // 0x007E9860
-    virtual ~CCVisualEffect();                     // 0x007EA110
+    explicit CCVisualEffect(unsigned int ownerId = -1); // 0x007E9860
+    virtual ~CCVisualEffect();                          // 0x007EA110
 
     virtual CCVisualEffect *AsVisualEffect()
     {

@@ -542,14 +542,7 @@ void VfxManager::MoveAttachedEffects(GraphicsStructures::Object *fromObject, Gra
 // FUNCTION: 0x0079E6A0 ChunkPool<CCVisualEffect>::ChunkPool
 
 // From src/Rendering/0x0079E730_CCVisualEffectPool_NewEffect.cpp
-// FUNCTION: 0x0079E730
-CCVisualEffect *CCVisualEffectPool::NewEffect()
-{
-    CCVisualEffect *e = Acquire();
-    if (e)
-        new (e) CCVisualEffect(-1);
-    return e;
-}
+// FUNCTION: 0x0079E730 ChunkPool<CCVisualEffect>::AcquireAndInit
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
@@ -576,8 +569,7 @@ VfxManager *VfxManager::Get()
 CCVisualEffect *VfxManager::CreateEffect(VisualEffectParams *descriptor, int heldMode, const Math::Vector4f *position,
                                          const Math::Vector4f *orientation, Graphics::IBaseObject *crustTarget)
 {
-
-    CCVisualEffect *allocated = static_cast<CCVisualEffectPool *>(&pool)->NewEffect();
+    CCVisualEffect *allocated = pool.AcquireAndInit();
     CCVisualEffect *result = allocated;
     if (!allocated)
         return result;
