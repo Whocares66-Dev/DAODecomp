@@ -1016,14 +1016,11 @@ void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
     }
     do
     {
-        Vector3f scaled = Scaled(rowAxis, y);
-        Vector3f row;
-        row = scaled + (rowOrigin + Vector3f(particle->position.simd));
+        const Vector3f scaled = Scaled(rowAxis, y);
+        const Vector3f row = scaled + (rowOrigin + Vector3f(particle->position.simd));
         for (unsigned x = 0; x < blueprint->splat.gridColumns; ++x, ++index)
         {
-            Vector3f point;
-            point = (columnOrigin + Scaled(columnAxis, x)) + row;
-            points[index].simd = point.simd;
+            points[index] = (columnOrigin + Scaled(columnAxis, x)) + row;
         }
     } while (++y < blueprint->splat.gridRows);
 gridDone:
