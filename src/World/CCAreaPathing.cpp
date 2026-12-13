@@ -29,12 +29,6 @@
 #include "Math/Vector3f.h"
 #include "CWalkHitInfo.h"
 
-template <class T> static inline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
-{
-    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
-    __pragma(inline_depth()) return n;
-}
-
 // CCAreaPathing constants in .rdata (0x00B1B7B4..0x00B1B7BF; 0x00B1B7B0 1e-6f is already in non-COMDAT .rdata).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kAreaPathingStepZLimit = 0.5f; // 0x00B1B7B4 (CCArea::RequestPath)
@@ -756,11 +750,6 @@ static inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
-static inline Math::Vector4f *SetEndpoint(Math::Vector4f &dst, const Math::Vector4f &src)
-{
-    dst.v = src.v;
-    return &dst;
-}
 
 // FUNCTION: 0x0073F230
 void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, bool filter,
@@ -774,14 +763,10 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
     const Math::Vector4f side(lateralX, lateral.y * radius, lateral.z * radius);
     ObjectsNearCreature(creature, creature->PersonalSpace() + 1.0f, filter, out);
     const Math::Vector4f end = Add(*pos, Math::Vector4f(dir.x * radius, lateralX, dir.z * radius));
-    unsigned i = 0;
-    if (i < CallVectorSize(out))
+    for (unsigned i = 0; i < out->size(); ++i)
     {
-        do
+        if (CCCreature *other = (*out)[i])
         {
-            CCCreature *other = (*out)[i];
-            if (!other)
-                continue;
             const Math::Vector4f *center = &other->position;
             const Math::Vector4f delta(_mm_sub_ps(center->v, _mm_load_ps(&creature->position.x)));
             const float otherRadius = other->Movement()->parameters->radius;
@@ -790,18 +775,16 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
                 Math::Vector4f a(0.0f, 0.0f, 0.0f), b(0.0f, 0.0f, 0.0f);
                 int count =
                     Geometry::SegmentSphereIntersections(center, otherRadius, &creature->position, &end, &a, &b, 0);
-                if (radius > 0.2f)
+                if (radius > 0.2f && count <= 0)
                 {
-                    if (count > 0)
+                    const Math::Vector4f endPlus = Add(side, end);
+                    const Math::Vector4f startPlus = Add(creature->position, side);
+                    if (Geometry::SegmentSphereIntersections(center, otherRadius, &startPlus, &endPlus, &a, &b, 0) > 0)
                         continue;
-                    Math::Vector4f ends[2], starts[2];
-                    if (Geometry::SegmentSphereIntersections(center, otherRadius,
-                                                             SetEndpoint(starts[0], Add(creature->position, side)),
-                                                             SetEndpoint(ends[0], Add(side, end)), &a, &b, 0) > 0)
-                        continue;
-                    count = Geometry::SegmentSphereIntersections(center, otherRadius,
-                                                                 SetEndpoint(starts[1], Sub(creature->position, side)),
-                                                                 SetEndpoint(ends[1], Sub(end, side)), &a, &b, 0);
+                    const Math::Vector4f endMinus = Sub(end, side);
+                    const Math::Vector4f startMinus = Sub(creature->position, side);
+                    count =
+                        Geometry::SegmentSphereIntersections(center, otherRadius, &startMinus, &endMinus, &a, &b, 0);
                 }
                 if (count > 0)
                     continue;
@@ -816,6 +799,6 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
                 out->RemoveValue(other);
                 --i;
             }
-        } while (++i < CallVectorSize(out));
+        }
     }
 }
