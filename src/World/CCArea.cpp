@@ -294,21 +294,6 @@ static inline void WaitForTemplateRimStr(const ECBase::ECString &name)
     SpellRimSlots::WaitForTemplateRim(&name);
 }
 
-static inline void PushBackInline(ECBase::ECDynArray<unsigned int> *arr, unsigned int *v)
-{
-    unsigned int s = arr->InlineSize();
-    if (s < arr->capacity())
-    {
-        unsigned int *l = arr->RawLast();
-        *l = *v;
-        arr->RawLastRef() = l + 1;
-    }
-    else
-    {
-        arr->insert(arr->end(), *v);
-    }
-}
-
 // ReadAreaFields allocates 0x2C bytes at 0x00682BE7 and constructs the leading LocString at
 // 0x00682C04. The store at 0x00682C4D puts Expansion_ID immediately after the string.
 struct ExpansionEntry
@@ -2759,34 +2744,29 @@ void CCArea::UpdateTriggersAtListener(float *position)
             soundsRegionsAtListener.push_back(*volumeTriggerIds.GetOrDefault(i));
     }
     reverbTriggersBefore->Clear(false);
-    ECBase::ECDynArray<unsigned int> *tmp = reverbTriggersBefore;
-    reverbTriggersBefore = reverbTriggersNow;
-    reverbTriggersNow = tmp;
+    std::swap(reverbTriggersBefore, reverbTriggersNow);
     n = reverbTriggerIds.InlineSize();
     for (unsigned int i = 0; i < n; i++)
     {
         if (soundsRegionsAtListener.VectorContains(*reverbTriggerIds.GetOrDefault(i)))
         {
-            unsigned int *p = reverbTriggerIds.GetOrDefault(i);
-            PushBackInline(reverbTriggersNow, p);
+            reverbTriggersNow->push_back(*reverbTriggerIds.GetOrDefault(i));
         }
         else
         {
             CCTrigger *t = g_clientExoApp->GetTriggerById(*reverbTriggerIds.GetOrDefault(i));
             if (t && t->ContainsPoint(position))
             {
-                unsigned int *p = reverbTriggerIds.GetOrDefault(i);
-                reverbTriggersNow->push_back(*p);
+                reverbTriggersNow->push_back(*reverbTriggerIds.GetOrDefault(i));
             }
         }
     }
     n = reverbTriggersNow->InlineSize();
     for (unsigned int i = 0; i < n; i++)
     {
-        ECBase::ECDynArray<unsigned int> *nowArr = reverbTriggersNow;
-        if (!reverbTriggersBefore->VectorContains(*(*nowArr).GetOrDefault(i)))
+        if (!reverbTriggersBefore->VectorContains(*reverbTriggersNow->GetOrDefault(i)))
         {
-            CGameObject *o = g_clientExoApp->GetGameObjectById(*(*reverbTriggersNow).GetOrDefault(i));
+            CGameObject *o = g_clientExoApp->GetGameObjectById(*reverbTriggersNow->GetOrDefault(i));
             if (o)
                 o->AsTrigger()->OnEnter(true);
         }
@@ -2794,10 +2774,9 @@ void CCArea::UpdateTriggersAtListener(float *position)
     n = reverbTriggersBefore->InlineSize();
     for (unsigned int i = 0; i < n; i++)
     {
-        ECBase::ECDynArray<unsigned int> *beforeArr = reverbTriggersBefore;
-        if (!reverbTriggersNow->VectorContains(*(*beforeArr).GetOrDefault(i)))
+        if (!reverbTriggersNow->VectorContains(*reverbTriggersBefore->GetOrDefault(i)))
         {
-            CGameObject *o = g_clientExoApp->GetGameObjectById(*(*reverbTriggersBefore).GetOrDefault(i));
+            CGameObject *o = g_clientExoApp->GetGameObjectById(*reverbTriggersBefore->GetOrDefault(i));
             if (o)
                 o->AsTrigger()->OnExit(true);
         }
