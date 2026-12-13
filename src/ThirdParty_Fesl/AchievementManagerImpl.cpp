@@ -2347,6 +2347,13 @@ int AchievementGrant::FUN_0043E0C0(AchievementDefinitionEntry *definition)
 
 namespace Fesl
 {
+static inline const AchievementDefinitionEntry *FindGrantDefinition(AchievementGroupEntry *group, const char *name)
+{
+    if (!group)
+        return 0;
+    return group->FindEntry(name);
+}
+
 // Updates the granted achievement's count and date, then notifies listeners.
 // FUNCTION: 0x0043E110
 void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
@@ -2364,11 +2371,7 @@ void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
     {
         AchievementManagerImpl *manager = GetAchievementManager();
         AchievementGroupEntry *group = manager->FindGroup(key);
-        const AttributedRecord *entry = group;
-        if (group)
-            entry = group->FindEntry(name);
-
-        AchievementDefinitionEntry record(static_cast<const AchievementDefinitionEntry &>(*entry));
+        AchievementDefinitionEntry record(*FindGrantDefinition(group, name));
         if (!record.binary && IsOffline())
         {
             ++record.count;
@@ -2426,11 +2429,7 @@ void AchievementGrant::FUN_0043E340(TxnPacket *input, int)
     {
         AchievementManagerImpl *manager = GetAchievementManager();
         AchievementGroupEntry *group = manager->FindGroup(key);
-        const AttributedRecord *entry = group;
-        if (group)
-            entry = group->FindEntry(name);
-
-        AchievementDefinitionEntry record(static_cast<const AchievementDefinitionEntry &>(*entry));
+        AchievementDefinitionEntry record(*FindGrantDefinition(group, name));
         if (IsOffline())
         {
             if (record.count > 0)
@@ -2670,10 +2669,7 @@ namespace Fesl
 void AchievementGrant::vf30()
 {
     AchievementGroupEntry *group = GetAchievementManager()->FindGroup(key);
-    const AttributedRecord *entry = group;
-    if (group)
-        entry = group->FindEntry(name);
-    AchievementDefinitionEntry definition(static_cast<const AchievementDefinitionEntry &>(*entry));
+    AchievementDefinitionEntry definition(*FindGrantDefinition(group, name));
     if (IsOnline())
     {
         if (IsOffline() && definition.binary)
