@@ -30,7 +30,6 @@ extern const unsigned int kProjectileStaticMask = 0x1024;   // 0x00B23A5C
 extern const unsigned int kProjectileDynamicMask = 0x20002; // 0x00B23A60
 
 template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::resize(size_type newSize);
-extern template bool std::vector<unsigned int>::empty() const;
 
 struct ScatterMissScratch
 {
@@ -1079,7 +1078,7 @@ bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outH
         ids.RemoveValue(target);
         const unsigned int &caster = casterId;
         ids.RemoveValue(caster);
-        const bool found = !ids.empty();
+        const bool found = !ids.IsEmpty();
         if (found)
             RaiseImpact(&ids);
         for (unsigned int j = 0; j < ids.InlineSize(); ++j)

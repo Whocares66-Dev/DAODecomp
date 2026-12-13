@@ -99,7 +99,6 @@ namespace ECFileAccess
 bool __cdecl FindAllFiles(const ECBase::ECString *path, AppDirectoryList *files, bool sort);
 } // namespace ECFileAccess
 
-extern template bool std::vector<unsigned int>::empty() const;
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 namespace Animation
@@ -1730,7 +1729,7 @@ void CClientExoApp::ReleaseTimeScale(unsigned int id)
     if (timeScaleHolds.VectorContains(id))
     {
         timeScaleHolds.RemoveValue(id);
-        if (timeScaleHolds.empty())
+        if (timeScaleHolds.IsEmpty())
         {
             SetTimeScale(1.0f, 0.0f, -1);
         }
