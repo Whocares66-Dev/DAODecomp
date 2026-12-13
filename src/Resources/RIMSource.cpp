@@ -25,7 +25,7 @@ unsigned int ECResMan::RIMSource::LoadDirectory()
 {
     unsigned int count = 0;
     ECBase::ECString *ptr = 0;
-    bool ok = ReadHeader(&count, &unpackedSize, &word10C);
+    bool ok = ReadHeader(&count, &unpackedSize, &headerFlags);
     if (ok == 1)
     {
         ptr = new ECBase::ECString[count];
@@ -114,7 +114,7 @@ bool ECResMan::RIMSource::Inflate()
     else
     {
         void *dest;
-        if ((word10C & 0x10) == 0)
+        if ((headerFlags & 0x10) == 0)
         {
             dest = ::operator new(size);
         }
@@ -169,7 +169,7 @@ bool ECResMan::RIMSource::StartLoad(bool noPendingUser, Multithreading::Task *co
     if (statusTask == 0)
     {
         statusTask = new ReadRequest(0);
-        flag110 = 1;
+        ownsStatusTask = 1;
     }
     Multithreading::Task *waiter = this;
     return Multithreading::ThreadManager::Get()->QueueTask(waiter, statusTask);
@@ -301,7 +301,7 @@ ECResMan::RIMSource::~RIMSource()
         delete continuationTask;
         continuationTask = 0;
     }
-    if (flag110 == 1)
+    if (ownsStatusTask == 1)
     {
         if (statusTask != 0)
         {
@@ -326,7 +326,7 @@ void ECResMan::RIMSource::Close()
     {
         SetManagerState(3);
         Manager()->NotifySourceListeners(0, this);
-        if ((word10C & 0x10) == 0)
+        if ((headerFlags & 0x10) == 0)
         {
             ECBase::ECString local(name);
             GpuRimName(&local);
@@ -345,7 +345,7 @@ void ECResMan::RIMSource::Close()
 bool ECResMan::RIMSource::FinishLoad()
 {
     bool done;
-    if ((word10C & 0x10) == 0)
+    if ((headerFlags & 0x10) == 0)
     {
         ECBase::ECString local(name);
         GpuRimName(&local);
@@ -455,10 +455,10 @@ ECResMan::RIMSource::RIMSource(const ECBase::ECString *path, int prio, unsigned 
     blockOffset = 0;
     packedSize = 0;
     unpackedSize = 0;
-    word10C = 0;
+    headerFlags = 0;
     flag10E = 1;
     flag10F = 0;
-    flag110 = 0;
+    ownsStatusTask = 0;
     flag111 = 1;
     file = 0;
     open = true;
@@ -513,7 +513,7 @@ bool ECResMan::RIMSource::ReadBlock()
     }
     else
     {
-        if ((word10C & 0x10) == 0)
+        if ((headerFlags & 0x10) == 0)
         {
             if (word114 != -1)
             {
@@ -565,7 +565,7 @@ bool ECResMan::RIMSource::ReadBlock()
 // FUNCTION: 0x004CE760
 void ECResMan::RIMSource::LoadTextures()
 {
-    if ((word10C & 0x10) == 0 || !Lock(false))
+    if ((headerFlags & 0x10) == 0 || !Lock(false))
         return;
     if (OpenFile() == true)
     {
@@ -672,12 +672,12 @@ int ECResMan::RIMSource::Execute(float dt)
         {
             status = 5;
             SetManagerState(3);
-            if (continuationTask && (word10C & 0x10))
+            if (continuationTask && (headerFlags & 0x10))
                 FinishLoad();
         }
         if (status != 2)
         {
-            if (word10C & 0x10)
+            if (headerFlags & 0x10)
             {
                 ::operator delete(blockData);
                 blockData = 0;
