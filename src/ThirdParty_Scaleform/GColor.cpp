@@ -2,15 +2,16 @@
 #include <math.h>
 #include "gfx/GStd.h"
 
+static inline UByte TruncateChannel(Double channel)
+{
+    const Float fraction = static_cast<Float>(channel);
+    return static_cast<UByte>(static_cast<SInt>(fraction * 255.0));
+}
+
 inline UByte blend(Float from, Float to, Float factor)
 {
     const Float value = from + factor * (to - from);
     return static_cast<UByte>(static_cast<SInt>(value + 0.5));
-}
-
-inline Float Minimum(Float a, Float b)
-{
-    return a < b ? a : b;
 }
 
 // From src/ThirdParty_Scaleform/0x00978290_GColor_Format.cpp
@@ -80,9 +81,7 @@ void GColor::SetHSV(SInt hue, SInt saturation, SInt value)
             }
         }
     }
-    Channels.Red = static_cast<UByte>(red);
-    Channels.Green = static_cast<UByte>(green);
-    Channels.Blue = static_cast<UByte>(blue);
+    SetRGB(static_cast<UByte>(red), static_cast<UByte>(green), static_cast<UByte>(blue));
 }
 
 // From src/ThirdParty_Scaleform/0x00978420_GColor_SetHSV.cpp
@@ -139,38 +138,36 @@ void GColor::SetHSV(Float hue, Float saturation, Float value)
             break;
         }
     }
-    Channels.Red = static_cast<UByte>(static_cast<SInt>(red * 255.0));
-    Channels.Green = static_cast<UByte>(static_cast<SInt>(green * 255.0));
-    Channels.Blue = static_cast<UByte>(static_cast<SInt>(blue * 255.0));
+    SetRGB(TruncateChannel(red), TruncateChannel(green), TruncateChannel(blue));
 }
 
 // From src/ThirdParty_Scaleform/0x009785E0_GColor_GetHSV.cpp
 // FUNCTION: 0x009785E0
 void GColor::GetHSV(SInt *hue, SInt *saturation, SInt *value) const
 {
-    const SInt red = Channels.Red, green = Channels.Green, blue = Channels.Blue;
-    UInt maximum = red;
+    const UInt redByte = Channels.Red, greenByte = Channels.Green, blueByte = Channels.Blue;
+    UInt maximum = redByte;
     enum
     {
         RedChannel,
         GreenChannel,
         BlueChannel
     } maxChannel = RedChannel;
-    if (green > maximum)
+    if (greenByte > maximum)
     {
-        maximum = green;
+        maximum = greenByte;
         maxChannel = GreenChannel;
     }
-    if (blue > maximum)
+    if (blueByte > maximum)
     {
-        maximum = blue;
+        maximum = blueByte;
         maxChannel = BlueChannel;
     }
-    UInt minimum = red;
-    if (green < minimum)
-        minimum = green;
-    if (blue < minimum)
-        minimum = blue;
+    UInt minimum = redByte;
+    if (greenByte < minimum)
+        minimum = greenByte;
+    if (blueByte < minimum)
+        minimum = blueByte;
     const SInt delta = maximum - minimum;
     *value = maximum;
     const UInt saturationByte = maximum ? (delta * 510 + maximum) / (maximum * 2) : 0;
@@ -180,6 +177,7 @@ void GColor::GetHSV(SInt *hue, SInt *saturation, SInt *value) const
         *hue = 0;
         return;
     }
+    const SInt red = redByte, green = greenByte, blue = blueByte;
     switch (maxChannel)
     {
     case RedChannel:
@@ -255,13 +253,10 @@ GColor __stdcall GColor::Blend(GColor from, GColor to, Float factor)
 // FUNCTION: 0x00978AA0
 void GColor::GetHSV(Float *hue, Float *saturation, Float *value) const
 {
-    const Float red = Channels.Red == 0 ? 0.0f : Channels.Red / 255.0f;
-    const Float green = Channels.Green == 0 ? 0.0f : Channels.Green / 255.0f;
-    const Float blue = Channels.Blue == 0 ? 0.0f : Channels.Blue / 255.0f;
-    const Float minGB = Minimum(green, blue);
-    const Float minimum = red < minGB ? red : minGB;
-    const Float maxGB = blue < green ? green : blue;
-    const Float maximum = maxGB < red ? red : maxGB;
+    Float red, green, blue;
+    GetRGBFloat(&red, &green, &blue);
+    const Float minimum = GTL::gmin(red, GTL::gmin(green, blue));
+    const Float maximum = GTL::gmax(red, GTL::gmax(green, blue));
     const Float delta = maximum - minimum;
     *value = maximum;
     if (maximum != 0.0)
@@ -275,9 +270,9 @@ void GColor::GetHSV(Float *hue, Float *saturation, Float *value) const
         if (red == maximum)
             *hue = (green - blue) / delta;
         else if (maximum == green)
-            *hue = (blue - red) / delta + 2.0;
+            *hue = static_cast<Float>((blue - red) / delta + 2.0);
         else
-            *hue = (red - green) / delta + 4.0;
+            *hue = static_cast<Float>((red - green) / delta + 4.0);
         *hue /= 6.0;
         if (*hue < 0.0)
             *hue += 1.0;
@@ -297,9 +292,7 @@ void GColor::SetHSI(Float hue, Float saturation, Float intensity)
 {
     Double red, green, blue;
     ConvertHSIToRGB(hue, saturation, intensity, &red, &green, &blue);
-    Channels.Red = static_cast<UByte>(static_cast<Float>(red) * 255.0);
-    Channels.Green = static_cast<UByte>(static_cast<Float>(green) * 255.0);
-    Channels.Blue = static_cast<UByte>(static_cast<Float>(blue) * 255.0);
+    SetRGB(TruncateChannel(red), TruncateChannel(green), TruncateChannel(blue));
 }
 
 // From src/ThirdParty_Scaleform/0x00978D60_GColor_ConvertRGBToHSI.cpp
@@ -347,9 +340,8 @@ void GColor::SetHSI(SInt hue, SInt saturation, SInt intensity)
 void GColor::GetHSI(Float *hue, Float *saturation, Float *intensity) const
 {
     Double resultHue, resultSaturation, resultIntensity;
-    const Float red = Channels.Red == 0 ? 0.0f : Channels.Red / 255.0f;
-    const Float green = Channels.Green == 0 ? 0.0f : Channels.Green / 255.0f;
-    const Float blue = Channels.Blue == 0 ? 0.0f : Channels.Blue / 255.0f;
+    Float red, green, blue;
+    GetRGBFloat(&red, &green, &blue);
     ConvertRGBToHSI(red, green, blue, &resultHue, &resultSaturation, &resultIntensity);
     *hue = static_cast<Float>(resultHue);
     *saturation = static_cast<Float>(resultSaturation);
