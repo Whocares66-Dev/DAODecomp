@@ -260,9 +260,9 @@ void FloatyLayer::WorldToStage(const Math::Vector4f &worldPos, float *x, float *
         }
         if (stageSize.Width > 0 && stageSize.Height > 0)
         {
-            __declspec(align(16)) GUI::ScreenRect rect = GUI::GUIManager::Get()->GetScreenRect();
-            *x = (*x / (float)rect.right) * (float)stageSize.Width;
-            *y = (*y / (float)rect.bottom) * (float)stageSize.Height;
+            GUI::ScreenRect rect = GUI::GUIManager::Get()->GetScreenRect();
+            *x = (*x / rect.right) * stageSize.Width;
+            *y = (*y / rect.bottom) * stageSize.Height;
         }
     }
 }

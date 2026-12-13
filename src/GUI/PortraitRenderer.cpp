@@ -372,7 +372,7 @@ void PortraitRenderer::RefreshClone(CAppearance *appearance)
         {
             appearance = sourceCreature->appearance;
         }
-        __declspec(align(16)) CAppearance local(*appearance);
+        CAppearance local(*appearance);
         local.SetSlotBaseItem(5, 0xffff);
         local.SetSlotVariation(5, 0xff);
         local.SetSlotBaseItem(3, 0xffff);
