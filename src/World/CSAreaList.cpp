@@ -418,7 +418,7 @@ CSAreaList::~CSAreaList()
 
 // From src/World/0x006FBFF0_CSAreaList_ReadAreas.cpp
 // FUNCTION: 0x006FBFF0
-int CSAreaList::ReadAreas(void *)
+int CSAreaList::ReadAreas(int)
 {
     unsigned element;
     int ok;

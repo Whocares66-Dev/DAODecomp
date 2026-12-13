@@ -43,12 +43,13 @@ class CSAreaList : public CResLST
     int UpdateStep();
     CCArea *GetAreaById(unsigned);
     CCArea *GetAreaByIndex(int);
-    CCArea * FindArea(ECBase::ECString *);
+    CCArea *FindArea(ECBase::ECString *);
     int FindAreaIndexById(unsigned);
     int LoadAreas();
     void PrepareSaveStructs();
     int CollectPRCScripts();
-    int ReadAreas(void *);
+    // Both callers push 1 (0x006C80AA, 0x006C8C45). ReadAreas ignores the argument and returns with ret 4.
+    int ReadAreas(int);
     __forceinline ResRef GetResRef() const
     {
         return ref68;

@@ -1635,7 +1635,7 @@ void GameModeLoading::UpdateGameLoad()
             }
             g_clientExoApp->GetModule()->CreateAreaList(&arrivalPoint.areaResRef);
             CSAreaList *areas = g_clientExoApp->GetModule()->areaList;
-            if (!areas->ReadAreas((void *)1))
+            if (!areas->ReadAreas(1))
             {
                 g_clientExoApp->GetModule()->DropAreaList();
             }
@@ -1991,7 +1991,7 @@ void GameModeLoading::UpdateAreaListSwap()
         break;
     case ListSwapReadAreaList:
         g_clientExoApp->GetModule()->CreateAreaList(&arrivalPoint.areaResRef);
-        if (!GetModuleAreaList(g_clientExoApp->GetModule())->ReadAreas((void *)1))
+        if (!GetModuleAreaList(g_clientExoApp->GetModule())->ReadAreas(1))
         {
             g_clientExoApp->GetModule()->DropAreaList();
             FailLoad(LoadFailureArea);

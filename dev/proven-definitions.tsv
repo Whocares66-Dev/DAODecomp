@@ -12147,7 +12147,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x006FBA00	CSAreaList::CollectPRCScripts	member	__thiscall	?CollectPRCScripts@CSAreaList@@QAEHXZ	int CSAreaList::CollectPRCScripts()	src/World/CSAreaList.cpp
 0x006FBE50	CSAreaList::CSAreaList	member	__thiscall	??0CSAreaList@@QAE@VCResRef@@@Z	CSAreaList::CSAreaList(CResRef name)	src/World/CSAreaList.cpp
 0x006FBEE0	CSAreaList::~CSAreaList	virtual	__thiscall	??1CSAreaList@@UAE@XZ	CSAreaList::~CSAreaList()	src/World/CSAreaList.cpp
-0x006FBFF0	CSAreaList::ReadAreas	member	__thiscall	?ReadAreas@CSAreaList@@QAEHPAX@Z	int CSAreaList::ReadAreas(void*)	src/World/CSAreaList.cpp
+0x006FBFF0	CSAreaList::ReadAreas	member	__thiscall	?ReadAreas@CSAreaList@@QAEHH@Z	int CSAreaList::ReadAreas(int)	src/World/CSAreaList.cpp
 0x006FC3C0	ArmyControl::StaticClassInfo	static	__cdecl	?StaticClassInfo@ArmyControl@@SAPAXXZ	void* ArmyControl::StaticClassInfo()	src/Game/0x006FC3C0_ArmyControl_StaticClassInfo.cpp
 0x006FC420	ECBase::ECDynArray<ArmyInfo*>::operator[]	member	__thiscall	?At@?$ECDynArray@PAVArmyInfo@@@ECBase@@QAEPAPAVArmyInfo@@I@Z	ArmyInfo **ECBase::ECDynArray<ArmyInfo *>::At(unsigned int n)	src/Game/ArmyControl.cpp
 0x006FC450	ArmyControl::ForScript_SetPlotActionsEnabled	member	__thiscall	?ForScript_SetPlotActionsEnabled@ScriptBackend@@QAEXE@Z	void ScriptBackend::ForScript_SetPlotActionsEnabled(unsigned char enabled)	src/Scripting/0x006FC450_ScriptBackend_ForScript_SetPlotActionsEnabled.cpp
