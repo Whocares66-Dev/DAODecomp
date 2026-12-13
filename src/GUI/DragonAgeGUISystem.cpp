@@ -217,8 +217,6 @@ Messages::ClassInfo Messages::Message::s_classInfo = {-1, 0};
 
 Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo = {-1, 0};
 
-extern template bool std::vector<int>::empty() const;
-
 template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
 
 extern template void std::vector<float>::resize(size_type);
@@ -3160,15 +3158,6 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
 // src/GUI/0x0060F130_GUI_DragonAgeGUISystem_RegisterHandler_InvokeCallbackMessage.cpp
 // FUNCTION: 0x0060F0D0 ECBase::ECDynArray<int >::Back
 
-static inline void PopBackInline(ECBase::ECDynArray<int> &arr)
-{
-    if (arr.size() != 0)
-    {
-        int *last = arr.RawLast();
-        arr.RawLastRef() = last - 1;
-    }
-}
-
 // From src/GUI/0x0060F1E0_GUI_DragonAgeGUISystem_PopFullScreen.cpp
 // FUNCTION: 0x0060F1E0
 void GUI::DragonAgeGUISystem::PopFullScreen()
@@ -3176,7 +3165,7 @@ void GUI::DragonAgeGUISystem::PopFullScreen()
     if (fullScreens.size() != 0)
     {
         CloseScene(fullScreens.Back());
-        PopBackInline(fullScreens);
+        fullScreens.pop_back();
     }
 }
 
@@ -3184,12 +3173,12 @@ void GUI::DragonAgeGUISystem::PopFullScreen()
 // FUNCTION: 0x0060F240
 void GUI::DragonAgeGUISystem::PopAllFullScreens()
 {
-    if (!fullScreens.empty())
+    if (!fullScreens.IsEmpty())
     {
         do
         {
             PopFullScreen();
-        } while (!fullScreens.empty());
+        } while (!fullScreens.IsEmpty());
     }
 }
 
@@ -3199,7 +3188,7 @@ void GUI::DragonAgeGUISystem::PopAllFullScreens()
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::PopGUIScreenMessage &message)
 {
     PopFullScreen();
-    if (fullScreens.empty())
+    if (fullScreens.IsEmpty())
     {
         FinishFullScreenGUIForMode();
     }
@@ -3330,7 +3319,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::HideGUIScreenMessage &messag
     if (id != InvalidSceneId)
     {
         HideAndUnstack(id);
-        if (fullScreens.empty())
+        if (fullScreens.IsEmpty())
         {
             return FinishGUIMode(g_clientExoApp->gameModeController);
         }
@@ -3345,7 +3334,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::DialogBoxClosedMessage 
 {
     int id = ScriptConst::GUI_POPUP_LAYER;
     fullScreens.RemoveValue(id);
-    if (fullScreens.empty())
+    if (fullScreens.IsEmpty())
     {
         FinishGUIMode(g_clientExoApp->gameModeController);
     }
@@ -3828,7 +3817,7 @@ SmartData::SmartObject *GUI::DragonAgeGUISystem::Clone()
 // FUNCTION: 0x00611740
 void GUI::DragonAgeGUISystem::ShowOnlyFullScreen(int sceneId)
 {
-    while (!fullScreens.empty())
+    while (!fullScreens.IsEmpty())
     {
         PopFullScreen();
     }
