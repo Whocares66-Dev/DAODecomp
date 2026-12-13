@@ -65,7 +65,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     }
     virtual ItemPossessor *GetItemContainer() // 0x00639D40
     {
-        return static_cast<ItemPossessor *>(this);
+        return this;
     }
     virtual CCParty *Clone();               // covariant: Clone 0x0063A3B0 is the return adjuster (slot 1 of the
                                             // table at +0x18), the body is 0x0063A240 (CloneObject, slot 5)
@@ -99,16 +99,16 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
         SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup> *attr,
         ECBase::ECDynArray<unsigned int> &ids, unsigned char flag); // 0x00635A90
     bool FindMemberWithinRange2D(const Math::Vector4f *pos, float rangeSquared,
-                                 unsigned int *outId);              // 0x00630120
-    void FlipFormationSide();                                       // 0x0062EB50
-    void SetApprovalEnabled(unsigned int id, bool enabled);         // 0x00635960
-    int ForScript_AddNonPartyFollower(unsigned int id);             // 0x006342E0
-    bool ForScript_GetFollowPartyLeader(unsigned int key);          // 0x00632A80
-    int ForScript_GetFollowerApproval(unsigned int key);            // 0x006341C0
-    int ForScript_GetFollowerState(unsigned int id);                // 0x00632810
-    int ForScript_GetFollowerSubState(unsigned int id);             // 0x006328E0
-    bool ForScript_IsFollowerLocked(unsigned int id);               // 0x006329B0
-    int ForScript_RemoveNonPartyFollower(unsigned int id);          // 0x00631E00
+                                 unsigned int *outId);      // 0x00630120
+    void FlipFormationSide();                               // 0x0062EB50
+    void SetApprovalEnabled(unsigned int id, bool enabled); // 0x00635960
+    int ForScript_AddNonPartyFollower(unsigned int id);     // 0x006342E0
+    bool ForScript_GetFollowPartyLeader(unsigned int key);  // 0x00632A80
+    int ForScript_GetFollowerApproval(unsigned int key);    // 0x006341C0
+    int ForScript_GetFollowerState(unsigned int id);        // 0x00632810
+    int ForScript_GetFollowerSubState(unsigned int id);     // 0x006328E0
+    bool ForScript_IsFollowerLocked(unsigned int id);       // 0x006329B0
+    int ForScript_RemoveNonPartyFollower(unsigned int id);  // 0x00631E00
     void ForScript_RestoreFollowerInventory(CCCreature *follower,
                                             CCPlaceable *storage); // 0x00639290
     void ForScript_RestorePartyInventory(CCPlaceable *storage);    // 0x00639070
@@ -141,35 +141,35 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     int GetFollowerSlot(unsigned int followerId, unsigned int leaderId);                                  // 0x00631D90
     bool GetFollowerWouldBeLocation(unsigned int followerId, unsigned int leaderId, Math::Vector4f *out); // 0x00632640
 
-    ECBase::ECString GetFullNameString();                                                                 // 0x0062ECC0
-    unsigned int GetHero();                                                                               // 0x0062F390
-    void WriteToSave();                                                                                   // 0x006343A0
-    ECBase::ECString *GetLastNameString();                                                                // 0x0062ECB0
-    int GetPartyPoolCount();                                                                              // 0x0062F9B0
+    ECBase::ECString GetFullNameString();  // 0x0062ECC0
+    unsigned int GetHero();                // 0x0062F390
+    void WriteToSave();                    // 0x006343A0
+    ECBase::ECString *GetLastNameString(); // 0x0062ECB0
+    int GetPartyPoolCount();               // 0x0062F9B0
     void GetSelectionFiltered(unsigned int flags,
-                              std::vector<CCCreature *> *out);                            // 0x006360C0
-    bool HandleMessage(const ::ApplyPartyPickerChangesMessage &message);                  // 0x00636F50
-    bool HandleMessage(const ::HideAlertMessage &message);                                // 0x0062F220
-    bool HandleMessage(const ::HideUberAlertMessage &message);                            // 0x0062F240
-    bool HandleMessage(const ::SelectCharacterMessage &message);                          // 0x00639F90
-    bool HandleMessage(const ::SelectNextCharacterMessage &message);                      // 0x00636E20
-    bool HandleMessage(const ::SelectPartyMemberIndexMessage &message);                   // 0x00639FB0
-    bool HandleMessage(const ::SelectPreviousCharacterMessage &message);                  // 0x00636E30
-    bool HandleMessage(const ::ToggleFullPartySelectMessage &message);                    // 0x00636E40
-    bool HandleMessage(const ::ToggleHoldPartyMessage &message);                          // 0x0062F1F0
-    bool HandleMessage(const ::ToggleRunWalkMessage &message);                            // 0x0062EC60
-    int IndexOfActiveMember(unsigned int value);                                          // 0x00631850
-    bool IsInCamp();                                                                      // 0x0062F250
-    int IsInParty(unsigned int id);                                                       // 0x00631830
-    int IsInPartyPool(unsigned int value);                                                // 0x006316F0
-    int IsNonPartyFollower(unsigned int id);                                              // 0x00631870
-    bool IsObjectInMemberRoom(CCObject *obj);                                             // 0x00637460
-    bool IsPerceivingHostiles();                                                          // 0x0062F9F0
-    bool IsSelected(unsigned int id);                                                     // 0x006316D0
-    void Load();                                                                          // 0x00637D50
-    void LoadFromSave(Gff4::BlockRef *savedParty);                                        // 0x0062F320
-    void ModifyFollowerApproval(unsigned int id, int delta);                              // 0x006311A0
-    void OnSelectionChanged();                                                            // 0x00637220
+                              std::vector<CCCreature *> *out);           // 0x006360C0
+    bool HandleMessage(const ::ApplyPartyPickerChangesMessage &message); // 0x00636F50
+    bool HandleMessage(const ::HideAlertMessage &message);               // 0x0062F220
+    bool HandleMessage(const ::HideUberAlertMessage &message);           // 0x0062F240
+    bool HandleMessage(const ::SelectCharacterMessage &message);         // 0x00639F90
+    bool HandleMessage(const ::SelectNextCharacterMessage &message);     // 0x00636E20
+    bool HandleMessage(const ::SelectPartyMemberIndexMessage &message);  // 0x00639FB0
+    bool HandleMessage(const ::SelectPreviousCharacterMessage &message); // 0x00636E30
+    bool HandleMessage(const ::ToggleFullPartySelectMessage &message);   // 0x00636E40
+    bool HandleMessage(const ::ToggleHoldPartyMessage &message);         // 0x0062F1F0
+    bool HandleMessage(const ::ToggleRunWalkMessage &message);           // 0x0062EC60
+    int IndexOfActiveMember(unsigned int value);                         // 0x00631850
+    bool IsInCamp();                                                     // 0x0062F250
+    int IsInParty(unsigned int id);                                      // 0x00631830
+    int IsInPartyPool(unsigned int value);                               // 0x006316F0
+    int IsNonPartyFollower(unsigned int id);                             // 0x00631870
+    bool IsObjectInMemberRoom(CCObject *obj);                            // 0x00637460
+    bool IsPerceivingHostiles();                                         // 0x0062F9F0
+    bool IsSelected(unsigned int id);                                    // 0x006316D0
+    void Load();                                                         // 0x00637D50
+    void LoadFromSave(Gff4::BlockRef *savedParty);                       // 0x0062F320
+    void ModifyFollowerApproval(unsigned int id, int delta);             // 0x006311A0
+    void OnSelectionChanged();                                           // 0x00637220
     static void __stdcall RebuildSelectionIds(
         ECBase::ECDynArray<unsigned int> &ids,
         SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,

@@ -130,7 +130,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     }
     virtual ItemPossessor *GetItemContainer() // CGameObject slot 13: 0x00750EC0 (folded with Store's and CCCreature's)
     {
-        return static_cast<ItemPossessor *>(this);
+        return this;
     }
 
     static Messages::ClassInfo s_classInfo;

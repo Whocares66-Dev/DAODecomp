@@ -152,7 +152,7 @@ class CCCreature : public CCObject, public ItemPossessor
     }
     virtual ItemPossessor *GetItemContainer()
     {
-        return static_cast<ItemPossessor *>(this);
+        return this;
     }
     virtual void SaveToStruct(Gff4::BlockRef *saveBlock);
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags);
