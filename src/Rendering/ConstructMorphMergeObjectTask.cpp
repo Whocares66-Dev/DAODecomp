@@ -806,9 +806,10 @@ void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array
 
         if (splitVertex >= 0)
         {
+            const unsigned split = splitVertex;
             for (unsigned int i = 0; i < indices->size(); ++i)
             {
-                if ((*indices)[i] == static_cast<unsigned int>(splitVertex))
+                if ((*indices)[i] == split)
                 {
                     ECBase::ECDynArray<unsigned int> subpolygon(0);
                     unsigned int cutPosition = i + 1;
@@ -818,7 +819,7 @@ void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array
                         vertex = (*indices)[cutPosition];
                         subpolygon.push_back(vertex);
                         indices->RemoveAt(cutPosition);
-                    } while (vertex != static_cast<unsigned int>(splitVertex));
+                    } while (vertex != split);
                     TriangulatePolygon(&subpolygon, points, out);
                     break;
                 }
@@ -948,8 +949,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreatePoly
         } while (index < count);
     }
     TriangulatePolygon(&indices, &pointsArr, &triangles);
-    Graphics::IBaseObject *prim =
-        CreatePolygonPrimitive(points, count, &triangles[0], static_cast<int>(triangles.size), a, b);
+    Graphics::IBaseObject *prim = CreatePolygonPrimitive(points, count, &triangles[0], triangles.size, a, b);
     static_cast<Object *>(prim)->CreateTriggerSubObject(points, &triangles[0], count, triangles.size);
     return prim;
 }
@@ -1305,15 +1305,14 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrus
         {
             ECBase::ECString lowered = name->ToLowerAscii();
             unsigned int pos = lowered.find(g_mmhExtension, 0);
-            if (pos != (unsigned int)-1)
+            if (pos != ECBase::ECString::npos)
                 lowered = lowered.CheckedSubstring(0, pos);
             Multithreading::SynchSafePointer<ObjectBlueprint> handle = FindObjectBlueprint(&lowered);
             if (handle.target == 0)
                 handle = LoadObjectBlueprint(&lowered);
             if (handle.target == 0)
                 return 0;
-            Object *result = handle.Get()->InstantiateAsCrust(*effectName, &object, w1, w2, w3);
-            return result ? static_cast<Graphics::IBaseObject *>(result) : 0;
+            return handle.Get()->InstantiateAsCrust(*effectName, &object, w1, w2, w3);
         }
     }
     return 0;
@@ -1330,16 +1329,14 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorphXm
         Multithreading::SynchSafePointer<Morph> sp(*other);
         if (sp.target == 0)
         {
+            return 0;
         }
-        else
+        if (!name->empty())
         {
-            if (!name->empty())
-            {
-                Morph *holder = sp.Get();
-                holder->name = *name;
-            }
-            return sp.Get()->WriteXML(*arg);
+            Morph *holder = sp.Get();
+            holder->name = *name;
         }
+        return sp.Get()->WriteXML(*arg);
     }
     return 0;
 }
@@ -1651,7 +1648,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
     ECMemory::PoolScope scope(pool);
     ECBase::ECString lowered = name->ToLowerAscii();
     unsigned int idx = lowered.find(g_mmhExtension, 0);
-    if (idx != (unsigned int)-1)
+    if (idx != ECBase::ECString::npos)
         lowered = lowered.CheckedSubstring(0, idx);
 
     Multithreading::SynchSafePointer<ObjectBlueprint> handle = FindObjectBlueprint(&lowered);
@@ -1707,8 +1704,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMerg
     {
         cur = parts[0];
         parts.VectorEraseAt(0);
-        Object *r = cur.Get()->Instantiate(*objectName, w1, w2, w3, parts);
-        result = static_cast<Graphics::IBaseObject *>(r);
+        result = cur.Get()->Instantiate(*objectName, w1, w2, w3, parts);
     }
     else
     {
