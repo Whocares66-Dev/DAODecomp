@@ -21369,8 +21369,8 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0097B1F0		member	__thiscall	?FUN_0097B1F0@GFxCharacter@@QAE_NXZ	bool GFxCharacter::FUN_0097B1F0()	src/ThirdParty_Scaleform/0x0097B1F0_FUN_0097B1F0.cpp
 0x0097B210		free	__fastcall	?FUN_0097B210@@YIPAXPAX@Z	void* __fastcall FUN_0097B210(void* p)	src/ThirdParty_Scaleform/0x0097B210_FUN_0097B210.cpp
 0x0097B240		member	__thiscall	?Fn@GFxCharacterX@@QAEXXZ	void GFxCharacterX::Fn()	src/ThirdParty_Scaleform/0x0097B240_FUN_0097B240.cpp
-0x0097B2A0		member	__thiscall	?FUN_0097B2A0@ScaleformObject@@QAEHMM@Z	int ScaleformObject::FUN_0097B2A0(float x, float y)	src/ThirdParty_Scaleform/0x0097B2A0_FUN_0097B2A0.cpp
-0x0097B2E0		member	__thiscall	?FUN_0097B2E0@FUN_0097B2E0_Class@@QAEXMM_N@Z	void FUN_0097B2E0_Class::FUN_0097B2E0(float a, float b, bool flag)	src/ThirdParty_Scaleform/0x0097B2E0_FUN_0097B2E0.cpp
+0x0097B2A0		member	__thiscall	?CheckPointTestCache@GFxCharacter@@IBE_NMM@Z	bool GFxCharacter::CheckPointTestCache(Float x, Float y) const	src/ThirdParty_Scaleform/GFxASCharacter.cpp
+0x0097B2E0		member	__thiscall	?SetPointTestCache@GFxCharacter@@IBEXMM_N@Z	void GFxCharacter::SetPointTestCache(Float x, Float y, bool hit) const	src/ThirdParty_Scaleform/GFxASCharacter.cpp
 0x0097B320		member	__thiscall	?ReleasePair@FUN_0097B320_t@@QAEXXZ	void FUN_0097B320_t::ReleasePair()	src/ThirdParty_Scaleform/0x0097B320_FUN_0097B320.cpp
 0x0097B350	CInstancePhysicsNode::ClearPhysicsActor	virtual	__thiscall	?ClearPhysicsActor@CInstancePhysicsNode@@UAEXXZ	void CInstancePhysicsNode::ClearPhysicsActor()	src/Rendering/SpeedTreeForest.cpp
 0x0097B360		member	__thiscall	?Method@ScaleformOwner@@QAEXPAVScaleformTarget@@@Z	void ScaleformOwner::Method(ScaleformTarget* param_1)	src/ThirdParty_Scaleform/0x0097B360_FUN_0097B360.cpp

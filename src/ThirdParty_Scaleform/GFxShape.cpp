@@ -3102,7 +3102,7 @@ bool GFxConstShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, co
             s9g->Release();
         return true;
     }
-    if (pinst && !s9g && static_cast<char>(pinst->CheckPointTestCache(pt.x, pt.y)))
+    if (pinst && !s9g && pinst->CheckPointTestCache(pt.x, pt.y))
     {
         UInt8 flags = pinst->Flags;
         flags >>= 3;
@@ -3112,7 +3112,7 @@ bool GFxConstShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, co
     GFxSwfPathData::PathsIterator it(this);
     bool result = PointTestLocalImpl(it, s9g, pt.x, pt.y);
     if (pinst)
-        const_cast<GFxCharacter *>(pinst)->SetPointTestCache(pt.x, pt.y, result);
+        pinst->SetPointTestCache(pt.x, pt.y, result);
     if (s9g)
         s9g->Release();
     return result;
@@ -3424,7 +3424,7 @@ bool GFxShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const G
             s9g->Release();
         return true;
     }
-    if (pinst && !s9g && static_cast<char>(pinst->CheckPointTestCache(pt.x, pt.y)))
+    if (pinst && !s9g && pinst->CheckPointTestCache(pt.x, pt.y))
     {
         UInt8 flags = pinst->Flags;
         flags >>= 3;
@@ -3434,7 +3434,7 @@ bool GFxShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const G
     GFxPathData::PathsIterator it(this);
     bool result = PointTestLocalImpl(it, s9g, pt.x, pt.y);
     if (pinst)
-        const_cast<GFxCharacter *>(pinst)->SetPointTestCache(pt.x, pt.y, result);
+        pinst->SetPointTestCache(pt.x, pt.y, result);
     if (s9g)
         s9g->Release();
     return result;

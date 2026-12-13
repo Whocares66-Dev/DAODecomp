@@ -57,8 +57,7 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     // GFxASCharacter ctor 0x0097F7A0), Ratio +0x20, parent +0x24, Cxform ctor at
     // +0x28 (0x20 bytes), Matrix ctor at +0x48 (0x18 bytes), ClipDepth word at
     // +0x68 and Flags byte at +0x6A; size 0x6C (the GFxASCharacter ctor puts
-    // GASObjectInterface at +0x6C). +0x60..+0x67 is written by no GFxCharacter
-    // code found.
+    // GASObjectInterface at +0x6C).
     GFxResourceId Id;
     int Depth;
     UInt CreateFrame;
@@ -70,9 +69,9 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
 
     Cxform ColorTransform;
     Matrix Matrix_1;
-    // The last point hit-tested and its result (Flags bits 0x4 valid, 0x8 hit).
-    Float PointTestX; // +0x60
-    Float PointTestY; // +0x64
+    // The last point hit-tested and its result (Flags bits 0x4 miss, 0x8 hit).
+    mutable Float PointTestX; // +0x60
+    mutable Float PointTestY; // +0x64
     UInt16 ClipDepth;
 
     enum FlagMasks
@@ -80,7 +79,7 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
         Mask_Scale9GridExists = 0x1,
         Mask_TopmostLevel = 0x2
     };
-    UInt8 Flags;
+    mutable UInt8 Flags; // +0x6A, shared with the point test cache
 
     void SetTopmostLevelFlag(bool vArg = true)
     {
@@ -90,10 +89,10 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     {
         SetTopmostLevelFlag(false);
     }
-    void SetDirtyFlag();                                // 0x0097B020
-    int CheckPointTestCache(Float x, Float y) const;    // 0x0097B2A0
-    void InvalidatePointTestCache();                    // 0x0097B310
-    void SetPointTestCache(Float x, Float y, bool hit); // 0x0097B2E0
+    void SetDirtyFlag();                                      // 0x0097B020
+    bool CheckPointTestCache(Float x, Float y) const;         // 0x0097B2A0
+    void InvalidatePointTestCache();                          // 0x0097B310
+    void SetPointTestCache(Float x, Float y, bool hit) const; // 0x0097B2E0
     virtual void UpdateAlphaFlag()
     {
     }
