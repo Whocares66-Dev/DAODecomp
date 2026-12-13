@@ -21,10 +21,8 @@ class SubmissionQueue
     virtual void Clear() = 0;
     SubmissionQueue(int type);
     static void *Create(int type);
-    union {
-        int unk4;
-        int kind;
-    }; // +0x4
+    int kind; // +0x04 (0 = SubmissionQueueNULL, 1 = SubmissionQueueProgram)
+
   protected:
     // The base slot is pure; concrete queues fold this implementation together.
     __forceinline void AddAllItems(ECBase::ECDynArray<Graphics::IRenderableNode *> *items)

@@ -6,9 +6,8 @@
 
 // From src/Rendering/0x0046D170_Renderer_SubmissionQueue_SubmissionQueue.cpp
 // FUNCTION: 0x0046D170
-Renderer::SubmissionQueue::SubmissionQueue(int type)
+Renderer::SubmissionQueue::SubmissionQueue(int type) : kind(type)
 {
-    unk4 = type;
 }
 
 // From src/Rendering/0x0046D190_Renderer_SubmissionQueue_SubmissionQueue.cpp

@@ -323,18 +323,16 @@ void Renderer::ICameraInternal::ProjectToScreen(const Math::Vector4f &world, flo
 // FUNCTION: 0x00465D00
 void Renderer::ICameraInternal::LoadSubmissionProgram()
 {
-    SubmissionQueueProgram *p = static_cast<SubmissionQueueProgram *>(queue);
-    if (p)
+    if (!queue)
+        return;
+    const int kind = queue->kind;
+    if (kind == 1)
     {
-        int kind = p->kind;
-        if (kind == 1)
+        ECBase::ECString name(g_graphics->strD0);
+        if (!name.empty())
         {
-            ECBase::ECString name(g_graphics->strD0);
-            if (!name.empty())
-            {
-                SubmissionQueueProgram *q = static_cast<SubmissionQueueProgram *>(queue);
-                q->Load(&name, true);
-            }
+            SubmissionQueueProgram *program = static_cast<SubmissionQueueProgram *>(queue);
+            program->Load(&name, true);
         }
     }
 }
