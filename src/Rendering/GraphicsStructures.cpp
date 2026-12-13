@@ -478,6 +478,17 @@ static __forceinline void SetPrimitiveVertexElements(MeshChunk *chunk)
     chunk->vertexElements[2].stream = -1;
 }
 
+static inline void SetPrimitiveMesh(Multithreading::SynchSafePointer<ObjectBlueprint> &result,
+                                    const Multithreading::SynchSafePointer<Mesh> &mesh)
+{
+    result.Get()->name = mesh.Get()->name;
+    const ECBase::ECString &meshName = mesh.Get()->name;
+    ECBase::ECDynArray<ECBase::ECString> &names = result.Get()->meshNames;
+    names.push_back(meshName);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > &meshes = result.Get()->meshes;
+    meshes.push_back(mesh);
+}
+
 static inline void SetPrimitiveRoot(Multithreading::SynchSafePointer<ObjectBlueprint> &result,
                                     ObjectNodeMeshBlueprint *node)
 {
@@ -586,17 +597,12 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     lineNode->materialName.Assign(material);
     lineNode->children.push_back(fillNode);
 
-    result.Get()->name = mesh.Get()->name;
-    const ECBase::ECString &meshName = mesh.Get()->name;
-    ECBase::ECDynArray<ECBase::ECString> &names = result.Get()->meshNames;
-    names.push_back(meshName);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > &meshes = result.Get()->meshes;
-    meshes.push_back(mesh);
+    SetPrimitiveMesh(result, mesh);
     SetPrimitiveRoot(result, lineNode);
     return result;
 }
 
-// The fourth float in the primitive vertex stream carries the packed ARGB bits.
+// The fourth component is loaded and stored as a float, even for packed ARGB colors.
 static inline float PackedColor(const unsigned int &color)
 {
     return reinterpret_cast<const float &>(color);
@@ -798,12 +804,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     root->children.push_back(bottom);
     root->children.push_back(top);
     root->children.push_back(tube);
-    result.Get()->name = mesh.Get()->name;
-    const ECBase::ECString &meshName = mesh.Get()->name;
-    ECBase::ECDynArray<ECBase::ECString> &meshNames = result.Get()->meshNames;
-    meshNames.push_back(meshName);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > &meshes = result.Get()->meshes;
-    meshes.push_back(mesh);
+    SetPrimitiveMesh(result, mesh);
     SetPrimitiveRoot(result, root);
     return result;
 }
@@ -876,12 +877,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     node->vertexCount = count;
     node->boundingShape = chunk;
     node->materialName = ECBase::ECString(GetPrimitiveMaterial(g_primitiveMaterialW, g_primitiveMaterialNoD, false));
-    result.Get()->name = mesh.Get()->name;
-    const ECBase::ECString &meshName = mesh.Get()->name;
-    ECBase::ECDynArray<ECBase::ECString> &names = result.Get()->meshNames;
-    names.push_back(meshName);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > &meshes = result.Get()->meshes;
-    meshes.push_back(mesh);
+    SetPrimitiveMesh(result, mesh);
     SetPrimitiveRoot(result, node);
     return result;
 }
@@ -908,7 +904,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> CreateBoxMesh()
                                       1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
     static unsigned short s_boxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
                                               2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
-    return CreatePrimitiveMesh(0, s_boxVertices, sizeof(s_boxVertices) / sizeof(Vector3), s_boxIndices,
+    return CreatePrimitiveMesh(TriangleList, s_boxVertices, sizeof(s_boxVertices) / sizeof(Vector3), s_boxIndices,
                                sizeof(s_boxIndices) / sizeof(s_boxIndices[0]));
 }
 
@@ -945,7 +941,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateConeMesh()
 
         } while (i < g_primitiveSegments);
     Multithreading::SynchSafePointer<ObjectBlueprint> result(0);
-    result = CreatePrimitiveMesh(0, vertices, vertexCount, indices, indexCount);
+    result = CreatePrimitiveMesh(TriangleList, vertices, vertexCount, indices, indexCount);
     delete[] vertices;
     delete[] indices;
     return result;
@@ -992,7 +988,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCylinderMesh()
         } while (i < g_primitiveSegments);
     }
     Multithreading::SynchSafePointer<ObjectBlueprint> result(0);
-    result = CreatePrimitiveMesh(0, vertices, vertexCount, indices, indexCount);
+    result = CreatePrimitiveMesh(TriangleList, vertices, vertexCount, indices, indexCount);
     delete[] vertices;
     delete[] indices;
     return result;
@@ -1008,7 +1004,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateSphereMesh()
     int indexCount = 0;
     BuildSphereMesh(&centre, 1.0f, g_primitiveSegments, &vertices, &vertexCount, &indices, &indexCount);
     Multithreading::SynchSafePointer<ObjectBlueprint> result(0);
-    result = CreatePrimitiveMesh(0, vertices, vertexCount, indices, indexCount);
+    result = CreatePrimitiveMesh(TriangleList, vertices, vertexCount, indices, indexCount);
     delete[] vertices;
     delete[] indices;
     return result;
