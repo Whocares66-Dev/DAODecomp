@@ -259,7 +259,7 @@ void MovementController::PushAnimInput(MoveUpdateFrame *update)
 // FUNCTION: 0x00A635D0
 void MovementController::UpdateSpeed(int dt, float unused)
 {
-    const float elapsedSeconds = static_cast<float>(dt * static_cast<double>(0.001f));
+    const float elapsedSeconds = dt * 0.001f;
     float target = GetSpeed();
     targetSpeed = target;
     if (visible && 4 == animationController->data.mode)
@@ -268,8 +268,8 @@ void MovementController::UpdateSpeed(int dt, float unused)
     }
     else if (target > speed)
     {
-        const double accelerated = speed + static_cast<double>(kMovementSpeedAccelRate) * elapsedSeconds;
-        speed = static_cast<float>(accelerated > target ? target : accelerated);
+        const double accelerated = speed + kMovementSpeedAccelRate * elapsedSeconds;
+        speed = accelerated > target ? target : accelerated;
     }
     else
     {
@@ -280,8 +280,8 @@ void MovementController::UpdateSpeed(int dt, float unused)
         }
         else
         {
-            const double decelerated = speed - static_cast<double>(kMovementSpeedAccelRate) * elapsedSeconds;
-            speed = static_cast<float>(decelerated < target ? target : decelerated);
+            const double decelerated = speed - kMovementSpeedAccelRate * elapsedSeconds;
+            speed = decelerated < target ? target : decelerated;
         }
     }
 }
@@ -641,7 +641,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
 
     const double blendInterval = 0.075f;
     float blendSteps = step / blendInterval;
-    blendSteps = ceil(static_cast<double>(blendSteps));
+    blendSteps = ceil(blendSteps);
     float blend = 1.0f - std::pow(0.9f, static_cast<int>(blendSteps));
     if (!s_blendAdvanceStep)
         blend = 1.0f;
@@ -749,7 +749,7 @@ void MovementController::FollowPath(MoveUpdateFrame *p)
     }
     UpdateSpeed(p->milliseconds, distanceLeft);
     float step = StepLength(p->milliseconds);
-    if (distanceLeft < stop + static_cast<double>(Math::EPSILON))
+    if (distanceLeft < stop + Math::EPSILON)
     {
         SetState(3);
     }
