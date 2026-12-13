@@ -2092,13 +2092,11 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
     }
     if (out->HasField(Gff4::FieldId::SavegameObjectActive))
     {
-        unsigned char b = active && !deactivationPending;
-        out->SetUInt8(Gff4::FieldId::SavegameObjectActive, b);
+        out->SetUInt8(Gff4::FieldId::SavegameObjectActive, active && !deactivationPending);
     }
     if (out->HasField(Gff4::FieldId::SavegameObjectImmortal))
     {
-        unsigned char b = static_cast<unsigned char>(immortal);
-        out->SetUInt8(Gff4::FieldId::SavegameObjectImmortal, b);
+        out->SetUInt8(Gff4::FieldId::SavegameObjectImmortal, immortal);
     }
     if (out->HasField(Gff4::FieldId::SavegameObjectPlot))
     {
@@ -2672,8 +2670,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
         }
         if (saveStruct->HasField(Gff4::FieldId::SavegameObjectImmortal))
         {
-            unsigned char d = static_cast<unsigned char>(immortal);
-            immortal = saveStruct->GetUInt8(Gff4::FieldId::SavegameObjectImmortal, d) != 0;
+            immortal = saveStruct->GetUInt8<unsigned char>(Gff4::FieldId::SavegameObjectImmortal, immortal) != 0;
         }
         if (saveStruct->HasField(Gff4::FieldId::SavegameObjectPlot))
         {
@@ -3207,18 +3204,16 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     CResGFF::ListRef list;
     gff->GetStruct(&eventScripts, handle, "EventScripts");
     gff->GetList(&list, &eventScripts, "EnabledEvents");
-    int i = 0;
-    while (i < static_cast<int>(gff->GetListCount(&list)))
+    for (int i = 0; i < static_cast<int>(gff->GetListCount(&list)); ++i)
     {
         gff->GetListElement(&item, &list, i);
         int id = gff->ReadFieldINT(&item, "EventId", &success, 0);
         std::set<int>::iterator it = disabledEvents.end();
         --it;
         disabledEvents.insert(it, id);
-        ++i;
     }
     gff->GetList(&list, &eventScripts, "EventListeners");
-    for (i = 0; i < static_cast<int>(gff->GetListCount(&list)); ++i)
+    for (int i = 0; i < static_cast<int>(gff->GetListCount(&list)); ++i)
     {
         gff->GetListElement(&item, &list, i);
         EventListener *listener = new EventListener;
