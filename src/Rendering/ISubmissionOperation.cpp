@@ -602,7 +602,7 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
         return;
 
     unsigned preDirectiveCount = items20.size();
-    __declspec(align(8)) ECBase::ECDynArray<Graphics::IRenderableNode *> *list = &items10;
+    ECBase::ECDynArray<Graphics::IRenderableNode *> *list = &items10;
     ISubmissionOperation **preDirectives = CheckedData(items20);
     ISubmissionOperation **postDirectives = CheckedData(items30);
     Graphics::IRenderableNode **nodes = CheckedData(*list);
@@ -717,11 +717,11 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
 {
     unsigned count20;
     count20 = items20.size();
-    __declspec(align(8)) ECBase::ECDynArray<Graphics::IRenderableNode *> *v0 = &items10;
+    ECBase::ECDynArray<Graphics::IRenderableNode *> *v0 = &items10;
     unsigned count10 = v0->size();
     ISubmissionOperation **f20 = CheckedData(items20);
     ISubmissionOperation **f30 = CheckedData(items30);
-    Graphics::IRenderableNode **f10 = CheckedData(*v0);
+    Graphics::IRenderableNode **f10 = v0->size() ? &*v0->begin() : 0;
     SubmissionStage *self = this;
 
     unsigned i = 0;
