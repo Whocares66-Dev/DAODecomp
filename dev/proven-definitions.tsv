@@ -19899,7 +19899,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0091DA20		member	__thiscall	??1FUN_0091DA20@@QAE@XZ	FUN_0091DA20::~FUN_0091DA20()	src/ThirdParty_Scaleform/0x0091DA20_FUN_0091DA20.cpp
 0x0091DA40		member	__thiscall	?FUN_0091DA40@FUN_0091DA40_this@@QAEXPAEH@Z	void FUN_0091DA40_this::FUN_0091DA40(unsigned char* p, int n)	src/ThirdParty_Scaleform/0x0091DA40_FUN_0091DA40.cpp
 0x0091DA80		member	__thiscall	??0GFxImageFileInfo@@QAE@ABU0@@Z	GFxImageFileInfo::GFxImageFileInfo(const GFxImageFileInfo& other) : GFxResourceFileInfo(other)	src/ThirdParty_Scaleform/0x0091DA80_FUN_0091DA80.cpp
-0x0091DAE0		member	__thiscall	??0GFxMovieDefBindStates@@QAE@PAVGFxSharedState@@@Z	GFxMovieDefBindStates::GFxMovieDefBindStates(GFxSharedState *sharedState)	src/ThirdParty_Scaleform/GFxLoadProcess.cpp
+0x0091DAE0	GFxMovieDefBindStates::GFxMovieDefBindStates	member	__thiscall	??0GFxMovieDefBindStates@@QAE@PAVGFxSharedState@@@Z	GFxMovieDefBindStates::GFxMovieDefBindStates(GFxSharedState *sharedState)	src/ThirdParty_Scaleform/GFxLoadProcess.cpp
 0x0091DC20		free	__fastcall	?FUN_0091DC20@@YIXPAVGRefCountBaseImpl@@@Z	void __fastcall FUN_0091DC20(GRefCountBaseImpl* self)	src/ThirdParty_Scaleform/0x0091DC20_FUN_0091DC20.cpp
 0x0091DCC0		member	__thiscall	?Get@FUN_0091DCC0@@QAEPAHE@Z	int* FUN_0091DCC0::Get(unsigned char flags)	src/ThirdParty_Scaleform/0x0091DCC0_FUN_0091DCC0.cpp
 0x0091DCE0		member	__thiscall	?SetRelativePathForDataDef@GFxLoadStates@@QAEXPAVGFxMovieDataDef@@@Z	void GFxLoadStates::SetRelativePathForDataDef(GFxMovieDataDef *pdef)	src/ThirdParty_Scaleform/GFxLoadProcess.cpp
@@ -21030,7 +21030,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x00962710		member	__thiscall	??0GFxFontData@@QAE@PBDI@Z	GFxFontData::GFxFontData(const char* name, unsigned flags) throw() : GFxFont(flags), unk20(0), unk24(0), table(0)	src/ThirdParty_Scaleform/GFxFontData.cpp
 0x009627C0		virtual	__thiscall	??1GFxFontData@@UAE@XZ	GFxFontData::~GFxFontData() throw()	src/ThirdParty_Scaleform/GFxFontData.cpp
 0x00962840		virtual	__thiscall	?vf0C@GFxFontData@@UAEHG@Z	int GFxFontData::vf0C(unsigned short value)	src/ThirdParty_Scaleform/GFxFontData.cpp
-0x009629C0		member	__thiscall	?Read@GFxFontDataCompactedSwf@@QAEXPAVGFxLoadProcess@@ABUGFxTagInfo@@@Z	void GFxFontDataCompactedSwf::Read(GFxLoadProcess *load, const GFxTagInfo &tag)	src/ThirdParty_Scaleform/GFxFontResource.cpp
+0x009629C0	GFxFontDataCompactedSwf::Read	member	__thiscall	?Read@GFxFontDataCompactedSwf@@QAEXPAVGFxLoadProcess@@ABUGFxTagInfo@@@Z	void GFxFontDataCompactedSwf::Read(GFxLoadProcess *load, const GFxTagInfo &tag)	src/ThirdParty_Scaleform/GFxFontResource.cpp
 0x00963600		member	__thiscall	?FUN_00963600@FUN_00961DC0_Context@@QAEXABURefInput@@I@Z	void FUN_00961DC0_Context::FUN_00963600(const RefInput& input, unsigned index)	src/ThirdParty_Scaleform/0x00963600_FUN_00963600.cpp
 0x009638E0		virtual	__thiscall	?vfunction10@GFxFontData@@UAEMII@Z	float GFxFontData::vfunction10(unsigned a, unsigned b)	src/ThirdParty_Scaleform/GFxFontData.cpp
 0x00963930		member	__thiscall	?FUN_00963930@ScaleformObject@@QAEXPAX@Z	void ScaleformObject::FUN_00963930(void* item)	src/ThirdParty_Scaleform/0x00963930_FUN_00963930.cpp
