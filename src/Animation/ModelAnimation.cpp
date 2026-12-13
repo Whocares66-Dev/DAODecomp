@@ -149,7 +149,7 @@ int Animation::ModelAnimation::SweepEvents(unsigned int owner, const wchar_t *no
     int index = initialIndex + direction;
     int lastIndex = initialIndex;
     double distance = direction > 0 ? currentTime - previousTime : previousTime - currentTime;
-    if (dt > 0.0 && eventList.first != 0 && Gff4::ListCount(eventList) > 0.0f)
+    if (dt > 0.0 && eventList.base != 0 && Gff4::ListCount(eventList) > 0.0f)
     {
         double elapsed = 0.0;
         double lastTime = previousTime;
@@ -261,7 +261,7 @@ int Animation::ModelAnimation::FindEventIndex(double t)
     bool found = false;
     unsigned count = 0;
     int result = -1;
-    if (eventList.first != 0)
+    if (eventList.base != 0)
     {
         count = Gff4::ListCount(eventList);
     }
