@@ -2121,7 +2121,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
         Gff4::Field *field = out->GetField(Gff4::FieldId::SavegameObjectName);
         if (field)
         {
-            if (field->typeWord == 14)
+            if (field->typeWord == Gff4::kFieldTypeString)
             {
                 LocString *s = nameAttribute.GetValueAddress();
                 if (s->isLiteral)
@@ -2625,12 +2625,11 @@ lab:
 // FUNCTION: 0x00698E50
 void CCObject::SetSceneControlled(unsigned int scene)
 {
-    sceneControlled = static_cast<unsigned char>(scene);
+    sceneControlled = scene;
     if (sceneControlled != 0 && IsActive())
     {
         scene = CGameObject_data.Get();
-        int idx = g_lodManager.tail.IndexOf(scene);
-        if (idx != -1)
+        if (g_lodManager.tail.IndexOf(scene) != -1)
         {
             return;
         }
@@ -2694,7 +2693,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
             Gff4::Field *field = saveStruct->GetField(Gff4::FieldId::SavegameObjectName);
             if (field)
             {
-                if (field->typeWord == 14)
+                if (field->typeWord == Gff4::kFieldTypeString)
                 {
                     ECBase::ECString v = saveStruct->GetStringById(Gff4::FieldId::SavegameObjectName, L"");
                     if (!v.empty())
