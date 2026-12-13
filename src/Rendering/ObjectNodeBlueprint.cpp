@@ -424,9 +424,8 @@ void GraphicsStructures::ObjectNodeBlueprint::AddExportBinding(Object *owner, vo
                                                                unsigned char size)
 {
     typedef Object::ExportCopy ExportCopy;
+    const unsigned count = owner->exportCopies.size();
     ECBase::ECDynArray<ExportCopy> &copies = owner->exportCopies;
-    unsigned count = copies.size();
-    _ReadWriteBarrier();
     if (count == copies.capacity())
         copies.Reserve(count + 4);
     copies.resize(count + 1);
