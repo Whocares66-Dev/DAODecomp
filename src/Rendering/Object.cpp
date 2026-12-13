@@ -496,29 +496,17 @@ bool GraphicsStructures::Object::GetSoundMaterial(int *outMaterial)
 // FUNCTION: 0x005429E0
 void GraphicsStructures::Object::SetClothSimulationInTree(bool enable, GraphicsStructures::ObjectNode *node)
 {
-    ObjectNode *n = node;
-    if (n->GetKind() == 10)
+    if (node->GetKind() == 10)
     {
+        ObjectNodeCloth *cloth = static_cast<ObjectNodeCloth *>(node);
         if (enable)
-        {
-            static_cast<ObjectNodeCloth *>(node)->EnableSimulation();
-        }
+            cloth->EnableSimulation();
         else
-        {
-            static_cast<ObjectNodeCloth *>(node)->DisableSimulation();
-        }
+            cloth->DisableSimulation();
     }
-    unsigned int count = n->GetChildCount();
-    unsigned int index = 0;
-    if (count > 0)
-    {
-        do
-        {
-            GraphicsStructures::ObjectNode *child = n->GetChild(index);
-            SetClothSimulationInTree(enable, child);
-            ++index;
-        } while (index < count);
-    }
+    unsigned int count = node->GetChildCount();
+    for (unsigned int i = 0; i < count; ++i)
+        SetClothSimulationInTree(enable, node->GetChild(i));
 }
 
 // From
@@ -1145,7 +1133,7 @@ ECBase::ECString *GraphicsStructures::Object::slot02()
 // folded in the exe with Stub::GetDword_0x28 (0x0055CBD0)
 int GraphicsStructures::Object::slot15()
 {
-    return static_cast<int>(unk30);
+    return unk30;
 }
 
 // folded in the exe with Stub::GetAddress_0x40 (0x00571500)
@@ -5444,7 +5432,7 @@ unsigned int GraphicsStructures::Object::slot31()
 // folded in the exe with Stub::SetDword_0x28 (0x0054F750)
 void GraphicsStructures::Object::slot16(int value)
 {
-    unk30 = static_cast<unsigned int>(value);
+    unk30 = value;
 }
 
 // folded in the exe with Stub::GetAddress_0x68 (0x00439320)
