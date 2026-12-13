@@ -1008,23 +1008,29 @@ void CCArea::RemoveCreature(IKDNode *node, CCCreature *creature)
     CreatureTreeEntry entry;
     if (node->vf04())
     {
-        CCCreature *c = creature;
         do
         {
+            int axis;
             float split;
             KDCreatureBranch *branch = static_cast<KDCreatureBranch *>(node);
-            branch->GetSplit((int *)&creature, &split);
+            branch->GetSplit(&axis, &split);
             double coordinate;
-            if (creature == 0)
-                coordinate = c->position.x;
+            double boundary;
+            if (axis == 0)
+            {
+                coordinate = creature->position.x;
+                boundary = split;
+            }
             else
-                coordinate = c->position.y;
-            if (split >= coordinate)
+            {
+                coordinate = creature->position.y;
+                boundary = split;
+            }
+            if (boundary >= coordinate)
                 node = branch->left;
             else
                 node = branch->right;
         } while (node->vf04());
-        creature = c;
     }
     KDCreatureNode *leaf = static_cast<KDCreatureNode *>(node);
     leaf->GetEntry(&entry);
