@@ -677,7 +677,6 @@ class Coordinator:
                 provenance=meta,
                 changes=changes,
                 bases=bases,
-                checks=cache,
             )
 
             def file_result():
@@ -744,7 +743,8 @@ class Coordinator:
                     return
                 return self.rejected_source(row, key, event, data, outcome["report"])
 
-        if correct:
+        # accept.main files a candidate immediately and has no preview mode.
+        if correct and work_id.kind(addr) != "function":
             try:
                 check(preview=True)
             except (ValueError, OSError, subprocess.SubprocessError):

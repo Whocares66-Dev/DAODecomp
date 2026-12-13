@@ -1467,7 +1467,6 @@ def finish(
                         plan["expected"],
                         plan=plan,
                         checks=checks,
-                        verification=verification,
                         preview=batch,
                     )
                 else:

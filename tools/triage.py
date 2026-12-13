@@ -50,13 +50,13 @@ def identifier(value):
     return "0x%08X" % int(value, 16)
 
 
-def requeue(addr, tier, hint, **meta):
+def requeue(addr, tier, hint, *, repo=REPO, release_claim=True, **meta):
     """meta: work metadata for drive.py (kind: decompile|retry|continue|rename|escalate, effort, budget, layer, why)."""
     addr = identifier(addr)
     when = datetime.datetime.now().isoformat(timespec="seconds")
     if hint and work_id.kind(addr) == "function":
         jsonlog.append(
-            REPO / "build" / "attempts.jsonl",
+            repo / "build" / "attempts.jsonl",
             json.dumps(
                 dict(
                     address=addr,
@@ -72,10 +72,10 @@ def requeue(addr, tier, hint, **meta):
         )
     rec = dict(address=addr, tier=tier, hint=hint, when=when)
     rec.update({k: v for k, v in meta.items() if v not in (None, "")})
-    jsonlog.append(REPO / "build" / "requeue.jsonl", json.dumps(rec))
-    (TRIAGE / (work_id.filename(addr) + ".json")).unlink(missing_ok=True)
-    if work_id.kind(addr) == "function":
-        (REPO / "build" / "claims" / addr).unlink(missing_ok=True)
+    jsonlog.append(repo / "build" / "requeue.jsonl", json.dumps(rec))
+    (repo / "build" / "triage" / (work_id.filename(addr) + ".json")).unlink(missing_ok=True)
+    if release_claim and work_id.kind(addr) == "function":
+        (repo / "build" / "claims" / addr).unlink(missing_ok=True)
     print("requeued %s%s" % (addr, " on " + tier if tier else ""))
 
 
