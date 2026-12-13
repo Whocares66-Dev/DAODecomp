@@ -221,8 +221,6 @@ template <class T> static inline typename std::vector<T>::size_type CallVectorSi
     __pragma(inline_depth(255)) return n;
 }
 
-extern template bool std::vector<unsigned int>::empty() const;
-
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 
 template <> Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
@@ -237,8 +235,6 @@ template <> inline void ECDynArrayResize(std::vector<CreatureTreeEntry> &v, unsi
 } // namespace ECBase
 typedef Math::CollisionOutputParameter GroundHit;
 extern template Math::CollisionOutputParameter *ECBase::ECDynArray<Math::CollisionOutputParameter>::At(unsigned int);
-
-template __declspec(noinline) bool std::vector<CCPlaceable *>::empty() const;
 
 template __declspec(noinline) std::vector<CCArea::StageEntry>::~vector();
 
@@ -4300,7 +4296,7 @@ bool CCArea::WalkRoomsForSight(IRoomLayout *room, IRoomLayout *origin, unsigned 
             ECBase::ECDynArray<CCPlaceable *> doors(0);
             unsigned roomId = room->roomId;
             GetDoorsBetweenRooms(roomId, doorRoom, &doors);
-            bool empty = doors.empty();
+            bool empty = doors.IsEmpty();
             bool open = false;
             for (unsigned int j = 0; j < doors.InlineSize(); ++j)
             {
@@ -4536,7 +4532,7 @@ void CCArea::RemoveObjectFromTeam(CGameObject *object, int team)
         {
             unsigned int id = object->CGameObject_data.Get();
             members->RemoveValue(id);
-            if (members->empty())
+            if (members->IsEmpty())
             {
                 map->MapEraseDeleteVector(team);
             }
@@ -4653,7 +4649,7 @@ bool CCArea::RoomsConnectedForSight(IRoomLayout *visitor, unsigned int roomId)
     IRoomLayout *room = GetRoomById(roomId);
     if (room != 0)
     {
-        if (room->connectivityList.empty())
+        if (room->connectivityList.IsEmpty())
         {
             if (visitor->CanSeeRoom(roomId))
             {
