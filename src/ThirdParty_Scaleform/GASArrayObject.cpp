@@ -490,6 +490,14 @@ void GASArrayObject::DetachAll()
     Elements.clear();
 }
 
+static inline bool TryGetArray(GASObject &object, GASArrayObject *&array)
+{
+    if (object.GetObjectType() != GASObjectInterface::Object_Array)
+        return false;
+    array = static_cast<GASArrayObject *>(&object);
+    return true;
+}
+
 // FUNCTION: 0x009B6E70
 void GASArrayObject::Concat(GASEnvironment *penv, const GASValue &val)
 {
@@ -498,9 +506,9 @@ void GASArrayObject::Concat(GASEnvironment *penv, const GASValue &val)
         return;
 
     GASObject *pObj = val.ToObject(penv);
-    if (pObj && pObj->GetObjectType() == GASObjectInterface::Object_Array)
+    GASArrayObject *pArray;
+    if (pObj && TryGetArray(*pObj, pArray))
     {
-        GASArrayObject *pArray = static_cast<GASArrayObject *>(pObj);
         if (pArray->Elements.size())
         {
             const UPInt oldSize = Elements.size();
@@ -855,9 +863,9 @@ void GASArrayProto::sortOn(const GASFnCall &fn)
     if (fn.NArgs >= 1)
     {
         GASObject *pObj = fn.Arg(0).ToObject(fn.Env);
-        if (pObj && pObj->GetObjectType() == Object_Array)
+        GASArrayObject *pFieldArray;
+        if (pObj && TryGetArray(*pObj, pFieldArray))
         {
-            GASArrayObject *pFieldArray = static_cast<GASArrayObject *>(pObj);
             for (int i = 0; i < pFieldArray->GetSize(); ++i)
             {
                 GASValue *pVal = pFieldArray->GetElementPtr(i);
@@ -878,9 +886,9 @@ void GASArrayProto::sortOn(const GASFnCall &fn)
     if (fn.NArgs >= 2)
     {
         GASObject *pObj = fn.Arg(1).ToObject(fn.Env);
-        if (pObj && pObj->GetObjectType() == Object_Array)
+        GASArrayObject *pFlagsArray;
+        if (pObj && TryGetArray(*pObj, pFlagsArray))
         {
-            GASArrayObject *pFlagsArray = static_cast<GASArrayObject *>(pObj);
             for (int i = 0; i < pFlagsArray->GetSize() && i < static_cast<int>(fieldNames.size()); ++i)
             {
                 GASValue *pVal = pFlagsArray->GetElementPtr(i);
