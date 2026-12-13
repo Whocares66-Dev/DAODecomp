@@ -42,8 +42,6 @@
 #include "SmartData/AttributeFormatters.h"
 #include "String/String.h"
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 Messages::ClassInfo CClientOptions::s_classInfo = {-1, 0};
 
 extern CClientOptions *g_ClientOptions;
@@ -365,12 +363,10 @@ void CClientOptions::ApplyVideoSelections()
     }
     if (antialiasIndex.Get() >= 0)
     {
-        ECBase::ECDynArray<SmartData::Attribute<int> > &choices = *antialiasList.GetValueAddress();
-        int n = choices.InlineSize();
+        int n = antialiasList.GetValueAddress()->InlineSize();
         if (antialiasIndex.Get() < n)
         {
-            _ReadWriteBarrier();
-            antialiasingLevel = choices[antialiasIndex.Get()];
+            antialiasingLevel = (*antialiasList.GetValueAddress())[antialiasIndex.Get()];
             Renderer::SetMultisampleRequest(antialiasingLevel.Get());
         }
     }
