@@ -611,12 +611,17 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
 
 // FUNCTION: 0x0056C4D0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >
 
+static inline void StoreStringIndex(unsigned char *data, unsigned offset, unsigned i, int value)
+{
+    memcpy(data + (offset + (i + 1) * sizeof(unsigned int)), &value, sizeof(value));
+}
+
 // FUNCTION: 0x0056C5F0
 void Gff4::FlatListRef::SetStringElement(unsigned int i, const wchar_t *text)
 {
     int value = file->AddString(&text);
     unsigned char *data = file->data.Begin();
-    memcpy(data + (offset + (i + 1) * sizeof(unsigned int)), &value, sizeof(value));
+    StoreStringIndex(data, offset, i, value);
 }
 
 namespace Gff4
@@ -1017,7 +1022,7 @@ static __forceinline void StoreListString(const Gff4::FlatBlockRef &list, unsign
 {
     int value = AddListString(list.file, str.c_str());
     unsigned char *base = list.file->data.Begin();
-    memcpy(base + (list.offset + (i + 1) * sizeof(unsigned int)), &value, sizeof(value));
+    StoreStringIndex(base, list.offset, i, value);
 }
 
 // FUNCTION: 0x0056FA20
