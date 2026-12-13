@@ -278,7 +278,7 @@ HeroInfo::~HeroInfo()
 // SelectHeroMessage retains the original start pointer across the read barrier.
 template <class T> inline unsigned DynArrayGetCount(const ECBase::ECDynArray<T> &arr, T *begin)
 {
-    return begin == 0 ? 0 : static_cast<unsigned>(arr.RawLast() - begin);
+    return begin == 0 ? 0 : arr.RawLast() - begin;
 }
 
 template <class T> inline T &DynArrayElementAt(ECBase::ECDynArray<T> &arr, unsigned index, T *begin)
@@ -363,7 +363,7 @@ void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, ECBase::ECStrin
 // FUNCTION: 0x006CC300
 void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocString, int *outClassId)
 {
-    LocString *d = LocString().CopyTo(destLocString);
+    LocString *className = LocString().CopyTo(destLocString);
     {
         unsigned int defaultValue = 0;
         Gff4::Field *field = FindField(reader, Gff4::FieldId::SavegameMetaClass);
@@ -375,7 +375,7 @@ void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocS
         int nameId;
         if (table->GetIntByRowId(*outClassId, 0x3273f70d, &nameId))
         {
-            *d = LocString(nameId);
+            *className = LocString(nameId);
         }
     }
 }
@@ -429,20 +429,20 @@ void SaveLoadProxy::ReadMetaBackground(Gff4::StructReader reader, LocString *des
     LocString *out = LocString().CopyTo(dest);
     unsigned int defaultRow = 0;
     Gff4::Field *field = FindField(reader, Gff4::FieldId::SavegameMetaRace);
-    int id1 = reader.ReadDword(field, &defaultRow);
+    int raceId = reader.ReadDword(field, &defaultRow);
     defaultRow = 0;
     field = FindField(reader, Gff4::FieldId::SavegameMetaBackground);
     int rowId = reader.ReadDword(field, &defaultRow);
-    C2DASource *t1 = g_rules->gdaStore->FindTable(5);
-    C2DASource *t2 = g_rules->gdaStore->FindTable(0xd2);
-    if (t1 != 0 && t2 != 0)
+    C2DASource *races = g_rules->gdaStore->FindTable(5);
+    C2DASource *backgrounds = g_rules->gdaStore->FindTable(0xd2);
+    if (races != 0 && backgrounds != 0)
     {
         ECBase::ECString key;
-        if (t1->GetStringByRowId(id1, 0xb49ca166, &key))
+        if (races->GetStringByRowId(raceId, 0xb49ca166, &key))
         {
             int value;
-            bool ok = t2->GetIntByRowId(rowId, key.ToLowerAscii().Crc32(), &value) != 0;
-            if (ok)
+            bool found = backgrounds->GetIntByRowId(rowId, key.ToLowerAscii().Crc32(), &value) != 0;
+            if (found)
             {
                 *out = LocString(value);
             }
@@ -645,7 +645,7 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
         Gff4::Field *field = FindField(reader, Gff4::FieldId::SavegameMetaLevel);
         *level = reader.ReadDword(field, &defaultLevel);
     }
-    if (hero->name.GetValueAddress()->size() == 0)
+    if (hero->name.GetValueAddress()->empty())
         *heroName = name;
     ECBase::ECDynArray<HeroInfo *> *heroes = heroList.GetValueAddress();
     unsigned int count = heroes->InlineSize();
@@ -848,6 +848,7 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
             reader = *image.GetRootStructReader(&rootBuf);
         }
 
+        // SaveGame stores the module list in 0x41a9 and the override list in 0x41aa.
         bool skipHero = false;
         if (importing && reader.dataPtr && reader.HasField(0x41a9))
         {
@@ -892,8 +893,8 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
 
             if (!foundModule && g_clientExoApp && g_clientExoApp->GetModule())
             {
-                ECBase::ECString name = reader.ReadWStringById(0x41a9, L"");
-                if (name.find(module, 0) != ECBase::ECString::npos)
+                ECBase::ECString modules = reader.ReadWStringById(0x41a9, L"");
+                if (modules.find(module, 0) != ECBase::ECString::npos)
                     skipHero = true;
             }
         }
@@ -1002,7 +1003,8 @@ bool SaveLoadProxy::HandleMessage(const RefreshHeroesForImportMessage &message)
 bool SaveLoadProxy::HandleMessage(const DeleteHeroMessage &message)
 {
     ECBase::ECDynArray<HeroInfo *> *list = heroList.GetValueAddress();
-    if (message.heroIndex < static_cast<int>(list->InlineSize()))
+    const int heroCount = list->InlineSize();
+    if (message.heroIndex < heroCount)
     {
         const ECBase::ECString &name = (*list->GetOrDefault(message.heroIndex))->characterFolder;
         ECBase::ECString path;
@@ -1223,14 +1225,14 @@ bool SaveLoadProxy::HandleMessage(const DeleteSaveGameMessage &message)
 // FUNCTION: 0x006D1790
 bool SaveLoadProxy::HandleMessage(const SelectHeroMessage &msg)
 {
-    int idx = msg.heroIndex;
-    if (idx >= 0)
+    if (msg.heroIndex >= 0)
     {
+        const unsigned idx = msg.heroIndex;
         ECBase::ECDynArray<HeroInfo *> *list = heroList.GetValueAddress();
         HeroInfo **first = list->RawFirst();
         unsigned count = list->InlineSize();
         _ReadWriteBarrier();
-        if (static_cast<unsigned>(idx) < count)
+        if (idx < count)
         {
             HeroInfo *h = DynArrayAt(*list, idx, first);
             if (h != 0)
@@ -1278,7 +1280,7 @@ bool SaveLoadProxy::ImportHeroFromSave(unsigned int heroIndex, unsigned int save
     }
 
     SaveGame *saveGame = g_clientExoApp->saveGame;
-    refreshSaves = false;
+    bool imported = false;
     if (saveGame != 0)
     {
         SaveFileInfo **kindEntry = saves->At(saveIndex);
@@ -1294,7 +1296,7 @@ bool SaveLoadProxy::ImportHeroFromSave(unsigned int heroIndex, unsigned int save
                     g_clientExoApp->saveGame->characterFolderName = g_emptyString;
                     g_clientExoApp->saveGame->CreateCharacterFolder();
                     currentHeroDir.Set(g_clientExoApp->saveGame->characterFolderName);
-                    refreshSaves = true;
+                    imported = true;
                 }
             }
         }
@@ -1302,7 +1304,7 @@ bool SaveLoadProxy::ImportHeroFromSave(unsigned int heroIndex, unsigned int save
 
     importingAppearanceOnly = 0;
     importingHero = 0;
-    return refreshSaves;
+    return imported;
 }
 
 // From src/Save/0x006D1A50_SaveLoadProxy_SetMode.cpp
