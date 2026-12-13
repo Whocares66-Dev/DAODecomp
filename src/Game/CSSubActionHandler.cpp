@@ -1451,14 +1451,14 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
     }
     int state = data->GetInteger(3);
     int delay = data->GetInteger(5);
-    volatile int result = 0;
+    int result = 0;
     if (remaining - delay <= 0)
     {
         switch (state)
         {
         case 2:
             result = 1;
-            return 1;
+            break;
         case 1:
             if (count >= 0)
             {
@@ -1474,7 +1474,7 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
                     break;
                 }
                 result = 1;
-                return 1;
+                break;
             }
             result = 2;
             break;
