@@ -2171,17 +2171,23 @@ void GUI::GUIPaperdoll::SetTattooIntensity(float value)
     }
 }
 
+static inline void SetEyebrowWeight(GUI::GUIPaperdoll *doll, float weight, const ECBase::ECString &part = L"FaceM1",
+                                    const ECBase::ECString &parameter = L"g_vFacialHairWeights")
+{
+    doll->SetMorphMaterialFloat(part, parameter, static_cast<unsigned>(doll->eyebrows), weight);
+}
+
 // FUNCTION: 0x00803DC0
 void GUI::GUIPaperdoll::SetEyebrows(float value)
 {
     if (eyebrows >= 0.0f)
     {
-        SetMorphMaterialFloat(L"FaceM1", L"g_vFacialHairWeights", static_cast<unsigned>(eyebrows), 0.0f);
+        SetEyebrowWeight(this, 0.0f);
     }
     eyebrows = value;
     if (value >= 0.0f)
     {
-        SetMorphMaterialFloat(L"FaceM1", L"g_vFacialHairWeights", static_cast<unsigned>(eyebrows), 1.0f);
+        SetEyebrowWeight(this, 1.0f);
     }
     QueueMorphUpdate();
 }
