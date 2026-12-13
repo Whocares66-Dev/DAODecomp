@@ -12,7 +12,7 @@
 #include "CCCombatData.h"
 #include "CClientExoApp.h"
 #include "CProjectile.h"
-#include "GraphicsStructures/Object.h"
+#include "AnimBase/ModelObject.h"
 #include "LookAt/AimInfo.h"
 #include "CRules.h"
 #include "AI.h"
@@ -227,7 +227,7 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, Graphics::IBaseObject *model, Mat
         }
     }
 
-    GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(model);
+    GraphicsStructures::Object *object = Animation::ModelObject(model);
     if (object == 0)
     {
         return false;
