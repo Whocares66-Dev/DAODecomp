@@ -772,3 +772,9 @@ void Graphics::MaterialObject::Load()
 
     ApplyMaterialDefaults();
 }
+
+// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
+Graphics::MaterialPassStateArray::PassBinding *Graphics::MaterialPassStateArray::GetData()
+{
+    return data;
+}

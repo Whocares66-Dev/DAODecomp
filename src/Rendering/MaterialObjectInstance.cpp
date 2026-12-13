@@ -8,7 +8,6 @@
 #include "Graphics/MaterialParam.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/Texture.h"
-#include "dao_vc8_intrin.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/MaterialTechnique.h"
 #include "Graphics/MaterialParameterBlock.h"
@@ -1006,32 +1005,20 @@ Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> >::Map(
 // FUNCTION: 0x004F4F70
 void Graphics::MaterialPassStateArray::Resize(unsigned int count)
 {
-    Graphics::MaterialPassStateArray::PassBinding *ptr = 0;
     if (count > 0)
     {
-        ptr = new Graphics::MaterialPassStateArray::PassBinding[count];
-        unsigned int n = this->count;
-        if (count < n)
-        {
-            n = count;
-        }
-        for (unsigned int i = 0; i < n; ++i)
-        {
-            Graphics::MaterialPassStateArray::PassBinding *src = this->data;
-            Graphics::MaterialPassStateArray::PassBinding *s = &src[i];
-            ptr[i].pass = s->pass;
-            ptr[i].states = s->states;
-        }
-        if (this->data)
-        {
-            delete[] this->data;
-        }
+        PassBinding *replacement = new PassBinding[count];
+        const unsigned int copied = count < this->count ? count : this->count;
+        for (unsigned int i = 0; i < copied; ++i)
+            replacement[i] = data[i];
+        if (data)
+            delete[] data;
         this->count = count;
-        this->data = ptr;
+        data = replacement;
     }
     else
     {
-        this->Clear();
+        Clear();
     }
 }
 
@@ -1061,45 +1048,38 @@ Graphics::MaterialObjectInstance::~MaterialObjectInstance()
     ClearParameters();
 }
 
+static inline Graphics::MaterialPassStateArray::PassBinding *PassBindingAt(Graphics::MaterialPassStateArray &bindings,
+                                                                           unsigned int index)
+{
+    return index >= bindings.count ? &FixedArray<Graphics::MaterialPassStateArray::PassBinding>::s_default
+                                   : &bindings.data[index];
+}
+
 // From src/Rendering/0x004F53F0_Graphics_MaterialStateOverride_Rebuild.cpp
 // FUNCTION: 0x004F53F0
 void Graphics::MaterialStateOverride::Rebuild()
 {
     if (instance && states.size())
     {
-        MaterialSemantic *sem = instance->GetSemantic();
-        builtForSemantic = sem;
-        if (sem)
+        MaterialSemantic *semantic = instance->GetSemantic();
+        builtForSemantic = semantic;
+        if (semantic)
         {
-            MaterialTechnique *tech = sem->GetTechnique();
-            ECBase::ECDynArray<MaterialPass *> *list = tech->GetPasses();
+            ECBase::ECDynArray<MaterialPass *> *list = semantic->GetTechnique()->GetPasses();
             unsigned int count = list->size();
-            MaterialPass **pv = list->DataOrNull();
+            MaterialPass **passes = list->DataOrNull();
             if (count > 1)
-            {
                 count = 1;
-            }
-            MaterialPassStateArray *pb = &passBindings;
-            pb->Clear();
-            pb->Resize(count);
+            passBindings.Clear();
+            passBindings.Resize(count);
+            for (unsigned int i = 0; i < count; ++i)
             {
-                for (unsigned int i = 0; i < count; ++i)
+                PassBindingAt(passBindings, i)->pass = passes[i];
+                Multithreading::SynchSafePointer<MaterialState> *state = passes[i]->GetStateBlockRef();
+                if (state->IsValid())
                 {
-                    MaterialPassStateArray::PassBinding *e =
-                        (i >= pb->count) ? &FixedArray<MaterialPassStateArray::PassBinding>::s_default : &pb->data[i];
-                    e->pass = pv[i];
-                    Multithreading::SynchSafePointer<MaterialState> *r = pv[i]->GetStateBlockRef();
-                    if (r->IsValid())
-                    {
-                        MaterialPassStateArray::PassBinding *e2 =
-                            (i >= pb->count) ? &FixedArray<MaterialPassStateArray::PassBinding>::s_default
-                                             : &pb->data[i];
-                        r->Get()->Clone(&e2->states);
-                        MaterialPassStateArray::PassBinding *e3 =
-                            (i >= pb->count) ? &FixedArray<MaterialPassStateArray::PassBinding>::s_default
-                                             : &pb->data[i];
-                        ApplyToPass(e3);
-                    }
+                    state->Get()->Clone(&PassBindingAt(passBindings, i)->states);
+                    ApplyToPass(PassBindingAt(passBindings, i));
                 }
             }
         }
@@ -1122,7 +1102,6 @@ void Graphics::MaterialStateOverride::Apply()
         }
         unsigned n = passBindings.count;
         MaterialPassStateArray::PassBinding *first = passBindings.GetData();
-        _ReadWriteBarrier();
         if (n > 0)
         {
             MaterialPassStateArray::PassBinding *binding = first;
@@ -1414,10 +1393,4 @@ void Graphics::MaterialObjectInstance::ApplyLightmapTexture(const wchar_t *name)
 Multithreading::SynchSafePointer<Graphics::MaterialObject> *Graphics::MaterialObjectInstance::GetMaterialObject()
 {
     return &materialObject;
-}
-
-// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
-Graphics::MaterialPassStateArray::PassBinding *Graphics::MaterialPassStateArray::GetData()
-{
-    return data;
 }
