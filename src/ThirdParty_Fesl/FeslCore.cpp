@@ -3183,61 +3183,50 @@ void FUN_00420510(int count, const char *input, char *output)
     const char *in = output ? *ps : *ps;
     input = in; // HACK(0x00420510): named intermediate; its symbol number sets the operand order at the branch-1 `|`
     int len = strlen(output);
-    char temp[2];
-    temp[0] = 0;
-    temp[1] = 0;
+    char temp[2] = {0, 0};
     int i = 0;
     if (Fesl::Base64Decode(len, output, temp))
     {
         if (!temp[1])
         {
-            output[len - 4] = s_base64EncodeTable[(temp[0] & 0xff) >> 2];
-            output[len - 3] = s_base64EncodeTable[(((temp[0] & 0xff) & 3) << 4) | ((unsigned char)input[0] >> 4)];
+            output[len - 4] = s_base64EncodeTable[static_cast<unsigned char>(temp[0]) >> 2];
+            output[len - 3] = s_base64EncodeTable[((temp[0] & 3) << 4) | (static_cast<unsigned char>(input[0]) >> 4)];
             output[len - 2] =
-                s_base64EncodeTable[((input[0] & 0xf) << 2) | ((unsigned)(unsigned char)input[1] >>
-                                                               6)]; // HACK(0x00420510): (unsigned) shifts temp
-                                                                    // numbering so this `|` puts the shift first
+                s_base64EncodeTable[((input[0] & 0xf) << 2) | (static_cast<unsigned char>(input[1]) >> 6)];
             output[len - 1] = s_base64EncodeTable[input[1] & 0x3f];
             i = 2;
-            count -= 2;
+            count -= i;
         }
         else
         {
-            output[len - 4] = s_base64EncodeTable[(temp[0] & 0xff) >> 2];
-            output[len - 3] = s_base64EncodeTable[(((temp[0] & 0xff) & 3) << 4) | ((temp[1] & 0xff) >> 4)];
-            output[len - 2] = s_base64EncodeTable[(((temp[1] & 0xff) & 0xf) << 2) | ((unsigned char)input[0] >> 6)];
+            output[len - 4] = s_base64EncodeTable[static_cast<unsigned char>(temp[0]) >> 2];
+            output[len - 3] = s_base64EncodeTable[((temp[0] & 3) << 4) | (static_cast<unsigned char>(temp[1]) >> 4)];
+            output[len - 2] = s_base64EncodeTable[((temp[1] & 0xf) << 2) | (static_cast<unsigned char>(input[0]) >> 6)];
             output[len - 1] = s_base64EncodeTable[input[0] & 0x3f];
-            count -= 1;
             i = 1;
+            count -= i;
         }
     }
-    while (count >= 3)
+    for (; count >= 3; len += 4, i += 3, count -= 3)
     {
-        output[len] = s_base64EncodeTable[(input[i] & 0xff) >>
-                                          2]; // HACK(0x00420510): spelling shifts temp numbering (tail-2 `|` order)
-        output[len + 1] =
-            s_base64EncodeTable[(((unsigned char)input[i] & 3) << 4) | ((unsigned char)input[i + 1] >> 4)];
+        output[len] = s_base64EncodeTable[static_cast<unsigned char>(input[i]) >> 2];
+        output[len + 1] = s_base64EncodeTable[((input[i] & 3) << 4) | (static_cast<unsigned char>(input[i + 1]) >> 4)];
         output[len + 2] =
-            s_base64EncodeTable[(((unsigned char)input[i + 1] & 0xf) << 2) | ((unsigned char)input[i + 2] >> 6)];
-        output[len + 3] =
-            s_base64EncodeTable[(unsigned char)input[i + 2] &
-                                0x3f]; // HACK(0x00420510): redundant cast shifts temp numbering (tail-2 `|` order)
-        len += 4;
-        i += 3;
-        count -= 3;
+            s_base64EncodeTable[((input[i + 1] & 0xf) << 2) | (static_cast<unsigned char>(input[i + 2]) >> 6)];
+        output[len + 3] = s_base64EncodeTable[input[i + 2] & 0x3f];
     }
     switch (count)
     {
     case 1:
-        output[len] = s_base64EncodeTable[(unsigned char)input[i] >> 2];
+        output[len] = s_base64EncodeTable[static_cast<unsigned char>(input[i]) >> 2];
         output[len + 1] = s_base64EncodeTable[(input[i] & 3) << 4];
         output[len + 2] = '=';
         output[len + 3] = '=';
         len += 4;
         break;
     case 2:
-        output[len] = s_base64EncodeTable[(unsigned char)input[i] >> 2];
-        output[len + 1] = s_base64EncodeTable[((unsigned char)input[i + 1] >> 4) | ((input[i] & 3) << 4)];
+        output[len] = s_base64EncodeTable[static_cast<unsigned char>(input[i]) >> 2];
+        output[len + 1] = s_base64EncodeTable[((input[i] & 3) << 4) | (static_cast<unsigned char>(input[i + 1]) >> 4)];
         output[len + 2] = s_base64EncodeTable[(input[i + 1] & 0xf) << 2];
         output[len + 3] = '=';
         len += 4;
