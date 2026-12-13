@@ -14,19 +14,24 @@ void GASColorObject::SetTarget(GFxASCharacter *target)
     pCharacter = target;
 }
 
-static inline Float ReadColorOffset(const GASValue &value, const GASFnCall &fn)
+enum ColorTransformField
 {
-    return static_cast<Float>(value.ToNumber(fn.Env));
+    ColorMultiplier,
+    ColorOffset
+};
+
+static inline void SetTransformValue(Float (&channel)[2], ColorTransformField field, GASNumber value)
+{
+    const Float component = static_cast<Float>(value);
+    if (field == ColorMultiplier)
+        channel[field] = component / 100.0f;
+    else
+        channel[field] = component;
 }
 
 static inline GASColorObject *ColorReceiver(const GASFnCall &fn)
 {
     return static_cast<GASColorObject *>(fn.ThisPtr);
-}
-
-static inline Float ColorMultiplier(GASNumber percent)
-{
-    return static_cast<Float>(percent) / 100.0f;
 }
 
 // FUNCTION: 0x009B9EA0
@@ -52,21 +57,21 @@ void GASColorProto::setTransform(const GASFnCall &fn)
                 GASStringContext *context = fn.Env->GetSC();
                 GASValue value;
                 if (transform->GetConstMemberRaw(context, "ba", &value))
-                    cx.M_[2][0] = ColorMultiplier(value.ToNumber(fn.Env));
+                    SetTransformValue(cx.M_[2], ColorMultiplier, value.ToNumber(fn.Env));
                 if (transform->GetConstMemberRaw(context, "ga", &value))
-                    cx.M_[1][0] = ColorMultiplier(value.ToNumber(fn.Env));
+                    SetTransformValue(cx.M_[1], ColorMultiplier, value.ToNumber(fn.Env));
                 if (transform->GetConstMemberRaw(context, "ra", &value))
-                    cx.M_[0][0] = ColorMultiplier(value.ToNumber(fn.Env));
+                    SetTransformValue(cx.M_[0], ColorMultiplier, value.ToNumber(fn.Env));
                 if (transform->GetConstMemberRaw(context, "aa", &value))
-                    cx.M_[3][0] = ColorMultiplier(value.ToNumber(fn.Env));
+                    SetTransformValue(cx.M_[3], ColorMultiplier, value.ToNumber(fn.Env));
                 if (transform->GetConstMemberRaw(context, "bb", &value))
-                    cx.M_[2][1] = ReadColorOffset(value, fn);
+                    SetTransformValue(cx.M_[2], ColorOffset, value.ToNumber(fn.Env));
                 if (transform->GetConstMemberRaw(context, "gb", &value))
-                    cx.M_[1][1] = ReadColorOffset(value, fn);
+                    SetTransformValue(cx.M_[1], ColorOffset, value.ToNumber(fn.Env));
                 if (transform->GetConstMemberRaw(context, "rb", &value))
-                    cx.M_[0][1] = ReadColorOffset(value, fn);
+                    SetTransformValue(cx.M_[0], ColorOffset, value.ToNumber(fn.Env));
                 if (transform->GetConstMemberRaw(context, "ab", &value))
-                    cx.M_[3][1] = ReadColorOffset(value, fn);
+                    SetTransformValue(cx.M_[3], ColorOffset, value.ToNumber(fn.Env));
 
                 character->SetCxform(cx);
                 character->SetAcceptAnimMoves(false);
@@ -100,14 +105,14 @@ void GASColorProto::getTransform(const GASFnCall &fn)
             const GRenderer::Cxform cx = character->GetCxform();
             GPtr<GASObject> result(new GASObject(), GPtr<GASObject>::Adopt);
             GASStringContext *context = fn.Env->GetSC();
-            result->SetConstMemberRaw(context, "ba", ColorPercent(cx.M_[2][0]));
-            result->SetConstMemberRaw(context, "ga", ColorPercent(cx.M_[1][0]));
-            result->SetConstMemberRaw(context, "ra", ColorPercent(cx.M_[0][0]));
-            result->SetConstMemberRaw(context, "aa", ColorPercent(cx.M_[3][0]));
-            result->SetConstMemberRaw(context, "bb", cx.M_[2][1]);
-            result->SetConstMemberRaw(context, "gb", cx.M_[1][1]);
-            result->SetConstMemberRaw(context, "rb", cx.M_[0][1]);
-            result->SetConstMemberRaw(context, "ab", cx.M_[3][1]);
+            result->SetConstMemberRaw(context, "ba", ColorPercent(cx.M_[2][ColorMultiplier]));
+            result->SetConstMemberRaw(context, "ga", ColorPercent(cx.M_[1][ColorMultiplier]));
+            result->SetConstMemberRaw(context, "ra", ColorPercent(cx.M_[0][ColorMultiplier]));
+            result->SetConstMemberRaw(context, "aa", ColorPercent(cx.M_[3][ColorMultiplier]));
+            result->SetConstMemberRaw(context, "bb", cx.M_[2][ColorOffset]);
+            result->SetConstMemberRaw(context, "gb", cx.M_[1][ColorOffset]);
+            result->SetConstMemberRaw(context, "rb", cx.M_[0][ColorOffset]);
+            result->SetConstMemberRaw(context, "ab", cx.M_[3][ColorOffset]);
             fn.Result->SetAsObject(result);
         }
     }
@@ -124,10 +129,10 @@ void GASColorProto::setRGB(const GASFnCall &fn)
         {
             const UInt rgb = static_cast<UInt>(fn.Arg(0).ToNumber(fn.Env));
             GRenderer::Cxform cx = character->GetCxform();
-            cx.M_[0][0] = cx.M_[1][0] = cx.M_[2][0] = 0;
-            cx.M_[0][1] = (rgb >> 16) & 255;
-            cx.M_[1][1] = (rgb >> 8) & 255;
-            cx.M_[2][1] = rgb & 255;
+            cx.M_[0][ColorMultiplier] = cx.M_[1][ColorMultiplier] = cx.M_[2][ColorMultiplier] = 0;
+            cx.M_[0][ColorOffset] = (rgb >> 16) & 255;
+            cx.M_[1][ColorOffset] = (rgb >> 8) & 255;
+            cx.M_[2][ColorOffset] = rgb & 255;
             character->SetCxform(cx);
             character->SetAcceptAnimMoves(false);
             return;
@@ -150,7 +155,8 @@ void GASColorProto::getRGB(const GASFnCall &fn)
         if (character)
         {
             const GRenderer::Cxform cx = character->GetCxform();
-            const UInt rgb = (ColorByte(cx.M_[0][1]) << 16) | (ColorByte(cx.M_[1][1]) << 8) | ColorByte(cx.M_[2][1]);
+            const UInt rgb = (ColorByte(cx.M_[0][ColorOffset]) << 16) | (ColorByte(cx.M_[1][ColorOffset]) << 8) |
+                             ColorByte(cx.M_[2][ColorOffset]);
             fn.Result->SetUInt(rgb);
         }
     }
