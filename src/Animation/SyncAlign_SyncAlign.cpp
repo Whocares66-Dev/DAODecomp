@@ -6,6 +6,7 @@
 #include "CCCreature.h"
 #include "CClientExoApp.h"
 #include "AnimModelLods.h"
+#include "AnimBase/ModelObject.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "Math/Math.h"
 
@@ -14,12 +15,6 @@ extern CRules *g_rules;
 static inline const ECBase::ECString *AddressOf(const ECBase::ECString &s)
 {
     return &s;
-}
-
-static inline GraphicsStructures::Object *GraphicsObjectOf(CCCreature *creature)
-{
-    Graphics::IBaseObject *model = creature->GetAnimation()->modelLods->currentModel;
-    return static_cast<GraphicsStructures::Object *>(model);
 }
 
 static inline RootMotion *GetRootMotion(AnimBase *anim)
@@ -148,7 +143,8 @@ void SyncAlign::UpdateRecord()
     if (record != 0 && record->partner != 0)
     {
         record->partnerNode = record->partner->GetAnimation()->modelLods->currentModel->FindCrustHookNode(3);
-        record->ownRootNode = GraphicsObjectOf(owner)->FindRootNodeByName(AddressOf("root"));
+        record->ownRootNode = Animation::ModelObject(owner->GetAnimation()->modelLods->currentModel)
+                                  ->FindRootNodeByName(AddressOf("root"));
     }
 }
 
