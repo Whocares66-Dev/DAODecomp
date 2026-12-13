@@ -3132,7 +3132,7 @@ GASObject *GASEnvironment::OperatorNew(const GASFunctionRef &constructorArg, int
         }
     }
 
-    newObjVar = *ctorVar->CreateNewObject(this);
+    newObjVar.AdoptPtr(ctorVar->CreateNewObject(this));
     if (newObjVar)
     {
         newObjVar->Set__proto__(GetSC(), prototypeValVar.ToObject(this));
@@ -3681,14 +3681,15 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
 {
     pMovieRoot = movie;
     GASStringContext sc(this, 8);
-    pGlobal = *new GASGlobalObject(this);
+    GASGlobalObject *global = new GASGlobalObject(this);
+    pGlobal.AdoptPtr(global);
 
     GASFunctionRef objectCtor(*new GASObjectCtorFunction(&sc));
     GASFunctionRef movieCtor(*new GASMovieClipCtorFunction(GASMovieClipProto::GlobalCtor));
     GASFunctionRef functionCtor(*new GASFunctionCtorFunction(&sc));
-    GPtr<GASObject> objectProto = *new GASObjectProto(&sc, objectCtor);
-    GPtr<GASObject> movieProto = *new GASMovieClipProto(&sc, objectProto, movieCtor);
-    GPtr<GASObject> functionProto = *new GASFunctionProto(&sc, objectProto, functionCtor);
+    GPtr<GASObject> objectProto(new GASObjectProto(&sc, objectCtor), GPtr<GASObject>::Adopt);
+    GPtr<GASObject> movieProto(new GASMovieClipProto(&sc, objectProto, movieCtor), GPtr<GASObject>::Adopt);
+    GPtr<GASObject> functionProto(new GASFunctionProto(&sc, objectProto, functionCtor), GPtr<GASObject>::Adopt);
     functionCtor->Set__proto__(&sc, functionProto);
     Prototypes.add(GASBuiltin_Object, objectProto);
     Prototypes.add(GASBuiltin_MovieClip, movieProto);
@@ -3711,9 +3712,9 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_MovieClip), GASValue(movieCtor));
     pGlobal->SetConstMemberRaw(&sc, "ASSetPropFlags", GASValue(GAS_GlobalASSetPropFlags));
     pGlobal->SetConstMemberRaw(&sc, "ASnative", GASValue(GAS_GlobalASnative));
-    GPtr<GASObject> math = *GFxAction_CreateMathGlobalObject(&sc);
+    GPtr<GASObject> math(GFxAction_CreateMathGlobalObject(&sc), GPtr<GASObject>::Adopt);
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Math), math.GetPtr());
-    GPtr<GASObject> key = *GASKeyAsObject::CreateGlobalObject(&sc, movie);
+    GPtr<GASObject> key(GASKeyAsObject::CreateGlobalObject(&sc, movie), GPtr<GASObject>::Adopt);
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Key), key.GetPtr());
     pGlobal->SetConstMemberRaw(&sc, "escape", GASValue(GAS_GlobalEscape));
     pGlobal->SetConstMemberRaw(&sc, "unescape", GASValue(GAS_GlobalUnescape));
@@ -3818,7 +3819,8 @@ GASValue GASEnvironment::PrimitiveToTempObject(int index)
         }
         break;
     }
-    GPtr<GASObject> obj = *OperatorNew(GetGC()->pGlobal, GetBuiltin(type), 1, GetTopIndex() - index);
+    GPtr<GASObject> obj(OperatorNew(GetGC()->pGlobal, GetBuiltin(type), 1, GetTopIndex() - index),
+                        GPtr<GASObject>::Adopt);
     return GASValue(obj);
 }
 
@@ -5073,7 +5075,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 if (env->GetVariable(classname, &constructor, &WithStack) && constructor.IsFunction())
                 {
                     GASFunctionRef func = constructor.ToFunction(env);
-                    pnewObj = *env->OperatorNew(func, nargs);
+                    pnewObj.AdoptPtr(env->OperatorNew(func, nargs));
 
                     if (!pnewObj)
                     {
@@ -5128,7 +5130,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
 
             case 0x43: {
                 int argCount = ActionCount(env->Top().ToNumber(env));
-                GPtr<GASObject> pobj = *env->OperatorNewRaw(env->GetBuiltin(GASBuiltin_Object));
+                GPtr<GASObject> pobj(env->OperatorNewRaw(env->GetBuiltin(GASBuiltin_Object)), GPtr<GASObject>::Adopt);
                 env->Drop1();
 
                 if (pobj)
@@ -5578,7 +5580,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 if (constructor.IsFunction())
                 {
                     GASFunctionRef func = constructor.ToFunction(env);
-                    pnewObj = *env->OperatorNew(func, nargs);
+                    pnewObj.AdoptPtr(env->OperatorNew(func, nargs));
                 }
                 else
                 {
@@ -5703,7 +5705,8 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                     else
                     {
                         GPtr<GASObject> superProto = superProtoVal.ToObject(env);
-                        GPtr<GASObject> newSubclassProto = *new GASObjectProto(env->GetSC(), superProto);
+                        GPtr<GASObject> newSubclassProto(new GASObjectProto(env->GetSC(), superProto),
+                                                         GPtr<GASObject>::Adopt);
 
                         subClassCtor->SetMemberRaw(env->GetSC(), env->GetBuiltin(GASBuiltin_prototype),
                                                    GASValue(newSubclassProto));
