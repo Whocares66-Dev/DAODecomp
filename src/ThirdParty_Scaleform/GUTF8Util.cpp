@@ -8,108 +8,109 @@ int GUTF8Util::GetEncodeCharSize(UInt32 codePoint)
 {
     if (codePoint <= 0x7F)
         return 1;
-    else if (codePoint <= 0x7FF)
+    if (codePoint <= 0x7FF)
         return 2;
-    else if (codePoint <= 0xFFFF)
+    if (codePoint <= 0xFFFF)
         return 3;
-    else if (codePoint <= 0x1FFFFF)
+    if (codePoint <= 0x1FFFFF)
         return 4;
-    else if (codePoint <= 0x3FFFFFF)
+    if (codePoint <= 0x3FFFFFF)
         return 5;
-    else if (codePoint <= 0x7FFFFFFF)
+    if (codePoint <= 0x7FFFFFFF)
         return 6;
-    else
-        return 0;
+    return 0;
 }
 
-#define REPLACEMENT_CHAR 0xFFFD
+static const UInt32 ReplacementChar = 0xFFFD;
 
-// Takes the payload bits of the lead byte.
-#define LEAD_BITS(mask, shift) codePoint = (lead & (mask)) << (shift);
+// Stop before an invalid continuation byte or the string terminator.
+#define READ_CONTINUATION(shift)                                                                                       \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        byte = **cursor;                                                                                               \
+        if (byte == 0)                                                                                                 \
+            return 0;                                                                                                  \
+        if ((byte & 0xC0) != 0x80)                                                                                     \
+            return ReplacementChar;                                                                                    \
+        (*cursor)++;                                                                                                   \
+        codePoint |= (byte & 0x3F) << (shift);                                                                         \
+    } while (0)
 
-// Takes one continuation byte: stops at the terminator without consuming it,
-// rejects a byte that does not continue.
-#define TRAIL_BITS(shift)                                                                                              \
-    lead = **cursor;                                                                                                   \
-    if (lead == 0)                                                                                                     \
-        return 0;                                                                                                      \
-    if ((lead & 0xC0) != 0x80)                                                                                         \
-        return REPLACEMENT_CHAR;                                                                                       \
-    (*cursor)++;                                                                                                       \
-    codePoint |= (lead & 0x3F) << (shift);
-
-// Reads the character at *cursor and moves past it; 0 at the end of the text,
-// U+FFFD for malformed input.
+// Advance past the next character. Return zero at the terminator or U+FFFD
+// for malformed input.
 // FUNCTION: 0x0090E7B0
 UInt32 GUTF8Util::DecodeNextChar(const char **cursor)
 {
-    UInt32 codePoint;
-    char lead = **cursor;
-    if (lead == 0)
+    char byte = **cursor;
+    if (byte == 0)
         return 0;
     (*cursor)++;
 
-    if ((lead & 0x80) == 0)
-        return (UInt32)lead;
+    if ((byte & 0x80) == 0)
+        return byte;
 
-    if ((lead & 0xE0) == 0xC0)
+    if ((byte & 0xE0) == 0xC0)
     {
-        LEAD_BITS(0x1F, 6);
-        TRAIL_BITS(0);
+        UInt32 codePoint = (byte & 0x1F) << 6;
+        READ_CONTINUATION(0);
         if (codePoint < 0x80)
-            return REPLACEMENT_CHAR;
+            return ReplacementChar;
         return codePoint;
     }
-    else if ((lead & 0xF0) == 0xE0)
+    if ((byte & 0xF0) == 0xE0)
     {
-        LEAD_BITS(0x0F, 12);
-        TRAIL_BITS(6);
-        TRAIL_BITS(0);
+        UInt32 codePoint = (byte & 0x0F) << 12;
+        READ_CONTINUATION(6);
+        READ_CONTINUATION(0);
         if (codePoint < 0x800)
-            return REPLACEMENT_CHAR;
+            return ReplacementChar;
         if (codePoint >= 0xD800 && codePoint <= 0xDFFF)
-            return REPLACEMENT_CHAR;
+            return ReplacementChar;
         if (codePoint == 0xFFFE || codePoint == 0xFFFF)
-            return REPLACEMENT_CHAR;
+            return ReplacementChar;
         return codePoint;
     }
-    else if ((lead & 0xF8) == 0xF0)
+    if ((byte & 0xF8) == 0xF0)
     {
-        LEAD_BITS(0x07, 18);
-        TRAIL_BITS(12);
-        TRAIL_BITS(6);
-        TRAIL_BITS(0);
+        UInt32 codePoint = (byte & 0x07) << 18;
+        READ_CONTINUATION(12);
+        READ_CONTINUATION(6);
+        READ_CONTINUATION(0);
         if (codePoint < 0x10000)
-            return REPLACEMENT_CHAR;
+            return ReplacementChar;
         return codePoint;
     }
-    else if ((lead & 0xFC) == 0xF8)
+    if ((byte & 0xFC) == 0xF8)
     {
-        LEAD_BITS(0x03, 24);
-        TRAIL_BITS(18);
-        TRAIL_BITS(12);
-        TRAIL_BITS(6);
-        TRAIL_BITS(0);
+        UInt32 codePoint = (byte & 0x03) << 24;
+        READ_CONTINUATION(18);
+        READ_CONTINUATION(12);
+        READ_CONTINUATION(6);
+        READ_CONTINUATION(0);
         if (codePoint < 0x200000)
-            return REPLACEMENT_CHAR;
+            return ReplacementChar;
         return codePoint;
     }
-    else if ((lead & 0xFE) == 0xFC)
+    if ((byte & 0xFE) == 0xFC)
     {
-        LEAD_BITS(0x01, 30);
-        TRAIL_BITS(24);
-        TRAIL_BITS(18);
-        TRAIL_BITS(12);
-        TRAIL_BITS(6);
-        TRAIL_BITS(0);
+        UInt32 codePoint = (byte & 0x01) << 30;
+        READ_CONTINUATION(24);
+        READ_CONTINUATION(18);
+        READ_CONTINUATION(12);
+        READ_CONTINUATION(6);
+        READ_CONTINUATION(0);
         if (codePoint < 0x4000000)
-            return REPLACEMENT_CHAR;
+            return ReplacementChar;
         return codePoint;
     }
-    else
-    {
-        return REPLACEMENT_CHAR;
-    }
+    return ReplacementChar;
+}
+
+#undef READ_CONTINUATION
+
+static inline char EncodeContinuation(UInt32 payload)
+{
+    return static_cast<char>(0x80 | (payload & 0x3F));
 }
 
 // Writes the UTF-8 form of a code point at out[*offset] and advances *offset.
@@ -118,42 +119,42 @@ void GUTF8Util::EncodeChar(char *out, SPInt *offset, UInt32 codePoint)
 {
     if (codePoint <= 0x7F)
     {
-        out[(*offset)++] = (char)codePoint;
+        out[(*offset)++] = static_cast<char>(codePoint);
     }
     else if (codePoint <= 0x7FF)
     {
-        out[(*offset)++] = 0xC0 | (char)(codePoint >> 6);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 0) & 0x3F);
+        out[(*offset)++] = static_cast<char>(0xC0 | (codePoint >> 6));
+        out[(*offset)++] = EncodeContinuation(codePoint);
     }
     else if (codePoint <= 0xFFFF)
     {
-        out[(*offset)++] = 0xE0 | (char)(codePoint >> 12);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 6) & 0x3F);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 0) & 0x3F);
+        out[(*offset)++] = static_cast<char>(0xE0 | (codePoint >> 12));
+        out[(*offset)++] = EncodeContinuation(codePoint >> 6);
+        out[(*offset)++] = EncodeContinuation(codePoint);
     }
     else if (codePoint <= 0x1FFFFF)
     {
-        out[(*offset)++] = 0xF0 | (char)(codePoint >> 18);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 12) & 0x3F);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 6) & 0x3F);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 0) & 0x3F);
+        out[(*offset)++] = static_cast<char>(0xF0 | (codePoint >> 18));
+        out[(*offset)++] = EncodeContinuation(codePoint >> 12);
+        out[(*offset)++] = EncodeContinuation(codePoint >> 6);
+        out[(*offset)++] = EncodeContinuation(codePoint);
     }
     else if (codePoint <= 0x3FFFFFF)
     {
-        out[(*offset)++] = 0xF8 | (char)(codePoint >> 24);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 18) & 0x3F);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 12) & 0x3F);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 6) & 0x3F);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 0) & 0x3F);
+        out[(*offset)++] = static_cast<char>(0xF8 | (codePoint >> 24));
+        out[(*offset)++] = EncodeContinuation(codePoint >> 18);
+        out[(*offset)++] = EncodeContinuation(codePoint >> 12);
+        out[(*offset)++] = EncodeContinuation(codePoint >> 6);
+        out[(*offset)++] = EncodeContinuation(codePoint);
     }
     else if (codePoint <= 0x7FFFFFFF)
     {
-        out[(*offset)++] = 0xFC | (char)(codePoint >> 30);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 24) & 0x3F);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 18) & 0x3F);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 12) & 0x3F);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 6) & 0x3F);
-        out[(*offset)++] = 0x80 | (char)((codePoint >> 0) & 0x3F);
+        out[(*offset)++] = static_cast<char>(0xFC | (codePoint >> 30));
+        out[(*offset)++] = EncodeContinuation(codePoint >> 24);
+        out[(*offset)++] = EncodeContinuation(codePoint >> 18);
+        out[(*offset)++] = EncodeContinuation(codePoint >> 12);
+        out[(*offset)++] = EncodeContinuation(codePoint >> 6);
+        out[(*offset)++] = EncodeContinuation(codePoint);
     }
 }
 
@@ -164,19 +165,23 @@ SPInt GUTF8Util::GetEncodeStringSize(const wchar_t *wide, SPInt charCount)
 {
     SPInt bytes = 0;
     if (charCount != -1)
+    {
         for (int i = 0; i < charCount; i++)
         {
             if (wide[i] == 0)
                 return bytes;
             bytes += GetEncodeCharSize(wide[i]);
         }
+    }
     else
+    {
         for (int i = 0;; i++)
         {
             if (wide[i] == 0)
                 return bytes;
             bytes += GetEncodeCharSize(wide[i]);
         }
+    }
     return bytes;
 }
 
@@ -187,49 +192,46 @@ void GUTF8Util::EncodeString(char *out, const wchar_t *wide, SPInt charCount)
 {
     SPInt offset = 0;
     if (charCount != -1)
+    {
         for (int i = 0; i < charCount; i++)
         {
             if (wide[i] == 0)
                 break;
             EncodeChar(out, &offset, wide[i]);
         }
-    else
-        for (int i = 0;; i++)
-        {
-            if (wide[i] == 0)
-                break;
-            EncodeChar(out, &offset, wide[i]);
-        }
-    out[offset] = 0;
-}
-
-// Writes UTF-8 text as a terminated wide string; characters beyond U+FFFE
-// become U+FFFD.
-// FUNCTION: 0x0090ED00
-void GUTF8Util::DecodeString(wchar_t *out, const char *text, SPInt byteCount)
-{
-    if (byteCount == -1)
-    {
-        UInt32 ch = DecodeNextChar(&text);
-        while (ch)
-        {
-            if (ch >= 0xFFFF)
-                ch = 0xFFFD;
-            *out++ = wchar_t(ch);
-            ch = DecodeNextChar(&text);
-        }
     }
     else
     {
-        while (byteCount > 0)
+        for (int i = 0; wide[i]; i++)
+            EncodeChar(out, &offset, wide[i]);
+    }
+    out[offset] = 0;
+}
+
+// This decoder emits one wide character for each decoded code point.
+static inline wchar_t ToWideChar(UInt32 codePoint)
+{
+    return static_cast<wchar_t>(codePoint >= 0xFFFF ? ReplacementChar : codePoint);
+}
+
+// The limit counts decoded characters, including any replaced with U+FFFD.
+// FUNCTION: 0x0090ED00
+void GUTF8Util::DecodeString(wchar_t *out, const char *text, SPInt charCount)
+{
+    if (charCount == -1)
+    {
+        while (UInt32 ch = DecodeNextChar(&text))
+            *out++ = ToWideChar(ch);
+    }
+    else
+    {
+        while (charCount > 0)
         {
             UInt32 ch = DecodeNextChar(&text);
-            byteCount--;
+            charCount--;
             if (ch == 0)
                 break;
-            if (ch >= 0xFFFF)
-                ch = 0xFFFD;
-            *out++ = wchar_t(ch);
+            *out++ = ToWideChar(ch);
         }
     }
     *out = 0;
