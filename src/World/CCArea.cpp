@@ -4006,8 +4006,7 @@ int CCArea::SpatialQueryNode(IKDNode *node, ECBase::ECDynArray<CreatureTreeEntry
         return 0;
     }
     KDCreatureBranch *branch = static_cast<KDCreatureBranch *>(node);
-    RoomMask *const mask = roomMask;
-    if (branch->roomMask.IntersectsRoomMask(mask))
+    if (branch->roomMask.IntersectsRoomMask(roomMask))
     {
         axis = 1;
         float split = 0.0f;
@@ -4022,24 +4021,24 @@ int CCArea::SpatialQueryNode(IKDNode *node, ECBase::ECDynArray<CreatureTreeEntry
         int matches;
         if (distanceToSplit >= 0.0f)
         {
-            matches = SpatialQueryNode(branch->left, result, mask, center, radius2);
+            matches = SpatialQueryNode(branch->left, result, roomMask, center, radius2);
             if (distanceToSplitSquared <= radius2)
             {
                 queryBranchesVisited++;
-                node = branch->right;
+                IKDNode *farChild = branch->right;
                 RoomMask *farMask = static_cast<RoomMask *volatile &>(roomMask);
-                matches += SpatialQueryNode(node, result, farMask, center, radius2);
+                matches += SpatialQueryNode(farChild, result, farMask, center, radius2);
             }
         }
         else
         {
-            matches = SpatialQueryNode(branch->right, result, mask, center, radius2);
+            matches = SpatialQueryNode(branch->right, result, roomMask, center, radius2);
             if (distanceToSplitSquared <= radius2)
             {
                 queryBranchesVisited++;
-                node = branch->left;
+                IKDNode *farChild = branch->left;
                 RoomMask *farMask = static_cast<RoomMask *volatile &>(roomMask);
-                matches += SpatialQueryNode(node, result, farMask, center, radius2);
+                matches += SpatialQueryNode(farChild, result, farMask, center, radius2);
             }
         }
         return matches;
