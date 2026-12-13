@@ -4645,7 +4645,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x00510E10	GFxState::GFxState	member	__thiscall	??0GFxState@@QAE@H@Z	GFxState::GFxState(int stateType)	src/ThirdParty_Scaleform/GFxState.cpp
 0x00510E70		virtual	__thiscall	??1GFxJpegSupportBase@@UAE@XZ	GFxJpegSupportBase::~GFxJpegSupportBase()	src/GUI/ScaleformManager.cpp
 0x00510E80	GFxJpegSupport::GFxJpegSupport	member	__thiscall	??0GFxJpegSupport@@QAE@XZ	GFxJpegSupport::GFxJpegSupport()	src/GUI/ScaleformManager.cpp
-0x00510EE0	GFxStateBag::GetRenderConfig	member	__thiscall	?GetRenderConfig@GFxStateBag@@QAEPAPAVGFxRenderConfig@@PAPAV2@@Z	GFxRenderConfig** GFxStateBag::GetRenderConfig(GFxRenderConfig** out)	src/ThirdParty_Scaleform/0x00510EE0_GFxStateBag_GetRenderConfig.cpp
+0x00510EE0	GFxStateBag::GetRenderConfig	member	__thiscall	?GetRenderConfig@GFxSharedState@@QBE?AV?$GPtr@VGFxRenderConfig@@@@XZ	GPtr<GFxRenderConfig> GFxSharedState::GetRenderConfig() const	src/GUI/ScaleformManager.cpp
 0x00510F00	GUI::ScaleformMemoryAllocator::Free	virtual	__thiscall	?Free@ScaleformMemoryAllocator@GUI@@UAEXPAX@Z	void GUI::ScaleformMemoryAllocator::Free(void* block)	src/GUI/ScaleformMemoryAllocator.cpp
 0x00510F10	GUI::ScaleformMemoryAllocator::Alloc	virtual	__thiscall	?Alloc@ScaleformMemoryAllocator@GUI@@UAEPAXI@Z	void* GUI::ScaleformMemoryAllocator::Alloc(unsigned int size)	src/GUI/ScaleformMemoryAllocator.cpp
 0x00510F20	GUI::ScaleformMemoryAllocator::AllocAligned	virtual	__thiscall	?AllocAligned@ScaleformMemoryAllocator@GUI@@UAEPAXIII@Z	void* GUI::ScaleformMemoryAllocator::AllocAligned(unsigned int size, unsigned int align, unsigned int extra)	src/GUI/ScaleformMemoryAllocator.cpp
