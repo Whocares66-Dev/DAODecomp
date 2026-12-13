@@ -8,6 +8,7 @@
 #include "Math/Vector3f.h"
 #include <xmmintrin.h>
 #include <math.h>
+#include <stdlib.h>
 #include "Math/Plane.h"
 
 using Math::Plane;
@@ -76,7 +77,7 @@ bool Plane::IntersectSegment(const Math::Vector4f *start, const Math::Vector4f *
     const double normalY = normal.y;
     const double yProduct = normalY * dir[1];
     const double directionX = static_cast<const volatile float &>(dir[0]);
-    float denominator = static_cast<float>(directionX * normal.x + yProduct + normal.z * dir[2]);
+    const float denominator = static_cast<float>(directionX * normal.x + yProduct + normal.z * dir[2]);
 
     if (denominator != 0.0f)
     {
@@ -84,8 +85,7 @@ bool Plane::IntersectSegment(const Math::Vector4f *start, const Math::Vector4f *
         bool result;
         if (clamp)
         {
-            float lower = (0.0 > t) ? 0.0f : t;
-            float bounded = (1.0 < lower) ? 1.0f : ((0.0 > t) ? 0.0f : t);
+            const float bounded = __min(1.0f, __max(0.0f, t));
             if (bounded != t)
             {
                 result = false;
