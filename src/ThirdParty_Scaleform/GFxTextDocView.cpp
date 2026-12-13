@@ -419,37 +419,35 @@ GFxFontHandle *GFxTextDocView::FindFont(FindFontInfo *pfontInfo)
 }
 
 // FUNCTION: 0x00991180
-void GFxLineCursor::operator+=(UInt nArg)
+void GFxLineCursor::operator+=(UInt count)
 {
 #ifndef GFC_NO_IME_SUPPORT
     if (pComposStr && pComposStr->GetLength() > 0)
     {
-        UPInt newNVar = nArg;
-        UPInt curTextPosVar = CharIter.GetCurTextIndex() + pParagraph->GetStartIndex();
-        if (curTextPosVar <= pComposStr->GetPosition() && curTextPosVar + nArg >= pComposStr->GetPosition())
+        const UPInt textPos = CharIter.GetCurTextIndex() + pParagraph->GetStartIndex();
+        if (textPos <= pComposStr->GetPosition() && textPos + count >= pComposStr->GetPosition())
         {
+            UPInt documentChars = GTL::gpmin(pComposStr->GetPosition() - textPos, count);
 
-            newNVar = GTL::gpmin(pComposStr->GetPosition() - curTextPosVar, (UPInt)nArg);
-
-            if (ComposStrCurPos + (nArg - newNVar) > pComposStr->GetLength())
+            if (ComposStrCurPos + (count - documentChars) > pComposStr->GetLength())
             {
-                newNVar += ComposStrCurPos + (nArg - newNVar) - pComposStr->GetLength();
+                documentChars += ComposStrCurPos + (count - documentChars) - pComposStr->GetLength();
                 ComposStrCurPos = pComposStr->GetLength();
                 NumChars += ComposStrCurPos;
             }
             else
             {
-                ComposStrCurPos += (nArg - newNVar);
-                NumChars += (nArg - newNVar);
+                ComposStrCurPos += (count - documentChars);
+                NumChars += (count - documentChars);
             }
-            nArg = (UInt)newNVar;
+            count = documentChars;
         }
     }
 #endif
-    if (nArg > 0)
+    if (count > 0)
     {
-        CharIter += nArg;
-        NumChars += nArg;
+        CharIter += count;
+        NumChars += count;
     }
 }
 
@@ -494,13 +492,13 @@ GFxTextImageDesc *GFxTextDocView::ImageSubstitutor::FindImageDesc(const wchar_t 
                                                                   UPInt *textLenArg)
 {
     static GFxImageSubstCmp::Comparator cmp;
-    GFxImageSubstCmp::Comparable eVar(strArg, maxlenArg);
-    SPInt iVar = GTL::find_index_in_sorted_array(Elements, eVar, cmp);
-    if (iVar != -1)
+    GFxImageSubstCmp::Comparable key(strArg, maxlenArg);
+    const SPInt index = GTL::find_index_in_sorted_array(Elements, key, cmp);
+    if (index != -1)
     {
         if (textLenArg)
-            *textLenArg = Elements[(UPInt)iVar].SubStringLen;
-        return Elements[(UPInt)iVar].pImageDesc;
+            *textLenArg = Elements[index].SubStringLen;
+        return Elements[index].pImageDesc;
     }
     return NULL;
 }
@@ -524,23 +522,22 @@ bool GFxTextDocView::SetHScrollOffset(UInt hscroll)
 }
 
 // FUNCTION: 0x00991E80
-void GFxTextDocView::SetViewRect(const GRectF &rectArg, UseType utArg)
+void GFxTextDocView::SetViewRect(const GRectF &rect, UseType use)
 {
-    if (rectArg != ViewRect)
+    if (rect != ViewRect)
     {
-        UInt oldWVar = (UInt)ViewRect.Width();
-        UInt oldHVar = (UInt)ViewRect.Height();
-        ViewRect = rectArg;
-        GRectF textRectVar = ViewRect;
-        textRectVar.Contract(GFX_TEXT_GUTTER);
-        LineBuffer.SetVisibleRect(textRectVar);
-        if (utArg == UseExternally)
+        const UInt oldWidth = static_cast<UInt>(ViewRect.Width());
+        const UInt oldHeight = static_cast<UInt>(ViewRect.Height());
+        ViewRect = rect;
+        GRectF textRect = ViewRect;
+        textRect.Contract(GFX_TEXT_GUTTER);
+        LineBuffer.SetVisibleRect(textRect);
+        if (use == UseExternally)
         {
-
             if (GetTextAutoSize() != TAS_None ||
-                (oldWVar != (UInt)ViewRect.Width() &&
+                (oldWidth != static_cast<UInt>(ViewRect.Width()) &&
                  (IsWordWrap() || GetAlignment() != Align_Left || ContainsNonLeftAlignment())) ||
-                (oldHVar != (UInt)ViewRect.Height() &&
+                (oldHeight != static_cast<UInt>(ViewRect.Height()) &&
                  (GetVAlignment() != VAlign_None && GetVAlignment() != VAlign_Top)))
             {
                 SetCompleteReformatReq();
@@ -548,15 +545,15 @@ void GFxTextDocView::SetViewRect(const GRectF &rectArg, UseType utArg)
             else
             {
                 ++FormatCounter;
-                UInt maxHScrollVar = GetMaxHScroll();
-                if (GetHScrollOffsetValue() > maxHScrollVar)
+                const UInt maxHScroll = GetMaxHScroll();
+                if (GetHScrollOffsetValue() > maxHScroll)
                 {
-                    SetHScrollOffset(maxHScrollVar);
+                    SetHScrollOffset(maxHScroll);
                 }
-                UInt maxVScrollVar = GetMaxVScroll();
-                if (GetVScrollOffsetValue() > maxVScrollVar)
+                const UInt maxVScroll = GetMaxVScroll();
+                if (GetVScrollOffsetValue() > maxVScroll)
                 {
-                    SetVScrollOffset(maxVScrollVar);
+                    SetVScrollOffset(maxVScroll);
                 }
                 LineBuffer.InvalidateCache();
             }
@@ -748,7 +745,7 @@ bool GFxTextDocView::SetBottomVScroll(UInt newBottomMostLineArg)
             if (lineVar.GetOffsetY() < topVar)
                 break;
 
-            topMostLineVar = (UInt)lVar;
+            topMostLineVar = lVar;
             --lVar;
         }
         return SetVScrollOffset(topMostLineVar);
@@ -780,10 +777,10 @@ void GFxTextDocView::ImageSubstitutor::AddImageDesc(const GFxTextDocView::ImageS
         return;
 
     static GFxImageSubstCmp::Comparator cmp(true);
-    GFxImageSubstCmp::Comparable eVar(elemArg.SubString, elemArg.SubStringLen);
-    SPInt iVar = GTL::find_insertion_index_in_sorted_array(Elements, eVar, cmp);
-    GASSERT(iVar >= 0);
-    Elements.insert((UPInt)iVar, elemArg);
+    GFxImageSubstCmp::Comparable key(elemArg.SubString, elemArg.SubStringLen);
+    const SPInt index = GTL::find_insertion_index_in_sorted_array(Elements, key, cmp);
+    GASSERT(index >= 0);
+    Elements.insert(index, elemArg);
 }
 
 // FUNCTION: 0x00992550
@@ -983,12 +980,12 @@ UPInt GFxTextDocView::EditCommand(GFxTextDocView::CommandType cmdIdArg, const vo
 }
 
 // FUNCTION: 0x00993770
-void GFxParagraphFormatter::InitParagraph(const GFxTextParagraph &aragraphArg)
+void GFxParagraphFormatter::InitParagraph(const GFxTextParagraph &paragraph)
 {
-    pParagraph = &aragraphArg;
+    pParagraph = &paragraph;
     pParaFormat = pParagraph->GetFormat();
     GASSERT(pParagraph && pParaFormat);
-    LineCursor = GFxLineCursor(pDocView, &aragraphArg);
+    LineCursor = GFxLineCursor(pDocView, &paragraph);
     StartPoint = HalfPoint = WordWrapPoint = GFxLineCursor();
     LineCursor.FontScaleFactor = pDocView->GetFontScaleFactor();
 
@@ -1003,35 +1000,34 @@ void GFxParagraphFormatter::InitParagraph(const GFxTextParagraph &aragraphArg)
 
     InitCustomWordWrapping();
 
-    UPInt maxGlyphCountVar = aragraphArg.GetSize() + LineCursor.ComposStrLength;
+    UPInt maxGlyphCount = paragraph.GetSize() + LineCursor.ComposStrLength;
     if (pParaFormat->IsBullet())
-        ++maxGlyphCountVar;
-    UInt lineszVar =
-        GFxTextLineBuffer::CalcLineSize((UInt)maxGlyphCountVar, (UInt)maxGlyphCountVar * 2, GFxTextLineBuffer::Line32);
-    if (lineszVar < sizeof(TempLineBuff))
+        ++maxGlyphCount;
+    const UInt lineSize = GFxTextLineBuffer::CalcLineSize(maxGlyphCount, maxGlyphCount * 2, GFxTextLineBuffer::Line32);
+    if (lineSize < sizeof(TempLineBuff))
     {
         pTempLine = reinterpret_cast<GFxTextLineBuffer::Line *>(TempLineBuff);
-        pTempLine->SetMemSize(lineszVar);
+        pTempLine->SetMemSize(lineSize);
     }
     else if (pDynLine)
     {
-        if (lineszVar >= pDynLine->GetMemSize())
+        if (lineSize >= pDynLine->GetMemSize())
         {
             pDocView->LineBuffer.LineAllocator.FreeLine(pDynLine);
-            pDynLine = pDocView->LineBuffer.LineAllocator.AllocLine(lineszVar + GFX_LINE_ALLOC_DELTA,
+            pDynLine = pDocView->LineBuffer.LineAllocator.AllocLine(lineSize + GFX_LINE_ALLOC_DELTA,
                                                                     GFxTextLineBuffer::Line32);
         }
         pTempLine = pDynLine;
     }
     else
         pTempLine = pDynLine =
-            pDocView->LineBuffer.LineAllocator.AllocLine(lineszVar + GFX_LINE_ALLOC_DELTA, GFxTextLineBuffer::Line32);
+            pDocView->LineBuffer.LineAllocator.AllocLine(lineSize + GFX_LINE_ALLOC_DELTA, GFxTextLineBuffer::Line32);
     pTempLine->InitLine32();
     pTempLine->ClearInitialized();
-    pTempLine->SetNumGlyphs((UInt)maxGlyphCountVar);
+    pTempLine->SetNumGlyphs(maxGlyphCount);
 
     GASSERT(pTempLine);
-    pTempLine->SetTextPos(UInt(pDocView->TextPos2GlyphOffset(aragraphArg.GetStartIndex())));
+    pTempLine->SetTextPos(pDocView->TextPos2GlyphOffset(paragraph.GetStartIndex()));
 
     LineCursor.GlyphIns =
         GFxTextLineBuffer::GlyphInserter(pTempLine->GetGlyphs(), pTempLine->GetNumGlyphs(), pTempLine->GetFormatData());
@@ -1181,7 +1177,7 @@ void GFxParagraphFormatter::FinalizeLine()
     case GFxTextParagraphFormat::Align_Center: {
         curLineVar->SetAlignment(GFxTextLineBuffer::Line::Align_Center);
 
-        Float adjTextRectVar = TextRectWidth - Float(LineCursor.LeftMargin);
+        Float adjTextRectVar = TextRectWidth - LineCursor.LeftMargin;
         curLineVar->SetOffsetX(GTL::gmax(0.f, adjTextRectVar / 2 - LineCursor.LineWidthWithoutTrailingSpaces / 2) +
                                LineCursor.LeftMargin);
 
@@ -1233,7 +1229,7 @@ bool GFxParagraphFormatter::HandleCustomWordWrap()
         descVar.LineStartPos = pTempLine->GetTextPos() - pParagraph->GetStartIndex();
         descVar.NumCharsInLine = LineCursor.NumChars;
 
-        descVar.VisibleRectWidth = (Float)TextRectWidth;
+        descVar.VisibleRectWidth = TextRectWidth;
         descVar.CurrentLineWidth = (Float)LineCursor.LineWidth;
         descVar.LineWidthBeforeWordWrap = lwBeforeWWVar;
         int dashGlyphIndexVar = fontVar->GetGlyphIndex('-');
@@ -1269,7 +1265,7 @@ bool GFxParagraphFormatter::HandleCustomWordWrap()
         for (pVar = 0; iVar < numGlyphsVar; ++iVar)
         {
             widthsPtrVar[pVar] = curWVar;
-            curWVar += (Float)glyphsVar[iVar].GetAdvance();
+            curWVar += glyphsVar[iVar].GetAdvance();
             UInt lVar = glyphsVar[iVar].GetLength();
             if (lVar > 1)
             {
@@ -1307,7 +1303,7 @@ bool GFxParagraphFormatter::HandleCustomWordWrap()
                     LineCursor = StartPoint;
                 }
                 Pass = 2;
-                RequestedWordWrapPos = (UInt)descVar.ProposedWordWrapPoint;
+                RequestedWordWrapPos = descVar.ProposedWordWrapPoint;
                 DeltaText = 0;
             }
         }
@@ -1455,7 +1451,7 @@ bool GFxParagraphFormatter::CheckWordWrap()
 
         GASSERT(pTempLine);
 
-        pTempLine->SetTextPos((UInt)newTextPosVar);
+        pTempLine->SetTextPos(newTextPosVar);
 
         if (wordWrapVar)
         {
@@ -1601,9 +1597,9 @@ UInt GFxTextDocView::GetMaxVScrollValue() const
 }
 
 // FUNCTION: 0x00994BC0
-void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
+void GFxParagraphFormatter::Format(const GFxTextParagraph &paragraph)
 {
-    InitParagraph(aragraphArg);
+    InitParagraph(paragraph);
 
     if (pParaFormat->IsBullet())
     {
@@ -1678,7 +1674,7 @@ void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
             imgDescVar = pDocView->pImageSubstitutor->FindImageDesc(remainingStrVar, remlenVar, &textLenVar);
             if (imgDescVar)
             {
-                DeltaText = (UInt)textLenVar;
+                DeltaText = textLenVar;
             }
         }
 
@@ -1730,7 +1726,7 @@ void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
             }
             else
             {
-                GlyphIndex = pFont->GetGlyphIndex((UInt16)chInfoVar.Character);
+                GlyphIndex = pFont->GetGlyphIndex(chInfoVar.Character);
                 if (GlyphIndex == -1)
                 {
 
@@ -1957,7 +1953,7 @@ void GFxTextDocView::Format()
                     GFxTextLineBuffer::Line &curLineVar = *linesItVar;
                     if (paraVar->GetId() != curLineVar.GetParagraphId())
                         break;
-                    curLineVar.SetTextPos((UInt)osVar);
+                    curLineVar.SetTextPos(osVar);
                     SInt oldXVar = (SInt)curLineVar.GetOffsetX();
                     SInt oldYVar = (SInt)curLineVar.GetOffsetY();
 
@@ -2056,8 +2052,8 @@ void GFxTextDocView::Format()
     }
 
     GASSERT(textWidthVar >= 0 && textHeightVar >= 0);
-    TextWidth = (UInt32)textWidthVar;
-    TextHeight = (UInt32)textHeightVar;
+    TextWidth = textWidthVar;
+    TextHeight = textHeightVar;
 
     ++FormatCounter;
 
@@ -2329,19 +2325,24 @@ const GRectF &GFxTextDocView::GetViewRect()
     return ViewRect;
 }
 
+static inline void ViewToTextCoordinates(Float &x, Float &y, const GRectF &visible, const GRectF &view)
+{
+    x -= visible.Left - view.Left;
+    y -= visible.Top - view.Top;
+}
+
 // FUNCTION: 0x009966F0
 UPInt GFxTextDocView::GetCharIndexAtPoint(Float xArg, Float yArg)
 {
     ForceReformat();
-    xArg -= LineBuffer.Geom.VisibleRect.Left - ViewRect.Left;
-    yArg -= LineBuffer.Geom.VisibleRect.Top - ViewRect.Top;
+    ViewToTextCoordinates(xArg, yArg, LineBuffer.Geom.VisibleRect, ViewRect);
     GFxTextLineBuffer::Iterator itVar = LineBuffer.FindLineAtYOffset(yArg + LineBuffer.GetVScrollOffsetInTwips());
     if (!itVar.IsFinished())
     {
         GFxTextLineBuffer::Line &lineVar = *itVar;
 
         Float lineOffXVar = lineVar.GetOffsetX();
-        if (xArg >= lineOffXVar && xArg <= lineOffXVar + Float(lineVar.GetWidth()))
+        if (xArg >= lineOffXVar && xArg <= lineOffXVar + lineVar.GetWidth())
         {
             Float xoffInLineVar = xArg - lineOffXVar;
             SInt xoffsetVar = 0;
@@ -2379,15 +2380,13 @@ UPInt GFxTextDocView::GetCursorPosInLine(UInt lineIndexArg, Float xArg)
 UPInt GFxTextDocView::GetCursorPosAtPoint(Float xArg, Float yArg)
 {
     ForceReformat();
-    xArg -= LineBuffer.Geom.VisibleRect.Left - ViewRect.Left;
-    yArg -= LineBuffer.Geom.VisibleRect.Top - ViewRect.Top;
+    ViewToTextCoordinates(xArg, yArg, LineBuffer.Geom.VisibleRect, ViewRect);
     GFxTextLineBuffer::Iterator itVar = LineBuffer.FindLineAtYOffset(yArg + LineBuffer.GetVScrollOffsetInTwips());
     if (itVar.IsFinished())
     {
         if (yArg <= 0)
             itVar = LineBuffer.Begin();
         else
-
             itVar = LineBuffer.Begin() + LineBuffer.size() - 1;
     }
     if (!itVar.IsFinished())
@@ -2402,8 +2401,7 @@ UPInt GFxTextDocView::GetCursorPosAtPoint(Float xArg, Float yArg)
 bool GFxTextDocView::IsUrlAtPoint(Float xArg, Float yArg, GRange *urlPosRangeArg)
 {
     ForceReformat();
-    xArg -= LineBuffer.Geom.VisibleRect.Left - ViewRect.Left;
-    yArg -= LineBuffer.Geom.VisibleRect.Top - ViewRect.Top;
+    ViewToTextCoordinates(xArg, yArg, LineBuffer.Geom.VisibleRect, ViewRect);
     GFxTextLineBuffer::Iterator itVar = LineBuffer.FindLineAtYOffset(yArg + LineBuffer.GetVScrollOffsetInTwips());
     bool rvVar = false;
     if (!itVar.IsFinished())
@@ -2411,7 +2409,7 @@ bool GFxTextDocView::IsUrlAtPoint(Float xArg, Float yArg, GRange *urlPosRangeArg
         GFxTextLineBuffer::Line &lineVar = *itVar;
 
         Float lineOffXVar = lineVar.GetOffsetX();
-        if (xArg >= lineOffXVar && xArg <= lineOffXVar + Float(lineVar.GetWidth()))
+        if (xArg >= lineOffXVar && xArg <= lineOffXVar + lineVar.GetWidth())
         {
             Float xoffInLineVar = xArg - lineOffXVar + LineBuffer.GetHScrollOffset();
             SInt xoffsetVar = 0;
@@ -2555,21 +2553,21 @@ const wchar_t *GFxTextDocView::GetLineText(UInt lineIndexArg, UPInt *lenArg)
 }
 
 // FUNCTION: 0x00996F90
-bool GFxTextDocView::GetLineMetrics(UInt lineIndexArg, GFxTextDocView::LineMetrics *metricsArg)
+bool GFxTextDocView::GetLineMetrics(UInt lineIndex, GFxTextDocView::LineMetrics *metrics)
 {
-    if (!metricsArg)
+    if (!metrics)
         return false;
     ForceReformat();
-    GFxTextLineBuffer::Iterator itVar = LineBuffer.Begin() + lineIndexArg;
-    if (!itVar.IsFinished())
+    GFxTextLineBuffer::Iterator it = LineBuffer.Begin() + lineIndex;
+    if (!it.IsFinished())
     {
-        GFxTextLineBuffer::Line &lineVar = *itVar;
-        metricsArg->Ascent = (UInt)lineVar.GetAscent();
-        metricsArg->Descent = (UInt)lineVar.GetDescent();
-        metricsArg->Width = (UInt)lineVar.GetWidth();
-        metricsArg->Height = (UInt)lineVar.GetHeight();
-        metricsArg->Leading = lineVar.GetLeading();
-        metricsArg->FirstCharXOff = (SInt)lineVar.GetOffsetX();
+        const GFxTextLineBuffer::Line &line = *it;
+        metrics->Ascent = static_cast<UInt>(line.GetAscent());
+        metrics->Descent = static_cast<UInt>(line.GetDescent());
+        metrics->Width = line.GetWidth();
+        metrics->Height = line.GetHeight();
+        metrics->Leading = line.GetLeading();
+        metrics->FirstCharXOff = static_cast<SInt>(line.GetOffsetX());
         return true;
     }
     return false;
@@ -2602,10 +2600,10 @@ bool GFxTextDocView::GetCharBoundaries(GRectF *pCharRectArg, UPInt indexOfCharAr
                 rvVar = true;
 
                 pCharRectArg->Clear();
-                pCharRectArg->Right += Float(glyphVar.GetAdvance());
+                pCharRectArg->Right += glyphVar.GetAdvance();
                 pCharRectArg->Top = GFX_TEXT_GUTTER;
-                pCharRectArg->Bottom = Float(lineVar.GetHeight());
-                (*pCharRectArg) += GPointF(Float(advanceVar) + GFX_TEXT_GUTTER, lineVar.GetOffsetY());
+                pCharRectArg->Bottom = lineVar.GetHeight();
+                (*pCharRectArg) += GPointF(advanceVar + GFX_TEXT_GUTTER, lineVar.GetOffsetY());
                 break;
             }
             advanceVar += glyphVar.GetAdvance();
@@ -2651,7 +2649,7 @@ bool GFxTextDocView::GetExactCharBoundaries(GRectF *pCharRectArg, UPInt indexOfC
                     pCharRectArg->Right *= scaleVar;
                     pCharRectArg->Top = lineVar.GetBaseLineOffset() - fontVar->GetAscent() * scaleVar + GFX_TEXT_GUTTER;
                     pCharRectArg->Bottom = pCharRectArg->Top + textHeightVar;
-                    (*pCharRectArg) += GPointF(Float(advanceVar) + GFX_TEXT_GUTTER, lineVar.GetOffsetY());
+                    (*pCharRectArg) += GPointF(advanceVar + GFX_TEXT_GUTTER, lineVar.GetOffsetY());
                 }
                 else
                 {
@@ -2661,8 +2659,7 @@ bool GFxTextDocView::GetExactCharBoundaries(GRectF *pCharRectArg, UPInt indexOfC
                     pCharRectArg->Top = -pimg->GetBaseLineY();
                     pCharRectArg->SetWidth(pimg->GetScreenWidth());
                     pCharRectArg->SetHeight(pimg->GetScreenHeight());
-                    (*pCharRectArg) +=
-                        GPointF(Float(advanceVar) + GFX_TEXT_GUTTER, Float(lineVar.GetOffsetY()) + GFX_TEXT_GUTTER);
+                    (*pCharRectArg) += GPointF(advanceVar + GFX_TEXT_GUTTER, lineVar.GetOffsetY() + GFX_TEXT_GUTTER);
                 }
                 break;
             }
@@ -2807,7 +2804,7 @@ void GFxTextDocView::HighlightDesc::DrawBackground(GFxTextDocView &documentArg, 
                     {
                         rvVar = true;
 
-                        glyphRectVar.Right = Float(glyphVar.GetAdvance());
+                        glyphRectVar.Right = glyphVar.GetAdvance();
 
                         glyphRectVar.Top = 0;
                         glyphRectVar.Bottom = Float(lineVar.GetHeight() + lineVar.GetNonNegLeading());
