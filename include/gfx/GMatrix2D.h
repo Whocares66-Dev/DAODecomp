@@ -91,6 +91,12 @@ _DECLSPEC_ALIGN_16_
 #endif
 class GMatrix2D : public XMMATRIX2X4
 {
+#if defined(_XBOX)
+    explicit GMatrix2D(const XMMATRIX2X4 &product) : XMMATRIX2X4(product)
+    {
+    }
+#endif
+
   public:
 #if defined(_XBOX)
     typedef GMatrix2D Param;
@@ -428,9 +434,7 @@ GINLINE void GMatrix2D::operator*=(const GMatrix2D &m)
 GINLINE GMatrix2D operator*(const GMatrix2D &m1, const GMatrix2D &m2)
 {
 #if defined(_XBOX)
-    XMMATRIX2X4 result = XMMatrixMultiply(m1, m2);
-    return *(reinterpret_cast<GMatrix2D *>(&result));
-
+    return GMatrix2D(XMMatrixMultiply(m1, m2));
 #else
     GMatrix2D nm(m1);
     nm.Prepend(m2);

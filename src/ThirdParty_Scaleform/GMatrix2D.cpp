@@ -48,20 +48,18 @@ void GMatrix2D::SetIdentity()
 // FUNCTION: 0x009779D0
 void GMatrix2D::SetLerp(const GMatrix2D &a, const GMatrix2D &b, Float t)
 {
-    M_[0][0] = Lerp(a.M_[0][0], b.M_[0][0], t);
-    M_[1][0] = Lerp(a.M_[1][0], b.M_[1][0], t);
-    M_[0][1] = Lerp(a.M_[0][1], b.M_[0][1], t);
-    M_[1][1] = Lerp(a.M_[1][1], b.M_[1][1], t);
-    M_[0][2] = Lerp(a.M_[0][2], b.M_[0][2], t);
-    M_[1][2] = Lerp(a.M_[1][2], b.M_[1][2], t);
+    for (unsigned column = 0; column < 3; ++column)
+    {
+        M_[0][column] = Lerp(a.M_[0][column], b.M_[0][column], t);
+        M_[1][column] = Lerp(a.M_[1][column], b.M_[1][column], t);
+    }
 }
 
 // FUNCTION: 0x00977A80
 void GMatrix2D::Format(char *dst) const
 {
-    gfc_sprintf(dst, 0x200, "| %4.4f %4.4f %4.4f |\n| %4.4f %4.4f %4.4f |\n", static_cast<double>(M_[0][0]),
-                static_cast<double>(M_[0][1]), static_cast<double>(M_[0][2] / 20.0f), static_cast<double>(M_[1][0]),
-                static_cast<double>(M_[1][1]), static_cast<double>(M_[1][2] / 20.0f));
+    gfc_sprintf(dst, 0x200, "| %4.4f %4.4f %4.4f |\n| %4.4f %4.4f %4.4f |\n", M_[0][0], M_[0][1], M_[0][2] / 20.0f,
+                M_[1][0], M_[1][1], M_[1][2] / 20.0f);
 }
 
 // FUNCTION: 0x00977AD0
@@ -126,21 +124,24 @@ float GMatrix2D::GetY() const
 // FUNCTION: 0x00977C40
 Double GMatrix2D::GetXScale() const
 {
-    return sqrt(static_cast<Double>(M_[1][0] * M_[1][0] + M_[0][0] * M_[0][0]));
+    const Double lengthSquared = M_[1][0] * M_[1][0] + M_[0][0] * M_[0][0];
+    return sqrt(lengthSquared);
 }
 
 // FUNCTION: 0x00977C60
 Double GMatrix2D::GetYScale() const
 {
-    Double yy = M_[1][1];
-    Double xy = M_[0][1];
+    const Double yy = M_[1][1];
+    const Double xy = M_[0][1];
     return sqrt(xy * xy + yy * yy);
 }
 
 // FUNCTION: 0x00977C80
 Double GMatrix2D::GetRotation() const
 {
-    return atan2(static_cast<Double>(M_[1][0]), static_cast<Double>(M_[0][0]));
+    const Double y = M_[1][0];
+    const Double x = M_[0][0];
+    return atan2(y, x);
 }
 
 // FUNCTION: 0x00977C90
@@ -186,10 +187,9 @@ void GMatrix2D::TransformByInverse(GPointF *out, const GPointF &v) const
 // FUNCTION: 0x00977EA0
 GEXPORT float GMatrix2D::GetMaxScale() const
 {
-    float fVar1 = M_[0][0] * M_[0][0] + M_[1][0] * M_[1][0];
-    float fVar2 = M_[0][1] * M_[0][1] + M_[1][1] * M_[1][1];
-    float fVar3 = fVar2 < fVar1 ? fVar1 : fVar2;
-    return sqrtf(fVar3);
+    const float xScaleSquared = M_[0][0] * M_[0][0] + M_[1][0] * M_[1][0];
+    const float yScaleSquared = M_[0][1] * M_[0][1] + M_[1][1] * M_[1][1];
+    return sqrtf(Max(yScaleSquared, xScaleSquared));
 }
 
 // FUNCTION: 0x00977F00
@@ -207,13 +207,7 @@ GMatrix2D &GMatrix2D::SetParlToParl(const Float *src, const Float *dst)
     M_[1][1] = z;
     M_[1][2] = v;
 
-    GMatrix2D target(*this);
-    target.M_[0][0] = dst[2] - dst[0];
-    target.M_[0][1] = dst[4] - dst[0];
-    target.M_[0][2] = dst[0];
-    target.M_[1][0] = dst[3] - dst[1];
-    target.M_[1][1] = dst[5] - dst[1];
-    target.M_[1][2] = dst[1];
+    GMatrix2D target(dst[2] - dst[0], dst[4] - dst[0], dst[3] - dst[1], dst[5] - dst[1], dst[0], dst[1]);
 
     GMatrix2D source(*this);
     SetInverse(source);
@@ -224,13 +218,7 @@ GMatrix2D &GMatrix2D::SetParlToParl(const Float *src, const Float *dst)
 // FUNCTION: 0x00977FE0
 GMatrix2D &GMatrix2D::SetRectToParl(Float x1, Float y1, Float x2, Float y2, const Float *dst)
 {
-    Float corners[6];
-    corners[0] = x1;
-    corners[1] = y1;
-    corners[2] = x2;
-    corners[4] = x2;
-    corners[3] = y1;
-    corners[5] = y2;
+    const Float corners[] = {x1, y1, x2, y1, x2, y2};
     return SetParlToParl(corners, dst);
 }
 
