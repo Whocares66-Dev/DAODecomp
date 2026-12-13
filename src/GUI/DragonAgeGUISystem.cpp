@@ -199,7 +199,6 @@ enum InternalSceneId
     SceneContentManager = 0x34,
     SceneAchievementUnlocked = 0x37,
     SceneCommunityFeatures = 0x38,
-    SceneBookback = 0x3b,
     SceneBookFront = 0x3c,
 };
 
@@ -621,7 +620,7 @@ void GUI::DragonAgeGUISystem::CacheInGameScenes()
 {
     scaleformManager->PreloadSharedAtlases();
     CacheScene(ScriptConst::GUI_INVENTORY);
-    CacheScene(SceneBookback);
+    CacheScene(GUIBookback::SceneId);
     CacheScene(SceneBookFront);
     CacheScene(ScriptConst::GUI_FLOATY_LAYER);
     CacheScene(ScriptConst::GUI_NAVBAR);
@@ -2327,7 +2326,7 @@ void GUI::DragonAgeGUISystem::SetShowBookBack(bool show)
     attr268.Set(show);
     if (!show)
     {
-        GUIBookback *b = static_cast<GUIBookback *>(Scene(SceneBookback));
+        GUIBookback *b = GUIBookback::FromSystem(*this);
         if (b != 0)
         {
             b->SetShowContents(false);
@@ -4073,7 +4072,7 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
     AddScene(SceneCommunityFeatures, new GUICommunityFeatures());
     AddScene(0x39, new GUIScene(L"ContentInstalling", L"ContentInstalling", 7, 0, 0x20));
     AddScene(0x3a, new GUIItemExamine());
-    AddScene(SceneBookback, new GUIBookback());
+    AddScene(GUIBookback::SceneId, new GUIBookback());
     AddScene(SceneBookFront, new GUIScene(L"BookFront", L"BookFront", 4, 0, 0));
     AddScene(0x3d, new GUIScene(L"PurchasingContent", L"PurchasingContent", 7, 0, 0x20));
     AddScene(0x3e, new GUICredits());

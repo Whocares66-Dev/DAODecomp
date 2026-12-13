@@ -217,7 +217,6 @@ enum AreaLoadResult
 enum LoadingScreen
 {
     NoLoadingScreen = -1,
-    BookbackScene = 0x3b,
 };
 
 enum SaveKind
@@ -769,8 +768,7 @@ bool GameModeLoading::UseWorldMapAsScreen()
             static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_GUI])
                 ->popFullScreensOnLeave = 0;
             SetScreen(ScriptConst::GUI_WORLD_MAP);
-            GUI::GUIBookback *bookback =
-                static_cast<GUI::GUIBookback *>(g_clientExoApp->guiSystem->Scene(BookbackScene));
+            GUI::GUIBookback *bookback = GUI::GUIBookback::FromSystem(*g_clientExoApp->guiSystem);
             if (bookback != 0)
                 bookback->SetShowBlack(true);
             return true;

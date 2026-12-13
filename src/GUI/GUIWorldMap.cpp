@@ -66,7 +66,7 @@ Messages::ClassInfo *GUIWorldMap::GetClassInfo()
 void GUIWorldMap::Close()
 {
     GUIScene::Close();
-    GUIBookback *bookback = static_cast<GUIBookback *>(g_clientExoApp->GetGUISystem()->Scene(0x3b));
+    GUIBookback *bookback = GUIBookback::FromSystem(*g_clientExoApp->GetGUISystem());
     if (bookback != 0)
     {
         bookback->SetShowBlack(false);

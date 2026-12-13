@@ -231,7 +231,7 @@ bool GUI::GUIBookback::HandleMessage(const HideBookFrontMessage &)
 bool GUI::GUIBookback::HandleMessage(const HideBookBackMessage &)
 {
     if (!g_clientExoApp->guiSystem->GetShowBookBack())
-        g_clientExoApp->guiSystem->CloseScene(0x3b);
+        g_clientExoApp->guiSystem->CloseScene(SceneId);
     return true;
 }
 

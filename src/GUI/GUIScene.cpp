@@ -1,5 +1,6 @@
 #include "PCH/GUIPCH.h"
 #include "GUI/GUIScene.h"
+#include "GUI/GUIBookback.h"
 #include "GUI/GUISystem.h"
 #include "CClientExoApp.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -27,7 +28,7 @@ void GUI::GUIScene::OnShow()
         if ((behaviourMask & 8) != 0)
         {
             g_clientExoApp->guiSystem->SetShowBookBack(true);
-            g_clientExoApp->guiSystem->ShowScene(0x3b);
+            g_clientExoApp->guiSystem->ShowScene(GUIBookback::SceneId);
         }
     }
 }
