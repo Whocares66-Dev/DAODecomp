@@ -506,9 +506,9 @@ float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Vector3f *start,
                                                           const Vector3f *point, float distance)
 {
     Math::Vector4f dir(_mm_sub_ps(end->simd, start->simd));
-    double den = (double)dir.x * dir.x + (double)dir.y * dir.y + (double)dir.z * (double)dir.z;
+    double den = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
     double num = (point->y - start->y) * dir.y + (point->x - start->x) * dir.x + (point->z - start->z) * dir.z;
-    float t = (float)(num / den);
+    float t = num / den;
     Math::Vector4f v;
     v.x = t * dir.x;
     v.y = t * dir.y;
@@ -771,40 +771,25 @@ void Physics::PhysicsScene::ReleaseSdkResource(NxTriangleMesh *triangleMesh)
     }
 }
 
-// From src/Physics/0x00823DE0_Physics_PhysicsScene_ReleaseVariableSet.cpp
-// FUNCTION: 0x00823DE0
-void Physics::PhysicsScene::ReleaseVariableSet(IPhysicsVariableSet *variableSet)
+template <class T> static inline void ReleasePooledSet(ChunkPool<T> &pool, Physics::IPhysicsVariableSet *set)
 {
-    IPhysicsVariableSet *set = variableSet;
+    T *entry = static_cast<T *>(set);
+    pool.Release(&entry);
+}
+
+// FUNCTION: 0x00823DE0
+void Physics::PhysicsScene::ReleaseVariableSet(IPhysicsVariableSet *set)
+{
     if (set->IsActorPoseSet())
-    {
-        PhysicsNxActorVariableSet<NxMat34> *p = static_cast<PhysicsNxActorVariableSet<NxMat34> *>(set);
-        s_nxMat34VariableSetPool.Release(&p);
-        return;
-    }
-    if (set->IsActorOrientationSet())
-    {
-        PhysicsNxActorVariableSet<NxQuat> *p = static_cast<PhysicsNxActorVariableSet<NxQuat> *>(set);
-        s_nxQuatVariableSetPool.Release(&p);
-        return;
-    }
-    if (set->IsActorPositionSet())
-    {
-        PhysicsNxActorVariableSet<NxVec3> *p = static_cast<PhysicsNxActorVariableSet<NxVec3> *>(set);
-        s_nxVec3VariableSetPool.Release(&p);
-        return;
-    }
-    if (set->vf24())
-    {
-        PhysicsNxActorVariableSet_Unknown16 *p = static_cast<PhysicsNxActorVariableSet_Unknown16 *>(set);
-        s_nxUnknown16VariableSetPool.Release(&p);
-        return;
-    }
-    if (set->IsClothFloatSet())
-    {
-        PhysicsNxClothVariableSet<float> *p = static_cast<PhysicsNxClothVariableSet<float> *>(set);
-        s_nxClothFloatVariableSetPool.Release(&p);
-    }
+        ReleasePooledSet(s_nxMat34VariableSetPool, set);
+    else if (set->IsActorOrientationSet())
+        ReleasePooledSet(s_nxQuatVariableSetPool, set);
+    else if (set->IsActorPositionSet())
+        ReleasePooledSet(s_nxVec3VariableSetPool, set);
+    else if (set->vf24())
+        ReleasePooledSet(s_nxUnknown16VariableSetPool, set);
+    else if (set->IsClothFloatSet())
+        ReleasePooledSet(s_nxClothFloatVariableSetPool, set);
 }
 
 // FUNCTION: 0x00823EA0 Physics::PhysicsScene::PhysicsEntityReport<NxShape *>::~PhysicsEntityReport
@@ -935,7 +920,7 @@ Physics::UserDataEncoder::~UserDataEncoder()
     }
     if (properties != 0)
     {
-        ::operator delete(properties);
+        delete[] properties;
         properties = 0;
     }
 }
@@ -1539,8 +1524,8 @@ void Physics::UserDataEncoder::NXU_notifyActor(NxActor *actor, const char *userP
         int len = strlen(userProperties);
         if (propertiesCapacity < len)
         {
-            ::operator delete(properties);
-            properties = static_cast<char *>(::operator new(len + 1));
+            delete[] properties;
+            properties = new char[len + 1];
             propertiesCapacity = len;
         }
         char *dst = properties;
@@ -1714,9 +1699,9 @@ bool Physics::PhysicsScene::SaveStaticPhysics(Pathfinding::Grid *grid, void **ou
     {
         int dataSize = 0;
         void *data = NXU::saveCollectionToMemory(&collection, "Physics", NXU::FT_BINARY, false, false, 0, 0, dataSize);
-        unsigned actors = encoder.actorRecordCount;
+        int actors = encoder.actorRecordCount;
         unsigned shapes = encoder.shapeRecordCount;
-        if (static_cast<int>(actors) > 0)
+        if (actors > 0)
         {
             unsigned actorBytes = actors * sizeof(ActorUserRecord);
             unsigned shapeBytes = shapes * sizeof(ShapeUserRecord);
