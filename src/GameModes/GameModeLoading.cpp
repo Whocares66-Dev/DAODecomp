@@ -601,10 +601,9 @@ void GameModeLoading::FailLoad(int code)
 }
 
 // Facing straight down marks an arrival without an explicit direction.
-static __forceinline bool IsDownDirection(const Math::Vector4f &direction)
+static inline bool SameDirection(const Math::Vector4f &direction, const Math::Vector4f &expected)
 {
-    Math::Vector4f down(0.0f, 0.0f, -1.0f);
-    return Vector3::Equals(&direction, &down);
+    return Vector3::Equals(&direction, &expected);
 }
 
 // FUNCTION: 0x006C5C50
@@ -658,7 +657,7 @@ void GameModeLoading::SwitchToArrivalArea()
                 creaturePosition.x = position.x;
                 creaturePosition.y = position.y;
                 creaturePosition.z = position.z;
-                if (IsDownDirection(facing))
+                if (SameDirection(facing, Math::Vector4f(0.0f, 0.0f, -1.0f)))
                 {
                     EC::ChunkManager *cm = arrival->chunkManager_658;
                     if (cm != 0)
@@ -713,19 +712,24 @@ void GameModeLoading::NotifyGuiLoadStarted()
     g_clientExoApp->guiSystem->vf12C();
 }
 
+static inline double SecondsFromMilliseconds(float milliseconds)
+{
+    return milliseconds / 1000.0;
+}
+
 // From src/GameModes/0x006C5EE0_GameModeLoading_SendLoadFrameRateTelemetry.cpp
 // FUNCTION: 0x006C5EE0
 void GameModeLoading::SendLoadFrameRateTelemetry()
 {
     EclipseGame *g = GetEclipseGame();
-    int frames = g->frameCount;
+    const int frames = g->frameCount;
     g->frameCount = 0;
-    DWORD elapsed = GetTickCount() - loadStartTick;
-    float rate = (float)frames / ((float)elapsed / 1000.0);
+    const DWORD elapsed = GetTickCount() - loadStartTick;
+    const float rate = (float)frames / SecondsFromMilliseconds(elapsed);
     if (EclipseGame::Get() != 0)
     {
         ECBase::ECString telemetry;
-        ECBase::ECString::Format(&telemetry, L"%f", (double)rate);
+        ECBase::ECString::Format(&telemetry, L"%f", rate);
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x48464d52, telemetry, 0);
     }
 }
@@ -1103,7 +1107,7 @@ bool GameModeLoading::AcceptData(GameModeData *data)
         data->FreeContents();
         return false;
     }
-    unsigned short kind = (unsigned short)r->kind4;
+    const unsigned short kind = r->kind4;
     if (kind == LoadWriteSave)
     {
         GameModeController *gmc = g_clientExoApp->gameModeController;
@@ -1156,8 +1160,7 @@ bool GameModeLoading::IsAnyObjectLoading()
 {
     bool any = false;
     ECBase::ECDynArray<unsigned int> &members = *g_clientExoApp->GetParty()->poolMembers.GetValueAddress();
-    int i;
-    for (i = 0; (unsigned int)i < members.size(); ++i)
+    for (unsigned i = 0; i < members.size(); ++i)
     {
         CCCreature *creature = g_clientExoApp->GetCreatureById(members[i]);
         if (creature->pendingAppearance != 0)
@@ -1167,8 +1170,8 @@ bool GameModeLoading::IsAnyObjectLoading()
         }
     }
     CSAreaList *areaList = g_clientExoApp->GetModule()->areaList;
-    int count = areaList->entries.size();
-    for (i = 0; i < count; ++i)
+    const int count = areaList->entries.size();
+    for (int i = 0; i < count; ++i)
     {
         CCArea *area = areaList->GetAreaByIndex(i);
         if (area != 0)
@@ -1241,7 +1244,7 @@ bool GameModeLoading::ReadArrivalPoint(ArrivalPoint *ap)
                     }
                     else
                     {
-                        bool isDown = IsDownDirection(ap->facing);
+                        bool isDown = SameDirection(ap->facing, Math::Vector4f(0.0f, 0.0f, -1.0f));
                         ap->position = Pathfinding::Vector4f(0.0f, 0.0f, 0.0f);
                         if (isDown)
                             ap->facing = Pathfinding::Vector4f(0.0f, 0.0f, -1.0f);
@@ -1868,22 +1871,12 @@ void GameModeLoading::RemovePartyFromArea()
     if (party != 0)
     {
         ECBase::ECDynArray<unsigned int> ids(*party->poolMembers.GetValueAddress());
-        unsigned int n = ids.InlineSize();
-        unsigned int i = 0;
-        if (n > 0)
+        const unsigned int count = ids.InlineSize();
+        for (unsigned int i = 0; i < count; ++i)
         {
-            do
-            {
-                unsigned int *p = (ids.RawFirst() != 0 && i < (unsigned int)(ids.RawLast() - ids.RawFirst()))
-                                      ? ids.RawFirst() + i
-                                      : &ECBase::ECDynArray<unsigned int>::s_default;
-                CCCreature *c = g_clientExoApp->GetCreatureById(*p);
-                if (c != 0)
-                {
-                    c->RemoveFromArea();
-                }
-                i = i + 1;
-            } while (i < n);
+            CCCreature *creature = g_clientExoApp->GetCreatureById(ids[i]);
+            if (creature)
+                creature->RemoveFromArea();
         }
     }
 }
@@ -1915,8 +1908,8 @@ void GameModeLoading::UpdateAreaListSwap()
         EclipseGame *game = GetEclipseGame();
         int frames = game->frameCount;
         game->frameCount = 0;
-        unsigned elapsed = GetTickCount() - loadStartTick;
-        float fps = frames / ((float)elapsed / 1000.0);
+        const DWORD elapsed = GetTickCount() - loadStartTick;
+        const float fps = frames / SecondsFromMilliseconds(elapsed);
         if (EclipseGame::Get())
         {
             ECBase::ECString text;
