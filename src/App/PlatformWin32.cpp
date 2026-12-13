@@ -656,9 +656,8 @@ void Eclipse::PlatformWin32::QueueKeyEvent(unsigned int vk, int lParam, bool isP
     RawInputWin32 *raw = DeviceStates::Get()->GetRawInputDevice();
     unsigned int modifiers = raw->GetModifierMask();
     GetKeyboardState(keyState);
-    const volatile int &keyData = lParam;
-    int lp = keyData;
-    int n = ToAscii(vk, (lp >> 16) & 0xff, keyState, chars, 0);
+    const WORD scanCode = (lParam >> 16) & 0xff;
+    int n = ToAscii(vk, scanCode, keyState, chars, 0);
     if (n > 0)
     {
         ch = LOBYTE(chars[0]);
