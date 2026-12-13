@@ -19,7 +19,7 @@
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
 #include "GuiAbilityRecords.h"
-#include "GuiMovie.h"
+#include "GUI/ExternalReturnValue.h"
 #include "LocString.h"
 #include "OnlineFeatures.h"
 #include "PartyTactics.h"
@@ -28,11 +28,6 @@
 #include <stdlib.h>
 
 extern CRules *g_rules;
-
-static __forceinline void SetReturnValue(GuiMovie *movie, const GFxValue &value)
-{
-    movie->GetMovieView()->SetExternalInterfaceRetVal(value);
-}
 
 // FUNCTION: 0x00713F00
 void GuiExternal::IgnoreItemRequirements(GuiMovie *movie, const GFxValue *args, unsigned int flag)
@@ -82,7 +77,7 @@ void GuiExternal::GetGender(GuiMovie *movie, const GFxValue *args, unsigned int 
         {
             gender = creature->GetGender();
         }
-        SetReturnValue(movie, GFxValue(static_cast<Double>(gender)));
+        GUI::SetExternalReturnValue(movie, GFxValue(static_cast<Double>(gender)));
     }
 }
 

@@ -16,7 +16,7 @@
 #include "GUI/GUIManager.h"
 #include "GUI/ScaleformManager.h"
 #include "GuiAbilityRecords.h"
-#include "GuiMovie.h"
+#include "GUI/ExternalReturnValue.h"
 #include "Input/InputNameTable.h"
 #include "InputModes.h"
 #include "MapWithDescriptor.h"
@@ -69,11 +69,6 @@ inline void PlayEvent(const ECBase::ECString &eventName)
     GUI::GUIManager::Get()->PlaySound(&eventName);
 }
 
-static __forceinline void SetReturnValue(GuiMovie *movie, const GFxValue &value)
-{
-    movie->GetMovieView()->SetExternalInterfaceRetVal(value);
-}
-
 // the CRC of the narrowed name over the wide name's length: the narrow copy is
 // made before the length is read
 static inline unsigned int HashName(const ECBase::PoolCharString &narrow, const ECBase::ECString &name)
@@ -92,7 +87,7 @@ static __forceinline bool TrySetModuleName(GuiMovie *movie)
 {
     if (g_clientExoApp && g_clientExoApp->GetModule())
     {
-        SetReturnValue(movie, GFxValue(g_clientExoApp->GetModule()->ForScript_GetName().c_str()));
+        GUI::SetExternalReturnValue(movie, GFxValue(g_clientExoApp->GetModule()->ForScript_GetName().c_str()));
         return true;
     }
     return false;
@@ -633,7 +628,7 @@ void GuiExternal::AbilityExists(GuiMovie *movie, const GFxValue *args, unsigned 
     {
         found = GuiAbilityRecords::Find(static_cast<unsigned int>(args->GetNumber())) != 0;
     }
-    SetReturnValue(movie, GFxValue(found));
+    GUI::SetExternalReturnValue(movie, GFxValue(found));
 }
 
 // FUNCTION: 0x0051D200 std::basic_string<char,std::char_traits<char>,ECMemory::StringAllocator<char> >::find(const char *, unsigned int, unsigned int)
@@ -865,12 +860,12 @@ void GuiExternal::GetValue(GuiMovie *movie, const GFxValue *args, unsigned int m
         }
         else
         {
-            SetReturnValue(movie, GFxValue(GFxValue::VT_Null));
+            GUI::SetExternalReturnValue(movie, GFxValue(GFxValue::VT_Null));
         }
     }
     else
     {
-        SetReturnValue(movie, GFxValue(GFxValue::VT_Null));
+        GUI::SetExternalReturnValue(movie, GFxValue(GFxValue::VT_Null));
     }
 }
 
@@ -884,7 +879,7 @@ void GuiExternal::GetString(GuiMovie *movie, const GFxValue *args, unsigned int 
 void GuiExternal::GetCurrentModuleName(GuiMovie *movie, const GFxValue *, unsigned int)
 {
     if (!TrySetModuleName(movie))
-        SetReturnValue(movie, GFxValue(GFxValue::VT_Null));
+        GUI::SetExternalReturnValue(movie, GFxValue(GFxValue::VT_Null));
 }
 
 // FUNCTION: 0x0051EF50
@@ -906,7 +901,7 @@ void GuiExternal::GetMainModuleName(GuiMovie *movie, const GFxValue *args, unsig
             }
         }
     }
-    SetReturnValue(movie, GFxValue(name.c_str()));
+    GUI::SetExternalReturnValue(movie, GFxValue(name.c_str()));
 }
 
 // FUNCTION: 0x0051F0D0 std::_Tree<std::_Tmap_traits<unsigned int,void (__cdecl*)(GuiMovie *,char const *),std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,void (__cdecl*)(GuiMovie *,char const *)> >,0> >::_Buynode()
