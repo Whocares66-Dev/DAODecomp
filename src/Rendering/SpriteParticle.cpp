@@ -216,8 +216,7 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
     if (DAT_00AFA650 > target.lengthSquared)
     {
         Vector3f temp(Vector3f::Uninitialized);
-        const Vector3 *unit = Vector3::Normalized(&temp.xyz, target.fallback);
-        direction.simd = _mm_load_ps(&unit->x);
+        direction.simd = LoadAlignedXYZ(Vector3::Normalized(&temp.xyz, target.fallback));
     }
     else
     {
@@ -260,9 +259,13 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
     }
 }
 
+static inline int SpreadSample(unsigned seed)
+{
+    return (seed >> 16) & 0x7fff;
+}
 static inline float SignedSpread(unsigned seed)
 {
-    int sample = (seed >> 16) & 0x7fff;
+    int sample = SpreadSample(seed);
     const double scale = 2.0f / 32767.0f;
     return sample * scale - 1.0;
 }
@@ -277,7 +280,7 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(EmitterParameters *
                                                              float dt)
 {
     unsigned int seed = NextSpreadSeed(ParticleRandomSeedSpread);
-    int draw = (seed >> 16) & 0x7fff;
+    int draw = SpreadSample(seed);
     ParticleRandomSeedSpread = seed;
     const double unitScale = 1.0f / 32767.0f;
     float probabilitySample = draw * unitScale;
@@ -339,11 +342,10 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
         }
     } vectors;
     ParticleRandomSeedSpread = NextSpreadSeed(ParticleRandomSeedSpread);
-    int sample = (ParticleRandomSeedSpread >> 16) & 0x7fff;
+    int sample = SpreadSample(ParticleRandomSeedSpread);
     float rollSample = sample * g_randomScale15 - 1.0;
     roll = rollSample * range + base;
 
-    Math::Vector4f orientationNormal;
     switch (params->orientationMode)
     {
     case 0: {
@@ -351,7 +353,7 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
         axisA = vectors.axis.simd;
         axisB = context->cameraRight.simd;
         Negate(vectors.axis.xyz, context->cameraForward.simd);
-        orientationNormal.v = vectors.axis.simd;
+        normal = vectors.axis.simd;
         break;
     }
     case 1: {
@@ -360,13 +362,13 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
         frame->GetYAxis(&vectors.frameY);
         axisB = vectors.frameY.v;
         frame->GetZAxis(&vectors.axisDirection.xyz);
-        orientationNormal.v = vectors.axisDirection.simd;
+        normal = vectors.axisDirection.simd;
         break;
     }
     case 2: {
         axisA = Vector3f::UnitX().simd;
         axisB = Vector3::UnitY()->simd;
-        orientationNormal.v = Vector3f::UnitZ().simd;
+        normal = Vector3f::UnitZ().simd;
         break;
     }
     case 3: {
@@ -374,7 +376,7 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
                                 *Vector3::Cross(&vectors.velocityAxis.xyz, &Negate(vectors.axis.xyz, velocity.simd),
                                                 &context->cameraForward.xyz),
                                 axisA.m128_f32, axisB.m128_f32);
-        orientationNormal.v = LoadAlignedXYZ(Vector3::Cross(&vectors.velocityNormal.xyz, &axisAXYZ, &axisBXYZ));
+        normal = LoadAlignedXYZ(Vector3::Cross(&vectors.velocityNormal.xyz, &axisAXYZ, &axisBXYZ));
         break;
     }
     case 4: {
@@ -384,14 +386,10 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
         Vector3::NormalizedPair(Negate(vectors.axis.xyz, Vector3f::UnitZ().simd),
                                 *Vector3::Cross(&vectors.originAxis.xyz, &down, &vectors.axisDirection.xyz),
                                 axisA.m128_f32, axisB.m128_f32);
-        orientationNormal.v = LoadAlignedXYZ(Vector3::Cross(&vectors.rotatedAxis.xyz, &axisAXYZ, &axisBXYZ));
+        normal = LoadAlignedXYZ(Vector3::Cross(&vectors.rotatedAxis.xyz, &axisAXYZ, &axisBXYZ));
         break;
     }
-    default:
-        goto done;
     }
-    normal = orientationNormal.v;
-done:
     if (roll != 0.0f)
     {
         _mm_store_ps(axisA.m128_f32,
@@ -402,31 +400,33 @@ done:
 
 static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &p,
                                             const GraphicsStructures::EmitterUpdateContext &context,
-                                            Vector3f &direction, __m128 *axis, float dt, Vector3f &basis,
-                                            Math::Vector4f &spinAxesRight, Math::Vector4f &spinAxesUp, Vector3f &inner,
-                                            Math::Vector4f &rotatedA, Math::Vector4f &rotatedB, Vector3f &side)
+                                            Vector3f &direction, __m128 &axis, float dt)
 {
+    Math::Vector4f spinAxesRight;
+    Math::Vector4f spinAxesUp;
+    Math::Vector4f rotatedA;
+    Math::Vector4f rotatedB;
+    Vector3f inner(Vector3f::Uninitialized);
+    Vector3f side(Vector3f::Uninitialized);
     float angle = dt * p.rotationSpeed * p.s_twoPi;
     if (angle != 0.0f)
     {
         p.axisA = Vector3::RotateAboutAxis(&spinAxesRight, &p.axisAXYZ, &p.normalXYZ, angle)->v;
         p.axisB = Vector3::RotateAboutAxis(&spinAxesUp, &p.axisBXYZ, &p.normalXYZ, angle)->v;
+        Vector3f basis(Vector3f::Uninitialized);
         Vector3::Cross(&basis.xyz, &direction.xyz,
                        Vector3::Cross(&inner.xyz, &direction.xyz, &context.cameraForward.xyz));
-        Quaternion rotation = Quaternion::FromTo(axis->m128_f32, &basis.x);
-        *axis = basis.simd;
+        Quaternion rotation = Quaternion::FromTo(axis.m128_f32, &basis.x);
+        axis = basis.simd;
         p.axisA = Quaternion::RotateVector(&rotatedA, &rotation, &p.axisAXYZ)->v;
         p.axisB = Quaternion::RotateVector(&rotatedB, &rotation, &p.axisBXYZ)->v;
     }
     else
     {
-        basis.x = -direction.x;
-        basis.y = -direction.y;
-        basis.z = -direction.z;
-        direction.x = -direction.x;
-        direction.y = -direction.y;
-        direction.z = -direction.z;
-        Vector3f difference = p.position - context.cameraPosition;
+        Vector3f basis(Vector3f::Uninitialized);
+        Negate(basis.xyz, direction.simd);
+        Negate(direction.xyz, direction.simd);
+        Vector3f difference(_mm_sub_ps(p.position.simd, context.cameraPosition.simd));
         Vector3::NormalizedPair(direction.xyz, *Vector3::Cross(&side.xyz, &basis.xyz, &difference.xyz),
                                 p.axisA.m128_f32, p.axisB.m128_f32);
         return false;
@@ -451,17 +451,10 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(EmitterUpdateContext 
     roll += delta;
 
     Math::Vector4f fixedAxesRight;
-    Math::Vector4f spinAxesRight;
-    Math::Vector4f spinAxesUp;
     Math::Vector4f cameraAxesRight;
-    Vector3f inner(Vector3f::Uninitialized);
     Vector3f unitVelocity(Vector3f::Uninitialized);
-    Math::Vector4f rotatedA;
     Math::Vector4f fixedAxesUp;
-    Math::Vector4f rotatedB;
     Math::Vector4f cameraAxesUp;
-    Vector3f side(Vector3f::Uninitialized);
-    Vector3f basis(Vector3f::Uninitialized);
 
     switch (settings.orientationMode)
     {
@@ -490,8 +483,7 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(EmitterUpdateContext 
     case 4: {
         Vector3f direction = settings.orientationMode == 3 ? *Vector3::Normalized(&unitVelocity.xyz, velocity.xyz)
                                                            : Vector3f::UnitZ().xyz;
-        bool aligned = AlignParticleAxes(*this, context, direction, &axis, dt, basis, spinAxesRight, spinAxesUp, inner,
-                                         rotatedA, rotatedB, side);
+        bool aligned = AlignParticleAxes(*this, context, direction, axis, dt);
         if (!aligned)
             return;
         break;
