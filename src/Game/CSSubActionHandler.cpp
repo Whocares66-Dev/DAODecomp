@@ -3567,11 +3567,10 @@ int CSSubActionHandler::MoveToLocation(SubAction *subAction, CCObject *owner)
 
 static __forceinline void ClearAlternate(MovementController &mc)
 {
-    MovementPath *path = mc.alternatePath;
     mc.alternateInUse = false;
-    if (path)
+    if (mc.alternatePath)
     {
-        delete path;
+        delete mc.alternatePath;
         mc.alternatePath = 0;
     }
     mc.alternatePath = 0;
