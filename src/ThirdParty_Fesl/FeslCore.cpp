@@ -10913,19 +10913,17 @@ void Fesl::TitleParametersImpl::Init(const char *sku, const char *version, const
     achievementManagerParameters.offlineAwardIds = 0;
     achievementManagerParameters.offlineAwardIdCount = 0;
 
-    volatile unsigned &flagsA = associationManagerParameters.flags04;
-    volatile unsigned &flagsB = associationManagerParameters.flags08;
-    flagsA = 0;
-    flagsA &= ~1u;
-    flagsA &= ~2u;
-    flagsA |= 4;
-    flagsA &= ~8u;
+    associationManagerParameters.flags04 = 0;
+    associationManagerParameters.AssociationManagerParametersImpl::FUN_00423F30(0, false);
+    associationManagerParameters.AssociationManagerParametersImpl::FUN_00423F30(1, false);
+    associationManagerParameters.AssociationManagerParametersImpl::FUN_00423F30(2, true);
+    associationManagerParameters.AssociationManagerParametersImpl::FUN_00423F30(3, false);
 
-    flagsB = 0;
-    flagsB |= 1;
-    flagsB |= 2;
-    flagsB |= 4;
-    flagsB |= 8;
+    associationManagerParameters.flags08 = 0;
+    associationManagerParameters.AssociationManagerParametersImpl::FUN_00423F80(0, true);
+    associationManagerParameters.AssociationManagerParametersImpl::FUN_00423F80(1, true);
+    associationManagerParameters.AssociationManagerParametersImpl::FUN_00423F80(2, true);
+    associationManagerParameters.AssociationManagerParametersImpl::FUN_00423F80(3, true);
 
     ClubManagerParametersImpl &club = clubManagerParameters;
     club.clubAttributes.count = 0;
