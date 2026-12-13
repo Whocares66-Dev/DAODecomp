@@ -26,6 +26,17 @@ static const unsigned char _Xml_Hex[256] = {
     0, 0,  0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0,  0,  0,  0,  0,  0,  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
+// DirtySDK treats any byte through ASCII space as a delimiter.
+static inline bool XmlIsSpace(unsigned char ch)
+{
+    return ch <= ' ';
+}
+
+static inline unsigned char XmlHexValue(unsigned char ch)
+{
+    return _Xml_Hex[ch];
+}
+
 // FUNCTION: 0x0044F860
 static const char *XmlDecodeEntity(const char *pXml, char *pOut)
 {
@@ -36,18 +47,19 @@ static const char *XmlDecodeEntity(const char *pXml, char *pOut)
         if (pXml[1] == 'x')
         {
             pXml += 2;
-            for (val = 0; *pXml != 0 && _Xml_Hex[static_cast<unsigned char>(*pXml)] > 0; ++pXml)
+            for (val = 0; *pXml != 0 && XmlHexValue(*pXml) > 0; ++pXml)
             {
-                val = (val << 4) | _Xml_Hex[static_cast<unsigned char>(*pXml)];
+                val = (val << 4) | XmlHexValue(*pXml);
             }
             *pOut = val;
         }
         else
         {
             pXml += 1;
-            for (val = 0; static_cast<unsigned char>(*pXml) >= '0' && static_cast<unsigned char>(*pXml) <= '9'; ++pXml)
+            unsigned char digit;
+            for (val = 0; (digit = *pXml) >= '0' && digit <= '9'; ++pXml)
             {
-                val = (val * 10) + (*pXml & 15);
+                val = (val * 10) + (digit & 15);
             }
             *pOut = val;
         }
@@ -112,13 +124,13 @@ static const char *XmlAttribValue(const char *xml, const char *name)
     const char *result = 0;
     if (xml != 0 && *xml == '<')
     {
-        while (*xml != 0 && static_cast<unsigned char>(*xml) > ' ')
+        while (*xml != 0 && !XmlIsSpace(*xml))
         {
             ++xml;
         }
         for (;;)
         {
-            while (*xml != 0 && static_cast<unsigned char>(*xml) <= ' ')
+            while (*xml != 0 && XmlIsSpace(*xml))
             {
                 ++xml;
             }
@@ -129,14 +141,14 @@ static const char *XmlAttribValue(const char *xml, const char *name)
             if (name[i] == 0)
             {
                 xml += i;
-                while (*xml != 0 && static_cast<unsigned char>(*xml) <= ' ')
+                while (*xml != 0 && XmlIsSpace(*xml))
                 {
                     ++xml;
                 }
                 if (*xml == '=')
                 {
                     result = xml + 1;
-                    while (*result != 0 && static_cast<unsigned char>(*result) <= ' ')
+                    while (*result != 0 && XmlIsSpace(*result))
                     {
                         ++result;
                     }
@@ -152,7 +164,7 @@ static const char *XmlAttribValue(const char *xml, const char *name)
                 break;
             }
             ++xml;
-            while (*xml != 0 && static_cast<unsigned char>(*xml) <= ' ')
+            while (*xml != 0 && XmlIsSpace(*xml))
             {
                 ++xml;
             }
@@ -170,7 +182,7 @@ static const char *XmlAttribValue(const char *xml, const char *name)
             }
             else
             {
-                while (*xml != 0 && static_cast<unsigned char>(*xml) <= ' ')
+                while (*xml != 0 && XmlIsSpace(*xml))
                 {
                     ++xml;
                 }
@@ -309,7 +321,7 @@ const char *__cdecl XmlSkip(const char *p)
             }
         } while (depth > 0);
     }
-    while (*p != 0 && static_cast<unsigned char>(*p) <= ' ')
+    while (*p != 0 && XmlIsSpace(*p))
     {
         ++p;
     }
@@ -406,11 +418,9 @@ const char *XmlNext(const char *p)
         while (*q && *q != '<')
             ++q;
         int i = 0;
-        while (static_cast<unsigned char>(q[i]) > ' ' && q[i] != '>' && static_cast<unsigned char>(p[i]) > ' ' &&
-               p[i] != '>' && q[i] == p[i])
+        while (!XmlIsSpace(q[i]) && q[i] != '>' && !XmlIsSpace(p[i]) && p[i] != '>' && q[i] == p[i])
             ++i;
-        if ((static_cast<unsigned char>(q[i]) <= ' ' || q[i] == '>') &&
-            (static_cast<unsigned char>(p[i]) <= ' ' || p[i] == '>'))
+        if ((XmlIsSpace(q[i]) || q[i] == '>') && (XmlIsSpace(p[i]) || p[i] == '>'))
             break;
         q = XmlSkip(q);
     }
@@ -428,7 +438,7 @@ int XmlContentGetString(const char *xml, char *dest, int size, const char *fallb
     const char *p = XmlContent(xml);
     if (p != 0)
     {
-        while (*p != 0 && static_cast<unsigned char>(*p) <= ' ')
+        while (*p != 0 && XmlIsSpace(*p))
         {
             ++p;
         }
@@ -464,7 +474,7 @@ int XmlContentGetString(const char *xml, char *dest, int size, const char *fallb
                 }
             }
         }
-        while (count > 1 && static_cast<unsigned char>(dest[-1]) <= ' ')
+        while (count > 1 && XmlIsSpace(dest[-1]))
         {
             --count;
             --dest;
@@ -493,7 +503,7 @@ int XmlContentGetInteger(const char *p, int fallback)
     p = XmlContent(p);
     if (!p)
         return fallback;
-    while (*p && static_cast<unsigned char>(*p) <= ' ')
+    while (*p && XmlIsSpace(*p))
         ++p;
     if (*p == '+')
         ++p;
@@ -503,9 +513,10 @@ int XmlContentGetInteger(const char *p, int fallback)
         ++p;
     }
     int value = 0;
-    while (static_cast<unsigned char>(*p) >= '0' && static_cast<unsigned char>(*p) <= '9')
+    unsigned char digit;
+    while ((digit = *p) >= '0' && digit <= '9')
     {
-        value = value * 10 + (*p & 15);
+        value = value * 10 + (digit & 15);
         ++p;
     }
     return value * sign;
@@ -547,7 +558,7 @@ int XmlAttribGetString(const char *xml, const char *name, char *dest, int size, 
     int i;
     if (value != 0)
     {
-        while (*value && static_cast<unsigned char>(*value) <= ' ')
+        while (*value && XmlIsSpace(*value))
         {
             ++value;
         }
@@ -604,7 +615,7 @@ int __cdecl XmlAttribGetInteger(const char *xml, const char *name, int fallback)
     {
         return fallback;
     }
-    while (*p != 0 && static_cast<unsigned char>(*p) <= ' ')
+    while (*p != 0 && XmlIsSpace(*p))
     {
         ++p;
     }
@@ -622,9 +633,11 @@ int __cdecl XmlAttribGetInteger(const char *xml, const char *name, int fallback)
         ++p;
     }
     int value = 0;
-    while (static_cast<unsigned char>(*p) >= '0' && static_cast<unsigned char>(*p) <= '9')
+    unsigned char digit;
+    while ((digit = *p) >= '0' && digit <= '9')
     {
-        value = value * 10 + (*p++ & 15);
+        value = value * 10 + (digit & 15);
+        ++p;
     }
     if ((p[0] | 32) == 't' && (p[1] | 32) == 'r' && (p[2] | 32) == 'u' && (p[3] | 32) == 'e')
     {
