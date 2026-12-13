@@ -8,49 +8,49 @@ bool GASColorTransformObject::GetMember(GASEnvironment *env, const GASString &na
 {
     if (name == "redMultiplier")
     {
-        *value = GASValue(GASNumber(ColorTransform.M_[0][0]));
+        *value = GASValue(ColorTransform.M_[0][0]);
         return true;
     }
     if (name == "greenMultiplier")
     {
-        *value = GASValue(GASNumber(ColorTransform.M_[1][0]));
+        *value = GASValue(ColorTransform.M_[1][0]);
         return true;
     }
     if (name == "blueMultiplier")
     {
-        *value = GASValue(GASNumber(ColorTransform.M_[2][0]));
+        *value = GASValue(ColorTransform.M_[2][0]);
         return true;
     }
     if (name == "alphaMultiplier")
     {
-        *value = GASValue(GASNumber(ColorTransform.M_[3][0]));
+        *value = GASValue(ColorTransform.M_[3][0]);
         return true;
     }
     if (name == "redOffset")
     {
-        *value = GASValue(GASNumber(ColorTransform.M_[0][1]));
+        *value = GASValue(ColorTransform.M_[0][1]);
         return true;
     }
     if (name == "greenOffset")
     {
-        *value = GASValue(GASNumber(ColorTransform.M_[1][1]));
+        *value = GASValue(ColorTransform.M_[1][1]);
         return true;
     }
     if (name == "blueOffset")
     {
-        *value = GASValue(GASNumber(ColorTransform.M_[2][1]));
+        *value = GASValue(ColorTransform.M_[2][1]);
         return true;
     }
     if (name == "alphaOffset")
     {
-        *value = GASValue(GASNumber(ColorTransform.M_[3][1]));
+        *value = GASValue(ColorTransform.M_[3][1]);
         return true;
     }
     if (name == "rgb")
     {
         GASValue red, green, blue;
-        UInt rgb = (UByte(ColorTransform.M_[0][1]) << 16) | (UByte(ColorTransform.M_[1][1]) << 8) |
-                   UByte(ColorTransform.M_[2][1]);
+        const UInt rgb = (UByte(ColorTransform.M_[0][1]) << 16) | (UByte(ColorTransform.M_[1][1]) << 8) |
+                         UByte(ColorTransform.M_[2][1]);
         *value = GASValue(GASNumber(rgb));
         return true;
     }
@@ -109,14 +109,14 @@ bool GASColorTransformObject::SetMember(GASEnvironment *env, const GASString &na
         UInt red = 0, green = 0, blue = 0;
         if (!GASNumberUtil::IsNaN(value.ToNumber(env)))
         {
-            UInt rgb = UInt(value.ToNumber(env));
+            const UInt rgb = UInt(value.ToNumber(env));
             red = (rgb >> 16) & 255;
             green = (rgb >> 8) & 255;
             blue = rgb & 255;
         }
-        ColorTransform.M_[0][1] = Float(red);
-        ColorTransform.M_[1][1] = Float(green);
-        ColorTransform.M_[2][1] = Float(blue);
+        ColorTransform.M_[0][1] = red;
+        ColorTransform.M_[1][1] = green;
+        ColorTransform.M_[2][1] = blue;
         return true;
     }
     return GASObject::SetMember(env, name, value, flags);
@@ -129,45 +129,43 @@ void GFxObject_GetColorTransformProperties(GASEnvironment *env, GASObject *objec
                                            GASValue props[GFxColorTransform_NumProperties])
 {
     GASStringContext *sc = env->GetSC();
-    object->GetConstMemberRaw(sc, "redMultiplier", &(props[GFxColorTransform_RedMultiplier]));
-    object->GetConstMemberRaw(sc, "greenMultiplier", &(props[GFxColorTransform_GreenMultiplier]));
-    object->GetConstMemberRaw(sc, "blueMultiplier", &(props[GFxColorTransform_BlueMultiplier]));
-    object->GetConstMemberRaw(sc, "alphaMultiplier", &(props[GFxColorTransform_AlphaMultiplier]));
-    object->GetConstMemberRaw(sc, "redOffset", &(props[GFxColorTransform_RedOffset]));
-    object->GetConstMemberRaw(sc, "greenOffset", &(props[GFxColorTransform_GreenOffset]));
-    object->GetConstMemberRaw(sc, "blueOffset", &(props[GFxColorTransform_BlueOffset]));
-    object->GetConstMemberRaw(sc, "alphaOffset", &(props[GFxColorTransform_AlphaOffset]));
+    object->GetConstMemberRaw(sc, "redMultiplier", &props[GFxColorTransform_RedMultiplier]);
+    object->GetConstMemberRaw(sc, "greenMultiplier", &props[GFxColorTransform_GreenMultiplier]);
+    object->GetConstMemberRaw(sc, "blueMultiplier", &props[GFxColorTransform_BlueMultiplier]);
+    object->GetConstMemberRaw(sc, "alphaMultiplier", &props[GFxColorTransform_AlphaMultiplier]);
+    object->GetConstMemberRaw(sc, "redOffset", &props[GFxColorTransform_RedOffset]);
+    object->GetConstMemberRaw(sc, "greenOffset", &props[GFxColorTransform_GreenOffset]);
+    object->GetConstMemberRaw(sc, "blueOffset", &props[GFxColorTransform_BlueOffset]);
+    object->GetConstMemberRaw(sc, "alphaOffset", &props[GFxColorTransform_AlphaOffset]);
 }
 
 // FUNCTION: 0x009C83F0
 void GASColorTransformProto::Concat(const GASFnCall &fn)
 {
-    if (fn.NArgs > 0)
+    if (fn.NArgs <= 0)
+        return;
+    GASObject *object = fn.Arg(0).ToObject(fn.Env);
+    if (!object)
+        return;
+    CHECK_THIS_PTR(fn, ColorTransform, "ColorTransform");
+    GASColorTransformObject *target = static_cast<GASColorTransformObject *>(fn.ThisPtr);
+    if (object->GetObjectType() == Object_ColorTransform)
     {
-        GASObject *object = fn.Arg(0).ToObject(fn.Env);
-        if (object)
-        {
-            CHECK_THIS_PTR(fn, ColorTransform, "ColorTransform");
-            GASColorTransformObject *target = static_cast<GASColorTransformObject *>(fn.ThisPtr);
-            if (object->GetObjectType() == Object_ColorTransform)
-                target->ColorTransform.Concatenate(static_cast<GASColorTransformObject *>(object)->ColorTransform);
-            else
-            {
-                GASValue properties[GFxColorTransform_NumProperties];
-                GFxObject_GetColorTransformProperties(fn.Env, object, properties);
-                GASColorTransform transform;
-                transform.M_[0][0] = Float(properties[GFxColorTransform_RedMultiplier].ToNumber(fn.Env));
-                transform.M_[1][0] = Float(properties[GFxColorTransform_GreenMultiplier].ToNumber(fn.Env));
-                transform.M_[2][0] = Float(properties[GFxColorTransform_BlueMultiplier].ToNumber(fn.Env));
-                transform.M_[3][0] = Float(properties[GFxColorTransform_AlphaMultiplier].ToNumber(fn.Env));
-                transform.M_[0][1] = Float(properties[GFxColorTransform_RedOffset].ToNumber(fn.Env));
-                transform.M_[1][1] = Float(properties[GFxColorTransform_GreenOffset].ToNumber(fn.Env));
-                transform.M_[2][1] = Float(properties[GFxColorTransform_BlueOffset].ToNumber(fn.Env));
-                transform.M_[3][1] = Float(properties[GFxColorTransform_AlphaOffset].ToNumber(fn.Env));
-                target->ColorTransform.Concatenate(transform);
-            }
-        }
+        target->ColorTransform.Concatenate(static_cast<GASColorTransformObject *>(object)->ColorTransform);
+        return;
     }
+    GASValue properties[GFxColorTransform_NumProperties];
+    GFxObject_GetColorTransformProperties(fn.Env, object, properties);
+    GASColorTransform transform;
+    transform.M_[0][0] = Float(properties[GFxColorTransform_RedMultiplier].ToNumber(fn.Env));
+    transform.M_[1][0] = Float(properties[GFxColorTransform_GreenMultiplier].ToNumber(fn.Env));
+    transform.M_[2][0] = Float(properties[GFxColorTransform_BlueMultiplier].ToNumber(fn.Env));
+    transform.M_[3][0] = Float(properties[GFxColorTransform_AlphaMultiplier].ToNumber(fn.Env));
+    transform.M_[0][1] = Float(properties[GFxColorTransform_RedOffset].ToNumber(fn.Env));
+    transform.M_[1][1] = Float(properties[GFxColorTransform_GreenOffset].ToNumber(fn.Env));
+    transform.M_[2][1] = Float(properties[GFxColorTransform_BlueOffset].ToNumber(fn.Env));
+    transform.M_[3][1] = Float(properties[GFxColorTransform_AlphaOffset].ToNumber(fn.Env));
+    target->ColorTransform.Concatenate(transform);
 }
 
 // FUNCTION: 0x009C8570
@@ -175,28 +173,28 @@ void GASColorTransformProto::ToString(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, ColorTransform, "ColorTransform");
     const GASColorTransform &transform = static_cast<GASColorTransformObject *>(fn.ThisPtr)->ColorTransform;
-    GASString values[] = {
+    GASString values[GFxColorTransform_NumProperties] = {
         GASValue(transform.M_[0][0]).ToString(fn.Env, 6), GASValue(transform.M_[1][0]).ToString(fn.Env, 6),
         GASValue(transform.M_[2][0]).ToString(fn.Env, 6), GASValue(transform.M_[3][0]).ToString(fn.Env, 6),
         GASValue(transform.M_[0][1]).ToString(fn.Env, 6), GASValue(transform.M_[1][1]).ToString(fn.Env, 6),
         GASValue(transform.M_[2][1]).ToString(fn.Env, 6), GASValue(transform.M_[3][1]).ToString(fn.Env, 6)};
     GFxString result;
     result += "(redMultiplier=";
-    result += values[0].ToCStr();
+    result += values[GFxColorTransform_RedMultiplier].ToCStr();
     result += ", greenMultiplier=";
-    result += values[1].ToCStr();
+    result += values[GFxColorTransform_GreenMultiplier].ToCStr();
     result += ", blueMultiplier=";
-    result += values[2].ToCStr();
+    result += values[GFxColorTransform_BlueMultiplier].ToCStr();
     result += ", alphaMultiplier=";
-    result += values[3].ToCStr();
+    result += values[GFxColorTransform_AlphaMultiplier].ToCStr();
     result += ", redOffset=";
-    result += values[4].ToCStr();
+    result += values[GFxColorTransform_RedOffset].ToCStr();
     result += ", greenOffset=";
-    result += values[5].ToCStr();
+    result += values[GFxColorTransform_GreenOffset].ToCStr();
     result += ", blueOffset=";
-    result += values[6].ToCStr();
+    result += values[GFxColorTransform_BlueOffset].ToCStr();
     result += ", alphaOffset=";
-    result += values[7].ToCStr();
+    result += values[GFxColorTransform_AlphaOffset].ToCStr();
     result += ")";
     fn.Result->SetString(fn.Env->CreateString(result));
 }
@@ -208,17 +206,17 @@ void GASColorTransformProto::GlobalCtor(const GASFnCall &fn)
     {
         GPtr<GASColorTransformObject> object = static_cast<GASColorTransformObject *>(fn.ThisPtr);
         fn.Result->SetAsObject(object);
-        if (fn.NArgs > 7)
+        if (fn.NArgs > GFxColorTransform_AlphaOffset)
         {
             GASColorTransform &transform = object->ColorTransform;
-            transform.M_[0][0] = fn.Arg(0).ToNumber(fn.Env);
-            transform.M_[1][0] = fn.Arg(1).ToNumber(fn.Env);
-            transform.M_[2][0] = fn.Arg(2).ToNumber(fn.Env);
-            transform.M_[3][0] = fn.Arg(3).ToNumber(fn.Env);
-            transform.M_[0][1] = fn.Arg(4).ToNumber(fn.Env);
-            transform.M_[1][1] = fn.Arg(5).ToNumber(fn.Env);
-            transform.M_[2][1] = fn.Arg(6).ToNumber(fn.Env);
-            transform.M_[3][1] = fn.Arg(7).ToNumber(fn.Env);
+            transform.M_[0][0] = fn.Arg(GFxColorTransform_RedMultiplier).ToNumber(fn.Env);
+            transform.M_[1][0] = fn.Arg(GFxColorTransform_GreenMultiplier).ToNumber(fn.Env);
+            transform.M_[2][0] = fn.Arg(GFxColorTransform_BlueMultiplier).ToNumber(fn.Env);
+            transform.M_[3][0] = fn.Arg(GFxColorTransform_AlphaMultiplier).ToNumber(fn.Env);
+            transform.M_[0][1] = fn.Arg(GFxColorTransform_RedOffset).ToNumber(fn.Env);
+            transform.M_[1][1] = fn.Arg(GFxColorTransform_GreenOffset).ToNumber(fn.Env);
+            transform.M_[2][1] = fn.Arg(GFxColorTransform_BlueOffset).ToNumber(fn.Env);
+            transform.M_[3][1] = fn.Arg(GFxColorTransform_AlphaOffset).ToNumber(fn.Env);
         }
     }
 }
