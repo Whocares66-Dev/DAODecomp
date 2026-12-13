@@ -126,17 +126,9 @@ static inline Backpack *GetBackpack(Inventory *inventory)
     return inventory->backpack.Get();
 }
 
-static inline Store *FindStore(const ECBase::ECString &name)
+static inline void SendTokenMessage(const Messages::Message &message, const ECBase::ECString &name)
 {
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return static_cast<Store *>(manager->GetObject(manager->tokens.GetMemberId(&name)));
-}
-
-static __forceinline void SendCloseStore(const ECBase::ECString &name)
-{
-    CloseStoreMessage message;
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    Messages::Send(&message, manager->GetObject(manager->tokens.GetMemberId(&name)));
+    Messages::Send(&message, GetTokenObject(name));
 }
 
 // FUNCTION: 0x00729570
@@ -163,7 +155,7 @@ void GUI::GUIStore::OnShow()
     }
     if (storeView.Get() == 0)
     {
-        Store *store = FindStore(L"Store");
+        Store *store = static_cast<Store *>(GetTokenObject(L"Store"));
         if (store != 0)
         {
             storeView.Set(new FilteredGroupedItemView(store->inventory.Get()));
@@ -177,7 +169,7 @@ void GUI::GUIStore::OnShow()
 void GUI::GUIStore::Close()
 {
     GUIScene::Close();
-    SendCloseStore(L"Store");
+    SendTokenMessage(CloseStoreMessage(), L"Store");
     ClearTokenObject(L"Store");
 
     notif0.StopObservingAll();
