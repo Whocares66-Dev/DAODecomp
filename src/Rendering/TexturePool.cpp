@@ -264,39 +264,27 @@ TexManager::TexturePool::~TexturePool()
     DestroyAll();
 }
 
-#pragma inline_depth(0)
 // FUNCTION: 0x00849820
 void TexManager::TexturePool::PreallocateTextures()
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     Graphics::GraphicsDriver *renderer = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    unsigned i = 0;
-    if (specs.size() > 0)
+    for (unsigned i = 0; i < specs.size(); ++i)
     {
-        do
+        const Spec &spec = specs[i];
+        for (unsigned k = 0; k < spec.count; ++k)
         {
-            Spec *spec = &specs[i];
-            unsigned k = 0;
-            if (spec->count > 0)
-            {
-                do
-                {
-                    PoolEntry entry;
-                    entry.texture = CreatePooledDeviceTexture(&spec->shape, renderer);
-                    entry.available = true;
-                    AddTextureSize(entry.texture);
-                    std::vector<PoolEntry> &entries = shapes.entries[spec->shape];
-                    entries.push_back(entry);
-                    ++freeCount;
-                    ++k;
-                } while (k < spec->count);
-            }
-            ++i;
-        } while (i < specs.size());
+            PoolEntry entry;
+            entry.texture = CreatePooledDeviceTexture(&spec.shape, renderer);
+            entry.available = true;
+            AddTextureSize(entry.texture);
+            PoolEntries &entries = shapes.entries[spec.shape];
+            entries.push_back(entry);
+            ++freeCount;
+        }
     }
 }
-#pragma inline_depth(255)
 
 // FUNCTION: 0x00849960
 bool TexManager::TexturePool::Initialize(const ECBase::ECString &)
