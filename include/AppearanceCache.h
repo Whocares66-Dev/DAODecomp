@@ -16,7 +16,6 @@ class AppearanceCache : public TwoDimArrayCache
     class AppearanceEntry : public TwoDimArrayCache::Entry
     {
       public:
-        virtual ~AppearanceEntry(); // slot 0, 0x0074A420
         virtual void Load();
         AppearanceEntry();
         ECBase::ECString s0C;         // +0xC

@@ -1213,13 +1213,8 @@ AppearanceCache::AppearanceEntry *AppearanceCache::CreateEntry()
 
 AppearanceCache g_appearanceCache;
 
-class __declspec(novtable) AppearanceCache::AppearanceEntry;
+// FUNCTION: 0x0074A390 AppearanceCache::AppearanceEntry::~AppearanceEntry
 
-// From src/Game/0x0074A390_AppearanceCache_AppearanceEntry_AppearanceEntry.cpp
-// FUNCTION: 0x0074A390
-AppearanceCache::AppearanceEntry::~AppearanceEntry()
-{
-}
 // FUNCTION: 0x0074A440
 CAppearance::CAppearance()
     : bodyTintMask(0), originalBodyTintMask(0), skinTint(0), bodyTint(0), originalBodyTint(0), tattooTint(0),
