@@ -644,7 +644,7 @@ GFxASCharacter *GFxMovieRoot::GetTopMostEntity(const GPointF &point, bool testAl
         if (result)
             return result;
     }
-    for (int i = int(MovieLevels.size()); i > 0; --i)
+    for (int i = MovieLevels.size(); i > 0; --i)
     {
         GFxCharacter *character = MovieLevels[i - 1].pSprite;
         result = character->GetTopMostMouseEntity(point, testAll, ignore);
@@ -909,7 +909,7 @@ void GFxSetBackgroundColor::Execute(GFxSprite *m)
         GFxMovieRoot *proot = m->GetMovieRoot();
         if (!proot->IsBackgroundSetByTag())
         {
-            Float alpha = Float(proot->GetBackgroundAlpha() * 255.0);
+            Float alpha = proot->GetBackgroundAlpha() * 255.0;
             Color.SetAlpha(UByte(SInt(alpha + 0.5)));
             proot->SetBackgroundColorByTag(Color);
         }
@@ -1163,11 +1163,11 @@ void GFxMovieRoot::UpdateViewport()
     {
         GRectF viewport;
         int ix = Viewport.Left;
-        viewport.Left = PixelsToTwips<float>(float(ix));
+        viewport.Left = PixelsToTwips<float>(ix);
         int iy = Viewport.Top;
-        viewport.Top = PixelsToTwips<float>(float(iy));
-        viewport.Right = PixelsToTwips<float>(float(Viewport.Width + ix));
-        viewport.Bottom = PixelsToTwips<float>(float(Viewport.Height + iy));
+        viewport.Top = PixelsToTwips<float>(iy);
+        viewport.Right = PixelsToTwips<float>(Viewport.Width + ix);
+        viewport.Bottom = PixelsToTwips<float>(Viewport.Height + iy);
         float width = viewport.Width(), height = viewport.Height();
         GFxMovieDataDef::LoadTaskData *rect = pLevel0Def->GetDataDef()->pData;
         GRectF movie;
@@ -1185,15 +1185,15 @@ void GFxMovieRoot::UpdateViewport()
             switch (ViewAlignment)
             {
             case Align_Center:
-                VisibleFrameRect.Left = float(PixelsToTwips<int>(int(TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5))));
-                VisibleFrameRect.Top = float(PixelsToTwips<int>(int(TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5))));
+                VisibleFrameRect.Left = PixelsToTwips<int>(int(TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5)));
+                VisibleFrameRect.Top = PixelsToTwips<int>(int(TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5)));
                 break;
             case Align_TopLeft:
                 VisibleFrameRect.Left = 0.0f;
                 VisibleFrameRect.Top = 0.0f;
                 break;
             case Align_TopCenter:
-                VisibleFrameRect.Left = float(PixelsToTwips<int>(int(TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5))));
+                VisibleFrameRect.Left = PixelsToTwips<int>(int(TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5)));
                 VisibleFrameRect.Top = 0.0f;
                 break;
             case Align_TopRight:
@@ -1205,7 +1205,7 @@ void GFxMovieRoot::UpdateViewport()
                 VisibleFrameRect.Top = rh - scaledh;
                 break;
             case Align_BottomCenter:
-                VisibleFrameRect.Left = float(PixelsToTwips<int>(int(TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5))));
+                VisibleFrameRect.Left = PixelsToTwips<int>(int(TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5)));
                 VisibleFrameRect.Top = rh - scaledh;
                 break;
             case Align_BottomRight:
@@ -1214,11 +1214,11 @@ void GFxMovieRoot::UpdateViewport()
                 break;
             case Align_CenterLeft:
                 VisibleFrameRect.Left = 0.0f;
-                VisibleFrameRect.Top = float(PixelsToTwips<int>(int(TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5))));
+                VisibleFrameRect.Top = PixelsToTwips<int>(int(TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5)));
                 break;
             case Align_CenterRight:
                 VisibleFrameRect.Left = rw - scaledw;
-                VisibleFrameRect.Top = float(PixelsToTwips<int>(int(TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5))));
+                VisibleFrameRect.Top = PixelsToTwips<int>(int(TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5)));
                 break;
             }
             VisibleFrameRect.Right = scaledw + VisibleFrameRect.Left;
@@ -1285,7 +1285,7 @@ void GFxMovieRoot::UpdateViewport()
     ViewportMatrix.M_[1][0] *= ys;
     for (int col = 1; col < 3; ++col)
         ViewportMatrix.M_[1][col] *= ys;
-    ViewportMatrix.AppendTranslation(float(Viewport.Left), float(Viewport.Top));
+    ViewportMatrix.AppendTranslation(Viewport.Left, Viewport.Top);
     if (old.Left != VisibleFrameRect.Left || old.Right != VisibleFrameRect.Right || old.Top != VisibleFrameRect.Top ||
         old.Bottom != VisibleFrameRect.Bottom || oldtx != ViewOffsetX || oldty != ViewOffsetY || oldsx != ViewScaleX ||
         oldsy != ViewScaleY || oldinv != PixelScale)
@@ -1330,7 +1330,7 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
     case GFxEvent::MouseUp: {
         if (mouse.MouseIndex < MouseCursorCount)
         {
-            InputEventsQueue.PushMouseButtons(mouse.MouseIndex, pos, UInt16(1 << mouse.Button),
+            InputEventsQueue.PushMouseButtons(mouse.MouseIndex, pos, 1 << mouse.Button,
                                               GFxInputEventsQueue::Entry::MouseButtonUp);
             return HE_Completed;
         }
@@ -1339,7 +1339,7 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
     case GFxEvent::MouseDown: {
         if (mouse.MouseIndex < MouseCursorCount)
         {
-            InputEventsQueue.PushMouseButtons(mouse.MouseIndex, pos, UInt16(1 << mouse.Button), 0);
+            InputEventsQueue.PushMouseButtons(mouse.MouseIndex, pos, 1 << mouse.Button, 0);
             return HE_Completed;
         }
         break;
@@ -1356,7 +1356,7 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
         const GFxKeyEvent &ke = static_cast<const GFxKeyEvent &>(event);
         if (pKeyboardState)
             pKeyboardState->SetKeyDown(ke.KeyCode, ke.AsciiCode, ke.SpecialKeysState);
-        InputEventsQueue.PushKeyDown(UInt16(ke.KeyCode), ke.AsciiCode, ke.SpecialKeysState);
+        InputEventsQueue.PushKeyDown(ke.KeyCode, ke.AsciiCode, ke.SpecialKeysState);
         if (ke.WcharCode >= 32 && ke.WcharCode != 127)
             InputEventsQueue.PushCharacter(ke.WcharCode);
         return HE_Completed;
@@ -1365,7 +1365,7 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
         const GFxKeyEvent &ke = static_cast<const GFxKeyEvent &>(event);
         if (pKeyboardState)
             pKeyboardState->SetKeyUp(ke.KeyCode, ke.AsciiCode, ke.SpecialKeysState);
-        InputEventsQueue.PushKeyUp(UInt16(ke.KeyCode), ke.AsciiCode, ke.SpecialKeysState);
+        InputEventsQueue.PushKeyUp(ke.KeyCode, ke.AsciiCode, ke.SpecialKeysState);
         return HE_Completed;
     }
     case GFxEvent::CharEvent:
@@ -1404,11 +1404,10 @@ void GFxMovieRoot::NotifyMouseState(Float x, Float y, UInt buttons, UInt index)
             {
                 UInt previous = bit & old;
                 if (previous && !current)
-                    InputEventsQueue.PushMouseButtons(index, pos, UInt16(previous),
-                                                      GFxInputEventsQueue::Entry::MouseButtonUp);
+                    InputEventsQueue.PushMouseButtons(index, pos, previous, GFxInputEventsQueue::Entry::MouseButtonUp);
             }
             else
-                InputEventsQueue.PushMouseButtons(index, pos, UInt16(current), 0);
+                InputEventsQueue.PushMouseButtons(index, pos, current, 0);
             bit *= 2;
         } while (--count);
     }
@@ -1560,7 +1559,7 @@ void GFxMovieRoot::SetModalClip(GFxSprite *pmovie)
 
 static inline Float ClampFocusCoordinate(Float value)
 {
-    return value > GFC_MAX_SINT16 ? Float(GFC_MAX_SINT16) : value < GFC_MIN_SINT16 ? Float(GFC_MIN_SINT16) : value;
+    return value > GFC_MAX_SINT16 ? GFC_MAX_SINT16 : value < GFC_MIN_SINT16 ? GFC_MIN_SINT16 : value;
 }
 
 static GINLINE GPointF ClampFocusPoint(const GPointF &pt)
@@ -1802,7 +1801,7 @@ void GFxMovieRoot::FillTabableArray()
         pmodal->FillTabableArray(TabableArray, &tabIndexed);
     else
     {
-        for (int i = int(MovieLevels.size()); i > 0; --i)
+        for (int i = MovieLevels.size(); i > 0; --i)
             MovieLevels[i - 1].pSprite->FillTabableArray(TabableArray, &tabIndexed);
     }
     if (tabIndexed)
@@ -1829,7 +1828,7 @@ void GFxMovieRoot::InitFocusKeyInfo(ProcessFocusKeyInfo *pfocusInfo)
         {
             if (TabableArray[i] == pfocusInfo->CurFocused)
             {
-                pfocusInfo->CurFocusIdx = int(i);
+                pfocusInfo->CurFocusIdx = i;
                 break;
             }
         }
@@ -1853,7 +1852,7 @@ void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const G
     }
 
     InitFocusKeyInfo(info);
-    int count = int(TabableArray.size());
+    int count = TabableArray.size();
     if (key == GFxKey::Tab)
     {
         if (modifiers.IsShiftPressed())
@@ -2289,7 +2288,7 @@ bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char *ppathToVar, U
             GASArrayObject *parr = static_cast<GASArrayObject *>(pobj);
             pRetValHolder->ResetPos();
             pRetValHolder->ResizeStringArray(0);
-            UInt sz = UInt(parr->GetSize());
+            UInt sz = parr->GetSize();
             switch (type)
             {
             case SA_Int: {
@@ -2310,7 +2309,7 @@ bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char *ppathToVar, U
                 {
                     GASValue *pval = parr->GetElementPtr(index + i);
                     if (pval)
-                        pvals[i] = Float(pval->ToNumber(penv));
+                        pvals[i] = pval->ToNumber(penv);
                     else
                         pvals[i] = 0.0f;
                 }
@@ -2322,7 +2321,7 @@ bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char *ppathToVar, U
                 {
                     GASValue *pval = parr->GetElementPtr(index + i);
                     if (pval)
-                        pvals[i] = Double(pval->ToNumber(penv));
+                        pvals[i] = pval->ToNumber(penv);
                     else
                         pvals[i] = 0.0;
                 }
@@ -2858,7 +2857,7 @@ void GFxMovieRoot::LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const
         GASLoadVarsObject *ploadVars = static_cast<GASLoadVarsObject *>(pentry->LoadVarsHolder.ToObject(NULL));
         GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
         GASString str = penv->CreateString(data);
-        ploadVars->SetLoadedBytes(GASNumber(fileLen));
+        ploadVars->SetLoadedBytes(fileLen);
         ploadVars->NotifyOnData(penv, str);
     }
     else
@@ -2877,7 +2876,7 @@ void GFxMovieRoot::LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const
             }
         }
         if (ptarget->GetObjectType() == GASObjectInterface::Object_LoadVars)
-            reinterpret_cast<GASLoadVarsObject *>(ptarget.GetPtr())->SetLoadedBytes(GASNumber(fileLen));
+            reinterpret_cast<GASLoadVarsObject *>(ptarget.GetPtr())->SetLoadedBytes(fileLen);
         GASLoadVarsProto::LoadVariables(pLevel0Movie->GetASEnvironment(), ptarget, data);
     }
 }
@@ -3645,7 +3644,7 @@ void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion
         }
         const UByte hasRatio = placeFlags & Place_HasRatio;
         if (hasRatio)
-            Pos.Ratio = Float(pin->ReadU16() / 65535.0);
+            Pos.Ratio = pin->ReadU16() / 65535.0;
         const UByte hasName = placeFlags & Place_HasName;
         if (hasName)
             Name = pin->ReadString();
@@ -3696,7 +3695,7 @@ void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion
                     else if ((filter.Flags & 0xF) == GFxFilterDesc::Filter_DropShadow ||
                              (filter.Flags & 0xF) == GFxFilterDesc::Filter_Glow)
                     {
-                        Pos.TextFilter->ShadowFlags = UInt8(filter.Flags & 0xF0);
+                        Pos.TextFilter->ShadowFlags = filter.Flags & 0xF0;
                         Pos.TextFilter->ShadowBlurX = filter.BlurX;
                         Pos.TextFilter->ShadowBlurY = filter.BlurY;
                         Pos.TextFilter->ShadowStrength = filter.Strength;
@@ -4216,7 +4215,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
 
     if (fontChanges)
     {
-        for (UInt movieIndex = 0; movieIndex < UInt(MovieLevels.size()); movieIndex++)
+        for (UInt movieIndex = 0; movieIndex < MovieLevels.size(); movieIndex++)
             MovieLevels[movieIndex].pSprite->SetStateChangeFlags(fontChanges);
     }
 
@@ -4229,7 +4228,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
     if (LevelClipsChanged && pLevel0Movie->GetLoadingFrame() > 0)
     {
         LevelClipsChanged = false;
-        for (UInt movieIndex = UInt(MovieLevels.size()); movieIndex > 0; movieIndex--)
+        for (UInt movieIndex = MovieLevels.size(); movieIndex > 0; movieIndex--)
             MovieLevels[movieIndex - 1].pSprite->ExecuteFrame0Events();
 
         DoActions();
@@ -4307,7 +4306,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
                     GFxEventId eventId(UByte(eventIdCode), pev->Key.KeyCode, pev->Key.AsciiCode, pev->Key.CharCode);
                     eventId.SpecialKeysState = GFxSpecialKeysState(pev->Key.Flags);
 
-                    for (UInt movieIndex = UInt(MovieLevels.size()); movieIndex > 0; movieIndex--)
+                    for (UInt movieIndex = MovieLevels.size(); movieIndex > 0; movieIndex--)
                         MovieLevels[movieIndex - 1].pSprite->PropagateKeyEvent(eventId, &keyMask);
 
                     pKeyboardState->NotifyListeners(stringContext, pev->Key.KeyCode, pev->Key.AsciiCode,
@@ -4352,7 +4351,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
                 if (pev->Mouse.Buttons != 0 && (static_cast<UInt8>(pev->Mouse.Buttons) & MouseButton_Left))
                     buttonEvent = pev->Mouse.IsButtonDown() ? GFxEventId::Event_MouseDown : GFxEventId::Event_MouseUp;
 
-                for (UInt movieIndex = UInt(MovieLevels.size()); movieIndex > 0; movieIndex--)
+                for (UInt movieIndex = MovieLevels.size(); movieIndex > 0; movieIndex--)
                 {
                     GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
                     if (buttonEvent != GFxEventId::Event_Invalid)
@@ -4404,7 +4403,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
 
                 CheckMouseCursorType(mouseIndex, ptopMouseCharacter);
 
-                if (pev->Mouse.IsButtonDown() && (static_cast<UInt8>(pev->Mouse.Buttons) & MouseButton_Left))
+                if (pev->Mouse.IsButtonDown() && (pev->Mouse.Buttons & MouseButton_Left))
                 {
                     GPtr<GFxASCharacter> curFocusedNow = LastFocused;
                     if (ptopMouseCharacter != curFocusedNow)
@@ -4456,11 +4455,11 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
             if (frameCatchUp)
                 TimeRemainder -= FrameTime;
             else
-                TimeRemainder = Float(fmod(TimeRemainder, FrameTime));
+                TimeRemainder = fmod(TimeRemainder, FrameTime);
 
             Float framePos = (TimeRemainder >= FrameTime) ? 0.0f : (TimeRemainder / FrameTime);
 
-            for (UInt movieIndex = UInt(MovieLevels.size()); movieIndex > 0; movieIndex--)
+            for (UInt movieIndex = MovieLevels.size(); movieIndex > 0; movieIndex--)
             {
                 GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
                 pmovie->AdvanceFrame(1, framePos);
@@ -4477,13 +4476,13 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
     {
         Float framePos = TimeRemainder / FrameTime;
 
-        for (UInt movieIndex = UInt(MovieLevels.size()); movieIndex > 0; movieIndex--)
+        for (UInt movieIndex = MovieLevels.size(); movieIndex > 0; movieIndex--)
         {
             GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
             pmovie->AdvanceFrame(0, framePos);
         }
 
-        TimeRemainder = Float(fmod(TimeRemainder, FrameTime));
+        TimeRemainder = fmod(TimeRemainder, FrameTime);
 
         DoActions();
         ProcessLoadQueue();
