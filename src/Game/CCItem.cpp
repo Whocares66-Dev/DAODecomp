@@ -1544,7 +1544,7 @@ void CCItem::RemovePropertyEffects(CCObject *creature, unsigned index)
     PushBackMatcher(matchers, &EffectMatcherVector::IdIs, propertyEffectIds[index], false);
     creature->RemoveMatchingEffects(&matchers, true);
     propertyEffectIds[index] = -1;
-    matchers.ECBase::ECDynArray<EffectMatcher>::Clear(false);
+    matchers.Clear(false);
     PushBackMatcher(matchers, &EffectMatcherVector::IdIs, propertyVfxIds[index], false);
     immediate = 1;
     RemoveMatchingEffects(&matchers, true);
