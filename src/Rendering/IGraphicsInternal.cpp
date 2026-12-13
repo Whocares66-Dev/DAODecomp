@@ -825,18 +825,6 @@ static inline bool IsCurrentMovie(const DefaultSet<GuiMovieEntry>::Iterator &it)
     return valid;
 }
 
-static inline bool BeginGuiMovies(DefaultSet<GuiMovieEntry> &movies, DefaultSet<GuiMovieEntry>::Iterator &it)
-{
-    movies.Begin(it);
-    return IsCurrentMovie(it);
-}
-
-static inline bool AdvanceGuiMovies(DefaultSet<GuiMovieEntry> &movies, DefaultSet<GuiMovieEntry>::Iterator &it)
-{
-    movies.Next(it);
-    return IsCurrentMovie(it);
-}
-
 static inline const GuiMovieEntry &CurrentGuiMovie(const DefaultSet<GuiMovieEntry> &movies,
                                                    const DefaultSet<GuiMovieEntry>::Iterator &it, bool valid)
 {
@@ -853,9 +841,9 @@ void Eclipse::IGraphicsInternal::DisplayMovies()
         scaleform->renderingToScreen = false;
         scaleform->BeginFrame();
         DefaultSet<GuiMovieEntry>::Iterator it;
-        for (bool valid = BeginGuiMovies(guiMovies, it); valid; valid = AdvanceGuiMovies(guiMovies, it))
+        for (guiMovies.Begin(it); it.second; guiMovies.Next(it))
         {
-            const GuiMovieEntry &entry = CurrentGuiMovie(guiMovies, it, valid);
+            const GuiMovieEntry &entry = CurrentGuiMovie(guiMovies, it, it.second);
             if (entry.safePtr.IsValid() && entry.first->GetVisible() &&
                 (entry.first->GetDirtyFlag(true) || entry.dirty))
             {
@@ -897,8 +885,14 @@ bool Eclipse::IGraphicsInternal::DrawGuiMovies()
     Renderer::ScaleformRenderer *scaleform = fieldF0;
     scaleform->renderingToScreen = true;
     DefaultSet<GuiMovieEntry>::Iterator it;
-    for (bool valid = BeginGuiMovies(guiMovies, it); valid; valid = AdvanceGuiMovies(guiMovies, it))
+    guiMovies.Begin(it);
+    bool valid = IsCurrentMovie(it);
+    while (valid)
+    {
         DrawGuiMovie(CurrentGuiMovie(guiMovies, it, valid));
+        guiMovies.Next(it);
+        valid = IsCurrentMovie(it);
+    }
     return true;
 }
 
