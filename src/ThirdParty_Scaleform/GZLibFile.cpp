@@ -215,7 +215,7 @@ const char *GZLibFile::GetFilePath()
 // FUNCTION: 0x00916E00
 SInt GZLibFileImpl::Inflate(UByte *dst, int bytes)
 {
-    volatile int copied = 0;
+    int copied = 0;
     if (UserPos < LogicalStreamPos)
     {
         int available = LogicalStreamPos - UserPos;
@@ -256,7 +256,7 @@ SInt GZLibFileImpl::Inflate(UByte *dst, int bytes)
             SaveBacktrack(dst, bytesRead, ZLib_BacktrackSize - BacktrackTail);
         }
         UserPos = LogicalStreamPos;
-        return copied + bytesRead;
+        copied += bytesRead;
     }
     return copied;
 }
