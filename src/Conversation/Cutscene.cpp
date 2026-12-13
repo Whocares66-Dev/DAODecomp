@@ -143,8 +143,8 @@ static inline void RaycastDown(Physics::IPhysicsScene *scene, ECBase::ECDynArray
 
 static inline unsigned char GetFlagByte(const Math::CollisionOutputParameter *hit)
 {
-    unsigned int mask = static_cast<unsigned int>(hit->collisionMask);
-    return static_cast<unsigned char>(mask >> 24);
+    const unsigned int mask = hit->collisionMask;
+    return mask >> 24;
 }
 
 static inline const unsigned int &CrustAt(ECBase::ECDynArray<unsigned int> &values, unsigned int i)
@@ -435,7 +435,7 @@ float __cdecl Bezier::SolveParameter(const float points[4][2], float t)
         ++iterations;
         mid = (hi - lo) * 0.5 + lo;
         float err = CubicCoordinate(points, 0, mid) - t;
-        if ((float)fabs((double)err) <= kBezierSolveEpsilon)
+        if (fabsf(err) <= kBezierSolveEpsilon)
         {
             break;
         }
@@ -2190,9 +2190,9 @@ void EC::Cutscene::Actor::RealignOrientation(float time)
         if (!realignSkipsToleranceTest && !realigned)
         {
             float d = Math::VectorUA4f::Dot4(&third->x, &lk->eyeOffsetRotation.x);
-            double absd = RoundFloat((float)fabs(d));
+            double absd = RoundFloat(fabs(d));
             float half = s_toleranceDegrees * 0.017453279346227646 * 0.5;
-            float c = (float)cos((double)half);
+            float c = cos(static_cast<double>(half));
             if (c < absd)
             {
                 third = 0;
@@ -2893,7 +2893,7 @@ float EC::Cutscene::Curve::ValueAt(float time)
             float v1 = GetVertexValue(index + 1);
             double delta = static_cast<double>(v1) - v0;
             float fraction = (time - t0) / (t1 - t0);
-            return static_cast<float>(v0 + fraction * delta);
+            return v0 + fraction * delta;
         }
         case 2: {
             return GetVertexValue(index);
@@ -3055,7 +3055,7 @@ void CutscenePlayer::UpdateLodPositions(float t)
             {
                 time = runTime;
             }
-            SampleLodPosition(&p.x, (float)time);
+            SampleLodPosition(&p.x, time);
             cm->lodPosition.v = p.v;
         }
     }
@@ -3532,8 +3532,8 @@ void EC::Cutscene::Actor::SetVisible(bool visible)
             m = GetModelHandle();
             if (m != 0)
             {
-                int local = (int)m - 8;
-                bool contained = scene->GetObjects()->Contains(&local);
+                GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(m);
+                bool contained = scene->GetObjects()->Contains(&model);
                 if (contained == true && visible == true)
                     return;
                 _ReadWriteBarrier();
@@ -4397,7 +4397,7 @@ void EC::Cutscene::Actor::UpdateBetweenCategories(int fromCategory, int toCatego
             player->conversation->cameraTurnOffset.v = offset.v;
             if (time <= 3.0f)
             {
-                ScaleConversationTurn(static_cast<float>(1.0 - time / 3.0), player->conversationTurnOffset, offset);
+                ScaleConversationTurn(1.0 - time / 3.0, player->conversationTurnOffset, offset);
                 Quaternion result;
                 SetStageLocalOrientation(
                     *Quaternion::Multiply(&result, GetStageLocalOrientation(),
@@ -4468,7 +4468,7 @@ void EC::Cutscene::Actor::CollectStepTimes(float prev, float time, std::vector<f
 
         if (player->state == 5 && actions[i]->WantsSubsteps())
         {
-            float t = (int)(prev * 30.0 + 0.5) / 30.0f;
+            float t = static_cast<int>(prev * 30.0 + 0.5) / 30.0f;
             while (t < prev)
                 t += 0.033333335071802139;
             while (t < time)
@@ -4640,7 +4640,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
 void EC::Cutscene::Actor::ActionPlayAnimation::Update(float dt, float tLocal)
 {
     ResetAppliedGad();
-    float weight = static_cast<float>(EvalCurve(0, tLocal) / 100.0);
+    float weight = EvalCurve(0, tLocal) / 100.0;
     if (weight < 0.0f)
         weight = 0.0f;
     else if (weight > 1.0f)
@@ -4674,7 +4674,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::Update(float dt, float tLocal)
     {
         static const double s_frameSeconds = 0.03333299979567528;
         int frame = static_cast<int>(tLocal / s_frameSeconds);
-        float fraction = static_cast<float>(tLocal - s_frameSeconds * frame);
+        float fraction = tLocal - s_frameSeconds * frame;
         clipTime = Gff4::ReadFloat(clipTimeSamples.data, clipTimeSamples.offset + 4 + frame * 4);
         float next = Gff4::ReadFloat(clipTimeSamples.data, clipTimeSamples.offset + 8 + frame * 4);
         float sample = (1.0f - fraction) * clipTime + next * fraction;
@@ -4979,7 +4979,7 @@ EC::Cutscene::Actor::ActionShake::ActionShake(Gff4::StructReader *reader, EC::Cu
         unsigned int count;
         CutsceneShake_MakeNoise(start, stop, noiseSeed, noiseFrequency, noiseType, noiseCorrelated, noiseRoughness,
                                 rampIn, rampOut, CurveTable(i), &count);
-        for (int j = 0; j < (int)count; ++j)
+        for (int j = 0; j < static_cast<int>(count); ++j)
         {
             float *p = *CurveTable(i) + j;
             *p = EvalCurve(i, j * 0.01f) * *p;
@@ -5434,7 +5434,7 @@ void EC::Cutscene::Actor::ActionJumpToPlace::Update(float dt, float tLocal)
                     Math::Vector4f direction;
                     direction.v = _mm_sub_ps(targetPosition, position.v);
                     Math::Vector4f axis(0.0f, 0.0f, 1.0f);
-                    const float angle = static_cast<float>(Vector3::ToAngle(direction) * 0.017453279346227646);
+                    const float angle = Vector3::ToAngle(direction) * 0.017453279346227646;
                     __declspec(align(16)) Quaternion rotation;
                     Quaternion *facing = rotation.FromAxisAngle(&axis.x, angle);
                     orientation.Math::VectorUA4f::VectorUA4f(facing);
@@ -5902,7 +5902,7 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
         {
             Math::Vector4f toTarget;
             toTarget.v = _mm_sub_ps(targetWorld, _mm_load_ps(&position.x));
-            float ratio = static_cast<float>(sourceHeight / 1.75);
+            float ratio = sourceHeight / 1.75;
             float product = dz * ratio;
             float diff = product - dz;
             dz = diff + sourceGround;
@@ -6026,7 +6026,7 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
     if (!GetEclipseGame() || GetEclipseGame()->captureFrameRate == 0.0f)
     {
         unsigned frameRate = 30;
-        fps = static_cast<float>(reader->ReadDword(FieldById(reader, Gff4::FieldId::CutsceneFPS), &frameRate));
+        fps = reader->ReadDword(FieldById(reader, Gff4::FieldId::CutsceneFPS), &frameRate);
     }
     lastFrame = static_cast<int>(fps * runTime);
     endScript.Assign(ReadText(reader, Gff4::FieldId::CutsceneEndScript, L""));
@@ -6320,9 +6320,9 @@ void CutscenePlayer::ApplyHenchmanActions()
             for (int k = a->actions.size() - 1; k >= 0; --k)
             {
                 EC::Cutscene::Actor::Action *local = a->actions[k];
+                const unsigned int henchmanTargetId = 4000000000u;
                 if (local->type == 0x1c &&
-                    static_cast<EC::Cutscene::Actor::ActionHeadtracking *>(local)->targetActorId ==
-                        static_cast<int>(0xee6b2800))
+                    static_cast<EC::Cutscene::Actor::ActionHeadtracking *>(local)->targetActorId == henchmanTargetId)
                 {
                     if (a == henchmanActor)
                     {
