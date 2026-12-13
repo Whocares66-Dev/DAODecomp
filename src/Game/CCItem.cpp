@@ -56,6 +56,11 @@ extern const unsigned char DAT_00B593FD;
 
 namespace
 {
+inline int DiscountedCost(int value)
+{
+    return static_cast<int>(value * 0.33);
+}
+
 inline bool HasStackRoom(CCItem *item)
 {
     int size = item->stackSize.Get();
@@ -964,12 +969,7 @@ void CCItem::RecalculateCost()
         }
         if (GetBaseItemType() == 7 && itemCost.Get() > 0)
         {
-            int v = static_cast<int>(itemCost.Get() * 0.33);
-            if (v > 1)
-                v = static_cast<int>(itemCost.Get() * 0.33);
-            else
-                v = 1;
-            itemCost.Set(v);
+            itemCost.Set(DiscountedCost(itemCost.Get()) > 1 ? DiscountedCost(itemCost.Get()) : 1);
         }
     }
     ECBase::ECDynArray<unsigned int> *runes = runeSlots.GetValueAddress();
@@ -1402,7 +1402,7 @@ int CCItem::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags
         int onHit = gff->ReadFieldINT(gffStruct, "OnHitEffectID", &success, 200000);
         int onHitPower = gff->ReadFieldINT(gffStruct, "OnHitPower", &success, 0);
         unsigned int hasOnHit = onHit != 200000 && onHitPower > 0;
-        char list[20];
+        __declspec(align(4)) unsigned char list[sizeof(CResGFF::ListRef)];
         if (gff->GetList(list, gffStruct, "PropertiesList"))
         {
             PropertyArray *ids = properties.GetValueAddress();
@@ -1675,7 +1675,7 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
         }
         if (source->HasField(Gff4::FieldId::SavegameItemDamaged))
         {
-            defaults.byte = static_cast<unsigned char>(damaged.Get());
+            defaults.byte = damaged.Get();
             SetDamaged(source->GetUInt8(Gff4::FieldId::SavegameItemDamaged, defaults.byte));
         }
 
