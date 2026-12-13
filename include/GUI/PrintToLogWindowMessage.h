@@ -2,7 +2,10 @@
 #include "ECBase/ECString.h"
 #include "GUI/GUIMessage.h"
 #include <xstring>
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 namespace GUI
 {
 class PrintToLogWindowMessage : public GUIMessage
@@ -13,7 +16,6 @@ class PrintToLogWindowMessage : public GUIMessage
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();
-    virtual ~PrintToLogWindowMessage();
     virtual void Read(Messages::DataStream *archive);
     DAO_DECLARE_CLASS_INFO_FORCED(GUI::GUIMessage::StaticClassInfo())
     static Messages::Message *Create();

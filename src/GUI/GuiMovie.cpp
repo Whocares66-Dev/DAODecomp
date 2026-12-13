@@ -40,15 +40,7 @@ GUI::PrintToLogWindowMessage::PrintToLogWindowMessage(const PrintToLogWindowMess
 {
 }
 
-namespace GUI
-{
-class __declspec(novtable) PrintToLogWindowMessage;
-}
-
-// FUNCTION: 0x00518460
-GUI::PrintToLogWindowMessage::~PrintToLogWindowMessage()
-{
-}
+// FUNCTION: 0x00518460 GUI::PrintToLogWindowMessage::~PrintToLogWindowMessage
 
 // FUNCTION: 0x005184D0
 bool GuiMovie::IsShown() const
