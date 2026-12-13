@@ -80,64 +80,37 @@ int EquipmentItemIteratorImpl::CurrentId()
 ItemLocationKey EquipmentItemIteratorImpl::CurrentLocation()
 {
     ItemLocationKey temp((UninitializedItemLocationKey()));
-    int slot;
+    unsigned int slot;
     if (liveSlots.IsValid())
     {
         slot = liveSlots.CurrentLocation(&temp)->slot;
     }
     else if (set0.IsValid())
     {
-        ItemLocationKeySlotSet ss;
-        ss.slot = set0.CurrentLocation(&temp)->slot;
-        ss.set = 0;
-        return ItemLocationKey((__int64)0, ss);
+        return ItemLocationKey(0, ItemLocationKeySlotSet(set0.CurrentLocation(&temp)->slot, 0));
     }
     else if (set1.IsValid())
     {
-        ItemLocationKeySlotSet ss;
-        ss.slot = set1.CurrentLocation(&temp)->slot;
-        ss.set = 1;
-        return ItemLocationKey((__int64)0, ss);
+        return ItemLocationKey(0, ItemLocationKeySlotSet(set1.CurrentLocation(&temp)->slot, 1));
     }
     else
     {
         slot = 0xff;
     }
-    ItemLocationKeySlotSet ss;
-    ss.slot = slot;
-    ss.set = -1;
-    return ItemLocationKey((__int64)0, ss);
+    return ItemLocationKey(0, ItemLocationKeySlotSet(slot, -1));
 }
 
 // FUNCTION: 0x007973A0
 bool Equipment::SameKey(const ItemLocationKey &current, const ItemLocationKey &requested) const
 {
-    unsigned int a = current.set, b, c;
-    bool equal;
-    if (a == 0xffffffff)
-    {
-        b = this->activeWeaponSet.Get();
-        if ((unsigned int)requested.set != b)
-            goto other;
-        goto same;
-    }
+    const int currentSet = current.set;
+    bool sameSet;
+    if ((currentSet == -1 && requested.set == activeWeaponSet.Get()) ||
+        (requested.set == -1 && currentSet == activeWeaponSet.Get()))
+        sameSet = true;
     else
-    {
-    other:
-        b = requested.set;
-        if (b == 0xffffffff)
-        {
-            c = this->activeWeaponSet.Get();
-            if (a == c)
-                goto same;
-        }
-        equal = (a == b);
-        goto done;
-    }
-same:
-    equal = true;
-done:
-    return current.slot == requested.slot && equal;
+        sameSet = currentSet == requested.set;
+    return current.slot == requested.slot && sameSet;
 }
 
 // FUNCTION: 0x00797410
@@ -149,19 +122,17 @@ unsigned int Equipment::GetActiveWeaponSet()
 // FUNCTION: 0x00797420
 ItemLocationKey SlotItemLocation::PositionToLocation(const Math::Vector4f *position)
 {
-    const Math::Vector4f &point = *position;
-    unsigned int slot = static_cast<unsigned int>(point.x);
-    unsigned int set = static_cast<unsigned int>(point.y);
+    unsigned int slot = static_cast<unsigned int>(position->x);
+    unsigned int set = static_cast<unsigned int>(position->y);
     return ItemLocationKey(0, 0, ItemLocationKeySlotSet(slot, set));
 }
 
 // FUNCTION: 0x00797490
 Math::Vector4f *SlotItemLocation::LocationToPosition(Math::Vector4f *__restrict out, const ItemLocationKey *record)
 {
-    const ItemLocationKey &location = *record;
-    out->x = static_cast<float>(location.slot);
-    unsigned int set = location.set;
-    out->y = static_cast<float>(set);
+    out->x = record->slot;
+    unsigned int set = record->set;
+    out->y = set;
     out->z = 0.0f;
     return out;
 }
@@ -200,16 +171,15 @@ void EquipmentItemIteratorImpl::Previous()
 // FUNCTION: 0x00797660
 void Equipment::RemoveItem(CCItem *item)
 {
-    CCItem *it = item;
-    ItemLocationKey key = FindItemLocationOrInvalid((it));
+    ItemLocationKey key = FindItemLocationOrInvalid(item);
     if (key.slot != 0xff)
     {
         if (key.set == activeWeaponSet.Get())
         {
-            slots.Remove(it, -1);
+            slots.Remove(item, -1);
             return;
         }
-        weaponSets.GetOrDefault(key.set)->Remove(it, -1);
+        weaponSets.GetOrDefault(key.set)->Remove(item, -1);
     }
 }
 
@@ -239,7 +209,7 @@ int Equipment::GetSetCount()
 // FUNCTION: 0x007977D0
 void Equipment::SwitchToSet(unsigned int setIndex)
 {
-    if (setIndex < (unsigned int)GetSetCount())
+    if (setIndex < GetSetCount())
     {
         if (setIndex != activeWeaponSet.Get())
         {
@@ -278,18 +248,16 @@ void Equipment::SwitchToSet(unsigned int setIndex)
 void Equipment::AddAt(CCItem *item, const ItemLocationKey &location)
 {
     unsigned int set = location.set;
-    if (set >= (unsigned int)GetSetCount())
+    if (set >= GetSetCount())
         set = activeWeaponSet.Get();
-    unsigned int active = activeWeaponSet.Get();
-    const ItemLocationKey &loc = location;
-    if (set == active)
+    if (set == activeWeaponSet.Get())
     {
-        ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(loc.slot, set));
+        ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(location.slot, set));
         slots.Add(item, key);
     }
     else
     {
-        ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(loc.slot, set));
+        ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(location.slot, set));
         weaponSets.GetOrDefault(set)->Add(item, key);
     }
 }
@@ -299,12 +267,10 @@ unsigned char Equipment::ContainsItem(CCItem *item)
 {
     if ((unsigned char)slots.ContainsItemOrFalse(item))
         return true;
-    unsigned int i = 0;
-    while (i < weaponSets.InlineSize())
+    for (unsigned int i = 0; i < weaponSets.InlineSize(); ++i)
     {
         if ((unsigned char)weaponSets.GetOrDefault(i)->ContainsItemOrFalse(item))
             return true;
-        ++i;
     }
     return false;
 }
@@ -312,12 +278,12 @@ unsigned char Equipment::ContainsItem(CCItem *item)
 // FUNCTION: 0x00797C00
 CCItem *Equipment::GetItemAtLocation(const ItemLocationKey &location)
 {
-    unsigned int idx = location.set;
-    if (idx >= (unsigned int)GetSetCount())
-        idx = activeWeaponSet.Get();
-    if (idx == activeWeaponSet.Get())
+    unsigned int set = location.set;
+    if (set >= GetSetCount())
+        set = activeWeaponSet.Get();
+    if (set == activeWeaponSet.Get())
         return slots.ItemLocation::GetItemAt(location);
-    return weaponSets.GetOrDefault(idx)->ItemIn(location.slot);
+    return weaponSets.GetOrDefault(set)->ItemIn(location.slot);
 }
 
 // FUNCTION: 0x00797C80
@@ -350,14 +316,14 @@ void Equipment::OnItemAdded(ItemMove *move)
     if (creature != 0)
     {
         unsigned int set = move->key.set;
-        if (set >= (unsigned int)GetSetCount())
+        if (set >= GetSetCount())
             set = activeWeaponSet.Get();
         if (set == activeWeaponSet.Get())
         {
             if (move->itemChanged == 0)
                 creature->OnItemEquipped(move->item, move->key.slot);
         }
-        else if (set < (unsigned int)GetSetCount())
+        else if (set < GetSetCount())
         {
             move->item->location = &weaponSets[set];
         }
@@ -382,7 +348,7 @@ inline void Equipment::OnItemRemoved(ItemMove *move)
     if (creature != 0)
     {
         unsigned int set = move->key.set;
-        if (set >= (unsigned int)GetSetCount())
+        if (set >= GetSetCount())
             set = activeWeaponSet.Get();
         if (set == activeWeaponSet.Get() && move->itemChanged == 0)
             creature->OnItemUnequipped(move->item, move->key.slot);
@@ -551,20 +517,14 @@ Equipment::Equipment(CCCreature *ownerObj)
       slots(OwnerIdOf(ownerObj), 0xff), weaponSets(0), switching(false)
 {
     SmartData::Attribute<unsigned int> *attr = &ownerObj->CGameObject_data;
-    unsigned int i = 0;
-    do
-    {
+    for (unsigned int i = 0; i < 20; ++i)
         slots.AddSlot(i);
-        ++i;
-    } while (i < 20);
     weaponSets.std::vector<EquipmentSet>::resize(2);
-    int j = 0;
-    do
+    for (int j = 0; j < 2; ++j)
     {
-        unsigned int v = attr->Get();
-        weaponSets.GetOrDefault(j)->SetOwnerId(v);
-        ++j;
-    } while (j < 2);
+        unsigned int id = attr->Get();
+        weaponSets.GetOrDefault(j)->SetOwnerId(id);
+    }
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
@@ -576,19 +536,17 @@ bool Equipment::vf1C()
 // ICF-folded with SlotItemLocation::PositionToLocation (0x00797420)
 ItemLocationKey Equipment::PositionToLocation(const Math::Vector4f *position)
 {
-    const Math::Vector4f &point = *position;
-    unsigned int slot = static_cast<unsigned int>(point.x);
-    unsigned int set = static_cast<unsigned int>(point.y);
+    unsigned int slot = static_cast<unsigned int>(position->x);
+    unsigned int set = static_cast<unsigned int>(position->y);
     return ItemLocationKey(0, 0, ItemLocationKeySlotSet(slot, set));
 }
 
 // ICF-folded with SlotItemLocation::LocationToPosition (0x00797490)
 Math::Vector4f *Equipment::LocationToPosition(Math::Vector4f *__restrict out, const ItemLocationKey *record)
 {
-    const ItemLocationKey &location = *record;
-    out->x = static_cast<float>(location.slot);
-    unsigned int set = location.set;
-    out->y = static_cast<float>(set);
+    out->x = record->slot;
+    unsigned int set = record->set;
+    out->y = set;
     out->z = 0.0f;
     return out;
 }
