@@ -3,10 +3,11 @@
 
 // Store: a merchant (CCObject + ItemPossessor), 0x007EB340..0x007ED830.
 #include "PCH/GamePCH.h"
+#include "CCModule.h"
+#include "Store.h"
 #include "BuyItemMessage.h"
 #include "CCCreature.h"
 #include "CCItem.h"
-#include "CCModule.h"
 #include "CCObject.h"
 #include "CCParty.h"
 #include "CClientExoApp.h"
@@ -47,7 +48,6 @@
 #include "SetFullScreenGUIMessage.h"
 #include "SmartData/IAttribute.h"
 #include "SmartData/TokenManager.h"
-#include "Store.h"
 
 extern const unsigned char DAT_00B59403;
 
