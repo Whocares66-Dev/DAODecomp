@@ -1195,6 +1195,11 @@ static inline unsigned int ReadObjectId(const volatile int &id)
     return id;
 }
 
+static inline int SecondsToMilliseconds(float seconds)
+{
+    return static_cast<int>(seconds * 1000.0);
+}
+
 static __forceinline bool TryGetObjectProperty(CCObject *obj, int propertyId, int &result)
 {
     switch (propertyId)
@@ -1295,16 +1300,6 @@ static inline int StackPushString(const ECBase::ECString &s)
 Messages::ClassInfo GUI::InvokeCallbackMessage::s_classInfo = {-1, 0};
 
 CVirtualMachine *g_pVirtualMachine;
-
-__forceinline bool ContainsRune(ECBase::ECDynArray<unsigned int> *a, unsigned int count, unsigned int i)
-{
-    for (; i < count; ++i)
-    {
-        if ((*a)[i] != 0xffffffff)
-            return true;
-    }
-    return false;
-}
 
 // FUNCTION: 0x0064DBA0
 void Journal::SetStoryPlot(ECBase::ECString w0)
@@ -1711,8 +1706,9 @@ int CVirtualMachineCommands::RANDOMFLOAT(int, int)
 {
     static unsigned s_seed;
     s_seed = s_seed * 0x343fd + 0x269ec3;
-    unsigned v = (s_seed >> 0x10) & 0x7fff;
-    float f = (float)((double)(int)v * 3.0518509447574615e-05);
+    const int v = (s_seed >> 16) & 0x7fff;
+    const double scale = 1.0f / 32767.0f;
+    float f = v * scale;
     int r = g_pVirtualMachine->StackPushFloat(f);
     return (r != 0) ? 0 : VMError::StackOverflow;
 }
@@ -1747,7 +1743,7 @@ int CVirtualMachineCommands::COS(int, int)
     int r = g_pVirtualMachine->StackPopFloat(&v);
     if (r == 0)
         return VMError::StackUnderflow;
-    float c = (float)cos((double)v);
+    float c = cos(static_cast<double>(v));
     r = g_pVirtualMachine->StackPushFloat(c);
     return r != 0 ? 0 : VMError::StackOverflow;
 }
@@ -1759,7 +1755,7 @@ int CVirtualMachineCommands::SIN(int, int)
     float value;
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
         return VMError::StackUnderflow;
-    float result = (float)sin((double)value);
+    float result = sin(static_cast<double>(value));
     if (g_pVirtualMachine->StackPushFloat(result) != 0)
         return 0;
     return VMError::StackOverflow;
@@ -1797,7 +1793,7 @@ int CVirtualMachineCommands::ASIN(int, int)
     float value;
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
         return VMError::StackUnderflow;
-    float result = asin((float)(value * 0.017453279346227646));
+    float result = asin(static_cast<float>(value * 0.017453279346227646));
     return g_pVirtualMachine->StackPushFloat(result) != 0 ? 0 : VMError::StackOverflow;
 }
 
@@ -1809,7 +1805,7 @@ int CVirtualMachineCommands::ATAN(int, int)
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
         return VMError::StackUnderflow;
     float radians = value * 0.017453279346227646;
-    float result = (float)atan((double)radians);
+    float result = atan(static_cast<double>(radians));
     if (g_pVirtualMachine->StackPushFloat(result) != 0)
         return 0;
     return VMError::StackOverflow;
@@ -1998,7 +1994,7 @@ int CVirtualMachineCommands::INTTOFLOAT(int, int)
     int v;
     if (g_pVirtualMachine->StackPopInteger(&v) == 0)
         return VMError::StackUnderflow;
-    float f = (float)v;
+    float f = v;
     int r = g_pVirtualMachine->StackPushFloat(f);
     return (r != 0) ? 0 : VMError::StackOverflow;
 }
@@ -2010,7 +2006,7 @@ int CVirtualMachineCommands::FLOATTOINT(int, int)
     float f;
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
         return VMError::StackUnderflow;
-    int v = (int)f;
+    int v = f;
     int r = g_pVirtualMachine->StackPushInteger(v);
     return (r != 0) ? 0 : VMError::StackOverflow;
 }
@@ -3735,7 +3731,7 @@ int CVirtualMachineCommands::GETTIME(int, int)
     {
         EC::WorldTimer *w = g_clientExoApp->worldTimer;
         if (w != 0)
-            t = (int)w->GetTotalSeconds();
+            t = w->GetTotalSeconds();
     }
     int r = g_pVirtualMachine->StackPushInteger(t);
     return r != 0 ? 0 : VMError::StackOverflow;
@@ -6456,7 +6452,7 @@ int CVirtualMachineCommands::SetAttackOrAimLoopDuration(int a, int)
     float fv = 65505.0f;
     if (g_pVirtualMachine->StackPopFloat(&fv) == 0)
         return Scripting::VMError::StackUnderflow;
-    int v = (int)(fv * 1000.0);
+    const int v = SecondsToMilliseconds(fv);
     CCCreature *c = g_clientExoApp->GetCreatureById(obj);
     if (c != 0)
     {
@@ -6643,7 +6639,7 @@ int CVirtualMachineCommands::SETHEALTH(int, int)
     CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0)
     {
-        obj->SetCurrentHealth((short)health, 1);
+        obj->SetCurrentHealth(static_cast<short>(health), true);
     }
     return 0;
 }
@@ -6679,7 +6675,7 @@ int CVirtualMachineCommands::SETMAXHEALTH(int, int)
     CCObject *target = g_clientExoApp->GetObjectById(obj);
     if (target != 0)
     {
-        target->SetMaxHealth((short)value);
+        target->SetMaxHealth(static_cast<short>(value));
     }
     return 0;
 }
@@ -7881,17 +7877,17 @@ void CVirtualMachineCommands::Prepare(CGameEffect *self, int type, float f, unsi
 {
     if (type > ScriptConst::EFFECT_DURATION_TYPE_INVALID &&
         (type <= 4 || type == ScriptConst::EFFECT_DURATION_TYPE_DEATH))
-        self->durationType = (unsigned char)type;
+        self->durationType = static_cast<unsigned char>(type);
     else
         self->durationType = ScriptConst::EFFECT_DURATION_TYPE_PERMANENT;
     if (type == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY)
     {
-        int r = (int)(f * 1000.0);
+        const int r = SecondsToMilliseconds(f);
         if (r == 0)
             IsLogSuppressed();
         self->duration = r;
     }
-    CGameEffect::SetCreatorFromObjectId(self, (int)creatorId);
+    CGameEffect::SetCreatorFromObjectId(self, creatorId);
     self->abilityId = ability;
 }
 
@@ -8173,7 +8169,7 @@ int CVirtualMachineCommands::MUSIC_SETINTENSITY(int, int)
     SoundManager *sm = SoundManager::Get();
     MusicController *mc = sm->music;
     if (mc != 0)
-        mc->SetIntensity((float)state, 0.0f);
+        mc->SetIntensity(state, 0.0f);
     return 0;
 }
 
@@ -8261,9 +8257,7 @@ int CVirtualMachineCommands::EFFECTVISUALEFFECT(int, int)
     {
         e->durationType = static_cast<unsigned char>(durationType);
         e->SetInteger(0, value);
-        unsigned int dur;
-        dur = (unsigned int)(f * 1000.0);
-        e->duration = (int)dur;
+        e->duration = static_cast<unsigned int>(f * 1000.0);
         CGameEffect::SetCreatorFromObjectId(e, creator);
         e->abilityId = abilityId;
         CCObject *obj = g_clientExoApp->GetObjectById(objId);
@@ -11034,13 +11028,6 @@ int CVirtualMachineCommands::SHOWPOPUP(int, int argc)
     return 0;
 }
 
-static __forceinline void ShowCraftingGUI(int skillId)
-{
-    ShowCraftingGUIMessage msg(skillId);
-    IGUISystem *gui = g_clientExoApp->guiSystem;
-    Messages::Send(&msg, gui);
-}
-
 // From src/Scripting/0x00663AB0_ScriptCommand_SHOWCRAFTINGGUI.cpp
 // FUNCTION: 0x00663AB0
 int CVirtualMachineCommands::SHOWCRAFTINGGUI(int commandId, int)
@@ -11053,7 +11040,9 @@ int CVirtualMachineCommands::SHOWCRAFTINGGUI(int commandId, int)
             return Scripting::VMError::StackUnderflow;
         if (commandId != 0)
         {
-            ShowCraftingGUI(commandId);
+            ShowCraftingGUIMessage msg(commandId);
+            IGUISystem *gui = g_clientExoApp->guiSystem;
+            Messages::Send(&msg, gui);
         }
     }
     return 0;
@@ -12623,42 +12612,42 @@ static __forceinline void DescribeName(ECString *out, CGameObject *object)
     }
 }
 
-static __forceinline Vector3f GetPosition(const CScriptLocation &location)
+static inline Vector3f GetPosition(const CScriptLocation &location)
 {
     return location.position;
 }
 
-static __forceinline const float &Component(const Vector3f &position, unsigned index)
+static inline const float &Component(const Vector3f &position, unsigned index)
 {
     return position.simd.m128_f32[index];
 }
 
-static __forceinline int EventType(const CScriptEvent &source)
+static inline int EventType(const CScriptEvent &source)
 {
     return source.type;
 }
 
-static __forceinline unsigned Creator(const CScriptEvent &source)
+static inline unsigned Creator(const CScriptEvent &source)
 {
     return source.creator;
 }
 
-static __forceinline int AreaId(const CScriptLocation &source)
+static inline int AreaId(const CScriptLocation &source)
 {
     return source.area;
 }
 
-static __forceinline CDataArrays *Parameters(const Command &source)
+static inline CDataArrays *Parameters(const Command &source)
 {
     return source.data;
 }
 
-static __forceinline int EffectType(const CGameEffect &source)
+static inline int EffectType(const CGameEffect &source)
 {
     return source.effectType;
 }
 
-static __forceinline int Duration(const CGameEffect &source)
+static inline int Duration(const CGameEffect &source)
 {
     return source.duration;
 }
@@ -13006,7 +12995,6 @@ int CVirtualMachineCommands::GetObjectProperty(int propertyId, int argc)
 
     int result = 0;
     CCObject *obj = g_clientExoApp->GetObjectById(objectId);
-    CCCreature *creature = 0;
     CCItem *item = 0;
     CCPlaceable *placeable = 0;
     CCAreaOfEffectObject *aoe = 0;
@@ -13017,7 +13005,6 @@ int CVirtualMachineCommands::GetObjectProperty(int propertyId, int argc)
     if (TryGetCreatureProperty(obj->GetCreature(), propertyId, first, second, result))
         goto push;
 
-slot14:
     item = obj->AsItem();
     if (item != 0)
     {
@@ -13283,11 +13270,11 @@ int CVirtualMachineCommands::CREATEOBJECT(int, int argc)
         if (g_pVirtualMachine->StackPopInteger(&c4) == 0)
             return Scripting::VMError::StackUnderflow;
     }
-    unsigned int result = (unsigned int)-1;
+    unsigned int result = 0xffffffff;
     CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     if (area)
     {
-        a = (int)(log((double)a) / log(2.0)) + 1;
+        a = static_cast<int>(log(static_cast<double>(a)) / log(2.0)) + 1;
         CCObject *obj = CreateObjectAt(area, a, resource, p);
         if (obj)
         {
@@ -13570,19 +13557,20 @@ int CVirtualMachineCommands::GETITEMMATERIALTYPE(int, int)
 // FUNCTION: 0x00669F90
 int CVirtualMachineCommands::SETITEMMATERIALTYPE(int, int)
 {
-    unsigned int i = 0;
     int obj = -1;
     int mat = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
-        return -639;
+        return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&mat) == 0)
-        return -639;
+        return Scripting::VMError::StackUnderflow;
     CCItem *item = g_clientExoApp->GetItemById(obj);
     if (item == 0)
         return 0;
-    ECBase::ECDynArray<unsigned int> *a = item->runeSlots.GetValueAddress();
-    if (ContainsRune(a, a->size(), i))
-        return 0;
+    ECBase::ECDynArray<unsigned int> &runes = *item->runeSlots.GetValueAddress();
+    const unsigned count = runes.size();
+    for (unsigned i = 0; i < count; ++i)
+        if (runes[i] != 0xffffffff)
+            return 0;
     item->SetMaterialType(mat);
     return 0;
 }
@@ -14060,7 +14048,7 @@ int CVirtualMachineCommands::GETTACTICTARGETOBJECT(int, int)
     PartyTacticEntry *entry = PartyTactics::EntryOf(obj, idx);
     if (entry != 0)
     {
-        value = (int)entry->targetId.Get();
+        value = entry->targetId.Get();
     }
     return g_pVirtualMachine->StackPushObject(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -14872,8 +14860,7 @@ int CVirtualMachineCommands::GETMELEERINGPOSITION(int, int)
     if (c != 0)
     {
         MeleeRings *r = &c->meleeRings;
-        if (index <
-            (c->meleeRings.rings.RawFirst() ? (unsigned)(r->rings.RawLast() - c->meleeRings.rings.RawFirst()) : 0))
+        if (index < r->rings.InlineSize())
         {
             MeleeRing *p = r->At(index);
             Math::Vector4f tmp;
@@ -14897,8 +14884,7 @@ int CVirtualMachineCommands::GETTHREATTABLESIZE(int, int)
     CCCreature *c = g_clientExoApp->GetCreatureById(id);
     if (c != 0)
     {
-        std::vector<ThreatEntry> *v = &c->combatData->threatTable.entries;
-        int size = (int)v->size();
+        const int size = c->combatData->threatTable.entries.size();
         count = size;
     }
     return g_pVirtualMachine->StackPushInteger(count) ? 0 : Scripting::VMError::StackOverflow;
@@ -14919,7 +14905,7 @@ int CVirtualMachineCommands::GetCreatureManaOrStamina(int, int)
         {
             CCCreatureStats *d = c->stats.Get();
             float f = ReadManaOrStaminaCurrent(d->properties);
-            result = (int)f;
+            result = f;
         }
     }
     int pushed = g_pVirtualMachine->StackPushInteger(result);
@@ -14941,7 +14927,7 @@ int CVirtualMachineCommands::SetCreatureManaOrStamina(int, int)
         return 0;
     if (c->stats.Get() == 0)
         return 0;
-    float f = (float)amount;
+    float f = amount;
     CCCreatureStats *r = c->stats.Get();
     CreatureProperties *p = &r->properties;
     if (p->InlineSize() > ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA)
@@ -14971,7 +14957,7 @@ int CVirtualMachineCommands::GetCreatureMaxManaOrStamina(int, int)
         {
             CCCreatureStats *d = c->stats.Get();
             float f = ReadManaOrStaminaTotal(d->properties);
-            result = (int)f;
+            result = f;
         }
     }
     int pushed = g_pVirtualMachine->StackPushInteger(result);
@@ -14993,7 +14979,7 @@ int CVirtualMachineCommands::SetCreatureMaxManaOrStamina(int, int)
         return 0;
     if (!c->stats.Get())
         return 0;
-    float f = (float)amount;
+    float f = amount;
     CCCreatureStats *r = c->stats.Get();
     CreatureProperties *p = &r->properties;
     if (p->InlineSize() > ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA)
@@ -15065,7 +15051,7 @@ int CVirtualMachineCommands::GETCREATUREATTRIBUTE(int, int)
     int status = GetCreatureProperty(&value);
     if (status == 0)
     {
-        int v = (int)value;
+        int v = value;
         int r = g_pVirtualMachine->StackPushInteger(v);
         return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
     }
@@ -15231,12 +15217,8 @@ int CVirtualMachineCommands::SETNUMTACTICS(int, int argc)
     if (t != 0)
     {
         ECBase::ECDynArray<PartyTacticEntry *> *v = t->tacticsList.GetValueAddress();
-        int old;
-        if (v->RawFirst() == 0)
-            old = 0;
-        else
-            old = v->RawLast() - v->RawFirst();
-        int diff = (int)count - old;
+        const int old = v->InlineSize();
+        const int diff = count - old;
         t->SetNumTactics(count);
         if (diff > 0 && extra != 0)
         {
@@ -15663,8 +15645,7 @@ int CVirtualMachineCommands::GETTEAM(int, int argc)
     {
         if (g_pVirtualMachine->StackPopInteger(&teamType) == 0)
             return VMError::StackUnderflow;
-        double l = log((double)teamType);
-        teamType = (int)(l / log(2.0)) + 1;
+        teamType = static_cast<int>(log(static_cast<double>(teamType)) / log(2.0)) + 1;
     }
     ScriptArray *param = 0;
     if (team != g_invalidTeamId)
@@ -16312,7 +16293,7 @@ int CVirtualMachineCommands::COMMANDWAIT(int, int)
         CDataArrays *data = new CDataArrays();
         if (f <= 0.0f)
             f = 0.0f;
-        int ms = (int)(f * 1000.0);
+        const int ms = SecondsToMilliseconds(f);
         data->SetInteger(0, ms);
         current->SetType(13);
         current->data = data;
@@ -16649,8 +16630,7 @@ int CVirtualMachineCommands::FilterOrGetObjectsInShape(int command, int argc)
                         p.x = loc->position.x;
                         p.y = loc->position.y;
                         p.z = loc->position.z;
-                        keep =
-                            (char)Geometry::WithinRadius2D(&obj->position, obj->PersonalSpace(), &p, coneAngleOrRadius);
+                        keep = Geometry::WithinRadius2D(&obj->position, obj->PersonalSpace(), &p, coneAngleOrRadius);
                         break;
                     }
                     }
