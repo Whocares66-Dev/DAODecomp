@@ -195,17 +195,24 @@ void GuiFSCommand::ListTacticModalAbilities(GuiMovie *movie, const char *text)
                                             abilities.size(), GFxMovie::SV_Sticky);
 }
 
+static inline void ReadTacticSelection(WideStringStream &input, unsigned int &creature, int &target, int &conditionBase)
+{
+    creature = 0xffffffff;
+    input.stream >> creature;
+    target = 0;
+    input.stream >> target;
+    conditionBase = 0;
+    input.stream >> conditionBase;
+}
+
 // FUNCTION: 0x00714E20
 void GuiFSCommand::ListTacticActions(GuiMovie *movie, const char *text)
 {
     WideStringStream stream;
     stream << text;
-    unsigned creature = 0xffffffff;
-    stream.stream >> creature;
-    int target = 0;
-    stream.stream >> target;
-    int conditionBase = 0;
-    stream.stream >> conditionBase;
+    unsigned creature;
+    int target, conditionBase;
+    ReadTacticSelection(stream, creature, target, conditionBase);
     ECBase::ECDynArray<unsigned int> actions(0);
     PartyTactics::ListCommands(creature, target, conditionBase, &actions);
     movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, actions.GetData(),
@@ -217,12 +224,9 @@ void GuiFSCommand::ListTacticAbilities(GuiMovie *movie, const char *text)
 {
     WideStringStream stream;
     stream << text;
-    unsigned creature = 0xffffffff;
-    stream.stream >> creature;
-    int target = 0;
-    stream.stream >> target;
-    int conditionBase = 0;
-    stream.stream >> conditionBase;
+    unsigned creature;
+    int target, conditionBase;
+    ReadTacticSelection(stream, creature, target, conditionBase);
     ECBase::ECDynArray<unsigned int> abilities(0);
     PartyTactics::ListAbilities(creature, target, conditionBase, &abilities);
     movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, abilities.GetData(),
