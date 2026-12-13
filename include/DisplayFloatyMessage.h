@@ -1,7 +1,10 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class DisplayFloatyMessage : public Messages::GameMessage
 {
   public:
@@ -16,7 +19,6 @@ class DisplayFloatyMessage : public Messages::GameMessage
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();
-    virtual ~DisplayFloatyMessage();
     virtual void Read(Messages::DataStream *stream);
     static Messages::Message *Create();
     unsigned int objectId;

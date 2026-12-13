@@ -7839,11 +7839,6 @@ void PerformPrimaryActionOnTargetUnderCursorMessage::vf20(int, int, int, int)
 {
 }
 
-class __declspec(novtable) DisplayFloatyMessage;
-
-// The original destructor omits the derived vftable store.
-class __declspec(novtable) TakeScreenshotMessage;
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void EnableObjectGlowMessage::Read(Messages::DataStream *)
 {

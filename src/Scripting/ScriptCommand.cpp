@@ -2123,13 +2123,8 @@ int CVirtualMachineCommands::OBJECTTOSTRING(int, int)
     return 0;
 }
 
-class __declspec(novtable) DisplayFloatyMessage;
-
 // From src/Messaging/0x0064F970_DisplayFloatyMessage_DisplayFloatyMessage.cpp
-// FUNCTION: 0x0064F970
-DisplayFloatyMessage::~DisplayFloatyMessage()
-{
-}
+// FUNCTION: 0x0064F970 DisplayFloatyMessage::~DisplayFloatyMessage
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void DisplayFloatyMessage::vf28(int)
@@ -2566,14 +2561,8 @@ TakeScreenshotMessage::TakeScreenshotMessage(const TakeScreenshotMessage &other)
 {
 }
 
-// The original destructor omits the derived vftable store.
-class __declspec(novtable) TakeScreenshotMessage;
-
 // From src/Messaging/0x00650EF0_TakeScreenshotMessage_TakeScreenshotMessage.cpp
-// FUNCTION: 0x00650EF0
-TakeScreenshotMessage::~TakeScreenshotMessage()
-{
-}
+// FUNCTION: 0x00650EF0 TakeScreenshotMessage::~TakeScreenshotMessage
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void TakeScreenshotMessage::vf28(int)
