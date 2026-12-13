@@ -3,7 +3,7 @@
 
 #include "PCH/GUIPCH.h"
 #include "GUI/DragonAgeGUISystem.h"
-#include "Ability.h"
+#include "AbilityInstance.h"
 #include "AIMaster.h"
 #include "AttachRuneToItemMessage.h"
 #include "CCArea.h"
@@ -13,7 +13,6 @@
 #include "CCModule.h"
 #include "CCObject.h"
 #include "CCParty.h"
-#include "CreatureAbilities.h"
 #include "CScriptEvent.h"
 #include "CycleFullScreenGUILeftMessage.h"
 #include "CycleFullScreenGUIRightMessage.h"
@@ -2737,6 +2736,9 @@ ECBase::ECString *GUI::ForceInventoryRefreshMessage::GetName()
 // FUNCTION: 0x0060C020 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x0060C060 SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x0060C0C0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId
+template unsigned int SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetMemberId(
+    const ECBase::ECString *);
+
 // FUNCTION: 0x0060C110 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0060C150 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember

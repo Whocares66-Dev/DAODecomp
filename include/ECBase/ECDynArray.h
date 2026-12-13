@@ -583,28 +583,6 @@ template <class T> void ECDynArray<T>::DeleteAllVirtual(unsigned char freeStorag
     }
 }
 
-template <class T> struct ECDynArrayDestroyElem
-{
-    static __forceinline void Destroy(T elem)
-    {
-        delete elem;
-    }
-};
-
-template <> struct ECDynArrayDestroyElem<void *>
-{
-    struct VirtualDeletable
-    {
-        virtual ~VirtualDeletable()
-        {
-        }
-    };
-    static __forceinline void Destroy(void *elem)
-    {
-        delete static_cast<VirtualDeletable *>(elem);
-    }
-};
-
 template <class T> void ECDynArray<T>::DestroyAll(char freeStorage)
 {
     unsigned int count = this->size();
@@ -613,7 +591,7 @@ template <class T> void ECDynArray<T>::DestroyAll(char freeStorage)
         T elem = std::vector<T>::operator[](i);
         if (elem != 0)
         {
-            ECDynArrayDestroyElem<T>::Destroy(elem);
+            delete elem;
         }
     }
     if (freeStorage)
