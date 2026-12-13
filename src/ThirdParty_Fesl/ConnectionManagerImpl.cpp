@@ -2173,21 +2173,21 @@ void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
     {
         struct
         {
-            TxnPacket *saved;
+            TxnPacket *packet;
             char version[32];
         } reply;
-        reply.saved = response;
-        char *version = reply.version;
-        if (!response->GetString("version", version, 32))
-            version[0] = 0;
-        int len = strlen(reply.saved->data);
+        reply.packet = response;
+        const int versionSize = sizeof(reply.version);
+        if (!response->GetString("version", reply.version, versionSize))
+            reply.version[0] = 0;
+        int len = strlen(reply.packet->data);
         ConnectionSession *current = GetConnectionStateMachine()->session;
         char *text = current->AllocTermsOfService(len);
         if (text)
-            reply.saved->GetString("tos", text, len);
+            reply.packet->GetString("tos", text, len);
         ConnectionStateMachine *ownerCopy = GetConnectionStateMachine();
         char *__restrict destination = ownerCopy->tosVersion;
-        strncpy(destination, version, 32);
+        strncpy(destination, reply.version, versionSize);
         ConnectionStateMachine *owner = GetConnectionStateMachine();
         ConnectionSession *__restrict session = owner->session;
         char *terms = session->termsOfService;
