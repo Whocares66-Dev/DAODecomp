@@ -31,28 +31,18 @@ struct FxAnimBoneWeight
 
 template <> struct FxArrayStorage<FxAnimBoneWeight> : public FxArrayFields<FxAnimBoneWeight>
 {
-    __forceinline FxArrayStorage()
+    FxArrayStorage()
     {
     }
-    explicit __forceinline FxArrayStorage(unsigned int n)
+    explicit FxArrayStorage(unsigned int length)
     {
-        if (n == 0)
-            data = 0;
-        else
-            data = static_cast<FxAnimBoneWeight *>(FxAlloc(n * sizeof(*data)));
-        capacity = n;
-        count = 0;
+        Initialize(length);
     }
-    explicit __forceinline FxArrayStorage(const FxArrayFields<FxAnimBoneWeight> *source)
+    explicit FxArrayStorage(const FxArrayFields<FxAnimBoneWeight> *source)
     {
-        unsigned int n = source->count;
-        FxAnimBoneWeight *p;
-        if (n == 0)
-            p = 0;
-        else
-            p = static_cast<FxAnimBoneWeight *>(FxAlloc(n * sizeof(*p)));
-        data = p;
-        capacity = n;
+        const unsigned length = source->count;
+        data = AllocateArrayStorage<FxAnimBoneWeight>(length);
+        capacity = length;
         count = 0;
     }
     ~FxArrayStorage();
@@ -65,10 +55,7 @@ inline __declspec(noinline) FxArrayStorage<FxAnimBoneWeight>::~FxArrayStorage()
     for (FxAnimBoneWeight *entry = data; entry != end; ++entry)
         if (entry)
             entry->name.FxName::~FxName();
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
+    ReleaseStorage();
 }
 
 class FxAnim : public FxNamedObject, public FxDataContainer
@@ -106,34 +93,24 @@ class FxAnim : public FxNamedObject, public FxDataContainer
 };
 template <> struct FxArrayStorage<FxAnim> : public FxArrayFields<FxAnim>
 {
-    __forceinline FxArrayStorage()
+    FxArrayStorage()
     {
     }
-    explicit __forceinline FxArrayStorage(unsigned length)
+    explicit FxArrayStorage(unsigned length)
     {
-        if (length == 0)
-            data = 0;
-        else
-            data = static_cast<FxAnim *>(FxAlloc(length * sizeof(*data)));
-        capacity = length;
-        count = 0;
+        Initialize(length);
     }
-    explicit __forceinline FxArrayStorage(const FxArrayFields<FxAnim> *source)
+    explicit FxArrayStorage(const FxArrayFields<FxAnim> *source)
     {
-        unsigned length = source->count;
-        FxAnim *buffer;
-        if (length == 0)
-            buffer = 0;
-        else
-            buffer = static_cast<FxAnim *>(FxAlloc(length * sizeof(*data)));
-        data = buffer;
+        const unsigned length = source->count;
+        data = AllocateArrayStorage<FxAnim>(length);
         capacity = length;
         count = 0;
     }
     ~FxArrayStorage();
 };
 
-template <> __forceinline FxArray<FxAnim>::FxArray(unsigned int length) : FxArrayStorage<FxAnim>(length)
+template <> inline FxArray<FxAnim>::FxArray(unsigned int length) : FxArrayStorage<FxAnim>(length)
 {
 }
 
@@ -141,45 +118,9 @@ template <> inline FxArray<FxAnimBoneWeight>::~FxArray();
 
 template <> inline FxArray<FxAnim>::~FxArray();
 
-} // namespace Face
-} // namespace OC3Ent
-
-// Free functions defined in FxAnim.cpp, declared here once for all users.
-namespace OC3Ent
-{
-namespace Face
-{
-class FxClass;
-} // namespace Face
-} // namespace OC3Ent
-namespace OC3Ent
-{
-namespace Face
-{
-class FxName;
-} // namespace Face
-} // namespace OC3Ent
-
-namespace OC3Ent
-{
-namespace Face
-{
+// Free functions defined in FxAnim.cpp.
 void ConstructAtFxName(FxName *);
-} // namespace Face
-} // namespace OC3Ent
-
-namespace OC3Ent
-{
-namespace Face
-{
 FxClass *FUN_00A0D1A0();
-} // namespace Face
-} // namespace OC3Ent
-
-namespace OC3Ent
-{
-namespace Face
-{
 FxClass *FUN_00A0D880();
 } // namespace Face
 } // namespace OC3Ent

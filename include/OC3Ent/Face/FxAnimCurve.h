@@ -25,7 +25,7 @@ class FxAnimCurve : public FxNamedObject, public FxDataContainer
     float EvaluateAt(float time);                   // 0x00A16890
     void InsertKeys(float *values, unsigned count); // 0x00A16FB0
     void GetRange(float *minimum, float *maximum);  // 0x00A16BF0
-    inline float GetStartTime() const
+    float GetStartTime() const
     {
         return keys.count > 0 ? keys.data[0].time : FxInvalidValue;
     }
@@ -35,7 +35,7 @@ class FxAnimCurve : public FxNamedObject, public FxDataContainer
         float time, value, inSlope, outSlope;
         unsigned int userData;
 
-        __forceinline float GetTime() const
+        float GetTime() const
         {
             return time;
         }
@@ -61,56 +61,40 @@ class FxAnimCurve : public FxNamedObject, public FxDataContainer
 template <> FxArray<FxAnimCurve::Key>::FxArray(unsigned length);      // 0x00A16800
 template <> FxArray<FxAnimCurve::Key>::FxArray(const FxArray &other); // 0x00A16CB0
 
-template <> __forceinline FxArrayStorage<FxAnimCurve::Key>::FxArrayStorage(unsigned length)
+template <> inline FxArrayStorage<FxAnimCurve::Key>::FxArrayStorage(unsigned length)
 {
-    data = length == 0 ? 0 : static_cast<FxAnimCurve::Key *>(FxAlloc(length * sizeof(*data)));
+    data = AllocateArrayStorage<FxAnimCurve::Key>(length);
     capacity = length;
     count = 0;
 }
 
-template <>
-__forceinline FxArrayStorage<FxAnimCurve::Key>::FxArrayStorage(const FxArrayFields<FxAnimCurve::Key> *source)
+template <> inline FxArrayStorage<FxAnimCurve::Key>::FxArrayStorage(const FxArrayFields<FxAnimCurve::Key> *source)
 {
-    unsigned length = source->count;
-    FxAnimCurve::Key *buffer;
-    if (length == 0)
-        buffer = 0;
-    else
-        buffer = static_cast<FxAnimCurve::Key *>(FxAlloc(length * sizeof(*data)));
-    data = buffer;
+    const unsigned length = source->count;
+    data = AllocateArrayStorage<FxAnimCurve::Key>(length);
     capacity = length;
     count = 0;
 }
 
 // The storage base releases partially constructed arrays during copy-constructor unwinding.
 template <> __declspec(noinline) FxArrayStorage<FxAnimCurve::Key>::~FxArrayStorage(); // 0x00A16C50
-template <> __forceinline FxArray<FxAnimCurve::Key>::~FxArray()
+template <> inline FxArray<FxAnimCurve::Key>::~FxArray()
 {
 }
 
 template <> struct FxArrayStorage<FxAnimCurve> : public FxArrayFields<FxAnimCurve>
 {
-    __forceinline FxArrayStorage()
+    FxArrayStorage()
     {
     }
-    explicit __forceinline FxArrayStorage(unsigned length)
+    explicit FxArrayStorage(unsigned length)
     {
-        if (length == 0)
-            data = 0;
-        else
-            data = static_cast<FxAnimCurve *>(FxAlloc(length * sizeof(*data)));
-        capacity = length;
-        count = 0;
+        Initialize(length);
     }
-    explicit __forceinline FxArrayStorage(const FxArrayFields<FxAnimCurve> *source)
+    explicit FxArrayStorage(const FxArrayFields<FxAnimCurve> *source)
     {
-        unsigned length = source->count;
-        FxAnimCurve *buffer;
-        if (length == 0)
-            buffer = 0;
-        else
-            buffer = static_cast<FxAnimCurve *>(FxAlloc(length * sizeof(*data)));
-        data = buffer;
+        const unsigned length = source->count;
+        data = AllocateArrayStorage<FxAnimCurve>(length);
         capacity = length;
         count = 0;
     }
