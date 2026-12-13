@@ -78,23 +78,23 @@ const UInt GFxGradientData_RadialGradientSizeTable[] = {16,  16,  32,  32,  64, 
 #endif
 
 // FUNCTION: 0x009CE2F0
-Float GFocalRadialGradient::Calculate(Float xArg, Float yArg) const
+Float GFocalRadialGradient::Calculate(Float x, Float y) const
 {
-    Float dxVar = xArg - FocusX;
-    Float dyVar = yArg - FocusY;
-    Float d2Var = dxVar * FocusY - dyVar * FocusX;
-    Float d3Var = Radius2 * (dxVar * dxVar + dyVar * dyVar) - d2Var * d2Var;
-    return (dxVar * FocusX + dyVar * FocusY + sqrtf(fabsf(d3Var))) * Multiplier;
+    const Float dx = x - FocusX;
+    const Float dy = y - FocusY;
+    const Float cross = dx * FocusY - dy * FocusX;
+    const Float discriminant = Radius2 * (dx * dx + dy * dy) - cross * cross;
+    return (dx * FocusX + dy * FocusY + sqrtf(fabsf(discriminant))) * Multiplier;
 }
 
 // FUNCTION: 0x009CE380
 void GFocalRadialGradient::updateValues()
 {
-    Float fx2Var = FocusX * FocusX;
-    Float fy2Var = FocusY * FocusY;
+    Float focusXSquared = FocusX * FocusX;
+    Float focusYSquared = FocusY * FocusY;
     Radius2 = Radius * Radius;
-    Float dVar = Radius2 - (fx2Var + fy2Var);
-    if (dVar == 0)
+    Float denominator = Radius2 - (focusXSquared + focusYSquared);
+    if (denominator == 0)
     {
         if (FocusX != 0)
         {
@@ -110,11 +110,11 @@ void GFocalRadialGradient::updateValues()
             else
                 FocusY -= 1;
         }
-        fx2Var = FocusX * FocusX;
-        fy2Var = FocusY * FocusY;
-        dVar = Radius2 - (fx2Var + fy2Var);
+        focusXSquared = FocusX * FocusX;
+        focusYSquared = FocusY * FocusY;
+        denominator = Radius2 - (focusXSquared + focusYSquared);
     }
-    Multiplier = Radius / dVar;
+    Multiplier = Radius / denominator;
 }
 
 // FUNCTION: 0x009CE450
@@ -711,11 +711,7 @@ GImage *GFxGradientData::CreateGradientImage(GFxGradientParams *paramsArg) const
     GImage *image = 0;
 
     UInt column, row, edge;
-    int index;
     Float center, radius;
-    GColor sample;
-    UByte red, green, blue, alpha;
-    Float x, y;
     UInt size;
 
     GFxGradientRamp ramp(pRecords, RecordCount, LinearRGB ? 2.17f : 1.0f);
@@ -727,7 +723,7 @@ GImage *GFxGradientData::CreateGradientImage(GFxGradientParams *paramsArg) const
         {
             for (column = 0; column < image->Width; column++)
             {
-                sample = ramp.GetColor(column);
+                const GColor sample = ramp.GetColor(column);
                 image->SetPixelRGBA(column, 0, sample.GetRed(), sample.GetGreen(), sample.GetBlue(), sample.GetAlpha());
             }
         }
@@ -745,23 +741,23 @@ GImage *GFxGradientData::CreateGradientImage(GFxGradientParams *paramsArg) const
             {
                 for (column = 1; column < edge; column++)
                 {
-                    y = row - center + 0.5f;
-                    x = column - center + 0.5f;
-                    index = RadialRampIndex(sqrtf(x * x + y * y), radius);
+                    const Float y = row - center + 0.5f;
+                    const Float x = column - center + 0.5f;
+                    int index = RadialRampIndex(sqrtf(x * x + y * y), radius);
                     if (index > GFxGradientRamp::RampSize - 1)
                     {
                         index = GFxGradientRamp::RampSize - 1;
                     }
-                    sample = ramp.GetColor(index);
+                    const GColor sample = ramp.GetColor(index);
                     image->SetPixelRGBA(column, row, sample.GetRed(), sample.GetGreen(), sample.GetBlue(),
                                         sample.GetAlpha());
                 }
             }
-            sample = ramp.GetColor(GFxGradientRamp::RampSize - 1);
-            red = sample.GetRed();
-            green = sample.GetGreen();
-            blue = sample.GetBlue();
-            alpha = sample.GetAlpha();
+            const GColor sample = ramp.GetColor(GFxGradientRamp::RampSize - 1);
+            const UByte red = sample.GetRed();
+            const UByte green = sample.GetGreen();
+            const UByte blue = sample.GetBlue();
+            const UByte alpha = sample.GetAlpha();
             for (column = 1; column < size; column++)
             {
                 image->SetPixelRGBA(column, 0, red, green, blue, alpha);
@@ -786,23 +782,23 @@ GImage *GFxGradientData::CreateGradientImage(GFxGradientParams *paramsArg) const
             {
                 for (column = 1; column < edge; column++)
                 {
-                    y = row - center + 0.5f;
-                    x = column - center + 0.5f;
-                    index = RadialRampIndex(focal.Calculate(x, y), radius);
+                    const Float y = row - center + 0.5f;
+                    const Float x = column - center + 0.5f;
+                    int index = RadialRampIndex(focal.Calculate(x, y), radius);
                     if (index > GFxGradientRamp::RampSize - 1)
                     {
                         index = GFxGradientRamp::RampSize - 1;
                     }
-                    sample = ramp.GetColor(index);
+                    const GColor sample = ramp.GetColor(index);
                     image->SetPixelRGBA(column, row, sample.GetRed(), sample.GetGreen(), sample.GetBlue(),
                                         sample.GetAlpha());
                 }
             }
-            sample = ramp.GetColor(GFxGradientRamp::RampSize - 1);
-            red = sample.GetRed();
-            green = sample.GetGreen();
-            blue = sample.GetBlue();
-            alpha = sample.GetAlpha();
+            const GColor sample = ramp.GetColor(GFxGradientRamp::RampSize - 1);
+            const UByte red = sample.GetRed();
+            const UByte green = sample.GetGreen();
+            const UByte blue = sample.GetBlue();
+            const UByte alpha = sample.GetAlpha();
             for (column = 1; column < size; column++)
             {
                 image->SetPixelRGBA(column, 0, red, green, blue, alpha);
