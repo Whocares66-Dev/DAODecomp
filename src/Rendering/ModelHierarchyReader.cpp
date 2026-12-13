@@ -776,8 +776,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadExport(Gff4::StructReader *re
 bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::StructReader *reader,
                                                                        SpawnVolumeMesh *mesh)
 {
-    // aligned scratch for VectorUA4f::SetFromVector3W (no constructor runs)
-    __declspec(align(16)) Math::VectorUA4f homogeneous;
+    Math::VectorUA4f homogeneous;
     Gff4::StructReader::ListPointer list;
 
     const unsigned int count = ReadEntryDword(reader, Gff4::FieldId::MMHDataCount);
@@ -810,7 +809,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::Str
         reader->MakeListReader(&list, FindField(*reader, Gff4::FieldId::Vector3fList));
         for (unsigned int i = 0; i < count; i++)
         {
-            Vector3 position;
+            Vector3f position(Vector3f::Uninitialized);
             Gff4::CopyFloatVector3(&position.x, list.data, list.offset + i * sizeof(Vector3f) + sizeof(unsigned int));
             (*verts)[i].FromVector4Homogeneous(homogeneous.SetFromVector3W(&position.x, 0.0f));
         }
