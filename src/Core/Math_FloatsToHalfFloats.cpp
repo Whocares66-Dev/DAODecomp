@@ -51,8 +51,15 @@ unsigned short *__cdecl Math::FloatsToHalfFloats(unsigned short *dest, const flo
 namespace GraphicsStructures
 {
 
+static inline unsigned short ReadHalf(const char *source, unsigned int index)
+{
+    unsigned short value;
+    memcpy(&value, source + index * sizeof(value), sizeof(value));
+    return value;
+}
+
 // FUNCTION: 0x00A284E0
-float *__cdecl ConvertFloat16ToFloat32(float *destination, const unsigned short *source, unsigned int count)
+float *__cdecl ConvertFloat16ToFloat32(float *destination, const char *source, unsigned int count)
 {
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -60,12 +67,13 @@ float *__cdecl ConvertFloat16ToFloat32(float *destination, const unsigned short 
         float &output = destination[i];
         const unsigned int zero = 0;
         memcpy(&output, &zero, sizeof(output));
-        const unsigned int sign = (source[i] & 0x8000u) << 16;
+        const unsigned int sign = (ReadHalf(source, i) & 0x8000u) << 16;
         memcpy(&output, &sign, sizeof(output));
 
         // The game applies the bias to all exponents, including zero and 31.
-        const unsigned int exponent = (((source[i] >> 10) & 0x1fu) + kExponentBiasDifference) << 23;
-        const unsigned int mantissa = (source[i] & 0x3ffu) << 13;
+        const unsigned int exponent = (((ReadHalf(source, i) >> 10) & 0x1fu) + kExponentBiasDifference) << 23;
+        const unsigned short fractionWord = ReadHalf(source, i);
+        const unsigned int mantissa = (fractionWord & 0x3ffu) << 13;
         const unsigned int signAndExponent = sign | exponent;
         memcpy(&output, &signAndExponent, sizeof(output));
         const unsigned int bits = signAndExponent | mantissa;

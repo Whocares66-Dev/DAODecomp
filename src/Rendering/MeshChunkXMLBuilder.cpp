@@ -1210,10 +1210,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
                         }
                         else if (elements[declIdx].type == D3DDECLTYPE_FLOAT16_4)
                         {
-                            ConvertFloat16ToFloat32(&pos.x,
-                                                    reinterpret_cast<const unsigned short *>((*it)->GetVertexData() +
-                                                                                             v * (*it)->GetStride()),
-                                                    3);
+                            ConvertFloat16ToFloat32(&pos.x, (*it)->GetVertexData() + v * (*it)->GetStride(), 3);
                         }
                         if (firstPos)
                         {
