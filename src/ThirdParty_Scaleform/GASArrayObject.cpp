@@ -506,7 +506,8 @@ void GASArrayObject::PushBack()
 
 static inline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString &name)
 {
-    return *static_cast<GASArrayObject *>(env->OperatorNew(env->GetGC()->pGlobal, name));
+    return GPtr<GASArrayObject>(static_cast<GASArrayObject *>(env->OperatorNew(env->GetGC()->pGlobal, name)),
+                                GPtr<GASArrayObject>::Adopt);
 }
 
 // FUNCTION: 0x009B6FD0
@@ -963,7 +964,7 @@ void GASArrayCtorFunction::GlobalCtor(const GASFnCall &fn)
 // FUNCTION: 0x009B8860
 void GASArrayProto::GlobalCtor(const GASFnCall &fn)
 {
-    GPtr<GASArrayObject> obj = *new GASArrayObject(fn.Env);
+    GPtr<GASArrayObject> obj(new GASArrayObject(fn.Env), GPtr<GASArrayObject>::Adopt);
     obj->SetMember(fn.Env, fn.Env->GetBuiltin(GASBuiltin_length), GASValue(0), GASPropFlags::PropFlag_DontEnum);
     GASFunctionRef ctor = fn.Env->GetConstructor(GASBuiltin_Array);
     obj->Set_constructor(fn.Env->GetSC(), ctor);
@@ -1006,7 +1007,7 @@ GASFunctionRef GASArrayCtorFunction::Register(GASGlobalContext *pgc)
 {
     GASStringContext sc(pgc, 8);
     GASFunctionRef ctor(*new GASArrayCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASArrayProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASArrayProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor), GPtr<GASObject>::Adopt);
     pgc->SetPrototype(GASBuiltin_Array, proto);
     pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Array), GASValue(ctor));
     return ctor;

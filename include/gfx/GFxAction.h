@@ -774,7 +774,7 @@ inline bool GASEnvironment::CheckExtensions() const
 }
 inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, int nargs, int argsTopOff)
 {
-    return *OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
+    return GPtr<GASObject>(OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff), GPtr<GASObject>::Adopt);
 }
 
 inline const GASString &GASStringContext::GetBuiltin(GASBuiltinType btypeArg) const
