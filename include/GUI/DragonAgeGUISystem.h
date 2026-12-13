@@ -13,6 +13,7 @@
 #include "SmartData/IndexedPointerMemberLookup.h"
 #include "GUI/DragData.h"
 #include "GUI/HighlightInfo.h"
+#include "CClientExoApp.h"
 class PopupData;
 namespace ECBase
 {
@@ -153,6 +154,10 @@ namespace GUI
 class DragonAgeGUISystem : public GUISystem
 {
   public:
+    static DragonAgeGUISystem *FromClient(CClientExoApp &app)
+    {
+        return static_cast<DragonAgeGUISystem *>(app.GetGUISystem());
+    }
     DAO_DECLARE_CLASS_INFO(GUISystem::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo();    // slot 0, 0x00610B10
     virtual SmartData::SmartObject *Clone();        // slot 1, 0x006116B0

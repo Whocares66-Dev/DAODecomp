@@ -79,11 +79,6 @@ static inline bool NotEqualString(ECBase::ECString &lhs, const ECBase::ECString 
     return lhs != &rhs;
 }
 
-static inline GUI::DragonAgeGUISystem *GetLockerPopupGUI()
-{
-    return static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-}
-
 static inline GUI::GUICommunityFeatures *GetCommunityFeatures(IGUISystem *gui)
 {
     return gui ? GUI::GUICommunityFeatures::FromSystem(*gui) : 0;
@@ -594,7 +589,7 @@ bool LockerManager::StartUpload()
     {
         if (req.silent == 0)
         {
-            if (GUI::DragonAgeGUISystem *gui = GetLockerPopupGUI())
+            if (GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp))
             {
                 ECBase::ECString msg(*LocString(0x5fe91).GetText());
                 PopupData popup;
@@ -732,7 +727,7 @@ bool LockerManager::StartUpload()
             {
                 if (req.silent == 0)
                 {
-                    if (GUI::DragonAgeGUISystem *gui = GetLockerPopupGUI())
+                    if (GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp))
                     {
                         ECBase::ECString msg(*LocString(0x5fe92).GetText());
                         PopupData popup;
@@ -770,7 +765,7 @@ bool LockerManager::StartUpload()
         {
             if (req.silent == 0)
             {
-                if (GUI::DragonAgeGUISystem *gui = GetLockerPopupGUI())
+                if (GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp))
                 {
                     ECBase::ECString msg(*LocString(0x5fe93).GetText());
                     PopupData popup;
@@ -1093,7 +1088,7 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
         }
         if (text.size() != 0 && show)
         {
-            if (GUI::DragonAgeGUISystem *gui = GetLockerPopupGUI())
+            if (GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp))
             {
                 PopupData popup;
                 popup.first.AssignText(text);
@@ -1181,7 +1176,7 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
                 FinishUpload(locker, 2);
                 if (show)
                 {
-                    if (GUI::DragonAgeGUISystem *gui = GetLockerPopupGUI())
+                    if (GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp))
                     {
                         ECBase::ECString msg(*LocString(0x5fe94).GetText());
                         PopupData popup;
@@ -1295,7 +1290,7 @@ bool LockerManager::Connect()
     if (!(wname4.size() != 0 && wname4.size() <= 0x100 && FUN_0041E250() != 0 && FUN_0041E250()->GetManager5() != 0 &&
           FUN_0041E250()->GetManager5()->GetCurrentUser() != 0 && FUN_0041E250()->vf54() != 0))
     {
-        if (GUI::DragonAgeGUISystem *gui = GetLockerPopupGUI())
+        if (GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp))
         {
             ECBase::ECString msg(*LocString(0x5fe95).GetText());
             PopupData popup;

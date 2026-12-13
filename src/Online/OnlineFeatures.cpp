@@ -128,11 +128,6 @@ extern MessageRegistry *g_messageRegistry;
 #undef DeleteFile
 #endif
 
-static inline GUI::DragonAgeGUISystem *GetOnlineGUI()
-{
-    return static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->GetGUISystem());
-}
-
 namespace ECFileAccess
 {
 bool __cdecl DeleteFile(const ECBase::ECString &path);
@@ -3926,7 +3921,7 @@ void OnlineFeatures::OnTermsOfServiceReceived(char *text)
 {
     if (g_clientExoApp != 0)
     {
-        GUI::DragonAgeGUISystem *gui = GetOnlineGUI();
+        GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
         if (gui != 0)
         {
             gui->HideAndUnstack(ScriptConst::GUI_LOGIN);
@@ -4180,7 +4175,7 @@ void OnlineFeatures::Update()
     const ECBase::ECDynArray<int> &screens = queuedSceneIds;
     if (queuedSceneIds.size() && CanShowOnlineScreen(screens[0]) && g_clientExoApp)
     {
-        GUI::DragonAgeGUISystem *gui = GetOnlineGUI();
+        GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
         if (gui)
         {
             gui->ShowAndPushScene(*queuedSceneIds.At(0));
@@ -4616,7 +4611,7 @@ void OnlineFeatures::OnLoginSuccess(Fesl::SessionNames *names)
         }
         else if (!str6C58.empty())
         {
-            GUI::DragonAgeGUISystem *gui = GetOnlineGUI();
+            GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
             if (gui != 0)
             {
                 ECBase::ECString text(*LocString(0x6071d).GetText());
@@ -4631,7 +4626,7 @@ void OnlineFeatures::OnLoginSuccess(Fesl::SessionNames *names)
         if (profileName.EqualsNoCase(L"default"))
         {
             BindDefaultProfileToAccount(&strA);
-            GUI::DragonAgeGUISystem *gui = GetOnlineGUI();
+            GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
             if (gui != 0)
             {
                 ECBase::ECString text(*LocString(0x6071c).GetText());
@@ -5024,7 +5019,7 @@ void OnlineFeatures::ProcessHttpResponses()
                             {
                                 opt->Set(true);
                                 g_ClientOptions->SaveToDragonAgeIni();
-                                GUI::DragonAgeGUISystem *gui = GetOnlineGUI();
+                                GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
                                 if (gui != 0)
                                 {
                                     PopupData pop;
