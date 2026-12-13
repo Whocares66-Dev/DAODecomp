@@ -365,6 +365,13 @@ void GFxInputEventsQueue::PushMouseMove(UInt index, const GPointF &pos)
     }
 }
 
+static inline void SetMousePosition(GFxInputEventsQueue::Entry::MouseData &mouse, UInt index, const GPointF &pos)
+{
+    mouse.Index = UInt8(index);
+    mouse.X = pos.x;
+    mouse.Y = pos.y;
+}
+
 // FUNCTION: 0x0094DC30
 void GFxInputEventsQueue::PushMouseButtons(UInt index, const GPointF &pos, UInt16 buttons, UInt8 flags)
 {
@@ -374,9 +381,7 @@ void GFxInputEventsQueue::PushMouseButtons(UInt index, const GPointF &pos, UInt1
     Entry *entry = Append();
     entry->Type = Entry::MouseEvent;
     Entry::MouseData &m = entry->Mouse;
-    m.Index = UInt8(index);
-    m.X = pos.x;
-    m.Y = pos.y;
+    SetMousePosition(m, index, pos);
     m.Buttons = buttons;
     m.Flags = flags;
 }
@@ -390,9 +395,7 @@ void GFxInputEventsQueue::PushMouseWheel(SInt index, const GPointF &pos, SInt wh
     Entry *entry = Append();
     entry->Type = Entry::MouseEvent;
     Entry::MouseData &m = entry->Mouse;
-    m.Index = UInt8(index);
-    m.X = pos.x;
-    m.Y = pos.y;
+    SetMousePosition(m, index, pos);
     m.Wheel = wheel;
     m.Buttons = 0;
     m.Flags = Entry::MouseWheel;
@@ -933,10 +936,11 @@ bool GFx_ReadLoadVariables(GFile *pfile, GFxString *pdata, SInt *pfileLen)
         return false;
     GFxString str;
     void *pbuf = GMemory::Alloc(*pfileLen);
-    pfile->Read(static_cast<UByte *>(pbuf), *pfileLen);
+    UByte *bytes = static_cast<UByte *>(pbuf);
+    pfile->Read(bytes, *pfileLen);
     SInt length = *pfileLen;
     wchar_t *text = static_cast<wchar_t *>(pbuf);
-    UInt16 bom = *text;
+    const UInt16 bom = *text;
     if (bom == 0xFEFF)
     {
         wchar_t *p = text + 1;
@@ -956,7 +960,7 @@ bool GFx_ReadLoadVariables(GFile *pfile, GFxString *pdata, SInt *pfileLen)
     else
     {
         const char *p = static_cast<const char *>(pbuf);
-        if (length > 2 && UByte(p[0]) == 0xEF && UByte(p[1]) == 0xBB && UByte(p[2]) == 0xBF)
+        if (length > 2 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
             str.AppendString(p + 3, length - 3);
         else
             str.AppendString(p, length);
@@ -1575,6 +1579,12 @@ static GINLINE GPointF ClampFocusPoint(const GPointF &pt)
     return GPointF(ClampFocusCoordinate(pt.x), ClampFocusCoordinate(pt.y));
 }
 
+static inline void SetFocusVertex(GRenderer::VertexXY16i &v, const GPointF &corner, SInt16 dx, SInt16 dy)
+{
+    v.x = SInt16(corner.x) + dx;
+    v.y = SInt16(corner.y) + dy;
+}
+
 // FUNCTION: 0x00950DB0
 void GFxMovieRoot::DisplayFocusRect(const GFxDisplayContext &context)
 {
@@ -1608,30 +1618,18 @@ void GFxMovieRoot::DisplayFocusRect(const GFxDisplayContext &context)
 
         const SInt16 border = 40;
         GRenderer::VertexXY16i verts[12];
-        verts[0].x = SInt16(corners[0].x);
-        verts[0].y = SInt16(corners[0].y);
-        verts[1].x = SInt16(corners[1].x);
-        verts[1].y = SInt16(corners[1].y);
-        verts[2].x = SInt16(corners[0].x);
-        verts[2].y = SInt16(corners[0].y) + border;
-        verts[3].x = SInt16(corners[1].x);
-        verts[3].y = SInt16(corners[1].y) + border;
-        verts[4].x = SInt16(corners[0].x) + border;
-        verts[4].y = SInt16(corners[0].y) + border;
-        verts[5].x = SInt16(corners[3].x);
-        verts[5].y = SInt16(corners[3].y) - border;
-        verts[6].x = SInt16(corners[3].x) + border;
-        verts[6].y = SInt16(corners[3].y) - border;
-        verts[7].x = SInt16(corners[1].x) - border;
-        verts[7].y = SInt16(corners[1].y) + border;
-        verts[8].x = SInt16(corners[2].x) - border;
-        verts[8].y = SInt16(corners[2].y) - border;
-        verts[9].x = SInt16(corners[2].x);
-        verts[9].y = SInt16(corners[2].y) - border;
-        verts[10].x = SInt16(corners[3].x);
-        verts[10].y = SInt16(corners[3].y);
-        verts[11].x = SInt16(corners[2].x);
-        verts[11].y = SInt16(corners[2].y);
+        SetFocusVertex(verts[0], corners[0], 0, 0);
+        SetFocusVertex(verts[1], corners[1], 0, 0);
+        SetFocusVertex(verts[2], corners[0], 0, border);
+        SetFocusVertex(verts[3], corners[1], 0, border);
+        SetFocusVertex(verts[4], corners[0], border, border);
+        SetFocusVertex(verts[5], corners[3], 0, -border);
+        SetFocusVertex(verts[6], corners[3], border, -border);
+        SetFocusVertex(verts[7], corners[1], -border, border);
+        SetFocusVertex(verts[8], corners[2], -border, -border);
+        SetFocusVertex(verts[9], corners[2], 0, -border);
+        SetFocusVertex(verts[10], corners[3], 0, 0);
+        SetFocusVertex(verts[11], corners[2], 0, 0);
 
         renderer->SetVertexData(verts, _countof(verts), GRenderer::Vertex_XY16i);
         renderer->FillStyleColor(GColor(255, 255, 0, 255));
@@ -1897,13 +1895,15 @@ void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const G
             info->PreviousRect = source;
             info->PreviousKey = key;
         }
+        const Float maxCoord = Float(INT_MAX);
+        const Float minCoord = Float(INT_MIN);
         GRectF best;
         if (key == GFxKey::Right || key == GFxKey::Left)
         {
             SetDirtyFlag();
             int index = info->CurFocusIdx;
-            best.Left = best.Right = key == GFxKey::Right ? Float(INT_MAX) : Float(INT_MIN);
-            best.Top = best.Bottom = Float(INT_MAX);
+            best.Left = best.Right = key == GFxKey::Right ? maxCoord : minCoord;
+            best.Top = best.Bottom = maxCoord;
             bool foundProjected = false;
             if (count - 1 > 0)
             {
@@ -1992,8 +1992,8 @@ void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const G
             SetDirtyFlag();
             int index = info->CurFocusIdx;
             best.Bottom = best.Right = 0;
-            best.Left = Float(INT_MAX);
-            best.Top = key == GFxKey::Down ? Float(INT_MAX) : Float(INT_MIN);
+            best.Left = maxCoord;
+            best.Top = key == GFxKey::Down ? maxCoord : minCoord;
             bool foundProjected = false;
             if (count - 1 > 0)
             {
@@ -4342,14 +4342,14 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
                 if (pev->Mouse.Buttons != 0 && leftButton)
                     buttonEvent = pev->Mouse.IsButtonDown() ? GFxEventId::Event_MouseDown : GFxEventId::Event_MouseUp;
 
+                const UInt8 eventIndex = UInt8(mouseIndex);
                 for (UInt movieIndex = MovieLevels.size(); movieIndex > 0; movieIndex--)
                 {
                     GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
                     if (buttonEvent != GFxEventId::Event_Invalid)
-                        pmovie->PropagateMouseEvent(GFxEventId(buttonEvent, 0, 0, 0, UInt8(mouseIndex)));
+                        pmovie->PropagateMouseEvent(GFxEventId(buttonEvent, 0, 0, 0, eventIndex));
                     if (MouseState[mouseIndex].unk2C_3)
-                        pmovie->PropagateMouseEvent(
-                            GFxEventId(GFxEventId::Event_MouseMove, 0, 0, 0, UInt8(mouseIndex)));
+                        pmovie->PropagateMouseEvent(GFxEventId(GFxEventId::Event_MouseMove, 0, 0, 0, eventIndex));
                 }
 
                 if (MouseState[mouseIndex].unk2C_3 && !DisableFocusAutoRelease.IsTrue())
