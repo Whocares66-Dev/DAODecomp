@@ -110,7 +110,7 @@ template <class T> void FixedArray<T>::Resize(unsigned int count)
 
 template <class T> T *FixedArray<T>::GetData()
 {
-    return static_cast<T *>(data);
+    return Data();
 }
 
 namespace Math
