@@ -138,7 +138,7 @@ void GColor::SetHSV(Float hue, Float saturation, Float value)
             break;
         }
     }
-    SetRGB(TruncateChannel(red), TruncateChannel(green), TruncateChannel(blue));
+    SetRGBFloat(red, green, blue);
 }
 
 // From src/ThirdParty_Scaleform/0x009785E0_GColor_GetHSV.cpp
@@ -259,30 +259,30 @@ void GColor::GetHSV(Float *hue, Float *saturation, Float *value) const
     const Float maximum = GTL::gmax(red, GTL::gmax(green, blue));
     const Float delta = maximum - minimum;
     *value = maximum;
-    if (maximum != 0.0)
+    if (maximum != 0.0f)
     {
         *saturation = delta / maximum;
-        if (*saturation == 0.0)
+        if (*saturation == 0.0f)
         {
-            *hue = 0.0;
+            *hue = 0.0f;
             return;
         }
         if (red == maximum)
             *hue = (green - blue) / delta;
         else if (maximum == green)
-            *hue = static_cast<Float>((blue - red) / delta + 2.0);
+            *hue = (blue - red) / delta + 2.0f;
         else
-            *hue = static_cast<Float>((red - green) / delta + 4.0);
-        *hue /= 6.0;
-        if (*hue < 0.0)
-            *hue += 1.0;
-        if (*hue > 1.0)
-            *hue -= 1.0;
+            *hue = (red - green) / delta + 4.0f;
+        *hue /= 6.0f;
+        if (*hue < 0.0f)
+            *hue += 1.0f;
+        if (*hue > 1.0f)
+            *hue -= 1.0f;
     }
     else
     {
-        *saturation = 0.0;
-        *hue = 0.0;
+        *saturation = 0.0f;
+        *hue = 0.0f;
     }
 }
 
