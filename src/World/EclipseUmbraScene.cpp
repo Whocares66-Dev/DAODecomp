@@ -212,8 +212,7 @@ void EclipseUmbraScene::BuildSceneDatabase()
 // FUNCTION: 0x00466930
 bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh &meshNode)
 {
-    Graphics::MaterialObjectInstance *material = meshNode.GetMaterialInstance();
-    Graphics::MaterialStateOverride *overrideState = &material->stateOverride;
+    Graphics::MaterialStateOverride &overrideState = meshNode.GetMaterialInstance()->stateOverride;
     meshNode.SetRenderFlag(1u, false);
     if (cutoff >= 1.0f)
     {
@@ -224,17 +223,17 @@ bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh &me
         meshNode.SetRenderFlag(1u, true);
         return true;
     }
-    if (!overrideState->SetMaterialOpacity(0, cutoff))
+    if (!overrideState.SetMaterialOpacity(0, cutoff))
     {
-        if (!overrideState->IsIdle())
+        if (!overrideState.IsIdle())
         {
             return false;
         }
-        overrideState->Reset(0);
-        overrideState->AddState(0xb, 1);
-        overrideState->AddState(5, 0xc);
-        overrideState->AddState(6, 0xd);
-        overrideState->SetMaterialOpacity(0, cutoff);
+        overrideState.Reset(0);
+        overrideState.AddState(0xb, 1);
+        overrideState.AddState(5, 0xc);
+        overrideState.AddState(6, 0xd);
+        overrideState.SetMaterialOpacity(0, cutoff);
     }
     meshNode.SetRenderFlag(1u, true);
     return false;
@@ -289,10 +288,10 @@ void EclipseUmbraScene::UpdateUmbraCamera(ICameraInternal *cam)
     else
     {
         frustum.ortho = 0;
-        frustum.left = (float)(-width * 0.5);
-        frustum.right = (float)(width * 0.5);
-        frustum.top = (float)(height * 0.5);
-        frustum.bottom = (float)(-height * 0.5);
+        frustum.left = -width * 0.5f;
+        frustum.right = width * 0.5f;
+        frustum.top = height * 0.5f;
+        frustum.bottom = -height * 0.5f;
         frustum.nearPlane = nearPlane;
         frustum.farPlane = farPlane;
     }
@@ -439,8 +438,7 @@ void EclipseUmbraScene::SetMeshObjectsUmbraProperty0(bool value)
     {
         Graphics::IRenderableNode **begin;
         Graphics::IRenderableNode **end;
-        Graphics::IRenderable *renderable = object;
-        RenderableNodes *nodes = renderable->GetRenderableNodes();
+        RenderableNodes *nodes = object->GetRenderableNodes();
         for (nodes->GetRange(&begin, &end); begin < end; ++begin)
         {
             if ((*begin)->GetKind() == 1)
@@ -473,10 +471,7 @@ EclipseUmbraScene::~EclipseUmbraScene()
     unk20->release();
     EclipseUmbraCommander *commander = umbraCommander;
     unk20 = 0;
-    if (commander != 0)
-    {
-        delete commander;
-    }
+    delete commander;
     umbraCommander = 0;
 }
 
@@ -488,9 +483,10 @@ void Renderer::EclipseUmbraScene::UpdateEmitters()
     GraphicsStructures::ObjectNodeEmitter **begin;
     GraphicsStructures::ObjectNodeEmitter **end;
     unsigned long now = GetTickCount();
-    unsigned long elapsedTicks = now - lastEmitterUpdate;
-    const unsigned long &ticks = elapsedTicks;
-    double elapsed = static_cast<float>(ticks) * static_cast<double>(0.001f);
+    const unsigned long &ticks = now - lastEmitterUpdate;
+    const float milliseconds = ticks;
+    const double secondsPerTick = 0.001f;
+    double elapsed = milliseconds * secondsPerTick;
     if (elapsed > 0.1f)
         elapsed = 0.1f;
     lastEmitterUpdate = now;
@@ -529,7 +525,8 @@ void Renderer::EclipseUmbraScene::UpdateEmitters()
                     memset(&matrix, 0, sizeof(matrix));
 
                     static const volatile float minimumExtent = 0.001f;
-                    double x = static_cast<float>(upper.x - lower.x);
+                    const float width = upper.x - lower.x;
+                    const double x = width;
                     double minimum;
                     if (x < 0.001f)
                     {
@@ -541,12 +538,14 @@ void Renderer::EclipseUmbraScene::UpdateEmitters()
                         matrix.row0.x = x;
                         minimum = minimumExtent;
                     }
-                    double y = static_cast<float>(upper.y - lower.y);
+                    const float height = upper.y - lower.y;
+                    const double y = height;
                     if (y < 0.001f)
                         matrix.row1.y = minimum;
                     else
                         matrix.row1.y = y;
-                    double z = static_cast<float>(upper.z - lower.z);
+                    const float depth = upper.z - lower.z;
+                    const double z = depth;
                     matrix.row2.z = z < 0.001f ? minimum : z;
                     matrix.row3.x = lower.x;
                     matrix.row3.y = lower.y;
