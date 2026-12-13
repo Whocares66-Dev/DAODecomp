@@ -210,12 +210,12 @@ GASTransformObject::GASTransformObject(GASEnvironment *penv, GFxASCharacter *pch
 {
     SetTarget(pcharacter);
     Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Transform));
-    Matrix = *static_cast<GASMatrixObject *>(
-        penv->OperatorNew(penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_Matrix)));
-    ColorTransform = *static_cast<GASColorTransformObject *>(
-        penv->OperatorNew(penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_ColorTransform)));
-    PixelBounds = *static_cast<GASRectangleObject *>(
-        penv->OperatorNew(penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_Rectangle)));
+    Matrix.AdoptPtr(static_cast<GASMatrixObject *>(
+        penv->OperatorNew(penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_Matrix))));
+    ColorTransform.AdoptPtr(static_cast<GASColorTransformObject *>(
+        penv->OperatorNew(penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_ColorTransform))));
+    PixelBounds.AdoptPtr(static_cast<GASRectangleObject *>(
+        penv->OperatorNew(penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_Rectangle))));
 }
 
 // FUNCTION: 0x009C4430 GASPrototype<GASTransformObject,GASEnvironment>::GASPrototype

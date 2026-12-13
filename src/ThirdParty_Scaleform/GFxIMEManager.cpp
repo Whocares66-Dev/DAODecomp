@@ -251,8 +251,9 @@ bool GFxIMEManager::AcquireStatusWindow()
 
             GFxLoadQueueEntry *pentry = new GFxLoadQueueEntry(GFX_STATUSWINDOW_LEVEL, pImpl->StatusWindowSwfPath,
                                                               GFxLoadQueueEntry::LM_None, false, true);
-            GPtr<GASMovieClipLoader> clipLoader =
-                *new StatusWindowLoader(this, pImpl, pImpl->pMovie->GetLevelMovie(0)->GetASEnvironment());
+            GPtr<GASMovieClipLoader> clipLoader(
+                new StatusWindowLoader(this, pImpl, pImpl->pMovie->GetLevelMovie(0)->GetASEnvironment()),
+                GPtr<GASMovieClipLoader>::Adopt);
             pentry->MovieClipLoaderHolder.SetAsObject(clipLoader);
             pImpl->pMovie->AddMovieLoadQueueEntry(pentry);
         }
@@ -336,8 +337,9 @@ bool GFxIMEManager::AcquireLanguageBar()
 
             GFxLoadQueueEntry *pentry = new GFxLoadQueueEntry(GFX_LANGBAR_LEVEL, pImpl->LangBarSwfPath,
                                                               GFxLoadQueueEntry::LM_None, false, true);
-            GPtr<GASMovieClipLoader> clipLoader =
-                *new LangBarLoader(this, pImpl, pImpl->pMovie->GetLevelMovie(0)->GetASEnvironment());
+            GPtr<GASMovieClipLoader> clipLoader(
+                new LangBarLoader(this, pImpl, pImpl->pMovie->GetLevelMovie(0)->GetASEnvironment()),
+                GPtr<GASMovieClipLoader>::Adopt);
             pentry->MovieClipLoaderHolder.SetAsObject(clipLoader);
             pImpl->pMovie->AddMovieLoadQueueEntry(pentry);
         }
