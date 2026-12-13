@@ -31,7 +31,12 @@ Messages::ClassInfo GameModeMovie::s_classInfo = {-1, 0};
 
 static inline void PlayMovieDuckCue(const ECBase::ECString &cue)
 {
-    SoundManager::Get()->PlayOneShot((&cue), 0, false, 0);
+    SoundManager::Get()->PlayOneShot(&cue, 0, false, 0);
+}
+
+static inline void StopMovieDuckCue(const ECBase::ECString &cue)
+{
+    SoundManager::Get()->StopByPath(&cue);
 }
 
 extern CClientOptions *g_ClientOptions;
@@ -42,11 +47,6 @@ static inline void DeactivateInputModeSlot(int &slot, const ECBase::ECString &na
 {
     slot = 0;
     InputModes::Get()->Deactivate(&slot, name);
-}
-
-static __forceinline void StopSoundPath(ECBase::ECString path)
-{
-    SoundManager::Get()->StopByPath(&path);
 }
 
 // FUNCTION: 0x006DBDA0
@@ -82,7 +82,6 @@ bool GameModeMovie::StartMovie(const ECBase::ECString &name)
             Graphics::IMoviePlayer *player = g_graphics->GetMoviePlayer();
             return player->Play(local, false);
         }
-        return false;
     }
     return false;
 }
@@ -102,7 +101,7 @@ void GameModeMovie::Finish()
     }
     if (movieQueue.empty())
     {
-        StopSoundPath(L"audio_categories/ducking/OnMovie");
+        StopMovieDuckCue(L"audio_categories/ducking/OnMovie");
         playing = false;
         if (returnToStartMenu)
         {
@@ -137,19 +136,13 @@ void GameModeMovie::Update(float dt)
     if (playing && g_graphics->GetMoviePlayer())
     {
         Graphics::IMoviePlayer *player = g_graphics->GetMoviePlayer();
-        if (!player->IsPlaying())
+        if (player->IsPlaying())
+            return;
+        if (movieQueue.size() != 0)
         {
-            ECBase::ECDynArray<ECBase::ECString> *queue = &movieQueue;
-            if (queue->size() != 0)
-            {
-                ECBase::ECString name(*queue->At(0));
-                queue->RemoveAt(0);
-                StartMovie(name);
-                return;
-            }
-        }
-        else
-        {
+            ECBase::ECString name(*movieQueue.At(0));
+            movieQueue.RemoveAt(0);
+            StartMovie(name);
             return;
         }
     }
@@ -164,7 +157,7 @@ GameModeMovie::~GameModeMovie()
 // FUNCTION: 0x006DC3A0
 inline bool GameModeMovie::IsFinished()
 {
-    return playing == false;
+    return !playing;
 }
 
 // FUNCTION: 0x006DC3E0
@@ -266,7 +259,7 @@ unsigned char GameModeMovie::PlayStartupMovies()
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool GameModeMovie::RunsWorld()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this body with GameModeDialog::UpdateCursorShape (0x0068CD50)
