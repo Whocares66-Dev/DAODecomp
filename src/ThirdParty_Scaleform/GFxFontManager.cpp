@@ -395,13 +395,7 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
                         }
                         pfontHandle = new GFxFontHandle(this, pnode->pNode->pFont, pfontName, matchFontFlags,
                                                         pnode->pNode->pSourceMovieDef);
-                        // HACK(0x0099F520): phantom compare with identical arms. The optimiser cannot decide it, so
-                        // both arms reach register allocation and raise lookupFlags' priority; afterwards the arms are
-                        // cross-jumped and the compare disappears (no bytes).
-                        if (plookupFontName == (const char *)lookupFlags) // HACK(0x0099F520): phantom compare
-                            pfontHandle->FontScaleFactor = scaleFactor;
-                        else // HACK(0x0099F520): identical arm, merged after colouring
-                            pfontHandle->FontScaleFactor = scaleFactor;
+                        pfontHandle->FontScaleFactor = scaleFactor;
                     }
                 }
             }
@@ -415,8 +409,10 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
                         new GFxFontHandle(psearchInfo ? 0 : this, fr.GetFontResource(), pfontName, 0, fr.GetMovieDef());
                     pfontHandle->FontScaleFactor = scaleFactor;
                 }
-                Trace(psearchInfo, "Searching GFxFontLib: \"", plookupFontName, "\" ", lookupFlags,
-                      pfontHandle ? " found." : " not found.");
+                if (pfontHandle)
+                    Trace(psearchInfo, "Searching GFxFontLib: \"", plookupFontName, "\" ", lookupFlags, " found.");
+                else
+                    Trace(psearchInfo, "Searching GFxFontLib: \"", plookupFontName, "\" ", lookupFlags, " not found.");
             }
         }
 
@@ -439,21 +435,7 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
             }
             else
             {
-                // HACK(0x0099F520): phantom compares with three identical copies of the Trace call. The copies
-                // reach register allocation (lookupFlags then outranks pfont and takes EBX first, plookupFontName
-                // gets ESI for the search part) and are merged into one call afterwards. The `||` gives each
-                // copy two predecessors, so the copies are merged whole instead of hoisted, which keeps the
-                // exe's argument order.
-                if (plookupFontName == pfontName || lookupFlags == matchFontFlags) // HACK(0x0099F520): phantom compare
-                    Trace(psearchInfo, "Searching GFxFontProvider: \"", plookupFontName, "\" ", lookupFlags,
-                          " not found.");
-                else if (lookupFlags == 0 ||
-                         lookupFlags == GFxFont::FF_CodePage_Ansi) // HACK(0x0099F520): phantom compare
-                    Trace(psearchInfo, "Searching GFxFontProvider: \"", plookupFontName, "\" ", lookupFlags,
-                          " not found."); // HACK(0x0099F520): identical copy
-                else                      // HACK(0x0099F520): identical copy
-                    Trace(psearchInfo, "Searching GFxFontProvider: \"", plookupFontName, "\" ", lookupFlags,
-                          " not found.");
+                Trace(psearchInfo, "Searching GFxFontProvider: \"", plookupFontName, "\" ", lookupFlags, " not found.");
             }
         }
 
@@ -466,15 +448,19 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
         if (!pfontHandle && pfontLib && (lookupFlags & GFxFont::FF_DeviceFont))
         {
             GFxFontLib::FontResult fr;
-            lookupFlags &= ~GFxFont::FF_DeviceFont;
-            if (pfontLib->FindFont(&fr, plookupFontName, lookupFlags, pDefImpl, pFontStates))
+            const UInt libraryFlags = lookupFlags & ~GFxFont::FF_DeviceFont;
+            if (pfontLib->FindFont(&fr, plookupFontName, libraryFlags, pDefImpl, pFontStates))
             {
                 pfontHandle = new GFxFontHandle(psearchInfo ? 0 : this, fr.GetFontResource(), pfontName,
                                                 GFxFont::FF_DeviceFont, fr.GetMovieDef());
                 pfontHandle->FontScaleFactor = scaleFactor;
             }
-            Trace(psearchInfo, "Searching GFxFontLib without [Device] flag: \"", plookupFontName, "\" ", lookupFlags,
-                  pfontHandle ? " found." : " not found.");
+            if (pfontHandle)
+                Trace(psearchInfo, "Searching GFxFontLib without [Device] flag: \"", plookupFontName, "\" ",
+                      libraryFlags, " found.");
+            else
+                Trace(psearchInfo, "Searching GFxFontLib without [Device] flag: \"", plookupFontName, "\" ",
+                      libraryFlags, " not found.");
         }
 
         if (pfontHandle)
