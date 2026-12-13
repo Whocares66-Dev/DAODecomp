@@ -2765,7 +2765,6 @@ void OnlineFeatures::OnCountryListReceived(Fesl::CountryTable *countryList)
 {
     GUI::GUILogin *gui = 0;
     IGUISystem *gs = 0;
-    Fesl::CountryTable *countries = countryList;
     if (g_clientExoApp != 0)
     {
         gs = g_clientExoApp->guiSystem;
@@ -2778,21 +2777,20 @@ void OnlineFeatures::OnCountryListReceived(Fesl::CountryTable *countryList)
     {
         gui->ClearCountryList();
         gui->ClearLanguageList();
-        int count = countries->GetCount();
+        int count = countryList->GetCount();
         ECBase::ECString selected(*LocString(0x5c05b).GetText());
         int i = 0;
         if (count > 0)
         {
             do
             {
-                const char *code;
-                Fesl::CountryTable::Entry *entry = countries->GetAt(i);
-                code = entry->code;
+                Fesl::CountryTable::Entry *entry = countryList->GetAt(i);
+                const char *code = entry->code;
                 bool isSel = false;
                 if (ECBase::ECString(code) == selected)
                     isSel = true;
                 gui->AddCountryEntry(code, entry->name, isSel);
-                i = i + 1;
+                ++i;
             } while (i < count);
         }
         gui->FillLanguageList();
@@ -2807,13 +2805,12 @@ void OnlineFeatures::OnCountryListReceived(Fesl::CountryTable *countryList)
 // FUNCTION: 0x0047E780
 void OnlineFeatures::OnPersonaListReceived(Fesl::TextList *personaList)
 {
-    Fesl::TextList *plist = personaList;
     isLoggedIn = 1;
     loggedIn.Set(true);
     loggingIn.Set(false);
-    if (static_cast<int>(plist->GetCount()) > 0)
+    if (static_cast<int>(personaList->GetCount()) > 0)
     {
-        FUN_0041E260()->vf22(plist->GetAt(0));
+        FUN_0041E260()->vf22(personaList->GetAt(0));
     }
     else
     {
@@ -4433,29 +4430,24 @@ void OnlineFeatures::Login()
             return;
         if (str6BE8.size() == 0)
         {
-            if (strA.size() < 6 || strA.size() > 0x40 || str6BB0.size() == 0)
-                goto fail;
-            if (!HasLoginCharacter(strA, L"@"))
-                goto fail;
-            if (HasLoginCharacter(strA, L"."))
-                goto success;
-        fail: {
-            loggingIn.Set(false);
-            if (g_clientExoApp != 0)
+            if (strA.size() < 6 || strA.size() > 0x40 || str6BB0.size() == 0 || !HasLoginCharacter(strA, L"@") ||
+                !HasLoginCharacter(strA, L"."))
             {
-                IGUISystem *gs = g_clientExoApp->guiSystem;
-                if (gs != 0)
+                loggingIn.Set(false);
+                if (g_clientExoApp != 0)
                 {
-                    GUI::GUILogin *login = LoginScene(gs);
-                    if (login != 0)
+                    IGUISystem *gs = g_clientExoApp->guiSystem;
+                    if (gs != 0)
                     {
-                        login->ShowErrorResult(FeslInvalidPassword, 0, 0);
-                        return;
+                        GUI::GUILogin *login = LoginScene(gs);
+                        if (login != 0)
+                        {
+                            login->ShowErrorResult(FeslInvalidPassword, 0, 0);
+                            return;
+                        }
                     }
                 }
             }
-        }
-        success:
             SelectProfileForAccount();
             Fesl::ConnectionManagerImpl *p = FUN_0041E260();
             p->vf20(strA.ToNarrow().c_str(), str6BB0.ToNarrow().c_str(), true);
