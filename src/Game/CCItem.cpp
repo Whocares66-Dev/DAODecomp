@@ -1646,6 +1646,11 @@ CCItem *CCItem::Clone()
 
 // FUNCTION: 0x00758330 CCItem::Clone
 
+static inline bool HasItemValue(Gff4::BlockRef *source, unsigned int fieldId)
+{
+    return source->HasField(fieldId) && !source->IsFieldUnset(fieldId);
+}
+
 // FUNCTION: 0x00758340
 int CCItem::LoadFromStruct(Gff4::BlockRef *source)
 {
@@ -1671,7 +1676,7 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
             stealable = source->GetUInt8(Gff4::FieldId::SavegameItemStealable, defaults.byte) != 0;
         }
         {
-            unsigned oldSize = stackSize.Get();
+            const unsigned oldSize = stackSize.Get();
             SetStackSize(source->GetRawDword(Gff4::FieldId::ItemStackSize, oldSize));
         }
         if (source->HasField(Gff4::FieldId::SavegameItemDamaged))
@@ -1683,7 +1688,7 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
         if (source->HasField(Gff4::FieldId::ItemAbilityID))
         {
             {
-                unsigned oldAbility = abilityId.Get();
+                const unsigned oldAbility = abilityId.Get();
                 SetAbilityId(source->GetRawDword(Gff4::FieldId::ItemAbilityID, oldAbility));
             }
             Gff4::BlockRef propertyList;
@@ -1712,23 +1717,21 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
                 propertyVfxIds.ReserveIfAboveSize(count);
                 for (unsigned i = 0; i < propertyList.GetListCount(); ++i)
                 {
-                    unsigned property = propertyList.GetListElementDword(i);
+                    const int property = propertyList.GetListElementDword(i);
                     defaults.low.word = powerList.GetListElementDword(i);
-                    unsigned effect = effectList.GetListElementDword(i);
-                    unsigned vfx = vfxList.GetListElementDword(i);
+                    const int effect = effectList.GetListElementDword(i);
+                    const int vfx = vfxList.GetListElementDword(i);
                     AddProperty(property, defaults.low.word, effect, vfx);
                 }
             }
         }
 
-        if (source->HasField(Gff4::FieldId::SavegameItemCurrentVFXPropertyID) &&
-            !source->IsFieldUnset(Gff4::FieldId::SavegameItemCurrentVFXPropertyID))
+        if (HasItemValue(source, Gff4::FieldId::SavegameItemCurrentVFXPropertyID))
         {
             currentVfxPropertyId =
                 source->GetInt32(Gff4::FieldId::SavegameItemCurrentVFXPropertyID, currentVfxPropertyId);
         }
-        if (source->HasField(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower) &&
-            !source->IsFieldUnset(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower))
+        if (HasItemValue(source, Gff4::FieldId::SavegameItemCurrentVFXPropertyPower))
         {
             currentVfxPower = source->GetRawDword(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower, currentVfxPower);
         }
@@ -1755,15 +1758,13 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
         {
             SetMaterialType(ReadDword(source, Gff4::FieldId::SavegameItemMaterialType, 0, defaults.low.word));
         }
-        if (source->HasField(Gff4::FieldId::SavegameItemInfinite) &&
-            !source->IsFieldUnset(Gff4::FieldId::SavegameItemInfinite))
+        if (HasItemValue(source, Gff4::FieldId::SavegameItemInfinite))
         {
             defaults.low.word = 0;
             defaults.low.flag = source->GetUInt8(Gff4::FieldId::SavegameItemInfinite, defaults.low.word) != 0;
             infiniteStock.Set(defaults.low.flag);
         }
-        if (source->HasField(Gff4::FieldId::SavegameItemHeraldry) &&
-            !source->IsFieldUnset(Gff4::FieldId::SavegameItemHeraldry))
+        if (HasItemValue(source, Gff4::FieldId::SavegameItemHeraldry))
         {
             defaults.low.word = 0;
             heraldry = source->GetUInt8(Gff4::FieldId::SavegameItemHeraldry, defaults.low.word);
@@ -1791,7 +1792,7 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
                         if (rune)
                         {
                             rune->wsD = name;
-                            int runeId = rune->CGameObject_data.Get();
+                            const unsigned runeId = rune->CGameObject_data.Get();
                             *slots->At(i) = runeId;
                         }
                     }
