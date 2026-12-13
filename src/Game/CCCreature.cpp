@@ -427,14 +427,6 @@ static inline float CreatureProperties_GetCurrent(CreatureProperties *props, uns
     return 0.0f;
 }
 
-static inline void InitMovementWorld(MovementController &mc, Pathfinding::World *world)
-{
-    MovementPath *&current = mc.path;
-    MovementPath *primary = mc.primaryPath;
-    primary->world = world;
-    current = mc.primaryPath;
-}
-
 static inline void AddActionProgressMember(SmartData::IAttribute *self, const ECBase::ECString &name,
                                            SubActionProgress *value)
 {
@@ -8848,8 +8840,9 @@ void CCCreature::InitMembers()
     if (g_clientExoApp)
     {
         Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
-        _ReadWriteBarrier();
-        InitMovementWorld(movementController, world);
+        MovementPath *primary = movementController.primaryPath;
+        primary->world = world;
+        movementController.path = movementController.primaryPath;
     }
     stealthRadius = 3.0f;
     playerId = -1;
