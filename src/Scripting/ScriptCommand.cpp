@@ -1808,7 +1808,7 @@ int CVirtualMachineCommands::ATAN(int, int)
     float value;
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
         return VMError::StackUnderflow;
-    float radians = (float)((double)value * 0.017453279346227646);
+    float radians = value * 0.017453279346227646;
     float result = (float)atan((double)radians);
     if (g_pVirtualMachine->StackPushFloat(result) != 0)
         return 0;
@@ -1961,7 +1961,7 @@ int CVirtualMachineCommands::ANGLETOVECTOR(int, int)
     v.z = 0.0f;
     if (g_pVirtualMachine->StackPopFloat(&angle) == 0)
         return VMError::StackUnderflow;
-    rad = (float)((double)(-angle) * 0.017453279346227646);
+    rad = -angle * 0.017453279346227646;
     DAO_SinCos(rad, &s, &c);
     t.x = s;
     t.y = c;
@@ -2227,7 +2227,7 @@ int CVirtualMachineCommands::YARDSTOMETERS(int, int)
     float v;
     if (g_pVirtualMachine->StackPopFloat(&v) == 0)
         return VMError::StackUnderflow;
-    float r = (float)((double)v * 0.9114000201225281);
+    float r = v * 0.9114000201225281;
     if (g_pVirtualMachine->StackPushFloat(r) != 0)
         return 0;
     return VMError::StackOverflow;
@@ -6866,7 +6866,7 @@ int CVirtualMachineCommands::CLEARPERCEPTIONLIST(int, int)
     int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
-    CCCreature *creature = g_clientExoApp->GetCreatureById((int)obj);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(obj);
     if (creature != 0)
         creature->ForScript_ClearPerceptionList();
     return 0;
@@ -7300,7 +7300,7 @@ int CVirtualMachineCommands::SETLOCATIONFACING(int, int)
     if (g_pVirtualMachine->StackPopFloat(&angle) == 0)
         return VMError::StackUnderflow;
     Vector3::FromAngle(&v.x, angle);
-    v.y = (float)((double)v.y * -1.0);
+    v.y = v.y * -1.0;
     obj->orientation.simd = v.v;
     if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Location - ScriptType::EngineStructure, obj) == 0)
         return VMError::StackOverflow;
@@ -7886,7 +7886,7 @@ void CVirtualMachineCommands::Prepare(CGameEffect *self, int type, float f, unsi
         self->durationType = ScriptConst::EFFECT_DURATION_TYPE_PERMANENT;
     if (type == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY)
     {
-        int r = (int)((double)f * 1000.0);
+        int r = (int)(f * 1000.0);
         if (r == 0)
             IsLogSuppressed();
         self->duration = r;
@@ -11222,7 +11222,7 @@ int CVirtualMachineCommands::GETPLOTSUMMARY(int commandId, int argumentCount)
 
     unsigned int open = result.find(g_plotSummaryOpenTag, 0);
     unsigned int close = result.find(g_plotSummaryCloseTag, 0);
-    if (open == (unsigned int)-1 || close == (unsigned int)-1)
+    if (open == ECBase::ECString::npos || close == ECBase::ECString::npos)
     {
         if (!StackPushString(L""))
             return Scripting::VMError::StackOverflow;
@@ -11629,7 +11629,7 @@ int CVirtualMachineCommands::SETWORLDMAPSECONDARY(int, int)
     WorldMap *worldMap = g_clientExoApp->GetWorldMap();
     if (worldMap != 0)
     {
-        worldMap->ForScript_SetWorldMapSecondary((int)obj);
+        worldMap->ForScript_SetWorldMapSecondary(obj);
     }
     return 0;
 }
@@ -12751,7 +12751,7 @@ void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *struc
             label = new ECString;
             value = new ECString;
             ECString::Format(label, L"Float %d", i);
-            ECString::Format(value, L"%f", (double)data->GetFloat(i));
+            ECString::Format(value, L"%f", data->GetFloat(i));
             outLabel[*status] = label;
             outValue[*status] = value;
             ++*status;
@@ -12811,7 +12811,7 @@ void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *struc
         label = new ECString;
         value = new ECString;
         ECString::Format(label, L"Command Id");
-        ECString::Format(value, L"%d", static_cast<unsigned>(command->type));
+        ECString::Format(value, L"%d", command->type);
         *outLabel = label;
         *outValue = value;
         *status = 1;
@@ -13180,7 +13180,7 @@ int CVirtualMachineCommands::FLOATTOSTRING(int, int)
         ECBase::ECString::Format(&fmt, L"%%%2d.%02df", width, prec);
     else
         ECBase::ECString::Format(&fmt, L"%%%1d.%02df", width, prec);
-    ECBase::ECString::Format(&out, fmt.c_str(), (double)f);
+    ECBase::ECString::Format(&out, fmt.c_str(), f);
     if (g_pVirtualMachine->StackPushString(&out) == 0)
         return Scripting::VMError::StackOverflow;
     return 0;
