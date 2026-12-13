@@ -191,9 +191,8 @@ ItemLocationKey ListItemLocation::FindItemLocation(CCItem *item)
         CCItem *target = item;
         int idx = items.IndexOf(target);
         int group = item->stackingGroupId.Get();
-        ItemLocationKeyHead &head = result;
-        head.group = group;
-        head.index = idx;
+        result.group = group;
+        result.index = idx;
         ItemLocationKeySlotSet &slotSet = result;
         slotSet.slot = 0xff;
         slotSet.set = -1;

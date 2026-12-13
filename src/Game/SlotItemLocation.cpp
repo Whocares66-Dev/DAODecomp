@@ -55,14 +55,13 @@ ItemIteratorImpl *SlotItemLocation::CreateIterator()
 // FUNCTION: 0x007F4E70
 ItemLocationKey SlotItemIteratorImpl::CurrentLocation()
 {
-    ItemLocationKeySlotSet ss(MapItemIteratorImpl::Key(), -1);
-    return ItemLocationKey(0, 0, ss);
+    return ItemLocationKey(ItemLocationKeySlotSet(MapItemIteratorImpl::Key(), -1));
 }
 
 // FUNCTION: 0x007F4EA0
 CCItem *SlotItemLocation::ItemIn(int slot)
 {
-    return GetItemAt(ItemLocationKey(0, 0, ItemLocationKeySlotSet(slot, -1)));
+    return GetItemAt(ItemLocationKey(ItemLocationKeySlotSet(slot, -1)));
 }
 
 // FUNCTION: 0x007F4EE0
@@ -130,9 +129,7 @@ unsigned char SlotItemLocation::ContainsItem(CCItem *item)
 // FUNCTION: 0x007F5080
 ItemLocationKey SlotItemLocation::FindItemLocation(CCItem *item)
 {
-    SlotItemLocation *owner = this;
     SlotSearch current;
-    unsigned int slot;
     SlotEntries *entries = &slots.entries;
     if (!entries->empty())
     {
@@ -140,12 +137,9 @@ ItemLocationKey SlotItemLocation::FindItemLocation(CCItem *item)
         current.valid = true;
         while (current.valid)
         {
-            CCItem *const &value = CurrentItem(current, owner);
-            if (value == item)
+            if (CurrentItem(current, this) == item)
             {
-                const unsigned int &key = CurrentSlot(current, owner);
-                slot = key;
-                return ItemLocationKey(ItemLocationKeySlotSet(slot, -1));
+                return ItemLocationKey(ItemLocationKeySlotSet(CurrentSlot(current, this), -1));
             }
             if (!current.valid)
             {
@@ -158,7 +152,7 @@ ItemLocationKey SlotItemLocation::FindItemLocation(CCItem *item)
             }
         }
     }
-    return ItemLocationKey(ItemLocationKeySlotSet(owner->noSlot, -1));
+    return ItemLocationKey(ItemLocationKeySlotSet(noSlot, -1));
 }
 
 #pragma intrinsic(_ReadBarrier)
