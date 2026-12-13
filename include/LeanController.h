@@ -1,5 +1,5 @@
 #pragma once
-#include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 
 // The run-lean state of a MovementAnimController (size 0x30, allocated by
 // MovementAnimController::LoadAppearance).
@@ -12,8 +12,8 @@ class LeanController
     float Decay(unsigned int dtMs);                                 // 0x00A6DDC0
     void Reset();                                                   // 0x00A6E200
 
-    Math::Vector4f direction; // +0x10
-    float lean;               // +0x20
-    float decayStep;          // +0x24
-    int hasDirection;         // +0x28
+    Pathfinding::Vector4f direction; // +0x10
+    float lean;                      // +0x20
+    float decayStep;                 // +0x24
+    int hasDirection;                // +0x28
 };

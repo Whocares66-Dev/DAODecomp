@@ -1286,9 +1286,9 @@ Measured by removing a function's `volatile` / `_ReadWriteBarrier` sites togethe
   store lands after the next call's pushes (ArmyInfo::ReadFromSave 0x006FD0B0; a reused `void *` slot, a `register
   int zero` and a volatile store pointer had stood in).
 - A vector member assigned with a bare `movaps`, after which the exe loads the next member only behind the store, is
-  a `Pathfinding::Vector4f` member assigned through its inline `operator=`: LeanController::direction that way makes
-  Update 0x00A6DEE0's barrier unnecessary (measured; the function stays 8 bytes off in two x87 operand orders without
-  its volatile reads, so the member type is unchanged for now).
+  consistent with `Pathfinding::Vector4f` and its inline assignment operator. In LeanController::Update (0x00A6DEE0),
+  assigning the heading through that operator removes the barrier. Calling `floor(milliradians)` with the float
+  argument also restores both x87 operand orders without volatile reads of the direction components.
 Kept after plain forms were measured (best plain score, what differs): FacialAnimationManager::GetAnimDuration
 0x0084E3F0 (140: the then-arm's duration is stored into the slot of the compared end time and reloaded before the
 join store; named local, `GetDuration()`, max-shaped ternaries 140-184); CProjectile::BeginCessation 0x007E6B40 (37:

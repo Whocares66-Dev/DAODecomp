@@ -1,6 +1,5 @@
 #include "PCH/AnimationPCH.h"
 #include "LeanController.h"
-#include "dao_vc8_intrin.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -37,8 +36,7 @@ float LeanController::Decay(unsigned int dtMs)
 
 static inline void ResetLean(LeanController &controller)
 {
-    Math::Vector4f v(0.0f, 0.0f, 0.0f);
-    _mm_store_ps(&controller.direction.x, v.v);
+    controller.direction = Math::Vector4f(0.0f, 0.0f, 0.0f);
     controller.lean = 0.0f;
     controller.decayStep = 0.0f;
     controller.hasDirection = 0;
@@ -57,18 +55,15 @@ static inline bool IsZeroDirection(const Math::Vector4f &direction)
 
 static inline float DotDirection(const Math::Vector4f &heading, const Math::Vector4f &direction)
 {
-    // Preserve VC8's x87 component load order.
-    const volatile float &directionX = direction.x;
-    return directionX * heading.x + direction.y * heading.y + direction.z * heading.z;
+    return direction.x * heading.x + direction.y * heading.y + direction.z * heading.z;
 }
 
 static inline __m128 CrossDirection(const Math::Vector4f &direction, const Math::Vector4f &heading)
 {
     Math::Vector4f cross;
-    const volatile float &directionY = direction.y;
-    cross.x = directionY * heading.z - direction.z * heading.y;
+    cross.x = direction.y * heading.z - direction.z * heading.y;
     cross.y = direction.z * heading.x - direction.x * heading.z;
-    cross.z = direction.x * heading.y - directionY * heading.x;
+    cross.z = direction.x * heading.y - direction.y * heading.x;
     return cross.v;
 }
 
@@ -79,7 +74,7 @@ float LeanController::Update(unsigned int dtMs, const Math::Vector4f *heading)
 {
     if (IsZeroDirection(direction))
     {
-        direction.v = heading->v;
+        direction = *heading;
         hasDirection = 1;
         return 0.0f;
     }
@@ -87,10 +82,10 @@ float LeanController::Update(unsigned int dtMs, const Math::Vector4f *heading)
     dot = __max(-1.0f, __min(1.0f, dot));
     float angle = acosf(dot);
     float milliradians = angle * 1000.0;
-    float wholeMilliradians = floor(static_cast<double>(milliradians));
+    float wholeMilliradians = floor(milliradians);
     if (wholeMilliradians == 0.0f)
     {
-        direction.v = heading->v;
+        direction = *heading;
         return 0.0f;
     }
     float elapsedMs = static_cast<float>(dtMs);
@@ -104,8 +99,7 @@ float LeanController::Update(unsigned int dtMs, const Math::Vector4f *heading)
     {
         targetLean = -targetLean;
     }
-    direction.v = heading->v;
-    _ReadWriteBarrier();
+    direction = *heading;
     if (lean != targetLean)
     {
         if (decayStep == 0.0f)
