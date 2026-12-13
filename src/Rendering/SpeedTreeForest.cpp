@@ -93,21 +93,21 @@ extern const float kSpeedTreeLodHalfFactor = 0.5f; // 0x00AF6E44
 
 namespace Math
 {
-__forceinline Vector4f operator-(const Vector4f &a, const Vector4f &b)
+inline Vector4f operator-(const Vector4f &a, const Vector4f &b)
 {
     Vector4f r;
     r.v = _mm_sub_ps(a.v, b.v);
     return r;
 }
 
-__forceinline Vector4f operator+(const Vector4f &a, const Vector4f &b)
+inline Vector4f operator+(const Vector4f &a, const Vector4f &b)
 {
     Vector4f r;
     r.v = _mm_add_ps(a.v, b.v);
     return r;
 }
 
-__forceinline Vector4f operator*(const Vector4f &a, double s)
+inline Vector4f operator*(const Vector4f &a, double s)
 {
     Vector4f r;
     r.x = a.x * s;
@@ -116,7 +116,7 @@ __forceinline Vector4f operator*(const Vector4f &a, double s)
     return r;
 }
 
-__forceinline Vector4f operator*(const Vector4f &a, float s)
+inline Vector4f operator*(const Vector4f &a, float s)
 {
     Vector4f r;
     r.x = s * a.x;
@@ -216,15 +216,15 @@ void __cdecl SpeedTree::PackVec3ToHalf4(unsigned short *dst, const float *src, i
 // FUNCTION: 0x0052BEC0
 void __cdecl String::StripPathAndExtension(ECBase::ECString *s)
 {
-    unsigned int dot = s->rfind(L'.');
-    if ((int)dot > 0)
+    int dot = s->rfind(L'.');
+    if (dot > 0)
     {
         *s = s->CheckedSubstring(0, dot);
     }
-    int slash = (int)s->rfind(L'\\') + 1;
+    int slash = s->rfind(L'\\') + 1;
     if (slash > 0)
     {
-        *s = s->CheckedSubstring((unsigned int)slash, 0xffffffff);
+        *s = s->CheckedSubstring(slash, 0xffffffff);
     }
 }
 
@@ -575,7 +575,7 @@ void SpeedTreeModel::FillLeafCardVertices(char *dest, const LeafLod *leaves)
                         float texture[4];
                         texture[0] = uv[0];
                         texture[1] = uv[1];
-                        texture[2] = (float)cornerIndex;
+                        texture[2] = cornerIndex;
                         texture[3] = 1.0f;
                         Math::FloatsToHalfFloats(vertex->texture, texture, 4);
                         float dimensions[4];
@@ -587,13 +587,13 @@ void SpeedTreeModel::FillLeafCardVertices(char *dest, const LeafLod *leaves)
                         float angles[4];
                         angles[0] = card->angleX * 0.01745328f;
                         angles[1] = card->angleY * 0.01745328f;
-                        angles[2] = (float)(i % numWindAngles);
+                        angles[2] = i % numWindAngles;
                         angles[3] = leaf.windWeights[i];
                         Math::FloatsToHalfFloats(vertex->angles, angles, 4);
                         float wind[4];
-                        wind[0] = (float)leaf.windMatrices1[i];
+                        wind[0] = leaf.windMatrices1[i];
                         wind[1] = leaf.windWeights1[i];
-                        wind[2] = (float)leaf.windMatrices2[i];
+                        wind[2] = leaf.windMatrices2[i];
                         wind[3] = leaf.windWeights2[i];
                         Math::FloatsToHalfFloats(vertex->wind, wind, 4);
                         cardBytes += leafCardGeometry.vertexSize;
@@ -651,7 +651,7 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
     }
     unsigned int numLod = self->GetNumLeafLodLevels();
     int indexOffset = 0;
-    unsigned int numAngles = self->library->winds[0].GetNumLeafAngleMatrices();
+    int numAngles = self->library->winds[0].GetNumLeafAngleMatrices();
     int lodOffset = 0;
     unsigned int lod = 0;
     if (numLod > 0)
@@ -705,14 +705,13 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                                 float texAndAngle[4];
                                 texAndAngle[0] = mesh->texCoords[j][0];
                                 texAndAngle[1] = mesh->texCoords[j][1];
-                                texAndAngle[2] = (float)(i % (int)numAngles);
+                                texAndAngle[2] = i % numAngles;
                                 texAndAngle[3] = static_cast<const float *const volatile &>(leaves->windWeights)[i];
                                 Math::FloatsToHalfFloats(vertex->texAndAngle, texAndAngle, 4);
                                 float wind[4];
-                                wind[0] = (float)leaves->windMatrices1[i];
+                                wind[0] = leaves->windMatrices1[i];
                                 wind[1] = leaves->windWeights1[i];
-                                wind[2] =
-                                    (float)static_cast<const unsigned char *const volatile &>(leaves->windMatrices2)[i];
+                                wind[2] = static_cast<const unsigned char *const volatile &>(leaves->windMatrices2)[i];
                                 wind[3] = leaves->windWeights2[i];
                                 Math::FloatsToHalfFloats(vertex->wind, wind, 4);
                                 meshBytes = meshBytes + leafMeshGeometry.vertexSize;
@@ -720,8 +719,7 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                                 indexVertexOffset = leafOffset;
                             } while (j < mesh->vertexCount);
                         }
-                        unsigned int indexBase =
-                            (unsigned int)(lodOffset + indexVertexOffset) / leafMeshGeometry.vertexSize;
+                        unsigned int indexBase = (lodOffset + indexVertexOffset) / leafMeshGeometry.vertexSize;
                         int k = 0;
                         if (0 < mesh->indexCount)
                         {
@@ -749,10 +747,10 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
 // FUNCTION: 0x0052CC50
 bool SpeedTreeModel::IsEnabled() const
 {
-    unsigned char r = (unsigned char)(flags >> 0x1a);
-    r = ~r;
-    r = r & 1;
-    return r;
+    unsigned char highBits = flags >> 26;
+    highBits = ~highBits;
+    highBits &= 1;
+    return highBits;
 }
 
 // FUNCTION: 0x0052CC60
@@ -775,12 +773,10 @@ void SpeedTreeModel::UpdateAlphaMultiplier()
         static unsigned __int64 s_transparentCategory = Graphics::ParseMaterialCategory(L"transparent");
         if (alphaMultiplier < 1.0f)
         {
-            branchMaterial->GetSemantic()->AddCategories((unsigned int)s_transparentCategory,
-                                                         (unsigned int)(s_transparentCategory >> 32));
+            branchMaterial->GetSemantic()->AddCategories(s_transparentCategory, s_transparentCategory >> 32);
             return;
         }
-        branchMaterial->GetSemantic()->RemoveCategories((unsigned int)s_transparentCategory,
-                                                        (unsigned int)(s_transparentCategory >> 32));
+        branchMaterial->GetSemantic()->RemoveCategories(s_transparentCategory, s_transparentCategory >> 32);
     }
 }
 
@@ -946,13 +942,13 @@ Graphics::IWindInstance *SpeedTreeWorld::GetWindByFraction(void *position, float
 {
     if (windWorld != 0)
     {
-        unsigned n = windWorld->GetParam();
-        if (n > 0)
+        unsigned count = windWorld->GetParam();
+        if (count > 0)
         {
-            double d = fraction - 0.00001f;
-            float f = (float)n;
-            unsigned t = (unsigned)(f * d);
-            return windWorld->GetWindInstance(t);
+            double adjusted = fraction - 0.00001f;
+            float windCount = count;
+            unsigned index = windCount * adjusted;
+            return windWorld->GetWindInstance(index);
         }
     }
     return 0;
@@ -1233,8 +1229,8 @@ void UpdateCameraAngles()
     {
         azimuth = azimuth + 360.0;
     }
-    CameraAngles.x = azimuth * 0.017453279346227646;
-    CameraAngles.y = pitch * 0.017453279346227646;
+    CameraAngles.x = azimuth * 0.01745328f;
+    CameraAngles.y = pitch * 0.01745328f;
     CameraAngles.z = 0.0f;
     CameraAngles.w = 0.0f;
 }
@@ -1399,8 +1395,8 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, Renderer::Ren
     int level = 0;
     instance->GetKindLod(selectedKind, &level, &alpha, 0);
     KindGeometry *geom = currentGeometry;
-    unsigned int count = geom->batches.count;
-    if (level >= (int)count)
+    int count = geom->batches.count;
+    if (level >= count)
     {
         level = count - 1;
     }
@@ -1411,11 +1407,10 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, Renderer::Ren
         {
             if (leafCardStateEntry != 0)
             {
-                double d = alpha * 255.0;
-                unsigned int v = (unsigned int)d;
-                leafCardStateEntry->second = v;
+                unsigned int alphaRef = alpha * 255.0;
+                leafCardStateEntry->second = alphaRef;
                 Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
-                drv->SetRenderState(9, v);
+                drv->SetRenderState(9, alphaRef);
             }
             selectedMaterial->Render(value, drawArg, 1);
         }
@@ -1424,7 +1419,7 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, Renderer::Ren
     instance->GetKindLod(selectedKind, &level, &alpha, 1);
     geom = currentGeometry;
     count = geom->batches.count;
-    if (level >= (int)count)
+    if (level >= count)
     {
         level = count - 1;
     }
@@ -1434,8 +1429,8 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, Renderer::Ren
         if (value != 0)
         {
             Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
-            double d = alpha * 255.0;
-            drv->SetRenderState(9, (unsigned int)d);
+            unsigned int alphaRef = alpha * 255.0;
+            drv->SetRenderState(9, alphaRef);
             selectedMaterial->Render(value, drawArg, 1);
         }
     }
@@ -1508,7 +1503,7 @@ void GraphicsStructures::SpeedTreeInstance::GetBillboardParams(float *outPositio
     outTint[1] = green;
     outTint[2] = blue;
     outTint[3] = alpha;
-    *drawDistance = (int)(char)drawDistanceStep;
+    *drawDistance = drawDistanceStep;
 }
 
 // FUNCTION: 0x0052E1D0
@@ -1542,7 +1537,7 @@ void GraphicsStructures::SpeedTreeInstance::SetLodDistances()
     {
         lodSize = s_maxLodSize;
     }
-    float t = (float)(((double)lodSize - 2.0) / s_sizeRange);
+    float t = (lodSize - 2.0) / s_sizeRange;
     float nearLerp = (g_treeLodDistance1 - g_treeLodDistances) * t + g_treeLodDistances;
     float nearD = nearLerp * s_nearDistanceScaleByDrawDistance[drawDistanceStep];
     float farLerp = (g_treeLodDistance3 - g_treeLodDistance2) * t + g_treeLodDistance2;
@@ -1578,7 +1573,7 @@ void GraphicsStructures::SpeedTreeInstance::UpdateYawVector()
     float zero = 0.0f;
     if (angle < zero)
     {
-        angle = (float)fmod((double)angle, 6.2831854820251465) + 6.2831854820251465;
+        angle = fmod(angle, 6.2831855f) + 6.2831855f;
     }
     float s;
     float c;
@@ -1639,7 +1634,7 @@ GraphicsStructures::SpeedTreeWorld::WindProxy::WindProxy(GraphicsStructures::Spe
     this->position.x = position[0];
     this->position.y = position[1];
     this->position.z = position[2];
-    fraction = (float)rand() / 32767.0;
+    fraction = rand() / 32767.0;
 }
 
 // FUNCTION: 0x0052E680
@@ -1721,15 +1716,13 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
         }
         windSwayTime[i] += pow(wind->GetFinalStrength(), 1.0f) * 40.0 * dt;
         float t = windSwayTime[i];
-        windSway[i] = (Math::VectorUA4f(cos((float)(t * 0.05000000074505806)) *
-                                            (sin((float)(t * 0.07500000298023224)) * 0.001500000013038516),
-                                        cos((float)(t * 0.10000000149011612)) * 0.001500000013038516, 0, 0));
+        windSway[i] = Math::VectorUA4f(cos(t * 0.05f) * (sin(t * 0.075f) * 0.0015f), cos(t * 0.1f) * 0.0015f, 0, 0);
         count = wind->GetNumLeafAngleMatrices();
         float *out = &leafAngles[i][0].x;
         for (int j = 0; j < count; j++)
         {
-            *out++ = rockAngles[i][j] * 0.017453279346227646;
-            *out = rustleAngles[i][j] * 0.017453279346227646;
+            *out++ = rockAngles[i][j] * 0.01745328f;
+            *out = rustleAngles[i][j] * 0.01745328f;
             out += 3;
         }
         memset(out, 0, 0x50 - count);
@@ -2007,15 +2000,15 @@ void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(SpeedTreeInstance
         Math::VectorUA4f *out = outPtr->attributes;
         // The vertical billboard block starts at 0xC8 in the SDK geometry.
         const CSpeedTreeRT::SGeometry &billboard = model->billboardGeometry.sdkGeometry;
-        float corner = static_cast<float>(i);
+        float corner = i;
         *out = Math::VectorUA4f(pos.x, pos.y, pos.z, corner);
         out[1].x = billboard.billboardWidth;
         out[1].y = billboard.billboardHeight;
         out[1].z = 0.0f;
         out[1].w = 0.0f;
         out[2].x = billboard.billboardScale;
-        out[2].y = static_cast<float>(static_cast<unsigned int>(model->index));
-        out[2].z = static_cast<float>(static_cast<int>(billboard.billboardCount));
+        out[2].y = static_cast<unsigned int>(model->index);
+        out[2].z = static_cast<int>(billboard.billboardCount);
         out[2].w = yaw;
         out[3].x = globalLighting * xLighting;
         out[3].y = model->lightShaderParams.billboardScalarY * model->lightShaderParams.lightScalarGlobal;
@@ -2087,7 +2080,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(SpeedTreeInstance *instanc
     {
         level = count - 1;
     }
-    if ((float)level >= 0.0f)
+    if (level >= 0.0f)
     {
         Graphics::Batch **mesh = geom->batches.At(level);
         Graphics::Batch *meshVal = *mesh;
@@ -2109,10 +2102,10 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(SpeedTreeInstance *instanc
             }
             if (selectedKind == 2 && frondStateEntry != 0)
             {
-                int v = (int)(unsigned)(alpha * 255.0);
-                frondStateEntry->second = v;
+                unsigned int alphaRef = alpha * 255.0;
+                frondStateEntry->second = alphaRef;
                 Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
-                drv->SetRenderState(9, v);
+                drv->SetRenderState(9, alphaRef);
             }
             selectedMaterial->Render(meshVal, drawArg, 1);
         }
@@ -2136,8 +2129,8 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     branchAmbient.Set(branchMaterialColors[3], branchMaterialColors[4], branchMaterialColors[5], 0.0f);
     float scale = lightShaderParams.lightScalarBranch * lightShaderParams.lightScalarGlobal;
     branchDiffuseScale.x = scale * branchDiffuseScale.x;
-    this->branchDiffuseScale.y = this->branchDiffuseScale.y * scale;
-    this->branchDiffuseScale.z = scale * this->branchDiffuseScale.z;
+    branchDiffuseScale.y = branchDiffuseScale.y * scale;
+    branchDiffuseScale.z = scale * branchDiffuseScale.z;
     frondAmbient.Set(frondMaterialColors[3], frondMaterialColors[4], frondMaterialColors[5], 0.0f);
     frondDiffuseScale.x *= (double)(float)(lightShaderParams.lightScalarFrond * lightShaderParams.lightScalarGlobal);
     const double frondScale = (double)(float)(lightShaderParams.lightScalarFrond * lightShaderParams.lightScalarGlobal);
@@ -2152,12 +2145,12 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     cameraDirection.x = -cameraDirection.x;
     cameraDirection.y = -cameraDirection.y;
     cameraDirection.z = -cameraDirection.z;
-    float cameraX = cameraDirection.x, cameraY = cameraDirection.y;
-    scale = (float)atan2((double)cameraY, (double)cameraX);
+    double cameraX = cameraDirection.x, cameraY = cameraDirection.y;
+    scale = atan2(cameraY, cameraX);
     cameraAzimuth = scale;
     if (scale < 0.0f)
     {
-        cameraAzimuth = (float)(scale + 6.2831854820251465);
+        cameraAzimuth = scale + 6.2831854820251465;
     }
     else if (scale >= 6.2831854820251465)
     {
@@ -2176,7 +2169,7 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     Vector3::Normalized(&normalized, &cameraXY);
     float zero = 0.0f;
     float dot = lightXY.x * cameraVector.x + lightXY.y * cameraVector.y + zero * zero;
-    float half = (float)((dot + 1.0f) * 0.5);
+    float half = (dot + 1.0f) * 0.5;
     lightDiffuse.w = 1.0f - half;
     CSpeedTreeRT::SGeometry::S360Billboard billboard;
     CSpeedTreeRT::UpdateBillboardLighting(billboard);
@@ -2253,7 +2246,7 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
 // FUNCTION: 0x005313C0
 void GraphicsStructures::SpeedTreeInstance::SetDrawDistance(int step)
 {
-    drawDistanceStep = static_cast<unsigned char>(step);
+    drawDistanceStep = step;
     SetLodDistances();
 }
 
@@ -2308,9 +2301,8 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
                     p.y = py;
                     p.z = pz;
                     p.w = 1.0f;
-                    shape->SetPose(p, *SpeedTree::QuaternionFromAngles(&q, (float)(rot[0] * 0.017453279346227646),
-                                                                       (float)(rot[1] * 0.017453279346227646),
-                                                                       (float)(rot[2] * 0.017453279346227646)));
+                    shape->SetPose(p, *SpeedTree::QuaternionFromAngles(&q, rot[0] * 0.01745328f, rot[1] * 0.01745328f,
+                                                                       rot[2] * 0.01745328f));
                     shape->collisionMask = 0x1001020;
                     proto.AddShape(shape);
                     shape = 0;
@@ -2358,7 +2350,7 @@ void GraphicsStructures::SpeedTreeInstance::SetPosition(float *pos)
 // FUNCTION: 0x00531840
 void GraphicsStructures::SpeedTreeInstance::SetOrientation(Quaternion *quaternion)
 {
-    yaw = (float)(Quaternion::Yaw(quaternion) * 0.017453279346227646);
+    yaw = Quaternion::Yaw(quaternion) * 0.01745328f;
     UpdateRenderTransform();
     UpdateYawVector();
 }
@@ -2447,13 +2439,13 @@ void SpeedTree::SetCameraAndLodFactor(Graphics::ICamera *camera)
                 }
                 else
                 {
-                    float normalizedFov = (float)(active->GetFieldOfView() / 1.0471967458724976);
+                    float normalizedFov = active->GetFieldOfView() / 1.0471967f;
                     double inverseFov = 1.0 / normalizedFov;
                     if (3.0 < inverseFov)
                     {
                         inverseFov = 3.0;
                     }
-                    float lodMultiplier = (float)inverseFov;
+                    float lodMultiplier = inverseFov;
                     float adjustedLod = lodMultiplier * lod;
                     s_lodFactorSquared = adjustedLod * adjustedLod;
                 }
@@ -2585,8 +2577,8 @@ GraphicsStructures::SpeedTreeInstance::SpeedTreeInstance(SpeedTreeModel *m, int 
     tintLeaf.y = 1.0;
     tintLeaf.z = 1.0;
     tintLeaf.w = 1.0;
-    srand((unsigned int)_time64(0));
-    windMatrixOffset = (float)(rand() % 10) / 10.0;
+    srand(_time64(0));
+    windMatrixOffset = (rand() % 10) / 10.0;
     SetDrawDistance(0);
     UpdateYawVector();
 }
@@ -2640,7 +2632,7 @@ void SpeedTreeForest::UpdateLightProbe()
 {
     Renderer::LightManagerDefault *__restrict mgr =
         static_cast<Renderer::LightManagerDefault *>(g_graphics->GetCurrentScene()->GetManager(1));
-    if (mgr != 0 && stamp350 != static_cast<unsigned int>(mgr->lightsStamp))
+    if (mgr != 0 && stamp350 != mgr->lightsStamp)
     {
         mgr->ChooseForPoint(&bounds.center, bounds.radius, &lightState, 8);
         Renderer::LightGroup *group = &lightState.probeGroup;
@@ -2729,7 +2721,7 @@ void GraphicsStructures::SpeedTreeForest::GrowBoundsByInstance(SpeedTreeInstance
             }
             else
             {
-                float newRadius = (float)((distance + bounds.radius + sphere.radius) * 0.5);
+                float newRadius = (distance + bounds.radius + sphere.radius) * 0.5;
                 Math::Vector4f dir;
                 {
                     Math::Vector4f delta(_mm_sub_ps(sphere.center.v, bounds.center.v));
@@ -2752,7 +2744,9 @@ void GraphicsStructures::SpeedTreeForest::GrowBoundsByInstance(SpeedTreeInstance
     }
 
     Math::Vector4f position(inst->position.x, inst->position.y, inst->position.z);
-    float lodDistance = static_cast<float>(::sqrt(static_cast<double>(inst->farDistanceSquared))) * g_treeLodFactor;
+    double farDistanceSquared = inst->farDistanceSquared;
+    float farDistance = ::sqrt(farDistanceSquared);
+    float lodDistance = farDistance * g_treeLodFactor;
     Math::Vector4f extent(lodDistance, lodDistance, lodDistance);
     Math::Vector4f lo(cameraBounds_4A0.min.x, cameraBounds_4A0.min.y, cameraBounds_4A0.min.z);
     Math::Vector4f hi(cameraBounds_4A0.max.x, cameraBounds_4A0.max.y, cameraBounds_4A0.max.z);
@@ -3173,11 +3167,11 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
                     {
                         do
                         {
-                            unsigned short thirdVertex = (unsigned short)(id + 2);
+                            unsigned short thirdVertex = id + 2;
                             SpeedTreeInstance *inst = *it;
                             inst->BuildBillboardData(out, id);
                             *indexOut++ = id;
-                            *indexOut++ = (unsigned short)(id + 1);
+                            *indexOut++ = id + 1;
                             *indexOut++ = thirdVertex;
                             *indexOut++ = id;
                             *indexOut++ = thirdVertex;
@@ -3411,7 +3405,7 @@ bool GraphicsStructures::SpeedTreeModel::Compute(CSpeedTreeRT::ELightingMethod *
 
 namespace GraphicsStructures
 {
-static __forceinline const VertexElement &ElementAt(const SpeedTreeModel::KindGeometry &geom, int index)
+static inline const VertexElement &ElementAt(const SpeedTreeModel::KindGeometry &geom, int index)
 {
     return geom.vertexElements[index];
 }
@@ -4258,7 +4252,7 @@ GraphicsStructures::SpeedTreeLibrary::SpeedTreeLibrary()
         windSway[i] = (Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
         leafAngles[i].resize(0x14);
         windMatrices[i].resize(0x1c);
-        windPhases[i] = (float)((float)i * (double)0.2f);
+        windPhases[i] = i * 0.2f;
         for (unsigned int j = 0; j < 7; ++j)
         {
             windMatrices[i][j * 4 + 0] = Math::VectorUA4f(1.0f, 0.0f, 0.0f, 0.0f);
@@ -4287,7 +4281,7 @@ void GraphicsStructures::SpeedTreeLibrary::LoadWinds(const WindSettings *windSet
        << "BranchOscillationY_LaLsHaHs 0.1 4 8 4\n"
        << "LeafRocking_LaLsHaHs 1 2 2 10\n"
        << "LeafRustling_LaLsHaHs 3 1 2 20\n";
-    int len = (int)strlen(ss.str().c_str());
+    int len = strlen(ss.str().c_str());
     const WindSettings &settings = *windSettings;
     int i = 0;
     do
@@ -4350,7 +4344,8 @@ void SpeedTreeModel::BuildIndexBuffers(ECBase::ECDynArray<Renderer::VertexStream
     KindGeometry *geom = 0;
     unsigned int count = 0;
     CSpeedTreeRT::SGeometry scratch;
-    switch ((int)kind)
+    int geometryKind = kind;
+    switch (geometryKind)
     {
     case 1:
         geom = &branchGeometry;

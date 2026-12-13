@@ -215,6 +215,12 @@ D3DDriver::D3DTexture2D::~D3DTexture2D()
     }
 }
 
+static inline bool IsBlockCompressed(const D3DFORMAT &format)
+{
+    return format == D3DFMT_DXT1 || format == D3DFMT_DXT2 || format == D3DFMT_DXT3 || format == D3DFMT_DXT4 ||
+           format == D3DFMT_DXT5 || format == MAKEFOURCC('A', 'T', 'I', '2');
+}
+
 // From src/Rendering/0x00874F00_D3DDriver_D3DTexture2D_GetMemoryFootprint.cpp
 // FUNCTION: 0x00874F00
 void D3DDriver::D3DTexture2D::GetMemoryFootprint(int *size, int *footprint)
@@ -223,9 +229,7 @@ void D3DDriver::D3DTexture2D::GetMemoryFootprint(int *size, int *footprint)
     *size = sizeof(*this);
     int w = GetWidth();
     int h = GetHeight();
-    D3DFORMAT fmt = format;
-    if (fmt == D3DFMT_DXT1 || fmt == D3DFMT_DXT2 || fmt == D3DFMT_DXT3 || fmt == D3DFMT_DXT4 || fmt == D3DFMT_DXT5 ||
-        fmt == MAKEFOURCC('A', 'T', 'I', '2'))
+    if (IsBlockCompressed(format))
     {
         w /= 4;
         h /= 4;
@@ -241,8 +245,8 @@ void D3DDriver::D3DTexture2D::GetMemoryFootprint(int *size, int *footprint)
     int n = levels - 1;
     while (n != 0)
     {
-        div = div * 4;
-        *footprint = *footprint + (bytesPerPixel * h * w) / div;
+        div *= 4;
+        *footprint += (bytesPerPixel * h * w) / div;
         --n;
     }
 }
@@ -255,12 +259,12 @@ void D3DDriver::D3DTextureCubeMap::GetMemoryFootprint(int *size, int *footprint)
     *footprint = 0;
     *size = sizeof(*this);
     int edge = edgeLength;
-    if (format == D3DFMT_DXT1 || format == D3DFMT_DXT2 || format == D3DFMT_DXT3 || format == D3DFMT_DXT4 ||
-        format == D3DFMT_DXT5 || format == MAKEFOURCC('A', 'T', 'I', '2'))
+    const int &bytesPerElement = bytesPerPixel;
+    if (IsBlockCompressed(format))
     {
         edge /= 4;
     }
-    int total = bytesPerPixel * edge * edge * 6;
+    int total = bytesPerElement * edge * edge * 6;
     *footprint = total;
     if (levels == 0)
     {
@@ -269,13 +273,11 @@ void D3DDriver::D3DTextureCubeMap::GetMemoryFootprint(int *size, int *footprint)
     }
     int n = levels - 1;
     int div = 1;
-    if (n != 0)
+    while (n != 0)
     {
-        do
-        {
-            div *= 4;
-            *footprint = *footprint + (bytesPerPixel * edge * edge * 6) / div;
-        } while (--n != 0);
+        div *= 4;
+        *footprint += (bytesPerElement * edge * edge * 6) / div;
+        --n;
     }
 }
 
@@ -298,9 +300,9 @@ void D3DDriver::D3DTextureVolume::GetMemoryFootprint(int *size, int *footprint)
     int div = 1;
     for (int i = levels - 1; i != 0; --i)
     {
-        div = div * 8;
+        div *= 8;
         int last = (bytesPerPixel * d * h * w) / div;
-        *footprint = *footprint + last;
+        *footprint += last;
     }
 }
 
@@ -497,6 +499,12 @@ IDirect3DTexture9 *GetScratchTexture(int width, int height, D3DFORMAT format, ID
 
 } // namespace D3DDriver
 
+static inline void ClampMipDimension(unsigned &size)
+{
+    if (size <= 0)
+        size = 1;
+}
+
 // From src/Rendering/0x00876250_D3DDriver_D3DTexture2D_LockLevel.cpp
 // FUNCTION: 0x00876250
 void D3DDriver::D3DTexture2D::LockLevel(int level, const tagRECT *rect, Graphics::LockedRect *out, unsigned mask)
@@ -505,14 +513,8 @@ void D3DDriver::D3DTexture2D::LockLevel(int level, const tagRECT *rect, Graphics
     {
         unsigned w = width >> level;
         unsigned h = height >> level;
-        if (w <= 0)
-        {
-            w = 1;
-        }
-        if (h <= 0)
-        {
-            h = 1;
-        }
+        ClampMipDimension(w);
+        ClampMipDimension(h);
         IDirect3DDevice9 *dev = D3DGraphicsDriverManager::Get()->GetCurrentDriver()->GetDevice();
         IDirect3DTexture9 *scratch = GetScratchTexture(w, h, format, dev);
         scratch->LockRect(0, out, 0, ToLockFlags(mask));
@@ -529,10 +531,7 @@ void D3DDriver::D3DTextureCubeMap::LockFace(unsigned face, unsigned level, const
     if (pool == D3DPOOL_DEFAULT)
     {
         unsigned size = edgeLength >> level;
-        if (size <= 0)
-        {
-            size = 1;
-        }
+        ClampMipDimension(size);
         IDirect3DDevice9 *dev = D3DGraphicsDriverManager::Get()->GetCurrentDriver()->GetDevice();
         IDirect3DTexture9 *tex = GetScratchTexture(size, size, format, dev);
         tex->LockRect(0, locked, 0, ToLockFlags(mask));
@@ -549,14 +548,8 @@ void D3DDriver::D3DTexture2D::UnlockLevel(int level)
     {
         unsigned w = width >> level;
         unsigned h = height >> level;
-        if (w <= 0)
-        {
-            w = 1;
-        }
-        if (h <= 0)
-        {
-            h = 1;
-        }
+        ClampMipDimension(w);
+        ClampMipDimension(h);
         IDirect3DDevice9 *dev = D3DGraphicsDriverManager::Get()->GetCurrentDriver()->GetDevice();
         IDirect3DTexture9 *scratch = GetScratchTexture(w, h, format, dev);
         scratch->UnlockRect(0);
@@ -578,20 +571,18 @@ void D3DDriver::D3DTexture2D::UnlockLevel(int level)
 // FUNCTION: 0x00876530
 void D3DDriver::D3DTextureCubeMap::UnlockFace(int face, unsigned level)
 {
+    D3DCUBEMAP_FACES cubeFace = static_cast<D3DCUBEMAP_FACES>(face);
     if (pool == D3DPOOL_DEFAULT)
     {
         unsigned size = edgeLength >> level;
-        if (size <= 0)
-        {
-            size = 1;
-        }
+        ClampMipDimension(size);
         IDirect3DDevice9 *dev = D3DGraphicsDriverManager::Get()->GetCurrentDriver()->GetDevice();
         IDirect3DTexture9 *scratch = GetScratchTexture(size, size, format, dev);
         scratch->UnlockRect(0);
         IDirect3DSurface9 *scratchSurf;
         scratch->GetSurfaceLevel(0, &scratchSurf);
         IDirect3DSurface9 *cubeSurf;
-        deviceTexture->GetCubeMapSurface(static_cast<D3DCUBEMAP_FACES>(face), level, &cubeSurf);
+        deviceTexture->GetCubeMapSurface(cubeFace, level, &cubeSurf);
         RECT srcRect;
         srcRect.left = 0;
         srcRect.top = 0;
@@ -606,7 +597,7 @@ void D3DDriver::D3DTextureCubeMap::UnlockFace(int face, unsigned level)
     }
     else
     {
-        deviceTexture->UnlockRect(static_cast<D3DCUBEMAP_FACES>(face), level);
+        deviceTexture->UnlockRect(cubeFace, level);
     }
 }
 

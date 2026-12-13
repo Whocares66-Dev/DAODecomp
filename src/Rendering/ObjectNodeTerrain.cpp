@@ -49,7 +49,7 @@ using namespace Graphics;
 // FUNCTION: 0x005B1E80
 unsigned GraphicsStructures::ObjectNodeTerrainBlueprint::GetNodeSize()
 {
-    return 1136;
+    return sizeof(ObjectNodeTerrain);
 }
 
 // FUNCTION: 0x005B1E90
@@ -64,10 +64,9 @@ unsigned char GraphicsStructures::ObjectNodeTerrain::SetFloatParameter(ECBase::E
 // FUNCTION: 0x005B1EC0
 unsigned char GraphicsStructures::ObjectNodeTerrain::SetVectorParameter(ECBase::ECString *name, Math::VectorUA4f *value)
 {
-    Graphics::MaterialObjectInstance *inst = materialInstance;
-    if (inst == 0)
+    if (materialInstance == 0)
         return false;
-    inst->SetParameter(*name, *value, false);
+    materialInstance->SetParameter(*name, *value, false);
     return true;
 }
 
@@ -75,41 +74,37 @@ unsigned char GraphicsStructures::ObjectNodeTerrain::SetVectorParameter(ECBase::
 bool GraphicsStructures::ObjectNodeTerrain::SetVector4ArrayParameter(ECBase::ECString *name,
                                                                      ECBase::ECDynArray<Math::VectorUA4f> *array)
 {
-    Graphics::MaterialObjectInstance *inst = materialInstance;
-    if (inst == 0)
+    if (materialInstance == 0)
         return false;
-    inst->SetVector4ArrayParameter(name, array, false);
+    materialInstance->SetVector4ArrayParameter(name, array, false);
     return true;
 }
 
 // FUNCTION: 0x005B1F20
 bool GraphicsStructures::ObjectNodeTerrain::SetMatrixParameter(ECBase::ECString *name, const float *matrix)
 {
-    Graphics::MaterialObjectInstance *inst = this->materialInstance;
-    if (inst == 0)
+    if (materialInstance == 0)
         return false;
-    inst->SetMatrixParameter(name, matrix, false);
+    materialInstance->SetMatrixParameter(name, matrix, false);
     return true;
 }
 
 // FUNCTION: 0x005B1F50
 void GraphicsStructures::ObjectNodeTerrain::GetMemoryFootprint(int *size, int *shared)
 {
-    int *s = size;
-    int *h = shared;
-    *s = 0;
-    *h = 0;
-    *s = *s + 0x470;
-    int a, b;
+    *size = 0;
+    *shared = 0;
+    *size += sizeof(*this);
+    int ownBytes, sharedBytes;
     if (drawBatch != 0)
     {
-        drawBatch->GetMemoryFootprint(&a, &b);
-        *s = *s + a;
-        *h = *h + b;
+        drawBatch->GetMemoryFootprint(&ownBytes, &sharedBytes);
+        *size += ownBytes;
+        *shared += sharedBytes;
     }
-    ObjectNode::GetMemoryFootprint(&a, &b);
-    *s = *s + a;
-    *h = *h + b;
+    ObjectNode::GetMemoryFootprint(&ownBytes, &sharedBytes);
+    *size += ownBytes;
+    *shared += sharedBytes;
 }
 
 // FUNCTION: 0x005B1FD0 GraphicsStructures::IObjectNodeTerrain::~IObjectNodeTerrain
@@ -127,87 +122,81 @@ void GraphicsStructures::ObjectNodeTerrain::Render(Renderer::RenderContext *cont
 // FUNCTION: 0x005B2050
 void *GraphicsStructures::ObjectNodeTerrain::LockVertexBuffer(unsigned int flags)
 {
-    ObjectNodeTerrain *self = this;
-    if (self->mesh.target == 0)
+    if (mesh.target == 0)
         return 0;
-    Graphics::RenderStream *buffer = self->mesh.Get()->deviceBuffer0;
+    Graphics::RenderStream *buffer = mesh.Get()->deviceBuffer0;
     return D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->LockBuffer(buffer, 0, 0, flags);
 }
 
 // FUNCTION: 0x005B2090
 void *GraphicsStructures::ObjectNodeTerrain::LockIndexBuffer(unsigned int flags)
 {
-    ObjectNodeTerrain *self = this;
-    if (self->mesh.target == 0)
+    if (mesh.target == 0)
         return 0;
-    Graphics::RenderStream *buffer = self->mesh.Get()->deviceBuffer1;
+    Graphics::RenderStream *buffer = mesh.Get()->deviceBuffer1;
     return D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->LockBuffer(buffer, 0, 0, flags);
 }
 
 // FUNCTION: 0x005B20D0
 void GraphicsStructures::ObjectNodeTerrain::UnlockVertexBuffer()
 {
-    ObjectNodeTerrain *self = this;
-    if (self->mesh.target == 0)
+    if (mesh.target == 0)
         return;
-    Graphics::RenderStream *buffer = self->mesh.Get()->deviceBuffer0;
+    Graphics::RenderStream *buffer = mesh.Get()->deviceBuffer0;
     D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->UnlockBuffer(buffer);
 }
 
 // FUNCTION: 0x005B2100
 void GraphicsStructures::ObjectNodeTerrain::UnlockIndexBuffer()
 {
-    ObjectNodeTerrain *self = this;
-    if (self->mesh.target == 0)
+    if (mesh.target == 0)
         return;
-    Graphics::RenderStream *buffer = self->mesh.Get()->deviceBuffer1;
+    Graphics::RenderStream *buffer = mesh.Get()->deviceBuffer1;
     D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->UnlockBuffer(buffer);
 }
 
 // FUNCTION: 0x005B2130
 void GraphicsStructures::ObjectNodeTerrain::SetTransform(Math::Sphere *sphere)
 {
-    ObjectNodeTerrain *self = this;
-    Math::Sphere *bounds = &self->bounds;
-    *bounds = *sphere;
-    self->flag240 = true;
-    Renderer::UmbraBinding *block = self->umbraBlock;
+    Math::Sphere &worldBounds = bounds;
+    worldBounds = *sphere;
+    flag240 = true;
+    Renderer::UmbraBinding *block = umbraBlock;
     if (block != 0)
     {
-        Umbra::Object *obj = block->object;
-        obj->set(7, false);
-        Math::Matrix4x4f tmp;
+        Umbra::Object *umbraObject = block->object;
+        umbraObject->set(7, false);
+        Math::Matrix4x4f transform;
         Math::Matrix4x4f scaled;
-        Math::Vector4f sc;
-        sc.x = bounds->radius;
-        sc.y = bounds->radius;
-        sc.z = bounds->radius;
-        Math::Matrix4x4f::FromScale(&scaled, &sc.x);
-        tmp.row[0] = scaled.row[0];
-        tmp.row[1] = scaled.row[1];
-        tmp.row[2] = scaled.row[2];
-        tmp.row[3] = scaled.row[3];
-        tmp.m30 = bounds->center.x;
-        tmp.m31 = bounds->center.y;
-        tmp.m32 = bounds->center.z;
-        Umbra::Matrix4x4 copy = Renderer::ToUmbraMatrix(tmp);
-        obj->setObjectToCellMatrix(copy);
+        Math::Vector4f scale;
+        scale.x = worldBounds.radius;
+        scale.y = worldBounds.radius;
+        scale.z = worldBounds.radius;
+        Math::Matrix4x4f::FromScale(&scaled, &scale.x);
+        transform.row[0] = scaled.row[0];
+        transform.row[1] = scaled.row[1];
+        transform.row[2] = scaled.row[2];
+        transform.row[3] = scaled.row[3];
+        transform.m30 = worldBounds.center.x;
+        transform.m31 = worldBounds.center.y;
+        transform.m32 = worldBounds.center.z;
+        Umbra::Matrix4x4 copy = Renderer::ToUmbraMatrix(transform);
+        umbraObject->setObjectToCellMatrix(copy);
     }
 }
 
 // FUNCTION: 0x005B2210
 void GraphicsStructures::ObjectNodeTerrain::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
-    Graphics::MemoryFootprintTally *tally = visitor;
-    unsigned int saved = tally->flags;
+    unsigned int saved = visitor->flags;
     if (baked != 0)
-        tally->flags = saved | 1;
+        visitor->flags = saved | 1;
     ObjectNode::CollectResourceFootprint(visitor);
     if (mesh.target != 0)
     {
-        mesh.Get()->CollectResourceFootprint(tally);
+        mesh.Get()->CollectResourceFootprint(visitor);
     }
-    tally->flags = saved;
+    visitor->flags = saved;
 }
 
 namespace GraphicsStructures
@@ -387,19 +376,17 @@ unsigned char Graphics::IRenderableNode::SetVectorParameter(ECBase::ECString *, 
 // FUNCTION: 0x005B22A0
 void GraphicsStructures::ObjectNodeTerrainBlueprint::GetMemoryFootprint(int *size, int *extra)
 {
-    int *totalSize = size;
-    *totalSize = 0;
-    int *extraSize = extra;
-    *extraSize = 0;
-    *totalSize = *totalSize + 0x190;
-    *totalSize = *totalSize + name0.size() * sizeof(wchar_t);
-    *totalSize = *totalSize + name1.size() * sizeof(wchar_t);
-    *totalSize = *totalSize + name2.size() * sizeof(wchar_t);
+    *size = 0;
+    *extra = 0;
+    *size += sizeof(*this);
+    *size += name0.size() * sizeof(wchar_t);
+    *size += name1.size() * sizeof(wchar_t);
+    *size += name2.size() * sizeof(wchar_t);
     int baseSize;
     int baseExtra;
     ObjectNodeBlueprint::GetMemoryFootprint(&baseSize, &baseExtra);
-    *totalSize = *totalSize + baseSize;
-    *extraSize = *extraSize + baseExtra;
+    *size += baseSize;
+    *extra += baseExtra;
 }
 
 // FUNCTION: 0x005B2300
@@ -425,40 +412,35 @@ Renderer::LightStateOwner *GraphicsStructures::ObjectNodeTerrain::GetLightState(
     return &lightState;
 }
 
-#pragma inline_depth(0)
-
 // FUNCTION: 0x005B24A0
 bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int height, const ECBase::ECString *nameV,
                                                                const ECBase::ECString *nameA,
                                                                const ECBase::ECString *nameA2)
 {
-    ObjectNodeTerrain *terrain = this;
-    if (terrain->materialInstance != 0)
+    if (materialInstance != 0)
     {
-        terrain->maskWidth = width;
-        terrain->maskHeight = height;
+        maskWidth = width;
+        maskHeight = height;
         ECBase::ECString text;
         ECBase::ECString::Format(&text, L"ObjectNodeTerrain Mask %d V", g_terrainMaskTextureCounter);
-        Multithreading::SynchSafePointer<Graphics::Texture> hV =
+        Multithreading::SynchSafePointer<Graphics::Texture> maskV =
             TexManager::TextureManager::Get()->CreateTexture(text, width, height, 1, 0, 3);
         ECBase::ECString::Format(&text, L"ObjectNodeTerrain Mask %d A", g_terrainMaskTextureCounter++);
-        Multithreading::SynchSafePointer<Graphics::Texture> hA =
+        Multithreading::SynchSafePointer<Graphics::Texture> maskA =
             TexManager::TextureManager::Get()->CreateTexture(text, width, height, 1, 0, 3);
         ECBase::ECString::Format(&text, L"ObjectNodeTerrain Mask %d A2", g_terrainMaskTextureCounter++);
-        Multithreading::SynchSafePointer<Graphics::Texture> hA2 =
+        Multithreading::SynchSafePointer<Graphics::Texture> maskA2 =
             TexManager::TextureManager::Get()->CreateTexture(text, width, height, 1, 0, 3);
-        terrain->materialInstance->SetTextureParameterFromHandle(nameV, &hV);
-        terrain->materialInstance->SetTextureParameterFromHandle(nameA, &hA);
-        terrain->materialInstance->SetTextureParameterFromHandle(nameA2, &hA2);
-        terrain->maskNameV = *nameV;
-        terrain->maskNameA = *nameA;
-        terrain->maskNameA2 = *nameA2;
+        materialInstance->SetTextureParameterFromHandle(nameV, &maskV);
+        materialInstance->SetTextureParameterFromHandle(nameA, &maskA);
+        materialInstance->SetTextureParameterFromHandle(nameA2, &maskA2);
+        maskNameV = *nameV;
+        maskNameA = *nameA;
+        maskNameA2 = *nameA2;
         return true;
     }
     return false;
 }
-
-#pragma inline_depth()
 
 // FUNCTION: 0x005B2690
 void GraphicsStructures::ObjectNodeTerrain::SetMaskTexture(const ECBase::ECString *name,
@@ -477,73 +459,62 @@ GraphicsStructures::ObjectNodeTerrain::ObjectNodeTerrain(Object *owner, ObjectNo
     flag240 = 0;
 }
 
-static __forceinline Graphics::Batch *CreateTerrainBatch(
-    Graphics::GraphicsDriver *driver, Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &mesh,
-    ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams, unsigned count,
-    GraphicsStructures::VertexElement *declaration, unsigned &vertexCount, Graphics::Batch *previous)
-{
-    if (previous)
-        driver->DestroyBatch(previous);
-    return driver->CreateIndexedBatch(mesh.Get()->deviceBuffer1, &streams, count, 0, 0, 0, 0, declaration, vertexCount,
-                                      0, true);
-}
-
 // FUNCTION: 0x005B2860
 inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, unsigned vertexCount, void *indices,
                                                               unsigned indexCount, VertexElement *declaration,
                                                               int indexSize, int)
 {
-    Graphics::GraphicsDriver *__restrict driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     if (!vertices || !indices || !declaration || !driver)
         return false;
 
-    Multithreading::SynchSafePointer<Mesh> &terrainMesh = mesh;
-    if (terrainMesh.IsValid())
-        terrainMesh.MakeWeak();
-    VertexElement *elements = declaration;
-    unsigned stride = GetVertexStride(elements);
+    if (mesh.IsValid())
+        mesh.MakeWeak();
+    unsigned stride = GetVertexStride(declaration);
     bool wide = vertexCount >= 0x10000;
     if (!wide && indexSize == 4)
         wide = true;
     unsigned indexStride = wide ? 4 : 2;
     unsigned triangles = vertexCount / 3;
-    terrainMesh = new Mesh(driver);
+    mesh = new Mesh(driver);
     unsigned format = wide ? 1 : 0;
-    unsigned chunkFormat = format;
-    terrainMesh.Get()->indexFormat = format;
-    terrainMesh.Get()->version = 1;
-    terrainMesh.Get()->driver = driver;
-    terrainMesh.Get()->name.Assign(L"TerrainTile");
+    mesh.Get()->indexFormat = format;
+    mesh.Get()->version = 1;
+    mesh.Get()->driver = driver;
+    mesh.Get()->name.Assign(L"TerrainTile");
 
-    Graphics::VertexRenderStream *vb = driver->CreateVertexStream(vertices, stride * vertexCount, 3, 1, false, false);
-    terrainMesh.Get()->deviceBuffer0 = vb;
-    Graphics::IndexRenderStream *ib =
-        driver->CreateIndexStream(indices, indexStride * indexCount, 2, terrainMesh.Get()->indexFormat);
-    terrainMesh.Get()->deviceBuffer1 = ib;
+    Graphics::VertexRenderStream *vertexStream =
+        driver->CreateVertexStream(vertices, stride * vertexCount, 3, 1, false, false);
+    mesh.Get()->deviceBuffer0 = vertexStream;
+    Graphics::IndexRenderStream *indexStream =
+        driver->CreateIndexStream(indices, indexStride * indexCount, 2, mesh.Get()->indexFormat);
+    mesh.Get()->deviceBuffer1 = indexStream;
 
     MeshChunk *chunk = new MeshChunk;
-    chunk->name = terrainMesh.Get()->name;
+    chunk->name = mesh.Get()->name;
     chunk->vertexSize = stride;
     chunk->storedVertexCount = triangles;
     chunk->indexCount = indexCount;
     chunk->primitiveType = 0;
-    chunk->indexFormat = chunkFormat;
+    chunk->indexFormat = format;
     chunk->baseVertex = 0;
     chunk->vertexByteOffset = 0;
     chunk->startIndex = 0;
     chunk->vertexCount = vertexCount;
-    ECBase::ECDynArray<MeshChunk *> &chunks = terrainMesh.Get()->chunks;
+    ECBase::ECDynArray<MeshChunk *> &chunks = mesh.Get()->chunks;
     chunks.push_back(chunk);
 
     Renderer::VertexStreamEntry stream;
-    stream.stream = terrainMesh.Get()->deviceBuffer0;
+    stream.stream = mesh.Get()->deviceBuffer0;
     stream.offset = 0;
     stream.byteOffset = 0;
     stream.stride = stride;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.push_back(stream);
-    this->drawBatch =
-        CreateTerrainBatch(driver, terrainMesh, streams, indexCount, elements, vertexCount, this->drawBatch);
+    if (drawBatch)
+        driver->DestroyBatch(drawBatch);
+    drawBatch = driver->CreateIndexedBatch(mesh.Get()->deviceBuffer1, &streams, indexCount, 0, 0, 0, 0, declaration,
+                                           vertexCount, 0, true);
     return true;
 }
 
@@ -557,11 +528,11 @@ GraphicsStructures::ObjectNodeTerrain *GraphicsStructures::ObjectNodeTerrain::Cr
 // FUNCTION: 0x005B2B90
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeTerrainBlueprint::Instantiate(
     char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
-    Graphics::GraphicsDriver *readerWord)
+    Graphics::GraphicsDriver *driver)
 {
     ObjectNodeTerrain *node = ObjectNodeTerrain::Create(*cursor, owner, this);
     *cursor += sizeof(ObjectNodeTerrain);
-    InitNode(owner, auxiliary, node, readerWord);
+    InitNode(owner, auxiliary, node, driver);
 
     Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
     if (node->materialInstance != 0)
@@ -575,11 +546,11 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeTerrainBlueprint::
     const unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        ObjectNode *child = children[i]->Instantiate(cursor, auxiliary, owner, target, objectBlueprint, readerWord);
+        ObjectNode *child = children[i]->Instantiate(cursor, auxiliary, owner, target, objectBlueprint, driver);
         if (child != 0)
             node->AddChild(child);
     }
-    owner->AddRenderableNode(&(*node));
+    owner->AddRenderableNode(node);
     return node;
 }
 
@@ -587,14 +558,14 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeTerrainBlueprint::
 inline bool GraphicsStructures::ObjectNodeTerrain::LockMaskTextures(int *width, int *height, int *pitch, void **bitsV,
                                                                     void **bitsA, void **bitsA2)
 {
-    Multithreading::SynchSafePointer<Graphics::Texture> s1(*materialInstance->GetTextureParameter(&maskNameV));
-    Multithreading::SynchSafePointer<Graphics::Texture> s2(*materialInstance->GetTextureParameter(&maskNameA));
-    Multithreading::SynchSafePointer<Graphics::Texture> s3(*materialInstance->GetTextureParameter(&maskNameA2));
-    if (s1.target != 0 && s2.target != 0 && s3.target != 0)
+    Multithreading::SynchSafePointer<Graphics::Texture> maskV(*materialInstance->GetTextureParameter(&maskNameV));
+    Multithreading::SynchSafePointer<Graphics::Texture> maskA(*materialInstance->GetTextureParameter(&maskNameA));
+    Multithreading::SynchSafePointer<Graphics::Texture> maskA2(*materialInstance->GetTextureParameter(&maskNameA2));
+    if (maskV.target != 0 && maskA.target != 0 && maskA2.target != 0)
     {
-        s1.Get()->Lock(width, height, pitch, bitsV);
-        s2.Get()->Lock(width, height, pitch, bitsA);
-        s3.Get()->Lock(width, height, pitch, bitsA2);
+        maskV.Get()->Lock(width, height, pitch, bitsV);
+        maskA.Get()->Lock(width, height, pitch, bitsA);
+        maskA2.Get()->Lock(width, height, pitch, bitsA2);
         return true;
     }
     return false;
@@ -603,18 +574,14 @@ inline bool GraphicsStructures::ObjectNodeTerrain::LockMaskTextures(int *width, 
 // FUNCTION: 0x005B2E40
 inline bool GraphicsStructures::ObjectNodeTerrain::UnlockMaskTextures()
 {
-    Multithreading::SynchSafePointer<Graphics::Texture> p1(*materialInstance->GetTextureParameter(&maskNameV));
-    Multithreading::SynchSafePointer<Graphics::Texture> p2(*materialInstance->GetTextureParameter(&maskNameA));
-    Multithreading::SynchSafePointer<Graphics::Texture> p3(*materialInstance->GetTextureParameter(&maskNameA2));
-    if (p1.target != 0 && p2.target != 0 && p3.target != 0)
+    Multithreading::SynchSafePointer<Graphics::Texture> maskV(*materialInstance->GetTextureParameter(&maskNameV));
+    Multithreading::SynchSafePointer<Graphics::Texture> maskA(*materialInstance->GetTextureParameter(&maskNameA));
+    Multithreading::SynchSafePointer<Graphics::Texture> maskA2(*materialInstance->GetTextureParameter(&maskNameA2));
+    if (maskV.target != 0 && maskA.target != 0 && maskA2.target != 0)
     {
-        Graphics::Texture *t;
-        t = p1.Get();
-        t->Unlock();
-        t = p2.Get();
-        t->Unlock();
-        t = p3.Get();
-        t->Unlock();
+        maskV.Get()->Unlock();
+        maskA.Get()->Unlock();
+        maskA2.Get()->Unlock();
         return true;
     }
     return false;

@@ -7,130 +7,137 @@ namespace TexManager
 // FUNCTION: 0x0084C010
 bool __cdecl TGA::IsRLETrueColor(const TGAHdr *header)
 {
-    unsigned char local[12] = {0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-    if (memcmp(local, header, 12) == 0)
+    unsigned char signature[12] = {0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    if (memcmp(signature, header, sizeof(signature)) == 0)
         return true;
     return false;
+}
+
+static inline unsigned ImageSize(const TGAHdr *header, unsigned bytesPerPixel)
+{
+    unsigned height = header->height;
+    return height * header->width * bytesPerPixel;
+}
+
+static inline unsigned char *AllocatePixels(unsigned size)
+{
+    return static_cast<unsigned char *>(::operator new(size));
 }
 
 // FUNCTION: 0x0084C0F0
 void *__cdecl TGA::DecodeUncompressed(const unsigned char *pixels, const TGAHdr *header, const TGAFmt *format)
 {
-    unsigned row, col, srow, w, ht, srcBpp, dstBpp;
-    unsigned char *d;
-    const unsigned char *s;
-    unsigned size = header->width * header->height * format->dstBpp;
+    unsigned size = ImageSize(header, format->dstBpp);
     unsigned pad = format->dstBpp - format->srcBpp;
     bool flip = (header->desc & 0x20) == 0;
-    unsigned char *dst = (unsigned char *)::operator new(size);
+    unsigned char *decoded = AllocatePixels(size);
     if (pad == 0 && !flip)
     {
-        memcpy(dst, pixels, header->width * header->height * format->srcBpp);
-        return dst;
+        memcpy(decoded, pixels, ImageSize(header, format->srcBpp));
+        return decoded;
     }
-    d = dst;
-    srcBpp = format->srcBpp;
-    dstBpp = format->dstBpp;
-    w = header->width;
-    ht = header->height;
-    for (row = 0; row < ht; ++row)
+    unsigned char *output = decoded;
+    unsigned srcBpp = format->srcBpp;
+    unsigned dstBpp = format->dstBpp;
+    unsigned width = header->width;
+    unsigned height = header->height;
+    for (unsigned row = 0; row < height; ++row)
     {
-        srow = flip ? (ht - row - 1) : row;
-        s = pixels + w * srow * srcBpp;
-        for (col = 0; col < header->width; ++col)
+        unsigned sourceRow = flip ? (height - row - 1) : row;
+        const unsigned char *source = pixels + width * sourceRow * srcBpp;
+        for (unsigned col = 0; col < header->width; ++col)
         {
-            memcpy(d, s, srcBpp);
+            memcpy(output, source, srcBpp);
             if (pad > 0)
             {
-                memset(srcBpp + d, 0xff, pad);
+                memset(output + srcBpp, 0xff, pad);
             }
-            d += dstBpp;
-            s += srcBpp;
+            output += dstBpp;
+            source += srcBpp;
         }
     }
-    return dst;
+    return decoded;
 }
 
 // FUNCTION: 0x0084C220
-void *__cdecl TGA::DecodeRLE(const unsigned char *pixels, const TGAHdr *h, const TGAFmt *f)
+void *__cdecl TGA::DecodeRLE(const unsigned char *pixels, const TGAHdr *header, const TGAFmt *format)
 {
-    const unsigned char *src = pixels;
-    unsigned size = (unsigned)h->height * (unsigned)h->width * (unsigned)f->dstBpp;
-    int pad = f->dstBpp - f->srcBpp;
-    unsigned char *p = (unsigned char *)::operator new(size);
-    unsigned out = 0;
-    if (p != 0)
+    unsigned size = ImageSize(header, format->dstBpp);
+    unsigned pad = format->dstBpp - format->srcBpp;
+    unsigned char *decoded = AllocatePixels(size);
+    unsigned outOffset = 0;
+    if (decoded)
     {
-        unsigned pos = 0;
-        unsigned char *dst = (unsigned char *)::operator new(f->srcBpp);
+        unsigned inOffset = 0;
+        unsigned char *pixel = AllocatePixels(format->srcBpp);
         do
         {
-            unsigned char bVar2 = src[pos];
-            pos++;
-            if (bVar2 < 0x80)
+            // The high bit identifies a run packet. The low seven bits store the pixel count minus one.
+            unsigned char count = pixels[inOffset++];
+            if (count < 0x80)
             {
-                bVar2 = bVar2 + 1;
-                unsigned uVar3 = (unsigned)bVar2;
-                if ((unsigned)f->dstBpp * uVar3 + out > size)
+                ++count;
+                if (format->dstBpp * count + outOffset > size)
                 {
-                    operator delete(dst);
-                    operator delete(p);
+                    operator delete(pixel);
+                    operator delete(decoded);
                     return 0;
                 }
                 if (pad == 0)
                 {
-                    memcpy(p + out, src + pos, (size_t)f->srcBpp * uVar3);
-                    out = out + f->srcBpp * uVar3;
-                    pos = pos + f->srcBpp * uVar3;
+                    memcpy(decoded + outOffset, pixels + inOffset, format->srcBpp * count);
+                    outOffset += format->srcBpp * count;
+                    inOffset += format->srcBpp * count;
                 }
                 else
                 {
-                    for (unsigned short i = 0; i < (unsigned short)bVar2; ++i)
+                    for (unsigned short i = 0; i < count; ++i)
                     {
-                        memcpy(p + out, src + pos, (size_t)f->srcBpp);
-                        memset(p + f->srcBpp + out, 0xff, (size_t)pad);
-                        out = out + f->dstBpp;
-                        pos = pos + f->srcBpp;
+                        memcpy(decoded + outOffset, pixels + inOffset, format->srcBpp);
+                        memset(decoded + format->srcBpp + outOffset, 0xff, pad);
+                        outOffset += format->dstBpp;
+                        inOffset += format->srcBpp;
                     }
                 }
             }
             else
             {
-                bVar2 = bVar2 + 0x81;
-                if ((unsigned)bVar2 * (unsigned)f->dstBpp + out > size)
+                // Byte wrap clears the run flag and converts the stored length to a count.
+                count += 0x81;
+                if (count * format->dstBpp + outOffset > size)
                 {
-                    operator delete(dst);
-                    operator delete(p);
+                    operator delete(pixel);
+                    operator delete(decoded);
                     return 0;
                 }
-                memcpy(dst, src + pos, (size_t)f->srcBpp);
-                pos = pos + f->srcBpp;
-                if (f->srcBpp == 3)
+                memcpy(pixel, pixels + inOffset, format->srcBpp);
+                inOffset += format->srcBpp;
+                if (format->srcBpp == 3)
                 {
-                    for (unsigned short i = 0; i < (unsigned short)bVar2; ++i)
+                    for (unsigned short i = 0; i < count; ++i)
                     {
-                        p[out] = dst[0];
-                        p[out + 1] = dst[1];
-                        p[out + 2] = dst[2];
-                        p[out + 3] = 0xff;
-                        out = out + 4;
+                        decoded[outOffset] = pixel[0];
+                        decoded[outOffset + 1] = pixel[1];
+                        decoded[outOffset + 2] = pixel[2];
+                        decoded[outOffset + 3] = 0xff;
+                        outOffset += 4;
                     }
                 }
                 else
                 {
-                    for (unsigned short i = 0; i < (unsigned short)bVar2; ++i)
+                    for (unsigned short i = 0; i < count; ++i)
                     {
-                        p[out] = dst[0];
-                        p[out + 1] = dst[1];
-                        p[out + 2] = dst[2];
-                        p[out + 3] = dst[3];
-                        out = out + 4;
+                        decoded[outOffset] = pixel[0];
+                        decoded[outOffset + 1] = pixel[1];
+                        decoded[outOffset + 2] = pixel[2];
+                        decoded[outOffset + 3] = pixel[3];
+                        outOffset += 4;
                     }
                 }
             }
-        } while (out < size);
-        operator delete(dst);
-        return p;
+        } while (outOffset < size);
+        operator delete(pixel);
+        return decoded;
     }
     return 0;
 }
@@ -138,26 +145,16 @@ void *__cdecl TGA::DecodeRLE(const unsigned char *pixels, const TGAHdr *h, const
 // FUNCTION: 0x0084C430
 bool __cdecl TGA::Is24BitTrueColor(const TGAHdr *header)
 {
-    if (IsRLETrueColor(header) || header->imageType == 2)
-    {
-        if (header->bpp == 0x18)
-        {
-            return true;
-        }
-    }
+    if ((IsRLETrueColor(header) || header->imageType == 2) && header->bpp == 24)
+        return true;
     return false;
 }
 
 // FUNCTION: 0x0084C460
 bool __cdecl TGA::Is32BitTrueColor(const TGAHdr *header)
 {
-    if (IsRLETrueColor(header) || header->imageType == 2)
-    {
-        if (header->bpp == 0x20)
-        {
-            return true;
-        }
-    }
+    if ((IsRLETrueColor(header) || header->imageType == 2) && header->bpp == 32)
+        return true;
     return false;
 }
 
@@ -174,33 +171,32 @@ const TGAFmt *__cdecl TGA::GetFormatInfo(const TGAHdr *header)
 } // namespace TexManager
 
 // FUNCTION: 0x0084C4C0
-__declspec(noinline) bool TexManager::FillTGADataOp::Execute()
+bool TexManager::FillTGADataOp::Execute()
 {
-    const TGAHdr *header = this->header;
     const unsigned char *pixels = static_cast<const unsigned char *>(fileData) + sizeof(TGAHdr);
     void *decoded;
-    if (TexManager::TGA::IsRLETrueColor(header))
+    if (TGA::IsRLETrueColor(header))
     {
-        decoded = TexManager::TGA::DecodeRLE(pixels, header, this->format);
+        decoded = TGA::DecodeRLE(pixels, header, format);
     }
     else
     {
-        decoded = TexManager::TGA::DecodeUncompressed(pixels, header, this->format);
+        decoded = TGA::DecodeUncompressed(pixels, header, format);
     }
     if (decoded == 0)
     {
         return false;
     }
-    Graphics::LockedRect lr;
+    Graphics::LockedRect locked;
     RECT rect;
-    rect.bottom = this->header->height;
+    rect.bottom = header->height;
     rect.top = 0;
     rect.left = 0;
-    rect.right = this->header->width;
-    this->texture->LockLevel(0, &rect, &lr, 0);
-    unsigned size = (unsigned)this->header->height * (unsigned)this->header->width * (unsigned)this->format->dstBpp;
-    memcpy(lr.pBits, decoded, size);
-    this->texture->UnlockLevel(0);
+    rect.right = header->width;
+    texture->LockLevel(0, &rect, &locked, 0);
+    unsigned size = ImageSize(header, format->dstBpp);
+    memcpy(locked.pBits, decoded, size);
+    texture->UnlockLevel(0);
     operator delete(decoded);
     return true;
 }
