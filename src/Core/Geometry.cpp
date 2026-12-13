@@ -51,27 +51,22 @@ unsigned char Geometry::ComputeOutcode(const Math::Vector4f *point, const Math::
 }
 
 // FUNCTION: 0x004EAF10
-int Geometry::FootOnSegment(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c, float *outDist2)
+int Geometry::FootOnSegment(const Math::Vector4f *point, const Math::Vector4f *start, const Math::Vector4f *end,
+                            float *outDist2)
 {
-    __m128 vb = b->v;
-    __m128 cb = _mm_sub_ps(c->v, vb);
-    __m128 vab = _mm_sub_ps(a->v, vb);
-    Math::Vector4f ab(vab);
-    float len2 = LenSq2D(cb);
-    float dot = Dot3(ab, cb, ab.z);
-    float t = dot / len2;
+    const Math::Vector4f segment(_mm_sub_ps(end->v, start->v));
+    const Math::Vector4f offset(_mm_sub_ps(point->v, start->v));
+    const float lengthSquared = LenSq2D(segment.v);
+    const float dot = Dot3(offset, segment.v, offset.z);
+    const float t = dot / lengthSquared;
     Math::Vector4f projection;
-    projection.x = t * cb.m128_f32[0];
-    projection.y = t * cb.m128_f32[1];
-    projection.z = t * cb.m128_f32[2];
-    Math::Vector4f diff;
-    _mm_store_ps(&diff.x, _mm_sub_ps(projection.v, vab));
-    *outDist2 = LenSq2D(diff.v);
-    if (dot >= 0.0 && dot <= len2)
-    {
-        return 1;
-    }
-    return 0;
+    projection.x = t * segment.x;
+    projection.y = t * segment.y;
+    projection.z = t * segment.z;
+    Math::Vector4f residual;
+    _mm_store_ps(&residual.x, _mm_sub_ps(projection.v, offset.v));
+    *outDist2 = LenSq2D(residual.v);
+    return dot >= 0.0 && dot <= lengthSquared;
 }
 
 // FUNCTION: 0x004EB010
@@ -80,12 +75,8 @@ int Geometry::PointWithinRadius2D(const Math::Vector4f *a, const Math::Vector4f 
     Math::Vector4f diff;
     _mm_store_ps(&diff.x, _mm_sub_ps(a->v, b->v));
     const float dz = 0.0f;
-    float d = diff.y * diff.y + diff.x * diff.x + dz * dz;
-    if (d <= r * r)
-    {
-        return 1;
-    }
-    return 0;
+    float distanceSquared = diff.y * diff.y + diff.x * diff.x + dz * dz;
+    return distanceSquared <= r * r;
 }
 
 // FUNCTION: 0x004EB070
@@ -101,9 +92,9 @@ bool Geometry::PointInTriangle(Math::Vector4f *p, Math::Vector4f *a, Math::Vecto
         return false;
     }
     const double pointX = p->x - c->x;
-    if (!(pointX * (a->y - c->y) - (a->x - c->x) * (p->y - c->y) < 0.0f))
-        return true;
-    return false;
+    if (pointX * (a->y - c->y) - (a->x - c->x) * (p->y - c->y) < 0.0f)
+        return false;
+    return true;
 }
 
 // FUNCTION: 0x004EB100
@@ -132,28 +123,31 @@ bool Geometry::PointInPolygon2D(float *point, FixedArray<Math::Vector4f> *polygo
 }
 
 // FUNCTION: 0x004EB240
-bool Geometry::SegmentMeetsCircle(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c, float r)
+bool Geometry::SegmentMeetsCircle(const Math::Vector4f *start, const Math::Vector4f *end, const Math::Vector4f *center,
+                                  float radius)
 {
     bool result = false;
-    __m128 d1 = _mm_sub_ps(a->v, c->v);
-    __m128 d2 = _mm_sub_ps(b->v, c->v);
-    float dist2 = LenSq2D(d2);
-    const double y = d1.m128_f32[1];
-    const double x = d1.m128_f32[0];
-    float rr = r * r;
-    float zero = 0.0f;
-    float dist1 = static_cast<float>(x * x + y * y + zero * zero);
-    bool inA = dist1 < rr;
-    bool inB = dist2 < rr;
+    const Math::Vector4f startOffset(_mm_sub_ps(start->v, center->v));
+    const Math::Vector4f endOffset(_mm_sub_ps(end->v, center->v));
+    const float endDistanceSquared = LenSq2D(endOffset.v);
+    const double y = startOffset.y;
+    const double x = startOffset.x;
+    const float radiusSquared = radius * radius;
+    const float dz = 0.0f;
+    const float startDistanceSquared = static_cast<float>(x * x + y * y + dz * dz);
+    const bool startInside = startDistanceSquared < radiusSquared;
+    const bool endInside = endDistanceSquared < radiusSquared;
     // The original checks both endpoints inside, then each endpoint alone.
-    if ((inA == true && inB == true) || (inA == true && !inB) || (!inA && inB == true))
+    if ((startInside == true && endInside == true) || (startInside == true && !endInside) ||
+        (!startInside && endInside == true))
     {
         result = true;
     }
     else
     {
-        float t = 0.0f;
-        if (static_cast<unsigned char>(FootOnSegment(c, a, b, &t)) == 1 && t <= r * r)
+        float distanceSquared = 0.0f;
+        if (static_cast<unsigned char>(FootOnSegment(center, start, end, &distanceSquared)) == 1 &&
+            distanceSquared <= radius * radius)
         {
             result = true;
         }
@@ -167,12 +161,8 @@ int Geometry::WithinRadius2D(const Math::Vector4f *a, float ra, const Math::Vect
     Math::Vector4f diff;
     _mm_store_ps(&diff.x, _mm_sub_ps(a->v, b->v));
     const float dz = 0.0f;
-    float d = diff.y * diff.y + diff.x * diff.x + dz * dz;
-    if (d <= (ra + rb) * (ra + rb))
-    {
-        return 1;
-    }
-    return 0;
+    float distanceSquared = diff.y * diff.y + diff.x * diff.x + dz * dz;
+    return distanceSquared <= (ra + rb) * (ra + rb);
 }
 
 static inline void ScaleDirection(Math::Vector4f &result, const Math::Vector4f *direction, float reach)
