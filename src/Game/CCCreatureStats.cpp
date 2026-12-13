@@ -537,19 +537,17 @@ int CCCreatureStats::CountAbilities(unsigned int type, int guiType)
 // FUNCTION: 0x0071A450
 void CCCreatureStats::QueueAbilityAcquiredEvent(int ability, int a2, int a3)
 {
-    CScriptEvent *ev = 0;
-    int type = GetAbilityType(ability, 0);
-    if (type == 4)
+    if (GetAbilityType(ability, 0) == 4)
     {
         unsigned int obj = creature->CGameObject_data.Get();
-        ev = new CScriptEvent();
+        CScriptEvent *ev = new CScriptEvent();
         ev->type = 0x49;
         ev->creator = obj;
         ev->SetObject(0, obj);
         creature->SetItemObjectForAbility(ev, ability, a3, 1);
         ev->SetInteger(0, a2);
         ev->SetInteger(1, ability);
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)obj, (int)obj, 10, ev);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, obj, obj, 10, ev);
     }
 }
 
@@ -671,8 +669,7 @@ int CCCreatureStats::GetClass()
 // FUNCTION: 0x0071B070
 void CCCreatureStats::SetClass(int classId)
 {
-    float value;
-    value = (float)classId;
+    float value = classId;
     StorePropBase(properties, 0x1b, value);
     SetClassName(classId);
     SetClassHasMana(classId);
@@ -1028,7 +1025,7 @@ bool CCCreatureStats::IsAbilityAvailable(unsigned int ability)
         bool abilityOk = rec->prereqAbilityId.Get() == 0 || HasAbility(rec->prereqAbilityId.Get(), 0);
         bool attributeOk =
             rec->prereqAttributeId.Get() == 0 ||
-            (double)creature->GetAttributeBase(rec->prereqAttributeId.Get()) >= (double)rec->prereqAttributeValue.Get();
+            (double)creature->GetAttributeBase(rec->prereqAttributeId.Get()) >= rec->prereqAttributeValue.Get();
         bool rankOk = true;
         if (GetAbilityType(ability, 0) == 1)
         {
@@ -1478,8 +1475,8 @@ int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, const ECBase:
     }
     float cost = 0.0f;
     g_rules->GetFloat(1, ability, 0xf03d763e, &cost);
-    float modifier = InlineGetModifier(properties, 41);
-    float factor = (float)((double)modifier * 0.009999999776482582 + 1.0);
+    double modifier = InlineGetModifier(properties, 41);
+    float factor = modifier * 0.01f + 1.0;
     cost = factor * cost;
     float current = InlineGetCurrent(properties, 8);
     if (current < cost)
@@ -2111,11 +2108,10 @@ CCCreatureStats::CCCreatureStats(CCCreature *c)
 // FUNCTION: 0x0071EAC0
 void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int itemId)
 {
-    unsigned int ab = ability;
-    int abilityType = GetAbilityType(ab, 0);
+    int abilityType = GetAbilityType(ability, 0);
     if (abilityType != 0)
     {
-        bool had = HasAbility(ab, abilityType);
+        bool had = HasAbility(ability, abilityType);
         if (had)
         {
             if (abilityType != 4)
@@ -2125,7 +2121,7 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
         }
         else
         {
-            int vecType = GetAbilityType(ab, abilityType);
+            int vecType = GetAbilityType(ability, abilityType);
             ECBase::ECDynArray<unsigned int> *vec = GetAbilityList(vecType);
             vec->FindOrAppend(ability);
             CCCreature *cr = creature;
@@ -2134,32 +2130,31 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
             {
                 creature->GetParty()->UpdateSurvival();
             }
-            int local4c = 0;
-            g_rules->GetInt(1, ab, 0xde32796d, &local4c);
-            ECBase::ECString local48;
-            g_rules->GetString(0x6f, local4c, 0x70f463fa, &local48);
-            if (!animationTrees.Contains(local48))
+            int guiType = 0;
+            g_rules->GetInt(1, ability, 0xde32796d, &guiType);
+            ECBase::ECString animationTree;
+            g_rules->GetString(0x6f, guiType, 0x70f463fa, &animationTree);
+            if (!animationTrees.Contains(animationTree))
             {
-                creature->ApplyAnimationTree(0, &local48, false);
+                creature->ApplyAnimationTree(0, &animationTree, false);
             }
-            int *piVar = &animationTrees[local48];
-            *piVar = *piVar + 1;
+            ++animationTrees[animationTree];
         }
-        ECBase::ECString local2c;
+        ECBase::ECString itemTag;
         CCItem *item = g_clientExoApp->GetItemById(itemId);
         if (item != 0)
         {
-            local2c = item->tagText;
+            itemTag = item->tagText;
         }
-        CooldownEntry *cooldown = Cooldowns()->FindOrCreate(ab, &local2c);
+        CooldownEntry *cooldown = Cooldowns()->FindOrCreate(ability, &itemTag);
         if (creatureAbilities != 0)
         {
-            creatureAbilities->AddOrUpdateInstance(ab, abilityType, itemId, cooldown);
+            creatureAbilities->AddOrUpdateInstance(ability, abilityType, itemId, cooldown);
         }
         if (!had && creature->loading == 0)
         {
-            ApplyPassive(ab, appliedStyleCondition, true);
-            QueueAbilityAcquiredEvent(ab, 1, itemId);
+            ApplyPassive(ability, appliedStyleCondition, true);
+            QueueAbilityAcquiredEvent(ability, 1, itemId);
         }
     }
 }
@@ -2282,17 +2277,17 @@ void CCCreatureStats::RemoveAbility(unsigned int ability, int type, ECBase::ECSt
                 {
                     creature->GetParty()->UpdateSurvival();
                 }
-                int local4c = 0;
-                g_rules->GetInt(1, ab, 0xde32796d, &local4c);
-                ECBase::ECString t;
-                g_rules->GetString(0x6f, local4c, 0x70f463fa, &t);
-                if (animationTrees.Contains(t))
+                int guiType = 0;
+                g_rules->GetInt(1, ab, 0xde32796d, &guiType);
+                ECBase::ECString animationTree;
+                g_rules->GetString(0x6f, guiType, 0x70f463fa, &animationTree);
+                if (animationTrees.Contains(animationTree))
                 {
-                    animationTrees[t] -= 1;
-                    if (animationTrees[t] == 0)
+                    animationTrees[animationTree] -= 1;
+                    if (animationTrees[animationTree] == 0)
                     {
-                        creature->ApplyAnimationTree(2, &t, false);
-                        animationTrees.erase(t);
+                        creature->ApplyAnimationTree(2, &animationTree, false);
+                        animationTrees.erase(animationTree);
                     }
                 }
                 CreatureAbilities *ca = creatureAbilities;
