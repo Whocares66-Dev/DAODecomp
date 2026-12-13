@@ -2,8 +2,6 @@
 #include "gfx/GFxDate.h"
 #include <sys/timeb.h>
 
-extern const char g_gasDateClassName[];
-
 #ifndef GFC_NO_FXPLAYER_AS_DATE
 static const SInt MsPerSecond = 1000;
 static const SInt MsPerMinute = 60 * MsPerSecond;
@@ -112,19 +110,37 @@ void GASDate::SetDate(SInt64 utcMs)
     UpdateLocal();
 }
 
+static inline SInt MonthEnd(UByte leap, SInt month)
+{
+    return g_gasDateDaysPerMonth[leap][month];
+}
+
+static inline bool GetDateReceiver(const GASFnCall &fn, GASDate *&date)
+{
+    if (!fn.CheckThisPtr(GASObjectInterface::Object_Date))
+    {
+        fn.ThisPtrError("Date", NULL, 0);
+        return false;
+    }
+    date = static_cast<GASDate *>(fn.ThisPtr);
+    return true;
+}
+
 // FUNCTION: 0x009C0F50
 void GASDateProto::getTimezoneOffset(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber(self->LocalOffset / -MsPerMinute);
 }
 
 // FUNCTION: 0x009C0FD0
 void GASDateProto::getMonth(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     int year = self->LYear;
     int month = 0;
     int yearMod4 = year % 4;
@@ -132,7 +148,7 @@ void GASDateProto::getMonth(const GASFnCall &fn)
     for (; month < 12; ++month)
     {
         int isLeap = yearMod4 == 0 && (year % 100 != 0 || year % 400 == 0);
-        if (dayOfYear < g_gasDateDaysPerMonth[static_cast<UByte>(isLeap)][month])
+        if (dayOfYear < MonthEnd(isLeap, month))
         {
             fn.Result->SetNumber(month);
             return;
@@ -144,12 +160,13 @@ void GASDateProto::getMonth(const GASFnCall &fn)
 // FUNCTION: 0x009C10D0
 void GASDateProto::getDate(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     int year = self->LYear;
     UByte leap = GASDate::IsLeapYear(year);
     int dayOfYear = self->LJDate;
-    if (dayOfYear < g_gasDateDaysPerMonth[leap][0])
+    if (dayOfYear < MonthEnd(leap, 0))
     {
         GASNumber dayOfMonth = dayOfYear + 1;
         fn.Result->SetNumber(dayOfMonth);
@@ -160,9 +177,10 @@ void GASDateProto::getDate(const GASFnCall &fn)
     for (; month < 12; ++month)
     {
         int isLeap = yearMod4 == 0 && (year % 100 != 0 || year % 400 == 0);
-        if (dayOfYear < g_gasDateDaysPerMonth[static_cast<UByte>(isLeap)][month])
+        if (dayOfYear < MonthEnd(isLeap, month))
         {
-            fn.Result->SetNumber(dayOfYear - g_gasDateDaysPerMonth[leap][month - 1] + 1);
+            GASNumber dayOfMonth = dayOfYear - MonthEnd(leap, month - 1) + 1;
+            fn.Result->SetNumber(dayOfMonth);
             return;
         }
     }
@@ -172,8 +190,9 @@ void GASDateProto::getDate(const GASFnCall &fn)
 // FUNCTION: 0x009C1220
 void GASDateProto::getDay(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     // January 1, 1970 was Thursday (day 4 counting from Sunday).
     int days = static_cast<int>(self->LDate / MsPerDay);
     GASNumber weekday = (days + 4) % 7;
@@ -183,67 +202,81 @@ void GASDateProto::getDay(const GASFnCall &fn)
 // FUNCTION: 0x009C12B0
 void GASDateProto::DateGetTime(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber(static_cast<GASNumber>(self->Date));
 }
 
 // FUNCTION: 0x009C1310
 void GASDateProto::getHours(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber(self->LTime / MsPerHour);
 }
 
 // FUNCTION: 0x009C1390
 void GASDateProto::getMinutes(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber((self->LTime % MsPerHour) / MsPerMinute);
 }
 
 // FUNCTION: 0x009C1410
 void GASDateProto::getSeconds(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber((self->LTime % MsPerMinute) / MsPerSecond);
 }
 
 // FUNCTION: 0x009C1490
 void GASDateProto::getMilliseconds(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber(self->LTime % MsPerSecond);
 }
 
 // FUNCTION: 0x009C1500
 void GASDateProto::getYear(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber(self->LYear - 1900);
 }
 
 // FUNCTION: 0x009C1570
 void GASDateProto::getFullYear(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber(self->LYear);
+}
+
+// Date fields truncate ToNumber directly, without the wraparound of ToInt32.
+static inline SInt DateArgument(const GASFnCall &fn, int index)
+{
+    return static_cast<SInt>(fn.Arg(index).ToNumber(fn.Env));
 }
 
 // FUNCTION: 0x009C15D0
 void GASDateProto::DateSetYear(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int year = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int year = DateArgument(fn, 0);
         if (year >= 0 && year <= 99)
             year += 1900;
         if (self->LJDate >= 60)
@@ -261,11 +294,12 @@ void GASDateProto::DateSetYear(const GASFnCall &fn)
 // FUNCTION: 0x009C16A0
 void GASDateProto::setFullYear(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int year = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int year = DateArgument(fn, 0);
         if (self->LJDate >= 60)
         {
             self->LJDate -= GASDate::IsLeapYear(self->LYear);
@@ -281,18 +315,19 @@ void GASDateProto::setFullYear(const GASFnCall &fn)
 // FUNCTION: 0x009C1760
 void GASDateProto::setMonth(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int month = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int month = DateArgument(fn, 0);
         getDate(fn);
         int day = static_cast<int>(fn.Result->ToNumber(fn.Env));
         int previousDay = self->LJDate;
         int start = 0;
         if (month > 0)
-            start = g_gasDateDaysPerMonth[GASDate::IsLeapYear(self->LYear)][month - 1];
-        int length = g_gasDateDaysPerMonth[GASDate::IsLeapYear(self->LYear)][month] - start;
+            start = MonthEnd(GASDate::IsLeapYear(self->LYear), month - 1);
+        int length = MonthEnd(GASDate::IsLeapYear(self->LYear), month) - start;
         if (day > length)
             day = length;
         self->LJDate = day + start - 1;
@@ -304,11 +339,12 @@ void GASDateProto::setMonth(const GASFnCall &fn)
 // FUNCTION: 0x009C1870
 void GASDateProto::setDate(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int dayOfMonth = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int dayOfMonth = DateArgument(fn, 0);
         int year = self->LYear;
         int month = 0;
         int yearMod4 = year % 4;
@@ -316,9 +352,9 @@ void GASDateProto::setDate(const GASFnCall &fn)
         for (; month < 12; ++month)
         {
             int isLeap = yearMod4 == 0 && (year % 100 != 0 || year % 400 == 0);
-            if (dayOfYear < g_gasDateDaysPerMonth[static_cast<UByte>(isLeap)][month])
+            if (dayOfYear < MonthEnd(isLeap, month))
             {
-                int start = month != 0 ? g_gasDateDaysPerMonth[GASDate::IsLeapYear(year)][month - 1] : 0;
+                int start = month != 0 ? MonthEnd(GASDate::IsLeapYear(year), month - 1) : 0;
                 int dayDelta = start - dayOfYear + dayOfMonth - 1;
                 self->LJDate += dayDelta;
                 self->LDate += dayDelta * SInt64(MsPerDay);
@@ -332,8 +368,9 @@ void GASDateProto::setDate(const GASFnCall &fn)
 // FUNCTION: 0x009C19A0
 void GASDateProto::DateSetTime(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, g_gasDateClassName);
-    GASDate *date = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *date;
+    if (!GetDateReceiver(fn, date))
+        return;
     if (fn.NArgs >= 1)
         date->SetDate(SInt64(fn.Arg(0).ToNumber(fn.Env)));
 }
@@ -341,11 +378,12 @@ void GASDateProto::DateSetTime(const GASFnCall &fn)
 // FUNCTION: 0x009C1A00
 void GASDateProto::setHours(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int value = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int value = DateArgument(fn, 0);
         int delta = (value - self->LTime / MsPerHour) * MsPerHour;
         self->LDate += delta;
         self->LTime += delta;
@@ -356,11 +394,12 @@ void GASDateProto::setHours(const GASFnCall &fn)
 // FUNCTION: 0x009C1A90
 void GASDateProto::setMinutes(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int value = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int value = DateArgument(fn, 0);
         int delta = (value - (self->LTime % MsPerHour) / MsPerMinute) * MsPerMinute;
         self->LDate += delta;
         self->LTime += delta;
@@ -371,11 +410,12 @@ void GASDateProto::setMinutes(const GASFnCall &fn)
 // FUNCTION: 0x009C1B30
 void GASDateProto::setSeconds(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int value = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int value = DateArgument(fn, 0);
         int delta = (value - (self->LTime % MsPerMinute) / MsPerSecond) * MsPerSecond;
         self->LDate += delta;
         self->LTime += delta;
@@ -386,11 +426,12 @@ void GASDateProto::setSeconds(const GASFnCall &fn)
 // FUNCTION: 0x009C1BD0
 void GASDateProto::setMilliseconds(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int value = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int value = DateArgument(fn, 0);
         int delta = value - self->LTime % MsPerSecond;
         self->LDate += delta;
         self->LTime += delta;
@@ -401,8 +442,9 @@ void GASDateProto::setMilliseconds(const GASFnCall &fn)
 // FUNCTION: 0x009C1C50
 void GASDateProto::getUTCMonth(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     int year = self->Year;
     int month = 0;
     int yearMod4 = year % 4;
@@ -410,7 +452,7 @@ void GASDateProto::getUTCMonth(const GASFnCall &fn)
     for (; month < 12; ++month)
     {
         int isLeap = yearMod4 == 0 && (year % 100 != 0 || year % 400 == 0);
-        if (dayOfYear < g_gasDateDaysPerMonth[static_cast<UByte>(isLeap)][month])
+        if (dayOfYear < MonthEnd(isLeap, month))
         {
             fn.Result->SetNumber(month);
             return;
@@ -422,12 +464,13 @@ void GASDateProto::getUTCMonth(const GASFnCall &fn)
 // FUNCTION: 0x009C1D50
 void GASDateProto::getUTCDate(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     int year = self->Year;
     UByte leap = GASDate::IsLeapYear(year);
     int dayOfYear = self->JDate;
-    if (dayOfYear < g_gasDateDaysPerMonth[leap][0])
+    if (dayOfYear < MonthEnd(leap, 0))
     {
         GASNumber dayOfMonth = dayOfYear + 1;
         fn.Result->SetNumber(dayOfMonth);
@@ -438,9 +481,10 @@ void GASDateProto::getUTCDate(const GASFnCall &fn)
     for (; month < 12; ++month)
     {
         int isLeap = yearMod4 == 0 && (year % 100 != 0 || year % 400 == 0);
-        if (dayOfYear < g_gasDateDaysPerMonth[static_cast<UByte>(isLeap)][month])
+        if (dayOfYear < MonthEnd(isLeap, month))
         {
-            fn.Result->SetNumber(dayOfYear - g_gasDateDaysPerMonth[leap][month - 1] + 1);
+            GASNumber dayOfMonth = dayOfYear - MonthEnd(leap, month - 1) + 1;
+            fn.Result->SetNumber(dayOfMonth);
             return;
         }
     }
@@ -450,67 +494,75 @@ void GASDateProto::getUTCDate(const GASFnCall &fn)
 // FUNCTION: 0x009C1EA0
 void GASDateProto::getUTCDay(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber((static_cast<int>(self->Date / MsPerDay) + 4) % 7);
 }
 
 // FUNCTION: 0x009C1F30
 void GASDateProto::getUTCHours(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber(self->Time / MsPerHour);
 }
 
 // FUNCTION: 0x009C1FB0
 void GASDateProto::getUTCMinutes(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber((self->Time % MsPerHour) / MsPerMinute);
 }
 
 // FUNCTION: 0x009C2030
 void GASDateProto::getUTCSeconds(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber((self->Time % MsPerMinute) / MsPerSecond);
 }
 
 // FUNCTION: 0x009C20B0
 void GASDateProto::getUTCMilliseconds(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber(self->Time % MsPerSecond);
 }
 
 // FUNCTION: 0x009C2120
 void GASDateProto::getUTCYear(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber(self->Year - 1900);
 }
 
 // FUNCTION: 0x009C2190
 void GASDateProto::getUTCFullYear(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     fn.Result->SetNumber(self->Year);
 }
 
 // FUNCTION: 0x009C21F0
 void GASDateProto::setUTCYear(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int year = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int year = DateArgument(fn, 0);
         if (year >= 0 && year <= 99)
             year += 1900;
         if (self->JDate >= 60)
@@ -528,11 +580,12 @@ void GASDateProto::setUTCYear(const GASFnCall &fn)
 // FUNCTION: 0x009C22C0
 void GASDateProto::setUTCFullYear(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int year = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int year = DateArgument(fn, 0);
         if (self->JDate >= 60)
         {
             self->JDate -= GASDate::IsLeapYear(self->Year);
@@ -548,11 +601,12 @@ void GASDateProto::setUTCFullYear(const GASFnCall &fn)
 // FUNCTION: 0x009C2380
 void GASDateProto::setUTCMonth(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int newMonth = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int newMonth = DateArgument(fn, 0);
         int year = self->Year;
         int currentMonth = 0;
         int yearMod4 = year % 4;
@@ -560,10 +614,10 @@ void GASDateProto::setUTCMonth(const GASFnCall &fn)
         for (; currentMonth < 12; ++currentMonth)
         {
             int isLeap = yearMod4 == 0 && (year % 100 != 0 || year % 400 == 0);
-            if (dayOfYear < g_gasDateDaysPerMonth[static_cast<UByte>(isLeap)][currentMonth])
+            if (dayOfYear < MonthEnd(isLeap, currentMonth))
             {
                 UByte leap = GASDate::IsLeapYear(year);
-                int dayDelta = g_gasDateDaysPerMonth[leap][newMonth] - g_gasDateDaysPerMonth[leap][currentMonth];
+                int dayDelta = MonthEnd(leap, newMonth) - MonthEnd(leap, currentMonth);
                 self->JDate += dayDelta;
                 self->Date += dayDelta * SInt64(MsPerDay);
                 self->UpdateLocal();
@@ -576,11 +630,12 @@ void GASDateProto::setUTCMonth(const GASFnCall &fn)
 // FUNCTION: 0x009C24B0
 void GASDateProto::setUTCDate(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int dayOfMonth = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int dayOfMonth = DateArgument(fn, 0);
         int year = self->Year;
         int month = 0;
         int yearMod4 = year % 4;
@@ -588,9 +643,9 @@ void GASDateProto::setUTCDate(const GASFnCall &fn)
         for (; month < 12; ++month)
         {
             int isLeap = yearMod4 == 0 && (year % 100 != 0 || year % 400 == 0);
-            if (dayOfYear < g_gasDateDaysPerMonth[static_cast<UByte>(isLeap)][month])
+            if (dayOfYear < MonthEnd(isLeap, month))
             {
-                int start = month ? g_gasDateDaysPerMonth[GASDate::IsLeapYear(year)][month - 1] : 0;
+                int start = month ? MonthEnd(GASDate::IsLeapYear(year), month - 1) : 0;
                 int dayDelta = start - dayOfYear + dayOfMonth - 1;
                 self->JDate += dayDelta;
                 self->Date += dayDelta * SInt64(MsPerDay);
@@ -604,11 +659,12 @@ void GASDateProto::setUTCDate(const GASFnCall &fn)
 // FUNCTION: 0x009C25E0
 void GASDateProto::setUTCHours(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int value = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int value = DateArgument(fn, 0);
         int delta = (value - self->Time / MsPerHour) * MsPerHour;
         self->Date += delta;
         self->Time += delta;
@@ -619,11 +675,12 @@ void GASDateProto::setUTCHours(const GASFnCall &fn)
 // FUNCTION: 0x009C2670
 void GASDateProto::setUTCMinutes(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int value = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int value = DateArgument(fn, 0);
         int delta = (value - (self->Time % MsPerHour) / MsPerMinute) * MsPerMinute;
         self->Date += delta;
         self->Time += delta;
@@ -634,11 +691,12 @@ void GASDateProto::setUTCMinutes(const GASFnCall &fn)
 // FUNCTION: 0x009C2710
 void GASDateProto::setUTCSeconds(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int value = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int value = DateArgument(fn, 0);
         int delta = (value - (self->Time % MsPerMinute) / MsPerSecond) * MsPerSecond;
         self->Date += delta;
         self->Time += delta;
@@ -649,11 +707,12 @@ void GASDateProto::setUTCSeconds(const GASFnCall &fn)
 // FUNCTION: 0x009C27B0
 void GASDateProto::setUTCMilliseconds(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     if (fn.NArgs >= 1)
     {
-        int value = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+        int value = DateArgument(fn, 0);
         int delta = value - self->Time % MsPerSecond;
         self->Date += delta;
         self->Time += delta;
@@ -665,8 +724,9 @@ void GASDateProto::setUTCMilliseconds(const GASFnCall &fn)
 void GASDateProto::toString(const GASFnCall &fn)
 {
     char buffer[128];
-    CHECK_THIS_PTR(fn, Date, "Date");
-    GASDate *self = static_cast<GASDate *>(fn.ThisPtr);
+    GASDate *self;
+    if (!GetDateReceiver(fn, self))
+        return;
     int year = self->LYear;
     int month = 0;
     int foundMonth = 0;
@@ -676,10 +736,10 @@ void GASDateProto::toString(const GASFnCall &fn)
     {
         int dayOfYear = self->LJDate;
         int isLeap = yearMod4 == 0 && (year % 100 != 0 || year % 400 == 0);
-        if (dayOfYear < g_gasDateDaysPerMonth[static_cast<UByte>(isLeap)][month])
+        if (dayOfYear < MonthEnd(isLeap, month))
         {
             foundMonth = month;
-            int previous = month ? g_gasDateDaysPerMonth[GASDate::IsLeapYear(year)][month - 1] : 0;
+            int previous = month ? MonthEnd(GASDate::IsLeapYear(year), month - 1) : 0;
             dayOfMonth = dayOfYear - previous + 1;
             break;
         }
@@ -693,8 +753,6 @@ void GASDateProto::toString(const GASFnCall &fn)
     GASString text = fn.Env->CreateString(buffer);
     fn.Result->SetString(text);
 }
-
-const char g_gasDateClassName[] = "Date";
 
 const GASNameFunction g_gasDateFunctionTable[] = {{"getDate", &GASDateProto::getDate},
                                                   {"getDay", &GASDateProto::getDay},
@@ -742,15 +800,15 @@ void GASDateCtorFunction::DateUTC(const GASFnCall &fnArg)
 {
     if (fnArg.NArgs >= 2)
     {
-        SInt inputYear = static_cast<SInt>(fnArg.Arg(0).ToNumber(fnArg.Env));
+        SInt inputYear = DateArgument(fnArg, 0);
         SInt year = (inputYear <= 99 && inputYear >= 0) ? inputYear + 1900 : inputYear;
         GASNumber dayCount = GASDate::DaysFromYear(year);
         GASNumber msCount = 0;
-        SInt month = static_cast<SInt>(fnArg.Arg(1).ToNumber(fnArg.Env));
+        SInt month = DateArgument(fnArg, 1);
         if (month != 0)
-            dayCount = g_gasDateDaysPerMonth[GASDate::IsLeapYear(year)][month - 1] + dayCount;
+            dayCount = MonthEnd(GASDate::IsLeapYear(year), month - 1) + dayCount;
         if (fnArg.NArgs >= 3)
-            dayCount = dayCount + (static_cast<SInt>(fnArg.Arg(2).ToNumber(fnArg.Env)) - 1);
+            dayCount += DateArgument(fnArg, 2) - 1;
         if (fnArg.NArgs >= 4)
             msCount = fnArg.Arg(3).ToNumber(fnArg.Env) * MsPerHour + msCount;
         if (fnArg.NArgs >= 5)
@@ -788,29 +846,33 @@ void GASDateCtorFunction::GlobalCtor(const GASFnCall &fnArg)
     if (fnArg.ThisPtr && fnArg.ThisPtr->GetObjectType() == GASObjectInterface::Object_Date)
         dateObj = static_cast<GASDate *>(fnArg.ThisPtr);
     else
-        dateObj = *new GASDate(fnArg.Env);
+    {
+        GASDate *date = new GASDate(fnArg.Env);
+        // The empty GPtr takes ownership of the initial reference.
+        dateObj.GetRawRef() = date;
+    }
 
     if (fnArg.NArgs == 1)
         dateObj->SetDate(static_cast<SInt64>(fnArg.Arg(0).ToNumber(fnArg.Env)));
     else if (fnArg.NArgs >= 2)
     {
-        SInt inputYear = static_cast<SInt>(fnArg.Arg(0).ToNumber(fnArg.Env));
+        SInt inputYear = DateArgument(fnArg, 0);
         SInt year = (inputYear <= 99 && inputYear >= 0) ? inputYear + 1900 : inputYear;
         SInt32 dayCount = GASDate::DaysFromYear(year);
         SInt32 msCount = 0;
-        SInt month = static_cast<SInt>(fnArg.Arg(1).ToNumber(fnArg.Env));
+        SInt month = DateArgument(fnArg, 1);
         if (month != 0)
-            dayCount += g_gasDateDaysPerMonth[GASDate::IsLeapYear(year)][month - 1];
+            dayCount += MonthEnd(GASDate::IsLeapYear(year), month - 1);
         if (fnArg.NArgs >= 3)
-            dayCount += static_cast<SInt>(fnArg.Arg(2).ToNumber(fnArg.Env)) - 1;
+            dayCount += DateArgument(fnArg, 2) - 1;
         if (fnArg.NArgs >= 4)
-            msCount = static_cast<SInt>(fnArg.Arg(3).ToNumber(fnArg.Env)) * MsPerHour;
+            msCount = DateArgument(fnArg, 3) * MsPerHour;
         if (fnArg.NArgs >= 5)
-            msCount += static_cast<SInt>(fnArg.Arg(4).ToNumber(fnArg.Env)) * MsPerMinute;
+            msCount += DateArgument(fnArg, 4) * MsPerMinute;
         if (fnArg.NArgs >= 6)
-            msCount += static_cast<SInt>(fnArg.Arg(5).ToNumber(fnArg.Env)) * MsPerSecond;
+            msCount += DateArgument(fnArg, 5) * MsPerSecond;
         if (fnArg.NArgs >= 7)
-            msCount += static_cast<SInt>(fnArg.Arg(6).ToNumber(fnArg.Env));
+            msCount += DateArgument(fnArg, 6);
 
         dateObj->LJDate = dayCount - GASDate::DaysFromYear(year);
         dateObj->LYear = year;
@@ -883,7 +945,7 @@ GASFunctionRef GASDateCtorFunction::Register(GASGlobalContext *gc)
 {
     GASStringContext sc(gc, 8);
     GASFunctionRef ctor(*new GASDateCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASDateProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASDateProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor), GPtr<GASObject>::Adopt);
     gc->SetPrototype(GASBuiltin_Date, proto);
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Date), GASValue(ctor));
     return ctor;
