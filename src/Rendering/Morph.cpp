@@ -73,7 +73,7 @@ struct Float4ArrayView : VectorParameterArray
             _invalid_parameter_noinfo();
         return *reinterpret_cast<const Math::VectorUA4f *>(reinterpret_cast<const char *>(this->_Myfirst) + byteOffset);
     }
-    __forceinline const Math::VectorUA4f &AtByteOffset(unsigned int index, unsigned int byteOffset) const
+    const Math::VectorUA4f &AtByteOffset(unsigned int index, unsigned int byteOffset) const
     {
         if (index < InlineSize())
             return CheckedAtOffset(index, byteOffset);
@@ -88,13 +88,13 @@ static __forceinline WideStringStream *WriteMorphXmlText(WideStringStream *s, co
     return s;
 }
 
-static __forceinline void WriteMorphXmlFloat(WideStringStream *s, float v)
+static inline void WriteMorphXmlFloat(WideStringStream *s, float v)
 {
     s->stream.clear();
     s->stream << v;
 }
 
-static __forceinline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s, const float &v)
+static inline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s, const float &v)
 {
     WriteMorphXmlFloat(s, v);
     return s;
@@ -102,7 +102,7 @@ static __forceinline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s
 
 namespace Gff4
 {
-static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
+static inline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
 {
     int idx = templates.IndexOf(sorted);
     if (idx == -1)
@@ -126,7 +126,7 @@ typedef ECBase::ECHashMap<ECBase::ECString, VectorParameterArray> ParameterMap;
 typedef ECBase::ECHashMap<ECBase::ECString, ParameterMap> NodeParameters;
 
 template <class M>
-static __forceinline typename M::Base::mapped_type *FindParameter(M &parameters, const ECBase::ECString &key)
+static inline typename M::Base::mapped_type *FindParameter(M &parameters, const ECBase::ECString &key)
 {
     if (!parameters.empty())
     {
@@ -616,31 +616,31 @@ void Gff4::FlatListRef::SetStringElement(unsigned int i, const wchar_t *text)
 
 namespace Gff4
 {
-static __forceinline Field *FindFieldInView(FlatRef &ref, unsigned id)
+static inline Field *FindFieldInView(FlatRef &ref, unsigned id)
 {
     TemplateView view;
     return ref.GetTemplateView(&view)->FindFieldById(id);
 }
 
-static __forceinline unsigned AllocateList(FlatRef &ref, const unsigned &index, unsigned count)
+static inline unsigned AllocateList(FlatRef &ref, const unsigned &index, unsigned count)
 {
     FlatFile *file = ref.file;
     return file->AllocStructArray(index, count, 0);
 }
 
-static __forceinline FlatListRef *GetList(FlatRef &ref, FlatListRef &out, unsigned offset)
+static inline FlatListRef *GetList(FlatRef &ref, FlatListRef &out, unsigned offset)
 {
     FlatFile *file = ref.file;
     return file->GetOffsetFirstRefAt(&out, offset);
 }
 
-static __forceinline void SetStringOffset(FlatRef &ref, Field *field, const wchar_t *value)
+static inline void SetStringOffset(FlatRef &ref, Field *field, const wchar_t *value)
 {
     if (field)
         ref.SetOffsetField(field, ref.file->AddString(&value));
 }
 
-static __forceinline void StringField(FlatRef &ref, unsigned id, const ECBase::ECString &text)
+static inline void StringField(FlatRef &ref, unsigned id, const ECBase::ECString &text)
 {
     TemplateView view;
     Field *field = ref.GetTemplateView(&view)->FindFieldById(id);
@@ -651,19 +651,18 @@ static __forceinline void StringField(FlatRef &ref, unsigned id, const ECBase::E
 
 namespace GraphicsStructures
 {
-static __forceinline void AddVectorParameter(ECBase::ECDynArray<ECBase::ECString> &names,
-                                             ECBase::ECDynArray<VectorParameterArray *> &arrays,
-                                             const ECBase::ECString &name, VectorParameterArray *values,
-                                             const Math::VectorUA4f &value)
+static inline void AddVectorParameter(ECBase::ECDynArray<ECBase::ECString> &names,
+                                      ECBase::ECDynArray<VectorParameterArray *> &arrays, const ECBase::ECString &name,
+                                      VectorParameterArray *values, const Math::VectorUA4f &value)
 {
     values->push_back(value);
     names.push_back(name);
     arrays.push_back(values);
 }
 
-static __forceinline bool AddArrayParameter(ECBase::ECDynArray<ECBase::ECString> &names,
-                                            ECBase::ECDynArray<VectorParameterArray *> &arrays,
-                                            const ECBase::ECString &name, VectorParameterArray *values)
+static inline bool AddArrayParameter(ECBase::ECDynArray<ECBase::ECString> &names,
+                                     ECBase::ECDynArray<VectorParameterArray *> &arrays, const ECBase::ECString &name,
+                                     VectorParameterArray *values)
 {
     if (!values)
         return false;
@@ -997,13 +996,13 @@ static __forceinline unsigned int AllocStringList(Gff4::FlatFile *file, unsigned
     return offset;
 }
 
-static __forceinline void SetListField(Gff4::FlatRef &root, unsigned int id, unsigned int offset)
+static inline void SetListField(Gff4::FlatRef &root, unsigned int id, unsigned int offset)
 {
     Gff4::TemplateView view;
     root.SetOffsetField(root.GetTemplateView(&view)->FindFieldById(id), offset);
 }
 
-static __forceinline int AddListString(Gff4::FlatFile *file, const wchar_t *text)
+static inline int AddListString(Gff4::FlatFile *file, const wchar_t *text)
 {
     return file->AddString(&text);
 }
