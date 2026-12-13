@@ -25,7 +25,8 @@ class TxnPacket
 
     TxnPacket();                       // 0x00424420
     TxnPacket(char *buffer, int size); // 0x00424460
-    __forceinline explicit TxnPacket(const TxnPacket &rhs) : value(rhs.value)
+    // Copy the message metadata and start with an empty payload.
+    explicit TxnPacket(const TxnPacket &rhs) : value(rhs.value)
     {
         requiredState = rhs.requiredState;
         encrypted = rhs.encrypted;
@@ -41,20 +42,20 @@ class TxnPacket
         chunkCount = 0;
         ownsChunks = false;
     }
-    ~TxnPacket();                                              // 0x004244C0
-    TxnPacket &operator=(const TxnPacket &other);              // 0x0041F8D0
-    bool HasError() const;                                     // 0x0041FCE0
-    int GetStatus() const;                                     // 0x009601A0
-    void Reset();                                              // 0x0041F960
-    unsigned FUN_0041F9C0(unsigned offset, unsigned size);     // 0x0041F9C0
-    void FUN_0041FA20(size_t size);                            // 0x0041FA20
-    void FUN_0041FA90(unsigned size);                          // 0x0041FA90
-    void FUN_0041FB30();                                       // 0x0041FB30
-    char *FUN_0041FB90(char *destination, int unused);         // 0x0041FB90
-    char *GetTxnName(char *destination, unsigned size);        // 0x0041FBE0
-    const char *Find(const char *key) const;                   // 0x0041FC40
-    unsigned char Delete(const char *key);                     // 0x0041FC90
-    void AppendData(const void *source, unsigned size);        // 0x0041FCF0
+    ~TxnPacket();                                          // 0x004244C0
+    TxnPacket &operator=(const TxnPacket &other);          // 0x0041F8D0
+    bool HasError() const;                                 // 0x0041FCE0
+    int GetStatus() const;                                 // 0x009601A0
+    void Reset();                                          // 0x0041F960
+    unsigned FUN_0041F9C0(unsigned offset, unsigned size); // 0x0041F9C0
+    void FUN_0041FA20(size_t size);                        // 0x0041FA20
+    void FUN_0041FA90(unsigned size);                      // 0x0041FA90
+    void FUN_0041FB30();                                   // 0x0041FB30
+    char *FUN_0041FB90(char *destination, int unused);     // 0x0041FB90
+    char *GetTxnName(char *destination, unsigned size);    // 0x0041FBE0
+    const char *Find(const char *key) const;               // 0x0041FC40
+    unsigned char Delete(const char *key);                 // 0x0041FC90
+    void AppendData(const void *source, unsigned size);    // 0x0041FCF0
     int GetNumber(const char *key, int fallback) const;
     bool GetString(const char *key, char *out, int size);      // 0x0041FDE0
     void Clear();                                              // 0x0041FE20
@@ -74,15 +75,15 @@ class TxnPacket
 
     bool HasChunks() const;
 
-    __forceinline void SetMessageType(unsigned type)
+    void SetMessageType(unsigned type)
     {
         messageType = type;
     }
-    __forceinline char *GetData() const
+    char *GetData() const
     {
         return data;
     }
-    __forceinline unsigned GetLength() const
+    unsigned GetLength() const
     {
         return length;
     }
@@ -102,43 +103,36 @@ class TxnPacket
     {
         return requiredState;
     }
-    __forceinline int GetMessageType() const
+    int GetMessageType() const
     {
         return messageType;
     }
-    __forceinline unsigned GetFlags() const
+    unsigned GetFlags() const
     {
         return flags;
     }
-    __forceinline void SetFlags(unsigned value)
+    void SetFlags(unsigned value)
     {
         flags = value;
     }
-    __forceinline int GetStatusValue() const
+    int GetStatusValue() const
     {
         return status;
     }
-    __forceinline void SetStatus(int value)
+    void SetStatus(int value)
     {
         status = value;
     }
-    __forceinline void AttachBuffer(char *buffer, unsigned size)
+    void AttachBuffer(char *buffer, unsigned size)
     {
         Reset();
         data = buffer;
         capacity = size;
         chunkCount = 1;
     }
-    __forceinline void AttachBuffer(char *buffer)
+    void AttachBuffer(char *buffer)
     {
         Reset();
-        data = buffer;
-        chunkCount = 1;
-    }
-    __forceinline void AttachBufferCapFirst(char *buffer, unsigned size)
-    {
-        Reset();
-        capacity = size;
         data = buffer;
         chunkCount = 1;
     }
@@ -155,7 +149,7 @@ class TxnPacket
         unsigned size;
         unsigned used;
         Chunk *next;
-        __forceinline char *Data()
+        char *Data()
         {
             return reinterpret_cast<char *>(this + 1);
         }
