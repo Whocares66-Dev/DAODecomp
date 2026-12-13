@@ -46,20 +46,16 @@ void ConstructAtFxAnimCurve(FxAnimCurve *curve)
 // FUNCTION: 0x00A0C790
 void FxArchive::ByteSwap32Array(void *buffer, unsigned int count)
 {
-    typedef unsigned char WordBytes[4];
-    WordBytes *words = static_cast<WordBytes *>(buffer);
+    unsigned char *bytes = static_cast<unsigned char *>(buffer);
     for (unsigned int i = 0; i < count; ++i)
     {
-        unsigned int left = 0;
-        unsigned int right = 3;
-        do
+        unsigned char *word = bytes + 4 * i;
+        for (unsigned int left = 0, right = 3; left < right; ++left, --right)
         {
-            words[i][left] ^= words[i][right];
-            words[i][right] ^= words[i][left];
-            words[i][left] ^= words[i][right];
-            ++left;
-            --right;
-        } while (left < right);
+            word[left] ^= word[right];
+            word[right] ^= word[left];
+            word[left] ^= word[right];
+        }
     }
 }
 
@@ -74,10 +70,8 @@ void FxAnim::FindBounds()
     for (unsigned i = 0; i < count; ++i)
     {
         curves[i].GetRange(&low, &high);
-        float a = low < startTime ? low : startTime;
-        startTime = a;
-        float b = high > endTime ? high : endTime;
-        endTime = b;
+        startTime = low < startTime ? low : startTime;
+        endTime = high > endTime ? high : endTime;
     }
     if (FLT_MAX == startTime && FLT_MIN == endTime)
     {
@@ -95,25 +89,23 @@ void ConstructAtFxName(FxName *name)
 // FUNCTION: 0x00A0C900
 void FxArchive::SerializePODArray(void *buf, unsigned int count)
 {
-    if (active)
+    if (!active)
+        return;
+    if (IsSaving())
     {
-        bool writing = IsSaving();
-        if (writing)
-        {
-            if (byteOrder == 1)
-            {
-                ByteSwap32Array(buf, count);
-            }
-            store->vf14(buf, count * 4);
-        }
-        else
-        {
-            store->vfunction5(buf, count * 4);
-        }
         if (byteOrder == 1)
         {
             ByteSwap32Array(buf, count);
         }
+        store->vf14(buf, count * 4);
+    }
+    else
+    {
+        store->vfunction5(buf, count * 4);
+    }
+    if (byteOrder == 1)
+    {
+        ByteSwap32Array(buf, count);
     }
 }
 
@@ -289,22 +281,17 @@ void FxAnim::Serialize(FxArchive &archive)
         {
             float *keys = static_cast<float *>(FxAlloc(total * 4 * sizeof(float)));
             unsigned k = 0;
-            unsigned i = 0;
-            if (i < n)
+            const unsigned *keyCounts = counts.data;
+            for (unsigned i = 0; i < n; ++i)
             {
-                unsigned *count = counts.data;
-                do
+                for (unsigned j = 0; j < keyCounts[i]; j++)
                 {
-                    for (unsigned j = 0; j < *count; j++)
-                    {
-                        const FxAnimCurve::Key &key = curves[i].keys[j];
-                        keys[k++] = key.time;
-                        keys[k++] = key.value;
-                        keys[k++] = key.inSlope;
-                        keys[k++] = key.outSlope;
-                    }
-                    ++count;
-                } while (++i < n);
+                    const FxAnimCurve::Key &key = curves[i].keys[j];
+                    keys[k++] = key.time;
+                    keys[k++] = key.value;
+                    keys[k++] = key.inSlope;
+                    keys[k++] = key.outSlope;
+                }
             }
             archive.SerializePODArray(keys, total * 4);
             counts.Serialize(archive);
@@ -378,9 +365,7 @@ template <> FxArray<FxAnim>::FxArray(const FxArray &other) : FxArrayStorage<FxAn
 template <> FxArray<FxAnim> &FxArray<FxAnim>::operator=(const FxArray &other)
 {
     FxArray replacement(other);
-    FxSwap(data, replacement.data);
-    FxSwap(capacity, replacement.capacity);
-    FxSwap(count, replacement.count);
+    Swap(replacement);
     return *this;
 }
 
