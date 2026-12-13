@@ -1,4 +1,5 @@
 // TOOLCHAIN: rtm
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #include "DirtySDK/CryptState.h"
 #include "DirtySDK/Net.h"
 #include <windows.h>
@@ -45,10 +46,10 @@ static unsigned int CryptBigSub(int width, unsigned short *dst, const unsigned s
 static void CryptBigModMul(unsigned short *dst, const unsigned short *src1, const unsigned short *src2,
                            const unsigned short *mod, int width)
 {
-    unsigned int workBuf[128];
-    unsigned int tempBuf[128];
-    unsigned short *cur = (unsigned short *)workBuf;
-    unsigned short *alt = (unsigned short *)tempBuf;
+    unsigned short workBuf[256];
+    unsigned short tempBuf[256];
+    unsigned short *cur = workBuf;
+    unsigned short *alt = tempBuf;
     memset(cur, 0, width * 2);
     int totalBits = width * 16;
     int bit = totalBits - 1;
@@ -116,12 +117,9 @@ static int CryptBigFromBytes(const unsigned char *src, unsigned short *dst, int 
 static void CryptBigModExp(unsigned char *out, const unsigned char *modulus, const unsigned char *base, int len,
                            const unsigned char *exponent, int exponentLength)
 {
-    int resultWords[128];
-    int modWords[128];
-    int xWords[128];
-    unsigned short *result = (unsigned short *)resultWords;
-    unsigned short *mod = (unsigned short *)modWords;
-    unsigned short *x = (unsigned short *)xWords;
+    unsigned short result[256];
+    unsigned short mod[256];
+    unsigned short x[256];
     int n = CryptBigFromBytes(modulus, mod, -1, len);
     CryptBigFromBytes(base, x, -1, len);
 
@@ -164,7 +162,7 @@ static void CryptBigModExp(unsigned char *out, const unsigned char *modulus, con
     }
     else
     {
-        memset(result, 0, sizeof(resultWords));
+        memset(result, 0, sizeof(result));
         result[n - 1] = 1;
         for (; e != 0; e >>= 1)
         {
