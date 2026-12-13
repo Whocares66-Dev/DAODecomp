@@ -1058,12 +1058,12 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
     unsigned quality;
     if (!combo->multiSampleTypeList.empty())
     {
-        int limit = combo->multiSampleTypeList[combo->multiSampleTypeList.size() - 1];
+        const D3DMULTISAMPLE_TYPE limit = combo->multiSampleTypeList[combo->multiSampleTypeList.size() - 1];
         g_multisampleLimit = limit;
         if (request->pp.MultiSampleType > limit)
         {
             quality = 0;
-            samples = static_cast<D3DMULTISAMPLE_TYPE>(limit);
+            samples = limit;
         }
         else
         {
