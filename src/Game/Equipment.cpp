@@ -406,9 +406,9 @@ done:
     key.group = 0;
     int defaults[2];
     memset(defaults, -1, sizeof(defaults));
-    int ItemLocationKeyTail::*const fields[] = {&ItemLocationKeyTail::reserved10, &ItemLocationKeyTail::reserved14};
-    for (int i = 1; i >= 0; --i)
-        key.*fields[i] = defaults[i];
+    ItemLocationKeyTail &tail = key;
+    tail.reserved14 = defaults[1];
+    tail.reserved10 = defaults[0];
     return key;
 }
 
