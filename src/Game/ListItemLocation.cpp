@@ -191,13 +191,14 @@ ItemLocationKey ListItemLocation::FindItemLocation(CCItem *item)
         CCItem *target = item;
         int idx = items.IndexOf(target);
         int group = item->stackingGroupId.Get();
-        volatile ItemLocationKey *key = &result;
-        key->group = group;
-        key->index = idx;
-        key->slot = 0xff;
-        key->set = -1;
-        key->reserved10 = -1;
-        key->reserved14 = -1;
+        ItemLocationKeyHead &head = result;
+        head.group = group;
+        head.index = idx;
+        ItemLocationKeySlotSet &slotSet = result;
+        slotSet.slot = 0xff;
+        slotSet.set = -1;
+        result.reserved10 = -1;
+        result.reserved14 = -1;
     }
     else
     {
