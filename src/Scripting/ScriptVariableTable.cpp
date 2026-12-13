@@ -28,13 +28,10 @@
 #include "ScriptVariableKey.h"
 #include "ScriptVariableNames.h"
 #include "StringTable.h"
-#include "dao_vc8_intrin.h"
 #include <new>
 #include <string.h>
 #include <utility>
 #include <wchar.h>
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 extern ECBase::ECString g_emptyString;
 extern const int DAT_00B5940C;
@@ -44,16 +41,6 @@ unsigned int g_scriptVarTemplateSVF1;
 unsigned int g_scriptVarTemplateSVS1;
 unsigned int g_scriptVarTemplateSVO1;
 unsigned int g_scriptVarTemplateSVR1;
-
-static inline ScriptVariable &GetScriptVariable(ECBase::ECDynArray<ScriptVariable> &arr, unsigned int i)
-{
-    if (i < arr.InlineSize())
-    {
-        _ReadWriteBarrier();
-        return arr.RawFirstRef()[i];
-    }
-    return ECBase::ECDynArray<ScriptVariable>::s_default;
-}
 
 // From src/Scripting/ScriptVariableTable.cpp
 // FUNCTION: 0x00702490
@@ -975,17 +962,16 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
             elem.offset = 0;
             ECBase::ECDynArray<IndexPair> missing(0);
             unsigned int slot = 0;
-            ECBase::ECDynArray<ScriptVariable> *cell = byType;
             do
             {
                 unsigned int idx = 0;
                 unsigned int j = 0;
-                if (cell->GetSize() > 0)
+                if (byType[slot].GetSize() > 0)
                 {
                     do
                     {
                         j = 0;
-                        key = GetScriptVariable(*cell, idx);
+                        key = byType[slot][idx];
                         if (key.flag)
                         {
                             const unsigned int count = list.GetListCount();
@@ -1012,10 +998,9 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                         }
                     nextVariable:
                         ++idx;
-                    } while (idx < cell->GetSize());
+                    } while (idx < byType[slot].GetSize());
                 }
                 ++slot;
-                ++cell;
             } while (slot < 13);
             if (!missing.IsEmpty())
             {
@@ -1025,7 +1010,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                 for (unsigned int i = 0; i < extra; ++i)
                 {
                     IndexPair p = missing[i];
-                    key = GetScriptVariable(byType[p.first], p.second);
+                    key = byType[p.first][p.second];
                     Gff4::BlockRef tmp;
                     elem = *list.GetStructListElement(&tmp, base + i);
                     elem.SetUInt8(Gff4::FieldId::ScriptVarTableType, key.type);
