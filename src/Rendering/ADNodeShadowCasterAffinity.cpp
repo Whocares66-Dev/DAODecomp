@@ -23,12 +23,9 @@
 // FUNCTION: 0x0046E290
 bool Renderer::ADClassAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    Graphics::MaterialObjectInstance *m = node->GetMaterialInstance();
-    if (m != 0)
-    {
-        if ((m->GetCategories() & mask) != 0)
-            return true;
-    }
+    Graphics::MaterialObjectInstance *material = node->GetMaterialInstance();
+    if (material && (material->GetCategories() & mask) != 0)
+        return true;
     return false;
 }
 
@@ -36,10 +33,7 @@ bool Renderer::ADClassAffinity::Matches(Graphics::IRenderableNode *node)
 void Renderer::ADClassAffinity::Merge(IAffinityDirective *other)
 {
     if (other->GetKind() == 1)
-    {
-        maskLow |= static_cast<ADClassAffinity *>(other)->maskLow;
-        maskHigh |= static_cast<ADClassAffinity *>(other)->maskHigh;
-    }
+        mask |= static_cast<const ADClassAffinity *>(other)->mask;
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
@@ -57,9 +51,7 @@ bool Renderer::ADClassAffinity::vf08()
 void Renderer::ADAttributeAffinity::Merge(IAffinityDirective *other)
 {
     if (other->GetKind() == 2)
-    {
-        attributeMask |= static_cast<ADAttributeAffinity *>(other)->attributeMask;
-    }
+        attributeMask |= static_cast<const ADAttributeAffinity *>(other)->attributeMask;
 }
 
 void Renderer::IAffinityDirective::Merge(IAffinityDirective *)
@@ -74,8 +66,7 @@ bool Renderer::ADAttributeAffinity::vf08()
 // FUNCTION: 0x0046E320
 bool Renderer::ADMaterialNameAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    char r = node->GetMaterialInstance()->GetName().EqualsNoCase(name);
-    if (r == 1)
+    if (node->GetMaterialInstance()->GetName().EqualsNoCase(name) == true)
         return true;
     return false;
 }
@@ -83,8 +74,7 @@ bool Renderer::ADMaterialNameAffinity::Matches(Graphics::IRenderableNode *node)
 // FUNCTION: 0x0046E350
 bool Renderer::ADSemanticNameAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    Graphics::MaterialObjectInstance *m = node->GetMaterialInstance();
-    if (m->GetSemantic()->GetId() == unk4)
+    if (node->GetMaterialInstance()->GetSemantic()->GetId() == unk4)
         return true;
     return false;
 }
@@ -93,14 +83,14 @@ bool Renderer::ADSemanticNameAffinity::Matches(Graphics::IRenderableNode *node)
 bool Renderer::ADIncludesSemanticAffinity::Matches(Graphics::IRenderableNode *node)
 {
     bool result = false;
-    Graphics::MaterialObjectInstance *ref = node->GetMaterialInstance();
-    if (ref != 0)
+    Graphics::MaterialObjectInstance *material = node->GetMaterialInstance();
+    if (material)
     {
-        int v = ref->GetMaterialSerial();
-        if (v != cachedSlot)
+        const int serial = material->GetMaterialSerial();
+        if (serial != cachedSlot)
         {
-            cachedSlot = v;
-            cachedResult = ref->HasSemanticAffinity(affinity);
+            cachedSlot = serial;
+            cachedResult = material->HasSemanticAffinity(affinity);
         }
         result = cachedResult;
     }
@@ -121,7 +111,7 @@ void Renderer::ADMaterialNameAffinity::Merge(IAffinityDirective *)
 void Renderer::ADNodeShadowCasterAffinity::Merge(IAffinityDirective *other)
 {
     if (other->GetKind() == 7)
-        partitionMask |= static_cast<ADNodeShadowCasterAffinity *>(other)->partitionMask;
+        partitionMask |= static_cast<const ADNodeShadowCasterAffinity *>(other)->partitionMask;
 }
 
 // FUNCTION: 0x0046E400 Renderer::IAffinityDirective::~IAffinityDirective
@@ -238,11 +228,8 @@ ADNodeInvisibleShadowCasterAffinity::ADNodeInvisibleShadowCasterAffinity(int par
 // FUNCTION: 0x0046E750
 bool Renderer::ADNodeInvisibleShadowCasterAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    if (partitionMask & node->data.partitionMask)
-    {
-        if (node->flags & 0x10000)
-            return true;
-    }
+    if ((partitionMask & node->data.partitionMask) && (node->flags & 0x10000))
+        return true;
     return false;
 }
 
@@ -273,6 +260,9 @@ namespace Renderer
 // FUNCTION: 0x0046E770
 IAffinityDirective *__cdecl CreateAffinityDirective(int type, void *arg)
 {
+    const wchar_t *name = static_cast<const wchar_t *>(arg);
+    const int *value = static_cast<const int *>(arg);
+
     switch (type)
     {
     case 0:
@@ -280,19 +270,19 @@ IAffinityDirective *__cdecl CreateAffinityDirective(int type, void *arg)
     case 1:
         return new ADClassAffinity(*static_cast<const unsigned long long *>(arg));
     case 2:
-        return new ADAttributeAffinity(*static_cast<const unsigned int *>(arg));
+        return new ADAttributeAffinity(*value);
     case 3:
-        return new ADMaterialNameAffinity(static_cast<const wchar_t *>(arg));
+        return new ADMaterialNameAffinity(name);
     case 4:
-        return new ADSemanticNameAffinity(static_cast<const wchar_t *>(arg));
+        return new ADSemanticNameAffinity(name);
     case 5:
-        return new ADIncludesSemanticAffinity(static_cast<const wchar_t *>(arg));
+        return new ADIncludesSemanticAffinity(name);
     case 6:
         return new ADNoShadowCastAffinity();
     case 7:
-        return new ADNodeShadowCasterAffinity(*static_cast<const int *>(arg));
+        return new ADNodeShadowCasterAffinity(*value);
     case 8:
-        return new ADNodeInvisibleShadowCasterAffinity(*static_cast<const int *>(arg));
+        return new ADNodeInvisibleShadowCasterAffinity(*value);
     case 9:
         return new ADMultiPassAffinity(*static_cast<const char *>(arg));
     }
