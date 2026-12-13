@@ -4,7 +4,7 @@
 #include "Renderer/RenderContext.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/PointUA4f.h"
-#include "Math/Vector3f.h"
+#include <string.h>
 
 extern Renderer::RenderContext g_viewState;
 
@@ -82,50 +82,27 @@ void Renderer::RenderContext::SetCameraPositionW(float value)
 // FUNCTION: 0x00466120
 Renderer::RenderContext::RenderContext()
 {
-    const Math::Matrix4x4f *m = Math::Matrix4x4f::GetIdentity();
-    projection.row[0] = m->row[0];
-    projection.row[1] = m->row[1];
-    projection.row[2] = m->row[2];
-    projection.row[3] = m->row[3];
+    projection = *Math::Matrix4x4f::GetIdentity();
+    objectMatrix = *Math::Matrix4x4f::GetIdentity();
+    partMatrix = *Math::Matrix4x4f::GetIdentity();
 
-    m = Math::Matrix4x4f::GetIdentity();
-    objectMatrix.row[0] = m->row[0];
-    objectMatrix.row[1] = m->row[1];
-    objectMatrix.row[2] = m->row[2];
-    objectMatrix.row[3] = m->row[3];
+    ambientColor[0] = 0.0f;
+    ambientColor[1] = 0.0f;
+    ambientColor[2] = 0.0f;
+    ambientColor[3] = 0.0f;
 
-    m = Math::Matrix4x4f::GetIdentity();
-    partMatrix.row[0] = m->row[0];
-    partMatrix.row[1] = m->row[1];
-    partMatrix.row[2] = m->row[2];
-    partMatrix.row[3] = m->row[3];
-
-    float *values = ambientColor;
-    values[0] = 0.0f;
-    values[1] = 0.0f;
-    values[2] = 0.0f;
-    values[3] = 0.0f;
-
-    {
-        int *s = (int *)&Math::PointUA4f::GetOne();
-        int *d = (int *)&externalColor;
-        d[0] = s[0];
-        d[1] = s[1];
-        d[2] = s[2];
-        d[3] = s[3];
-    }
+    Math::Vector4f &color = externalColor;
+    memcpy(&color, &Math::PointUA4f::GetOne(), sizeof(color));
 
     flipbookCoord = 0.0f;
     drawnObject = 0;
     probe = 0;
     speedTreeInstance = 0;
 
-    m = Math::Matrix4x4f::GetIdentity();
-    viewMatrix.row[0] = m->row[0];
-    viewMatrix.row[1] = m->row[1];
-    viewMatrix.row[2] = m->row[2];
-    viewMatrix.row[3] = m->row[3];
+    viewMatrix = *Math::Matrix4x4f::GetIdentity();
 
-    cameraPos.Math::Vector4f::Vector4f(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f &camera = cameraPos;
+    SetXYZ(camera, 0.0f, 0.0f, 0.0f);
+    camera.w = 1.0f;
     cameraPositionValid = false;
 }
