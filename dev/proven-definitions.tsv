@@ -16799,7 +16799,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x007E6CB0	CProjectile::UpdateCessation	member	__thiscall	?UpdateCessation@CProjectile@@QAEXM@Z	void CProjectile::UpdateCessation(float dt)	src/Game/0x007E6CB0_CProjectile_UpdateCessation.cpp
 0x007E6D80	CProjectile::GetModelRotation	member	__thiscall	?GetModelRotation@CProjectile@@QAEPAXPAX@Z	void* CProjectile::GetModelRotation(void* out)	src/Game/0x007E6D80_CProjectile_GetModelRotation.cpp
 0x007E6DA0	CProjectile::GetCasterHoldNode	member	__thiscall	?GetCasterHoldNode@CProjectile@@QAEHXZ	int CProjectile::GetCasterHoldNode()	src/Game/0x007E6DA0_CProjectile_GetCasterHoldNode.cpp
-0x007E6EA0	CProjectile::GetSourcePosition	member	__thiscall	?GetSourcePosition@CProjectile@@QAEPAXPAX@Z	void* CProjectile::GetSourcePosition(void* out)	src/Game/0x007E6EA0_CProjectile_GetSourcePosition.cpp
+0x007E6EA0	CProjectile::GetSourcePosition	member	__thiscall	?GetSourcePosition@CProjectile@@QAEPAVVector4f@Math@@PAV23@@Z	Math::Vector4f *CProjectile::GetSourcePosition(Math::Vector4f *__restrict out)	src/Game/CProjectile.cpp
 0x007E6F00	CProjectile::GetTargetHookNode	member	__thiscall	?GetTargetHookNode@CProjectile@@QAEHXZ	int CProjectile::GetTargetHookNode()	src/Game/0x007E6F00_CProjectile_GetTargetHookNode.cpp
 0x007E6F70	CProjectile::AttachToHoldNode	member	__thiscall	?AttachToHoldNode@CProjectile@@QAEXXZ	void CProjectile::AttachToHoldNode()	src/Game/0x007E6F70_CProjectile_AttachToHoldNode.cpp
 0x007E70E0	CProjectile::DetachFromTarget	member	__thiscall	?DetachFromTarget@CProjectile@@QAEXXZ	void CProjectile::DetachFromTarget()	src/Game/0x007E70E0_CProjectile_DetachFromTarget.cpp

@@ -44,7 +44,7 @@ struct ScatterMissVectors
     Math::Vector4f missDirection;
     Math::Vector4f delta;
     Math::Vector4f radialDirection;
-    __declspec(align(16)) Quaternion axisRotation;
+    Quaternion axisRotation;
     Math::Vector4f perpendicular;
 };
 
@@ -91,7 +91,7 @@ Vector3f CProjectile::s_gravity(0.0f, 0.0f, kProjectileGravityZ); // 0x00C11840
 // FUNCTION: 0x00AD87F0 `dynamic atexit destructor for 'g_projectileCache''
 ProjectileCache g_projectileCache;
 
-static __forceinline ProjectileCache::ProjectileEntry *GetProjectileEntry(unsigned int row)
+static inline ProjectileCache::ProjectileEntry *GetProjectileEntry(unsigned int row)
 {
     return static_cast<ProjectileCache::ProjectileEntry *>(g_projectileCache.GetEntry(row));
 }
@@ -214,7 +214,7 @@ bool CProjectile::IsInsideCasterSpace()
         CCCreature *creature = g_clientExoApp->GetCreatureById(caster);
         if (creature != 0)
         {
-            float limit = (float)(creature->PersonalSpace() + 1.2000000476837158);
+            float limit = creature->PersonalSpace() + 1.2f;
             if (distanceFlown < limit)
             {
                 return true;
@@ -231,9 +231,9 @@ Math::Vector4f CProjectile::ComputeStuckPosition(const Math::Vector4f &hitPoint)
     const float embeddedLength = static_cast<float>(0.25 * modelLength + modelLength * ((rand() % 100) / 100.0 * 0.25));
     const float distance = modelLength - embeddedLength;
 
-    __declspec(align(16)) Vector3 axisOut;
+    Vector3f axisOut(Vector3f::Uninitialized);
     Quaternion orient;
-    const Vector3 *axis = GetAnimation()->GetOrientation(&orient)->GetYAxis(&axisOut);
+    const Vector3 *axis = GetAnimation()->GetOrientation(&orient)->GetYAxis(&axisOut.xyz);
     Math::Vector4f scaled;
     scaled.x = axis->x * distance;
     scaled.y = axis->y * distance;
@@ -352,16 +352,15 @@ GraphicsStructures::ObjectNode *CProjectile::GetCasterHoldNode()
 
 // From src/Game/0x007E6EA0_CProjectile_GetSourcePosition.cpp
 // FUNCTION: 0x007E6EA0
-Math::Vector4f *CProjectile::GetSourcePosition(Math::Vector4f *out)
+Math::Vector4f *CProjectile::GetSourcePosition(Math::Vector4f *__restrict out)
 {
-    Math::Vector4f *__restrict o = out;
-    o->x = sourcePosition.x;
-    o->y = sourcePosition.y;
-    o->z = sourcePosition.z;
+    out->x = sourcePosition.x;
+    out->y = sourcePosition.y;
+    out->z = sourcePosition.z;
     CCObject *obj;
     if (casterId != 0xffffffff && (obj = g_clientExoApp->GetObjectById(casterId)) != 0)
     {
-        o->v = obj->position.v;
+        out->v = obj->position.v;
     }
     return out;
 }
@@ -665,20 +664,20 @@ void CProjectile::StickInTarget(CCObject *hitObject)
         inverse.y = -inverse.y;
         inverse.z = -inverse.z;
 
-        Math::Vector4f direction;
+        Vector3f direction(Vector3f::Uninitialized);
         {
             Math::Vector4f difference;
-            direction.FromHomogeneous(Math::Vector4f::SubHomogeneous(&difference, &spawnPos, &impactPos));
+            direction.xyzw.FromHomogeneous(Math::Vector4f::SubHomogeneous(&difference, &spawnPos, &impactPos));
         }
         int type = GetAttackRecord()->result;
         if (type == 5 || type == 3)
         {
             Math::Vector4f dest;
-            direction.v = _mm_sub_ps(position.v, GetDestination(&dest)->v);
+            direction.simd = _mm_sub_ps(position.v, GetDestination(&dest)->v);
         }
         {
             Vector3 rotated;
-            memcpy(&offset, Quaternion::RotateVector(&rotated, &inverse, (Vector3 *)&direction), sizeof(rotated));
+            memcpy(&offset, Quaternion::RotateVector(&rotated, &inverse, &direction.xyz), sizeof(rotated));
         }
         offset.w = 1.0f;
         {
@@ -947,7 +946,7 @@ void CProjectile::RaiseAttackImpact(CGameObject *object, ECBase::ECDynArray<unsi
     ev->SetInteger(2, ammoBaseItem);
     ev->SetVector(0, &position);
     Math::Vector4f yAxis;
-    __declspec(align(16)) Quaternion rot;
+    Quaternion rot;
     ev->SetVector(1, GetModelRotation(&rot)->GetYAxis(&yAxis));
     if (hitIds == 0)
     {
@@ -1269,8 +1268,7 @@ void CProjectile::UpdateFlying(float step)
     {
         Vector4f dirV;
         Vector3::Normalized(&dirV, v);
-        __declspec(align(16)) Quaternion q =
-            Quaternion::FromYawPitchRoll(Vector3::ToAngle(dirV), Vector3::Elevation(&dirV), 0.0f);
+        Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(dirV), Vector3::Elevation(&dirV), 0.0f);
         SetModelRotation(&q);
         return;
     }
