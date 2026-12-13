@@ -897,6 +897,16 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Clear()
     }
 }
 
+static inline unsigned NextParticleSeed(unsigned seed)
+{
+    return seed * 0x343fd + 0x269ec3;
+}
+
+static inline int ParticleSample(unsigned seed)
+{
+    return (seed >> 16) & 0x7fff;
+}
+
 // FUNCTION: 0x005525B0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::SpawnParticle
 template <class T>
 void GraphicsStructures::ObjectNodeEmitterSprite<T>::SpawnParticle(float *position, float *direction,
@@ -908,33 +918,33 @@ void GraphicsStructures::ObjectNodeEmitterSprite<T>::SpawnParticle(float *positi
         particles.SetSize(GetParticleCount() + 1);
         T *p = &particles[GetParticleCount() - 1];
         ObjectNodeEmitterSprite<T> *__restrict self = this;
-        unsigned seed = ParticleRandomSeedSpawn * 0x343fd + 0x269ec3;
+        unsigned seed = NextParticleSeed(ParticleRandomSeedSpawn);
         const double signedScale = 2.0f / 32767.0f;
-        const int lifeSample = (seed >> 16) & 0x7fff;
+        const int lifeSample = ParticleSample(seed);
         float lifeVariation = lifeSample * signedScale - 1.0;
         float life = lifeVariation * params.lifeRange + params.life;
         if (life <= 0.0f)
         {
             life = params.life;
         }
-        seed = seed * 0x343fd + 0x269ec3;
+        seed = NextParticleSeed(seed);
         p->inverseLife = 1.0f / life;
         p->age = 0.0f;
         float *__restrict spin = &p->rotationSpeed;
-        const int spinSample = (seed >> 16) & 0x7fff;
-        seed = seed * 0x343fd + 0x269ec3;
+        const int spinSample = ParticleSample(seed);
+        seed = NextParticleSeed(seed);
         ParticleRandomSeedSpawn = seed;
         float spinVariation = spinSample * signedScale - 1.0;
         *spin = spinVariation * self->params.initialRotationSpeedRange + self->params.initialRotationSpeed;
-        const int scaleSample = (seed >> 16) & 0x7fff;
+        const int scaleSample = ParticleSample(seed);
         float scaleVariation = scaleSample * signedScale - 1.0;
         p->scale = scaleVariation * params.scaleRange + 1.0f;
 
         if (emitterBlueprint->flip.flag3 != 0)
         {
-            unsigned frameSeed = seed * 0x343fd + 0x269ec3;
+            unsigned frameSeed = NextParticleSeed(seed);
             ParticleRandomSeedSpawn = frameSeed;
-            const int frameSample = (frameSeed >> 16) & 0x7fff;
+            const int frameSample = ParticleSample(frameSeed);
             p->flipbookPosition = frameSample * (1.0f / 32767.0f);
         }
         else
@@ -1182,8 +1192,8 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
                     }
                     else
                     {
-                        ParticleRandomSeedSpawn = ParticleRandomSeedSpawn * 0x343fd + 0x269ec3;
-                        const int sample = (ParticleRandomSeedSpawn >> 16) & 0x7fff;
+                        ParticleRandomSeedSpawn = NextParticleSeed(ParticleRandomSeedSpawn);
+                        const int sample = ParticleSample(ParticleRandomSeedSpawn);
                         offset = movement.ScaledDirection(sample * (1.0f / 32767.0f)).simd;
                         base = previousWorldPosition.v;
                     }
