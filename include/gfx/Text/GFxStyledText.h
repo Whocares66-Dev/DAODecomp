@@ -352,9 +352,6 @@ class GFxStyledText : public GRefCountBase<GFxStyledText>
         ParagraphPtrWrapper(GFxTextParagraph *trArg) : pPara(trArg)
         {
         }
-        ParagraphPtrWrapper(const GFxTextParagraph *trArg) : pPara(const_cast<GFxTextParagraph *>(trArg))
-        {
-        }
 
         ParagraphPtrWrapper(const ParagraphPtrWrapper &trArg) : pPara(trArg.pPara)
         {
@@ -401,13 +398,6 @@ class GFxStyledText : public GRefCountBase<GFxStyledText>
             return pPara;
         }
 
-        ParagraphPtrWrapper &operator=(const GFxTextParagraph *pArg)
-        {
-            if (pPara != pArg)
-                delete pPara;
-            pPara = const_cast<GFxTextParagraph *>(pArg);
-            return *this;
-        }
         ParagraphPtrWrapper &operator=(GFxTextParagraph *pArg)
         {
             if (pPara != pArg)
@@ -657,7 +647,7 @@ class GFxStyledText : public GRefCountBase<GFxStyledText>
     GFxTextAllocator *GetAllocator() const
     {
         if (!pTextAllocator)
-            pTextAllocator = *new GFxTextAllocator();
+            pTextAllocator.AdoptPtr(new GFxTextAllocator());
         return pTextAllocator;
     }
 
@@ -680,17 +670,13 @@ class GFxStyledText : public GRefCountBase<GFxStyledText>
         return const_cast<GFxStyledText *>(this)->GetParagraphByIndex(indexArg, indexInParagraphArg);
     }
     ParagraphsIterator GetNearestParagraphByIndex(UPInt index, UPInt *pindexInParagraph = NULL);
-    ParagraphsIterator GetNearestParagraphByIndex(UPInt indexArg, UPInt *indexInParagraphArg = NULL) const
-    {
-        return const_cast<GFxStyledText *>(this)->GetNearestParagraphByIndex(indexArg, indexInParagraphArg);
-    }
     ParagraphsIterator GetParagraphIterator()
     {
         return Paragraphs.Begin();
     }
-    ParagraphsIterator GetParagraphIterator() const
+    ParagraphsConstIterator GetParagraphIterator() const
     {
-        return const_cast<GFxStyledText *>(this)->Paragraphs.Begin();
+        return Paragraphs.Begin();
     }
 
     GFxTextParagraph *AppendNewParagraph(const GFxTextParagraphFormat *pdefParaFmt = NULL);

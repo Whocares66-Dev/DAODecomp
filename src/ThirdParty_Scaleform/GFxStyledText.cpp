@@ -479,11 +479,11 @@ void GFxStyledText::OnParagraphRemoving(const GFxTextParagraph &araArg)
 #ifdef GFC_BUILD_DEBUG
 void GFxStyledText::CheckIntegrity() const
 {
-    ParagraphsIterator paraIter = GetParagraphIterator();
+    ParagraphsConstIterator paraIter = GetParagraphIterator();
     UPInt pos = 0;
     for (; !paraIter.IsFinished(); ++paraIter)
     {
-        GFxTextParagraph *ppara = *paraIter;
+        const GFxTextParagraph *ppara = *paraIter;
         GASSERT(ppara);
         GASSERT(ppara->GetSize() != 0);
         GASSERT(ppara->GetLength() != 0 || GetLastParagraph() == ppara);
@@ -748,7 +748,8 @@ bool GFxStyledText::ParseHtmlImpl(const Char *phtml, UPInt htmlSize, GFxStyledTe
                                 }
                             }
                         }
-                        GPtr<GFxTextHTMLImageTagDesc> ptextImageDesc = *new GFxTextHTMLImageTagDesc;
+                        GPtr<GFxTextHTMLImageTagDesc> ptextImageDesc(new GFxTextHTMLImageTagDesc,
+                                                                     GPtr<GFxTextHTMLImageTagDesc>::Adopt);
                         imgCharFmt.SetImageDesc(ptextImageDesc);
                         ptextImageDesc->ScreenWidth = imgInfo.Width;
                         ptextImageDesc->ScreenHeight = imgInfo.Height;
@@ -1635,10 +1636,10 @@ GFxStyledText::ParagraphsIterator GFxStyledText::GetNearestParagraphByIndex(UPIn
 GFxString GFxStyledText::GetHtml() const
 {
     GFxString retStrVar;
-    ParagraphsIterator araIterVar = GetParagraphIterator();
+    ParagraphsConstIterator araIterVar = GetParagraphIterator();
     for (UPInt npVar = 0, nnVar = Paragraphs.size(); !araIterVar.IsFinished(); ++araIterVar, ++npVar)
     {
-        GFxTextParagraph *paraVar = *araIterVar;
+        const GFxTextParagraph *paraVar = *araIterVar;
         GASSERT(paraVar);
         if (npVar + 1 == nnVar && paraVar->GetLength() == 0)
             continue;
@@ -1907,10 +1908,10 @@ GFxString GFxStyledText::GetHtml() const
 UPInt GFxStyledText::GetLength() const
 {
     UPInt lengthVar = 0;
-    ParagraphsIterator araIterVar = GetParagraphIterator();
+    ParagraphsConstIterator araIterVar = GetParagraphIterator();
     for (; !araIterVar.IsFinished(); ++araIterVar)
     {
-        GFxTextParagraph *paraVar = *araIterVar;
+        const GFxTextParagraph *paraVar = *araIterVar;
         GASSERT(paraVar);
         lengthVar += paraVar->GetLength();
     }
@@ -1921,10 +1922,10 @@ UPInt GFxStyledText::GetLength() const
 GFxString GFxStyledText::GetText() const
 {
     GFxString retStrVar;
-    ParagraphsIterator araIterVar = GetParagraphIterator();
+    ParagraphsConstIterator araIterVar = GetParagraphIterator();
     for (; !araIterVar.IsFinished(); ++araIterVar)
     {
-        GFxTextParagraph *paraVar = *araIterVar;
+        const GFxTextParagraph *paraVar = *araIterVar;
         GASSERT(paraVar);
         const wchar_t *strVar = paraVar->GetText();
         retStrVar.AppendString(strVar, paraVar->GetLength());
@@ -1939,11 +1940,11 @@ void GFxStyledText::GetText(GFxWStringBuffer *pBufferArg) const
 
     pBufferArg->Resize(GetLength() + 1);
 
-    ParagraphsIterator araIterVar = GetParagraphIterator();
+    ParagraphsConstIterator araIterVar = GetParagraphIterator();
     UPInt oldSzVar = 0;
     for (; !araIterVar.IsFinished(); ++araIterVar)
     {
-        GFxTextParagraph *paraVar = *araIterVar;
+        const GFxTextParagraph *paraVar = *araIterVar;
         GASSERT(paraVar);
         const wchar_t *strVar = paraVar->GetText();
         UPInt araLenVar = paraVar->GetLength();
@@ -2079,8 +2080,8 @@ GFxTextParagraph::FormatRunIterator &GFxTextParagraph::FormatRunIterator::operat
 
 GFxStyledText::GFxStyledText() : Paragraphs(), RTFlags(0)
 {
-    pDefaultParagraphFormat = *new GFxTextParagraphFormat;
-    pDefaultTextFormat = *new GFxTextFormat;
+    pDefaultParagraphFormat.AdoptPtr(new GFxTextParagraphFormat);
+    pDefaultTextFormat.AdoptPtr(new GFxTextFormat);
 }
 
 wchar_t *GFxStyledText::CreatePosition(UPInt osArg, UPInt lengthArg)
@@ -2445,11 +2446,11 @@ void GFxTextParagraph::SetTextFormat(GFxTextAllocator *allocatorArg, const GFxTe
         if (runVar.pFormat)
         {
             formatVar = runVar.pFormat->Merge(fmtArg);
-            fmtVar = *allocatorArg->AllocateTextFormat(formatVar);
+            fmtVar.AdoptPtr(allocatorArg->AllocateTextFormat(formatVar));
         }
         else
         {
-            fmtVar = *allocatorArg->AllocateTextFormat(fmtArg);
+            fmtVar.AdoptPtr(allocatorArg->AllocateTextFormat(fmtArg));
         }
 
         UPInt newLenVar = GTL::gpmin<UPInt>(runLengthVar - (curIndexVar - runIndexVar), lengthVar);
@@ -2467,9 +2468,9 @@ void GFxTextParagraph::SetFormat(GFxTextAllocator *allocatorArg, const GFxTextPa
 {
     GPtr<GFxTextParagraphFormat> fmtVar;
     if (pFormat)
-        fmtVar = *allocatorArg->AllocateParagraphFormat(pFormat->Merge(fmtArg));
+        fmtVar.AdoptPtr(allocatorArg->AllocateParagraphFormat(pFormat->Merge(fmtArg)));
     else
-        fmtVar = *allocatorArg->AllocateParagraphFormat(fmtArg);
+        fmtVar.AdoptPtr(allocatorArg->AllocateParagraphFormat(fmtArg));
     pFormat = fmtVar;
     ++ModCounter;
 }
@@ -2488,7 +2489,8 @@ void GFxTextParagraph::AppendTermNull(GFxTextAllocator *allocatorArg, const GFxT
             GASSERT(FormatInfo.Count() || defTextFmtArg);
             if (FormatInfo.Count() == 0 && defTextFmtArg)
             {
-                GPtr<GFxTextFormat> fmtVar = *allocatorArg->AllocateTextFormat(*defTextFmtArg);
+                GPtr<GFxTextFormat> fmtVar(allocatorArg->AllocateTextFormat(*defTextFmtArg),
+                                           GPtr<GFxTextFormat>::Adopt);
                 FormatInfo.SetRange(osVar, 1, fmtVar);
             }
         }
@@ -2607,17 +2609,17 @@ void GFxStyledText::SetDefaultTextFormat(const GFxTextFormat &defaultTextFmtArg)
     {
         GFxTextFormat textfmtVar = defaultTextFmtArg;
         textfmtVar.SetImageDesc(NULL);
-        pDefaultTextFormat = *GetAllocator()->AllocateTextFormat(textfmtVar);
+        pDefaultTextFormat.AdoptPtr(GetAllocator()->AllocateTextFormat(textfmtVar));
     }
     else
-        pDefaultTextFormat = *GetAllocator()->AllocateTextFormat(defaultTextFmtArg);
+        pDefaultTextFormat.AdoptPtr(GetAllocator()->AllocateTextFormat(defaultTextFmtArg));
     GASSERT(pDefaultTextFormat);
 }
 
 // FUNCTION: 0x0098C0B0
 void GFxStyledText::SetDefaultParagraphFormat(const GFxTextParagraphFormat &defaultParagraphFmtArg)
 {
-    pDefaultParagraphFormat = *GetAllocator()->AllocateParagraphFormat(defaultParagraphFmtArg);
+    pDefaultParagraphFormat.AdoptPtr(GetAllocator()->AllocateParagraphFormat(defaultParagraphFmtArg));
     GASSERT(pDefaultParagraphFormat);
 }
 
@@ -3176,7 +3178,7 @@ UPInt GFxStyledText::InsertStyledText(const GFxStyledText &textArg, UPInt osArg,
     else
     {
         UPInt remainedLenVar = lengthArg;
-        ParagraphsIterator srcParaIterVar = textArg.GetParagraphIterator();
+        ParagraphsConstIterator srcParaIterVar = textArg.GetParagraphIterator();
         GASSERT(!srcParaIterVar.IsFinished());
 
         GFxTextParagraph *paraVar = *destParaIterVar;
@@ -3190,7 +3192,7 @@ UPInt GFxStyledText::InsertStyledText(const GFxStyledText &textArg, UPInt osArg,
         GASSERT(remLenVar >= indexInParaVar);
         remLenVar -= indexInParaVar;
 
-        GFxTextParagraph *srcParaVar = *srcParaIterVar;
+        const GFxTextParagraph *srcParaVar = *srcParaIterVar;
         GASSERT(srcParaVar);
         paraVar->Copy(pTextAllocator, *srcParaVar, 0, indexInParaVar, srcParaVar->GetLength());
         remainedLenVar -= srcParaVar->GetLength();
@@ -3258,8 +3260,8 @@ UPInt GFxStyledText::InsertStyledText(const GFxStyledText &textArg, UPInt osArg,
 GFxStyledText::GFxStyledText(GFxTextAllocator *allocatorArg) : pTextAllocator(allocatorArg), Paragraphs(), RTFlags(0)
 {
     GASSERT(allocatorArg);
-    pDefaultParagraphFormat = *allocatorArg->AllocateParagraphFormat(GFxTextParagraphFormat());
-    pDefaultTextFormat = *allocatorArg->AllocateTextFormat(GFxTextFormat());
+    pDefaultParagraphFormat.AdoptPtr(allocatorArg->AllocateParagraphFormat(GFxTextParagraphFormat()));
+    pDefaultTextFormat.AdoptPtr(allocatorArg->AllocateTextFormat(GFxTextFormat()));
 }
 
 // FUNCTION: 0x0098D550
