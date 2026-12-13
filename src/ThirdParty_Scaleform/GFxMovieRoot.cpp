@@ -927,6 +927,18 @@ void GFxSetBackgroundColor::Execute(GFxSprite *m)
     }
 }
 
+static inline void AppendLoadVarsUTF16(GFxString &str, wchar_t *text, SInt length, bool littleEndian)
+{
+    wchar_t *p = text + 1;
+    SInt n = length / 2 - 1;
+    for (SInt i = 0; i < n; ++i)
+    {
+        UInt16 unit = p[i];
+        p[i] = littleEndian ? GByteUtil::LEToSystem(unit) : GByteUtil::BEToSystem(unit);
+    }
+    str.AppendString(p, n);
+}
+
 // Reads a LoadVars file (UTF-8 or UTF-16 with a byte order mark) into pdata.
 // FUNCTION: 0x0094EFC0
 bool GFx_ReadLoadVariables(GFile *pfile, GFxString *pdata, SInt *pfileLen)
@@ -942,21 +954,9 @@ bool GFx_ReadLoadVariables(GFile *pfile, GFxString *pdata, SInt *pfileLen)
     wchar_t *text = static_cast<wchar_t *>(pbuf);
     const UInt16 bom = *text;
     if (bom == 0xFEFF)
-    {
-        wchar_t *p = text + 1;
-        SInt n = length / 2 - 1;
-        for (SInt i = 0; i < n; ++i)
-            p[i] = GByteUtil::LEToSystem(UInt16(p[i]));
-        str.AppendString(p, n);
-    }
+        AppendLoadVarsUTF16(str, text, length, true);
     else if (bom == 0xFFFE)
-    {
-        wchar_t *p = text + 1;
-        SInt n = length / 2 - 1;
-        for (SInt i = 0; i < n; ++i)
-            p[i] = GByteUtil::BEToSystem(UInt16(p[i]));
-        str.AppendString(p, n);
-    }
+        AppendLoadVarsUTF16(str, text, length, false);
     else
     {
         const char *p = static_cast<const char *>(pbuf);
