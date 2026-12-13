@@ -9042,7 +9042,7 @@ int CVirtualMachineCommands::PLAYMOVIE(int, int)
     if (g_pVirtualMachine->StackPopResource(&name) == 0)
         return Scripting::VMError::StackUnderflow;
     GameModeController *ctl = g_clientExoApp->gameModeController;
-    GameModeMovie *movie = static_cast<GameModeMovie *>(ctl->modes[ScriptConst::GM_MOVIE]);
+    GameModeMovie *movie = GameModeMovie::FromController(*ctl);
     movie->PlayMovie(ECBase::ECString(name));
     return 0;
 }

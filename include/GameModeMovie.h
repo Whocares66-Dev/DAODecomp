@@ -3,6 +3,8 @@
 // GameModeMovie: a GameMode (sizeof 0x9C). Drafted by tools/gen_headers.py from
 // the matched files.
 #include "GameMode.h"
+#include "GameModeController.h"
+#include "Game/ScriptConstants.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
@@ -11,11 +13,15 @@ namespace Messages
 class ClassInfo;
 }
 class SkipMovieMessage;
-class GameModeController;
 
 class GameModeMovie : public GameMode
 {
   public:
+    static GameModeMovie *FromController(GameModeController &controller)
+    {
+        return static_cast<GameModeMovie *>(controller.modes[ScriptConst::GM_MOVIE]);
+    }
+
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x006DC3E0
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x006DC530
@@ -31,9 +37,9 @@ class GameModeMovie : public GameMode
     void Finish();                               // 0x006DC040
     GameModeMovie(const GameModeMovie &other);   // 0x006DC480
     GameModeMovie(GameModeController *controller,
-                  CameraRig *camera);        // 0x006DC5A0
-    void PlayMovie(const ECBase::ECString &name); // 0x006DC680
-    unsigned char PlayStartupMovies();       // 0x006DC730
+                  CameraRig *camera);              // 0x006DC5A0
+    void PlayMovie(const ECBase::ECString &name);  // 0x006DC680
+    unsigned char PlayStartupMovies();             // 0x006DC730
     void QueueMovie(const ECBase::ECString &name); // 0x006DC660
     bool StartMovie(const ECBase::ECString &name); // 0x006DBEF0
 

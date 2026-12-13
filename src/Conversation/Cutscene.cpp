@@ -7355,7 +7355,7 @@ bool CutscenePlayer::Update(float dt)
                 if (!animatic.empty() && GetEclipseGame() && !flag)
                 {
                     state = 7;
-                    static_cast<GameModeMovie *>(g_clientExoApp->GetGameModeController()->modes[ScriptConst::GM_MOVIE])
+                    GameModeMovie::FromController(*g_clientExoApp->GetGameModeController())
                         ->PlayMovie(animatic + L".bik");
                 }
             }

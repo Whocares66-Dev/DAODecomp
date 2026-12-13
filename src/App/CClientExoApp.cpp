@@ -2663,7 +2663,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
 // FUNCTION: 0x005DD5A0
 void CClientExoApp::PlayStartupMoviesOrReturnToStartMenu()
 {
-    GameModeMovie *movie = static_cast<GameModeMovie *>(gameModeController->modes[ScriptConst::GM_MOVIE]);
+    GameModeMovie *movie = GameModeMovie::FromController(*gameModeController);
     char b = EngineServices::Get()->GetByte_0xE4();
     if (b != 1 && movie != 0)
     {
