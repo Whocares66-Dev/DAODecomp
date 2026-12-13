@@ -83,20 +83,6 @@ struct SocketState
     void *sendHookRef;
 };
 
-extern NetCrit g_netCrit;
-} // namespace DirtySDK
-
-namespace DirtySDK
-{
-}
-
-namespace DirtySDK
-{
-extern char g_socketInAddrBuf[20];
-}
-
-namespace DirtySDK
-{
 __forceinline void parse(SocketLookupRec *result, const char *name)
 {
     for (int i = 0; i < 4; ++i)
@@ -813,8 +799,8 @@ static __forceinline int SocketInfoGlobal(SocketState *state, timeval *tv, int s
     {
         if (buffer != 0 && count > 0)
         {
-            if ((unsigned)count > 0x280)
-                count = 0x280;
+            if ((unsigned)count > sizeof(state->addrMap))
+                count = sizeof(state->addrMap);
             memcpy(buffer, state->addrMap, count);
             return 0;
         }
@@ -823,8 +809,8 @@ static __forceinline int SocketInfoGlobal(SocketState *state, timeval *tv, int s
     {
         if (buffer != 0 && count > 0)
         {
-            if ((unsigned)count > 0xd80)
-                count = 0xd80;
+            if ((unsigned)count > sizeof(state->nameMap))
+                count = sizeof(state->nameMap);
             memcpy(buffer, state->nameMap, count);
             return 0;
         }
@@ -866,7 +852,7 @@ int __cdecl SocketInfo(SocketRec *sock, int selector, int value, void *buffer, i
     if (selector == 'prot')
         return sock->protocol;
     SOCKET s = sock->sock;
-    if (s == (SOCKET)-1)
+    if (s == INVALID_SOCKET)
         return -7;
     if (selector == 'conn' || selector == 'peer')
     {
@@ -1041,28 +1027,27 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
     }
     else if (iOption == 'xmap')
     {
-        iData1 *= sizeof(g_socketState->addrMap[0]);
-        if ((unsigned int)iData1 > sizeof(g_socketState->addrMap))
+        unsigned int size = iData1 * sizeof(g_socketState->addrMap[0]);
+        if (size > sizeof(g_socketState->addrMap))
         {
-            iData1 = sizeof(g_socketState->addrMap);
+            size = sizeof(g_socketState->addrMap);
         }
-        memcpy(g_socketState->addrMap, pData2, iData1);
+        memcpy(g_socketState->addrMap, pData2, size);
         return 0;
     }
     else if (iOption == 'xnam')
     {
-        iData1 *= sizeof(g_socketState->nameMap[0]);
-        if ((unsigned int)iData1 > sizeof(g_socketState->nameMap))
+        unsigned int size = iData1 * sizeof(g_socketState->nameMap[0]);
+        if (size > sizeof(g_socketState->nameMap))
         {
-            iData1 = sizeof(g_socketState->nameMap);
+            size = sizeof(g_socketState->nameMap);
         }
-        memcpy(g_socketState->nameMap, pData2, iData1);
+        memcpy(g_socketState->nameMap, pData2, size);
         return 0;
     }
     else if (iOption == '+xam')
     {
-        for (iMapEntry = 0; iMapEntry < (int)(sizeof(g_socketState->addrMap) / sizeof(g_socketState->addrMap[0]));
-             ++iMapEntry)
+        for (iMapEntry = 0; iMapEntry < _countof(g_socketState->addrMap); ++iMapEntry)
         {
             if (g_socketState->addrMap[iMapEntry].remap == 0)
             {
@@ -1073,8 +1058,7 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
     }
     else if (iOption == '+xnm')
     {
-        for (iMapEntry = 0; iMapEntry < (int)(sizeof(g_socketState->nameMap) / sizeof(g_socketState->nameMap[0]));
-             ++iMapEntry)
+        for (iMapEntry = 0; iMapEntry < _countof(g_socketState->nameMap); ++iMapEntry)
         {
             if (g_socketState->nameMap[iMapEntry].dnsName[0] == '\0')
             {
@@ -1088,8 +1072,7 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
         int iDelEntry = -1;
         if (pData2 != 0)
         {
-            for (iMapEntry = 0; iMapEntry < (int)(sizeof(g_socketState->addrMap) / sizeof(g_socketState->addrMap[0]));
-                 ++iMapEntry)
+            for (iMapEntry = 0; iMapEntry < _countof(g_socketState->addrMap); ++iMapEntry)
             {
                 if (!memcmp(&g_socketState->addrMap[iMapEntry], pData2, sizeof(g_socketState->addrMap[0])))
                 {
@@ -1098,8 +1081,7 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
                 }
             }
         }
-        else if (iData1 >= 0 &&
-                 (unsigned int)iData1 < (sizeof(g_socketState->addrMap) / sizeof(g_socketState->addrMap[0])))
+        else if (iData1 >= 0 && (unsigned int)iData1 < _countof(g_socketState->addrMap))
         {
             iDelEntry = iData1;
         }
@@ -1114,8 +1096,7 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
         int iDelEntry = -1;
         if (pData2 != 0)
         {
-            for (iMapEntry = 0; iMapEntry < (int)(sizeof(g_socketState->nameMap) / sizeof(g_socketState->nameMap[0]));
-                 ++iMapEntry)
+            for (iMapEntry = 0; iMapEntry < _countof(g_socketState->nameMap); ++iMapEntry)
             {
                 if (!memcmp(&g_socketState->nameMap[iMapEntry], pData2, sizeof(g_socketState->nameMap[0])))
                 {
@@ -1124,8 +1105,7 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
                 }
             }
         }
-        else if (iData1 >= 0 &&
-                 (unsigned int)iData1 < (sizeof(g_socketState->nameMap) / sizeof(g_socketState->nameMap[0])))
+        else if (iData1 >= 0 && (unsigned int)iData1 < _countof(g_socketState->nameMap))
         {
             iDelEntry = iData1;
         }
