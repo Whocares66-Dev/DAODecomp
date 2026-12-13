@@ -137,7 +137,7 @@ static __forceinline void WriteJointDrive(Gff4::FlatRef *ref, unsigned int first
 
 static inline void WriteJointLimit(Gff4::FlatRef *ref, unsigned int id, const Vec4 &limit)
 {
-    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(id), limit);
+    ref->SetVector4Field(FindField(*ref, id), limit);
 }
 
 namespace GraphicsStructures
@@ -152,7 +152,7 @@ static inline Gff4::FlatRef NullRef()
 static inline void StoreVector(Gff4::FlatRef &ref, unsigned int id, const Math::Vector4f &v, float w)
 {
     Math::Vector4f value(v.x, v.y, v.z, w);
-    ref.SetVector4Field(ref.GetTemplateView().FindFieldById(id), value);
+    ref.SetVector4Field(FindField(ref, id), value);
 }
 
 } // namespace GraphicsStructures
@@ -560,8 +560,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMapElement(XML_Document_N
                       xmlNode->GetAttribute(L"XScale", g_emptyString).WideToFloat());
     SetFloatFieldById(flatRef, Gff4::FieldId::MMHNodeAgeMapElementScaleY,
                       xmlNode->GetAttribute(L"YScale", g_emptyString).WideToFloat());
-    flatRef->SetDword4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeAgeMapElementColor),
-                            &rgba.r);
+    flatRef->SetDword4Field(FindField(*flatRef, Gff4::FieldId::MMHNodeAgeMapElementColor), &rgba.r);
 }
 
 // FUNCTION: 0x005982A0
@@ -586,8 +585,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLSpawnVolume(XML_Document_Nod
                           GetAttr(xmlNode, L"Radius", L"1").WideToFloat());
         SetFloatFieldById(flatRef, Gff4::FieldId::MMHNodeSpawnVolumeCylinderLength,
                           GetAttr(xmlNode, L"Length", L"1").WideToFloat());
-        flatRef->SetVector4Field(
-            flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeSpawnVolumeCylinderAxis), &axis.x);
+        flatRef->SetVector4Field(FindField(*flatRef, Gff4::FieldId::MMHNodeSpawnVolumeCylinderAxis), &axis.x);
     }
     else if (type.EqualsNoCase(L"Box") == 1)
     {
@@ -611,7 +609,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLTranslation(XML_Document_Nod
 {
     Math::Vector4f value(0.0f, 0.0f, 0.0f, 1.0f);
     ParseVector4Text(xmlNode->GetText(), &value.x);
-    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHTranslation), value);
+    flatRef->SetVector4Field(FindField(*flatRef, Gff4::FieldId::MMHTranslation), value);
 }
 
 // FUNCTION: 0x005989A0
@@ -623,7 +621,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLRotation(XML_Document_Node *
     v[2] = 0.0f;
     v[3] = 1.0f;
     ParseVector4Text(xmlNode->GetText(), v);
-    flatRef->SetFloat4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHRotation), v);
+    flatRef->SetFloat4Field(FindField(*flatRef, Gff4::FieldId::MMHRotation), v);
 }
 
 // FUNCTION: 0x00598A50
@@ -700,7 +698,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLShapeBox(XML_Document_Node *
     v[1] = xmlNode->GetAttribute(L"DimY", g_emptyString).WideToFloat();
     v[2] = xmlNode->GetAttribute(L"DimZ", g_emptyString).WideToFloat();
     v[3] = 0.0f;
-    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHShapeBoxDim), v);
+    flatRef->SetVector4Field(FindField(*flatRef, Gff4::FieldId::MMHShapeBoxDim), v);
     shapeVolume = Math::BoxVolume(v);
 }
 
@@ -743,8 +741,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointDistance(XML_Document_N
 
     SetFloatFieldById(flatRef, Gff4::FieldId::MMHJointDistanceMinDistance, minD);
     SetFloatFieldById(flatRef, Gff4::FieldId::MMHJointDistanceMaxDistance, maxD);
-    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHJointDistanceSpring),
-                             &spring.x);
+    flatRef->SetVector4Field(FindField(*flatRef, Gff4::FieldId::MMHJointDistanceSpring), &spring.x);
     SetDwordFieldById(flatRef, Gff4::FieldId::MMHJointDistanceDistanceFlags, flags);
 }
 
@@ -822,8 +819,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLBoundingBox(XML_Document_Nod
     stream.ResetWideStringStream(xmlNode->GetText());
     ReadVector4FromStream(&stream, &minimum.x);
     ReadVector4FromStream(&stream, &maximum.x);
-    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHBoundingBoxMin), minimum);
-    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHBoundingBoxMax), maximum);
+    flatRef->SetVector4Field(FindField(*flatRef, Gff4::FieldId::MMHBoundingBoxMin), minimum);
+    flatRef->SetVector4Field(FindField(*flatRef, Gff4::FieldId::MMHBoundingBoxMax), maximum);
 }
 
 // FUNCTION: 0x0059A400
@@ -999,8 +996,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     WriteJointLimit(ref, Gff4::FieldId::MMHJoint6dofSwing2Limit, swing2Limit);
     WriteJointLimit(ref, Gff4::FieldId::MMHJoint6dofTwistLimitLow, twistLow);
     WriteJointLimit(ref, Gff4::FieldId::MMHJoint6dofTwistLimitHigh, twistHigh);
-    ref->SetFloat4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHJoint6dofDriveOrientation),
-                        &driveOrientation.x);
+    ref->SetFloat4Field(FindField(*ref, Gff4::FieldId::MMHJoint6dofDriveOrientation), &driveOrientation.x);
     WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveXDriveType, xDrive);
     WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveYDriveType, yDrive);
     WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveZDriveType, zDrive);
@@ -1008,11 +1004,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveTwistDriveType, twistDrive);
     WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveSlerpDriveType, slerpDrive);
 
-    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHJoint6dofDrivePosition), &drivePos.x);
-    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHJoint6dofDriveLinearVelocity),
-                         &driveLinVel.x);
-    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHJoint6dofDriveAngularVelocity),
-                         &driveAngVel.x);
+    ref->SetVector4Field(FindField(*ref, Gff4::FieldId::MMHJoint6dofDrivePosition), &drivePos.x);
+    ref->SetVector4Field(FindField(*ref, Gff4::FieldId::MMHJoint6dofDriveLinearVelocity), &driveLinVel.x);
+    ref->SetVector4Field(FindField(*ref, Gff4::FieldId::MMHJoint6dofDriveAngularVelocity), &driveAngVel.x);
 
     SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofProjectionDistance, projDist);
     SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofProjectionAngle, projAngle);
@@ -1065,8 +1059,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointPulley(XML_Document_Nod
         if (bits & 2)
             flags |= 2;
 
-        ref->SetVector4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHJointPulleyPulley1), &pulley1.x);
-        ref->SetVector4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHJointPulleyPulley2), &pulley2.x);
+        ref->SetVector4Field(FindField(*ref, Gff4::FieldId::MMHJointPulleyPulley1), &pulley1.x);
+        ref->SetVector4Field(FindField(*ref, Gff4::FieldId::MMHJointPulleyPulley2), &pulley2.x);
         SetFloatFieldById(ref, Gff4::FieldId::MMHJointPulleyDistance, distance);
         SetFloatFieldById(ref, Gff4::FieldId::MMHJointPulleyStiffness, stiffness);
         SetFloatFieldById(ref, Gff4::FieldId::MMHJointPulleyRatio, ratio);
@@ -1080,7 +1074,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointPulley(XML_Document_Nod
 
 static inline void SetVectorField(Gff4::FlatRef *out, unsigned int id, const float *v)
 {
-    out->SetVector4Field(out->GetTemplateView().FindFieldById(id), v);
+    out->SetVector4Field(FindField(*out, id), v);
 }
 
 // x, y and z only, as Vector3f's copy constructor.
@@ -1562,7 +1556,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeMesh(XML_Document_Node *
             values.push_back(v);
         }
         unsigned int offset = out->file->AppendUIntArray(values.size(), values.size() ? &*values.begin() : 0);
-        out->SetOffsetField(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHMeshBonesUsed), offset);
+        out->SetOffsetField(FindField(*out, Gff4::FieldId::MMHMeshBonesUsed), offset);
     }
     ECBase::ECString mesh(node->GetAttribute(L"MeshName", g_emptyString));
     if (mesh.length() > 0)
@@ -1592,7 +1586,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeMesh(XML_Document_Node *
     {
         float color[4] = {0.0f, 0.0f, 0.0f, 0.0f};
         ParseVector4Text(GetAttr(node, L"MaterialColor", "1 1 1 1"), color);
-        out->SetDword4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHMeshMaterialColor), color);
+        out->SetDword4Field(FindField(*out, Gff4::FieldId::MMHMeshMaterialColor), color);
     }
     SetByteFieldById(out, Gff4::FieldId::MMHMeshIsVFXMesh, value);
 }
@@ -1656,7 +1650,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeLight(XML_Document_Node 
             unsigned int id = idStr->WideToLongSigned();
             SetDwordFieldById(out, Gff4::FieldId::MMHID, id);
         }
-        out->SetDword4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightColor), &rgba.r);
+        out->SetDword4Field(FindField(*out, Gff4::FieldId::MMHNodePointLightColor), &rgba.r);
     }
     SetFloatFieldById(out, Gff4::FieldId::MMHNodePointLightRadius,
                       node->GetAttribute(L"Radius", g_emptyString).WideToFloat());
@@ -1695,7 +1689,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeAmbientLight(XML_Documen
     ParseVector3Text(node->GetAttribute(L"Color", g_emptyString), color);
     Math::Color4f rgba = MakeColor(color[0], color[1], color[2], 1.0f);
     out->SetStringField(Gff4::FieldId::MMHName, &node->GetAttribute(L"Name", g_emptyString));
-    out->SetDword4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeAmbientLightColor), &rgba.r);
+    out->SetDword4Field(FindField(*out, Gff4::FieldId::MMHNodeAmbientLightColor), &rgba.r);
     SetByteFieldById(out, Gff4::FieldId::MMHUseVariationTint,
                      node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0);
 }
@@ -1712,11 +1706,11 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLIrradianceMap(XML_Document_N
     __declspec(align(16)) float mtx[16];
     out->SetStringField(Gff4::FieldId::MMHLightprobeIrradianceRes, &node->GetAttribute("ResName", g_emptyString));
     ParseMatrix4Text(GetAttr(node, L"MatrixRed", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
-    out->SetFloat16Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHLightProbeIrradianceRed), mtx);
+    out->SetFloat16Field(FindField(*out, Gff4::FieldId::MMHLightProbeIrradianceRed), mtx);
     ParseMatrix4Text(GetAttr(node, L"MatrixGreen", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
-    out->SetFloat16Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHLightProbeIrradianceGreen), mtx);
+    out->SetFloat16Field(FindField(*out, Gff4::FieldId::MMHLightProbeIrradianceGreen), mtx);
     ParseMatrix4Text(GetAttr(node, L"MatrixBlue", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
-    out->SetFloat16Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHLightProbeIrradianceBlue), mtx);
+    out->SetFloat16Field(FindField(*out, Gff4::FieldId::MMHLightProbeIrradianceBlue), mtx);
 }
 
 // FUNCTION: 0x0059FD70
@@ -1820,23 +1814,21 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Nod
 
     Math::Vector4f axis(0.0f, 0.0f, 0.0f);
     ParseVector3Text(GetAttr(node, L"MeshParticleUpAxis", L"0 0 1"), &axis.x);
-    out->SetVector4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeEmitMeshParticleUpAxis), &axis.x);
+    out->SetVector4Field(FindField(*out, Gff4::FieldId::MMHNodeEmitMeshParticleUpAxis), &axis.x);
 
     ParseVector3Text(GetAttr(node, L"MeshParticleRollAxis", L"1 0 0"), &axis.x);
-    out->SetVector4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeEmitMeshParticleRollAxis), &axis.x);
+    out->SetVector4Field(FindField(*out, Gff4::FieldId::MMHNodeEmitMeshParticleRollAxis), &axis.x);
 
     Math::Vector4f worldAccel(0.0f, 0.0f, 0.0f);
     ParseVector3Text(GetAttr(node, L"WorldAxisAcceleration", L"0 0 0"), &worldAccel.x);
-    out->SetVector4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeEmitWorldAxisAcceleration),
-                         &worldAccel.x);
+    out->SetVector4Field(FindField(*out, Gff4::FieldId::MMHNodeEmitWorldAxisAcceleration), &worldAccel.x);
 
     SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitOptionsObjectSpaceAcceleration,
                      node->GetAttribute(L"ObjectSpaceAcceleration", g_emptyString).WideToLongSigned() != 0);
 
     Math::Vector4f colorMult(0.0f, 0.0f, 0.0f, 0.0f);
     ParseVector4Text(GetAttr(node, L"AgeMapColorMultiplier", "1 1 1 1"), &colorMult.x);
-    out->SetDword4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeEmitAgemapColorMultiplier),
-                        &colorMult.x);
+    out->SetDword4Field(FindField(*out, Gff4::FieldId::MMHNodeEmitAgemapColorMultiplier), &colorMult.x);
 
     SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitAgemapScalexMultiplier,
                       GetAttr(node, L"AgeMapScaleXMultiplier", "1").WideToFloat());
@@ -2056,8 +2048,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeCloth(XML_Document_Node 
     SetFloatFieldById(out, Gff4::FieldId::MMHClothAttachmentResponseCoefficient, attachmentResponse);
     SetFloatFieldById(out, Gff4::FieldId::MMHClothAttachmentTearFactor, attachmentTearFactor);
     SetDwordFieldById(out, Gff4::FieldId::MMHClothSolverIterations, solverIterations);
-    out->SetVector4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHClothExternalAcceleration),
-                         &externalAcceleration.x);
+    out->SetVector4Field(FindField(*out, Gff4::FieldId::MMHClothExternalAcceleration), &externalAcceleration.x);
     SetFloatFieldById(out, Gff4::FieldId::MMHClothWakeUpCounter, wakeUpCounter);
     SetFloatFieldById(out, Gff4::FieldId::MMHClothSleepLinearVelocity, sleepLinearVelocity);
 
@@ -2101,7 +2092,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeCloth(XML_Document_Node 
     }
     Physics::MemoryReadStream readStream = stream->MakeReadStream();
     unsigned int offset = out->file->AppendByteArray(readStream.length, readStream.data);
-    out->SetOffsetField(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHClothCookedDataStream), offset);
+    out->SetOffsetField(FindField(*out, Gff4::FieldId::MMHClothCookedDataStream), offset);
     delete stream;
     clothPoints.clear();
     clothIndices.clear();
@@ -2111,7 +2102,7 @@ namespace GraphicsStructures
 {
 static inline void SetDwordValueById(Gff4::FlatRef *out, unsigned int id, unsigned int value)
 {
-    out->SetDwordField(out->GetTemplateView().FindFieldById(id), &value);
+    out->SetDwordField(FindField(*out, id), &value);
 }
 
 // FUNCTION: 0x005A4070
@@ -2167,10 +2158,10 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
     unsigned int vertices = file->AppendByteArray(meshChunk->GetVertexDataSize(), meshChunk->vertexData);
     file = out->file;
     unsigned int indices = file->AppendByteArray(meshChunk->GetIndexDataSize(), meshChunk->indexData);
-    out->SetOffsetField(out->GetTemplateView().FindFieldById(Gff4::FieldId::MeshVertexData), vertices);
-    out->SetOffsetField(out->GetTemplateView().FindFieldById(Gff4::FieldId::MeshIndexData), indices);
+    out->SetOffsetField(FindField(*out, Gff4::FieldId::MeshVertexData), vertices);
+    out->SetOffsetField(FindField(*out, Gff4::FieldId::MeshIndexData), indices);
 
-    Gff4::Field *field = out->GetTemplateView().FindFieldById(Gff4::FieldId::MeshChunkBounds);
+    Gff4::Field *field = FindField(*out, Gff4::FieldId::MeshChunkBounds);
     Gff4::FlatRef bounds;
     if (field)
     {
@@ -2191,7 +2182,7 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
     unsigned int count = CountVertexElements(elements);
     Gff4::FlatFile *vertexFile = out->file;
     unsigned int offset = vertexFile->AllocStructArray(tmplVertexDecl, count, 0);
-    out->SetOffsetField(out->GetTemplateView().FindFieldById(Gff4::FieldId::MeshChunkVertexDeclarator), offset);
+    out->SetOffsetField(FindField(*out, Gff4::FieldId::MeshChunkVertexDeclarator), offset);
     Gff4::FlatListRef list;
     out->file->GetOffsetFirstRefAt(&list, offset);
     for (unsigned int i = 0; i < count; ++i)
@@ -2257,8 +2248,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLShape(XML_Document_Node *nod
     SetDwordFieldById(ref, Gff4::FieldId::MMHShapeType, value);
     ref->SetStringField(Gff4::FieldId::MMHShapeName, &node->GetAttribute(L"Name", g_emptyString));
     ref->SetStringField(Gff4::FieldId::MMHShapePmatName, &node->GetAttribute(L"PMatName", g_emptyString));
-    ref->SetFloat4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHShapeRotation), &rotation.x);
-    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHShapePosition), position);
+    ref->SetFloat4Field(FindField(*ref, Gff4::FieldId::MMHShapeRotation), &rotation.x);
+    ref->SetVector4Field(FindField(*ref, Gff4::FieldId::MMHShapePosition), position);
     {
         unsigned groupValue = group;
         SetDwordFieldById(ref, Gff4::FieldId::MMHCollisionGroup, groupValue);
@@ -2324,7 +2315,7 @@ static inline void SetJointType(Gff4::FlatRef *out, unsigned int id, const unsig
 {
     // VC8 emits a direct call through this member pointer and keeps the joint type in the input record.
     void (Gff4::FlatRef::*setter)(Gff4::Field *, const unsigned int *) const = &Gff4::FlatRef::SetDwordField;
-    (out->*setter)(out->GetTemplateView().FindFieldById(id), v);
+    (out->*setter)(FindField(*out, id), v);
 }
 
 // FUNCTION: 0x005A5620
@@ -2569,7 +2560,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes(XML_Document_Node
         if (!offsets.empty())
         {
             unsigned blockOffset = file->AddCountedBlock(offsets.size(), 0);
-            ref->SetOffsetField(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHChildren), blockOffset);
+            ref->SetOffsetField(FindField(*ref, Gff4::FieldId::MMHChildren), blockOffset);
             Gff4::FlatBlockRef list = file->GetBlockRef(blockOffset);
             // The count is followed by (type word, byte offset) entries.
             for (unsigned i = 0; i < offsets.size(); ++i)
@@ -2810,7 +2801,7 @@ unsigned char GraphicsStructures::XMLToGff4Converter::ReadXMLPhysicsNodes(XML_Do
         if (!offsets.empty())
         {
             unsigned block = file->AddCountedBlock(offsets.size(), 0);
-            ref->SetOffsetField(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHChildren), block);
+            ref->SetOffsetField(FindField(*ref, Gff4::FieldId::MMHChildren), block);
             Gff4::FlatBlockRef list = file->GetBlockRef(block);
             // The count is followed by (type word, byte offset) entries.
             for (unsigned i = 0; i < offsets.size(); ++i)
