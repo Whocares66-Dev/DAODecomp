@@ -455,48 +455,46 @@ bool GFxTextEditorKit::CalcCursorRectInLineBuffer(UPInt charIndexArg, GRectF *cu
 {
     GASSERT(cursorRectArg);
     pDocView->ForceReformat();
-    UInt lineIndexVar = pDocView->GetLineIndexOfChar(charIndexArg);
+    UInt lineIndex = pDocView->GetLineIndexOfChar(charIndexArg);
 
-    if (lineIndexVar != ~0u)
+    if (lineIndex != ~0u)
     {
-        GFxTextLineBuffer::Line &lineVar = pDocView->LineBuffer[lineIndexVar];
+        GFxTextLineBuffer::Line &line = pDocView->LineBuffer[lineIndex];
 
-        UPInt osInLineVar = charIndexArg - lineVar.GetTextPos();
-        SInt xoffsetVar = 0;
+        UPInt offsetInLine = charIndexArg - line.GetTextPos();
+        SInt xOffset = 0;
 
-        GFxTextLineBuffer::GlyphIterator gitVar = lineVar.Begin();
-        UInt nGlyphVar = 0;
+        GFxTextLineBuffer::GlyphIterator glyph = line.Begin();
+        UInt glyphIndex = 0;
 
-        for (; !gitVar.IsFinished(); ++gitVar)
+        for (; !glyph.IsFinished(); ++glyph)
         {
-            const GFxTextLineBuffer::GlyphEntry &geVar = gitVar.GetGlyph();
-            if (geVar.GetLength() != 0 || geVar.IsNewLineChar())
+            const GFxTextLineBuffer::GlyphEntry &entry = glyph.GetGlyph();
+            if (entry.GetLength() != 0 || entry.IsNewLineChar())
                 break;
-            xoffsetVar += geVar.GetAdvance();
-            ++nGlyphVar;
+            xOffset += entry.GetAdvance();
+            ++glyphIndex;
         }
-        for (UInt iVar = 0; iVar < osInLineVar && !gitVar.IsFinished(); ++gitVar)
+        for (UInt offset = 0; offset < offsetInLine && !glyph.IsFinished(); ++glyph)
         {
-            const GFxTextLineBuffer::GlyphEntry &geVar = gitVar.GetGlyph();
-            xoffsetVar += geVar.GetAdvance();
+            const GFxTextLineBuffer::GlyphEntry &entry = glyph.GetGlyph();
+            xOffset += entry.GetAdvance();
 
-            if (!avoidComposStrArg || !geVar.IsComposStrGlyph())
-                iVar += geVar.GetLength();
-            ++nGlyphVar;
+            if (!avoidComposStrArg || !entry.IsComposStrGlyph())
+                offset += entry.GetLength();
+            ++glyphIndex;
         }
-        Float wVar = 0;
-        if (!gitVar.IsFinished())
-        {
-            wVar = Float(gitVar.GetGlyph().GetAdvance());
-        }
-        cursorRectArg->Left = lineVar.GetOffsetX() + Float(xoffsetVar);
-        cursorRectArg->Top = lineVar.GetOffsetY();
-        cursorRectArg->Right = cursorRectArg->Left + wVar;
-        cursorRectArg->Bottom = cursorRectArg->Top + lineVar.GetHeight();
+        Float glyphWidth = 0;
+        if (!glyph.IsFinished())
+            glyphWidth = glyph.GetGlyph().GetAdvance();
+        cursorRectArg->Left = line.GetOffsetX() + xOffset;
+        cursorRectArg->Top = line.GetOffsetY();
+        cursorRectArg->Right = cursorRectArg->Left + glyphWidth;
+        cursorRectArg->Bottom = cursorRectArg->Top + line.GetHeight();
         if (lineIndexArg)
-            *lineIndexArg = lineIndexVar;
+            *lineIndexArg = lineIndex;
         if (glyphIndexArg)
-            *glyphIndexArg = nGlyphVar;
+            *glyphIndexArg = glyphIndex;
         return true;
     }
     return false;
