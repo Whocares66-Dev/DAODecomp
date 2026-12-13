@@ -169,6 +169,11 @@ void EclipseUmbraScene::ClearObjectVisibleFlag(Graphics::IBaseObject *object)
     object->ClearFlagBits(0x20);
 }
 
+static inline UserPointer *BindingUser(Umbra::ReferenceCount *reference)
+{
+    return static_cast<UserPointer *>(reference->getUserPointer());
+}
+
 // FUNCTION: 0x00466840
 void EclipseUmbraScene::ReleaseUmbraBinding(UmbraBinding *binding)
 {
@@ -177,10 +182,10 @@ void EclipseUmbraScene::ReleaseUmbraBinding(UmbraBinding *binding)
         Umbra::ReferenceCount *ref = binding->shadowObject;
         if (ref != 0)
         {
-            void *user = ref->getUserPointer();
+            UserPointer *user = BindingUser(ref);
             if (user != 0)
             {
-                delete static_cast<UserPointer *>(user);
+                delete user;
             }
             ref->release();
             binding->shadowObject = 0;
@@ -477,44 +482,6 @@ EclipseUmbraScene::~EclipseUmbraScene()
 
 } // namespace Renderer
 
-static __forceinline void UpdateEmitterBounds(Umbra::Object *object, Math::AABB &bounds)
-{
-    const Math::Vector4f &upper = bounds.max;
-    const Math::Vector4f &lower = bounds.min;
-    if (Vector3::NotEquals(&upper, &lower))
-    {
-        object->set(7, false);
-        __declspec(align(16)) Umbra::Matrix4x4 matrix;
-        memset(&matrix, 0, sizeof(matrix));
-
-        static const volatile float minimumExtent = 0.001f;
-        double x = static_cast<float>(upper.x - lower.x);
-        double minimum;
-        if (x < 0.001f)
-        {
-            minimum = minimumExtent;
-            matrix.row0.x = minimum;
-        }
-        else
-        {
-            matrix.row0.x = x;
-            minimum = minimumExtent;
-        }
-        double y = static_cast<float>(upper.y - lower.y);
-        if (y < 0.001f)
-            matrix.row1.y = minimum;
-        else
-            matrix.row1.y = y;
-        double z = static_cast<float>(upper.z - lower.z);
-        matrix.row2.z = z < 0.001f ? minimum : z;
-        matrix.row3.x = lower.x;
-        matrix.row3.y = lower.y;
-        matrix.row3.z = lower.z;
-        matrix.row3.w = 1.0f;
-        object->setObjectToCellMatrix(matrix);
-    }
-}
-
 // FUNCTION: 0x00467380
 void Renderer::EclipseUmbraScene::UpdateEmitters()
 {
@@ -553,7 +520,40 @@ void Renderer::EclipseUmbraScene::UpdateEmitters()
             if (visible)
             {
                 node->FadeIn();
-                UpdateEmitterBounds(object, *bounds);
+                const Math::Vector4f &upper = bounds->max;
+                const Math::Vector4f &lower = bounds->min;
+                if (Vector3::NotEquals(&upper, &lower))
+                {
+                    object->set(7, false);
+                    __declspec(align(16)) Umbra::Matrix4x4 matrix;
+                    memset(&matrix, 0, sizeof(matrix));
+
+                    static const volatile float minimumExtent = 0.001f;
+                    double x = static_cast<float>(upper.x - lower.x);
+                    double minimum;
+                    if (x < 0.001f)
+                    {
+                        minimum = minimumExtent;
+                        matrix.row0.x = minimum;
+                    }
+                    else
+                    {
+                        matrix.row0.x = x;
+                        minimum = minimumExtent;
+                    }
+                    double y = static_cast<float>(upper.y - lower.y);
+                    if (y < 0.001f)
+                        matrix.row1.y = minimum;
+                    else
+                        matrix.row1.y = y;
+                    double z = static_cast<float>(upper.z - lower.z);
+                    matrix.row2.z = z < 0.001f ? minimum : z;
+                    matrix.row3.x = lower.x;
+                    matrix.row3.y = lower.y;
+                    matrix.row3.z = lower.z;
+                    matrix.row3.w = 1.0f;
+                    object->setObjectToCellMatrix(matrix);
+                }
             }
             else
             {
@@ -586,7 +586,7 @@ void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
         Umbra::ReferenceCount *ref = binding->object;
         if (ref != 0)
         {
-            delete static_cast<UserPointer *>(ref->getUserPointer());
+            delete BindingUser(ref);
             ref->setUserPointer(0);
             ref->release();
         }
@@ -612,7 +612,7 @@ void EclipseUmbraScene::RemoveObject(Graphics::IBaseObject *objectInterface)
         Umbra::ReferenceCount *ref = binding->object;
         if (ref != 0)
         {
-            delete static_cast<UserPointer *>(ref->getUserPointer());
+            delete BindingUser(ref);
             ref->setUserPointer(0);
             ref->release();
         }
@@ -690,6 +690,11 @@ static inline void BindNode(Umbra::Object *proxy, Graphics::IRenderableNode *nod
     proxy->setUserPointer(user);
 }
 
+static inline GraphicsStructures::Object *AsObject(Graphics::IRenderable *owner)
+{
+    return static_cast<GraphicsStructures::Object *>(owner);
+}
+
 // FUNCTION: 0x004678F0
 void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
 {
@@ -718,7 +723,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
             Umbra::Matrix4x4 transform = ToUmbraMatrix(*world.Transpose(&transposed));
             object->setObjectToCellMatrix(transform);
             if (mesh->slot08() && !mesh->IsWorldPlacementBaked() &&
-                (static_cast<GraphicsStructures::Object *>(node->GetOwnerRenderable())->GetFlags() & 0x10000))
+                (AsObject(node->GetOwnerRenderable())->GetFlags() & 0x10000))
             {
                 secondary = Umbra::Object::create(model);
                 secondary->setObjectToCellMatrix(transform);
@@ -790,8 +795,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
     }
     default: {
         object = Umbra::Object::create(unitSphereModel);
-        if (node->GetOwnerRenderable() &&
-            (static_cast<GraphicsStructures::Object *>(node->GetOwnerRenderable())->GetFlags() & 0x40) &&
+        if (node->GetOwnerRenderable() && (AsObject(node->GetOwnerRenderable())->GetFlags() & 0x40) &&
             node->GetBoundingSphere())
         {
             Math::Sphere *sphere = node->GetBoundingSphere();
@@ -817,9 +821,8 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
     }
     }
 
-    if (node->GetOwnerRenderable() &&
-        ((static_cast<GraphicsStructures::Object *>(node->GetOwnerRenderable())->GetFlags() & 0x1000) ||
-         (static_cast<GraphicsStructures::Object *>(node->GetOwnerRenderable())->GetFlags() & 0x200)))
+    if (node->GetOwnerRenderable() && ((AsObject(node->GetOwnerRenderable())->GetFlags() & 0x1000) ||
+                                       (AsObject(node->GetOwnerRenderable())->GetFlags() & 0x200)))
     {
         object->set(7, true);
         enabled = false;
