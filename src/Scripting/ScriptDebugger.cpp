@@ -21,7 +21,7 @@ inline int PreviousFrame(int count)
     return --count;
 }
 
-// FUNCTION: 0x00A3D200
+// FUNCTION: 0x00A3D200 ScriptSourceHandle::ScriptSourceHandle
 ScriptSourceHandle::ScriptSourceHandle()
 {
 }

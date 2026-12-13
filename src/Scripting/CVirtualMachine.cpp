@@ -1352,78 +1352,63 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
 
 // From src/Scripting/0x00A2FB90_CVirtualMachineStack_SaveStack.cpp
 // FUNCTION: 0x00A2FB90
-void CVirtualMachineStack::SaveStack(const CVirtualMachineStack *source, int localsBytes, int globalsBytes)
+void CVirtualMachineStack::SaveStack(const CVirtualMachineStack *source, int locals, int globals)
 {
-    unsigned int uVar2;
-    int *piVar3;
     Reset();
-    localsBytes = localsBytes >> 2;
-    globalsBytes = globalsBytes >> 2;
-    this->tags = 0;
-    this->values = 0;
-    this->capacity = 0;
-    this->bp = 0;
-    this->sp = 0;
-    if (localsBytes == 0 && globalsBytes == 0)
+    // Convert byte counts to four-byte stack cells.
+    locals >>= 2;
+    globals >>= 2;
+    tags = 0;
+    values = 0;
+    capacity = 0;
+    bp = 0;
+    sp = 0;
+    if (locals == 0 && globals == 0)
     {
-        globalsBytes = source->bp;
-        localsBytes = source->sp - globalsBytes;
+        globals = source->bp;
+        locals = source->sp - globals;
     }
-    if (globalsBytes > 0x10000)
+    if (globals > 0x10000)
     {
-        globalsBytes = 0x10000;
+        globals = 0x10000;
     }
-    else if (globalsBytes < 0)
+    else if (globals < 0)
     {
-        globalsBytes = 0;
+        globals = 0;
     }
-    int basePointer = source->bp;
-    if (basePointer < globalsBytes)
+    const int basePointer = source->bp;
+    if (basePointer < globals)
     {
-        globalsBytes = basePointer;
+        globals = basePointer;
     }
-    if (localsBytes > 0x10000)
+    if (locals > 0x10000)
     {
-        localsBytes = 0x10000;
+        locals = 0x10000;
     }
-    else if (localsBytes < 0)
+    else if (locals < 0)
     {
-        localsBytes = 0;
+        locals = 0;
     }
-    if (basePointer < globalsBytes)
+    // The original repeats the globals clamp after bounding locals (0x00A2FC00).
+    if (basePointer < globals)
     {
-        globalsBytes = basePointer;
+        globals = basePointer;
     }
-    int total = localsBytes;
-    total += globalsBytes;
+    const int total = locals + globals;
     if (total != 0)
     {
-        int cap = total + 0x10;
-        this->tags = new int[cap];
-        this->values = new Cell[cap];
-        this->capacity = cap;
-        this->sp = total;
-        this->bp = globalsBytes;
-        std::memcpy(tags + globalsBytes, source->tags + (source->sp - localsBytes), localsBytes * sizeof(*tags));
-        std::memcpy(tags, source->tags + (source->bp - globalsBytes), globalsBytes * sizeof(*tags));
-        int index = 0;
-        if (0 < globalsBytes)
-        {
-            do
-            {
-                this->CopyCellValue((source->bp - globalsBytes) + index, index, source);
-                index = index + 1;
-            } while (index < globalsBytes);
-        }
-        globalsBytes = 0;
-        if (0 < localsBytes)
-        {
-            do
-            {
-                this->CopyCellValue((source->sp - localsBytes) + globalsBytes, this->bp + globalsBytes, source);
-                globalsBytes = globalsBytes + 1;
-            } while (globalsBytes < localsBytes);
-        }
+        const int cap = total + 0x10;
+        tags = new int[cap];
+        values = new Cell[cap];
+        capacity = cap;
+        sp = total;
+        bp = globals;
+        std::memcpy(tags + globals, source->tags + (source->sp - locals), locals * sizeof(*tags));
+        std::memcpy(tags, source->tags + (source->bp - globals), globals * sizeof(*tags));
+        for (int index = 0; index < globals; ++index)
+            CopyCellValue(source->bp - globals + index, index, source);
+        for (int index = 0; index < locals; ++index)
+            CopyCellValue(source->sp - locals + index, bp + index, source);
     }
 }
 
