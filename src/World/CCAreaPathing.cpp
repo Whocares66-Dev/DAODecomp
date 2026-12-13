@@ -773,12 +773,6 @@ static inline float Dot(const volatile Math::Vector4f &a, const Math::Vector4f &
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
-static inline float LengthSquared2D(const Math::Vector4f &a)
-{
-    float zero = 0.0f;
-    return a.x * a.x + a.y * a.y + zero * zero;
-}
-
 static inline Math::Vector4f *SetEndpoint(Math::Vector4f &dst, const Math::Vector4f &src)
 {
     dst.v = src.v;
@@ -840,7 +834,9 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
             const float radiusSquared = otherRadius * otherRadius;
             const Math::Vector4f fromStart(_mm_sub_ps(center->v, _mm_load_ps(&creature->position.x)));
             difference.v = _mm_sub_ps(center->v, pos->v);
-            if (radiusSquared < LengthSquared2D(fromStart) && radiusSquared < LengthSquared2D(difference))
+            const Vector3f startXY(fromStart.x, fromStart.y, 0.0f);
+            const Vector3f endXY(difference.x, difference.y, 0.0f);
+            if (radiusSquared < startXY.Dot(startXY) && radiusSquared < endXY.Dot(endXY))
             {
                 out->RemoveValue(other);
                 --i;
