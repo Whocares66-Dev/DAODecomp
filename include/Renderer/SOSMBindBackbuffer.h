@@ -6,7 +6,8 @@ namespace Renderer
 class SOSMBindBackbuffer : public ISubmissionOperation
 {
   public:
-    virtual void Execute(void *objects); // override slot 1, matched, 0x0046F600
+    virtual void Execute(
+        ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes); // override slot 1, matched, 0x0046F600
     SOSMBindBackbuffer();
     virtual int Get();
 };

@@ -7,7 +7,7 @@ class SOSMStartPartition : public ISubmissionOperation
 {
   public:
     SOSMStartPartition(int partition);
-    virtual void Execute(void *objects);
+    virtual void Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes);
     virtual int Get()
     {
         return 7;

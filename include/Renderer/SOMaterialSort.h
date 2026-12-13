@@ -18,7 +18,8 @@ class SOMaterialSort : public ISubmissionOperation
         bool operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b) const;
     };
 
-    virtual void Execute(void *nodes); // override slot 1, matched, 0x00472230
+    virtual void Execute(
+        ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes); // override slot 1, matched, 0x00472230
     SOMaterialSort();
     virtual int Get();
 };

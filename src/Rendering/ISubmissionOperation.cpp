@@ -231,7 +231,7 @@ Renderer::SOFBEffectEventTrigger::SOFBEffectEventTrigger(int kind, int event) : 
 
 // From src/Rendering/0x0046F440_Renderer_SOFBEffectEventTrigger_Execute.cpp
 // FUNCTION: 0x0046F440
-void Renderer::SOFBEffectEventTrigger::Execute(void *objects)
+void Renderer::SOFBEffectEventTrigger::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
     ::Renderer::FrameBufferEffects::TriggerEvent(this->eventId);
 }
@@ -275,7 +275,7 @@ Renderer::SOSMStartPartition::SOSMStartPartition(int partition) : ISubmissionOpe
 
 // From src/Rendering/0x0046F530_Renderer_SOSMStartPartition_Execute.cpp
 // FUNCTION: 0x0046F530
-void Renderer::SOSMStartPartition::Execute(void *objects)
+void Renderer::SOSMStartPartition::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
     ::Renderer::ShadowMaps::StartPartition(this->partition);
 }
@@ -289,7 +289,7 @@ Renderer::SOSMStopPartition::SOSMStopPartition() : ISubmissionOperation(2)
 
 // From src/Rendering/0x0046F560_Renderer_SOSMStopPartition_Execute.cpp
 // FUNCTION: 0x0046F560
-void Renderer::SOSMStopPartition::Execute(void *objects)
+void Renderer::SOSMStopPartition::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
     ::Renderer::ShadowMaps::StopPartition();
 }
@@ -303,7 +303,7 @@ Renderer::SOSMRenderFadedSpeedTrees::SOSMRenderFadedSpeedTrees() : ISubmissionOp
 
 // From src/Rendering/0x0046F590_Renderer_SOSMRenderFadedSpeedTrees_Execute.cpp
 // FUNCTION: 0x0046F590
-void Renderer::SOSMRenderFadedSpeedTrees::Execute(void *objects)
+void Renderer::SOSMRenderFadedSpeedTrees::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
     SpeedTree::DrawFadedInstances(GetViewState());
 }
@@ -318,7 +318,7 @@ Renderer::SOSMBlurPartition::SOSMBlurPartition(int partition) : ISubmissionOpera
 
 // From src/Rendering/0x0046F5C0_Renderer_SOSMBlurPartition_Execute.cpp
 // FUNCTION: 0x0046F5C0
-void Renderer::SOSMBlurPartition::Execute(void *objects)
+void Renderer::SOSMBlurPartition::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
     ::Renderer::ShadowMaps::BlurPartition(this->partition);
 }
@@ -338,7 +338,7 @@ Renderer::SOSMBindBackbuffer::SOSMBindBackbuffer() : ISubmissionOperation(2)
 
 // From src/Rendering/0x0046F600_Renderer_SOSMBindBackbuffer_Execute.cpp
 // FUNCTION: 0x0046F600
-void Renderer::SOSMBindBackbuffer::Execute(void *objects)
+void Renderer::SOSMBindBackbuffer::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
     ::Renderer::ShadowMaps::BindBackbuffer();
 }
@@ -817,7 +817,7 @@ Renderer::SOFBEffectStage::SOFBEffectStage(wchar_t *effect, wchar_t *stage) : IS
 
 // From src/Rendering/0x00471830_Renderer_SOFBEffectStage_Execute.cpp
 // FUNCTION: 0x00471830
-inline void Renderer::SOFBEffectStage::Execute(void *objects)
+inline void Renderer::SOFBEffectStage::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
     if (this->enabled != 0)
     {
@@ -968,30 +968,26 @@ void Renderer::SubmissionStage::MergeAffinityDirective(IAffinityDirective *direc
 
 // From src/Rendering/0x004721C0_Renderer_SODistanceSort_Execute.cpp
 // FUNCTION: 0x004721C0
-void Renderer::SODistanceSort::Execute(void *nodes)
+void Renderer::SODistanceSort::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes)
 {
     Graphics::ICamera *t = g_graphics->GetCurrentScene()->GetCamera();
     t->GetPosition(&s_eyePosition.x);
-    ECBase::ECDynArray<Graphics::IRenderableNode *> *list =
-        static_cast<ECBase::ECDynArray<Graphics::IRenderableNode *> *>(nodes);
     switch (farthest)
     {
     case 0:
-        list->Sort(CameraDistanceLess());
+        nodes->Sort(CameraDistanceLess());
         break;
     case 1:
-        list->Sort(CameraDistanceGreater());
+        nodes->Sort(CameraDistanceGreater());
         break;
     }
 }
 
 // From src/Rendering/0x00472230_Renderer_SOMaterialSort_Execute.cpp
 // FUNCTION: 0x00472230
-void Renderer::SOMaterialSort::Execute(void *nodes)
+void Renderer::SOMaterialSort::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes)
 {
-    ECBase::ECDynArray<Graphics::IRenderableNode *> *list =
-        static_cast<ECBase::ECDynArray<Graphics::IRenderableNode *> *>(nodes);
-    list->Sort(Less());
+    nodes->Sort(Less());
 }
 
 // FUNCTION: 0x00472280
@@ -1076,7 +1072,7 @@ int Renderer::SOMaterialSort::Get()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Renderer::ISubmissionOperation::Execute(void *)
+void Renderer::ISubmissionOperation::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
 }
 

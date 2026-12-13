@@ -13,7 +13,7 @@ class SODistanceSort : public ISubmissionOperation
 {
   public:
     SODistanceSort(int farthest);
-    virtual void Execute(void *nodes);
+    virtual void Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes);
     virtual int Get();
     static float __cdecl DistanceSquaredToEye(Graphics::IRenderableNode *object);
     static Vector3 s_eyePosition;

@@ -8,7 +8,7 @@ class SOFBEffectEventTrigger : public ISubmissionOperation
 {
   public:
     SOFBEffectEventTrigger(int kind, int event);
-    virtual void Execute(void *objects);
+    virtual void Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes);
     virtual int Get();
     int eventId;
 };

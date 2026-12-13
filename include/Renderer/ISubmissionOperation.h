@@ -1,5 +1,9 @@
 #pragma once
-namespace Graphics { class IRenderableNode; }
+#include "ECBase/ECDynArray.h"
+namespace Graphics
+{
+class IRenderableNode;
+}
 
 namespace Renderer
 {
@@ -8,7 +12,7 @@ class ISubmissionOperation
 {
   public:
     virtual ~ISubmissionOperation();
-    virtual void Execute(void *objects);
+    virtual void Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes);
     virtual void ExecuteOnObject(Graphics::IRenderableNode *object);
     virtual int Get();
 

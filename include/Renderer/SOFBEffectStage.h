@@ -10,8 +10,9 @@ namespace Renderer
 class SOFBEffectStage : public ISubmissionOperation
 {
   public:
-    virtual ~SOFBEffectStage();          // slot 0, 0x004718C0
-    virtual void Execute(void *objects); // override slot 1, matched, 0x00471830
+    virtual ~SOFBEffectStage(); // slot 0, 0x004718C0
+    virtual void Execute(
+        ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes); // override slot 1, matched, 0x00471830
     virtual int Get();
     SOFBEffectStage(wchar_t *, wchar_t *);
     FrameBufferEffect *eventGroup;  // +0xC
