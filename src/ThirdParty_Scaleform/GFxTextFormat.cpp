@@ -405,8 +405,6 @@ void GFxTextFormat::SetItalic(bool enabled)
 // FUNCTION: 0x009A0EE0
 GFxTextFormat GFxTextFormat::Merge(const GFxTextFormat &other) const
 {
-    // VC8 initializes this stack slot before constructing the return value.
-    volatile int returnState = 0;
     GFxTextFormat result(*this);
     if (other.IsBoldSet())
         result.SetBold(other.IsBold());
@@ -427,13 +425,13 @@ GFxTextFormat GFxTextFormat::Merge(const GFxTextFormat &other) const
     if (other.IsFontListSet())
         result.SetFontList(other.GetFontList());
     if (other.IsFontHandleSet())
-        result.SetFontHandle(other.pFontHandle);
+        result.SetFontHandle(other.GetFontHandle());
     if (other.IsUrlCleared())
         result.ClearUrl();
     else if (other.IsUrlSet())
         result.SetUrl(other.Url);
     if (other.IsImageDescSet())
-        result.SetImageDesc(other.pImageDesc);
+        result.SetImageDesc(other.GetImageDesc());
     return result;
 }
 
