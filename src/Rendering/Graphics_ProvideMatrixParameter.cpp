@@ -39,97 +39,98 @@ extern template void std::vector<Math::VectorUA4f>::resize(size_type); // 0x0046
 // FUNCTION: 0x004F85D0
 bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderContext *renderContext,
                                               Graphics::MaterialParam *parameter,
-                                              Graphics::MaterialParameterBlock *arg4)
+                                              Graphics::MaterialParameterBlock *passBlock)
 {
-    bool bl = false;
-    Math::Matrix4x4f local350;
-    Math::Matrix4x4f local290;
+    bool transpose = false;
+    Math::Matrix4x4f matrix;
+    Math::Matrix4x4f matrixResult;
     Math::Matrix4x4f temps[9];
-    Math::Matrix4x4f local2d0;
-    Math::Matrix4x4f local310;
+    Math::Matrix4x4f viewPart;
+    Math::Matrix4x4f translation;
 
     switch (usageId)
     {
     case 0x22:
-        bl = true;
+        transpose = true;
     case 0x21:
-        local350 = renderContext->projection;
+        matrix = renderContext->projection;
         break;
     case 0x24:
-        bl = true;
+        transpose = true;
     case 0x23:
-        local350 = *renderContext->GetViewMatrix();
+        matrix = *renderContext->GetViewMatrix();
         break;
     case 0x26:
-        bl = true;
+        transpose = true;
     case 0x25:
-        local350 = *renderContext->GetViewMatrix();
-        local350 = *local350.InverseRigid(&temps[3]);
+        matrix = *renderContext->GetViewMatrix();
+        matrix = *matrix.InverseRigid(&temps[3]);
         break;
     case 2:
-        bl = true;
+        transpose = true;
     case 1:
-        local350 = renderContext->objectMatrix;
+        matrix = renderContext->objectMatrix;
         break;
     case 4:
-        bl = true;
+        transpose = true;
     case 3:
-        local350 = renderContext->partMatrix;
+        matrix = renderContext->partMatrix;
         break;
     case 6:
-        bl = true;
+        transpose = true;
     case 5:
-        local350 = *renderContext->partMatrix.InverseRigid(&temps[8]);
+        matrix = *renderContext->partMatrix.InverseRigid(&temps[8]);
         break;
     case 8:
-        bl = true;
+        transpose = true;
     case 7:
-        local350 = *Math::Matrix4x4f::Multiply(
+        matrix = *Math::Matrix4x4f::Multiply(
             &temps[0],
             Math::Matrix4x4f::Multiply(&temps[5], &renderContext->projection, renderContext->GetViewMatrix()),
             &renderContext->partMatrix);
         break;
     case 10:
-        bl = true;
+        transpose = true;
     case 9:
-        local350 = *Math::Matrix4x4f::Multiply(&temps[7], renderContext->GetViewMatrix(), &renderContext->partMatrix);
+        matrix = *Math::Matrix4x4f::Multiply(&temps[7], renderContext->GetViewMatrix(), &renderContext->partMatrix);
         break;
     case 12:
-        bl = true;
+        transpose = true;
     case 11:
-        local350 = *Math::Matrix4x4f::Multiply(&temps[2], renderContext->GetViewMatrix(), &renderContext->partMatrix)
-                        ->InverseRigid(&temps[1]);
+        matrix = *Math::Matrix4x4f::Multiply(&temps[2], renderContext->GetViewMatrix(), &renderContext->partMatrix)
+                      ->InverseRigid(&temps[1]);
         break;
     case 0x27:
-        local350 = *Math::Matrix4x4f::Multiply(&temps[4], &renderContext->projection, renderContext->GetViewMatrix());
+        matrix = *Math::Matrix4x4f::Multiply(&temps[4], &renderContext->projection, renderContext->GetViewMatrix());
         break;
     case 14:
-        bl = true;
+        transpose = true;
     case 13:
-        local2d0 = *Math::Matrix4x4f::Multiply(&temps[6], renderContext->GetViewMatrix(), &renderContext->partMatrix);
-        local310 = *Math::Matrix4x4f::GetIdentity();
-        local310.row0.w = local2d0.row0.w;
-        local310.row1.w = local2d0.row1.w;
-        local310.row2.w = local2d0.row2.w;
-        local350 = *Math::Matrix4x4f::Multiply(&local290, &renderContext->projection, &local310);
+        viewPart = *Math::Matrix4x4f::Multiply(&temps[6], renderContext->GetViewMatrix(), &renderContext->partMatrix);
+        translation = *Math::Matrix4x4f::GetIdentity();
+        translation.row0.w = viewPart.row0.w;
+        translation.row1.w = viewPart.row1.w;
+        translation.row2.w = viewPart.row2.w;
+        matrix = *Math::Matrix4x4f::Multiply(&matrixResult, &renderContext->projection, &translation);
         break;
     case 0x13:
-        local350 = *static_cast<Math::Matrix4x4f *>(renderContext->GetCurrentShaderParam());
+        matrix = *static_cast<Math::Matrix4x4f *>(renderContext->GetCurrentShaderParam());
         break;
     default:
         return false;
     }
-    if (bl)
+    if (transpose)
     {
-        local350 = *local350.Transpose(&local290);
+        matrix = *matrix.Transpose(&matrixResult);
     }
-    parameter->SetValue(&local350, sizeof(local350), arg4);
+    parameter->SetValue(&matrix, sizeof(matrix), passBlock);
     return true;
 }
 
 // FUNCTION: 0x004F88C0
 bool __cdecl Graphics::ProvideFloatParameter(int usageId, Renderer::RenderContext *renderContext,
-                                             Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *arg4)
+                                             Graphics::MaterialParam *parameter,
+                                             Graphics::MaterialParameterBlock *passBlock)
 {
     float value;
     switch (usageId)
@@ -147,21 +148,21 @@ bool __cdecl Graphics::ProvideFloatParameter(int usageId, Renderer::RenderContex
         value = renderContext->flipbookCoord;
         break;
     case 0x13: {
-        Renderer::RenderContext *rc = renderContext;
-        Renderer::FBFloat32Resource *res = static_cast<Renderer::FBFloat32Resource *>(rc->GetCurrentShaderParam());
-        value = res->GetValue();
+        void *shaderParam = renderContext->GetCurrentShaderParam();
+        Renderer::FBFloat32Resource *resource = static_cast<Renderer::FBFloat32Resource *>(shaderParam);
+        value = resource->GetValue();
         break;
     }
     default:
         return false;
     }
-    parameter->SetValue(&value, 4, arg4);
+    parameter->SetValue(&value, sizeof(value), passBlock);
     return true;
 }
 
 // FUNCTION: 0x004F8970
 bool Graphics::ProvideColorParameter(int usageId, Renderer::RenderContext *renderContext,
-                                     Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *arg4)
+                                     Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *passBlock)
 {
     float color[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     switch (usageId)
@@ -169,18 +170,20 @@ bool Graphics::ProvideColorParameter(int usageId, Renderer::RenderContext *rende
     case 0x10:
         memcpy(color, &renderContext->externalColor, sizeof(color));
         break;
-    case 0x13:
-        memcpy(color, renderContext->GetCurrentShaderParam(), sizeof(color));
+    case 0x13: {
+        const void *shaderColor = renderContext->GetCurrentShaderParam();
+        memcpy(color, shaderColor, sizeof(color));
         break;
+    }
     default:
         return false;
     }
-    parameter->SetValue(color, 0x10, arg4);
+    parameter->SetValue(color, sizeof(color), passBlock);
     return true;
 }
 
 // FUNCTION: 0x004F8A10
-bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::RenderContext *renderContext,
+bool __cdecl Graphics::ProvideBufferParameter(int usage, bool asFloat, Renderer::RenderContext *renderContext,
                                               void **outData, unsigned int *outSize)
 {
     switch (usage)
@@ -191,41 +194,41 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
                    sizeof(Math::Float4);
         return true;
     case 0x2c: {
-        Eclipse::IGraphicsInternal *g = g_graphics;
-        (g->GetCurrentScene())->GetSkyParameters(outData, outSize);
+        Eclipse::IGraphicsInternal *graphics = g_graphics;
+        graphics->GetCurrentScene()->GetSkyParameters(outData, outSize);
         return true;
     }
     case 0x2d: {
-        Eclipse::IGraphicsInternal *g = g_graphics;
-        (g->GetCurrentScene())->GetCloudParameters(outData, outSize);
+        Eclipse::IGraphicsInternal *graphics = g_graphics;
+        graphics->GetCurrentScene()->GetCloudParameters(outData, outSize);
         return true;
     }
     case 0x2e: {
-        Eclipse::IGraphicsInternal *g = g_graphics;
-        (g->GetCurrentScene())->GetFogParameters(outData, outSize);
+        Eclipse::IGraphicsInternal *graphics = g_graphics;
+        graphics->GetCurrentScene()->GetFogParameters(outData, outSize);
         return true;
     }
     case 0x2f: {
-        Eclipse::IGraphicsInternal *g = g_graphics;
-        (g->GetCurrentScene())->GetWaterFogParameters(outData, outSize);
+        Eclipse::IGraphicsInternal *graphics = g_graphics;
+        graphics->GetCurrentScene()->GetWaterFogParameters(outData, outSize);
         return true;
     }
     case 0x11: {
-        Graphics::IRenderableNode *e8 = renderContext->currentNode;
-        Renderer::LightState *pLVar2 = e8->GetLightState();
-        if (pLVar2 != 0)
+        Graphics::IRenderableNode *node = renderContext->currentNode;
+        Renderer::LightState *lightState = node->GetLightState();
+        if (lightState != 0)
         {
-            pLVar2->ProvideLightParams(renderContext->currentNode, outData, outSize, renderContext->ambientColor);
+            lightState->ProvideLightParams(renderContext->currentNode, outData, outSize, renderContext->ambientColor);
             return true;
         }
         break;
     }
     case 0x1b: {
-        Renderer::LightState *pLVar2 = (renderContext->currentNode)->GetLightState();
-        if (pLVar2 != 0)
+        Renderer::LightState *lightState = renderContext->currentNode->GetLightState();
+        if (lightState != 0)
         {
-            pLVar2->ProvideLightProbeIrradiance(renderContext->currentNode, outData, outSize,
-                                                renderContext->ambientColor);
+            lightState->ProvideLightProbeIrradiance(renderContext->currentNode, outData, outSize,
+                                                    renderContext->ambientColor);
             return true;
         }
         break;
@@ -237,11 +240,11 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
         SpeedTree::GetInstanceLeafAngles(renderContext->speedTreeInstance, outData, outSize);
         return true;
     case 0x16: {
-        Renderer::ShadowMaps::Partition *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
-        if (pvVar3 != 0)
+        Renderer::ShadowMaps::Partition *partition = Renderer::ShadowMaps::GetCurrentPartition();
+        if (partition != 0)
         {
-            *outData = &pvVar3->projectionView;
-            *outSize = sizeof(pvVar3->projectionView);
+            *outData = &partition->projectionView;
+            *outSize = sizeof(partition->projectionView);
             return true;
         }
         break;
@@ -250,23 +253,21 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
         *outData = &Renderer::ShadowMaps::s_shaderBuffer;
         *outSize = sizeof(Renderer::ShadowMaps::s_shaderBuffer);
         return true;
-    case 0x14: {
-        void *pvVar3 = renderContext->GetCurrentShaderParam();
-        *outData = pvVar3;
+    case 0x14:
+        *outData = renderContext->GetCurrentShaderParam();
         return true;
-    }
     case 0x15: {
-        Renderer::LightState *pLVar2 = (renderContext->currentNode)->GetLightState();
-        Graphics::MaterialObjectInstance *sb = renderContext->currentNode->GetMaterialInstance();
-        if (pLVar2 != 0)
+        Renderer::LightState *lightState = renderContext->currentNode->GetLightState();
+        Graphics::MaterialObjectInstance *material = renderContext->currentNode->GetMaterialInstance();
+        if (lightState != 0)
         {
-            pLVar2->SetShaderControlBooleans(sb, flag);
+            lightState->SetShaderControlBooleans(material, asFloat);
         }
-        Graphics::IBaseObject *owner = (renderContext->currentNode)->GetOwnerObject();
+        Graphics::IBaseObject *owner = renderContext->currentNode->GetOwnerObject();
         GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(owner);
-        sb->SetBoolean(4, flag, object->hasAppliedRemoteMaterial);
-        sb->SetBoolean(5, flag, g_depthPassColorWrite);
-        sb->GetShaderControlData(outData, outSize);
+        material->SetBoolean(4, asFloat, object->hasAppliedRemoteMaterial);
+        material->SetBoolean(5, asFloat, g_depthPassColorWrite);
+        material->GetShaderControlData(outData, outSize);
         return true;
     }
     }
@@ -281,10 +282,10 @@ bool __cdecl Graphics::ProvideTextureParameter(int usage, Renderer::RenderContex
     switch (usage)
     {
     case 0x1a: {
-        Renderer::LightState *ls = renderContext->currentNode->GetLightState();
-        if (ls == 0)
+        Renderer::LightState *lightState = renderContext->currentNode->GetLightState();
+        if (lightState == 0)
             goto fail;
-        ls->ProvideLightProbeCube(outData, outSize, renderContext->ambientColor);
+        lightState->ProvideLightProbeCube(outData, outSize, renderContext->ambientColor);
         return true;
     }
     case 0x17: {
@@ -325,23 +326,20 @@ fail:
 // FUNCTION: 0x004F8DF0
 bool __cdecl Graphics::ProvideVector4Parameter(int usageId, Renderer::RenderContext *renderContext,
                                                Graphics::MaterialParam *parameter,
-                                               Graphics::MaterialParameterBlock *arg4)
+                                               Graphics::MaterialParameterBlock *passBlock)
 {
     Math::Vector4f v;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
     v.w = 1.0f;
-    Math::Vector4f *pfVar2;
     switch (usageId)
     {
     case 0x28:
-        pfVar2 = renderContext->GetCameraPosition();
-        v = *pfVar2;
+        v = *renderContext->GetCameraPosition();
         break;
     case 0x13:
-        pfVar2 = static_cast<Math::Vector4f *>(renderContext->GetCurrentShaderParam());
-        v = *pfVar2;
+        v = *static_cast<Math::Vector4f *>(renderContext->GetCurrentShaderParam());
         break;
     case 0x30:
         v.x = (float)(unsigned)Renderer::FrameBufferEffects::s_mainWidth;
@@ -350,16 +348,16 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, Renderer::RenderCont
         v.w = Renderer::FrameBufferEffects::s_viewportScaleY;
         break;
     case 0x1e: {
-        GraphicsStructures::Object *h = renderContext->drawnObject->owner;
-        int uVar3 = h ? h->headBaseNodeIndex : -1;
-        bool valid = uVar3 >= 0;
-        volatile int savedIndex = uVar3;
+        GraphicsStructures::Object *owner = renderContext->drawnObject->owner;
+        int headIndex = owner ? owner->headBaseNodeIndex : -1;
+        bool valid = headIndex >= 0;
+        volatile int savedIndex = headIndex;
         if (valid)
         {
-            Graphics::IAnimatableNode **piVar4 = h->boneNodes.At(uVar3);
-            if (*piVar4 != 0)
+            Graphics::IAnimatableNode *head = *owner->boneNodes.At(headIndex);
+            if (head != 0)
             {
-                (*piVar4)->GetWorldTranslation(&v.x);
+                head->GetWorldTranslation(&v.x);
             }
         }
         v.w = (float)(int &)savedIndex;
@@ -368,14 +366,14 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, Renderer::RenderCont
     default:
         return false;
     }
-    parameter->SetValue(&v, sizeof(v), arg4);
+    parameter->SetValue(&v, sizeof(v), passBlock);
     return true;
 }
 
 // FUNCTION: 0x004F8F50
 bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, Renderer::RenderContext *renderContext,
                                                    Graphics::MaterialParam *parameter,
-                                                   Graphics::MaterialParameterBlock *arg4)
+                                                   Graphics::MaterialParameterBlock *passBlock)
 {
     static ECBase::ECDynArray<Math::VectorUA4f> s_constants(0u);
     if (usageId != 0x1f)
@@ -413,7 +411,7 @@ bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, Renderer::Render
     s_constants[1].z = invertFresnel;
     s_constants[1].w = 1.0f;
 
-    parameter->SetValue(s_constants.GetData(), 2 * sizeof(Math::VectorUA4f), arg4);
+    parameter->SetValue(s_constants.GetData(), 2 * sizeof(Math::VectorUA4f), passBlock);
     return true;
 }
 
