@@ -195,45 +195,20 @@ Tutorial::Tutorial(LocString *title, LocString *text, ECBase::ECString *codexRes
 }
 
 // FUNCTION: 0x00693590 Tutorial::~Tutorial
-typedef ECBase::ECDynArray<Tutorial *> TutorialArray;
-
-static inline unsigned PendingTutorialCount(Tutorial **const &first, Tutorial **const &last)
-{
-    return first == 0 ? 0 : static_cast<unsigned>(last - first);
-}
-
-static inline unsigned PendingTutorialCountFrom(Tutorial **const &last, Tutorial **first)
-{
-    return first == 0 ? 0 : static_cast<unsigned>(last - first);
-}
-
-static inline Tutorial *&PendingTutorialAt(TutorialArray *tutorials, unsigned index, Tutorial **first)
-{
-    Tutorial **const &last = tutorials->RawLastRef();
-    if (index < PendingTutorialCountFrom(last, first))
-    {
-        if (!(index < PendingTutorialCountFrom(last, first)))
-        {
-            _invalid_parameter_noinfo();
-        }
-        return tutorials->RawFirstRef()[index];
-    }
-    return TutorialArray::s_default;
-}
 
 // Consume queued tutorials, notifying observers and clearing the tutorial pause
 // when empty.
 // FUNCTION: 0x00693630
 bool TutorialControl::HandleMessage(const ConsumeTutorialMessage &message)
 {
-    TutorialArray *pending = pendingList.GetValueAddress();
+    ECBase::ECDynArray<Tutorial *> *pending = pendingList.GetValueAddress();
     do
     {
-        if (PendingTutorialCount(pending->RawFirstRef(), pending->RawLastRef()) == 0)
+        if (pending->InlineSize() == 0)
         {
             break;
         }
-        Tutorial *tutorial = PendingTutorialAt(pending, 0, pending->RawFirst());
+        Tutorial *tutorial = (*pendingList.GetValueAddress())[0];
         pendingList.GetValueAddressForChange()->RemoveAt(0);
         pendingList.NotifyObservers();
         if (tutorial != 0)
