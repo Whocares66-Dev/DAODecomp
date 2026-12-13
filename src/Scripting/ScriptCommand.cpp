@@ -1266,22 +1266,14 @@ static inline const ECBase::ECString &NamedCreatureTag(const ECBase::ECString &t
     return tag;
 }
 
-static __forceinline float ReadManaOrStaminaCurrent(CreatureProperties &properties)
+static __forceinline float ReadManaOrStamina(CreatureProperties &properties, bool total)
 {
-    if (properties.InlineSize() > ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA)
+    const unsigned int property = ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA;
+    if (properties.InlineSize() > property && properties[property] != 0)
     {
-        if (properties[ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA] != 0)
-            return (*properties.GetProperty(ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA))->GetCurrent();
-    }
-    return 0.0f;
-}
-
-static __forceinline float ReadManaOrStaminaTotal(CreatureProperties &properties)
-{
-    if (properties.InlineSize() > ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA)
-    {
-        if (properties[ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA] != 0)
-            return (*properties.GetProperty(ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA))->GetTotal();
+        if (total)
+            return (*properties.GetProperty(property))->GetTotal();
+        return (*properties.GetProperty(property))->GetCurrent();
     }
     return 0.0f;
 }
@@ -1365,7 +1357,8 @@ void CVirtualMachineCommands::Register(int index, CommandHandler handler, const 
 // FUNCTION: 0x0064DD60
 int CVirtualMachineCommands::ExecuteCommand(int index, int arg)
 {
-    if (index < static_cast<int>(NUM_COMMANDS) && commandTable[index] != 0)
+    const int commandCount = NUM_COMMANDS;
+    if (index < commandCount && commandTable[index] != 0)
     {
         return (this->*commandTable[index])(index, arg);
     }
@@ -1743,7 +1736,7 @@ int CVirtualMachineCommands::COS(int, int)
     int r = g_pVirtualMachine->StackPopFloat(&v);
     if (r == 0)
         return VMError::StackUnderflow;
-    float c = cos(static_cast<double>(v));
+    float c = cos(v);
     r = g_pVirtualMachine->StackPushFloat(c);
     return r != 0 ? 0 : VMError::StackOverflow;
 }
@@ -1755,7 +1748,7 @@ int CVirtualMachineCommands::SIN(int, int)
     float value;
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
         return VMError::StackUnderflow;
-    float result = sin(static_cast<double>(value));
+    float result = sin(value);
     if (g_pVirtualMachine->StackPushFloat(result) != 0)
         return 0;
     return VMError::StackOverflow;
@@ -1805,7 +1798,8 @@ int CVirtualMachineCommands::ATAN(int, int)
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
         return VMError::StackUnderflow;
     float radians = value * 0.017453279346227646;
-    float result = atan(static_cast<double>(radians));
+    const double angle = radians;
+    float result = atan(angle);
     if (g_pVirtualMachine->StackPushFloat(result) != 0)
         return 0;
     return VMError::StackOverflow;
@@ -3261,6 +3255,17 @@ void CVirtualMachineCommands::ReportError(ECBase::ECString *scriptName, int erro
     }
 }
 
+// The VM stores the player ID itself in the pointer-sized structure slot.
+static inline void *PlayerStructure(unsigned int id)
+{
+    return reinterpret_cast<void *>(id);
+}
+
+static inline int PlayerId(void *structure)
+{
+    return reinterpret_cast<int>(structure);
+}
+
 // From
 // src/Scripting/0x00652940_CVirtualMachineCommands_SaveGameDefinedStructure.cpp
 // FUNCTION: 0x00652940
@@ -3303,7 +3308,7 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
     }
     if (kind == 5)
     {
-        gff->WriteFieldDWORD(gffStruct, (unsigned int)structure, "PlayerID");
+        gff->WriteFieldDWORD(gffStruct, PlayerId(structure), "PlayerID");
         return kind - 4;
     }
     return 0;
@@ -3366,7 +3371,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, CRes
     }
     else if (type == 5)
     {
-        *out = reinterpret_cast<void *>(gff->ReadFieldDWORD(gffStruct, "PlayerID", &result, 0));
+        *out = PlayerStructure(gff->ReadFieldDWORD(gffStruct, "PlayerID", &result, 0));
         return 1;
     }
     return 0;
@@ -5125,7 +5130,7 @@ int CVirtualMachineCommands::GETLOCALPLAYER(int, int)
     // Exe quirk: pushes the player ID value cast to void *, whereas SETLOCALPLAYER pops an
     // int * and dereferences *structure; consistent only because CopyGameDefinedStructure
     // (0x00674AF0) returns source unchanged for type 5 (Player).
-    if (g_pVirtualMachine->StackPushEngineStructure(5, reinterpret_cast<void *>(result)) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(5, PlayerStructure(result)) == 0)
         return Scripting::VMError::StackOverflow;
     return 0;
 }
@@ -12923,7 +12928,7 @@ void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *struc
         label = new ECString;
         value = new ECString;
         ECString::Format(label, L"Player Number");
-        ECString::Format(value, L"%d", reinterpret_cast<int>(structure));
+        ECString::Format(value, L"%d", PlayerId(structure));
         *outLabel = label;
         *outValue = value;
     }
@@ -13459,7 +13464,7 @@ int CVirtualMachineCommands::GETITEMINEQUIPSLOT(int, int argc)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return VMError::StackUnderflow;
-    int defaultSlot = static_cast<int>(ScriptConst::INVALID_WEAPON_SET);
+    int defaultSlot = ScriptConst::INVALID_WEAPON_SET;
     slot = defaultSlot;
     if (argc >= 3)
     {
@@ -14007,7 +14012,8 @@ int CVirtualMachineCommands::ISTACTICENABLED(int, int)
         value = entry->command.Get() != 0;
         value &= entry->condition.Get() != 0;
         value &= entry->target.Get() != 0;
-        value &= static_cast<int>(entry->enabled.Get());
+        const int enabled = entry->enabled.Get();
+        value &= enabled;
     }
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -14904,7 +14910,7 @@ int CVirtualMachineCommands::GetCreatureManaOrStamina(int, int)
         if (c->stats.Get() != 0)
         {
             CCCreatureStats *d = c->stats.Get();
-            float f = ReadManaOrStaminaCurrent(d->properties);
+            float f = ReadManaOrStamina(d->properties, false);
             result = f;
         }
     }
@@ -14956,7 +14962,7 @@ int CVirtualMachineCommands::GetCreatureMaxManaOrStamina(int, int)
         if (c->stats.Get() != 0)
         {
             CCCreatureStats *d = c->stats.Get();
-            float f = ReadManaOrStaminaTotal(d->properties);
+            float f = ReadManaOrStamina(d->properties, true);
             result = f;
         }
     }
@@ -16975,7 +16981,8 @@ int CVirtualMachineCommands::GETCLUSTERCENTER(int, int)
             if (enemies - friendly >= bestScore)
             {
                 RandomGenerator *random = EngineServices::GetRandomGenerator();
-                if (static_cast<int>(random->Next() % 100) >= friendly * friendlyPenalty)
+                const int roll = random->Next() % 100;
+                if (roll >= friendly * friendlyPenalty)
                 {
                     bestScore = enemies - friendly;
                     bestIndex = i;
@@ -16996,7 +17003,7 @@ int CVirtualMachineCommands::GETCLUSTERCENTER(int, int)
                     center.simd = _mm_add_ps(member->position.v, center.simd);
                 }
             }
-            float enemies = static_cast<float>(enemyCount);
+            float enemies = enemyCount;
             center.x /= enemies;
             center.y /= enemies;
             center.z /= enemies;
@@ -18075,7 +18082,8 @@ int CVirtualMachineCommands::IgnoreCommand(int, int)
 void CVirtualMachineCommands::InitializeCommands()
 {
     commandTable = new CommandHandler[NUM_COMMANDS];
-    for (int i = 0; i < static_cast<int>(NUM_COMMANDS); ++i)
+    const int commandCount = NUM_COMMANDS;
+    for (int i = 0; i < commandCount; ++i)
     {
         commandTable[i] = 0;
     }
