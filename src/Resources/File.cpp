@@ -598,7 +598,7 @@ int Gff4::File::FindTemplateByLabel(unsigned int label)
     {
         if (label == static_cast<unsigned int>(MakeTemplateView(templates[i]).GetLabel()))
         {
-            return static_cast<int>(i);
+            return i;
         }
     }
     return -1;
@@ -1396,30 +1396,25 @@ static __forceinline bool AdoptChild(Gff4::File *self, Gff4::File *srcFile, Gff4
     {
         if (valid)
         {
-            Block *taken = child;
-            if (self->ConvertToType(taken, srcFile, TypeWord(target), dstFile, &converted))
+            if (self->ConvertToType(child, srcFile, TypeWord(target), dstFile, &converted))
             {
                 result = converted;
                 out->SetChild(childOffset, result);
             }
             else
             {
-                if (taken)
+                if (child)
                 {
-                    taken->Clear();
-                    delete taken;
+                    child->Clear();
+                    delete child;
                 }
                 return false;
             }
         }
-        else
+        else if (child)
         {
-            Block *discarded = child;
-            if (discarded)
-            {
-                discarded->Clear();
-                delete discarded;
-            }
+            child->Clear();
+            delete child;
         }
     }
     if (static_cast<unsigned char>(dstType.IsGenericReference()) && !dstList && result)
@@ -2034,7 +2029,7 @@ int Gff4::File::AddBuiltTemplate(const Template &value)
             {
                 templates[index] = sorted;
                 ExpandStructTemplates(index);
-                return static_cast<int>(index);
+                return index;
             }
         }
     }
