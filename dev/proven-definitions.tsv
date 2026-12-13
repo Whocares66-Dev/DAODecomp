@@ -3859,9 +3859,9 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x004E6FC0	Resource::RegisterProcessor	static	__cdecl	?RegisterProcessor@Resource@@SAXPBVECString@ECBase@@PAVPureResourceHelper@EC@@@Z	void Resource::RegisterProcessor(ECBase::ECString const *, EC::PureResourceHelper *)	src/Resources/ResourceProcessor.cpp
 0x004E7030	RandomGenerator::~RandomGenerator	member	__thiscall	??1RandomGenerator@@QAE@XZ	RandomGenerator::~RandomGenerator()	src/Core/RandomGenerator.cpp
 0x004E7050	RandomGenerator::Next	member	__thiscall	?Next@RandomGenerator@@QAEIXZ	unsigned int RandomGenerator::Next()	src/Core/RandomGenerator.cpp
-0x004E70F0	RandomGenerator::Seed	member	__thiscall	?Seed@RandomGenerator@@QAEXIIII@Z	void RandomGenerator::Seed(unsigned int p1, unsigned int p2, unsigned int p3, unsigned int p4)	src/Core/RandomGenerator.cpp
-0x004E71D0	RandomGenerator::AddEntropy	member	__thiscall	?AddEntropy@RandomGenerator@@QAEXPAXI@Z	void RandomGenerator::AddEntropy(void* data, size_t count)	src/Core/RandomGenerator.cpp
-0x004E7250	RandomGenerator::GenerateEntropyString	member	__thiscall	?GenerateEntropyString@RandomGenerator@@QAE?AVwstring@std@@G@Z	std::wstring RandomGenerator::GenerateEntropyString(unsigned short count)	src/Core/RandomGenerator.cpp
+0x004E70F0	RandomGenerator::Seed	member	__thiscall	?Seed@RandomGenerator@@QAEXIIII@Z	void RandomGenerator::Seed(unsigned int seed0, unsigned int seed1, unsigned int seed2, unsigned int seed3)	src/Core/RandomGenerator.cpp
+0x004E71D0	RandomGenerator::AddEntropy	member	__thiscall	?AddEntropy@RandomGenerator@@QAEXPBXI@Z	void RandomGenerator::AddEntropy(const void *input, size_t count)	src/Core/RandomGenerator.cpp
+0x004E7250	RandomGenerator::GenerateEntropyString	member	__thiscall	?GenerateEntropyString@RandomGenerator@@QAE?AVECString@ECBase@@G@Z	ECBase::ECString RandomGenerator::GenerateEntropyString(unsigned short count)	src/Core/RandomGenerator.cpp
 0x004E7380	RandomGenerator::AddTimingEntropy	member	__thiscall	?AddTimingEntropy@RandomGenerator@@QAEXXZ	void RandomGenerator::AddTimingEntropy()	src/Core/RandomGenerator.cpp
 0x004E7490	RandomGenerator::AddSystemEntropy	member	__thiscall	?AddSystemEntropy@RandomGenerator@@QAEXXZ	void RandomGenerator::AddSystemEntropy()	src/Core/RandomGenerator.cpp
 0x004E7510	RandomGenerator::RandomGenerator	member	__thiscall	??0RandomGenerator@@QAE@XZ	RandomGenerator::RandomGenerator()	src/Core/RandomGenerator.cpp

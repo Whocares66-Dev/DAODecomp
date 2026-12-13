@@ -4,7 +4,8 @@
 #include <new>
 #include <cstring>
 
-// From src/Core/0x004E7030_RandomGenerator_RandomGenerator.cpp
+static const int kEntropyBufferSize = 128;
+
 // FUNCTION: 0x004E7030
 RandomGenerator::~RandomGenerator()
 {
@@ -15,168 +16,153 @@ RandomGenerator::~RandomGenerator()
     }
 }
 
-// From src/Core/0x004E7050_RandomGenerator_Next.cpp
 // FUNCTION: 0x004E7050
 unsigned int RandomGenerator::Next()
 {
-    unsigned int s0 = state[0];
-    unsigned int n0 = (((s0 << leftShiftXor[0]) ^ s0) >> rightShift[0]) ^ ((mask[0] & s0) << leftShiftMasked[0]);
-    state[0] = n0;
-    unsigned int s1 = state[1];
-    unsigned int n1 = (((s1 << leftShiftXor[1]) ^ s1) >> rightShift[1]) ^ ((mask[1] & s1) << leftShiftMasked[1]);
-    state[1] = n1;
-    unsigned int s2 = state[2];
-    unsigned int n2 = (((s2 << leftShiftXor[2]) ^ s2) >> rightShift[2]) ^ ((mask[2] & s2) << leftShiftMasked[2]);
-    state[2] = n2;
-    unsigned int s3 = state[3];
-    unsigned int n3 = (((s3 << leftShiftXor[3]) ^ s3) >> rightShift[3]) ^ ((mask[3] & s3) << leftShiftMasked[3]);
-    state[3] = n3;
-    return n3 ^ n2 ^ n1 ^ n0;
+    unsigned int prev0 = state[0];
+    state[0] = (((prev0 << leftShiftXor[0]) ^ prev0) >> rightShift[0]) ^ ((mask[0] & prev0) << leftShiftMasked[0]);
+    unsigned int prev1 = state[1];
+    state[1] = (((prev1 << leftShiftXor[1]) ^ prev1) >> rightShift[1]) ^ ((mask[1] & prev1) << leftShiftMasked[1]);
+    unsigned int prev2 = state[2];
+    state[2] = (((prev2 << leftShiftXor[2]) ^ prev2) >> rightShift[2]) ^ ((mask[2] & prev2) << leftShiftMasked[2]);
+    unsigned int prev3 = state[3];
+    state[3] = (((prev3 << leftShiftXor[3]) ^ prev3) >> rightShift[3]) ^ ((mask[3] & prev3) << leftShiftMasked[3]);
+    return state[3] ^ state[2] ^ state[1] ^ state[0];
 }
 
-// From src/Core/0x004E70F0_RandomGenerator_Seed.cpp
 // FUNCTION: 0x004E70F0
-void RandomGenerator::Seed(unsigned int p1, unsigned int p2, unsigned int p3, unsigned int p4)
+void RandomGenerator::Seed(unsigned int seed0, unsigned int seed1, unsigned int seed2, unsigned int seed3)
 {
     static unsigned int s_allOnesMask = 0xffffffff;
-    unsigned int r0 = degree[0] - leftShiftMasked[0];
-    unsigned int r1 = degree[1] - leftShiftMasked[1];
-    unsigned int r2 = degree[2] - leftShiftMasked[2];
-    unsigned int r3 = degree[3] - leftShiftMasked[3];
-    rightShift[3] = r3;
+    unsigned int shift0 = degree[0] - leftShiftMasked[0];
+    unsigned int shift1 = degree[1] - leftShiftMasked[1];
+    unsigned int shift2 = degree[2] - leftShiftMasked[2];
+    unsigned int shift3 = degree[3] - leftShiftMasked[3];
+    rightShift[3] = shift3;
     mask[0] = s_allOnesMask << (32 - degree[0]);
     mask[1] = s_allOnesMask << (32 - degree[1]);
-    unsigned int m3 = s_allOnesMask << (32 - degree[3]);
-    unsigned int m2 = s_allOnesMask << (32 - degree[2]);
+    unsigned int mask3 = s_allOnesMask << (32 - degree[3]);
+    unsigned int mask2 = s_allOnesMask << (32 - degree[2]);
     seeded = 1;
-    rightShift[0] = r0;
-    rightShift[1] = r1;
-    rightShift[2] = r2;
-    mask[2] = m2;
-    mask[3] = m3;
-    if (p1 > (1u << r0))
-        state[0] = p1;
-    if (p2 > (1u << r1))
-        state[1] = p2;
-    if (p3 > (1u << r2))
-        state[2] = p3;
-    if (p4 > (1u << r3))
-        state[3] = p4;
+    rightShift[0] = shift0;
+    rightShift[1] = shift1;
+    rightShift[2] = shift2;
+    mask[2] = mask2;
+    mask[3] = mask3;
+    if (seed0 > (1u << shift0))
+        state[0] = seed0;
+    if (seed1 > (1u << shift1))
+        state[1] = seed1;
+    if (seed2 > (1u << shift2))
+        state[2] = seed2;
+    if (seed3 > (1u << shift3))
+        state[3] = seed3;
     Next();
 }
 
-// From src/Core/0x004E71D0_RandomGenerator_AddEntropy.cpp
 // FUNCTION: 0x004E71D0
 void RandomGenerator::AddEntropy(const void *input, size_t count)
 {
     const char *data = static_cast<const char *>(input);
-    if ((int)(entropyFill + count) < 0x80)
+    if (static_cast<int>(entropyFill + count) < kEntropyBufferSize)
     {
         memcpy(entropyBuffer + entropyFill, data, count);
-        entropyFill = (unsigned short)(entropyFill + count);
+        entropyFill += count;
         return;
     }
-    memcpy(entropyBuffer + entropyFill, data, 0x80 - entropyFill);
-    memcpy(entropyBuffer, data + (0x80 - entropyFill), entropyFill + count - 0x80);
-    entropyFill = (unsigned short)(entropyFill + count - 0x80);
+    memcpy(entropyBuffer + entropyFill, data, kEntropyBufferSize - entropyFill);
+    memcpy(entropyBuffer, data + (kEntropyBufferSize - entropyFill), entropyFill + count - kEntropyBufferSize);
+    entropyFill = entropyFill + count - kEntropyBufferSize;
 }
 
-// From src/Core/0x004E7250_RandomGenerator_GenerateEntropyString.cpp
 // FUNCTION: 0x004E7250
 ECBase::ECString RandomGenerator::GenerateEntropyString(unsigned short count)
 {
-    unsigned short count16 = count;
-    unsigned short blocks = (unsigned short)(0x80 / (int)count);
-    unsigned short rem = (unsigned short)(0x80 % (int)count);
-    char *text = (char *)::operator new(count + 1);
+    unsigned short blocks = kEntropyBufferSize / count;
+    unsigned short remainder = kEntropyBufferSize % count;
+    char *text = static_cast<char *>(::operator new(count + 1));
     memcpy(text, entropyBuffer, count);
-    for (unsigned short b = 1; b < blocks; ++b)
+    for (unsigned short block = 1; block < blocks; ++block)
     {
-        for (unsigned short i = 0; i < count16; ++i)
+        for (unsigned short i = 0; i < count; ++i)
         {
-            text[i] ^= entropyBuffer[b * count + i];
+            text[i] ^= entropyBuffer[block * count + i];
         }
     }
-    if (rem > 0)
+    if (remainder > 0)
     {
-        for (unsigned short i = 0; i < rem; ++i)
+        for (unsigned short i = 0; i < remainder; ++i)
         {
             text[i] ^= entropyBuffer[blocks * count + i];
         }
     }
-    for (unsigned short i = 0; i < count16; ++i)
+    for (unsigned short i = 0; i < count; ++i)
     {
         if (text[i] == 0)
-            text[i] = (char)(NextRange(250) + 1);
+            text[i] = static_cast<char>(NextRange(250) + 1);
     }
     text[count] = 0;
     AddEntropy(text, count);
-    ECBase::ECString r(text);
+    ECBase::ECString result(text);
     ::operator delete(text);
-    return r;
+    return result;
 }
 
-// From src/Core/0x004E7380_RandomGenerator_AddTimingEntropy.cpp
 // FUNCTION: 0x004E7380
 void RandomGenerator::AddTimingEntropy()
 {
-    LARGE_INTEGER local_8;
-    QueryPerformanceCounter(&local_8);
-    unsigned int r = Next();
-    switch (r & 3)
+    LARGE_INTEGER counter;
+    QueryPerformanceCounter(&counter);
+    switch (Next() & 3)
     {
     case 0: {
-        unsigned int c = counters[0] - local_8.LowPart;
-        AddEntropy(&c, 4);
-        counters[0] = local_8.LowPart;
-        counters[1] = local_8.HighPart;
+        unsigned int delta = counters[0].LowPart - counter.LowPart;
+        AddEntropy(&delta, sizeof(delta));
+        counters[0] = counter;
         return;
     }
     case 1: {
-        unsigned int c = counters[2] - local_8.LowPart;
-        AddEntropy(&c, 4);
-        counters[2] = local_8.LowPart;
-        counters[3] = local_8.HighPart;
+        unsigned int delta = counters[1].LowPart - counter.LowPart;
+        AddEntropy(&delta, sizeof(delta));
+        counters[1] = counter;
         return;
     }
     case 2: {
-        unsigned int c = (unsigned short)((unsigned short)counters[4] - (unsigned short)local_8.LowPart);
-        AddEntropy(&c, 2);
-        counters[4] = local_8.LowPart;
-        counters[5] = local_8.HighPart;
+        unsigned short delta = counters[2].LowPart - counter.LowPart;
+        AddEntropy(&delta, sizeof(delta));
+        counters[2] = counter;
         return;
     }
     case 3: {
-        unsigned char c = (unsigned char)((unsigned char)counters[6] - (unsigned char)local_8.LowPart);
-        AddEntropy(&c, 1);
-        counters[6] = local_8.LowPart;
-        counters[7] = local_8.HighPart;
+        unsigned char delta = counters[3].LowPart - counter.LowPart;
+        AddEntropy(&delta, sizeof(delta));
+        counters[3] = counter;
         return;
     }
     }
 }
 
-// From src/Core/0x004E7490_RandomGenerator_AddSystemEntropy.cpp
 // FUNCTION: 0x004E7490
 void RandomGenerator::AddSystemEntropy()
 {
     LARGE_INTEGER counter;
     SYSTEM_INFO info;
-    char buf[0x80];
-    memcpy(entropyBuffer, buf, 0x80);
+    // The original copies the existing stack contents into the entropy pool.
+    char stackBytes[kEntropyBufferSize];
+    memcpy(entropyBuffer, stackBytes, sizeof(stackBytes));
     if (QueryPerformanceCounter(&counter) != 0)
     {
-        AddEntropy(&counter, 8);
+        AddEntropy(&counter, sizeof(counter));
     }
     GetSystemInfo(&info);
-    AddEntropy(&info, 0x24);
+    AddEntropy(&info, sizeof(info));
 }
 
-// From src/Core/0x004E7510_RandomGenerator_RandomGenerator.cpp
 // FUNCTION: 0x004E7510
 RandomGenerator::RandomGenerator()
 {
     ECBase::ECString entropy;
+
     seeded = 0;
     state[0] = 0x1745d12d;
     state[1] = 0x249248ed;
@@ -195,26 +181,21 @@ RandomGenerator::RandomGenerator()
     leftShiftMasked[2] = 7;
     leftShiftMasked[3] = 0xf;
     entropyFill = 0;
-    entropyBuffer = static_cast<char *>(::operator new(0x80));
+    entropyBuffer = static_cast<char *>(::operator new(kEntropyBufferSize));
     AddSystemEntropy();
-    entropy = GenerateEntropyString(0x10);
-    unsigned int w0, w1, w2, w3;
-    w0 = *(const unsigned int *)entropy.CheckedSubstring(0, 4).c_str();
-    w1 = *(const unsigned int *)entropy.CheckedSubstring(4, 4).c_str();
-    w2 = *(const unsigned int *)entropy.CheckedSubstring(8, 4).c_str();
-    w3 = *(const unsigned int *)entropy.CheckedSubstring(0xc, 4).c_str();
-    Seed(w0, w1, w2, w3);
-    unsigned int t[2];
-    QueryPerformanceCounter((LARGE_INTEGER *)t);
-    unsigned int lo = t[0];
-    unsigned int hi = t[1];
-    counters[0] = lo;
-    counters[1] = hi;
-    counters[2] = lo;
-    counters[3] = hi;
-    counters[4] = lo;
-    counters[5] = hi;
-    counters[6] = lo;
-    counters[7] = hi;
+
+    entropy = GenerateEntropyString(16);
+    // Each four-character substring contributes its first four bytes (two UTF-16 code units).
+    unsigned int seed0, seed1, seed2, seed3;
+    memcpy(&seed0, entropy.CheckedSubstring(0, 4).c_str(), sizeof(seed0));
+    memcpy(&seed1, entropy.CheckedSubstring(4, 4).c_str(), sizeof(seed1));
+    memcpy(&seed2, entropy.CheckedSubstring(8, 4).c_str(), sizeof(seed2));
+    memcpy(&seed3, entropy.CheckedSubstring(12, 4).c_str(), sizeof(seed3));
+    Seed(seed0, seed1, seed2, seed3);
+
+    LARGE_INTEGER counter;
+    QueryPerformanceCounter(&counter);
+    for (int i = 0; i < 4; ++i)
+        counters[i] = counter;
     tickCount = GetTickCount();
 }
