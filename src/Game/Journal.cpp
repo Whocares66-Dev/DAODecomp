@@ -2409,7 +2409,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
     save->GetTlkString(Gff4::FieldId::SavegameJournalStoryText, LocString()).CopyTo(&storyText);
     ECBase::ECString activePlotName = save->GetStringById(Gff4::FieldId::SavegameJournalResRef, L"");
     SetActivePlot(activePlotName);
-    GUI::GUILoading *loading = static_cast<GUI::GUILoading *>(g_clientExoApp->guiSystem->Scene(0xe));
+    GUI::GUILoading *loading = GUI::GUILoading::FromSystem(*g_clientExoApp->guiSystem);
     if (loading != 0)
     {
         storyText.CopyTo(loading->loadingText.GetValueAddress());

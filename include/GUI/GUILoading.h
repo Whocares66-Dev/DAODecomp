@@ -5,6 +5,8 @@
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
 #include "GUI/GUIScene.h"
+#include "Game/ScriptConstants.h"
+#include "IGUISystem.h"
 #include "TlkString.h"
 class LocString;
 
@@ -14,6 +16,11 @@ namespace GUI
 class GUILoading : public GUIScene
 {
   public:
+    static GUILoading *FromSystem(IGUISystem &gui)
+    {
+        return static_cast<GUILoading *>(gui.Scene(ScriptConst::GUI_LOADING));
+    }
+
     DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x00728620
     {
@@ -30,9 +37,9 @@ class GUILoading : public GUIScene
             }
         }
     }
-    virtual ~GUILoading(); // override slot 4, 0x007288C0
-    virtual void OnShow(); // override slot 5, 0x0072B2A0
-    virtual void Close();  // override slot 6, 0x0072E250
+    virtual ~GUILoading();                       // override slot 4, 0x007288C0
+    virtual void OnShow();                       // override slot 5, 0x0072B2A0
+    virtual void Close();                        // override slot 6, 0x0072E250
     void ForScript_SetLoadHint(LocString *hint); // 0x00652730: SETLOADHINT 0x00660EE0 passes a LocString
                                                  // (LocString::LocString(unsigned) 0x004D1C70) on scene
                                                  // 0xE (ShowLoading 0x00610840)

@@ -9927,8 +9927,7 @@ int CVirtualMachineCommands::SETLOADHINT(int, int argc)
         if (g_pVirtualMachine->StackPopInteger(&tableId) == 0)
             return Scripting::VMError::StackUnderflow;
     }
-    GUI::GUILoading *backend =
-        static_cast<GUI::GUILoading *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOADING));
+    GUI::GUILoading *backend = GUI::GUILoading::FromSystem(*g_clientExoApp->guiSystem);
     if (backend == 0)
         return 0;
     GdaStore *store = g_rules->gdaStore;
