@@ -221,7 +221,7 @@ int __cdecl ParseFBEffectEvent(const wchar_t *eventName)
 Renderer::FBRenderTargetResource *__cdecl Renderer::GetPreallocatedResource(int index)
 {
     FBRenderTargetResource *r = 0;
-    if (index > 0 && (unsigned)index <= 1)
+    if (index > 0 && static_cast<unsigned>(index) <= 1)
         r = ::Renderer::FrameBufferEffects::s_preallocatedResources[index - 1];
     return r;
 }
@@ -528,7 +528,7 @@ bool Renderer::IsFBEffectFileLoaded(ECBase::ECString *name)
         if (i >= count)
             break;
         ECBase::ECString *other;
-        if (begin == 0 || i >= (unsigned)(end - begin))
+        if (begin == 0 || i >= static_cast<unsigned>(end - begin))
             other = &ECBase::ECDynArray<ECBase::ECString>::s_default;
         else
             other = begin + i;
@@ -568,8 +568,8 @@ void __cdecl ::Renderer::FrameBufferEffects::OnResize(int width, int height, int
     bool same = (s_mainWidth == width) & (s_mainHeight == height);
     if (rt != 0)
     {
-        scaleX = (float)(unsigned int)targetWidth / (float)rt->GetWidth();
-        scaleY = (float)(unsigned int)targetHeight / (float)g_mainRenderTarget->GetHeight();
+        scaleX = static_cast<float>(static_cast<unsigned>(targetWidth)) / rt->GetWidth();
+        scaleY = static_cast<float>(static_cast<unsigned>(targetHeight)) / g_mainRenderTarget->GetHeight();
         same = same & (s_viewportScaleX == scaleX);
         same = same & (s_viewportScaleY == scaleY);
     }
@@ -1074,51 +1074,50 @@ void Renderer::CreateFullScreenQuad()
 {
     if (FrameBufferEffects::s_fullScreenQuad == 0)
     {
-        float v[20];
-        GraphicsStructures::VertexElement elems[3];
-        int zero = 0;
-        elems[0].type = 2;
-        elems[0].usage = zero;
-        elems[0].method = zero;
-        elems[0].offset = zero;
-        elems[0].stream = zero;
-        elems[0].usageIndex = zero;
-        elems[1].type = 1;
-        elems[1].usage = 5;
-        elems[1].offset = 0xc;
-        elems[1].method = zero;
-        elems[1].stream = zero;
-        elems[1].usageIndex = zero;
-        elems[2].stream = -1;
+        float vertices[20];
+        GraphicsStructures::VertexElement declaration[3];
+        declaration[0].type = 2;
+        declaration[0].usage = 0;
+        declaration[0].method = 0;
+        declaration[0].offset = 0;
+        declaration[0].stream = 0;
+        declaration[0].usageIndex = 0;
+        declaration[1].type = 1;
+        declaration[1].usage = 5;
+        declaration[1].offset = 0xc;
+        declaration[1].method = 0;
+        declaration[1].stream = 0;
+        declaration[1].usageIndex = 0;
+        declaration[2].stream = -1;
 
-        DisplaySettings dims = FrameBufferEffects::s_driver->GetDisplaySettings();
-        float fw = (float)(unsigned int)dims.width;
-        float halfW = (float)(0.5 / fw);
-        float fh = (float)(unsigned int)dims.height;
-        float halfH = (float)(0.5 / fh);
-        v[0] = -(1.0f / fw + 1.0f);
-        v[1] = 1.0f / fh + 1.0f;
-        v[2] = 0.0f;
-        v[3] = halfW;
-        v[4] = halfH;
-        v[5] = -(1.0f / fw + 1.0f);
-        v[6] = -(1.0f / fh + 1.0f);
-        v[7] = 0.0f;
-        v[8] = halfW;
-        v[9] = halfH + 1.0f;
-        v[10] = 1.0f / fw + 1.0f;
-        v[11] = 1.0f / fh + 1.0f;
-        v[12] = 0.0f;
-        v[13] = halfW + 1.0f;
-        v[14] = halfH;
-        v[15] = 1.0f / fw + 1.0f;
-        v[16] = -(1.0f / fh + 1.0f);
-        v[17] = 0.0f;
-        v[18] = halfW + 1.0f;
-        v[19] = halfH + 1.0f;
+        DisplaySettings display = FrameBufferEffects::s_driver->GetDisplaySettings();
+        float width = static_cast<unsigned>(display.width);
+        float halfTexelX = 0.5f / width;
+        float height = static_cast<unsigned>(display.height);
+        float halfTexelY = 0.5f / height;
+        vertices[0] = -(1.0f / width + 1.0f);
+        vertices[1] = 1.0f / height + 1.0f;
+        vertices[2] = 0.0f;
+        vertices[3] = halfTexelX;
+        vertices[4] = halfTexelY;
+        vertices[5] = -(1.0f / width + 1.0f);
+        vertices[6] = -(1.0f / height + 1.0f);
+        vertices[7] = 0.0f;
+        vertices[8] = halfTexelX;
+        vertices[9] = halfTexelY + 1.0f;
+        vertices[10] = 1.0f / width + 1.0f;
+        vertices[11] = 1.0f / height + 1.0f;
+        vertices[12] = 0.0f;
+        vertices[13] = halfTexelX + 1.0f;
+        vertices[14] = halfTexelY;
+        vertices[15] = 1.0f / width + 1.0f;
+        vertices[16] = -(1.0f / height + 1.0f);
+        vertices[17] = 0.0f;
+        vertices[18] = halfTexelX + 1.0f;
+        vertices[19] = halfTexelY + 1.0f;
 
         FrameBufferEffects::s_fullScreenQuadVertexBuffer =
-            FrameBufferEffects::s_driver->CreateVertexStream(v, sizeof(v), 2, 1, false, false);
+            FrameBufferEffects::s_driver->CreateVertexStream(vertices, sizeof(vertices), 2, 1, false, false);
 
         ECBase::ECDynArray<VertexStreamEntry> streams(0);
         VertexStreamEntry binding;
@@ -1128,7 +1127,8 @@ void Renderer::CreateFullScreenQuad()
         binding.stride = 20;
         streams.push_back(binding);
 
-        FrameBufferEffects::s_fullScreenQuad = FrameBufferEffects::s_driver->CreateBatch(&streams, 4, 1, 0, elems, 0);
+        FrameBufferEffects::s_fullScreenQuad =
+            FrameBufferEffects::s_driver->CreateBatch(&streams, 4, 1, 0, declaration, 0);
     }
 }
 
@@ -1136,22 +1136,27 @@ void Renderer::CreateFullScreenQuad()
 Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *reader)
 {
     FrameBufferEffect *effect = 0;
-    unsigned int index = 0;
-    const wchar_t *noString;
     unsigned int typeWord;
     unsigned int type;
     Gff4::TemplateView fileNameView;
 
-    Gff4::Field *fileNameField = reader->GetTemplateView(&fileNameView)->FindFieldById(0x1590);
-    const wchar_t *fileNameText = reader->ReadStringPtr(fileNameField, (const wchar_t **)&index);
-    ECBase::ECString fileName(fileNameText);
-    index = 0;
-    Gff4::Field *effectNameField;
+    const wchar_t *fileNameText;
     {
-        Gff4::TemplateView view;
-        effectNameField = reader->GetTemplateView(&view)->FindFieldById(0x1591);
+        const wchar_t *defaultName = 0;
+        Gff4::Field *fileNameField = reader->GetTemplateView(&fileNameView)->FindFieldById(0x1590);
+        fileNameText = reader->ReadStringPtr(fileNameField, &defaultName);
     }
-    const wchar_t *effectNameText = reader->ReadStringPtr(effectNameField, (const wchar_t **)&index);
+    ECBase::ECString fileName(fileNameText);
+    const wchar_t *effectNameText;
+    {
+        const wchar_t *defaultName = 0;
+        Gff4::Field *effectNameField;
+        {
+            Gff4::TemplateView view;
+            effectNameField = reader->GetTemplateView(&view)->FindFieldById(0x1591);
+        }
+        effectNameText = reader->ReadStringPtr(effectNameField, &defaultName);
+    }
     ECBase::ECString effectName(effectNameText);
 
     if (fileName.size() != 0 && effectName.size() != 0)
@@ -1185,10 +1190,10 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *r
                 Gff4::ListReader list;
                 reader->ReadList(&list, field);
                 unsigned int elementCount = list.first != 0 ? *list.first : 0;
-                index = 0;
+                unsigned int index = 0;
                 if (elementCount > 0)
                 {
-                    noString = 0;
+                    const wchar_t *noString = 0;
                     do
                     {
                         Gff4::StructReader element = list.GetStructElement(index);
@@ -1252,37 +1257,36 @@ FrameBufferEffects::~FrameBufferEffects()
 // FUNCTION: 0x004582B0
 void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEffects *manager)
 {
-    Resources *res = resource;
-    unsigned int size = (unsigned int)res->Size();
-    void *data = res->Data();
+    unsigned int size = resource->Size();
+    void *data = resource->Data();
     Gff4::ImageView view(data, size);
     if (data != 0 && size > 0x1c && view.data->magic == 0x20464647 && view.data->version == 0x302e3456)
     {
         Gff4::StructReader reader;
         view.GetRootStructReader(&reader);
-        Gff4::Field *f = reader.GetTemplateView().FindFieldById(0xbcf);
-        if (f != 0)
+        Gff4::Field *effectField = reader.GetTemplateView().FindFieldById(0xbcf);
+        if (effectField != 0)
         {
-            Gff4::StructReader sub = reader.GetStructField(f);
-            FrameBufferEffect *p = ::Renderer::LoadFBEffectFromGFF(&sub);
-            if (p != 0)
+            Gff4::StructReader effectReader = reader.GetStructField(effectField);
+            FrameBufferEffect *effect = ::Renderer::LoadFBEffectFromGFF(&effectReader);
+            if (effect != 0)
             {
-                (p)->SetEnabled(true);
-                (manager)->Add(p, 1);
+                effect->SetEnabled(true);
+                manager->Add(effect, 1);
             }
         }
         else
         {
             Gff4::ListReader list;
-            Gff4::Field *g = reader.GetTemplateView().FindFieldById(0xbd2);
-            if (g != 0)
+            Gff4::Field *listField = reader.GetTemplateView().FindFieldById(0xbd2);
+            if (listField != 0)
             {
-                int idx;
-                memcpy(&idx, reader.dataPtr + g->offset, sizeof(idx));
-                if (idx != -1)
+                int listOffset;
+                memcpy(&listOffset, reader.dataPtr + listField->offset, sizeof(listOffset));
+                if (listOffset != -1)
                 {
-                    SetList(list, reader.image->Data() + idx, reader.image, reader.imageSize,
-                            static_cast<unsigned short>(g->typeWord));
+                    SetList(list, reader.image->Data() + listOffset, reader.image, reader.imageSize,
+                            static_cast<unsigned short>(listField->typeWord));
                     if (list.first != 0)
                     {
                         unsigned int count = *list.first;
@@ -1291,17 +1295,17 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
                         {
                             do
                             {
-                                Gff4::StructReader elem = list.GetStructElement(i);
-                                FrameBufferEffect *p = ::Renderer::LoadFBEffectFromGFF(&elem);
-                                if (p != 0)
+                                Gff4::StructReader element = list.GetStructElement(i);
+                                FrameBufferEffect *effect = ::Renderer::LoadFBEffectFromGFF(&element);
+                                if (effect != 0)
                                 {
-                                    (p)->SetEnabled(true);
-                                    (manager)->Add(p, 0);
+                                    effect->SetEnabled(true);
+                                    manager->Add(effect, 0);
                                 }
                                 i++;
                             } while (i < count);
                         }
-                        (manager)->Sort();
+                        manager->Sort();
                     }
                 }
             }
@@ -1356,7 +1360,7 @@ void ::Renderer::FrameBufferEffects::Shutdown()
                 delete e;
             }
         }
-        ::operator delete(s_preallocatedResources);
+        delete s_preallocatedResources;
         s_preallocatedResources = 0;
     }
     if (s_fullScreenQuad != 0)
@@ -1386,22 +1390,22 @@ void ::Renderer::FrameBufferEffects::Shutdown()
 // FUNCTION: 0x00458850
 void ::Renderer::FrameBufferEffects::CreatePreallocatedResource()
 {
-    s_preallocatedResources = (FBRenderTargetResource **)::operator new(4);
-    int a = g_mainRenderTarget->GetWidth();
-    int b = g_mainRenderTarget->GetHeight();
-    FBRenderTargetResource *r =
+    s_preallocatedResources = new FBRenderTargetResource *;
+    int width = g_mainRenderTarget->GetWidth();
+    int height = g_mainRenderTarget->GetHeight();
+    FBRenderTargetResource *resource =
         new FBRenderTargetResource(static_cast<const ECBase::ECString &>(L"PreallocatedResource"));
-    r->width = a;
-    r->height = b;
-    r->SetFormat(3);
-    if (r->Create())
+    resource->width = width;
+    resource->height = height;
+    resource->SetFormat(3);
+    if (resource->Create())
     {
-        *s_preallocatedResources = r;
-        r->SetTextureParam8(1.0f);
-        r->SetTextureParamC(1.0f);
+        *s_preallocatedResources = resource;
+        resource->SetTextureParam8(1.0f);
+        resource->SetTextureParamC(1.0f);
         return;
     }
-    delete r;
+    delete resource;
     *s_preallocatedResources = 0;
 }
 

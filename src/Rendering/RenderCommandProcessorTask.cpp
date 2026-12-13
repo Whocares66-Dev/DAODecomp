@@ -81,14 +81,14 @@ void Renderer::RenderCommandProcessorTask::DrainAndReset()
     Renderer::GraphicsCommandRing *ring = this->threadedDriver->commandRing;
     while (ring->pendingCommands > 0)
     {
-        Multithreading::ThreadManager *tm = Multithreading::ThreadManager::Get();
-        if (tm->IsShuttingDown())
+        Multithreading::ThreadManager *threadManager = Multithreading::ThreadManager::Get();
+        if (threadManager->IsShuttingDown())
             return;
         Multithreading::Yield();
     }
     ring->readCursor = ring->commandBuffer;
-    ring->writeCursor = ring;
-    ring->freeBytes = 0x600000;
+    ring->writeCursor = ring->commandBuffer;
+    ring->freeBytes = sizeof(ring->commandBuffer);
 }
 
 // FUNCTION: 0x00A1ED30
@@ -103,8 +103,8 @@ Renderer::RenderCommandProcessorTask::RenderCommandProcessorTask(Renderer::Threa
 void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring)
 {
     RECT rect;
-    unsigned cmd = Read<unsigned>(ring);
-    switch (cmd)
+    unsigned command = Read<unsigned>(ring);
+    switch (command)
     {
     case CmdBeginScene: {
         wrappedDriver->BeginScene();
@@ -119,8 +119,8 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdClear: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->Clear(a0);
+        unsigned flags = Read<unsigned>(ring);
+        wrappedDriver->Clear(flags);
         break;
     }
     case CmdSetScissorRect: {
@@ -132,147 +132,148 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdUnbindRenderTarget: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->UnbindRenderTarget(a0);
+        unsigned index = Read<unsigned>(ring);
+        wrappedDriver->UnbindRenderTarget(index);
         break;
     }
     case CmdBindSwapSurface: {
-        Graphics::SwapChain *a0 = Read<Graphics::SwapChain *>(ring);
-        wrappedDriver->BindSwapSurface(a0);
+        Graphics::SwapChain *swapChain = Read<Graphics::SwapChain *>(ring);
+        wrappedDriver->BindSwapSurface(swapChain);
         break;
     }
     case CmdPresentSurface: {
-        Graphics::SwapChain *a0 = Read<Graphics::SwapChain *>(ring);
-        wrappedDriver->PresentSurface(a0);
+        Graphics::SwapChain *swapChain = Read<Graphics::SwapChain *>(ring);
+        wrappedDriver->PresentSurface(swapChain);
         break;
     }
     case CmdPresentSurfaceRect: {
-        Graphics::SwapChain *a0 = Read<Graphics::SwapChain *>(ring);
-        int a1 = Read<int>(ring);
-        int a2 = Read<int>(ring);
-        int a3 = Read<int>(ring);
-        int a4 = Read<int>(ring);
-        HWND__ *a5 = Read<HWND__ *>(ring);
-        wrappedDriver->PresentSurfaceRect(a0, a1, a2, a3, a4, a5);
+        Graphics::SwapChain *swapChain = Read<Graphics::SwapChain *>(ring);
+        int left = Read<int>(ring);
+        int right = Read<int>(ring);
+        int top = Read<int>(ring);
+        int bottom = Read<int>(ring);
+        HWND window = Read<HWND>(ring);
+        wrappedDriver->PresentSurfaceRect(swapChain, left, right, top, bottom, window);
         break;
     }
     case CmdSetRenderTargetTexture: {
-        Graphics::RenderTarget *a0 = Read<Graphics::RenderTarget *>(ring);
-        unsigned a1 = Read<unsigned>(ring);
-        unsigned a2 = Read<unsigned>(ring);
-        unsigned a3 = Read<unsigned>(ring);
-        a0->BindAsRenderTarget((int)a1, a2 != 0, a3 != 0);
+        Graphics::RenderTarget *target = Read<Graphics::RenderTarget *>(ring);
+        int index = Read<int>(ring);
+        bool color = Read<unsigned>(ring) != 0;
+        bool depth = Read<unsigned>(ring) != 0;
+        target->BindAsRenderTarget(index, color, depth);
         break;
     }
     case CmdApplyViewport: {
-        Graphics::IViewport *a0 = Read<Graphics::IViewport *>(ring);
-        wrappedDriver->ApplyViewport(a0);
+        Graphics::IViewport *viewport = Read<Graphics::IViewport *>(ring);
+        wrappedDriver->ApplyViewport(viewport);
         break;
     }
     case CmdSetVertexShader: {
-        Graphics::Shader *a0 = Read<Graphics::Shader *>(ring);
-        wrappedDriver->SetVertexShader(a0);
+        Graphics::Shader *shader = Read<Graphics::Shader *>(ring);
+        wrappedDriver->SetVertexShader(shader);
         break;
     }
     case CmdSetPixelShader: {
-        Graphics::Shader *a0 = Read<Graphics::Shader *>(ring);
-        wrappedDriver->SetPixelShader(a0);
+        Graphics::Shader *shader = Read<Graphics::Shader *>(ring);
+        wrappedDriver->SetPixelShader(shader);
         break;
     }
     case CmdSetRenderState: {
-        int a0 = Read<int>(ring);
-        wrappedDriver->SetRenderState(a0 & 255, (a0 >> 8) & 255);
+        int packedState = Read<int>(ring);
+        wrappedDriver->SetRenderState(packedState & 255, (packedState >> 8) & 255);
         break;
     }
     case CmdSetSamplerState: {
-        unsigned a0 = Read<unsigned>(ring);
-        unsigned a1 = Read<unsigned>(ring);
-        wrappedDriver->SetSamplerState((unsigned char)a0, (a0 >> 8) & 255, a1);
+        unsigned packedState = Read<unsigned>(ring);
+        int value = Read<int>(ring);
+        wrappedDriver->SetSamplerState(static_cast<unsigned char>(packedState), (packedState >> 8) & 255, value);
         break;
     }
     case CmdSetTexture: {
-        Graphics::TextureInternal * a0 = Read<Graphics::TextureInternal *>(ring);
-        unsigned a1 = Read<unsigned>(ring);
-        wrappedDriver->SetTexture(a0, (int)a1);
+        Graphics::TextureInternal *texture = Read<Graphics::TextureInternal *>(ring);
+        int stage = Read<int>(ring);
+        wrappedDriver->SetTexture(texture, stage);
         break;
     }
     case CmdDrawBatch: {
-        Graphics::Batch * a0 = Read<Graphics::Batch *>(ring);
-        const D3DDriver::VertexStreamBinding *a1 = Read<const D3DDriver::VertexStreamBinding *>(ring);
-        Graphics::IndexRenderStream * a2 = Read<Graphics::IndexRenderStream *>(ring);
-        unsigned a3 = Read<unsigned>(ring);
-        unsigned a4 = Read<unsigned>(ring);
-        wrappedDriver->DrawBatch(a0, (int)a3, (int)a4, a1, a2);
+        Graphics::Batch *batch = Read<Graphics::Batch *>(ring);
+        const D3DDriver::VertexStreamBinding *streamBinding = Read<const D3DDriver::VertexStreamBinding *>(ring);
+        Graphics::IndexRenderStream *indexStream = Read<Graphics::IndexRenderStream *>(ring);
+        int instances = Read<int>(ring);
+        int offset = Read<int>(ring);
+        wrappedDriver->DrawBatch(batch, instances, offset, streamBinding, indexStream);
         break;
     }
     case CmdDrawBatchIndexedRange: {
-        Graphics::Batch *a0 = Read<Graphics::Batch *>(ring);
-        const D3DDriver::VertexStreamBinding *a1 = Read<const D3DDriver::VertexStreamBinding *>(ring);
-        Graphics::IndexRenderStream *a2 = Read<Graphics::IndexRenderStream *>(ring);
-        unsigned a3 = Read<unsigned>(ring);
-        unsigned a4 = Read<unsigned>(ring);
-        unsigned a5 = Read<unsigned>(ring);
-        unsigned a6 = Read<unsigned>(ring);
-        unsigned a7 = Read<unsigned>(ring);
-        unsigned a8 = Read<unsigned>(ring);
-        unsigned a9 = Read<unsigned>(ring);
-        wrappedDriver->DrawBatchIndexedRange(a0, (int)a3, (int)a4, (int)a5, (int)a6, (int)a7, (int)a8, (int)a9,
-                                             a1, a2);
+        Graphics::Batch *batch = Read<Graphics::Batch *>(ring);
+        const D3DDriver::VertexStreamBinding *streamBinding = Read<const D3DDriver::VertexStreamBinding *>(ring);
+        Graphics::IndexRenderStream *indexStream = Read<Graphics::IndexRenderStream *>(ring);
+        int baseVertexIndex = Read<int>(ring);
+        int minVertexIndex = Read<int>(ring);
+        int vertexCount = Read<int>(ring);
+        int startIndex = Read<int>(ring);
+        int primitiveCount = Read<int>(ring);
+        int instances = Read<int>(ring);
+        int offset = Read<int>(ring);
+        wrappedDriver->DrawBatchIndexedRange(batch, baseVertexIndex, minVertexIndex, vertexCount, startIndex,
+                                             primitiveCount, instances, offset, streamBinding, indexStream);
         break;
     }
     case CmdDrawBatchRange: {
-        Graphics::Batch * a0 = Read<Graphics::Batch *>(ring);
-        const D3DDriver::VertexStreamBinding *a1 = Read<const D3DDriver::VertexStreamBinding *>(ring);
-        Graphics::IndexRenderStream * a2 = Read<Graphics::IndexRenderStream *>(ring);
-        unsigned a3 = Read<unsigned>(ring);
-        unsigned a4 = Read<unsigned>(ring);
-        unsigned a5 = Read<unsigned>(ring);
-        unsigned a6 = Read<unsigned>(ring);
-        wrappedDriver->DrawBatchRange(a0, (int)a3, (int)a4, (int)a5, (int)a6, a1, a2);
+        Graphics::Batch *batch = Read<Graphics::Batch *>(ring);
+        const D3DDriver::VertexStreamBinding *streamBinding = Read<const D3DDriver::VertexStreamBinding *>(ring);
+        Graphics::IndexRenderStream *indexStream = Read<Graphics::IndexRenderStream *>(ring);
+        int startVertex = Read<int>(ring);
+        int primitiveCount = Read<int>(ring);
+        int instances = Read<int>(ring);
+        int offset = Read<int>(ring);
+        wrappedDriver->DrawBatchRange(batch, startVertex, primitiveCount, instances, offset, streamBinding,
+                                      indexStream);
         break;
     }
     case CmdCopyBackBufferToSurface: {
-        Graphics::RenderTarget *a0 = Read<Graphics::RenderTarget *>(ring);
-        int a1 = Read<int>(ring);
-        wrappedDriver->CopyBackBufferToSurface(a0, a1);
+        Graphics::RenderTarget *target = Read<Graphics::RenderTarget *>(ring);
+        int index = Read<int>(ring);
+        wrappedDriver->CopyBackBufferToSurface(target, index);
         break;
     }
     case CmdStretchRect: {
-        Graphics::RenderTarget *a0 = Read<Graphics::RenderTarget *>(ring);
-        Graphics::RenderTarget *a1 = Read<Graphics::RenderTarget *>(ring);
-        const tagRECT *a2 = Read<const tagRECT *>(ring);
-        const tagRECT *a3 = Read<const tagRECT *>(ring);
-        int a4 = Read<int>(ring);
-        wrappedDriver->StretchRect(a0, a1, a2, a3, a4);
+        Graphics::RenderTarget *source = Read<Graphics::RenderTarget *>(ring);
+        Graphics::RenderTarget *destination = Read<Graphics::RenderTarget *>(ring);
+        const RECT *sourceRect = Read<const RECT *>(ring);
+        const RECT *destinationRect = Read<const RECT *>(ring);
+        int filter = Read<int>(ring);
+        wrappedDriver->StretchRect(source, destination, sourceRect, destinationRect, filter);
         break;
     }
     case CmdSetClearColor: {
-        float a = Read<float>(ring);
-        float b = Read<float>(ring);
-        float c = Read<float>(ring);
-        float d = Read<float>(ring);
-        wrappedDriver->SetClearColor(a, b, c, d);
+        float red = Read<float>(ring);
+        float green = Read<float>(ring);
+        float blue = Read<float>(ring);
+        float alpha = Read<float>(ring);
+        wrappedDriver->SetClearColor(red, green, blue, alpha);
         break;
     }
     case CmdSetClearDepth: {
-        float a = Read<float>(ring);
-        wrappedDriver->SetClearDepth(a);
+        float depth = Read<float>(ring);
+        wrappedDriver->SetClearDepth(depth);
         break;
     }
     case CmdSetClearStencil: {
-        unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->SetClearStencil(a0);
+        unsigned stencil = Read<unsigned>(ring);
+        wrappedDriver->SetClearStencil(stencil);
         break;
     }
     case CmdSetShaderParameterFloat4: {
         Graphics::Shader *shader = Read<Graphics::Shader *>(ring);
         D3DDriver::ShaderParameter *parameter = Read<D3DDriver::ShaderParameter *>(ring);
-        Graphics::CommandVector v;
-        v.x = Read<float>(ring);
-        v.y = Read<float>(ring);
-        v.z = Read<float>(ring);
-        v.w = Read<float>(ring);
-        shader->SetParameterVector2(parameter, &v.x);
+        Graphics::CommandVector value;
+        value.x = Read<float>(ring);
+        value.y = Read<float>(ring);
+        value.z = Read<float>(ring);
+        value.w = Read<float>(ring);
+        shader->SetParameterVector2(parameter, &value.x);
         break;
     }
     case CmdSetShaderParameterBool: {
@@ -294,9 +295,9 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         int startRegister = Read<int>(ring);
         void *data = Read<void *>(ring);
         int count = Read<int>(ring);
-        unsigned vertex = Read<unsigned>(ring);
+        bool isVertexShader = Read<unsigned>(ring) != 0;
         bool isFloat = Read<unsigned>(ring) != 0;
-        if (vertex)
+        if (isVertexShader)
         {
             if (isFloat)
                 wrappedDriver->SetVertexShaderConstantsFloat(startRegister, static_cast<const float *>(data), count);
@@ -313,59 +314,59 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdDestroySwapChain: {
-        Graphics::SwapChain *a0 = Read<Graphics::SwapChain *>(ring);
-        wrappedDriver->DestroySwapChain(a0);
+        Graphics::SwapChain *swapChain = Read<Graphics::SwapChain *>(ring);
+        wrappedDriver->DestroySwapChain(swapChain);
         break;
     }
     case CmdDestroyViewport: {
-        Graphics::IViewport *a0 = Read<Graphics::IViewport *>(ring);
-        wrappedDriver->DestroyViewport(a0);
+        Graphics::IViewport *viewport = Read<Graphics::IViewport *>(ring);
+        wrappedDriver->DestroyViewport(viewport);
         break;
     }
     case CmdDestroyStream: {
-        Graphics::RenderStream *a0 = Read<Graphics::RenderStream *>(ring);
-        wrappedDriver->DestroyStream(a0);
+        Graphics::RenderStream *stream = Read<Graphics::RenderStream *>(ring);
+        wrappedDriver->DestroyStream(stream);
         break;
     }
     case CmdDestroyBatch: {
-        Graphics::Batch *a0 = Read<Graphics::Batch *>(ring);
-        wrappedDriver->DestroyBatch(a0);
+        Graphics::Batch *batch = Read<Graphics::Batch *>(ring);
+        wrappedDriver->DestroyBatch(batch);
         break;
     }
     case CmdDestroyShader: {
-        Graphics::Shader *a0 = Read<Graphics::Shader *>(ring);
-        wrappedDriver->DestroyShader(a0);
+        Graphics::Shader *shader = Read<Graphics::Shader *>(ring);
+        wrappedDriver->DestroyShader(shader);
         break;
     }
     case CmdDestroyTexture: {
-        Graphics::TextureInternal * a0 = Read<Graphics::TextureInternal *>(ring);
-        wrappedDriver->DestroyTexture(a0);
+        Graphics::TextureInternal *texture = Read<Graphics::TextureInternal *>(ring);
+        wrappedDriver->DestroyTexture(texture);
         break;
     }
     case CmdDestroyRenderTarget: {
-        Graphics::RenderTarget *a0 = Read<Graphics::RenderTarget *>(ring);
-        wrappedDriver->DestroyRenderTarget(a0);
+        Graphics::RenderTarget *target = Read<Graphics::RenderTarget *>(ring);
+        wrappedDriver->DestroyRenderTarget(target);
         break;
     }
     case CmdDestroyFontGlyphBatch: {
-        GraphicsStructures::FontGlyphBatch *a0 = Read<GraphicsStructures::FontGlyphBatch *>(ring);
-        wrappedDriver->DestroyFontGlyphBatch(a0);
+        GraphicsStructures::FontGlyphBatch *batch = Read<GraphicsStructures::FontGlyphBatch *>(ring);
+        wrappedDriver->DestroyFontGlyphBatch(batch);
         break;
     }
     case CmdUnlockBuffer: {
-        Graphics::RenderStream *buf = Read<Graphics::RenderStream *>(ring);
+        Graphics::RenderStream *stream = Read<Graphics::RenderStream *>(ring);
         unsigned offset = Read<unsigned>(ring);
         unsigned size = Read<unsigned>(ring);
         unsigned flags = Read<unsigned>(ring);
-        char *src = buf->GetShadowCopy() + offset;
-        void *dst = buf->Lock(offset, size, flags);
-        memcpy(dst, src, size);
-        buf->Unlock();
-        buf->lockState.shadowCopyStale = false;
+        char *source = stream->GetShadowCopy() + offset;
+        void *destination = stream->Lock(offset, size, flags);
+        memcpy(destination, source, size);
+        stream->Unlock();
+        stream->lockState.shadowCopyStale = false;
         break;
     }
     case CmdUploadTextureLevel: {
-        Graphics::Texture2D *tex = Read<Graphics::Texture2D *>(ring);
+        Graphics::Texture2D *texture = Read<Graphics::Texture2D *>(ring);
         unsigned level = Read<unsigned>(ring);
         rect.left = Read<int>(ring);
         rect.right = Read<int>(ring);
@@ -373,60 +374,52 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         rect.top = Read<int>(ring);
         unsigned flags = Read<unsigned>(ring);
         unsigned size = Read<unsigned>(ring);
-        Graphics::LockedRect dst;
-        tex->LockLevel(level, &rect, &dst, flags);
-        Graphics::LockedRect src;
-        tex->LockMutex();
-        tex->GetDynamicData(0, &rect, &src);
-        memcpy(dst.pBits, src.pBits, size);
-        tex->UnlockMutex();
-        tex->UnlockLevel(level);
+        Graphics::LockedRect destination;
+        texture->LockLevel(level, &rect, &destination, flags);
+        Graphics::LockedRect source;
+        texture->LockMutex();
+        texture->GetDynamicData(0, &rect, &source);
+        memcpy(destination.pBits, source.pBits, size);
+        texture->UnlockMutex();
+        texture->UnlockLevel(level);
         break;
     }
     case CmdSetGammaRamp: {
-        unsigned short *a0 = Read<unsigned short *>(ring);
-        wrappedDriver->SetGammaRamp(a0, a0 + 0x100, a0 + 0x200);
-        ::operator delete(a0);
+        unsigned short *ramp = Read<unsigned short *>(ring);
+        wrappedDriver->SetGammaRamp(ramp, ramp + 0x100, ramp + 0x200);
+        ::operator delete(ramp);
         break;
     }
     case CmdSaveToFile: {
-        Graphics::SwapChain *obj = Read<Graphics::SwapChain *>(ring);
+        Graphics::SwapChain *swapChain = Read<Graphics::SwapChain *>(ring);
         wchar_t path[512];
-        memcpy(path, ring->readCursor, 1024);
-        ring->readCursor += 1024 / 4;
-        unsigned a0 = Read<unsigned>(ring);
-        unsigned a1 = Read<unsigned>(ring);
-        unsigned a2 = Read<unsigned>(ring);
-        unsigned a3 = Read<unsigned>(ring);
-        unsigned a4 = Read<unsigned>(ring);
-        unsigned a5 = Read<unsigned>(ring);
-        ECFileAccess::ImageTextInfo *info = Read<ECFileAccess::ImageTextInfo *>(ring);
-        unsigned a7 = Read<unsigned>(ring);
+        memcpy(path, ring->readCursor, sizeof(path));
+        ring->readCursor += sizeof(path) / sizeof(*ring->readCursor);
+        int format = Read<int>(ring);
+        int mode = Read<int>(ring);
         Graphics::Rect rect;
-        rect.x = a2;
-        rect.y = a3;
-        rect.width = a4;
-        rect.height = a5;
-        obj->SaveToFile(path, a0, a1, rect, info, a7 != 0, -1);
+        rect.x = Read<int>(ring);
+        rect.y = Read<int>(ring);
+        rect.width = Read<int>(ring);
+        rect.height = Read<int>(ring);
+        ECFileAccess::ImageTextInfo *info = Read<ECFileAccess::ImageTextInfo *>(ring);
+        bool asynchronous = Read<unsigned>(ring) != 0;
+        swapChain->SaveToFile(path, format, mode, rect, info, asynchronous, -1);
         break;
     }
     case CmdSaveToFileOther: {
-        Graphics::RenderTarget *obj = Read<Graphics::RenderTarget *>(ring);
+        Graphics::RenderTarget *target = Read<Graphics::RenderTarget *>(ring);
         wchar_t path[512];
-        memcpy(path, ring->readCursor, 1024);
-        ring->readCursor += 1024 / 4;
-        unsigned a0 = Read<unsigned>(ring);
-        unsigned a1 = Read<unsigned>(ring);
-        unsigned a2 = Read<unsigned>(ring);
-        unsigned a3 = Read<unsigned>(ring);
-        unsigned a4 = Read<unsigned>(ring);
-        ECFileAccess::ImageTextInfo *info = Read<ECFileAccess::ImageTextInfo *>(ring);
+        memcpy(path, ring->readCursor, sizeof(path));
+        ring->readCursor += sizeof(path) / sizeof(*ring->readCursor);
+        int format = Read<int>(ring);
         Graphics::Rect rect;
-        rect.x = a1;
-        rect.y = a2;
-        rect.width = a3;
-        rect.height = a4;
-        obj->SaveToFile(path, a0, rect, info);
+        rect.x = Read<int>(ring);
+        rect.y = Read<int>(ring);
+        rect.width = Read<int>(ring);
+        rect.height = Read<int>(ring);
+        ECFileAccess::ImageTextInfo *info = Read<ECFileAccess::ImageTextInfo *>(ring);
+        target->SaveToFile(path, format, rect, info);
         break;
     }
     }
@@ -446,8 +439,8 @@ int Renderer::RenderCommandProcessorTask::Execute(float unused)
         this->PlayCommand(ring);
     }
     int result = 2;
-    Multithreading::ThreadManager *tm = Multithreading::ThreadManager::Get();
-    if (tm->IsShuttingDown())
+    Multithreading::ThreadManager *threadManager = Multithreading::ThreadManager::Get();
+    if (threadManager->IsShuttingDown())
         result = 3;
     return result;
 }
