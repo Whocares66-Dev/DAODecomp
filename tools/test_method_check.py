@@ -51,6 +51,14 @@ class SpecializationTests(unittest.TestCase):
 
 
 class ParameterSizeTests(unittest.TestCase):
+    def test_namespace_enum_uses_register_return(self):
+        from method_check import returns_in_memory
+
+        header = "include/GraphicsStructures/XMLToGff4Converter.h"
+        scope = "GraphicsStructures"
+        self.assertFalse(returns_in_memory(header, scope, "XMLNodeType", in_class=False))
+        self.assertEqual(declared_bytes(header, scope, ["XMLNodeType"], in_class=False), 4)
+
     def test_forward_declared_payload(self):
         params = ["int", "int", "AIEventPayload", "int", "int"]
         self.assertEqual(declared_bytes("include/CCModule.h", "CCModule", params), 20)

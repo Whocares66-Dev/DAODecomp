@@ -132,16 +132,16 @@ class IncompleteParameter(ValueError):
     pass
 
 
-def probe_scope(cls):
+def probe_scope(cls, in_class):
     """Open the namespaces of a VC8 probe without splitting qualified template arguments."""
-    prefix = cls.partition("<")[0].rpartition("::")[0]
+    prefix = cls.partition("<")[0].rpartition("::")[0] if in_class else cls
     namespaces = prefix.split("::") if prefix else []
     opened = "".join("namespace %s { " % n for n in namespaces)
-    base = cls[len(prefix) + 2 :] if prefix else cls
+    base = cls.removeprefix(prefix + "::") if in_class else ""
     return opened, base, "}" * len(namespaces)
 
 
-def declared_bytes(header, cls, ptypes):
+def declared_bytes(header, cls, ptypes, *, in_class=True):
     """the stack bytes of the declared parameters, measured by VC8 in the header's own context"""
     if not ptypes:
         return 0
@@ -152,7 +152,7 @@ def declared_bytes(header, cls, ptypes):
     inc = header[len("include/") :] if header.startswith("include/") else header
     w = Path("build/method_check").resolve()
     w.mkdir(parents=True, exist_ok=True)
-    opened, base, closed = probe_scope(cls)
+    opened, base, closed = probe_scope(cls, in_class)
     bodies = []
     if base:  # a derived class sees the nested types of the specialization
         bodies.append(
@@ -219,16 +219,16 @@ def declared_bytes(header, cls, ptypes):
 _RIM = {}
 
 
-def returns_in_memory(header, cls, rtype):
+def returns_in_memory(header, cls, rtype, *, in_class=True):
     """VC8 returns a class through a hidden pointer unless it is a POD of 1, 2, 4 or 8 bytes; typedefs and enums of
     scalars come back in registers. Measured by the compiler in the header's own context."""
-    key = (header, cls, rtype)
+    key = (header, cls, rtype, in_class)
     if key in _RIM:
         return _RIM[key]
     inc = header[len("include/") :] if header.startswith("include/") else header
     w = Path("build/method_check").resolve()
     w.mkdir(parents=True, exist_ok=True)
-    scope_open, base, closed = probe_scope(cls)
+    scope_open, base, closed = probe_scope(cls, in_class)
     expr = (
         "(__is_class(%s) || __is_union(%s)) && !(__is_pod(%s) && (sizeof(%s) == 1 || sizeof(%s) == 2 || sizeof(%s) == 4 "
         "|| sizeof(%s) == 8))"
@@ -413,7 +413,7 @@ def check(header, lines):
             in_class and not is_static and conv == "__stdcall"
         )  # 4: `this` passed on the stack
         callee_pops = (member or conv == "__stdcall") and not variadic
-        ctor = name == class_name
+        ctor = in_class and name == class_name
         rtype = re.sub(
             r"\b(virtual|static|inline|explicit|__forceinline|const)\b",
             "",
@@ -434,12 +434,12 @@ def check(header, lines):
             and not ctor
         )
         if hidden:
-            hidden = returns_in_memory(header, cls, rtype)
+            hidden = returns_in_memory(header, cls, rtype, in_class=in_class)
         declared_stack = None
         if rb is not None and params is not None and not variadic:
             try:
                 want = declared_bytes(
-                    header, cls, [param_type(p) for p in params if p.strip() != "..."]
+                    header, cls, [param_type(p) for p in params if p.strip() != "..."], in_class=in_class
                 )
             except IncompleteParameter as error:
                 problems.append(str(error))
