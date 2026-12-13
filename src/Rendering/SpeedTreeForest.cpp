@@ -258,7 +258,7 @@ void SpeedTreeModel::SetEnabled(bool enabled)
         flags = flags & 0xfbffffff;
         return;
     }
-    flags = flags | 0x4000000;
+    flags |= 0x4000000;
 }
 
 static const unsigned int leafElementSize = 4 * sizeof(unsigned short);
@@ -486,7 +486,7 @@ unsigned int GraphicsStructures::SpeedTreeModel::GetVertexCount(int kind)
 // FUNCTION: 0x0052C4C0
 void GraphicsStructures::SpeedTreeModel::ReleaseGeometry(unsigned int kind)
 {
-    unsigned int *p;
+    unsigned int &geometryFlags = flags;
     switch (kind)
     {
     case 1:
@@ -496,10 +496,10 @@ void GraphicsStructures::SpeedTreeModel::ReleaseGeometry(unsigned int kind)
         DeleteFrondGeometry();
         break;
     case 4:
-        flags = flags | 0x10000;
+        flags |= 0x10000;
         break;
     case 8:
-        flags = flags | 0x20000;
+        flags |= 0x20000;
         break;
     }
     if ((flags & 0x30000) == 0x30000)
@@ -520,12 +520,10 @@ void GraphicsStructures::SpeedTreeModel::ReleaseGeometry(unsigned int kind)
             delete[] lodCounts;
             lodCounts = 0;
         }
-        p = &flags;
-        *p = *p & 0xfdfcffff;
+        geometryFlags &= ~(0x2000000 | 0x30000);
         return;
     }
-    p = &flags;
-    *p = *p & 0xfdffffff;
+    geometryFlags &= ~0x2000000;
 }
 
 namespace GraphicsStructures
@@ -545,7 +543,7 @@ void SpeedTreeModel::FillLeafCardVertices(char *dest, const LeafLod *leaves)
             const LeafLod &leaf = leaves[lod];
             unsigned int lodBytes = 0;
             unsigned int count = leaf.numLeaves;
-            int cornerOrder[6] = {0, 1, 2, 0, 2, 3};
+            const int cornerOrder[6] = {0, 1, 2, 0, 2, 3};
             lodBytes = cornerOrder[0];
             for (unsigned int i = 0; i < count; ++i)
             {
@@ -558,43 +556,22 @@ void SpeedTreeModel::FillLeafCardVertices(char *dest, const LeafLod *leaves)
                     {
                         LeafCardVertex *vertex = new (dest + cardBytes + lodBytes + outputOffset) LeafCardVertex;
                         int cornerIndex = cornerOrder[vertexIndex];
-                        float position[4];
-                        position[0] = leaf.centerCoords[i * 3];
-                        position[1] = leaf.centerCoords[i * 3 + 1];
-                        position[2] = leaf.centerCoords[i * 3 + 2];
-                        position[3] = 1.0f;
+                        float position[4] = {leaf.centerCoords[i * 3], leaf.centerCoords[i * 3 + 1],
+                                             leaf.centerCoords[i * 3 + 2], 1.0f};
                         Math::FloatsToHalfFloats(vertex->position, position, 4);
                         const float *nrm = &leaf.cornerCoords[(cornerIndex + i * 4) * 3];
-                        float normal[4];
-                        normal[0] = nrm[0];
-                        normal[1] = nrm[1];
-                        normal[2] = nrm[2];
-                        normal[3] = 1.0f;
+                        float normal[4] = {nrm[0], nrm[1], nrm[2], 1.0f};
                         Math::FloatsToHalfFloats(vertex->normal, normal, 4);
                         const float *uv = &card->texCoords[cornerIndex * 2];
-                        float texture[4];
-                        texture[0] = uv[0];
-                        texture[1] = uv[1];
-                        texture[2] = cornerIndex;
-                        texture[3] = 1.0f;
+                        float texture[4] = {uv[0], uv[1], cornerIndex, 1.0f};
                         Math::FloatsToHalfFloats(vertex->texture, texture, 4);
-                        float dimensions[4];
-                        dimensions[0] = card->width;
-                        dimensions[1] = card->height;
-                        dimensions[2] = card->pivotX - 0.5;
-                        dimensions[3] = card->pivotY - 0.5;
+                        float dimensions[4] = {card->width, card->height, card->pivotX - 0.5, card->pivotY - 0.5};
                         Math::FloatsToHalfFloats(vertex->dimensions, dimensions, 4);
-                        float angles[4];
-                        angles[0] = card->angleX * 0.01745328f;
-                        angles[1] = card->angleY * 0.01745328f;
-                        angles[2] = i % numWindAngles;
-                        angles[3] = leaf.windWeights[i];
+                        float angles[4] = {card->angleX * 0.01745328f, card->angleY * 0.01745328f, i % numWindAngles,
+                                           leaf.windWeights[i]};
                         Math::FloatsToHalfFloats(vertex->angles, angles, 4);
-                        float wind[4];
-                        wind[0] = leaf.windMatrices1[i];
-                        wind[1] = leaf.windWeights1[i];
-                        wind[2] = leaf.windMatrices2[i];
-                        wind[3] = leaf.windWeights2[i];
+                        float wind[4] = {leaf.windMatrices1[i], leaf.windWeights1[i], leaf.windMatrices2[i],
+                                         leaf.windWeights2[i]};
                         Math::FloatsToHalfFloats(vertex->wind, wind, 4);
                         cardBytes += leafCardGeometry.vertexSize;
                         ++vertexIndex;
@@ -633,14 +610,13 @@ __forceinline int SetVertexElement(VertexElement &element, int off, int format, 
 // FUNCTION: 0x0052C8E0
 void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
 {
-    SpeedTreeModel *self = this;
-    if ((self->kindMask & 8) == 0)
+    if ((kindMask & 8) == 0)
     {
         return;
     }
-    unsigned int numLod = self->GetNumLeafLodLevels();
+    unsigned int numLod = GetNumLeafLodLevels();
     int indexOffset = 0;
-    int numAngles = self->library->winds[0].GetNumLeafAngleMatrices();
+    int numAngles = library->winds[0].GetNumLeafAngleMatrices();
     int lodOffset = 0;
     unsigned int lod = 0;
     if (numLod > 0)
@@ -651,16 +627,16 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
             leafLodIndexOffsets[lod] = indexOffset;
             int leafOffset = 0;
             int i = 0;
-            if (0 < leaves->numLeaves)
+            if (leaves->numLeaves > 0)
             {
                 do
                 {
                     const LeafMesh *mesh = leaves->cards[leaves->cardIndices[i]].mesh;
-                    if (mesh != 0 && 2 < mesh->indexCount)
+                    if (mesh != 0 && mesh->indexCount > 2)
                     {
                         int meshBytes = 0;
                         unsigned int j = 0;
-                        int indexVertexOffset = leafOffset;
+                        const int indexVertexOffset = leafOffset;
                         if (mesh->vertexCount > 0)
                         {
                             do
@@ -668,44 +644,32 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                                 LeafMeshVertex *vertex = new (dest + meshBytes + leafOffset + lodOffset) LeafMeshVertex;
                                 SpeedTree::PackVec3ToHalf4(vertex->position, mesh->positions[j], 1);
                                 SpeedTree::PackVec3ToHalf4(vertex->normal, mesh->normals[j], 1);
-                                float tangentFrameX[4];
-                                tangentFrameX[0] = leaves->tangents[i * 12];
-                                tangentFrameX[1] = leaves->binormals[i * 12];
-                                tangentFrameX[2] = leaves->cornerCoords[i * 12];
-                                tangentFrameX[3] = 1.0f;
+                                float tangentFrameX[4] = {leaves->tangents[i * 12], leaves->binormals[i * 12],
+                                                          leaves->cornerCoords[i * 12], 1.0f};
                                 Math::FloatsToHalfFloats(vertex->tangentFrameX, tangentFrameX, 4);
-                                float tangentFrameY[4];
-                                tangentFrameY[0] =
-                                    static_cast<const float *const volatile &>(leaves->tangents)[i * 12 + 1];
-                                tangentFrameY[1] = leaves->binormals[i * 12 + 1];
-                                tangentFrameY[2] =
-                                    static_cast<const float *const volatile &>(leaves->cornerCoords)[i * 12 + 1];
-                                tangentFrameY[3] = 1.0f;
+                                float tangentFrameY[4] = {
+                                    static_cast<const float *const volatile &>(leaves->tangents)[i * 12 + 1],
+                                    leaves->binormals[i * 12 + 1],
+                                    static_cast<const float *const volatile &>(leaves->cornerCoords)[i * 12 + 1], 1.0f};
                                 Math::FloatsToHalfFloats(vertex->tangentFrameY, tangentFrameY, 4);
-                                float tangentFrameZ[4];
-                                tangentFrameZ[0] =
-                                    static_cast<const float *const volatile &>(leaves->tangents)[i * 12 + 2];
-                                tangentFrameZ[1] = leaves->binormals[i * 12 + 2];
-                                tangentFrameZ[2] =
-                                    static_cast<const float *const volatile &>(leaves->cornerCoords)[i * 12 + 2];
-                                tangentFrameZ[3] = 1.0f;
+                                float tangentFrameZ[4] = {
+                                    static_cast<const float *const volatile &>(leaves->tangents)[i * 12 + 2],
+                                    leaves->binormals[i * 12 + 2],
+                                    static_cast<const float *const volatile &>(leaves->cornerCoords)[i * 12 + 2], 1.0f};
                                 Math::FloatsToHalfFloats(vertex->tangentFrameZ, tangentFrameZ, 4);
                                 SpeedTree::PackVec3ToHalf4(vertex->center, leaves->centerCoords + i * 3, 1);
-                                float texAndAngle[4];
-                                texAndAngle[0] = mesh->texCoords[j][0];
-                                texAndAngle[1] = mesh->texCoords[j][1];
-                                texAndAngle[2] = i % numAngles;
-                                texAndAngle[3] = static_cast<const float *const volatile &>(leaves->windWeights)[i];
+                                float texAndAngle[4] = {
+                                    mesh->texCoords[j][0], mesh->texCoords[j][1], i % numAngles,
+                                    static_cast<const float *const volatile &>(leaves->windWeights)[i]};
                                 Math::FloatsToHalfFloats(vertex->texAndAngle, texAndAngle, 4);
-                                float wind[4];
-                                wind[0] = leaves->windMatrices1[i];
-                                wind[1] = leaves->windWeights1[i];
-                                wind[2] = static_cast<const unsigned char *const volatile &>(leaves->windMatrices2)[i];
-                                wind[3] = leaves->windWeights2[i];
+                                float wind[4] = {
+                                    leaves->windMatrices1[i], leaves->windWeights1[i],
+                                    static_cast<const unsigned char *const volatile &>(leaves->windMatrices2)[i],
+                                    leaves->windWeights2[i]};
                                 Math::FloatsToHalfFloats(vertex->wind, wind, 4);
-                                meshBytes = meshBytes + leafMeshGeometry.vertexSize;
-                                j = j + 1;
-                                indexVertexOffset = leafOffset;
+                                meshBytes += leafMeshGeometry.vertexSize;
+                                ++j;
+
                             } while (j < mesh->vertexCount);
                         }
                         unsigned int indexBase = (lodOffset + indexVertexOffset) / leafMeshGeometry.vertexSize;
@@ -716,18 +680,18 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                             do
                             {
                                 leafIndices[index] = mesh->indices[k] + indexBase;
-                                k = k + 1;
-                                index = index + 1;
+                                ++k;
+                                ++index;
                             } while (k < mesh->indexCount);
                         }
-                        indexOffset = indexOffset + mesh->indexCount;
-                        leafOffset = leafOffset + meshBytes;
+                        indexOffset += mesh->indexCount;
+                        leafOffset += meshBytes;
                     }
-                    i = i + 1;
+                    ++i;
                 } while (i < leaves->numLeaves);
             }
-            lodOffset = lodOffset + leafOffset;
-            lod = lod + 1;
+            lodOffset += leafOffset;
+            ++lod;
             ++leaves;
         } while (lod < numLod);
     }
@@ -1229,10 +1193,7 @@ void UpdateCameraAngles()
 bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
 {
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-    if (branchMaterial)
-    {
-        delete branchMaterial;
-    }
+    delete branchMaterial;
     branchMaterial = mgr->CreateInstance(L"SPT_Branch");
     if (!branchMaterial)
     {
@@ -1240,10 +1201,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     }
     branchPssmSemantic = branchMaterial->FindSemantic(L"PSSM");
     branchDepthWriteSemantic = branchMaterial->FindSemantic(L"DepthWrite");
-    if (frondMaterial)
-    {
-        delete frondMaterial;
-    }
+    delete frondMaterial;
     frondMaterial = mgr->CreateInstance(L"SPT_Fronds");
     if (!frondMaterial)
     {
@@ -1254,10 +1212,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         frondStateEntry = frondMaterial->GetSemantic()->GetTechnique()->GetPass(0)->FindStateBlockEntry(9);
     }
-    if (leafCardMaterial)
-    {
-        delete leafCardMaterial;
-    }
+    delete leafCardMaterial;
     leafCardMaterial = mgr->CreateInstance(L"SPT_LeafCards");
     if (!leafCardMaterial)
     {
@@ -1270,10 +1225,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     }
     leafCardPssmSemantic = leafCardMaterial->FindSemantic(L"PSSM");
     leafCardDepthWriteSemantic = leafCardMaterial->FindSemantic(L"DepthWrite");
-    if (leafMeshMaterial)
-    {
-        delete leafMeshMaterial;
-    }
+    delete leafMeshMaterial;
     leafMeshMaterial = mgr->CreateInstance(L"SPT_LeafMeshes");
     if (!leafMeshMaterial)
     {
@@ -1330,8 +1282,6 @@ void SpeedTreeModel::ReleaseAllGeometry()
 // FUNCTION: 0x0052DD60
 bool SpeedTreeModel::SelectKind(int kind)
 {
-    Graphics::MaterialObjectInstance *mat;
-    KindGeometry *geo;
     selectedKind = kind;
     if (!(kindMask & kind))
     {
@@ -1341,27 +1291,22 @@ bool SpeedTreeModel::SelectKind(int kind)
     switch (kind)
     {
     case 1:
-        mat = branchMaterial;
-        geo = &branchGeometry;
+        selectedMaterial = branchMaterial;
+        currentGeometry = &branchGeometry;
         break;
     case 2:
-        mat = frondMaterial;
-        geo = &frondGeometry;
+        selectedMaterial = frondMaterial;
+        currentGeometry = &frondGeometry;
         break;
-    default:
-        goto check;
     case 4:
-        mat = leafCardMaterial;
-        geo = &leafCardGeometry;
+        selectedMaterial = leafCardMaterial;
+        currentGeometry = &leafCardGeometry;
         break;
     case 8:
-        mat = leafMeshMaterial;
-        geo = &leafMeshGeometry;
+        selectedMaterial = leafMeshMaterial;
+        currentGeometry = &leafMeshGeometry;
         break;
     }
-    currentGeometry = geo;
-    selectedMaterial = (mat);
-check:
     if (!currentGeometry->batches.count)
     {
         currentGeometry = 0;
@@ -3539,10 +3484,7 @@ void SpeedTreeForest::BuildBillboards(bool all)
 
     ModelGroup *first = GetModelGroupAt(0);
     Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
-    if (billboardMaterial)
-    {
-        delete billboardMaterial;
-    }
+    delete billboardMaterial;
     billboardMaterial = manager->CreateInstance(L"SPT_Billboards0");
     if (!billboardMaterial)
     {
