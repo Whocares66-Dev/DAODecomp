@@ -2162,36 +2162,19 @@ void Fesl::ConnectionState8::FUN_00434480(TxnPacket *response, int unused)
     }
 }
 
+#include "Fesl/TermsOfServiceReply.h"
+
 // FUNCTION: 0x00434530
 void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
 {
     if (response->GetStatus() == 0)
     {
-        class TermsOfServiceReply
-        {
-            TxnPacket *packet;
-
-          public:
-            char version[32];
-
-            explicit TermsOfServiceReply(TxnPacket *response) : packet(response)
-            {
-                if (!response->GetString("version", version, sizeof(version)))
-                    version[0] = 0;
-            }
-
-            void ReadText(ConnectionStateMachine *machine) const
-            {
-                const int len = strlen(packet->GetData());
-                ConnectionSession *session = machine->session;
-                char *text = session->AllocTermsOfService(len);
-                if (text)
-                    packet->GetString("tos", text, len);
-            }
-        };
-
         const TermsOfServiceReply reply(response);
-        reply.ReadText(GetConnectionStateMachine());
+        const int len = reply.TextLength();
+        ConnectionSession *replySession = GetConnectionStateMachine()->session;
+        char *text = replySession->AllocTermsOfService(len);
+        if (text)
+            reply.ReadText(text, len);
         char *__restrict destination = GetConnectionStateMachine()->tosVersion;
         strncpy(destination, reply.version, sizeof(reply.version));
         ConnectionStateMachine *owner = GetConnectionStateMachine();

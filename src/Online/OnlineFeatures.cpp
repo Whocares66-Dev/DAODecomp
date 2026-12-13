@@ -35,6 +35,7 @@
 #include "SoundManager.h"
 #include "Fesl/FeslUnknown_0043AED0.h"
 #include "Fesl/TxnPacket.h"
+#include "Fesl/TermsOfServiceReply.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslDate.h"
 #include "Fesl/AccountInfo.h"
@@ -1432,20 +1433,14 @@ void OnlineFeatures::Disconnect()
 // FUNCTION: 0x00478AE0
 void OnlineFeatures::OnTermsOfServiceDownloaded(Fesl::TxnPacket *response, int a)
 {
-    char version[32];
     if (response != 0)
     {
         if (response->GetStatus() == FeslSuccess)
         {
-            Fesl::TxnPacket *volatile packet = response;
-            bool hasVersion = response->GetString("version", version, sizeof(version));
-            if (!hasVersion)
-            {
-                version[0] = 0;
-            }
-            int len = strlen(packet->data);
+            const Fesl::TermsOfServiceReply reply(response);
+            const int len = reply.TextLength();
             char *text = new char[len + 1];
-            packet->GetString("tos", text, len);
+            reply.ReadText(text, len);
             text[len] = 0;
             GUI::GUILogin *login = GUI::GUILogin::FromSystem(*g_clientExoApp->guiSystem);
             if (login != 0)
