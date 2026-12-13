@@ -20,15 +20,15 @@ void GFxEdgeAAGenerator::ProcessAndSortEdges(GCoordType width, GEdgeAA::AA_Metho
 float FUN_009EB050(short *p, short *a, short *b)
 {
     float result = 0.5f;
-    float dx = Float(b[0]) - Float(a[0]);
-    float dy = Float(b[1]) - Float(a[1]);
-    float len = dx * dx + dy * dy;
-    if (fabs(len) > 0.0001)
+    float dx = Float(b[0]) - a[0];
+    float dy = Float(b[1]) - a[1];
+    float lengthSquared = dx * dx + dy * dy;
+    if (fabs(lengthSquared) > 0.0001)
     {
-        float py = Float(p[1]) - Float(a[1]);
-        float px = Float(p[0]) - Float(a[0]);
+        float py = Float(p[1]) - a[1];
+        float px = Float(p[0]) - a[0];
         float dot = py * dy + px * dx;
-        float t = dot / len;
+        float t = dot / lengthSquared;
         result = GTL::gclamp(t, 0.0f, 1.0f);
     }
     return result;
@@ -81,16 +81,22 @@ GFxEdgeAAGenerator::~GFxEdgeAAGenerator()
 {
 }
 
+// Round to single precision before truncating to an integer channel.
+static inline UInt InterpolateChannel(Float from, Float to, Float t)
+{
+    return UInt(Float(from + t * (to - from)));
+}
+
 static GINLINE void blend(GRenderer::VertexXY16iC32 *p, GRenderer::VertexXY16iC32 *a, GRenderer::VertexXY16iC32 *b)
 {
     Float t = FUN_009EB050(&p->x, &a->x, &b->x);
     UInt32 x = a->Color, y = b->Color;
-    Float blue = Float(x & 255);
-    Float green = Float((x >> 8) & 255);
-    Float red = Float((x >> 16) & 255);
-    UInt32 r = UInt(Float(red + t * (Float((y >> 16) & 255) - red)));
-    UInt32 g = UInt(Float(green + t * (Float((y >> 8) & 255) - green)));
-    UInt32 bl = UInt(Float(blue + t * (Float(y & 255) - blue)));
+    Float blue = x & 255;
+    Float green = (x >> 8) & 255;
+    Float red = (x >> 16) & 255;
+    UInt32 r = InterpolateChannel(red, (y >> 16) & 255, t);
+    UInt32 g = InterpolateChannel(green, (y >> 8) & 255, t);
+    UInt32 bl = InterpolateChannel(blue, y & 255, t);
     p->Color |= ((r << 8 | g) << 8 | bl);
 }
 
@@ -108,14 +114,14 @@ static GINLINE void interpolate(GRenderer::VertexXY16iCF32 *out, GRenderer::Vert
     Float t = FUN_009EB050(&out->x, &a->x, &b->x);
     const UByte *aChannels = (const UByte *)&a->Color;
     const UByte *bChannels = (const UByte *)&b->Color;
-    Float blue = Float(UByte(ac));
-    Float green = Float(aChannels[1]);
-    Float red = Float(aChannels[2]);
-    Float alpha = Float(aChannels[3]);
-    UInt32 outAlpha = UInt(Float(alpha + t * (Float(bChannels[3]) - alpha)));
-    UInt32 outRed = UInt(Float(red + t * (Float(bChannels[2]) - red)));
-    UInt32 outGreen = UInt(Float(green + t * (Float(bChannels[1]) - green)));
-    UInt32 outBlue = UInt(Float(blue + t * (Float(UByte(bc)) - blue)));
+    Float blue = UByte(ac);
+    Float green = aChannels[1];
+    Float red = aChannels[2];
+    Float alpha = aChannels[3];
+    UInt32 outAlpha = InterpolateChannel(alpha, bChannels[3], t);
+    UInt32 outRed = InterpolateChannel(red, bChannels[2], t);
+    UInt32 outGreen = InterpolateChannel(green, bChannels[1], t);
+    UInt32 outBlue = InterpolateChannel(blue, UByte(bc), t);
     out->Color = (((outAlpha << 8) | outRed) << 8 | outGreen) << 8 | outBlue;
 }
 
