@@ -11749,14 +11749,15 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
         return;
     }
 
-    volatile unsigned length = size;
+    unsigned length = size;
     if (size > 16)
     {
         length = 16;
-        DAT_00C1D9E8->Printf(0,
-                             "TransactorImpl::Nonblock exceeded max payload size, "
-                             "payload truncated from %d down to %d bytes\n",
-                             size, 16);
+        Debug *debug = DAT_00C1D9E8;
+        debug->Printf(0,
+                      "TransactorImpl::Nonblock exceeded max payload size, "
+                      "payload truncated from %d down to %d bytes\n",
+                      size, length);
     }
     if (request->GetStatusValue())
     {
