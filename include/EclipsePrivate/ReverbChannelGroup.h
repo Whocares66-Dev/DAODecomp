@@ -24,14 +24,14 @@ class ReverbChannelGroup
     void ReverbChannelGroup_UpdateFade(float dt);                                                        // 0x005C09A0
     bool ReverbChannelGroup_SetPreset(const ECBase::ECString &presetName, float fadeGate, float unused); // 0x005C23E0
 
-    FMOD::ChannelGroup *group;       // +0x0
-    FMOD::DSP *dsp;                  // +0x4
-    ECBase::ECString name;           // +0x8
-    FMOD_REVERB_PROPERTIES props24;  // +0x24
-    FMOD_REVERB_PROPERTIES propsA0;  // +0xA0
-    FMOD_REVERB_PROPERTIES props11C; // +0x11C
-    float fadeRemaining;             // +0x198
-    float fadeSeconds;               // +0x19C
-    int reverbInstance;              // +0x1A0
+    FMOD::ChannelGroup *group;           // +0x0
+    FMOD::DSP *dsp;                      // +0x4
+    ECBase::ECString name;               // +0x8
+    FMOD_REVERB_PROPERTIES targetProps;  // +0x24
+    FMOD_REVERB_PROPERTIES startProps;   // +0xA0
+    FMOD_REVERB_PROPERTIES currentProps; // +0x11C
+    float fadeRemaining;                 // +0x198
+    float fadeSeconds;                   // +0x19C
+    int reverbInstance;                  // +0x1A0
 };
 } // namespace EclipsePrivate

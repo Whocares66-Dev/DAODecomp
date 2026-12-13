@@ -19,7 +19,7 @@ static ECBase::ECString s_globalAmbiencePrefix(L"global_amb_");
 
 inline float DecibelToLinear(float v)
 {
-    return pow(10.0f, static_cast<float>(v / 20.0));
+    return pow(10.0f, v / 20.0f);
 }
 
 // FUNCTION: 0x007C1F10
@@ -41,7 +41,7 @@ void CCSoundObject::Stop()
     if (eventInstance != 0)
     {
         playingAsked = false;
-        eventInstance->Stop(0);
+        eventInstance->Stop(false);
     }
 }
 
@@ -111,7 +111,7 @@ void CCSoundObject::Play()
             area->GetReverbPresetAtPoint(&position.x, &reverbPreset);
             eventInstance->SetReverbPresetName(reverbPreset);
         }
-        eventInstance->Start(0, false);
+        eventInstance->Start(false, false);
     }
 }
 
@@ -174,15 +174,15 @@ int CCSoundObject::CreateEventInstance()
     if (!sound.empty())
     {
         eventInstance = new SoundEventInstance();
-        bool flag = true;
-        int n = static_cast<int>(sound.find_first_of(L"/", 0));
-        if (n > 0)
+        bool precache = true;
+        int slash = sound.find_first_of(L"/");
+        if (slash > 0)
         {
-            ECBase::ECString lower = sound.Left(n).ToLowerAscii();
-            if (lower.find(s_globalAmbiencePrefix, 0) == 0)
-                flag = false;
+            ECBase::ECString projectName = sound.Left(slash).ToLowerAscii();
+            if (projectName.find(s_globalAmbiencePrefix, 0) == 0)
+                precache = false;
         }
-        if (!eventInstance->Resolve(sound, true, flag, 0))
+        if (!eventInstance->Resolve(sound, true, precache, false))
         {
             if (eventInstance)
             {
@@ -204,10 +204,10 @@ int CCSoundObject::CreateEventInstance()
         {
             if (volume <= 0.0f)
             {
-                float t = DecibelToLinear(volume);
-                if (t <= 0.001f)
-                    t = 0.0f;
-                props.volume *= t;
+                float gain = DecibelToLinear(volume);
+                if (gain <= 0.001f)
+                    gain = 0.0f;
+                props.volume *= gain;
             }
             props.pitch = pitch + props.pitch;
             props.fadeInMs = fadeInMs;
@@ -218,10 +218,10 @@ int CCSoundObject::CreateEventInstance()
             props.coneOutsideAngle = coneOutside;
             if (coneVolume <= 0.0f)
             {
-                float t = DecibelToLinear(coneVolume);
-                if (t <= 0.001f)
-                    t = 0.0f;
-                props.coneOutsideVolume *= t;
+                float gain = DecibelToLinear(coneVolume);
+                if (gain <= 0.001f)
+                    gain = 0.0f;
+                props.coneOutsideVolume *= gain;
             }
             eventInstance->SetEventProperties(&props);
         }
@@ -266,7 +266,7 @@ CCSoundObject::~CCSoundObject()
     RemoveFromArea();
     if (eventInstance != 0)
     {
-        eventInstance->Stop(0);
+        eventInstance->Stop(false);
         if (eventInstance)
         {
             delete eventInstance;
@@ -372,8 +372,9 @@ int CCSoundObject::LoadFromSaveStruct(Gff4::BlockRef *saveStruct)
 void CCSoundObjectPannable::AIUpdate(float seconds)
 {
     static const float s_placedRearmSeconds = 0.06f;
-    static const double s_randomRearmStepSeconds = 0.00029999998514540493;
-    static const double s_randomRearmOffsetSeconds = 0.004999999888241291;
+    // Each step is one percent of 30 ms. The float product rounds differently from 0.0003f.
+    static const double s_randomRearmStepSeconds = 0.03f * 0.01f;
+    static const double s_randomRearmOffsetSeconds = 0.005f;
 
     if (eventInstance == 0 || ownerVolume == 0)
         return;
@@ -386,8 +387,8 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
     SoundManager::Get()->GetListenerPosition(&listener);
     CCTriggerAudioVolume *owner = ownerVolume;
     _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&owner->position.x), _mm_load_ps(&listener.x)));
-    float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
-    if (!(dist - eventInstance->maxDistance > owner->boundingRadius))
+    float distance = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+    if (!(distance - eventInstance->maxDistance > owner->boundingRadius))
     {
         CCArea *area = GetArea();
         if (area != 0)
@@ -398,14 +399,12 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
                 return;
             }
             d.v = _mm_sub_ps(listener.v, lastListenerPosition.simd);
-            dist = Vector3::Magnitude(d);
-            float four = 4.0f;
-            if (positionUpdateTimer >= (double)s_placedRearmSeconds || dist > four)
+            distance = Vector3::Magnitude(d);
+            if (positionUpdateTimer >= s_placedRearmSeconds || distance > 4.0f)
             {
-                int r = rand() % 100;
-                positionUpdateTimer = (float)(r * s_randomRearmStepSeconds - s_randomRearmOffsetSeconds);
-                float quarter = 0.25f;
-                if (dist > quarter)
+                int randomStep = rand() % 100;
+                positionUpdateTimer = randomStep * s_randomRearmStepSeconds - s_randomRearmOffsetSeconds;
+                if (distance > 0.25f)
                 {
                     d.x = 0.0f;
                     d.y = 0.0f;

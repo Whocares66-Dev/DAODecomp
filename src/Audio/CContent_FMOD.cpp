@@ -165,7 +165,7 @@ void F_CALLBACK FMODMemoryFreeCallback(void *ptr, FMOD_MEMORY_TYPE type)
 }
 
 // FUNCTION: 0x005BE210
-FMODFileHandle::FMODFileHandle() : sem10(1, 1)
+FMODFileHandle::FMODFileHandle() : ioSemaphore(1, 1)
 {
 }
 
@@ -178,44 +178,44 @@ FMODFileHandle::~FMODFileHandle()
 FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buf, unsigned int count, unsigned int *read,
                                             void *userdata)
 {
-    FMODFileHandle *s = static_cast<FMODFileHandle *>(handle);
-    if (s == 0)
+    FMODFileHandle *stream = static_cast<FMODFileHandle *>(handle);
+    if (stream == 0)
         return FMOD_ERR_INVALID_PARAM;
     if (read != 0)
     {
-        s->sem10.Wait(0xffffffff);
-        unsigned int avail;
-        if (s->pos < s->size0C)
-            avail = s->size0C - s->pos;
+        stream->ioSemaphore.Wait(INFINITE);
+        unsigned int available;
+        if (stream->pos < stream->sizeBytes)
+            available = stream->sizeBytes - stream->pos;
         else
-            avail = 0;
-        if (s->file != 0)
+            available = 0;
+        if (stream->file != 0)
         {
-            unsigned int n = avail;
-            if (count <= avail)
-                n = count;
-            *read = s->file->Read(buf, n, 1);
+            unsigned int bytesToRead = available;
+            if (count <= available)
+                bytesToRead = count;
+            *read = stream->file->Read(buf, bytesToRead, 1);
         }
         else
         {
-            unsigned int n = count;
-            if (count > avail)
-                n = avail;
-            *read = n;
-            if (avail == 0)
+            unsigned int bytesToRead = count;
+            if (count > available)
+                bytesToRead = available;
+            *read = bytesToRead;
+            if (available == 0)
             {
-                s->sem10.Release(1);
+                stream->ioSemaphore.Release(1);
                 return FMOD_ERR_FILE_EOF;
             }
-            memcpy(buf, static_cast<const char *>(s->resource.Data()) + s->pos, n);
+            memcpy(buf, static_cast<const char *>(stream->resource.Data()) + stream->pos, bytesToRead);
         }
-        s->pos += *read;
+        stream->pos += *read;
         if (*read < count)
         {
-            s->sem10.Release(1);
+            stream->ioSemaphore.Release(1);
             return FMOD_ERR_FILE_EOF;
         }
-        s->sem10.Release(1);
+        stream->ioSemaphore.Release(1);
     }
     return FMOD_OK;
 }
@@ -223,31 +223,31 @@ FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buf, unsigned in
 // FUNCTION: 0x005BE390
 FMOD_RESULT F_CALLBACK FMODFileSeekCallback(void *handle, unsigned int pos, void *userdata)
 {
-    FMODFileHandle *h = static_cast<FMODFileHandle *>(handle);
-    if (h == 0)
+    FMODFileHandle *stream = static_cast<FMODFileHandle *>(handle);
+    if (stream == 0)
     {
         return FMOD_ERR_INVALID_PARAM;
     }
-    h->sem10.Wait(0xffffffff);
-    if (h->file != 0)
+    stream->ioSemaphore.Wait(INFINITE);
+    if (stream->file != 0)
     {
-        unsigned long r = h->file->Seek(DAT_00AF0460, pos, 0);
-        if (r >= (unsigned long)h->size0C)
+        unsigned long newPosition = stream->file->Seek(DAT_00AF0460, pos, 0);
+        if (newPosition >= stream->sizeBytes)
         {
-            h->sem10.Release(1);
+            stream->ioSemaphore.Release(1);
             return FMOD_ERR_FILE_EOF;
         }
     }
     else
     {
-        if (pos >= h->size0C)
+        if (pos >= stream->sizeBytes)
         {
-            h->sem10.Release(1);
+            stream->ioSemaphore.Release(1);
             return FMOD_ERR_FILE_EOF;
         }
     }
-    h->pos = pos;
-    h->sem10.Release(1);
+    stream->pos = pos;
+    stream->ioSemaphore.Release(1);
     return FMOD_OK;
 }
 
@@ -1128,10 +1128,10 @@ ReverbChannelGroup::ReverbChannelGroup() : fadeRemaining(0.0f)
     FMOD_REVERB_PROPERTIES off = FMOD_PRESET_OFF;
     dsp = 0;
     group = 0;
-    propsA0 = off;
+    startProps = off;
     fadeSeconds = 0.33f;
-    props24 = off;
-    props11C = off;
+    targetProps = off;
+    currentProps = off;
 }
 
 // FUNCTION: 0x005BFAE0
@@ -1187,9 +1187,9 @@ bool ReverbChannelGroup::CreateGroupAndDSP(const char *name, int id, ReverbChann
 // FUNCTION: 0x005BFC00
 void ReverbChannelGroup::BlendInt(int target, int start, int *out)
 {
-    float s = (float)start;
-    s = s + ((float)target - s) * (1.0f - fadeRemaining);
-    *out = (int)s;
+    float level = start;
+    level += (target - level) * (1.0f - fadeRemaining);
+    *out = static_cast<int>(level);
 }
 
 // FUNCTION: 0x005BFC40
@@ -1214,10 +1214,10 @@ bool ReverbChannelGroup::ApplyToDSP(FMOD_REVERB_PROPERTIES *props, float dryLeve
             dsp->setParameter(i, dryLevel);
             break;
         case FMOD_DSP_SFXREVERB_ROOM:
-            dsp->setParameter(i, (float)props->Room);
+            dsp->setParameter(i, props->Room);
             break;
         case FMOD_DSP_SFXREVERB_ROOMHF:
-            dsp->setParameter(i, (float)props->RoomHF);
+            dsp->setParameter(i, props->RoomHF);
             break;
         case FMOD_DSP_SFXREVERB_ROOMROLLOFFFACTOR:
             dsp->setParameter(i, props->RoomRolloffFactor);
@@ -1229,13 +1229,13 @@ bool ReverbChannelGroup::ApplyToDSP(FMOD_REVERB_PROPERTIES *props, float dryLeve
             dsp->setParameter(i, props->DecayHFRatio);
             break;
         case FMOD_DSP_SFXREVERB_REFLECTIONSLEVEL:
-            dsp->setParameter(i, (float)props->Reflections);
+            dsp->setParameter(i, props->Reflections);
             break;
         case FMOD_DSP_SFXREVERB_REFLECTIONSDELAY:
             dsp->setParameter(i, props->ReflectionsDelay);
             break;
         case FMOD_DSP_SFXREVERB_REVERBLEVEL:
-            dsp->setParameter(i, (float)props->Reverb);
+            dsp->setParameter(i, props->Reverb);
             break;
         case FMOD_DSP_SFXREVERB_REVERBDELAY:
             dsp->setParameter(i, props->ReverbDelay);
@@ -1250,7 +1250,7 @@ bool ReverbChannelGroup::ApplyToDSP(FMOD_REVERB_PROPERTIES *props, float dryLeve
             dsp->setParameter(i, props->HFReference);
             break;
         case FMOD_DSP_SFXREVERB_ROOMLF:
-            dsp->setParameter(i, (float)props->RoomLF);
+            dsp->setParameter(i, props->RoomLF);
             break;
         case FMOD_DSP_SFXREVERB_LFREFERENCE:
             dsp->setParameter(i, props->LFReference);
@@ -1364,11 +1364,10 @@ void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicEventVolume(FMOD::Event *e
 void EclipsePrivate::CMusicThemeContent_FMOD::SetVolume(float volume)
 {
     musicVolume = volume;
-    float s;
-    double v = volume * duckVolume;
-    volume = (float)v;
-    s = (float)(v * fadeInProgress);
-    SetMusicEventVolume(currentEvent, s);
+    double duckedVolume = volume * duckVolume;
+    volume = duckedVolume;
+    float fadedVolume = duckedVolume * fadeInProgress;
+    SetMusicEventVolume(currentEvent, fadedVolume);
     SetMusicEventVolume(previousEvent, volume);
     SetMusicEventVolume(deathEvent, volume);
     SetMusicEventVolume(stingerEvent, volume);
@@ -1476,25 +1475,23 @@ EclipsePrivate::CContent *EclipsePrivate::CContentRenderer_FMOD::CreateContent()
 }
 
 // From src/Audio/0x005C02D0_FMODFileCloseCallback.cpp
-// Candidate for 0x005C02D0 FMODFileCloseCallback.
-
 // FUNCTION: 0x005C02D0
 FMOD_RESULT F_CALLBACK FMODFileCloseCallback(void *handle, void *userData)
 {
-    FMODFileHandle *h = static_cast<FMODFileHandle *>(handle);
-    if (h == 0)
+    FMODFileHandle *stream = static_cast<FMODFileHandle *>(handle);
+    if (stream == 0)
     {
         return FMOD_ERR_INVALID_PARAM;
     }
-    if (h->file != 0)
+    if (stream->file != 0)
     {
-        delete h->file;
+        delete stream->file;
     }
     else
     {
-        h->resource.Release();
+        stream->resource.Release();
     }
-    delete h;
+    delete stream;
     return FMOD_OK;
 }
 
@@ -1505,7 +1502,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(ECBase::ECStrin
     {
         return false;
     }
-    int total = 0;
+    long activeStreams = 0;
     ECBase::ECString line;
     FMOD_EVENT_SYSTEMINFO list;
     memset(&list, 0, sizeof(list));
@@ -1525,13 +1522,13 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(ECBase::ECStrin
         {
             do
             {
-                FMOD_EVENT_WAVEBANKINFO *e = &list.wavebankinfo[idx];
+                FMOD_EVENT_WAVEBANKINFO *waveBank = &list.wavebankinfo[idx];
                 if (!streamsOnly)
                 {
-                    int kb = (e->samplememory + e->streammemory) >> 10;
+                    int kb = (waveBank->samplememory + waveBank->streammemory) >> 10;
                     if (kb > 0)
                     {
-                        ECBase::ECString::Format(&line, L"'%hs.fsb' mem=%dKB, ", e->name, kb);
+                        ECBase::ECString::Format(&line, L"'%hs.fsb' mem=%dKB, ", waveBank->name, kb);
                         outText->append(line);
                         if (outText->length() / 100 > lines)
                         {
@@ -1540,12 +1537,12 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(ECBase::ECStrin
                         }
                     }
                 }
-                total += e->streamsinuse;
+                activeStreams += waveBank->streamsinuse;
                 idx++;
             } while (idx < list.maxwavebanks);
         }
         outText->append("\nActive streams = ");
-        outText->append((long)total);
+        outText->append(activeStreams);
         return true;
     }
     return false;
@@ -1763,47 +1760,47 @@ void ReverbChannelGroup::ReverbChannelGroup_UpdateFade(float dt)
     if (fadeRemaining > zero)
     {
         fadeRemaining = fadeRemaining - dt / fadeSeconds;
-        BlendInt(props24.Room, propsA0.Room, &props11C.Room);
+        BlendInt(targetProps.Room, startProps.Room, &currentProps.Room);
         if (dsp != 0)
         {
-            if (props11C.Room > -10000)
+            if (currentProps.Room > -10000)
                 dsp->setBypass(false);
             else
                 dsp->setBypass(true);
         }
         if (fadeRemaining > zero)
         {
-            BlendFloat(props24.AirAbsorptionHF, propsA0.AirAbsorptionHF, &props11C.AirAbsorptionHF);
-            BlendFloat(props24.DecayHFRatio, propsA0.DecayHFRatio, &props11C.DecayHFRatio);
-            BlendFloat(props24.DecayLFRatio, propsA0.DecayLFRatio, &props11C.DecayLFRatio);
-            BlendFloat(props24.DecayTime, propsA0.DecayTime, &props11C.DecayTime);
-            BlendFloat(props24.Density, propsA0.Density, &props11C.Density);
-            BlendFloat(props24.Diffusion, propsA0.Diffusion, &props11C.Diffusion);
-            BlendFloat(props24.EchoDepth, propsA0.EchoDepth, &props11C.EchoDepth);
-            BlendFloat(props24.EchoTime, propsA0.EchoTime, &props11C.EchoTime);
-            BlendFloat(props24.EnvDiffusion, propsA0.EnvDiffusion, &props11C.EnvDiffusion);
-            BlendInt(props24.Environment, propsA0.Environment, &props11C.Environment);
-            BlendFloat(props24.EnvSize, propsA0.EnvSize, &props11C.EnvSize);
-            BlendFloat(props24.HFReference, propsA0.HFReference, &props11C.HFReference);
-            BlendFloat(props24.LFReference, propsA0.LFReference, &props11C.LFReference);
-            BlendFloat(props24.ModulationDepth, propsA0.ModulationDepth, &props11C.ModulationDepth);
-            BlendFloat(props24.ModulationTime, propsA0.ModulationTime, &props11C.ModulationTime);
-            BlendInt(props24.Reflections, propsA0.Reflections, &props11C.Reflections);
-            BlendFloat(props24.ReflectionsDelay, propsA0.ReflectionsDelay, &props11C.ReflectionsDelay);
-            BlendInt(props24.Reverb, propsA0.Reverb, &props11C.Reverb);
-            BlendFloat(props24.ReverbDelay, propsA0.ReverbDelay, &props11C.ReverbDelay);
-            BlendInt(props24.RoomHF, propsA0.RoomHF, &props11C.RoomHF);
-            BlendInt(props24.RoomLF, propsA0.RoomLF, &props11C.RoomLF);
-            BlendFloat(props24.RoomRolloffFactor, propsA0.RoomRolloffFactor, &props11C.RoomRolloffFactor);
+            BlendFloat(targetProps.AirAbsorptionHF, startProps.AirAbsorptionHF, &currentProps.AirAbsorptionHF);
+            BlendFloat(targetProps.DecayHFRatio, startProps.DecayHFRatio, &currentProps.DecayHFRatio);
+            BlendFloat(targetProps.DecayLFRatio, startProps.DecayLFRatio, &currentProps.DecayLFRatio);
+            BlendFloat(targetProps.DecayTime, startProps.DecayTime, &currentProps.DecayTime);
+            BlendFloat(targetProps.Density, startProps.Density, &currentProps.Density);
+            BlendFloat(targetProps.Diffusion, startProps.Diffusion, &currentProps.Diffusion);
+            BlendFloat(targetProps.EchoDepth, startProps.EchoDepth, &currentProps.EchoDepth);
+            BlendFloat(targetProps.EchoTime, startProps.EchoTime, &currentProps.EchoTime);
+            BlendFloat(targetProps.EnvDiffusion, startProps.EnvDiffusion, &currentProps.EnvDiffusion);
+            BlendInt(targetProps.Environment, startProps.Environment, &currentProps.Environment);
+            BlendFloat(targetProps.EnvSize, startProps.EnvSize, &currentProps.EnvSize);
+            BlendFloat(targetProps.HFReference, startProps.HFReference, &currentProps.HFReference);
+            BlendFloat(targetProps.LFReference, startProps.LFReference, &currentProps.LFReference);
+            BlendFloat(targetProps.ModulationDepth, startProps.ModulationDepth, &currentProps.ModulationDepth);
+            BlendFloat(targetProps.ModulationTime, startProps.ModulationTime, &currentProps.ModulationTime);
+            BlendInt(targetProps.Reflections, startProps.Reflections, &currentProps.Reflections);
+            BlendFloat(targetProps.ReflectionsDelay, startProps.ReflectionsDelay, &currentProps.ReflectionsDelay);
+            BlendInt(targetProps.Reverb, startProps.Reverb, &currentProps.Reverb);
+            BlendFloat(targetProps.ReverbDelay, startProps.ReverbDelay, &currentProps.ReverbDelay);
+            BlendInt(targetProps.RoomHF, startProps.RoomHF, &currentProps.RoomHF);
+            BlendInt(targetProps.RoomLF, startProps.RoomLF, &currentProps.RoomLF);
+            BlendFloat(targetProps.RoomRolloffFactor, startProps.RoomRolloffFactor, &currentProps.RoomRolloffFactor);
         }
         else
         {
             FMOD::DSP *old = dsp;
             fadeRemaining = 0.0f;
-            props11C = props24;
+            currentProps = targetProps;
             if (old != 0)
             {
-                if (props24.Room <= -10000)
+                if (targetProps.Room <= -10000)
                     old->setBypass(true);
                 else
                     old->setBypass(false);
@@ -1811,14 +1808,14 @@ void ReverbChannelGroup::ReverbChannelGroup_UpdateFade(float dt)
         }
         if (dsp != 0)
         {
-            ApplyToDSP(&props11C, 0.0f);
+            ApplyToDSP(&currentProps, 0.0f);
             return;
         }
         FMOD::EventSystem *fs = g_fmodEventSystem;
         if (fs != 0)
         {
-            props11C.Instance = reverbInstance - 1;
-            fs->setReverbProperties(&props11C);
+            currentProps.Instance = reverbInstance - 1;
+            fs->setReverbProperties(&currentProps);
         }
     }
 }
@@ -1852,7 +1849,7 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::SetTheme(const ECBase::ECString &n
     if (idx < 0)
         return false;
     fevProjectName = copy.Left(idx);
-    themeGroupName = copy.CheckedSubstring(idx + 1, 0xffffffff);
+    themeGroupName = copy.CheckedSubstring(idx + 1, ECBase::ECString::npos);
     pendingTrack.Assign(L"");
     pendingTheme = copy;
     if (delay > 0)
@@ -1885,25 +1882,25 @@ FMOD_RESULT F_CALLBACK FMODFileOpenCallback(const char *name, int unicode, unsig
 {
     if (name != 0)
     {
-        FMODFileHandle *h = new FMODFileHandle();
-        h->file = 0;
-        h->pos = 0;
-        ECBase::ECString wname(name);
-        ECResMan::Manager()->ResolveFilePath(&wname);
-        ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(wname);
-        h->file = new ECFileAccess::FileAccess(path, DAT_00AF0444, DAT_00AF0458, 2);
-        if (h->file->handle == INVALID_HANDLE_VALUE)
+        FMODFileHandle *stream = new FMODFileHandle();
+        stream->file = 0;
+        stream->pos = 0;
+        ECBase::ECString fileName(name);
+        ECResMan::Manager()->ResolveFilePath(&fileName);
+        ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(fileName);
+        stream->file = new ECFileAccess::FileAccess(path, DAT_00AF0444, DAT_00AF0458, 2);
+        if (stream->file->handle == INVALID_HANDLE_VALUE)
         {
-            delete h->file;
-            h->file = 0;
-            delete h;
+            delete stream->file;
+            stream->file = 0;
+            delete stream;
         }
         else
         {
-            *handle = h;
-            unsigned int size = h->file->Size();
+            *handle = stream;
+            unsigned int size = stream->file->Size();
             *filesize = size;
-            h->size0C = size;
+            stream->sizeBytes = size;
             *userdata = (void *)0xdeafbeef;
             return FMOD_OK;
         }
@@ -2123,9 +2120,9 @@ bool EclipsePrivate::CContent_FMOD::ApplyReverbInstance()
     if (reverbPresetName.size() != 0)
     {
         if (FindReverbChannelGroupIndex(reverbPresetName, &index))
-            instance = (int)index;
+            instance = index;
     }
-    instance = instance - 1;
+    --instance;
     if (bypassReverb != 0)
         instance = -1;
     if (eventPath.Find(L"audio_cat", 0) >= 0)
@@ -2242,7 +2239,7 @@ bool EclipsePrivate::CContent_FMOD::GetLengthMs(unsigned long long *out, bool al
             *out = 0;
             return true;
         }
-        *out = (unsigned long long)(long long)info.lengthms;
+        *out = info.lengthms;
         return true;
     }
     return false;
@@ -2385,17 +2382,17 @@ bool EclipsePrivate::ReverbChannelGroup::ReverbChannelGroup_SetPreset(const ECBa
             return false;
         fadeRemaining = 1.0f;
         p.Instance = m - 1;
-        props24 = p;
+        targetProps = p;
         FMOD_RESULT result;
         if (fadeGate == 0.0f)
         {
-            propsA0 = p;
-            props11C = p;
+            startProps = p;
+            currentProps = p;
             result = fmod->setReverbProperties(&p);
         }
         else
         {
-            propsA0 = props11C;
+            startProps = currentProps;
             result = FMOD_OK;
         }
         return result == FMOD_OK;
@@ -2634,7 +2631,8 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::SwitchTrack(ECBase::ECString *name
 bool SetReverbChannelGroupPreset(int index, const ECBase::ECString &name, float unused, float time)
 {
     using namespace EclipsePrivate;
-    if (index < (int)g_reverbChannelGroups.InlineSize() && index > 0)
+    int groupCount = g_reverbChannelGroups.InlineSize();
+    if (index < groupCount && index > 0)
     {
         ReverbChannelGroup *group = g_reverbChannelGroups[index];
         if (group)
@@ -2827,7 +2825,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::SetReverb(const ECBase::ECString *na
                     }
                     else
                     {
-                        SetReverbChannelGroupPreset(i + 1, (const ECBase::ECString &)previous, 0.0f, -1.0f);
+                        SetReverbChannelGroupPreset(i + 1, previous, 0.0f, -1.0f);
                     }
                     return true;
                 }
@@ -3440,7 +3438,7 @@ void EclipsePrivate::CMusicThemeContent_FMOD::Update(float dt, bool mode)
             FMOD::ChannelGroup *group;
             if (currentEvent->getChannelGroup(&group) == FMOD_OK)
             {
-                GetChannelGroupPositionMs(group, (unsigned int *)&switchPositionMs);
+                GetChannelGroupPositionMs(group, &switchPositionMs);
             }
         }
         waitTimer = 0.0f;
@@ -3455,7 +3453,7 @@ void EclipsePrivate::CMusicThemeContent_FMOD::Update(float dt, bool mode)
             FMOD::ChannelGroup *group;
             unsigned int pos = 0;
             if (currentEvent->getChannelGroup(&group) == FMOD_OK && GetChannelGroupPositionMs(group, &pos) &&
-                (unsigned int)switchPositionMs >= pos)
+                switchPositionMs >= pos)
             {
                 waitTimer += dt;
                 if (waitTimer < s_trackWaitSeconds)

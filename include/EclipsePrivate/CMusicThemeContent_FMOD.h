@@ -58,36 +58,30 @@ class CMusicThemeContent_FMOD : public EclipsePrivate::CMusicThemeContent
     FMOD::Event *stingerEvent;
     FMOD::Event *fromMainStinger;
     FMOD::Event *toMainStinger;
-    FMOD::Event *currentEvent;       // +0x44
-    FMOD::Event *previousEvent;      // +0x48
-    ECBase::ECString fevProjectName; // +0x4C
-    ECBase::ECString themeGroupName; // +0x68
-    ECBase::ECString previousTrack;  // +0x84
-    ECBase::ECString currentTrack;   // +0xA0
-    ECBase::ECString currentTheme;   // +0xBC
-    ECBase::ECString pendingTrack;   // +0xD8
-    ECBase::ECString pendingTheme;   // +0xF4
-    float duckVolume;                // +0x110
-    float musicVolume;               // +0x114
-    float duckPitch;                 // +0x118
-    float musicPitch;                // +0x11C
-    int themeDelay;                  // +0x120
-    float musicStateValue;           // +0x124
-    int playState;                   // +0x128
-    union {
-        char pad_012C[0xC]; // +0x12C
-        struct
-        {
-            float waitTimer;
-            unsigned int syncPositionMs;
-            unsigned int previousPositionMs;
-        };
-    };
+    FMOD::Event *currentEvent;                       // +0x44
+    FMOD::Event *previousEvent;                      // +0x48
+    ECBase::ECString fevProjectName;                 // +0x4C
+    ECBase::ECString themeGroupName;                 // +0x68
+    ECBase::ECString previousTrack;                  // +0x84
+    ECBase::ECString currentTrack;                   // +0xA0
+    ECBase::ECString currentTheme;                   // +0xBC
+    ECBase::ECString pendingTrack;                   // +0xD8
+    ECBase::ECString pendingTheme;                   // +0xF4
+    float duckVolume;                                // +0x110
+    float musicVolume;                               // +0x114
+    float duckPitch;                                 // +0x118
+    float musicPitch;                                // +0x11C
+    int themeDelay;                                  // +0x120
+    float musicStateValue;                           // +0x124
+    int playState;                                   // +0x128
+    float waitTimer;                                 // +0x12C
+    unsigned int syncPositionMs;                     // +0x130
+    unsigned int previousPositionMs;                 // +0x134
     float fadeInProgress;                            // +0x138
     int fadeInMs;                                    // +0x13C
     int combatFadeInMs;                              // +0x140
     int mainFadeInMs;                                // +0x144
-    int switchPositionMs;                            // +0x148
+    unsigned int switchPositionMs;                   // +0x148
     ECBase::ECDynArray<unsigned int> syncPointTimes; // +0x14C: built by ECDynArray<unsigned int>::ECDynArray(unsigned)
                                                      // (constructor 0x005C4680)
     bool returnToMainOnEnd;                          // +0x15C

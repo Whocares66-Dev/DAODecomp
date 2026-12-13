@@ -30,25 +30,25 @@ EclipsePrivate::CContentBank::~CContentBank()
 // the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
 bool EclipsePrivate::CContentBank::GetGroupProperty(ECBase::ECString *, ECBase::ECString *, int *)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool EclipsePrivate::CContentBank::Load()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
 bool EclipsePrivate::CContentBank::Precache(bool)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
 bool EclipsePrivate::CContentBank::PrecacheGroup(ECBase::ECString *, bool)
 {
-    return 0;
+    return false;
 }
 
 unsigned EclipsePrivate::CContentBank::GetMemoryUsedKB()
