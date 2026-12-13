@@ -707,123 +707,107 @@ void GFxTextEditorKit::SetCursorPos(UPInt osArg, bool selectionAllowedArg)
 }
 
 // FUNCTION: 0x009999A0
-void GFxTextEditorKit::Display(GFxDisplayContext &contextArg, const Matrix &matArg, const Cxform &cxArg)
+void GFxTextEditorKit::Display(GFxDisplayContext &context, const Matrix &matrix, const Cxform &cx)
 {
-    GRenderer *rendererVar = contextArg.GetRenderer();
+    GRenderer *renderer = context.GetRenderer();
 
     if (IsCursorBlink() && !IsReadOnly() && !IsWideCursor())
     {
-
-        UInt lineIndexVar = GFC_MAX_UINT;
+        UInt lineIndex = GFC_MAX_UINT;
         if (!CursorRect.IsValid(pDocView->FormatCounter))
         {
-
-            GRectF newCursorRectVar;
-            UInt glyphIndexVar;
-            UPInt cursorPosVar = CursorPos;
+            GRectF cursorRect;
+            UInt glyphIndex;
+            UPInt cursorPos = CursorPos;
 
 #ifndef GFC_NO_IME_SUPPORT
 
             if (HasCompositionString())
             {
-                cursorPosVar += pComposStr->GetCursorPosition();
+                cursorPos += pComposStr->GetCursorPosition();
             }
 #endif
 
-            if (CalcAbsCursorRectInLineBuffer(cursorPosVar, &newCursorRectVar, &lineIndexVar, &glyphIndexVar))
+            if (CalcAbsCursorRectInLineBuffer(cursorPos, &cursorRect, &lineIndex, &glyphIndex))
             {
+                cursorRect.Right = cursorRect.Left;
 
-                newCursorRectVar.Right = newCursorRectVar.Left;
+                const GFxTextFormat *defaultFormat = pDocView->GetDefaultTextFormat();
 
-                const GFxTextFormat *defFormatVar = pDocView->GetDefaultTextFormat();
+                if (defaultFormat && defaultFormat->IsColorSet())
+                    CursorColor = defaultFormat->GetColor();
 
-                if (defFormatVar && defFormatVar->IsColorSet())
-                    CursorColor = defFormatVar->GetColor();
-
-                GFxTextHighlighter *highlighterVar;
-                if ((highlighterVar = pDocView->GetHighlighterManager()) != NULL)
+                if (GFxTextHighlighter *highlighter = pDocView->GetHighlighterManager())
                 {
-                    GFxTextHighlighterPosIterator itVar = highlighterVar->GetPosIterator(CursorPos);
-                    const GFxTextHighlightDesc &descVar = *itVar;
-                    if (descVar.Info.HasTextColor())
-                        CursorColor = descVar.Info.GetTextColor();
+                    GFxTextHighlighterPosIterator highlight = highlighter->GetPosIterator(CursorPos);
+                    const GFxTextHighlightDesc &desc = *highlight;
+                    if (desc.Info.HasTextColor())
+                        CursorColor = desc.Info.GetTextColor();
                 }
             }
             else
             {
-
-                newCursorRectVar.Clear();
+                cursorRect.Clear();
                 GASSERT(0);
             }
 
-            CursorRect.SetValue(newCursorRectVar, pDocView->FormatCounter);
+            CursorRect.SetValue(cursorRect, pDocView->FormatCounter);
         }
 
-        GRectF actualCursorRectVar = *CursorRect;
-        const GRectF &textRectVar = pDocView->GetTextRect();
-        actualCursorRectVar -= GPointF(Float(pDocView->LineBuffer.GetHScrollOffset()),
-                                       Float(pDocView->LineBuffer.GetVScrollOffsetInTwips()));
-        actualCursorRectVar += textRectVar.TopLeft();
+        GRectF visibleCaret = *CursorRect;
+        const GRectF &textRect = pDocView->GetTextRect();
+        visibleCaret -=
+            GPointF(pDocView->LineBuffer.GetHScrollOffset(), pDocView->LineBuffer.GetVScrollOffsetInTwips());
+        visibleCaret += textRect.TopLeft();
 
-        if (actualCursorRectVar.Bottom > textRectVar.Bottom)
+        if (visibleCaret.Bottom > textRect.Bottom)
         {
-            if (lineIndexVar == GFC_MAX_UINT)
-                lineIndexVar = pDocView->GetLineIndexOfChar(CursorPos);
-            if (pDocView->LineBuffer.IsLineVisible(lineIndexVar))
-                actualCursorRectVar.Bottom = textRectVar.Bottom;
+            if (lineIndex == GFC_MAX_UINT)
+                lineIndex = pDocView->GetLineIndexOfChar(CursorPos);
+            if (pDocView->LineBuffer.IsLineVisible(lineIndex))
+                visibleCaret.Bottom = textRect.Bottom;
         }
 
-        if (textRectVar.Contains(actualCursorRectVar))
+        if (textRect.Contains(visibleCaret))
         {
-            actualCursorRectVar.SetWidth(20.0f);
+            visibleCaret.SetWidth(20.0f);
 
-            Matrix mVar(matArg);
-            GRectF newRectVar;
-            GFx_RecalculateRectToFit16Bit(mVar, actualCursorRectVar, &newRectVar);
-            rendererVar->SetMatrix(mVar);
+            Matrix caretMatrix(matrix);
+            GRectF caretRect;
+            GFx_RecalculateRectToFit16Bit(caretMatrix, visibleCaret, &caretRect);
+            renderer->SetMatrix(caretMatrix);
 
-            rendererVar->SetCxform(cxArg);
+            renderer->SetCxform(cx);
 
-            Matrix mmVar(mVar);
-            mmVar.Append(contextArg.ViewportMatrix);
-            Matrix invmmVar(mmVar);
-            invmmVar.Invert();
+            Matrix toScreen(caretMatrix);
+            toScreen.Append(context.ViewportMatrix);
+            Matrix fromScreen(toScreen);
+            fromScreen.Invert();
 
-            GPointF p1Var = mmVar.Transform(newRectVar.TopLeft());
-            p1Var.x = floorf(p1Var.x + 0.5f);
-            newRectVar.Left = invmmVar.Transform(p1Var).x;
+            GPointF pixel = toScreen.Transform(caretRect.TopLeft());
+            pixel.x = floorf(pixel.x + 0.5f);
+            caretRect.Left = fromScreen.Transform(pixel).x;
 
-            ++p1Var.x;
-            p1Var = invmmVar.Transform(p1Var);
-            newRectVar.Right = p1Var.x;
+            ++pixel.x;
+            pixel = fromScreen.Transform(pixel);
+            caretRect.Right = pixel.x;
 
-            GColor transformedColorVar = cxArg.Transform(CursorColor);
+            GColor color = cx.Transform(CursorColor);
 
-            GPointF coordsVar[4];
             static const UInt16 indices[6] = {0, 1, 2, 2, 1, 3};
+            const GRenderer::VertexXY16i vertices[] = {
+                {SInt16(floorf(caretRect.Left + 0.5f)), SInt16(caretRect.Top)},
+                {SInt16(floorf(caretRect.Right + 0.5f)), SInt16(caretRect.Top)},
+                {SInt16(floorf(caretRect.Left + 0.5f)), SInt16(caretRect.Bottom)},
+                {SInt16(floorf(caretRect.Right + 0.5f)), SInt16(caretRect.Bottom)}};
 
-            coordsVar[0] = newRectVar.TopLeft();
-            coordsVar[1] = newRectVar.TopRight();
-            coordsVar[2] = newRectVar.BottomLeft();
-            coordsVar[3] = newRectVar.BottomRight();
+            renderer->FillStyleColor(color);
+            renderer->SetVertexData(vertices, 4, GRenderer::Vertex_XY16i);
+            renderer->SetIndexData(indices, 6, GRenderer::Index_16);
+            renderer->DrawIndexedTriList(0, 0, 6, 0, 2);
 
-            GRenderer::VertexXY16i icoordsVar[4];
-            icoordsVar[0].x = (SInt16)floorf(coordsVar[0].x + 0.5f);
-            icoordsVar[0].y = (SInt16)coordsVar[0].y;
-            icoordsVar[1].x = (SInt16)floorf(coordsVar[1].x + 0.5f);
-            icoordsVar[1].y = (SInt16)coordsVar[1].y;
-            icoordsVar[2].x = (SInt16)floorf(coordsVar[2].x + 0.5f);
-            icoordsVar[2].y = (SInt16)coordsVar[2].y;
-            icoordsVar[3].x = (SInt16)floorf(coordsVar[3].x + 0.5f);
-            icoordsVar[3].y = (SInt16)coordsVar[3].y;
-
-            rendererVar->FillStyleColor(transformedColorVar);
-            rendererVar->SetVertexData(icoordsVar, 4, GRenderer::Vertex_XY16i);
-            rendererVar->SetIndexData(indices, 6, GRenderer::Index_16);
-            rendererVar->DrawIndexedTriList(0, 0, 6, 0, 2);
-
-            rendererVar->SetVertexData(0, 0, GRenderer::Vertex_None);
-            rendererVar->SetIndexData(0, 0, GRenderer::Index_None);
+            renderer->SetVertexData(0, 0, GRenderer::Vertex_None);
+            renderer->SetIndexData(0, 0, GRenderer::Index_None);
         }
     }
 }
