@@ -54,6 +54,17 @@ template __declspec(noinline) bool std::vector<CGameEffect *>::empty() const;
 
 // FUNCTION: 0x0075A0A0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
+static inline bool IsUpkeepEffect(const CGameEffect *effect)
+{
+    return effect && effect->effectType == EffectTypeAbilityUpkeep;
+}
+
+static inline CameraControllerExplore *FollowCamera()
+{
+    GameModeController *mode = g_clientExoApp->gameModeController;
+    return mode->cameraController;
+}
+
 static inline EffectMatcher ValidEffect()
 {
     return EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false);
@@ -936,9 +947,7 @@ int EffectsManager::RemoveEffect(SEffectsHolder *holder, CGameEffect *effect)
         unsigned type = effect->effectType;
         if (effect->engineParams.GetFlag(3))
         {
-            GameModeController *mode = g_clientExoApp->gameModeController;
-            CameraControllerExplore *camera = mode->cameraController;
-            camera->SetObjectFollowed(holder->Get(), false);
+            FollowCamera()->SetObjectFollowed(holder->Get(), false);
         }
         if (type > 0 && type < EffectHandlerCount && removeHandlers[type])
             return (this->*removeHandlers[type])(holder, effect);
@@ -965,7 +974,7 @@ int EffectsManager::RemoveEffect(SEffectsHolder *holder, CGameEffect *effect)
                 {
                     const unsigned available = first ? effects.RawLast() - first : 0;
                     CGameEffect *const &other = i < available ? first[i] : ECBase::ECDynArray<CGameEffect *>::s_default;
-                    if (other && other->effectType == EffectTypeAbilityUpkeep && other->id != effect->id)
+                    if (IsUpkeepEffect(other) && other->id != effect->id)
                     {
                         sum = other->GetFloat(0) + sum;
                         first = effects.RawFirst();
@@ -1157,9 +1166,7 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
     g_rules->GetBool(0x88, type, 0xb996f185, &follow);
     if (follow)
     {
-        GameModeController *mode = g_clientExoApp->gameModeController;
-        CameraControllerExplore *camera = mode->cameraController;
-        camera->SetObjectFollowed(holder->Get(), true);
+        FollowCamera()->SetObjectFollowed(holder->Get(), true);
         effect->engineParams.SetFlag(3, 1);
     }
     if (type > 0 && type < EffectHandlerCount && applyHandlers[type])
@@ -1231,7 +1238,7 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
                         _ReadWriteBarrier();
                     else
                         _ReadWriteBarrier();
-                    if (other && other->effectType == EffectTypeAbilityUpkeep)
+                    if (IsUpkeepEffect(other))
                     {
                         int otherId = other->id;
                         if (otherId != effect->id)
