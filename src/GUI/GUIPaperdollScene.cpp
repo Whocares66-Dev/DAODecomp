@@ -1945,16 +1945,6 @@ static inline void ListElement(Gff4::FlatFile &file, unsigned offset, unsigned i
     list->GetElement(out, index, view);
 }
 
-static __forceinline void SetVector(Gff4::FlatRef &ref, unsigned id, const Math::VectorUA4f *source)
-{
-    Math::Vector4f value;
-    if (!source)
-        memset(&value, 0, sizeof(value));
-    else
-        memcpy(&value, source, sizeof(value));
-    ref.SetVector4Field(FindField(ref, id), value);
-}
-
 typedef Map<unsigned, unsigned> AbilityMap;
 
 static inline AbilityMap::Iterator BeginAttributes(AbilityMap &map)
@@ -2586,7 +2576,15 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
                 WriteString(element, Gff4::FieldId::MorphMatNodeName, morphRecipe->materials[i].material);
                 WriteString(element, Gff4::FieldId::MorphMatParamName, morphRecipe->materials[i].parameter);
                 SetDword(element, Gff4::FieldId::MorphMatParamIndex, morphRecipe->materials[i].component);
-                SetVector(element, Gff4::FieldId::MorphMatParamVector, &morphRecipe->materials[i].vector);
+                const Math::VectorUA4f *source = &morphRecipe->materials[i].vector;
+                {
+                    Math::Vector4f value;
+                    if (!source)
+                        memset(&value, 0, sizeof(value));
+                    else
+                        memcpy(&value, source, sizeof(value));
+                    element.SetVector4Field(FindField(element, Gff4::FieldId::MorphMatParamVector), value);
+                }
             }
         }
         if (morphRecipe->textures.size())
