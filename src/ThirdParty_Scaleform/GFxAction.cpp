@@ -868,7 +868,7 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
     {
         GASSERT(fmtVar != ARG_NONE);
 
-        int lengthVar = instructionDataArg[1] | (instructionDataArg[2] << 8);
+        int lengthVar = ActionWord(instructionDataArg + 1);
 
         if (fmtVar == ARG_HEX)
         {
@@ -894,12 +894,12 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
         }
         else if (fmtVar == ARG_U16)
         {
-            int valVar = instructionDataArg[3] | (instructionDataArg[4] << 8);
+            int valVar = ActionWord(instructionDataArg + 3);
             Log(" %d\n", valVar);
         }
         else if (fmtVar == ARG_S16)
         {
-            int valVar = instructionDataArg[3] | (instructionDataArg[4] << 8);
+            int valVar = ActionWord(instructionDataArg + 3);
             if (valVar & 0x8000)
                 valVar |= ~0x7FFF;
             Log(" %d\n", valVar);
@@ -2396,15 +2396,15 @@ struct TryData
     }
     inline UInt16 GetTrySize() const
     {
-        return UInt16(pData[1] | (pData[2] << 8));
+        return pData[1] | (pData[2] << 8);
     }
     inline UInt16 GetCatchSize() const
     {
-        return UInt16(pData[3] | (pData[4] << 8));
+        return pData[3] | (pData[4] << 8);
     }
     inline UInt16 GetFinallySize() const
     {
-        return UInt16(pData[5] | (pData[6] << 8));
+        return pData[5] | (pData[6] << 8);
     }
     inline UInt GetCatchRegister() const
     {
@@ -6447,7 +6447,7 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
                                        execType);
                 caught = true;
                 UInt finallySize = td.GetFinallySize();
-                UInt trySize = UInt16(tb.pActionData[1] | (tb.pActionData[2] << 8));
+                UInt16 trySize = tb.pActionData[1] | (tb.pActionData[2] << 8);
                 UInt catchSize = td.GetCatchSize();
                 pc = finallySize + tryStart + trySize + catchSize;
                 if (td.CatchInRegister())
