@@ -336,6 +336,10 @@ float Renderer::MoviePlayerInternal::GetDuration(const ECBase::ECString &name)
 // ClearPreloaded inlines the VC8 hash reset, list destruction and bucket assignment.
 typedef ECBase::ECHashMap<ECBase::ECString, BINK *>::Base PreloadedMap;
 
+// These two instantiations use normal STL inlining in Renderer.cpp.
+extern template ECBase::ECHashMap<ECBase::ECString, BINK *>::~ECHashMap();
+extern template PreloadedMap::iterator PreloadedMap::_Mybase::erase(PreloadedMap::iterator, PreloadedMap::iterator);
+
 template __forceinline void PreloadedMap::_Mylist::clear();
 template __forceinline void PreloadedMap::_Myvec::assign(PreloadedMap::_Myvec::size_type,
                                                          const PreloadedMap::_Myvec::value_type &);
