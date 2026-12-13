@@ -61,6 +61,7 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Math/PointUA4f.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/Splat.h"
 #include "GraphicsStructures/SpawnVolumeSphere.h"

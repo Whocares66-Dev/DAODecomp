@@ -1,6 +1,11 @@
 #pragma once
 #include "ECBase/ECDynArray.h"
 
+namespace Graphics
+{
+class RenderStream;
+}
+
 namespace Renderer
 {
 // One vertex stream of a batch, 16 bytes POD (no user-declared constructors:
@@ -12,9 +17,9 @@ namespace Renderer
 // D3DBatch::AddVertexStream (0x00871110).
 struct VertexStreamEntry
 {
-    void *stream;            // +0x0
-    unsigned int number;     // +0x4
-    unsigned int byteOffset; // +0x8
-    unsigned int stride;     // +0xC
+    Graphics::RenderStream *stream; // +0x0
+    unsigned int number;            // +0x4
+    unsigned int byteOffset;        // +0x8
+    unsigned int stride;            // +0xC
 };
 } // namespace Renderer
