@@ -45,6 +45,7 @@
 #include "Money.h"
 #include "ItemIteratorHandle.h"
 #include "ItemMove.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 #include "SaveGame.h"
@@ -3097,7 +3098,7 @@ void CCParty::Load()
                             unsigned int noText = 0;
                             approvalEntry
                                 .GetTlkString(Gff4::FieldId::SavegamePartyApprovalDesc,
-                                              *reinterpret_cast<const LocString *>(&noText))
+                                              Gff4::ZeroWordDefault<LocString>(noText))
                                 .CopyTo(&description);
                         }
                         SetApprovalEnabled(follower, true);

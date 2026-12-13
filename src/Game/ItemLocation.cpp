@@ -11,6 +11,7 @@
 #include "CCItem.h"
 #include "CResGFF.h"
 #include "CClientExoApp.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/RootedFile.h"
@@ -583,9 +584,8 @@ void ItemLocation::LoadItemList(Gff4::BlockRef *structReader, unsigned int listI
                     CCItem *item = g_clientExoApp->GetItemById(itemId);
                     if (item == 0)
                     {
-                        ECBase::ECString name = entry.GetStringById(
-                            Gff4::FieldId::TemplateResRef,
-                            reinterpret_cast<const ECBase::ECString &>(static_cast<const unsigned int &>(0)));
+                        ECBase::ECString name = entry.GetStringById(Gff4::FieldId::TemplateResRef,
+                                                                    Gff4::ZeroWordDefault<ECBase::ECString>());
                         if (name.size() > 0)
                         {
                             item = new CCItem(itemId, 0);

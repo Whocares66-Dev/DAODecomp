@@ -82,6 +82,7 @@
 #include "ECBase/ECDynArray.h"
 #include "FixedArray.h"
 #include "ECMemory/ECMemory.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
@@ -1603,9 +1604,8 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
         InventoryFlagsGuard guard(2);
         // GOG 0x0074F139 passes a single zero word. A missing field makes
         // GetStringById read beyond that word when it copies the default.
-        const unsigned int defaultWord = 0;
-        templateRef.CopyLowered(CResRef(blockRef->GetStringById(
-            Gff4::FieldId::TemplateResRef, reinterpret_cast<const ECBase::ECString &>(defaultWord))));
+        templateRef.CopyLowered(
+            CResRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef, Gff4::ZeroWordDefault<ECBase::ECString>())));
         result = LoadTemplate(&templateRef, true, param5);
         result |= LoadFromStruct(blockRef);
     }

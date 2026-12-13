@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "ResRef.h"
 #include "CCPlayer.h"
 #include "AIMaster.h"
@@ -217,9 +218,8 @@ CCCreature *CCPlayer::CreateHero(unsigned int arg, Gff4::BlockRef *record, bool 
     {
         // GOG 0x0069D978 passes a single zero word. A missing field makes
         // GetStringById read beyond that word when it copies the default.
-        const unsigned int defaultWord = 0;
-        tmpl.CopyLowered(CResRef(record->GetStringById(Gff4::FieldId::TemplateResRef,
-                                                       reinterpret_cast<const ECBase::ECString &>(defaultWord))));
+        tmpl.CopyLowered(
+            CResRef(record->GetStringById(Gff4::FieldId::TemplateResRef, Gff4::ZeroWordDefault<ECBase::ECString>())));
     }
     hero = new CCCreature(arg, 1, 1);
     hero->playerId = playerId;

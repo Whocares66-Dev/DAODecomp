@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/DataPCH.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "SaveGame.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/FieldTypeCode.h"
@@ -811,13 +812,6 @@ unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, const unsigned long lo
     return defaultValue;
 }
 
-// GOG passes a single zero word for both defaults. If a field is missing, the
-// getter reads beyond that word when it copies the timestamp or string.
-template <class T> static inline const T &StoryDefault(const unsigned int &word = 0)
-{
-    return reinterpret_cast<const T &>(word);
-}
-
 static __forceinline void WriteAbilityList(Gff4::BlockRef &record, unsigned int field, TiXmlElement *data,
                                            const char *listName, const char *entryName)
 {
@@ -886,9 +880,9 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             int id = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarEventID, 0u);
             int playTime = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarGameTime, 0u);
             unsigned long long timestamp =
-                record.GetUInt64(Gff4::FieldId::SavegameStorySoFarUTC, StoryDefault<unsigned long long>());
+                record.GetUInt64(Gff4::FieldId::SavegameStorySoFarUTC, Gff4::ZeroWordDefault<unsigned long long>());
             ECBase::ECString screenshot =
-                record.GetStringById(Gff4::FieldId::SavegameStorySoFarScreenshot, StoryDefault<ECString>());
+                record.GetStringById(Gff4::FieldId::SavegameStorySoFarScreenshot, Gff4::ZeroWordDefault<ECString>());
             ECBase::ECString::Format(&utc, L"%ld", timestamp);
             TiXmlElement *event = new TiXmlElement("e");
             event->SetAttribute("ID", id);
@@ -914,7 +908,7 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             int id = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarEventID, 0u);
             int playTime = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarGameTime, 0u);
             unsigned long long timestamp =
-                record.GetUInt64(Gff4::FieldId::SavegameStorySoFarUTC, StoryDefault<unsigned long long>());
+                record.GetUInt64(Gff4::FieldId::SavegameStorySoFarUTC, Gff4::ZeroWordDefault<unsigned long long>());
             ECBase::ECString::Format(&utc, L"%ld", timestamp);
             TiXmlElement *event = new TiXmlElement("e");
             event->SetAttribute("ID", id);
@@ -923,7 +917,7 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             event->SetAttribute("L", heroLevel);
             TiXmlElement *data = new TiXmlElement("LevelData");
             ECBase::ECString area =
-                record.GetStringById(Gff4::FieldId::SavegameStorySoFarArea, StoryDefault<ECString>());
+                record.GetStringById(Gff4::FieldId::SavegameStorySoFarArea, Gff4::ZeroWordDefault<ECString>());
             int level = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarLevel, 0u);
             int money = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarMoney, 0u);
             int currentHealth = record.GetRawDword(Gff4::FieldId::SavegameStorySoFarCurrentHealth, 0u);
@@ -984,7 +978,7 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
                         slotEl->SetAttribute("ResRef",
                                              itemEntry
                                                  .GetStringById(Gff4::FieldId::SavegameStorySoFarEquipmentResRef,
-                                                                StoryDefault<ECString>())
+                                                                Gff4::ZeroWordDefault<ECString>())
                                                  .ToUtf8()
                                                  .c_str());
                         slotEl->SetAttribute("StackSize", itemEntry.GetRawDword(

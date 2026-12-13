@@ -36,6 +36,7 @@
 #include "GUI/GUIScene.h"
 #include "EC/WorldTimer.h"
 #include "ArrivalPoint.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "ECResMan/ResMan.h"
 #include "ECResMan/NameList.h"
@@ -641,14 +642,6 @@ bool WorldMap::HandleMessage(const WorldMapSwapMapsMessage &message)
     return true;
 }
 
-// The three string reads in ReadFromSave pass a single zero word (0x0070131E,
-// 0x0070137F, 0x007013C4). If a field is missing, GetStringById copies a full
-// ECString from that slot and reads past the word.
-static inline const ECBase::ECString &MapStringDefault(const unsigned int &word = 0)
-{
-    return reinterpret_cast<const ECBase::ECString &>(word);
-}
-
 // FUNCTION: 0x00701250
 void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
 {
@@ -666,8 +659,8 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
             element = *list.GetStructListElement(&temp, index);
             if (element.block)
             {
-                ECBase::ECString name =
-                    element.GetStringById(Gff4::FieldId::SavegameWorldmapMapTag, MapStringDefault());
+                ECBase::ECString name = element.GetStringById(Gff4::FieldId::SavegameWorldmapMapTag,
+                                                              Gff4::ZeroWordDefault<ECBase::ECString>());
                 MapObject *map = FindMapByName(name);
                 if (map)
                     map->LoadFromSave(&element);
@@ -675,10 +668,10 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
         }
     }
     ECBase::ECString primaryName =
-        saveStruct->GetStringById(Gff4::FieldId::SavegameWorldmapPrimaryMap, MapStringDefault());
+        saveStruct->GetStringById(Gff4::FieldId::SavegameWorldmapPrimaryMap, Gff4::ZeroWordDefault<ECBase::ECString>());
     primaryMap.Set(FindMapByName(primaryName));
-    ECBase::ECString secondaryName =
-        saveStruct->GetStringById(Gff4::FieldId::SavegameWorldmapSecondaryMap, MapStringDefault());
+    ECBase::ECString secondaryName = saveStruct->GetStringById(Gff4::FieldId::SavegameWorldmapSecondaryMap,
+                                                               Gff4::ZeroWordDefault<ECBase::ECString>());
     secondaryMap.Set(FindMapByName(secondaryName));
     guiStatus.Set(saveStruct->GetRawDword(Gff4::FieldId::SavegameWorldmapGUIStatus, 0));
     lastClickedPinIndex.Set(saveStruct->GetRawDword(Gff4::FieldId::SavegameWorldmapLastPinClicked, 0));

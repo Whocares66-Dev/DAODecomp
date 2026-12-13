@@ -46,6 +46,7 @@
 #include "GameModeLoadingState.h"
 #include "GdaTables.h"
 #include "Gff4/Block.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldTypeCode.h"
 #include "Gff4/FieldIds.h"
@@ -2664,12 +2665,6 @@ void CCObject::SetSceneControlled(unsigned int scene)
     g_lodManager.tail.RemoveValue(scene);
 }
 
-// Here GOG passes the address of a single zero word as the string fallback.
-static inline const ECBase::ECString &AsNullDefaultString(void *const &d)
-{
-    return *reinterpret_cast<const ECBase::ECString *>(&d);
-}
-
 // FUNCTION: 0x00698ED0
 int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
@@ -2711,9 +2706,8 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
             scriptVariables.ReadFromSave(saveStruct, 0, true);
         if (saveStruct->HasField(Gff4::FieldId::SavegameObjectEventScript))
         {
-            void *const d = 0;
-            ECBase::ECString v =
-                saveStruct->GetStringById(Gff4::FieldId::SavegameObjectEventScript, AsNullDefaultString(d));
+            ECBase::ECString v = saveStruct->GetStringById(Gff4::FieldId::SavegameObjectEventScript,
+                                                           Gff4::ZeroWordDefault<ECBase::ECString>());
             if (!v.empty() && v != &eventScriptName)
             {
                 eventScriptName = v;
@@ -2742,12 +2736,11 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
         ECBase::ECString res;
         if (saveStruct->HasField(Gff4::FieldId::TemplateResRef))
         {
-            void *const d = 0;
-            res = saveStruct->GetStringById(Gff4::FieldId::TemplateResRef, AsNullDefaultString(d));
+            res = saveStruct->GetStringById(Gff4::FieldId::TemplateResRef, Gff4::ZeroWordDefault<ECBase::ECString>());
         }
         wsA = res;
-        void *const d = 0;
-        ECBase::ECString tag = saveStruct->GetStringById(Gff4::FieldId::SavegameObjectTag, AsNullDefaultString(d));
+        ECBase::ECString tag =
+            saveStruct->GetStringById(Gff4::FieldId::SavegameObjectTag, Gff4::ZeroWordDefault<ECBase::ECString>());
         if (tag.empty())
             tag = res;
         if (tag != &tagText)

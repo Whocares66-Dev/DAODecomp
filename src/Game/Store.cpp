@@ -19,6 +19,7 @@
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
 #include "GUI/InvokeCallbackMessage.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/RootedFile.h"
@@ -259,9 +260,8 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
         InventoryFlagsGuard guard(2);
         // GOG 0x007EB883 passes a single zero word. A missing field makes
         // GetStringById read beyond that word when it copies the default.
-        const unsigned int defaultWord = 0;
-        ResRef templateRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef,
-                                                   reinterpret_cast<const ECBase::ECString &>(defaultWord)));
+        ResRef templateRef(
+            blockRef->GetStringById(Gff4::FieldId::TemplateResRef, Gff4::ZeroWordDefault<ECBase::ECString>()));
         result = LoadTemplate(&templateRef, true, 0);
         if (result != 0)
             result = LoadFromStruct(blockRef);

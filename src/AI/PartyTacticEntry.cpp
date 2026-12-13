@@ -16,6 +16,7 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "CRules.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/BlockRefScalarSetters.h"
@@ -794,7 +795,7 @@ void PartyTacticEntry::ReadFromSave(Gff4::BlockRef *block)
             // GOG passes one zero word at 0x007ADE70 and 0x007ADEAA. GetStringById
             // would copy a full ECString from it if the second field were absent.
             defaultWord = 0;
-            const ECBase::ECString &defaultString = reinterpret_cast<const ECBase::ECString &>(defaultWord);
+            const ECBase::ECString &defaultString = Gff4::ZeroWordDefault<ECBase::ECString>(defaultWord);
             itemTag = block->GetStringById(Gff4::FieldId::SavegameTacticEntryCommandItemTag, defaultString);
             defaultWord = 0;
             itemResRef = block->GetStringById(Gff4::FieldId::SavegameTacticEntryCommandItemResRef, defaultString);

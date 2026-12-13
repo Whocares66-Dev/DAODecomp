@@ -5,6 +5,7 @@
 #include "SmartData/IndexedPointerArrayTraits.h"
 #include "CClientExoApp.h"
 #include "CCModule.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldTypeCode.h"
 #include "Gff4/FieldIds.h"
@@ -720,15 +721,14 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
     {
         // Both module fields are checked before lookup. The original passes
         // a single zero word instead of constructing a fallback ECString.
-        unsigned int fallback = 0;
-        moduleList = saveStruct->GetStringById(kModuleListField, reinterpret_cast<const ECString &>(fallback));
+        moduleList = saveStruct->GetStringById(kModuleListField, Gff4::ZeroWordDefault<ECString>());
     }
 
     if (saveStruct->HasField(kModuleOverrideListField))
     {
         state.defaultDword = 0;
         moduleOverrideList =
-            saveStruct->GetStringById(kModuleOverrideListField, reinterpret_cast<const ECString &>(state.defaultDword));
+            saveStruct->GetStringById(kModuleOverrideListField, Gff4::ZeroWordDefault<ECString>(state.defaultDword));
     }
 }
 

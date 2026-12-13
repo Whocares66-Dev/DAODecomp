@@ -19,6 +19,7 @@
 #include "Gff4/RootedFile.h"
 #include "CCModule.h"
 #include "TutorialControl.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "ECResMan/NameList.h"
 #include "Gff4/FieldIds.h"
@@ -724,9 +725,8 @@ void PlotManager::Load(Gff4::BlockRef *save)
             {
                 // GOG 0x0075E3C9 passes a single zero word. A missing field makes
                 // GetStringById read beyond that word when it copies the default.
-                const unsigned int defaultWord = 0;
-                ECBase::ECString key = item.GetStringById(Gff4::FieldId::SavegamePlotGuid,
-                                                          reinterpret_cast<const ECBase::ECString &>(defaultWord));
+                ECBase::ECString key =
+                    item.GetStringById(Gff4::FieldId::SavegamePlotGuid, Gff4::ZeroWordDefault<ECBase::ECString>());
                 if (plots.HasKey(key))
                 {
                     ReadPlotFlags(*plots.Find(key), item);

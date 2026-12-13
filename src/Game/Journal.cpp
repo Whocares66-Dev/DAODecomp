@@ -63,6 +63,7 @@
 #include "ClearChanterBoardMessage.h"
 #include "MarkAllCodexAsReadMessage.h"
 #include "MarkCodexAsReadMessage.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/Block.h"
 #include "Gff4/File.h"
@@ -112,14 +113,6 @@ unsigned short g_plotGroupLastId = 65535;
 template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsigned short>::Get() const throw()
 {
     return this->value;
-}
-
-// GOG passes the address of one zero word, including for the string fields
-// (0x006F7554 and 0x006F757E). A missing string field would make the getter
-// copy a full object from that slot, reading past the word.
-template <class T> static inline const T &ZeroDefault(const unsigned int &word = 0)
-{
-    return reinterpret_cast<const T &>(word);
 }
 
 // FUNCTION: 0x006EACE0 Gff4::Block::WriteUInt16
@@ -2161,8 +2154,8 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 elem = *source;
                 if (elem.block != 0)
                 {
-                    ECBase::ECString name =
-                        elem.GetStringById(Gff4::FieldId::SavegameJournalGroupResRef, ZeroDefault<ECBase::ECString>());
+                    ECBase::ECString name = elem.GetStringById(Gff4::FieldId::SavegameJournalGroupResRef,
+                                                               Gff4::ZeroWordDefault<ECBase::ECString>());
                     PlotGroup *group = AddPlotGroup(name, LocString());
                     if (group != 0)
                     {
@@ -2204,18 +2197,20 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
             if (elem.block != 0)
             {
                 ECBase::ECString resRef =
-                    elem.GetStringById(Gff4::FieldId::SavegameJournalResRef, ZeroDefault<ECBase::ECString>());
-                LocString name = elem.GetTlkString(Gff4::FieldId::SavegameJournalTitle, ZeroDefault<LocString>());
-                LocString description = elem.GetTlkString(Gff4::FieldId::SavegameJournalText, ZeroDefault<LocString>());
-                ECBase::ECString parentPlot =
-                    elem.GetStringById(Gff4::FieldId::SavegameJournalParentPlot, ZeroDefault<ECBase::ECString>());
-                ECBase::ECString areaTag =
-                    elem.GetStringById(Gff4::FieldId::SavegameJournalAreaTag, ZeroDefault<ECBase::ECString>());
+                    elem.GetStringById(Gff4::FieldId::SavegameJournalResRef, Gff4::ZeroWordDefault<ECBase::ECString>());
+                LocString name =
+                    elem.GetTlkString(Gff4::FieldId::SavegameJournalTitle, Gff4::ZeroWordDefault<LocString>());
+                LocString description =
+                    elem.GetTlkString(Gff4::FieldId::SavegameJournalText, Gff4::ZeroWordDefault<LocString>());
+                ECBase::ECString parentPlot = elem.GetStringById(Gff4::FieldId::SavegameJournalParentPlot,
+                                                                 Gff4::ZeroWordDefault<ECBase::ECString>());
+                ECBase::ECString areaTag = elem.GetStringById(Gff4::FieldId::SavegameJournalAreaTag,
+                                                              Gff4::ZeroWordDefault<ECBase::ECString>());
                 ECBase::ECString offerId("");
                 if (!elem.IsFieldUnset(Gff4::FieldId::SavegameJournalOfferID))
                 {
-                    offerId =
-                        elem.GetStringById(Gff4::FieldId::SavegameJournalOfferID, ZeroDefault<ECBase::ECString>());
+                    offerId = elem.GetStringById(Gff4::FieldId::SavegameJournalOfferID,
+                                                 Gff4::ZeroWordDefault<ECBase::ECString>());
                 }
                 bool completed = false;
                 if (elem.HasField(Gff4::FieldId::SavegameJournalQuestCompleted))
@@ -2254,18 +2249,20 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
             if (elem.block != 0)
             {
                 ECBase::ECString resRef =
-                    elem.GetStringById(Gff4::FieldId::SavegameJournalResRef, ZeroDefault<ECBase::ECString>());
-                LocString name = elem.GetTlkString(Gff4::FieldId::SavegameJournalTitle, ZeroDefault<LocString>());
-                LocString description = elem.GetTlkString(Gff4::FieldId::SavegameJournalText, ZeroDefault<LocString>());
-                ECBase::ECString parentPlot =
-                    elem.GetStringById(Gff4::FieldId::SavegameJournalParentPlot, ZeroDefault<ECBase::ECString>());
-                ECBase::ECString areaTag =
-                    elem.GetStringById(Gff4::FieldId::SavegameJournalAreaTag, ZeroDefault<ECBase::ECString>());
+                    elem.GetStringById(Gff4::FieldId::SavegameJournalResRef, Gff4::ZeroWordDefault<ECBase::ECString>());
+                LocString name =
+                    elem.GetTlkString(Gff4::FieldId::SavegameJournalTitle, Gff4::ZeroWordDefault<LocString>());
+                LocString description =
+                    elem.GetTlkString(Gff4::FieldId::SavegameJournalText, Gff4::ZeroWordDefault<LocString>());
+                ECBase::ECString parentPlot = elem.GetStringById(Gff4::FieldId::SavegameJournalParentPlot,
+                                                                 Gff4::ZeroWordDefault<ECBase::ECString>());
+                ECBase::ECString areaTag = elem.GetStringById(Gff4::FieldId::SavegameJournalAreaTag,
+                                                              Gff4::ZeroWordDefault<ECBase::ECString>());
                 ECBase::ECString offerId("");
                 if (!elem.IsFieldUnset(Gff4::FieldId::SavegameJournalOfferID))
                 {
-                    offerId =
-                        elem.GetStringById(Gff4::FieldId::SavegameJournalOfferID, ZeroDefault<ECBase::ECString>());
+                    offerId = elem.GetStringById(Gff4::FieldId::SavegameJournalOfferID,
+                                                 Gff4::ZeroWordDefault<ECBase::ECString>());
                 }
                 bool completed = false;
                 if (elem.HasField(Gff4::FieldId::SavegameJournalQuestCompleted))
@@ -2302,20 +2299,21 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 elem = *orphanList.GetStructListElement(&tmp, i);
                 if (elem.block != 0)
                 {
-                    ECBase::ECString resRef =
-                        elem.GetStringById(Gff4::FieldId::SavegameJournalResRef, ZeroDefault<ECBase::ECString>());
-                    LocString name = elem.GetTlkString(Gff4::FieldId::SavegameJournalTitle, ZeroDefault<LocString>());
+                    ECBase::ECString resRef = elem.GetStringById(Gff4::FieldId::SavegameJournalResRef,
+                                                                 Gff4::ZeroWordDefault<ECBase::ECString>());
+                    LocString name =
+                        elem.GetTlkString(Gff4::FieldId::SavegameJournalTitle, Gff4::ZeroWordDefault<LocString>());
                     LocString description =
-                        elem.GetTlkString(Gff4::FieldId::SavegameJournalText, ZeroDefault<LocString>());
-                    ECBase::ECString parentPlot =
-                        elem.GetStringById(Gff4::FieldId::SavegameJournalParentPlot, ZeroDefault<ECBase::ECString>());
-                    ECBase::ECString areaTag =
-                        elem.GetStringById(Gff4::FieldId::SavegameJournalAreaTag, ZeroDefault<ECBase::ECString>());
+                        elem.GetTlkString(Gff4::FieldId::SavegameJournalText, Gff4::ZeroWordDefault<LocString>());
+                    ECBase::ECString parentPlot = elem.GetStringById(Gff4::FieldId::SavegameJournalParentPlot,
+                                                                     Gff4::ZeroWordDefault<ECBase::ECString>());
+                    ECBase::ECString areaTag = elem.GetStringById(Gff4::FieldId::SavegameJournalAreaTag,
+                                                                  Gff4::ZeroWordDefault<ECBase::ECString>());
                     ECBase::ECString offerId("");
                     if (!elem.IsFieldUnset(Gff4::FieldId::SavegameJournalOfferID))
                     {
-                        offerId =
-                            elem.GetStringById(Gff4::FieldId::SavegameJournalOfferID, ZeroDefault<ECBase::ECString>());
+                        offerId = elem.GetStringById(Gff4::FieldId::SavegameJournalOfferID,
+                                                     Gff4::ZeroWordDefault<ECBase::ECString>());
                     }
                     AddEntry(resRef, name, description, parentPlot, areaTag, offerId);
                 }
@@ -2337,7 +2335,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
             if (elem.block != 0)
             {
                 ECBase::ECString tag = elem.GetStringById(Gff4::FieldId::SavegameJournalPlotDestinationTag,
-                                                          ZeroDefault<ECBase::ECString>());
+                                                          Gff4::ZeroWordDefault<ECBase::ECString>());
                 Gff4::BlockRef guids;
                 elem.GetStructFieldRef(&guids, Gff4::FieldId::SavegameJournalPlotDestinationGuidList);
                 unsigned int guidCount = guids.GetListCount();

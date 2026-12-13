@@ -6,6 +6,7 @@
 #include "CCTriggerAudioVolume.h"
 #include "SoundManager.h"
 #include "CCArea.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
 #include "CClientExoApp.h"
@@ -324,13 +325,6 @@ CCSoundObjectPannable::CCSoundObjectPannable(CCTriggerAudioVolume *owner, int ob
     positionUpdateTimer = 0.0f;
 }
 
-// The two string lookups pass a single zero word in the GOG executable.
-// SaveTemplate includes both fields, so GetStringById does not copy this fallback for those saves.
-static inline const ECBase::ECString &ZeroStringRef(const unsigned int &value)
-{
-    return reinterpret_cast<const ECBase::ECString &>(value);
-}
-
 static inline float ReadSaveFloat(Gff4::BlockRef *blk, unsigned int id)
 {
     float value;
@@ -343,9 +337,9 @@ int CCSoundObject::LoadFromSaveStruct(Gff4::BlockRef *saveStruct)
 {
     int ok = CCObject::LoadFromStruct(saveStruct);
     ok |= 1;
-    tagText = saveStruct->GetStringById(Gff4::FieldId::SavegameSoundTag, ZeroStringRef(0));
+    tagText = saveStruct->GetStringById(Gff4::FieldId::SavegameSoundTag, Gff4::ZeroWordDefault<ECBase::ECString>());
     active = saveStruct->GetRawDword(Gff4::FieldId::SavegameSoundActive, 0) != 0;
-    sound = saveStruct->GetStringById(Gff4::FieldId::SavegameSoundName, ZeroStringRef(0));
+    sound = saveStruct->GetStringById(Gff4::FieldId::SavegameSoundName, Gff4::ZeroWordDefault<ECBase::ECString>());
     position.x = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundXPosition);
     position.y = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundYPosition);
     position.z = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundZPosition);

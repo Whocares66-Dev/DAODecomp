@@ -4,6 +4,7 @@
 #include "CAmbientDialogManager.h"
 #include "AmbientDialogEntry.h"
 #include "Conversation.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
@@ -278,9 +279,8 @@ void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
             bark->owner = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogOwner, 0);
             bark->otherId = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogSpeaker, 0);
             // The original passes the same four-byte zero default as the surrounding integer fields.
-            bark->text =
-                element.GetStringById(Gff4::FieldId::SavegameAmbientDialogResRef,
-                                      reinterpret_cast<const ECBase::ECString &>(static_cast<const unsigned int &>(0)));
+            bark->text = element.GetStringById(Gff4::FieldId::SavegameAmbientDialogResRef,
+                                               Gff4::ZeroWordDefault<ECBase::ECString>());
             bark->startStrref = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogLine, 0);
             savedBarks.push_back(bark);
         }

@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #define NOMINMAX
+#include "Gff4/ZeroWordDefault.h"
 #include "CCCreature.h"
 #include "CAIEvent.h"
 #include <new>
@@ -6559,9 +6560,8 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
         InventoryFlagsGuard guard(2);
         // GOG 0x006ABE74 passes a single zero word. A missing field makes
         // GetStringById read beyond that word when it copies the default.
-        const unsigned int defaultWord = 0;
-        templateRes.CopyLowered(CResRef(saveStruct->GetStringById(
-            Gff4::FieldId::TemplateResRef, reinterpret_cast<const ECBase::ECString &>(defaultWord))));
+        templateRes.CopyLowered(CResRef(
+            saveStruct->GetStringById(Gff4::FieldId::TemplateResRef, Gff4::ZeroWordDefault<ECBase::ECString>())));
         result = 1;
         if (LoadTemplate(&templateRes, true, 0) == 0 || LoadFromStruct(saveStruct) == 0)
             result = 0;
@@ -12436,9 +12436,8 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *block)
             !block->IsFieldUnset(Gff4::FieldId::SavegameCreaturePoolName))
         {
             // GOG 0x006BF5E2 passes one zero word. HasField guards the lookup.
-            const unsigned int defaultWord = 0;
             ECBase::ECString name = block->GetStringById(Gff4::FieldId::SavegameCreaturePoolName,
-                                                         reinterpret_cast<const ECBase::ECString &>(defaultWord));
+                                                         Gff4::ZeroWordDefault<ECBase::ECString>());
             if (!name.empty())
             {
                 creaturePoolRef.Ensure(name);

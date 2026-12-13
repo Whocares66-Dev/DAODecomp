@@ -38,6 +38,7 @@
 #include "CCCreature.h"
 #include "SaveGame.h"
 #include "Gff4/Field.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
@@ -687,8 +688,8 @@ bool CCModule::ReadFromSave()
             // GOG 0x005FFB49 initializes only one word. A missing field makes GetStringById
             // copy a full ECString from that slot, reading past the word.
             defaultWord = 0;
-            ECBase::ECString savedName = saveStruct.GetStringById(
-                Gff4::FieldId::SavegameCampaignResource, *reinterpret_cast<const ECBase::ECString *>(&defaultWord));
+            ECBase::ECString savedName = saveStruct.GetStringById(Gff4::FieldId::SavegameCampaignResource,
+                                                                  Gff4::ZeroWordDefault<ECBase::ECString>(defaultWord));
             if (savedName != &g_emptyString)
                 result = true;
             CAmbientDialogManager::Get()->ReadFromSave(&saveStruct);

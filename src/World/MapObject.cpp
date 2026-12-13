@@ -3,6 +3,7 @@
 
 #include "PCH/WorldPCH.h"
 #include "MapTravelPoint.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include <string.h>
 #include <stdlib.h>
@@ -637,13 +638,6 @@ int MapObject::SaveTemplate(Gff4::RootedFile *rf)
     return rf->AddTemplate(&local);
 }
 
-// GOG passes a single zero word for these two string defaults. The missing-field
-// branch of GetStringById copies a full ECString and would read past that word.
-static inline const ECBase::ECString &MapStringDefault(const unsigned int &word = 0)
-{
-    return reinterpret_cast<const ECBase::ECString &>(word);
-}
-
 // FUNCTION: 0x007C7DD0
 void MapObject::LoadFromSave(Gff4::BlockRef *save)
 {
@@ -666,8 +660,8 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
             element = *locations.GetStructListElement(&item, i);
             if (element.block)
             {
-                ECBase::ECString tag =
-                    element.GetStringById(Gff4::FieldId::SavegameWorldmapMapPinTag, MapStringDefault());
+                ECBase::ECString tag = element.GetStringById(Gff4::FieldId::SavegameWorldmapMapPinTag,
+                                                             Gff4::ZeroWordDefault<ECBase::ECString>());
                 MapLocation *pin = FindPinByTag(tag);
                 if (pin)
                     pin->LoadFromSave(&element);
@@ -718,7 +712,8 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
     }
     travelPathAfterRandomEncounter.NotifyObservers();
 
-    ECBase::ECString area = save->GetStringById(Gff4::FieldId::SavegameWorldmapMapPlayerLoc, MapStringDefault());
+    ECBase::ECString area =
+        save->GetStringById(Gff4::FieldId::SavegameWorldmapMapPlayerLoc, Gff4::ZeroWordDefault<ECBase::ECString>());
     SetPlayerLocationByArea(area);
 }
 

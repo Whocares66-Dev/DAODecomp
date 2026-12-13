@@ -5,6 +5,7 @@
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "CGameObjectArray.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/FieldTypeCode.h"
@@ -153,8 +154,8 @@ void MapLocation::LoadFromSave(Gff4::BlockRef *block)
         {
             value = 0;
             // GOG passes one zero word as the fallback. The HasField guard keeps GetTlkString on its field path.
-            LocString loc = block->GetTlkString(Gff4::FieldId::SavegameWorldmapMapPinName,
-                                                *reinterpret_cast<const LocString *>(&value));
+            LocString loc =
+                block->GetTlkString(Gff4::FieldId::SavegameWorldmapMapPinName, Gff4::ZeroWordDefault<LocString>(value));
             if (!loc.GetText()->empty())
                 name.Set(loc);
         }
