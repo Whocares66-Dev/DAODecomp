@@ -124,13 +124,6 @@ void Gff4::BlockRef::SetInt8(unsigned int fieldId, const char &value)
     }
 }
 
-static inline std::vector<AbilityInstance *>::size_type AbilityInstanceVectorSize(
-    const ECBase::ECDynArray<AbilityInstance *> *v)
-{
-    __pragma(inline_depth(0)) std::vector<AbilityInstance *>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
-}
-
 template __declspec(noinline) void std::list<Destroyer::DestroyerHelperBase *>::push_back(
     Destroyer::DestroyerHelperBase *const &);
 
@@ -185,21 +178,15 @@ const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const 
 AbilityInstance *CreatureAbilities::FindInList(int abilityId, ECBase::ECDynArray<AbilityInstance *> *instanceList,
                                                ECBase::ECString *itemTag)
 {
-    unsigned int i = 0;
-    if (AbilityInstanceVectorSize(instanceList) > 0)
+    for (unsigned int i = 0; i < instanceList->size(); ++i)
     {
-        do
+        AbilityInstance *instance = (*instanceList)[i];
+        if (instance != 0 && instance->abilityTemplate.Get() != 0 &&
+            instance->abilityTemplate.Get()->abilityId.Get() == abilityId &&
+            (itemTag == 0 || itemTag->size() == 0 || itemTag->EqualsNoCase(*instance->sourceItemTag.GetValueAddress())))
         {
-            AbilityInstance *instance = (*instanceList)[i];
-            if (instance != 0 && instance->abilityTemplate.Get() != 0 &&
-                instance->abilityTemplate.Get()->abilityId.Get() == abilityId &&
-                (itemTag == 0 || itemTag->size() == 0 ||
-                 itemTag->EqualsNoCase(*instance->sourceItemTag.GetValueAddress())))
-            {
-                return instance;
-            }
-            ++i;
-        } while (i < AbilityInstanceVectorSize(instanceList));
+            return instance;
+        }
     }
     return 0;
 }
@@ -935,15 +922,6 @@ unsigned int CCCreatureStats::BuildCPS1Template(Gff4::RootedFile *file)
     return file->AddTemplate(&t);
 }
 
-// From src/Game/0x0062E680_CreatureAbilities_RebuildMovieQuickSlots.cpp
-// the slot vector's size() is an out-of-line call (0x005DE880) here without poisoning vector COMDATs.
-static inline std::vector<CreatureAbilities::QuickslotAttribute>::size_type QuickslotVectorSize(
-    const CreatureAbilities::QuickslotArray *v)
-{
-    __pragma(inline_depth(0)) std::vector<CreatureAbilities::QuickslotAttribute>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
-}
-
 // FUNCTION: 0x0062D760
 void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned int itemId, CooldownEntry *cooldown)
 {
@@ -1277,30 +1255,25 @@ void CreatureAbilities::RebuildMovieQuickSlots()
     {
         QuickslotArray *slots = quickSlots.GetValueAddress();
         QuickbarMap *bar = &quickbars[activeQuickbar];
-        unsigned int idx = 0;
-        if (QuickslotVectorSize(slots) > idx)
+        for (unsigned int idx = 0; idx < slots->size(); ++idx)
         {
-            do
+            AbilityInstance *value = 0;
+            int key = idx;
+            QuickbarMap::Tree::iterator it;
+            it = bar->entries.find(key);
+            QuickslotEntry *e = *(it != bar->entries.end() ? &it->second : &bar->defaultValue);
+            if (e != 0 && e->abilityId != 0)
             {
-                AbilityInstance *value = 0;
-                int key = idx;
-                QuickbarMap::Tree::iterator it;
-                it = bar->entries.find(key);
-                QuickslotEntry *e = *(it != bar->entries.end() ? &it->second : &bar->defaultValue);
-                if (e != 0 && e->abilityId != 0)
+                value = FindInstance(e->abilityId, &e->name);
+                if (value == 0)
                 {
-                    value = FindInstance(e->abilityId, &e->name);
-                    if (value == 0)
+                    if (e->resRef.IsNotEmpty())
                     {
-                        if (e->resRef.IsNotEmpty())
-                        {
-                            value = CreateAbilityInstance(e->abilityId, 0, e->name, &e->resRef);
-                        }
+                        value = CreateAbilityInstance(e->abilityId, 0, e->name, &e->resRef);
                     }
                 }
-                (*slots)[idx].Set(value);
-                idx = idx + 1;
-            } while (idx < QuickslotVectorSize(slots));
+            }
+            (*slots)[idx].Set(value);
         }
         quickslotsDirty = false;
     }
