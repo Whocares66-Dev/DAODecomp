@@ -48,18 +48,19 @@ void D3DDriver::D3DStateCache::SetDevice(IDirect3DDevice9 *dev, const D3DCAPS9 *
 {
     device = dev;
     textureStageCount = 8;
-    int s = (D3DSHADER_VERSION_MAJOR(caps->PixelShaderVersion) < 2) ? 4 : 16;
-    if (s >= 0x10)
+    int samplers = D3DSHADER_VERSION_MAJOR(caps->PixelShaderVersion) < 2 ? 4 : 16;
+    const int maxSamplers = _countof(first.ss);
+    if (samplers >= maxSamplers)
     {
-        s = 0x10;
+        samplers = maxSamplers;
     }
-    samplerCount = s;
-    unsigned int n = caps->MaxStreams;
-    if (n >= 0x10)
+    samplerCount = samplers;
+    unsigned int streams = caps->MaxStreams;
+    if (streams >= _countof(first.slots))
     {
-        n = 0x10;
+        streams = _countof(first.slots);
     }
-    streamCount = n;
+    streamCount = streams;
 }
 
 // FUNCTION: 0x0086E660
@@ -116,6 +117,15 @@ static inline D3DDriver::D3DStateChange *AppendStateChange(ECBase::ECDynArray<D3
     return &changes.Back();
 }
 
+static inline D3DDriver::D3DStateChange *QueueStateChange(ECBase::ECDynArray<D3DDriver::D3DStateChange> &changes,
+                                                          int stamp, D3DDriver::D3DStateChange::Type type)
+{
+    D3DDriver::D3DStateChange *change = AppendStateChange(changes);
+    change->stamp = stamp;
+    change->type = type;
+    return change;
+}
+
 // FUNCTION: 0x0086E9E0
 void D3DDriver::D3DStateCache::SetVertexShader(IDirect3DVertexShader9 *vertex_shader, bool force)
 {
@@ -127,13 +137,10 @@ void D3DDriver::D3DStateCache::SetVertexShader(IDirect3DVertexShader9 *vertex_sh
             stamps.vs = 0;
             return;
         }
-        ++changeCounter;
-        int v = changeCounter;
-        stamps.vs = v;
-        D3DStateChange *p = AppendStateChange(stateChanges);
-        p->stamp = v;
-        p->type = D3DStateChange::VertexShader;
-        p->vertexShader = vertex_shader;
+        const int stamp = ++changeCounter;
+        stamps.vs = stamp;
+        D3DStateChange *change = QueueStateChange(stateChanges, stamp, D3DStateChange::VertexShader);
+        change->vertexShader = vertex_shader;
     }
 }
 
@@ -148,13 +155,10 @@ void D3DDriver::D3DStateCache::SetPixelShader(IDirect3DPixelShader9 *pixel_shade
             stamps.ps = 0;
             return;
         }
-        ++changeCounter;
-        int v = changeCounter;
-        stamps.ps = v;
-        D3DStateChange *p = AppendStateChange(stateChanges);
-        p->stamp = v;
-        p->type = D3DStateChange::PixelShader;
-        p->pixelShader = pixel_shader;
+        const int stamp = ++changeCounter;
+        stamps.ps = stamp;
+        D3DStateChange *change = QueueStateChange(stateChanges, stamp, D3DStateChange::PixelShader);
+        change->pixelShader = pixel_shader;
     }
 }
 
@@ -169,13 +173,10 @@ void D3DDriver::D3DStateCache::SetRenderState(D3DRENDERSTATETYPE state, int valu
             stamps.rs[state] = 0;
             return;
         }
-        ++changeCounter;
-        int stamp = changeCounter;
+        const int stamp = ++changeCounter;
         stamps.rs[state] = stamp;
-        D3DStateChange *p = AppendStateChange(stateChanges);
-        p->stamp = stamp;
-        p->type = D3DStateChange::RenderState;
-        p->renderState = state;
+        D3DStateChange *change = QueueStateChange(stateChanges, stamp, D3DStateChange::RenderState);
+        change->renderState = state;
     }
 }
 
@@ -190,13 +191,10 @@ void D3DDriver::D3DStateCache::SetTexture(int stage, IDirect3DBaseTexture9 *text
             stamps.tex[stage] = 0;
             return;
         }
-        ++changeCounter;
-        unsigned int v = changeCounter;
-        stamps.tex[stage] = v;
-        D3DStateChange *p = AppendStateChange(stateChanges);
-        p->stamp = v;
-        p->type = D3DStateChange::Texture;
-        p->index = stage;
+        const int stamp = ++changeCounter;
+        stamps.tex[stage] = stamp;
+        D3DStateChange *change = QueueStateChange(stateChanges, stamp, D3DStateChange::Texture);
+        change->index = stage;
     }
 }
 
@@ -211,14 +209,11 @@ void D3DDriver::D3DStateCache::SetTextureStageState(int stage, D3DTEXTURESTAGEST
             stamps.tss[stage][type] = 0;
             return;
         }
-        ++changeCounter;
-        int n = changeCounter;
-        stamps.tss[stage][type] = n;
-        D3DStateChange *p = AppendStateChange(stateChanges);
-        p->stamp = n;
-        p->type = D3DStateChange::TextureStage;
-        p->index = stage;
-        p->textureStageType = type;
+        const int stamp = ++changeCounter;
+        stamps.tss[stage][type] = stamp;
+        D3DStateChange *change = QueueStateChange(stateChanges, stamp, D3DStateChange::TextureStage);
+        change->index = stage;
+        change->textureStageType = type;
     }
 }
 
@@ -233,13 +228,11 @@ void D3DDriver::D3DStateCache::SetSamplerState(int sampler, D3DSAMPLERSTATETYPE 
             stamps.ss[sampler][type] = 0;
             return;
         }
-        int stamp = ++changeCounter;
+        const int stamp = ++changeCounter;
         stamps.ss[sampler][type] = stamp;
-        D3DStateChange *e = AppendStateChange(stateChanges);
-        e->stamp = stamp;
-        e->type = D3DStateChange::Sampler;
-        e->index = sampler;
-        e->samplerType = type;
+        D3DStateChange *change = QueueStateChange(stateChanges, stamp, D3DStateChange::Sampler);
+        change->index = sampler;
+        change->samplerType = type;
     }
 }
 
@@ -254,12 +247,9 @@ void D3DDriver::D3DStateCache::SetVertexDeclaration(IDirect3DVertexDeclaration9 
             stamps.decl = 0;
             return;
         }
-        ++changeCounter;
-        int id = changeCounter;
-        stamps.decl = id;
-        D3DStateChange *c = AppendStateChange(stateChanges);
-        c->stamp = id;
-        c->type = D3DStateChange::VertexDeclaration;
+        const int stamp = ++changeCounter;
+        stamps.decl = stamp;
+        QueueStateChange(stateChanges, stamp, D3DStateChange::VertexDeclaration);
     }
 }
 
@@ -271,32 +261,31 @@ void D3DDriver::D3DStateCache::SetStreamSource(unsigned int stream, IDirect3DVer
     {
         if (!force && second.slots[stream].vertexBuffer == vertexBuffer)
         {
-            StreamSlot *c = &second.slots[stream];
-            if (c->offset == offset && c->stride == stride)
+            StreamSlot &pending = second.slots[stream];
+            if (pending.offset == offset && pending.stride == stride)
             {
                 return;
             }
         }
-        StreamSlot *c = &second.slots[stream];
-        c->vertexBuffer = vertexBuffer;
-        c->offset = offset;
-        c->stride = stride;
+        StreamSlot &pending = second.slots[stream];
+        pending.vertexBuffer = vertexBuffer;
+        pending.offset = offset;
+        pending.stride = stride;
         if (!force)
         {
-            StreamSlot *pv = &first.slots[stream];
-            if (pv->vertexBuffer == vertexBuffer && pv->offset == offset && pv->stride == stride)
+            const StreamSlot &current = first.slots[stream];
+            if (current.vertexBuffer == vertexBuffer && current.offset == offset && current.stride == stride)
             {
                 stamps.stream[stream] = 0;
                 return;
             }
         }
-        ++changeCounter;
-        int stamp = changeCounter;
+        const int stamp = ++changeCounter;
         stamps.stream[stream] = stamp;
-        D3DStateChange *p = AppendStateChange(stateChanges);
-        p->type = D3DStateChange::StreamSource;
-        p->stamp = stamp;
-        p->index = stream;
+        D3DStateChange *change = AppendStateChange(stateChanges);
+        change->type = D3DStateChange::StreamSource;
+        change->stamp = stamp;
+        change->index = stream;
     }
 }
 
@@ -311,13 +300,10 @@ void D3DDriver::D3DStateCache::SetStreamSourceFreq(int stream, int setting, bool
             stamps.freq[stream] = 0;
             return;
         }
-        ++changeCounter;
-        int v = changeCounter;
-        stamps.freq[stream] = v;
-        D3DStateChange *p = AppendStateChange(stateChanges);
-        p->stamp = v;
-        p->type = D3DStateChange::StreamFrequency;
-        p->index = stream;
+        const int stamp = ++changeCounter;
+        stamps.freq[stream] = stamp;
+        D3DStateChange *change = QueueStateChange(stateChanges, stamp, D3DStateChange::StreamFrequency);
+        change->index = stream;
     }
 }
 
@@ -332,12 +318,9 @@ void D3DDriver::D3DStateCache::SetIndices(IDirect3DIndexBuffer9 *index_buffer, b
             stamps.serial = 0;
             return;
         }
-        ++changeCounter;
-        unsigned int n = changeCounter;
-        stamps.serial = n;
-        D3DStateChange *p = AppendStateChange(stateChanges);
-        p->stamp = n;
-        p->type = D3DStateChange::Indices;
+        const int stamp = ++changeCounter;
+        stamps.serial = stamp;
+        QueueStateChange(stateChanges, stamp, D3DStateChange::Indices);
     }
 }
 
@@ -468,7 +451,7 @@ void D3DDriver::D3DStateCache::Flush(int unused)
 // FUNCTION: 0x0086F420
 void D3DDriver::D3DStateCache::UnbindTextures()
 {
-    for (unsigned int stage = 0; stage < 16; ++stage)
+    for (unsigned int stage = 0; stage < _countof(first.tex); ++stage)
         SetTexture(stage, 0, false);
 }
 
@@ -508,14 +491,19 @@ void D3DDriver::D3DDeviceStateCache::DrawIndexedPrimitiveUP(D3DPRIMITIVETYPE pri
     SetStreamSource(0, first.slots[0].vertexBuffer, first.slots[0].offset, first.slots[0].stride, true);
 }
 
+static inline int FloatState(float value)
+{
+    int bits;
+    memcpy(&bits, &value, sizeof(bits));
+    return bits;
+}
+
 // FUNCTION: 0x0086F550
 void D3DDriver::D3DStateCache::Reset(Graphics::GraphicsDriver *param)
 {
-    float zero = 0.0f, one = 1.0f, sixtyFour = 64.0f;
-    int zeroBits, oneBits, sixtyFourBits;
-    memcpy(&zeroBits, &zero, sizeof(zero));
-    memcpy(&oneBits, &one, sizeof(one));
-    memcpy(&sixtyFourBits, &sixtyFour, sizeof(sixtyFour));
+    const int zeroBits = FloatState(0.0f);
+    const int oneBits = FloatState(1.0f);
+    const int sixtyFourBits = FloatState(64.0f);
     SetVertexShader(0, true);
     SetPixelShader(0, true);
     SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE, true);
