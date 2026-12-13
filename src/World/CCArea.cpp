@@ -3912,11 +3912,6 @@ int CCArea::WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, con
             perpendicular.y = scale * tangentX;
             perpendicular.z = 0.0 * scale;
         }
-        __forceinline void PrepareOffset()
-        {
-            direction.z = 0.0f;
-            _mm_store_ps(&direction.x, _mm_load_ps(&Vector3::Normalized(&temporary, &direction)->x));
-        }
         __forceinline Work(const float *w, CWalkHitInfo *c) : width(w), collision(c)
         {
         }
@@ -3924,7 +3919,8 @@ int CCArea::WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, con
 
     Work work(&width, collision);
     _mm_store_ps(&work.direction.x, _mm_sub_ps(end.v, start.v));
-    work.PrepareOffset();
+    work.direction.z = 0.0f;
+    _mm_store_ps(&work.direction.x, _mm_load_ps(&Vector3::Normalized(&work.temporary, &work.direction)->x));
     work.perpendicular.x = -work.direction.y;
     work.ScalePerpendicular(work.direction.x);
     Vector3::DivideScalar(&work.direction, &work.perpendicular, 2.0f);
