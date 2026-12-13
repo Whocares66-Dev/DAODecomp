@@ -46,14 +46,14 @@ GFxMovieDefBindStates::GFxMovieDefBindStates(GFxSharedState *sharedStateArg)
         GFxState::State_PreprocessParams, static_cast<GFxState::StateType>(0x1e)};
 
     sharedStateArg->GetStatesAddRef(statesVar, stateQuery, 8);
-    pFileOpener = *static_cast<GFxFileOpener *>(statesVar[0]);
-    pURLBulider = *static_cast<GFxURLBuilder *>(statesVar[1]);
-    pImageCreator = *static_cast<GFxImageCreator *>(statesVar[2]);
-    pImportVisitor = *static_cast<GFxImportVisitor *>(statesVar[3]);
-    pGradientParams = *static_cast<GFxGradientParams *>(statesVar[4]);
-    pFontPackParams = *static_cast<GFxFontPackParams *>(statesVar[5]);
-    pPreprocessParams = *static_cast<GFxPreprocessParams *>(statesVar[6]);
-    pFontCompactorParams = *statesVar[7];
+    pFileOpener.AdoptPtr(static_cast<GFxFileOpener *>(statesVar[0]));
+    pURLBulider.AdoptPtr(static_cast<GFxURLBuilder *>(statesVar[1]));
+    pImageCreator.AdoptPtr(static_cast<GFxImageCreator *>(statesVar[2]));
+    pImportVisitor.AdoptPtr(static_cast<GFxImportVisitor *>(statesVar[3]));
+    pGradientParams.AdoptPtr(static_cast<GFxGradientParams *>(statesVar[4]));
+    pFontPackParams.AdoptPtr(static_cast<GFxFontPackParams *>(statesVar[5]));
+    pPreprocessParams.AdoptPtr(static_cast<GFxPreprocessParams *>(statesVar[6]));
+    pFontCompactorParams.AdoptPtr(statesVar[7]);
 }
 
 // FUNCTION: 0x0091DC20 GFxMovieDefBindStates::~GFxMovieDefBindStates
@@ -142,7 +142,7 @@ bool GFxImageFileResourceCreator::CreateResource(DataHandle hdata, GFxResourceBi
     GFxImageFileInfo *prfi = static_cast<GFxImageFileInfo *>(hdata);
     GASSERT(prfi);
 
-    GPtr<GFxImageFileInfo> pimageFileInfo = *new GFxImageFileInfo(*prfi);
+    GPtr<GFxImageFileInfo> pimageFileInfo(new GFxImageFileInfo(*prfi), GPtr<GFxImageFileInfo>::Adopt);
     if ((pimageFileInfo->Format == GFxLoader::File_Unknown) && pimageFileInfo->pExporterInfo)
         pimageFileInfo->Format = pimageFileInfo->pExporterInfo->Format;
 
@@ -172,10 +172,10 @@ bool GFxImageFileResourceCreator::CreateResource(DataHandle hdata, GFxResourceBi
         GFxImageCreator *pcreator = pls->GetBindStates()->pImageCreator;
         GPtr<GImageInfoBase> pimage;
         if (pcreator)
-            pimage = *pcreator->CreateImage(icreateInfo);
+            pimage.AdoptPtr(pcreator->CreateImage(icreateInfo));
 
         if (pimage)
-            pimageRes = *new GFxImageResource(pimage.GetPtr(), imageKey, icreateInfo.Use);
+            pimageRes.AdoptPtr(new GFxImageResource(pimage.GetPtr(), imageKey, icreateInfo.Use));
 
         if (pimageRes)
         {
@@ -191,7 +191,7 @@ bool GFxImageFileResourceCreator::CreateResource(DataHandle hdata, GFxResourceBi
     }
     else
     {
-        if (!(pimageRes = *static_cast<GFxImageResource *>(bh.WaitForResolve())))
+        if (!pimageRes.AdoptPtr(static_cast<GFxImageResource *>(bh.WaitForResolve())))
         {
             errorMessage = bh.GetResolveError();
         }
@@ -277,7 +277,7 @@ bool GFxFontResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindDat
     if (!pfd->HasVectorOrRasterGlyphs() && pfd->GetName())
         pfd->SetNotResolvedFlag();
     if (!pbindData->pResource)
-        pbindData->pResource = *new GFxFontResource(pfd, pbindData->pBinding);
+        pbindData->pResource.AdoptPtr(new GFxFontResource(pfd, pbindData->pBinding));
     return pbindData->pResource ? 1 : 0;
 }
 
@@ -430,9 +430,9 @@ void GFxLoadProcess::AddImageResource(GFxResourceId rid, GImage *pimage)
             icreateInfo.SetImage(pimage);
 
         if (pLoadStates->GetBindStates()->pImageCreator)
-            pimageInfo = *pLoadStates->GetBindStates()->pImageCreator->CreateImage(icreateInfo);
+            pimageInfo.AdoptPtr(pLoadStates->GetBindStates()->pImageCreator->CreateImage(icreateInfo));
 
-        GPtr<GFxImageResource> pimageRes = *new GFxImageResource(pimageInfo.GetPtr());
+        GPtr<GFxImageResource> pimageRes(new GFxImageResource(pimageInfo.GetPtr()), GPtr<GFxImageResource>::Adopt);
         AddResource(rid, pimageRes);
     }
     else
@@ -499,9 +499,9 @@ GFxLoadStates::GFxLoadStates(GFxLoaderImpl *ploader, GFxSharedState *pstates, GF
     if (!pstates)
         pstates = ploader;
     if (pbindStates)
-        pBindStates = *new GFxMovieDefBindStates(pbindStates);
+        pBindStates.AdoptPtr(new GFxMovieDefBindStates(pbindStates));
     else
-        pBindStates = *new GFxMovieDefBindStates(pstates);
+        pBindStates.AdoptPtr(new GFxMovieDefBindStates(pstates));
     pLog = pstates->GetLog();
     pParseControl = pstates->GetParseControl();
     pProgressHandler = pstates->GetProgressHandler();
@@ -509,11 +509,13 @@ GFxLoadStates::GFxLoadStates(GFxLoaderImpl *ploader, GFxSharedState *pstates, GF
     pTaskManager = pstates->GetTaskManager();
     pRenderConfig = pstates->GetRenderConfig();
     pJpegSupport =
-        GPtr<GFxJpegSupport>(*static_cast<GFxJpegSupport *>(pstates->GetStateAddRef(GFxState::State_JpegSupport)));
+        GPtr<GFxJpegSupport>(static_cast<GFxJpegSupport *>(pstates->GetStateAddRef(GFxState::State_JpegSupport)),
+                             GPtr<GFxJpegSupport>::Adopt);
     pZlibSupport =
-        GPtr<GFxZlibSupport>(*static_cast<GFxZlibSupport *>(pstates->GetStateAddRef(GFxState::State_ZlibSupport)));
-    pPngSupport =
-        GPtr<GFxPNGSupport>(*static_cast<GFxPNGSupport *>(pstates->GetStateAddRef(GFxState::State_PNGSupport)));
+        GPtr<GFxZlibSupport>(static_cast<GFxZlibSupport *>(pstates->GetStateAddRef(GFxState::State_ZlibSupport)),
+                             GPtr<GFxZlibSupport>::Adopt);
+    pPngSupport = GPtr<GFxPNGSupport>(static_cast<GFxPNGSupport *>(pstates->GetStateAddRef(GFxState::State_PNGSupport)),
+                                      GPtr<GFxPNGSupport>::Adopt);
 }
 
 // FUNCTION: 0x0091F500
@@ -524,7 +526,7 @@ GFxLoadStates::~GFxLoadStates()
 // FUNCTION: 0x0091F620
 GFxLoadStates *GFxLoadStates::CloneForImport() const
 {
-    GPtr<GFxMovieDefBindStates> pbindStates = *new GFxMovieDefBindStates(pBindStates);
+    GPtr<GFxMovieDefBindStates> pbindStates(new GFxMovieDefBindStates(pBindStates), GPtr<GFxMovieDefBindStates>::Adopt);
     GFxLoadStates *pnewStates = new GFxLoadStates;
     if (pnewStates)
     {

@@ -265,7 +265,7 @@ GFxLoaderImpl::FileFormatType GFxLoaderImpl::DetectFileFormat(GFile *file)
 // FUNCTION: 0x00915070
 GFxMovieDef *GFxLoaderImpl::CreateMovie(const char *filename, UInt loadConstants)
 {
-    GPtr<GFxLoadStates> states = *new GFxLoadStates(this, 0, 0);
+    GPtr<GFxLoadStates> states(new GFxLoadStates(this, 0, 0), GPtr<GFxLoadStates>::Adopt);
     if (loadConstants & GFxLoader::LoadOnThread)
         states->ThreadedLoading = true;
     if (!states->GetLib())
@@ -353,7 +353,7 @@ bool GFxSWFProcessInfo::Initialize(GFile *pin, GFxLog *plog, GFxZlibSupportBase 
         }
         if (parseMsg)
             plog->LogMessageByType(GFxLog::Log_Parse, "SWF file is compressed.\n");
-        pstream = *pzlib->CreateZlibFile(pin);
+        pstream.AdoptPtr(pzlib->CreateZlibFile(pin));
         FileEndPos = Header.FileLength - 8;
     }
 
@@ -644,7 +644,7 @@ void GFxMovieImageLoadTask::Execute()
         info.ThreadedLoading = pLoadStates->IsThreadedLoading();
         image = pLoadStates->GetBindStates()->pImageCreator->CreateImage(info);
         if (image)
-            imageResource = *new GFxImageResource(image, GFxResource::Use_Bitmap);
+            imageResource.AdoptPtr(new GFxImageResource(image, GFxResource::Use_Bitmap));
     }
     if (imageResource)
     {
@@ -686,7 +686,7 @@ GFxMovieDefImpl *GFxLoaderImpl::CreateMovie_LoadState(GFxLoadStates *states,
     GFxMovieDataDef::MovieDataType kind;
     if (states->GetLib()->BindResourceKey(&handle, key) == GFxResourceLib::RS_NeedsResolve)
     {
-        file = *states->OpenFile(url.ToCStr(), flags);
+        file.AdoptPtr(states->OpenFile(url.ToCStr(), flags));
         if (!file)
         {
             GFxString message = GFxString("GFxLoader failed to open \"") + url + "\"\n";
@@ -725,13 +725,13 @@ GFxMovieDefImpl *GFxLoaderImpl::CreateMovie_LoadState(GFxLoadStates *states,
         }
             return 0;
         }
-        data = *new GFxMovieDataDef(key, kind, url.ToCStr());
+        data.AdoptPtr(new GFxMovieDataDef(key, kind, url.ToCStr()));
         if (data)
         {
             states->SetRelativePathForDataDef(data);
             if (kind == GFxMovieDataDef::MT_Flash)
             {
-                process = *new GFxLoadProcess(data, states, flags);
+                process.AdoptPtr(new GFxLoadProcess(data, states, flags));
                 if (!process || !process->BeginSWFLoading(file))
                 {
                     process = 0;
@@ -756,7 +756,7 @@ GFxMovieDefImpl *GFxLoaderImpl::CreateMovie_LoadState(GFxLoadStates *states,
     }
     else
     {
-        data = *static_cast<GFxMovieDataDef *>(handle.WaitForResolve());
+        data.AdoptPtr(static_cast<GFxMovieDataDef *>(handle.WaitForResolve()));
         if (!data)
         {
             if (log)
@@ -788,7 +788,8 @@ GFxMovieDefImpl *GFxLoaderImpl::CreateMovie_LoadState(GFxLoadStates *states,
         }
         else
         {
-            GPtr<GFxMovieImageLoadTask> task = *new GFxMovieImageLoadTask(data, movie, file, format, states);
+            GPtr<GFxMovieImageLoadTask> task(new GFxMovieImageLoadTask(data, movie, file, format, states),
+                                             GPtr<GFxMovieImageLoadTask>::Adopt);
             if ((flags & (GFxLoader::LoadWaitCompletion | GFxLoader::LoadOrdered)) ||
                 !states->SubmitBackgroundTask(task))
             {
@@ -866,15 +867,17 @@ GFxLoaderImpl::GFxLoaderImpl(GFxResourceLib *pownerLib)
     SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
     if (pownerLib)
         pWeakResourceLib = pownerLib->GetWeakLib();
-    pSharedState = *new GFxSharedStateImpl(0);
+    pSharedState.AdoptPtr(new GFxSharedStateImpl(0));
 
     if (pSharedState)
     {
-        pSharedState->SetLog(GPtr<GFxLog>(*new GFxLog));
-        pSharedState->SetImageCreator(GPtr<GFxImageCreator>(*new GFxImageCreator));
+        pSharedState->SetLog(GPtr<GFxLog>(new GFxLog, GPtr<GFxLog>::Adopt));
+        pSharedState->SetImageCreator(GPtr<GFxImageCreator>(new GFxImageCreator, GPtr<GFxImageCreator>::Adopt));
         pSharedState->SetFontPackParams(0);
-        pSharedState->SetFontCacheManager(GPtr<GFxFontCacheManager>(*new GFxFontCacheManager(true)));
-        pSharedState->SetTextClipboard(GPtr<GFxTextClipboard>(*new GFxTextClipboard));
-        pSharedState->SetTextKeyMap(GPtr<GFxTextKeyMap>(*(new GFxTextKeyMap)->InitWindowsKeyMap()));
+        pSharedState->SetFontCacheManager(
+            GPtr<GFxFontCacheManager>(new GFxFontCacheManager(true), GPtr<GFxFontCacheManager>::Adopt));
+        pSharedState->SetTextClipboard(GPtr<GFxTextClipboard>(new GFxTextClipboard, GPtr<GFxTextClipboard>::Adopt));
+        pSharedState->SetTextKeyMap(
+            GPtr<GFxTextKeyMap>((new GFxTextKeyMap)->InitWindowsKeyMap(), GPtr<GFxTextKeyMap>::Adopt));
     }
 }

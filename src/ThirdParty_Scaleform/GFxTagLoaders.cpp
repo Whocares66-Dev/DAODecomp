@@ -65,7 +65,7 @@ static GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *p, GFxResou
                                                      UInt16 targetWidth, UInt16 targetHeight)
 {
     GFxResourceHandle hres;
-    GPtr<GFxImageFileInfo> pimageFileInfo = *new GFxImageFileInfo;
+    GPtr<GFxImageFileInfo> pimageFileInfo(new GFxImageFileInfo, GPtr<GFxImageFileInfo>::Adopt);
     if (pimageFileInfo)
     {
         pimageFileInfo->FileName = pimageFileName;
@@ -126,11 +126,11 @@ void GSTDCALL GFx_DefineBitsJpegLoader(GFxLoadProcess *p, const GFxTagInfo &)
         p->GetStream()->SyncFileStream();
         GJPEGInput *input = p->GetJpegLoader();
         if (!input)
-            image = *jpeg->ReadJpeg(p->GetStream()->GetUnderlyingFile());
+            image.AdoptPtr(jpeg->ReadJpeg(p->GetStream()->GetUnderlyingFile()));
         else
         {
             input->DiscardPartialBuffer();
-            image = *jpeg->ReadSwfJpeg2WithTables(input);
+            image.AdoptPtr(jpeg->ReadSwfJpeg2WithTables(input));
         }
     }
     p->AddImageResource(GFxResourceId(id), image);
@@ -146,7 +146,7 @@ void GSTDCALL GFx_DefineBitsJpeg2Loader(GFxLoadProcess *p, const GFxTagInfo &)
     if (!jpeg)
         p->LogError("Error: Jpeg system is not installed - can't load jpeg image data\n");
     else
-        image = *jpeg->ReadSwfJpeg2(p->GetStream()->GetUnderlyingFile());
+        image.AdoptPtr(jpeg->ReadSwfJpeg2(p->GetStream()->GetUnderlyingFile()));
     p->AddImageResource(GFxResourceId(id), image);
 }
 
@@ -163,7 +163,7 @@ void GSTDCALL GFx_DefineShapeMorphLoader(GFxLoadProcess *load, const GFxTagInfo 
 {
     const GFxResourceId id(load->ReadU16());
     load->LogParse("  ShapeMorphLoader: id = %d\n", id.GetIdValue());
-    GPtr<GFxMorphCharacterDef> shape = *new GFxMorphCharacterDef;
+    GPtr<GFxMorphCharacterDef> shape(new GFxMorphCharacterDef, GPtr<GFxMorphCharacterDef>::Adopt);
     shape->Read(load, tag, true);
     load->AddResource(id, shape);
 }
@@ -183,20 +183,20 @@ void GSTDCALL GFx_DefineFontLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
     if (tagInfo.TagType == GFxTag_DefineCompactedFont)
     {
         GFxFontDataCompactedGfx *data = new GFxFontDataCompactedGfx;
-        font = *data;
+        font.AdoptPtr(data);
         data->Read(p, tagInfo);
     }
     else if ((tagInfo.TagType == GFxTag_DefineFont2 || tagInfo.TagType == GFxTag_DefineFont3) && !glyphsStripped &&
              p->GetBindStates()->pFontCompactorParams)
     {
         GFxFontDataCompactedSwf *data = new GFxFontDataCompactedSwf;
-        font = *data;
+        font.AdoptPtr(data);
         data->Read(p, tagInfo);
     }
     else
     {
         GFxFontData *data = new GFxFontData;
-        font = *data;
+        font.AdoptPtr(data);
         data->Read(p, tagInfo);
     }
     p->AddFontDataResource(fontId, font);
@@ -218,7 +218,7 @@ void GSTDCALL GFx_SpriteLoader(GFxLoadProcess *p, const GFxTagInfo &)
 {
     const GFxResourceId characterId(p->ReadU16());
     p->LogParse("  sprite\n  char id = %d\n", characterId.GetIdIndex());
-    GPtr<GFxSpriteDef> sprite = *new GFxSpriteDef(p->GetDataDef_Unsafe());
+    GPtr<GFxSpriteDef> sprite(new GFxSpriteDef(p->GetDataDef_Unsafe()), GPtr<GFxSpriteDef>::Adopt);
     sprite->Read(p, characterId);
     p->AddCharacter(characterId, sprite);
 }
@@ -228,7 +228,7 @@ void GSTDCALL GFx_ButtonCharacterLoader(GFxLoadProcess *load, const GFxTagInfo &
 {
     const GFxResourceId id(load->ReadU16());
     load->LogParse("  button GFxCharacter loader: CharId = %d\n", id.GetIdValue());
-    GPtr<GFxButtonCharacterDef> definition = *new GFxButtonCharacterDef;
+    GPtr<GFxButtonCharacterDef> definition(new GFxButtonCharacterDef, GPtr<GFxButtonCharacterDef>::Adopt);
     definition->Read(load, tag.TagType);
     load->AddResource(id, definition);
 }
@@ -383,7 +383,7 @@ void GSTDCALL GFx_DefineShapeLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo
     const GFxResourceId characterId(p->ReadU16());
     p->LogParse("  ShapeLoader: id = %d\n", characterId.GetIdValue());
 
-    GPtr<GFxConstShapeCharacterDef> definition = *new GFxConstShapeCharacterDef;
+    GPtr<GFxConstShapeCharacterDef> definition(new GFxConstShapeCharacterDef, GPtr<GFxConstShapeCharacterDef>::Adopt);
     const int pos = p->Tell();
     const int end = tagInfo.TagDataOffset + tagInfo.TagLength;
     const GFxTagType tagType = tagInfo.TagType;
@@ -557,7 +557,7 @@ void GSTDCALL GFx_DefineBitsJpeg3Loader(GFxLoadProcess *p, const GFxTagInfo &)
             p->LogError("Error: Jpeg System is not installed - can't load jpeg image data\n");
         else
         {
-            image = *jpeg->ReadSwfJpeg3(p->GetStream()->GetUnderlyingFile());
+            image.AdoptPtr(jpeg->ReadSwfJpeg3(p->GetStream()->GetUnderlyingFile()));
             p->GetStream()->SetPosition(alphaOffset);
             const int count = image->Height * image->Width;
             UByte *alpha = static_cast<UByte *>(GALLOC(count));
@@ -599,7 +599,7 @@ void GSTDCALL GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo 
     }
     else if (tagInfo.TagType == GFxTag_DefineBitsLossless)
     {
-        pimage = *GImage::Create(GImage::Image_RGB_888, width, height);
+        pimage.AdoptPtr(GImage::Create(GImage::Image_RGB_888, width, height));
 
         if (bitmapFormat == ColorMapped)
         {
@@ -677,7 +677,7 @@ void GSTDCALL GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo 
     }
     else
     {
-        pimage = *GImage::Create(GImage::Image_ARGB_8888, width, height);
+        pimage.AdoptPtr(GImage::Create(GImage::Image_ARGB_8888, width, height));
 
         if (bitmapFormat == ColorMapped)
         {
@@ -800,7 +800,7 @@ void GSTDCALL GFx_FontTextureInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tag
                      i, uvBounds.Left, uvBounds.Top, uvBounds.Right, uvBounds.Bottom);
         in->LogParse("                uvOrigin.x = %f, uvOrigin.y = %f\n", uvOrigin.x, uvOrigin.y);
 
-        GPtr<GFxTextureGlyph> pglyph = *new GFxTextureGlyph;
+        GPtr<GFxTextureGlyph> pglyph(new GFxTextureGlyph, GPtr<GFxTextureGlyph>::Adopt);
         pglyph->SetImageResource(rh);
         pglyph->UvBounds = uvBounds;
         pglyph->UvOrigin = uvOrigin;
@@ -819,7 +819,7 @@ void GSTDCALL GFx_FontTextureInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tag
             GPtr<GFxTextureGlyphData> pdata = pfontData->GetTextureGlyphData();
             if (!pdata)
             {
-                pdata = *new GFxTextureGlyphData(pfontData->GetGlyphShapeCount(), true);
+                pdata.AdoptPtr(new GFxTextureGlyphData(pfontData->GetGlyphShapeCount(), true));
                 if (pdata)
                 {
                     pdata->SetTextureConfig(tconfig);
