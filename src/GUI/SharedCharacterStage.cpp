@@ -5,10 +5,6 @@
 #include "EC/ChunkManager.h"
 #include "IRoomLayout.h"
 #include "Math/Vector4f.h"
-namespace ECBase
-{
-class ECString;
-}
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -42,8 +38,8 @@ void CCArea::ActivateSavingPrevious()
     if (cm != 0)
     {
         int index = 0;
-        unsigned int count = cm->GetRoomCount();
-        if ((int)count > 0)
+        int count = cm->GetRoomCount();
+        if (count > 0)
         {
             do
             {
@@ -52,9 +48,9 @@ void CCArea::ActivateSavingPrevious()
                 {
                     room->SetSeen(1, 0);
                 }
-                index = index + 1;
+                ++index;
                 count = cm->GetRoomCount();
-            } while (index < (int)count);
+            } while (index < count);
         }
     }
 }
