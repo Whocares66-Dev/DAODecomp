@@ -205,11 +205,6 @@ static inline bool IsList(unsigned int typeWord)
     return (typeWord & 0x80000000u) != 0;
 }
 
-static inline bool IsStruct(unsigned int typeWord)
-{
-    return ((typeWord >> 30) & 1) != 0;
-}
-
 // FUNCTION: 0x00A2AA30
 void Gff4::FlatRef::SetOffsetField(Field *field, unsigned int value)
 {
@@ -247,7 +242,7 @@ void Gff4::FlatRef::SetStructRefField(Field *field, FlatRef *target)
         FlatFile *f = this->file;
         const unsigned char *base = f->data.GetData();
         unsigned int off = target->GetDataPtr() - base;
-        const unsigned int flags = field->typeWord;
+        const TypeWord flags = ReadFieldTypeWord(*field);
         if ((flags & 0xffff) == 0xffff)
         {
             TypeWord t(target->index | 0x40000000);
@@ -255,7 +250,7 @@ void Gff4::FlatRef::SetStructRefField(Field *field, FlatRef *target)
             return;
         }
         const unsigned short templateIndex = flags & 0xffff;
-        if (IsStruct(flags) && templateIndex == target->index)
+        if (flags.IsStruct() && templateIndex == target->index)
         {
             this->SetOffsetField(field, off);
         }
@@ -334,7 +329,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
                         SwapStructEndian(image, elementType, target + 4 + i * 4, visited);
                 }
             }
-            else if (IsStruct(elementType))
+            else if (elementType.IsStruct())
             {
                 unsigned int index = elementType.value & 0xffff;
                 TemplateView layout;
@@ -371,7 +366,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
             targetType.value &= 0xdfffffff;
             value = field;
         }
-        if (!IsStruct(targetType) && (targetType.value & 0xffff) == Gff4::kFieldTypeString)
+        if (!targetType.IsStruct() && (targetType.value & 0xffff) == Gff4::kFieldTypeString)
         {
             SwapStructEndian(image, TypeWord(Gff4::kFieldTypeString), valueOffset, visited);
         }
@@ -383,7 +378,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
                 SwapStructEndian(image, targetType, targetOffset, visited);
         }
     }
-    else if (IsStruct(type))
+    else if (type.IsStruct())
     {
         StructReader reader(image.data, image.size, type.value & 0xffff, field);
         TemplateView layout = reader.GetTemplateView();

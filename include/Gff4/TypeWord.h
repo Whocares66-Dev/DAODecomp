@@ -19,6 +19,10 @@ class TypeWord
     {
     }
     int IsGenericReference() const;
+    bool IsStruct() const
+    {
+        return (value & 0x40000000u) != 0;
+    }
     unsigned int ClearStructFlag()
     {
         return value &= ~0x40000000u;

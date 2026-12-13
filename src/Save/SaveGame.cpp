@@ -155,8 +155,7 @@ Gff4::BlockRef *Gff4::GenericBlockRef::ResolveStruct(Gff4::BlockRef *out)
     Gff4::Block *child = 0;
     if (block->FindChild(offset + 4, &child))
     {
-        bool isStruct = ((GetTypeWord() >> 30) & 1) != 0;
-        if (isStruct)
+        if (GetTypeWord().IsStruct())
         {
             unsigned int word = GetTypeWord().ClearStructFlag();
             out->blockOffset = 0;
@@ -383,8 +382,7 @@ Gff4::BlockRef Gff4::Handle::ResolveReference()
     Gff4::BlockRef r;
     if (block->FindChild(blockOffset, &child))
     {
-        bool isStruct = ((GetTypeWord() >> 30) & 1) != 0;
-        if (isStruct)
+        if (GetTypeWord().IsStruct())
         {
             unsigned int word = GetTypeWord().ClearStructFlag();
             r.blockOffset = 0;

@@ -223,8 +223,7 @@ int CSAreaList::LoadAreas()
 static inline void ResolveListElement(Gff4::GenericBlockRef &element, Gff4::BlockRef &result)
 {
     Gff4::Block *child = 0;
-    if (element.block->FindChild(element.offset + 4, &child) &&
-        (static_cast<unsigned char>(element.GetTypeWord() >> 30) & 1))
+    if (element.block->FindChild(element.offset + 4, &child) && element.GetTypeWord().IsStruct())
     {
         unsigned int type = element.GetTypeWord().ClearStructFlag();
         result.block = child;
