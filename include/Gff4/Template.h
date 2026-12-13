@@ -64,8 +64,7 @@ class Template : public TemplateHeader
     // std::find's test (0x004DB380): the header words, then the field arrays (0x004DA850)
     bool operator==(const Template &other)
     {
-        return static_cast<const TemplateHeader &>(*this) == static_cast<const TemplateHeader &>(other) &&
-               fields == other.fields;
+        return Gff4::operator==(*this, other) && fields == other.fields;
     }
 };
 
