@@ -27,7 +27,7 @@ class SceneCamera : public Graphics::ICamera
     virtual float *GetVec120();             // override slot 5, folded getter of &vec120 (0x0050FC90)
     virtual void SetNearFar(float nearPlane,
                             float farPlane);             // override slot 6, matched, 0x00537780
-    virtual float GetAspectRatio();                      // override slot 7, matched, 0x00A22060
+    virtual float GetAspectRatio();                      // override slot 7, folded forwarder, 0x00A22060
     virtual void SetFloat13C(float value);               // override slot 8, matched, 0x005377F0
     virtual void SetFloat138(float value);               // override slot 9, matched, 0x005377D0
     virtual const ECBase::ECString *GetName();           // override slot 10, folded getter of &name (0x004F9390)
@@ -44,7 +44,7 @@ class SceneCamera : public Graphics::ICamera
     virtual void ProjectToScreen(const Math::Vector4f &worldPoint, float *outX, float *outY,
                                  char *outClipZNotNegative); // override slot 19, matched, 0x00537860
     virtual void GetFrustumCorners(Vector3f *outCorners);    // override slot 20, matched, 0x00537880
-    virtual void GetFrustumPlanes(Math::Plane *planesOut);   // override slot 21, matched, 0x00A21F40
+    virtual void GetFrustumPlanes(Math::Plane *planesOut);   // override slot 21, folded forwarder, 0x00A21F40
     virtual Graphics::ISceneInstance *GetScene();            // override slot 22, folded getter of +0x28 (0x0055CBD0)
     virtual Graphics::ISceneInstance *CreateGuiScene();      // override slot 23, matched, 0x005378E0
     virtual void SetScene(Graphics::ISceneInstance *scene);  // override slot 24, matched, 0x005379E0
