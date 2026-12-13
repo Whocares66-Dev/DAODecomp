@@ -22,7 +22,7 @@ struct PostedMessage
     {
         receiver = o.receiver;
         Message *p = o.message;
-        message = p ? static_cast<Message *>(p->Clone()) : 0;
+        message = p ? p->Clone() : 0;
     }
     PostedMessage &operator=(const PostedMessage &o)
     {
@@ -31,7 +31,7 @@ struct PostedMessage
             delete message;
             receiver = o.receiver;
             Message *p = o.message;
-            message = p ? static_cast<Message *>(p->Clone()) : 0;
+            message = p ? p->Clone() : 0;
         }
         return *this;
     }
