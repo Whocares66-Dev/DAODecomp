@@ -1949,22 +1949,20 @@ void ConnectionStateMachine::EndSession()
     DAT_00C1DA08->GetSubobject1D8()->ShutdownInitTimeServices();
 }
 
-// Sends a state message through the dispatcher unless it is busy.
+// Unless authentication was bypassed, mode 1 enters state 16 and mode 0 reports an error.
 // From src/ThirdParty_Fesl/0x00433F20_FUN_00433F20.cpp
 // FUNCTION: 0x00433F20
 bool ConnectionStateHandler::FUN_00433F20(int status)
 {
     ConnectionStateMachine *owner = GetConnectionStateMachine();
     const volatile SessionSettings &settings = owner->session->settings;
-    unsigned st = settings.mode;
-    if ((st == 0 || st == 1) && owner->authBypassed == 0)
+    const int mode = settings.mode;
+    if ((mode == 0 || mode == 1) && !owner->authBypassed)
     {
-        if (st == 1)
+        if (mode == 1)
         {
-            ConnectionState16::Activation m;
-            m.type = st;
-            m.reason = status;
-            owner->EnterState(0x10, &m);
+            ConnectionState16::Activation activation = {mode, status};
+            owner->EnterState(16, &activation);
             return true;
         }
         owner->ReportError(-220, 2, 5, "");
