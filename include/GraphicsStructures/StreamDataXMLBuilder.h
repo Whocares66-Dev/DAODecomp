@@ -42,7 +42,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
         vertexData = p;
     } // slot 10, folded at 0x005552B0
     virtual void SetElementCount(int value);          // slot 11, folded at 0x0057F620
-    virtual int GetElementCount();                    // new slot 12, matched, 0x004F6A80
+    virtual int GetElementCount();                    // slot 12, folded at 0x004F6A80
     virtual void SetStride(int value);                // slot 13, folded at 0x0054F750
     virtual int GetStride();                          // slot 14, folded at 0x0055CBD0
     virtual int GetIndexCount();                      // slot 15, folded at 0x004431A0
