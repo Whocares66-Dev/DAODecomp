@@ -190,10 +190,9 @@ Math::Vector4f *Vector3::FromSphericalVector(Math::Vector4f *out, const Math::Ve
 // FUNCTION: 0x004D4A40
 Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)
 {
-    volatile float arg;
-    float x = v->x;
-    float y = v->y;
-    float z = v->z;
+    const float x = v->x;
+    const float y = v->y;
+    const float z = v->z;
     Vector3f out(0.0f, 0.0f, 0.0f);
 
     out.x = sqrtf(x * x + y * y + z * z);
@@ -202,24 +201,24 @@ Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)
     if (out.x > 0.0f)
     {
         // Keep the original float rounding before comparing in double precision.
-        arg = z / out.x;
-        double c = arg;
-        float lo = -1.0 > c ? -1.0f : static_cast<float>(c);
+        volatile float arg = z / out.x;
+        const double cosine = arg;
+        const float lo = -1.0 > cosine ? -1.0f : static_cast<float>(cosine);
         if (1.0 < lo)
         {
             arg = 1.0f;
-            volatile float angle = static_cast<float>(acos(static_cast<double>(arg)));
+            volatile float angle = acos(static_cast<double>(arg));
             out.z = angle;
             return out;
         }
-        if (-1.0 > c)
+        if (-1.0 > cosine)
         {
             arg = -1.0f;
-            volatile float angle = static_cast<float>(acos(static_cast<double>(arg)));
+            volatile float angle = acos(static_cast<double>(arg));
             out.z = angle;
             return out;
         }
-        volatile float angle = static_cast<float>(acos(c));
+        volatile float angle = acos(cosine);
         out.z = angle;
     }
     return out;
@@ -234,13 +233,13 @@ float __cdecl Vector3::AngleBetweenUnit(const float *a, const float *b)
     {
         return dot < 0.0f ? Math::PI : 0.0f;
     }
-    return static_cast<float>(acos(static_cast<double>(dot)));
+    return acos(static_cast<double>(dot));
 }
 
 // FUNCTION: 0x004D4BF0
 float Vector3::AngleBetweenUnitDegrees(const float *a, const float *b)
 {
-    return static_cast<float>(AngleBetweenUnit(a, b) * 57.29582595825195);
+    return AngleBetweenUnit(a, b) * 57.29582595825195;
 }
 
 // FUNCTION: 0x004D4C20
@@ -260,8 +259,7 @@ template float __cdecl Vector3::AngleBetweenRadians(const Math::Vector4f *, cons
 // FUNCTION: 0x004D4C90
 template <class V> float Vector3::AngleBetween(const V *a, const V *b)
 {
-    float r = AngleBetweenRadians(a, b);
-    return static_cast<float>(r * 57.29582595825195);
+    return AngleBetweenRadians(a, b) * 57.29582595825195;
 }
 
 template float Vector3::AngleBetween(const Vector3 *, const Vector3 *);
@@ -277,8 +275,7 @@ float Vector3::SignedAngleBetweenRadians(const float *a, const float *b)
 // FUNCTION: 0x004D4D10
 float Vector3::SignedAngleBetween(const float *a, const float *b)
 {
-    float r = SignedAngleBetweenRadians(a, b);
-    return r * 57.29582595825195;
+    return SignedAngleBetweenRadians(a, b) * 57.29582595825195;
 }
 
 // FUNCTION: 0x004D4D40
