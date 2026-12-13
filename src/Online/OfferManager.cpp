@@ -244,15 +244,6 @@ void Offer::MarkStaleIfOlderThanADay()
     }
 }
 
-static inline AddInItem &UncheckedGet(ECBase::ECDynArray<AddInItem> &arr, unsigned int i)
-{
-    AddInItem *first = static_cast<AddInItem *volatile &>(arr.RawFirstRef());
-    unsigned int sz = first ? arr.RawLast() - first : 0;
-    if (i < sz)
-        return (arr.RawFirstRef())[i];
-    return ECBase::ECDynArray<AddInItem>::s_default;
-}
-
 wchar_t *AddInItem::s_trimChars = L"\t\n ";
 
 // FUNCTION: 0x004988B0
@@ -625,13 +616,12 @@ void OfferManager::SendAddInTelemetry()
     unsigned int i = 0;
     if (addIns0.GetCount() > 0)
     {
-        ECBase::ECDynArray<AddInItem> &prev = addIns;
         do
         {
             bool missing = true;
-            for (unsigned int j = 0; j < prev.Count(); ++j)
+            for (unsigned int j = 0; j < addIns.Count(); ++j)
             {
-                if (UncheckedGet(addIns0, i).w38 == UncheckedGet(prev, j).w38)
+                if (addIns0[i].w38 == addIns[j].w38)
                 {
                     missing = false;
                     break;
@@ -640,7 +630,7 @@ void OfferManager::SendAddInTelemetry()
             changed |= missing;
             if (missing && EclipseGame::Get())
             {
-                const ECBase::ECString &name = UncheckedGet(addIns0, i).w38;
+                const ECBase::ECString &name = addIns0[i].w38;
                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504f4152, name, 0);
             }
             ++i;
