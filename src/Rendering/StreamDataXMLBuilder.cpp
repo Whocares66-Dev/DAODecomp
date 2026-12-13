@@ -1,5 +1,6 @@
 #include "PCH/GraphicsPCH.h"
 #include <ctype.h>
+#include <d3d9.h>
 #include <stdio.h>
 #include <string.h>
 #include "dao_x87.h"
@@ -27,14 +28,14 @@ static inline bool operator!=(ECString &a, const ECString &b)
 }
 } // namespace ECBase
 
-static inline bool StreamStringEqualWide(ECBase::ECString &a, const wchar_t *b)
+static inline bool IsIndexSemantic(const ECBase::ECString &semantic)
 {
-    return a.operator==(b);
+    return semantic == L"Indices";
 }
 
-static inline bool StreamStringNotEqualWide(ECBase::ECString &a, const wchar_t *b)
+static inline bool HasSemanticName(const ECBase::ECString &semantic)
 {
-    return a.operator!=(b);
+    return semantic != L"";
 }
 
 // From
@@ -55,69 +56,69 @@ int GraphicsStructures::StreamDataXMLBuilder::ParseDataType(const wchar_t *name)
 {
     if (_wcsicmp(name, L"FLOAT1") == 0)
     {
-        return 0;
+        return D3DDECLTYPE_FLOAT1;
     }
     if (_wcsicmp(name, L"FLOAT2") == 0)
     {
-        return 1;
+        return D3DDECLTYPE_FLOAT2;
     }
     if (_wcsicmp(name, L"FLOAT3") == 0)
     {
-        return 2;
+        return D3DDECLTYPE_FLOAT3;
     }
     if (_wcsicmp(name, L"FLOAT4") == 0)
     {
-        return 3;
+        return D3DDECLTYPE_FLOAT4;
     }
     if (_wcsicmp(name, L"COLOR") == 0)
     {
-        return 4;
+        return D3DDECLTYPE_D3DCOLOR;
     }
     if (_wcsicmp(name, L"UBYTE4") == 0)
     {
-        return 5;
+        return D3DDECLTYPE_UBYTE4;
     }
     if (_wcsicmp(name, L"SHORT2") == 0)
     {
-        return 6;
+        return D3DDECLTYPE_SHORT2;
     }
     if (_wcsicmp(name, L"SHORT4") == 0)
     {
-        return 7;
+        return D3DDECLTYPE_SHORT4;
     }
     if (_wcsicmp(name, L"UBYTE4N") == 0)
     {
-        return 8;
+        return D3DDECLTYPE_UBYTE4N;
     }
     if (_wcsicmp(name, L"SHORT2N") == 0)
     {
-        return 9;
+        return D3DDECLTYPE_SHORT2N;
     }
     if (_wcsicmp(name, L"SHORT4N") == 0)
     {
-        return 10;
+        return D3DDECLTYPE_SHORT4N;
     }
     if (_wcsicmp(name, L"USHORT2N") == 0)
     {
-        return 11;
+        return D3DDECLTYPE_USHORT2N;
     }
     if (_wcsicmp(name, L"USHORT4N") == 0)
     {
-        return 12;
+        return D3DDECLTYPE_USHORT4N;
     }
     if (_wcsicmp(name, L"UDEC3") == 0)
     {
-        return 13;
+        return D3DDECLTYPE_UDEC3;
     }
     if (_wcsicmp(name, L"DEC3N") == 0)
     {
-        return 14;
+        return D3DDECLTYPE_DEC3N;
     }
     if (_wcsicmp(name, L"FLOAT16_2") == 0)
     {
-        return 15;
+        return D3DDECLTYPE_FLOAT16_2;
     }
-    return _wcsicmp(name, L"FLOAT16_4") == 0 ? 16 : -1;
+    return _wcsicmp(name, L"FLOAT16_4") == 0 ? D3DDECLTYPE_FLOAT16_4 : -1;
 }
 
 // From
@@ -189,17 +190,17 @@ void GraphicsStructures::StreamDataXMLBuilder::ChooseCompactFormat()
     {
         if (HasSemantic() == 1)
         {
-            if (GetDataType() == 3)
+            if (GetDataType() == D3DDECLTYPE_FLOAT4)
             {
                 if (GetUsage() != DECLUSAGE_POSITION || s_fullPrecisionPositions == 0)
                 {
-                    SetDataType(0x10);
+                    SetDataType(D3DDECLTYPE_FLOAT16_4);
                 }
                 return;
             }
-            if (GetDataType() == 1)
+            if (GetDataType() == D3DDECLTYPE_FLOAT2)
             {
-                SetDataType(0xf);
+                SetDataType(D3DDECLTYPE_FLOAT16_2);
             }
         }
         else
@@ -218,7 +219,7 @@ void GraphicsStructures::StreamDataXMLBuilder::ChooseCompactFormat()
 void GraphicsStructures::StreamDataXMLBuilder::Finish()
 {
     wchar_t *text = this->text;
-    if ((unsigned int)XMLNodeBuilder_data.length > 0)
+    if (XMLNodeBuilder_data.length > 0u)
     {
         text = XMLNodeBuilder_data.buffer;
     }
@@ -600,9 +601,9 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(Online::NameValue
     vertexCount = 0;
     keepFormat = 0;
     ECBase::ECString frequency;
-    if (StreamStringEqualWide(attrs[L"Semantic"], L"Indices"))
+    if (IsIndexSemantic(attrs[L"Semantic"]))
         isIndexData = 1;
-    else if (StreamStringNotEqualWide(attrs[L"Semantic"], L""))
+    else if (HasSemanticName(attrs[L"Semantic"]))
     {
         hasSemantic = 1;
         DeclUsage usage = ParseUsage(attrs[L"Semantic"].c_str());
