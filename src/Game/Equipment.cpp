@@ -124,7 +124,7 @@ ItemLocationKey SlotItemLocation::PositionToLocation(const Math::Vector4f *posit
 {
     unsigned int slot = static_cast<unsigned int>(position->x);
     unsigned int set = static_cast<unsigned int>(position->y);
-    return ItemLocationKey(0, 0, ItemLocationKeySlotSet(slot, set));
+    return ItemLocationKey(ItemLocationKeySlotSet(slot, set));
 }
 
 // FUNCTION: 0x00797490
@@ -252,12 +252,12 @@ void Equipment::AddAt(CCItem *item, const ItemLocationKey &location)
         set = activeWeaponSet.Get();
     if (set == activeWeaponSet.Get())
     {
-        ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(location.slot, set));
+        ItemLocationKey key(ItemLocationKeySlotSet(location.slot, set));
         slots.Add(item, key);
     }
     else
     {
-        ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(location.slot, set));
+        ItemLocationKey key(ItemLocationKeySlotSet(location.slot, set));
         weaponSets.GetOrDefault(set)->Add(item, key);
     }
 }
@@ -332,7 +332,7 @@ void Equipment::OnItemAdded(ItemMove *move)
         g_rules->GetInt(6, move->item->baseItemRow, 0xe6203b7e, &ammo);
         if (ammo != 0)
         {
-            ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(2, set));
+            ItemLocationKey key(ItemLocationKeySlotSet(2, set));
             CCItem *item = GetItemAt(key);
             if (item == 0 || item->baseItemRow != ammo)
                 owner->MakeAmmunition(ammo, move->item, set);
@@ -538,7 +538,7 @@ ItemLocationKey Equipment::PositionToLocation(const Math::Vector4f *position)
 {
     unsigned int slot = static_cast<unsigned int>(position->x);
     unsigned int set = static_cast<unsigned int>(position->y);
-    return ItemLocationKey(0, 0, ItemLocationKeySlotSet(slot, set));
+    return ItemLocationKey(ItemLocationKeySlotSet(slot, set));
 }
 
 // ICF-folded with SlotItemLocation::LocationToPosition (0x00797490)
