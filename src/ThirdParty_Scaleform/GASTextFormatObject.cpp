@@ -10,6 +10,12 @@
 
 // FUNCTION: 0x009A1480 GASPrototype<GASTextFormatObject,GASEnvironment>::SetConstructor
 
+// TextFormat stores whole numbers as NUMBER. GASValue(int) would store INTEGER.
+static inline GASValue NumberValue(GASNumber number)
+{
+    return GASValue(number);
+}
+
 // FUNCTION: 0x009A14F0
 bool GASTextFormatObject::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
                                     const GASPropFlags &flags)
@@ -127,8 +133,8 @@ bool GASTextFormatObject::SetMember(GASEnvironment *penv, const GASString &name,
                 ParagraphFormat.SetTabStopsNum(parr->GetSize());
                 for (int i = 0, n = parr->GetSize(); i < n; ++i)
                 {
-                    UInt ts = (UInt)parr->GetElementPtr(i)->ToNumber(penv);
-                    parr->SetElement(i, GASValue((GASNumber)ts));
+                    const UInt ts = static_cast<UInt>(parr->GetElementPtr(i)->ToNumber(penv));
+                    parr->SetElement(i, NumberValue(ts));
                     ParagraphFormat.SetTabStopsElement(i, ts);
                 }
                 return GASObject::SetMember(penv, name, GASValue(parr), flags);
@@ -163,17 +169,14 @@ bool GASTextFormatObject::SetMember(GASEnvironment *penv, const GASString &name,
                     TextFormat.SetKerning(val.ToBool(penv));
                 }
             }
-            if (penv->CheckExtensions())
+            if (penv->CheckExtensions() && name == "alpha")
             {
-                if (name == "alpha")
-                {
-                    GASNumber num = val.ToNumber(penv);
-                    if (num < 0)
-                        num = 0;
-                    else if (num > 100)
-                        num = 100;
-                    TextFormat.SetAlpha((UInt8)(num * 255.0 / 100.0));
-                }
+                GASNumber num = val.ToNumber(penv);
+                if (num < 0)
+                    num = 0;
+                else if (num > 100)
+                    num = 100;
+                TextFormat.SetAlpha((UInt8)(num * 255.0 / 100.0));
             }
         }
         set = true;
@@ -210,13 +213,12 @@ void GASTextFormatObject::SetParagraphFormat(GASStringContext *psc, const GFxTex
         SetConstMemberRaw(psc, "align", nullValue);
     SetConstMemberRaw(psc, "bullet", paraFmt.IsBulletSet() ? GASValue(paraFmt.IsBullet()) : nullValue);
     SetConstMemberRaw(psc, "blockIndent",
-                      paraFmt.IsBlockIndentSet() ? GASValue(GASNumber(paraFmt.GetBlockIndent())) : nullValue);
-    SetConstMemberRaw(psc, "indent", paraFmt.IsIndentSet() ? GASValue(GASNumber(paraFmt.GetIndent())) : nullValue);
-    SetConstMemberRaw(psc, "leading", paraFmt.IsLeadingSet() ? GASValue(GASNumber(paraFmt.GetLeading())) : nullValue);
-    SetConstMemberRaw(psc, "leftMargin",
-                      paraFmt.IsLeftMarginSet() ? GASValue(GASNumber(paraFmt.GetLeftMargin())) : nullValue);
+                      paraFmt.IsBlockIndentSet() ? NumberValue(paraFmt.GetBlockIndent()) : nullValue);
+    SetConstMemberRaw(psc, "indent", paraFmt.IsIndentSet() ? NumberValue(paraFmt.GetIndent()) : nullValue);
+    SetConstMemberRaw(psc, "leading", paraFmt.IsLeadingSet() ? NumberValue(paraFmt.GetLeading()) : nullValue);
+    SetConstMemberRaw(psc, "leftMargin", paraFmt.IsLeftMarginSet() ? NumberValue(paraFmt.GetLeftMargin()) : nullValue);
     SetConstMemberRaw(psc, "rightMargin",
-                      paraFmt.IsRightMarginSet() ? GASValue(GASNumber(paraFmt.GetRightMargin())) : nullValue);
+                      paraFmt.IsRightMarginSet() ? NumberValue(paraFmt.GetRightMargin()) : nullValue);
     if (paraFmt.IsTabStopsSet())
     {
         UInt tabStopsNum = 0;
@@ -224,7 +226,7 @@ void GASTextFormatObject::SetParagraphFormat(GASStringContext *psc, const GFxTex
         GPtr<GASArrayObject> parr(new GASArrayObject(psc), GPtr<GASArrayObject>::Adopt);
         parr->Resize(tabStopsNum);
         for (UInt i = 0; i < tabStopsNum; ++i)
-            parr->SetElement(i, GASValue(GASNumber(ptabStops[i])));
+            parr->SetElement(i, NumberValue(ptabStops[i]));
         SetConstMemberRaw(psc, "tabStops", GASValue(parr.GetPtr()));
     }
     else
@@ -306,10 +308,10 @@ void GASTextFormatProto::GetTextExtent(const GASFnCall &fn)
                 descent = 1024.0 - ascent;
 
             const double size = PixelsToTwips<double>(textFormat.GetFontSize()) / 1024.0;
-            unsigned descentPixels = static_cast<unsigned>(TwipsToPixels(size * descent));
-            unsigned ascentPixels = static_cast<unsigned>(TwipsToPixels(size * ascent));
-            result->SetConstMemberRaw(fn.Env->GetSC(), "ascent", static_cast<GASNumber>(ascentPixels));
-            result->SetConstMemberRaw(fn.Env->GetSC(), "descent", static_cast<GASNumber>(descentPixels));
+            const UInt descentPixels = static_cast<UInt>(TwipsToPixels(size * descent));
+            const UInt ascentPixels = static_cast<UInt>(TwipsToPixels(size * ascent));
+            result->SetConstMemberRaw(fn.Env->GetSC(), "ascent", NumberValue(ascentPixels));
+            result->SetConstMemberRaw(fn.Env->GetSC(), "descent", NumberValue(descentPixels));
 
             fn.Result->SetAsObject(result);
         }
@@ -328,8 +330,7 @@ void GASTextFormatObject::SetTextFormat(GASStringContext *psc, const GFxTextForm
     SetConstMemberRaw(psc, "size", textFmt.IsFontSizeSet() ? GASValue(textFmt.GetFontSize()) : nullValue);
     SetConstMemberRaw(psc, "font",
                       textFmt.IsFontListSet() ? GASValue(psc->CreateString(textFmt.GetFontList())) : nullValue);
-    SetConstMemberRaw(psc, "color",
-                      textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetColor32() & 0xFFFFFFu)) : nullValue);
+    SetConstMemberRaw(psc, "color", textFmt.IsColorSet() ? NumberValue(textFmt.GetColor32() & 0xFFFFFFu) : nullValue);
     SetConstMemberRaw(psc, "letterSpacing",
                       textFmt.IsLetterSpacingSet() ? GASValue(textFmt.GetLetterSpacing()) : nullValue);
     SetConstMemberRaw(psc, "kerning", textFmt.IsKerningSet() ? GASValue(textFmt.IsKerning()) : nullValue);
@@ -337,7 +338,7 @@ void GASTextFormatObject::SetTextFormat(GASStringContext *psc, const GFxTextForm
     if (psc->pContext->CheckExtensions())
     {
         SetConstMemberRaw(psc, "alpha",
-                          textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetAlpha()) * 100.0 / 255.0) : nullValue);
+                          textFmt.IsColorSet() ? GASValue(textFmt.GetAlpha() * 100.0 / 255.0) : nullValue);
     }
 }
 
