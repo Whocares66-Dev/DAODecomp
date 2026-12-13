@@ -1727,41 +1727,6 @@ static inline bool Different(const ECBase::ECString &left, const ECBase::ECStrin
     return left != &right;
 }
 
-static __forceinline void ParseDuckParameters(SoundEventInstance &instance, SoundDuck *ptr, ECBase::ECString &name,
-                                              const ECBase::ECString &duckPrefix)
-{
-    SoundDuck &duck = *ptr;
-    ECBase::ECString rest = name.Right(name.GetLength() - duckPrefix.GetLength());
-    unsigned comma = rest.Find(L",", 0);
-    duck.category = rest.Left(comma);
-    duck.category.ReplaceAll(L" ", L"");
-    ECBase::ECString values = rest.Right(rest.GetLength() - comma - 1);
-    duck.attack = values.WideToFloat() * 0.001f;
-    int next = values.Find(L",", 0);
-    values = values.Right(values.GetLength() - next - 1);
-    duck.hold = values.WideToFloat() * 0.001f;
-    next = values.Find(L",", 0);
-    values = values.Right(values.GetLength() - next - 1);
-    duck.release = values.WideToFloat() * 0.001f;
-    next = values.Find(L",", 0);
-    values = values.Right(values.GetLength() - next - 1);
-    duck.gain = SoundManager::Get()->DecibelsToGain(values.WideToFloat());
-    next = values.Find(L",", 0);
-    if (next >= 0)
-    {
-        values = values.Right(values.GetLength() - next - 1);
-        duck.pitch = values.WideToFloat();
-    }
-    if (duck.release < 0.0 || duck.hold < 0.0 || duck.attack < 0.0 || duck.gain > 1 || duck.gain < 0)
-    {
-        ECBase::ECString path;
-        instance.GetEventPath(&path);
-        delete &duck;
-    }
-    else
-        instance.ducks.push_back(ptr);
-}
-
 // FUNCTION: 0x005B9750
 bool SoundEventInstance::ParseEventParameters()
 {
@@ -1777,7 +1742,36 @@ bool SoundEventInstance::ParseEventParameters()
             int duckPrefixPos = name.find(duckPrefix, 0);
             if (duckPrefixPos >= 0)
             {
-                ParseDuckParameters(*this, new SoundDuck, name, duckPrefix);
+                SoundDuck *duck = new SoundDuck;
+                ECBase::ECString rest = name.Right(name.GetLength() - duckPrefix.GetLength());
+                unsigned comma = rest.Find(L",", 0);
+                duck->category = rest.Left(comma);
+                duck->category.ReplaceAll(L" ", L"");
+                ECBase::ECString values = rest.Right(rest.GetLength() - comma - 1);
+                duck->attack = values.WideToFloat() * 0.001f;
+                int next = values.Find(L",", 0);
+                values = values.Right(values.GetLength() - next - 1);
+                duck->hold = values.WideToFloat() * 0.001f;
+                next = values.Find(L",", 0);
+                values = values.Right(values.GetLength() - next - 1);
+                duck->release = values.WideToFloat() * 0.001f;
+                next = values.Find(L",", 0);
+                values = values.Right(values.GetLength() - next - 1);
+                duck->gain = SoundManager::Get()->DecibelsToGain(values.WideToFloat());
+                next = values.Find(L",", 0);
+                if (next >= 0)
+                {
+                    values = values.Right(values.GetLength() - next - 1);
+                    duck->pitch = values.WideToFloat();
+                }
+                if (duck->release < 0.0 || duck->hold < 0.0 || duck->attack < 0.0 || duck->gain > 1 || duck->gain < 0)
+                {
+                    ECBase::ECString path;
+                    GetEventPath(&path);
+                    delete duck;
+                }
+                else
+                    ducks.push_back(duck);
             }
             ECBase::ECString pausePrefix(L"#pause:");
             int pausePrefixPos = name.find(pausePrefix, 0);
@@ -2007,56 +2001,6 @@ static __forceinline void ResolveVoiceFallback(SoundEventInstance *self, const E
 }
 #pragma inline_depth()
 
-static __forceinline void LoadResolvedEvent(SoundEventInstance *self, const ECBase::ECString *name, bool nonblocking,
-                                            bool &resolved)
-{
-    resolved = self->content->LoadEvent(name, nonblocking, false);
-    if (!resolved)
-    {
-        ResolveVoiceFallback(self, name, nonblocking, resolved);
-    }
-}
-
-static __forceinline void ApplyPlaybackLimit(SoundEventInstance *self, const ECBase::ECString *name, bool hasProperties,
-                                             EventProperties &props)
-{
-    if (!self->useMaxPlaybacksFix)
-        return;
-
-    typedef ECBase::ECDynArray<SoundEventInstance *> InstanceList;
-    typedef WStringMap<InstanceList *> GroupMap;
-    GroupMap::FindResult found = SoundManager::Get()->maxPlaybackGroups.Find(*name);
-    if (found.found)
-    {
-        InstanceList *list = SoundManager::Get()->maxPlaybackGroups.GetFoundValue(found);
-        {
-            SoundEventInstance *instance = self;
-            list->push_back(instance);
-        }
-    }
-    else
-    {
-        InstanceList *list = new InstanceList(0);
-        {
-            InstanceList *value = list;
-            SoundManager::Get()->maxPlaybackGroups.Insert(*name, value);
-        }
-        {
-            SoundEventInstance *instance = self;
-            list->push_back(instance);
-        }
-    }
-    if (hasProperties)
-    {
-        self->maxPlaybacks = props.maxPlaybacks;
-        if (props.is3D == 1 && props.headRelative == 0 && props.fadeInMs < 100)
-        {
-            props.fadeInMs = 100;
-            self->SetEventProperties(&props);
-        }
-    }
-}
-
 // FUNCTION: 0x005BA530
 bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject, bool precache, bool nonblocking)
 {
@@ -2085,7 +2029,9 @@ bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject,
             if (limit >= 0 && content->IsAmbientVO(name) && SoundManager::Get()->ambientVoicesPlaying >= limit)
                 return false;
         }
-        LoadResolvedEvent(this, name, nonblocking, resolved);
+        resolved = content->LoadEvent(name, nonblocking, false);
+        if (!resolved)
+            ResolveVoiceFallback(this, name, nonblocking, resolved);
         if (resolved)
         {
             static ECBase::ECString s_useMaxPlaybacksFix(L"UseMaxPlaybacksFix");
@@ -2105,7 +2051,31 @@ bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject,
                 ECBase::ECString time(L"time");
                 timeParamIndex = GetParameterIndex(&time);
             }
-            ApplyPlaybackLimit(this, name, hasProperties, props);
+            if (useMaxPlaybacksFix)
+            {
+                typedef WStringMap<InstanceVec *> GroupMap;
+                GroupMap::FindResult found = SoundManager::Get()->maxPlaybackGroups.Find(*name);
+                if (found.found)
+                {
+                    InstanceVec *list = SoundManager::Get()->maxPlaybackGroups.GetFoundValue(found);
+                    list->push_back(this);
+                }
+                else
+                {
+                    InstanceVec *list = new InstanceVec(0);
+                    SoundManager::Get()->maxPlaybackGroups.Insert(*name, list);
+                    list->push_back(this);
+                }
+                if (hasProperties)
+                {
+                    maxPlaybacks = props.maxPlaybacks;
+                    if (props.is3D == 1 && props.headRelative == 0 && props.fadeInMs < 100)
+                    {
+                        props.fadeInMs = 100;
+                        SetEventProperties(&props);
+                    }
+                }
+            }
             GetLengthMs(&lengthMs, false);
             ParseEventParameters();
             {
@@ -2220,22 +2190,9 @@ static const unsigned int projectNameColumn = 0xb49ca166;
 
 static const unsigned int precacheColumn = 0x0c64ddba;
 
-typedef ECBase::ECDynArray<ProjectPair> ProjectList;
-
 static inline const ECBase::ECString &PathCopySource(const ECBase::ECString &name)
 {
     return name;
-}
-
-static __forceinline bool HasProject(ProjectList &projects, const ECBase::ECString &name)
-{
-    for (unsigned i = 0; i < projects.InlineSize(); ++i)
-    {
-        _ReadWriteBarrier();
-        if (projects[i].first == name)
-            return true;
-    }
-    return false;
 }
 
 // FUNCTION: 0x005BB040
@@ -2293,7 +2250,16 @@ bool SoundManager::SyncProjects()
     {
         if (!table->GetStringByRowIndex(row, projectNameColumn, &name) || name.empty())
             continue;
-        if (HasProject(tableProjects, name))
+        bool loaded = false;
+        for (unsigned i = 0; i < tableProjects.InlineSize(); ++i)
+        {
+            if (tableProjects[i].first == name)
+            {
+                loaded = true;
+                break;
+            }
+        }
+        if (loaded)
             continue;
 
         unsigned char precache = 0;
