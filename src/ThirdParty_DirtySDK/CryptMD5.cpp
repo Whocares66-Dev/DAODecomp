@@ -136,7 +136,7 @@ void CryptMD5Init(CryptMD5 *context)
 // FUNCTION: 0x00450E70
 void CryptMD5Update(CryptMD5 *ctx, const void *input, int length)
 {
-    const unsigned char *data = (const unsigned char *)input;
+    const unsigned char *data = static_cast<const unsigned char *>(input);
     if (length < 0)
     {
         for (length = 0; data[length] != 0; ++length)
@@ -150,13 +150,13 @@ void CryptMD5Update(CryptMD5 *ctx, const void *input, int length)
         int needed = 0x40 - offset;
         if (length < needed)
         {
-            memcpy(((unsigned char *)ctx->buffer) + offset, data, length);
+            memcpy(ctx->buffer + offset, data, length);
             return;
         }
-        memcpy(((unsigned char *)ctx->buffer) + offset, data, needed);
+        memcpy(ctx->buffer + offset, data, needed);
         data += needed;
         length -= needed;
-        CryptMD5ProcessBlock(ctx, ((unsigned char *)ctx->buffer));
+        CryptMD5ProcessBlock(ctx, ctx->buffer);
     }
     while (length >= 0x40)
     {
@@ -166,7 +166,7 @@ void CryptMD5Update(CryptMD5 *ctx, const void *input, int length)
     }
     if (length > 0)
     {
-        memcpy(((unsigned char *)ctx->buffer), data, length);
+        memcpy(ctx->buffer, data, length);
     }
 }
 
@@ -174,38 +174,37 @@ void CryptMD5Update(CryptMD5 *ctx, const void *input, int length)
 void CryptMD5Final(CryptMD5 *ctx, void *output, int length)
 {
     unsigned int val = 0;
-    unsigned char *__restrict out = (unsigned char *)output;
+    unsigned char *__restrict out = static_cast<unsigned char *>(output);
     int n = ctx->count & 63;
-    ((unsigned char *)ctx->buffer)[n++] = 0x80;
+    ctx->buffer[n++] = 0x80;
     if (n > 56)
     {
-        ((unsigned char *)ctx->buffer)[n] = 0;
-        ((unsigned char *)ctx->buffer)[n + 1] = 0;
-        ((unsigned char *)ctx->buffer)[n + 2] = 0;
-        ((unsigned char *)ctx->buffer)[n + 3] = 0;
-        ((unsigned char *)ctx->buffer)[n + 4] = 0;
-        ((unsigned char *)ctx->buffer)[n + 5] = 0;
-        ((unsigned char *)ctx->buffer)[n + 6] = 0;
-        ((unsigned char *)ctx->buffer)[n + 7] = 0;
-        CryptMD5ProcessBlock(ctx, ((unsigned char *)ctx->buffer));
+        ctx->buffer[n] = 0;
+        ctx->buffer[n + 1] = 0;
+        ctx->buffer[n + 2] = 0;
+        ctx->buffer[n + 3] = 0;
+        ctx->buffer[n + 4] = 0;
+        ctx->buffer[n + 5] = 0;
+        ctx->buffer[n + 6] = 0;
+        ctx->buffer[n + 7] = 0;
+        CryptMD5ProcessBlock(ctx, ctx->buffer);
         n = 0;
     }
-    ((unsigned char *)ctx->buffer)[n] = 0;
-    ((unsigned char *)ctx->buffer)[n + 1] = 0;
-    ((unsigned char *)ctx->buffer)[n + 2] = 0;
+    ctx->buffer[n] = 0;
+    ctx->buffer[n + 1] = 0;
+    ctx->buffer[n + 2] = 0;
     unsigned int i = (n + 3) >> 2;
-    unsigned int *p = (unsigned int *)((unsigned char *)ctx->buffer) + i;
     do
     {
-        *p++ = 0;
+        memset(ctx->buffer + 4 * i, 0, 4);
         ++i;
     } while (i < 16);
-    ((unsigned char *)ctx->buffer)[56] = (unsigned char)(ctx->count << 3);
-    ((unsigned char *)ctx->buffer)[57] = (unsigned char)(ctx->count >> 5);
-    ((unsigned char *)ctx->buffer)[58] = (unsigned char)(ctx->count >> 13);
-    ((unsigned char *)ctx->buffer)[59] = (unsigned char)(ctx->count >> 21);
-    ((unsigned char *)ctx->buffer)[60] = (unsigned char)(ctx->count >> 29);
-    CryptMD5ProcessBlock(ctx, ((unsigned char *)ctx->buffer));
+    ctx->buffer[56] = (unsigned char)(ctx->count << 3);
+    ctx->buffer[57] = (unsigned char)(ctx->count >> 5);
+    ctx->buffer[58] = (unsigned char)(ctx->count >> 13);
+    ctx->buffer[59] = (unsigned char)(ctx->count >> 21);
+    ctx->buffer[60] = (unsigned char)(ctx->count >> 29);
+    CryptMD5ProcessBlock(ctx, ctx->buffer);
     for (int j = 0; j < 16; ++j)
     {
         if ((j & 3) == 0)

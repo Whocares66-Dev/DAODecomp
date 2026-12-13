@@ -11,16 +11,17 @@ struct CryptArc4
 };
 struct CryptSha1
 {
-    unsigned int count;
-    unsigned int partial;
-    unsigned int state[5];
-    unsigned int buffer[16];
+    unsigned int count;       // +0x00
+    unsigned int partial;     // +0x04
+    unsigned int state[5];    // +0x08
+    unsigned char buffer[64]; // +0x1C
 };
 struct CryptMD5
 {
-    unsigned int buffer[0x48 / sizeof(unsigned int)];
-    unsigned int count;
-    unsigned int state[4];
+    // Finalization can clear up to eight bytes past the 64-byte block.
+    unsigned char buffer[72]; // +0x00
+    unsigned int count;       // +0x48
+    unsigned int state[4];    // +0x4C
 };
 struct CryptRSA
 {

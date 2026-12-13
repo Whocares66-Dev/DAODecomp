@@ -30,7 +30,7 @@ static void CryptSha1ProcessBlock(CryptSha1 *ctx, const unsigned char *data)
     for (i = 0; i != 16; ++i)
     {
         w[i] = ((unsigned int)data[i * 4 + 0] << 24) | ((unsigned int)data[i * 4 + 1] << 16) |
-               ((unsigned int)data[i * 4 + 2] << 8) | (unsigned int)data[i * 4 + 3];
+               ((unsigned int)data[i * 4 + 2] << 8) | data[i * 4 + 3];
     }
     for (i = 16; i != 80; ++i)
     {
@@ -104,12 +104,12 @@ void CryptSha1Update(CryptSha1 *ctx, const void *input, unsigned int length)
     {
         unsigned int space = 64 - ctx->partial;
         unsigned int take = (space > length) ? length : space;
-        memcpy(((unsigned char *)ctx->buffer) + ctx->partial, input, take);
-        input = (const unsigned char *)input + take;
+        memcpy(ctx->buffer + ctx->partial, input, take);
+        input = static_cast<const unsigned char *>(input) + take;
         length -= take;
         if (take == space)
         {
-            CryptSha1ProcessBlock(ctx, ((unsigned char *)ctx->buffer));
+            CryptSha1ProcessBlock(ctx, ctx->buffer);
             ctx->count += 64;
             ctx->partial = 0;
         }
@@ -120,14 +120,15 @@ void CryptSha1Update(CryptSha1 *ctx, const void *input, unsigned int length)
     }
     while (length >= 64)
     {
-        CryptSha1ProcessBlock(ctx, (const unsigned char *)input);
+        const unsigned char *block = static_cast<const unsigned char *>(input);
+        CryptSha1ProcessBlock(ctx, block);
         ctx->count += 64;
         length -= 64;
-        input = (const unsigned char *)input + 64;
+        input = block + 64;
     }
     if (length != 0)
     {
-        memcpy(((unsigned char *)ctx->buffer) + ctx->partial, input, length);
+        memcpy(ctx->buffer + ctx->partial, input, length);
         ctx->partial += length;
     }
 }
@@ -139,30 +140,29 @@ void CryptSha1Final(CryptSha1 *ctx, void *out, int length)
     unsigned char pad = 0x80;
     if (sizeof(ctx->buffer) - ctx->partial < 9)
     {
-        ((unsigned char *)ctx->buffer)[ctx->partial] = pad;
-        const unsigned int bufferSize = sizeof(ctx->buffer);
-        for (unsigned int pos = ctx->partial + 1; pos < bufferSize; ++pos)
+        ctx->buffer[ctx->partial] = pad;
+        for (unsigned int pos = ctx->partial + 1; pos < sizeof(ctx->buffer); ++pos)
         {
-            ((unsigned char *)ctx->buffer)[pos] = 0;
+            ctx->buffer[pos] = 0;
         }
-        CryptSha1ProcessBlock(ctx, ((unsigned char *)ctx->buffer));
+        CryptSha1ProcessBlock(ctx, ctx->buffer);
         pad = 0;
         ctx->partial = 0;
     }
-    ((unsigned char *)ctx->buffer)[ctx->partial] = pad;
+    ctx->buffer[ctx->partial] = pad;
     for (unsigned int pos = ctx->partial + 1; pos < 56; ++pos)
     {
-        ((unsigned char *)ctx->buffer)[pos] = 0;
+        ctx->buffer[pos] = 0;
     }
-    ((unsigned char *)ctx->buffer)[56] = 0;
-    ((unsigned char *)ctx->buffer)[57] = 0;
-    ((unsigned char *)ctx->buffer)[58] = 0;
-    ((unsigned char *)ctx->buffer)[59] = (unsigned char)(ctx->count >> 29);
-    ((unsigned char *)ctx->buffer)[60] = (unsigned char)(ctx->count >> 21);
-    ((unsigned char *)ctx->buffer)[61] = (unsigned char)(ctx->count >> 13);
-    ((unsigned char *)ctx->buffer)[62] = (unsigned char)(ctx->count >> 5);
-    ((unsigned char *)ctx->buffer)[63] = (unsigned char)(ctx->count << 3);
-    CryptSha1ProcessBlock(ctx, ((unsigned char *)ctx->buffer));
+    ctx->buffer[56] = 0;
+    ctx->buffer[57] = 0;
+    ctx->buffer[58] = 0;
+    ctx->buffer[59] = (unsigned char)(ctx->count >> 29);
+    ctx->buffer[60] = (unsigned char)(ctx->count >> 21);
+    ctx->buffer[61] = (unsigned char)(ctx->count >> 13);
+    ctx->buffer[62] = (unsigned char)(ctx->count >> 5);
+    ctx->buffer[63] = (unsigned char)(ctx->count << 3);
+    CryptSha1ProcessBlock(ctx, ctx->buffer);
     CryptSha1ToBytes(ctx, static_cast<unsigned char *>(out), length);
 }
 } // namespace DirtySDK
