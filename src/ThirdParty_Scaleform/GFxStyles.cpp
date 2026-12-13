@@ -53,11 +53,10 @@ GFxGradientData::~GFxGradientData()
 // FUNCTION: 0x009CE260
 size_t GFxGradientData::GetHashCode() const
 {
-    UInt iVar;
-    size_t hashCodeVar = Type;
-    for (iVar = 0; iVar < RecordCount; iVar++)
-        hashCodeVar ^= (*this)[iVar].GetHashCode();
-    return hashCodeVar;
+    size_t hashCode = Type;
+    for (UInt i = 0; i < RecordCount; ++i)
+        hashCode ^= (*this)[i].GetHashCode();
+    return hashCode;
 }
 
 // FUNCTION: 0x009CE290
@@ -120,74 +119,73 @@ void GFocalRadialGradient::updateValues()
 // FUNCTION: 0x009CE450
 UByte GFxGradientRamp::applyGamma(UInt16 vArg, Float gammaArg)
 {
-    return (UByte)floor(pow(vArg / 65535.0f, gammaArg) * 255.0f + 0.5f);
+    return static_cast<UByte>(floor(pow(vArg / 65535.0f, gammaArg) * 255.0f + 0.5f));
 }
 
-// FUNCTION: 0x009CE4D0
-UInt GFxGradientData::ComputeRadialGradientImageSize(GFxGradientParams *paramsArg) const
+#ifdef GFX_ADAPTIVE_GRADIENT_SIZE
+static inline void UpdateMaxGradientSlope(Float &maximum, UByte from, UByte to, Float distance)
 {
-    UInt radialGradientImageSizeVar = 0;
+    const Float slope = abs(from - to) / distance;
+    if (slope > maximum)
+        maximum = slope;
+}
+#endif
 
-    if (paramsArg && !paramsArg->IsAdaptive())
+// FUNCTION: 0x009CE4D0
+UInt GFxGradientData::ComputeRadialGradientImageSize(GFxGradientParams *params) const
+{
+    UInt imageSize = 0;
+
+    if (params && !params->IsAdaptive())
     {
-        radialGradientImageSizeVar =
-            paramsArg->GetRadialImageSize() ? paramsArg->GetRadialImageSize() : GFX_GRADIENT_SIZE_DEFAULT;
+        imageSize = params->GetRadialImageSize() ? params->GetRadialImageSize() : GFX_GRADIENT_SIZE_DEFAULT;
     }
 
 #ifdef GFX_ADAPTIVE_GRADIENT_SIZE
-    if (radialGradientImageSizeVar == 0)
+    if (imageSize == 0)
     {
-        UInt iVar;
-        Float maxSlopeVar = 0;
-        for (iVar = 1; iVar < GetRecordCount(); ++iVar)
+        Float maxSlope = 0;
+        for (UInt i = 1; i < GetRecordCount(); ++i)
         {
-            Float slopeVar;
-            const GFxGradientRecord &g1Var = (*this)[iVar - 1];
-            const GFxGradientRecord &g2Var = (*this)[iVar];
-            Float dxVar = (Float)g2Var.Ratio - (Float)g1Var.Ratio;
-            if (dxVar > 0)
+            const GFxGradientRecord &left = (*this)[i - 1];
+            const GFxGradientRecord &right = (*this)[i];
+            const Float distance = static_cast<Float>(right.Ratio) - left.Ratio;
+            if (distance > 0)
             {
-                slopeVar = abs((int)g1Var.Color.GetRed() - (int)g2Var.Color.GetRed()) / dxVar;
-                if (slopeVar > maxSlopeVar)
-                    maxSlopeVar = slopeVar;
-                slopeVar = abs((int)g1Var.Color.GetGreen() - (int)g2Var.Color.GetGreen()) / dxVar;
-                if (slopeVar > maxSlopeVar)
-                    maxSlopeVar = slopeVar;
-                slopeVar = abs((int)g1Var.Color.GetBlue() - (int)g2Var.Color.GetBlue()) / dxVar;
-                if (slopeVar > maxSlopeVar)
-                    maxSlopeVar = slopeVar;
-                slopeVar = abs((int)g1Var.Color.GetAlpha() - (int)g2Var.Color.GetAlpha()) / dxVar;
-                if (slopeVar > maxSlopeVar)
-                    maxSlopeVar = slopeVar;
+                UpdateMaxGradientSlope(maxSlope, left.Color.GetRed(), right.Color.GetRed(), distance);
+                UpdateMaxGradientSlope(maxSlope, left.Color.GetGreen(), right.Color.GetGreen(), distance);
+                UpdateMaxGradientSlope(maxSlope, left.Color.GetBlue(), right.Color.GetBlue(), distance);
+                UpdateMaxGradientSlope(maxSlope, left.Color.GetAlpha(), right.Color.GetAlpha(), distance);
             }
         }
 
-        if (maxSlopeVar == 0)
+        if (maxSlope == 0)
             return GFX_GRADIENT_SIZE_DEFAULT;
 
         if (LinearRGB)
-            maxSlopeVar *= 1.5f;
+            maxSlope *= 1.5f;
 
         if (Type == GFxFill_FocalPointGradient)
         {
-            Float rVar = fabsf(FocalRatio);
-            if (rVar > 0.5f)
-                maxSlopeVar /= 1.01f - rVar;
+            const Float focus = fabsf(FocalRatio);
+            if (focus > 0.5f)
+                maxSlope /= 1.01f - focus;
         }
 
-        if (maxSlopeVar < 0)
-            maxSlopeVar = 0;
+        if (maxSlope < 0)
+            maxSlope = 0;
 
-        maxSlopeVar = sqrtf((maxSlopeVar + 0.18f) * 5);
-        UInt idxVar = (UInt)maxSlopeVar;
-        if (idxVar >= sizeof(GFxGradientData_RadialGradientSizeTable) / sizeof(UInt))
-            idxVar = sizeof(GFxGradientData_RadialGradientSizeTable) / sizeof(UInt) - 1;
-        return GFxGradientData_RadialGradientSizeTable[idxVar];
+        maxSlope = sqrtf((maxSlope + 0.18f) * 5);
+        UInt index = static_cast<UInt>(maxSlope);
+        const UInt count =
+            sizeof(GFxGradientData_RadialGradientSizeTable) / sizeof(GFxGradientData_RadialGradientSizeTable[0]);
+        if (index >= count)
+            index = count - 1;
+        return GFxGradientData_RadialGradientSizeTable[index];
     }
-    else
-        return radialGradientImageSizeVar;
+    return imageSize;
 #else
-    return radialGradientImageSizeVar ? radialGradientImageSizeVar : GFX_GRADIENT_SIZE_DEFAULT;
+    return imageSize ? imageSize : GFX_GRADIENT_SIZE_DEFAULT;
 #endif
 }
 
@@ -205,7 +203,7 @@ void GFxFillStyle::SetFillType(GFxFillType typeArg)
         pGradientData->Release();
 
     GASSERT(typeArg <= 255);
-    Type = (UByte)typeArg;
+    Type = static_cast<UByte>(typeArg);
 }
 
 // FUNCTION: 0x009CEBD0
@@ -251,9 +249,8 @@ bool GFxGradientData::operator==(const GFxGradientData &otherArg) const
         (LinearRGB != otherArg.LinearRGB))
         return false;
 
-    UInt iVar;
-    for (iVar = 0; iVar < RecordCount; iVar++)
-        if ((*this)[iVar] != otherArg[iVar])
+    for (UInt i = 0; i < RecordCount; ++i)
+        if ((*this)[i] != otherArg[i])
             return false;
     return true;
 }
@@ -364,7 +361,7 @@ void GFxLineStyle::Apply(GRenderer *prenderer) const
 GFxGradientData::GFxGradientData(GFxFillType type, UInt16 recordCount, bool linearRgb)
 {
     SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
-    Type = (UByte)type;
+    Type = static_cast<UByte>(type);
     pRecords = 0;
     RecordCount = 0;
     SetRecordCount(recordCount);
@@ -373,14 +370,13 @@ GFxGradientData::GFxGradientData(GFxFillType type, UInt16 recordCount, bool line
 }
 
 // FUNCTION: 0x009CF030
-GColor GFxGradientRamp::blendColors(const ColorType &c1Arg, const ColorType &c2Arg, int ratioArg, int maxRatioArg,
-                                    Float gammaArg)
+GColor GFxGradientRamp::blendColors(const ColorType &from, const ColorType &to, int ratio, int maxRatio, Float gamma)
 {
-    int alphaDivVar = (maxRatioArg << 8) | maxRatioArg;
-    return GColor(applyGamma(UInt16(c1Arg.r + int(c2Arg.r - c1Arg.r) * ratioArg / maxRatioArg), gammaArg),
-                  applyGamma(UInt16(c1Arg.g + int(c2Arg.g - c1Arg.g) * ratioArg / maxRatioArg), gammaArg),
-                  applyGamma(UInt16(c1Arg.b + int(c2Arg.b - c1Arg.b) * ratioArg / maxRatioArg), gammaArg),
-                  UByte(c1Arg.a + int(c2Arg.a - c1Arg.a) * ratioArg / alphaDivVar));
+    const int alphaScale = (maxRatio << 8) | maxRatio;
+    return GColor(applyGamma(UInt16(from.r + (to.r - from.r) * ratio / maxRatio), gamma),
+                  applyGamma(UInt16(from.g + (to.g - from.g) * ratio / maxRatio), gamma),
+                  applyGamma(UInt16(from.b + (to.b - from.b) * ratio / maxRatio), gamma),
+                  UByte(from.a + (to.a - from.a) * ratio / alphaScale));
 }
 
 // FUNCTION: 0x009CF0F0
@@ -412,7 +408,7 @@ void GFxGradientRamp::Init(const GFxGradientRecord *colorStopsArg, unsigned numC
         {
             for (iVar = 0; iVar < RampSize; iVar++)
             {
-                gammaDirVar[iVar] = (UInt16)floor(pow(iVar / 255.0f, gammaArg) * 65535.0f + 0.5f);
+                gammaDirVar[iVar] = static_cast<UInt16>(floor(pow(iVar / 255.0f, gammaArg) * 65535.0f + 0.5f));
             }
             gammaInvVar = 1 / gammaArg;
         }
@@ -509,7 +505,7 @@ void GFxFillStyle::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg)
 
         GASSERT(numGradientsVar >= 1 && numGradientsVar <= 15);
 
-        pGradientData = new GFxGradientData((GFxFillType)Type, numGradientsVar, IsLinearRGB());
+        pGradientData = new GFxGradientData(static_cast<GFxFillType>(Type), numGradientsVar, IsLinearRGB());
         if (!pGradientData || pGradientData->GetRecordCount() != numGradientsVar)
         {
             if (pGradientData)
@@ -572,7 +568,7 @@ void GFxFillStyle::SetLerp(const GFxFillStyle &aArg, const GFxFillStyle &bArg, F
 {
     GASSERT(tArg >= 0 && tArg <= 1);
 
-    Type = (UByte)aArg.GetType();
+    Type = aArg.Type;
     GASSERT(Type == bArg.GetType());
 
     if (Type == GFxFill_Solid)
@@ -594,7 +590,8 @@ void GFxFillStyle::SetLerp(const GFxFillStyle &aArg, const GFxFillStyle &bArg, F
         {
             for (UInt jVar = 0; jVar < pGradientData->GetRecordCount(); jVar++)
             {
-                (*pGradientData)[jVar].Ratio = (UByte)gfrnd(gflerp(agdVar[jVar].Ratio, bgdVar[jVar].Ratio, tArg));
+                (*pGradientData)[jVar].Ratio =
+                    static_cast<UByte>(gfrnd(gflerp(agdVar[jVar].Ratio, bgdVar[jVar].Ratio, tArg)));
                 (*pGradientData)[jVar].Color = GColor::Blend(agdVar[jVar].Color, bgdVar[jVar].Color, tArg);
             }
         }
@@ -655,7 +652,7 @@ void GFxLineStyle::Read(GFxLoadProcess *load, GFxTagType tagType)
         flags = load->ReadU16();
         StyleFlags = flags;
         if (flags & LineJoin_Miter)
-            MiterSize = static_cast<Float>(load->ReadU16()) / 256.0f;
+            MiterSize = load->ReadU16() / 256.0f;
     }
 
     if (flags & LineFlag_ComplexFill)
@@ -726,8 +723,8 @@ GImage *GFxGradientData::CreateGradientImage(GFxGradientParams *paramsArg) const
                 {
                     yVar = jVar - centerVar + 0.5f;
                     xVar = iVar - centerVar + 0.5f;
-                    ratioVar = (int)floorf(
-                        (float)sqrt(xVar * xVar + yVar * yVar) * GFxGradientRamp::RampSize / radiusVar + 0.5f);
+                    ratioVar = static_cast<int>(
+                        floorf(sqrtf(xVar * xVar + yVar * yVar) * GFxGradientRamp::RampSize / radiusVar + 0.5f));
                     if (ratioVar > GFxGradientRamp::RampSize - 1)
                     {
                         ratioVar = GFxGradientRamp::RampSize - 1;
@@ -768,7 +765,8 @@ GImage *GFxGradientData::CreateGradientImage(GFxGradientParams *paramsArg) const
                 {
                     yVar = jVar - centerVar + 0.5f;
                     xVar = iVar - centerVar + 0.5f;
-                    ratioVar = (int)floorf(grVar.Calculate(xVar, yVar) * GFxGradientRamp::RampSize / radiusVar + 0.5f);
+                    ratioVar = static_cast<int>(
+                        floorf(grVar.Calculate(xVar, yVar) * GFxGradientRamp::RampSize / radiusVar + 0.5f));
                     if (ratioVar > GFxGradientRamp::RampSize - 1)
                     {
                         ratioVar = GFxGradientRamp::RampSize - 1;
@@ -818,35 +816,35 @@ void GFxGradientImageResourceKey::Release(GFxResourceKey::KeyHandle hdata)
 }
 
 // FUNCTION: 0x009D0190
-GFxImageResource *GFxGradientData::CreateImageResource(GFxResourceWeakLib *libArg, GFxGradientParams *paramsArg,
-                                                       GFxImageCreator *imageCreatorArg, GFxRenderConfig *rconfigArg,
-                                                       GFxLog *logArg, bool threadedLoadingArg)
+GFxImageResource *GFxGradientData::CreateImageResource(GFxResourceWeakLib *lib, GFxGradientParams *params,
+                                                       GFxImageCreator *imageCreator, GFxRenderConfig *renderConfig,
+                                                       GFxLog *log, bool threadedLoading)
 {
-    GFxResourceKey gradientKeyVar = CreateGradientKey();
-    GFxImageResource *resVar = 0;
-    GFxResourceLib::BindHandle bhVar;
-    if (libArg->BindResourceKey(&bhVar, gradientKeyVar) == GFxResourceLib::RS_NeedsResolve)
+    GFxResourceKey gradientKey = CreateGradientKey();
+    GFxImageResource *resource = 0;
+    GFxResourceLib::BindHandle binding;
+    if (lib->BindResourceKey(&binding, gradientKey) == GFxResourceLib::RS_NeedsResolve)
     {
-        GPtr<GImage> imageVar = *CreateGradientImage(paramsArg);
-        if (imageVar)
+        GPtr<GImage> image(CreateGradientImage(params), GPtr<GImage>::Adopt);
+        if (image)
         {
-            GFxImageCreateInfo icreateInfoVar(imageVar, GFxResource::Use_Gradient, rconfigArg, logArg);
-            icreateInfoVar.ThreadedLoading = threadedLoadingArg;
-            GPtr<GImageInfoBase> imageInfoVar;
-            if (imageCreatorArg)
-                imageInfoVar = *imageCreatorArg->CreateImage(icreateInfoVar);
-            resVar = new GFxImageResource(imageInfoVar, gradientKeyVar, GFxResource::Use_Gradient);
-            if (resVar)
-                bhVar.ResolveResource(resVar);
+            GFxImageCreateInfo createInfo(image, GFxResource::Use_Gradient, renderConfig, log);
+            createInfo.ThreadedLoading = threadedLoading;
+            GPtr<GImageInfoBase> imageInfo;
+            if (imageCreator)
+                imageInfo.GetRawRef() = imageCreator->CreateImage(createInfo);
+            resource = new GFxImageResource(imageInfo, gradientKey, GFxResource::Use_Gradient);
+            if (resource)
+                binding.ResolveResource(resource);
         }
-        if (!resVar)
-            bhVar.CancelResolve("Failed to create gradient");
+        if (!resource)
+            binding.CancelResolve("Failed to create gradient");
     }
     else
     {
-        resVar = static_cast<GFxImageResource *>(bhVar.WaitForResolve());
+        resource = static_cast<GFxImageResource *>(binding.WaitForResolve());
     }
-    return resVar;
+    return resource;
 }
 
 // FUNCTION: 0x009D02F0
@@ -857,7 +855,9 @@ bool GFxGradientImageResourceCreator::CreateResource(DataHandle hdata, GFxResour
     GFxImageResource *result = gradient->CreateImageResource(
         loadContext->GetLib(), loadContext->pBindStates->pGradientParams, loadContext->pBindStates->pImageCreator,
         loadContext->GetRenderConfig(), loadContext->GetLog(), loadContext->IsThreadedLoading());
-    bindData->pResource = *result;
+    // Replace the old binding with the owned result, which may be null.
+    bindData->pResource.Clear();
+    bindData->pResource.GetRawRef() = result;
     return result != 0;
 }
 
@@ -915,7 +915,7 @@ bool GFxFillStyle::GetFillTexture(GRenderer::FillTexture *ftextureArg, const GFx
                 else
                 {
                     UInt radialGradientImageSizeVar = imageInfoVar->GetWidth();
-                    Float halfSizeVar = Float(radialGradientImageSizeVar) / 2;
+                    Float halfSizeVar = radialGradientImageSizeVar / 2.0f;
 
                     ftextureArg->TextureMatrix.AppendScaling(1.0f / (32768 / (radialGradientImageSizeVar - 2)));
                     ftextureArg->TextureMatrix.AppendTranslation(halfSizeVar, halfSizeVar);
