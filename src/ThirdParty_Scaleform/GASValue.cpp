@@ -35,46 +35,41 @@ static bool StringToNumber(GASNumber *result, const char *text)
 
     if (*text == '0' && tolower(text[1]) == 'x')
     {
-        *result = (GASNumber)(SInt32)strtoul(text, &tail, 0);
+        *result = (SInt32)strtoul(text, &tail, 0);
+    }
+    else if (strcspn(text, ".Ee") != length)
+    {
+        *result = strtod(text, &tail);
     }
     else
     {
-        if (strcspn(text, ".Ee") != length)
+        size_t digitCount = length;
+        const char *digits = text;
+        int sign = 1;
+
+        if (*text == '-')
         {
-            *result = (GASNumber)strtod(text, &tail);
+            digits = text + 1;
+            sign = -1;
+            --digitCount;
+        }
+        else if (*text == '+')
+        {
+            digits = text + 1;
+            --digitCount;
+        }
+
+        if (*digits == '0' && strspn(digits, "01234567") == digitCount)
+        {
+            *result = (SInt32)(strtoul(digits, &tail, 8) * sign);
         }
         else
         {
-            size_t digitCount = length;
-            const char *digits = text;
-            int sign = 1;
-
-            if (*text == '-')
-            {
-                digits = text + 1;
-                sign = -1;
-                --digitCount;
-            }
-            else if (*text == '+')
-            {
-                digits = text + 1;
-                --digitCount;
-            }
-
-            if (*digits == '0' && strspn(digits, "01234567") == digitCount)
-            {
-                *result = (GASNumber)(SInt32)(strtoul(digits, &tail, 8) * sign);
-            }
-            else
-            {
-                *result = (GASNumber)(strtod(digits, &tail) * sign);
-            }
+            *result = strtod(digits, &tail) * sign;
         }
     }
     if (tail == text || *tail != 0)
-    {
         return false;
-    }
     return true;
 }
 
@@ -712,7 +707,7 @@ GASNumber GASValue::ToNumber(GASEnvironment *environment) const
     }
     else if (T.Type == INTEGER)
     {
-        return (GASNumber)NV.Int32Value;
+        return NV.Int32Value;
     }
     else if (T.Type == STRING)
     {
@@ -733,7 +728,7 @@ GASNumber GASValue::ToNumber(GASEnvironment *environment) const
     }
     else if (T.Type == BOOLEAN)
     {
-        return V.BooleanValue ? (GASNumber)1 : (GASNumber)0;
+        return V.BooleanValue ? 1.0 : 0.0;
     }
     else if (T.Type == CHARACTER)
     {
@@ -767,7 +762,7 @@ GASNumber GASValue::ToNumber(GASEnvironment *environment) const
             const char *text = object->GetTextValue(environment);
             if (text)
             {
-                return (GASNumber)atof(text);
+                return atof(text);
             }
         }
         return GFX_ASNUMBER_ZERO;
@@ -1066,9 +1061,9 @@ bool GASValue::IsEqual(GASEnvironment *envArg, const GASValue &vArg) const
         if (vArg.T.Type == NUMBER)
         {
 
-            GASValue dvVar;
-            dvVar.SetNumber((GASNumber)NV.Int32Value);
-            return dvVar.IsEqual(envArg, vArg);
+            GASValue number;
+            number.SetNumber(NV.Int32Value);
+            return number.IsEqual(envArg, vArg);
         }
         SInt32 pvVar;
         if (vArg.T.Type == BOOLEAN)
