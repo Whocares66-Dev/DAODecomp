@@ -228,16 +228,8 @@ float __stdcall Math::InverseLerp(float value, float from, float to)
     return (value - from) / (to - from);
 }
 
-// From src/GUI/0x0063BFA0_GUI_GUIFloatyLayer_CalcDistanceScale.cpp
-// FUNCTION: 0x0063BFA0
-float FloatyLayer::CalcDistanceScale(float distance)
+static inline void ClampFraction(float &d)
 {
-    // Writable .data statics (0x00C00B18..0x00C00B24), referenced only by this function.
-    static float s_scaleNear = 1.0f;      // 0x00C00B18
-    static float s_depthNear = 5.0f;      // 0x00C00B1C
-    static float s_scaleFar = 0.6666667f; // 0x00C00B20
-    static float s_depthFar = 30.0f;      // 0x00C00B24
-    float d = Math::InverseLerp(distance, s_depthNear, s_depthFar);
     if (d > 0.0f)
     {
         if (d < 1.0f)
@@ -253,6 +245,19 @@ float FloatyLayer::CalcDistanceScale(float distance)
     {
         d = 0.0f;
     }
+}
+
+// From src/GUI/0x0063BFA0_GUI_GUIFloatyLayer_CalcDistanceScale.cpp
+// FUNCTION: 0x0063BFA0
+float FloatyLayer::CalcDistanceScale(float distance)
+{
+    // Writable .data statics (0x00C00B18..0x00C00B24), referenced only by this function.
+    static float s_scaleNear = 1.0f;      // 0x00C00B18
+    static float s_depthNear = 5.0f;      // 0x00C00B1C
+    static float s_scaleFar = 0.6666667f; // 0x00C00B20
+    static float s_depthFar = 30.0f;      // 0x00C00B24
+    float d = Math::InverseLerp(distance, s_depthNear, s_depthFar);
+    ClampFraction(d);
     return Math::Lerp(d, s_scaleNear, s_scaleFar);
 }
 
@@ -267,21 +272,7 @@ float FloatyLayer::CalcNearScale(float distance)
     static float s_valueFar = 1.0f;  // 0x00C00B30
     static float s_depthFar = 7.0f;  // 0x00C00B34
     float d = Math::InverseLerp(distance, s_depthNear, s_depthFar);
-    if (d > 0.0f)
-    {
-        if (d < 1.0f)
-        {
-            _ReadWriteBarrier();
-        }
-        else
-        {
-            d = 1.0f;
-        }
-    }
-    else
-    {
-        d = 0.0f;
-    }
+    ClampFraction(d);
     return Math::Lerp(d, s_valueNear, s_valueFar);
 }
 
