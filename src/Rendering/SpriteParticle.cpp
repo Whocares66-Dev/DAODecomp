@@ -330,17 +330,18 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
 {
     struct OrientationVectors
     {
-        Vector3f axis, negativeAxis, axisDirection, rotatedAxis;
-        Math::Vector4f frameY, frameX;
-        Vector3f velocityNormal, originAxis, velocityAxis;
-        OrientationVectors()
-            : axis(Vector3f::Uninitialized), negativeAxis(Vector3f::Uninitialized),
-              axisDirection(Vector3f::Uninitialized), rotatedAxis(Vector3f::Uninitialized),
-              velocityNormal(Vector3f::Uninitialized), originAxis(Vector3f::Uninitialized),
-              velocityAxis(Vector3f::Uninitialized)
+        Vector3f axis;
+        Vector3 negativeAxis;
+        OrientationVectors() : axis(Vector3f::Uninitialized)
         {
         }
     } vectors;
+    Vector3f axisDirection(Vector3f::Uninitialized);
+    Vector3f rotatedAxis(Vector3f::Uninitialized);
+    Vector3f velocityNormal(Vector3f::Uninitialized);
+    Vector3f originAxis(Vector3f::Uninitialized);
+    Vector3f velocityAxis(Vector3f::Uninitialized);
+
     ParticleRandomSeedSpread = NextSpreadSeed(ParticleRandomSeedSpread);
     int sample = SpreadSample(ParticleRandomSeedSpread);
     float rollSample = sample * g_randomScale15 - 1.0;
@@ -357,12 +358,14 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
         break;
     }
     case 1: {
-        frame->GetXAxis(&vectors.frameX);
-        axisA = vectors.frameX.v;
-        frame->GetYAxis(&vectors.frameY);
-        axisB = vectors.frameY.v;
-        frame->GetZAxis(&vectors.axisDirection.xyz);
-        normal = vectors.axisDirection.simd;
+        Math::Vector4f frameY;
+        Math::Vector4f frameX;
+        frame->GetXAxis(&frameX);
+        axisA = frameX.v;
+        frame->GetYAxis(&frameY);
+        axisB = frameY.v;
+        frame->GetZAxis(&axisDirection.xyz);
+        normal = axisDirection.simd;
         break;
     }
     case 2: {
@@ -372,29 +375,29 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
         break;
     }
     case 3: {
-        Vector3::NormalizedPair(Negate(vectors.negativeAxis.xyz, velocity.simd),
-                                *Vector3::Cross(&vectors.velocityAxis.xyz, &Negate(vectors.axis.xyz, velocity.simd),
-                                                &context->cameraForward.xyz),
-                                axisA.m128_f32, axisB.m128_f32);
-        normal = LoadAlignedXYZ(Vector3::Cross(&vectors.velocityNormal.xyz, &axisAXYZ, &axisBXYZ));
+        Vector3::NormalizedPair(
+            Negate(vectors.negativeAxis, velocity.simd),
+            *Vector3::Cross(&velocityAxis.xyz, &Negate(vectors.axis.xyz, velocity.simd), &context->cameraForward.xyz),
+            axisA.m128_f32, axisB.m128_f32);
+        normal = LoadAlignedXYZ(Vector3::Cross(&velocityNormal.xyz, &axisAXYZ, &axisBXYZ));
         break;
     }
     case 4: {
         const __m128 origin = context->cameraPosition.simd;
-        vectors.axisDirection.simd = _mm_sub_ps(position.simd, origin);
-        const Vector3 &down = Negate(vectors.negativeAxis.xyz, Vector3f::UnitZ().simd);
+        axisDirection.simd = _mm_sub_ps(position.simd, origin);
+        const Vector3 &down = Negate(vectors.negativeAxis, Vector3f::UnitZ().simd);
         Vector3::NormalizedPair(Negate(vectors.axis.xyz, Vector3f::UnitZ().simd),
-                                *Vector3::Cross(&vectors.originAxis.xyz, &down, &vectors.axisDirection.xyz),
-                                axisA.m128_f32, axisB.m128_f32);
-        normal = LoadAlignedXYZ(Vector3::Cross(&vectors.rotatedAxis.xyz, &axisAXYZ, &axisBXYZ));
+                                *Vector3::Cross(&originAxis.xyz, &down, &axisDirection.xyz), axisA.m128_f32,
+                                axisB.m128_f32);
+        normal = LoadAlignedXYZ(Vector3::Cross(&rotatedAxis.xyz, &axisAXYZ, &axisBXYZ));
         break;
     }
     }
     if (roll != 0.0f)
     {
         _mm_store_ps(axisA.m128_f32,
-                     LoadAlignedXYZ(Vector3::RotateAboutAxis(&vectors.rotatedAxis.xyz, &axisAXYZ, &normalXYZ, roll)));
-        axisB = LoadAlignedXYZ(Vector3::RotateAboutAxis(&vectors.rotatedAxis.xyz, &axisBXYZ, &normalXYZ, roll));
+                     LoadAlignedXYZ(Vector3::RotateAboutAxis(&rotatedAxis.xyz, &axisAXYZ, &normalXYZ, roll)));
+        axisB = LoadAlignedXYZ(Vector3::RotateAboutAxis(&rotatedAxis.xyz, &axisBXYZ, &normalXYZ, roll));
     }
 }
 
