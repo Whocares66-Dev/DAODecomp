@@ -237,8 +237,8 @@ void __cdecl ProtoAriesUpdate(ProtoAriesRef *ref)
             {
                 return;
             }
-            if ((int)ProtoSSLConnect(ref->ssl, ref->secure != 0, ref->name, SocketNtohl(ref->addr),
-                                     SocketNtohs(ref->port)) < 0)
+            if (ProtoSSLConnect(ref->ssl, ref->secure != 0, ref->name, SocketNtohl(ref->addr), SocketNtohs(ref->port)) <
+                0)
             {
                 return;
             }

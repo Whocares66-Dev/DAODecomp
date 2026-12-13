@@ -217,7 +217,7 @@ static void ProtoSSLMixRandom(unsigned char *buf, int len, CryptArc4 *state)
 }
 
 // FUNCTION: 0x0044C2F0
-static unsigned int ProtoSSLReset(ProtoSSLRef *ref, int secure)
+static int ProtoSSLReset(ProtoSSLRef *ref, int secure)
 {
     if (ref->sock != 0)
     {
@@ -944,9 +944,9 @@ ProtoSSLRef *ProtoSSLAccept(ProtoSSLRef *listener, int secure, sockaddr_in *addr
 }
 
 // FUNCTION: 0x0044DC80
-unsigned int __cdecl ProtoSSLConnect(ProtoSSLRef *ref, int secure, const char *host, unsigned int address, int port)
+int __cdecl ProtoSSLConnect(ProtoSSLRef *ref, int secure, const char *host, unsigned int address, int port)
 {
-    unsigned int result = ProtoSSLReset(ref, secure);
+    int result = ProtoSSLReset(ref, secure);
     if (result != 0)
     {
         return result;
