@@ -192,9 +192,12 @@ static inline char *ImageData(Gff4::FileHeader *header)
 
 static inline const char *ResolveClipList(Gff4::StructReader &reader, const Gff4::Field *field)
 {
-    unsigned int offset;
-    if (field && (offset = Gff4::ReadListOffset(reader, field)) != ~0u)
-        return ImageData(reader.image) + offset;
+    if (field)
+    {
+        const unsigned int offset = Gff4::ReadListOffset(reader, field);
+        if (offset != ~0u)
+            return ImageData(reader.image) + offset;
+    }
     return 0;
 }
 
@@ -210,14 +213,11 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
     bool result = false;
     void *converted = 0;
     int convertedSize = 0;
-    Gff4::ImageView image;
-    Gff4::StructReader root;
-    Gff4::ImageView imageWords;
     Resources resource = Resources::Find(treeName, DAT_00AF046C);
     if (resource.resource)
     {
-        unsigned int size = resource.Size();
-        image = Gff4::ImageView(resource.Data(), size);
+        const unsigned int size = resource.Size();
+        Gff4::ImageView image(resource.Data(), size);
         if (!image.IsValid())
         {
             XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(resource.Data(), resource.Size());
@@ -227,7 +227,7 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
             if (result)
             {
                 builder.LinkParents();
-                bool written = builder.WriteGff(&converted, &convertedSize, 0x20204350) != 0;
+                const bool written = builder.WriteGff(&converted, &convertedSize, 0x20204350) != 0;
                 image.data = static_cast<Gff4::FileHeader *>(converted);
                 image.size = convertedSize;
                 const bool valid = written && image.IsValid();
@@ -243,18 +243,23 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
                 return false;
             }
         }
+
+        Gff4::StructReader root;
         image.GetRootStructReader(&root);
-        const char *strings = ImageData(root.GetQword_0x0(&imageWords)->data);
+        Gff4::ImageView rootImage;
+        const char *strings = ImageData(root.GetQword_0x0(&rootImage)->data);
+
         typedef Gff4::StructReader::ListPointer ListPointer;
         const char *list = ResolveClipList(root, FindField(root, Gff4::FieldId::AnimationTree));
         const AnimationTree::Node *treeNodes = ListPointer::EntriesAt<AnimationTree::Node>(list, 0);
-        unsigned int count = list ? ListPointer::ReadCount(list, 0) : 0;
+        const unsigned int count = list ? ListPointer::ReadCount(list, 0) : 0;
         for (unsigned int i = 0; i < count; ++i)
         {
-            if (treeNodes[i].clipOffset != -1)
+            const AnimationTree::Node &node = treeNodes[i];
+            if (node.clipOffset != -1)
             {
-                clipNames->push_back(ListPointer::EntriesAt<wchar_t>(strings, treeNodes[i].clipOffset));
-                nodeNames->push_back(ListPointer::EntriesAt<wchar_t>(strings, treeNodes[i].nameOffset));
+                clipNames->push_back(ListPointer::EntriesAt<wchar_t>(strings, node.clipOffset));
+                nodeNames->push_back(ListPointer::EntriesAt<wchar_t>(strings, node.nameOffset));
             }
         }
         result = true;
