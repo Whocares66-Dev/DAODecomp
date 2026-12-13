@@ -13,14 +13,6 @@ extern const float kLayoutPolicyEpsilon = 0.000001f; // 0x00AFFE44
 extern const float kLayoutPolicyZero = 0.0f;         // 0x00AFFE48
 extern const float kLayoutPolicyPi = 3.1415927f;     // 0x00AFFE4C
 
-static __forceinline CFixedPolicy *CreateFixedPolicy(int value)
-{
-    CFixedPolicy *policy = new CFixedPolicy;
-    if (policy)
-        policy->fixedState = value;
-    return policy;
-}
-
 // From src/World/0x005CB850_CFixedPolicy_Decide.cpp
 // FUNCTION: 0x005CB850
 void CFixedPolicy::Decide(EC::ChunkManager *layout, EC::ChunkViewer *viewer, IRoomLayout *chunk, int *outState)
@@ -71,13 +63,11 @@ void CCameraFixedPolicy::Decide(EC::ChunkManager *param1, EC::ChunkViewer *param
 // FUNCTION: 0x005CB950 ECBase::ECDynArray<CCameraFixedPolicy::Threshold>::ECDynArray
 template ECBase::ECDynArray<CCameraFixedPolicy::Threshold>::ECDynArray(unsigned int);
 
-#pragma inline_depth(0)
 // FUNCTION: 0x005CB9B0
 CCameraFixedPolicy::CCameraFixedPolicy() : ILayoutPolicy(2), thresholds(0)
 {
 }
 
-#pragma inline_depth()
 // From src/Camera/0x005CBA40_CCameraFixedPolicy_AddThreshold.cpp
 // FUNCTION: 0x005CBA40
 void CCameraFixedPolicy::AddThreshold(int value, float distance)
@@ -99,11 +89,13 @@ ILayoutPolicy *__cdecl ILayoutPolicy::Create(int kind, ...)
     switch (kind)
     {
     case 5:
-        result = CreateFixedPolicy(7);
+        result = new CFixedPolicy(7);
         break;
-    case 0:
-        result = CreateFixedPolicy(va_arg(ap, int));
+    case 0: {
+        const int value = va_arg(ap, int);
+        result = new CFixedPolicy(value);
         break;
+    }
     case 2: {
         int count = va_arg(ap, int);
         if (count)
