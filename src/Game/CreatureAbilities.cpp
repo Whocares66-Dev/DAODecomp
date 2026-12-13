@@ -310,8 +310,8 @@ bool CreatureAbilities::HasItemAbilitySource(int abilityId, ECBase::ECString *it
         SmartData::Attribute<unsigned int, ObjectIDMemberLookup> *source = &ai->sourceItem;
         if (source->Get() != 0xffffffff)
         {
-            int want = itemId;
-            if (want == -1 || source->Get() == static_cast<unsigned int>(want))
+            const unsigned int wanted = itemId;
+            if (wanted == 0xffffffff || source->Get() == wanted)
             {
                 return true;
             }
@@ -691,8 +691,8 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
                         if (elem.HasField(Gff4::FieldId::SavegameQuickslotNumber))
                         {
                             unsigned int fallback = 0;
-                            unsigned char savedSlot = elem.GetUInt8(Gff4::FieldId::SavegameQuickslotNumber, fallback);
-                            slot = static_cast<char>(savedSlot);
+                            const char savedSlot = elem.GetUInt8(Gff4::FieldId::SavegameQuickslotNumber, fallback);
+                            slot = savedSlot;
                         }
                         bar->entries.insert(std::pair<const int, QuickslotEntry *>(slot, entry));
                         quickslotsDirty = true;
@@ -805,7 +805,7 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
         memcpy(&requiresCombatTraining, &guiFlag, sizeof(requiresCombatTraining));
         result->requiresCombatTraining.Set(requiresCombatTraining);
         result->useType.Set(useType);
-        if (static_cast<unsigned int>(useType) - 1 > 3)
+        if (useType - 1u > 3u)
             result->useType.Set(1);
         result->name.Set(label);
         result->nameStrRef.Set(nameStrRef);
