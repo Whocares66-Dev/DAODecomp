@@ -294,6 +294,14 @@ Physics::PhysicsActor *Physics::PhysicsScene::CreateActor(RigidBodyPrototype *pr
     return actor;
 }
 
+static inline void SetQueryMask(NxGroupsMask &filter, unsigned mask)
+{
+    filter.bits0 = mask;
+    filter.bits1 = 0;
+    filter.bits2 = 0;
+    filter.bits3 = 0;
+}
+
 // FUNCTION: 0x00821120
 bool Physics::PhysicsScene::RaycastAnySegment(const Math::Vector4f *origin, const Math::Vector4f *end,
                                               unsigned int hitMask, bool flag)
@@ -312,10 +320,7 @@ bool Physics::PhysicsScene::RaycastAnySegment(const Math::Vector4f *origin, cons
     Math::Vector4f unit;
     NxRay nxray(ToNxVec3(&origin->x), ToNxVec3(&::Vector3::DivideScalar(&unit, &d, s)->x));
     NxGroupsMask mask;
-    mask.bits0 = hitMask;
-    mask.bits1 = 0;
-    mask.bits2 = 0;
-    mask.bits3 = 0;
+    SetQueryMask(mask, hitMask);
     if (flag)
         return nxScene->raycastAnyBounds(nxray, NX_ALL_SHAPES, -1, s, &mask);
     return nxScene->raycastAnyShape(nxray, NX_ALL_SHAPES, -1, s, &mask, 0);
@@ -328,10 +333,7 @@ bool Physics::PhysicsScene::RaycastAnyRay(const float *origin, const float *dir,
     lock.Lock(-1);
     NxRay ray(ToNxVec3(origin), ToNxVec3(dir));
     NxGroupsMask mask;
-    mask.bits0 = hitMask;
-    mask.bits1 = 0;
-    mask.bits2 = 0;
-    mask.bits3 = 0;
+    SetQueryMask(mask, hitMask);
     if (flag)
         return nxScene->raycastAnyBounds(ray, NX_ALL_SHAPES, 0xffffffff, NX_MAX_F32, &mask);
     return nxScene->raycastAnyShape(ray, NX_ALL_SHAPES, 0xffffffff, NX_MAX_F32, &mask, 0);
@@ -2139,6 +2141,11 @@ void Physics::PhysicsScene::Simulate()
     }
 }
 
+static inline NxCombineMode ToNxCombineMode(int &mode)
+{
+    return static_cast<NxCombineMode>(Physics::ToNxEnum(&mode));
+}
+
 // FUNCTION: 0x0082D0B0
 unsigned int Physics::PhysicsScene::CreateMaterial(MaterialPrototype *prototype)
 {
@@ -2156,8 +2163,8 @@ unsigned int Physics::PhysicsScene::CreateMaterial(MaterialPrototype *prototype)
     desc.staticFrictionV = prototype->staticFrictionV;
     desc.dirOfAnisotropy = ToNxVec3(&prototype->anisotropyDirection.x);
     desc.flags = prototype->IsAnisotropic();
-    desc.frictionCombineMode = static_cast<NxCombineMode>(ToNxEnum(&prototype->frictionCombineMode));
-    desc.restitutionCombineMode = static_cast<NxCombineMode>(ToNxEnum(&prototype->restitutionCombineMode));
+    desc.frictionCombineMode = ToNxCombineMode(prototype->frictionCombineMode);
+    desc.restitutionCombineMode = ToNxCombineMode(prototype->restitutionCombineMode);
     mutex.Lock(-1);
     Physics::PhysicsManager::Get()->Lock(true);
     NxMaterial *material = nxScene->createMaterial(desc);
@@ -2358,10 +2365,7 @@ Physics::PhysicsScene::PhysicsScene(NxScene *scene, PhysicsWorld *owner, bool en
     nxScene->setTiming(s_maxTimestep, s_maxIterations,
                        s_accumulateTimeSteps == 1 ? NX_TIMESTEP_VARIABLE : NX_TIMESTEP_FIXED);
     NxGroupsMask mask;
-    mask.bits0 = 0;
-    mask.bits1 = 0;
-    mask.bits2 = 0;
-    mask.bits3 = 0;
+    SetQueryMask(mask, 0);
     PushFilter(false, mask, mask);
     PushFilterOps(NX_FILTEROP_AND, NX_FILTEROP_AND, NX_FILTEROP_AND);
 }
@@ -2398,10 +2402,7 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
         return false;
     NxRaycastHit hit;
     NxRay ray(ToNxVec3(originPtr), ToNxVec3(&::Vector3::DivideScalar(&Math::Vector4f(), &delta, len)->x));
-    mask.bits0 = filter;
-    mask.bits1 = 0;
-    mask.bits2 = 0;
-    mask.bits3 = 0;
+    SetQueryMask(mask, filter);
     PushFilter(true, mask, mask);
     PushFilterOps(0, 0, 0);
     NxShape *shape;
@@ -2465,10 +2466,7 @@ bool Physics::PhysicsScene::RaycastClosestSegmentMasked(Math::CollisionOutputPar
             Math::Vector4f nd;
             NxRay ray(ToNxVec3(&start->x), ToNxVec3(&::Vector3::DivideScalar(&nd, &d, len)->x));
             NxGroupsMask f;
-            f.bits0 = mask;
-            f.bits1 = 0;
-            f.bits2 = 0;
-            f.bits3 = 0;
+            SetQueryMask(f, mask);
             RaycastReportClosest rep(out, mask, filter, len);
             PushFilter(true, f, f);
             PushFilterOps(0, 0, 0);
@@ -2508,10 +2506,7 @@ void Physics::PhysicsScene::RaycastAllSegment(std::vector<Math::CollisionOutputP
             Math::Vector4f scaled;
             NxRay ray(ToNxVec3(origin), ToNxVec3(&::Vector3::DivideScalar(&scaled, &d, len)->x));
             NxGroupsMask filter;
-            filter.bits0 = mask;
-            filter.bits1 = 0;
-            filter.bits2 = 0;
-            filter.bits3 = 0;
+            SetQueryMask(filter, mask);
             RaycastReportAll report(hits, len, mask, p5, &ray, p6);
             PushFilter(true, filter, filter);
             PushFilterOps(0, 0, 0);
@@ -2531,10 +2526,7 @@ bool Physics::PhysicsScene::RaycastClosestRay(RaycastResult *out, const float *o
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     NxRay ray(ToNxVec3(originPtr), ToNxVec3(dirPtr));
-    mask.bits0 = flag;
-    mask.bits1 = 0;
-    mask.bits2 = 0;
-    mask.bits3 = 0;
+    SetQueryMask(mask, flag);
     PushFilter(true, mask, mask);
     PushFilterOps(0, 0, 0);
     NxShape *shape = nxScene->raycastClosestShape(ray, NX_ALL_SHAPES, hit, hitMask, NX_MAX_F32, 0xffffffff, &mask, 0);
@@ -2577,10 +2569,7 @@ void Physics::PhysicsScene::RaycastAllRay(std::vector<Math::CollisionOutputParam
     NxRay ray(ToNxVec3(origin), ToNxVec3(dir));
     RaycastReportRay report(hits);
     NxGroupsMask groups;
-    groups.bits0 = mask;
-    groups.bits1 = 0;
-    groups.bits2 = 0;
-    groups.bits3 = 0;
+    SetQueryMask(groups, mask);
     PushFilter(1, groups, groups);
     PushFilterOps(0, 0, 0);
     nxScene->raycastAllShapes(ray, report, NX_ALL_SHAPES, 0xffffffff, NX_MAX_F32, 0xffffffff, &groups);
@@ -2599,10 +2588,7 @@ bool Physics::PhysicsScene::OverlapSphere(ECBase::ECDynArray<Math::CollisionOutp
     PhysicsEntityReport<NxShape *> report(filterArg);
     NxSphere sphere(ToNxVec3(center), radius);
     NxGroupsMask filter;
-    filter.bits0 = mask;
-    filter.bits1 = 0;
-    filter.bits2 = 0;
-    filter.bits3 = 0;
+    SetQueryMask(filter, mask);
     report.entities.Clear(false);
     PushFilter(true, filter, filter);
     PushFilterOps(0, 0, 0);
@@ -2651,10 +2637,7 @@ bool Physics::PhysicsScene::OverlapCapsule(const Math::Vector4f *p0Ptr, const Ma
     lock.Lock(-1);
     PhysicsEntityReport<NxShape *> report(filterArg);
     NxCapsule capsule(NxSegment(ToNxVec3(&p0Ptr->x), ToNxVec3(&p1Ptr->x)), radius);
-    filter.bits0 = mask;
-    filter.bits1 = 0;
-    filter.bits2 = 0;
-    filter.bits3 = 0;
+    SetQueryMask(filter, mask);
     report.entities.Clear(false);
     PushFilter(true, filter, filter);
     PushFilterOps(0, 0, 0);
@@ -2663,10 +2646,9 @@ bool Physics::PhysicsScene::OverlapCapsule(const Math::Vector4f *p0Ptr, const Ma
     PopFilterOps();
     PopFilter();
     NxBounds3 box;
-    const Math::Vector4f &p0 = *p0Ptr;
-    const Math::Vector4f &p1 = *p1Ptr;
-    box.setCenterExtents(ToNxVec3(&DivideCapsuleVec(Math::Vector4f(_mm_add_ps(p0.v, p1.v)), 2.0f, Math::Vector4f()).x),
-                         NxVec3(radius, radius, p1.z - p0.z));
+    box.setCenterExtents(
+        ToNxVec3(&DivideCapsuleVec(Math::Vector4f(_mm_add_ps(p0Ptr->v, p1Ptr->v)), 2.0f, Math::Vector4f()).x),
+        NxVec3(radius, radius, p1Ptr->z - p0Ptr->z));
     PhysicsEntityReport<unsigned int> ids(0);
     report.entities.GetRange(&begin, &end);
     for (; begin != end; ++begin)
@@ -2729,10 +2711,7 @@ bool Physics::PhysicsScene::OverlapBox(ECBase::ECDynArray<Math::CollisionOutputP
     rotation.fromQuat(ToNxQuat(orientation));
     NxBox box(ToNxVec3(&center.x), ToNxVec3(&extents.x), rotation);
     NxGroupsMask filter;
-    filter.bits0 = mask;
-    filter.bits1 = 0;
-    filter.bits2 = 0;
-    filter.bits3 = 0;
+    SetQueryMask(filter, mask);
     report.entities.Clear(false);
     PushFilter(true, filter, filter);
     PushFilterOps(0, 0, 0);
@@ -2776,10 +2755,7 @@ bool Physics::PhysicsScene::SweepCapsule(ECBase::ECDynArray<Math::CollisionOutpu
     const Math::Vector4f &end = *endPtr;
     NxCapsule capsule(NxSegment(ToNxVec3(&start.x), ToNxVec3(&SweepCapsuleTop(start, Math::Vector4f()).x)), radius);
     NxGroupsMask filter;
-    filter.bits0 = mask;
-    filter.bits1 = 0;
-    filter.bits2 = 0;
-    filter.bits3 = 0;
+    SetQueryMask(filter, mask);
     report.entities.Clear(false);
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
@@ -2846,10 +2822,7 @@ bool Physics::PhysicsScene::SweepBox(ECBase::ECDynArray<Math::CollisionOutputPar
     rotation.fromQuat(ToNxQuat(orientation));
     NxBox box(ToNxVec3(&center.x), ToNxVec3(&extents.x), rotation);
     NxGroupsMask filter;
-    filter.bits0 = mask;
-    filter.bits1 = 0;
-    filter.bits2 = 0;
-    filter.bits3 = 0;
+    SetQueryMask(filter, mask);
     report.entities.Clear(false);
     PushFilter(true, filter, filter);
     PushFilterOps(0, 0, 0);
