@@ -1801,7 +1801,7 @@ void OnlineFeatures::ClearAchievementStatus(int index)
 {
     if (index >= 0)
     {
-        if (index < (int)vec6EF0.InlineSize())
+        if (index < static_cast<int>(vec6EF0.InlineSize()))
         {
             Achievement *p = vec6EF0.At(index);
             p->isNew = 0;
@@ -1904,7 +1904,7 @@ bool OnlineFeatures::HasAchievementByName(const ECBase::ECString &name)
 // FUNCTION: 0x0047A700
 OnlineFeatures::Achievement OnlineFeatures::GetAchievement(int index)
 {
-    if (index < 0 || index >= (int)vec6EF0.InlineSize())
+    if (index < 0 || index >= static_cast<int>(vec6EF0.InlineSize()))
     {
         Achievement none;
         return none;
@@ -2442,17 +2442,36 @@ struct AchievementLess
 };
 
 } // namespace
-// FUNCTION: 0x0047C8E0
-unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, const unsigned int &defaultValue)
+
+template <class T>
+static inline unsigned int ReadRawDword(Gff4::BlockRef &ref, unsigned int fieldId, const T &defaultValue)
 {
     Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
+    ref.block->file->GetTemplateViewRef(&view, ref.offset);
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        return block->ReadUint32Checked(blockOffset + GetFieldOffset(field), TypeWord(field->typeWord));
+        return ref.block->ReadUint32Checked(ref.blockOffset + Gff4::GetFieldOffset(field),
+                                            Gff4::TypeWord(field->typeWord));
     }
-    return defaultValue;
+    // At 0x0047C92D a miss reads the first dword of the supplied object.
+    // The profile reader supplies an ECString. Its constructor (0x004C0D90)
+    // leaves these bytes untouched, so a zero fallback would change the read.
+    unsigned int value;
+    memcpy(&value, &defaultValue, sizeof(value));
+    return value;
+}
+
+// FUNCTION: 0x0047C8E0
+unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, const unsigned int &defaultValue)
+{
+    return ReadRawDword(*this, fieldId, defaultValue);
+}
+
+// Folded with the unsigned fallback at 0x0047C8E0. LoadProfile calls it at 0x004806C9.
+unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, const ECBase::ECString &defaultValue)
+{
+    return ReadRawDword(*this, fieldId, defaultValue);
 }
 
 // FUNCTION: 0x0047C940
@@ -2997,8 +3016,7 @@ void OnlineFeatures::LoadProfileAddinList()
             ECBase::ECString uid = entry.GetStringById(Gff4::FieldId::SaveprofileContentName, ECBase::ECString());
             if (uid == (*addIns)[j].w1c)
             {
-                (*addIns)[j].b174 = entry.GetUInt8(Gff4::FieldId::SaveprofileContentShown,
-                                                   reinterpret_cast<const unsigned char &>(ECBase::ECString())) != 0;
+                (*addIns)[j].b174 = entry.GetUInt8(Gff4::FieldId::SaveprofileContentShown, ECBase::ECString()) != 0;
             }
         }
     }
@@ -3034,8 +3052,7 @@ void OnlineFeatures::LoadProfileOfferList()
             ECBase::ECString name = elem.GetStringById(Gff4::FieldId::SaveprofileContentName, ECBase::ECString());
             if (name == (*arr)[j].w38)
             {
-                (*arr)[j].hasBeenSeen = elem.GetUInt8(Gff4::FieldId::SaveprofileContentShown,
-                                                      reinterpret_cast<const unsigned char &>(ECBase::ECString())) != 0;
+                (*arr)[j].hasBeenSeen = elem.GetUInt8(Gff4::FieldId::SaveprofileContentShown, ECBase::ECString()) != 0;
             }
         }
     }
@@ -3418,19 +3435,16 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
                             if (item.block)
                             {
                                 unsigned id =
-                                    item.GetRawDword(Gff4::FieldId::SaveprofileAchievementID,
-                                                     reinterpret_cast<const unsigned int &>(ECBase::ECString()));
+                                    item.GetRawDword(Gff4::FieldId::SaveprofileAchievementID, ECBase::ECString());
                                 if (id < 400 && id < vec6EF0.InlineSize())
                                 {
-                                    if (item.GetRawDword(Gff4::FieldId::SaveprofileAchievementNew,
-                                                         reinterpret_cast<const unsigned int &>(ECBase::ECString())))
+                                    if (item.GetRawDword(Gff4::FieldId::SaveprofileAchievementNew, ECBase::ECString()))
                                         vec6EF0.At(id)->isNew = 1;
                                     if (item.GetRawDword(Gff4::FieldId::SaveprofileAchievementOnline,
-                                                         reinterpret_cast<const unsigned int &>(ECBase::ECString())))
+                                                         ECBase::ECString()))
                                         vec6EF0.At(id)->isOnline = 1;
-                                    vec6EF0.At(id)->currentCount =
-                                        item.GetRawDword(Gff4::FieldId::SaveprofileAchievementCount,
-                                                         reinterpret_cast<const unsigned int &>(ECBase::ECString()));
+                                    vec6EF0.At(id)->currentCount = item.GetRawDword(
+                                        Gff4::FieldId::SaveprofileAchievementCount, ECBase::ECString());
                                     vec6EF0.At(id)->strD4 = item.GetStringById(
                                         Gff4::FieldId::SaveprofileAchievementDate, ECBase::ECString());
                                 }

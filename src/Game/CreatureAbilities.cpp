@@ -20,6 +20,7 @@
 #include "Destroyer/DestroyerHelper.h"
 #include "CooldownEntry.h"
 #include "DeletingMap.h"
+#include <string.h>
 
 using ECBase::ECString;
 
@@ -351,13 +352,18 @@ template <class T> unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, 
     {
         return block->ReadByteChecked(blockOffset + GetFieldOffset(field), field->typeWord);
     }
-    return static_cast<unsigned char>(defaultValue);
+    // On a miss 0x0062ABAD reads the first byte of the fallback object.
+    // LoadProfileAddinList and LoadProfileOfferList pass an empty ECString.
+    unsigned char value;
+    memcpy(&value, &defaultValue, sizeof(value));
+    return value;
 }
 
 template unsigned char Gff4::BlockRef::GetUInt8<unsigned char>(unsigned int, const unsigned char &);
 template unsigned char Gff4::BlockRef::GetUInt8<unsigned int>(unsigned int, const unsigned int &);
 template unsigned char Gff4::BlockRef::GetUInt8<int>(unsigned int, const int &);
 template unsigned char Gff4::BlockRef::GetUInt8<bool>(unsigned int, const bool &);
+template unsigned char Gff4::BlockRef::GetUInt8<ECBase::ECString>(unsigned int, const ECBase::ECString &);
 
 // FUNCTION: 0x0062ABC0 ECBase::ECList<Ability *>::erase
 

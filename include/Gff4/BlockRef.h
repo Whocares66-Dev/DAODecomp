@@ -137,6 +137,8 @@ class BlockRef
     unsigned short GetUInt16(int fieldId, const unsigned short &defaultValue);               // 0x006AD530
     __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId,
                                                  const unsigned int &defaultValue); // 0x0047C8E0
+    // Save profile records can supply an empty string as the raw fallback.
+    __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId, const ECBase::ECString &defaultValue);
 
     // Both signed and unsigned fields use the same raw reader. Pass the
     // member itself as the fallback, even when it is a signed int.
