@@ -25,18 +25,14 @@ MapLocationConnection::MapLocationConnection()
 
 // FUNCTION: 0x007F6870
 MapLocationConnection::MapLocationConnection(unsigned int otherPin, unsigned int route, unsigned int cost)
+    : otherPinIndex(otherPin), trailIndex(route), cost(cost)
 {
-    otherPinIndex = otherPin;
-    trailIndex = route;
-    this->cost = cost;
 }
 
 // FUNCTION: 0x007F6890
 MapLocationConnection::MapLocationConnection(const MapLocationConnection &other)
+    : otherPinIndex(other.otherPinIndex), trailIndex(other.trailIndex), cost(other.cost)
 {
-    otherPinIndex = other.otherPinIndex;
-    trailIndex = other.trailIndex;
-    cost = other.cost;
 }
 
 // FUNCTION: 0x007F68C0
@@ -111,15 +107,15 @@ void MapLocation::LoadFromResource(Gff4::StructReader *reader)
 
     lastState = state;
 
-    unsigned int value = 0;
+    unsigned int coordinate = 0;
     field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinPosX);
-    value = reader->ReadDword(field, &value);
-    int positionX = value;
+    coordinate = reader->ReadDword(field, &coordinate);
+    int positionX = coordinate;
     x.Set(positionX);
-    value = 0;
+    coordinate = 0;
     field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinPosY);
-    value = reader->ReadDword(field, &value);
-    int positionY = value;
+    coordinate = reader->ReadDword(field, &coordinate);
+    int positionY = coordinate;
     y.Set(positionY);
 
     name.Set(reader->GetLocalisedString(Gff4::FieldId::MapPinName, LocString()));
@@ -129,7 +125,8 @@ void MapLocation::LoadFromResource(Gff4::StructReader *reader)
     areaTag.Set(reader->ReadWStringById(Gff4::FieldId::MapPinAreatag, ECBase::ECString()));
     waypointOverride.Set(reader->ReadWStringById(Gff4::FieldId::MapPinWaypointOverride, ECBase::ECString()));
 
-    unsigned char *defaultByte = reinterpret_cast<unsigned char *>(&value);
+    // Both byte defaults reuse the low byte of the coordinate word.
+    unsigned char *defaultByte = reinterpret_cast<unsigned char *>(&coordinate);
     *defaultByte = 0;
     field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinTerraintype);
     terrain = reader->ReadByte(field, defaultByte);
@@ -142,37 +139,38 @@ void MapLocation::LoadFromResource(Gff4::StructReader *reader)
 // FUNCTION: 0x007F7090
 void MapLocation::LoadFromSave(Gff4::BlockRef *block)
 {
-    unsigned int value;
+    unsigned int defaultWord;
     if (block->block)
     {
         if (block->HasField(Gff4::FieldId::ObjectID))
         {
-            value = 0;
-            CGameObject_data.Set(block->GetRawDword(Gff4::FieldId::ObjectID, value));
+            defaultWord = 0;
+            CGameObject_data.Set(block->GetRawDword(Gff4::FieldId::ObjectID, defaultWord));
         }
         if (block->HasField(Gff4::FieldId::SavegameWorldmapMapPinName))
         {
-            value = 0;
+            defaultWord = 0;
             // GOG passes one zero word as the fallback. The HasField guard keeps GetTlkString on its field path.
-            LocString loc =
-                block->GetTlkString(Gff4::FieldId::SavegameWorldmapMapPinName, Gff4::ZeroWordDefault<LocString>(value));
+            LocString loc = block->GetTlkString(Gff4::FieldId::SavegameWorldmapMapPinName,
+                                                Gff4::ZeroWordDefault<LocString>(defaultWord));
             if (!loc.GetText()->empty())
                 name.Set(loc);
         }
         if (block->HasField(Gff4::FieldId::SavegameWorldmapMapPinLastState))
         {
-            value = 0;
+            defaultWord = 0;
             lastState.Set(
-                static_cast<signed char>(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinLastState, value)));
+                static_cast<signed char>(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinLastState, defaultWord)));
         }
-        value = 0;
-        state.Set(static_cast<signed char>(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinState, value)));
-        value = 0;
-        recentlyActivated.Set(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, value) == 1);
+        defaultWord = 0;
+        state.Set(static_cast<signed char>(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinState, defaultWord)));
+        defaultWord = 0;
+        recentlyActivated.Set(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, defaultWord) ==
+                              1);
         if (block->HasField(Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously))
         {
-            value = 0;
-            activatedOnce = block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, value) != 0;
+            defaultWord = 0;
+            activatedOnce = block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, defaultWord) != 0;
         }
     }
 }
@@ -251,9 +249,9 @@ unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder)
 } // namespace Gff4
 
 // FUNCTION: 0x007F82C0
-void MapLocation::AddConnection(int a, int b, int c)
+void MapLocation::AddConnection(int otherPin, int route, int cost)
 {
-    connections.push_back(MapLocationConnection(a, b, c));
+    connections.push_back(MapLocationConnection(otherPin, route, cost));
 }
 
 // FUNCTION: 0x00AD35B0 `dynamic initializer for 'ECBase::ECDynArray<MapLocationConnection>::s_default''
