@@ -728,10 +728,8 @@ int CSCommandHandler::SwitchWeaponSetsStart(Command *command, CCObject *object)
 }
 
 // FUNCTION: 0x00743690
-int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerArg)
+int CSCommandHandler::InteractStart(Command *command, CCObject *object)
 {
-    CCObject *object = ownerArg;
-
     if (object == 0 || command == 0)
     {
         return 0;
@@ -744,8 +742,7 @@ int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerAr
     if (!data->GetFlag(1))
     {
         CClientExoApp *app = g_clientExoApp;
-        unsigned int id = data->GetObject(0);
-        CCPlaceable *placeable = app->GetPlaceableById(id);
+        CCPlaceable *placeable = app->GetPlaceableById(data->GetObject(0));
         Math::Vector4f position(0.0f, 0.0f, 0.0f);
         Math::Vector4f facing(0.0f, 0.0f, 0.0f);
         bool placed = false;
