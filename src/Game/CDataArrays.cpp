@@ -41,15 +41,8 @@ extern template void ECDynArray<float>::Clear(bool);
 extern template void ECDynArray<ECString>::Clear(bool);
 
 // FUNCTION: 0x00A59E10
-CDataArrays::CDataArrays()
+CDataArrays::CDataArrays() : integers(0), floats(0), flags(0), objects(0), strings(0), vectors(0), quaternions(0)
 {
-    integers = 0;
-    floats = 0;
-    flags = 0;
-    objects = 0;
-    strings = 0;
-    vectors = 0;
-    quaternions = 0;
 }
 
 // FUNCTION: 0x00A59E30
@@ -184,78 +177,52 @@ int CDataArrays::Equals(const CDataArrays *other)
 {
     if ((!other->flags && flags) || (other->flags && !flags))
         return false;
-    if (other->flags && flags)
+    if (other->flags && flags && other->flags->InlineSize() == flags->InlineSize())
     {
-        if (other->flags->InlineSize() == flags->InlineSize())
+        for (unsigned int i = 0; i < flags->InlineSize(); ++i)
         {
-            unsigned int i = 0;
-            while (i < flags->InlineSize())
-            {
-                if ((*other->flags)[i] != (*flags)[i])
-                    return false;
-                ++i;
-            }
+            if ((*other->flags)[i] != (*flags)[i])
+                return false;
         }
     }
     if ((!other->floats && floats) || (other->floats && !floats))
         return false;
-    if (other->floats && floats)
+    if (other->floats && floats && other->floats->InlineSize() == floats->InlineSize())
     {
-        if (other->floats->InlineSize() == floats->InlineSize())
+        for (unsigned int i = 0; i < floats->InlineSize(); ++i)
         {
-            unsigned int i = 0;
-            while (i < floats->InlineSize())
-            {
-                if ((*other->floats)[i] != (*floats)[i])
-                    return false;
-                ++i;
-            }
+            if ((*other->floats)[i] != (*floats)[i])
+                return false;
         }
     }
     if ((!other->integers && integers) || (other->integers && !integers))
         return false;
-    if (other->integers && integers)
+    if (other->integers && integers && other->integers->InlineSize() == integers->InlineSize())
     {
-        if (other->integers->InlineSize() == integers->InlineSize())
+        for (unsigned int i = 0; i < integers->InlineSize(); ++i)
         {
-            unsigned int i = 0;
-            while (i < integers->InlineSize())
-            {
-                if ((*other->integers)[i] != (*integers)[i])
-                    return false;
-                ++i;
-            }
+            if ((*other->integers)[i] != (*integers)[i])
+                return false;
         }
     }
     if ((!other->objects && objects) || (other->objects && !objects))
         return false;
-    if (other->objects && objects)
+    if (other->objects && objects && other->objects->InlineSize() == objects->InlineSize())
     {
-        if (other->objects->InlineSize() == objects->InlineSize())
+        for (unsigned int i = 0; i < objects->InlineSize(); ++i)
         {
-            unsigned int i = 0;
-            while (i < objects->InlineSize())
-            {
-                if ((*other->objects)[i] != (*objects)[i])
-                    return false;
-                ++i;
-            }
+            if ((*other->objects)[i] != (*objects)[i])
+                return false;
         }
     }
     if ((!other->strings && strings) || (other->strings && !strings))
         return false;
-    if (other->strings && strings)
+    if (other->strings && strings && other->strings->size() == strings->size())
     {
-        ECDynArray<ECString> *theirStrings = other->strings;
-        unsigned int ourSize = strings->size();
-        unsigned int theirSize = theirStrings->size();
-        if (theirSize == ourSize)
+        for (unsigned int i = 0; i < strings->InlineSize(); ++i)
         {
-            for (unsigned int i = 0; i < strings->InlineSize(); ++i)
-            {
-                if (*other->strings->At(i) != strings->At(i))
-                    return false;
-            }
+            if (*other->strings->At(i) != strings->At(i))
+                return false;
         }
     }
     if ((!other->vectors && vectors) || (other->vectors && !vectors))
@@ -609,14 +576,8 @@ CDataArrays::~CDataArrays()
 
 // FUNCTION: 0x00A5B4A0
 CDataArrays::CDataArrays(const CDataArrays &other)
+    : integers(0), floats(0), flags(0), objects(0), strings(0), vectors(0), quaternions(0)
 {
-    integers = 0;
-    floats = 0;
-    flags = 0;
-    objects = 0;
-    strings = 0;
-    vectors = 0;
-    quaternions = 0;
     if (other.integers != 0)
         integers = new ECDynArray<int>(*other.integers);
     if (other.floats != 0)
