@@ -47,8 +47,8 @@ int ScriptDebugger::ReadInt(int *pos, unsigned int *out)
     int result = 0;
     if (receiveBuffer[*pos] == 'i')
     {
-        unsigned int v = receiveBuffer[*pos + 2] & 0xff;
-        v += static_cast<unsigned>(receiveBuffer[*pos + 1]) << 8;
+        unsigned int v = receiveBuffer[*pos + 1];
+        v = (v << 8) + (receiveBuffer[*pos + 2] & 0xff);
         v = (v << 8) + (receiveBuffer[*pos + 3] & 0xff);
         v = (v << 8) + (receiveBuffer[*pos + 4] & 0xff);
         *out = v;
@@ -64,7 +64,7 @@ int ScriptDebugger::ReadString(int *pos, ECBase::ECString *out)
     int result = 0;
     if (receiveBuffer[*pos] == 's')
     {
-        unsigned length = static_cast<unsigned>(receiveBuffer[*pos + 1]);
+        unsigned length = receiveBuffer[*pos + 1];
         length = (length << 8) + (receiveBuffer[*pos + 2] & 0xff);
         length = (length << 8) + (receiveBuffer[*pos + 3] & 0xff);
         length = (length << 8) + (receiveBuffer[*pos + 4] & 0xff);
@@ -768,19 +768,16 @@ static inline void WriteInteger(char *const &buffer, int field, int number)
 // FUNCTION: 0x00A3EB50
 void ScriptDebugger::SendCallStack()
 {
-    int seq;
-    int index;
-    int base;
-    seq = 0;
+    int seq = 0;
     int pc = *programCounter;
     int fn = FindFunction(pc);
     CVirtualMachine *vm = owner;
-    base = vm->stack.sp;
+    int base = vm->stack.sp;
     int localsSize = GetFrameLocalsSize(fn, pc);
     ECBase::ECString frame = FormatFrame(fn, *programCounter, base);
     base -= localsSize >> 2;
     CVirtualMachine *vm2 = owner;
-    index = PreviousFrame(vm2->returnDepth);
+    int index = PreviousFrame(vm2->returnDepth);
     sendBuffer[0] = 'G';
     sendBuffer[1] = '2';
     sendBuffer[2] = 'C';
@@ -790,7 +787,7 @@ void ScriptDebugger::SendCallStack()
     {
         do
         {
-            int count = (int)frame.size();
+            const unsigned int count = frame.size();
             ++seq;
             sendBuffer[0] = 'G';
             sendBuffer[1] = '2';
@@ -842,7 +839,7 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
     sendBuffer[0] = 'G';
     sendBuffer[1] = '3';
     sendBuffer[2] = 'L';
-    int idLength = (int)id->size();
+    const int idLength = id->size();
     sendBuffer[3] = 's';
     WriteInteger(sendBuffer, 3, idLength);
     memcpy(sendBuffer + 8, id->ToNarrow().c_str(), idLength);
@@ -853,7 +850,7 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
     pos += 5;
 
     ECBase::PoolCharString text = valueText->ToNarrow();
-    int length = (int)text.size();
+    int length = text.size();
     sendBuffer[pos] = 's';
     sendBuffer[pos + 1] = static_cast<unsigned>(length) >> 24;
     sendBuffer[pos + 2] = length >> 16;
@@ -868,10 +865,7 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
     if (length >= 0xFFA - pos)
         length = 0xFFA - pos;
     sendBuffer[pos] = 's';
-    sendBuffer[pos + 1] = static_cast<unsigned>(length) >> 24;
-    sendBuffer[pos + 2] = length >> 16;
-    sendBuffer[pos + 3] = length >> 8;
-    sendBuffer[pos + 4] = length;
+    WriteInteger(sendBuffer, pos, length);
     memcpy(sendBuffer + pos + 5, text.c_str(), length);
     pos += length + 5;
     sendBuffer[pos] = 'e';
@@ -922,11 +916,11 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
                         {
                             char c = static_cast<char>(valueText->c_str()[j]);
                             int digit = 0;
-                            if ((unsigned char)(c - '0') <= 9)
+                            if (c >= '0' && c <= '9')
                                 digit = c - '0';
-                            else if ((unsigned char)(c - 'A') <= 5)
+                            else if (c >= 'A' && c <= 'F')
                                 digit = c - 'A' + 10;
-                            else if ((unsigned char)(c - 'a') <= 5)
+                            else if (c >= 'a' && c <= 'f')
                                 digit = c - 'a' + 10;
                             objectId = objectId * 16 + digit;
                             ++j;
@@ -1115,7 +1109,7 @@ void ScriptDebugger::SendStringLists()
         CVirtualMachine *listOwner = owner;
         CVirtualMachineCmdImplementer *commands = listOwner->implementer;
         ECBase::ECString list = commands->GetGameDefinedStructureName(i);
-        int count = (int)list.size();
+        const int count = list.size();
         if (count > 0)
         {
             sendBuffer[0] = 'G';
@@ -1135,10 +1129,8 @@ void ScriptDebugger::SendStringLists()
     {
         CVirtualMachine *listOwner = owner;
         CVirtualMachineCmdImplementer *commands = listOwner->implementer;
-        {
-            name = commands->GetGameDefinedStructureDisplayName(i);
-        }
-        int count = (int)name.size();
+        name = commands->GetGameDefinedStructureDisplayName(i);
+        const unsigned int count = name.size();
         sendBuffer[0] = 'G';
         if (i == 0)
         {
@@ -1364,7 +1356,7 @@ int ScriptDebugger::ProcessCommand(int *pos)
             if (ReadInt(pos, &frame) == 1 && receiveBuffer[*pos] == 'e')
             {
                 *pos = *pos + 1;
-                SelectFrame((int)frame - 1, 0);
+                SelectFrame(frame - 1, 0);
                 goto done;
             }
         }
@@ -1378,7 +1370,7 @@ int ScriptDebugger::ProcessCommand(int *pos)
                 *pos = *pos + 1;
                 ToggleExpanded(s);
                 SendFrameVariables(curFrame);
-                int size = (int)s.size();
+                const int size = s.size();
                 if (size > 0)
                 {
                     sendBuffer[0] = 'G';
