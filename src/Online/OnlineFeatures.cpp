@@ -3158,23 +3158,17 @@ void OnlineFeatures::SendHardwareTelemetry()
 {
     ECBase::ECString version(static_cast<long>(EngineServices::GetBuildVersion()->GetBuildNumber()), 0);
     {
-        PROCESS_MEMORY_COUNTERS counters;
         SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventGameVersion, version, 0);
-        struct
-        {
-            DWORD type;
-            DWORD reserved;
-        } value;
+        HKEY key;
         DWORD size = 256;
-        value.type = REG_SZ;
+        DWORD type = REG_SZ;
         {
-            HKEY key;
             wchar_t data[256];
             BYTE *bytes = reinterpret_cast<BYTE *>(data);
             if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", 0,
                               KEY_QUERY_VALUE, &key) == ERROR_SUCCESS)
             {
-                LONG result = RegQueryValueExW(key, L"~MHz", 0, &value.type, bytes, &size);
+                LONG result = RegQueryValueExW(key, L"~MHz", 0, &type, bytes, &size);
                 RegCloseKey(key);
                 if (result == ERROR_SUCCESS && size - 1 <= 255)
                 {
@@ -3189,8 +3183,8 @@ void OnlineFeatures::SendHardwareTelemetry()
             if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\DirectX", 0, KEY_QUERY_VALUE, &key) ==
                 ERROR_SUCCESS)
             {
-                value.type = REG_SZ;
-                LONG result = RegQueryValueExW(key, L"Version", 0, &value.type, bytes, &size);
+                type = REG_SZ;
+                LONG result = RegQueryValueExW(key, L"Version", 0, &type, bytes, &size);
                 RegCloseKey(key);
                 if (result == ERROR_SUCCESS && size - 1 <= 255)
                 {
@@ -3214,8 +3208,9 @@ void OnlineFeatures::SendHardwareTelemetry()
             ECBase::ECString::Format(&text, L"%ix%i", width, height);
             SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventResolution, text, 0);
         }
+        PROCESS_MEMORY_COUNTERS counters;
         GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters));
-        double total = static_cast<double>(counters.WorkingSetSize) + static_cast<double>(counters.PagefileUsage);
+        double total = static_cast<double>(counters.WorkingSetSize) + counters.PagefileUsage;
         ECBase::ECString memory(total, 0);
         memory = memory.Left(memory.find(L'.', 0));
         SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventProcessMemory, memory, 0);
