@@ -407,7 +407,7 @@ inline void GFxSharedState::SetIMEManager(GFxIMEManager *trArg)
 
 inline GPtr<GFxIMEManager> GFxSharedState::GetIMEManager() const
 {
-    return *(GFxIMEManager *)GetStateAddRef(GFxState::State_IMEManager);
+    return GetTypedState<GFxIMEManager>(GFxState::State_IMEManager);
 }
 
 #else

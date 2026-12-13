@@ -52,7 +52,7 @@ inline void GFxSharedState::SetFontLib(GFxFontLib *riArg)
 }
 inline GPtr<GFxFontLib> GFxSharedState::GetFontLib() const
 {
-    return *(GFxFontLib *)GetStateAddRef(GFxState::State_FontLib);
+    return GetTypedState<GFxFontLib>(GFxState::State_FontLib);
 }
 
 #endif

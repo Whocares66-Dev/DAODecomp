@@ -121,7 +121,8 @@ inline void GFxSharedState::SetRenderConfig(GFxRenderConfig *riArg)
 }
 inline GPtr<GFxRenderConfig> GFxSharedState::GetRenderConfig() const
 {
-    return *(GFxRenderConfig *)GetStateAddRef(GFxState::State_RenderConfig);
+    return GPtr<GFxRenderConfig>(static_cast<GFxRenderConfig *>(GetStateAddRef(GFxState::State_RenderConfig)),
+                                 GPtr<GFxRenderConfig>::Adopt);
 }
 
 inline void GFxSharedState::SetRenderConfig(GRenderer *rendererArg, Float maxErrorArg, UInt rendererFlagsArg)
@@ -178,7 +179,7 @@ inline void GFxSharedState::SetRenderStats(GFxRenderStats *rsArg)
 }
 inline GPtr<GFxRenderStats> GFxSharedState::GetRenderStats() const
 {
-    return *(GFxRenderStats *)GetStateAddRef(GFxState::State_RenderStats);
+    return GetTypedState<GFxRenderStats>(GFxState::State_RenderStats);
 }
 
 #endif

@@ -97,7 +97,7 @@ inline void GFxSharedState::SetTaskManager(GFxTaskManager *trArg)
 }
 inline GPtr<GFxTaskManager> GFxSharedState::GetTaskManager() const
 {
-    return *(GFxTaskManager *)GetStateAddRef(GFxState::State_TaskManager);
+    return GetTypedState<GFxTaskManager>(GFxState::State_TaskManager);
 }
 
 #ifndef GFC_NO_THREADSUPPORT

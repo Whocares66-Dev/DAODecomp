@@ -112,7 +112,7 @@ inline void GFxSharedState::SetImportVisitor(GFxImportVisitor *trArg)
 }
 inline GPtr<GFxImportVisitor> GFxSharedState::GetImportVisitor() const
 {
-    return *(GFxImportVisitor *)GetStateAddRef(GFxState::State_ImportVisitor);
+    return GetTypedState<GFxImportVisitor>(GFxState::State_ImportVisitor);
 }
 
 class GFxValue
@@ -435,7 +435,7 @@ inline void GFxSharedState::SetExternalInterface(GFxExternalInterface *pArg)
 }
 inline GPtr<GFxExternalInterface> GFxSharedState::GetExternalInterface() const
 {
-    return *(GFxExternalInterface *)GetStateAddRef(GFxState::State_ExternalInterface);
+    return GetTypedState<GFxExternalInterface>(GFxState::State_ExternalInterface);
 }
 
 class GFxMovieView : public GFxMovie, public GFxSharedState
