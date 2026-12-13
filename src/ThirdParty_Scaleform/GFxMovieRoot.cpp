@@ -642,7 +642,7 @@ void GFxMovieRoot::ActionEntry::Execute(GFxMovieRoot *proot) const
 GFxASCharacter *GFxMovieRoot::GetTopMostEntity(const GPointF &point, bool testAll, const GFxASCharacter *ignore)
 {
     GFxASCharacter *result = 0;
-    for (int i = int(TopmostLevelCharacters.size()) - 1; i >= 0; --i)
+    for (int i = TopmostLevelCharacters.size(); --i >= 0;)
     {
         result = TopmostLevelCharacters[i]->GetTopMostMouseEntity(point, testAll, ignore);
         if (result)
@@ -921,7 +921,7 @@ void GFxSetBackgroundColor::Execute(GFxSprite *m)
         if (!proot->IsBackgroundSetByTag())
         {
             Float alpha = proot->GetBackgroundAlpha() * 255.0;
-            Color.SetAlpha(UByte(SInt(alpha + 0.5)));
+            Color.SetAlpha(UByte(alpha + 0.5));
             proot->SetBackgroundColorByTag(Color);
         }
     }
@@ -1165,6 +1165,11 @@ void GFxMovieRoot::DragState::InitCenterDelta(bool lockCenter)
     }
 }
 
+static inline int WholePixels(float twips)
+{
+    return int(TwipsToPixels(twips));
+}
+
 // Updates viewport bounds, scale and transform.
 // FUNCTION: 0x0094FB80
 void GFxMovieRoot::UpdateViewport()
@@ -1197,15 +1202,15 @@ void GFxMovieRoot::UpdateViewport()
             switch (ViewAlignment)
             {
             case Align_Center:
-                VisibleFrameRect.Left = PixelsToTwips<int>(int(TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5)));
-                VisibleFrameRect.Top = PixelsToTwips<int>(int(TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5)));
+                VisibleFrameRect.Left = PixelsToTwips(WholePixels(rw * 0.5 - scaledw * 0.5));
+                VisibleFrameRect.Top = PixelsToTwips(WholePixels(rh * 0.5 - scaledh * 0.5));
                 break;
             case Align_TopLeft:
                 VisibleFrameRect.Left = 0.0f;
                 VisibleFrameRect.Top = 0.0f;
                 break;
             case Align_TopCenter:
-                VisibleFrameRect.Left = PixelsToTwips<int>(int(TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5)));
+                VisibleFrameRect.Left = PixelsToTwips(WholePixels(rw * 0.5 - scaledw * 0.5));
                 VisibleFrameRect.Top = 0.0f;
                 break;
             case Align_TopRight:
@@ -1217,7 +1222,7 @@ void GFxMovieRoot::UpdateViewport()
                 VisibleFrameRect.Top = rh - scaledh;
                 break;
             case Align_BottomCenter:
-                VisibleFrameRect.Left = PixelsToTwips<int>(int(TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5)));
+                VisibleFrameRect.Left = PixelsToTwips(WholePixels(rw * 0.5 - scaledw * 0.5));
                 VisibleFrameRect.Top = rh - scaledh;
                 break;
             case Align_BottomRight:
@@ -1226,11 +1231,11 @@ void GFxMovieRoot::UpdateViewport()
                 break;
             case Align_CenterLeft:
                 VisibleFrameRect.Left = 0.0f;
-                VisibleFrameRect.Top = PixelsToTwips<int>(int(TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5)));
+                VisibleFrameRect.Top = PixelsToTwips(WholePixels(rh * 0.5 - scaledh * 0.5));
                 break;
             case Align_CenterRight:
                 VisibleFrameRect.Left = rw - scaledw;
-                VisibleFrameRect.Top = PixelsToTwips<int>(int(TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5)));
+                VisibleFrameRect.Top = PixelsToTwips(WholePixels(rh * 0.5 - scaledh * 0.5));
                 break;
             }
             VisibleFrameRect.Right = scaledw + VisibleFrameRect.Left;
@@ -1496,7 +1501,7 @@ bool GFxMovieRoot::GotoLabeledFrame(const char *label, SInt offset)
 {
     if (!pLevel0Movie)
         return false;
-    UInt frame = UInt(-1);
+    UInt frame = UINT_MAX;
     if (pLevel0Def->GetDataDef()->GetLabeledFrame(label, &frame, false))
     {
         GotoFrame(frame + offset);
@@ -1709,7 +1714,7 @@ void GFxMouseState::UpdateState(const GFxInputEventsQueue::Entry *event)
     if (mask)
     {
         if (event->Mouse.IsButtonUp())
-            CurButtonsState = old & ~UInt(mask);
+            CurButtonsState = old & ~mask;
         else
             CurButtonsState = old | mask;
     }
@@ -3088,15 +3093,14 @@ const GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueSessionIterator::getNe
     ActionEntry *pentry = 0;
     while (CurrentPrio < AP_Count)
     {
-        int &prio = CurrentPrio;
-        pentry = queue->Entries[prio].pActionRoot;
+        pentry = queue->Entries[CurrentPrio].pActionRoot;
         ActionEntry *pprev = 0;
         while (pentry)
         {
             if (pentry->SessionId == SessionId)
             {
                 if (!pprev)
-                    queue->Entries[prio].pActionRoot = pentry->pNextEntry;
+                    queue->Entries[CurrentPrio].pActionRoot = pentry->pNextEntry;
                 else
                     pprev->pNextEntry = pentry->pNextEntry;
                 if (!pentry->pNextEntry)
@@ -3110,14 +3114,15 @@ const GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueSessionIterator::getNe
                         pinsert = pentry->pNextEntry;
                 }
                 pentry->pNextEntry = 0;
-                goto found;
+                break;
             }
             pprev = pentry;
             pentry = pentry->pNextEntry;
         }
-        CurrentPrio = prio + 1;
+        if (pentry)
+            break;
+        ++CurrentPrio;
     }
-found:
     if (pLastEntry)
         pActionQueue->AddToFreeList(pLastEntry);
     pLastEntry = pentry;
@@ -3222,7 +3227,7 @@ bool GFxMovieRoot::Invoke(const char *name, GFxValue *result, const GFxValue *ar
     GFxDoublePrecisionGuard precision;
     GASValue value;
     GASEnvironment *env = pLevel0Movie->GetASEnvironment();
-    for (int i = int(count) - 1; i >= 0; --i)
+    for (int i = count; --i >= 0;)
     {
         const GFxValue &arg = args[i];
         switch (arg.GetType())
