@@ -9,9 +9,7 @@
 #include "ECBase/ECString.h"
 #include "CCAreaPathing.h"
 #include <math.h>
-#include <new>
 #include <xmmintrin.h>
-#include <fvec.h>
 #include "CCArea.h"
 #include "Geometry.h"
 #include "CCCreature.h"
@@ -85,7 +83,7 @@ int CCArea::CreatureContactTest(MovementPath *mover, const Math::Vector4f *posit
         float dz = d.z;
         float dist = sqrtf(dx * dx + dy * dy + dz * dz);
         if (!(dist > radius))
-            goto yes;
+            goto contact;
     }
     if (outId != 0)
     {
@@ -99,21 +97,22 @@ int CCArea::CreatureContactTest(MovementPath *mover, const Math::Vector4f *posit
         CCCreature *b = g_clientExoApp->GetCreatureById(id);
         if (a != 0 && b != 0)
         {
-            float sumY = a->Movement()->parameters->radius;
-            sumY = b->Movement()->parameters->radius + sumY;
+            float firstRadius = a->Movement()->parameters->radius;
+            float sumRadius = b->Movement()->parameters->radius + firstRadius;
             __m128 d = _mm_sub_ps(a->position.v, b->position.v);
             float dx = d.m128_f32[0];
             float dy = d.m128_f32[1];
             float dz = 0.0f;
-            float sq = dy * dy + dx * dx + dz * dz;
-            if (sq < (float)(sumY * sumY))
+            float distanceSquared = dy * dy + dx * dx + dz * dz;
+            float radiusSquared = sumRadius * sumRadius;
+            if (distanceSquared < radiusSquared)
             {
-                goto yes;
+                goto contact;
             }
         }
     }
     return 0;
-yes:
+contact:
     return 1;
 }
 
@@ -164,13 +163,13 @@ bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, M
                                        int testWalkTarget)
 {
     unsigned int *blocker = outBlockerId;
-    const double epsilon = 0.0000009999999974752427;
+    const double epsilon = 1e-6f;
     if (!(x1 + epsilon < x0) && x1 - epsilon <= x0 && !(y0 > y1 + epsilon) && y0 >= y1 - epsilon)
         return true;
     MovementPath *path = mover;
     if (!path)
         return false;
-    const double pad = 0.009999999776482582;
+    const double pad = 0.01f;
     MovementParameters *params = path->parameters;
     float moverRadius = params->radius + pad;
     unsigned moverId = params->moverId;
@@ -202,14 +201,14 @@ bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, M
     unsigned index;
     if (FindObjectIndexByX(&index, maxx + margin))
         high = index;
-    unsigned low = 0;
+    int low = 0;
     if (FindObjectIndexByX(&index, minx - margin))
         low = index;
-    for (; (int)low <= high; ++low)
+    for (; low <= high; ++low)
     {
         unsigned id = objectIds[low];
         CCCreature *c = g_clientExoApp->GetCreatureById(id);
-        if (c && id != moverId && id != target && !c->IsDead() && c->GetShownInRoom() && (unsigned char)c->IsActive() &&
+        if (c && id != moverId && id != target && !c->IsDead() && c->GetShownInRoom() && c->IsActive() &&
             (!testPushAside || c->CanBePushedAside()))
         {
             MovementPath *creaturePath = c->Movement();
@@ -354,7 +353,7 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Math::Vector4f *direct
     }
 
     const double stepNumerator = radialStep * 360.0;
-    const double degreesToRadians = 0.017453279346227646;
+    const double degreesToRadians = 0.01745328f;
     for (;;)
     {
         int angularStep = __max(5, __min(120, (int)(stepNumerator / (radius * 8.0))));
@@ -362,7 +361,7 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Math::Vector4f *direct
         int angle = 0;
         do
         {
-            float offset = (float)jitter;
+            float offset = jitter;
             Math::Vector4f rotated;
             Vector3::RotateAboutAxis(&rotated, &forward, &Vector3f::UnitZ(), angle * degreesToRadians + offset);
             Math::Vector4f delta;
@@ -435,22 +434,22 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
         World *world = g_clientExoApp->world;
         if (world)
         {
-            float rr = 0.15000000596046448 < path->parameters->radius ? 0.15f : path->parameters->radius;
+            float probeRadius = __min(0.15f, path->parameters->radius);
             World::RaycastHit hit;
             Math::Vector4f offs;
             offs.x = 0.0f;
             offs.y = 0.0f;
-            offs.z = (float)(rr + 0.5 + 9.999999974752427e-07);
+            offs.z = probeRadius + 0.5 + 1e-6f;
             Math::Vector4f c;
             c.v = _mm_add_ps(offs.v, p.v);
-            if (world->OverlapSphereNearest(&hit, &c, rr, 0x2011124))
+            if (world->OverlapSphereNearest(&hit, &c, probeRadius, 0x2011124))
             {
                 out->v = p.v;
                 return 0;
             }
         }
     }
-    cell = (float)(GetGridCellSize() * 0.5);
+    cell = GetGridCellSize() * 0.5;
     if (cell <= 0.0f)
     {
         out->v = p.v;
@@ -536,29 +535,25 @@ static inline Vector3f PerpendicularXY(const Vector3f &v)
 int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, float radius, MovementPath *path,
                         int reachable, Math::Vector4f *out)
 {
-    Math::Vector4f *destination = out;
     float distance;
     if (path == 0 || out == 0)
     {
         return 0;
     }
-    Math::Vector4f candidate;
-    candidate.x = dir->x;
-    candidate.y = dir->y;
-    candidate.z = 0.0f;
-    Vector3f heading = Vector3::Normalized(*(const Vector3f *)&candidate);
+    Vector3f candidate(dir->x, dir->y, 0.0f);
+    Vector3f heading = Vector3::Normalized(candidate);
     float halfCell = GetGridCellSize() * 0.5;
     Vector3f delta = heading * halfCell;
-    candidate.v = _mm_add_ps(pos->v, delta.simd);
-    candidate.z = GetGroundHeight(&candidate);
-    if (IsLocationSafe(&candidate, path, false) == 1)
+    candidate.simd = _mm_add_ps(pos->v, delta.simd);
+    candidate.z = GetGroundHeight(&candidate.xyzw);
+    if (IsLocationSafe(&candidate.xyzw, path, false) == 1)
     {
-        destination->v = candidate.v;
+        out->v = candidate.simd;
         return 1;
     }
     if (halfCell <= 0.0f)
     {
-        destination->v = candidate.v;
+        out->v = candidate.simd;
         return 0;
     }
     {
@@ -575,15 +570,15 @@ int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, fl
                 {
                     do
                     {
-                        F32vec4 origin(pos->v);
-                        Vector3f side = lateral * (float)index;
+                        Vector3f origin(pos->v);
+                        Vector3f side = lateral * index;
                         Vector3f forward = heading * distance;
-                        candidate.v = (origin += F32vec4(forward.simd)) + F32vec4(side.simd);
-                        candidate.z = GetGridHeightAt(&candidate);
-                        if (IsLocationSafe(&candidate, path, false) == 1)
+                        candidate = origin + forward + side;
+                        candidate.z = GetGridHeightAt(&candidate.xyzw);
+                        if (IsLocationSafe(&candidate.xyzw, path, false) == 1)
                         {
-                            candidate.z = GroundHeight(&candidate, 0, 0);
-                            destination->v = candidate.v;
+                            candidate.z = GroundHeight(&candidate.xyzw, 0, 0);
+                            out->v = candidate.simd;
                             return 1;
                         }
                     } while (++index <= halfWidth);
@@ -591,7 +586,7 @@ int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, fl
                 distance = distance + halfCell;
             } while (distance <= limit);
         }
-        return GetSafeLocation(pos, radius, path, reachable, destination, true, 0, 0.0f);
+        return GetSafeLocation(pos, radius, path, reachable, out, true, 0, 0.0f);
     }
 }
 
@@ -688,13 +683,13 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
         float scale = 1.0f;
         if (level > 3)
         {
-            double factor = (float)(level - 3) + 1.0;
+            double factor = (level - 3) + 1.0;
             if (factor > 2.0)
                 factor = 2.0;
-            scale = (float)factor;
+            scale = factor;
         }
         scale = g_requestPathStepScale * scale;
-        result = path->Step((float)(scale * 0.003000000026077032));
+        result = path->Step(scale * 0.003f);
         if (result != 1 && result != 2 && result != 4 && result != 3 && result != 6 && result != 7 &&
             fabs(start.z - goal.z) <= kAreaPathingStepZLimit)
         {
