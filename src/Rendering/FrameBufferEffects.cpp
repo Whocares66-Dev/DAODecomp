@@ -3,10 +3,9 @@
 #include "PCH/GraphicsPCH.h"
 #include "Math/PointUA4f.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
+#include "Gff4/ReadList.h"
 #include "Gff4/ValueRef.h"
 #include "Gff4/GenericRef.h"
-#include "Gff4/ListReader.h"
 #include "Resources.h"
 #include "SmartData/AttributeFormatters.h"
 #include "SmartData/TokenManager.h"
@@ -606,31 +605,7 @@ const wchar_t *Gff4::StructReader::ReadStringById(unsigned int id, const wchar_t
 // FUNCTION: 0x00456780 std::_Unguarded_partition<Renderer::FrameBufferEffect **,FrameBufferEffectLayerLess>
 // FUNCTION: 0x00456900 std::_Insertion_sort<Renderer::FrameBufferEffect **,FrameBufferEffectLayerLess>
 
-// FUNCTION: 0x00456990
-inline Gff4::ListReader *Gff4::StructReader::ReadList(ListReader *out, Field *field)
-{
-    if (field != 0)
-    {
-        int idx;
-        memcpy(&idx, dataPtr + field->offset, sizeof(idx));
-        if (idx != -1)
-        {
-            unsigned int elementType = field->typeWord & 0xffffu;
-            FileHeader *img = image;
-            unsigned int size = imageSize;
-            out->base = img->Data() + idx;
-            out->elementType = elementType;
-            out->image = img;
-            out->imageSize = size;
-            return out;
-        }
-    }
-    out->base = 0;
-    out->image = 0;
-    out->imageSize = 0;
-    out->elementType = -1;
-    return out;
-}
+// FUNCTION: 0x00456990 Gff4::StructReader::ReadList
 
 // FUNCTION: 0x004569F0
 void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)

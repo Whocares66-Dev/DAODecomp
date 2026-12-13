@@ -9,40 +9,13 @@
 #include "Animation/AnimationManager.h"
 #include "Animation/AnimationTree.h"
 #include "Multithreading/SynchSafePointerList.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/Field.h"
+#include "Gff4/ReadList.h"
 #include "Gff4/ImageView.h"
-#include <string.h>
 
 using namespace Animation;
 
 // The exe calls vector<const wchar_t*>::resize(count) out of line (0x005AE960).
 extern template void std::vector<const wchar_t *>::resize(unsigned int);
-
-__declspec(noinline) inline Gff4::ListReader *Gff4::StructReader::ReadList(Gff4::ListReader *out, Gff4::Field *field)
-{
-    if (field)
-    {
-        unsigned int offset;
-        memcpy(&offset, dataPtr + field->offset, sizeof(offset));
-        if (offset != ~0u)
-        {
-            const unsigned int type = static_cast<unsigned short>(field->typeWord);
-            Gff4::FileHeader *const header = image;
-            const unsigned int size = imageSize;
-            out->base = header->Data() + offset;
-            out->elementType = type;
-            out->image = header;
-            out->imageSize = size;
-            return out;
-        }
-    }
-    out->base = 0;
-    out->image = 0;
-    out->imageSize = 0;
-    out->elementType = ~0u;
-    return out;
-}
 
 // FUNCTION: 0x00811BD0
 unsigned short Animation::ModelAnimationTree::Entry::GetPlayhead()

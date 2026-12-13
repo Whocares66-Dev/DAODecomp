@@ -15,7 +15,7 @@ __forceinline ListReader ReadListField(const StructReader &reader, const Field *
         memcpy(&offset, fieldOffset + reader.dataPtr, sizeof(offset));
         if (offset != ~0u)
         {
-            unsigned int type = static_cast<unsigned short>(field->typeWord);
+            unsigned int type = field->typeWord & 0xffffu;
             char *address = reader.image->Data() + offset;
             return ListReader(address, reader.image, reader.imageSize, type);
         }
@@ -23,7 +23,7 @@ __forceinline ListReader ReadListField(const StructReader &reader, const Field *
     return ListReader(0, 0, 0, ~0u);
 }
 
-__forceinline unsigned int ReadListOffset(const StructReader &reader, const Field *field)
+inline unsigned int ReadListOffset(const StructReader &reader, const Field *field)
 {
     unsigned int offset;
     memcpy(&offset, GetFieldOffset(field) + reader.dataPtr, sizeof(offset));
@@ -37,11 +37,12 @@ __forceinline void ReadListField(ListReader &list, const StructReader &reader, c
         const unsigned int offset = ReadListOffset(reader, field);
         if (offset != ~0u)
         {
-            unsigned int type = static_cast<unsigned short>(field->typeWord);
+            unsigned int type = field->typeWord & 0xffffu;
             FileHeader *image = reader.image;
+            const unsigned int size = reader.imageSize;
             list.base = image->Data() + offset;
             list.image = image;
-            list.imageSize = reader.imageSize;
+            list.imageSize = size;
             list.elementType = type;
             return;
         }
@@ -50,5 +51,11 @@ __forceinline void ReadListField(ListReader &list, const StructReader &reader, c
     list.image = 0;
     list.imageSize = 0;
     list.elementType = ~0u;
+}
+
+inline ListReader *StructReader::ReadList(ListReader *out, Field *field)
+{
+    ReadListField(*out, *this, field);
+    return out;
 }
 } // namespace Gff4
