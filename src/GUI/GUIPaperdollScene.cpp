@@ -2100,11 +2100,11 @@ void GUI::GUIPaperdoll::Setup()
         while (true)
         {
             module = g_clientExoApp->GetModule();
-            unsigned count = static_cast<SharedCharacterStage *>(module->overrideArea)->GetObjectList().size();
+            unsigned count = module->overrideArea->GetObjectList().size();
             if (index >= count)
                 break;
             module = g_clientExoApp->GetModule();
-            CCWayPoint *waypoint = static_cast<SharedCharacterStage *>(module->overrideArea)->GetObjectList()[index];
+            CCWayPoint *waypoint = module->overrideArea->GetObjectList()[index];
             if (waypoint && waypoint->tagText == L"char_chargen")
             {
                 const Math::Vector4f &orientation = waypoint->orientation;

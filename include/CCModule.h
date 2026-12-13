@@ -45,6 +45,7 @@ class TutorialControl;
 class WorldMap;
 class EventListener;
 class CCArea;
+class SharedCharacterStage;
 class CSAreaList;
 class CScriptEvent;
 class ObjectTimer;
@@ -148,7 +149,7 @@ class CCModule : public CGameObject, public CResIFO
     ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > linkedMiniMaps; // +0x340
     ECBase::ECString sharedCharAreaName; // +0x350 (CCModule::Load 0x006057DF)
     ECBase::ECString partyPicker;        // +0x36C (CCModule::Load 0x006057FD)
-    CCArea *overrideArea;                // +0x388
+    SharedCharacterStage *overrideArea;  // +0x388
     CScriptEvent *redirectedEvent;       // +0x38C
     CScriptEvent *currentEvent;          // +0x390
     ScriptVariableTable variableTable;   // +0x394

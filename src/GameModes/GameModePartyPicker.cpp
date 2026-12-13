@@ -1429,7 +1429,7 @@ struct StageMarkTagLess
 
 static inline SharedCharacterStage *StageArea()
 {
-    return static_cast<SharedCharacterStage *>(g_clientExoApp->GetModule()->overrideArea);
+    return g_clientExoApp->GetModule()->overrideArea;
 }
 
 // FUNCTION: 0x0076CC90
