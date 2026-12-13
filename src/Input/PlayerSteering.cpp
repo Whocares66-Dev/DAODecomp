@@ -342,18 +342,14 @@ void PlayerSteering::Update(float dt)
     if (!creature->IsDead())
     {
         UpdateDirection(dt);
-        if (direction.x != 0.0f || direction.y != 0.0f || direction.z != 0.0f)
+        const bool moving = direction.x != 0.0f || direction.y != 0.0f || direction.z != 0.0f;
+        if (moving)
         {
             ApplySteering();
-            changed = 0;
-            _ReadWriteBarrier();
-            return;
         }
-        if (!g_clientExoApp->worldClocksStopped && creature->movementController.driven)
+        else if (!g_clientExoApp->worldClocksStopped && creature->movementController.driven)
         {
             StopMoving();
-            changed = 0;
-            return;
         }
     }
     changed = 0;
