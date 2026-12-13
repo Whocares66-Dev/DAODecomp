@@ -9,23 +9,6 @@ namespace DirtySDK
 {
 char g_socketInAddrBuf[20];
 
-static __forceinline void formatOctet(char *&p, int n)
-{
-    if (n > 99)
-    {
-        *p++ = n / 100 + '0';
-        n %= 100;
-        *p++ = n / 10 + '0';
-        n %= 10;
-    }
-    if (n > 9)
-    {
-        *p++ = n / 10 + '0';
-        n %= 10;
-    }
-    *p++ = n + '0';
-}
-
 // FUNCTION: 0x0044A110
 int SocketParseDottedQuad(sockaddr *record, const char *text)
 {
@@ -69,14 +52,25 @@ char *SocketFormatDottedQuad(const unsigned char *addr, char *buf, int len)
         *buf = 0;
         return 0;
     }
-    formatOctet(p, addr[4]);
-    *p++ = '.';
-    formatOctet(p, addr[5]);
-    *p++ = '.';
-    formatOctet(p, addr[6]);
-    *p++ = '.';
-    formatOctet(p, addr[7]);
-    __assume(p != 0);
+    for (int i = 4; i < 8; ++i)
+    {
+        int n = addr[i];
+        if (n > 99)
+        {
+            *p++ = n / 100 + '0';
+            n %= 100;
+            *p++ = n / 10 + '0';
+            n %= 10;
+        }
+        if (n > 9)
+        {
+            *p++ = n / 10 + '0';
+            n %= 10;
+        }
+        *p++ = n + '0';
+        if (i < 7)
+            *p++ = '.';
+    }
     *p = 0;
     return buf;
 }
