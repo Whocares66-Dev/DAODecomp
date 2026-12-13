@@ -6,9 +6,10 @@
 #include "Math/Vector3.h"
 #include "Quaternion.h"
 #include <math.h>
+#include <new>
 #include <string.h>
 
-template <class T> static inline void SetVector(T &out, float x, float y, float z, float w)
+static inline void SetVector(Math::Vector4f &out, float x, float y, float z, float w)
 {
     out.x = x;
     out.y = y;
@@ -31,22 +32,19 @@ static inline void ScaleTo(Math::Vector4f &out, const Math::Vector4f &a, float s
 static inline void ScaleToAngular(Math::Vector4f &out, const Math::Vector4f &a, float s, Math::Vector4f &b)
 {
     SetVector(out, a.x, a.y, a.z, a.w);
-    __m128 lhs = _mm_load_ps(&out.x);
     SetVector(b, s, s, s, 1);
-    out.v = _mm_mul_ps(b.v, lhs);
+    out.v = _mm_mul_ps(b.v, out.v);
 }
 
-// Recompute copies one component at a time after the self check.
-// A single 16-byte memcpy changes the SIMD registers at +0x76B.
-static inline void CopyVector(Math::Vector4f &a, const Math::Vector4f *b)
+static inline void CopyVector(Math::Vector4f &out, const Math::Vector4f *source)
 {
-    if (&a != b)
-    {
-        a.v.m128_u32[0] = b->v.m128_u32[0];
-        a.v.m128_u32[1] = b->v.m128_u32[1];
-        a.v.m128_u32[2] = b->v.m128_u32[2];
-        a.v.m128_u32[3] = b->v.m128_u32[3];
-    }
+    out = *source;
+}
+
+static inline void SetSunDirection(Math::Point4f &out, const Math::Vector4f &direction)
+{
+    memcpy(&out, &direction, sizeof(float) * 3);
+    out.w = 1.0f;
 }
 
 // FUNCTION: 0x0055BFA0
@@ -125,20 +123,18 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float fogBlend,
         Vector3::Normalized(&up, &cross);
         Math::Matrix4x4f rotation;
         Math::Matrix4x4f::FromAxisAngle(&rotation, &dir.x, moonRotation);
-        Quaternion &orientation = reinterpret_cast<Quaternion &>(result);
-        orientation.FromAxisAngle(&dir.x, -moonRotation);
+        // The moon rotation reuses the aligned storage of the last scattering result.
+        Quaternion *orientation = new (&result) Quaternion;
+        orientation->FromAxisAngle(&dir.x, -moonRotation);
         Math::Vector4f &normalDir = normal;
         Math::Vector4f &rotatedSide = cross;
         Vector3::Normalized(&normalDir, &dir);
-        Vector3::Normalized(&rotatedSide, Quaternion::RotateVector(&rotated, &orientation, &side));
+        Vector3::Normalized(&rotatedSide, Quaternion::RotateVector(&rotated, orientation, &side));
         SetXYZ(rotated, rotatedSide.z * normalDir.y - rotatedSide.y * normalDir.z,
                rotatedSide.x * normalDir.z - normalDir.x * rotatedSide.z,
                normalDir.x * rotatedSide.y - rotatedSide.x * normalDir.y);
 
-        const Math::Vector4f *sunUp = Vector3::Normalized(&normalDir, &rotated);
-        Math::Point4f &sunDirection = v160;
-        memcpy(&sunDirection, sunUp, sizeof(float) * 3);
-        sunDirection.w = 1.0f;
+        SetSunDirection(v160, *Vector3::Normalized(&normalDir, &rotated));
 
         const float inverseScale = 1.0f / moonScale;
         SetXYZ(rotated, inverseScale, inverseScale, inverseScale);
@@ -151,16 +147,14 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float fogBlend,
         Math::Matrix4x4f matrix;
         skyMatrix = (matrix = m);
         skyMatrix = *Math::Matrix4x4f::Multiply(&matrix, &skyMatrix, &rotation);
-        dirty = 0;
     }
     else
     {
         SetVector(v110, 0.0f, 0.0f, 0.0f, 0.0f);
         skyMatrix = *Math::Matrix4x4f::GetIdentity();
-        Math::Point4f &sunDirection = v160;
-        SetVector(sunDirection, 0.0f, 1.0f, 0.0f, 0.0f);
-        dirty = 0;
+        SetVector(v160, 0.0f, 1.0f, 0.0f, 0.0f);
     }
+    dirty = 0;
 }
 
 // FUNCTION: 0x0055C910
@@ -197,10 +191,7 @@ void AtmosphereSky::SetDefaults(int preset)
     fogTacticalMultiplier = 0.2f;
 
     skyMatrix = *Math::Matrix4x4f::GetIdentity();
-    Math::Vector4f up(0.0f, 1.0f, 0.0f);
-    Math::Point4f &sunUp = v160;
-    memcpy(&sunUp, &up, sizeof(float) * 3);
-    sunUp.w = 1.0f;
+    SetSunDirection(v160, Math::Vector4f(0.0f, 1.0f, 0.0f));
     moonScale = 10.0f;
     moonAlpha = 0.0f;
     moonCloudAlpha = 0.0f;
