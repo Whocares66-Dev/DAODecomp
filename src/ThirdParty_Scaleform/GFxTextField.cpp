@@ -442,12 +442,20 @@ void GFxEditTextCharacter::UpdateVariable()
     }
 }
 
+static inline bool GetTextFieldReceiver(const GASFnCall &fn, GFxEditTextCharacter *&field)
+{
+    if (!fn.ThisPtr || fn.ThisPtr->GetObjectType() != GASObjectInterface::Object_TextField)
+        return false;
+    field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+    return true;
+}
+
 // FUNCTION: 0x00920B20
 void GASTextFieldProto::setTextFormat(const GASFnCall &fn)
 {
-    if (!fn.ThisPtr || fn.ThisPtr->GetObjectType() != GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *field;
+    if (!GetTextFieldReceiver(fn, field))
         return;
-    GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
     if (!field->HasStyleSheet())
     {
         if (fn.NArgs == 1)
@@ -494,13 +502,13 @@ void GASTextFieldProto::setTextFormat(const GASFnCall &fn)
 // FUNCTION: 0x00920DA0
 void GASTextFieldProto::getNewTextFormat(const GASFnCall &fn)
 {
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *field;
+    if (GetTextFieldReceiver(fn, field))
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
         const GFxTextFormat *textFormat = field->pDocument->GetDefaultTextFormat();
         const GFxTextParagraphFormat *paragraphFormat = field->pDocument->GetDefaultParagraphFormat();
 
-        GPtr<GASTextFormatObject> format = *new GASTextFormatObject(fn.Env);
+        GPtr<GASTextFormatObject> format(new GASTextFormatObject(fn.Env), GPtr<GASTextFormatObject>::Adopt);
         if (textFormat)
             format->SetTextFormat(fn.Env->GetSC(), *textFormat);
         if (paragraphFormat)
@@ -605,9 +613,9 @@ void GASTextFieldProto::replaceSel(const GASFnCall &fn)
 // FUNCTION: 0x00921280
 void GASTextFieldProto::appendText(const GASFnCall &fn)
 {
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *field;
+    if (GetTextFieldReceiver(fn, field))
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
         if (!field->HasStyleSheet() && fn.NArgs >= 1)
         {
             GASString text = fn.Arg(0).ToString(fn.Env);
@@ -620,9 +628,9 @@ void GASTextFieldProto::appendText(const GASFnCall &fn)
 // FUNCTION: 0x00921330
 void GASTextFieldProto::appendHtml(const GASFnCall &fn)
 {
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *field;
+    if (GetTextFieldReceiver(fn, field))
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
         if (!field->HasStyleSheet() && fn.NArgs >= 1)
         {
             GASString text = fn.Arg(0).ToString(fn.Env);
@@ -635,9 +643,9 @@ void GASTextFieldProto::appendHtml(const GASFnCall &fn)
 // FUNCTION: 0x009213E0
 void GASTextFieldProto::getCharIndexAtPoint(const GASFnCall &fn)
 {
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *field;
+    if (GetTextFieldReceiver(fn, field))
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
         if (fn.NArgs >= 2)
         {
             GASNumber x = fn.Arg(0).ToNumber(fn.Env);
@@ -654,9 +662,9 @@ void GASTextFieldProto::getCharIndexAtPoint(const GASFnCall &fn)
 // FUNCTION: 0x009214E0
 void GASTextFieldProto::getLineIndexAtPoint(const GASFnCall &fn)
 {
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *field;
+    if (GetTextFieldReceiver(fn, field))
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
         if (fn.NArgs >= 2)
         {
             GASNumber x = fn.Arg(0).ToNumber(fn.Env);
@@ -728,7 +736,7 @@ void GASTextFieldProto::getLineMetrics(const GASFnCall &fn)
             GFxTextDocView::LineMetrics metrics;
             if (index >= 0 && field->pDocument->GetLineMetrics(UInt(index), &metrics))
             {
-                GPtr<GASObject> object = *new GASObject(fn.Env);
+                GPtr<GASObject> object(new GASObject(fn.Env), GPtr<GASObject>::Adopt);
                 object->SetConstMemberRaw(fn.Env->GetSC(), "ascent", TwipsToPixels(GASNumber(metrics.Ascent)));
                 object->SetConstMemberRaw(fn.Env->GetSC(), "descent", TwipsToPixels(GASNumber(metrics.Descent)));
                 object->SetConstMemberRaw(fn.Env->GetSC(), "width", TwipsToPixels(GASNumber(metrics.Width)));
@@ -821,9 +829,9 @@ void GASTextFieldProto::getLineIndexOfChar(const GASFnCall &fn)
 // FUNCTION: 0x00921CF0
 void GASTextFieldProto::copyToClipboard(const GASFnCall &fn)
 {
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *field;
+    if (GetTextFieldReceiver(fn, field))
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
         GFxTextEditorKit *editor = field->pDocument->GetEditorKit();
         if (editor)
         {
@@ -844,9 +852,9 @@ void GASTextFieldProto::copyToClipboard(const GASFnCall &fn)
 // FUNCTION: 0x00921E10
 void GASTextFieldProto::cutToClipboard(const GASFnCall &fn)
 {
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *field;
+    if (GetTextFieldReceiver(fn, field))
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
         if (field->pDocument->HasEditorKit())
         {
             GFxTextEditorKit *editor = field->pDocument->GetEditorKit();
@@ -868,9 +876,9 @@ void GASTextFieldProto::cutToClipboard(const GASFnCall &fn)
 // FUNCTION: 0x00921F60
 void GASTextFieldProto::pasteFromClipboard(const GASFnCall &fn)
 {
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *field;
+    if (GetTextFieldReceiver(fn, field))
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
         if (field->pDocument->HasEditorKit())
         {
             GFxTextEditorKit *editor = field->pDocument->GetEditorKit();
@@ -1340,9 +1348,9 @@ void BroadcastTextFieldEvent(const GASFnCall &fn)
 // FUNCTION: 0x009236B0
 void GASTextFieldProto::removeTextField(const GASFnCall &fn)
 {
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *field;
+    if (GetTextFieldReceiver(fn, field))
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
         if (field->GetDepth() < 16384)
         {
             field->LogScriptWarning("%s.removeMovieClip() failed - depth must be >= 0\n", field->GetName().ToCStr());
@@ -1405,7 +1413,7 @@ void GFxEditTextCharacter::ProcessImageTags(GFxStyledText::HTMLImageTagInfoArray
             }
             if (loadImg)
             {
-                GPtr<GASBitmapData> bmpData = *LoadBitmapForImageTag(env, imgTagInfo.Url);
+                GPtr<GASBitmapData> bmpData(LoadBitmapForImageTag(env, imgTagInfo.Url), GPtr<GASBitmapData>::Adopt);
                 if (!bmpData)
                 {
                     env->LogScriptWarning("ProcessImageTags: can't load the image '%s'\n", imgTagInfo.Url.ToCStr());
@@ -1413,7 +1421,7 @@ void GFxEditTextCharacter::ProcessImageTags(GFxStyledText::HTMLImageTagInfoArray
                 }
                 GFxImageResource *imgRes = bmpData->GetImage();
                 GASSERT(imgRes);
-                GPtr<GFxShapeWithStyles> imgShape = *new GFxShapeWithStyles(0x1FE2);
+                GPtr<GFxShapeWithStyles> imgShape(new GFxShapeWithStyles(0x1FE2), GPtr<GFxShapeWithStyles>::Adopt);
                 GASSERT(imgShape);
                 imgShape->SetToImage(imgRes, true);
                 imgTagInfo.pTextImageDesc->pImageShape = imgShape;
@@ -1537,7 +1545,7 @@ void GSTDCALL GFx_CSMTextSettings(GFxLoadProcess *load, const GFxTagInfo &)
 // FUNCTION: 0x00923FA0
 void GASTextFieldProto::MakeStyle(const GASFnCall &fnArg, const GFxTextHighlightInfo &hinfoArg)
 {
-    GPtr<GASObject> objVar = *new GASObject(fnArg.Env);
+    GPtr<GASObject> objVar(new GASObject(fnArg.Env), GPtr<GASObject>::Adopt);
     if (hinfoArg.HasUnderlineStyle())
     {
         const char *styleVar;
@@ -1663,7 +1671,7 @@ GFxEditTextCharacterDef::GFxEditTextCharacterDef()
 void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
 {
     const UInt16 id = load->ReadU16();
-    GPtr<GFxEditTextCharacterDef> definition = *new GFxEditTextCharacterDef;
+    GPtr<GFxEditTextCharacterDef> definition(new GFxEditTextCharacterDef, GPtr<GFxEditTextCharacterDef>::Adopt);
     load->LogParse("EditTextChar, id = %d\n", id);
     definition->Read(load, tag.TagType);
     load->AddResource(GFxResourceId(id), definition);
@@ -1672,9 +1680,9 @@ void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &t
 // FUNCTION: 0x00924AF0
 void GASTextFieldProto::getCharBoundaries(const GASFnCall &fn)
 {
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *field;
+    if (GetTextFieldReceiver(fn, field))
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
         if (fn.NArgs >= 1)
         {
             UInt index = UInt(fn.Arg(0).ToNumber(fn.Env));
@@ -1682,7 +1690,7 @@ void GASTextFieldProto::getCharBoundaries(const GASFnCall &fn)
             GRectF characterBounds(GPointF(origin, origin), GSizeF(origin, origin));
             if (field->pDocument->GetCharBoundaries(&characterBounds, index))
             {
-                GPtr<GASRectangleObject> rectangle = *new GASRectangleObject(fn.Env);
+                GPtr<GASRectangleObject> rectangle(new GASRectangleObject(fn.Env), GPtr<GASRectangleObject>::Adopt);
 
                 GASRect bounds;
                 bounds.Left = TwipsToPixels(GASNumber(characterBounds.Left));
@@ -1703,9 +1711,9 @@ void GASTextFieldProto::getCharBoundaries(const GASFnCall &fn)
 // FUNCTION: 0x00924C60
 void GASTextFieldProto::getExactCharBoundaries(const GASFnCall &fn)
 {
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *field;
+    if (GetTextFieldReceiver(fn, field))
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
         if (fn.NArgs >= 1)
         {
             UInt index = UInt(fn.Arg(0).ToNumber(fn.Env));
@@ -1713,7 +1721,7 @@ void GASTextFieldProto::getExactCharBoundaries(const GASFnCall &fn)
             GRectF characterBounds(GPointF(origin, origin), GSizeF(origin, origin));
             if (field->pDocument->GetExactCharBoundaries(&characterBounds, index))
             {
-                GPtr<GASRectangleObject> rectangle = *new GASRectangleObject(fn.Env);
+                GPtr<GASRectangleObject> rectangle(new GASRectangleObject(fn.Env), GPtr<GASRectangleObject>::Adopt);
 
                 GASRect bounds;
                 bounds.Left = TwipsToPixels(GASNumber(characterBounds.Left));
@@ -1827,7 +1835,7 @@ void GFxEditTextCharacter::GetInitialFormats(GFxTextFormat *ptextFmt, GFxTextPar
                     ptextFmt->SetItalic(pfont->IsItalic());
                     if (!pDef->DoesUseDeviceFont() && (UByte(~(pfont->GetFont()->GetFontFlags() >> 6)) & 1))
                     {
-                        GPtr<GFxFontHandle> pfontHandle = *new GFxFontHandle(0, pfont);
+                        GPtr<GFxFontHandle> pfontHandle(new GFxFontHandle(0, pfont), GPtr<GFxFontHandle>::Adopt);
                         ptextFmt->SetFontHandle(pfontHandle);
                     }
                 }
@@ -1891,7 +1899,7 @@ void GASTextFieldProto::getTextFormat(const GASFnCall &fn)
             GFxTextParagraphFormat paragraphFormat;
             field->pDocument->GetTextAndParagraphFormat(&textFormat, &paragraphFormat, first, last);
 
-            GPtr<GASTextFormatObject> format = *new GASTextFormatObject(fn.Env);
+            GPtr<GASTextFormatObject> format(new GASTextFormatObject(fn.Env), GPtr<GASTextFormatObject>::Adopt);
             format->SetTextFormat(fn.Env->GetSC(), textFormat);
             format->SetParagraphFormat(fn.Env->GetSC(), paragraphFormat);
             fn.Result->SetAsObject(format);
@@ -1906,9 +1914,9 @@ void GASTextFieldProto::getTextFormat(const GASFnCall &fn)
 // FUNCTION: 0x00925D20
 void GASTextFieldProto::setNewTextFormat(const GASFnCall &fn)
 {
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *field;
+    if (GetTextFieldReceiver(fn, field))
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
         if (!field->HasStyleSheet() && fn.NArgs >= 1)
         {
             GASObject *object = fn.Arg(0).ToObject(fn.Env);
@@ -2340,9 +2348,9 @@ void GFxEditTextCharacter::TextDocumentListener::Editor_OnChanged(GFxTextEditorK
 void GASTextFieldProto::updateImageSubstitution(const GASFnCall &fn)
 {
     fn.Result->SetBool(false);
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *pthis;
+    if (GetTextFieldReceiver(fn, pthis))
     {
-        GFxEditTextCharacter *pthis = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
         if (fn.NArgs >= 1)
         {
             GASString idStr = fn.Arg(0).ToString(fn.Env);
@@ -2376,7 +2384,8 @@ void GASTextFieldProto::updateImageSubstitution(const GASFnCall &fn)
                             {
                                 GASBitmapData *pbmp = static_cast<GASBitmapData *>(pobj);
                                 GFxImageResource *pimgRes = pbmp->GetImage();
-                                GPtr<GFxShapeWithStyles> pshape = *new GFxShapeWithStyles(0x1fe2);
+                                GPtr<GFxShapeWithStyles> pshape(new GFxShapeWithStyles(0x1fe2),
+                                                                GPtr<GFxShapeWithStyles>::Adopt);
                                 pshape->SetToImage(pimgRes, true);
                                 desc->pImageShape = pshape;
                                 pthis->SetDirtyFlag();
@@ -2425,8 +2434,9 @@ void GFxEditTextCharacter::RebuildUrlZones()
                         if (strcmp(curUrl.ToCStr(), it->pFormat->GetUrl().ToCStr()) != 0)
                         {
                             CSSHolder::UrlZone &zone = *GTL::gconstruct<CSSHolder::UrlZone>(storage);
-                            GPtr<GFxStyledText> copied =
-                                *pDocument->GetStyledText()->CopyStyledText(start, start + length);
+                            GPtr<GFxStyledText> copied(
+                                pDocument->GetStyledText()->CopyStyledText(start, start + length),
+                                GPtr<GFxStyledText>::Adopt);
                             zone.SavedText.GetRawRef() = copied.GetPtr();
                             pCSS->UrlZones.InsertRange(start, length, zone);
                             curUrl.Clear();
@@ -2448,7 +2458,8 @@ void GFxEditTextCharacter::RebuildUrlZones()
         if (!curUrl.IsEmpty())
         {
             CSSHolder::UrlZone &zone = *GTL::gconstruct<CSSHolder::UrlZone>(storage);
-            GPtr<GFxStyledText> copied = *pDocument->GetStyledText()->CopyStyledText(start, start + length);
+            GPtr<GFxStyledText> copied(pDocument->GetStyledText()->CopyStyledText(start, start + length),
+                                       GPtr<GFxStyledText>::Adopt);
             zone.SavedText.GetRawRef() = copied.GetPtr();
             pCSS->UrlZones.InsertRange(start, length, zone);
         }
@@ -2612,7 +2623,7 @@ void GFxEditTextCharacter::ProceedImageSubstitution(const GASFnCall &fnArg, int 
             {
                 GASBitmapData *bmpDataVar = static_cast<GASBitmapData *>(iobjVar);
                 GFxImageResource *imgResVar = bmpDataVar->GetImage();
-                imgShapeVar = *new GFxShapeWithStyles(0x1FE2);
+                imgShapeVar.AdoptPtr(new GFxShapeWithStyles(0x1FE2));
                 imgShapeVar->SetToImage(imgResVar, true);
 
                 screenWidthVar = origWidthVar = Float(PixelsToTwips(imgResVar->GetWidth()));
@@ -2663,7 +2674,7 @@ void GFxEditTextCharacter::ProceedImageSubstitution(const GASFnCall &fnArg, int 
             idStrVar = valVar.ToString(fnArg.Env).ToCStr();
         }
 
-        isElemVar.pImageDesc = *new GFxTextImageDesc;
+        isElemVar.pImageDesc.AdoptPtr(new GFxTextImageDesc);
         GASSERT(isElemVar.pImageDesc);
         isElemVar.pImageDesc->pImageShape = imgShapeVar;
         isElemVar.pImageDesc->BaseLineX = SInt(baseLineXVar);
@@ -2685,9 +2696,9 @@ void GFxEditTextCharacter::ProceedImageSubstitution(const GASFnCall &fnArg, int 
 void GASTextFieldProto::setImageSubstitutions(const GASFnCall &fn)
 {
     fn.Result->SetBool(false);
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    GFxEditTextCharacter *field;
+    if (GetTextFieldReceiver(fn, field))
     {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
         if (fn.NArgs >= 1)
         {
             if (fn.Arg(0).IsNull())
@@ -2824,7 +2835,8 @@ GASFunctionRef GASTextFieldCtorFunction::Register(GASGlobalContext *pgc)
 {
     GASStringContext sc(pgc, 8);
     GASFunctionRef ctor(*new GASTextFieldCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASTextFieldProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASTextFieldProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor),
+                          GPtr<GASObject>::Adopt);
     pgc->SetPrototype(GASBuiltin_TextField, proto);
     pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_TextField), GASValue(ctor));
     pgc->AddBuiltinClassRegistry<GASBuiltin_StyleSheet, GASStyleSheetCtorFunction>(&sc, ctor.GetObjectPtr());
@@ -2856,14 +2868,14 @@ GFxEditTextCharacter::GFxEditTextCharacter(GFxEditTextCharacterDef *def, GFxMovi
         BorderColor.SetAlpha(255);
     }
 
-    ASTextFieldObj = *new GASTextFieldObject(GetGC(), this);
+    ASTextFieldObj.AdoptPtr(new GASTextFieldObject(GetGC(), this));
     pProto = ASTextFieldObj->Get__proto__();
 
     GASAsBroadcaster::InitializeInstance(parent->GetASEnvironment()->GetSC(), this);
     GASAsBroadcaster::AddListener(parent->GetASEnvironment(), this, this);
 
     GPtr<GFxTextAllocator> ptextAlloc = parent->GetMovieRoot()->GetTextAllocator();
-    pDocument = *new GFxTextDocView(ptextAlloc, parent->GetFontManager(), GetLog());
+    pDocument.AdoptPtr(new GFxTextDocView(ptextAlloc, parent->GetFontManager(), GetLog()));
     pDocument->SetDocumentListener(&TextDocListener);
     pDocument->GetStyledText()->SetNewLine0D();
 
