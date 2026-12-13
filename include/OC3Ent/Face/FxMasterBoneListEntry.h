@@ -13,7 +13,7 @@ class FxFaceGraph;
 
 struct FxMasterBonePose
 {
-    __forceinline FxMasterBonePose() : index(~0u)
+    FxMasterBonePose() : index(~0u)
     {
     }
 
@@ -21,12 +21,12 @@ struct FxMasterBonePose
     {
     }
 
-    __forceinline FxMasterBonePose(const FxMasterBonePose &other) : index(other.index), bone(other.bone)
+    FxMasterBonePose(const FxMasterBonePose &other) : index(other.index), bone(other.bone)
     {
     }
 
-    __forceinline FxMasterBonePose(unsigned int nodeIndex, const FxName &name, const FxVec3 &position,
-                                   const FxQuat &rotation, const FxVec3 &scale)
+    FxMasterBonePose(unsigned int nodeIndex, const FxName &name, const FxVec3 &position, const FxQuat &rotation,
+                     const FxVec3 &scale)
         : index(nodeIndex), bone(name, position, rotation, scale)
     {
     }
@@ -38,29 +38,19 @@ struct FxMasterBonePose
 // Pose arrays use the same storage cleanup on normal exit and constructor unwinding.
 template <> struct FxArrayStorage<FxMasterBonePose> : public FxArrayFields<FxMasterBonePose>
 {
-    __forceinline FxArrayStorage()
+    FxArrayStorage()
     {
     }
 
-    explicit __forceinline FxArrayStorage(unsigned length)
+    explicit FxArrayStorage(unsigned length)
     {
-        if (length == 0)
-            data = 0;
-        else
-            data = static_cast<FxMasterBonePose *>(FxAlloc(length * sizeof(*data)));
-        capacity = length;
-        count = 0;
+        Initialize(length);
     }
 
-    explicit __forceinline FxArrayStorage(const FxArrayFields<FxMasterBonePose> *source)
+    explicit FxArrayStorage(const FxArrayFields<FxMasterBonePose> *source)
     {
         unsigned length = source->count;
-        FxMasterBonePose *storage;
-        if (length == 0)
-            storage = 0;
-        else
-            storage = static_cast<FxMasterBonePose *>(FxAlloc(length * sizeof(*data)));
-        data = storage;
+        data = AllocateArrayStorage<FxMasterBonePose>(length);
         capacity = length;
         count = 0;
     }
@@ -68,11 +58,11 @@ template <> struct FxArrayStorage<FxMasterBonePose> : public FxArrayFields<FxMas
     ~FxArrayStorage(); // 0x00A187A0
 };
 
-template <> __forceinline FxArray<FxMasterBonePose>::FxArray(unsigned length) : FxArrayStorage<FxMasterBonePose>(length)
+template <> inline FxArray<FxMasterBonePose>::FxArray(unsigned length) : FxArrayStorage<FxMasterBonePose>(length)
 {
 }
 
-template <> __forceinline FxArray<FxMasterBonePose>::~FxArray()
+template <> inline FxArray<FxMasterBonePose>::~FxArray()
 {
 }
 
@@ -96,7 +86,7 @@ struct FxMasterBoneListEntry
     FxArray<FxMasterBonePose> poses;
 };
 
-template <> __forceinline FxArray<FxMasterBoneListEntry>::~FxArray()
+template <> inline FxArray<FxMasterBoneListEntry>::~FxArray()
 {
     DestroyRange(data, data + count);
     ReleaseStorage();

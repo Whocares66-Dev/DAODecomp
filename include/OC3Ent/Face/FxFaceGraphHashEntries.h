@@ -11,15 +11,13 @@ class FxFaceGraphNode;
 
 struct FxCompiledHashEntry
 {
-    __forceinline FxCompiledHashEntry()
+    FxCompiledHashEntry()
     {
     }
-    __forceinline FxCompiledHashEntry(const FxString &k, const unsigned int &v)
-        : key(k, FxString::CopyBuffer()), value(v)
+    FxCompiledHashEntry(const FxString &k, const unsigned int &v) : key(k, FxString::CopyBuffer()), value(v)
     {
     }
-    __forceinline FxCompiledHashEntry(const FxCompiledHashEntry &other)
-        : key(other.key, FxString::CopyBuffer()), value(other.value)
+    FxCompiledHashEntry(const FxCompiledHashEntry &other) : key(other.key, FxString::CopyBuffer()), value(other.value)
     {
     }
     explicit __forceinline FxCompiledHashEntry(const FxCompiledHashEntry *other) : key(other->key), value(other->value)
@@ -43,14 +41,13 @@ struct FxCompiledHashBucket : FxArrayFields<FxCompiledHashEntry>
 
 struct FxFaceGraphNodeHashEntry
 {
-    __forceinline FxFaceGraphNodeHashEntry()
+    FxFaceGraphNodeHashEntry()
     {
     }
-    __forceinline FxFaceGraphNodeHashEntry(const FxString &s, FxFaceGraphNode *const &n)
-        : name(s, FxString::CopyBuffer()), node(n)
+    FxFaceGraphNodeHashEntry(const FxString &s, FxFaceGraphNode *const &n) : name(s, FxString::CopyBuffer()), node(n)
     {
     }
-    __forceinline FxFaceGraphNodeHashEntry(const FxFaceGraphNodeHashEntry &other)
+    FxFaceGraphNodeHashEntry(const FxFaceGraphNodeHashEntry &other)
         : name(other.name, FxString::CopyBuffer()), node(other.node)
     {
     }
