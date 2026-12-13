@@ -113,7 +113,7 @@ template <class T> ObjectNodeEmitterSpriteLinked<T>::~ObjectNodeEmitterSpriteLin
 // FUNCTION: 0x005848A0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::~ObjectNodeEmitterSpriteLinked
 
 // FUNCTION: 0x00584920
-template <class T> __declspec(noinline) unsigned int ObjectNodeEmitterSpriteLinked<T>::NextRingIndex(unsigned int index)
+template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::NextRingIndex(unsigned int index)
 {
     return (index + 1) & 0xff;
 }
@@ -154,61 +154,77 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Clear()
     ringTail = 0;
 }
 
-// FUNCTION: 0x00584A90
-template <>
-void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(float *position, float *direction,
-                                                                  EmitterUpdateContext *updateContext,
-                                                                  bool directionGiven)
+static inline float SignedSample(int sample)
 {
-    unsigned int cur = ringTail;
-    unsigned int ring = NextRingIndex(cur);
-    unsigned int cnt = emitterBlueprint->ribbonCycleLength;
-    if (cnt > 0)
+    const double signedScale = 2.0f / 32767.0f;
+    const float value = static_cast<float>(sample);
+    return static_cast<float>(value * signedScale - 1.0);
+}
+
+// FUNCTION: 0x00584A90 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::SpawnParticle
+template <class T>
+void ObjectNodeEmitterSpriteLinked<T>::SpawnParticle(float *position, float *direction, EmitterUpdateContext *, bool)
+{
+    const unsigned int index = ringTail;
+    const unsigned int next = NextRingIndex(index);
+    const unsigned int cycle = emitterBlueprint->ribbonCycleLength;
+    if (cycle > 0)
     {
-        segmentCursor = (segmentCursor + 1) % cnt;
+        segmentCursor = (segmentCursor + 1) % cycle;
     }
-    if (ring != ringHead)
+    if (next != ringHead)
     {
-        SpriteParticle *p = &particles[cur];
+        T *particle = &particles[index];
         unsigned int seed = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
-        const double signedScale = 2.0f / 32767.0f;
         const int spinSample = (seed >> 16) & 0x7fff;
-        p->inverseLife = 1.0f / params.life;
-        p->age = 0.0f;
+        particle->inverseLife = 1.0f / params.life;
+        particle->age = 0.0f;
         seed = seed * 0x343fd + 0x269ec3;
         ParticleRandomSeedRibbon = seed;
-        const float spinFactor = static_cast<float>(spinSample * signedScale - 1.0);
-        p->rotationSpeed = spinFactor * params.initialRotationSpeedRange + params.initialRotationSpeed;
+        const float spinFactor = SignedSample(spinSample);
+        particle->rotationSpeed = spinFactor * params.initialRotationSpeedRange + params.initialRotationSpeed;
         const int scaleSample = (seed >> 16) & 0x7fff;
-        const float scaleFactor = static_cast<float>(static_cast<float>(scaleSample) * signedScale - 1.0);
-        p->scale = scaleFactor * params.scaleRange + 1.0f;
-        Birth(&p->position.simd, position, direction, false);
+        const float scaleFactor = SignedSample(scaleSample);
+        particle->scale = scaleFactor * params.scaleRange + 1.0f;
+        Birth(&particle->position.simd, position, direction, false);
         Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
         worldMatrix.ToQuaternion(&rotation, owner->GetScale());
         if (emitterBlueprint->options.physicsEmitter)
         {
-            static_cast<PhysicsSpriteParticle *>(p)->CreatePhysicsActor(
+            static_cast<PhysicsSpriteParticle *>(particle)->CreatePhysicsActor(
                 static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
         }
-        ringTail = ring;
+        ringTail = next;
     }
 }
 
 // FUNCTION: 0x00584C00
-template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::RemoveOldestParticle(unsigned int index)
+template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::RemoveOldestParticle(unsigned int)
 {
     ringHead = NextRingIndex(ringHead);
 }
 
-// FUNCTION: 0x00584C20
-template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UpdateParticles(EmitterUpdateContext *context, float dt)
+static inline void UpdateParticle(SpriteParticle &particle, EmitterUpdateContext *context, EmitterParameters *params,
+                                  float dt)
+{
+    particle.Update(context, params, dt);
+}
+
+static inline void UpdateParticle(PhysicsSpriteParticle &particle, EmitterUpdateContext *context,
+                                  EmitterParameters *params, float dt)
+{
+    particle.UpdateFromPhysics(context, params, dt);
+}
+
+// FUNCTION: 0x00584C20 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::UpdateParticles
+template <class T> void ObjectNodeEmitterSpriteLinked<T>::UpdateParticles(EmitterUpdateContext *context, float dt)
 {
     unsigned int idx = ringHead;
     if (idx != ringTail)
     {
         do
         {
-            SpriteParticle *p = &particles[idx];
+            T *p = &particles[idx];
             float zero = 0.0f;
             if (p->age >= zero)
             {
@@ -231,7 +247,7 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UpdateParticles(
             }
             else
             {
-                p->Update(context, &params, dt);
+                UpdateParticle(*p, context, &params, dt);
             }
             idx = NextRingIndex(idx);
         } while (idx != ringTail);
@@ -289,44 +305,7 @@ extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
 
 namespace GraphicsStructures
 {
-// FUNCTION: 0x00584E10
-template <>
-void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(float *position, float *direction,
-                                                                         EmitterUpdateContext *updateContext,
-                                                                         bool directionGiven)
-{
-    unsigned int idx = ringTail;
-    unsigned int next = NextRingIndex(idx);
-    unsigned int count = emitterBlueprint->ribbonCycleLength;
-    if (count > 0)
-    {
-        segmentCursor = (segmentCursor + 1) % count;
-    }
-    if (next != ringHead)
-    {
-        PhysicsSpriteParticle *__restrict p = &particles[idx];
-        ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle> *__restrict self = this;
-        unsigned seed = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
-        const double signedScale = 2.0f / 32767.0f;
-        const int spinSample = (seed >> 16) & 0x7fff;
-        p->inverseLife = 1.0f / params.life;
-        p->age = 0.0f;
-        const float spinFactor = static_cast<float>(spinSample * signedScale - 1.0);
-        p->rotationSpeed = spinFactor * self->params.initialRotationSpeedRange + self->params.initialRotationSpeed;
-        ParticleRandomSeedRibbon = seed * 0x343fd + 0x269ec3;
-        const int scaleSample = (ParticleRandomSeedRibbon >> 16) & 0x7fff;
-        const float scaleFactor = static_cast<float>(static_cast<float>(scaleSample) * signedScale - 1.0);
-        p->scale = scaleFactor * self->params.scaleRange + 1.0f;
-        Birth(&p->position.simd, position, direction, false);
-        Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
-        worldMatrix.ToQuaternion(&rotation, owner->GetScale());
-        if (emitterBlueprint->options.physicsEmitter)
-        {
-            p->CreatePhysicsActor(static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
-        }
-        ringTail = next;
-    }
-}
+// FUNCTION: 0x00584E10 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::SpawnParticle
 
 static __forceinline unsigned PackLinkedColor(const Math::PointUA4f &color)
 {
@@ -415,16 +394,16 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 unsigned int current = ringHead;
                 if (current != ringTail)
                 {
-                    float segments = static_cast<float>(divisor);
+                    const float segments = static_cast<float>(divisor);
                     do
                     {
                         float startV;
                         if (cycle > 0)
-                            startV = static_cast<float>(segment) / segments;
+                            startV = segment / segments;
                         else
                             startV = previousV;
                         unsigned int nextSegment = segment + 1;
-                        previousV = static_cast<float>(nextSegment) / segments;
+                        previousV = nextSegment / segments;
                         T *particle = &particles[current];
                         Math::Vector4f flipVec;
                         flipVec.z = flipPhase;
@@ -439,13 +418,15 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                         if (nextIndex != ringTail)
                         {
                             T *next = &particles[nextIndex];
-                            float width = scaleY;
-                            const Math::Vector4f *unit = Vector3::Normalized(
-                                &Math::Vector4f(),
-                                Vector3::DivideScalar(&Math::Vector4f(),
-                                                      &Math::Vector4f(F32vec4(next->axisB) + F32vec4(particle->axisB)),
-                                                      2.0f));
-                            up.simd = ScaleAxis(unit->v, width);
+                            const float width = scaleY;
+                            up.simd = ScaleAxis(
+                                Vector3::Normalized(
+                                    &Math::Vector4f(),
+                                    Vector3::DivideScalar(
+                                        &Math::Vector4f(),
+                                        &Math::Vector4f(F32vec4(next->axisB) + F32vec4(particle->axisB)), 2.0f))
+                                    ->v,
+                                width);
                             currentPosition.simd = next->position.simd;
                             emitterBlueprint->EvaluateAgeMap(
                                 colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, next->GetPercentLifeElapsed(),
@@ -484,76 +465,28 @@ template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::RemoveOld
     ringHead = NextRingIndex(ringHead);
 }
 
-// FUNCTION: 0x00584FC0
-template <>
-void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdateParticles(EmitterUpdateContext *context, float dt)
-{
-    unsigned int idx = ringHead;
-    if (idx != ringTail)
-    {
-        do
-        {
-            PhysicsSpriteParticle *p = &particles[idx];
-            float zero = 0.0f;
-            if (p->age >= zero)
-            {
-                p->age = dt + p->age;
-            }
-            bool dead = p->age < zero;
-            if (!dead)
-            {
-                dead = 1.0f <= p->inverseLife * p->age;
-            }
-            if (dead)
-            {
-                unsigned int index = ringHead;
-                RemoveOldestParticle(index);
-                while (index != idx)
-                {
-                    index = NextRingIndex(index);
-                    RemoveOldestParticle(index);
-                }
-            }
-            else
-            {
-                p->UpdateFromPhysics(context, &params, dt);
-            }
-            idx = NextRingIndex(idx);
-        } while (idx != ringTail);
-    }
-    unsigned int i = ringHead;
-    if (i != ringTail)
-    {
-        do
-        {
-            particles[i].UpdateOrientation(context, &params, dt);
-            i = NextRingIndex(i);
-        } while (i != ringTail);
-    }
-}
+// FUNCTION: 0x00584FC0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::UpdateParticles
 
 // FUNCTION: 0x005850E0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Fill
 
-// FUNCTION: 0x00585830
-template <>
-ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLinked(Object *owner,
-                                                                                    ObjectNodeBlueprint *blueprint)
-    : ObjectNodeEmitterSprite<PhysicsSpriteParticle>(owner, blueprint)
+template <class T>
+ObjectNodeEmitterSpriteLinked<T>::ObjectNodeEmitterSpriteLinked(Object *owner, ObjectNodeBlueprint *blueprint)
+    : ObjectNodeEmitterSprite<T>(owner, blueprint)
 {
     flipPhase = 0.0f;
     ringHead = 0;
     ringTail = 0;
     segmentCursor = 0xffffffff;
-    ObjectNodeEmitterBlueprint *obj = static_cast<ObjectNodeEmitterBlueprint *>(blueprint->GetEmitterBlueprint());
-    if (obj != 0)
+    ObjectNodeEmitterBlueprint *emitter = static_cast<ObjectNodeEmitterBlueprint *>(blueprint->GetEmitterBlueprint());
+    if (emitter != 0)
     {
         float v;
-        if (obj->flip.flag3 != 0)
+        if (emitter->flip.flag3 != 0)
         {
             ParticleRandomSeedRibbon = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
-            const double unitScale = 1.0f / 32767.0f;
+            const float unitScale = 1.0f / 32767.0f;
             const int frameSample = (ParticleRandomSeedRibbon >> 16) & 0x7fff;
-            v = static_cast<float>(frameSample * unitScale);
+            v = frameSample * unitScale;
         }
         else
         {
@@ -563,46 +496,23 @@ ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLin
     }
     particles.SetSize(0x101);
 }
+
+// FUNCTION: 0x00585830 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLinked
+template ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLinked(Object *,
+                                                                                             ObjectNodeBlueprint *);
 
 // FUNCTION: 0x00585940 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::Fill
 
-// FUNCTION: 0x00586090
-template <>
-ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Object *owner,
-                                                                             ObjectNodeBlueprint *blueprint)
-    : ObjectNodeEmitterSprite<SpriteParticle>(owner, blueprint)
-{
-    flipPhase = 0.0f;
-    ringHead = 0;
-    ringTail = 0;
-    segmentCursor = 0xffffffff;
-    ObjectNodeEmitterBlueprint *obj = static_cast<ObjectNodeEmitterBlueprint *>(blueprint->GetEmitterBlueprint());
-    if (obj != 0)
-    {
-        float v;
-        if (obj->flip.flag3 != 0)
-        {
-            ParticleRandomSeedRibbon = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
-            const double unitScale = 1.0f / 32767.0f;
-            const int frameSample = (ParticleRandomSeedRibbon >> 16) & 0x7fff;
-            v = static_cast<float>(frameSample * unitScale);
-        }
-        else
-        {
-            v = 0.0f;
-        }
-        flipPhase = v;
-    }
-    particles.SetSize(0x101);
-}
+// FUNCTION: 0x00586090 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::ObjectNodeEmitterSpriteLinked
+template ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Object *, ObjectNodeBlueprint *);
 
 } // namespace GraphicsStructures
 // the particle pool's indexed batch: the arguments are evaluated before the
 // call's constant pushes (the exe keeps the zero in a register for them)
-static __forceinline Graphics::Batch *CreateParticleBatch(Graphics::GraphicsDriver *device,
-                                                          Graphics::IndexRenderStream *indexBuffer,
-                                                          ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams,
-                                                          GraphicsStructures::VertexElement *declaration)
+static inline Graphics::Batch *CreateParticleBatch(Graphics::GraphicsDriver *device,
+                                                   Graphics::IndexRenderStream *indexBuffer,
+                                                   ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams,
+                                                   GraphicsStructures::VertexElement *declaration)
 {
     return device->CreateIndexedBatch(indexBuffer, streams, 0x600, 0, 0, 0, 0, declaration, 0x400, 0, 1);
 }
