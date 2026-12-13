@@ -846,11 +846,7 @@ void GASDateCtorFunction::GlobalCtor(const GASFnCall &fnArg)
     if (fnArg.ThisPtr && fnArg.ThisPtr->GetObjectType() == GASObjectInterface::Object_Date)
         dateObj = static_cast<GASDate *>(fnArg.ThisPtr);
     else
-    {
-        GASDate *date = new GASDate(fnArg.Env);
-        // The empty GPtr takes ownership of the initial reference.
-        dateObj.GetRawRef() = date;
-    }
+        dateObj.AdoptPtr(new GASDate(fnArg.Env));
 
     if (fnArg.NArgs == 1)
         dateObj->SetDate(static_cast<SInt64>(fnArg.Arg(0).ToNumber(fnArg.Env)));
