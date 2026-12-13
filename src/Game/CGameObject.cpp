@@ -141,7 +141,7 @@ bool CGameObjectArray::GetGameObject(unsigned int id, CGameObject **out)
 // FUNCTION: 0x00A581F0
 bool CGameObject::IsOfTypeMask(unsigned int mask)
 {
-    return ((1u << (typeId - 1)) & mask) != 0;
+    return ((1u << (objectType - 1)) & mask) != 0;
 }
 
 // FUNCTION: 0x00A58210

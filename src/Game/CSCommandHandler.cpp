@@ -507,7 +507,7 @@ bool CSCommandHandler::IsValidAbilityTarget(int userId, int targetId, char flags
     {
         return false;
     }
-    int t = obj->typeId;
+    int t = obj->objectType;
     if (t == 6)
     {
         if (userId == targetId)

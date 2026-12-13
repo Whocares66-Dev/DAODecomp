@@ -531,7 +531,7 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
         if (objects->GetGameObject(list[i], &object) == DAT_00B59409 && object->AsObject() &&
             object->AsObject()->IsActive() && !object->AsObject()->ForScript_IsDead())
         {
-            if (object->typeId == 6)
+            if (object->objectType == 6)
             {
                 CCCreature *creature = object->GetCreature();
                 unsigned int present = creature->triggerSet.VectorContains(CGameObject_data.Get());

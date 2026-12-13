@@ -2350,14 +2350,14 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
                                     o->RunEventScript(tmp);
                                     o->redirectedEvent = 0;
                                 }
-                                else if (obj->typeId == 4)
+                                else if (obj->objectType == 4)
                                 {
                                     CCArea *a = obj->AsArea();
                                     a->redirectedEvent = ev;
                                     a->RunAreaEventScript(tmp);
                                     a->redirectedEvent = 0;
                                 }
-                                else if (obj->typeId == 3)
+                                else if (obj->objectType == 3)
                                 {
                                     CCModule *m = obj->AsModule();
                                     m->redirectedEvent = ev;

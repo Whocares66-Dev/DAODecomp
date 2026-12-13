@@ -4755,11 +4755,11 @@ int CVirtualMachineCommands::GETLOCALFLOAT(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0)
     {
-        if (obj->typeId == 4)
+        if (obj->objectType == 4)
         {
             backend = GetVariables(obj->AsArea());
         }
-        else if (obj->typeId == 3)
+        else if (obj->objectType == 3)
         {
             backend = GetVariables(obj->AsModule());
         }
@@ -4934,11 +4934,11 @@ int CVirtualMachineCommands::GETLOCALOBJECT(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0)
     {
-        if (obj->typeId == 4)
+        if (obj->objectType == 4)
         {
             backend = GetVariables(obj->AsArea());
         }
-        else if (obj->typeId == 3)
+        else if (obj->objectType == 3)
         {
             backend = GetVariables(obj->AsModule());
         }
@@ -5286,11 +5286,11 @@ int CVirtualMachineCommands::GETLOCALCOMMAND(int, int)
     CGameObject *go = g_clientExoApp->GetGameObjectById(obj);
     if (go != 0)
     {
-        if (go->typeId == 4)
+        if (go->objectType == 4)
         {
             sb = GetVariables(go->AsArea());
         }
-        else if (go->typeId == 3)
+        else if (go->objectType == 3)
         {
             sb = GetVariables(go->AsModule());
         }
@@ -5421,11 +5421,11 @@ int CVirtualMachineCommands::GETLOCALRESOURCE(int, int)
     {
         sb = 0;
     }
-    else if (obj->typeId == 4)
+    else if (obj->objectType == 4)
     {
         sb = GetVariables(obj->AsArea());
     }
-    else if (obj->typeId == 3)
+    else if (obj->objectType == 3)
     {
         sb = GetVariables(obj->AsModule());
     }
@@ -5822,7 +5822,7 @@ int CVirtualMachineCommands::HANDLEEVENT(int, int)
             o->DeliverEventScript(ev, &script);
             ev = 0;
         }
-        else if (obj->typeId == 4)
+        else if (obj->objectType == 4)
         {
             CCArea *a = obj->AsArea();
             if (script.size() == zero)
@@ -5830,7 +5830,7 @@ int CVirtualMachineCommands::HANDLEEVENT(int, int)
             a->RunEventScript(ev, &script);
             ev = 0;
         }
-        else if (obj->typeId == 3)
+        else if (obj->objectType == 3)
         {
             CCModule *m = obj->AsModule();
             if (script.size() == zero)
@@ -6199,7 +6199,7 @@ int CVirtualMachineCommands::GETOBJECTTYPE(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(id);
     if (obj != 0)
     {
-        unsigned char ty = obj->typeId;
+        unsigned char ty = obj->objectType;
         t = 1 << (ty - 1);
     }
     if (g_pVirtualMachine->StackPushInteger(t) != 0)
