@@ -761,26 +761,19 @@ static inline Math::Vector4f *SetEndpoint(Math::Vector4f &dst, const Math::Vecto
     dst.v = src.v;
     return &dst;
 }
-// Construct the normalized return value directly in its aligned direction slot.
-struct DirectionWorkspace
-{
-    Math::Vector4f dir;
-    Math::Vector4f difference;
-};
+
 // FUNCTION: 0x0073F230
 void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, bool filter,
                                ECBase::ECDynArray<CCCreature *> *out)
 {
-    DirectionWorkspace heading;
-    Math::Vector4f &difference = heading.difference;
-    difference.v = _mm_sub_ps(pos->v, creature->position.v);
-    Vector3::Normalized(&heading.dir, &difference);
-    float radius = creature->Movement()->parameters->radius;
-    difference.y = -heading.dir.x;
-    float lateralX = heading.dir.y * radius;
-    Math::Vector4f side(lateralX, difference.y * radius, 0.0f * radius);
+    Math::Vector4f dir;
+    NormalizeDirection(dir, Sub(*pos, creature->position));
+    const float radius = creature->Movement()->parameters->radius;
+    const Math::Vector4f lateral(dir.y, -dir.x, 0.0f);
+    const float lateralX = lateral.x * radius;
+    const Math::Vector4f side(lateralX, lateral.y * radius, lateral.z * radius);
     ObjectsNearCreature(creature, creature->PersonalSpace() + 1.0f, filter, out);
-    Math::Vector4f end = Add(*pos, Math::Vector4f(heading.dir.x * radius, lateralX, heading.dir.z * radius));
+    const Math::Vector4f end = Add(*pos, Math::Vector4f(dir.x * radius, lateralX, dir.z * radius));
     unsigned i = 0;
     if (i < CallVectorSize(out))
     {
@@ -792,7 +785,7 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
             const Math::Vector4f *center = &other->position;
             const Math::Vector4f delta(_mm_sub_ps(center->v, _mm_load_ps(&creature->position.x)));
             const float otherRadius = other->Movement()->parameters->radius;
-            if (Dot(delta, heading.dir) >= 0.0f)
+            if (Dot(delta, dir) >= 0.0f)
             {
                 Math::Vector4f a(0.0f, 0.0f, 0.0f), b(0.0f, 0.0f, 0.0f);
                 int count =
@@ -815,9 +808,9 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
             }
             const float radiusSquared = otherRadius * otherRadius;
             const Math::Vector4f fromStart(_mm_sub_ps(center->v, _mm_load_ps(&creature->position.x)));
-            difference.v = _mm_sub_ps(center->v, pos->v);
+            const Math::Vector4f fromEnd = Sub(*center, *pos);
             const Vector3f startXY(fromStart.x, fromStart.y, 0.0f);
-            const Vector3f endXY(difference.x, difference.y, 0.0f);
+            const Vector3f endXY(fromEnd.x, fromEnd.y, 0.0f);
             if (radiusSquared < startXY.Dot(startXY) && radiusSquared < endXY.Dot(endXY))
             {
                 out->RemoveValue(other);
