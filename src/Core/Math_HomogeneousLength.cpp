@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include "Math/Vector3f.h"
 #include <math.h>
 
 namespace Math
@@ -9,15 +10,12 @@ namespace Math
 // FUNCTION: 0x004EAD30
 float __cdecl HomogeneousLength(float *v)
 {
-    __declspec(align(16)) float t[3];
-    float zero = 0.0f;
-    float scale = (v[3] != zero) ? 1.0f / v[3] : 1.0f;
-    t[0] = v[0] * scale;
-    t[1] = v[1] * scale;
-    t[2] = v[2] * scale;
-    float y = t[1];
-    float x = t[0];
-    float s = (x * x + y * y) + t[2] * t[2];
-    return (float)sqrt((double)s);
+    const float scale = v[3] != 0.0f ? 1.0f / v[3] : 1.0f;
+    const Vector3f point(v[0] * scale, v[1] * scale, v[2] * scale);
+    const float y = point.y;
+    const float x = point.x;
+    const float z = point.z;
+    const float lengthSquared = x * x + y * y + z * z;
+    return sqrtf(lengthSquared);
 }
 } // namespace Math
