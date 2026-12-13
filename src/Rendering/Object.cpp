@@ -872,13 +872,15 @@ GraphicsStructures::TriggerSubObject::TriggerSubObject(const Vector3f *srcPoints
 {
     triangleCorners.SetSize(cornerCount);
     points.SetSize(pointCount);
-    for (int i = 0; i < (int)cornerCount; ++i)
+    const int numCorners = cornerCount;
+    for (int i = 0; i < numCorners; ++i)
     {
         Math::Vector4f v;
         LoadVector3(v, &srcCorners[i]);
         triangleCorners[i].simd = v.v;
     }
-    for (int i = 0; i < (int)pointCount; ++i)
+    const int numPoints = pointCount;
+    for (int i = 0; i < numPoints; ++i)
     {
         Math::Vector4f v;
         LoadVector3(v, &srcPoints[i]);
@@ -930,7 +932,7 @@ unsigned char GraphicsStructures::Object::FindTriggerVertexNearSegment(const Mat
                 sqrtf((separation.x * separation.x + separation.y * separation.y) + separation.z * separation.z);
             if (distance < s_triggerSegmentTolerance)
             {
-                *outVertexIndex = static_cast<int>(index);
+                *outVertexIndex = index;
                 return 1;
             }
         }
@@ -1438,14 +1440,14 @@ void GraphicsStructures::ExportValue::BlendTreeRotation(Quaternion *output, ::An
                 CopyRotation(accum, first->rotation);
                 total = first->weight;
                 unsigned int j = 1;
-                if (1 < static_cast<unsigned int>(node->childCount))
+                if (1u < node->childCount)
                 {
                     do
                     {
                         CopyRotation(sample, nodes[node->firstChild + j].rotation);
                         AccumulateWeightedRotation(&accum, &sample, &total, nodes[node->firstChild + j].weight);
                         ++j;
-                    } while (j < static_cast<unsigned int>(node->childCount));
+                    } while (j < node->childCount);
                 }
                 CopyRotation(node->rotation, accum);
             }
@@ -1768,7 +1770,7 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f *outCente
         Math::Matrix4x4f::Row pos;
         diff.v = _mm_sub_ps(_mm_load_ps(&boundsMax.x), _mm_load_ps(&boundsMin.x));
         float len2 = diff.y * diff.y + diff.x * diff.x + diff.z * diff.z;
-        if (len2 <= (double)0.0001f)
+        if (len2 <= 0.0001f)
             return false;
         unsigned tracked = flags & 0x100;
         pos.x = 0.0;
@@ -1797,7 +1799,7 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f *outCente
             diff.y = place.y;
             diff.z = place.z;
             float d2 = Math::Vector4f::DistanceSquared(&diff, outCenter);
-            float quarter = (float)(len2 * 0.25);
+            float quarter = len2 * 0.25;
             if (d2 > quarter)
                 *radius = Math::FastSqrt(d2);
             else
@@ -2020,7 +2022,7 @@ void GraphicsStructures::Object::BakeStatic()
         c.w = 1.0f;
         Math::Vector4f *r = Math::Matrix4x4f::MultiplyVector4(&diff, mat, c);
         boundingSphereCenter = *r;
-        boundingSphereRadius = (float)(len * 0.5);
+        boundingSphereRadius = len * 0.5;
         SetFlagBits(0x20000);
     }
 }
@@ -4252,7 +4254,7 @@ bool GraphicsStructures::Object::HasPhysicsNodes()
 static inline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh, GraphicsStructures::Object *owner,
                                  Math::Vector4f &place, Quaternion &orientation)
 {
-    Math::Matrix4x4f *matrix = static_cast<Graphics::IRenderableNode *>(mesh)->GetWorldMatrix();
+    Math::Matrix4x4f *matrix = mesh->GetWorldMatrix();
     place.x = matrix->row0.w;
     place.y = matrix->row1.w;
     place.z = matrix->row2.w;
@@ -4422,9 +4424,9 @@ void GraphicsStructures::Object::BuildClipLists(double)
             Animation::BlendNode &node = blendNodes[i];
             float sum = 0.0f;
             unsigned j;
-            for (j = 0; j < (unsigned)node.childCount; ++j)
+            for (j = 0; j < node.childCount; ++j)
                 sum += blendNodes[node.firstChild + j].weight;
-            for (j = 0; j < (unsigned)node.childCount; ++j)
+            for (j = 0; j < node.childCount; ++j)
                 blendNodes[node.firstChild + j].weight /= sum;
         }
     }
@@ -4782,7 +4784,7 @@ Animation::ModelAnimationTree::Entry::Entry(bool flag, float time)
 {
     alive = flag;
     double t = time * 65535.0;
-    rate = (float)(t / GetClipLength());
+    rate = t / GetClipLength();
     previousTime = 0;
     playhead = 0;
     clipId = 0xffff;
