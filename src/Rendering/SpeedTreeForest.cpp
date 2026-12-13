@@ -794,8 +794,8 @@ void GraphicsStructures::SpeedTreeInstance::SetLod(float lod)
     }
     CSpeedTreeRT::SLodValues s;
     model->GetLodValues(s, lod);
-    kindAlpha[0] = s.kindAlpha0;
-    kindAlpha[1] = s.kindAlpha1;
+    branchAlpha = s.kindAlpha0;
+    frondAlpha = s.kindAlpha1;
     branchLod = s.branchLod;
     int f = s.frondLod - 1;
     int zero = 0;
@@ -803,7 +803,7 @@ void GraphicsStructures::SpeedTreeInstance::SetLod(float lod)
     if (s.leaf0 > -1)
     {
         leafLod[0] = s.leaf0;
-        kindAlpha[2] = s.kindAlpha2;
+        leafAlpha[0] = s.kindAlpha2;
     }
     else
     {
@@ -812,7 +812,7 @@ void GraphicsStructures::SpeedTreeInstance::SetLod(float lod)
     if (s.leaf1 > -1)
     {
         leafLod[1] = s.leaf1;
-        kindAlpha[3] = s.kindAlpha3;
+        leafAlpha[1] = s.kindAlpha3;
     }
     else
     {
@@ -849,16 +849,16 @@ inline __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::GetKindL
     {
     case 1:
         *level = branchLod;
-        *alpha = kindAlpha[0] / 255.0;
+        *alpha = branchAlpha / 255.0;
         return;
     case 2:
         *level = frondLod;
-        *alpha = kindAlpha[1] / 255.0;
+        *alpha = frondAlpha / 255.0;
         return;
     case 4:
     case 8:
         *level = leafLod[slot];
-        *alpha = kindAlpha[slot + 2] / 255.0;
+        *alpha = leafAlpha[slot] / 255.0;
         return;
     }
 }
@@ -868,7 +868,7 @@ inline __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::GetKindL
 // FUNCTION: 0x0052CF20
 bool GraphicsStructures::SpeedTreeInstance::IsActive()
 {
-    return unk8;
+    return active;
 }
 
 // FUNCTION: 0x0052CF30
@@ -2557,13 +2557,14 @@ bool GraphicsStructures::SpeedTreeModel::LoadTree(const ECBase::ECString &name, 
 
 // FUNCTION: 0x00531D00
 GraphicsStructures::SpeedTreeInstance::SpeedTreeInstance(SpeedTreeModel *m, int id)
-    : model(m), flags(3), serial(id), ownedBuffer(0), yaw(0), scale(1), windMatrixOffset(0), drawBillboard(0),
-      billboardFade(1), lod(0), branchLod(0), frondLod(0), physicsObject(0), physicsActor(0), simulatableNode(0),
-      billboardId(0xffff)
+    : model(m), flags(3), serial(id), ownedBuffer(0), position(0.0f, 0.0f, 0.0f), tint(0.0f, 0.0f, 0.0f, 1.0f),
+      tintFrond(0.0f, 0.0f, 0.0f, 1.0f), tintLeaf(0.0f, 0.0f, 0.0f, 1.0f), yaw(0), scale(1), windMatrixOffset(0),
+      drawBillboard(0), billboardFade(1), lod(0), branchLod(0), frondLod(0), physicsObject(0), physicsActor(0),
+      simulatableNode(0), branchAlpha(1.0f), frondAlpha(1.0f), sphereCenter(0.0f, 0.0f, 0.0f), billboardId(0xffff)
 {
     unsigned int counter = s_windCounter;
     slotIndex = counter % 5;
-    Tint &color = tint;
+    Math::Vector4f &color = tint;
     color.x = 1.0;
     color.y = 1.0;
     s_windCounter = counter + 1;
@@ -4473,12 +4474,12 @@ bool GraphicsStructures::SpeedTreeLibrary::FinishLoading()
     {
         CSpeedTreeRT::EWindMethod wind[3];
         CSpeedTreeRT::ELightingMethod lighting[3];
-        lighting[0] = (CSpeedTreeRT::ELightingMethod)0;
-        lighting[2] = (CSpeedTreeRT::ELightingMethod)0;
-        lighting[1] = (CSpeedTreeRT::ELightingMethod)0;
-        wind[0] = (CSpeedTreeRT::EWindMethod)0;
-        wind[2] = (CSpeedTreeRT::EWindMethod)0;
-        wind[1] = (CSpeedTreeRT::EWindMethod)0;
+        lighting[0] = CSpeedTreeRT::ELightingMethod();
+        lighting[2] = CSpeedTreeRT::ELightingMethod();
+        lighting[1] = CSpeedTreeRT::ELightingMethod();
+        wind[0] = CSpeedTreeRT::EWindMethod();
+        wind[2] = CSpeedTreeRT::EWindMethod();
+        wind[1] = CSpeedTreeRT::EWindMethod();
         ECBase::ECDynArray<SpeedTreeModel *> ids(0);
         unsigned int total;
         SpeedTreeModel **it;

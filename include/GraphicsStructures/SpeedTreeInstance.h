@@ -11,39 +11,6 @@
 #include "Graphics/IRenderableNode.h"
 
 class CInstance;
-struct Position : Math::Vector4f
-{
-    __forceinline Position()
-    {
-        x = 0;
-        y = 0;
-        z = 0;
-    }
-};
-struct Tint : Math::Vector4f
-{
-    __forceinline Tint()
-    {
-        x = 0;
-        y = 0;
-        z = 0;
-        w = 1;
-    }
-    using Math::Vector4f::operator=;
-};
-struct Alpha4
-{
-    float v[4];
-    __forceinline Alpha4()
-    {
-        v[0] = 1;
-        v[1] = 1;
-    }
-    __forceinline operator float *()
-    {
-        return v;
-    }
-};
 namespace Physics
 {
 class RigidBodyPrototype;
@@ -52,7 +19,10 @@ class PhysicsActor;
 class IPhysicsScene;
 } // namespace Physics
 class CSpeedWind;
-namespace ECBase { template <class T> class ECDynArray; }
+namespace ECBase
+{
+template <class T> class ECDynArray;
+}
 namespace GraphicsStructures
 {
 struct BillboardVertex;
@@ -62,11 +32,11 @@ class SpeedTreeInstance : public Physics::ISimulatable
   public:
     virtual ~SpeedTreeInstance(); // slot 0, 0x005313A0
     virtual Graphics::IAnimatable *GetAnimatable();
-    virtual void SetSimulatableUserData(void *value); /* override slot 2, not yet matched, named after
-                                                         GraphicsStructures::Object::SetSimulatableUserData */
-    virtual void *GetSimulatableUserData();           /* override slot 3, not yet matched, named after
-                                                         GraphicsStructures::Object::GetSimulatableUserData
-                                                       */
+    virtual void SetSimulatableUserData(void *value);                   /* override slot 2, not yet matched, named after
+                                                                           GraphicsStructures::Object::SetSimulatableUserData */
+    virtual void *GetSimulatableUserData();                             /* override slot 3, not yet matched, named after
+                                                                           GraphicsStructures::Object::GetSimulatableUserData
+                                                                         */
     virtual bool AttachToPhysicsScene(Physics::IPhysicsScene *scene);   // override slot 4, matched, 0x00531E90
     virtual bool DetachFromPhysicsScene(Physics::IPhysicsScene *scene); // override slot 5, matched, 0x0052E350
     virtual Physics::ISimulatableNode *FindSimulatableNodeByName(
@@ -109,48 +79,50 @@ class SpeedTreeInstance : public Physics::ISimulatable
         unsigned int flags;
         struct
         {
-            unsigned char unk8 : 1;
+            unsigned char active : 1;
             unsigned char visible : 1;
         };
     }; // +0x8
-    int serial;             // +0xC
-    SpeedTreeModel *model;  // +0x10
-    char pad_0014[0xC];     // +0x14 unproven
-    Position position;      // +0x20
-    Tint tint;              // +0x30
-    Tint tintFrond;         // +0x40
-    Tint tintLeaf;          // +0x50
-    float yaw;              // +0x60
-    float scale;            // +0x64
-    float windMatrixOffset; // +0x68
-    bool drawBillboard;     // +0x6C
-    char pad_006D[0x3];     // +0x6D unproven
-    float billboardFade;    // +0x70
-    float lod;              // +0x74
-    int branchLod;          // +0x78
-    int frondLod;           // +0x7C
-    int leafLod[2];         // +0x80
+    int serial;               // +0xC
+    SpeedTreeModel *model;    // +0x10
+    char pad_0014[0xC];       // +0x14 unproven
+    Math::Vector4f position;  // +0x20
+    Math::Vector4f tint;      // +0x30
+    Math::Vector4f tintFrond; // +0x40
+    Math::Vector4f tintLeaf;  // +0x50
+    float yaw;                // +0x60
+    float scale;              // +0x64
+    float windMatrixOffset;   // +0x68
+    bool drawBillboard;       // +0x6C
+    char pad_006D[0x3];       // +0x6D unproven
+    float billboardFade;      // +0x70
+    float lod;                // +0x74
+    int branchLod;            // +0x78
+    int frondLod;             // +0x7C
+    int leafLod[2];           // +0x80
     char pad_0088[8];
-    __m128 renderTransform[4]; // +0x88 unproven
+    __m128 renderTransform[4]; // +0x90
     float yawVector[4];        // +0xD0
     // +0xE0: the physics object the scene made for this tree
     // (IPhysicsScene::CreatePhysicsObject, scene slot 1): its slot 0 deletes it,
     // slot 3 creates the actor from a RigidBodyPrototype, slot 5 releases the
     // actor
     Physics::PhysicsObject *physicsObject;
-    Physics::PhysicsActor *physicsActor; // +0xE4
+    Physics::PhysicsActor *physicsActor;        // +0xE4
     Physics::ISimulatableNode *simulatableNode; // +0xE8
-    Alpha4 kindAlpha;                    // +0xEC
-    char pad_00FC[0x4];                  // +0xFC unproven
-    Position sphereCenter;               // +0x100
-    float size;                          // +0x110
-    unsigned short billboardId;          // +0x114
-    signed char drawDistanceStep;        // +0x116
-    char pad_0117[0x1];                  // +0x117 unproven
-    float nearDistanceSquared;           // +0x118
-    float farDistanceSquared;            // +0x11C
-    Graphics::IRenderableNode::Head partition; // +0x120
-    int slotIndex;                       // +0x128
-    char pad_012C[0x4];                  // +0x12C to the end, unproven
+    float branchAlpha;                          // +0xEC
+    float frondAlpha;                           // +0xF0
+    float leafAlpha[2];                         // +0xF4
+    char pad_00FC[0x4];                         // +0xFC unproven
+    Math::Vector4f sphereCenter;                // +0x100
+    float size;                                 // +0x110
+    unsigned short billboardId;                 // +0x114
+    signed char drawDistanceStep;               // +0x116
+    char pad_0117[0x1];                         // +0x117 unproven
+    float nearDistanceSquared;                  // +0x118
+    float farDistanceSquared;                   // +0x11C
+    Graphics::IRenderableNode::Head partition;  // +0x120
+    int slotIndex;                              // +0x128
+    char pad_012C[0x4];                         // +0x12C to the end, unproven
 };
 } // namespace GraphicsStructures

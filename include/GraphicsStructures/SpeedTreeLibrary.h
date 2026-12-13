@@ -58,28 +58,25 @@ class SpeedTreeLibrary
     void UpdateModels();                                                   // 0x00532A10
     void UpdateWinds(float dt);                                            // 0x0052ED90
 
-    CSpeedWind winds[5];                                  // +0x004
-    CSpeedWind extraWind;                                 // +0x018
-    float field1C;                                        // +0x01C
-    ECBase::ECDynArray<Math::VectorUA4f> windMatrices[5]; // +0x020
-    ECBase::ECDynArray<float> rustleAngles[5];            // +0x070
-    ECBase::ECDynArray<float> rockAngles[5];              // +0x0C0
-    ECBase::ECDynArray<Math::VectorUA4f> leafAngles[5];   // +0x110
-    float windSwayTime[5];                                // +0x160
-    Math::VectorUA4f windSway[5];                         // +0x174
-    ECBase::ECDynArray<float> windPhases;                 // +0x1C4
-    Multithreading::SynchSafePointer<Mesh> branchMesh;    // +0x1D4
-    Multithreading::SynchSafePointer<Mesh> frondMesh;     // +0x1DC
-    Multithreading::SynchSafePointer<Mesh> leafCardMesh;  // +0x1E4
-    Multithreading::SynchSafePointer<Mesh> leafMeshMesh;  // +0x1EC
-    ECBase::ECDynArray<SpeedTreeModel *> models;          // +0x1F4
-    ECBase::ECDynArray<Math::VectorUA4f> billboardTexCoords;  // +0x204
+    CSpeedWind winds[5];                                     // +0x004
+    CSpeedWind extraWind;                                    // +0x018
+    float field1C;                                           // +0x01C
+    ECBase::ECDynArray<Math::VectorUA4f> windMatrices[5];    // +0x020
+    ECBase::ECDynArray<float> rustleAngles[5];               // +0x070
+    ECBase::ECDynArray<float> rockAngles[5];                 // +0x0C0
+    ECBase::ECDynArray<Math::VectorUA4f> leafAngles[5];      // +0x110
+    float windSwayTime[5];                                   // +0x160
+    Math::VectorUA4f windSway[5];                            // +0x174
+    ECBase::ECDynArray<float> windPhases;                    // +0x1C4
+    Multithreading::SynchSafePointer<Mesh> branchMesh;       // +0x1D4
+    Multithreading::SynchSafePointer<Mesh> frondMesh;        // +0x1DC
+    Multithreading::SynchSafePointer<Mesh> leafCardMesh;     // +0x1E4
+    Multithreading::SynchSafePointer<Mesh> leafMeshMesh;     // +0x1EC
+    ECBase::ECDynArray<SpeedTreeModel *> models;             // +0x1F4
+    ECBase::ECDynArray<Math::VectorUA4f> billboardTexCoords; // +0x204
     union {
         unsigned int flags; // +0x214
-        struct
-        {
-            unsigned char acceptingTrees : 1;
-        };
+        unsigned char acceptingTrees : 1;
     };
     unsigned int billboardTexCoordCount; // +0x218
 
