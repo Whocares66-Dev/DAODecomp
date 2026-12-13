@@ -62,10 +62,7 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     int Depth;
     UInt CreateFrame;
     Float Ratio;
-    union {
-        GFxASCharacter *pParent;
-        GFxCharacter *pParentChar;
-    };
+    GFxASCharacter *pParent; // +0x24
 
     Cxform ColorTransform;
     Matrix Matrix_1;
@@ -294,32 +291,17 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     {
     }
 
-    virtual GFxMovieRoot *GetMovieRoot() const
-    {
-        return (pParentChar) ? pParentChar->GetMovieRoot() : NULL;
-    }
+    virtual GFxMovieRoot *GetMovieRoot() const;
 
     virtual GFxCharacterDef *GetCharacterDef() const = 0;
 
-    virtual GFxMovieDefImpl *GetResourceMovieDef() const
-    {
-        return pParentChar->GetResourceMovieDef();
-    }
+    virtual GFxMovieDefImpl *GetResourceMovieDef() const;
 
-    virtual class GFxFontManager *GetFontManager() const
-    {
-        return pParentChar->GetFontManager();
-    }
+    virtual class GFxFontManager *GetFontManager() const;
 
-    virtual GFxASCharacter *GetLevelMovie(SInt levelArg) const
-    {
-        return pParentChar->GetLevelMovie(levelArg);
-    }
+    virtual GFxASCharacter *GetLevelMovie(SInt levelArg) const;
 
-    virtual GFxASCharacter *GetASRootMovie() const
-    {
-        return pParentChar->GetASRootMovie();
-    }
+    virtual GFxASCharacter *GetASRootMovie() const;
 
     UInt GetVersion() const;
     GINLINE bool IsCaseSensitive() const
@@ -1170,6 +1152,31 @@ class GFxASCharacter : public GFxCharacter, public GASObjectInterface
         return StateChangeFlags;
     }
 };
+
+inline GFxMovieRoot *GFxCharacter::GetMovieRoot() const
+{
+    return pParent ? pParent->GetMovieRoot() : NULL;
+}
+
+inline GFxMovieDefImpl *GFxCharacter::GetResourceMovieDef() const
+{
+    return pParent->GetResourceMovieDef();
+}
+
+inline GFxFontManager *GFxCharacter::GetFontManager() const
+{
+    return pParent->GetFontManager();
+}
+
+inline GFxASCharacter *GFxCharacter::GetLevelMovie(SInt levelArg) const
+{
+    return pParent->GetLevelMovie(levelArg);
+}
+
+inline GFxASCharacter *GFxCharacter::GetASRootMovie() const
+{
+    return pParent->GetASRootMovie();
+}
 
 class GFxPointTestCache;
 class GFxPointTestCacheProvider;

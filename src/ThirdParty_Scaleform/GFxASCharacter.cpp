@@ -293,13 +293,13 @@ GFxCharacter::~GFxCharacter() throw()
 GFxScale9GridInfo *GFxCharacter::GetScale9GridInfo(Float pixelScale) const
 {
     Matrix matrix(Matrix_1);
-    GFxCharacter *parent = pParentChar;
+    GFxASCharacter *parent = GetParent();
     while (parent)
     {
         if (parent->GetScale9Grid())
             break;
         matrix.Append(parent->GetMatrix());
-        parent = parent->pParentChar;
+        parent = parent->GetParent();
     }
     if (!parent)
         return 0;
