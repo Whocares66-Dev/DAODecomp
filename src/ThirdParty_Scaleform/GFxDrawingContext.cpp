@@ -65,9 +65,8 @@ bool GFxDrawingContext::SameLineStyle(Float lineWidth, UInt rgba, bool hinting, 
     if (style.HasComplexFill())
         return false;
     return style.GetColor().Raw == rgba && style.GetWidth() == UInt(lineWidth) && style.GetStrokeHinting() == hinting &&
-           (style.GetStyle() & GFxLineStyle::LineScaling_Mask) == UInt(scaling) &&
-           (style.GetStyle() & GFxLineStyle::LineCap_Mask) == UInt(caps) &&
-           (style.GetStyle() & GFxLineStyle::LineJoin_Mask) == UInt(joins) && style.GetMiterSize() == miterLimit;
+           style.GetScaling() == scaling && style.GetStartCap() == caps && style.GetJoin() == joins &&
+           style.GetMiterSize() == miterLimit;
 }
 
 // FUNCTION: 0x009DB930
