@@ -364,7 +364,8 @@ CCObject *AIMaster::LevelList::NextObject()
     if (count != 0)
     {
         ++cursor;
-        if (cursor >= static_cast<int>(objectIds.InlineSize()))
+        count = objectIds.InlineSize();
+        if (cursor >= count)
         {
             cursor = 0;
         }
@@ -509,30 +510,25 @@ void AIMaster::UpdateObjects()
     {
         area->RebuildCreatureTree();
     }
-    int first;
     int carry = 0;
-    const int *bud = &World_Update::s_phaseBudgetsMicroseconds[4];
-    LevelList *list = &levelLists[4];
-    int done;
-    CCObject *firstObj;
-    do
+    for (int level = 4; level >= 0; --level)
     {
-        unsigned __int64 start = Clock::Microseconds();
-        __int64 budget = (__int64)(*bud - carry);
+        const __int64 start = Clock::Microseconds();
+        __int64 budget = World_Update::s_phaseBudgetsMicroseconds[level] - carry;
         if (budget <= 0)
         {
             budget = 0;
         }
-        first = 1;
-        done = 0;
-        firstObj = 0;
-        unsigned __int64 now;
+        int first = 1;
+        int done = 0;
+        CCObject *firstObj = 0;
+        __int64 now;
         do
         {
             now = Clock::Microseconds();
-            if (first == 1 || unlimited || (__int64)(now - start) <= budget)
+            if (first == 1 || unlimited || now - start <= budget)
             {
-                CCObject *obj = list->NextObject();
+                CCObject *obj = levelLists[level].NextObject();
                 if (first == 1)
                 {
                     firstObj = obj;
@@ -557,13 +553,11 @@ void AIMaster::UpdateObjects()
                     break;
                 }
             }
-        } while (unlimited || (__int64)(now - start) <= budget);
-        int elapsed = (int)Clock::Microseconds() - (int)start;
-        int used = elapsed - *bud;
+        } while (unlimited || now - start <= budget);
+        int elapsed = static_cast<int>(Clock::Microseconds() - start);
+        int used = elapsed - World_Update::s_phaseBudgetsMicroseconds[level];
         carry += (used < 0) ? 0 : used;
-        list = list - 1;
-        bud = bud - 1;
-    } while ((int)bud >= (int)&World_Update::s_phaseBudgetsMicroseconds[0]);
+    }
     if (g_clientExoApp->GetModule() != 0)
     {
         g_clientExoApp->GetModule()->UpdateAreaList();
@@ -633,12 +627,12 @@ int AIMaster::SetAILevel(CCObject *object, unsigned int level)
 {
     if (level > 4 || object == 0)
         return 0;
-    CCObject *obj = object;
-    if (obj->aiLevel != -1)
-        ClearAILevel(obj);
-    int r = ((int)level == -1) ? 1 : levelLists[level].AddUnique(obj->CGameObject_data.Get());
+    if (object->aiLevel != -1)
+        ClearAILevel(object);
+    const int newLevel = level;
+    int r = (newLevel == -1) ? 1 : levelLists[newLevel].AddUnique(object->CGameObject_data.Get());
     if (r)
-        obj->SetAILevel(level);
+        object->SetAILevel(newLevel);
     return r;
 }
 
