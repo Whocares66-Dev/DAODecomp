@@ -168,11 +168,21 @@ static inline unsigned PartyLeaderId()
 
 } // namespace
 
+static inline GameModeCutscene *CutsceneMode(GameModeController *controller)
+{
+    return static_cast<GameModeCutscene *>(controller->modes[5]);
+}
+
+static inline GameModeDialog *DialogMode(GameModeController *controller)
+{
+    return static_cast<GameModeDialog *>(controller->modes[4]);
+}
+
 static inline void ClearCutsceneSubtitle(GameModeController *controller, LocString &line)
 {
     if (controller->GetGameMode() == 5)
     {
-        GameModeCutscene *cutscene = static_cast<GameModeCutscene *>(controller->modes[5]);
+        GameModeCutscene *cutscene = CutsceneMode(controller);
         cutscene->ClearSubtitle(*line.GetText());
     }
 }
@@ -247,7 +257,7 @@ static inline void ReadStageList(Gff4::ListReader &list, Gff4::StructReader &rea
     }
     else
     {
-        unsigned type = static_cast<unsigned short>(field->typeWord);
+        unsigned type = field->typeWord & 0xffff;
         Gff4::FileHeader *image = reader.image;
         list.base = image->Data() + offset;
         list.image = image;
@@ -343,7 +353,7 @@ template <bool SplitAdd> static inline Gff4::ListReader ReadList(StructReader *r
         memcpy(&offset, reader->dataPtr + fieldOffset, sizeof(offset));
         if (offset != -1)
         {
-            unsigned type = static_cast<unsigned short>(field->typeWord);
+            unsigned type = field->typeWord & 0xffff;
             Gff4::FileHeader *image = reader->image;
             unsigned size = reader->imageSize;
             if (SplitAdd)
@@ -921,8 +931,7 @@ void EC::Cutscene::Actor::AddAnimation(ECBase::ECString *treeName, ECBase::ECStr
                 CCCreature *mapped = GetMappedCreature();
                 if (mapped != 0)
                 {
-                    static_cast<SEffectsHolder *>(mapped)->GetAnimation()->SetCurrentAnimationByName(
-                        clipName, 0.0f, -1.0f, time, treeName, false);
+                    mapped->GetAnimation()->SetCurrentAnimationByName(clipName, 0.0f, -1.0f, time, treeName, false);
                 }
             }
         }
@@ -957,7 +966,7 @@ void EC::Cutscene::Actor::SetAnimationWeight(ECBase::ECString *treeName, ECBase:
                 CCCreature *mc = GetMappedCreature();
                 if (mc != 0)
                 {
-                    AnimBase *p = static_cast<SEffectsHolder *>(mc)->GetAnimation();
+                    AnimBase *p = mc->GetAnimation();
                     p->SetWeight(clipName, weight, -1.0f, treeName);
                     return;
                 }
@@ -1025,7 +1034,7 @@ void EC::Cutscene::Actor::RemoveAnimation(ECBase::ECString *treeName, ECBase::EC
                 CCCreature *creature = GetMappedCreature();
                 if (creature != 0)
                 {
-                    AnimBase *sub = static_cast<SEffectsHolder *>(creature)->GetAnimation();
+                    AnimBase *sub = creature->GetAnimation();
                     sub->StopAnimation(*clipName, treeName);
                     return;
                 }
@@ -1779,12 +1788,12 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                 GameModeController *controller = g_clientExoApp->gameModeController;
                 if (controller->GetGameMode() == 5)
                 {
-                    GameModeCutscene *mode = static_cast<GameModeCutscene *>(controller->modes[5]);
+                    GameModeCutscene *mode = CutsceneMode(controller);
                     mode->SetSubtitle(line, isSpeaking);
                 }
                 else if (controller->GetGameMode() == 4)
                 {
-                    GameModeDialog *mode = static_cast<GameModeDialog *>(controller->modes[4]);
+                    GameModeDialog *mode = DialogMode(controller);
                     mode->SetNPCLine(line, isSpeaking);
                 }
                 if (IsLogSuppressed())
@@ -1827,12 +1836,12 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                     GameModeController *controller = g_clientExoApp->gameModeController;
                     if (controller->GetGameMode() == 5)
                     {
-                        GameModeCutscene *mode = static_cast<GameModeCutscene *>(controller->modes[5]);
+                        GameModeCutscene *mode = CutsceneMode(controller);
                         mode->ClearSubtitle(*text.GetText());
                     }
                     else if (controller->GetGameMode() == 4)
                     {
-                        static_cast<GameModeDialog *>(controller->modes[4])->InvokeConversationOnNPCLineFinished();
+                        DialogMode(controller)->InvokeConversationOnNPCLineFinished();
                     }
                 }
             }
@@ -2253,6 +2262,11 @@ void EC::Cutscene::Actor::StopActions()
     }
 }
 
+static inline GraphicsStructures::ObjectNodePointLight &PointLightNode(GraphicsStructures::ILight &light)
+{
+    return static_cast<GraphicsStructures::ObjectNodePointLight &>(light);
+}
+
 // FUNCTION: 0x007D0B80
 void EC::Cutscene::Actor::SetLightRadius(float radius)
 {
@@ -2264,7 +2278,7 @@ void EC::Cutscene::Actor::SetLightRadius(float radius)
         {
             GraphicsStructures::ILight *p = (*c)[i];
             if (p->GetLightType() == 1)
-                static_cast<GraphicsStructures::ObjectNodePointLight &>(*p).SetRadius(radius);
+                PointLightNode(*p).SetRadius(radius);
         }
     }
 }
@@ -2280,7 +2294,7 @@ void EC::Cutscene::Actor::SetLightColor(const float *rgba)
         {
             GraphicsStructures::ILight *p = (*c)[i];
             if (p->GetLightType() == 1)
-                static_cast<GraphicsStructures::ObjectNodePointLight &>(*p).SetColor(rgba);
+                PointLightNode(*p).SetColor(rgba);
         }
     }
 }
@@ -2296,7 +2310,7 @@ void EC::Cutscene::Actor::SetLightIntensity(float intensity)
         {
             GraphicsStructures::ILight *p = (*c)[i];
             if (p->GetLightType() == 1)
-                static_cast<GraphicsStructures::ObjectNodePointLight &>(*p).SetIntensity(intensity);
+                PointLightNode(*p).SetIntensity(intensity);
         }
     }
 }
@@ -3621,7 +3635,7 @@ void Actor::ActionChangeVisibility::Reset()
     CCCreature *creature = this->actor->GetMappedCreature();
     if (creature != 0)
     {
-        SEffectsHolder *holder = static_cast<SEffectsHolder *>(creature);
+        SEffectsHolder *holder = creature;
         this->actor->SetVisible(holder->IsActive());
         return;
     }
@@ -6321,19 +6335,20 @@ void CutscenePlayer::ApplyHenchmanActions()
             {
                 EC::Cutscene::Actor::Action *local = a->actions[k];
                 const unsigned int henchmanTargetId = 4000000000u;
-                if (local->type == 0x1c &&
-                    static_cast<EC::Cutscene::Actor::ActionHeadtracking *>(local)->targetActorId == henchmanTargetId)
+                if (local->type != 0x1c)
+                    continue;
+                EC::Cutscene::Actor::ActionHeadtracking *tracking =
+                    static_cast<EC::Cutscene::Actor::ActionHeadtracking *>(local);
+                if (tracking->targetActorId != henchmanTargetId)
+                    continue;
+                if (a == henchmanActor)
                 {
-                    if (a == henchmanActor)
-                    {
-                        EC::Cutscene::Actor::Action *removed = local;
-                        a->actions.RemoveValue(removed);
-                    }
-                    else
-                    {
-                        static_cast<EC::Cutscene::Actor::ActionHeadtracking *>(local)->targetActorId =
-                            henchmanActor->actorId;
-                    }
+                    EC::Cutscene::Actor::Action *removed = local;
+                    a->actions.RemoveValue(removed);
+                }
+                else
+                {
+                    tracking->targetActorId = henchmanActor->actorId;
                 }
             }
         }
