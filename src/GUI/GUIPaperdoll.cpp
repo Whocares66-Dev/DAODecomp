@@ -930,9 +930,6 @@ void GUI::GUIPaperdoll::SliderWeightFromValue(int id, float *value, bool invert,
 // FUNCTION: 0x007FECF0
 void GUI::GUIPaperdoll::SavePortraitSettingsToPlayerChar()
 {
-    float v;
-    int t1;
-    int t2;
     if (paperCreature.Get() == 0)
         return;
     Gff4::BlockRef local = g_clientExoApp->saveGame->GetPlayerCharCharStruct();
@@ -965,8 +962,8 @@ void GUI::GUIPaperdoll::SavePortraitSettingsToPlayerChar()
     }
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitTint))
     {
-        v = paperCreature.Get()->portraitProperties.Get()->portraitTint.Get();
-        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitTint, v);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitTint,
+                       paperCreature.Get()->portraitProperties.Get()->portraitTint.Get());
     }
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitExpression))
     {
@@ -1830,7 +1827,7 @@ void GUI::GUIPaperdoll::CommitHeadMorph()
         } data;
         GraphicsStructures::Object *model = Animation::ModelObject(paperCreature.Get()->CCObject::GetCurrentModel());
         data.morph = *model->GetMorphSafePointer();
-        if (data.morph.target != 0)
+        if (data.morph.IsValid())
         {
             data.bytes = 0;
             {
@@ -1930,9 +1927,8 @@ void GUI::GUIPaperdoll::SetEyeSize(float value)
 // FUNCTION: 0x00803450
 void GUI::GUIPaperdoll::SetEyeShadowIntensity(float value)
 {
-    ECBase::ECDynArray<ECBase::ECString> *arr = &morphRecipe->names2;
     eyeShadowIntensity = value;
-    if ((*arr)[4].size())
+    if (!morphRecipe->names2[4].empty())
     {
         SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 1, eyeShadowIntensity);
         QueueMorphUpdate();
@@ -2214,9 +2210,8 @@ void GUI::GUIPaperdoll::SetStubble(float value)
 // FUNCTION: 0x008040D0
 void GUI::GUIPaperdoll::SetBlushIntensity(float value)
 {
-    ECBase::ECDynArray<ECBase::ECString> *arr = &morphRecipe->names2;
     blushIntensity = value;
-    if ((*arr)[5].size())
+    if (!morphRecipe->names2[5].empty())
     {
         SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 2, blushIntensity);
         QueueMorphUpdate();
@@ -2226,9 +2221,8 @@ void GUI::GUIPaperdoll::SetBlushIntensity(float value)
 // FUNCTION: 0x008041D0
 void GUI::GUIPaperdoll::SetLipIntensity(float value)
 {
-    ECBase::ECDynArray<ECBase::ECString> *arr = &morphRecipe->names2;
     lipIntensity = value;
-    if ((*arr)[1].size())
+    if (!morphRecipe->names2[1].empty())
     {
         SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 0, lipIntensity);
         QueueMorphUpdate();
