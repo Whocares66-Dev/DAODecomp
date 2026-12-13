@@ -190,11 +190,6 @@ struct MaskVertex
     float u, v;
 };
 
-static inline Graphics::MaterialObjectInstance *CreateBrushMaterial(const ECBase::ECString &name)
-{
-    return Graphics::MaterialObjectManager::Get()->CreateInstance(&name);
-}
-
 // FUNCTION: 0x0072F5D0
 void GUI::GUIMap::CreateMaskResources()
 {
@@ -202,8 +197,8 @@ void GUI::GUIMap::CreateMaskResources()
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     maskViewport = driver->CreateViewport();
     maskViewport->Set(0, 0, 256, 256, 0.0f, 1.0f);
-    visibilityBrushMaterial = CreateBrushMaterial(L"mapvisbrush");
-    fogBrushMaterial = CreateBrushMaterial(L"mapfogbrush");
+    visibilityBrushMaterial = Graphics::MaterialObjectManager::Get()->CreateInstance(L"mapvisbrush");
+    fogBrushMaterial = Graphics::MaterialObjectManager::Get()->CreateInstance(L"mapfogbrush");
     holder = TexManager::TextureManager::Get()->CreateRenderTarget(s_maskName, 256, 256, 1, 3, 1, 0, 0);
     brushRenderContext = new Renderer::RenderContext();
     GraphicsStructures::VertexElement elems[4];

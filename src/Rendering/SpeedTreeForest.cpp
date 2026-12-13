@@ -1245,7 +1245,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         delete branchMaterial;
     }
-    branchMaterial = CreateNamedMaterialInstance(mgr, L"SPT_Branch");
+    branchMaterial = mgr->CreateInstance(L"SPT_Branch");
     if (!branchMaterial)
     {
         return false;
@@ -1256,7 +1256,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         delete frondMaterial;
     }
-    frondMaterial = CreateNamedMaterialInstance(mgr, L"SPT_Fronds");
+    frondMaterial = mgr->CreateInstance(L"SPT_Fronds");
     if (!frondMaterial)
     {
         return false;
@@ -1270,7 +1270,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         delete leafCardMaterial;
     }
-    leafCardMaterial = CreateNamedMaterialInstance(mgr, L"SPT_LeafCards");
+    leafCardMaterial = mgr->CreateInstance(L"SPT_LeafCards");
     if (!leafCardMaterial)
     {
         return false;
@@ -1286,7 +1286,7 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         delete leafMeshMaterial;
     }
-    leafMeshMaterial = CreateNamedMaterialInstance(mgr, L"SPT_LeafMeshes");
+    leafMeshMaterial = mgr->CreateInstance(L"SPT_LeafMeshes");
     if (!leafMeshMaterial)
     {
         return false;
@@ -3564,7 +3564,7 @@ void SpeedTreeForest::BuildBillboards(bool all)
     {
         delete billboardMaterial;
     }
-    billboardMaterial = manager->CreateInstance(ParameterName(L"SPT_Billboards0"));
+    billboardMaterial = manager->CreateInstance(L"SPT_Billboards0");
     if (!billboardMaterial)
     {
         return;

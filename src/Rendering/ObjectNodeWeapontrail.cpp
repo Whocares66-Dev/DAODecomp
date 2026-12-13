@@ -499,7 +499,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeWeapontrailBluepri
 
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     delete node->materialInstance;
-    node->materialInstance = mgr->CreateInstance(&name2);
+    node->materialInstance = mgr->CreateInstance(name2);
     node->length = length;
 
     unsigned count = children.InlineSize();

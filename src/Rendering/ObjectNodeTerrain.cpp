@@ -537,10 +537,10 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeTerrainBlueprint::
     Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
     if (node->materialInstance != 0)
         delete node->materialInstance;
-    node->materialInstance = manager->CreateInstance(&name1);
+    node->materialInstance = manager->CreateInstance(name1);
     if (node->materialInstance == 0)
     {
-        node->materialInstance = manager->CreateInstance(Graphics::MaterialObjectManager::GetDefaultMaterialName());
+        node->materialInstance = manager->CreateInstance(*Graphics::MaterialObjectManager::GetDefaultMaterialName());
     }
 
     const unsigned count = children.size();

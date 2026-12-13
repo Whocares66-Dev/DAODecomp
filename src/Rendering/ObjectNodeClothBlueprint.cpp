@@ -69,7 +69,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeClothBlueprint::In
     wind->SetUseWorldWindParameters(clothDesc->useWorldWindParameters);
     wind->Reset();
     node->blueprintFlag = b184;
-    node->CreateMaterialInstance(&w14C);
+    node->CreateMaterialInstance(w14C);
     InitNode(owner, context, node, i190);
     unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i)

@@ -22,7 +22,7 @@ ECBase::ECString s_defaultFontFace(L"Arial");
 // From
 // src/Rendering/0x0053C380_GraphicsStructures_Font_CreateMaterialInstance.cpp
 // FUNCTION: 0x0053C380
-void GraphicsStructures::Font::CreateMaterialInstance(const ECBase::ECString *materialName)
+void GraphicsStructures::Font::CreateMaterialInstance(const ECBase::ECString &materialName)
 {
     if (material != 0)
     {
@@ -137,7 +137,7 @@ void GraphicsStructures::Font::DrawText(const ECBase::ECString *text, int x, int
     {
         if (!material->IsValid())
         {
-            CreateMaterialInstance(&s_defaultMaterialName);
+            CreateMaterialInstance(s_defaultMaterialName);
         }
         if (!text->empty() && s_drawEnabled != 0)
         {
@@ -167,6 +167,6 @@ GraphicsStructures::Font::Font(Graphics::GraphicsDriver *device, int sizeA_, int
     sizeB = sizeB_;
     material = 0;
     glyphBatch = CreateGlyphBatch(owner, s_defaultFontFace.c_str(), sizeA, sizeB);
-    CreateMaterialInstance(&s_defaultMaterialName);
+    CreateMaterialInstance(s_defaultMaterialName);
     LoadDefinition();
 }

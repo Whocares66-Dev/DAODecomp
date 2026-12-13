@@ -97,7 +97,7 @@ bool SelectionBox::CreateGraphics()
     if (this->drawBatch == 0)
     {
         Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-        this->materialInstance = CreateNamedMaterialInstance(mgr, L"ScreenSpace");
+        this->materialInstance = mgr->CreateInstance(L"ScreenSpace");
         if (this->materialInstance != 0)
         {
             VertexElement *elements = new VertexElement[3];

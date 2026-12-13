@@ -1239,12 +1239,12 @@ GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : colourMul
 }
 
 // FUNCTION: 0x00541BD0
-GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, unsigned int w, unsigned int h,
+GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString &materialName, unsigned int w, unsigned int h,
                                              unsigned int d, const Math::PointUA4f *colourMul)
     : arr(0), colourMultiplier(*colourMul)
 {
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-    materialInstance = mgr->CreateInstance(unused);
+    materialInstance = mgr->CreateInstance(materialName);
     vertexPool = new SplatObjectVertexPool(w, h, d);
     Renderer::VertexStreamEntry stride;
     stride.stream = vertexPool->vertexBuffer;

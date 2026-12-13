@@ -663,7 +663,7 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ *a2, int a3, 
         {
             Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
             delete physicsDebugMaterial;
-            physicsDebugMaterial = manager->CreateInstance(&s_physicsMaterialName);
+            physicsDebugMaterial = manager->CreateInstance(s_physicsMaterialName);
             if (physicsDebugMaterial != 0)
             {
                 physicsDebugMaterial->SelectSemantic(&s_physicsSemanticName);

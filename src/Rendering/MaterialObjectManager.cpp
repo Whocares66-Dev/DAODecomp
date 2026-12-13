@@ -210,9 +210,9 @@ done:
 // From
 // src/Rendering/0x004F79E0_Graphics_MaterialObjectManager_CreateInstance.cpp
 // FUNCTION: 0x004F79E0
-Graphics::MaterialObjectInstance *Graphics::MaterialObjectManager::CreateInstance(const ECBase::ECString *name)
+Graphics::MaterialObjectInstance *Graphics::MaterialObjectManager::CreateInstance(const ECBase::ECString &name)
 {
-    Handle local = GetObject(name);
+    Handle local = GetObject(&name);
     if (local.target == 0)
     {
         return 0;

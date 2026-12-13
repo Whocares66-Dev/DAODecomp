@@ -200,7 +200,7 @@ void GraphicsStructures::ObjectNodeCloth::FreeVertexDeclaration()
 }
 
 // FUNCTION: 0x00563740
-bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(const ECBase::ECString *materialName)
+bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(const ECBase::ECString &materialName)
 {
     if (materialInstance != 0)
     {

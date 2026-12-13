@@ -204,7 +204,7 @@ void *ObjectNodeVFXMesh::GetExportValue(int type, unsigned char *found)
 // FUNCTION: 0x0055A020 GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh
 
 // FUNCTION: 0x0055A050
-void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(const ECBase::ECString *materialName)
+void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(const ECBase::ECString &materialName)
 {
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     if (materialInstance != 0)

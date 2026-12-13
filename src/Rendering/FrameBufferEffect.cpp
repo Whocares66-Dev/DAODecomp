@@ -1621,7 +1621,7 @@ Renderer::FrameBufferFilter::FrameBufferFilter(const ECBase::ECString &name, con
     if (materialName != &g_emptyString)
     {
         Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-        Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(&materialName);
+        Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(materialName);
         this->material = inst;
         if (inst != 0)
         {

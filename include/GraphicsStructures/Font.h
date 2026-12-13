@@ -5,7 +5,10 @@
                 // member is DrawText
 #include "Graphics/IFont.h"
 #include "GraphicsStructures/FontGlyphBatch.h"
-namespace Graphics { class GraphicsDriver; }
+namespace Graphics
+{
+class GraphicsDriver;
+}
 
 namespace Graphics
 {
@@ -24,7 +27,7 @@ class Font : public Graphics::IFont
     virtual void SetGlyphRects(float *);
     virtual void SetLeftOffset(int);
     virtual bool SetSizeA(int);
-    void CreateMaterialInstance(const ECBase::ECString *);
+    void CreateMaterialInstance(const ECBase::ECString &);
     void LoadDefinition();
     static ECBase::ECString s_defaultSemanticName;
     static ECBase::ECString s_defaultMaterialName;

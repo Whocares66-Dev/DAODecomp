@@ -78,7 +78,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterGroupBluepr
     {
         delete node->materialInstance;
     }
-    node->materialInstance = mgr->CreateInstance(&name2);
+    node->materialInstance = mgr->CreateInstance(name2);
     const unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i)
     {

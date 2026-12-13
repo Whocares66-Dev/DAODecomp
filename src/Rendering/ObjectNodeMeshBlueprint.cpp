@@ -265,7 +265,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
             }
         }
 
-        node->CreateMaterialInstance(&materialName);
+        node->CreateMaterialInstance(materialName);
         Graphics::MaterialObjectInstance *material = node->GetMaterialInstance();
         if (material)
         {

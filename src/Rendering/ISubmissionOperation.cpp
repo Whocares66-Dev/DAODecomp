@@ -183,7 +183,7 @@ Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(con
     ECBase::ECString s1(materialObject);
     ECBase::ECString s2(unused);
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-    Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(&s1);
+    Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(s1);
     this->instanceOverride = inst;
     if (inst == 0)
     {

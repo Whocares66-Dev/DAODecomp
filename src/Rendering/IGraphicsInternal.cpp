@@ -104,12 +104,6 @@ void InitUmbra(bool toolset);
 
 } // namespace Renderer
 
-static inline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
-                                                               const ECBase::ECString &name)
-{
-    return manager->CreateInstance(&name);
-}
-
 namespace Multithreading
 {
 
@@ -1366,11 +1360,11 @@ bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, u
         if (objD)
             delete objD;
         Graphics::MaterialObjectManager *mom = Graphics::MaterialObjectManager::Get();
-        objD = CreateMaterial(mom, L"MixGUI");
+        objD = mom->CreateInstance(L"MixGUI");
 
         if (vignetteMaterial)
             delete vignetteMaterial;
-        vignetteMaterial = CreateMaterial(mom, L"VignetteGUI");
+        vignetteMaterial = mom->CreateInstance(L"VignetteGUI");
 
         BuildMixGuiQuad();
         BuildVignetteMesh();

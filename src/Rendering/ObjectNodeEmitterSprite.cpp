@@ -768,7 +768,7 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::Initiali
                     materialInstance = 0;
                 }
                 Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
-                materialInstance = CreateNamedMaterialInstance(manager, L"default_alpha.mao");
+                materialInstance = manager->CreateInstance(L"default_alpha.mao");
             }
         }
     }
