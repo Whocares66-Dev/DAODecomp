@@ -16,38 +16,51 @@ static inline float LenSq2D(const __m128 &v)
     return v.m128_f32[0] * v.m128_f32[0] + v.m128_f32[1] * v.m128_f32[1] + dz * dz;
 }
 
+namespace
+{
+enum Outcode
+{
+    AboveMaxX = 1,
+    BelowMinX = 2,
+    AboveMaxY = 4,
+    BelowMinY = 8,
+    AboveMaxZ = 0x10,
+    BelowMinZ = 0x20
+};
+} // namespace
+
 // ClipSegmentToAABB relies on VC8 seeing which registers ComputeOutcode
 // preserves.
 // FUNCTION: 0x004EAE80
-unsigned char Geometry::ComputeOutcode(const Math::Vector4f *point, const Math::Vector4f *boxMax,
-                                       const Math::Vector4f *boxMin)
+unsigned char Geometry::ComputeOutcode(const Math::Vector4f *point, const Math::Vector4f *boxMin,
+                                       const Math::Vector4f *boxMax)
 {
-    unsigned char r = 0;
-    if (point->x > boxMin->x)
+    unsigned char code = 0;
+    if (point->x > boxMax->x)
     {
-        r = 1;
+        code = AboveMaxX;
     }
-    else if (point->x < boxMax->x)
+    else if (point->x < boxMin->x)
     {
-        r = 2;
+        code = BelowMinX;
     }
-    if (point->y > boxMin->y)
+    if (point->y > boxMax->y)
     {
-        r |= 4;
+        code |= AboveMaxY;
     }
-    else if (point->y < boxMax->y)
+    else if (point->y < boxMin->y)
     {
-        r |= 8;
+        code |= BelowMinY;
     }
-    if (point->z > boxMin->z)
+    if (point->z > boxMax->z)
     {
-        r |= 0x10;
+        code |= AboveMaxZ;
     }
-    else if (point->z < boxMax->z)
+    else if (point->z < boxMin->z)
     {
-        r |= 0x20;
+        code |= BelowMinZ;
     }
-    return r;
+    return code;
 }
 
 // FUNCTION: 0x004EAF10
@@ -254,7 +267,7 @@ bool Geometry::ClipSegmentToAABB(const Math::Vector4f *from, const Math::Vector4
     float normalZ = 0;
     float pointX, pointY, pointZ;
 
-    if (code & 1)
+    if (code & AboveMaxX)
     {
         float t = (max->x - from->x) / delta.x;
         pointY = from->y * (1.0f - t) + to->y * t;
@@ -266,7 +279,7 @@ bool Geometry::ClipSegmentToAABB(const Math::Vector4f *from, const Math::Vector4
             goto hit;
         }
     }
-    else if (code & 2)
+    else if (code & BelowMinX)
     {
         float t = (min->x - from->x) / delta.x;
         pointY = from->y * (1.0f - t) + to->y * t;
@@ -278,7 +291,7 @@ bool Geometry::ClipSegmentToAABB(const Math::Vector4f *from, const Math::Vector4
             goto hit;
         }
     }
-    if (code & 4)
+    if (code & AboveMaxY)
     {
         float t = (max->y - from->y) / delta.y;
         pointX = from->x * (1.0f - t) + to->x * t;
@@ -290,7 +303,7 @@ bool Geometry::ClipSegmentToAABB(const Math::Vector4f *from, const Math::Vector4
             goto hit;
         }
     }
-    else if (code & 8)
+    else if (code & BelowMinY)
     {
         float t = (min->y - from->y) / delta.y;
         pointX = from->x * (1.0f - t) + to->x * t;
@@ -302,7 +315,7 @@ bool Geometry::ClipSegmentToAABB(const Math::Vector4f *from, const Math::Vector4
             goto hit;
         }
     }
-    if (code & 16)
+    if (code & AboveMaxZ)
     {
         float t = (max->z - from->z) / delta.z;
         pointX = from->x * (1.0f - t) + to->x * t;
@@ -314,7 +327,7 @@ bool Geometry::ClipSegmentToAABB(const Math::Vector4f *from, const Math::Vector4
             goto hit;
         }
     }
-    else if (code & 32)
+    else if (code & BelowMinZ)
     {
         float t = (min->z - from->z) / delta.z;
         pointX = from->x * (1.0f - t) + to->x * t;

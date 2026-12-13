@@ -10,8 +10,8 @@ template <class T> class FixedArray;
 
 namespace Geometry
 {
-unsigned char ComputeOutcode(const Math::Vector4f *point, const Math::Vector4f *boxMax,
-                             const Math::Vector4f *boxMin); // 0x004EAE80
+unsigned char ComputeOutcode(const Math::Vector4f *point, const Math::Vector4f *boxMin,
+                             const Math::Vector4f *boxMax); // 0x004EAE80
 int FootOnSegment(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c,
                   float *outDist2); // 0x004EAF10
 int PointWithinRadius2D(const Math::Vector4f *a, const Math::Vector4f *b,
