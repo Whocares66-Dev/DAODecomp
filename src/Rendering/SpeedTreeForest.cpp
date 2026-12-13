@@ -3411,28 +3411,6 @@ static inline const VertexElement &ElementAt(const SpeedTreeModel::KindGeometry 
     return geom.vertexElements[index];
 }
 
-static __forceinline void WriteWindAttribute(char *dest, const SpeedTreeModel::KindGeometry &geom,
-                                             const CSpeedTreeRT::SGeometry::IndexedGeometry &sdk, int e)
-{
-    for (unsigned int i = 0; i < geom.vertexCount; ++i)
-    {
-        Math::Float4 *v = new (dest + ElementAt(geom, e).offset + geom.vertexSize * i) Math::Float4;
-        v->x = sdk.windMatrixIndices[0][i];
-        v->y = sdk.windWeights[0][i];
-        v->z = sdk.windMatrixIndices[1][i];
-        v->w = sdk.windWeights[1][i];
-    }
-}
-
-static __forceinline void CopyAttribute(char *dest, const SpeedTreeModel::KindGeometry &geom, const char *source,
-                                        unsigned int size, int e)
-{
-    for (unsigned int i = 0; i < geom.vertexCount; ++i)
-    {
-        memcpy(dest + (ElementAt(geom, e).offset + geom.vertexSize * i), source + size * i, size);
-    }
-}
-
 // Unmapped texture-coordinate elements carry the two wind matrix indices and their weights.
 // FUNCTION: 0x00533F70
 void SpeedTreeModel::WriteVertices(char *dest, const CSpeedTreeRT::SGeometry::IndexedGeometry *sdk, KindGeometry *geom)
@@ -3492,7 +3470,14 @@ void SpeedTreeModel::WriteVertices(char *dest, const CSpeedTreeRT::SGeometry::In
         case D3DDECLUSAGE_TEXCOORD: {
             if (!geom->elementKinds.Contains(ElementAt(*geom, e).usageIndex))
             {
-                WriteWindAttribute(dest, *geom, *sdk, e);
+                for (unsigned int i = 0; i < layout.vertexCount; ++i)
+                {
+                    Math::Float4 *v = new (dest + ElementAt(layout, e).offset + layout.vertexSize * i) Math::Float4;
+                    v->x = sdk->windMatrixIndices[0][i];
+                    v->y = sdk->windWeights[0][i];
+                    v->z = sdk->windMatrixIndices[1][i];
+                    v->w = sdk->windWeights[1][i];
+                }
                 continue;
             }
             int slot = ElementAt(*geom, e).usageIndex;
@@ -3505,7 +3490,11 @@ void SpeedTreeModel::WriteVertices(char *dest, const CSpeedTreeRT::SGeometry::In
         }
         if (source != 0)
         {
-            CopyAttribute(dest, *geom, static_cast<const char *>(source), size, e);
+            const char *bytes = static_cast<const char *>(source);
+            for (unsigned int i = 0; i < layout.vertexCount; ++i)
+            {
+                memcpy(dest + ElementAt(layout, e).offset + layout.vertexSize * i, bytes + size * i, size);
+            }
         }
     }
     for (unsigned int i = 0; i < packed.InlineSize(); ++i)
@@ -4434,13 +4423,13 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::S
     }
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     SynchSafePointer<Mesh> mesh(new Mesh(driver));
-    void *buffer = operator new(vertexCount * stride);
+    char *buffer = new char[vertexCount * stride];
     unsigned int count = trees->size();
     SpeedTreeModel **begin = trees->Begin();
     unsigned int baseVertex = 0;
     for (unsigned int i = 0; i < count; ++i)
     {
-        begin[i]->FillVertexBuffer(static_cast<char *>(buffer) + baseVertex * stride, kind);
+        begin[i]->FillVertexBuffer(buffer + baseVertex * stride, kind);
         baseVertex += begin[i]->GetVertexCount(kind);
     }
     mesh.Get()->indexFormat = 1;
@@ -4463,7 +4452,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::S
         baseVertex += begin[i]->GetVertexCount(kind);
         begin[i]->ReleaseGeometry(kind);
     }
-    operator delete(buffer);
+    delete[] buffer;
     return mesh;
 }
 
