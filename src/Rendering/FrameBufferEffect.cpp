@@ -66,6 +66,11 @@ void __cdecl BindMainRenderTarget(unsigned char flag);
 bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);
 FrameBufferResource *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
 
+static inline int BackbufferIndex(const FrameBufferResource *resource)
+{
+    return static_cast<const FBBackbufferResource *>(resource)->sizeClass;
+}
+
 static inline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
 {
     switch (r->kind)
@@ -73,7 +78,7 @@ static inline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
     case 0:
         return r;
     case 1: {
-        int index = static_cast<FBBackbufferResource *>(r)->sizeClass;
+        int index = BackbufferIndex(r);
         return GetPreallocatedResource(index);
     }
     default:
@@ -748,6 +753,11 @@ Renderer::FBVector4fResource::FBVector4fResource(const ECBase::ECString &name) :
     value = Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f);
 }
 
+static inline unsigned ViewportOffset(float offset, float mainSize, float targetSize)
+{
+    return (offset / mainSize) * targetSize;
+}
+
 static inline unsigned ScaledViewportSize(float size, float scale)
 {
     return size * scale;
@@ -776,10 +786,9 @@ static inline unsigned ScaledViewportSize(float size, float scale)
             const unsigned mainTargetHeight = g_mainRenderTarget->GetHeight();
             const unsigned mainWidth = FrameBufferEffects::s_mainWidth;
             const unsigned mainTargetWidth = g_mainRenderTarget->GetWidth();
-            viewport->Set(static_cast<unsigned>((static_cast<float>(mainWidth) / mainTargetWidth) * width),
-                          static_cast<unsigned>((static_cast<float>(mainHeight) / mainTargetHeight) * height),
-                          ScaledViewportSize(width, scaleX), ScaledViewportSize(height, scaleY), sourceViewport->GetY(),
-                          sourceViewport->GetMax());
+            viewport->Set(ViewportOffset(mainWidth, mainTargetWidth, width),
+                          ViewportOffset(mainHeight, mainTargetHeight, height), ScaledViewportSize(width, scaleX),
+                          ScaledViewportSize(height, scaleY), sourceViewport->GetY(), sourceViewport->GetMax());
         }
         else
         {
@@ -817,10 +826,9 @@ void ::Renderer::FBIBindTarget::Execute()
             const unsigned mainWidth = FrameBufferEffects::s_mainWidth;
             const unsigned mainTargetWidth = g_mainRenderTarget->GetWidth();
 
-            viewport->Set(static_cast<unsigned>((static_cast<float>(mainWidth) / mainTargetWidth) * width),
-                          static_cast<unsigned>((static_cast<float>(mainHeight) / mainTargetHeight) * height),
-                          ScaledViewportSize(width, scaleX), ScaledViewportSize(height, scaleY), sourceViewport->GetY(),
-                          sourceViewport->GetMax());
+            viewport->Set(ViewportOffset(mainWidth, mainTargetWidth, width),
+                          ViewportOffset(mainHeight, mainTargetHeight, height), ScaledViewportSize(width, scaleX),
+                          ScaledViewportSize(height, scaleY), sourceViewport->GetY(), sourceViewport->GetMax());
         }
         if (viewport != 0)
         {
@@ -1703,7 +1711,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
         case 0:
             return BindTargetToFilter(filter, static_cast<FBRenderTargetResource *>(resource), lhs);
         case 1: {
-            int index = static_cast<FBBackbufferResource *>(resource)->sizeClass;
+            int index = BackbufferIndex(resource);
             return BindTargetToFilter(filter, GetPreallocatedResource(index), lhs);
         }
         default:
@@ -1746,7 +1754,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
         target = static_cast<FBRenderTargetResource *>(resource);
         break;
     case 1: {
-        int index = static_cast<FBBackbufferResource *>(resource)->sizeClass;
+        int index = BackbufferIndex(resource);
         target = GetPreallocatedResource(index);
         break;
     }
@@ -1892,7 +1900,7 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
                 return false;
             if (resource && resource->kind == 1)
             {
-                slot = static_cast<FBBackbufferResource *>(resource)->sizeClass;
+                slot = BackbufferIndex(resource);
                 state = AfterSlot;
             }
             else
@@ -2297,13 +2305,14 @@ void Renderer::FBRenderTargetResource::AdoptShared(Multithreading::SynchSafePoin
     }
 }
 
-static __forceinline void AssignTargetCanon(Renderer::FBRenderTargetResource *self, TexManager::TextureManager *tm,
-                                            const ECBase::ECString &n, unsigned char fB, unsigned char fA)
+static __forceinline void CreateTargetTexture(Renderer::FBRenderTargetResource *target,
+                                              TexManager::TextureManager *textures, const ECBase::ECString &name,
+                                              unsigned char clear, unsigned char flagA)
 {
-    int mode = self->surfaceFormat;
-    int targetHeight = self->height;
-    int targetWidth = self->width;
-    self->textureHandle = tm->CreateRenderTarget(&n, targetWidth, targetHeight, 1, mode, fB, fA, 0);
+    const int format = target->surfaceFormat;
+    const int height = target->height;
+    const int width = target->width;
+    target->textureHandle = textures->CreateRenderTarget(&name, width, height, 1, format, clear, flagA, 0);
 }
 
 // From src/Rendering/0x00461C00_Renderer_FBRenderTargetResource_Create.cpp
@@ -2327,10 +2336,10 @@ bool Renderer::FBRenderTargetResource::Create()
         ReleaseTexture();
         TexManager::TextureManager *tm = TexManager::TextureManager::Get();
         unsigned flags = configurationFlags;
-        unsigned char fB = (flags >> 1) & 1;
-        unsigned char fA = (flags >> 2) & 1;
+        const unsigned char clear = (flags >> 1) & 1;
+        const unsigned char flagA = (flags >> 2) & 1;
         const unsigned long index = s_anonymousCount++;
-        AssignTargetCanon(this, tm, (GetName() + L"_FBE") + index, fB, fA);
+        CreateTargetTexture(this, tm, (GetName() + L"_FBE") + index, clear, flagA);
         if (textureHandle.target != 0)
         {
             Graphics::TextureInternal *o = textureHandle.Get()->GetNativeTexture();
