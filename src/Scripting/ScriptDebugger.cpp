@@ -21,8 +21,11 @@ inline int PreviousFrame(int count)
     return --count;
 }
 
-// The handle's implicit constructor and destructor, out of line (the debugger's constructor/destructor call them).
-// FUNCTION: 0x00A3D200 ScriptSourceHandle::ScriptSourceHandle
+// FUNCTION: 0x00A3D200
+ScriptSourceHandle::ScriptSourceHandle()
+{
+}
+
 // FUNCTION: 0x00A3D210 ScriptSourceHandle::~ScriptSourceHandle
 
 // FUNCTION: 0x00A3D220
@@ -353,7 +356,6 @@ int ScriptDebugger::FindVariable(ECBase::ECString *name, ECBase::ECString *type,
     return -1;
 }
 
-#pragma inline_depth(0)
 // FUNCTION: 0x00A3DCA0
 ScriptDebugger::ScriptDebugger()
 {
@@ -397,7 +399,6 @@ ScriptDebugger::ScriptDebugger()
     variableIds = 0;
     lastVariableValues = 0;
 }
-#pragma inline_depth()
 
 // FUNCTION: 0x00A3DDA0
 ScriptDebugger::~ScriptDebugger()

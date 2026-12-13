@@ -7,6 +7,7 @@ class CVirtualMachine;
 
 struct ScriptSourceHandle : Resources
 {
+    ScriptSourceHandle();                                                                                 // 0x00A3D200
     int LoadResource(const ECBase::ECString &name, char **outData, int *outSize, CVirtualMachine *owner); // 0x00A3E1B0
     void UnloadResource(); // folded with ~Resources at 0x004D5890
 };
@@ -26,14 +27,14 @@ class ScriptDebugger
     int FindFunction(int offset);          // 0x00A3D490
     int FindLine(int offset, int exact);   // 0x00A3D4C0
     int FindNextVariableInScope(int file, int offset,
-                                int minStackOffset);         // 0x00A3D580
-    int FindFunctionVariable(int file, int n);               // 0x00A3D620
-    int AllocVariableSlot();                                 // 0x00A3D690
+                                int minStackOffset);                                 // 0x00A3D580
+    int FindFunctionVariable(int file, int n);                                       // 0x00A3D620
+    int AllocVariableSlot();                                                         // 0x00A3D690
     int FindVariable(ECBase::ECString *name, ECBase::ECString *type, int stackSlot); // 0x00A3DC20
-    ScriptDebugger();                                        // 0x00A3DCA0
-    ~ScriptDebugger();                                       // 0x00A3DDA0
-    unsigned int GetTypeSize(const ECBase::ECString &type);     // 0x00A3E2C0
-    ECBase::ECString GetTypeName(const ECBase::ECString &type); // 0x00A3E3A0
+    ScriptDebugger();                                                                // 0x00A3DCA0
+    ~ScriptDebugger();                                                               // 0x00A3DDA0
+    unsigned int GetTypeSize(const ECBase::ECString &type);                          // 0x00A3E2C0
+    ECBase::ECString GetTypeName(const ECBase::ECString &type);                      // 0x00A3E3A0
     ECBase::ECString FormatValue(int slot,
                                  const ECBase::ECString &type); // 0x00A3E500
     int GetFrameLocalsSize(int file, int offset);               // 0x00A3E6A0
