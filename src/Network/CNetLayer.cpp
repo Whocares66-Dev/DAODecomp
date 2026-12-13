@@ -18,7 +18,7 @@
 #include "ECBase/ECString.h"
 #include "Gff4/FlatFile.h"
 #include "INetLayer.h"
-#include "ZStream.h"
+#include <zlib.h>
 #include "VC8StringOperations.h"
 struct hostent;
 
@@ -42,18 +42,6 @@ extern ECBase::ECString g_emptyString;
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 
-extern "C"
-{
-    int __cdecl uncompress(unsigned char *dest, unsigned long *decodedLength, const unsigned char *source,
-                           unsigned long sourceLen);
-
-    int __cdecl inflate(ZStream *strm, int flush);
-
-    int __cdecl deflate(ZStream *strm, int flush);
-
-    int __cdecl compress2(unsigned char *dest, unsigned long *destLen, const unsigned char *source,
-                          unsigned long sourceLen, int level);
-}
 // FUNCTION: 0x00A32B20
 inline INetLayer::~INetLayer()
 {
@@ -307,7 +295,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
     unsigned int size;
     unsigned long decodedLength;
     int usingStream;
-    ZStream *stream;
+    z_stream *stream;
     int result;
 
     if (length < DAT_00B58E10)
@@ -353,14 +341,14 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
             if (window.inUse == 1 && window.connectionId == sender && window.inflStream != 0)
             {
                 stream = windows[i].inflStream;
-                stream->nextIn = bytes + DAT_00B58E10 + 4;
+                stream->next_in = bytes + DAT_00B58E10 + 4;
                 stream->avail_in = length - DAT_00B58E10 - 4;
                 usingStream = true;
                 stream->total_in = 0;
-                stream->next_out = (int)out;
+                stream->next_out = out;
                 stream->avail_out = size;
                 stream->total_out = 0;
-                result = inflate(stream, 2);
+                result = inflate(stream, Z_SYNC_FLUSH);
                 size -= stream->avail_out;
                 goto decoded;
             }
@@ -387,13 +375,13 @@ decoded:
             }
             else
             {
-                stream->nextIn = bytes + DAT_00B58E10 + 4;
+                stream->next_in = bytes + DAT_00B58E10 + 4;
                 stream->avail_in = length - DAT_00B58E10 - 4;
                 stream->total_in = 0;
-                stream->next_out = (int)out;
+                stream->next_out = out;
                 stream->avail_out = size;
                 stream->total_out = 0;
-                result = inflate(stream, 2);
+                result = inflate(stream, Z_SYNC_FLUSH);
                 size -= stream->avail_out;
             }
             if (result == 0)
@@ -1553,7 +1541,7 @@ int CNetLayer::SendMessage(int targetId, unsigned char *data, unsigned int size,
     if ((flags & 1) != 0 || size < 0x80)
         return QueueFragmentedMessage(target, data, size, flags);
 
-    ZStream *stream = 0;
+    z_stream *stream = 0;
     int queued = 0;
     int usingStream = false;
     unsigned int capacity = size + 16;
@@ -1573,14 +1561,14 @@ int CNetLayer::SendMessage(int targetId, unsigned char *data, unsigned int size,
             {
                 flags |= 0x20;
                 stream = windows[i].deflStream;
-                stream->nextIn = data;
+                stream->next_in = data;
                 stream->avail_in = size;
                 stream->total_in = 0;
-                stream->next_out = (int)(output + 4);
+                stream->next_out = output + 4;
                 usingStream = true;
                 stream->avail_out = compressedSize;
                 stream->total_out = 0;
-                result = deflate(stream, 2);
+                result = deflate(stream, Z_SYNC_FLUSH);
                 compressedSize -= stream->avail_out;
                 goto compressed;
             }
@@ -1605,13 +1593,13 @@ compressed:
         }
         else
         {
-            stream->nextIn = data;
+            stream->next_in = data;
             stream->avail_in = size;
             stream->total_in = 0;
-            stream->next_out = (int)(output + 4);
+            stream->next_out = output + 4;
             stream->avail_out = compressedSize;
             stream->total_out = 0;
-            result = deflate(stream, 2);
+            result = deflate(stream, Z_SYNC_FLUSH);
             compressedSize -= stream->avail_out;
         }
     }

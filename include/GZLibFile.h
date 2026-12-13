@@ -1,7 +1,7 @@
 #pragma once
 #include "GFile.h"
 #include <stddef.h>
-#include "ZStream.h"
+#include <zlib.h>
 #include "gfx/GRefCount.h"
 
 // The inflating reader behind GZLibFile: inflates from the wrapped file and keeps the last bytes output so short
@@ -16,7 +16,7 @@ class GZLibFileImpl : public GNewOverrideBase
     };
 
     GPtr<GFile> pIn;       // +0x00
-    ZStream Stream;        // +0x04
+    z_stream Stream;       // +0x04
     SInt InitialStreamPos; // +0x3C position of the input stream where inflating started
     SInt LogicalStreamPos; // +0x40 stream position of the uncompressed data
     bool AtEofFlag;        // +0x44

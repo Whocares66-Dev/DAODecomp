@@ -86,7 +86,7 @@ FMOD_INCLUDE = [
     if p.is_dir()
 ]
 # Open-source headers from third_party/src (BUILD.md section 4, not committed): TinyXML 2.5.3 (the engine's XML code
-# includes its real <tinyxml.h>; the library itself is linked from third_party/built) and EASTL/EABase (FESL's
+# includes its real <tinyxml.h>), zlib 1.2.3 (network and Scaleform streams) and EASTL/EABase (FESL's
 # containers), in daodb.THIRD_PARTY_INCLUDE's order
 THIRD_PARTY_INCLUDE = daodb.third_party_include()
 # /Ob1: only functions marked inline (or defined in a class body) are inlined. The game's expat was built so

@@ -57,13 +57,13 @@ def third_party(*parts):
     return here
 
 
-# Open-source headers the game's code includes, from the ignored third_party/src (BUILD.md section 4; fetched by
-# tools/third_party/fetch_sources.py): TinyXML 2.5.3, and EASTL with EABase (the dao-decomp branch of the EASTL fork,
-# pinned at EASTL_COMMIT; BUILD.md section 4 lists its origins and changes).
+# The engine includes the same TinyXML and zlib headers used to build the libraries in BUILD.md section 4.
+# tools/third_party/fetch_sources.py provides EASTL with EABase at EASTL_COMMIT.
 EASTL_COMMIT = "59dbb36532c825de81ceadacaa08325644631c24"
 EASTL_FOLDER = "eastl-dao-" + EASTL_COMMIT[:12]
 THIRD_PARTY_INCLUDE = (
     ("tinyxml-2.5.3", "tinyxml"),
+    ("zlib-1.2.3", "zlib-1.2.3"),
     (EASTL_FOLDER, "EASTL-" + EASTL_COMMIT, "include"),
 )
 

@@ -5,12 +5,6 @@
 // Keep the support class's original bases and isolate the file header's bases.
 #include "GZLibFile.h"
 
-extern "C" int __cdecl inflateInit_(void *, const char *, int);
-
-extern "C" int __cdecl inflate(void *, int);
-
-extern "C" int __cdecl inflateEnd(void *);
-
 // From src/ThirdParty_Scaleform/0x0090CD80_FUN_0090CD80.cpp
 // FUNCTION: 0x0090CD80
 GFile *GFxZlibSupport::CreateZlibFile(GFile *in)
@@ -31,16 +25,16 @@ GFile *GFxZlibSupport::CreateZlibFile(GFile *in)
 void GFxZlibSupport::InflateWrapper(GFxStream *pin, unsigned char *pbuffer, unsigned bufferSize)
 {
     unsigned char b;
-    ZStream z;
+    z_stream z;
     z.zalloc = 0;
     z.zfree = 0;
     z.opaque = 0;
-    z.nextIn = 0;
+    z.next_in = 0;
     z.avail_in = 0;
-    z.next_out = reinterpret_cast<int>(pbuffer);
+    z.next_out = pbuffer;
     z.avail_out = bufferSize;
-    int result = inflateInit_(&z, "1.2.3", 0x38);
-    if (result != 0)
+    int result = inflateInit(&z);
+    if (result != Z_OK)
     {
         pin->LogError("Error: GFx_InflateWrapper() InflateInit() returned %d\n", result);
         return;
@@ -48,15 +42,15 @@ void GFxZlibSupport::InflateWrapper(GFxStream *pin, unsigned char *pbuffer, unsi
     do
     {
         b = pin->ReadU8();
-        z.nextIn = &b;
+        z.next_in = &b;
         z.avail_in = 1;
-        result = inflate(&z, 2);
-        if (result == 1)
+        result = inflate(&z, Z_SYNC_FLUSH);
+        if (result == Z_STREAM_END)
             break;
-    } while (result == 0);
-    if (result != 1)
+    } while (result == Z_OK);
+    if (result != Z_STREAM_END)
         pin->LogError("Error: GFx_InflateWrapper() Inflate() returned %d\n", result);
     result = inflateEnd(&z);
-    if (result != 0)
+    if (result != Z_OK)
         pin->LogError("Error: GFx_InflateWrapper() InflateEnd() return %d\n", result);
 }

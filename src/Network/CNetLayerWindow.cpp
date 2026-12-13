@@ -6,7 +6,7 @@
 #include <windows.h>
 #include "CNetLayer.h"
 #include "CNetLayerBufferPool.h"
-#include "ZStream.h"
+#include <zlib.h>
 #include <list>
 #include <string.h>
 #include "CNetLayerIdQueue.h"
@@ -14,14 +14,6 @@
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk 0x0041E870, not dllimport
 
 extern const int DAT_00B588F0;
-
-extern "C" int __cdecl deflateInit_(ZStream *strm, int level, const char *version, int stream_size);
-
-extern "C" int __cdecl deflateReset(ZStream *strm);
-
-extern "C" int __cdecl inflateInit_(ZStream *strm, const char *version, int stream_size);
-
-extern "C" int __cdecl inflateReset(ZStream *strm);
 
 extern const int DAT_00B588B4;
 
@@ -41,20 +33,16 @@ template __declspec(noinline) __declspec(nothrow) ReceiveCursor::pair();
 // FUNCTION: 0x00A42A10 std::list<unsigned short>::push_back
 template __declspec(noinline) void std::list<unsigned short>::push_back(const unsigned short &);
 
-extern "C" int __cdecl deflateEnd(ZStream *strm);
-
-extern "C" int __cdecl inflateEnd(ZStream *strm);
-
 // FUNCTION: 0x00A417C0
 void CNetLayerWindow::ResetCompressionStreams()
 {
     if (deflStream == 0)
     {
-        deflStream = new ZStream;
-        deflStream->nextIn = 0;
+        deflStream = new z_stream;
+        deflStream->next_in = 0;
         deflStream->zalloc = 0;
         deflStream->zfree = 0;
-        if (deflateInit_(deflStream, DAT_00B588F0, "1.2.3", sizeof(ZStream)) != 0)
+        if (deflateInit(deflStream, DAT_00B588F0) != 0)
         {
             delete deflStream;
             deflStream = 0;
@@ -71,11 +59,11 @@ void CNetLayerWindow::ResetCompressionStreams()
 
     if (inflStream == 0)
     {
-        inflStream = new ZStream;
-        inflStream->nextIn = 0;
+        inflStream = new z_stream;
+        inflStream->next_in = 0;
         inflStream->zalloc = 0;
         inflStream->zfree = 0;
-        if (inflateInit_(inflStream, "1.2.3", sizeof(ZStream)) != 0)
+        if (inflateInit(inflStream) != 0)
         {
             delete inflStream;
             inflStream = 0;

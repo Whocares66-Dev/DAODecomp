@@ -6,7 +6,7 @@
 // +0x948/+0x94C.
 #include "CNetLayerIdQueue.h"
 class CNetLayer;
-class ZStream;
+struct z_stream_s;
 class CNetLayerWindow
 {
   public:
@@ -85,8 +85,8 @@ class CNetLayerWindow
     unsigned int shrinkPending;                         // +0x93C
     unsigned int hasIncomingFrames;                     // +0x940
     unsigned int ackPending;                            // +0x944
-    ZStream *deflStream;                                // +0x948
-    ZStream *inflStream;                                // +0x94C
+    z_stream_s *deflStream;                             // +0x948
+    z_stream_s *inflStream;                             // +0x94C
 
     struct FrameHeader
     {

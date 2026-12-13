@@ -1,11 +1,6 @@
 #include "GZLibFile.h"
 #include <string.h>
 
-extern "C" int __cdecl inflateInit_(ZStream *, const char *, int);
-extern "C" int __cdecl inflateReset(ZStream *);
-extern "C" int __cdecl inflate(ZStream *, int);
-extern "C" int __cdecl inflateEnd(ZStream *);
-
 // From src/ThirdParty_Scaleform/0x00916AE0_FUN_00916AE0.cpp
 // FUNCTION: 0x00916AE0
 bool GZLibFile::IsValid() throw()
@@ -91,11 +86,11 @@ GZLibFileImpl::GZLibFileImpl(GFile *pin) throw()
     Stream.zalloc = 0;
     Stream.zfree = 0;
     Stream.opaque = 0;
-    Stream.nextIn = 0;
+    Stream.next_in = 0;
     Stream.avail_in = 0;
     Stream.next_out = 0;
     Stream.avail_out = 0;
-    if (inflateInit_(&Stream, "1.2.3", sizeof(ZStream)))
+    if (inflateInit(&Stream))
     {
         ErrorCode = 1;
         return;
@@ -116,7 +111,7 @@ void GZLibFileImpl::Reset()
         ErrorCode = 1;
         return;
     }
-    Stream.nextIn = 0;
+    Stream.next_in = 0;
     Stream.avail_in = 0;
     Stream.next_out = 0;
     Stream.avail_out = 0;
@@ -136,18 +131,18 @@ inline SInt GZLibFileImpl::InflateChunks(int bytes)
             int n = pIn->Read(DataBuffer, sizeof(DataBuffer));
             if (!n)
                 break;
-            Stream.nextIn = DataBuffer;
+            Stream.next_in = DataBuffer;
             Stream.avail_in = n;
         }
-        int result = inflate(&Stream, 2);
-        if (result == 1)
+        int result = inflate(&Stream, Z_SYNC_FLUSH);
+        if (result == Z_STREAM_END)
         {
             int count = bytes - Stream.avail_out;
             LogicalStreamPos += count;
             AtEofFlag = true;
             return count;
         }
-        if (result != 0)
+        if (result != Z_OK)
         {
             ErrorCode = 1;
             break;
@@ -166,7 +161,7 @@ SInt GZLibFileImpl::InflateFromStream(void *dst, int bytes)
     if (ErrorCode)
         return 0;
 
-    Stream.next_out = reinterpret_cast<int>(dst);
+    Stream.next_out = static_cast<Bytef *>(dst);
     Stream.avail_out = bytes;
     return InflateChunks(bytes);
 }
@@ -354,7 +349,7 @@ bool GZLibFile::Close()
         GMemory::Free(s);
     }
     pImpl = 0;
-    return result == 0;
+    return result == Z_OK;
 }
 
 // From src/ThirdParty_Scaleform/0x00917150_FUN_00917150.cpp
