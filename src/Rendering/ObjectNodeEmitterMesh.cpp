@@ -373,7 +373,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
                 framePosition += flipRate;
             }
         }
-        Vector3f movement(_mm_sub_ps(worldPosition.v, _mm_load_ps(&previousWorldPosition.x)));
+        Vector3f movement = Vector3f(worldPosition.v) - Vector3f(_mm_load_ps(&previousWorldPosition.x));
         unsigned int spawnCount = ComputeSpawnCount(&movement.x, dt);
         if (particles.GetCapacity() < 0x100)
             particles.SetCapacity(0x100);
@@ -407,9 +407,8 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
                                 actor->GetRandomPointAndNormalInShape(shape->Get(), &spawnPosition, &spawnDirection);
                             else
                             {
-                                NxShape *target = shape->Get();
                                 Vector3f point(Vector3f::Uninitialized);
-                                spawnPosition.simd = actor->GetRandomPointInShape(&point, target)->simd;
+                                spawnPosition = *actor->GetRandomPointInShape(&point, shape->Get());
                             }
                             SpawnParticle(&spawnPosition.x, &spawnDirection.x, &context, it->useNormalForVelocity);
                         }
@@ -419,12 +418,11 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
         }
         else
         {
-            Vector3f emitPosition;
             for (unsigned int i = 0; i < spawnCount; ++i)
             {
                 AdvanceParticleSeed(ParticleRandomSeedMesh);
                 float fraction = UnitSample(ParticleRandomSeedMesh);
-                emitPosition.simd = _mm_add_ps(movement.ScaledDirection(fraction).simd, previousWorldPosition.v);
+                Vector3f emitPosition = movement.ScaledDirection(fraction) + Vector3f(previousWorldPosition.v);
                 SpawnParticle(&emitPosition.x, &spawnDirection.x, &context, false);
             }
         }
