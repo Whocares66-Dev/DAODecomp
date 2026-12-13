@@ -86,7 +86,7 @@ static inline GUI::DragonAgeGUISystem *GetLockerPopupGUI()
 
 static inline GUI::GUICommunityFeatures *GetCommunityFeatures(IGUISystem *gui)
 {
-    return gui ? static_cast<GUI::GUICommunityFeatures *>(gui->Scene(0x38)) : 0;
+    return gui ? GUI::GUICommunityFeatures::FromSystem(*gui) : 0;
 }
 
 // FUNCTION: 0x004911E0

@@ -198,7 +198,6 @@ enum InternalSceneId
     InvalidSceneId = -1,
     SceneContentManager = 0x34,
     SceneAchievementUnlocked = 0x37,
-    SceneCommunityFeatures = 0x38,
     SceneBookFront = 0x3c,
 };
 
@@ -2500,7 +2499,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToOnlineProfileMessag
     {
         EclipseGame::Get()->GetOnlineFeatures()->OpenWebPage(url);
         ECBase::ECString state(L"0");
-        GUIScene *scene = Scene(SceneCommunityFeatures);
+        GUIScene *scene = Scene(GUICommunityFeatures::SceneId);
         if (scene && scene->shown)
         {
             state.Assign(L"1");
@@ -4069,7 +4068,7 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
     AddScene(0x35, new GUIScene(L"LoginViewTOS", L"LoginViewTOS", 7, 0, 0x20));
     AddScene(0x36, new GUIScreenshots());
     AddScene(SceneAchievementUnlocked, new GUIAchievementUnlocked(L"Title", L"Text", L"Icon", 5.0f));
-    AddScene(SceneCommunityFeatures, new GUICommunityFeatures());
+    AddScene(GUICommunityFeatures::SceneId, new GUICommunityFeatures());
     AddScene(0x39, new GUIScene(L"ContentInstalling", L"ContentInstalling", 7, 0, 0x20));
     AddScene(0x3a, new GUIItemExamine());
     AddScene(GUIBookback::SceneId, new GUIBookback());

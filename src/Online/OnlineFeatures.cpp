@@ -205,7 +205,6 @@ namespace
 enum OnlineSceneId
 {
     OnlineSceneAchievementUnlocked = 0x37,
-    OnlineSceneCommunityFeatures = 0x38,
 };
 
 enum OnlineHttpRequestType
@@ -4657,8 +4656,7 @@ void OnlineFeatures::OnLoginSuccess(Fesl::SessionNames *names)
         LoadOrCreateProfile();
     }
     SendHardwareTelemetry();
-    GUI::GUICommunityFeatures *community =
-        static_cast<GUI::GUICommunityFeatures *>(g_clientExoApp->guiSystem->Scene(OnlineSceneCommunityFeatures));
+    GUI::GUICommunityFeatures *community = GUI::GUICommunityFeatures::FromSystem(*g_clientExoApp->guiSystem);
     if (community != 0 && community->shown)
     {
         if (profileChanged)

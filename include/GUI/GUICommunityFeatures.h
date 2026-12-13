@@ -9,6 +9,7 @@
 #include "GUI/GUIScreenshotInfo.h"
 #include "SmartData/SmartObject.h"
 #include "OnlineFeatures.h"
+#include "IGUISystem.h"
 namespace Messages
 {
 class ClassInfo;
@@ -31,6 +32,16 @@ namespace GUI
 class GUICommunityFeatures : public GUI::GUIScene
 {
   public:
+    enum
+    {
+        SceneId = 0x38
+    };
+
+    static GUICommunityFeatures *FromSystem(IGUISystem &gui)
+    {
+        return static_cast<GUICommunityFeatures *>(gui.Scene(SceneId));
+    }
+
     // Screenshot filter predicate stored in tagFilterData (+0x80).
     typedef bool(__cdecl *ShotFilter)(GUIScreenshotInfo *);
     // One achievement row of the list (0x1A8 bytes; the exe allocates 0x1A8 at
