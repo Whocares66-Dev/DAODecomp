@@ -7,7 +7,6 @@
 #include "GraphicsStructures/ObjectNode.h"
 class IRoomLayout;
 
-class CRoom;
 namespace Math
 {
 struct Vector4f;
@@ -52,7 +51,7 @@ class ObjectNodeLight : public ObjectNode, public ILight
     bool PassesRoomTest(int roomId); // 0x0053D210
 
     float score;           // +0x184
-    CRoom *room;           // +0x188
+    IRoomLayout *room;     // +0x188
     int affectDomain;      // +0x18C
     int mmhId;             // +0x190
     bool priority;         // +0x194

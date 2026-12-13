@@ -6,7 +6,7 @@
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include "GraphicsStructures/ObjectNodeAmbientLight.h"
-#include "CRoom.h"
+#include "IRoomLayout.h"
 #include "Math/Float4.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Math.h"
@@ -412,9 +412,8 @@ void GraphicsStructures::ObjectNodePointLight::SetRadius(float radius)
 // FUNCTION: 0x0053D130 GraphicsStructures::ObjectNodeAmbientLight::`scalar deleting destructor'
 
 // FUNCTION: 0x0053D150
-void GraphicsStructures::ObjectNodeLight::SetRoom(IRoomLayout *roomArg)
+void GraphicsStructures::ObjectNodeLight::SetRoom(IRoomLayout *r)
 {
-    CRoom *r = static_cast<CRoom *>(roomArg);
     int id = -1;
     if (r)
         id = r->roomId;
@@ -430,15 +429,13 @@ namespace GraphicsStructures
 // FUNCTION: 0x0053D210
 bool ObjectNodeLight::PassesRoomTest(int roomId)
 {
-    CRoom *currentRoom;
     if (roomId != -1)
     {
-        currentRoom = room;
-        if (currentRoom != 0)
+        if (room != 0)
         {
             if (roomId == this->roomId)
                 return true;
-            ECBase::ECDynArray<int> &list = currentRoom->lightVisList;
+            ECBase::ECDynArray<int> &list = room->lightVisList;
             unsigned int count = list.Count();
             if (count == 0)
                 return false;
