@@ -97,27 +97,27 @@ inline void __cdecl Vector3::NormalizedPair(const Vector3 &a, const Vector3 &b, 
 {
     const float lengthSqA = a.Dot(a);
     const float lengthSqB = b.Dot(b);
-    float *const normalA = outA;
-    float *const normalB = outB;
-    __m128 v;
-    v.m128_f32[0] = lengthSqA;
-    v.m128_f32[1] = lengthSqB;
-    v.m128_f32[2] = 1.0f;
-    v.m128_f32[3] = 1.0f;
-    __m128 w;
-    _mm_store_ps(w.m128_f32, _mm_rsqrt_ps(_mm_load_ps(v.m128_f32)));
+    __m128 values;
+    values.m128_f32[0] = lengthSqA;
+    values.m128_f32[1] = lengthSqB;
+    values.m128_f32[2] = 1.0f;
+    values.m128_f32[3] = 1.0f;
+    const __m128 lengthsSquared = _mm_load_ps(values.m128_f32);
+    const __m128 inverseLengths = _mm_rsqrt_ps(lengthsSquared);
+    __m128 factors;
+    _mm_store_ps(factors.m128_f32, inverseLengths);
 
-    const float invLengthA = w.m128_f32[0];
-    v.m128_f32[0] = invLengthA * a.x;
-    v.m128_f32[1] = invLengthA * a.y;
-    v.m128_f32[2] = invLengthA * a.z;
-    _mm_store_ps(normalA, v);
+    const float invLengthA = factors.m128_f32[0];
+    values.m128_f32[0] = invLengthA * a.x;
+    values.m128_f32[1] = invLengthA * a.y;
+    values.m128_f32[2] = invLengthA * a.z;
+    _mm_store_ps(outA, values);
 
-    const float invLengthB = w.m128_f32[1];
-    v.m128_f32[0] = b.x * invLengthB;
-    v.m128_f32[1] = b.y * invLengthB;
-    v.m128_f32[2] = b.z * invLengthB;
-    _mm_store_ps(normalB, v);
+    const float invLengthB = factors.m128_f32[1];
+    values.m128_f32[0] = b.x * invLengthB;
+    values.m128_f32[1] = b.y * invLengthB;
+    values.m128_f32[2] = b.z * invLengthB;
+    _mm_store_ps(outB, values);
 }
 
 // FUNCTION: 0x0057BEC0
@@ -460,7 +460,7 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(EmitterUpdateContext 
     {
     case 0: {
         Vector3f tmp(-context.cameraUp.x, -context.cameraUp.y, -context.cameraUp.z);
-        _mm_store_ps(axisA.m128_f32, tmp.simd);
+        axisA = tmp.simd;
         _mm_store_ps(axisB.m128_f32, context.cameraRight.simd);
         if (roll == 0.0f)
             return;
@@ -475,7 +475,7 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(EmitterUpdateContext 
         float angle = delta;
         if (angle == 0.0f)
             return;
-        _mm_store_ps(axisA.m128_f32, Vector3::RotateAboutAxis(&fixedAxesRight, &axisAXYZ, &normalXYZ, angle)->v);
+        axisA = Vector3::RotateAboutAxis(&fixedAxesRight, &axisAXYZ, &normalXYZ, angle)->v;
         axisB = Vector3::RotateAboutAxis(&fixedAxesUp, &axisBXYZ, &normalXYZ, angle)->v;
         break;
     }
