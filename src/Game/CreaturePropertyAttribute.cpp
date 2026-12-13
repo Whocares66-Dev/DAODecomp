@@ -428,10 +428,10 @@ float DerivedFunctionality::Formula_Attack(CreatureProperties *volatile properti
     float bonus;
     // Each positive test reads the property a second time to compute the bonus.
     double strengthBonus = AttributeDelta(properties, strengthId, bonus) * 0.5 > 0.0
-                               ? AttributeDelta((CreatureProperties *&)properties, strengthId, bonus) * 0.5
+                               ? (LookupValue(*properties, strengthId, bonus) - 10.0) * 0.5
                                : 0.0;
-    double dexterityBonus = AttributeDelta((CreatureProperties *&)properties, dexterityId, bonus) * 0.5 > 0.0
-                                ? AttributeDelta((CreatureProperties *&)properties, dexterityId, bonus) * 0.5
+    double dexterityBonus = (LookupValue(*properties, dexterityId, bonus) - 10.0) * 0.5 > 0.0
+                                ? (LookupValue(*properties, dexterityId, bonus) - 10.0) * 0.5
                                 : 0.0;
     bonus = strengthBonus + dexterityBonus;
     return bonus;
@@ -443,9 +443,8 @@ float DerivedFunctionality::Formula_Defense(CreatureProperties *volatile propert
 {
     const unsigned int dexterityId = ScriptConst::PROPERTY_ATTRIBUTE_DEXTERITY;
     float bonus;
-    bonus = AttributeDelta(properties, dexterityId, bonus) > 0.0
-                ? AttributeDelta((CreatureProperties *&)properties, dexterityId, bonus)
-                : 0.0;
+    bonus = AttributeDelta(properties, dexterityId, bonus) > 0.0 ? (LookupValue(*properties, dexterityId, bonus) - 10.0)
+                                                                 : 0.0;
     return bonus;
 }
 
@@ -456,7 +455,7 @@ float DerivedFunctionality::Formula_ApBonus(CreatureProperties *volatile propert
     const unsigned int intelligenceId = ScriptConst::PROPERTY_ATTRIBUTE_INTELLIGENCE;
     volatile float bonus;
     bonus = AttributeDelta(properties, intelligenceId, bonus) > 0.0
-                ? AttributeDelta((CreatureProperties *&)properties, intelligenceId, bonus)
+                ? (LookupValue(*properties, intelligenceId, bonus) - 10.0)
                 : 0.0;
     bonus /= 7.0;
     return bonus;
@@ -468,9 +467,7 @@ float __cdecl DerivedFunctionality::Formula_SpellPower(CreatureProperties *volat
 {
     const unsigned int magicId = ScriptConst::PROPERTY_ATTRIBUTE_MAGIC;
     float bonus;
-    bonus = AttributeDelta(properties, magicId, bonus) > 0.0
-                ? AttributeDelta((CreatureProperties *&)properties, magicId, bonus)
-                : 0.0;
+    bonus = AttributeDelta(properties, magicId, bonus) > 0.0 ? (LookupValue(*properties, magicId, bonus) - 10.0) : 0.0;
     return bonus;
 }
 
@@ -481,7 +478,7 @@ float DerivedFunctionality::Formula_Health(CreatureProperties *volatile properti
     const unsigned int constitutionId = ScriptConst::PROPERTY_ATTRIBUTE_CONSTITUTION;
     volatile float bonus;
     bonus = AttributeDelta(properties, constitutionId, bonus) > 0.0
-                ? AttributeDelta((CreatureProperties *&)properties, constitutionId, bonus)
+                ? (LookupValue(*properties, constitutionId, bonus) - 10.0)
                 : 0.0;
     bonus *= 5.0;
     return bonus;
@@ -493,9 +490,8 @@ float DerivedFunctionality::Formula_ManaStamina(CreatureProperties *volatile pro
 {
     const unsigned int willpowerId = ScriptConst::PROPERTY_ATTRIBUTE_WILLPOWER;
     volatile float bonus;
-    bonus = AttributeDelta(properties, willpowerId, bonus) > 0.0
-                ? AttributeDelta((CreatureProperties *&)properties, willpowerId, bonus)
-                : 0.0;
+    bonus = AttributeDelta(properties, willpowerId, bonus) > 0.0 ? (LookupValue(*properties, willpowerId, bonus) - 10.0)
+                                                                 : 0.0;
     bonus *= 5.0;
     return bonus;
 }
