@@ -15,23 +15,28 @@ GFxDisplayContext::~GFxDisplayContext()
 {
 }
 
-static const GFxState::StateType g_gfxDisplayStateTypes[5] = {
+static const GFxState::StateType g_gfxDisplayStateTypes[] = {
     GFxState::State_RenderConfig, GFxState::State_GradientParams,
     GFxState::State_ImageCreator, GFxState::State_FontCacheManager,
     GFxState::State_Log,
 };
 
+template <class T> static inline void AdoptState(GPtr<T> &target, GFxState *state)
+{
+    target.AdoptPtr(static_cast<T *>(state));
+}
+
 // FUNCTION: 0x009D68A0
 void GFxDisplayContext::Init(const GFxSharedState *pstate, GFxResourceWeakLib *plib, GFxResourceBinding *pbinding,
                              Float pixelScale, const Matrix &viewportMatrix)
 {
-    GFxState *states[5] = {0, 0, 0, 0, 0};
-    pstate->GetStatesAddRef(states, g_gfxDisplayStateTypes, 5);
-    pRenderConfig.AdoptPtr(static_cast<GFxRenderConfig *>(states[0]));
-    pGradientParams.AdoptPtr(static_cast<GFxGradientParams *>(states[1]));
-    pImageCreator.AdoptPtr(static_cast<GFxImageCreator *>(states[2]));
-    pFontCacheManager.AdoptPtr(static_cast<GFxFontCacheManager *>(states[3]));
-    pLog.AdoptPtr(static_cast<GFxLog *>(states[4]));
+    GFxState *states[_countof(g_gfxDisplayStateTypes)] = {0, 0, 0, 0, 0};
+    pstate->GetStatesAddRef(states, g_gfxDisplayStateTypes, _countof(states));
+    AdoptState(pRenderConfig, states[0]);
+    AdoptState(pGradientParams, states[1]);
+    AdoptState(pImageCreator, states[2]);
+    AdoptState(pFontCacheManager, states[3]);
+    AdoptState(pLog, states[4]);
     pWeakLib = plib;
     PixelScale = pixelScale;
     pRenderStats = 0;
@@ -129,10 +134,10 @@ UInt GFx_LoadFilters(GFxStream *pin, GFxFilterDesc *pfilters)
                 filter.BlurX = FixedTo44<16>(pin->ReadU32());
                 filter.BlurY = FixedTo44<16>(pin->ReadU32());
                 {
-                    Float angle = Float(Double(Fixed16ToFloat(pin->ReadS32())) * 1800.0 / Float(GFC_MATH_PI));
+                    const Float angle = Float(Fixed16ToFloat(pin->ReadS32()) * 1800.0 / Float(GFC_MATH_PI));
                     filter.Angle = SInt16(fmod(Double(angle), 3600.0));
-                    Float dist = Fixed16ToFloat(pin->ReadS32());
-                    filter.Distance = SInt16(Double(dist) * 20.0);
+                    const Float dist = Fixed16ToFloat(pin->ReadS32());
+                    filter.Distance = SInt16(dist * 20.0);
                 }
                 filter.Strength = FixedTo44<8>(pin->ReadU16());
                 filter.Flags |= DecodeFilterFlags(pin->ReadU8());
