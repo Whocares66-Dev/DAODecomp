@@ -380,168 +380,168 @@ static UInt8 const GFx_StackBlurShr[255] = {
     24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24};
 
 // FUNCTION: 0x009DD8F0
-void GFxGlyphRasterCache::stackBlur(GImage &imgArg, UInt sxArg, UInt syArg, UInt wArg, UInt hArg, UInt rxArg,
-                                    UInt ryArg)
+void GFxGlyphRasterCache::stackBlur(GImage &image, UInt startX, UInt startY, UInt width, UInt height, UInt radiusX,
+                                    UInt radiusY)
 {
-    UInt xVar, yVar, xpVar, ypVar, iVar;
-    UInt stackPtrVar;
-    UInt stackStartVar;
+    UInt x, y, sourceX, sourceY, i;
+    UInt stackIndex;
+    UInt stackStart;
 
-    const UInt8 *srcPixPtrVar;
-    UInt8 *dstPixPtrVar;
+    const UInt8 *src;
+    UInt8 *dst;
 
-    UInt ixVar;
-    UInt stackPixVar;
-    UInt sumVar;
-    UInt sumInVar;
-    UInt sumOutVar;
+    UInt pixel;
+    UInt stackPixel;
+    UInt sum;
+    UInt sumIn;
+    UInt sumOut;
 
-    UInt wmVar = wArg - 1;
-    UInt hmVar = hArg - 1;
+    const UInt lastX = width - 1;
+    const UInt lastY = height - 1;
 
-    UInt divVar;
-    UInt mulSumVar;
-    UInt shrSumVar;
+    UInt windowSize;
+    UInt multiplier;
+    UInt shift;
 
-    if (rxArg > 0)
+    if (radiusX > 0)
     {
-        if (rxArg > 254)
-            rxArg = 254;
-        divVar = rxArg * 2 + 1;
-        mulSumVar = GFx_StackBlurMul[rxArg];
-        shrSumVar = GFx_StackBlurShr[rxArg];
-        BlurStack.allocate(divVar);
+        if (radiusX > 254)
+            radiusX = 254;
+        windowSize = radiusX * 2 + 1;
+        multiplier = GFx_StackBlurMul[radiusX];
+        shift = GFx_StackBlurShr[radiusX];
+        BlurStack.allocate(windowSize);
 
-        for (yVar = 0; yVar < hArg; yVar++)
+        for (y = 0; y < height; y++)
         {
-            sumVar = sumInVar = sumOutVar = 0;
+            sum = sumIn = sumOut = 0;
 
-            srcPixPtrVar = imgArg.GetScanline(syArg + yVar) + sxArg;
-            ixVar = *srcPixPtrVar;
-            for (iVar = 0; iVar <= rxArg; iVar++)
+            src = image.GetScanline(startY + y) + startX;
+            pixel = *src;
+            for (i = 0; i <= radiusX; i++)
             {
-                BlurStack[iVar] = UInt8(ixVar);
-                sumVar += ixVar * (iVar + 1);
-                sumOutVar += ixVar;
+                BlurStack[i] = UInt8(pixel);
+                sum += pixel * (i + 1);
+                sumOut += pixel;
             }
-            for (iVar = 1; iVar <= rxArg; iVar++)
+            for (i = 1; i <= radiusX; i++)
             {
-                if (iVar <= wmVar)
-                    ++srcPixPtrVar;
-                ixVar = *srcPixPtrVar;
-                BlurStack[iVar + rxArg] = UInt8(ixVar);
-                sumVar += ixVar * (rxArg + 1 - iVar);
-                sumInVar += ixVar;
+                if (i <= lastX)
+                    ++src;
+                pixel = *src;
+                BlurStack[i + radiusX] = UInt8(pixel);
+                sum += pixel * (radiusX + 1 - i);
+                sumIn += pixel;
             }
 
-            stackPtrVar = rxArg;
-            xpVar = rxArg;
-            if (xpVar > wmVar)
-                xpVar = wmVar;
-            srcPixPtrVar = imgArg.GetScanline(syArg + yVar) + sxArg + xpVar;
-            dstPixPtrVar = imgArg.GetScanline(syArg + yVar) + sxArg;
-            for (xVar = 0; xVar < wArg; xVar++)
+            stackIndex = radiusX;
+            sourceX = radiusX;
+            if (sourceX > lastX)
+                sourceX = lastX;
+            src = image.GetScanline(startY + y) + startX + sourceX;
+            dst = image.GetScanline(startY + y) + startX;
+            for (x = 0; x < width; x++)
             {
-                *dstPixPtrVar++ = UInt8((sumVar * mulSumVar) >> shrSumVar);
+                *dst++ = UInt8((sum * multiplier) >> shift);
 
-                sumVar -= sumOutVar;
+                sum -= sumOut;
 
-                stackStartVar = stackPtrVar + divVar - rxArg;
-                if (stackStartVar >= divVar)
-                    stackStartVar -= divVar;
-                sumOutVar -= BlurStack[stackStartVar];
+                stackStart = stackIndex + windowSize - radiusX;
+                if (stackStart >= windowSize)
+                    stackStart -= windowSize;
+                sumOut -= BlurStack[stackStart];
 
-                if (xpVar < wmVar)
+                if (sourceX < lastX)
                 {
-                    ++srcPixPtrVar;
-                    ixVar = *srcPixPtrVar;
-                    ++xpVar;
+                    ++src;
+                    pixel = *src;
+                    ++sourceX;
                 }
 
-                BlurStack[stackStartVar] = UInt8(ixVar);
+                BlurStack[stackStart] = UInt8(pixel);
 
-                sumInVar += ixVar;
-                sumVar += sumInVar;
+                sumIn += pixel;
+                sum += sumIn;
 
-                ++stackPtrVar;
-                if (stackPtrVar >= divVar)
-                    stackPtrVar = 0;
-                stackPixVar = BlurStack[stackPtrVar];
+                ++stackIndex;
+                if (stackIndex >= windowSize)
+                    stackIndex = 0;
+                stackPixel = BlurStack[stackIndex];
 
-                sumOutVar += stackPixVar;
-                sumInVar -= stackPixVar;
+                sumOut += stackPixel;
+                sumIn -= stackPixel;
             }
         }
     }
-    if (ryArg > 0)
+    if (radiusY > 0)
     {
-        if (ryArg > 254)
-            ryArg = 254;
-        divVar = ryArg * 2 + 1;
-        mulSumVar = GFx_StackBlurMul[ryArg];
-        shrSumVar = GFx_StackBlurShr[ryArg];
-        BlurStack.allocate(divVar);
+        if (radiusY > 254)
+            radiusY = 254;
+        windowSize = radiusY * 2 + 1;
+        multiplier = GFx_StackBlurMul[radiusY];
+        shift = GFx_StackBlurShr[radiusY];
+        BlurStack.allocate(windowSize);
 
-        int strideVar = imgArg.Pitch;
-        for (xVar = 0; xVar < wArg; xVar++)
+        const int stride = image.Pitch;
+        for (x = 0; x < width; x++)
         {
-            sumVar = sumInVar = sumOutVar = 0;
+            sum = sumIn = sumOut = 0;
 
-            srcPixPtrVar = imgArg.GetScanline(syArg) + sxArg + xVar;
-            ixVar = *srcPixPtrVar;
-            for (iVar = 0; iVar <= ryArg; iVar++)
+            src = image.GetScanline(startY) + startX + x;
+            pixel = *src;
+            for (i = 0; i <= radiusY; i++)
             {
-                BlurStack[iVar] = UInt8(ixVar);
-                sumVar += ixVar * (iVar + 1);
-                sumOutVar += ixVar;
+                BlurStack[i] = UInt8(pixel);
+                sum += pixel * (i + 1);
+                sumOut += pixel;
             }
-            for (iVar = 1; iVar <= ryArg; iVar++)
+            for (i = 1; i <= radiusY; i++)
             {
-                if (iVar <= hmVar)
-                    srcPixPtrVar += strideVar;
-                ixVar = *srcPixPtrVar;
-                BlurStack[iVar + ryArg] = UInt8(ixVar);
-                sumVar += ixVar * (ryArg + 1 - iVar);
-                sumInVar += ixVar;
+                if (i <= lastY)
+                    src += stride;
+                pixel = *src;
+                BlurStack[i + radiusY] = UInt8(pixel);
+                sum += pixel * (radiusY + 1 - i);
+                sumIn += pixel;
             }
 
-            stackPtrVar = ryArg;
-            ypVar = ryArg;
-            if (ypVar > hmVar)
-                ypVar = hmVar;
-            srcPixPtrVar = imgArg.GetScanline(syArg + ypVar) + sxArg + xVar;
-            dstPixPtrVar = imgArg.GetScanline(syArg) + sxArg + xVar;
-            for (yVar = 0; yVar < hArg; yVar++)
+            stackIndex = radiusY;
+            sourceY = radiusY;
+            if (sourceY > lastY)
+                sourceY = lastY;
+            src = image.GetScanline(startY + sourceY) + startX + x;
+            dst = image.GetScanline(startY) + startX + x;
+            for (y = 0; y < height; y++)
             {
-                *dstPixPtrVar = UInt8((sumVar * mulSumVar) >> shrSumVar);
-                dstPixPtrVar += strideVar;
+                *dst = UInt8((sum * multiplier) >> shift);
+                dst += stride;
 
-                sumVar -= sumOutVar;
+                sum -= sumOut;
 
-                stackStartVar = stackPtrVar + divVar - ryArg;
-                if (stackStartVar >= divVar)
-                    stackStartVar -= divVar;
-                sumOutVar -= BlurStack[stackStartVar];
+                stackStart = stackIndex + windowSize - radiusY;
+                if (stackStart >= windowSize)
+                    stackStart -= windowSize;
+                sumOut -= BlurStack[stackStart];
 
-                if (ypVar < hmVar)
+                if (sourceY < lastY)
                 {
-                    srcPixPtrVar += strideVar;
-                    ixVar = *srcPixPtrVar;
-                    ++ypVar;
+                    src += stride;
+                    pixel = *src;
+                    ++sourceY;
                 }
 
-                BlurStack[stackStartVar] = UInt8(ixVar);
+                BlurStack[stackStart] = UInt8(pixel);
 
-                sumInVar += ixVar;
-                sumVar += sumInVar;
+                sumIn += pixel;
+                sum += sumIn;
 
-                ++stackPtrVar;
-                if (stackPtrVar >= divVar)
-                    stackPtrVar = 0;
-                stackPixVar = BlurStack[stackPtrVar];
+                ++stackIndex;
+                if (stackIndex >= windowSize)
+                    stackIndex = 0;
+                stackPixel = BlurStack[stackIndex];
 
-                sumOutVar += stackPixVar;
-                sumInVar -= stackPixVar;
+                sumOut += stackPixel;
+                sumIn -= stackPixel;
             }
         }
     }
