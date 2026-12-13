@@ -143,16 +143,16 @@ LoginCredentials &LoginCredentials::operator=(const LoginCredentials &other)
 LoginReply::LoginReply(TxnPacket *packet)
 {
     reply = packet;
-    reply->GetString("lkey", lkey, 128);
+    reply->GetString("lkey", lkey, sizeof(lkey));
     userId = reply->GetNumber64("userId", 0);
-    if (!reply->GetString("encryptedLoginInfo", encryptedLoginInfo, 1024))
+    if (!reply->GetString("encryptedLoginInfo", encryptedLoginInfo, sizeof(encryptedLoginInfo)))
         encryptedLoginInfo[0] = 0;
-    reply->GetString("nuid", nuid, 128);
+    reply->GetString("nuid", nuid, sizeof(nuid));
 }
 
 inline PersonaLoginReply::PersonaLoginReply(TxnPacket *packet) : reply(packet)
 {
-    reply->GetString("lkey", lkey, 128);
+    reply->GetString("lkey", lkey, sizeof(lkey));
     userId = reply->GetNumber64("userId", 0);
 }
 
@@ -2077,12 +2077,12 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
         LoginReply msg(input);
         char *dst = static_cast<ConnectionStateMachine *>(dispatcher)->session->text46C;
         __assume(dst != 0);
-        strncpy(dst, msg.encryptedLoginInfo, 1024);
+        strncpy(dst, msg.encryptedLoginInfo, sizeof(msg.encryptedLoginInfo));
         UserManagerImpl *users = GetUserManager(FUN_0041E250());
         users->SetCurrentUser(msg.nuid, msg.userId);
         char *sessionText = GetConnectionStateMachine()->sessionText;
         __assume(sessionText != 0);
-        strncpy(sessionText, msg.lkey, 128);
+        strncpy(sessionText, msg.lkey, sizeof(msg.lkey));
         if (!GetConnectionStateMachine()->authBypassed)
         {
             if (settings->names.shortText[0])
@@ -2092,7 +2092,7 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
                 if (!p)
                     activation.name[0] = 0;
                 else
-                    strncpy(activation.name, p, 64);
+                    strncpy(activation.name, p, sizeof(activation.name));
                 dispatcher->EnterState(12, &activation);
                 return;
             }
