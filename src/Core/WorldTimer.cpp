@@ -6,13 +6,6 @@
 #include "Gff4/FieldIds.h"
 #include "Gff4/FieldTypeCode.h"
 
-static inline float Wrap(float seconds, float perDay)
-{
-    while (seconds >= perDay)
-        seconds -= perDay;
-    return seconds;
-}
-
 // FUNCTION: 0x00A358F0
 double EC::WorldTimer::Update()
 {
@@ -41,7 +34,7 @@ float EC::WorldTimer::SinceUpdate()
     {
         return 0.0f;
     }
-    unsigned __int64 diff = Clock::Microseconds() - microseconds;
+    const unsigned __int64 diff = Clock::Microseconds() - microseconds;
     const double seconds = diff / 1000000.0;
     return static_cast<float>(seconds * timeScale);
 }
@@ -72,8 +65,7 @@ void EC::WorldTimer::Advance()
         worldMicroseconds = static_cast<__int64>(GetTotalSeconds() * 1000.0 * 1000.0);
         return;
     }
-    int step = 1000000 / fixedStepRate;
-    worldMicroseconds += step;
+    worldMicroseconds += 1000000 / fixedStepRate;
 }
 
 // FUNCTION: 0x00A35A70
@@ -220,9 +212,17 @@ int EC::WorldTimer::SecondsToDayMilliseconds(float seconds)
     if (seconds < 0.0f)
         return 0;
     const float perDay = static_cast<float>(secondsPerDay);
+    double milliseconds;
     if (perDay > seconds)
-        return static_cast<int>(seconds * 1000.0);
-    return static_cast<int>(Wrap(seconds, perDay) * 1000.0);
+        milliseconds = seconds * 1000.0;
+    else
+    {
+        float remaining = seconds;
+        while (remaining >= perDay)
+            remaining -= perDay;
+        milliseconds = remaining * 1000.0;
+    }
+    return static_cast<int>(milliseconds);
 }
 
 // FUNCTION: 0x00A35D80
@@ -329,10 +329,8 @@ void EC::WorldTimer::Save(Gff4::BlockRef *writer)
 // FUNCTION: 0x00A36010
 int EC::WorldTimer::Load(Gff4::BlockRef *reader)
 {
-    unsigned int defaultDay = 0;
-    int day = reader->GetRawDword(Gff4::FieldId::SavegameWorldTimerDay, defaultDay);
-    unsigned int defaultTime = 0;
-    int ms = reader->GetRawDword(Gff4::FieldId::SavegameWorldTimerTime, defaultTime);
+    const int day = reader->GetRawDword(Gff4::FieldId::SavegameWorldTimerDay, 0u);
+    const int ms = reader->GetRawDword(Gff4::FieldId::SavegameWorldTimerTime, 0u);
     SetWorldTime(day, ms, false);
     Advance();
     Advance();
