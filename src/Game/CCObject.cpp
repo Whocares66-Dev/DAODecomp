@@ -2448,90 +2448,73 @@ void CCObject::EventHandler(int event, int a, AIEventPayload payload, int b, int
 {
     if (event == 1)
     {
-        if (payload.data != 0)
-        {
+        if (payload.data)
             g_pVirtualMachine->RunScriptSituation(payload.Situation(), CGameObject_data.Get(), event);
-            return;
-        }
+        return;
     }
-    else if (event == 0x1c)
+    if (event == 0x1c)
     {
-        if (payload.data != 0)
-        {
+        if (payload.data)
             g_VirtualMachine->RunScriptSituation(payload.Situation(), CGameObject_data.Get(), 1);
+        return;
+    }
+    if (event == 3)
+    {
+        Play(payload.AnimationId(), 1.0f, -2.0f, 1);
+        return;
+    }
+    if (event == 4)
+    {
+        OnAnimationEvent(static_cast<AnimationEvent *>(payload.data), false);
+        return;
+    }
+    if (event == 10)
+    {
+        CScriptEvent *scriptEvent = payload.ScriptEvent();
+        RunEventScript(scriptEvent);
+        return;
+    }
+
+    CDataArrays *eventData;
+    if (event == 8 || event == 0x13)
+    {
+        eventData = static_cast<CDataArrays *>(payload.data);
+        if (!eventData || eventData->GetObject(0) != a)
             return;
-        }
+    }
+    else if (event == 0x1d)
+    {
+        currentScriptEvent = payload.ScriptEvent();
+        eventData = currentScriptEvent;
     }
     else
     {
-        if (event == 3)
+        if (event == 0xb)
         {
-            Play(payload.AnimationId(), 1.0f, -2.0f, 1);
+            if (!destroyable)
+                return;
+            RemoveFromArea();
+            delete this;
             return;
         }
-        if (event == 4)
+        CGameEffect *effect = static_cast<CGameEffect *>(payload.data);
+        if (event == 5)
         {
-            OnAnimationEvent(static_cast<AnimationEvent *>(payload.data), false);
+            AddEffect(effect);
             return;
         }
-        if (event == 10)
+        if (event == 0xe)
         {
-            CScriptEvent *p = payload.ScriptEvent();
-            RunEventScript(p);
+            if (effect)
+                RemoveEffectById(effect->id);
             return;
         }
-        if (event == 8 || event == 0x13)
-        {
-            CDataArrays *d = static_cast<CDataArrays *>(payload.data);
-            if (d == 0)
-            {
-                return;
-            }
-            int o = d->GetObject(0);
-            if (o != a)
-            {
-                return;
-            }
-        }
-        else if (event == 0x1d)
-        {
-            currentScriptEvent = payload.ScriptEvent();
-        }
-        else
-        {
-            if (event == 0xb)
-            {
-                if (destroyable == 0)
-                {
-                    return;
-                }
-                RemoveFromArea();
-                delete this;
-                return;
-            }
-            if (event == 5)
-            {
-                AddEffect(static_cast<CGameEffect *>(payload.data));
-                return;
-            }
-            if (event == 0xe)
-            {
-                if (payload.data == 0)
-                {
-                    return;
-                }
-                RemoveEffectById(static_cast<CGameEffect *>(payload.data)->id);
-                return;
-            }
-            if (event == 2)
-            {
-                RemoveFromArea();
-            }
-            return;
-        }
-        int g = CGameObject_data.Get();
-        g_pVirtualMachine->RunScript(static_cast<CDataArrays *>(payload.data)->GetString(0), g, 1, -1);
+        if (event == 2)
+            RemoveFromArea();
+        return;
     }
+    int objectId = CGameObject_data.Get();
+    g_pVirtualMachine->RunScript(eventData->GetString(0), objectId, 1, -1);
 }
 
 // From src/Game/0x00698C00_CCObject_SetEventEnabled.cpp
