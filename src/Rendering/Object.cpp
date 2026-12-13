@@ -3312,6 +3312,19 @@ void GraphicsStructures::Object::OnFlagsChanged(unsigned int oldFlags)
 
 // FUNCTION: 0x00548CE0 std::vector<Animation::ClipContribution>::_Ufill
 
+static inline GraphicsStructures::Object *AttachmentFollower(GraphicsStructures::Dependency *dependency)
+{
+    return static_cast<GraphicsStructures::ObjectAttachDependency *>(dependency)->follower;
+}
+
+static inline GraphicsStructures::ObjectAttachDependency *GetObjectAttachment(
+    GraphicsStructures::Dependency *dependency)
+{
+    if (dependency->IsObjectAttachment())
+        return static_cast<GraphicsStructures::ObjectAttachDependency *>(dependency);
+    return 0;
+}
+
 // From src/Rendering/0x00548D50_GraphicsStructures_Object_SetRoom.cpp
 // FUNCTION: 0x00548D50
 void GraphicsStructures::Object::SetRoom(IRoomLayout *newRoom)
@@ -3325,17 +3338,15 @@ void GraphicsStructures::Object::SetRoom(IRoomLayout *newRoom)
         {
             node->SetRoom(r);
         }
-        GraphicsStructures::Dependency **begin;
-        GraphicsStructures::Dependency **end;
-        dependents.GetRange(&begin, &end);
-        GraphicsStructures::Dependency **p = begin;
-        GraphicsStructures::Dependency **last = end;
+        Dependency **p;
+        Dependency **last;
+        dependents.GetRange(&p, &last);
         for (; p != last; ++p)
         {
             GraphicsStructures::Dependency *d = *p;
             if (d->IsObjectAttachment() == true)
             {
-                static_cast<GraphicsStructures::ObjectAttachDependency *>(*p)->follower->SetRoom(r);
+                AttachmentFollower(*p)->SetRoom(r);
             }
         }
     }
@@ -3352,7 +3363,7 @@ void GraphicsStructures::Object::SetRoomId(int roomId)
     {
         if ((*begin)->IsObjectAttachment() == true)
         {
-            static_cast<GraphicsStructures::ObjectAttachDependency *>(*begin)->follower->SetRoomId(roomId);
+            AttachmentFollower(*begin)->SetRoomId(roomId);
         }
     }
     if (physicsObject == 0)
@@ -3693,8 +3704,7 @@ void GraphicsStructures::Object::OnObjectAttached(Graphics::IBaseObject *childIn
             dependents.GetRange(&begin, &end);
             while (begin != end)
             {
-                if ((*begin)->IsObjectAttachment() == true &&
-                    static_cast<GraphicsStructures::ObjectAttachDependency *>(*begin)->follower == obj)
+                if ((*begin)->IsObjectAttachment() == true && AttachmentFollower(*begin) == obj)
                 {
                     found = true;
                 }
@@ -4524,16 +4534,16 @@ bool GraphicsStructures::Object::AttachToObjectNode(Object *targetObject, Object
         }
         if (offsetTranslation != 0)
         {
-            if (attach->IsObjectAttachment())
+            if (ObjectAttachDependency *attachment = GetObjectAttachment(attach))
             {
-                static_cast<ObjectAttachDependency *>(attach)->SetOffsetTranslation(offsetTranslation);
+                attachment->SetOffsetTranslation(offsetTranslation);
             }
         }
         if (offsetRotation != 0)
         {
-            if (attach->IsObjectAttachment())
+            if (ObjectAttachDependency *attachment = GetObjectAttachment(attach))
             {
-                static_cast<ObjectAttachDependency *>(attach)->SetOffsetRotation(Math::VectorUA4f(offsetRotation));
+                attachment->SetOffsetRotation(Math::VectorUA4f(offsetRotation));
             }
         }
         transformsPending = true;
@@ -4842,7 +4852,7 @@ bool GraphicsStructures::Object::AttachToPhysicsScene(Physics::IPhysicsScene *ph
         {
             if (d->IsObjectAttachment())
             {
-                Object *follower = static_cast<GraphicsStructures::ObjectAttachDependency *>(d)->follower;
+                Object *follower = AttachmentFollower(d);
                 BindEmittersToPhysics(follower);
             }
         }
