@@ -103,8 +103,7 @@ void IRoomLayout::SetBounds(const Math::Vector4f *first, const Math::Vector4f *s
     Math::Vector4f extent;
     extent.v = _mm_sub_ps(vhi, vlo);
     float lenSq = extent.x * extent.x + extent.y * extent.y + extent.z * extent.z;
-    float r = (float)sqrt((double)lenSq);
-    boundsRadius = (float)(r * 0.5);
+    boundsRadius = sqrtf(lenSq) * 0.5f;
 }
 
 // FUNCTION: 0x00A287A0
@@ -143,14 +142,14 @@ void IRoomLayout::ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlaceme
 {
     placement->objectParams.objectId = -1;
     const wchar_t *fallback = 0;
-    Gff4::Field *field = reader->GetTemplateView().FindFieldById(0xD2D);
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvScatterObjPrototype);
     placement->objectParams.name.Assign(reader->ReadStringPtr(field, &fallback));
     placement->position.x = 0.0f;
     placement->position.y = 0.0f;
     placement->position.z = 0.0f;
     placement->orientation = Quaternion(true);
     fallback = 0;
-    field = reader->GetTemplateView().FindFieldById(0xD2E);
+    field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvScatterObjMsiData);
     placement->objectParams.word.Assign(reader->ReadStringPtr(field, &fallback));
     placement->objectParams.pool.Assign(L"-1");
 }
@@ -201,7 +200,8 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
     Gff4::ListReader list;
     {
         Gff4::TemplateView listTemplate;
-        reader->ReadList(&list, reader->GetTemplateView(&listTemplate)->FindFieldById(0xd1a));
+        reader->ReadList(&list,
+                         reader->GetTemplateView(&listTemplate)->FindFieldById(Gff4::FieldId::EnvRoomTreenodeList));
     }
     unsigned int n = Gff4::ListCount(list);
     if (n != 0 && treeInstances.count == 0)
@@ -223,36 +223,39 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
                 Gff4::TemplateView tintTemplate;
                 Gff4::TemplateView flagsTemplate;
                 Gff4::StructReader elem = list.GetStructElement(i);
-                TreeInstance *p;
-                if (i >= (unsigned int)arr->count)
-                    p = &TreeInstanceArray::s_default;
-                else
-                    p = &arr->data[i];
-                Gff4::Field *idField = elem.GetTemplateView(&idTemplate)->FindFieldById(0xd1d);
-                p->id = elem.ReadDword(idField, &idDefault);
+                TreeInstance &tree =
+                    i >= static_cast<unsigned int>(arr->count) ? TreeInstanceArray::s_default : arr->data[i];
+                Gff4::Field *idField =
+                    elem.GetTemplateView(&idTemplate)->FindFieldById(Gff4::FieldId::EnvAreaTreecontrollerID);
+                tree.id = elem.ReadDword(idField, &idDefault);
 
                 Math::Vector4f position;
-                elem.ReadFloatVector3(&position, elem.GetTemplateView(&positionTemplate)->FindFieldById(4),
+                elem.ReadFloatVector3(&position,
+                                      elem.GetTemplateView(&positionTemplate)->FindFieldById(Gff4::FieldId::Position),
                                       Vector3f().simd.m128_f32);
-                p->position = position.v;
+                tree.position = position.v;
 
                 Quaternion rotation;
-                p->orientation = *elem.ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, &rotationDefault);
+                tree.orientation = *elem.ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, &rotationDefault);
 
-                Gff4::Field *scaleField = elem.GetTemplateView(&scaleTemplate)->FindFieldById(0xd1c);
-                p->scale = elem.ReadFloat(scaleField, &scaleDefault);
+                Gff4::Field *scaleField =
+                    elem.GetTemplateView(&scaleTemplate)->FindFieldById(Gff4::FieldId::EnvTreeScale);
+                tree.scale = elem.ReadFloat(scaleField, &scaleDefault);
 
                 Math::Vector4f tint;
-                elem.ReadFloatVector4(&tint, elem.GetTemplateView(&tintTemplate)->FindFieldById(0xd2f), &tintDefault.x);
+                elem.ReadFloatVector4(
+                    &tint, elem.GetTemplateView(&tintTemplate)->FindFieldById(Gff4::FieldId::EnvTreeColorTint),
+                    &tintDefault.x);
                 Math::Color4f color;
                 color.r = tint.x;
                 color.g = tint.y;
                 color.b = tint.z;
                 color.a = tint.w;
-                p->tint = color;
+                tree.tint = color;
 
-                Gff4::Field *flagsField = elem.GetTemplateView(&flagsTemplate)->FindFieldById(0xd33);
-                p->drawDistance = elem.ReadByte(flagsField, &flagDefault);
+                Gff4::Field *flagsField =
+                    elem.GetTemplateView(&flagsTemplate)->FindFieldById(Gff4::FieldId::EnvTreeDrawDistance);
+                tree.drawDistance = elem.ReadByte(flagsField, &flagDefault);
             }
         }
     }
@@ -330,28 +333,12 @@ inline void IRoomLayout::SetSeen(int state, int immediate)
     seenState = state;
 }
 
-// The element at p, checked against the array's end as the exe has it inline: 0
-// when the array is empty.
-static inline Graphics::IBaseObject **SceneObjectOrNull(ECBase::ECDynArray<Graphics::IBaseObject *> &objects,
-                                                        Graphics::IBaseObject **p)
-{
-    if ((p == 0 ? 0 : (unsigned int)(objects.RawLast() - p)) != 0)
-    {
-        if (p > objects.RawLast())
-            _invalid_parameter_noinfo();
-        if (p >= objects.RawLast())
-            _invalid_parameter_noinfo();
-        return p;
-    }
-    return 0;
-}
-
 // FUNCTION: 0x00A29230
 Graphics::IBaseObject **IRoomLayout::GetSceneObjectsBegin()
 {
     if (!sceneObjects.empty())
     {
-        return SceneObjectOrNull(sceneObjects, sceneObjects.RawFirst());
+        return sceneObjects.Begin();
     }
     return 0;
 }
@@ -473,7 +460,8 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
     Math::Vector4f position;
     {
         const Math::Vector4f defaultPosition(0.0f, 0.0f, 0.0f);
-        reader->ReadFloatVector3(&position, reader->GetTemplateView().FindFieldById(4), &defaultPosition.x);
+        reader->ReadFloatVector3(&position, reader->GetTemplateView().FindFieldById(Gff4::FieldId::Position),
+                                 &defaultPosition.x);
     }
     record->position.simd = position.v;
     const Quaternion defaultRotation(0.0f, 0.0f, 0.0f, 1.0f);
@@ -486,39 +474,39 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
                          : 0;
 
     record->scale = 1.0f;
-    fld = reader->GetTemplateView().FindFieldById(0xbf3);
+    fld = reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelScale);
     if (fld != 0)
     {
         float d8 = 0.0f;
-        fld = reader->GetTemplateView().FindFieldById(0xbf3);
+        fld = reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelScale);
         record->scale = reader->ReadFloat(fld, &d8);
     }
 
-    fld = reader->GetTemplateView().FindFieldById(0xdb0);
+    fld = reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelDefaultAnimation);
     if (fld != 0)
     {
         const wchar_t *def = 0;
-        fld = reader->GetTemplateView().FindFieldById(0xdb0);
+        fld = reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelDefaultAnimation);
         record->defaultAnimation.Assign(reader->ReadStringPtr(fld, &def));
     }
 
-    fld = reader->GetTemplateView().FindFieldById(0xdb1);
+    fld = reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelBlendTreeName);
     if (fld != 0)
     {
         const wchar_t *def = 0;
-        fld = reader->GetTemplateView().FindFieldById(0xdb1);
+        fld = reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelBlendTreeName);
         record->blendTreeName.Assign(reader->ReadStringPtr(fld, &def));
     }
 
-    fld = reader->GetTemplateView().FindFieldById(0xc25);
+    fld = reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelCutAwayOverride);
     if (fld != 0)
     {
         unsigned char d1 = 0;
-        fld = reader->GetTemplateView().FindFieldById(0xc25);
+        fld = reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelCutAwayOverride);
         record->cutAwayOverride = reader->ReadByte(fld, &d1);
     }
 
-    fld = reader->GetTemplateView().FindFieldById(0xdb2);
+    fld = reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelUserParamList);
     Gff4::ListReader list;
     reader->ReadList(&list, fld);
     unsigned int count = Gff4::ListCount(list);
@@ -531,12 +519,13 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
         do
         {
             Gff4::StructReader elem = list.GetStructElement(i);
-            fld = elem.GetTemplateView().FindFieldById(0xdb3);
+            fld = elem.GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelUserParamName);
             const wchar_t *ps = elem.ReadStringPtr(fld, &stringDefault);
             {
                 ECBase::ECString key(ps);
                 Math::Vector4f value;
-                elem.ReadFloatVector4(&value, elem.GetTemplateView().FindFieldById(0xdb4), &defaults.x);
+                elem.ReadFloatVector4(
+                    &value, elem.GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelUserParamValue), &defaults.x);
                 Math::VectorUA4f src(&value.x);
                 record->overrides.parameters[key] = src;
             }
