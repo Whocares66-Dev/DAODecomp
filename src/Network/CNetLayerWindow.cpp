@@ -685,17 +685,12 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
     return 1;
 }
 
-// The executable calls the queue destructor out of line.
-#pragma inline_depth(0)
-
 // FUNCTION: 0x00A428F0
 CNetLayerWindow::~CNetLayerWindow()
 {
     ReleaseAllFrames();
     unk0 = 0;
 }
-
-#pragma inline_depth()
 
 // FUNCTION: 0x00A42A50
 int CNetLayerWindow::QueueFramePrimary(unsigned short frameBufferId)
