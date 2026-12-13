@@ -1812,40 +1812,34 @@ void GUI::GUIPaperdoll::CommitHeadMorph()
 {
     if (paperCreature.Get() != 0)
     {
-        unsigned int i = 0;
-        while (i < commands.size())
+        for (unsigned int i = 0; i < commands.size(); ++i)
         {
             if (!commands[i]->busy)
             {
                 commands[i]->Execute();
             }
             commands[i]->Finish();
-            i++;
         }
         commands.DeleteAllVirtual(0);
         lastMorph = 0;
         struct MorphData
         {
-            Multithreading::SynchSafePointer<GraphicsStructures::Morph> sp;
-            unsigned char *outData;
-            __forceinline MorphData() : sp(0)
-            {
-            }
+            Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph;
+            unsigned char *bytes;
         } data;
-        Multithreading::SynchSafePointer<GraphicsStructures::Morph> &sp = data.sp;
-        CCObject *o = paperCreature.Get();
-        GraphicsStructures::Object *mo = static_cast<GraphicsStructures::Object *>(o->CCObject::GetCurrentModel());
-        sp = *mo->GetMorphSafePointer();
-        if (sp.target != 0)
+        GraphicsStructures::Object *model =
+            static_cast<GraphicsStructures::Object *>(paperCreature.Get()->CCObject::GetCurrentModel());
+        data.morph = *model->GetMorphSafePointer();
+        if (data.morph.target != 0)
         {
-            data.outData = 0;
+            data.bytes = 0;
             {
                 ECBase::ECString name(L"Head_Morph");
-                GraphicsStructures::Morph *morph = sp.Get();
+                GraphicsStructures::Morph *morph = data.morph.Get();
                 morph->name = name;
             }
-            unsigned int outSize;
-            sp.Get()->Write(0x20204350, &data.outData, &outSize);
+            unsigned int byteCount;
+            data.morph.Get()->Write(0x20204350, &data.bytes, &byteCount);
             SaveGame *save = g_clientExoApp->saveGame;
             Gff4::BlockRef playerChar = save->GetPlayerCharCharStruct();
             Gff4::BlockRef morphBytes;
@@ -1854,33 +1848,24 @@ void GUI::GUIPaperdoll::CommitHeadMorph()
                 playerChar.GetStructFieldRef(&morphBytes, Gff4::FieldId::SavegamePlayerMorph);
                 if (morphBytes.block != 0)
                 {
-                    morphBytes.ResizeList(outSize);
-                    unsigned int k = 0;
-                    if (outSize > 0)
-                    {
-                        do
-                        {
-                            morphBytes.SetListUInt8(k, data.outData[k]);
-                            k++;
-                        } while (k < outSize);
-                    }
+                    morphBytes.ResizeList(byteCount);
+                    for (unsigned int k = 0; k < byteCount; ++k)
+                        morphBytes.SetListUInt8(k, data.bytes[k]);
                 }
             }
             if (sourceCreature != 0)
             {
-                GameModeController *gmc = g_clientExoApp->gameModeController;
-                if (gmc->GetGameMode() == 0xb)
+                if (g_clientExoApp->gameModeController->GetGameMode() == ScriptConst::GM_CHARGEN)
                 {
                     CCCreature *creature = sourceCreature;
                     creature->modelBuildAllowed = true;
                 }
-                __declspec(align(16)) CAppearance app;
+                CAppearance appearance;
                 CAppearance *source = sourceCreature->appearance;
-                app.CopyFrom(source);
-                AnimBase *p = sourceCreature->GetAnimation();
-                p->RemoveAllTrees();
+                appearance.CopyFrom(source);
+                sourceCreature->GetAnimation()->RemoveAllTrees();
                 sourceCreature->appearance->SizeFromAprBase(0);
-                sourceCreature->SetAppearance(&app, false, false, false);
+                sourceCreature->SetAppearance(&appearance, false, false, false);
             }
         }
     }

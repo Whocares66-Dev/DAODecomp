@@ -751,9 +751,9 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
         g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraTargetPosition, 0.0f, 0);
         g_clientExoApp->gameModeController->cameraRig->SetOrientation(&cameraTargetOrientation, 0.0f, false);
     }
-    __declspec(align(16)) Quaternion orientationResult;
+    Quaternion orientationResult;
     {
-        __declspec(align(16)) Quaternion orientation;
+        Quaternion orientation;
         creatureOrientation = *Quaternion::Multiply(&orientation, creatureOrientation,
                                                     Quaternion::FromYawPitchRoll(-msg.yawDelta, 0.0f, 0.0f));
     }
@@ -771,7 +771,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
         }
         cameraPitch = pitchDelta + cameraPitch;
         pitchDelta = pitchDelta * 0.01745328f;
-        __declspec(align(16)) Quaternion pitchRotation;
+        Quaternion pitchRotation;
         {
             Math::Vector4f axis;
             Math::Vector4f normalizedAxis;
@@ -786,7 +786,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
         }
         _mm_store_ps(&cameraPosition.x, _mm_add_ps(_mm_load_ps(&cameraPivot.x), _mm_load_ps(&cameraPosition.x)));
         {
-            __declspec(align(16)) Quaternion rotationResult;
+            Quaternion rotationResult;
             cameraOrientation = *Quaternion::Multiply(&rotationResult, pitchRotation, cameraOrientation);
         }
         if (paperdollMode == 1)
@@ -797,7 +797,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
         }
         if (sceneCamera != 0)
         {
-            __declspec(align(16)) Quaternion orientation = cameraOrientation;
+            Quaternion orientation = cameraOrientation;
             orientation =
                 *Quaternion::Multiply(&orientationResult, orientation, Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
             orientation = *orientation.Conjugate(&orientationResult);
