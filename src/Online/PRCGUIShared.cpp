@@ -639,8 +639,8 @@ bool PRCGUIShared::HandleMessage(const RetryDownloadOrInstallMessage &message)
             int count = downloads->InlineSize();
             if (message.downloadIndex >= 0 && message.downloadIndex < count)
             {
-                int requestId = (*downloads->At(static_cast<unsigned int>(message.downloadIndex)))->a0d0.Get();
-                int status = (*downloads->At(static_cast<unsigned int>(message.downloadIndex)))->a108.Get();
+                int requestId = (*downloads->At(message.downloadIndex))->a0d0.Get();
+                int status = (*downloads->At(message.downloadIndex))->a108.Get();
                 if (requestId != -1)
                 {
                     OnlineFeatures *of2 = EclipseGame::Get()->GetOnlineFeatures();
