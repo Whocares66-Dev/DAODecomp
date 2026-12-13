@@ -95,12 +95,6 @@ static inline const wchar_t &PathCharacter(const ECBase::ECString &path, unsigne
     return index <= path.size() ? path[index] : path[path.size()];
 }
 
-static __forceinline void RegisterGroupTab(CClientOptions &options, int group)
-{
-    options.tabs[group] = new SmartData::SmartObject();
-    options.AddNamedMember(CClientOptions::s_groupNames[group], options.tabs[group]);
-}
-
 template <>
 inline __declspec(noinline) SmartData::Attribute<float>::Attribute(const float &value) throw()
     : InternalStorage<float>(value)
@@ -275,13 +269,6 @@ bool CClientOptions::HandleMessage(const ::SetClientOptionMessage &message)
     return true;
 }
 
-static __forceinline void WriteOptionDefault(IniFile *ini, SmartData::IAttribute *attribute,
-                                             const ECBase::ECString &key, const ECBase::ECString &file,
-                                             const ECBase::ECString &section)
-{
-    ini->WriteIniString(attribute->GetText(), file, section, key);
-}
-
 // FUNCTION: 0x005DE2B0
 bool CClientOptions::LoadGroupFromIni(unsigned int group, IniFile *ini)
 {
@@ -299,7 +286,7 @@ bool CClientOptions::LoadGroupFromIni(unsigned int group, IniFile *ini)
         }
         else
         {
-            WriteOptionDefault(ini, attribute, key, settingsDirectory + L"DragonAge.ini", s_groupNames[group]);
+            ini->WriteIniString(attribute->GetText(), settingsDirectory + L"DragonAge.ini", s_groupNames[group], key);
         }
     }
     if (group == 2)
@@ -637,8 +624,7 @@ void CClientOptions::BuildRefreshRateChoices()
     refreshRates.Clear(false);
     for (unsigned int i = 0; i < modes->size(); ++i)
     {
-        if ((*modes)[i].width == static_cast<unsigned>(chosen.first) &&
-            (*modes)[i].height == static_cast<unsigned>(chosen.second))
+        if ((*modes)[i].width == chosen.first && (*modes)[i].height == chosen.second)
         {
             int rate = (*modes)[i].refreshRate;
             if (refreshRates.IndexOf(rate) == -1)
@@ -1178,7 +1164,8 @@ CClientOptions::CClientOptions()
     __pragma(inline_depth(255)) groupOptionNames.resize(6);
     for (int i = 0; i < 6; ++i)
     {
-        RegisterGroupTab(*this, i);
+        tabs[i] = new SmartData::SmartObject();
+        AddNamedMember(s_groupNames[i], tabs[i]);
     }
 
     // Group 0: GameOptions
