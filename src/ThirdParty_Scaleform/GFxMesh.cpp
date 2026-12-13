@@ -86,30 +86,26 @@ void GFxMesh::Display(const GFxDisplayContext &dc, const GFxFillStyle *pfills, U
             pfills[Styles[0]].Apply(dc, scaleMultiplier, imgAdjustMatrices ? &imgAdjustMatrices[Styles[0]] : 0);
         }
         GRenderer::CacheProvider cacheProvider(&TriangleIndicesCache);
-        prenderer->SetIndexData(&TriangleIndices[0], (int)TriangleIndices.size(), GRenderer::Index_16, &cacheProvider);
-        prenderer->DrawIndexedTriList(vertexStartIndex, 0, vertexCount, 0, (int)(TriangleIndices.size() / 3));
+        prenderer->SetIndexData(&TriangleIndices[0], TriangleIndices.size(), GRenderer::Index_16, &cacheProvider);
+        prenderer->DrawIndexedTriList(vertexStartIndex, 0, vertexCount, 0, TriangleIndices.size() / 3);
     }
 }
 
 // FUNCTION: 0x009D0B40
 void GFxMeshSet::SetShapeBounds(const GRectF &r, Float strokeExtent)
 {
-    Float a = GTL::gabs(r.Bottom);
-    Float b = GTL::gabs(r.Top);
-    Float c = GTL::gmax(b, a);
-    Float d = GTL::gabs(r.Right);
-    Float e = GTL::gabs(r.Left);
-    Float f = GTL::gmax(e, d);
-    Float z = GTL::gmax(f, c);
-    if (z < 0.01f)
+    const Float maxY = GTL::gmax(GTL::gabs(r.Top), GTL::gabs(r.Bottom));
+    const Float maxX = GTL::gmax(GTL::gabs(r.Left), GTL::gabs(r.Right));
+    Float extent = GTL::gmax(maxX, maxY);
+    if (extent < 0.01f)
     {
         ScaleMultiplier = 1.0f;
     }
     else
     {
-        Float m = (Float)(strokeExtent + strokeExtent + 50.0 + 20.0);
-        z += (m < 2000.0) ? 2000.0f : m;
-        ScaleMultiplier = (Float)(32766.0 / z);
+        const Float padding = strokeExtent + strokeExtent + 50.0 + 20.0;
+        extent += padding < 2000.0 ? 2000.0f : padding;
+        ScaleMultiplier = 32766.0 / extent;
     }
     ScaleMultiplierInv = 1.0f / ScaleMultiplier;
 }
@@ -219,9 +215,12 @@ void GFxCachedStroke::Display(GFxDisplayContext &context, const GFxLineStyle &st
                               Float multiplier, Float error, bool addAlpha, bool canBlend, bool scale9)
 {
     const GFxRenderConfig &config = *context.GetRenderConfig();
+    const double invSqrt2 = 0.70710678f;
+    const double sqrt2 = 1.41421356f;
+    const double quarterPi = 0.78539816f;
     float widthScale = 1.0f;
     float scale = 1.0f;
-    float width = float(style.GetWidth());
+    float width = style.GetWidth();
     bool transform = true;
     bool reuse = false;
     float sx, sy;
@@ -242,10 +241,10 @@ void GFxCachedStroke::Display(GFxDisplayContext &context, const GFxLineStyle &st
     {
     case GFxLineStyle::LineScaling_None:
         widthScale = 1.0f;
-        scale = float(sqrtf(sx * sx + sy * sy) * 0.7071067690849304);
+        scale = sqrtf(sx * sx + sy * sy) * invSqrt2;
         break;
     case GFxLineStyle::LineScaling_Normal:
-        scale = float(sqrtf(sx * sx + sy * sy) * 0.7071067690849304);
+        scale = sqrtf(sx * sx + sy * sy) * invSqrt2;
         if (config.GetStrokeRenderFlags() != GFxRenderConfig::RF_StrokeNormal && !scale9)
         {
             transform = false;
@@ -256,8 +255,8 @@ void GFxCachedStroke::Display(GFxDisplayContext &context, const GFxLineStyle &st
         break;
     case GFxLineStyle::LineScaling_Vertical: {
         angle = float(mat.GetRotation());
-        float projected = cosf(float(angle - 0.7853981852531433));
-        weight = float(GTL::gmax<Float>(projected, 0) * 1.4142135381698608);
+        float projected = cosf(angle - quarterPi);
+        weight = GTL::gmax<Float>(projected, 0) * sqrt2;
         float x = sx * sinf(angle);
         float y = sy * cosf(angle);
         widthScale = weight * sqrtf(x * x + y * y);
@@ -266,8 +265,8 @@ void GFxCachedStroke::Display(GFxDisplayContext &context, const GFxLineStyle &st
     }
     case GFxLineStyle::LineScaling_Horizontal: {
         angle = float(mat.GetRotation());
-        float projected = cosf(float(angle + 0.7853981852531433));
-        weight = float(GTL::gmax<Float>(projected, 0) * 1.4142135381698608);
+        float projected = cosf(angle + quarterPi);
+        weight = GTL::gmax<Float>(projected, 0) * sqrt2;
         float x = sx * cosf(angle);
         float y = sy * sinf(angle);
         widthScale = weight * sqrtf(x * x + y * y);
@@ -279,7 +278,7 @@ void GFxCachedStroke::Display(GFxDisplayContext &context, const GFxLineStyle &st
     if (pixels <= config.GetStrokerAAWidth() * 20.0)
         useAAStroker = true;
     if (!transform && pixels < 20.0)
-        width = float(20.0 / (context.GetPixelScale() * scale));
+        width = 20.0 / (context.GetPixelScale() * scale);
     width *= widthScale;
 
     if (pCachedMesh)
@@ -292,7 +291,7 @@ void GFxCachedStroke::Display(GFxDisplayContext &context, const GFxLineStyle &st
             else
             {
                 // GetXScale can change sign when the transform is reflected.
-                float epsilon = float(multiplier * 7.812500371073838e-06);
+                float epsilon = multiplier * 7.812500371073838e-06;
                 if (sy >= CachedStrokeMatrixSy - epsilon && sy <= CachedStrokeMatrixSy + epsilon &&
                     ((sx >= CachedStrokeMatrixSx - epsilon && sx <= CachedStrokeMatrixSx + epsilon) ||
                      (sx >= -CachedStrokeMatrixSx - epsilon && sx <= -CachedStrokeMatrixSx + epsilon)))
@@ -341,14 +340,14 @@ void GFxCachedStroke::Display(GFxDisplayContext &context, const GFxLineStyle &st
             {
                 for (pathCoord = 0; pathCoord < count; pathCoord += 2, coordIndex += 2)
                 {
-                    forward.Transform(&point, GPointF(float(Coords[coordIndex]), float(Coords[coordIndex + 1])));
+                    forward.Transform(&point, GPointF(Coords[coordIndex], Coords[coordIndex + 1]));
                     path.AddVertex(point.x, point.y);
                 }
             }
             else
             {
                 for (pathCoord = 0; pathCoord < count; pathCoord += 2, coordIndex += 2)
-                    path.AddVertex(float(Coords[coordIndex]), float(Coords[coordIndex + 1]));
+                    path.AddVertex(Coords[coordIndex], Coords[coordIndex + 1]);
             }
         }
 
@@ -363,7 +362,7 @@ void GFxCachedStroke::Display(GFxDisplayContext &context, const GFxLineStyle &st
             stroker.SetCurveTolerance(multiplier * error);
             if (buildEdgeAA)
             {
-                float fringe = float(multiplier * 20.0 / context.GetPixelScale());
+                float fringe = multiplier * 20.0 / context.GetPixelScale();
                 if (!transform)
                     fringe /= scale;
                 stroker.SetAntiAliasWidth(fringe);
@@ -481,7 +480,7 @@ void GFxCachedStroke::Display(GFxDisplayContext &context, const GFxLineStyle &st
             GTessellator tess;
             GStroker stroker;
             GCompoundShape outline;
-            float fringe = float(-10.0 * multiplier / context.GetPixelScale());
+            float fringe = -10.0 * multiplier / context.GetPixelScale();
             if (!transform)
                 fringe /= scale;
             float thickness = width * multiplier;
@@ -743,7 +742,7 @@ void GFxMeshSet::AddTessellatedShape(const GCompoundShape &shape, const GFxFillS
 
     tess.Monotonize(shape, 1);
 
-    if (tess.GetNumVertices() > 0xFFFE)
+    if (tess.GetNumVertices() > GFC_MAX_UINT16 - 1)
     {
         return;
     }
@@ -778,7 +777,7 @@ void GFxMeshSet::AddTessellatedShape(const GCompoundShape &shape, const GFxFillS
 
         aaGen.ProcessAndSortEdges(ScreenPixelSize * -0.5f, GEdgeAA::AA_AllEdges);
 
-        if ((Vertices.GetSize() + aaGen.GetVertexCount()) <= 0xFFFE)
+        if ((Vertices.GetSize() + aaGen.GetVertexCount()) <= GFC_MAX_UINT16 - 1)
         {
             if (Vertices.GetFormat() != GRenderer::Vertex_None)
             {
@@ -826,7 +825,7 @@ void GFxMeshSet::AddTessellatedShape(const GCompoundShape &shape, const GFxFillS
                     context->AddTessTriangles(Meshes[Meshes.size() - 1 - count].GetTriangleCount());
             }
 
-            if (Vertices.GetSize() + newVertices.GetSize() > 0xFFFE)
+            if (Vertices.GetSize() + newVertices.GetSize() > GFC_MAX_UINT16 - 1)
             {
                 Meshes.resize(Meshes.size() - meshCount);
             }
