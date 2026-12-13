@@ -12,9 +12,6 @@
 
 extern const GASNameFunction g_gasBitmapDataFunctionTable[];
 
-// Emits GASBitmapData::GetObjectType (returns Object_BitmapData = 0x1A,
-// GASObjectInterface slot 2).
-
 // FUNCTION: 0x009A4EA0
 bool GASBitmapData::SetMember(GASEnvironment *env, const GASString &name, const GASValue &value,
                               const GASPropFlags &flags)
@@ -45,8 +42,11 @@ void GASBitmapData::SetImage(GASEnvironment *penv, GFxImageResource *pimg)
     GASValue params[GFxRectangle_NumProperties];
     params[GFxRectangle_X] = GASValue(0);
     params[GFxRectangle_Y] = GASValue(0);
-    params[GFxRectangle_Width] = GASValue((Float)pimg->GetWidth());
-    params[GFxRectangle_Height] = GASValue((Float)pimg->GetHeight());
+    // Use the Float overload for dimensions and the integer overload for the origin.
+    const Float width = pimg->GetWidth();
+    params[GFxRectangle_Width] = GASValue(width);
+    const Float height = pimg->GetHeight();
+    params[GFxRectangle_Height] = GASValue(height);
 
     GPtr<GASRectangleObject> prect(static_cast<GASRectangleObject *>(penv->OperatorNew(
                                        penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_Rectangle))),
@@ -64,18 +64,19 @@ bool GASBitmapData::GetMember(GASEnvironment *env, const GASString &name, GASVal
         const char *text = name.ToCStr();
         if (strcmp(text, "width") == 0)
         {
-            value->SetNumber(GASNumber(pImageRes->GetWidth()));
+            value->SetNumber(pImageRes->GetWidth());
             return true;
         }
         if (strcmp(text, "height") == 0)
         {
-            value->SetNumber(GASNumber(pImageRes->GetHeight()));
+            value->SetNumber(pImageRes->GetHeight());
             return true;
         }
     }
     return GASObject::GetMember(env, name, value);
 }
 
+// Returns Object_BitmapData (0x1A) in GASObjectInterface slot 2.
 // FUNCTION: 0x009A52D0 GASBitmapData::GetObjectType
 
 // FUNCTION: 0x009A52F0 GASBitmapData::~GASBitmapData
@@ -253,9 +254,6 @@ void GASBitmapDataCtorFunction::LoadBitmap(const GASFnCall &fn)
     }
 }
 
-// Compares two values and releases their string data.
-// From src/ThirdParty_Scaleform/0x009A9B10_FUN_009A9B10.cpp
-
 // FUNCTION: 0x009A5DC0
 GASFunctionRef GASBitmapDataCtorFunction::Register(GASGlobalContext *gc)
 {
@@ -267,7 +265,5 @@ GASFunctionRef GASBitmapDataCtorFunction::Register(GASGlobalContext *gc)
     gc->FlashDisplayPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_BitmapData), GASValue(ctor));
     return ctor;
 }
-
-// Builds a comma-separated font family list and applies it to each text format.
 
 const GASNameFunction g_gasBitmapDataFunctionTable[] = {{"loadBitmap", &GASSoundProto::GetTransform}, {0, 0}};
