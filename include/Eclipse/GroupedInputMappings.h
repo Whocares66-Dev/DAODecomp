@@ -36,11 +36,8 @@ class GroupedInputMappings : public SmartData::SmartObject
         Mapping()
         {
         }
-        bool isMapper;
-        union {
-            unsigned int mappingIndex;
-            int inputIndex;
-        };
+        bool isMapper; // +0x00
+        int index;     // +0x04, passed by address to Input and by value to InputMapper
     };
 
     // One action of the key remapping UI. sizeof 0x13C.

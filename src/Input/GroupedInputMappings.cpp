@@ -185,11 +185,11 @@ bool Eclipse::GroupedInputMappings::GroupedInputs::IsKeyValid(InputWord *key)
         unsigned char r;
         if (firstKeyMappings[i].isMapper)
         {
-            r = InputMapper::Get()->IsKeyValidForEntry(firstKeyMappings[i].mappingIndex, key);
+            r = InputMapper::Get()->IsKeyValidForEntry(firstKeyMappings[i].index, key);
         }
         else
         {
-            r = Input::Get()->IsKeyValidForBinding(&firstKeyMappings[i].inputIndex, key);
+            r = Input::Get()->IsKeyValidForBinding(&firstKeyMappings[i].index, key);
         }
         if (anyMappingValid)
         {
@@ -206,11 +206,11 @@ bool Eclipse::GroupedInputMappings::GroupedInputs::IsKeyValid(InputWord *key)
         unsigned char r;
         if (secondKeyMappings[i].isMapper)
         {
-            r = InputMapper::Get()->IsKeyValidForEntry(secondKeyMappings[i].mappingIndex, key);
+            r = InputMapper::Get()->IsKeyValidForEntry(secondKeyMappings[i].index, key);
         }
         else
         {
-            r = Input::Get()->IsKeyValidForBinding(&secondKeyMappings[i].inputIndex, key);
+            r = Input::Get()->IsKeyValidForBinding(&secondKeyMappings[i].index, key);
         }
         if (anyMappingValid)
         {
@@ -243,11 +243,11 @@ void Eclipse::GroupedInputMappings::GroupedInputs::SetKey(const InputWord &word,
     {
         if ((*mappings)[i].isMapper)
         {
-            InputMapper::Get()->SetMappingValue((*mappings)[i].mappingIndex, &word);
+            InputMapper::Get()->SetMappingValue((*mappings)[i].index, &word);
         }
         else
         {
-            Input::Get()->Bind(&(*mappings)[i].inputIndex, &word);
+            Input::Get()->Bind(&(*mappings)[i].index, &word);
         }
     }
 
@@ -341,10 +341,10 @@ void Eclipse::GroupedInputMappings::GroupedInputs::AddMapperEntries(const unsign
                                                                     const unsigned int *second)
 {
     Mapping m;
-    m.mappingIndex = *first;
+    m.index = *first;
     m.isMapper = true;
     firstKeyMappings.push_back(m);
-    m.mappingIndex = *second;
+    m.index = *second;
     m.isMapper = true;
     secondKeyMappings.push_back(m);
 }
@@ -354,10 +354,10 @@ void Eclipse::GroupedInputMappings::GroupedInputs::AddInputBindingEntries(const 
                                                                           const unsigned int *index1)
 {
     Mapping m;
-    m.inputIndex = *index0;
+    m.index = *index0;
     m.isMapper = false;
     firstKeyMappings.push_back(m);
-    m.inputIndex = *index1;
+    m.index = *index1;
     m.isMapper = false;
     secondKeyMappings.push_back(m);
 }
