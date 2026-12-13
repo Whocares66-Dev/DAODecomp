@@ -211,7 +211,7 @@ float SubAction::GetProgress()
     float result = 1.0f;
     if (durationMs > 0)
     {
-        result = (float)elapsedMs / (float)durationMs;
+        result = static_cast<float>(elapsedMs) / durationMs;
     }
     return result;
 }
@@ -730,14 +730,13 @@ int CSCommandHandler::SwitchWeaponSetsStart(Command *command, CCObject *object)
 // FUNCTION: 0x00743690
 int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerArg)
 {
-    CDataArrays *data = 0;
     CCObject *object = ownerArg;
 
     if (object == 0 || command == 0)
     {
         return 0;
     }
-    data = command->data;
+    CDataArrays *data = command->data;
     if (data == 0)
     {
         return 0;
@@ -746,51 +745,45 @@ int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerAr
     {
         CClientExoApp *app = g_clientExoApp;
         unsigned int id = data->GetObject(0);
-        CCPlaceable *pl = app->GetPlaceableById(id);
-        Math::Vector4f position, facing;
-        position.x = 0.0f;
-        position.y = 0.0f;
-        position.z = 0.0f;
-        facing.x = 0.0f;
-        facing.y = 0.0f;
-        facing.z = 0.0f;
+        CCPlaceable *placeable = app->GetPlaceableById(id);
+        Math::Vector4f position(0.0f, 0.0f, 0.0f);
+        Math::Vector4f facing(0.0f, 0.0f, 0.0f);
         bool placed = false;
-        if (pl != 0)
+        if (placeable != 0)
         {
             int row = data->GetInteger(0);
-            placed = GdaTables::ComputeSyncPlacement(0x7b, row, &pl->position, &pl->orientation, &position, &facing);
+            placed = GdaTables::ComputeSyncPlacement(0x7b, row, &placeable->position, &placeable->orientation,
+                                                     &position, &facing);
         }
         if (placed)
         {
             float distance = Math::Vector4f::Distance2D(&position, &object->position);
-            if ((double)distance > (double)object->PersonalSpace())
+            if (distance > object->PersonalSpace())
             {
-                CDataArrays *a = new CDataArrays();
-                a->SetFloat(0, 0.1f);
-                a->SetFloat(1, 0.0f);
-                a->SetVector(0, &position);
-                object->AddSubAction(0x0e, a, 0, 0, 0);
-                CDataArrays *b = new CDataArrays();
-                b->SetVector(0, &facing);
-                object->AddSubAction(0x2a, b, 0, 0, 0);
+                CDataArrays *moveToPosition = new CDataArrays();
+                moveToPosition->SetFloat(0, 0.1f);
+                moveToPosition->SetFloat(1, 0.0f);
+                moveToPosition->SetVector(0, &position);
+                object->AddSubAction(0x0e, moveToPosition, 0, 0, 0);
+                CDataArrays *turnToFacing = new CDataArrays();
+                turnToFacing->SetVector(0, &facing);
+                object->AddSubAction(0x2a, turnToFacing, 0, 0, 0);
             }
-            goto copyAction;
         }
+        else
         {
-            CDataArrays *c = new CDataArrays();
-            c->SetFloat(0, 0.1f);
-            c->SetFloat(1, 0.0f);
-            c->SetObject(0, data->GetObject(0));
-            object->AddSubAction(0x0f, c, 0, 0, 0);
-            CDataArrays *dd = new CDataArrays();
-            dd->SetObject(0, command->data->GetObject(0));
-            object->AddSubAction(0x27, dd, 0, 0, 0);
+            CDataArrays *moveToObject = new CDataArrays();
+            moveToObject->SetFloat(0, 0.1f);
+            moveToObject->SetFloat(1, 0.0f);
+            moveToObject->SetObject(0, data->GetObject(0));
+            object->AddSubAction(0x0f, moveToObject, 0, 0, 0);
+            CDataArrays *faceObject = new CDataArrays();
+            faceObject->SetObject(0, command->data->GetObject(0));
+            object->AddSubAction(0x27, faceObject, 0, 0, 0);
         }
     }
-copyAction: {
-    CDataArrays *e = new CDataArrays(*data);
-    object->AddSubAction(0x35, e, 0, 0, 0);
-}
+    CDataArrays *interaction = new CDataArrays(*data);
+    object->AddSubAction(0x35, interaction, 0, 0, 0);
     return 1;
 }
 
@@ -881,8 +874,7 @@ ECBase::ECString Command::GetIconName()
 // FUNCTION: 0x00743C70
 void SubAction::Write(Gff4::BlockRef *structRef)
 {
-    unsigned int local_10 = type;
-    structRef->SetUInt32(0x415b, local_10);
+    structRef->SetUInt32(0x415b, type);
     unsigned char b = uninterruptible;
     structRef->SetUInt8(0x415c, b);
     b = (unsigned char)savedField415D;
@@ -1085,7 +1077,7 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
                     movement->SetFloat(5, moveSpeed);
                     if (!ground)
                     {
-                        unsigned int condition = ((unsigned)targetType >> 6) & 1;
+                        unsigned int condition = (targetType & 0x40) != 0;
                         movement->SetFlag(13, condition);
                         movement->SetObject(0, targetId);
                         creature->AddSubAction(15, movement, 0, 0, 0);
@@ -1123,9 +1115,9 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
                      g_rules->GetInt(1, ability, 0x2b6bdc9f, &conjureVfx);
         if (!ready)
             return 0;
-        if ((unsigned short)conjureAnim)
+        unsigned short anim = static_cast<unsigned short>(conjureAnim);
+        if (anim != 0)
         {
-            unsigned short anim = (unsigned short)conjureAnim;
             unsigned short transition = (unsigned short)GdaTables::GetAnimTransitionTo(anim);
             int animLength = object->AnimationLength(anim);
             int transitionLength = object->AnimationLength(transition);
@@ -1139,17 +1131,17 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
             }
             else
                 transitionLength = 0;
-            float requested;
-            if ((requested = command->data->GetFloat(0)) > 0.0f)
+            float requested = command->data->GetFloat(0);
+            if (requested > 0.0f)
                 duration = animLength - (int)(requested * -1000.0);
             float speed = 1.0f;
             if (animLength > duration && transitionLength == 0 && duration > 0)
-                speed = (float)animLength / (float)duration;
+                speed = static_cast<float>(animLength) / duration;
             if (conjureVfx > 0)
             {
                 CGameEffect *effect = new CGameEffect(4);
                 effect->durationType = 2;
-                effect->duration = (unsigned)((float)duration / speed);
+                effect->duration = static_cast<unsigned>(duration / speed);
                 CGameEffect::SetCreatorFromObjectId(effect, object->CGameObject_data.Get());
                 effect->abilityId = ability;
                 effect->SetInteger(0, conjureVfx);
@@ -1312,8 +1304,7 @@ int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruc
 // FUNCTION: 0x00744FC0
 int SubAction::Read(Gff4::BlockRef *gffStruct)
 {
-    unsigned int word = type;
-    type = gffStruct->GetRawDword(0x415b, word);
+    type = gffStruct->GetRawDword(0x415b, type);
     unsigned char b = uninterruptible;
     uninterruptible = gffStruct->GetUInt8(0x415c, b) != 0;
     b = (unsigned char)savedField415D;
