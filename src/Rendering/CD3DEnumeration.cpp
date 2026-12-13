@@ -260,13 +260,13 @@ CD3DEnumeration::CD3DEnumeration()
 int CD3DEnumeration::EnumerateDeviceCombos(D3DAdapterInfo *adapter_info, D3DDeviceInfo *device_info,
                                            ECBase::ECDynArray<D3DFORMAT> *adapter_format_list)
 {
-    __declspec(align(8)) D3DFORMAT backBufferFormats[] = {D3DFMT_A8R8G8B8, D3DFMT_X8R8G8B8, D3DFMT_A2R10G10B10,
-                                                          D3DFMT_R5G6B5,   D3DFMT_A1R5G5B5, D3DFMT_X1R5G5B5};
+    const D3DFORMAT backBufferFormats[] = {D3DFMT_A8R8G8B8, D3DFMT_X8R8G8B8, D3DFMT_A2R10G10B10,
+                                           D3DFMT_R5G6B5,   D3DFMT_A1R5G5B5, D3DFMT_X1R5G5B5};
     unsigned numFormats = adapter_format_list->InlineSize();
     for (unsigned formatIndex = 0; formatIndex < numFormats; ++formatIndex)
     {
         D3DFORMAT adapterFormat = (*adapter_format_list)[formatIndex];
-        for (unsigned backBufferIndex = 0; backBufferIndex < 6; ++backBufferIndex)
+        for (unsigned backBufferIndex = 0; backBufferIndex < _countof(backBufferFormats); ++backBufferIndex)
         {
             D3DFORMAT backBufferFormat = backBufferFormats[backBufferIndex];
             for (int windowed = 0; windowed < 2; ++windowed)
@@ -282,16 +282,13 @@ int CD3DEnumeration::EnumerateDeviceCombos(D3DAdapterInfo *adapter_info, D3DDevi
                      confirmDevice(d3d, &device_info->Caps, adapterFormat, backBufferFormat, windowed != 0)))
                 {
                     D3DDeviceCombo *combo = new D3DDeviceCombo;
-                    D3DDeviceCombo *value = combo;
                     if (!combo)
                         return E_OUTOFMEMORY;
                     combo->AdapterOrdinal = adapter_info->AdapterOrdinal;
                     combo->DeviceType = device_info->DevType;
                     combo->AdapterFormat = adapterFormat;
                     combo->BackBufferFormat = backBufferFormat;
-                    // Stand-in (with the deviceInfo store below): plain, VC8 moves the argument push of
-                    // BuildDepthStencilFormatList above these stores and hoists the combos list load.
-                    static_cast<volatile BOOL &>(combo->Windowed) = (windowed != 0);
+                    combo->Windowed = (windowed != 0);
                     BuildDepthStencilFormatList(combo);
                     BuildMultiSampleTypeList(combo);
                     if (combo->multiSampleTypeList.empty())
@@ -303,18 +300,8 @@ int CD3DEnumeration::EnumerateDeviceCombos(D3DAdapterInfo *adapter_info, D3DDevi
                         BuildDSMSConflictList(combo);
                         BuildPresentIntervalList(device_info, combo);
                         combo->adapterInfo = adapter_info;
-                        static_cast<D3DDeviceInfo *volatile &>(combo->deviceInfo) = device_info;
-                        ECBase::ECDynArray<D3DDeviceCombo *> &list = device_info->combos;
-                        if (list.InlineSize() < list.capacity())
-                        {
-                            D3DDeviceCombo **last = list.RawLast();
-                            *last = combo;
-                            list.RawLastRef() = last + 1;
-                        }
-                        else
-                        {
-                            list.insert(list.end(), value);
-                        }
+                        combo->deviceInfo = device_info;
+                        device_info->combos.push_back(combo);
                     }
                 }
             }
@@ -351,9 +338,6 @@ int CD3DEnumeration::EnumerateDevices(D3DAdapterInfo *pAdapterInfo, ECBase::ECDy
     for (unsigned int idt = 0; idt < devTypeArrayCount; idt++)
     {
         D3DDeviceInfo *pDeviceInfo = new D3DDeviceInfo;
-        // the pointer pushed from its own slot (std::vector<unsigned
-        // int>::push_back 0x0049D170, one folded body)
-        D3DDeviceInfo *value = pDeviceInfo;
         if (pDeviceInfo == 0)
             return E_OUTOFMEMORY;
         pDeviceInfo->DevType = devTypeArray[idt];
@@ -368,7 +352,7 @@ int CD3DEnumeration::EnumerateDevices(D3DAdapterInfo *pAdapterInfo, ECBase::ECDy
             continue;
         }
         if (!pDeviceInfo->combos.empty())
-            pAdapterInfo->deviceInfoList.push_back(value);
+            pAdapterInfo->deviceInfoList.push_back(pDeviceInfo);
     }
     return 0;
 }
@@ -403,7 +387,6 @@ int CD3DEnumeration::EnumerateAdapters(IDirect3D9 *pD3D, bool(__stdcall *pConfir
     for (unsigned int adapterOrdinal = 0; adapterOrdinal < numAdapters; ++adapterOrdinal)
     {
         D3DAdapterInfo *pAdapterInfo = new D3DAdapterInfo;
-        D3DAdapterInfo *value = pAdapterInfo;
         if (pAdapterInfo == 0)
             return E_OUTOFMEMORY;
         pAdapterInfo->AdapterOrdinal = adapterOrdinal;
@@ -432,7 +415,7 @@ int CD3DEnumeration::EnumerateAdapters(IDirect3D9 *pD3D, bool(__stdcall *pConfir
         if (SUCCEEDED(EnumerateDevices(pAdapterInfo, &adapterFormatList)))
         {
             if (!pAdapterInfo->deviceInfoList.empty())
-                adapterInfoList.push_back(value);
+                adapterInfoList.push_back(pAdapterInfo);
             else
                 delete pAdapterInfo;
         }
