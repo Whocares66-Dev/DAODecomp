@@ -115,12 +115,6 @@ MapWithDescriptor DAT_00c34ec0((LocString()));
 
 static ECBase::ECString s_depthOfFieldEffectName(L"da_dof");
 
-static __forceinline void CopyReplyText(Conversation *&conversation, int replyIndex, LocString &text)
-{
-    if (replyIndex != -1)
-        AssignLocString(text, conversation->GetLineLocString(replyIndex));
-}
-
 static inline void SendToGUISystem(GUI::InvokeCallbackMessage &message, IGUISystem *system)
 {
     Messages::Send(&message, system);
@@ -153,11 +147,11 @@ void Quaternion::Normalize()
     }
     float inv;
     _mm_store_ss(&inv, _mm_rsqrt_ss(_mm_load_ss(&squaredLength)));
-    float scale = static_cast<float>((3.0 - inv * inv * squaredLength) * 0.5 * inv);
+    const float scale = (3.0 - inv * inv * squaredLength) * 0.5 * inv;
     x *= scale;
-    y = y * scale;
-    z = z * scale;
-    w = scale * w;
+    y *= scale;
+    z *= scale;
+    w *= scale;
 }
 
 // FUNCTION: 0x0068CBD0
@@ -405,7 +399,7 @@ Response::Response(const ECBase::ECString &text, int icon) : attrStr(text), attr
 
 static inline Math::Vector4f MultiplyVectorDouble(const Math::Vector4f &a, double b)
 {
-    return Math::Vector4f(static_cast<float>(a.x * b), static_cast<float>(a.y * b), static_cast<float>(a.z * b));
+    return Math::Vector4f(a.x * b, a.y * b, a.z * b);
 }
 
 static inline float DialogueNudgeScale()
@@ -481,8 +475,7 @@ void GameModeDialog::PlaceDialogueCamera()
     Math::Vector4f position;
     position.v = _mm_add_ps(base, delta.v);
     cameraRig->SetPosition(&position, seconds, easeKind);
-    cameraRig->SetFOV(static_cast<float>(40.0 / g_graphics->GetCurrentScene()->GetCamera()->GetAspectRatio()), seconds,
-                      easeKind);
+    cameraRig->SetFOV(40.0 / g_graphics->GetCurrentScene()->GetCamera()->GetAspectRatio(), seconds, easeKind);
     if (g_clientExoApp)
     {
         CCArea *area = g_clientExoApp->GetControlledCreatureArea();
@@ -623,24 +616,13 @@ bool GameModeDialog::HandleMessage(const ::SkipDialogMessage &message)
 }
 
 // x, y and z of a position, as a 16-aligned 3-vector (fld/fstp each).
-static __forceinline Vector3f PositionXYZ(const Math::Vector4f &p)
+static inline Vector3f PositionXYZ(const Math::Vector4f &p)
 {
     Vector3f position;
     position.x = p.x;
     position.y = p.y;
     position.z = p.z;
     return position;
-}
-
-static __forceinline bool CanTakeFinishedCutReply(GameModeDialog *d)
-{
-    if (d->lineTimer >= 0.0f)
-    {
-        d->conversation->OfferReplies(d->npcLine);
-        d->lineTimer = -1.0f;
-        return !d->finished && d->lineHasCut && d->lineCutscene != 0 && d->lineCutscene->IsFinished();
-    }
-    return true;
 }
 
 static __forceinline bool IsSpeakerVoiceFinished(GameModeDialog *d)
@@ -678,7 +660,14 @@ void GameModeDialog::Update(float dt)
             {
                 if (lineCutscene->IsFinished())
                 {
-                    if (CanTakeFinishedCutReply(this) && offeredReplies.size() == 1 && !continueWaitsForClick &&
+                    bool canTakeReply = true;
+                    if (lineTimer >= 0.0f)
+                    {
+                        conversation->OfferReplies(npcLine);
+                        lineTimer = -1.0f;
+                        canTakeReply = !finished && lineHasCut && lineCutscene && lineCutscene->IsFinished();
+                    }
+                    if (canTakeReply && offeredReplies.size() == 1 && !continueWaitsForClick &&
                         (*offeredReplies.At(0) == -1 ||
                          conversation->GetLineLocString(*offeredReplies.At(0)).GetText()->size() == 0))
                     {
@@ -734,17 +723,17 @@ void GameModeDialog::Update(float dt)
     GameMode::Update(dt);
 }
 
-static __forceinline void ExpandMin(Vector3f &dst, const Math::Vector4f &other)
+static inline void ExpandMin(Vector3f &dst, const Math::Vector4f &other)
 {
     dst.simd = _mm_min_ps(dst.simd, other.v);
 }
 
-static __forceinline void ExpandMax(Vector3f &dst, const Math::Vector4f &other)
+static inline void ExpandMax(Vector3f &dst, const Math::Vector4f &other)
 {
     dst.simd = _mm_max_ps(dst.simd, other.v);
 }
 
-static __forceinline unsigned int GetObjectId(CGameObject *object)
+static inline unsigned int GetObjectId(CGameObject *object)
 {
     return object->CGameObject_data.Get();
 }
@@ -1327,7 +1316,8 @@ SmartData::SmartObject *ConversationData::Clone()
 void GameModeDialog::AddResponse(int reply_index)
 {
     LocString text;
-    CopyReplyText(conversation, reply_index, text);
+    if (reply_index != -1)
+        AssignLocString(text, conversation->GetLineLocString(reply_index));
     if (text.GetText()->size() != 0)
     {
         WideStringStream ss;
