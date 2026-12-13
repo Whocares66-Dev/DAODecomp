@@ -215,12 +215,6 @@
 // The ID array destructor tail-calls this vector destructor in GOG.
 template __declspec(noinline) std::vector<unsigned int>::~vector();
 
-template <class T> static inline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
-{
-    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
-}
-
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 
 template <> Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
@@ -3453,18 +3447,18 @@ AreaIdList CCArea::GetNearestObjects(CCObject *source, int typeMask, int count, 
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     int center = 0;
     ECBase::ECDynArray<float> distances(0);
-    AreaIdList *ids = &objectIds;
+    AreaIdList &ids = objectIds;
     CGameObject *found;
     if (source && source->AsObject())
     {
         unsigned int sourceId = source->CGameObject_data.Get();
         const Math::Vector4f origin(source->position.v);
-        for (; center < static_cast<int>(ids->size()); ++center)
+        for (; center < static_cast<int>(ids.size()); ++center)
         {
-            if ((*ids)[center] == sourceId)
+            if (ids[center] == sourceId)
                 break;
         }
-        if (center < static_cast<int>(ids->InlineSize()) && *ids->At(center) == sourceId)
+        if (center < static_cast<int>(ids.size()) && *ids.At(center) == sourceId)
         {
             if (includeSource &&
                 ObjectPassesSearchFilter(source, typeMask, tag, group, source, hostility, living, perceived))
@@ -3484,13 +3478,13 @@ AreaIdList CCArea::GetNearestObjects(CCObject *source, int typeMask, int count, 
                     offset = abs(offset);
                     continue;
                 }
-                if (index >= static_cast<int>(CallVectorSize(&objectIds)))
+                if (index >= static_cast<int>(ids.size()))
                 {
                     upperDone = 1;
                     offset = -abs(offset);
                     continue;
                 }
-                const unsigned int id = objectIds[index];
+                const unsigned int id = ids[index];
                 if (!result.VectorContains(id))
                 {
                     if (objects->GetGameObject(id, &found) == DAT_00B59409 &&
@@ -3503,7 +3497,7 @@ AreaIdList CCArea::GetNearestObjects(CCObject *source, int typeMask, int count, 
                         delta.v = _mm_sub_ps(object->position.v, origin.v);
                         float squared = Vector3::Dot3(&delta.x, &delta.x);
                         float dx = object->position.x - origin.x;
-                        if (static_cast<int>(distances.InlineSize()) >= count)
+                        if (static_cast<int>(distances.size()) >= count)
                         {
                             double xDistance = dx;
                             if (xDistance * xDistance > *distances.At(count - 1))
