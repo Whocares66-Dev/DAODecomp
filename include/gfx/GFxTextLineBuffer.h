@@ -1354,10 +1354,8 @@ class GFxTextLineBuffer
         }
         ConstIterator operator++(int)
         {
-            GASSERT(pLineBuffer);
             ConstIterator itVar(*this);
-            if (CurrentPos < pLineBuffer->Lines.size())
-                ++CurrentPos;
+            ++*this;
             return itVar;
         }
         ConstIterator &operator--()
@@ -1369,10 +1367,8 @@ class GFxTextLineBuffer
         }
         ConstIterator operator--(int)
         {
-            GASSERT(pLineBuffer);
             ConstIterator itVar(*this);
-            if ((SInt)CurrentPos >= 0)
-                --CurrentPos;
+            --*this;
             return itVar;
         }
         ConstIterator operator+(UInt deltaArg) const
@@ -1468,10 +1464,8 @@ class GFxTextLineBuffer
         }
         Iterator operator++(int)
         {
-            GASSERT(pLineBuffer);
             Iterator itVar(*this);
-            if (CurrentPos < pLineBuffer->Lines.size())
-                ++CurrentPos;
+            ++*this;
             return itVar;
         }
         Iterator &operator--()
@@ -1483,10 +1477,8 @@ class GFxTextLineBuffer
         }
         Iterator operator--(int)
         {
-            GASSERT(pLineBuffer);
             Iterator itVar(*this);
-            if ((SInt)CurrentPos >= 0)
-                --CurrentPos;
+            --*this;
             return itVar;
         }
         Line &operator*() const
