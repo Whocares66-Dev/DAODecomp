@@ -100,14 +100,14 @@ void GFxObject_GetPointProperties(GASEnvironment *env, GASObject *object, GASPoi
     point.SetPoint(props[GFxPoint_X].ToNumber(env), props[GFxPoint_Y].ToNumber(env));
 }
 
-// FUNCTION: 0x009C6B20 GASPointObject::GetProperties
-void GASPointObject::GetProperties(GASEnvironment *env, GASPoint &point)
+// FUNCTION: 0x009C6B20 GASObject::GetPointProperties
+void GASObject::GetPointProperties(GASEnvironment *env, GASPoint &point)
 {
     GASStringContext *sc = env->GetSC();
     GASValue coord[GFxPoint_NumProperties];
-    GetMemberRaw(sc, sc->GetBuiltin(GASBuiltin_x), &coord[0]);
-    GetMemberRaw(sc, sc->GetBuiltin(GASBuiltin_y), &coord[1]);
-    point.SetPoint(coord[0].ToNumber(env), coord[1].ToNumber(env));
+    GetMemberRaw(sc, sc->GetBuiltin(GASBuiltin_x), &coord[GFxPoint_X]);
+    GetMemberRaw(sc, sc->GetBuiltin(GASBuiltin_y), &coord[GFxPoint_Y]);
+    point.SetPoint(coord[GFxPoint_X].ToNumber(env), coord[GFxPoint_Y].ToNumber(env));
 }
 
 // FUNCTION: 0x009C6BC0
@@ -122,7 +122,7 @@ void GASPointProto::equals(const GASFnCall &fn)
             CHECK_THIS_PTR(fn, Point, "Point");
             GASPointObject *point = static_cast<GASPointObject *>(fn.ThisPtr);
             GASPoint rhs, lhs;
-            point->GetProperties(fn.Env, lhs);
+            point->GetPointProperties(fn.Env, lhs);
             GFxObject_GetPointProperties(fn.Env, other, rhs);
             equal = lhs.x == rhs.x && lhs.y == rhs.y;
         }
@@ -143,7 +143,7 @@ void GASPointProto::offset(const GASFnCall &fn)
             y = fn.Arg(1);
     }
     GASPoint position;
-    point->GetProperties(fn.Env, position);
+    point->GetPointProperties(fn.Env, position);
     position.x += x.ToNumber(fn.Env);
     position.y += y.ToNumber(fn.Env);
     point->SetProperties(fn.Env, position);
@@ -176,7 +176,7 @@ bool GASPointObject::GetMember(GASEnvironment *penv, const GASString &name, GASV
     if (name == penv->GetBuiltin(GASBuiltin_length))
     {
         GASPoint point;
-        GetProperties(penv, point);
+        GetPointProperties(penv, point);
         *val = GASValue(sqrt(point.y * point.y + point.x * point.x));
         return true;
     }
@@ -192,7 +192,7 @@ void GASPointProto::normalize(const GASFnCall &fn)
     {
         GASValue length(fn.Arg(0));
         GASPoint position;
-        point->GetProperties(fn.Env, position);
+        point->GetPointProperties(fn.Env, position);
         GASNumber target = length.ToNumber(fn.Env);
         GASNumber scale = target / sqrt(position.y * position.y + position.x * position.x);
         position.x *= scale;
@@ -231,7 +231,7 @@ void GASPointProto::add(const GASFnCall &fn)
             {
                 GASPointObject *point = static_cast<GASPointObject *>(fn.ThisPtr);
                 GASPoint lhs, rhs;
-                point->GetProperties(fn.Env, lhs);
+                point->GetPointProperties(fn.Env, lhs);
                 GFxObject_GetPointProperties(fn.Env, other, rhs);
                 lhs.x += rhs.x;
                 lhs.y += rhs.y;
@@ -280,7 +280,7 @@ void GASPointProto::subtract(const GASFnCall &fn)
             {
                 GASPointObject *point = static_cast<GASPointObject *>(fn.ThisPtr);
                 GASPoint lhs, rhs;
-                point->GetProperties(fn.Env, lhs);
+                point->GetPointProperties(fn.Env, lhs);
                 GFxObject_GetPointProperties(fn.Env, other, rhs);
                 lhs.x = (-rhs.x) + lhs.x;
                 lhs.y = (-rhs.y) + lhs.y;

@@ -22578,7 +22578,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x009C67D0		member	__thiscall	?Run@Holder@@QAEXPAUEnv@@PAN@Z	void Holder::Run(Env* env, double* d)	src/ThirdParty_Scaleform/0x009C67D0_FUN_009C67D0.cpp
 0x009C6870	GASPointCtorFunction::distance	static	__cdecl	?distance@GASPointCtorFunction@@SAXPAVState@@@Z	void GASPointCtorFunction::distance(State* state)	src/ThirdParty_Scaleform/0x009C6870_GASPointCtorFunction_distance.cpp
 0x009C6A80		free	__cdecl	?FUN_009C6A80@@YAXPAUObject@@PAUContext@@PAN@Z	void FUN_009C6A80(Object* obj, Context* ctx, double* out)	src/ThirdParty_Scaleform/0x009C6A80_FUN_009C6A80.cpp
-0x009C6B20		member	__thiscall	?Run@Holder@@QAEXPAUCtx@@PAN@Z	void Holder::Run(Ctx* c, double* out)	src/ThirdParty_Scaleform/0x009C6B20_FUN_009C6B20.cpp
+0x009C6B20		member	__thiscall	?GetPointProperties@GASObject@@QAEXPAVGASEnvironment@@AAV?$GPoint@N@@@Z	void GASObject::GetPointProperties(GASEnvironment *env, GASPoint &point)	src/ThirdParty_Scaleform/GASPointObject.cpp
 0x009C6BC0	GASPointProto::equals	static	__cdecl	?equals@GASPointProto@@SAXPAX@Z	void GASPointProto::equals(void* param)	src/ThirdParty_Scaleform/0x009C6BC0_GASPointProto_equals.cpp
 0x009C6C90	GASPointProto::offset	static	__cdecl	?offset@GASPointProto@@SAXPAX@Z	void GASPointProto::offset(void* param)	src/ThirdParty_Scaleform/0x009C6C90_GASPointProto_offset.cpp
 0x009C6D80	GASPointProto::toString	static	__cdecl	?toString@GASPointProto@@SAXPAVGASFnCall@@@Z	void GASPointProto::toString(GASFnCall* fn)	src/ThirdParty_Scaleform/0x009C6D80_GASPointProto_toString.cpp

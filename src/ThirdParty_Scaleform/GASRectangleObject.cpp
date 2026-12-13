@@ -231,7 +231,7 @@ void GASRectangleProto::ContainsPoint(const GASFnCall &fn)
                 return;
             }
             GASPoint pt;
-            static_cast<GASPointObject *>(o)->GetProperties(fn.Env, pt);
+            o->GetPointProperties(fn.Env, pt);
             if (pt.x == r1.Right)
                 pt.x += 1.0;
             if (pt.y == r1.Bottom)

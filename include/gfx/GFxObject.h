@@ -406,6 +406,7 @@ class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
     virtual bool SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
                               const GASPropFlags &flags = GASPropFlags());                  // 0x0099D040
     virtual bool GetMemberRaw(GASStringContext *psc, const GASString &name, GASValue *val); // 0x0099C5A0
+    void GetPointProperties(GASEnvironment *env, GPoint<GASNumber> &point);                 // 0x009C6B20
 
     virtual ObjectType GetObjectType() const
     {

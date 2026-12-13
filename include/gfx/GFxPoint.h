@@ -47,7 +47,6 @@ class GASPointObject : public GASObject
 
     void GetProperties(GASStringContext *psc, GASValue params[GFxPoint_NumProperties]);       // 0x009C6730
     void SetProperties(GASStringContext *psc, const GASValue params[GFxPoint_NumProperties]); // 0x009C6770
-    void GetProperties(GASEnvironment *penv, GASPoint &pt);
     void SetProperties(GASEnvironment *penv, const GASPoint &pt);
 
     virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);
@@ -87,8 +86,6 @@ class GASPointCtorFunction : public GASCFunctionObject
 
     static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009C7C90
 };
-
-void GFxObject_GetPointProperties(GASEnvironment *penv, GASObject *pobj, GASValue params[GFxPoint_NumProperties]);
 
 #endif
 #endif
