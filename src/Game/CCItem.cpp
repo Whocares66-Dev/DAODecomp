@@ -1374,11 +1374,9 @@ int CCItem::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags
     SetDescription(gff->ReadFieldCExoLocString(gffStruct, "Description", &success, *description.GetValueAddress()));
     SetInvSubgroup(gff->ReadFieldINT(gffStruct, "InvSubgroup", &success, GetInvSubgroup()));
     C2DASource *table = g_rules->gdaStore->FindTable(6);
-    if (!table || table->FindRow(GetBaseItem()) == -1)
-    {
+    if (!table)
         return 0;
-    }
-    else
+    if (table->FindRow(GetBaseItem()) != -1)
     {
         unsigned int entry;
         ECBase::ECString tag;
@@ -1403,8 +1401,8 @@ int CCItem::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags
         int onHit = gff->ReadFieldINT(gffStruct, "OnHitEffectID", &success, 200000);
         int onHitPower = gff->ReadFieldINT(gffStruct, "OnHitPower", &success, 0);
         unsigned int hasOnHit = onHit != 200000 && onHitPower > 0;
-        __declspec(align(4)) unsigned char list[sizeof(CResGFF::ListRef)];
-        if (gff->GetList(list, gffStruct, "PropertiesList"))
+        CResGFF::ListRef list;
+        if (gff->GetList(&list, gffStruct, "PropertiesList"))
         {
             PropertyArray *ids = properties.GetValueAddress();
             ids->Clear(false);
@@ -1414,14 +1412,14 @@ int CCItem::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags
             propertyPowers.NotifyObservers();
             propertyEffectIds.Clear(false);
             propertyVfxIds.Clear(false);
-            unsigned int count = gff->GetListCount(list) + hasOnHit;
+            unsigned int count = gff->GetListCount(&list) + hasOnHit;
             ids->ReserveIfAboveSize(count);
             powers->ReserveIfAboveSize(count);
             propertyEffectIds.ReserveIfAboveSize(count);
             propertyVfxIds.ReserveIfAboveSize(count);
             for (unsigned int i = 0; i < count; ++i)
             {
-                if (gff->GetListElement(&entry, list, i))
+                if (gff->GetListElement(&entry, &list, i))
                 {
                     int id = gff->ReadFieldINT(&entry, "PropertyID", &success, -1);
                     int power = gff->ReadFieldINT(&entry, "PropertyPower", &success, -1);
@@ -1454,6 +1452,7 @@ int CCItem::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags
         vf64();
         return 1;
     }
+    return 0;
 }
 
 // FUNCTION: 0x007579F0

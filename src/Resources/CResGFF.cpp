@@ -8,7 +8,6 @@
 #include "Messages/MessageFactoryRegistry.h"
 #include "EngineServices.h"
 #include "ECLog.h"
-#include <new>
 #include <string.h>
 #include <mmsystem.h>
 
@@ -541,24 +540,21 @@ int CResGFF::GetFieldType(unsigned int *structRef, const char *label, int index)
     return field->type;
 }
 
-// GFF3 callers pass opaque storage for the owning struct handle and fixed-width label.
-static inline void SetListRef(void *storage, unsigned int handle, const char *label)
+static inline void SetListRef(CResGFF::ListRef *ref, unsigned int handle, const char *label)
 {
-    CResGFF::ListRef *ref = new (storage) CResGFF::ListRef;
     ref->structHandle = handle;
     strncpy(ref->label, label, sizeof(ref->label));
 }
 
 // Each list stores a count followed by that many struct indices.
-static inline CResGFF::FieldEntry *FindListField(CResGFF &resource, void *list)
+static inline CResGFF::FieldEntry *FindListField(CResGFF &resource, CResGFF::ListRef *ref)
 {
-    CResGFF::ListRef *ref = static_cast<CResGFF::ListRef *>(list);
     const unsigned int index = resource.FindFieldIndex(&ref->structHandle, ref->label);
     return resource.GetStructField(&ref->structHandle, index);
 }
 
 // FUNCTION: 0x00A36CF0
-int CResGFF::GetList(void *outList, unsigned int *structHandle, const char *label)
+int CResGFF::GetList(ListRef *outList, unsigned int *structHandle, const char *label)
 {
     if (outList != 0 && structHandle != 0 && label != 0)
     {
@@ -579,7 +575,7 @@ int CResGFF::GetList(void *outList, unsigned int *structHandle, const char *labe
 }
 
 // FUNCTION: 0x00A36D70
-unsigned int CResGFF::GetListCount(void *list)
+unsigned int CResGFF::GetListCount(ListRef *list)
 {
     if (list)
     {
@@ -596,7 +592,7 @@ unsigned int CResGFF::GetListCount(void *list)
 }
 
 // FUNCTION: 0x00A36DC0
-int CResGFF::GetListElement(unsigned int *outStruct, void *list, unsigned int index)
+int CResGFF::GetListElement(unsigned int *outStruct, ListRef *list, unsigned int index)
 {
     int bytesLeft;
     if (outStruct != 0 && list != 0)
@@ -909,7 +905,7 @@ void *CResGFF::ReadFieldVOID(unsigned int *structRef, void *buffer, unsigned int
 }
 
 // FUNCTION: 0x00A375C0
-int CResGFF::AddList(void *outListRef, unsigned int *structRef, const char *label)
+int CResGFF::AddList(ListRef *outListRef, unsigned int *structRef, const char *label)
 {
     if (outListRef != 0 && structRef != 0 && label != 0)
     {
@@ -936,7 +932,7 @@ int CResGFF::AddList(void *outListRef, unsigned int *structRef, const char *labe
 }
 
 // FUNCTION: 0x00A37650
-int CResGFF::AddListElement(unsigned int *outStructIndex, void *listRef, unsigned int structType)
+int CResGFF::AddListElement(unsigned int *outStructIndex, ListRef *listRef, unsigned int structType)
 {
     if (listRef == 0 || outStructIndex == 0)
     {

@@ -47,9 +47,7 @@ class CResGFF
         Section<char> fieldIndices;
         Section<char> listIndices;
     };
-    // a list field: the struct it lives in and its label (GetList/AddList fill these 0x14 bytes). The list
-    // parameters stay void *: some callers keep the buffer as a plain char[20], which VC8 lays out differently
-    // from a struct (CCItem::ReadFields 0x007572D0).
+    // GetList and AddList fill a 0x14-byte reference with the owning struct handle and a fixed-width label.
     struct ListRef
     {
         unsigned int structHandle;
@@ -96,10 +94,10 @@ class CResGFF
     int replaceExistingFields;
 
     FieldEntry *AddField(unsigned int *structHandle, const char *label,
-                         unsigned int type);                                   // 0x00A36B90
-    int AddLabel(const char *label);                                           // 0x00A365D0
-    int AddList(void *outListRef, unsigned int *structRef, const char *label); // 0x00A375C0
-    int AddListElement(unsigned int *outStructIndex, void *listRef,
+                         unsigned int type);                                      // 0x00A36B90
+    int AddLabel(const char *label);                                              // 0x00A365D0
+    int AddList(ListRef *outListRef, unsigned int *structRef, const char *label); // 0x00A375C0
+    int AddListElement(unsigned int *outStructIndex, ListRef *listRef,
                        unsigned int structType); // 0x00A37650
     unsigned int AddStruct(unsigned int type);   // 0x00A36520
     int AddStructField(unsigned int *outStructIndex, unsigned int *structRef, const char *label,
@@ -115,12 +113,11 @@ class CResGFF
     char *GetFieldDataPtr(FieldEntry *fieldEntry, int *bytesLeft); // 0x00A36200
     int GetFieldType(unsigned int *structRef, const char *label,
                      int index); // 0x00A36CB0
-    int GetList(void *outList, unsigned int *structHandle,
-                const char *label);        // 0x00A36CF0
-    unsigned int GetListCount(void *list); // 0x00A36D70
-    int GetListElement(unsigned int *outStruct, void *list,
-                       unsigned int index);                          // 0x00A36DC0 (ghidra_fixes: void*
-                                                                     // list, the object GetList fills)
+    int GetList(ListRef *outList, unsigned int *structHandle,
+                const char *label);           // 0x00A36CF0
+    unsigned int GetListCount(ListRef *list); // 0x00A36D70
+    int GetListElement(unsigned int *outStruct, ListRef *list,
+                       unsigned int index);                          // 0x00A36DC0
     char *GetListIndicesPtr(FieldEntry *fieldEntry, int *bytesLeft); // 0x00A36240
     int GetRootStruct(unsigned int *structHandle);                   // 0x00A361B0
     int GetStruct(unsigned int *outStruct, unsigned int *structHandle,
