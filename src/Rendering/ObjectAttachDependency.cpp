@@ -2,19 +2,14 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#include "Quaternion.h"
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "GraphicsStructures/Dependency.h"
-#include "GraphicsStructures/Object.h"
-#include <string.h>
-#include "Math/Vector4f.h"
-#include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/NodeAttachDependency.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNode.h"
 #include "Math/Float4.h"
+#include "Math/Vector4f.h"
+#include "Quaternion.h"
 #include <xmmintrin.h>
-#include <math.h>
-#include "ECBase/ECString.h"
 
 // FUNCTION: 0x00568C70
 void GraphicsStructures::ObjectAttachDependency::GetMemoryFootprint(int *total, int *other)
@@ -27,13 +22,11 @@ void GraphicsStructures::ObjectAttachDependency::GetMemoryFootprint(int *total, 
 // FUNCTION: 0x00568C90
 void GraphicsStructures::ObjectAttachDependency::OnAttached()
 {
-    Object *attachedTo = target;
-    if (attachedTo != 0)
+    if (Object *attachedTo = target)
     {
-        Object *child = follower;
-        if (child != 0)
+        if (Object *child = follower)
         {
-            static_cast<Graphics::IBaseObject *>(attachedTo)->OnObjectAttached(child);
+            attachedTo->OnObjectAttached(child);
         }
     }
 }
@@ -41,11 +34,9 @@ void GraphicsStructures::ObjectAttachDependency::OnAttached()
 // FUNCTION: 0x00568CB0
 void GraphicsStructures::ObjectAttachDependency::OnDetached()
 {
-    Object *attachedTo = target;
-    if (attachedTo != 0)
+    if (Object *attachedTo = target)
     {
-        Graphics::IBaseObject *child = follower;
-        static_cast<Graphics::IBaseObject *>(attachedTo)->RemoveRemoteMaterial(child);
+        attachedTo->RemoveRemoteMaterial(follower);
     }
 }
 
@@ -66,7 +57,7 @@ void GraphicsStructures::NodeAttachDependency::GetMemoryFootprint(int *total, in
 {
     *total = 0;
     *other = 0;
-    *total += 0x30;
+    *total += sizeof(*this);
 }
 
 void GraphicsStructures::Dependency::OnAttached()
@@ -82,11 +73,11 @@ void GraphicsStructures::Dependency::OnDetached()
 Math::Vector4f *Math::Vector4f::AddHomogeneous(const Float4 *other)
 {
     Math::Vector4f tmp(other->x, other->y, other->z, other->w);
-    this->NormalizeW();
+    NormalizeW();
     tmp.NormalizeW();
-    float keepW = this->w;
-    _mm_store_ps(&this->x, _mm_add_ps(_mm_load_ps(&this->x), tmp.v));
-    this->w = keepW;
+    const float keepW = w;
+    _mm_store_ps(&x, _mm_add_ps(_mm_load_ps(&x), tmp.v));
+    w = keepW;
     return this;
 }
 
@@ -94,11 +85,9 @@ Math::Vector4f *Math::Vector4f::AddHomogeneous(const Float4 *other)
 // FUNCTION: 0x00568D90
 void GraphicsStructures::Dependency::Detach()
 {
-    if (this->target != 0)
-    {
-        this->target->RemoveDependent(this);
-    }
-    this->Clear();
+    if (target)
+        target->RemoveDependent(this);
+    Clear();
 }
 
 // FUNCTION: 0x00568DB0
@@ -119,7 +108,7 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
     pos.z = 0.0f;
     pos.w = 1.0f;
     __declspec(align(16)) Quaternion rot(0.0f, 0.0f, 0.0f, 1.0f);
-    bool r = targetNode->EnsureTransformsUpdated();
+    const bool updated = targetNode->EnsureTransformsUpdated();
     targetNode->GetWorldTranslation(&pos.x);
     targetNode->GetWorldRotation(&rot);
     if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation.x, &Math::Vector4f::UnitW()->x))
@@ -141,7 +130,7 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
     }
     follower->SetPlace(&pos);
     follower->SetOrientation(&rot);
-    return r;
+    return updated;
 }
 
 // FUNCTION: 0x00568EF0
@@ -151,8 +140,7 @@ void GraphicsStructures::ObjectAttachDependency::SetTarget(Object *target)
     if (target != 0)
     {
         follower->SetCrustFollowedObject(target);
-        ObjectNode *node = this->target->FindNodeByName(&targetNodeName);
-        if (node != 0)
+        if (ObjectNode *node = this->target->FindNodeByName(&targetNodeName))
         {
             targetNode = node;
         }
