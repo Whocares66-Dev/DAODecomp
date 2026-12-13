@@ -521,6 +521,11 @@ void GFx_SpriteGetBytesLoaded(const GASFnCall &fnArg)
     fnArg.Result->SetInt(spriteVar->GetBytesLoaded());
 }
 
+static inline SInt SpriteDepth(GASNumber depth)
+{
+    return static_cast<SInt>(depth) + ASDepthOffset;
+}
+
 // FUNCTION: 0x00965730
 void GFxSprite::SpriteSwapDepths(const GASFnCall &fnArg)
 {
@@ -536,7 +541,7 @@ void GFxSprite::SpriteSwapDepths(const GASFnCall &fnArg)
 
     if (argVar.IsNumber())
     {
-        depth2Var = SInt(argVar.ToNumber(fnArg.Env)) + ASDepthOffset;
+        depth2Var = SpriteDepth(argVar.ToNumber(fnArg.Env));
 
         if (depth2Var < 0)
             return;
@@ -1381,7 +1386,7 @@ void GFx_SpriteGetInstanceAtDepth(const GASFnCall &fnArg)
 
     if (fnArg.NArgs >= 1)
     {
-        GFxCharacter *charVar = spriteVar->GetCharacterAtDepth(SInt(fnArg.Arg(0).ToNumber(fnArg.Env)) + ASDepthOffset);
+        GFxCharacter *charVar = spriteVar->GetCharacterAtDepth(SpriteDepth(fnArg.Arg(0).ToNumber(fnArg.Env)));
         if (charVar)
             fnArg.Result->SetAsCharacter(charVar->ToASCharacter());
     }
@@ -1448,7 +1453,7 @@ SPInt GFxSprite::GetHitAreaIndex() const
     {
         for (UPInt i = 0; i < count; ++i)
             if (pRoot->SpritesWithHitArea[i] == this)
-                return SPInt(i);
+                return i;
     }
     return -1;
 }
@@ -2092,64 +2097,69 @@ UInt GFxSprite::GetCursorType() const
     return GFxASCharacter::GetCursorType();
 }
 
+static inline UInt SpriteFrameIndex(GASNumber frame)
+{
+    return static_cast<UInt>(frame) - 1;
+}
+
 // FUNCTION: 0x00968320
 void GFx_SpriteGotoAndPlay(const GASFnCall &fnArg)
 {
-    GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
-    if (spriteVar == NULL)
+    GFxSprite *sprite = GFx_SpriteGetTarget(fnArg);
+    if (sprite == NULL)
         return;
 
     if (fnArg.NArgs < 1)
     {
-        spriteVar->LogScriptError("Error: GFx_SpriteGotoAndPlay needs one arg\n");
+        sprite->LogScriptError("Error: GFx_SpriteGotoAndPlay needs one arg\n");
         return;
     }
 
-    const GASValue &argVar = fnArg.Arg(0);
-    UInt targetFrameVar = GFC_MAX_UINT;
-    if (argVar.GetType() == GASValue::STRING)
+    const GASValue &frame = fnArg.Arg(0);
+    UInt targetFrame = GFC_MAX_UINT;
+    if (frame.GetType() == GASValue::STRING)
     {
-        GASString sa0Var(argVar.ToString(fnArg.Env));
-        if (!spriteVar->GetLabeledFrame(sa0Var.ToCStr(), &targetFrameVar))
+        GASString label(frame.ToString(fnArg.Env));
+        if (!sprite->GetLabeledFrame(label.ToCStr(), &targetFrame))
             return;
     }
     else
     {
-        targetFrameVar = UInt(argVar.ToNumber(fnArg.Env)) - 1;
+        targetFrame = SpriteFrameIndex(frame.ToNumber(fnArg.Env));
     }
 
-    spriteVar->GotoFrame(targetFrameVar);
-    spriteVar->SetPlayState(GFxMovie::Playing);
+    sprite->GotoFrame(targetFrame);
+    sprite->SetPlayState(GFxMovie::Playing);
 }
 
 // FUNCTION: 0x00968430
 void GFx_SpriteGotoAndStop(const GASFnCall &fnArg)
 {
-    GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
-    if (spriteVar == NULL)
+    GFxSprite *sprite = GFx_SpriteGetTarget(fnArg);
+    if (sprite == NULL)
         return;
 
     if (fnArg.NArgs < 1)
     {
-        spriteVar->LogScriptError("Error: GFx_SpriteGotoAndStop needs one arg\n");
+        sprite->LogScriptError("Error: GFx_SpriteGotoAndStop needs one arg\n");
         return;
     }
 
-    const GASValue &argVar = fnArg.Arg(0);
-    UInt targetFrameVar = GFC_MAX_UINT;
-    if (argVar.GetType() == GASValue::STRING)
+    const GASValue &frame = fnArg.Arg(0);
+    UInt targetFrame = GFC_MAX_UINT;
+    if (frame.GetType() == GASValue::STRING)
     {
-        GASString sa0Var(argVar.ToString(fnArg.Env));
-        if (!spriteVar->GetLabeledFrame(sa0Var.ToCStr(), &targetFrameVar))
+        GASString label(frame.ToString(fnArg.Env));
+        if (!sprite->GetLabeledFrame(label.ToCStr(), &targetFrame))
             return;
     }
     else
     {
-        targetFrameVar = UInt(argVar.ToNumber(fnArg.Env)) - 1;
+        targetFrame = SpriteFrameIndex(frame.ToNumber(fnArg.Env));
     }
 
-    spriteVar->GotoFrame(targetFrameVar);
-    spriteVar->SetPlayState(GFxMovie::Stopped);
+    sprite->GotoFrame(targetFrame);
+    sprite->SetPlayState(GFxMovie::Stopped);
 }
 
 // FUNCTION: 0x00968540
@@ -3152,14 +3162,15 @@ void GFxSpriteDef::Read(GFxLoadProcess *load, GFxResourceId characterId)
     stream->LogParse("  frames = %d\n", FrameCount);
     LoadingFrame = 0;
 
-    while (UInt32(stream->Tell()) < tagEnd)
+    for (UInt32 position = stream->Tell(); position < tagEnd; position = stream->Tell())
     {
         GFxTagInfo tag;
         GFxTagType type = stream->OpenTag(&tag);
         GFxLoaderImpl::LoaderFunction loader;
         if (type == GFxTag_EndFrame)
         {
-            if (LoadingFrame == int(Playlist.size()))
+            const SInt frameCount = Playlist.size();
+            if (LoadingFrame == frameCount)
                 Playlist.resize(Playlist.size() + 1);
 
             load->CommitFrameTags();
