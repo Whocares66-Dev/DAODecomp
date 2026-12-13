@@ -496,7 +496,7 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
                 cursor.it = bar.entries.begin();
                 cursor.valid = true;
             }
-            while (cursor.valid)
+            for (; cursor.valid; bar.Next(cursor), ++index)
             {
                 QuickslotEntry *entry = bar.Value(cursor);
                 if (entry)
@@ -515,8 +515,6 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
                         item.SetInt8(Gff4::FieldId::SavegameQuickslotNumber, bar.Key(cursor));
                     }
                 }
-                bar.Next(cursor);
-                ++index;
             }
         }
     }
@@ -655,8 +653,8 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
         unsigned int fieldByteOffset;
     } state;
     QuickbarMap *bar = quickbars;
-    state.fieldByteOffset = 0;
-    do
+    for (state.fieldByteOffset = 0; state.fieldByteOffset < sizeof(g_quickbarFieldIds);
+         ++bar, state.fieldByteOffset += sizeof(g_quickbarFieldIds[0]))
     {
         Gff4::BlockRef list;
         saveStruct->GetStructListField(
@@ -693,9 +691,7 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
                 } while (index < list.GetListCount());
             }
         }
-        ++bar;
-        state.fieldByteOffset += sizeof(g_quickbarFieldIds[0]);
-    } while (state.fieldByteOffset < sizeof(g_quickbarFieldIds));
+    }
 
     if (saveStruct->HasField(Gff4::FieldId::SavegameCurentQbar))
     {
