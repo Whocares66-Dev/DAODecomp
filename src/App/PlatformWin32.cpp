@@ -62,7 +62,7 @@ void Eclipse::SplashScreen::Destroy()
     }
     if (this->hwnd != 0)
     {
-        ShowWindow(this->hwnd, 0);
+        ShowWindow(this->hwnd, SW_HIDE);
         DestroyWindow(this->hwnd);
         this->hwnd = 0;
     }
@@ -88,7 +88,7 @@ void Eclipse::SplashScreen::Destroy()
 // FUNCTION: 0x004138F0
 bool Eclipse::PlatformWin32::HideMainWindow()
 {
-    ShowWindow(mainWindow, 0);
+    ShowWindow(mainWindow, SW_HIDE);
     return true;
 }
 
@@ -100,12 +100,12 @@ void Eclipse::PlatformWin32::ClipCursorToWindow()
     RECT clipRect;
     GetWindowRect(mainWindow, &windowRect);
     ::GetClientRect(mainWindow, &clientRect);
-    int wr = windowRect.right;
-    int half = ((clientRect.left - (windowRect.left + clientRect.right)) + wr) / 2;
-    clipRect.left = windowRect.left + half;
-    clipRect.right = wr - half;
-    clipRect.bottom = windowRect.bottom - half;
-    clipRect.top = ((clientRect.top - clientRect.bottom) - half) + windowRect.bottom;
+    const LONG right = windowRect.right;
+    const LONG border = ((clientRect.left - (windowRect.left + clientRect.right)) + right) / 2;
+    clipRect.left = windowRect.left + border;
+    clipRect.right = right - border;
+    clipRect.bottom = windowRect.bottom - border;
+    clipRect.top = ((clientRect.top - clientRect.bottom) - border) + windowRect.bottom;
     if (cursorHeld)
     {
         this->clipRect = clipRect;
@@ -133,7 +133,7 @@ void Eclipse::PlatformWin32::UnclipCursor()
 bool Eclipse::PlatformWin32::GetCursorEdge(int *out)
 {
     POINT pt;
-    if (GetCursorPos(&pt) == 1)
+    if (GetCursorPos(&pt) == TRUE)
     {
         if (ScreenToClient(mainWindow, &pt) != 0)
         {
@@ -177,7 +177,7 @@ bool Eclipse::PlatformWin32::DestroyMainWindow()
 bool Eclipse::PlatformWin32::PumpSplashScreenMessages()
 {
     MSG msg;
-    while (PeekMessageW(&msg, g_splashScreen.hwnd, 0, 0, 1))
+    while (PeekMessageW(&msg, g_splashScreen.hwnd, 0, 0, PM_REMOVE))
     {
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
@@ -199,16 +199,17 @@ HWND Eclipse::PlatformWin32::MakeWindow(int width, int height)
     HWND hWnd = GetDesktopWindow();
     ::GetClientRect(hWnd, &desk);
     SetRect(&win, 0, 0, width, height);
-    AdjustWindowRectEx(&win, 0x80ca0000, 0, 0x40000);
-    const long &top = win.top;
-    const long &bottom = win.bottom;
-    const long &right = win.right;
-    const long &left = win.left;
+    const DWORD style = WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+    AdjustWindowRectEx(&win, style, FALSE, WS_EX_APPWINDOW);
+    const LONG &top = win.top;
+    const LONG &bottom = win.bottom;
+    const LONG &right = win.right;
+    const LONG &left = win.left;
     int y = (((top - bottom) - desk.top) + desk.bottom) / 2;
     int x = (((left - right) - desk.left) + desk.right) / 2;
     int w = right - left;
     int h = bottom - top;
-    return CreateWindowExW(0x40000, L"DragonAge", L"DragonAge", 0x80ca0000, x, y, w, h, NULL, NULL, instanceHandle,
+    return CreateWindowExW(WS_EX_APPWINDOW, L"DragonAge", L"DragonAge", style, x, y, w, h, NULL, NULL, instanceHandle,
                            NULL);
 }
 
@@ -224,14 +225,14 @@ LRESULT CALLBACK Eclipse::SplashScreen::WindowProc(HWND hwnd, UINT msg, WPARAM w
     BitBlt(g_splashScreen.memoryDC, 0, 0, g_splashScreen.width, g_splashScreen.height, hdcSrc, g_splashScreen.windowX,
            g_splashScreen.windowY, SRCCOPY);
     ReleaseDC(0, hdcSrc);
-    int *pix = g_splashScreen.pixels;
+    const int *pixels = g_splashScreen.pixels;
     int *dib = static_cast<int *>(g_splashScreen.dibBits);
-    for (unsigned x = 0; x < static_cast<unsigned>(g_splashScreen.width); ++x)
+    for (unsigned x = 0; x < g_splashScreen.width; ++x)
     {
-        for (unsigned y = 0; y < static_cast<unsigned>(g_splashScreen.height); ++y)
+        for (unsigned y = 0; y < g_splashScreen.height; ++y)
         {
-            unsigned idx = g_splashScreen.width * y + x;
-            dib[idx] = pix[idx];
+            const unsigned index = g_splashScreen.width * y + x;
+            dib[index] = pixels[index];
         }
     }
     BitBlt(g_splashScreen.windowDC, 0, 0, g_splashScreen.width, g_splashScreen.height, g_splashScreen.memoryDC, 0, 0,
@@ -247,7 +248,6 @@ void Eclipse::PlatformWin32::ApplyPendingDisplayMode()
         return;
     }
     Renderer::EclipseUmbraScene *umbraScene = GetUmbraScene(g_graphics->GetCurrentScene());
-    void(WINAPI * sleepFn)(DWORD) = Sleep;
     umbraScene->renderingSuspended = true;
     bool busy = true;
     while (busy)
@@ -255,7 +255,7 @@ void Eclipse::PlatformWin32::ApplyPendingDisplayMode()
         busy = Graphics::GetCurrentDriver()->IsInScene();
         if (busy)
         {
-            sleepFn(10);
+            Sleep(10);
         }
     }
     if (HideMainWindow() == true)
@@ -348,8 +348,8 @@ void Eclipse::PlatformWin32::CreateSplashScreen()
         HBITMAP hbm;
         BITMAP bm;
         WNDCLASSEXW wc;
-        RECT rc2;
-        RECT rc1;
+        RECT desktopRect;
+        RECT splashRect;
         memset(&wc, 0, sizeof(wc));
         wc.cbSize = sizeof(wc);
         wc.style = CS_HREDRAW | CS_VREDRAW;
@@ -371,14 +371,16 @@ void Eclipse::PlatformWin32::CreateSplashScreen()
                 GetObjectW(hbm, sizeof(bm), &bm);
                 int width = bm.bmWidth;
                 int height = bm.bmHeight;
-                SetRect(&rc1, 0, 0, width, height);
-                AdjustWindowRect(&rc1, 0x88000000, 0);
+                SetRect(&splashRect, 0, 0, width, height);
+                const DWORD style = WS_POPUP | WS_DISABLED;
+                AdjustWindowRect(&splashRect, style, FALSE);
                 HWND desk = GetDesktopWindow();
-                ::GetClientRect(desk, &rc2);
-                int Y = ((rc2.bottom - rc2.top) - (rc1.bottom - rc1.top)) / 2;
-                int X = ((rc2.right - rc2.left) - (rc1.right - rc1.left)) / 2;
-                HWND hwnd = CreateWindowExW(0, L"DASplash", L"DragonAge", 0x88000000, X, Y, rc1.right - rc1.left,
-                                            rc1.bottom - rc1.top, 0, 0, instanceHandle, 0);
+                ::GetClientRect(desk, &desktopRect);
+                int Y = ((desktopRect.bottom - desktopRect.top) - (splashRect.bottom - splashRect.top)) / 2;
+                int X = ((desktopRect.right - desktopRect.left) - (splashRect.right - splashRect.left)) / 2;
+                HWND hwnd =
+                    CreateWindowExW(0, L"DASplash", L"DragonAge", style, X, Y, splashRect.right - splashRect.left,
+                                    splashRect.bottom - splashRect.top, 0, 0, instanceHandle, 0);
                 g_splashScreen.windowX = X;
                 g_splashScreen.windowY = Y;
                 g_splashScreen.hwnd = hwnd;
@@ -387,8 +389,8 @@ void Eclipse::PlatformWin32::CreateSplashScreen()
                 bmi.bmiHeader.biWidth = width;
                 bmi.bmiHeader.biHeight = height;
                 bmi.bmiHeader.biPlanes = 1;
-                bmi.bmiHeader.biBitCount = 0x20;
-                bmi.bmiHeader.biCompression = 0;
+                bmi.bmiHeader.biBitCount = 32;
+                bmi.bmiHeader.biCompression = BI_RGB;
                 HDC hdc = GetDC(hwnd);
                 g_splashScreen.windowDC = hdc;
                 g_splashScreen.memoryDC = CreateCompatibleDC(hdc);
@@ -397,13 +399,13 @@ void Eclipse::PlatformWin32::CreateSplashScreen()
                 g_splashScreen.height = height;
                 SelectObject(g_splashScreen.memoryDC, g_splashScreen.dibSection);
                 g_splashScreen.bitmap = hbm;
-                unsigned int size = height * width * 4;
+                const size_t size = height * width * sizeof(*g_splashScreen.pixels);
                 g_splashScreen.pixels = static_cast<int *>(::operator new(size));
                 memset(g_splashScreen.pixels, 0xff, size);
-                unsigned int ok = GetDIBits(hdc, hbm, 0, height, g_splashScreen.pixels, &bmi, 0);
-                if (ok > 0)
+                const UINT linesCopied = GetDIBits(hdc, hbm, 0, height, g_splashScreen.pixels, &bmi, DIB_RGB_COLORS);
+                if (linesCopied > 0)
                 {
-                    ShowWindow(hwnd, 5);
+                    ShowWindow(hwnd, SW_SHOW);
                 }
             }
         }
@@ -448,14 +450,14 @@ void CommitOptionsMessage::vf20(int, int, int, int)
 // FUNCTION: 0x004142C0
 ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
 {
-    unsigned valueLength;
-    void *versionText;
+    UINT valueLength;
+    LPVOID versionText;
     wchar_t modulePath[MAX_PATH];
     DWORD infoSize;
-    void *info;
+    LPVOID info;
     BOOL success;
-    unsigned index;
-    unsigned translation;
+    UINT index;
+    DWORD translation;
 
     static ECBase::ECString s_version;
     if (!s_version.empty())
@@ -478,11 +480,11 @@ ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
     else
     {
         translation = 0xffffffff;
-        void *translationData;
+        LPVOID translationData;
         success = VerQueryValueW(info, L"\\VarFileInfo\\Translation", &translationData, &valueLength);
         if (success != 0)
         {
-            const unsigned *translations = static_cast<const unsigned *>(translationData);
+            const DWORD *translations = static_cast<const DWORD *>(translationData);
             for (index = 0; index < valueLength / sizeof(*translations); ++index)
             {
                 if (LOWORD(translations[index]) == MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US))
@@ -498,8 +500,8 @@ ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
         }
 
         ECBase::ECString key;
-        ECBase::ECString::Format(&key, L"\\StringFileInfo\\%04X%04X\\FileVersion", translation & 0xffff,
-                                 translation >> 16);
+        ECBase::ECString::Format(&key, L"\\StringFileInfo\\%04X%04X\\FileVersion", LOWORD(translation),
+                                 HIWORD(translation));
 
         versionText = 0;
         success = VerQueryValueW(info, key.c_str(), &versionText, &valueLength);
@@ -578,7 +580,7 @@ void Eclipse::PlatformWin32::HoldCursor()
         point.x = -1;
         point.y = -1;
         DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(point);
-        ShowCursor(0);
+        ShowCursor(FALSE);
         cursorHeld = true;
     }
 }
@@ -597,7 +599,7 @@ void Eclipse::PlatformWin32::ReleaseCursor()
             ClipCursor(0);
         }
         DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(lastMousePosition);
-        ShowCursor(1);
+        ShowCursor(TRUE);
         cursorHeld = false;
     }
 }
@@ -759,7 +761,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         }
         else if (LOWORD(wp))
         {
-            ECInput::TypedCharacter ch = {static_cast<wchar_t>(wp)};
+            ECInput::TypedCharacter ch = {LOWORD(wp)};
             DeviceStates::Get()->GetRawInputDevice()->AddTypedCharacter(ch);
         }
         result = DefWindowProcW(hwnd, msg, wp, lp);
