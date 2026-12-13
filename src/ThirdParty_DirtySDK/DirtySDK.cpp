@@ -5,7 +5,6 @@
 #include <stdarg.h>
 #include <ctype.h>
 #include <string.h>
-#include "dao_vc8_intrin.h"
 #include <time.h>
 #include "DirtySDK/Net.h"
 
@@ -135,27 +134,16 @@ int ds_strsubzcpy(char *destination, int size, const char *source, int count)
 // FUNCTION: 0x0044BA30
 int ds_strnzcat(char *dest, const char *src, int size)
 {
-    int index = 0;
-    --size;
-    if (size >= 0)
-    {
-        if (size > 0)
-            do
-            {
-                if (!dest[index])
-                    break;
-                ++index;
-            } while (index < size);
-        _ReadWriteBarrier();
-        if (index < size)
-            do
-            {
-                if (!*src)
-                    break;
-                dest[index++] = *src++;
-            } while (index < size);
-        dest[index] = 0;
-    }
+    if (--size < 0)
+        return 0;
+
+    int length = 0;
+    while (length < size && dest[length])
+        ++length;
+    int index = length;
+    while (index < size && *src)
+        dest[index++] = *src++;
+    dest[index] = 0;
     return index;
 }
 
