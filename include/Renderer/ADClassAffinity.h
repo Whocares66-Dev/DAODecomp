@@ -18,14 +18,6 @@ class ADClassAffinity : public IAffinityDirective
     virtual bool vf08();
     virtual void Merge(IAffinityDirective *other);
     virtual int GetKind();
-    unsigned int unk4;
-    union {
-        unsigned long long mask;
-        struct
-        {
-            unsigned int maskLow;
-            unsigned int maskHigh;
-        };
-    };
+    unsigned long long mask; // +0x08, aligned after the vptr
 };
 } // namespace Renderer
