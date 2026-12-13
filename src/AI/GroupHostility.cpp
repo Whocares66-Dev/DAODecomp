@@ -387,7 +387,7 @@ void HostilityRow::Load(Gff4::BlockRef *r)
 {
     if (r->block != 0)
     {
-        groupId = r->GetRawDword(0x4043, groupId);
+        groupId = r->GetUInt32(0x4043, groupId);
         Gff4::BlockRef sub;
         r->GetStructFieldRef(&sub, 0x4044);
         if (sub.block != 0)

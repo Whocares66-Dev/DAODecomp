@@ -1304,7 +1304,7 @@ int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruc
 // FUNCTION: 0x00744FC0
 int SubAction::Read(Gff4::BlockRef *gffStruct)
 {
-    type = gffStruct->GetRawDword(0x415b, type);
+    type = gffStruct->GetUInt32(0x415b, type);
     unsigned char b = uninterruptible;
     uninterruptible = gffStruct->GetUInt8(0x415c, b) != 0;
     b = (unsigned char)savedField415D;

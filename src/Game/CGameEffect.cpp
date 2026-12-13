@@ -182,17 +182,17 @@ void CGameEffect::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4
     if (blockRef->block != 0)
     {
         id = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectID, 0);
-        effectType = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectType, effectType);
-        durationType = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectDurationType, durationType);
-        duration = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectDuration, duration);
-        elapsed = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectTimeIndex, elapsed);
+        effectType = blockRef->GetUInt32(Gff4::FieldId::SavegameEffectType, effectType);
+        durationType = blockRef->GetUInt32(Gff4::FieldId::SavegameEffectDurationType, durationType);
+        duration = blockRef->GetUInt32(Gff4::FieldId::SavegameEffectDuration, duration);
+        elapsed = blockRef->GetUInt32(Gff4::FieldId::SavegameEffectTimeIndex, elapsed);
         animation = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectAnimation, GetAnimation());
         animationPriority = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectPriority, GetAnimationPriority());
-        SetCreator(blockRef->GetRawDword(Gff4::FieldId::SavegameEffectCreator, creatorId));
-        abilityId = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectAbilityID, abilityId);
+        SetCreator(blockRef->GetUInt32(Gff4::FieldId::SavegameEffectCreator, creatorId));
+        abilityId = blockRef->GetUInt32(Gff4::FieldId::SavegameEffectAbilityID, abilityId);
         if (blockRef->HasField(Gff4::FieldId::SavegameEffectResource2))
         {
-            aoeObjectId = blockRef->GetRawDword(Gff4::FieldId::SavegameEffectResource2, aoeObjectId);
+            aoeObjectId = blockRef->GetUInt32(Gff4::FieldId::SavegameEffectResource2, aoeObjectId);
         }
         if (!blockRef->IsFieldUnset(Gff4::FieldId::SavegameEffectFlags))
         {

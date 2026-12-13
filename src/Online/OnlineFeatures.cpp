@@ -2480,6 +2480,12 @@ unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, const ECBase::ECS
     return ReadRawDword(*this, fieldId, defaultValue);
 }
 
+// Folded with the unsigned fallback at 0x0047C8E0. Signed fields pass their own member as the fallback.
+unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, const int &defaultValue)
+{
+    return ReadRawDword(*this, fieldId, defaultValue);
+}
+
 // FUNCTION: 0x0047C940
 unsigned char Gff4::BlockRef::GetListElementByte(int index)
 {

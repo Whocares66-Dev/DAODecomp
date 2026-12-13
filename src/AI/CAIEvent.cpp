@@ -103,11 +103,11 @@ void CAIEvent::WriteToSave(Gff4::BlockRef *saveStruct)
 // FUNCTION: 0x0079BF60
 int CAIEvent::ReadBaseFromSave(Gff4::BlockRef *saveStruct)
 {
-    dueDay = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventDay, dueDay);
-    dueMilliseconds = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventTime, dueMilliseconds);
+    dueDay = saveStruct->GetUInt32(Gff4::FieldId::SavegameEventDay, dueDay);
+    dueMilliseconds = saveStruct->GetUInt32(Gff4::FieldId::SavegameEventTime, dueMilliseconds);
     callerId = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventCallerID, callerId);
     targetId = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventTargetID, targetId);
-    kind = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventID, kind);
+    kind = saveStruct->GetUInt32(Gff4::FieldId::SavegameEventID, kind);
     payload.data = 0;
     return true;
 }

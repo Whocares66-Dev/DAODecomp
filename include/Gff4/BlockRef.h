@@ -140,11 +140,14 @@ class BlockRef
     // Save profile records can supply an empty string as the raw fallback.
     __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId, const ECBase::ECString &defaultValue);
 
-    // Both signed and unsigned fields use the same raw reader. Pass the
-    // member itself as the fallback, even when it is a signed int.
+    __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId, const int &defaultValue);
+    unsigned int GetUInt32(unsigned int fieldId, unsigned int defaultValue)
+    {
+        return GetRawDword(fieldId, defaultValue);
+    }
     int GetInt32(unsigned int fieldId, const int &defaultValue)
     {
-        return GetRawDword(fieldId, reinterpret_cast<const unsigned int &>(defaultValue));
+        return GetRawDword(fieldId, defaultValue);
     }
     unsigned long long GetUInt64(int fieldId,
                                  const unsigned long long &defaultValue); // 0x00643ED0

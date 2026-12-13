@@ -699,7 +699,7 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
 
     if (saveStruct->HasField(Gff4::FieldId::SavegameCurentQbar))
     {
-        int savedBar = saveStruct->GetRawDword(Gff4::FieldId::SavegameCurentQbar, activeQuickbar);
+        int savedBar = saveStruct->GetUInt32(Gff4::FieldId::SavegameCurentQbar, activeQuickbar);
         const int barCount = _countof(quickbars);
         if (savedBar < barCount)
             activeQuickbar = savedBar;

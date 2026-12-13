@@ -411,8 +411,8 @@ int Store::LoadFromStruct(Gff4::BlockRef *block)
         markDown.Set(down);
         const int up = block->GetRawDword(Gff4::FieldId::SavegameStoreMarkUp, markUp.Get());
         markUp.Set(up);
-        money = block->GetRawDword(Gff4::FieldId::SavegameStoreGold, money);
-        maxBuyPrice = block->GetRawDword(Gff4::FieldId::SavegameStoreMaxBuyPrice, maxBuyPrice);
+        money = block->GetUInt32(Gff4::FieldId::SavegameStoreGold, money);
+        maxBuyPrice = block->GetUInt32(Gff4::FieldId::SavegameStoreMaxBuyPrice, maxBuyPrice);
 
         Gff4::BlockRef notBuy;
         block->GetStructFieldRef(&notBuy, Gff4::FieldId::SavegameStoreWillNotBuy);
