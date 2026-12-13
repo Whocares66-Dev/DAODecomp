@@ -738,12 +738,8 @@ void GameModePartyPicker::SetStageCamera()
         height.x = 0.0f;
         height.y = 0.0f;
         height.z = s_heightOffset;
-        lateral.x = (volatile float &)side.x * s_sideOffset;
-        lateral.y = s_sideOffset * side.y;
-        lateral.z = s_sideOffset * side.z;
-        side.x = distance * forward.x;
-        side.y = distance * forward.y;
-        side.z = distance * forward.z;
+        SetXYZ(lateral, s_sideOffset * side.x, s_sideOffset * side.y, s_sideOffset * side.z);
+        SetXYZ(side, distance * forward.x, distance * forward.y, distance * forward.z);
         pos.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(side.v, center.v), lateral.v), height.v);
         cameraRig->SetPosition(&pos, 0.0f, 0);
     }
