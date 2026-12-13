@@ -2,14 +2,6 @@
 #include "gfx/GUTF8Util.h"
 #include "gfx/GFxASString.h"
 #include "gfx/GFxLog.h"
-#pragma inline_depth(0)
-
-bool GASStringsDiffer(const GASString &first, const GASString &second)
-{
-    return first.operator!=(second);
-}
-
-#pragma inline_depth()
 
 // FUNCTION: 0x0097FCD0
 UInt32 GASString::HashFunction(const char *charArg, size_t lengthArg)
