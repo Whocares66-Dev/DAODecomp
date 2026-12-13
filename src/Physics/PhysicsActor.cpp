@@ -162,6 +162,11 @@ static inline float RandomUnit()
     return Random15() * (1.0f / 32767.0f);
 }
 
+static inline float SignedBoxOffset(int sample)
+{
+    return sample * (2.0f / 32767.0f) - 1.0f;
+}
+
 // A box face's outward normal along one of its axes.
 static __forceinline Vector3f Normal(const Vector3f &axis)
 {
@@ -217,11 +222,10 @@ Vector3f *Physics::PhysicsActor::GetRandomPointInShape(Vector3f *out, NxShape *s
         Vector3f hi = ToNxVec3(p->getDimensions());
         unsigned int s1 = s_randomSeed * 0x343fd + 0x269ec3, s2 = s1 * 0x343fd + 0x269ec3, s3 = s2 * 0x343fd + 0x269ec3;
         s_randomSeed = s3;
-        const float scale = 2.0f / 32767.0f;
         int x = (s3 >> 16) & 0x7fff, y = (s2 >> 16) & 0x7fff, z = (s1 >> 16) & 0x7fff;
-        out->x = static_cast<float>(x * scale - 1.0f) * hi.x + lo.x;
-        out->y = static_cast<float>(y * scale - 1.0f) * hi.y + lo.y;
-        out->z = static_cast<float>(z * scale - 1.0f) * hi.z + lo.z;
+        out->x = SignedBoxOffset(x) * hi.x + lo.x;
+        out->y = SignedBoxOffset(y) * hi.y + lo.y;
+        out->z = SignedBoxOffset(z) * hi.z + lo.z;
         return out;
     }
     if (shape->isCapsule())
@@ -795,11 +799,11 @@ Physics::PhysicsActor::~PhysicsActor()
         scene->RemoveDynamicActor(this);
 }
 
-// PhysX keeps a const char pointer. The name buffers here and in Create are writable arrays
-// allocated by the actor and freed by ReleaseNxActorAt.
-static __forceinline void CopyShapeName(NxShapeDesc &desc, const ECBase::PoolCharString &name)
+// PhysX exposes descriptor names as const char pointers. The actor allocates these writable buffers
+// and releases them in ReleaseNxActorAt.
+static __forceinline void CopyDescriptorName(const char *&buffer, const ECBase::PoolCharString &name)
 {
-    strcpy(const_cast<char *>(desc.name), name.c_str());
+    strcpy(const_cast<char *>(buffer), name.c_str());
 }
 
 // FUNCTION: 0x0081F320
@@ -814,7 +818,7 @@ bool Physics::PhysicsActor::MakeBoxShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *
         {
             p->name = new char[length + 1];
             if (p->name)
-                CopyShapeName(*p, proto->name8.ToNarrow());
+                CopyDescriptorName(p->name, proto->name8.ToNarrow());
         }
         p->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
         p->dimensions = ToNxVec3(&box->dimensions.x);
@@ -841,7 +845,7 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(ECBase::ECDynArray<NxShapeDesc 
             {
                 desc->name = new char[length + 1];
                 if (desc->name)
-                    CopyShapeName(*desc, proto->name8.ToNarrow());
+                    CopyDescriptorName(desc->name, proto->name8.ToNarrow());
             }
             desc->radius = capsule->radius;
             desc->height = capsule->height;
@@ -866,7 +870,7 @@ bool Physics::PhysicsActor::MakeSphereShapeDesc(ECBase::ECDynArray<NxShapeDesc *
     {
         p->name = new char[length + 1];
         if (p->name)
-            CopyShapeName(*p, proto->name8.ToNarrow());
+            CopyDescriptorName(p->name, proto->name8.ToNarrow());
     }
     p->radius = sphere->radius;
     Math::Matrix4x4f pose;
@@ -888,7 +892,7 @@ void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(ECBase::ECDynArray<NxShape
     {
         desc->name = new char[length + 1];
         if (desc->name)
-            CopyShapeName(*desc, proto->name8.ToNarrow());
+            CopyDescriptorName(desc->name, proto->name8.ToNarrow());
     }
     desc->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
     MeshShapePrototype *meshProto = static_cast<MeshShapePrototype *>(proto);
@@ -916,7 +920,7 @@ void Physics::PhysicsActor::MakeConvexShapeDesc(ECBase::ECDynArray<NxShapeDesc *
     {
         desc->name = new char[length + 1];
         if (desc->name)
-            CopyShapeName(*desc, proto->name8.ToNarrow());
+            CopyDescriptorName(desc->name, proto->name8.ToNarrow());
     }
     desc->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
     ConvexShapePrototype *convexProto = static_cast<ConvexShapePrototype *>(proto);
@@ -1192,7 +1196,7 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, ISimulatableNode *
             desc.name = new char[len + 1];
             if (desc.name)
             {
-                strcpy(const_cast<char *>(desc.name), body->GetName().ToNarrow().c_str());
+                CopyDescriptorName(desc.name, body->GetName().ToNarrow());
             }
         }
 
