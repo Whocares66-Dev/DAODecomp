@@ -3528,8 +3528,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
                     continue;
                 }
                 const unsigned int id = objectIds[index];
-                const unsigned int key = id;
-                if (!result.VectorContains(key))
+                if (!result.VectorContains(id))
                 {
                     if (objects->GetGameObject(id, &found) == DAT_00B59409 &&
                         ObjectPassesSearchFilter(static_cast<CCObject *>(found), typeMask, tag, group, source,
@@ -3562,7 +3561,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
                         while (slot < static_cast<int>(distances.size()) && squared >= distances[slot])
                             ++slot;
                         distances.InsertAt(squared, slot);
-                        result.InsertAt(key, slot);
+                        result.InsertAt(id, slot);
                     }
                 }
                 offset = NextSearchOffset(offset, upperDone, lowerDone);
