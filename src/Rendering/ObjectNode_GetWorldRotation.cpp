@@ -717,7 +717,7 @@ void GraphicsStructures::ObjectNode::CollectAttachmentEmitters(std::vector<Objec
         ObjectNode *node = children[i];
         int kind = node->GetKind();
         if ((kind == 6 || kind == 7 || kind == 0x13 || kind == 0x14) &&
-            (static_cast<ObjectNodeEmitter *>(node)->emitterBlueprint->flags130 & 2) != 0)
+            static_cast<ObjectNodeEmitter *>(node)->emitterBlueprint->options.physicsObjectSpawnEmitter)
         {
             outNodes->push_back(node);
         }

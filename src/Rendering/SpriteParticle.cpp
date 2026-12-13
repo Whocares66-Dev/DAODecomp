@@ -170,9 +170,9 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
         initialVelocity.v = velocity.simd;
         float accelerationStep = settings->acceleration * dt;
         float halfAccelerationStep = accelerationStep * 0.5;
-        forceStep.x = settings->worldAccelerationX * dt;
-        forceStep.y = settings->worldAccelerationY * dt;
-        forceStep.z = settings->worldAccelerationZ * dt;
+        forceStep.x = settings->worldAcceleration.x * dt;
+        forceStep.y = settings->worldAcceleration.y * dt;
+        forceStep.z = settings->worldAcceleration.z * dt;
         motion.intermediateVelocity.x = forceStep.x * 0.5;
         motion.intermediateVelocity.y = forceStep.y * 0.5;
         motion.intermediateVelocity.z = forceStep.z * 0.5;
@@ -201,7 +201,7 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
         position.simd = _mm_add_ps(position.simd, gravityStep.v);
     }
 
-    if (!(settings->flags1 & 0x40))
+    if (!settings->options.hasTarget)
         return;
 
     Vector3f direction(_mm_sub_ps(settings->targetPosition.v, position.simd));
@@ -250,7 +250,7 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
         }
     }
 
-    if (settings->flags2 & 1)
+    if (settings->options.killParticleWhenTargetHit)
     {
         const Vector3 &currentVelocity = velocity.xyz;
         double vy = currentVelocity.y, vx = currentVelocity.x, vz = currentVelocity.z;

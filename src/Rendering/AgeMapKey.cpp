@@ -168,20 +168,10 @@ template Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict, const Vector3 *,
 // FUNCTION: 0x0053E280
 GraphicsStructures::EmitterParameters::EmitterParameters()
     : spawnSpreadX(0.0f), spawnSpreadY(0.0f), movementSpreadX(0.0f), movementSpreadY(0.0f),
-      targetPosition(0.0f, 0.0f, 0.0f), ageMapColorMultiplier(0.0f, 0.0f, 0.0f, 0.0f)
+      targetPosition(0.0f, 0.0f, 0.0f), ageMapColorMultiplier(0.0f, 0.0f, 0.0f, 0.0f),
+      worldAxisAcceleration(0.0f, 0.0f, 0.0f), worldAcceleration(0.0f, 0.0f, 0.0f), defaultTangent(0.0f, 0.0f, 0.0f),
+      defaultNormal(0.0f, 0.0f, 0.0f)
 {
-    worldAxisAcceleration.x = 0.0f;
-    worldAxisAcceleration.y = 0.0f;
-    worldAxisAcceleration.z = 0.0f;
-    worldAccelerationX = 0.0f;
-    worldAccelerationY = 0.0f;
-    worldAccelerationZ = 0.0f;
-    defaultTangent.x = 0.0f;
-    defaultTangent.y = 0.0f;
-    defaultTangent.z = 0.0f;
-    defaultNormal.x = 0.0f;
-    defaultNormal.y = 0.0f;
-    defaultNormal.z = 0.0f;
     memset(this, 0, sizeof(*this));
     targetRadius = -1.0f;
 }
@@ -432,7 +422,7 @@ void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateCont
     ctx->cameraRight.simd = cameraRight.simd;
     ctx->cameraUp.simd = cameraUp.simd;
     ctx->cameraPosition.simd = position.simd;
-    if (params.alignmentMode != 0 && (params.flags1 & 8) == 0)
+    if (params.alignmentMode != 0 && !params.options.inheritVelocity)
     {
         ctx->inheritsMotion = 1;
         ctx->inheritPosition.v = inheritPosition.v;
@@ -457,7 +447,7 @@ int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float *moveme
     {
         if (params.birthrate > 0.0f)
         {
-            if ((emitterBlueprint->flags130 & 4) != 0)
+            if (emitterBlueprint->options.birthratePerMeter)
             {
                 const float distanceSquared =
                     movement[0] * movement[0] + movement[1] * movement[1] + movement[2] * movement[2];
@@ -522,7 +512,7 @@ void GraphicsStructures::ObjectNodeEmitter::SubmitSplats(Renderer::RenderContext
 // FUNCTION: 0x0053EE90
 void GraphicsStructures::ObjectNodeEmitter::GetUserParamName(ECBase::ECString *out)
 {
-    *out = emitterBlueprint->wsD;
+    *out = emitterBlueprint->userParamName;
 }
 
 // FUNCTION: 0x0053EEB0
@@ -530,7 +520,7 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
 {
     memset(&params, 0, sizeof(params));
     ObjectNodeEmitterBlueprint *bp = this->emitterBlueprint;
-    memcpy(&this->params.flags0, &bp->flags130, 3);
+    params.options = bp->options;
     this->params.spawnAccumulator = 0.0f;
     this->params.birthrate = bp->birthrate;
     this->params.birthrateRange = bp->birthrateRange;
@@ -707,7 +697,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     vel.x = 0.0;
     vel.y = 0.0;
     vel.z = 0.0;
-    if ((this->emitterBlueprint->flags130 & 0x40) != 0)
+    if (this->emitterBlueprint->options.hasSpawnVolume)
     {
         Math::Vector4f transformed, homogeneous;
         this->emitterBlueprint->SampleSpawnVolume(&pos, &vel);
@@ -739,7 +729,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
             vel.NormalizedW(*r);
         }
     }
-    if ((this->emitterBlueprint->flags131 & 0x80) != 0)
+    if (this->emitterBlueprint->options.spawnDirectionTracksTarget)
     {
         scratch.v = _mm_sub_ps(this->params.targetPosition.v, pos.v);
         Math::Vector4f transformed;
@@ -774,7 +764,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         scratch.z = speed;
         vel.v = _mm_mul_ps(scratch.v, vel.v);
     }
-    if ((this->emitterBlueprint->flags131 & 8) != 0)
+    if (this->emitterBlueprint->options.inheritVelocity)
     {
         float dt = g_graphics->frameSeconds;
         scratch.v = _mm_sub_ps(this->inheritPosition.v, this->previousInheritPosition.v);
@@ -1193,7 +1183,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
 void GraphicsStructures::ObjectNodeEmitter::SetUserParameters(UserParamMap *m)
 {
     ECBase::ECString key;
-    ECBase::ECString *src = &emitterBlueprint->wsD;
+    ECBase::ECString *src = &emitterBlueprint->userParamName;
     key = *src;
     if (key.length() > 0)
     {
@@ -1393,7 +1383,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
     previousInheritPosition.v = inheritPosition.v;
     Quaternion conjugate;
     previousInheritRotationConjugate = *inheritRotation.Conjugate(&conjugate);
-    if ((emitterBlueprint->flags131 & 0x40) != 0)
+    if (emitterBlueprint->options.hasTarget)
     {
         if (targetNode != 0)
         {

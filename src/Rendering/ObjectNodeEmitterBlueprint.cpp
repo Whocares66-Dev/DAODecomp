@@ -25,31 +25,31 @@ unsigned GraphicsStructures::ObjectNodeEmitterBlueprint::GetNodeSize()
     if (!meshParticleModel)
     {
         unsigned int size;
-        if (flags130 & 1)
+        if (options.physicsEmitter)
         {
-            if (flags130 & 32)
+            if (options.linkParticles)
                 size = sizeof(ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>);
             else
                 size = sizeof(ObjectNodeEmitterSprite<PhysicsSpriteParticle>);
         }
         else
         {
-            if (flags130 & 32)
+            if (options.linkParticles)
                 size = sizeof(ObjectNodeEmitterSpriteLinked<SpriteParticle>);
             else
                 size = sizeof(ObjectNodeEmitterSprite<SpriteParticle>);
         }
         return size;
     }
-    return (flags130 & 1) ? 0 : sizeof(ObjectNodeEmitterMesh<MeshParticle>);
+    return options.physicsEmitter ? 0 : sizeof(ObjectNodeEmitterMesh<MeshParticle>);
 }
 
 // FUNCTION: 0x00560010
 void GraphicsStructures::ObjectNodeEmitterBlueprint::SampleSpawnVolume(Math::Vector4f *outPosition,
                                                                        Math::Vector4f *outNormal)
 {
-    unsigned char flags = flags131;
-    spawnVolume->Sample(outPosition, outNormal, (flags130 >> 7) != 0, (flags & 1) != 0, ((flags >> 4) & 1) != 0);
+    spawnVolume->Sample(outPosition, outNormal, options.spawnWithinVolume, options.invertSpawnNormals,
+                        options.normalsAsDirection);
 }
 
 // FUNCTION: 0x00560060
@@ -61,7 +61,7 @@ ECBase::ECString *GraphicsStructures::ObjectNodeEmitterBlueprint::GetMaterialNam
 // Folded with ECInput::RawInputWin32::GetWindowKeyEvents at 0x0087DE40.
 ECBase::ECString *GraphicsStructures::ObjectNodeEmitterBlueprint::GetSemanticName()
 {
-    return &wsB;
+    return &materialLibrary;
 }
 
 // Folded with CCObject::IsImmortal.
@@ -110,9 +110,9 @@ GraphicsStructures::ObjectNodeEmitter *GraphicsStructures::ObjectNodeEmitterBlue
 void GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject(Object *model,
                                                                     GraphicsStructures::ObjectNode *emitter)
 {
-    if ((flags131 & 0x40) != 0)
+    if (options.hasTarget)
     {
-        ObjectNode *target = model->FindRootNodeByName(&wsC);
+        ObjectNode *target = model->FindRootNodeByName(&targetName);
         if (target != 0 && target->GetKind() == 0x12)
         {
             static_cast<ObjectNodeEmitter *>(emitter)->targetNode = target;
@@ -148,8 +148,8 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::GetMemoryFootprint(int *siz
     *other = 0;
     *own += sizeof(ObjectNodeEmitterBlueprint);
     *own += materialName.size() * sizeof(wchar_t);
-    *own += wsB.size() * sizeof(wchar_t);
-    *own += wsC.size() * sizeof(wchar_t);
+    *own += materialLibrary.size() * sizeof(wchar_t);
+    *own += targetName.size() * sizeof(wchar_t);
     int baseOwn;
     int baseOther;
     ObjectNodeBlueprint::GetMemoryFootprint(&baseOwn, &baseOther);
@@ -237,15 +237,15 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::EvaluateAgeMap(Math::PointU
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::CreateStandardEmitter(
     char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5, Graphics::GraphicsDriver *a6)
 {
-    ObjectNodeEmitter *node = meshParticleModel != 0   ? ConstructMeshNode(*cursor, owner, this)
-                              : (flags130 & 0x20) != 0 ? ConstructLinkedSpriteNode(*cursor, owner, this)
-                                                       : ConstructSpriteNode(*cursor, owner, this);
+    ObjectNodeEmitter *node = meshParticleModel != 0  ? ConstructMeshNode(*cursor, owner, this)
+                              : options.linkParticles ? ConstructLinkedSpriteNode(*cursor, owner, this)
+                                                      : ConstructSpriteNode(*cursor, owner, this);
     int size = GetNodeSize();
     *cursor += size;
     node->emitterBlueprint = this;
-    memcpy(&node->params.flags0, &flags130, 3);
+    node->params.options = options;
     node->params.spawnAccumulator = 0.0;
-    node->emitType = i174;
+    node->emitType = emitType;
     node->params.birthrate = birthrate;
     node->params.birthrateRange = birthrateRange;
     node->params.life = life;
@@ -273,8 +273,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->params.ageMapScaleYMultiplier = ageMapScaleYMultiplier;
     node->params.defaultTangent.v = defaultTangent.simd;
     node->params.defaultNormal.v = defaultNormal.simd;
-    node->index = i2B8;
-    if (f2B4 == 1)
+    node->index = lod;
+    if (ignoreDistortion == 1)
     {
         node->SetRenderFlag(0x40000, true);
     }
@@ -321,7 +321,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
 {
     unsigned int count;
     ObjectNodeEmitter *node;
-    if ((flags130 & 0x20) != 0)
+    if (options.linkParticles)
     {
         node = ConstructLinkedPhysicsSpriteNode(*cursor, owner, this);
     }
@@ -332,8 +332,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     int size = GetNodeSize();
     *cursor += size;
     node->emitterBlueprint = this;
-    node->emitType = i174;
-    memcpy(&node->params.flags0, &flags130, 3);
+    node->emitType = emitType;
+    node->params.options = options;
     node->params.spawnAccumulator = 0.0f;
     node->params.birthrate = birthrate;
     node->params.birthrateRange = birthrateRange;
@@ -360,10 +360,10 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->params.ageMapColorMultiplier = ageMapColorMultiplier;
     node->params.ageMapScaleXMultiplier = ageMapScaleXMultiplier;
     node->params.ageMapScaleYMultiplier = ageMapScaleYMultiplier;
-    node->params.restitution = f2A4;
-    node->params.dynamicFriction = f2A8;
-    node->index = i2B8;
-    if (f2B4 == 1)
+    node->params.restitution = restitution;
+    node->params.dynamicFriction = dynamicFriction;
+    node->index = lod;
+    if (ignoreDistortion == 1)
     {
         node->SetRenderFlag(0x40000, true);
     }
@@ -420,7 +420,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::Instantiate(
     char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5, Graphics::GraphicsDriver *a6)
 {
-    if ((flags130 & 1) != 0)
+    if (options.physicsEmitter)
     {
         return CreatePhysicsEmitter(cursor, a2, owner, a4, a5, a6);
     }
@@ -448,7 +448,7 @@ GraphicsStructures::ObjectNodeEmitterBlueprint::~ObjectNodeEmitterBlueprint()
 // FUNCTION: 0x00561A60
 inline unsigned char GraphicsStructures::ObjectNodeEmitterBlueprint::GetUseVariationTint()
 {
-    return b2BC;
+    return useVariationTint;
 }
 
 // FUNCTION: 0x00561A70 GraphicsStructures::ObjectNodeEmitterBlueprint::`scalar deleting destructor'
@@ -456,19 +456,19 @@ inline unsigned char GraphicsStructures::ObjectNodeEmitterBlueprint::GetUseVaria
 
 // FUNCTION: 0x00561B10
 GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
-    : orientationMode(0), alignmentMode(0), i174(0xff), birthrate(0.0f), birthrateRange(0.0f), life(0.0f),
+    : orientationMode(0), alignmentMode(0), emitType(0xff), birthrate(0.0f), birthrateRange(0.0f), life(0.0f),
       lifeRange(0.0f), scaleRange(0.0f), initialSpeed(0.0f), initialSpeedRange(0.0f), acceleration(0.0f),
       gravityMultiplier(0.0f), initialRollBase(0.0f), initialRollRange(0.0f), initialRotationSpeed(0.0f),
       initialRotationSpeedRange(0.0f), rotationalAcceleration(0.0f), spawnSpreadX(0.0f), spawnSpreadY(0.0f),
       movementSpreadX(0.0f), movementSpreadY(0.0f), invMovementSpreadUpdateDelay(0.0f), ageMap(0),
       ageMapColorMultiplier(Math::PointUA4f::GetOne()), ageMapScaleXMultiplier(1.0f), ageMapScaleYMultiplier(1.0f),
-      spawnVolume(0), physicsBindRules(0), targetAttraction(0.0f), targetRadius(-1.0f), f2A4(0.0f), f2A8(0.0f),
-      ribbonCycleLength(0), f2B4(0), i2B8(0), b2BC(0), meshParticleModel(0), defaultNormal(Vector3f::UnitZ()),
-      defaultTangent(Vector3f::UnitX())
+      spawnVolume(0), physicsBindRules(0), targetAttraction(0.0f), targetRadius(-1.0f), restitution(0.0f),
+      dynamicFriction(0.0f), ribbonCycleLength(0), ignoreDistortion(0), lod(0), useVariationTint(0),
+      meshParticleModel(0), defaultNormal(Vector3f::UnitZ()), defaultTangent(Vector3f::UnitX())
 {
     bindMatrix = *Math::Matrix4x4f::GetIdentity();
     bindInverseMatrix = *Math::Matrix4x4f::GetIdentity();
-    memset(&flags130, 0, 3);
+    memset(&options, 0, sizeof(options));
 }
 
 namespace GraphicsStructures
@@ -493,10 +493,10 @@ void ObjectNodeEmitterBlueprint::FinishLoading()
     this->PrepareAgeMap(&ageMap);
     if (splat.width > 0.0f)
         this->PrepareAgeMap(&splat.list);
-    if (!alignmentMode && (flags131 & 8))
-        flags131 &= ~8;
-    if ((flags131 & 128) && !(flags131 & 64))
-        flags131 &= ~128;
+    if (!alignmentMode && options.inheritVelocity)
+        options.inheritVelocity = false;
+    if (options.spawnDirectionTracksTarget && !options.hasTarget)
+        options.spawnDirectionTracksTarget = false;
     if (!spawnVolume || !spawnVolume->vf04())
         return;
 

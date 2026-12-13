@@ -89,9 +89,9 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
         Math::Vector4f oldVelocity(velocity.v);
         float accelerationStep = properties->acceleration * dt;
         float halfAccelerationStep = accelerationStep * 0.5;
-        forceStep.x = properties->worldAccelerationX * dt;
-        forceStep.y = properties->worldAccelerationY * dt;
-        forceStep.z = properties->worldAccelerationZ * dt;
+        forceStep.x = properties->worldAcceleration.x * dt;
+        forceStep.y = properties->worldAcceleration.y * dt;
+        forceStep.z = properties->worldAcceleration.z * dt;
         midpoint.x = forceStep.x * 0.5;
         midpoint.y = forceStep.y * 0.5;
         midpoint.z = forceStep.z * 0.5;
@@ -111,7 +111,7 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
         position.v = _mm_add_ps(newPosition, offset.v);
     }
 
-    if (properties->flags1 & 0x40)
+    if (properties->options.hasTarget)
     {
         Math::Vector4f forceStep;
         forceStep.v = _mm_sub_ps(properties->targetPosition.v, position.v);
@@ -143,7 +143,7 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
                          (1.0f - distance / properties->targetRadius) * properties->targetAttraction * dt);
             position.v = _mm_add_ps(start, offset.v);
         }
-        if (properties->flags2 & 1)
+        if (properties->options.killParticleWhenTargetHit)
         {
             const Math::Vector4f &speed = velocity;
             if (distance < sqrtf((speed.y * speed.y + speed.x * speed.x) + speed.z * speed.z) * dt)

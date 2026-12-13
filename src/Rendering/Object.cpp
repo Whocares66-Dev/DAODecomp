@@ -2772,7 +2772,7 @@ bool GraphicsStructures::Object::DetachFromPhysicsScene(Physics::IPhysicsScene *
     for (; i < emitters.InlineSize(); ++i)
     {
         ObjectNodeEmitter *em = emitters[i];
-        if (em->emitterBlueprint->flags130 & 1)
+        if (em->emitterBlueprint->options.physicsEmitter)
         {
             em->UnregisterPhysics(physicsScene);
         }

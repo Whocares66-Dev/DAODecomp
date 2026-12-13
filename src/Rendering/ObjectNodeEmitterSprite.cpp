@@ -293,7 +293,7 @@ static inline void ReleaseParticleActor(GraphicsStructures::Array<GraphicsStruct
 template <class T>
 void GraphicsStructures::ObjectNodeEmitterSprite<T>::UnregisterPhysics(Physics::IPhysicsScene *physicsWorld)
 {
-    if (emitterBlueprint->flags130 & 1)
+    if (emitterBlueprint->options.physicsEmitter)
     {
         physicsWorld->ReleaseMaterialAndPrototype(&text);
         for (unsigned int i = 0; i < GetParticleCount(); ++i)
@@ -796,7 +796,7 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::Initiali
 template <class T>
 void GraphicsStructures::ObjectNodeEmitterSprite<T>::RegisterPhysics(Physics::IPhysicsScene *physicsWorld)
 {
-    if (emitterBlueprint->flags130 & 1)
+    if (emitterBlueprint->options.physicsEmitter)
     {
         Physics::MaterialPrototype *m = 0;
         if (text.empty())
@@ -942,7 +942,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<T>::SpawnParticle(float *positi
             p->flipbookPosition = 0.0f;
         }
         Birth(&p->position.simd, position, direction, directionGiven);
-        if (emitterBlueprint->flags130 & 1)
+        if (emitterBlueprint->options.physicsEmitter)
         {
             static_cast<PhysicsSpriteParticle *>(p)->CreatePhysicsActor(
                 static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
@@ -1047,7 +1047,7 @@ static inline Math::Vector4f ScaleStep(const Vector3f &v, const float &scale)
 template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(bool presimulate, float presimulateTime)
 {
     bool allowed;
-    if (g_graphics->IsGameRenderingEnabled() && (emitterBlueprint->flags131 & 2))
+    if (g_graphics->IsGameRenderingEnabled() && emitterBlueprint->options.updateOnlyWhenVisible)
         allowed = false;
     else
         allowed = true;
@@ -1097,18 +1097,18 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
         {
             EmitterUpdateContext context;
             BuildUpdateContext(&context, position, forward, cameraUp, cameraRight);
-            __m128 &acceleration = params.worldAcceleration;
-            if (params.flags1 & 0x20)
+            Math::Vector4f &acceleration = params.worldAcceleration;
+            if (params.options.objectSpaceAcceleration)
             {
                 Math::Vector4f rotated;
                 const Math::Vector4f *accel = &params.worldAxisAcceleration;
                 Math::Vector4f *world = Quaternion::RotateVector(
                     &rotated, &static_cast<const Quaternion &>(owner->GetOrientation()), accel);
-                acceleration = world->v;
+                acceleration.v = world->v;
             }
             else
             {
-                acceleration = params.worldAxisAcceleration.v;
+                acceleration.v = params.worldAxisAcceleration.v;
             }
             UpdateParticles(&context, dt);
             if ((owner->GetFlags() & 1) == 0)
@@ -1167,12 +1167,8 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
             else
             {
                 Vector3f emitPosition;
-                bool evenlySpaced;
-                unsigned char flags = emitterBlueprint->flags130;
-                if ((flags & 4) && (flags & 0x20))
-                    evenlySpaced = true;
-                else
-                    evenlySpaced = false;
+                bool evenlySpaced =
+                    emitterBlueprint->options.birthratePerMeter && emitterBlueprint->options.linkParticles;
                 for (unsigned int i = 0; i < count; ++i)
                 {
                     __m128 base;

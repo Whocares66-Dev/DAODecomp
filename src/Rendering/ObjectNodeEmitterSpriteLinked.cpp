@@ -132,7 +132,7 @@ template <class T> __declspec(noinline) unsigned int ObjectNodeEmitterSpriteLink
 // FUNCTION: 0x005849F0
 template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UnregisterPhysics(Physics::IPhysicsScene *physicsWorld)
 {
-    if (emitterBlueprint->flags130 & 1)
+    if (emitterBlueprint->options.physicsEmitter)
     {
         physicsWorld->ReleaseMaterial(&owner->textureVariant);
         unsigned int index = ringHead;
@@ -185,7 +185,7 @@ void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(float *positio
         Birth(&p->position.simd, position, direction, false);
         Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
         worldMatrix.ToQuaternion(&rotation, owner->GetScale());
-        if (emitterBlueprint->flags130 & 1)
+        if (emitterBlueprint->options.physicsEmitter)
         {
             static_cast<PhysicsSpriteParticle *>(p)->CreatePhysicsActor(
                 static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
@@ -251,7 +251,7 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UpdateParticles(
 template <>
 void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UnregisterPhysics(Physics::IPhysicsScene *physicsWorld)
 {
-    if (emitterBlueprint->flags130 & 1)
+    if (emitterBlueprint->options.physicsEmitter)
     {
         physicsWorld->ReleaseMaterial(&owner->textureVariant);
         unsigned int index = ringHead;
@@ -320,7 +320,7 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(float *
         Birth(&p->position.simd, position, direction, false);
         Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
         worldMatrix.ToQuaternion(&rotation, owner->GetScale());
-        if ((emitterBlueprint->flags130 & 1) != 0)
+        if (emitterBlueprint->options.physicsEmitter)
         {
             p->CreatePhysicsActor(static_cast<Physics::PhysicsScene *>(owner->GetScene()->GetPhysicsScene(0)), this);
         }

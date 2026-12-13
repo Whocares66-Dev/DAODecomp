@@ -102,7 +102,7 @@ void GraphicsStructures::PhysicsSpriteParticle::UpdateFromPhysics(EmitterUpdateC
     Math::Matrix4x4f mtx;
     if (actor != 0)
     {
-        actor->AddForce(&params->worldAccelerationX, 5);
+        actor->AddForce(&params->worldAcceleration.x, 5);
         actor->GetGlobalPose(&mtx);
         mtx.GetTranslationDivW(&position.x);
     }

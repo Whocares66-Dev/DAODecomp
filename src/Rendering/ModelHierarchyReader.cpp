@@ -1157,10 +1157,13 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReade
         path = &fieldIds;
         path->push_back(tag);
     }
-    emitter->b130_6 = true;
-    emitter->b130_7 = ReadEntryByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsSpawnWithinVolume, 0) != 0;
-    emitter->b131_0 = ReadEntryByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsInvertSpawnVolumeNorms, 0) != 0;
-    emitter->b131_4 = ReadEntryByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsNormalsAsDirection, 1) != 0;
+    emitter->options.hasSpawnVolume = true;
+    emitter->options.spawnWithinVolume =
+        ReadEntryByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsSpawnWithinVolume, 0) != 0;
+    emitter->options.invertSpawnNormals =
+        ReadEntryByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsInvertSpawnVolumeNorms, 0) != 0;
+    emitter->options.normalsAsDirection =
+        ReadEntryByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsNormalsAsDirection, 1) != 0;
     float radius = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeSpawnVolumeRadius, 1.0f);
     float height = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeSpawnVolumeCylinderLength, 1.0f);
     Math::Vector4f axis, minimum, maximum;
@@ -1927,7 +1930,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
 
     bp->name = structReader->ReadWStringById(Gff4::FieldId::MMHName, ECBase::ECString());
     bp->materialName = structReader->ReadWStringById(Gff4::FieldId::MMHMaterialObject, ECBase::ECString());
-    bp->wsB = structReader->ReadWStringById(Gff4::FieldId::MMHMaterialLibrary, ECBase::ECString());
+    bp->materialLibrary = structReader->ReadWStringById(Gff4::FieldId::MMHMaterialLibrary, ECBase::ECString());
 
     bp->birthrate = ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitBirthRate, 0.0f);
     bp->birthrateRange = ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitBirthRateRange, 0.0f);
@@ -1958,7 +1961,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     bp->movementSpreadY =
         ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitMovementSpreadY, 0.0f) * radiansPerDegree;
 
-    bp->wsC = structReader->ReadWStringById(Gff4::FieldId::MMHEmitterTargetName, ECBase::ECString());
+    bp->targetName = structReader->ReadWStringById(Gff4::FieldId::MMHEmitterTargetName, ECBase::ECString());
     bp->targetAttraction = ReadSpawnFloat(structReader, Gff4::FieldId::MMHEmitterTargetAttraction, 0.0f);
     bp->targetRadius = ReadSpawnFloat(structReader, Gff4::FieldId::MMHEmitterTargetRadius, 0.0f);
 
@@ -1977,28 +1980,38 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     bp->ageMapScaleXMultiplier = ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitAgemapScalexMultiplier, 1.0f);
     bp->ageMapScaleYMultiplier = ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitAgemapScaleyMultiplier, 1.0f);
 
-    bp->b130_2 = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsBirthrateInParticlesPerMeter, 0) != 0;
-    bp->b130_3 = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsParticlesAffectedByWind, 0) != 0;
-    bp->b130_4 = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsParticlesFollowPath, 0) != 0;
-    bp->b130_5 = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsLinkParticlesTogether, 0) != 0;
-    bp->b131_1 = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsUpdateOnlyWhenVisible, 0) != 0;
-    bp->b131_2 = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsEnableParticleCollisions, 0) != 0;
-    bp->b131_3 = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsInheritVelocityInsteadOfPos, 0) != 0;
-    bp->b131_7 = ReadEntryByte(structReader, Gff4::FieldId::MMHEmitterSpawnDirectionTracksTarget, 0) != 0;
-    bp->b132_0 = ReadEntryByte(structReader, Gff4::FieldId::MMHEmitterKillParticleWhenTargetHit, 0) != 0;
-    bp->b130_0 = ReadEntryByte(structReader, Gff4::FieldId::MMHEmitterIsPhysicsEmitter, 0) != 0;
-    bp->b130_1 = ReadEntryByte(structReader, Gff4::FieldId::MMHEmitterIsPhysicsObjectSpawnEmitter, 0) != 0;
-    bp->b131_5 = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsObjectSpaceAcceleration, 0) != 0;
+    bp->options.birthratePerMeter =
+        ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsBirthrateInParticlesPerMeter, 0) != 0;
+    bp->options.affectedByWind =
+        ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsParticlesAffectedByWind, 0) != 0;
+    bp->options.followPath = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsParticlesFollowPath, 0) != 0;
+    bp->options.linkParticles =
+        ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsLinkParticlesTogether, 0) != 0;
+    bp->options.updateOnlyWhenVisible =
+        ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsUpdateOnlyWhenVisible, 0) != 0;
+    bp->options.enableParticleCollisions =
+        ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsEnableParticleCollisions, 0) != 0;
+    bp->options.inheritVelocity =
+        ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsInheritVelocityInsteadOfPos, 0) != 0;
+    bp->options.spawnDirectionTracksTarget =
+        ReadEntryByte(structReader, Gff4::FieldId::MMHEmitterSpawnDirectionTracksTarget, 0) != 0;
+    bp->options.killParticleWhenTargetHit =
+        ReadEntryByte(structReader, Gff4::FieldId::MMHEmitterKillParticleWhenTargetHit, 0) != 0;
+    bp->options.physicsEmitter = ReadEntryByte(structReader, Gff4::FieldId::MMHEmitterIsPhysicsEmitter, 0) != 0;
+    bp->options.physicsObjectSpawnEmitter =
+        ReadEntryByte(structReader, Gff4::FieldId::MMHEmitterIsPhysicsObjectSpawnEmitter, 0) != 0;
+    bp->options.objectSpaceAcceleration =
+        ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitOptionsObjectSpaceAcceleration, 0) != 0;
 
     bp->orientationMode = ReadEntryDword(structReader, Gff4::FieldId::MMHNodeEmitOrientationBehavior, 0);
     bp->alignmentMode = ReadEntryDword(structReader, Gff4::FieldId::MMHNodeEmitParticleInheritance, 0);
-    bp->i174 = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitType, 0);
+    bp->emitType = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitType, 0);
 
-    bp->f2A4 = ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitOptionsBounciness, 0.0f);
-    bp->f2A8 = ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitOptionsFriction, 0.0f);
+    bp->restitution = ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitOptionsBounciness, 0.0f);
+    bp->dynamicFriction = ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitOptionsFriction, 0.0f);
     bp->ribbonCycleLength = ReadEntryDword(structReader, Gff4::FieldId::MMHNodeEmitUvDistributionSize, 1);
-    bp->f2B4 = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitIgnoreDistortion, 0) != 0;
-    bp->i2B8 = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitLod, 0);
+    bp->ignoreDistortion = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitIgnoreDistortion, 0) != 0;
+    bp->lod = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitLod, 0);
 
     bp->defaultNormal =
         ReadSpawnVector(structReader, Gff4::FieldId::MMHNodeEmitMeshParticleUpAxis, Math::Vector4f(0.0f, 0.0f, 0.0f)).v;
@@ -2021,14 +2034,14 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     bp->flip.flag2 = ReadEntryByte(structReader, Gff4::FieldId::MMHFlipbookColumns, 0);
     bp->flip.flag3 = ReadEntryByte(structReader, Gff4::FieldId::MMHFlipbookRandomStartFrame, 0) != 0;
 
-    if (bp->wsC.size() != 0)
+    if (bp->targetName.size() != 0)
     {
-        bp->b131_6 = 1;
+        bp->options.hasTarget = true;
     }
 
-    bp->wsD = structReader->ReadWStringById(Gff4::FieldId::MMHNodeEmitUserParamName, ECBase::ECString());
+    bp->userParamName = structReader->ReadWStringById(Gff4::FieldId::MMHNodeEmitUserParamName, ECBase::ECString());
     bp->splat.spawnOnContact = ReadEntryByte(structReader, Gff4::FieldId::MMHNodeEmitCanParticlesSplat, 0) != 0;
-    bp->b2BC = ReadEntryByte(structReader, Gff4::FieldId::MMHUseVariationTint, 0) != 0;
+    bp->useVariationTint = ReadEntryByte(structReader, Gff4::FieldId::MMHUseVariationTint, 0) != 0;
 
     ObjectNodeBlueprint *child = 0;
     Gff4::ListPtr list;
