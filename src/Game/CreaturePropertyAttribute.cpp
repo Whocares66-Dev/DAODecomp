@@ -22,18 +22,16 @@ int CreaturePropertyDepletable::s_saveTemplate;
 int CreaturePropertyAttribute::s_saveTemplate;
 int CreaturePropertySimple::s_saveTemplate;
 
-template <typename T> static inline void LookupValue(CreatureProperties &props, unsigned int id, T &out)
+template <typename T> static inline const T &LookupValue(CreatureProperties &props, unsigned int id, T &out)
 {
     if (id < props.InlineSize() && props[id] != 0)
-        out = (*props.GetProperty(id))->GetTotal();
-    else
-        out = 0.0f;
+        return out = (*props.GetProperty(id))->GetTotal();
+    return out = 0.0f;
 }
 
-static inline double AttributeDelta(CreatureProperties *properties, unsigned int id, volatile float &result)
+template <typename T> static inline double AttributeDelta(CreatureProperties *properties, unsigned int id, T &result)
 {
-    LookupValue(*properties, id, result);
-    return result - 10.0;
+    return LookupValue(*properties, id, result) - 10.0;
 }
 
 // From src/Game/0x0079C330_CreatureProperty_CreatureProperty.cpp
