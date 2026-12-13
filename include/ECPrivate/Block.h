@@ -53,9 +53,10 @@ struct Block
     {
         return (bytes + 3) & ~3u;
     }
-    static __int64 AlignmentMask(unsigned int shift)
+    // The mask fits in 31 bits. Alignment arithmetic widens it together with the payload address.
+    static int AlignmentMask(unsigned int shift)
     {
-        return static_cast<int>((1u << shift) - 1);
+        return (1u << shift) - 1;
     }
     static uintptr_t PayloadAddress(const void *block)
     {
