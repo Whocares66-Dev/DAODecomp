@@ -7847,16 +7847,20 @@ int CVirtualMachineCommands::EFFECT(int, int)
     return 0;
 }
 
+static inline Vector3f GetPosition(const CScriptLocation &location)
+{
+    return location.position;
+}
+
 // From src/Scripting/0x0065C580_ScriptCommand_SETINDIVIDUALIMPACTAOEEVENT.cpp
 // FUNCTION: 0x0065C580
 int CVirtualMachineCommands::SETINDIVIDUALIMPACTAOEEVENT(int, int argc)
 {
     CScriptLocation *location;
-    int delay;
+    int delay = 0;
     int impact;
     int target;
     int source;
-    delay = 0;
     if (g_pVirtualMachine->StackPopObject(&source) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject(&target) == 0)
@@ -7870,26 +7874,25 @@ int CVirtualMachineCommands::SETINDIVIDUALIMPACTAOEEVENT(int, int argc)
         if (g_pVirtualMachine->StackPopInteger(&delay) == 0)
             return Scripting::VMError::StackUnderflow;
     }
-    __declspec(align(16)) CScriptEvent *ev = new CScriptEvent();
+    CScriptEvent *ev = new CScriptEvent();
     ev->type = 0x42a;
-    ev->creator = this->selfId;
-    CDataArrays *d = ev;
-    d->SetInteger(0, impact);
-    d->SetObject(1, target);
-    d->SetObject(0, source);
+    ev->creator = selfId;
+    ev->SetInteger(0, impact);
+    ev->SetObject(1, target);
+    ev->SetObject(0, source);
     if (location != 0)
     {
-        d->SetObject(2, location->area);
-        d->SetFloat(2, location->position.z);
-        d->SetFloat(1, location->position.y);
-        d->SetFloat(0, location->position.x);
+        ev->SetObject(2, location->area);
+        ev->SetFloat(2, GetPosition(*location).z);
+        ev->SetFloat(1, GetPosition(*location).y);
+        ev->SetFloat(0, GetPosition(*location).x);
     }
-    d->SetString(0, &g_pVirtualMachine->scripts[g_pVirtualMachine->nestingLevel].name);
+    ev->SetString(0, &g_pVirtualMachine->scripts[g_pVirtualMachine->nestingLevel].name);
     AIMaster *ai = g_clientExoApp->aiMaster;
     if (ai != 0)
     {
-        int t = this->selfId;
-        ai->AddEventDeltaTime(0, rand() % 0x96 + delay, t, t, 0x1d, d);
+        int t = selfId;
+        ai->AddEventDeltaTime(0, rand() % 0x96 + delay, t, t, 0x1d, ev);
     }
     return 0;
 }
@@ -12632,11 +12635,6 @@ static __forceinline void DescribeName(ECString *out, CGameObject *object)
     {
         *out = object->AsModule()->tag;
     }
-}
-
-static inline Vector3f GetPosition(const CScriptLocation &location)
-{
-    return location.position;
 }
 
 static inline const float &Component(const Vector3f &position, unsigned index)
