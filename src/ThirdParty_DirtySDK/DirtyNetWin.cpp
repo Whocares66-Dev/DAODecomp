@@ -76,7 +76,7 @@ struct SocketState
     int memGroup;
     int version;
     unsigned address;
-    int running;
+    HANDLE volatile recvThreadRun;
     volatile int thread;
     WSAEVENT event;
     NetCrit crit;
@@ -435,7 +435,7 @@ void __cdecl SocketRecvThread()
     WSAEVENT events[64];
     *life = 1;
     memset(events, 0, sizeof(events));
-    while ((volatile int &)state->running != 0)
+    while (state->recvThreadRun != 0)
     {
         NetCritEnter(0);
         SocketRec *sock = state->sockets;
@@ -516,13 +516,12 @@ unsigned SocketCreate(int priority)
     state->event = CreateEventA(0, 0, 0, 0);
     NetCritInit(&state->crit, "recv-event-crit");
     DWORD threadId;
-    state->running = 1;
-    HANDLE thread = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)SocketRecvThread, 0, 0, &threadId);
-    state->running = (int)thread;
-    if (thread)
+    // The receiver can start before CreateThread returns its handle.
+    state->recvThreadRun = HANDLE(1);
+    if ((state->recvThreadRun = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)SocketRecvThread, 0, 0, &threadId)) != 0)
     {
-        SetThreadPriority(*(volatile HANDLE *)&state->running, priority);
-        CloseHandle(*(HANDLE *)&state->running);
+        SetThreadPriority(state->recvThreadRun, priority);
+        CloseHandle(state->recvThreadRun);
     }
     return 0;
 }
@@ -1243,7 +1242,7 @@ int SocketDestroy(int flags)
     }
     NetIdleDel((NetIdleCallback)SocketIdle, state);
     NetIdleSync();
-    (volatile int &)state->running = 0;
+    state->recvThreadRun = 0;
     WSASetEvent(state->event);
     while (state->thread > 0)
     {
