@@ -53,6 +53,12 @@ Pathfinding::World::~World()
     }
 }
 
+static inline bool WalkStraight(Pathfinding::Pathfinder &pathfinder, const Math::Vector4f &from,
+                                const Math::Vector4f &to, int flagA, int flagB)
+{
+    return pathfinder.CanWalkStraight(from, to, static_cast<char>(flagA), static_cast<char>(flagB));
+}
+
 // From src/AI/0x00A46710_Pathfinding_World_CanWalkStraight.cpp
 // FUNCTION: 0x00A46710
 bool Pathfinding::World::CanWalkStraight(const PathEnd &start, const PathEnd &goal, int flagA, int flagB)
@@ -62,8 +68,7 @@ bool Pathfinding::World::CanWalkStraight(const PathEnd &start, const PathEnd &go
     if (grid != 0)
     {
         pathfinder.areaGrid = grid;
-        if (pathfinder.CanWalkStraight(start.position, goal.position, static_cast<char>(flagA),
-                                       static_cast<char>(flagB)))
+        if (WalkStraight(pathfinder, start.position, goal.position, flagA, flagB))
         {
             result = true;
         }
@@ -80,9 +85,14 @@ bool Pathfinding::World::CanWalkStraightInArea(int areaId, const Math::Vector4f 
     if (grid != 0)
     {
         pathfinder.areaGrid = grid;
-        return pathfinder.CanWalkStraight(from, to, static_cast<char>(flagA), static_cast<char>(flagB));
+        return WalkStraight(pathfinder, from, to, flagA, flagB);
     }
     return false;
+}
+
+static inline bool HasGridCells(const Pathfinding::Grid *grid)
+{
+    return grid != 0 && grid->columns > 0 && grid->rows > 0;
 }
 
 // From src/AI/0x00A467A0_Pathfinding_World_StepPath.cpp
@@ -98,7 +108,7 @@ int Pathfinding::World::StepPath(const PathEnd &start, const PathEnd &goal, unsi
     {
         pathfinder.areaGrid = entry;
         Grid *grid = entry->grid;
-        if (grid != 0 && 0 < grid->columns && 0 < grid->rows)
+        if (HasGridCells(grid))
         {
             result = pathfinder.Step(start.position, goal.position, pathPtr);
         }
@@ -114,13 +124,13 @@ float World::GetClearance(int *areaId)
     float result = 1.0f;
     if (areaGrids != 0)
     {
-        AreaGridEntry *grid = areaGrids->Find(*areaId);
-        if (grid != 0)
+        AreaGridEntry *entry = areaGrids->Find(*areaId);
+        if (entry != 0)
         {
-            Grid *g = grid->grid;
-            if (g != 0 && g->columns > 0 && g->rows > 0)
+            Grid *grid = entry->grid;
+            if (HasGridCells(grid))
             {
-                result = g->clearance;
+                result = grid->clearance;
             }
         }
     }
@@ -135,7 +145,7 @@ static __forceinline bool GetLocationCellData(Pathfinding::AreaGridEntry *entry,
     if (entry != 0)
     {
         Pathfinding::Grid *grid = entry->grid;
-        if (grid != 0 && grid->columns > 0 && grid->rows > 0)
+        if (HasGridCells(grid))
         {
             int row = grid->RowOfPoint(location.position);
             int column = grid->ColumnOfPoint(location.position);
@@ -166,6 +176,16 @@ bool Pathfinding::World::GetCellData(::Location *location, unsigned char *soundO
     return GetLocationCellData(areaGrids->Find(location->areaId), *location, soundOut, lightSubsetOut);
 }
 
+static inline float GridCellSize(const Pathfinding::Grid &grid)
+{
+    return grid.cellSize;
+}
+
+static inline float RoundStampSizeUp(double value)
+{
+    return static_cast<float>(ceil(value));
+}
+
 // From src/AI/0x00A468F0_Pathfinding_World_GetStampRecordSize.cpp
 // FUNCTION: 0x00A468F0
 int Pathfinding::World::GetStampRecordSize(int areaId, float radius)
@@ -174,14 +194,15 @@ int Pathfinding::World::GetStampRecordSize(int areaId, float radius)
     if (entry != 0)
     {
         Grid *grid = entry->grid;
-        if (grid != 0 && grid->columns > 0 && grid->rows > 0)
+        if (HasGridCells(grid))
         {
-            volatile float cellSize = grid->cellSize;
+            // Keep a single-precision copy of the cell size before dividing the diameter.
+            const float &cellSize = GridCellSize(*grid);
             const float diameter = (radius + radius) / cellSize;
-            const float roundedDiameter = static_cast<float>(ceil(static_cast<double>(diameter)));
+            const float roundedDiameter = RoundStampSizeUp(diameter);
             const int cells = static_cast<int>(roundedDiameter);
             const float bytes = cells * cells * 0.125f;
-            const float roundedBytes = static_cast<float>(ceil(static_cast<double>(bytes)));
+            const float roundedBytes = RoundStampSizeUp(bytes);
             return static_cast<int>(roundedBytes);
         }
     }
@@ -196,9 +217,9 @@ float Pathfinding::World::GetCellSize(int areaId)
     if (found != 0)
     {
         Pathfinding::Grid *grid = found->grid;
-        if (grid != 0 && grid->columns > 0 && grid->rows > 0)
+        if (HasGridCells(grid))
         {
-            return grid->cellSize;
+            return GridCellSize(*grid);
         }
     }
     return 0.5f;
@@ -221,8 +242,9 @@ void Pathfinding::World::StampCreature(bool lift, const PathEnd &stamp, float ra
     {
         return;
     }
-    const float cellSize = grid->cellSize;
-    const double paddedRadius = radiusPadding + static_cast<double>(radius);
+    const float cellSize = GridCellSize(*grid);
+    double paddedRadius = radius;
+    paddedRadius += radiusPadding;
     Math::Vector4f lo;
     Math::Vector4f hi;
     lo.x = position.x - paddedRadius;
@@ -404,7 +426,7 @@ bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position,
     {
         return false;
     }
-    const float cellSize = grid->cellSize;
+    const float cellSize = GridCellSize(*grid);
 
     Math::Vector4f lo;
     Math::Vector4f hi;
@@ -525,7 +547,7 @@ float World::GetCellHeight(int areaId, const Math::Vector4f &position)
     if (entry != 0)
     {
         Grid *grid = entry->grid;
-        if (grid != 0 && grid->columns > 0 && grid->rows > 0)
+        if (HasGridCells(grid))
         {
             int row = grid->RowOfPoint(position);
             int column = grid->ColumnOfPoint(position);
