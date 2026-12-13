@@ -12,24 +12,6 @@ namespace OC3Ent
 namespace Face
 {
 
-// The index of the named anim group: 0 the default group, 1..numGroups the
-// array, then the mounted list.
-__forceinline unsigned int FxActor::FindAnimGroupIndex(const FxName &name, unsigned int numGroups)
-{
-    FxAnimGroupNode *it = animGroupList.GetHead()->next;
-    FxAnimGroupNode *end = animGroupList.GetHead();
-    unsigned int i = 0;
-    for (; it != end; it = it->next, ++i)
-        if (it->group.name == name)
-            return numGroups + i + 1;
-    for (i = 0; i < numGroups; ++i)
-        if (animGroups[i].name == name)
-            return i + 1;
-    if (defaultGroup.name == name)
-        return 0;
-    return ~0u;
-}
-
 FxClass *g_fxActorClass;
 extern FxClass *g_fxNamedObjectClass;
 

@@ -194,16 +194,11 @@ using namespace OC3Ent::Face;
 
 static inline float FxSqr(float x)
 {
-    return (float)((double)x * (double)x);
-}
-
-static inline float FxSin(float x)
-{
-    return (float)sin((double)x);
+    return x * x;
 }
 
 // Flips from to the hemisphere of to, so the blend takes the shorter arc.
-static __forceinline void MakeClosest(FxQuat &from, const FxQuat &to)
+static inline void MakeClosest(FxQuat &from, const FxQuat &to)
 {
     float sx = from.x - to.x;
     float sy = from.y - to.y;
@@ -224,7 +219,7 @@ static __forceinline void MakeClosest(FxQuat &from, const FxQuat &to)
     }
 }
 
-static __forceinline FxQuat Slerp(const FxQuat &from, const FxQuat &to, float t)
+static inline FxQuat Slerp(const FxQuat &from, const FxQuat &to, float t)
 {
     FxQuat result;
     float cosOmega = from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w;
@@ -239,9 +234,9 @@ static __forceinline FxQuat Slerp(const FxQuat &from, const FxQuat &to, float t)
     else
     {
         float omega = acosf(cosOmega);
-        float invSin = 1.0f / FxSin(omega);
-        float s0 = FxSin((1.0f - t) * omega) * invSin;
-        float s1 = FxSin(t * omega) * invSin;
+        float invSin = 1.0f / sinf(omega);
+        float s0 = sinf((1.0f - t) * omega) * invSin;
+        float s1 = sinf(t * omega) * invSin;
         result.w = s1 * to.w + s0 * from.w;
         result.x = s1 * to.x + s0 * from.x;
         result.y = s1 * to.y + s0 * from.y;
@@ -250,9 +245,9 @@ static __forceinline FxQuat Slerp(const FxQuat &from, const FxQuat &to, float t)
     return result;
 }
 
-static __forceinline void BlendBonePoses(FxActor *actor, unsigned int weightCount,
-                                         const FxMasterBoneListEntry *masterBone, const FxMasterBonePose *poseData,
-                                         FxVec3 &pos, FxQuat &rot, FxQuat &refRot, FxVec3 &scale)
+static inline void BlendBonePoses(FxActor *actor, unsigned int weightCount, const FxMasterBoneListEntry *masterBone,
+                                  const FxMasterBonePose *poseData, FxVec3 &pos, FxQuat &rot, FxQuat &refRot,
+                                  FxVec3 &scale)
 {
     FxCompiledFaceGraphNode *nodes = actor->compiled.nodes.data;
     const FxMasterBonePose *weightData = masterBone->poses.data;
@@ -273,7 +268,7 @@ static __forceinline void BlendBonePoses(FxActor *actor, unsigned int weightCoun
     }
 }
 
-static __forceinline void EvaluateBone(FxActor *actor, unsigned int i, FxVec3 &pos, FxQuat &rot, FxVec3 &scale)
+static inline void EvaluateBone(FxActor *actor, unsigned int i, FxVec3 &pos, FxQuat &rot, FxVec3 &scale)
 {
     const FxMasterBoneListEntry *masterBone = &actor->bones.bones[i];
     pos = masterBone->bone.position;
@@ -417,9 +412,9 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                 __declspec(align(16)) Quaternion rotation;
                 ToEngineRotation(rotation, rot);
 
-                Math::Vector4f position((float)((pos.x - reference.position.x) / 100.0),
-                                        (float)((pos.z - reference.position.z) / 100.0),
-                                        (float)((pos.y - reference.position.y) / 100.0));
+                Math::Vector4f position((pos.x - reference.position.x) / 100.0f,
+                                        (pos.z - reference.position.z) / 100.0f,
+                                        (pos.y - reference.position.y) / 100.0f);
                 Math::Vector4f scaling;
                 ToEngineScale(scaling, scale);
 
@@ -550,46 +545,11 @@ static __forceinline FxAnimGroup *GetGroup(FxActor *actor, unsigned index)
 
 static __forceinline FxAnim *FindAnim(FxActor *actor, const FxName &animation, const FxName &group)
 {
-    const unsigned arrayCount = actor->animGroups.count;
-    unsigned count = arrayCount;
-    FxAnimGroupNode *node = actor->animGroupList.GetHead()->next;
-    FxAnimGroupNode *end = actor->animGroupList.GetHead();
-    unsigned index = 0;
-    if (node != end)
-    {
-        do
-        {
-            if (node->group.name == group)
-            {
-                count = index + arrayCount + 1;
-                goto found;
-            }
-            node = node->next;
-            ++index;
-        } while (node != end);
-    }
-    for (index = 0; index < count; ++index)
-    {
-        FxAnimGroup &candidate = actor->animGroups.data[index];
-        if (candidate.name == group)
-        {
-            count = index + 1;
-            goto found;
-        }
-    }
-    if (actor->defaultGroup.name == group)
-    {
-        count = 0;
-        goto found;
-    }
-    return 0;
-
-found:
-    index = count;
+    unsigned index = actor->FindAnimGroupIndex(group, actor->animGroups.count);
     if (index == ~0u)
         return 0;
     FxAnimGroup *g = GetGroup(actor, index);
-    count = g->anims.count;
+    const unsigned count = g->anims.count;
     for (index = 0; index < count; ++index)
     {
         FxAnim &candidate = g->anims.data[index];
