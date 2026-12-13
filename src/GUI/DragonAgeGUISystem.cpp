@@ -1317,16 +1317,7 @@ GUI::InvokeCallbackMessage::InvokeCallbackMessage(const InvokeCallbackMessage &o
 {
 }
 
-namespace GUI
-{
-class __declspec(novtable) InvokeCallbackMessage;
-
-} // namespace GUI
-// From src/GUI/0x006082A0_GUI_InvokeCallbackMessage_InvokeCallbackMessage.cpp
-// FUNCTION: 0x006082A0
-GUI::InvokeCallbackMessage::~InvokeCallbackMessage()
-{
-}
+// FUNCTION: 0x006082A0 GUI::InvokeCallbackMessage::~InvokeCallbackMessage
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GUI::InvokeCallbackMessage::vf28(int)
