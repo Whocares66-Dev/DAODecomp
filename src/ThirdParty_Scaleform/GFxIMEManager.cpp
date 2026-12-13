@@ -132,7 +132,6 @@ void GFxIMEManager::OnMouseDown(GFxMovieView *pmovie, int buttonsState, GFxASCha
 
 // FUNCTION: 0x009AE9F0 GFxMovieRoot::GetFocusedCharacter
 
-#pragma inline_depth(0)
 // FUNCTION: 0x009AEA70
 bool GFxIMEManager::IsTextFieldFocused(GFxASCharacter *ptextfield) const
 {
@@ -147,7 +146,6 @@ bool GFxIMEManager::IsTextFieldFocused(GFxASCharacter *ptextfield) const
 
 namespace
 {
-#pragma inline_depth()
 // Loads the IME status window movie and reports its state to the movie.
 class StatusWindowLoader : public GASMovieClipLoader
 {
