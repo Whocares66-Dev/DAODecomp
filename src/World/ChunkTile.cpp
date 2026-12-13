@@ -177,10 +177,10 @@ void EC::CExteriorChunk::AddDetailRef(int detail)
 // FUNCTION: 0x005CBC90
 float Math::SineEase::operator()(const float &from, const float &to, float t)
 {
-    float x = static_cast<float>(t * 3.1415927410125732 - 1.5707963705062866);
-    float s = sin(x);
-    float h = static_cast<float>((s + 1.0) * 0.5);
-    return (to - from) * h + from;
+    const float pi = 3.1415927f;
+    const float angle = t * pi - pi * 0.5f;
+    const float weight = (sin(angle) + 1.0f) * 0.5f;
+    return (to - from) * weight + from;
 }
 
 // FUNCTION: 0x005CBCF0
@@ -197,24 +197,29 @@ void ChunkTile::SetBounds(const Math::Vector4f *sphere, float radius)
     _mm_store_ps(&boundsSphere.x, sphere->v);
     boundsRadius = radius;
     radiusSq = radius * radius;
-    double mid = radius / 0.7770000100135803;
-    if (mid < 80.0)
+
+    const double switchRatio = 0.777f;
+    double switchDistance = radius / switchRatio;
+    if (switchDistance < 80.0f)
     {
-        mid = 80.0;
+        switchDistance = 80.0f;
     }
-    detailSwitchDistance = static_cast<float>(mid);
-    float t = static_cast<float>(radius / 0.5770000219345093);
-    float v = (t > 15.0) ? 15.0f : t;
-    blockingDetailDistanceSq = v * v;
-    double w = radius * 0.10000000149011612;
-    if (10.0 < w)
+    detailSwitchDistance = static_cast<float>(switchDistance);
+
+    const float blockingDistance = radius / 0.577f;
+    blockingDetailDistanceSq = Sq(blockingDistance > 15.0f ? 15.0f : blockingDistance);
+
+    const double hysteresisRatio = 0.1f;
+    double hysteresis = radius * hysteresisRatio;
+    if (10.0f < hysteresis)
     {
-        w = 10.0;
+        hysteresis = 10.0f;
     }
-    detailSwitchHysteresis = static_cast<float>(w);
-    double farDist = radius / 0.05240999907255173;
-    double farD = (farDist < 160.0) ? 160.0 : farDist;
-    unk2B4 = static_cast<float>(farD);
+    detailSwitchHysteresis = static_cast<float>(hysteresis);
+
+    const double farRatio = 0.05241f;
+    const double farDistance = radius / farRatio;
+    unk2B4 = static_cast<float>(farDistance < 160.0f ? 160.0f : farDistance);
 }
 
 } // namespace EC
@@ -497,77 +502,53 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
     {
         return;
     }
-    ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes =
-        static_cast<GraphicsStructures::Object *>(model)->GetRenderableNodes();
-    float bias;
-    if (depthBias)
-        bias = -9.999999747378752e-06f;
-    else
-        bias = 0.0f;
-    float difference = static_cast<float>(opacity - 1.0);
-    float distance = fabsf(difference);
+    ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes =
+        *static_cast<GraphicsStructures::Object *>(model)->GetRenderableNodes();
+    const float bias = depthBias ? -0.00001f : 0.0f;
+    const float distance = fabsf(opacity - 1.0f);
     if (!(distance < 0.001f))
     {
-        unsigned index = 0;
-        if (nodes->size() > 0)
+        for (unsigned index = 0; index < nodes.size(); index = static_cast<volatile unsigned &>(index) + 1)
         {
-            do
+            Graphics::IRenderableNode *node = nodes[index];
+            if (node->GetMaterialInstance() != 0 && node->GetKind() == 1)
             {
-                Graphics::IRenderableNode *node = (*nodes)[index];
-                Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
-                if (mi != 0 && node->GetKind() == 1)
+                Graphics::MaterialStateOverride &state = node->GetMaterialInstance()->stateOverride;
+                if (!state.SetMaterialOpacity(5, opacity))
                 {
-                    mi = node->GetMaterialInstance();
-                    Graphics::MaterialStateOverride *mso = &mi->stateOverride;
-                    if (!mso->SetMaterialOpacity(5, opacity))
+                    if (!state.IsIdle())
                     {
-                        if (!mso->IsIdle())
-                        {
-                            goto next;
-                        }
-                        mso->Reset(5);
-                        mso->AddState(0xb, 1);
-                        int biasBits;
-                        memcpy(&biasBits, &bias, sizeof(biasBits));
-                        mso->AddState(0x2e, biasBits);
-                        mso->AddState(5, 0xc);
-                        mso->AddState(6, 0xd);
-                        mso->AddState(0, 1);
-                        mso->AddState(3, 0);
-                        mso->SetMaterialOpacity(5, opacity);
+                        continue;
                     }
-                    node->SetRenderFlag(0x20, true);
+                    state.Reset(5);
+                    state.AddState(0xb, 1);
+                    int biasBits;
+                    memcpy(&biasBits, &bias, sizeof(biasBits));
+                    state.AddState(0x2e, biasBits);
+                    state.AddState(5, 0xc);
+                    state.AddState(6, 0xd);
+                    state.AddState(0, 1);
+                    state.AddState(3, 0);
+                    state.SetMaterialOpacity(5, opacity);
                 }
-            next:
-                index = static_cast<volatile unsigned &>(index) + 1;
-                if (index >= nodes->size())
-                {
-                    return;
-                }
-            } while (true);
+                node->SetRenderFlag(0x20, true);
+            }
         }
     }
     else
     {
-        unsigned int i = 0;
-        if (nodes->size() > 0)
+        for (unsigned index = 0; index < nodes.size(); ++index)
         {
-            do
+            Graphics::IRenderableNode *node = nodes[index];
+            if (node->GetMaterialInstance() != 0 && node->GetKind() == 1)
             {
-                Graphics::IRenderableNode *node = (*nodes)[i];
-                Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
-                if (mi != 0 && node->GetKind() == 1)
+                Graphics::MaterialStateOverride &state = node->GetMaterialInstance()->stateOverride;
+                if (state.mode == 5)
                 {
-                    mi = node->GetMaterialInstance();
-                    Graphics::MaterialStateOverride *mso = &mi->stateOverride;
-                    if (mso->mode == 5)
-                    {
-                        mso->End();
-                    }
-                    node->SetRenderFlag(0x20, false);
+                    state.End();
                 }
-                i = i + 1;
-            } while (i < nodes->size());
+                node->SetRenderFlag(0x20, false);
+            }
         }
     }
 }
@@ -593,13 +574,13 @@ void ChunkTile::PlaceModel(Graphics::IBaseObject *model, ChunkManager *layout, b
         SetModelOpacity(model, 0.0f, false);
         if (model->GetFlags() & 0x400)
         {
-            float d = layout->fb0;
-            float b = static_cast<float>(d + 70.0);
-            double a = d * 1.100000023841858;
-            detailSwitchDistance = static_cast<float>(a < b ? b : a);
-            float rounded;
-            static_cast<volatile float &>(rounded) = d;
-            blockingDetailDistanceSq = rounded * rounded;
+            const float farDistance = layout->fb0;
+            const float minimum = farDistance + 70.0f;
+            // VC8 compares at x87 precision and squares a single-precision distance.
+            const double distance = farDistance;
+            const double scaled = distance * 1.1f;
+            detailSwitchDistance = static_cast<float>(scaled < minimum ? minimum : scaled);
+            blockingDetailDistanceSq = Sq(static_cast<float>(distance));
         }
     }
     else
@@ -739,21 +720,15 @@ void ChunkTile::ChooseDetail(const Math::Vector4f *pos, ChunkManager *layout)
     V4 dv;
     __m128 bs = boundsSphere.m;
     dv.m = _mm_sub_ps(pos->v, bs);
-    ChunkManager *mgrLayout = layout;
-    bool flag;
     float dist = LenSq(dv);
-    unsigned int detailIndex = 1;
+    int detailIndex = 1;
     distSq = dist;
-    flag = true;
-    if (!(radiusSq > dist))
-    {
-        flag = false;
-    }
+    bool block = radiusSq > dist;
     switch (currentDetail)
     {
     case -1:
         detailIndex = !(dist < detailSwitchDistance * detailSwitchDistance);
-        flag = true;
+        block = true;
         break;
     case 0: {
         if (!(Sq(detailSwitchHysteresis + detailSwitchDistance) < dist))
@@ -768,15 +743,15 @@ void ChunkTile::ChooseDetail(const Math::Vector4f *pos, ChunkManager *layout)
             detailIndex = 0;
             if (dist < blockingDetailDistanceSq)
             {
-                flag = true;
+                block = true;
             }
         }
         break;
     }
     }
-    if (mgrLayout->f580 != 0 && detailIndex == 1)
+    if (layout->f580 != 0 && detailIndex == 1)
     {
-        const Math::Vector4f &t = mgrLayout->lodPosition;
+        const Math::Vector4f &t = layout->lodPosition;
         V4 a;
         a.x = t.x;
         a.y = t.y;
@@ -788,11 +763,11 @@ void ChunkTile::ChooseDetail(const Math::Vector4f *pos, ChunkManager *layout)
             detailIndex = 0;
         }
     }
-    if (mgrLayout->f581 != 0)
+    if (layout->f581 != 0)
     {
-        flag = false;
+        block = false;
     }
-    SetDetail(static_cast<int>(detailIndex), layout, flag);
+    SetDetail(detailIndex, layout, block);
 }
 
 // FUNCTION: 0x005CD180
@@ -937,10 +912,10 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             Math::Vector4f center;
             layoutBoundsCenter.simd = Vector3::DivideScalar(&center, &tmp, 2.0f)->v;
         }
-        unsigned char def = 1;
-        Gff4::Field *fld0 = FindField(*reader, Gff4::FieldId::EnvRoomDynShadowEnabled);
-        unsigned char flag = reader->ReadByte(fld0, &def);
-        dynShadowEnabled = static_cast<signed char>(flag) > 0;
+        unsigned char defaultEnabled = 1;
+        Gff4::Field *shadowField = FindField(*reader, Gff4::FieldId::EnvRoomDynShadowEnabled);
+        const signed char enabled = reader->ReadByte(shadowField, &defaultEnabled);
+        dynShadowEnabled = enabled > 0;
         Gff4::Field *f = FindField(*reader, Gff4::FieldId::DynamicShadowVectorGame);
         if (f != 0)
         {
