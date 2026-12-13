@@ -142,51 +142,55 @@ bool GuiMovie::Invoke(const char *methodName, GFxValue *result, const GFxValue *
     return movieView->Invoke(methodName, result, args, numArgs);
 }
 
+static inline GFxMouseEvent MakeMouseEvent(GFxEvent::EventType type, UInt button, int x, int y)
+{
+    return GFxMouseEvent(type, button, static_cast<Float>(x), static_cast<Float>(y));
+}
+
 // FUNCTION: 0x00518860
 void GuiMovie::SendMouseMove(Input::AxisPoint *pos, bool usePosition)
 {
     if (usePosition && state != 1 && pos->x != -1 && pos->y != -1)
     {
-        int x = pos->x;
-        int y = pos->y;
-        GFxMouseEvent event(GFxEvent::MouseMove, 0, static_cast<Float>(x), static_cast<Float>(y));
+        const GFxMouseEvent event = MakeMouseEvent(GFxEvent::MouseMove, 0, pos->x, pos->y);
         GetMovieView()->HandleEvent(event);
         return;
     }
     const float offscreen = -999.0f;
-    GFxMouseEvent event(GFxEvent::MouseMove, 0, offscreen, offscreen);
+    const GFxMouseEvent event(GFxEvent::MouseMove, 0, offscreen, offscreen);
     GetMovieView()->HandleEvent(event);
 }
+
+static const int kDoubleClickOffset = 4;
 
 // FUNCTION: 0x00518970
 void GuiMovie::MouseDown(int button, Input::AxisPoint *pos, bool doubleClick)
 {
-    unsigned int index = doubleClick ? button + 4 : button;
-    int y = pos->y;
-    int x = pos->x;
-    GFxMouseEvent event(GFxEvent::MouseDown, index, static_cast<Float>(x), static_cast<Float>(y));
+    const unsigned int index = doubleClick ? button + kDoubleClickOffset : button;
+    const GFxMouseEvent event = MakeMouseEvent(GFxEvent::MouseDown, index, pos->x, pos->y);
     GetMovieView()->HandleEvent(event);
-    flags34 |= 1u << (doubleClick ? button + 4 : button);
+    flags34 |= 1u << (doubleClick ? button + kDoubleClickOffset : button);
 }
 
 // FUNCTION: 0x00518A50
 void GuiMovie::MouseUp(int button, Input::AxisPoint *pos)
 {
-    unsigned int bit = 1u << button;
-    unsigned int doubleBit = 1u << (button + 4);
+    const unsigned int bit = 1u << button;
+    const unsigned int doubleBit = 1u << (button + kDoubleClickOffset);
     if (flags34 & doubleBit)
     {
-        int y = pos->y;
-        int x = pos->x;
-        GFxMouseEvent event(GFxEvent::MouseUp, button + 4, static_cast<Float>(x), static_cast<Float>(y));
+        const GFxMouseEvent event = MakeMouseEvent(GFxEvent::MouseUp, button + kDoubleClickOffset, pos->x, pos->y);
         GetMovieView()->HandleEvent(event);
         flags34 &= (doubleBit == 0);
     }
-    int y = pos->y;
-    int x = pos->x;
-    GFxMouseEvent event(GFxEvent::MouseUp, button, static_cast<Float>(x), static_cast<Float>(y));
+    const GFxMouseEvent event = MakeMouseEvent(GFxEvent::MouseUp, button, pos->x, pos->y);
     GetMovieView()->HandleEvent(event);
     flags34 &= (bit == 0);
+}
+
+static inline unsigned int MouseButtonMask(int button)
+{
+    return (1u << button) | (1u << (button + kDoubleClickOffset));
 }
 
 // FUNCTION: 0x00518BD0
@@ -194,35 +198,35 @@ void GuiMovie::SyncButtons(bool left, bool middle, bool right, Input::AxisPoint 
 {
     if (left)
     {
-        if ((flags34 & 0x11) == 0)
+        if ((flags34 & MouseButtonMask(0)) == 0)
         {
             MouseDown(0, pos, false);
         }
     }
-    else if ((flags34 & 0x11) != 0)
+    else if ((flags34 & MouseButtonMask(0)) != 0)
     {
         MouseUp(0, pos);
     }
     if (middle)
     {
-        if ((flags34 & 0x44) == 0)
+        if ((flags34 & MouseButtonMask(2)) == 0)
         {
             MouseDown(2, pos, false);
         }
     }
-    else if ((flags34 & 0x44) != 0)
+    else if ((flags34 & MouseButtonMask(2)) != 0)
     {
         MouseUp(2, pos);
     }
     if (right)
     {
-        if ((flags34 & 0x22) == 0)
+        if ((flags34 & MouseButtonMask(1)) == 0)
         {
             MouseDown(1, pos, false);
             return;
         }
     }
-    else if ((flags34 & 0x22) != 0)
+    else if ((flags34 & MouseButtonMask(1)) != 0)
     {
         MouseUp(1, pos);
     }
