@@ -141,8 +141,6 @@ static inline C2DASource *FindAbilityTable(GdaStore *s)
     return s->FindTable(1);
 }
 
-extern AppearanceCache g_appearanceCache;
-
 typedef std::list<CooldownEntry *>::iterator EntryIterator;
 
 typedef ECBase::ECList<CooldownEntry *>::Cursor ListCursor;
@@ -476,9 +474,7 @@ unsigned int CCCreatureStats::GetAutoLevelUp()
 // FUNCTION: 0x0071A210
 unsigned int CAppearance::GetRestrictionGroup()
 {
-    AppearanceCache::AppearanceEntry *entry =
-        static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(appearanceType));
-    return entry->restrictionGroup;
+    return g_appearanceCache.GetAppearance(appearanceType)->restrictionGroup;
 }
 
 // FUNCTION: 0x0071A230

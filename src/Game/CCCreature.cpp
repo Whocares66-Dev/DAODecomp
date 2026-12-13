@@ -235,8 +235,6 @@ extern const float DAT_00B58750;
 
 CRules *g_rules;
 
-extern AppearanceCache g_appearanceCache;
-
 extern CTlkTable *g_tlkTable;
 
 extern const bool DAT_00AF1111; // true (1): female gender argument for CTlkTable::SetGender
@@ -3772,8 +3770,7 @@ bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance *appearance, ECBa
 
 static inline AppearanceCache::AppearanceEntry *AppearanceRow(CAppearance *appearance)
 {
-    unsigned int type = appearance->appearanceType;
-    return static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(type));
+    return g_appearanceCache.GetAppearance(appearance->appearanceType);
 }
 
 // FUNCTION: 0x006A51C0

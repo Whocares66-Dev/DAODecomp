@@ -43,4 +43,9 @@ class AppearanceCache : public TwoDimArrayCache
         TerrainTilt terrainTilt; // +0xA8
     };
     virtual AppearanceEntry *CreateEntry();
+    AppearanceEntry *GetAppearance(int appearanceType)
+    {
+        return static_cast<AppearanceEntry *>(GetEntry(appearanceType));
+    }
 };
+extern AppearanceCache g_appearanceCache;

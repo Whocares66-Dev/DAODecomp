@@ -65,7 +65,6 @@ extern template void ChunkPool<SubAction>::Release(SubAction **);
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
 extern CRules *g_rules;
-extern AppearanceCache g_appearanceCache;
 extern const float DAT_00B21168;
 extern const float DAT_00B596AC;
 
@@ -1025,9 +1024,7 @@ int CSSubActionHandler::Talk(SubAction *subAction, CCObject *owner)
 
 static inline int BlockingPriority(CCCreature *creature)
 {
-    const unsigned appearanceType = creature->appearance->appearanceType;
-    return static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(appearanceType))
-        ->blockingPriority;
+    return g_appearanceCache.GetAppearance(creature->appearance->appearanceType)->blockingPriority;
 }
 
 static __forceinline int ResolveBlockers(CCCreature *creature, CreatureList *blockers, Math::Vector4f &goal,
