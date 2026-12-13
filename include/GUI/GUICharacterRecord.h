@@ -2,6 +2,8 @@
 #include "NoWinClassMacros.h"
 #include "SmartData/Attribute.h"
 #include "GUI/GUIScene.h"
+#include "Game/ScriptConstants.h"
+#include "IGUISystem.h"
 namespace GUI
 {
 class GUIPaperdoll;
@@ -9,6 +11,11 @@ class GUIPaperdoll;
 class GUICharacterRecord : public GUI::GUIScene
 {
   public:
+    static GUICharacterRecord *FromSystem(IGUISystem &gui)
+    {
+        return static_cast<GUICharacterRecord *>(gui.Scene(ScriptConst::GUI_CHARACTER_RECORD));
+    }
+
     DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x0073C110
     {

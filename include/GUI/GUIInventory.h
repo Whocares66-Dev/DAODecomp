@@ -7,6 +7,8 @@
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/TokenStringNotifier.h"
 #include "GUI/GUIScene.h"
+#include "Game/ScriptConstants.h"
+#include "IGUISystem.h"
 #include <stddef.h>
 #include "FilteredGroupedItemView.h"
 
@@ -26,6 +28,11 @@ class GUIPaperdoll;
 class GUIInventory : public GUI::GUIScene
 {
   public:
+    static GUIInventory *FromSystem(IGUISystem &gui)
+    {
+        return static_cast<GUIInventory *>(gui.Scene(ScriptConst::GUI_INVENTORY));
+    }
+
     DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x00731250
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x00732970

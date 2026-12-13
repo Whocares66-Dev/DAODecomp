@@ -2802,7 +2802,7 @@ Messages::Message *GUI::InvokeCallbackMessage::Clone()
 // FUNCTION: 0x0060C530
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowInventoryGUIMessage &message)
 {
-    GUIInventory *scene = static_cast<GUIInventory *>(Scene(ScriptConst::GUI_INVENTORY));
+    GUIInventory *scene = GUIInventory::FromSystem(*this);
     if (scene != 0)
     {
         if (message.showContainer)

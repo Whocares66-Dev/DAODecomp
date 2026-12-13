@@ -10552,8 +10552,7 @@ int CVirtualMachineCommands::PLAYSOUNDSET(int, int argc)
     CCCreature *creature = g_clientExoApp->GetCreatureById(objId);
     if (creature != 0)
     {
-        GUI::GUIInventory *h =
-            static_cast<GUI::GUIInventory *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_INVENTORY));
+        GUI::GUIInventory *h = GUI::GUIInventory::FromSystem(*g_clientExoApp->guiSystem);
         if (h != 0 && h->shown != 0)
         {
             GUI::GUIPaperdoll *in = h->paperdoll;
@@ -11095,8 +11094,7 @@ int CVirtualMachineCommands::SETGAMECOMPLETIONPERCENTAGE(int, int)
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
-        GUI::GUICharacterRecord *rec =
-            static_cast<GUI::GUICharacterRecord *>(gui->Scene(ScriptConst::GUI_CHARACTER_RECORD));
+        GUI::GUICharacterRecord *rec = GUI::GUICharacterRecord::FromSystem(*gui);
         if (rec != 0)
             rec->ForScript_SetGameCompletionPercentage(v);
     }
@@ -13796,8 +13794,7 @@ int CVirtualMachineCommands::SHOWSTARTMENU(int, int argc)
             IGUISystem *gs = g_clientExoApp->guiSystem;
             if (gs != 0)
             {
-                GUI::GUICharacterRecord *o =
-                    static_cast<GUI::GUICharacterRecord *>(gs->Scene(ScriptConst::GUI_CHARACTER_RECORD));
+                GUI::GUICharacterRecord *o = GUI::GUICharacterRecord::FromSystem(*gs);
                 if (o != 0)
                 {
                     double f = o->attr.Get();

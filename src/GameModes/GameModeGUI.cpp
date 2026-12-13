@@ -150,7 +150,7 @@ void GameModeGUI::Update(float dt)
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
-        GUI::GUIInventory *inventory = static_cast<GUI::GUIInventory *>(gui->Scene(ScriptConst::GUI_INVENTORY));
+        GUI::GUIInventory *inventory = GUI::GUIInventory::FromSystem(*gui);
         if (inventory != 0 && inventory->shown)
         {
             inventory->UpdatePaperdoll(dt);
@@ -160,8 +160,7 @@ void GameModeGUI::Update(float dt)
         {
             characterGeneration->UpdatePaperdoll(dt);
         }
-        GUI::GUICharacterRecord *characterRecord =
-            static_cast<GUI::GUICharacterRecord *>(gui->Scene(ScriptConst::GUI_CHARACTER_RECORD));
+        GUI::GUICharacterRecord *characterRecord = GUI::GUICharacterRecord::FromSystem(*gui);
         if (characterRecord != 0 && characterRecord->shown)
         {
             characterRecord->UpdatePaperdoll(dt);
