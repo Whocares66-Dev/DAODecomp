@@ -18,12 +18,8 @@ Pathfinding::Grid::Grid()
     Math::Vector4f tmp;
     *(volatile float *)&tmp.w = 0.0f;
     float zero = tmp.w;
-    origin.x = zero;
-    origin.y = zero;
-    origin.z = zero;
-    this->normal.x = zero;
-    this->normal.y = zero;
-    this->normal.z = zero;
+    SetXYZ(origin, zero, zero, zero);
+    SetXYZ(normal, zero, zero, zero);
     volatile int *__restrict pc = &columns;
     *pc = 0;
     this->cellSize = s_defaultCellSize;
