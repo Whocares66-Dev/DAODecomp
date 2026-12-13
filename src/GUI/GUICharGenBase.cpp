@@ -41,23 +41,8 @@
 
 namespace GUI
 {
-// The inherited declaration returns int, but this override leaves EAX
-// unspecified.
-#pragma warning(push)
-#pragma warning(disable : 4716)
-
-} // namespace GUI
-
-namespace GUI
-{
 void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
 
-}
-
-static __forceinline void SendTelemetry()
-{
-    ECBase::ECString zero("0");
-    GetEclipseGame()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, zero, 0);
 }
 
 Messages::ClassInfo GUI::GUICharGenBase::s_classInfo = {-1, 0};
@@ -525,26 +510,27 @@ bool GUI::GUICharGenBase::HandleMessage(const CharGenEndMessage &message)
     {
         if (message.isLevelUp == 0)
         {
-            GameModeController *h = g_clientExoApp->gameModeController;
-            GameMode *d = h->modes[9];
-            GameModeLoadingData *g = new GameModeLoadingData(7, &static_cast<GameModeLoading *>(d)->arrivalPoint);
-            g_clientExoApp->SetGameMode(9, 1, g);
+            GameModeController *controller = g_clientExoApp->gameModeController;
+            GameModeLoading *loading = static_cast<GameModeLoading *>(controller->modes[9]);
+            GameModeLoadingData *data = new GameModeLoadingData(7, &loading->arrivalPoint);
+            g_clientExoApp->SetGameMode(9, 1, data);
         }
         else
         {
             if (message.creatureId == g_clientExoApp->GetParty()->GetHero() && message.confirmed == 1)
             {
-                SendTelemetry();
+                ECBase::ECString zero("0");
+                GetEclipseGame()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, zero, 0);
             }
         }
-        ObjectId attr = mod->CGameObject_data.Get();
+        ObjectId moduleId = mod->CGameObject_data.Get();
         CScriptEvent *ev = new CScriptEvent();
-        ev->creator = attr;
+        ev->creator = moduleId;
         ev->SetObject(0, message.creatureId);
         ev->type = 0x3b;
         ev->SetInteger(0, message.isLevelUp);
         ev->SetInteger(1, message.confirmed);
-        g_clientExoApp->aiMaster->DeliverNow(attr, attr, 10, ev);
+        g_clientExoApp->aiMaster->DeliverNow(moduleId, moduleId, 10, ev);
         if (g_clientExoApp != 0 && g_clientExoApp->saveGame != 0)
         {
             if (g_clientExoApp->GetParty() != 0)
@@ -559,13 +545,13 @@ bool GUI::GUICharGenBase::HandleMessage(const CharGenEndMessage &message)
                         if (message.isLevelUp != 0)
                         {
                             g_clientExoApp->saveGame->RecordStorySoFarLevelUp();
-                            goto L12;
+                            goto updateAI;
                         }
                     }
                     else
                     {
                         if (message.isLevelUp != 0)
-                            goto end;
+                            goto clearCreature;
                     }
                     g_clientExoApp->saveGame->RecordStorySoFarLevelUp();
                     IGUISystem *gs = g_clientExoApp->guiSystem;
@@ -581,19 +567,17 @@ bool GUI::GUICharGenBase::HandleMessage(const CharGenEndMessage &message)
                 }
             }
         }
-    L12:
+    updateAI:
         if (message.isLevelUp == 0)
             g_clientExoApp->aiMaster->Update(0);
     }
-end:
+clearCreature:
     ClearTokenObject(L"CharGenCreature");
     return true;
 }
 
 namespace GUI
 {
-#pragma warning(pop)
-
 // FUNCTION: 0x007FCD90
 bool GUICharGenBase::HandleMessage(const CharGenAssignAttributeMessage &message)
 {
@@ -665,8 +649,7 @@ void GUI::GUICharGenBase::RegisterMessageHandlers()
         return;
     }
     s_registered = 1;
-    MessageRegistry::Get()
-        ->RegisterHandler<GUI::GUICharGenBase, ResetMessage, &GUI::GUICharGenBase::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUICharGenBase, ResetMessage, &GUI::GUICharGenBase::HandleMessage>();
     MessageRegistry::Get()
         ->RegisterHandler<GUI::GUICharGenBase, CharGenEndMessage, &GUI::GUICharGenBase::HandleMessage>();
     MessageRegistry::Get()
