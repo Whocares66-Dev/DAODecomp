@@ -691,10 +691,15 @@ Math::Vector4f *CameraRig::GetOrbitPlace(Math::Vector4f *out)
     return out;
 }
 
+static inline float LengthSquaredXYZ(const Math::Vector4f &v)
+{
+    return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
 static inline float PullInLength(__m128 v, Math::Vector4f &t)
 {
     t.v = v;
-    return sqrtf(t.x * t.x + t.y * t.y + t.z * t.z);
+    return sqrtf(LengthSquaredXYZ(t));
 }
 
 static inline void ScaleYZ(Math::Vector4f &dst, const Math::Vector4f &src, float s)
@@ -712,8 +717,7 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
     Math::Vector4f offset;
     Math::Vector4f direction;
     Math::Vector4f centre;
-    delta.v = _mm_sub_ps(hitPosition->v, rawPosition.v);
-    float wantedDistance = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+    float wantedDistance = PullInLength(_mm_sub_ps(hitPosition->v, rawPosition.v), delta);
 
     GetOrbitCentre(&centre);
     offset.v = _mm_sub_ps(centre.v, rawPosition.v);
@@ -725,13 +729,12 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
     delta.x = direction.x * wantedDistance;
     ScaleYZ(delta, direction, wantedDistance);
     delta.v = _mm_sub_ps(_mm_add_ps(delta.v, rawPosition.v), finalPosition.v);
-    float distanceSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+    float distanceSquared = LengthSquaredXYZ(delta);
     if (distanceSquared > Math::EPSILON)
     {
         Vector3::Normalized(&offset, &delta);
         orientation.GetYAxis(&delta);
-        volatile float dot =
-            (volatile float &)delta.y * offset.y + offset.x * delta.x + (volatile float &)delta.z * offset.z;
+        const float dot = offset.x * delta.x + offset.y * delta.y + offset.z * delta.z;
         if (dot < 0.0f)
         {
             return;
