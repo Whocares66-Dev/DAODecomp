@@ -126,7 +126,7 @@ float LodManager::BandDistance(CCObject *obj, bool flag)
     if (flag ||
         (areaId != ~0u && (player = g_clientExoApp->player) != 0 && player->GetControlledCreatureAreaId() == areaId))
     {
-        AnimBase *anim = static_cast<SEffectsHolder *>(obj)->GetAnimation();
+        AnimBase *anim = obj->GetAnimation();
         if (anim != 0)
         {
             Math::Vector4f position;
@@ -243,10 +243,10 @@ void LodBand::RemoveObject(unsigned int id, unsigned char notify)
         CCObject *obj = g_clientExoApp->GetObjectById(id);
         if (obj != 0)
         {
-            AnimBase *t2 = static_cast<SEffectsHolder *>(obj)->GetAnimation();
-            if (t2 != 0)
+            AnimBase *animation = obj->GetAnimation();
+            if (animation != 0)
             {
-                t2->ReleaseModelLod(lodLevel);
+                animation->ReleaseModelLod(lodLevel);
             }
         }
     }
@@ -298,7 +298,7 @@ void LodManager::PutInBand(DistanceEntry *entry, int band, CCObject *obj)
     obj->UpdateModelLoads();
     if (!updatePending)
     {
-        AnimBase *a = static_cast<SEffectsHolder *>(obj)->GetAnimation();
+        AnimBase *a = obj->GetAnimation();
         if (a != 0 && a->HasAnyLodSlot())
         {
             updatePending = true;
@@ -411,21 +411,16 @@ void LodManager::BandOfDistance(DistanceEntry *entry)
         int band = 3;
         for (int i = 0; i < 3; ++i)
         {
-            if (!(entry->second < bands[i].f0))
-            {
-                if (entry->second < bands[i].f4)
-                {
-                    band = static_cast<SEffectsHolder *>(obj)->GetModelLodLevel();
-                    if (band != i && band != i + 1)
-                    {
-                        band = i;
-                    }
-                    break;
-                }
-            }
-            else
+            if (entry->second < bands[i].f0)
             {
                 band = i;
+                break;
+            }
+            if (entry->second < bands[i].f4)
+            {
+                band = obj->GetModelLodLevel();
+                if (band != i && band != i + 1)
+                    band = i;
                 break;
             }
         }
@@ -437,34 +432,30 @@ void LodManager::BandOfDistance(DistanceEntry *entry)
 bool LodManager::AcquireObject(unsigned int level, unsigned int id)
 {
     bool result = false;
-    unsigned int id_00 = id;
-    if (level <= 2 && id_00 != 0xffffffff)
+    if (level <= 2 && id != ~0u)
     {
+        LodBand *band = &bands[level];
+        CCObject *obj = g_clientExoApp->GetObjectById(id);
+        if (obj != 0 && obj->lodClass < 2)
         {
-            LodBand *band = &bands[level];
-            CCObject *obj = g_clientExoApp->GetObjectById(id_00);
-            if (obj != 0 && obj->lodClass < 2)
+            LodEntry *e = &band->entries.FindValue(id);
+            if (!e->IsIdSet())
             {
-                LodEntry *e = &band->entries.FindValue(id);
-                if (!e->IsIdSet())
-                {
-                    LodEntry buf;
-                    buf.cost = obj->lodCost;
-                    buf.id = id_00;
-                    buf.count = 1;
-                    band->Add(&buf);
-                    result = true;
-                }
-                else
-                {
-                    e->count = e->count + 1;
-                    result = true;
-                }
+                LodEntry buf;
+                buf.cost = obj->lodCost;
+                buf.id = id;
+                buf.count = 1;
+                band->Add(&buf);
             }
             else
             {
-                band->RemoveObject(id_00, 1);
+                ++e->count;
             }
+            result = true;
+        }
+        else
+        {
+            band->RemoveObject(id, 1);
         }
     }
     return result;
@@ -542,11 +533,8 @@ void LodManager::ClassifyDistancesTimed()
                 {
                     break;
                 }
-                ECBase::ECDynArray<DistanceEntry> *list = &lists[band];
-                DistanceEntry *entry;
-                entry = &(*list)[count];
-                BandOfDistance(entry);
-                count = count + 1;
+                BandOfDistance(&lists[band][count]);
+                ++count;
                 if (field160 != 0)
                 {
                     unsigned long now = GetTickCount();
@@ -558,14 +546,14 @@ void LodManager::ClassifyDistancesTimed()
                 lists[band].RemoveRange(0, count);
             }
         }
-        band = band + 1;
+        ++band;
     } while (band < 3);
 }
 
 // FUNCTION: 0x00619060
 void LodManager::Update(float deltaTime)
 {
-    updatePending = 0;
+    updatePending = false;
     deltaTime = bandPassTimer - deltaTime;
     bandPassTimer = deltaTime;
     if (deltaTime < 0.0f)
@@ -581,31 +569,27 @@ void LodManager::Update(float deltaTime)
     ClassifyDistancesTimed();
     unsigned __int64 start = Clock::Microseconds();
     unsigned int count = tail.InlineSize();
-    unsigned int i = 0;
-    while (i < count)
+    for (unsigned int i = 0; i < count; ++i)
     {
-        unsigned int *id;
-        id = &tail[i];
-        CCObject *obj = g_clientExoApp->GetObjectById(*id);
+        CCObject *obj = g_clientExoApp->GetObjectById(tail[i]);
         if (obj != 0)
         {
             obj->UpdateModelLoads();
             if (!updatePending)
             {
-                AnimBase *anim = static_cast<SEffectsHolder *>(obj)->GetAnimation();
+                AnimBase *anim = obj->GetAnimation();
                 if (anim != 0 && anim->HasAnyLodSlot())
                 {
-                    updatePending = 1;
+                    updatePending = true;
                 }
             }
         }
         unsigned __int64 now = Clock::Microseconds();
         if (now - start > 10000)
         {
-            updatePending = 1;
+            updatePending = true;
             return;
         }
-        ++i;
     }
 }
 
