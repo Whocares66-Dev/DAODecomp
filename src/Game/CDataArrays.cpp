@@ -280,11 +280,11 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructFieldRef(Gff4::BlockRef *outBlockRef, u
         unsigned char listFlag = (field->typeWord >> 31) & 1;
         if (listFlag)
         {
-            unsigned int tw = field->typeWord & 0x7fffffff;
-            unsigned int pos = GetFieldOffset(field) + blockOffset;
+            const unsigned int elementType = field->typeWord & 0x7fffffffu;
+            const unsigned int position = GetFieldOffset(field) + blockOffset;
             outBlockRef->block = block;
-            outBlockRef->blockOffset = pos;
-            outBlockRef->offset = tw;
+            outBlockRef->blockOffset = position;
+            outBlockRef->offset = elementType;
             return outBlockRef;
         }
     }
@@ -413,6 +413,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
     }
     else if (res)
     {
+        const unsigned int listElementType = 0x3434;
         res->AddStructField(&temporary.field, parent, "DataArray", 0);
         {
             ECDynArray<int> *p = flags;
@@ -421,7 +422,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
                 res->AddList(&list, &temporary.field, "BoolList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
-                    res->AddListElement(&element, &list, 0x3434);
+                    res->AddListElement(&element, &list, listElementType);
                     res->WriteFieldBYTE(&element, (*p)[i], "Value");
                 }
             }
@@ -433,7 +434,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
                 res->AddList(&list, &temporary.field, "FloatList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
-                    res->AddListElement(&element, &list, 0x3434);
+                    res->AddListElement(&element, &list, listElementType);
                     res->WriteFieldFLOAT(&element, (*p)[i], "Value");
                 }
             }
@@ -445,7 +446,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
                 res->AddList(&list, &temporary.field, "IntList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
-                    res->AddListElement(&element, &list, 0x3434);
+                    res->AddListElement(&element, &list, listElementType);
                     res->WriteFieldINT(&element, (*p)[i], "Value");
                 }
             }
@@ -457,7 +458,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
                 res->AddList(&list, &temporary.field, "ObjectList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
-                    res->AddListElement(&element, &list, 0x3434);
+                    res->AddListElement(&element, &list, listElementType);
                     res->WriteFieldDWORD(&element, (*p)[i], "Value");
                 }
             }
@@ -469,7 +470,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
                 res->AddList(&list, &temporary.field, "QuatList");
                 for (unsigned i = 0; i < p->size; ++i)
                 {
-                    res->AddListElement(&element, &list, 0x3434);
+                    res->AddListElement(&element, &list, listElementType);
                     res->WriteFieldFLOAT(&element, (*p)[i].x, "x");
                     res->WriteFieldFLOAT(&element, (*p)[i].y, "y");
                     res->WriteFieldFLOAT(&element, (*p)[i].z, "z");
@@ -484,7 +485,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
                 res->AddList(&list, &temporary.field, "StringList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
-                    res->AddListElement(&element, &list, 0x3434);
+                    res->AddListElement(&element, &list, listElementType);
                     res->WriteFieldCExoString(&element, (*p)[i], "Value");
                 }
             }
@@ -496,7 +497,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
                 res->AddList(&list, &temporary.field, "VectorList");
                 for (unsigned i = 0; i < p->size; ++i)
                 {
-                    res->AddListElement(&element, &list, 0x3434);
+                    res->AddListElement(&element, &list, listElementType);
                     res->WriteFieldFLOAT(&element, (*p)[i].x, "x");
                     res->WriteFieldFLOAT(&element, (*p)[i].y, "y");
                     res->WriteFieldFLOAT(&element, (*p)[i].z, "z");
