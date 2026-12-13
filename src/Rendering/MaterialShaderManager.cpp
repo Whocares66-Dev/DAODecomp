@@ -100,25 +100,23 @@ static inline const Resources &ResourceReference(const Resources &resource)
 // FUNCTION: 0x004FDA20
 void Graphics::MaterialShaderManager::PurgeReleased()
 {
-    unsigned count = pixelShaders.InlineSize();
-    _ReadWriteBarrier();
-    while (count != 0)
+    const unsigned pixelCount = pixelShaders.InlineSize();
+    for (unsigned index = pixelCount; index != 0;)
     {
-        --count;
-        if (!pixelShaders[count].IsValid())
+        --index;
+        if (!pixelShaders[index].IsValid())
         {
-            pixelShaders.RemoveAt(count);
+            pixelShaders.RemoveAt(index);
         }
     }
 
-    count = vertexShaders.InlineSize();
-    _ReadWriteBarrier();
-    while (count != 0)
+    const unsigned vertexCount = vertexShaders.InlineSize();
+    for (unsigned index = vertexCount; index != 0;)
     {
-        --count;
-        if (!vertexShaders[count].IsValid())
+        --index;
+        if (!vertexShaders[index].IsValid())
         {
-            vertexShaders.RemoveAt(count);
+            vertexShaders.RemoveAt(index);
         }
     }
 }
