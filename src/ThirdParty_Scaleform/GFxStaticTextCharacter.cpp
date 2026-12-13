@@ -11,7 +11,7 @@
 Float GFxStaticTextRecord::GetCumulativeAdvance() const
 {
     Float total = 0.0f;
-    for (UInt i = 0, n = (UInt)Glyphs.size(); i < n; i++)
+    for (UInt i = 0, n = Glyphs.size(); i < n; i++)
         total += Glyphs[i].GlyphAdvance;
     return total;
 }
@@ -39,7 +39,7 @@ void GFxStaticTextRecord::Read(GFxStream *in, int glyphCount, int glyphBits, int
     for (int i = 0; i < glyphCount; i++)
     {
         Glyphs[i].GlyphIndex = in->ReadUInt(glyphBits);
-        Glyphs[i].GlyphAdvance = (Float)in->ReadSInt(advanceBits);
+        Glyphs[i].GlyphAdvance = static_cast<Float>(in->ReadSInt(advanceBits));
     }
 }
 
@@ -84,8 +84,8 @@ GFxStaticTextCharacter::GFxStaticTextCharacter(GFxStaticTextCharacterDef *pdef, 
             }
         }
 
-        GPtr<GFxFontHandle> pfontHandle = *new GFxFontHandle(NULL, pfont);
-        UInt glyphsCount = (UInt)prec->Glyphs.size();
+        GPtr<GFxFontHandle> pfontHandle(new GFxFontHandle(NULL, pfont), GPtr<GFxFontHandle>::Adopt);
+        UInt glyphsCount = prec->Glyphs.size();
         GFxTextLineBuffer::Line *pline;
         if (glyphsCount <= 255)
             pline = TextGlyphRecords.InsertNewLine(i, glyphsCount, 2, GFxTextLineBuffer::Line8);
@@ -102,8 +102,8 @@ GFxStaticTextCharacter::GFxStaticTextCharacter(GFxStaticTextCharacterDef *pdef, 
         {
             GFxTextLineBuffer::GlyphEntry &glyph = gins.GetGlyph();
             glyph.SetIndex(prec->Glyphs[j].GlyphIndex);
-            glyph.SetAdvance((SInt)prec->Glyphs[j].GlyphAdvance);
-            glyph.SetFontSize((UInt)GFC_TWIPS_TO_PIXELS(prec->TextHeight));
+            glyph.SetAdvance(static_cast<SInt>(prec->Glyphs[j].GlyphAdvance));
+            glyph.SetFontSize(static_cast<UInt>(GFC_TWIPS_TO_PIXELS(prec->TextHeight)));
             if (j == 0)
             {
                 gins.AddFont(pfontHandle);
@@ -145,7 +145,6 @@ inline void GFxStaticTextCharacter::SetFilters(const GFxTextFilter &f)
 inline void GFxStaticTextCharacter::Display(GFxDisplayContext &context)
 {
     GFxStaticTextCharacterDef *pdef = static_cast<GFxStaticTextCharacterDef *>(pDef);
-    UInt32 paramStorage[sizeof(GFxTextFieldParam) / sizeof(UInt32)];
     Matrix mat;
     GetWorldMatrix(&mat);
     bool visible;
@@ -154,21 +153,24 @@ inline void GFxStaticTextCharacter::Display(GFxDisplayContext &context)
         mat.EncloseTransform(&bounds, pdef->TextRect);
         visible = GetMovieRoot()->VisibleFrameRect.Intersects(bounds);
     }
-    if (visible || (context.GetRenderFlags() & GFxRenderConfig::RF_NoViewCull))
+    if (!visible && !(context.GetRenderFlags() & GFxRenderConfig::RF_NoViewCull))
+        return;
+
+    GFxTextFieldParam param;
+    param.LoadFromTextFilter(Filter);
+    if (pdef->IsAAForReadability())
     {
-        GFxTextFieldParam &param = *::new (paramStorage) GFxTextFieldParam();
-        param.LoadFromTextFilter(Filter);
-        if (pdef->IsAAForReadability())
-        {
-            param.TextParam.Flags |= GFxGlyphParam::OptRead | GFxGlyphParam::AutoFit;
-            param.ShadowParam.Flags |= GFxGlyphParam::OptRead | GFxGlyphParam::AutoFit;
-        }
-        mat.Prepend(pdef->MatrixPriv);
+        param.TextParam.Flags |= GFxGlyphParam::OptRead | GFxGlyphParam::AutoFit;
+        param.ShadowParam.Flags |= GFxGlyphParam::OptRead | GFxGlyphParam::AutoFit;
+    }
+    mat.Prepend(pdef->MatrixPriv);
+
+    {
         Cxform cx;
         GetWorldCxform(&cx);
         TextGlyphRecords.Display(context, mat, cx, (Flags & 2) != 0, param, 0);
-        Flags &= ~2;
     }
+    Flags &= ~2;
 }
 
 // FUNCTION: 0x00943CF0
@@ -200,8 +202,8 @@ void GFxStaticTextCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
     GFxStream *in = p->GetStream();
 
     in->ReadRect(&TextRect);
-    in->LogParse("  TextRect = { l: %f, t: %f, r: %f, b: %f }\n", (double)TextRect.Left, (double)TextRect.Top,
-                 (double)TextRect.Right, (double)TextRect.Bottom);
+    in->LogParse("  TextRect = { l: %f, t: %f, r: %f, b: %f }\n", TextRect.Left, TextRect.Top, TextRect.Right,
+                 TextRect.Bottom);
     in->ReadMatrix(&MatrixPriv);
     in->LogParse("  mat:\n");
     in->LogParseClass(MatrixPriv);
@@ -211,7 +213,7 @@ void GFxStaticTextCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
 
     bool lastRecordWasStyleChange = false;
     Float textHeight = 0;
-    unsigned fontId = 0;
+    UInt16 fontId = 0;
     GPointF offset;
     offset.y = 0;
     GFxResourcePtr<GFxFontResource> pfont;
@@ -233,13 +235,11 @@ void GFxStaticTextCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
 
             if (hasFont)
             {
-                short raw = in->ReadU16();
-                unsigned key = (unsigned short)raw;
-                fontId = raw & 0xffff;
-                in->LogParse("  HasFont: font id = %d\n", key);
+                fontId = in->ReadU16();
+                in->LogParse("  HasFont: font id = %d\n", fontId);
 
                 GFxResourceHandle rh;
-                p->GetLoadTaskData()->GetResourceHandle(&rh, GFxResourceId(key));
+                p->GetLoadTaskData()->GetResourceHandle(&rh, GFxResourceId(fontId));
                 pfont.SetFromHandle(rh);
             }
             if (hasColor)
@@ -252,18 +252,18 @@ void GFxStaticTextCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
             }
             if (hasXOffset)
             {
-                offset.x = (short)in->ReadU16();
-                in->LogParse("  XOffset = %g\n", (double)offset.x);
+                offset.x = in->ReadS16();
+                in->LogParse("  XOffset = %g\n", offset.x);
             }
             if (hasYOffset)
             {
-                offset.y = (short)in->ReadU16();
-                in->LogParse("  YOffset = %g\n", (double)offset.y);
+                offset.y = in->ReadS16();
+                in->LogParse("  YOffset = %g\n", offset.y);
             }
             if (hasFont)
             {
                 textHeight = in->ReadU16();
-                in->LogParse("  TextHeight = %g\n", (double)textHeight);
+                in->LogParse("  TextHeight = %g\n", textHeight);
             }
         }
         else
@@ -274,9 +274,9 @@ void GFxStaticTextCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
             {
                 prec->Offset = offset;
                 prec->pFont = pfont;
-                (Float &)prec->TextHeight = textHeight;
+                prec->TextHeight = textHeight;
                 prec->Color = color;
-                (UInt16 &)prec->FontId = (UInt16)fontId;
+                prec->FontId = fontId;
                 prec->Read(in, firstByte, glyphBits, advanceBits);
                 offset.x += prec->GetCumulativeAdvance();
             }
@@ -291,7 +291,7 @@ void GFxStaticTextCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
 // FUNCTION: 0x00944220
 void GFxStaticTextRecordList::Clear()
 {
-    UInt countVar = (UInt)Records.size();
+    UInt countVar = Records.size();
     for (UInt iVar = 0; iVar < countVar; ++iVar)
     {
         if (Records[iVar])
