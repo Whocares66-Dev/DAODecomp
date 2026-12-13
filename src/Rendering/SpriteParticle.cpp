@@ -190,7 +190,7 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
         motion.intermediateVelocity.v = _mm_add_ps(velocity.simd, motion.delta.simd);
         ScaleXYZ(motion.delta, motion.intermediateVelocity, dt);
         float currentAge = age;
-        position.simd = _mm_add_ps(_mm_load_ps(&initialPosition.x), motion.delta.simd);
+        position.simd = _mm_add_ps(initialPosition.v, motion.delta.simd);
 
         float previousAge = currentAge - dt;
         Math::Vector4f gravityStep;
@@ -231,7 +231,7 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
 
     if (settings->targetRadius == -1.0f)
     {
-        position.simd = (direction.ScaledDirection(settings->targetAttraction * dt) + Vector3f(position.simd)).simd;
+        position = direction.ScaledDirection(settings->targetAttraction * dt) + position;
     }
     else
     {
@@ -243,10 +243,9 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
             float reciprocal = FastRcp(radius);
             double distance = Math::FastSqrtNoRefine(lengthSquared);
             float inverseRadius = (2.0 - reciprocal * radius) * reciprocal;
-            position.simd =
-                (direction.ScaledDirection(dt * ((1.0f - distance * inverseRadius) * settings->targetAttraction)) +
-                 Vector3f(position.simd))
-                    .simd;
+            position =
+                direction.ScaledDirection(dt * ((1.0f - distance * inverseRadius) * settings->targetAttraction)) +
+                position;
         }
     }
 
@@ -379,7 +378,7 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
         break;
     }
     case 4: {
-        const __m128 origin = _mm_load_ps(&context->cameraPosition.x);
+        const __m128 origin = context->cameraPosition.simd;
         vectors.axisDirection.simd = _mm_sub_ps(position.simd, origin);
         const Vector3 &down = Negate(vectors.negativeAxis.xyz, Vector3f::UnitZ().simd);
         Vector3::NormalizedPair(Negate(vectors.axis.xyz, Vector3f::UnitZ().simd),
