@@ -19,7 +19,6 @@
 #include <vector>
 #include "NoWinClassMacros.h"
 
-class MessageRegistry;
 class GUICursorLeftButtonDblClickMessage;
 class GUICursorLeftButtonDownMessage;
 class GUICursorLeftButtonUpMessage;
@@ -81,7 +80,7 @@ class ScaleformManager : public Messages::MessageReceiver
     // 0x00523C3F, the movie-name ones at 0x0052402B, 0x00523CDF, 0x00523C9F,
     // 0x005240AE (GUISystem's manager); FindMovie keeps ecx (mov ebx,ecx at
     // 0x00511738).
-    int MapKeyCode(int key);                                   // 0x00510930
+    int MapKeyCode(int key);                                                         // 0x00510930
     void DispatchFSCommand(GFxMovieView *source, const char *name, const char *arg); // 0x00510980
     void DispatchExternalInterface(GFxMovieView *obj, const char *name, const GFxValue *args,
                                    unsigned int count);     // 0x005109B0
@@ -105,7 +104,7 @@ class ScaleformManager : public Messages::MessageReceiver
     bool HasMovie(const ECBase::ECString &name);                      // 0x005117C0
     void HideMovie(const ECBase::ECString &name);                     // 0x00511990
     void RemoveMovie(const ECBase::ECString &name, bool alsoUnload);  // 0x005151C0
-    void CollectUnshownMovies(std::vector<GuiMovie *> *outVector);                       // 0x00515290
+    void CollectUnshownMovies(std::vector<GuiMovie *> *outVector);    // 0x00515290
     void RemoveUnshownMovies();                                       // 0x00515320
     void MoviesUnderPoint(const Input::AxisPoint *point,
                           std::vector<GuiMovie *> &outVector); // 0x00515560
@@ -118,24 +117,8 @@ class ScaleformManager : public Messages::MessageReceiver
     void ClearTextureList1F4();                                // 0x005182C0
     void UpdateAllLayouts();                                   // 0x00511D20
     void StopAllMovies();                                      // 0x005151F0
-    void StartDragging(GuiMovie *movie);                           // 0x005159A0
-    void StopDragging(GuiMovie *movie);                            // 0x005129F0
-    static void __fastcall RegisterHandler_GUICursorLeftButtonDblClickMessage(
-        ::MessageRegistry *registry);                                                                   // 0x00512EB0
-    static void __fastcall RegisterHandler_GUICursorLeftButtonDownMessage(::MessageRegistry *registry); // 0x00512E20
-    static void __fastcall RegisterHandler_GUICursorLeftButtonUpMessage(::MessageRegistry *registry);   // 0x00512F40
-    static void __fastcall RegisterHandler_GUICursorMiddleButtonDblClickMessage(
-        ::MessageRegistry *registry);                                                                     // 0x00513210
-    static void __fastcall RegisterHandler_GUICursorMiddleButtonDownMessage(::MessageRegistry *registry); // 0x00513180
-    static void __fastcall RegisterHandler_GUICursorMiddleButtonUpMessage(::MessageRegistry *registry);   // 0x005132A0
-    static void __fastcall RegisterHandler_GUICursorRightButtonDblClickMessage(
-        ::MessageRegistry *registry);                                                                    // 0x00513060
-    static void __fastcall RegisterHandler_GUICursorRightButtonDownMessage(::MessageRegistry *registry); // 0x00512FD0
-    static void __fastcall RegisterHandler_GUICursorRightButtonUpMessage(::MessageRegistry *registry);   // 0x005130F0
-    static void __fastcall RegisterHandler_GUICursorScrollDownMessage(::MessageRegistry *registry);      // 0x005128D0
-    static void __fastcall RegisterHandler_GUICursorScrollUpMessage(::MessageRegistry *registry);        // 0x00512840
-    static void __fastcall RegisterHandler_PlayMovieMessage(::MessageRegistry *registry);                // 0x00515150
-    static void __fastcall RegisterHandler_StopMovieMessage(::MessageRegistry *registry);                // 0x005122A0
+    void StartDragging(GuiMovie *movie);                       // 0x005159A0
+    void StopDragging(GuiMovie *movie);                        // 0x005129F0
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
@@ -163,10 +146,10 @@ class ScaleformManager : public Messages::MessageReceiver
     unsigned char pad17;                             // +0x16 unproven
     WStringMap<GPtr<GFxMovieDef> > movieDefs;        // +0x18 GuiMovieDefCache (0x00515CE0)
     WStringMap<GPtr<GFxMovieView> > movieViews;      // +0x44 GuiMovieViewCache (0x00515E40)
-    DefaultSet<GuiMovie *, LayerLess> movies;                   // +0x70 set of GuiMovie* (0x00515030)
+    DefaultSet<GuiMovie *, LayerLess> movies;        // +0x70 set of GuiMovie* (0x00515030)
     ECBase::ECDynArray<GuiMovie *> hoveredMovies;    // +0x80 vector of GuiMovie* (0x0040D610)
     ECBase::ECDynArray<GuiMovie *> draggedMovies;    // +0x90 ECDynArray of GuiMovie* (0x0040D610)
-    GuiMovie *pressedMovie;                              // +0xA0 DispatchMouseDown 0x00512469
+    GuiMovie *pressedMovie;                          // +0xA0 DispatchMouseDown 0x00512469
     unsigned char pad_00A4[4];                       // +0xA4 unproven
     GuiCommands commands;                            // +0xA8 GuiCommands (0x00521AF0)
     ScaleformAtlas atlas;                            // +0xD0 GUI::ScaleformAtlas (0x005237A0)
