@@ -2166,12 +2166,12 @@ void GraphicsStructures::Object::RemoveRemoteMaterial(Graphics::IBaseObject *mat
 // From
 // src/Rendering/0x005465F0_GraphicsStructures_Object_SetVfxMeshColorOnNodes.cpp
 // FUNCTION: 0x005465F0
-void GraphicsStructures::Object::SetVfxMeshColorOnNodes(void *color)
+void GraphicsStructures::Object::SetVfxMeshColorOnNodes(const void *color)
 {
     unsigned int count = renderableNodes.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        renderableNodes[i]->slot0A(color);
+        renderableNodes[i]->SetClearColor(color);
     }
 }
 
@@ -5110,7 +5110,7 @@ inline void GraphicsStructures::Object::SetScene(Graphics::ISceneInstance *scene
 
 // From src/Rendering/0x0054F630_GraphicsStructures_Object_IsInScene.cpp
 // FUNCTION: 0x0054F630
-inline bool GraphicsStructures::Object::IsInScene(void *scene)
+inline bool GraphicsStructures::Object::IsInScene(Graphics::ISceneInstance *scene)
 {
     return scene == this->scene;
 }
@@ -5305,9 +5305,9 @@ inline unsigned int GraphicsStructures::Object::GetFlags()
 // From
 // src/Rendering/0x0054F860_GraphicsStructures_Object_GetBoundsBoxInterface.cpp
 // FUNCTION: 0x0054F860
-inline void *GraphicsStructures::Object::GetBoundsBoxInterface()
+inline Graphics::IBaseObject *GraphicsStructures::Object::GetBoundsBoxInterface()
 {
-    return static_cast<Graphics::IBaseObject *>(boundsBox);
+    return boundsBox;
 }
 
 // From src/Rendering/0x0054F880_GraphicsStructures_Object_HasRemoteMaterial.cpp
@@ -5386,14 +5386,14 @@ GraphicsStructures::Object::Object(const ECBase::ECString &name, unsigned int a,
 
 // From src/Rendering/0x0054FE20_GraphicsStructures_Object_CreateCopy.cpp
 // FUNCTION: 0x0054FE20
-void *GraphicsStructures::Object::CreateCopy(ECBase::ECString *arg)
+Graphics::IBaseObject *GraphicsStructures::Object::CreateCopy(ECBase::ECString *name)
 {
     if (blueprint.target != 0)
     {
         Object *inst;
         {
             inst = blueprint.Get()->Instantiate(
-                *arg, unk30, groupsMask, 0, ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >(0));
+                *name, unk30, groupsMask, 0, ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >(0));
         }
         if (inst != 0)
         {

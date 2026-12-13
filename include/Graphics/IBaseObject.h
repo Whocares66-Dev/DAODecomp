@@ -55,6 +55,7 @@ class IAnimatable;
 class IAnimatableNode;
 class IRenderable;
 class IRenderableNode;
+class ISceneInstance;
 class MemoryFootprintTally;
 
 class IBaseObject : public IMemoryFootprint
@@ -79,7 +80,7 @@ class IBaseObject : public IMemoryFootprint
                                              // Object 0x0054F720; by value)
     virtual int slot15() = 0;                // slot 15, 0x0055CBD0 (folded get dword 0x28: mov eax,[ecx+0x28])
     virtual void slot16(int) = 0;            // slot 16, 0x0054F750 (signature not settled)
-    virtual bool IsInScene(void *scene) = 0; // slot 17, 0x0054F630
+    virtual bool IsInScene(Graphics::ISceneInstance *scene) = 0; // slot 17, 0x0054F630
     // Slots 18-23: three const/non-const overload pairs, one folded body a pair
     // (the address library names both slots of a pair alike). The bodies return
     // the Object's other bases, null-checked: 0x0054F790 lea eax,[ecx-8]
@@ -125,10 +126,10 @@ class IBaseObject : public IMemoryFootprint
                                             Math::Vector4f *c3, Math::Vector4f *c4, Math::Vector4f *c5,
                                             Math::Vector4f *c6, Math::Vector4f *c7) = 0;
     virtual ECBase::ECDynArray<GraphicsStructures::ILight *> *slot45() = 0; // slot 45, 0x00439320 (&lightNodes)
-    virtual void *GetBoundsBoxInterface() = 0;                              // slot 46, 0x0054F860
+    virtual Graphics::IBaseObject *GetBoundsBoxInterface() = 0;             // slot 46, 0x0054F860
     virtual bool GetWorldBoundingSphere(Math::Vector4f *center,
                                         float *radius) = 0; // slot 47, 0x0054F960 (adjustor{4} to the IRenderable slot)
-    virtual void *CreateCopy(ECBase::ECString *arg) = 0;    // slot 48, 0x0054FE20
+    virtual Graphics::IBaseObject *CreateCopy(ECBase::ECString *name) = 0; // slot 48, 0x0054FE20
     virtual bool SetMorph(const Multithreading::SynchSafePointer<GraphicsStructures::Morph> *morphPointer,
                           bool highLod) = 0; // slot 49, 0x0054EB20
     virtual bool ApplyMorphByName(const ECBase::ECString *morphName,
@@ -186,7 +187,7 @@ class IBaseObject : public IMemoryFootprint
     virtual void PresimulateEmitters() = 0;                                                 // slot 85, 0x00548320
     virtual void ReloadEmitterParameters() = 0;                                             // slot 86, 0x005483B0
     virtual void ResetRemoteMaterial() = 0;                                                 // slot 87, 0x00543EB0
-    virtual void SetVfxMeshColorOnNodes(void *color) = 0;                                   // slot 88, 0x005465F0
+    virtual void SetVfxMeshColorOnNodes(const void *color) = 0;                             // slot 88, 0x005465F0
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor) = 0;     // slot 89, 0x00543E30
     virtual unsigned int GetRenderableNodeCount() = 0;                                      // slot 90, 0x0054F940
     virtual int SumNodeBatchPrimitiveCounts() = 0;                                          // slot 91, 0x00546210

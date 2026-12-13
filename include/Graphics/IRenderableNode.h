@@ -18,13 +18,13 @@ namespace Math
 class Sphere;
 class VectorUA4f;
 class Matrix4x4f;
-}
+} // namespace Math
 namespace Renderer
 {
 struct UmbraBinding;
 class LightStateOwner;
 class RenderContext;
-}
+} // namespace Renderer
 namespace ECBase
 {
 class ECString;
@@ -40,47 +40,45 @@ class MaterialPass;
 class IRenderableNode
 {
   public:
-    virtual int GetPrimitiveCount();          // 0x00559FA0 (slot 0x00, base: ReturnZero)
-    virtual int GetVertexCount();             // 0x00563790 (slot 0x04)
-    virtual Math::Matrix4x4f *GetWorldMatrix() = 0;      // 0x0055B430 (slot 0x08)
-    virtual Math::Matrix4x4f *GetModelWorldMatrix() = 0; // 0x005B0EE0 (slot 0x0C)
-    virtual ECBase::ECString *GetName() = 0;  // 0x10
-    virtual void Render(Renderer::RenderContext *context) = 0;   // 0x14
-    virtual Graphics::MaterialObjectInstance *GetMaterialInstance() = 0;  // 0x0055B440 (slot 0x18)
-    virtual int GetKind() = 0;                // 0x1C
-    virtual unsigned char slot08();           // 0x20, base: ReturnFalse
-    virtual bool SetTintColor(Math::VectorUA4f *color);   // 0x24
-    virtual void SetClearColor(void *)
+    virtual int GetPrimitiveCount();                                     // 0x00559FA0 (slot 0x00, base: ReturnZero)
+    virtual int GetVertexCount();                                        // 0x00563790 (slot 0x04)
+    virtual Math::Matrix4x4f *GetWorldMatrix() = 0;                      // 0x0055B430 (slot 0x08)
+    virtual Math::Matrix4x4f *GetModelWorldMatrix() = 0;                 // 0x005B0EE0 (slot 0x0C)
+    virtual ECBase::ECString *GetName() = 0;                             // 0x10
+    virtual void Render(Renderer::RenderContext *context) = 0;           // 0x14
+    virtual Graphics::MaterialObjectInstance *GetMaterialInstance() = 0; // 0x0055B440 (slot 0x18)
+    virtual int GetKind() = 0;                                           // 0x1C
+    virtual unsigned char slot08();                                      // 0x20, base: ReturnFalse
+    virtual bool SetTintColor(Math::VectorUA4f *color);                  // 0x24
+    virtual void SetClearColor(const void *)
     {
     } // slot 0x28, NoOp_4 in the base
-    void slot0A(void *color)
-    {
-        SetClearColor(color);
-    }
-    virtual bool slot0B(void *);                               // 0x2C, ReturnFalse_4
-    virtual void SetUserParameters(UserParamMap *);                    // 0x30, NoOp_4
-    virtual void GetUserParamName(ECBase::ECString *out);                  // 0x00533060 (slot 0x34)
-    virtual IBaseObject *GetOwnerObject();                     // 0x38
-    virtual bool IsMultiPass();                                     // 0x3C, ReturnFalse
-    virtual void UpdateBonePalette();                          // 0x40
-    virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index);         // 0x44, NoOp_12
+    virtual bool slot0B(void *);                          // 0x2C, ReturnFalse_4
+    virtual void SetUserParameters(UserParamMap *);       // 0x30, NoOp_4
+    virtual void GetUserParamName(ECBase::ECString *out); // 0x00533060 (slot 0x34)
+    virtual IBaseObject *GetOwnerObject();                // 0x38
+    virtual bool IsMultiPass();                           // 0x3C, ReturnFalse
+    virtual void UpdateBonePalette();                     // 0x40
+    virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass,
+                              unsigned int index);                                // 0x44, NoOp_12
     virtual bool SetMatrixParameter(ECBase::ECString *name, const float *matrix); // 0x48
-    virtual bool SetVector4ArrayParameter(ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array);                // 0x00559F20 (slot 0x4C)
+    virtual bool SetVector4ArrayParameter(ECBase::ECString *name,
+                                          ECBase::ECDynArray<Math::VectorUA4f> *array);        // 0x00559F20 (slot 0x4C)
     virtual unsigned char SetVectorParameter(ECBase::ECString *name, Math::VectorUA4f *value); // 0x00559EF0 (slot 0x50)
-    virtual unsigned char SetFloatParameter(ECBase::ECString *name, float value);  // 0x00559F50 (slot 0x54)
-    virtual bool SetTextureParameter(ECBase::ECString *name, ECBase::ECString *texture);                    // 0x005B2260 (slot 0x58)
-    virtual bool RemoveTextureParameter(ECBase::ECString *name);                    // 0x005B0CB0 (slot 0x5C)
-    virtual bool GetTextureDefaultName(ECBase::ECString *name, ECBase::ECString *out);          // 0x60
-    virtual void SetFlagBit4(unsigned char on);                         // 0x64
-    virtual Renderer::LightStateOwner *GetLightState();                 // 0x68
-    virtual int GetRoomId();                                            // 0x00564950 (slot 0x6C)
-    virtual Math::Sphere *GetBoundingSphere();                                  // 0x70
-    virtual void GetWorldPosition(float *out);                          // 0x74
-    virtual bool slot1E();                                              // 0x78
-    virtual unsigned char GetWorldBoundingSphere(Math::Sphere *sphere); // 0x7C
-    virtual void *slot20();                                             // 0x80
-    virtual IRenderable *GetOwnerRenderable();                          // 0x0053D9A0 (slot 0x84)
-    virtual ~IRenderableNode();                                         // 0x0053AE30 (slot 0x88)
+    virtual unsigned char SetFloatParameter(ECBase::ECString *name, float value);              // 0x00559F50 (slot 0x54)
+    virtual bool SetTextureParameter(ECBase::ECString *name, ECBase::ECString *texture);       // 0x005B2260 (slot 0x58)
+    virtual bool RemoveTextureParameter(ECBase::ECString *name);                               // 0x005B0CB0 (slot 0x5C)
+    virtual bool GetTextureDefaultName(ECBase::ECString *name, ECBase::ECString *out);         // 0x60
+    virtual void SetFlagBit4(unsigned char on);                                                // 0x64
+    virtual Renderer::LightStateOwner *GetLightState();                                        // 0x68
+    virtual int GetRoomId();                                                                   // 0x00564950 (slot 0x6C)
+    virtual Math::Sphere *GetBoundingSphere();                                                 // 0x70
+    virtual void GetWorldPosition(float *out);                                                 // 0x74
+    virtual bool slot1E();                                                                     // 0x78
+    virtual unsigned char GetWorldBoundingSphere(Math::Sphere *sphere);                        // 0x7C
+    virtual void *slot20();                                                                    // 0x80
+    virtual IRenderable *GetOwnerRenderable();                                                 // 0x0053D9A0 (slot 0x84)
+    virtual ~IRenderableNode();                                                                // 0x0053AE30 (slot 0x88)
 
     IRenderableNode() : stamp(-1), items(0), umbraBlock(0), flags(0x20000), lightSubsetId(-1)
     {
@@ -106,12 +104,12 @@ class IRenderableNode
         unsigned partitionMask;
         unsigned frameStamp; // +8; the constructor leaves it (ShadowMaps::GetFrameStamp writes both words)
         Head();
-    } data; // +4
+    } data;                                             // +4
     void GetClasses(unsigned int *count, void ***data); // 0x0046C790
-    int stamp;                              // +0xC (-1)
-    ECBase::ECDynArray<void *> items;       // +0x10 the submission groups that accepted the node (Classify)
-    Renderer::UmbraBinding *umbraBlock;                       // +0x20
-    unsigned int flags;                     // +0x24
-    int lightSubsetId;                      // +0x28 (-1)
+    int stamp;                                          // +0xC (-1)
+    ECBase::ECDynArray<void *> items;                   // +0x10 the submission groups that accepted the node (Classify)
+    Renderer::UmbraBinding *umbraBlock;                 // +0x20
+    unsigned int flags;                                 // +0x24
+    int lightSubsetId;                                  // +0x28 (-1)
 };
 } // namespace Graphics

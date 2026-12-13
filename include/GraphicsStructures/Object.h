@@ -226,15 +226,15 @@ class Object : public Graphics::IAnimatable,
                                         const wchar_t *meshName);                       // slot 10, 0x00545A90
     virtual void ApplyLightmapRecords(ECBase::ECDynArray<MeshLightmapRecord> *records); // slot 11, 0x00548860
     virtual void vfunction12(int value);                                                // slot 12, 0x00545C20
-    virtual Math::Vector4f GetPlace();             // slot 13, 0x0054F8C0 (adjustor{4};
-                                                   // IRenderable slot 3 0x0054F6F0, by value)
-    virtual Quaternion GetOrientation();           // slot 14, 0x0054F8D0 (adjustor{4}; IRenderable slot 4
-                                                   // 0x0054F720, by value)
-    virtual int slot15();                          // slot 15, 0x0055CBD0 (folded get dword 0x28: mov eax,[ecx+0x28])
-    virtual void slot16(int);                      // slot 16, 0x0054F750 (signature not settled)
-    virtual bool IsInScene(void *scene);           // slot 17, 0x0054F630
-    virtual Graphics::IAnimatable *AsAnimatable(); // slot 19, 0x0054F790 (const/non-const pair: see
-                                                   // IBaseObject.h)
+    virtual Math::Vector4f GetPlace();   // slot 13, 0x0054F8C0 (adjustor{4};
+                                         // IRenderable slot 3 0x0054F6F0, by value)
+    virtual Quaternion GetOrientation(); // slot 14, 0x0054F8D0 (adjustor{4}; IRenderable slot 4
+                                         // 0x0054F720, by value)
+    virtual int slot15();                // slot 15, 0x0055CBD0 (folded get dword 0x28: mov eax,[ecx+0x28])
+    virtual void slot16(int);            // slot 16, 0x0054F750 (signature not settled)
+    virtual bool IsInScene(Graphics::ISceneInstance *scene);      // slot 17, 0x0054F630
+    virtual Graphics::IAnimatable *AsAnimatable();                // slot 19, 0x0054F790 (const/non-const pair: see
+                                                                  // IBaseObject.h)
     virtual const Graphics::IAnimatable *AsAnimatable() const;    // slot 18, 0x0054F790
     virtual Physics::ISimulatable *AsSimulatable();               // slot 21, 0x0054F770
     virtual const Physics::ISimulatable *AsSimulatable() const;   // slot 20, 0x0054F770
@@ -266,8 +266,8 @@ class Object : public Graphics::IAnimatable,
                                             Math::Vector4f *c7); // slot 44, 0x0054F930 (adjustor{4} to IRenderable
                                                                  // slot 6, 0x00543010, ret 0x20)
     virtual ECBase::ECDynArray<ILight *> *slot45();              // slot 45, 0x00439320 (&lightNodes)
-    virtual void *GetBoundsBoxInterface();                       // slot 46, 0x0054F860
-    virtual void *CreateCopy(ECBase::ECString *arg);             // slot 48, 0x0054FE20
+    virtual Graphics::IBaseObject *GetBoundsBoxInterface();      // slot 46, 0x0054F860
+    virtual Graphics::IBaseObject *CreateCopy(ECBase::ECString *name); // slot 48, 0x0054FE20
     virtual bool SetMorph(const Multithreading::SynchSafePointer<Morph> *morphPointer,
                           bool highLod); // slot 49, 0x0054EB20
     virtual bool ApplyMorphByName(const ECBase::ECString *morphName,
@@ -317,7 +317,7 @@ class Object : public Graphics::IAnimatable,
     virtual void ClearEmittersOnNextUpdate();                                           // slot 84, 0x005482C0
     virtual void PresimulateEmitters();                                                 // slot 85, 0x00548320
     virtual void ReloadEmitterParameters();                                             // slot 86, 0x005483B0
-    virtual void SetVfxMeshColorOnNodes(void *color);                                   // slot 88, 0x005465F0
+    virtual void SetVfxMeshColorOnNodes(const void *color);                             // slot 88, 0x005465F0
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor);     // slot 89, 0x00543E30
     virtual unsigned int GetRenderableNodeCount();                                      // slot 90, 0x0054F940
     virtual int SumNodeBatchPrimitiveCounts();                                          // slot 91, 0x00546210
