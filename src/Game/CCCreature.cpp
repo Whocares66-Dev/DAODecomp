@@ -6885,23 +6885,22 @@ bool CCCreature::CanLevelUp()
         SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *statsAttr;
     } scratch;
     bool hasUnlockableSpec = false;
-    SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *statsAttr = &stats;
-    scratch.statsAttr = statsAttr;
-    scratch.statValue = ReadStatValue(statsAttr, 0x22);
-    scratch.unspentPoints = ReadStatValue(statsAttr, 0x23);
+    scratch.statsAttr = &stats;
+    scratch.statValue = ReadStatValue(&stats, 0x22);
+    scratch.unspentPoints = ReadStatValue(&stats, 0x23);
     scratch.unspentPoints += scratch.statValue;
-    scratch.statValue = ReadStatValue(statsAttr, 0x24);
+    scratch.statValue = ReadStatValue(&stats, 0x24);
     scratch.hasUnspentPoints = true;
     scratch.unspentPoints = (volatile float &)scratch.statValue + scratch.unspentPoints;
     if (!(scratch.unspentPoints > 0.0f))
         scratch.hasUnspentPoints = false;
-    scratch.statValue = ReadStatValue(statsAttr, 0x26);
+    scratch.statValue = ReadStatValue(&stats, 0x26);
     if (scratch.statValue > 0.0f)
     {
         C2DASource *__restrict table = g_rules->gdaStore->FindTable(3);
         if (table != 0)
         {
-            int cls = statsAttr->Get()->GetClass();
+            int cls = stats.Get()->GetClass();
             int rows = table->vf14();
             for (int i = 0; i < rows; ++i)
             {
@@ -9144,7 +9143,7 @@ void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
 {
     struct
     {
-        int placed;
+        int roomSeen;
         int creatureId;
     } state;
     Math::Vector4f controllerPosition;
@@ -9172,14 +9171,12 @@ void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
     CCObject::OnPositionChanged(oldPos, flag);
     UpdateRoom();
     Math::Vector4f *pos = &position;
-    state.placed = 0;
+    state.roomSeen = 0;
     CCArea *area = GetArea();
     if (area != 0)
     {
-        if (room != 0)
-        {
-            state.placed = (room->seenState == 1);
-        }
+        if (room)
+            state.roomSeen = room->seenState == 1;
         state.creatureId = CGameObject_data.Get();
         if (g_clientExoApp->GetControlledCreatureId() == state.creatureId && area->exploredMap != 0)
         {
@@ -9206,10 +9203,8 @@ void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
     {
         g_graphics->SetPlayerPosition(pos);
     }
-    if (placed != state.placed)
-    {
-        placed = state.placed;
-    }
+    if (placed != state.roomSeen)
+        placed = state.roomSeen;
     MarkPlacementDirty(false);
     UpdateVegetationSound(0);
 
@@ -9621,7 +9616,6 @@ void CCCreature::OnAnimEventProjectileLoad()
     } flags;
     struct RuleValues
     {
-        int projectileRow;
         int gate;
         int casterHook;
         float range;
@@ -9647,7 +9641,7 @@ void CCCreature::OnAnimEventProjectileLoad()
     if (flags.type != ScriptConst::COMMAND_TYPE_ATTACK && flags.type != ScriptConst::COMMAND_TYPE_USE_ABILITY)
         return;
     state.range = 0.0f;
-    state.projectileRow = 0;
+    int projectileRow = 0;
     state.attachedVfxRow = 0;
     state.value.baseItem = 0;
     state.casterHook = 0;
@@ -9668,7 +9662,7 @@ void CCCreature::OnAnimEventProjectileLoad()
         g_rules->GetInt(1, row, 0xd97c90c5, &state.gate);
         if ((state.gate & 1) == 0)
         {
-            g_rules->GetInt(1, row, 0x15032bb, &state.projectileRow);
+            g_rules->GetInt(1, row, 0x15032bb, &projectileRow);
             g_rules->GetInt(1, row, 0xc4d9fed5, &state.casterHook);
             goto loadProjectile;
         }
@@ -9679,7 +9673,7 @@ void CCCreature::OnAnimEventProjectileLoad()
         CCItem *__restrict ammunition = ammoEquipment->slots.ItemIn(ScriptConst::INVENTORY_SLOT_RANGEDAMMO);
         if (ammunition != 0)
         {
-            g_rules->GetInt(6, ammunition->baseItemRow, 0x15032bb, &state.projectileRow);
+            g_rules->GetInt(6, ammunition->baseItemRow, 0x15032bb, &projectileRow);
             Equipment *eq = equipment.Get();
             CCItem *mainHand = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
             if (mainHand != 0)
@@ -9688,7 +9682,7 @@ void CCCreature::OnAnimEventProjectileLoad()
                 key->mode = 0xe;
                 int found = mainHand->scriptVariables.ForScript_GetLocalInt(key);
                 if (found != 0)
-                    state.projectileRow = found;
+                    projectileRow = found;
             }
 
             ScriptVariableKey *key = new (state.value.keyStorage) ScriptVariableKey;
@@ -9699,7 +9693,7 @@ void CCCreature::OnAnimEventProjectileLoad()
     }
 
 loadProjectile:
-    if (state.projectileRow != 0)
+    if (projectileRow != 0)
     {
         CProjectile *__restrict proj = g_clientExoApp->projectileManager->NewProjectile();
         proj->casterId = CGameObject_data.Get();
@@ -9709,7 +9703,7 @@ loadProjectile:
         proj->holdOffset = state.range;
         proj->fromAbility = (flags.type == ScriptConst::COMMAND_TYPE_USE_ABILITY);
         _ReadWriteBarrier();
-        proj->projectileRow = state.projectileRow;
+        proj->projectileRow = projectileRow;
         proj->attachedVfxRow = attachedVfxRow;
         Command *command = state.commandData.cmd;
         proj->ammoBaseItem = state.value.baseItem;
@@ -10229,7 +10223,7 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
     struct
     {
         bool force;
-        CreatureTreeEntry *entries;
+        const CreatureTreeEntry *entries;
     } query;
     struct
     {
@@ -10259,7 +10253,7 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
 
     ECBase::ECDynArray<CreatureTreeEntry> *results = area->SpatialQuerySphere(&room->masks, &sphere);
     unsigned count = results->size();
-    query.entries = results->size() ? &*results->begin() : 0;
+    query.entries = results->GetData();
     struct
     {
         Math::Vector4f to, from;
@@ -11116,10 +11110,8 @@ void CCCreature::RefreshPoolMemberState()
             paralyzed.Set(HasParalyzeEffect());
             poisoned.Set(HasPoisonEffect());
             CCCreatureStats *st = stats.Get();
-            unsigned int flags = GetEffectsFlags();
-            st->SetQuickbarLocked((flags & 0x100) != 0);
-            flags = GetEffectsFlags();
-            locals.canChange = (flags & 0x200) == 0;
+            st->SetQuickbarLocked((GetEffectsFlags() & 0x100) != 0);
+            locals.canChange = (GetEffectsFlags() & 0x200) == 0;
             canChangeEquipment.Set(locals.canChange);
             RefreshEffectList();
             unsigned int controlled;
