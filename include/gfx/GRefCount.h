@@ -244,11 +244,12 @@ template <class C> class GPtr
         pObject = psrc;
         return *this;
     }
-    GINLINE GPtr<C> &SetPtr(C &src)
+    // Take ownership of an existing reference, including a null result.
+    GINLINE GPtr<C> &AdoptPtr(C *psrc)
     {
         if (pObject)
             pObject->Release();
-        pObject = &src;
+        pObject = psrc;
         return *this;
     }
 

@@ -539,13 +539,14 @@ GFxMovieDefImpl *GFxMovieRoot::CreateImageMovieDef(GFxImageResource *pimageResou
     GPtr<GFxLoadStates> plsRef;
     if (!pls)
     {
-        plsRef = *new GFxLoadStates(pLevel0Def->pLoaderImpl, pSharedState);
+        plsRef.AdoptPtr(new GFxLoadStates(pLevel0Def->pLoaderImpl, pSharedState));
         pls = plsRef;
     }
     if (pimageResource)
     {
         GFxResourceKey key = GFxMovieDataDef::CreateMovieFileKey(purl, 0, 0, 0, 0);
-        GPtr<GFxMovieDataDef> pdataDef = *new GFxMovieDataDef(key, GFxMovieDataDef::MT_Image, purl);
+        GPtr<GFxMovieDataDef> pdataDef(new GFxMovieDataDef(key, GFxMovieDataDef::MT_Image, purl),
+                                       GPtr<GFxMovieDataDef>::Adopt);
         if (!pdataDef)
             return pdefImpl;
         pdataDef->InitImageFileMovieDef(0, pimageResource, bilinear);
@@ -1010,7 +1011,7 @@ GFxLoadQueueEntry::GFxLoadQueueEntry(SInt levelArg, const GFxString &urlArg, Loa
 GFxMoviePreloadTask::GFxMoviePreloadTask(GFxMovieRoot *pmovieRoot, const GFxString &url, bool stripped, bool quietOpen)
     : GFxTask(GFxTask::Id_MovieDataLoad), Url(url), Done(0)
 {
-    pLoadStates = *new GFxLoadStates(pmovieRoot->pLevel0Def->pLoaderImpl, pmovieRoot->GetSharedImpl());
+    pLoadStates.AdoptPtr(new GFxLoadStates(pmovieRoot->pLevel0Def->pLoaderImpl, pmovieRoot->GetSharedImpl()));
     LoadFlags =
         (pmovieRoot->pLevel0Def->GetLoadFlags() & ~(GFxLoader::LoadWaitCompletion | GFxLoader::LoadWaitFrame1)) |
         GFxLoader::LoadImageFiles;
@@ -1746,12 +1747,12 @@ void GFxMoviePreloadTask::Execute()
     if (UrlStrGfx.GetLength() > 0)
     {
         GFxURLBuilder::LocationInfo location(GFxURLBuilder::File_LoadMovie, UrlStrGfx, Level0Path);
-        pDefImpl = *GFxLoaderImpl::CreateMovie_LoadState(pLoadStates, location, LoadFlags, 0);
+        pDefImpl.AdoptPtr(GFxLoaderImpl::CreateMovie_LoadState(pLoadStates, location, LoadFlags, 0));
     }
     if (!pDefImpl)
     {
         GFxURLBuilder::LocationInfo location(GFxURLBuilder::File_LoadMovie, Url, Level0Path);
-        pDefImpl = *GFxLoaderImpl::CreateMovie_LoadState(pLoadStates, location, LoadFlags, 0);
+        pDefImpl.AdoptPtr(GFxLoaderImpl::CreateMovie_LoadState(pLoadStates, location, LoadFlags, 0));
     }
     GAtomicOps<UInt32>::Exchange_Sync(&Done, 1);
 }
@@ -1762,7 +1763,7 @@ void GFxLoadVarsTask::Execute()
     GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadVars, Url, Level0Path);
     GFxString fileName;
     pLoadStates->BuildURL(&fileName, loc);
-    GPtr<GFile> pfile = *pLoadStates->OpenFile(fileName.ToCStr(), 0);
+    GPtr<GFile> pfile(pLoadStates->OpenFile(fileName.ToCStr(), 0), GPtr<GFile>::Adopt);
     if (pfile)
         Succeeded = GFx_ReadLoadVariables(pfile, &Data, &FileLen);
     else
@@ -2428,7 +2429,7 @@ GFxLoadQueueEntryMT_LoadMovie::GFxLoadQueueEntryMT_LoadMovie(GFxLoadQueueEntry *
                     (movie->GetLevelMovie(0)->GetResourceMovieDef()->GetSWFFlags() & GFxMovieInfo::SWF_Stripped) != 0;
         }
     }
-    pPreloadTask = *new GFxMoviePreloadTask(pMovieRoot, pQueueEntry->URL, stripped, entry->QueitOpen);
+    pPreloadTask.AdoptPtr(new GFxMoviePreloadTask(pMovieRoot, pQueueEntry->URL, stripped, entry->QueitOpen));
     pMovieRoot->GetTaskManager()->AddTask(pPreloadTask);
 }
 
@@ -2441,10 +2442,10 @@ GFxLoadQueueEntryMT_LoadMovie::~GFxLoadQueueEntryMT_LoadMovie()
 GFxLoadQueueEntryMT_LoadVars::GFxLoadQueueEntryMT_LoadVars(GFxLoadQueueEntry *pqueueEntry, GFxMovieRoot *pmovieRoot)
     : GFxLoadQueueEntryMT(pqueueEntry, pmovieRoot)
 {
-    pLoadStates = *new GFxLoadStates(pMovieRoot->pLevel0Def->pLoaderImpl, pMovieRoot->GetSharedImpl());
+    pLoadStates.AdoptPtr(new GFxLoadStates(pMovieRoot->pLevel0Def->pLoaderImpl, pMovieRoot->GetSharedImpl()));
     GFxString level0Path;
     pMovieRoot->GetLevel0Path(&level0Path);
-    pTask = *new GFxLoadVarsTask(pLoadStates, level0Path, pqueueEntry->URL);
+    pTask.AdoptPtr(new GFxLoadVarsTask(pLoadStates, level0Path, pqueueEntry->URL));
     pMovieRoot->GetTaskManager()->AddTask(pTask);
 }
 
@@ -2457,10 +2458,10 @@ GFxLoadQueueEntryMT_LoadVars::~GFxLoadQueueEntryMT_LoadVars()
 GFxLoadQueueEntryMT_LoadXML::GFxLoadQueueEntryMT_LoadXML(GFxLoadQueueEntry *pqueueEntry, GFxMovieRoot *pmovieRoot)
     : GFxLoadQueueEntryMT(pqueueEntry, pmovieRoot)
 {
-    pLoadStates = *new GFxLoadStates(pMovieRoot->pLevel0Def->pLoaderImpl, pMovieRoot->GetSharedImpl());
+    pLoadStates.AdoptPtr(new GFxLoadStates(pMovieRoot->pLevel0Def->pLoaderImpl, pMovieRoot->GetSharedImpl()));
     GFxString level0Path;
     pMovieRoot->GetLevel0Path(&level0Path);
-    pTask = *new GFxLoadXMLTask(pLoadStates, level0Path, pqueueEntry->URL, pqueueEntry->XMLHolder);
+    pTask.AdoptPtr(new GFxLoadXMLTask(pLoadStates, level0Path, pqueueEntry->URL, pqueueEntry->XMLHolder));
     pMovieRoot->GetTaskManager()->AddTask(pTask);
 }
 
@@ -2473,10 +2474,10 @@ GFxLoadQueueEntryMT_LoadXML::~GFxLoadQueueEntryMT_LoadXML()
 GFxLoadQueueEntryMT_LoadCSS::GFxLoadQueueEntryMT_LoadCSS(GFxLoadQueueEntry *pqueueEntry, GFxMovieRoot *pmovieRoot)
     : GFxLoadQueueEntryMT(pqueueEntry, pmovieRoot)
 {
-    pLoadStates = *new GFxLoadStates(pMovieRoot->pLevel0Def->pLoaderImpl, pMovieRoot->GetSharedImpl());
+    pLoadStates.AdoptPtr(new GFxLoadStates(pMovieRoot->pLevel0Def->pLoaderImpl, pMovieRoot->GetSharedImpl()));
     GFxString level0Path;
     pMovieRoot->GetLevel0Path(&level0Path);
-    pTask = *new GFxLoadCSSTask(pLoadStates, level0Path, pqueueEntry->URL, pqueueEntry->CSSHolder);
+    pTask.AdoptPtr(new GFxLoadCSSTask(pLoadStates, level0Path, pqueueEntry->URL, pqueueEntry->CSSHolder));
     pMovieRoot->GetTaskManager()->AddTask(pTask);
 }
 
@@ -2782,14 +2783,15 @@ void GFxMovieRoot::AddMovieLoadQueueEntry(GFxLoadQueueEntry *pentry)
 GFxSprite *GFxMovieRoot::CreateEmptySprite(GFxLoadStates *pls, SInt level)
 {
     GFxResourceKey key = GFxMovieDataDef::CreateMovieFileKey("", 0, 0, 0, 0);
-    GPtr<GFxMovieDataDef> pdataDef = *new GFxMovieDataDef(key, GFxMovieDataDef::MT_Empty, "");
+    GPtr<GFxMovieDataDef> pdataDef(new GFxMovieDataDef(key, GFxMovieDataDef::MT_Empty, ""),
+                                   GPtr<GFxMovieDataDef>::Adopt);
     GPtr<GFxMovieDefImpl> pdefImpl;
     if (pdataDef)
     {
         pdataDef->InitEmptyMovieDef();
         pls->SetRelativePathForDataDef(pdataDef);
-        pdefImpl = *new GFxMovieDefImpl(pdataDef, pls->GetBindStates(), pls->pLoaderImpl, 0,
-                                        pSharedState->GetDelegate(), true);
+        pdefImpl.AdoptPtr(new GFxMovieDefImpl(pdataDef, pls->GetBindStates(), pls->pLoaderImpl, 0,
+                                              pSharedState->GetDelegate(), true));
     }
     if (!pdefImpl)
         return 0;
@@ -2868,7 +2870,7 @@ void GFxMovieRoot::LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const
             ptarget = GetLevelMovie(pentry->Level);
             if (!ptarget)
             {
-                ptarget = *CreateEmptySprite(pls, pentry->Level);
+                ptarget.AdoptPtr(CreateEmptySprite(pls, pentry->Level));
                 if (!ptarget)
                     return;
             }
@@ -2935,7 +2937,7 @@ void GFxMovieRoot::RemoveTopmostLevelCharacter(GFxCharacter *pch)
 GFxTextAllocator *GFxMovieRoot::GetTextAllocator()
 {
     if (!pTextAllocator)
-        pTextAllocator = *new GFxTextAllocator();
+        pTextAllocator.AdoptPtr(new GFxTextAllocator());
     return pTextAllocator;
 }
 
@@ -2991,7 +2993,7 @@ void GFxMovieRoot::ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls
         {
             GFxString fileName;
             pls->BuildURL(&fileName, *ploc);
-            GPtr<GFile> pfile = *pls->OpenFile(fileName.ToCStr());
+            GPtr<GFile> pfile(pls->OpenFile(fileName.ToCStr()), GPtr<GFile>::Adopt);
             if (pfile)
             {
                 if (pentry->LoadVarsHolder.GetType() == GASValue::OBJECT)
@@ -3351,7 +3353,7 @@ void GFxSwfEvent::Read(GFxStream *in, UInt32 flags)
         in->LogParseAction("---- actions for event 0x%X (%s)\n", Event.Id,
                            GASStringBuiltinManager::GetBuiltinCStr(Event.GetFunctionNameBuiltinType()));
     }
-    pActionOpData = *new GASActionBufferData();
+    pActionOpData.AdoptPtr(new GASActionBufferData());
     pActionOpData->Read(in);
     if (pActionOpData->GetLength() != eventLength)
     {
@@ -3377,7 +3379,7 @@ void GFxSwfEvent::AttachTo(GFxASCharacter *ch) const
     {
         GTL::garray<GASWithStackEntry> emptyWithStack;
         GASEnvironment *penv = ch->GetASEnvironment();
-        GPtr<GASActionBuffer> pbuff = *new GASActionBuffer(penv->GetSC(), pActionOpData);
+        GPtr<GASActionBuffer> pbuff(new GASActionBuffer(penv->GetSC(), pActionOpData), GPtr<GASActionBuffer>::Adopt);
         GASValue val(GASFunctionRef(*new GASAsFunctionObject(penv, pbuff, 0, pActionOpData->GetLength(), emptyWithStack,
                                                              GASActionBuffer::Exec_Event)));
         ch->SetEventHandlers(Event, val);
@@ -3680,7 +3682,7 @@ void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion
             if (numFilters)
             {
                 if (!Pos.TextFilter)
-                    Pos.TextFilter = *new GFxTextFilter;
+                    Pos.TextFilter.AdoptPtr(new GFxTextFilter);
                 for (UInt i = 0; i < numFilters; i++)
                 {
                     const GFxFilterDesc &filter = filters[i];
@@ -3790,8 +3792,9 @@ bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
 
             GFxCharacterCreateInfo ccinfo = pparent->GetResourceMovieDef()->GetCharacterCreateInfo(
                 GFxResourceId(GFxCharacterDef::CharId_EmptyMovieClip));
-            GPtr<GFxASCharacter> pnewChar = *static_cast<GFxASCharacter *>(
-                ccinfo.pCharDef->CreateCharacterInstance(pparent, NewCharId, ccinfo.pBindDefImpl));
+            GPtr<GFxASCharacter> pnewChar(static_cast<GFxASCharacter *>(ccinfo.pCharDef->CreateCharacterInstance(
+                                              pparent, NewCharId, ccinfo.pBindDefImpl)),
+                                          GPtr<GFxASCharacter>::Adopt);
             pnewChar->SetCreateFrame(pOldChar->GetCreateFrame());
             pnewChar->SetDepth(pOldChar->GetDepth());
             if (!pOldChar->HasInstanceBasedName())
@@ -3826,8 +3829,9 @@ bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
                 return true;
         }
 
-        GPtr<GFxSprite> pnewChar =
-            *new GFxSprite(pmovieDef->GetDataDef(), pmovieDef, pMovieRoot, pparent, NewCharId, true);
+        GPtr<GFxSprite> pnewChar(
+            new GFxSprite(pmovieDef->GetDataDef(), pmovieDef, pMovieRoot, pparent, NewCharId, true),
+            GPtr<GFxSprite>::Adopt);
         pnewChar->SetPlayState(GFxMovie::Stopped);
         if (!checkExtensions)
             pnewChar->SetNoAdvanceLocalFlag();
@@ -3992,9 +3996,10 @@ void GFxMovieRoot::ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates
         if (isImage)
         {
             GPtr<GFxImageLoader> pimageLoader = pSharedState->GetImageLoader();
-            GPtr<GFxImageResource> pimageRes = *GFxLoaderImpl::LoadMovieImage(urlStr.ToCStr(), pimageLoader, plog);
+            GPtr<GFxImageResource> pimageRes(GFxLoaderImpl::LoadMovieImage(urlStr.ToCStr(), pimageLoader, plog),
+                                             GPtr<GFxImageResource>::Adopt);
             if (pimageRes)
-                pdefImpl = *CreateImageMovieDef(pimageRes, bilinear, urlStr.ToCStr(), pls);
+                pdefImpl.AdoptPtr(CreateImageMovieDef(pimageRes, bilinear, urlStr.ToCStr(), pls));
             else if (plog)
                 plog->LogScriptWarning("LoadMovieImageCallback failed to load image \"%s\"\n", urlStr.ToCStr());
         }
@@ -4007,12 +4012,12 @@ void GFxMovieRoot::ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates
             if (urlStrGfx.GetLength() > 0)
             {
                 GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadMovie, urlStrGfx, level0Path);
-                pdefImpl = *GFxLoaderImpl::CreateMovie_LoadState(pls, loc, lf);
+                pdefImpl.AdoptPtr(GFxLoaderImpl::CreateMovie_LoadState(pls, loc, lf));
             }
             if (!pdefImpl)
             {
                 GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadMovie, urlStr, level0Path);
-                pdefImpl = *GFxLoaderImpl::CreateMovie_LoadState(pls, loc, lf);
+                pdefImpl.AdoptPtr(GFxLoaderImpl::CreateMovie_LoadState(pls, loc, lf));
             }
             if (pdefImpl)
                 fileLength = pdefImpl->GetFileBytes();
@@ -4021,7 +4026,7 @@ void GFxMovieRoot::ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates
         }
 
         if (pdefImpl)
-            pnewChar = *new GFxSprite(pdefImpl->GetDataDef(), pdefImpl, this, pparent, newCharId, true);
+            pnewChar.AdoptPtr(new GFxSprite(pdefImpl->GetDataDef(), pdefImpl, this, pparent, newCharId, true));
     }
 
     bool loadSuccess = (pnewChar.GetPtr() != 0);
@@ -4032,8 +4037,8 @@ void GFxMovieRoot::ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates
         {
             GFxCharacterCreateInfo ccinfo = pparent->GetResourceMovieDef()->GetCharacterCreateInfo(
                 GFxResourceId(GFxCharacterDef::CharId_EmptyMovieClip));
-            pnewChar = *static_cast<GFxSprite *>(
-                ccinfo.pCharDef->CreateCharacterInstance(pparent, newCharId, ccinfo.pBindDefImpl));
+            pnewChar.AdoptPtr(static_cast<GFxSprite *>(
+                ccinfo.pCharDef->CreateCharacterInstance(pparent, newCharId, ccinfo.pBindDefImpl)));
         }
         if (pnewChar)
         {
@@ -4097,7 +4102,7 @@ void GFxMovieRoot::ProcessLoadQueue()
     {
         GFxLoadQueueEntry *pentry = pLoadQueueHead;
         pLoadQueueHead = pentry->pNext;
-        GPtr<GFxLoadStates> pls = *new GFxLoadStates(pLevel0Def->pLoaderImpl, pSharedState);
+        GPtr<GFxLoadStates> pls(new GFxLoadStates(pLevel0Def->pLoaderImpl, pSharedState), GPtr<GFxLoadStates>::Adopt);
         GFxString level0Path;
         GetLevel0Path(&level0Path);
         if (pentry->Type & GFxLoadQueueEntry::LTF_VarsFlag)
@@ -4163,18 +4168,18 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
     GFxState *pstates[_countof(stateQuery)] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     pSharedState->GetStatesAddRef(pstates, stateQuery, _countof(stateQuery));
-    pUserEventHandler = *static_cast<GFxUserEventHandler *>(pstates[0]);
-    pFSCommandHandler = *static_cast<GFxFSCommandHandler *>(pstates[1]);
-    pExtIntfHandler = *static_cast<GFxExternalInterface *>(pstates[2]);
-    pac = *static_cast<GFxActionControl *>(pstates[3]);
-    pCachedLog = *static_cast<GFxLog *>(pstates[4]);
+    pUserEventHandler.AdoptPtr(static_cast<GFxUserEventHandler *>(pstates[0]));
+    pFSCommandHandler.AdoptPtr(static_cast<GFxFSCommandHandler *>(pstates[1]));
+    pExtIntfHandler.AdoptPtr(static_cast<GFxExternalInterface *>(pstates[2]));
+    pac.AdoptPtr(static_cast<GFxActionControl *>(pstates[3]));
+    pCachedLog.AdoptPtr(static_cast<GFxLog *>(pstates[4]));
 
     UByte fontChanges;
     {
-        GPtr<GFxFontLib> pfontLib = *static_cast<GFxFontLib *>(pstates[5]);
-        GPtr<GFxFontMap> pfontMap = *static_cast<GFxFontMap *>(pstates[6]);
-        GPtr<GFxFontProvider> pfontProvider = *static_cast<GFxFontProvider *>(pstates[7]);
-        GPtr<GFxTranslator> ptranslator = *static_cast<GFxTranslator *>(pstates[8]);
+        GPtr<GFxFontLib> pfontLib(static_cast<GFxFontLib *>(pstates[5]), GPtr<GFxFontLib>::Adopt);
+        GPtr<GFxFontMap> pfontMap(static_cast<GFxFontMap *>(pstates[6]), GPtr<GFxFontMap>::Adopt);
+        GPtr<GFxFontProvider> pfontProvider(static_cast<GFxFontProvider *>(pstates[7]), GPtr<GFxFontProvider>::Adopt);
+        GPtr<GFxTranslator> ptranslator(static_cast<GFxTranslator *>(pstates[8]), GPtr<GFxTranslator>::Adopt);
         fontChanges =
             GFxFontManager::UpdateFontStates(pFontManagerStates, pfontLib, pfontMap, pfontProvider, ptranslator);
     }
@@ -4542,7 +4547,7 @@ bool GFxMovieRoot::SetVariableArray(SetArrayType type, const char *name, UInt in
     }
     else
     {
-        array = *new GASArrayObject(pLevel0Movie->GetASEnvironment());
+        array.AdoptPtr(new GASArrayObject(pLevel0Movie->GetASEnvironment()));
     }
     if (index + count > UInt(array->GetSize()))
         array->Resize(index + count);
@@ -4611,7 +4616,7 @@ bool GFxMovieRoot::SetVariableArraySize(const char *name, UInt size, SetVarType 
         }
     }
 
-    array = *new GASArrayObject(pLevel0Movie->GetASEnvironment());
+    array.AdoptPtr(new GASArrayObject(pLevel0Movie->GetASEnvironment()));
     array->Resize(size);
     GASValue value;
     value.SetAsObject(array);
@@ -4633,12 +4638,12 @@ GFxMovieRoot::GFxMovieRoot()
     pLoadQueueMTHead = 0;
     FrameTime = 1.0f / 12.0f;
 
-    pSharedState = *new GFxSharedStateImpl(0);
+    pSharedState.AdoptPtr(new GFxSharedStateImpl(0));
     pASMouseListener = 0;
-    pKeyboardState = *new GFxKeyboardState;
-    pGlobalContext = *new GASGlobalContext(this);
+    pKeyboardState.AdoptPtr(new GFxKeyboardState);
+    pGlobalContext.AdoptPtr(new GASGlobalContext(this));
     pRetValHolder = new ReturnValueHolder(pGlobalContext);
-    pFontManagerStates = *new GFxFontManagerStates(pSharedState);
+    pFontManagerStates.AdoptPtr(new GFxFontManagerStates(pSharedState));
 
     ViewScaleX = 1.0f;
     ViewScaleY = 1.0f;
@@ -4792,7 +4797,8 @@ void GFxMovieRoot::Restart()
     AlwaysEnableFocusArrowKeys = Bool3W();
     DisableFocusAutoRelease = Bool3W();
 
-    GPtr<GFxSprite> pmovie = *new GFxSprite(pdef->GetDataDef(), pdef, this, 0, GFxResourceId(), false);
+    GPtr<GFxSprite> pmovie(new GFxSprite(pdef->GetDataDef(), pdef, this, 0, GFxResourceId(), false),
+                           GPtr<GFxSprite>::Adopt);
     if (!pmovie)
         return;
 
