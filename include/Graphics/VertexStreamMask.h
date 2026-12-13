@@ -16,10 +16,7 @@ class VertexStreamMask
     void SetTexCoords(unsigned int value); // 0x00837BF0
     void SetColors(unsigned char value);
     bool HasUsage(int usage) const;
-    union {
-        unsigned int bits;
-        unsigned int usage;
-    };
+    unsigned int bits;         // +0x0
     unsigned int texcoordSets; // +0x4
     unsigned char colourSets;  // +0x8
 };

@@ -13,7 +13,7 @@ Graphics::VertexStreamMask::VertexStreamMask() : bits(0), texcoordSets(0), colou
 // FUNCTION: 0x00867ED0
 void Graphics::VertexStreamMask::Merge(const Graphics::VertexStreamMask &other)
 {
-    usage |= other.usage;
+    bits |= other.bits;
     texcoordSets |= other.texcoordSets;
     colourSets |= other.colourSets;
 }
@@ -47,7 +47,7 @@ const unsigned int Graphics::VertexStreamMask::s_usageBit[14] = {1,   2,   4,   
 // FUNCTION: 0x00867F40
 void Graphics::VertexStreamMask::SetUsage(unsigned int value)
 {
-    usage = value;
+    bits = value;
 }
 
 // From src/Rendering/0x00867F50_Graphics_VertexStreamMask_SetColors.cpp
