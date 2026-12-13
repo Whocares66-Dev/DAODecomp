@@ -440,7 +440,7 @@ static inline void InitMovementWorld(MovementController &mc, Pathfinding::World 
 static inline void AddActionProgressMember(SmartData::IAttribute *self, const ECBase::ECString &name,
                                            SubActionProgress *value)
 {
-    unsigned int key = Crc32Wide(name.c_str(), static_cast<int>(name.size()));
+    unsigned int key = Crc32Wide(name.c_str(), name.size());
     self->AddMember(key, &value->progress);
     self->SetMemberName(&name, key);
 }
@@ -1691,7 +1691,7 @@ void CCCreature::MakeAmmunition(int ammoBaseItem, CCItem *launcher, int weaponSe
 {
     if ((g_inventoryFlags & 0x200) == 0)
     {
-        CCItem *item = new CCItem(-1, (int)ammoBaseItem);
+        CCItem *item = new CCItem(-1, ammoBaseItem);
         item->defaultAmmo.Set(true);
         item->droppable = 0;
         ECBase::ECString str;
@@ -2519,7 +2519,7 @@ bool CCCreature::ForScript_IsHumanoid()
     if (appearance != 0)
     {
         unsigned short row = appearance->appearanceType;
-        humanoid = CAppearance::IsCombatHumanoid(static_cast<unsigned int>(row));
+        humanoid = CAppearance::IsCombatHumanoid(row);
     }
     return humanoid;
 }
@@ -2740,7 +2740,7 @@ int CCCreature::IsHostileTo(int otherId)
     if (hostility != 0)
     {
         unsigned int id = CGameObject_data.Get();
-        result = hostility->ForScript_IsObjectHostile(id, (unsigned int)otherId);
+        result = hostility->ForScript_IsObjectHostile(id, otherId);
     }
     return result;
 }
@@ -2771,7 +2771,7 @@ int CCCreature::CanPerceive(unsigned int id, CCArea *area, CRoom *r, const float
                             q.y = other->position.y;
                             q.z = other->position.z;
                             float d = Math::Vector4f::Distance2D(&q, &p);
-                            if ((double)d < 60.0)
+                            if (d < 60.0)
                             {
                                 return 1;
                             }
@@ -3383,7 +3383,7 @@ bool CCCreature::InStrikingReach(CCObject *target)
     bool result = true;
     if (target->objectType == 6)
     {
-        float reach = (float)(CCObject::PersonalSpaces(this, target) + 1.2000000476837158);
+        float reach = CCObject::PersonalSpaces(this, target) + 1.2f;
         Math::Vector4f out;
         target->GetStrikePoint(&out, &position);
         out.v = _mm_sub_ps(position.v, out.v);
@@ -3523,10 +3523,10 @@ int CCCreature::PlayAttackAnimationRow(int row)
             blend = BlendLength(dur, -2.0f);
             int diff = lengthMs - blend;
             lengthMs = blend + dur;
-            speed = (float)diff / (float)dur;
+            speed = static_cast<float>(diff) / dur;
         }
     }
-    Play(row, speed, (float)(1000.0 / (float)blend), 1);
+    Play(row, speed, 1000.0f / blend, 1);
     return lengthMs - blend;
 }
 
@@ -3536,7 +3536,7 @@ int CCCreature::GetMinimapFlags()
     int flags = 0;
     unsigned int controlled;
     if (g_clientExoApp == 0)
-        controlled = (unsigned int)-1;
+        controlled = 0xffffffff;
     else
         controlled = g_clientExoApp->GetControlledCreatureId();
 
@@ -3595,7 +3595,7 @@ void EffectGUIInfo::SyncFromEffect(CGameEffect *e)
     }
     else
     {
-        a68.Set((float)(e->duration - e->elapsed) / (float)e->duration);
+        a68.Set(static_cast<float>(e->duration - e->elapsed) / e->duration);
     }
     a78.Set(e->duration - e->elapsed);
     a88.Set(e->ConsidersHostile());
@@ -3863,8 +3863,8 @@ void CCCreature::OnAnimationPlayed()
 void CCCreature::UpdateAILevel()
 {
     int level = -1;
-    unsigned int id = CGameObject_data.Get();
-    if ((unsigned int)g_clientExoApp->GetControlledCreatureId() == id)
+    int id = CGameObject_data.Get();
+    if (g_clientExoApp->GetControlledCreatureId() == id)
     {
         level = 4;
     }
@@ -3934,8 +3934,8 @@ void CCCreature::UpdateVegetationSound(const float *position)
                          diff.m128_f32[2] * diff.m128_f32[2];
             if (dist > vegetationSoundDistance)
             {
-                unsigned int rowId = GetVegetationSoundRow();
-                if (0 < (int)rowId && g_rules != 0)
+                int rowId = GetVegetationSoundRow();
+                if (rowId > 0 && g_rules != 0)
                 {
                     GdaStore *gda = g_rules->gdaStore;
                     C2DASource *table = gda->FindTable(0x9b);
@@ -3949,7 +3949,7 @@ void CCCreature::UpdateVegetationSound(const float *position)
                         }
                         vel9F0.v = pos.v;
                         int r = rand() % 100;
-                        vegetationSoundDistance = (float)((double)r * 0.004f + 0.8f);
+                        vegetationSoundDistance = r * 0.004f + 0.8f;
                     }
                 }
             }
@@ -4052,7 +4052,7 @@ void CCCreature::ResetTwitchCountdown(int initial)
         base = (int)CRules::GetGlobalFloat(0xf, 0x3fc13de1, 0.0f);
     }
     if (base > 0)
-        idleTwitchCountdown = rand() % (int)((float)base * s_twitchCountdownSpreadFraction) + base;
+        idleTwitchCountdown = rand() % static_cast<int>(base * s_twitchCountdownSpreadFraction) + base;
     else
         idleTwitchCountdown = 0;
     idleTwitchCountdown += initial;
@@ -4622,9 +4622,9 @@ void CCCreature::UpdateCoarseSelectionActor()
     {
         float r = appearance->radius;
         if (GetHeight(0) >= r * 2.0f)
-            pos.z = (float)(pos.z - appearance->radius * 1.600000023841858);
+            pos.z = pos.z - appearance->radius * 1.6f;
         else
-            pos.z = (float)(pos.z - appearance->radius * 1.7999999523162842);
+            pos.z = pos.z - appearance->radius * 1.8f;
     }
     Math::Matrix4x4f m = Math::Matrix4x4f::TranslationFromVector4(pos);
     actor->SetGlobalPose(m.Floats());
@@ -4841,10 +4841,10 @@ void CCCreature::UpdateTerrainTilt()
         float curPitch = Quaternion::Pitch(&q);
         float curRoll = Quaternion::Roll(q);
         float t = fabsf(pitch - curPitch);
-        t = (float)(t / 180.0 < 1.0 ? t / 180.0 : 1.0);
+        t = t / 180.0f < 1.0f ? t / 180.0f : 1.0f;
         bodyTiltRateA = TiltLerp(s_terrainTiltMinRate, s_terrainTiltMaxRate, t);
         t = fabsf(roll - curRoll);
-        t = (float)(t / 180.0 < 1.0 ? t / 180.0 : 1.0);
+        t = t / 180.0f < 1.0f ? t / 180.0f : 1.0f;
         bodyTiltRateB = TiltLerp(s_terrainTiltMinRate, s_terrainTiltMaxRate, t);
     }
     placementDirty = false;
@@ -4948,7 +4948,7 @@ int CCCreature::PathBlocker()
 {
     static const double s_blockerDistanceSquared = 25.0;
     CCPlaceable *pl;
-    unsigned int result = (unsigned int)-1;
+    int result = -1;
     CCArea *area = GetArea();
     if (area != 0)
     {
@@ -5168,7 +5168,7 @@ float CCCreature::GetWeaponCombatRating(int hand)
         pItem = g_clientExoApp->GetItemById(offHand);
     if (pItem != 0)
     {
-        g_rules->GetFloat(6, (unsigned int)pItem->baseItemRow, 0xa2ce7725, &rating);
+        g_rules->GetFloat(6, pItem->baseItemRow, 0xa2ce7725, &rating);
     }
     return rating;
 }
@@ -5247,8 +5247,7 @@ float CCCreature::GetHandWeaponArmourPenetration(CCCreature *target, int hand)
     {
         float v = 0.0f;
         g_rules->GetFloat(6, item->baseItemRow, 0x16731bcd, &v);
-        double d = (double)v + 0.0;
-        result = (float)d;
+        result = v + 0.0f;
     }
     return result;
 }
@@ -5497,7 +5496,7 @@ void CCCreature::ForScript_SwitchWeaponSet(unsigned int index)
     Equipment *eq = *equipment.GetValueAddress();
     if (index == 0xffffffff)
     {
-        index = (eq->GetActiveWeaponSet() + 1) % (unsigned int)eq->GetSetCount();
+        index = (eq->GetActiveWeaponSet() + 1) % eq->GetSetCount();
     }
     unsigned int total = eq->GetSetCount();
     if (index < total)
@@ -5837,7 +5836,7 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
     heightOffset = 0.9f;
     if (appearance != 0)
     {
-        heightOffset = (float)(GetHeight(false) * 0.5);
+        heightOffset = GetHeight(false) * 0.5f;
     }
     local.z = (volatile float &)local.z + heightOffset;
     soundEmitter.SetPosition(local);
@@ -5862,7 +5861,7 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
     if (remaining < 0.0f)
     {
         int r = rand() % 100;
-        updateTimer = (float)r * 0.0020000000949949026 + 0.30000001192092896;
+        updateTimer = r * 0.002f + 0.3f;
         CCArea *area = GetArea();
         if (area != 0)
         {
@@ -5979,8 +5978,8 @@ bool CCCreature::BuildFootDownSoundKey(AnimEvent *event, unsigned int *key)
     {
         return false;
     }
-    int st = movementController.state;
-    soundMovementState = (unsigned char)st;
+    int state = movementController.state;
+    soundMovementState = state;
     int found = 0;
     const wchar_t *text = event->value;
     ECBase::ECString s(text);
@@ -6353,7 +6352,7 @@ void CCCreature::UpdateThreatTable()
     if (combatData->combatState != 0)
     {
         float factor = CreatureProperties_GetFloat(&stats.Get()->properties, 0x28);
-        float t = (float)((float)(unsigned int)objectTimer->deltaMilliseconds * 0.0010000000474974513);
+        float t = static_cast<unsigned int>(objectTimer->deltaMilliseconds) * 0.001f;
         float amount = t * factor;
         combatData->threatTable.UpdateAndSort(amount, &position);
     }
@@ -6627,8 +6626,8 @@ bool CCCreature::PushAside(CCCreature *other, const Math::Vector4f *dir)
     CCArea *area = Area();
     if (area != 0)
     {
-        int ok = area->GetSafeLocation(&target, (float)(other->PersonalSpace() * 5.0), other->Movement(), 0, &diff,
-                                       true, 0, 0.0f);
+        int ok =
+            area->GetSafeLocation(&target, other->PersonalSpace() * 5.0f, other->Movement(), 0, &diff, true, 0, 0.0f);
         if (ok != 0)
         {
             other->QueueMoveToLocation(&diff, 1, 0.0f, 0, 0, 1, 0, 1, 2, 1, 0);
@@ -6723,7 +6722,7 @@ void CCCreature::CreateMeleeRings()
 
     for (unsigned int j = 0; j < rings->rings.InlineSize(); ++j)
     {
-        self->UpdateMeleeRingCentre((int)j);
+        self->UpdateMeleeRingCentre(j);
     }
 }
 
@@ -6976,7 +6975,7 @@ bool CCCreature::MeetsItemPropertyCondition(CCItem *item, unsigned int propertyI
         ECBase::ECDynArray<SmartData::Attribute<int> > *props = obj->properties.GetValueAddress();
         if (props->RawFirst() != 0)
         {
-            unsigned int count = (unsigned int)(props->RawLast() - props->RawFirst());
+            unsigned int count = props->RawLast() - props->RawFirst();
             if (propertyIndex < count)
             {
                 itemConditionResult = 0;
@@ -7106,8 +7105,8 @@ void CCCreature::UpdateMovementSoundState(float dt)
 {
     UpdateSoundEmitters(dt);
     int state = movementController.state;
-    soundMovementState = (unsigned char)state;
-    switch ((unsigned char)state)
+    soundMovementState = state;
+    switch (soundMovementState)
     {
     case 1:
     case 4: {
@@ -7677,8 +7676,7 @@ void CCCreature::RaiseAbilityImpact(AnimationEvent *event)
         }
         ev->SetVector(0, &rec->location);
         ev->ownScript = L"ability_core";
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(), 10,
-                                                    ev);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, ev);
         if (GetAbilityType(rec->ability, 0) == 4)
         {
             CCItem *item = g_clientExoApp->GetItemById(rec->itemId);
@@ -8036,7 +8034,7 @@ int CCCreature::ForScript_GetClassRank(int classId)
         ClassRank *p = list[i];
         if (p != 0 && p->classId.Get() == (unsigned int)classId)
         {
-            return (int)p->rank.Get();
+            return p->rank.Get();
         }
     }
     return 0;
@@ -8181,7 +8179,7 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
                 {
                     ECBase::ECDynArray<Graphics::IRenderableNode *> nodes(0);
                     weapon->GetNodesOfKind(1, &nodes);
-                    int count = (int)nodes.InlineSize();
+                    int count = nodes.InlineSize();
                     for (int i = 0; i < count; ++i)
                     {
                         Graphics::MaterialObjectInstance *mo = nodes[i]->GetMaterialInstance();
@@ -8206,7 +8204,7 @@ static __forceinline void ApplyModelGoreToNodes(Graphics::IBaseObject *object, f
 {
     ECBase::ECDynArray<Graphics::IRenderableNode *> nodes(0);
     object->GetNodesOfKind(1, &nodes);
-    count = (int)nodes.InlineSize();
+    count = nodes.InlineSize();
     for (int i = 0; i < count; ++i)
     {
         Graphics::IRenderableNode *node = nodes[i];
@@ -8273,7 +8271,7 @@ void CCCreature::CreatePhysicsController(float a, float b)
         if (0.3499999940395355 > radius)
             radius = s_minRadius;
     }
-    float body = (float)(radius * 0.6000000238418579);
+    float body = radius * 0.6f;
     float slope = (float)cos(1.0471967458724976) + Math::EPSILON;
     radius = body < 0.1f ? 0.1f : body;
     controllerRadius = radius;
@@ -8326,7 +8324,7 @@ void CCCreature::SyncPositionFromController()
         p.z = p.z - controllerCenterY;
         if (controllerHeight != -1.0f)
         {
-            double h = (double)controllerHeight;
+            double h = controllerHeight;
             p.z = (float)((h - physicsController->GetHeight()) * 0.5 + p.z);
         }
         if (!physicsController->IsCollidingDown())
@@ -9134,9 +9132,7 @@ void CCCreature::SetActive(unsigned char on)
         }
     }
 
-    if ((g_clientExoApp == 0 ||
-         static_cast<unsigned char>(
-             g_clientExoApp->gameModeController->currentModeObject->ShouldShowSelectionRings())) &&
+    if ((g_clientExoApp == 0 || g_clientExoApp->gameModeController->currentModeObject->ShouldShowSelectionRings()) &&
         on)
     {
         SetSelectionVfx(selectionVfxRow, true);
@@ -9184,7 +9180,7 @@ void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
         physicsController->GetDebugPosition(&controllerPosition);
         controllerPosition.z = controllerPosition.z - controllerCenterY;
         float distanceSquared = Math::Vector4f::DistanceSquared(&position, &controllerPosition);
-        if (static_cast<double>(distanceSquared) > static_cast<double>(0.05f) || static_cast<unsigned char>(flag) != 0)
+        if (distanceSquared > 0.05f || static_cast<unsigned char>(flag) != 0)
         {
             if (g_clientExoApp == 0 || g_clientExoApp->gameModeController->currentMode == 9)
             {
@@ -9481,10 +9477,10 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
         ground.z = groundVector.z;
         double groundZ = ground.z;
         float threshold = (float)cos(1.0471967458724976);
-        threshold = (float)(threshold + 0.0000009999999974752427);
+        threshold = threshold + Math::EPSILON;
         if (groundZ < threshold)
         {
-            float nextSpeed = (float)(dt * 5.0 + slopeSlideSpeed);
+            float nextSpeed = dt * 5.0f + slopeSlideSpeed;
             slopeSlideSpeed = nextSpeed;
             if (nextSpeed > 20.0)
                 slopeSlideSpeed = 20.0f;
@@ -9501,7 +9497,7 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
         else
         {
             float &speed = slopeSlideSpeed;
-            float damping = (float)(1.0 - dt * 3.0);
+            float damping = 1.0f - dt * 3.0f;
             if (damping > 0.9f)
                 damping = 0.9f;
             else if (damping < 0.1f)
@@ -11153,12 +11149,12 @@ void CCCreature::RefreshPoolMemberState()
             locals.canChange = (flags & 0x200) == 0;
             canChangeEquipment.Set(locals.canChange);
             RefreshEffectList();
-            int controlled;
+            unsigned int controlled;
             if (g_clientExoApp == 0)
-                controlled = -1;
+                controlled = 0xffffffff;
             else
                 controlled = g_clientExoApp->GetControlledCreatureId();
-            if (controlled == (int)CGameObject_data.Get())
+            if (controlled == CGameObject_data.Get())
                 RefreshInputEffectGroups();
 
             EffectMatcherVector matchers(0);
@@ -11170,9 +11166,9 @@ void CCCreature::RefreshPoolMemberState()
             }
             if (outVec.Count() == 1)
             {
-                unsigned int id = CGameObject_data.Get();
+                int id = CGameObject_data.Get();
                 CGameEffect **slot = outVec.At(0);
-                if ((unsigned int)(*slot)->GetObject(0) == id)
+                if ((*slot)->GetObject(0) == id)
                 {
                     isSummonedCreature.Set(false);
                     summonedCreatureId.Set((*outVec.At(0))->GetObject(1));
@@ -11420,9 +11416,9 @@ void CCCreature::UpdateCorpseDecay(int dtMs)
     if (!CanCorpseDecay())
         return;
 
-    int count = (int)s_pendingCorpseIds.size();
+    unsigned int count = s_pendingCorpseIds.size();
     unsigned int limit = CClientOptions::GetCorpseLimit();
-    if ((unsigned int)count > limit)
+    if (count > limit)
         SetDecayDelay(0);
 
     decayTime = decayTime + dtMs;
@@ -11433,7 +11429,7 @@ void CCCreature::UpdateCorpseDecay(int dtMs)
         int remain = delta & ((delta < 0) - 1);
         if (remain < s_corpseFadeMs)
         {
-            SetFade((float)remain / (float)s_corpseFadeMs, true);
+            SetFade(static_cast<float>(remain) / s_corpseFadeMs, true);
             if (remain <= s_corpseDecayStepMs && !corpseDecayStarted)
                 DecayCorpse(false);
             s_pendingCorpseIds.RemoveValue(CGameObject_data.Get());
@@ -13098,8 +13094,8 @@ bool CCCreature::SetAppearance(CAppearance *requested, bool async, bool flag, bo
             projectiles->RemoveProjectilesStuckInTarget(targetId);
             RemoveVisualEffects();
             ReloadHeldItemModels();
-            unsigned int row = (requested)->appearanceType;
-            if (!CAppearance::IsCombatHumanoid((unsigned short)row))
+            unsigned short row = requested->appearanceType;
+            if (!CAppearance::IsCombatHumanoid(row))
                 AddWeaponAnimationTrees(2);
         }
 
