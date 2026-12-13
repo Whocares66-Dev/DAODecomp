@@ -49,6 +49,8 @@
 #include "SmartData/IAttribute.h"
 #include "SmartData/TokenManager.h"
 
+extern const unsigned char DAT_00B59403;
+
 Messages::ClassInfo BuyItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo SellItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo Store::s_classInfo = {-1, 0};
@@ -754,8 +756,6 @@ inline void Store::RegisterClass()
         Store::RegisterMessageHandlers();
     }
 }
-
-extern const unsigned char DAT_00B59403;
 
 // FUNCTION: 0x007ED830
 Store::Store()
