@@ -3132,7 +3132,7 @@ bool TxnPacket::GetBinaryField(const char *key, char *out, int size)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
-    unsigned n = (static_cast<unsigned>(size + 2) / 3) * 4 + 1;
+    unsigned n = ((size + 2u) / 3) * 4 + 1;
     char *buf = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(n, 2));
     if (!buf)
     {
@@ -3310,9 +3310,9 @@ void TransactorImpl::OnClosed()
 void TransactorImpl::OnError(int error)
 {
     Fesl::Debug *logger = DAT_00C1D9E8;
-    int local = error;
+    int reportedError = error;
     logger->Printf(0, "conn err %d\n", error);
-    stateNotifier->NotifyStateChange(0, &local);
+    stateNotifier->NotifyStateChange(0, &reportedError);
 }
 
 namespace Fesl
@@ -3712,13 +3712,13 @@ void eastl::fixed_pool_base::init(void *pMemory, size_t memorySize, size_t nodeS
     if (nodeSize < sizeof(Link))
         nodeSize = (alignment + sizeof(Link) - 1) & ~(alignment - 1);
 
-    Link *pLink = reinterpret_cast<Link *>((reinterpret_cast<uintptr_t>(pMemory) + alignment - 1) & ~(alignment - 1));
+    const uintptr_t aligned = (reinterpret_cast<uintptr_t>(pMemory) + alignment - 1) & ~(alignment - 1);
+    Link *pLink = new (reinterpret_cast<void *>(aligned)) Link;
     mpHead = pLink;
-    Link *const pLinkEnd =
-        reinterpret_cast<Link *>(static_cast<char *>(pMemory) + (memorySize / nodeSize - 1) * nodeSize);
+    const void *const pLinkEnd = static_cast<char *>(pMemory) + (memorySize / nodeSize - 1) * nodeSize;
     while (pLink < pLinkEnd)
     {
-        pLink->mpNext = reinterpret_cast<Link *>(reinterpret_cast<char *>(pLink) + nodeSize);
+        pLink->mpNext = new (reinterpret_cast<char *>(pLink) + nodeSize) Link;
         pLink = pLink->mpNext;
     }
     pLink->mpNext = NULL;
@@ -4805,22 +4805,25 @@ bool StatsReader::FUN_00423400(unsigned int index, Stat *out)
 
 // Stores connection details and reports the connection result.
 // FUNCTION: 0x00423460
-void ServiceHubImpl::FUN_00423460(short a, int b)
+void ServiceHubImpl::FUN_00423460(short port, int ip)
 {
-    if (b)
+    int *error;
+    if (ip)
     {
-        feslFields.address = b;
-        feslFields.port = a;
+        feslFields.address = ip;
+        feslFields.port = port;
         feslTransactor->stateNotifier->NotifyStateChange(2, 0);
-        *reinterpret_cast<bool *>(&b) = !DAT_00C1DA08->GetServerInfo()->IsSSLDisabled();
-        int result = feslConnection->Connect(&feslFields, *reinterpret_cast<bool *>(&b));
+        // VC8 reuses the resolved address slot for the secure flag (0x004234AF)
+        // and then the error reported to the notifier (0x004234D0).
+        bool *secure = new (&ip) bool(!DAT_00C1DA08->GetServerInfo()->IsSSLDisabled());
+        int result = feslConnection->Connect(&feslFields, *secure);
         if (!result)
             return;
-        b = result;
+        error = new (&ip) int(result);
     }
     else
-        b = -203;
-    feslTransactor->stateNotifier->NotifyStateChange(0, &b);
+        error = new (&ip) int(-203);
+    feslTransactor->stateNotifier->NotifyStateChange(0, error);
 }
 
 namespace Fesl
@@ -4955,11 +4958,11 @@ void Fesl::TelemetryManagerImpl::FUN_004236F0(TxnPacket *response, int)
 void Fesl::TelemetryManagerImpl::ReportSystemInfo()
 {
     SubmitEvent(0x48445752, 0x4f505359, FUN_0041E700());
-    float space = 0.0f;
+    float availableGiB = 0.0f;
     ULARGE_INTEGER available;
     if (GetDiskFreeSpaceExA(0, &available, 0, 0))
-        space = static_cast<float>(static_cast<__int64>(available.QuadPart) * 9.313225746154785e-10);
-    FUN_0041E610(0x48445752, 0x48445350, space);
+        availableGiB = static_cast<__int64>(available.QuadPart) / 1073741824.0;
+    FUN_0041E610(0x48445752, 0x48445350, availableGiB);
 }
 
 // FUNCTION: 0x004238B0
@@ -5772,33 +5775,33 @@ bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
 // FUNCTION: 0x00424CE0
 bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction *req)
 {
-    Fesl::TransactionPayload *b = req->block;
-    if (!b)
+    Fesl::TransactionPayload *block = req->block;
+    if (!block)
     {
-        void *p = FeslAllocImpl(sizeof(Fesl::TransactionPayload));
-        b = p ? new (p) Fesl::TransactionPayload : 0;
-        req->block = b;
-        b->expectedSize = transactionTransport->vf24(msg);
+        void *memory = FeslAllocImpl(sizeof(Fesl::TransactionPayload));
+        block = memory ? new (memory) Fesl::TransactionPayload : 0;
+        req->block = block;
+        block->expectedSize = transactionTransport->vf24(msg);
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
-        b->data = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(b->expectedSize + 4, 1));
+        block->data = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(block->expectedSize + 4, 1));
     }
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     unsigned capacity = msg->capacity;
     char *text = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(capacity, 0));
     msg->GetString("data", text, msg->capacity);
-    unsigned len = strlen(text);
-    DirtySDK::Base64Decode(len, text, b->data + b->size);
-    b->size += (len >> 2) * 3;
+    unsigned encodedLength = strlen(text);
+    DirtySDK::Base64Decode(encodedLength, text, block->data + block->size);
+    block->size += (encodedLength >> 2) * 3;
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     DAT_00C1D9E0->vf08_Free(text, 0);
-    if (b->size < static_cast<unsigned>(b->expectedSize))
+    if (block->size < block->expectedSize)
         return false;
     Fesl::FeslAriesPacket result(msg->messageType, msg->flags & 0xdfffffff);
-    result.payload = b->data;
-    result.size = b->expectedSize;
+    result.payload = block->data;
+    result.size = block->expectedSize;
     result.fields.address = msg->value.address;
     result.fields.port = msg->value.port;
     OnPacket(&result);
@@ -8448,7 +8451,7 @@ Fesl::LegacyCommand *Fesl::TheaterService::vf04(TxnPacket *fields)
     LegacyCommand *entry = *cursor;
     while (entry)
     {
-        if (entry->code == static_cast<unsigned>(code))
+        if (entry->code == code)
             return *cursor;
         ++cursor;
         entry = *cursor;
@@ -9330,7 +9333,7 @@ void Fesl::AccountService::vf1C(TxnPacket *fields, const char *countryCode)
 // FUNCTION: 0x0042A810
 void Fesl::AccountService::vf20(TxnPacket *fields, int expires, char **attributes, unsigned count)
 {
-    char local_30[48];
+    char attributeKey[48];
     const char *txn = g_acctCmdNuCreateEncryptedToken.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
@@ -9339,10 +9342,10 @@ void Fesl::AccountService::vf20(TxnPacket *fields, int expires, char **attribute
     fields->SetNumber("attributes.[]", count);
     for (unsigned i = 0; i < count; ++i)
     {
-        sprintf(local_30, "attributes.%u.name", i);
-        fields->SetString(local_30, attributes[i * 2]);
-        sprintf(local_30, "attributes.%u.value", i);
-        fields->SetString(local_30, attributes[i * 2 + 1]);
+        sprintf(attributeKey, "attributes.%u.name", i);
+        fields->SetString(attributeKey, attributes[i * 2]);
+        sprintf(attributeKey, "attributes.%u.value", i);
+        fields->SetString(attributeKey, attributes[i * 2 + 1]);
     }
 }
 
@@ -11252,9 +11255,10 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
         else
             line.append("res ");
     }
-    char a = static_cast<int>(packet->type) >> 24;
-    char b = static_cast<int>(packet->type) >> 16;
-    char c = static_cast<int>(packet->type) >> 8;
+    int messageType = packet->type;
+    char a = messageType >> 24;
+    char b = messageType >> 16;
+    char c = messageType >> 8;
     char d = packet->type;
     if (isprint(a) && isprint(b) && isprint(c) && isprint(d))
     {
@@ -11343,7 +11347,7 @@ void TransactorImpl::Idle(int now)
     }
 
     transport->Update(now);
-    if (deadline && static_cast<unsigned>(now) >= deadline)
+    if (deadline && now >= deadline)
         FUN_0042A010(now);
 
     Fesl::IntrusiveList &queue = list;
@@ -11933,7 +11937,7 @@ void TransactorImpl::OnPacket(FeslAriesPacket *packet)
             TxnPacket *block = entry->response;
             if (!block->chunkCount)
                 block->AppendData(packet->payload, packet->size);
-            else if (block->capacity < static_cast<unsigned>(packet->size))
+            else if (block->capacity < packet->size)
             {
                 if (block->first)
                     block->AppendData(packet->payload, packet->size);
