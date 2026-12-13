@@ -15,10 +15,7 @@ class XML_Document_Node : public XMLParser3000::XMLNodeBuilder
     virtual void *StartChildElement(const wchar_t *, Online::NameValueMap *);
     virtual bool EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *, bool *);
     virtual void AppendText(const wchar_t *, int);
-    void *StartChildElement(wchar_t *, void *);
-    void *GetName(void *);
     ECBase::ECString GetName(); // 0x00596940: returns the name by value
-    void *GetText(void *);
     ECBase::ECString GetText(); // 0x00596960: returns the text by value
     template <class String> String &GetAttribute(const ECBase::ECString &name, String &defaultValue); // 0x005B5270
     bool HasDescendant(const ECBase::ECString *);
