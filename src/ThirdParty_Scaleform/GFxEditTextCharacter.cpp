@@ -415,8 +415,8 @@ bool GFxEditTextCharacter::SetStandardMember(StandardMember member, const GASVal
         Matrix m = GetMatrix();
         GASNumber xval = PixelsToTwips(val.ToNumber(GetASEnvironment()));
         GPointF p;
-        p.y = Float(xval);
-        p.x = Float(xval);
+        p.y = xval;
+        p.x = xval;
         p = m.TransformByInverse(p);
         const GRectF &viewRect = pDocument->GetViewRect();
         p.x -= viewRect.Left;
@@ -434,7 +434,7 @@ bool GFxEditTextCharacter::SetStandardMember(StandardMember member, const GASVal
     case M_y: {
         GASNumber yval = PixelsToTwips(val.ToNumber(GetASEnvironment()));
         Matrix m = GetMatrix();
-        GPointF p(0.0f, Float(yval));
+        GPointF p(0.0f, yval);
         p = m.TransformByInverse(p);
         const GRectF &viewRect = pDocument->GetViewRect();
         p.y -= viewRect.Top;
@@ -450,7 +450,7 @@ bool GFxEditTextCharacter::SetStandardMember(StandardMember member, const GASVal
         return false;
     }
     case M_width: {
-        Float width = Float(PixelsToTwips(val.ToNumber(GetASEnvironment())));
+        Float width = PixelsToTwips(val.ToNumber(GetASEnvironment()));
         GRectF viewRect = pDocument->GetViewRect();
         viewRect.SetWidth(width);
         pDocument->SetViewRect(viewRect);
@@ -458,7 +458,7 @@ bool GFxEditTextCharacter::SetStandardMember(StandardMember member, const GASVal
         return true;
     }
     case M_height: {
-        Float height = Float(PixelsToTwips(val.ToNumber(GetASEnvironment())));
+        Float height = PixelsToTwips(val.ToNumber(GetASEnvironment()));
         GRectF viewRect = pDocument->GetViewRect();
         viewRect.SetHeight(height);
         pDocument->SetViewRect(viewRect);
@@ -1695,7 +1695,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
     case M_blurX:
         if (envArg->CheckExtensions())
         {
-            pDocument->SetBlurX(Float(valArg.ToNumber(envArg)));
+            pDocument->SetBlurX(valArg.ToNumber(envArg));
             SetDirtyFlag();
             return true;
         }
@@ -1704,7 +1704,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
     case M_blurY:
         if (envArg->CheckExtensions())
         {
-            pDocument->SetBlurY(Float(valArg.ToNumber(envArg)));
+            pDocument->SetBlurY(valArg.ToNumber(envArg));
             SetDirtyFlag();
             return true;
         }
@@ -1713,7 +1713,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
     case M_blurStrength:
         if (envArg->CheckExtensions())
         {
-            pDocument->SetBlurStrength(Float(valArg.ToNumber(envArg)));
+            pDocument->SetBlurStrength(valArg.ToNumber(envArg));
             SetDirtyFlag();
             return true;
         }
@@ -1727,7 +1727,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         if (envArg->CheckExtensions())
         {
             pDocument->EnableSoftShadow();
-            pDocument->SetShadowAlpha(Float(valArg.ToNumber(envArg)));
+            pDocument->SetShadowAlpha(valArg.ToNumber(envArg));
             SetDirtyFlag();
             return true;
         }
@@ -1737,7 +1737,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         if (envArg->CheckExtensions())
         {
             pDocument->EnableSoftShadow();
-            pDocument->SetShadowAngle(Float(valArg.ToNumber(envArg)));
+            pDocument->SetShadowAngle(valArg.ToNumber(envArg));
             SetDirtyFlag();
             return true;
         }
@@ -1747,7 +1747,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         if (envArg->CheckExtensions())
         {
             pDocument->EnableSoftShadow();
-            pDocument->SetShadowBlurX(Float(valArg.ToNumber(envArg)));
+            pDocument->SetShadowBlurX(valArg.ToNumber(envArg));
             SetDirtyFlag();
             return true;
         }
@@ -1757,7 +1757,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         if (envArg->CheckExtensions())
         {
             pDocument->EnableSoftShadow();
-            pDocument->SetShadowBlurY(Float(valArg.ToNumber(envArg)));
+            pDocument->SetShadowBlurY(valArg.ToNumber(envArg));
             SetDirtyFlag();
             return true;
         }
@@ -1767,7 +1767,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         if (envArg->CheckExtensions())
         {
             pDocument->EnableSoftShadow();
-            pDocument->SetShadowDistance(Float(valArg.ToNumber(envArg)));
+            pDocument->SetShadowDistance(valArg.ToNumber(envArg));
             SetDirtyFlag();
             return true;
         }
@@ -1807,7 +1807,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         if (envArg->CheckExtensions())
         {
             pDocument->EnableSoftShadow();
-            pDocument->SetShadowStrength(Float(valArg.ToNumber(envArg)));
+            pDocument->SetShadowStrength(valArg.ToNumber(envArg));
             SetDirtyFlag();
             return true;
         }
@@ -1849,7 +1849,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         {
             GASNumber factorVar = valArg.ToNumber(envArg);
             if (factorVar > 0 && factorVar < 1000)
-                pDocument->SetFontScaleFactor(Float(factorVar));
+                pDocument->SetFontScaleFactor(factorVar);
             SetDirtyFlag();
         }
         break;
