@@ -1199,8 +1199,7 @@ UInt32 GAS_GetRandomNumber(GFxMovieRoot *proot)
 void GAS_Math_random(const GASFnCall &fnArg)
 {
     const double maxRandom = 0xffffffffu;
-    GASNumber numberVar = GAS_GetRandomNumber(fnArg.Env->GetMovieRoot()) / maxRandom;
-    fnArg.Result->SetNumber(numberVar);
+    fnArg.Result->SetNumber(GAS_GetRandomNumber(fnArg.Env->GetMovieRoot()) / maxRandom);
 }
 
 static inline GASObject *ClassObject(GASObjectInterface *object)
@@ -2331,13 +2330,14 @@ void GASActionBuffer::ProcessDeclDict(GASStringContext *psc, UInt startPc, UInt 
 {
     const UByte *buffer = GetBufferPtr();
     const int position = startPc;
+    const int endPosition = stopPc;
     if (DeclDictProcessedAt == position)
         return;
     if (DeclDictProcessedAt != -1)
     {
         if (logger.IsVerboseActionErrors())
             logger.LogScriptError("Error: ProcessDeclDict(%d, %d) - DeclDict was already processed at %d\n", position,
-                                  stopPc, DeclDictProcessedAt);
+                                  endPosition, DeclDictProcessedAt);
         return;
     }
     DeclDictProcessedAt = position;
