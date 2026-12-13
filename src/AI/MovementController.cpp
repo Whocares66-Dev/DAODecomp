@@ -585,10 +585,10 @@ bool MovementController::AdvanceWaypoint()
 
 static inline float Distance2DInline(const Math::Vector4f &a, const Math::Vector4f &b)
 {
-    __m128 d = _mm_sub_ps(a.v, b.v);
-    float zero = 0.0f;
-    float s = (d.m128_f32[1] * d.m128_f32[1] + d.m128_f32[0] * d.m128_f32[0]) + zero * zero;
-    return sqrtf(s);
+    Math::Vector4f delta;
+    delta.v = _mm_sub_ps(a.v, b.v);
+    delta.z = 0.0f;
+    return sqrtf(Dot3(delta, delta));
 }
 
 // FUNCTION: 0x00A63E80
@@ -671,7 +671,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
             currentPosition.v = waypoint.v;
             finished = true;
             AdvanceWaypoint();
-            goto useCurrentDirection;
+            heading = currentDirection.v;
         }
         else if (step < distance)
         {
@@ -684,7 +684,6 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
                     Vec *point = GetWaypoint(&result, path->NextWaypoint() + 1);
                     waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&position->x));
                     heading = Vector3::Normalized(&delta, &waypoint)->v;
-                    finished = false;
                 }
                 else
                 {
@@ -695,14 +694,13 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
                     _ReadBarrier();
                     waypoint.v = _mm_sub_ps(current, heading);
                     heading = Vector3::Normalized(&result, &waypoint)->v;
-                    finished = false;
                 }
             }
             else
             {
                 heading = currentDirection.v;
-                static_cast<volatile bool &>(finished) = false;
             }
+            finished = false;
         }
         else
         {
@@ -717,7 +715,6 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
     }
     else
     {
-    useCurrentDirection:
         heading = currentDirection.v;
     }
 
@@ -730,7 +727,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
     direction->v = waypoint.v;
     waypoint.v = _mm_add_ps(_mm_load_ps(&waypoint.x), blendedHeading);
     direction->v = Vector3::Normalized(&result, &waypoint)->v;
-    return static_cast<volatile bool &>(finished);
+    return finished;
 }
 
 // FUNCTION: 0x00A64350
