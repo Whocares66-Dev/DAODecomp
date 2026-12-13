@@ -7,6 +7,7 @@
 #include <new>
 #include "dao_vc8_intrin.h"
 #include "VC8StringOperations.h"
+#include "GraphicsStructures/PHYTypes.h"
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
 #include "GraphicsStructures/Object.h"
 #include "Physics/ShapePrototype.h"
@@ -37,36 +38,6 @@ template __declspec(noinline) void std::vector<GraphicsStructures::ObjectNodeBlu
 
 extern template GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<
     GraphicsStructures::ObjectBlueprint>::Get() const;
-
-namespace
-{
-// PHY shape codes used by ReadPHYShape (0x00589DB0) and SetShapeType (0x005AF600).
-enum PhyShapeType
-{
-    kNoShape = -1,
-    kSphereShape = 1,
-    kBoxShape = 2,
-    kCapsuleShape = 3,
-    kConvexShape = 4,
-    kMeshShape = 5
-};
-
-// PHYLoader::ReadPHYJoint (0x0058A550) dispatches the type-specific setters with these same codes.
-enum PhyJointType
-{
-    kNoJoint = -1,
-    kCylindricalJoint = 0,
-    kD6Joint = 1,
-    kDistanceJoint = 2,
-    kFixedJoint = 3,
-    kPointInPlaneJoint = 4,
-    kPointOnLineJoint = 5,
-    kPrismaticJoint = 6,
-    kPulleyJoint = 7,
-    kRevoluteJoint = 8,
-    kSphericalJoint = 9
-};
-} // namespace
 
 inline Physics::D6JointPrototype &GraphicsStructures::PHYToBlueprintBuilder::GetD6Joint()
 {
@@ -516,7 +487,8 @@ Physics::PrismaticJointPrototype::PrismaticJointPrototype() : JointPrototype()
 // From src/Physics/0x005AF3D0_Physics_BoxShapePrototype_BoxShapePrototype.cpp
 // FUNCTION: 0x005AF3D0
 Physics::BoxShapePrototype::BoxShapePrototype()
-    : Physics::ShapePrototype(kBoxShape, Math::Vector4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f)),
+    : Physics::ShapePrototype(GraphicsStructures::kBoxShape, Math::Vector4f(0.0f, 0.0f, 0.0f, 1.0f),
+                              Quaternion(0.0f, 0.0f, 0.0f, 1.0f)),
       dimensions(1.0f, 1.0f, 1.0f)
 {
 }
@@ -525,7 +497,7 @@ Physics::BoxShapePrototype::BoxShapePrototype()
 // src/Physics/0x005AF440_Physics_CapsuleShapePrototype_CapsuleShapePrototype.cpp
 // FUNCTION: 0x005AF440
 Physics::CapsuleShapePrototype::CapsuleShapePrototype()
-    : ShapePrototype(kCapsuleShape, Math::Vector4f(0.0f, 0.0f, 1.5f, 1.0f),
+    : ShapePrototype(GraphicsStructures::kCapsuleShape, Math::Vector4f(0.0f, 0.0f, 1.5f, 1.0f),
                      *Quaternion().FromAxisAngle(Vector3f(1.0f, 0.0f, 0.0f).simd.m128_f32, s_capsuleAxisRotation))
 {
     radius = 1.0f;
@@ -545,7 +517,7 @@ void Physics::CapsuleShapePrototype::GetMemoryFootprint(int *size, int *extra)
 // src/Physics/0x005AF4C0_Physics_SphereShapePrototype_SphereShapePrototype.cpp
 // FUNCTION: 0x005AF4C0
 Physics::SphereShapePrototype::SphereShapePrototype()
-    : ShapePrototype(kSphereShape, Math::Vector4f(0, 0, 0, 1), Quaternion(0, 0, 0, 1))
+    : ShapePrototype(GraphicsStructures::kSphereShape, Math::Vector4f(0, 0, 0, 1), Quaternion(0, 0, 0, 1))
 {
     radius = 1.0f;
 }

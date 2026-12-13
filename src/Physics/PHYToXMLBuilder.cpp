@@ -1,4 +1,5 @@
 #include "PCH/PhysicsPCH.h"
+#include "GraphicsStructures/PHYTypes.h"
 #include "GraphicsStructures/PHYToXMLBuilder.h"
 #include "Physics/PhysicsManager.h"
 #include "Physics/MemoryStream.h"
@@ -146,19 +147,19 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeType(int shape)
     shapeType = shape;
     switch (shape)
     {
-    case 2:
+    case kBoxShape:
         value = L"Box";
         break;
-    case 3:
+    case kCapsuleShape:
         value = L"Capsule";
         break;
-    case 4:
+    case kConvexShape:
         value = L"Convex";
         break;
-    case 5:
+    case kMeshShape:
         value = L"Mesh";
         break;
-    case 1:
+    case kSphereShape:
         value = L"Sphere";
         break;
     }
@@ -298,7 +299,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStre
     bool shortIndices;
     switch (shapeType)
     {
-    case 4: {
+    case kConvexShape: {
         NxConvexMeshDesc desc;
         NxConvexMesh *mesh = manager->CreateConvexMesh(cookedStream);
         mesh->saveToDesc(desc);
@@ -312,7 +313,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStre
         triangleCount = desc.numTriangles;
         break;
     }
-    case 5: {
+    case kMeshShape: {
         NxTriangleMeshDesc desc;
         NxTriangleMesh *mesh = manager->CreateTriangleMesh(cookedStream);
         mesh->saveToDesc(desc);
@@ -326,7 +327,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(Physics::MemoryStre
         triangleCount = desc.numTriangles;
         break;
     }
-    case 6: {
+    case kClothShape: {
         NxClothMeshDesc desc;
         NxClothMesh *mesh = manager->CreateClothMesh(cookedStream);
         mesh->saveToDesc(desc);
@@ -403,34 +404,34 @@ void GraphicsStructures::PHYToXMLBuilder::SetJointType(int type)
     jointType = type;
     switch (type)
     {
-    case 0:
+    case kCylindricalJoint:
         value = L"Cylindrical";
         break;
-    case 1:
+    case kD6Joint:
         value = L"6DOF";
         break;
-    case 2:
+    case kDistanceJoint:
         value = L"Distance";
         break;
-    case 3:
+    case kFixedJoint:
         value = L"Fixed";
         break;
-    case 4:
+    case kPointInPlaneJoint:
         value = L"PointInPlane";
         break;
-    case 5:
+    case kPointOnLineJoint:
         value = L"PointOnLine";
         break;
-    case 7:
+    case kPulleyJoint:
         value = L"Pulley";
         break;
-    case 6:
+    case kPrismaticJoint:
         value = L"Prismatic";
         break;
-    case 8:
+    case kRevoluteJoint:
         value = L"Revolute";
         break;
-    case 9:
+    case kSphericalJoint:
         value = L"Spherical";
         break;
     default:
@@ -607,7 +608,7 @@ int GraphicsStructures::PHYToXMLBuilder::PopNode()
 }
 
 // FUNCTION: 0x005AEA10
-GraphicsStructures::PHYToXMLBuilder::PHYToXMLBuilder() : nodes(0), shapeType(-1), jointType(-1)
+GraphicsStructures::PHYToXMLBuilder::PHYToXMLBuilder() : nodes(0), shapeType(kNoShape), jointType(kNoJoint)
 {
     CoCreateInstance(__uuidof(DOMDocument), 0, CLSCTX_ALL, IID_PPV_ARGS(&xmlDocument));
     static const wchar_t *s_PHY = L"PHY";
@@ -648,7 +649,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginCollisionObject()
 // FUNCTION: 0x005AEBE0
 void GraphicsStructures::PHYToXMLBuilder::BeginShape()
 {
-    shapeType = -1;
+    shapeType = kNoShape;
     static const wchar_t *s_Shape = L"Shape";
     IXMLDOMElement *element;
     CreateElement(xmlDocument, *nodes.rbegin(), s_Shape, &element);
@@ -659,14 +660,14 @@ void GraphicsStructures::PHYToXMLBuilder::BeginShape()
 // FUNCTION: 0x005AEC60
 void GraphicsStructures::PHYToXMLBuilder::AddShape()
 {
-    shapeType = -1;
+    shapeType = kNoShape;
     PopNode();
 }
 
 // FUNCTION: 0x005AEC70
 void GraphicsStructures::PHYToXMLBuilder::BeginJoint()
 {
-    jointType = -1;
+    jointType = kNoJoint;
     static const wchar_t *s_Joint = L"Joint";
     IXMLDOMElement *element;
     CreateElement(xmlDocument, *nodes.rbegin(), s_Joint, &element);
@@ -677,7 +678,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginJoint()
 // FUNCTION: 0x005AECF0
 void GraphicsStructures::PHYToXMLBuilder::AddJoint()
 {
-    jointType = -1;
+    jointType = kNoJoint;
     PopNode();
 }
 

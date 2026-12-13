@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00596940..0x005AB8F0 (XMLToGff4Converter).
 
 #include "PCH/PhysicsPCH.h"
+#include "GraphicsStructures/PHYTypes.h"
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -267,56 +268,38 @@ int GraphicsStructures::XMLToGff4Converter::ParseCollisionObjectType(const ECBas
 int GraphicsStructures::XMLToGff4Converter::ParseShapeType(ECBase::ECString *typeName)
 {
     if (typeName->EqualsNoCase(L"Box"))
-        return 2;
+        return kBoxShape;
     if (typeName->EqualsNoCase(L"Capsule"))
-        return 3;
+        return kCapsuleShape;
     if (typeName->EqualsNoCase(L"Sphere"))
-        return 1;
+        return kSphereShape;
     if (typeName->EqualsNoCase(L"Mesh"))
-        return 5;
-    return typeName->EqualsNoCase(L"Convex") ? 4 : -1;
+        return kMeshShape;
+    return typeName->EqualsNoCase(L"Convex") ? kConvexShape : kNoShape;
 }
 
 // FUNCTION: 0x00596CF0
 int GraphicsStructures::XMLToGff4Converter::ParseJointType(ECBase::ECString *typeName)
 {
     if (typeName->EqualsNoCase(L"Cylindrical"))
-    {
-        return 0;
-    }
+        return kCylindricalJoint;
     if (typeName->EqualsNoCase(L"6DOF"))
-    {
-        return 1;
-    }
+        return kD6Joint;
     if (typeName->EqualsNoCase(L"Distance"))
-    {
-        return 2;
-    }
+        return kDistanceJoint;
     if (typeName->EqualsNoCase(L"Fixed"))
-    {
-        return 3;
-    }
+        return kFixedJoint;
     if (typeName->EqualsNoCase(L"PointInPlane"))
-    {
-        return 4;
-    }
+        return kPointInPlaneJoint;
     if (typeName->EqualsNoCase(L"PointOnLine"))
-    {
-        return 5;
-    }
+        return kPointOnLineJoint;
     if (typeName->EqualsNoCase(L"Prismatic"))
-    {
-        return 6;
-    }
+        return kPrismaticJoint;
     if (typeName->EqualsNoCase(L"Pulley"))
-    {
-        return 7;
-    }
+        return kPulleyJoint;
     if (typeName->EqualsNoCase(L"Revolute"))
-    {
-        return 8;
-    }
-    return typeName->EqualsNoCase(L"Spherical") ? 9 : -1;
+        return kRevoluteJoint;
+    return typeName->EqualsNoCase(L"Spherical") ? kSphericalJoint : kNoJoint;
 }
 
 // FUNCTION: 0x00596DF0
@@ -2334,35 +2317,35 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLShape(XML_Document_Node *nod
     shapeVolume = 0.0f;
     switch (type)
     {
-    case 2: {
+    case kBoxShape: {
         Gff4::FlatRef shape;
         file->GetRefAtOffset(&shape, file->AllocStruct(tmplPhyBox, 0));
         ref->SetStructRefFieldById(Gff4::FieldId::MMHShapeTypeStruct, &shape);
         ReadXMLShapeBox(node, &shape);
         break;
     }
-    case 3: {
+    case kCapsuleShape: {
         Gff4::FlatRef shape;
         file->GetRefAtOffset(&shape, file->AllocStruct(tmplPhyCapsule, 0));
         ref->SetStructRefFieldById(Gff4::FieldId::MMHShapeTypeStruct, &shape);
         ReadXMLShapeCapsule(node, &shape);
         break;
     }
-    case 1: {
+    case kSphereShape: {
         Gff4::FlatRef shape;
         file->GetRefAtOffset(&shape, file->AllocStruct(tmplPhySphere, 0));
         ref->SetStructRefFieldById(Gff4::FieldId::MMHShapeTypeStruct, &shape);
         ReadXMLShapeSphere(node, &shape);
         break;
     }
-    case 5: {
+    case kMeshShape: {
         Gff4::FlatRef shape;
         file->GetRefAtOffset(&shape, file->AllocStruct(tmplPhyMesh, 0));
         ref->SetStructRefFieldById(Gff4::FieldId::MMHShapeTypeStruct, &shape);
         ReadPHYMeshShape(node, &shape);
         break;
     }
-    case 4: {
+    case kConvexShape: {
         Gff4::FlatRef shape;
         file->GetRefAtOffset(&shape, file->AllocStruct(tmplPhyConvex, 0));
         ref->SetStructRefFieldById(Gff4::FieldId::MMHShapeTypeStruct, &shape);
@@ -2474,56 +2457,56 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
         Gff4::FlatRef child;
         switch (values.type)
         {
-        case 0: {
+        case kCylindricalJoint: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyCylinder, 0));
             ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             break;
         }
-        case 1: {
+        case kD6Joint: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyJointD6, 0));
             ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             ReadXMLJointD6(values.node, &child);
             break;
         }
-        case 2: {
+        case kDistanceJoint: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyDistance, 0));
             ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             ReadXMLJointDistance(values.node, &child);
             break;
         }
-        case 3: {
+        case kFixedJoint: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyFixed, 0));
             ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             break;
         }
-        case 4: {
+        case kPointInPlaneJoint: {
+            file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPointInPlane, 0));
+            ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
+            break;
+        }
+        case kPointOnLineJoint: {
+            file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPointOnLine, 0));
+            ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
+            break;
+        }
+        case kPrismaticJoint: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPrismatic, 0));
             ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             break;
         }
-        case 5: {
-            file->GetRefAtOffset(&child, file->AllocStruct(tmplPhy328, 0));
-            ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
-            break;
-        }
-        case 6: {
-            file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPrismaticSpring, 0));
-            ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
-            break;
-        }
-        case 7: {
+        case kPulleyJoint: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPulley, 0));
             ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             ReadXMLJointPulley(values.node, &child);
             break;
         }
-        case 8: {
+        case kRevoluteJoint: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyRevolute, 0));
             ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             ReadXMLJointRevolute(values.node, &child);
             break;
         }
-        case 9: {
+        case kSphericalJoint: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhySpherical, 0));
             ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             ReadXMLJointSpherical(values.node, &child);
@@ -3421,11 +3404,11 @@ void GraphicsStructures::XMLToGff4Converter::DefinePHYTemplates(Gff4::FlatFile *
     }
     {
         Gff4::Template t(0x6a737270);
-        tmplPhyPrismaticSpring = flatFile->AddAlignedTemplate(&t);
+        tmplPhyPrismatic = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6a706970);
-        tmplPhyPrismatic = flatFile->AddAlignedTemplate(&t);
+        tmplPhyPointInPlane = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6a647866);

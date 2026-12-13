@@ -259,9 +259,9 @@ class XMLToGff4Converter
     int tmplPhyJointD6;                        // +0x318
     int tmplPhyDistance;                       // +0x31C
     int tmplPhyFixed;                          // +0x320
-    int tmplPhyPrismatic;                      // +0x324 (jpip)
-    int tmplPhy328;                            // +0x328 (indexed by ReadXMLJoint 0x005A5620)
-    int tmplPhyPrismaticSpring;                // +0x32C (jprs)
+    int tmplPhyPointInPlane;                   // +0x324 (jpip)
+    int tmplPhyPointOnLine;                    // +0x328 (read at 0x005A5F40, no template created by DefinePHYTemplates)
+    int tmplPhyPrismatic;                      // +0x32C (jprs)
     int tmplPhyPulley;                         // +0x330 (jply)
     int tmplPhyRevolute;                       // +0x334 (jrev)
     int tmplPhySpherical;                      // +0x338 (jsph)

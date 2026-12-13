@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/PhysicsPCH.h"
+#include "GraphicsStructures/PHYTypes.h"
 #include "GraphicsStructures/PHYLoader.h"
 #include "ECBase/ECString.h"
 #include "Resources.h"
@@ -197,14 +198,14 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
     ReadPhyStruct(reader, Gff4::FieldId::MMHShapeTypeStruct, shape);
     switch (type)
     {
-    case 2: {
+    case kBoxShape: {
         Math::Vector4f dimensions;
         const Math::Vector4f fallback(0.0f, 0.0f, 0.0f);
         shape.ReadFloatVector3ById(&dimensions, Gff4::FieldId::MMHShapeBoxDim, &fallback.x);
         part->SetShapeBoxDimensions(dimensions.x, dimensions.y, dimensions.z);
         break;
     }
-    case 3: {
+    case kCapsuleShape: {
         {
             float radius = 0.0f;
             part->SetShapeRadius(shape.ReadFloatById(Gff4::FieldId::MMHShapeRadius, &radius));
@@ -215,12 +216,12 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
         }
         break;
     }
-    case 1: {
+    case kSphereShape: {
         float radius = 0.0f;
         part->SetShapeRadius(shape.ReadFloatById(Gff4::FieldId::MMHShapeRadius, &radius));
         break;
     }
-    case 5: {
+    case kMeshShape: {
         {
             unsigned int axis = 0;
             part->SetShapeMeshHeightFieldAxis(shape.ReadDwordById(Gff4::FieldId::MMHShapeMeshHeightFieldAxis, &axis));
@@ -233,7 +234,7 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
         ReadPhyCookedData(this, shape, new Physics::MemoryStream());
         break;
     }
-    case 4:
+    case kConvexShape:
         ReadPhyCookedData(this, shape, new Physics::MemoryStream());
         break;
     default:
@@ -285,7 +286,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
 
     targetName = reader->ReadWStringById(Gff4::FieldId::MMHJointTarget, ECBase::ECString());
 
-    unsigned int defaultType = 0;
+    unsigned int defaultType = kCylindricalJoint;
     unsigned int jointType = reader->ReadDword(FindField(*reader, Gff4::FieldId::MMHJointType), &defaultType);
     part->SetJointType(jointType);
     part->SetJointTarget(targetName.c_str());
@@ -325,7 +326,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     const ReadVec3Fn readVec3 = &Gff4::StructReader::ReadFloatVector3ById;
     switch (jointType)
     {
-    case 1: {
+    case kD6Joint: {
         Math::Vector4f limitA(0.0f, 0.0f, 0.0f, 1.0f);
         Math::Vector4f limitB(0.0f, 0.0f, 0.0f, 1.0f);
 
@@ -422,7 +423,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         break;
     }
 
-    case 2: {
+    case kDistanceJoint: {
         float minDist = ReadFloatById(jointData, Gff4::FieldId::MMHJointDistanceMinDistance, 0.0f);
         float maxDist = ReadFloatById(jointData, Gff4::FieldId::MMHJointDistanceMaxDistance, 0.0f);
         part->SetDistanceLimits(minDist, maxDist);
@@ -435,7 +436,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         break;
     }
 
-    case 7: {
+    case kPulleyJoint: {
         Vector3f p1;
         Vector3f p2;
         p1.simd =
@@ -467,7 +468,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         break;
     }
 
-    case 8: {
+    case kRevoluteJoint: {
         Vector3f lim1;
         Vector3f lim2;
         lim1.simd =
@@ -493,7 +494,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         break;
     }
 
-    case 9: {
+    case kSphericalJoint: {
         Vector3f t1;
         Vector3f t2;
         part->SetSphericalSwingAxis(
@@ -526,11 +527,11 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         break;
     }
 
-    case 0:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case kCylindricalJoint:
+    case kFixedJoint:
+    case kPointInPlaneJoint:
+    case kPointOnLineJoint:
+    case kPrismaticJoint:
         break;
 
     default:
