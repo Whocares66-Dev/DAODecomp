@@ -87,13 +87,13 @@ bool GFxButtonRecord::Read(GFxLoadProcess *load, GFxTagType tagType)
     if (flags & 0x20)
     {
         UByte blend = stream->ReadU8();
-        if (blend < 1 || blend > 14)
-            blend = 1;
+        if (blend < GRenderer::Blend_Normal || blend > GRenderer::Blend_HardLight)
+            blend = GRenderer::Blend_Normal;
         BlendMode = GRenderer::BlendType(blend);
     }
     else
     {
-        BlendMode = GRenderer::BlendType(0);
+        BlendMode = GRenderer::Blend_None;
     }
     return true;
 }
@@ -101,103 +101,99 @@ bool GFxButtonRecord::Read(GFxLoadProcess *load, GFxTagType tagType)
 // FUNCTION: 0x0096EE80 std::garray_base<GFxButtonRecord>::reserve
 
 // FUNCTION: 0x0096EF20
-inline __declspec(noinline) GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity()
+GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity()
 {
     return ActiveEntity;
 }
 
-// FUNCTION: 0x0096EF90
-void GFx_GenerateMouseEvents(UInt mouseIndexArg, GFxMouseState *msArg)
+static inline GFxEventId MouseEvent(UInt32 id, UInt mouseIndex, UInt8 rollOverCount = 0)
 {
-    GPtr<GFxASCharacter> activeEntityVar = msArg->GetActiveEntity();
-    GPtr<GFxASCharacter> topmostEntityVar = msArg->GetTopmostEntity();
+    return GFxEventId(id, GFxKey::VoidSymbol, 0, 0, static_cast<UInt8>(mouseIndex), rollOverCount);
+}
 
-    if (msArg->PrevButtonsState & 1)
+// FUNCTION: 0x0096EF90
+void GFx_GenerateMouseEvents(UInt mouseIndex, GFxMouseState *mouse)
+{
+    GPtr<GFxASCharacter> active = mouse->GetActiveEntity();
+    GPtr<GFxASCharacter> topmost = mouse->GetTopmostEntity();
+
+    if (mouse->PrevButtonsState & GFxMovieRoot::MouseButton_Left)
     {
-        if (!msArg->MouseInsideEntityLast)
+        if (!mouse->MouseInsideEntityLast)
         {
-            if (topmostEntityVar == activeEntityVar)
+            if (topmost == active)
             {
-                if (activeEntityVar)
+                if (active)
                 {
-                    activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_DragOver, GFxKey::VoidSymbol, 0, 0,
-                                                              (UInt8)mouseIndexArg,
-                                                              activeEntityVar->IncrementRollOverCnt()));
+                    active->OnButtonEvent(
+                        MouseEvent(GFxEventId::Event_DragOver, mouseIndex, active->IncrementRollOverCnt()));
                 }
-                msArg->MouseInsideEntityLast = true;
+                mouse->MouseInsideEntityLast = true;
             }
         }
-        else if (topmostEntityVar != activeEntityVar)
+        else if (topmost != active)
         {
-            if (activeEntityVar)
+            if (active)
             {
-                activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_DragOut, GFxKey::VoidSymbol, 0, 0,
-                                                          (UInt8)mouseIndexArg,
-                                                          activeEntityVar->DecrementRollOverCnt()));
+                active->OnButtonEvent(
+                    MouseEvent(GFxEventId::Event_DragOut, mouseIndex, active->DecrementRollOverCnt()));
             }
-            msArg->MouseInsideEntityLast = false;
+            mouse->MouseInsideEntityLast = false;
         }
 
-        if ((!activeEntityVar || activeEntityVar->GetTrackAsMenu()) && topmostEntityVar &&
-            topmostEntityVar != activeEntityVar && topmostEntityVar->GetTrackAsMenu())
+        if ((!active || active->GetTrackAsMenu()) && topmost && topmost != active && topmost->GetTrackAsMenu())
         {
-            activeEntityVar = topmostEntityVar;
-            activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_DragOver, GFxKey::VoidSymbol, 0, 0,
-                                                      (UInt8)mouseIndexArg, activeEntityVar->IncrementRollOverCnt()));
-            msArg->MouseInsideEntityLast = true;
+            active = topmost;
+            active->OnButtonEvent(MouseEvent(GFxEventId::Event_DragOver, mouseIndex, active->IncrementRollOverCnt()));
+            mouse->MouseInsideEntityLast = true;
         }
 
-        if (!(msArg->CurButtonsState & 1) && activeEntityVar)
+        if (!(mouse->CurButtonsState & GFxMovieRoot::MouseButton_Left) && active)
         {
-            if (msArg->MouseInsideEntityLast)
+            if (mouse->MouseInsideEntityLast)
             {
-                activeEntityVar->OnButtonEvent(
-                    GFxEventId(GFxEventId::Event_Release, GFxKey::VoidSymbol, 0, 0, (UInt8)mouseIndexArg));
+                active->OnButtonEvent(MouseEvent(GFxEventId::Event_Release, mouseIndex));
             }
             else
             {
-                if (!activeEntityVar->GetTrackAsMenu())
+                if (!active->GetTrackAsMenu())
                 {
-                    activeEntityVar->OnButtonEvent(
-                        GFxEventId(GFxEventId::Event_ReleaseOutside, GFxKey::VoidSymbol, 0, 0, (UInt8)mouseIndexArg));
+                    active->OnButtonEvent(MouseEvent(GFxEventId::Event_ReleaseOutside, mouseIndex));
                 }
-                activeEntityVar = NULL;
+                active = NULL;
             }
         }
     }
 
-    if (!(msArg->PrevButtonsState & 1))
+    if (!(mouse->PrevButtonsState & GFxMovieRoot::MouseButton_Left))
     {
-        if (topmostEntityVar != activeEntityVar)
+        if (topmost != active)
         {
-            if (activeEntityVar)
+            if (active)
             {
-                activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_RollOut, GFxKey::VoidSymbol, 0, 0,
-                                                          (UInt8)mouseIndexArg,
-                                                          activeEntityVar->DecrementRollOverCnt()));
+                active->OnButtonEvent(
+                    MouseEvent(GFxEventId::Event_RollOut, mouseIndex, active->DecrementRollOverCnt()));
             }
-            activeEntityVar = topmostEntityVar;
-            if (activeEntityVar)
+            active = topmost;
+            if (active)
             {
-                activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_RollOver, GFxKey::VoidSymbol, 0, 0,
-                                                          (UInt8)mouseIndexArg,
-                                                          activeEntityVar->IncrementRollOverCnt()));
+                active->OnButtonEvent(
+                    MouseEvent(GFxEventId::Event_RollOver, mouseIndex, active->IncrementRollOverCnt()));
             }
-            msArg->MouseInsideEntityLast = true;
+            mouse->MouseInsideEntityLast = true;
         }
 
-        if (msArg->CurButtonsState & 1)
+        if (mouse->CurButtonsState & GFxMovieRoot::MouseButton_Left)
         {
-            if (activeEntityVar)
+            if (active)
             {
-                activeEntityVar->OnButtonEvent(
-                    GFxEventId(GFxEventId::Event_Press, GFxKey::VoidSymbol, 0, 0, (UInt8)mouseIndexArg));
+                active->OnButtonEvent(MouseEvent(GFxEventId::Event_Press, mouseIndex));
             }
-            msArg->MouseInsideEntityLast = true;
+            mouse->MouseInsideEntityLast = true;
         }
     }
 
-    msArg->ActiveEntity = activeEntityVar.GetPtr();
+    mouse->ActiveEntity = active.GetPtr();
 }
 
 // FUNCTION: 0x0096F3B0 std::garray<GFxButtonRecord>::resize_impl
@@ -265,10 +261,7 @@ void GFxButtonAction::Read(GFxStream *stream, GFxTagType tagType)
     stream->LogParseAction("-- actions in button\n");
     GASActionBufferData *action = new GASActionBufferData;
     action->Read(stream);
-    GTL::garray<GASActionBufferData *> *actions = &Actions;
-    UPInt count = actions->size() + 1;
-    actions->resize(count);
-    (*actions)[count - 1] = action;
+    Actions.push_back(action);
 }
 
 // FUNCTION: 0x0096F930 std::garray<GFxButtonAction>::resize_impl
@@ -285,7 +278,7 @@ void GFxButtonCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
         for (;;)
         {
             GFxButtonRecord r;
-            if (r.Read(p, tagType) == false)
+            if (!r.Read(p, tagType))
                 break;
             UInt i = 0;
             while (i < ButtonRecords.size() && ButtonRecords[i].ButtonLayer <= r.ButtonLayer)
@@ -322,7 +315,7 @@ void GFxButtonCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
         for (;;)
         {
             GFxButtonRecord r;
-            if (r.Read(p, tagType) == false)
+            if (!r.Read(p, tagType))
                 break;
             UInt i = 0;
             while (i < ButtonRecords.size() && ButtonRecords[i].ButtonLayer <= r.ButtonLayer)
@@ -665,7 +658,7 @@ inline bool GFxButtonCharacter::GetMember(GASEnvironment *penv, const GASString 
         return true;
 
     if (pASButtonObj)
-        return static_cast<GASObjectInterface *>(pASButtonObj.GetPtr())->GetMember(penv, name, val);
+        return pASButtonObj->GetMember(penv, name, val);
 
     if (penv && name == penv->GetBuiltin(GASBuiltin__global))
     {
