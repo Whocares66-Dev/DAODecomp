@@ -131,8 +131,7 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
         }
         else if (gm == ScriptConst::GM_CHARGEN)
         {
-            GameModeCharGen *m =
-                static_cast<GameModeCharGen *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_CHARGEN]);
+            GameModeCharGen *m = GameModeCharGen::FromController(*g_clientExoApp->gameModeController);
             if (m)
                 m->wasPaused = false;
         }

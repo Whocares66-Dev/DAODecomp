@@ -1383,8 +1383,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenUpdateBeardMessage &message)
 // FUNCTION: 0x007371C0
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSaveInfoMessage &message)
 {
-    GameModeCharGen *charGen =
-        static_cast<GameModeCharGen *>(g_clientExoApp->GetGameModeController()->modes[ScriptConst::GM_CHARGEN]);
+    GameModeCharGen *charGen = GameModeCharGen::FromController(*g_clientExoApp->GetGameModeController());
     if (charGen)
     {
         g_clientExoApp->GetGUISystem()->ShowScene(ScriptConst::GUI_SAVING);

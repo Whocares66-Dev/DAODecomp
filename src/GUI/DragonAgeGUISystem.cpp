@@ -2369,7 +2369,7 @@ void GUI::DragonAgeGUISystem::FinishFullScreenGUIForMode()
         break;
     }
     case ScriptConst::GM_CHARGEN: {
-        GameModeCharGen *cg = static_cast<GameModeCharGen *>(gmc->modes[ScriptConst::GM_CHARGEN]);
+        GameModeCharGen *cg = GameModeCharGen::FromController(*gmc);
         if (cg != 0)
         {
             SaveGame *sg = g_clientExoApp->saveGame;

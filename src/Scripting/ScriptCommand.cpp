@@ -14199,8 +14199,7 @@ int CVirtualMachineCommands::STARTCHARGEN(int, int)
                         static_cast<GUI::GUICharGen *>(scene)->importEnabled.Set(enableImport != 0);
                 }
             }
-            GameModeCharGen *charGen =
-                static_cast<GameModeCharGen *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_CHARGEN]);
+            GameModeCharGen *charGen = GameModeCharGen::FromController(*g_clientExoApp->gameModeController);
             if (charGen != 0)
                 charGen->levelUp = mode == 1;
             g_clientExoApp->gameModeController->SetGameMode(ScriptConst::GM_CHARGEN, 0, 0);
