@@ -59,7 +59,7 @@ template <class T> class PointerMemberLookup<T *>
     {
         if (*p != 0)
         {
-            return static_cast<IAttribute *>(*p)->CallVirtualSlot0(id);
+            return (*p)->CallVirtualSlot0(id);
         }
         return &g_nullAttribute;
     }
@@ -67,7 +67,7 @@ template <class T> class PointerMemberLookup<T *>
     {
         if (*p != 0)
         {
-            return static_cast<IAttribute *>(*p)->HasMember(id);
+            return (*p)->HasMember(id);
         }
         return false;
     }
@@ -75,28 +75,28 @@ template <class T> class PointerMemberLookup<T *>
     {
         if (*p != 0)
         {
-            static_cast<IAttribute *>(*p)->AddMember(id, member);
+            (*p)->AddMember(id, member);
         }
     }
     static void RemoveMemberPolicy(T **p, unsigned int id)
     {
         if (*p != 0)
         {
-            static_cast<IAttribute *>(*p)->RemoveMember(id);
+            (*p)->RemoveMember(id);
         }
     }
     static void SetMemberNamePolicy(T **p, const ECBase::ECString *name, unsigned int id)
     {
         if (*p != 0)
         {
-            static_cast<IAttribute *>(*p)->SetMemberName(name, id);
+            (*p)->SetMemberName(name, id);
         }
     }
     static unsigned int GetMemberIdPolicy(T **p, const ECBase::ECString *name)
     {
         if (*p != 0)
         {
-            return static_cast<IAttribute *>(*p)->GetMemberId(name);
+            return (*p)->GetMemberId(name);
         }
         return 0;
     }
@@ -104,7 +104,7 @@ template <class T> class PointerMemberLookup<T *>
     {
         if (*p != 0)
         {
-            return static_cast<IAttribute *>(*p)->GetMemberName(id);
+            return (*p)->GetMemberName(id);
         }
         return &g_emptyString;
     }
@@ -112,7 +112,7 @@ template <class T> class PointerMemberLookup<T *>
     {
         if (*p != 0)
         {
-            return static_cast<IAttribute *>(*p)->GetMemberCount();
+            return (*p)->GetMemberCount();
         }
         return 0;
     }
@@ -120,7 +120,7 @@ template <class T> class PointerMemberLookup<T *>
     {
         if (*p != 0)
         {
-            return static_cast<IAttribute *>(*p)->CreateMemberIterator();
+            return (*p)->CreateMemberIterator();
         }
         return 0;
     }
@@ -128,7 +128,7 @@ template <class T> class PointerMemberLookup<T *>
     {
         if (*p != 0)
         {
-            return static_cast<IAttribute *>(*p)->GetOwner();
+            return (*p)->GetOwner();
         }
         return 0;
     }
