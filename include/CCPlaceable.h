@@ -175,10 +175,10 @@ class CCPlaceable : public CCObject, public ItemPossessor
                                       unsigned int param_4,
                                       ECBase::ECString *param_5); // 0x0074EFE0
     void RaiseTrapTriggeredEvent(unsigned int objectId,
-                                 void *position);               // 0x0074F900
-    void ForScript_SetPlaceableState(int param_1, int param_2); // 0x0074F9D0
-    void SnapToCurrentState();                                  // 0x0074FBC0
-    void ForScript_SetTrapDetected(int value, bool flag);       // 0x0074FBD0
+                                 const Math::Vector4f *velocity); // 0x0074F900
+    void ForScript_SetPlaceableState(int param_1, int param_2);   // 0x0074F9D0
+    void SnapToCurrentState();                                    // 0x0074FBC0
+    void ForScript_SetTrapDetected(int value, bool flag);         // 0x0074FBD0
     void ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2,
                                             bool param_3);   // 0x0074FC10: SETPLACEABLEACTIONRESULT pushes both flags
                                                              // as setne results (0x0065EF35, 0x0065EF3D)

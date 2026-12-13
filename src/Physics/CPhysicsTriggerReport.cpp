@@ -10,8 +10,8 @@
 
 // From src/Physics/0x007E96B0_CPhysicsTriggerReport_OnTrigger.cpp
 // FUNCTION: 0x007E96B0
-void CPhysicsTriggerReport::OnTrigger(Physics::TriggerEventObjImp *a, unsigned int flags, Physics::TriggerEventObjImp *b, unsigned int c,
-                                      unsigned int d)
+void CPhysicsTriggerReport::OnTrigger(Physics::TriggerEventObjImp *a, unsigned int flags,
+                                      Physics::TriggerEventObjImp *b, unsigned int c, unsigned int d)
 {
     unsigned char fl = flags;
     unsigned char cc = c;
@@ -29,8 +29,7 @@ void CPhysicsTriggerReport::OnTrigger(Physics::TriggerEventObjImp *a, unsigned i
                 CCObject *pv = Physics::GetControllerUser(a->actor);
                 if (pv != 0)
                 {
-                    pl->RaiseTrapTriggeredEvent(pv->CGameObject_data.Get(),
-                                                &b->linearVelocity);
+                    pl->RaiseTrapTriggeredEvent(pv->CGameObject_data.Get(), &b->linearVelocity.xyzw);
                 }
             }
             return;

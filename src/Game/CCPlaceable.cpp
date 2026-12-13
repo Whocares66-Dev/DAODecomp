@@ -1828,7 +1828,7 @@ void CCPlaceable::AddToScene(Graphics::ISceneInstance *scene)
 }
 
 // FUNCTION: 0x0074F900
-void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, void *position)
+void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, const Math::Vector4f *velocity)
 {
     UnstampTrapPatch();
     CScriptEvent *ev = new CScriptEvent();
@@ -1837,7 +1837,7 @@ void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, void *position)
         ev->type = ScriptConst::EVENT_TYPE_TRAP_TRIGGERED;
         ev->creator = CGameObject_data.Get();
         ev->SetObject(0, objectId);
-        ev->SetVector(0, (Math::Vector4f *)position);
+        ev->SetVector(0, velocity);
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, ev);
     }
 }
