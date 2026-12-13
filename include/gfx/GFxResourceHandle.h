@@ -8,6 +8,7 @@ class GFxResourceHandle;
 struct GFxResourceBindData;
 class GFxResourceBinding;
 class GFxResourceData;
+class GFxMovieDefImpl;
 
 class GFxResourceHandle
 {
@@ -185,7 +186,7 @@ class GFxResourceBinding
 
     volatile bool Frozen;
 
-    class GFxMovieDefImpl *pOwnerDefImpl;
+    GFxMovieDefImpl *pOwnerDefImpl;
 
   public:
     GFxResourceBinding();
@@ -193,18 +194,18 @@ class GFxResourceBinding
 
     void Destroy();
 
-    void SetOwnerDefImpl(class GFxMovieDefImpl *ownerArg)
+    void SetOwnerDefImpl(GFxMovieDefImpl *ownerArg)
     {
         GLock::Locker lockVar(&ResourceLock);
         pOwnerDefImpl = ownerArg;
     }
 
-    class GFxMovieDefImpl *GetOwnerDefImpl() const
+    GFxMovieDefImpl *GetOwnerDefImpl() const
     {
         return pOwnerDefImpl;
     }
 
-    class GFxMovieDefImpl *GetOwnerDefImplAddRef() const;
+    inline GFxMovieDefImpl *GetOwnerDefImplAddRef() const;
 
     void SetBindData(UInt index, const GFxResourceBindData &bd);
 
