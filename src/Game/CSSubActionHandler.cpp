@@ -495,33 +495,29 @@ int CSSubActionHandler::DrawOrSheathe(SubAction *subAction, CCObject *owner)
         if (skipInCombat && creature->IsInCombat() == true)
             return 1;
 
-        int requestedAnimation;
+        int animation;
         switch (subAction->data->GetInteger(0))
         {
         case 0:
-            requestedAnimation = Sheathe;
+            animation = Sheathe;
             break;
         case 1:
-            requestedAnimation = Draw;
+            animation = Draw;
             break;
         default:
-            requestedAnimation = creature->combatData->WeaponsDrawn() ? Sheathe : Draw;
+            animation = creature->combatData->WeaponsDrawn() ? Sheathe : Draw;
         }
 
-        unsigned char drawn = creature->combatData->WeaponsDrawn();
-        bool drawing;
-        if (creature->GetAnimation()->GetWeightById(DrawOverlay, 0) > 0.0f)
-            drawing = true;
-        else
-            static_cast<volatile bool &>(drawing) = false;
+        CCCombatData *combat = creature->combatData;
+        unsigned char drawn = combat->WeaponsDrawn();
+        bool drawing = creature->GetAnimation()->GetWeightById(DrawOverlay, 0) > 0.0f;
         bool sheathing = creature->GetAnimation()->GetWeightById(SheatheOverlay, 0) > 0.0f;
-
-        if (requestedAnimation == Draw)
+        if (animation == Draw)
         {
             if (drawn || drawing)
                 return 1;
         }
-        else if (requestedAnimation == Sheathe)
+        else if (animation == Sheathe)
         {
             if (!drawn || sheathing)
                 return 1;
@@ -531,20 +527,18 @@ int CSSubActionHandler::DrawOrSheathe(SubAction *subAction, CCObject *owner)
             return 1;
         }
 
-        int animation = requestedAnimation;
-        CDataArrays *data = 0;
         const int &combatState = creature->combatData->combatState;
         if (combatState)
         {
-            if (requestedAnimation == Draw)
+            if (animation == Draw)
                 animation = CombatDraw;
-            else if (requestedAnimation == Sheathe)
+            else if (animation == Sheathe)
                 animation = CombatSheathe;
         }
 
         if (creature->HasAnimation(animation))
         {
-            data = new CDataArrays;
+            CDataArrays *data = new CDataArrays;
             data->SetInteger(0, animation);
             data->SetFlag(3, 1);
             creature->AddSubAction(0x25, data, 1, 1, 0);
@@ -567,7 +561,7 @@ int CSSubActionHandler::DrawOrSheathe(SubAction *subAction, CCObject *owner)
 
             if (creature->HasAnimation(fallback))
             {
-                data = new CDataArrays;
+                CDataArrays *data = new CDataArrays;
                 data->SetInteger(0, fallback);
                 data->SetFlag(3, 1);
                 creature->AddSubAction(0x25, data, 1, 1, 0);
@@ -2260,7 +2254,8 @@ int CSSubActionHandler::ShotPending(SubAction *subAction, CCObject *owner)
         return -7;
     }
     bool ready = true;
-    int mode = subAction->data->GetInteger(2);
+    CDataArrays *data = subAction->data;
+    int mode = data->GetInteger(2);
     if (mode == 0)
     {
         CScriptEvent *ev = new CScriptEvent();
@@ -2279,9 +2274,8 @@ int CSSubActionHandler::ShotPending(SubAction *subAction, CCObject *owner)
     }
     if (ready)
     {
-        CCObject *queueTarget = mode ? target : (CCObject *volatile &)target;
         Math::Vector4f aim(0.0f, 0.0f, 0.0f);
-        QueueAimFireIfSeen(creature, queueTarget, &aim);
+        QueueAimFireIfSeen(creature, target, &aim);
         return 1;
     }
     return -1;
