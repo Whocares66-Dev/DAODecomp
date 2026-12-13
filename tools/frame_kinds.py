@@ -104,7 +104,9 @@ def instances(code, kind, name, start, end, trailing_fn, funcs):
     """[(var, function span, decl end, plain)] for each variable of the type; other = uses of the type name besides
     plain local declarations (pointer/reference/cast/sizeof/template argument/global/member/parameter)."""
     inst, other = [], 0
-    tail = re.match(r"\s*([^;{}]*);", code[end + 1:end + 300])
+    # In "struct { ... } locals = { ... };" the initializer belongs to
+    # the declaration. Its braces and commas are not part of the name list.
+    tail = re.match(r"\s*([^;{}]*?)(?:;|=\s*\{)", code[end + 1:end + 300])
     trailing = tail.group(1) if tail else ""
     static = bool(re.search(r"\bstatic\s+(?:const\s+)?$", code[max(0, start - 30):start]))
     for _ in range(3):
