@@ -54,7 +54,7 @@ struct GAllocList
 
     struct AllocInfo : public AllocNode
     {
-        void *pBlock;
+        UByte *pBlock;
         UPInt Size;
         SInt BlockType;
         SInt Line;
@@ -130,11 +130,16 @@ struct GAllocList
     static void *AddBlockLocked(void *newArg, UPInt sizeArg, int blocktypeArg, const char *filenameArg, int lineArg,
                                 const char *classnameArg);
 
+    static UByte *AllocationBase(void *user)
+    {
+        return static_cast<UByte *>(user) - Alloc_HeadSize;
+    }
+
     static void *Remove(void *memArg, int blocktypeArg, const char *filenameArg, int lineArg, const char *classnameArg)
     {
         GUNUSED3(filenameArg, lineArg, classnameArg);
 
-        UByte *oldMemVar = ((UByte *)memArg) - GAllocList::Alloc_HeadSize;
+        UByte *oldMemVar = AllocationBase(memArg);
 
         GLock::Locker lockVar(AllocListLock.GetLock());
         if (GFC_pAllocList)

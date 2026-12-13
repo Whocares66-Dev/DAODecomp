@@ -53,17 +53,17 @@ class GStandardAllocator : public GAllocator
         {
             Value = UInt8(indexArg | (allocatedArg << AllocatedShift));
         }
-
-        inline void *GetNodePtr()
-        {
-            return ((UByte *)this) + sizeof(Header);
-        }
     };
 
     struct AlignHeader
     {
         UInt16 Offset;
         Header HeaderVal;
+
+        static AlignHeader *Before(void *user)
+        {
+            return static_cast<AlignHeader *>(user) - 1;
+        }
 
         inline void SetAligned(UInt16 offsetArg)
         {
@@ -75,6 +75,13 @@ class GStandardAllocator : public GAllocator
         {
             return (HeaderVal.IsAlignHeader()) ? Offset : 0;
         }
+    };
+
+    // A system allocation has a size word before the usual alignment and buddy header.
+    struct SystemHeader
+    {
+        UPInt Size;            // +0x00
+        AlignHeader Alignment; // +0x04
     };
 
     struct Node
@@ -170,6 +177,7 @@ class GStandardAllocator : public GAllocator
     void *SystemAlloc(size_t size, size_t align, size_t extra); // 0x0041ABC0
     void SystemFree(void *pmem, bool aligned);                  // 0x0041AC30
 
+    void *TrackAllocation(void *block, UPInt size);
     void *AllocImpl(UPInt size, UPInt align, UPInt extra); // 0x0041AC60
     void FreeImpl(void *pmem, bool aligned);               // 0x0041AED0
 

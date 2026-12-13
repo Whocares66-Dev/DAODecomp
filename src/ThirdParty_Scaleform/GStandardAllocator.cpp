@@ -20,17 +20,25 @@
 #include "gfx/GAllocList.h"
 #define GFC_MEMORY_TRACKSIZES
 
+// Align the payload while keeping its prefix inside the original allocation.
+static inline UByte *AlignPayload(UByte *block, UPInt align, UPInt extra, UPInt prefix)
+{
+    const UPInt address = (UPInt(block + prefix) + align - 1) & ~(align - 1);
+    return block + (address - extra - UPInt(block));
+}
+
 // FUNCTION: 0x0041A9E0
 void *GAllocator::AllocAligned(UPInt size, UPInt align, UPInt extra)
 {
     if (!align)
         align = sizeof(void *);
-    UPInt shift = extra + sizeof(UInt16);
-    UByte *p = static_cast<UByte *>(Alloc(size + shift + align - 1));
-    if (!p)
+    const UPInt prefix = extra + sizeof(UInt16);
+    UByte *block = static_cast<UByte *>(Alloc(size + prefix + align - 1));
+    if (!block)
         return 0;
-    UByte *result = (UByte *)(((UPInt)(p + shift) + align - 1) & ~(align - 1)) - extra;
-    *(UInt16 *)(result - sizeof(UInt16)) = UInt16(result - p);
+    UByte *result = AlignPayload(block, align, extra, prefix);
+    const UInt16 offset = UInt16(result - block);
+    memcpy(result - sizeof(offset), &offset, sizeof(offset));
     return result;
 }
 
@@ -162,37 +170,45 @@ void *GStandardAllocator::SystemAlloc(size_t size, size_t alignment, size_t extr
 
     if (alignment != 0)
     {
-        storage = pSystemAllocator->AllocAligned(size, alignment, extra + sizeof(UPInt) * 2);
+        storage = pSystemAllocator->AllocAligned(size, alignment, extra + sizeof(SystemHeader));
     }
     else
     {
         size += extra;
-        storage = pSystemAllocator->Alloc(size + sizeof(UPInt) * 2);
+        storage = pSystemAllocator->Alloc(size + sizeof(SystemHeader));
     }
 
     if (!storage)
         return 0;
 
-    // The first word holds the size. The buddy header ends at the user pointer.
-    UPInt *prefix = static_cast<UPInt *>(storage);
-    void *user = prefix + 2;
-    Header *header = static_cast<Header *>(user) - 1;
-    *prefix = size;
-    header->SetValue(Buddy_BigTableMaxIndex + 1, 1, 0);
-
+    SystemHeader *prefix = static_cast<SystemHeader *>(storage);
+    SystemHeader *user = prefix + 1;
+    prefix->Size = size;
+    user[-1].Alignment.HeaderVal.SetValue(Buddy_BigTableMaxIndex + 1, 1, 0);
     return user;
 }
 
 // FUNCTION: 0x0041AC30
 void GStandardAllocator::SystemFree(void *memArg, bool alignedArg)
 {
-    memArg = static_cast<UPInt *>(memArg) - 2;
+    memArg = static_cast<SystemHeader *>(memArg) - 1;
 
     if (!alignedArg)
         pSystemAllocator->Free(memArg);
     else
         pSystemAllocator->FreeAligned(memArg);
 }
+
+#ifdef GFC_MEMORY_TRACKSIZES
+inline void *GStandardAllocator::TrackAllocation(void *block, UPInt size)
+{
+    const UPInt requested = size - Tracksizes_Header;
+    Stats.AllocSize += requested;
+    UPInt *header = static_cast<UPInt *>(block);
+    *header = requested;
+    return header + Tracksizes_Header / sizeof(UPInt);
+}
+#endif
 
 // FUNCTION: 0x0041AC60
 void *GStandardAllocator::AllocImpl(UPInt usizeArg, UPInt alignArg, UPInt extraArg)
@@ -214,10 +230,7 @@ void *GStandardAllocator::AllocImpl(UPInt usizeArg, UPInt alignArg, UPInt extraA
             {
                 GLock::Locker lockVar(&Lock);
                 Stats.AllocSizeUsed += usizeArg + extraArg;
-                Stats.AllocSize += usizeArg + extraArg - Tracksizes_Header;
-                *static_cast<UPInt *>(retVar) = usizeArg + extraArg - Tracksizes_Header;
-                retVar = static_cast<UByte *>(retVar) + Tracksizes_Header;
-                return retVar;
+                return TrackAllocation(retVar, usizeArg + extraArg);
             }
             return 0;
 #else
@@ -315,10 +328,7 @@ void *GStandardAllocator::AllocImpl(UPInt usizeArg, UPInt alignArg, UPInt extraA
             if (retVar)
             {
                 Stats.AllocSizeUsed += usizeArg + extraArg;
-                Stats.AllocSize += usizeArg + extraArg - Tracksizes_Header;
-                *static_cast<UPInt *>(retVar) = usizeArg + extraArg - Tracksizes_Header;
-                retVar = static_cast<UByte *>(retVar) + Tracksizes_Header;
-                return retVar;
+                return TrackAllocation(retVar, usizeArg + extraArg);
             }
             return 0;
 #else
@@ -356,29 +366,21 @@ void *GStandardAllocator::AllocImpl(UPInt usizeArg, UPInt alignArg, UPInt extraA
 
     if (alignArg)
     {
-
-        UPInt closestAddrVar = UPInt(retVar) + extraArg;
-        UPInt alignedDataAddrVar = (closestAddrVar + alignArg - 1) & ~(alignArg - 1);
-        UPInt userAddrVar = alignedDataAddrVar - extraArg;
-
-        UPInt offsetVar = userAddrVar - UPInt(retVar);
-
-        if (offsetVar)
+        UByte *base = static_cast<UByte *>(retVar);
+        UByte *aligned = AlignPayload(base, alignArg, extraArg, extraArg);
+        const UPInt offset = aligned - base;
+        if (offset)
         {
-            GASSERT(offsetVar >= sizeof(AlignHeader));
-            AlignHeader *phVar = (AlignHeader *)(userAddrVar - sizeof(AlignHeader));
-            phVar->SetAligned((UInt16)offsetVar);
-
-            GASSERT(((UPInt(retVar) + offsetVar + extraArg) & (alignArg - 1)) == 0);
-            retVar = (void *)userAddrVar;
+            GASSERT(offset >= sizeof(AlignHeader));
+            AlignHeader::Before(aligned)->SetAligned(UInt16(offset));
+            retVar = aligned;
+            GASSERT((UPInt(aligned + extraArg) & (alignArg - 1)) == 0);
         }
     }
 
 #ifdef GFC_MEMORY_TRACKSIZES
     Stats.AllocSizeUsed += BlockTable[iVar].BlockSize;
-    Stats.AllocSize += sizeVar - Tracksizes_Header;
-    *static_cast<UPInt *>(retVar) = sizeVar - Tracksizes_Header;
-    retVar = static_cast<UByte *>(retVar) + Tracksizes_Header;
+    retVar = TrackAllocation(retVar, sizeVar);
 #endif
 
     return retVar;
@@ -396,7 +398,7 @@ void GStandardAllocator::FreeImpl(void *memArg, bool alignedArg)
     memArg = user - Tracksizes_Header / sizeof(UPInt);
 #endif
 
-    AlignHeader *alignment = static_cast<AlignHeader *>(memArg) - 1;
+    AlignHeader *alignment = AlignHeader::Before(memArg);
     UInt offset = alignment->GetOffset();
     memArg = static_cast<UByte *>(memArg) - offset;
 
@@ -489,7 +491,7 @@ void *GStandardAllocator::Realloc(void *memArg, UPInt sizeArg)
 #endif
 
 #ifdef GFC_BUILD_DEBUG
-        AlignHeader *palign = static_cast<AlignHeader *>(block) - 1;
+        AlignHeader *palign = AlignHeader::Before(block);
         UInt offset = palign->GetOffset();
         if (offset)
         {
@@ -502,7 +504,7 @@ void *GStandardAllocator::Realloc(void *memArg, UPInt sizeArg)
         SInt index = node->GetIndex();
 
         if (index > Buddy_BigTableMaxIndex)
-            oldSize = *(static_cast<UPInt *>(block) - 2);
+            oldSize = (static_cast<SystemHeader *>(block) - 1)->Size;
         else
             oldSize = BlockTable[index].GetAllocSize();
 
@@ -772,7 +774,7 @@ void *GDebugAllocator::Realloc(void *ptr, UPInt size, int blockType, const char 
         g_pGDebugSysAlloc->Free(base);
         return 0;
     }
-    void *block = static_cast<UByte *>(ptr) - GAllocList::Alloc_HeadSize;
+    void *block = GAllocList::AllocationBase(ptr);
     GAllocList::AllocInfo *old = BlockInfo(block);
     void *result = g_pGDebugSysAlloc->Realloc(block, size + GAllocList::Alloc_Overhead);
     if (!result)
@@ -846,7 +848,7 @@ void GAllocList::FreeList()
 bool GAllocList::VerifyCanarys(UByte *offsetArg, AllocInfo *infoArg)
 {
     offsetArg += Alloc_HeadSize - Alloc_HeadCanarySize;
-    void *blockVar = static_cast<UByte *>(infoArg->pBlock) + Alloc_HeadSize;
+    void *blockVar = infoArg->pBlock + Alloc_HeadSize;
     GUNUSED(blockVar);
 
     if (!VerifyCanary(offsetArg, Alloc_HeadCanarySize))
@@ -941,7 +943,7 @@ void GAllocList::DumpBlocks()
     for (AllocNode *node = Allocations.pFirst; node != &Allocations; node = node->pNext)
     {
         AllocInfo *infoVar = static_cast<AllocInfo *>(node);
-        void *blockVar = static_cast<UByte *>(infoVar->pBlock) + Alloc_HeadSize;
+        void *blockVar = infoVar->pBlock + Alloc_HeadSize;
         GUNUSED(blockVar);
 
         if (infoVar->pClassname)
