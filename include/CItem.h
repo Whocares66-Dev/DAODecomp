@@ -28,17 +28,14 @@ class CItem
         return baseItemRow;
     } // inline in the exe's callers (movzx, then the compare)
     unsigned char flag4;        // +0x4: zeroed by the constructor (0x00A662A1)
-    char pad_0005[0x3];         // +0x5 unproven
     unsigned int ownerId;       // +0x8: the possessor's id (ItemPossessor::OnItemAdded
                                 // sets it, OnItemRemoved sets -1)
     ItemLocationKey location;   // +0xC: where the item sits in its holder; the constructor
                                 // copies ItemLocation::s_invalidLocation
     unsigned short baseItemRow; // +0x24
     unsigned char variation;    // +0x26
-    char pad_0027[0x1];         // +0x27 unproven
     unsigned int tintOverride;  // +0x28
     unsigned char heraldry;     // +0x2C
-    char pad_002D[0x3];         // +0x2D unproven
     ECBase::ECString modelName; // +0x30
     ECBase::ECString iconName;  // +0x4C
 };

@@ -8,19 +8,6 @@
 
 extern CRules *g_rules;
 
-namespace Items
-{
-bool __cdecl GetVariationNames(unsigned short baseItem, unsigned char variation, std::wstring *modelName,
-                               std::wstring *iconName);
-
-}
-
-namespace Items
-{
-bool __cdecl GetVariationNames(unsigned short baseItem, unsigned char variation, void *modelName, void *iconName);
-
-}
-
 // From src/Game/0x00A66270_CItem_CItem.cpp
 // FUNCTION: 0x00A66270
 CItem::CItem()
