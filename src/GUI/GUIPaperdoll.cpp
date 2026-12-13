@@ -5,6 +5,7 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GUI/GUIPaperdoll.h"
 #include "ECResMan/ReadRequest.h"
+#include "AnimBase/ModelObject.h"
 #include "AnimModelLods.h"
 #include "CCParty.h"
 #include "CClientExoApp.h"
@@ -1395,7 +1396,7 @@ void ComposeMorphTask::ReloadPartModel(GraphicsStructures::Object **model,
     if (changed)
     {
         delete *model;
-        *model = static_cast<GraphicsStructures::Object *>(mgr->CreateMergeObject(partNames, L"", -1, -1, 0));
+        *model = Animation::ModelObject(mgr->CreateMergeObject(partNames, L"", -1, -1, 0));
         *storedPartNames = *partNames;
     }
 }
@@ -1827,8 +1828,7 @@ void GUI::GUIPaperdoll::CommitHeadMorph()
             Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph;
             unsigned char *bytes;
         } data;
-        GraphicsStructures::Object *model =
-            static_cast<GraphicsStructures::Object *>(paperCreature.Get()->CCObject::GetCurrentModel());
+        GraphicsStructures::Object *model = Animation::ModelObject(paperCreature.Get()->CCObject::GetCurrentModel());
         data.morph = *model->GetMorphSafePointer();
         if (data.morph.target != 0)
         {
@@ -3098,11 +3098,10 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
     (*model)->ClearMorph();
     if (paperdollMode == 1)
     {
-        CCCreature *o4 = paperCreature.Get();
-        Graphics::IBaseObject *mo = o4->CCObject::GetCurrentModel();
-        GraphicsStructures::Object *x = static_cast<GraphicsStructures::Object *>(mo);
-        x->SetPlaceXYZ(&creaturePosition.x);
-        x->SetOrientation(&creatureOrientation);
+        GraphicsStructures::Object *currentModel =
+            Animation::ModelObject(paperCreature.Get()->CCObject::GetCurrentModel());
+        currentModel->SetPlaceXYZ(&creaturePosition.x);
+        currentModel->SetOrientation(&creatureOrientation);
     }
 }
 
