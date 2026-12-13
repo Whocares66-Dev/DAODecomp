@@ -1,10 +1,11 @@
 """Method declaration parsing. Run with python tools/test_method_check.py."""
 
 import unittest
+from pathlib import Path
 
 from unittest.mock import patch
 
-from method_check import DECL, IncompleteParameter, declared_bytes, param_type
+from method_check import DECL, IncompleteParameter, check, declared_bytes, param_type
 
 
 class MethodDeclarationTests(unittest.TestCase):
@@ -51,6 +52,22 @@ class SpecializationTests(unittest.TestCase):
 
 
 class ParameterSizeTests(unittest.TestCase):
+    def test_static_cdecl_counts_explicit_this_pointer(self):
+        # ReadFields pushes four arguments at 0x00748E6F and pops 16 bytes at 0x00748E7D.
+        header = "include/CAppearance.h"
+        lines = Path(header).read_text(encoding="utf-8").splitlines()
+        line = next(i for i, text in enumerate(lines, 1) if "ReadFromGff3(" in text)
+        for args, failures in (
+            ("void *this, void *a, void *b, void *c", 0),
+            ("void *self, void *a, void *b, void *c", 0),
+            ("void *this, void *a, void *b", 1),
+            ("void *this, void *a, void *b, void *c, void *d", 1),
+        ):
+            with self.subTest(args=args), patch("method_check.F.signature", return_value=f"void * __cdecl f({args})"):
+                with patch("builtins.print") as report:
+                    self.assertEqual(check(header, [line]), failures)
+                report.assert_called_once()
+
     def test_array_parameters_use_one_pointer_slot(self):
         header = "include/gfx/GFxPoint.h"
         for array in (

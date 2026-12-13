@@ -503,6 +503,11 @@ def check(header, lines):
                     else 4
                     for q in rparams
                 )
+                # parse_signature strips a leading argument named "this".
+                # A static cdecl function receives that pointer on the stack.
+                if is_static and ps.conv == "__cdecl" and ps.has_this:
+                    n += 1
+                    row_bytes += 4
             except ValueError:
                 n = None  # a row not of the `ret conv f(params)` shape has no countable parameters
             if n is not None:
