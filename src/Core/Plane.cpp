@@ -46,8 +46,7 @@ Plane::Plane(const Math::Vector4f *point, const Vector3f *normal) : normal(0.0f,
 // FUNCTION: 0x004D42D0
 float Plane::SignedDistance(const Math::Vector4f *p) const
 {
-    float dot = normal.x * p->x + normal.y * p->y + normal.z * p->z;
-    return dot - normal.w;
+    return Dot(normal, *p) - normal.w;
 }
 
 // From src/Core/0x004D4300_Math_Plane_IntersectSegment.cpp
@@ -71,15 +70,15 @@ bool Plane::IntersectSegment(const Math::Vector4f *start, const Math::Vector4f *
     {
         endCopy = static_cast<const Math::Vector4f *volatile &>(end);
     }
-    __m128 finish = endCopy->v;
-    _ReadWriteBarrier();
+    __m128 finish = _mm_load_ps(&endCopy->x);
     __m128 origin = startCopy->v;
     s_segmentDir = _mm_sub_ps(finish, origin);
 
     const float *dir = s_segmentDir.m128_f32;
-    double y = static_cast<double>(normal.y) * dir[1];
-    double x = static_cast<const volatile float &>(dir[0]);
-    float denominator = static_cast<float>(x * normal.x + y + normal.z * dir[2]);
+    const double normalY = normal.y;
+    const double yProduct = normalY * dir[1];
+    const double directionX = static_cast<const volatile float &>(dir[0]);
+    float denominator = static_cast<float>(directionX * normal.x + yProduct + normal.z * dir[2]);
 
     if (denominator != 0.0f)
     {
