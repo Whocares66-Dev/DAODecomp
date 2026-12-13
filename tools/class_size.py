@@ -368,11 +368,35 @@ def container_methods():
     return methods
 
 
+@lru_cache(maxsize=1)
+def retired_stl_sizes():
+    """Recover type contracts for matched STL instantiations removed from src/."""
+    import csv
+
+    removed = daodb.REPO / "dev/std-functions-removed.tsv"
+    elements = daodb.REPO / "dev/proven-stl-element-types.tsv"
+    if not removed.is_file() or not elements.is_file():
+        return {}
+    with removed.open(encoding="utf-8") as f:
+        names = {int(r["address"], 16): r["name"] for r in csv.DictReader(f, delimiter="\t")}
+    sizes = defaultdict(set)
+    with elements.open(encoding="utf-8") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            addr = int(row["address"], 16)
+            name, element = row["template"], row["element"]
+            if name == names.get(addr) and element and "?" not in element:
+                sizes[addr, name, element].add(int(row["size"]))
+    return {key: next(iter(values)) for key, values in sizes.items() if len(values) == 1}
+
+
 def container_sizes(cls, pe, matched):
     found = {}
     for address, name, method in container_methods().get(cls, []):
+        retired = None
         if address not in matched and address not in published_definitions():
-            continue
+            retired = retired_stl_sizes().get((address, name, cls))
+            if retired is None:
+                continue
         code = body(pe, address)
         if method in ("size", "GetCount", "resize"):
             proof = vector_count(code)
@@ -382,7 +406,8 @@ def container_sizes(cls, pe, matched):
             proof = scaled_return(code)
         else:
             proof = range_stride(code, cls, method)
-        if proof:
+        # The archived size only corroborates a stride measured from the executable.
+        if proof and (retired is None or proof[1] == retired):
             site, size = proof
             found[
                 f"container stride: {name} at {address:#x}, instruction {site:#x}"

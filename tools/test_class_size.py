@@ -212,6 +212,25 @@ class SizeEvidence(unittest.TestCase):
             self.assertEqual(result["status"], "fail")
             self.assertEqual(result["evidence"], {"T": ev})
 
+    def test_retired_container_needs_matching_type_and_measured_stride(self):
+        method = (0x100, "std::vector<T>::size", "size")
+        key = (method[0], method[1], "T")
+        with (
+            patch.object(sizes, "container_methods", return_value={"T": [method]}),
+            patch.object(sizes, "published_definitions", return_value={}),
+            patch.object(sizes, "body", return_value=[]),
+            patch.object(sizes, "retired_stl_sizes", return_value={key: 12}) as archive,
+            patch.object(sizes, "vector_count") as measure,
+        ):
+            measure.return_value = None
+            self.assertEqual(sizes.container_sizes("T", None, {}), {})
+            measure.return_value = (0x108, 16)
+            self.assertEqual(sizes.container_sizes("T", None, {}), {})
+            measure.return_value = (0x108, 12)
+            self.assertEqual(list(sizes.container_sizes("T", None, {}).values()), [12])
+            archive.return_value = {(method[0], method[1], "Other"): 12}
+            self.assertEqual(sizes.container_sizes("T", None, {}), {})
+
     def test_executable_witnesses(self):
         pe = classcheck.Pe(daodb.EXE)
         classes = json.loads(classcheck.hierarchy.OUT.read_bytes())
