@@ -375,6 +375,16 @@ static inline D3DXVECTOR3 *CameraXYZ(Math::Vector4f &v)
     return new (&v) D3DXVECTOR3(x, y, z);
 }
 
+static inline UserPointer *GetInstanceUser(const Umbra::Commander::Instance *instance)
+{
+    return static_cast<UserPointer *>(instance->getUserPointer());
+}
+
+static inline GraphicsStructures::Object *BoundObject(const UserPointer *user)
+{
+    return static_cast<GraphicsStructures::Object *>(user->object);
+}
+
 // FUNCTION: 0x0045C8E0
 void Renderer::EclipseUmbraCommander::command(unsigned cmd)
 {
@@ -417,7 +427,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         }
         return;
     case 0x90: {
-        UserPointer *p = static_cast<UserPointer *>(getInstance()->getUserPointer());
+        UserPointer *p = GetInstanceUser(getInstance());
         if (!g_umbraSkippedForMultiGpu || g_depthPassColorWrite)
         {
             if (p->node)
@@ -427,10 +437,8 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
             }
             if (g_depthPassColorWrite)
             {
-                GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(p->object);
-                Graphics::IRenderableNode **begin;
-                Graphics::IRenderableNode **end;
-                ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes = object->GetRenderableNodes();
+                Graphics::IRenderableNode **begin, **end;
+                ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes = BoundObject(p)->GetRenderableNodes();
                 nodes->GetRange(&begin, &end);
                 for (Graphics::IRenderableNode **it = begin; it < end; ++it)
                 {
@@ -504,24 +512,20 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
     }
         return;
     case 0x30: {
-        UserPointer *p = static_cast<UserPointer *>(getInstance()->getUserPointer());
+        UserPointer *p = GetInstanceUser(getInstance());
         if (p->node)
         {
             if (p->node->flags & 0x400)
                 return;
-            Graphics::IRenderable *renderable = p->node->GetOwnerRenderable();
-            GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(renderable);
-            if (renderable && object)
-            {
-                Graphics::IBaseObject *base = object;
-                if (!(base->GetFlags() & 0x20) && p->node->GetKind() != 0x15)
-                    base->SetFlagBits(0x20);
-            }
+            GraphicsStructures::Object *object =
+                static_cast<GraphicsStructures::Object *>(p->node->GetOwnerRenderable());
+            if (object && !(object->GetFlags() & 0x20) && p->node->GetKind() != 0x15)
+                object->SetFlagBits(0x20);
             v2.push_back(p->node);
         }
         else
         {
-            GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(p->object);
+            GraphicsStructures::Object *object = BoundObject(p);
             if ((object->GetFlags() & 1) && !(object->GetFlags() & 2))
             {
                 object->SetFlagBits(0x20);

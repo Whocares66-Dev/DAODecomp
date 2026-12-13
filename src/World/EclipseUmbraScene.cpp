@@ -567,6 +567,16 @@ void Renderer::EclipseUmbraScene::UpdateEmitters()
 
 namespace Renderer
 {
+static inline void ReleasePrimaryObject(Umbra::ReferenceCount *ref)
+{
+    if (ref)
+    {
+        delete BindingUser(ref);
+        ref->setUserPointer(0);
+        ref->release();
+    }
+}
+
 // FUNCTION: 0x004675D0
 void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
 {
@@ -581,13 +591,7 @@ void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
     UmbraBinding *binding = node->umbraBlock;
     if (binding != 0)
     {
-        Umbra::ReferenceCount *ref = binding->object;
-        if (ref != 0)
-        {
-            delete BindingUser(ref);
-            ref->setUserPointer(0);
-            ref->release();
-        }
+        ReleasePrimaryObject(binding->object);
         ReleaseUmbraBinding(node->umbraBlock);
         Umbra::OBBModel *model = node->umbraBlock->model;
         if (model != 0)
@@ -606,14 +610,7 @@ void EclipseUmbraScene::RemoveObject(Graphics::IBaseObject *objectInterface)
     unsigned int flags = object->GetFlags();
     if ((flags & 0x100) != 0 && object->umbraProxy != 0)
     {
-        UmbraBinding *binding = object->umbraProxy;
-        Umbra::ReferenceCount *ref = binding->object;
-        if (ref != 0)
-        {
-            delete BindingUser(ref);
-            ref->setUserPointer(0);
-            ref->release();
-        }
+        ReleasePrimaryObject(object->umbraProxy->object);
         ReleaseUmbraBinding(object->umbraProxy);
         delete object->umbraProxy;
         object->umbraProxy = 0;
@@ -653,12 +650,12 @@ EclipseUmbraScene::EclipseUmbraScene(Graphics::ISceneInstance *owner)
     s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"PunchThrough");
 }
 
-static inline void BindObject(Umbra::Object *proxy, Graphics::IBaseObject *object)
+static inline void BindUser(Umbra::Object *proxy, Graphics::IRenderableNode *node, Graphics::IBaseObject *object)
 {
     UserPointer *user = new UserPointer;
     if (user)
     {
-        user->node = 0;
+        user->node = node;
         user->object = object;
     }
     else
@@ -671,21 +668,6 @@ static inline void BindObject(Umbra::Object *proxy, Graphics::IBaseObject *objec
 static inline float GetRadius(const Math::Sphere *sphere)
 {
     return sphere->radius;
-}
-
-static inline void BindNode(Umbra::Object *proxy, Graphics::IRenderableNode *node)
-{
-    UserPointer *user = new UserPointer;
-    if (user)
-    {
-        user->node = node;
-        user->object = 0;
-    }
-    else
-    {
-        user = 0;
-    }
-    proxy->setUserPointer(user);
 }
 
 static inline GraphicsStructures::Object *AsObject(Graphics::IRenderable *owner)
@@ -825,12 +807,12 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         object->set(Umbra::Object::Unbounded, true);
         enabled = false;
     }
-    BindNode(object, node);
+    BindUser(object, node, 0);
     object->setCell(cameraCell);
     object->set(Umbra::Object::Occluder, enabled);
     if (secondary)
     {
-        BindNode(secondary, node);
+        BindUser(secondary, node, 0);
         secondary->setCell(shadowCell);
         secondary->set(Umbra::Object::Occluder, false);
     }
@@ -873,8 +855,8 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
         Umbra::Object *second = Umbra::Object::create(unitSphereModel);
         first->setCell(cameraCell);
         second->setCell(shadowCell);
-        BindObject(first, objectInterface);
-        BindObject(second, objectInterface);
+        BindUser(first, 0, objectInterface);
+        BindUser(second, 0, objectInterface);
         UmbraBinding *binding = new UmbraBinding();
         binding->object = first;
         binding->shadowObject = second;
