@@ -14,13 +14,8 @@ class Field
 // out of line (0x004D5190): std::_Mismatch<const Field *> 0x004D94E0 calls it
 bool operator==(const Field &a, const Field &b);
 
-// A field's data offset, read as unsigned (the volatile form rereads it).
+// A field's data offset, read as unsigned.
 __forceinline unsigned int GetFieldOffset(const Field *field)
-{
-    return field->offset;
-}
-
-__forceinline unsigned int GetFieldOffset(const volatile Field *field)
 {
     return field->offset;
 }
