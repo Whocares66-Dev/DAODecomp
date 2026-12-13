@@ -35,7 +35,7 @@ enum TypeFlagBit
 
 static inline unsigned char TypeFlag(unsigned int word, TypeFlagBit bit)
 {
-    return static_cast<unsigned char>(word >> bit) & 1;
+    return (word >> bit) & 1;
 }
 
 static inline unsigned TypeIndex(const Gff4::TypeWord &type)
@@ -187,8 +187,8 @@ Gff4::Block::Block(File *file, TypeWord typeWord, char *data, unsigned int size,
 // FUNCTION: 0x004D9480
 inline __declspec(noinline) int Gff4::TypeWord::IsGenericReference() const
 {
-    bool flag = ((value >> 0x1d) & 1) != 0;
-    unsigned int lo = value & 0xffff;
+    bool flag = TypeFlag(value, ReferenceBit) != 0;
+    unsigned int lo = TypeIndex(*this);
     if (flag)
     {
         if (lo == 0xffff)
@@ -212,13 +212,13 @@ bool __cdecl Gff4::Field::LabelLess(const Field &a, const Field &b)
 // FUNCTION: 0x004D96A0
 unsigned int Gff4::File::GetStructAlignment(TemplateView *v)
 {
-    unsigned int count = static_cast<unsigned int>(v->GetFieldCount());
+    unsigned int count = v->GetFieldCount();
     if (count != 0)
     {
         unsigned int index = 0;
         while (index < count)
         {
-            Field *field = v->GetFieldByIndex(static_cast<int>(index));
+            Field *field = v->GetFieldByIndex(index);
             if (field->offset == 0)
             {
                 return GetTypeAlignment(Gff4::TypeWord(field->typeWord));
@@ -540,7 +540,7 @@ bool Gff4::File::WriteHeader(void *out)
         TemplateView v = MakeTemplateView(templates[i]);
         *entry = *v.record;
         entry->fieldOffset = cursor - base;
-        unsigned int fieldCount = static_cast<unsigned int>(v.GetFieldCount());
+        unsigned int fieldCount = v.GetFieldCount();
         for (unsigned int j = 0; j < fieldCount; ++j)
         {
             memcpy(cursor, v.GetFieldByIndex(j), sizeof(Field));
@@ -619,7 +619,7 @@ bool Gff4::File::TranslateStructType(File *srcFile, TypeWord typeWord, File *dst
     {
         TemplateView buf;
         srcFile->GetTemplateView(&buf, typeWord.value & 0xffff);
-        unsigned int label = static_cast<unsigned int>(buf.GetLabel());
+        unsigned int label = buf.GetLabel();
         int index = dstFile->FindTemplateByLabel(label);
         if (index != -1)
         {
@@ -1478,12 +1478,12 @@ bool Gff4::File::ConvertValue(File *srcFile, Block *src, unsigned srcOffset, Typ
             memcpy(dst->data + dstOffset, src->data + srcOffset, size);
             {
                 Block *scalarChild = 0;
-                if (srcType.value == 14)
+                if (srcType.value == kFieldTypeString)
                 {
                     if (src->RemoveChild(srcOffset, &scalarChild) && scalarChild)
                         dst->SetChild(dstOffset, scalarChild);
                 }
-                else if (srcType.value == 17)
+                else if (srcType.value == kFieldTypeTlkString)
                 {
                     if (src->RemoveChild(srcOffset + 4, &scalarChild) && scalarChild)
                     {
@@ -1500,7 +1500,7 @@ bool Gff4::File::ConvertValue(File *srcFile, Block *src, unsigned srcOffset, Typ
         unsigned char dstList = TypeFlag(dstWord, ListBit);
         if (srcList == dstList)
         {
-            unsigned char srcReference = (srcType.value >> 29) & 1;
+            unsigned char srcReference = TypeFlag(srcType, ReferenceBit);
             int srcGeneric = srcReference && (srcType.value & 0xffff) == 0xffff;
             unsigned char dstReference = TypeFlag(dstWord, ReferenceBit);
             int dstGeneric = dstReference && (dstWord & 0xffff) == 0xffff;
@@ -1641,9 +1641,9 @@ bool Gff4::RootedFile::Load(const void *volatile image, unsigned int size)
             unsigned int hdr = view.data->dataOffset;
             TemplateView tv;
             view.GetTemplateView(&tv, 0);
-            unsigned int label = static_cast<unsigned int>(tv.GetLabel());
-            ok = ReadBlockFromImage(static_cast<const char *>(data) + hdr, size - hdr, 0, TypeWord(label | 0x40000000),
-                                    &out);
+            unsigned int label = tv.GetLabel();
+            ok = ReadBlockFromImage(static_cast<const char *>(data) + hdr, size - hdr, 0,
+                                    TypeWord(label | (1u << StructBit)), &out);
             if (ok)
             {
                 rootBlock = out;
@@ -1701,12 +1701,11 @@ bool Gff4::File::ReadValueFromImage(const char *image, unsigned size, Block *blo
     {
         TemplateView view;
         GetTemplateViewRef(&view, typeWord.value & 0xffff);
-        unsigned count = static_cast<unsigned>(view.GetFieldCount());
-        unsigned fieldBase = base;
+        unsigned count = view.GetFieldCount();
         for (unsigned i = 0; i < count; ++i)
         {
-            Field *field = view.GetFieldByIndex(static_cast<int>(i));
-            if (!ReadValueFromImage(image, size, block, fieldBase + GetFieldOffset(field), TypeWord(field->typeWord)))
+            Field *field = view.GetFieldByIndex(i);
+            if (!ReadValueFromImage(image, size, block, base + GetFieldOffset(field), TypeWord(field->typeWord)))
                 return false;
         }
         return true;
@@ -1782,7 +1781,7 @@ Gff4::BlockRef *Gff4::BlockRef::AppendStructListElement(BlockRef *outRef)
 // FUNCTION: 0x004DD940
 void Gff4::GenericBlockRef::NewStructBlock(unsigned int structType)
 {
-    unsigned int typeWord = structType | 0x40000000;
+    unsigned int typeWord = structType | (1u << StructBit);
     Block *child = block->file->NewBlockFwd(TypeWord(typeWord), 0, 0);
     block->SetChild(offset + 4, child);
     structType = typeWord;
@@ -1931,7 +1930,7 @@ bool Gff4::RootedFile::CommitRootBlock()
         if (rootBlock != 0)
         {
             Block *out;
-            bool ok = ConvertToType(TakeRoot(&out), this, 0x40000000, pending, &out);
+            bool ok = ConvertToType(TakeRoot(&out), this, (1u << StructBit), pending, &out);
             rootBlock = out;
             pending = pendingTemplates;
             head = pending->head;
@@ -1952,7 +1951,7 @@ bool Gff4::RootedFile::CommitRootBlock()
             delete p;
         }
         pendingTemplates = 0;
-        rootBlock = NewBlock(this, 0x40000000, 0, 0);
+        rootBlock = NewBlock(this, (1u << StructBit), 0, 0);
         return true;
     }
     return false;
@@ -2000,12 +1999,12 @@ bool Gff4::File::ReadTemplates(FileHeader *data, unsigned int size)
                 Template t;
                 t.templateId = tv.GetLabel();
                 t.structSize = tv.GetStructSize();
-                unsigned int fieldCount = static_cast<unsigned int>(tv.GetFieldCount());
+                unsigned int fieldCount = tv.GetFieldCount();
                 if (fieldCount > 0)
                 {
                     do
                     {
-                        Field *value = tv.GetFieldByIndex(static_cast<int>(fi));
+                        Field *value = tv.GetFieldByIndex(fi);
                         t.fields.push_back(*value);
                         unsigned int n = t.fields.size();
                         t.fieldCount = n;
