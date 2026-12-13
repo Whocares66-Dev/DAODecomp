@@ -273,7 +273,7 @@ GASFunctionRef GASNumberCtorFunction::Register(GASGlobalContext *gc)
 {
     GASStringContext sc(gc, 8);
     GASFunctionRef ctor(*new GASNumberCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASNumberProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASNumberProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor), GPtr<GASObject>::Adopt);
     gc->SetPrototype(GASBuiltin_Number, proto);
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Number), GASValue(ctor));
     return ctor;

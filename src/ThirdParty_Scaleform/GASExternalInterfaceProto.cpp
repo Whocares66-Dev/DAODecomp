@@ -130,7 +130,8 @@ GASFunctionRef GASExternalInterfaceCtorFunction::Register(GASGlobalContext *pgc)
 {
     GASStringContext sc(pgc, 8);
     GASFunctionRef ctor(*new GASExternalInterfaceCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASExternalInterfaceProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASExternalInterfaceProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor),
+                          GPtr<GASObject>::Adopt);
     pgc->SetPrototype(GASBuiltin_ExternalInterface, proto);
     pgc->FlashExternalPackage->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_ExternalInterface), GASValue(ctor));
     return ctor;

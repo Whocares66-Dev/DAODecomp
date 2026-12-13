@@ -40,7 +40,7 @@ GASFunctionRef GASSoundCtorFunction::Register(GASGlobalContext *gc)
 {
     GASStringContext sc(gc, 8);
     GASFunctionRef ctor(*new GASSoundCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASSoundProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASSoundProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor), GPtr<GASObject>::Adopt);
     gc->SetPrototype(GASBuiltin_Sound, proto);
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Sound), GASValue(ctor));
     return ctor;

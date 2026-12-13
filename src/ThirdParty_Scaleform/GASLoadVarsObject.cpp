@@ -268,7 +268,7 @@ GASFunctionRef GASLoadVarsLoaderCtorFunction::Register(GASGlobalContext *gc)
 {
     GASStringContext sc(gc, 8);
     GASFunctionRef ctor(*new GASLoadVarsLoaderCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASLoadVarsProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASLoadVarsProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor), GPtr<GASObject>::Adopt);
     gc->SetPrototype(GASBuiltin_LoadVars, proto);
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_LoadVars), GASValue(ctor));
     return ctor;
