@@ -12,7 +12,7 @@
 void __cdecl CutsceneShake_FillRandom(float *out, int count)
 {
     for (int i = 0; i < count; ++i)
-        out[i] = static_cast<float>(rand() / 16383.5 - 1.0);
+        out[i] = static_cast<float>(rand() / (RAND_MAX * 0.5) - 1.0);
 }
 
 // From src/Conversation/0x00A3C0C0_CutsceneShake_CosineInterpolate.cpp
@@ -29,33 +29,31 @@ float __cdecl CutsceneShake_CosineInterpolate(float a, float b, float x)
 void __cdecl CutsceneShake_GaussianSmooth(int count, int width, float *noise, float *out)
 {
     int i = 0;
-    float fw = width * 0.01f;
+    const float windowRadius = width * 0.01f;
     if (count > 0)
     {
-        int n = width;
-        n += width;
-        float fn = static_cast<float>(width + width);
+        int windowEnd = width * 2;
+        const int sampleCount = width * 2;
         do
         {
             float sum = 0.0f;
             int j = i;
-            if (j < n)
+            if (j < windowEnd)
             {
                 int k = width;
                 do
                 {
-                    float t = k * 0.01f;
-                    t = t / fw;
-                    t = -(t * t);
-                    float e = exp(t);
-                    sum = e * noise[j] + sum;
+                    const float offset = k * 0.01f;
+                    const float normalizedOffset = offset / windowRadius;
+                    const float weight = exp(-(normalizedOffset * normalizedOffset));
+                    sum = weight * noise[j] + sum;
                     --k;
                     ++j;
-                } while (j < n);
+                } while (j < windowEnd);
             }
-            out[i] = sum / fn;
+            out[i] = sum / sampleCount;
             ++i;
-            ++n;
+            ++windowEnd;
         } while (i < count);
     }
 }
@@ -144,15 +142,24 @@ void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float f
         CutsceneShake_MakeOctaveNoise(seed, frequency, correlated, roughness, octaves, duration, out, n);
         break;
     }
-    if (rampIn > 0.001)
+    const double minRampDuration = 0.001;
+    if (rampIn > minRampDuration)
     {
         for (int i = 0; i < n && i * 0.01f < rampIn; ++i)
-            out[i] *= static_cast<float>(static_cast<float>(i * 0.01f) / rampIn);
+        {
+            const float time = i * 0.01f;
+            const float weight = time / rampIn;
+            out[i] *= weight;
+        }
     }
-    if (rampOut > 0.001)
+    if (rampOut > minRampDuration)
     {
         for (int i = n - 1; i >= 0 && i * 0.01f > duration - rampOut; --i)
-            out[i] *= static_cast<float>((duration - static_cast<float>(i * 0.01f)) / rampOut);
+        {
+            const float time = i * 0.01f;
+            const float weight = (duration - time) / rampOut;
+            out[i] *= weight;
+        }
     }
     *count = n;
     *table = out;
