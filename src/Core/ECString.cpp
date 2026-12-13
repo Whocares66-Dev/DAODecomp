@@ -438,9 +438,9 @@ ECBase::PoolCharString ECBase::ECString::ToUtf8()
 {
     PoolCharString tmp;
     tmp.erase();
-    if (*c_str() && static_cast<int>(size()) > 0)
+    const int count = *c_str() ? static_cast<int>(size()) : 0;
+    if (count > 0)
     {
-        const int count = static_cast<int>(size());
         int len = WideCharToMultiByte(CP_UTF8, 0, c_str(), count, 0, 0, 0, 0);
         if (len > 0)
         {
@@ -489,7 +489,7 @@ int ECBase::ECString::ReplaceFirst(const ECString &from, const ECString &to, int
     if (found != npos)
     {
         replace(found, from.size(), to);
-        return static_cast<int>(found);
+        return found;
     }
     return -1;
 }
@@ -513,11 +513,12 @@ void __cdecl ECBase::ECString::Format(ECString *dest, const wchar_t *format, ...
     wchar_t buf[1024];
     va_list args;
     va_start(args, format);
-    unsigned count = _countof(buf);
+    const int capacity = _countof(buf);
+    unsigned count = capacity;
     wchar_t *out = buf;
     int n = _vscwprintf(format, args);
     va_end(args);
-    if (n > static_cast<int>(_countof(buf) - 1))
+    if (n > capacity - 1)
     {
         count = n + 1;
         out = new wchar_t[count];
@@ -712,7 +713,7 @@ ECBase::ECString &ECBase::ECString::ToLowerAscii(ECString &out) const
 ECBase::PoolCharString ECBase::ECString::ToNarrow() const
 {
     PoolCharString result;
-    int n = static_cast<int>(size());
+    const int n = size();
     result.resize(n);
     const wchar_t *p = c_str();
     for (int i = 0; i < n; ++i)
@@ -725,6 +726,7 @@ ECBase::ECString ECBase::ECString::ToIdentifier() const
 {
     ECString result;
     wchar_t buffer[64];
+    const int capacity = _countof(buffer);
     int count = 0;
     unsigned n = size();
     for (unsigned i = 0; i < n; ++i)
@@ -732,7 +734,7 @@ ECBase::ECString ECBase::ECString::ToIdentifier() const
         if (iswalnum((*this)[i]) || (*this)[i] == L'_')
         {
             buffer[count++] = (*this)[i];
-            if (count > static_cast<int>(_countof(buffer) - 2))
+            if (count > capacity - 2)
                 break;
         }
     }
