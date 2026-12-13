@@ -187,6 +187,12 @@ Math::Vector4f *Vector3::FromSphericalVector(Math::Vector4f *out, const Math::Ve
     return out;
 }
 
+static inline float Inclination(double cosine)
+{
+    volatile float angle = acos(cosine);
+    return angle;
+}
+
 // FUNCTION: 0x004D4A40
 Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)
 {
@@ -207,19 +213,16 @@ Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)
         if (1.0 < lo)
         {
             arg = 1.0f;
-            volatile float angle = acos(static_cast<double>(arg));
-            out.z = angle;
+            out.z = Inclination(arg);
             return out;
         }
         if (-1.0 > cosine)
         {
             arg = -1.0f;
-            volatile float angle = acos(static_cast<double>(arg));
-            out.z = angle;
+            out.z = Inclination(arg);
             return out;
         }
-        volatile float angle = acos(cosine);
-        out.z = angle;
+        out.z = Inclination(cosine);
     }
     return out;
 }
@@ -233,7 +236,7 @@ float __cdecl Vector3::AngleBetweenUnit(const float *a, const float *b)
     {
         return dot < 0.0f ? Math::PI : 0.0f;
     }
-    return acos(static_cast<double>(dot));
+    return acosf(dot);
 }
 
 // FUNCTION: 0x004D4BF0
