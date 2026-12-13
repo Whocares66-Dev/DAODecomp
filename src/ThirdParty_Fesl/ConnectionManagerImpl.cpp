@@ -287,6 +287,11 @@ void Fesl::AccountInfo::SetLanguage(const char *text)
     CopyText(language, text, sizeof(language));
 }
 
+template <class T> static inline T *AllocateStorage(unsigned count = 1, int flags = 0)
+{
+    return static_cast<T *>(Allocator::GetInstance()->vf07_Allocate(count * sizeof(T), flags));
+}
+
 // From src/ThirdParty_Fesl/0x00431710_FUN_00431710.cpp
 // Frees existing strings and copies up to four input strings.
 // FUNCTION: 0x00431710
@@ -304,7 +309,7 @@ void NameRequest::SetStrings(const char *const *source, int count)
     {
         if (count > 4)
             count = 4;
-        strings = static_cast<char **>(Allocator::GetInstance()->vf07_Allocate(count * sizeof(*strings), 0));
+        strings = AllocateStorage<char *>(count);
         for (int i = 0; i < count; ++i)
         {
             const char *text = source[i];
@@ -314,7 +319,7 @@ void NameRequest::SetStrings(const char *const *source, int count)
             else
             {
                 unsigned len = strlen(text);
-                copy = static_cast<char *>(Allocator::GetInstance()->vf07_Allocate(len + 1, 0));
+                copy = AllocateStorage<char>(len + 1);
                 strcpy(copy, text);
             }
             strings[i] = copy;
@@ -475,7 +480,10 @@ char *ConnectionManagerImpl::vf31()
     return 0;
 }
 
-#pragma inline_depth(0)
+static inline UserManagerImpl *GetUserManager(ServiceHubImpl *hub)
+{
+    return static_cast<UserManagerImpl *>(hub->GetManager5());
+}
 
 // FUNCTION: 0x00431A30
 void Fesl::ConnectionStateMachine::SetAccountSession(const char *text, const char *name, __int64 id)
@@ -487,10 +495,8 @@ void Fesl::ConnectionStateMachine::SetAccountSession(const char *text, const cha
         strncpy(dst, text, 0x80);
     UserKey key(0, 0);
     ServiceHubImpl *hub = DAT_00C1D9E4;
-    static_cast<UserManagerImpl *>(hub->GetManager5())->UpdateUserInfo(&key, id, name);
+    GetUserManager(hub)->UpdateUserInfo(&key, id, name);
 }
-
-#pragma inline_depth()
 
 // From src/ThirdParty_Fesl/0x00431AA0_FUN_00431AA0.cpp
 // FUNCTION: 0x00431AA0
@@ -1087,7 +1093,7 @@ char *Fesl::ConnectionSession::AllocTermsOfService(int size)
         termsOfService = 0;
     }
     if (size > 0)
-        termsOfService = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 0));
+        termsOfService = AllocateStorage<char>(size);
     return termsOfService;
 }
 
@@ -1493,6 +1499,11 @@ void ConnectionManagerImpl::vf06(const SessionSettings *settings)
     }
 }
 
+static inline ConnectionLifecycleListener *GetStateListener(ListenerList *list, unsigned index)
+{
+    return static_cast<ConnectionLifecycleListener *>(list->entries[index]);
+}
+
 // FUNCTION: 0x00433370
 int Fesl::ConnectionStateMachine::StartSession()
 {
@@ -1501,7 +1512,7 @@ int Fesl::ConnectionStateMachine::StartSession()
     list->Notify(&ConnectionLifecycleListener::vf04);
     for (unsigned i = 0; i < list->GetCount(); ++i)
     {
-        ConnectionLifecycleListener *listener = static_cast<ConnectionLifecycleListener *>(list->entries[i]);
+        ConnectionLifecycleListener *listener = GetStateListener(list, i);
         if (listener->vf24() == 5)
             return listener->vf2C();
     }
@@ -1974,7 +1985,7 @@ int Fesl::ConnectionStateHandler::CompleteLogin(Fesl::TxnPacket *input)
     while (fields.ReadNext(name, &value, 128))
     {
         int length = strlen(name);
-        char *copy = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(length + 1, 2));
+        char *copy = AllocateStorage<char>(length + 1, 2);
         names[count] = copy;
         {
             char *src = name;
@@ -2029,7 +2040,7 @@ void Fesl::ConnectionState5::OnActivate(const void *unused)
     unsigned i = 0;
     while (ok && i < list->GetCount())
     {
-        ConnectionLifecycleListener *p = static_cast<ConnectionLifecycleListener *>(list->entries[i]);
+        ConnectionLifecycleListener *p = GetStateListener(list, i);
         int state = p->vf28();
         if (state == 5)
         {
@@ -2062,7 +2073,7 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
         char *dst = static_cast<ConnectionStateMachine *>(dispatcher)->session->text46C;
         __assume(dst != 0);
         strncpy(dst, msg.encryptedLoginInfo, 1024);
-        UserManagerImpl *users = static_cast<UserManagerImpl *>(FUN_0041E250()->GetManager5());
+        UserManagerImpl *users = GetUserManager(FUN_0041E250());
         users->SetCurrentUser(msg.nuid, msg.userId);
         char *sessionText = GetConnectionStateMachine()->sessionText;
         __assume(sessionText != 0);
@@ -2108,7 +2119,7 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
             CompleteLogin(input);
             return;
         }
-        ConnectionStateMachine *t = static_cast<ConnectionStateMachine *>(dispatcher);
+        ConnectionStateMachine *t = GetConnectionStateMachine();
         int code = input->GetStatus();
         if (code == 160 || code == 163)
             FUN_0041E7E0(0x41434354, 0x45525252, code);
@@ -2232,7 +2243,7 @@ int Fesl::ConnectionState11::FUN_004346A0(TxnPacket *response)
             }
         }
         int len = strlen(names) + 1;
-        char *p = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(len, 2));
+        char *p = AllocateStorage<char>(len, 2);
         allocated[count] = p;
         char *src = names;
         char *dst = p;
@@ -2380,7 +2391,7 @@ void Fesl::ConnectionState15::vf0C()
     unsigned i = 0;
     while (ok && i < c->GetCount())
     {
-        ConnectionLifecycleListener *item = static_cast<ConnectionLifecycleListener *>(c->entries[i]);
+        ConnectionLifecycleListener *item = GetStateListener(c, i);
         int state = item->vf24();
         if (state == 5)
         {
@@ -2538,6 +2549,12 @@ Fesl::ConnectionStateMachine::~ConnectionStateMachine()
 
 namespace Fesl
 {
+// Request builders use the hub's service table directly. Dispatch uses the virtual getter in some states.
+static inline AccountService *GetAccountService(ConnectionStateMachine *machine)
+{
+    return static_cast<AccountService *>(machine->hub->services[0]);
+}
+
 // From src/ThirdParty_Fesl/0x00435360_FUN_00435360.cpp
 // FUNCTION: 0x00435360
 void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password, const char *info, char encrypted,
@@ -2553,11 +2570,9 @@ void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password
             hasText = *info != 0;
         }
         if (info && hasText)
-            static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])
-                ->vf48(&request, 0, 0, encrypted, info, tos);
+            GetAccountService(GetConnectionStateMachine())->vf48(&request, 0, 0, encrypted, info, tos);
         else
-            static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])
-                ->vf48(&request, nuid, password, encrypted, 0, tos);
+            GetAccountService(GetConnectionStateMachine())->vf48(&request, nuid, password, encrypted, 0, tos);
         void (ConnectionState7::*method)(TxnPacket *, int) = &ConnectionState7::FUN_004341F0;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, 0, 20000);
@@ -2578,11 +2593,9 @@ void Fesl::ConnectionState8::vf3C(const char *value)
     {
         TxnPacket request;
         if (data.textA4[0])
-            static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])
-                ->vf90(&request, 0, 0, data.textA4, value, 0);
+            GetAccountService(GetConnectionStateMachine())->vf90(&request, 0, 0, data.textA4, value, 0);
         else
-            static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])
-                ->vf90(&request, data.text04, data.text84, 0, value, 0);
+            GetAccountService(GetConnectionStateMachine())->vf90(&request, data.text04, data.text84, 0, value, 0);
         void (ConnectionState8::*method)(TxnPacket *, int) = &ConnectionState8::FUN_00434480;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, 0, 10000);
@@ -2603,9 +2616,9 @@ void ConnectionState10::FUN_00435560(const char *code)
     TxnPacket request;
     if (code && !*code)
         code = 0;
-    static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])->vf1C(&request, code);
+    GetAccountService(GetConnectionStateMachine())->vf1C(&request, code);
     void (ConnectionState10::*method)(TxnPacket *, int) = &ConnectionState10::FUN_00434530;
-    TransactorImpl *transactor = static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])->vf00();
+    TransactorImpl *transactor = GetAccountService(GetConnectionStateMachine())->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 30000);
 }
 
@@ -2652,13 +2665,12 @@ void ConnectionState12::FUN_00435730(const NameRequest *source)
 {
     char buffer[128];
     TxnPacket request(buffer, 128);
-    NameRequest *allocated =
-        static_cast<NameRequest *>(Allocator::GetInstance()->vf07_Allocate(sizeof(NameRequest), 0));
+    NameRequest *allocated = AllocateStorage<NameRequest>();
     record = allocated;
     if (allocated)
         new (allocated) NameRequest;
     record->CopyFrom(source);
-    static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])->vf54(&request, source->name);
+    GetAccountService(GetConnectionStateMachine())->vf54(&request, source->name);
     void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434880;
     AccountService *account = GetConnectionStateMachine()->hub->GetService0();
     TransactorImpl *transactor = account->vf00();
@@ -2679,7 +2691,7 @@ void Fesl::ConnectionState12::FUN_00435840(const char *text)
             strncpy(dest, text, 64);
         char buffer[256];
         TxnPacket request(buffer, 256);
-        static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])->vf4C(&request, text);
+        GetAccountService(GetConnectionStateMachine())->vf4C(&request, text);
         void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434950;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, 0, 10000);
@@ -2696,7 +2708,7 @@ void ConnectionState12::vf48(char *value)
     {
         char buffer[0x100];
         TxnPacket request(buffer, 0x100);
-        static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])->vf58(&request, value);
+        GetAccountService(GetConnectionStateMachine())->vf58(&request, value);
         void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434A70;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, 0, 10000);
@@ -2716,7 +2728,7 @@ void Fesl::CountryStore::Reserve(int count)
     Clear();
     if (!entries)
     {
-        Entries *p = static_cast<Entries *>(Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(Entries), 0));
+        Entries *p = AllocateStorage<Entries>();
         entries = p;
         if (p)
             new (p) Entries;
@@ -2730,8 +2742,7 @@ void Fesl::CountryStore::Append(const CountryRecord *source)
 {
     if (!entries)
         Reserve(0);
-    Fesl::CountryTableInterface::Entry *p =
-        static_cast<Fesl::CountryTableInterface::Entry *>(Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(*p), 0));
+    Fesl::CountryTableInterface::Entry *p = AllocateStorage<Fesl::CountryTableInterface::Entry>();
     if (p)
         memset(p, 0, sizeof(*p));
     memcpy(p, source, sizeof(*p));
@@ -2740,6 +2751,11 @@ void Fesl::CountryStore::Append(const CountryRecord *source)
 
 namespace Fesl
 {
+static inline FrameworkParametersImpl *GetFrameworkSettings(TitleParametersImpl *parameters)
+{
+    return static_cast<FrameworkParametersImpl *>(parameters->GetFrameworkParameters());
+}
+
 // FUNCTION: 0x00435AA0
 int DefaultConnectionManager::FUN_00435AA0(::ServiceHubImpl *hub, unsigned flags)
 {
@@ -2760,11 +2776,9 @@ int DefaultConnectionManager::FUN_00435AA0(::ServiceHubImpl *hub, unsigned flags
                 else
                 {
                     TitleParametersImpl *parameters = DAT_00C1DA08;
-                    if (static_cast<FrameworkParametersImpl *>(parameters->GetFrameworkParameters())->lookup.address !=
-                        0)
+                    if (GetFrameworkSettings(parameters)->lookup.address != 0)
                     {
-                        FrameworkParametersImpl *fp =
-                            static_cast<FrameworkParametersImpl *>(parameters->GetFrameworkParameters());
+                        FrameworkParametersImpl *fp = GetFrameworkSettings(parameters);
                         DirtySDK::SocketControl(0, 'ladr', fp->lookup.address, 0, 0);
                     }
                     DAT_00C1DA08->Dump("Logging TitleParameters.");
@@ -2800,7 +2814,7 @@ void Fesl::CountryTable::vf10(const char *code, int destination)
     }
     if (index < GetCount())
     {
-        const int position = static_cast<int>(index);
+        const int position = index;
         if (entries && position < static_cast<int>(entries->size()) && position >= 0)
         {
             Entries &v = *entries;
@@ -2811,7 +2825,7 @@ void Fesl::CountryTable::vf10(const char *code, int destination)
         }
         if (entries)
         {
-            Entry *p = static_cast<Entry *>(Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(Entry), 0));
+            Entry *p = AllocateStorage<Entry>();
             if (p)
                 memset(p, 0, sizeof(*p));
             *p = record;
@@ -2881,10 +2895,10 @@ void Fesl::ConnectionState9::FUN_00435EC0(TxnPacket *field, int unused)
     else
     {
         ConnectionStateMachine *t = GetConnectionStateMachine();
-        unsigned error = field->GetStatus();
+        const int error = field->GetStatus();
         if (error == 0xa0 || error == 0xa3)
             FUN_0041E7E0(0x41434354, 0x45525252, error);
-        t->GetListeners()->Notify1(&ConnectionListener::OnTermsOfServiceError, static_cast<int>(error));
+        t->GetListeners()->Notify1(&ConnectionListener::OnTermsOfServiceError, error);
     }
 }
 
@@ -2913,12 +2927,12 @@ void ConnectionState11::FUN_00436020(const AccountInfo *account, char flag)
         if (account != GetConnectionStateMachine()->session->account)
             *GetConnectionStateMachine()->session->account = *account;
         FeslDate dob(account->birthDate);
-        AccountService *service = static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0]);
+        AccountService *service = GetAccountService(GetConnectionStateMachine());
         service->vf50(&request, account->name, account->password, account->flag33C, account->flag33D, account->textA0,
                       &dob, 0, 0, 1, 0, 0, 0, 0, account->text128, account->country, account->language,
                       GetConnectionStateMachine()->tosVersion[0] ? GetConnectionStateMachine()->tosVersion : 0);
         void (ConnectionState11::*method)(TxnPacket *, int) = &ConnectionState11::FUN_00435620;
-        AccountService *accountService = static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0]);
+        AccountService *accountService = GetAccountService(GetConnectionStateMachine());
         accountService->vf00()->SendRequest(&request, this, method, 0, 20000);
         pendingRequestId = request.GetTransactionId();
     }
@@ -2949,7 +2963,7 @@ void Fesl::TextStore::Reserve(int count)
     Clear();
     if (!strings)
     {
-        strings = static_cast<Strings *>(Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(Strings), 0));
+        strings = AllocateStorage<Strings>();
         Strings *p = strings;
         if (p)
             new (p) Strings;
@@ -2963,8 +2977,7 @@ void Fesl::TextStore::Append(const eastl::string *source)
 {
     if (!strings)
         Reserve(0);
-    eastl::string *entry =
-        static_cast<eastl::string *>(Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(eastl::string), 0));
+    eastl::string *entry = AllocateStorage<eastl::string>();
     if (entry)
         entry = new (entry) eastl::string();
     if (source != entry)
@@ -2996,7 +3009,7 @@ namespace Fesl
 void ConnectionState9::FUN_004362D0()
 {
     TxnPacket request;
-    static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])->vf5C(&request);
+    GetAccountService(GetConnectionStateMachine())->vf5C(&request);
     void (ConnectionState9::*method)(TxnPacket *, int) = &ConnectionState9::FUN_00435EC0;
     AccountService *account = GetConnectionStateMachine()->hub->GetService0();
     TransactorImpl *transactor = account->vf00();
@@ -3131,7 +3144,7 @@ void ConnectionState12::OnActivate(const void *value)
     case 0: {
         char buffer[128];
         TxnPacket fields(buffer, 128);
-        static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])->vf64(&fields);
+        GetAccountService(GetConnectionStateMachine())->vf64(&fields);
         void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00436410;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&fields, this, method, 0, 10000);
@@ -3151,13 +3164,13 @@ void ConnectionState13::OnActivate(const void *value)
 {
     const NameActivation *activation = static_cast<const NameActivation *>(value);
     const NameRequest *source = &(activation ? (activation->type == 7 ? activation : 0) : 0)->record;
-    record = static_cast<NameRequest *>(Allocator::GetInstance()->vf07_Allocate(sizeof(NameRequest), 0));
+    record = AllocateStorage<NameRequest>();
     if (record)
         new (record) NameRequest;
     record->CopyFrom(source);
     char buffer[0x400];
     TxnPacket request(buffer, sizeof(buffer));
-    static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])
+    GetAccountService(GetConnectionStateMachine())
         ->vf60(&request, source->name, source->strings, source->stringCount, 4);
     void (ConnectionState13::*method)(TxnPacket *, int) = &ConnectionState13::FUN_004365F0;
     AccountService *account = GetConnectionStateMachine()->hub->GetService0();
