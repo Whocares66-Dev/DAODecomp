@@ -53,8 +53,9 @@ float PartyFollow::GetSlotLength(int slot)
         const FormationRow &p = s_walkFormation[slot];
         Math::Vector4f pos(p.x, p.y, p.z);
         Math::Vector4f zero(0.0f, 0.0f, 0.0f);
-        Math::Vector4f d(_mm_sub_ps(zero.v, pos.v));
-        float sum = d.x * d.x + d.y * d.y + zero.z * zero.z;
+        Math::Vector4f offset(_mm_sub_ps(zero.v, pos.v));
+        offset.z = 0.0f;
+        const float sum = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
         result = sqrt(sum);
     }
     return result;
@@ -121,8 +122,7 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, const Math::Vector
         if (!path->IsFree(out, followerArea, 0, 0))
         {
             Math::Vector4f position(out->x, out->y, out->z);
-            Math::Vector4f direction(leaderPos.v);
-            direction.v = _mm_sub_ps(direction.v, out->v);
+            Math::Vector4f direction(_mm_sub_ps(leaderPos.v, out->v));
             area->NearestFree(&position, &direction, 2.0f, path, 0, out);
         }
         if (arrival)
@@ -371,9 +371,8 @@ void PartyFollow::Update(CCParty *party)
                             if (party->ForScript_GetFollowPartyLeader(followerId->Get()) &&
                                 !party->holdPositions.Get() && ShouldMove(follower, leader, slot) && slot < 0xb)
                             {
-                                Math::Vector4f dir;
                                 Math::Vector4f pos = WouldBeLocation(follower, leader, slot, false);
-                                SetXYZ(dir, leader->orientation.x, leader->orientation.y, leader->orientation.z);
+                                Math::Vector4f dir(leader->orientation.x, leader->orientation.y, leader->orientation.z);
                                 if (Math::Vector4f::Distance2D(&pos, &follower->position) > 1.0f)
                                 {
                                     if (LeaderPerceives(leader, follower))
