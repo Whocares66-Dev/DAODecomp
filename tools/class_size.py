@@ -378,7 +378,9 @@ def retired_stl_sizes():
     if not removed.is_file() or not elements.is_file():
         return {}
     with removed.open(encoding="utf-8") as f:
-        names = {int(r["address"], 16): r["name"] for r in csv.DictReader(f, delimiter="\t")}
+        names = {
+            int(r["address"], 16): r["name"] for r in csv.DictReader(f, delimiter="\t")
+        }
     sizes = defaultdict(set)
     with elements.open(encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="\t"):
@@ -386,7 +388,9 @@ def retired_stl_sizes():
             name, element = row["template"], row["element"]
             if name == names.get(addr) and element and "?" not in element:
                 sizes[addr, name, element].add(int(row["size"]))
-    return {key: next(iter(values)) for key, values in sizes.items() if len(values) == 1}
+    return {
+        key: next(iter(values)) for key, values in sizes.items() if len(values) == 1
+    }
 
 
 def container_sizes(cls, pe, matched):

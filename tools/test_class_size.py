@@ -48,7 +48,9 @@ class AllocationTraceTests(unittest.TestCase):
         # A branch or register change breaks the sequence of initializer stores.
         for stop in (0x0090C821, 0x0090C823):
             with self.subTest(stop=stop):
-                sequence = body[: call + 1] + alloc_index.insns(stop, 1) + body[call + 1 :]
+                sequence = (
+                    body[: call + 1] + alloc_index.insns(stop, 1) + body[call + 1 :]
+                )
                 with patch.object(trace, "insns", return_value=sequence):
                     self.assertEqual(
                         trace.trace(0x0090C81D, {"eax"}),
