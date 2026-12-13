@@ -630,17 +630,6 @@ __forceinline int SetVertexElement(VertexElement &element, int off, int format, 
     }
 }
 
-__forceinline int SetTextureVertexElement(VertexElement &element, int off, int format, int semantic, const int &index)
-{
-    element.method = D3DDECLMETHOD_DEFAULT;
-    element.stream = 0;
-    element.type = format;
-    element.usageIndex = index;
-    element.usage = semantic;
-    element.offset = off;
-    return 8;
-}
-
 // FUNCTION: 0x0052C8E0
 void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
 {
@@ -2847,6 +2836,16 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateModels()
 
 namespace GraphicsStructures
 {
+static inline void WriteBillboardIndices(unsigned short *&out, unsigned short v)
+{
+    *out++ = v;
+    *out++ = v + 1;
+    *out++ = v + 2;
+    *out++ = v;
+    *out++ = v + 2;
+    *out++ = v + 3;
+}
+
 // FUNCTION: 0x00532A50
 void SpeedTreeForest::DrawBillboards(Renderer::RenderContext *context, bool perFrame)
 {
@@ -2896,12 +2895,7 @@ void SpeedTreeForest::DrawBillboards(Renderer::RenderContext *context, bool perF
                         while (begin < pEnd)
                         {
                             unsigned short v = (*begin)->billboardId;
-                            *out++ = v;
-                            *out++ = v + 1;
-                            *out++ = v + 2;
-                            *out++ = v;
-                            *out++ = v + 2;
-                            *out++ = v + 3;
+                            WriteBillboardIndices(out, v);
                             (*begin)->WriteBillboardLod(vertices + v);
                             ++begin;
                         }
@@ -3162,22 +3156,15 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
                     {
                         do
                         {
-                            unsigned short thirdVertex = id + 2;
-                            SpeedTreeInstance *inst = *it;
-                            inst->BuildBillboardData(out, id);
-                            *indexOut++ = id;
-                            *indexOut++ = id + 1;
-                            *indexOut++ = thirdVertex;
-                            *indexOut++ = id;
-                            *indexOut++ = thirdVertex;
-                            *indexOut++ = thirdVertex + 1;
+                            (*it)->BuildBillboardData(out, id);
+                            WriteBillboardIndices(indexOut, id);
                             out[0].attributes[1].w = 1.0f;
                             out[1].attributes[1].w = 1.0f;
                             out[2].attributes[1].w = 1.0f;
                             out[3].attributes[1].w = 1.0f;
-                            staticBillboardCount = staticBillboardCount + 1;
+                            ++staticBillboardCount;
                             ++it;
-                            id = id + 4;
+                            id += 4;
                             out += 4;
                         } while (it < end);
                     }
@@ -3310,8 +3297,7 @@ void SpeedTreeModel::BuildGeometry(int kind)
         }
         if (sdk->texCoords[2])
         {
-            size =
-                SetTextureVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
+            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
             kind = 2;
             geom->elementKinds.Insert(texCoord, kind);
             ++texCoord;
@@ -3321,8 +3307,7 @@ void SpeedTreeModel::BuildGeometry(int kind)
         }
         if (sdk->texCoords[1])
         {
-            size =
-                SetTextureVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
+            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
             kind = 1;
             geom->elementKinds.Insert(texCoord, kind);
             ++texCoord;
