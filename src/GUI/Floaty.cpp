@@ -198,12 +198,7 @@ bool DebugWorldSpaceTextFloaty::IsKind(int kind)
     return kind == 6;
 }
 
-class __declspec(novtable) DebugWorldSpaceTextFloaty;
-
-// FUNCTION: 0x007646F0
-DebugWorldSpaceTextFloaty::~DebugWorldSpaceTextFloaty()
-{
-}
+// FUNCTION: 0x007646F0 DebugWorldSpaceTextFloaty::~DebugWorldSpaceTextFloaty
 
 // From src/GUI/0x00764760_OffscreenIndicatorFloaty_OnSignalDamage.cpp
 // FUNCTION: 0x00764760

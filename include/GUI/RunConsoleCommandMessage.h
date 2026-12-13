@@ -2,7 +2,10 @@
 #include "ECBase/ECString.h"
 #include "GUI/GUIMessage.h"
 #include "VC8StringOperations.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 namespace GUI
 {
 class RunConsoleCommandMessage : public GUIMessage
@@ -13,7 +16,6 @@ class RunConsoleCommandMessage : public GUIMessage
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
     virtual void InitType();
-    virtual ~RunConsoleCommandMessage();
     virtual void Read(Messages::DataStream *ar);
     static Messages::Message *Create();
     ECBase::ECString text;

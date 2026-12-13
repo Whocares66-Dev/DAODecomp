@@ -70,18 +70,7 @@ GUI::RunConsoleCommandMessage::RunConsoleCommandMessage(const RunConsoleCommandM
 {
 }
 
-// From
-// src/GUI/0x00525240_GUI_RunConsoleCommandMessage_RunConsoleCommandMessage.cpp
-// The original destructor omits the derived vftable store.
-namespace GUI
-{
-class __declspec(novtable) RunConsoleCommandMessage;
-}
-
-// FUNCTION: 0x00525240
-GUI::RunConsoleCommandMessage::~RunConsoleCommandMessage()
-{
-}
+// FUNCTION: 0x00525240 GUI::RunConsoleCommandMessage::~RunConsoleCommandMessage
 
 // From src/GUI/0x005252A0_GUI_RunClientScriptMessage_RunClientScriptMessage.cpp
 // FUNCTION: 0x005252A0
