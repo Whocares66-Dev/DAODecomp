@@ -28,7 +28,7 @@ template <class Derived> class GFxLogBase;
     {                                                                                                                  \
         va_list argList;                                                                                               \
         va_start(argList, pfmt);                                                                                       \
-        Derived *p = (Derived *)this;                                                                                  \
+        const Derived *p = static_cast<const Derived *>(this);                                                         \
         GFxLog *plog = p->GetLog();                                                                                    \
         if (p->IsLogNotNull() || plog)                                                                                 \
             plog->LogMessageVarg(message_type, pfmt, argList);                                                         \
@@ -40,7 +40,7 @@ template <class Derived> class GFxLogBase;
     {                                                                                                                  \
         va_list argList;                                                                                               \
         va_start(argList, pfmt);                                                                                       \
-        Derived *p = (Derived *)this;                                                                                  \
+        const Derived *p = static_cast<const Derived *>(this);                                                         \
         if (p->P_##cond_func())                                                                                        \
         {                                                                                                              \
             GFxLog *plog = p->GetLog();                                                                                \
@@ -151,7 +151,7 @@ template <class Derived> class GFxLogBase : public GFxLogConstants
 
     bool P_IsVerboseParse() const
     {
-        return ((Derived *)this)->IsVerboseParse();
+        return static_cast<const Derived *>(this)->IsVerboseParse();
     }
 
 #ifdef GFC_NO_FXPLAYER_VERBOSE_PARSE_SHAPE
@@ -162,7 +162,7 @@ template <class Derived> class GFxLogBase : public GFxLogConstants
 #else
     bool P_IsVerboseParseShape() const
     {
-        return ((Derived *)this)->IsVerboseParseShape();
+        return static_cast<const Derived *>(this)->IsVerboseParseShape();
     }
 #endif
 
@@ -174,7 +174,7 @@ template <class Derived> class GFxLogBase : public GFxLogConstants
 #else
     bool P_IsVerboseParseMorphShape() const
     {
-        return ((Derived *)this)->IsVerboseParseMorphShape();
+        return static_cast<const Derived *>(this)->IsVerboseParseMorphShape();
     }
 #endif
 
@@ -186,7 +186,7 @@ template <class Derived> class GFxLogBase : public GFxLogConstants
 #else
     bool P_IsVerboseParseAction() const
     {
-        return ((Derived *)this)->IsVerboseParseAction();
+        return static_cast<const Derived *>(this)->IsVerboseParseAction();
     }
 #endif
 
@@ -200,7 +200,7 @@ template <class Derived> class GFxLogBase : public GFxLogConstants
 #else
     bool P_IsVerboseAction() const
     {
-        return ((Derived *)this)->IsVerboseAction();
+        return static_cast<const Derived *>(this)->IsVerboseAction();
     }
 #endif
 
@@ -212,7 +212,7 @@ template <class Derived> class GFxLogBase : public GFxLogConstants
 #else
     bool P_IsVerboseActionErrors() const
     {
-        return ((Derived *)this)->IsVerboseActionErrors();
+        return static_cast<const Derived *>(this)->IsVerboseActionErrors();
     }
 #endif
 
