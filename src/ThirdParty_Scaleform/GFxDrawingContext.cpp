@@ -26,20 +26,14 @@ void GFxDrawingContext::MoveTo(Float x, Float y)
 // FUNCTION: 0x009DB7B0
 void GFxDrawingContext::LineTo(Float x, Float y)
 {
-    SInt iy = SInt(y);
-    SInt ix = SInt(x);
-    PathPacker.LineToAbs(ix, iy);
+    PathPacker.LineToAbs(SInt(x), SInt(y));
     FreshLineStyle = false;
 }
 
 // FUNCTION: 0x009DB7E0
 void GFxDrawingContext::CurveTo(Float cx, Float cy, Float ax, Float ay)
 {
-    SInt icx = SInt(cx);
-    SInt icy = SInt(cy);
-    SInt iax = SInt(ax);
-    SInt iay = SInt(ay);
-    PathPacker.CurveToAbs(icx, icy, iax, iay);
+    PathPacker.CurveToAbs(SInt(cx), SInt(cy), SInt(ax), SInt(ay));
     FreshLineStyle = false;
 }
 
@@ -79,9 +73,9 @@ bool GFxDrawingContext::HasNoLine() const
 void GFxDrawingContext::SetNonZeroFill(bool fill)
 {
     if (fill)
-        Shapes->Flags2C |= 8;
+        Shapes->Flags2C |= GFxShapeBase::Flags_NonZeroFill;
     else
-        Shapes->Flags2C &= ~8;
+        Shapes->Flags2C &= ~GFxShapeBase::Flags_NonZeroFill;
 }
 
 // FUNCTION: 0x009DB970
@@ -95,7 +89,7 @@ void GFxDrawingContext::SetLineStyle(Float width, UInt rgba, bool hinting, GFxLi
                                      GFxLineStyle::LineStyle caps, GFxLineStyle::LineStyle joins, Float miterLimit)
 {
     LineStyle.SetWidth(static_cast<UInt16>(width));
-    LineStyle.SetColor(GColor(rgba));
+    LineStyle.SetColor(rgba);
     LineStyle.SetHinting(hinting);
     LineStyle.SetScaling(scaling);
     LineStyle.SetCaps(caps);
@@ -201,11 +195,10 @@ void GFxDrawingContext::Display(GFxDisplayContext &context, const Matrix &matrix
     AcquirePath(false);
     if (Shapes->HasStyles())
     {
-        GFxShapeBase *shape = Shapes;
-        if (!(shape->Flags2C & GFxShapeBase::Flags_ValidBounds))
+        if (!(Shapes->Flags2C & GFxShapeBase::Flags_ValidBounds))
         {
             GRectF bounds;
-            shape->ComputeBound(&bounds);
+            Shapes->ComputeBound(&bounds);
             Shapes->Bound = bounds;
             Shapes->SetValidBoundsFlag();
         }
