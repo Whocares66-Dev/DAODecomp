@@ -769,7 +769,7 @@ static inline Math::Vector4f Add(const Math::Vector4f &a, const Math::Vector4f &
 {
     return MakeVector4f(_mm_add_ps(_mm_load_ps(&a.x), b.v));
 }
-static inline float Dot(const volatile Math::Vector4f &a, const Math::Vector4f &b)
+static inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
@@ -789,16 +789,15 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
                                ECBase::ECDynArray<CCCreature *> *out)
 {
     DirectionWorkspace heading;
-    Math::Vector4f &dir = heading.dir;
     Math::Vector4f &difference = heading.difference;
     difference.v = _mm_sub_ps(pos->v, creature->position.v);
-    Vector3::Normalized(&dir, &difference);
+    Vector3::Normalized(&heading.dir, &difference);
     float radius = creature->Movement()->parameters->radius;
-    difference.y = -dir.x;
-    float lateralX = dir.y * radius;
+    difference.y = -heading.dir.x;
+    float lateralX = heading.dir.y * radius;
     Math::Vector4f side(lateralX, difference.y * radius, 0.0f * radius);
     ObjectsNearCreature(creature, creature->PersonalSpace() + 1.0f, filter, out);
-    Math::Vector4f end = Add(*pos, Math::Vector4f(dir.x * radius, lateralX, dir.z * radius));
+    Math::Vector4f end = Add(*pos, Math::Vector4f(heading.dir.x * radius, lateralX, heading.dir.z * radius));
     unsigned i = 0;
     if (i < CallVectorSize(out))
     {
@@ -810,7 +809,7 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
             const Math::Vector4f *center = &other->position;
             const Math::Vector4f delta(_mm_sub_ps(center->v, _mm_load_ps(&creature->position.x)));
             const float otherRadius = other->Movement()->parameters->radius;
-            if (Dot(delta, dir) >= 0.0f)
+            if (Dot(delta, heading.dir) >= 0.0f)
             {
                 Math::Vector4f a(0.0f, 0.0f, 0.0f), b(0.0f, 0.0f, 0.0f);
                 int count =
