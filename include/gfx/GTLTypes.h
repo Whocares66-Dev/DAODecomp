@@ -1129,7 +1129,7 @@ class ghash_set
 
         C &operator*() const
         {
-            return const_iterator::pHash->pTable->at(const_iterator::Index).value;
+            return const_iterator::pHash->E(const_iterator::Index).value;
         }
 
         C *operator->() const
@@ -1170,16 +1170,11 @@ class ghash_set
 
     const_iterator begin() const
     {
-        if (!pTable)
-            return end();
-        size_t index = 0;
-        while (index <= pTable->SizeMask && E(index).is_empty())
-            ++index;
-        return const_iterator(this, index);
+        return const_cast<ghash_set *>(this)->begin();
     }
     const_iterator end() const
     {
-        return const_iterator();
+        return iterator();
     }
 
     template <class K> iterator find(const K &key)
@@ -1324,13 +1319,11 @@ class ghash_set
         natural_entry->set_cached_hash(hash_value);
     }
 
-    entry &E(size_t index)
+    entry &E(size_t index) const
     {
-        return pTable->at(index);
-    }
-    const entry &E(size_t index) const
-    {
-        return pTable->at(index);
+        GASSERT(index <= pTable->SizeMask);
+        // The entry array immediately follows the table header.
+        return reinterpret_cast<entry *>(pTable + 1)[index];
     }
 
     void set_raw_capacity(size_t newSize)
@@ -1389,13 +1382,6 @@ class ghash_set
     {
         size_t EntryCount;
         size_t SizeMask;
-
-        entry &at(size_t index)
-        {
-            GASSERT(index <= SizeMask);
-            // The entry array immediately follows the table header.
-            return reinterpret_cast<entry *>(this + 1)[index];
-        }
     };
     table *pTable;
 };
