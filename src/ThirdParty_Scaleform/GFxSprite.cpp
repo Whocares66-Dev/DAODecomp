@@ -2459,6 +2459,14 @@ static inline Float SpriteGradientScale(Float value)
     return value * GASGradientBoxMagicNumber;
 }
 
+static inline const GASArrayObject *GradientArrayArgument(const GASFnCall &call, int index, GASObject *&argument)
+{
+    if (call.NArgs > index && (argument = call.Arg(index).ToObject(call.Env)) &&
+        argument->GetObjectType() == GASObjectInterface::Object_Array)
+        return static_cast<const GASArrayObject *>(argument);
+    return 0;
+}
+
 // FUNCTION: 0x009693C0
 static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillStyleArg)
 {
@@ -2468,18 +2476,12 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
     {
         GASString fillTypeName(fnArg.Arg(0).ToString(fnArg.Env));
 
-        if (fnArg.NArgs > 1 && (argument = fnArg.Arg(1).ToObject(fnArg.Env)) &&
-            argument->GetObjectType() == GASObjectInterface::Object_Array)
+        if (const GASArrayObject *colors = GradientArrayArgument(fnArg, 1, argument))
         {
-            const GASArrayObject *colors = static_cast<const GASArrayObject *>(argument);
-            if (fnArg.NArgs > 2 && (argument = fnArg.Arg(2).ToObject(fnArg.Env)) &&
-                argument->GetObjectType() == GASObjectInterface::Object_Array)
+            if (const GASArrayObject *alphas = GradientArrayArgument(fnArg, 2, argument))
             {
-                const GASArrayObject *alphas = static_cast<const GASArrayObject *>(argument);
-                if (fnArg.NArgs > 3 && (argument = fnArg.Arg(3).ToObject(fnArg.Env)) &&
-                    argument->GetObjectType() == GASObjectInterface::Object_Array)
+                if (const GASArrayObject *ratios = GradientArrayArgument(fnArg, 3, argument))
                 {
-                    const GASArrayObject *ratios = static_cast<const GASArrayObject *>(argument);
                     if (fnArg.NArgs > 4 && colors->GetSize() > 0 && colors->GetSize() == alphas->GetSize() &&
                         colors->GetSize() == ratios->GetSize())
                     {
