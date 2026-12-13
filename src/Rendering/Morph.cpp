@@ -1150,7 +1150,7 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *p
                 values.Find(param.name)->Insert(param.value, initial);
             }
             VectorParameterArray *array = values.Find(param.name)->Find(param.value);
-            if (array->InlineSize() <= static_cast<unsigned>(param.component) / 4)
+            if (array->InlineSize() <= param.component / 4u)
                 array->Resize(param.component / 4 + 1, Math::VectorUA4f::Zero());
             Math::VectorUA4f &vector = (*array)[param.component / 4];
             switch (param.component % 4)
@@ -1188,7 +1188,7 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *p
             FindParameter(values, param.material)->Insert(param.parameter, initial);
         }
         VectorParameterArray *array = FindParameter(*FindParameter(values, param.material), param.parameter);
-        if (array->InlineSize() <= static_cast<unsigned>(param.component))
+        if (array->InlineSize() <= param.component)
             array->Resize(param.component + 1, Math::VectorUA4f::Zero());
         (*array)[param.component] = param.vector;
     }
