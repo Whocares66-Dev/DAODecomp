@@ -35,18 +35,18 @@ class MaterialParam : public Graphics::IMemoryFootprint
     void SetName(const ECBase::ECString *name);
     ECBase::ECString *GetName();
     MaterialParam(int kind);
-    unsigned int nameId;                // +0x4
+    unsigned int nameId;                            // +0x4
     D3DDriver::ShaderParameter *vertexShaderHandle; // +0x08
     D3DDriver::ShaderParameter *pixelShaderHandle;  // +0x0C
-    unsigned short s10;                 // +0x10
-    unsigned short vertexRegister;      // +0x12
-    unsigned short vertexRegisterCount; // +0x14
-    unsigned short s16;                 // +0x16
-    unsigned short pixelRegister;       // +0x18
-    unsigned short pixelRegisterCount;  // +0x1A
-    unsigned char flag1C;               // +0x1C
-    bool shaderControlsAsFloat;         // +0x1D
-    char pad_001E[0x2];                 // +0x1E unproven
-    int usage;                          // +0x20
+    unsigned short vertexBlockOffset;               // +0x10 in Vector4f slots
+    unsigned short vertexRegister;                  // +0x12
+    unsigned short vertexRegisterCount;             // +0x14
+    unsigned short pixelBlockOffset;                // +0x16 in Vector4f slots
+    unsigned short pixelRegister;                   // +0x18
+    unsigned short pixelRegisterCount;              // +0x1A
+    bool columnMajor;                               // +0x1C
+    bool shaderControlsAsFloat;                     // +0x1D
+    char pad_001E[0x2];                             // +0x1E unproven
+    int usage;                                      // +0x20
 };
 } // namespace Graphics

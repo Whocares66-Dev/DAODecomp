@@ -181,15 +181,15 @@ Graphics::MaterialParam::MaterialParam(int kind)
 {
     const unsigned short invalidRegister = 0xffff;
     nameId = ~0u;
-    s10 = invalidRegister;
+    vertexBlockOffset = invalidRegister;
     vertexRegister = invalidRegister;
     vertexShaderHandle = 0;
     pixelShaderHandle = 0;
     vertexRegisterCount = 0;
     pixelRegisterCount = 0;
-    flag1C = 0;
+    columnMajor = false;
     shaderControlsAsFloat = false;
-    s16 = invalidRegister;
+    pixelBlockOffset = invalidRegister;
     pixelRegister = invalidRegister;
     usage = kind;
 }
@@ -267,11 +267,11 @@ void Graphics::MaterialParameterBlock::WriteParameter(MaterialParam *parameter, 
 {
     if (parameter->vertexShaderHandle != 0)
     {
-        CopyRange(this, parameter->s10, parameter->vertexRegisterCount, src, bytes);
+        CopyRange(this, parameter->vertexBlockOffset, parameter->vertexRegisterCount, src, bytes);
     }
     if (parameter->pixelShaderHandle != 0)
     {
-        CopyRange(this, parameter->s16, parameter->pixelRegisterCount, src, bytes);
+        CopyRange(this, parameter->pixelBlockOffset, parameter->pixelRegisterCount, src, bytes);
     }
 }
 
@@ -304,7 +304,7 @@ namespace Graphics
 template <>
 void TemplateShaderParam<Math::Matrix4x4f>::SetValue(const void *data, unsigned int, MaterialParameterBlock *block)
 {
-    if (flag1C != 0)
+    if (columnMajor)
     {
         Math::Matrix4x4f transposed;
         static_cast<const Math::Matrix4x4f *>(data)->Transpose(&transposed);

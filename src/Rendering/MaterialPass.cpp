@@ -417,9 +417,9 @@ void Graphics::MaterialPass::AssignParameterRegisters(ECBase::ECDynArray<Materia
                 unsigned int first = *offset;
                 *offset = first + registerCount;
                 if (vertex)
-                    parameter->s10 = (unsigned short)first;
+                    parameter->vertexBlockOffset = static_cast<unsigned short>(first);
                 else
-                    parameter->s16 = (unsigned short)first;
+                    parameter->pixelBlockOffset = static_cast<unsigned short>(first);
                 break;
             }
             }
@@ -653,13 +653,13 @@ void Graphics::MaterialPass::BuildConstantRanges(ECBase::ECDynArray<MaterialPara
         {
             start = parameter->vertexRegister;
             count = parameter->vertexRegisterCount;
-            offset = parameter->s10;
+            offset = parameter->vertexBlockOffset;
         }
         else
         {
             start = parameter->pixelRegister;
             count = parameter->pixelRegisterCount;
-            offset = parameter->s16;
+            offset = parameter->pixelBlockOffset;
         }
 
         bool splitRange = false;
@@ -781,8 +781,8 @@ void Graphics::MaterialPass::ResolveParameters()
                             param->vertexRegister = static_cast<unsigned short>(registerIndex);
                             const unsigned int registerCount = rec->registerCount;
                             param->vertexRegisterCount = static_cast<unsigned short>(registerCount);
-                            const bool cm = rec->colMajor;
-                            param->flag1C = static_cast<unsigned char>(cm);
+                            const bool columnMajor = rec->colMajor;
+                            param->columnMajor = columnMajor;
                             const bool asFloat = paramType == 7 && rec->kind == 0;
                             param->shaderControlsAsFloat = asFloat;
                         }
@@ -796,8 +796,8 @@ void Graphics::MaterialPass::ResolveParameters()
                             param->pixelRegister = static_cast<unsigned short>(registerIndex);
                             const unsigned int registerCount = rec->registerCount;
                             param->pixelRegisterCount = static_cast<unsigned short>(registerCount);
-                            const bool cm = rec->colMajor;
-                            param->flag1C = static_cast<unsigned char>(cm);
+                            const bool columnMajor = rec->colMajor;
+                            param->columnMajor = columnMajor;
                             const bool asFloat = paramType == 7 && rec->kind == 0;
                             param->shaderControlsAsFloat = asFloat;
                         }
@@ -946,8 +946,8 @@ void Graphics::MaterialPass::ResolveParameters()
                     created->vertexRegister = static_cast<unsigned short>(index);
                     const unsigned int count = rec->registerCount;
                     created->vertexRegisterCount = static_cast<unsigned short>(count);
-                    const bool cm = rec->colMajor;
-                    created->flag1C = static_cast<unsigned char>(cm);
+                    const bool columnMajor = rec->colMajor;
+                    created->columnMajor = columnMajor;
                 }
             }
             created->pixelShaderHandle = psHandle;
@@ -960,8 +960,8 @@ void Graphics::MaterialPass::ResolveParameters()
                     created->pixelRegister = static_cast<unsigned short>(index);
                     const unsigned int count = rec->registerCount;
                     created->pixelRegisterCount = static_cast<unsigned short>(count);
-                    const bool cm = rec->colMajor;
-                    created->flag1C = static_cast<unsigned char>(cm);
+                    const bool columnMajor = rec->colMajor;
+                    created->columnMajor = columnMajor;
                 }
             }
             parameterRequests.push_back(created);
