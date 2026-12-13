@@ -204,10 +204,15 @@ GFxVertexArray::~GFxVertexArray()
         GFREE(pData);
 }
 
-// FUNCTION: 0x009E33E0
-void GFxVertexArray::Resize(UInt vertexCountArg)
+static inline UByte *AllocateVertices(UInt count, const GFxVertexDesc &desc)
 {
-    if (vertexCountArg == Size)
+    return static_cast<UByte *>(GALLOC(count * desc.VertexSize));
+}
+
+// FUNCTION: 0x009E33E0
+void GFxVertexArray::Resize(UInt vertexCount)
+{
+    if (vertexCount == Size)
         return;
     if (pVertexDesc->VFormat == GRenderer::Vertex_None)
     {
@@ -215,35 +220,35 @@ void GFxVertexArray::Resize(UInt vertexCountArg)
         return;
     }
 
-    if (vertexCountArg <= AllocSize)
+    if (vertexCount <= AllocSize)
     {
-        Size = vertexCountArg;
+        Size = vertexCount;
         return;
     }
-    if (vertexCountArg <= Size)
+    if (vertexCount <= Size)
     {
-        Size = vertexCountArg;
+        Size = vertexCount;
         return;
     }
 
-    UByte *newDataVar = static_cast<UByte *>(GALLOC(vertexCountArg * pVertexDesc->VertexSize));
-    if (!newDataVar)
+    UByte *newData = AllocateVertices(vertexCount, *pVertexDesc);
+    if (!newData)
         return;
 
     if (pData)
     {
-        memcpy(newDataVar, pData, Size * pVertexDesc->VertexSize);
+        memcpy(newData, pData, Size * pVertexDesc->VertexSize);
         GFREE(pData);
     }
 
-    Size = AllocSize = vertexCountArg;
-    pData = newDataVar;
+    Size = AllocSize = vertexCount;
+    pData = newData;
 }
 
 // FUNCTION: 0x009E3450
-void GFxVertexArray::Reserve(UInt reserveVertexCountArg, bool shrinkReserveArg)
+void GFxVertexArray::Reserve(UInt capacity, bool allowShrink)
 {
-    if (reserveVertexCountArg == AllocSize)
+    if (capacity == AllocSize)
         return;
     if (pVertexDesc->VFormat == GRenderer::Vertex_None)
     {
@@ -251,30 +256,27 @@ void GFxVertexArray::Reserve(UInt reserveVertexCountArg, bool shrinkReserveArg)
         return;
     }
 
-    if (reserveVertexCountArg < Size)
-        reserveVertexCountArg = Size;
+    if (capacity < Size)
+        capacity = Size;
 
-    if (reserveVertexCountArg <= AllocSize)
-    {
-        if (!shrinkReserveArg || (AllocSize == reserveVertexCountArg))
-            return;
-    }
-
-    if (!reserveVertexCountArg)
+    if (capacity <= AllocSize && (!allowShrink || AllocSize == capacity))
         return;
 
-    UByte *newDataVar = static_cast<UByte *>(GALLOC(reserveVertexCountArg * pVertexDesc->VertexSize));
-    if (!newDataVar)
+    if (!capacity)
+        return;
+
+    UByte *newData = AllocateVertices(capacity, *pVertexDesc);
+    if (!newData)
         return;
 
     if (pData)
     {
-        memcpy(newDataVar, pData, Size * pVertexDesc->VertexSize);
+        memcpy(newData, pData, Size * pVertexDesc->VertexSize);
         GFREE(pData);
     }
 
-    AllocSize = reserveVertexCountArg;
-    pData = newDataVar;
+    AllocSize = capacity;
+    pData = newData;
 }
 
 // FUNCTION: 0x009E34D0
