@@ -111,15 +111,12 @@ Renderer::PerspectiveCamera::PerspectiveCamera(const ECBase::ECString &name, boo
 using Math::Vector4f;
 inline Vector4f scale(const Vector4f &v, float s)
 {
-    Vector4f r, t;
-    double x = v.x * (double)s;
-    double y = v.y * (double)s;
-    double z = v.z * (double)s;
-    t.x = (float)x;
-    t.y = (float)y;
-    t.z = (float)z;
-    r.v = t.v;
-    return r;
+    const double x = v.x * s;
+    const double y = v.y * s;
+    const double z = v.z * s;
+    Vector4f result;
+    result.v = Vector4f(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)).v;
+    return result;
 }
 
 inline Vector4f add(const Vector4f &a, const Vector4f &b)
@@ -157,9 +154,9 @@ void Renderer::PerspectiveCamera::GetFrustumCorners(Vector3f *out)
     position.y = 0.0f;
     position.z = 0.0f;
     forward.x = 0.0f;
-    float *forwardComponents = &forward.x;
-    forwardComponents[1] = 0.0f;
-    forwardComponents[2] = 0.0f;
+    float &forwardY = forward.y;
+    forwardY = 0.0f;
+    forward.z = 0.0f;
     rightAxis.x = -1.0f;
     rightAxis.y = 0.0f;
     rightAxis.z = 0.0f;
