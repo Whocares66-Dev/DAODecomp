@@ -14,28 +14,28 @@ bool GASLoadVarsObject::SetMember(GASEnvironment *env, const GASString &name, co
     return GASObject::SetMember(env, name, value, GASPropFlags(0));
 }
 
+static inline void SetByteCount(GASValue *result, const GASNumber &bytes)
+{
+    if (bytes < 0.0)
+        result->SetUndefined();
+    else
+        result->SetNumber(bytes);
+}
+
 // FUNCTION: 0x009BC250
 void GASLoadVarsProto::getBytesLoaded(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
-    GASLoadVarsObject *object = static_cast<GASLoadVarsObject *>(fn.ThisPtr);
-    GASValue *result = fn.Result;
-    if (object->BytesLoadedCurrent < 0.0)
-        result->SetUndefined();
-    else
-        result->SetNumber(object->BytesLoadedCurrent);
+    const GASLoadVarsObject *object = static_cast<const GASLoadVarsObject *>(fn.ThisPtr);
+    SetByteCount(fn.Result, object->BytesLoadedCurrent);
 }
 
 // FUNCTION: 0x009BC2D0
 void GASLoadVarsProto::getBytesTotal(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
-    GASLoadVarsObject *object = static_cast<GASLoadVarsObject *>(fn.ThisPtr);
-    GASValue *result = fn.Result;
-    if (object->BytesLoadedTotal < 0.0)
-        result->SetUndefined();
-    else
-        result->SetNumber(object->BytesLoadedTotal);
+    const GASLoadVarsObject *object = static_cast<const GASLoadVarsObject *>(fn.ThisPtr);
+    SetByteCount(fn.Result, object->BytesLoadedTotal);
 }
 
 // FUNCTION: 0x009BC350
@@ -84,24 +84,19 @@ bool GASLoadVarsProto::LoadVariables(GASEnvironment *env, GASObjectInterface *ob
     UInt32 chr = text.GetFirstCharAt(0, &cursor);
     while (chr)
     {
-        if ((UInt32)'\r' == chr)
-        {
+        if (chr == '\r')
             chr = '\n';
-        }
-        if ((UInt32)'&' == chr)
+        if (chr == '&')
         {
             object->SetMember(env, env->CreateString(name), env->CreateString(value));
             name.Clear();
             value.Clear();
             inName = true;
         }
+        else if (inName && chr == '=')
+            inName = false;
         else if (inName)
-        {
-            if ((UInt32)'=' == chr)
-                inName = false;
-            else
-                name.AppendChar(chr);
-        }
+            name.AppendChar(chr);
         else
             value.AppendChar(chr);
         chr = text.GetNextChar(&cursor);
