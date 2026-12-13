@@ -155,6 +155,12 @@ void GFxGlyphFitter::detectEvents(FitDir dirArg)
 
 // FUNCTION: 0x009F13B0 GPodBVector<GFxGlyphFitter::VertexType,6>::add
 
+static inline void SetGlyphPoint(GFxGlyphFitter::VertexType &point, int x, int y)
+{
+    point.x = SInt16(x);
+    point.y = SInt16(y);
+}
+
 // FUNCTION: 0x009F13E0
 void GFxGlyphFitter::MoveTo(int xArg, int yArg)
 {
@@ -162,8 +168,7 @@ void GFxGlyphFitter::MoveTo(int xArg, int yArg)
     VertexType vVar;
     cVar.NumVertices = 1;
     cVar.StartVertex = Vertices.size();
-    vVar.x = SInt16(xArg);
-    vVar.y = SInt16(yArg);
+    SetGlyphPoint(vVar, xArg, yArg);
     Contours.add(cVar);
     Vertices.add(vVar);
 }
@@ -173,8 +178,7 @@ void GFxGlyphFitter::LineTo(int xArg, int yArg)
 {
     const VertexType &pvVar = Vertices.last();
     VertexType tvVar;
-    tvVar.x = SInt16(xArg);
-    tvVar.y = SInt16(yArg);
+    SetGlyphPoint(tvVar, xArg, yArg);
     if (tvVar.x != pvVar.x || tvVar.y != pvVar.y)
     {
         Vertices.add(tvVar);
@@ -189,8 +193,7 @@ void GFxGlyphFitter::computeLerpRamp(FitDir dirArg, int unitsPerPixelArg, int mi
     LerpPairs.removeAll();
     VertexType lerpPairVar;
 
-    lerpPairVar.x = SInt16(-SnappedHeight * 4);
-    lerpPairVar.y = SInt16(-SnappedHeight * 4);
+    SetGlyphPoint(lerpPairVar, -SnappedHeight * 4, -SnappedHeight * 4);
     LerpPairs.add(lerpPairVar);
 
     int revVar = -32767;
@@ -220,8 +223,7 @@ void GFxGlyphFitter::computeLerpRamp(FitDir dirArg, int unitsPerPixelArg, int mi
                     snappedVar = snapToPixel(yVar + unitsPerPixelArg / 2 + 1, unitsPerPixelArg);
                     if (LerpPairs.last().y != snappedVar)
                     {
-                        lerpPairVar.x = (SInt16)yVar;
-                        lerpPairVar.y = (SInt16)snappedVar;
+                        SetGlyphPoint(lerpPairVar, yVar, snappedVar);
                         LerpPairs.add(lerpPairVar);
                     }
                     revVar = yVar;
@@ -242,8 +244,7 @@ void GFxGlyphFitter::computeLerpRamp(FitDir dirArg, int unitsPerPixelArg, int mi
                         {
                             LerpPairs.removeLast();
                         }
-                        lerpPairVar.x = (SInt16)yVar;
-                        lerpPairVar.y = (SInt16)top2sVar;
+                        SetGlyphPoint(lerpPairVar, yVar, top2sVar);
                         LerpPairs.add(lerpPairVar);
                         revVar = yVar;
                         doneVar = true;
@@ -254,8 +255,7 @@ void GFxGlyphFitter::computeLerpRamp(FitDir dirArg, int unitsPerPixelArg, int mi
                         {
                             LerpPairs.removeLast();
                         }
-                        lerpPairVar.x = (SInt16)yVar;
-                        lerpPairVar.y = (SInt16)top1sVar;
+                        SetGlyphPoint(lerpPairVar, yVar, top1sVar);
                         LerpPairs.add(lerpPairVar);
                         revVar = yVar;
                         doneVar = true;
@@ -268,8 +268,7 @@ void GFxGlyphFitter::computeLerpRamp(FitDir dirArg, int unitsPerPixelArg, int mi
                     {
                         LerpPairs.removeLast();
                     }
-                    lerpPairVar.x = (SInt16)yVar;
-                    lerpPairVar.y = (SInt16)snappedVar;
+                    SetGlyphPoint(lerpPairVar, yVar, snappedVar);
                     LerpPairs.add(lerpPairVar);
                     revVar = yVar;
                 }
@@ -277,8 +276,7 @@ void GFxGlyphFitter::computeLerpRamp(FitDir dirArg, int unitsPerPixelArg, int mi
         }
     }
 
-    lerpPairVar.x = SInt16(SnappedHeight * 4);
-    lerpPairVar.y = SInt16(SnappedHeight * 4);
+    SetGlyphPoint(lerpPairVar, SnappedHeight * 4, SnappedHeight * 4);
     LerpPairs.add(lerpPairVar);
 
     GPodVector<SInt16> &rampVar = (dirArg == FitX) ? LerpRampX : LerpRampY;
