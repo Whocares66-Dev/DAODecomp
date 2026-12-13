@@ -66,56 +66,58 @@ Quaternion *Math::Matrix4x4f::ToQuaternion(Quaternion *out, float scale)
 {
     int next[3];
     float q[4];
-    float A[9];
-    float M[16];
-    memcpy(M, m, sizeof(M));
-    float inv = 1.0f / scale;
+    float rotation[3][3];
+    float scaled[4][4];
+    memcpy(scaled, m, sizeof(scaled));
+    float inverseScale = 1.0f / scale;
     next[0] = 1;
     next[1] = 2;
     next[2] = 0;
-    M[0] = M[0] * inv;
-    M[1] = M[1] * inv;
-    M[2] = M[2] * inv;
-    M[4] = M[4] * inv;
-    M[5] = M[5] * inv;
-    M[6] = M[6] * inv;
-    M[8] = M[8] * inv;
-    M[9] = M[9] * inv;
-    M[10] = M[10] * inv;
-    A[0] = M[0];
-    A[3] = M[1];
-    A[6] = M[2];
-    A[1] = M[4];
-    A[4] = M[5];
-    A[7] = M[6];
-    A[2] = M[8];
-    A[5] = M[9];
-    A[8] = M[10];
 
-    float tr = (M[5] + M[0]) + M[10];
-    if (tr > 0.0)
+    scaled[0][0] *= inverseScale;
+    scaled[0][1] *= inverseScale;
+    scaled[0][2] *= inverseScale;
+    scaled[1][0] *= inverseScale;
+    scaled[1][1] *= inverseScale;
+    scaled[1][2] *= inverseScale;
+    scaled[2][0] *= inverseScale;
+    scaled[2][1] *= inverseScale;
+    scaled[2][2] *= inverseScale;
+
+    // The diagonal fallback indexes the transposed 3x3 rotation by its largest axis.
+    rotation[0][0] = scaled[0][0];
+    rotation[1][0] = scaled[0][1];
+    rotation[2][0] = scaled[0][2];
+    rotation[0][1] = scaled[1][0];
+    rotation[1][1] = scaled[1][1];
+    rotation[2][1] = scaled[1][2];
+    rotation[0][2] = scaled[2][0];
+    rotation[1][2] = scaled[2][1];
+    rotation[2][2] = scaled[2][2];
+
+    float trace = (scaled[1][1] + scaled[0][0]) + scaled[2][2];
+    if (trace > 0.0)
     {
-        float s = (float)sqrt(1.0 + (double)tr);
-        out->w = (float)(s * 0.5);
-        float f = (float)(0.5 / s);
-        out->x = (M[9] - M[6]) * f;
-        out->y = (M[2] - M[8]) * f;
-        out->z = (M[4] - M[1]) * f;
+        float s = sqrt(1.0 + trace);
+        out->w = s * 0.5;
+        float f = 0.5 / s;
+        out->x = (scaled[2][1] - scaled[1][2]) * f;
+        out->y = (scaled[0][2] - scaled[2][0]) * f;
+        out->z = (scaled[1][0] - scaled[0][1]) * f;
         return out;
     }
-    int i = (M[5] > M[0]) ? 1 : 0;
-    if (A[i * 4] < M[10])
+    int i = (scaled[1][1] > scaled[0][0]) ? 1 : 0;
+    if (rotation[i][i] < scaled[2][2])
         i = 2;
     int j = next[i];
     int k = next[j];
-    float s = (float)sqrt(1.0 + (double)(A[i * 4] - (A[k * 4] + A[j * 4])));
-    q[i] = (float)(s * 0.5);
+    float s = sqrt(1.0 + (rotation[i][i] - (rotation[k][k] + rotation[j][j])));
+    q[i] = s * 0.5;
     if (s != 0.0f)
-        s = (float)(0.5 / s);
-    float f = s;
-    q[3] = (A[j * 3 + k] - A[k * 3 + j]) * f;
-    q[j] = (A[i * 3 + j] + A[j * 3 + i]) * f;
-    q[k] = (A[i * 3 + k] + A[k * 3 + i]) * f;
+        s = 0.5 / s;
+    q[3] = (rotation[j][k] - rotation[k][j]) * s;
+    q[j] = (rotation[i][j] + rotation[j][i]) * s;
+    q[k] = (rotation[i][k] + rotation[k][i]) * s;
     out->x = q[0];
     out->y = q[1];
     out->z = q[2];
@@ -191,23 +193,23 @@ Math::Matrix4x4f *Math::Matrix4x4f::Transpose(Matrix4x4f *out) const
 // FUNCTION: 0x004D3830
 Math::Matrix4x4f *Math::Matrix4x4f::InverseRigid(Matrix4x4f *out)
 {
-    Vector4f t;
-    t.x = -row0.w;
-    t.y = -row1.w;
-    t.z = -row2.w;
-    t.w = 1.0f;
+    Vector4f translation;
+    translation.x = -row0.w;
+    translation.y = -row1.w;
+    translation.z = -row2.w;
+    translation.w = 1.0f;
     Transpose(out);
-    Matrix4x4f *m = out;
-    Vector4f p;
-    p.v = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(&out->row0.x));
-    out->row0.w = p.x + p.y + p.z + p.w;
-    p.v = _mm_mul_ps(t.v, _mm_load_ps(&out->row1.x));
-    out->row1.w = p.x + p.y + p.z + p.w;
-    p.v = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(&out->row2.x));
-    out->row2.w = p.x + p.y + p.z + p.w;
-    m->row3.x = 0.0f;
-    m->row3.y = 0.0f;
-    m->row3.z = 0.0f;
+    Row &lastRow = out->row3;
+    Vector4f product;
+    product.v = _mm_mul_ps(_mm_load_ps(&translation.x), _mm_load_ps(&out->row0.x));
+    out->row0.w = product.x + product.y + product.z + product.w;
+    product.v = _mm_mul_ps(translation.v, _mm_load_ps(&out->row1.x));
+    out->row1.w = product.x + product.y + product.z + product.w;
+    product.v = _mm_mul_ps(_mm_load_ps(&translation.x), _mm_load_ps(&out->row2.x));
+    out->row2.w = product.x + product.y + product.z + product.w;
+    lastRow.x = 0.0f;
+    lastRow.y = 0.0f;
+    lastRow.z = 0.0f;
     return out;
 }
 
@@ -239,24 +241,24 @@ void __cdecl Math::Matrix4x4f::FromQuaternion(float *out, const float *quaternio
     float sx = x * x;
     float sy = y * y;
     float sz = z * z;
-    out[0] = (((sx + sw) - sy) - sz);
+    out[0] = ((sx + sw) - sy) - sz;
     double xy2 = x * 2.0 * y;
     double w2 = w * 2.0;
-    out[1] = (float)(xy2 - z * w2);
+    out[1] = xy2 - z * w2;
     double yw2 = y * w2;
     double zx2 = x * 2.0 * z;
-    out[2] = (float)(zx2 + yw2);
+    out[2] = zx2 + yw2;
     out[3] = 0.0f;
-    out[4] = (float)(z * w2 + xy2);
-    double t = sw - sx;
-    out[5] = (float)((t + sy) - sz);
+    out[4] = z * w2 + xy2;
+    double wwxx = sw - sx;
+    out[5] = (wwxx + sy) - sz;
     double yz2 = (y * 2.0f) * z;
     double xw2 = x * w2;
-    out[6] = (float)(yz2 - xw2);
+    out[6] = yz2 - xw2;
     out[7] = 0.0f;
-    out[8] = (float)(zx2 - yw2);
-    out[9] = (float)(xw2 + yz2);
-    out[10] = (float)((t - sy) + sz);
+    out[8] = zx2 - yw2;
+    out[9] = xw2 + yz2;
+    out[10] = (wwxx - sy) + sz;
     out[11] = 0.0f;
     out[12] = 0.0f;
     out[13] = 0.0f;
@@ -268,7 +270,7 @@ void __cdecl Math::Matrix4x4f::FromQuaternion(float *out, const float *quaternio
 Math::Matrix4x4f *__cdecl Math::Matrix4x4f::PerspectiveFovRH(Matrix4x4f *out, float fovY, float aspect, float zn,
                                                              float zf)
 {
-    fovY = (float)(fovY * 0.5);
+    fovY *= 0.5f;
     fovY = tan(fovY);
     float cot = 1.0f / fovY;
     memset(out, 0, sizeof(*out));
@@ -315,28 +317,31 @@ Math::Matrix4x4f Math::Matrix4x4f::TranslationFromVector4(const Vector4f &v)
 // FUNCTION: 0x004D3BD0
 Math::Matrix4x4f *__cdecl Math::Matrix4x4f::FromAxisAngle(Matrix4x4f *out, const float *axis, float angle)
 {
-    float s;
-    float c;
-    DAO_SinCos(angle, &s, &c);
-    float t = 1.0f - c;
+    float sine;
+    float cosine;
+    DAO_SinCos(angle, &sine, &cosine);
+    float oneMinusCosine = 1.0f - cosine;
     float x = axis[0];
     float y = axis[1];
     float z = axis[2];
-    out->m00 = (c + t * (float)(x * x));
-    double xyt = (double)(y * (t * x));
-    double zs = (double)(z * s);
-    out->m10 = (float)(xyt + zs);
-    double xzt = (double)(z * (t * x));
-    double ys = (double)(y * s);
-    out->m20 = (float)(xzt - ys);
+    const float xSquared = x * x;
+    out->m00 = cosine + oneMinusCosine * xSquared;
+    double xyt = y * (oneMinusCosine * x);
+    double zs = z * sine;
+    out->m10 = xyt + zs;
+    double xzt = z * (oneMinusCosine * x);
+    double ys = y * sine;
+    out->m20 = xzt - ys;
     out->m30 = 0.0f;
-    out->m01 = (float)(xyt - zs);
-    out->m11 = (c + t * (float)(y * y));
-    out->m21 = (x * s + y * t * z);
+    out->m01 = xyt - zs;
+    const float ySquared = y * y;
+    out->m11 = cosine + oneMinusCosine * ySquared;
+    out->m21 = x * sine + y * oneMinusCosine * z;
     out->m31 = 0.0f;
-    out->m02 = (float)(xzt + ys);
-    out->m12 = (y * t * z - x * s);
-    out->m22 = (c + t * (float)(z * z));
+    out->m02 = xzt + ys;
+    out->m12 = y * oneMinusCosine * z - x * sine;
+    const float zSquared = z * z;
+    out->m22 = cosine + oneMinusCosine * zSquared;
     out->m32 = 0.0f;
     out->m03 = 0.0f;
     out->m13 = 0.0f;
@@ -356,22 +361,22 @@ void __cdecl Math::Matrix4x4f::FromQuaternionTranslation(float *out, float *q, f
     float sx = x * x;
     float sy = y * y;
     float sz = z * z;
-    out[0] = (((sx + sw) - sy) - sz);
+    out[0] = ((sx + sw) - sy) - sz;
     double xy2 = x * 2.0 * y;
     double w2 = w * 2.0;
-    out[1] = (float)(xy2 - z * w2);
+    out[1] = xy2 - z * w2;
     double yw2 = y * w2;
     double zx2 = x * 2.0 * z;
-    out[2] = (float)(zx2 + yw2);
-    out[4] = (float)(z * w2 + xy2);
+    out[2] = zx2 + yw2;
+    out[4] = z * w2 + xy2;
     double wwxx = sw - sx;
-    out[5] = (float)((wwxx + sy) - sz);
+    out[5] = (wwxx + sy) - sz;
     double yz2 = (y * 2.0f) * z;
     double xw2 = x * w2;
-    out[6] = (float)(yz2 - xw2);
-    out[8] = (float)(zx2 - yw2);
-    out[9] = (float)(xw2 + yz2);
-    out[10] = (float)((wwxx - sy) + sz);
+    out[6] = yz2 - xw2;
+    out[8] = zx2 - yw2;
+    out[9] = xw2 + yz2;
+    out[10] = (wwxx - sy) + sz;
     out[12] = 0.0f;
     out[13] = 0.0f;
     out[14] = 0.0f;
@@ -385,7 +390,6 @@ void __cdecl Math::Matrix4x4f::FromQuaternionTranslation(float *out, float *q, f
 Math::Matrix4x4f *__cdecl Math::Matrix4x4f::FromQuaternionTranslationScale(Matrix4x4f *out, const float *q,
                                                                            const float *translation, const float *scale)
 {
-    float *o = out->Floats();
     float x = q[0];
     float y = q[1];
     float z = q[2];
@@ -394,29 +398,29 @@ Math::Matrix4x4f *__cdecl Math::Matrix4x4f::FromQuaternionTranslationScale(Matri
     float sx = x * x;
     float sy = y * y;
     float sz = z * z;
-    o[0] = (((sx + sw) - sy) - sz) * scale[0];
+    out->m00 = (((sx + sw) - sy) - sz) * scale[0];
     double xy2 = x * 2.0 * y;
     double w2 = w * 2.0;
-    o[1] = (float)((xy2 - z * w2) * scale[1]);
+    out->m01 = (xy2 - z * w2) * scale[1];
     double yw2 = y * w2;
     double zx2 = x * 2.0 * z;
-    o[2] = (float)((zx2 + yw2) * scale[2]);
-    o[4] = (float)((z * w2 + xy2) * scale[0]);
+    out->m02 = (zx2 + yw2) * scale[2];
+    out->m10 = (z * w2 + xy2) * scale[0];
     double wwxx = sw - sx;
-    o[5] = (float)(((wwxx + sy) - sz) * scale[1]);
+    out->m11 = ((wwxx + sy) - sz) * scale[1];
     double yz2 = (y * 2.0f) * z;
     double xw2 = x * w2;
-    o[6] = (float)((yz2 - xw2) * scale[2]);
-    o[8] = (float)((zx2 - yw2) * scale[0]);
-    o[9] = (float)((xw2 + yz2) * scale[1]);
-    o[10] = (float)(((wwxx - sy) + sz) * scale[2]);
-    o[12] = 0.0f;
-    o[13] = 0.0f;
-    o[14] = 0.0f;
-    o[3] = translation[0];
-    o[7] = translation[1];
-    o[11] = translation[2];
-    o[15] = 1.0f;
+    out->m12 = (yz2 - xw2) * scale[2];
+    out->m20 = (zx2 - yw2) * scale[0];
+    out->m21 = (xw2 + yz2) * scale[1];
+    out->m22 = ((wwxx - sy) + sz) * scale[2];
+    out->m30 = 0.0f;
+    out->m31 = 0.0f;
+    out->m32 = 0.0f;
+    out->m03 = translation[0];
+    out->m13 = translation[1];
+    out->m23 = translation[2];
+    out->m33 = 1.0f;
     return out;
 }
 

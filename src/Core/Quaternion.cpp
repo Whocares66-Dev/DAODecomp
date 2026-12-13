@@ -41,18 +41,18 @@ namespace Math
 // FUNCTION: 0x004CB3E0
 float __cdecl FastSin(float x)
 {
-    float a = x * x;
-    float b = (float)(a * -2.3900000201138027e-08);
-    b = (float)(b + 2.7526000394573202e-06);
-    b = (b * a);
-    b = (float)(b - 0.00019840900495182723);
-    b = (b * a);
-    b = (float)(b + 0.008333331905305386);
-    b = (b * a);
-    b = (float)(b - 0.1666666716337204);
-    b = (a * b);
-    b = (float)(b + 1.0);
-    return x * b;
+    float xSquared = x * x;
+    float polynomial = xSquared * -2.3900000201138027e-08f;
+    polynomial += 2.7526000394573202e-06f;
+    polynomial *= xSquared;
+    polynomial -= 0.00019840900495182723f;
+    polynomial *= xSquared;
+    polynomial += 0.008333331905305386f;
+    polynomial *= xSquared;
+    polynomial -= 0.1666666716337204f;
+    polynomial *= xSquared;
+    polynomial += 1.0f;
+    return x * polynomial;
 }
 
 } // namespace Math
@@ -68,7 +68,7 @@ float __cdecl Math::ReciprocalNR(float x)
 {
     float r;
     _mm_store_ss(&r, _mm_rcp_ss(_mm_load_ss(&x)));
-    r = (float)((2.0 - r * x) * r);
+    r = (2.0f - r * x) * r;
     return r;
 }
 
@@ -172,42 +172,42 @@ namespace Math
 float __cdecl FastAtan2(float a, float b)
 {
     float r;
-    float off;
+    float offset;
     if (a > b)
     {
-        float y;
-        _mm_store_ss(&y, _mm_rcp_ss(_mm_load_ss(&a)));
-        y = (float)((2.0 - a * y) * y);
-        r = -b * y;
-        off = 1.5707950592041016f;
+        float reciprocal;
+        _mm_store_ss(&reciprocal, _mm_rcp_ss(_mm_load_ss(&a)));
+        reciprocal = (2.0f - a * reciprocal) * reciprocal;
+        r = -b * reciprocal;
+        offset = 1.5707950592041016f;
     }
     else
     {
-        float y;
-        _mm_store_ss(&y, _mm_rcp_ss(_mm_load_ss(&b)));
-        y = (float)((2.0 - b * y) * y);
-        r = a * y;
-        off = 0.0f;
+        float reciprocal;
+        _mm_store_ss(&reciprocal, _mm_rcp_ss(_mm_load_ss(&b)));
+        reciprocal = (2.0f - b * reciprocal) * reciprocal;
+        r = a * reciprocal;
+        offset = 0.0f;
     }
-    float s = r * r;
-    float t = (float)(s * 0.0028662257827818394);
-    t = (float)(t - 0.016165737062692642);
-    t = (t * s);
-    t = (float)(t + 0.042909614741802216);
-    t = (t * s);
-    t = (float)(t - 0.07528963685035706);
-    t = (t * s);
-    t = (float)(t + 0.10656263679265976);
-    t = (t * s);
-    t = (float)(t - 0.14208899438381195);
-    t = (t * s);
-    t = (float)(t + 0.19993551075458527);
-    t = (t * s);
-    t = (float)(t - 0.33333146572113037);
-    t = (t * s);
-    t = (float)(t + 1.0);
-    t = (r * t);
-    return (t + off);
+    float rSquared = r * r;
+    float polynomial = rSquared * 0.0028662257827818394f;
+    polynomial -= 0.016165737062692642f;
+    polynomial *= rSquared;
+    polynomial += 0.042909614741802216f;
+    polynomial *= rSquared;
+    polynomial -= 0.07528963685035706f;
+    polynomial *= rSquared;
+    polynomial += 0.10656263679265976f;
+    polynomial *= rSquared;
+    polynomial -= 0.14208899438381195f;
+    polynomial *= rSquared;
+    polynomial += 0.19993551075458527f;
+    polynomial *= rSquared;
+    polynomial -= 0.33333146572113037f;
+    polynomial *= rSquared;
+    polynomial += 1.0f;
+    float angle = r * polynomial;
+    return angle + offset;
 }
 
 } // namespace Math
