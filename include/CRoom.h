@@ -9,7 +9,10 @@
 #include "Math/SineFade.h"
 #include "Multithreading/Event.h"
 #include <stddef.h>
-namespace EC { class ChunkManager; }
+namespace EC
+{
+class ChunkManager;
+}
 class IAreaLayout;
 namespace Graphics
 {
@@ -30,16 +33,16 @@ class CRoom : public IRoomLayout
     virtual void Load(int index, IAreaLayout *layout,
                       bool background); // override slot 6, 0x005D2F00
     virtual void SetState(int state, EC::ChunkManager *chunks,
-                          int unused);             // override slot 7, 0x005D31D0
-    virtual void Unload(IAreaLayout *layout, int arg2);   // override slot 8, 0x005D30E0
-    virtual int GetIndex();                        // override slot 9, 0x005D33D0
-    virtual EC::ModelPlacementArray *GetModelPlacements();             // override slot 10, 0x005D33F0
-    virtual int GetModelPlacementCount();          // override slot 11, 0x005D3400
-    virtual bool CanSeeRoom(int roomNumber);       // override slot 21, 0x005D22E0
-    virtual void SetSeen(int seen, int immediate); // override slot 22, 0x005D2210
-    virtual void UpdateDarkness(float seconds);    // override slot 23, 0x005D2DF0
+                          int unused);                     // override slot 7, 0x005D31D0
+    virtual void Unload(IAreaLayout *layout, int arg2);    // override slot 8, 0x005D30E0
+    virtual int GetIndex();                                // override slot 9, 0x005D33D0
+    virtual EC::ModelPlacementArray *GetModelPlacements(); // override slot 10, 0x005D33F0
+    virtual int GetModelPlacementCount();                  // override slot 11, 0x005D3400
+    virtual bool CanSeeRoom(int roomNumber);               // override slot 21, 0x005D22E0
+    virtual void SetSeen(int seen, bool immediate);        // override slot 22, 0x005D2210
+    virtual void UpdateDarkness(float seconds);            // override slot 23, 0x005D2DF0
     virtual void Update(float seconds,
-                        IAreaLayout *layout);                                     // override slot 24, 0x005D2E60
+                        IAreaLayout *layout);                              // override slot 24, 0x005D2E60
     virtual GraphicsStructures::SpeedTreeForest *GetCollisionTreeForest(); // override slot 25, 0x004137B0
     virtual GraphicsStructures::SpeedTreeForest *GetPlainTreeForest();     // override slot 26, 0x004137B0
     virtual float GetDarknessLevel();                                      // override slot 27, 0x005D33E0
@@ -49,12 +52,12 @@ class CRoom : public IRoomLayout
     void ApplyDarknessLevel(float level);                                  // 0x005D2800
     CRoom(int index, int roomNumber);                                      // 0x005D35C0
     void DeleteObjectTasks();                                              // 0x005D2B20
-    void DiscardPendingObjects(IAreaLayout *layout);                              // 0x005D2D60
+    void DiscardPendingObjects(IAreaLayout *layout);                       // 0x005D2D60
     void QueueObjectTasks();                                               // 0x005D2B80
     bool SeesRoom(CRoom *otherRoom);                                       // 0x00A285D0
     void SetModelHandle(unsigned int index,
                         Graphics::IBaseObject *value); // 0x005D1FA0
-    void StartDarknessFade(int seen, int immediate);   // 0x005D2150
+    void StartDarknessFade(int seen, bool immediate);  // 0x005D2150
     void TakeInObjects(EC::ChunkManager *layout);      // 0x005D2970
     unsigned int ResetPendingObjects();                // 0x005D2880
     bool EnsurePoolId(int index);                      // 0x00722AE0
@@ -69,18 +72,18 @@ class CRoom : public IRoomLayout
     int unk314;               // +0x314, zeroed at 0x005D363B
     float unk318;             // +0x318, initialized to 1.0 at 0x005D3633
     char pad_031C[4];
-    int index;                                                       // +0x320 structs.csv
-    Graphics::IBaseObject **modelHandles;                            // +0x324 structs.csv
-    Math::SineFade darknessFade;                                     // +0x328 structs.csv
+    int index;                                                  // +0x320 structs.csv
+    Graphics::IBaseObject **modelHandles;                       // +0x324 structs.csv
+    Math::SineFade darknessFade;                                // +0x328 structs.csv
     ECBase::ECDynArray<Graphics::IBaseObject *> pendingObjects; // +0x348 structs.csv
-    EC::ModelPlacementArray modelPlacements;                         // +0x358, constructed at 0x005D3682
-    float darknessLevel;                                             // +0x364 structs.csv
-    unsigned char objectsPending;                                    // +0x368 structs.csv
-    char pad_0369[0x3];                                              // +0x369 nothing proves a field here
-    float appliedDarkness;                                           // +0x36C structs.csv
-    bool shown;                                                      // +0x370 structs.csv
-    unsigned char loadingInBackground;                               // +0x371 structs.csv
-    char pad_0372[0xE];                                              // +0x372 to the end, nothing proves a field
+    EC::ModelPlacementArray modelPlacements;                    // +0x358, constructed at 0x005D3682
+    float darknessLevel;                                        // +0x364 structs.csv
+    unsigned char objectsPending;                               // +0x368 structs.csv
+    char pad_0369[0x3];                                         // +0x369 nothing proves a field here
+    float appliedDarkness;                                      // +0x36C structs.csv
+    bool shown;                                                 // +0x370 structs.csv
+    unsigned char loadingInBackground;                          // +0x371 structs.csv
+    char pad_0372[0xE];                                         // +0x372 to the end, nothing proves a field
 };
 
 // Free functions defined in CRoom.cpp, declared here once for all users.

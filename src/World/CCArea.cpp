@@ -1571,7 +1571,7 @@ void CCArea::SuspendForCutscene(bool emit)
                 IRoomLayout *room = layout->GetRoomAtIndex(roomIndex);
                 if (room != 0)
                 {
-                    room->SetSeen(1, 1);
+                    room->SetSeen(1, true);
                     room->Show(true);
                     room->SetFadeEnabled(false);
                     room->UpdateDarkness(0.0f);
@@ -4875,7 +4875,7 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *roomIds)
                         unsigned int id = room->roomId;
                         if (visibleRooms.VectorContains(id))
                         {
-                            room->SetSeen(1, 0);
+                            room->SetSeen(1, false);
                             room->Show(1);
                         }
                         else
@@ -4883,12 +4883,12 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *roomIds)
                             id = room->roomId;
                             if (roomsViewed.VectorContains(id))
                             {
-                                room->SetSeen(2, 0);
+                                room->SetSeen(2, false);
                                 room->Show(1);
                             }
                             else
                             {
-                                room->SetSeen(0, 0);
+                                room->SetSeen(0, false);
                                 room->Show(0);
                             }
                         }
@@ -5408,7 +5408,7 @@ int CCArea::Load()
             IRoomLayout *room = cm->GetRoomAtIndex(i);
             if (room != 0)
             {
-                room->SetSeen(0, 0);
+                room->SetSeen(0, false);
             }
         }
 
@@ -5426,7 +5426,7 @@ int CCArea::Load()
                     IRoomLayout *room = cm->FindRoomById(rid);
                     if (room != 0)
                     {
-                        room->SetSeen(2, 0);
+                        room->SetSeen(2, false);
                     }
                 }
             }

@@ -85,67 +85,67 @@ class IRoomLayout
     {
         name.CopyLowered(value);
     }
-    virtual ~IRoomLayout();                                         // slot 0, 0x00A29290 (body 0x00A290xx)
-    virtual bool IsLoaded() = 0;                                    // slot 1 (CRoom: folded return true 0x004137C0)
-    virtual void EnsureFrameBufferEffects();                        // slot 2, 0x00A28550
+    virtual ~IRoomLayout();                  // slot 0, 0x00A29290 (body 0x00A290xx)
+    virtual bool IsLoaded() = 0;             // slot 1 (CRoom: folded return true 0x004137C0)
+    virtual void EnsureFrameBufferEffects(); // slot 2, 0x00A28550
     virtual bool LoadRml(const ResRef &filename, EC::ChunkManager *owner) = 0; // slot 3 (CRoom 0x005D3750)
-    virtual Graphics::IBaseObject *GetSceneObject(unsigned int index);               // slot 4, 0x00A28880
-    virtual unsigned int GetSceneObjectCount();                     // slot 5, 0x00A28B30
+    virtual Graphics::IBaseObject *GetSceneObject(unsigned int index);         // slot 4, 0x00A28880
+    virtual unsigned int GetSceneObjectCount();                                // slot 5, 0x00A28B30
     virtual void Load(int index, IAreaLayout *layout,
                       bool background) = 0; // slot 6 (CRoom 0x005D2F00)
     virtual void SetState(int state, EC::ChunkManager *chunks,
-                          int unused) = 0;                 // slot 7 (CRoom 0x005D31D0)
-    virtual void Unload(IAreaLayout *layout, int arg2) = 0;       // slot 8 (CRoom 0x005D30E0)
-    virtual int GetIndex() = 0;                            // slot 9 (CRoom 0x005D33D0)
-    virtual EC::ModelPlacementArray *GetModelPlacements() = 0;                 // slot 10 (CRoom 0x005D33F0)
-    virtual int GetModelPlacementCount() = 0;              // slot 11 (CRoom 0x005D3400)
-    float *GetLayoutBoundsCenter(float *out);              // 0x006C5280 (copies +0xF0, folded getter)
-    virtual void *GetName();                               // slot 12, 0x00423E70
-    virtual float GetFogMaxDistance();                     // slot 13, 0x005CE2F0
-    virtual float GetFogMinDistance();                     // slot 14, 0x005CE300
-    virtual float GetFogMaxIntensity();                    // slot 15, 0x005CE310
-    virtual void SetFogColor(const Math::Vector4f &value); // slot 16, folded set vector4 0x50 0x005CE3A0
-    virtual void SetFogMaxDistance(float);                 // slot 17, 0x005CE320
-    virtual void SetFogMinDistance(float);                 // slot 18, 0x005CE330
-    virtual void SetFogMaxIntensity(float);                // slot 19, 0x005CE340
-    virtual int GetState();                                // slot 20, 0x005D33B0
-    virtual bool CanSeeRoom(int roomNumber) = 0;           // slot 21 (CRoom 0x005D22E0)
-    virtual void SetSeen(int state, int immediate);        // slot 22, 0x00A29220 (two arguments:
-                                                           // CRoom::SetSeen 0x005D2210 overrides it)
+                          int unused) = 0;                     // slot 7 (CRoom 0x005D31D0)
+    virtual void Unload(IAreaLayout *layout, int arg2) = 0;    // slot 8 (CRoom 0x005D30E0)
+    virtual int GetIndex() = 0;                                // slot 9 (CRoom 0x005D33D0)
+    virtual EC::ModelPlacementArray *GetModelPlacements() = 0; // slot 10 (CRoom 0x005D33F0)
+    virtual int GetModelPlacementCount() = 0;                  // slot 11 (CRoom 0x005D3400)
+    float *GetLayoutBoundsCenter(float *out);                  // 0x006C5280 (copies +0xF0, folded getter)
+    virtual void *GetName();                                   // slot 12, 0x00423E70
+    virtual float GetFogMaxDistance();                         // slot 13, 0x005CE2F0
+    virtual float GetFogMinDistance();                         // slot 14, 0x005CE300
+    virtual float GetFogMaxIntensity();                        // slot 15, 0x005CE310
+    virtual void SetFogColor(const Math::Vector4f &value);     // slot 16, folded set vector4 0x50 0x005CE3A0
+    virtual void SetFogMaxDistance(float);                     // slot 17, 0x005CE320
+    virtual void SetFogMinDistance(float);                     // slot 18, 0x005CE330
+    virtual void SetFogMaxIntensity(float);                    // slot 19, 0x005CE340
+    virtual int GetState();                                    // slot 20, 0x005D33B0
+    virtual bool CanSeeRoom(int roomNumber) = 0;               // slot 21 (CRoom 0x005D22E0)
+    virtual void SetSeen(int state, bool immediate);           // slot 22, 0x00A29220 (two arguments:
+                                                               // CRoom::SetSeen 0x005D2210 overrides it)
     virtual void UpdateDarkness(float seconds); // slot 23, folded no-op (ret 4) 0x00455850 (CRoom 0x005D2DF0)
     virtual void Update(float seconds,
                         IAreaLayout *layout); // slot 24, folded no op 8 0x00738C90 (CRoom 0x005D2E60)
     virtual GraphicsStructures::SpeedTreeForest *GetCollisionTreeForest(); // slot 25, 0x005CE350
     virtual GraphicsStructures::SpeedTreeForest *GetPlainTreeForest();     // slot 26, 0x005CE360
-    virtual float GetDarknessLevel();          // slot 27, folded return zero float 0x0083A430
-                                               // (CRoom 0x005D33E0)
-    virtual void SetFadeEnabled(bool lit);     // slot 28, folded no-op (ret 4) (CRoom 0x005D2100)
-    virtual bool IsLoadPending();              // slot 29, 0x005D33C0
+    virtual float GetDarknessLevel();                     // slot 27, folded return zero float 0x0083A430
+                                                          // (CRoom 0x005D33E0)
+    virtual void SetFadeEnabled(bool lit);                // slot 28, folded no-op (ret 4) (CRoom 0x005D2100)
+    virtual bool IsLoadPending();                         // slot 29, 0x005D33C0
     virtual void CountModelUses(RoomModelCounts &counts); // slot 30, folded no-op (ret 4) (CRoom 0x005D3430)
-    virtual void Show(bool shown);             // slot 31, folded no-op (ret 4) 0x00455850 (CRoom
-                                               // 0x005D2360); vftable 0x00B5875C has 32 slots
+    virtual void Show(bool shown);                        // slot 31, folded no-op (ret 4) 0x00455850 (CRoom
+                                                          // 0x005D2360); vftable 0x00B5875C has 32 slots
 
-    void QueueFreeLevelMemory(int level);                  // 0x005D2230
+    void QueueFreeLevelMemory(int level);                                      // 0x005D2230
     void SetBounds(const Math::Vector4f *first, const Math::Vector4f *second); // 0x00A28650
-    void ReadTreeInstances(Gff4::StructReader *reader);    // 0x00A28D50
+    void ReadTreeInstances(Gff4::StructReader *reader);                        // 0x00A28D50
     // Called with the layout in ecx (CExteriorChunk::LoadRml, LoadTileLevel; CRoom::LoadRml
     // 0x005D3750); the bodies do not read it.
     void ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlacement *placement); // 0x00A288E0
     void ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacement *record);   // 0x00A29A80
-    ECBase::ECDynArray<Graphics::IBaseObject *> *GetSceneObjectVector();          // 0x00A285C0
+    ECBase::ECDynArray<Graphics::IBaseObject *> *GetSceneObjectVector();               // 0x00A285C0
     // The room's own bit and the bits of the rooms it sees through the layout
     // (none: all bits set).
     void BuildVisibilityMasks(IAreaLayout *layout); // 0x00A28FC0
-    Graphics::IBaseObject **GetSceneObjectsBegin();                 // 0x00A29230: the scene objects' first element
+    Graphics::IBaseObject **GetSceneObjectsBegin(); // 0x00A29230: the scene objects' first element
     // 0x005BDCF0, a folded empty member (folded no op) called on the room after its
     // objects are removed (RemoveLayoutObjects 0x0053A491); its own name is not
     // in the address library
     void NoOp();
 
-    EC::ChunkManager *chunkManager;        // +0x10: assigned by ChunkManager when it creates the room or chunk
-    int roomId;                            // +0x14: -1 in the constructor (0x00A2943C); CRoom::CRoom stores
-                                           // the room's number (0x005D3699)
-    char pad_0018[8];                      // +0x18
+    EC::ChunkManager *chunkManager; // +0x10: assigned by ChunkManager when it creates the room or chunk
+    int roomId;                     // +0x14: -1 in the constructor (0x00A2943C); CRoom::CRoom stores
+                                    // the room's number (0x005D3699)
+    char pad_0018[8];               // +0x18
     // +0x20: placement position from RML field 4. A 16-aligned 3-vector: the constructor
     // zeroes x, y and z and never the fourth float (0x00A2943F..0x00A29445), and
     // CRoom::LoadRml / CExteriorChunk::ReadRmlHeader store it whole with movaps
@@ -157,15 +157,15 @@ class IRoomLayout
     // (0x00A29448..0x00A29451); the tree placement passes it to Quaternion::RotateVector
     // and Quaternion::Multiply (lea eax,[ebx+0x30] at 0x005CBF47, 0x005CBF5C).
     Quaternion rotation;
-    Math::Vector4f dynShadowDirection;                // +0x40 (structs.csv: 0x005D3A75 16-byte copy in
-                                                      // CRoom::LoadRml; constructor 0x00A294B7..0x00A294CC)
-    Math::Vector4f fogColor;                          // +0x50: SetFogColor 0x005CE3A0, initially white
-    float fogMaxDistance;                             // +0x60: stored from 0x00AFFDF8 (0x00A294E2); read by
-                                                      // slot 13
-    float fogMinDistance;                             // +0x64: SetFogMinDistance 0x005CE334 fstp [ecx+0x64]
-    float fogMaxIntensity;                            // +0x68: stored from 0x00AE7BD8 (0x00A294EE)
-    unsigned char dynShadowEnabled;                   // +0x6C: 1 in the constructor (0x00A294D8);
-                                                      // LoadRml 0x005D3972 stores it
+    Math::Vector4f dynShadowDirection;               // +0x40 (structs.csv: 0x005D3A75 16-byte copy in
+                                                     // CRoom::LoadRml; constructor 0x00A294B7..0x00A294CC)
+    Math::Vector4f fogColor;                         // +0x50: SetFogColor 0x005CE3A0, initially white
+    float fogMaxDistance;                            // +0x60: stored from 0x00AFFDF8 (0x00A294E2); read by
+                                                     // slot 13
+    float fogMinDistance;                            // +0x64: SetFogMinDistance 0x005CE334 fstp [ecx+0x64]
+    float fogMaxIntensity;                           // +0x68: stored from 0x00AE7BD8 (0x00A294EE)
+    unsigned char dynShadowEnabled;                  // +0x6C: 1 in the constructor (0x00A294D8);
+                                                     // LoadRml 0x005D3972 stores it
     ResRef name;                                     // +0x6D: 0x41 bytes, constructed by 0x00A29E50 (lea ecx,[esi+0x6D]
                                                      // at 0x00A29488); EC::ChunkManager::LoadInteriorRooms 0x005C9084
                                                      // lowers the room's name into it through CResRef::CopyLowered
@@ -187,7 +187,7 @@ class IRoomLayout
     // ReadRmlHeader store it with movaps (0x005D392A), and its getter 0x006C5280 copies
     // three floats.
     Vector3f layoutBoundsCenter;
-    int seenState;              // +0x100: SetSeen 0x005D2214 mov [ecx+0x100],eax
+    int seenState;                                            // +0x100: SetSeen 0x005D2214 mov [ecx+0x100],eax
     GraphicsStructures::SpeedTreeForest *collisionTreeForest; // +0x104: released by ~IRoomLayout (0x00A29110)
     GraphicsStructures::SpeedTreeForest *plainTreeForest;     // +0x108: released by ~IRoomLayout (0x00A29145)
     TreeInstanceArray treeInstances;                          // +0x10C: constructor 0x00A287A0 at 0x00A29589 (8 bytes)
@@ -205,15 +205,15 @@ class IRoomLayout
     RoomMask masks;                                           // +0x278: the room's own bit and the bits of the rooms it
                     // sees; zeroed by the constructor (0x00A295F4..0x00A2962A),
                     // BuildVisibilityMasks 0x00A29025
-    int poolIds[4]; // +0x298: -1 in the constructor (0x00A29657..0x00A29669)
+    int poolIds[4];                                           // +0x298: -1 in the constructor (0x00A29657..0x00A29669)
     ECBase::ECDynArray<Graphics::IBaseObject *> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630
-                                                                   // (structs.csv sceneObjects)
-    char pad_02B8[8];                                              // +0x2B8
-    Math::Vector4f boundsCenter;                                   // +0x2C0: 0.0f x3 in the constructor
-                                                                   // (0x00A29637..0x00A29645); SetBounds writes the
-                                                                   // middle (movaps 0x00A28738)
-    float boundsRadius;   // +0x2D0: 0.0f (0x00A2964B); SetBounds writes half the
-                          // diagonal (0x00A28788)
-    unsigned char unk2D4; // +0x2D4: 0 in the constructor (0x00A29651)
-    char pad_02D5[0xB];   // +0x2D5..0x2E0: padding up to CRoom's first member
+                                                              // (structs.csv sceneObjects)
+    char pad_02B8[8];                                         // +0x2B8
+    Math::Vector4f boundsCenter;                              // +0x2C0: 0.0f x3 in the constructor
+                                                              // (0x00A29637..0x00A29645); SetBounds writes the
+                                                              // middle (movaps 0x00A28738)
+    float boundsRadius;                                       // +0x2D0: 0.0f (0x00A2964B); SetBounds writes half the
+                                                              // diagonal (0x00A28788)
+    unsigned char unk2D4;                                     // +0x2D4: 0 in the constructor (0x00A29651)
+    char pad_02D5[0xB];                                       // +0x2D5..0x2E0: padding up to CRoom's first member
 };

@@ -7647,8 +7647,8 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x005D2100	CRoom::SetFadeEnabled	member	__thiscall	?SetFadeEnabled@CRoom@@QAEX_N@Z	void CRoom::SetFadeEnabled(bool lit)	src/World/0x005D2100_CRoom_SetFadeEnabled.cpp
 0x005D2120	EC::ModelPlacementArray::Data	member	__thiscall	?Data@ModelPlacementArray@EC@@QAEPAXXZ	void* EC::ModelPlacementArray::Data()	src/World/ModelPlacementArray.cpp
 0x005D2130	RoomLoadingTask::RoomLoadingTask	member	__thiscall	??0RoomLoadingTask@@QAE@PAVCRoom@@@Z	RoomLoadingTask::RoomLoadingTask(CRoom* room) : Multithreading::Task(1)	src/World/RoomLoadingTask.cpp
-0x005D2150	CRoom::StartDarknessFade	member	__thiscall	?StartDarknessFade@CRoom@@QAEXH_N@Z	void CRoom::StartDarknessFade(int seen, bool immediate)	src/World/0x005D2150_CRoom_StartDarknessFade.cpp
-0x005D2210	CRoom::SetSeen	virtual	__thiscall	?SetSeen@CRoom@@UAEXH_N@Z	void CRoom::SetSeen(int seen, bool immediate)	src/World/0x005D2210_CRoom_SetSeen.cpp
+0x005D2150	CRoom::StartDarknessFade	member	__thiscall	?StartDarknessFade@CRoom@@QAEXH_N@Z	void CRoom::StartDarknessFade(int seen, bool immediate)	src/World/CRoom.cpp
+0x005D2210	CRoom::SetSeen	virtual	__thiscall	?SetSeen@CRoom@@UAEXH_N@Z	void CRoom::SetSeen(int seen, bool immediate)	src/World/CRoom.cpp
 0x005D2230	IRoomLayout::QueueFreeLevelMemory	member	__thiscall	?QueueFreeLevelMemory@IRoomLayout@@QAEXH@Z	void IRoomLayout::QueueFreeLevelMemory(int level)	src/World/CRoom.cpp
 0x005D22E0	CRoom::CanSeeRoom	virtual	__thiscall	?CanSeeRoom@CRoom@@UAE_NH@Z	bool CRoom::CanSeeRoom(int roomNumber)	src/World/CRoom.cpp
 0x005D2360	CRoom::Show	virtual	__thiscall	?Show@CRoom@@UAEX_N@Z	void CRoom::Show(bool shown)	src/World/CRoom.cpp
@@ -23946,7 +23946,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x00A28D50	IRoomLayout::ReadTreeInstances	member	__thiscall	?ReadTreeInstances@IRoomLayout@@QAEXPAVStructReader@Gff4@@@Z	void IRoomLayout::ReadTreeInstances(Gff4::StructReader* reader)	src/World/IRoomLayout.cpp
 0x00A28FC0	IRoomLayout::BuildVisibilityMasks	member	__thiscall	?BuildVisibilityMasks@RoomVisibility@@QAEXPAVIAreaLayout@@@Z	void RoomVisibility::BuildVisibilityMasks(IAreaLayout* param_1)	src/World/0x00A28FC0_IRoomLayout_BuildVisibilityMasks.cpp
 0x00A290E0	IRoomLayout::~IRoomLayout	virtual	__thiscall	??1IRoomLayout@@UAE@XZ	IRoomLayout::~IRoomLayout()	src/World/0x00A290E0_IRoomLayout_IRoomLayout.cpp
-0x00A29220	IRoomLayout::SetSeen	member	__thiscall	?SetSeen@IRoomLayout@@QAEXHH@Z	void IRoomLayout::SetSeen(int state, int immediate)	src/World/0x00A29220_IRoomLayout_SetSeen.cpp
+0x00A29220	IRoomLayout::SetSeen	virtual	__thiscall	?SetSeen@IRoomLayout@@UAEXH_N@Z	inline void IRoomLayout::SetSeen(int state, bool immediate)	src/World/IRoomLayout.cpp
 0x00A29230	IRoomLayout::GetSceneObjectsBegin	member	__thiscall	?GetSceneObjectsBegin@IRoomLayout@@QAEPAXXZ	void* IRoomLayout::GetSceneObjectsBegin()	src/World/0x00A29230_IRoomLayout_GetSceneObjectsBegin.cpp
 0x00A29290	IRoomLayout::`scalar deleting destructor'	virtual	__thiscall	??_GIRoomLayout@@UAEPAXI@Z	void *IRoomLayout::`scalar deleting destructor'(unsigned int flags)	src/World/IRoomLayout.cpp
 0x00A292B0	std::vector<EC::ModelPlacement::LightmapAtlas>::insert	member	__thiscall	?insert@?$vector@UMeshLightmapRecord@@V?$allocator@UMeshLightmapRecord@@@std@@@std@@QAE?AV?$_Vector_iterator@UMeshLightmapRecord@@V?$allocator@UMeshLightmapRecord@@@std@@@2@V32@ABUMeshLightmapRecord@@@Z	std::_Vector_iterator<MeshLightmapRecord, std::allocator<MeshLightmapRecord> > std::vector<MeshLightmapRecord, std::allocator<MeshLightmapRecord> >::insert(std::_Vector_iterator<MeshLightmapRecord, std::allocator<MeshLightmapRecord> >, MeshLightmapRecord const &)	src/World/IRoomLayout.cpp

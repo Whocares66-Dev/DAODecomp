@@ -164,7 +164,7 @@ RoomLoadingTask::RoomLoadingTask(CRoom *room) : Multithreading::Task(1)
 }
 
 // FUNCTION: 0x005D2150
-void CRoom::StartDarknessFade(int seen, int immediate)
+void CRoom::StartDarknessFade(int seen, bool immediate)
 {
     float from = darknessFade.current;
     float target = 0.0f;
@@ -178,7 +178,7 @@ void CRoom::StartDarknessFade(int seen, int immediate)
         break;
     }
     float dur = kRoomDarknessFadeDuration;
-    if (static_cast<unsigned char>(immediate) || (g_clientExoApp != 0 && g_clientExoApp->GetGameMode() == 9))
+    if (immediate || (g_clientExoApp != 0 && g_clientExoApp->GetGameMode() == 9))
     {
         dur = 0.0f;
     }
@@ -200,7 +200,7 @@ void CRoom::StartDarknessFade(int seen, int immediate)
 }
 
 // FUNCTION: 0x005D2210
-void CRoom::SetSeen(int seen, int immediate)
+void CRoom::SetSeen(int seen, bool immediate)
 {
     seenState = seen;
     StartDarknessFade(seen, immediate);

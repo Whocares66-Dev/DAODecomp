@@ -1498,7 +1498,7 @@ bool EC::CExteriorChunk::CanSeeRoom(int)
     return true;
 }
 
-void EC::CExteriorChunk::SetSeen(int, int)
+void EC::CExteriorChunk::SetSeen(int, bool)
 {
 }
 

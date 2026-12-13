@@ -43,7 +43,7 @@ void SharedCharacterStage::ActivateSavingPrevious()
                 IRoomLayout *room = cm->GetRoomAtIndex(index);
                 if (room != 0)
                 {
-                    room->SetSeen(1, 0);
+                    room->SetSeen(1, false);
                 }
                 ++index;
                 count = cm->GetRoomCount();

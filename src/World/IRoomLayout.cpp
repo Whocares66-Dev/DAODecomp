@@ -311,7 +311,7 @@ IRoomLayout::~IRoomLayout()
 }
 
 // FUNCTION: 0x00A29220
-inline void IRoomLayout::SetSeen(int state, int immediate)
+inline void IRoomLayout::SetSeen(int state, bool immediate)
 {
     seenState = state;
 }
