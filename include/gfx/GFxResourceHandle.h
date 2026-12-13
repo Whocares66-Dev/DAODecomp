@@ -185,10 +185,7 @@ class GFxResourceBinding
 
     volatile bool Frozen;
 
-    union {
-        GFxResource *pOwnerDefRes;
-        class GFxMovieDefImpl *pOwnerDefImpl;
-    };
+    class GFxMovieDefImpl *pOwnerDefImpl;
 
   public:
     GFxResourceBinding();
@@ -207,13 +204,7 @@ class GFxResourceBinding
         return pOwnerDefImpl;
     }
 
-    class GFxMovieDefImpl *GetOwnerDefImplAddRef() const
-    {
-        GLock::Locker lockVar(&ResourceLock);
-        if (pOwnerDefRes)
-            pOwnerDefRes->AddRef();
-        return pOwnerDefImpl;
-    }
+    class GFxMovieDefImpl *GetOwnerDefImplAddRef() const;
 
     void SetBindData(UInt index, const GFxResourceBindData &bd);
 

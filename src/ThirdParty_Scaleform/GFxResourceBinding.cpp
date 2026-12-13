@@ -15,7 +15,7 @@ GFxResourceBinding::GFxResourceBinding() : ResourceLock(0)
     pResources = 0;
     ResourceCount = 0;
     Frozen = false;
-    pOwnerDefRes = 0;
+    pOwnerDefImpl = 0;
 }
 
 // FUNCTION: 0x0091D7F0

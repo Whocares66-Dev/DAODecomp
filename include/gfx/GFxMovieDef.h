@@ -971,6 +971,14 @@ class GFxMovieDefImpl : public GFxMovieDef
     }
 };
 
+inline GFxMovieDefImpl *GFxResourceBinding::GetOwnerDefImplAddRef() const
+{
+    GLock::Locker lockVar(&ResourceLock);
+    if (pOwnerDefImpl)
+        pOwnerDefImpl->AddRef();
+    return pOwnerDefImpl;
+}
+
 class GFxMovieBindProcess : public GFxLoaderTask
 {
     typedef GFxMovieDefImpl::BindTaskData BindTaskData;
