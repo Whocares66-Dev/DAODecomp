@@ -77,9 +77,9 @@ class GFile : public GRefCountBase<GFile>, public GFileConstants
 
     virtual SInt GetErrorCode() = 0;
 
-    virtual SInt Write(const UByte *pbufer, SInt numBytes) = 0;
+    virtual SInt Write(const UByte *buffer, SInt numBytes) = 0;
 
-    virtual SInt Read(UByte *pbufer, SInt numBytes) = 0;
+    virtual SInt Read(UByte *buffer, SInt numBytes) = 0;
 
     virtual SInt SkipBytes(SInt numBytes) = 0;
 
@@ -115,259 +115,218 @@ class GFile : public GRefCountBase<GFile>, public GFileConstants
     virtual bool Close() = 0;
 
   private:
-    UInt64 PRead64()
+    template <class T> T ReadValue()
     {
-        UInt64 vVar = 0;
-        Read((UByte *)&vVar, 8);
-        return vVar;
+        // A short read leaves the remaining bytes zero.
+        T value = 0;
+        Read(reinterpret_cast<UByte *>(&value), sizeof(value));
+        return value;
     }
-    UInt32 PRead32()
+
+    template <class T> void WriteValue(T value)
     {
-        UInt32 vVar = 0;
-        Read((UByte *)&vVar, 4);
-        return vVar;
-    }
-    UInt16 PRead16()
-    {
-        UInt16 vVar = 0;
-        Read((UByte *)&vVar, 2);
-        return vVar;
-    }
-    UInt8 PRead8()
-    {
-        UInt8 vVar = 0;
-        Read((UByte *)&vVar, 1);
-        return vVar;
-    }
-    void PWrite64(UInt64 vArg)
-    {
-        Write((UByte *)&vArg, 8);
-    }
-    void PWrite32(UInt32 vArg)
-    {
-        Write((UByte *)&vArg, 4);
-    }
-    void PWrite16(UInt16 vArg)
-    {
-        Write((UByte *)&vArg, 2);
-    }
-    void PWrite8(UInt8 vArg)
-    {
-        Write((UByte *)&vArg, 1);
+        UByte bytes[sizeof(T)];
+        ::memcpy(bytes, &value, sizeof(value));
+        Write(bytes, sizeof(bytes));
     }
 
   public:
     GINLINE void WriteUByte(UByte v)
     {
-        PWrite8((UInt8)GByteUtil::SystemToLE(v));
+        WriteValue(GByteUtil::SystemToLE(v));
     }
     GINLINE void WriteSByte(SByte v)
     {
-        PWrite8((UInt8)GByteUtil::SystemToLE(v));
+        WriteValue(GByteUtil::SystemToLE(v));
     }
     GINLINE void WriteUInt8(UInt8 v)
     {
-        PWrite8((UInt8)GByteUtil::SystemToLE(v));
+        WriteValue(GByteUtil::SystemToLE(v));
     }
     GINLINE void WriteSInt8(SInt8 v)
     {
-        PWrite8((UInt8)GByteUtil::SystemToLE(v));
+        WriteValue(GByteUtil::SystemToLE(v));
     }
     GINLINE void WriteUInt16(UInt16 v)
     {
-        PWrite16((UInt16)GByteUtil::SystemToLE(v));
+        WriteValue(GByteUtil::SystemToLE(v));
     }
     GINLINE void WriteSInt16(SInt16 v)
     {
-        PWrite16((UInt16)GByteUtil::SystemToLE(v));
+        WriteValue(GByteUtil::SystemToLE(v));
     }
     GINLINE void WriteUInt32(UInt32 v)
     {
-        PWrite32((UInt32)GByteUtil::SystemToLE(v));
+        WriteValue(GByteUtil::SystemToLE(v));
     }
     GINLINE void WriteSInt32(SInt32 v)
     {
-        PWrite32((UInt32)GByteUtil::SystemToLE(v));
+        WriteValue(GByteUtil::SystemToLE(v));
     }
     GINLINE void WriteUInt64(UInt64 v)
     {
-        PWrite64((UInt64)GByteUtil::SystemToLE(v));
+        WriteValue(GByteUtil::SystemToLE(v));
     }
     GINLINE void WriteSInt64(SInt64 v)
     {
-        PWrite64((UInt64)GByteUtil::SystemToLE(v));
+        WriteValue(GByteUtil::SystemToLE(v));
     }
     GINLINE void WriteFloat(Float v)
     {
-        v = GByteUtil::SystemToLE(v);
-        Write((UByte *)&v, 4);
+        WriteValue(GByteUtil::SystemToLE(v));
     }
     GINLINE void WriteDouble(Double v)
     {
-        v = GByteUtil::SystemToLE(v);
-        Write((UByte *)&v, 8);
+        WriteValue(GByteUtil::SystemToLE(v));
     }
-
     GINLINE void WriteUByteBE(UByte v)
     {
-        PWrite8((UInt8)GByteUtil::SystemToBE(v));
+        WriteValue(GByteUtil::SystemToBE(v));
     }
     GINLINE void WriteSByteBE(SByte v)
     {
-        PWrite8((UInt8)GByteUtil::SystemToBE(v));
+        WriteValue(GByteUtil::SystemToBE(v));
     }
     GINLINE void WriteUInt8BE(UInt16 v)
     {
-        PWrite8((UInt8)GByteUtil::SystemToBE(v));
+        WriteValue(static_cast<UInt8>(GByteUtil::SystemToBE(v)));
     }
     GINLINE void WriteSInt8BE(SInt16 v)
     {
-        PWrite8((UInt8)GByteUtil::SystemToBE(v));
+        WriteValue(static_cast<UInt8>(GByteUtil::SystemToBE(v)));
     }
     GINLINE void WriteUInt16BE(UInt16 v)
     {
-        PWrite16((UInt16)GByteUtil::SystemToBE(v));
+        WriteValue(GByteUtil::SystemToBE(v));
     }
     GINLINE void WriteSInt16BE(UInt16 v)
     {
-        PWrite16((UInt16)GByteUtil::SystemToBE(v));
+        WriteValue(GByteUtil::SystemToBE(v));
     }
     GINLINE void WriteUInt32BE(UInt32 v)
     {
-        PWrite32((UInt32)GByteUtil::SystemToBE(v));
+        WriteValue(GByteUtil::SystemToBE(v));
     }
     GINLINE void WriteSInt32BE(UInt32 v)
     {
-        PWrite32((UInt32)GByteUtil::SystemToBE(v));
+        WriteValue(GByteUtil::SystemToBE(v));
     }
     GINLINE void WriteUInt64BE(UInt64 v)
     {
-        PWrite64((UInt64)GByteUtil::SystemToBE(v));
+        WriteValue(GByteUtil::SystemToBE(v));
     }
     GINLINE void WriteSInt64BE(UInt64 v)
     {
-        PWrite64((UInt64)GByteUtil::SystemToBE(v));
+        WriteValue(GByteUtil::SystemToBE(v));
     }
     GINLINE void WriteFloatBE(Float v)
     {
-        v = GByteUtil::SystemToBE(v);
-        Write((UByte *)&v, 4);
+        WriteValue(GByteUtil::SystemToBE(v));
     }
     GINLINE void WriteDoubleBE(Double v)
     {
-        v = GByteUtil::SystemToBE(v);
-        Write((UByte *)&v, 8);
+        WriteValue(GByteUtil::SystemToBE(v));
     }
-
     GINLINE UByte ReadUByte()
     {
-        return (UByte)GByteUtil::LEToSystem(PRead8());
+        return GByteUtil::LEToSystem(ReadValue<UByte>());
     }
     GINLINE SByte ReadSByte()
     {
-        return (SByte)GByteUtil::LEToSystem(PRead8());
+        return GByteUtil::LEToSystem(ReadValue<UByte>());
     }
     GINLINE UInt8 ReadUInt8()
     {
-        return (UInt8)GByteUtil::LEToSystem(PRead8());
+        return GByteUtil::LEToSystem(ReadValue<UInt8>());
     }
     GINLINE SInt8 ReadSInt8()
     {
-        return (SInt8)GByteUtil::LEToSystem(PRead8());
+        return GByteUtil::LEToSystem(ReadValue<UInt8>());
     }
     GINLINE UInt16 ReadUInt16()
     {
-        return (UInt16)GByteUtil::LEToSystem(PRead16());
+        return GByteUtil::LEToSystem(ReadValue<UInt16>());
     }
     GINLINE SInt16 ReadSInt16()
     {
-        return (SInt16)GByteUtil::LEToSystem(PRead16());
+        return GByteUtil::LEToSystem(ReadValue<UInt16>());
     }
     GINLINE UInt32 ReadUInt32()
     {
-        return (UInt32)GByteUtil::LEToSystem(PRead32());
+        return GByteUtil::LEToSystem(ReadValue<UInt32>());
     }
     GINLINE SInt32 ReadSInt32()
     {
-        return (SInt32)GByteUtil::LEToSystem(PRead32());
+        return GByteUtil::LEToSystem(ReadValue<UInt32>());
     }
     GINLINE UInt64 ReadUInt64()
     {
-        return (UInt64)GByteUtil::LEToSystem(PRead64());
+        return GByteUtil::LEToSystem(ReadValue<UInt64>());
     }
     GINLINE SInt64 ReadSInt64()
     {
-        return (SInt64)GByteUtil::LEToSystem(PRead64());
+        return GByteUtil::LEToSystem(ReadValue<UInt64>());
     }
     GINLINE Float ReadFloat()
     {
-        Float v = 0.0f;
-        Read((UByte *)&v, 4);
-        return GByteUtil::LEToSystem(v);
+        return GByteUtil::LEToSystem(ReadValue<Float>());
     }
     GINLINE Double ReadDouble()
     {
-        Double v = 0.0;
-        Read((UByte *)&v, 8);
-        return GByteUtil::LEToSystem(v);
+        return GByteUtil::LEToSystem(ReadValue<Double>());
     }
-
     GINLINE UByte ReadUByteBE()
     {
-        return (UByte)GByteUtil::BEToSystem(PRead8());
+        return GByteUtil::BEToSystem(ReadValue<UByte>());
     }
     GINLINE SByte ReadSByteBE()
     {
-        return (SByte)GByteUtil::BEToSystem(PRead8());
+        return GByteUtil::BEToSystem(ReadValue<UByte>());
     }
     GINLINE UInt8 ReadUInt8BE()
     {
-        return (UInt8)GByteUtil::BEToSystem(PRead8());
+        return GByteUtil::BEToSystem(ReadValue<UInt8>());
     }
     GINLINE SInt8 ReadSInt8BE()
     {
-        return (SInt8)GByteUtil::BEToSystem(PRead8());
+        return GByteUtil::BEToSystem(ReadValue<UInt8>());
     }
     GINLINE UInt16 ReadUInt16BE()
     {
-        return (UInt16)GByteUtil::BEToSystem(PRead16());
+        return GByteUtil::BEToSystem(ReadValue<UInt16>());
     }
     GINLINE SInt16 ReadSInt16BE()
     {
-        return (SInt16)GByteUtil::BEToSystem(PRead16());
+        return GByteUtil::BEToSystem(ReadValue<UInt16>());
     }
     GINLINE UInt32 ReadUInt32BE()
     {
-        return (UInt32)GByteUtil::BEToSystem(PRead32());
+        return GByteUtil::BEToSystem(ReadValue<UInt32>());
     }
     GINLINE SInt32 ReadSInt32BE()
     {
-        return (SInt32)GByteUtil::BEToSystem(PRead32());
+        return GByteUtil::BEToSystem(ReadValue<UInt32>());
     }
     GINLINE UInt64 ReadUInt64BE()
     {
-        return (UInt64)GByteUtil::BEToSystem(PRead64());
+        return GByteUtil::BEToSystem(ReadValue<UInt64>());
     }
     GINLINE SInt64 ReadSInt64BE()
     {
-        return (SInt64)GByteUtil::BEToSystem(PRead64());
+        return GByteUtil::BEToSystem(ReadValue<UInt64>());
     }
     GINLINE Float ReadFloatBE()
     {
-        Float v = 0.0f;
-        Read((UByte *)&v, 4);
-        return GByteUtil::BEToSystem(v);
+        return GByteUtil::BEToSystem(ReadValue<Float>());
     }
     GINLINE Double ReadDoubleBE()
     {
-        Double v = 0.0;
-        Read((UByte *)&v, 8);
-        return GByteUtil::BEToSystem(v);
+        return GByteUtil::BEToSystem(ReadValue<Double>());
     }
 };
 
 #ifndef GFILE_OUT_OF_LINE
-__forceinline GFile::GFile()
+inline GFile::GFile()
 {
     SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
 }
@@ -378,7 +337,7 @@ class GDelegatedFile : public GFile
   protected:
     GPtr<GFile> pFile;
 
-    __forceinline GDelegatedFile() throw() : pFile(0)
+    GDelegatedFile() throw() : pFile(0)
     {
     }
     GDelegatedFile(const GDelegatedFile &sourceArg) : GFile()
@@ -517,8 +476,8 @@ class GBufferedFile : public GDelegatedFile
     GEXPORT virtual SInt GetLength();
     GEXPORT virtual SInt64 LGetLength();
 
-    GEXPORT virtual SInt Write(const UByte *pbufer, SInt numBytes);
-    GEXPORT virtual SInt Read(UByte *pbufer, SInt numBytes);
+    GEXPORT virtual SInt Write(const UByte *buffer, SInt numBytes);
+    GEXPORT virtual SInt Read(UByte *buffer, SInt numBytes);
 
     GEXPORT virtual SInt SkipBytes(SInt numBytes);
 
@@ -622,7 +581,7 @@ class GMemoryFile : public GFile
     }
     SInt64 LTell()
     {
-        return (SInt64)FileIndex;
+        return FileIndex;
     }
 
     SInt GetLength()
@@ -631,7 +590,7 @@ class GMemoryFile : public GFile
     }
     SInt64 LGetLength()
     {
-        return (SInt64)FileSize;
+        return FileSize;
     }
 
     bool Close()
@@ -652,7 +611,7 @@ class GMemoryFile : public GFile
         return 0;
     }
 
-    SInt Read(UByte *buferArg, SInt numBytesArg)
+    SInt Read(UByte *bufferArg, SInt numBytesArg)
     {
         if (FileIndex + numBytesArg > FileSize)
         {
@@ -661,7 +620,7 @@ class GMemoryFile : public GFile
 
         if (numBytesArg > 0)
         {
-            ::memcpy(buferArg, &FileData[FileIndex], numBytesArg);
+            ::memcpy(bufferArg, &FileData[FileIndex], numBytesArg);
 
             FileIndex += numBytesArg;
         }
@@ -683,7 +642,7 @@ class GMemoryFile : public GFile
 
     SInt BytesAvailable()
     {
-        return (FileSize - FileIndex);
+        return FileSize - FileIndex;
     }
 
     SInt Seek(SInt offsetArg, SInt originArg = Seek_Set)
@@ -706,7 +665,7 @@ class GMemoryFile : public GFile
 
     SInt64 LSeek(SInt64 offsetArg, SInt originArg = Seek_Set)
     {
-        return (SInt64)Seek((SInt)offsetArg, originArg);
+        return Seek(static_cast<SInt>(offsetArg), originArg);
     }
 
     bool ChangeSize(SInt newSizeArg)
@@ -722,7 +681,7 @@ class GMemoryFile : public GFile
         FileData = pBufferArg;
         FileSize = buffSizeArg;
         FileIndex = 0;
-        Valid = (pFileNameArg && pBufferArg && buffSizeArg > 0) ? true : false;
+        Valid = pFileNameArg && pBufferArg && buffSizeArg > 0;
     }
 
   private:
