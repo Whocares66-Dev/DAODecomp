@@ -2117,17 +2117,12 @@ void EC::Cutscene::Actor::ReleaseModelHandle()
 {
     if (mappedCreatureId != 0xffffffff || assembledEntity != 0)
     {
-        Graphics::IBaseObject *h = GetModelHandle();
-        if (h != 0)
+        if (GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(GetModelHandle()))
         {
-            GraphicsStructures::Object *m = static_cast<GraphicsStructures::Object *>(h);
-            if (m != 0)
-            {
-                ResetModel();
-                m->UpdateAnimationNow();
-                m->UpdateTransforms(0);
-                movedThisStep = false;
-            }
+            ResetModel();
+            model->UpdateAnimationNow();
+            model->UpdateTransforms(0);
+            movedThisStep = false;
         }
     }
 }
@@ -2904,8 +2899,8 @@ float EC::Cutscene::Curve::ValueAt(float time)
             float t0 = GetVertexTime(index);
             float v0 = GetVertexValue(index);
             float t1 = GetVertexTime(index + 1);
-            float v1 = GetVertexValue(index + 1);
-            double delta = static_cast<double>(v1) - v0;
+            const double v1 = GetVertexValue(index + 1);
+            const double delta = v1 - v0;
             float fraction = (time - t0) / (t1 - t0);
             return v0 + fraction * delta;
         }
@@ -4267,7 +4262,7 @@ void CutscenePlayer::Step(float dt, bool playAll)
 }
 
 // FUNCTION: 0x007DA1E0
-void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
+void EC::Cutscene::Actor::Advance(float dt, float t, bool playAll)
 {
     animationWeightSum = 0.0f;
     hasClipTravelTransform = 0;
@@ -4276,72 +4271,52 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
     zero.y = 0.0f;
     zero.z = 0.0f;
     clipTravelPosition.v = zero.v;
-    const Quaternion &unit = *Quaternion::UnitW();
-    clipTravelOrientation.x = unit.x;
-    int curCat = -1;
-    clipTravelOrientation.y = unit.y;
-    clipTravelOrientation.z = unit.z;
-    static_cast<volatile float &>(clipTravelOrientation.w) = unit.w;
-    int tgt = static_cast<volatile int &>(crustTarget);
+    clipTravelOrientation = *Quaternion::UnitW();
+    int category = -1;
+    const int targetId = crustTarget;
     realignWanted = false;
     realignSkipsToleranceTest = false;
     realignForced = false;
-    if (tgt != -1 && !crustApplied)
+    if (targetId != -1 && !crustApplied)
     {
-        Actor *actor = player->FindActorById(tgt);
-        if (actor != 0)
+        Actor *target = player->FindActorById(targetId);
+        if (target != 0)
         {
-            Graphics::IBaseObject *selfH = GetModelHandle();
-            Graphics::IBaseObject *actH = actor->GetModelHandle();
-            if (selfH != 0 && actH != 0)
+            Graphics::IBaseObject *effect = GetModelHandle();
+            Graphics::IBaseObject *host = target->GetModelHandle();
+            if (effect != 0 && host != 0)
             {
-                bool r = actH->AttachEffectObject(selfH);
-                crustApplied = r;
-                if (r)
+                crustApplied = host->AttachEffectObject(effect);
+                if (crustApplied)
                 {
-                    actH->BindEmittersToPhysics(selfH);
-                    actor->crustActorIds.push_back(actorId);
+                    host->BindEmittersToPhysics(effect);
+                    target->crustActorIds.push_back(actorId);
                 }
             }
         }
     }
     if (crustApplied)
     {
-        Graphics::IBaseObject *h = GetModelHandle();
-        if (h != 0)
-            h->SetFlagBits(1);
+        if (Graphics::IBaseObject *effect = GetModelHandle())
+            effect->SetFlagBits(1);
     }
-    unsigned idx = 0;
-    for (;;)
+
+    for (unsigned idx = 0; idx < actions.size(); ++idx)
     {
-        if (idx >= actions.size())
+        const int nextCategory = actions[idx]->category;
+        UpdateBetweenCategories(category, nextCategory, t);
+        category = nextCategory;
+        if (actions[idx]->start <= t + 0.0001 && actions[idx]->stop >= t - 0.0001)
         {
-            UpdateBetweenCategories(curCat, 0x7fffffff, t);
-            return;
+            if (!playAll && actions[idx]->vf18())
+                continue;
+            Action *action = actions[idx];
+            const float localTime = t - actions[idx]->start;
+            action->Update(dt, localTime);
+            actions[idx]->firstFrame = false;
         }
-        Action *cur = actions[idx];
-        int toCat = cur->category;
-        UpdateBetweenCategories(curCat, toCat, t);
-        curCat = toCat;
-        if (actions[idx]->start <= t + 0.0001)
-        {
-            if (actions[idx]->stop >= t - 0.0001)
-            {
-                if (!flag)
-                {
-                    // Advance tests the low return byte from virtual slot 0x18.
-                    if (actions[idx]->vf18())
-                        goto next;
-                }
-                Action *a = actions[idx];
-                float tLocal = t - actions[idx]->start;
-                a->Update(dt, tLocal);
-                actions[idx]->firstFrame = false;
-            }
-        }
-    next:
-        ++idx;
     }
+    UpdateBetweenCategories(category, 0x7fffffff, t);
 }
 
 // FUNCTION: 0x007D8610
@@ -5922,11 +5897,13 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
             Math::Vector4f yAxis;
             Vector3::ProjectOnto(&sourceWorld, &toTarget, orientation.GetYAxis(&yAxis));
         }
-        double delta = static_cast<float>(targetHeight - 1.75 + targetGround) - static_cast<double>(dz);
+        const float targetOffset = targetHeight - 1.75f + targetGround;
+        const double delta = targetOffset - dz;
         float zero = 0;
         float sum = sourceWorld.x * sourceWorld.x + sourceWorld.y * sourceWorld.y + zero * zero;
         float distance = sqrtf(sum);
-        double angle = atan(static_cast<double>(static_cast<float>(delta / distance)));
+        const float slope = delta / distance;
+        const double angle = atan(static_cast<double>(slope));
         Quaternion pitch;
         {
             Math::Vector4f xAxis;
