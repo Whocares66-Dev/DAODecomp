@@ -130,14 +130,18 @@ namespace EclipsePrivate
 // FUNCTION: 0x00AD6290 EclipsePrivate::`dynamic atexit destructor for 'g_reverbChannelGroups''
 ECBase::ECDynArray<ReverbChannelGroup *> g_reverbChannelGroups(0);
 
-static __forceinline void ApplyCategory(CategoryData *cat, const float *gain, const float *volume, const float *pitch)
+static inline void ApplyCategoryGain(CategoryData *cat, const float *gain)
 {
     if (gain && cat->duckVolume > *gain)
         cat->duckVolume = *gain;
-    if (volume)
-        cat->pitch = *volume;
-    if (pitch && fabs(cat->duckPitch) < fabs(*pitch))
-        cat->duckPitch = *pitch;
+}
+
+static inline void ApplyCategoryPitch(CategoryData *cat, const float *pitch, const float *duckPitch)
+{
+    if (pitch)
+        cat->pitch = *pitch;
+    if (duckPitch && fabs(cat->duckPitch) < fabs(*duckPitch))
+        cat->duckPitch = *duckPitch;
 }
 
 } // namespace EclipsePrivate
@@ -174,21 +178,24 @@ FMODFileHandle::~FMODFileHandle()
 {
 }
 
+// FMOD passes the stream created by FMODFileOpenCallback back as an opaque handle.
+static inline bool TryGetFileStream(void *handle, FMODFileHandle *&stream)
+{
+    stream = static_cast<FMODFileHandle *>(handle);
+    return stream != 0;
+}
+
 // FUNCTION: 0x005BE2D0
 FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buf, unsigned int count, unsigned int *read,
                                             void *userdata)
 {
-    FMODFileHandle *stream = static_cast<FMODFileHandle *>(handle);
-    if (stream == 0)
+    FMODFileHandle *stream;
+    if (!TryGetFileStream(handle, stream))
         return FMOD_ERR_INVALID_PARAM;
     if (read != 0)
     {
         stream->ioSemaphore.Wait(INFINITE);
-        unsigned int available;
-        if (stream->pos < stream->sizeBytes)
-            available = stream->sizeBytes - stream->pos;
-        else
-            available = 0;
+        const unsigned int available = stream->pos < stream->sizeBytes ? stream->sizeBytes - stream->pos : 0;
         if (stream->file != 0)
         {
             unsigned int bytesToRead = available;
@@ -223,11 +230,9 @@ FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buf, unsigned in
 // FUNCTION: 0x005BE390
 FMOD_RESULT F_CALLBACK FMODFileSeekCallback(void *handle, unsigned int pos, void *userdata)
 {
-    FMODFileHandle *stream = static_cast<FMODFileHandle *>(handle);
-    if (stream == 0)
-    {
+    FMODFileHandle *stream;
+    if (!TryGetFileStream(handle, stream))
         return FMOD_ERR_INVALID_PARAM;
-    }
     stream->ioSemaphore.Wait(INFINITE);
     if (stream->file != 0)
     {
@@ -1478,11 +1483,9 @@ EclipsePrivate::CContent *EclipsePrivate::CContentRenderer_FMOD::CreateContent()
 // FUNCTION: 0x005C02D0
 FMOD_RESULT F_CALLBACK FMODFileCloseCallback(void *handle, void *userData)
 {
-    FMODFileHandle *stream = static_cast<FMODFileHandle *>(handle);
-    if (stream == 0)
-    {
+    FMODFileHandle *stream;
+    if (!TryGetFileStream(handle, stream))
         return FMOD_ERR_INVALID_PARAM;
-    }
     if (stream->file != 0)
     {
         delete stream->file;
@@ -2920,14 +2923,17 @@ bool CContentRenderer_FMOD::SetCategory(const ECBase::ECString &name, const floa
     if (result.found)
     {
         CategoryData *cat = result.it->second;
-        ApplyCategory(cat, gain, volume, pitch);
+        ApplyCategoryGain(cat, gain);
+        ApplyCategoryPitch(cat, volume, pitch);
         if (cat->children)
         {
             WStringMap<CategoryData *>::Iterator child;
             cat->children->Begin(child);
             while (child.valid)
             {
-                ApplyCategory(cat->children->Value(child), gain, volume, pitch);
+                CategoryData *childCategory = cat->children->Value(child);
+                ApplyCategoryGain(childCategory, gain);
+                ApplyCategoryPitch(childCategory, volume, pitch);
                 cat->children->Next(child);
             }
         }
