@@ -276,18 +276,17 @@ int CreaturePropertyDepletable::GetSaveStructType()
 // From
 // src/Game/0x0079C7D0_CreaturePropertyDepletable_CreaturePropertyDepletable_constCreaturePropertyDeple.cpp
 // FUNCTION: 0x0079C7D0
-CreaturePropertyDepletable::CreaturePropertyDepletable(CreaturePropertyAttribute *source, CreatureProperties *stats)
+CreaturePropertyDepletable::CreaturePropertyDepletable(CreaturePropertyDepletable *source, CreatureProperties *stats)
     : CreaturePropertyAttribute(source, stats)
 {
-    const CreaturePropertyDepletable *src = static_cast<const CreaturePropertyDepletable *>(source);
-    current = src->current;
-    currentAsCleared = src->currentAsCleared;
-    regenerationPropertyNonCombat = src->regenerationPropertyNonCombat;
-    regenerationPropertyNonCombatAsCleared = src->regenerationPropertyNonCombatAsCleared;
-    regenerationPropertyCombat = src->regenerationPropertyCombat;
-    regenerationPropertyCombatAsCleared = src->regenerationPropertyCombatAsCleared;
-    noRegeneration = src->noRegeneration;
-    minimumCurrent = src->minimumCurrent;
+    current = source->current;
+    currentAsCleared = source->currentAsCleared;
+    regenerationPropertyNonCombat = source->regenerationPropertyNonCombat;
+    regenerationPropertyNonCombatAsCleared = source->regenerationPropertyNonCombatAsCleared;
+    regenerationPropertyCombat = source->regenerationPropertyCombat;
+    regenerationPropertyCombatAsCleared = source->regenerationPropertyCombatAsCleared;
+    noRegeneration = source->noRegeneration;
+    minimumCurrent = source->minimumCurrent;
 }
 
 // From src/Game/0x0079C830_CreaturePropertyDepletable_Clone.cpp

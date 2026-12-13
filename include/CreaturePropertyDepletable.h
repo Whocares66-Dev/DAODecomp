@@ -1,15 +1,20 @@
 #pragma once
 #include "CreaturePropertyAttribute.h"
-namespace Gff4 { class BlockRef; }
+namespace Gff4
+{
+class BlockRef;
+}
 class CreatureProperty;
-namespace Gff4 { class Template; }
+namespace Gff4
+{
+class Template;
+}
 class CreatureProperties;
 
 class CreaturePropertyDepletable : public CreaturePropertyAttribute
 {
   public:
-    CreaturePropertyDepletable(CreaturePropertyAttribute *, CreatureProperties *);
-    CreaturePropertyDepletable(const CreaturePropertyDepletable &, void *);
+    CreaturePropertyDepletable(CreaturePropertyDepletable *, CreatureProperties *);
     CreaturePropertyDepletable(CreatureProperties *, int);
     virtual int vf00();
     virtual CreatureProperty *Clone(CreatureProperties *);
