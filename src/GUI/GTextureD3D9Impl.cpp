@@ -36,8 +36,8 @@ int Renderer::GTextureD3D9Impl::GetFormat()
 }
 
 // FUNCTION: 0x00A27970
-void __cdecl SoftwareResample(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, unsigned char *src, int srcWidth,
-                              int srcHeight, int srcPitch, int bytesPerPixel)
+void __cdecl SoftwareResample(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, unsigned char *src,
+                              int srcWidth, int srcHeight, int srcPitch, int bytesPerPixel)
 {
     switch (bytesPerPixel)
     {
@@ -206,9 +206,9 @@ bool Renderer::GTextureD3D9Impl::InitTexture(GImageBase *image, int targetWidth,
 
     if (texWidth != image->Width || texHeight != image->Height || image->Format == GImage::Image_RGB_888)
     {
-        if (resampleImage =
-                *new GImage(((image->Format == GImage::Image_RGB_888) ? GImage::Image_ARGB_8888 : image->Format),
-                            texWidth, texHeight))
+        if (resampleImage.AdoptPtr(
+                new GImage(((image->Format == GImage::Image_RGB_888) ? GImage::Image_ARGB_8888 : image->Format),
+                           texWidth, texHeight)))
         {
             if (texWidth != image->Width || texHeight != image->Height)
             {
@@ -263,7 +263,7 @@ bool Renderer::GTextureD3D9Impl::InitTexture(GImageBase *image, int targetWidth,
 
     if ((bytesPerPixel == 1) && (levelsNeeded > 1) && !resampleImage)
     {
-        resampleImage = *GImage::Create(image->Format, image->Width, image->Height);
+        resampleImage.AdoptPtr(GImage::Create(image->Format, image->Width, image->Height));
         memcpy(resampleImage->pData, image->pData, image->Height * image->Pitch);
     }
 

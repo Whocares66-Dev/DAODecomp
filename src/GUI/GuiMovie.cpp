@@ -466,8 +466,9 @@ Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetIm
         ECBase::ECString label;
         ECBase::ECString::Format(&label, L"%s%d", imageName.ToNarrow().c_str(), s_nameCounter++);
         handle = TexManager::TextureManager::Get()->CreateRenderTarget(&label, width, height, 1, 3, 1, 0, 1);
-        GPtr<Renderer::GTextureD3D9Impl> texture =
-            *static_cast<Renderer::GTextureD3D9Impl *>(g_graphics->GetScaleformRenderer()->CreateTexture());
+        GPtr<Renderer::GTextureD3D9Impl> texture(
+            static_cast<Renderer::GTextureD3D9Impl *>(g_graphics->GetScaleformRenderer()->CreateTexture()),
+            GPtr<Renderer::GTextureD3D9Impl>::Adopt);
         texture->InitTextureFromResource(&handle, image->GetWidth(), image->GetHeight());
         GImageInfo *info = static_cast<GImageInfo *>(image->GetImageInfo());
         info->SetTexture(texture, info->GetWidth(), info->GetHeight());
