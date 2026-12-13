@@ -37,20 +37,20 @@ struct GFxTextImageDesc : public GRefCountBase<GFxTextImageDesc>
 
     Float GetScreenWidth() const
     {
-        return (Float)ScreenWidth;
+        return ScreenWidth;
     }
     Float GetScreenHeight() const
     {
-        return (Float)ScreenHeight;
+        return ScreenHeight;
     }
 
     Float GetBaseLineX() const
     {
-        return (Float)BaseLineX;
+        return BaseLineX;
     }
     Float GetBaseLineY() const
     {
-        return (Float)BaseLineY;
+        return BaseLineY;
     }
 };
 
@@ -251,11 +251,11 @@ class GFxTextLineBuffer
         {
             if (fsArg < 256.f)
             {
-                UInt fxpSizeVar = (UInt)(fsArg * 16.f);
-                if (fxpSizeVar & 0xF)
+                const UInt fixedSize = (UInt)(fsArg * 16.f);
+                if (fixedSize & 0xF)
                 {
                     Flags |= Flags_FractionalFontSize;
-                    SetFontSize((UInt)fxpSizeVar);
+                    SetFontSize(fixedSize);
                     return;
                 }
             }
@@ -266,23 +266,23 @@ class GFxTextLineBuffer
         {
             if (fsArg < PixelsToTwips(256u))
             {
-                UInt fxpSizeVar = (fsArg << 4) / 20;
-                if (fxpSizeVar & 0xF)
+                const UInt fixedSize = (fsArg << 4) / 20;
+                if (fixedSize & 0xF)
                 {
                     Flags |= Flags_FractionalFontSize;
-                    SetFontSize((UInt)fxpSizeVar);
+                    SetFontSize(fixedSize);
                     return;
                 }
             }
             Flags &= ~Flags_FractionalFontSize;
-            SetFontSize((UInt)fsArg);
+            SetFontSize(fsArg);
         }
         Float GetFontSize() const
         {
-            UInt fszVar = (LenAndFontSize >> Shift_FontSize) & Mask_FontSize;
+            const UInt size = (LenAndFontSize >> Shift_FontSize) & Mask_FontSize;
             if (!(Flags & Flags_FractionalFontSize))
-                return Float(fszVar);
-            return Float(fszVar) / 16.f;
+                return size;
+            return size / 16.f;
         }
 
         void SetInBatch()
@@ -462,7 +462,7 @@ class GFxTextLineBuffer
 
         SInt GetAdvance() const
         {
-            return (!IsNegAdvance()) ? Advance : -(SInt)(Advance);
+            return !IsNegAdvance() ? Advance : -Advance;
         }
 
         void ClearFlags()
@@ -749,7 +749,7 @@ class GFxTextLineBuffer
 
         void SetTextLength(UInt lenArg)
         {
-            TextLength = (UInt32)lenArg;
+            TextLength = lenArg;
         }
         UInt GetTextLength() const
         {
@@ -762,7 +762,7 @@ class GFxTextLineBuffer
         }
         Float GetBaseLineOffset() const
         {
-            return Float(BaseLineOffset);
+            return BaseLineOffset;
         }
 
         void SetLeading(SInt leadingArg)
@@ -772,11 +772,11 @@ class GFxTextLineBuffer
         }
         SInt GetLeading() const
         {
-            return SInt(Leading);
+            return Leading;
         }
         SInt GetNonNegLeading() const
         {
-            return Leading > 0 ? SInt(Leading) : 0;
+            return Leading > 0 ? Leading : 0;
         }
 
         void SetBounds(const GRectF &boundsArg)
@@ -807,15 +807,15 @@ class GFxTextLineBuffer
         }
         GPointF GetOffset() const
         {
-            return GPointF(Float(OffsetX), Float(OffsetY));
+            return GPointF(OffsetX, OffsetY);
         }
         Float GetOffsetX() const
         {
-            return Float(OffsetX);
+            return OffsetX;
         }
         Float GetOffsetY() const
         {
-            return Float(OffsetY);
+            return OffsetY;
         }
         void SetOffsetX(Float xArg)
         {
@@ -912,7 +912,7 @@ class GFxTextLineBuffer
         }
         Float GetBaseLineOffset() const
         {
-            return Float(BaseLineOffset);
+            return BaseLineOffset;
         }
 
         void SetLeading(SInt leadingArg)
@@ -922,11 +922,11 @@ class GFxTextLineBuffer
         }
         SInt GetLeading() const
         {
-            return SInt(Leading);
+            return Leading;
         }
         SInt GetNonNegLeading() const
         {
-            return Leading > 0 ? SInt(Leading) : 0;
+            return Leading > 0 ? Leading : 0;
         }
 
         void SetBounds(const GRectF &boundsArg)
@@ -957,15 +957,15 @@ class GFxTextLineBuffer
         }
         GPointF GetOffset() const
         {
-            return GPointF(Float(OffsetX), Float(OffsetY));
+            return GPointF(OffsetX, OffsetY);
         }
         Float GetOffsetX() const
         {
-            return Float(OffsetX);
+            return OffsetX;
         }
         Float GetOffsetY() const
         {
-            return Float(OffsetY);
+            return OffsetY;
         }
         void SetOffsetX(Float xArg)
         {
@@ -1236,6 +1236,13 @@ class GFxTextLineBuffer
   private:
     struct LineIndexComparator
     {
+        static bool IsValid(const Line *line)
+        {
+            // Reject a line whose end wraps around its unsigned start position.
+            const UInt start = line->GetTextPos();
+            return start <= start + line->GetTextLength();
+        }
+
         int Compare(const Line *p1Arg, int indexArg) const
         {
             GASSERT(p1Arg);
@@ -1248,6 +1255,10 @@ class GFxTextLineBuffer
 
     struct LineYOffsetComparator
     {
+        static bool IsBeforeBottom(Float yOffset, SInt leading, SInt height, Float top)
+        {
+            return yOffset < top + height + leading;
+        }
         int Compare(const Line *p1Arg, Float yoffsetArg) const
         {
             GASSERT(p1Arg);
@@ -1274,7 +1285,7 @@ class GFxTextLineBuffer
     }
     UInt size() const
     {
-        return (UInt)Lines.size();
+        return Lines.size();
     }
 
     void ResetCache();
@@ -1282,7 +1293,7 @@ class GFxTextLineBuffer
     void ClearLines()
     {
         InvalidateCache();
-        RemoveLines(0, (UInt)Lines.size());
+        RemoveLines(0, Lines.size());
     }
 
     friend class Iterator;
@@ -1299,21 +1310,22 @@ class GFxTextLineBuffer
         bool StaticText;
 
         ConstIterator(const GFxTextLineBuffer &lbArg)
-            : pLineBuffer(&lbArg), CurrentPos(0), YOffset(0), StaticText(lbArg.IsStaticText())
+            : pLineBuffer(&lbArg), pHighlight(NULL), CurrentPos(0), YOffset(0), StaticText(lbArg.IsStaticText())
         {
         }
 
       public:
-        ConstIterator() : pLineBuffer(NULL), CurrentPos(0), YOffset(0), StaticText(0)
+        ConstIterator() : pLineBuffer(NULL), pHighlight(NULL), CurrentPos(0), YOffset(0), StaticText(false)
         {
         }
         ConstIterator(const ConstIterator &itArg)
-            : pLineBuffer(itArg.pLineBuffer), CurrentPos(itArg.CurrentPos), YOffset(itArg.YOffset),
-              StaticText(itArg.StaticText)
+            : pLineBuffer(itArg.pLineBuffer), pHighlight(itArg.pHighlight), CurrentPos(itArg.CurrentPos),
+              YOffset(itArg.YOffset), StaticText(itArg.StaticText)
         {
         }
         ConstIterator(const GFxTextLineBuffer &lbArg, UInt osArg, Float yoffsetArg = 0)
-            : pLineBuffer(&lbArg), CurrentPos(osArg), YOffset(yoffsetArg), StaticText(lbArg.IsStaticText())
+            : pLineBuffer(&lbArg), pHighlight(NULL), CurrentPos(osArg), YOffset(yoffsetArg),
+              StaticText(lbArg.IsStaticText())
         {
         }
 
@@ -1388,7 +1400,7 @@ class GFxTextLineBuffer
         }
         UInt GetIndex() const
         {
-            return ((SInt)CurrentPos >= 0) ? UInt(CurrentPos) : ~0u;
+            return ((SInt)CurrentPos >= 0) ? CurrentPos : ~0u;
         }
 
         void SetHighlighter(const GFxTextHighlighter *phArg)
@@ -1512,14 +1524,14 @@ class GFxTextLineBuffer
             GASSERT(pLineBuffer);
             UInt osVar = GetIndex();
             if (osVar == ~0u)
-                osVar = (UInt)pLineBuffer->Lines.size();
+                osVar = pLineBuffer->Lines.size();
             Line *lineVar = pLineBuffer->InsertNewLine(osVar, glyphCountArg, formatDataElementsCountArg, lineTypeArg);
             ++CurrentPos;
             return lineVar;
         }
         UInt GetIndex() const
         {
-            return ((SInt)CurrentPos >= 0) ? UInt(CurrentPos) : ~0u;
+            return ((SInt)CurrentPos >= 0) ? CurrentPos : ~0u;
         }
 
         void SetHighlighter(const GFxTextHighlighter *phArg)
@@ -1544,7 +1556,7 @@ class GFxTextLineBuffer
     }
     Iterator Last()
     {
-        return Iterator(*this, (UInt)Lines.size() - 1);
+        return Iterator(*this, Lines.size() - 1);
     }
     Iterator FindLineByTextPos(UPInt textPos);
     Iterator FindLineAtYOffset(Float yoff);
@@ -1559,16 +1571,28 @@ class GFxTextLineBuffer
     }
     ConstIterator Last() const
     {
-        return ConstIterator(*this, (UInt)Lines.size() - 1);
+        return ConstIterator(*this, Lines.size() - 1);
     }
     ConstIterator FindLineByTextPos(UPInt textPosArg) const
     {
-        Iterator iterVar = const_cast<GFxTextLineBuffer *>(this)->FindLineByTextPos(textPosArg);
-        return iterVar.GetConstIterator();
+        LineIndexComparator cmp;
+        const SPInt index = GTL::find_nearest_index_in_sorted_array(Lines, textPosArg, cmp);
+        if (index != -1 && cmp.IsValid(Lines[index]))
+            return ConstIterator(*this, index);
+        return ConstIterator();
     }
     ConstIterator FindLineAtYOffset(Float yoffArg) const
     {
-        return const_cast<GFxTextLineBuffer *>(this)->FindLineAtYOffset(yoffArg).GetConstIterator();
+        LineYOffsetComparator cmp;
+        const SPInt index = GTL::find_nearest_index_in_sorted_array(Lines, yoffArg, cmp);
+        if (index != -1)
+        {
+            const Line *line = Lines[index];
+            if (yoffArg >= line->GetOffsetY() &&
+                cmp.IsBeforeBottom(yoffArg, line->GetLeading(), line->GetHeight(), line->GetOffsetY()))
+                return ConstIterator(*this, index);
+        }
+        return ConstIterator();
     }
 
     void SetVisibleRect(const GRectF &bndArg)

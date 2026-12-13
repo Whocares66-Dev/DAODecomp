@@ -377,14 +377,8 @@ GFxTextLineBuffer::Iterator GFxTextLineBuffer::FindLineByTextPos(UPInt textPos)
 {
     static LineIndexComparator cmp;
     const SPInt index = GTL::find_nearest_index_in_sorted_array(Lines, textPos, cmp);
-    if (index != -1)
-    {
-        const Line *line = Lines[UInt(index)];
-        // Reject a line whose end wraps around its unsigned start position.
-        const UInt start = line->GetTextPos();
-        if (start <= start + line->GetTextLength())
-            return Iterator(*this, UInt(index));
-    }
+    if (index != -1 && cmp.IsValid(Lines[index]))
+        return Iterator(*this, index);
     return Iterator();
 }
 
@@ -395,11 +389,10 @@ GFxTextLineBuffer::Iterator GFxTextLineBuffer::FindLineAtYOffset(Float yOffset)
     const SPInt index = GTL::find_nearest_index_in_sorted_array(Lines, yOffset, cmp);
     if (index != -1)
     {
-        const Line *line = Lines[UInt(index)];
-        if (yOffset >= line->GetOffsetY() && yOffset < line->GetOffsetY() + line->GetHeight() + line->GetLeading())
-        {
-            return Iterator(*this, UInt(index));
-        }
+        const Line *line = Lines[index];
+        if (yOffset >= line->GetOffsetY() &&
+            cmp.IsBeforeBottom(yOffset, line->GetLeading(), line->GetHeight(), line->GetOffsetY()))
+            return Iterator(*this, index);
     }
     return Iterator();
 }
@@ -918,7 +911,7 @@ void GFxTextLineBuffer::Display(GFxDisplayContext &contextArg, const Matrix &mat
         Iterator linesItVar = BeginVisible(yOffsetVar);
 
         GRectF hscrolledViewRectVar(Geom.VisibleRect);
-        hscrolledViewRectVar.OffsetX(Float(Geom.HScrollOffset));
+        hscrolledViewRectVar.OffsetX(Geom.HScrollOffset);
 
         for (; linesItVar.IsVisible(); ++linesItVar)
         {
@@ -955,7 +948,7 @@ void GFxTextLineBuffer::Display(GFxDisplayContext &contextArg, const Matrix &mat
 
                     if (newLineVar)
                     {
-                        Float descentVar = Float(lineVar.GetHeight() - lineVar.GetBaseLineOffset());
+                        Float descentVar = lineVar.GetHeight() - lineVar.GetBaseLineOffset();
                         offsetVar.y += yOffsetVar + lineVar.GetBaseLineOffset() + descentVar / 2;
 
                         globalMatrixDirVar = matVar;
@@ -1028,11 +1021,11 @@ void GFxTextLineBuffer::Scale(Float scaleFactorArg)
         Line &lineVar = *itVar;
         GASSERT(lineVar.IsData32());
 
-        Float newLeadingVar = Float(lineVar.GetLeading()) * scaleFactorArg;
-        Float newWVar = Float(lineVar.GetWidth()) * scaleFactorArg;
-        Float newHVar = Float(lineVar.GetHeight()) * scaleFactorArg;
-        lineVar.SetLeading(SInt(newLeadingVar));
-        lineVar.SetDimensions(SInt(newWVar), SInt(newHVar));
+        const Float leading = lineVar.GetLeading() * scaleFactorArg;
+        const Float width = lineVar.GetWidth() * scaleFactorArg;
+        const Float height = lineVar.GetHeight() * scaleFactorArg;
+        lineVar.SetLeading(leading);
+        lineVar.SetDimensions(width, height);
         lineVar.SetBaseLineOffset(lineVar.GetBaseLineOffset() * scaleFactorArg);
         lineVar.SetOffsetX(lineVar.GetOffsetX() * scaleFactorArg);
         lineVar.SetOffsetY(lineVar.GetOffsetY() * scaleFactorArg);
@@ -1041,8 +1034,8 @@ void GFxTextLineBuffer::Scale(Float scaleFactorArg)
         for (; !gitVar.IsFinished(); ++gitVar)
         {
             GlyphEntry &geVar = gitVar.GetGlyph();
-            Float newAdvVar = Float(geVar.GetAdvance()) * scaleFactorArg;
-            geVar.SetAdvance(SInt(newAdvVar));
+            const Float advance = geVar.GetAdvance() * scaleFactorArg;
+            geVar.SetAdvance(advance);
             geVar.SetFontSize(geVar.GetFontSize() * scaleFactorArg);
         }
     }
