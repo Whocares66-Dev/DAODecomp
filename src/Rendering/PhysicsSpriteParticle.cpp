@@ -79,19 +79,21 @@ void GraphicsStructures::PhysicsSpriteParticle::CreatePhysicsActor(Physics::Phys
     Physics::SphereShapePrototype *sphere = new Physics::SphereShapePrototype(0.1f);
     sphere->collisionMask = 0x40;
     ObjectNodeEmitterBlueprint *bp = emitter->emitterBlueprint;
-    if (bp->splat.spawnOnContact == 1)
+    const unsigned char spawnOnContact = bp->splat.spawnOnContact;
+    if (spawnOnContact == 1)
     {
         actorType = 6;
         shapeType = 6;
     }
     sphere->collisionGroup = shapeType;
-    sphere->name74 = emitter->GetPhysicsMaterial();
+    const ECBase::ECString &physicsMaterial = emitter->GetPhysicsMaterial();
+    sphere->name74 = physicsMaterial;
     sphere->b71 = true;
     body.AddShape(sphere);
     body.bodyType = 0;
     Physics::PhysicsParticleActor *particleActor = new Physics::PhysicsParticleActor(physicsScene);
-    float gravity = emitter->params.gravityMultiplier;
-    particleActor->Create(&position.x, &velocity.x, gravity, &body, this, static_cast<const volatile int &>(actorType));
+    const float gravity = emitter->params.gravityMultiplier;
+    particleActor->Create(&position.x, &velocity.x, gravity, &body, this, actorType);
     actor = particleActor;
 }
 
