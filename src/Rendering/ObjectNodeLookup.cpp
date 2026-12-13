@@ -84,63 +84,63 @@ int GraphicsStructures::Object::BindEmittersToPhysics(Graphics::IBaseObject *eff
         return object->hasEmitterBindRules ? 1 : 2;
     if (physicsObject->GetColumnCount() == 1)
         return 0;
-    bool needsBinding = object->hasEmitterBindRules;
-    _ReadWriteBarrier();
-    if (!needsBinding)
-        return 2;
-    if (attachedObjects.VectorContains(object))
-        return 2;
-
-    ECBase::ECString shapeName;
-    bool bound = BindCrustEmittersToPhysics(object);
-    HasPhysicsNodes();
-    for (ObjectNodeEmitter **it = object->emitters.DataOrNull(); it != object->emitters.End(); ++it)
+    if (const bool needsBinding = object->hasEmitterBindRules)
     {
-        ObjectNodeEmitter *emitter = *it;
-        ObjectNodeEmitterBlueprint *blueprint = static_cast<ObjectNodeEmitterBlueprint *>(emitter->blueprint);
-        if (!blueprint->options.physicsObjectSpawnEmitter || emitter->attachmentBound)
-            continue;
-        ECBase::ECDynArray<EmitterPhysicsBindRule> &rules = blueprint->physicsBindRules;
-        for (EmitterPhysicsBindRule *rule = rules.Begin(); rule != rules.End(); ++rule)
+        if (attachedObjects.VectorContains(object))
+            return 2;
+
+        ECBase::ECString shapeName;
+        bool bound = BindCrustEmittersToPhysics(object);
+        HasPhysicsNodes();
+        for (ObjectNodeEmitter **it = object->emitters.DataOrNull(); it != object->emitters.End(); ++it)
         {
-            bool all = rule->type == 1;
-            bool byNode = rule->type == 2;
-            bool byShape = rule->type == 3;
-            bool followed = rule->type == 4;
-            if (followed)
-            {
-                bound |= BindEmittersToFollowedActorShapes(object);
+            ObjectNodeEmitter *emitter = *it;
+            ObjectNodeEmitterBlueprint *blueprint = static_cast<ObjectNodeEmitterBlueprint *>(emitter->blueprint);
+            if (!blueprint->options.physicsObjectSpawnEmitter || emitter->attachmentBound)
                 continue;
-            }
-            for (ObjectNode **node = physicsNodes.DataOrNull(); node != physicsNodes.End(); ++node)
+            ECBase::ECDynArray<EmitterPhysicsBindRule> &rules = blueprint->physicsBindRules;
+            for (EmitterPhysicsBindRule *rule = rules.Begin(); rule != rules.End(); ++rule)
             {
-                if (all)
+                bool all = rule->type == 1;
+                bool byNode = rule->type == 2;
+                bool byShape = rule->type == 3;
+                bool followed = rule->type == 4;
+                if (followed)
                 {
-                    Physics::PhysicsActor *actor = (*node)->physicsActor;
-                    bound |= emitter->BindToPhysicsShapes(actor, rule->spawnOnSurface, rule->useNormalForVelocity);
+                    bound |= BindEmittersToFollowedActorShapes(object);
+                    continue;
                 }
-                else if (byNode && *(*node)->GetName() == rule->name)
+                for (ObjectNode **node = physicsNodes.DataOrNull(); node != physicsNodes.End(); ++node)
                 {
-                    Physics::PhysicsActor *actor = (*node)->physicsActor;
-                    bound |= emitter->BindToPhysicsShapes(actor, rule->spawnOnSurface, rule->useNormalForVelocity);
-                }
-                else
-                {
-                    Physics::PhysicsActor *actor = (*node)->physicsActor;
-                    if (actor == 0)
-                        continue;
-                    for (Physics::ShapeRef *shape = actor->shapes.DataOrNull(); shape != actor->shapes.End(); ++shape)
+                    if (all)
                     {
-                        shape->GetShapeName(&shapeName);
-                        if (byShape && shapeName == rule->name)
-                            bound |=
-                                emitter->BindToPhysicsShapes(actor, rule->spawnOnSurface, rule->useNormalForVelocity);
+                        Physics::PhysicsActor *actor = (*node)->physicsActor;
+                        bound |= emitter->BindToPhysicsShapes(actor, rule->spawnOnSurface, rule->useNormalForVelocity);
+                    }
+                    else if (byNode && *(*node)->GetName() == rule->name)
+                    {
+                        Physics::PhysicsActor *actor = (*node)->physicsActor;
+                        bound |= emitter->BindToPhysicsShapes(actor, rule->spawnOnSurface, rule->useNormalForVelocity);
+                    }
+                    else
+                    {
+                        Physics::PhysicsActor *actor = (*node)->physicsActor;
+                        if (actor == 0)
+                            continue;
+                        for (Physics::ShapeRef *shape = actor->shapes.DataOrNull(); shape != actor->shapes.End();
+                             ++shape)
+                        {
+                            shape->GetShapeName(&shapeName);
+                            if (byShape && shapeName == rule->name)
+                                bound |= emitter->BindToPhysicsShapes(actor, rule->spawnOnSurface,
+                                                                      rule->useNormalForVelocity);
+                        }
                     }
                 }
             }
         }
+        if (bound)
+            attachedObjects.push_back(object);
     }
-    if (bound)
-        attachedObjects.push_back(object);
     return 2;
 }
