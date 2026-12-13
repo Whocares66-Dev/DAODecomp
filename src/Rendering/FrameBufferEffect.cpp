@@ -93,9 +93,6 @@ inline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
 }
 
 // FUNCTION: 0x0045D070 Renderer::FrameBufferInstruction::~FrameBufferInstruction
-Renderer::FrameBufferInstruction::FrameBufferInstruction() : enabled(0), unk8(0)
-{
-}
 
 // From
 // src/Rendering/0x0045D080_Renderer_FBEclipseResource_FBEclipseResource.cpp
@@ -232,7 +229,7 @@ bool __cdecl BindTargetToFilter(FrameBufferFilter *filter, FBRenderTargetResourc
 // src/Rendering/0x0045D3C0_Renderer_FBIAssignFloat32ToResource_FBIAssignFloat32ToResource.cpp
 // FUNCTION: 0x0045D3C0
 Renderer::FBIAssignFloat32ToResource::FBIAssignFloat32ToResource(FBFloat32Resource *resource, float value)
-    : FrameBufferInstruction(3)
+    : FrameBufferInstruction(AssignFloat32ToResource)
 {
     if (resource->kind != 3)
     {
@@ -247,7 +244,7 @@ Renderer::FBIAssignFloat32ToResource::FBIAssignFloat32ToResource(FBFloat32Resour
 // From src/Rendering/0x0045D400_Renderer_FBIAssignFloat32_FBIAssignFloat32.cpp
 // FUNCTION: 0x0045D400
 Renderer::FBIAssignFloat32::FBIAssignFloat32(::Renderer::FrameBufferFilter *filter, const wchar_t *param, float v)
-    : FrameBufferInstruction(0)
+    : FrameBufferInstruction(AssignFloat32)
 {
     if (filter != 0)
     {
@@ -280,7 +277,7 @@ void Renderer::FBIAssignFloat32::Execute()
 // FUNCTION: 0x0045D4E0
 Renderer::FBIAssignEclipseParameter::FBIAssignEclipseParameter(FBEclipseResource *resource, FrameBufferFilter *filter,
                                                                wchar_t *param)
-    : FrameBufferInstruction(2)
+    : FrameBufferInstruction(AssignEclipseParameter)
 {
     if (filter != 0 && resource != 0 && param != 0 && resource->dirty != 0)
     {
@@ -313,7 +310,7 @@ void Renderer::FBIAssignEclipseParameter::Execute()
 // FUNCTION: 0x0045D5F0
 Renderer::FBIAssignVector4fFromResource::FBIAssignVector4fFromResource(FBVector4fResource *resource,
                                                                        FrameBufferFilter *filter, wchar_t *param)
-    : FrameBufferInstruction(4)
+    : FrameBufferInstruction(AssignVector4fFromResource)
 {
     if (filter != 0 && resource != 0 && param != 0)
     {
@@ -346,15 +343,16 @@ void Renderer::FBIAssignVector4fFromResource::Execute()
 // From
 // src/Rendering/0x0045D6F0_Renderer_FBICopyTargetToTarget_FBICopyTargetToTarget.cpp
 // FUNCTION: 0x0045D6F0
-Renderer::FBICopyTargetToTarget::FBICopyTargetToTarget(FBRenderTargetResource *s, FBRenderTargetResource *d, int f)
-    : FrameBufferInstruction(7)
+Renderer::FBICopyTargetToTarget::FBICopyTargetToTarget(FBRenderTargetResource *source,
+                                                       FBRenderTargetResource *destination, int filter)
+    : FrameBufferInstruction(CopyTargetToTarget)
 {
-    if (s != 0 && d != 0 && s->dirty && d->dirty)
+    if (source && destination && source->dirty && destination->dirty)
     {
-        this->dst = d;
-        this->src = s;
-        this->param = f;
-        this->enabled = true;
+        dst = destination;
+        src = source;
+        filterMode = filter;
+        enabled = true;
     }
 }
 
@@ -365,7 +363,7 @@ void Renderer::FBICopyTargetToTarget::Execute()
     if (this->enabled)
     {
         Graphics::GraphicsDriver *drv = D3DDriver::GetCurrentDriver();
-        drv->StretchRect(this->src->renderTarget, this->dst->renderTarget, 0, 0, this->param);
+        drv->StretchRect(src->renderTarget, dst->renderTarget, 0, 0, filterMode);
     }
 }
 
@@ -373,7 +371,7 @@ void Renderer::FBICopyTargetToTarget::Execute()
 // src/Rendering/0x0045D780_Renderer_FBICopyBackbufferToTarget_FBICopyBackbufferToTarget.cpp
 // FUNCTION: 0x0045D780
 Renderer::FBICopyBackbufferToTarget::FBICopyBackbufferToTarget(FBRenderTargetResource *target)
-    : FrameBufferInstruction(8)
+    : FrameBufferInstruction(CopyBackbufferToTarget)
 {
     if (target != 0)
     {
@@ -413,7 +411,7 @@ void Renderer::FBICopyTargetToTarget::Refresh()
 // FUNCTION: 0x0045D850
 ::Renderer::FBIRunSemantic::FBIRunSemantic(FrameBufferFilter *filter, Graphics::MaterialSemantic *semantic,
                                            FBRenderTargetResource *target)
-    : FrameBufferInstruction(11)
+    : FrameBufferInstruction(RunSemantic)
 {
     if (semantic != 0 && filter != 0)
     {
@@ -443,7 +441,7 @@ void ::Renderer::FBIRunSemantic::Execute()
 // src/Rendering/0x0045D8C0_Renderer_FBIDumpRenderTarget_FBIDumpRenderTarget.cpp
 // FUNCTION: 0x0045D8C0
 Renderer::FBIDumpRenderTarget::FBIDumpRenderTarget(FBRenderTargetResource *target, ECBase::ECString *path)
-    : FrameBufferInstruction(13)
+    : FrameBufferInstruction(DumpRenderTarget)
 {
     if (target != 0)
     {
@@ -766,7 +764,7 @@ static inline unsigned ScaledViewportSize(float size, float scale)
 // From src/Rendering/0x0045E190_Renderer_FBIBindTarget_FBIBindTarget.cpp
 // FUNCTION: 0x0045E190
 ::Renderer::FBIBindTarget::FBIBindTarget(FBRenderTargetResource *target, int slot, int viewportMode)
-    : FrameBufferInstruction(10)
+    : FrameBufferInstruction(BindTarget)
 {
     if (target == 0 || target->dirty != 0)
     {
@@ -871,37 +869,36 @@ void ::Renderer::FBIBindTarget::Refresh()
 // From
 // src/Rendering/0x0045E820_Renderer_FBIBindBackBuffer_FBIBindBackBuffer.cpp
 // FUNCTION: 0x0045E820
-Renderer::FBIBindBackBuffer::FBIBindBackBuffer(int viewportMode) : FrameBufferInstruction(9)
+Renderer::FBIBindBackBuffer::FBIBindBackBuffer(int viewportMode) : FrameBufferInstruction(BindBackBuffer)
 {
-    this->field_0xD = viewportMode == 1;
-    this->field_0x10 = 0;
+    scaleViewport = viewportMode == 1;
+    viewport = 0;
     if (viewportMode == 1 || viewportMode == 2)
     {
         Graphics::GraphicsDriver *driver = D3DDriver::GetCurrentDriver();
-        this->field_0x10 = driver->CreateViewport();
+        viewport = driver->CreateViewport();
         const float maxDepth = g_mainRenderTarget->viewport->GetMax();
         const float minDepth = g_mainRenderTarget->viewport->GetY();
         const float scaleY = FrameBufferEffects::s_viewportScaleY;
         const unsigned height = g_mainRenderTarget->GetHeight();
         const float scaleX = FrameBufferEffects::s_viewportScaleX;
         const unsigned width = g_mainRenderTarget->GetWidth();
-        this->field_0x10->Set(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
-                              ScaledViewportSize(width, scaleX), ScaledViewportSize(height, scaleY), minDepth,
-                              maxDepth);
+        viewport->Set(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
+                      ScaledViewportSize(width, scaleX), ScaledViewportSize(height, scaleY), minDepth, maxDepth);
     }
-    this->enabled = 1;
+    enabled = 1;
 }
 
 // From src/Rendering/0x0045E9D0_Renderer_FBIBindBackBuffer_Execute.cpp
 // FUNCTION: 0x0045E9D0
 void Renderer::FBIBindBackBuffer::Execute()
 {
-    if (this->enabled == 0)
+    if (enabled == 0)
     {
         return;
     }
-    ::Renderer::BindMainRenderTarget(this->field_0x10 == 0);
-    if (this->field_0xD != 0)
+    BindMainRenderTarget(viewport == 0);
+    if (scaleViewport)
     {
         const float maxDepth = g_mainRenderTarget->viewport->GetMax();
         const float minDepth = g_mainRenderTarget->viewport->GetY();
@@ -909,14 +906,13 @@ void Renderer::FBIBindBackBuffer::Execute()
         const unsigned height = g_mainRenderTarget->GetHeight();
         const float scaleX = FrameBufferEffects::s_viewportScaleX;
         const unsigned width = g_mainRenderTarget->GetWidth();
-        this->field_0x10->Set(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
-                              ScaledViewportSize(width, scaleX), ScaledViewportSize(height, scaleY), minDepth,
-                              maxDepth);
+        viewport->Set(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
+                      ScaledViewportSize(width, scaleX), ScaledViewportSize(height, scaleY), minDepth, maxDepth);
     }
-    if (this->field_0x10 != 0)
+    if (viewport != 0)
     {
         Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        driver->ApplyViewport(this->field_0x10);
+        driver->ApplyViewport(viewport);
     }
 }
 
@@ -924,7 +920,7 @@ void Renderer::FBIBindBackBuffer::Execute()
 // FUNCTION: 0x0045EB20
 void Renderer::FBIBindBackBuffer::Refresh()
 {
-    if (field_0x10 != 0)
+    if (viewport != 0)
     {
         const float scaleY = FrameBufferEffects::s_viewportScaleY;
         const unsigned height = g_mainRenderTarget->GetHeight();
@@ -932,8 +928,8 @@ void Renderer::FBIBindBackBuffer::Refresh()
         const unsigned width = g_mainRenderTarget->GetWidth();
         const int mainHeight = FrameBufferEffects::s_mainHeight;
         const int mainWidth = FrameBufferEffects::s_mainWidth;
-        field_0x10->Set(mainWidth, mainHeight, ScaledViewportSize(width, scaleX), ScaledViewportSize(height, scaleY),
-                        field_0x10->GetY(), field_0x10->GetMax());
+        viewport->Set(mainWidth, mainHeight, ScaledViewportSize(width, scaleX), ScaledViewportSize(height, scaleY),
+                      viewport->GetY(), viewport->GetMax());
     }
 }
 
@@ -1213,7 +1209,7 @@ void Renderer::FBIAssignFloat32ToResource::Execute()
 // FUNCTION: 0x0045F3A0
 Renderer::FBIAssignFloat32FromResource::FBIAssignFloat32FromResource(FBFloat32Resource *resource,
                                                                      FrameBufferFilter *filter, const wchar_t *param)
-    : FrameBufferInstruction(1)
+    : FrameBufferInstruction(AssignFloat32FromResource)
 {
     if (filter != 0 && resource != 0 && param != 0)
     {
@@ -1226,7 +1222,7 @@ Renderer::FBIAssignFloat32FromResource::FBIAssignFloat32FromResource(FBFloat32Re
         }
         if (target != 0)
         {
-            field4 = 1;
+            enabled = 1;
         }
     }
 }
@@ -1236,7 +1232,7 @@ Renderer::FBIAssignFloat32FromResource::FBIAssignFloat32FromResource(FBFloat32Re
 // FUNCTION: 0x0045F490
 void Renderer::FBIAssignFloat32FromResource::Execute()
 {
-    if (field4 != 0)
+    if (enabled != 0)
     {
         *target = source->GetValue();
     }
@@ -1780,10 +1776,14 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
 // FUNCTION: 0x00460A40
 bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect *effect)
 {
-    FrameBufferFilter *f = filter;
-    FrameBufferEffect *e = effect;
     ECBase::ECString source(wcstok(0, L" \t"));
-    int mode = 5;
+    enum CopyMode
+    {
+        DefaultFilter = 5,
+        PointFilter = 6,
+        LinearFilter = 7
+    };
+    CopyMode mode = DefaultFilter;
     wchar_t *token = wcstok(0, L" \t");
     while (_wcsicmp(token, L"to") == 0)
     {
@@ -1803,48 +1803,47 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
             break;
         case 1:
             if (!_wcsicmp(token, L"point"))
-                mode = 6;
+                mode = PointFilter;
             else if (!_wcsicmp(token, L"linear"))
-                mode = 7;
+                mode = LinearFilter;
             state = 2;
             break;
         }
         token = wcstok(0, L" \t");
     }
-    register FrameBufferInstruction *instruction;
+    FrameBufferInstruction *instruction;
     if (source.EqualsNoCase(L"backbuffer"))
     {
-        FrameBufferResource *dst = e->FindResource(dest);
+        FrameBufferResource *dst = effect->FindResource(dest);
         if (!dst)
             return false;
         if (dst->kind != 0 && dst->kind != 1)
             return false;
+        // The lookup at 0x00460BCF leaves the original destination in ESI for the constructor at 0x00460BFB.
         ResolveTarget(dst);
         D3DDriver::GetCurrentDriver()->GetDisplaySettings();
-        FBICopyBackbufferToTarget *created = new FBICopyBackbufferToTarget(static_cast<FBRenderTargetResource *>(dst));
-        instruction = created;
+        instruction = new FBICopyBackbufferToTarget(static_cast<FBRenderTargetResource *>(dst));
     }
     else
     {
-        FrameBufferResource *src = e->FindResource(source);
+        FrameBufferResource *src = effect->FindResource(source);
         if (!src)
             return false;
-        FrameBufferResource *dst = e->FindResource(dest);
+        FrameBufferResource *dst = effect->FindResource(dest);
         if (!dst)
             return false;
         int srcKind = src->kind;
         int dstKind = dst->kind;
         if (srcKind != 0 || dstKind != 0)
             return false;
-        FBICopyTargetToTarget *created = new FBICopyTargetToTarget(static_cast<FBRenderTargetResource *>(src),
-                                                                   static_cast<FBRenderTargetResource *>(dst), mode);
-        instruction = created;
+        instruction = new FBICopyTargetToTarget(static_cast<FBRenderTargetResource *>(src),
+                                                static_cast<FBRenderTargetResource *>(dst), mode);
     }
     if (instruction)
     {
         if (instruction->enabled)
         {
-            f->AddInstruction(instruction);
+            filter->AddInstruction(instruction);
             return true;
         }
         delete instruction;

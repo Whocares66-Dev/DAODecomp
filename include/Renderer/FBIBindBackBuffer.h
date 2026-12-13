@@ -16,8 +16,8 @@ class FBIBindBackBuffer : public FrameBufferInstruction
     virtual void Refresh(); // override slot 2, matched, 0x0045EB20
     FBIBindBackBuffer(int viewportMode);
     char pad_c;
-    unsigned char field_0xD;
+    bool scaleViewport; // +0x0D
     char pad_e[2];
-    Graphics::IViewport *field_0x10;
+    Graphics::IViewport *viewport; // +0x10
 };
 } // namespace Renderer
