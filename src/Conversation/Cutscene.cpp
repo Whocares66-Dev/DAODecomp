@@ -4237,11 +4237,8 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool playAll)
 {
     animationWeightSum = 0.0f;
     hasClipTravelTransform = 0;
-    Math::Vector4f zero;
-    static_cast<volatile float &>(zero.x) = 0.0f;
-    zero.y = 0.0f;
-    zero.z = 0.0f;
-    clipTravelPosition.v = zero.v;
+    const Math::Vector4f zero(0.0f, 0.0f, 0.0f);
+    _mm_store_ps(&clipTravelPosition.x, zero.v);
     clipTravelOrientation = *Quaternion::UnitW();
     int category = -1;
     const int targetId = crustTarget;
