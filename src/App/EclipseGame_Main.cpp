@@ -196,7 +196,7 @@ void *__cdecl CreateGraphics();
 static inline wchar_t CommandLineCharAt(const ECBase::ECString *s, unsigned p)
 {
     if (p <= s->GetLength())
-        return s->textref()[p];
+        return (*s)[p];
     return 0;
 }
 
@@ -241,11 +241,6 @@ namespace Console
 {
 const wchar_t *__cdecl ExecuteFile(const wchar_t *args);
 
-}
-
-static inline void AssignCommandText(ECBase::ECString &target, const ECBase::ECString &source)
-{
-    target = source;
 }
 
 namespace GUI
@@ -1254,7 +1249,7 @@ void EclipseGame::ProcessCommandIni()
             unsigned n = f->Read(buf, 1, f->Size());
             if (n > 0)
             {
-                AssignCommandText(text, buf);
+                text = buf;
                 while (pos < n)
                 {
                     if (nl > n)
@@ -1471,39 +1466,33 @@ void __cdecl EclipseGame::Destroy(void)
 // FUNCTION: 0x00407E30
 void EclipseGame::ProcessCommandLine(ECBase::ECString *commandLine, bool applyDirs)
 {
-    unsigned end = commandLine->size();
+    const unsigned end = commandLine->size();
     unsigned p = 0;
     do
     {
-        __pragma(inline_depth(0)) p = commandLine->find(L'-', p);
-        __pragma(inline_depth(255)) if (p == 0xffffffff) return;
+        p = commandLine->find(L'-', p);
+        if (p == ECString::npos)
+            return;
+        ECString key;
+        ECString value;
+        ++p;
+        while (p != end && iswalnum(CommandLineCharAt(commandLine, p)))
         {
-            ECBase::ECString key;
-            ECBase::ECString value;
+            key.append(1, CommandLineCharAt(commandLine, p));
             ++p;
-            while (p != end)
+        }
+        if (p != end && CommandLineCharAt(commandLine, p) == L'=')
+        {
+            ++p;
+            while (p != end && CommandLineCharAt(commandLine, p) != L'-')
             {
-                if (!iswalnum(CommandLineCharAt(commandLine, p)))
-                {
-                    if (p != end && CommandLineCharAt(commandLine, p) == L'=')
-                    {
-                        ++p;
-                        while (p != end && !(CommandLineCharAt(commandLine, p) == L'-'))
-                        {
-                            value.append(1, CommandLineCharAt(commandLine, p));
-                            ++p;
-                        }
-                        __pragma(inline_depth(0)) value = value.Trim(L" \t");
-                        __pragma(inline_depth(255))
-                    }
-                    break;
-                }
-                key.append(1, CommandLineCharAt(commandLine, p));
+                value.append(1, CommandLineCharAt(commandLine, p));
                 ++p;
             }
-            ProcessCommandLineOption(&key, &value, applyDirs);
+            value = value.Trim(L" \t");
         }
-    } while (p != 0xffffffff && p != end);
+        ProcessCommandLineOption(&key, &value, applyDirs);
+    } while (p != ECString::npos && p != end);
 }
 
 // FUNCTION: 0x00408240
