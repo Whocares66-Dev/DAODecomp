@@ -1,5 +1,6 @@
 #include "PCH/AIPCH.h"
 #include "MovementPath.h"
+#include "Math/Vector3f.h"
 #include <string.h>
 
 inline float GetR(MovementParameters *p)
@@ -286,11 +287,7 @@ MovementPath::MovementPath(Pathfinding::World *w, MovementParameters *p)
 // FUNCTION: 0x00A62B90
 void MovementPath::AddWaypoint(const Vector4f &point)
 {
-    Pathfinding::Waypoint local;
-    local.x = point.x;
-    local.y = point.y;
-    local.z = point.z;
-    path->AddWaypoint(local);
+    path->AddWaypoint(Pathfinding::Waypoint(point.x, point.y, point.z));
 }
 
 // From src/AI/0x00A62BC0_MovementPath_HoldAtWaypoint.cpp
@@ -384,27 +381,24 @@ bool MovementPath::IsLongPath(float limit)
     }
     if (count >= 2)
     {
-        float r2 = limit * limit;
-        Math::Vector4f d;
-        _mm_store_ps(&d.x, _mm_sub_ps(start.position.v, goal.position.v));
-        float zero = 0.0f;
-        float d2 = d.x * d.x + d.y * d.y + zero * zero;
-        if (d2 > r2)
+        const float limitSquared = limit * limit;
+        Vector3f displacement(_mm_sub_ps(start.position.v, goal.position.v));
+        displacement.z = 0.0f;
+        if (displacement.Dot(displacement) > limitSquared)
         {
             return true;
         }
-        float acc = 0.0f;
+        float sumSquared = 0.0f;
         for (int index = 1; index < count; ++index)
         {
             Math::Vector4f from;
             Math::Vector4f to;
             from.CopyXYZ(&path->GetWaypoint(index - 1)->x);
             to.CopyXYZ(&path->GetWaypoint(index)->x);
-            Math::Vector4f e;
-            _mm_store_ps(&e.x, _mm_sub_ps(_mm_load_ps(&to.x), _mm_load_ps(&from.x)));
-            float t = e.x * e.x + e.y * e.y + zero * zero;
-            acc = t + acc;
-            if (acc > r2)
+            Vector3f segment(_mm_sub_ps(to.v, from.v));
+            segment.z = 0.0f;
+            sumSquared += segment.Dot(segment);
+            if (sumSquared > limitSquared)
             {
                 return true;
             }
