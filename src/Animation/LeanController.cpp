@@ -50,6 +50,11 @@ LeanController::LeanController() : direction(0.0f, 0.0f, 0.0f)
     ResetLean(*this);
 }
 
+static inline bool IsZeroDirection(const Math::Vector4f &direction)
+{
+    return direction.x == 0.0f && direction.y == 0.0f && direction.z == 0.0f;
+}
+
 static inline float DotDirection(const Math::Vector4f &heading, const Math::Vector4f &direction)
 {
     // Preserve VC8's x87 component load order.
@@ -61,8 +66,8 @@ static inline __m128 CrossDirection(const Math::Vector4f &direction, const Math:
 {
     Math::Vector4f cross;
     const volatile float &directionY = direction.y;
-    cross.x = directionY * heading.z - static_cast<const volatile float &>(direction.z) * heading.y;
-    cross.y = static_cast<const volatile float &>(direction.z) * heading.x - direction.x * heading.z;
+    cross.x = directionY * heading.z - direction.z * heading.y;
+    cross.y = direction.z * heading.x - direction.x * heading.z;
     cross.z = direction.x * heading.y - directionY * heading.x;
     return cross.v;
 }
@@ -72,7 +77,7 @@ static inline __m128 CrossDirection(const Math::Vector4f &direction, const Math:
 // FUNCTION: 0x00A6DEE0
 float LeanController::Update(unsigned int dtMs, const Math::Vector4f *heading)
 {
-    if (direction.x == 0.0f && direction.y == 0.0f && direction.z == 0.0f)
+    if (IsZeroDirection(direction))
     {
         direction.v = heading->v;
         hasDirection = 1;
