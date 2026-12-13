@@ -32,14 +32,14 @@ class LodBand
     void Reset();                                         // 0x00616F80
     void EvictOverBudget();                               // 0x00618370
     LodBand();                                            // 0x006188F0
-    void Add(const LodEntry *entry);                          // 0x00618950
+    void Add(const LodEntry *entry);                      // 0x00618950
     ~LodBand();                                           // 0x006189C0
 
-    float f0;                            // +0x00
-    float f4;                            // +0x04
-    float f8;                            // +0x08
-    float fC;                            // +0x0C
-    float f10;                           // +0x10
+    float distanceLimit;                 // +0x00
+    float hysteresisLimit;               // +0x04
+    float costBudget;                    // +0x08
+    float assignedCost;                  // +0x0C
+    float acquiredCost;                  // +0x10
     int objectCount;                     // +0x14
     int lodLevel;                        // +0x18
     Map<unsigned int, LodEntry> entries; // +0x1C (tree +0x1C, key +0x28, defaultValue +0x2C)

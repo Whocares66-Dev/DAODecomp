@@ -52,7 +52,7 @@ extern "C" unsigned long __stdcall GetTickCount();
 // FUNCTION: 0x00616F80
 void LodBand::Reset()
 {
-    fC = 0.0f;
+    assignedCost = 0.0f;
     objectCount = 0;
 }
 
@@ -78,13 +78,13 @@ bool LodEntry::IsIdSet() const
 }
 
 // FUNCTION: 0x00616FF0
-void LodManager::SetBandEdge(unsigned int band, float edge, float farEdge)
+void LodManager::SetBandEdge(unsigned int band, float edge, float costBudget)
 {
     if (band <= 2)
     {
-        bands[band].f0 = edge;
-        bands[band].f4 = edge + s_bandHysteresis;
-        bands[band].f8 = farEdge;
+        bands[band].distanceLimit = edge;
+        bands[band].hysteresisLimit = edge + s_bandHysteresis;
+        bands[band].costBudget = costBudget;
     }
 }
 
@@ -189,7 +189,7 @@ int LodManager::BandOfObject(CCObject *obj, bool flag)
         float distance = BandDistance(obj, flag);
         for (int i = 0; i < 3; ++i)
         {
-            if (distance < bands[i].f0)
+            if (distance < bands[i].distanceLimit)
             {
                 band = i;
                 break;
@@ -236,7 +236,7 @@ int LodManager::BandOfObject(CCObject *obj, bool flag)
 // FUNCTION: 0x006182F0
 void LodBand::RemoveObject(unsigned int id, unsigned char notify)
 {
-    f10 -= entries.FindValue(id).cost;
+    acquiredCost -= entries.FindValue(id).cost;
     entries.entries.erase(id);
     if (notify != 0)
     {
@@ -255,10 +255,10 @@ void LodBand::RemoveObject(unsigned int id, unsigned char notify)
 // FUNCTION: 0x00618370
 void LodBand::EvictOverBudget()
 {
-    float available = f8 - fC;
-    while (f10 > available)
+    float available = costBudget - assignedCost;
+    while (acquiredCost > available)
     {
-        if (!(f10 > 0.0f))
+        if (!(acquiredCost > 0.0f))
             return;
         LodEntry best;
         best.weight = -1.0f;
@@ -284,15 +284,15 @@ void LodManager::PutInBand(DistanceEntry *entry, int band, CCObject *obj)
         unsigned int entryId = entry->first;
         if (entryId == ~0u || !obj || obj->CGameObject_data.Get() != entryId)
             return;
-        const float previousCost = bands[band].fC;
-        const float sum = bands[band].fC = obj->lodCost + bands[band].fC;
+        const float previousCost = bands[band].assignedCost;
+        const float sum = bands[band].assignedCost = obj->lodCost + bands[band].assignedCost;
         if (band == 3)
             break;
-        if (bands[band].f10 + sum > bands[band].f8)
+        if (bands[band].acquiredCost + sum > bands[band].costBudget)
             bands[band].EvictOverBudget();
-        if (bands[band].fC <= bands[band].f8)
+        if (bands[band].assignedCost <= bands[band].costBudget)
             break;
-        bands[band].fC = previousCost;
+        bands[band].assignedCost = previousCost;
     }
     obj->SetModelLodLevel(band);
     obj->UpdateModelLoads();
@@ -353,7 +353,9 @@ void LodManager::ReleaseObject(unsigned int level, unsigned int id)
 // FUNCTION: 0x00618800 ECBase::ECDynArray<LodManager::DistanceEntry>::Clear
 
 // FUNCTION: 0x006188F0
-LodBand::LodBand() : f0(0.0f), f4(0.0f), f8(0.0f), fC(0.0f), objectCount(0), lodLevel(-1), entries(LodEntry())
+LodBand::LodBand()
+    : distanceLimit(0.0f), hysteresisLimit(0.0f), costBudget(0.0f), assignedCost(0.0f), objectCount(0), lodLevel(-1),
+      entries(LodEntry())
 {
 }
 
@@ -362,7 +364,7 @@ void LodBand::Add(const LodEntry *entry)
 {
     const LodEntry *e = entry;
     entries.entries.insert(LodMap::value_type(e->id, *e));
-    f10 = e->cost + f10;
+    acquiredCost = e->cost + acquiredCost;
     EvictOverBudget();
 }
 
@@ -385,7 +387,7 @@ void LodManager::UpdateObjectBand(unsigned int id)
         float dist = BandDistance(obj, false);
         int band = obj->lodClass;
         DistanceEntry buf(id, dist);
-        if (dist > bands[2].f4)
+        if (dist > bands[2].hysteresisLimit)
         {
             PutInBand(&buf, 3, obj);
             return;
@@ -411,12 +413,12 @@ void LodManager::BandOfDistance(DistanceEntry *entry)
         int band = 3;
         for (int i = 0; i < 3; ++i)
         {
-            if (entry->second < bands[i].f0)
+            if (entry->second < bands[i].distanceLimit)
             {
                 band = i;
                 break;
             }
-            if (entry->second < bands[i].f4)
+            if (entry->second < bands[i].hysteresisLimit)
             {
                 band = obj->GetModelLodLevel();
                 if (band != i && band != i + 1)
