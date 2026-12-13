@@ -14,10 +14,7 @@ class SphereShapePrototype : public ShapePrototype
     }
     virtual void GetMemoryFootprint(int *a, int *b);
     virtual ShapePrototype *Clone();
-    union {
-        float radius;
-        float unkE0;
-    };
+    float radius; // +0xE0
     int unkE4[2];
     int unkEC;
 };
