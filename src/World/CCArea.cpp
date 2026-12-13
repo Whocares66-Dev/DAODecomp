@@ -319,7 +319,8 @@ struct ExpansionEntry
 
 static inline bool Within(float target, double hit)
 {
-    return target - (double)1e-6f <= hit && hit <= target + (double)1e-6f;
+    const double tolerance = Math::EPSILON;
+    return target - tolerance <= hit && hit <= target + tolerance;
 }
 
 namespace SaveSchema
@@ -504,35 +505,25 @@ void CCArea::ResetCreatureTreePools()
     treeNodesUsed[1] = 0;
 }
 
-// From src/AI/0x0067A270_KDCreatureNode_LinkSorted.cpp
+// The arrays contain only leaves, sorted independently by X and Y.
+template <KDCreatureNode *KDCreatureNode::*Next>
+static inline void LinkCreatureLeaves(IKDNode **nodes, unsigned int last)
+{
+    for (unsigned int i = 0; i < last; ++i)
+    {
+        KDCreatureNode *current = static_cast<KDCreatureNode *>(nodes[i]);
+        current->*Next = static_cast<KDCreatureNode *>(nodes[i + 1]);
+    }
+}
+
 // FUNCTION: 0x0067A270
 void KDCreatureNode::LinkSorted(IKDNode **nodes, unsigned int count, int axis)
 {
-    unsigned int n = count - 1;
-    unsigned int i = 0;
+    const unsigned int last = count - 1;
     if (axis == 0)
-    {
-        if (n > 0)
-        {
-            do
-            {
-                KDCreatureNode *a = static_cast<KDCreatureNode *>(nodes[i]);
-                KDCreatureNode *b = static_cast<KDCreatureNode *>(nodes[i + 1]);
-                a->nextByY = b;
-                i = i + 1;
-            } while (i < n);
-        }
-    }
-    else if (n > 0)
-    {
-        do
-        {
-            KDCreatureNode *a = static_cast<KDCreatureNode *>(nodes[i]);
-            KDCreatureNode *b = static_cast<KDCreatureNode *>(nodes[i + 1]);
-            a->nextByX = b;
-            i = i + 1;
-        } while (i < n);
-    }
+        LinkCreatureLeaves<&KDCreatureNode::nextByY>(nodes, last);
+    else
+        LinkCreatureLeaves<&KDCreatureNode::nextByX>(nodes, last);
 }
 
 // From src/AI/0x0067A2D0_KDCreatureBranch_GetSplit.cpp
@@ -1368,8 +1359,11 @@ void CCArea::SetSoundsAndMusicActive(bool active)
     for (unsigned int i = 0; i < count; ++i)
     {
         CCSoundObject *snd = g_clientExoApp->GetSoundObjectById(objectIds[i]);
-        if (snd != 0)
-            snd->SetActive((unsigned char)active);
+        if (snd)
+        {
+            const unsigned char inWorld = active;
+            snd->SetActive(inWorld);
+        }
     }
     if (SoundManager::Get()->music != 0)
     {
@@ -2626,8 +2620,7 @@ unsigned int CCArea::ObjectPassesSearchFilter(CCObject *candidate, unsigned int 
                                               int group, CCObject *source, int hostility, int living, int perceived)
 {
     unsigned int result = 0;
-    if (candidate && ((unsigned char)candidate->IsActive() || tag->size()) &&
-        (type_mask & (1u << (candidate->objectType - 1))))
+    if (candidate && (candidate->IsActive() || tag->size()) && (type_mask & (1u << (candidate->objectType - 1))))
     {
         result = 1;
         if (tag->size())
@@ -3084,9 +3077,9 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
                         }
                     }
                 }
-                int *rooms = &placeable->roomId1;
-                rooms[0] = room1;
-                rooms[1] = room2;
+                CCPlaceable *object = placeable;
+                object->roomId1 = room1;
+                object->roomId2 = room2;
                 waitingPlaceables.push_back(placeable);
                 if (placeable->trapFlag)
                     trapIds.push_back(placeable->CGameObject_data.Get());
@@ -3480,6 +3473,14 @@ inline __declspec(noinline) float __cdecl Vector3::Dot3(const float *a, const fl
     return a[1] * b[1] + a[0] * b[0] + a[2] * b[2];
 }
 
+static inline int NextSearchOffset(int offset, int upperDone, int lowerDone)
+{
+    int magnitude = abs(offset);
+    if (magnitude % 2 != (offset > 0) || upperDone || lowerDone)
+        return offset + offset / magnitude;
+    return -offset;
+}
+
 // FUNCTION: 0x006849C0
 ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int typeMask, int count,
                                                            ECBase::ECString *tag, int group, int hostility, int living,
@@ -3564,11 +3565,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
                         result.InsertAt(key, slot);
                     }
                 }
-                int magnitude = abs(offset);
-                if (magnitude % 2 != (offset > 0) || upperDone || lowerDone)
-                    offset += offset / magnitude;
-                else
-                    offset = -offset;
+                offset = NextSearchOffset(offset, upperDone, lowerDone);
             }
         }
     }
@@ -3642,11 +3639,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(const Math:
                     result.InsertAt(id, slot);
                 }
             }
-            int magnitude = abs(offset);
-            if (magnitude % 2 != (offset > 0) || upper || lower)
-                offset += offset / magnitude;
-            else
-                offset = -offset;
+            offset = NextSearchOffset(offset, upper, lower);
         }
     }
     return result;
@@ -3961,8 +3954,8 @@ IKDNode *CCArea::AllocCreatureTreeNode(int type)
     }
     else
     {
-        KDCreatureNode *leaf = 0;
-        KDCreatureBranch *branchNode = 0;
+        IKDNode *leaf = 0;
+        IKDNode *branchNode = 0;
         switch (type)
         {
         case CreatureTreeLeaf:
@@ -3974,7 +3967,7 @@ IKDNode *CCArea::AllocCreatureTreeNode(int type)
         default:
             return 0;
         }
-        node = type == CreatureTreeLeaf ? static_cast<IKDNode *>(leaf) : branchNode;
+        node = type == CreatureTreeLeaf ? leaf : branchNode;
         IKDNode *entry = node;
         pool.push_back(entry);
     }
@@ -4373,6 +4366,11 @@ bool CCArea::WalkRoomsForSight(IRoomLayout *room, IRoomLayout *origin, unsigned 
     return false;
 }
 
+static inline KDCreatureNode *SortedCreatureLeaf(ECBase::ECDynArray<IKDNode *> &leaves, unsigned int index)
+{
+    return static_cast<KDCreatureNode *>(*leaves.GetOrDefault(index));
+}
+
 // FUNCTION: 0x00686C10
 void CCArea::RebuildCreatureTree()
 {
@@ -4405,13 +4403,13 @@ void CCArea::RebuildCreatureTree()
         IKDNode **py = InlineData(treeLeavesByY);
         KDCreatureNode::LinkSorted(py, treeLeavesByY.InlineSize(), 0);
         KDCreatureList y;
-        y.head = static_cast<KDCreatureNode *>(*treeLeavesByY.GetOrDefault(0));
-        y.node = static_cast<KDCreatureNode *>(*treeLeavesByY.GetOrDefault(treeLeavesByY.InlineSize() - 1));
+        y.head = SortedCreatureLeaf(treeLeavesByY, 0);
+        y.node = SortedCreatureLeaf(treeLeavesByY, treeLeavesByY.InlineSize() - 1);
         unsigned ny = treeLeavesByY.InlineSize();
         y.count = ny;
         KDCreatureList x;
-        x.head = static_cast<KDCreatureNode *>(*treeLeavesByX.GetOrDefault(0));
-        x.node = static_cast<KDCreatureNode *>(*treeLeavesByX.GetOrDefault(treeLeavesByX.InlineSize() - 1));
+        x.head = SortedCreatureLeaf(treeLeavesByX, 0);
+        x.node = SortedCreatureLeaf(treeLeavesByX, treeLeavesByX.InlineSize() - 1);
         unsigned nx = treeLeavesByX.InlineSize();
         x.count = nx;
         creatureTree = BuildCreatureTreeNode(this, &y, &x, 0);
@@ -4672,7 +4670,8 @@ int CCArea::ReadTriggerList(unsigned int *areStruct, Gff4::BlockRef *saveStructP
                 if (GetListElement(&handle, &list, index) && GetStructType(&handle) == 1)
                 {
                     int success;
-                    int type = static_cast<CResGFF *>(this)->ReadFieldINT(&handle, "Type", &success, 0);
+                    CResGFF *reader = this;
+                    int type = reader->ReadFieldINT(&handle, "Type", &success, 0);
                     CCTrigger *trigger = CCTrigger::Create(type);
                     if (trigger)
                         LoadTrigger(this, trigger, this, &handle, &empty, id);
@@ -5445,10 +5444,10 @@ int CCArea::Load()
 
     int h = gridHeight;
     int w = gridWidth;
-    float cells = (float)((w * h) * 0.125);
-    float c = (float)ceil((double)cells);
-    unsigned char n = (unsigned char)(int)c;
-    gridMaskBytes = n;
+    float cells = (w * h) * 0.125f;
+    float rounded = ceil(static_cast<double>(cells));
+    unsigned char bytes = static_cast<int>(rounded);
+    gridMaskBytes = bytes;
     vf64();
 
     EC::ChunkManager *cm = chunkManager_658;
