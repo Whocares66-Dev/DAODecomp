@@ -210,7 +210,7 @@ Math::VectorUA4f *Graphics::MaterialObject::FindVector4Parameter(const ECBase::E
 // FUNCTION: 0x004FF330
 bool Graphics::MaterialObject::HasTextureParameter(const ECBase::ECString *name)
 {
-    unsigned int id = MaterialParameterNames::Get()->GetOrAddId(name);
+    unsigned int id = MaterialParameterNames::Get()->GetOrAddId(*name);
     return textureDefaults.Find(id).valid;
 }
 
@@ -218,7 +218,7 @@ bool Graphics::MaterialObject::HasTextureParameter(const ECBase::ECString *name)
 // FUNCTION: 0x004FF370
 bool Graphics::MaterialObject::HasVector4Parameter(const ECBase::ECString *name)
 {
-    unsigned int id = MaterialParameterNames::Get()->GetOrAddId(name);
+    unsigned int id = MaterialParameterNames::Get()->GetOrAddId(*name);
     return vector4Defaults.Find(id).valid;
 }
 
@@ -227,7 +227,7 @@ bool Graphics::MaterialObject::HasVector4Parameter(const ECBase::ECString *name)
 // FUNCTION: 0x004FF3B0
 bool Graphics::MaterialObject::HasVector4ArrayParameter(const ECBase::ECString *name)
 {
-    unsigned int id = MaterialParameterNames::Get()->GetOrAddId(name);
+    unsigned int id = MaterialParameterNames::Get()->GetOrAddId(*name);
     return vector4ArrayDefaults.Find(id).valid;
 }
 
@@ -235,7 +235,7 @@ bool Graphics::MaterialObject::HasVector4ArrayParameter(const ECBase::ECString *
 // FUNCTION: 0x004FF3F0
 bool Graphics::MaterialObject::HasFloatParameter(const ECBase::ECString *name)
 {
-    unsigned int id = MaterialParameterNames::Get()->GetOrAddId(name);
+    unsigned int id = MaterialParameterNames::Get()->GetOrAddId(*name);
     return floatDefaults.TryFind(id).valid;
 }
 
@@ -243,7 +243,7 @@ bool Graphics::MaterialObject::HasFloatParameter(const ECBase::ECString *name)
 // FUNCTION: 0x004FF430
 bool Graphics::MaterialObject::HasMatrixParameter(const ECBase::ECString *name)
 {
-    unsigned int id = MaterialParameterNames::Get()->GetOrAddId(name);
+    unsigned int id = MaterialParameterNames::Get()->GetOrAddId(*name);
     return matrixDefaults.TryFind(id).valid;
 }
 
@@ -427,7 +427,7 @@ void Graphics::MaterialObject::AddTextureRequest(const ECBase::ECString &name, c
 void Graphics::MaterialObject::SetFloatParameter(const ECBase::ECString *name, float value)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    unsigned int id = names->GetOrAddId(name);
+    unsigned int id = names->GetOrAddId(*name);
     floatDefaults.entries[id] = value;
 }
 
@@ -437,7 +437,7 @@ void Graphics::MaterialObject::SetFloatParameter(const ECBase::ECString *name, f
 void Graphics::MaterialObject::SetSoundTypeParameter(const ECBase::ECString *name, unsigned int value)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    unsigned int id = names->GetOrAddId(name);
+    unsigned int id = names->GetOrAddId(*name);
     soundTypeDefaults.entries[id] = value;
 }
 
@@ -445,7 +445,7 @@ void Graphics::MaterialObject::SetSoundTypeParameter(const ECBase::ECString *nam
 void Graphics::MaterialObject::SetMatrixParameter(const ECBase::ECString *name, const float *matrix)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    unsigned int id = names->GetOrAddId(name);
+    unsigned int id = names->GetOrAddId(*name);
     if (matrixDefaults.TryFind(id).valid)
         delete static_cast<Math::Matrix4x4f *>(matrixDefaults.entries[id]);
     Math::Matrix4x4f *value = new Math::Matrix4x4f(matrix);
@@ -476,7 +476,7 @@ void Graphics::MaterialObject::SetMaterial(const ECBase::ECString &name)
 void Graphics::MaterialObject::SetVector4Parameter(const ECBase::ECString *name, const Math::VectorUA4f &value)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    unsigned int id = names->GetOrAddId(name);
+    unsigned int id = names->GetOrAddId(*name);
     vector4Defaults.entries[id] = value;
 }
 
@@ -572,7 +572,7 @@ void Graphics::MaterialObject::SetVector4ArrayParameter(const ECBase::ECString *
                                                         ECBase::ECDynArray<Math::VectorUA4f> *array)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    unsigned int id = names->GetOrAddId(name);
+    unsigned int id = names->GetOrAddId(*name);
     vector4ArrayDefaults.entries[id] = *array;
 }
 

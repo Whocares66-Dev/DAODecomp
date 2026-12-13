@@ -23,7 +23,7 @@
 void Graphics::MaterialArtParameter::SetName(ECBase::ECString *name)
 {
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
-    this->nameId = names->GetOrAddId(name);
+    this->nameId = names->GetOrAddId(*name);
 }
 
 // FUNCTION: 0x0050F090
@@ -51,7 +51,7 @@ void Graphics::MaterialArtTexture::SetDefault(ECBase::ECString *textureName)
     if (this->defaultId == Graphics::MaterialArtTexture::s_invalidId)
     {
         Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
-        this->defaultId = names->GetOrAddId(textureName);
+        this->defaultId = names->GetOrAddId(*textureName);
         this->flag4 = true;
     }
 }

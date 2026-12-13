@@ -21,11 +21,7 @@ class MaterialParameterNames : private ECBase::ECHashMap<ECBase::ECString, unsig
     ~MaterialParameterNames();                             // 0x00506A00
     MaterialParameterNames();                              // 0x00506C60
     static MaterialParameterNames *Get();                  // 0x00506CD0
-    unsigned int GetOrAddId(const ECBase::ECString *name); // 0x00506D40
-    unsigned int GetOrAddId(const ECBase::ECString &name)
-    {
-        return GetOrAddId(&name);
-    }
+    unsigned int GetOrAddId(const ECBase::ECString &name); // 0x00506D40
 
   private:
     typedef ECBase::ECHashMap<ECBase::ECString, unsigned int> NameMap;

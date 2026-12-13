@@ -1232,7 +1232,7 @@ void Graphics::MaterialObjectInstance::SetTextureParameterFromHandle(
     if (texture->target != 0)
     {
         MaterialParameterNames *names = MaterialParameterNames::Get();
-        unsigned int id = names->GetOrAddId(name);
+        unsigned int id = names->GetOrAddId(*name);
         Multithreading::SynchSafePointer<Graphics::Texture> &slot = textureParameters.entries[id];
         slot = *texture;
     }

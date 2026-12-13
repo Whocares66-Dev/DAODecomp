@@ -61,9 +61,8 @@ Graphics::MaterialParameterNames *Graphics::MaterialParameterNames::Get()
 }
 
 // FUNCTION: 0x00506D40
-unsigned int Graphics::MaterialParameterNames::GetOrAddId(const ECBase::ECString *namePtr)
+unsigned int Graphics::MaterialParameterNames::GetOrAddId(const ECBase::ECString &name)
 {
-    const ECBase::ECString &name = *namePtr;
     Multithreading::ScopedLock lock(&s_mutex, false);
     lock.Lock(-1);
     if (HasKey(name))

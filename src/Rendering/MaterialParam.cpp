@@ -74,7 +74,7 @@ bool MaterialTextureParam::Apply(VertexShader *vs, PixelShader *ps, MaterialPara
 void Graphics::MaterialParam::SetName(const ECBase::ECString *name)
 {
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
-    nameId = names->GetOrAddId(name);
+    nameId = names->GetOrAddId(*name);
 }
 
 // From src/Rendering/0x0050F830_Graphics_MaterialParam_GetName.cpp
