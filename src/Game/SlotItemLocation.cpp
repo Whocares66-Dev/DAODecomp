@@ -167,16 +167,11 @@ ItemLocationKey SlotItemLocation::FindItemLocation(CCItem *item)
 CCItem *SlotItemLocation::GetItemAtLocation(const ItemLocationKey &location)
 {
     const unsigned int &slot = location.slot;
-    SlotMap *map = &slots;
-    unsigned int count = map->entries.size();
+    SlotMap &map = slots;
+    const unsigned int count = map.entries.size();
     // Read the map size before reading the requested slot.
     _ReadBarrier();
-    if (slot < count)
-    {
-        CCItem **item = &map->FindValue(slot);
-        return *item;
-    }
-    return 0;
+    return slot < count ? map.FindValue(slot) : 0;
 }
 
 // FUNCTION: 0x007F51A0
