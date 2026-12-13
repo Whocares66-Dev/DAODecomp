@@ -176,14 +176,14 @@ inline void GZLibFileImpl::SaveBacktrack(UByte *psrc, SInt bytesRead, SInt tailS
     int first = Min(tailSpace, bytesRead);
     if (first > 0)
     {
-        memcpy(BacktrackBuffer + static_cast<volatile int &>(BacktrackTail), psrc, first);
+        memcpy(BacktrackBuffer + BacktrackTail, psrc, first);
         psrc += first;
         BacktrackTail += first;
     }
     if (bytesRead > first)
     {
         BacktrackTail = bytesRead - first;
-        memcpy(BacktrackBuffer, psrc, bytesRead - first);
+        memcpy(BacktrackBuffer, psrc, BacktrackTail);
     }
     if (BacktrackSize < ZLib_BacktrackSize)
     {
