@@ -253,7 +253,7 @@ void GASPointProto::clone(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Point, "Point");
     GASPointObject *point = static_cast<GASPointObject *>(fn.ThisPtr);
-    GPtr<GASPointObject> result = *new GASPointObject(fn.Env);
+    GPtr<GASPointObject> result(new GASPointObject(fn.Env), GPtr<GASPointObject>::Adopt);
     GASValue values[GFxPoint_NumProperties];
     GASStringContext *context = fn.Env->GetSC();
     point->GetProperties(context, values);
@@ -357,7 +357,7 @@ void GASPointProto::GlobalCtor(const GASFnCall &call)
     if (call.ThisPtr && call.ThisPtr->GetObjectType() == GASObject::Object_Point && !call.ThisPtr->IsBuiltinPrototype())
         point = static_cast<GASPointObject *>(call.ThisPtr);
     else
-        point = *new GASPointObject(call.Env);
+        point.AdoptPtr(new GASPointObject(call.Env));
     call.Result->SetAsObject(point.GetPtr());
 
     if (call.NArgs > 0)
@@ -416,7 +416,7 @@ GASFunctionRef GASPointCtorFunction::Register(GASGlobalContext *pgc)
 {
     GASStringContext sc(pgc, 8);
     GASFunctionRef ctor(*new GASPointCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASPointProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASPointProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor), GPtr<GASObject>::Adopt);
     pgc->SetPrototype(GASBuiltin_Point, proto);
     pgc->FlashGeomPackage->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Point), GASValue(ctor));
     return ctor;

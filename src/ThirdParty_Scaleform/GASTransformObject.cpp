@@ -168,7 +168,7 @@ bool GASTransformObject::GetMember(GASEnvironment *penv, const GASString &name, 
                 }
             }
         }
-        GPtr<GASColorTransformObject> pct = *new GASColorTransformObject(penv);
+        GPtr<GASColorTransformObject> pct(new GASColorTransformObject(penv), GPtr<GASColorTransformObject>::Adopt);
         pct->SetColorTransform(ct);
         *val = GASValue(pct.GetPtr());
         return true;
@@ -190,7 +190,7 @@ bool GASTransformObject::GetMember(GASEnvironment *penv, const GASString &name, 
                 }
             }
         }
-        GPtr<GASMatrixObject> pm = *new GASMatrixObject(penv);
+        GPtr<GASMatrixObject> pm(new GASMatrixObject(penv), GPtr<GASMatrixObject>::Adopt);
         pm->SetMatrixTwips(penv->GetSC(), m);
         *val = GASValue(pm.GetPtr());
         return true;
@@ -235,7 +235,7 @@ void GASTransformProto::GlobalCtor(const GASFnCall &fn)
         if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == Object_Transform && !fn.ThisPtr->IsBuiltinPrototype())
             object = static_cast<GASTransformObject *>(fn.ThisPtr);
         else
-            object = *new GASTransformObject(fn.Env, 0);
+            object.AdoptPtr(new GASTransformObject(fn.Env, 0));
         object->SetTarget(target);
         fn.Result->SetAsObject(object);
     }
@@ -263,7 +263,8 @@ GASFunctionRef GASTransformCtorFunction::Register(GASGlobalContext *gc)
 {
     GASStringContext sc(gc, 8);
     GASFunctionRef ctor(*new GASTransformCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASTransformProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASTransformProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor),
+                          GPtr<GASObject>::Adopt);
     gc->SetPrototype(GASBuiltin_Transform, proto);
     gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Transform), GASValue(ctor));
     return ctor;

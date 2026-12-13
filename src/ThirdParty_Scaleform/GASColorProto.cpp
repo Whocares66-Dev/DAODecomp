@@ -81,7 +81,7 @@ void GASColorProto::getTransform(const GASFnCall &fn)
         if (character)
         {
             GRenderer::Cxform cx = character->GetCxform();
-            GPtr<GASObject> result = *new GASObject();
+            GPtr<GASObject> result(new GASObject(), GPtr<GASObject>::Adopt);
             GASStringContext *context = fn.Env->GetSC();
             result->SetConstMemberRaw(context, "ba", GASValue((Float)(cx.M_[2][0] * 100.0)));
             result->SetConstMemberRaw(context, "ga", GASValue((Float)(cx.M_[1][0] * 100.0)));
@@ -168,7 +168,7 @@ void GASColorProto::GlobalCtor(const GASFnCall &fn)
         object->SetTarget(target);
     }
     else
-        object = *new GASColorObject(fn.Env, target);
+        object.AdoptPtr(new GASColorObject(fn.Env, target));
     fn.Result->SetAsObject(object);
 }
 
@@ -194,7 +194,7 @@ GASFunctionRef GASColorCtorFunction::Register(GASGlobalContext *gc)
 {
     GASStringContext sc(gc, 8);
     GASFunctionRef ctor(*new GASColorCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASColorProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASColorProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor), GPtr<GASObject>::Adopt);
     gc->SetPrototype(GASBuiltin_Color, proto);
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Color), GASValue(ctor));
     return ctor;

@@ -268,7 +268,7 @@ void GASMatrixProto::TransformPoint(const GASFnCall &fn)
             GMatrix2D matrix = self->GetMatrix(fn.Env);
             GASValue input[GFxPoint_NumProperties];
             static_cast<GASPointObject *>(object)->GetProperties(fn.Env->GetSC(), input);
-            GPtr<GASPointObject> result = *new GASPointObject(fn.Env);
+            GPtr<GASPointObject> result(new GASPointObject(fn.Env), GPtr<GASPointObject>::Adopt);
             GASValue output[GFxPoint_NumProperties];
 
             GASValue x(matrix.M_[0][0]);
@@ -305,7 +305,7 @@ void GASMatrixProto::DeltaTransformPoint(const GASFnCall &fn)
             GMatrix2D matrix = self->GetMatrix(fn.Env);
             GASValue input[GFxPoint_NumProperties];
             static_cast<GASPointObject *>(object)->GetProperties(fn.Env->GetSC(), input);
-            GPtr<GASPointObject> result = *new GASPointObject(fn.Env);
+            GPtr<GASPointObject> result(new GASPointObject(fn.Env), GPtr<GASPointObject>::Adopt);
             GASValue output[GFxPoint_NumProperties];
 
             GASValue x(matrix.M_[0][0]);
@@ -350,7 +350,7 @@ void GASMatrixProto::Clone(const GASFnCall &fn)
         return;
     }
 
-    GPtr<GASMatrixObject> result = *new GASMatrixObject(fn.Env);
+    GPtr<GASMatrixObject> result(new GASMatrixObject(fn.Env), GPtr<GASMatrixObject>::Adopt);
     result->SetMatrix(fn.Env, self->GetMatrix(fn.Env));
     fn.Result->SetAsObject(result.GetPtr());
 }
@@ -362,7 +362,7 @@ void GASMatrixProto::GlobalCtor(const GASFnCall &fn)
     if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == Object_Matrix && !fn.ThisPtr->IsBuiltinPrototype())
         object = static_cast<GASMatrixObject *>(fn.ThisPtr);
     else
-        object = *new GASMatrixObject(fn.Env);
+        object.AdoptPtr(new GASMatrixObject(fn.Env));
     fn.Result->SetAsObject(object);
     if (fn.NArgs > 0)
     {
@@ -405,7 +405,7 @@ GASFunctionRef GASMatrixCtorFunction::Register(GASGlobalContext *gc)
 {
     GASStringContext sc(gc, 8);
     GASFunctionRef ctor(*new GASMatrixCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASMatrixProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASMatrixProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor), GPtr<GASObject>::Adopt);
     gc->SetPrototype(GASBuiltin_Matrix, proto);
     gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Matrix), GASValue(ctor));
     return ctor;
