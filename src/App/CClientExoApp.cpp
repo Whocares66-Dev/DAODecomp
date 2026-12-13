@@ -1937,6 +1937,12 @@ Messages::ClassInfo *CClientExoApp::GetClassInfo()
     return StaticClassInfo();
 }
 
+static inline void ShowModulePopup(IGUISystem *gui, PopupData &popup)
+{
+    if (gui)
+        static_cast<GUI::DragonAgeGUISystem *>(gui)->ShowPopup(&popup);
+}
+
 // FUNCTION: 0x005D9540 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // From src/App/0x005D95C0_CClientExoApp_LoadModule.cpp
@@ -2009,13 +2015,10 @@ int CClientExoApp::LoadModule(ECBase::ECString name, bool fromSave)
         ECBase::ECString::Format(&msg, LocString(0x590b9).GetText()->c_str(), originalName.c_str());
         PopupData popup;
         popup.first.AssignText(msg);
-        popup.showInputBox = 0;
+        popup.showInputBox = false;
         popup.locs28[0].SetStringId(0x4f76c);
         popup.slots[0].Assign(L"CClientExoApp.GUIDialogResult");
-        if (guiSystem != 0)
-        {
-            static_cast<GUI::DragonAgeGUISystem *>(guiSystem)->ShowPopup(&popup);
-        }
+        ShowModulePopup(guiSystem, popup);
         if (file != 0)
         {
             delete file;
@@ -2074,11 +2077,8 @@ int CClientExoApp::LoadModule(ECBase::ECString name, bool fromSave)
                     popup.slots[cancelButton].Assign(L"CClientExoApp.GUIDialogResult");
                 }
                 popup.first.AssignText(text);
-                popup.showInputBox = 0;
-                if (guiSystem != 0)
-                {
-                    static_cast<GUI::DragonAgeGUISystem *>(guiSystem)->ShowPopup(&popup);
-                }
+                popup.showInputBox = false;
+                ShowModulePopup(guiSystem, popup);
                 delete file;
                 return 0;
             }
@@ -2104,16 +2104,13 @@ int CClientExoApp::LoadModule(ECBase::ECString name, bool fromSave)
                 ECBase::ECString msg(*LocString(0x6311e).GetText());
                 msg.append(unauthList);
                 popup.first.AssignText(msg);
-                popup.showInputBox = 0;
+                popup.showInputBox = false;
                 moduleName = name;
                 popup.locs28[0].AssignText(*LocString(0x295cd).GetText());
                 popup.slots[0].Assign(L"CClientExoApp.LoadModuleSkipUnauthorized");
                 popup.locs28[1].AssignText(*LocString(0x4f76c).GetText());
                 popup.slots[1].Assign(L"GUI.DialogBoxClosed");
-                if (guiSystem != 0)
-                {
-                    static_cast<GUI::DragonAgeGUISystem *>(guiSystem)->ShowPopup(&popup);
-                }
+                ShowModulePopup(guiSystem, popup);
                 delete file;
                 return 0;
             }
@@ -2136,6 +2133,15 @@ int CClientExoApp::LoadModule(ECBase::ECString name, bool fromSave)
 static inline void LoadSelectedSlot(ECBase::ECString &character, unsigned slot, unsigned kind)
 {
     g_clientExoApp->LoadGameFromSlot(&character, slot, kind);
+}
+
+static inline void ShowLoadGameError(PopupData &popup)
+{
+    popup.first.SetStringId(0x5b697);
+    popup.showInputBox = false;
+    popup.locs28[0].SetStringId(0x4f76b);
+    popup.slots[0].Assign(L"GUI.DialogBoxClosed");
+    ShowModulePopup(g_clientExoApp->guiSystem, popup);
 }
 
 // From src/App/0x005DA500_CClientExoApp_LoadGameFromSlot.cpp
@@ -2177,15 +2183,7 @@ bool CClientExoApp::LoadGameFromSlot(ECBase::ECString *character, unsigned int s
             delete loadedSave;
         }
         PopupData popup;
-        popup.first.SetStringId(0x5b697);
-        popup.showInputBox = false;
-        popup.locs28[0].SetStringId(0x4f76b);
-        popup.slots[0].Assign(L"GUI.DialogBoxClosed");
-        GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-        if (gui != 0)
-        {
-            gui->ShowPopup(&popup);
-        }
+        ShowLoadGameError(popup);
     }
     if (this->saveGame == 0)
     {
@@ -2230,13 +2228,7 @@ bool CClientExoApp::LoadGameFromFile(const ECBase::ECString &path)
         if (newSave)
             delete newSave;
         PopupData popup;
-        popup.first.SetStringId(0x5b697);
-        popup.showInputBox = 0;
-        popup.locs28[0].SetStringId(0x4f76b);
-        popup.slots[0].Assign(L"GUI.DialogBoxClosed");
-        GUI::DragonAgeGUISystem *gs = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-        if (gs)
-            gs->ShowPopup(&popup);
+        ShowLoadGameError(popup);
     }
     if (saveGame == 0)
         saveGame = new SaveGame;
@@ -2277,8 +2269,7 @@ bool CClientExoApp::HandleMessage(const GUIDialogResultMessage &message)
         popup.slots[0].Assign(L"CClientExoApp.GUIDialogResult 3 0");
         popup.locs28[1].AssignText(*LocString(0x4f76c).GetText());
         popup.slots[1].Assign(L"CClientExoApp.GUIDialogResult");
-        if (guiSystem != 0)
-            static_cast<GUI::DragonAgeGUISystem *>(guiSystem)->ShowPopup(&popup);
+        ShowModulePopup(guiSystem, popup);
         break;
     }
     case 3:
