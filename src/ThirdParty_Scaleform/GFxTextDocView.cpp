@@ -22,8 +22,8 @@ template __declspec(noinline) void GTL::garray_base<
 GFxTextDocView::GFxTextDocView(GFxFontManager *fontMgrArg, GFxLog *logArg)
     : pFontManager(fontMgrArg), pHighlight(NULL), pLog(logArg)
 {
-    GPtr<GFxTextAllocator> allocatorVar = *new GFxTextAllocator();
-    pDocument = *new DocumentText(this, allocatorVar);
+    GPtr<GFxTextAllocator> allocatorVar(new GFxTextAllocator(), GPtr<GFxTextAllocator>::Adopt);
+    pDocument.AdoptPtr(new DocumentText(this, allocatorVar));
     FormatCounter = 1;
     BeginSelection = EndSelection = GFC_MAX_UPINT;
     SetAlignment(Align_Left);
@@ -383,27 +383,29 @@ GFxFontHandle *GFxTextDocView::FindFont(FindFontInfo *pfontInfo)
                 GFxFontManager *pfontMgr = GetFontManager();
                 if (pfontInfo->pCurrentFormat->IsFontListSet())
                 {
-                    pfontInfo->pCurrentFont = *pfontMgr->CreateFontHandle(
+                    pfontInfo->pCurrentFont.AdoptPtr(pfontMgr->CreateFontHandle(
                         pfontInfo->pCurrentFormat->GetFontList().ToCStr(), pfontInfo->pCurrentFormat->IsBold(),
                         pfontInfo->pCurrentFormat->IsItalic(), DoesUseDeviceFont(),
-                        !pfontInfo->pCurrentFormat->IsSingleFontNameSet(), NULL);
+                        !pfontInfo->pCurrentFormat->IsSingleFontNameSet(), NULL));
                 }
                 if (!pfontInfo->pCurrentFont)
                 {
                     if (!(RTFlags & RTFlags_FontErrorDetected) && pLog)
                     {
                         GFxFontManager::FontSearchPathInfo searchInfo(1);
-                        GPtr<GFxFontHandle> pfont = *pfontMgr->CreateFontHandle(
-                            pfontInfo->pCurrentFormat->GetFontList().ToCStr(), pfontInfo->pCurrentFormat->IsBold(),
-                            pfontInfo->pCurrentFormat->IsItalic(), DoesUseDeviceFont(),
-                            !pfontInfo->pCurrentFormat->IsSingleFontNameSet(), &searchInfo);
+                        GPtr<GFxFontHandle> pfont(
+                            pfontMgr->CreateFontHandle(pfontInfo->pCurrentFormat->GetFontList().ToCStr(),
+                                                       pfontInfo->pCurrentFormat->IsBold(),
+                                                       pfontInfo->pCurrentFormat->IsItalic(), DoesUseDeviceFont(),
+                                                       !pfontInfo->pCurrentFormat->IsSingleFontNameSet(), &searchInfo),
+                            GPtr<GFxFontHandle>::Adopt);
                         GFxString path = (pDocumentListener) ? pDocumentListener->GetCharacterPath() : GFxString();
                         pLog->LogError("Missing font \"%s\" in \"%s\". Search log:\n%s",
                                        pfontInfo->pCurrentFormat->GetFontList().ToCStr(), path.ToCStr(),
                                        searchInfo.Info.ToCStr());
                         RTFlags |= RTFlags_FontErrorDetected;
                     }
-                    pfontInfo->pCurrentFont = *pfontMgr->GetEmptyFont();
+                    pfontInfo->pCurrentFont.AdoptPtr(pfontMgr->GetEmptyFont());
                 }
             }
 
@@ -660,7 +662,7 @@ UPInt GFxTextDocView::GetFirstCharInParagraph(UPInt indexOfCharArg)
 GFxTextEditorKit *GFxTextDocView::CreateEditorKit()
 {
     if (!pEditorKit)
-        pEditorKit = *new GFxTextEditorKit(this);
+        pEditorKit.AdoptPtr(new GFxTextEditorKit(this));
     return pEditorKit;
 }
 
@@ -1737,9 +1739,11 @@ void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
 
                         GFxFontManager::FontSearchPathInfo search(1);
                         const GFxTextFormat *format = FindFontInfo.pCurrentFormat;
-                        GPtr<GFxFontHandle> font = *pDocView->GetFontManager()->CreateFontHandle(
-                            format->GetFontList().ToCStr(), format->IsBold(), format->IsItalic(),
-                            pDocView->DoesUseDeviceFont(), !format->IsSingleFontNameSet(), &search);
+                        GPtr<GFxFontHandle> font(pDocView->GetFontManager()->CreateFontHandle(
+                                                     format->GetFontList().ToCStr(), format->IsBold(),
+                                                     format->IsItalic(), pDocView->DoesUseDeviceFont(),
+                                                     !format->IsSingleFontNameSet(), &search),
+                                                 GPtr<GFxFontHandle>::Adopt);
                         GFxString path =
                             pDocView->pDocumentListener ? pDocView->pDocumentListener->GetCharacterPath() : GFxString();
                         GFxString ranges = font->GetFont()->GetFont()->GetCharRanges();
@@ -2902,7 +2906,7 @@ void GFxTextDocView::Display(GFxDisplayContext &contextArg, const Matrix &matArg
 GFxTextDocView::GFxTextDocView(GFxTextAllocator *allocatorVar, GFxFontManager *fontMgrArg, GFxLog *logArg)
     : pFontManager(fontMgrArg), pHighlight(NULL), pLog(logArg)
 {
-    pDocument = *new DocumentText(this, allocatorVar);
+    pDocument.AdoptPtr(new DocumentText(this, allocatorVar));
     FormatCounter = 1;
     BeginSelection = EndSelection = GFC_MAX_UPINT;
     SetAlignment(Align_Left);

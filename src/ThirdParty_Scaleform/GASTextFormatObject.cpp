@@ -221,7 +221,7 @@ void GASTextFormatObject::SetParagraphFormat(GASStringContext *psc, const GFxTex
     {
         UInt tabStopsNum = 0;
         const UInt *ptabStops = paraFmt.GetTabStops(&tabStopsNum);
-        GPtr<GASArrayObject> parr = *new GASArrayObject(psc);
+        GPtr<GASArrayObject> parr(new GASArrayObject(psc), GPtr<GASArrayObject>::Adopt);
         parr->Resize(tabStopsNum);
         for (UInt i = 0; i < tabStopsNum; ++i)
             parr->SetElement(i, GASValue(GASNumber(ptabStops[i])));
@@ -400,7 +400,7 @@ void GASTextFormatCtorFunction::GlobalCtor(const GASFnCall &fn)
         !fn.ThisPtr->IsBuiltinPrototype())
         format = static_cast<GASTextFormatObject *>(fn.ThisPtr);
     else
-        format = *new GASTextFormatObject(fn.Env);
+        format.AdoptPtr(new GASTextFormatObject(fn.Env));
 
     if (fn.NArgs >= 1)
     {
@@ -504,7 +504,8 @@ GASFunctionRef GASTextFormatCtorFunction::Register(GASGlobalContext *gc)
 {
     GASStringContext sc(gc, 8);
     GASFunctionRef ctor(*new GASTextFormatCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASTextFormatProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASTextFormatProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor),
+                          GPtr<GASObject>::Adopt);
     gc->SetPrototype(GASBuiltin_TextFormat, proto);
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_TextFormat), GASValue(ctor));
     return ctor;
