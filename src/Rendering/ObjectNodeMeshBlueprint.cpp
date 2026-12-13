@@ -427,14 +427,8 @@ ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : vfxColor(0.0f, 0.0f, 0.0f, 
     punchThrough = 0;
     meshIndex = 0;
     isVFXMesh = 0;
-    // Copy the tint as four ordered 32-bit stores.
-    unsigned int source[4];
-    memcpy(source, &tint, sizeof(tint));
-    volatile unsigned int *destination = vfxColor.v.m128_u32;
-    destination[0] = source[0];
-    destination[1] = source[1];
-    destination[2] = source[2];
-    destination[3] = source[3];
+    Math::Vector4f *destination = &vfxColor;
+    memcpy(destination, &tint, sizeof(tint));
     useVariationTint = 0;
     defaultHidden = 0;
 }
