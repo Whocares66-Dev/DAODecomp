@@ -28,7 +28,8 @@ class CResGFF
     // GFF3 stores each table's byte offset and element count as a pair.
     template <class T> struct Section
     {
-        int offset, count;
+        int offset;
+        unsigned int count;
 
         T *Data(Resources &resource) const
         {
@@ -38,7 +39,7 @@ class CResGFF
     };
     struct Header
     {
-        int fileType, version;
+        unsigned int fileType, version;
         Section<StructEntry> structs;
         Section<FieldEntry> fields;
         Section<Label> labels;
@@ -57,31 +58,31 @@ class CResGFF
 
     CResGFF(unsigned short resType, const ECBase::ECString &fileType,
             const ResRef *name); // 0x00A37AB0
-    virtual ~CResGFF();    // slot 0, 0x0067B900 (deleting), body 0x00A36130
+    virtual ~CResGFF();          // slot 0, 0x0067B900 (deleting), body 0x00A36130
 
     static const char *s_versionString; // 0x00C1CBB4: "V3.2", the version the constructor requires
 
-    int structGrowBy;
-    int fieldGrowBy;
-    int labelGrowBy;
-    int fieldDataGrowBy;
-    int fieldIndicesGrowBy;
-    int listIndicesGrowBy;
+    unsigned int structGrowBy;
+    unsigned int fieldGrowBy;
+    unsigned int labelGrowBy;
+    unsigned int fieldDataGrowBy;
+    unsigned int fieldIndicesGrowBy;
+    unsigned int listIndicesGrowBy;
     Header *header;
     StructEntry *structs;
-    int structCapacity;
+    unsigned int structCapacity;
     FieldEntry *fields;
-    int fieldCapacity;
+    unsigned int fieldCapacity;
     Label *labels;
-    int labelCapacity;
+    unsigned int labelCapacity;
     char *fieldData;
-    int fieldDataCapacity;
+    unsigned int fieldDataCapacity;
     char *fieldIndices;
-    int fieldIndicesCapacity;
-    int fieldIndicesWasted;
+    unsigned int fieldIndicesCapacity;
+    unsigned int fieldIndicesWasted;
     char *listIndices;
-    int listIndicesCapacity;
-    int listIndicesWasted;
+    unsigned int listIndicesCapacity;
+    unsigned int listIndicesWasted;
     char fileTypeTag[4]; // +0x58: the four-character file type, space padded
     int loaded;
     int dataInResource;
@@ -95,8 +96,8 @@ class CResGFF
     int replaceExistingFields;
 
     FieldEntry *AddField(unsigned int *structHandle, const char *label,
-                   unsigned int type);                           // 0x00A36B90
-    int AddLabel(const char *label);                                   // 0x00A365D0
+                         unsigned int type);                                   // 0x00A36B90
+    int AddLabel(const char *label);                                           // 0x00A365D0
     int AddList(void *outListRef, unsigned int *structRef, const char *label); // 0x00A375C0
     int AddListElement(unsigned int *outStructIndex, void *listRef,
                        unsigned int structType); // 0x00A37650
@@ -115,22 +116,22 @@ class CResGFF
     int GetFieldType(unsigned int *structRef, const char *label,
                      int index); // 0x00A36CB0
     int GetList(void *outList, unsigned int *structHandle,
-                const char *label);                       // 0x00A36CF0
+                const char *label);        // 0x00A36CF0
     unsigned int GetListCount(void *list); // 0x00A36D70
     int GetListElement(unsigned int *outStruct, void *list,
-                       unsigned int index);                    // 0x00A36DC0 (ghidra_fixes: void*
-                                                               // list, the object GetList fills)
+                       unsigned int index);                          // 0x00A36DC0 (ghidra_fixes: void*
+                                                                     // list, the object GetList fills)
     char *GetListIndicesPtr(FieldEntry *fieldEntry, int *bytesLeft); // 0x00A36240
-    int GetRootStruct(unsigned int *structHandle);             // 0x00A361B0
+    int GetRootStruct(unsigned int *structHandle);                   // 0x00A361B0
     int GetStruct(unsigned int *outStruct, unsigned int *structHandle,
-                  const char *label);                                // 0x00A36E40
-    StructEntry *GetStructEntry(unsigned int *structHandle);          // 0x00A361D0
+                  const char *label);                                       // 0x00A36E40
+    StructEntry *GetStructEntry(unsigned int *structHandle);                // 0x00A361D0
     FieldEntry *GetStructField(StructEntry *structRef, unsigned int index); // 0x00A369A0
     FieldEntry *GetStructField(unsigned int *structHandle,
-                         unsigned int index);               // 0x00A36A10
-    unsigned int GetStructFieldCount(StructEntry *structEntry);    // 0x00A36980
-    unsigned int GetStructType(unsigned int *structHandle); // 0x00A36960
-    void GrowBuffers();                                     // 0x00A36280
+                               unsigned int index);             // 0x00A36A10
+    unsigned int GetStructFieldCount(StructEntry *structEntry); // 0x00A36980
+    unsigned int GetStructType(unsigned int *structHandle);     // 0x00A36960
+    void GrowBuffers();                                         // 0x00A36280
     unsigned char ReadFieldBYTE(unsigned int *structHandle, const char *label, int *success,
                                 unsigned char defaultValue); // 0x00A36E90
     LocString ReadFieldCExoLocString(unsigned int *structRef, const char *label, int *success,
@@ -159,7 +160,7 @@ class CResGFF
     int WriteFieldDWORD(unsigned int *structRef, unsigned int value,
                         const char *label); // 0x00A37880
     int WriteFieldFLOAT(unsigned int *structRef, float value,
-                        const char *label);                     // 0x00A37960
+                        const char *label);                                   // 0x00A37960
     int WriteFieldINT(unsigned int *structRef, int value, const char *label); // 0x00A378F0
     int WriteFieldWORD(unsigned int *structRef, unsigned short value,
                        const char *label); // 0x00A37810
