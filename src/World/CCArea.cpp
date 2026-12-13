@@ -1014,7 +1014,12 @@ void CCArea::RemoveCreature(IKDNode *node, CCCreature *creature)
             float split;
             KDCreatureBranch *branch = static_cast<KDCreatureBranch *>(node);
             branch->GetSplit((int *)&creature, &split);
-            if (split >= (creature == 0 ? (double)c->position.x : (double)c->position.y))
+            double coordinate;
+            if (creature == 0)
+                coordinate = c->position.x;
+            else
+                coordinate = c->position.y;
+            if (split >= coordinate)
                 node = branch->left;
             else
                 node = branch->right;
@@ -1025,6 +1030,17 @@ void CCArea::RemoveCreature(IKDNode *node, CCCreature *creature)
     leaf->GetEntry(&entry);
     if (entry.creature == creature)
         leaf->creature = 0;
+}
+
+template <KDCreatureNode *KDCreatureNode::*Next>
+static inline void AppendCreatureLeaf(KDCreatureList *list, KDCreatureNode *leaf)
+{
+    if (list->head)
+        list->node->*Next = leaf;
+    else
+        list->head = leaf;
+    list->count++;
+    list->node = leaf;
 }
 
 // From src/World/0x0067B580_KDCreatureList_PartitionAt.cpp
@@ -1042,29 +1058,11 @@ void KDCreatureList::PartitionAt(KDCreatureList *list, int axis, float split, un
         {
             if (current->creature->position.x <= split)
             {
-                if (lo->head != 0)
-                {
-                    lo->node->nextByY = current;
-                }
-                else
-                {
-                    lo->head = current;
-                }
-                lo->count++;
-                lo->node = current;
+                AppendCreatureLeaf<&KDCreatureNode::nextByY>(lo, current);
             }
             else
             {
-                if (hi->head != 0)
-                {
-                    hi->node->nextByY = current;
-                }
-                else
-                {
-                    hi->head = current;
-                }
-                hi->count++;
-                hi->node = current;
+                AppendCreatureLeaf<&KDCreatureNode::nextByY>(hi, current);
             }
             current = current->nextByY;
         }
@@ -1090,29 +1088,11 @@ void KDCreatureList::PartitionAt(KDCreatureList *list, int axis, float split, un
         {
             if (current->creature->position.y <= split)
             {
-                if (lo->head != 0)
-                {
-                    lo->node->nextByX = current;
-                }
-                else
-                {
-                    lo->head = current;
-                }
-                lo->count++;
-                lo->node = current;
+                AppendCreatureLeaf<&KDCreatureNode::nextByX>(lo, current);
             }
             else
             {
-                if (hi->head != 0)
-                {
-                    hi->node->nextByX = current;
-                }
-                else
-                {
-                    hi->head = current;
-                }
-                hi->count++;
-                hi->node = current;
+                AppendCreatureLeaf<&KDCreatureNode::nextByX>(hi, current);
             }
             current = current->nextByX;
         }
@@ -1134,6 +1114,18 @@ void KDCreatureList::PartitionAt(KDCreatureList *list, int axis, float split, un
     }
 }
 
+template <float Math::Vector4f::*Coordinate, KDCreatureNode *KDCreatureNode::*Next>
+static inline KDCreatureNode *SplitCreatureListAt(KDCreatureList *left, KDCreatureNode *n, float mid)
+{
+    while (n != 0 && n->creature->position.*Coordinate < mid)
+    {
+        left->count++;
+        left->node = n;
+        n = n->*Next;
+    }
+    return n;
+}
+
 // From src/World/0x0067B6F0_KDCreatureList_SplitAtMiddle.cpp
 // FUNCTION: 0x0067B6F0
 void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int axis, KDCreatureList *left, KDCreatureList *right)
@@ -1153,14 +1145,7 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int axis, KDCreatureLis
             right->head = tail;
             right->count = 1;
             left->count = 1;
-            KDCreatureNode *n = head->nextByX;
-            while (n != 0 && n->creature->position.x < mid)
-            {
-                left->count++;
-                left->node = n;
-                n = n->nextByX;
-            }
-            right->head = n;
+            right->head = SplitCreatureListAt<&Math::Vector4f::x, &KDCreatureNode::nextByX>(left, head->nextByX, mid);
             right->count = list->count - left->count;
             left->node->nextByX = 0;
         }
@@ -1173,14 +1158,7 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int axis, KDCreatureLis
             right->head = tail;
             right->count = 1;
             left->count = 1;
-            KDCreatureNode *n = head->nextByY;
-            while (n != 0 && n->creature->position.y < mid)
-            {
-                left->count++;
-                left->node = n;
-                n = n->nextByY;
-            }
-            right->head = n;
+            right->head = SplitCreatureListAt<&Math::Vector4f::y, &KDCreatureNode::nextByY>(left, head->nextByY, mid);
             right->count = list->count - left->count;
             left->node->nextByY = 0;
         }
@@ -2256,6 +2234,12 @@ KDCreatureBranch::KDCreatureBranch() throw()
 
 // FUNCTION: 0x0067E3F0 KDCreatureBranch::`scalar deleting destructor'
 
+static inline CCCreature *ReadCreatureEntry(IKDNode *node, CreatureTreeEntry &entry)
+{
+    static_cast<KDCreatureNode *>(node)->GetEntry(&entry);
+    return entry.creature;
+}
+
 // From src/AI/0x0067E420_KDCreatureBranch_GetNodeMasks.cpp
 // FUNCTION: 0x0067E420
 RoomMask *KDCreatureBranch::GetNodeMasks(RoomMask *out, IKDNode *node)
@@ -2266,8 +2250,7 @@ RoomMask *KDCreatureBranch::GetNodeMasks(RoomMask *out, IKDNode *node)
         return out;
     }
     CreatureTreeEntry entryBuf;
-    static_cast<KDCreatureNode *>(node)->GetEntry(&entryBuf);
-    CCObject *entry = entryBuf.creature;
+    CCObject *entry = ReadCreatureEntry(node, entryBuf);
     RoomMask tmp;
     memset(&tmp, 0, sizeof(tmp));
     // 0x0067E481 clears the room identity bits again after zeroing the full mask.
@@ -3983,8 +3966,7 @@ int CCArea::SpatialQueryNode(IKDNode *node, ECBase::ECDynArray<CreatureTreeEntry
     };
     if (node->vf04() == 0)
     {
-        static_cast<KDCreatureNode *>(node)->GetEntry(&entry);
-        CCCreature *creature = entry.creature;
+        CCCreature *creature = ReadCreatureEntry(node, entry);
         if (creature != 0)
         {
             CRoom *room = creature->room;
