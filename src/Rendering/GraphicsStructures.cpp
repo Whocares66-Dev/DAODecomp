@@ -13,12 +13,6 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "Math/MathPi.h"
-#include "Physics/MemoryStream.h"
-#include "Physics/MeshShapePrototype.h"
-#include "Physics/PhysicsManager.h"
-#include "Physics/RigidBodyPrototype.h"
-#include "Physics/ShapePrototype.h"
-#include "Quaternion.h"
 #include "Renderer/VertexStreamList.h"
 #include <dao_x87.h>
 #include <limits.h>
@@ -993,6 +987,13 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *font, 
 }
 
 } // namespace GraphicsStructures
+
+#include "Physics/MemoryStream.h"
+#include "Physics/MeshShapePrototype.h"
+#include "Physics/PhysicsManager.h"
+#include "Physics/RigidBodyPrototype.h"
+#include "Physics/ShapePrototype.h"
+#include "Quaternion.h"
 
 // Round each scaled coordinate to float before passing it to the physics
 // prototype.
