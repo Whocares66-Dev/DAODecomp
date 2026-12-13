@@ -147,19 +147,6 @@ static inline unsigned char GetFlagByte(const Math::CollisionOutputParameter *hi
     return mask >> 24;
 }
 
-static inline const unsigned int &CrustAt(ECBase::ECDynArray<unsigned int> &values, unsigned int i)
-{
-    if (i < values.InlineSize())
-        return values.CheckedAt(i);
-    // DetachCrust takes signed IDs. The fallback here is the signed array's slot at 0x00C2A8D4.
-    return reinterpret_cast<const unsigned int &>(ECBase::ECDynArray<int>::s_default);
-}
-
-static inline int GetActorIdOf(const EC::Cutscene::Actor *a)
-{
-    return a->actorId;
-}
-
 static inline unsigned PartyLeaderId()
 {
     CCParty *party = g_clientExoApp->GetParty();
@@ -6395,11 +6382,21 @@ EC::Cutscene::Actor::~Actor()
     ECBase::ECDynArray<unsigned int> crust(crustActorIds);
     for (unsigned int i = 0; i < crust.size(); ++i)
     {
-        DetachCrust(GetActorIdOf(this), CrustAt(crust, i));
+        // Crust IDs are stored unsigned, but the fallback at 0x00C2A8D4 belongs to ECDynArray<int>.
+        // Copy the selected word into the signed ID expected by DetachCrust.
+        const void *source;
+        if (i < crust.InlineSize())
+            source = &crust.CheckedAt(i);
+        else
+            source = &ECBase::ECDynArray<int>::s_default;
+        const int hostId = actorId;
+        int crustId;
+        memcpy(&crustId, source, sizeof crustId);
+        DetachCrust(hostId, crustId);
     }
     if (crustApplied != 0 && crustTarget != -1)
     {
-        DetachCrust(crustTarget, GetActorIdOf(this));
+        DetachCrust(crustTarget, actorId);
     }
     if (usesPose != false)
     {
