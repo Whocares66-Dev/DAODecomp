@@ -194,6 +194,20 @@ template <class T> T *FloatyPool<T>::AcquireAndConstruct()
 
 } // namespace GUI
 
+namespace
+{
+enum FloatyKind
+{
+    FloatyUnassigned = 0,
+    FloatyStats = 1,
+    FloatyMessage = 2,
+    FloatyIcon = 3,
+    FloatyActionBar = 4,
+    FloatyOffscreenIndicator = 5,
+    FloatyDebugWorldSpaceText = 6
+};
+} // namespace
+
 static inline float FloatyX(const Floaty *f)
 {
     return f->stagePositionAndDistance.x;
@@ -228,25 +242,6 @@ float __stdcall Math::InverseLerp(float value, float from, float to)
     return (value - from) / (to - from);
 }
 
-static inline void ClampFraction(float &d)
-{
-    if (d > 0.0f)
-    {
-        if (d < 1.0f)
-        {
-            _ReadWriteBarrier();
-        }
-        else
-        {
-            d = 1.0f;
-        }
-    }
-    else
-    {
-        d = 0.0f;
-    }
-}
-
 // From src/GUI/0x0063BFA0_GUI_GUIFloatyLayer_CalcDistanceScale.cpp
 // FUNCTION: 0x0063BFA0
 float FloatyLayer::CalcDistanceScale(float distance)
@@ -257,7 +252,7 @@ float FloatyLayer::CalcDistanceScale(float distance)
     static float s_scaleFar = 0.6666667f; // 0x00C00B20
     static float s_depthFar = 30.0f;      // 0x00C00B24
     float d = Math::InverseLerp(distance, s_depthNear, s_depthFar);
-    ClampFraction(d);
+    d = min(max(d, 0.0f), 1.0f);
     return Math::Lerp(d, s_scaleNear, s_scaleFar);
 }
 
@@ -272,7 +267,7 @@ float FloatyLayer::CalcNearScale(float distance)
     static float s_valueFar = 1.0f;  // 0x00C00B30
     static float s_depthFar = 7.0f;  // 0x00C00B34
     float d = Math::InverseLerp(distance, s_depthNear, s_depthFar);
-    ClampFraction(d);
+    d = min(max(d, 0.0f), 1.0f);
     return Math::Lerp(d, s_valueNear, s_valueFar);
 }
 
@@ -287,11 +282,11 @@ void FloatyLayer::WorldToStage(const Math::Vector4f &worldPos, float *x, float *
             Math::Vector4f position(worldPos.x, worldPos.y, worldPos.z, 1.0f);
             camera->ProjectToScreen(position, x, y, onScreen);
         }
-        if (stageWidth > 0 && stageHeight > 0)
+        if (stageSize.Width > 0 && stageSize.Height > 0)
         {
             __declspec(align(16)) GUI::ScreenRect rect = GUI::GUIManager::Get()->GetScreenRect();
-            *x = (*x / (float)rect.right) * (float)stageWidth;
-            *y = (*y / (float)rect.bottom) * (float)stageHeight;
+            *x = (*x / (float)rect.right) * (float)stageSize.Width;
+            *y = (*y / (float)rect.bottom) * (float)stageSize.Height;
         }
     }
 }
@@ -329,7 +324,7 @@ bool FloatyLayer::HasDescriptionFloaty(CCObject *owner)
     for (floaties.Begin(i); i.valid; floaties.Next(i))
     {
         Floaty *f = floaties.Value(i);
-        if (f->targetObject == owner && f->IsKind(2) && f->HasStyle(4))
+        if (f->targetObject == owner && f->IsKind(FloatyMessage) && f->HasStyle(4))
             return true;
     }
     return false;
@@ -376,26 +371,26 @@ void FloatyLayer::ReleaseFloaty(Floaty **slot)
         (*slot)->Init(false, 0, 0);
         Floaty *g = *slot;
         int kind = g->poolKind;
-        g->poolKind = 0;
+        g->poolKind = FloatyUnassigned;
         (*slot)->pendingRemoval = 1;
         switch (kind)
         {
-        case 1:
+        case FloatyStats:
             s_statsFloatyPool.Release(slot);
             return;
-        case 2:
+        case FloatyMessage:
             s_messageFloatyPool.Release(slot);
             return;
-        case 3:
+        case FloatyIcon:
             s_iconFloatyPool.Release(slot);
             return;
-        case 4:
+        case FloatyActionBar:
             s_actionBarFloatyPool.Release(slot);
             return;
-        case 5:
+        case FloatyOffscreenIndicator:
             s_offscreenIndicatorFloatyPool.Release(slot);
             return;
-        case 6:
+        case FloatyDebugWorldSpaceText:
             s_debugWorldSpaceTextFloatyPool.Release(slot);
             return;
         }
@@ -468,15 +463,8 @@ void FloatyLayer::RemoveFloatiesOfOwner(CCObject *owner)
 
 // From src/GUI/0x0063E400_GUI_GUIFloatyLayer_GUIFloatyLayer.cpp
 
-static inline int InitializeVisibility(unsigned char &enabled, unsigned char &hidden)
-{
-    enabled = 1;
-    static_cast<unsigned char volatile &>(hidden) = 0;
-    return 0;
-}
-
 // FUNCTION: 0x0063E400
-FloatyLayer::FloatyLayer() : stageWidth(InitializeVisibility(enabled, hideAllFloaties)), stageHeight(0)
+FloatyLayer::FloatyLayer() : enabled(1), hideAllFloaties(0), stageSize(0, 0)
 {
 }
 
@@ -486,22 +474,22 @@ Floaty *FloatyLayer::CreateFloaty(int kind)
     Floaty *floaty;
     switch (kind)
     {
-    case 1:
+    case FloatyStats:
         floaty = s_statsFloatyPool.AcquireAndConstruct();
         break;
-    case 2:
+    case FloatyMessage:
         floaty = s_messageFloatyPool.AcquireAndConstruct();
         break;
-    case 3:
+    case FloatyIcon:
         floaty = s_iconFloatyPool.AcquireAndConstruct();
         break;
-    case 4:
+    case FloatyActionBar:
         floaty = s_actionBarFloatyPool.AcquireAndConstruct();
         break;
-    case 5:
+    case FloatyOffscreenIndicator:
         floaty = s_offscreenIndicatorFloatyPool.AcquireAndConstruct();
         break;
-    case 6:
+    case FloatyDebugWorldSpaceText:
         floaty = s_debugWorldSpaceTextFloatyPool.AcquireAndConstruct();
         break;
     default:
@@ -561,7 +549,7 @@ void FloatyLayer::Update()
         for (floaties.Begin(it); it.valid; floaties.Next(it))
         {
             Floaty *f = floaties.Value(it);
-            if (f->IsKind(2))
+            if (f->IsKind(FloatyMessage))
             {
                 CGameObject *obj = f->targetObject;
                 MessageCount(messageCounts, obj)++;
@@ -576,13 +564,13 @@ void FloatyLayer::Update()
 
             if (!g_floatyBatchCreateIDs.VectorContains(id))
             {
-                if (f->poolKind != 0 && f->floatyId > 0 && !f->pendingRemoval)
+                if (f->poolKind != FloatyUnassigned && f->floatyId > 0 && !f->pendingRemoval)
                 {
                     f->Update(g_clientExoApp->worldTimer->GetDeltaSeconds());
                 }
                 if (f->pendingRemoval)
                 {
-                    if (f->IsKind(2))
+                    if (f->IsKind(FloatyMessage))
                     {
                         CGameObject *obj = f->targetObject;
                         MessageCount(messageCounts, obj)--;
@@ -592,7 +580,7 @@ void FloatyLayer::Update()
                 else
                 {
                     long offset = 0;
-                    if (f->IsKind(2))
+                    if (f->IsKind(FloatyMessage))
                     {
                         CGameObject *obj = f->targetObject;
                         offset = MessageCount(messageCounts, obj);
@@ -611,7 +599,7 @@ void FloatyLayer::Update()
                         batchUpdateOffsets.push_back(offset);
                     }
                     f->lastStackOffset = offset;
-                    if (f->IsKind(2))
+                    if (f->IsKind(FloatyMessage))
                     {
                         CGameObject *obj = f->targetObject;
                         MessageCount(messageCounts, obj)--;
@@ -785,11 +773,11 @@ int FloatyLayer::AddMessageFloaty(CCObject *object, const ECBase::ECString *text
     {
         return -1;
     }
-    if (CountFloatiesOfKind(object, 2) >= 6)
+    if (CountFloatiesOfKind(object, FloatyMessage) >= 6)
     {
         return -1;
     }
-    unsigned int id = AddFloaty(object, 2);
+    unsigned int id = AddFloaty(object, FloatyMessage);
     unsigned int key = id;
     Floaty *f = floaties.FindValue(key);
     if (f != 0)
@@ -810,7 +798,7 @@ void FloatyLayer::SignalDamage(CCCreature *owner)
     unsigned int id;
     for (floaties.Begin(i); i.valid; floaties.Next(i))
     {
-        if (floaties.Value(i)->targetObject == owner && floaties.Value(i)->IsKind(5))
+        if (floaties.Value(i)->targetObject == owner && floaties.Value(i)->IsKind(FloatyOffscreenIndicator))
         {
             id = floaties.Key(i);
             if (id != 0)
@@ -818,7 +806,7 @@ void FloatyLayer::SignalDamage(CCCreature *owner)
             break;
         }
     }
-    id = AddFloaty(owner, 5);
+    id = AddFloaty(owner, FloatyOffscreenIndicator);
 found:
     Map<unsigned int, Floaty *>::Tree::iterator entry;
     entry = floaties.entries.find(id);
@@ -833,7 +821,7 @@ void FloatyLayer::ShowFloatyIcon(CCObject *owner, const ECBase::ECString *icon)
     Map<unsigned int, Floaty *>::Iterator i;
     for (floaties.Begin(i); i.valid; floaties.Next(i))
     {
-        if (floaties.Value(i)->targetObject == owner && floaties.Value(i)->IsKind(3))
+        if (floaties.Value(i)->targetObject == owner && floaties.Value(i)->IsKind(FloatyIcon))
         {
             unsigned int id = floaties.Key(i);
             if (id > 0)
@@ -843,7 +831,7 @@ void FloatyLayer::ShowFloatyIcon(CCObject *owner, const ECBase::ECString *icon)
     }
     if (!icon->empty())
     {
-        unsigned int id = AddFloaty(owner, 3);
+        unsigned int id = AddFloaty(owner, FloatyIcon);
         i.it = floaties.entries.find(id);
         Floaty *const &floaty = i.it != floaties.entries.end() ? i.it->second : floaties.defaultValue;
         if (floaty != 0)

@@ -30238,10 +30238,8 @@ FloatyLayer	0x0	20	Map<unsigned int, Floaty *>	floaties	1	1	src/GUI/FloatyLayer.
 FloatyLayer	0x14	1	unsigned char	enabled	1	1	src/GUI/FloatyLayer.cpp	own
 FloatyLayer	0x15	1	unsigned char	hideAllFloaties	1	1	src/GUI/FloatyLayer.cpp	own
 FloatyLayer	0x15	1	unsigned char	hideAllFloaties	1	1	src/GameModes/GameModeExplore.cpp	used
-FloatyLayer	0x18	4	int	stageWidth	1	1	src/GUI/FloatyLayer.cpp	own
-FloatyLayer	0x18	4	int	stageWidth	1	1	src/GUI/DragonAgeGUISystem.cpp	used
-FloatyLayer	0x1C	4	int	stageHeight	1	1	src/GUI/FloatyLayer.cpp	own
-FloatyLayer	0x1C	4	int	stageHeight	1	1	src/GUI/DragonAgeGUISystem.cpp	used
+FloatyLayer	0x18	8	GSize<int>	stageSize	1	1	src/GUI/FloatyLayer.cpp	own
+FloatyLayer	0x18	8	GSize<int>	stageSize	1	1	src/GUI/DragonAgeGUISystem.cpp	used
 FloatyLayer	0x20	16	ECBase::ECDynArray<unsigned int>	batchUpdateIds	1	1	src/GUI/FloatyLayer.cpp	own
 FloatyLayer	0x30	16	ECBase::ECDynArray<float>	batchUpdatePositionsScalesAlphas	1	1	src/GUI/FloatyLayer.cpp	own
 FloatyLayer	0x40	16	ECBase::ECDynArray<long>	batchUpdateOffsets	1	1	src/GUI/FloatyLayer.cpp	own

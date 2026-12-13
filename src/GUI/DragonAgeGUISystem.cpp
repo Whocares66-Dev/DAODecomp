@@ -780,8 +780,8 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const UpdateFloatyLayerStageSizeMess
     {
         int h = message.height;
         int w = message.width;
-        layer->stageWidth = w;
-        layer->stageHeight = h;
+        layer->stageSize.Width = w;
+        layer->stageSize.Height = h;
     }
     return true;
 }
