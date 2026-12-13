@@ -467,6 +467,11 @@ static inline void UndoAlphaChannel(UByte *pixel, UByte alpha)
     pixel[2] = UByte((inv * ((pixel[2] <= alpha) ? pixel[2] : alpha)) >> 8);
 }
 
+static inline UByte ClampChannel(UInt value)
+{
+    return UByte(value <= 255 ? value : 255);
+}
+
 // FUNCTION: 0x00911C10
 void GFx_UndoAlphaPremultiply(GImage *pimage)
 {
@@ -516,7 +521,7 @@ void GFx_UndoAlphaPremultiply(GImage *pimage)
                 const UByte *bm = c + stride;
                 const UByte *br = c + stride + 4;
 
-                const UInt alphaSum = UInt(tl[3]) + tm[3] + tr[3] + ml[3] + c[3] + mr[3] + bl[3] + bm[3] + br[3];
+                const UInt alphaSum = tl[3] + tm[3] + tr[3] + ml[3] + c[3] + mr[3] + bl[3] + bm[3] + br[3];
                 if (alphaSum)
                 {
                     const UInt r =
@@ -525,9 +530,9 @@ void GFx_UndoAlphaPremultiply(GImage *pimage)
                         ((tl[1] + tm[1] + tr[1] + ml[1] + c[1] + mr[1] + bl[1] + bm[1] + br[1]) << 8) / alphaSum;
                     const UInt b =
                         ((tl[2] + tm[2] + tr[2] + ml[2] + c[2] + mr[2] + bl[2] + bm[2] + br[2]) << 8) / alphaSum;
-                    out[0] = UByte((r <= 255) ? r : 255);
-                    out[1] = UByte((g <= 255) ? g : 255);
-                    out[2] = UByte((b <= 255) ? b : 255);
+                    out[0] = ClampChannel(r);
+                    out[1] = ClampChannel(g);
+                    out[2] = ClampChannel(b);
                 }
             }
             else
