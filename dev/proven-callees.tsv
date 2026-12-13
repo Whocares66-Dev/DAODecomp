@@ -1744,7 +1744,6 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00580040	GraphicsStructures::MeshXMLBuilder::`scalar deleting destructor'	Rendering	??_GMeshXMLBuilder@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	2	
 0x00580060	std::vector<?>::insert	ThirdParty:STL	?insert@?$vector@EV?$allocator@E@std@@@std@@QAE?AV?$_Vector_iterator@EV?$allocator@E@std@@@2@V32@ABE@Z	member	__thiscall	1	
 0x005801D0	std::vector<unsigned char>::push_back	ThirdParty:STL	?push_back@?$vector@E@std@@QAEXABE@Z	member	__thiscall	1	
-0x00580410	GraphicsStructures::ParseVertexD3DColor	Rendering	?ParseVertexD3DColor@GraphicsStructures@@YAHPAEPB_W@Z	free	__cdecl	1	
 0x00580B30	GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData	Rendering	?WriteVertexAndIndexData@MeshXMLBuilder@GraphicsStructures@@QAEXHHHH_N@Z	member	__thiscall	1	
 0x005812B0	GraphicsStructures::MeshBuilderXML2::StartElement	Rendering	?StartElement@MeshBuilderXML2@GraphicsStructures@@UAEXPAX0@Z	virtual	__thiscall	2	
 0x00581BE0	GraphicsStructures::MeshChunkXMLBuilder::Finish	Rendering	?Finish@MeshChunkXMLBuilder@GraphicsStructures@@UAEXXZ	virtual	__thiscall	3	

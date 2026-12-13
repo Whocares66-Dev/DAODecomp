@@ -18,8 +18,8 @@ class ECString;
 
 namespace GraphicsStructures
 {
-int __cdecl ParseVertexElement(const wchar_t *text, int declType, void *out);
-int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out);
+int __cdecl ParseVertexElement(const wchar_t *text, int declType, char *out);
+int __cdecl ParseIndexList(const wchar_t *text, int indexType, char *out);
 
 class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLParser3000::XMLNodeBuilder
 {

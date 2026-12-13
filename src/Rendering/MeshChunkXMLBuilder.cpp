@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <d3d9.h>
 #include <math.h>
+#include <new>
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
@@ -90,10 +91,9 @@ namespace GraphicsStructures
 {
 
 // FUNCTION: 0x0057F4C0
-int __cdecl ParseFloatList(const wchar_t *text, void *out, int stride)
+int __cdecl ParseFloatList(const wchar_t *text, char *out, int stride)
 {
-    char *const first = static_cast<char *>(out);
-    char *cur = first;
+    char *cur = out;
     int count;
     wchar_t buf[128];
     const wchar_t *walk = text;
@@ -121,8 +121,7 @@ int __cdecl ParseFloatList(const wchar_t *text, void *out, int stride)
                 n = 127;
             memcpy(buf, src, n * sizeof(wchar_t));
             buf[n] = 0;
-            double d = _wtof(buf);
-            float value = static_cast<float>(d);
+            const float value = static_cast<float>(_wtof(buf));
             memcpy(cur, &value, sizeof(value));
             ++count;
             cur += sizeof(value);
@@ -136,7 +135,7 @@ int __cdecl ParseFloatList(const wchar_t *text, void *out, int stride)
         wprintf(L"Incorrect num of floats in input buffer!");
         cur -= rem * sizeof(float);
     }
-    return cur - first;
+    return cur - out;
 }
 
 } // namespace GraphicsStructures
@@ -483,72 +482,73 @@ unsigned int Gff4::FlatFile::AppendByteArray(unsigned int count, const void *src
 
 namespace GraphicsStructures
 {
+// The stream owns a byte buffer. Copy each component without assuming alignment.
+template <class T> static inline void WriteComponent(char *data, unsigned int index, T value)
+{
+    memcpy(data + index * sizeof(T), &value, sizeof(value));
+}
+
 // FUNCTION: 0x005802C0
-int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out)
+int __cdecl ParseIndexList(const wchar_t *text, int indexType, char *out)
 {
     WideStringStream ss;
-    ss.stream.clear();
-    ss.stream << text;
-    unsigned short *const indices16 = static_cast<unsigned short *>(out);
-    unsigned int *const indices32 = static_cast<unsigned int *>(out);
+    ss << text;
     int n = 0;
 
     for (;;)
     {
-        bool atEnd = ss.AtEnd();
-        while (atEnd == 0)
+        while (!ss.AtEnd())
         {
-            int d = iswdigit(ss.Peek());
-            if (d != 0)
+            if (iswdigit(ss.Peek()))
                 break;
             wchar_t ch;
             ss.stream.get(ch);
-            atEnd = ss.AtEnd();
         }
-        atEnd = ss.AtEnd();
-        if (atEnd == 1)
+        if (ss.AtEnd() == true)
         {
-            n = n * ((indexType != 0) ? 4 : 2);
-            return n;
+            return n * (indexType ? 4 : 2);
         }
         if (indexType == 0)
         {
             unsigned short value;
             ss.stream >> value;
-            indices16[n] = value;
+            WriteComponent(out, n, value);
         }
         else if (indexType == 1)
         {
             unsigned int value;
             ss.stream >> value;
-            indices32[n] = value;
+            WriteComponent(out, n, value);
         }
         ++n;
     }
 }
 
-// FUNCTION: 0x00580410
-int __cdecl ParseVertexD3DColor(const wchar_t *text, void *out)
+static inline bool AtDecimal(WideStringStream &ss)
 {
-    D3DCOLOR *const colors = static_cast<D3DCOLOR *>(out);
+    return iswdigit(ss.Peek()) || ss.Peek() == L'.';
+}
+
+// FUNCTION: 0x00580410
+int __cdecl ParseVertexD3DColor(const wchar_t *text, char *out)
+{
     WideStringStream ss;
-    ss.stream.clear();
-    ss.stream << text;
+    ss << text;
     int count = 0;
     for (;;)
     {
         float a, r, g, b;
         wchar_t ch;
-        if (ss.AtEnd() == 0)
+        if (!ss.AtEnd())
         {
             do
             {
-                if (iswdigit(ss.Peek()) != 0 || ss.Peek() == L'.')
+                if (AtDecimal(ss))
                     break;
                 ss.stream.get(ch);
-            } while (ss.AtEnd() == 0);
+            } while (!ss.AtEnd());
         }
-        if (ss.AtEnd() == 1)
+        if (ss.AtEnd() == true)
         {
             return count * 4;
         }
@@ -560,32 +560,30 @@ int __cdecl ParseVertexD3DColor(const wchar_t *text, void *out)
         unsigned int ir = DAO_FloatToInt(r);
         unsigned int ig = DAO_FloatToInt(g);
         unsigned int ib = DAO_FloatToInt(b);
-        colors[count] = D3DCOLOR_ARGB(ia, ir, ig, ib);
+        WriteComponent(out, count, D3DCOLOR_ARGB(ia, ir, ig, ib));
         count++;
     }
 }
 
 // FUNCTION: 0x005805A0
-int __cdecl ParseVertexUDec3(const wchar_t *text, void *out)
+int __cdecl ParseVertexUDec3(const wchar_t *text, char *out)
 {
-    int *const packed = static_cast<int *>(out);
     WideStringStream ss;
-    ss.stream.clear();
-    ss.stream << text;
+    ss << text;
     int count = 0;
     for (;;)
     {
-        if (ss.AtEnd() == 0)
+        if (!ss.AtEnd())
         {
             do
             {
-                if (iswdigit(ss.Peek()) != 0 || ss.Peek() == L'.')
+                if (AtDecimal(ss))
                     break;
                 wchar_t ch;
                 ss.stream.get(ch);
-            } while (ss.AtEnd() == 0);
+            } while (!ss.AtEnd());
         }
-        if (ss.AtEnd() == 1)
+        if (ss.AtEnd() == true)
         {
             return count * 4;
         }
@@ -593,31 +591,30 @@ int __cdecl ParseVertexUDec3(const wchar_t *text, void *out)
         ss.stream >> p;
         ss.stream >> q;
         ss.stream >> r;
-        packed[count] = ((((r & 0x3ff) << 10) | (q & 0x3ff)) << 10) | (p & 0x3ff);
+        const int packed = ((((r & 0x3ff) << 10) | (q & 0x3ff)) << 10) | (p & 0x3ff);
+        WriteComponent(out, count, packed);
         count++;
     }
 }
 
 // FUNCTION: 0x00580720
-int __cdecl ParseVertexFloat16(const wchar_t *text, void *out, int count)
+int __cdecl ParseVertexFloat16(const wchar_t *text, char *out, int count)
 {
-    unsigned short *const halves = static_cast<unsigned short *>(out);
     WideStringStream ss;
-    ss.stream.clear();
-    ss.stream << text;
+    ss << text;
     int n = 0;
     for (;;)
     {
         while (!ss.AtEnd())
         {
-            if (iswdigit(ss.Peek()) || ss.Peek() == L'.' || ss.Peek() == L'-')
+            if (AtDecimal(ss) || ss.Peek() == L'-')
             {
                 break;
             }
             wchar_t ch;
             ss.stream.get(ch);
         }
-        if (ss.AtEnd() == 1)
+        if (ss.AtEnd() == true)
         {
             return n * count * 2;
         }
@@ -625,32 +622,32 @@ int __cdecl ParseVertexFloat16(const wchar_t *text, void *out, int count)
         {
             float value;
             ss.stream >> value;
-            Math::FloatsToHalfFloats(&halves[n * count + i], &value, 1);
+            // Start the half value in place for the converter to write directly into the stream.
+            unsigned short *half = ::new (out + sizeof(unsigned short) * (n * count + i)) unsigned short;
+            Math::FloatsToHalfFloats(half, &value, 1);
         }
         ++n;
     }
 }
 
 // FUNCTION: 0x00580890
-int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
+int __cdecl ParseVertexInt16(const wchar_t *text, char *out, int count)
 {
-    short *const components = static_cast<short *>(out);
     WideStringStream ss;
-    ss.stream.clear();
-    ss.stream << text;
+    ss << text;
     int n = 0;
     for (;;)
     {
         while (!ss.AtEnd())
         {
-            if (iswdigit(ss.Peek()) || ss.Peek() == L'.' || ss.Peek() == L'-')
+            if (AtDecimal(ss) || ss.Peek() == L'-')
             {
                 break;
             }
             wchar_t ch;
             ss.stream.get(ch);
         }
-        if (ss.AtEnd() == 1)
+        if (ss.AtEnd() == true)
         {
             return n * count * 2;
         }
@@ -658,37 +655,36 @@ int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
         {
             short value;
             ss.stream >> value;
-            components[n * count + i] = value;
+            WriteComponent(out, n * count + i, value);
         }
         ++n;
     }
 }
 
 // FUNCTION: 0x005809F0
-int __cdecl ParseVertexByte4(const wchar_t *text, void *out)
+int __cdecl ParseVertexByte4(const wchar_t *text, char *out)
 {
-    unsigned char *const bytes = static_cast<unsigned char *>(out);
     WideStringStream ss;
-    ss.stream.clear();
-    ss.stream << text;
+    ss << text;
     int count = 0;
     for (;;)
     {
-        while (ss.AtEnd() == 0)
+        while (!ss.AtEnd())
         {
-            if (iswdigit(ss.Peek()) || ss.Peek() == L'.')
+            if (AtDecimal(ss))
                 break;
             wchar_t ch;
             ss.stream.get(ch);
         }
-        if (ss.AtEnd() == 1)
+        if (ss.AtEnd() == true)
             return count * 4;
         int i = 0;
         do
         {
             unsigned short v;
             ss.stream >> v;
-            bytes[count * 4 + i] = static_cast<unsigned char>(v);
+            const unsigned char channel = v & 0xff;
+            WriteComponent(out, count * 4 + i, channel);
             i++;
         } while (i < 4);
         count++;
@@ -785,7 +781,7 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(const wchar_t *name)
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00580FB0
-int __cdecl ParseVertexElement(const wchar_t *text, int declType, void *out)
+int __cdecl ParseVertexElement(const wchar_t *text, int declType, char *out)
 {
     switch (declType)
     {
@@ -945,7 +941,8 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
             MeshChunk *descriptor = chunk->meshChunk;
             const unsigned bytes = vertexCount * descriptor->vertexSize;
             memcpy(vertices + descriptor->vertexByteOffset, chunk->vertexData, bytes);
-            if (static_cast<int>(chunk->meshChunk->indexCount) > 0)
+            const int indexCount = chunk->meshChunk->indexCount;
+            if (indexCount > 0)
             {
                 int size = 2 + 2 * (chunk->indexFormat != 0);
                 memcpy(indices + chunk->meshChunk->startIndex * size, chunk->indexData, chunk->indexCount * size);
