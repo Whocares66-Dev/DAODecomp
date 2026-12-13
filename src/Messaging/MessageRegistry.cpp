@@ -146,15 +146,12 @@ void MessageRegistry::Register(Messages::ClassInfo *receiverClass, Messages::Cla
         receiverClass->id = rowVector.size() - 1;
     }
     AssignClassId(&messageClass->id);
-    RegistrySlots *row = &rowOrDefault(static_cast<unsigned int>(receiverClass->id));
-    if (Row::first(*row) == 0 || !(static_cast<unsigned int>(messageClass->id) < row->size()))
-    {
-        row->resize(static_cast<unsigned int>(messageClass->id) + 1);
-    }
-    if (Row::slotOrDefault(*row, static_cast<unsigned int>(messageClass->id)) == 0)
-    {
-        Row::slotOrDefault(*row, static_cast<unsigned int>(messageClass->id)) = handler;
-    }
+    RegistrySlots &row = rowOrDefault(receiverClass->id);
+    if (Row::first(row) == 0 || static_cast<unsigned int>(messageClass->id) >= row.size())
+        row.resize(messageClass->id + 1u);
+
+    if (Row::slotOrDefault(row, messageClass->id) == 0)
+        Row::slotOrDefault(row, messageClass->id) = handler;
 }
 
 RegistryHandler *MessageRegistry::s_defaultSlot;
