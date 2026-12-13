@@ -208,7 +208,6 @@ static inline void SetPlaneSum(Math::Plane &plane, Vector4f &normal, const Math:
 // FUNCTION: 0x00A25FF0
 void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planes)
 {
-    Math::Vector4f off;
     Math::Vector4f n(0.0f, 0.0f, 0.0f);
     Math::Matrix4x4f vp;
     Math::Matrix4x4f::Multiply(&vp, &GetProjectionMatrix(), &GetViewMatrix());
@@ -229,20 +228,12 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planes)
     Math::Vector4f pos(0.0f, 0.0f, 0.0f);
     GetPosition(&pos.x);
     const float far = farDistance;
-    SetXYZ(off, fwd.x * far, fwd.y * far, fwd.z * far);
+    const Math::Vector4f offset(fwd.x * far, fwd.y * far, fwd.z * far);
+    pos.v = _mm_add_ps(pos.v, offset.v);
 
-    pos.v = _mm_add_ps(pos.v, off.v);
-
-    // Far plane normal
-    const float normalX = -fwd.x;
-    off.x = normalX;
-    const float normalY = -fwd.y;
-    off.y = normalY;
-    const float normalZ = -fwd.z;
-    off.z = normalZ;
-    SetXYZ(farNormal, normalX, normalY, normalZ);
-    const float d = ((const volatile Math::Vector4f &)off).x * pos.x +
-                    ((const volatile Math::Vector4f &)off).y * pos.y + ((const volatile Math::Vector4f &)off).z * pos.z;
+    const Math::Vector4f normal(-fwd.x, -fwd.y, -fwd.z);
+    SetXYZ(farNormal, -fwd.x, -fwd.y, -fwd.z);
+    const float d = pos.x * normal.x + pos.y * normal.y + pos.z * normal.z;
     planes[5].SetFromNormalDistance(&farNormal.v, -d, true);
 }
 
