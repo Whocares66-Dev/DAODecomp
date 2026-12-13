@@ -103,14 +103,6 @@ inline void CopyRotation(Quaternion &dest, const float *src)
     dest.w = src[3];
 }
 
-inline void CopyRotation(float *dest, const float *src)
-{
-    dest[0] = src[0];
-    dest[1] = src[1];
-    dest[2] = src[2];
-    dest[3] = src[3];
-}
-
 inline void CopyRotation(float *dest, const Quaternion &src)
 {
     dest[0] = src.x;
@@ -795,7 +787,7 @@ void GraphicsStructures::Object::SetPlaceXYZ(const float *xyz)
 // FUNCTION: 0x005435D0
 void GraphicsStructures::Object::SetOrientation(const Quaternion *orientation)
 {
-    CopyRotation(&this->orientation.x, *orientation);
+    this->orientation = *orientation;
     placeChanged = true;
     transformsPending = true;
     Physics::PhysicsObject *po = physicsObject;
@@ -803,10 +795,7 @@ void GraphicsStructures::Object::SetOrientation(const Quaternion *orientation)
     {
         po->SetOrientation(orientation, &lastOrientation);
     }
-    lastOrientation.x = this->orientation.x;
-    lastOrientation.y = this->orientation.y;
-    lastOrientation.z = this->orientation.z;
-    lastOrientation.w = this->orientation.w;
+    lastOrientation = this->orientation;
 }
 
 // From
@@ -1414,7 +1403,10 @@ void GraphicsStructures::ExportValue::BlendTreeRotation(Quaternion *output, ::An
                                                         unsigned int count, ::Animation::TrackCursor *tracks,
                                                         unsigned int base)
 {
-    CopyRotation(*output, &x);
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
     Quaternion accum(0.0f, 0.0f, 0.0f, 1.0f);
     Quaternion sample(0.0f, 0.0f, 0.0f, 1.0f);
     float total = 0.0f;
@@ -1431,7 +1423,10 @@ void GraphicsStructures::ExportValue::BlendTreeRotation(Quaternion *output, ::An
                 }
                 else
                 {
-                    CopyRotation(node->rotation, &x);
+                    node->rotation[0] = x;
+                    node->rotation[1] = y;
+                    node->rotation[2] = z;
+                    node->rotation[3] = w;
                 }
             }
             else
