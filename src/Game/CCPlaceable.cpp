@@ -1265,7 +1265,7 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
         temp.v = _mm_sub_ps(point, center.v);
         Vector3::Normalized(&direction, &temp);
         float extra = 0.0f;
-        if (baseType == 1)
+        if (baseType == ScriptConst::PLACEABLE_TYPE_DOOR)
         {
             if (!HasLosMask())
             {
@@ -1592,10 +1592,8 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
         else
             result |= 1;
     }
-    else
+    else if (blockRef->block)
     {
-        if (!blockRef->block)
-            goto done;
         InventoryFlagsGuard guard(2);
         // GOG 0x0074F139 passes a single zero word. A missing field makes
         // GetStringById read beyond that word when it copies the default.
@@ -1604,7 +1602,6 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
         result = LoadTemplate(&templateRef, true, param5);
         result |= LoadFromStruct(blockRef);
     }
-done:
     if (result)
         FinishLoad(param4);
     return result;
@@ -1683,7 +1680,7 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
     {
         bool found = false;
         MovementPath *movement = attacker->GetCreature()->Movement();
-        bool checkSight = baseType == 1;
+        const bool checkSight = baseType == ScriptConst::PLACEABLE_TYPE_DOOR;
         unsigned int areaId = attacker->areaId;
         if (skipPrimarySpots == 0)
         {
