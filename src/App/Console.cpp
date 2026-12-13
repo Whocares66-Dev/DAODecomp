@@ -350,33 +350,36 @@ bool Console::Console::IsNotTraceCommand(const ECBase::ECString &text)
 // FUNCTION: 0x00841B20
 void Console::Console::NavigateHistory(bool previous)
 {
-    // Both early exits share the epilogue at 0x00841BDC. Without the barriers VC8
-    // merges the guard with the earlier return after assigning the selected line.
-    if (history.InlineSize() == 0 || unkEE == 1 || isOpen == 0)
+    if (history.InlineSize() != 0 && unkEE != 1 && isOpen != 0)
     {
-        _ReadWriteBarrier();
-        return;
-    }
-
-    if (previous == true)
-    {
-        --historyIndex;
-        if (historyIndex < 0)
-            historyIndex = 0;
-    }
-    else
-    {
-        ++historyIndex;
-        int count = history.size();
-        if (historyIndex >= count)
+        bool hasEntry = true;
+        if (previous == true)
         {
-            historyIndex = history.size();
-            inputLine.Assign(L"");
-            _ReadWriteBarrier();
+            --historyIndex;
+            if (historyIndex < 0)
+                historyIndex = 0;
+        }
+        else
+        {
+            ++historyIndex;
+            const int count = history.size();
+            if (historyIndex >= count)
+            {
+                historyIndex = history.size();
+                inputLine.Assign(L"");
+                hasEntry = false;
+            }
+        }
+
+        if (hasEntry)
+        {
+            inputLine = *history.At(historyIndex);
             return;
         }
     }
-    inputLine = *history.At(historyIndex);
+
+    // VC8 shares the guard and end-of-history return at 0x00841BDC.
+    _ReadWriteBarrier();
 }
 
 // From src/App/0x00841BF0_Console_Console_RemoveMessage.cpp
