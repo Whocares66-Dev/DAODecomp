@@ -35,7 +35,7 @@ struct LeafCard
 struct LeafLod
 {
     char pad00[8];
-    unsigned int numLeaves;
+    int numLeaves;
     float leafRockScalar;
     float leafRustleScalar;
     int unk14;

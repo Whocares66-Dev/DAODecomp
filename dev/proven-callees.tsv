@@ -1376,7 +1376,6 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0052B8C0	std::vector<?>::resize	ThirdParty:STL	?resize@?$vector@UGuiMovieEntry@@@std@@QAEXIUGuiMovieEntry@@@Z	member	__thiscall	1	
 0x0052B9E0	std::vector<?>::insert	ThirdParty:STL	?insert@?$vector@UElem20@@V?$allocator@UElem20@@@std@@@std@@QAE?AV?$_Vector_iterator@UElem20@@V?$allocator@UElem20@@@std@@@2@V32@ABUElem20@@@Z	member	__thiscall	1	
 0x0052BA90	std::vector<?>::push_back	ThirdParty:STL	?push_back@?$vector@UGuiMovieEntry@@@std@@QAEXABUGuiMovieEntry@@@Z	member	__thiscall	1	
-0x0052C0A0	GraphicsStructures::SpeedTreeModel::BuildLeafVertexElements	Rendering	?BuildLeafVertexElements@SpeedTreeModel@GraphicsStructures@@QAEXI@Z	member	__thiscall	1	
 0x0052D4E0	Graphics::IWindProxy::`scalar deleting destructor'	Rendering	??_GWindProxy@SpeedTreeWorld@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	2	
 0x0052D6A0	Physics::ISimulatableNode::`scalar deleting destructor'	Physics	??_GISimulatableNode@Physics@@UAEPAXI@Z	virtual	__thiscall	5	??_GCInstancePhysicsNode@@UAEPAXI@Z
 0x00531B80	GraphicsStructures::SpeedTreeModel::LoadTree	Rendering	?LoadTree@SpeedTreeModel@GraphicsStructures@@QAE_NABVECString@ECBase@@PAXMM@Z	member	__thiscall	1	

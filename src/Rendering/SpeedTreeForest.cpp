@@ -295,7 +295,7 @@ void SpeedTreeModel::BuildLeafVertexElements(unsigned int kind)
         {
             const LeafLod &leaves = geometry->sdkGeometry.leafLods[lod];
             lodCounts[lod] = 0;
-            for (int leaf = 0; leaf < static_cast<int>(leaves.numLeaves); ++leaf)
+            for (int leaf = 0; leaf < leaves.numLeaves; ++leaf)
             {
                 const LeafCard *card = &leaves.cards[leaves.cardIndices[leaf]];
                 const LeafMesh *mesh = card->mesh;
@@ -662,7 +662,7 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
             leafLodIndexOffsets[lod] = indexOffset;
             int leafOffset = 0;
             int i = 0;
-            if (0 < static_cast<int>(leaves->numLeaves))
+            if (0 < leaves->numLeaves)
             {
                 do
                 {
@@ -735,7 +735,7 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                         leafOffset = leafOffset + meshBytes;
                     }
                     i = i + 1;
-                } while (i < static_cast<int>(leaves->numLeaves));
+                } while (i < leaves->numLeaves);
             }
             lodOffset = lodOffset + leafOffset;
             lod = lod + 1;
@@ -842,8 +842,7 @@ void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(BillboardVertex *q
 }
 
 // FUNCTION: 0x0052CE80
-inline __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::GetKindLod(int kind, int *level, float *alpha,
-                                                                                   int slot)
+void GraphicsStructures::SpeedTreeInstance::GetKindLod(int kind, int *level, float *alpha, int slot)
 {
     switch (kind)
     {
@@ -963,7 +962,7 @@ void SpeedTreeWorld::WindProxy::UpdateWind()
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x0052D100 FixedArray<Graphics::Batch *>::At
-template __declspec(noinline) Graphics::Batch **FixedArray<Graphics::Batch *>::At(unsigned int index) const;
+template Graphics::Batch **FixedArray<Graphics::Batch *>::At(unsigned int index) const;
 
 // FUNCTION: 0x0052D120 Physics::ISimulatable::~ISimulatable
 
