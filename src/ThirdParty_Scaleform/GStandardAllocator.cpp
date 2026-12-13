@@ -667,15 +667,20 @@ void GAllocList::AddBlock(UByte *newArg, UPInt sizeArg, int blocktypeArg, const 
     info->AddToList(&Allocations);
 }
 
+static inline GAllocator *DebugSystemAllocator()
+{
+    if (!g_pGDebugSysAlloc)
+        g_pGDebugSysAlloc = GMemory::GetAllocator();
+    return g_pGDebugSysAlloc;
+}
+
 // FUNCTION: 0x0041B480
 void GDebugAllocator::Free(char *ptr, int blockType, const char *filename, int line, const char *className)
 {
     if (ptr)
     {
         void *block = GAllocList::Remove(ptr, blockType, filename, line, className);
-        if (!g_pGDebugSysAlloc)
-            g_pGDebugSysAlloc = GMemory::GetAllocator();
-        g_pGDebugSysAlloc->Free(block);
+        DebugSystemAllocator()->Free(block);
     }
 }
 
@@ -685,9 +690,7 @@ void GDebugAllocator::FreeAligned(char *ptr, int blockType, const char *filename
     if (ptr)
     {
         void *block = GAllocList::Remove(ptr, blockType, filename, line, className);
-        if (!g_pGDebugSysAlloc)
-            g_pGDebugSysAlloc = GMemory::GetAllocator();
-        g_pGDebugSysAlloc->FreeAligned(block);
+        DebugSystemAllocator()->FreeAligned(block);
     }
 }
 
@@ -743,9 +746,7 @@ void *GAllocList::Update(AllocInfo *infoArg, void *newMemArg, UPInt sizeArg, int
 // FUNCTION: 0x0041B620
 void *GDebugAllocator::Alloc(UPInt size, int blockType, const char *filename, int line, const char *className)
 {
-    if (!g_pGDebugSysAlloc)
-        g_pGDebugSysAlloc = GMemory::GetAllocator();
-    void *record = g_pGDebugSysAlloc->Alloc(size + GAllocList::Alloc_Overhead);
+    void *record = DebugSystemAllocator()->Alloc(size + GAllocList::Alloc_Overhead);
     if (!record)
         return 0;
     return GAllocList::AddBlockLocked(record, size, blockType, filename, line, className);
@@ -755,11 +756,10 @@ void *GDebugAllocator::Alloc(UPInt size, int blockType, const char *filename, in
 void *GDebugAllocator::Realloc(void *ptr, UPInt size, int blockType, const char *filename, int line,
                                const char *className)
 {
-    if (!g_pGDebugSysAlloc)
-        g_pGDebugSysAlloc = GMemory::GetAllocator();
+    GAllocator *allocator = DebugSystemAllocator();
     if (!ptr)
     {
-        void *result = g_pGDebugSysAlloc->Alloc(size + GAllocList::Alloc_Overhead);
+        void *result = allocator->Alloc(size + GAllocList::Alloc_Overhead);
         return GAllocList::AddBlockLocked(result, size, blockType, filename, line, className);
     }
     if (!size)
@@ -770,7 +770,7 @@ void *GDebugAllocator::Realloc(void *ptr, UPInt size, int blockType, const char 
     }
     void *block = GAllocList::AllocationBase(ptr);
     GAllocList::AllocInfo *old = BlockInfo(block);
-    void *result = g_pGDebugSysAlloc->Realloc(block, size + GAllocList::Alloc_Overhead);
+    void *result = allocator->Realloc(block, size + GAllocList::Alloc_Overhead);
     if (!result)
         return 0;
     return GAllocList::Update(old, result, size, blockType, filename, line, className);
@@ -780,12 +780,10 @@ void *GDebugAllocator::Realloc(void *ptr, UPInt size, int blockType, const char 
 void *GDebugAllocator::AllocAligned(UPInt size, UPInt align, UPInt extra, int blockType, const char *filename, int line,
                                     const char *className)
 {
-    if (g_pGDebugSysAlloc == 0)
-        g_pGDebugSysAlloc = GMemory::GetAllocator();
-    void *record = g_pGDebugSysAlloc->AllocAligned(size + GAllocList::Alloc_TailCanarySize, align,
-                                                   extra + GAllocList::Alloc_HeadSize);
-    if (record == 0)
-        return record;
+    void *record = DebugSystemAllocator()->AllocAligned(size + GAllocList::Alloc_TailCanarySize, align,
+                                                        extra + GAllocList::Alloc_HeadSize);
+    if (!record)
+        return 0;
     return GAllocList::AddBlockLocked(record, size, blockType, filename, line, className);
 }
 
@@ -919,9 +917,7 @@ void GAllocList::RemoveBlock(UByte *oldMemArg, int blocktypeArg)
 // FUNCTION: 0x0041B2D0
 const GAllocatorStats *GDebugAllocator::GetStats() const
 {
-    if (!g_pGDebugSysAlloc)
-        g_pGDebugSysAlloc = GMemory::GetAllocator();
-    return g_pGDebugSysAlloc->GetStats();
+    return DebugSystemAllocator()->GetStats();
 }
 
 void GAllocList::DumpBlocks()
