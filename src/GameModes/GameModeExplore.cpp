@@ -178,27 +178,6 @@ static inline bool IsActionHeld(const int &key)
     return Input::Get()->IsDown(&key);
 }
 
-static inline bool IsCursorOverGUI(IGUISystem *gui)
-{
-    return gui->MouseOverInterface();
-}
-
-static inline bool IsCameraAboveRoofCutoffBool(CameraControllerExplore *cam)
-{
-    return cam->IsCameraAboveRoofCutoff();
-}
-
-static __forceinline bool IsObjectActive(CCObject *obj)
-{
-    SEffectsHolder *effects = obj;
-    return effects->IsActive() != 0;
-}
-
-static inline bool IsObjectPickable(CCObject *obj)
-{
-    return obj->IsPickable();
-}
-
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 
 static inline CCCreature *&SelAt(ECBase::ECDynArray<CCCreature *> &v, unsigned int i)
@@ -208,20 +187,9 @@ static inline CCCreature *&SelAt(ECBase::ECDynArray<CCCreature *> &v, unsigned i
     return ECBase::ECDynArray<CCCreature *>::s_default;
 }
 
-static inline bool IsObjectUsableNow(CCObject *obj)
-{
-    return obj->IsUsableNow();
-}
-
 static __forceinline void DisplayGuiStatus(IGUISystem *gui, ECBase::ECString message, unsigned int colour)
 {
     gui->DisplayStatusMessage(&message, colour);
-}
-
-// The name as the caller's temporary, the slot as this call's.
-static __forceinline void ActivateInputModeLocal(const ECBase::ECString &name)
-{
-    ActivateInputModeSlot(2, name);
 }
 
 static inline bool IsGlowKeyDown()
@@ -274,8 +242,7 @@ static __forceinline unsigned char IsInsideAimedArea(CCObject *object, CursorTar
     switch (target.shape)
     {
     case 1:
-        return static_cast<unsigned char>(
-            Geometry::WithinRadius2D(&object->position, object->PersonalSpace(), &target.center, target.size));
+        return Geometry::WithinRadius2D(&object->position, object->PersonalSpace(), &target.center, target.size);
     case 2: {
         Math::Vector4f direction(-target.direction.x, -target.direction.y, -target.direction.z);
         return Geometry::InCone2D(&object->position, object->PersonalSpace(), &target.center, &direction, target.size,
@@ -743,7 +710,7 @@ void GameModeExplore::UpdateLookAtOffset()
             }
         }
         CameraControllerExplore *cc = g_clientExoApp->gameModeController->cameraController;
-        if (IsCameraAboveRoofCutoffBool(cc))
+        if (cc->IsCameraAboveRoofCutoff())
         {
             pitchOffset = 0.0f;
         }
@@ -1014,7 +981,7 @@ int __cdecl GameModeExplore::IsCreatureTargetCandidate(CCObject *c)
     float dist = World::DistanceToCamera(c);
     if (c->objectType == 6 && c->shownInRoom != 0)
     {
-        if (IsObjectActive(c))
+        if (c->IsActive())
         {
             if (dist <= s_targetRadius.Get())
             {
@@ -1601,7 +1568,7 @@ void GameModeExplore::UpdateHoverObject()
     pl = app->GetPlaceableById(id);
     if (!creature || (app = g_clientExoApp)->guiSystem->MouseOverInterface())
     {
-        if (pl && !g_clientExoApp->guiSystem->MouseOverInterface() && pl->shownInRoom && IsObjectActive(pl) &&
+        if (pl && !g_clientExoApp->guiSystem->MouseOverInterface() && pl->shownInRoom && pl->IsActive() &&
             pl->interactive)
         {
             SetHoverObject(cursorObject);
@@ -1610,8 +1577,7 @@ void GameModeExplore::UpdateHoverObject()
     }
     else
     {
-        if (creature->shownInRoom && IsObjectActive(creature) &&
-            (!creature->IsDead() || creature->HasLootableBodyBag()))
+        if (creature->shownInRoom && creature->IsActive() && (!creature->IsDead() || creature->HasLootableBodyBag()))
         {
             if (creature->IsDead() && creature->HasLootableBodyBag())
             {
@@ -1964,11 +1930,11 @@ void GameModeExplore::Enter()
 // FUNCTION: 0x0070EAA0
 World::RaycastHit *GameModeExplore::PickUnderCursor()
 {
-    if (IsCursorOverGUI(g_clientExoApp->guiSystem))
+    if (g_clientExoApp->guiSystem->MouseOverInterface())
         return 0;
     CameraControllerExplore *camera = g_clientExoApp->gameModeController->cameraController;
     bool above = true;
-    if (camera && !IsCameraAboveRoofCutoffBool(camera))
+    if (camera && !camera->IsCameraAboveRoofCutoff())
         above = false;
     int selected = -1, ground = -1;
     if (!g_clientExoApp->GetControlledCreatureArea())
@@ -2007,7 +1973,7 @@ World::RaycastHit *GameModeExplore::PickUnderCursor()
             if (!object)
                 goto found;
             if ((!cameraRig || !cameraRig->IsFadedObject((unsigned int &)hit->objectId)) && object->shownInRoom &&
-                IsObjectPickable(object))
+                object->IsPickable())
             {
                 CCCreature *creature = object->GetCreature();
                 if (!creature)
@@ -2027,7 +1993,7 @@ World::RaycastHit *GameModeExplore::PickUnderCursor()
                         if (!(hit->collisionFlags & 0x20000))
                         {
                         interactive:
-                            if (!IsObjectUsableNow(object))
+                            if (!object->IsUsableNow())
                             {
                                 lastPickedObject = -1;
                                 return 0;
@@ -2048,7 +2014,7 @@ World::RaycastHit *GameModeExplore::PickUnderCursor()
         World::RaycastHit *hit = &hits[selected];
         lastPickedObject = hit->objectId;
         CCObject *object = g_clientExoApp->GetObjectById(hit->objectId);
-        if (object && !IsObjectUsableNow(object))
+        if (object && !object->IsUsableNow())
         {
             lastPickedObject = -1;
             return 0;
@@ -2093,7 +2059,7 @@ int __cdecl GameModeExplore::IsHostileTargetCandidate(CCObject *object)
     const float dist = World::DistanceToCamera(object);
     if (kind != 0 && object->shownInRoom != 0)
     {
-        if (IsObjectActive(object))
+        if (object->IsActive())
         {
             double d = dist;
             double radius = s_targetRadius.Get();
@@ -2116,7 +2082,7 @@ int __cdecl GameModeExplore::IsUsableObjectCandidate(CCObject *object)
     float dist = World::DistanceToCamera(object);
     if (kind != 0 && object->objectType != 6 && object->shownInRoom != 0)
     {
-        if (IsObjectActive(object))
+        if (object->IsActive())
         {
             if (dist <= s_targetRadius.Get())
             {
@@ -2296,7 +2262,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
         return;
     }
     unsigned obj = cursorObject;
-    if (IsCursorOverGUI(g_clientExoApp->guiSystem) && obj == 0xffffffff)
+    if (g_clientExoApp->guiSystem->MouseOverInterface() && obj == 0xffffffff)
     {
         ClearCursorLookTarget();
         if (g_abilityTargeting.attr.Get())
@@ -2541,13 +2507,13 @@ void GameModeExplore::UpdateInputContext()
     if (camera->lookLatched == 1)
     {
         s_movePressed = false;
-        ActivateInputModeLocal(L"CursorLookMode");
+        ActivateInputModeSlot(2, L"CursorLookMode");
         return;
     }
     if (s_dragSelecting)
     {
         s_movePressed = false;
-        ActivateInputModeLocal(L"DragSelectMode");
+        ActivateInputModeSlot(2, L"DragSelectMode");
         return;
     }
     if (g_abilityTargeting.attr.Get())
@@ -2556,20 +2522,20 @@ void GameModeExplore::UpdateInputContext()
     CCObject *object = app->GetObjectById(id);
     IGUISystem *gui = g_clientExoApp->guiSystem;
     World::RaycastHit *record = cursorHit;
-    if (IsCursorOverGUI(gui) && !object)
+    if (gui->MouseOverInterface() && !object)
     {
         if (g_abilityTargeting.attr.Get())
-            ActivateInputModeLocal(L"TargetingModeOverGUI");
+            ActivateInputModeSlot(2, L"TargetingModeOverGUI");
         else
-            ActivateInputModeLocal(L"CursorOverGUI");
+            ActivateInputModeSlot(2, L"CursorOverGUI");
     }
     else if (g_abilityTargeting.attr.Get())
     {
         if (AimRecordValid(record, g_abilityTargeting.GetAimTargetType()) ||
             ValidTarget(object, g_abilityTargeting.GetAimTargetType()))
-            ActivateInputModeLocal(L"TargetingModeOverValidTarget");
+            ActivateInputModeSlot(2, L"TargetingModeOverValidTarget");
         else
-            ActivateInputModeLocal(L"TargetingModeOverInvalidTarget");
+            ActivateInputModeSlot(2, L"TargetingModeOverInvalidTarget");
     }
     else if (object)
     {
@@ -2578,8 +2544,8 @@ void GameModeExplore::UpdateInputContext()
         case 6:
             if (object == g_clientExoApp->GetControlledCreature())
             {
-                if (!IsCursorOverGUI(g_clientExoApp->guiSystem))
-                    ActivateInputModeLocal(L"CursorOverPartyMember");
+                if (!g_clientExoApp->guiSystem->MouseOverInterface())
+                    ActivateInputModeSlot(2, L"CursorOverPartyMember");
                 else
                     ActivateInputModeSlot(2, L"CursorOverPortrait");
             }
@@ -2587,7 +2553,7 @@ void GameModeExplore::UpdateInputContext()
                 ActivateInputModeSlot(2, L"CursorOverUsableObject");
             else if (g_clientExoApp->GetParty()->IsInParty(object->CGameObject_data.Get()) == 1)
             {
-                if (!IsCursorOverGUI(g_clientExoApp->guiSystem))
+                if (!g_clientExoApp->guiSystem->MouseOverInterface())
                     ActivateInputModeSlot(2, L"CursorOverPartyMember");
                 else
                     ActivateInputModeSlot(2, L"CursorOverPortrait");
