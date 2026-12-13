@@ -82,6 +82,23 @@ static void GImageResizeFilter2x2(UByte *pDst, int dstWidth, int dstHeight, int 
 namespace GResizeImage_Internal
 {
 
+static inline void AddWeightedRgb(int *rgb, const UByte *pixel, int weight)
+{
+    rgb[0] += weight * pixel[0];
+    rgb[1] += weight * pixel[1];
+    rgb[2] += weight * pixel[2];
+}
+
+static inline void StoreBilinearRgb(UByte *out, const int *rgb)
+{
+    const int red = rgb[0] >> GImgSubpixelShift2;
+    const int green = rgb[1] >> GImgSubpixelShift2;
+    const int blue = rgb[2] >> GImgSubpixelShift2;
+    out[0] = static_cast<UByte>(red);
+    out[1] = static_cast<UByte>(green);
+    out[2] = static_cast<UByte>(blue);
+}
+
 // FUNCTION: 0x009E1020
 void BilinearRgbaToRgba(UByte *out, const UByte *topLeft, const UByte *topRight, const UByte *bottomLeft,
                         const UByte *bottomRight, int x, int y)
@@ -90,32 +107,22 @@ void BilinearRgbaToRgba(UByte *out, const UByte *topLeft, const UByte *topRight,
     int rgb[4] = {roundingBias, roundingBias, roundingBias, roundingBias};
 
     int weight = (GImgSubpixelScale - x) * (GImgSubpixelScale - y);
-    rgb[0] += weight * topLeft[0];
-    rgb[1] += weight * topLeft[1];
-    rgb[2] += weight * topLeft[2];
+    AddWeightedRgb(rgb, topLeft, weight);
     rgb[3] += weight * topLeft[3];
 
     weight = x * (GImgSubpixelScale - y);
-    rgb[0] += weight * topRight[0];
-    rgb[1] += weight * topRight[1];
-    rgb[2] += weight * topRight[2];
+    AddWeightedRgb(rgb, topRight, weight);
     rgb[3] += weight * topRight[3];
 
     weight = (GImgSubpixelScale - x) * y;
-    rgb[0] += weight * bottomLeft[0];
-    rgb[1] += weight * bottomLeft[1];
-    rgb[2] += weight * bottomLeft[2];
+    AddWeightedRgb(rgb, bottomLeft, weight);
     rgb[3] += weight * bottomLeft[3];
 
     weight = x * y;
-    rgb[0] += weight * bottomRight[0];
-    rgb[1] += weight * bottomRight[1];
-    rgb[2] += weight * bottomRight[2];
+    AddWeightedRgb(rgb, bottomRight, weight);
     rgb[3] += weight * bottomRight[3];
 
-    out[0] = static_cast<UByte>(rgb[0] >> GImgSubpixelShift2);
-    out[1] = static_cast<UByte>(rgb[1] >> GImgSubpixelShift2);
-    out[2] = static_cast<UByte>(rgb[2] >> GImgSubpixelShift2);
+    StoreBilinearRgb(out, rgb);
     out[3] = static_cast<UByte>(rgb[3] >> GImgSubpixelShift2);
 }
 
@@ -126,58 +133,27 @@ void BilinearRgbToRgb(UByte *out, const UByte *topLeft, const UByte *topRight, c
     const int roundingBias = GImgSubpixelInitial;
     int rgb[3] = {roundingBias, roundingBias, roundingBias};
 
-    int weight = (GImgSubpixelScale - x) * (GImgSubpixelScale - y);
-    rgb[0] += weight * topLeft[0];
-    rgb[1] += weight * topLeft[1];
-    rgb[2] += weight * topLeft[2];
+    AddWeightedRgb(rgb, topLeft, (GImgSubpixelScale - x) * (GImgSubpixelScale - y));
+    AddWeightedRgb(rgb, topRight, x * (GImgSubpixelScale - y));
+    AddWeightedRgb(rgb, bottomLeft, (GImgSubpixelScale - x) * y);
+    AddWeightedRgb(rgb, bottomRight, x * y);
 
-    weight = x * (GImgSubpixelScale - y);
-    rgb[0] += weight * topRight[0];
-    rgb[1] += weight * topRight[1];
-    rgb[2] += weight * topRight[2];
-
-    weight = (GImgSubpixelScale - x) * y;
-    rgb[0] += weight * bottomLeft[0];
-    rgb[1] += weight * bottomLeft[1];
-    rgb[2] += weight * bottomLeft[2];
-
-    weight = x * y;
-    rgb[0] += weight * bottomRight[0];
-    rgb[1] += weight * bottomRight[1];
-    rgb[2] += weight * bottomRight[2];
-
-    rgb[0] >>= GImgSubpixelShift2;
-    rgb[1] >>= GImgSubpixelShift2;
-    rgb[2] >>= GImgSubpixelShift2;
-    out[0] = static_cast<UByte>(rgb[0]);
-    out[1] = static_cast<UByte>(rgb[1]);
-    out[2] = static_cast<UByte>(rgb[2]);
+    StoreBilinearRgb(out, rgb);
 }
 
 // FUNCTION: 0x009E1200
 void BilinearRgbToRgba(UByte *out, const UByte *topLeft, const UByte *topRight, const UByte *bottomLeft,
                        const UByte *bottomRight, int x, int y)
 {
-    int rgb[3] = {GImgSubpixelInitial, GImgSubpixelInitial, GImgSubpixelInitial};
-    int weight = (GImgSubpixelScale - x) * (GImgSubpixelScale - y);
-    rgb[0] += topLeft[0] * weight;
-    rgb[1] += topLeft[1] * weight;
-    rgb[2] += topLeft[2] * weight;
-    weight = x * (GImgSubpixelScale - y);
-    rgb[0] += topRight[0] * weight;
-    rgb[1] += topRight[1] * weight;
-    rgb[2] += topRight[2] * weight;
-    weight = (GImgSubpixelScale - x) * y;
-    rgb[0] += bottomLeft[0] * weight;
-    rgb[1] += bottomLeft[1] * weight;
-    rgb[2] += bottomLeft[2] * weight;
-    weight = x * y;
-    rgb[0] += bottomRight[0] * weight;
-    rgb[1] += bottomRight[1] * weight;
-    rgb[2] += bottomRight[2] * weight;
-    out[0] = static_cast<UByte>(rgb[0] >> GImgSubpixelShift2);
-    out[1] = static_cast<UByte>(rgb[1] >> GImgSubpixelShift2);
-    out[2] = static_cast<UByte>(rgb[2] >> GImgSubpixelShift2);
+    const int roundingBias = GImgSubpixelInitial;
+    int rgb[3] = {roundingBias, roundingBias, roundingBias};
+
+    AddWeightedRgb(rgb, topLeft, (GImgSubpixelScale - x) * (GImgSubpixelScale - y));
+    AddWeightedRgb(rgb, topRight, x * (GImgSubpixelScale - y));
+    AddWeightedRgb(rgb, bottomLeft, (GImgSubpixelScale - x) * y);
+    AddWeightedRgb(rgb, bottomRight, x * y);
+
+    StoreBilinearRgb(out, rgb);
     out[3] = 255;
 }
 
