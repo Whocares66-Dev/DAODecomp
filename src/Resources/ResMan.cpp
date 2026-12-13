@@ -298,7 +298,8 @@ bool ECResMan::ResMan::HasResource(const ECBase::ECString &name)
                 ResourceSource *node = *list->GetFirst(&it);
                 while (it.second && !found)
                 {
-                    if (!node->closed)
+                    const bool closed = node->closed;
+                    if (!closed)
                     {
                         found = node->Find(&lower) != 0;
                     }
@@ -308,7 +309,7 @@ bool ECResMan::ResMan::HasResource(const ECBase::ECString &name)
             Unlock();
         }
     }
-    return *(volatile bool *)&found;
+    return found;
 }
 
 // From src/Resources/0x004C5FA0_ECResMan_ResMan_GetRimLoadState.cpp
