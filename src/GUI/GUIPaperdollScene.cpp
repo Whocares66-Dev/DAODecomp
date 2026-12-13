@@ -1027,7 +1027,6 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         Quaternion conjugate;
         __declspec(align(16)) Quaternion headRotation;
         Math::Vector4f depthDifference;
-        Math::Vector4f headRotated;
 
         // The bounding-box query has finished with this corner when the fit calculation begins.
         __forceinline void SetHalfHeight(double value)
@@ -1049,6 +1048,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
     attr144.Set(preset);
     cameraPitch = s_pitchDegrees;
     view.fov = g_clientExoApp->gameModeController->GetGameMode() == 11 ? s_fovChargen : s_fovOutsideChargen;
+    Math::Vector4f headRotated;
     if (preset)
     {
         if (!paperCreature.Get())
@@ -1070,9 +1070,8 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         work.headDir.y = s_headDistance;
         work.headDir.z = 0;
         {
-            Math::Vector4f *rotated =
-                Quaternion::RotateVector(&work.headRotated, &cameraTargetOrientation, &work.headDir);
-            cameraTargetPosition.v = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), _mm_load_ps(&rotated->x));
+            Math::Vector4f *rotated = Quaternion::RotateVector(&headRotated, &cameraTargetOrientation, &work.headDir);
+            cameraTargetPosition.v = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), rotated->v);
         }
         Vector3 *axis = cameraTargetOrientation.GetXAxis(&work.headAxis);
         {
