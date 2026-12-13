@@ -611,27 +611,25 @@ void GFxEditTextCharacter::Display(GFxDisplayContext &context)
         GFx_RecalculateRectToFit16Bit(m, pDocument->GetViewRect(), &newRect);
         renderer->SetMatrix(m);
 
-        GRenderer::VertexXY16i icoords[4];
-        GRenderer::VertexXY16i tl, br;
-        tl.x = SInt16(newRect.Left);
-        icoords[0].x = tl.x;
-        tl.y = SInt16(newRect.Top);
-        icoords[0].y = tl.y;
-        icoords[1].x = SInt16(newRect.Right);
-        icoords[1].y = tl.y;
-        icoords[2].x = tl.x;
-        br.y = SInt16(newRect.Bottom);
-        icoords[2].y = br.y;
-        icoords[3].x = SInt16(newRect.Right);
-        icoords[3].y = br.y;
-        SInt16 linecoords[] = {tl.x, tl.y, SInt16(newRect.Right), tl.y, SInt16(newRect.Right), br.y, tl.x, br.y,
-                               tl.x, tl.y};
+        GRenderer::VertexXY16i background[4];
+
+        background[0].x = SInt16(newRect.Left);
+        background[0].y = SInt16(newRect.Top);
+        background[1].x = SInt16(newRect.Right);
+        background[1].y = background[0].y;
+        background[2].x = background[0].x;
+        background[2].y = SInt16(newRect.Bottom);
+        background[3].x = SInt16(newRect.Right);
+        background[3].y = background[2].y;
+        const SInt16 border[] = {background[0].x, background[0].y, SInt16(newRect.Right), background[0].y,
+                                 background[3].x, background[2].y, background[0].x,       background[2].y,
+                                 background[0].x, background[0].y};
         renderer->FillStyleColor(BackgroundColor);
-        renderer->SetVertexData(icoords, 4, GRenderer::Vertex_XY16i);
+        renderer->SetVertexData(background, 4, GRenderer::Vertex_XY16i);
         renderer->SetIndexData(g_gfxTextAlignTable, 6, GRenderer::Index_16);
         renderer->DrawIndexedTriList(0, 0, 6, 0, 2);
         renderer->SetVertexData(0, 0, GRenderer::Vertex_None);
-        renderer->SetVertexData(linecoords, 5, GRenderer::Vertex_XY16i);
+        renderer->SetVertexData(border, 5, GRenderer::Vertex_XY16i);
         renderer->LineStyleColor(BorderColor);
         renderer->DrawLineStrip(0, 4);
         renderer->SetVertexData(0, 0, GRenderer::Vertex_None);
