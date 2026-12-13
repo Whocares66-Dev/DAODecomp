@@ -403,9 +403,23 @@ void GFxStream::ReadMatrix(GRenderer::Matrix *pm)
     const int translateNbits = ReadUInt(5);
     if (translateNbits > 0)
     {
-        pm->M_[0][2] = Float(ReadSInt(translateNbits));
-        pm->M_[1][2] = Float(ReadSInt(translateNbits));
+        pm->M_[0][2] = ReadSInt(translateNbits);
+        pm->M_[1][2] = ReadSInt(translateNbits);
     }
+}
+
+static inline void ReadRgbOffsets(GFxStream &stream, GRenderer::Cxform &cxform, UInt nbits)
+{
+    cxform.M_[0][1] = stream.ReadSInt(nbits);
+    cxform.M_[1][1] = stream.ReadSInt(nbits);
+    cxform.M_[2][1] = stream.ReadSInt(nbits);
+}
+
+static inline void ReadRgbMultipliers(GFxStream &stream, GRenderer::Cxform &cxform, UInt nbits)
+{
+    cxform.M_[0][0] = stream.ReadSInt(nbits) / 256.0f;
+    cxform.M_[1][0] = stream.ReadSInt(nbits) / 256.0f;
+    cxform.M_[2][0] = stream.ReadSInt(nbits) / 256.0f;
 }
 
 // FUNCTION: 0x009163C0
@@ -418,9 +432,7 @@ void GFxStream::ReadCxformRgb(GRenderer::Cxform *cxform)
 
     if (hasMult)
     {
-        cxform->M_[0][0] = ReadSInt(nbits) / 256.0f;
-        cxform->M_[1][0] = ReadSInt(nbits) / 256.0f;
-        cxform->M_[2][0] = ReadSInt(nbits) / 256.0f;
+        ReadRgbMultipliers(*this, *cxform, nbits);
         cxform->M_[3][0] = 1.0f;
     }
     else
@@ -431,9 +443,7 @@ void GFxStream::ReadCxformRgb(GRenderer::Cxform *cxform)
 
     if (hasAdd)
     {
-        cxform->M_[0][1] = Float(ReadSInt(nbits));
-        cxform->M_[1][1] = Float(ReadSInt(nbits));
-        cxform->M_[2][1] = Float(ReadSInt(nbits));
+        ReadRgbOffsets(*this, *cxform, nbits);
         cxform->M_[3][1] = 1.0f;
     }
     else
@@ -454,9 +464,7 @@ void GFxStream::ReadCxformRgba(GRenderer::Cxform *cxform)
 
     if (hasMult)
     {
-        cxform->M_[0][0] = ReadSInt(nbits) / 256.0f;
-        cxform->M_[1][0] = ReadSInt(nbits) / 256.0f;
-        cxform->M_[2][0] = ReadSInt(nbits) / 256.0f;
+        ReadRgbMultipliers(*this, *cxform, nbits);
         cxform->M_[3][0] = ReadSInt(nbits) / 256.0f;
     }
     else
@@ -467,10 +475,8 @@ void GFxStream::ReadCxformRgba(GRenderer::Cxform *cxform)
 
     if (hasAdd)
     {
-        cxform->M_[0][1] = Float(ReadSInt(nbits));
-        cxform->M_[1][1] = Float(ReadSInt(nbits));
-        cxform->M_[2][1] = Float(ReadSInt(nbits));
-        cxform->M_[3][1] = Float(ReadSInt(nbits));
+        ReadRgbOffsets(*this, *cxform, nbits);
+        cxform->M_[3][1] = ReadSInt(nbits);
     }
     else
     {
@@ -484,10 +490,10 @@ void GFxStream::ReadRect(GRectF *rect)
 {
     Align();
     const UInt bits = ReadUInt(5);
-    rect->Left = Float(ReadSInt(bits));
-    rect->Right = Float(ReadSInt(bits));
-    rect->Top = Float(ReadSInt(bits));
-    rect->Bottom = Float(ReadSInt(bits));
+    rect->Left = ReadSInt(bits);
+    rect->Right = ReadSInt(bits);
+    rect->Top = ReadSInt(bits);
+    rect->Bottom = ReadSInt(bits);
 }
 
 void GFxStream::ReadPoint(GPointF *ppt)
