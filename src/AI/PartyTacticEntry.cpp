@@ -726,20 +726,16 @@ int PartyTactics::GetPresetId()
 // FUNCTION: 0x007ADB40
 void PartyTactics::SetPresetId(int presetId)
 {
-    int presetIndexFound = 0;
+    int presetIndexFound = -1;
+    unsigned int i = 0;
     PresetIds *ids = presetIdList.GetValueAddress();
-    for (;;)
+    for (; i < ids->InlineSize(); ++i)
     {
-        if (static_cast<unsigned int>(presetIndexFound) >= ids->InlineSize())
+        if (PresetIdAt(*ids, i).Get() == presetId)
         {
-            presetIndexFound = -1;
+            presetIndexFound = i;
             break;
         }
-        if (PresetIdAt(*ids, presetIndexFound).Get() == presetId)
-        {
-            break;
-        }
-        ++presetIndexFound;
     }
     if (presetIndexFound < 0)
     {
