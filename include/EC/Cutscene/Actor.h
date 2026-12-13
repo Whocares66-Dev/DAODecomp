@@ -93,12 +93,13 @@ class __declspec(align(16)) Actor
         ClipRecord(const ClipRecord &src);
         bool operator==(const ClipRecord &other)
         {
-            return name == other.name && desc == other.desc && f38 == other.f38 && f3c == other.f3c && action == other.action;
+            return name == other.name && desc == other.desc && f38 == other.f38 && f3c == other.f3c &&
+                   action == other.action;
         }
-        ECBase::ECString name; // +0x00
-        ECBase::ECString desc; // +0x1C
-        float f38;             // +0x38
-        float f3c;             // +0x3C
+        ECBase::ECString name;       // +0x00
+        ECBase::ECString desc;       // +0x1C
+        float f38;                   // +0x38
+        float f3c;                   // +0x3C
         ActionPlayAnimation *action; // +0x40
     };
 
@@ -141,48 +142,48 @@ class __declspec(align(16)) Actor
 
     Action *AddAction(Gff4::StructReader *reader); // 0x007DEAC0
     void AddAnimation(ECBase::ECString *treeName, ECBase::ECString *clipName,
-                      float time);         // 0x007CDF30
+                      float time);                           // 0x007CDF30
     void AddAnimationTree(const ECBase::ECString *animName); // 0x007DD8D0
     void AddBlendGad(float weight, float *position,
                      float *orientation); // 0x007D8180
     void AddExtendedGad(float time, float *position, float *orientation,
-                        unsigned char flag);    // 0x007D81E0
-    void AddOverlayTree();                      // 0x007DDA00
-    void Advance(float dt, float t, bool flag); // 0x007DA1E0
-    void ApplyBlendGads();                      // 0x007D8240
-    void ApplyExtendedGads();                   // 0x007D84A0
-    void ApplyFollowerAniHack();                // 0x007E33C0
-    bool Bind();                                // 0x007E36B0
-    void ClearUnmaskedSlots(CAppearance *appearance);  // 0x007CD1C0
+                        unsigned char flag);                  // 0x007D81E0
+    void AddOverlayTree();                                    // 0x007DDA00
+    void Advance(float dt, float t, bool flag);               // 0x007DA1E0
+    void ApplyBlendGads();                                    // 0x007D8240
+    void ApplyExtendedGads();                                 // 0x007D84A0
+    void ApplyFollowerAniHack();                              // 0x007E33C0
+    bool Bind();                                              // 0x007E36B0
+    void ClearUnmaskedSlots(CAppearance *appearance);         // 0x007CD1C0
     void CollectDependencies(Core::ListQueue<Actor *> &list); // 0x007D7180
     void CollectStepTimes(float prev, float time,
-                          std::vector<float> &outTimes);                // 0x007D8B00
+                          ECBase::ECDynArray<float> &outTimes);         // 0x007D8B00
     Action *CreateAction(Gff4::StructReader *reader);                   // 0x007DDAA0
     void DetachCrust(int hostActorId, int crustActorId);                // 0x007D4410
     void DispatchMappedCreatureAnimationSounds();                       // 0x007CE560
-    Conversation::Participant *FindConversationParticipant();                                // 0x007CD250
-    bool FindFollowerAniHackEntry(FollowerAniHackEntry **outEntry);                     // 0x007E2210
+    Conversation::Participant *FindConversationParticipant();           // 0x007CD250
+    bool FindFollowerAniHackEntry(FollowerAniHackEntry **outEntry);     // 0x007E2210
     void ForceModelLevel(AnimBase *modelHolder);                        // 0x007CD160
     CAppearance *GetAppearanceRecord();                                 // 0x007CE5A0
     AnimBase *GetEntity();                                              // 0x007CF410
-    Quaternion *GetExtendedGadOrientation(Quaternion *out);                     // 0x007D3A90
+    Quaternion *GetExtendedGadOrientation(Quaternion *out);             // 0x007D3A90
     FacialAnimation::FacialAnimationPlayer *GetFacialAnimationPlayer(); // 0x007CE3A0
     float GetHeight();                                                  // 0x007CE5E0
     LookAt *GetLookAt();                                                // 0x007CF730
     CCCreature *GetMappedCreature();                                    // 0x007CDD10: CClientExoApp::GetCreatureById
                                                                         // 0x005D58C0's result
-    ECBase::ECDynArray<GraphicsStructures::ILight *> *GetModelComponents();                                         // 0x007CD270
-    Graphics::IBaseObject *GetModelHandle();                            // 0x007D0640
+    ECBase::ECDynArray<GraphicsStructures::ILight *> *GetModelComponents(); // 0x007CD270
+    Graphics::IBaseObject *GetModelHandle();                                // 0x007D0640
     void GetModelPlacement(Math::Vector4f *position, Quaternion *rotation, Quaternion *third,
-                           bool resetFirst);                // 0x007D07A0
-    Quaternion *GetOrientation(Quaternion *outQuaternion);              // 0x007CDEA0
-    Math::Vector4f GetPosition();                           // 0x007CDD30
-    Quaternion GetStageLocalOrientation();                  // 0x007CF6F0
-    float *GetStageLocalOrientation(float *out);            // 0x007CF6F0
-    Math::Vector4f *GetStageLocalPosition(Math::Vector4f *out); // 0x007CF640
+                           bool resetFirst);                                                // 0x007D07A0
+    Quaternion *GetOrientation(Quaternion *outQuaternion);                                  // 0x007CDEA0
+    Math::Vector4f GetPosition();                                                           // 0x007CDD30
+    Quaternion GetStageLocalOrientation();                                                  // 0x007CF6F0
+    float *GetStageLocalOrientation(float *out);                                            // 0x007CF6F0
+    Math::Vector4f *GetStageLocalPosition(Math::Vector4f *out);                             // 0x007CF640
     Math::Vector4f *GetStagePlacePosition(Math::Vector4f *out, ECBase::ECString *placeTag); // 0x007D3600
-    bool HasHeadtrackingAction();                           // 0x007D09C0
-    bool HasRealignContAt(float time);                      // 0x007D0A50
+    bool HasHeadtrackingAction();                                                           // 0x007D09C0
+    bool HasRealignContAt(float time);                                                      // 0x007D0A50
     void PlayOrUpdateAnimation(bool *playing, ECBase::ECString *treeName, ECBase::ECString *clipName, float clipTime,
                                float weight); // 0x007CE330
     void RealignOrientation(float time);      // 0x007D0850
@@ -261,7 +262,7 @@ class __declspec(align(16)) Actor
     bool realignForced;                // +0x161
     bool movedThisStep;                // +0x162
     char pad_0163[0x1];
-    float nextRealignTime;           // +0x164
+    float nextRealignTime; // +0x164
     ECBase::ECHashMap<ECBase::ECString, Multithreading::SynchSafePointer<Animation::AnimationTree> >
         member168;                   // +0x168 (0x4C: constructor 0x007DF4A0, destructor 0x007DF530)
     unsigned int playAnimationCount; // +0x1B4

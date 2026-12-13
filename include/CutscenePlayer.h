@@ -103,16 +103,16 @@ class CutscenePlayer
     // 0x007D2AA0, ret 4: the tag's length is read at +0x14 and the tag passed to
     // CCArea::FindNearestNamedEntry; GameModeLoading's area steps (0x006C8EF0)
     // pass EclipseGame's stage ECString.
-    bool SetStageByTag(const ECBase::ECString &tag);  // 0x007D2AA0
+    bool SetStageByTag(const ECBase::ECString &tag);         // 0x007D2AA0
     bool GetStageBounds(Vector3f *outMin, Vector3f *outMax); // 0x007D2CA0
-    float *SampleLodPosition(float *out, float time); // 0x007D2CF0
+    float *SampleLodPosition(float *out, float time);        // 0x007D2CF0
     // 0x007E3390, ret 0xC: binds the object to the actor of that tag
     // (CVirtualMachineCommands::LOADCUTSCENE 0x0066D230 passes an ECString copy of each
     // string of its first array, the id from the second, and true).
     bool BindObjectIdToActorByTag(const ECBase::ECString &tag, int objectId,
-                                  bool putBack);        // 0x007E3390
-    Conversation::Participant *FindConversationParticipant(unsigned int id); // 0x007CD120
-    bool IsFinished();                                  // 0x007CD290
+                                  bool putBack);                                  // 0x007E3390
+    Conversation::Participant *FindConversationParticipant(unsigned int id);      // 0x007CD120
+    bool IsFinished();                                                            // 0x007CD290
     void SetStage(const Math::Vector4f *position, const Quaternion *orientation); // 0x007CDC40
     void GetCameraView(Math::Vector4f *outPosition, Quaternion *outOrientation,
                        float *outFov); // 0x007CDC90
@@ -127,27 +127,27 @@ class CutscenePlayer
     bool BindObjectToActor(int actorId, CCObject *object,
                            bool putBack); // 0x007E30B0
     bool BindObjectIdToActor(int actorId, int objectId,
-                             bool putBack);        // 0x007E3330
+                             bool putBack);                    // 0x007E3330
     unsigned int ResolveTag(ECBase::ECString *tag, int index); // 0x007CD0A0
-    void BindObject(CCObject *object);             // 0x007CF390
-    void UnbindObject(CCObject *obj);                  // 0x007CF3D0
-    ECBase::ECString GetEndScript();               // 0x00691CF0
-    char AreResourcesLoaded();                     // 0x007D7D50
+    void BindObject(CCObject *object);                         // 0x007CF390
+    void UnbindObject(CCObject *obj);                          // 0x007CF3D0
+    ECBase::ECString GetEndScript();                           // 0x00691CF0
+    char AreResourcesLoaded();                                 // 0x007D7D50
     void MoveHenchmanActorsToEnd();
     void MoveCrustActorsToEnd();         // 0x007D80A0
     void UpdateLodPositions(float time); // 0x007D3A10
     void CollectStepTimes(float prevTime,
-                          std::vector<float> &outTimes);        // 0x007DA0F0
-    EC::Cutscene::Actor *AddActor(Gff4::StructReader *gff4Struct); // 0x007E0D20
-    void SortActors();                                          // 0x007E2D70
+                          ECBase::ECDynArray<float> &outTimes);                             // 0x007DA0F0
+    EC::Cutscene::Actor *AddActor(Gff4::StructReader *gff4Struct);                          // 0x007E0D20
+    void SortActors();                                                                      // 0x007E2D70
     void SetView(const Math::Vector4f *position, const Quaternion *orientation, float fov); // 0x007CD050
-    void Step(float dt, bool playAll);                          // 0x007DD4C0
-    bool Start();                                               // 0x007CD0D0
-    void Skip();                                                // 0x007CD0F0
-    bool SeekToNextSkipMarker();                                // 0x007CF2E0
-    bool Update(float dt);                                      // 0x007E3D30
-    bool LoadSoundProject(const ECBase::ECString &name);        // 0x007D8140
-    void ApplyHenchmanActions();                                // 0x007DF120
+    void Step(float dt, bool playAll);                                                      // 0x007DD4C0
+    bool Start();                                                                           // 0x007CD0D0
+    void Skip();                                                                            // 0x007CD0F0
+    bool SeekToNextSkipMarker();                                                            // 0x007CF2E0
+    bool Update(float dt);                                                                  // 0x007E3D30
+    bool LoadSoundProject(const ECBase::ECString &name);                                    // 0x007D8140
+    void ApplyHenchmanActions();                                                            // 0x007DF120
 
     CCArea *area;      // +0x000
     float fps;         // +0x004

@@ -4462,21 +4462,20 @@ void EC::Cutscene::Actor::Reset()
 
 // From src/Conversation/0x007D8B00_EC_Cutscene_Actor_CollectStepTimes.cpp
 // FUNCTION: 0x007D8B00
-void EC::Cutscene::Actor::CollectStepTimes(float prev, float time, std::vector<float> &outTimes)
+void EC::Cutscene::Actor::CollectStepTimes(float prev, float time, ECBase::ECDynArray<float> &outTimes)
 {
-    ECBase::ECDynArray<float> &times = static_cast<ECBase::ECDynArray<float> &>(outTimes);
     for (unsigned i = 0; i < actions.size(); ++i)
     {
-        if (actions[i]->start >= prev && actions[i]->start <= time && (!times.VectorContains(actions[i]->start)))
+        if (actions[i]->start >= prev && actions[i]->start <= time && (!outTimes.VectorContains(actions[i]->start)))
             outTimes.push_back(actions[i]->start);
 
-        if (actions[i]->stop >= prev && (actions[i]->stop <= time) && !times.VectorContains(actions[i]->stop))
+        if (actions[i]->stop >= prev && (actions[i]->stop <= time) && !outTimes.VectorContains(actions[i]->stop))
             outTimes.push_back(actions[i]->stop);
 
         if (usesPose && transitionLength > 0.0f)
         {
             float t = transitionDelay + transitionLength;
-            if (t >= prev && t <= time && !times.VectorContains(t))
+            if (t >= prev && t <= time && !outTimes.VectorContains(t))
                 outTimes.push_back(t);
         }
 
@@ -4487,7 +4486,7 @@ void EC::Cutscene::Actor::CollectStepTimes(float prev, float time, std::vector<f
                 t += 0.033333335071802139;
             while (t < time)
             {
-                if (!times.VectorContains(t))
+                if (!outTimes.VectorContains(t))
                     outTimes.push_back(t);
                 t += 0.033333335071802139;
             }
@@ -4873,7 +4872,7 @@ EC::Cutscene::Actor::ActionAnimateFace::~ActionAnimateFace()
 // FUNCTION: 0x007DA050 std::_Uninit_fill_n<CutscenePlayer::BindRecord*,unsigned int,CutscenePlayer::BindRecord,std::allocator<CutscenePlayer::BindRecord> >
 
 // FUNCTION: 0x007DA0F0
-void CutscenePlayer::CollectStepTimes(float prevTime, std::vector<float> &outTimes)
+void CutscenePlayer::CollectStepTimes(float prevTime, ECBase::ECDynArray<float> &outTimes)
 {
     for (unsigned i = 0; i < actors.size(); ++i)
         actors[i]->CollectStepTimes(clock - prevTime, clock, outTimes);
@@ -4885,7 +4884,7 @@ void CutscenePlayer::CollectStepTimes(float prevTime, std::vector<float> &outTim
         outTimes.push_back(clock);
         return;
     }
-    append = static_cast<ECBase::ECDynArray<float> *>(&outTimes)->Back() + 0.0001 < clock;
+    append = outTimes.Back() + 0.0001 < clock;
     if (append)
         outTimes.push_back(clock);
 }
