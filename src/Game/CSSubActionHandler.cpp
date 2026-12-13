@@ -1206,7 +1206,6 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         Math::Vector4f normalCreature;
         Math::Vector4f normalDefault;
         __m128 lhs, rhs, posValue;
-        Math::Vector4f *normalOut;
         SetXYZ(pos, 0.0f, 0.0f, 0.0f);
         SetXYZ(facing, 0.0f, 0.0f, 0.0f);
         _ReadWriteBarrier();
@@ -1216,12 +1215,11 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         default:
             rhs = Vector3::Scale3(&target->orientation.x, creature->PersonalSpace()).v;
             lhs = target->position.v;
-            normalOut = &normalDefault;
             _ReadWriteBarrier();
             posValue = _mm_add_ps(lhs, rhs);
             pos.v = posValue;
             delta.v = _mm_sub_ps(target->position.v, posValue);
-            facing.v = Vector3::Normalized(normalOut, &delta)->v;
+            facing.v = Vector3::Normalized(&normalDefault, &delta)->v;
             goto StoreLocation;
         case 13:
             pos.v = target->position.v;
@@ -1249,14 +1247,13 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             float s = creature->PersonalSpace() + ts;
             lhs = Vector3::Scale3(&direction.x, s).v;
             rhs = target->position.v;
-            normalOut = &normalCreature;
         }
         }
         _ReadWriteBarrier();
         posValue = _mm_add_ps(lhs, rhs);
         pos.v = posValue;
         delta.v = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
-        facing.v = Vector3::Normalized(normalOut, &delta)->v;
+        facing.v = Vector3::Normalized(&normalCreature, &delta)->v;
     StoreLocation:
         CCArea *area = target->Area();
         if (area == 0)
@@ -2134,8 +2131,7 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, Deathblow
 int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, int value, int p4, unsigned char p5,
                                      unsigned char p6, unsigned char p7)
 {
-    SubAction *sa = subAction;
-    CDataArrays *arrays = sa->data;
+    CDataArrays *arrays = subAction->data;
     int result = 0;
     if (arrays != 0)
     {
@@ -2149,7 +2145,7 @@ int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, i
             placement.resetSyncRate = p7;
             CSSubActionHandler::PlayClipTimed(creature, subAction, value, &placement);
         }
-        if (sa->durationMs - sa->elapsedMs <= 0)
+        if (subAction->durationMs - subAction->elapsedMs <= 0)
         {
             result = 1;
         }
@@ -2846,10 +2842,9 @@ int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
 // FUNCTION: 0x007A7840 ChunkPool<SubAction>::~ChunkPool
 
 // FUNCTION: 0x007A78F0
-int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *owner)
+int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *actor)
 {
     CScriptEvent *event;
-    CCObject *actor = owner;
     CDataArrays *data = subAction->data;
     unsigned id = data->GetObject(0);
     CGameObject *obj = g_clientExoApp->GetGameObjectById(id);
@@ -3172,14 +3167,12 @@ int CSSubActionHandler::Drive(SubAction *subAction, CCObject *owner)
                             id = creature->CGameObject_data.Get();
                             int controlledId = ControlledCreatureId(creature->GetParty());
                             steer = true;
-                            if (controlledId == id)
-                            {
-                                goto decided;
-                            }
+                            if (controlledId != id)
+                                steer = false;
                         }
-                        steer = false;
+                        else
+                            steer = false;
                     }
-                decided:
                     if (!started)
                     {
                         arrays->SetFlag(0, 1);
