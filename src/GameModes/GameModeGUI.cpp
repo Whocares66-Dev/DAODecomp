@@ -215,7 +215,7 @@ bool GameModeGUI::HandleMessage(const PerformAbilityMessage &message)
         if (modeObject->IsInTargetingMode() == 1)
         {
             CClientExoApp *app = g_clientExoApp;
-            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(app->guiSystem);
+            GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*app);
             if (gui != 0)
             {
                 app->GetParty()->Select(gui->selectedChar.Get(), false);
@@ -269,7 +269,7 @@ int GameMode::IsInTargetingMode()
 void GameModeGUI::SetScreen(int screenId)
 {
     screen = screenId;
-    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
     if (g_clientExoApp->gameModeController->GetGameMode() == 3 && gui != 0)
     {
         gui->ShowOnlyFullScreen(screen);
@@ -398,7 +398,7 @@ inline void GameModeGUI::Enter()
     ActivateInputMode(0, L"GameModeGUI");
     wasPaused = g_clientExoApp->pausedFlag.Get();
     g_clientExoApp->SetPaused(true, false);
-    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
     if (gui != 0)
     {
         gui->SelectDefaultCharacter();

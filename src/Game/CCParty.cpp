@@ -1852,7 +1852,7 @@ void CCParty::UpdateHostileIndicators(float dt)
 
     attr->Set(tracked);
     CClientExoApp *app = g_clientExoApp;
-    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(app->guiSystem);
+    GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*app);
     if (gui && gui->attr148.Get() && app->GetControlledCreatureArea())
     {
         unsigned int id = g_clientExoApp->GetControlledCreatureId();
@@ -2727,7 +2727,7 @@ void CCParty::OnSelectionChanged()
             id = g_clientExoApp->GetControlledCreatureId();
         static_cast<SmartData::Attribute<unsigned int, ObjectIDMemberLookup> *>(root)->Set(id);
     }
-    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
     if (gui)
         gui->SetSelectedChar(g_clientExoApp->GetControlledCreatureId());
 }

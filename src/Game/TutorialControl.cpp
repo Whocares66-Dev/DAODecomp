@@ -56,7 +56,7 @@ void TutorialControl::SetEnabled(bool enabled)
 
 static inline void ClearTrainingHighlights()
 {
-    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
     if (gui)
         gui->SetAllGuiHighlights(false);
 }

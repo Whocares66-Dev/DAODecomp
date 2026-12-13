@@ -198,7 +198,7 @@ void GameModeCharGen::Enter()
     }
     wasPaused = g_clientExoApp->pausedFlag.Get();
     g_clientExoApp->SetPaused(true, false);
-    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
     if (gui != 0)
     {
         g_clientExoApp->GetParty();

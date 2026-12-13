@@ -109,7 +109,7 @@ void GameModePregame::Enter()
         SetMenuTheme("music/_menu");
     }
 
-    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
     if (gui != 0)
     {
         if (popup != 0)
@@ -189,7 +189,7 @@ bool GameModePregame::HandleMessage(const ShowCreditsMessage &msg)
             scene->credits = *creditsFiles.At(msg.creditsFileIndex);
             SoundManager *sound = SoundManager::Get();
             sound->music->creditsUseChargenTrack = msg.creditsFileIndex != 0;
-            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->GetGUISystem());
+            GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
             gui->ShowAndPushScene(GUI::GUICredits::SceneId);
         }
     }
