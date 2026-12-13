@@ -7,7 +7,6 @@
 
 extern const GASNameFunction g_gasSelectionFunctionTable[];
 
-#pragma inline_depth(1)
 // FUNCTION: 0x009BE260
 bool GASSelectionCtorFunction::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
                                          const GASPropFlags &flags)
@@ -48,7 +47,6 @@ bool GASSelectionCtorFunction::SetMember(GASEnvironment *penv, const GASString &
     return GASObject::SetMember(penv, name, val, flags);
 }
 
-#pragma inline_depth()
 // FUNCTION: 0x009BE3E0 GASSelection::DoTransferFocus
 void GASSelection::DoTransferFocus(const GASFnCall &call)
 {
@@ -82,13 +80,11 @@ GASSelectionCtorFunction::GASSelectionCtorFunction(GASStringContext *context)
     }
 }
 
-#pragma inline_depth(1)
 static inline GPtr<GFxASCharacter> SelectionFocus(GASEnvironment *env)
 {
     return env->GetMovieRoot()->GetFocusedCharacter();
 }
 
-#pragma inline_depth()
 // FUNCTION: 0x009BE500
 void GASSelectionCtorFunction::SetFocus(const GASFnCall &fn)
 {
@@ -121,7 +117,6 @@ void GASSelectionCtorFunction::SetFocus(const GASFnCall &fn)
     }
 }
 
-#pragma inline_depth(1)
 // FUNCTION: 0x009BE680
 void GASSelectionCtorFunction::GetFocus(const GASFnCall &fn)
 {
@@ -189,7 +184,6 @@ void GASSelectionCtorFunction::GetEndIndex(const GASFnCall &fn)
     }
 }
 
-#pragma inline_depth()
 // FUNCTION: 0x009BE990 GASSelectionCtorFunction::CaptureFocus
 void GASSelectionCtorFunction::CaptureFocus(const GASFnCall &call)
 {
