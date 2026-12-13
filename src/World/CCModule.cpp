@@ -292,7 +292,7 @@ EventListener *CCModule::FindEventListener(unsigned int eventId)
     for (unsigned int i = 0; i < eventListeners.size(); ++i)
     {
         EventListener *entry = eventListeners[i];
-        if (entry && entry->eventType == static_cast<int>(eventId))
+        if (entry && entry->eventType == eventId)
             return entry;
     }
     return 0;
@@ -855,7 +855,7 @@ template <> inline void ECDynArrayResizeDefault(std::vector<WStringMap<int> > &v
     v.resize(n, WStringMap<int>(0));
 }
 
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Gff4::ListReader> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<Gff4::ListReader> &v, unsigned int n)
 {
     Gff4::ListReader zero(0, 0, 0, 0);
     v.resize(n, zero);
@@ -884,14 +884,6 @@ void CCModule::RegisterEventListener(unsigned int listener, int eventType)
 done:
     unsigned int id = listener;
     entry->objects.push_back(id);
-}
-
-static __forceinline void ReadListener(CCModule *self, EventListener *listener, unsigned &element)
-{
-    EventListener *entry = listener;
-    listener->ReadFromGff3(self, &element);
-    std::vector<EventListener *> *entries = &self->eventListeners;
-    entries->push_back(entry);
 }
 
 // From src/World/0x00601E40_CCModule_LoadModuleIFO.cpp
@@ -950,7 +942,9 @@ int CCModule::LoadModuleIFO()
     for (int j = 0; j < static_cast<int>(GetListCount(&list)); ++j)
     {
         GetListElement(&element, &list, j);
-        ReadListener(this, new EventListener, element);
+        EventListener *entry = new EventListener;
+        entry->ReadFromGff3(this, &element);
+        eventListeners.push_back(entry);
     }
 
     variableTable.ReadFromGff3(this, &root, 1, false);
@@ -1440,15 +1434,15 @@ void CCModule::ReadCifAreaLists()
     }
 }
 
-static __forceinline Pathfinding::Vector4f ReadCampaignVector(Gff4::StructReader &reader, unsigned int id,
-                                                              const Pathfinding::Vector4f &fallback)
+static inline Pathfinding::Vector4f ReadCampaignVector(Gff4::StructReader &reader, unsigned int id,
+                                                       const Pathfinding::Vector4f &fallback)
 {
     Pathfinding::Vector4f out;
     reader.ReadFloatVector3(&out, FindField(reader, id), &fallback.x);
     return out;
 }
 
-static __forceinline unsigned int CampaignListCount(const Gff4::ListReader &list)
+static inline unsigned int CampaignListCount(const Gff4::ListReader &list)
 {
     if (list.base)
         return Gff4::ListCount(list);
