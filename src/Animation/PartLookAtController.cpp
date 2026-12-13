@@ -129,25 +129,31 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
     host->SetAnimationTimeById(PartConfigFor(this)->downRow, time);
 }
 
+static inline void StopPartClip(PartLookAtController *part, int LookAt::PartConfig::*row)
+{
+    part->host->StopAnimationById(static_cast<const LookAt::PartConfig *>(part->settings)->*row);
+}
+
+static inline void PlayPartClip(PartLookAtController *part, int LookAt::PartConfig::*row, float weight)
+{
+    part->host->PlayAnimationById(static_cast<const LookAt::PartConfig *>(part->settings)->*row, 0.0f, 0.0f, weight,
+                                  -1.0f, 0, true);
+}
+
 // FUNCTION: 0x007F5A20
 void PartLookAtController::StartClips()
 {
-    host->StopAnimationById(static_cast<const LookAt::PartConfig *>(settings)->centreRow);
-    host->StopAnimationById(static_cast<const LookAt::PartConfig *>(settings)->upRow);
-    host->StopAnimationById(static_cast<const LookAt::PartConfig *>(settings)->downRow);
-    {
-        hasClips = host->HasAnimationById(static_cast<const LookAt::PartConfig *>(settings)->centreRow, L"");
-    }
+    StopPartClip(this, &LookAt::PartConfig::centreRow);
+    StopPartClip(this, &LookAt::PartConfig::upRow);
+    StopPartClip(this, &LookAt::PartConfig::downRow);
+    hasClips = host->HasAnimationById(static_cast<const LookAt::PartConfig *>(settings)->centreRow, L"");
     if (hasClips)
     {
-        int len = host->GetNodeLengthById(static_cast<const LookAt::PartConfig *>(settings)->centreRow);
-        sweepLength = len * 0.001f - 1.0f / 30.0f;
-        host->PlayAnimationById(static_cast<const LookAt::PartConfig *>(settings)->centreRow, 0.0, 0.0, 1.0, -1.0f, 0,
-                                true);
-        host->PlayAnimationById(static_cast<const LookAt::PartConfig *>(settings)->upRow, 0.0, 0.0, 0.0, -1.0f, 0,
-                                true);
-        host->PlayAnimationById(static_cast<const LookAt::PartConfig *>(settings)->downRow, 0.0, 0.0, 0.0, -1.0f, 0,
-                                true);
+        const int lengthMs = host->GetNodeLengthById(static_cast<const LookAt::PartConfig *>(settings)->centreRow);
+        sweepLength = lengthMs * 0.001f - 1.0f / 30.0f;
+        PlayPartClip(this, &LookAt::PartConfig::centreRow, 1.0f);
+        PlayPartClip(this, &LookAt::PartConfig::upRow, 0.0f);
+        PlayPartClip(this, &LookAt::PartConfig::downRow, 0.0f);
         // Update takes the four rotation components as a single x86 stack argument.
         Update(0.0f, rotation, true);
     }
@@ -163,7 +169,7 @@ PartLookAtController::PartLookAtController(void *partSettings, AnimBase *owner)
     lastUp = 0.0f;
     lastDown = 0.0f;
     lastTime = 0.0f;
-    const LookAt::PartConfig *config = static_cast<const LookAt::PartConfig *>(settings);
+    const LookAt::PartConfig *config = PartConfigFor(this);
     minSpeed = config->minSpeed;
     maxSpeed = config->maxSpeed;
     speed = -1.0f;
