@@ -1169,6 +1169,48 @@ static inline ObjectId GetModuleObjectId()
     return id;
 }
 
+namespace
+{
+enum CharGenPreviewChange
+{
+    PreviewGender = 0,
+    PreviewRace = 1,
+    PreviewClass = 2,
+    PreviewBackground = 3,
+    PreviewSpecialization = 4
+};
+} // namespace
+
+static inline void RebuildCharGenPreview(GUI::GUICharGen &scene, CharGenPreviewChange change)
+{
+    scene.RebuildPaperCreature(change);
+    if (scene.paperdoll110 != 0)
+    {
+        scene.paperdoll110->LoadHeadPreset(0.0f, true, false);
+    }
+}
+
+static inline void InitCharGenEvent(CScriptEvent *ev, ObjectId creator, const ObjectId &creatureId, int type)
+{
+    ev->creator = creator;
+    ev->SetObject(0, creatureId);
+    ev->type = type;
+}
+
+static inline void DispatchCharGenEvent(ObjectId creator, CScriptEvent *ev)
+{
+    g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+}
+
+static inline void SendCharGenSelection(CScriptEvent *ev, ObjectId creator, const ObjectId &creatureId, int type,
+                                        const unsigned int &choice, bool selected)
+{
+    InitCharGenEvent(ev, creator, creatureId, type);
+    ev->SetInteger(0, choice);
+    ev->SetInteger(1, selected);
+    DispatchCharGenEvent(creator, ev);
+}
+
 // FUNCTION: 0x00736680
 bool GUI::GUICharGen::HandleMessage(const ::CharGenStartMessage &message)
 {
@@ -1178,11 +1220,9 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartMessage &message)
     }
     ObjectId creator = GetModuleObjectId();
     CScriptEvent *ev = new CScriptEvent();
-    ev->creator = creator;
-    ev->SetObject(0, message.creatureId);
-    ev->type = ScriptConst::EVENT_TYPE_CHARGEN_START;
+    InitCharGenEvent(ev, creator, message.creatureId, ScriptConst::EVENT_TYPE_CHARGEN_START);
     ev->SetInteger(0, message.isLevelUp);
-    g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+    DispatchCharGenEvent(creator, ev);
     return true;
 }
 
@@ -1191,18 +1231,12 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectGenderMessage &message)
 {
     ObjectId creator = GetModuleObjectId();
     CScriptEvent *ev = new CScriptEvent();
-    ev->creator = creator;
-    ev->SetObject(0, message.creatureId);
-    ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_GENDER;
+    InitCharGenEvent(ev, creator, message.creatureId, ScriptConst::EVENT_TYPE_CHARGEN_SELECT_GENDER);
     ev->SetInteger(0, message.genderId);
-    g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+    DispatchCharGenEvent(creator, ev);
     if (message.rebuildPaperdoll != 0)
     {
-        RebuildPaperCreature(0);
-        if (paperdoll110 != 0)
-        {
-            paperdoll110->LoadHeadPreset(0.0f, true, false);
-        }
+        RebuildCharGenPreview(*this, PreviewGender);
     }
     return true;
 }
@@ -1213,31 +1247,17 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectRaceMessage &message)
     ObjectId creator = GetModuleObjectId();
     if (message.previousRaceId != 0)
     {
-        CScriptEvent *ev = new CScriptEvent();
-        ev->creator = creator;
-        ev->SetObject(0, message.creatureId);
-        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_RACE;
-        ev->SetInteger(0, message.previousRaceId);
-        ev->SetInteger(1, 0);
-        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+        SendCharGenSelection(new CScriptEvent(), creator, message.creatureId,
+                             ScriptConst::EVENT_TYPE_CHARGEN_SELECT_RACE, message.previousRaceId, false);
     }
     if (message.raceId != 0)
     {
-        CScriptEvent *ev = new CScriptEvent();
-        ev->creator = creator;
-        ev->SetObject(0, message.creatureId);
-        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_RACE;
-        ev->SetInteger(0, message.raceId);
-        ev->SetInteger(1, 1);
-        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+        SendCharGenSelection(new CScriptEvent(), creator, message.creatureId,
+                             ScriptConst::EVENT_TYPE_CHARGEN_SELECT_RACE, message.raceId, true);
     }
     if (message.rebuildPaperdoll != 0)
     {
-        RebuildPaperCreature(1);
-        if (paperdoll110 != 0)
-        {
-            paperdoll110->LoadHeadPreset(0.0f, true, false);
-        }
+        RebuildCharGenPreview(*this, PreviewRace);
     }
     return true;
 }
@@ -1248,31 +1268,17 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectClassMessage &message)
     ObjectId creator = GetModuleObjectId();
     if (message.previousClassId != 0)
     {
-        CScriptEvent *ev = new CScriptEvent();
-        ev->creator = creator;
-        ev->SetObject(0, message.creatureId);
-        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_CLASS;
-        ev->SetInteger(0, message.previousClassId);
-        ev->SetInteger(1, 0);
-        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+        SendCharGenSelection(new CScriptEvent(), creator, message.creatureId,
+                             ScriptConst::EVENT_TYPE_CHARGEN_SELECT_CLASS, message.previousClassId, false);
     }
     if (message.classId != 0)
     {
-        CScriptEvent *ev = new CScriptEvent();
-        ev->creator = creator;
-        ev->SetObject(0, message.creatureId);
-        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_CLASS;
-        ev->SetInteger(0, message.classId);
-        ev->SetInteger(1, 1);
-        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+        SendCharGenSelection(new CScriptEvent(), creator, message.creatureId,
+                             ScriptConst::EVENT_TYPE_CHARGEN_SELECT_CLASS, message.classId, true);
     }
     if (message.rebuildPaperdoll != 0)
     {
-        RebuildPaperCreature(2);
-        if (paperdoll110 != 0)
-        {
-            paperdoll110->LoadHeadPreset(0.0f, true, false);
-        }
+        RebuildCharGenPreview(*this, PreviewClass);
     }
     return true;
 }
@@ -1284,19 +1290,13 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectSpecializationMessage &
     if (message.specializationId != 0)
     {
         CScriptEvent *ev = new CScriptEvent();
-        ev->creator = creator;
-        ev->SetObject(0, message.creatureId);
-        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_LEVELUP_CLASS;
+        InitCharGenEvent(ev, creator, message.creatureId, ScriptConst::EVENT_TYPE_CHARGEN_SELECT_LEVELUP_CLASS);
         ev->SetInteger(0, message.specializationId);
-        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+        DispatchCharGenEvent(creator, ev);
     }
     if (message.rebuildPaperdoll != 0)
     {
-        RebuildPaperCreature(4);
-        if (paperdoll110 != 0)
-        {
-            paperdoll110->LoadHeadPreset(0.0f, true, false);
-        }
+        RebuildCharGenPreview(*this, PreviewSpecialization);
     }
     return true;
 }
@@ -1307,31 +1307,17 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectBackgroundMessage &mess
     ObjectId creator = GetModuleObjectId();
     if (message.previousBackgroundId != 0)
     {
-        CScriptEvent *ev = new CScriptEvent();
-        ev->creator = creator;
-        ev->SetObject(0, message.creatureId);
-        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_BACKGROUND;
-        ev->SetInteger(0, message.previousBackgroundId);
-        ev->SetInteger(1, 0);
-        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+        SendCharGenSelection(new CScriptEvent(), creator, message.creatureId,
+                             ScriptConst::EVENT_TYPE_CHARGEN_SELECT_BACKGROUND, message.previousBackgroundId, false);
     }
     if (message.backgroundId != 0)
     {
-        CScriptEvent *ev = new CScriptEvent();
-        ev->creator = creator;
-        ev->SetObject(0, message.creatureId);
-        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_BACKGROUND;
-        ev->SetInteger(0, message.backgroundId);
-        ev->SetInteger(1, 1);
-        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+        SendCharGenSelection(new CScriptEvent(), creator, message.creatureId,
+                             ScriptConst::EVENT_TYPE_CHARGEN_SELECT_BACKGROUND, message.backgroundId, true);
     }
     if (message.rebuildPaperdoll != 0)
     {
-        RebuildPaperCreature(3);
-        if (paperdoll110 != 0)
-        {
-            paperdoll110->LoadHeadPreset(0.0f, true, false);
-        }
+        RebuildCharGenPreview(*this, PreviewBackground);
     }
     return true;
 }
@@ -1341,11 +1327,9 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectAppearanceAndSoundSetMe
 {
     ObjectId creator = GetModuleObjectId();
     CScriptEvent *ev = new CScriptEvent();
-    ev->creator = creator;
-    ev->SetObject(0, message.creatureId);
-    ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_SOUNDSET;
+    InitCharGenEvent(ev, creator, message.creatureId, ScriptConst::EVENT_TYPE_CHARGEN_SELECT_SOUNDSET);
     ev->SetString(0, &message.name);
-    g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+    DispatchCharGenEvent(creator, ev);
     if (paperdoll110 != 0)
     {
         paperdoll110->SavePortraitSettingsToPlayerChar();
@@ -1365,11 +1349,9 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectNameMessage &message)
         tempCharName.NotifyObservers();
     }
     CScriptEvent *ev = new CScriptEvent();
-    ev->creator = creator;
-    ev->SetObject(0, message.creatureId);
-    ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_NAME;
+    InitCharGenEvent(ev, creator, message.creatureId, ScriptConst::EVENT_TYPE_CHARGEN_SELECT_NAME);
     ev->SetString(0, tempCharName.GetValueAddress());
-    g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
+    DispatchCharGenEvent(creator, ev);
     CClientExoApp *app = g_clientExoApp;
     CCCreature *creature = g_clientExoApp->GetCreatureById(message.creatureId);
     app->GetParty()->SetHero(creature);
@@ -1379,7 +1361,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectNameMessage &message)
 // FUNCTION: 0x00737050
 bool GUI::GUICharGen::HandleMessage(const ::CharGenUpdateBeardMessage &message)
 {
-    int index = beardSliderIndex;
+    const long index = beardSliderIndex;
     if (index >= 0)
     {
         ECBase::ECDynArray<AppearanceSlider<float> *> *sliders = appearanceSliders.GetValueAddress();
@@ -1782,7 +1764,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &
         if (!beardSliderObserver && beardSliderIndex >= 0)
         {
             ECBase::ECString path(L"GUICharGen.AppearanceSliders.");
-            path.append(static_cast<long>(beardSliderIndex));
+            path.append(beardSliderIndex);
             path.append(L".Value");
             beardSliderObserver = new SmartData::TokenStringNotifier(path, new CharGenUpdateBeardMessage, this);
             beardSliderObserver->Refresh();

@@ -95,7 +95,7 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
                          SmartData::ObserverNotification>
         tempCharName;           // +0xE8
     GUIPaperdoll *paperdoll110; // +0x110
-    int beardSliderIndex;       // +0x114
+    long beardSliderIndex;      // +0x114
     SmartData::Attribute<ECBase::ECDynArray<AppearanceSliderGroup *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage,
                          SmartData::ObserverNotification>
