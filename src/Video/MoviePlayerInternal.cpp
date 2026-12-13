@@ -177,7 +177,7 @@ bool Renderer::MoviePlayerInternal::Update(bool noWait)
     {
         if (field48 != 0.0f && field4C != -1)
         {
-            unsigned target = (unsigned)(bink->frameRate * field48 / bink->frameRateDiv + 0.5);
+            unsigned target = static_cast<unsigned>(bink->frameRate * field48 / bink->frameRateDiv + 0.5);
             if (target > (field4C + bink->frameNum))
             {
                 skip = target - bink->frameNum;
@@ -307,11 +307,9 @@ void Renderer::MoviePlayerInternal::Stop()
 // FUNCTION: 0x00468A90
 BINK *Renderer::MoviePlayerInternal::OpenBink(const ECBase::ECString &path, unsigned flags)
 {
-    int slash = (int)path.rfind(L"\\") + 1;
-    ECBase::ECString dir = path.Left(slash);
-    int length = (int)path.size();
-    int idx = (int)path.rfind(L"\\");
-    ECBase::ECString file = path.Right((length - idx) - 1);
+    ECBase::ECString dir = path.Left(path.rfind(L"\\") + 1);
+    const unsigned length = path.size();
+    ECBase::ECString file = path.Right(length - path.rfind(L"\\") - 1);
     wchar_t cwd[0x104];
     GetCurrentDirectoryW(0x104, cwd);
     SetCurrentDirectoryW(dir.c_str());
@@ -329,22 +327,27 @@ float Renderer::MoviePlayerInternal::GetDuration(const ECBase::ECString &name)
     BINK *bink = OpenBink(path, 0x400);
     if (bink != 0)
     {
-        result = (float)bink->frames / ((float)bink->frameRate / (float)bink->frameRateDiv);
+        result = bink->frames / (static_cast<float>(bink->frameRate) / bink->frameRateDiv);
         BinkClose(bink);
     }
     return result;
 }
 
-namespace
-{
+// ClearPreloaded inlines the VC8 hash reset, list destruction and bucket assignment.
 typedef ECBase::ECHashMap<ECBase::ECString, BINK *>::Base PreloadedMap;
-} // namespace
+
+template __forceinline void PreloadedMap::_Mylist::clear();
+template __forceinline void PreloadedMap::_Myvec::assign(PreloadedMap::_Myvec::size_type,
+                                                         const PreloadedMap::_Myvec::value_type &);
+template __forceinline void PreloadedMap::_Myvec::_Assign_n(PreloadedMap::_Myvec::size_type,
+                                                            const PreloadedMap::_Myvec::value_type &);
+template __forceinline void PreloadedMap::_Mybase::clear();
 
 // FUNCTION: 0x00468D00
 Renderer::MoviePlayerInternal::MoviePlayerInternal(Graphics::GraphicsDriver *renderer)
-    : field4(renderer), mutex(true, 0), binkHandle(0), frameBuffers(0), field30(1.0f),
-      field34(1.0f), field38(0.0f), field3C(0.0f), field40(1.0f), cropToFill(false), playing(false), flag46(false),
-      hidden(false), field48(0.0f), volume(0x8000), hasVolume(true), preloaded(0)
+    : field4(renderer), mutex(true, 0), binkHandle(0), frameBuffers(0), field30(1.0f), field34(1.0f), field38(0.0f),
+      field3C(0.0f), field40(1.0f), cropToFill(false), playing(false), flag46(false), hidden(false), field48(0.0f),
+      volume(0x8000), hasVolume(true), preloaded(0)
 {
     Multithreading::ScopedLock lock(&mutex, true);
     BinkVideo::CreateDrawResources(Graphics::GetDirectDriver(), field4->GetDisplaySettings().width,
@@ -377,46 +380,6 @@ bool Renderer::MoviePlayerInternal::Preload(ECBase::ECString *name)
     return true;
 }
 
-namespace
-{
-struct PreloadedListAccess : std::list<PreloadedMap::value_type>
-{
-    __forceinline void ClearInline()
-    {
-        _Nodeptr _Pnext;
-        _Nodeptr _Pnode = _Nextnode(_Myhead);
-        _Nextnode(_Myhead) = _Myhead;
-        _Prevnode(_Myhead) = _Myhead;
-        _Mysize = 0;
-        for (; _Pnode != _Myhead; _Pnode = _Pnext)
-        {
-            _Pnext = _Nextnode(_Pnode);
-            this->_Alnod.destroy(_Pnode);
-            this->_Alnod.deallocate(_Pnode, 1);
-        }
-    }
-};
-
-static __forceinline void AssignPreloadedBuckets(PreloadedMap::_Myvec &vec, PreloadedMap::_Myvec::size_type count,
-                                                 const PreloadedMap::_Myvec_value_type &val)
-{
-    PreloadedMap::_Myvec_value_type tmp = val;
-    vec.erase(vec.begin(), vec.end());
-    vec.insert(vec.begin(), count, tmp);
-}
-
-struct PreloadedMapAccess : PreloadedMap
-{
-    __forceinline void ClearInline()
-    {
-        static_cast<PreloadedListAccess &>(_List).ClearInline();
-        AssignPreloadedBuckets(_Vec, min_buckets + 1, end());
-        _Mask = 1;
-        _Maxidx = 1;
-    }
-};
-} // namespace
-
 // From src/Video/0x00468F20_Renderer_MoviePlayerInternal_ClearPreloaded.cpp
 // FUNCTION: 0x00468F20
 void Renderer::MoviePlayerInternal::ClearPreloaded()
@@ -430,7 +393,7 @@ void Renderer::MoviePlayerInternal::ClearPreloaded()
             BinkClose(bink);
         preloaded.Next(cursor);
     }
-    static_cast<PreloadedMapAccess &>(static_cast<PreloadedMap &>(preloaded)).ClearInline();
+    preloaded.clear();
 }
 
 // FUNCTION: 0x00469070
