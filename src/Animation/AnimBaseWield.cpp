@@ -7,6 +7,7 @@
 #include "AnimModelLods.h"
 #include "Math/Matrix4x4fArray.h"
 #include "Graphics/ISceneInstance.h"
+#include "AnimBase/ModelObject.h"
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
 #include "Physics/PhysicsObject.h"
 #include "Math/Math.h"
@@ -15,6 +16,17 @@ extern CRules *g_rules;
 
 // the node lists' resize(n) is out of line
 extern template void std::vector<Graphics::IRenderableNode *>::resize(size_type);
+
+enum
+{
+    FirstWeaponSlot = 3,
+    WeaponSlotEnd = 5
+};
+
+template <class T> static inline bool IsWeaponSlot(T slot)
+{
+    return slot >= FirstWeaponSlot && slot < WeaponSlotEnd;
+}
 
 // FUNCTION: 0x00A66880
 AnimBaseWield::AnimBaseWield() : AnimBase()
@@ -37,9 +49,9 @@ void AnimBaseWield::RemoveFromScene()
 // FUNCTION: 0x00A66950
 void AnimBaseWield::ResetWeaponLods(unsigned char slot)
 {
-    if (slot >= 3 && slot <= 4)
+    if (IsWeaponSlot(slot))
     {
-        unsigned char idx = slot - 3;
+        unsigned char idx = slot - FirstWeaponSlot;
         weaponLods[idx]->Reset();
     }
 }
@@ -149,10 +161,10 @@ void AnimBaseWield::RemoveWeaponsFromScene()
 // FUNCTION: 0x00A66B40
 Graphics::IBaseObject *AnimBaseWield::GetWeapon(int slot)
 {
-    if ((unsigned int)(slot - 3) <= 1)
+    if (IsWeaponSlot(slot))
     {
         Graphics::IBaseObject *model = 0;
-        AnimModelLods *lods = weaponLods[slot - 3];
+        AnimModelLods *lods = weaponLods[slot - FirstWeaponSlot];
         if (lods != 0)
         {
             model = lods->currentModel;
@@ -191,13 +203,13 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
 {
     static float s_defaultWeaponOffset = 0.019999999552965164f;
     static float s_femaleWeaponOffsetScale = 0.20000000298023224f;
-    if (slot - 3U <= 1)
+    if (IsWeaponSlot(slot))
     {
         Graphics::IBaseObject *weapon = GetWeapon(slot);
         if (weapon != 0)
         {
             WeaponAttachment attachment;
-            attachment.object = static_cast<GraphicsStructures::Object *>(weapon);
+            attachment.object = Animation::ModelObject(weapon);
             if (attachment.object != 0)
             {
                 ECBase::ECString name;
@@ -253,7 +265,7 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                             attachment.object->ReleaseDependencies();
                             attachment.object->AttachToObjectNode(static_cast<GraphicsStructures::Object *>(animatable),
                                                                   target, &name, &translation, 0);
-                            weaponAttachIndex[slot - 3] = attachmentRow;
+                            weaponAttachIndex[slot - FirstWeaponSlot] = attachmentRow;
                             return true;
                         }
                     }
@@ -267,19 +279,19 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
 // FUNCTION: 0x00A66E70
 bool AnimBaseWield::DetachWeapon(int slot)
 {
-    if ((unsigned int)(slot - 3) <= 1)
+    if (IsWeaponSlot(slot))
     {
         Graphics::IBaseObject *weapon = GetWeapon(slot);
         if (weapon != 0)
         {
-            GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(weapon);
+            GraphicsStructures::Object *object = Animation::ModelObject(weapon);
             if (object != 0)
             {
                 Graphics::IBaseObject *model = modelLods->currentModel;
                 if (model != 0 && model->AsAnimatable() != 0)
                 {
                     object->ReleaseDependencies();
-                    weaponAttachIndex[slot - 3] = -1;
+                    weaponAttachIndex[slot - FirstWeaponSlot] = -1;
                     return true;
                 }
             }
@@ -293,7 +305,7 @@ void AnimBaseWield::UnloadWeapons()
 {
     for (int i = 0; i < 2; ++i)
     {
-        DetachWeapon(i + 3);
+        DetachWeapon(i + FirstWeaponSlot);
         weaponLods[i]->Reset();
     }
 }
@@ -437,7 +449,7 @@ unsigned int AnimBaseWield::GetModelStateBits()
             Graphics::IBaseObject *model = lods->currentModel;
             if (model != 0)
             {
-                Physics::PhysicsObject *physics = static_cast<GraphicsStructures::Object *>(model)->physicsObject;
+                Physics::PhysicsObject *physics = Animation::ModelObject(model)->physicsObject;
                 if (physics != 0)
                 {
                     bits |= physics->GetCombinedGroupsMask();
@@ -517,9 +529,9 @@ AnimBaseWield::~AnimBaseWield()
 bool AnimBaseWield::LoadWeapon(const ECBase::ECString *name, unsigned char slot, int a, int b, int c)
 {
     bool loaded;
-    unsigned char idx = (unsigned char)(slot - 3);
-    if (idx <= 1)
+    if (IsWeaponSlot(slot))
     {
+        unsigned char idx = slot - FirstWeaponSlot;
         {
             loaded = weaponLods[idx]->LoadModel(name, L"weapon", a, b, c, 0);
         }
@@ -566,7 +578,7 @@ bool AnimBaseWield::LoadWeapon(const ECBase::ECString *name, unsigned char slot,
 // FUNCTION: 0x00A67510
 bool AnimBaseWield::ApplyWeaponTint(TintBlock *tint, unsigned char slot)
 {
-    if ((unsigned char)(slot - 3) <= 1)
+    if (IsWeaponSlot(slot))
     {
         Graphics::IBaseObject *weapon = GetWeapon(slot);
         if (weapon != 0)
@@ -585,7 +597,7 @@ bool AnimBaseWield::ApplyWeaponTint(TintBlock *tint, unsigned char slot)
 // FUNCTION: 0x00A675D0
 bool AnimBaseWield::SetWeaponHeraldryMap(unsigned char slot, const ECBase::ECString &heraldryMap)
 {
-    if ((unsigned char)(slot - 3) <= 1 && !heraldryMap.empty())
+    if (IsWeaponSlot(slot) && !heraldryMap.empty())
     {
         if (GetWeapon(slot) != 0)
         {
@@ -604,13 +616,13 @@ bool AnimBaseWield::SetWeaponHeraldryMap(unsigned char slot, const ECBase::ECStr
 // FUNCTION: 0x00A676F0
 void AnimBaseWield::SetWeaponTrailsEnabled(bool enabled)
 {
-    int slot = 3;
+    int slot = FirstWeaponSlot;
     do
     {
         Graphics::IBaseObject *w = GetWeapon(slot);
         if (w != 0)
         {
-            GraphicsStructures::Object *weapon = static_cast<GraphicsStructures::Object *>(w);
+            GraphicsStructures::Object *weapon = Animation::ModelObject(w);
             if (weapon != 0)
             {
                 static ECBase::ECDynArray<Graphics::IRenderableNode *> s_nodeList(0);
@@ -637,7 +649,7 @@ void AnimBaseWield::SetWeaponTrailsEnabled(bool enabled)
             }
         }
         ++slot;
-    } while (slot < 5);
+    } while (slot < WeaponSlotEnd);
 }
 
 // Built at startup (0x00AD4B50, 0x00AD4C20, 0x00AD4CA0).

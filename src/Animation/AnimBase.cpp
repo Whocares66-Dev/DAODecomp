@@ -4,6 +4,7 @@
 #include "PCH/AnimationPCH.h"
 #include <limits>
 #include "Graphics/ISceneInstance.h"
+#include "AnimBase/ModelObject.h"
 #include "AnimBaseVFX.h"
 #include "CAppearance.h"
 #include "SoundEventInstance.h"
@@ -60,7 +61,7 @@ void AnimBase::AddModelToScene(Graphics::IBaseObject *model)
 {
     if (sceneInstance != 0 && model != 0)
     {
-        GraphicsStructures::Object *obj = static_cast<GraphicsStructures::Object *>(model);
+        GraphicsStructures::Object *obj = Animation::ModelObject(model);
         if (obj->GetScene() == 0)
         {
             sceneInstance->AddObject(model, true);
@@ -288,7 +289,7 @@ Graphics::ISceneInstance *AnimBase::GetSceneInstance()
     Graphics::ISceneInstance *result = 0;
     if (cur != 0)
     {
-        GraphicsStructures::Object *o = static_cast<GraphicsStructures::Object *>(cur);
+        GraphicsStructures::Object *o = Animation::ModelObject(cur);
         if (o->GetScene() != 0)
         {
             result = o->GetScene();
@@ -304,7 +305,7 @@ bool AnimBase::SetFacingFromDirection(const Math::Vector4f *direction, bool useE
     Graphics::IBaseObject *cur = modelLods->currentModel;
     if (cur != 0)
     {
-        GraphicsStructures::Object *base = static_cast<GraphicsStructures::Object *>(cur);
+        GraphicsStructures::Object *base = Animation::ModelObject(cur);
         if (base != 0)
         {
             Graphics::IRenderable *part = base;
@@ -553,8 +554,7 @@ bool AnimBase::StopVoice(bool deleteEmitter, bool cancelFade)
             FacialAnimation::FacialAnimationPlayer *p = c->GetFacialAnimationPlayer();
             if (p != 0)
             {
-                unsigned char r = (unsigned char)p->StopAnimation(false, true);
-                result = (r & 1) != 0;
+                result &= p->StopAnimation(false, true);
                 if (cancelFade)
                 {
                     p->CancelFadeOut();
@@ -803,7 +803,7 @@ unsigned int AnimBase::GetModelStateBits()
     Graphics::IBaseObject *m = modelLods->currentModel;
     if (m != 0)
     {
-        Physics::PhysicsObject *p = static_cast<GraphicsStructures::Object &>(*m).physicsObject;
+        Physics::PhysicsObject *p = Animation::ModelObject(m)->physicsObject;
         if (p != 0)
         {
             r = p->GetCombinedGroupsMask();
@@ -993,15 +993,7 @@ bool AnimBase::RemoveAllTrees()
     {
         do
         {
-            ECBase::ECString *tree;
-            if ((unsigned int)index < treeNames.InlineSize())
-            {
-                tree = &treeNames.RawFirst()[index];
-            }
-            else
-            {
-                tree = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-            }
+            ECBase::ECString *tree = &treeNames[index];
             result = result & this->RemoveTree(tree, 5);
             --index;
         } while (index >= 0);
