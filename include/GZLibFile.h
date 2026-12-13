@@ -35,7 +35,6 @@ class GZLibFileImpl : public GNewOverrideBase
 
   private:
     __forceinline SInt InflateChunks(int bytes);
-    __forceinline void SaveBacktrack(UByte *psrc, SInt bytesRead, SInt tailSpace);
 };
 
 class GZLibFile : public GFile

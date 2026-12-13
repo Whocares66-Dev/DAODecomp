@@ -166,33 +166,6 @@ SInt GZLibFileImpl::InflateFromStream(void *dst, int bytes)
     return InflateChunks(bytes);
 }
 
-inline int Min(int a, int b)
-{
-    return a < b ? a : b;
-}
-
-inline void GZLibFileImpl::SaveBacktrack(UByte *psrc, SInt bytesRead, SInt tailSpace)
-{
-    int first = Min(tailSpace, bytesRead);
-    if (first > 0)
-    {
-        memcpy(BacktrackBuffer + BacktrackTail, psrc, first);
-        psrc += first;
-        BacktrackTail += first;
-    }
-    if (bytesRead > first)
-    {
-        BacktrackTail = bytesRead - first;
-        memcpy(BacktrackBuffer, psrc, BacktrackTail);
-    }
-    if (BacktrackSize < ZLib_BacktrackSize)
-    {
-        BacktrackSize += bytesRead;
-        if (BacktrackSize > ZLib_BacktrackSize)
-            BacktrackSize = ZLib_BacktrackSize;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00916D70_FUN_00916D70.cpp
 // FUNCTION: 0x00916D70
 GZLibFile::GZLibFile(GFile *f) throw() : pImpl(0)
@@ -253,7 +226,26 @@ SInt GZLibFileImpl::Inflate(UByte *dst, int bytes)
         }
         else if (bytesRead > 0)
         {
-            SaveBacktrack(dst, bytesRead, ZLib_BacktrackSize - BacktrackTail);
+            UByte *source = dst;
+            const int tailSpace = ZLib_BacktrackSize - BacktrackTail;
+            const int first = tailSpace < bytesRead ? tailSpace : bytesRead;
+            if (first > 0)
+            {
+                memcpy(BacktrackBuffer + BacktrackTail, source, first);
+                source += first;
+                BacktrackTail += first;
+            }
+            if (bytesRead > first)
+            {
+                BacktrackTail = bytesRead - first;
+                memcpy(BacktrackBuffer, source, BacktrackTail);
+            }
+            if (BacktrackSize < ZLib_BacktrackSize)
+            {
+                BacktrackSize += bytesRead;
+                if (BacktrackSize > ZLib_BacktrackSize)
+                    BacktrackSize = ZLib_BacktrackSize;
+            }
         }
         UserPos = LogicalStreamPos;
         copied += bytesRead;
