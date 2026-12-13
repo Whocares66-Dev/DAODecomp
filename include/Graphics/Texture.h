@@ -2,7 +2,10 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Multithreading/Mutex.h"
 #include "Multithreading/SynchSafePointerList.h"
-namespace Graphics { class GraphicsDriver; }
+namespace Graphics
+{
+class GraphicsDriver;
+}
 namespace Graphics
 {
 
@@ -18,13 +21,13 @@ class Texture : public Multithreading::SynchSafePointerList<Texture>, public IMe
     int GetType();
     void BindToStage(int stage, Graphics::GraphicsDriver *driver);
     void LockMutex();
-    bool Lock(int *a, int *b, int *c, void *d);
+    bool Lock(int *width, int *height, int *pitch, void **bits);
     bool Unlock();
     void UnlockMutex();
     void ReleaseNative();
-    TextureInternal *GetNativeTexture();         // 0x0053CC40 (folded getter)
-    void SetNativeTexture(TextureInternal *tex); // 0x00423ED0 (folded setter)
-    void SetOverrideTexture(TextureInternal *tex);          // folded setter of +0x10
+    TextureInternal *GetNativeTexture();           // 0x0053CC40 (folded getter)
+    void SetNativeTexture(TextureInternal *tex);   // 0x00423ED0 (folded setter)
+    void SetOverrideTexture(TextureInternal *tex); // folded setter of +0x10
     bool ownsNative;
     TextureInternal *nativeTexture;
     TextureInternal *overrideTexture;

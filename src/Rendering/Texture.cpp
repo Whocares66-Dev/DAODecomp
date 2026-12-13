@@ -81,11 +81,11 @@ void Graphics::Texture::CollectResourceFootprint(MemoryFootprintTally *tally)
 
 // From src/Rendering/0x0053C040_Graphics_Texture_Lock.cpp
 // FUNCTION: 0x0053C040
-bool Graphics::Texture::Lock(int *a, int *b, int *c, void *d)
+bool Graphics::Texture::Lock(int *width, int *height, int *pitch, void **bits)
 {
     if (nativeTexture == 0)
         return false;
-    return nativeTexture->LockTopLevel(a, b, c, static_cast<void **>(d));
+    return nativeTexture->LockTopLevel(width, height, pitch, bits);
 }
 
 // From src/Rendering/0x0053C060_Graphics_Texture_Unlock.cpp

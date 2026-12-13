@@ -5480,7 +5480,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0053BFB0	Graphics::Texture::LockMutex	member	__thiscall	?LockMutex@Texture@Graphics@@QAEXXZ	void Graphics::Texture::LockMutex()	src/Rendering/Texture.cpp
 0x0053BFD0	Graphics::Texture::GetMemoryFootprint	virtual	__thiscall	?GetMemoryFootprint@Texture@Graphics@@UAEXPAH0@Z	void Graphics::Texture::GetMemoryFootprint(int* first, int* second)	src/Rendering/Texture.cpp
 0x0053C020	Graphics::Texture::CollectResourceFootprint	virtual	__thiscall	?CollectResourceFootprint@Texture@Graphics@@UAEXH@Z	void Graphics::Texture::CollectResourceFootprint(int arg)	src/Rendering/Texture.cpp
-0x0053C040	Graphics::Texture::Lock	member	__thiscall	?Lock@Texture@Graphics@@QAE_NPAX000@Z	bool Graphics::Texture::Lock(void* a, void* b, void* c, void* d)	src/Rendering/Texture.cpp
+0x0053C040	Graphics::Texture::Lock	member	__thiscall	?Lock@Texture@Graphics@@QAE_NPAH00PAPAX@Z	bool Graphics::Texture::Lock(int* width, int* height, int* pitch, void** bits)	src/Rendering/Texture.cpp
 0x0053C060	Graphics::Texture::Unlock	member	__thiscall	?Unlock@Texture@Graphics@@QAE_NXZ	bool Graphics::Texture::Unlock()	src/Rendering/Texture.cpp
 0x0053C080	Graphics::Texture::ReleaseNative	member	__thiscall	?ReleaseNative@Texture@Graphics@@QAEXXZ	void Graphics::Texture::ReleaseNative()	src/Rendering/Texture.cpp
 0x0053C0C0	Multithreading::SynchSafePointerList<Graphics::Texture>::SynchSafePointerList	member	__thiscall	??0?$SynchSafePointerList@VTexture@Graphics@@@Multithreading@@QAE@XZ	Multithreading::SynchSafePointerList<Graphics::Texture>::SynchSafePointerList()	src/Core/SynchSafePointerList.cpp
