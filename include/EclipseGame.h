@@ -34,58 +34,57 @@ class PlatformWin32;
 class EclipseGame
 {
   public:
-    EclipseGame(Eclipse::PlatformWin32 *platform); // 0x0040DCB0
-    ~EclipseGame();                                // 0x00406E10
-    void InitDebugHooks();                         // 0x005BDCF0 (folded no-op)
-    static EclipseGame *Create(Eclipse::PlatformWin32 *platform);           // 0x0040DF70
-    static void __cdecl Destroy();                 // 0x00407E00
-    static EclipseGame *Get();                     // 0x00401F30: mov eax,[0x00C1D0A0]
-    bool AreCoreRimFilesLoaded();                  // 0x004021C0 (never reads this)
-    ECBase::ECString ReadInstalledCode();          // 0x00402270 (never reads this)
+    EclipseGame(Eclipse::PlatformWin32 *platform);                           // 0x0040DCB0
+    ~EclipseGame();                                                          // 0x00406E10
+    void InitDebugHooks();                                                   // 0x005BDCF0 (folded no-op)
+    static EclipseGame *Create(Eclipse::PlatformWin32 *platform);            // 0x0040DF70
+    static void __cdecl Destroy();                                           // 0x00407E00
+    static EclipseGame *Get();                                               // 0x00401F30: mov eax,[0x00C1D0A0]
+    bool AreCoreRimFilesLoaded();                                            // 0x004021C0 (never reads this)
+    ECBase::ECString ReadInstalledCode();                                    // 0x00402270 (never reads this)
     ECBase::ECString CodeToLocaleName(const ECBase::ECString &languageCode); // 0x00402390 (never reads this)
     bool FindLanguageEntry(const ECBase::ECString &path, const ECBase::ECString &label, ECBase::ECString &wanted,
                            ECBase::ECDynArray<ECBase::ECString> &fallbacks, ECBase::ECString &out); // 0x00409EA0
-    AddInsManager *GetAddInManager();              // 0x004028F0: the AddInsManager global's address
-    void LoadAddInsXml(bool skipRescan);           // 0x00402CE0
-    OnlineFeatures *GetOnlineFeatures();           // 0x00402900: the OnlineFeatures global's address
-    void DispatchInput();                          // 0x004025B0
-    bool LaunchDebugServer();                      // 0x004027F0
+    AddInsManager *GetAddInManager();    // 0x004028F0: the AddInsManager global's address
+    void LoadAddInsXml(bool skipRescan); // 0x00402CE0
+    OnlineFeatures *GetOnlineFeatures(); // 0x00402900: the OnlineFeatures global's address
+    void DispatchInput();                // 0x004025B0
+    bool LaunchDebugServer();            // 0x004027F0
 
-    int Run(ECBase::ECString *commandLine);    // 0x00410D30
-    bool Update();                 // 0x00412EB0
-    void FrameStep();              // 0x004025C0
-    bool UpdateRenderTimer();      // 0x00402690
-    void RequestExit(int exitCode) // 0x00401BD0
+    int Run(ECBase::ECString *commandLine); // 0x00410D30
+    bool Update();                          // 0x00412EB0
+    void FrameStep();                       // 0x004025C0
+    bool UpdateRenderTimer();               // 0x00402690
+    void RequestExit(int exitCode)          // 0x00401BD0
     {
         Multithreading::ScopedLock lock(&mutex90, false);
         lock.Lock(-1);
         exitCodeField = exitCode;
         exitRequested = 1;
     }
-    void Restart(bool restart);                                  // 0x00403E30
-    void Shutdown();                                             // 0x004031F0
-    bool IsConsoleEnabled();                                     // 0x0054F810 (folded getter)
-    bool IsInputSuspended();                                     // 0x004028A0
-    int IsCapturingMovie();                                      // 0x0068CD60
-    void PauseWhileChunksPending();                              // 0x00405000
-    Rect *GetClientRect(Rect *out);                              // 0x004027C0
-    void SetDisplayMode(int width, int height, bool fullscreen); // 0x004027E0
-    void SetTextureQuality(int level);                           // 0x00402E30
-    void SetCurrentScene(Graphics::ISceneInstance *scene);                           // 0x004028C0
-    Graphics::ISceneInstance *CreateScene(bool createGuiScene,
-                                          bool arg2);   // 0x0040AE60
-    void CreateScenes();                                // 0x0040AFE0
-    void DestroyScene(Graphics::ISceneInstance *scene); // 0x004068C0
-    void RemoveQueuedSceneObjects();                    // 0x00410F00
-    bool CreateGUISystem();                             // 0x004063B0
+    void Restart(bool restart);                                                    // 0x00403E30
+    void Shutdown();                                                               // 0x004031F0
+    bool IsConsoleEnabled();                                                       // 0x0054F810 (folded getter)
+    bool IsInputSuspended();                                                       // 0x004028A0
+    int IsCapturingMovie();                                                        // 0x0068CD60
+    void PauseWhileChunksPending();                                                // 0x00405000
+    Rect *GetClientRect(Rect *out);                                                // 0x004027C0
+    void SetDisplayMode(int width, int height, bool fullscreen);                   // 0x004027E0
+    void SetTextureQuality(int level);                                             // 0x00402E30
+    void SetCurrentScene(Graphics::ISceneInstance *scene);                         // 0x004028C0
+    Graphics::ISceneInstance *CreateScene(bool createCamera, bool createGuiScene); // 0x0040AE60
+    void CreateScenes();                                                           // 0x0040AFE0
+    void DestroyScene(Graphics::ISceneInstance *scene);                            // 0x004068C0
+    void RemoveQueuedSceneObjects();                                               // 0x00410F00
+    bool CreateGUISystem();                                                        // 0x004063B0
     void ProcessCommandLine(ECBase::ECString *commandLine,
                             bool applyDirs); // 0x00407E30
     void ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECString *value,
-                                  bool applyDirs);  // 0x00404B10
-    void ProcessCommandIni();                       // 0x00405A40
-    void SetUpFileAliases();                        // 0x0040F000
-    ECBase::ECString GetLocaleOverride();           // 0x005DD800
-    ECBase::ECString GetVOLanguageOverride();       // 0x005DD7D0
+                                  bool applyDirs); // 0x00404B10
+    void ProcessCommandIni();                      // 0x00405A40
+    void SetUpFileAliases();                       // 0x0040F000
+    ECBase::ECString GetLocaleOverride();          // 0x005DD800
+    ECBase::ECString GetVOLanguageOverride();      // 0x005DD7D0
     ECBase::ECString &GetAutoLoginModule()
     {
         return autoLoginModule;
@@ -120,9 +119,9 @@ class EclipseGame
     static int s_exitCode;   // 0x00C1D094
     static float s_infinity; // 0x00C1D190: the frame timers' reset value (constructor 0x0040DCB0)
 
-    int level;                           // +0x0: -1 0x0040DCDC
-    ECBase::ECString str4;               // +0x4: 0x0040DCE2 (SetTextureQuality 0x00402F6E reaches it)
-    ECBase::ECString str20;              // +0x20: 0x0040DCF0
+    int level;                                          // +0x0: -1 0x0040DCDC
+    ECBase::ECString str4;                              // +0x4: 0x0040DCE2 (SetTextureQuality 0x00402F6E reaches it)
+    ECBase::ECString str20;                             // +0x20: 0x0040DCF0
     Core::ListQueue<Graphics::ISceneInstance *> scenes; // +0x3C: CreateScene calls push_back at 0x0040AFB9
     Graphics::ISceneInstance *mainScene; // +0x4C: CreateScenes stores the CreateScene result at 0x0040AFF3
     Graphics::ISceneInstance *guiScene;  // +0x50: the main camera's GetScene result at 0x0040B013
@@ -179,32 +178,32 @@ class EclipseGame
     unsigned char unk1F3;                // +0x1F3
     bool singleCore;                     // +0x1F4: 0x00410E18 in Run
     ECBase::ECDynArray<Graphics::IBaseObject *> vec1F8; // +0x1F8: 0x0040DE87 (RemoveQueuedSceneObjects 0x00410F00
-                                                             // deletes its elements)
-    unsigned char f208;                                      // +0x208: 0x00404462 in InitializeGame
-    unsigned char f209;                                      // +0x209: 0x0040447B in InitializeGame
-    unsigned char f20a;                                      // +0x20A: 0x0040445B in InitializeGame
-    bool pausedForPendingChunks;                             // +0x20B: set while paused for pending chunks
-    unsigned char unk20C;                                    // +0x20C
-    unsigned char unk20D;                                    // +0x20D
-    unsigned char unk20E;                                    // +0x20E
-    unsigned char unk20F;                                    // +0x20F
-    int screenWidth;                                         // +0x210
-    int screenHeight;                                        // +0x214
-    ECBase::ECString voLanguage;                             // +0x218: 0x0040DECC
-    ECBase::ECString locale;                                 // +0x234: 0x0040DEE1
-    unsigned char f250;                                      // +0x250: 0x00404DE9 in ProcessCommandLineOption
-    unsigned char f251;                                      // +0x251: 0x00404ED3 in ProcessCommandLineOption
-    float captureFrameRate;                                  // +0x254: 0x0040DEEE
-    unsigned char f258;                                      // +0x258: 0x00404E25 in ProcessCommandLineOption
-    unsigned char f259;                                      // +0x259: 0x00404CEA in ProcessCommandLineOption
-    unsigned char unk25A;                                    // +0x25A
-    unsigned char shutdownStarted;                           // +0x25B: 0x0040DF18
-    int frameCount;                                          // +0x25C: 0x0040DF1E
+                                                        // deletes its elements)
+    unsigned char f208;                                 // +0x208: 0x00404462 in InitializeGame
+    unsigned char f209;                                 // +0x209: 0x0040447B in InitializeGame
+    unsigned char f20a;                                 // +0x20A: 0x0040445B in InitializeGame
+    bool pausedForPendingChunks;                        // +0x20B: set while paused for pending chunks
+    unsigned char unk20C;                               // +0x20C
+    unsigned char unk20D;                               // +0x20D
+    unsigned char unk20E;                               // +0x20E
+    unsigned char unk20F;                               // +0x20F
+    int screenWidth;                                    // +0x210
+    int screenHeight;                                   // +0x214
+    ECBase::ECString voLanguage;                        // +0x218: 0x0040DECC
+    ECBase::ECString locale;                            // +0x234: 0x0040DEE1
+    unsigned char f250;                                 // +0x250: 0x00404DE9 in ProcessCommandLineOption
+    unsigned char f251;                                 // +0x251: 0x00404ED3 in ProcessCommandLineOption
+    float captureFrameRate;                             // +0x254: 0x0040DEEE
+    unsigned char f258;                                 // +0x258: 0x00404E25 in ProcessCommandLineOption
+    unsigned char f259;                                 // +0x259: 0x00404CEA in ProcessCommandLineOption
+    unsigned char unk25A;                               // +0x25A
+    unsigned char shutdownStarted;                      // +0x25B: 0x0040DF18
+    int frameCount;                                     // +0x25C: 0x0040DF1E
     Destroyer pending; // +0x260: 0x0040DF24 constructs its queue, 0x0062CFEA adds an ability instance.
-    bool f270;  // +0x270: 0x00404F56 in ProcessCommandLineOption
-    int unk274; // +0x274
-    int unk278; // +0x278
-    int unk27C; // +0x27C
+    bool f270;         // +0x270: 0x00404F56 in ProcessCommandLineOption
+    int unk274;        // +0x274
+    int unk278;        // +0x278
+    int unk27C;        // +0x27C
 
   private:
     bool OnInitializeConsole(); // 0x004137C0 (folded with Stub::ReturnTrue)

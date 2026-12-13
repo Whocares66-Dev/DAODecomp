@@ -276,10 +276,10 @@ static void GetText(CTlkTable *table, int id, ECBase::ECString *out)
 
 ECBase::ECString LookupText(int id)
 {
-    ECBase::ECString tmp;
+    ECBase::ECString text;
     g_tlkTable->tlkFlag = DAT_00AF1110;
-    g_tlkTable->GetString(id, (&tmp), 0);
-    return tmp;
+    g_tlkTable->GetString(id, &text, 0);
+    return text;
 }
 
 extern bool g_splashScreenActive;
@@ -320,9 +320,9 @@ bool CopyFile(const ECBase::ECString &source, const ECBase::ECString &destinatio
 template __declspec(noinline) std::pair<std::list<Graphics::ISceneInstance *>::iterator, bool>::pair();
 template __declspec(noinline) void std::list<Graphics::ISceneInstance *>::push_back(Graphics::ISceneInstance *const &);
 
-static inline void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
+static inline void AddNamedSource(const ECBase::ECString &name, unsigned key, int priority, void *skip, int flags)
 {
-    ECResMan::Manager()->AddSource(&name, flag, priority, skip, 0, p6, 0);
+    ECResMan::Manager()->AddSource(&name, key, priority, skip, 0, flags, 0);
 }
 
 // IGUISystem's inline members and LocString's implicit assignment: COMDATs this object emits ahead of its own
@@ -422,11 +422,10 @@ bool EclipseGame::ShutdownUtilities()
 // FUNCTION: 0x00402CE0
 void EclipseGame::LoadAddInsXml(bool skipRescan)
 {
-    ECBase::ECString path =
-        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"OPTIONS")) + L"AddIns.xml";
+    ECBase::ECString path = ECFileAccess::Aliases::Get()->Find(L"OPTIONS") + L"AddIns.xml";
     ECFileAccess::FileAccess fa(path, DAT_00AF0444, DAT_00AF0458, 2);
 
-    if (fa.handle == (void *)-1)
+    if (fa.handle == INVALID_HANDLE_VALUE)
     {
         GetAddInManager()->CreateDefaultAddInsXml();
     }
@@ -695,13 +694,13 @@ ECBase::ECString EclipseGame::ReadInstalledCode()
     ECBase::ECString result;
     HKEY key;
     DWORD len = 0x100;
-    DWORD type = 1;
+    DWORD type = REG_SZ;
     wchar_t value[256];
-    if (RegOpenKeyExW((HKEY)0x80000002, L"SOFTWARE\\BioWare\\Dragon Age", 0, 1, &key) == 0)
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\BioWare\\Dragon Age", 0, KEY_QUERY_VALUE, &key) == ERROR_SUCCESS)
     {
-        LONG q = RegQueryValueExW(key, L"Language", 0, &type, (LPBYTE)value, &len);
+        LONG status = RegQueryValueExW(key, L"Language", 0, &type, (LPBYTE)value, &len);
         RegCloseKey(key);
-        if (q == 0 && len - 1 <= 0xff)
+        if (status == ERROR_SUCCESS && len - 1 <= 0xff)
         {
             result.Assign(value);
         }
@@ -749,40 +748,40 @@ void EclipseGame::FrameStep()
     Animation::AnimationManager::Get()->Update(timerB4->GetTotalSeconds());
     if (!(frameDeltaSeconds > 0.0f))
         return;
-    float s = s_smoothedFps;
-    s = s + frameDeltaSeconds * (1.0f / frameDeltaSeconds - s);
-    if (0.0 > (double)s)
+    float fps = s_smoothedFps;
+    fps = fps + frameDeltaSeconds * (1.0f / frameDeltaSeconds - fps);
+    if (0.0 > fps)
     {
         s_smoothedFps = 0.0f;
         return;
     }
-    s_smoothedFps = s;
+    s_smoothedFps = fps;
 }
 
 // FUNCTION: 0x00402690
 bool EclipseGame::UpdateRenderTimer()
 {
     timerB8->Update(captureFrameRate);
-    float tmp = timerB8->GetDeltaSeconds();
-    renderDeltaSeconds = tmp;
-    g_graphics->AdvanceApplicationTime(tmp);
+    float deltaSeconds = timerB8->GetDeltaSeconds();
+    renderDeltaSeconds = deltaSeconds;
+    g_graphics->AdvanceApplicationTime(deltaSeconds);
     Eclipse::IGraphicsInternal *gfx = g_graphics;
     gfx->SetSceneTime(timerB8->GetTotalSeconds());
     if (renderDeltaSeconds != 0.0f)
     {
-        tmp = g_framesPerSecond;
-        tmp = tmp + renderDeltaSeconds * (1.0f / renderDeltaSeconds - tmp);
-        if (0.0 > tmp)
+        float fps = g_framesPerSecond;
+        fps = fps + renderDeltaSeconds * (1.0f / renderDeltaSeconds - fps);
+        if (0.0 > fps)
         {
             g_framesPerSecond = 0.0f;
         }
         else
         {
-            g_framesPerSecond = tmp;
+            g_framesPerSecond = fps;
         }
-        tmp = 0.0f;
-        SoundManager::Get()->GetCPUUsage(0, 0, 0, &tmp);
-        g_soundCpuUsage = tmp;
+        float soundCpuUsage = 0.0f;
+        SoundManager::Get()->GetCPUUsage(0, 0, 0, &soundCpuUsage);
+        g_soundCpuUsage = soundCpuUsage;
         return true;
     }
     return false;
@@ -942,16 +941,16 @@ bool EclipseGame::InitializeSound()
 {
     if (!g_ClientOptions->soundDisabled.Get())
     {
-        HWND__ *h = platform->vf10();
-        bool b = g_ClientOptions->useStereoSound.Get();
-        if (SoundManager::Get()->Initialize(false, b, h))
+        HWND window = platform->vf10();
+        bool stereo = g_ClientOptions->useStereoSound.Get();
+        if (SoundManager::Get()->Initialize(false, stereo, window))
         {
             SoundManager::Get()->SyncProjects();
             bool musicDisabled = g_ClientOptions->musicSystemDisabled.Get();
             SoundManager *sound = SoundManager::Get();
             sound->music->Initialize(musicDisabled);
-            bool noAudio = !g_ClientOptions->debugOptions.disableSoundOcclusion.Get();
-            SoundManager::Get()->occlusionEnabled = noAudio;
+            bool occlusionEnabled = !g_ClientOptions->debugOptions.disableSoundOcclusion.Get();
+            SoundManager::Get()->occlusionEnabled = occlusionEnabled;
             g_ClientOptions->ApplyAudioOptions();
             Graphics::IMoviePlayer *moviePlayer = g_graphics->GetMoviePlayer();
             if (moviePlayer != 0)
@@ -1145,8 +1144,7 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
     {
         f259 = 1;
         ECBase::ECString path;
-        path = (ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"LOGS")) + *value) +
-               static_cast<const ECBase::ECString &>("\\");
+        path = (ECFileAccess::Aliases::Get()->Find(L"LOGS") + *value) + "\\";
         ECFileAccess::CreateDirectory(path, true);
         Renderer::SetFlag_0xC1E8B7(1);
         g_graphics->SetScreenshotSequence(path);
@@ -1206,18 +1204,18 @@ int Eclipse::ShutdownTask::Execute(float dt)
 // FUNCTION: 0x00405000
 void EclipseGame::PauseWhileChunksPending()
 {
-    bool bVar1 = false;
+    bool hasPendingRooms = false;
     CCModule *module = g_clientExoApp->GetModule();
     if (module != 0)
     {
         CCArea *area = module->CurrentArea();
         if (area != 0 && area->chunkManager_658 != 0)
         {
-            bVar1 = area->chunkManager_658->HasPendingRooms();
+            hasPendingRooms = area->chunkManager_658->HasPendingRooms();
         }
     }
-    g_areaChunkQueueEmpty = !bVar1;
-    if (bVar1)
+    g_areaChunkQueueEmpty = !hasPendingRooms;
+    if (hasPendingRooms)
     {
         CClientExoApp *app = g_clientExoApp;
         if (app->pausedFlag.Get() == 0)
@@ -1315,29 +1313,29 @@ bool EclipseGame::CreateGUISystem()
 // FUNCTION: 0x004068C0
 void EclipseGame::DestroyScene(Graphics::ISceneInstance *scene)
 {
-    bool bl = false;
+    bool wasCurrent = false;
     Core::ListQueue<Graphics::ISceneInstance *>::Cursor it;
     if (scene != 0)
     {
-        Graphics::ISceneInstance *cur = *scenes.GetFirst(&it);
+        Graphics::ISceneInstance *candidate = *scenes.GetFirst(&it);
         while (it.second)
         {
-            if (cur == scene)
+            if (candidate == scene)
             {
-                Graphics::ISceneInstance *pv = g_graphics->GetCurrentScene();
-                if (pv == cur)
+                Graphics::ISceneInstance *current = g_graphics->GetCurrentScene();
+                if (current == candidate)
                 {
-                    bl = true;
+                    wasCurrent = true;
                 }
                 scenes.erase(&it);
-                if (bl)
+                if (wasCurrent)
                 {
                     Graphics::ISceneInstance *top = *scenes.Top(&it);
                     g_graphics->SetCurrentScene(top);
                 }
                 break;
             }
-            cur = *scenes.GetNext_0xC(&it);
+            candidate = *scenes.GetNext_0xC(&it);
         }
         g_graphics->DestroyScene(scene);
     }
@@ -1582,15 +1580,15 @@ bool EclipseGame::FindLanguageEntry(const ECBase::ECString &path, const ECBase::
 // FUNCTION: 0x0040ABF0 stdext::_Hash<stdext::_Hmap_traits<unsigned int,SmartData::IAttribute*>>::_Copy
 
 // FUNCTION: 0x0040AE60
-Graphics::ISceneInstance *EclipseGame::CreateScene(bool createGuiScene, bool arg2)
+Graphics::ISceneInstance *EclipseGame::CreateScene(bool createCamera, bool createGuiScene)
 {
     Graphics::ISceneInstance *scene = g_graphics->CreateScene();
-    if (createGuiScene || !mainScene)
+    if (createCamera || !mainScene)
     {
         Graphics::ICamera *camera =
             new GraphicsStructures::SceneCamera(&static_cast<const ECBase::ECString &>(L"SceneCamera"), true, 0);
         scene->SetCamera(camera, true, true);
-        if (arg2)
+        if (createGuiScene)
             camera->CreateGuiScene();
         else
             camera->SetScene(guiScene);
@@ -1647,84 +1645,74 @@ bool __fastcall ECResMan::SetUpSources(EclipseGame *game)
 // FUNCTION: 0x0040E4F0
 bool EclipseGame::InitializeGraphics()
 {
-    bool d410;
-    bool uVar3;
-    int iStack44;
-    int iVar6;
-    int iVar7;
-    HWND__ *uVar5;
-    char cVar2;
-    CClientOptions *opts;
-    bool b30;
-    Renderer::ClearColor v;
-
     GUI::InstallScaleformAllocators();
-    cVar2 = platform->CreateMainWindow();
-    if (cVar2 == 1)
+    if (platform->CreateMainWindow() == true)
     {
         g_graphics->EnableGameRendering();
         g_graphics->GetFrequency();
         g_graphics->vf40();
         g_graphics->IsFullScreen();
-        b30 = (EngineServices::Get()->GetByte_0xE4() == 0);
-        opts = g_ClientOptions;
-        d410 = opts->fullScreen.Get();
-        iStack44 = opts->resolutionWidth.Get();
-        iVar6 = opts->resolutionHeight.Get();
-        if (static_cast<unsigned int>(screenWidth) > 0)
+        bool useHAL = !EngineServices::Get()->GetByte_0xE4();
+        CClientOptions *opts = g_ClientOptions;
+        bool fullscreen = opts->fullScreen.Get();
+        unsigned width = opts->resolutionWidth.Get();
+        unsigned height = opts->resolutionHeight.Get();
+        unsigned overrideWidth = screenWidth;
+        if (overrideWidth > 0)
         {
-            iStack44 = screenWidth;
+            width = overrideWidth;
         }
-        if (static_cast<unsigned int>(screenHeight) > 0)
+        unsigned overrideHeight = screenHeight;
+        if (overrideHeight > 0)
         {
-            iVar6 = screenHeight;
+            height = overrideHeight;
         }
         g_graphicsThreadId = Multithreading::GetCurrentThreadId();
-        iVar7 = opts->graphicsDetailLevel.Get();
-        if (iVar7 < 0)
+        int detailLevel = opts->graphicsDetailLevel.Get();
+        if (detailLevel < 0)
         {
-            iVar7 = 0;
+            detailLevel = 0;
         }
-        else if (iVar7 > 3)
+        else if (detailLevel > 3)
         {
-            iVar7 = 3;
+            detailLevel = 3;
         }
-        SetGraphicsDetailLevel(iVar7);
-        iVar7 = opts->texturePack.Get();
-        ::SetTextureQuality(iVar7);
-        uVar3 = opts->debugOptions.enableDefaultPoolTextures.Get();
-        static_cast<Eclipse::IGraphicsInternal *const volatile &>(g_graphics)->SetIgnoreVoicePosition(uVar3);
-        uVar3 = opts->debugOptions.enableCharacterLightRig.Get();
-        g_graphics->SetFlag_0xC7(uVar3);
-        ECBase::ECString name(*opts->debugOptions.defaultSubmissionQueue.GetValueAddress());
-        g_graphics->SetString_0xD0(name);
+        SetGraphicsDetailLevel(detailLevel);
+        ::SetTextureQuality(opts->texturePack.Get());
+        bool defaultPoolTextures = opts->debugOptions.enableDefaultPoolTextures.Get();
+        g_graphics->SetIgnoreVoicePosition(defaultPoolTextures);
+        bool characterLightRig = opts->debugOptions.enableCharacterLightRig.Get();
+        g_graphics->SetFlag_0xC7(characterLightRig);
+        ECBase::ECString submissionQueue(*opts->debugOptions.defaultSubmissionQueue.GetValueAddress());
+        g_graphics->SetString_0xD0(submissionQueue);
         Eclipse::IGraphicsInternal *gfx = g_graphics;
-        uVar5 = platform->vf10();
-        cVar2 = gfx->StartRenderer(uVar5, iStack44, iVar6, d410, b30, 0);
+        HWND window = platform->vf10();
+        bool started = gfx->StartRenderer(window, width, height, fullscreen, useHAL, 0);
+        Renderer::ClearColor clearColor;
         if (unk198 != 0)
         {
-            v.r = 0.0f;
-            v.g = 0.0f;
-            v.b = 1.0f;
-            v.a = 1.0f;
-            g_graphics->SetClearColor(&v);
+            clearColor.r = 0.0f;
+            clearColor.g = 0.0f;
+            clearColor.b = 1.0f;
+            clearColor.a = 1.0f;
+            g_graphics->SetClearColor(&clearColor);
         }
         else if (f199 != 0)
         {
-            v.r = 0.0f;
-            v.g = 1.0f;
-            v.a = 1.0f;
-            v.b = 0.0f;
-            g_graphics->SetClearColor(&v);
+            clearColor.r = 0.0f;
+            clearColor.g = 1.0f;
+            clearColor.a = 1.0f;
+            clearColor.b = 0.0f;
+            g_graphics->SetClearColor(&clearColor);
         }
-        if (cVar2 != 0)
+        if (started)
         {
             GetEclipseGame()->CreateScenes();
             D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->vfunction8();
-            d410 = opts->debugOptions.enableAnimation.Get();
-            static_cast<Eclipse::IGraphicsInternal *const volatile &>(g_graphics)->SetAnimationEnabled(d410);
-            d410 = opts->debugOptions.enableFullPixelShaders.Get();
-            static_cast<Eclipse::IGraphicsInternal *const volatile &>(g_graphics)->SetSimplePixelShaders(!d410);
+            bool animationEnabled = opts->debugOptions.enableAnimation.Get();
+            g_graphics->SetAnimationEnabled(animationEnabled);
+            bool fullPixelShaders = opts->debugOptions.enableFullPixelShaders.Get();
+            g_graphics->SetSimplePixelShaders(!fullPixelShaders);
             if (opts->debugOptions.enableAdaptiveLod.Get())
             {
                 EC::ChunkManager::SetGlobalFlags(1);
@@ -1733,10 +1721,10 @@ bool EclipseGame::InitializeGraphics()
             {
                 EC::ChunkManager::ClearGlobalFlags(1);
             }
-            d410 = opts->enableFrameBufferEffects.Get();
-            static_cast<Eclipse::IGraphicsInternal *const volatile &>(g_graphics)->SetFrameEffectsEnabled(d410);
-            d410 = opts->debugOptions.forceTextureMemoryLimit.Get();
-            TexManager::TextureManager::Get()->SetFlag_0xA9(d410, 0);
+            bool frameEffectsEnabled = opts->enableFrameBufferEffects.Get();
+            g_graphics->SetFrameEffectsEnabled(frameEffectsEnabled);
+            bool forceTextureLimit = opts->debugOptions.forceTextureMemoryLimit.Get();
+            TexManager::TextureManager::Get()->SetFlag_0xA9(forceTextureLimit, 0);
             return true;
         }
     }
@@ -1748,11 +1736,9 @@ bool EclipseGame::InitializeGraphics()
 // FUNCTION: 0x0040AFE0
 void EclipseGame::CreateScenes()
 {
-    Graphics::ISceneInstance *s = CreateScene(true, true);
-    mainScene = s;
-    s->SetName(L"MainScene");
-    Graphics::ICamera *g = mainScene->GetCamera();
-    guiScene = g->GetScene();
+    mainScene = CreateScene(true, true);
+    mainScene->SetName(L"MainScene");
+    guiScene = mainScene->GetCamera()->GetScene();
     guiScene->SetName(L"GUIScene");
     g_graphics->SetCurrentScene(mainScene);
 }
@@ -1915,10 +1901,10 @@ void EclipseGame::SetUpFileAliases()
         ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
         if (!ECFileAccess::FindAllFiles(&modPath, &files, false))
         {
-            int pos = (int)cwdStr.rfind(L'\\');
-            if (pos >= 0)
+            int lastSeparator = cwdStr.rfind(L'\\');
+            if (lastSeparator >= 0)
             {
-                cwdStr = cwdStr.Left(pos + 1);
+                cwdStr = cwdStr.Left(lastSeparator + 1);
                 modPath = cwdStr + L"modules";
                 if (ECFileAccess::FindAllFiles(&modPath, &files, false))
                 {
@@ -2095,15 +2081,13 @@ int EclipseGame::Run(ECBase::ECString *commandLine)
     ProcessCommandLine(commandLine, false);
     ProcessCommandIni();
     Multithreading::ThreadManager *tm = Multithreading::ThreadManager::Get();
-    bool mode = singleCore;
-    tm->Initialize(mode);
-    Multithreading::Task *t1 = (Multithreading::Task *)new Eclipse::InitializeTask();
-    tm->QueueTask(t1, 0);
+    bool useSingleCore = singleCore;
+    tm->Initialize(useSingleCore);
+    tm->QueueTask(new Eclipse::InitializeTask(), 0);
     tm->StartAndWait();
     tm->DrainWorkerQueues();
     tm->ResetEvent();
-    Multithreading::Task *t2 = (Multithreading::Task *)new Eclipse::ShutdownTask();
-    tm->QueueTask(t2, 0);
+    tm->QueueTask(new Eclipse::ShutdownTask(), 0);
     tm->WaitEvent();
     tm->StopWorkerThreads();
     if (EngineServices::Get() != 0)
@@ -2140,9 +2124,8 @@ bool EclipseGame::Update()
     {
         return false;
     }
-    OnlineFeatures *p = GetOnlineFeatures();
-    OnlineFeatures *of = p;
-    p->Update();
+    OnlineFeatures *onlineFeatures = GetOnlineFeatures();
+    onlineFeatures->Update();
     GetAddInManager()->WriteAddInsXmlIfDirty();
     if (applyGammaPending != 0)
     {
@@ -2162,12 +2145,12 @@ bool EclipseGame::Update()
         g_graphics->RequestRendererReload();
     }
     platform->ApplyPendingDisplayMode();
-    bool bl = UpdateRenderTimer();
+    bool renderTimerAdvanced = UpdateRenderTimer();
     if (g_removeQueuedSceneObjectsEnabled == 1)
     {
         RemoveQueuedSceneObjects();
     }
-    if (bl)
+    if (renderTimerAdvanced)
     {
         if (g_clientExoApp->FrameUpdate())
             goto quit;
@@ -2178,7 +2161,7 @@ bool EclipseGame::Update()
             goto quit;
     }
     FrameStep();
-    if (bl)
+    if (renderTimerAdvanced)
     {
         g_graphics->UpdateFrame(true);
     }
@@ -2211,7 +2194,7 @@ skip:
     else if (pendingStartupAction == 3)
     {
         pendingStartupAction = 0;
-        if (of->prcRebootFlag != 0 && g_clientExoApp != 0)
+        if (onlineFeatures->prcRebootFlag != 0 && g_clientExoApp != 0)
         {
             IGUISystem *gui = g_clientExoApp->guiSystem;
             if (gui)
@@ -2283,7 +2266,7 @@ int Eclipse::UpdateTask::Execute(float step)
 void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
                           SmartData::NamedMemberLookup>::AddMember(unsigned int key, SmartData::IAttribute *member)
 {
-    GetValueAddress()->InsertIfAbsent(key, static_cast<IAttribute *>(member));
+    GetValueAddress()->InsertIfAbsent(key, member);
     NotifyObservers();
 }
 
