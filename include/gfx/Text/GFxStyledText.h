@@ -78,7 +78,7 @@ class GFxTextParagraph : public GNewOverrideBase
     }
 
     GFxTextFormat *GetTextFormatPtr(UPInt pos) const;
-    void SetFormat(const GFxTextParagraphFormat *pfmt);
+    void SetFormat(GFxTextParagraphFormat *pfmt);
 
     void AppendTermNull(GFxTextAllocator *pallocator, const GFxTextFormat *pdefTextFmt);
     void RemoveTermNull();

@@ -21608,7 +21608,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x00985D30		member	__thiscall	?FUN_00985D30@Data@@QAEPAXHHHPAURef@@@Z	void* Data::FUN_00985D30(int a, int b, int c, Ref* p)	src/ThirdParty_Scaleform/0x00985D30_FUN_00985D30.cpp
 0x00985D80		member	__thiscall	?FUN_00985D80@Buffer@@QAEXHPBXI@Z	void Buffer::FUN_00985D80(int, const void* source, unsigned int count)	src/ThirdParty_Scaleform/0x00985D80_FUN_00985D80.cpp
 0x00985DD0		member	__thiscall	?FUN_00985DD0@Buffer@@QAEXHPB_WH@Z	void Buffer::FUN_00985DD0(int a, const wchar_t* source, int count)	src/ThirdParty_Scaleform/0x00985DD0_FUN_00985DD0.cpp
-0x00985E10	GFxTextParagraph::SetFormat	member	__thiscall	?SetFormat@GFxTextParagraph@@AAEXPBVGFxTextParagraphFormat@@@Z	void GFxTextParagraph::SetFormat(const GFxTextParagraphFormat *fmtArg)	src/ThirdParty_Scaleform/GFxStyledText.cpp
+0x00985E10	GFxTextParagraph::SetFormat	member	__thiscall	?SetFormat@GFxTextParagraph@@AAEXPAVGFxTextParagraphFormat@@@Z	void GFxTextParagraph::SetFormat(GFxTextParagraphFormat *fmtArg)	src/ThirdParty_Scaleform/GFxStyledText.cpp
 0x00985E50	GFxStyledText::SetDefaultParagraphFormat	member	__thiscall	?SetDefaultParagraphFormat@GFxStyledText@@QAEXPBVGFxTextParagraphFormat@@@Z	void GFxStyledText::SetDefaultParagraphFormat(const GFxTextParagraphFormat *defaultParagraphFmtArg)	src/ThirdParty_Scaleform/GFxStyledText.cpp
 0x00985E80		free	__fastcall	?FUN_00985E80@@YIXPAUData@@PAXI@Z	void __fastcall FUN_00985E80(Data* self, void*, unsigned int n)	src/ThirdParty_Scaleform/0x00985E80_FUN_00985E80.cpp
 0x00985F10		member	__thiscall	?Assign@Handle@@QAEPAU1@ABU1@@Z	Handle* Handle::Assign(const Handle& o)	src/ThirdParty_Scaleform/0x00985F10_FUN_00985F10.cpp

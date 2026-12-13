@@ -141,9 +141,9 @@ bool GFxTextParagraph::HasNewLine() const
 
 UPInt GFxTextParagraph::TextBuffer::GetLength() const
 {
-    int lenVar = int(Size);
+    const SPInt length = Size;
 
-    if (lenVar > 0 && pText[lenVar - 1] == '\0')
+    if (length > 0 && pText[length - 1] == '\0')
         return Size - 1;
 
     return Size;
@@ -351,8 +351,8 @@ void GFxTextParagraph::SetText(GFxTextAllocator *allocatorArg, const wchar_t *st
     GASSERT(lengthArg <= GFC_MAX_UPINT);
     if (lengthArg != GFC_MAX_UPINT)
     {
-
-        for (SPInt iVar = SPInt(lengthArg) - 1; iVar >= 0; --iVar)
+        const SPInt length = lengthArg;
+        for (SPInt iVar = length - 1; iVar >= 0; --iVar)
         {
             if (stringArg[iVar] == '\0')
             {
@@ -366,9 +366,9 @@ void GFxTextParagraph::SetText(GFxTextAllocator *allocatorArg, const wchar_t *st
 }
 
 // FUNCTION: 0x00985E10
-void GFxTextParagraph::SetFormat(const GFxTextParagraphFormat *fmtArg)
+void GFxTextParagraph::SetFormat(GFxTextParagraphFormat *fmtArg)
 {
-    pFormat = const_cast<GFxTextParagraphFormat *>(fmtArg);
+    pFormat = fmtArg;
     ++ModCounter;
 }
 
@@ -643,7 +643,7 @@ bool GFxStyledText::ParseHtmlImpl(const Char *phtml, UPInt htmlSize, GFxStyledTe
                 elemName, elemLen, elementsTable, sizeof(elementsTable) / sizeof(elementsTable[0]));
             plastElemDesc = pelemDesc;
 
-            int prevStackIndex = int(elementsStack.size() - 1);
+            const SPInt prevStackIndex = elementsStack.size() - 1;
 
             if (pelemDesc && pelemDesc->EmptyElement)
             {
@@ -714,7 +714,7 @@ bool GFxStyledText::ParseHtmlImpl(const Char *phtml, UPInt htmlSize, GFxStyledTe
                                         int v;
                                         if (parser.ParseInt(&v, pattrVal, attrValSz) && v >= 0)
                                         {
-                                            imgInfo.Width = PixelsToTwips(UInt(v));
+                                            imgInfo.Width = PixelsToTwips<UInt>(v);
                                         }
                                     }
                                     break;
@@ -722,7 +722,7 @@ bool GFxStyledText::ParseHtmlImpl(const Char *phtml, UPInt htmlSize, GFxStyledTe
                                         int v;
                                         if (parser.ParseInt(&v, pattrVal, attrValSz) && v >= 0)
                                         {
-                                            imgInfo.Height = PixelsToTwips(UInt(v));
+                                            imgInfo.Height = PixelsToTwips<UInt>(v);
                                         }
                                     }
                                     break;
@@ -1447,9 +1447,10 @@ GFxTextParagraph::FormatRunIterator::FormatRunIterator(const TextFormatArrayType
 {
     if (!FormatIterator.IsFinished())
     {
-        if (!FormatIterator->Contains(indexArg))
+        const SPInt index = indexArg;
+        if (!FormatIterator->Contains(index))
         {
-            if (SPInt(indexArg) > FormatIterator->Index)
+            if (index > FormatIterator->Index)
             {
                 CurTextIndex = FormatIterator->Index;
                 CurTextIndex += FormatIterator->Length;
@@ -1470,18 +1471,13 @@ const GFxTextParagraph::StyledTextRun &GFxTextParagraph::FormatRunIterator::oper
     {
         const TextFormatRunType &fmtRangeVar = *FormatIterator;
         GASSERT(fmtRangeVar.Index >= 0);
-        if (CurTextIndex < UPInt(fmtRangeVar.Index))
+        const UPInt runStart = fmtRangeVar.Index;
+        if (CurTextIndex < runStart)
         {
-
-            return PlaceHolder.Set(pText->ToWStr() + CurTextIndex, CurTextIndex, fmtRangeVar.Index - CurTextIndex,
-                                   NULL);
+            return PlaceHolder.Set(pText->ToWStr() + CurTextIndex, CurTextIndex, runStart - CurTextIndex, NULL);
         }
-        else
-        {
-            GASSERT(fmtRangeVar.Index >= 0 && UPInt(fmtRangeVar.Index) == CurTextIndex);
-            return PlaceHolder.Set(pText->ToWStr() + fmtRangeVar.Index, fmtRangeVar.Index, fmtRangeVar.Length,
-                                   fmtRangeVar.GetData());
-        }
+        GASSERT(runStart == CurTextIndex);
+        return PlaceHolder.Set(pText->ToWStr() + runStart, runStart, fmtRangeVar.Length, fmtRangeVar.GetData());
     }
     return PlaceHolder.Set(pText->ToWStr() + CurTextIndex, CurTextIndex, pText->GetSize() - CurTextIndex, NULL);
 }
@@ -1494,15 +1490,15 @@ void GFxTextParagraph::FormatRunIterator::operator++()
     {
         const TextFormatRunType &fmtRangeVar = *FormatIterator;
         GASSERT(fmtRangeVar.Index >= 0);
-        if (CurTextIndex < UPInt(fmtRangeVar.Index))
+        const UPInt runStart = fmtRangeVar.Index;
+        if (CurTextIndex < runStart)
         {
-            CurTextIndex = fmtRangeVar.Index;
+            CurTextIndex = runStart;
         }
         else
         {
-            GASSERT(UPInt(fmtRangeVar.Index) == CurTextIndex);
+            GASSERT(runStart == CurTextIndex);
             CurTextIndex += fmtRangeVar.Length;
-
             ++FormatIterator;
         }
     }
@@ -1513,11 +1509,12 @@ void GFxTextParagraph::FormatRunIterator::operator++()
 // FUNCTION: 0x00987850
 void GFxTextParagraph::FormatRunIterator::SetTextPos(UPInt newTextPosArg)
 {
+    const SPInt position = newTextPosArg;
     while (!IsFinished())
     {
         const GFxTextParagraph::StyledTextRun &stRunVar = *(*this);
 
-        if (stRunVar.Index >= SPInt(newTextPosArg))
+        if (stRunVar.Index >= position)
             break;
         operator++();
     }
@@ -1530,7 +1527,8 @@ GFxTextParagraph::CharactersIterator::CharactersIterator(const GFxTextParagraph 
 {
     if (!FormatIterator.IsFinished())
     {
-        if (!FormatIterator->Contains(indexArg) && SPInt(indexArg) > FormatIterator->Index)
+        const SPInt index = indexArg;
+        if (!FormatIterator->Contains(index) && index > FormatIterator->Index)
         {
             ++FormatIterator;
         }
@@ -1548,7 +1546,8 @@ GFxTextParagraph::CharacterInfo &GFxTextParagraph::CharactersIterator::operator*
         {
             const TextFormatRunType &fmtRangeVar = *FormatIterator;
             GASSERT(fmtRangeVar.Index >= 0);
-            if (CurTextIndex < UPInt(fmtRangeVar.Index))
+            const UPInt runStart = fmtRangeVar.Index;
+            if (CurTextIndex < runStart)
             {
 
                 PlaceHolder.pFormat = NULL;
@@ -1581,7 +1580,8 @@ void GFxTextParagraph::CharactersIterator::operator++()
         {
             const TextFormatRunType &fmtRangeVar = *FormatIterator;
             GASSERT(fmtRangeVar.Index >= 0);
-            if (CurTextIndex >= UPInt(fmtRangeVar.NextIndex()))
+            const UPInt runEnd = fmtRangeVar.NextIndex();
+            if (CurTextIndex >= runEnd)
             {
                 ++FormatIterator;
             }
@@ -1632,6 +1632,13 @@ GFxStyledText::ParagraphsIterator GFxStyledText::GetNearestParagraphByIndex(UPIn
     return ParagraphsIterator();
 }
 
+static inline void AppendIntegerAndQuote(GFxString &html, int value)
+{
+    char buffer[20];
+    gfc_sprintf(buffer, sizeof(buffer), "%d\"", value);
+    html += buffer;
+}
+
 // FUNCTION: 0x00987AF0
 GFxString GFxStyledText::GetHtml() const
 {
@@ -1649,37 +1656,27 @@ GFxString GFxStyledText::GetHtml() const
         if (araFormatVar.IsIndentSet())
         {
             retStrVar += " INDENT=\"";
-            char bufVar[20];
-            gfc_sprintf(bufVar, 20, "%d\"", araFormatVar.GetIndent());
-            retStrVar += bufVar;
+            AppendIntegerAndQuote(retStrVar, araFormatVar.GetIndent());
         }
         if (araFormatVar.IsBlockIndentSet())
         {
             retStrVar += " BLOCKINDENT=\"";
-            char bufVar[20];
-            gfc_sprintf(bufVar, 20, "%d\"", araFormatVar.GetBlockIndent());
-            retStrVar += bufVar;
+            AppendIntegerAndQuote(retStrVar, araFormatVar.GetBlockIndent());
         }
         if (araFormatVar.IsLeftMarginSet())
         {
             retStrVar += " LEFTMARGIN=\"";
-            char bufVar[20];
-            gfc_sprintf(bufVar, 20, "%d\"", araFormatVar.GetLeftMargin());
-            retStrVar += bufVar;
+            AppendIntegerAndQuote(retStrVar, araFormatVar.GetLeftMargin());
         }
         if (araFormatVar.IsRightMarginSet())
         {
             retStrVar += " RIGHTMARGIN=\"";
-            char bufVar[20];
-            gfc_sprintf(bufVar, 20, "%d\"", araFormatVar.GetRightMargin());
-            retStrVar += bufVar;
+            AppendIntegerAndQuote(retStrVar, araFormatVar.GetRightMargin());
         }
         if (araFormatVar.IsLeadingSet())
         {
             retStrVar += " LEADING=\"";
-            char bufVar[20];
-            gfc_sprintf(bufVar, 20, "%d\"", araFormatVar.GetLeading());
-            retStrVar += bufVar;
+            AppendIntegerAndQuote(retStrVar, araFormatVar.GetLeading());
         }
         if (araFormatVar.IsTabStopsSet())
         {
@@ -1691,7 +1688,8 @@ GFxString GFxStyledText::GetHtml() const
                 char bufVar[20];
                 if (iVar > 0)
                     retStrVar += ",";
-                gfc_sprintf(bufVar, 20, "%d", tabStopsVar[iVar]);
+                const int tabStop = tabStopsVar[iVar];
+                gfc_sprintf(bufVar, sizeof(bufVar), "%d", tabStop);
                 retStrVar += bufVar;
             }
             retStrVar += "\"";
@@ -1732,64 +1730,53 @@ GFxString GFxStyledText::GetHtml() const
                 GASSERT(!imageVar || runVar.pFormat->IsImageDescSet());
                 if (imageVar)
                 {
-                    if (imageVar)
-                    {
-                        isImageTagVar = true;
-                        retStrVar += "<IMG SRC=\"";
+                    isImageTagVar = true;
+                    retStrVar += "<IMG SRC=\"";
 
-                        retStrVar += imageVar->Url;
-                        retStrVar += "\"";
-                        if (imageVar->ScreenWidth > 0)
-                        {
-                            retStrVar += " WIDTH=\"";
-                            char bufVar[20];
-                            gfc_sprintf(bufVar, 20, "%d\"", TwipsToPixels(imageVar->ScreenWidth));
-                            retStrVar += bufVar;
-                        }
-                        if (imageVar->ScreenHeight > 0)
-                        {
-                            retStrVar += " HEIGHT=\"";
-                            char bufVar[20];
-                            gfc_sprintf(bufVar, 20, "%d\"", TwipsToPixels(imageVar->ScreenHeight));
-                            retStrVar += bufVar;
-                        }
-                        if (imageVar->VSpace != 0)
-                        {
-                            retStrVar += " VSPACE=\"";
-                            char bufVar[20];
-                            gfc_sprintf(bufVar, 20, "%d\"", TwipsToPixels(imageVar->VSpace));
-                            retStrVar += bufVar;
-                        }
-                        if (imageVar->HSpace != 0)
-                        {
-                            retStrVar += " HSPACE=\"";
-                            char bufVar[20];
-                            gfc_sprintf(bufVar, 20, "%d\"", TwipsToPixels(imageVar->HSpace));
-                            retStrVar += bufVar;
-                        }
-                        if (!imageVar->Id.IsEmpty())
-                        {
-                            retStrVar += " ID=\"";
-                            retStrVar += imageVar->Id;
-                            retStrVar += "\"";
-                        }
-                        retStrVar += " ALIGN=\"";
-                        switch (imageVar->Alignment)
-                        {
-                        case GFxStyledText::HTMLImageTagInfo::Align_Left:
-                            retStrVar += "left";
-                            break;
-                        case GFxStyledText::HTMLImageTagInfo::Align_Right:
-                            retStrVar += "right";
-                            break;
-                        case GFxStyledText::HTMLImageTagInfo::Align_BaseLine:
-                            retStrVar += "baseline";
-                            break;
-                        default:
-                            break;
-                        }
-                        retStrVar += "\">";
+                    retStrVar += imageVar->Url;
+                    retStrVar += "\"";
+                    if (imageVar->ScreenWidth > 0)
+                    {
+                        retStrVar += " WIDTH=\"";
+                        AppendIntegerAndQuote(retStrVar, TwipsToPixels(imageVar->ScreenWidth));
                     }
+                    if (imageVar->ScreenHeight > 0)
+                    {
+                        retStrVar += " HEIGHT=\"";
+                        AppendIntegerAndQuote(retStrVar, TwipsToPixels(imageVar->ScreenHeight));
+                    }
+                    if (imageVar->VSpace != 0)
+                    {
+                        retStrVar += " VSPACE=\"";
+                        AppendIntegerAndQuote(retStrVar, TwipsToPixels(imageVar->VSpace));
+                    }
+                    if (imageVar->HSpace != 0)
+                    {
+                        retStrVar += " HSPACE=\"";
+                        AppendIntegerAndQuote(retStrVar, TwipsToPixels(imageVar->HSpace));
+                    }
+                    if (!imageVar->Id.IsEmpty())
+                    {
+                        retStrVar += " ID=\"";
+                        retStrVar += imageVar->Id;
+                        retStrVar += "\"";
+                    }
+                    retStrVar += " ALIGN=\"";
+                    switch (imageVar->Alignment)
+                    {
+                    case GFxStyledText::HTMLImageTagInfo::Align_Left:
+                        retStrVar += "left";
+                        break;
+                    case GFxStyledText::HTMLImageTagInfo::Align_Right:
+                        retStrVar += "right";
+                        break;
+                    case GFxStyledText::HTMLImageTagInfo::Align_BaseLine:
+                        retStrVar += "baseline";
+                        break;
+                    default:
+                        break;
+                    }
+                    retStrVar += "\">";
                 }
                 else
                 {
@@ -1803,9 +1790,7 @@ GFxString GFxStyledText::GetHtml() const
                     if (runVar.pFormat->IsFontSizeSet())
                     {
                         retStrVar += " SIZE=\"";
-                        char bufVar[20];
-                        gfc_sprintf(bufVar, 20, "%d\"", UInt(runVar.pFormat->GetFontSize()));
-                        retStrVar += bufVar;
+                        AppendIntegerAndQuote(retStrVar, UInt(runVar.pFormat->GetFontSize()));
                     }
                     if (runVar.pFormat->IsColorSet())
                     {
@@ -2004,11 +1989,11 @@ SPInt GFxTextParagraph::TextBuffer::StrChr(const wchar_t *textArg, UPInt lengthA
 
 void GFxTextParagraph::TextBuffer::StripTrailingNewLines()
 {
-    int lenVar = int(Size);
+    SPInt length = Size;
 
-    if (lenVar > 0 && pText[lenVar - 1] == 0)
-        --lenVar;
-    for (int iVar = lenVar - 1; iVar >= 0 && (pText[iVar] == '\n' || pText[iVar] == '\r'); --iVar)
+    if (length > 0 && pText[length - 1] == 0)
+        --length;
+    for (SPInt iVar = length - 1; iVar >= 0 && (pText[iVar] == '\n' || pText[iVar] == '\r'); --iVar)
     {
         --Size;
         pText[iVar] = 0;
@@ -2505,6 +2490,7 @@ void GFxTextParagraph::Copy(GFxTextAllocator *allocatorArg, const GFxTextParagra
     {
         InsertString(allocatorArg, srcParaArg.GetText() + startSrcIndexArg, startDestIndexArg, lengthArg);
 
+        const SPInt sourceStart = startSrcIndexArg;
         FormatRunIterator fmtItVar = srcParaArg.GetIteratorAt(startSrcIndexArg);
         UPInt remainingLenVar = lengthArg;
         for (; !fmtItVar.IsFinished() && remainingLenVar > 0; ++fmtItVar)
@@ -2513,7 +2499,7 @@ void GFxTextParagraph::Copy(GFxTextAllocator *allocatorArg, const GFxTextParagra
 
             SPInt idxVar;
             UPInt lenVar;
-            if (runVar.Index < SPInt(startSrcIndexArg))
+            if (runVar.Index < sourceStart)
             {
                 idxVar = 0;
                 lenVar = runVar.Length - (startSrcIndexArg - runVar.Index);
@@ -2708,7 +2694,7 @@ GFxTextParagraph *GFxStyledText::InsertNewParagraph(GFxStyledText::ParagraphsIte
         return AppendNewParagraph(defParaFmtArg);
     else
     {
-        UPInt indexVar = UPInt(iterArg.get_index());
+        const UPInt indexVar = iterArg.get_index();
         UPInt nextPosVar = 0;
         if (indexVar > 0)
         {
@@ -2738,7 +2724,7 @@ GFxTextParagraph *GFxStyledText::InsertCopyOfParagraph(GFxStyledText::Paragraphs
         return AppendCopyOfParagraph(srcParaArg);
     else
     {
-        UPInt indexVar = UPInt(iterArg.get_index());
+        const UPInt indexVar = iterArg.get_index();
         UPInt nextPosVar = 0;
         if (indexVar > 0)
         {
@@ -3083,7 +3069,7 @@ UPInt GFxStyledText::InsertString(const wchar_t *strArg, UPInt osArg, UPInt leng
             ++newParaIterVar;
             GFxTextParagraph &newParaVar = *InsertNewParagraph(newParaIterVar, defParaFmtArg);
 
-            newParaVar.SetFormat(paraVar->GetFormat());
+            newParaVar.SetFormat(paraVar->pFormat);
             GASSERT(newParaVar.GetFormat());
 
             newParaVar.Copy(pTextAllocator, *paraVar, indexInParaVar, 0, paraVar->GetSize() - indexInParaVar);
@@ -3170,7 +3156,7 @@ UPInt GFxStyledText::InsertStyledText(const GFxStyledText &textArg, UPInt osArg,
         GASSERT(srcParaVar && destParaVar);
         destParaVar->Copy(pTextAllocator, *srcParaVar, 0, indexInParaVar, srcParaVar->GetLength());
         if (indexInParaVar == 0)
-            destParaVar->SetFormat(srcParaVar->GetFormat());
+            destParaVar->SetFormat(srcParaVar->pFormat);
 
         nextParaStartingPosVar += destParaVar->GetSize();
         ++destParaIterVar;
