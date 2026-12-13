@@ -676,16 +676,12 @@ bool GameModePartyPicker::HandleMessage(const ::UnselectPartyMemberMessage &mess
 // FUNCTION: 0x00767230
 bool GameModePartyPicker::HandleMessage(const ClearPartyPickerMessage &msg)
 {
-    unsigned char i = 0;
-    do
+    for (unsigned char slot = 0; slot < 4; ++slot)
     {
-        {
-            UnselectPartyMemberMessage m;
-            m.slot = i;
-            HandleMessage(m);
-        }
-        i = i + 1;
-    } while (i < 4);
+        UnselectPartyMemberMessage unselect;
+        unselect.slot = slot;
+        HandleMessage(unselect);
+    }
     return true;
 }
 
@@ -1191,11 +1187,6 @@ GameModePartyPicker::GameModePartyPicker(GameModeController *a, CameraRig *b)
     AddNamedMember(L"LockedPartyMembers", &lockedPartyMembers);
 }
 
-static inline void ResumeSoundCategory(const ECBase::ECString &name)
-{
-    SoundManager::Get()->SetCategoryPaused(name, false);
-}
-
 // FUNCTION: 0x0076BEC0
 void GameModePartyPicker::Leave(int arg)
 {
@@ -1205,8 +1196,7 @@ void GameModePartyPicker::Leave(int arg)
         scratchWaypoint = 0;
     }
     g_clientExoApp->guiSystem->CloseScene(0x22);
-    unsigned int i = 0;
-    while (i < entries.InlineSize())
+    for (unsigned int i = 0; i < entries.InlineSize(); ++i)
     {
         entries.GetOrDefault(i)->clone->ResetVisualState();
         StageEntry *e = entries.GetOrDefault(i);
@@ -1215,7 +1205,6 @@ void GameModePartyPicker::Leave(int arg)
             delete e->clone;
             e->clone = 0;
         }
-        ++i;
     }
     entries.Clear(0);
     lockedPartyMembers.GetValueAddress()->Clear(0);
@@ -1230,11 +1219,9 @@ void GameModePartyPicker::Leave(int arg)
     v0f4.Clear(0);
     v104.Clear(0);
     v114.Clear(0);
-    ResumeSoundCategory(L"ambient");
-    ResumeSoundCategory(L"vfxamb_combat");
-    {
-        DeactivateInputMode(0, L"GameModePartyPicker");
-    }
+    SoundManager::Get()->SetCategoryPaused(L"ambient", false);
+    SoundManager::Get()->SetCategoryPaused(L"vfxamb_combat", false);
+    DeactivateInputMode(0, L"GameModePartyPicker");
     GameMode::Leave(arg);
 }
 
@@ -1243,19 +1230,6 @@ static inline void AddUniqueLockedMember(ECBase::ECDynArray<SmartData::Attribute
 {
     if (list.IndexOf(value) == -1)
         list.push_back(value);
-}
-
-static __forceinline void LockPartyMember(
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned> >, SmartData::IndexedMemberLookup> &members,
-    unsigned id)
-{
-    AddUniqueLockedMember(*members.GetValueAddress(), SmartData::Attribute<unsigned>(id));
-}
-
-static inline void SetSelectedPartyMember(
-    SmartData::Attribute<ECBase::ECDynArray<unsigned>, ObjectIDArrayMemberLookup> &members, int slot, unsigned id)
-{
-    (*members.GetValueAddress())[slot] = id;
 }
 
 // FUNCTION: 0x0076C170
@@ -1310,7 +1284,8 @@ void GameModePartyPicker::BuildEntries()
         StageEntry &entry = *entries.GetOrDefault(index);
         if (entry.state == 7 || entry.isLeader)
         {
-            LockPartyMember(lockedPartyMembers, entry.creature);
+            const unsigned id = entry.creature;
+            AddUniqueLockedMember(*lockedPartyMembers.GetValueAddress(), SmartData::Attribute<unsigned>(id));
             lockedPartyMembers.NotifyObservers();
         }
         if (entry.state == 1 || entry.state == 7 || entry.isLeader)
@@ -1318,7 +1293,9 @@ void GameModePartyPicker::BuildEntries()
             if (chosenCount < 4)
             {
                 entry.slot = chosenCount;
-                SetSelectedPartyMember(selectedPartyMember, chosenCount, entry.creature);
+                const unsigned id = entry.creature;
+                const int slot = chosenCount;
+                (*selectedPartyMember.GetValueAddress())[slot] = id;
                 selectedPartyMember.NotifyObservers();
             }
             ++chosenCount;
