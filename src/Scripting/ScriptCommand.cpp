@@ -11447,25 +11447,25 @@ int CVirtualMachineCommands::SETATMOSPHERE(int, int)
             atmosphere->sunColor.b = value;
             break;
         case 3:
-            atmosphere->m34 = value;
+            atmosphere->sunIntensity = value;
             break;
         case 4:
-            atmosphere->m38 = value;
+            atmosphere->turbidity = value;
             break;
         case 5:
-            atmosphere->m3c = value;
+            atmosphere->earthReflectance = value;
             break;
         case 6:
-            atmosphere->m40 = value;
+            atmosphere->mieMultiplier = value;
             break;
         case 7:
-            atmosphere->m44 = value;
+            atmosphere->rayleighMultiplier = value;
             break;
         case 9:
-            atmosphere->m48 = value;
+            atmosphere->distanceMultiplier = value;
             break;
         case 10:
-            atmosphere->m50 = value;
+            atmosphere->phaseEccentricity = value;
             break;
         case 11:
             atmosphere->cloudColor.r = value;
@@ -11477,40 +11477,40 @@ int CVirtualMachineCommands::SETATMOSPHERE(int, int)
             atmosphere->cloudColor.b = value;
             break;
         case 14:
-            atmosphere->m54 = value;
+            atmosphere->cloudDensity = value;
             break;
         case 15:
-            atmosphere->m58 = value;
+            atmosphere->cloudSharpness = value;
             break;
         case 16:
-            atmosphere->m5c = value;
+            atmosphere->cloudDepth = value;
             break;
         case 17:
-            atmosphere->m60 = value;
+            atmosphere->cloudRangeMultiplier1 = value;
             break;
         case 18:
-            atmosphere->m64 = value;
+            atmosphere->cloudRangeMultiplier2 = value;
             break;
         case 22:
-            atmosphere->m4c = value;
+            atmosphere->atmosphereAlpha = value;
             break;
         case 24:
-            atmosphere->m0c = value;
+            atmosphere->fogIntensity = value;
             break;
         case 25:
-            atmosphere->m10 = value;
+            atmosphere->fogCap = value;
             break;
         case 26:
-            atmosphere->m14 = value;
+            atmosphere->fogZenith = value;
             break;
         case 27:
-            atmosphere->m74 = value;
+            atmosphere->moonScale = value;
             break;
         case 28:
-            atmosphere->m78 = value;
+            atmosphere->moonAlpha = value;
             break;
         case 29:
-            atmosphere->m7c = value;
+            atmosphere->moonRotation = value;
             break;
         default:
             return Scripting::VMError::InvalidOpCode;

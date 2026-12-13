@@ -38,17 +38,37 @@ class AtmosphereSky
         }
     };
 
-    Rgb fogColor; // +0x00
-    float m0c, m10, m14, m18, m1c, m20, m24;
-    Rgb sunColor; // +0x28
-    float m34, m38, m3c;
-    float m40, m44, m48, m4c, m50, m54, m58, m5c, m60, m64;
-    Rgb cloudColor; // +0x68
-    float m74, m78, m7c;
-    float m80;
-    int dirty;
-    float m88;
-    int pad8c;
+    // ReadAtmosphere (0x005D00B0) stores the GFF4 atmosphere, cloud and moon fields here.
+    Rgb fogColor;                                                // +0x00
+    float fogIntensity;                                          // +0x0C
+    float fogCap;                                                // +0x10
+    float fogZenith;                                             // +0x14
+    float m18;                                                   // +0x18
+    float fogWaterIntensity;                                     // +0x1C
+    float fogWaterCap;                                           // +0x20
+    float fogTacticalMultiplier;                                 // +0x24
+    Rgb sunColor;                                                // +0x28
+    float sunIntensity;                                          // +0x34
+    float turbidity;                                             // +0x38
+    float earthReflectance;                                      // +0x3C
+    float mieMultiplier;                                         // +0x40
+    float rayleighMultiplier;                                    // +0x44
+    float distanceMultiplier;                                    // +0x48
+    float atmosphereAlpha;                                       // +0x4C
+    float phaseEccentricity;                                     // +0x50
+    float cloudDensity;                                          // +0x54
+    float cloudSharpness;                                        // +0x58
+    float cloudDepth;                                            // +0x5C
+    float cloudRangeMultiplier1;                                 // +0x60
+    float cloudRangeMultiplier2;                                 // +0x64
+    Rgb cloudColor;                                              // +0x68
+    float moonScale;                                             // +0x74
+    float moonAlpha;                                             // +0x78
+    float moonRotation;                                          // +0x7C
+    float moonCloudAlpha;                                        // +0x80
+    int dirty;                                                   // +0x84
+    float lastTime;                                              // +0x88
+    int pad8c;                                                   // +0x8C
     Math::Point4f v90, va0, vb0, vc0, vd0, ve0, vf0, v100, v110; // (0, 0, 0, 1) each: the constructor 0x00538370
     Math::Matrix4x4f skyMatrix;                                  // +0x120
     Math::Point4f v160;

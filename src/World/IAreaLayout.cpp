@@ -124,7 +124,7 @@ EC::RoomBounds::RoomBounds(const float *min, const float *max, const wchar_t *n)
 // FUNCTION: 0x005CFD60
 void EC::ChunkManager::ReadGlobalWindName(Gff4::StructReader *gff)
 {
-    s2c = gff->ReadWStringById(0xbd3, ECBase::ECString());
+    s2c = gff->ReadWStringById(Gff4::FieldId::EnvAreaGlobalwindResRef, ECBase::ECString());
 }
 
 // FUNCTION: 0x005CFDF0 std::_Tree<std::_Tmap_traits<int, EC::RoomBounds>>::find
@@ -134,7 +134,7 @@ void EC::ChunkManager::ReadGlobalWindName(Gff4::StructReader *gff)
 void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
 {
     Gff4::ListReader list;
-    reader->ReadList(&list, reader->GetTemplateView().FindFieldById(0xd1b));
+    reader->ReadList(&list, reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvAreaTreecontrollerList));
     unsigned int count = Gff4::ListCount(list);
     if (count)
     {
@@ -147,18 +147,19 @@ void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
             do
             {
                 Gff4::StructReader element = list.GetStructElement(i);
-                Gff4::Field *field = element.GetTemplateView().FindFieldById(0xd19);
+                Gff4::Field *field = element.GetTemplateView().FindFieldById(Gff4::FieldId::EnvTreeFile);
                 const wchar_t *name = element.ReadStringPtr(field, &empty);
                 arr80[i].Assign(name);
                 ++i;
             } while (i < i84);
         }
     }
-    if (reader->GetTemplateView().FindFieldById(0xd31) != 0)
+    if (reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvTreeColorLevelTint) != 0)
     {
         Math::Vector4f defaults(0.0f, 0.0f, 0.0f, 1.0f);
         Math::Vector4f out;
-        reader->ReadFloatVector4(&out, reader->GetTemplateView().FindFieldById(0xd31), &defaults.x);
+        reader->ReadFloatVector4(&out, reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvTreeColorLevelTint),
+                                 &defaults.x);
         v90 = out;
     }
 }
@@ -175,63 +176,65 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
 {
     liveAtmosphere.SetDefaults(0);
     bool needsFallbackColor = true;
-    Gff4::Field *field = gff->GetTemplateView().FindFieldById(0x57e4);
+    Gff4::Field *field = gff->GetTemplateView().FindFieldById(Gff4::FieldId::AtmoData);
     if (field)
     {
         Gff4::StructReader reader = gff->GetStructField(field);
-        liveAtmosphere.m34 = ReadFloatField(reader, 0x57f8);
-        liveAtmosphere.m38 = ReadFloatField(reader, 0x57f9);
-        liveAtmosphere.m3c = ReadFloatField(reader, 0x57fa);
-        liveAtmosphere.m40 = ReadFloatField(reader, 0x57fb);
-        liveAtmosphere.m44 = ReadFloatField(reader, 0x57fc);
-        liveAtmosphere.m48 = ReadFloatField(reader, 0x57fe);
-        if (reader.GetTemplateView().FindFieldById(0x57f7))
+        liveAtmosphere.sunIntensity = ReadFloatField(reader, Gff4::FieldId::AtmoSunIntensity);
+        liveAtmosphere.turbidity = ReadFloatField(reader, Gff4::FieldId::AtmoTurbidity);
+        liveAtmosphere.earthReflectance = ReadFloatField(reader, Gff4::FieldId::AtmoEarthReflectance);
+        liveAtmosphere.mieMultiplier = ReadFloatField(reader, Gff4::FieldId::AtmoMieMultiplier);
+        liveAtmosphere.rayleighMultiplier = ReadFloatField(reader, Gff4::FieldId::AtmoRayleighMultiplier);
+        liveAtmosphere.distanceMultiplier = ReadFloatField(reader, Gff4::FieldId::AtmoDistanceMultiplier);
+        if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::AtmoSunColor))
         {
             const Math::Vector4f fallback(0.0f, 0.0f, 0.0f);
             Math::Vector4f color;
-            reader.ReadFloatVector3(&color, reader.GetTemplateView().FindFieldById(0x57f7), &fallback.x);
+            reader.ReadFloatVector3(&color, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AtmoSunColor),
+                                    &fallback.x);
             liveAtmosphere.sunColor.r = color.x;
             liveAtmosphere.sunColor.g = color.y;
             liveAtmosphere.sunColor.b = color.z;
             needsFallbackColor = false;
         }
-        if (reader.GetTemplateView().FindFieldById(0x5800))
-            liveAtmosphere.m4c = ReadFloatField(reader, 0x5800);
+        if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::AtmoAlpha))
+            liveAtmosphere.atmosphereAlpha = ReadFloatField(reader, Gff4::FieldId::AtmoAlpha);
         else
-            liveAtmosphere.m4c = 1.0f;
-        if (reader.GetTemplateView().FindFieldById(0x5801))
+            liveAtmosphere.atmosphereAlpha = 1.0f;
+        if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::AtmoFogColor))
         {
             const Math::Vector4f fallback(0.0f, 0.0f, 0.0f);
             Math::Vector4f color;
-            reader.ReadFloatVector3(&color, reader.GetTemplateView().FindFieldById(0x5801), &fallback.x);
+            reader.ReadFloatVector3(&color, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AtmoFogColor),
+                                    &fallback.x);
             liveAtmosphere.fogColor.r = color.x;
             liveAtmosphere.fogColor.g = color.y;
             liveAtmosphere.fogColor.b = color.z;
         }
-        if (reader.GetTemplateView().FindFieldById(0x5802))
-            liveAtmosphere.m0c = ReadFloatField(reader, 0x5802);
-        if (reader.GetTemplateView().FindFieldById(0x5803))
-            liveAtmosphere.m10 = ReadFloatField(reader, 0x5803);
-        if (reader.GetTemplateView().FindFieldById(0x5805))
-            liveAtmosphere.m1c = ReadFloatField(reader, 0x5805);
+        if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::AtmoFogIntensity))
+            liveAtmosphere.fogIntensity = ReadFloatField(reader, Gff4::FieldId::AtmoFogIntensity);
+        if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::AtmoFogCap))
+            liveAtmosphere.fogCap = ReadFloatField(reader, Gff4::FieldId::AtmoFogCap);
+        if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::AtmoFogWaterIntensity))
+            liveAtmosphere.fogWaterIntensity = ReadFloatField(reader, Gff4::FieldId::AtmoFogWaterIntensity);
         else
-            liveAtmosphere.m1c = liveAtmosphere.m0c;
-        if (reader.GetTemplateView().FindFieldById(0x5806))
-            liveAtmosphere.m20 = ReadFloatField(reader, 0x5806);
+            liveAtmosphere.fogWaterIntensity = liveAtmosphere.fogIntensity;
+        if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::AtmoFogWaterCap))
+            liveAtmosphere.fogWaterCap = ReadFloatField(reader, Gff4::FieldId::AtmoFogWaterCap);
         else
-            liveAtmosphere.m20 = liveAtmosphere.m10;
-        if (reader.GetTemplateView().FindFieldById(0x5807))
-            liveAtmosphere.m24 = ReadFloatField(reader, 0x5807);
-        if (reader.GetTemplateView().FindFieldById(0x5804))
-            liveAtmosphere.m14 = ReadFloatField(reader, 0x5804);
-        if (reader.GetTemplateView().FindFieldById(0x58ac))
-            liveAtmosphere.m74 = ReadFloatField(reader, 0x58ac);
-        if (reader.GetTemplateView().FindFieldById(0x58ad))
-            liveAtmosphere.m78 = ReadFloatField(reader, 0x58ad);
-        if (reader.GetTemplateView().FindFieldById(0x58ae))
-            liveAtmosphere.m80 = ReadFloatField(reader, 0x58ae);
-        if (reader.GetTemplateView().FindFieldById(0x58af))
-            liveAtmosphere.m7c = ReadFloatField(reader, 0x58af);
+            liveAtmosphere.fogWaterCap = liveAtmosphere.fogCap;
+        if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::AtmoFogTacticalMultiplier))
+            liveAtmosphere.fogTacticalMultiplier = ReadFloatField(reader, Gff4::FieldId::AtmoFogTacticalMultiplier);
+        if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::AtmoFogZenith))
+            liveAtmosphere.fogZenith = ReadFloatField(reader, Gff4::FieldId::AtmoFogZenith);
+        if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::MoonScale))
+            liveAtmosphere.moonScale = ReadFloatField(reader, Gff4::FieldId::MoonScale);
+        if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::MoonAlpha))
+            liveAtmosphere.moonAlpha = ReadFloatField(reader, Gff4::FieldId::MoonAlpha);
+        if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::MoonCloudAlpha))
+            liveAtmosphere.moonCloudAlpha = ReadFloatField(reader, Gff4::FieldId::MoonCloudAlpha);
+        if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::MoonRotation))
+            liveAtmosphere.moonRotation = ReadFloatField(reader, Gff4::FieldId::MoonRotation);
     }
     if (needsFallbackColor)
     {
@@ -252,18 +255,18 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
             liveAtmosphere.sunColor.b = 1.0f;
         }
     }
-    field = gff->GetTemplateView().FindFieldById(0x5848);
+    field = gff->GetTemplateView().FindFieldById(Gff4::FieldId::CloudData);
     if (field)
     {
         Gff4::StructReader reader = gff->GetStructField(field);
-        liveAtmosphere.m54 = ReadFloatField(reader, 0x585c);
-        liveAtmosphere.m58 = ReadFloatField(reader, 0x585d);
-        liveAtmosphere.m5c = ReadFloatField(reader, 0x585e);
-        liveAtmosphere.m60 = ReadFloatField(reader, 0x585f);
-        liveAtmosphere.m64 = ReadFloatField(reader, 0x5860);
+        liveAtmosphere.cloudDensity = ReadFloatField(reader, Gff4::FieldId::CloudDensity);
+        liveAtmosphere.cloudSharpness = ReadFloatField(reader, Gff4::FieldId::CloudSharpness);
+        liveAtmosphere.cloudDepth = ReadFloatField(reader, Gff4::FieldId::CloudDepth);
+        liveAtmosphere.cloudRangeMultiplier1 = ReadFloatField(reader, Gff4::FieldId::CloudRangeMultiplier1);
+        liveAtmosphere.cloudRangeMultiplier2 = ReadFloatField(reader, Gff4::FieldId::CloudRangeMultiplier2);
         const Math::Vector4f fallback(0.0f, 0.0f, 0.0f);
         Math::Vector4f color;
-        reader.ReadFloatVector3(&color, reader.GetTemplateView().FindFieldById(0x5861), &fallback.x);
+        reader.ReadFloatVector3(&color, reader.GetTemplateView().FindFieldById(Gff4::FieldId::CloudColor), &fallback.x);
         liveAtmosphere.cloudColor.r = color.x;
         liveAtmosphere.cloudColor.g = color.y;
         liveAtmosphere.cloudColor.b = color.z;
@@ -425,7 +428,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
     chunks->ReadAtmosphere(&reader);
     chunks->ReadLightSubsets(&reader);
 
-    s10 = reader.ReadWStringById(0xbd1, ECBase::ECString());
+    s10 = reader.ReadWStringById(Gff4::FieldId::EnvAreaSkydomeModel, ECBase::ECString());
     {
         Math::VectorUA4f out;
         Math::PointUA4f fallback(0.0f, 0.0f, 0.0f, 0.0f);
@@ -435,7 +438,9 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
     {
         Math::Vector4f direction;
         const Math::Vector4f defaultDirection(0.0f, 0.0f, 0.0f);
-        reader.ReadFloatVector3(&direction, reader.GetTemplateView().FindFieldById(0xc4e), &defaultDirection.x);
+        reader.ReadFloatVector3(&direction,
+                                reader.GetTemplateView().FindFieldById(Gff4::FieldId::EnvAreaSunlightDirection),
+                                &defaultDirection.x);
         sunlightDirection.v = direction.v;
     }
     if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::EnvAreaSunlightColorChar))
@@ -449,26 +454,26 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
     else
         sunlightCharacterColor = sunlightColor;
 
-    bf0 = ReadByteField(reader, 0xc4c) != 0;
-    i78 = ReadDwordField(reader, 0xc39);
-    bool exterior = ReadByteField(reader, 0xc32) != 0;
+    bf0 = ReadByteField(reader, Gff4::FieldId::EnvAreaSunlightCanBeOccludedChar) != 0;
+    i78 = ReadDwordField(reader, Gff4::FieldId::EnvAreaCutoffHeight);
+    bool exterior = ReadByteField(reader, Gff4::FieldId::EnvAreaChunkIsChunk) != 0;
     b74 = !exterior;
-    if (reader.GetTemplateView().FindFieldById(0xc3e))
-        b74 = ReadByteField(reader, 0xc3e) != 0;
+    if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::EnvAreaCutoffSystemEnabled))
+        b74 = ReadByteField(reader, Gff4::FieldId::EnvAreaCutoffSystemEnabled) != 0;
 
     if (exterior)
     {
         layoutType = 1;
-        ia0 = ReadDwordField(reader, 0xc33);
-        ia4 = ReadDwordField(reader, 0xc34);
-        float width = ReadFloatField(reader, 0xc35);
-        float height = ReadFloatField(reader, 0xc36);
+        ia0 = ReadDwordField(reader, Gff4::FieldId::EnvAreaChunkRowCount);
+        ia4 = ReadDwordField(reader, Gff4::FieldId::EnvAreaChunkColCount);
+        float width = ReadFloatField(reader, Gff4::FieldId::EnvAreaChunkWidth);
+        float height = ReadFloatField(reader, Gff4::FieldId::EnvAreaChunkHeight);
         chunks->SetChunkSize(width, height);
         if (!ia0 || !ia4 || fa8 == 0.0f || fac == 0.0f)
             return false;
 
         Gff4::ListReader list;
-        reader.ReadListById(&list, 0xbc8);
+        reader.ReadListById(&list, Gff4::FieldId::EnvAreaRoomList);
         int cells = ia0 * ia4;
         int count = Gff4::ListCount(list);
         int i = 0;
@@ -479,17 +484,17 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
             for (; i < count; ++i)
             {
                 Gff4::StructReader room = list.GetStructElement(i);
-                int id = room.ReadDwordById(0xbd7, &idDefault);
-                const wchar_t *label = room.ReadStringById(0xbd9, &labelDefault);
+                int id = room.ReadDwordById(Gff4::FieldId::EnvRoomID, &idDefault);
+                const wchar_t *label = room.ReadStringById(Gff4::FieldId::EnvRoomFile, &labelDefault);
                 Math::Vector4f min;
                 {
                     Math::Vector4f def(0.0f, 0.0f, 0.0f);
-                    room.ReadFloatVector3ById(&min, 0xc44, &def.x);
+                    room.ReadFloatVector3ById(&min, Gff4::FieldId::EnvRoomLowerLeftPoint, &def.x);
                 }
                 Math::Vector4f max;
                 {
                     Math::Vector4f def(0.0f, 0.0f, 0.0f);
-                    room.ReadFloatVector3ById(&max, 0xc45, &def.x);
+                    room.ReadFloatVector3ById(&max, Gff4::FieldId::EnvRoomUpperRightPoint, &def.x);
                 }
                 roomIdOfCell.Insert(i, id);
                 roomBounds.insert(id, EC::RoomBounds(&min.x, &max.x, label));
@@ -503,21 +508,21 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
                 roomIdOfCell.Insert(i, none);
             roomBounds.insert(-2, EC::RoomBounds());
         }
-        if (ReadByteField(reader, 0xc60))
+        if (ReadByteField(reader, Gff4::FieldId::EnvFogEnabled))
         {
             Math::Vector4f def(0.0f, 0.0f, 0.0f);
             Math::Vector4f tmp;
-            v100.v = reader.ReadFloatVector3ById(&tmp, 0xc5d, &def.x)->v;
-            v110.z = ReadFloatId(reader, 0xc61);
-            v110.x = ReadFloatId(reader, 0xc5e);
-            v110.y = ReadFloatId(reader, 0xc5f);
+            v100.v = reader.ReadFloatVector3ById(&tmp, Gff4::FieldId::EnvFogColor, &def.x)->v;
+            v110.z = ReadFloatId(reader, Gff4::FieldId::EnvFogMinDistance);
+            v110.x = ReadFloatId(reader, Gff4::FieldId::EnvFogMaxDistance);
+            v110.y = ReadFloatId(reader, Gff4::FieldId::EnvFogMaxIntensity);
         }
     }
     else
     {
         layoutType = 2;
         Gff4::ListReader list;
-        reader.ReadListById(&list, 0xbc8);
+        reader.ReadListById(&list, Gff4::FieldId::EnvAreaRoomList);
         unsigned int count = Gff4::ListCount(list);
         if (rooms.Size() > 0)
             rooms.DeleteAll();
@@ -529,16 +534,18 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
             for (unsigned int i = 0; i < count; ++i)
             {
                 Gff4::StructReader room = list.GetStructElement(i);
-                Gff4::Field *field = room.GetTemplateView().FindFieldById(0xbd7);
+                Gff4::Field *field = room.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomID);
                 unsigned int id = room.ReadDword(field, &idDefault);
                 int key = id;
-                field = room.GetTemplateView().FindFieldById(0xbd9);
+                field = room.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomFile);
                 const wchar_t *label = room.ReadStringPtr(field, &labelDefault);
                 Math::Vector4f min, max;
                 const Math::Vector4f defaultMin(0.0f, 0.0f, 0.0f);
-                room.ReadFloatVector3(&min, room.GetTemplateView().FindFieldById(0xc44), &defaultMin.x);
+                room.ReadFloatVector3(&min, room.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomLowerLeftPoint),
+                                      &defaultMin.x);
                 const Math::Vector4f defaultMax(0.0f, 0.0f, 0.0f);
-                room.ReadFloatVector3(&max, room.GetTemplateView().FindFieldById(0xc45), &defaultMax.x);
+                room.ReadFloatVector3(&max, room.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomUpperRightPoint),
+                                      &defaultMax.x);
                 roomIdOfCell.entries.insert(std::pair<const int, int>(i, id));
                 roomBounds.insert(key, EC::RoomBounds(min, max, label));
             }
@@ -548,14 +555,17 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
     {
         Math::Vector4f value;
         const Math::Vector4f defaultValue(0.0f, 0.0f, 0.0f);
-        reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(0xc42), &defaultValue.x);
+        reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(Gff4::FieldId::EnvMinimapLowerLeftPoint),
+                                &defaultValue.x);
         v50.v = value.v;
     }
     Gff4::TemplateView view;
     {
         Math::Vector4f value;
         const Math::Vector4f defaultValue(0.0f, 0.0f, 0.0f);
-        reader.ReadFloatVector3(&value, reader.GetTemplateView(&view)->FindFieldById(0xc43), &defaultValue.x);
+        reader.ReadFloatVector3(&value,
+                                reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::EnvMinimapUpperRightPoint),
+                                &defaultValue.x);
         v60.v = value.v;
     }
     // VC8 reproduces the original 0x158-byte frame with this final address-taken local.
