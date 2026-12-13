@@ -833,6 +833,11 @@ void FUN_0041CDE0(void *p, int)
     free(p);
 }
 
+static inline char *AllocateTextBuffer(Fesl::AllocatorImpl *allocator, unsigned size, int flags)
+{
+    return static_cast<char *>(allocator->vf07_Allocate(size, flags));
+}
+
 static inline void *FeslAllocImpl(unsigned size)
 {
     if (!DAT_00C1D9E0)
@@ -3028,7 +3033,7 @@ found:
 // FUNCTION: 0x00420170
 static int FUN_00420170(char *dst, int dstSize, const char *key, const char *val, int valSize)
 {
-    char *tmp = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(valSize + 0x200, 2));
+    char *tmp = AllocateTextBuffer(Fesl::Allocator::GetInstance(), valSize + 0x200, 2);
     if (!val)
     {
         DirtySDK::TagFieldDelete(dst, key);
@@ -3092,7 +3097,7 @@ bool TxnPacket::GetBinaryField(const char *key, char *out, int size)
 {
     Fesl::AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
     unsigned n = ((size + 2u) / 3) * 4 + 1;
-    char *buf = static_cast<char *>(allocator->vf07_Allocate(n, 2));
+    char *buf = AllocateTextBuffer(allocator, n, 2);
     if (!buf)
     {
         DAT_00C1D9E8->Printf(0, "--- out of memory\n");
@@ -3283,7 +3288,7 @@ unsigned char FUN_004208C0(FeslAriesPacket *out, TxnPacket *source)
         unsigned length = source->length;
         Fesl::AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
         unsigned size = length + 1;
-        out->payload = static_cast<char *>(allocator->vf07_Allocate(size, 2));
+        out->payload = AllocateTextBuffer(allocator, size, 2);
         source->GetTxnName(out->payload, length);
         out->payload[length] = 0;
         out->size = size;
@@ -5651,7 +5656,7 @@ void TxnPacket::SetBinaryField(const char *key, const unsigned char *value, unsi
     unsigned encodedSize = ((size + 2) / 3) * 4;
     Fesl::AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
     unsigned capacity = encodedSize + 1;
-    char *encoded = static_cast<char *>(allocator->vf07_Allocate(capacity, 2));
+    char *encoded = AllocateTextBuffer(allocator, capacity, 2);
     if (!encoded)
     {
         DAT_00C1D9E8->Printf(0, "--- out of memory\n");
@@ -5728,7 +5733,7 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
     }
     Fesl::AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
     unsigned capacity = msg->capacity;
-    char *text = static_cast<char *>(allocator->vf07_Allocate(capacity, 0));
+    char *text = AllocateTextBuffer(allocator, capacity, 0);
     msg->GetString("data", text, msg->capacity);
     unsigned encodedLength = strlen(text);
     DirtySDK::Base64Decode(encodedLength, text, block->data + block->size);
@@ -8917,7 +8922,8 @@ int TransactorImpl::FUN_00429C00(Fesl::TxnPacket *input)
     using Fesl::TxnPacket;
     unsigned length = input->GetLength();
     unsigned encoded = ((length + 2) / 3) * 4;
-    char *buf = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(encoded + 1, 0));
+    Fesl::AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
+    char *buf = AllocateTextBuffer(allocator, encoded + 1, 0);
     if (input->HasChunks())
     {
         memset(buf, 0, encoded + 1);
@@ -8928,7 +8934,8 @@ int TransactorImpl::FUN_00429C00(Fesl::TxnPacket *input)
     TxnPacket fragment(*input);
     fragment.SetFlags(transactionTransport->vf18(&fragment, 1, 1));
     unsigned size = DAT_00C1DA08->GetFrameworkParameters()->GetPacketFragmentationSize();
-    char *text = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 0));
+    allocator = Fesl::Allocator::GetInstance();
+    char *text = AllocateTextBuffer(allocator, size, 0);
     fragment.AttachBuffer(text, size);
     unsigned pos = 0;
     unsigned limit = size - 32;
@@ -10658,7 +10665,7 @@ void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, un
     {
         char *temp = buf;
         unsigned size = count * 35;
-        char *result = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 0));
+        char *result = AllocateTextBuffer(Fesl::Allocator::GetInstance(), size, 0);
         result[0] = 0;
         for (unsigned i = 0; i < count; i++)
         {
