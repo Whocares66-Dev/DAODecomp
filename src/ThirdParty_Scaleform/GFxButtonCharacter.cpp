@@ -437,11 +437,10 @@ inline bool GFxButtonCharacter::OnLosingKeyboardFocus(GFxASCharacter *, GFxFocus
 // FUNCTION: 0x00970410
 inline UInt32 GFxButtonCharacter::GetStandardMemberBitMask() const
 {
-    return UInt32(M_BitMask_PhysicalMembers | M_BitMask_CommonMembers | (1 << M_target) | (1 << M_url) |
-                  (1 << M_blendMode) | (1 << M_cacheAsBitmap) | (1 << M_filters) | (1 << M_focusrect) |
-                  (1 << M_enabled) | (1 << M_trackAsMenu) | (1 << M_tabEnabled) | (1 << M_tabIndex) |
-                  (1 << M_useHandCursor) | (1 << M_quality) | (1 << M_highquality) | (1 << M_soundbuftime) |
-                  (1 << M_xmouse) | (1 << M_ymouse));
+    return M_BitMask_PhysicalMembers | M_BitMask_CommonMembers | (1u << M_target) | (1u << M_url) |
+           (1u << M_blendMode) | (1u << M_cacheAsBitmap) | (1u << M_filters) | (1u << M_focusrect) | (1u << M_enabled) |
+           (1u << M_trackAsMenu) | (1u << M_tabEnabled) | (1u << M_tabIndex) | (1u << M_useHandCursor) |
+           (1u << M_quality) | (1u << M_highquality) | (1u << M_soundbuftime) | (1u << M_xmouse) | (1u << M_ymouse);
 }
 
 // The hand cursor while the button is enabled and its useHandCursor is true.
