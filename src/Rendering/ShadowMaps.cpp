@@ -1035,13 +1035,19 @@ Renderer::FrameBufferStage::FrameBufferStage(const ECBase::ECString &n, int e)
 
 // FUNCTION: 0x004544F0 Renderer::FrameBufferStage::`scalar deleting destructor'
 
+static inline Renderer::FBRenderTargetResource *CreateShadowTarget(const wchar_t *name)
+{
+    return static_cast<Renderer::FBRenderTargetResource *>(
+        Renderer::CreateFrameBufferResource(name, Renderer::FrameBufferResource::KindRenderTarget));
+}
+
 // FUNCTION: 0x00454510
 void Renderer::ShadowMaps::CreateBlurFilters()
 {
     static float s_initialBlurWidth = 0.35f;
     if (s_partitions && s_effect && !s_temporaryTarget)
     {
-        s_temporaryTarget = static_cast<FBRenderTargetResource *>(CreateFrameBufferResource(L"ISMTemporaryTarget", 0));
+        s_temporaryTarget = CreateShadowTarget(L"ISMTemporaryTarget");
         s_temporaryTarget->width = s_mapSize;
         s_temporaryTarget->height = s_mapSize;
         s_temporaryTarget->SetFormat(s_mapFormat);
@@ -1256,8 +1262,7 @@ void CreateTargets()
         {
             ECBase::ECString::Format(&name, L"ShadowTexture%d", i);
             const wchar_t *textureName = name.c_str();
-            FBRenderTargetResource *resource =
-                static_cast<FBRenderTargetResource *>(CreateFrameBufferResource(textureName, 0));
+            FBRenderTargetResource *resource = CreateShadowTarget(textureName);
             int width = s_partitionDescriptions[i].mapSize;
             resource->width = width;
             int height = s_partitionDescriptions[i].mapSize;
