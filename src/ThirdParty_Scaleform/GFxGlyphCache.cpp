@@ -104,7 +104,7 @@ void GFxGlyphRasterCache::CalcGlyphParam(Float originalFontSizeArg, UInt snapped
     glyphParamArg->BlurStrength = textParamArg.BlurStrength;
     *subpixelSizeArg = UInt16(snappedFontSizeArg * SubpixelSizeScale);
 
-    Float kVar = Float(snappedFontSizeArg) / originalFontSizeArg;
+    Float kVar = snappedFontSizeArg / originalFontSizeArg;
 
     if (kVar < 1.0f)
         kVar = 1.0f;
@@ -152,7 +152,7 @@ void GFxGlyphRasterCache::CalcGlyphParam(Float originalFontSizeArg, UInt snapped
         UInt intBlurYVar = UInt(glyphParamArg->GetBlurY() + 0.5f);
         if (intBlurYVar == 0 && glyphParamArg->BlurY)
             intBlurYVar = 1;
-        if (Float(intBlurYVar) < blurYVar)
+        if (intBlurYVar < blurYVar)
         {
             *subpixelSizeArg = UInt16(*subpixelSizeArg * intBlurYVar / blurYVar);
             *glyphScaleArg = UInt16(*glyphScaleArg * intBlurYVar / blurYVar);
@@ -807,63 +807,63 @@ void GFxGlyphRasterCache::recursiveBlur(GImage &imgArg, UInt sxArg, UInt syArg, 
 // FUNCTION: 0x009DF1C0 std::ghash_set<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_althashf,std::ghashset_entry<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf> >::add<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_ref>
 
 // FUNCTION: 0x009DF380
-GFxGlyphNode *GFxGlyphSlotQueue::packGlyph(UInt wArg, UInt hArg, GFxGlyphNode *glyphArg)
+GFxGlyphNode *GFxGlyphSlotQueue::packGlyph(UInt width, UInt height, GFxGlyphNode *glyph)
 {
-
-    if (glyphArg->Param.pFont)
+    if (glyph->Param.pFont)
     {
-        GFxGlyphNode *newGlyphVar = 0;
-        if (glyphArg->pNext)
-            newGlyphVar = packGlyph(wArg, hArg, glyphArg->pNext);
+        GFxGlyphNode *packed = 0;
+        if (glyph->pNext)
+            packed = packGlyph(width, height, glyph->pNext);
 
-        if (newGlyphVar)
-            return newGlyphVar;
+        if (packed)
+            return packed;
 
-        if (glyphArg->pNex2)
-            newGlyphVar = packGlyph(wArg, hArg, glyphArg->pNex2);
+        if (glyph->pNex2)
+            packed = packGlyph(width, height, glyph->pNex2);
 
-        return newGlyphVar;
+        return packed;
     }
 
-    if (wArg <= glyphArg->Rect.w && hArg <= glyphArg->Rect.h)
+    if (width <= glyph->Rect.w && height <= glyph->Rect.h)
     {
-        UInt dwVar = glyphArg->Rect.w - wArg;
-        UInt dhVar = glyphArg->Rect.h - hArg;
+        // Both dimensions and their remainders fit in the 16-bit rectangle after the bounds check.
+        const UInt remainingWidth = glyph->Rect.w - width;
+        const UInt remainingHeight = glyph->Rect.h - height;
 
-        if (dwVar >= MinSlotSpace || dhVar >= MinSlotSpace)
+        if (remainingWidth >= MinSlotSpace || remainingHeight >= MinSlotSpace)
         {
-            if (dwVar > dhVar)
+            if (remainingWidth > remainingHeight)
             {
-                glyphArg->pNext = Glyphs.Clone(*glyphArg);
-                glyphArg->pNext->Rect.x = UInt16(glyphArg->Rect.x + wArg);
-                glyphArg->pNext->Rect.w = UInt16(dwVar);
-                if (dhVar >= MinSlotSpace)
+                glyph->pNext = Glyphs.Clone(*glyph);
+                glyph->pNext->Rect.x = UInt16(glyph->Rect.x + width);
+                glyph->pNext->Rect.w = remainingWidth;
+                if (remainingHeight >= MinSlotSpace)
                 {
-                    glyphArg->pNex2 = Glyphs.Clone(*glyphArg);
-                    glyphArg->pNex2->pNext = 0;
-                    glyphArg->pNex2->Rect.y = UInt16(glyphArg->Rect.y + hArg);
-                    glyphArg->pNex2->Rect.h = UInt16(dhVar);
-                    glyphArg->pNex2->Rect.w = UInt16(wArg);
+                    glyph->pNex2 = Glyphs.Clone(*glyph);
+                    glyph->pNex2->pNext = 0;
+                    glyph->pNex2->Rect.y = UInt16(glyph->Rect.y + height);
+                    glyph->pNex2->Rect.h = remainingHeight;
+                    glyph->pNex2->Rect.w = width;
                 }
             }
             else
             {
-                glyphArg->pNext = Glyphs.Clone(*glyphArg);
-                glyphArg->pNext->Rect.y = UInt16(glyphArg->Rect.y + hArg);
-                glyphArg->pNext->Rect.h = UInt16(dhVar);
-                if (dwVar >= MinSlotSpace)
+                glyph->pNext = Glyphs.Clone(*glyph);
+                glyph->pNext->Rect.y = UInt16(glyph->Rect.y + height);
+                glyph->pNext->Rect.h = remainingHeight;
+                if (remainingWidth >= MinSlotSpace)
                 {
-                    glyphArg->pNex2 = Glyphs.Clone(*glyphArg);
-                    glyphArg->pNex2->pNext = 0;
-                    glyphArg->pNex2->Rect.x = UInt16(glyphArg->Rect.x + wArg);
-                    glyphArg->pNex2->Rect.w = UInt16(dwVar);
-                    glyphArg->pNex2->Rect.h = UInt16(hArg);
+                    glyph->pNex2 = Glyphs.Clone(*glyph);
+                    glyph->pNex2->pNext = 0;
+                    glyph->pNex2->Rect.x = UInt16(glyph->Rect.x + width);
+                    glyph->pNex2->Rect.w = remainingWidth;
+                    glyph->pNex2->Rect.h = height;
                 }
             }
         }
-        glyphArg->Rect.w = UInt16(wArg);
-        glyphArg->Rect.h = UInt16(hArg);
-        return glyphArg;
+        glyph->Rect.w = width;
+        glyph->Rect.h = height;
+        return glyph;
     }
     return 0;
 }
@@ -1031,7 +1031,7 @@ void GFxGlyphSlotQueue::mergeSlots(GFxGlyphDynaSlot *fromArg, GFxGlyphDynaSlot *
         slotVar = nextVar;
     }
     fromArg->w = UInt16(wArg);
-    fromArg->pRoot->Rect.w = UInt16(wArg);
+    fromArg->pRoot->Rect.w = fromArg->w;
     SlotQueue.BringToFront(fromArg);
 }
 
@@ -1067,8 +1067,8 @@ GFxGlyphDynaSlot *GFxGlyphSlotQueue::mergeSlotWithNeighbor(GFxGlyphDynaSlot *slo
         bool mergeRectVar = false;
         if (targetGlyphVar->Param.pFont == 0 && targetGlyphVar->pNex2 == 0 && targetGlyphVar->Rect.h == bandVar->h)
         {
-            mergeRectVar = toRightVar ? (xVar + wVar == UInt(targetGlyphVar->Rect.x))
-                                      : (UInt(targetGlyphVar->Rect.x + targetGlyphVar->Rect.w) == xVar);
+            mergeRectVar = toRightVar ? (xVar + wVar == targetGlyphVar->Rect.x)
+                                      : (targetGlyphVar->Rect.x + targetGlyphVar->Rect.w == xVar);
         }
         if (mergeRectVar)
         {
