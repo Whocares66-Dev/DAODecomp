@@ -7,12 +7,6 @@
 #include <string.h>
 #include "FreeFunctions.h"
 
-static inline void Accumulate(float *dest, double value)
-{
-    value += *dest;
-    *dest = static_cast<float>(value);
-}
-
 // From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
 // FUNCTION: 0x00A3C030
 void __cdecl CutsceneShake_FillRandom(float *out, int count)
@@ -25,9 +19,8 @@ void __cdecl CutsceneShake_FillRandom(float *out, int count)
 // FUNCTION: 0x00A3C0C0
 float __cdecl CutsceneShake_CosineInterpolate(float a, float b, float x)
 {
-    float radians = x * 3.14159265f;
-    x = static_cast<float>(cos(static_cast<double>(radians)));
-    double f = (1.0 - x) * 0.5;
+    const float radians = x * 3.14159265f;
+    const double f = (1.0 - cos(radians)) * 0.5;
     return static_cast<float>(f * b + a * (1.0 - f));
 }
 
@@ -54,7 +47,7 @@ void __cdecl CutsceneShake_GaussianSmooth(int count, int width, float *noise, fl
                     float t = k * 0.01f;
                     t = t / fw;
                     t = -(t * t);
-                    float e = static_cast<float>(exp(static_cast<double>(t)));
+                    float e = exp(t);
                     sum = e * noise[j] + sum;
                     --k;
                     ++j;
@@ -105,7 +98,7 @@ void __cdecl CutsceneShake_MakeOctaveNoise(unsigned int seed, float frequency, b
             float t = j * 0.01f;
             int idx = static_cast<int>(t / step);
             float value = amp * CutsceneShake_CosineInterpolate(out[idx], out[idx + 1], (t - idx * step) / step);
-            Accumulate(table + j, value);
+            table[j] += value;
         }
         delete[] out;
     }
@@ -142,10 +135,8 @@ void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float f
         CutsceneShake_MakeOctaveNoise(seed, frequency, correlated, 0.0f, 0, duration, out, n);
         break;
     case 2:
-        float a = static_cast<float>(1.0 / (frequency * 0.01f));
-        float b = log(a);
-        float c = static_cast<float>(log(2.0));
-        int octaves = static_cast<int>(b / c) + 1;
+        const float samplesPerCycle = 1.0f / (frequency * 0.01f);
+        int octaves = static_cast<int>(log(samplesPerCycle) / log(2.0f)) + 1;
         if (octaves >= 100)
             octaves = 100;
         else if (octaves <= 3)
