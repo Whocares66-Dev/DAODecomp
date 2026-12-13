@@ -29,8 +29,11 @@ template <class A> class IndexedPointerMemberLookup
 {
   public:
     ECBase::ECString *GetMemberName(A *array, unsigned int index);
-    int GetMemberId(const ECBase::ECString *name); // 0x007268E0: the name text as a signed number
 
+    static unsigned int ParseMemberIndex(const ECBase::ECString *name)
+    {
+        return static_cast<unsigned int>(name->WideToLongSigned());
+    }
     static void *FindMemberPolicy(A *array, unsigned int index)
     {
         if (index < array->InlineSize())
@@ -55,7 +58,7 @@ template <class A> class IndexedPointerMemberLookup
     }
     static unsigned int GetMemberIdPolicy(A *, const ECBase::ECString *name)
     {
-        return static_cast<unsigned int>(name->WideToLongSigned());
+        return ParseMemberIndex(name);
     }
     ECBase::ECString *GetMemberNamePolicy(A *array, unsigned int index)
     {
@@ -126,7 +129,7 @@ template <class A> class IndexedPointerMemberLookup<A *>
     }
     static unsigned int GetMemberIdPolicy(A **, const ECBase::ECString *name)
     {
-        return static_cast<unsigned int>(name->WideToLongSigned());
+        return IndexedPointerMemberLookup<A>::ParseMemberIndex(name);
     }
     ECBase::ECString *GetMemberNamePolicy(A **p, unsigned int index)
     {
