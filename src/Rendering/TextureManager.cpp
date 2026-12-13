@@ -603,7 +603,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
     }
 
     Multithreading::ScopedLock lock(&mutexB0, true);
-    Multithreading::SynchSafePointer<Graphics::Texture> cached = FindCachedTexture(lowerName);
+    TexturePtr cached = FindCachedTexture(lowerName);
     if (cached.target != 0)
     {
         return cached;
@@ -623,7 +623,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
                     Multithreading::Yield();
                     lock.Lock(-1);
                 } while (g_threadLoadingNames[i].EqualsNoCase(lowerName));
-                Multithreading::SynchSafePointer<Graphics::Texture> found = FindCachedTexture(lowerName);
+                TexturePtr found = FindCachedTexture(lowerName);
                 return found;
             }
         }
@@ -632,7 +632,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
     SetThreadLoadingName(threadId, lowerName);
     lock.Unlock();
 
-    Multithreading::SynchSafePointer<Graphics::Texture> result(0);
+    TexturePtr result(0);
     if (name.empty())
     {
         result = new Graphics::Texture();
