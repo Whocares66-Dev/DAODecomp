@@ -20,15 +20,19 @@ extern const GASValue GFxRectangle_NanParams[GFxRectangle_NumProperties] = {
     GASValue(GASNumberUtil::NaN()), GASValue(GASNumberUtil::NaN()), GASValue(GASNumberUtil::NaN()),
     GASValue(GASNumberUtil::NaN())};
 
+static inline void GetRectangleValues(GASStringContext *context, GASObject *object, GASValue *values)
+{
+    object->GetConstMemberRaw(context, "x", &values[GFxRectangle_X]);
+    object->GetConstMemberRaw(context, "y", &values[GFxRectangle_Y]);
+    object->GetConstMemberRaw(context, "width", &values[GFxRectangle_Width]);
+    object->GetConstMemberRaw(context, "height", &values[GFxRectangle_Height]);
+}
+
 // FUNCTION: 0x009A5F20
 static void GFxObject_GetRectangleProperties(GASEnvironment *penv, GASObject *pobj,
                                              GASValue params[GFxRectangle_NumProperties])
 {
-    GASStringContext *psc = penv->GetSC();
-    pobj->GetConstMemberRaw(psc, "x", &params[GFxRectangle_X]);
-    pobj->GetConstMemberRaw(psc, "y", &params[GFxRectangle_Y]);
-    pobj->GetConstMemberRaw(psc, "width", &params[GFxRectangle_Width]);
-    pobj->GetConstMemberRaw(psc, "height", &params[GFxRectangle_Height]);
+    GetRectangleValues(penv->GetSC(), pobj, params);
 }
 
 // FUNCTION: 0x009A5F80
@@ -58,10 +62,7 @@ static void GFxRectangle_SetBottomRight(GASEnvironment *penv, const GASValue &va
 // FUNCTION: 0x009A5FE0
 void GASRectangleObject::GetProperties(GASStringContext *psc, GASValue params[GFxRectangle_NumProperties])
 {
-    GASObjectInterface::GetConstMemberRaw(psc, "x", &params[GFxRectangle_X]);
-    GASObjectInterface::GetConstMemberRaw(psc, "y", &params[GFxRectangle_Y]);
-    GASObjectInterface::GetConstMemberRaw(psc, "width", &params[GFxRectangle_Width]);
-    GASObjectInterface::GetConstMemberRaw(psc, "height", &params[GFxRectangle_Height]);
+    GetRectangleValues(psc, this, params);
 }
 
 // FUNCTION: 0x009A6040
@@ -83,23 +84,39 @@ void GASRectangleObject::SetProperties(GASEnvironment *penv, const GASRect &rect
     SetConstMemberRaw(psc, "height", GASValue(rect.Height()));
 }
 
-// FUNCTION: 0x009A6180
-void GASRectangleProto::Offset(const GASFnCall &fn)
+static inline GASRectangleObject *RectangleReceiver(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
-    GASValue x, y;
+    return static_cast<GASRectangleObject *>(fn.ThisPtr);
+}
+
+static inline void ReadRectangleOffsets(const GASFnCall &fn, GASValue &x, GASValue &y)
+{
     if (fn.NArgs > 0)
     {
         x = fn.Arg(0);
         if (fn.NArgs > 1)
             y = fn.Arg(1);
     }
-    GASRectangleObject *self = static_cast<GASRectangleObject *>(fn.ThisPtr);
+}
+
+// FUNCTION: 0x009A6180
+void GASRectangleProto::Offset(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
+    GASValue x, y;
+    ReadRectangleOffsets(fn, x, y);
+    GASRectangleObject *self = RectangleReceiver(fn);
     GASValue values[GFxRectangle_NumProperties];
     self->GetProperties(fn.Env->GetSC(), values);
     values[GFxRectangle_X] = GASValue(x.ToNumber(fn.Env) + values[GFxRectangle_X].ToNumber(fn.Env));
     values[GFxRectangle_Y] = GASValue(y.ToNumber(fn.Env) + values[GFxRectangle_Y].ToNumber(fn.Env));
     self->SetProperties(fn.Env->GetSC(), values);
+}
+
+static inline bool HasPointCoordinates(GASObject *object, const GASValue *point)
+{
+    return object->GetObjectType() == GASObjectInterface::Object_Point ||
+           (!point[GFxPoint_X].IsUndefined() && !point[GFxPoint_Y].IsUndefined());
 }
 
 // FUNCTION: 0x009A6310
@@ -108,7 +125,7 @@ void GASRectangleProto::OffsetPoint(const GASFnCall &fn)
     if (fn.NArgs > 0)
     {
         CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
-        GASRectangleObject *self = static_cast<GASRectangleObject *>(fn.ThisPtr);
+        GASRectangleObject *self = RectangleReceiver(fn);
         GASObject *object = fn.Arg(0).ToObject(fn.Env);
         GASValue values[GFxRectangle_NumProperties];
         if (!object)
@@ -122,8 +139,7 @@ void GASRectangleProto::OffsetPoint(const GASFnCall &fn)
 
         GASValue point[GFxPoint_NumProperties];
         GFxObject_GetPointProperties(fn.Env, object, point);
-        if (object->GetObjectType() != Object_Point &&
-            (point[GFxPoint_X].IsUndefined() || point[GFxPoint_Y].IsUndefined()))
+        if (!HasPointCoordinates(object, point))
         {
             self->GetProperties(fn.Env->GetSC(), values);
             values[GFxRectangle_X] = GASValue(GASNumberUtil::NaN());
@@ -142,7 +158,7 @@ void GASRectangleProto::OffsetPoint(const GASFnCall &fn)
 void GASRectangleProto::ToString(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
-    GASRectangleObject *self = static_cast<GASRectangleObject *>(fn.ThisPtr);
+    GASRectangleObject *self = RectangleReceiver(fn);
     if (self)
     {
         GASValue values[GFxRectangle_NumProperties];
@@ -193,7 +209,7 @@ void GASRectangleProto::Contains(const GASFnCall &fn)
         GASValue x(fn.Arg(0));
         GASValue y(fn.Arg(1));
         CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
-        GASRectangleObject *self = static_cast<GASRectangleObject *>(fn.ThisPtr);
+        GASRectangleObject *self = RectangleReceiver(fn);
         GASRect rect;
         self->GetProperties(fn.Env, rect);
         GASNumber px = x.ToNumber(fn.Env);
@@ -219,14 +235,13 @@ void GASRectangleProto::ContainsPoint(const GASFnCall &fn)
         if (o)
         {
             CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
-            GASRectangleObject *pthis = static_cast<GASRectangleObject *>(fn.ThisPtr);
-            GASSERT(pthis);
+            GASRectangleObject *self = RectangleReceiver(fn);
+            GASSERT(self);
             GASValue params[GFxPoint_NumProperties];
             GASRect r1;
-            pthis->GetProperties(fn.Env, r1);
+            self->GetProperties(fn.Env, r1);
             GFxObject_GetPointProperties(fn.Env, o, params);
-            if ((o->GetObjectType() != Object_Point) &&
-                (params[GFxPoint_X].IsUndefined() || params[GFxPoint_Y].IsUndefined()))
+            if (!HasPointCoordinates(o, params))
             {
                 return;
             }
@@ -250,11 +265,11 @@ void GASRectangleProto::ContainsRectangle(const GASFnCall &fn)
         if (o)
         {
             CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
-            GASRectangleObject *pthis = static_cast<GASRectangleObject *>(fn.ThisPtr);
-            GASSERT(pthis);
+            GASRectangleObject *self = RectangleReceiver(fn);
+            GASSERT(self);
             GASRect r1;
             GASValue params[GFxRectangle_NumProperties];
-            pthis->GetProperties(fn.Env, r1);
+            self->GetProperties(fn.Env, r1);
             GFxObject_GetRectangleProperties(fn.Env, o, params);
             if (!params[GFxRectangle_X].IsUndefined() && !params[GFxRectangle_Y].IsUndefined() &&
                 !params[GFxRectangle_Width].IsUndefined() && !params[GFxRectangle_Height].IsUndefined())
@@ -279,7 +294,7 @@ void GASRectangleProto::Equals(const GASFnCall &fn)
         if (object && object->GetObjectType() == Object_Rectangle)
         {
             CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
-            GASRectangleObject *self = static_cast<GASRectangleObject *>(fn.ThisPtr);
+            GASRectangleObject *self = RectangleReceiver(fn);
             GPtr<GASRectangleObject> other = static_cast<GASRectangleObject *>(object);
             GASRect first, second;
             self->GetProperties(fn.Env, first);
@@ -294,14 +309,9 @@ void GASRectangleProto::Equals(const GASFnCall &fn)
 void GASRectangleProto::Inflate(const GASFnCall &fn)
 {
     GASValue x, y;
-    if (fn.NArgs > 0)
-    {
-        x = fn.Arg(0);
-        if (fn.NArgs > 1)
-            y = fn.Arg(1);
-    }
+    ReadRectangleOffsets(fn, x, y);
     CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
-    GASRectangleObject *self = static_cast<GASRectangleObject *>(fn.ThisPtr);
+    GASRectangleObject *self = RectangleReceiver(fn);
     GASRect rect;
     self->GetProperties(fn.Env, rect);
     GASNumber dx = x.ToNumber(fn.Env);
@@ -316,7 +326,7 @@ void GASRectangleProto::InflatePoint(const GASFnCall &fn)
     if (fn.NArgs > 0)
     {
         CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
-        GASRectangleObject *self = static_cast<GASRectangleObject *>(fn.ThisPtr);
+        GASRectangleObject *self = RectangleReceiver(fn);
         GASObject *object = fn.Arg(0).ToObject(fn.Env);
         if (!object)
         {
@@ -337,8 +347,8 @@ void GASRectangleProto::Intersects(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
     bool ret = false;
-    GASRectangleObject *pthis = static_cast<GASRectangleObject *>(fn.ThisPtr);
-    GASSERT(pthis);
+    GASRectangleObject *self = RectangleReceiver(fn);
+    GASSERT(self);
     if (fn.NArgs > 0)
     {
         GASObject *o = fn.Arg(0).ToObject(fn.Env);
@@ -346,7 +356,7 @@ void GASRectangleProto::Intersects(const GASFnCall &fn)
         {
             GASRect r1;
             GASValue params[GFxRectangle_NumProperties];
-            pthis->GetProperties(fn.Env, r1);
+            self->GetProperties(fn.Env, r1);
             GFxObject_GetRectangleProperties(fn.Env, o, params);
             GASRect r2(params[GFxRectangle_X].ToNumber(fn.Env), params[GFxRectangle_Y].ToNumber(fn.Env),
                        GSize<GASNumber>(params[GFxRectangle_Width].ToNumber(fn.Env),
@@ -365,7 +375,7 @@ void GASRectangleProto::Intersects(const GASFnCall &fn)
 void GASRectangleProto::IsEmpty(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
-    GASRectangleObject *self = static_cast<GASRectangleObject *>(fn.ThisPtr);
+    GASRectangleObject *self = RectangleReceiver(fn);
     GASValue values[GFxRectangle_NumProperties];
     self->GetProperties(fn.Env->GetSC(), values);
 
@@ -391,7 +401,7 @@ void GASRectangleProto::IsEmpty(const GASFnCall &fn)
 void GASRectangleProto::SetEmpty(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
-    GASRectangleObject *self = static_cast<GASRectangleObject *>(fn.ThisPtr);
+    GASRectangleObject *self = RectangleReceiver(fn);
     self->SetProperties(fn.Env, GASRect(0, 0, 0, 0));
 }
 
@@ -540,11 +550,7 @@ bool GASRectangleObject::SetMember(GASEnvironment *penv, const GASString &name, 
 void GASRectangleObject::GetProperties(GASEnvironment *penv, GASRect &rect)
 {
     GASValue values[GFxRectangle_NumProperties];
-    GASStringContext *psc = penv->GetSC();
-    GetConstMemberRaw(psc, "x", &values[GFxRectangle_X]);
-    GetConstMemberRaw(psc, "y", &values[GFxRectangle_Y]);
-    GetConstMemberRaw(psc, "width", &values[GFxRectangle_Width]);
-    GetConstMemberRaw(psc, "height", &values[GFxRectangle_Height]);
+    GetRectangleValues(penv->GetSC(), this, values);
 
     GSize<GASNumber> size;
     size.SetWidth(values[GFxRectangle_Width].ToNumber(penv));
@@ -576,7 +582,7 @@ GASRectangleObject::GASRectangleObject(GASEnvironment *penv)
 void GASRectangleProto::Clone(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
-    GASRectangleObject *self = static_cast<GASRectangleObject *>(fn.ThisPtr);
+    GASRectangleObject *self = RectangleReceiver(fn);
     GPtr<GASRectangleObject> result(new GASRectangleObject(fn.Env), GPtr<GASRectangleObject>::Adopt);
     GASValue values[GFxRectangle_NumProperties];
     self->GetProperties(fn.Env->GetSC(), values);
@@ -589,8 +595,8 @@ void GASRectangleProto::Intersection(const GASFnCall &fn)
 {
     GASRect r3(0, 0, 0, 0);
     CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
-    GASRectangleObject *pthis = static_cast<GASRectangleObject *>(fn.ThisPtr);
-    GASSERT(pthis);
+    GASRectangleObject *self = RectangleReceiver(fn);
+    GASSERT(self);
     if (fn.NArgs > 0)
     {
         GASObject *o = fn.Arg(0).ToObject(fn.Env);
@@ -598,7 +604,7 @@ void GASRectangleProto::Intersection(const GASFnCall &fn)
         {
             GASRect r1;
             GASValue params[GFxRectangle_NumProperties];
-            pthis->GetProperties(fn.Env, r1);
+            self->GetProperties(fn.Env, r1);
             GFxObject_GetRectangleProperties(fn.Env, o, params);
             GASRect r2(params[GFxRectangle_X].ToNumber(fn.Env), params[GFxRectangle_Y].ToNumber(fn.Env),
                        GSize<GASNumber>(params[GFxRectangle_Width].ToNumber(fn.Env),
@@ -617,8 +623,8 @@ void GASRectangleProto::Intersection(const GASFnCall &fn)
 void GASRectangleProto::Union(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Rectangle, "Rectangle");
-    GASRectangleObject *pthis = static_cast<GASRectangleObject *>(fn.ThisPtr);
-    GASSERT(pthis);
+    GASRectangleObject *self = RectangleReceiver(fn);
+    GASSERT(self);
 
     GPtr<GASRectangleObject> r(new GASRectangleObject(fn.Env), GPtr<GASRectangleObject>::Adopt);
     fn.Result->SetAsObject(r.GetPtr());
@@ -635,7 +641,7 @@ void GASRectangleProto::Union(const GASFnCall &fn)
         {
             GASRect r1;
             GASValue params[GFxRectangle_NumProperties];
-            pthis->GetProperties(fn.Env, r1);
+            self->GetProperties(fn.Env, r1);
             GFxObject_GetRectangleProperties(fn.Env, o, params);
             GSize<GASNumber> sz(params[GFxRectangle_Width].ToNumber(fn.Env),
                                 params[GFxRectangle_Height].ToNumber(fn.Env));
@@ -663,7 +669,7 @@ void GASRectangleProto::GlobalCtor(const GASFnCall &fn)
     if (!fn.ThisPtr || fn.ThisPtr->GetObjectType() != Object_Rectangle || fn.ThisPtr->IsBuiltinPrototype())
         object.AdoptPtr(new GASRectangleObject(fn.Env));
     else
-        object = static_cast<GASRectangleObject *>(fn.ThisPtr);
+        object = RectangleReceiver(fn);
     fn.Result->SetAsObject(object);
     if (fn.NArgs > 0)
     {
