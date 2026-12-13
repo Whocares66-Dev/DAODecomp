@@ -102,16 +102,16 @@ bool GFxStream::PopulateBuffer(SInt size)
         {
             if (bytes > 0)
             {
-                DataSize += UInt(bytes);
-                FilePos += UInt(bytes);
+                DataSize += bytes;
+                FilePos += bytes;
             }
 
             memset(pBuffer + DataSize, 0, BufferSize - DataSize);
         }
         else
         {
-            DataSize += UInt(bytes);
-            FilePos += UInt(bytes);
+            DataSize += bytes;
+            FilePos += bytes;
         }
         success = bytes >= size;
     }
@@ -143,7 +143,7 @@ void GFxStream::SyncFileStream()
     if (position != -1)
     {
         Pos = 0;
-        FilePos = UInt(position);
+        FilePos = position;
         DataSize = 0;
     }
 }
@@ -171,11 +171,12 @@ SInt GFxStream::ReadToBuffer(UByte *pdestBuf, UInt sz)
 
     if (sz)
     {
-        const SInt bytes = pInput->Read(pdestBuf, SInt(sz));
+        const SInt requested = SInt(sz);
+        const SInt bytes = pInput->Read(pdestBuf, requested);
 
-        FilePos += UInt(bytes);
+        FilePos += bytes;
         bytesRead += bytes;
-        if (bytes < SInt(sz))
+        if (bytes < requested)
         {
             memset(pdestBuf + bytes, 0, sz - bytes);
         }
@@ -192,7 +193,7 @@ void GFxStream::SetPosition(int pos)
 
     if (DataSize && pos >= int(FilePos - DataSize) && pos < int(FilePos))
     {
-        Pos = UInt(pos - FilePos + DataSize);
+        Pos = pos - FilePos + DataSize;
     }
     else if (Tell() == pos || pInput->Seek(pos) >= 0)
     {
