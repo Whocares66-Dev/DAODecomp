@@ -18,10 +18,6 @@ class GameMode;
 class Orders;
 class GameModeData;
 class GameModeRequest;
-namespace Gff4
-{
-class StructReader;
-}
 namespace GUI
 {
 class GUIMessage;
@@ -68,10 +64,8 @@ class GameModeController : public SmartData::SmartObject
     int GetGameMode();                                   // 0x00640060
     bool HasLoadingRequest();                            // 0x00640360
     int Initialize(int startMode);                       // 0x00641870
-    void InsertRequest(const Gff4::StructReader &value,
-                       unsigned index); // 0x00641220
-    bool IsLoading();                   // 0x00640070
-    void OnPausedChanged(bool paused);  // 0x006402F0
+    bool IsLoading();                                    // 0x00640070
+    void OnPausedChanged(bool paused);                   // 0x006402F0
     static ECBase::ECString s_screenshotPrefix;
     void SetGameMode(int mode, int force, GameModeData *data); // 0x006414A0
     void SetRoofFade(bool on, float length, bool flag);        // 0x00640250
