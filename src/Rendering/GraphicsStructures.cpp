@@ -13,6 +13,12 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "Math/MathPi.h"
+#include "Physics/MemoryStream.h"
+#include "Physics/MeshShapePrototype.h"
+#include "Physics/PhysicsManager.h"
+#include "Physics/RigidBodyPrototype.h"
+#include "Physics/ShapePrototype.h"
+#include "Quaternion.h"
 #include "Renderer/VertexStreamList.h"
 #include <dao_x87.h>
 #include <limits.h>
@@ -49,6 +55,25 @@ GraphicsStructures::Font *g_primitiveDebugScene;
 
 bool g_primitiveMaterialText;
 float g_primitiveAlpha;
+
+// Round each scaled coordinate to float before passing it to the physics
+// prototype.
+static inline Vector3f HalfOf(__m128 v)
+{
+    float a = v.m128_f32[0] * 0.5;
+    float b = v.m128_f32[1] * 0.5;
+    float c = v.m128_f32[2] * 0.5;
+    return Vector3f(a, b, c);
+}
+
+// the vector's first element or 0, with the checked iterator's tests inline
+// (the exe's code)
+static inline float *PrimitiveData(std::vector<float> *v)
+{
+    if (!v->empty())
+        return &*v->begin();
+    return 0;
+}
 
 namespace GraphicsStructures
 {
@@ -987,32 +1012,6 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *font, 
 }
 
 } // namespace GraphicsStructures
-
-#include "Physics/MemoryStream.h"
-#include "Physics/MeshShapePrototype.h"
-#include "Physics/PhysicsManager.h"
-#include "Physics/RigidBodyPrototype.h"
-#include "Physics/ShapePrototype.h"
-#include "Quaternion.h"
-
-// Round each scaled coordinate to float before passing it to the physics
-// prototype.
-static inline Vector3f HalfOf(__m128 v)
-{
-    float a = v.m128_f32[0] * 0.5;
-    float b = v.m128_f32[1] * 0.5;
-    float c = v.m128_f32[2] * 0.5;
-    return Vector3f(a, b, c);
-}
-
-// the vector's first element or 0, with the checked iterator's tests inline
-// (the exe's code)
-static inline float *PrimitiveData(std::vector<float> *v)
-{
-    if (!v->empty())
-        return &*v->begin();
-    return 0;
-}
 
 extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
 
