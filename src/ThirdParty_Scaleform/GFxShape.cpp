@@ -242,7 +242,7 @@ static UByte *GFx_WriteUInt(UByte *pArg, UInt valueArg, UInt szArg)
 // Style indices and signed vertices occupy separately aligned runs of path data.
 static inline UPInt GFx_AlignedAddress(const UByte *ptr, UPInt alignment)
 {
-    return UPInt(ptr + alignment - 1) & ~(alignment - 1);
+    return (UPInt(ptr) + alignment - 1) & ~(alignment - 1);
 }
 
 template <class T> static inline T *GFx_AlignedPtr(UPInt address)
@@ -276,6 +276,13 @@ static const UByte s_bitCountToBytes[33] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 
                                             3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4};
 
 static const UInt s_styleBytes[] = {0, 1, 2, 4};
+
+static inline UPInt PathVertexAddress(const UByte *path, UByte styleSizeType, UInt vertexBytes)
+{
+    // The reader aligns with the encoded size, then skips three indices of the decoded width.
+    const UByte *styles = GFx_AlignedPtr<UByte>(path + 1, styleSizeType);
+    return GFx_AlignedAddress(styles + s_styleBytes[styleSizeType] * 3, vertexBytes);
+}
 
 // Reads an unsigned integer of the given bit width from a bitstream context.
 // FUNCTION: 0x00944A30
@@ -1014,39 +1021,37 @@ int GFxShapeBase::SelectSingleTexturedFill(const GCompoundShape *cs) const
     return result;
 }
 
-// FUNCTION: 0x00946260
-UByte *GFxPathAllocator::AllocPath(UInt edgesDataSizeArg, UInt athSizeArg, UInt edgeSizeArg)
+static inline UInt PathPadding(UPInt address, UInt alignment)
 {
-    UInt freeBytesVar = FreeBytes;
-    UInt sizeVar = 1 + athSizeArg * 3 + edgesDataSizeArg;
-    UInt sizeForCurrentPageVar = sizeVar;
+    const UInt remainder = address & (alignment - 1);
+    return ((remainder + alignment - 1) & ~(alignment - 1)) - remainder;
+}
 
-    if (edgesDataSizeArg > 0)
+// FUNCTION: 0x00946260
+UByte *GFxPathAllocator::AllocPath(UInt edgeDataSize, UInt styleBytes, UInt edgeBytes)
+{
+    UInt freeBytes = FreeBytes;
+    UInt size = 1 + styleBytes * 3 + edgeDataSize;
+    UInt currentPageSize = size;
+    if (edgeDataSize > 0)
     {
-
-        UInt deltaVar = 0;
+        UInt padding = 0;
         if (pLastPage)
         {
-            const UPInt address = UPInt(pLastPage->GetBufferPtr(freeBytesVar) + 1);
-            deltaVar = address & (athSizeArg - 1);
-            deltaVar = ((deltaVar + athSizeArg - 1) & (~(athSizeArg - 1))) - deltaVar;
-
-            UInt delta2Var = (address + deltaVar + athSizeArg * 3) & (edgeSizeArg - 1);
-            delta2Var = ((delta2Var + edgeSizeArg - 1) & (~(edgeSizeArg - 1))) - delta2Var;
-
-            deltaVar += delta2Var;
+            const UPInt styles = UPInt(pLastPage->GetBufferPtr(freeBytes)) + 1;
+            padding = PathPadding(styles, styleBytes);
+            padding += PathPadding(styles + padding + styleBytes * 3, edgeBytes);
         }
-        sizeForCurrentPageVar += deltaVar;
-        if (!pLastPage || FreeBytes < sizeForCurrentPageVar)
+        currentPageSize += padding;
+        if (!pLastPage || FreeBytes < currentPageSize)
         {
-
-            deltaVar = (1 + (athSizeArg - 1)) & (~(athSizeArg - 1));
-            deltaVar =
-                (deltaVar + athSizeArg * 3 + (edgeSizeArg - 1)) & (~(edgeSizeArg - 1)) + edgesDataSizeArg - sizeVar;
+            const UInt firstStyle = (1 + (styleBytes - 1)) & ~(styleBytes - 1);
+            // The original adjusts the mask by the size difference before applying it.
+            padding = (firstStyle + styleBytes * 3 + (edgeBytes - 1)) & (~(edgeBytes - 1) + edgeDataSize - size);
         }
-        sizeVar += deltaVar;
+        size += padding;
     }
-    return AllocMemoryBlock(sizeForCurrentPageVar, sizeVar);
+    return AllocMemoryBlock(currentPageSize, size);
 }
 
 // FUNCTION: 0x00946320
@@ -1321,8 +1326,7 @@ GFxPathData::EdgesIterator::EdgesIterator(const GFxPathData::PathsIterator &athI
             EdgesCount = 0;
             return;
         }
-        const UByte *styles = GFx_AlignedPtr<UByte>(pPath + 1, styleSizeType);
-        const UPInt vertexAddress = GFx_AlignedAddress(styles + s_styleBytes[styleSizeType] * 3, vertexBytes);
+        const UPInt vertexAddress = PathVertexAddress(pPath, styleSizeType, vertexBytes);
         EdgesCount = (flagsVar & GFxPathConsts::PathEdgesCountMask) >> GFxPathConsts::PathEdgesCountShift;
         if (vertexBytes == 2)
         {
@@ -1352,6 +1356,13 @@ GFxPathData::EdgesIterator::EdgesIterator(const GFxPathData::PathsIterator &athI
     GASSERT(EdgesCount < (1UL << 31));
 }
 
+template <class T> static inline void ReadStyles(const T *styles, UInt *fill0, UInt *fill1, UInt *line)
+{
+    *fill0 = *styles++;
+    *fill1 = *styles++;
+    *line = *styles;
+}
+
 // FUNCTION: 0x00946C10
 void GFxPathData::PathsIterator::GetStyles(UInt *fill0Arg, UInt *fill1Arg, UInt *lineArg) const
 {
@@ -1359,19 +1370,13 @@ void GFxPathData::PathsIterator::GetStyles(UInt *fill0Arg, UInt *fill1Arg, UInt 
     if (flagsVar & GFxPathConsts::PathTypeMask ||
         (flagsVar & GFxPathConsts::PathSizeMask) == (1 << GFxPathConsts::PathSizeShift))
     {
-        const UByte *trVar = CurPathsPtr + 1;
-        *fill0Arg = *trVar++;
-        *fill1Arg = *trVar++;
-        *lineArg = *trVar;
+        ReadStyles(CurPathsPtr + 1, fill0Arg, fill1Arg, lineArg);
     }
     else if (!IsNewShape())
     {
         if ((flagsVar & GFxPathConsts::PathSizeMask) == (2 << GFxPathConsts::PathSizeShift))
         {
-            const UInt16 *styles16 = GFx_AlignedPtr<UInt16>(CurPathsPtr + 1);
-            *fill0Arg = *styles16++;
-            *fill1Arg = *styles16++;
-            *lineArg = *styles16;
+            ReadStyles(GFx_AlignedPtr<UInt16>(CurPathsPtr + 1), fill0Arg, fill1Arg, lineArg);
         }
         else
         {
@@ -1426,8 +1431,7 @@ void GFxPathData::PathsIterator::SkipComplex()
             ++CurPathsPtr;
             return;
         }
-        const UByte *styles = GFx_AlignedPtr<UByte>(CurPathsPtr + 1, styleSizeType);
-        const UPInt vertexAddress = GFx_AlignedAddress(styles + s_styleBytes[styleSizeType] * 3, vertexBytes);
+        const UPInt vertexAddress = PathVertexAddress(CurPathsPtr, styleSizeType, vertexBytes);
         edgesCountVar = (flagsVar & GFxPathConsts::PathEdgesCountMask) >> GFxPathConsts::PathEdgesCountShift;
         if (vertexBytes == 2)
         {
