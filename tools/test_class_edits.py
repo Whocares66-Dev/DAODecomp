@@ -20,9 +20,50 @@ import pch_build
 import source_jobs as jobs
 
 ROOT = Path(__file__).resolve().parents[1]
-A, B, D = "0x00451990", "0x004519D0", "0x00461FA0"
+A, B, D = "0x00451990", "0x004519D0", "0x004EADF0"
 HEADER = "include/BuildVersion.h"
 CLASS = "src/App/BuildVersion.cpp"
+
+
+# Keep the single-function jobs independent of translation-unit consolidation.
+# These use the canonical type declarations and the operations in Vector3f.h,
+# ShadowMaps.cpp and Vector3.cpp respectively.
+FUNCTIONS = {
+    A: """#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
+#include <math.h>
+
+// FUNCTION: 0x00451990 Vector3::Magnitude
+template <class V> float Vector3::Magnitude(const V &v)
+{
+    return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+template float Vector3::Magnitude(const Math::Vector4f &);
+""",
+    B: """#include "Math/Vector4f.h"
+#include <math.h>
+
+// FUNCTION: 0x004519D0
+float __cdecl Math::Vector4f::Distance(const Vector4f &a, const Vector4f &b)
+{
+    Vector4f d;
+    d.v = _mm_sub_ps(a.v, b.v);
+    float s = d.y * d.y + d.x * d.x + d.z * d.z;
+    return sqrtf(s);
+}
+""",
+    D: """#include "Math/Vector4f.h"
+
+// FUNCTION: 0x004EADF0
+float __cdecl Math::Vector4f::DistanceSquaredXY(const Vector4f *a, const Vector4f *b)
+{
+    Vector4f d;
+    d.v = _mm_sub_ps(a->v, b->v);
+    d.z = 0.0f;
+    return d.x * d.x + d.y * d.y + d.z * d.z;
+}
+""",
+}
 
 
 class OverlayPCH(unittest.TestCase):
@@ -76,6 +117,8 @@ class ClassEdits(unittest.TestCase):
         for rel in [
             HEADER,
             CLASS,
+            "include/Math/Vector3.h",
+            "include/Math/Vector4f.h",
             "build/consolidate/BuildVersion/classcheck.json",
             "build/symbols.json",
         ]:
@@ -90,6 +133,8 @@ class ClassEdits(unittest.TestCase):
             self.repo / "build/consolidate/log.jsonl",
             b'{"class":"BuildVersion","verified":true}\n',
         )
+        cpp = self.repo / CLASS
+        cpp.write_text(cpp.read_text().replace('#include "PCH/AppPCH.h"\n', ""))
         h = self.repo / HEADER
         h.write_text(
             h.read_text().replace("public:", "public:\n    enum { Check = 1 };\n\n")
@@ -98,16 +143,10 @@ class ClassEdits(unittest.TestCase):
             self.repo / "include/nested/Glass.h", b'#include "../BuildVersion.h"\n'
         )
         jobs.put(self.repo / "include/Facade.h", b'#include "nested/Glass.h"\n')
-        self.dependent = next((ROOT / "src").glob("*/" + B + "_*.cpp")).relative_to(
-            ROOT
-        )
-        dep = (
-            (ROOT / self.dependent)
-            .read_text()
-            .replace(
-                "return sqrtf(s);",
-                "if (!BuildVersion::Check) return 0;\n    return sqrtf(s);",
-            )
+        self.dependent = Path("src/Rendering", B + "_Distance.cpp")
+        dep = FUNCTIONS[B].replace(
+            "return sqrtf(s);",
+            "if (!BuildVersion::Check) return 0;\n    return sqrtf(s);",
         )
         jobs.put(self.repo / self.dependent, ("#include <Facade.h>\n" + dep).encode())
         self.bases = edits.capture(self.repo, ["BuildVersion"])
@@ -123,7 +162,7 @@ class ClassEdits(unittest.TestCase):
             self.repo / "build/work-packets" / addr / "class-bases.json",
             edits.encode(self.bases),
         )
-        code = next((ROOT / "src").glob("*/" + addr + "_*.cpp")).read_text()
+        code = FUNCTIONS[addr]
         h = folder / HEADER
         h.write_text(modify(h.read_text()))
         jobs.put(folder / "candidate.cpp", ("#include <Facade.h>\n" + code).encode())
@@ -148,8 +187,7 @@ class ClassEdits(unittest.TestCase):
 
     def test_request_another_verified_class(self):
         folder = self.repo / "scratch" / A
-        original = next((ROOT / "src").glob("*/" + A + "_*.cpp"))
-        jobs.put(folder / "candidate.cpp", original.read_bytes())
+        jobs.put(folder / "candidate.cpp", FUNCTIONS[A].encode())
         jobs.put(folder / edits.REQUEST, b"BuildVersion\n")
         run = subprocess.run(
             [
@@ -222,7 +260,7 @@ class ClassEdits(unittest.TestCase):
         cpp = folder / CLASS
         cpp.write_text(
             cpp.read_text().replace(
-                '#include "../../include/BuildVersion.h"', (folder / HEADER).read_text()
+                '#include "BuildVersion.h"', (folder / HEADER).read_text()
             )
         )
         record = self.finish(folder)
@@ -295,9 +333,8 @@ class ClassEdits(unittest.TestCase):
 
     def test_adoption_and_header_edit(self):
         addr = A
-        original = next((ROOT / "src").glob("*/" + addr + "_*.cpp"))
-        rel = original.relative_to(ROOT).as_posix()
-        jobs.put(self.repo / rel, b"struct BuildVersion {};\n" + original.read_bytes())
+        rel = "src/Core/" + addr + "_Magnitude.cpp"
+        jobs.put(self.repo / rel, b"struct BuildVersion {};\n" + FUNCTIONS[addr].encode())
         job = "adopt:" + rel
         plan = jobs.prepare(self.repo, job)
         state, folder = jobs.paths(self.repo, job)
@@ -389,7 +426,9 @@ class ClassEdits(unittest.TestCase):
                     ),
                     0,
                 )
-            (record,) = jobs.records(self.repo / "build/attempts.jsonl")
+            records = list(jobs.records(self.repo / "build/attempts.jsonl"))
+            (record,) = (row for row in records if row["result"] != "note")
+            self.assertEqual(len(records), 2 if reject else 1)
             if reject:
                 self.assertEqual(h.read_bytes(), before_collect)
                 self.assertEqual(record["result"], "giveup")
