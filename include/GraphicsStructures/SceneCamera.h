@@ -24,7 +24,7 @@ class SceneCamera : public Graphics::ICamera
                              int height);   // override slot 2, matched, 0x00537710
     virtual void SetFieldOfView(float fov); // override slot 3, matched, 0x00537760
     virtual void SetVec120(float *value);   // override slot 4, matched, 0x00537B80
-    virtual float *GetVec120();             // override slot 5, folded getter of &vec120 (0x0050FC90)
+    virtual float *GetVec120();             // override slot 5, folded getter of &shakeOffset.x (0x0050FC90)
     virtual void SetNearFar(float nearPlane,
                             float farPlane);             // override slot 6, matched, 0x00537780
     virtual float GetAspectRatio();                      // override slot 7, folded forwarder, 0x00A22060

@@ -32,8 +32,8 @@ class Curve
     Curve(Gff4::StructReader *gff4Struct);
     float ValueAt(float time);
     float SlopeAt(float t);
-    // inline where the exe tests the vertex list in place (ActionSound::Update
-    // 0x007DA4D7): a list and at least one key
+    // ActionSound::Update reads the vertex list at +0x04 (0x007D3149) and
+    // skips the curve if the list is null or its signed count is nonpositive.
     __forceinline bool HasVertices() const
     {
         return vertices.HasKeys();
