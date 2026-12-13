@@ -6,13 +6,10 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/VertexRenderStream.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
-#include <map>
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/VertexPool.h"
 #include "dao_x87.h"
 #include <string.h>
-
-typedef std::map<unsigned int, unsigned int> SplatSlotMap;
 
 // FUNCTION: 0x00562640
 bool GraphicsStructures::SplatObjectVertexPool::Unlock()
@@ -136,11 +133,6 @@ GraphicsStructures::SplatObjectVertexPool::~SplatObjectVertexPool()
 }
 
 // VertexPool::vertexStride and the offsets into both buffers are in bytes.
-static inline const unsigned char *SplatBytesAt(const void *buffer, unsigned int offset)
-{
-    return static_cast<const unsigned char *>(buffer) + offset;
-}
-
 static inline GraphicsStructures::SplatVertex *SplatVerticesAt(void *buffer, unsigned int offset)
 {
     return reinterpret_cast<GraphicsStructures::SplatVertex *>(static_cast<unsigned char *>(buffer) + offset);
@@ -157,37 +149,14 @@ GraphicsStructures::SplatVertex *GraphicsStructures::SplatObjectVertexPool::Allo
     unsigned int stride = verticesPerSlot * vertexStride;
     if (nextSlot >= slotCapacity)
     {
-        unsigned int key;
-        Map<unsigned int, unsigned int>::Iterator it((Map<unsigned int, unsigned int>::Iterator::UninitTag()));
-        SplatSlotMap *map = &slotById.entries;
-        if (!map->empty())
+        for (Map<unsigned int, unsigned int>::Iterator it = slotById.Begin(); it.valid; slotById.Next(it))
         {
-            bool valid = true;
-            it.it = map->begin();
-            it.valid = valid;
-            do
-            {
-                bool c = valid;
-                const unsigned int *p;
-                if (c)
-                {
-                    p = &it.it->first;
-                }
-                else
-                    p = &slotById.key;
-                key = *p;
-                unsigned int *a = &(*map)[key];
-                unsigned int *b = &(*map)[key];
-                *b = *a - firstSlot;
-                if (!c)
-                    break;
-                ++it.it;
-                if (it.it == map->end())
-                    break;
-                valid = it.valid;
-            } while (valid);
+            const unsigned int key = slotById.Key(it);
+            const unsigned int &slot = slotById.entries[key];
+            unsigned int &adjustedSlot = slotById.entries[key];
+            adjustedSlot = slot - firstSlot;
         }
-        memmove(sourceVertices, SplatBytesAt(sourceVertices, firstSlot * stride), usedSlotCount * stride);
+        memmove(sourceVertices, SplatVerticesAt(sourceVertices, firstSlot * stride), usedSlotCount * stride);
         firstSlot = 0;
         nextSlot = usedSlotCount;
     }
@@ -210,7 +179,7 @@ void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, un
     unsigned int bytes = vertexStride * verticesPerSlot;
     unsigned int offset = slot * bytes;
     SplatVertex *verts = SplatVerticesAt(lockedVertices, offset);
-    memcpy(verts, SplatBytesAt(sourceVertices, offset), bytes);
+    memcpy(verts, SplatVerticesAt(sourceVertices, offset), bytes);
 
     const float red = (argb >> 16) & 0xFF;
     const float green = (argb >> 8) & 0xFF;
