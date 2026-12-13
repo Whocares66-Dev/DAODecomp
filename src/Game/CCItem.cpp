@@ -1687,10 +1687,7 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
 
         if (source->HasField(Gff4::FieldId::ItemAbilityID))
         {
-            {
-                const unsigned oldAbility = abilityId.Get();
-                SetAbilityId(source->GetRawDword(Gff4::FieldId::ItemAbilityID, oldAbility));
-            }
+            SetAbilityId(source->GetRawDword(Gff4::FieldId::ItemAbilityID, abilityId.Get()));
             Gff4::BlockRef propertyList;
             Gff4::BlockRef powerList;
             Gff4::BlockRef vfxList;
