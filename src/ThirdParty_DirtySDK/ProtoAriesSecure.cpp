@@ -41,8 +41,7 @@ void ProtoAriesSecureDecrypt(ProtoAriesSecureState *state, void *data, int lengt
 // FUNCTION: 0x0044EE30
 int ProtoAriesSecureVerify(ProtoAriesSecureState *state, unsigned char *data, int size)
 {
-    unsigned int contextWords[sizeof(CryptMD5) / sizeof(unsigned int)];
-    CryptMD5 &context = *(CryptMD5 *)contextWords;
+    CryptMD5 context;
     int digest[4];
     if (!state->enabled || !state->received)
         return 0;
@@ -81,8 +80,7 @@ int ProtoAriesSecureGrow(ProtoAriesSecureState *secure, int length)
 // FUNCTION: 0x0044EF90
 int ProtoAriesSecureSign(ProtoAriesSecureState *secure, const void *message, int capacity)
 {
-    unsigned int contextWords[sizeof(CryptMD5) / sizeof(unsigned int)];
-    CryptMD5 &context = *(CryptMD5 *)contextWords;
+    CryptMD5 context;
     int length = capacity - 8;
     if (secure->enabled != 0)
     {
