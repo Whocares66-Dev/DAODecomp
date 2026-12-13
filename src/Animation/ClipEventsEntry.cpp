@@ -12,27 +12,6 @@
 
 extern const unsigned int DAT_00AF046C;
 
-static __forceinline Gff4::ListReader ReadEventList(Gff4::StructReader &reader, Gff4::Field *field)
-{
-    Gff4::ListReader result;
-    unsigned int offset;
-    if (field && (offset = Gff4::ReadListOffset(reader, field)) != ~0u)
-    {
-        result.elementType = static_cast<unsigned short>(field->typeWord);
-        result.image = reader.image;
-        result.base = reader.image->Data() + offset;
-        result.imageSize = reader.imageSize;
-    }
-    else
-    {
-        result.base = 0;
-        result.image = 0;
-        result.imageSize = 0;
-        result.elementType = ~0u;
-    }
-    return result;
-}
-
 // FUNCTION: 0x00A38550
 AnimBase::ClipEventsEntry::~ClipEventsEntry()
 {
@@ -45,21 +24,23 @@ AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString &clipName, uns
     resource = Resources::Find(clipName + L".evt", DAT_00AF046C);
     if (resource.resource)
     {
-        unsigned size = resource.Size();
+        const unsigned size = resource.Size();
         Gff4::ImageView view;
         view.data = static_cast<Gff4::FileHeader *>(resource.Data());
         view.size = size;
         if (view.IsValid())
         {
-            Gff4::StructReader sr;
-            view.GetRootStructReader(&sr);
-            Gff4::Field *fld = sr.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationEventList);
-            events = ReadEventList(sr, fld);
+            Gff4::StructReader root;
+            view.GetRootStructReader(&root);
+            Gff4::Field *field = root.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationEventList);
+            Gff4::ListReader list;
+            Gff4::ReadListField(list, root, field);
+            events = list;
             if (events.base)
             {
                 valid = 1;
-                unsigned idx = clipName.rfind(L".");
-                unsigned count = clipName.size() - idx - 1;
+                const unsigned dot = clipName.rfind(L".");
+                const unsigned count = clipName.size() - dot - 1;
                 name = clipName.Right(count);
             }
         }
@@ -73,14 +54,13 @@ int AnimBase::ClipEventsEntry::GetEventTimeMs(int eventId)
     if (valid != 0)
     {
         unsigned int i = 0;
-        Gff4::ListReader *list = &events;
-        unsigned int count = list->GetCount();
+        unsigned int count = events.GetCount();
         if (count > 0)
         {
             unsigned int defaultId = 0;
             do
             {
-                element = list->GetStructElement(i);
+                element = events.GetStructElement(i);
                 Gff4::Field *field = element.GetTemplateView().GetFieldByIndex(1);
                 int id = element.ReadDword(field, &defaultId);
                 if (id == eventId)
@@ -90,7 +70,7 @@ int AnimBase::ClipEventsEntry::GetEventTimeMs(int eventId)
                     return static_cast<int>(element.ReadDouble(field, &defaultTime) * 1000.0);
                 }
                 ++i;
-                count = list->GetCount();
+                count = events.GetCount();
             } while (i < count);
         }
     }
