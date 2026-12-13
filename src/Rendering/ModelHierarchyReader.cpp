@@ -12,6 +12,7 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListPtr.h"
 #include "Gff4/ListReader.h"
+#include "Gff4/ReadList.h"
 #include "GraphicsStructures/AgeMapKey.h"
 #include "GraphicsStructures/ClothDescription.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
@@ -2877,8 +2878,7 @@ static inline void ReadChildList(Gff4::StructReader *reader, Gff4::TemplateView 
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MMHChildren);
     if (field)
     {
-        unsigned base = field->offset;
-        unsigned offset = *Gff4::StructReader::ListPointer::HeaderAt(reader->dataPtr, base);
+        const unsigned int offset = Gff4::ReadListOffset(*reader, field);
         if (offset != ~0u)
         {
             Gff4::FileHeader *image = reader->image;

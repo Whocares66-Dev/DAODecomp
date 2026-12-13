@@ -9,6 +9,7 @@
 #include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ReadFloatVector3.h"
+#include "Gff4/ReadList.h"
 #include <float.h>
 
 typedef Gff4::StructReader::ListPointer ListPointer;
@@ -54,7 +55,7 @@ inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader:
 {
     if (field)
     {
-        unsigned int offset = *ListPointer::HeaderAt(dataPtr, field->offset);
+        const unsigned int offset = ReadListOffset(*this, field);
         if (offset != ~0u)
         {
             ImageView imageView;
