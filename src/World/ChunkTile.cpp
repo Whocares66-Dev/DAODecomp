@@ -503,18 +503,18 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
     const float distanceFromOpaque = fabsf(opacity - 1.0f);
     if (!(distanceFromOpaque < 0.001f))
     {
-        for (unsigned index = 0; index < nodes.size(); index = static_cast<volatile unsigned &>(index) + 1)
+        for (unsigned index = 0; index < nodes.size(); ++index)
         {
             Graphics::IRenderableNode *node = nodes[index];
             if (CanFadeNode(node))
             {
                 Graphics::MaterialStateOverride &state = node->GetMaterialInstance()->stateOverride;
-                if (!state.SetMaterialOpacity(fadeMode, opacity))
+                if (state.SetMaterialOpacity(fadeMode, opacity))
                 {
-                    if (!state.IsIdle())
-                    {
-                        continue;
-                    }
+                    node->SetRenderFlag(fadeFlag, true);
+                }
+                else if (state.IsIdle())
+                {
                     state.Reset(fadeMode);
                     state.AddState(Graphics::DS_ALPHABLENDENABLE, 1);
                     int biasBits;
@@ -525,8 +525,8 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
                     state.AddState(Graphics::DS_ZENABLE, Graphics::ZBUFFERENABLE_TRUE);
                     state.AddState(Graphics::DS_ZWRITEENABLE, 0);
                     state.SetMaterialOpacity(fadeMode, opacity);
+                    node->SetRenderFlag(fadeFlag, true);
                 }
-                node->SetRenderFlag(fadeFlag, true);
             }
         }
     }
