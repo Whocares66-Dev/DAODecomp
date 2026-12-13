@@ -4633,9 +4633,9 @@ bool CCCreature::HandleMessage(const AcquireItemMessage &msg)
                     &GUI::InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", *result.message.GetText()),
                     g_clientExoApp->GetGUISystem());
             }
-            __pragma(inline_depth(0)) if (!result.displaced.empty())
+            if (!result.displaced.IsEmpty())
             {
-                __pragma(inline_depth()) result.MoveItemsTo(holder);
+                result.MoveItemsTo(holder);
             }
         }
         return true;
@@ -11449,9 +11449,9 @@ unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
 
     if (move.success)
     {
-        __pragma(inline_depth(0)) if (!move.displaced.empty())
+        if (!move.displaced.IsEmpty())
         {
-            __pragma(inline_depth()) InventoryFlagsGuard displacedFlags(0x10);
+            InventoryFlagsGuard displacedFlags(0x10);
             SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup> &holder = inventory.Get()->backpack;
             move.MoveItemsTo(holder.Get());
         }
