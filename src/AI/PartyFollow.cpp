@@ -24,19 +24,13 @@ extern template std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
 int g_debugPartyFollowFormation;
 
-static inline __m128 SubtractVector(__m128 left, __m128 right)
-{
-    return _mm_sub_ps(left, right);
-}
-
 // FUNCTION: 0x00760460
 void PartyFollow::SetCatchUp(CCCreature *leader, CCCreature *follower)
 {
     CCCombatData *combatData = follower->combatData;
     if (combatData == 0 || combatData->combatState == 0)
     {
-        Math::Vector4f d;
-        d.v = _mm_sub_ps(leader->position.v, follower->position.v);
+        Math::Vector4f d(_mm_sub_ps(leader->position.v, follower->position.v));
         float sum = d.y * d.y + d.x * d.x + d.z * d.z;
         float dist = sqrt(sum);
         if (dist > 2.0f)
@@ -57,19 +51,11 @@ float PartyFollow::GetSlotLength(int slot)
     if (slot < 11)
     {
         const FormationRow &p = s_walkFormation[slot];
-        Math::Vector4f pos;
-        pos.x = p.x;
-        pos.y = p.y;
-        pos.z = p.z;
-        Math::Vector4f zero;
-        zero.x = 0.0f;
-        zero.y = 0.0f;
-        zero.z = 0.0f;
-        Math::Vector4f d;
-        d.v = _mm_sub_ps(zero.v, pos.v);
+        Math::Vector4f pos(p.x, p.y, p.z);
+        Math::Vector4f zero(0.0f, 0.0f, 0.0f);
+        Math::Vector4f d(_mm_sub_ps(zero.v, pos.v));
         float sum = d.x * d.x + d.y * d.y + zero.z * zero.z;
-        float len = sqrt(sum);
-        result = len;
+        result = sqrt(sum);
     }
     return result;
 }
@@ -134,12 +120,9 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, const Math::Vector
         int followerArea = follower->areaId;
         if (!path->IsFree(out, followerArea, 0, 0))
         {
-            Math::Vector4f position;
-            Math::Vector4f direction;
-            position.x = out->x;
-            position.y = out->y;
-            position.z = out->z;
-            direction.v = SubtractVector(leaderPos.v, out->v);
+            Math::Vector4f position(out->x, out->y, out->z);
+            Math::Vector4f direction(leaderPos.v);
+            direction.v = _mm_sub_ps(direction.v, out->v);
             area->NearestFree(&position, &direction, 2.0f, path, 0, out);
         }
         if (arrival)
@@ -154,9 +137,8 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, const Math::Vector
                 float fd = 0.0f;
                 if (c != 0)
                 {
-                    double a1 = c->PersonalSpace();
-                    double a2 = follower->PersonalSpace();
-                    fd = (float)(a2 + a1);
+                    double leaderSpace = c->PersonalSpace();
+                    fd = follower->PersonalSpace() + leaderSpace;
                 }
                 area->GetSafeLocation(&leaderPos, 5.0f, path, 1, out, false, 1, fd);
             }
@@ -180,14 +162,9 @@ Math::Vector4f PartyFollow::WouldBeLocation(CCCreature *follower, CCCreature *le
     out.z = leader->position.z;
     if (slot <= 10)
     {
-        Math::Vector4f dir;
-        Math::Vector4f pos;
-        dir.v = leader->movementController.movementDirection.v;
-        pos.x = leader->position.x;
-        pos.y = leader->position.y;
-        pos.z = leader->position.z;
-        float sum = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
-        float len = sqrt(sum);
+        Math::Vector4f dir(leader->movementController.movementDirection.v);
+        Math::Vector4f pos(leader->position.x, leader->position.y, leader->position.z);
+        float len = sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
         static const double s_minUnitDirectionLength = 0.99f;
         if (len < s_minUnitDirectionLength)
         {
@@ -229,9 +206,7 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
     separation.delta.x = follower->position.x;
     separation.delta.y = follower->position.y;
     separation.delta.z = follower->position.z;
-    target.x = leader->position.x;
-    target.y = leader->position.y;
-    target.z = leader->position.z;
+    SetXYZ(target, leader->position.x, leader->position.y, leader->position.z);
 
     MovementPath *mv = leader->Movement();
     if (mv != 0)
@@ -243,9 +218,7 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
                 int st = leader->movementController.state;
                 if (st != 0 && st != 4)
                 {
-                    target.x = mv->goal.position.x;
-                    target.y = mv->goal.position.y;
-                    target.z = mv->goal.position.z;
+                    SetXYZ(target, mv->goal.position.x, mv->goal.position.y, mv->goal.position.z);
                 }
             }
         }
@@ -260,7 +233,7 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
     int lstate = leader->movementController.state;
     if (lstate == 0 || lstate == 4)
     {
-        threshold = (float)(threshold + 2.0);
+        threshold += 2.0;
     }
     if (separation.distance < threshold)
     {
@@ -413,18 +386,14 @@ void PartyFollow::Update(CCParty *party)
                             if (party->ForScript_GetFollowPartyLeader(followerId->Get()) &&
                                 !party->holdPositions.Get() && this->ShouldMove(follower, leader, slot) && slot < 0xb)
                             {
-                                CCCreature *movingLeader = leader;
                                 Math::Vector4f dir;
-                                Math::Vector4f facing;
-                                Math::Vector4f pos = WouldBeLocation(follower, movingLeader, slot, false);
-                                dir.x = movingLeader->orientation.x;
-                                dir.y = movingLeader->orientation.y;
-                                dir.z = movingLeader->orientation.z;
+                                Math::Vector4f pos = WouldBeLocation(follower, leader, slot, false);
+                                SetXYZ(dir, leader->orientation.x, leader->orientation.y, leader->orientation.z);
                                 if (Math::Vector4f::Distance2D(&pos, &follower->position) > 1.0f)
                                 {
-                                    if (this->LeaderPerceives(movingLeader, follower))
+                                    if (this->LeaderPerceives(leader, follower))
                                     {
-                                        this->SetCatchUp(movingLeader, follower);
+                                        this->SetCatchUp(leader, follower);
                                         if (follower->GetCurrentCommandType() == 0x14)
                                         {
                                             Core::ListQueue<SubAction *> *commands =
@@ -450,9 +419,10 @@ void PartyFollow::Update(CCParty *party)
                                     }
                                     else
                                     {
-                                        int jumpArea = movingLeader->areaId;
-                                        pos.v = WouldBeLocation(follower, movingLeader, slot, true).v;
+                                        int jumpArea = leader->areaId;
+                                        pos.v = WouldBeLocation(follower, leader, slot, true).v;
                                         follower->ForScript_ClearAllCommands(1, 0);
+                                        Math::Vector4f facing;
                                         follower->SetOrientation(Vector3::Normalized(&facing, &dir));
                                         follower->QueueJumpToLocation(&pos, static_cast<volatile int &>(jumpArea), 1, 1,
                                                                       0);
