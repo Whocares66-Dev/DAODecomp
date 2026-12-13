@@ -15,10 +15,6 @@
 
 extern unsigned int g_streamingThreadId;
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 // FUNCTION: 0x004BE890
 Resource::Resource()
     : source(0), bytes(0), request(0), offset(0xffffffff), fileSize(0xffffffff), length(0xffffffff), state(0)
@@ -186,8 +182,6 @@ int Resource::UpdateLoadState()
                     if (request != 0)
                     {
                         request->mutex.Unlock();
-                        lockedSource->Unlock();
-                        return state;
                     }
                 }
             }
@@ -198,8 +192,6 @@ int Resource::UpdateLoadState()
                     if (g_streamingThreadId == -1 || Multithreading::GetCurrentThreadId() == g_streamingThreadId)
                     {
                         static_cast<ECResMan::RIMSource *>(source)->Pump();
-                        lockedSource->Unlock();
-                        return state;
                     }
                 }
                 else
@@ -209,15 +201,12 @@ int Resource::UpdateLoadState()
             }
             lockedSource->Unlock();
         }
-        int r = state;
-        _ReadWriteBarrier();
-        return r;
     }
-    return *(volatile int *)&state;
+    return state;
 }
 
 // FUNCTION: 0x004BECD0
-void Resource::StartLoad(int a, Multithreading::Task * b, bool wait)
+void Resource::StartLoad(int a, Multithreading::Task *b, bool wait)
 {
     ECResMan::ResourceSource *src = source;
     if (!src->closed && state != 1 && state != 2 && length > 0)
