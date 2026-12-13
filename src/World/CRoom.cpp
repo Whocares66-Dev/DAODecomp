@@ -69,8 +69,6 @@ extern template void std::vector<int>::resize(size_type); // 0x005AE960
 
 template __declspec(noinline) void std::vector<Graphics::IBaseObject *>::resize(size_type); // 0x005AE960
 
-template __declspec(noinline) bool std::vector<GraphicsStructures::ConstructObjectTask *>::empty() const;
-
 static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBaseObject **scene)
 {
     bool available = *room->pendingObjects.GetOrDefault(i) != 0;
@@ -354,7 +352,7 @@ void CRoom::QueueObjectTasks()
         objectTasks.push_back(task);
     }
     ProfileLoadTag(10);
-    if (!objectTasks.empty())
+    if (!objectTasks.IsEmpty())
         objectsPending = 1;
     else
         loadState = 1;

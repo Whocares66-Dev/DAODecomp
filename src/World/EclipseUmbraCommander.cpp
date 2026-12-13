@@ -332,8 +332,6 @@ Renderer::EclipseUmbraCommander::EclipseUmbraCommander(EclipseUmbraScene *owner)
     flag = 0;
 }
 
-template __declspec(noinline) bool std::vector<Graphics::IRenderableNode *>::empty() const;
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // From src/World/0x0045C7C0_Renderer_EclipseUmbraCommander_FlushQueries.cpp
@@ -345,7 +343,7 @@ void Renderer::EclipseUmbraCommander::FlushQueries()
         g_pUmbraRenderer->EndBatch();
         flag = 0;
     }
-    if (v1.empty() && v3.empty())
+    if (v1.IsEmpty() && v3.IsEmpty())
     {
         return;
     }

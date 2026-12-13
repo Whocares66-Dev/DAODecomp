@@ -30,12 +30,6 @@
 #include <math.h>
 #include <new>
 
-// Out of line in the exe (one folded body each).
-extern template bool std::vector<unsigned int>::empty() const;
-
-// Out of line in the exe (one folded body each).
-template __declspec(noinline) bool std::vector<CCObject *>::empty() const;
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 static inline float DistanceSquared(const Math::Vector4f &point, const Math::Vector4f &camera)
@@ -164,7 +158,7 @@ int TargetIterator::StepSortedTarget(int step)
     ECBase::ECDynArray<CCObject *> cands(0);
     CollectCandidates(&cands);
     std::sort(cands.begin(), cands.end(), AreaObjectsIterator::LessByScreenX);
-    if (!cands.empty())
+    if (!cands.IsEmpty())
     {
         CCObject *sel;
         if (targetId != -1)
@@ -197,7 +191,7 @@ void AreaObjectsIterator::CollectCandidates(ECBase::ECDynArray<CCObject *> *outO
     if (area == 0)
         return;
     ECBase::ECDynArray<unsigned int> *ids = &area->objectIds;
-    if (ids->empty())
+    if (ids->IsEmpty())
         return;
     for (unsigned int i = 0; i < ids->size(); ++i)
     {
