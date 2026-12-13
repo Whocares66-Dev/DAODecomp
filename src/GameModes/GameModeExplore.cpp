@@ -3188,7 +3188,6 @@ check: {
 // FUNCTION: 0x007121E0
 void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *list)
 {
-    long screenX, screenY;
     bool down = IsActionHeld(0x31);
     list->Clear(false);
     Input::AxisPoint axis;
@@ -3208,7 +3207,7 @@ void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *lis
     {
         CCParty *party = g_clientExoApp->GetParty();
         ECBase::ECDynArray<unsigned int> *ids = &party->activePartyIds;
-        Graphics::ICamera *__restrict camera = g_graphics->GetCurrentScene()->GetCamera();
+        Graphics::ICamera *camera = g_graphics->GetCurrentScene()->GetCamera();
         ECBase::ECDynArray<void *> sel(0);
         sel.ReserveIfAboveSize(9);
         for (unsigned int i = 0; i < ids->size(); ++i)
@@ -3218,13 +3217,9 @@ void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *lis
             {
                 if (obj->ForScript_IsDead() == 0)
                 {
-                    Math::Vector4f pos;
-                    pos.x = obj->position.x;
-                    pos.y = obj->position.y;
-                    screenX = 0;
-                    pos.z = obj->position.z;
-                    screenY = 0;
-                    pos.w = 1.0f;
+                    long screenX = 0;
+                    long screenY = 0;
+                    const Math::Vector4f pos(obj->position.x, obj->position.y, obj->position.z, 1.0f);
                     char hit;
                     camera->ProjectToScreenInt(pos, &screenX, &screenY, &hit);
                     int pt[2];
