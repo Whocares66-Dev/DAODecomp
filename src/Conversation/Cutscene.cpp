@@ -240,7 +240,7 @@ static inline void ReadStageList(Gff4::ListReader &list, Gff4::StructReader &rea
     int offset;
     if (!field || (offset = ListOffset(reader, *field)) == -1)
     {
-        list.listAddress = 0;
+        list.base = 0;
         list.image = 0;
         list.imageSize = 0;
         list.elementType = ~0u;
@@ -1511,11 +1511,7 @@ FixedArray<ECBase::ECString>::~FixedArray()
 // FUNCTION: 0x007CF2D0
 int EC::Cutscene::Curve::GetVertexCount()
 {
-    if (vertices.elements != 0)
-    {
-        return *vertices.elements;
-    }
-    return 0;
+    return Gff4::ListCount(vertices);
 }
 
 // FUNCTION: 0x007CF2E0
@@ -2831,7 +2827,7 @@ float EC::Cutscene::Curve::ValueAt(float time)
     {
         return overrideValue;
     }
-    if ((vertices.elements != 0 ? *vertices.elements : 0) == 0)
+    if (Gff4::ListCount(vertices) == 0)
     {
         return baseValue;
     }
@@ -2840,10 +2836,10 @@ float EC::Cutscene::Curve::ValueAt(float time)
         {
             return GetVertexValue(0);
         }
-        int count = (vertices.elements != 0) ? *vertices.elements : 0;
+        unsigned int count = Gff4::ListCount(vertices);
         if (time >= GetVertexTime(count - 1))
         {
-            int last = (vertices.elements != 0) ? *vertices.elements : 0;
+            unsigned int last = Gff4::ListCount(vertices);
             return GetVertexValue(last - 1);
         }
         int index = 0;
@@ -2911,7 +2907,7 @@ float EC::Cutscene::Curve::ValueAt(float time)
 // FUNCTION: 0x007D2760
 float EC::Cutscene::Curve::SlopeAt(float t)
 {
-    int count = (vertices.elements != 0) ? *vertices.elements : 0;
+    int count = Gff4::ListCount(vertices);
     if (count <= 1)
         return 0.0f;
     {
@@ -2919,9 +2915,9 @@ float EC::Cutscene::Curve::SlopeAt(float t)
         {
             t = GetVertexTime(0);
         }
-        else if (t >= GetVertexTime(((vertices.elements != 0) ? *vertices.elements : 0) - 1))
+        else if (t >= GetVertexTime(Gff4::ListCount(vertices) - 1))
         {
-            t = GetVertexTime(((vertices.elements != 0) ? *vertices.elements : 0) - 1);
+            t = GetVertexTime(Gff4::ListCount(vertices) - 1);
         }
         unsigned int index = 0;
         for (int i = 1; i < GetVertexCount(); ++i)
@@ -3121,7 +3117,7 @@ char __cdecl EC::Cutscene::ReadAreaTagAndLodPosition(ECBase::ECString *resourceN
                     outAreaTag->Assign(s);
                     Gff4::ListReader list;
                     root.ReadListById(&list, Gff4::FieldId::CutsceneLodCurves);
-                    if (list.elements == 0 || *list.elements != 3)
+                    if (!list.base || Gff4::ListCount(list) != 3)
                     {
                         Math::Vector4f z(0.0f, 0.0f, 0.0f);
                         outLodPosition->v = z.v;
@@ -5128,9 +5124,9 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
                 Gff4::StructReader root;
                 image.GetRootStructReader(&root);
                 root.ReadListById(&list, Gff4::FieldId::AnimationEventList);
-                if (list.first)
+                if (list.base)
                 {
-                    emitterTimes.Resize(*list.first);
+                    emitterTimes.Resize(Gff4::ListCount(list));
                     emitterNames.Resize(Gff4::ListCount(list));
                     for (unsigned i = 0; i < Gff4::ListCount(list); ++i)
                     {

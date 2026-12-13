@@ -488,11 +488,7 @@ const wchar_t *Gff4::ReadStringPtrAt(void *base, int offset)
 // FUNCTION: 0x00456230
 unsigned int Gff4::ListReader::GetCount()
 {
-    if (first != 0)
-    {
-        return *first;
-    }
-    return 0;
+    return Gff4::ListCount(*this);
 }
 
 // FUNCTION: 0x00456240
@@ -1189,7 +1185,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *r
                 Gff4::Field *field = reader->GetTemplateView(&listView)->FindFieldById(0x1592);
                 Gff4::ListReader list;
                 reader->ReadList(&list, field);
-                unsigned int elementCount = list.first != 0 ? *list.first : 0;
+                unsigned int elementCount = Gff4::ListCount(list);
                 unsigned int index = 0;
                 if (elementCount > 0)
                 {
@@ -1287,9 +1283,9 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
                 {
                     SetList(list, reader.image->Data() + listOffset, reader.image, reader.imageSize,
                             static_cast<unsigned short>(listField->typeWord));
-                    if (list.first != 0)
+                    if (list.base != 0)
                     {
-                        unsigned int count = *list.first;
+                        unsigned int count = Gff4::ListCount(list);
                         unsigned int i = 0;
                         if (count > 0)
                         {

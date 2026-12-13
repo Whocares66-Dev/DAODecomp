@@ -219,7 +219,7 @@ Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
     unsigned int off;
     if (fd == 0 || (off = PlotListOffset(root, *fd)) == 0xffffffff)
     {
-        list.listAddress = 0;
+        list.base = 0;
         list.image = 0;
         list.imageSize = 0;
         list.elementType = 0xffffffff;

@@ -1055,14 +1055,14 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int crea
             Gff4::TemplateView view;
         };
         r->ReadList(&list, r->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::ScriptVarTable));
-        if (list.first)
+        if (list.base)
         {
             CScriptLocation loc;
             CScriptEvent ev;
             Command cmd;
             ECBase::ECString name;
             ECBase::ECString strVal;
-            unsigned int count = list.first ? *list.first : 0;
+            unsigned int count = Gff4::ListCount(list);
             unsigned int i = 0;
             if (count > 0)
             {

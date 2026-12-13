@@ -292,32 +292,32 @@ void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int
 // FUNCTION: 0x00A4A9F0
 Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReader *sr, Grid *grid)
 {
-    unsigned int sectorSize;
-    // GOG reuses the same slot for the memory pointer and the sector reader.
+    typedef Gff4::StructReader::ListPointer ListPointer;
+    // GOG reuses one slot for the memory list, the sector reader and finally the sector count.
     Gff4::ListReader storage;
-    Gff4::StructReader::ListPointer *memoryList = new (&storage) Gff4::StructReader::ListPointer;
+    ListPointer *memoryList = new (&storage) ListPointer;
     sr->MakeListReader(memoryList, FindField(*sr, Gff4::FieldId::AreaGridAbstractMemory));
     if (!memoryList->data)
         return 0;
     const unsigned int offset = memoryList->offset;
     if (offset == ~0u)
         return 0;
-    char *__restrict base = memoryList->data;
-    Gff4::ListReader &list = *new (&storage) Gff4::ListReader;
-    sr->ReadList(&list, FindField(*sr, Gff4::FieldId::AreaGridAbstractSectors));
-    if (list.first == 0)
+    const char *__restrict base = memoryList->data;
+
+    Gff4::ListReader *list = new (&storage) Gff4::ListReader;
+    sr->ReadList(list, FindField(*sr, Gff4::FieldId::AreaGridAbstractSectors));
+    const char *sectors = static_cast<const char *>(list->base);
+    if (!sectors)
         return 0;
-    const char *sectors = static_cast<const char *>(list.base);
-    const unsigned char *memory = Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(base, offset);
-    unsigned int memorySize = *Gff4::StructReader::ListPointer::HeaderAt(base, offset);
-    list.listAddress = *list.first;
-    const Block *blocks = Gff4::StructReader::ListPointer::EntriesAt<Block>(sectors, 0);
-    {
-        unsigned int defaultSize = 0x10;
-        Gff4::Field *field = FindField(*sr, Gff4::FieldId::AreaGridAbstractSectorSize);
-        sectorSize = sr->ReadDword(field, &defaultSize);
-    }
-    return new MapAbstraction(grid, sectorSize, blocks, list.listAddress, memory, memorySize);
+    const unsigned char *memory = ListPointer::EntriesAt<unsigned char>(base, offset);
+    const unsigned int memorySize = *ListPointer::HeaderAt(base, offset);
+    const unsigned int &sectorCount = *new (&storage) unsigned int(*ListPointer::HeaderAt(sectors, 0));
+    const Block *blocks = ListPointer::EntriesAt<Block>(sectors, 0);
+
+    unsigned int defaultSize = 0x10;
+    Gff4::Field *field = FindField(*sr, Gff4::FieldId::AreaGridAbstractSectorSize);
+    const unsigned int sectorSize = sr->ReadDword(field, &defaultSize);
+    return new MapAbstraction(grid, sectorSize, blocks, sectorCount, memory, memorySize);
 }
 
 // FUNCTION: 0x00A4AB30

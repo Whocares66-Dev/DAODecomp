@@ -1352,7 +1352,7 @@ static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
     }
     else
     {
-        out.listAddress = 0;
+        out.base = 0;
         out.image = 0;
         out.imageSize = 0;
         out.elementType = ~0u;
@@ -1450,8 +1450,8 @@ static __forceinline Pathfinding::Vector4f ReadCampaignVector(Gff4::StructReader
 
 static __forceinline unsigned int CampaignListCount(const Gff4::ListReader &list)
 {
-    if (list.first)
-        return *list.first;
+    if (list.base)
+        return Gff4::ListCount(list);
     return 0;
 }
 

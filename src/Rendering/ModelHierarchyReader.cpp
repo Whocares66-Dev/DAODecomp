@@ -705,7 +705,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothMeshGroup(Gff4::StructRe
     mesh->SetBounds(&sphere, &box);
     Gff4::ListReader list;
     reader->ReadList(&list, FindField(*reader, Gff4::FieldId::MeshChunkVertexDeclarator));
-    const unsigned int count = list.first ? *list.first : 0;
+    const unsigned int count = Gff4::ListCount(list);
     mesh->vertexElements = new VertexElement[count];
     unsigned int i = 0;
     if (count > 0)

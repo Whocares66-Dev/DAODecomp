@@ -137,7 +137,7 @@ const wchar_t *TlkFile::FindString(unsigned int key)
             list.elementType = elementType;
             if (list.base != 0)
             {
-                unsigned int count = *list.first;
+                unsigned int count = Gff4::ListCount(list);
                 unsigned int hash = key * 0x8000 + ~key;
                 hash = ((hash >> 12) ^ hash) * 5;
                 hash = ((hash >> 4) ^ hash) * 0x809;

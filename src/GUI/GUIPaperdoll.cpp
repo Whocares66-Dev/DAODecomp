@@ -3141,7 +3141,7 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *file, bool applyR
 
     Gff4::ListReader morphs =
         ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphModelParams));
-    if (morphs.first != 0)
+    if (morphs.base != 0)
     {
         for (unsigned int i = 0; i < ListCount(morphs); ++i)
         {
@@ -3157,7 +3157,7 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *file, bool applyR
 
     Gff4::ListReader values =
         ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatParams));
-    if (values.first != 0)
+    if (values.base != 0)
     {
         for (unsigned int i = 0; i < ListCount(values); ++i)
         {
@@ -3177,7 +3177,7 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *file, bool applyR
 
     Gff4::ListReader vectors =
         ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatVecParams));
-    if (vectors.first != 0)
+    if (vectors.base != 0)
     {
         for (unsigned int i = 0; i < ListCount(vectors); ++i)
         {
@@ -3201,7 +3201,7 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *file, bool applyR
 
     Gff4::ListReader textures =
         ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphTextures));
-    if (textures.first != 0)
+    if (textures.base != 0)
     {
         for (unsigned int i = 0; i < ListCount(textures); ++i)
         {

@@ -285,9 +285,9 @@ void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
         Gff4::TemplateView view;
         reader->ReadList(&list, reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::LvlLightSubsetList));
     }
-    if (!list.first || !*list.first)
+    if (!Gff4::ListCount(list))
         return;
-    const unsigned int subsetCount = *list.first;
+    const unsigned int subsetCount = Gff4::ListCount(list);
 
     unsigned int indexCount;
     {

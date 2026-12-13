@@ -112,7 +112,7 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
             Gff4::StructReader root;
             image.GetRootStructReader(&root);
             list = Gff4::ReadListField(root, FindField(root, Gff4::FieldId::AnimationEventList));
-            if (list.first != 0)
+            if (list.base != 0)
             {
                 for (unsigned int i = 0; i < Gff4::ListCount(list); ++i)
                 {

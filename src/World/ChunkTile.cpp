@@ -1245,9 +1245,9 @@ void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
     Gff4::ListReader models;
     Gff4::ReadListField(models, root, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomModelList));
     unsigned int scatterCount = 0;
-    if (scatter.first)
+    if (scatter.base)
     {
-        scatterCount = *scatter.first;
+        scatterCount = Gff4::ListCount(scatter);
     }
     unsigned int modelCount = Gff4::ListCount(models);
     unsigned int total = scatterCount + modelCount;
@@ -1376,8 +1376,8 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const ResRef &resource, ChunkM
     Gff4::ListReader models;
     Gff4::ReadListField(models, root, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomModelList));
     unsigned int scatterCount = 0;
-    if (scatter.first)
-        scatterCount = *scatter.first;
+    if (scatter.base)
+        scatterCount = Gff4::ListCount(scatter);
     unsigned int modelCount = Gff4::ListCount(models);
     unsigned int total = scatterCount + modelCount;
     for (unsigned int i = 0; i < total; ++i)

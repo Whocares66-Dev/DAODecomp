@@ -443,9 +443,9 @@ void RIMTree::ReadFromStruct(Gff4::StructReader *reader, RIMTree *parentTree, co
 
     Gff4::ListReader list =
         ReadChildList(*reader, reader->GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeChildList));
-    if (list.first)
+    if (list.base)
     {
-        unsigned int count = *list.first;
+        unsigned int count = Gff4::ListCount(list);
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::StructReader element = list.GetStructElement(i);

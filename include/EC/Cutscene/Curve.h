@@ -10,7 +10,7 @@ class CurveListReader : public Gff4::ListReader
   public:
     CurveListReader()
     {
-        elements = 0;
+        base = 0;
         image = 0;
         imageSize = 0;
         elementType = 0;
@@ -20,7 +20,7 @@ class CurveListReader : public Gff4::ListReader
     // (ActionSound::Update 0x007D3149: add eax,4)
     __forceinline bool HasKeys() const
     {
-        return elements && *elements > 0;
+        return static_cast<int>(Gff4::ListCount(*this)) > 0;
     }
 };
 class Curve

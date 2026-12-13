@@ -1872,12 +1872,11 @@ void GUI::GUIPaperdoll::ReadCharFile(ECBase::ECString *fileName, CharData *out)
     out->a98.Set(character.ReadWStringById(Gff4::FieldId::CharName, ECBase::ECString()));
 
     Gff4::ListReader attributes = ReadListById(character, Gff4::FieldId::CharAttributes);
-    if (attributes.first)
+    if (attributes.base)
     {
-        const unsigned int *count = attributes.first;
         ECBase::ECDynArray<SmartData::Attribute<unsigned int> > *ids = out->aC0.GetValueAddress();
         ECBase::ECDynArray<SmartData::Attribute<int> > *points = out->aDC.GetValueAddress();
-        for (unsigned int i = 0; i < (count ? *count : 0); ++i, count = attributes.first)
+        for (unsigned int i = 0; i < Gff4::ListCount(attributes); ++i)
         {
             Gff4::StructReader element = attributes.GetStructElement(i);
             if (element.dataPtr)
