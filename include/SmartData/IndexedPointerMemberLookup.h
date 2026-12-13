@@ -31,16 +31,12 @@ template <class A> class IndexedPointerMemberLookup
     ECBase::ECString *GetMemberName(A *array, unsigned int index);
     int GetMemberId(const ECBase::ECString *name); // 0x007268E0: the name text as a signed number
 
-    static __forceinline void *FindMemberPolicy(A *array, unsigned int index)
+    static void *FindMemberPolicy(A *array, unsigned int index)
     {
         if (index < array->InlineSize())
         {
-            typename A::value_type &element = (*array)[index];
-            if (element != 0)
-            {
-                return static_cast<IAttribute *>(element);
-            }
-            return 0;
+            IAttribute *attribute = (*array)[index];
+            return attribute;
         }
         return &g_nullAttribute;
     }
