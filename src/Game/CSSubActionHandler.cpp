@@ -343,13 +343,9 @@ inline CSubActionController::~CSubActionController()
 
 // FUNCTION: 0x007A2330 std::_Tree<std::_Tmap_traits<unsigned int,std::pair<unsigned int,unsigned int> > >::const_iterator::_Inc
 // FUNCTION: 0x007A23A0
-inline __declspec(noinline) int MovementController::HasAlternatePath()
+inline int MovementController::HasAlternatePath()
 {
-    if (alternateInUse && alternatePath != 0)
-    {
-        return 1;
-    }
-    return 0;
+    return alternateInUse && alternatePath != 0;
 }
 
 // FUNCTION: 0x007A23C0
