@@ -12,6 +12,7 @@
 #include "CClientExoApp.h"
 #include "CResGFF.h"
 #include "CScriptEvent.h"
+#include "Game/ScriptConstants.h"
 #include "Command.h"
 #include "CommandParameterBlock.h"
 #include "CooldownManager.h"
@@ -962,10 +963,10 @@ void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)
             }
         }
     }
-    if (builder->HasField(0x4054))
+    if (builder->HasField(Gff4::FieldId::SavegameCreatureModalAbilityList))
     {
         Gff4::BlockRef ref;
-        builder->GetStructFieldRef(&ref, 0x4054);
+        builder->GetStructFieldRef(&ref, Gff4::FieldId::SavegameCreatureModalAbilityList);
         if (ref.block)
         {
             unsigned int count = activeModalAbilities.InlineSize();
@@ -1497,7 +1498,7 @@ int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, const ECBase:
         return 0;
     {
         Command *cmd = creature->GetCurrentCommand();
-        if (cmd == 0 || cmd->type != 0x19 || cmd->data == 0)
+        if (cmd == 0 || cmd->type != ScriptConst::COMMAND_TYPE_USE_ABILITY || cmd->data == 0)
         {
             return 1;
         }
@@ -1821,10 +1822,10 @@ void CCCreatureStats::ForScript_GetConditionedAbilities(ECBase::ECDynArray<int> 
 void __cdecl CCCreatureStats::SaveSchema_Fields(Gff4::Template *builder, Gff4::RootedFile *file)
 {
     CreatureProperties::RegisterSaveStructs(builder, file);
-    builder->AddField(0x3fb1, Gff4::FieldType(0x80000004));
-    builder->AddField(0x3fb2, Gff4::FieldType(0x80000004));
-    builder->AddField(0x3fb3, Gff4::FieldType(0x80000004));
-    builder->AddField(0x4054, Gff4::FieldType(0x80000005));
+    builder->AddField(Gff4::FieldId::SavegameSpellList, Gff4::FieldType(0x80000004));
+    builder->AddField(Gff4::FieldId::SavegameTalentList, Gff4::FieldType(0x80000004));
+    builder->AddField(Gff4::FieldId::SavegameSkillList, Gff4::FieldType(0x80000004));
+    builder->AddField(Gff4::FieldId::SavegameCreatureModalAbilityList, Gff4::FieldType(0x80000005));
 }
 
 // FUNCTION: 0x0071DE50
@@ -1897,35 +1898,22 @@ void CCCreatureStats::CheckModalAbilities(char autoCancel, int ability, char sha
 // FUNCTION: 0x0071E0D0
 void CCCreatureStats::RemoveQueuedAbilityCommands(int ability)
 {
-    Core::ListQueue<Command *> *q = &this->creature->commandQueue;
-    Core::ListQueue<Command *>::Cursor it;
-    Command **p = q->Top(&it);
-    Command *cur = *p;
+    Core::ListQueue<Command *> &queue = creature->commandQueue;
+    Core::ListQueue<Command *>::Cursor cursor;
+    Command *command = *queue.Top(&cursor);
     ECBase::ECDynArray<unsigned short> ids(0);
-    if (it.second)
+    while (cursor.second)
     {
-        int target = ability;
-        unsigned char type = 0x19;
-        do
+        if (command && command->type == ScriptConst::COMMAND_TYPE_USE_ABILITY &&
+            command->data->GetInteger(0) == ability)
         {
-            if (cur != 0 && cur->type == type)
-            {
-                type = cur->type == type ? type : 0x19;
-                CDataArrays *d = cur->data;
-                if (d->GetInteger(0) == target)
-                {
-                    int sequence = cur->sequence;
-                    ids.push_back(sequence);
-                }
-            }
-            p = q->GetPrev(&it);
-            cur = *p;
-        } while (it.second);
+            int sequence = command->sequence;
+            ids.push_back(sequence);
+        }
+        command = *queue.GetPrev(&cursor);
     }
     for (unsigned int i = 0; i < ids.InlineSize(); ++i)
-    {
-        this->creature->ForScript_RemoveCommand(ids[i]);
-    }
+        creature->ForScript_RemoveCommand(ids[i]);
 }
 
 typedef SmartData::Attribute<float> FloatAttribute;
@@ -1945,7 +1933,7 @@ void CCCreatureStats::RefreshQueuedAbilities()
             Command *cur = *node;
             while (p.second)
             {
-                if (cur != 0 && cur->type == 0x19)
+                if (cur != 0 && cur->type == ScriptConst::COMMAND_TYPE_USE_ABILITY)
                 {
                     QueuedAbility q;
                     q.abilityId = cur->data->GetInteger(0);
@@ -1956,7 +1944,7 @@ void CCCreatureStats::RefreshQueuedAbilities()
                 cur = *node;
             }
             Command *cmd = creature->GetCurrentCommand();
-            if (cmd != 0 && cmd->type == 0x19)
+            if (cmd != 0 && cmd->type == ScriptConst::COMMAND_TYPE_USE_ABILITY)
             {
                 QueuedAbility q;
                 q.abilityId = cmd->data->GetInteger(0);
@@ -2200,50 +2188,28 @@ void CCCreatureStats::LoadTemplateAbilityList(CResGFF *gff, unsigned int *struct
 void CCCreatureStats::LoadFromStruct(Gff4::BlockRef *structure)
 {
     properties.Load(structure, creature->charType == 1);
-    int i = 1;
-    const unsigned int *ids = s_abilityListFieldIds;
-    int k = 0;
-    do
+    for (int i = 0; i < 4; ++i)
     {
-        if (s_abilityListEnabled[i - 1] != 0)
+        if (!s_abilityListEnabled[i])
+            continue;
+        Gff4::BlockRef local;
+        structure->GetStructFieldRef(&local, s_abilityListFieldIds[i]);
+        if (local.block)
         {
-            Gff4::BlockRef local;
-            structure->GetStructFieldRef(&local, *ids);
-            if (local.block != 0)
-            {
-                unsigned int j = 0;
-                if (local.GetListCount() > 0)
-                {
-                    do
-                    {
-                        AddAbility(local.GetListElementDword(j), i, -1);
-                        ++j;
-                    } while (j < local.GetListCount());
-                }
-            }
+            for (unsigned int j = 0; j < local.GetListCount(); ++j)
+                AddAbility(local.GetListElementDword(j), i + 1, -1);
         }
-        ++ids;
-        ++i;
-        ++k;
-    } while (k < 4);
-
-    if (structure->HasField(0x4054))
+    }
+    if (structure->HasField(Gff4::FieldId::SavegameCreatureModalAbilityList))
     {
         Gff4::BlockRef local;
-        structure->GetStructFieldRef(&local, 0x4054);
+        structure->GetStructFieldRef(&local, Gff4::FieldId::SavegameCreatureModalAbilityList);
         if (local.block != 0)
         {
             activeModalAbilities.Clear(false);
             unsigned int count = local.GetListCount();
-            unsigned int j = 0;
-            if (count > 0)
-            {
-                do
-                {
-                    ForScript_Engine_SetModalAbilityGUI(local.GetListElementDword(j), 1, true);
-                    ++j;
-                } while (j < count);
-            }
+            for (unsigned int j = 0; j < count; ++j)
+                ForScript_Engine_SetModalAbilityGUI(local.GetListElementDword(j), 1, true);
         }
     }
     if (creatureAbilities != 0)
@@ -2420,7 +2386,8 @@ void CCCreatureStats::SetQuickslot(int slot, int ability, ECBase::ECString tag, 
     }
 }
 
-const unsigned int CCCreatureStats::s_abilityListFieldIds[4] = {16306, 16305, 16307, 0xffffffff};
+const unsigned int CCCreatureStats::s_abilityListFieldIds[4] = {
+    Gff4::FieldId::SavegameTalentList, Gff4::FieldId::SavegameSpellList, Gff4::FieldId::SavegameSkillList, 0xffffffff};
 
 const unsigned char CCCreatureStats::s_abilityListEnabled[4] = {1, 1, 1};
 
