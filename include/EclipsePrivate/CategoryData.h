@@ -7,8 +7,8 @@
 // 0x005C3130:
 // - volume +0x1C, the category's own volume;
 // - duckVolume +0x20, lowered (never raised) by SetCategory's gain;
-// - pitch +0x24, set by SetCategory's volume argument (the name follows the
-// address library's argument order);
+// - volumeGain +0x24, the multiplier set by SetCategory's volume argument.
+//   ApplyVolumeAndPitch (0x005C3D10) multiplies it by duckVolume and volumeScale.
 // - duckPitch +0x28, the larger absolute pitch offset;
 // - children +0x2C, the sub-categories by name, each changed along with its
 // parent.
@@ -22,7 +22,7 @@ struct CategoryData
     ECBase::ECString name;                // +0x00
     float volume;                         // +0x1C
     float duckVolume;                     // +0x20
-    float pitch;                          // +0x24
+    float volumeGain;                     // +0x24
     float duckPitch;                      // +0x28
     WStringMap<CategoryData *> *children; // +0x2C
 };

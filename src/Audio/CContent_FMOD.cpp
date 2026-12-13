@@ -136,10 +136,10 @@ static inline void ApplyCategoryGain(CategoryData *cat, const float *gain)
         cat->duckVolume = *gain;
 }
 
-static inline void ApplyCategoryPitch(CategoryData *cat, const float *pitch, const float *duckPitch)
+static inline void ApplyCategoryVolumeAndPitch(CategoryData *cat, const float *volume, const float *duckPitch)
 {
-    if (pitch)
-        cat->pitch = *pitch;
+    if (volume)
+        cat->volumeGain = *volume;
     if (duckPitch && fabs(cat->duckPitch) < fabs(*duckPitch))
         cat->duckPitch = *duckPitch;
 }
@@ -2907,7 +2907,7 @@ bool CContentRenderer_FMOD::SetCategory(const ECBase::ECString &name, const floa
             if (gain)
                 cat->duckVolume = *gain;
             if (volume)
-                cat->pitch = *volume;
+                cat->volumeGain = *volume;
             if (pitch)
                 cat->duckPitch = *pitch;
             g_audioCategoryTable.Next(cur);
@@ -2924,7 +2924,7 @@ bool CContentRenderer_FMOD::SetCategory(const ECBase::ECString &name, const floa
     {
         CategoryData *cat = result.it->second;
         ApplyCategoryGain(cat, gain);
-        ApplyCategoryPitch(cat, volume, pitch);
+        ApplyCategoryVolumeAndPitch(cat, volume, pitch);
         if (cat->children)
         {
             WStringMap<CategoryData *>::Iterator child;
@@ -2933,7 +2933,7 @@ bool CContentRenderer_FMOD::SetCategory(const ECBase::ECString &name, const floa
             {
                 CategoryData *childCategory = cat->children->Value(child);
                 ApplyCategoryGain(childCategory, gain);
-                ApplyCategoryPitch(childCategory, volume, pitch);
+                ApplyCategoryVolumeAndPitch(childCategory, volume, pitch);
                 cat->children->Next(child);
             }
         }
@@ -2953,34 +2953,28 @@ bool EclipsePrivate::CContent_FMOD::ApplyVolumeAndPitch()
         return false;
     if (!HasEvent(false))
         return false;
-    float d;
-    float a;
-    float volume;
-    float c;
-    float pitch;
-    volume = 1.0f;
+    float volume = 1.0f;
     event->getVolume(&volume);
-    a = 1.0f;
-    c = 0.0f;
-    d = 1.0f;
-    WStringMap<CategoryData *>::FindResult r = g_audioCategoryTable.Find(categoryName);
-    if (r.found)
+    float duckVolume = 1.0f;
+    float duckPitch = 0.0f;
+    float categoryGain = 1.0f;
+    WStringMap<CategoryData *>::FindResult result = g_audioCategoryTable.Find(categoryName);
+    if (result.found)
     {
-        CategoryData *n = g_audioCategoryTable.GetFoundValue(r);
-        a = n->duckVolume;
-        d = n->pitch;
-        c = n->duckPitch;
+        CategoryData *category = g_audioCategoryTable.GetFoundValue(result);
+        duckVolume = category->duckVolume;
+        categoryGain = category->volumeGain;
+        duckPitch = category->duckPitch;
     }
-    if (volume != d * a * volumeScale)
+    if (volume != categoryGain * duckVolume * volumeScale)
     {
-        a = d * a * volumeScale;
-        event->setVolume(a);
+        event->setVolume(categoryGain * duckVolume * volumeScale);
     }
-    pitch = 0.0f;
+    float pitch = 0.0f;
     FMOD_RESULT res = event->getPitch(&pitch, FMOD_EVENT_PITCHUNITS_RAW);
-    if (pitch != basePitch + c + pitchOffset)
+    if (pitch != basePitch + duckPitch + pitchOffset)
     {
-        float newPitch = basePitch + c + pitchOffset;
+        float newPitch = basePitch + duckPitch + pitchOffset;
         res = event->setPitch(newPitch, FMOD_EVENT_PITCHUNITS_RAW);
     }
     return res == FMOD_OK;
@@ -3230,7 +3224,7 @@ EclipsePrivate::CategoryData *EclipsePrivate::CContentRenderer_FMOD::AddCategory
         CategoryData *cat = new CategoryData;
         cat->duckVolume = 1.0f;
         cat->volume = volume;
-        cat->pitch = 1.0f;
+        cat->volumeGain = 1.0f;
         cat->duckPitch = 0.0f;
         cat->name = name;
         cat->children = 0;
