@@ -13,70 +13,55 @@
 
 using namespace Pathfinding;
 
-struct PathVectorAccess : std::vector<unsigned>
-{
-    using std::vector<unsigned>::_Mylast;
-};
-
-__forceinline void appendPath(std::vector<unsigned> *path, unsigned &node)
-{
-    if (path->size() < path->capacity())
-    {
-        unsigned *p = static_cast<PathVectorAccess *>(path)->_Mylast;
-        *p = node;
-        static_cast<PathVectorAccess *>(path)->_Mylast = p + 1;
-    }
-    else
-        path->insert(path->end(), node);
-}
-
+// A search word stores g and h in half steps (13 bits each), then a four-bit
+// predecessor direction, the open bit and the visited bit.
 struct NodeRef
 {
-    unsigned *w;
+    unsigned *word;
     float G() const
     {
-        return (float)(*w & 0x1fff) * 0.5;
+        return (*word & 0x1fff) * 0.5f;
     }
     void Set(unsigned g, unsigned dir)
     {
-        *w = ((dir << 26) & 0x3c000000) | (g & 0x1fff) | (*w & 0xc3ffe000);
+        *word = ((dir << 26) & 0x3c000000) | (g & 0x1fff) | (*word & 0xc3ffe000);
     }
 };
 
-inline unsigned clampCost(float cost)
+// Each step uses the index in a 3-by-3 neighbourhood, with 4 at the centre.
+// Both writers keep only the low four bits.
+static inline unsigned StepDirection(unsigned parent, unsigned node)
 {
-    unsigned value = (unsigned)(cost * 2.0);
-    if (value >= 4096)
-        value = 4095;
-    return value & 8191;
+    return ((node >> 16) - (parent >> 16)) * 3 - (parent & 0xffff) + 4 + node;
 }
 
-__forceinline unsigned pack(float g, float h)
+static inline unsigned PackCost(float cost)
 {
-    unsigned gq = clampCost(g);
-    unsigned hq = clampCost(h);
-    return ((hq | 0xfffe8000u) << 13) | (gq & 8191);
+    unsigned value = static_cast<unsigned>(cost * 2.0f);
+    if (value >= 4096)
+        value = 4095;
+    return value & 0x1fff;
 }
 
 // From src/AI/0x00A53640_Pathfinding_NodeWordTable_SetGridWidth.cpp
 // FUNCTION: 0x00A53640
 void Pathfinding::NodeWordTable::SetGridWidth(int width)
 {
-    gridWidthWords = (unsigned int)(width + 0xf) >> 4;
+    gridWidthWords = (width + 15u) >> 4;
 }
 
 // From src/AI/0x00A53650_Pathfinding_NodeWordTable_BlockIndex.cpp
 // FUNCTION: 0x00A53650
 int Pathfinding::NodeWordTable::BlockIndex(unsigned int node)
 {
-    return (int)(((node >> 4) & 0xfff) * gridWidthWords + (node >> 0x14));
+    return ((node >> 4) & 0xfff) * gridWidthWords + (node >> 20);
 }
 
 // From src/AI/0x00A53670_Pathfinding_NodeWordTable_CellInBlock.cpp
 // FUNCTION: 0x00A53670
 int Pathfinding::NodeWordTable::CellInBlock(unsigned int node)
 {
-    return (int)(((node >> 0x10) & 0xf) + (node & 0xf) * 0x10);
+    return ((node >> 16) & 0xf) + (node & 0xf) * 16;
 }
 
 // FUNCTION: 0x00A53690
@@ -95,9 +80,9 @@ float __fastcall PackedNodeF(const unsigned int *packed)
     unsigned v = *packed;
     unsigned hi = (v >> 13) & 0x1fff;
     unsigned lo = v & 0x1fff;
-    float a = (float)hi * 0.5;
-    float b = (float)lo * 0.5;
-    return a + b;
+    float h = hi * 0.5f;
+    float g = lo * 0.5f;
+    return h + g;
 }
 } // namespace Pathfinding
 
@@ -105,21 +90,21 @@ float __fastcall PackedNodeF(const unsigned int *packed)
 // FUNCTION: 0x00A53700
 bool FineSearch::IsWorse::operator()(const unsigned int &a, const unsigned int &b) const
 {
-    float fVar1 = (float)(a & 0x1fff) * 0.5;
-    float fVar2 = (float)(b & 0x1fff) * 0.5;
-    float ha = (float)(a >> 13 & 0x1fff) * 0.5;
-    float fVar5 = ha + fVar1;
-    float hb = (float)(b >> 13 & 0x1fff) * 0.5;
-    float fVar3 = hb + fVar2;
-    if (fVar5 > fVar3 + 0.0010000000474974513)
+    float ga = (a & 0x1fff) * 0.5f;
+    float gb = (b & 0x1fff) * 0.5f;
+    float ha = (a >> 13 & 0x1fff) * 0.5f;
+    float fa = ha + ga;
+    float hb = (b >> 13 & 0x1fff) * 0.5f;
+    float fb = hb + gb;
+    if (fa > fb + 0.001f)
         return true;
-    fVar5 = PackedNodeF(&a);
-    fVar3 = PackedNodeF(&b);
-    if (!(fVar5 + 9.999999974752427e-07 < fVar3))
+    fa = PackedNodeF(&a);
+    fb = PackedNodeF(&b);
+    if (!(fa + 0.000001f < fb))
     {
-        if (fVar5 - 9.999999974752427e-07 <= fVar3)
+        if (fa - 0.000001f <= fb)
         {
-            return fVar1 < fVar2 - 0.0010000000474974513;
+            return ga < gb - 0.001f;
         }
     }
     return false;
@@ -156,7 +141,7 @@ void Pathfinding::NodeWordTable::Clear()
     while (n > 0)
     {
         unsigned int len = blocks[n - 1].size();
-        memset(&blocks[n - 1][0], 0, len * 4);
+        memset(&blocks[n - 1][0], 0, len * sizeof(NodeWord));
         --n;
     }
     nextFreeBlock = 0;
@@ -189,8 +174,7 @@ void Pathfinding::NodeWordTable::ReadNodeWord(unsigned int node, unsigned int *o
     words[key] = blocks.size();
     blocks.resize(blocks.size() + 1);
     std::vector<NodeWord> &newBlock = blocks[blocks.size() - 1];
-    NodeWord zero;
-    memset(&zero, 0, sizeof zero);
+    NodeWord zero = {0};
     newBlock.resize(0x100, zero);
     std::vector<NodeWord> &b = blocks[blocks.size() - 1];
     *out = b[CellInBlock(node)].bits;
@@ -221,8 +205,7 @@ unsigned int &Pathfinding::NodeWordTable::NodeWordRef(unsigned int node)
     words[key] = blocks.size();
     blocks.resize(blocks.size() + 1);
     std::vector<NodeWord> &newBlock = blocks[blocks.size() - 1];
-    NodeWord zero;
-    memset(&zero, 0, sizeof zero);
+    NodeWord zero = {0};
     newBlock.resize(0x100, zero);
     std::vector<NodeWord> &b = blocks[blocks.size() - 1];
     return b[CellInBlock(node)].bits;
@@ -256,8 +239,7 @@ void Pathfinding::NodeWordTable::WriteNodeWord(unsigned node, unsigned *value)
     unsigned n = blocks.size();
     blocks.resize(n + 1);
     std::vector<NodeWord> &newBlock = blocks[blocks.size() - 1];
-    NodeWord zero;
-    memset(&zero, 0, sizeof zero);
+    NodeWord zero = {0};
     newBlock.resize(256, zero);
     v = *value;
     blocks[blocks.size() - 1][CellInBlock(node)].bits = v;
@@ -279,7 +261,7 @@ Pathfinding::FineSearchBase::~FineSearchBase()
 void Pathfinding::FineSearchBase::Clear()
 {
     NodeWordTable::Clear();
-    heap.erase(heap.begin(), heap.end());
+    heap.clear();
     this->pops = 0;
     this->heapCount = 0;
 }
@@ -289,17 +271,13 @@ int Pathfinding::FineSearch::NodeState(unsigned int node)
 {
     unsigned int v = 0;
     this->ReadNodeWord(node, &v);
-    unsigned char sign = (unsigned char)(v >> 31);
-    if ((sign & 1) == 0)
-    {
+    unsigned char visited = v >> 31;
+    if (!(visited & 1))
         return 2;
-    }
-    unsigned char c = (unsigned char)(v >> 30);
-    int r = (unsigned char)~c;
-    if (r & 1)
-    {
+    unsigned char open = v >> 30;
+    int closed = static_cast<unsigned char>(~open);
+    if (closed & 1)
         return 1;
-    }
     return 0;
 }
 
@@ -361,10 +339,11 @@ void FineSearch::BuildPath(SearchEnvironment *environment, unsigned endNode, std
     outPath->push_back(endNode);
     {
         unsigned node = endNode;
-        unsigned *w = &WordAt(node);
-        unsigned dc = (*w >> 26) & 15;
-        unsigned q = dc / 3;
-        endNode = (((q * 3 - dc) + 1 + node) & 0xffff) + (1 - q) * 0x10000 + (node & 0xffff0000);
+        unsigned *word = &WordAt(node);
+        unsigned direction = (*word >> 26) & 15;
+        unsigned directionRow = direction / 3;
+        endNode =
+            (((directionRow * 3 - direction) + 1 + node) & 0xffff) + (1 - directionRow) * 0x10000 + (node & 0xffff0000);
         for (;;)
         {
             if (endNode == outPath->back())
@@ -372,25 +351,27 @@ void FineSearch::BuildPath(SearchEnvironment *environment, unsigned endNode, std
             outPath->push_back(endNode);
             if (NodeState(endNode) != 1)
                 break;
-            w = &WordAt(endNode);
-            dc = (*w >> 26) & 15;
-            q = dc / 3;
-            endNode = (endNode & 0xffff0000) + ((((q * 3 - dc) + 1 + endNode) & 0xffff) + (1 - q) * 0x10000);
+            word = &WordAt(endNode);
+            direction = (*word >> 26) & 15;
+            directionRow = direction / 3;
+            endNode = (endNode & 0xffff0000) +
+                      ((((directionRow * 3 - direction) + 1 + endNode) & 0xffff) + (1 - directionRow) * 0x10000);
         }
     }
-    unsigned idx = 0;
-    for (; idx < outPath->size(); ++idx)
+    for (unsigned i = 0; i < outPath->size(); ++i)
     {
-        if (environment->IsDoorCell((*outPath)[idx]))
+        if (!environment->IsDoorCell((*outPath)[i]))
+            continue;
+        // VC8 expands the final push_back inside this early-exit block.
+        do
         {
-            endNode = (*outPath)[idx];
-            if (endNode != 0xffffffff)
-            {
-                outPath->erase(outPath->begin(), outPath->end());
-                appendPath(outPath, endNode);
-            }
-            break;
-        }
+            endNode = (*outPath)[i];
+            if (endNode == ~0u)
+                break;
+            outPath->clear();
+            outPath->push_back(endNode);
+        } while (false);
+        return;
     }
 }
 
@@ -398,10 +379,9 @@ void FineSearch::BuildPath(SearchEnvironment *environment, unsigned endNode, std
 // FUNCTION: 0x00A55160
 void Pathfinding::FineSearch::HeapPop()
 {
-    heapCount = heapCount - 1;
-    pops = pops + 1;
-    unsigned *w = &NodeWordRef(heap[0]);
-    *w = *w & 0xbfffffff;
+    --heapCount;
+    ++pops;
+    NodeWordRef(heap[0]) &= 0xbfffffff;
     heap[0] = heap.back();
     heap.pop_back();
     if (!heap.empty())
@@ -415,10 +395,8 @@ void FineSearch::HeapPush(unsigned int node, unsigned int *value)
 {
     heapCount++;
     WriteNodeWord(node, value);
-    std::vector<unsigned int> *v = &heap;
-    v->push_back(node);
-    int n = (int)v->size();
-    HeapSiftUp(n - 1);
+    heap.push_back(node);
+    HeapSiftUp(heap.size() - 1);
 }
 
 // FUNCTION: 0x00A55280
@@ -437,65 +415,47 @@ void Pathfinding::FineSearch::SiftUpNode(unsigned node)
 // FUNCTION: 0x00A552E0
 void Pathfinding::FineSearch::PushOpenNode(unsigned parent, unsigned node, SearchEnvironment *cost, unsigned goal)
 {
-    unsigned n = node;
-    FineSearch *self = this;
-    unsigned *parentW = &self->WordAt(parent);
-    unsigned *w = &self->WordAt(n);
-    float h = cost->Cost(n, goal, goal);
-    unsigned code = ((((n >> 16) - (parent >> 16)) * 3 - (parent & 0xffff)) + 4 + n) << 26;
-    *w = (*w & 0xc3ffffff) | (code & 0x3c000000);
-    float turn;
-    unsigned pc = ((*parentW >> 26) & 0xf);
-    unsigned nc = ((*w >> 26) & 0xf);
-    unsigned bend = nc;
-    if (pc == nc)
+    unsigned *parentWord = &WordAt(parent);
+    unsigned *word = &WordAt(node);
+    float h = cost->Cost(node, goal, goal);
+    unsigned code = StepDirection(parent, node) << 26;
+    *word = (*word & 0xc3ffffff) | (code & 0x3c000000);
+    unsigned parentDirection = (*parentWord >> 26) & 0xf;
+    unsigned direction = (*word >> 26) & 0xf;
+    unsigned bend = direction;
+    if (parentDirection == direction)
         bend = 0;
-    else if (!pc)
-        bend = pc;
-    turn = bend == 0 ? 0.0f : 1.0f;
-    unsigned gp = *parentW & 0x1fff;
-    float gh = (float)gp * 0.5f;
-    float c = cost->Cost(parent, n, goal);
-    float g = c + gh + turn;
-    unsigned gq = (unsigned)(g * 2.0f);
-    if (gq >= 0x1000)
+    else if (!parentDirection)
+        bend = parentDirection;
+    float turn = bend == 0 ? 0.0f : 1.0f;
+    unsigned packedParentCost = *parentWord & 0x1fff;
+    float parentCost = packedParentCost * 0.5f;
+    float step = cost->Cost(parent, node, goal);
+    float g = step + parentCost + turn;
+    unsigned packedG = PackCost(g);
+    *word = (*word & 0xffffe000) | (packedG & 0x1fff);
+    unsigned packedH = PackCost(h);
+    *word = 0xc0000000u | ((packedH & 0x1fff) << 13) | (*word & 0xfc001fff);
+    HeapPush(node, word);
+    if (h < keptH)
     {
-        gq = 0xfff;
-    }
-    *w = (*w & 0xffffe000) | (gq & 0x1fff);
-    unsigned hq = (unsigned)(h * 2.0f);
-    if (hq >= 0x1000)
-    {
-        hq = 0xfff;
-    }
-    *w = ((hq & 0x1fff) | 0xfffe0000) << 13 | (*w & 0xfc001fff);
-    self->HeapPush(n, w);
-    if (h < self->keptH)
-    {
-        self->keptNode = n;
-        self->keptH = h;
+        keptNode = node;
+        keptH = h;
     }
 }
 
 // FUNCTION: 0x00A55480
-void Pathfinding::FineSearch::RelaxOpenNode(unsigned p1, unsigned p2, SearchEnvironment *env, unsigned p4)
+void Pathfinding::FineSearch::RelaxOpenNode(unsigned parent, unsigned node, SearchEnvironment *environment,
+                                            unsigned goal)
 {
-    NodeRef a;
-    a.w = &WordAt(p1);
-    NodeRef b;
-    b.w = &WordAt(p2);
-    float half = a.G();
-    float fVar1 = half + env->Cost(p1, p2, p4);
-    float bhalf = b.G();
-    if (bhalf > fVar1)
+    NodeRef from = {&WordAt(parent)};
+    NodeRef to = {&WordAt(node)};
+    float candidate = from.G() + environment->Cost(parent, node, goal);
+    if (to.G() > candidate)
     {
-        unsigned uVar3 = (unsigned)(fVar1 + fVar1);
-        if (uVar3 >= 0x1000)
-        {
-            uVar3 = 0xfff;
-        }
-        b.Set(uVar3, (((p2 >> 0x10) - (p1 >> 0x10)) * 3 - (p1 & 0xffff)) + 4 + p2);
-        SiftUpNode(p2);
+        unsigned cost = PackCost(candidate);
+        to.Set(cost, StepDirection(parent, node));
+        SiftUpNode(node);
     }
 }
 
@@ -507,15 +467,16 @@ bool FineSearch::Search(SearchEnvironment *environment, unsigned start, unsigned
     bool keepGoing = true;
     Clear();
     SetGridWidth(width);
-    unsigned g = goal;
-    unsigned st = start;
-    keptNode = st;
-    float h = environment->Cost(st, g, g);
+    keptNode = start;
+    float h = environment->Cost(start, goal, goal);
     keptH = h;
-    unsigned int initialCost = pack(0.0f, h);
+    unsigned packedG = PackCost(0.0f);
+    unsigned packedH = PackCost(h);
+    // Start open and visited, with direction 4 pointing back to this same node.
+    unsigned int initialCost = 0xd0000000u | (packedH << 13) | (packedG & 0x1fff);
     expansions = 0;
     outPath->resize(0, 0);
-    HeapPush(st, &initialCost);
+    HeapPush(start, &initialCost);
 
     unsigned current;
     while (keepGoing)
