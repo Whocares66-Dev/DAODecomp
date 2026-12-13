@@ -3,16 +3,26 @@
 #include "gfx/GMemory.h"
 #include <string.h>
 
+static const UInt FileBufferSize = 0x1ff8;
+static const SInt DirectIOThreshold = 0x1000;
+
+static inline UByte *AllocateFileBuffer()
+{
+    return static_cast<UByte *>(GALLOC_ALIGN(FileBufferSize, 0x20));
+}
+
 // From src/ThirdParty_Scaleform/0x0041BD20_GBufferedFile_CopyFromStream.cpp
 // FUNCTION: 0x0041BD20
 SInt GBufferedFile::CopyFromStream(GFile *stream, SInt count)
 {
-    UByte buffer[0x4000];
+    const SInt blockSize = 0x4000;
+    UByte buffer[blockSize];
     SInt total = 0;
     while (count)
     {
+        // The original requests one byte until the remaining count fits in the buffer.
         SInt size = 1;
-        if (count <= 0x4000)
+        if (count <= blockSize)
             size = count;
         SInt read = stream->Read(buffer, size);
         SInt written = 0;
@@ -28,21 +38,14 @@ SInt GBufferedFile::CopyFromStream(GFile *stream, SInt count)
 
 // From src/ThirdParty_Scaleform/0x0041BDD0_GBufferedFile_GBufferedFile.cpp
 // FUNCTION: 0x0041BDD0
-GBufferedFile::GBufferedFile() throw()
+GBufferedFile::GBufferedFile() throw() : pBuffer(AllocateFileBuffer()), BufferMode(NoBuffer), FilePos(0)
 {
-    void *p = GMemory::AllocAligned(0x1ff8, 0x20);
-    BufferMode = NoBuffer;
-    FilePos = 0;
-    pBuffer = (UByte *)p;
 }
 
-// From src/ThirdParty_Scaleform/0x0041BE90_GBufferedFile_FlushBuffer.cpp
 // FUNCTION: 0x0041BE20
-GBufferedFile::GBufferedFile(GFile *pfile) throw() : GDelegatedFile(pfile)
+GBufferedFile::GBufferedFile(GFile *pfile) throw()
+    : GDelegatedFile(pfile), pBuffer(AllocateFileBuffer()), BufferMode(NoBuffer), FilePos(pfile->LTell())
 {
-    pBuffer = (UByte *)GMemory::AllocAligned(0x1ff8, 0x20, 0);
-    BufferMode = NoBuffer;
-    FilePos = pfile->LTell();
 }
 
 // FUNCTION: 0x0041BE90
@@ -50,12 +53,14 @@ void GBufferedFile::FlushBuffer()
 {
     switch (BufferMode)
     {
-    case ReadBuffer:
-        if ((SInt)(DataSize - Pos) > 0)
-            FilePos = pFile->LSeek((SInt)(Pos - DataSize), Seek_Cur);
+    case ReadBuffer: {
+        const SInt unread = DataSize - Pos;
+        if (unread > 0)
+            FilePos = pFile->LSeek(static_cast<SInt>(Pos - DataSize), Seek_Cur);
         DataSize = 0;
         Pos = 0;
         break;
+    }
     case WriteBuffer:
         FilePos += pFile->Write(pBuffer, Pos);
         Pos = 0;
@@ -69,12 +74,16 @@ void GBufferedFile::LoadBuffer()
 {
     if (BufferMode == ReadBuffer)
     {
-        SInt n = pFile->Read(pBuffer, 0x1ff8);
+        const SInt bytesRead = pFile->Read(pBuffer, FileBufferSize);
         Pos = 0;
-        n &= (n < 0) - 1;
-        FilePos += (UInt)n;
-        DataSize = n;
+        DataSize = bytesRead < 0 ? 0 : bytesRead;
+        FilePos += DataSize;
     }
+}
+
+static inline UInt64 BufferedPosition(UInt64 end, UInt size, UInt pos)
+{
+    return end - size + pos;
 }
 
 // From src/ThirdParty_Scaleform/0x0041BF40_GBufferedFile_Tell.cpp
@@ -82,7 +91,7 @@ void GBufferedFile::LoadBuffer()
 SInt GBufferedFile::Tell()
 {
     if (BufferMode == ReadBuffer)
-        return (SInt)FilePos - DataSize + Pos;
+        return static_cast<SInt>(BufferedPosition(FilePos, DataSize, Pos));
     SInt pos = pFile->Tell();
     if (pos != -1)
     {
@@ -104,14 +113,14 @@ SInt GBufferedFile::Tell()
 SInt64 GBufferedFile::LTell()
 {
     if (BufferMode == ReadBuffer)
-        return FilePos + ((UInt64)Pos - DataSize);
+        return BufferedPosition(FilePos, DataSize, Pos);
     SInt64 pos = pFile->LTell();
     if (pos != -1)
     {
         switch (BufferMode)
         {
         case ReadBuffer:
-            pos -= (UInt)(DataSize - Pos);
+            pos -= DataSize - Pos;
             break;
         case WriteBuffer:
             pos += Pos;
@@ -212,23 +221,28 @@ SInt GBufferedFile::Seek(SInt offset, SInt origin)
 {
     if (origin == Seek_Cur)
     {
-        UInt pos = Pos;
+        const UInt pos = Pos;
         if (pos + offset < DataSize)
         {
             Pos = pos + offset;
-            return Pos + (UInt)FilePos - DataSize;
+            return static_cast<SInt>(BufferedPosition(FilePos, DataSize, Pos));
         }
     }
     else if (origin == Seek_Set)
     {
-        if ((UInt64)(UInt)offset >= FilePos - DataSize && (UInt64)(UInt)offset < FilePos)
+        // The 32-bit offset is zero-extended for the range test.
+        const UInt target = offset;
+        const UInt64 start = FilePos - DataSize;
+        const UInt64 end = FilePos;
+        if (target >= start && target < end)
         {
-            Pos = DataSize - (UInt)FilePos + offset;
-            return Pos - DataSize + (UInt)FilePos;
+            Pos = DataSize - static_cast<UInt>(FilePos) + target;
+            return static_cast<SInt>(BufferedPosition(FilePos, DataSize, Pos));
         }
     }
     FlushBuffer();
-    return (SInt)(FilePos = pFile->Seek(offset, origin));
+    FilePos = pFile->Seek(offset, origin);
+    return static_cast<SInt>(FilePos);
 }
 
 // From src/ThirdParty_Scaleform/0x0041C1C0_GBufferedFile_LSeek.cpp
@@ -239,20 +253,21 @@ SInt64 GBufferedFile::LSeek(SInt64 offset, SInt origin)
     {
         if (offset + Pos < DataSize)
         {
-            Pos += (UInt)offset;
-            return FilePos + Pos - DataSize;
+            Pos += static_cast<UInt>(offset);
+            return BufferedPosition(FilePos, DataSize, Pos);
         }
     }
     else if (origin == Seek_Set)
     {
         if (offset >= FilePos - DataSize && offset < FilePos)
         {
-            Pos = DataSize + (UInt)offset - (UInt)FilePos;
-            return FilePos + Pos - DataSize;
+            Pos = static_cast<UInt>(offset - (FilePos - DataSize));
+            return BufferedPosition(FilePos, DataSize, Pos);
         }
     }
     FlushBuffer();
-    return FilePos = pFile->LSeek(offset, origin);
+    FilePos = pFile->LSeek(offset, origin);
+    return FilePos;
 }
 
 // From src/ThirdParty_Scaleform/0x0041C2A0_GBufferedFile_ChangeSize.cpp
@@ -304,27 +319,26 @@ bool GBufferedFile::SetBufferMode(BufferModeType mode)
     return true;
 }
 
+static inline SInt WriteDirect(GFile *file, const UByte *data, SInt count, SInt64 &filePos)
+{
+    const SInt written = file->Write(data, count);
+    if (written > 0)
+        filePos += written;
+    return written;
+}
+
 // From src/ThirdParty_Scaleform/0x0041C390_GBufferedFile_Write.cpp
 // FUNCTION: 0x0041C390
 SInt GBufferedFile::Write(const UByte *data, SInt count)
 {
     if (BufferMode != WriteBuffer && !SetBufferMode(WriteBuffer))
-    {
-        SInt result = pFile->Write(data, count);
-        if (result > 0)
-            FilePos += result;
-        return result;
-    }
-    if ((SInt)(0x1ff8 - Pos) < count)
+        return WriteDirect(pFile, data, count, FilePos);
+    const SInt remaining = FileBufferSize - Pos;
+    if (remaining < count)
     {
         FlushBuffer();
-        if (count > 0x1000)
-        {
-            SInt result = pFile->Write(data, count);
-            if (result > 0)
-                FilePos += result;
-            return result;
-        }
+        if (count > DirectIOThreshold)
+            return WriteDirect(pFile, data, count, FilePos);
     }
     memcpy(pBuffer + Pos, data, count);
     Pos += count;
@@ -353,7 +367,7 @@ SInt GBufferedFile::Read(UByte *data, SInt count)
     count -= available;
     data += available;
     Pos = DataSize;
-    if (count > 0x1000)
+    if (count > DirectIOThreshold)
     {
         SInt bytesRead = pFile->Read(data, count);
         if (bytesRead > 0)
