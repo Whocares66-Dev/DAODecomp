@@ -146,7 +146,8 @@ def declared_bytes(header, cls, ptypes, *, in_class=True):
     if not ptypes:
         return 0
     terms = " + ".join(
-        "((sizeof(%s) + 3) & ~3)" % ("void*" if t.rstrip().endswith(("&", "*")) else t)
+        # Function parameters declared as arrays decay to pointers, regardless of the bound.
+        "((sizeof(%s) + 3) & ~3)" % ("void*" if t.rstrip().endswith(("&", "*", "]")) else t)
         for t in ptypes
     )
     inc = header[len("include/") :] if header.startswith("include/") else header

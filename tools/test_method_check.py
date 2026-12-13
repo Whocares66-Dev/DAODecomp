@@ -4,7 +4,7 @@ import unittest
 
 from unittest.mock import patch
 
-from method_check import DECL, IncompleteParameter, declared_bytes
+from method_check import DECL, IncompleteParameter, declared_bytes, param_type
 
 
 class MethodDeclarationTests(unittest.TestCase):
@@ -51,6 +51,22 @@ class SpecializationTests(unittest.TestCase):
 
 
 class ParameterSizeTests(unittest.TestCase):
+    def test_array_parameters_use_one_pointer_slot(self):
+        header = "include/gfx/GFxPoint.h"
+        for array in (
+            "GASValue params[GFxPoint_NumProperties]",
+            "const GASValue params[GFxPoint_NumProperties]",
+            "double values[]",
+            "float matrix[3][4]",
+        ):
+            with self.subTest(array=array):
+                types = ["GASStringContext *", param_type(array)]
+                self.assertEqual(declared_bytes(header, "GASPointObject", types), 8)
+
+    def test_scalar_double_keeps_both_slots(self):
+        types = ["GASStringContext *", param_type("double value")]
+        self.assertEqual(declared_bytes("include/gfx/GFxPoint.h", "GASPointObject", types), 12)
+
     def test_namespace_enum_uses_register_return(self):
         from method_check import returns_in_memory
 
