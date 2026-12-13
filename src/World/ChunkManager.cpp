@@ -125,32 +125,36 @@ void EC::ChunkManager::LoadLayoutChunk()
         }
         layoutChunk = 0;
     }
-    ECBase::ECString *name = &layoutName;
-    CExteriorChunk *p = NewExteriorChunk(-3, -1, *name);
-    if (p != 0)
+    const ECBase::ECString &name = layoutName;
+    CExteriorChunk *chunk = NewExteriorChunk(-3, -1, name);
+    if (chunk != 0)
     {
-        ECBase::ECString s = *name + L".rim";
-        int st = ECResMan::Manager()->GetRimLoadState(s);
-        int c, d;
-        if (st == 2 ? true
-                    : (d = p->poolIds[2], c = p->poolIds[0], ECResMan::Manager()->LoadRim(s, true, 0, 0, -1, c, d)))
+        ECBase::ECString rimName = name + L".rim";
+        bool loaded = true;
+        if (ECResMan::Manager()->GetRimLoadState(rimName) != 2)
         {
-            p->LoadRml(this);
-            p->BuildTreeForests(this);
-            if (p->loadState != 3)
+            const int gpuPool = chunk->poolIds[2];
+            const int pool = chunk->poolIds[0];
+            loaded = ECResMan::Manager()->LoadRim(rimName, true, 0, 0, -1, pool, gpuPool);
+        }
+        if (loaded)
+        {
+            chunk->LoadRml(this);
+            chunk->BuildTreeForests(this);
+            if (chunk->loadState != 3)
             {
-                layoutChunk = p;
-                p->BuildVisibilityMasks(0);
+                layoutChunk = chunk;
+                chunk->BuildVisibilityMasks(0);
             }
             else
             {
-                delete p;
+                delete chunk;
                 return;
             }
         }
         else
         {
-            delete p;
+            delete chunk;
             return;
         }
     }
