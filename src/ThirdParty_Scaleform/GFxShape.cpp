@@ -1893,7 +1893,7 @@ void GFxShapeBase::TessellateImpl(GFxMeshSet *mesh, GCompoundShape *cs, GFxDispl
         GFxShapeCharacterDef::ApplyScale9Grid(cs, *s9g);
     }
 ordinary:
-    cs->RemoveShortSegments(Float(mesh->GetCurveError() * 0.25));
+    cs->RemoveShortSegments(mesh->GetCurveError() * 0.25f);
     mesh->AddTessellatedShape(*cs, pfillStyles, fillStylesNum, &context, *context.GetRenderConfig());
 }
 
@@ -2235,6 +2235,16 @@ static inline UInt PackedUIntSize(UInt value)
     return 4;
 }
 
+static inline void FinishShapePath(int &edges, int &paths, UInt &totalPaths)
+{
+    if (edges > 0)
+    {
+        ++totalPaths;
+        edges = 0;
+        ++paths;
+    }
+}
+
 // FUNCTION: 0x00949740
 void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UInt lenInBytesArg, bool withStyleArg,
                                  GFxFillStyleArray *fillStylesArg, GFxLineStyleArray *lineStylesArg,
@@ -2341,10 +2351,10 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
     int lineBaseVar = 0;
     int moveXVar = 0, moveYVar = 0;
     SInt numMoveBitsVar = 0;
-    UInt totalPathsCountVar = 0;
-    UInt totalShapesCountVar = 0;
-    int curEdgesCountVar = 0;
-    int curPathsCountVar = 0;
+    UInt totalPaths = 0;
+    UInt totalShapes = 0;
+    int currentEdges = 0;
+    int currentPaths = 0;
     bool shapeIsCorruptedVar = false;
 
     while (!shapeIsCorruptedVar)
@@ -2355,22 +2365,12 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
             int flagsVar = inVar->ReadUInt(5);
             if (flagsVar == 0)
             {
-                if (curEdgesCountVar > 0)
-                {
-                    ++totalPathsCountVar;
-                    curEdgesCountVar = 0;
-                    ++curPathsCountVar;
-                }
+                FinishShapePath(currentEdges, currentPaths, totalPaths);
                 break;
             }
             if (flagsVar & 0x01)
             {
-                if (curEdgesCountVar > 0)
-                {
-                    ++totalPathsCountVar;
-                    curEdgesCountVar = 0;
-                    ++curPathsCountVar;
-                }
+                FinishShapePath(currentEdges, currentPaths, totalPaths);
 
                 numMoveBitsVar = inVar->ReadUInt(5);
                 moveXVar = inVar->ReadSInt(numMoveBitsVar);
@@ -2382,12 +2382,7 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
             }
             if ((flagsVar & 0x02) && numFillBitsVar > 0)
             {
-                if (curEdgesCountVar > 0)
-                {
-                    ++totalPathsCountVar;
-                    curEdgesCountVar = 0;
-                    ++curPathsCountVar;
-                }
+                FinishShapePath(currentEdges, currentPaths, totalPaths);
 
                 int styleVar = inVar->ReadUInt(numFillBitsVar);
                 if (inVar->IsVerboseParseShape())
@@ -2401,12 +2396,7 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
             }
             if ((flagsVar & 0x04) && numFillBitsVar > 0)
             {
-                if (curEdgesCountVar > 0)
-                {
-                    ++totalPathsCountVar;
-                    curEdgesCountVar = 0;
-                    ++curPathsCountVar;
-                }
+                FinishShapePath(currentEdges, currentPaths, totalPaths);
 
                 int styleVar = inVar->ReadUInt(numFillBitsVar);
                 if (inVar->IsVerboseParseShape())
@@ -2420,12 +2410,7 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
             }
             if ((flagsVar & 0x08) && numLineBitsVar > 0)
             {
-                if (curEdgesCountVar > 0)
-                {
-                    ++totalPathsCountVar;
-                    curEdgesCountVar = 0;
-                    ++curPathsCountVar;
-                }
+                FinishShapePath(currentEdges, currentPaths, totalPaths);
 
                 int styleVar = inVar->ReadUInt(numLineBitsVar);
                 if (styleVar > 0)
@@ -2442,17 +2427,12 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
 
                 inVar->LogParse("  ShapeCharacter read: more fill styles\n");
 
-                if (curPathsCountVar > 0)
+                if (currentPaths > 0)
                 {
-                    ++totalShapesCountVar;
-                    curPathsCountVar = 0;
+                    ++totalShapes;
+                    currentPaths = 0;
                 }
-                if (curEdgesCountVar > 0)
-                {
-                    ++totalPathsCountVar;
-                    curEdgesCountVar = 0;
-                    ++curPathsCountVar;
-                }
+                FinishShapePath(currentEdges, currentPaths, totalPaths);
 
                 if (fillStylesArg)
                     fillBaseVar = fillStylesArg->size();
@@ -2504,7 +2484,7 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
         else
         {
             int edgeFlagVar = inVar->ReadUInt1();
-            ++curEdgesCountVar;
+            ++currentEdges;
             if (edgeFlagVar == 0)
             {
                 UInt numbitsVar = 2 + inVar->ReadUInt(4);
@@ -2563,17 +2543,17 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
 
     if (!shapeIsCorruptedVar)
     {
-        if (curPathsCountVar > 0)
-            ++totalShapesCountVar;
+        if (currentPaths > 0)
+            ++totalShapes;
 
         UInt newMemBlockSizeVar = memBlockSizeVar - (originalShapeLenVar - shapeLenVar);
 
-        UInt maxGeomCntVar = GTL::gmax(totalShapesCountVar, totalPathsCountVar);
+        UInt maxGeomCntVar = GTL::gmax(totalShapes, totalPaths);
         geomCntInBytesVar = PackedUIntSize(maxGeomCntVar);
         newMemBlockSizeVar = newMemBlockSizeVar - 2 * 4 + 2 * geomCntInBytesVar;
         UByte *geomCntVar = memBlockVar + newMemBlockSizeVar - 2 * geomCntInBytesVar;
-        geomCntVar = GFx_WriteUInt(geomCntVar, totalShapesCountVar, geomCntInBytesVar);
-        geomCntVar = GFx_WriteUInt(geomCntVar, totalPathsCountVar, geomCntInBytesVar);
+        geomCntVar = GFx_WriteUInt(geomCntVar, totalShapes, geomCntInBytesVar);
+        geomCntVar = GFx_WriteUInt(geomCntVar, totalPaths, geomCntInBytesVar);
 
         if (memBlockSizeVar > newMemBlockSizeVar)
         {
