@@ -609,14 +609,12 @@ void GuiExternal::GetNumber(GuiMovie *movie, const GFxValue *args, unsigned int 
         }
         else
         {
-            GFxValue value(GFxValue::VT_Null);
-            movie->GetMovieView()->SetExternalInterfaceRetVal(value);
+            GUI::SetExternalReturnValue(movie, GFxValue(GFxValue::VT_Null));
         }
     }
     else
     {
-        GFxValue value(GFxValue::VT_Null);
-        movie->GetMovieView()->SetExternalInterfaceRetVal(value);
+        GUI::SetExternalReturnValue(movie, GFxValue(GFxValue::VT_Null));
     }
 }
 
