@@ -33,19 +33,14 @@ bool GASTransformObject::SetMember(GASEnvironment *env, const GASString &name, c
         GPtr<GFxMovieRoot> rootMovie = MovieRoot;
         if (rootMovie)
         {
-            GPtr<GFxASCharacter> character = TargetHandle->ResolveCharacter(rootMovie);
-            if (character)
+            if (GPtr<GFxASCharacter> character = TargetHandle->ResolveCharacter(rootMovie))
             {
                 GPtr<GASObject> object = value.ToObject(env);
                 if (object && object->GetObjectType() == GASObject::Object_ColorTransform)
                 {
-                    GASColorTransformObject *cxformObject = (GASColorTransformObject *)object.GetPtr();
-                    if (cxformObject)
-                    {
-                        GASColorTransform *cxform = cxformObject->GetColorTransform();
-                        character->SetCxform(*cxform);
-                        character->SetAcceptAnimMoves(false);
-                    }
+                    GASColorTransformObject *cxformObject = static_cast<GASColorTransformObject *>(object.GetPtr());
+                    character->SetCxform(*cxformObject->GetColorTransform());
+                    character->SetAcceptAnimMoves(false);
                 }
             }
         }
@@ -56,20 +51,16 @@ bool GASTransformObject::SetMember(GASEnvironment *env, const GASString &name, c
         GPtr<GFxMovieRoot> rootMovie = MovieRoot;
         if (rootMovie)
         {
-            GPtr<GFxASCharacter> character = TargetHandle->ResolveCharacter(rootMovie);
-            if (character)
+            if (GPtr<GFxASCharacter> character = TargetHandle->ResolveCharacter(rootMovie))
             {
                 GPtr<GASObject> object = value.ToObject(env);
                 if (object && object->GetObjectType() == GASObject::Object_Matrix)
                 {
-                    GASMatrixObject *matrixObject = (GASMatrixObject *)object.GetPtr();
-                    if (matrixObject)
-                    {
-                        GMatrix2D m = matrixObject->GetMatrix(env);
-                        m.M_[0][2] = PixelsToTwips(m.M_[0][2]);
-                        m.M_[1][2] = PixelsToTwips(m.M_[1][2]);
-                        character->SetMatrix(m);
-                    }
+                    GASMatrixObject *matrixObject = static_cast<GASMatrixObject *>(object.GetPtr());
+                    GMatrix2D m = matrixObject->GetMatrix(env);
+                    m.M_[0][2] = PixelsToTwips(m.M_[0][2]);
+                    m.M_[1][2] = PixelsToTwips(m.M_[1][2]);
+                    character->SetMatrix(m);
                 }
             }
         }
@@ -92,12 +83,12 @@ bool GASTransformObject::GetMember(GASEnvironment *penv, const GASString &name, 
                 GPtr<GFxASCharacter> ptarget = TargetHandle->ResolveCharacter(pmovieRoot);
                 if (ptarget)
                 {
-                    GRectF bounds = ptarget->GetBounds(ptarget->GetMatrix());
-                    GASRect r((GASNumber)gfrnd(GFC_TWIPS_TO_PIXELS(bounds.Left)),
-                              (GASNumber)gfrnd(GFC_TWIPS_TO_PIXELS(bounds.Top)),
-                              GSize<GASNumber>((GASNumber)gfrnd(GFC_TWIPS_TO_PIXELS(bounds.Width())),
-                                               (GASNumber)gfrnd(GFC_TWIPS_TO_PIXELS(bounds.Height()))));
-                    PixelBounds->SetProperties(penv, r);
+                    const GRectF bounds = ptarget->GetBounds(ptarget->GetMatrix());
+                    const GASRect pixels(gfrnd(GFC_TWIPS_TO_PIXELS(bounds.Left)),
+                                         gfrnd(GFC_TWIPS_TO_PIXELS(bounds.Top)),
+                                         GSize<GASNumber>(gfrnd(GFC_TWIPS_TO_PIXELS(bounds.Width())),
+                                                          gfrnd(GFC_TWIPS_TO_PIXELS(bounds.Height()))));
+                    PixelBounds->SetProperties(penv, pixels);
                     val->SetAsObject(PixelBounds);
                     break;
                 }
@@ -222,23 +213,23 @@ GASTransformObject::GASTransformObject(GASEnvironment *penv, GFxASCharacter *pch
 // FUNCTION: 0x009C4360
 void GASTransformProto::GlobalCtor(const GASFnCall &fn)
 {
-    if (fn.NArgs >= 1)
-    {
-        GFxASCharacter *target = fn.Env->FindTargetByValue(fn.Arg(0));
-        if (!target)
-        {
-            fn.Result->SetUndefined();
-            return;
-        }
+    if (fn.NArgs < 1)
+        return;
 
-        GPtr<GASTransformObject> object;
-        if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == Object_Transform && !fn.ThisPtr->IsBuiltinPrototype())
-            object = static_cast<GASTransformObject *>(fn.ThisPtr);
-        else
-            object.AdoptPtr(new GASTransformObject(fn.Env, 0));
-        object->SetTarget(target);
-        fn.Result->SetAsObject(object);
+    GFxASCharacter *target = fn.Env->FindTargetByValue(fn.Arg(0));
+    if (!target)
+    {
+        fn.Result->SetUndefined();
+        return;
     }
+
+    GPtr<GASTransformObject> object;
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == Object_Transform && !fn.ThisPtr->IsBuiltinPrototype())
+        object = static_cast<GASTransformObject *>(fn.ThisPtr);
+    else
+        object.AdoptPtr(new GASTransformObject(fn.Env, 0));
+    object->SetTarget(target);
+    fn.Result->SetAsObject(object);
 }
 
 // FUNCTION: 0x009C4540 GASPrototype<GASTransformObject,GASEnvironment>::GetMemberRaw
