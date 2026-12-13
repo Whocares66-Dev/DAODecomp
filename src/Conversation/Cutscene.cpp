@@ -1300,7 +1300,7 @@ void EC::Cutscene::Actor::ActionSetFog::Update(float dt, float tLocal)
 {
     Graphics::FogOverride local;
     local.cap = this->cap;
-    _mm_store_ps(&local.red, fog.value);
+    local.color = fog.v;
     local.intensity = this->intensity;
     local.zenith = this->zenith;
     Graphics::SetFogOverride(this->enabled ? &local : 0);
@@ -5492,7 +5492,8 @@ EC::Cutscene::Actor::ActionSetGore::ActionSetGore(Gff4::StructReader *gffStruct,
 // From
 // src/Conversation/0x007DCAF0_EC_Cutscene_Actor_ActionSetFog_ActionSetFog.cpp
 // FUNCTION: 0x007DCAF0
-EC::Cutscene::Actor::ActionSetFog::ActionSetFog(Gff4::StructReader *gffStruct, Actor *actor) : Action(gffStruct, actor)
+EC::Cutscene::Actor::ActionSetFog::ActionSetFog(Gff4::StructReader *gffStruct, Actor *actor)
+    : Action(gffStruct, actor), fog(0.0f, 0.0f, 0.0f)
 {
     Gff4::StructReader *reader = gffStruct;
     unsigned char flag = 0;
@@ -5502,7 +5503,7 @@ EC::Cutscene::Actor::ActionSetFog::ActionSetFog(Gff4::StructReader *gffStruct, A
     {
         Math::Vector4f vec;
         reader->ReadFloatVector3(&vec, reader->GetTemplateView().FindFieldById(Gff4::FieldId::AtmoFogColor), &def.x);
-        fog.value = vec.v;
+        fog.v = vec.v;
     }
     float d = 0.0f;
     field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::AtmoFogIntensity);
