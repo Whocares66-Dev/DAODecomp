@@ -55,7 +55,7 @@ static inline unsigned NextParticleSeed(unsigned seed)
 static inline float SignedSpread(unsigned seed)
 {
     int sample = (seed >> 16) & 0x7fff;
-    return static_cast<float>(sample * g_randomScale15 - 1.0);
+    return sample * g_randomScale15 - 1.0;
 }
 
 // FUNCTION: 0x005AC5A0
@@ -208,9 +208,9 @@ void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParamete
 {
     unsigned int seed = NextParticleSeed(MeshParticleRandomSeed);
     MeshParticleRandomSeed = seed;
-    const double unitScale = 1.0f / 32767.0f;
-    double sample = static_cast<int>((seed >> 16) & 0x7fff);
-    float roll = static_cast<float>(sample * unitScale);
+    const float unitScale = 1.0f / 32767.0f;
+    const int sample = (seed >> 16) & 0x7fff;
+    float roll = sample * unitScale;
     float chance = parameters->invMovementSpreadUpdateDelay * dt;
     if (roll <= chance)
     {

@@ -87,6 +87,14 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace
 {
+const float unitScale = 1.0f / 32767.0f;
+
+inline float SignedSample(int sample)
+{
+    const double signedScale = 2.0f * unitScale;
+    return sample * signedScale - 1.0;
+}
+
 inline int Random15()
 {
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
@@ -116,15 +124,13 @@ unsigned int VertexElementSizeOf(int);
 // FUNCTION: 0x0053DEF0
 inline float RandomUnitFloat(void)
 {
-    int sample = Random15();
-    return static_cast<float>(sample) * 3.0518509447574615e-05;
+    return Random15() * unitScale;
 }
 
 // FUNCTION: 0x0053DF30
 float __cdecl RandomSignedUnitFloat(void)
 {
-    int sample = Random15();
-    return static_cast<float>(sample) * 6.103701889514923e-05 - 1.0;
+    return SignedSample(Random15());
 }
 
 // FUNCTION: 0x0053DF70
@@ -222,8 +228,8 @@ void GraphicsStructures::SpawnVolumeSphere::Sample(Math::Vector4f *position, Mat
     float r = this->radius;
     if (within)
         r *= RandomUnitFloat();
-    float yaw = static_cast<float>(RandomUnitFloat() * 360.0);
-    float pitch = static_cast<float>(RandomUnitFloat() * 180.0);
+    float yaw = RandomUnitFloat() * 360.0f;
+    float pitch = RandomUnitFloat() * 180.0f;
     Vector3f direction(Vector3f::Uninitialized);
     outNormal.v =
         Vector3::Normalized(
@@ -257,16 +263,16 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Math::Vector4f *outPosition
 {
     unsigned state = g_randomState;
     float radialDistance = this->radius;
-    float signedFraction = (Rand15Spawn(state) * 6.103701889514923e-05 - 1.0);
+    float signedFraction = SignedSample(Rand15Spawn(state));
     float axialDistance = signedFraction * this->height * 0.5;
     if (within)
     {
-        float fraction = (Rand15Spawn(state) * 3.0518509447574615e-05);
+        float fraction = Rand15Spawn(state) * unitScale;
         radialDistance *= fraction;
     }
     const int angleSample = Rand15Spawn(state);
     g_randomState = state;
-    float angleFraction = static_cast<float>(angleSample) * 3.0518509447574615e-05;
+    float angleFraction = angleSample * unitScale;
     float angle = ((angleFraction + angleFraction) * 3.1415927410125732);
     const Vector3f &unitZ = Vector3f::UnitZ();
     const Vector3 &cylinderAxis = this->axis;
@@ -321,11 +327,11 @@ void GraphicsStructures::SpawnVolumeBox::Sample(Math::Vector4f *outPosition, Mat
 {
     Math::Vector4f &normal = *outNormal;
     unsigned state = g_randomState;
-    float rx = Rand15Spawn(state) * 3.0518509447574615e-05f;
+    float rx = Rand15Spawn(state) * unitScale;
     outPosition->x = (maxX - minX) * rx + minX;
-    float ry = Rand15Spawn(state) * 3.0518509447574615e-05f;
+    float ry = Rand15Spawn(state) * unitScale;
     outPosition->y = (maxY - minY) * ry + minY;
-    float rz = Rand15Spawn(state) * 3.0518509447574615e-05f;
+    float rz = Rand15Spawn(state) * unitScale;
     outPosition->z = (maxZ - minZ) * rz + minZ;
     unsigned r = Rand15Spawn(state);
     if (within != 1)
@@ -620,11 +626,11 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Math::Vector4f *position, Math:
         const Vector3f &b = verts[ib];
         const Vector3f &c = verts[ic];
         unsigned st = g_randomState;
-        w1 = static_cast<float>(Rand15Spawn(st)) * 3.0518509447574615e-05;
-        w2 = static_cast<float>(Rand15Spawn(st)) * 3.0518509447574615e-05;
+        w1 = Rand15Spawn(st) * unitScale;
+        w2 = Rand15Spawn(st) * unitScale;
         int third = Rand15Spawn(st);
         g_randomState = st;
-        w3 = static_cast<float>(third) * 3.0518509447574615e-05;
+        w3 = third * unitScale;
         float inv = 1.0f / (w1 + w2 + w3);
         w1 = inv * w1;
         w2 = inv * w2;
@@ -659,7 +665,7 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Math::Vector4f *position, Math:
         b = &verts[Rand15Spawn(st) % (cnt - 1)];
         int sample = Rand15Spawn(st);
         g_randomState = st;
-        k = static_cast<float>(sample) * 3.0518509447574615e-05;
+        k = sample * unitScale;
         float ik = 1.0f - k;
         sb = *b * ik;
         sa = *a * k;
@@ -740,7 +746,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         int sample = Random15();
         const Vector3f &axis = Vector3f::UnitX();
         Vector3f rotated(Vector3f::Uninitialized);
-        float scale = static_cast<float>(sample * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadX;
+        float scale = SignedSample(sample) * this->params.spawnSpreadX;
         Math::Vector4f *result =
             Vector3::RotateAboutAxis(&scratch, &vel, Quaternion::RotateVector(&rotated, &worldRotation, &axis), scale);
         vel.v = result->v;
@@ -749,7 +755,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     {
         int sample = Random15();
         const Vector3 *axis = &Vector3::UnitY()->xyz;
-        float scale = static_cast<float>(sample * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadY;
+        float scale = SignedSample(sample) * this->params.spawnSpreadY;
         Math::Vector4f transformed;
         Math::Vector4f *result = Vector3::RotateAboutAxis(
             &scratch, &vel, Quaternion::RotateVector(&transformed, &worldRotation, axis), scale);
@@ -757,8 +763,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     }
     {
         int sample = Random15();
-        float speed = static_cast<float>(sample * 6.103701889514923e-05 - 1.0) * this->params.initialSpeedRange +
-                      this->params.initialSpeed;
+        float speed = SignedSample(sample) * this->params.initialSpeedRange + this->params.initialSpeed;
         scratch.x = speed;
         scratch.y = speed;
         scratch.z = speed;
@@ -815,7 +820,7 @@ static inline float SplatPercentLifeElapsed(const GraphicsStructures::Splat &par
     fraction = elapsed * particle.inverseLife;
     if (fraction >= 1.0f)
         goto expired;
-    return static_cast<float>(fraction);
+    return fraction;
 
 expired:
     return 1.0f;
@@ -950,7 +955,7 @@ inline Vector3f RayPoint(float x, float py, float pz)
 
 inline Vector3f RayPoint(const Vector3f &point, double dz)
 {
-    return RayPoint(point.x, point.y, static_cast<float>(point.z + dz));
+    return RayPoint(point.x, point.y, point.z + dz);
 }
 
 inline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
@@ -974,15 +979,15 @@ void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
     ObjectNodeEmitterBlueprint *blueprint = emitterBlueprint;
 
     float sine, cosine;
-    float angle = static_cast<float>(Random15() * 6.103701889514923e-05 - 1.0) * blueprint->splat.rotationRange;
+    float angle = SignedSample(Random15()) * blueprint->splat.rotationRange;
     DAO_SinCos(angle, &sine, &cosine);
     float negSine = -sine;
     Vector3f columnAxis(cosine, negSine, 0.0f);
     Vector3f rowAxis(negSine, -cosine, 0.0f);
     float columnStep = blueprint->splat.width / (blueprint->splat.gridColumns - 1u);
     float rowStep = blueprint->splat.height / (blueprint->splat.gridRows - 1u);
-    Vector3f columnOrigin = Scaled(Negated(columnAxis), static_cast<float>(blueprint->splat.width * 0.5));
-    Vector3f rowOrigin = Scaled(Negated(rowAxis), static_cast<float>(blueprint->splat.height * 0.5));
+    Vector3f columnOrigin = Scaled(Negated(columnAxis), blueprint->splat.width * 0.5f);
+    Vector3f rowOrigin = Scaled(Negated(rowAxis), blueprint->splat.height * 0.5f);
 
     Array<Vector3f> points(0);
     points.SetSize(blueprint->splat.gridColumns * blueprint->splat.gridRows);
@@ -1124,7 +1129,7 @@ gridDone:
         splat.inverseLife = 1.0 / blueprint->splat.lifetime;
         splat.age = 0.0f;
         if (blueprint->splat.flip.flag3)
-            splat.flipbookPosition = Random15() * 3.0518509447574615e-05;
+            splat.flipbookPosition = Random15() * unitScale;
         else
             splat.flipbookPosition = 0.0f;
     }

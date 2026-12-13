@@ -277,8 +277,8 @@ GraphicsStructures::ClothWindChannel::ClothWindChannel()
 float __fastcall RandomFloatInRange(GraphicsStructures::ClothWind *, float lo, float hi)
 {
     GraphicsStructures::ClothWindRandomSeed = GraphicsStructures::ClothWindRandomSeed * 0x343fd + 0x269ec3;
-    unsigned int r = (GraphicsStructures::ClothWindRandomSeed >> 0x10) & 0x7fff;
-    float f = (float)(int)r * 3.0518509447574615e-05;
+    const int sample = (GraphicsStructures::ClothWindRandomSeed >> 16) & 0x7fff;
+    float f = sample * (1.0f / 32767.0f);
     return (hi - lo) * f + lo;
 }
 
@@ -296,8 +296,9 @@ static inline unsigned int NextWindSeed(unsigned int seed)
 
 static inline float SignedWindSample(unsigned int seed)
 {
-    const int sample = static_cast<int>((seed >> 16) & 0x7fff);
-    return static_cast<float>(static_cast<float>(sample) * g_randomScale15 - 1.0);
+    const int bits = (seed >> 16) & 0x7fff;
+    const float sample = bits;
+    return sample * g_randomScale15 - 1.0;
 }
 
 // FUNCTION: 0x005867C0
