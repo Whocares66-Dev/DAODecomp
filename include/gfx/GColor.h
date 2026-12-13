@@ -193,7 +193,7 @@ class GColor
 
     GINLINE void SetColorRGB(const GColor &c)
     {
-        Raw = UInt32((Raw & GFC_RGB32_ALPHA_MASK) | (c.Raw & GFC_RGB32_RGB_MASK));
+        Raw = (Raw & GFC_RGB32_ALPHA_MASK) | (c.Raw & GFC_RGB32_RGB_MASK);
     }
     GINLINE void SetColorAlpha(const GColor &c)
     {
@@ -212,28 +212,28 @@ class GColor
 
     GINLINE UInt16 ToColor12() const
     {
-        UInt16 c = (UInt16)GFC_RGB32_TO_RGB12(Raw);
-        return c;
+        const UInt16 packed = GFC_RGB32_TO_RGB12(Raw);
+        return packed;
     }
     GINLINE UInt16 ToColor12A() const
     {
-        UInt16 c = (UInt16)GFC_RGB32_TO_RGBA12(Raw);
-        return c;
+        const UInt16 packed = GFC_RGB32_TO_RGBA12(Raw);
+        return packed;
     }
     GINLINE UInt16 ToColor15() const
     {
-        UInt16 c = (UInt16)GFC_RGB32_TO_RGB15(Raw);
-        return c;
+        const UInt16 packed = GFC_RGB32_TO_RGB15(Raw);
+        return packed;
     }
     GINLINE UInt16 ToColor15A() const
     {
-        UInt16 c = (UInt16)GFC_RGB32_TO_RGBA15(Raw);
-        return c;
+        const UInt16 packed = GFC_RGB32_TO_RGBA15(Raw);
+        return packed;
     }
     GINLINE UInt16 ToColor16() const
     {
-        UInt16 c = (UInt16)GFC_RGB32_TO_RGB16(Raw);
-        return c;
+        const UInt16 packed = GFC_RGB32_TO_RGB16(Raw);
+        return packed;
     }
     GINLINE Rgb24 ToColor24() const
     {
@@ -250,23 +250,23 @@ class GColor
 
     GINLINE static GColor FromColor12(const UInt16 c)
     {
-        return GColor((UInt32)GFC_RGB12_TO_RGB32(c), 0);
+        return GColor(GFC_RGB12_TO_RGB32(c), 0);
     }
     GINLINE static GColor FromColor12A(const UInt16 c)
     {
-        return GColor((UInt32)GFC_RGB12_TO_RGB32(c));
+        return GColor(GFC_RGB12_TO_RGB32(c));
     }
     GINLINE static GColor FromColor15(const UInt16 c)
     {
-        return GColor((UInt32)GFC_RGB15_TO_RGB32(c), 0);
+        return GColor(GFC_RGB15_TO_RGB32(c), 0);
     }
     GINLINE static GColor FromColor15A(const UInt16 c)
     {
-        return GColor((UInt32)GFC_RGB15_TO_RGB32(c));
+        return GColor(GFC_RGB15_TO_RGB32(c));
     }
     GINLINE static GColor FromColor16(const UInt16 c)
     {
-        return GColor((UInt32)GFC_RGB16_TO_RGB32(c));
+        return GColor(GFC_RGB16_TO_RGB32(c));
     }
     GINLINE static GColor FromColor24(const Rgb24 c)
     {
@@ -833,19 +833,19 @@ GINLINE void GColor::GetRGBAFloat(Float *pr, Float *pg, Float *pb, Float *pa) co
 
 GINLINE void GColor::GetRGBFloat(Float *pr, Float *pg, Float *pb) const
 {
-    *pr = GetRed() == 0 ? 0 : GetRed() / Float(255);
-    *pg = GetGreen() == 0 ? 0 : GetGreen() / Float(255);
-    *pb = GetBlue() == 0 ? 0 : GetBlue() / Float(255);
+    *pr = GetRed() == 0 ? 0 : GetRed() / 255.0f;
+    *pg = GetGreen() == 0 ? 0 : GetGreen() / 255.0f;
+    *pb = GetBlue() == 0 ? 0 : GetBlue() / 255.0f;
 }
 
 GINLINE void GColor::GetAlphaFloat(Float *pa) const
 {
-    *pa = GetAlpha() == 0 ? 0 : GetAlpha() / Float(255);
+    *pa = GetAlpha() == 0 ? 0 : GetAlpha() / 255.0f;
 }
 
 GINLINE UByte GColor::GetGray() const
 {
-    return UByte((UInt(GetRed()) * 11 + UInt(GetGreen()) * 16 + UInt(GetBlue()) * 5) / 32);
+    return UByte((GetRed() * 11u + GetGreen() * 16u + GetBlue() * 5u) / 32);
 }
 
 GINLINE GColor GColor::GetColorGray() const
@@ -856,21 +856,22 @@ GINLINE GColor GColor::GetColorGray() const
 
 GINLINE UInt GColor::IIntensity() const
 {
-    return (
-        UInt)((GFC_COLOR_ILUM_RED * GetRed() + GFC_COLOR_ILUM_GREEN * GetGreen() + GFC_COLOR_ILUM_BLUE * GetBlue()) /
-              32768L);
+    return (GFC_COLOR_ILUM_RED * GetRed() + GFC_COLOR_ILUM_GREEN * GetGreen() + GFC_COLOR_ILUM_BLUE * GetBlue()) /
+           32768L;
 }
 
 GINLINE Float GColor::FIntensity() const
 {
-    return (Float)(GFC_COLOR_LUM_RED * GetRed() + GFC_COLOR_LUM_GREEN * GetGreen() + GFC_COLOR_LUM_BLUE * GetBlue());
+    return static_cast<Float>(GFC_COLOR_LUM_RED * GetRed() + GFC_COLOR_LUM_GREEN * GetGreen() +
+                              GFC_COLOR_LUM_BLUE * GetBlue());
 }
 
 GINLINE SInt GColor::DistanceSquared(GColor c) const
 {
-    return (((c.GetRed() - SInt(GetRed())) * (c.GetRed() - SInt(GetRed()))) +
-            ((c.GetGreen() - SInt(GetGreen())) * (c.GetGreen() - SInt(GetGreen()))) +
-            ((c.GetBlue() - SInt(GetBlue())) * (c.GetBlue() - SInt(GetBlue()))));
+    const SInt dr = c.GetRed() - GetRed();
+    const SInt dg = c.GetGreen() - GetGreen();
+    const SInt db = c.GetBlue() - GetBlue();
+    return dr * dr + dg * dg + db * db;
 }
 
 GINLINE UByte GColor::XOrCh(UInt c1, UInt c2)
@@ -960,7 +961,7 @@ GINLINE GColor GColor::AndNotAlpha(GColor c1, GColor c2)
 
 GINLINE UByte GColor::ModulateCh(UInt c1, UInt c2)
 {
-    return UByte(((UInt(c1) + 1) * c2) >> 8);
+    return UByte(((c1 + 1) * c2) >> 8);
 }
 GINLINE GColor GColor::Modulate(GColor c1, GColor c2)
 {
@@ -981,7 +982,7 @@ GINLINE GColor GColor::ModulateAlpha(GColor c1, GColor c2)
 
 GINLINE UByte GColor::ModulateFactorCh(UInt c1, UByte f)
 {
-    return UByte(GTL::gmin<UInt>(UInt(c1 * (UInt(f) + 1)), 255));
+    return UByte(GTL::gmin(c1 * (f + 1), 255u));
 }
 GINLINE GColor GColor::ModulateFactor(GColor c1, UByte f)
 {
@@ -1002,7 +1003,7 @@ GINLINE GColor GColor::ModulateFactorAlpha(GColor c1, UByte f)
 
 GINLINE UByte GColor::AddCh(UInt c1, UInt c2)
 {
-    return UByte(GTL::gmin<UInt>(UInt(c1) + c2, 255));
+    return UByte(GTL::gmin(c1 + c2, 255u));
 }
 GINLINE GColor GColor::Add(GColor c1, GColor c2)
 {
@@ -1023,7 +1024,7 @@ GINLINE GColor GColor::AddAlpha(GColor c1, GColor c2)
 
 GINLINE UByte GColor::AddSmoothCh(UInt c1, UInt c2)
 {
-    return UByte(GTL::gmin(UInt(c1 + ((c2 * UInt(256 - c1)) >> 8)), UInt(255)));
+    return UByte(GTL::gmin(c1 + ((c2 * (256 - c1)) >> 8), 255u));
 }
 GINLINE GColor GColor::AddSmooth(GColor c1, GColor c2)
 {
@@ -1043,7 +1044,7 @@ GINLINE GColor GColor::AddSmoothAlpha(GColor c1, GColor c2)
 
 GINLINE UByte GColor::AddSignedCh(UInt c1, UInt c2)
 {
-    SInt c = c1 + SInt(c2) - 128;
+    const SInt c = SInt(c1 + c2 - 128);
     return UByte(c > 255 ? 255 : (c < 0 ? 0 : c));
 }
 GINLINE GColor GColor::AddSigned(GColor c1, GColor c2)
@@ -1065,7 +1066,7 @@ GINLINE GColor GColor::AddSignedAlpha(GColor c1, GColor c2)
 
 GINLINE UByte GColor::SubtractCh(UInt c1, UInt c2)
 {
-    return UByte(GTL::gmax<SInt>(SInt(c1) - c2, 0));
+    return UByte(GTL::gmax(SInt(c1 - c2), 0));
 }
 GINLINE GColor GColor::Subtract(GColor c1, GColor c2)
 {
@@ -1086,7 +1087,7 @@ GINLINE GColor GColor::SubtractAlpha(GColor c1, GColor c2)
 
 GINLINE UByte GColor::RevSubtractCh(UInt c1, UInt c2)
 {
-    return UByte(GTL::gmax<SInt>(SInt(c2) - c1, 0));
+    return UByte(GTL::gmax(SInt(c2 - c1), 0));
 }
 GINLINE GColor GColor::RevSubtract(GColor c1, GColor c2)
 {
@@ -1137,7 +1138,7 @@ GINLINE GColor GColor::BlendDestAlpha(GColor c1, GColor c2)
 
 GINLINE UByte GColor::BlendCh(UInt c1, UInt c2, UByte f)
 {
-    return UByte((((UInt(c1) + 1) * f) >> 8) + (((UInt(c2) + 1) * (255 - f)) >> 8));
+    return UByte((((c1 + 1) * f) >> 8) + (((c2 + 1) * (255 - f)) >> 8));
 }
 
 GINLINE GColor GColor::Blend(GColor c1, GColor c2, UByte f)
