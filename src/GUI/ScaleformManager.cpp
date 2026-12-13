@@ -552,7 +552,7 @@ GImageInfoBase *GUI::ScaleformManager::CreateAtlasImage(const GFxImageCreateInfo
         {
             unsigned int width = info.pFileInfo->TargetWidth;
             unsigned int height = info.pFileInfo->TargetHeight;
-            GPtr<GTexture> texture = *info.pRenderConfig->GetRenderer()->CreateTexture();
+            GPtr<GTexture> texture(info.pRenderConfig->GetRenderer()->CreateTexture(), GPtr<GTexture>::Adopt);
             texture->SetUserData(&found);
             if (!(texture && texture->InitTextureFromFile(found.texture.ToNarrow().c_str(), width, height)))
             {
@@ -565,7 +565,7 @@ GImageInfoBase *GUI::ScaleformManager::CreateAtlasImage(const GFxImageCreateInfo
     // unwind states (5: prev=0, 6: prev=5, 7: prev=5, action=0) in 0x00BA398C.
     if (0)
     {
-        GPtr<GTexture> texture = *info.pRenderConfig->GetRenderer()->CreateTexture();
+        GPtr<GTexture> texture(info.pRenderConfig->GetRenderer()->CreateTexture(), GPtr<GTexture>::Adopt);
         if (!(texture && texture->InitTextureFromFile(name.ToNarrow().c_str(), 0, 0)))
         {
             return 0;
@@ -999,8 +999,7 @@ GPtr<GFxMovieView> GUI::ScaleformManager::CreateMovieView(const ECBase::ECString
                 EclipseGFxImageInitializationVisitor visitor;
                 definition->VisitResources(&visitor);
                 GFxMovieView *view = definition->CreateInstance(false);
-                result.Clear();
-                result.GetRawRef() = view;
+                result.AdoptPtr(view);
                 if (view != 0)
                 {
                     DisableInvisibleAdvance(result).SetBackgroundAlpha(0.0f);
@@ -1373,36 +1372,37 @@ void GUI::ScaleformManager::Initialize(const ECBase::ECString &language)
     EclipseGFxLog *log = new EclipseGFxLog;
     GFxLoader &gfx = loader;
     gfx.SetLog(log);
-    GPtr<EclipseGFxFileOpener> file = *new EclipseGFxFileOpener;
+    GPtr<EclipseGFxFileOpener> file(new EclipseGFxFileOpener, GPtr<EclipseGFxFileOpener>::Adopt);
     gfx.SetFileOpener(file);
-    GPtr<EclipseGFxFSCommandHandler> command = *new EclipseGFxFSCommandHandler;
+    GPtr<EclipseGFxFSCommandHandler> command(new EclipseGFxFSCommandHandler, GPtr<EclipseGFxFSCommandHandler>::Adopt);
     gfx.SetFSCommandHandler(command);
-    GPtr<EclipseGFxExternalInterface> external = *new EclipseGFxExternalInterface;
+    GPtr<EclipseGFxExternalInterface> external(new EclipseGFxExternalInterface,
+                                               GPtr<EclipseGFxExternalInterface>::Adopt);
     gfx.SetExternalInterface(external);
-    GPtr<EclipseGFxUserEventHandler> event = *new EclipseGFxUserEventHandler;
+    GPtr<EclipseGFxUserEventHandler> event(new EclipseGFxUserEventHandler, GPtr<EclipseGFxUserEventHandler>::Adopt);
     gfx.SetUserEventHandler(event);
-    GPtr<GFxRenderConfig> config = *new GFxRenderConfig;
+    GPtr<GFxRenderConfig> config(new GFxRenderConfig, GPtr<GFxRenderConfig>::Adopt);
     GRenderer *renderer = g_graphics->GetScaleformRenderer();
     if (renderer)
         config->SetRenderer(renderer);
     config->SetRenderFlags(GFxRenderConfig::RF_StrokeCorrect);
     gfx.SetRenderConfig(config);
-    GPtr<GFxRenderStats> stats = *new GFxRenderStats;
+    GPtr<GFxRenderStats> stats(new GFxRenderStats, GPtr<GFxRenderStats>::Adopt);
     gfx.SetRenderStats(stats);
-    GPtr<EclipseGFxImageCreator> creator = *new EclipseGFxImageCreator;
+    GPtr<EclipseGFxImageCreator> creator(new EclipseGFxImageCreator, GPtr<EclipseGFxImageCreator>::Adopt);
     gfx.SetImageCreator(creator);
-    GPtr<EclipseGFxImageLoader> image = *new EclipseGFxImageLoader;
+    GPtr<EclipseGFxImageLoader> image(new EclipseGFxImageLoader, GPtr<EclipseGFxImageLoader>::Adopt);
     gfx.SetImageLoader(image);
-    GPtr<GFxFontMap> map = *new GFxFontMap;
+    GPtr<GFxFontMap> map(new GFxFontMap, GPtr<GFxFontMap>::Adopt);
     gfx.SetFontMap(map);
     map->MapFont("$TitleFont", "Nogard", GFxFontMap::MFF_Normal, 1.0f);
     map->MapFont("$BodyFont", "Dragon Text", GFxFontMap::MFF_Normal, 1.0f);
-    GPtr<GFxFontLib> fonts = *new GFxFontLib;
+    GPtr<GFxFontLib> fonts(new GFxFontLib, GPtr<GFxFontLib>::Adopt);
     gfx.SetFontLib(fonts);
     ECBase::ECString fontPath = L"fonts_" + language + L".gfx";
-    GPtr<GFxMovieDef> movie = *gfx.CreateMovie(fontPath.ToNarrow().c_str(), 0);
+    GPtr<GFxMovieDef> movie(gfx.CreateMovie(fontPath.ToNarrow().c_str(), 0), GPtr<GFxMovieDef>::Adopt);
     if (!movie)
-        movie = *gfx.CreateMovie("fonts_en-us.gfx", 0);
+        movie.AdoptPtr(gfx.CreateMovie("fonts_en-us.gfx", 0));
     fonts->AddFontsFrom(movie, true);
     LoadAtlasDescriptors();
 }
