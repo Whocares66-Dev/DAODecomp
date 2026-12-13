@@ -1304,7 +1304,8 @@ void GAS_GlobalASnative(const GASFnCall &fnArg)
         UInt functionId = fnArg.Arg(1).ToUInt32(fnArg.Env);
         if (classId == 800 && functionId == 2)
         {
-            GPtr<GASFunctionObject> function = *new GASCFunctionObject(GAS_ASnativeMouseButtonStates);
+            GPtr<GASFunctionObject> function(new GASCFunctionObject(GAS_ASnativeMouseButtonStates),
+                                             GPtr<GASFunctionObject>::Adopt);
             fnArg.Result->SetAsFunction(GASFunctionRef(function));
         }
     }
@@ -1397,65 +1398,65 @@ void GAS_SetIMECandidateListStyle(const GASFnCall &fnArg)
                 {
                     GASNumber number = value.ToNumber(fnArg.Env);
                     if (!GASNumberUtil::IsNaNOrInfinity(number))
-                        style.SetTextColor(static_cast<UInt32>(number));
+                        style.SetTextColor(number);
                 }
                 if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("backgroundColor"), &value))
                 {
                     GASNumber number = value.ToNumber(fnArg.Env);
                     if (!GASNumberUtil::IsNaNOrInfinity(number))
-                        style.SetBackgroundColor(static_cast<UInt32>(number));
+                        style.SetBackgroundColor(number);
                 }
                 if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("indexBackgroundColor"), &value))
                 {
                     GASNumber number = value.ToNumber(fnArg.Env);
                     if (!GASNumberUtil::IsNaNOrInfinity(number))
-                        style.SetIndexBackgroundColor(static_cast<UInt32>(number));
+                        style.SetIndexBackgroundColor(number);
                 }
                 if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("selectedTextColor"), &value))
                 {
                     GASNumber number = value.ToNumber(fnArg.Env);
                     if (!GASNumberUtil::IsNaNOrInfinity(number))
-                        style.SetSelectedTextColor(static_cast<UInt32>(number));
+                        style.SetSelectedTextColor(number);
                 }
                 if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("selectedTextBackgroundColor"),
                                           &value))
                 {
                     GASNumber number = value.ToNumber(fnArg.Env);
                     if (!GASNumberUtil::IsNaNOrInfinity(number))
-                        style.SetSelectedBackgroundColor(static_cast<UInt32>(number));
+                        style.SetSelectedBackgroundColor(number);
                 }
                 if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("selectedIndexBackgroundColor"),
                                           &value))
                 {
                     GASNumber number = value.ToNumber(fnArg.Env);
                     if (!GASNumberUtil::IsNaNOrInfinity(number))
-                        style.SetSelectedIndexBackgroundColor(static_cast<UInt32>(number));
+                        style.SetSelectedIndexBackgroundColor(number);
                 }
                 if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("fontSize"), &value))
                 {
                     GASNumber number = value.ToNumber(fnArg.Env);
                     if (!GASNumberUtil::IsNaNOrInfinity(number))
-                        style.SetFontSize(static_cast<UInt>(number));
+                        style.SetFontSize(number);
                 }
 
                 if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("readingWindowTextColor"), &value))
                 {
                     GASNumber number = value.ToNumber(fnArg.Env);
                     if (!GASNumberUtil::IsNaNOrInfinity(number))
-                        style.SetReadingWindowTextColor(static_cast<UInt>(number));
+                        style.SetReadingWindowTextColor(number);
                 }
                 if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("readingWindowBackgroundColor"),
                                           &value))
                 {
                     GASNumber number = value.ToNumber(fnArg.Env);
                     if (!GASNumberUtil::IsNaNOrInfinity(number))
-                        style.SetReadingWindowBackgroundColor(static_cast<UInt>(number));
+                        style.SetReadingWindowBackgroundColor(number);
                 }
                 if (properties->GetMember(fnArg.Env, fnArg.Env->CreateConstString("readingWindowFontSize"), &value))
                 {
                     GASNumber number = value.ToNumber(fnArg.Env);
                     if (!GASNumberUtil::IsNaNOrInfinity(number))
-                        style.SetReadingWindowFontSize(static_cast<UInt>(number));
+                        style.SetReadingWindowFontSize(number);
                 }
                 manager->SetCandidateListStyle(style);
             }
@@ -1474,7 +1475,7 @@ void GAS_GetIMECandidateListStyle(const GASFnCall &fnArg)
         GFxIMECandidateListStyle style;
         if (manager->GetCandidateListStyle(&style))
         {
-            GPtr<GASObject> properties = *new GASObject(fnArg.Env);
+            GPtr<GASObject> properties(new GASObject(fnArg.Env), GPtr<GASObject>::Adopt);
             if (style.HasTextColor())
             {
                 GASNumber number = style.GetTextColor() & 0xFFFFFFu;
@@ -2051,7 +2052,7 @@ GASObject *GASGlobalContext::AddPackage(GASStringContext *scArg, GASObject *pare
         }
         else
         {
-            kgObjVar = *new GASObject(scArg, objProtoArg);
+            kgObjVar.AdoptPtr(new GASObject(scArg, objProtoArg));
             arentVar->SetMemberRaw(scArg, memberNameVar, GASValue(kgObjVar));
         }
         arentVar = kgObjVar;
@@ -2753,7 +2754,7 @@ void GASKeyAsObject::KeyRemoveListener(const GASFnCall &fnArg)
 // FUNCTION: 0x00937ED0
 void GASDoAction::Read(GFxStream *inArg)
 {
-    pBuf = *new GASActionBufferData();
+    pBuf.AdoptPtr(new GASActionBufferData());
     pBuf->Read(inArg);
 }
 
@@ -2762,7 +2763,8 @@ void GASDoAction::Execute(GFxSprite *mArg)
 {
     if (pBuf && !pBuf->IsNull())
     {
-        GPtr<GASActionBuffer> buffVar = *new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf);
+        GPtr<GASActionBuffer> buffVar(new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf),
+                                      GPtr<GASActionBuffer>::Adopt);
         mArg->AddActionBuffer(buffVar.GetPtr());
     }
 }
@@ -2772,7 +2774,8 @@ void GASDoAction::ExecuteWithPriority(GFxSprite *mArg, GFxActionPriority::Priori
 {
     if (pBuf && !pBuf->IsNull())
     {
-        GPtr<GASActionBuffer> buffVar = *new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf);
+        GPtr<GASActionBuffer> buffVar(new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf),
+                                      GPtr<GASActionBuffer>::Adopt);
         mArg->AddActionBuffer(buffVar.GetPtr(), rioArg);
     }
 }
@@ -2782,7 +2785,8 @@ void GASDoInitAction::Execute(GFxSprite *mArg)
 {
     if (pBuf && !pBuf->IsNull())
     {
-        GPtr<GASActionBuffer> buffVar = *new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf);
+        GPtr<GASActionBuffer> buffVar(new GASActionBuffer(mArg->GetASEnvironment()->GetSC(), pBuf),
+                                      GPtr<GASActionBuffer>::Adopt);
         mArg->AddActionBuffer(buffVar.GetPtr(), GFxMovieRoot::AP_InitClip);
     }
 }
@@ -3044,7 +3048,7 @@ GASValue *GASEnvironment::FindLocal(const GASString &varnameArg) const
 // FUNCTION: 0x00939360
 GASLocalFrame *GASEnvironment::CreateNewLocalFrame()
 {
-    GPtr<GASLocalFrame> frameVar = *new GASLocalFrame;
+    GPtr<GASLocalFrame> frameVar(new GASLocalFrame, GPtr<GASLocalFrame>::Adopt);
     LocalFrames.push_back(frameVar);
     return frameVar;
 }
@@ -3451,7 +3455,7 @@ GASObject *GASMovieClipCtorFunction::CreateNewObject(GASEnvironment *penv) const
 GASKeyAsObject::GASKeyAsObject(GFxKeyboardState *keyboard)
     : LastKeyCode(0), LastAsciiCode(0), LastWcharCode(0), Keyboard(keyboard)
 {
-    pDelegateKeyListener = *new KeyListener(this);
+    pDelegateKeyListener.AdoptPtr(new KeyListener(this));
 }
 
 // FUNCTION: 0x00939FC0 [thunk]:GASKeyAsObject::`vector deleting destructor'
@@ -3641,8 +3645,9 @@ inline bool GASKeyAsObject::GetMember(GASEnvironment *penv, const GASString &nam
 {
     if (penv && name == penv->GetBuiltin(GASBuiltin__listeners))
     {
-        GPtr<GASArrayObject> arrayObj = *static_cast<GASArrayObject *>(
-            penv->OperatorNew(penv->GetGC()->pGlobal, penv->GetBuiltin(GASBuiltin_Array)));
+        GPtr<GASArrayObject> arrayObj(static_cast<GASArrayObject *>(penv->OperatorNew(
+                                          penv->GetGC()->pGlobal, penv->GetBuiltin(GASBuiltin_Array))),
+                                      GPtr<GASArrayObject>::Adopt);
         if (arrayObj)
         {
             for (UPInt i = 0, n = Listeners.size(); i < n; ++i)
@@ -3866,7 +3871,7 @@ bool GASEnvironment::GetVariableRaw(const GetVarParams *pparams) const
                 if (pLocFr)
                 {
                     GASStringContext *psc = GetSC();
-                    GPtr<GASArrayObject> pargArray = *new GASArrayObject(env);
+                    GPtr<GASArrayObject> pargArray(new GASArrayObject(env), GPtr<GASArrayObject>::Adopt);
                     pargArray->Resize(pLocFr->CallNArgs);
                     for (int i = 0; i < pLocFr->CallNArgs; i++)
                         pargArray->SetElement(i, *pLocFr->GetArg(i));
@@ -3907,8 +3912,8 @@ bool GASEnvironment::GetVariableRaw(const GetVarParams *pparams) const
 
                             GASFunctionRef __ctor__ = proto->Get__constructor__(GetSC());
 
-                            superObj =
-                                *new GASSuperObject(proto->Get__proto__(), thisVal.ToObjectInterface(this), __ctor__);
+                            superObj.AdoptPtr(
+                                new GASSuperObject(proto->Get__proto__(), thisVal.ToObjectInterface(this), __ctor__));
 
                             pparams->pResult->SetAsObject(superObj);
 
@@ -5893,8 +5898,8 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             }
 
             case 0x8E: {
-                GPtr<GASAsFunctionObject> func =
-                    *new GASAsFunctionObject(env, this, NextPc, 0, WithStack, Exec_Function2);
+                GPtr<GASAsFunctionObject> func(new GASAsFunctionObject(env, this, NextPc, 0, WithStack, Exec_Function2),
+                                               GPtr<GASAsFunctionObject>::Adopt);
 
                 int i = pc;
                 i += 3;
@@ -5944,8 +5949,9 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 }
 
                 GASStringContext *psc = env->GetSC();
-                GPtr<GASFunctionProto> funcProto =
-                    *new GASFunctionProto(psc, env->GetPrototype(GASBuiltin_Object), funcRef, false);
+                GPtr<GASFunctionProto> funcProto(
+                    new GASFunctionProto(psc, env->GetPrototype(GASBuiltin_Object), funcRef, false),
+                    GPtr<GASFunctionProto>::Adopt);
                 funcRef->SetProtoAndCtor(psc, env->GetPrototype(GASBuiltin_Function));
                 func->SetMemberRaw(psc, env->GetBuiltin(GASBuiltin_prototype), GASValue(funcProto));
 
@@ -6214,8 +6220,8 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             }
 
             case 0x9B: {
-                GPtr<GASAsFunctionObject> func =
-                    *new GASAsFunctionObject(env, this, NextPc, 0, WithStack, Exec_Function);
+                GPtr<GASAsFunctionObject> func(new GASAsFunctionObject(env, this, NextPc, 0, WithStack, Exec_Function),
+                                               GPtr<GASAsFunctionObject>::Adopt);
 
                 int i = pc;
                 i += 3;
@@ -6251,8 +6257,9 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                     env->GetTarget()->SetMemberRaw(env->GetSC(), name, funcVal);
                 }
 
-                GPtr<GASFunctionProto> funcProto =
-                    *new GASFunctionProto(env->GetSC(), env->GetPrototype(GASBuiltin_Object), funcRef, false);
+                GPtr<GASFunctionProto> funcProto(
+                    new GASFunctionProto(env->GetSC(), env->GetPrototype(GASBuiltin_Object), funcRef, false),
+                    GPtr<GASFunctionProto>::Adopt);
                 funcRef->SetProtoAndCtor(env->GetSC(), env->GetPrototype(GASBuiltin_Function));
                 func->SetMemberRaw(env->GetSC(), env->GetBuiltin(GASBuiltin_prototype), GASValue(funcProto));
 
