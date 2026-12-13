@@ -2434,9 +2434,6 @@ void GFxEditTextCharacter::RebuildUrlZones()
         SPInt start = 0;
         UPInt length = 0;
         UInt count = ptext->GetParagraphsCount();
-        // InsertRange takes a copy of the zone and its reference. The local GPtr owns
-        // the original text while the zone in this storage borrows it.
-        UInt32 storage[sizeof(CSSHolder::UrlZone) / sizeof(UInt32)];
 
         for (UInt i = 0; i < count; ++i)
         {
@@ -2451,11 +2448,8 @@ void GFxEditTextCharacter::RebuildUrlZones()
                     {
                         if (strcmp(curUrl.ToCStr(), it->pFormat->GetUrl().ToCStr()) != 0)
                         {
-                            CSSHolder::UrlZone &zone = *GTL::gconstruct<CSSHolder::UrlZone>(storage);
-                            GPtr<GFxStyledText> copied(
-                                pDocument->GetStyledText()->CopyStyledText(start, start + length),
-                                GPtr<GFxStyledText>::Adopt);
-                            zone.SavedText.GetRawRef() = copied.GetPtr();
+                            CSSHolder::UrlZone zone;
+                            zone.SavedText.AdoptPtr(pDocument->GetStyledText()->CopyStyledText(start, start + length));
                             pCSS->UrlZones.InsertRange(start, length, zone);
                             curUrl.Clear();
                         }
@@ -2475,10 +2469,8 @@ void GFxEditTextCharacter::RebuildUrlZones()
         }
         if (!curUrl.IsEmpty())
         {
-            CSSHolder::UrlZone &zone = *GTL::gconstruct<CSSHolder::UrlZone>(storage);
-            GPtr<GFxStyledText> copied(pDocument->GetStyledText()->CopyStyledText(start, start + length),
-                                       GPtr<GFxStyledText>::Adopt);
-            zone.SavedText.GetRawRef() = copied.GetPtr();
+            CSSHolder::UrlZone zone;
+            zone.SavedText.AdoptPtr(pDocument->GetStyledText()->CopyStyledText(start, start + length));
             pCSS->UrlZones.InsertRange(start, length, zone);
         }
     }
