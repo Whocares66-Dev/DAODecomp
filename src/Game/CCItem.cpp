@@ -801,17 +801,16 @@ void CCItem::SaveToStruct(Gff4::BlockRef *saveBlock)
 }
 
 // FUNCTION: 0x007545F0
-unsigned char CCItem::LoadPlacementFromStruct(Gff4::StructReader *gff4Struct, int b)
+unsigned char CCItem::LoadPlacementFromStruct(Gff4::StructReader *reader, int b)
 {
-    if (!CCObject::LoadPlacementFromStruct(gff4Struct, b))
+    if (!CCObject::LoadPlacementFromStruct(reader, b))
     {
         return 0;
     }
-    Gff4::StructReader *reader = gff4Struct;
     {
         unsigned int defaultValue = baseItemRow;
         Gff4::TemplateView viewBuf;
-        Gff4::Field *field = reader->GetTemplateView(&viewBuf)->FindFieldById(1000);
+        Gff4::Field *field = reader->GetTemplateView(&viewBuf)->FindFieldById(Gff4::FieldId::ItemBaseID);
         int v = reader->ReadDword(field, &defaultValue);
         SetBaseItem(v);
     }
@@ -823,7 +822,7 @@ unsigned char CCItem::LoadPlacementFromStruct(Gff4::StructReader *gff4Struct, in
         {
             {
                 unsigned int defaultValue = stackSize.Get();
-                SetStackSize(static_cast<int>(reader->ReadDwordById(Gff4::FieldId::ItemStackSize, &defaultValue)));
+                SetStackSize(reader->ReadDwordById(Gff4::FieldId::ItemStackSize, &defaultValue));
             }
             {
                 unsigned char defaultValue = variation;
@@ -1016,9 +1015,8 @@ void CCItem::SumPropertyPower(int propertyId, unsigned int *sum, char includeRun
 // FUNCTION: 0x00755820
 int CCItem::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString *tagInfo)
 {
-    ECBase::ECString *tag = tagInfo;
-    if (tag != 0 && tag->size() != 0)
-        SetTag(tag);
+    if (tagInfo != 0 && tagInfo->size() != 0)
+        SetTag(tagInfo);
     ECBase::ECString name;
     resref->ToString(&name);
     if (!(char)ECFileAccess::Aliases::Get()->HasExtensionOfThree(&name))
@@ -1922,22 +1920,21 @@ void CCItem::ApplyPropertyVfx(CCItem *item, int index, unsigned int propertyId, 
                     return;
                 }
             }
-            unsigned int rowId = propertyId;
-            if (rowId != static_cast<unsigned int>(item->currentVfxPropertyId))
+            if (propertyId != item->currentVfxPropertyId)
             {
                 unsigned char flag = 0;
                 unsigned short base = item->baseItemRow;
                 g_rules->GetBool(6, base, 0x6e6f65b3, &flag);
-                if (static_cast<unsigned int>(power) < item->currentVfxPower || flag != 0)
+                if (power < item->currentVfxPower || flag != 0)
                 {
                     this->SetPropertyVfxId(index, -1);
                     return;
                 }
                 C2DASource *table = g_rules->gdaStore->FindTable(0x6b);
                 int tmp = 0;
-                table->GetIntByRowId(rowId, 0x4fe5e973, &tmp);
+                table->GetIntByRowId(propertyId, 0x4fe5e973, &tmp);
                 int vfxType = 0;
-                table->GetIntByRowId(rowId, 0x9512145e, &vfxType);
+                table->GetIntByRowId(propertyId, 0x9512145e, &vfxType);
                 if (vfxType == 0)
                 {
                     return;
@@ -1950,12 +1947,12 @@ void CCItem::ApplyPropertyVfx(CCItem *item, int index, unsigned int propertyId, 
                 this->RemovePropertyVfx(item);
                 effect->durationType = 4;
                 effect->SetInteger(0, vfxType);
-                effect->abilityId = rowId;
+                effect->abilityId = propertyId;
                 int creatorId = item->CGameObject_data.Get();
                 CGameEffect::SetCreatorFromObjectId(effect, creatorId);
                 item->AddEffect(effect);
                 int id = effect->id;
-                item->currentVfxPropertyId = rowId;
+                item->currentVfxPropertyId = propertyId;
                 item->currentVfxPower = power;
                 this->SetPropertyVfxId(index, id);
             }
@@ -1994,11 +1991,11 @@ void CCItem::ApplyProperty(CCObject *target, CCItem *item, int index)
             unsigned int crc = str.ToLowerAscii().Crc32();
             if (crc == 0x861984a9)
             {
-                f0 *= (float)propertyPowers.GetValueAddress()->GetAt(index)->Get();
+                f0 *= propertyPowers.GetValueAddress()->GetAt(index)->Get();
             }
             else if (crc == 0x9f02b5e8)
             {
-                f1 *= (float)propertyPowers.GetValueAddress()->GetAt(index)->Get();
+                f1 *= propertyPowers.GetValueAddress()->GetAt(index)->Get();
             }
             effect->SetInteger(0, i0);
             effect->SetInteger(1, i1);
