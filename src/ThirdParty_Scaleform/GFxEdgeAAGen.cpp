@@ -46,7 +46,7 @@ GFxEdgeAAGenerator::GFxEdgeAAGenerator(GTessellator &tess, const GFxFillStyle *p
     if (pFills && FillsNum == 0)
         pFills = 0;
 
-    UsingTextures = 0;
+    UsingTextures = false;
 
     UInt i;
     for (i = 0; i < tess.GetNumVertices(); i++)
@@ -61,7 +61,7 @@ GFxEdgeAAGenerator::GFxEdgeAAGenerator(GTessellator &tess, const GFxFillStyle *p
         if ((style < fillSize) && (pFills[style].GetType() != 0))
         {
             style |= StyleTextureBit;
-            UsingTextures = 1;
+            UsingTextures = true;
         }
 
         tess.TriangulateMonotone(i);
@@ -86,6 +86,8 @@ static inline UInt InterpolateChannel(Float from, Float to, Float t)
 {
     return UInt(Float(from + t * (to - from)));
 }
+
+static const UInt kEdgeStyleMask = 0x80000000u | GFxEdgeAAGenerator::StyleTextureBit;
 
 static GINLINE void blend(GRenderer::VertexXY16iC32 *p, GRenderer::VertexXY16iC32 *a, GRenderer::VertexXY16iC32 *b)
 {
@@ -129,17 +131,17 @@ static GINLINE void interpolate(GRenderer::VertexXY16iCF32 *out, GRenderer::Vert
 void UpdateTriangleColors(GRenderer::VertexXY16iC32 &v1, GRenderer::VertexXY16iC32 &v2, GRenderer::VertexXY16iC32 &v3,
                           int id1, int id2, int id3)
 {
-    if (id1 & 0xc0000000)
+    if (id1 & kEdgeStyleMask)
     {
-        if (id2 & 0xc0000000)
+        if (id2 & kEdgeStyleMask)
         {
-            if (!(id3 & 0xc0000000))
+            if (!(id3 & kEdgeStyleMask))
             {
                 v1.Color |= v3.Color & GFC_RGB32_RGB_MASK;
                 v2.Color |= v3.Color & GFC_RGB32_RGB_MASK;
             }
         }
-        else if (id3 & 0xc0000000)
+        else if (id3 & kEdgeStyleMask)
         {
             v1.Color |= v2.Color & GFC_RGB32_RGB_MASK;
             v3.Color |= v2.Color & GFC_RGB32_RGB_MASK;
@@ -147,9 +149,9 @@ void UpdateTriangleColors(GRenderer::VertexXY16iC32 &v1, GRenderer::VertexXY16iC
         else
             blend(&v1, &v2, &v3);
     }
-    else if (id2 & 0xc0000000)
+    else if (id2 & kEdgeStyleMask)
     {
-        if (id3 & 0xc0000000)
+        if (id3 & kEdgeStyleMask)
         {
             v2.Color |= v1.Color & GFC_RGB32_RGB_MASK;
             v3.Color |= v1.Color & GFC_RGB32_RGB_MASK;
@@ -157,7 +159,7 @@ void UpdateTriangleColors(GRenderer::VertexXY16iC32 &v1, GRenderer::VertexXY16iC
         else
             blend(&v2, &v1, &v3);
     }
-    else if (id3 & 0xc0000000)
+    else if (id3 & kEdgeStyleMask)
         blend(&v3, &v1, &v2);
 }
 
@@ -166,17 +168,17 @@ void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16i
                           GRenderer::VertexXY16iCF32 &v3, int id1, int id2, int id3)
 {
     UInt32 cachedColor;
-    if (id1 & 0xc0000000)
+    if (id1 & kEdgeStyleMask)
     {
-        if (id2 & 0xc0000000)
+        if (id2 & kEdgeStyleMask)
         {
-            if (!(id3 & 0xc0000000))
+            if (!(id3 & kEdgeStyleMask))
             {
                 v1.Color = v3.Color;
                 v2.Color = v3.Color;
             }
         }
-        else if (id3 & 0xc0000000)
+        else if (id3 & kEdgeStyleMask)
         {
             v1.Color = v2.Color;
             v3.Color = v2.Color;
@@ -184,9 +186,9 @@ void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16i
         else
             interpolate(&v1, &v2, &v3, cachedColor);
     }
-    else if (id2 & 0xc0000000)
+    else if (id2 & kEdgeStyleMask)
     {
-        if (id3 & 0xc0000000)
+        if (id3 & kEdgeStyleMask)
         {
             v2.Color = v1.Color;
             v3.Color = v1.Color;
@@ -194,7 +196,7 @@ void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16i
         else
             interpolate(&v2, &v1, &v3, cachedColor);
     }
-    else if (id3 & 0xc0000000)
+    else if (id3 & kEdgeStyleMask)
     {
         UInt32 color;
         interpolate(&v3, &v1, &v2, color);
@@ -276,14 +278,14 @@ bool GFxEdgeAAGenerator::GenerateSolidMesh(GFxVertexArray *pvertices, GFxMesh *p
             int id = v.id & ~StyleTextureBit;
             if (id >= fillsSize)
                 cv.SetColor(0xFFFFFFFF);
-            else if (pFills[id].GetType() == 0)
+            else if (pFills[id].IsSolidFill())
                 cv.SetColor(GetProcessedColor(id));
-            cv.SetFactor(DefFactorRGB | 0xFF000000);
+            cv.SetFactor(DefFactorRGB | GFC_RGB32_ALPHA_MASK);
         }
     }
 
     AddTrianglesAndUpdateColors(pvertices, pmesh);
-    return 1;
+    return true;
 }
 
 // FUNCTION: 0x009EC160
@@ -318,14 +320,14 @@ bool GFxEdgeAAGenerator::GenerateSolidMesh(GFxVertexArray *pvertices, GFxMesh *p
             int id = v.id & ~StyleTextureBit;
             if (id >= fillsSize)
                 cv.SetColor(0xFFFFFFFF);
-            else if (pFills[id].GetType() == 0)
+            else if (pFills[id].IsSolidFill())
                 cv.SetColor(GetProcessedColor(id));
-            cv.SetFactor(DefFactorRGB | 0xFF000000);
+            cv.SetFactor(DefFactorRGB | GFC_RGB32_ALPHA_MASK);
         }
     }
 
     AddTrianglesAndUpdateColors(pvertices, pmesh);
-    return 1;
+    return true;
 }
 
 // FUNCTION: 0x009EC340
@@ -395,14 +397,10 @@ UInt GFxEdgeAAGenerator::GenerateTexturedMeshes(GFxVertexArray *vertices, GTL::g
                 dst.SetColor(~0u);
             else if (pFills[fill].IsSolidFill())
             {
-                GColor color = pFills[fill].GetColor();
-                UInt32 original = color.Raw;
-                color.SetBlue((UByte)(original >> 16));
-                color.SetRed((UByte)original);
-                dst.SetColor(color.Raw);
+                dst.SetColor(GetProcessedColor(fill));
                 hasColor = true;
             }
-            dst.SetFactor(0xff000000);
+            dst.SetFactor(GFC_RGB32_ALPHA_MASK);
         }
     }
     UpdateEdgeAATriangleColors(vertices);
@@ -485,20 +483,20 @@ UInt GFxEdgeAAGenerator::GenerateTexturedMeshes(GFxVertexArray *vertices, GTL::g
         if (textured)
         {
             UInt index1 = tri.v1, index2 = tri.v2, index3 = tri.v3;
-            UInt32 factor1 = collector[index1].GetFactor() & 0xff000000;
-            UInt32 factor2 = collector[index2].GetFactor() & 0xff000000;
-            UInt32 factor3 = collector[index3].GetFactor() & 0xff000000;
+            UInt32 factor1 = collector[index1].GetFactor() & GFC_RGB32_ALPHA_MASK;
+            UInt32 factor2 = collector[index2].GetFactor() & GFC_RGB32_ALPHA_MASK;
+            UInt32 factor3 = collector[index3].GetFactor() & GFC_RGB32_ALPHA_MASK;
             if (texture3)
             {
-                factor3 |= 0xffffff;
+                factor3 |= GFC_RGB32_RGB_MASK;
                 if (corner2.id == corner3.id || corner2.id == -1)
                 {
-                    factor2 |= 0xffffff;
+                    factor2 |= GFC_RGB32_RGB_MASK;
                     if (corner1.id == corner2.id || corner1.id == -1)
-                        factor1 |= 0xffffff;
+                        factor1 |= GFC_RGB32_RGB_MASK;
                 }
                 else if (corner1.id == corner3.id || corner1.id == -1)
-                    factor1 |= 0xffffff;
+                    factor1 |= GFC_RGB32_RGB_MASK;
             }
             index1 = collector.AssignFactor(index1, factor1);
             index2 = collector.AssignFactor(index2, factor2);
