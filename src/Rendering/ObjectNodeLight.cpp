@@ -346,7 +346,7 @@ void GraphicsStructures::ObjectNodePointLight::RefreshBrightness()
     c[1] = 0.0f;
     c[2] = 0.0f;
     Color(c);
-    brightness = (fabs(c[2]) + AbsSum2(c[0], c[1])) / 3.0;
+    brightness = (fabs(c[2]) + (fabs(c[0]) + fabs(c[1]))) / 3.0;
 }
 
 // FUNCTION: 0x0053CEC0
