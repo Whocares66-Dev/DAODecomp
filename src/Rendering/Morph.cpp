@@ -209,7 +209,7 @@ Gff4::FlatRef *Gff4::FlatListRef::GetStructListElement(FlatRef *out, unsigned in
 // FUNCTION: 0x00569410 ECBase::ECDynArray<Math::VectorUA4f>::GetAt
 template <> Math::VectorUA4f *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
 {
-    return index < InlineSize() ? &(*this)[index] : &s_default;
+    return &(*this)[index];
 }
 
 // FUNCTION: 0x00569450
@@ -727,15 +727,15 @@ namespace GraphicsStructures
 // FUNCTION: 0x0056CEF0
 void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, const NodeTemplates &templates)
 {
-    ref->SetStringField(2, &name);
+    ref->SetStringField(Gff4::FieldId::Name, &name);
     // SetVector4Field copies 16 aligned bytes. CopyXYZ writes only x, y and z.
     Math::Vector4f position;
     position.CopyXYZ(&translation.x);
     {
         Gff4::TemplateView view;
-        ref->SetVector4Field(ref->GetTemplateView(&view)->FindFieldById(4), &position.x);
+        ref->SetVector4Field(ref->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::Position), &position.x);
         unsigned int zero = 0u;
-        ref->SetDwordField(ref->GetTemplateView(&view)->FindFieldById(0x1f4d), &zero);
+        ref->SetDwordField(ref->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MeshStreamVertexCount), &zero);
         if (vertexStream && hasVertexDeltas)
         {
             VertexElement *element = vertexDeclaration;
@@ -749,9 +749,12 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
                         vertexStream, 0, vertexCount * stride, 2);
                     if (data)
                     {
-                        unsigned int offset = ref->file->AppendArray(vertexCount * stride / 4, data);
-                        ref->SetOffsetField(ref->GetTemplateView(&view)->FindFieldById(0x1f58), offset);
-                        ref->SetDwordField(ref->GetTemplateView(&view)->FindFieldById(0x1f4d), &vertexCount);
+                        unsigned int offset = ref->file->AppendArray(vertexCount * stride / sizeof(float), data);
+                        ref->SetOffsetField(
+                            ref->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MeshStreamVertexData), offset);
+                        ref->SetDwordField(
+                            ref->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MeshStreamVertexCount),
+                            &vertexCount);
                         D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->UnlockBuffer(vertexStream);
                     }
                     break;
@@ -841,7 +844,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         }
     }
     unsigned offset = AllocateList(*ref, templates.factor, floatValues.size());
-    ref->SetOffsetField(FindFieldInView(*ref, 0x59de), offset);
+    ref->SetOffsetField(FindFieldInView(*ref, Gff4::FieldId::MorphFloatParam), offset);
     Gff4::FlatListRef list;
     GetList(*ref, list, offset);
     for (unsigned i = 0; i < floatValues.size(); ++i)
@@ -849,12 +852,12 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         Gff4::FlatRef item;
         Gff4::TemplateView view;
         list.GetElement(item, i, view);
-        StringField(item, 2, floatNames[i]);
+        StringField(item, Gff4::FieldId::Name, floatNames[i]);
         const float *factor = floatValues[i];
-        item.SetFloatField(FindFieldInView(item, 0x59df), factor);
+        item.SetFloatField(FindFieldInView(item, Gff4::FieldId::MorphFloatParamValue), factor);
     }
     offset = AllocateList(*ref, templates.position, textureValues.size());
-    ref->SetOffsetField(FindFieldInView(*ref, 0x59dc), offset);
+    ref->SetOffsetField(FindFieldInView(*ref, Gff4::FieldId::MorphTextureParam), offset);
     {
         Gff4::FlatListRef temp;
         list = *GetList(*ref, temp, offset);
@@ -864,11 +867,11 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         Gff4::FlatRef item;
         Gff4::TemplateView view;
         list.GetElement(item, i, view);
-        StringField(item, 2, textureNames[i]);
-        StringField(item, 0x59db, textureValues[i]);
+        StringField(item, Gff4::FieldId::Name, textureNames[i]);
+        StringField(item, Gff4::FieldId::MorphTextureName, textureValues[i]);
     }
     offset = AllocateList(*ref, templates.vector, vectorValues.size());
-    ref->SetOffsetField(FindFieldInView(*ref, 0x59dd), offset);
+    ref->SetOffsetField(FindFieldInView(*ref, Gff4::FieldId::MorphVector4fParam), offset);
     {
         Gff4::FlatListRef temp;
         list = *GetList(*ref, temp, offset);
@@ -878,7 +881,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         Gff4::FlatRef item;
         Gff4::TemplateView view;
         list.GetElement(item, i, view);
-        StringField(item, 2, vectorNames[i]);
+        StringField(item, Gff4::FieldId::Name, vectorNames[i]);
         Math::Point4f *buffer = new Math::Point4f[vectorValues[i]->InlineSize()];
         for (unsigned j = 0; j < vectorValues[i]->InlineSize(); ++j)
         {
@@ -889,7 +892,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
             buffer[j].w = value.w;
         }
         unsigned blob = item.file->AddBlob16(vectorValues[i]->InlineSize(), buffer);
-        item.SetOffsetField(FindFieldInView(item, 0x11), blob);
+        item.SetOffsetField(FindFieldInView(item, Gff4::FieldId::Vector4fList), blob);
         delete[] buffer;
     }
     for (unsigned i = 0; i < ownsVectorArray.size(); ++i)
@@ -963,28 +966,28 @@ namespace GraphicsStructures
 Morph::NodeTemplates Morph::AddNodeTemplates(Gff4::FlatFile *flatFile)
 {
     Gff4::Template position(0x6d727074);
-    AddField(position, 2, 0xe);
-    AddField(position, 0x59db, 0xe);
+    AddField(position, Gff4::FieldId::Name, 0xe);
+    AddField(position, Gff4::FieldId::MorphTextureName, 0xe);
     unsigned int positionIndex = flatFile->AddAlignedTemplate(&position);
 
     Gff4::Template vector(0x6d727076);
-    AddField(vector, 2, 0xe);
-    AddField(vector, 0x11, 0x8000000c);
+    AddField(vector, Gff4::FieldId::Name, 0xe);
+    AddField(vector, Gff4::FieldId::Vector4fList, 0x8000000c);
     unsigned int vectorIndex = flatFile->AddAlignedTemplate(&vector);
 
     Gff4::Template factor(0x6d727066);
-    AddField(factor, 2, 0xe);
-    AddField(factor, 0x59df, 8);
+    AddField(factor, Gff4::FieldId::Name, 0xe);
+    AddField(factor, Gff4::FieldId::MorphFloatParamValue, 8);
     unsigned int factorIndex = flatFile->AddAlignedTemplate(&factor);
 
     Gff4::Template node(0x65646f6e);
-    AddField(node, 2, 0xe);
-    AddField(node, 4, 10);
-    AddField(node, 0x1f58, 0x80000008);
-    AddField(node, 0x1f4d, 4);
-    AddField(node, 0x59dc, positionIndex | 0xc0000000);
-    AddField(node, 0x59dd, vectorIndex | 0xc0000000);
-    AddField(node, 0x59de, factorIndex | 0xc0000000);
+    AddField(node, Gff4::FieldId::Name, 0xe);
+    AddField(node, Gff4::FieldId::Position, 10);
+    AddField(node, Gff4::FieldId::MeshStreamVertexData, 0x80000008);
+    AddField(node, Gff4::FieldId::MeshStreamVertexCount, 4);
+    AddField(node, Gff4::FieldId::MorphTextureParam, positionIndex | 0xc0000000);
+    AddField(node, Gff4::FieldId::MorphVector4fParam, vectorIndex | 0xc0000000);
+    AddField(node, Gff4::FieldId::MorphFloatParam, factorIndex | 0xc0000000);
 
     NodeTemplates result;
     result.node = flatFile->AddAlignedTemplate(&node);
