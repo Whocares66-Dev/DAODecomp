@@ -60,9 +60,6 @@
 #include "gfx/GASTextFieldCtorFunction.h"
 #include "gfx/GASTransformCtorFunction.h"
 
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
-
 // The Button and Sound constructor objects both use the same empty native callback.
 // Shared ICF stub folded to 0x005BDCF0.
 // FUNCTION: 0x005BDCF0
@@ -6384,8 +6381,9 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
         log.LogAction("\n");
 }
 
-static inline void SetLocalReg(GASEnvironment *env, UInt reg, const GASValue &val)
+static inline void SetCatchRegister(GASEnvironment *env, const GASTryBlock &block, const GASValue &val)
 {
+    const UInt reg = TryData(block.pActionData).GetCatchRegister();
     *env->LocalRegisterPtr(reg) = val;
 }
 
@@ -6428,7 +6426,7 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
                 if (td.CatchInRegister())
                 {
                     pexc = &Exception;
-                    SetLocalReg(this, td.GetCatchRegister(), *pexc);
+                    SetCatchRegister(this, tb, *pexc);
                 }
                 else
                 {
@@ -6447,14 +6445,12 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
                                        execType);
                 caught = true;
                 UInt finallySize = td.GetFinallySize();
-                UInt16 trySize = tb.pActionData[1] | (tb.pActionData[2] << 8);
+                UInt16 trySize = TryData(tb.pActionData).GetTrySize();
                 UInt catchSize = td.GetCatchSize();
                 pc = finallySize + tryStart + trySize + catchSize;
                 if (td.CatchInRegister())
                 {
-                    GASValue undefinedValue;
-                    _ReadWriteBarrier();
-                    *LocalRegisterPtr(td.GetCatchRegister()) = undefinedValue;
+                    SetCatchRegister(this, tb, GASValue());
                 }
                 else
                 {
