@@ -9,15 +9,9 @@ class SearchEnvironment
     SearchEnvironment() : wide(false)
     {
     }
-// The owner emits the checked out-of-line destructor; callers inline its empty
-// body.
-#ifdef PATHFINDING_SEARCH_ENVIRONMENT_IMPLEMENTATION
-    virtual inline ~SearchEnvironment();
-#else
     virtual ~SearchEnvironment()
     {
     }
-#endif
     virtual void GetSuccessors(unsigned int node, std::vector<unsigned int> *outNodes) = 0;
     virtual float Cost(unsigned int from, unsigned int to, unsigned int goal) = 0;
     virtual bool IsDoorCell(unsigned int node) = 0;

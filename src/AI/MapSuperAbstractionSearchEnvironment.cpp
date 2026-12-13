@@ -3,7 +3,6 @@
 #include "PCH/AIPCH.h"
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
-#define PATHFINDING_SEARCH_ENVIRONMENT_IMPLEMENTATION
 #include <limits>
 #include <deque>
 #include <vector>
@@ -53,10 +52,7 @@ bool Pathfinding::Grid::CanStep(unsigned fromRow, unsigned fromColumn, unsigned 
 }
 
 // From src/AI/0x00A45620_Pathfinding_SearchEnvironment_SearchEnvironment.cpp
-// FUNCTION: 0x00A45620
-inline Pathfinding::SearchEnvironment::~SearchEnvironment()
-{
-}
+// FUNCTION: 0x00A45620 Pathfinding::SearchEnvironment::~SearchEnvironment
 
 // From
 // src/AI/0x00A45650_Pathfinding_MapSuperAbstractionSearchEnvironment_MapSuperAbstractionSearchEnviro.cpp
