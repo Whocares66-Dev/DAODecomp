@@ -5,25 +5,15 @@
 
 struct LodEntry
 {
-    unsigned id;
-    union {
-        unsigned count;
-        float dist;
-    };
-    union {
-        float weight;
-        unsigned weightBits;
-    };
-    union {
-        float cost;
-        unsigned costBits;
-    };
+    unsigned id;          // +0x00
+    unsigned count;       // +0x04
+    float weight;         // +0x08
+    float cost;           // +0x0C
     LodEntry();           // 0x00616FC0
     bool IsIdSet() const; // 0x00616FE0
 };
 
 typedef std::map<unsigned int, LodEntry> LodMap;
-typedef LodMap::_Mybase LodMapTree;
 
 class LodBand
 {

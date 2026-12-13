@@ -6,7 +6,6 @@
 #include <stddef.h>
 #include <utility>
 class CCObject;
-typedef CCObject LodOwner; // Name used by existing BandOfObject callers.
 
 class LodManager : public ILodRecycler
 {
@@ -44,12 +43,10 @@ class LodManager : public ILodRecycler
     float bandPassTimer;                        // +0x24
     bool enabled;                               // +0x28
     bool skipDistanceScale;                     // +0x29
-    char pad_002A[2];                           // +0x2A
     ECBase::ECDynArray<DistanceEntry> lists[3]; // +0x2C..+0x5C
     LodBand bands[4];                           // +0x5C..+0x14C
     ECBase::ECDynArray<unsigned int> tail;      // +0x14C..+0x15C
     char updatePending;                         // +0x15C
-    char pad_015D[3];                           // +0x15D nothing proves a field here
     int field160;                               // +0x160 (the constructor 0x00618CC0 stores a dword here;
                                                 // extent 0x164)
 };

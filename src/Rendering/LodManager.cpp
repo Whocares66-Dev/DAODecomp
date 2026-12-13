@@ -362,9 +362,8 @@ LodBand::LodBand()
 // FUNCTION: 0x00618950
 void LodBand::Add(const LodEntry *entry)
 {
-    const LodEntry *e = entry;
-    entries.entries.insert(LodMap::value_type(e->id, *e));
-    acquiredCost = e->cost + acquiredCost;
+    entries.entries.insert(LodMap::value_type(entry->id, *entry));
+    acquiredCost = entry->cost + acquiredCost;
     EvictOverBudget();
 }
 
