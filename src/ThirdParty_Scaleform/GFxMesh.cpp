@@ -74,7 +74,7 @@ void GFxMesh::Display(const GFxDisplayContext &dc, const GFxFillStyle *pfills, U
                 for (UInt i = 0; i < StyleCount; i++)
                 {
                     const GRenderer::Matrix *m = imgAdjustMatrices ? &imgAdjustMatrices[Styles[i]] : 0;
-                    if (Styles[i] != GFC_MAX_UINT &&
+                    if (Styles[i] != GFxPathConsts::Style_None &&
                         pfills[Styles[i]].GetFillTexture(&textures[i], dc, scaleMultiplier, m))
                         ptextures[i] = &textures[i];
                 }
@@ -165,9 +165,9 @@ void GFxMesh::Clear()
     TriangleIndices.clear();
     StyleCount = 0;
     FillType = GRenderer::GFill_Color;
-    Styles[0] = ~0u;
-    Styles[1] = ~0u;
-    Styles[2] = ~0u;
+    Styles[0] = GFxPathConsts::Style_None;
+    Styles[1] = GFxPathConsts::Style_None;
+    Styles[2] = GFxPathConsts::Style_None;
 }
 
 // FUNCTION: 0x009D1B50
@@ -192,9 +192,9 @@ void GFxCachedStroke::AddShapePathVertices(const GCompoundShape &shape, UInt pat
 GFxMesh::GFxMesh()
 {
     StyleCount = 0;
-    Styles[0] = (UInt)GFxPathConsts::Style_None;
-    Styles[1] = (UInt)GFxPathConsts::Style_None;
-    Styles[2] = (UInt)GFxPathConsts::Style_None;
+    Styles[0] = GFxPathConsts::Style_None;
+    Styles[1] = GFxPathConsts::Style_None;
+    Styles[2] = GFxPathConsts::Style_None;
     FillType = GRenderer::GFill_Color;
 }
 
@@ -407,7 +407,7 @@ void GFxCachedStroke::Display(GFxDisplayContext &context, const GFxLineStyle &st
                     Vertices.SetFormat(GRenderer::Vertex_XY16iC32);
                     outsideColor = fillColor & 0x00ffffff;
                 }
-                pCachedMesh->SetEdgeAAStyles(1, 0, ~0u, ~0u);
+                pCachedMesh->SetEdgeAAStyles(1, 0, GFxPathConsts::Style_None, GFxPathConsts::Style_None);
                 pCachedMesh->SetGouraudFillType(style.HasComplexFill() ? GRenderer::GFill_1Texture
                                                                        : GRenderer::GFill_Color);
                 if (stroker.GetNumVertices() <= 0xfffe)
@@ -540,7 +540,7 @@ void GFxCachedStroke::Display(GFxDisplayContext &context, const GFxLineStyle &st
                             EdgeAA = true;
                         if (generated && style.HasComplexFill())
                         {
-                            pCachedMesh->SetEdgeAAStyles(1, 0, ~0u, ~0u);
+                            pCachedMesh->SetEdgeAAStyles(1, 0, GFxPathConsts::Style_None, GFxPathConsts::Style_None);
                             pCachedMesh->SetGouraudFillType(GRenderer::GFill_1Texture);
                         }
                     }
@@ -640,7 +640,7 @@ void GFxMeshSet::Display(GFxDisplayParams &params, bool scale9Grid)
     UInt j;
     for (; i < Shapes.size(); ++i)
     {
-        if (Shapes[i].Texture9GridIdx != ~0u)
+        if (Shapes[i].Texture9GridIdx != GFC_MAX_UINT)
         {
             GFxTexture9Grid &t9g = (*pTexture9Grids)[Shapes[i].Texture9GridIdx];
             t9g.Display(params.Context, params.pFillStyles[t9g.FillStyleIdx], mat);
@@ -694,7 +694,6 @@ void GFxMeshSet::SetImgAdjustMatrices(const GTL::garray<GFxScale9GridInfo::ImgAd
         (*pImgAdjustMatrices)[i] = adjustments[i].Matrix;
 }
 
-// A 9-grid texture gets a sub-shape of its own that refers only to the texture.
 // FUNCTION: 0x009D37A0
 GFxCachedStroke::~GFxCachedStroke()
 {
@@ -704,6 +703,7 @@ GFxCachedStroke::~GFxCachedStroke()
         delete pCachedMesh;
 }
 
+// A 9-grid texture gets a sub-shape of its own that refers only to the texture.
 // FUNCTION: 0x009D3840
 void GFxMeshSet::AddTexture9Grid(const GFxTexture9Grid &t9g)
 {
@@ -714,7 +714,7 @@ void GFxMeshSet::AddTexture9Grid(const GFxTexture9Grid &t9g)
     shape.StrokeCount = 0;
     shape.VertexStartIndex = 0;
     shape.VertexCount = 0;
-    shape.Texture9GridIdx = (UInt)pTexture9Grids->size();
+    shape.Texture9GridIdx = pTexture9Grids->size();
     pTexture9Grids->push_back(t9g);
     Shapes.push_back(shape);
     EdgeAA = !EdgeAADisabled;
@@ -732,7 +732,7 @@ void GFxMeshSet::AddTessellatedShape(const GCompoundShape &shape, const GFxFillS
     GTessellator tess;
     MeshSubShape subShape;
 
-    subShape.Texture9GridIdx = ~0U;
+    subShape.Texture9GridIdx = GFC_MAX_UINT;
 
     tess.SetFillRule(shape.IsNonZeroFill() ? GTessellator::FillNonZero : GTessellator::FillEvenOdd);
 
@@ -751,26 +751,26 @@ void GFxMeshSet::AddTessellatedShape(const GCompoundShape &shape, const GFxFillS
     tess.SortMonotonesByStyle();
 
 #ifndef GFC_NO_FXPLAYER_EDGEAA
-    bool useEdgeAA = 0;
+    bool useEdgeAA = false;
     bool hasVF_CF32 = rconfig.HasVertexFormat(GRenderer::Vertex_XY16iCF32);
 
     if (rconfig.IsUsingEdgeAA() && !EdgeAADisabled)
     {
-        useEdgeAA = 1;
+        useEdgeAA = true;
         if (AllowCxformAddAlpha && rconfig.HasCxformAddAlpha() && !hasVF_CF32)
-            useEdgeAA = 0;
+            useEdgeAA = false;
         else if (!rconfig.IsEdgeAATextured())
             for (i = 0; i < fillsNum; i++)
                 if (pfills[i].GetType() != GFxFill_Solid)
                 {
-                    useEdgeAA = 0;
+                    useEdgeAA = false;
                     break;
                 }
     }
 
     if (useEdgeAA)
     {
-        useEdgeAA = 0;
+        useEdgeAA = false;
 
         GFxEdgeAAGenerator aaGen(tess, pfills, fillsNum);
         GFxVertexArray newVertices;
@@ -839,7 +839,7 @@ void GFxMeshSet::AddTessellatedShape(const GCompoundShape &shape, const GFxFillS
                 if (Vertices.GetFormat() == GRenderer::Vertex_None)
                     Vertices.SetFormat(newVertices.GetFormat());
                 Vertices.AppendVertices(newVertices);
-                useEdgeAA = 1;
+                useEdgeAA = true;
             }
         }
         else
@@ -878,11 +878,11 @@ void GFxMeshSet::AddTessellatedShape(const GCompoundShape &shape, const GFxFillS
         for (i = 0; i < tess.GetNumMonotones(); i++)
         {
             const GTessellator::MonotoneType &m = tess.GetMonotone(i);
-            int style = (int)m.style - 1;
+            const UInt style = m.style - 1;
 
             tess.TriangulateMonotone(i);
 
-            if ((i == 0) || ((int)Meshes.back().GetStyle() != style))
+            if (i == 0 || Meshes.back().GetStyle() != style)
             {
                 Meshes.resize(Meshes.size() + 1);
                 subShape.MeshCount++;
@@ -898,7 +898,7 @@ void GFxMeshSet::AddTessellatedShape(const GCompoundShape &shape, const GFxFillS
     GTL::garray<bool> pathsMatched;
     pathsMatched.resize(shape.GetNumPaths());
     for (i = 0; i < shape.GetNumPaths(); i++)
-        pathsMatched[i] = 0;
+        pathsMatched[i] = false;
 
     for (i = 0; i < shape.GetNumPaths(); i++)
     {
@@ -918,7 +918,7 @@ void GFxMeshSet::AddTessellatedShape(const GCompoundShape &shape, const GFxFillS
                 const GCompoundShape::SPath &p2 = shape.GetPath(j);
                 if (p2.GetLineStyle() == p.GetLineStyle())
                 {
-                    pathsMatched[j] = 1;
+                    pathsMatched[j] = true;
 
                     if (p2.GetLineStyle() >= 0 && p2.GetNumVertices() > 1)
                     {
