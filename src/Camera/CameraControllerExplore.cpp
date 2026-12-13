@@ -160,17 +160,17 @@ void Camera::VectorEase::Start(const Math::Vector4f &from, const Math::Vector4f 
 {
     this->from = from;
     this->to = to;
-    this->length = seconds;
-    this->elapsed = 0.0f;
+    length = seconds;
+    elapsed = 0.0f;
     if (seconds > 0.0f)
     {
-        this->current = from;
-        this->active = 1;
+        current = from;
+        active = 1;
     }
     else
     {
-        this->current = to;
-        this->active = 0;
+        current = to;
+        active = 0;
     }
 }
 
@@ -527,24 +527,21 @@ void CameraControllerExplore::UpdateUsageStats(float dt)
 // FUNCTION: 0x0076F7F0
 void Camera::VectorEase::Update(float dt)
 {
-    if (this->length > 0.0f && this->elapsed < this->length)
+    if (length > 0.0f && elapsed < length)
     {
-        float t = this->elapsed + dt;
-        this->elapsed = t;
-        if (this->length < this->elapsed)
+        elapsed += dt;
+        if (length < elapsed)
         {
-            this->elapsed = this->length;
+            elapsed = length;
         }
-        float f = this->elapsed / this->length;
-        this->fraction = f;
-        if (this->fraction >= 1.0f)
+        fraction = elapsed / length;
+        if (fraction >= 1.0f)
         {
-            this->fraction = 1.0f;
-            this->active = 0;
+            fraction = 1.0f;
+            active = 0;
         }
         Math::Vector4f buf;
-        Math::Vector4f *r = this->curve.EaseVector(&buf, &this->from.v, &this->to, this->fraction);
-        this->current.v = r->v;
+        current = *curve.EaseVector(&buf, &from.v, &to, fraction);
     }
 }
 
@@ -600,7 +597,7 @@ void CameraControllerExplore::OnZoomChanged(float zoom)
 // FUNCTION: 0x0076FB60
 void CameraControllerExplore::StepFocusEase(float dt, CCObject *target)
 {
-    focusEase.to.v = target->position.v;
+    focusEase.to = target->position;
     focusEase.Update(dt);
     heightRamp.to = targetHeight;
     heightRamp.Advance(dt);

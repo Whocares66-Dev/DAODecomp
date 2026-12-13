@@ -23,26 +23,13 @@ class VectorEase
     unsigned char active;
     Math::SineEase curve;
 
-    __forceinline VectorEase()
+    VectorEase() : from(0, 0, 0), to(0, 0, 0), current(0, 0, 0), unk40(0, 0, 0)
     {
-        from.x = 0.0f;
-        from.y = 0.0f;
-        from.z = 0.0f;
-        to.x = 0;
-        to.y = 0;
-        to.z = 0;
-        current.x = 0.0f;
-        current.y = 0.0f;
-        current.z = 0.0f;
-        unk40.x = 0;
-        unk40.y = 0;
-        unk40.z = 0;
-        static_cast<volatile float &>(fraction) = 0;
-        static_cast<volatile unsigned char &>(active) = 0;
-        static_cast<volatile float &>(elapsed) = 0;
-        length = 0;
-        Math::Vector4f zero(0, 0, 0);
-        unk40.v = zero.v;
+        fraction = 0.0f;
+        elapsed = 0.0f;
+        length = 0.0f;
+        active = 0;
+        unk40.v = Math::Vector4f(0, 0, 0).v;
     }
     void Start(const Math::Vector4f &from, const Math::Vector4f &to, float seconds); // 0x0076EE00
     void Update(float dt);
