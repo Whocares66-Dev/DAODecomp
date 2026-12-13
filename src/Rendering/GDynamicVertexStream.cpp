@@ -16,6 +16,25 @@
 // Instantiated by BinkVideo.cpp (0x004D7340).
 extern template void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
 
+namespace
+{
+// Layout 1 in Initialize binds two FLOAT2 elements and one UBYTE4N color.
+struct BitmapVertex
+{
+    float x, y, u, v;
+    GColor color;
+};
+
+enum DrawMode
+{
+    NoDraw = 0,
+    DrawIndexed = 1,
+    StreamIndices = 2,
+    ExpandIndices = 3
+};
+
+} // namespace
+
 inline int Limit(int count, int limit)
 {
     return count < limit ? count : limit;
@@ -55,7 +74,7 @@ void Renderer::GDynamicVertexStream::ResetSizes()
 {
     vertexBufferSize = 0;
     indexBufferSize = 0;
-    drawMode = 0;
+    drawMode = NoDraw;
     trianglesPerBatch = 0;
 }
 
@@ -198,26 +217,38 @@ template <class Vertex> static inline void CopyVertexXY(Vertex &to, const Vertex
     memcpy(&to, &from, sizeof(GRenderer::VertexXY16i));
 }
 
+template <class Vertex> static inline const Vertex &IndexedVertex(const void *base, unsigned short index)
+{
+    return static_cast<const Vertex *>(base)[index];
+}
+
+// The packed formats read the index again after each four-byte write.
+template <class Vertex>
+static inline UInt32 CopyXYAndReadColor(Vertex &out, const void *base, const unsigned short &index)
+{
+    CopyVertexXY(out, IndexedVertex<Vertex>(base, index));
+    return IndexedVertex<Vertex>(base, index).Color;
+}
+
 // FUNCTION: 0x00A26810
 void Renderer::GDynamicVertexStream::CopyIndexedTriangles(void *dest, int baseVertex, int stride, int firstIndex,
                                                           int triangleCount)
 {
     const unsigned short *idx = sourceIndices + firstIndex;
     char *bytes = static_cast<char *>(dest);
-    const void *base = static_cast<const char *>(sourceVertices) + baseVertex * stride;
+    const char *base = static_cast<const char *>(sourceVertices) + baseVertex * stride;
     switch (stride)
     {
     case sizeof(GRenderer::VertexXY16i): {
         typedef GRenderer::VertexXY16i Vertex;
-        const Vertex *src = static_cast<const Vertex *>(base);
         Vertex *out = static_cast<Vertex *>(dest);
         if (triangleCount > 0)
         {
             do
             {
-                out[0] = src[idx[0]];
-                out[1] = src[idx[1]];
-                out[2] = src[idx[2]];
+                out[0] = IndexedVertex<Vertex>(base, idx[0]);
+                out[1] = IndexedVertex<Vertex>(base, idx[1]);
+                out[2] = IndexedVertex<Vertex>(base, idx[2]);
                 idx += 3;
                 out += 3;
                 --triangleCount;
@@ -227,20 +258,16 @@ void Renderer::GDynamicVertexStream::CopyIndexedTriangles(void *dest, int baseVe
     }
     case sizeof(GRenderer::VertexXY16iC32): {
         typedef GRenderer::VertexXY16iC32 Vertex;
-        const Vertex *src = static_cast<const Vertex *>(base);
         Vertex *out = static_cast<Vertex *>(dest);
         if (triangleCount > 0)
         {
             do
             {
-                CopyVertexXY(out[0], src[*idx]);
-                out[0].Color = src[*idx].Color;
+                out[0].Color = CopyXYAndReadColor(out[0], base, *idx);
                 ++idx;
-                CopyVertexXY(out[1], src[*idx]);
-                out[1].Color = src[*idx].Color;
+                out[1].Color = CopyXYAndReadColor(out[1], base, *idx);
                 ++idx;
-                CopyVertexXY(out[2], src[*idx]);
-                out[2].Color = src[*idx].Color;
+                out[2].Color = CopyXYAndReadColor(out[2], base, *idx);
                 ++idx;
                 out += 3;
                 --triangleCount;
@@ -250,23 +277,19 @@ void Renderer::GDynamicVertexStream::CopyIndexedTriangles(void *dest, int baseVe
     }
     case sizeof(GRenderer::VertexXY16iCF32): {
         typedef GRenderer::VertexXY16iCF32 Vertex;
-        const Vertex *src = static_cast<const Vertex *>(base);
         Vertex *out = static_cast<Vertex *>(dest);
         if (triangleCount > 0)
         {
             do
             {
-                CopyVertexXY(out[0], src[*idx]);
-                out[0].Color = src[*idx].Color;
-                out[0].Factors = src[*idx].Factors;
+                out[0].Color = CopyXYAndReadColor(out[0], base, *idx);
+                out[0].Factors = IndexedVertex<Vertex>(base, *idx).Factors;
                 ++idx;
-                CopyVertexXY(out[1], src[*idx]);
-                out[1].Color = src[*idx].Color;
-                out[1].Factors = src[*idx].Factors;
+                out[1].Color = CopyXYAndReadColor(out[1], base, *idx);
+                out[1].Factors = IndexedVertex<Vertex>(base, *idx).Factors;
                 ++idx;
-                CopyVertexXY(out[2], src[*idx]);
-                out[2].Color = src[*idx].Color;
-                out[2].Factors = src[*idx].Factors;
+                out[2].Color = CopyXYAndReadColor(out[2], base, *idx);
+                out[2].Factors = IndexedVertex<Vertex>(base, *idx).Factors;
                 ++idx;
                 out += 3;
                 --triangleCount;
@@ -278,15 +301,14 @@ void Renderer::GDynamicVertexStream::CopyIndexedTriangles(void *dest, int baseVe
     default:
         if (triangleCount > 0)
         {
-            const char *src = static_cast<const char *>(base);
             int count = triangleCount;
             do
             {
-                memcpy(bytes, src + *idx * stride, stride);
+                memcpy(bytes, base + *idx * stride, stride);
                 ++idx;
-                memcpy(bytes, src + *idx * stride, stride);
+                memcpy(bytes, base + *idx * stride, stride);
                 ++idx;
-                memcpy(bytes, src + *idx * stride, stride);
+                memcpy(bytes, base + *idx * stride, stride);
                 ++idx;
                 bytes += stride * 3;
                 --count;
@@ -323,20 +345,20 @@ bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *params)
     {
         return true;
     }
-    unsigned count = vertexCount;
-    if (count < 0x20)
+    const unsigned totalVertices = vertexCount;
+    if (totalVertices < 0x20)
     {
-        drawMode = 3;
-        trianglesPerBatch = static_cast<unsigned>(vertexBufferSize) / (vertexStride * 3);
+        drawMode = ExpandIndices;
+        trianglesPerBatch = vertexBufferSize / (vertexStride * 3u);
         return true;
     }
     if (verticesUploaded == 0)
     {
         int stride = vertexStride;
         unsigned capacity = vertexBufferSize;
-        if ((stride * count) > capacity)
+        if ((stride * totalVertices) > capacity)
         {
-            drawMode = 3;
+            drawMode = ExpandIndices;
             trianglesPerBatch = capacity / (stride * 3);
             return true;
         }
@@ -350,7 +372,7 @@ bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *params)
         }
         else
         {
-            drawMode = 0;
+            drawMode = NoDraw;
             return false;
         }
     }
@@ -359,35 +381,31 @@ bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *params)
         if (indexCount * sizeof(*sourceIndices) > indexBufferSize)
         {
             trianglesPerBatch = indexBufferSize / (3 * sizeof(*sourceIndices));
-            drawMode = 2;
+            drawMode = StreamIndices;
             return true;
         }
         void *p = LockIndices(indexCount);
         if (p == 0)
         {
-            goto fail;
+            drawMode = NoDraw;
+            return false;
         }
         memcpy(p, sourceIndices, indexCount * sizeof(*sourceIndices));
         UnlockIndices();
         indicesUploaded = 1;
     }
-    drawMode = 1;
+    drawMode = DrawIndexed;
     return true;
-fail:
-    drawMode = 0;
-    return false;
 }
 
 // FUNCTION: 0x00A26BE0
 void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
 {
     Graphics::Batch *batch = 0;
-    int done;
-    int n;
     if (g_scaleformVertexCacheEnabled == 0 || cachedVertexData == 0 || cachedIndexStream == 0)
     {
         int mode = drawMode;
-        if (mode == 1)
+        if (mode == DrawIndexed)
         {
             batch = indexedBatches[layoutIndex];
             batch->SetFirstVertex(drawBaseVertex);
@@ -396,17 +414,17 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
             batch->SetStartIndex((indexLockOffset / sizeof(*sourceIndices)) + drawStartIndex);
             batch->SetElementCount(drawTriangleCount * 3);
         }
-        else if (mode == 3)
+        else if (mode == ExpandIndices)
         {
             batch = primitiveBatches[layoutIndex];
-            done = 0;
+            int done = 0;
             int total = drawTriangleCount;
             if (0 < total)
             {
                 do
                 {
                     int limit = trianglesPerBatch;
-                    n = Limit(total - done, limit);
+                    int n = Limit(total - done, limit);
                     void *p = LockVertices(n * 3, vertexStride);
                     if (p == 0)
                     {
@@ -421,16 +439,16 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
                 } while (done < total);
             }
         }
-        else if (mode == 2)
+        else if (mode == StreamIndices)
         {
             batch = indexedBatches[layoutIndex];
             int total = drawTriangleCount;
-            done = 0;
+            int done = 0;
             if (0 < total)
             {
                 do
                 {
-                    n = Limit(total - done, trianglesPerBatch);
+                    int n = Limit(total - done, trianglesPerBatch);
                     void *p = LockIndices(n * 3);
                     if (p == 0)
                     {
@@ -476,26 +494,18 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
 // FUNCTION: 0x00A26EC0
 void Renderer::GDynamicVertexStream::DrawBitmaps(const GRenderer::BitmapDesc *bitmaps, int start, int count)
 {
-    // Layout 1 in Initialize binds two FLOAT2 elements and one UBYTE4N color.
-    struct BitmapVertex
-    {
-        float x, y, u, v;
-        GColor color;
-    };
-    int batchSize = 0;
-    int written = 0;
     int bitmapIndex = 0;
     if (0 < count)
     {
         do
         {
-            batchSize = Limit((count - bitmapIndex) * 6, 0x480);
+            const int batchSize = Limit((count - bitmapIndex) * 6, 0x480);
             void *verts = LockVertices(batchSize, sizeof(BitmapVertex));
             if (verts == 0)
             {
                 return;
             }
-            written = 0;
+            int written = 0;
             if (0 < batchSize)
             {
                 for (int cursor = start + bitmapIndex; written < batchSize; ++cursor, written += 6)
@@ -618,8 +628,8 @@ bool Renderer::GDynamicVertexStream::Initialize()
     elems[0].usage = D3DDECLUSAGE_POSITION;
     elems[0].usageIndex = 0;
     elems[1].stream = -1;
-    streams[0].stride = 4;
-    layoutStrides[0] = 4;
+    streams[0].stride = sizeof(GRenderer::VertexXY16i);
+    layoutStrides[0] = sizeof(GRenderer::VertexXY16i);
     ECBase::ECDynArray<VertexStreamEntry> empty(0);
     cachedIndexedBatches[0] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
     indexedBatches[0] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
@@ -642,8 +652,8 @@ bool Renderer::GDynamicVertexStream::Initialize()
     elems[2].usage = D3DDECLUSAGE_COLOR;
     elems[2].usageIndex = 0;
     elems[3].stream = -1;
-    streams[0].stride = 20;
-    layoutStrides[1] = 20;
+    streams[0].stride = sizeof(BitmapVertex);
+    layoutStrides[1] = sizeof(BitmapVertex);
     primitiveBatches[1] = driver->CreateBatchWithPrimitive(&streams, 1, 0, 0, 0, elems, 1);
     cachedIndexedBatches[1] = 0;
     indexedBatches[1] = 0;
@@ -659,8 +669,8 @@ bool Renderer::GDynamicVertexStream::Initialize()
     elems[1].usage = D3DDECLUSAGE_COLOR;
     elems[1].usageIndex = 0;
     elems[2].stream = -1;
-    streams[0].stride = 8;
-    layoutStrides[2] = 8;
+    streams[0].stride = sizeof(GRenderer::VertexXY16iC32);
+    layoutStrides[2] = sizeof(GRenderer::VertexXY16iC32);
     cachedIndexedBatches[2] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
     indexedBatches[2] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
     primitiveBatches[2] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, elems, 1);
@@ -681,8 +691,8 @@ bool Renderer::GDynamicVertexStream::Initialize()
     elems[2].usage = D3DDECLUSAGE_TEXCOORD;
     elems[2].usageIndex = 0;
     elems[3].stream = -1;
-    streams[0].stride = 12;
-    layoutStrides[3] = 12;
+    streams[0].stride = sizeof(GRenderer::VertexXY16iCF32);
+    layoutStrides[3] = sizeof(GRenderer::VertexXY16iCF32);
     cachedIndexedBatches[3] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
     indexedBatches[3] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
     primitiveBatches[3] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, elems, 1);
@@ -694,7 +704,7 @@ bool Renderer::GDynamicVertexStream::Initialize()
     vertexLockOffset = 0;
     indexLockOffset = 0;
     vertexLockStride = 0;
-    drawMode = 0;
+    drawMode = NoDraw;
     trianglesPerBatch = 0;
 
     return true;
