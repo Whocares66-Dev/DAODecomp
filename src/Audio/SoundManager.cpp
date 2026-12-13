@@ -1908,86 +1908,10 @@ static inline SoundSettings GetSoundSettings(SoundManager *manager)
     return manager->settings;
 }
 
-static __forceinline const wchar_t *VoiceWStr(const ECBase::ECString &s)
-{
-    return s.c_str();
-}
-
-static __forceinline const char *VoiceCStr(const ECBase::PoolCharString &s)
-{
-    return s.c_str();
-}
-
-#pragma inline_depth(0)
-static __forceinline void ResolveVoiceFallback(SoundEventInstance *self, const ECBase::ECString *name, bool nonblocking,
-                                               bool &resolved)
-{
-    ECBase::ECString prefix;
-    ECBase::ECString suffix;
-    int pos = name->find_last_of(L"/");
-    if (pos >= 0)
-    {
-        prefix = name->Left(pos + 1).ToLowerAscii();
-        suffix = name->CheckedSubstring(pos + 1, ECBase::ECString::npos);
-    }
-    if (prefix.Find(L"/vo/", 0) > 0)
-    {
-        ECBase::ECString path;
-        for (int i = 0; i < 4; i++)
-        {
-            const wchar_t *p = VoiceWStr(prefix);
-            ECBase::ECString::Format(&path, L"%s%s", p, g_voiceCategoryNames[i]);
-            if (self->content->LoadEvent(&path, nonblocking, true))
-            {
-                const char *lines;
-                int index = -1;
-                if (self->GetProperty(&g_allLinesListName, &lines))
-                {
-                    ECBase::PoolCharString lineName = suffix.ToNarrow();
-                    const char *target = VoiceCStr(lineName);
-                    char token[16];
-                    const int maxTokenLength = sizeof(token) - 1;
-                    const char *cursor = lines;
-                    int n = 0;
-                    char c;
-                    // The property is a semicolon-separated list of voice line names.
-                    do
-                    {
-                        c = *cursor;
-                        if (c == 0 || c == ';')
-                        {
-                            token[n] = 0;
-                            ++index;
-                            if (strcmp(token, target) == 0)
-                            {
-                                SoundManager::Get()->StopByPath(name);
-                                self->content->SetSoundDefIndex(index, suffix);
-                                resolved = true;
-                                goto voiceDone;
-                            }
-                            n = 0;
-                        }
-                        else
-                        {
-                            token[n++] = c;
-                            if (n > maxTokenLength)
-                                n = maxTokenLength;
-                        }
-                        ++cursor;
-                    } while (c);
-                }
-            }
-        }
-    voiceDone:;
-    }
-}
-#pragma inline_depth()
-
 // FUNCTION: 0x005BA530
 bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject, bool precache, bool nonblocking)
 {
-    const ECBase::ECString *name = &path;
-    if (name->empty())
+    if (path.empty())
         return false;
     timeSinceStart = -1.0f;
     timeAudible = -1.0f;
@@ -1997,10 +1921,10 @@ bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject,
         if (loadProject)
         {
             ECBase::ECString project;
-            int pos = name->find_first_of(L"/");
+            int pos = path.find_first_of(L"/");
             if (pos >= 0)
             {
-                project = name->Left(pos);
+                project = path.Left(pos);
             }
             holdsProject = SoundManager::Get()->LoadProject(&project, precache);
             projectName = project;
@@ -2008,12 +1932,70 @@ bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject,
         {
             SoundSettings settings = GetSoundSettings(SoundManager::Get());
             const int limit = settings.listener.maxAmbientVoices;
-            if (limit >= 0 && content->IsAmbientVO(name) && SoundManager::Get()->ambientVoicesPlaying >= limit)
+            if (limit >= 0 && content->IsAmbientVO(&path) && SoundManager::Get()->ambientVoicesPlaying >= limit)
                 return false;
         }
-        resolved = content->LoadEvent(name, nonblocking, false);
+        resolved = content->LoadEvent(&path, nonblocking, false);
         if (!resolved)
-            ResolveVoiceFallback(this, name, nonblocking, resolved);
+        {
+            ECBase::ECString prefix;
+            ECBase::ECString suffix;
+            const int slash = path.find_last_of(L"/");
+            if (slash >= 0)
+            {
+                const unsigned int next = slash + 1;
+                prefix = path.Left(next).ToLowerAscii();
+                suffix = path.CheckedSubstring(next, ECBase::ECString::npos);
+            }
+            if (prefix.Find(L"/vo/", 0) > 0)
+            {
+                ECBase::ECString voicePath;
+                for (int i = 0; i < 4; ++i)
+                {
+                    ECBase::ECString::Format(&voicePath, L"%s%s", prefix.c_str(), g_voiceCategoryNames[i]);
+                    if (!content->LoadEvent(&voicePath, nonblocking, true))
+                        continue;
+                    const char *lines;
+                    int index = -1;
+                    if (!GetProperty(&g_allLinesListName, &lines))
+                        continue;
+                    ECBase::PoolCharString lineName = suffix.ToNarrow();
+                    const char *target = lineName.c_str();
+                    char token[16];
+                    const int maxTokenLength = sizeof(token) - 1;
+                    const char *cursor = lines;
+                    int length = 0;
+                    char c;
+                    // The property is a semicolon-separated list of voice line names.
+                    do
+                    {
+                        c = *cursor;
+                        if (c == 0 || c == ';')
+                        {
+                            token[length] = 0;
+                            ++index;
+                            if (strcmp(token, target) == 0)
+                            {
+                                SoundManager::Get()->StopByPath(&path);
+                                content->SetSoundDefIndex(index, suffix);
+                                resolved = true;
+                                break;
+                            }
+                            length = 0;
+                        }
+                        else
+                        {
+                            token[length++] = c;
+                            if (length > maxTokenLength)
+                                length = maxTokenLength;
+                        }
+                        ++cursor;
+                    } while (c);
+                    if (resolved)
+                        break;
+                }
+            }
+        }
         if (resolved)
         {
             static ECBase::ECString s_useMaxPlaybacksFix(L"UseMaxPlaybacksFix");
@@ -2036,7 +2018,7 @@ bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject,
             if (useMaxPlaybacksFix)
             {
                 typedef WStringMap<InstanceVec *> GroupMap;
-                GroupMap::FindResult found = SoundManager::Get()->maxPlaybackGroups.Find(*name);
+                GroupMap::FindResult found = SoundManager::Get()->maxPlaybackGroups.Find(path);
                 if (found.found)
                 {
                     InstanceVec *list = SoundManager::Get()->maxPlaybackGroups.GetFoundValue(found);
@@ -2045,7 +2027,7 @@ bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject,
                 else
                 {
                     InstanceVec *list = new InstanceVec(0);
-                    SoundManager::Get()->maxPlaybackGroups.Insert(*name, list);
+                    SoundManager::Get()->maxPlaybackGroups.Insert(path, list);
                     list->push_back(this);
                 }
                 if (hasProperties)
