@@ -3384,6 +3384,11 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, CRes
     return 0;
 }
 
+template <class T> static inline int StructuresEqual(void *left, const void *right)
+{
+    return static_cast<T *>(left)->Equals(static_cast<const T *>(right));
+}
+
 static inline bool SameEffectId(const void *a, const void *b)
 {
     return EffectStructure(a)->id == EffectStructure(b)->id;
@@ -3398,11 +3403,11 @@ int CVirtualMachineCommands::CompareGameDefinedStructure(int type, void *a, void
     {
         if (type == StructureKind::Event)
         {
-            return static_cast<CScriptEvent *>(a)->Equals(static_cast<const CScriptEvent *>(b));
+            return StructuresEqual<CScriptEvent>(a, b);
         }
         if (type == StructureKind::Location)
         {
-            return (unsigned char)static_cast<CScriptLocation *>(a)->Equals(static_cast<const CScriptLocation *>(b));
+            return (unsigned char)StructuresEqual<CScriptLocation>(a, b);
         }
         if (type == StructureKind::Command)
         {
@@ -15444,17 +15449,11 @@ void CVirtualMachineCommands::DestroyGameDefinedStructure(int type, void *obj)
 {
     if (type == StructureKind::Event)
     {
-        if (obj != 0)
-        {
-            delete static_cast<CScriptEvent *>(obj);
-            return;
-        }
-        return;
+        delete static_cast<CScriptEvent *>(obj);
     }
     else if (type == StructureKind::Location)
     {
         delete static_cast<CScriptLocation *>(obj);
-        return;
     }
     else if (type == StructureKind::Command)
     {
@@ -15463,18 +15462,11 @@ void CVirtualMachineCommands::DestroyGameDefinedStructure(int type, void *obj)
         {
             Command *local = static_cast<Command *>(obj);
             h->pool.Release(&local);
-            return;
         }
-        return;
     }
     else if (type == StructureKind::Effect || type == StructureKind::ItemProperty)
     {
-        if (obj != 0)
-        {
-            delete EffectStructure(obj);
-            return;
-        }
-        return;
+        delete EffectStructure(obj);
     }
 }
 
@@ -17929,43 +17921,28 @@ void *CVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void 
 {
     if (structureType == StructureKind::Event)
     {
-        if (source != 0)
-        {
-            return new CScriptEvent(*static_cast<CScriptEvent *>(source));
-        }
+        return source ? new CScriptEvent(*static_cast<const CScriptEvent *>(source)) : 0;
     }
-    else if (structureType == StructureKind::Location)
+    if (structureType == StructureKind::Location)
     {
-        if (source != 0)
-        {
-            return new CScriptLocation(*static_cast<const CScriptLocation *>(source));
-        }
+        return source ? new CScriptLocation(*static_cast<const CScriptLocation *>(source)) : 0;
     }
-    else if (structureType == StructureKind::Command)
+    if (structureType == StructureKind::Command)
     {
-        if (source != 0)
-        {
-            CSCommandHandler *h = g_clientExoApp->aiMaster->commandHandler;
-            if (h != 0)
-            {
-                Command *c = h->pool.AcquireAndInit();
-                c->CopyFrom(static_cast<const Command *>(source));
-                return c;
-            }
-        }
+        if (!source)
+            return 0;
+        CSCommandHandler *handler = g_clientExoApp->aiMaster->commandHandler;
+        if (!handler)
+            return 0;
+        Command *command = handler->pool.AcquireAndInit();
+        command->CopyFrom(static_cast<const Command *>(source));
+        return command;
     }
-    else
+    if (structureType == StructureKind::Effect || structureType == StructureKind::ItemProperty)
     {
-        if (structureType != StructureKind::Effect && structureType != StructureKind::ItemProperty)
-        {
-            return structureType == StructureKind::Player ? source : 0;
-        }
-        if (source != 0)
-        {
-            return new CGameEffect(*EffectStructure(source));
-        }
+        return source ? new CGameEffect(*EffectStructure(source)) : 0;
     }
-    return 0;
+    return structureType == StructureKind::Player ? source : 0;
 }
 
 // From src/Scripting/0x00674C80_ScriptCommand_SETAPPEARANCETYPE.cpp
