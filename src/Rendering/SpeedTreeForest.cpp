@@ -583,7 +583,7 @@ void SpeedTreeModel::FillLeafCardVertices(char *dest, const LeafLod *leaves)
     }
 }
 
-__forceinline int SetVertexElement(VertexElement &element, int off, int format, int semantic, const int &index = 0)
+inline int SetVertexElement(VertexElement &element, int off, D3DDECLTYPE format, D3DDECLUSAGE semantic, int index = 0)
 {
     element.type = format;
     element.usage = semantic;
@@ -591,19 +591,13 @@ __forceinline int SetVertexElement(VertexElement &element, int off, int format, 
     element.offset = off;
     element.stream = 0;
     element.usageIndex = index;
-    switch (format)
-    {
-    case D3DDECLTYPE_FLOAT2:
+    if (format == D3DDECLTYPE_FLOAT2 || format == D3DDECLTYPE_FLOAT16_4)
         return 8;
-    case D3DDECLTYPE_FLOAT4:
+    if (format == D3DDECLTYPE_FLOAT4)
         return 16;
-    case D3DDECLTYPE_D3DCOLOR:
+    if (format == D3DDECLTYPE_D3DCOLOR)
         return 4;
-    case D3DDECLTYPE_FLOAT16_4:
-        return 8;
-    default:
-        return 0;
-    }
+    return 0;
 }
 
 // FUNCTION: 0x0052C8E0
