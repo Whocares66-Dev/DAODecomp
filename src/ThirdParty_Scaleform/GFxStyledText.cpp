@@ -234,7 +234,7 @@ void GFxTextParagraph::ClearTextFormat(UPInt startPosArg, UPInt endPosArg)
 #ifdef GFC_BUILD_DEBUG
 void GFxTextParagraph::CheckIntegrity() const
 {
-    const_cast<GFxTextParagraph *>(this)->FormatInfo.CheckIntegrity();
+    FormatInfo.CheckIntegrity();
 
     if (GetLength() != GetSize())
         GASSERT(HasTermNull());

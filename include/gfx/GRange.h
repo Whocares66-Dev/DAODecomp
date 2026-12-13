@@ -536,9 +536,9 @@ template <class T, class Array = GTL::garray<GRangeData<T> > > class GRangeDataA
     };
 
 #ifdef GFC_BUILD_DEBUG
-    void CheckIntegrity();
+    void CheckIntegrity() const;
 #else
-    void CheckIntegrity()
+    void CheckIntegrity() const
     {
     }
 #endif
@@ -1015,13 +1015,13 @@ template <class T, class Array> void GRangeDataArray<T, Array>::ClearRange(SPInt
 }
 
 #ifdef GFC_BUILD_DEBUG
-template <class T, class Array> void GRangeDataArray<T, Array>::CheckIntegrity()
+template <class T, class Array> void GRangeDataArray<T, Array>::CheckIntegrity() const
 {
     SPInt curIndex = GFC_MIN_SPINT;
-    GTypedRangeData *pprev = NULL;
+    const GTypedRangeData *pprev = NULL;
     for (UPInt i = 0, n = Ranges.size(); i < n; ++i)
     {
-        GTypedRangeData &r = Ranges[i];
+        const GTypedRangeData &r = Ranges[i];
         if (pprev)
         {
             if (pprev->Index + (SPInt)pprev->Length == r.Index)
