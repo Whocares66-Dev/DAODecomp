@@ -9,7 +9,7 @@
 #include "CNetLayerInternal.h"
 #include "Multithreading/Task.h"
 
-extern const int DAT_00B58DE0;
+extern const unsigned int DAT_00B58DE0;
 
 extern const int DAT_00B58E00;
 
@@ -37,7 +37,7 @@ void FormatLastWinSockError();
 // FUNCTION: 0x00A43760
 CNetLayerInternal::~CNetLayerInternal()
 {
-    for (unsigned int i = 0; i < static_cast<unsigned int>(DAT_00B58DE0); ++i)
+    for (unsigned int i = 0; i < DAT_00B58DE0; ++i)
     {
         if (sockets[i] != INVALID_SOCKET)
         {

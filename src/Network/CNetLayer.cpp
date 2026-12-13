@@ -1700,7 +1700,7 @@ int CNetLayer::StartSessionListing(int pageSize, int kind, int *hostAddress, uns
         if (hostAddress == 0)
             return 0;
         CNetLayerInternal *p = internal;
-        p->listingHostIpv4Address = *hostAddress;
+        p->listingHostIpv4Address.s_addr = *hostAddress;
         p->listingHostPort = hostPort;
     }
     listingValue = value;

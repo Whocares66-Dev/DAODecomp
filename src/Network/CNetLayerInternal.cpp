@@ -89,13 +89,14 @@ unsigned int CNetLayerInternal::GetBoundPort(int kind)
 // FUNCTION: 0x00A40920
 int CNetLayerInternal::SendDatagram(int endpointId, const void *data, unsigned int size, int kind, unsigned short port)
 {
+    const char *payload = static_cast<const char *>(data);
     sockaddr_in sa;
     if (endpointId == -1 && kind == 1)
     {
         sa.sin_family = AF_INET;
         sa.sin_port = htons(port);
         sa.sin_addr.s_addr = htonl(INADDR_BROADCAST);
-        int r = sendto(sockets[3], static_cast<const char *>(data), size, 0, SocketAddress(sa), sizeof(sa));
+        int r = sendto(sockets[3], payload, size, 0, SocketAddress(sa), sizeof(sa));
         return r != SOCKET_ERROR;
     }
     if ((unsigned int)endpointId < endpointCapacity && endpointKinds[endpointId] == 1)
@@ -103,7 +104,7 @@ int CNetLayerInternal::SendDatagram(int endpointId, const void *data, unsigned i
         sa.sin_family = AF_INET;
         sa.sin_port = htons(endpointRecords[endpointId].sin_port);
         sa.sin_addr = endpointRecords[endpointId].sin_addr;
-        int r = sendto(sockets[3], static_cast<const char *>(data), size, 0, SocketAddress(sa), sizeof(sa));
+        int r = sendto(sockets[3], payload, size, 0, SocketAddress(sa), sizeof(sa));
         return r != SOCKET_ERROR;
     }
     return 0;
@@ -547,7 +548,7 @@ AddressTranslationTask::AddressTranslationTask(CClientExoApp *owner, const ECBas
 
 // CNetLayerInternal socket, endpoint, and framing constants (GOG .rdata 0x00B58DE0..0x00B58E37, 88 B).
 // Defined after the methods above so VC8 keeps loading them from .rdata rather than folding them.
-extern const int DAT_00B58DE0 = 8;
+extern const unsigned int DAT_00B58DE0 = 8U;
 
 extern const int DAT_00B58DE4 = 1;
 

@@ -80,10 +80,9 @@ class CNetLayerInternal
     int resolveSucceeded;                // +0xCA4
     sockaddr_in resolvedRecord;          // +0xCA8
     char pad_0CB8[0x4];                  // +0xCB8 unproven
-    int listingHostIpv4Address;          // +0xCBC
+    in_addr listingHostIpv4Address;      // +0xCBC
     char pad_0CC0[0x8];                  // +0xCC0 unproven
     unsigned short listingHostPort;      // +0xCC8
-    char pad_0CCA[0x2];                  // +0xCCA unproven
     CClientExoApp *owner;                // +0xCCC
     SOCKET tcpSockets[8];                // +0xCD0
     int tcpStates[8];                    // +0xCF0
