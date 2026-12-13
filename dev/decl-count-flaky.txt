@@ -132,3 +132,8 @@
 # (0x007C0480), and CCModule.h before Store.h (0x007ED830). GraphicsStructures.cpp
 # uses Graphics/VertexRenderStream.h directly. Including the D3D implementation
 # header there changes BuildPrimitiveBlueprint (0x00557590).
+# 2026-12-12. After the Scaleform hash and state changes, drop the unused
+# CodexEntry.h from DragonAgeGUISystem.cpp (0x00610D50). FloatyLayer.h already
+# includes Map.h. Drop the second include and sort the headers after FloatyLayer.h
+# (0x0063E5B0 +0x190). In IRoomLayout.cpp include SpeedTreeForest.h immediately
+# after WorldPCH.h to retain the load order at 0x00A289C0 +0x106.

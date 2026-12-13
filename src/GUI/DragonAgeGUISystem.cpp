@@ -13,7 +13,6 @@
 #include "CCModule.h"
 #include "CCObject.h"
 #include "CCParty.h"
-#include "CodexEntry.h"
 #include "CreatureAbilities.h"
 #include "CScriptEvent.h"
 #include "CycleFullScreenGUILeftMessage.h"
