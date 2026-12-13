@@ -62,23 +62,22 @@ class CVirtualMachine
                   int eventType);                                             // 0x00A31E70
     int RunScriptSituation(CVirtualMachineScript *savedScript, int a, int b); // 0x00A320B0
 
-    ScriptVariableNames *variableNames; // +0x0, zeroed by the constructor; the
-                                        // key table of ScriptVariableKey
-    ECBase::ECString compiledExtension; // +0x4
-    ECBase::ECString sourceExtension;   // +0x20
-    ECBase::ECString debugExtension;    // +0x3C
-    int returnType;                     // +0x58
-    int returnValue;                    // +0x5C
-    int instructionCount;               // +0x60
-    int nestingLevel;                   // +0x64
-    CVirtualMachineScript scripts[10];  // +0x68, one per nesting level
-    int selfValid[10];                  // +0x16E8
-    int selfId[10];                     // +0x1710
-    CVirtualMachineStack stack;         // +0x1738
-    int returnDepth;                    // +0x1750
-    int levelBaseDepth;                 // +0x1754
-    unsigned char balancedRun;          // +0x1758
-    char pad1759[3];
+    ScriptVariableNames *variableNames;         // +0x0, zeroed by the constructor; the
+                                                // key table of ScriptVariableKey
+    ECBase::ECString compiledExtension;         // +0x4
+    ECBase::ECString sourceExtension;           // +0x20
+    ECBase::ECString debugExtension;            // +0x3C
+    int returnType;                             // +0x58
+    int returnValue;                            // +0x5C
+    int instructionCount;                       // +0x60
+    int nestingLevel;                           // +0x64
+    CVirtualMachineScript scripts[10];          // +0x68, one per nesting level
+    int selfValid[10];                          // +0x16E8
+    int selfId[10];                             // +0x1710
+    CVirtualMachineStack stack;                 // +0x1738
+    int returnDepth;                            // +0x1750
+    int levelBaseDepth;                         // +0x1754
+    unsigned char balancedRun;                  // +0x1758
     int returnAddresses[128];                   // +0x175C
     int resumeAddress;                          // +0x195C
     int stateLocalsBytes;                       // +0x1960
