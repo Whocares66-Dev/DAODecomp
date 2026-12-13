@@ -31,29 +31,33 @@ void GFxLoadProcess::ReadRgbaTag(GColor *color, GFxTagType tagType)
 
 // FUNCTION: 0x0091DA80 GFxImageFileInfo::GFxImageFileInfo
 
+template <class T> static inline void AdoptBindState(GPtr<T> &target, GFxState *state)
+{
+    target.AdoptPtr(static_cast<T *>(state));
+}
+
 // FUNCTION: 0x0091DAE0
-GFxMovieDefBindStates::GFxMovieDefBindStates(GFxSharedState *sharedStateArg)
+GFxMovieDefBindStates::GFxMovieDefBindStates(GFxSharedState *sharedState)
 {
     SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
 
-    GFxState *statesVar[8];
+    GFxState *states[8];
     for (int i = 0; i < 8; i++)
-        statesVar[i] = 0;
+        states[i] = 0;
     const static GFxState::StateType stateQuery[8] = {
-        GFxState::State_FileOpener,       GFxState::State_URLBuilder,
-        GFxState::State_ImageCreator,     GFxState::State_ImportVisitor,
-        GFxState::State_GradientParams,   GFxState::State_FontPackParams,
-        GFxState::State_PreprocessParams, static_cast<GFxState::StateType>(0x1e)};
+        GFxState::State_FileOpener,       GFxState::State_URLBuilder,         GFxState::State_ImageCreator,
+        GFxState::State_ImportVisitor,    GFxState::State_GradientParams,     GFxState::State_FontPackParams,
+        GFxState::State_PreprocessParams, GFxState::State_FontCompactorParams};
 
-    sharedStateArg->GetStatesAddRef(statesVar, stateQuery, 8);
-    pFileOpener.AdoptPtr(static_cast<GFxFileOpener *>(statesVar[0]));
-    pURLBulider.AdoptPtr(static_cast<GFxURLBuilder *>(statesVar[1]));
-    pImageCreator.AdoptPtr(static_cast<GFxImageCreator *>(statesVar[2]));
-    pImportVisitor.AdoptPtr(static_cast<GFxImportVisitor *>(statesVar[3]));
-    pGradientParams.AdoptPtr(static_cast<GFxGradientParams *>(statesVar[4]));
-    pFontPackParams.AdoptPtr(static_cast<GFxFontPackParams *>(statesVar[5]));
-    pPreprocessParams.AdoptPtr(static_cast<GFxPreprocessParams *>(statesVar[6]));
-    pFontCompactorParams.AdoptPtr(statesVar[7]);
+    sharedState->GetStatesAddRef(states, stateQuery, 8);
+    AdoptBindState(pFileOpener, states[0]);
+    AdoptBindState(pURLBulider, states[1]);
+    AdoptBindState(pImageCreator, states[2]);
+    AdoptBindState(pImportVisitor, states[3]);
+    AdoptBindState(pGradientParams, states[4]);
+    AdoptBindState(pFontPackParams, states[5]);
+    AdoptBindState(pPreprocessParams, states[6]);
+    AdoptBindState(pFontCompactorParams, states[7]);
 }
 
 // FUNCTION: 0x0091DC20 GFxMovieDefBindStates::~GFxMovieDefBindStates
@@ -508,14 +512,9 @@ GFxLoadStates::GFxLoadStates(GFxLoaderImpl *ploader, GFxSharedState *pstates, GF
     pFontCacheManager = pstates->GetFontCacheManager();
     pTaskManager = pstates->GetTaskManager();
     pRenderConfig = pstates->GetRenderConfig();
-    pJpegSupport =
-        GPtr<GFxJpegSupport>(static_cast<GFxJpegSupport *>(pstates->GetStateAddRef(GFxState::State_JpegSupport)),
-                             GPtr<GFxJpegSupport>::Adopt);
-    pZlibSupport =
-        GPtr<GFxZlibSupport>(static_cast<GFxZlibSupport *>(pstates->GetStateAddRef(GFxState::State_ZlibSupport)),
-                             GPtr<GFxZlibSupport>::Adopt);
-    pPngSupport = GPtr<GFxPNGSupport>(static_cast<GFxPNGSupport *>(pstates->GetStateAddRef(GFxState::State_PNGSupport)),
-                                      GPtr<GFxPNGSupport>::Adopt);
+    pJpegSupport = pstates->GetJpegSupport();
+    pZlibSupport = pstates->GetZlibSupport();
+    pPngSupport = pstates->GetPNGSupport();
 }
 
 // FUNCTION: 0x0091F500

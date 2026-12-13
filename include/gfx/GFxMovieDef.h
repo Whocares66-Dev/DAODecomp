@@ -7,6 +7,7 @@
 #include "GFxResourceHandle.h"
 #include "GFxLoaderImpl.h"
 #include "GFxFontResource.h"
+#include "GFxFontCompactor.h"
 #include "GFxFontLib.h"
 #include "GFxStringHash.h"
 #include "GFxActionTypes.h"
@@ -568,7 +569,7 @@ class GFxMovieDefBindStates : public GRefCountBase<GFxMovieDefBindStates>
     GPtr<GFxGradientParams> pGradientParams;
     GPtr<GFxFontPackParams> pFontPackParams;
     GPtr<GFxPreprocessParams> pPreprocessParams;
-    GPtr<GFxState> pFontCompactorParams;
+    GPtr<GFxFontCompactorParams> pFontCompactorParams;
 
     GFxMovieDefBindStates(GFxSharedState *sharedStateArg);  // 0x0091DAE0
     GFxMovieDefBindStates(GFxMovieDefBindStates *otherArg); // 0x0091DF20

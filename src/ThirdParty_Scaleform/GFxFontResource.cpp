@@ -963,8 +963,7 @@ void GFxFontDataCompactedSwf::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
 
     GFxLoadProcess *loadProcess = load;
     const GFxMovieDefBindStates *bindStates = loadProcess->GetBindStates();
-    const GFxFontCompactorParams *params =
-        static_cast<const GFxFontCompactorParams *>(bindStates->pFontCompactorParams.GetPtr());
+    const GFxFontCompactorParams *params = bindStates->pFontCompactorParams.GetPtr();
     UInt nominalSize = params->NominalSize;
     bool mergeContours = params->MergeContours;
     GFxFontDataCompactedSwf *self = this;

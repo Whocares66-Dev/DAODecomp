@@ -37,6 +37,7 @@
 #include "GFxLog.h"
 #include "GFxZlibSupport.h"
 #include "GFxJpegSupport.h"
+#include "GFxPNGSupport.h"
 
 class GFxExtensionState;
 
@@ -261,6 +262,19 @@ class GFxSharedState : public GFxFileConstants
 
     inline void SetZlibSupport(class GFxZlibSupportBase *pzlib);
     inline void SetJpegSupport(class GFxJpegSupport *pjpeg);
+
+    inline GPtr<GFxJpegSupport> GetJpegSupport() const
+    {
+        return GetTypedState<GFxJpegSupport>(GFxState::State_JpegSupport);
+    }
+    inline GPtr<GFxZlibSupport> GetZlibSupport() const
+    {
+        return GetTypedState<GFxZlibSupport>(GFxState::State_ZlibSupport);
+    }
+    inline GPtr<GFxPNGSupport> GetPNGSupport() const
+    {
+        return GetTypedState<GFxPNGSupport>(GFxState::State_PNGSupport);
+    }
 
     inline void SetIMEManager(GFxIMEManager *ptr);
     inline GPtr<GFxIMEManager> GetIMEManager() const;

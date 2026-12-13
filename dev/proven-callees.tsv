@@ -4501,7 +4501,6 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00961B70		ThirdParty:Scaleform	?vf30@GFxFontDataCompactedGfx@@UAEPAURect@@IPAU2@@Z	virtual	__thiscall	1	
 0x009624F0		ThirdParty:Scaleform	?FUN_009624F0@FUN_00961DC0_Context@@QAEXPAII@Z	member	__thiscall	1	
 0x00962880		ThirdParty:Scaleform	?vfunction17@GFxFontData@@UAEPAXPAX@Z	virtual	__thiscall	1	
-0x009629C0		ThirdParty:Scaleform	?FUN_009629C0@GFxFontDataCompactedSwf@@QAEXPAVGFxLoadProcess@@ABUTag@@@Z	member	__thiscall	1	
 0x009635C0		ThirdParty:Scaleform	?vfunction17@GFxFontDataCompactedSwf@@UAEPAXPAX@Z	virtual	__thiscall	1	
 0x009635E0		ThirdParty:Scaleform	?vfunction17@GFxFontDataCompactedGfx@@UAEPAXPAX@Z	virtual	__thiscall	1	
 0x00963780	GFxFontData::`scalar deleting destructor'	ThirdParty:Scaleform	??_GGFxFontData@@UAEPAXI@Z	virtual	__thiscall	4	
