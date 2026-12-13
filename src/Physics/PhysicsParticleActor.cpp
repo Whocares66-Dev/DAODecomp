@@ -481,16 +481,14 @@ bool Physics::PhysicsParticleActor::CreateShapeDesc(NxShapeDesc **outDesc, Shape
     scene->mutex.Lock(-1);
     PhysicsManager *pm = PhysicsManager::Get();
     pm->Lock(1);
-    NxShapeDesc **out = outDesc;
-    ShapePrototype *proto = prototype;
     bool r = true;
-    switch (proto->kind)
+    switch (prototype->kind)
     {
     case 2:
-        r = MakeBoxShapeDesc(out, proto);
+        r = MakeBoxShapeDesc(outDesc, prototype);
         break;
     case 1:
-        r = MakeSphereShapeDesc(out, proto);
+        r = MakeSphereShapeDesc(outDesc, prototype);
         break;
     }
     if (!r)
@@ -501,54 +499,30 @@ bool Physics::PhysicsParticleActor::CreateShapeDesc(NxShapeDesc **outDesc, Shape
         s->mutex.Unlock();
         return false;
     }
-    if (proto->b71 == 1)
+    if (prototype->b71 == 1)
     {
         PhysicsScene *s = scene;
-        int v = s->materialNames.map[proto->name74];
-        NxShapeDesc *d = *out;
-        d->materialIndex = (NxMaterialIndex)v;
+        unsigned int materialIndex = s->materialNames.map[prototype->name74];
+        NxShapeDesc *d = *outDesc;
+        d->materialIndex = static_cast<NxMaterialIndex>(materialIndex);
     }
-    if (proto->collisionMask != 0)
+    if (prototype->collisionMask != 0)
     {
-        NxShapeDesc *d = *out;
+        NxShapeDesc *d = *outDesc;
         NxGroupsMask m = d->groupsMask;
-        m.bits0 |= proto->collisionMask;
+        m.bits0 |= prototype->collisionMask;
         m.bits1 = 0;
         m.bits2 = 0;
         m.bits3 = 0;
         d->groupsMask = m;
     }
-    (*out)->group = (NxCollisionGroup)proto->collisionGroup;
+    (*outDesc)->group = static_cast<NxCollisionGroup>(prototype->collisionGroup);
     PhysicsScene *s = scene;
     pm = PhysicsManager::Get();
     pm->Unlock();
     s->mutex.Unlock();
     return true;
 }
-
-namespace Physics
-{
-// Confining the out parameter to this helper lets its stack slot be reused.
-inline NxShapeDesc *CreateParticleShape(PhysicsParticleActor *actor, RigidBodyPrototype *prototype)
-{
-    NxShapeDesc *shape = 0;
-    ECBase::ECDynArray<ShapePrototype *> &shapes = prototype->shapes;
-    ShapePrototype **first;
-    int n;
-    if (shapes.RawFirst() != 0 && (n = shapes.RawLast() - shapes.RawFirst()) != 0)
-    {
-        if (!(0u < (unsigned)n))
-            _invalid_parameter_noinfo();
-        first = shapes.RawFirst();
-    }
-    else
-    {
-        first = &ECBase::ECDynArray<ShapePrototype *>::s_default;
-    }
-    actor->CreateShapeDesc(&shape, *first);
-    return shape;
-}
-} // namespace Physics
 
 // FUNCTION: 0x0081AD50
 bool Physics::PhysicsParticleActor::Create(const float *position, const float *velocity, float gravity,
@@ -559,7 +533,8 @@ bool Physics::PhysicsParticleActor::Create(const float *position, const float *v
     int m = prototype->bodyType;
     mode = m;
     NxActorDesc_Template<PhysicsAllocator> desc;
-    NxShapeDesc *shape = CreateParticleShape(this, prototype);
+    NxShapeDesc *shape = 0;
+    CreateShapeDesc(&shape, prototype->shapes[0]);
     desc.shapes.pushBack(shape);
     NxBodyDesc body;
     desc.body = &body;
