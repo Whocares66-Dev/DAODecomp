@@ -5,6 +5,8 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Gff4/Field.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Gff4/FlatFile.h"
 #include "Gff4/FlatListRef.h"
 #include "Gff4/FlatRef.h"
@@ -547,7 +549,8 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookClothMesh(Mes
 // FUNCTION: 0x00597F60
 void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMap(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
-    SetDwordFieldById(flatRef, 0x1797, xmlNode->GetAttribute(L"Count", g_emptyString).WideToLong());
+    SetDwordFieldById(flatRef, Gff4::FieldId::MMHNodeAgeMapCount,
+                      xmlNode->GetAttribute(L"Count", g_emptyString).WideToLong());
 }
 
 static inline Math::Color4f MakeColor(float r, float g, float b, float a)
@@ -567,10 +570,14 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMapElement(XML_Document_N
     ParseVector3Text(xmlNode->GetAttribute(L"Color", g_emptyString), &color.x);
     Math::Color4f rgba =
         MakeColor(color.x, color.y, color.z, xmlNode->GetAttribute(L"Alpha", g_emptyString).WideToFloat());
-    SetFloatFieldById(flatRef, 0x1798, xmlNode->GetAttribute(L"PercentLifeElapsed", g_emptyString).WideToFloat());
-    SetFloatFieldById(flatRef, 0x1799, xmlNode->GetAttribute(L"XScale", g_emptyString).WideToFloat());
-    SetFloatFieldById(flatRef, 0x179a, xmlNode->GetAttribute(L"YScale", g_emptyString).WideToFloat());
-    flatRef->SetDword4Field(flatRef->GetTemplateView().FindFieldById(0x179b), &rgba.r);
+    SetFloatFieldById(flatRef, Gff4::FieldId::MMHNodeAgeMapElementPercentLifeElapsed,
+                      xmlNode->GetAttribute(L"PercentLifeElapsed", g_emptyString).WideToFloat());
+    SetFloatFieldById(flatRef, Gff4::FieldId::MMHNodeAgeMapElementScaleX,
+                      xmlNode->GetAttribute(L"XScale", g_emptyString).WideToFloat());
+    SetFloatFieldById(flatRef, Gff4::FieldId::MMHNodeAgeMapElementScaleY,
+                      xmlNode->GetAttribute(L"YScale", g_emptyString).WideToFloat());
+    flatRef->SetDword4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeAgeMapElementColor),
+                            &rgba.r);
 }
 
 // FUNCTION: 0x005982A0
@@ -584,29 +591,34 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLSpawnVolume(XML_Document_Nod
     if (type.EqualsNoCase(L"Sphere") == 1)
     {
         kind = 1;
-        SetFloatFieldById(flatRef, 0x188e, GetAttr(xmlNode, L"Radius", L"1").WideToFloat());
+        SetFloatFieldById(flatRef, Gff4::FieldId::MMHNodeSpawnVolumeRadius,
+                          GetAttr(xmlNode, L"Radius", L"1").WideToFloat());
     }
     else if (type.EqualsNoCase(L"Cylinder") == 1)
     {
         kind = 2;
         ParseVector3Text(GetAttr(xmlNode, L"Axis", L"0 0 1"), &axis.x);
-        SetFloatFieldById(flatRef, 0x188e, GetAttr(xmlNode, L"Radius", L"1").WideToFloat());
-        SetFloatFieldById(flatRef, 0x188f, GetAttr(xmlNode, L"Length", L"1").WideToFloat());
-        flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(0x1890), &axis.x);
+        SetFloatFieldById(flatRef, Gff4::FieldId::MMHNodeSpawnVolumeRadius,
+                          GetAttr(xmlNode, L"Radius", L"1").WideToFloat());
+        SetFloatFieldById(flatRef, Gff4::FieldId::MMHNodeSpawnVolumeCylinderLength,
+                          GetAttr(xmlNode, L"Length", L"1").WideToFloat());
+        flatRef->SetVector4Field(
+            flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeSpawnVolumeCylinderAxis), &axis.x);
     }
     else if (type.EqualsNoCase(L"Box") == 1)
     {
         kind = 3;
         ParseVector3Text(GetAttr(xmlNode, L"MinCorner", L"0 0 0"), &minCorner.x);
         ParseVector3Text(GetAttr(xmlNode, L"MaxCorner", L"1 1 1"), &maxCorner.x);
-        flatRef->SetVector4FieldById(0x1891, &minCorner.x);
-        flatRef->SetVector4FieldById(0x1892, &maxCorner.x);
+        flatRef->SetVector4FieldById(Gff4::FieldId::MMHNodeSpawnVolumeBoxMin, &minCorner.x);
+        flatRef->SetVector4FieldById(Gff4::FieldId::MMHNodeSpawnVolumeBoxMax, &maxCorner.x);
     }
-    SetByteFieldById(flatRef, 0x188d, kind);
-    SetByteFieldById(flatRef, 0x179d, xmlNode->GetAttribute(L"SpawnWithinVolume", g_emptyString).WideToLong() != 0);
-    SetByteFieldById(flatRef, 0x179e,
+    SetByteFieldById(flatRef, Gff4::FieldId::MMHNodeSpawnVolumeType, kind);
+    SetByteFieldById(flatRef, Gff4::FieldId::MMHNodeSpawnVolumeOptionsSpawnWithinVolume,
+                     xmlNode->GetAttribute(L"SpawnWithinVolume", g_emptyString).WideToLong() != 0);
+    SetByteFieldById(flatRef, Gff4::FieldId::MMHNodeSpawnVolumeOptionsInvertSpawnVolumeNorms,
                      xmlNode->GetAttribute(L"InvertSpawnVolumeNormals", g_emptyString).WideToLong() != 0);
-    SetByteFieldById(flatRef, 0x1893,
+    SetByteFieldById(flatRef, Gff4::FieldId::MMHNodeSpawnVolumeOptionsNormalsAsDirection,
                      xmlNode->GetAttribute(L"UseVolumeNormalsForDirection", g_emptyString).WideToLong() != 0);
 }
 
@@ -615,7 +627,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLTranslation(XML_Document_Nod
 {
     Math::Vector4f value(0.0f, 0.0f, 0.0f, 1.0f);
     ParseVector4Text(xmlNode->GetText(), &value.x);
-    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(0x179f), value);
+    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHTranslation), value);
 }
 
 // FUNCTION: 0x005989A0
@@ -627,7 +639,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLRotation(XML_Document_Node *
     v[2] = 0.0f;
     v[3] = 1.0f;
     ParseVector4Text(xmlNode->GetText(), v);
-    flatRef->SetFloat4Field(flatRef->GetTemplateView().FindFieldById(0x17a0), v);
+    flatRef->SetFloat4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHRotation), v);
 }
 
 // FUNCTION: 0x00598A50
@@ -635,7 +647,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLScale(XML_Document_Node *xml
 {
     float scale;
     ParseFloatText(xmlNode->GetText(), &scale);
-    SetFloatFieldById(flatRef, 0x1886, scale);
+    SetFloatFieldById(flatRef, Gff4::FieldId::MMHScale, scale);
 }
 
 // FUNCTION: 0x00598AF0
@@ -665,26 +677,32 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLCollisionObject(XML_Document
 {
     ECBase::ECString densityText;
     densityText = node->GetAttribute(L"Density", g_emptyString);
-    SetFloatFieldById(ref, 0x17a8, densityText.empty() ? 10.0f : densityText.WideToFloat());
+    SetFloatFieldById(ref, Gff4::FieldId::MMHNodeCollisionObjDensity,
+                      densityText.empty() ? 10.0f : densityText.WideToFloat());
 
-    SetDwordFieldById(ref, 0x17a9,
+    SetDwordFieldById(ref, Gff4::FieldId::MMHNodeCollisionObjType,
                       ParseCollisionObjectType(node->GetAttribute(L"Static", g_emptyString),
                                                node->GetAttribute(L"Kinematic", g_emptyString)));
-    SetDwordFieldById(ref, 0x1865, ParseCollisionGroup(node->GetAttribute(L"CollisionGroup", g_emptyString)));
+    SetDwordFieldById(ref, Gff4::FieldId::MMHCollisionGroup,
+                      ParseCollisionGroup(node->GetAttribute(L"CollisionGroup", g_emptyString)));
 }
 
 // FUNCTION: 0x00598ED0
 void GraphicsStructures::XMLToGff4Converter::WriteVertexDeclaratorElement(VertexElement *e, Gff4::FlatRef *ref)
 {
     Gff4::TemplateView buf;
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5a), &e->stream);
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5b), &e->offset);
+    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorStream),
+                       &e->stream);
+    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorOffset),
+                       &e->offset);
     unsigned int v = e->type;
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5c), &v);
+    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorDatatype), &v);
     v = e->usage;
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5d), &v);
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5e), &e->usageIndex);
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5f), &e->method);
+    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorUsage), &v);
+    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorUsageIndex),
+                       &e->usageIndex);
+    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorMethod),
+                       &e->method);
 }
 
 // FUNCTION: 0x00598FD0
@@ -698,15 +716,17 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLShapeBox(XML_Document_Node *
     v[1] = xmlNode->GetAttribute(L"DimY", g_emptyString).WideToFloat();
     v[2] = xmlNode->GetAttribute(L"DimZ", g_emptyString).WideToFloat();
     v[3] = 0.0f;
-    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(0x17b7), v);
+    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHShapeBoxDim), v);
     shapeVolume = Math::BoxVolume(v);
 }
 
 // FUNCTION: 0x00599130
 void GraphicsStructures::XMLToGff4Converter::ReadXMLShapeCapsule(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
-    SetFloatFieldById(flatRef, 0x17b8, xmlNode->GetAttribute(L"Radius", g_emptyString).WideToFloat());
-    SetFloatFieldById(flatRef, 0x17b9, xmlNode->GetAttribute(L"Height", g_emptyString).WideToFloat());
+    SetFloatFieldById(flatRef, Gff4::FieldId::MMHShapeRadius,
+                      xmlNode->GetAttribute(L"Radius", g_emptyString).WideToFloat());
+    SetFloatFieldById(flatRef, Gff4::FieldId::MMHShapeHeight,
+                      xmlNode->GetAttribute(L"Height", g_emptyString).WideToFloat());
     shapeVolume = Math::CapsuleVolume(xmlNode->GetAttribute(L"Height", g_emptyString).WideToFloat(),
                                       xmlNode->GetAttribute(L"Radius", g_emptyString).WideToFloat());
 }
@@ -714,7 +734,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLShapeCapsule(XML_Document_No
 // FUNCTION: 0x00599300
 void GraphicsStructures::XMLToGff4Converter::ReadXMLShapeSphere(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
-    SetFloatFieldById(flatRef, 0x17b8, xmlNode->GetAttribute(L"Radius", g_emptyString).WideToFloat());
+    SetFloatFieldById(flatRef, Gff4::FieldId::MMHShapeRadius,
+                      xmlNode->GetAttribute(L"Radius", g_emptyString).WideToFloat());
     shapeVolume = Math::SphereVolume(xmlNode->GetAttribute(L"Radius", g_emptyString).WideToFloat());
 }
 
@@ -736,10 +757,11 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointDistance(XML_Document_N
     text = xmlNode->GetAttribute(L"DistanceFlags", g_emptyString);
     unsigned int flags = text.empty() ? 0 : text.WideToLong();
 
-    SetFloatFieldById(flatRef, 0x17de, minD);
-    SetFloatFieldById(flatRef, 0x17df, maxD);
-    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(0x17e0), &spring.x);
-    SetDwordFieldById(flatRef, 0x17e1, flags);
+    SetFloatFieldById(flatRef, Gff4::FieldId::MMHJointDistanceMinDistance, minD);
+    SetFloatFieldById(flatRef, Gff4::FieldId::MMHJointDistanceMaxDistance, maxD);
+    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHJointDistanceSpring),
+                             &spring.x);
+    SetDwordFieldById(flatRef, Gff4::FieldId::MMHJointDistanceDistanceFlags, flags);
 }
 
 // FUNCTION: 0x005996E0
@@ -826,8 +848,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLBoundingBox(XML_Document_Nod
     stream.ResetWideStringStream(xmlNode->GetText());
     ReadVector4FromStream(&stream, &hi.x);
     ReadVector4FromStream(&stream, &lo.x);
-    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(0x17a6), hi);
-    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(0x17a7), lo);
+    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHBoundingBoxMin), hi);
+    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHBoundingBoxMax), lo);
 }
 
 // FUNCTION: 0x0059A400
@@ -991,37 +1013,41 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
         break;
     }
 
-    SetDwordFieldById(ref, 0x17eb, xMotion);
-    SetDwordFieldById(ref, 0x17ec, yMotion);
-    SetDwordFieldById(ref, 0x17ed, zMotion);
-    SetDwordFieldById(ref, 0x17ee, swing1Motion);
+    SetDwordFieldById(ref, Gff4::FieldId::MMHJoint6dofXMotion, xMotion);
+    SetDwordFieldById(ref, Gff4::FieldId::MMHJoint6dofYMotion, yMotion);
+    SetDwordFieldById(ref, Gff4::FieldId::MMHJoint6dofZMotion, zMotion);
+    SetDwordFieldById(ref, Gff4::FieldId::MMHJoint6dofSwing1Motion, swing1Motion);
     Gff4::TemplateView swingView;
-    ref->SetDwordField(ref->GetTemplateView(&swingView)->FindFieldById(0x17ef), &swing2Motion);
-    SetDwordFieldById(ref, 0x17f0, twistMotion);
+    ref->SetDwordField(ref->GetTemplateView(&swingView)->FindFieldById(Gff4::FieldId::MMHJoint6dofSwing2Motion),
+                       &swing2Motion);
+    SetDwordFieldById(ref, Gff4::FieldId::MMHJoint6dofTwistMotion, twistMotion);
 
-    WriteJointLimit(ref, 0x17f1, linearLimit);
-    WriteJointLimit(ref, 0x17f2, swing1Limit);
-    WriteJointLimit(ref, 0x17f3, swing2Limit);
-    WriteJointLimit(ref, 0x17f4, twistLow);
-    WriteJointLimit(ref, 0x17f5, twistHigh);
-    ref->SetFloat4Field(ref->GetTemplateView().FindFieldById(0x17f6), &driveOrientation.x);
-    WriteJointDrive(ref, 0x17f7, xDrive);
-    WriteJointDrive(ref, 0x17fb, yDrive);
-    WriteJointDrive(ref, 0x17ff, zDrive);
-    WriteJointDrive(ref, 0x1803, swingDrive);
-    WriteJointDrive(ref, 0x1807, twistDrive);
-    WriteJointDrive(ref, 0x180b, slerpDrive);
+    WriteJointLimit(ref, Gff4::FieldId::MMHJoint6dofLinearLimit, linearLimit);
+    WriteJointLimit(ref, Gff4::FieldId::MMHJoint6dofSwing1Limit, swing1Limit);
+    WriteJointLimit(ref, Gff4::FieldId::MMHJoint6dofSwing2Limit, swing2Limit);
+    WriteJointLimit(ref, Gff4::FieldId::MMHJoint6dofTwistLimitLow, twistLow);
+    WriteJointLimit(ref, Gff4::FieldId::MMHJoint6dofTwistLimitHigh, twistHigh);
+    ref->SetFloat4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHJoint6dofDriveOrientation),
+                        &driveOrientation.x);
+    WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveXDriveType, xDrive);
+    WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveYDriveType, yDrive);
+    WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveZDriveType, zDrive);
+    WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveSwingDriveType, swingDrive);
+    WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveTwistDriveType, twistDrive);
+    WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveSlerpDriveType, slerpDrive);
 
-    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(0x180f), &drivePos.x);
-    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(0x1810), &driveLinVel.x);
-    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(0x1811), &driveAngVel.x);
+    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHJoint6dofDrivePosition), &drivePos.x);
+    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHJoint6dofDriveLinearVelocity),
+                         &driveLinVel.x);
+    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHJoint6dofDriveAngularVelocity),
+                         &driveAngVel.x);
 
-    SetFloatFieldById(ref, 0x1812, projDist);
-    SetFloatFieldById(ref, 0x1813, projAngle);
-    SetFloatFieldById(ref, 0x1814, gearRatio);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofProjectionDistance, projDist);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofProjectionAngle, projAngle);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofGearRatio, gearRatio);
 
-    SetDwordFieldById(ref, 0x1815, projMode);
-    SetDwordFieldById(ref, 0x1816, d6Flags);
+    SetDwordFieldById(ref, Gff4::FieldId::MMHJoint6dofProjectionMode, projMode);
+    SetDwordFieldById(ref, Gff4::FieldId::MMHJoint6dofD6Flags, d6Flags);
 }
 
 // FUNCTION: 0x0059BB60
@@ -1067,16 +1093,16 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointPulley(XML_Document_Nod
         if (bits & 2)
             flags |= 2;
 
-        ref->SetVector4Field(ref->GetTemplateView().FindFieldById(0x17e2), &pulley1.x);
-        ref->SetVector4Field(ref->GetTemplateView().FindFieldById(0x17e3), &pulley2.x);
-        SetFloatFieldById(ref, 0x17e4, distance);
-        SetFloatFieldById(ref, 0x17e5, stiffness);
-        SetFloatFieldById(ref, 0x17e6, ratio);
-        SetFloatFieldById(ref, 0x17e7, limit);
-        SetFloatFieldById(ref, 0x17e8, force);
+        ref->SetVector4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHJointPulleyPulley1), &pulley1.x);
+        ref->SetVector4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHJointPulleyPulley2), &pulley2.x);
+        SetFloatFieldById(ref, Gff4::FieldId::MMHJointPulleyDistance, distance);
+        SetFloatFieldById(ref, Gff4::FieldId::MMHJointPulleyStiffness, stiffness);
+        SetFloatFieldById(ref, Gff4::FieldId::MMHJointPulleyRatio, ratio);
+        SetFloatFieldById(ref, Gff4::FieldId::MMHJointPulleyMotorVelTarget, limit);
+        SetFloatFieldById(ref, Gff4::FieldId::MMHJointPulleyMotorMaxForce, force);
         unsigned char motorOn = motorFlag != 0;
-        SetByteFieldById(ref, 0x17e9, motorOn);
-        SetDwordFieldById(ref, 0x17ea, flags);
+        SetByteFieldById(ref, Gff4::FieldId::MMHJointPulleyMotorFreeSpin, motorOn);
+        SetDwordFieldById(ref, Gff4::FieldId::MMHJointPulleyPulleyFlags, flags);
     }
 }
 
@@ -1158,20 +1184,20 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointRevolute(XML_Document_N
             mode = 1;
             break;
         }
-        SetVectorField(ref, 0x17d4, &low.x);
-        SetVectorField(ref, 0x17d5, &high.x);
-        SetFloatFieldById(ref, 0x17d6, distance);
-        SetFloatFieldById(ref, 0x17d7, angle);
+        SetVectorField(ref, Gff4::FieldId::MMHJointRevoluteLimitLow, &low.x);
+        SetVectorField(ref, Gff4::FieldId::MMHJointRevoluteLimitHigh, &high.x);
+        SetFloatFieldById(ref, Gff4::FieldId::MMHJointRevoluteProjectionDistance, distance);
+        SetFloatFieldById(ref, Gff4::FieldId::MMHJointRevoluteProjectionAngle, angle);
     }
     {
         unsigned modeValue = mode;
-        SetDwordFieldById(ref, 0x17d8, modeValue);
-        SetVectorField(ref, 0x17d9, &spring.x);
-        SetFloatFieldById(ref, 0x17da, force);
-        SetFloatFieldById(ref, 0x17db, velocity);
+        SetDwordFieldById(ref, Gff4::FieldId::MMHJointRevoluteProjectionMode, modeValue);
+        SetVectorField(ref, Gff4::FieldId::MMHJointRevoluteSpring, &spring.x);
+        SetFloatFieldById(ref, Gff4::FieldId::MMHJointRevoluteMotorVelTarget, force);
+        SetFloatFieldById(ref, Gff4::FieldId::MMHJointRevoluteMotorMaxForce, velocity);
         unsigned char freeSpinOn = freeSpin != 0;
-        SetByteFieldById(ref, 0x17dc, freeSpinOn);
-        SetDwordFieldById(ref, 0x17dd, flags);
+        SetByteFieldById(ref, Gff4::FieldId::MMHJointRevoluteMotorFreeSpin, freeSpinOn);
+        SetDwordFieldById(ref, Gff4::FieldId::MMHJointRevoluteRevoluteFlags, flags);
     }
 }
 
@@ -1261,19 +1287,19 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical(XML_Document_
         flags |= 8;
     if (bits & 16)
         flags |= 16;
-    SetVectorField(ref, 0x17ca, &swingAxis.x);
-    SetFloatFieldById(ref, 0x17cb, distance);
-    SetVectorField(ref, 0x17cc, &twistLow.x);
-    SetVectorField(ref, 0x17cd, &twistHigh.x);
-    SetVectorField(ref, 0x17ce, &swingLimit.x);
-    SetVectorField(ref, 0x17cf, &twistSpring.x);
-    SetVectorField(ref, 0x17d0, &swingSpring.x);
-    SetVectorField(ref, 0x17d1, &jointSpring.x);
+    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalSwingAxis, &swingAxis.x);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJointSphericalProjectionDistance, distance);
+    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalTwistLimitLow, &twistLow.x);
+    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalTwistLimitHigh, &twistHigh.x);
+    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalSwingLimit, &swingLimit.x);
+    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalTwistSwing, &twistSpring.x);
+    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalSwingSpring, &swingSpring.x);
+    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalJointSpring, &jointSpring.x);
     {
         unsigned int projectionMode = mode;
-        SetDwordFieldById(ref, 0x17d2, projectionMode);
+        SetDwordFieldById(ref, Gff4::FieldId::MMHJointSphericalProjectionMode, projectionMode);
     }
-    SetDwordFieldById(ref, 0x17d3, flags);
+    SetDwordFieldById(ref, Gff4::FieldId::MMHJointSphericalSphereFlags, flags);
 }
 
 // FUNCTION: 0x0059D180
@@ -1354,13 +1380,13 @@ void GraphicsStructures::XMLToGff4Converter::StoreSpawnVolumeData(StreamData *st
         if (stream->indexType == 0 && (stream->primitiveType == 0 || stream->count - (stream->count / 3) * 3 == 0))
         {
             b = 1;
-            SetByteFieldById(dstRef, 0x1818, b);
+            SetByteFieldById(dstRef, Gff4::FieldId::MMHDataIsIndexStream, b);
             d = stream->indexType;
-            SetDwordFieldById(dstRef, 0x1819, d);
+            SetDwordFieldById(dstRef, Gff4::FieldId::MMHDataType, d);
             d = stream->count;
-            SetDwordFieldById(dstRef, 0x181d, d);
+            SetDwordFieldById(dstRef, Gff4::FieldId::MMHDataCount, d);
             d = stream->primitiveType;
-            SetDwordFieldById(dstRef, 0x181e, d);
+            SetDwordFieldById(dstRef, Gff4::FieldId::MMHDataPrimitiveType, d);
 
             unsigned short *src = stream->indices.GetOrDefault(0);
             unsigned int count = stream->count;
@@ -1373,19 +1399,19 @@ void GraphicsStructures::XMLToGff4Converter::StoreSpawnVolumeData(StreamData *st
     else if (stream->kind == 2 && (stream->elementType == 2 || stream->count - (stream->count / 3) * 3 == 0))
     {
         b = 0;
-        SetByteFieldById(dstRef, 0x1818, b);
+        SetByteFieldById(dstRef, Gff4::FieldId::MMHDataIsIndexStream, b);
         d = stream->semantic;
-        SetDwordFieldById(dstRef, 0x1817, d);
+        SetDwordFieldById(dstRef, Gff4::FieldId::MMHDataSemantic, d);
         d = stream->elementType;
-        SetDwordFieldById(dstRef, 0x1819, d);
+        SetDwordFieldById(dstRef, Gff4::FieldId::MMHDataType, d);
         d = stream->count;
-        SetDwordFieldById(dstRef, 0x181d, d);
+        SetDwordFieldById(dstRef, Gff4::FieldId::MMHDataCount, d);
         b = stream->instance;
-        SetByteFieldById(dstRef, 0x181c, b);
+        SetByteFieldById(dstRef, Gff4::FieldId::MMHDataInstanced, b);
         b = stream->looping;
-        SetByteFieldById(dstRef, 0x181b, b);
+        SetByteFieldById(dstRef, Gff4::FieldId::MMHDataLooping, b);
         d = stream->frequency;
-        SetDwordFieldById(dstRef, 0x181f, d);
+        SetDwordFieldById(dstRef, Gff4::FieldId::MMHDataFrequency, d);
 
         Array<Vector3f> arr(0);
         // The scalar stream stores a contiguous sequence of XYZ triples.
@@ -1425,9 +1451,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadPHYMeshShape(XML_Document_Node 
         meshFlags = 0;
         if (xmlNode->GetAttribute(L"MeshFlags", g_emptyString).EqualsNoCase(L"SSC"))
             meshFlags = 1;
-        SetDwordFieldById(flatRef, 0x17ba, meshFlags);
-        SetDwordFieldById(flatRef, 0x17bb, heightAxis);
-        SetFloatFieldById(flatRef, 0x17bc, heightExtent);
+        SetDwordFieldById(flatRef, Gff4::FieldId::MMHShapeMeshShapeFlags, meshFlags);
+        SetDwordFieldById(flatRef, Gff4::FieldId::MMHShapeMeshHeightFieldAxis, heightAxis);
+        SetFloatFieldById(flatRef, Gff4::FieldId::MMHShapeMeshHeightFieldExtent, heightExtent);
     }
     if (f9d && f9c)
     {
@@ -1437,7 +1463,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadPHYMeshShape(XML_Document_Node 
             Physics::MemoryReadStream buf = s->MakeReadStream();
             Gff4::FlatFile *file = flatRef->file;
             unsigned int offset = file->AppendByteArray(buf.length, buf.data);
-            flatRef->SetOffsetFieldById(0x17bd, offset);
+            flatRef->SetOffsetFieldById(Gff4::FieldId::MMHShapeCookedDataStream, offset);
             delete s;
         }
     }
@@ -1473,7 +1499,7 @@ void GraphicsStructures::XMLToGff4Converter::StorePHYMeshShapeCookedData(XML_Doc
             Physics::MemoryReadStream rs = s->MakeReadStream();
             Gff4::FlatFile *file = flatRef->file;
             unsigned int offset = file->AppendByteArray(rs.length, rs.data);
-            flatRef->SetOffsetFieldById(0x17bd, offset);
+            flatRef->SetOffsetFieldById(Gff4::FieldId::MMHShapeCookedDataStream, offset);
             delete s;
         }
     }
@@ -1526,10 +1552,11 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLData(XML_Document_Node *node
 void GraphicsStructures::XMLToGff4Converter::ReadXMLModelHierarchy(XML_Document_Node *node, Gff4::FlatRef *out,
                                                                    bool flag)
 {
-    out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHName, &node->GetAttribute(L"Name", g_emptyString));
     if (flag)
     {
-        out->SetStringField(0x1775, &node->GetAttribute(L"ModelDataName", g_emptyString));
+        out->SetStringField(Gff4::FieldId::MMHModelHierarchyModelDataName,
+                            &node->GetAttribute(L"ModelDataName", g_emptyString));
         ECBase::ECDynArray<ECBase::ECString> meshes(0);
         WideStringStream stream;
         ECBase::ECString word;
@@ -1542,28 +1569,33 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelHierarchy(XML_Document_
         unsigned int count = meshes.size();
         Gff4::FlatFile *file = out->file;
         unsigned int list = file->CreateStringList(count, meshes.Begin());
-        SetOffsetById(out, 0x18a2, list);
-        out->SetStringField(0x1868, &node->GetAttribute(L"FXActorName", g_emptyString));
-        SetDwordFieldById(out, 0x1870, boneIndexCount);
+        SetOffsetById(out, Gff4::FieldId::MMHModelMeshNameList, list);
+        out->SetStringField(Gff4::FieldId::MMHFacialAnimationBlueprintName,
+                            &node->GetAttribute(L"FXActorName", g_emptyString));
+        SetDwordFieldById(out, Gff4::FieldId::MMHTotalBones, boneIndexCount);
         if (GetAttr(node, "UseRemoteMaterial", L"0").WideToLong() != 0)
         {
             Vector3f xyz(0.0f, 0.0f, 0.0f);
             ParseVector3Text(GetAttr(node, L"RemoteMaterialTintColor", L"1 1 1 1"), &xyz.x);
-            SetVectorFieldById(out, 0x18bc, Math::Vector4f(xyz.x, xyz.y, xyz.z, 1.0f));
-            out->SetStringField(0x18b7, &node->GetAttribute(L"RemoteMaterialDecalName", g_emptyString));
-            SetFloatFieldById(out, 0x18b8, GetAttr(node, L"RemoteMaterialFresnelFalloff", L"0").WideToFloat());
-            SetByteFieldById(out, 0x18b9, GetAttr(node, L"RemoteMaterialInvertFresnel", L"0").WideToLong() != 0);
-            SetFloatFieldById(out, 0x18bb, GetAttr(node, L"RemoteMaterialAlpha", L"1").WideToFloat());
+            SetVectorFieldById(out, Gff4::FieldId::MMHRemoteMaterialTint, Math::Vector4f(xyz.x, xyz.y, xyz.z, 1.0f));
+            out->SetStringField(Gff4::FieldId::MMHRemoteMaterialDecalName,
+                                &node->GetAttribute(L"RemoteMaterialDecalName", g_emptyString));
+            SetFloatFieldById(out, Gff4::FieldId::MMHRemoteMaterialFresnelFalloff,
+                              GetAttr(node, L"RemoteMaterialFresnelFalloff", L"0").WideToFloat());
+            SetByteFieldById(out, Gff4::FieldId::MMHRemoteMaterialInvertFresnel,
+                             GetAttr(node, L"RemoteMaterialInvertFresnel", L"0").WideToLong() != 0);
+            SetFloatFieldById(out, Gff4::FieldId::MMHRemoteMaterialAlpha,
+                              GetAttr(node, L"RemoteMaterialAlpha", L"1").WideToFloat());
         }
         ECBase::ECString presim(node->GetAttribute(L"PreSimulateTime", g_emptyString));
         if (presim.length())
-            SetFloatFieldById(out, 0x18bd, presim.WideToFloat());
+            SetFloatFieldById(out, Gff4::FieldId::MMHEmitterPresimulateTime, presim.WideToFloat());
         {
             unsigned int index = 0;
             WStringMap<Gff4::FlatRef>::Iterator it;
             for (l0d4.Begin(it); it.valid; l0d4.Next(it), ++index)
-                SetDwordFieldById(&l0d4.Value(it), 0x1882, index);
-            SetDwordFieldById(out, 0x1883, index);
+                SetDwordFieldById(&l0d4.Value(it), Gff4::FieldId::MMHExportControllerIndex, index);
+            SetDwordFieldById(out, Gff4::FieldId::MMHTotalExports, index);
         }
     }
 }
@@ -1571,7 +1603,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelHierarchy(XML_Document_
 // FUNCTION: 0x0059E5F0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeMesh(XML_Document_Node *node, Gff4::FlatRef *out, bool flag)
 {
-    out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHName, &node->GetAttribute(L"Name", g_emptyString));
     if (!flag)
         return;
     ECBase::ECString &bones = node->GetAttribute(L"BonesUsed", g_emptyString);
@@ -1585,40 +1617,48 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeMesh(XML_Document_Node *
             values.push_back(v);
         }
         unsigned int offset = out->file->AppendUIntArray(values.size(), values.size() ? &*values.begin() : 0);
-        out->SetOffsetField(out->GetTemplateView().FindFieldById(0x186f), offset);
+        out->SetOffsetField(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHMeshBonesUsed), offset);
     }
     ECBase::ECString mesh(node->GetAttribute(L"MeshName", g_emptyString));
     if (mesh.length() > 0)
-        out->SetStringField(0x18a3, &mesh);
-    out->SetStringField(0x1776, &node->GetAttribute(L"MeshGroupName", g_emptyString));
-    out->SetStringField(0x1774, &node->GetAttribute(L"ID", g_emptyString));
-    out->SetStringField(0x1771, &node->GetAttribute(L"MaterialObject", g_emptyString));
-    out->SetStringField(0x1772, &node->GetAttribute(L"MaterialLibrary", g_emptyString));
-    out->SetByteFieldById(0x1820, GetAttr(node, L"CastRuntimeShadow", "1").WideToLongSigned() != 0);
-    out->SetByteFieldById(0x1821, GetAttr(node, L"CastBakedShadow", "1").WideToLongSigned() != 0);
-    out->SetByteFieldById(0x18a0, GetAttr(node, L"ReceiveRuntimeShadow", "1").WideToLongSigned() != 0);
-    out->SetByteFieldById(0x189d, GetAttr(node, L"ReceiveBakedShadow", "1").WideToLongSigned() != 0);
-    out->SetByteFieldById(0x1831, node->GetAttribute(L"CutAway", g_emptyString).WideToLongSigned() != 0);
-    out->SetByteFieldById(0x1832, node->GetAttribute(L"PunchThrough", g_emptyString).WideToLongSigned() != 0);
-    out->SetByteFieldById(0x18c4, node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0);
-    out->SetByteFieldById(0x18ca, node->GetAttribute(L"DefaultHidden", g_emptyString).WideToLongSigned() != 0);
+        out->SetStringField(Gff4::FieldId::MMHNodeMeshName, &mesh);
+    out->SetStringField(Gff4::FieldId::MMHMeshGroupName, &node->GetAttribute(L"MeshGroupName", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHID, &node->GetAttribute(L"ID", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHMaterialObject, &node->GetAttribute(L"MaterialObject", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHMaterialLibrary, &node->GetAttribute(L"MaterialLibrary", g_emptyString));
+    out->SetByteFieldById(Gff4::FieldId::MMHMeshCastRuntimeShadow,
+                          GetAttr(node, L"CastRuntimeShadow", "1").WideToLongSigned() != 0);
+    out->SetByteFieldById(Gff4::FieldId::MMHMeshCastBakedShadow,
+                          GetAttr(node, L"CastBakedShadow", "1").WideToLongSigned() != 0);
+    out->SetByteFieldById(Gff4::FieldId::MMHMeshReceiveRuntimeShadow,
+                          GetAttr(node, L"ReceiveRuntimeShadow", "1").WideToLongSigned() != 0);
+    out->SetByteFieldById(Gff4::FieldId::MMHMeshReceiveBakedShadow,
+                          GetAttr(node, L"ReceiveBakedShadow", "1").WideToLongSigned() != 0);
+    out->SetByteFieldById(Gff4::FieldId::MMHMeshCutAway,
+                          node->GetAttribute(L"CutAway", g_emptyString).WideToLongSigned() != 0);
+    out->SetByteFieldById(Gff4::FieldId::MMHMeshPunchThrough,
+                          node->GetAttribute(L"PunchThrough", g_emptyString).WideToLongSigned() != 0);
+    out->SetByteFieldById(Gff4::FieldId::MMHUseVariationTint,
+                          node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0);
+    out->SetByteFieldById(Gff4::FieldId::MMHMeshDefaultHidden,
+                          node->GetAttribute(L"DefaultHidden", g_emptyString).WideToLongSigned() != 0);
     unsigned char value = GetAttr(node, L"IsVFXMesh", L"0").WideToLongSigned() != 0;
     if (value > 0)
     {
         float color[4] = {0.0f, 0.0f, 0.0f, 0.0f};
         ParseVector4Text(GetAttr(node, L"MaterialColor", "1 1 1 1"), color);
-        out->SetDword4Field(out->GetTemplateView().FindFieldById(0x18bf), color);
+        out->SetDword4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHMeshMaterialColor), color);
     }
-    SetByteFieldById(out, 0x18be, value);
+    SetByteFieldById(out, Gff4::FieldId::MMHMeshIsVFXMesh, value);
 }
 
 // FUNCTION: 0x0059EEC0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLNode(XML_Document_Node *node, Gff4::FlatRef *out, bool flag)
 {
-    out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHName, &node->GetAttribute(L"Name", g_emptyString));
     ECBase::ECString material(node->GetAttribute(L"SoundMaterialType", g_emptyString));
     unsigned char value = static_cast<unsigned char>(material.WideToLong());
-    SetByteFieldById(out, 0x18ba, value);
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeSoundMaterial, value);
     if (flag)
     {
         ECBase::ECString *indexAttr = &node->GetAttribute(L"Index", g_emptyString);
@@ -1640,18 +1680,21 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNode(XML_Document_Node *node
                 n = boneIndexCount;
             boneIndexCount = n;
         }
-        SetDwordFieldById(out, 0x186e, idx);
+        SetDwordFieldById(out, Gff4::FieldId::MMHBoneIndex, idx);
     }
 }
 
 // FUNCTION: 0x0059F100
 void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeWeapontrail(XML_Document_Node *node, Gff4::FlatRef *out)
 {
-    out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
-    out->SetStringField(6001, &node->GetAttribute(L"MaterialObject", g_emptyString));
-    SetFloatFieldById(out, 0x1894, node->GetAttribute(L"SegmentLength", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x1895, node->GetAttribute(L"Duration", g_emptyString).WideToFloat());
-    SetByteFieldById(out, 0x18c4, node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0);
+    out->SetStringField(Gff4::FieldId::MMHName, &node->GetAttribute(L"Name", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHMaterialObject, &node->GetAttribute(L"MaterialObject", g_emptyString));
+    SetFloatFieldById(out, Gff4::FieldId::MMHWeapontrailSegmentLength,
+                      node->GetAttribute(L"SegmentLength", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHWeapontrailDuration,
+                      node->GetAttribute(L"Duration", g_emptyString).WideToFloat());
+    SetByteFieldById(out, Gff4::FieldId::MMHUseVariationTint,
+                     node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0);
 }
 
 // FUNCTION: 0x0059F320
@@ -1661,34 +1704,40 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeLight(XML_Document_Node 
         Vector3f color;
         ParseVector3Text(node->GetAttribute(L"Color", g_emptyString), &color.x);
         Math::Color4f rgba = MakeColor(color.x, color.y, color.z, 1.0f);
-        out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
+        out->SetStringField(Gff4::FieldId::MMHName, &node->GetAttribute(L"Name", g_emptyString));
         ECBase::ECString *idStr = &node->GetAttribute(L"ID", g_emptyString);
         if (idStr->size() != 0)
         {
             unsigned int id = idStr->WideToLongSigned();
-            SetDwordFieldById(out, 0x1774, id);
+            SetDwordFieldById(out, Gff4::FieldId::MMHID, id);
         }
-        out->SetDword4Field(out->GetTemplateView().FindFieldById(0x1777), &rgba.r);
+        out->SetDword4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightColor), &rgba.r);
     }
-    SetFloatFieldById(out, 0x1778, node->GetAttribute(L"Radius", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x1869, node->GetAttribute(L"IntensityVariation", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x186a, node->GetAttribute(L"IntensityPeriod", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x186b, node->GetAttribute(L"IntensityPeriodDelta", g_emptyString).WideToFloat());
-    SetByteFieldById(out, 0x1779, flag ? true : node->GetAttribute(L"IsStatic", g_emptyString).WideToLongSigned() != 0);
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodePointLightRadius,
+                      node->GetAttribute(L"Radius", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodePointLightIntensityVariation,
+                      node->GetAttribute(L"IntensityVariation", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodePointLightIntensityPeriod,
+                      node->GetAttribute(L"IntensityPeriod", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodePointLightIntensityPeriodDelta,
+                      node->GetAttribute(L"IntensityPeriodDelta", g_emptyString).WideToFloat());
+    SetByteFieldById(out, Gff4::FieldId::MMHNodePointLightIsStatic,
+                     flag ? true : node->GetAttribute(L"IsStatic", g_emptyString).WideToLongSigned() != 0);
     SetByteFieldById(
-        out, 0x1898,
+        out, Gff4::FieldId::MMHNodeLightAffectDomain,
         static_cast<unsigned char>(node->GetAttribute(L"AffectsDomain", g_emptyString).WideToLongSigned()));
-    SetByteFieldById(out, 0x18c4, node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, 0x18c9,
+    SetByteFieldById(out, Gff4::FieldId::MMHUseVariationTint,
+                     node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0);
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeLightVersion,
                      static_cast<unsigned char>(node->GetAttribute(L"Version", g_emptyString).WideToLongSigned()));
     ECBase::ECString *occ = &node->GetAttribute(L"CanBeOccluded", g_emptyString);
     if (occ->size() == 0)
     {
-        SetByteFieldById(out, 0x18c3, 0);
+        SetByteFieldById(out, Gff4::FieldId::MMHLightCanBeOccluded, 0);
     }
     else
     {
-        SetByteFieldById(out, 0x18c3, occ->WideToLongSigned() != 0);
+        SetByteFieldById(out, Gff4::FieldId::MMHLightCanBeOccluded, occ->WideToLongSigned() != 0);
     }
 }
 
@@ -1701,28 +1750,29 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeAmbientLight(XML_Documen
     color[2] = 0.0f;
     ParseVector3Text(node->GetAttribute(L"Color", g_emptyString), color);
     Math::Color4f rgba = MakeColor(color[0], color[1], color[2], 1.0f);
-    out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
-    out->SetDword4Field(out->GetTemplateView().FindFieldById(0x177a), &rgba.r);
-    SetByteFieldById(out, 0x18c4, node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0);
+    out->SetStringField(Gff4::FieldId::MMHName, &node->GetAttribute(L"Name", g_emptyString));
+    out->SetDword4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeAmbientLightColor), &rgba.r);
+    SetByteFieldById(out, Gff4::FieldId::MMHUseVariationTint,
+                     node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0);
 }
 
 // FUNCTION: 0x0059FA80
 void GraphicsStructures::XMLToGff4Converter::ReadXMLReflectionMap(XML_Document_Node *node, Gff4::FlatRef *out)
 {
-    out->SetStringField(0xc20, &node->GetAttribute("ResName", g_emptyString));
+    out->SetStringField(Gff4::FieldId::EnvLightProbeEnvMap, &node->GetAttribute("ResName", g_emptyString));
 }
 
 // FUNCTION: 0x0059FB00
 void GraphicsStructures::XMLToGff4Converter::ReadXMLIrradianceMap(XML_Document_Node *node, Gff4::FlatRef *out)
 {
     __declspec(align(16)) float mtx[16];
-    out->SetStringField(0x186d, &node->GetAttribute("ResName", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHLightprobeIrradianceRes, &node->GetAttribute("ResName", g_emptyString));
     ParseMatrix4Text(GetAttr(node, L"MatrixRed", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
-    out->SetFloat16Field(out->GetTemplateView().FindFieldById(0x18c0), mtx);
+    out->SetFloat16Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHLightProbeIrradianceRed), mtx);
     ParseMatrix4Text(GetAttr(node, L"MatrixGreen", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
-    out->SetFloat16Field(out->GetTemplateView().FindFieldById(0x18c1), mtx);
+    out->SetFloat16Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHLightProbeIrradianceGreen), mtx);
     ParseMatrix4Text(GetAttr(node, L"MatrixBlue", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
-    out->SetFloat16Field(out->GetTemplateView().FindFieldById(0x18c2), mtx);
+    out->SetFloat16Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHLightProbeIrradianceBlue), mtx);
 }
 
 // FUNCTION: 0x0059FD70
@@ -1733,91 +1783,122 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Nod
     ParseFloatsText(node->GetAttribute(L"SpawnSpread", g_emptyString), 2, &spawnSpread[0]);
     ParseFloatsText(node->GetAttribute(L"MovementSpread", g_emptyString), 2, &movementSpread[0]);
 
-    out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
-    out->SetStringField(0x1771, &node->GetAttribute(L"MaterialObject", g_emptyString));
-    out->SetStringField(0x1772, &node->GetAttribute(L"MaterialLibrary", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHName, &node->GetAttribute(L"Name", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHMaterialObject, &node->GetAttribute(L"MaterialObject", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHMaterialLibrary, &node->GetAttribute(L"MaterialLibrary", g_emptyString));
 
-    SetFloatFieldById(out, 0x177b, node->GetAttribute(L"Birthrate", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x177c, node->GetAttribute(L"BirthrateRange", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x177d, node->GetAttribute(L"Life", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x177e, node->GetAttribute(L"LifeRange", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x177f, node->GetAttribute(L"ScaleRange", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x1780, node->GetAttribute(L"InitialSpeed", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x1781, node->GetAttribute(L"InitialSpeedRange", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x1782, node->GetAttribute(L"Acceleration", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x178f, node->GetAttribute(L"GravityMultiplier", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x189b, node->GetAttribute(L"InitialRotation", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x189c, node->GetAttribute(L"InitialRotationRange", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x1783, node->GetAttribute(L"InitialRotationSpeed", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x1784, node->GetAttribute(L"InitialRotationSpeedRange", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x1785, node->GetAttribute(L"RotationalAcceleration", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitBirthRate,
+                      node->GetAttribute(L"Birthrate", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitBirthRateRange,
+                      node->GetAttribute(L"BirthrateRange", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitLife, node->GetAttribute(L"Life", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitLifeRange,
+                      node->GetAttribute(L"LifeRange", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitScaleRange,
+                      node->GetAttribute(L"ScaleRange", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitInitialSpeed,
+                      node->GetAttribute(L"InitialSpeed", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitInitialSpeedRange,
+                      node->GetAttribute(L"InitialSpeedRange", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitAcceleration,
+                      node->GetAttribute(L"Acceleration", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitGravityMultiplier,
+                      node->GetAttribute(L"GravityMultiplier", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitInitialRotation,
+                      node->GetAttribute(L"InitialRotation", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitInitialRotationRange,
+                      node->GetAttribute(L"InitialRotationRange", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitInitialRotationSpeed,
+                      node->GetAttribute(L"InitialRotationSpeed", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitInitialRotationSpeedRange,
+                      node->GetAttribute(L"InitialRotationSpeedRange", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitRotationalAcceleration,
+                      node->GetAttribute(L"RotationalAcceleration", g_emptyString).WideToFloat());
 
-    SetFloatFieldById(out, 0x1787, spawnSpread[0]);
-    SetFloatFieldById(out, 0x1788, spawnSpread[1]);
-    SetFloatFieldById(out, 0x1789, movementSpread[0]);
-    SetFloatFieldById(out, 0x178a, movementSpread[1]);
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitSpawnSpreadX, spawnSpread[0]);
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitSpawnSpreadY, spawnSpread[1]);
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitMovementSpreadX, movementSpread[0]);
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitMovementSpreadY, movementSpread[1]);
 
-    out->SetStringField(0x1828, &node->GetAttribute(L"TargetName", g_emptyString));
-    SetFloatFieldById(out, 0x1829, node->GetAttribute(L"TargetAttraction", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x182a, node->GetAttribute(L"TargetRadius", g_emptyString).WideToFloat());
+    out->SetStringField(Gff4::FieldId::MMHEmitterTargetName, &node->GetAttribute(L"TargetName", g_emptyString));
+    SetFloatFieldById(out, Gff4::FieldId::MMHEmitterTargetAttraction,
+                      node->GetAttribute(L"TargetAttraction", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHEmitterTargetRadius,
+                      node->GetAttribute(L"TargetRadius", g_emptyString).WideToFloat());
 
-    SetDwordFieldById(out, 0x1795,
+    SetDwordFieldById(out, Gff4::FieldId::MMHNodeEmitOrientationBehavior,
                       ParseOrientationBehavior(&node->GetAttribute(L"OrientationBehaviour", g_emptyString)));
-    SetDwordFieldById(out, 0x1796,
+    SetDwordFieldById(out, Gff4::FieldId::MMHNodeEmitParticleInheritance,
                       ParseParticleInheritance(&node->GetAttribute(L"ParticleInheritance", g_emptyString)));
-    SetByteFieldById(out, 0x185a,
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitType,
                      static_cast<unsigned char>(ParseEmitterType(&node->GetAttribute(L"EmitterType", g_emptyString))));
 
-    SetByteFieldById(out, 0x178c,
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitOptionsBirthrateInParticlesPerMeter,
                      node->GetAttribute(L"BirthrateInParticlesPerMeter", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, 0x178e,
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitOptionsParticlesAffectedByWind,
                      node->GetAttribute(L"ParticlesAffectedByWind", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, 0x1790, node->GetAttribute(L"ParticlesFollowPath", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, 0x1791, node->GetAttribute(L"LinkParticlesTogether", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, 0x1792, node->GetAttribute(L"UpdateOnlyWhenVisible", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, 0x1793,
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitOptionsParticlesFollowPath,
+                     node->GetAttribute(L"ParticlesFollowPath", g_emptyString).WideToLongSigned() != 0);
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitOptionsLinkParticlesTogether,
+                     node->GetAttribute(L"LinkParticlesTogether", g_emptyString).WideToLongSigned() != 0);
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitOptionsUpdateOnlyWhenVisible,
+                     node->GetAttribute(L"UpdateOnlyWhenVisible", g_emptyString).WideToLongSigned() != 0);
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitOptionsEnableParticleCollisions,
                      node->GetAttribute(L"EnableParticleCollisions", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, 0x1794,
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitOptionsInheritVelocityInsteadOfPos,
                      node->GetAttribute(L"InheritVelocityInsteadOfPosition", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, 0x182b,
+    SetByteFieldById(out, Gff4::FieldId::MMHEmitterSpawnDirectionTracksTarget,
                      node->GetAttribute(L"SpawnDirectionTracksTarget", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, 0x182c,
+    SetByteFieldById(out, Gff4::FieldId::MMHEmitterKillParticleWhenTargetHit,
                      node->GetAttribute(L"KillParticleWhenTargetHit", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, 0x185f, node->GetAttribute(L"PhysicsEmitter", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, 0x1863, node->GetAttribute(L"PhysicsObjectSpawn", g_emptyString).WideToLongSigned() != 0);
+    SetByteFieldById(out, Gff4::FieldId::MMHEmitterIsPhysicsEmitter,
+                     node->GetAttribute(L"PhysicsEmitter", g_emptyString).WideToLongSigned() != 0);
+    SetByteFieldById(out, Gff4::FieldId::MMHEmitterIsPhysicsObjectSpawnEmitter,
+                     node->GetAttribute(L"PhysicsObjectSpawn", g_emptyString).WideToLongSigned() != 0);
 
-    SetFloatFieldById(out, 0x188a, node->GetAttribute(L"Bounciness", g_emptyString).WideToFloat());
-    SetFloatFieldById(out, 0x188b, node->GetAttribute(L"Friction", g_emptyString).WideToFloat());
-    out->SetStringField(0x188c, &node->GetAttribute(L"MeshParticleModel", g_emptyString));
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitOptionsBounciness,
+                      node->GetAttribute(L"Bounciness", g_emptyString).WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitOptionsFriction,
+                      node->GetAttribute(L"Friction", g_emptyString).WideToFloat());
+    out->SetStringField(Gff4::FieldId::MMHNodeEmitMeshParticleModelName,
+                        &node->GetAttribute(L"MeshParticleModel", g_emptyString));
 
-    SetFloatFieldById(out, 0x1786, GetAttr(node, L"InvMovementSpreadUpdateDelay", L"1000").WideToFloat());
-    SetDwordFieldById(out, 0x18a4, GetAttr(node, L"UVDistributionSize", L"1").WideToLongSigned());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeInvEmitterMovementSpreadUpdateDelay,
+                      GetAttr(node, L"InvMovementSpreadUpdateDelay", L"1000").WideToFloat());
+    SetDwordFieldById(out, Gff4::FieldId::MMHNodeEmitUvDistributionSize,
+                      GetAttr(node, L"UVDistributionSize", L"1").WideToLongSigned());
 
-    SetByteFieldById(out, 0x18a5, node->GetAttribute(L"IgnoreDistortion", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, 0x18b1, node->GetAttribute(L"SplatEmitter", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, 0x18b3,
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitIgnoreDistortion,
+                     node->GetAttribute(L"IgnoreDistortion", g_emptyString).WideToLongSigned() != 0);
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitCanParticlesSplat,
+                     node->GetAttribute(L"SplatEmitter", g_emptyString).WideToLongSigned() != 0);
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitLod,
                      static_cast<unsigned char>(node->GetAttribute(L"LOD", g_emptyString).WideToLongSigned()));
 
     Math::Vector4f axis(0.0f, 0.0f, 0.0f);
     ParseVector3Text(GetAttr(node, L"MeshParticleUpAxis", L"0 0 1"), &axis.x);
-    out->SetVector4Field(out->GetTemplateView().FindFieldById(0x189e), &axis.x);
+    out->SetVector4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeEmitMeshParticleUpAxis), &axis.x);
 
     ParseVector3Text(GetAttr(node, L"MeshParticleRollAxis", L"1 0 0"), &axis.x);
-    out->SetVector4Field(out->GetTemplateView().FindFieldById(0x189f), &axis.x);
+    out->SetVector4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeEmitMeshParticleRollAxis), &axis.x);
 
     Math::Vector4f worldAccel(0.0f, 0.0f, 0.0f);
     ParseVector3Text(GetAttr(node, L"WorldAxisAcceleration", L"0 0 0"), &worldAccel.x);
-    out->SetVector4Field(out->GetTemplateView().FindFieldById(0x1896), &worldAccel.x);
+    out->SetVector4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeEmitWorldAxisAcceleration),
+                         &worldAccel.x);
 
-    SetByteFieldById(out, 0x189a,
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitOptionsObjectSpaceAcceleration,
                      node->GetAttribute(L"ObjectSpaceAcceleration", g_emptyString).WideToLongSigned() != 0);
 
     Math::Vector4f colorMult(0.0f, 0.0f, 0.0f, 0.0f);
     ParseVector4Text(GetAttr(node, L"AgeMapColorMultiplier", "1 1 1 1"), &colorMult.x);
-    out->SetDword4Field(out->GetTemplateView().FindFieldById(0x1887), &colorMult.x);
+    out->SetDword4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodeEmitAgemapColorMultiplier),
+                        &colorMult.x);
 
-    SetFloatFieldById(out, 0x1888, GetAttr(node, L"AgeMapScaleXMultiplier", "1").WideToFloat());
-    SetFloatFieldById(out, 0x1889, GetAttr(node, L"AgeMapScaleYMultiplier", "1").WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitAgemapScalexMultiplier,
+                      GetAttr(node, L"AgeMapScaleXMultiplier", "1").WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitAgemapScaleyMultiplier,
+                      GetAttr(node, L"AgeMapScaleYMultiplier", "1").WideToFloat());
 
     unsigned int rows = node->GetAttribute(L"FlipbookRows", g_emptyString).WideToLong();
     unsigned int columns = node->GetAttribute(L"FlipbookColumns", g_emptyString).WideToLong();
@@ -1840,13 +1921,16 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Nod
         flipType = 0;
     }
 
-    SetFloatFieldById(out, 0x1824, node->GetAttribute(L"FramesPerSecond", g_emptyString).WideToFloat());
-    SetByteFieldById(out, 0x182d, static_cast<unsigned char>(flipType));
-    SetByteFieldById(out, 0x1825, static_cast<unsigned char>(rows));
-    SetByteFieldById(out, 0x1826, static_cast<unsigned char>(columns));
-    SetByteFieldById(out, 0x1827, node->GetAttribute(L"RandomStartFrame", g_emptyString).WideToLong() != 0);
-    out->SetStringField(0x18b5, &node->GetAttribute(L"UserParamName", g_emptyString));
-    SetByteFieldById(out, 0x18c4, node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0);
+    SetFloatFieldById(out, Gff4::FieldId::MMHFlipbookFramesPerSecond,
+                      node->GetAttribute(L"FramesPerSecond", g_emptyString).WideToFloat());
+    SetByteFieldById(out, Gff4::FieldId::MMHEmitterFlipbookType, static_cast<unsigned char>(flipType));
+    SetByteFieldById(out, Gff4::FieldId::MMHFlipbookRows, static_cast<unsigned char>(rows));
+    SetByteFieldById(out, Gff4::FieldId::MMHFlipbookColumns, static_cast<unsigned char>(columns));
+    SetByteFieldById(out, Gff4::FieldId::MMHFlipbookRandomStartFrame,
+                     node->GetAttribute(L"RandomStartFrame", g_emptyString).WideToLong() != 0);
+    out->SetStringField(Gff4::FieldId::MMHNodeEmitUserParamName, &node->GetAttribute(L"UserParamName", g_emptyString));
+    SetByteFieldById(out, Gff4::FieldId::MMHUseVariationTint,
+                     node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0);
 }
 
 // FUNCTION: 0x005A1960
@@ -1858,61 +1942,72 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLSplatParticle(XML_Document_N
     color[2] = 0.0f;
     color[3] = 0.0f;
     ParseVector4Text(GetAttr(node, L"AgeMapColorMultiplier", "1 1 1 1"), color);
-    SetFloatFieldById(out, 0x18a6, GetAttr(node, L"Width", L"0").WideToFloat());
-    SetFloatFieldById(out, 0x18a7, GetAttr(node, L"Height", L"0").WideToFloat());
-    SetDwordFieldById(out, 0x18a8, GetAttr(node, L"NumSamplesW", L"0").WideToLong());
-    SetDwordFieldById(out, 0x18a9, GetAttr(node, L"NumSamplesH", L"0").WideToLong());
-    SetFloatFieldById(out, 0x18aa, GetAttr(node, L"OrientationRangeRadians", L"0").WideToFloat());
-    SetFloatFieldById(out, 0x18ab, GetAttr(node, L"Lifespan", L"0").WideToFloat());
-    out->SetStringField(0x18b4, &node->GetAttribute(L"MaterialObject", g_emptyString));
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsWidth, GetAttr(node, L"Width", L"0").WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsHeight, GetAttr(node, L"Height", L"0").WideToFloat());
+    SetDwordFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsNumsamplesWidth,
+                      GetAttr(node, L"NumSamplesW", L"0").WideToLong());
+    SetDwordFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsNumsamplesHeight,
+                      GetAttr(node, L"NumSamplesH", L"0").WideToLong());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsOrientationRange,
+                      GetAttr(node, L"OrientationRangeRadians", L"0").WideToFloat());
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsLife, GetAttr(node, L"Lifespan", L"0").WideToFloat());
+    out->SetStringField(Gff4::FieldId::MMHNodeEmitSplatParamsMaterialName,
+                        &node->GetAttribute(L"MaterialObject", g_emptyString));
     {
         Gff4::TemplateView t;
-        out->SetDword4Field(out->GetTemplateView(&t)->FindFieldById(0x18c8), color);
+        out->SetDword4Field(
+            out->GetTemplateView(&t)->FindFieldById(Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier), color);
     }
     unsigned int flip = ParseFlipbookType(&node->GetAttribute(L"FlipbookType", g_emptyString));
-    SetByteFieldById(out, 0x18ac, static_cast<unsigned char>(flip));
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookType, static_cast<unsigned char>(flip));
     int rows = node->GetAttribute(L"FlipbookRows", g_emptyString).WideToLong();
     int cols = node->GetAttribute(L"FlipbookColumns", g_emptyString).WideToLong();
-    SetByteFieldById(out, 0x18ae, static_cast<unsigned char>(rows));
-    SetByteFieldById(out, 0x18af, static_cast<unsigned char>(cols));
-    SetFloatFieldById(out, 0x18ad, node->GetAttribute(L"FramesPerSecond", g_emptyString).WideToFloat());
-    SetByteFieldById(out, 0x18b0, node->GetAttribute(L"RandomStartFrame", g_emptyString).WideToLong() != 0);
-    SetByteFieldById(out, 0x18c5, node->GetAttribute(L"HoldLastFrame", g_emptyString).WideToLong() != 0);
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRows, static_cast<unsigned char>(rows));
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookColumns, static_cast<unsigned char>(cols));
+    SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookFramesPerSecond,
+                      node->GetAttribute(L"FramesPerSecond", g_emptyString).WideToFloat());
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRandomStartFrame,
+                     node->GetAttribute(L"RandomStartFrame", g_emptyString).WideToLong() != 0);
+    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitSplatparamsHoldLastFrame,
+                     node->GetAttribute(L"HoldLastFrame", g_emptyString).WideToLong() != 0);
 }
 
 // FUNCTION: 0x005A20C0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitterGroup(XML_Document_Node *node, Gff4::FlatRef *out)
 {
-    out->SetStringField(0x1770, &node->GetAttribute(L"Name", g_emptyString));
-    out->SetStringField(0x1771, &node->GetAttribute(L"MaterialObject", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHName, &node->GetAttribute(L"Name", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHMaterialObject, &node->GetAttribute(L"MaterialObject", g_emptyString));
 }
 
 // FUNCTION: 0x005A2190
 void GraphicsStructures::XMLToGff4Converter::ReadXMLEmitterAttachment(XML_Document_Node *node, Gff4::FlatRef *out)
 {
-    SetDwordFieldById(out, 0x1866, ParseEmitterAttachmentType(&node->GetAttribute(L"Type", g_emptyString)));
-    out->SetStringField(0x1867, &node->GetAttribute(L"Name", g_emptyString));
-    SetByteFieldById(out, 0x18c6, node->GetAttribute(L"SpawnOnSurface", g_emptyString).WideToLong() != 0);
-    SetByteFieldById(out, 0x18c7, node->GetAttribute(L"UseNormalForVelocity", g_emptyString).WideToLong() != 0);
+    SetDwordFieldById(out, Gff4::FieldId::MMHEmitterEmitterAttachmentType,
+                      ParseEmitterAttachmentType(&node->GetAttribute(L"Type", g_emptyString)));
+    out->SetStringField(Gff4::FieldId::MMHEmitterEmitterAttachmentName, &node->GetAttribute(L"Name", g_emptyString));
+    SetByteFieldById(out, Gff4::FieldId::MMHEmitterEmitterAttachmentSpawnOnSurface,
+                     node->GetAttribute(L"SpawnOnSurface", g_emptyString).WideToLong() != 0);
+    SetByteFieldById(out, Gff4::FieldId::MMHEmitterEmitterAttachmentUseNormalForVelocity,
+                     node->GetAttribute(L"UseNormalForVelocity", g_emptyString).WideToLong() != 0);
 }
 
 // FUNCTION: 0x005A2360
 void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeTerrain(XML_Document_Node *node, Gff4::FlatRef *out)
 {
-    out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
-    out->SetStringField(0x1774, &node->GetAttribute(L"ID", g_emptyString));
-    out->SetStringField(0x1771, &node->GetAttribute(L"MaterialObject", g_emptyString));
-    out->SetStringField(0x1772, &node->GetAttribute(L"MaterialLibrary", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHName, &node->GetAttribute(L"Name", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHID, &node->GetAttribute(L"ID", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHMaterialObject, &node->GetAttribute(L"MaterialObject", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHMaterialLibrary, &node->GetAttribute(L"MaterialLibrary", g_emptyString));
 }
 
 // FUNCTION: 0x005A24B0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLAttribute(XML_Document_Node *node, Gff4::FlatRef *out)
 {
     {
-        out->SetStringField(0x17a1, (&node->GetAttribute(L"AttributeName", g_emptyString)));
+        out->SetStringField(Gff4::FieldId::MMHAttributeName, (&node->GetAttribute(L"AttributeName", g_emptyString)));
     }
     {
-        out->SetStringField(0x17a2, (&node->GetAttribute(L"SourceName", g_emptyString)));
+        out->SetStringField(Gff4::FieldId::MMHAttributeSourceName, (&node->GetAttribute(L"SourceName", g_emptyString)));
     }
 }
 
@@ -1921,17 +2016,19 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLExport(XML_Document_Node *no
 {
     ECBase::ECString name = node->GetAttribute(L"ExportName", g_emptyString).ToLowerAscii();
     l0d4[name] = *out;
-    out->SetStringField(0x17a4, &name);
-    SetDwordFieldById(out, 0x185e, GetExportValueId(&node->GetAttribute(L"TagName", g_emptyString)));
-    SetDwordFieldById(out, 0x17a5, ParseExportControllerType(&node->GetAttribute(L"ControllerType", g_emptyString)));
+    out->SetStringField(Gff4::FieldId::MMHExportExportName, &name);
+    SetDwordFieldById(out, Gff4::FieldId::MMHExportTagVariableType,
+                      GetExportValueId(&node->GetAttribute(L"TagName", g_emptyString)));
+    SetDwordFieldById(out, Gff4::FieldId::MMHExportControllerType,
+                      ParseExportControllerType(&node->GetAttribute(L"ControllerType", g_emptyString)));
 }
 
 // FUNCTION: 0x005A2740
 void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeCrustHierarchy(XML_Document_Node *xmlNode,
                                                                        Gff4::FlatRef *flatRef)
 {
-    flatRef->SetStringField(6000, &xmlNode->GetAttribute(L"Name", g_emptyString));
-    SetByteFieldById(flatRef, 0x185b,
+    flatRef->SetStringField(Gff4::FieldId::MMHName, &xmlNode->GetAttribute(L"Name", g_emptyString));
+    SetByteFieldById(flatRef, Gff4::FieldId::MMHNodeCrustHookID,
                      static_cast<unsigned char>(xmlNode->GetAttribute(L"HookID", g_emptyString).WideToLong()));
 }
 
@@ -1944,7 +2041,7 @@ static inline void WriteClothFlag(XML_Document_Node *node, Gff4::FlatRef *out, u
 // FUNCTION: 0x005A2830
 void GraphicsStructures::XMLToGff4Converter::ReadXMLNamedNode(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
-    flatRef->SetStringField(6000, &xmlNode->GetAttribute(L"Name", g_emptyString));
+    flatRef->SetStringField(Gff4::FieldId::MMHName, &xmlNode->GetAttribute(L"Name", g_emptyString));
 }
 
 // FUNCTION: 0x005A28B0
@@ -2001,57 +2098,58 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeCloth(XML_Document_Node 
         this->ParseVector3Text(attr, &externalAcceleration.x);
     }
 
-    out->SetStringField(0x1770, &node->GetAttribute(L"Name", g_emptyString));
-    out->SetStringField(0x1774, &node->GetAttribute(L"ID", g_emptyString));
-    out->SetStringField(0x1771, &node->GetAttribute(L"MaterialObject", g_emptyString));
-    out->SetStringField(0x1772, &node->GetAttribute(L"MaterialLibrary", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHName, &node->GetAttribute(L"Name", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHID, &node->GetAttribute(L"ID", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHMaterialObject, &node->GetAttribute(L"MaterialObject", g_emptyString));
+    out->SetStringField(Gff4::FieldId::MMHMaterialLibrary, &node->GetAttribute(L"MaterialLibrary", g_emptyString));
 
-    WriteClothFlag(node, out, 0x1820, L"CastRuntimeShadow");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHMeshCastRuntimeShadow, L"CastRuntimeShadow");
 
-    SetFloatFieldById(out, 0x1833, thickness);
-    SetFloatFieldById(out, 0x1834, density);
-    SetFloatFieldById(out, 0x1835, bendingStiffness);
-    SetFloatFieldById(out, 0x1836, stretchingStiffness);
-    SetFloatFieldById(out, 0x1837, dampingCoefficient);
-    SetFloatFieldById(out, 0x1838, friction);
-    SetFloatFieldById(out, 0x1839, pressure);
-    SetFloatFieldById(out, 0x183a, tearFactor);
-    SetFloatFieldById(out, 0x183b, collisionResponse);
-    SetFloatFieldById(out, 0x183c, attachmentResponse);
-    SetFloatFieldById(out, 0x183d, attachmentTearFactor);
-    SetDwordFieldById(out, 0x183e, solverIterations);
-    out->SetVector4Field(out->GetTemplateView().FindFieldById(0x183f), &externalAcceleration.x);
-    SetFloatFieldById(out, 0x1840, wakeUpCounter);
-    SetFloatFieldById(out, 0x1841, sleepLinearVelocity);
+    SetFloatFieldById(out, Gff4::FieldId::MMHClothThickness, thickness);
+    SetFloatFieldById(out, Gff4::FieldId::MMHClothDensity, density);
+    SetFloatFieldById(out, Gff4::FieldId::MMHClothBendingStiffness, bendingStiffness);
+    SetFloatFieldById(out, Gff4::FieldId::MMHClothStretchingStiffness, stretchingStiffness);
+    SetFloatFieldById(out, Gff4::FieldId::MMHClothDampingCoefficient, dampingCoefficient);
+    SetFloatFieldById(out, Gff4::FieldId::MMHClothFriction, friction);
+    SetFloatFieldById(out, Gff4::FieldId::MMHClothPressure, pressure);
+    SetFloatFieldById(out, Gff4::FieldId::MMHClothTearFactor, tearFactor);
+    SetFloatFieldById(out, Gff4::FieldId::MMHClothCollisionResponseCoefficient, collisionResponse);
+    SetFloatFieldById(out, Gff4::FieldId::MMHClothAttachmentResponseCoefficient, attachmentResponse);
+    SetFloatFieldById(out, Gff4::FieldId::MMHClothAttachmentTearFactor, attachmentTearFactor);
+    SetDwordFieldById(out, Gff4::FieldId::MMHClothSolverIterations, solverIterations);
+    out->SetVector4Field(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHClothExternalAcceleration),
+                         &externalAcceleration.x);
+    SetFloatFieldById(out, Gff4::FieldId::MMHClothWakeUpCounter, wakeUpCounter);
+    SetFloatFieldById(out, Gff4::FieldId::MMHClothSleepLinearVelocity, sleepLinearVelocity);
 
-    WriteClothFlag(node, out, 0x1843, L"CF_PRESSURE");
-    WriteClothFlag(node, out, 0x1844, L"CF_STATIC");
-    WriteClothFlag(node, out, 0x1845, L"CF_DISABLE_COLLISION");
-    WriteClothFlag(node, out, 0x1846, L"CF_SELFCOLLISION");
-    WriteClothFlag(node, out, 0x1847, L"CF_VISUALIZATION");
-    WriteClothFlag(node, out, 0x1848, L"CF_GRAVITY");
-    WriteClothFlag(node, out, 0x1849, L"CF_BENDING");
-    WriteClothFlag(node, out, 0x184a, L"CF_BENDING_ORTHO");
-    WriteClothFlag(node, out, 0x184b, L"CF_DAMPING");
-    WriteClothFlag(node, out, 0x184c, L"CF_COLLISION_TWOWAY");
-    WriteClothFlag(node, out, 0x184d, L"CF_TRIANGLE_COLLISION");
-    WriteClothFlag(node, out, 0x184e, L"CF_TEARABLE");
-    WriteClothFlag(node, out, 0x184f, L"CF_HARDWARE");
-    WriteClothFlag(node, out, 0x1850, L"CF_COMDAMPING");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHClothFlagPressure, L"CF_PRESSURE");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHClothFlagStatic, L"CF_STATIC");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHClothFlagDisableCollision, L"CF_DISABLE_COLLISION");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHClothFlagSelfcollision, L"CF_SELFCOLLISION");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHClothFlagVisualization, L"CF_VISUALIZATION");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHClothFlagGravity, L"CF_GRAVITY");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHClothFlagBending, L"CF_BENDING");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHClothFlagBendingOrtho, L"CF_BENDING_ORTHO");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHClothFlagDamping, L"CF_DAMPING");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHClothFlagCollisionTwoway, L"CF_COLLISION_TWOWAY");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHClothFlagTriangleCollision, L"CF_TRIANGLE_COLLISION");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHClothFlagTearable, L"CF_TEARABLE");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHClothFlagHardware, L"CF_HARDWARE");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHClothFlagComdamping, L"CF_COMDAMPING");
 
-    WriteClothFlag(node, out, 0x17af, L"TAG_COLLISIONMASK_ALL");
-    WriteClothFlag(node, out, 0x17b0, L"TAG_COLLISIONMASK_NONE");
-    WriteClothFlag(node, out, 0x17b1, L"TAG_COLLISIONMASK_ITEMS");
-    WriteClothFlag(node, out, 0x17b2, L"TAG_COLLISIONMASK_CREATURES");
-    WriteClothFlag(node, out, 0x17b3, L"TAG_COLLISIONMASK_PLACEABLES");
-    WriteClothFlag(node, out, 0x17b4, L"TAG_COLLISIONMASK_TRIGGERS");
-    WriteClothFlag(node, out, 0x17b5, L"TAG_COLLISIONMASK_STATICGEOMETRY");
-    WriteClothFlag(node, out, 0x1822, L"TAG_COLLISIONMASK_EFFECTS");
-    WriteClothFlag(node, out, 0x1823, L"TAG_COLLISIONMASK_WAYPOINTS");
-    WriteClothFlag(node, out, 0x17b6, L"TAG_COLLISIONMASK_NONWALKABLE");
-    WriteClothFlag(node, out, 0x18a1, L"TAG_COLLISIONMASK_WALKABLE");
-    WriteClothFlag(node, out, 0x1885, L"TAG_COLLISIONMASK_WATER");
-    WriteClothFlag(node, out, 0x1897, L"TAG_COLLISIONMASK_TERRAIN_WALL");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHShapeCollisionMaskAll, L"TAG_COLLISIONMASK_ALL");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHShapeCollisionMaskNone, L"TAG_COLLISIONMASK_NONE");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHShapeCollisionMaskItems, L"TAG_COLLISIONMASK_ITEMS");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHShapeCollisionMaskCreatures, L"TAG_COLLISIONMASK_CREATURES");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHShapeCollisionMaskPlaceables, L"TAG_COLLISIONMASK_PLACEABLES");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHShapeCollisionMaskTriggers, L"TAG_COLLISIONMASK_TRIGGERS");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHShapeCollisionMaskStaticGeometry, L"TAG_COLLISIONMASK_STATICGEOMETRY");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHShapeCollisionMaskEffects, L"TAG_COLLISIONMASK_EFFECTS");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHShapeCollisionMaskWaypoints, L"TAG_COLLISIONMASK_WAYPOINTS");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHShapeCollisionMaskNonwalkable, L"TAG_COLLISIONMASK_NONWALKABLE");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHShapeCollisionMaskWalkable, L"TAG_COLLISIONMASK_WALKABLE");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHShapeCollisionMaskWater, L"TAG_COLLISIONMASK_WATER");
+    WriteClothFlag(node, out, Gff4::FieldId::MMHShapeCollisionMaskTerrainWall, L"TAG_COLLISIONMASK_TERRAIN_WALL");
 
     if (!meshChunk)
         return;
@@ -2064,7 +2162,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeCloth(XML_Document_Node 
     }
     Physics::MemoryReadStream readStream = stream->MakeReadStream();
     unsigned int offset = out->file->AppendByteArray(readStream.length, readStream.data);
-    out->SetOffsetField(out->GetTemplateView().FindFieldById(0x1858), offset);
+    out->SetOffsetField(out->GetTemplateView().FindFieldById(Gff4::FieldId::MMHClothCookedDataStream), offset);
     delete stream;
     clothPoints.clear();
     clothIndices.clear();
@@ -2119,21 +2217,21 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
     builder->Finish();
     meshChunk = builder->TakeMeshChunk();
     if (!meshChunk->name.empty())
-        out->SetStringField(2, &meshChunk->name);
-    SetDwordFieldById(out, 0x1f40, meshChunk->vertexSize);
-    SetDwordValueById(out, 0x1f41, meshChunk->vertexCount);
-    SetDwordValueById(out, 0x1f42, meshChunk->indexCount);
-    SetDwordValueById(out, 0x1f43, meshChunk->primitiveType);
-    SetDwordValueById(out, 0x1f44, meshChunk->indexFormat);
+        out->SetStringField(Gff4::FieldId::Name, &meshChunk->name);
+    SetDwordFieldById(out, Gff4::FieldId::MeshChunkVertexSize, meshChunk->vertexSize);
+    SetDwordValueById(out, Gff4::FieldId::MeshChunkVertexCount, meshChunk->vertexCount);
+    SetDwordValueById(out, Gff4::FieldId::MeshChunkIndexCount, meshChunk->indexCount);
+    SetDwordValueById(out, Gff4::FieldId::MeshChunkPrimitiveType, meshChunk->primitiveType);
+    SetDwordValueById(out, Gff4::FieldId::MeshChunkIndexFormat, meshChunk->indexFormat);
 
     Gff4::FlatFile *file = out->file;
     unsigned int vertices = file->AppendByteArray(meshChunk->GetVertexDataSize(), meshChunk->vertexData);
     file = out->file;
     unsigned int indices = file->AppendByteArray(meshChunk->GetIndexDataSize(), meshChunk->indexData);
-    out->SetOffsetField(out->GetTemplateView().FindFieldById(0x1f56), vertices);
-    out->SetOffsetField(out->GetTemplateView().FindFieldById(0x1f57), indices);
+    out->SetOffsetField(out->GetTemplateView().FindFieldById(Gff4::FieldId::MeshVertexData), vertices);
+    out->SetOffsetField(out->GetTemplateView().FindFieldById(Gff4::FieldId::MeshIndexData), indices);
 
-    Gff4::Field *field = out->GetTemplateView().FindFieldById(0x1f54);
+    Gff4::Field *field = out->GetTemplateView().FindFieldById(Gff4::FieldId::MeshChunkBounds);
     Gff4::FlatRef bounds;
     if (field)
     {
@@ -2146,15 +2244,15 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
     Math::Sphere sphere;
     Math::AABB box;
     meshChunk->GetBounds(&sphere, &box);
-    StoreVector(bounds, 0x1f51, box.min, 1.0f);
-    StoreVector(bounds, 0x1f52, box.max, 1.0f);
-    StoreVector(bounds, 0x1f53, sphere.center, sphere.radius);
+    StoreVector(bounds, Gff4::FieldId::MeshBoundsBoxMin, box.min, 1.0f);
+    StoreVector(bounds, Gff4::FieldId::MeshBoundsBoxMax, box.max, 1.0f);
+    StoreVector(bounds, Gff4::FieldId::MeshBoundsSphere, sphere.center, sphere.radius);
 
     VertexElement *elements = meshChunk->vertexElements;
     unsigned int count = CountVertexElements(elements);
     Gff4::FlatFile *vertexFile = out->file;
     unsigned int offset = vertexFile->AllocStructArray(tmplVertexDecl, count, 0);
-    out->SetOffsetField(out->GetTemplateView().FindFieldById(0x1f59), offset);
+    out->SetOffsetField(out->GetTemplateView().FindFieldById(Gff4::FieldId::MeshChunkVertexDeclarator), offset);
     Gff4::FlatListRef list;
     out->file->GetOffsetFirstRefAt(&list, offset);
     for (unsigned int i = 0; i < count; ++i)
@@ -2174,12 +2272,15 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLClothAttachment(XML_Document
 {
     int type = ParseClothAttachmentType(&node->GetAttribute(L"Type", g_emptyString));
     unsigned int typeValue = type;
-    SetDwordFieldById(out, 0x1851, typeValue);
-    SetByteFieldById(out, 0x1853, node->GetAttribute(L"TwoWayAttachment", g_emptyString).WideToLong() != 0);
-    SetByteFieldById(out, 0x1854, node->GetAttribute(L"TearableAttachment", g_emptyString).WideToLong() != 0);
+    SetDwordFieldById(out, Gff4::FieldId::MMHClothAttachmentType, typeValue);
+    SetByteFieldById(out, Gff4::FieldId::MMHClothAttachmentFlagTwoWayAttachment,
+                     node->GetAttribute(L"TwoWayAttachment", g_emptyString).WideToLong() != 0);
+    SetByteFieldById(out, Gff4::FieldId::MMHClothAttachmentFlagTearableAttachment,
+                     node->GetAttribute(L"TearableAttachment", g_emptyString).WideToLong() != 0);
     if (type == 2 || type == 3)
     {
-        out->SetStringField(0x1855, &node->GetAttribute(L"ShapeName", g_emptyString));
+        out->SetStringField(Gff4::FieldId::MMHClothAttachmentShapeName,
+                            &node->GetAttribute(L"ShapeName", g_emptyString));
         if (type == 3)
         {
             Vector3f pos;
@@ -2187,8 +2288,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLClothAttachment(XML_Document
             localPos = node->GetAttribute(L"LocalPos", g_emptyString);
             if (!localPos.empty())
                 ParseVector3Text(localPos, &pos.x);
-            SetDwordFieldById(out, 0x1856, node->GetAttribute(L"VertexID", g_emptyString).WideToLong());
-            SetVectorField(out, 0x1857, &pos.x);
+            SetDwordFieldById(out, Gff4::FieldId::MMHClothAttachmentVertexID,
+                              node->GetAttribute(L"VertexID", g_emptyString).WideToLong());
+            SetVectorField(out, Gff4::FieldId::MMHClothAttachmentLocalPos, &pos.x);
         }
     }
 }
@@ -2215,71 +2317,84 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLShape(XML_Document_Node *nod
     allow = node->GetAttribute(L"AllowEmitterSpawn", g_emptyString);
     int enabled = allow.empty() ? 1 : allow.WideToLong();
     unsigned value = type;
-    SetDwordFieldById(ref, 0x17aa, value);
-    ref->SetStringField(0x1861, &node->GetAttribute(L"Name", g_emptyString));
-    ref->SetStringField(0x17ab, &node->GetAttribute(L"PMatName", g_emptyString));
-    ref->SetFloat4Field(ref->GetTemplateView().FindFieldById(0x17ac), &rotation.x);
-    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(0x17ad), position);
+    SetDwordFieldById(ref, Gff4::FieldId::MMHShapeType, value);
+    ref->SetStringField(Gff4::FieldId::MMHShapeName, &node->GetAttribute(L"Name", g_emptyString));
+    ref->SetStringField(Gff4::FieldId::MMHShapePmatName, &node->GetAttribute(L"PMatName", g_emptyString));
+    ref->SetFloat4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHShapeRotation), &rotation.x);
+    ref->SetVector4Field(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHShapePosition), position);
     {
         unsigned groupValue = group;
-        SetDwordFieldById(ref, 0x1865, groupValue);
+        SetDwordFieldById(ref, Gff4::FieldId::MMHCollisionGroup, groupValue);
     }
-    SetByteFieldById(ref, 0x17af, node->GetAttribute(L"GROUP_MASK_ALL", g_emptyString).EqualsNoCase(L"true"));
-    SetByteFieldById(ref, 0x17b0, node->GetAttribute(L"GROUP_MASK_NONE", g_emptyString).EqualsNoCase(L"true"));
-    SetByteFieldById(ref, 0x17b1, node->GetAttribute(L"GROUP_MASK_ITEMS", g_emptyString).EqualsNoCase(L"true"));
-    SetByteFieldById(ref, 0x17b2, node->GetAttribute(L"GROUP_MASK_CREATURES", g_emptyString).EqualsNoCase(L"true"));
-    SetByteFieldById(ref, 0x17b3, node->GetAttribute(L"GROUP_MASK_PLACEABLES", g_emptyString).EqualsNoCase(L"true"));
-    SetByteFieldById(ref, 0x17b4, node->GetAttribute(L"GROUP_MASK_TRIGGERS", g_emptyString).EqualsNoCase(L"true"));
-    SetByteFieldById(ref, 0x17b5,
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeCollisionMaskAll,
+                     node->GetAttribute(L"GROUP_MASK_ALL", g_emptyString).EqualsNoCase(L"true"));
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeCollisionMaskNone,
+                     node->GetAttribute(L"GROUP_MASK_NONE", g_emptyString).EqualsNoCase(L"true"));
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeCollisionMaskItems,
+                     node->GetAttribute(L"GROUP_MASK_ITEMS", g_emptyString).EqualsNoCase(L"true"));
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeCollisionMaskCreatures,
+                     node->GetAttribute(L"GROUP_MASK_CREATURES", g_emptyString).EqualsNoCase(L"true"));
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeCollisionMaskPlaceables,
+                     node->GetAttribute(L"GROUP_MASK_PLACEABLES", g_emptyString).EqualsNoCase(L"true"));
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeCollisionMaskTriggers,
+                     node->GetAttribute(L"GROUP_MASK_TRIGGERS", g_emptyString).EqualsNoCase(L"true"));
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeCollisionMaskStaticGeometry,
                      node->GetAttribute(L"GROUP_MASK_STATICGEOMETRY", g_emptyString).EqualsNoCase(L"true"));
-    SetByteFieldById(ref, 0x1822, node->GetAttribute(L"GROUP_MASK_EFFECTS", g_emptyString).EqualsNoCase(L"true"));
-    SetByteFieldById(ref, 0x1823, node->GetAttribute(L"GROUP_MASK_WAYPOINTS", g_emptyString).EqualsNoCase(L"true"));
-    SetByteFieldById(ref, 0x17b6, node->GetAttribute(L"GROUP_MASK_NONWALKABLE", g_emptyString).EqualsNoCase(L"true"));
-    SetByteFieldById(ref, 0x18a1, node->GetAttribute(L"GROUP_MASK_WALKABLE", g_emptyString).EqualsNoCase(L"true"));
-    SetByteFieldById(ref, 0x1885, node->GetAttribute(L"GROUP_MASK_WATER", g_emptyString).EqualsNoCase(L"true"));
-    SetByteFieldById(ref, 0x1897, node->GetAttribute(L"GROUP_MASK_TERRAIN_WALL", g_emptyString).EqualsNoCase(L"true"));
-    SetByteFieldById(ref, 0x1864, enabled != 0);
-    SetByteFieldById(ref, 0x186c, node->GetAttribute(L"Fadeable", g_emptyString).EqualsNoCase(L"true"));
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeCollisionMaskEffects,
+                     node->GetAttribute(L"GROUP_MASK_EFFECTS", g_emptyString).EqualsNoCase(L"true"));
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeCollisionMaskWaypoints,
+                     node->GetAttribute(L"GROUP_MASK_WAYPOINTS", g_emptyString).EqualsNoCase(L"true"));
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeCollisionMaskNonwalkable,
+                     node->GetAttribute(L"GROUP_MASK_NONWALKABLE", g_emptyString).EqualsNoCase(L"true"));
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeCollisionMaskWalkable,
+                     node->GetAttribute(L"GROUP_MASK_WALKABLE", g_emptyString).EqualsNoCase(L"true"));
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeCollisionMaskWater,
+                     node->GetAttribute(L"GROUP_MASK_WATER", g_emptyString).EqualsNoCase(L"true"));
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeCollisionMaskTerrainWall,
+                     node->GetAttribute(L"GROUP_MASK_TERRAIN_WALL", g_emptyString).EqualsNoCase(L"true"));
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeAllowEmitterSpawn, enabled != 0);
+    SetByteFieldById(ref, Gff4::FieldId::MMHShapeFadeable,
+                     node->GetAttribute(L"Fadeable", g_emptyString).EqualsNoCase(L"true"));
     shapeVolume = 0.0f;
     switch (type)
     {
     case 2: {
         Gff4::FlatRef shape;
         file->GetRefAtOffset(&shape, file->AllocStruct(tmplPhyBox, 0));
-        ref->SetStructRefFieldById(0x1b56, &shape);
+        ref->SetStructRefFieldById(Gff4::FieldId::MMHShapeTypeStruct, &shape);
         ReadXMLShapeBox(node, &shape);
         break;
     }
     case 3: {
         Gff4::FlatRef shape;
         file->GetRefAtOffset(&shape, file->AllocStruct(tmplPhyCapsule, 0));
-        ref->SetStructRefFieldById(0x1b56, &shape);
+        ref->SetStructRefFieldById(Gff4::FieldId::MMHShapeTypeStruct, &shape);
         ReadXMLShapeCapsule(node, &shape);
         break;
     }
     case 1: {
         Gff4::FlatRef shape;
         file->GetRefAtOffset(&shape, file->AllocStruct(tmplPhySphere, 0));
-        ref->SetStructRefFieldById(0x1b56, &shape);
+        ref->SetStructRefFieldById(Gff4::FieldId::MMHShapeTypeStruct, &shape);
         ReadXMLShapeSphere(node, &shape);
         break;
     }
     case 5: {
         Gff4::FlatRef shape;
         file->GetRefAtOffset(&shape, file->AllocStruct(tmplPhyMesh, 0));
-        ref->SetStructRefFieldById(0x1b56, &shape);
+        ref->SetStructRefFieldById(Gff4::FieldId::MMHShapeTypeStruct, &shape);
         ReadPHYMeshShape(node, &shape);
         break;
     }
     case 4: {
         Gff4::FlatRef shape;
         file->GetRefAtOffset(&shape, file->AllocStruct(tmplPhyConvex, 0));
-        ref->SetStructRefFieldById(0x1b56, &shape);
+        ref->SetStructRefFieldById(Gff4::FieldId::MMHShapeTypeStruct, &shape);
         StorePHYMeshShapeCookedData(node, &shape);
         break;
     }
     }
-    SetFloatFieldById(ref, 0x1860, shapeVolume);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHShapeVolume, shapeVolume);
 }
 
 static inline void SetJointType(Gff4::FlatRef *out, unsigned int id, const unsigned int *v)
@@ -2363,20 +2478,21 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
     else
         values.torque = text.WideToFloat();
     values.type = ParseJointType(&node->GetAttribute(L"Type", g_emptyString));
-    ref->SetStringField(0x17be, &node->GetAttribute(L"Target", g_emptyString));
+    ref->SetStringField(Gff4::FieldId::MMHJointTarget, &node->GetAttribute(L"Target", g_emptyString));
     {
         values.value = values.type;
-        SetJointType(ref, 0x17bf, &values.value);
-        SetVectorField(ref, 0x17c1, &vectors.normal1.x);
-        SetVectorField(ref, 0x17c2, &vectors.normal2.x);
-        SetVectorField(ref, 0x17c3, &vectors.anchor1.x);
-        SetVectorField(ref, 0x17c4, &vectors.anchor2.x);
-        SetVectorField(ref, 0x17c5, &vectors.axis1.x);
-        SetVectorField(ref, 0x17c6, &vectors.axis2.x);
-        SetFloatFieldById(ref, 0x17c7, values.force);
-        SetFloatFieldById(ref, 0x17c8, values.torque);
+        SetJointType(ref, Gff4::FieldId::MMHJointType, &values.value);
+        SetVectorField(ref, Gff4::FieldId::MMHJointLocalNormal1, &vectors.normal1.x);
+        SetVectorField(ref, Gff4::FieldId::MMHJointLocalNormal2, &vectors.normal2.x);
+        SetVectorField(ref, Gff4::FieldId::MMHJointLocalAnchor1, &vectors.anchor1.x);
+        SetVectorField(ref, Gff4::FieldId::MMHJointLocalAnchor2, &vectors.anchor2.x);
+        SetVectorField(ref, Gff4::FieldId::MMHJointLocalAxis1, &vectors.axis1.x);
+        SetVectorField(ref, Gff4::FieldId::MMHJointLocalAxis2, &vectors.axis2.x);
+        SetFloatFieldById(ref, Gff4::FieldId::MMHJointMaxForce, values.force);
+        SetFloatFieldById(ref, Gff4::FieldId::MMHJointMaxTorque, values.torque);
     }
-    SetByteFieldById(ref, 0x17c9, node->GetAttribute(L"CollisionEnabled", g_emptyString).WideToLong() != 0);
+    SetByteFieldById(ref, Gff4::FieldId::MMHJointCollisionEnabled,
+                     node->GetAttribute(L"CollisionEnabled", g_emptyString).WideToLong() != 0);
     {
         Gff4::FlatFile *file = ref->file;
         Gff4::FlatRef child;
@@ -2384,56 +2500,56 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
         {
         case 0: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyCylinder, 0));
-            ref->SetStructRefFieldById(0x17c0, &child);
+            ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             break;
         }
         case 1: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyJointD6, 0));
-            ref->SetStructRefFieldById(0x17c0, &child);
+            ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             ReadXMLJointD6(values.node, &child);
             break;
         }
         case 2: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyDistance, 0));
-            ref->SetStructRefFieldById(0x17c0, &child);
+            ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             ReadXMLJointDistance(values.node, &child);
             break;
         }
         case 3: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyFixed, 0));
-            ref->SetStructRefFieldById(0x17c0, &child);
+            ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             break;
         }
         case 4: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPrismatic, 0));
-            ref->SetStructRefFieldById(0x17c0, &child);
+            ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             break;
         }
         case 5: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhy328, 0));
-            ref->SetStructRefFieldById(0x17c0, &child);
+            ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             break;
         }
         case 6: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPrismaticSpring, 0));
-            ref->SetStructRefFieldById(0x17c0, &child);
+            ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             break;
         }
         case 7: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPulley, 0));
-            ref->SetStructRefFieldById(0x17c0, &child);
+            ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             ReadXMLJointPulley(values.node, &child);
             break;
         }
         case 8: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyRevolute, 0));
-            ref->SetStructRefFieldById(0x17c0, &child);
+            ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             ReadXMLJointRevolute(values.node, &child);
             break;
         }
         case 9: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhySpherical, 0));
-            ref->SetStructRefFieldById(0x17c0, &child);
+            ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
             ReadXMLJointSpherical(values.node, &child);
             break;
         }
@@ -2566,7 +2682,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes(XML_Document_Node
         if (!offsets.empty())
         {
             unsigned blockOffset = file->AddCountedBlock(offsets.size(), 0);
-            ref->SetOffsetField(ref->GetTemplateView().FindFieldById(6999), blockOffset);
+            ref->SetOffsetField(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHChildren), blockOffset);
             Gff4::FlatBlockRef list = file->GetBlockRef(blockOffset);
             // The count is followed by (type word, byte offset) entries.
             for (unsigned i = 0; i < offsets.size(); ++i)
@@ -2807,7 +2923,7 @@ unsigned char GraphicsStructures::XMLToGff4Converter::ReadXMLPhysicsNodes(XML_Do
         if (!offsets.empty())
         {
             unsigned block = file->AddCountedBlock(offsets.size(), 0);
-            ref->SetOffsetField(ref->GetTemplateView().FindFieldById(6999), block);
+            ref->SetOffsetField(ref->GetTemplateView().FindFieldById(Gff4::FieldId::MMHChildren), block);
             Gff4::FlatBlockRef list = file->GetBlockRef(block);
             // The count is followed by (type word, byte offset) entries.
             for (unsigned i = 0; i < offsets.size(); ++i)
@@ -2860,426 +2976,426 @@ void GraphicsStructures::XMLToGff4Converter::DefineMMHTemplates(XML_Document_Nod
 {
     {
         Gff4::Template t(0x61746164); // 'data'
-        t.AddField(0x1817, 4);
-        t.AddField(0x1818, 0);
-        t.AddField(0x1819, 4);
-        t.AddField(0x181b, 0);
-        t.AddField(0x181c, 0);
-        t.AddField(0x181d, 4);
-        t.AddField(0x181e, 4);
-        t.AddField(0x181f, 4);
-        AddField(t, 0x10, 0x8000000a);
-        AddField(t, 8, 0x80000002);
+        t.AddField(Gff4::FieldId::MMHDataSemantic, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHDataIsIndexStream, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHDataType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHDataLooping, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHDataInstanced, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHDataCount, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHDataPrimitiveType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHDataFrequency, Gff4::kFieldTypeUint32);
+        AddField(t, Gff4::FieldId::Vector3fList, 0x8000000a);
+        AddField(t, Gff4::FieldId::Uint16List, 0x80000002);
         tmplData = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6c727477); // 'wtrl'
-        t.AddField(6000, 0xe);
-        t.AddField(0x1771, 0xe);
-        t.AddField(0x1894, 8);
-        t.AddField(0x1895, 8);
-        t.AddField(0x18c4, 0);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHMaterialObject, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHWeapontrailSegmentLength, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHWeapontrailDuration, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHUseVariationTint, Gff4::kFieldTypeUint8);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplWeaponTrail = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x786f6262); // 'bbox'
-        t.AddField(0x17a6, 0xc);
-        t.AddField(0x17a7, 0xc);
+        t.AddField(Gff4::FieldId::MMHBoundingBoxMin, Gff4::kFieldTypeVector4f);
+        t.AddField(Gff4::FieldId::MMHBoundingBoxMax, Gff4::kFieldTypeVector4f);
         tmplBoundingBox = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x73646e62); // 'bnds'
-        AddField(t, 0x1f51, 0xc);
-        AddField(t, 0x1f52, 0xc);
-        AddField(t, 0x1f53, 0xc);
+        AddField(t, Gff4::FieldId::MeshBoundsBoxMin, Gff4::kFieldTypeVector4f);
+        AddField(t, Gff4::FieldId::MeshBoundsBoxMax, Gff4::kFieldTypeVector4f);
+        AddField(t, Gff4::FieldId::MeshBoundsSphere, Gff4::kFieldTypeVector4f);
         tmplBounds = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x74727078); // 'xprt'
-        t.AddField(0x185e, 4);
-        t.AddField(0x17a4, 0xe);
-        t.AddField(0x17a5, 4);
-        t.AddField(0x1882, 4);
+        t.AddField(Gff4::FieldId::MMHExportTagVariableType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHExportExportName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHExportControllerType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHExportControllerIndex, Gff4::kFieldTypeUint32);
         tmplExport = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x72747461); // 'attr'
-        t.AddField(0x17a1, 0xe);
-        t.AddField(0x17a2, 0xe);
+        t.AddField(Gff4::FieldId::MMHAttributeName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHAttributeSourceName, Gff4::kFieldTypeString);
         tmplAttribute = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x61746f72); // 'rota'
-        t.AddField(0x17a0, 0xd);
+        t.AddField(Gff4::FieldId::MMHRotation, Gff4::kFieldTypeQuaternionf);
         tmplRotation = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6c737274); // 'trsl'
-        t.AddField(0x179f, 0xc);
+        t.AddField(Gff4::FieldId::MMHTranslation, Gff4::kFieldTypeVector4f);
         tmplTranslation = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6c616373); // 'scal'
-        t.AddField(0x1886, 8);
+        t.AddField(Gff4::FieldId::MMHScale, Gff4::kFieldTypeFloat32);
         tmplScale = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x20747461); // 'att '
-        t.AddField(0x1851, 4);
-        t.AddField(0x1853, 0);
-        t.AddField(0x1854, 0);
-        t.AddField(0x1855, 0xe);
-        t.AddField(0x1856, 4);
-        t.AddField(0x1857, 10);
+        t.AddField(Gff4::FieldId::MMHClothAttachmentType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHClothAttachmentFlagTwoWayAttachment, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothAttachmentFlagTearableAttachment, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothAttachmentShapeName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHClothAttachmentVertexID, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHClothAttachmentLocalPos, Gff4::kFieldTypeVector3f);
         tmplClothAttachment = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6c746163); // 'catl'
-        AddField(t, 6999, 0xa000ffff);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplClothAttachmentList = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6c647476); // 'vtdl'
-        t.AddField(0x1f5a, 5);
-        t.AddField(0x1f5b, 5);
-        t.AddField(0x1f5c, 4);
-        t.AddField(0x1f5d, 4);
-        t.AddField(0x1f5e, 4);
-        t.AddField(0x1f5f, 4);
+        t.AddField(Gff4::FieldId::MeshVertexDeclaratorStream, Gff4::kFieldTypeSint32);
+        t.AddField(Gff4::FieldId::MeshVertexDeclaratorOffset, Gff4::kFieldTypeSint32);
+        t.AddField(Gff4::FieldId::MeshVertexDeclaratorDatatype, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MeshVertexDeclaratorUsage, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MeshVertexDeclaratorUsageIndex, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MeshVertexDeclaratorMethod, Gff4::kFieldTypeUint32);
         tmplVertexDecl = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x7267736d); // 'msgr'
-        t.AddField(6000, 0xe);
-        t.AddField(8000, 4);
-        t.AddField(0x1f41, 4);
-        t.AddField(0x1f42, 4);
-        t.AddField(0x1f43, 4);
-        t.AddField(0x1f44, 4);
-        AddField(t, 0x1f56, 0x80000000);
-        AddField(t, 0x1f57, 0x80000000);
-        AddField(t, 0x1f54, tmplBounds | 0x40000000);
-        AddField(t, 0x1f59, tmplVertexDecl | 0xc0000000);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MeshChunkVertexSize, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MeshChunkVertexCount, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MeshChunkIndexCount, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MeshChunkPrimitiveType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MeshChunkIndexFormat, Gff4::kFieldTypeUint32);
+        AddField(t, Gff4::FieldId::MeshVertexData, 0x80000000);
+        AddField(t, Gff4::FieldId::MeshIndexData, 0x80000000);
+        AddField(t, Gff4::FieldId::MeshChunkBounds, tmplBounds | 0x40000000);
+        AddField(t, Gff4::FieldId::MeshChunkVertexDeclarator, tmplVertexDecl | 0xc0000000);
         tmplMeshGroup = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x746c636e); // 'nclt'
-        t.AddField(6000, 0xe);
-        t.AddField(0x1774, 0xe);
-        t.AddField(0x1771, 0xe);
-        t.AddField(0x1772, 0xe);
-        t.AddField(0x1820, 0);
-        t.AddField(0x1833, 8);
-        t.AddField(0x1834, 8);
-        t.AddField(0x1835, 8);
-        t.AddField(0x1836, 8);
-        t.AddField(0x1837, 8);
-        t.AddField(0x1838, 8);
-        t.AddField(0x1839, 8);
-        t.AddField(0x183a, 8);
-        t.AddField(0x183b, 8);
-        t.AddField(0x183c, 8);
-        t.AddField(0x183d, 8);
-        t.AddField(0x183e, 4);
-        t.AddField(0x183f, 10);
-        t.AddField(0x1840, 8);
-        t.AddField(0x1841, 8);
-        t.AddField(0x1843, 0);
-        t.AddField(0x1844, 0);
-        t.AddField(0x1845, 0);
-        t.AddField(0x1846, 0);
-        t.AddField(0x1847, 0);
-        t.AddField(0x1848, 0);
-        t.AddField(0x1849, 0);
-        t.AddField(0x184a, 0);
-        t.AddField(0x184b, 0);
-        t.AddField(0x184c, 0);
-        t.AddField(0x184d, 0);
-        t.AddField(0x184e, 0);
-        t.AddField(0x184f, 0);
-        t.AddField(0x1850, 0);
-        t.AddField(0x17af, 0);
-        t.AddField(0x17b0, 0);
-        t.AddField(0x17b1, 0);
-        t.AddField(0x17b2, 0);
-        t.AddField(0x17b3, 0);
-        t.AddField(0x17b4, 0);
-        t.AddField(0x17b5, 0);
-        t.AddField(0x1822, 0);
-        t.AddField(0x1823, 0);
-        t.AddField(0x17b6, 0);
-        t.AddField(0x18a1, 0);
-        t.AddField(0x1885, 0);
-        t.AddField(0x1897, 0);
-        AddField(t, 0x1858, 0x80000000);
-        AddField(t, 0x1859, tmplMeshGroup | 0x40000000);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHID, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHMaterialObject, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHMaterialLibrary, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHMeshCastRuntimeShadow, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothThickness, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHClothDensity, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHClothBendingStiffness, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHClothStretchingStiffness, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHClothDampingCoefficient, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHClothFriction, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHClothPressure, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHClothTearFactor, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHClothCollisionResponseCoefficient, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHClothAttachmentResponseCoefficient, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHClothAttachmentTearFactor, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHClothSolverIterations, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHClothExternalAcceleration, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHClothWakeUpCounter, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHClothSleepLinearVelocity, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHClothFlagPressure, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothFlagStatic, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothFlagDisableCollision, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothFlagSelfcollision, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothFlagVisualization, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothFlagGravity, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothFlagBending, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothFlagBendingOrtho, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothFlagDamping, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothFlagCollisionTwoway, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothFlagTriangleCollision, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothFlagTearable, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothFlagHardware, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHClothFlagComdamping, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskAll, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskNone, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskItems, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskCreatures, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskPlaceables, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskTriggers, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskStaticGeometry, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskEffects, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskWaypoints, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskNonwalkable, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskWalkable, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskWater, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskTerrainWall, Gff4::kFieldTypeUint8);
+        AddField(t, Gff4::FieldId::MMHClothCookedDataStream, 0x80000000);
+        AddField(t, Gff4::FieldId::MMHClothMeshGroupStruct, tmplMeshGroup | 0x40000000);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplCloth = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x74737263); // 'crst'
-        t.AddField(6000, 0xe);
-        t.AddField(0x185b, 0);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHNodeCrustHookID, Gff4::kFieldTypeUint8);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplCrust = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6e72746e); // 'ntrn'
-        t.AddField(6000, 0xe);
-        t.AddField(0x1774, 0xe);
-        t.AddField(0x1771, 0xe);
-        t.AddField(0x1772, 0xe);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHID, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHMaterialObject, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHMaterialLibrary, Gff4::kFieldTypeString);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplTerrain = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x74616d65); // 'emat'
-        t.AddField(0x1866, 4);
-        t.AddField(0x1867, 0xe);
-        t.AddField(0x18c6, 0);
-        t.AddField(0x18c7, 0);
+        t.AddField(Gff4::FieldId::MMHEmitterEmitterAttachmentType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHEmitterEmitterAttachmentName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHEmitterEmitterAttachmentSpawnOnSurface, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHEmitterEmitterAttachmentUseNormalForVelocity, Gff4::kFieldTypeUint8);
         tmplEmitterAttachment = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x73616d65); // 'emas'
-        AddField(t, 6999, 0xa000ffff);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplEmitterAttachmentList = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x766e7073); // 'spnv'
-        t.AddField(0x179d, 0);
-        t.AddField(0x179e, 0);
-        t.AddField(0x1893, 0);
-        t.AddField(0x188d, 0);
-        t.AddField(0x188e, 8);
-        t.AddField(0x188f, 8);
-        t.AddField(0x1890, 10);
-        t.AddField(0x1891, 10);
-        t.AddField(0x1892, 10);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHNodeSpawnVolumeOptionsSpawnWithinVolume, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeSpawnVolumeOptionsInvertSpawnVolumeNorms, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeSpawnVolumeOptionsNormalsAsDirection, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeSpawnVolumeType, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeSpawnVolumeRadius, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeSpawnVolumeCylinderLength, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeSpawnVolumeCylinderAxis, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHNodeSpawnVolumeBoxMin, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHNodeSpawnVolumeBoxMax, Gff4::kFieldTypeVector3f);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplSpawnVolume = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6c656d61); // 'amel'
-        t.AddField(0x1798, 8);
-        t.AddField(0x1799, 8);
-        t.AddField(0x179a, 8);
-        t.AddField(0x179b, 0xf);
+        t.AddField(Gff4::FieldId::MMHNodeAgeMapElementPercentLifeElapsed, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeAgeMapElementScaleX, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeAgeMapElementScaleY, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeAgeMapElementColor, Gff4::kFieldTypeColor4f);
         tmplAgeMapElement = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x70616d61); // 'amap'
-        t.AddField(0x1797, 4);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHNodeAgeMapCount, Gff4::kFieldTypeUint32);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplAgeMap = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x746d656e); // 'nemt'
-        t.AddField(6000, 0xe);
-        t.AddField(0x1771, 0xe);
-        t.AddField(0x1772, 0xe);
-        t.AddField(0x177b, 8);
-        t.AddField(0x177c, 8);
-        t.AddField(0x177d, 8);
-        t.AddField(0x177e, 8);
-        t.AddField(0x177f, 8);
-        t.AddField(0x1780, 8);
-        t.AddField(0x1781, 8);
-        t.AddField(0x1782, 8);
-        t.AddField(0x189b, 8);
-        t.AddField(0x189c, 8);
-        t.AddField(0x1783, 8);
-        t.AddField(0x1784, 8);
-        t.AddField(0x1785, 8);
-        t.AddField(0x1786, 8);
-        t.AddField(0x1787, 8);
-        t.AddField(0x1788, 8);
-        t.AddField(0x1789, 8);
-        t.AddField(0x178a, 8);
-        t.AddField(0x1828, 0xe);
-        t.AddField(0x1829, 8);
-        t.AddField(0x182a, 8);
-        t.AddField(0x1795, 4);
-        t.AddField(0x1796, 4);
-        t.AddField(0x185a, 0);
-        t.AddField(0x178c, 0);
-        t.AddField(0x178e, 0);
-        t.AddField(0x178f, 8);
-        t.AddField(0x1790, 0);
-        t.AddField(0x1791, 0);
-        t.AddField(0x1792, 0);
-        t.AddField(0x1793, 0);
-        t.AddField(0x1794, 0);
-        t.AddField(0x182b, 0);
-        t.AddField(0x182c, 0);
-        t.AddField(0x185f, 0);
-        t.AddField(0x1863, 0);
-        t.AddField(0x1887, 0xf);
-        t.AddField(0x1888, 8);
-        t.AddField(0x1889, 8);
-        t.AddField(0x188c, 0xe);
-        t.AddField(0x188a, 8);
-        t.AddField(0x188b, 8);
-        t.AddField(0x1896, 10);
-        t.AddField(0x1899, 0);
-        t.AddField(0x189a, 0);
-        t.AddField(0x18a4, 4);
-        t.AddField(0x18b1, 0);
-        t.AddField(0x189e, 10);
-        t.AddField(0x189f, 10);
-        t.AddField(0x1824, 8);
-        t.AddField(0x182d, 0);
-        t.AddField(0x1825, 0);
-        t.AddField(0x1826, 0);
-        t.AddField(0x1827, 0);
-        t.AddField(0x18a5, 0);
-        t.AddField(0x18b5, 0xe);
-        t.AddField(0x18b3, 0);
-        t.AddField(0x18c4, 0);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHMaterialObject, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHMaterialLibrary, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHNodeEmitBirthRate, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitBirthRateRange, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitLife, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitLifeRange, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitScaleRange, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitInitialSpeed, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitInitialSpeedRange, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitAcceleration, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitInitialRotation, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitInitialRotationRange, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitInitialRotationSpeed, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitInitialRotationSpeedRange, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitRotationalAcceleration, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeInvEmitterMovementSpreadUpdateDelay, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSpawnSpreadX, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSpawnSpreadY, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitMovementSpreadX, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitMovementSpreadY, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHEmitterTargetName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHEmitterTargetAttraction, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHEmitterTargetRadius, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitOrientationBehavior, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitParticleInheritance, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitType, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitOptionsBirthrateInParticlesPerMeter, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitOptionsParticlesAffectedByWind, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitGravityMultiplier, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitOptionsParticlesFollowPath, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitOptionsLinkParticlesTogether, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitOptionsUpdateOnlyWhenVisible, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitOptionsEnableParticleCollisions, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitOptionsInheritVelocityInsteadOfPos, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHEmitterSpawnDirectionTracksTarget, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHEmitterKillParticleWhenTargetHit, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHEmitterIsPhysicsEmitter, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHEmitterIsPhysicsObjectSpawnEmitter, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitAgemapColorMultiplier, Gff4::kFieldTypeColor4f);
+        t.AddField(Gff4::FieldId::MMHNodeEmitAgemapScalexMultiplier, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitAgemapScaleyMultiplier, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitMeshParticleModelName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHNodeEmitOptionsBounciness, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitOptionsFriction, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitWorldAxisAcceleration, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MmnNodeEmitVertexFormat, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitOptionsObjectSpaceAcceleration, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitUvDistributionSize, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitCanParticlesSplat, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitMeshParticleUpAxis, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHNodeEmitMeshParticleRollAxis, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHFlipbookFramesPerSecond, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHEmitterFlipbookType, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHFlipbookRows, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHFlipbookColumns, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHFlipbookRandomStartFrame, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitIgnoreDistortion, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitUserParamName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHNodeEmitLod, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHUseVariationTint, Gff4::kFieldTypeUint8);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplEmitter = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x616c7073); // 'spla'
-        t.AddField(0x18a6, 8);
-        t.AddField(0x18a7, 8);
-        t.AddField(0x18a8, 4);
-        t.AddField(0x18a9, 4);
-        t.AddField(0x18aa, 8);
-        t.AddField(0x18ab, 8);
-        t.AddField(0x18ac, 0);
-        t.AddField(0x18ad, 8);
-        t.AddField(0x18ae, 0);
-        t.AddField(0x18af, 0);
-        t.AddField(0x18b0, 0);
-        t.AddField(0x18b4, 0xe);
-        t.AddField(0x18c5, 0);
-        t.AddField(0x18c8, 0xf);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSplatParamsWidth, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSplatParamsHeight, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSplatParamsNumsamplesWidth, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSplatParamsNumsamplesHeight, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSplatParamsOrientationRange, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSplatParamsLife, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookType, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookFramesPerSecond, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRows, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookColumns, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRandomStartFrame, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSplatParamsMaterialName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSplatparamsHoldLastFrame, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier, Gff4::kFieldTypeColor4f);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplSplat = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x676d656e); // 'nemg'
-        t.AddField(6000, 0xe);
-        t.AddField(0x1771, 0xe);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHMaterialObject, Gff4::kFieldTypeString);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplEmitterGroup = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x72706c6e); // 'nlpr'
-        t.AddField(6000, 0xe);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplLightProbe = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6c66726e); // 'nrfl'
-        t.AddField(0xc20, 0xe);
+        t.AddField(Gff4::FieldId::EnvLightProbeEnvMap, Gff4::kFieldTypeString);
         tmplReflection = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x7272696e); // 'nirr'
-        t.AddField(0x186d, 0xe);
-        t.AddField(0x18c0, 0x10);
-        t.AddField(0x18c1, 0x10);
-        t.AddField(0x18c2, 0x10);
+        t.AddField(Gff4::FieldId::MMHLightprobeIrradianceRes, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHLightProbeIrradianceRed, Gff4::kFieldTypeMatrix4x4f);
+        t.AddField(Gff4::FieldId::MMHLightProbeIrradianceGreen, Gff4::kFieldTypeMatrix4x4f);
+        t.AddField(Gff4::FieldId::MMHLightProbeIrradianceBlue, Gff4::kFieldTypeMatrix4x4f);
         tmplIrradiance = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x746c616e); // 'nalt'
-        t.AddField(6000, 0xe);
-        t.AddField(0x177a, 0xf);
-        t.AddField(0x18c4, 0);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHNodeAmbientLightColor, Gff4::kFieldTypeColor4f);
+        t.AddField(Gff4::FieldId::MMHUseVariationTint, Gff4::kFieldTypeUint8);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplAmbientLight = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x746c706e); // 'nplt'
-        t.AddField(6000, 0xe);
-        t.AddField(0x1774, 5);
-        t.AddField(0x1777, 0xf);
-        t.AddField(0x1778, 8);
-        t.AddField(0x1869, 8);
-        t.AddField(0x186a, 8);
-        t.AddField(0x186b, 8);
-        t.AddField(0x1779, 0);
-        t.AddField(0x1898, 0);
-        t.AddField(0x18c3, 0);
-        t.AddField(0x18c9, 0);
-        t.AddField(0x18c4, 0);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHID, Gff4::kFieldTypeSint32);
+        t.AddField(Gff4::FieldId::MMHNodePointLightColor, Gff4::kFieldTypeColor4f);
+        t.AddField(Gff4::FieldId::MMHNodePointLightRadius, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodePointLightIntensityVariation, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodePointLightIntensityPeriod, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodePointLightIntensityPeriodDelta, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodePointLightIsStatic, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeLightAffectDomain, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHLightCanBeOccluded, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHNodeLightVersion, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHUseVariationTint, Gff4::kFieldTypeUint8);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplPointLight = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x70727375); // 'usrp'
-        t.AddField(6000, 0xe);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplUserProp = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x70616e73); // 'snap'
-        t.AddField(6000, 0xe);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplSnap = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x67746d65); // 'emtg'
-        t.AddField(6000, 0xe);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplEmitterTarget = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x65646f6e); // 'node'
-        t.AddField(6000, 0xe);
-        t.AddField(0x18ba, 0);
-        t.AddField(0x186e, 5);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHNodeSoundMaterial, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHBoneIndex, Gff4::kFieldTypeSint32);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplNode = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6868736d); // 'mshh'
-        t.AddField(6000, 0xe);
-        t.AddField(0x18a3, 0xe);
-        t.AddField(0x1776, 0xe);
-        t.AddField(0x1774, 0xe);
-        t.AddField(0x1771, 0xe);
-        t.AddField(0x1772, 0xe);
-        t.AddField(0x1820, 0);
-        t.AddField(0x1821, 0);
-        t.AddField(0x18a0, 0);
-        t.AddField(0x189d, 0);
-        t.AddField(0x1831, 0);
-        t.AddField(0x1832, 0);
-        t.AddField(0x18be, 0);
-        t.AddField(0x18bf, 0xf);
-        AddField(t, 0x186f, 0x80000004);
-        t.AddField(0x18c4, 0);
-        AddField(t, 6999, 0xa000ffff);
-        t.AddField(0x18ca, 0);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHNodeMeshName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHMeshGroupName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHID, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHMaterialObject, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHMaterialLibrary, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHMeshCastRuntimeShadow, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHMeshCastBakedShadow, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHMeshReceiveRuntimeShadow, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHMeshReceiveBakedShadow, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHMeshCutAway, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHMeshPunchThrough, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHMeshIsVFXMesh, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHMeshMaterialColor, Gff4::kFieldTypeColor4f);
+        AddField(t, Gff4::FieldId::MMHMeshBonesUsed, 0x80000004);
+        t.AddField(Gff4::FieldId::MMHUseVariationTint, Gff4::kFieldTypeUint8);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHMeshDefaultHidden, Gff4::kFieldTypeUint8);
         tmplMesh = flatFile->AddAlignedTemplate(&t);
     }
 
     Gff4::Template root(0x686c646d); // 'mdlh'
-    root.AddField(6000, 0xe);
-    root.AddField(0x1775, 0xe);
-    root.AddField(0x1868, 0xe);
-    root.AddField(0x1870, 4);
-    root.AddField(0x1883, 4);
-    AddField(root, 0x18a2, 0x8000000e);
+    root.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+    root.AddField(Gff4::FieldId::MMHModelHierarchyModelDataName, Gff4::kFieldTypeString);
+    root.AddField(Gff4::FieldId::MMHFacialAnimationBlueprintName, Gff4::kFieldTypeString);
+    root.AddField(Gff4::FieldId::MMHTotalBones, Gff4::kFieldTypeUint32);
+    root.AddField(Gff4::FieldId::MMHTotalExports, Gff4::kFieldTypeUint32);
+    AddField(root, Gff4::FieldId::MMHModelMeshNameList, 0x8000000e);
 
     if (GetAttr(*xmlNode, L"UseRemoteMaterial", L"0").WideToLong() != 0)
     {
-        root.AddField(0x18bc, 0xc);
-        root.AddField(0x18b7, 0xe);
-        root.AddField(0x18b8, 8);
-        root.AddField(0x18b9, 0);
-        root.AddField(0x18bb, 8);
+        root.AddField(Gff4::FieldId::MMHRemoteMaterialTint, Gff4::kFieldTypeVector4f);
+        root.AddField(Gff4::FieldId::MMHRemoteMaterialDecalName, Gff4::kFieldTypeString);
+        root.AddField(Gff4::FieldId::MMHRemoteMaterialFresnelFalloff, Gff4::kFieldTypeFloat32);
+        root.AddField(Gff4::FieldId::MMHRemoteMaterialInvertFresnel, Gff4::kFieldTypeUint8);
+        root.AddField(Gff4::FieldId::MMHRemoteMaterialAlpha, Gff4::kFieldTypeFloat32);
     }
     if (GetAttr(*xmlNode, L"PreSimulateTime", g_emptyString).size() != 0)
     {
-        root.AddField(0x18bd, 8);
+        root.AddField(Gff4::FieldId::MMHEmitterPresimulateTime, Gff4::kFieldTypeFloat32);
     }
-    AddField(root, 6999, 0xa000ffff);
+    AddField(root, Gff4::FieldId::MMHChildren, 0xa000ffff);
     flatFile->SetRootTemplate(&root);
 }
 
@@ -3288,43 +3404,43 @@ void GraphicsStructures::XMLToGff4Converter::DefinePHYTemplates(Gff4::FlatFile *
 {
     {
         Gff4::Template t(0x6a687073);
-        t.AddField(0x17ca, 10);
-        t.AddField(0x17cb, 8);
-        t.AddField(0x17cc, 10);
-        t.AddField(0x17cd, 10);
-        t.AddField(0x17ce, 10);
-        t.AddField(0x17cf, 10);
-        t.AddField(0x17d0, 10);
-        t.AddField(0x17d1, 10);
-        t.AddField(0x17d2, 4);
-        t.AddField(0x17d3, 4);
+        t.AddField(Gff4::FieldId::MMHJointSphericalSwingAxis, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointSphericalProjectionDistance, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJointSphericalTwistLimitLow, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointSphericalTwistLimitHigh, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointSphericalSwingLimit, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointSphericalTwistSwing, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointSphericalSwingSpring, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointSphericalJointSpring, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointSphericalProjectionMode, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJointSphericalSphereFlags, Gff4::kFieldTypeUint32);
         tmplPhySpherical = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6a766572);
-        t.AddField(0x17d4, 10);
-        t.AddField(0x17d5, 10);
-        t.AddField(0x17d6, 8);
-        t.AddField(0x17d7, 8);
-        t.AddField(0x17d8, 4);
-        t.AddField(0x17d9, 10);
-        t.AddField(0x17da, 8);
-        t.AddField(0x17db, 8);
-        t.AddField(0x17dc, 0);
-        t.AddField(0x17dd, 4);
+        t.AddField(Gff4::FieldId::MMHJointRevoluteLimitLow, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointRevoluteLimitHigh, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointRevoluteProjectionDistance, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJointRevoluteProjectionAngle, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJointRevoluteProjectionMode, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJointRevoluteSpring, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointRevoluteMotorVelTarget, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJointRevoluteMotorMaxForce, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJointRevoluteMotorFreeSpin, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHJointRevoluteRevoluteFlags, Gff4::kFieldTypeUint32);
         tmplPhyRevolute = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6a796c70);
-        t.AddField(0x17e2, 10);
-        t.AddField(0x17e3, 10);
-        t.AddField(0x17e4, 8);
-        t.AddField(0x17e5, 8);
-        t.AddField(0x17e6, 8);
-        t.AddField(0x17e7, 8);
-        t.AddField(0x17e8, 8);
-        t.AddField(0x17e9, 0);
-        t.AddField(0x17ea, 4);
+        t.AddField(Gff4::FieldId::MMHJointPulleyPulley1, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointPulleyPulley2, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointPulleyDistance, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJointPulleyStiffness, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJointPulleyRatio, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJointPulleyMotorVelTarget, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJointPulleyMotorMaxForce, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJointPulleyMotorFreeSpin, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHJointPulleyPulleyFlags, Gff4::kFieldTypeUint32);
         tmplPhyPulley = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3341,58 +3457,58 @@ void GraphicsStructures::XMLToGff4Converter::DefinePHYTemplates(Gff4::FlatFile *
     }
     {
         Gff4::Template t(0x6a747364);
-        t.AddField(0x17de, 8);
-        t.AddField(0x17df, 8);
-        t.AddField(0x17e0, 10);
-        t.AddField(0x17e1, 4);
+        t.AddField(Gff4::FieldId::MMHJointDistanceMinDistance, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJointDistanceMaxDistance, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJointDistanceSpring, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointDistanceDistanceFlags, Gff4::kFieldTypeUint32);
         tmplPhyDistance = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x206a3664);
-        t.AddField(0x17eb, 4);
-        t.AddField(0x17ec, 4);
-        t.AddField(0x17ed, 4);
-        t.AddField(0x17ee, 4);
-        t.AddField(0x17ef, 4);
-        t.AddField(0x17f0, 4);
-        t.AddField(0x17f1, 0xc);
-        t.AddField(0x17f2, 0xc);
-        t.AddField(0x17f3, 0xc);
-        t.AddField(0x17f4, 0xc);
-        t.AddField(0x17f5, 0xc);
-        t.AddField(0x17f6, 0xd);
-        t.AddField(0x17f7, 4);
-        t.AddField(0x17f8, 8);
-        t.AddField(0x17f9, 8);
-        t.AddField(0x17fa, 8);
-        t.AddField(0x17fc, 4);
-        t.AddField(0x17f8, 8);
-        t.AddField(0x17fd, 8);
-        t.AddField(0x17fe, 8);
-        t.AddField(0x17ff, 4);
-        t.AddField(0x1800, 8);
-        t.AddField(0x1801, 8);
-        t.AddField(0x1802, 8);
-        t.AddField(0x1803, 4);
-        t.AddField(0x1804, 8);
-        t.AddField(0x1805, 8);
-        t.AddField(0x1806, 8);
-        t.AddField(0x1807, 4);
-        t.AddField(0x1808, 8);
-        t.AddField(0x1809, 8);
-        t.AddField(0x180a, 8);
-        t.AddField(0x180b, 4);
-        t.AddField(0x180c, 8);
-        t.AddField(0x180d, 8);
-        t.AddField(0x180e, 8);
-        t.AddField(0x180f, 10);
-        t.AddField(0x1810, 10);
-        t.AddField(0x1811, 10);
-        t.AddField(0x1812, 8);
-        t.AddField(0x1813, 8);
-        t.AddField(0x1814, 8);
-        t.AddField(0x1815, 4);
-        t.AddField(0x1816, 4);
+        t.AddField(Gff4::FieldId::MMHJoint6dofXMotion, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofYMotion, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofZMotion, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofSwing1Motion, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofSwing2Motion, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofTwistMotion, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofLinearLimit, Gff4::kFieldTypeVector4f);
+        t.AddField(Gff4::FieldId::MMHJoint6dofSwing1Limit, Gff4::kFieldTypeVector4f);
+        t.AddField(Gff4::FieldId::MMHJoint6dofSwing2Limit, Gff4::kFieldTypeVector4f);
+        t.AddField(Gff4::FieldId::MMHJoint6dofTwistLimitLow, Gff4::kFieldTypeVector4f);
+        t.AddField(Gff4::FieldId::MMHJoint6dofTwistLimitHigh, Gff4::kFieldTypeVector4f);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveOrientation, Gff4::kFieldTypeQuaternionf);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveXDriveType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveXDriveSpring, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveXDriveDamping, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveXDriveForceLimit, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveYDriveSpring, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveXDriveSpring, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveYDriveDamping, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveYDriveForceLimit, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveZDriveType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveZDriveSpring, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveZDriveDamping, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveZDriveForceLimit, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveSwingDriveType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveSwingDriveSpring, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveSwingDriveDamping, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveSwingDriveForceLimit, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveTwistDriveType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveTwistDriveSpring, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveTwistDriveDamping, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveTwistDriveForceLimit, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveSlerpDriveType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveSlerpDriveSpring, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveSlerpDriveDamping, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveSlerpDriveForceLimit, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDrivePosition, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveLinearVelocity, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJoint6dofDriveAngularVelocity, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJoint6dofProjectionDistance, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofProjectionAngle, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofGearRatio, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofProjectionMode, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJoint6dofD6Flags, Gff4::kFieldTypeUint32);
         tmplPhyJointD6 = flatFile->AddAlignedTemplate(&t);
     }
     {
@@ -3401,102 +3517,102 @@ void GraphicsStructures::XMLToGff4Converter::DefinePHYTemplates(Gff4::FlatFile *
     }
     {
         Gff4::Template t(0x20746e6a);
-        t.AddField(0x17be, 0xe);
-        t.AddField(0x17bf, 4);
-        t.AddField(0x17c1, 10);
-        t.AddField(0x17c2, 10);
-        t.AddField(0x17c3, 10);
-        t.AddField(0x17c4, 10);
-        t.AddField(0x17c5, 10);
-        t.AddField(0x17c6, 10);
-        t.AddField(0x17c7, 8);
-        t.AddField(0x17c8, 8);
-        t.AddField(0x17c9, 0);
-        AddField(t, 0x17c0, 0x2000ffff);
+        t.AddField(Gff4::FieldId::MMHJointTarget, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHJointType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHJointLocalNormal1, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointLocalNormal2, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointLocalAnchor1, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointLocalAnchor2, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointLocalAxis1, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointLocalAxis2, Gff4::kFieldTypeVector3f);
+        t.AddField(Gff4::FieldId::MMHJointMaxForce, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJointMaxTorque, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHJointCollisionEnabled, Gff4::kFieldTypeUint8);
+        AddField(t, Gff4::FieldId::MMHJointTypeStruct, 0x2000ffff);
         tmplPhyJoint = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x73787663);
-        AddField(t, 0x17bd, 0x80000000);
+        AddField(t, Gff4::FieldId::MMHShapeCookedDataStream, 0x80000000);
         tmplPhyConvex = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x7368736d);
-        t.AddField(0x17ba, 4);
-        t.AddField(0x17bb, 4);
-        t.AddField(0x17bc, 8);
-        AddField(t, 0x17bd, 0x80000000);
+        t.AddField(Gff4::FieldId::MMHShapeMeshShapeFlags, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHShapeMeshHeightFieldAxis, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHShapeMeshHeightFieldExtent, Gff4::kFieldTypeFloat32);
+        AddField(t, Gff4::FieldId::MMHShapeCookedDataStream, 0x80000000);
         tmplPhyMesh = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x73687073);
-        t.AddField(0x17b8, 8);
+        t.AddField(Gff4::FieldId::MMHShapeRadius, Gff4::kFieldTypeFloat32);
         tmplPhySphere = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x73706163);
-        t.AddField(0x17b8, 8);
-        t.AddField(0x17b9, 8);
+        t.AddField(Gff4::FieldId::MMHShapeRadius, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHShapeHeight, Gff4::kFieldTypeFloat32);
         tmplPhyCapsule = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x73786f62);
-        t.AddField(0x17b7, 10);
+        t.AddField(Gff4::FieldId::MMHShapeBoxDim, Gff4::kFieldTypeVector3f);
         tmplPhyBox = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x70616873);
-        t.AddField(0x17aa, 4);
-        t.AddField(0x1861, 0xe);
-        t.AddField(0x17ab, 0xe);
-        t.AddField(0x17ac, 0xd);
-        t.AddField(0x17ad, 0xc);
-        t.AddField(0x1865, 4);
-        t.AddField(0x1860, 8);
-        t.AddField(0x17af, 0);
-        t.AddField(0x17b0, 0);
-        t.AddField(0x17b1, 0);
-        t.AddField(0x17b2, 0);
-        t.AddField(0x17b3, 0);
-        t.AddField(0x17b4, 0);
-        t.AddField(0x17b5, 0);
-        t.AddField(0x1822, 0);
-        t.AddField(0x1823, 0);
-        t.AddField(0x17b6, 0);
-        t.AddField(0x18a1, 0);
-        t.AddField(0x1885, 0);
-        t.AddField(0x1897, 0);
-        t.AddField(0x1864, 0);
-        t.AddField(0x186c, 0);
-        AddField(t, 0x1b56, 0x2000ffff);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHShapeType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHShapeName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHShapePmatName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHShapeRotation, Gff4::kFieldTypeQuaternionf);
+        t.AddField(Gff4::FieldId::MMHShapePosition, Gff4::kFieldTypeVector4f);
+        t.AddField(Gff4::FieldId::MMHCollisionGroup, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHShapeVolume, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskAll, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskNone, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskItems, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskCreatures, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskPlaceables, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskTriggers, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskStaticGeometry, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskEffects, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskWaypoints, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskNonwalkable, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskWalkable, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskWater, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeCollisionMaskTerrainWall, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeAllowEmitterSpawn, Gff4::kFieldTypeUint8);
+        t.AddField(Gff4::FieldId::MMHShapeFadeable, Gff4::kFieldTypeUint8);
+        AddField(t, Gff4::FieldId::MMHShapeTypeStruct, 0x2000ffff);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplPhyShape = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6a626f63);
-        t.AddField(0x17a8, 8);
-        t.AddField(0x17a9, 4);
-        t.AddField(0x1865, 4);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHNodeCollisionObjDensity, Gff4::kFieldTypeFloat32);
+        t.AddField(Gff4::FieldId::MMHNodeCollisionObjType, Gff4::kFieldTypeUint32);
+        t.AddField(Gff4::FieldId::MMHCollisionGroup, Gff4::kFieldTypeUint32);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplPhyCollisionObject = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x65646f6e);
-        t.AddField(6000, 0xe);
-        t.AddField(0x18ba, 0);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        t.AddField(Gff4::FieldId::MMHNodeSoundMaterial, Gff4::kFieldTypeUint8);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplNode = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x6868736d);
-        t.AddField(6000, 0xe);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         tmplMesh = flatFile->AddAlignedTemplate(&t);
     }
     {
         Gff4::Template t(0x686c646d);
-        t.AddField(6000, 0xe);
-        AddField(t, 6999, 0xa000ffff);
+        t.AddField(Gff4::FieldId::MMHName, Gff4::kFieldTypeString);
+        AddField(t, Gff4::FieldId::MMHChildren, 0xa000ffff);
         flatFile->SetRootTemplate(&t);
     }
 }
