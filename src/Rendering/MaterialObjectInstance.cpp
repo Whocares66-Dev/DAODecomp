@@ -1141,7 +1141,6 @@ void Graphics::MaterialStateOverride::Apply()
 // FUNCTION: 0x004F5840
 bool Graphics::MaterialObjectInstance::Render(Batch *p1, Renderer::RenderContext *p2, int instanceCount)
 {
-    unsigned int index = 0;
     if (inst44 != 0)
     {
         bool r = inst44->Render(p1, p2, instanceCount);
@@ -1175,29 +1174,24 @@ bool Graphics::MaterialObjectInstance::Render(Batch *p1, Renderer::RenderContext
         MaterialTechnique *technique = sem->GetTechnique();
         ECBase::ECDynArray<MaterialPass *> *passes = technique->GetPasses();
         MaterialPass **first = passes->DataOrNull();
-        unsigned int count = passes->InlineSize();
-        _ReadWriteBarrier();
-        if (count > index)
+        const unsigned int count = passes->InlineSize();
+        for (unsigned int index = 0; index < count; ++index)
         {
-            do
+            MaterialPass *pass = first[index];
+            PreparePassBlock(pass, index);
+            ApplyPassParameters(pass, index);
+            MaterialParameterBlock *block = passBlocks[index];
+            if (!pass->Apply(p1, p2, instanceCount, block, force))
             {
-                MaterialPass *pass = first[index];
-                PreparePassBlock(pass, index);
-                ApplyPassParameters(pass, index);
-                MaterialParameterBlock *block = passBlocks[index];
-                if (!pass->Apply(p1, p2, instanceCount, block, force))
+                if (flag10 == 1)
                 {
-                    if (flag10 == 1)
-                    {
-                        MaterialObjectManager *m = MaterialObjectManager::Get();
-                        MaterialObjectManager::Handle fallback = m->GetObject(s_fallbackMaterialObjectName);
-                        SetMaterialObject(&fallback);
-                        flag10 = 0;
-                    }
-                    break;
+                    MaterialObjectManager *m = MaterialObjectManager::Get();
+                    MaterialObjectManager::Handle fallback = m->GetObject(s_fallbackMaterialObjectName);
+                    SetMaterialObject(&fallback);
+                    flag10 = 0;
                 }
-                index++;
-            } while (index < count);
+                break;
+            }
         }
         if (hasOverride && semanticOverride.second == 1)
             SetSemanticOverride(0, 0);
