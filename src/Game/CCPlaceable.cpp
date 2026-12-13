@@ -1198,12 +1198,11 @@ struct PatchOtherCorners
 int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float radius, Vector4f *first, Vector4f *second,
                                  float *squaredRadius)
 {
-    Vector4f pos, center, scaled;
+    Vector4f center;
     Vector4f lowerLeft, upperRight;
     Vector4f direction;
     PatchOtherCorners otherCorners;
     Vector4f temp;
-    Vector4f forward;
     if (state >= walkPatches.count)
         return 0;
     Pathfinding::AreaGridEntry *patch = *walkPatches.At(state);
@@ -1213,12 +1212,8 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
     if (!grid)
         return 0;
 
-    pos.x = position.x;
-    pos.y = position.y;
-    pos.z = position.z;
-    forward.x = orientation.x;
-    forward.y = orientation.y;
-    forward.z = orientation.z;
+    const Vector4f pos(position.x, position.y, position.z);
+    const Vector4f forward(orientation.x, orientation.y, orientation.z);
     Quaternion q = Quaternion::FromTo(&Vector3::UnitY()->x, &forward.x);
 
     // Extend the grid corner positions by half a unit to reach the patch boundary.
@@ -1255,8 +1250,8 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
 
     center.z = input->z;
     out->z = input->z;
-    const float major = static_cast<float>(grid->rows > grid->columns ? grid->rows : grid->columns) * grid->cellSize;
-    const float minor = static_cast<float>(grid->rows < grid->columns ? grid->rows : grid->columns) * grid->cellSize;
+    const float major = (grid->rows > grid->columns ? grid->rows : grid->columns) * grid->cellSize;
+    const float minor = (grid->rows < grid->columns ? grid->rows : grid->columns) * grid->cellSize;
     *squaredRadius = major * major * 0.25 + minor * minor * 0.25;
 
     int result;
@@ -1272,7 +1267,7 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
         {
             if (!HasLosMask())
             {
-                float clamp = static_cast<float>(major * 3.0 * 0.25);
+                float clamp = major * 3.0 * 0.25;
                 static const float s_maxExtra = 2.5f;
                 if (2.5 < clamp)
                     extra = s_maxExtra;
@@ -1284,9 +1279,7 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
         }
         float clearance = extra + radius + GetInteractionRadius();
 
-        scaled.x = direction.x * clearance;
-        scaled.y = direction.y * clearance;
-        scaled.z = direction.z * clearance;
+        Vector4f scaled(direction.x * clearance, direction.y * clearance, direction.z * clearance);
         const __m128 offset = scaled.v;
         out->v = _mm_add_ps(offset, out->v);
         float dist = Math::Vector4f::DistanceSquared(out, &center);
@@ -1310,11 +1303,11 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
                 dot = dot * -1.0;
             }
             double offset = dot + 0.5 + radius;
-            const Vector4f *scaledResult = static_cast<const Vector4f *>(
-                Vector3::Scale3(&temp, &direction.x, static_cast<float>(GetInteractionRadius() + offset)));
+            const Vector4f *scaledResult =
+                static_cast<const Vector4f *>(Vector3::Scale3(&temp, &direction.x, GetInteractionRadius() + offset));
             first->v = _mm_add_ps(scaledResult->v, center.v);
-            scaledResult = static_cast<const Vector4f *>(
-                Vector3::Scale3(&temp, &direction.x, static_cast<float>(-(GetInteractionRadius() + offset))));
+            scaledResult =
+                static_cast<const Vector4f *>(Vector3::Scale3(&temp, &direction.x, -(GetInteractionRadius() + offset)));
             second->v = _mm_add_ps(scaledResult->v, center.v);
         }
     }
