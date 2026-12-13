@@ -112,8 +112,9 @@ struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail
     {
         *reinterpret_cast<__int64 *>(&index) = headBits;
         ItemLocationKeySlotSet::operator=(ss);
-        *static_cast<volatile int *>(&reserved14) = -1;
-        *static_cast<volatile int *>(&reserved10) = -1;
+        ItemLocationKeyTail &tail = *this;
+        tail.reserved10 = -1;
+        tail.reserved14 = -1;
     }
     ItemLocationKey(const ItemLocationKeyHead &head) : ItemLocationKeyHead(head)
     {
