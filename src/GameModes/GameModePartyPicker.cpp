@@ -24,6 +24,7 @@
 #include "CRules.h"
 #include "CCArea.h"
 #include "CameraRig.h"
+#include "Math/Vector3f.h"
 #include "EclipseGame.h"
 #include "EC/ITimer.h"
 #include "InputModes.h"
@@ -305,10 +306,10 @@ bool GameModePartyPicker::HandleMessage(const ::ExitPartyPickerMessage &messageR
 bool GameModePartyPicker::HandleMessage(const PanCameraLeftMessage &msg)
 {
     CameraRig *rig = cameraRig;
-    __declspec(align(16)) Vector3 axis;
+    Vector3f axis(Vector3f::Uninitialized);
     Math::Vector4f pos;
     Quaternion *__restrict q = &rig->orientation;
-    Vector3 *ax = q->GetXAxis(&axis);
+    Vector3 *ax = q->GetXAxis(&axis.xyz);
     pos.v = _mm_sub_ps(_mm_load_ps(&rig->finalPosition.x), _mm_load_ps(&ax->x));
     cameraRig->SetPosition(&pos, 1.0f, 3);
     return true;
@@ -317,11 +318,11 @@ bool GameModePartyPicker::HandleMessage(const PanCameraLeftMessage &msg)
 // FUNCTION: 0x007659E0
 bool GameModePartyPicker::HandleMessage(const PanCameraRightMessage &msg)
 {
-    __declspec(align(16)) Vector3 axis;
+    Vector3f axis(Vector3f::Uninitialized);
     Math::Vector4f pos;
     CameraRig *rig = cameraRig;
     Quaternion *__restrict q = &rig->orientation;
-    Vector3 *ax = q->GetXAxis(&axis);
+    Vector3 *ax = q->GetXAxis(&axis.xyz);
     pos.v = _mm_add_ps(_mm_load_ps(&rig->finalPosition.x), _mm_load_ps(&ax->x));
     cameraRig->SetPosition(&pos, 1.0f, 3);
     return true;
