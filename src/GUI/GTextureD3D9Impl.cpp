@@ -15,18 +15,6 @@
 #include "Renderer/ScaleformRenderer.h"
 #include "TexManager/TextureManager.h"
 
-namespace
-{
-inline void RemoveTextureNode(GRendererNode *node)
-{
-    node->pPrev->pNext = node->pNext;
-    node->pNext->pPrev = node->pPrev;
-    node->pPrev = 0;
-    node->pNext = 0;
-}
-
-} // namespace
-
 // FUNCTION: 0x00A27950
 int Renderer::GTextureD3D9Impl::GetFormat()
 {
@@ -121,7 +109,7 @@ void Renderer::GTextureD3D9Impl::RemoveFromRenderer()
     AddRef();
     CallOnChange(2);
     if (pNext)
-        RemoveTextureNode(this);
+        RemoveNode();
     Release();
 }
 
