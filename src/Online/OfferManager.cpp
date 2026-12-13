@@ -392,13 +392,10 @@ void OfferManager::ApplyTextureQuality(int quality)
                 case 0: {
                     ECBase::ECString base(L"core");
                     base = base + "\\" + L"textures" + "\\";
-                    ReleaseOfferSource(addIns0.At(i)->w38 + "\\" + base + L"patch_" +
-                                       previous);
+                    ReleaseOfferSource(addIns0.At(i)->w38 + "\\" + base + L"patch_" + previous);
                     ReleaseOfferSource(addIns0.At(i)->w38 + "\\" + base + previous);
-                    AddOfferSource(&addIns0.At(i)->w38, &(base + current + L"\\"), 0x30d3d,
-                                   true);
-                    AddOfferSource(&addIns0.At(i)->w38, &(base + L"patch_" + current + L"\\"),
-                                   0x30d3d, true);
+                    AddOfferSource(&addIns0.At(i)->w38, &(base + current + L"\\"), 0x30d3d, true);
+                    AddOfferSource(&addIns0.At(i)->w38, &(base + L"patch_" + current + L"\\"), 0x30d3d, true);
                     addIns0.At(i)->textureQuality = value;
                 }
                 break;
@@ -406,13 +403,10 @@ void OfferManager::ApplyTextureQuality(int quality)
                 case 2: {
                     ECBase::ECString base(L"core");
                     base = base + "\\" + L"textures" + "\\";
-                    ReleaseOfferSource(addIns0.At(i)->w38 + "\\" + base + L"patch_" +
-                                       previous);
+                    ReleaseOfferSource(addIns0.At(i)->w38 + "\\" + base + L"patch_" + previous);
                     ReleaseOfferSource(addIns0.At(i)->w38 + "\\" + base + previous);
-                    AddOfferSource(&addIns0.At(i)->w38, &(base + current + L"\\"), 0x30d3d,
-                                   true);
-                    AddOfferSource(&addIns0.At(i)->w38, &(base + L"patch_" + current + L"\\"),
-                                   0x30d3d, true);
+                    AddOfferSource(&addIns0.At(i)->w38, &(base + current + L"\\"), 0x30d3d, true);
+                    AddOfferSource(&addIns0.At(i)->w38, &(base + L"patch_" + current + L"\\"), 0x30d3d, true);
                     addIns0.At(i)->textureQuality = value;
                 }
                 break;
@@ -433,7 +427,7 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
     ECBase::ECString locale;
     if (g_ClientOptions != 0)
     {
-        locale = *g_ClientOptions->attr118.GetValueAddress();
+        locale = *g_ClientOptions->locale.GetValueAddress();
     }
 
     int priority = 200000;
@@ -449,20 +443,17 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
                 {
                     bool ok = true;
                     ok &= AddOfferSource(&(addIns0.At(i))->w38, &path, priority, false);
-                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_DATA")), priority,
+                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_DATA")), priority, true);
+                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_ENV")), priority, true);
+                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_AUDIO_SOUND")), priority - 1,
                                          true);
-                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_ENV")), priority,
-                                         true);
-                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_AUDIO_SOUND")),
-                                         priority - 1, true);
-                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_AUDIO_VO")),
-                                         priority - 2, true);
-                    ok &= AddOfferSource(&(addIns0.At(i))->w38,
-                                         &(path + FindAlias("CAMP_LOCALE") + locale + L"\\"), priority - 4, true);
-                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_PATCH")),
-                                         priority - 5, true);
-                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_OVERRIDE")),
-                                         priority - 6, true);
+                    ok &=
+                        AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_AUDIO_VO")), priority - 2, true);
+                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_LOCALE") + locale + L"\\"),
+                                         priority - 4, true);
+                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_PATCH")), priority - 5, true);
+                    ok &=
+                        AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_OVERRIDE")), priority - 6, true);
                     g_tlkTable->LoadTables(name);
                     if (ok)
                     {
@@ -555,7 +546,7 @@ bool OfferManager::RegisterAddInSources()
     ECBase::ECString locale;
     if (g_ClientOptions != 0)
     {
-        locale = *g_ClientOptions->attr118.GetValueAddress();
+        locale = *g_ClientOptions->locale.GetValueAddress();
         ApplyTextureQuality(g_ClientOptions->texturePack.Get());
     }
     ECBase::ECString core(L"core");
@@ -580,16 +571,12 @@ bool OfferManager::RegisterAddInSources()
                 AddOfferSource(&(addIns0.At(i))->w38, &core, priority, false);
                 AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_DATA")), priority, true);
                 AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_ENV")), priority, true);
-                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_AUDIO_SOUND")),
-                               priority - 1, true);
-                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_AUDIO_VO")), priority - 2,
+                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_AUDIO_SOUND")), priority - 1, true);
+                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_AUDIO_VO")), priority - 2, true);
+                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_LOCALE") + locale + L"\\"), priority - 4,
                                true);
-                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_LOCALE") + locale + L"\\"),
-                               priority - 4, true);
-                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_PATCH")), priority - 5,
-                               true);
-                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_OVERRIDE")), priority - 6,
-                               true);
+                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_PATCH")), priority - 5, true);
+                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_OVERRIDE")), priority - 6, true);
                 ResolveAddInImage(i);
                 g_tlkTable->LoadTables(tlk);
                 break;
@@ -675,7 +662,7 @@ ECBase::ECString OfferManager::GetOfferXmlText(const TiXmlElement *xmlElement)
     ECBase::ECString text;
     if (g_ClientOptions)
     {
-        text = *g_ClientOptions->attr118.GetValueAddress();
+        text = *g_ClientOptions->locale.GetValueAddress();
         text = text.ToLowerAscii();
         if (xmlElement)
         {
@@ -722,8 +709,7 @@ void OfferManager::HandleWalletResponse(ECBase::ECString *responseText)
     {
         if (EngineServices::Get() != 0)
         {
-            ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x728, 0x2e,
-                       L"Wallet balance error.");
+            ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x728, 0x2e, L"Wallet balance error.");
         }
     }
 done:
@@ -1157,8 +1143,8 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
     if (EclipseGame::Get())
         EclipseGame::Get()->GetOnlineFeatures()->addInChangesPending = true;
     if (!IsLogSuppressed() && EngineServices::Get())
-        ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x8f8, 0x2e,
-                   L"Entitlements received: %s.", list.c_str());
+        ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x8f8, 0x2e, L"Entitlements received: %s.",
+                   list.c_str());
 }
 
 // From src/Online/0x0049F830_OfferManager_GetAddInUidsForModule.cpp
@@ -1372,8 +1358,8 @@ bool OfferManager::RequestPurchase(ECBase::ECDynArray<int> ids)
         manager->QueueRequest(&request);
         if (!IsLogSuppressed() && EngineServices::Get())
         {
-            ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x615, 0x2e,
-                       L"Purchase request: %s.", products.c_str());
+            ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x615, 0x2e, L"Purchase request: %s.",
+                       products.c_str());
         }
         ECBase::ECString::Format(&products, L"products=%s", products.c_str());
         return true;
@@ -1438,8 +1424,8 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
                     {
                         if (EngineServices::Get() != 0)
                         {
-                            ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x769,
-                                       0x2e, L"Purchase successful.");
+                            ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x769, 0x2e,
+                                       L"Purchase successful.");
                         }
                     }
                 }
@@ -1449,8 +1435,8 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
                     {
                         if (EngineServices::Get() != 0)
                         {
-                            ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x76d,
-                                       0x2e, L"Purchase failed: %s.", s.c_str());
+                            ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x76d, 0x2e,
+                                       L"Purchase failed: %s.", s.c_str());
                         }
                     }
                 }
@@ -1581,7 +1567,7 @@ void OfferManager::ReleaseAllOfferSources()
     ECBase::ECString quality("high");
     if (g_ClientOptions != 0)
     {
-        locale = *g_ClientOptions->attr118.GetValueAddress();
+        locale = *g_ClientOptions->locale.GetValueAddress();
         if (g_ClientOptions->texturePack.Get() != 2)
         {
             quality = "medium";

@@ -99,8 +99,8 @@ void Online::HttpRequest::AddDefaultParameters()
     CClientOptions *options = g_ClientOptions;
     if (options)
     {
-        SetValue(parameters, L"locale", *options->attr118.GetValueAddress());
-        SetValue(parameters, L"VOLanguage", *options->attr140.GetValueAddress());
+        SetValue(parameters, L"locale", *options->locale.GetValueAddress());
+        SetValue(parameters, L"VOLanguage", *options->voLanguage.GetValueAddress());
     }
 
     BuildVersion *version = EngineServices::GetBuildVersion();

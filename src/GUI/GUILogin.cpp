@@ -754,14 +754,14 @@ bool GUI::GUILogin::HandleMessage(const DoLogoutMessage &message)
 // FUNCTION: 0x0061AFD0
 bool GUI::GUILogin::HandleMessage(const HandleOptionChangesMessage &message)
 {
-    if (g_ClientOptions->attr250.Get())
+    if (g_ClientOptions->enableOnlineFeatures.Get())
     {
         if (EclipseGame::Get()->GetOnlineFeatures()->isConnected == 0)
         {
             EclipseGame::Get()->GetOnlineFeatures()->BeginConnect();
         }
     }
-    if (!g_ClientOptions->attr250.Get())
+    if (!g_ClientOptions->enableOnlineFeatures.Get())
     {
         if (EclipseGame::Get()->GetOnlineFeatures()->isConnected != 0)
         {
@@ -977,7 +977,7 @@ void GUI::GUILogin::SelectDefaultCountry()
 {
     localeLanguageIndex.Set(0);
     ECBase::ECDynArray<GUIISOEntry *> languages(*languageList.GetValueAddress());
-    ECBase::ECString setting(*g_ClientOptions->attr118.GetValueAddress());
+    ECBase::ECString setting(*g_ClientOptions->locale.GetValueAddress());
     ECBase::ECString code = setting.ToUpperAscii().CheckedSubstring(0, 2);
     int count = languages.InlineSize();
     for (int i = 0; i < count; ++i)

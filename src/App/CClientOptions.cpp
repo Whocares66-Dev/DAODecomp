@@ -68,7 +68,7 @@ bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive);
 
 void SetGraphicsDetailLevel(int level);
 
-void __cdecl SetTextureQuality(int level);
+void __cdecl SetTextureQuality(int level); // 0x00459060
 
 template __declspec(noinline) void std::vector<ECBase::ECDynArray<ECBase::ECString> >::resize(size_type n);
 
@@ -78,7 +78,7 @@ static __forceinline void RegisterOption(CClientOptions *options, unsigned int g
 {
     *option.GetValueAddress() = value;
     options->tabs[group]->AddNamedMember(name, &option);
-    options->v874[group].push_back(name);
+    options->groupOptionNames[group].push_back(name);
 }
 
 static __forceinline void RegisterStringOption(CClientOptions *options, unsigned int group,
@@ -87,7 +87,7 @@ static __forceinline void RegisterStringOption(CClientOptions *options, unsigned
 {
     option.GetValueAddress()->Assign(value);
     options->tabs[group]->AddNamedMember(name, &option);
-    options->v874[group].push_back(name);
+    options->groupOptionNames[group].push_back(name);
 }
 
 static inline const wchar_t &PathCharacter(const ECBase::ECString &path, unsigned index)
@@ -223,14 +223,9 @@ void CClientOptions::ApplyAudioOptions()
 // FUNCTION: 0x005DDB00
 float CClientOptions::GetGamma()
 {
-    double d = gamma.Get();
-    if (d < 0.5)
-    {
-        d = gamma.Get();
-        return (float)(d + 0.5);
-    }
-    d = gamma.Get();
-    return (float)((d - 0.5) * 4.0 + 1.0);
+    if (gamma.Get() < 0.5f)
+        return gamma.Get() + 0.5f;
+    return (gamma.Get() - 0.5f) * 4.0f + 1.0f;
 }
 
 // FUNCTION: 0x005DDB60 ECBase::ECDynArray<?>::At
@@ -249,15 +244,7 @@ float CClientOptions::GetGamma()
 
 // FUNCTION: 0x005DDD70 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
-// FUNCTION: 0x005DDE30
-template <>
-inline ECBase::ECString *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(ECBase::ECString *out)
-{
-    LocString *loc = (LocString *)this->GetValueAddress();
-    ECBase::ECString *text = loc->GetText();
-    (out)->operator=(*text);
-    return out;
-}
+// FUNCTION: 0x005DDE30 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
 
 // FUNCTION: 0x005DDE50 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetText
 
@@ -300,11 +287,11 @@ bool CClientOptions::LoadGroupFromIni(unsigned int group, IniFile *ini)
 {
     bool anyRead = false;
     ECBase::ECString value;
-    for (unsigned int index = 0; index < v874[group].InlineSize(); ++index)
+    for (unsigned int index = 0; index < groupOptionNames[group].InlineSize(); ++index)
     {
-        ECBase::ECString &key = v874[group][index];
+        ECBase::ECString &key = groupOptionNames[group][index];
         SmartData::IAttribute *attribute = (*tabs.GetOrDefault(group))->FindMemberByName(key);
-        bool read = ini->ReadIniString(value, str550 + L"DragonAge.ini", s_groupNames[group], key);
+        bool read = ini->ReadIniString(value, settingsDirectory + L"DragonAge.ini", s_groupNames[group], key);
         if (read)
         {
             attribute->SetFromText(&value);
@@ -312,7 +299,7 @@ bool CClientOptions::LoadGroupFromIni(unsigned int group, IniFile *ini)
         }
         else
         {
-            WriteOptionDefault(ini, attribute, key, str550 + L"DragonAge.ini", s_groupNames[group]);
+            WriteOptionDefault(ini, attribute, key, settingsDirectory + L"DragonAge.ini", s_groupNames[group]);
         }
     }
     if (group == 2)
@@ -324,14 +311,14 @@ bool CClientOptions::LoadGroupFromIni(unsigned int group, IniFile *ini)
 void CClientOptions::SaveGroupToIni(unsigned int group, IniFile *ini)
 {
     ECBase::ECString base;
-    for (unsigned int i = 0; i < v874[group].size(); ++i)
+    for (unsigned int i = 0; i < groupOptionNames[group].size(); ++i)
     {
-        ECBase::ECString &name = v874[group][i];
+        ECBase::ECString &name = groupOptionNames[group][i];
         ECBase::ECString current = (*tabs.GetOrDefault(group))->FindMemberByName(name)->GetText();
         ECBase::ECString saved = (*g_ClientOptionsSaved->tabs.GetOrDefault(group))->FindMemberByName(name)->GetText();
         if (current != &saved)
         {
-            ini->WriteIniString(current, str550 + L"DragonAge.ini", s_groupNames[group], name);
+            ini->WriteIniString(current, settingsDirectory + L"DragonAge.ini", s_groupNames[group], name);
         }
     }
     if (group == 2)
@@ -373,7 +360,6 @@ static inline const std::pair<int, int> &ResolutionAt(std::vector<std::pair<int,
 // FUNCTION: 0x005DEE10
 void CClientOptions::ApplyVideoSelections()
 {
-    register unsigned i;
     if (screenResIndex.Get() >= 0)
     {
         int n = resolutions.size();
@@ -388,22 +374,17 @@ void CClientOptions::ApplyVideoSelections()
         int n = refreshRates.InlineSize();
         if (refreshRateIndex.Get() < n)
         {
-            i = refreshRateIndex.Get();
-            int *e;
-            e = &refreshRates[i];
-            refreshRate.Set(*e);
+            refreshRate.Set(refreshRates[refreshRateIndex.Get()]);
         }
     }
     if (antialiasIndex.Get() >= 0)
     {
-        ECBase::ECDynArray<SmartData::Attribute<int> > *arr = antialiasList.GetValueAddress();
-        int n = arr->InlineSize();
+        ECBase::ECDynArray<SmartData::Attribute<int> > &choices = *antialiasList.GetValueAddress();
+        int n = choices.InlineSize();
         if (antialiasIndex.Get() < n)
         {
             _ReadWriteBarrier();
-            i = antialiasIndex.Get();
-            SmartData::Attribute<int> *e = &(*arr)[i];
-            antialiasingLevel = *e;
+            antialiasingLevel = choices[antialiasIndex.Get()];
             Renderer::SetMultisampleRequest(antialiasingLevel.Get());
         }
     }
@@ -412,10 +393,7 @@ void CClientOptions::ApplyVideoSelections()
         int n = anisotropicLevels.InlineSize();
         if (anisotropicIndex.Get() < n)
         {
-            i = anisotropicIndex.Get();
-            int *e;
-            e = &anisotropicLevels[i];
-            anisotropicFilteringLevel.Set(*e);
+            anisotropicFilteringLevel.Set(anisotropicLevels[anisotropicIndex.Get()]);
         }
     }
     g_useVSync = useVSync.Get();
@@ -448,8 +426,6 @@ template <> inline int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution 
         return -1;
     return found - begin();
 }
-
-void SetTextureQuality(int level); // 0x00459060
 
 // A tab's option by name: the tab from the array's inline bounds check or
 // from its out-of-line At.
@@ -613,7 +589,7 @@ void CClientOptions::ApplyChangedOptions()
     }
     if (OPTION_CHANGED(FIND, 1, "EnableOnlineFeatures"))
     {
-        if (attr250.Get())
+        if (enableOnlineFeatures.Get())
         {
             if (!IsLogSuppressed() && EngineServices::Get())
                 ECLog::Log(EngineServices::GetLog(), L".\\coptions.cpp", 0x470, 0x2e, L"EnableOnlineFeatures enabled.");
@@ -661,7 +637,8 @@ void CClientOptions::BuildRefreshRateChoices()
     refreshRates.Clear(false);
     for (unsigned int i = 0; i < modes->size(); ++i)
     {
-        if ((*modes)[i].width == (unsigned int)chosen.first && (*modes)[i].height == (unsigned int)chosen.second)
+        if ((*modes)[i].width == static_cast<unsigned>(chosen.first) &&
+            (*modes)[i].height == static_cast<unsigned>(chosen.second))
         {
             int rate = (*modes)[i].refreshRate;
             if (refreshRates.IndexOf(rate) == -1)
@@ -796,7 +773,7 @@ void CClientOptions::BuildResolutionChoices()
     resolutionLabels->Clear(false);
     for (unsigned i = 0; i < resolutions.size(); ++i)
     {
-        float ratio = (float)resolutions[i].first / (float)resolutions[i].second;
+        float ratio = static_cast<float>(resolutions[i].first) / resolutions[i].second;
         ECBase::ECString suffix;
         if (MatchesAspectRatio(ratio, 1.25f))
             suffix.Assign(L" (5:4)");
@@ -817,26 +794,18 @@ void CClientOptions::BuildResolutionChoices()
 // FUNCTION: 0x005E4880
 void CClientOptions::CopyToSaved(bool rebuildVideoModes)
 {
-    int i = 0;
-    do
+    for (int group = 0; group < 6; ++group)
     {
+        SmartData::MemberIterator it(*tabs.GetOrDefault(group));
+        while (it.IsValid())
         {
-            SmartData::SmartObject *e = *tabs.GetOrDefault(i);
-            SmartData::MemberIterator it(e);
-            if (it.IsValid())
-            {
-                do
-                {
-                    SmartData::SmartObject **s2 = g_ClientOptionsSaved->tabs.GetOrDefault(i);
-                    ECBase::ECString *name = it.GetName();
-                    SmartData::IAttribute *obj = (*s2)->FindMemberByName(*name);
-                    obj->SetFromAttribute(it.GetValue());
-                    it.MoveNext();
-                } while (it.IsValid());
-            }
+            SmartData::SmartObject **savedTab = g_ClientOptionsSaved->tabs.GetOrDefault(group);
+            ECBase::ECString *name = it.GetName();
+            SmartData::IAttribute *saved = (*savedTab)->FindMemberByName(*name);
+            saved->SetFromAttribute(it.GetValue());
+            it.MoveNext();
         }
-        i = i + 1;
-    } while (i < 6);
+    }
     if (rebuildVideoModes)
     {
         BuildResolutionChoices();
@@ -849,19 +818,15 @@ void CClientOptions::CopyTabFrom(CClientOptions *source, unsigned group)
     if (group <= 5)
     {
         {
-            SmartData::SmartObject *e = *tabs.GetOrDefault(group);
-            SmartData::MemberIterator it(e);
-            if (it.IsValid())
+            SmartData::MemberIterator it(*tabs.GetOrDefault(group));
+            while (it.IsValid())
             {
-                do
-                {
-                    SmartData::IAttribute *val = it.GetValue();
-                    SmartData::SmartObject **slot = source->tabs.GetOrDefault(group);
-                    ECBase::ECString *name = it.GetName();
-                    SmartData::IAttribute *attr = (*slot)->FindMemberByName(*name);
-                    val->SetFromAttribute(attr);
-                    it.MoveNext();
-                } while (it.IsValid());
+                SmartData::IAttribute *target = it.GetValue();
+                SmartData::SmartObject **slot = source->tabs.GetOrDefault(group);
+                ECBase::ECString *name = it.GetName();
+                SmartData::IAttribute *sourceAttribute = (*slot)->FindMemberByName(*name);
+                target->SetFromAttribute(sourceAttribute);
+                it.MoveNext();
             }
         }
         if (group == 3)
@@ -972,7 +937,7 @@ bool CClientOptions::HandleMessage(const RestoreDefaultsMessage &msg)
 void CClientOptions::SaveToDragonAgeIni()
 {
     ApplyVideoSelections();
-    attr58.Set(0x410);
+    iniVersion.Set(0x410);
     IniFile ini;
     for (int group = 0; group < 6; ++group)
     {
@@ -986,7 +951,7 @@ void CClientOptions::SaveToDragonAgeIni()
 bool CClientOptions::ApplyIniVersionDefaults()
 {
     bool needApply = false;
-    if (attr58.Get() < 0x410)
+    if (iniVersion.Get() < 0x410)
     {
         needApply = true;
     }
@@ -995,32 +960,32 @@ bool CClientOptions::ApplyIniVersionDefaults()
         // The INI reader here calls the out-of-line destructor.
         __pragma(inline_depth(0)) IniFile ini;
         ECBase::ECString value;
-        if (!ini.ReadIniString(value, str550 + L"DragonAge.ini", s_groupNames[0], "IniVersion"))
+        if (!ini.ReadIniString(value, settingsDirectory + L"DragonAge.ini", s_groupNames[0], "IniVersion"))
         {
             needApply = true;
         }
     }
     __pragma(inline_depth(255)) if (needApply)
     {
-        if (attr58.Get() < 0x410)
+        if (iniVersion.Get() < 0x410)
         {
             autoUploadScreenshot.Set(false);
             autoUploadScreenshot.NotifyObservers();
         }
-        if (attr58.Get() < 0x3ec)
+        if (iniVersion.Get() < 0x3ec)
         {
             (startupMovies.GetAt(1))->GetValueAddress()->Assign(L"dragon_age_main.bik");
             (startupMovies.GetAt(2))->GetValueAddress()->Assign(L"");
         }
-        if (attr58.Get() <= 0x3eb)
+        if (iniVersion.Get() <= 0x3eb)
         {
-            attr1D8.Set(true);
+            lootShimmer.Set(true);
         }
-        if (attr58.Get() <= 0x3ea)
+        if (iniVersion.Get() <= 0x3ea)
         {
-            attr78 = g_ClientOptionsSaved->attr78;
+            subtitlesLevel = g_ClientOptionsSaved->subtitlesLevel;
         }
-        if (attr58.Get() <= 0x3e9)
+        if (iniVersion.Get() <= 0x3e9)
         {
             gamma.Set(g_ClientOptionsSaved->gamma.Get());
         }
@@ -1124,13 +1089,20 @@ bool CClientOptions::HandleMessage(const CommitOptionsMessage &)
 
 // FUNCTION: 0x005E7440
 CClientOptions::CClientOptions(const CClientOptions &other)
-    : SmartData::SmartObject(other), attr58(other.attr58), attr68(other.attr68), attr78(other.attr78),
-      attr88(other.attr88), attr98(other.attr98), attrA8(other.attrA8), attrB8(other.attrB8), attrC8(other.attrC8),
-      attrD8(other.attrD8), attrE8(other.attrE8), attrF8(other.attrF8), attr108(other.attr108), attr118(other.attr118),
-      attr140(other.attr140), attr168(other.attr168), attr190(other.attr190), lastPlayedGame(other.lastPlayedGame),
-      attr1C8(other.attr1C8), attr1D8(other.attr1D8), attr1E8(other.attr1E8), attr1F8(other.attr1F8),
-      attr208(other.attr208), attr230(other.attr230), attr240(other.attr240), attr250(other.attr250),
-      attr260(other.attr260), attr270(other.attr270), autoDownloadOffers(other.autoDownloadOffers),
+    : SmartData::SmartObject(other), iniVersion(other.iniVersion), difficultyLevel(other.difficultyLevel),
+      subtitlesLevel(other.subtitlesLevel), showGore(other.showGore), showTutorials(other.showTutorials),
+      plotAssist(other.plotAssist), autoPauseCombat(other.autoPauseCombat), autoSave(other.autoSave),
+      showPartyDamageNumbers(other.showPartyDamageNumbers), showHostileDamageNumbers(other.showHostileDamageNumbers),
+      showSpecialMoveFloaties(other.showSpecialMoveFloaties), attr108(other.attr108), locale(other.locale),
+      voLanguage(other.voLanguage), lastCampaign(other.lastCampaign),
+      achievementDisplayTime(other.achievementDisplayTime), lastPlayedGame(other.lastPlayedGame),
+      completedTraining(other.completedTraining), lootShimmer(other.lootShimmer),
+      skipWelcomeMessage(other.skipWelcomeMessage), screenEdgePanning(other.screenEdgePanning),
+      nucleusOnlineLoginAuthenticationToken(other.nucleusOnlineLoginAuthenticationToken),
+      enableOnlineAutoLogin(other.enableOnlineAutoLogin),
+      enableOneTimeOnlineAutoLogin(other.enableOneTimeOnlineAutoLogin),
+      enableOnlineFeatures(other.enableOnlineFeatures), enableOnlineTelemetry(other.enableOnlineTelemetry),
+      enableOnlineStats(other.enableOnlineStats), autoDownloadOffers(other.autoDownloadOffers),
       installPromptInGame(other.installPromptInGame), autoDownloadOldEntitlements(other.autoDownloadOldEntitlements),
       autoScreenshots(other.autoScreenshots), autoUploadScreenshot(other.autoUploadScreenshot),
       autoUploadAchievements(other.autoUploadAchievements), autoUploadProfile(other.autoUploadProfile),
@@ -1150,10 +1122,10 @@ CClientOptions::CClientOptions(const CClientOptions &other)
       anisotropicFilteringLevel(other.anisotropicFilteringLevel), graphicsDetailLevel(other.graphicsDetailLevel),
       forceLowSettings(other.forceLowSettings), disableMRT(other.disableMRT),
       disableAspectRatioCorrection(other.disableAspectRatioCorrection), disableIntroMovies(other.disableIntroMovies),
-      firstRun(other.firstRun), str550(other.str550), tabs(other.tabs), debugOptions(other.debugOptions),
-      v874(other.v874), startupMovies(other.startupMovies), resolutions(other.resolutions),
-      screenResList(other.screenResList), screenResIndex(other.screenResIndex), refreshRates(other.refreshRates),
-      refreshRateIndex(other.refreshRateIndex), antialiasList(other.antialiasList),
+      firstRun(other.firstRun), settingsDirectory(other.settingsDirectory), tabs(other.tabs),
+      debugOptions(other.debugOptions), groupOptionNames(other.groupOptionNames), startupMovies(other.startupMovies),
+      resolutions(other.resolutions), screenResList(other.screenResList), screenResIndex(other.screenResIndex),
+      refreshRates(other.refreshRates), refreshRateIndex(other.refreshRateIndex), antialiasList(other.antialiasList),
       antialiasIndex(other.antialiasIndex), anisotropicLevels(other.anisotropicLevels),
       anisotropicIndex(other.anisotropicIndex)
 {
@@ -1203,41 +1175,41 @@ CClientOptions::CClientOptions()
     }
 
     __pragma(inline_depth(0)) tabs.resize(6);
-    __pragma(inline_depth(255)) v874.resize(6);
+    __pragma(inline_depth(255)) groupOptionNames.resize(6);
     for (int i = 0; i < 6; ++i)
     {
         RegisterGroupTab(*this, i);
     }
 
     // Group 0: GameOptions
-    RegisterOption(this, 0, attr58, 0x410, "IniVersion");
-    RegisterOption(this, 0, attr68, 1, "DifficultyLevel");
-    RegisterOption(this, 0, attr78, 0, "SubtitlesLevel");
-    RegisterOption(this, 0, attr88, true, "ShowGore");
-    RegisterOption(this, 0, attr98, true, "ShowTutorials");
-    RegisterOption(this, 0, attrA8, 1, "PlotAssist");
-    RegisterOption(this, 0, attrB8, false, "AutoPauseCombat");
-    RegisterOption(this, 0, attrC8, true, "AutoSave");
-    RegisterOption(this, 0, attrD8, true, "ShowPartyDamageNumbers");
-    RegisterOption(this, 0, attrE8, true, "ShowHostileDamageNumbers");
-    RegisterOption(this, 0, attrF8, true, "ShowSpecialMoveFloaties");
-    RegisterStringOption(this, 0, attr118, L"", "Locale");
-    RegisterStringOption(this, 0, attr140, L"", "VOLanguage");
-    RegisterStringOption(this, 0, attr168, L"single player", "LastCampaign");
-    RegisterOption(this, 0, attr190, 5.0f, "AchievementDisplayTime");
+    RegisterOption(this, 0, iniVersion, 0x410, "IniVersion");
+    RegisterOption(this, 0, difficultyLevel, 1, "DifficultyLevel");
+    RegisterOption(this, 0, subtitlesLevel, 0, "SubtitlesLevel");
+    RegisterOption(this, 0, showGore, true, "ShowGore");
+    RegisterOption(this, 0, showTutorials, true, "ShowTutorials");
+    RegisterOption(this, 0, plotAssist, 1, "PlotAssist");
+    RegisterOption(this, 0, autoPauseCombat, false, "AutoPauseCombat");
+    RegisterOption(this, 0, autoSave, true, "AutoSave");
+    RegisterOption(this, 0, showPartyDamageNumbers, true, "ShowPartyDamageNumbers");
+    RegisterOption(this, 0, showHostileDamageNumbers, true, "ShowHostileDamageNumbers");
+    RegisterOption(this, 0, showSpecialMoveFloaties, true, "ShowSpecialMoveFloaties");
+    RegisterStringOption(this, 0, locale, L"", "Locale");
+    RegisterStringOption(this, 0, voLanguage, L"", "VOLanguage");
+    RegisterStringOption(this, 0, lastCampaign, L"single player", "LastCampaign");
+    RegisterOption(this, 0, achievementDisplayTime, 5.0f, "AchievementDisplayTime");
     RegisterStringOption(this, 0, lastPlayedGame, L"", "LastPlayedGame");
-    RegisterOption(this, 0, attr1C8, 0, "CompletedTraining");
-    RegisterOption(this, 0, attr1D8, true, "LootShimmer");
-    RegisterOption(this, 0, attr1E8, false, "SkipWelcomeMessage");
-    RegisterOption(this, 0, attr1F8, true, "ScreenEdgePanning");
+    RegisterOption(this, 0, completedTraining, 0, "CompletedTraining");
+    RegisterOption(this, 0, lootShimmer, true, "LootShimmer");
+    RegisterOption(this, 0, skipWelcomeMessage, false, "SkipWelcomeMessage");
+    RegisterOption(this, 0, screenEdgePanning, true, "ScreenEdgePanning");
 
     // Group 1: OnlineOptions
-    RegisterStringOption(this, 1, attr208, L"", "NucleusOnlineLoginAuthenticationToken");
-    RegisterOption(this, 1, attr230, true, "EnableOnlineAutoLogin");
-    RegisterOption(this, 1, attr240, false, "EnableOneTimeOnlineAutoLogin");
-    RegisterOption(this, 1, attr250, true, "EnableOnlineFeatures");
-    RegisterOption(this, 1, attr260, true, "EnableOnlineTelemetry");
-    RegisterOption(this, 1, attr270, true, "EnableOnlineStats");
+    RegisterStringOption(this, 1, nucleusOnlineLoginAuthenticationToken, L"", "NucleusOnlineLoginAuthenticationToken");
+    RegisterOption(this, 1, enableOnlineAutoLogin, true, "EnableOnlineAutoLogin");
+    RegisterOption(this, 1, enableOneTimeOnlineAutoLogin, false, "EnableOneTimeOnlineAutoLogin");
+    RegisterOption(this, 1, enableOnlineFeatures, true, "EnableOnlineFeatures");
+    RegisterOption(this, 1, enableOnlineTelemetry, true, "EnableOnlineTelemetry");
+    RegisterOption(this, 1, enableOnlineStats, true, "EnableOnlineStats");
     RegisterOption(this, 1, autoDownloadOffers, true, "AutoDownloadOffers");
     RegisterOption(this, 1, installPromptInGame, true, "InstallPromptInGame");
     RegisterOption(this, 1, autoDownloadOldEntitlements, false, "AutoDownloadOldEntitlements");
@@ -1304,10 +1276,10 @@ CClientOptions::CClientOptions()
     startupMovies.GetAt(8)->GetValueAddress()->Assign(L"");
     startupMovies.GetAt(9)->GetValueAddress()->Assign(L"");
 
-    for (unsigned int i = 0; i < startupMovies.size(); ++i)
+    for (unsigned long i = 0; i < startupMovies.size(); ++i)
     {
-        tabs[5]->AddNamedMember(ECBase::ECString((unsigned long)i, (const wchar_t *)0), startupMovies.GetAt(i));
-        v874[5].push_back(ECBase::ECString((unsigned long)i, (const wchar_t *)0));
+        tabs[5]->AddNamedMember(ECBase::ECString(i, 0), startupMovies.GetAt(i));
+        groupOptionNames[5].push_back(ECBase::ECString(i, 0));
     }
 
     AddNamedMember(L"ScreenResList", &screenResList);
@@ -1321,20 +1293,20 @@ CClientOptions::CClientOptions()
     Observe(&screenResIndex);
     Observe(&swapMouseButtons);
 
-    str550.Assign(L".\\");
+    settingsDirectory.Assign(L".\\");
     wchar_t pathBuf[MAX_PATH];
     HRESULT result = SHGetFolderPathW(0, CSIDL_PERSONAL, 0, 0, pathBuf);
     if (result == S_OK)
     {
-        str550.Assign(pathBuf);
-        if (PathCharacter(str550, str550.size() - 1) != L'\\')
+        settingsDirectory.Assign(pathBuf);
+        if (PathCharacter(settingsDirectory, settingsDirectory.size() - 1) != L'\\')
         {
-            str550.append(L"\\");
+            settingsDirectory.append(L"\\");
         }
     }
-    str550 = str550 + L"BioWare\\Dragon Age\\Settings\\";
-    ECFileAccess::CreateDirectory(str550, true);
-    EngineServices::GetLog()->SetIniPath(str550 + L"DragonAge.ini");
+    settingsDirectory = settingsDirectory + L"BioWare\\Dragon Age\\Settings\\";
+    ECFileAccess::CreateDirectory(settingsDirectory, true);
+    EngineServices::GetLog()->SetIniPath(settingsDirectory + L"DragonAge.ini");
 }
 
 // FUNCTION: 0x005EC7A0
@@ -1348,11 +1320,11 @@ void __cdecl CClientOptions::CreateGlobals(void)
     g_ClientOptions->LoadFromDragonAgeIni();
     if (IsDifferent(GetEclipseGame()->GetVOLanguageOverride(), ""))
     {
-        g_ClientOptions->attr140.Set(GetEclipseGame()->GetVOLanguageOverride());
+        g_ClientOptions->voLanguage.Set(GetEclipseGame()->GetVOLanguageOverride());
     }
     if (IsDifferent(GetEclipseGame()->GetLocaleOverride(), ""))
     {
-        g_ClientOptions->attr118.Set(GetEclipseGame()->GetLocaleOverride());
+        g_ClientOptions->locale.Set(GetEclipseGame()->GetLocaleOverride());
     }
     g_ClientOptions->CopyToSaved(false);
 }

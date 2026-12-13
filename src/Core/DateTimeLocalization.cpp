@@ -14,7 +14,8 @@ extern CRules *g_rules;
 using ECBase::ECString;
 
 // FUNCTION: 0x0061FBA0
-bool __cdecl DateTimeLocalization::ReadColumnForTag(const ECString &tag, unsigned int columnHash, ECBase::ECString *outString)
+bool __cdecl DateTimeLocalization::ReadColumnForTag(const ECString &tag, unsigned int columnHash,
+                                                    ECBase::ECString *outString)
 {
     bool found = false;
     GdaStore *store = 0;
@@ -57,7 +58,7 @@ bool __cdecl DateTimeLocalization::ReadColumn(unsigned int columnHash, ECBase::E
     ECString tag(L"");
     if (g_ClientOptions != 0)
     {
-        tag = *g_ClientOptions->attr118.GetValueAddress();
+        tag = *g_ClientOptions->locale.GetValueAddress();
     }
     bool ok = ReadColumnForTag(tag, columnHash, outString);
     if (!ok)
@@ -104,7 +105,7 @@ void __cdecl DateTimeLocalization::ApplyDateTimeFormat(__time64_t time, ECString
     ECString locale(L"");
     if (g_ClientOptions)
     {
-        locale = *g_ClientOptions->attr118.GetValueAddress();
+        locale = *g_ClientOptions->locale.GetValueAddress();
     }
     if (day == 1 && locale.EqualsNoCase(L"fr-fr"))
     {

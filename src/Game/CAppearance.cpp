@@ -496,7 +496,7 @@ float CAppearance::ForScript_GetCreatureGoreLevel()
 {
     if (g_ClientOptions != 0)
     {
-        if (!g_ClientOptions->attr88.Get())
+        if (!g_ClientOptions->showGore.Get())
         {
             return 0.0f;
         }

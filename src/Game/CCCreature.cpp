@@ -4695,13 +4695,13 @@ bool CCCreature::HandleMessage(const DisplayFloatyMessage &msg)
         return true;
     }
     CClientOptions *opts = g_ClientOptions;
-    if (!inParty || !opts->attrD8.Get())
+    if (!inParty || !opts->showPartyDamageNumbers.Get())
     {
         if (!isHostile.Get())
         {
             return true;
         }
-        if (!opts->attrE8.Get())
+        if (!opts->showHostileDamageNumbers.Get())
         {
             return true;
         }

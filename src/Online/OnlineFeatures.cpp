@@ -1475,13 +1475,13 @@ void OnlineFeatures::SaveLogin()
     CClientOptions *opts = g_ClientOptions;
     if (opts != 0)
     {
-        if (!opts->attr230.Get() && !opts->attr240.Get())
+        if (!opts->enableOnlineAutoLogin.Get() && !opts->enableOneTimeOnlineAutoLogin.Get())
         {
-            opts->attr208.Set(L"");
+            opts->nucleusOnlineLoginAuthenticationToken.Set(L"");
         }
         else
         {
-            opts->attr208.Set(str6BE8);
+            opts->nucleusOnlineLoginAuthenticationToken.Set(str6BE8);
         }
         opts->SaveToDragonAgeIni();
     }
@@ -1492,7 +1492,7 @@ void OnlineFeatures::LoadSavedLogin()
 {
     if (g_ClientOptions != 0)
     {
-        ECBase::ECString name(*g_ClientOptions->attr208.GetValueAddress());
+        ECBase::ECString name(*g_ClientOptions->nucleusOnlineLoginAuthenticationToken.GetValueAddress());
         SetCurrentAccountName(name);
     }
 }
@@ -1609,7 +1609,7 @@ void OnlineFeatures::HandleContentInstallerComplete(ECBase::ECString *uid, int e
 // FUNCTION: 0x004791B0
 const char *OnlineFeatures::GetLocaleLanguageCode()
 {
-    ECBase::ECString s(*g_ClientOptions->attr118.GetValueAddress());
+    ECBase::ECString s(*g_ClientOptions->locale.GetValueAddress());
     s = s.ToUpperAscii();
     if (s == "EN-US")
         return g_localeCodes[0];
@@ -1637,7 +1637,7 @@ void OnlineFeatures::BeginReconnect()
 {
     if (g_ClientOptions != 0)
     {
-        SmartData::Attribute<bool> *sub = &g_ClientOptions->attr250;
+        SmartData::Attribute<bool> *sub = &g_ClientOptions->enableOnlineFeatures;
         if (sub->Get() != true)
         {
             sub->Set(true);
@@ -1664,7 +1664,7 @@ void OnlineFeatures::ClearSavedLogin()
     {
         {
             ECBase::ECString name(L"");
-            g_ClientOptions->attr208.Set(name);
+            g_ClientOptions->nucleusOnlineLoginAuthenticationToken.Set(name);
         }
         {
             ECBase::ECString empty(g_emptyString);
@@ -1695,7 +1695,7 @@ void OnlineFeatures::ApplyOnlineOptions()
     }
     ServiceHubImpl *o = FUN_0041E250();
     Fesl::TelemetryManagerImpl *in = o->GetManager7();
-    in->SetEnabled(opts->attr260.Get());
+    in->SetEnabled(opts->enableOnlineTelemetry.Get());
     SaveLogin();
     BeginReconnect();
 }
@@ -1836,7 +1836,7 @@ void OnlineFeatures::SetSaveLoginOptionAndSave()
 {
     if (g_ClientOptions != 0)
     {
-        g_ClientOptions->attr240.Set(true);
+        g_ClientOptions->enableOneTimeOnlineAutoLogin.Set(true);
         if (EclipseGame::Get() != 0)
         {
             EclipseGame *game = EclipseGame::Get();
@@ -2504,7 +2504,7 @@ void OnlineFeatures::SendOnlineTelemetry(int category, int event, const ECBase::
 {
     if (GetEclipseGame() && GetEclipseGame()->IsConsoleEnabled())
         return;
-    if (!g_ClientOptions || !g_ClientOptions->attr260.Get() || !storeAvailable || !isConnected)
+    if (!g_ClientOptions || !g_ClientOptions->enableOnlineTelemetry.Get() || !storeAvailable || !isConnected)
         return;
     if (!FUN_0041E250() || !FUN_0041E250()->GetManager7())
         return;
@@ -4176,7 +4176,8 @@ void OnlineFeatures::Update()
         ECBase::ECString title(*LocString(0x5b89b).GetText());
         ECBase::ECString name((vec6EF0.At(*vec6B80.At(0)))->str48);
         ECBase::ECString desc((vec6EF0.At(*vec6B80.At(0)))->strF0);
-        if (g_clientExoApp->guiSystem->ShowAchievementUnlocked(&title, &name, &desc, g_ClientOptions->attr190.Get()))
+        if (g_clientExoApp->guiSystem->ShowAchievementUnlocked(&title, &name, &desc,
+                                                               g_ClientOptions->achievementDisplayTime.Get()))
             vec6B80.RemoveAt(0);
     }
     if (!isConnected && connectPending == 1)
@@ -4361,15 +4362,18 @@ bool OnlineFeatures::Initialize(const char *locale)
         if (connection)
         {
             connection->AddConnectionListener(this);
-            if (options->attr250.Get())
+            if (options->enableOnlineFeatures.Get())
             {
                 connectPending = 1;
                 BeginConnect();
                 loginOnConnect =
-                    (options->attr230.Get() || options->attr240.Get()) && strA.size() && str6BE8.size() ? 1 : 0;
-                if (options->attr240.Get())
-                    options->attr240.Set(false);
-                else if (!options->attr230.Get())
+                    (options->enableOnlineAutoLogin.Get() || options->enableOneTimeOnlineAutoLogin.Get()) &&
+                            strA.size() && str6BE8.size()
+                        ? 1
+                        : 0;
+                if (options->enableOneTimeOnlineAutoLogin.Get())
+                    options->enableOneTimeOnlineAutoLogin.Set(false);
+                else if (!options->enableOnlineAutoLogin.Get())
                     SetPrcRebootFlag(0);
                 if (!loginOnConnect)
                     SetCurrentAccountName(g_emptyString);
@@ -4480,7 +4484,7 @@ void OnlineFeatures::Logout()
         SetCurrentAccountName(g_emptyString);
         if (g_ClientOptions != 0)
         {
-            g_ClientOptions->attr230.Set(false);
+            g_ClientOptions->enableOnlineAutoLogin.Set(false);
         }
         SaveLogin();
         LockerManager *lm = lockerManager;

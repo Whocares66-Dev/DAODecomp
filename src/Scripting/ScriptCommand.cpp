@@ -4087,7 +4087,7 @@ int CVirtualMachineCommands::GETTLKTABLESTRING(int, int)
 // FUNCTION: 0x00654CB0
 int CVirtualMachineCommands::GETGAMEDIFFICULTY(int, int)
 {
-    int v = g_ClientOptions->attr68.Get();
+    int v = g_ClientOptions->difficultyLevel.Get();
     int r = g_pVirtualMachine->StackPushInteger(v);
     return (r != 0) ? 0 : VMError::StackOverflow;
 }
@@ -8796,7 +8796,7 @@ int CVirtualMachineCommands::SETGAMEMODE(int, int)
 // FUNCTION: 0x0065E520
 int CVirtualMachineCommands::GETAUTOPAUSECOMBATSTATUS(int, int)
 {
-    unsigned char v = g_ClientOptions->attrB8.Get();
+    unsigned char v = g_ClientOptions->autoPauseCombat.Get();
     int r = g_pVirtualMachine->StackPushInteger(v);
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -9819,7 +9819,7 @@ int CVirtualMachineCommands::GETCONTROLLED(int, int)
 // FUNCTION: 0x00660B20
 int CVirtualMachineCommands::AUTOSAVE(int, int)
 {
-    if (g_ClientOptions->attrC8.Get())
+    if (g_ClientOptions->autoSave.Get())
     {
         SaveGameMessage msg;
         msg.slot = -1;
@@ -12264,7 +12264,7 @@ int CVirtualMachineCommands::GETAUTOLEVELFOLLOWERS(int, int)
 // FUNCTION: 0x00666340
 int CVirtualMachineCommands::GETSHOWSPECIALMOVEFLOATIES(int, int)
 {
-    unsigned char b = g_ClientOptions->attrF8.Get();
+    unsigned char b = g_ClientOptions->showSpecialMoveFloaties.Get();
     int r = g_pVirtualMachine->StackPushInteger(b);
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -12517,7 +12517,7 @@ int CVirtualMachineCommands::SETROAMRADIUS(int, int)
 // FUNCTION: 0x00666B10
 int CVirtualMachineCommands::GETGAMEPLOTASSIST(int, int)
 {
-    int v = g_ClientOptions->attrA8.Get();
+    int v = g_ClientOptions->plotAssist.Get();
     int r = g_pVirtualMachine->StackPushInteger(v);
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -18060,7 +18060,7 @@ int CVirtualMachineCommands::READINIENTRY(int, int)
     }
     if (section != &ECBase::ECString("OnlineOptions"))
     {
-        ECBase::ECString path = g_ClientOptions->str550 + L"DragonAge.ini";
+        ECBase::ECString path = g_ClientOptions->settingsDirectory + L"DragonAge.ini";
         if (!ini.ReadIniString(value, path, section, key))
         {
             value = "";

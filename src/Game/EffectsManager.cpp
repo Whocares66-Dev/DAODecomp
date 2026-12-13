@@ -651,7 +651,7 @@ int EffectsManager::ApplyInteractiveMarker(SEffectsHolder *holder, CGameEffect *
     if (effect != 0)
     {
         effect->SetInteger(0, 0x47b);
-        if (g_ClientOptions->attr1D8.Get())
+        if (g_ClientOptions->lootShimmer.Get())
         {
             return ApplyVisualEffect(holder, effect);
         }
@@ -1047,7 +1047,7 @@ int EffectsManager::AgeEffect(SEffectsHolder *holder, CGameEffect *effect)
     if (effect->effectType == EffectTypeInteractiveMarker)
     {
         int gameMode = g_clientExoApp->GetGameMode();
-        bool markersEnabled = g_ClientOptions->attr1D8.Get();
+        bool markersEnabled = g_ClientOptions->lootShimmer.Get();
         if (!markersEnabled || gameMode == ScriptConst::GM_CUTSCENE || gameMode == ScriptConst::GM_DIALOG)
         {
             RemoveVisualEffect(holder, effect);

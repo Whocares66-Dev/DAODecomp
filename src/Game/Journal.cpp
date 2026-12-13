@@ -1154,7 +1154,7 @@ void Journal::RebuildPlotGivers()
 {
     ECBase::ECDynArray<CCObject *> *givers = plotGivers.GetValueAddress();
     givers->Clear(false);
-    if (g_ClientOptions->attrA8.Get() != 0)
+    if (g_ClientOptions->plotAssist.Get() != 0)
     {
         CCPlayer *player = g_clientExoApp->player;
         if (player != 0)
@@ -1179,7 +1179,7 @@ void Journal::RebuildPlotDestinations()
 {
     ECBase::ECDynArray<PlotTip *> *tips = plotDestinations.GetValueAddress();
     tips->DestroyAll(false);
-    if (g_ClientOptions->attrA8.Get())
+    if (g_ClientOptions->plotAssist.Get())
     {
         ECBase::ECString activeName = GetActivePlotName();
         PlotManager *plots = 0;

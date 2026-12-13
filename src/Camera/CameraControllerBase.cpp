@@ -269,7 +269,7 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
     if (directional && !*directional && horizontal && vertical)
     {
         int width = g_ClientOptions->debugOptions.screenEdgePanningPixels.Get();
-        if (g_ClientOptions->attr1F8.Get() && width > 0 && !pan)
+        if (g_ClientOptions->screenEdgePanning.Get() && width > 0 && !pan)
         {
             __declspec(align(16)) Rect rect;
             Input::AxisPoint cursor;

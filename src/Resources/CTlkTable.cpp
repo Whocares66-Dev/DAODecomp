@@ -293,7 +293,7 @@ bool CTlkTable::LoadFile(const ECBase::ECString &stem, const ECBase::ECString &n
 bool CTlkTable::LoadTables(const ECBase::ECString &name)
 {
     ECBase::ECString stem(name);
-    ECBase::ECString lang = L"_" + *g_ClientOptions->attr118.GetValueAddress();
+    ECBase::ECString lang = L"_" + *g_ClientOptions->locale.GetValueAddress();
 
     if (!ECResMan::Manager()->HasResource(stem + lang + ".tlk"))
     {

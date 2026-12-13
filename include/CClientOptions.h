@@ -10,7 +10,7 @@
 // Attribute<int> 0x403510, Attribute<bool> 0x478190, Attribute<float>,
 // Attribute<ECString> (0x28 bytes); names are the ones the constructor
 // registers (AddNamedMember 0x004564F0) where it does so with the member's
-// address in view, else attr<offset>.
+// address in view. The constructor initializes attr108 without registering it.
 #include "SmartData/SmartObject.h"
 #include "Messages/ClassInfo.h"
 #include "ECBase/ECString.h"
@@ -62,86 +62,86 @@ class CClientOptions : public SmartData::SmartObject
     void SendOptionTelemetry(unsigned int tab, const ECBase::ECString &name,
                              unsigned int id); // 0x005DEC10
 
-    SmartData::Attribute<int> attr58;                        // +0x58
-    SmartData::Attribute<int> attr68;                        // +0x68
-    SmartData::Attribute<int> attr78;                        // +0x78
-    SmartData::Attribute<bool> attr88;                       // +0x88
-    SmartData::Attribute<bool> attr98;                       // +0x98
-    SmartData::Attribute<int> attrA8;                        // +0xA8
-    SmartData::Attribute<bool> attrB8;                       // +0xB8
-    SmartData::Attribute<bool> attrC8;                       // +0xC8
-    SmartData::Attribute<bool> attrD8;                       // +0xD8
-    SmartData::Attribute<bool> attrE8;                       // +0xE8
-    SmartData::Attribute<bool> attrF8;                       // +0xF8
-    SmartData::Attribute<bool> attr108;                      // +0x108
-    SmartData::Attribute<ECBase::ECString> attr118;          // +0x118
-    SmartData::Attribute<ECBase::ECString> attr140;          // +0x140
-    SmartData::Attribute<ECBase::ECString> attr168;          // +0x168
-    SmartData::Attribute<float> attr190;                     // +0x190
-    SmartData::Attribute<ECBase::ECString> lastPlayedGame;   // +0x1A0
-    SmartData::Attribute<int> attr1C8;                       // +0x1C8
-    SmartData::Attribute<bool> attr1D8;                      // +0x1D8
-    SmartData::Attribute<bool> attr1E8;                      // +0x1E8
-    SmartData::Attribute<bool> attr1F8;                      // +0x1F8
-    SmartData::Attribute<ECBase::ECString> attr208;          // +0x208
-    SmartData::Attribute<bool> attr230;                      // +0x230
-    SmartData::Attribute<bool> attr240;                      // +0x240
-    SmartData::Attribute<bool> attr250;                      // +0x250
-    SmartData::Attribute<bool> attr260;                      // +0x260
-    SmartData::Attribute<bool> attr270;                      // +0x270
-    SmartData::Attribute<bool> autoDownloadOffers;           // +0x280
-    SmartData::Attribute<bool> installPromptInGame;          // +0x290
-    SmartData::Attribute<bool> autoDownloadOldEntitlements;  // +0x2A0
-    SmartData::Attribute<bool> autoScreenshots;              // +0x2B0
-    SmartData::Attribute<bool> autoUploadScreenshot;         // +0x2C0
-    SmartData::Attribute<bool> autoUploadAchievements;       // +0x2D0
-    SmartData::Attribute<bool> autoUploadProfile;            // +0x2E0
-    SmartData::Attribute<bool> autoUploadStats;              // +0x2F0
-    SmartData::Attribute<bool> autoScreenshotsNotification;  // +0x300
-    SmartData::Attribute<int> screenshotFilterOption;        // +0x310
-    SmartData::Attribute<bool> shownServerClosed;            // +0x320
-    SmartData::Attribute<bool> invertXAxis;                  // +0x330
-    SmartData::Attribute<bool> invertYAxis;                  // +0x340
-    SmartData::Attribute<bool> swapMouseButtons;             // +0x350
-    SmartData::Attribute<float> mouseSensitivity;            // +0x360
-    SmartData::Attribute<float> mouseZoomSensitivity;        // +0x370
-    SmartData::Attribute<bool> soundDisabled;                // +0x380
-    SmartData::Attribute<float> soundFXVolume;               // +0x390
-    SmartData::Attribute<bool> sFXDisabled;                  // +0x3A0
-    SmartData::Attribute<float> musicVolume;                 // +0x3B0
-    SmartData::Attribute<bool> musicDisabled;                // +0x3C0
-    SmartData::Attribute<bool> musicSystemDisabled;          // +0x3D0
-    SmartData::Attribute<float> dialogVolume;                // +0x3E0
-    SmartData::Attribute<bool> dialogDisabled;               // +0x3F0
-    SmartData::Attribute<bool> useStereoSound;               // +0x400
-    SmartData::Attribute<bool> fullScreen;                   // +0x410
-    SmartData::Attribute<int> resolutionWidth;               // +0x420
-    SmartData::Attribute<int> resolutionHeight;              // +0x430
-    SmartData::Attribute<int> refreshRate;                   // +0x440
-    SmartData::Attribute<bool> useVSync;                     // +0x450
-    SmartData::Attribute<bool> useTrilinearFiltering;        // +0x460
-    SmartData::Attribute<bool> useTripleBuffering;           // +0x470
-    SmartData::Attribute<bool> useDesktopGamma;              // +0x480
-    SmartData::Attribute<float> gamma;                       // +0x490
-    SmartData::Attribute<int> texturePack;                   // +0x4A0
-    SmartData::Attribute<bool> enableShadows;                // +0x4B0
-    SmartData::Attribute<bool> enableFrameBufferEffects;     // +0x4C0
-    SmartData::Attribute<int> antialiasingLevel;             // +0x4D0
-    SmartData::Attribute<int> anisotropicFilteringLevel;     // +0x4E0
-    SmartData::Attribute<int> graphicsDetailLevel;           // +0x4F0
-    SmartData::Attribute<bool> forceLowSettings;             // +0x500
-    SmartData::Attribute<bool> disableMRT;                   // +0x510
-    SmartData::Attribute<bool> disableAspectRatioCorrection; // +0x520
-    SmartData::Attribute<bool> disableIntroMovies;           // +0x530
-    SmartData::Attribute<bool> firstRun;                     // +0x540
+    SmartData::Attribute<int> iniVersion;                                         // +0x58
+    SmartData::Attribute<int> difficultyLevel;                                    // +0x68
+    SmartData::Attribute<int> subtitlesLevel;                                     // +0x78
+    SmartData::Attribute<bool> showGore;                                          // +0x88
+    SmartData::Attribute<bool> showTutorials;                                     // +0x98
+    SmartData::Attribute<int> plotAssist;                                         // +0xA8
+    SmartData::Attribute<bool> autoPauseCombat;                                   // +0xB8
+    SmartData::Attribute<bool> autoSave;                                          // +0xC8
+    SmartData::Attribute<bool> showPartyDamageNumbers;                            // +0xD8
+    SmartData::Attribute<bool> showHostileDamageNumbers;                          // +0xE8
+    SmartData::Attribute<bool> showSpecialMoveFloaties;                           // +0xF8
+    SmartData::Attribute<bool> attr108;                                           // +0x108
+    SmartData::Attribute<ECBase::ECString> locale;                                // +0x118
+    SmartData::Attribute<ECBase::ECString> voLanguage;                            // +0x140
+    SmartData::Attribute<ECBase::ECString> lastCampaign;                          // +0x168
+    SmartData::Attribute<float> achievementDisplayTime;                           // +0x190
+    SmartData::Attribute<ECBase::ECString> lastPlayedGame;                        // +0x1A0
+    SmartData::Attribute<int> completedTraining;                                  // +0x1C8
+    SmartData::Attribute<bool> lootShimmer;                                       // +0x1D8
+    SmartData::Attribute<bool> skipWelcomeMessage;                                // +0x1E8
+    SmartData::Attribute<bool> screenEdgePanning;                                 // +0x1F8
+    SmartData::Attribute<ECBase::ECString> nucleusOnlineLoginAuthenticationToken; // +0x208
+    SmartData::Attribute<bool> enableOnlineAutoLogin;                             // +0x230
+    SmartData::Attribute<bool> enableOneTimeOnlineAutoLogin;                      // +0x240
+    SmartData::Attribute<bool> enableOnlineFeatures;                              // +0x250
+    SmartData::Attribute<bool> enableOnlineTelemetry;                             // +0x260
+    SmartData::Attribute<bool> enableOnlineStats;                                 // +0x270
+    SmartData::Attribute<bool> autoDownloadOffers;                                // +0x280
+    SmartData::Attribute<bool> installPromptInGame;                               // +0x290
+    SmartData::Attribute<bool> autoDownloadOldEntitlements;                       // +0x2A0
+    SmartData::Attribute<bool> autoScreenshots;                                   // +0x2B0
+    SmartData::Attribute<bool> autoUploadScreenshot;                              // +0x2C0
+    SmartData::Attribute<bool> autoUploadAchievements;                            // +0x2D0
+    SmartData::Attribute<bool> autoUploadProfile;                                 // +0x2E0
+    SmartData::Attribute<bool> autoUploadStats;                                   // +0x2F0
+    SmartData::Attribute<bool> autoScreenshotsNotification;                       // +0x300
+    SmartData::Attribute<int> screenshotFilterOption;                             // +0x310
+    SmartData::Attribute<bool> shownServerClosed;                                 // +0x320
+    SmartData::Attribute<bool> invertXAxis;                                       // +0x330
+    SmartData::Attribute<bool> invertYAxis;                                       // +0x340
+    SmartData::Attribute<bool> swapMouseButtons;                                  // +0x350
+    SmartData::Attribute<float> mouseSensitivity;                                 // +0x360
+    SmartData::Attribute<float> mouseZoomSensitivity;                             // +0x370
+    SmartData::Attribute<bool> soundDisabled;                                     // +0x380
+    SmartData::Attribute<float> soundFXVolume;                                    // +0x390
+    SmartData::Attribute<bool> sFXDisabled;                                       // +0x3A0
+    SmartData::Attribute<float> musicVolume;                                      // +0x3B0
+    SmartData::Attribute<bool> musicDisabled;                                     // +0x3C0
+    SmartData::Attribute<bool> musicSystemDisabled;                               // +0x3D0
+    SmartData::Attribute<float> dialogVolume;                                     // +0x3E0
+    SmartData::Attribute<bool> dialogDisabled;                                    // +0x3F0
+    SmartData::Attribute<bool> useStereoSound;                                    // +0x400
+    SmartData::Attribute<bool> fullScreen;                                        // +0x410
+    SmartData::Attribute<int> resolutionWidth;                                    // +0x420
+    SmartData::Attribute<int> resolutionHeight;                                   // +0x430
+    SmartData::Attribute<int> refreshRate;                                        // +0x440
+    SmartData::Attribute<bool> useVSync;                                          // +0x450
+    SmartData::Attribute<bool> useTrilinearFiltering;                             // +0x460
+    SmartData::Attribute<bool> useTripleBuffering;                                // +0x470
+    SmartData::Attribute<bool> useDesktopGamma;                                   // +0x480
+    SmartData::Attribute<float> gamma;                                            // +0x490
+    SmartData::Attribute<int> texturePack;                                        // +0x4A0
+    SmartData::Attribute<bool> enableShadows;                                     // +0x4B0
+    SmartData::Attribute<bool> enableFrameBufferEffects;                          // +0x4C0
+    SmartData::Attribute<int> antialiasingLevel;                                  // +0x4D0
+    SmartData::Attribute<int> anisotropicFilteringLevel;                          // +0x4E0
+    SmartData::Attribute<int> graphicsDetailLevel;                                // +0x4F0
+    SmartData::Attribute<bool> forceLowSettings;                                  // +0x500
+    SmartData::Attribute<bool> disableMRT;                                        // +0x510
+    SmartData::Attribute<bool> disableAspectRatioCorrection;                      // +0x520
+    SmartData::Attribute<bool> disableIntroMovies;                                // +0x530
+    SmartData::Attribute<bool> firstRun;                                          // +0x540
 
-    ECBase::ECString str550;                                        // +0x550: 0x005E8487
-    ECBase::ECDynArray<SmartData::SmartObject *> tabs;              // +0x56C: 0x005E849D
-    DebugOptions debugOptions;                                      // +0x57C: DebugOptions::DebugOptions 0x006F8A80
-                                                                    // (0x2F8 bytes)
-    ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> > v874; // +0x874: 0x005E84C6
-    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> > startupMovies; // +0x884
-    ECBase::ECDynArray<std::pair<int, int> > resolutions;                      // +0x894
+    ECBase::ECString settingsDirectory;                // +0x550: 0x005E8487
+    ECBase::ECDynArray<SmartData::SmartObject *> tabs; // +0x56C: 0x005E849D
+    DebugOptions debugOptions;                         // +0x57C: DebugOptions::DebugOptions 0x006F8A80
+                                                       // (0x2F8 bytes)
+    ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> > groupOptionNames; // +0x874: 0x005E84C6
+    ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> > startupMovies;  // +0x884
+    ECBase::ECDynArray<std::pair<int, int> > resolutions;                       // +0x894
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >,
                          SmartData::IndexedMemberLookup>
         screenResList;                          // +0x8A4: "ScreenResList"

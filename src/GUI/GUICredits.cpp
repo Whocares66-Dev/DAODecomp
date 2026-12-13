@@ -90,7 +90,7 @@ void GUI::GUICredits::OnShow()
     ECBase::ECString text(L"");
     if (g_ClientOptions != 0)
     {
-        text = *g_ClientOptions->attr118.GetValueAddress();
+        text = *g_ClientOptions->locale.GetValueAddress();
     }
     Resources res = Resources::Find(credits, DAT_00AF046C);
     if (res.resource != 0)

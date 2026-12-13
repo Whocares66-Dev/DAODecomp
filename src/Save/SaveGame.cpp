@@ -1547,7 +1547,7 @@ void SaveGame::RecordStorySoFarLevelUp()
 bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
 {
     Gff4::ImageView image(fileBuffer, fileSize);
-    ECBase::ECString lang(*g_ClientOptions->attr118.GetValueAddress());
+    ECBase::ECString lang(*g_ClientOptions->locale.GetValueAddress());
     lang = lang.ToLowerAscii();
     unsigned int id;
     if (lang == L"fr-fr")

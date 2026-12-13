@@ -1892,7 +1892,7 @@ void CCObject::UpdatePlotMarker()
     ECBase::ECString icon(L"");
     if (visible != 0 && g_ClientOptions != 0)
     {
-        if (g_ClientOptions->attrA8.Get() != 0)
+        if (g_ClientOptions->plotAssist.Get() != 0)
         {
             CCParty *party = g_clientExoApp->GetParty();
             if (party != 0)

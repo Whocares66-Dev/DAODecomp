@@ -929,7 +929,7 @@ bool EclipseGame::ShutdownResourceManager()
     ReleaseSourceByName(L"WRITE_PATCH:");
     ReleaseSourceByName(L"WRITE_DATA:");
 
-    ECBase::ECString locale(*g_ClientOptions->attr118.GetValueAddress());
+    ECBase::ECString locale(*g_ClientOptions->locale.GetValueAddress());
     ReleaseSourceByName(L"LOCALE:" + locale + L"\\");
     ReleaseSourceByName(L"WRITE_LOCALE:" + locale + L"\\");
 
@@ -1636,7 +1636,7 @@ bool __fastcall ECResMan::SetUpSources(EclipseGame *game)
     AddNamedSource(L"WRITE_PATCH:", 1, 0x4e25, skip, 1);
     AddNamedSource(L"OVERRIDE:", 1, 1, 0, 1);
     AddNamedSource(L"WRITE_OVERRIDE:", 1, 0, 0, 1);
-    ECBase::ECString loc(*g_ClientOptions->attr118.GetValueAddress());
+    ECBase::ECString loc(*g_ClientOptions->locale.GetValueAddress());
     AddNamedSource(ECBase::operator+(L"LOCALE:", loc) + L"\\", 1, 0x186a1, 0, 0);
     AddNamedSource(ECBase::operator+(L"WRITE_LOCALE:", loc) + L"\\", 1, 0x4e26, 0, 0);
     return true;
@@ -1918,7 +1918,7 @@ void EclipseGame::SetUpFileAliases()
     ECBase::ECString localeName = CodeToLocaleName(installedCode);
 
     bool bothEmpty = false;
-    if (*g_ClientOptions->attr118.GetValueAddress() == L"" && *g_ClientOptions->attr140.GetValueAddress() == L"")
+    if (*g_ClientOptions->locale.GetValueAddress() == L"" && *g_ClientOptions->voLanguage.GetValueAddress() == L"")
     {
         bothEmpty = true;
     }
@@ -1928,7 +1928,7 @@ void EclipseGame::SetUpFileAliases()
     if (voLanguage == "")
     {
         ECBase::ECString voDir = str20 + L"packages\\core\\audio\\vo";
-        ECBase::ECString wantedVo(*g_ClientOptions->attr140.GetValueAddress());
+        ECBase::ECString wantedVo(*g_ClientOptions->voLanguage.GetValueAddress());
         ECBase::ECDynArray<ECBase::ECString> voFallbacks(0);
         if (localeName.size() != 0)
         {
@@ -1939,7 +1939,7 @@ void EclipseGame::SetUpFileAliases()
         {
             if (voLang.size() != 0)
             {
-                g_ClientOptions->attr140.Set(voLang);
+                g_ClientOptions->voLanguage.Set(voLang);
                 g_ClientOptions->SaveToDragonAgeIni();
             }
             else if (!IsLogSuppressed() && EngineServices::Get() != 0)
@@ -1947,7 +1947,7 @@ void EclipseGame::SetUpFileAliases()
                 ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0x88d, 0,
                            L"Could not find a valid folder for the VO language setting %s (as "
                            L"specified in DragonAge.ini) in path %s",
-                           g_ClientOptions->attr140.GetValueAddress()->c_str(), voDir.c_str());
+                           g_ClientOptions->voLanguage.GetValueAddress()->c_str(), voDir.c_str());
             }
         }
     }
@@ -1958,7 +1958,7 @@ void EclipseGame::SetUpFileAliases()
 
     ECBase::ECString foundTlk;
     ECBase::ECString tlkDir = str20 + L"packages\\core\\data\\talktables";
-    ECBase::ECString wantedTlk = (L"core_" + *g_ClientOptions->attr118.GetValueAddress()) + L".tlk";
+    ECBase::ECString wantedTlk = (L"core_" + *g_ClientOptions->locale.GetValueAddress()) + L".tlk";
     ECBase::ECDynArray<ECBase::ECString> tlkFallbacks(0);
     if (localeName.size() != 0)
     {
@@ -1971,7 +1971,7 @@ void EclipseGame::SetUpFileAliases()
         {
             foundTlk = foundTlk.CheckedSubstring(5, -1);
             foundTlk = foundTlk.CheckedSubstring(0, foundTlk.find_first_of(L"_.", 0));
-            g_ClientOptions->attr118.Set(foundTlk);
+            g_ClientOptions->locale.Set(foundTlk);
             g_ClientOptions->SaveToDragonAgeIni();
         }
         else if (!IsLogSuppressed() && EngineServices::Get() != 0)
@@ -1979,16 +1979,16 @@ void EclipseGame::SetUpFileAliases()
             ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0x8b3, 0,
                        L"Could not find a valid file for the Locale language (Talk Tables) "
                        L"setting %s (as specified in DragonAge.ini) in path %s",
-                       g_ClientOptions->attr118.GetValueAddress()->c_str(), tlkDir.c_str());
+                       g_ClientOptions->locale.GetValueAddress()->c_str(), tlkDir.c_str());
         }
     }
 
     if (bothEmpty)
     {
         CClientOptions *opts = g_ClientOptions;
-        if (*opts->attr118.GetValueAddress() != opts->attr140.GetValueAddress())
+        if (*opts->locale.GetValueAddress() != opts->voLanguage.GetValueAddress())
         {
-            g_ClientOptions->attr78.Set(1);
+            g_ClientOptions->subtitlesLevel.Set(1);
         }
     }
 

@@ -432,7 +432,7 @@ Messages::Message *LoadExternalSaveMessage::Clone()
 bool CClientExoApp::SetGUISystem(IGUISystem *sys)
 {
     guiSystem = sys;
-    return sys->Initialize(g_ClientOptions->attr118.GetValueAddress());
+    return sys->Initialize(g_ClientOptions->locale.GetValueAddress());
 }
 
 // From src/Messaging/0x005D4F50_LoadExternalSaveMessage_GetName.cpp
@@ -1640,7 +1640,7 @@ ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, E
                 Gff4::ImageView image(data, size);
                 if (image.IsValid())
                 {
-                    ECBase::ECString language(*g_ClientOptions->attr118.GetValueAddress());
+                    ECBase::ECString language(*g_ClientOptions->locale.GetValueAddress());
                     language = language.ToUpperAscii();
                     unsigned int titleId = 0;
                     unsigned int descId = 0;
@@ -2689,7 +2689,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
     }
     if (EclipseGame::Get() != 0 && g_ClientOptions != 0)
     {
-        if (g_ClientOptions->attr250.Get())
+        if (g_ClientOptions->enableOnlineFeatures.Get())
         {
             EclipseGame *e = EclipseGame::Get();
             DADM *f = &e->GetOnlineFeatures()->dadm;

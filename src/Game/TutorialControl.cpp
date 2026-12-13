@@ -28,8 +28,8 @@ extern CClientOptions *g_ClientOptions;
 static inline void MarkAsSeen(CClientOptions *opt, int mode)
 {
     unsigned bit = 1u << (mode - 1);
-    int marked = opt->attr1C8.Get() | bit;
-    opt->attr1C8.Set(marked);
+    int marked = opt->completedTraining.Get() | bit;
+    opt->completedTraining.Set(marked);
 }
 
 // FUNCTION: 0x00692DF0
@@ -59,7 +59,7 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
     while (mode != 0)
     {
         CClientOptions *opt = g_ClientOptions;
-        if (!opt->attr98.Get())
+        if (!opt->showTutorials.Get())
         {
             mode = 0;
         }
@@ -69,7 +69,7 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
             break;
         }
         unsigned bit = 1u << (mode - 1);
-        if (!(bit & opt->attr1C8.Get()))
+        if (!(bit & opt->completedTraining.Get()))
             break;
         mode = 0;
     }

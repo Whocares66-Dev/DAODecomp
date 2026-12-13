@@ -162,7 +162,7 @@ bool CAmbientDialogManager::PlayLine(AmbientDialogEntry *entry)
                 entry->timer = 2.0f;
             }
         }
-        if (!anim->HasVoice() || g_ClientOptions->attr78.Get() > 1)
+        if (!anim->HasVoice() || g_ClientOptions->subtitlesLevel.Get() > 1)
         {
             FloatyLayer::Get()->RemoveFloaty(entry->floatyId);
             entry->floatyId = FloatyLayer::Get()->AddMessageFloaty(speakerObject, line.GetText(), 3, 0xffffff, 0.0f);

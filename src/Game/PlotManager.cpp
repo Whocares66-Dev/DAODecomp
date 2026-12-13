@@ -1121,7 +1121,7 @@ void PlotManager::SetPlotFlag(const ECBase::ECString &guid, int flag, bool value
             }
             if (IsTutorialType(type))
             {
-                if (g_ClientOptions->attr98.Get())
+                if (g_ClientOptions->showTutorials.Get())
                     ModuleTutorialControl(g_clientExoApp->GetModule())->AddTutorial(guid, flag);
                 if (HasFlag(&guid, flag + 1))
                     SetPlotFlag(guid, flag + 1, true, false, 0xffffffff);

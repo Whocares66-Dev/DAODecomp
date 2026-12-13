@@ -973,7 +973,7 @@ void Input::LoadKeyBindings()
 {
     if (s_actionsRegistered)
     {
-        Eclipse::GroupedInputMappings::Get()->LoadFromConfig(g_ClientOptions->str550 + L"KeyBindings.ini");
+        Eclipse::GroupedInputMappings::Get()->LoadFromConfig(g_ClientOptions->settingsDirectory + L"KeyBindings.ini");
     }
 }
 
@@ -982,7 +982,7 @@ void Input::SaveKeyBindings()
 {
     if (s_actionsRegistered)
     {
-        Eclipse::GroupedInputMappings::Get()->SaveToConfig(g_ClientOptions->str550 + L"KeyBindings.ini");
+        Eclipse::GroupedInputMappings::Get()->SaveToConfig(g_ClientOptions->settingsDirectory + L"KeyBindings.ini");
     }
 }
 
@@ -998,7 +998,7 @@ void Input::ResetKeys()
         C2DASource *table = store->FindTable(0x124);
         if (table)
         {
-            unsigned crc = g_ClientOptions->attr118.GetValueAddress()->Crc32();
+            unsigned crc = g_ClientOptions->locale.GetValueAddress()->Crc32();
             if (table->FindColumn(crc) == -1)
                 crc = ECBase::ECString(L"EN-US").Crc32();
             for (int row = 0; row < table->vf14(); ++row)

@@ -184,7 +184,7 @@ void GameModeCutscene::SetSubtitle(const ECBase::ECString &text, bool hasVO)
 {
     if (hasVO)
     {
-        if (g_ClientOptions->attr78.Get() <= 0) // SubtitlesLevel option
+        if (g_ClientOptions->subtitlesLevel.Get() <= 0) // SubtitlesLevel option
         {
             subtitleText.Set(L"");
             return;

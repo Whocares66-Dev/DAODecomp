@@ -778,7 +778,7 @@ void MapObject::LoadFromResource(Resources *resource)
     C2DASource *table = g_rules->gdaStore->FindTable(0xab);
     ECBase::ECString base;
     table->GetStringByRowId(type.Get(), 0xa90d54b7, &base);
-    ECBase::ECString language(*g_ClientOptions->attr118.GetValueAddress());
+    ECBase::ECString language(*g_ClientOptions->locale.GetValueAddress());
     resourceName.Set(base + "_" + language + ".dds");
     if (!ECResMan::Manager()->HasResource(*resourceName.GetValueAddress()))
         resourceName.Set(base + "_en-us.dds");

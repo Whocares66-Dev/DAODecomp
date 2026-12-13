@@ -170,7 +170,7 @@ void ModuleResourceManager::UnloadModuleResources()
     currentTree = 0;
     RIMTreeManager::Clear();
 
-    ECBase::ECString locale(*g_ClientOptions->attr118.GetValueAddress());
+    ECBase::ECString locale(*g_ClientOptions->locale.GetValueAddress());
     if (g_rules != 0)
     {
         GdaStore *store = g_rules->gdaStore;
@@ -290,11 +290,11 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
     }
     {
         loadedModuleName = moduleName;
-        g_ClientOptions->attr168.Set(moduleName);
+        g_ClientOptions->lastCampaign.Set(moduleName);
         g_ClientOptions->SaveToDragonAgeIni();
         g_ClientOptions->CopyToSaved(true);
 
-        ECBase::ECString locale(*g_ClientOptions->attr118.GetValueAddress());
+        ECBase::ECString locale(*g_ClientOptions->locale.GetValueAddress());
 
         ECResMan::Manager()->AddSource(&g_clientExoApp->BuildModuleFolder(L"CAMP_AUDIO_SOUND", 0), true, 0xC357, 0, 0,
                                        0, 0);

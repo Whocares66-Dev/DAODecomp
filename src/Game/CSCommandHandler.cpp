@@ -1728,7 +1728,7 @@ int CSCommandHandler::DeathblowStart(Command *command, CCObject *object)
                         CAppearance *appearance = target->appearance;
                         if (appearance && g_rules)
                         {
-                            if (!g_ClientOptions->attr88.Get())
+                            if (!g_ClientOptions->showGore.Get())
                                 special = false;
                             else
                             {

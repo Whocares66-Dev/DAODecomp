@@ -147,7 +147,7 @@ ECBase::ECString __cdecl GameModePregame::MakeCreditsFileName(const ECBase::ECSt
     ECBase::ECString language(L"");
     if (g_ClientOptions != 0)
     {
-        language = *g_ClientOptions->attr118.Get();
+        language = *g_ClientOptions->locale.Get();
     }
 
     ECBase::ECString lower = name.ToLowerAscii();

@@ -388,7 +388,7 @@ void ExploredAreaMap::UpdateMapNoteVisibility()
             unsigned int objectId = journal->GetPlotGiverId(i);
             UpdateMapNoteVisible(objectId);
         }
-        bool useObj = g_ClientOptions->attrA8.Get() > 1;
+        bool useObj = g_ClientOptions->plotAssist.Get() > 1;
         int destCount = journal->GetPlotDestinationCount();
         for (int k = 0; k < destCount; ++k)
         {

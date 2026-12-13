@@ -241,7 +241,7 @@ void AddInRecord::CheckGameVersion()
 // FUNCTION: 0x005EDEE0
 ECBase::ECString *AddInRecord::GetLocalizedText()
 {
-    ECBase::ECString s(*g_ClientOptions->attr118.GetValueAddress());
+    ECBase::ECString s(*g_ClientOptions->locale.GetValueAddress());
     s = s.ToLowerAscii();
     if (s == L"fr-fr")
         return &this->w198;
@@ -321,8 +321,7 @@ void AddInsManager::SetTextureQualitySources(int quality)
                     ReleaseFolderSource(At(i)->w1c + "\\" + path + L"patch_" + previous);
                     ReleaseFolderSource(At(i)->w1c + "\\" + path + previous);
                     AddFolderSource(At(i)->w1c, path + current + L"\\", priority, true);
-                    AddFolderSource(At(i)->w1c, path + L"patch_" + current + L"\\",
-                                    priority, true);
+                    AddFolderSource(At(i)->w1c, path + L"patch_" + current + L"\\", priority, true);
                     At(i)->i178 = desired;
                     break;
                 }
@@ -333,12 +332,10 @@ void AddInsManager::SetTextureQualitySources(int quality)
                     case 1: {
                         ECBase::ECString path(L"core");
                         path = path + "\\" + L"textures" + "\\";
-                        ReleaseFolderSource(At(i)->w1c + "\\" + path + L"patch_" +
-                                            previous);
+                        ReleaseFolderSource(At(i)->w1c + "\\" + path + L"patch_" + previous);
                         ReleaseFolderSource(At(i)->w1c + "\\" + path + previous);
                         AddFolderSource(At(i)->w1c, path + current + L"\\", priority, true);
-                        AddFolderSource(At(i)->w1c, path + L"patch_" + current + L"\\",
-                                        priority, true);
+                        AddFolderSource(At(i)->w1c, path + L"patch_" + current + L"\\", priority, true);
                         At(i)->i178 = desired;
                         break;
                     }
@@ -413,7 +410,7 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
     int count = 0;
     ECBase::ECString module(L"module");
     int priority = 9000;
-    ECBase::ECString locale(*g_ClientOptions->attr118.GetValueAddress());
+    ECBase::ECString locale(*g_ClientOptions->locale.GetValueAddress());
     for (int i = (int)InlineSize() - 1; i >= 0; --i)
     {
         if ((*this)[i].enabled && (*this)[i].b177 && (*this)[i].w00.ToLowerAscii() == moduleName.ToLowerAscii() &&
@@ -428,20 +425,14 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
                 {
                     bool ok = true;
                     ok &= AddFolderSource(At(i)->w1c, module, priority, false);
-                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_DATA"),
-                                          priority, true);
-                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_ENV"),
-                                          priority, true);
-                    ok &= AddFolderSource(At(i)->w1c,
-                                          module + FindAlias("CAMP_AUDIO_SOUND"), priority - 1, true);
-                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_AUDIO_VO"),
-                                          priority - 2, true);
-                    ok &= AddFolderSource(At(i)->w1c,
-                                          module + FindAlias("CAMP_LOCALE") + locale + L"\\", priority - 4, true);
-                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_PATCH"),
-                                          priority - 5, true);
-                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_OVERRIDE"),
-                                          priority - 6, true);
+                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_DATA"), priority, true);
+                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_ENV"), priority, true);
+                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_AUDIO_SOUND"), priority - 1, true);
+                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_AUDIO_VO"), priority - 2, true);
+                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_LOCALE") + locale + L"\\", priority - 4,
+                                          true);
+                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_PATCH"), priority - 5, true);
+                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_OVERRIDE"), priority - 6, true);
                     At(i)->b176 = true;
                     g_tlkTable->LoadTables(lower);
                     if (ok)
@@ -720,7 +711,7 @@ ECBase::ECString AddInsManager::ReadLocalizedText(const TiXmlElement *node)
     ECBase::ECString lang;
     if (g_ClientOptions)
     {
-        lang = *g_ClientOptions->attr118.GetValueAddress();
+        lang = *g_ClientOptions->locale.GetValueAddress();
         lang = lang.ToLowerAscii();
         if (node)
         {
@@ -1128,7 +1119,7 @@ bool AddInsManager::ApplyChanges()
         SetTextureQualitySources(g_ClientOptions->texturePack.Get());
     }
 
-    ECBase::ECString locale(*g_ClientOptions->attr118.GetValueAddress());
+    ECBase::ECString locale(*g_ClientOptions->locale.GetValueAddress());
     ECBase::ECString coreStr(L"core");
     int priority = 9000;
 
@@ -1142,14 +1133,13 @@ bool AddInsManager::ApplyChanges()
             name.ReplaceAll(" ", "");
             ECBase::ECString coreName = name + L"_c";
 
-            if ((*this)[i].enabled && (*this)[i].b177 &&
-                (((*this)[i].b15e && (At(i))->b15f) || !(*this)[i].b15e))
+            if ((*this)[i].enabled && (*this)[i].b177 && (((*this)[i].b15e && (At(i))->b15f) || !(*this)[i].b15e))
             {
                 if (!IsLogSuppressed() && EngineServices::Get())
                 {
                     ECBase::ECString *uid = &At(i)->w1c;
-                    ECLog::Log(EngineServices::GetLog(), L".\\AddInsManager.cpp", 206, 0x2e,
-                               L"Enabled AddIn: %s.", uid->c_str());
+                    ECLog::Log(EngineServices::GetLog(), L".\\AddInsManager.cpp", 206, 0x2e, L"Enabled AddIn: %s.",
+                               uid->c_str());
                 }
 
                 if (!(At(i))->b175)
@@ -1158,24 +1148,19 @@ bool AddInsManager::ApplyChanges()
                     {
                     case 0:
                         ReleaseFolderSource((At(i))->w1c);
-                        AddFolderSource((At(i))->w1c, (At(i))->w1c + L"\\", priority,
-                                        true);
+                        AddFolderSource((At(i))->w1c, (At(i))->w1c + L"\\", priority, true);
                         g_tlkTable->LoadTables(coreName);
                         break;
                     case 1:
                     case 2:
                         AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_DATA"), priority, true);
                         AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_ENV"), priority, true);
-                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_AUDIO_SOUND"),
-                                        priority - 1, true);
-                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_AUDIO_VO"), priority - 2,
+                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_AUDIO_SOUND"), priority - 1, true);
+                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_AUDIO_VO"), priority - 2, true);
+                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_LOCALE") + locale + L"\\", priority - 4,
                                         true);
-                        AddFolderSource((At(i))->w1c,
-                                        coreStr + FindAlias("CAMP_LOCALE") + locale + L"\\", priority - 4, true);
-                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_PATCH"), priority - 5,
-                                        true);
-                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_OVERRIDE"), priority - 6,
-                                        true);
+                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_PATCH"), priority - 5, true);
+                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_OVERRIDE"), priority - 6, true);
                         g_tlkTable->LoadTables(coreName);
                         break;
                     default:
@@ -1188,8 +1173,8 @@ bool AddInsManager::ApplyChanges()
             {
                 if (!IsLogSuppressed() && EngineServices::Get())
                 {
-                    ECLog::Log(EngineServices::GetLog(), L".\\AddInsManager.cpp", 245, 0x2e,
-                               L"Disabled AddIn: %s.", (*this)[i].w1c.c_str());
+                    ECLog::Log(EngineServices::GetLog(), L".\\AddInsManager.cpp", 245, 0x2e, L"Disabled AddIn: %s.",
+                               (*this)[i].w1c.c_str());
                 }
 
                 switch ((*this)[i].addInType)
@@ -1670,7 +1655,7 @@ void AddInsManager::ReleaseAllResources()
 
     if (g_ClientOptions != 0)
     {
-        locale = *g_ClientOptions->attr118.GetValueAddress();
+        locale = *g_ClientOptions->locale.GetValueAddress();
         if (g_ClientOptions->texturePack.Get() != 2)
         {
             texQuality = "medium";
