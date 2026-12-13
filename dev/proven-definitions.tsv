@@ -335,9 +335,9 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0041AA50		virtual	__thiscall	?Free@GStandardBlockAllocator@@UAEXPAX@Z	void GStandardBlockAllocator::Free(void* block)	src/ThirdParty_Scaleform/GStandardBlockAllocator.cpp
 0x0041AA70		member	__thiscall	?Allocate@GStandardBlockAllocator@@QAEPAXI@Z	void* GStandardBlockAllocator::Allocate(unsigned int size)	src/ThirdParty_Scaleform/GStandardBlockAllocator.cpp
 0x0041AA90		static	__stdcall	?FUN_0041AA90@GStandardBlockAllocator@@SGPAXPAXK@Z	void* __stdcall GStandardBlockAllocator::FUN_0041AA90(void* address, SIZE_T size)	src/ThirdParty_Scaleform/GStandardBlockAllocator.cpp
-0x0041AB20		member	__thiscall	?AddBucket@Pool@@QAE_NH@Z	bool Pool::AddBucket(int idx)	src/ThirdParty_Scaleform/0x0041AB20_FUN_0041AB20.cpp
+0x0041AB20	GStandardAllocator::AllocBlock	member	__thiscall	?AllocBlock@GStandardAllocator@@AAE_NI@Z	bool GStandardAllocator::AllocBlock(UInt index)	src/ThirdParty_Scaleform/GStandardAllocator.cpp
 0x0041ABA0		member	__thiscall	?FUN_0041ABA0@Object@@QAEXPAD@Z	void Object::FUN_0041ABA0(char* arg)	src/ThirdParty_Scaleform/0x0041ABA0_FUN_0041ABA0.cpp
-0x0041ABC0		free	__fastcall	?FUN_0041ABC0@@YIPAXPAUContext@@PAXI1I@Z	void* __fastcall FUN_0041ABC0(Context* self, void*, unsigned size, void* old, unsigned extra)	src/ThirdParty_Scaleform/0x0041ABC0_FUN_0041ABC0.cpp
+0x0041ABC0	GStandardAllocator::SystemAlloc	member	__thiscall	?SystemAlloc@GStandardAllocator@@AAEPAXIII@Z	void *GStandardAllocator::SystemAlloc(size_t size, size_t alignment, size_t extra)	src/ThirdParty_Scaleform/GStandardAllocator.cpp
 0x0041AC30		free	__fastcall	?FUN_0041AC30@@YIXPAX0H_N@Z	void __fastcall FUN_0041AC30(void* self, void*, int value, bool flag)	src/ThirdParty_Scaleform/0x0041AC30_FUN_0041AC30.cpp
 0x0041AC60	GStandardAllocator::AllocImpl	member	__thiscall	?AllocImpl@GStandardAllocator@@AAEPAXIII@Z	void *GStandardAllocator::AllocImpl(UPInt usizeArg, UPInt alignArg, UPInt extraArg)	src/ThirdParty_Scaleform/GStandardAllocator.cpp
 0x0041B010		member	__thiscall	?FUN_0041B010@GStandardAllocator@@QAEPAXPAXI@Z	void* GStandardAllocator::FUN_0041B010(void* p, unsigned size)	src/ThirdParty_Scaleform/0x0041B010_FUN_0041B010.cpp

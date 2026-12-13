@@ -93,97 +93,94 @@ GStandardAllocator::GStandardAllocator() : Lock(400)
 // FUNCTION: 0x0041AAB0
 void GStandardAllocator::InitBlockTable()
 {
+    SInt index, blockSize;
 
-    SInt iVar, szVar;
-
-    for (iVar = 0; iVar < Buddy_TableSpace * 2; iVar++)
+    for (index = 0; index < Buddy_TableSpace * 2; index++)
     {
-        BlockTable[iVar].Head.pPrev = &BlockTable[iVar].Head;
-        BlockTable[iVar].Head.pNext = &BlockTable[iVar].Tail;
-        BlockTable[iVar].Tail.pPrev = &BlockTable[iVar].Head;
-        BlockTable[iVar].Tail.pNext = &BlockTable[iVar].Tail;
+        BlockTable[index].Head.pPrev = &BlockTable[index].Head;
+        BlockTable[index].Head.pNext = &BlockTable[index].Tail;
+        BlockTable[index].Tail.pPrev = &BlockTable[index].Head;
+        BlockTable[index].Tail.pNext = &BlockTable[index].Tail;
 
-        BlockTable[iVar].BlockSize = 0;
+        BlockTable[index].BlockSize = 0;
     }
 
-    for (iVar = Buddy_SmallTableIndex, szVar = 12; iVar <= Buddy_SmallTableMaxIndex; iVar++, szVar *= 2)
-        BlockTable[iVar].BlockSize = szVar;
-    for (iVar = Buddy_BigTableIndex, szVar = 16; iVar <= Buddy_BigTableMaxIndex; iVar++, szVar *= 2)
-        BlockTable[iVar].BlockSize = szVar;
+    for (index = Buddy_SmallTableIndex, blockSize = 12; index <= Buddy_SmallTableMaxIndex; index++, blockSize *= 2)
+        BlockTable[index].BlockSize = blockSize;
+    for (index = Buddy_BigTableIndex, blockSize = 16; index <= Buddy_BigTableMaxIndex; index++, blockSize *= 2)
+        BlockTable[index].BlockSize = blockSize;
 }
 
 // FUNCTION: 0x0041AB20
-bool GStandardAllocator::AllocBlock(UInt indexArg)
+bool GStandardAllocator::AllocBlock(UInt index)
 {
     if (!pBlockAllocator)
         pBlockAllocator = GMemory::GetBlockAllocator();
 
-    void *memVar =
-        pBlockAllocator->AllocAligned(BlockTable[indexArg].BlockSize * 2, Buddy_BlockAlign, Buddy_BlockAlign);
+    void *memory = pBlockAllocator->AllocAligned(BlockTable[index].BlockSize * 2, Buddy_BlockAlign, Buddy_BlockAlign);
 
     GCOMPILER_ASSERT(sizeof(void *) >= sizeof(Header));
 
-    if (memVar)
+    if (memory)
     {
+        void *firstBlock = static_cast<UByte *>(memory) + Buddy_BlockAlign;
+        Node *first = static_cast<Node *>(firstBlock);
+        Node *second = first->GetRightNode(BlockTable[index].BlockSize);
 
-        Header *memHeaderVar = (Header *)(((UByte *)memVar) + Buddy_BlockAlign - sizeof(Header));
+        Node &head = BlockTable[index].Head;
+        head.pNext->pPrev = second;
+        second->pNext = head.pNext;
 
-        Node *firstVar = static_cast<Node *>(memHeaderVar->GetNodePtr());
-        Node *secondVar = firstVar->GetRightNode(BlockTable[indexArg].BlockSize);
+        second->pPrev = first;
+        first->pNext = second;
 
-        BlockTable[indexArg].Head.pNext->pPrev = secondVar;
-        secondVar->pNext = BlockTable[indexArg].Head.pNext;
+        first->pPrev = &head;
+        head.pNext = first;
 
-        secondVar->pPrev = firstVar;
-        firstVar->pNext = secondVar;
-
-        firstVar->pPrev = &BlockTable[indexArg].Head;
-        BlockTable[indexArg].Head.pNext = firstVar;
-
-        firstVar->SetValue((UInt8)indexArg, 0, 1);
-        secondVar->SetValue((UInt8)indexArg, 0, 0);
-        return 1;
+        first->SetValue(index, 0, 1);
+        second->SetValue(index, 0, 0);
+        return true;
     }
-    return 0;
+    return false;
 }
 
 // FUNCTION: 0x0041ABA0
 void GStandardAllocator::FreeBlock(Node *nodeArg)
 {
-
-    pBlockAllocator->FreeAligned(((UByte *)nodeArg) - Buddy_BlockAlign);
+    pBlockAllocator->FreeAligned(nodeArg->GetLeftNode(Buddy_BlockAlign));
 }
 
 // FUNCTION: 0x0041ABC0
-void *GStandardAllocator::SystemAlloc(size_t sizeArg, size_t alignArg, size_t uextraArg)
+void *GStandardAllocator::SystemAlloc(size_t size, size_t alignment, size_t extra)
 {
     if (!pSystemAllocator)
         pSystemAllocator = GMemory::GetBlockAllocator();
 
     GCOMPILER_ASSERT(sizeof(void *) >= sizeof(Header));
 
-    UPInt *memVar = 0;
+    void *storage;
 
-    if (alignArg != 0)
+    if (alignment != 0)
     {
-        memVar = static_cast<UPInt *>(pSystemAllocator->AllocAligned(sizeArg, alignArg, uextraArg + sizeof(UPInt) * 2));
+        storage = pSystemAllocator->AllocAligned(size, alignment, extra + sizeof(UPInt) * 2);
     }
     else
     {
-
-        sizeArg += uextraArg;
-        memVar = static_cast<UPInt *>(pSystemAllocator->Alloc(sizeArg + sizeof(UPInt) * 2));
+        size += extra;
+        storage = pSystemAllocator->Alloc(size + sizeof(UPInt) * 2);
     }
 
-    if (!memVar)
+    if (!storage)
         return 0;
 
-    void *userVar = memVar + 2;
-    Header *headerVar = static_cast<Header *>(userVar) - 1;
-    *memVar = sizeArg;
-    headerVar->SetValue(Buddy_BigTableMaxIndex + 1, 1, 0);
+    // The first word holds the size. The buddy header ends at the user pointer.
+    UPInt *prefix = static_cast<UPInt *>(storage);
+    void *user = prefix + 2;
+    Header *header = static_cast<Header *>(user) - 1;
+    *prefix = size;
+    header->SetValue(Buddy_BigTableMaxIndex + 1, 1, 0);
 
-    return userVar;
+    return user;
 }
 
 // FUNCTION: 0x0041AC30
@@ -390,77 +387,76 @@ void *GStandardAllocator::AllocImpl(UPInt usizeArg, UPInt alignArg, UPInt extraA
 // FUNCTION: 0x0041AED0
 void GStandardAllocator::FreeImpl(void *memArg, bool alignedArg)
 {
-
     if (!memArg)
         return;
 
 #ifdef GFC_MEMORY_TRACKSIZES
-    UPInt sizeFreedVar = *(static_cast<UPInt *>(memArg) - Tracksizes_Header / sizeof(UPInt));
-    memArg = static_cast<UByte *>(memArg) - Tracksizes_Header;
+    UPInt *user = static_cast<UPInt *>(memArg);
+    const UPInt releasedSize = *(user - Tracksizes_Header / sizeof(UPInt));
+    memArg = user - Tracksizes_Header / sizeof(UPInt);
 #endif
 
-    AlignHeader *alignVar = static_cast<AlignHeader *>(memArg) - 1;
-    UInt offsetVar = alignVar->GetOffset();
-    memArg = static_cast<UByte *>(memArg) - offsetVar;
+    AlignHeader *alignment = static_cast<AlignHeader *>(memArg) - 1;
+    UInt offset = alignment->GetOffset();
+    memArg = static_cast<UByte *>(memArg) - offset;
 
-    Node *nodeVar = static_cast<Node *>(memArg);
-    UInt iVar = nodeVar->GetIndex();
+    Node *block = static_cast<Node *>(memArg);
+    UInt index = block->GetIndex();
 
-    GLock::Locker lockVar(&Lock);
+    GLock::Locker guard(&Lock);
 
 #ifdef GFC_MEMORY_TRACKSIZES
     Stats.FreeCount++;
-    Stats.FreeSize += sizeFreedVar;
+    Stats.FreeSize += releasedSize;
 
 #ifdef GFC_BUILD_DEBUG
-    memset(memArg, 0xFE, sizeFreedVar);
+    memset(memArg, 0xFE, releasedSize);
 #endif
 #endif
 
-    if (iVar > Buddy_BigTableMaxIndex)
+    if (index > Buddy_BigTableMaxIndex)
     {
 #ifdef GFC_MEMORY_TRACKSIZES
-        Stats.FreeSizeUsed += sizeFreedVar;
+        Stats.FreeSizeUsed += releasedSize;
 #endif
         SystemFree(memArg, alignedArg);
         return;
     }
 
 #ifdef GFC_MEMORY_TRACKSIZES
-    Stats.FreeSizeUsed += BlockTable[iVar].BlockSize;
+    Stats.FreeSizeUsed += BlockTable[index].BlockSize;
 #endif
 
-    UInt maxIndexVar = (iVar & Buddy_TableSpace) + Buddy_TableSize - 1;
-    SPInt sizeVar;
-    Node *neighborVar;
-
-    while (1)
+    // Coalesce free siblings only within the current size class.
+    const UInt maxIndex = (index & Buddy_TableSpace) + Buddy_TableSize - 1;
+    for (;;)
     {
-        sizeVar = BlockTable[iVar].BlockSize;
-        neighborVar = nodeVar->IsRightNode() ? nodeVar->GetLeftNode(sizeVar) : nodeVar->GetRightNode(sizeVar);
+        const SPInt blockSize = BlockTable[index].BlockSize;
+        Node *sibling = block->IsRightNode() ? block->GetLeftNode(blockSize) : block->GetRightNode(blockSize);
 
-        if ((iVar > maxIndexVar) || !neighborVar->IsFree_And_IndexIs(UInt8(iVar)))
+        if ((index > maxIndex) || !sibling->IsFree_And_IndexIs(UInt8(index)))
             break;
 
-        neighborVar->pPrev->pNext = neighborVar->pNext;
-        neighborVar->pNext->pPrev = neighborVar->pPrev;
+        sibling->pPrev->pNext = sibling->pNext;
+        sibling->pNext->pPrev = sibling->pPrev;
 
-        if (neighborVar < nodeVar)
-            nodeVar = neighborVar;
-        iVar++;
-        nodeVar->GetHeader()->SplitCount--;
+        if (sibling < block)
+            block = sibling;
+        index++;
+        block->GetHeader()->SplitCount--;
     }
 
-    if (iVar > maxIndexVar)
-        FreeBlock(nodeVar);
+    if (index > maxIndex)
+        FreeBlock(block);
     else
     {
-        nodeVar->SetIndex_And_AllocatedFlag(UInt8(iVar), 0);
+        block->SetIndex_And_AllocatedFlag(UInt8(index), 0);
 
-        nodeVar->pNext = BlockTable[iVar].Head.pNext;
-        nodeVar->pPrev = &BlockTable[iVar].Head;
-        BlockTable[iVar].Head.pNext->pPrev = nodeVar;
-        BlockTable[iVar].Head.pNext = nodeVar;
+        Node &head = BlockTable[index].Head;
+        block->pNext = head.pNext;
+        block->pPrev = &head;
+        head.pNext->pPrev = block;
+        head.pNext = block;
     }
 }
 
@@ -469,9 +465,10 @@ void *GStandardAllocator::Realloc(void *memArg, UPInt sizeArg)
 {
 
 #ifdef GFC_MEMORY_TRACKSIZES
-    UPInt trackedSizeVar = 0;
+    UPInt *user = static_cast<UPInt *>(memArg);
+    UPInt trackedSize = 0;
     if (memArg)
-        trackedSizeVar = *(static_cast<UPInt *>(memArg) - Tracksizes_Header / sizeof(UPInt));
+        trackedSize = *(user - Tracksizes_Header / sizeof(UPInt));
 
 #endif
 
@@ -481,18 +478,18 @@ void *GStandardAllocator::Realloc(void *memArg, UPInt sizeArg)
         return 0;
     }
 
-    UPInt oldSizeVar, copySizeVar;
+    UPInt oldSize, copySize;
 
     if (memArg)
     {
 #ifdef GFC_MEMORY_TRACKSIZES
-        void *lookupVar = static_cast<UByte *>(memArg) - Tracksizes_Header;
+        void *block = user - Tracksizes_Header / sizeof(UPInt);
 #else
-        void *lookupVar = memArg;
+        void *block = memArg;
 #endif
 
 #ifdef GFC_BUILD_DEBUG
-        AlignHeader *palign = static_cast<AlignHeader *>(lookupVar) - 1;
+        AlignHeader *palign = static_cast<AlignHeader *>(block) - 1;
         UInt offset = palign->GetOffset();
         if (offset)
         {
@@ -501,71 +498,69 @@ void *GStandardAllocator::Realloc(void *memArg, UPInt sizeArg)
         }
 #endif
 
-        Node *nodeVar = static_cast<Node *>(lookupVar);
-        SInt indexVar = nodeVar->GetIndex();
+        Node *node = static_cast<Node *>(block);
+        SInt index = node->GetIndex();
 
-        if (indexVar > Buddy_BigTableMaxIndex)
-            oldSizeVar = *(static_cast<UPInt *>(lookupVar) - 2);
+        if (index > Buddy_BigTableMaxIndex)
+            oldSize = *(static_cast<UPInt *>(block) - 2);
         else
-            oldSizeVar = BlockTable[indexVar].GetAllocSize();
+            oldSize = BlockTable[index].GetAllocSize();
 
 #ifdef GFC_MEMORY_TRACKSIZES
-        oldSizeVar -= Tracksizes_Header;
+        oldSize -= Tracksizes_Header;
 #endif
     }
     else
     {
-
-        oldSizeVar = 0;
+        oldSize = 0;
     }
 
-    if (sizeArg <= oldSizeVar)
+    if (sizeArg <= oldSize)
     {
-        if (sizeArg > (oldSizeVar / 2))
+        if (sizeArg > (oldSize / 2))
         {
 #ifdef GFC_MEMORY_TRACKSIZES
-            GLock::Locker lockVar(&Lock);
+            GLock::Locker guard(&Lock);
             Stats.ReallocCount++;
-            if (sizeArg > trackedSizeVar)
-                Stats.AllocSize += sizeArg - trackedSizeVar;
+            if (sizeArg > trackedSize)
+                Stats.AllocSize += sizeArg - trackedSize;
             else
-                Stats.FreeSize += trackedSizeVar - sizeArg;
-            *(static_cast<UPInt *>(memArg) - Tracksizes_Header / sizeof(UPInt)) += sizeArg - trackedSizeVar;
+                Stats.FreeSize += trackedSize - sizeArg;
+            *(user - Tracksizes_Header / sizeof(UPInt)) += sizeArg - trackedSize;
 #endif
 
             return memArg;
         }
 
-        copySizeVar = sizeArg;
+        copySize = sizeArg;
     }
     else
     {
-        copySizeVar = oldSizeVar;
+        copySize = oldSize;
     }
 
 #ifdef GFC_MEMORY_TRACKSIZES
     {
-        GLock::Locker lockVar(&Lock);
+        GLock::Locker guard(&Lock);
         Stats.ReallocCount++;
     }
 #endif
 
-    void *newMemVar = Alloc(sizeArg);
+    void *newMemory = Alloc(sizeArg);
 #ifdef GFC_BUILD_DEBUG
-    memset(newMemVar, 0xAA, sizeArg);
+    memset(newMemory, 0xAA, sizeArg);
 #endif
 
-    if (!newMemVar)
+    if (!newMemory)
     {
-
-        return (sizeArg <= oldSizeVar) ? memArg : 0;
+        return (sizeArg <= oldSize) ? memArg : 0;
     }
 
-    GMemUtil::Copy(newMemVar, memArg, copySizeVar);
-    if (oldSizeVar)
+    GMemUtil::Copy(newMemory, memArg, copySize);
+    if (oldSize)
         Free(memArg);
 
-    return newMemVar;
+    return newMemory;
 }
 
 // FUNCTION: 0x0041B150
@@ -616,24 +611,29 @@ GAllocList::AllocInfo *GAllocList::AllocInfoNode()
 {
     if (!pFree)
     {
-        GAllocator *infoAllocatorVar = GMemory::GetBlockAllocator();
-        AllocInfoBlock *blockVar = static_cast<AllocInfoBlock *>(infoAllocatorVar->Alloc(sizeof(AllocInfoBlock)));
-        if (!blockVar)
+        GAllocator *allocator = GMemory::GetBlockAllocator();
+        AllocInfoBlock *block = static_cast<AllocInfoBlock *>(allocator->Alloc(sizeof(AllocInfoBlock)));
+        if (!block)
         {
-
             return 0;
         }
 
-        blockVar->pPrev = pBlocks;
-        pBlocks = blockVar;
+        block->pPrev = pBlocks;
+        pBlocks = block;
 
-        for (UInt iVar = 0; iVar < BlockInfoCount; iVar++)
-            FreeInfoNode(&pBlocks->Info[iVar]);
+        for (UInt index = 0; index < BlockInfoCount; index++)
+            FreeInfoNode(&pBlocks->Info[index]);
     }
 
-    AllocInfo *nodeVar = pFree;
+    AllocInfo *node = pFree;
     pFree = static_cast<AllocInfo *>(pFree->pNext);
-    return nodeVar;
+    return node;
+}
+
+// Each debug allocation starts with the pointer to its tracking record.
+static inline GAllocList::AllocInfo *&BlockInfo(void *block)
+{
+    return *static_cast<GAllocList::AllocInfo **>(block);
 }
 
 // FUNCTION: 0x0041B400
@@ -650,25 +650,25 @@ void GAllocList::AddBlock(UByte *newArg, UPInt sizeArg, int blocktypeArg, const 
 
     if (!blocktypeArg)
     {
-        *((AllocInfo **)newArg) = 0;
+        BlockInfo(newArg) = 0;
         return;
     }
 
     AddCanaries(newArg, sizeArg);
 
-    AllocInfo *infoVar = AllocInfoNode();
+    AllocInfo *info = AllocInfoNode();
 
-    infoVar->pBlock = newArg;
-    infoVar->Size = sizeArg;
-    infoVar->BlockType = blocktypeArg;
-    infoVar->Line = lineArg;
-    infoVar->pFilename = filenameArg;
-    infoVar->pClassname = classnameArg;
-    infoVar->pNext = 0;
+    info->pBlock = newArg;
+    info->Size = sizeArg;
+    info->BlockType = blocktypeArg;
+    info->Line = lineArg;
+    info->pFilename = filenameArg;
+    info->pClassname = classnameArg;
+    info->pNext = 0;
 
-    *((AllocInfo **)newArg) = infoVar;
+    BlockInfo(newArg) = info;
 
-    infoVar->AddToList(&Allocations);
+    info->AddToList(&Allocations);
 }
 
 // FUNCTION: 0x0041B480
@@ -719,29 +719,29 @@ void *GAllocList::AddBlockLocked(void *newArg, UPInt sizeArg, int blocktypeArg, 
 void *GAllocList::Update(AllocInfo *infoArg, void *newMemArg, UPInt sizeArg, int blocktypeArg, const char *filenameArg,
                          int lineArg, const char *classnameArg)
 {
-    UByte *newVar = static_cast<UByte *>(newMemArg);
+    UByte *block = static_cast<UByte *>(newMemArg);
 
     if (!blocktypeArg)
     {
-        *((AllocInfo **)newVar) = 0;
-        return newVar + Alloc_HeadSize;
+        BlockInfo(block) = 0;
+        return block + Alloc_HeadSize;
     }
 
     if (!infoArg)
     {
-        return AddBlockLocked(newVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
+        return AddBlockLocked(block, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
     }
 
-    GASSERT(newVar != 0);
+    GASSERT(block != 0);
 
-    GASSERT(*((AllocInfo **)newVar) == infoArg);
+    GASSERT(BlockInfo(block) == infoArg);
 
-    infoArg->pBlock = newVar;
+    infoArg->pBlock = block;
     infoArg->Size = sizeArg;
 
-    AddCanaries(newVar, sizeArg);
+    AddCanaries(block, sizeArg);
 
-    return newVar + Alloc_HeadSize;
+    return block + Alloc_HeadSize;
 }
 
 // FUNCTION: 0x0041B620
@@ -773,7 +773,7 @@ void *GDebugAllocator::Realloc(void *ptr, UPInt size, int blockType, const char 
         return 0;
     }
     void *block = static_cast<UByte *>(ptr) - GAllocList::Alloc_HeadSize;
-    GAllocList::AllocInfo *old = *static_cast<GAllocList::AllocInfo **>(block);
+    GAllocList::AllocInfo *old = BlockInfo(block);
     void *result = g_pGDebugSysAlloc->Realloc(block, size + GAllocList::Alloc_Overhead);
     if (!result)
         return 0;
@@ -904,17 +904,17 @@ bool GAllocList::VerifyCanarys(UByte *offsetArg, AllocInfo *infoArg)
 // FUNCTION: 0x0041B280
 void GAllocList::RemoveBlock(UByte *oldMemArg, int blocktypeArg)
 {
-    GAllocList::AllocInfo *infoVar = *(GAllocList::AllocInfo **)(oldMemArg);
+    GAllocList::AllocInfo *info = BlockInfo(oldMemArg);
 
-    if (!blocktypeArg || !infoVar)
+    if (!blocktypeArg || !info)
         return;
 
-    GASSERT(infoVar->pBlock == oldMemArg);
+    GASSERT(info->pBlock == oldMemArg);
 
-    GASSERT(VerifyCanarys(oldMemArg, infoVar));
+    GASSERT(VerifyCanarys(oldMemArg, info));
 
-    infoVar->RemoveNode();
-    FreeInfoNode(infoVar);
+    info->RemoveNode();
+    FreeInfoNode(info);
 
     if (Allocations.IsEmpty())
         FreeList();
