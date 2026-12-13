@@ -13,15 +13,16 @@ template <class T> class ValuePoolNode : public PoolNode
   public:
     typedef T value_type;
 
-    virtual __forceinline void *GetValue()
+    virtual void *GetValue()
     {
         return storage;
     }
     virtual void SetValue(const void *input)
     {
-        new (storage) T();
+        T *value = static_cast<T *>(ValuePoolNode::GetValue());
+        new (value) T();
         if (input)
-            *reinterpret_cast<T *>(storage) = *static_cast<const T *>(input);
+            *value = *static_cast<const T *>(input);
     }
     virtual void ReleaseValue()
     {
