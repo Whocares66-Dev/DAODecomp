@@ -13,15 +13,21 @@ GFxImageFileInfoKeyData::GFxImageFileInfoKeyData(GFxImageFileInfo *fileInfo, GFx
     pImageCreator = imageCreator;
 }
 
+static inline GFxImageFileInfoKeyData &ImageFileKeyData(GFxResourceKey::KeyHandle handle)
+{
+    GASSERT(handle);
+    return *static_cast<GFxImageFileInfoKeyData *>(handle);
+}
+
 // The linker folded these with the other key interfaces at 0x009CED30 and 0x0095EB50.
 void GFxImageFileKeyInterface::AddRef(GFxResourceKey::KeyHandle hdata)
 {
-    static_cast<GFxImageFileInfoKeyData *>(hdata)->AddRef();
+    ImageFileKeyData(hdata).AddRef();
 }
 
 void GFxImageFileKeyInterface::Release(GFxResourceKey::KeyHandle hdata)
 {
-    static_cast<GFxImageFileInfoKeyData *>(hdata)->Release();
+    ImageFileKeyData(hdata).Release();
 }
 
 // FUNCTION: 0x0097AD60
@@ -35,10 +41,10 @@ GFxResourceKey::KeyType GFxImageFileKeyInterface::GetKeyType(GFxResourceKey::Key
 // FUNCTION: 0x0097AE40
 size_t GFxImageFileKeyInterface::GetHashCode(GFxResourceKey::KeyHandle hdata) const
 {
-    const GFxImageFileInfoKeyData *data = static_cast<const GFxImageFileInfoKeyData *>(hdata);
-    const GFxImageFileInfo *info = data->pFileInfo;
+    const GFxImageFileInfoKeyData &data = ImageFileKeyData(hdata);
+    const GFxImageFileInfo *info = data.pFileInfo;
     const size_t nameHash = GFxString::HashFunctor()(info->FileName);
-    const size_t stateHash = size_t(data->pImageCreator.GetPtr()) ^ size_t(data->pFileOpener.GetPtr());
+    const UPInt stateHash = UPInt(data.pImageCreator.GetPtr()) ^ UPInt(data.pFileOpener.GetPtr());
     return info->Format ^ nameHash ^ stateHash ^ (stateHash >> 7);
 }
 
@@ -47,16 +53,16 @@ bool GFxImageFileKeyInterface::KeyEquals(GFxResourceKey::KeyHandle hdata, const 
 {
     if (this != other.GetKeyInterface())
         return false;
-    const GFxImageFileInfoKeyData *data = static_cast<const GFxImageFileInfoKeyData *>(hdata);
-    const GFxImageFileInfoKeyData *otherData = static_cast<const GFxImageFileInfoKeyData *>(other.GetKeyData());
-    return data->pFileOpener == otherData->pFileOpener && data->pImageCreator == otherData->pImageCreator &&
-           data->pFileInfo->FileName == otherData->pFileInfo->FileName;
+    const GFxImageFileInfoKeyData &data = ImageFileKeyData(hdata);
+    const GFxImageFileInfoKeyData &otherData = ImageFileKeyData(other.GetKeyData());
+    return data.pFileOpener == otherData.pFileOpener && data.pImageCreator == otherData.pImageCreator &&
+           data.pFileInfo->FileName == otherData.pFileInfo->FileName;
 }
 
 // FUNCTION: 0x0097AED0
 const char *GFxImageFileKeyInterface::GetFileURL(GFxResourceKey::KeyHandle hdata) const
 {
-    return static_cast<const GFxImageFileInfoKeyData *>(hdata)->pFileInfo->FileName.ToCStr();
+    return ImageFileKeyData(hdata).pFileInfo->FileName.ToCStr();
 }
 
 // FUNCTION: 0x00AD4570 `dynamic initializer for 'g_GFxImageFileKeyInterface''
