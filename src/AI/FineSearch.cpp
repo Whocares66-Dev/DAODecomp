@@ -160,8 +160,7 @@ void Pathfinding::NodeWordTable::Clear()
 // FUNCTION: 0x00A54320
 void Pathfinding::NodeWordTable::ReadNodeWord(unsigned int node, unsigned int *out)
 {
-    unsigned int key = BlockIndex(node);
-    std::map<unsigned int, int>::iterator it = words.find(key);
+    std::map<unsigned int, int>::iterator it = words.find(BlockIndex(node));
     if (it != words.end())
     {
         std::vector<NodeWord> &b = blocks[it->second];
@@ -170,17 +169,14 @@ void Pathfinding::NodeWordTable::ReadNodeWord(unsigned int node, unsigned int *o
     }
     if (nextFreeBlock < blocks.size())
     {
-        unsigned int orig = node;
-        node = BlockIndex(orig);
-        words[node] = nextFreeBlock;
+        words[BlockIndex(node)] = nextFreeBlock;
         std::vector<NodeWord> &b = blocks[nextFreeBlock];
-        *out = b[CellInBlock(orig)].bits;
+        *out = b[CellInBlock(node)].bits;
         ++nextFreeBlock;
         return;
     }
     ++nextFreeBlock;
-    key = BlockIndex(node);
-    words[key] = blocks.size();
+    words[BlockIndex(node)] = blocks.size();
     blocks.resize(blocks.size() + 1);
     std::vector<NodeWord> &newBlock = blocks[blocks.size() - 1];
     NodeWord zero = {0};
@@ -193,8 +189,7 @@ void Pathfinding::NodeWordTable::ReadNodeWord(unsigned int node, unsigned int *o
 // FUNCTION: 0x00A54590
 unsigned int &Pathfinding::NodeWordTable::NodeWordRef(unsigned int node)
 {
-    unsigned int key = BlockIndex(node);
-    std::map<unsigned int, int>::iterator it = words.find(key);
+    std::map<unsigned int, int>::iterator it = words.find(BlockIndex(node));
     if (it != words.end())
     {
         std::vector<NodeWord> &b = blocks[it->second];
@@ -202,16 +197,13 @@ unsigned int &Pathfinding::NodeWordTable::NodeWordRef(unsigned int node)
     }
     if (nextFreeBlock < blocks.size())
     {
-        unsigned int orig = node;
-        unsigned int u = ++nextFreeBlock;
-        node = BlockIndex(orig);
-        words[node] = u - 1;
+        ++nextFreeBlock;
+        words[BlockIndex(node)] = nextFreeBlock - 1;
         std::vector<NodeWord> &b = blocks[nextFreeBlock - 1];
-        return b[CellInBlock(orig)].bits;
+        return b[CellInBlock(node)].bits;
     }
     ++nextFreeBlock;
-    key = BlockIndex(node);
-    words[key] = blocks.size();
+    words[BlockIndex(node)] = blocks.size();
     blocks.resize(blocks.size() + 1);
     std::vector<NodeWord> &newBlock = blocks[blocks.size() - 1];
     NodeWord zero = {0};
@@ -241,10 +233,7 @@ void Pathfinding::NodeWordTable::WriteNodeWord(unsigned node, unsigned *value)
         return;
     }
     ++nextFreeBlock;
-    {
-        unsigned key = BlockIndex(node);
-        words[key] = blocks.size();
-    }
+    words[BlockIndex(node)] = blocks.size();
     unsigned n = blocks.size();
     blocks.resize(n + 1);
     std::vector<NodeWord> &newBlock = blocks[blocks.size() - 1];
