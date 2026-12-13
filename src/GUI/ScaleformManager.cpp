@@ -366,60 +366,47 @@ void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
         rect.right = vp->width;
         rect.bottom = vp->height;
     }
-    int w = rect.right;
-    int h = rect.bottom;
-    float drv;
-    float s = 1.0f;
+    const int width = rect.right;
+    const int height = rect.bottom;
+    float aspectCorrection;
+    float scale = 1.0f;
     if (GetEclipseGame() == 0 || GetEclipseGame()->f259)
     {
-        drv = 1.0f;
+        aspectCorrection = 1.0f;
     }
     else
     {
-        Graphics::GraphicsDriver *d = Graphics::GetCurrentDriver();
-        drv = d->GetAspectCorrection();
+        Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
+        aspectCorrection = driver->GetAspectCorrection();
     }
-    if (w < 0x400 || h < 0x300)
+    if (width < 1024 || height < 768)
     {
-        float fw = (float)w;
-        float fh = (float)h;
-        float r = fw / fh;
-        if (r > s_aspect4x3)
+        const float floatWidth = width;
+        const float floatHeight = height;
+        const float aspect = floatWidth / floatHeight;
+        if (aspect > s_aspect4x3)
         {
-            s = (float)(s_stageHeight / fh);
+            scale = s_stageHeight / floatHeight;
         }
         else
         {
-            s = (float)(1024.0 / fw);
+            scale = 1024.0 / floatWidth;
         }
     }
-    GViewport p;
-    p.AspectRatio = 1.0f;
-    p.Scale = 1.0f;
-    p.BufferWidth = w;
-    p.BufferHeight = h;
-    p.Left = 0;
-    p.Top = 0;
-    p.Width = w;
-    p.Height = h;
-    p.Flags = 0;
-    p.ScissorHeight = 0;
-    p.ScissorWidth = 0;
-    p.ScissorTop = 0;
-    p.ScissorLeft = 0;
+    GViewport viewport(width, height, 0, 0, width, height);
     if (vp->useFixedViewport)
     {
-        p.BufferWidth = vp->width;
-        p.BufferHeight = vp->height;
-        p.Width = vp->width;
-        p.Height = vp->height;
-        p.Top = vp->fixedViewportTop;
-        p.Left = vp->fixedViewportLeft;
+        viewport.BufferWidth = vp->width;
+        viewport.BufferHeight = vp->height;
+        viewport.Width = vp->width;
+        viewport.Height = vp->height;
+        viewport.Top = vp->fixedViewportTop;
+        viewport.Left = vp->fixedViewportLeft;
     }
-    p.Scale = s;
-    p.AspectRatio = drv;
+    viewport.Scale = scale;
+    viewport.AspectRatio = aspectCorrection;
     view->SetViewScaleMode(GFxMovieView::SM_NoScale);
-    view->SetViewport(p);
+    view->SetViewport(viewport);
 }
 
 // FUNCTION: 0x00511350 Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager,PlayMovieMessage,{GUI::ScaleformManager::HandleMessage,0}>::Handle
@@ -761,70 +748,54 @@ void GUI::ScaleformManager::DispatchMouseUp(int button)
     }
 }
 
-// From
-// src/GUI/0x005125E0_GUI_ScaleformManager_HandleMessage_GUICursorScrollUpMessage.cpp
 // FUNCTION: 0x005125E0
 bool GUI::ScaleformManager::HandleMessage(const ::GUICursorScrollUpMessage &message)
 {
-    if (running)
+    if (!running || hoveredMovies.empty())
+        return false;
+    GuiMovie *movie = hoveredMovies.Back();
+    if (!movie)
+        return false;
+    Input::AxisPoint point;
+    MouseToViewport(&point);
+    if (point.x != -1 || point.y != -1)
     {
-        if (!hoveredMovies.empty())
-        {
-            GuiMovie *movie = hoveredMovies.Back();
-            if (movie != 0)
-            {
-                Input::AxisPoint p;
-                MouseToViewport(&p);
-                if (p.x != -1 || p.y != -1)
-                {
-                    float fx = (float)p.x;
-                    GFxMouseEvent ev;
-                    ev.Type = GFxEvent::MouseWheel;
-                    ev.x = fx;
-                    ev.Button = 0;
-                    ev.y = (float)p.y;
-                    ev.MouseIndex = 0;
-                    ev.ScrollDelta = 3.0f;
-                    movie->GetMovieView()->HandleEvent(ev);
-                }
-                return true;
-            }
-        }
+        const float x = point.x;
+        GFxMouseEvent event;
+        event.Type = GFxEvent::MouseWheel;
+        event.x = x;
+        event.Button = 0;
+        event.y = point.y;
+        event.MouseIndex = 0;
+        event.ScrollDelta = 3.0f;
+        movie->GetMovieView()->HandleEvent(event);
     }
-    return false;
+    return true;
 }
 
-// From
-// src/GUI/0x005126F0_GUI_ScaleformManager_HandleMessage_GUICursorScrollDownMessage.cpp
 // FUNCTION: 0x005126F0
 bool GUI::ScaleformManager::HandleMessage(const ::GUICursorScrollDownMessage &message)
 {
-    if (running)
+    if (!running || hoveredMovies.empty())
+        return false;
+    GuiMovie *movie = hoveredMovies.Back();
+    if (!movie)
+        return false;
+    Input::AxisPoint point;
+    MouseToViewport(&point);
+    if (point.x != -1 || point.y != -1)
     {
-        if (!hoveredMovies.empty())
-        {
-            GuiMovie *movie = hoveredMovies.Back();
-            if (movie != 0)
-            {
-                Input::AxisPoint pt;
-                MouseToViewport(&pt);
-                if (pt.x != -1 || pt.y != -1)
-                {
-                    float fx = (float)pt.x;
-                    GFxMouseEvent ev;
-                    ev.Type = GFxEvent::MouseWheel;
-                    ev.x = fx;
-                    ev.Button = 0;
-                    ev.y = (float)pt.y;
-                    ev.MouseIndex = 0;
-                    ev.ScrollDelta = -3.0f;
-                    movie->GetMovieView()->HandleEvent(ev);
-                }
-                return true;
-            }
-        }
+        const float x = point.x;
+        GFxMouseEvent event;
+        event.Type = GFxEvent::MouseWheel;
+        event.x = x;
+        event.Button = 0;
+        event.y = point.y;
+        event.MouseIndex = 0;
+        event.ScrollDelta = -3.0f;
+        movie->GetMovieView()->HandleEvent(event);
     }
-    return false;
+    return true;
 }
 
 // FUNCTION: 0x00512800 std::vector<ECInput::TypedCharacter>::clear
@@ -994,7 +965,7 @@ GPtr<GFxMovieDef> GUI::ScaleformManager::GetMovieDef(const ECBase::ECString &nam
         path.append(L".swf");
     if (movieDefs.map.find(name) != movieDefs.map.end())
         return movieDefs.GetOrDefault(name);
-    GPtr<GFxMovieDef> created(*loader.CreateMovie(path.ToNarrow().c_str(), 0));
+    GPtr<GFxMovieDef> created(loader.CreateMovie(path.ToNarrow().c_str(), 0), GPtr<GFxMovieDef>::Adopt);
     movieDefs.Insert(name, created);
     return created;
 }
@@ -1060,13 +1031,9 @@ void GUI::ScaleformManager::OpenMovie(int sceneId, const ECBase::ECString &name,
         GPtr<GFxMovieView> view = CreateMovieView(name);
         if (view.GetPtr())
         {
-            GuiMovie *created = new GuiMovie(name, view, sceneId, static_cast<int>(view->GetMovieDef()->GetWidth()),
-                                             static_cast<int>(view->GetMovieDef()->GetHeight()), flags);
-            if (created)
-                movie = created;
-            else
-                movie = 0;
-            created->layer = layer;
+            movie = new GuiMovie(name, view, sceneId, static_cast<int>(view->GetMovieDef()->GetWidth()),
+                                 static_cast<int>(view->GetMovieDef()->GetHeight()), flags);
+            movie->layer = layer;
             movies.Insert(movie);
         }
     }
@@ -1251,8 +1218,7 @@ void GUI::ScaleformManager::MoviesUnderPoint(const Input::AxisPoint *point, std:
         GuiMovie *movie = CurrentMovie(movies, it);
         if (movie->active)
         {
-            bool hit = movie->GetMovieView()->HitTest(static_cast<float>(ReadPointX(point)),
-                                                      static_cast<float>(ReadPointY(point)),
+            bool hit = movie->GetMovieView()->HitTest(ReadPointX(point), ReadPointY(point),
                                                       GFxMovieView::HitTest_ShapesNoInvisible);
             if (hit)
             {
@@ -1600,14 +1566,14 @@ GImageInfoBase *GUI::ScaleformManager::LoadImage(const char *purl)
             Graphics::TextureInternal *native = sheet.Get()->GetNativeTexture();
             int imageWidth = native->GetWidth();
             int imageHeight = native->GetHeight();
-            imageWidth = (int)(imageWidth * found.u1 + 0.5);
-            imageHeight = (int)(imageHeight * found.v1 + 0.5);
+            imageWidth = static_cast<int>(imageWidth * found.u1 + 0.5);
+            imageHeight = static_cast<int>(imageHeight * found.v1 + 0.5);
             if (width > 0)
                 imageWidth = width;
             if (height > 0)
                 imageHeight = height;
             GPtr<GFxRenderConfig> config = g_scaleformManager->loader.GetRenderConfig();
-            GPtr<GTexture> texture = *config->GetRenderer()->CreateTexture();
+            GPtr<GTexture> texture(config->GetRenderer()->CreateTexture(), GPtr<GTexture>::Adopt);
             texture->SetUserData(&found);
             if (!(texture && texture->InitTextureFromFile(found.texture.ToNarrow().c_str(), imageWidth, imageHeight)))
             {
@@ -1625,7 +1591,7 @@ GImageInfoBase *GUI::ScaleformManager::LoadImage(const char *purl)
     }
     if (path.find(filePrefix, 0) == 0)
     {
-        path = path.CheckedSubstring(filePrefix.size(), (unsigned)-1);
+        path = path.CheckedSubstring(filePrefix.size(), ECBase::ECString::npos);
         image = TexManager::TextureManager::Get()->LoadTextureFile(&path, 1);
     }
     else
@@ -1637,7 +1603,7 @@ GImageInfoBase *GUI::ScaleformManager::LoadImage(const char *purl)
     int imageWidth = width > 0 ? width : native->GetWidth();
     int imageHeight = height > 0 ? height : native->GetHeight();
     GPtr<GFxRenderConfig> config = g_scaleformManager->loader.GetRenderConfig();
-    GPtr<GTexture> texture = *config->GetRenderer()->CreateTexture();
+    GPtr<GTexture> texture(config->GetRenderer()->CreateTexture(), GPtr<GTexture>::Adopt);
     if (texture && static_cast<Renderer::GTextureD3D9Impl *>(texture.GetPtr())
                        ->InitTextureFromResource(&image, imageWidth, imageHeight))
     {
