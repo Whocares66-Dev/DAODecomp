@@ -9141,6 +9141,7 @@ void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
         int roomSeen;
         int creatureId;
     } state;
+    const unsigned char updateFlag = static_cast<unsigned char>(flag);
     Math::Vector4f controllerPosition;
     Math::Vector4f targetPosition;
     if (physicsController != 0 && !manualPlacement && !snappingToGround)
@@ -9148,9 +9149,9 @@ void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
         physicsController->GetDebugPosition(&controllerPosition);
         controllerPosition.z = controllerPosition.z - controllerCenterY;
         float distanceSquared = Math::Vector4f::DistanceSquared(&position, &controllerPosition);
-        if (distanceSquared > 0.05f || static_cast<unsigned char>(flag) != 0)
+        if (distanceSquared > 0.05f || updateFlag != 0)
         {
-            if (g_clientExoApp == 0 || g_clientExoApp->gameModeController->currentMode == 9)
+            if (g_clientExoApp == 0 || g_clientExoApp->gameModeController->currentMode == ScriptConst::GM_LOADING)
             {
                 targetPosition.x = position.x;
                 targetPosition.y = position.y;
@@ -9203,7 +9204,7 @@ void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
     MarkPlacementDirty(false);
     UpdateVegetationSound(0);
 
-    if (static_cast<unsigned char>(flag) == 0)
+    if (updateFlag == 0)
     {
         RefreshTriggerMembership(oldPos, pos);
     }
