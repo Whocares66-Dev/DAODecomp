@@ -1957,25 +1957,6 @@ GASObject *GFxEditTextCharacter::GetASObject()
     return ASTextFieldObj;
 }
 
-namespace
-{
-#pragma inline_depth(0)
-__forceinline bool FindUrlRange(GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> *ranges, UPInt count,
-                                const GRange *pair, UPInt &i)
-{
-    do
-    {
-        if (ranges->Intersects(*pair))
-            return true;
-        ++i;
-        ++ranges;
-    } while (i < count);
-    return false;
-}
-
-} // namespace
-#pragma inline_depth()
-
 static __forceinline void RestoreLinkText(const GPtr<GFxTextDocView> &document,
                                           GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> *range)
 {
@@ -2014,7 +1995,17 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
             UPInt i = 0;
             if (i >= count)
                 return;
-            if (!FindUrlRange(&s->UrlZones.Ranges[0], count, pair, i))
+            GRangeData<CSSHolder::UrlZone> *candidate = &s->UrlZones.Ranges[0];
+            bool found;
+            do
+            {
+                found = candidate->Intersects(*pair);
+                if (found)
+                    break;
+                ++i;
+                ++candidate;
+            } while (i < count);
+            if (!found)
                 return;
             range = &pCSS->UrlZones.Ranges[i];
             pCSS->MouseSlots[index].Index = ++i;
@@ -2068,7 +2059,17 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
             UPInt i = 0;
             if (i >= count)
                 return;
-            if (!FindUrlRange(&s->UrlZones.Ranges[0], count, pair, i))
+            GRangeData<CSSHolder::UrlZone> *candidate = &s->UrlZones.Ranges[0];
+            bool found;
+            do
+            {
+                found = candidate->Intersects(*pair);
+                if (found)
+                    break;
+                ++i;
+                ++candidate;
+            } while (i < count);
+            if (!found)
                 return;
             range = &pCSS->UrlZones.Ranges[i];
             pCSS->MouseSlots[index].Index = ++i;
