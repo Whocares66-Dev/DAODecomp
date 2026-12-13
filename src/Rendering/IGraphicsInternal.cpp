@@ -255,7 +255,7 @@ Graphics::ISceneInstance *Eclipse::IGraphicsInternal::CreateScene()
 // FUNCTION: 0x00527530
 Graphics::ICamera *Eclipse::IGraphicsInternal::CreateSceneCamera(ECBase::ECString *name)
 {
-    return new GraphicsStructures::SceneCamera(name, false, 0);
+    return new GraphicsStructures::SceneCamera(*name, false, 0);
 }
 
 // FUNCTION: 0x005275B0

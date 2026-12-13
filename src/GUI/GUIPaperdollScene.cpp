@@ -127,11 +127,6 @@ wchar_t *s_rimNames[2] = {L"chargen.rim", L"chargentexturepack.gpu.rim"};
 unsigned int s_rimCount = 2;
 } // namespace CharGen
 
-static inline const ECBase::ECString *AsECStringPtr(const ECBase::ECString &s)
-{
-    return &s;
-}
-
 static inline void SetRendererFlag7C(Renderer::Renderer *r, bool enabled)
 {
     r->flag7C = enabled;
@@ -2133,7 +2128,7 @@ void GUI::GUIPaperdoll::Setup()
     }
     SetRendererFlag7C(p80, false);
     p84 = g_graphics->CreateScene();
-    sceneCamera = new GraphicsStructures::SceneCamera(AsECStringPtr(L"SceneCamera"), false, 0);
+    sceneCamera = new GraphicsStructures::SceneCamera(L"SceneCamera", false, 0);
     SetSceneRenderer(p84, p80);
     p84->SetCamera(sceneCamera, true, true);
     obj70 = g_graphics->CreateModelNode(L"el_lr_new_day2", L"paperdoll_lightrig", 0, 0, 0);

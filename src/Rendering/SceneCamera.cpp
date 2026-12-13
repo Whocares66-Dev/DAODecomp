@@ -176,8 +176,8 @@ void GraphicsStructures::SceneCamera::SetScene(Graphics::ISceneInstance *scene)
 
 // From src/Rendering/0x00537A00_GraphicsStructures_SceneCamera_SceneCamera.cpp
 // FUNCTION: 0x00537A00
-GraphicsStructures::SceneCamera::SceneCamera(const ECBase::ECString *n, bool applyAspectCorrection, int orthogonal)
-    : name(*n), shakeOffset(Vector3f::Zero())
+GraphicsStructures::SceneCamera::SceneCamera(const ECBase::ECString &n, bool applyAspectCorrection, int orthogonal)
+    : name(n), shakeOffset(Vector3f::Zero())
 {
     ownsScene = false;
     scene = 0;
@@ -185,10 +185,10 @@ GraphicsStructures::SceneCamera::SceneCamera(const ECBase::ECString *n, bool app
     switch (orthogonal)
     {
     case 1:
-        innerCamera = new Renderer::OrthogonalCamera(*n + L"_3d", 1);
+        innerCamera = new Renderer::OrthogonalCamera(n + L"_3d", 1);
         break;
     default:
-        innerCamera = new Renderer::PerspectiveCamera(*n + L"_3d", applyAspectCorrection, 1);
+        innerCamera = new Renderer::PerspectiveCamera(n + L"_3d", applyAspectCorrection, 1);
         break;
     }
 }

@@ -1585,8 +1585,7 @@ Graphics::ISceneInstance *EclipseGame::CreateScene(bool createCamera, bool creat
     Graphics::ISceneInstance *scene = g_graphics->CreateScene();
     if (createCamera || !mainScene)
     {
-        Graphics::ICamera *camera =
-            new GraphicsStructures::SceneCamera(&static_cast<const ECBase::ECString &>(L"SceneCamera"), true, 0);
+        Graphics::ICamera *camera = new GraphicsStructures::SceneCamera(L"SceneCamera", true, 0);
         scene->SetCamera(camera, true, true);
         if (createGuiScene)
             camera->CreateGuiScene();

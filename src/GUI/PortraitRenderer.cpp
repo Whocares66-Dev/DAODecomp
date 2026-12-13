@@ -40,11 +40,6 @@ static inline ECBase::ECString *GetTag(CCCreature *c)
     return &c->tagText;
 }
 
-static inline const ECBase::ECString *CameraName(const ECBase::ECString &name)
-{
-    return &name;
-}
-
 static inline const wchar_t *CharacterFolder(const CClientExoApp *app)
 {
     const SaveGame &save = *app->saveGame;
@@ -324,7 +319,7 @@ void PortraitRenderer::Setup()
     setUp = 1;
     viewport = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->CreateViewport();
     viewport->Set(0, 0, 146, 146, 0.0f, 1.0f);
-    camera = new GraphicsStructures::SceneCamera(CameraName(L"SceneCamera"), false, 0);
+    camera = new GraphicsStructures::SceneCamera(L"SceneCamera", false, 0);
     scene = g_graphics->CreateScene();
 
     static unsigned s_counter;
