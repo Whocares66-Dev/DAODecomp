@@ -29,19 +29,10 @@
 #include "IGUISystem.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "TutorialControl.h"
-class Quaternion;
 
 Messages::ClassInfo GameMode::s_classInfo = {-1, 0};
 
-#undef GameModeData
-
 extern LodManager g_lodManager;
-
-class GameModeController;
-
-class CameraRig;
-
-extern CClientExoApp *g_clientExoApp;
 
 static inline int GetLastAxisX(const GameMode *mode)
 {
@@ -64,7 +55,7 @@ static inline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
 }
 
 // FUNCTION: 0x00694210
-GameMode::GameMode(GameModeController *controller, CameraRig *camera)
+GameMode::GameMode(GameModeController *controller, CameraRig *camera) : lastAxis()
 {
     cameraRig = camera;
     field_0x6C = 0.75f;
@@ -217,10 +208,9 @@ void GameMode::UpdateCursorShape(float dt)
 // FUNCTION: 0x00694880
 void GameMode::UpdateIdleCursor(float dt)
 {
-    int axis = 0x2b;
-    AxisPair p;
-    Input::Get()->AxisPair(&p, &axis);
-    bool changed = (p.x != GetLastAxisX(this) || p.y != GetLastAxisY(this));
+    Input::AxisPoint cursor;
+    InputAxisPair(&cursor, 0x2b);
+    bool changed = (cursor.x != GetLastAxisX(this) || cursor.y != GetLastAxisY(this));
     if (changed)
     {
         idleTime = 0.0f;
@@ -230,12 +220,12 @@ void GameMode::UpdateIdleCursor(float dt)
     {
         dt = idleTime + dt;
         idleTime = dt;
-        if (dt > 3.0f)
+        if (dt > s_idleCursorSeconds)
         {
             GetPlatform(EclipseGame::Get())->SetCursorByName(L"hidden_cursor");
         }
     }
-    static_cast<AxisPair &>(lastAxis) = p;
+    lastAxis = cursor;
 }
 
 // FUNCTION: 0x00694990
@@ -297,11 +287,8 @@ done:
     DWORD t = GetTickCount();
     idleTime = s_idleCursorSeconds;
     enterTime = t;
-    int key = 0x2b;
-    AxisPair out;
-    AxisPair *pair = Input::Get()->AxisPair(&out, &key);
-    lastAxis.x = pair->x;
-    lastAxis.y = pair->y;
+    Input::AxisPoint out;
+    lastAxis = *InputAxisPair(&out, 0x2b);
 }
 
 // FUNCTION: 0x006949E0 MessageRegistry::RegisterHandler<GameMode,NextPageMessage,{GameMode::HandleMessage,0}>

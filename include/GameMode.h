@@ -82,17 +82,8 @@ class GameMode : public SmartData::SmartObject
     float idleTime;         // +0x74
     // the cursor axis last read (Input::AxisPair 0x2B); the constructor
     // 0x00694210 zeroes it before the body
-    typedef Input::AxisPoint AxisPair;
-    struct AxisPosition : AxisPair
-    {
-        AxisPosition()
-        {
-            x = 0;
-            y = 0;
-        }
-    };
-    AxisPosition lastAxis; // +0x78
-    char field_0x80;       // +0x80
+    Input::AxisPoint lastAxis; // +0x78
+    char field_0x80;           // +0x80
     char pad_0081[3];
 
     // Overloads the handler templates are named by
