@@ -4,7 +4,6 @@
 // frame, the header-inline COMDATs the object emits first, GASEnvironment and GASActionBuffer.
 #include "gfx/GFxASString.h"
 #include "gfx/ASLoggerHelper.h"
-#include "gfx/GASGlobalObject.h"
 #include "gfx/GFxAction.h"
 #include "gfx/GFunctions.h"
 #include "gfx/GFxFunction.h"
@@ -36,29 +35,30 @@
 #include "gfx/GFxFontResource.h"
 #include "gfx/GFxCapabilities.h"
 #include "gfx/GFxLoadVars.h"
-#include "gfx/GASLoadVarsLoaderCtorFunction.h"
-#include "gfx/GASSoundCtorFunction.h"
-#include "gfx/GASColorCtorFunction.h"
-#include "gfx/GASButtonCtorFunction.h"
-#include "gfx/GASTextFieldCtorFunction.h"
-#include "gfx/GASTransformCtorFunction.h"
-#include "gfx/GASMatrixCtorFunction.h"
-#include "gfx/GASRectangleCtorFunction.h"
-#include "gfx/GASColorTransformCtorFunction.h"
-#include "gfx/GASImeCtorFunction.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include "gfx/GFxObjectProto.h"
 #include "GFxFSCommandHandler.h"
 #include <math.h>
 #include <string.h>
-#include "gfx/GASKeyAsObject.h"
-#include "gfx/GASMovieClipCtorFunction.h"
-#include "gfx/GASDoAction.h"
 #include "gfx/GFxValue.h"
 #include "gfx/GFxObject.h"
 #include <float.h>
 #include "gfx/GRefCount.h"
+#include "gfx/GASButtonCtorFunction.h"
+#include "gfx/GASColorCtorFunction.h"
+#include "gfx/GASColorTransformCtorFunction.h"
+#include "gfx/GASDoAction.h"
+#include "gfx/GASGlobalObject.h"
+#include "gfx/GASImeCtorFunction.h"
+#include "gfx/GASKeyAsObject.h"
+#include "gfx/GASLoadVarsLoaderCtorFunction.h"
+#include "gfx/GASMatrixCtorFunction.h"
+#include "gfx/GASMovieClipCtorFunction.h"
+#include "gfx/GASRectangleCtorFunction.h"
+#include "gfx/GASSoundCtorFunction.h"
+#include "gfx/GASTextFieldCtorFunction.h"
+#include "gfx/GASTransformCtorFunction.h"
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
