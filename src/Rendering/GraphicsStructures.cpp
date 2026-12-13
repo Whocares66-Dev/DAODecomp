@@ -690,14 +690,14 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         }
     }
     float *packed = new float[vertexCount * 4];
-    const unsigned int white = D3DCOLOR_ARGB(255, 255, 255, 255);
+    const float packedWhite = PackedColor(D3DCOLOR_ARGB(255, 255, 255, 255));
 
     for (int n = 0; n < vertexCount; ++n)
     {
         packed[n * 4] = vertices[n * 3];
         packed[n * 4 + 1] = vertices[n * 3 + 1];
         packed[n * 4 + 2] = vertices[n * 3 + 2];
-        packed[n * 4 + 3] = PackedColor(white);
+        packed[n * 4 + 3] = packedWhite;
     }
     Multithreading::SynchSafePointer<Mesh> mesh(new Mesh(g_primitiveGraphicsDriver));
     mesh.Get()->indexFormat = Index16;
