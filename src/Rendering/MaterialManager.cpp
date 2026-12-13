@@ -147,14 +147,12 @@ inline void Graphics::MaterialManager::PurgeExpired()
 {
     Multithreading::ScopedLock guard(&lock, false);
     guard.Lock(-1);
-    ECBase::ECDynArray<MaterialHandle> *vec = &this->materials;
-    unsigned index = vec->size();
-    _ReadWriteBarrier();
-    while (index != 0)
+    const unsigned count = materials.size();
+    for (unsigned index = count; index != 0;)
     {
         --index;
-        if (!(*vec)[index].IsValid())
-            vec->RemoveAt(index);
+        if (!materials[index].IsValid())
+            materials.RemoveAt(index);
     }
     guard.Unlock();
 }
@@ -238,11 +236,9 @@ Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(const ECBase::E
 Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(const ECBase::ECString *name,
                                                                 Graphics::GraphicsDriver *resourceContext)
 {
-    unsigned i = 0;
     Multithreading::ScopedLock guard(&lock, true);
-    unsigned count = materials.size();
-    _ReadWriteBarrier();
-    for (; i < count; ++i)
+    const unsigned count = materials.size();
+    for (unsigned i = 0; i < count; ++i)
     {
         MaterialHandle &entry = materials[i];
         if (entry.IsValid())

@@ -236,9 +236,8 @@ void Graphics::MaterialStateManager::Shutdown()
     {
         defaultState = 0;
     }
-    unsigned n = registeredStates.InlineSize();
-    _ReadWriteBarrier();
-    while (n != 0)
+    const unsigned count = registeredStates.InlineSize();
+    for (unsigned n = count; n != 0;)
     {
         --n;
         if (!registeredStates[n].IsValid())
@@ -252,9 +251,8 @@ void Graphics::MaterialStateManager::Shutdown()
 // FUNCTION: 0x004FC4F0
 void Graphics::MaterialStateManager::PurgeExpired()
 {
-    unsigned index = registeredStates.InlineSize();
-    _ReadWriteBarrier();
-    while (index != 0)
+    const unsigned count = registeredStates.InlineSize();
+    for (unsigned index = count; index != 0;)
     {
         --index;
         if (!registeredStates[index].IsValid())
