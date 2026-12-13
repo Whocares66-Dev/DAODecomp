@@ -29,8 +29,6 @@
 #include "SmartData/Attribute.h"
 #include "Renderer/SSFBEffectsEnabled.h"
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 template __declspec(noinline) bool std::vector<Graphics::IRenderableNode *>::empty() const;
 
 template <class T> static inline T *CheckedData(ECBase::ECDynArray<T> &items)
@@ -565,6 +563,33 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
         postOps[i]->Execute(list);
 }
 
+static inline bool TryAdvanceBatch(unsigned char canBatch, Graphics::MaterialTechnique *current,
+                                   Graphics::MaterialTechnique *next, unsigned &nodeIndex)
+{
+    if (!canBatch || next != current)
+        return false;
+    ++nodeIndex;
+    return true;
+}
+
+static inline bool TryResolveNextTechnique(bool lastNode, Graphics::IRenderableNode *&node,
+                                           Graphics::MaterialObjectInstance *material,
+                                           Graphics::MaterialTechnique *&nextTechnique)
+{
+    if (!lastNode)
+    {
+        if (!material->inst44)
+            return false;
+        nextTechnique = material->inst44->ResolveShader();
+    }
+    else
+    {
+        node = 0;
+        nextTechnique = 0;
+    }
+    return true;
+}
+
 // FUNCTION: 0x00470EB0
 void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
 {
@@ -617,39 +642,23 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
                 unsigned index = static_cast<const volatile unsigned &>(nodeIndex);
                 node = nodes[index + 1];
                 material = node->GetMaterialInstance();
-                if (material->inst44)
-                {
-                    nextTechnique = material->inst44->ResolveShader();
-                    goto checkBatch;
-                }
             }
-            if (lastNode)
+            if (TryResolveNextTechnique(lastNode, node, material, nextTechnique))
             {
-                node = 0;
-                nextTechnique = 0;
-            checkBatch:
-                if (canBatch && nextTechnique == technique)
-                {
-                    nodeIndex = nextIndex;
+                if (TryAdvanceBatch(canBatch, technique, nextTechnique, nodeIndex))
                     continue;
-                }
+            }
+            else if (material->semanticOverride.first)
+            {
+                nextTechnique = material->semanticOverride.first->GetTechnique();
+                if (TryAdvanceBatch(canBatch, technique, nextTechnique, nodeIndex))
+                    continue;
             }
             else
             {
-                if (material->semanticOverride.first)
-                {
-                    nextTechnique = material->semanticOverride.first->GetTechnique();
-                    _ReadWriteBarrier();
-                }
-                else
-                {
-                    nextTechnique = material->semantic->GetTechnique();
-                }
-                if (canBatch && nextTechnique == technique)
-                {
-                    nodeIndex = nextIndex;
+                nextTechnique = material->semantic->GetTechnique();
+                if (TryAdvanceBatch(canBatch, technique, nextTechnique, nodeIndex))
                     continue;
-                }
             }
             ++passIndex;
             if (passIndex < passCount)
