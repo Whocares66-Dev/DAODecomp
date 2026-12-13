@@ -2823,8 +2823,8 @@ void SpeedTreeForest::DrawBillboards(Renderer::RenderContext *context, bool perF
             Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
             if (this->billboardIndexStream != 0)
             {
-                unsigned short *out =
-                    static_cast<unsigned short *>(dev->LockBuffer(this->billboardIndexStream, 0, count * 12, 1));
+                unsigned short *out = static_cast<unsigned short *>(
+                    dev->LockBuffer(this->billboardIndexStream, 0, count * 6 * sizeof(unsigned short), 1));
                 BillboardVertex *vertices =
                     static_cast<BillboardVertex *>(dev->LockBuffer(this->billboardVertexStream, 0, 0, 1));
                 for (unsigned int k = 0; k < GetModelGroupCount(); ++k)
@@ -2836,8 +2836,7 @@ void SpeedTreeForest::DrawBillboards(Renderer::RenderContext *context, bool perF
                         GraphicsStructures::SpeedTreeInstance **end;
                         g->thirdList.GetRange(&begin, &end);
 
-                        GraphicsStructures::SpeedTreeInstance **pEnd = end;
-                        while (begin < pEnd)
+                        while (begin < end)
                         {
                             unsigned short v = (*begin)->billboardId;
                             WriteBillboardIndices(out, v);
@@ -2869,10 +2868,7 @@ void GraphicsStructures::SpeedTreeWorld::DestroyWindProxy(void *proxy)
 {
     WindProxy *p = static_cast<WindProxy *>(proxy);
     windProxies.RemoveValue(p);
-    if (p != 0)
-    {
-        delete p;
-    }
+    delete p;
 }
 
 namespace GraphicsStructures
@@ -3543,7 +3539,7 @@ void SpeedTreeForest::BuildBillboards(bool all)
         delete[] indices;
         return;
     }
-    billboardIndexStream = driver->CreateIndexStream(indices, indexCount * 2, 3, 0);
+    billboardIndexStream = driver->CreateIndexStream(indices, indexCount * sizeof(*indices), 3, 0);
     if (!billboardIndexStream)
     {
         Graphics::GraphicsDriver *submit = Graphics::GetSubmitDriver();
@@ -3828,45 +3824,30 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(ECBase::ECDynArray<Renderer::Vertex
     unsigned int count = GetNumLeafLodLevels();
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     leafMeshGeometry.batches.Resize(count);
-    unsigned int i = 0;
-    if (count > 0)
+    for (unsigned int i = 0; i < count; ++i)
     {
-        do
+        Graphics::Batch *mesh = 0;
+        if (leafLodIndexOffsets != 0)
         {
-            Graphics::Batch *mesh = 0;
-            if (leafLodIndexOffsets != 0)
+            int n;
+            if (i < count - 1)
             {
-                int n;
-                if (i < count - 1)
-                {
-                    n = leafLodIndexOffsets[i + 1] - leafLodIndexOffsets[i];
-                }
-                else
-                {
-                    n = leafIndexCount - leafLodIndexOffsets[i];
-                }
-                if (n != 0)
-                {
-                    Graphics::IndexRenderStream *indexStream =
-                        driver->CreateIndexStream(leafIndices + leafLodIndexOffsets[i], n * 4, 2, 1);
-                    indexBufferHandles.push_back(indexStream);
-                    mesh =
-                        driver->CreateIndexedBatch(indexStream, buffer, n, 0, baseOffset, 0, 0,
-                                                   leafMeshGeometry.vertexElements, leafMeshGeometry.vertexCount, 0, 0);
-                }
-            }
-            Graphics::Batch **dest;
-            if (i >= leafMeshGeometry.batches.count)
-            {
-                dest = &FixedArray<Graphics::Batch *>::s_default;
+                n = leafLodIndexOffsets[i + 1] - leafLodIndexOffsets[i];
             }
             else
             {
-                dest = leafMeshGeometry.batches.Data() + i;
+                n = leafIndexCount - leafLodIndexOffsets[i];
             }
-            *dest = mesh;
-            i = i + 1;
-        } while (i < count);
+            if (n != 0)
+            {
+                Graphics::IndexRenderStream *indexStream =
+                    driver->CreateIndexStream(leafIndices + leafLodIndexOffsets[i], n * sizeof(*leafIndices), 2, 1);
+                indexBufferHandles.push_back(indexStream);
+                mesh = driver->CreateIndexedBatch(indexStream, buffer, n, 0, baseOffset, 0, 0,
+                                                  leafMeshGeometry.vertexElements, leafMeshGeometry.vertexCount, 0, 0);
+            }
+        }
+        leafMeshGeometry.batches[i] = mesh;
     }
 }
 
