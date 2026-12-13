@@ -58,7 +58,7 @@
 #include "EC/Cutscene/Actor/ActionSound.h"
 #include "EC/Cutscene/Actor/ActionSpeakLine.h"
 #include "EC/Cutscene/Actor/ActionTogglePhysics.h"
-#include "CRoom.h"
+#include "IRoomLayout.h"
 #include "AnimModelLods.h"
 #include "Animation/AnimationTree.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
@@ -2091,7 +2091,7 @@ void EC::Cutscene::Actor::UpdateRoom()
     }
     if (r != 0)
     {
-        room = static_cast<CRoom *>(r)->roomId;
+        room = r->roomId;
     }
 }
 
