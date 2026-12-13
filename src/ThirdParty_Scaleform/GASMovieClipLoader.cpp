@@ -5,13 +5,18 @@
 
 extern const GASNameFunction g_gasMovieClipLoaderFunctionTable[];
 
+static inline GASMovieClipLoader *MovieClipLoaderReceiver(const GASFnCall &fn)
+{
+    return static_cast<GASMovieClipLoader *>(fn.ThisPtr);
+}
+
 // FUNCTION: 0x009BAD10 GASMovieClipLoaderCtorFunction::GlobalCtor
 void GASMovieClipLoaderCtorFunction::GlobalCtor(const GASFnCall &call)
 {
     if (call.ThisPtr && call.ThisPtr->GetObjectType() == GASObject::Object_MovieClipLoader &&
         !call.ThisPtr->IsBuiltinPrototype())
     {
-        GASMovieClipLoader *loader = static_cast<GASMovieClipLoader *>(call.ThisPtr);
+        GASMovieClipLoader *loader = MovieClipLoaderReceiver(call);
         GASAsBroadcaster::AddListener(call.Env, loader, loader);
         call.Result->SetAsObject(loader);
     }
@@ -34,7 +39,7 @@ void GASMovieClipLoaderProto::LoadClip(const GASFnCall &fn)
     {
         GASMovieClipLoader *loader = 0;
         if (fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_MovieClipLoader)
-            loader = static_cast<GASMovieClipLoader *>(fn.ThisPtr);
+            loader = MovieClipLoaderReceiver(fn);
 
         GASString url = fn.Arg(0).ToString(fn.Env);
         GPtr<GFxASCharacter> target;
@@ -114,14 +119,14 @@ void GASMovieClipLoaderProto::GetProgress(const GASFnCall &fn)
         fn.Result->SetUndefined();
         if (fn.ThisPtr->GetObjectType() != Object_MovieClipLoader)
             return;
-        GASMovieClipLoader *loader = static_cast<GASMovieClipLoader *>(fn.ThisPtr);
+        GASMovieClipLoader *loader = MovieClipLoaderReceiver(fn);
         GPtr<GASObject> progress(new GASObject(fn.Env), GPtr<GASObject>::Adopt);
         GASString path = fn.Arg(0).ToString(fn.Env);
         const GASMovieClipLoader::ProgressDesc *desc = loader->ProgressInfo.get(path.ToCStr());
         if (desc)
         {
-            progress->SetConstMemberRaw(fn.Env->GetSC(), "bytesLoaded", GASValue(desc->LoadedBytes));
-            progress->SetConstMemberRaw(fn.Env->GetSC(), "bytesTotal", GASValue(desc->TotalBytes));
+            progress->SetConstMemberRaw(fn.Env->GetSC(), "bytesLoaded", desc->LoadedBytes);
+            progress->SetConstMemberRaw(fn.Env->GetSC(), "bytesTotal", desc->TotalBytes);
         }
         fn.Result->SetAsObject(progress);
     }
