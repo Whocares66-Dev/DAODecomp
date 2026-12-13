@@ -269,22 +269,22 @@ void GAS_Math_round(const GASFnCall &fnArg)
     fnArg.Result->SetNumber(floor(value + 0.5f));
 }
 
+static inline GASKeyAsObject *KeyReceiver(const GASFnCall &fn)
+{
+    GASSERT(fn.ThisPtr);
+    return static_cast<GASKeyAsObject *>(fn.ThisPtr);
+}
+
 // FUNCTION: 0x009305A0
 void GASKeyAsObject::KeyGetAscii(const GASFnCall &fnArg)
 {
-    GASKeyAsObject *koVar = static_cast<GASKeyAsObject *>(fnArg.ThisPtr);
-    GASSERT(koVar);
-
-    fnArg.Result->SetInt(koVar->GetLastAsciiCode());
+    fnArg.Result->SetInt(KeyReceiver(fnArg)->GetLastAsciiCode());
 }
 
 // FUNCTION: 0x009305D0
 void GASKeyAsObject::KeyGetCode(const GASFnCall &fnArg)
 {
-    GASKeyAsObject *koVar = static_cast<GASKeyAsObject *>(fnArg.ThisPtr);
-    GASSERT(koVar);
-
-    fnArg.Result->SetInt(koVar->GetLastKeyCode());
+    fnArg.Result->SetInt(KeyReceiver(fnArg)->GetLastKeyCode());
 }
 
 // FUNCTION: 0x00930600
@@ -359,8 +359,9 @@ void GAS_GlobalIfFrameLoaded(const GASFnCall &fnArg)
     if (spriteVar)
     {
 
-        SInt frameVar = fnArg.Arg(0).ToInt32(fnArg.Env);
-        if (frameVar < static_cast<SInt>(spriteVar->GetLoadingFrame()))
+        const SInt frame = fnArg.Arg(0).ToInt32(fnArg.Env);
+        const SInt loadingFrame = spriteVar->GetLoadingFrame();
+        if (frame < loadingFrame)
             fnArg.Result->SetBool(true);
     }
 }
@@ -1084,9 +1085,8 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
                 "\t\tss = %d, ps = %d\n"
                 "\t\tsa = %d, pa = %d\n"
                 "\t\tst = %d, pt = %d\n",
-                int(reloadGlobalVar), int(reloadParentVar), int(reloadRootVar), int(suppressSuperVar),
-                int(reloadSuperVar), int(suppressArgsVar), int(reloadArgsVar), int(suppressThisVar),
-                int(reloadThisVar));
+                reloadGlobalVar, reloadParentVar, reloadRootVar, suppressSuperVar, reloadSuperVar, suppressArgsVar,
+                reloadArgsVar, suppressThisVar, reloadThisVar);
 
             for (int argiVar = 0; argiVar < argCountVar; argiVar++)
             {
@@ -1198,19 +1198,23 @@ UInt32 GAS_GetRandomNumber(GFxMovieRoot *proot)
 // FUNCTION: 0x00931990
 void GAS_Math_random(const GASFnCall &fnArg)
 {
-    GASNumber numberVar = GAS_GetRandomNumber(fnArg.Env->GetMovieRoot()) / double(UInt32(0xFFFFFFFF));
+    const double maxRandom = 0xffffffffu;
+    GASNumber numberVar = GAS_GetRandomNumber(fnArg.Env->GetMovieRoot()) / maxRandom;
     fnArg.Result->SetNumber(numberVar);
+}
+
+static inline GASObject *ClassObject(GASObjectInterface *object)
+{
+    if (object->IsASCharacter())
+        return static_cast<GFxASCharacter *>(object)->GetASObject();
+    return static_cast<GASObject *>(object);
 }
 
 GASString GASGlobalContext::FindClassName(GASStringContext *scArg, GASObjectInterface *iobjArg)
 {
     if (iobjArg)
     {
-        GASObject *objVar;
-        if (iobjArg->IsASCharacter())
-            objVar = static_cast<GFxASCharacter *>(iobjArg)->GetASObject();
-        else
-            objVar = static_cast<GASObject *>(iobjArg);
+        GASObject *objVar = ClassObject(iobjArg);
 
         GASObject::MemberHash::const_iterator itVar = pGlobal->Members.begin();
 
@@ -1876,10 +1880,7 @@ void GASKeyAsObject::KeyIsDown(const GASFnCall &fnArg)
 
     int codeVar = fnArg.Arg(0).ToInt32(fnArg.Env);
 
-    GASKeyAsObject *koVar = static_cast<GASKeyAsObject *>(fnArg.ThisPtr);
-    GASSERT(koVar);
-
-    fnArg.Result->SetBool(koVar->IsKeyDown(codeVar));
+    fnArg.Result->SetBool(KeyReceiver(fnArg)->IsKeyDown(codeVar));
 }
 
 // FUNCTION: 0x00934380
@@ -1893,10 +1894,7 @@ void GASKeyAsObject::KeyIsToggled(const GASFnCall &fnArg)
 
     int codeVar = fnArg.Arg(0).ToInt32(fnArg.Env);
 
-    GASKeyAsObject *koVar = static_cast<GASKeyAsObject *>(fnArg.ThisPtr);
-    GASSERT(koVar);
-
-    fnArg.Result->SetBool(koVar->IsKeyToggled(codeVar));
+    fnArg.Result->SetBool(KeyReceiver(fnArg)->IsKeyToggled(codeVar));
 }
 
 // FUNCTION: 0x009343E0
@@ -2293,11 +2291,7 @@ GASString GASGlobalContext::FindClassName(GASEnvironment *penv, GASObjectInterfa
 {
     if (iobjArg)
     {
-        GASObject *objVar;
-        if (iobjArg->IsASCharacter())
-            objVar = static_cast<GFxASCharacter *>(iobjArg)->GetASObject();
-        else
-            objVar = static_cast<GASObject *>(iobjArg);
+        GASObject *objVar = ClassObject(iobjArg);
 
         GASObject::MemberHash::const_iterator itVar = pGlobal->Members.begin();
 
@@ -2336,16 +2330,17 @@ GASString GASGlobalContext::FindClassName(GASEnvironment *penv, GASObjectInterfa
 void GASActionBuffer::ProcessDeclDict(GASStringContext *psc, UInt startPc, UInt stopPc, GFxActionLogger &logger)
 {
     const UByte *buffer = GetBufferPtr();
-    if (DeclDictProcessedAt == static_cast<int>(startPc))
+    const int position = startPc;
+    if (DeclDictProcessedAt == position)
         return;
     if (DeclDictProcessedAt != -1)
     {
         if (logger.IsVerboseActionErrors())
-            logger.LogScriptError("Error: ProcessDeclDict(%d, %d) - DeclDict was already processed at %d\n", startPc,
+            logger.LogScriptError("Error: ProcessDeclDict(%d, %d) - DeclDict was already processed at %d\n", position,
                                   stopPc, DeclDictProcessedAt);
         return;
     }
-    DeclDictProcessedAt = startPc;
+    DeclDictProcessedAt = position;
     UInt count = buffer[startPc + 3] | (buffer[startPc + 4] << 8);
     UInt i = startPc + 2;
     Dictionary.resize(count);
@@ -2708,10 +2703,7 @@ void GASKeyAsObject::KeyAddListener(const GASFnCall &fnArg)
         return;
     }
 
-    GASKeyAsObject *koVar = static_cast<GASKeyAsObject *>(fnArg.ThisPtr);
-    GASSERT(koVar);
-
-    koVar->AddListener(listenerRefVar, listenerVar);
+    KeyReceiver(fnArg)->AddListener(listenerRefVar, listenerVar);
 }
 
 // FUNCTION: 0x00937E20
@@ -2745,10 +2737,7 @@ void GASKeyAsObject::KeyRemoveListener(const GASFnCall &fnArg)
         return;
     }
 
-    GASKeyAsObject *koVar = static_cast<GASKeyAsObject *>(fnArg.ThisPtr);
-    GASSERT(koVar);
-
-    koVar->RemoveListener(listenerRefVar, listenerVar);
+    KeyReceiver(fnArg)->RemoveListener(listenerRefVar, listenerVar);
 }
 
 // FUNCTION: 0x00937ED0
@@ -3178,16 +3167,16 @@ bool GASEnvironment::ParsePath(GASStringContext *scArg, const GASString &varPath
                                GASString *varArg)
 {
 
-    int colonIndexVar = -1;
+    ptrdiff_t colonIndexVar = -1;
     const char *cstrVar = varPathArg.ToCStr();
     const char *pVar;
 
     if ((pVar = strchr(cstrVar, ':')) != 0)
-        colonIndexVar = int(pVar - cstrVar);
+        colonIndexVar = pVar - cstrVar;
     else
     {
         if ((pVar = strrchr(cstrVar, '.')) != 0)
-            colonIndexVar = int(pVar - cstrVar);
+            colonIndexVar = pVar - cstrVar;
         else
         {
             if ((pVar = strrchr(cstrVar, '/')) == 0)
@@ -4373,7 +4362,7 @@ bool GAS_Invoke(const char *methodName, GASValue *result, GASObjectInterface *pt
 void GASActionBuffer::Execute(GASEnvironment *penv)
 {
     GTL::garray<GASWithStackEntry> withStack;
-    Execute(penv, 0, pBufferData->GetLength(), 0, withStack, ExecuteType(0));
+    Execute(penv, 0, pBufferData->GetLength(), 0, withStack, Exec_Unknown);
 }
 
 // Action counts truncate ToNumber directly, without the wrapping semantics of ToInt32.
