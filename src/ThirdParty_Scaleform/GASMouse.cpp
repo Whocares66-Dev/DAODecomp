@@ -11,6 +11,17 @@ template __declspec(noinline) void GASEnvironment::Push<int>(const int &);
 
 extern const GASNameFunction g_gasMouseFunctionTable[];
 
+// Mouse indices and cursor shapes use ToNumber here. Show and Hide use ToUInt32.
+static inline UInt GetMouseUIntArg(const GASFnCall &fn, int index)
+{
+    return static_cast<UInt>(fn.Arg(index).ToNumber(fn.Env));
+}
+
+static inline Float GetMouseTwipsArg(const GASFnCall &fn, int index)
+{
+    return static_cast<Float>(PixelsToTwips(fn.Arg(index).ToNumber(fn.Env)));
+}
+
 // The linker folded this with the identical GASSelectionProto::GlobalCtor (0x009BE430); the exe keeps one copy.
 void GASMouseProto::GlobalCtor(const GASFnCall &fn)
 {
@@ -19,7 +30,6 @@ void GASMouseProto::GlobalCtor(const GASFnCall &fn)
 
 // FUNCTION: 0x009BF4E0 GFxASMouseListener::`scalar deleting destructor'
 
-// Sends the cursor shape for one mouse to the movie's user event handler.
 // FUNCTION: 0x009BF500
 void GASMouseCtorFunction::GetButtonsState(const GASFnCall &fn)
 {
@@ -27,11 +37,11 @@ void GASMouseCtorFunction::GetButtonsState(const GASFnCall &fn)
     GFxMovieRoot *proot = fn.Env->GetMovieRoot();
     UInt mouseIndex = 0;
     if (fn.NArgs > 0)
-        mouseIndex = (UInt)fn.Arg(0).ToNumber(fn.Env);
+        mouseIndex = GetMouseUIntArg(fn, 0);
     if (mouseIndex < proot->GetMouseCursorCount())
     {
-        const GFxMouseState *pms = proot->GetMouseState(mouseIndex);
-        fn.Result->SetNumber((GASNumber)pms->GetButtonsState());
+        const GFxMouseState *state = proot->GetMouseState(mouseIndex);
+        fn.Result->SetNumber(state->GetButtonsState());
     }
 }
 
@@ -81,6 +91,7 @@ void GASMouseCtorFunction::Hide(const GASFnCall &fn)
     }
 }
 
+// Sends the cursor shape for one mouse to the movie's user event handler.
 // FUNCTION: 0x009BF6E0
 bool GASMouseCtorFunction::SetCursorType(GFxMovieRoot *proot, UInt mouseIndex, UInt cursorType)
 {
@@ -104,19 +115,18 @@ void GASMouseCtorFunction::SetCursorType(const GASFnCall &call)
 {
     call.Result->SetUndefined();
     GFxMovieRoot *root = call.Env->GetMovieRoot();
-    unsigned cursorType = 0;
+    UInt cursorType = 0;
     if (call.NArgs > 0)
-        cursorType = static_cast<unsigned>(call.Arg(0).ToNumber(call.Env));
-    unsigned mouse = 0;
+        cursorType = GetMouseUIntArg(call, 0);
+    UInt mouseIndex = 0;
     if (call.NArgs >= 2)
-        mouse = static_cast<unsigned>(call.Arg(1).ToNumber(call.Env));
-    if (!SetCursorType(root, mouse, cursorType))
+        mouseIndex = GetMouseUIntArg(call, 1);
+    if (!SetCursorType(root, mouseIndex, cursorType))
         call.Env->LogScriptWarning("Warning: no user event handler interface is "
                                    "installed; Mouse.setCursorType failed.\n");
 }
 
-// Mouse.getTopMostEntity([testAll [, mouseIndex]]) or ([mouseIndex]) or (x, y
-// [, testAll]).
+// Mouse.getTopMostEntity([testAll [, mouseIndex]]) or ([mouseIndex]) or (x, y [, testAll]).
 // FUNCTION: 0x009BF800
 void GASMouseCtorFunction::GetTopMostEntity(const GASFnCall &fn)
 {
@@ -149,13 +159,13 @@ void GASMouseCtorFunction::GetTopMostEntity(const GASFnCall &fn)
     {
         if (mouseIndex >= proot->GetMouseCursorCount())
             return;
-        const GFxMouseState *pms = proot->GetMouseState(mouseIndex);
-        mousePos = pms->GetLastPosition();
+        const GFxMouseState *state = proot->GetMouseState(mouseIndex);
+        mousePos = state->GetLastPosition();
     }
     else
     {
-        Float x = (Float)PixelsToTwips(fn.Arg(0).ToNumber(fn.Env));
-        Float y = (Float)PixelsToTwips(fn.Arg(1).ToNumber(fn.Env));
+        const Float x = GetMouseTwipsArg(fn, 0);
+        const Float y = GetMouseTwipsArg(fn, 1);
         GFxSprite *pmainMovie = proot->pLevel0Movie;
         if (!pmainMovie)
             return;
@@ -172,12 +182,12 @@ void GASMouseCtorFunction::GetPosition(const GASFnCall &call)
 {
     call.Result->SetUndefined();
     GFxMovieRoot *root = call.Env->GetMovieRoot();
-    UInt mouse = 0;
+    UInt mouseIndex = 0;
     if (call.NArgs > 0)
-        mouse = (UInt)call.Arg(0).ToNumber(call.Env);
-    if (mouse < root->GetMouseCursorCount())
+        mouseIndex = GetMouseUIntArg(call, 0);
+    if (mouseIndex < root->GetMouseCursorCount())
     {
-        const GFxMouseState *state = root->GetMouseState(mouse);
+        const GFxMouseState *state = root->GetMouseState(mouseIndex);
         GPointF position = state->GetLastPosition();
         GPtr<GASPointObject> pointObject(new GASPointObject(call.Env), GPtr<GASPointObject>::Adopt);
         GASPoint point(TwipsToPixels(floor(position.x + 0.5)), TwipsToPixels(floor(position.y + 0.5)));
@@ -256,7 +266,7 @@ void GASMouseCtorFunction::CleanupListeners()
 {
     for (int i = (int)ListenerWeakRefs.size() - 1; i >= 0; --i)
     {
-        if (ListenerWeakRefs[i] == static_cast<GRefCountBaseImpl *>(0))
+        if (ListenerWeakRefs[i] == 0)
         {
             Listeners.remove(i);
             ListenerWeakRefs.remove(i);
