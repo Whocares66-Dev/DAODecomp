@@ -13,14 +13,12 @@ class ChunkManager;
 class ChunkViewer
 {
   public:
-    ChunkViewer(ILayoutPolicy * id);                                   // 0x005D3F00
+    ChunkViewer(ILayoutPolicy *id);                                               // 0x005D3F00
     void DecideRoomState(ChunkManager *layout, IRoomLayout *room, int *outState); // 0x005D3EB0
-    void Update(ChunkManager *manager);                             // 0x00455850 (Stub::NoOp_4)
+    void Update(ChunkManager *manager);                                           // 0x00455850 (Stub::NoOp_4)
 
-    ILayoutPolicy *decider;           // +0x0
-    char pad_0004[0xC];      // +0x4 nothing proves a field here
+    ILayoutPolicy *decider;  // +0x0
     Math::Vector4f position; // +0x10 structs.csv
     bool active;             // +0x20
-    char pad_0021[0xF];      // +0x21 to the end, nothing proves a field
 };
 } // namespace EC

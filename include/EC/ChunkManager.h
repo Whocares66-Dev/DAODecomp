@@ -3,10 +3,7 @@
 // line is from what matched files prove. sizeof 0x590 (structs.csv / matched
 // files), 0 virtual slots own, 2 overrides.
 #include "Math/Vector4f.h"
-#include "Math/CollisionOutputParameter.h"
-#include "EC/IndoorStreamPolicy.h"
 #include "Multithreading/Mutex.h"
-#include "CameraRigShake.h"
 #include "IAreaLayout.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
@@ -70,11 +67,7 @@ class ChunkManager : public IAreaLayout
     void SetAtmosphere(AtmosphereSky *src);                // 0x005CFB70
     static void __cdecl SetGlobalFlags(unsigned int bits); // 0x005C8410
     void SetViewer(ChunkViewer *viewer);                   // 0x005C97F0
-    __forceinline void SetViewer(void *viewer)
-    {
-        SetViewer(static_cast<ChunkViewer *>(viewer));
-    }
-    void Unload(); // 0x005C8670
+    void Unload();                                         // 0x005C8670
     void UpdateRoomState(IRoomLayout *room, ChunkViewer **viewers,
                          int viewerCount); // 0x005C8430
     void UpdateRoomStates();               // 0x005C9900
@@ -107,7 +100,6 @@ class ChunkManager : public IAreaLayout
     ILayoutPolicy *f508;                               // +0x508
     EC::ChunkViewer *f50C;                             // +0x50C
     bool flag510;                                      // +0x510
-    char pad_0511[0xF];                                // +0x511 nothing proves a field here
     Math::Vector4f field520;                           // +0x520 structs.csv (movaps [esi+0x520] in
                                                        // Initialize, 0x005C970A)
     IRoomLayout *layoutChunk;                          // +0x530 structs.csv
@@ -116,17 +108,14 @@ class ChunkManager : public IAreaLayout
                                                        // IBaseObject::SetFlagBits)
     GraphicsStructures::CSpeedTreeWind *speedTreeWind; // +0x53C structs.csv
     int f540;                                          // +0x540 structs.csv
-    char pad_0544[0xC];                                // +0x544 nothing proves a field here
     Math::Vector4f streamPoint;                        // +0x550 structs.csv
     bool useViewers;                                   // +0x560 structs.csv
     unsigned char f561;         // +0x561: copied from EclipseGame::f258 without a bool conversion
-    char pad_0562[0xE];         // +0x562 nothing proves a field here
     Math::Vector4f lodPosition; // +0x570
     bool f580;                  // +0x580 structs.csv
     bool f581;                  // +0x581 structs.csv
     unsigned char f582;         // +0x582 structs.csv
     bool f583;                  // +0x583 structs.csv
     bool f584;                  // +0x584 structs.csv
-    char pad_0585[0xB];         // +0x585 to the end, nothing proves a field
 };
 } // namespace EC
