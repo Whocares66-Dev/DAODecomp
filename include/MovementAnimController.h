@@ -20,6 +20,14 @@ class MovementAnimController
 {
   public:
     virtual ~MovementAnimController();
+    enum Mode
+    {
+        IdleMode = 1,
+        MotionMode = 2,
+        StartMode = 4,
+        StopMode = 8,
+        TurnMode = 0x10
+    };
     struct Data
     {
         AnimBase *animBase;
@@ -31,7 +39,7 @@ class MovementAnimController
         {
             float animSpeeds[4];
             float gameSpeeds[3];
-            __forceinline Speeds()
+            Speeds()
             {
                 for (int i = 0; i < 4; ++i)
                     animSpeeds[i] = 1.0f;
@@ -71,7 +79,7 @@ class MovementAnimController
             moveFlags = 0;
             playRateMultiplier = 1.0f;
             previousMoveFlags = 0;
-            mode = 1;
+            mode = IdleMode;
             straightShare = 0.0f;
             motionClass = 0;
             transitionClip = 0;
@@ -105,9 +113,37 @@ class MovementAnimController
         }
     };
 
+    // Animation table 0 (anim_base.gda), keyed by ID in GdaTables::LoadAnimNames.
     enum MovementAnimId
     {
-        MOVEMENT_ANIM_NONE = 0
+        NoAnimation = 0,
+        Pause = 1,
+        WalkDescend = 52,
+        WalkBackwardRight = 53,
+        WalkBackwardLeft = 54,
+        WalkBackward = 55,
+        WalkForward = 56,
+        WalkAscend = 57,
+        TurnRight90 = 59,
+        TurnLeft90 = 61,
+        RunLeanRight = 65,
+        RunLeanLeft = 66,
+        RunForward = 70,
+        RunAscend = 71,
+        RunDescend = 72,
+        WalkForwardRight = 78,
+        WalkForwardLeft = 79,
+        PauseRunForward = 84,
+        PauseWalkForward = 85,
+        PauseWalkBackward = 86,
+        PauseTurnRight180RunForward = 87,
+        PauseTurnLeft180RunForward = 88,
+        PauseTurnRight180WalkForward = 89,
+        PauseTurnLeft180WalkForward = 90,
+        PauseTurnRight90RunForward = 91,
+        PauseTurnLeft90RunForward = 92,
+        PauseTurnRight90WalkForward = 93,
+        PauseTurnLeft90WalkForward = 94
     };
 
     Data data;

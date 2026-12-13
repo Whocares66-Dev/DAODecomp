@@ -149,16 +149,16 @@ float MovementAnimController::ComputeRunBlend(float speed)
 // FUNCTION: 0x00A69BA0
 int MovementAnimController::GetTransitionClipId(char forceNextStop)
 {
-    int clipId = 0;
+    int clipId = NoAnimation;
     if (s_startStopEnabled != 0 && !data.strafing)
     {
-        if (forceNextStop != 0 || data.mode != 8 || (clipId = data.transitionClip) == 0)
+        if (forceNextStop != 0 || data.mode != StopMode || (clipId = data.transitionClip) == 0)
         {
             clipId = data.nextStopClip;
         }
-        if (clipId == 1)
+        if (clipId == Pause)
         {
-            clipId = 0;
+            clipId = NoAnimation;
         }
     }
     return clipId;
@@ -193,8 +193,9 @@ void MovementAnimController::SetRunLeanWeights(float leanValue, float blend)
 // FUNCTION: 0x00A69C70
 bool MovementAnimController::IsRunSpeed(float speed) const
 {
+    const double runSpeed = data.speeds.gameSpeeds[1];
     bool running = false;
-    if (speed > data.speeds.gameSpeeds[1] - static_cast<double>(Math::EPSILON))
+    if (speed > runSpeed - Math::EPSILON)
         running = true;
     return running;
 }
@@ -203,8 +204,8 @@ bool MovementAnimController::IsRunSpeed(float speed) const
 // FUNCTION: 0x00A69C90
 void MovementAnimController::SetState(int state)
 {
-    data.previousInput.state = this->data.input.state;
-    this->data.input.state = state;
+    data.previousInput.state = data.input.state;
+    data.input.state = state;
     if (state != 0)
     {
         data.active = true;
@@ -250,16 +251,16 @@ void MovementAnimController::ApplyModeWeights()
 {
     switch (data.mode)
     {
-    case 4:
-    case 8:
-    case 0x10:
+    case StartMode:
+    case StopMode:
+    case TurnMode:
         data.animBase->SetWeight(&s_paramTransition, 1.0f, data.blend, 0);
         break;
-    case 2:
+    case MotionMode:
         data.animBase->SetWeight(&s_paramMotion, 1.0f, data.blend, 0);
         break;
     }
-    if (data.mode != 1)
+    if (data.mode != IdleMode)
     {
         StartLeafClips(0);
     }
@@ -371,7 +372,7 @@ void MovementAnimController::ClearTransition()
             data.animBase->rootMotion.Reset();
         }
         data.animBase->SetWeightById(data.transitionClip, 0.0f, data.blend, 0);
-        data.transitionClip = 0;
+        data.transitionClip = NoAnimation;
     }
 }
 
@@ -402,7 +403,7 @@ void MovementAnimController::PlayTransition(unsigned int clipId, float speed)
         weight = animBase->GetWeightById(nextAnimId, 0);
         if (weight > 0.999999f)
         {
-            SetBlankAnimation(this, 0, 2.5f, L"", L"");
+            SetBlankAnimation(this, NoAnimation, 2.5f, L"", L"");
             curve = data.animBase->FindBlendCurve(nextAnimId, clipId, 0, 0);
             if (curve != 0)
             {
@@ -424,7 +425,7 @@ void MovementAnimController::PlayTransition(unsigned int clipId, float speed)
                 animBase = data.animBase;
                 if (weight > 0.999999f)
                 {
-                    curve = animBase->FindBlendCurve(0x46, clipId, 0, 0);
+                    curve = animBase->FindBlendCurve(RunForward, clipId, 0, 0);
                 }
                 else
                 {
@@ -436,11 +437,11 @@ void MovementAnimController::PlayTransition(unsigned int clipId, float speed)
                     animBase = data.animBase;
                     if (forwardWeight > backwardWeight)
                     {
-                        curve = animBase->FindBlendCurve(0x38, clipId, 0, 0);
+                        curve = animBase->FindBlendCurve(WalkForward, clipId, 0, 0);
                     }
                     else
                     {
-                        curve = animBase->FindBlendCurve(0x37, clipId, 0, 0);
+                        curve = animBase->FindBlendCurve(WalkBackward, clipId, 0, 0);
                     }
                 }
                 if (curve != 0)
@@ -451,7 +452,7 @@ void MovementAnimController::PlayTransition(unsigned int clipId, float speed)
                     ActivateTree();
                     data.animBase->SetWeightById(nextAnimId, 0.0f, data.blend, 0);
                     data.animBase->SetRootWeightById(nextAnimId, 0.0f, data.blend);
-                    SetBlankAnimation(this, 0, 2.5f, L"", L"");
+                    SetBlankAnimation(this, NoAnimation, 2.5f, L"", L"");
                     return;
                 }
             }
@@ -472,7 +473,7 @@ void MovementAnimController::PlayTransition(unsigned int clipId, float speed)
     defaultBlend:
         data.animBase->SetWeightById(nextAnimId, 0.0f, data.blend, 0);
         data.animBase->SetRootWeightById(nextAnimId, 0.0f, data.blend);
-        SetBlankAnimation(this, 0, 2.5f, L"", L"");
+        SetBlankAnimation(this, NoAnimation, 2.5f, L"", L"");
         ActivateTree();
         data.animBase->SetWeight(&s_paramMotion, 0.0f, data.blend, 0);
         data.animBase->SetWeight(&s_paramTransition, 1.0f, data.blend, 0);
@@ -511,9 +512,9 @@ void MovementAnimController::OnEnterMotionMode(int oldMode, unsigned int offset)
     StartLeafClips(offset);
     switch (oldMode)
     {
-    case 1:
-    case 4:
-    case 8:
+    case IdleMode:
+    case StartMode:
+    case StopMode:
         data.blend = 4.0f;
         break;
     }
@@ -521,7 +522,7 @@ void MovementAnimController::OnEnterMotionMode(int oldMode, unsigned int offset)
     unsigned int animId = data.animBase->nextAnimId;
     data.animBase->SetWeightById(animId, 0.0f, data.blend, 0);
     data.animBase->SetRootWeightById(animId, 0.0f, data.blend);
-    SetBlankAnimation(this, 0, 2.5f, L"", L"");
+    SetBlankAnimation(this, NoAnimation, 2.5f, L"", L"");
     ActivateTree();
     data.animBase->SetWeight(&s_paramMotion, 1.0f, data.blend, 0);
     data.animBase->SetWeight(&s_paramTransition, 0.0f, data.blend, 0);
@@ -532,11 +533,11 @@ void MovementAnimController::OnEnterMotionMode(int oldMode, unsigned int offset)
 float MovementAnimController::ComputeRunLean(int dtMs, const Math::Vector4f *heading, float speed)
 {
     float result = 0.0f;
-    if (data.lean != 0 && !data.combat && data.animBase->HasAnimationById(0x42, *currentTreeName))
+    if (data.lean != 0 && !data.combat && data.animBase->HasAnimationById(RunLeanLeft, *currentTreeName))
     {
         ECBase::ECString *tree = currentTreeName;
         AnimBase *animation = data.animBase;
-        if (animation->HasAnimationById(0x41, *tree) && IsRunSpeed(speed))
+        if (animation->HasAnimationById(RunLeanRight, *tree) && IsRunSpeed(speed))
         {
             if (!IsLeft() && !IsRight())
             {
@@ -612,10 +613,10 @@ void MovementAnimController::EnterIdle()
     {
         data.lean->Reset();
     }
-    if (data.animBase->currentAnimId == 0)
+    if (data.animBase->currentAnimId == NoAnimation)
     {
-        SetBlankAnimation(this, 1, L"", L"");
-        data.animBase->nextAnimId = 1;
+        SetBlankAnimation(this, Pause, L"", L"");
+        data.animBase->nextAnimId = Pause;
     }
     data.animBase->SetWeight(currentTreeName, 0.0f, data.blend, 0);
     DeactivateWhenFaded();
@@ -666,11 +667,11 @@ void MovementAnimController::EnterStop()
         }
         PlayTransition(clip, 1.0f);
         data.animBase->rootMotion.translationScale = translationScale;
-        data.nextStopClip = 0;
+        data.nextStopClip = NoAnimation;
         return;
     }
     EndTransition();
-    data.nextStopClip = 0;
+    data.nextStopClip = NoAnimation;
 }
 
 // From src/Animation/0x00A6AE30_MovementAnimController_EnterStart.cpp
@@ -679,37 +680,37 @@ void MovementAnimController::EnterStart()
 {
     float yawScale = 1.0f;
     float translationScale = 1.0f;
-    unsigned int clip;
+    MovementAnimId clip;
     if (s_startStopEnabled && !data.strafing)
     {
         if (IsBackward())
         {
-            clip = 0x56;
+            clip = PauseWalkBackward;
         }
         else
         {
             if (!TestFlag(data.moveFlags, 0))
                 goto end;
             float angle = Vector3::AngleBetween(&data.input.movementDirection, &data.input.facing);
-            bool positiveTurn = TestFlag(data.moveFlags, 2);
+            const bool turnLeft = TestFlag(data.moveFlags, 2);
             bool running = IsRunSpeed(data.input.targetSpeed);
             if (angle < s_straightStartMaxDegrees)
-                clip = running ? 0x54 : 0x55;
+                clip = running ? PauseRunForward : PauseWalkForward;
             else if (angle < s_halfTurnStartMinDegrees)
             {
                 yawScale = angle / 90.0;
-                if (positiveTurn)
-                    clip = running ? 0x5c : 0x5e;
+                if (turnLeft)
+                    clip = running ? PauseTurnLeft90RunForward : PauseTurnLeft90WalkForward;
                 else
-                    clip = running ? 0x5b : 0x5d;
+                    clip = running ? PauseTurnRight90RunForward : PauseTurnRight90WalkForward;
             }
             else
             {
                 yawScale = angle / 180.0;
-                if (positiveTurn)
-                    clip = running ? 0x58 : 0x5a;
+                if (turnLeft)
+                    clip = running ? PauseTurnLeft180RunForward : PauseTurnLeft180WalkForward;
                 else
-                    clip = running ? 0x57 : 0x59;
+                    clip = running ? PauseTurnRight180RunForward : PauseTurnRight180WalkForward;
             }
         }
         AnimClip *node = data.animBase->GetNodeById(clip);
@@ -737,11 +738,11 @@ void MovementAnimController::EnterTurnInPlace()
     float angle = Vector3::AngleBetween(&data.input.desiredFacing, &data.input.facing);
     if (angle > kMoveAnimTurnMinDegrees)
     {
-        unsigned int id;
+        MovementAnimId id;
         unsigned int flags = data.moveFlags;
         if (TestFlag(flags, 2))
         {
-            id = 0x3d;
+            id = TurnLeft90;
         }
         else
         {
@@ -749,7 +750,7 @@ void MovementAnimController::EnterTurnInPlace()
             {
                 goto fail;
             }
-            id = 0x3b;
+            id = TurnRight90;
         }
         AnimClip *clip = data.animBase->GetNodeById(id);
         if (clip)
@@ -779,15 +780,14 @@ fail:
 
 // The animation ids OnAnimEvent tests (0x00B59A84, 0x00B59A98).
 static const MovementAnimController::MovementAnimId s_runAnimIdList[5] = {
-    static_cast<MovementAnimController::MovementAnimId>(70), static_cast<MovementAnimController::MovementAnimId>(71),
-    static_cast<MovementAnimController::MovementAnimId>(72), static_cast<MovementAnimController::MovementAnimId>(66),
-    static_cast<MovementAnimController::MovementAnimId>(65)};
+    MovementAnimController::RunForward, MovementAnimController::RunAscend, MovementAnimController::RunDescend,
+    MovementAnimController::RunLeanLeft, MovementAnimController::RunLeanRight};
 
 static const MovementAnimController::MovementAnimId s_walkAnimIdList[8] = {
-    static_cast<MovementAnimController::MovementAnimId>(56), static_cast<MovementAnimController::MovementAnimId>(79),
-    static_cast<MovementAnimController::MovementAnimId>(78), static_cast<MovementAnimController::MovementAnimId>(57),
-    static_cast<MovementAnimController::MovementAnimId>(52), static_cast<MovementAnimController::MovementAnimId>(55),
-    static_cast<MovementAnimController::MovementAnimId>(54), static_cast<MovementAnimController::MovementAnimId>(53)};
+    MovementAnimController::WalkForward,      MovementAnimController::WalkForwardLeft,
+    MovementAnimController::WalkForwardRight, MovementAnimController::WalkAscend,
+    MovementAnimController::WalkDescend,      MovementAnimController::WalkBackward,
+    MovementAnimController::WalkBackwardLeft, MovementAnimController::WalkBackwardRight};
 
 // From src/Animation/0x00A6B180_MovementAnimController_SetInput.cpp
 // FUNCTION: 0x00A6B180
@@ -906,10 +906,10 @@ void MovementAnimController::OnEnterIdleMode(int oldMode)
 {
     switch (oldMode)
     {
-    case 2:
-    case 4:
-    case 8:
-    case 0x10:
+    case MotionMode:
+    case StartMode:
+    case StopMode:
+    case TurnMode:
         data.blend = 4.0f;
         EnterIdle();
     }
@@ -921,13 +921,13 @@ void MovementAnimController::OnEnterIdleMode(int oldMode)
 void MovementAnimController::OnEnterStartMode(int oldMode)
 {
     data.leafStartOffset = 0.0f;
-    data.nextStopClip = 0;
+    data.nextStopClip = NoAnimation;
     switch (oldMode)
     {
-    case 1:
-    case 4:
-    case 8:
-    case 0x10:
+    case IdleMode:
+    case StartMode:
+    case StopMode:
+    case TurnMode:
         data.blend = 4.0f;
         EnterStart();
         break;
@@ -940,8 +940,8 @@ void MovementAnimController::OnEnterStopMode(int oldMode)
 {
     switch (oldMode)
     {
-    case 2:
-    case 4:
+    case MotionMode:
+    case StartMode:
         data.blend = 4.0f;
         EnterStop();
         break;
@@ -954,8 +954,8 @@ void MovementAnimController::OnEnterTurnMode(int oldMode)
 {
     switch (oldMode)
     {
-    case 1:
-    case 0x10:
+    case IdleMode:
+    case TurnMode:
         data.blend = 4.0f;
         EnterTurnInPlace();
         break;
@@ -1080,23 +1080,23 @@ void MovementAnimController::UpdateStrafeWeights(int dt)
 // FUNCTION: 0x00A6BC40
 void MovementAnimController::SetMode(int mode, unsigned int offset)
 {
-    int oldMode = this->data.mode;
-    this->data.mode = mode;
+    const int oldMode = data.mode;
+    data.mode = mode;
     switch (mode)
     {
-    case 1:
+    case IdleMode:
         OnEnterIdleMode(oldMode);
         return;
-    case 2:
+    case MotionMode:
         OnEnterMotionMode(oldMode, offset);
         return;
-    case 4:
+    case StartMode:
         OnEnterStartMode(oldMode);
         return;
-    case 8:
+    case StopMode:
         OnEnterStopMode(oldMode);
         return;
-    case 0x10:
+    case TurnMode:
         OnEnterTurnMode(oldMode);
         return;
     }
@@ -1106,40 +1106,40 @@ void MovementAnimController::SetMode(int mode, unsigned int offset)
 // FUNCTION: 0x00A6BCC0
 void MovementAnimController::UpdateNoMotion()
 {
-    if (data.mode == 2)
+    if (data.mode == MotionMode)
     {
         if (data.input.state == 3)
         {
-            SetMode(8, 0);
+            SetMode(StopMode, 0);
         }
         else
         {
-            SetMode(1, 0);
+            SetMode(IdleMode, 0);
         }
         return;
     }
     else
     {
-        if (data.mode == 4)
+        if (data.mode == StartMode)
         {
             if (data.locked)
             {
                 return;
             }
-            SetMode(8, 0);
+            SetMode(StopMode, 0);
             return;
         }
-        if (data.mode == 1)
+        if (data.mode == IdleMode)
         {
             if (!data.combat && (data.moveFlags & 0xc) != 0 && data.input.state == 4)
             {
-                SetMode(0x10, 0);
+                SetMode(TurnMode, 0);
                 return;
             }
             DeactivateWhenFaded();
             return;
         }
-        if (data.mode == 8)
+        if (data.mode == StopMode)
         {
             float w = data.animBase->GetWeight(&s_paramMotion, 0);
             if (w < Math::EPSILON)
@@ -1150,10 +1150,10 @@ void MovementAnimController::UpdateNoMotion()
             {
                 return;
             }
-            SetMode(1, 0);
+            SetMode(IdleMode, 0);
             return;
         }
-        if (data.mode != 0x10)
+        if (data.mode != TurnMode)
         {
             return;
         }
@@ -1162,7 +1162,7 @@ void MovementAnimController::UpdateNoMotion()
             return;
         }
     }
-    SetMode(1, 0);
+    SetMode(IdleMode, 0);
 }
 
 // From src/Animation/0x00A6BD80_MovementAnimController_UpdateMotion.cpp
@@ -1173,22 +1173,22 @@ void MovementAnimController::UpdateMotion(int dt)
     const bool wasBackward = TestFlag(data.previousMoveFlags, 1);
     if (wasBackward != IsBackward())
     {
-        data.nextStopClip = 0;
+        data.nextStopClip = NoAnimation;
     }
     int mode = data.mode;
-    if (mode == 1 || mode == 0x10 || mode == 8)
+    if (mode == IdleMode || mode == TurnMode || mode == StopMode)
     {
-        SetMode(4, 0);
+        SetMode(StartMode, 0);
         return;
     }
-    if (mode == 4)
+    if (mode == StartMode)
     {
         int transitionTimeMs = data.animBase->GetAnimationTimeById(data.transitionClip);
         if (transitionTimeMs < 250)
         {
             if (!IsRunSpeed(data.previousInput.targetSpeed) && IsRunSpeed(data.input.targetSpeed))
             {
-                SetMode(4, 0);
+                SetMode(StartMode, 0);
             }
         }
     }
@@ -1198,9 +1198,9 @@ void MovementAnimController::UpdateMotion(int dt)
 // FUNCTION: 0x00A6BE10
 void MovementAnimController::HardStop()
 {
-    if (data.mode != 1)
+    if (data.mode != IdleMode)
     {
-        SetMode(1, 0);
+        SetMode(IdleMode, 0);
     }
     ZeroTreeWeights();
     StopLeafClips();
@@ -1224,7 +1224,7 @@ void MovementAnimController::SetCombat(bool combat)
         return;
     }
     bool reactivate = false;
-    if (data.mode != 1)
+    if (data.mode != IdleMode)
     {
         ZeroTreeWeights();
         reactivate = true;
@@ -1246,12 +1246,12 @@ void MovementAnimController::SetCombat(bool combat)
     {
         switch (data.mode)
         {
-        case 4:
-            SetMode(2, 0);
+        case StartMode:
+            SetMode(MotionMode, 0);
             break;
-        case 8:
-        case 0x10:
-            SetMode(1, 0);
+        case StopMode:
+        case TurnMode:
+            SetMode(IdleMode, 0);
             break;
         }
     }
@@ -1281,7 +1281,7 @@ void MovementAnimController::Update(int dt)
     else
     {
         UpdateMotion(dt);
-        if (data.mode == 2)
+        if (data.mode == MotionMode)
         {
             if (data.strafing)
             {
@@ -1303,12 +1303,12 @@ void MovementAnimController::EndTransition()
 {
     switch (data.mode)
     {
-    case 4:
-        SetMode(2, 0);
+    case StartMode:
+        SetMode(MotionMode, 0);
         break;
-    case 8:
-    case 0x10:
-        SetMode(1, 0);
+    case StopMode:
+    case TurnMode:
+        SetMode(IdleMode, 0);
         break;
     }
 }
@@ -1317,11 +1317,21 @@ void MovementAnimController::EndTransition()
 // FUNCTION: 0x00A6BFA0
 bool MovementAnimController::OnAnimEvent(AnimEvent *event)
 {
+    // Animation event IDs from events.gda.
+    enum MovementEvent
+    {
+        BlendStart = 11,
+        Done = 13,
+        MovementLock = 23,
+        MovementUnlock = 24,
+        SetTransition = 25,
+        SetOffset = 26
+    };
     bool handled = true;
     switch (event->type)
     {
-    case 11:
-    case 13: {
+    case BlendStart:
+    case Done: {
         bool found = false;
         ECBase::ECString *name = GdaTables::GetAnimName(data.transitionClip, &found);
         if (!found)
@@ -1334,7 +1344,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
         }
         break;
     }
-    case 23: {
+    case MovementLock: {
         bool found = false;
         ECBase::ECString *name = GdaTables::GetAnimName(data.transitionClip, &found);
         if (!found)
@@ -1344,7 +1354,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
             data.locked = true;
         break;
     }
-    case 24: {
+    case MovementUnlock: {
         bool found = false;
         ECBase::ECString *name = GdaTables::GetAnimName(data.transitionClip, &found);
         if (!found)
@@ -1354,13 +1364,13 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
             data.locked = false;
         break;
     }
-    case 25: {
+    case SetTransition: {
         double weight;
         const wchar_t *eventName = event->name;
-        MovementAnimId id = static_cast<MovementAnimId>(GdaTables::GetAnimId(eventName));
+        const MovementAnimId id = static_cast<MovementAnimId>(GdaTables::GetAnimId(eventName));
         if (s_runAnimIds.VectorContains(id))
         {
-            if (data.mode != 2)
+            if (data.mode != MotionMode)
                 break;
             weight = data.animBase->GetWeight(&s_paramRun, 0);
             const double walkWeight = data.animBase->GetWeight(&s_paramWalk, 0);
@@ -1370,7 +1380,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
         }
         else if (s_walkAnimIds.VectorContains(id))
         {
-            if (data.mode != 2)
+            if (data.mode != MotionMode)
                 break;
             weight = data.animBase->GetWeight(&s_paramWalk, 0);
             if (weight < data.animBase->GetWeight(&s_paramRun, 0))
@@ -1380,9 +1390,10 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
                 goto nextClip;
             break;
         }
-        else if (id == 55)
+        // The original tests WalkBackward separately even though it is also in the walk list.
+        else if (id == WalkBackward)
         {
-            if (data.mode != 2)
+            if (data.mode != MotionMode)
                 break;
             weight = data.animBase->GetWeight(&s_paramWalk, 0);
             if (weight < data.animBase->GetWeight(&s_paramRun, 0))
@@ -1397,7 +1408,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
         data.nextStopClip = GdaTables::GetAnimId(nextName);
         break;
     }
-    case 26: {
+    case SetOffset: {
         const wchar_t *frameText = event->value;
         ECBase::ECString value(frameText);
         const double framesPerSecond = 30.0;
