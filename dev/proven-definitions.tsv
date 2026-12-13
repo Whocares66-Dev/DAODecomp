@@ -19595,8 +19595,8 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0090FC30		free	__fastcall	?FUN_0090FC30@@YIXPAPAURefData@@@Z	void __fastcall FUN_0090FC30(RefData** self)	src/ThirdParty_Scaleform/0x0090FC30_FUN_0090FC30.cpp
 0x0090FC70		member	__thiscall	?FUN_0090FC70@Obj@@QAEPAXPAX@Z	void* Obj::FUN_0090FC70(void* param_1)	src/ThirdParty_Scaleform/0x0090FC70_FUN_0090FC70.cpp
 0x0090FCC0		member	__thiscall	?FUN_0090FCC0@Obj@@QAEPAXPAX@Z	void* Obj::FUN_0090FCC0(void* param_1)	src/ThirdParty_Scaleform/0x0090FCC0_FUN_0090FCC0.cpp
-0x0090FE40		free	__cdecl	?FUN_0090FE40@@YAXPBDIPAUOutput@@@Z	void FUN_0090FE40(const char* text, unsigned unused, Output* out)	src/ThirdParty_Scaleform/0x0090FE40_FUN_0090FE40.cpp
-0x0090FED0		free	__cdecl	?FUN_0090FED0@@YAXPBDIPAUOutput@@@Z	void FUN_0090FED0(const char* text, unsigned unused, Output* out)	src/ThirdParty_Scaleform/0x0090FED0_FUN_0090FED0.cpp
+0x0090FE40		static	__cdecl	?EscapeSpecialHTML@GFxString@@SAXPBDIPAV1@@Z	void GFxString::EscapeSpecialHTML(const char *text, UPInt /*byteCount*/, GFxString *escaped)	src/ThirdParty_Scaleform/GFxString.cpp
+0x0090FED0		static	__cdecl	?UnescapeSpecialHTML@GFxString@@SAXPBDIPAV1@@Z	void GFxString::UnescapeSpecialHTML(const char *text, UPInt /*byteCount*/, GFxString *unescaped)	src/ThirdParty_Scaleform/GFxString.cpp
 0x0090FFD0		member	__thiscall	?FUN_0090FFD0@Unknown_0090F280@@QAEXHH@Z	void Unknown_0090F280::FUN_0090FFD0(int a, int b)	src/ThirdParty_Scaleform/0x0090FFD0_FUN_0090FFD0.cpp
 0x00910080		virtual	__thiscall	?vfunction2@GFxResource@@UAEXPAX@Z	void GFxResource::vfunction2(void* out)	src/ThirdParty_Scaleform/GFxResource.cpp
 0x009100C0		virtual	__thiscall	?vf08@GASExecuteTag@@UAEXPAXH@Z	void GASExecuteTag::vf08(void* p, int unused)	src/ThirdParty_Scaleform/GASExecuteTag.cpp

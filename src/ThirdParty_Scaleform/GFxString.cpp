@@ -6,9 +6,10 @@
 #include <wctype.h>
 #include "GFxString.h"
 #include "GStd.h"
-#define SINGLE_BYTE_FLAG (UPInt(1) << GFxString::Flag_LengthIsSizeShift)
 
-GFxString::DataDesc GFxString::NullData = {UPInt(1) << 31, 0, 1, {0}};
+static const UPInt SingleByteFlag = UPInt(1) << GFxString::Flag_LengthIsSizeShift;
+
+GFxString::DataDesc GFxString::NullData = {SingleByteFlag, 0, 1, {0}};
 
 // FUNCTION: 0x0090EE90
 static UPInt RoundUp(UPInt count)
@@ -21,13 +22,13 @@ static UPInt RoundUp(UPInt count)
 // FUNCTION: 0x0090EEA0
 UPInt GFxString::GetLength() const
 {
-    UPInt bytes = GetSize();
-    if (pData->Size & SINGLE_BYTE_FLAG)
+    const UPInt bytes = GetSize();
+    if (pData->Size & SingleByteFlag)
         return bytes;
 
-    UPInt chars = (UPInt)GUTF8Util::GetLength(pData->Data, (SPInt)GetSize());
+    const UPInt chars = GUTF8Util::GetLength(pData->Data, GetSize());
     if (chars == GetSize())
-        pData->Size |= SINGLE_BYTE_FLAG;
+        pData->Size |= SingleByteFlag;
     return chars;
 }
 
@@ -35,16 +36,16 @@ UPInt GFxString::GetLength() const
 // FUNCTION: 0x0090EEE0
 UInt32 GFxString::GetCharAt(UPInt charIndex) const
 {
-    SPInt left = (SPInt)charIndex;
-    const char *cursor = pData->Data;
+    SPInt remaining = charIndex;
+    const char *cursor = ToCStr();
     UInt32 ch;
     do
     {
         ch = GUTF8Util::DecodeNextChar(&cursor);
-        left--;
+        --remaining;
         if (ch == 0)
             return ch;
-    } while (left >= 0);
+    } while (remaining >= 0);
     return ch;
 }
 
@@ -52,16 +53,16 @@ UInt32 GFxString::GetCharAt(UPInt charIndex) const
 // FUNCTION: 0x0090EF10
 UInt32 GFxString::GetFirstCharAt(UPInt charIndex, const char **next) const
 {
-    SPInt left = (SPInt)charIndex;
-    const char *cursor = pData->Data;
+    SPInt remaining = charIndex;
+    const char *cursor = ToCStr();
     UInt32 ch;
     do
     {
         ch = GUTF8Util::DecodeNextChar(&cursor);
-        left--;
+        --remaining;
         if (ch == 0)
             return ch;
-    } while (left >= 0);
+    } while (remaining >= 0);
     *next = cursor;
     return ch;
 }
@@ -77,7 +78,7 @@ void GFxString::DataDesc::SetSize(UPInt byteCount, bool singleByteChars)
 {
     Size = byteCount;
     if (singleByteChars)
-        Size |= SINGLE_BYTE_FLAG;
+        Size |= SingleByteFlag;
 }
 
 // Makes room for byteCount bytes in a buffer this string owns alone,
@@ -91,7 +92,7 @@ void GFxString::ResizeInternal(UPInt byteCount, bool singleByteChars)
         return;
     }
     UPInt capacity = RoundUp(byteCount);
-    pData = (DataDesc *)GMemory::Realloc(pData, sizeof(DataDesc) + capacity);
+    pData = static_cast<DataDesc *>(GMemory::Realloc(pData, sizeof(DataDesc) + capacity));
     pData->BuffSize = capacity;
     pData->SetSize(byteCount, singleByteChars);
 }
@@ -100,7 +101,7 @@ void GFxString::ResizeInternal(UPInt byteCount, bool singleByteChars)
 // FUNCTION: 0x0090EFD0
 GFxString::DataDesc *GFxString::AllocNewNode(UPInt allocBytes, int refCount, UPInt byteCount, bool singleByteChars)
 {
-    DataDesc *node = (DataDesc *)GMemory::Alloc(sizeof(DataDesc) + allocBytes);
+    DataDesc *node = static_cast<DataDesc *>(GMemory::Alloc(sizeof(DataDesc) + allocBytes));
     node->RefCount = refCount;
     node->BuffSize = allocBytes;
     node->SetSize(byteCount, singleByteChars);
@@ -119,53 +120,51 @@ int GFxString::CompareNoCase(const char *a, const char *b, SPInt count)
 {
     if (count)
     {
-        SPInt ca, cb;
+        int ca, cb;
         SPInt fullCount = count;
         const char *bStart = b;
         do
         {
-            ca = (SPInt)tolower((int)*a++);
-            cb = (SPInt)tolower((int)*b++);
+            ca = tolower(*a++);
+            cb = tolower(*b++);
         } while (--count && ca && ca == cb && *b != 0);
 
         if (ca == cb && (count != 0 || *b != 0))
         {
-            ca = fullCount;
-            cb = (SPInt)strlen(bStart);
-            return int(ca - cb);
+            return fullCount - SPInt(strlen(bStart));
         }
-        return int(ca - cb);
+        return ca - cb;
     }
     else
-        return 0 - (int)strlen(b);
+        return -int(strlen(b));
 }
 
 // Bernstein's hash, over the bytes from last to first.
 // FUNCTION: 0x0090F0D0
 UPInt GFxString::BernsteinHashFunction(const void *data, UPInt size, UPInt seed)
 {
-    const UByte *bytes = (const UByte *)data;
-    UPInt h = seed;
+    const UByte *bytes = static_cast<const UByte *>(data);
+    UPInt hash = seed;
     while (size > 0)
     {
         size--;
-        h = ((h << 5) + h) ^ (unsigned)bytes[size];
+        hash = (hash * 33) ^ bytes[size];
     }
-    return h;
+    return hash;
 }
 
 // The same hash, ignoring case.
 // FUNCTION: 0x0090F100
 UPInt GFxString::BernsteinHashFunctionCIS(const void *data, UPInt size, UPInt seed)
 {
-    const UByte *bytes = (const UByte *)data;
-    UPInt h = seed;
+    const UByte *bytes = static_cast<const UByte *>(data);
+    UPInt hash = seed;
     while (size > 0)
     {
         size--;
-        h = ((h << 5) + h) ^ (unsigned)tolower(bytes[size]);
+        hash = (hash * 33) ^ tolower(bytes[size]);
     }
-    return h;
+    return hash;
 }
 
 // FUNCTION: 0x0090F140
@@ -182,7 +181,7 @@ bool GFxWStringBuffer::Resize(UPInt length)
 {
     if (length > Length && length >= Reserved.Size)
     {
-        wchar_t *grown = (wchar_t *)GMemory::Alloc(sizeof(wchar_t) * (length + 1));
+        wchar_t *grown = static_cast<wchar_t *>(GMemory::Alloc(sizeof(wchar_t) * (length + 1)));
         if (grown)
         {
             if (pText)
@@ -243,13 +242,12 @@ GFxString::GFxString(const char *text)
         return;
     }
     UPInt bytes = strlen(text);
-    UPInt capacity = bytes;
-    pData = (DataDesc *)GMemory::Alloc(sizeof(DataDesc) + capacity);
+    pData = static_cast<DataDesc *>(GMemory::Alloc(sizeof(DataDesc) + bytes));
     memcpy(pData->Data, text, bytes);
     pData->Data[bytes] = 0;
     pData->RefCount = 1;
     pData->Size = bytes;
-    pData->BuffSize = capacity;
+    pData->BuffSize = bytes;
 }
 
 // FUNCTION: 0x0090F320
@@ -261,13 +259,12 @@ GFxString::GFxString(const char *text, UPInt byteCount)
         pData->AddRef();
         return;
     }
-    UPInt capacity = byteCount;
-    pData = (DataDesc *)GMemory::Alloc(sizeof(DataDesc) + capacity);
+    pData = static_cast<DataDesc *>(GMemory::Alloc(sizeof(DataDesc) + byteCount));
     memcpy(pData->Data, text, byteCount);
     pData->Data[byteCount] = 0;
     pData->RefCount = 1;
     pData->Size = byteCount;
-    pData->BuffSize = capacity;
+    pData->BuffSize = byteCount;
 }
 
 // Sets the byte size: a sole owner truncates or grows in place; a shared buffer
@@ -275,28 +272,27 @@ GFxString::GFxString(const char *text, UPInt byteCount)
 // FUNCTION: 0x0090F390
 void GFxString::Resize(UPInt byteCount)
 {
-    bool singleByteChars = false;
     if (pData->RefCount == 1)
     {
         if (byteCount < GetSize())
         {
             pData->Data[byteCount] = 0;
-            pData->SetSize(byteCount, singleByteChars);
+            pData->SetSize(byteCount, false);
         }
         else if (byteCount > pData->BuffSize)
         {
             UPInt capacity = RoundUp(byteCount);
-            pData = (DataDesc *)GMemory::Realloc(pData, sizeof(DataDesc) + capacity);
+            pData = static_cast<DataDesc *>(GMemory::Realloc(pData, sizeof(DataDesc) + capacity));
             pData->BuffSize = capacity;
-            pData->SetSize(byteCount, singleByteChars);
+            pData->SetSize(byteCount, false);
         }
     }
     else
     {
-        DataDesc *copy = AllocNewNode(RoundUp(byteCount), 1, byteCount, false);
-        this->copy(copy->Data, pData->Data, byteCount);
+        DataDesc *fresh = AllocNewNode(RoundUp(byteCount), 1, byteCount);
+        copy(fresh->Data, ToCStr(), byteCount);
         pData->Release();
-        pData = copy;
+        pData = fresh;
     }
 }
 
@@ -305,27 +301,27 @@ void GFxString::Resize(UPInt byteCount)
 void GFxString::AppendChar(UInt32 codePoint)
 {
     char encoded[8];
-    UPInt start = 0;
+    const UPInt start = 0;
     UPInt oldSize = GetSize();
 
     SPInt end = 0;
     GUTF8Util::EncodeChar(encoded, &end, codePoint);
-    UPInt added = (UPInt)end - start;
+    UPInt added = end - start;
     encoded[added] = 0;
     UPInt newSize = oldSize + added;
 
     if (pData->RefCount == 1)
     {
         ResizeInternal(newSize, false);
-        this->copy(pData->Data + oldSize, encoded, added);
+        copy(pData->Data + oldSize, encoded, added);
     }
     else
     {
-        DataDesc *copy = AllocNewNode(RoundUp(newSize), 1, newSize, false);
-        this->copy(copy->Data, pData->Data, GetSize());
-        this->copy(copy->Data + GetSize(), encoded, added);
+        DataDesc *fresh = AllocNewNode(RoundUp(newSize), 1, newSize);
+        copy(fresh->Data, ToCStr(), GetSize());
+        copy(fresh->Data + GetSize(), encoded, added);
         pData->Release();
-        pData = copy;
+        pData = fresh;
     }
 }
 
@@ -348,11 +344,11 @@ void GFxString::AppendString(const wchar_t *wide, SPInt charCount)
     }
     else
     {
-        DataDesc *copy = AllocNewNode(RoundUp(newSize), 1, newSize, false);
-        this->copy(copy->Data, pData->Data, oldSize);
-        GUTF8Util::EncodeString(copy->Data + oldSize, wide, charCount);
+        DataDesc *fresh = AllocNewNode(RoundUp(newSize), 1, newSize);
+        copy(fresh->Data, ToCStr(), oldSize);
+        GUTF8Util::EncodeString(fresh->Data + oldSize, wide, charCount);
         pData->Release();
-        pData = copy;
+        pData = fresh;
     }
 }
 
@@ -363,23 +359,23 @@ void GFxString::AppendString(const char *text, SPInt byteCount)
     if (!text || !byteCount)
         return;
     if (byteCount == -1)
-        byteCount = (SPInt)strlen(text);
+        byteCount = strlen(text);
 
     UPInt oldSize = GetSize();
-    UPInt newSize = (UPInt)byteCount + oldSize;
+    UPInt newSize = byteCount + oldSize;
 
     if (pData->RefCount == 1)
     {
         ResizeInternal(newSize, false);
-        this->copy(pData->Data + oldSize, text, byteCount);
+        copy(pData->Data + oldSize, text, byteCount);
     }
     else
     {
-        DataDesc *copy = AllocNewNode(RoundUp(newSize), 1, newSize, false);
-        this->copy(copy->Data, pData->Data, oldSize);
-        this->copy(copy->Data + oldSize, text, byteCount);
+        DataDesc *fresh = AllocNewNode(RoundUp(newSize), 1, newSize);
+        copy(fresh->Data, ToCStr(), oldSize);
+        copy(fresh->Data + oldSize, text, byteCount);
         pData->Release();
-        pData = copy;
+        pData = fresh;
     }
 }
 
@@ -397,8 +393,8 @@ void GFxString::operator=(const char *text)
     }
     else
     {
-        DataDesc *fresh = AllocNewNode(RoundUp(byteCount), 1, byteCount, false);
-        this->copy(fresh->Data, text, byteCount);
+        DataDesc *fresh = AllocNewNode(RoundUp(byteCount), 1, byteCount);
+        copy(fresh->Data, text, byteCount);
         pData->Release();
         pData = fresh;
     }
@@ -410,7 +406,7 @@ void GFxString::operator=(const char *text)
 void GFxString::operator=(const wchar_t *wide)
 {
     wide = wide ? wide : L"";
-    UPInt byteCount = (UPInt)GUTF8Util::GetEncodeStringSize(wide);
+    UPInt byteCount = GUTF8Util::GetEncodeStringSize(wide);
 
     if (pData->RefCount == 1)
     {
@@ -419,7 +415,7 @@ void GFxString::operator=(const wchar_t *wide)
     }
     else
     {
-        DataDesc *fresh = AllocNewNode(RoundUp(byteCount), 1, byteCount, false);
+        DataDesc *fresh = AllocNewNode(RoundUp(byteCount), 1, byteCount);
         GUTF8Util::EncodeString(fresh->Data, wide);
         pData->Release();
         pData = fresh;
@@ -443,20 +439,20 @@ void GFxString::operator+=(const GFxString &other)
     UPInt addedBytes = other.GetSize();
     UPInt oldSize = GetSize();
     UPInt newSize = addedBytes + oldSize;
-    bool singleByteChars = (other.pData->Size & pData->Size & SINGLE_BYTE_FLAG) == SINGLE_BYTE_FLAG;
+    bool singleByteChars = (other.pData->Size & pData->Size & SingleByteFlag) == SingleByteFlag;
 
     if (pData->RefCount == 1)
     {
         ResizeInternal(newSize, singleByteChars);
-        this->copy(pData->Data + oldSize, other.pData->Data, addedBytes);
+        copy(pData->Data + oldSize, other.ToCStr(), addedBytes);
     }
     else
     {
-        DataDesc *copy = AllocNewNode(RoundUp(newSize), 1, newSize, singleByteChars);
-        this->copy(copy->Data, pData->Data, oldSize);
-        this->copy(copy->Data + oldSize, other.pData->Data, other.GetSize());
+        DataDesc *fresh = AllocNewNode(RoundUp(newSize), 1, newSize, singleByteChars);
+        copy(fresh->Data, ToCStr(), oldSize);
+        copy(fresh->Data + oldSize, other.ToCStr(), other.GetSize());
         pData->Release();
-        pData = copy;
+        pData = fresh;
     }
 }
 
@@ -472,15 +468,15 @@ void GFxString::operator+=(const char *text)
     if (pData->RefCount == 1)
     {
         ResizeInternal(newSize, false);
-        this->copy(pData->Data + oldSize, text, addedBytes);
+        copy(pData->Data + oldSize, text, addedBytes);
     }
     else
     {
-        DataDesc *copy = AllocNewNode(RoundUp(newSize), 1, newSize, false);
-        this->copy(copy->Data, pData->Data, oldSize);
-        this->copy(copy->Data + oldSize, text, addedBytes);
+        DataDesc *fresh = AllocNewNode(RoundUp(newSize), 1, newSize);
+        copy(fresh->Data, ToCStr(), oldSize);
+        copy(fresh->Data + oldSize, text, addedBytes);
         pData->Release();
-        pData = copy;
+        pData = fresh;
     }
 }
 
@@ -518,18 +514,18 @@ void GFxString::InternalRemove(UPInt charIndex, SPInt charCount)
         return;
     }
 
-    if (pData->Size & SINGLE_BYTE_FLAG)
+    if (pData->Size & SingleByteFlag)
     {
         memcpy(pData->Data + charIndex, pData->Data + charIndex + charCount, GetSize() - charIndex - charCount + 1);
         pData->Size -= charCount;
         return;
     }
 
-    SPInt from = GUTF8Util::GetByteIndex(charIndex, pData->Data);
-    SPInt to = GUTF8Util::GetByteIndex(charIndex + charCount, pData->Data);
+    const UPInt from = GetByteIndex(charIndex);
+    const UPInt to = GetByteIndex(charIndex + charCount);
     if (to == from)
         return;
-    SPInt removed = to - from;
+    const UPInt removed = to - from;
     memcpy(pData->Data + from, pData->Data + from + removed, GetSize() - to + 1);
     pData->Size -= removed;
 }
@@ -539,19 +535,18 @@ void GFxString::InternalRemove(UPInt charIndex, SPInt charCount)
 // FUNCTION: 0x0090FB90
 GFxString GFxString::Substring(UPInt startChar, UPInt endChar)
 {
-    UPInt length = GetLength();
-    if (endChar > length)
-        return GFxString((const char *)0);
+    if (endChar > GetLength())
+        return NULL; // The UTF-8 constructor maps null to NullData.
 
-    if (pData->Size & SINGLE_BYTE_FLAG)
+    if (pData->Size & SingleByteFlag)
     {
-        GFxString part(pData->Data + startChar, endChar - startChar);
+        GFxString part(ToCStr() + startChar, endChar - startChar);
         return part;
     }
 
-    SPInt from = GUTF8Util::GetByteIndex(startChar, pData->Data);
-    SPInt to = GUTF8Util::GetByteIndex(endChar, pData->Data);
-    GFxString part(pData->Data + from, (UPInt)(to - from));
+    const UPInt from = GetByteIndex(startChar);
+    const UPInt to = GetByteIndex(endChar);
+    GFxString part(ToCStr() + from, to - from);
     return part;
 }
 
@@ -566,29 +561,21 @@ void GFxString::Clear()
 // FUNCTION: 0x0090FC70
 GFxString GFxString::ToUpper() const
 {
-    const char *cursor = pData->Data;
+    const char *cursor = ToCStr();
     GFxString result;
-    for (;;)
-    {
-        UInt32 ch = GUTF8Util::DecodeNextChar(&cursor);
-        if (ch == 0)
-            return result;
+    while (UInt32 ch = GUTF8Util::DecodeNextChar(&cursor))
         result.AppendChar(towupper(wchar_t(ch)));
-    }
+    return result;
 }
 
 // FUNCTION: 0x0090FCC0
 GFxString GFxString::ToLower() const
 {
-    const char *cursor = pData->Data;
+    const char *cursor = ToCStr();
     GFxString result;
-    for (;;)
-    {
-        UInt32 ch = GUTF8Util::DecodeNextChar(&cursor);
-        if (ch == 0)
-            return result;
+    while (UInt32 ch = GUTF8Util::DecodeNextChar(&cursor))
         result.AppendChar(towlower(wchar_t(ch)));
-    }
+    return result;
 }
 
 // Inserts byteCount bytes of text (-1: up to its terminator) before character
@@ -596,15 +583,15 @@ GFxString GFxString::ToLower() const
 // FUNCTION: 0x0090FD10
 GFxString &GFxString::Insert(const char *text, UPInt charIndex, SPInt byteCount)
 {
-    UPInt addedBytes = (byteCount < 0) ? strlen(text) : (UPInt)byteCount;
+    UPInt addedBytes = (byteCount < 0) ? strlen(text) : byteCount;
     UPInt oldSize = GetSize();
     UPInt newSize = oldSize + addedBytes;
     UPInt at;
 
-    if (pData->Size & SINGLE_BYTE_FLAG)
+    if (pData->Size & SingleByteFlag)
         at = charIndex;
     else
-        at = (UPInt)GUTF8Util::GetByteIndex(charIndex, pData->Data);
+        at = GetByteIndex(charIndex);
 
     if (pData->RefCount == 1)
     {
@@ -615,13 +602,13 @@ GFxString &GFxString::Insert(const char *text, UPInt charIndex, SPInt byteCount)
     }
     else
     {
-        DataDesc *copy = AllocNewNode(RoundUp(newSize), 1, newSize, false);
-        this->copy(copy->Data, pData->Data, GetSize());
-        char *buffer = copy->Data;
+        DataDesc *fresh = AllocNewNode(RoundUp(newSize), 1, newSize);
+        copy(fresh->Data, ToCStr(), GetSize());
+        char *buffer = fresh->Data;
         memmove(buffer + at + addedBytes, buffer + at, oldSize - at + 1);
         memcpy(buffer + at, text, addedBytes);
         pData->Release();
-        pData = copy;
+        pData = fresh;
     }
     return *this;
 }
@@ -629,9 +616,8 @@ GFxString &GFxString::Insert(const char *text, UPInt charIndex, SPInt byteCount)
 // Appends text to escaped with the characters HTML gives a meaning (< > " ' &)
 // written as entities.
 // FUNCTION: 0x0090FE40
-void GFxString::EscapeSpecialHTML(const char *text, UPInt byteCount, GFxString *escaped)
+void GFxString::EscapeSpecialHTML(const char *text, UPInt /*byteCount*/, GFxString *escaped)
 {
-    (void)byteCount;
     UInt32 ch;
     while ((ch = GUTF8Util::DecodeNextChar(&text)) != 0)
     {
@@ -653,9 +639,8 @@ void GFxString::EscapeSpecialHTML(const char *text, UPInt byteCount, GFxString *
 // Appends text to unescaped, turning the first of those entities back into its
 // character (and stopping there).
 // FUNCTION: 0x0090FED0
-void GFxString::UnescapeSpecialHTML(const char *text, UPInt byteCount, GFxString *unescaped)
+void GFxString::UnescapeSpecialHTML(const char *text, UPInt /*byteCount*/, GFxString *unescaped)
 {
-    (void)byteCount;
     UInt32 ch;
     while ((ch = GUTF8Util::DecodeNextChar(&text)) != 0)
     {
@@ -664,35 +649,29 @@ void GFxString::UnescapeSpecialHTML(const char *text, UPInt byteCount, GFxString
             if (strncmp(text, "quot;", 5) == 0)
             {
                 unescaped->AppendChar('"');
-                text += 5;
-                break;
+                return;
             }
-            else if (strncmp(text, "apos;", 5) == 0)
+            if (strncmp(text, "apos;", 5) == 0)
             {
                 unescaped->AppendChar('\'');
-                text += 5;
-                break;
+                return;
             }
-            else if (strncmp(text, "amp;", 4) == 0)
+            if (strncmp(text, "amp;", 4) == 0)
             {
                 unescaped->AppendChar('&');
-                text += 4;
-                break;
+                return;
             }
-            else if (strncmp(text, "lt;", 3) == 0)
+            if (strncmp(text, "lt;", 3) == 0)
             {
                 unescaped->AppendChar('<');
-                text += 3;
-                break;
+                return;
             }
-            else if (strncmp(text, "gt;", 3) == 0)
+            if (strncmp(text, "gt;", 3) == 0)
             {
                 unescaped->AppendChar('>');
-                text += 3;
-                break;
+                return;
             }
-            else
-                unescaped->AppendChar(ch);
+            unescaped->AppendChar(ch);
         }
         else
             unescaped->AppendChar(ch);
@@ -703,7 +682,7 @@ void GFxString::UnescapeSpecialHTML(const char *text, UPInt byteCount, GFxString
 // FUNCTION: 0x0090FFD0
 void GFxString::Remove(UPInt charIndex, SPInt charCount)
 {
-    bool singleByteChars = (pData->Size & SINGLE_BYTE_FLAG) == SINGLE_BYTE_FLAG;
+    bool singleByteChars = (pData->Size & SingleByteFlag) == SingleByteFlag;
     if (pData->RefCount == 1)
     {
         InternalRemove(charIndex, charCount);
@@ -711,9 +690,9 @@ void GFxString::Remove(UPInt charIndex, SPInt charCount)
     }
     UPInt bytes = GetSize();
     UPInt capacity = pData->BuffSize;
-    DataDesc *copy = AllocNewNode(capacity, 1, bytes, singleByteChars);
-    this->copy(copy->Data, pData->Data, GetSize());
+    DataDesc *fresh = AllocNewNode(capacity, 1, bytes, singleByteChars);
+    copy(fresh->Data, ToCStr(), GetSize());
     pData->Release();
-    pData = copy;
+    pData = fresh;
     InternalRemove(charIndex, charCount);
 }
