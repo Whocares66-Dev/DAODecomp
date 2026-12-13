@@ -23,6 +23,13 @@ inline float DecibelToLinear(float v)
     return pow(10.0f, v / 20.0f);
 }
 
+static inline void ApplyGain(float &level, float gain)
+{
+    if (gain <= 0.001f)
+        gain = 0.0f;
+    level *= gain;
+}
+
 // FUNCTION: 0x007C1F10
 CCSoundObject::CCSoundObject(int objectId) : CCObject(DAT_00B59404, objectId)
 {
@@ -205,10 +212,7 @@ int CCSoundObject::CreateEventInstance()
         {
             if (volume <= 0.0f)
             {
-                float gain = DecibelToLinear(volume);
-                if (gain <= 0.001f)
-                    gain = 0.0f;
-                props.volume *= gain;
+                ApplyGain(props.volume, DecibelToLinear(volume));
             }
             props.pitch = pitch + props.pitch;
             props.fadeInMs = fadeInMs;
@@ -219,10 +223,7 @@ int CCSoundObject::CreateEventInstance()
             props.coneOutsideAngle = coneOutside;
             if (coneVolume <= 0.0f)
             {
-                float gain = DecibelToLinear(coneVolume);
-                if (gain <= 0.001f)
-                    gain = 0.0f;
-                props.coneOutsideVolume *= gain;
+                ApplyGain(props.coneOutsideVolume, DecibelToLinear(coneVolume));
             }
             eventInstance->SetEventProperties(&props);
         }
@@ -376,13 +377,13 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
     CCSoundObject::AIUpdate(seconds);
     if (SoundManager::Get()->gameMode == 9)
         return;
-    Math::Vector4f d;
+
     Math::Vector4f listener;
     SoundManager::Get()->GetListenerPosition(&listener);
-    CCTriggerAudioVolume *owner = ownerVolume;
-    _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&owner->position.x), _mm_load_ps(&listener.x)));
-    float distance = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
-    if (!(distance - eventInstance->maxDistance > owner->boundingRadius))
+
+    const Vector3f offset(_mm_sub_ps(_mm_load_ps(&ownerVolume->position.x), _mm_load_ps(&listener.x)));
+    const float distanceToOwner = sqrtf(offset.Dot(offset));
+    if (!(distanceToOwner - eventInstance->maxDistance > ownerVolume->boundingRadius))
     {
         CCArea *area = GetArea();
         if (area != 0)
@@ -392,25 +393,22 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
                 eventInstance->Set3DPosition(&listener);
                 return;
             }
-            d.v = _mm_sub_ps(listener.v, lastListenerPosition.simd);
-            distance = Vector3::Magnitude(d);
+            const Math::Vector4f movement(_mm_sub_ps(listener.v, lastListenerPosition.simd));
+            const float distance = Vector3::Magnitude(movement);
             if (positionUpdateTimer >= s_placedRearmSeconds || distance > 4.0f)
             {
                 int randomStep = rand() % 100;
                 positionUpdateTimer = randomStep * s_randomRearmStepSeconds - s_randomRearmOffsetSeconds;
                 if (distance > 0.25f)
                 {
-                    d.x = 0.0f;
-                    d.y = 0.0f;
-                    d.z = 0.0f;
-                    _mm_store_ps(&lastListenerPosition.x, listener.v);
-                    ownerVolume->GetNearestPointOnOutline(&listener, &d);
-                    d.z = listener.z;
-                    eventInstance->Set3DPosition(&d);
-                    Math::Vector4f n;
-                    Math::Vector4f diff;
-                    diff.v = _mm_sub_ps(listener.v, d.v);
-                    eventInstance->Set3DOrientation(Vector3::Normalized(&n, &diff));
+                    Math::Vector4f closestPoint(0.0f, 0.0f, 0.0f);
+                    lastListenerPosition = Vector3f(listener.v);
+                    ownerVolume->GetNearestPointOnOutline(&listener, &closestPoint);
+                    closestPoint.z = listener.z;
+                    eventInstance->Set3DPosition(&closestPoint);
+                    Math::Vector4f direction;
+                    Math::Vector4f diff(_mm_sub_ps(listener.v, closestPoint.v));
+                    eventInstance->Set3DOrientation(Vector3::Normalized(&direction, &diff));
                     positionUpdateTimer = s_placedRearmSeconds;
                 }
             }
