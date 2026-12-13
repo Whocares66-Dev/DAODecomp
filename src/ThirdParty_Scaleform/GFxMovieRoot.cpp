@@ -504,12 +504,9 @@ GFxLoadVarsTask::GFxLoadVarsTask(GFxLoadStates *pls, const GFxString &level0Path
 void GFxMovieRoot::InitExtensions()
 {
     GASStringContext sc(pGlobalContext, 8);
-    GFxExtensionState *pstate = pSharedState->GetExtensionStateAddRef();
-    if (pstate)
-    {
-        pstate->Init(pGlobalContext, &sc);
-        pstate->Release();
-    }
+    GPtr<GFxExtensionState> state(pSharedState->GetExtensionStateAddRef(), GPtr<GFxExtensionState>::Adopt);
+    if (state)
+        state->Init(pGlobalContext, &sc);
 }
 
 // FUNCTION: 0x0094E080
@@ -2566,6 +2563,14 @@ void GFxMovieRoot::AddLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry)
     }
 }
 
+static inline void QueueDataLoad(GFxMovieRoot &root, GFxLoadQueueEntry *entry)
+{
+    if (root.GetTaskManager())
+        root.AddLoadQueueEntryMT(entry);
+    else
+        root.AddLoadQueueEntry(entry);
+}
+
 // Resolves a target path and creates and attaches a variable load queue entry.
 // FUNCTION: 0x009542A0
 void GFxMovieRoot::AddVarLoadQueueEntry(const char *ptarget, const char *purl, GFxLoadQueueEntry::LoadMethod method)
@@ -2591,12 +2596,7 @@ void GFxMovieRoot::AddVarLoadQueueEntry(const char *ptarget, const char *purl, G
     if (level != -1)
         pentry = new GFxLoadQueueEntry(level, purl, method, true);
     if (pentry)
-    {
-        if (GetTaskManager())
-            AddLoadQueueEntryMT(pentry);
-        else
-            AddLoadQueueEntry(pentry);
-    }
+        QueueDataLoad(*this, pentry);
 }
 
 // FUNCTION: 0x00954610
@@ -2614,12 +2614,7 @@ void GFxMovieRoot::AddVarLoadQueueEntry(GFxASCharacter *ptarget, const char *pur
     else
         pentry = new GFxLoadQueueEntry(level, purl, method, true);
     if (pentry)
-    {
-        if (GetTaskManager())
-            AddLoadQueueEntryMT(pentry);
-        else
-            AddLoadQueueEntry(pentry);
-    }
+        QueueDataLoad(*this, pentry);
 }
 
 // FUNCTION: 0x00954760
@@ -2630,10 +2625,7 @@ void GFxMovieRoot::AddVarLoadQueueEntry(GASLoadVarsObject *ploadVars, const char
     if (!pentry)
         return;
     pentry->LoadVarsHolder.SetAsObject(ploadVars);
-    if (GetTaskManager())
-        AddLoadQueueEntryMT(pentry);
-    else
-        AddLoadQueueEntry(pentry);
+    QueueDataLoad(*this, pentry);
 }
 
 // FUNCTION: 0x00954820
@@ -2646,10 +2638,7 @@ void GFxMovieRoot::AddCssLoadQueueEntry(GASObject *pcssobj, GFxASCSSFileLoader *
     pentry->Type = GFxLoadQueueEntry::LoadType(GFxLoadQueueEntry::LTF_CSSFlag);
     pentry->CSSHolder.ASObj.SetAsObject(pcssobj);
     pentry->CSSHolder.Loader = pcssfileloader;
-    if (GetTaskManager())
-        AddLoadQueueEntryMT(pentry);
-    else
-        AddLoadQueueEntry(pentry);
+    QueueDataLoad(*this, pentry);
 }
 
 // FUNCTION: 0x00955100 std::garray_base<GFxMovieRoot::LevelInfo>::remove
@@ -2876,6 +2865,8 @@ void GFxMovieRoot::LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const
                     return;
             }
         }
+        // The original tests the character itself and updates counters at +0x30 and +0x38.
+        // Only LoadVariables receives the GASObjectInterface subobject at +0x6C.
         if (ptarget->GetObjectType() == GASObjectInterface::Object_LoadVars)
             reinterpret_cast<GASLoadVarsObject *>(ptarget.GetPtr())->SetLoadedBytes(fileLen);
         GASLoadVarsProto::LoadVariables(pLevel0Movie->GetASEnvironment(), ptarget, data);
