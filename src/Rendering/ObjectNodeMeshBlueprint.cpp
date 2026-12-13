@@ -461,11 +461,6 @@ static __forceinline VertexElement *FindPosition(VertexElement *element)
     return 0;
 }
 
-static inline bool EqualComponent(const float &input, const float &previous)
-{
-    return previous == input;
-}
-
 static inline const unsigned char &DuplicateFlag(unsigned int index, const unsigned char *data,
                                                  const FixedArray<unsigned char> &flags)
 {
@@ -488,7 +483,8 @@ static __forceinline int CopyPositions(FixedArray<unsigned char> &duplicates, in
         duplicates[vertexIndex] = 1;
         for (int axis = 0; axis < 3; ++axis)
         {
-            duplicates[vertexIndex] &= static_cast<unsigned char>(EqualComponent(input[axis], previous[axis]));
+            unsigned char &duplicate = duplicates[vertexIndex];
+            duplicate &= previous[axis] == input[axis];
             output[axis] = previous[axis] = input[axis];
         }
         const unsigned flagCount = duplicates.Size();
@@ -515,7 +511,8 @@ static __forceinline int CountPositions(FixedArray<unsigned char> &duplicates, i
         duplicates[vertexIndex] = 1;
         for (int axis = 0; axis < 3; ++axis)
         {
-            duplicates[vertexIndex] &= static_cast<unsigned char>(EqualComponent(input[axis], previous[axis]));
+            unsigned char &duplicate = duplicates[vertexIndex];
+            duplicate &= previous[axis] == input[axis];
             previous[axis] = input[axis];
         }
         if (duplicates[vertexIndex])
