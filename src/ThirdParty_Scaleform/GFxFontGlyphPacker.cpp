@@ -57,6 +57,16 @@ Float GSTDCALL GFxFontPackParams::GetTextureGlyphMaxHeight(const GFxFontResource
 
 // FUNCTION: 0x009798A0 std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>,std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf,std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf,std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>,std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> >::find_index_core<GFxFontGlyphPacker::GlyphGeometryKey>
 
+static inline void ShrinkTextureDimension(UInt extent, UInt &size)
+{
+    if (extent <= size / 2)
+    {
+        size = 1;
+        while (size < extent)
+            size <<= 1;
+    }
+}
+
 // FUNCTION: 0x00979930
 void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt numTextures)
 {
@@ -79,18 +89,8 @@ void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt n
 
         UInt texWidth = PackTextureConfig.TextureWidth;
         UInt texHeight = PackTextureConfig.TextureHeight;
-        if (UInt(width) <= texWidth / 2)
-        {
-            texWidth = 1;
-            while (texWidth < UInt(width))
-                texWidth <<= 1;
-        }
-        if (UInt(height) <= texHeight / 2)
-        {
-            texHeight = 1;
-            while (texHeight < UInt(height))
-                texHeight <<= 1;
-        }
+        ShrinkTextureDimension(UInt(width), texWidth);
+        ShrinkTextureDimension(UInt(height), texHeight);
 
         GPtr<GImageInfoBase> pimageInfo;
         GPtr<GFxImageResource> pimageRes;
@@ -335,5 +335,3 @@ void GFx_GenerateFontBitmaps(GFxFontPackParams *params, const GTL::garray<GFxFon
         packer.Generate(fonts);
     }
 }
-
-// Adds a display object to the enclosing sprite and returns its associated object.
