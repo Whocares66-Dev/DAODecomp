@@ -36,8 +36,7 @@ void XML_Document_Node::AppendText(const wchar_t *src, int len)
 // FUNCTION: 0x005B5200 std::_Destroy_range<std::pair<ECBase::ECString,ECBase::ECString>,std::allocator<std::pair<ECBase::ECString,ECBase::ECString> > >
 
 // From src/Resources/0x005B5270_XML_Document_Node_GetAttribute.cpp
-// FUNCTION: 0x005B5270
-ECBase::ECString &XML_Document_Node::GetAttribute(const ECBase::ECString &name, ECBase::ECString &defaultValue)
+template <class String> String &XML_Document_Node::GetAttribute(const ECBase::ECString &name, String &defaultValue)
 {
     for (std::vector<std::pair<ECBase::ECString, ECBase::ECString> >::iterator it = attributes.begin();
          it != attributes.end(); ++it)
@@ -47,6 +46,10 @@ ECBase::ECString &XML_Document_Node::GetAttribute(const ECBase::ECString &name, 
     }
     return defaultValue;
 }
+
+// FUNCTION: 0x005B5270 XML_Document_Node::GetAttribute
+template ECBase::ECString &XML_Document_Node::GetAttribute(const ECBase::ECString &, ECBase::ECString &);
+template const ECBase::ECString &XML_Document_Node::GetAttribute(const ECBase::ECString &, const ECBase::ECString &);
 
 // From src/Resources/0x005B52F0_XML_Document_Node_HasDescendant.cpp
 // FUNCTION: 0x005B52F0

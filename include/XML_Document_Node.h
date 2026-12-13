@@ -20,7 +20,7 @@ class XML_Document_Node : public XMLParser3000::XMLNodeBuilder
     ECBase::ECString GetName(); // 0x00596940: returns the name by value
     void *GetText(void *);
     ECBase::ECString GetText(); // 0x00596960: returns the text by value
-    ECBase::ECString &GetAttribute(const ECBase::ECString &, ECBase::ECString &);
+    template <class String> String &GetAttribute(const ECBase::ECString &name, String &defaultValue); // 0x005B5270
     bool HasDescendant(const ECBase::ECString *);
     void AddAttribute(const ECBase::ECString *, const ECBase::ECString *);
     ECBase::ECString XML_Document_Node_data;

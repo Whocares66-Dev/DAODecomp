@@ -93,9 +93,10 @@ static inline void SetVectorFieldById(Gff4::FlatRef *out, unsigned int id, const
     out->SetVector4Field(FindTemplateField(out, id), v);
 }
 
-static inline ECBase::ECString &GetAttr(XML_Document_Node *n, const ECBase::ECString &name, const ECBase::ECString &def)
+static inline const ECBase::ECString &GetAttr(XML_Document_Node *n, const ECBase::ECString &name,
+                                              const ECBase::ECString &def)
 {
-    return n->GetAttribute(name, const_cast<ECBase::ECString &>(def));
+    return n->GetAttribute(name, def);
 }
 
 // Points a prototype at the parsed vertex (xyz floats) and triangle (3 indices) lists for cooking.
@@ -383,71 +384,71 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLIndexData(XML_Document_Node 
 }
 
 // FUNCTION: 0x00597530
-int __stdcall GraphicsStructures::ParseNodeType(const ECBase::ECString &nodeName)
+GraphicsStructures::XMLNodeType __stdcall GraphicsStructures::ParseNodeType(const ECBase::ECString &nodeName)
 {
     if (nodeName.EqualsNoCase(L"ModelHierarchy"))
-        return 1;
+        return XMLNodeType_ModelHierarchy;
     if (nodeName.EqualsNoCase(L"NodeMesh") || nodeName.EqualsNoCase(L"MeshHierarchy"))
-        return 2;
+        return XMLNodeType_NodeMesh;
     if (nodeName.EqualsNoCase(L"Node") || nodeName.EqualsNoCase(L"BoneHierarchy"))
-        return 3;
+        return XMLNodeType_Node;
     if (nodeName.EqualsNoCase(L"NodePointLight") || nodeName.EqualsNoCase(L"NodeLightHierarchy"))
-        return 4;
+        return XMLNodeType_NodePointLight;
     if (nodeName.EqualsNoCase(L"NodeAmbientLight"))
-        return 5;
+        return XMLNodeType_NodeAmbientLight;
     if (nodeName.EqualsNoCase(L"NodeLightProbe"))
-        return 6;
+        return XMLNodeType_NodeLightProbe;
     if (nodeName.EqualsNoCase(L"NodeEmitter"))
-        return 7;
+        return XMLNodeType_NodeEmitter;
     if (nodeName.EqualsNoCase(L"AgeMap"))
-        return 8;
+        return XMLNodeType_AgeMap;
     if (nodeName.EqualsNoCase(L"AgeMapElement"))
-        return 9;
+        return XMLNodeType_AgeMapElement;
     if (nodeName.EqualsNoCase(L"SpawnVolume"))
-        return 10;
+        return XMLNodeType_SpawnVolume;
     if (nodeName.EqualsNoCase(L"Flipbook"))
-        return 11;
+        return XMLNodeType_Flipbook;
     if (nodeName.EqualsNoCase(L"SplatParticle"))
-        return 32;
+        return XMLNodeType_SplatParticle;
     if (nodeName.EqualsNoCase(L"EmitterAttachments"))
-        return 12;
+        return XMLNodeType_EmitterAttachments;
     if (nodeName.EqualsNoCase(L"EmitterAttachment"))
-        return 13;
+        return XMLNodeType_EmitterAttachment;
     if (nodeName.EqualsNoCase(L"NodeTerrain"))
-        return 14;
+        return XMLNodeType_NodeTerrain;
     if (nodeName.EqualsNoCase(L"NodeCloth"))
-        return 15;
+        return XMLNodeType_NodeCloth;
     if (nodeName.EqualsNoCase(L"MeshGroup"))
-        return 16;
+        return XMLNodeType_MeshGroup;
     if (nodeName.EqualsNoCase(L"ClothAttachments"))
-        return 17;
+        return XMLNodeType_ClothAttachments;
     if (nodeName.EqualsNoCase(L"Attachment"))
-        return 18;
+        return XMLNodeType_Attachment;
     if (nodeName.EqualsNoCase(L"VertexMasses"))
-        return 19;
+        return XMLNodeType_VertexMasses;
     if (nodeName.EqualsNoCase(L"VertexFlags"))
-        return 20;
+        return XMLNodeType_VertexFlags;
     if (nodeName.EqualsNoCase(L"Translation"))
-        return 21;
+        return XMLNodeType_Translation;
     if (nodeName.EqualsNoCase(L"Rotation"))
-        return 22;
+        return XMLNodeType_Rotation;
     if (nodeName.EqualsNoCase(L"Scale"))
-        return 31;
+        return XMLNodeType_Scale;
     if (nodeName.EqualsNoCase(L"Attribute"))
-        return 23;
+        return XMLNodeType_Attribute;
     if (nodeName.EqualsNoCase(L"Export"))
-        return 24;
+        return XMLNodeType_Export;
     if (nodeName.EqualsNoCase(L"BoundingBox"))
-        return 25;
+        return XMLNodeType_BoundingBox;
     if (nodeName.EqualsNoCase(L"Data"))
-        return 26;
+        return XMLNodeType_Data;
     if (nodeName.EqualsNoCase(L"NodeCrustHierarchy"))
-        return 27;
+        return XMLNodeType_NodeCrustHierarchy;
     if (nodeName.EqualsNoCase(L"NodeUsePoint"))
-        return 28;
+        return XMLNodeType_NodeUsePoint;
     if (nodeName.EqualsNoCase(L"NodeSnaptoPoint"))
-        return 29;
-    return nodeName.EqualsNoCase(L"NodeEmitterTarget") ? 30 : 0;
+        return XMLNodeType_NodeSnaptoPoint;
+    return nodeName.EqualsNoCase(L"NodeEmitterTarget") ? XMLNodeType_NodeEmitterTarget : XMLNodeType_None;
 }
 
 // FUNCTION: 0x00597A20
@@ -818,7 +819,7 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(
 
 // FUNCTION: 0x00599DB0 ECBase::ECDynArray<enum GraphicsStructures::XMLNodeType>::Back
 // FUNCTION: 0x00599E80
-int GraphicsStructures::XMLToGff4Converter::GetCurrentNodeType()
+GraphicsStructures::XMLNodeType GraphicsStructures::XMLToGff4Converter::GetCurrentNodeType()
 {
     return nodeStack.Back();
 }
@@ -1320,8 +1321,7 @@ template <> Gff4::FlatRef &WStringMap<Gff4::FlatRef>::operator[](const ECBase::E
 // FUNCTION: 0x0059D380
 void GraphicsStructures::XMLToGff4Converter::PushNodeType(const ECBase::ECString &name)
 {
-    XMLNodeType type = static_cast<XMLNodeType>(ParseNodeType(name));
-    nodeStack.push_back(type);
+    nodeStack.push_back(ParseNodeType(name));
 }
 
 // FUNCTION: 0x0059D3B0 WStringMap<Gff4::FlatRef>::WStringMap
@@ -1538,7 +1538,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLData(XML_Document_Node *node
     if (stream != 0)
     {
         PopNodeType();
-        if (GetCurrentNodeType() == 10)
+        if (GetCurrentNodeType() == XMLNodeType_SpawnVolume)
         {
             StoreSpawnVolumeData(stream, out);
             delete stream;
@@ -2594,7 +2594,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes(XML_Document_Node
         for (std::vector<XML_Document_Node *>::const_iterator it = children.begin(); it != children.end(); ++it)
         {
             ECBase::ECString name = (*it)->GetName();
-            if (name.EqualsNoCase(L"Data") && GetCurrentNodeType() == 16)
+            if (name.EqualsNoCase(L"Data") && GetCurrentNodeType() == XMLNodeType_MeshGroup)
             {
                 Gff4::FlatRef emptyChild;
                 emptyChild.file = 0;
