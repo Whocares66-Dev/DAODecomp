@@ -18,12 +18,11 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     class OscillationParameters
     {
       public:
-        float v[4];
+        float lowWindAmplitude;  // +0x00
+        float highWindAmplitude; // +0x04
+        float lowWindFrequency;  // +0x08
+        float highWindFrequency; // +0x0C
         OscillationParameters();
-        __forceinline float &operator[](int i)
-        {
-            return v[i];
-        }
     };
 
     // The constructor 0x00A55E30 (plain ret, eax = this) zeroes ten floats at
@@ -46,7 +45,7 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     virtual ~CSpeedTreeWind();
     virtual unsigned GetParam();
     virtual Graphics::IWindInstance *GetWindInstance(unsigned);
-    virtual void Advance(float, float *, bool, bool);
+    virtual void Advance(float time, float *cameraDirection, bool updateWindMatrices, bool updateLeafMatrices);
     void SetResponseAndLimit(float, float);
     void SetMaxBendAngle(float);
     void SetGustDurationMinMax(float, float);
@@ -57,7 +56,7 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     void GetGustStrengthMinMax(float *, float *);
     void GetGustDurationMinMax(float *, float *);
     float GetGustFrequency();
-    void SetStrengthAndDirection(float, const Math::Vector4f *, bool);
+    void SetStrengthAndDirection(float strength, const Math::Vector4f *direction, bool immediate);
     void GetStrengthAndDirection(float *, Math::Vector4f *);
     void SetNumWindMatricesAndLeafAngles(int, int);
     static GraphicsStructures::CSpeedTreeWind *Create(int);

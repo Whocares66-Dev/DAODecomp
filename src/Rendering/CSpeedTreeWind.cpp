@@ -66,10 +66,10 @@ using namespace GraphicsStructures;
 // FUNCTION: 0x00A55C80
 GraphicsStructures::CSpeedTreeWind::OscillationParameters::OscillationParameters()
 {
-    v[0] = 1e+01f;
-    v[1] = 4.0f;
-    v[2] = 0.01f;
-    v[3] = 0.3f;
+    lowWindAmplitude = 10.0f;
+    highWindAmplitude = 4.0f;
+    lowWindFrequency = 0.01f;
+    highWindFrequency = 0.3f;
 }
 
 // From
@@ -77,9 +77,9 @@ GraphicsStructures::CSpeedTreeWind::OscillationParameters::OscillationParameters
 // FUNCTION: 0x00A55CC0
 void GraphicsStructures::CSpeedTreeWind::WindInstance::GetSmoothedOscillationValues(float *out3)
 {
-    out3[0] = v54.value;
-    out3[1] = v64.value;
-    out3[2] = v74.value;
+    out3[0] = directionX.value;
+    out3[1] = directionY.value;
+    out3[2] = directionZ.value;
 }
 
 // From
@@ -132,45 +132,49 @@ void GraphicsStructures::CSpeedTreeWind::SetFloat_0x20(float f)
 // From
 // src/Rendering/0x00A55D70_GraphicsStructures_CSpeedTreeWind_SetBranchOscillationX.cpp
 // FUNCTION: 0x00A55D70
-void GraphicsStructures::CSpeedTreeWind::SetBranchOscillationX(float a, float b, float c, float d)
+void GraphicsStructures::CSpeedTreeWind::SetBranchOscillationX(float lowWindAmplitude, float highWindAmplitude,
+                                                               float lowWindFrequency, float highWindFrequency)
 {
-    branchOscillationX[0] = a;
-    branchOscillationX[1] = b;
-    branchOscillationX[2] = c;
-    branchOscillationX[3] = d;
+    branchOscillationX.lowWindAmplitude = lowWindAmplitude;
+    branchOscillationX.highWindAmplitude = highWindAmplitude;
+    branchOscillationX.lowWindFrequency = lowWindFrequency;
+    branchOscillationX.highWindFrequency = highWindFrequency;
 }
 
 // From
 // src/Rendering/0x00A55D90_GraphicsStructures_CSpeedTreeWind_SetBranchOscillationY.cpp
 // FUNCTION: 0x00A55D90
-void GraphicsStructures::CSpeedTreeWind::SetBranchOscillationY(float a, float b, float c, float d)
+void GraphicsStructures::CSpeedTreeWind::SetBranchOscillationY(float lowWindAmplitude, float highWindAmplitude,
+                                                               float lowWindFrequency, float highWindFrequency)
 {
-    branchOscillationY[0] = a;
-    branchOscillationY[1] = b;
-    branchOscillationY[2] = c;
-    branchOscillationY[3] = d;
+    branchOscillationY.lowWindAmplitude = lowWindAmplitude;
+    branchOscillationY.highWindAmplitude = highWindAmplitude;
+    branchOscillationY.lowWindFrequency = lowWindFrequency;
+    branchOscillationY.highWindFrequency = highWindFrequency;
 }
 
 // From
 // src/Rendering/0x00A55DB0_GraphicsStructures_CSpeedTreeWind_SetLeafRocking.cpp
 // FUNCTION: 0x00A55DB0
-void GraphicsStructures::CSpeedTreeWind::SetLeafRocking(float a, float b, float c, float d)
+void GraphicsStructures::CSpeedTreeWind::SetLeafRocking(float lowWindAmplitude, float highWindAmplitude,
+                                                        float lowWindFrequency, float highWindFrequency)
 {
-    leafRocking[0] = a;
-    leafRocking[1] = b;
-    leafRocking[2] = c;
-    leafRocking[3] = d;
+    leafRocking.lowWindAmplitude = lowWindAmplitude;
+    leafRocking.highWindAmplitude = highWindAmplitude;
+    leafRocking.lowWindFrequency = lowWindFrequency;
+    leafRocking.highWindFrequency = highWindFrequency;
 }
 
 // From
 // src/Rendering/0x00A55DD0_GraphicsStructures_CSpeedTreeWind_SetLeafRustling.cpp
 // FUNCTION: 0x00A55DD0
-void GraphicsStructures::CSpeedTreeWind::SetLeafRustling(float a, float b, float c, float d)
+void GraphicsStructures::CSpeedTreeWind::SetLeafRustling(float lowWindAmplitude, float highWindAmplitude,
+                                                         float lowWindFrequency, float highWindFrequency)
 {
-    leafRustling[0] = a;
-    leafRustling[1] = b;
-    leafRustling[2] = c;
-    leafRustling[3] = d;
+    leafRustling.lowWindAmplitude = lowWindAmplitude;
+    leafRustling.highWindAmplitude = highWindAmplitude;
+    leafRustling.lowWindFrequency = lowWindFrequency;
+    leafRustling.highWindFrequency = highWindFrequency;
 }
 
 // Folded with EclipsePrivate::CContent::GetOcclusion at 0x005BDE40.
@@ -256,25 +260,25 @@ Math::Matrix4x4fUA::Matrix4x4fUA()
 void Math::Matrix4x4fUA::RotateAxis(float angleDegrees, float x, float y, float z)
 {
     float c;
-    DAO_SinCos((float)(angleDegrees / (double)kSpeedTreeRadToDeg), &angleDegrees, &c);
+    DAO_SinCos(angleDegrees / kSpeedTreeRadToDeg, &angleDegrees, &c);
     float s = angleDegrees;
-    float t = (float)(1.0 - c);
-    Floats()[0] = t * x * x + c;
-    Floats()[1] = t * x * y + s * z;
-    Floats()[2] = t * x * z - s * y;
-    Floats()[3] = 0.0f;
-    Floats()[4] = t * x * y - s * z;
-    Floats()[5] = t * y * y + c;
-    Floats()[6] = t * y * z + s * x;
-    Floats()[7] = 0.0f;
-    Floats()[8] = t * x * z + s * y;
-    Floats()[9] = t * y * z - s * x;
-    Floats()[10] = t * z * z + c;
-    Floats()[11] = 0.0f;
-    Floats()[12] = 0.0f;
-    Floats()[13] = 0.0f;
-    Floats()[14] = 0.0f;
-    Floats()[15] = 1.0f;
+    float t = 1.0f - c;
+    row0.x = t * x * x + c;
+    row0.y = t * x * y + s * z;
+    row0.z = t * x * z - s * y;
+    row0.w = 0.0f;
+    row1.x = t * x * y - s * z;
+    row1.y = t * y * y + c;
+    row1.z = t * y * z + s * x;
+    row1.w = 0.0f;
+    row2.x = t * x * z + s * y;
+    row2.y = t * y * z - s * x;
+    row2.z = t * z * z + c;
+    row2.w = 0.0f;
+    row3.x = 0.0f;
+    row3.y = 0.0f;
+    row3.z = 0.0f;
+    row3.w = 1.0f;
 }
 
 // From src/Core/0x00A56050_Math_Matrix4x4f_Multiply3x3.cpp
@@ -282,68 +286,55 @@ void Math::Matrix4x4fUA::RotateAxis(float angleDegrees, float x, float y, float 
 Math::Matrix4x4fUA Math::Matrix4x4fUA::Multiply3x3(const Matrix4x4fUA &right) const
 {
     Matrix4x4fUA r;
-    r.Floats()[0] = right.Floats()[0] * Floats()[0] + right.Floats()[4] * Floats()[1] + right.Floats()[8] * Floats()[2];
-    r.Floats()[1] = right.Floats()[1] * Floats()[0] + right.Floats()[5] * Floats()[1] + Floats()[2] * right.Floats()[9];
-    r.Floats()[2] =
-        right.Floats()[2] * Floats()[0] + right.Floats()[6] * Floats()[1] + Floats()[2] * right.Floats()[10];
-    r.Floats()[4] = Floats()[5] * right.Floats()[4] + Floats()[4] * right.Floats()[0] + right.Floats()[8] * Floats()[6];
-    r.Floats()[5] = right.Floats()[5] * Floats()[5] + right.Floats()[1] * Floats()[4] + right.Floats()[9] * Floats()[6];
-    r.Floats()[6] =
-        right.Floats()[6] * Floats()[5] + right.Floats()[2] * Floats()[4] + right.Floats()[10] * Floats()[6];
-    r.Floats()[8] =
-        Floats()[9] * right.Floats()[4] + Floats()[8] * right.Floats()[0] + right.Floats()[8] * Floats()[10];
-    r.Floats()[9] =
-        Floats()[9] * right.Floats()[5] + Floats()[8] * right.Floats()[1] + right.Floats()[9] * Floats()[10];
-    r.Floats()[10] =
-        right.Floats()[6] * Floats()[9] + Floats()[8] * right.Floats()[2] + right.Floats()[10] * Floats()[10];
+    r.row0.x = right.row0.x * row0.x + right.row1.x * row0.y + right.row2.x * row0.z;
+    r.row0.y = right.row0.y * row0.x + right.row1.y * row0.y + row0.z * right.row2.y;
+    r.row0.z = right.row0.z * row0.x + right.row1.z * row0.y + row0.z * right.row2.z;
+    r.row1.x = row1.y * right.row1.x + row1.x * right.row0.x + right.row2.x * row1.z;
+    r.row1.y = right.row1.y * row1.y + right.row0.y * row1.x + right.row2.y * row1.z;
+    r.row1.z = right.row1.z * row1.y + right.row0.z * row1.x + right.row2.z * row1.z;
+    r.row2.x = row2.y * right.row1.x + row2.x * right.row0.x + right.row2.x * row2.z;
+    r.row2.y = row2.y * right.row1.y + row2.x * right.row0.y + right.row2.y * row2.z;
+    r.row2.z = right.row1.z * row2.y + row2.x * right.row0.z + right.row2.z * row2.z;
     return r;
 }
 
 // FUNCTION: 0x00A56140
-void GraphicsStructures::CSpeedTreeWind::WindInstance::Smoother::Advance(float a, float b, float c)
+void GraphicsStructures::CSpeedTreeWind::WindInstance::Smoother::Advance(float dt, float response, float limit)
 {
-    if (a > 1.0)
-        a = 1.0;
-    float fVar2 = a * b * (target - value);
-    if (c != 0.0f)
+    if (dt > 1.0)
+        dt = 1.0;
+    float delta = dt * response * (target - value);
+    if (limit != 0.0f)
     {
-        if (fabsf(fVar2) > fabsf(previousDelta))
+        if (fabsf(delta) > fabsf(previousDelta) && dt > 0.0f && previousTimeStep > 0.0f)
         {
-            if (a > 0.0f)
-            {
-                if (previousTimeStep > 0.0f)
-                {
-                    float d = fVar2 / a - previousDelta / previousTimeStep;
-                    if (d < -c)
-                        d = -c;
-                    if (d > c)
-                        d = c;
-                    fVar2 = d * a + previousDelta;
-                }
-            }
+            float rateChange = delta / dt - previousDelta / previousTimeStep;
+            if (rateChange < -limit)
+                rateChange = -limit;
+            if (rateChange > limit)
+                rateChange = limit;
+            delta = rateChange * dt + previousDelta;
         }
-        previousDelta = fVar2;
-        previousTimeStep = a;
+        previousDelta = delta;
+        previousTimeStep = dt;
     }
-    value = fVar2 + value;
+    value = delta + value;
 }
 
 // FUNCTION: 0x00A562B0
 void GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::Fill(OscillationParameters *params, float dt,
-                                                                         float t)
+                                                                         float strength)
 {
-    float *p = params->v;
-    float amp = p[0] + t * (p[1] - p[0]);
-    float x = p[2] + t * (p[3] - p[2]);
-    phase = x * dt + phase;
-    unsigned n = angles.count;
-    float fn = (float)n;
-    float freq = (float)(6.283180236816406 / fn);
-    for (unsigned i = 0; i < n; ++i)
+    float amplitude = params->lowWindAmplitude + strength * (params->highWindAmplitude - params->lowWindAmplitude);
+    float frequency = params->lowWindFrequency + strength * (params->highWindFrequency - params->lowWindFrequency);
+    phase = frequency * dt + phase;
+    unsigned angleCount = angles.count;
+    float spacing = 6.28318f / angleCount;
+    for (unsigned i = 0; i < angleCount; ++i)
     {
-        float arg = (float)i * freq + phase;
-        float s = sin(arg);
-        angles[i] = s * amp;
+        float angle = i * spacing + phase;
+        float sine = sin(angle);
+        angles[i] = sine * amplitude;
     }
 }
 
@@ -416,7 +407,7 @@ bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRockAngles(FixedArray<
 // src/Rendering/0x00A56450_GraphicsStructures_CSpeedTreeWind_SetStrengthAndDirection.cpp
 // FUNCTION: 0x00A56450
 void GraphicsStructures::CSpeedTreeWind::SetStrengthAndDirection(float strength, const Math::Vector4f *direction,
-                                                                 bool all)
+                                                                 bool immediate)
 {
     if (strength > 1.0f)
     {
@@ -427,25 +418,25 @@ void GraphicsStructures::CSpeedTreeWind::SetStrengthAndDirection(float strength,
         strength = 0.0f;
     }
     this->strength = strength;
-    Math::Vector4f n;
-    ::Vector3::Normalized(&n, direction);
-    _mm_store_ps(&this->direction.x, n.v);
+    Math::Vector4f normalized;
+    ::Vector3::Normalized(&normalized, direction);
+    _mm_store_ps(&this->direction.x, normalized.v);
     unsigned int count = windInstances.count;
     for (unsigned int i = 0; i < count; ++i)
     {
-        WindInstance *w = windInstances[i];
-        if (w)
+        WindInstance *instance = windInstances[i];
+        if (instance)
         {
-            w->v44.x = strength;
-            w->v54.x = n.x;
-            w->v64.x = n.y;
-            w->v74.x = n.z;
-            if (all)
+            instance->smoothedStrength.target = strength;
+            instance->directionX.target = normalized.x;
+            instance->directionY.target = normalized.y;
+            instance->directionZ.target = normalized.z;
+            if (immediate)
             {
-                w->v44.y = strength;
-                w->v54.y = n.x;
-                w->v64.y = n.y;
-                w->v74.y = n.z;
+                instance->smoothedStrength.value = strength;
+                instance->directionX.value = normalized.x;
+                instance->directionY.value = normalized.y;
+                instance->directionZ.value = normalized.z;
             }
         }
     }
@@ -521,16 +512,16 @@ void Math::Matrix4x4fUA::RotateX(float degrees)
 {
     Matrix4x4fUA m;
     float s, c;
-    DAO_SinCos(degrees / 57.295780181884766, &s, &c);
-    m.Floats()[0] = 1.0f;
-    m.Floats()[1] = 0.0f;
-    m.Floats()[2] = 0.0f;
-    m.Floats()[4] = 0.0f;
-    m.Floats()[5] = c;
-    m.Floats()[6] = s;
-    m.Floats()[8] = 0.0f;
-    m.Floats()[9] = -s;
-    m.Floats()[10] = c;
+    DAO_SinCos(degrees / kSpeedTreeRadToDeg, &s, &c);
+    m.row0.x = 1.0f;
+    m.row0.y = 0.0f;
+    m.row0.z = 0.0f;
+    m.row1.x = 0.0f;
+    m.row1.y = c;
+    m.row1.z = s;
+    m.row2.x = 0.0f;
+    m.row2.y = -s;
+    m.row2.z = c;
     *this = m.Multiply3x3(*this);
 }
 
@@ -540,16 +531,16 @@ void Math::Matrix4x4fUA::RotateY(float degrees)
 {
     Matrix4x4fUA m;
     float s, c;
-    DAO_SinCos(degrees / 57.295780181884766, &s, &c);
-    m.Floats()[0] = c;
-    m.Floats()[1] = 0.0f;
-    m.Floats()[2] = -s;
-    m.Floats()[4] = 0.0f;
-    m.Floats()[5] = 1.0f;
-    m.Floats()[6] = 0.0f;
-    m.Floats()[8] = s;
-    m.Floats()[9] = 0.0f;
-    m.Floats()[10] = c;
+    DAO_SinCos(degrees / kSpeedTreeRadToDeg, &s, &c);
+    m.row0.x = c;
+    m.row0.y = 0.0f;
+    m.row0.z = -s;
+    m.row1.x = 0.0f;
+    m.row1.y = 1.0f;
+    m.row1.z = 0.0f;
+    m.row2.x = s;
+    m.row2.y = 0.0f;
+    m.row2.z = c;
     *this = m.Multiply3x3(*this);
 }
 
@@ -558,18 +549,18 @@ void Math::Matrix4x4fUA::RotateY(float degrees)
 void Math::Matrix4x4fUA::RotateZ(float degrees)
 {
     Matrix4x4fUA m;
-    float rad = degrees / 57.295780181884766;
+    float rad = degrees / kSpeedTreeRadToDeg;
     float s, c;
     DAO_SinCos(rad, &s, &c);
-    m.Floats()[0] = c;
-    m.Floats()[1] = s;
-    m.Floats()[2] = 0.0f;
-    m.Floats()[4] = -s;
-    m.Floats()[5] = c;
-    m.Floats()[6] = 0.0f;
-    m.Floats()[8] = 0.0f;
-    m.Floats()[9] = 0.0f;
-    m.Floats()[10] = 1.0f;
+    m.row0.x = c;
+    m.row0.y = s;
+    m.row0.z = 0.0f;
+    m.row1.x = -s;
+    m.row1.y = c;
+    m.row1.z = 0.0f;
+    m.row2.x = 0.0f;
+    m.row2.y = 0.0f;
+    m.row2.z = 1.0f;
     *this = m.Multiply3x3(*this);
 }
 
@@ -608,7 +599,8 @@ void GraphicsStructures::CSpeedTreeWind::WindInstance::SetMatrixAndLeafAngleCoun
 // From
 // src/Rendering/0x00A56BC0_GraphicsStructures_CSpeedTreeWind_WindInstance_Advance.cpp
 // FUNCTION: 0x00A56BC0
-void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, bool a, bool b)
+void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, bool updateWindMatrices,
+                                           bool updateLeafMatrices)
 {
     float dt = time - lastUpdateTime;
     lastUpdateTime = time;
@@ -616,42 +608,43 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
     {
         gustStrength = 0.0f;
         double chance = owner->gustFrequency * dt;
-        if ((double)rand() / 32767.0 < chance)
+        if (rand() / 32767.0 < chance)
         {
-            float r = (float)((double)rand() / 32767.0);
+            float sample = rand() / 32767.0;
             gustStrength =
-                ((owner->gustStrengthMax - owner->gustStrengthMin) * r + owner->gustStrengthMin) * owner->strength;
-            r = (float)((double)rand() / 32767.0);
-            float duration = (owner->gustDurationMax - owner->gustDurationMin) * r + owner->gustDurationMin;
+                ((owner->gustStrengthMax - owner->gustStrengthMin) * sample + owner->gustStrengthMin) * owner->strength;
+            sample = rand() / 32767.0;
+            float duration = (owner->gustDurationMax - owner->gustDurationMin) * sample + owner->gustDurationMin;
             gustEndTime = duration + time;
         }
     }
-    v44.target = owner->strength + gustStrength;
-    if (v44.target > 1.0f)
-        v44.target = 1.0f;
-    if (v44.target < 0.0f)
-        v44.target = 0.0f;
-    v44.Advance(dt, owner->response, owner->limit);
-    if (v44.value > 1.0f)
-        v44.value = 1.0f;
-    if (v44.value < 0.0f)
-        v44.value = 0.0f;
-    v54.Advance(dt, owner->response, owner->limit);
-    v64.Advance(dt, owner->response, owner->limit);
-    v74.Advance(dt, owner->response, owner->limit);
-    float p1 = pow(v44.value, owner->bendExponent);
-    float p2 = pow(v44.value, owner->leafExponent);
-    float len = v64.value * v64.value + v54.value * v54.value + v74.value * v74.value;
-    if (len != 0.0f)
-        len = sqrt(len);
-    bendAngle = p1 * owner->maxBendAngle * len;
-    branchOscillationX.Fill(&owner->branchOscillationX, dt, p1);
-    branchOscillationY.Fill(&owner->branchOscillationY, dt, p1);
-    leafRock.Fill(&owner->leafRocking, dt, p2);
-    leafRustle.Fill(&owner->leafRustling, dt, p2);
-    if (a)
+    smoothedStrength.target = owner->strength + gustStrength;
+    if (smoothedStrength.target > 1.0f)
+        smoothedStrength.target = 1.0f;
+    if (smoothedStrength.target < 0.0f)
+        smoothedStrength.target = 0.0f;
+    smoothedStrength.Advance(dt, owner->response, owner->limit);
+    if (smoothedStrength.value > 1.0f)
+        smoothedStrength.value = 1.0f;
+    if (smoothedStrength.value < 0.0f)
+        smoothedStrength.value = 0.0f;
+    directionX.Advance(dt, owner->response, owner->limit);
+    directionY.Advance(dt, owner->response, owner->limit);
+    directionZ.Advance(dt, owner->response, owner->limit);
+    float bendStrength = pow(smoothedStrength.value, owner->bendExponent);
+    float leafStrength = pow(smoothedStrength.value, owner->leafExponent);
+    float directionLength =
+        directionY.value * directionY.value + directionX.value * directionX.value + directionZ.value * directionZ.value;
+    if (directionLength != 0.0f)
+        directionLength = sqrt(directionLength);
+    bendAngle = bendStrength * owner->maxBendAngle * directionLength;
+    branchOscillationX.Fill(&owner->branchOscillationX, dt, bendStrength);
+    branchOscillationY.Fill(&owner->branchOscillationY, dt, bendStrength);
+    leafRock.Fill(&owner->leafRocking, dt, leafStrength);
+    leafRustle.Fill(&owner->leafRustling, dt, leafStrength);
+    if (updateWindMatrices)
     {
-        float angle = -atan2(v54.value, v64.value), s, c;
+        float angle = -atan2(directionX.value, directionY.value), s, c;
         DAO_SinCos(angle, &s, &c);
         float x = -c, y = -s;
         Math::Matrix4x4fUA temp;
@@ -664,37 +657,37 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
             windMatrices.At(i) = windMatrices.At(i).Multiply3x3(temp);
         }
     }
-    if (b)
+    if (updateLeafMatrices)
     {
-        float z = atan2(cameraDirection[1], cameraDirection[0]) * 57.295780181884766;
-        float y = -asin(cameraDirection[2]) * 57.295780181884766;
+        float z = atan2(cameraDirection[1], cameraDirection[0]) * kSpeedTreeRadToDeg;
+        float y = -asin(cameraDirection[2]) * kSpeedTreeRadToDeg;
         unsigned count = leafAngleMatrices.count;
         for (unsigned i = 0; i < count; ++i)
         {
             Math::Matrix4x4fUA &m = leafAngleMatrices.At(i);
-            m.Floats()[0] = 1;
-            m.Floats()[1] = 0;
-            m.Floats()[2] = 0;
-            m.Floats()[3] = 0;
-            m.Floats()[4] = 0;
-            m.Floats()[6] = 0;
-            m.Floats()[7] = 0;
-            m.Floats()[8] = 0;
-            m.Floats()[9] = 0;
-            m.Floats()[5] = 1;
-            m.Floats()[10] = 1.1f;
-            m.Floats()[11] = 0;
-            m.Floats()[12] = 0;
-            m.Floats()[13] = 0;
-            m.Floats()[14] = 0;
-            m.Floats()[15] = 1;
+            m.row0.x = 1;
+            m.row0.y = 0;
+            m.row0.z = 0;
+            m.row0.w = 0;
+            m.row1.x = 0;
+            m.row1.z = 0;
+            m.row1.w = 0;
+            m.row2.x = 0;
+            m.row2.y = 0;
+            m.row1.y = 1;
+            m.row2.z = 1.1f;
+            m.row2.w = 0;
+            m.row3.x = 0;
+            m.row3.y = 0;
+            m.row3.z = 0;
+            m.row3.w = 1;
             m.RotateZ(z);
             m.RotateY(y);
             m.RotateZ(leafRustle.angles[i]);
             m.RotateX(leafRock.angles[i]);
         }
     }
-    phase += pow(v44.value, 1.0f) * s_phaseRate * dt;
+    phase += pow(smoothedStrength.value, 1.0f) * s_phaseRate * dt;
 }
 
 // From
@@ -755,7 +748,8 @@ void GraphicsStructures::CSpeedTreeWind::SetNumWindMatricesAndLeafAngles(int mat
 
 // From src/Rendering/0x00A57270_GraphicsStructures_CSpeedTreeWind_Advance.cpp
 // FUNCTION: 0x00A57270
-void GraphicsStructures::CSpeedTreeWind::Advance(float time, float *cameraDirection, bool a, bool b)
+void GraphicsStructures::CSpeedTreeWind::Advance(float time, float *cameraDirection, bool updateWindMatrices,
+                                                 bool updateLeafMatrices)
 {
     unsigned int count = windInstances.count;
     unsigned int i = 0;
@@ -763,10 +757,10 @@ void GraphicsStructures::CSpeedTreeWind::Advance(float time, float *cameraDirect
     {
         do
         {
-            WindInstance *w = windInstances[i];
-            if (w != 0)
+            WindInstance *instance = windInstances[i];
+            if (instance != 0)
             {
-                w->Advance(time, cameraDirection, a, b);
+                instance->Advance(time, cameraDirection, updateWindMatrices, updateLeafMatrices);
             }
             ++i;
         } while (i < count);
@@ -815,8 +809,9 @@ GraphicsStructures::CSpeedTreeWind::CSpeedTreeWind(int count)
       strength(1.0f), direction(0.0f, 0.0f, 0.0f), windInstances(0)
 {
     SetNumWindMatricesAndLeafAngles(1, 1);
-    windInstances.Resize(count);
-    for (unsigned int i = 0; i < static_cast<unsigned int>(count); ++i)
+    unsigned instanceCount = count;
+    windInstances.Resize(instanceCount);
+    for (unsigned int i = 0; i < instanceCount; ++i)
         windInstances[i] = new WindInstance(this);
 }
 
@@ -987,7 +982,7 @@ unsigned GraphicsStructures::CSpeedTreeWind::GetParam()
 // dword at +0x8C, 0x0086E100 the dword at +0x94).
 float GraphicsStructures::CSpeedTreeWind::WindInstance::GetStrength()
 {
-    return v44.value;
+    return smoothedStrength.value;
 }
 
 // FUNCTION: 0x0095BA40

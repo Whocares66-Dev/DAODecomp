@@ -22,7 +22,7 @@ class Matrix4x4fUA
 {
   public:
     __declspec(noinline) Matrix4x4fUA(); // 0x00A55F00
-    __forceinline ~Matrix4x4fUA()
+    ~Matrix4x4fUA()
     {
     }
 
@@ -36,22 +36,10 @@ class Matrix4x4fUA
     {
         float x, y, z, w;
     };
-    __forceinline float *Floats()
-    {
-        return m;
-    }
-    __forceinline const float *Floats() const
-    {
-        return m;
-    }
-    union {
-        struct
-        {
-            Row row0, row1, row2, row3;
-        };
-        float v[16];
-        float m[16];
-    };
+    Row row0; // +0x00
+    Row row1; // +0x10
+    Row row2; // +0x20
+    Row row3; // +0x30
 };
 
 } // namespace Math

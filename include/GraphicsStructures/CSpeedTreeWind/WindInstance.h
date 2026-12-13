@@ -16,24 +16,12 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
   public:
     struct Smoother
     {
-        union {
-            float target;
-            float x;
-        };
-        union {
-            float value;
-            float y;
-        };
-        union {
-            float previousDelta;
-            float z;
-        };
-        union {
-            float previousTimeStep;
-            float w;
-        };
+        float target;           // +0x00
+        float value;            // +0x04
+        float previousDelta;    // +0x08
+        float previousTimeStep; // +0x0C
         Smoother();
-        void Advance(float, float, float);
+        void Advance(float dt, float response, float limit);
     };
     struct Oscillation
     {
@@ -43,7 +31,7 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
         Oscillation() : phase(0.0f), angles(0)
         {
         }
-        void Fill(OscillationParameters *, float, float);
+        void Fill(OscillationParameters *params, float dt, float strength);
     };
     WindInstance(CSpeedTreeWind *owner);
     virtual ~WindInstance();
@@ -58,12 +46,15 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
     virtual float GetElapsedTime();
     virtual void *GetOwnerParameters();
     void SetMatrixAndLeafAngleCounts(int, int);
-    void Advance(float, float *, bool, bool);
+    void Advance(float time, float *cameraDirection, bool updateWindMatrices, bool updateLeafMatrices);
     static float s_phaseRate;
     CSpeedTreeWind *owner;
     float lastUpdateTime, gustStrength, gustEndTime;
     Oscillation branchOscillationX, branchOscillationY, leafRock, leafRustle;
-    Smoother v44, v54, v64, v74;
+    Smoother smoothedStrength; // +0x44
+    Smoother directionX;       // +0x54
+    Smoother directionY;       // +0x64
+    Smoother directionZ;       // +0x74
     float bendAngle;
     Math::Matrix4x4fArray windMatrices, leafAngleMatrices;
     float phase;
