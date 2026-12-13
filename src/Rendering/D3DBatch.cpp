@@ -60,19 +60,11 @@ void D3DDriver::D3DBatch::GetMemoryFootprint(int *bytes, int *other)
     {
         vertexDeclaration->GetMemoryFootprint(bytes, other);
     }
-    *bytes = *bytes + sizeof(*this);
-    int total = *bytes;
-    int n = vertexStreams.size();
-    total = total + n * 4;
-    *bytes = total;
-    n = streamNumbers.size();
-    total = total + n * 4;
-    *bytes = total;
-    n = streamOffsets.size();
-    total = total + n * 4;
-    *bytes = total;
-    n = streamStrides.size();
-    *bytes = total + n * 4 - sizeof(*this);
+    *bytes += sizeof(*this);
+    *bytes += vertexStreams.size() * sizeof(vertexStreams[0]);
+    *bytes += streamNumbers.size() * sizeof(streamNumbers[0]);
+    *bytes += streamOffsets.size() * sizeof(streamOffsets[0]);
+    *bytes += streamStrides.size() * sizeof(streamStrides[0]) - sizeof(*this);
 }
 
 // FUNCTION: 0x00870AE0
@@ -301,7 +293,7 @@ void Graphics::Batch::AddVertexStream(Graphics::RenderStream *, int, int, int, b
 // folded in the exe with Graphics::MaterialInternalParamTemp::GetParam (0x005097F0)
 int D3DDriver::D3DBatch::GetParam()
 {
-    return static_cast<int>(firstVertex);
+    return firstVertex;
 }
 
 // folded in the exe with GJPEGInputImpl_jpeglib::GetHeight (0x0090AA50)
@@ -313,7 +305,7 @@ D3DPRIMITIVETYPE D3DDriver::D3DBatch::GetPrimitiveType()
 // folded in the exe with 0x0042F940
 int D3DDriver::D3DBatchIndex::GetStartIndex()
 {
-    return static_cast<int>(startIndex);
+    return startIndex;
 }
 
 // folded in the exe with Console::Console::SetFont (0x00840D30)
@@ -325,5 +317,5 @@ void D3DDriver::D3DBatchIndex::SetVertexCount(unsigned int count)
 // folded in the exe with Graphics::MaterialObject::GetResourceContext (0x004FE900)
 int D3DDriver::D3DBatchIndex::GetResourceContext()
 {
-    return (int)minVertexIndex;
+    return minVertexIndex;
 }
