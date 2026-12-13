@@ -140,3 +140,7 @@
 # 2026-12-13. After the Scaleform character and resource header changes, group
 # the GAS headers at the end of GFxAction.cpp in alphabetical order. With the
 # previous order GASGlobalContext (0x0093BF20) differs by 46 bytes from +0x134.
+# 2026-12-13. With the shared text iterator operations, pass Float(LetterSpacing)
+# to TwipsToPixels and delegate scaled font size to GetFontSize(). Using explicit
+# TwipsToPixels<Float> in all three getters swaps the reference count constants in
+# EDI at 0x0093BF20 +0x133 (46 bytes). Both font size limits can use GFC_MAX_UINT16.

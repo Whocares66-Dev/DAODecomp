@@ -196,7 +196,7 @@ class GFxTextFormat : public GRefCountBase<GFxTextFormat>
     }
     Float GetLetterSpacing() const
     {
-        return TwipsToPixels<Float>(LetterSpacing);
+        return TwipsToPixels(Float(LetterSpacing));
     }
     void SetLetterSpacingInTwips(SInt letterSpacingArg)
     {
@@ -230,7 +230,7 @@ class GFxTextFormat : public GRefCountBase<GFxTextFormat>
     }
     Float GetFontSize(Float scaleFactorArg) const
     {
-        return TwipsToPixels<Float>(FontSize) * scaleFactorArg;
+        return GetFontSize() * scaleFactorArg;
     }
     Float GetFontSize() const
     {
