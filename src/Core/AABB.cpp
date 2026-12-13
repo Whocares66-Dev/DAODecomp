@@ -132,20 +132,15 @@ void Math::AABB::GetCenter(Vector4f *out)
 // FUNCTION: 0x004D3000
 void Math::AABB::SetFromPoints(const void *points, unsigned int stride, unsigned int count)
 {
-    Vector4f lower(s_infinity, s_infinity, s_infinity, 1.0f);
-    lower.NormalizeW();
-    float negativeInfinity = -s_infinity;
-    min.v = lower.v;
+    Vector4f limit(s_infinity, s_infinity, s_infinity, 1.0f);
+    limit.NormalizeW();
+    const __m128 minimum = limit.v;
 
-    Vector4f upper;
-    lower.x = negativeInfinity;
-    lower.y = negativeInfinity;
-    lower.z = negativeInfinity;
-    const volatile Vector4f &negative = lower;
-    upper.x = negative.x;
-    upper.y = negative.y;
-    upper.z = negative.z;
-    upper.w = 1.0f;
+    limit.x = -s_infinity;
+    limit.y = -s_infinity;
+    limit.z = -s_infinity;
+    min.v = minimum;
+    Vector4f upper(limit.x, limit.y, limit.z, 1.0f);
     upper.NormalizeW();
     max.v = upper.v;
 
