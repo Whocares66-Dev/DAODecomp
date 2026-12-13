@@ -40,40 +40,30 @@ void GFxResourceBinding::Destroy()
 // FUNCTION: 0x0091D8C0
 void GFxResourceBinding::SetBindData(UInt index, const GFxResourceBindData &value)
 {
-    ResourceLock.Lock();
-    unsigned n = (index + 16) & ~15U;
-    if (n > ResourceCount)
+    GLock::Locker lock(&ResourceLock);
+    const UInt newCount = (index + 16) & ~15U;
+    if (newCount > ResourceCount)
     {
         if (!pResources)
         {
-            pResources = static_cast<GFxResourceBindData *>(GMemory::Alloc(n * sizeof(GFxResourceBindData)));
-            GTL::gconstruct_array<GFxResourceBindData>(pResources, n);
+            pResources = static_cast<GFxResourceBindData *>(GMemory::Alloc(newCount * sizeof(GFxResourceBindData)));
+            GTL::gconstruct_array<GFxResourceBindData>(pResources, newCount);
+            ResourceCount = newCount;
         }
         else
         {
-            GFxResourceBindData *a =
-                static_cast<GFxResourceBindData *>(GMemory::Alloc(n * sizeof(GFxResourceBindData)));
-            unsigned i = 0;
-            GTL::gconstruct_array<GFxResourceBindData>(a, n);
-            if (ResourceCount > 0)
-            {
-                do
-                {
-                    GFxResourceBindData *old = &pResources[i];
-                    a[i] = *old;
-                    ++i;
-                } while (i < ResourceCount);
-                n = (volatile unsigned &)n;
-            }
-            unsigned oldCount = ResourceCount;
-            GTL::gdestruct_array(pResources, oldCount);
+            GFxResourceBindData *newResources =
+                static_cast<GFxResourceBindData *>(GMemory::Alloc(newCount * sizeof(GFxResourceBindData)));
+            GTL::gconstruct_array<GFxResourceBindData>(newResources, newCount);
+            for (UInt i = 0; i < ResourceCount; ++i)
+                newResources[i] = pResources[i];
+            GTL::gdestruct_array(pResources, ResourceCount);
             GMemory::Free(pResources);
-            pResources = a;
+            pResources = newResources;
+            ResourceCount = newCount;
         }
-        ResourceCount = n;
     }
     pResources[index] = value;
-    ResourceLock.Unlock();
 }
 
 // FUNCTION: 0x0091DA20
