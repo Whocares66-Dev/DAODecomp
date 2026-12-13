@@ -27,32 +27,32 @@ namespace Math
 class PointUA4f
 {
   public:
-    __forceinline PointUA4f()
+    PointUA4f()
     {
         x = 0.0f;
         y = 0.0f;
         z = 0.0f;
         w = 1.0f;
     }
-    __forceinline PointUA4f(float x_, float y_, float z_, float w_)
+    PointUA4f(float x_, float y_, float z_, float w_)
     {
         x = x_;
         y = y_;
         z = z_;
         w = w_;
     }
-    explicit __forceinline PointUA4f(const float (&components)[4])
+    explicit PointUA4f(const float (&components)[4])
     {
         memcpy(this, components, sizeof(*this));
     }
     // Copy-built by a memcpy, like operator=: ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint
     // 0x00561B10 copies GetOne() into +0x1E4 with its last dword move before the scale
     // stores that follow (the implicit member-wise copy sinks it after them).
-    __forceinline PointUA4f(const PointUA4f &o)
+    PointUA4f(const PointUA4f &o)
     {
         memcpy(this, &o, sizeof(*this));
     }
-    __forceinline ~PointUA4f()
+    ~PointUA4f()
     {
     }
     static inline PointUA4f &GetOrigin()
@@ -61,7 +61,7 @@ class PointUA4f
         return s_vector;
     } // 0x00456320
     // The unaligned (1, 1, 1, 1) guarded static 0x00C1E884 (empty atexit destructor).
-    static __forceinline PointUA4f &GetOne()
+    static PointUA4f &GetOne()
     {
         static PointUA4f s_vector(1.0f, 1.0f, 1.0f, 1.0f);
         return s_vector;
@@ -70,7 +70,7 @@ class PointUA4f
     // AgeMapKey::AgeMapKey 0x0053FF80 copies GetOrigin() into its color so (its
     // last dword move is ordered before the scale stores; member-wise assignment
     // orders them the other way).
-    __forceinline PointUA4f &operator=(const PointUA4f &o)
+    PointUA4f &operator=(const PointUA4f &o)
     {
         memcpy(this, &o, sizeof(*this));
         return *this;
