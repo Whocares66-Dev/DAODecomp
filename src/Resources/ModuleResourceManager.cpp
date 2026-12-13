@@ -88,16 +88,7 @@ LoadModuleResourcesTask::LoadModuleResourcesTask(const ECBase::ECString &name) :
     moduleName = name;
 }
 
-// Suppress the destructor's vftable store, retaining constructor emission
-// above.
-class __declspec(novtable) LoadModuleResourcesTask;
-
-// From
-// src/Resources/0x005FBB80_LoadModuleResourcesTask_LoadModuleResourcesTask.cpp
-// FUNCTION: 0x005FBB80
-LoadModuleResourcesTask::~LoadModuleResourcesTask()
-{
-}
+// FUNCTION: 0x005FBB80 LoadModuleResourcesTask::~LoadModuleResourcesTask
 
 // FUNCTION: 0x005FBBD0
 bool ModuleResourceManager::GetAreaListName(ECBase::ECString *outName)

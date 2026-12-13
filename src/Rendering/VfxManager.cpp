@@ -51,13 +51,7 @@ LoadVFXTask::LoadVFXTask(CCVisualEffect *handle, const VisualEffectParams *param
     data.s = scale;
 }
 
-// The original destructor omits the vftable store; keep constructor emission
-// above.
-class __declspec(novtable) LoadVFXTask;
-// FUNCTION: 0x0079D3C0
-LoadVFXTask::~LoadVFXTask()
-{
-}
+// FUNCTION: 0x0079D3C0 LoadVFXTask::~LoadVFXTask
 
 // FUNCTION: 0x0079D410
 bool VfxManager::AddEffectToScene(void *effect, Graphics::IBaseObject *ownerInterface)
