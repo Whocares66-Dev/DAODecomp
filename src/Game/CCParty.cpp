@@ -52,6 +52,7 @@
 #include "PartyMemberApproval.h"
 #include "Data/StructAccessor.h"
 #include "Gff4/Block.h"
+#include "Gff4/ReadAtOffset.h"
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/FieldTypeCode.h"
@@ -578,7 +579,7 @@ namespace Data
 // FUNCTION: 0x0062F7F0
 float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset)
 {
-    return *reinterpret_cast<const float *>(buffer->data + offset);
+    return ReadAtOffset<float>(buffer, offset);
 }
 } // namespace Data
 

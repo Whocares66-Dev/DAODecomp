@@ -13,6 +13,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECMemory/ECMemory.h"
 #include "Gff4/Block.h"
+#include "Gff4/ReadAtOffset.h"
 #include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
@@ -250,7 +251,7 @@ float Gff4::GenericBlockRef::GetFloat()
     Block *local = 0;
     if (block->FindChild(offset + 4, &local))
     {
-        return *reinterpret_cast<const float *>(local->data);
+        return Data::ReadAtOffset<float>(local, 0);
     }
     return 0.0f;
 }
