@@ -20,9 +20,9 @@ static inline void SetBlankAnimation(MovementAnimController *self, int animId, c
     self->data.animBase->SetCurrentAnimation(animId, 1.0f, self->data.blend, 0.0f, &name, &treeName, true);
 }
 
-inline bool TestFlag(unsigned flags, unsigned bit)
+static inline bool TestFlag(unsigned flags, unsigned bit)
 {
-    return ((flags >> bit) & 1) ? true : false;
+    return ((flags >> bit) & 1) != 0;
 }
 
 extern CRules *g_rules;
@@ -121,7 +121,7 @@ void MovementAnimController::StartLeafClips(unsigned int offset)
     }
     data.leafClipsRunning = true;
     ECBase::ECDynArray<ECBase::ECString> *names = data.combat ? &s_leafNamesCombat : &s_leafNamesNonCombat;
-    data.animBase->ForwardClipGroup40(names, 1.0f, (float)offset + data.leafStartOffset);
+    data.animBase->ForwardClipGroup40(names, 1.0f, offset + data.leafStartOffset);
     data.leafStartOffset = 0.0f;
     data.appliedPlayRate = 1.0f;
 }
@@ -131,8 +131,7 @@ void MovementAnimController::StartLeafClips(unsigned int offset)
 float MovementAnimController::ComputeRunBlend(float speed)
 {
     float result = 0.0f;
-    unsigned char f = (unsigned char)(data.moveFlags >> 1);
-    if (!(f & 1))
+    if (!IsBackward())
     {
         if (data.combat)
         {
@@ -194,10 +193,10 @@ void MovementAnimController::SetRunLeanWeights(float leanValue, float blend)
 // FUNCTION: 0x00A69C70
 bool MovementAnimController::IsRunSpeed(float speed) const
 {
-    bool r = false;
+    bool running = false;
     if (speed > data.speeds.gameSpeeds[1] - static_cast<double>(Math::EPSILON))
-        r = true;
-    return r;
+        running = true;
+    return running;
 }
 
 // From src/Animation/0x00A69C90_MovementAnimController_SetState.cpp
@@ -307,28 +306,28 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
         if (data.strafing)
         {
             const Math::Vector4f &motion = data.input.movementDirection;
-            float ang = Vector3::AngleBetween(&motion, &heading);
+            float angle = Vector3::AngleBetween(&motion, &heading);
 
-            if (ang < s_forwardSectorMaxDegrees)
+            if (angle < s_forwardSectorMaxDegrees)
             {
                 flags |= 1;
-                if (ang < 1.0f)
+                if (angle < 1.0f)
                     data.straightShare = 1.0f;
                 else
-                    data.straightShare = (float)((90.0 - ang) / 90.0);
+                    data.straightShare = (90.0 - angle) / 90.0;
             }
-            else if (ang > s_backwardSectorMinDegrees)
+            else if (angle > s_backwardSectorMinDegrees)
             {
                 flags |= 2;
-                if (ang > s_directBackwardMinDegrees)
+                if (angle > s_directBackwardMinDegrees)
                     data.straightShare = 1.0f;
                 else
-                    data.straightShare = (float)((ang - 90.0) / 90.0);
+                    data.straightShare = (angle - 90.0) / 90.0;
             }
             else
                 data.straightShare = 0.0f;
 
-            if (ang < s_directBackwardMinDegrees && ang > 1.0f)
+            if (angle < s_directBackwardMinDegrees && angle > 1.0f)
             {
                 Math::Vector4f cross;
                 Math::Vector4f *turn = Vector3::Cross(&cross, &motion, &heading);
@@ -341,8 +340,8 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
         else
         {
             const Math::Vector4f &direction = data.input.desiredFacing;
-            float dot2 = DotXYZ(direction, data.input.movementDirection);
-            if (dot2 > 0.0f)
+            float forwardDot = DotXYZ(direction, data.input.movementDirection);
+            if (forwardDot > 0.0f)
             {
                 flags |= 1;
             }
@@ -350,8 +349,8 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
             {
                 flags |= 2;
             }
-            float d = data.previousInput.position.z - data.input.position.z;
-            if (fabsf(d) > Math::EPSILON)
+            float heightChange = data.previousInput.position.z - data.input.position.z;
+            if (fabsf(heightChange) > Math::EPSILON)
             {
                 flags |= 0x40;
             }
@@ -484,8 +483,7 @@ void MovementAnimController::PlayTransition(unsigned int clipId, float speed)
 // FUNCTION: 0x00A6A7E0
 void MovementAnimController::ComputeMotionClass()
 {
-    unsigned char f = (unsigned char)(data.moveFlags >> 1);
-    if (f & 1)
+    if (IsBackward())
     {
         data.motionClass = 3;
         return;
@@ -540,10 +538,7 @@ float MovementAnimController::ComputeRunLean(int dtMs, const Math::Vector4f *hea
         AnimBase *animation = data.animBase;
         if (animation->HasAnimationById(0x41, *tree) && IsRunSpeed(speed))
         {
-            unsigned int flags = data.moveFlags;
-            bool bit4 = ((flags >> 4) & 1) != 0;
-            bool bit5 = ((flags >> 5) & 1) != 0;
-            if (!bit4 && !bit5)
+            if (!IsLeft() && !IsRight())
             {
                 result = data.lean->Update(dtMs, heading);
                 if (result == 0.0f && data.lean->lean != 0.0f)
@@ -606,8 +601,7 @@ float MovementAnimController::ComputePlayRate(float speed)
             ratio = lowRate + fraction * (highRate - lowRate);
         }
     }
-    float result = data.playRateMultiplier * ratio;
-    return result;
+    return data.playRateMultiplier * ratio;
 }
 
 // From src/Animation/0x00A6ABF0_MovementAnimController_EnterIdle.cpp
@@ -631,15 +625,15 @@ void MovementAnimController::EnterIdle()
 // FUNCTION: 0x00A6ACF0
 float MovementAnimController::StopTriggerGuard()
 {
-    float r = 0.0f;
+    float distance = 0.0f;
     AnimClip *node = data.animBase->GetNodeById(GetTransitionClipId(0));
     if (node != 0)
     {
-        float sum = node->endTranslation.y * node->endTranslation.y + node->endTranslation.x * node->endTranslation.x +
-                    node->endTranslation.z * node->endTranslation.z;
-        r = (float)((double)sqrtf(sum) * 0.25);
+        const Math::Vector4f &travel = node->endTranslation;
+        float lengthSquared = travel.y * travel.y + travel.x * travel.x + travel.z * travel.z;
+        distance = sqrtf(lengthSquared) * 0.25;
     }
-    return r;
+    return distance;
 }
 
 // From src/Animation/0x00A6AD50_MovementAnimController_EnterStop.cpp
@@ -653,25 +647,25 @@ void MovementAnimController::EnterStop()
     int clip = GetTransitionClipId(1);
     if (clip != 0)
     {
-        float rate = 1.0f;
+        float translationScale = 1.0f;
         if (data.input.remainingDistance >= 0.0f)
         {
             AnimClip *node = data.animBase->GetNodeById(clip);
             if (node)
             {
-                Math::Vector4f gob(0.0f, 0.0f, 0.0f);
-                node->GetGobTranslation(0, &gob);
-                float mag = Vector3::Magnitude(node->endTranslation);
-                double r = data.input.remainingDistance / mag;
-                if (r < kMoveAnimMinPlayRate)
+                Math::Vector4f startTranslation(0.0f, 0.0f, 0.0f);
+                node->GetGobTranslation(0, &startTranslation);
+                float clipDistance = Vector3::Magnitude(node->endTranslation);
+                double scale = data.input.remainingDistance / clipDistance;
+                if (scale < kMoveAnimMinPlayRate)
                 {
-                    r = kMoveAnimMinPlayRate;
+                    scale = kMoveAnimMinPlayRate;
                 }
-                rate = (float)r;
+                translationScale = scale;
             }
         }
         PlayTransition(clip, 1.0f);
-        data.animBase->rootMotion.translationScale = rate;
+        data.animBase->rootMotion.translationScale = translationScale;
         data.nextStopClip = 0;
         return;
     }
@@ -697,14 +691,14 @@ void MovementAnimController::EnterStart()
             if (!TestFlag(data.moveFlags, 0))
                 goto end;
             float angle = Vector3::AngleBetween(&data.input.movementDirection, &data.input.facing);
-            bool odd = (data.moveFlags >> 2) & 1;
+            bool positiveTurn = TestFlag(data.moveFlags, 2);
             bool running = IsRunSpeed(data.input.targetSpeed);
             if (angle < s_straightStartMaxDegrees)
                 clip = running ? 0x54 : 0x55;
             else if (angle < s_halfTurnStartMinDegrees)
             {
                 yawScale = angle / 90.0;
-                if (odd)
+                if (positiveTurn)
                     clip = running ? 0x5c : 0x5e;
                 else
                     clip = running ? 0x5b : 0x5d;
@@ -712,7 +706,7 @@ void MovementAnimController::EnterStart()
             else
             {
                 yawScale = angle / 180.0;
-                if (odd)
+                if (positiveTurn)
                     clip = running ? 0x58 : 0x5a;
                 else
                     clip = running ? 0x57 : 0x59;
@@ -751,8 +745,7 @@ void MovementAnimController::EnterTurnInPlace()
         }
         else
         {
-
-            if (!(TestFlag(flags, 3)))
+            if (!TestFlag(flags, 3))
             {
                 goto fail;
             }
@@ -761,26 +754,22 @@ void MovementAnimController::EnterTurnInPlace()
         AnimClip *clip = data.animBase->GetNodeById(id);
         if (clip)
         {
-            int len = clip->GetLengthMs();
+            int lengthMs = clip->GetLengthMs();
             float maxRate = data.combat ? 3.0f : 1.3f;
             float turnRate = data.combat ? s_turnRateCombat : s_turnRateExplore;
-            float rate = ((float)len * 0.001f * (turnRate / angle)) > maxRate
-                             ? maxRate
-                             : ((float)len * 0.001f * (turnRate / angle));
+            const double secondsPerMillisecond = 0.001f;
+            const double desiredRate = lengthMs * secondsPerMillisecond * (turnRate / angle);
+            float rate = desiredRate > maxRate ? maxRate : desiredRate;
             PlayTransition(id, rate);
-            Quaternion q;
-            q.x = 0.0f;
-            q.y = 0.0f;
-            q.z = 0.0f;
-            q.w = 1.0f;
-            clip->GetGobRotation(len, &q);
-            float yaw = Quaternion::Yaw(&q);
-            float scale = 0.0f;
+            Quaternion endRotation(0.0f, 0.0f, 0.0f, 1.0f);
+            clip->GetGobRotation(lengthMs, &endRotation);
+            float yaw = Quaternion::Yaw(&endRotation);
+            float yawScale = 0.0f;
             if (yaw > Math::EPSILON || yaw < -Math::EPSILON)
             {
-                scale = fabs(angle / yaw);
+                yawScale = fabs(angle / yaw);
             }
-            data.animBase->rootMotion.SetYawScale(scale);
+            data.animBase->rootMotion.SetYawScale(yawScale);
             return;
         }
     }
@@ -902,16 +891,11 @@ void MovementAnimController::UpdatePlayRate()
     if (rate >= 0.0f && rate != data.appliedPlayRate)
     {
         data.appliedPlayRate = rate;
-        ECBase::ECDynArray<ECBase::ECString> *arr = &s_leafNamesCombat;
-        if (!data.combat)
-        {
-            arr = &s_leafNamesNonCombat;
-        }
-        unsigned count = arr->InlineSize();
+        ECBase::ECDynArray<ECBase::ECString> &names = data.combat ? s_leafNamesCombat : s_leafNamesNonCombat;
+        unsigned count = names.InlineSize();
         for (unsigned i = 0; i < count; ++i)
         {
-            const ECBase::ECString *name = &(*arr)[i];
-            data.animBase->SetSpeed(name, rate, 0);
+            data.animBase->SetSpeed(&names[i], rate, 0);
         }
     }
 }
@@ -985,24 +969,22 @@ void MovementAnimController::UpdateMotionWeights(int dt)
     if (data.animBase != 0)
     {
         UpdatePlayRate();
-        unsigned int flags = data.moveFlags;
-        unsigned char shifted = (unsigned char)(flags >> 1);
-        if ((shifted & 1) != 0)
+        if (IsBackward())
         {
             data.animBase->SetWeight(&s_nameWalkBackward, 1.0f, data.blend, 0);
         }
-        else if ((flags & 1) != 0)
+        else if (TestFlag(data.moveFlags, 0))
         {
             if (!data.combat)
             {
                 float lean = 0.0f;
-                if ((flags & 0xc) != 0)
+                if ((data.moveFlags & 0xc) != 0)
                 {
                     lean = ComputeRunLean(dt, &data.input.facing, data.input.speed);
                 }
-                float w = 1.0f - fabsf(lean);
-                data.animBase->SetWeight(&s_nameWalkForward, w, data.blend, 0);
-                data.animBase->SetWeight(&s_nameRunForward, w, data.blend, 0);
+                float forwardWeight = 1.0f - fabsf(lean);
+                data.animBase->SetWeight(&s_nameWalkForward, forwardWeight, data.blend, 0);
+                data.animBase->SetWeight(&s_nameRunForward, forwardWeight, data.blend, 0);
                 SetRunLeanWeights(lean, data.blend);
             }
             else
@@ -1010,11 +992,10 @@ void MovementAnimController::UpdateMotionWeights(int dt)
                 data.animBase->SetWeight(&s_nameRunForward, 1.0f, data.blend, 0);
             }
         }
-        float rb = ComputeRunBlend(data.input.speed);
-        data.animBase->SetWeight(&s_paramWalk, 1.0f - rb, data.blend, 0);
-        data.animBase->SetWeight(&s_paramRun, rb, data.blend, 0);
-        unsigned char s2 = (unsigned char)(data.moveFlags >> 1);
-        if ((s2 & 1) != 0)
+        float runBlend = ComputeRunBlend(data.input.speed);
+        data.animBase->SetWeight(&s_paramWalk, 1.0f - runBlend, data.blend, 0);
+        data.animBase->SetWeight(&s_paramRun, runBlend, data.blend, 0);
+        if (IsBackward())
         {
             data.animBase->SetWeight(&s_paramWalkBackward, 1.0f, data.blend, 0);
             data.animBase->SetWeight(&s_paramWalkForward, 0.0f, data.blend, 0);
@@ -1189,22 +1170,21 @@ void MovementAnimController::UpdateNoMotion()
 void MovementAnimController::UpdateMotion(int dt)
 {
     ComputeMotionClass();
-    unsigned char a = (unsigned char)(data.previousMoveFlags >> 1);
-    unsigned char b = (unsigned char)(data.moveFlags >> 1);
-    if (((a ^ b) & 1) != 0)
+    const bool wasBackward = TestFlag(data.previousMoveFlags, 1);
+    if (wasBackward != IsBackward())
     {
         data.nextStopClip = 0;
     }
-    int m = data.mode;
-    if (m == 1 || m == 0x10 || m == 8)
+    int mode = data.mode;
+    if (mode == 1 || mode == 0x10 || mode == 8)
     {
         SetMode(4, 0);
         return;
     }
-    if (m == 4)
+    if (mode == 4)
     {
-        int t = data.animBase->GetAnimationTimeById(data.transitionClip);
-        if (t < 0xfa)
+        int transitionTimeMs = data.animBase->GetAnimationTimeById(data.transitionClip);
+        if (transitionTimeMs < 250)
         {
             if (!IsRunSpeed(data.previousInput.targetSpeed) && IsRunSpeed(data.input.targetSpeed))
             {
@@ -1337,8 +1317,6 @@ void MovementAnimController::EndTransition()
 // FUNCTION: 0x00A6BFA0
 bool MovementAnimController::OnAnimEvent(AnimEvent *event)
 {
-
-    const wchar_t *text;
     bool handled = true;
     switch (event->type)
     {
@@ -1346,7 +1324,10 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
     case 13: {
         bool found = false;
         ECBase::ECString *name = GdaTables::GetAnimName(data.transitionClip, &found);
-        if (found && *name == (text = event->name))
+        if (!found)
+            break;
+        const wchar_t *eventName = event->name;
+        if (*name == eventName)
         {
             data.locked = false;
             EndTransition();
@@ -1356,22 +1337,27 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
     case 23: {
         bool found = false;
         ECBase::ECString *name = GdaTables::GetAnimName(data.transitionClip, &found);
-        if (found && *name == (text = event->name))
+        if (!found)
+            break;
+        const wchar_t *eventName = event->name;
+        if (*name == eventName)
             data.locked = true;
         break;
     }
     case 24: {
         bool found = false;
         ECBase::ECString *name = GdaTables::GetAnimName(data.transitionClip, &found);
-        if (found && *name == (text = event->name))
+        if (!found)
+            break;
+        const wchar_t *eventName = event->name;
+        if (*name == eventName)
             data.locked = false;
         break;
     }
     case 25: {
         double weight;
-        MovementAnimId id;
         const wchar_t *eventName = event->name;
-        id = static_cast<MovementAnimId>(GdaTables::GetAnimId(eventName));
+        MovementAnimId id = static_cast<MovementAnimId>(GdaTables::GetAnimId(eventName));
         if (s_runAnimIds.VectorContains(id))
         {
             if (data.mode != 2)
@@ -1406,14 +1392,17 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
                 break;
         }
     nextClip:
-        ECBase::ECString nextName(text = event->value);
+        const wchar_t *nextClipName = event->value;
+        ECBase::ECString nextName(nextClipName);
         data.nextStopClip = GdaTables::GetAnimId(nextName);
         break;
     }
     case 26: {
-        ECBase::ECString value(text = event->value);
-        long frame = value.WideToLongSigned();
-        data.leafStartOffset = static_cast<float>(frame / 30.0);
+        const wchar_t *frameText = event->value;
+        ECBase::ECString value(frameText);
+        const double framesPerSecond = 30.0;
+        const long frame = value.WideToLongSigned();
+        data.leafStartOffset = frame / framesPerSecond;
         break;
     }
     default:
