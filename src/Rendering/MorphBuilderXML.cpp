@@ -132,9 +132,9 @@ GraphicsStructures::MaterialObjectInstancePropertiesBuilder::~MaterialObjectInst
 namespace Gff4
 {
 // FUNCTION: 0x00587F00
-float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
+float *CopyFloatVector3(float *__restrict dst, const char *base, int offset)
 {
-    const float *values = reinterpret_cast<const float *>(static_cast<const char *>(base) + offset);
+    const float *values = reinterpret_cast<const float *>(base + offset);
     dst[0] = values[0];
     dst[1] = values[1];
     dst[2] = values[2];

@@ -469,9 +469,8 @@ Multithreading::SynchSafePointer<Graphics::Texture> *GetColorCurveTextureRef()
 } // namespace Renderer
 
 // FUNCTION: 0x00456140
-const wchar_t *Gff4::ReadStringPtrAt(void *base, int offset)
+const wchar_t *Gff4::ReadStringPtrAt(const char *data, int offset)
 {
-    const char *data = static_cast<const char *>(base);
     unsigned int textOffset;
     memcpy(&textOffset, data + offset, sizeof(textOffset));
     if (textOffset != ~0u)

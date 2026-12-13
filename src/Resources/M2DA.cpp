@@ -101,12 +101,12 @@ bool M2DA::GetCellTypeByRowId(int rowId, unsigned int columnHash, int *out)
 namespace Gff4
 {
 // FUNCTION: 0x004EBCA0
-ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset)
+ECBase::ECString __cdecl ReadStringAt(const char *base, unsigned int offset)
 {
     const wchar_t *text;
     if (offset != 0xffffffff)
     {
-        text = StructReader::ListPointer::EntriesAt<wchar_t>(static_cast<const char *>(base), offset);
+        text = StructReader::ListPointer::EntriesAt<wchar_t>(base, offset);
     }
     else
     {
@@ -116,31 +116,31 @@ ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset)
 }
 
 // FUNCTION: 0x004EBCF0
-unsigned int ReadDwordAt(void *base, unsigned int offset)
+unsigned int ReadDwordAt(const char *base, unsigned int offset)
 {
     unsigned int value;
-    memcpy(&value, static_cast<const char *>(base) + offset, sizeof(value));
+    memcpy(&value, base + offset, sizeof(value));
     return value;
 }
 
 // FUNCTION: 0x004EBD00
-ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset)
+ECBase::ECString __cdecl ReadWString(const char *base, int fieldOffset)
 {
-    const void *field = static_cast<const char *>(base) + fieldOffset;
+    const void *field = base + fieldOffset;
     return ReadStringAt(base, *static_cast<const unsigned int *>(field));
 }
 
 // FUNCTION: 0x004EBD30
-__declspec(noinline) float ReadFloat(void *base, int fieldOffset)
+__declspec(noinline) float ReadFloat(const char *base, int fieldOffset)
 {
-    const void *field = static_cast<const char *>(base) + fieldOffset;
+    const void *field = base + fieldOffset;
     return *static_cast<const float *>(field);
 }
 
 // FUNCTION: 0x004EBD40
-unsigned char ReadByte(void *base, int fieldOffset)
+unsigned char ReadByte(const char *base, int fieldOffset)
 {
-    return static_cast<const unsigned char *>(base)[fieldOffset];
+    return base[fieldOffset];
 }
 
 } // namespace Gff4
