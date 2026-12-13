@@ -44,14 +44,10 @@ struct ScatterMissVectors
     Math::Vector4f missDirection;
     Math::Vector4f delta;
     Math::Vector4f radialDirection;
-    Quaternion axisRotation;
-    Math::Vector4f perpendicular;
 };
 
-struct __declspec(align(16)) StickAttachment
+struct StickAttachment
 {
-    Math::VectorUA4f offset;
-    int pad[3];
     Quaternion rotation;
     GraphicsStructures::Object *hook;
 };
@@ -572,8 +568,8 @@ void CProjectile::ScatterMissAim()
     Vector4f &missDirection = vectors.missDirection;
     Vector4f &delta = vectors.delta;
     Vector4f &radialDirection = vectors.radialDirection;
-    Quaternion &axisRotation = vectors.axisRotation;
-    Vector4f &perpendicular = vectors.perpendicular;
+    Quaternion axisRotation;
+    Vector4f perpendicular;
     float &scale = scratch.scatter.w;
 
     {
@@ -641,13 +637,12 @@ void CProjectile::StickInTarget(CCObject *hitObject)
     attachment.hook = hook;
     if (!model)
         return;
-    Math::VectorUA4f &offset = attachment.offset;
-    Quaternion &rotation = attachment.rotation;
+    __declspec(align(16)) Math::VectorUA4f offset;
     offset.x = 0.0f;
     offset.y = 0.0f;
     offset.z = 0.0f;
     offset.w = 1.0f;
-    rotation = Quaternion(0, 0, 0, 1);
+    attachment.rotation = Quaternion(0, 0, 0, 1);
     GraphicsStructures::ObjectNode *spawn = FindModelNodeByName(model, s_spawnHookNodeName);
     GraphicsStructures::ObjectNode *impact = FindModelNodeByName(model, s_impactHookNodeName);
     if (spawn && impact)
@@ -682,10 +677,11 @@ void CProjectile::StickInTarget(CCObject *hitObject)
         offset.w = 1.0f;
         {
             Quaternion product;
-            rotation = *Quaternion::Multiply(&product, inverse, orientation);
+            attachment.rotation = *Quaternion::Multiply(&product, inverse, orientation);
         }
     }
-    stuckInTarget = model->AttachToObjectNode(attachment.hook, target, target->GetName(), &offset, &rotation);
+    stuckInTarget =
+        model->AttachToObjectNode(attachment.hook, target, target->GetName(), &offset, &attachment.rotation);
 }
 
 // From src/Game/0x007E7CF0_CProjectile_ComputeLaunchAngle.cpp
