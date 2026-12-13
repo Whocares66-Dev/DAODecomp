@@ -3141,19 +3141,7 @@ int CSSubActionHandler::Drive(SubAction *subAction, CCObject *owner)
                     position.y = owner->position.y;
                     position.z = owner->position.z;
                     MovementController *controller = &creature->movementController;
-                    bool steer;
-                    if (restart || !started || controller->state == 1)
-                    {
-                        steer = true;
-                    }
-                    else
-                    {
-                        steer = false;
-                        if (controller->state == 2)
-                        {
-                            steer = true;
-                        }
-                    }
+                    bool steer = restart || !started || controller->state == 1 || controller->state == 2;
                     arrays->SetFlag(2, 0);
                     if (creature->GetParty() != 0)
                     {
@@ -3188,12 +3176,7 @@ int CSSubActionHandler::Drive(SubAction *subAction, CCObject *owner)
                         controller->SetDesiredFacing(&facing.x);
                         controller->driven = true;
                         controller->SetMoving(moving);
-                        float fx = facing.x * 0.1f;
-                        float fy = facing.y * 0.1f;
-                        float fz = facing.z * 0.1f;
-                        direction.x = fx;
-                        direction.y = fy;
-                        direction.z = fz;
+                        SetXYZ(direction, facing.x * 0.1f, facing.y * 0.1f, facing.z * 0.1f);
                         direction.v = _mm_add_ps(position.v, direction.v);
                         id = -1;
                         if (creature->IsWithinCombatApproachRange(&id, &direction, true))
