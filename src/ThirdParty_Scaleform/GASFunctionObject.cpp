@@ -537,7 +537,7 @@ inline void GASAsFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *loca
                         proto = owner;
                 }
                 GASFunctionRef ctor = proto->Get__constructor__(penv->GetSC());
-                superObj = *new GASSuperObject(proto->Get__proto__(), pthisPtr, ctor);
+                superObj.AdoptPtr(new GASSuperObject(proto->Get__proto__(), pthisPtr, ctor));
             }
         }
 
@@ -561,7 +561,7 @@ inline void GASAsFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *loca
         GPtr<GASArrayObject> argsArray;
         if ((Function2Flags & 4) || !(Function2Flags & 8))
         {
-            argsArray = *new GASArrayObject(penv);
+            argsArray.AdoptPtr(new GASArrayObject(penv));
             argsArray->Resize(fn.NArgs);
             for (int j = 0; j < fn.NArgs; ++j)
                 argsArray->SetElement(j, fn.Arg(j));
@@ -630,7 +630,7 @@ inline void GASAsFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *loca
 // FUNCTION: 0x00982560
 void GASFunctionCtorFunction::GlobalCtor(const GASFnCall &fn)
 {
-    GPtr<GASCFunctionObject> obj = *new GASCFunctionObject(fn.Env);
+    GPtr<GASCFunctionObject> obj(new GASCFunctionObject(fn.Env), GPtr<GASCFunctionObject>::Adopt);
     fn.Result->SetAsObject(obj);
 }
 

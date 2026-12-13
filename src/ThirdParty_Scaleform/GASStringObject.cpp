@@ -337,8 +337,9 @@ void GASStringProto::StringSlice(const GASFnCall &fn)
 GPtr<GASArrayObject> GASStringProto::StringSplit(GASEnvironment *penv, const GASString &str, const char *delimiters,
                                                  int limit)
 {
-    GPtr<GASArrayObject> retVal =
-        *static_cast<GASArrayObject *>(penv->OperatorNew(penv->GetGC()->pGlobal, penv->GetBuiltin(GASBuiltin_Array)));
+    GPtr<GASArrayObject> retVal(
+        static_cast<GASArrayObject *>(penv->OperatorNew(penv->GetGC()->pGlobal, penv->GetBuiltin(GASBuiltin_Array))),
+        GPtr<GASArrayObject>::Adopt);
 
     const char *search = str.ToCStr();
 
@@ -535,7 +536,7 @@ GASFunctionRef GASStringCtorFunction::Register(GASGlobalContext *gc)
 {
     GASStringContext sc(gc, 8);
     GASFunctionRef ctor(*new GASStringCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASStringProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASStringProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor), GPtr<GASObject>::Adopt);
     gc->SetPrototype(GASBuiltin_String, proto);
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_String), GASValue(ctor));
     return ctor;

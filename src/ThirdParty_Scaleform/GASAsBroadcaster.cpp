@@ -39,7 +39,7 @@ bool GASAsBroadcaster::InitializeInstance(GASStringContext *psc, GASObjectInterf
 {
     if (!pobj)
         return false;
-    GPtr<GASArrayObject> plisteners = *new GASArrayObject(psc);
+    GPtr<GASArrayObject> plisteners(new GASArrayObject(psc), GPtr<GASArrayObject>::Adopt);
     pobj->SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin__listeners), GASValue(plisteners.GetPtr()),
                        GASPropFlags(GASPropFlags::PropFlag_DontEnum));
     return true;
@@ -259,7 +259,8 @@ GASFunctionRef GASAsBroadcasterCtorFunction::Register(GASGlobalContext *gc)
 {
     GASStringContext sc(gc, 8);
     GASFunctionRef ctor(*new GASAsBroadcasterCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASAsBroadcasterProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASAsBroadcasterProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor),
+                          GPtr<GASObject>::Adopt);
     gc->SetPrototype(GASBuiltin_AsBroadcaster, proto);
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_AsBroadcaster), GASValue(ctor));
     return ctor;

@@ -503,7 +503,7 @@ void GASStyleSheetProto::GlobalCtor(const GASFnCall &fn)
         !fn.ThisPtr->IsBuiltinPrototype())
         sheet = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
     else
-        sheet = *new GASStyleSheetObject(fn.Env);
+        sheet.AdoptPtr(new GASStyleSheetObject(fn.Env));
     fn.Result->SetAsObject(sheet);
 }
 

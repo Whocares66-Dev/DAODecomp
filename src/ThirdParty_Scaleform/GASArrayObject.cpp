@@ -949,7 +949,7 @@ void GASArrayCtorFunction::GlobalCtor(const GASFnCall &fn)
         !fn.ThisPtr->IsBuiltinPrototype())
         ao = static_cast<GASArrayObject *>(fn.ThisPtr);
     else
-        ao = *new GASArrayObject(fn.Env);
+        ao.AdoptPtr(new GASArrayObject(fn.Env));
     ao->SetMember(fn.Env, fn.Env->GetBuiltin(GASBuiltin_length), GASValue(0), GASPropFlags::PropFlag_DontEnum);
     if (fn.NArgs != 0)
     {

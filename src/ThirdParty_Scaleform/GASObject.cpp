@@ -508,7 +508,7 @@ void GASObjectProto::GlobalCtor(const GASFnCall &fn)
     if (fn.ThisPtr)
         obj = static_cast<GASObject *>(fn.ThisPtr);
     else
-        obj = *new GASObject(fn.Env);
+        obj.AdoptPtr(new GASObject(fn.Env));
     GASFunctionRef ctor = fn.Env->GetConstructor(GASBuiltin_Object);
     obj->Set_constructor(fn.Env->GetSC(), ctor);
     fn.Result->SetAsObject(obj);
