@@ -162,138 +162,121 @@ static inline void SetGlyphPoint(GFxGlyphFitter::VertexType &point, int x, int y
 }
 
 // FUNCTION: 0x009F13E0
-void GFxGlyphFitter::MoveTo(int xArg, int yArg)
+void GFxGlyphFitter::MoveTo(int x, int y)
 {
-    ContourType cVar;
-    VertexType vVar;
-    cVar.NumVertices = 1;
-    cVar.StartVertex = Vertices.size();
-    SetGlyphPoint(vVar, xArg, yArg);
-    Contours.add(cVar);
-    Vertices.add(vVar);
+    ContourType contour;
+    VertexType point;
+    contour.NumVertices = 1;
+    contour.StartVertex = Vertices.size();
+    SetGlyphPoint(point, x, y);
+    Contours.add(contour);
+    Vertices.add(point);
 }
 
 // FUNCTION: 0x009F1470
-void GFxGlyphFitter::LineTo(int xArg, int yArg)
+void GFxGlyphFitter::LineTo(int x, int y)
 {
-    const VertexType &pvVar = Vertices.last();
-    VertexType tvVar;
-    SetGlyphPoint(tvVar, xArg, yArg);
-    if (tvVar.x != pvVar.x || tvVar.y != pvVar.y)
+    const VertexType &previous = Vertices.last();
+    VertexType point;
+    SetGlyphPoint(point, x, y);
+    if (point.x != previous.x || point.y != previous.y)
     {
-        Vertices.add(tvVar);
+        Vertices.add(point);
         ++Contours.last().NumVertices;
     }
 }
 
 // FUNCTION: 0x009F1500
-void GFxGlyphFitter::computeLerpRamp(FitDir dirArg, int unitsPerPixelArg, int middleArg, int lowerCaseTopArg,
-                                     int upperCaseTopArg)
+void GFxGlyphFitter::computeLerpRamp(FitDir dir, int unitsPerPixel, int middle, int lowerCaseTop, int upperCaseTop)
 {
     LerpPairs.removeAll();
-    VertexType lerpPairVar;
+    VertexType pair;
 
-    SetGlyphPoint(lerpPairVar, -SnappedHeight * 4, -SnappedHeight * 4);
-    LerpPairs.add(lerpPairVar);
+    SetGlyphPoint(pair, -SnappedHeight * 4, -SnappedHeight * 4);
+    LerpPairs.add(pair);
 
-    int revVar = -32767;
-    int top1Var = lowerCaseTopArg;
-    int top2Var = upperCaseTopArg;
-    int top1sVar = snapToPixel(top1Var + unitsPerPixelArg, unitsPerPixelArg);
-    int top2sVar = snapToPixel(top2Var + unitsPerPixelArg, unitsPerPixelArg);
-    int yVar, snappedVar;
-    int minCoordVar = (dirArg == FitX) ? MinX : MinY;
-    int minDistVar = unitsPerPixelArg + 1;
-    UByte eventVar;
+    int previousCoord = -32767;
+    const int lowerTop = lowerCaseTop;
+    const int upperTop = upperCaseTop;
+    const int snappedLowerTop = snapToPixel(lowerTop + unitsPerPixel, unitsPerPixel);
+    const int snappedUpperTop = snapToPixel(upperTop + unitsPerPixel, unitsPerPixel);
+    const int minCoord = (dir == FitX) ? MinX : MinY;
+    const int minDistance = unitsPerPixel + 1;
 
-    unsigned iVar;
-
-    for (iVar = 0; iVar < Events.size(); ++iVar)
+    for (unsigned i = 0; i < Events.size(); ++i)
     {
-        yVar = int(iVar) + minCoordVar;
-        eventVar = Events[iVar];
+        const int coord = int(i) + minCoord;
+        const UByte event = Events[i];
 
-        if (yVar <= middleArg || dirArg == FitX)
+        if (coord <= middle || dir == FitX)
         {
-
-            if (eventVar & DirCW)
+            if ((event & DirCW) && coord > previousCoord + minDistance)
             {
-                if (yVar > revVar + minDistVar)
+                const int snapped = snapToPixel(coord + unitsPerPixel / 2 + 1, unitsPerPixel);
+                if (LerpPairs.last().y != snapped)
                 {
-                    snappedVar = snapToPixel(yVar + unitsPerPixelArg / 2 + 1, unitsPerPixelArg);
-                    if (LerpPairs.last().y != snappedVar)
-                    {
-                        SetGlyphPoint(lerpPairVar, yVar, snappedVar);
-                        LerpPairs.add(lerpPairVar);
-                    }
-                    revVar = yVar;
+                    SetGlyphPoint(pair, coord, snapped);
+                    LerpPairs.add(pair);
                 }
+                previousCoord = coord;
             }
         }
-        else
+        else if (event & DirCCW)
         {
-
-            if (eventVar & DirCCW)
+            if (upperTop)
             {
-                bool doneVar = false;
-                if (top2Var)
+                if (coord >= upperTop && coord < upperTop + minDistance)
                 {
-                    if (yVar >= top2Var && yVar < top2Var + minDistVar)
-                    {
-                        if (yVar <= revVar + minDistVar || LerpPairs.last().y + unitsPerPixelArg >= top2sVar)
-                        {
-                            LerpPairs.removeLast();
-                        }
-                        SetGlyphPoint(lerpPairVar, yVar, top2sVar);
-                        LerpPairs.add(lerpPairVar);
-                        revVar = yVar;
-                        doneVar = true;
-                    }
-                    else if (yVar >= top1Var && yVar < top1Var + minDistVar)
-                    {
-                        if (yVar <= revVar + minDistVar || LerpPairs.last().y + unitsPerPixelArg >= top1sVar)
-                        {
-                            LerpPairs.removeLast();
-                        }
-                        SetGlyphPoint(lerpPairVar, yVar, top1sVar);
-                        LerpPairs.add(lerpPairVar);
-                        revVar = yVar;
-                        doneVar = true;
-                    }
-                }
-                if (!doneVar)
-                {
-                    snappedVar = snapToPixel(yVar + unitsPerPixelArg, unitsPerPixelArg);
-                    if (yVar <= revVar + minDistVar || LerpPairs.last().y + unitsPerPixelArg >= snappedVar)
+                    if (coord <= previousCoord + minDistance || LerpPairs.last().y + unitsPerPixel >= snappedUpperTop)
                     {
                         LerpPairs.removeLast();
                     }
-                    SetGlyphPoint(lerpPairVar, yVar, snappedVar);
-                    LerpPairs.add(lerpPairVar);
-                    revVar = yVar;
+                    SetGlyphPoint(pair, coord, snappedUpperTop);
+                    LerpPairs.add(pair);
+                    previousCoord = coord;
+                    continue;
+                }
+                if (coord >= lowerTop && coord < lowerTop + minDistance)
+                {
+                    if (coord <= previousCoord + minDistance || LerpPairs.last().y + unitsPerPixel >= snappedLowerTop)
+                    {
+                        LerpPairs.removeLast();
+                    }
+                    SetGlyphPoint(pair, coord, snappedLowerTop);
+                    LerpPairs.add(pair);
+                    previousCoord = coord;
+                    continue;
                 }
             }
+            const int snapped = snapToPixel(coord + unitsPerPixel, unitsPerPixel);
+            if (coord <= previousCoord + minDistance || LerpPairs.last().y + unitsPerPixel >= snapped)
+            {
+                LerpPairs.removeLast();
+            }
+            SetGlyphPoint(pair, coord, snapped);
+            LerpPairs.add(pair);
+            previousCoord = coord;
         }
     }
 
-    SetGlyphPoint(lerpPairVar, SnappedHeight * 4, SnappedHeight * 4);
-    LerpPairs.add(lerpPairVar);
+    SetGlyphPoint(pair, SnappedHeight * 4, SnappedHeight * 4);
+    LerpPairs.add(pair);
 
-    GPodVector<SInt16> &rampVar = (dirArg == FitX) ? LerpRampX : LerpRampY;
-    rampVar.allocate(Events.size());
+    GPodVector<SInt16> &ramp = (dir == FitX) ? LerpRampX : LerpRampY;
+    ramp.allocate(Events.size());
 
-    VertexType v1Var = LerpPairs[0];
-    VertexType v2Var = LerpPairs[1];
-    unsigned topIdxVar = 2;
-    for (iVar = 0; iVar < Events.size(); ++iVar)
+    VertexType left = LerpPairs[0];
+    VertexType right = LerpPairs[1];
+    unsigned nextPair = 2;
+    for (unsigned i = 0; i < Events.size(); ++i)
     {
-        yVar = int(iVar) + minCoordVar;
-        if (yVar >= v2Var.x && topIdxVar < LerpPairs.size())
+        const int coord = int(i) + minCoord;
+        if (coord >= right.x && nextPair < LerpPairs.size())
         {
-            v1Var = v2Var;
-            v2Var = LerpPairs[topIdxVar++];
+            left = right;
+            right = LerpPairs[nextPair++];
         }
-        rampVar[iVar] = SInt16(v1Var.y + (yVar - v1Var.x) * (v2Var.y - v1Var.y) / (v2Var.x - v1Var.x) - minCoordVar);
+        ramp[i] = SInt16(left.y + (coord - left.x) * (right.y - left.y) / (right.x - left.x) - minCoord);
     }
 }
 
