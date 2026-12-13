@@ -2169,7 +2169,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0046D140	Renderer::SubmissionQueueProgram::Load	member	__thiscall	?Load@SubmissionQueueProgram@Renderer@@QAE_NPAX_N@Z	bool Renderer::SubmissionQueueProgram::Load(void* name, bool clearFirst)	src/Rendering/SubmissionQueueProgram.cpp
 0x0046D170	Renderer::SubmissionQueue::SubmissionQueue	member	__thiscall	??0SubmissionQueue@Renderer@@QAE@H@Z	Renderer::SubmissionQueue::SubmissionQueue(int type)	src/Rendering/SubmissionQueue.cpp
 0x0046D190	Renderer::SubmissionQueue::~SubmissionQueue	virtual	__thiscall	??1SubmissionQueue@Renderer@@UAE@XZ	Renderer::SubmissionQueue::~SubmissionQueue()	src/Rendering/SubmissionQueue.cpp
-0x0046D1A0	Renderer::SubmissionQueue::Create	static	__cdecl	?Create@SubmissionQueue@Renderer@@SAPAXH@Z	void * Renderer::SubmissionQueue::Create(int type)	src/Rendering/SubmissionQueue.cpp
+0x0046D1A0	Renderer::SubmissionQueue::Create	static	__cdecl	?Create@SubmissionQueue@Renderer@@SAPAV12@H@Z	Renderer::SubmissionQueue * Renderer::SubmissionQueue::Create(int type)	src/Rendering/SubmissionQueue.cpp
 0x0046D450	Renderer::EmitterManager::WaitForUpdate	virtual	__thiscall	?WaitForUpdate@EmitterManager@Renderer@@UAEXXZ	void Renderer::EmitterManager::WaitForUpdate()	src/Rendering/EmitterManager.cpp
 0x0046D680	Renderer::EmitterManager::~EmitterManager	virtual	__thiscall	??1EmitterManager@Renderer@@UAE@XZ	Renderer::EmitterManager::~EmitterManager()	src/Rendering/EmitterManager.cpp
 0x0046D960	Renderer::EmitterManager::`scalar deleting destructor'	virtual	__thiscall	??_GEmitterManager@Renderer@@UAEPAXI@Z	void *Renderer::EmitterManager::`scalar deleting destructor'(unsigned int flags)	src/Rendering/EmitterManager.cpp

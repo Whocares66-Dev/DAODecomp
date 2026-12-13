@@ -18,7 +18,7 @@ Renderer::SubmissionQueue::~SubmissionQueue()
 
 // From src/Rendering/0x0046D1A0_Renderer_SubmissionQueue_Create.cpp
 // FUNCTION: 0x0046D1A0
-void *Renderer::SubmissionQueue::Create(int type)
+Renderer::SubmissionQueue *Renderer::SubmissionQueue::Create(int type)
 {
     switch (type)
     {

@@ -20,7 +20,7 @@ class SubmissionQueue
     virtual void Render(RenderContext *drawContext) = 0;
     virtual void Clear() = 0;
     SubmissionQueue(int type);
-    static void *Create(int type);
+    static SubmissionQueue *Create(int type);
     int kind; // +0x04 (0 = SubmissionQueueNULL, 1 = SubmissionQueueProgram)
 
   protected:

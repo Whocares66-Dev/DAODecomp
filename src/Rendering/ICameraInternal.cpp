@@ -347,7 +347,7 @@ Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queue
     farDistance = 1000.0f;
     zoomBlend = 0.0f;
     cutoff = 0.0f;
-    queue = static_cast<SubmissionQueue *>(SubmissionQueue::Create(queueType));
+    queue = SubmissionQueue::Create(queueType);
     LoadSubmissionProgram();
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     viewport = mgr->GetCurrentDriver()->CreateViewport();
