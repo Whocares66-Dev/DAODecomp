@@ -129,7 +129,7 @@ static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 
     while (sizeArg)
     {
         sizeArg--;
-        hashVar = ((hashVar << 5) + hashVar) ^ (UInt)dataVar[sizeArg];
+        hashVar = ((hashVar << 5) + hashVar) ^ dataVar[sizeArg];
     }
     return hashVar;
 }
@@ -250,7 +250,7 @@ static UInt GFx_ReadUInt(const UByte *pArg, UInt szArg)
     UInt resVar = 0;
     for (UInt iVar = 0, shiftVar = 0; iVar < szArg; ++iVar, shiftVar += 8)
     {
-        resVar |= ((UInt)pArg[iVar]) << shiftVar;
+        resVar |= UInt(pArg[iVar]) << shiftVar;
     }
     return resVar;
 }
@@ -564,8 +564,8 @@ void GFxSwfPathData::PathsIterator::ReadNext()
 // FUNCTION: 0x00945810
 void GFxSwfPathData::EdgesIterator::GetMoveXY(Float *px, Float *py)
 {
-    *px = (Float)pPathIter->MoveX;
-    *py = (Float)pPathIter->MoveY;
+    *px = pPathIter->MoveX;
+    *py = pPathIter->MoveY;
     if (pPathIter->PathFlags & 0x80)
     {
         *px *= pPathIter->Sfactor;
@@ -575,7 +575,7 @@ void GFxSwfPathData::EdgesIterator::GetMoveXY(Float *px, Float *py)
 
 static inline Float Extremum(Float start, Float control, Float end)
 {
-    Float denominator = (Float)(2.0 * control - start - end);
+    Float denominator = 2.0 * control - start - end;
     return denominator == 0.0f ? -1.0f : (control - start) / denominator;
 }
 
@@ -590,12 +590,12 @@ void GFxSwfPathData::EdgesIterator::GetEdge(Edge *out, bool midpoint)
     switch (pPathIter->Record)
     {
     case PathsIterator::Rec_CurveEdge:
-        out->Cx = (float)(pPathIter->Cx + pPathIter->MoveX);
-        out->Cy = (float)(pPathIter->Cy + pPathIter->MoveY);
+        out->Cx = pPathIter->Cx + pPathIter->MoveX;
+        out->Cy = pPathIter->Cy + pPathIter->MoveY;
         pPathIter->MoveX += pPathIter->Cx + pPathIter->Ax;
         pPathIter->MoveY += pPathIter->Cy + pPathIter->Ay;
-        out->Ax = (float)pPathIter->MoveX;
-        out->Ay = (float)pPathIter->MoveY;
+        out->Ax = pPathIter->MoveX;
+        out->Ay = pPathIter->MoveY;
         if (pPathIter->PathFlags & 0x80)
         {
             out->Cx = pPathIter->Sfactor * out->Cx;
@@ -608,12 +608,12 @@ void GFxSwfPathData::EdgesIterator::GetEdge(Edge *out, bool midpoint)
         pPathIter->ReadNext();
         return;
     case PathsIterator::Rec_StraightEdge:
-        out->Ax = (float)(pPathIter->Dx + pPathIter->MoveX);
-        out->Ay = (float)(pPathIter->Dy + pPathIter->MoveY);
+        out->Ax = pPathIter->Dx + pPathIter->MoveX;
+        out->Ay = pPathIter->Dy + pPathIter->MoveY;
         if (midpoint)
         {
-            out->Cx = (float)(pPathIter->MoveX + pPathIter->Dx * 0.5);
-            out->Cy = (float)(pPathIter->Dy * 0.5 + pPathIter->MoveY);
+            out->Cx = pPathIter->MoveX + pPathIter->Dx * 0.5;
+            out->Cy = pPathIter->Dy * 0.5 + pPathIter->MoveY;
             if (pPathIter->PathFlags & 0x80)
             {
                 out->Cx = pPathIter->Sfactor * out->Cx;
@@ -862,7 +862,7 @@ void GFxPathData::EdgesIterator::GetPlainEdge(PlainEdge *edgeArg)
         }
         ++EdgeIndex;
         CurEdgesInfoMask <<= 1;
-        edgeArg->Size = (UInt)(pVar - edgeArg->Data);
+        edgeArg->Size = pVar - edgeArg->Data;
     }
 }
 
@@ -945,7 +945,7 @@ bool FUN_00945FE0(float x0, float y0, float x1, float y1, float x2, float y2, fl
         return FUN_00944630(x0, y0, x1, y1, x2, y2, x, y);
 
     float t = y1 + y1 - y0 - y2;
-    t = (float)((t == 0.0f) ? -1.0 : ((y1 - y0) / t));
+    t = t == 0.0f ? -1.0f : (y1 - y0) / t;
 
     Float first[6], second[6];
     FUN_00945EC0(x0, y0, x1, y1, x2, y2, t, first, second);
@@ -1010,12 +1010,11 @@ UByte *GFxPathAllocator::AllocPath(UInt edgesDataSizeArg, UInt athSizeArg, UInt 
         UInt deltaVar = 0;
         if (pLastPage)
         {
-            UByte *trVar = pLastPage->GetBufferPtr(freeBytesVar) + 1;
-
-            deltaVar = (UInt)(((UPInt)trVar) & (athSizeArg - 1));
+            const UPInt address = UPInt(pLastPage->GetBufferPtr(freeBytesVar) + 1);
+            deltaVar = address & (athSizeArg - 1);
             deltaVar = ((deltaVar + athSizeArg - 1) & (~(athSizeArg - 1))) - deltaVar;
 
-            UInt delta2Var = (UInt)((UPInt)trVar + deltaVar + athSizeArg * 3) & (edgeSizeArg - 1);
+            UInt delta2Var = (address + deltaVar + athSizeArg * 3) & (edgeSizeArg - 1);
             delta2Var = ((delta2Var + edgeSizeArg - 1) & (~(edgeSizeArg - 1))) - delta2Var;
 
             deltaVar += delta2Var;
@@ -1030,8 +1029,7 @@ UByte *GFxPathAllocator::AllocPath(UInt edgesDataSizeArg, UInt athSizeArg, UInt 
         }
         sizeVar += deltaVar;
     }
-    UByte *trVar = AllocMemoryBlock(sizeForCurrentPageVar, sizeVar);
-    return trVar;
+    return AllocMemoryBlock(sizeForCurrentPageVar, sizeVar);
 }
 
 // FUNCTION: 0x00946320
@@ -1045,185 +1043,185 @@ static inline UInt SignedCoordinateBits(SInt value)
     return value == 0 ? 0 : (UInt(GTL::gabs(value)) << 1);
 }
 
+template <class T> static inline void WriteStyles(UByte *data, const UInt &fill0, const UInt &fill1, const UInt &line)
+{
+    T value = T(fill0);
+    memcpy(data, &value, sizeof(T));
+    value = T(fill1);
+    memcpy(data + sizeof(T), &value, sizeof(T));
+    value = T(line);
+    memcpy(data + sizeof(T) * 2, &value, sizeof(T));
+}
+
+static inline void WriteCoordinate(UByte *&vertices, SInt coordinate)
+{
+    const SInt16 value = SInt16(coordinate);
+    memcpy(vertices, &value, sizeof(value));
+    vertices += sizeof(value);
+}
+
 // FUNCTION: 0x00946330
 void GFxPathPacker::Pack(GFxPathAllocator *allocatorArg, GFxPathData::PathsInfo *pathsInfoArg)
 {
-
     GASSERT((Fill0 & 0x80000000) == 0);
     GASSERT((Fill1 & 0x80000000) == 0);
     GASSERT((Line & 0x80000000) == 0);
 
-    UInt fillNumBitsVar = GBitsUtil::BitCount32(Fill0 | Fill1 | Line);
-    UByte *bufVar = 0;
+    const UInt styleBits = GBitsUtil::BitCount32(Fill0 | Fill1 | Line);
+    UByte *path = 0;
 
     if (NewShape)
     {
-        bufVar = allocatorArg->AllocPath(0, 0, 0);
-        *bufVar = 0;
+        path = allocatorArg->AllocPath(0, 0, 0);
+        *path = 0;
     }
-    else if (fillNumBitsVar <= 8 && EdgesNumBits <= 16 && EdgesIndex <= 4)
+    else if (styleBits <= 8 && EdgesNumBits <= 16 && EdgesIndex <= 4)
     {
+        UByte flags = 0;
+        flags |= GFxPathConsts::PathTypeMask;
+        flags |= ((EdgesIndex - 1) << GFxPathConsts::Path8EdgesCountShift) & GFxPathConsts::Path8EdgesCountMask;
+        UByte edgeTypes = 0;
+        path = allocatorArg->AllocPath((LinesNum + 1) * 2 * 2 + CurvesNum * 4 * 2, 1, 2);
+        WriteStyles<UByte>(path + 1, Fill0, Fill1, Line);
 
-        UByte flagsVar = 0;
-        flagsVar |= GFxPathConsts::PathTypeMask;
-        flagsVar |= ((EdgesIndex - 1) << GFxPathConsts::Path8EdgesCountShift) & GFxPathConsts::Path8EdgesCountMask;
-        UByte edgesTypesVar = 0;
-        bufVar = allocatorArg->AllocPath((LinesNum + 1) * 2 * 2 + CurvesNum * 4 * 2, 1, 2);
-        bufVar[1] = (UByte)Fill0;
-        bufVar[2] = (UByte)Fill1;
-        bufVar[3] = (UByte)Line;
+        UByte *vertices = GFx_AlignedPtr(path + 4, sizeof(SInt16));
 
-        SInt16 *buf16Var = (SInt16 *)GFx_AlignedPtr(bufVar + 4, 2);
+        WriteCoordinate(vertices, Ax);
+        WriteCoordinate(vertices, Ay);
 
-        *buf16Var++ = (SInt16)Ax;
-        *buf16Var++ = (SInt16)Ay;
-
-        UByte iVar, maskVar = 0x01;
-        for (iVar = 0; iVar < EdgesIndex; ++iVar, maskVar <<= 1)
+        UByte mask = 0x01;
+        for (UByte i = 0; i < EdgesIndex; ++i, mask <<= 1)
         {
-            if (Edges[iVar].IsCurve())
+            if (Edges[i].IsCurve())
             {
-                *buf16Var++ = (SInt16)Edges[iVar].Cx;
-                *buf16Var++ = (SInt16)Edges[iVar].Cy;
-                edgesTypesVar |= maskVar;
+                WriteCoordinate(vertices, Edges[i].Cx);
+                WriteCoordinate(vertices, Edges[i].Cy);
+                edgeTypes |= mask;
             }
-            *buf16Var++ = (SInt16)Edges[iVar].Ax;
-            *buf16Var++ = (SInt16)Edges[iVar].Ay;
+            WriteCoordinate(vertices, Edges[i].Ax);
+            WriteCoordinate(vertices, Edges[i].Ay);
         }
-        flagsVar |= (edgesTypesVar << GFxPathConsts::Path8EdgeTypesShift) & GFxPathConsts::Path8EdgeTypesMask;
-        bufVar[0] = flagsVar;
+        flags |= (edgeTypes << GFxPathConsts::Path8EdgeTypesShift) & GFxPathConsts::Path8EdgeTypesMask;
+        path[0] = flags;
     }
     else
     {
-        UByte flagsVar = 0;
-        UInt athSizeFactorVar = 1;
-        if (fillNumBitsVar <= 8)
-            flagsVar |= (1 << GFxPathConsts::PathSizeShift);
-        else if (fillNumBitsVar <= 16)
+        UByte flags = 0;
+        UInt styleBytes = 1;
+        if (styleBits <= 8)
+            flags |= (1 << GFxPathConsts::PathSizeShift);
+        else if (styleBits <= 16)
         {
-            flagsVar |= (2 << GFxPathConsts::PathSizeShift);
-            athSizeFactorVar = 2;
+            flags |= (2 << GFxPathConsts::PathSizeShift);
+            styleBytes = 2;
         }
         else
         {
-            flagsVar |= (3 << GFxPathConsts::PathSizeShift);
-            athSizeFactorVar = 4;
+            flags |= (3 << GFxPathConsts::PathSizeShift);
+            styleBytes = 4;
         }
-        UInt bytesToAllocateVar = 0;
+        UInt extraBytes = 0;
 
-        UInt edgesSizeFactorVar;
+        UInt edgeBytes;
         if (EdgesNumBits > 16 || EdgesIndex > GFC_MAX_UINT16)
         {
-            flagsVar |= GFxPathConsts::PathEdgeSizeMask;
-            edgesSizeFactorVar = 4;
+            flags |= GFxPathConsts::PathEdgeSizeMask;
+            edgeBytes = 4;
         }
         else
-            edgesSizeFactorVar = 2;
+            edgeBytes = 2;
         if (EdgesIndex < 16)
-            flagsVar |= (EdgesIndex & 0xF) << GFxPathConsts::PathEdgesCountShift;
+            flags |= (EdgesIndex & 0xF) << GFxPathConsts::PathEdgesCountShift;
         else
-            bytesToAllocateVar += edgesSizeFactorVar;
+            extraBytes += edgeBytes;
 
         if (EdgesNumBits <= 16)
-            bytesToAllocateVar += (EdgesIndex + 15) / 16 * 2;
+            extraBytes += (EdgesIndex + 15) / 16 * 2;
         else
-            bytesToAllocateVar += (EdgesIndex + 31) / 32 * 4;
+            extraBytes += (EdgesIndex + 31) / 32 * 4;
 
-        bufVar = allocatorArg->AllocPath(bytesToAllocateVar + (LinesNum + 1) * 2 * edgesSizeFactorVar +
-                                             CurvesNum * 4 * edgesSizeFactorVar,
-                                         athSizeFactorVar, edgesSizeFactorVar);
-        bufVar[0] = flagsVar;
-        UByte *alignedBufVar = GFx_AlignedPtr(bufVar + 1, athSizeFactorVar);
-        switch (athSizeFactorVar)
+        path = allocatorArg->AllocPath(extraBytes + (LinesNum + 1) * 2 * edgeBytes + CurvesNum * 4 * edgeBytes,
+                                       styleBytes, edgeBytes);
+        path[0] = flags;
+        UByte *styleData = GFx_AlignedPtr(path + 1, styleBytes);
+        switch (styleBytes)
         {
         case 1:
-            alignedBufVar[0] = (UByte)Fill0;
-            alignedBufVar[1] = (UByte)Fill1;
-            alignedBufVar[2] = (UByte)Line;
+            WriteStyles<UByte>(styleData, Fill0, Fill1, Line);
             break;
-        case 2: {
-            SInt16 *buf16Var = (SInt16 *)alignedBufVar;
-            buf16Var[0] = (SInt16)Fill0;
-            buf16Var[1] = (SInt16)Fill1;
-            buf16Var[2] = (SInt16)Line;
+        case 2:
+            WriteStyles<UInt16>(styleData, Fill0, Fill1, Line);
+            break;
+        case 4:
+            WriteStyles<UInt32>(styleData, Fill0, Fill1, Line);
             break;
         }
-        case 4: {
-            SInt32 *buf32Var = (SInt32 *)alignedBufVar;
-            buf32Var[0] = (SInt32)Fill0;
-            buf32Var[1] = (SInt32)Fill1;
-            buf32Var[2] = (SInt32)Line;
-            break;
-        }
-        }
-        UInt bufIndexVar = 3 * athSizeFactorVar;
-        if (edgesSizeFactorVar == 2)
+        const UInt styleDataSize = 3 * styleBytes;
+        if (edgeBytes == 2)
         {
-            SInt16 *buf16Var = (SInt16 *)GFx_AlignedPtr(alignedBufVar + bufIndexVar, edgesSizeFactorVar);
+            SInt16 *vertices = (SInt16 *)GFx_AlignedPtr(styleData + styleDataSize, edgeBytes);
             if (EdgesIndex >= 16)
-                *buf16Var++ = (SInt16)EdgesIndex;
+                *vertices++ = (SInt16)EdgesIndex;
 
-            *buf16Var++ = (SInt16)Ax;
-            *buf16Var++ = (SInt16)Ay;
+            *vertices++ = (SInt16)Ax;
+            *vertices++ = (SInt16)Ay;
 
-            SInt16 *edgeInfoVar = 0;
-            UInt iVar, maskVar = 0;
-            for (iVar = 0; iVar < EdgesIndex; ++iVar, maskVar <<= 1)
+            SInt16 *edgeInfo = 0;
+            UInt mask = 0;
+            for (UInt i = 0; i < EdgesIndex; ++i, mask <<= 1)
             {
-                if (iVar % 16 == 0)
+                if (i % 16 == 0)
                 {
-
-                    edgeInfoVar = buf16Var++;
-                    *edgeInfoVar = 0;
-                    maskVar = 1;
+                    edgeInfo = vertices++;
+                    *edgeInfo = 0;
+                    mask = 1;
                 }
-                if (Edges[iVar].IsCurve())
+                if (Edges[i].IsCurve())
                 {
-                    *buf16Var++ = (SInt16)Edges[iVar].Cx;
-                    *buf16Var++ = (SInt16)Edges[iVar].Cy;
-                    *edgeInfoVar |= maskVar;
+                    *vertices++ = (SInt16)Edges[i].Cx;
+                    *vertices++ = (SInt16)Edges[i].Cy;
+                    *edgeInfo |= mask;
                 }
-                *buf16Var++ = (SInt16)Edges[iVar].Ax;
-                *buf16Var++ = (SInt16)Edges[iVar].Ay;
+                *vertices++ = (SInt16)Edges[i].Ax;
+                *vertices++ = (SInt16)Edges[i].Ay;
             }
         }
         else
         {
-            SInt32 *buf32Var = (SInt32 *)GFx_AlignedPtr(alignedBufVar + bufIndexVar, edgesSizeFactorVar);
+            SInt32 *vertices = (SInt32 *)GFx_AlignedPtr(styleData + styleDataSize, edgeBytes);
             if (EdgesIndex >= 16)
-                *buf32Var++ = (SInt32)EdgesIndex;
+                *vertices++ = (SInt32)EdgesIndex;
 
-            *buf32Var++ = (SInt32)Ax;
-            *buf32Var++ = (SInt32)Ay;
+            *vertices++ = Ax;
+            *vertices++ = Ay;
 
-            SInt32 *edgeInfoVar = 0;
-            UInt iVar, maskVar = 0;
-            for (iVar = 0; iVar < EdgesIndex; ++iVar, maskVar <<= 1)
+            SInt32 *edgeInfo = 0;
+            UInt mask = 0;
+            for (UInt i = 0; i < EdgesIndex; ++i, mask <<= 1)
             {
-                if (iVar % 32 == 0)
+                if (i % 32 == 0)
                 {
-
-                    edgeInfoVar = buf32Var++;
-                    *edgeInfoVar = 0;
-                    maskVar = 1;
+                    edgeInfo = vertices++;
+                    *edgeInfo = 0;
+                    mask = 1;
                 }
-                if (Edges[iVar].IsCurve())
+                if (Edges[i].IsCurve())
                 {
-                    *buf32Var++ = (SInt32)Edges[iVar].Cx;
-                    *buf32Var++ = (SInt32)Edges[iVar].Cy;
-                    *edgeInfoVar |= maskVar;
+                    *vertices++ = Edges[i].Cx;
+                    *vertices++ = Edges[i].Cy;
+                    *edgeInfo |= mask;
                 }
-                *buf32Var++ = (SInt32)Edges[iVar].Ax;
-                *buf32Var++ = (SInt32)Edges[iVar].Ay;
+                *vertices++ = Edges[i].Ax;
+                *vertices++ = Edges[i].Ay;
             }
         }
     }
-    if (bufVar && pathsInfoArg)
+    if (path && pathsInfoArg)
     {
         if (pathsInfoArg->pPaths == NULL)
         {
-            pathsInfoArg->PathsPageOffset = allocatorArg->GetPageOffset(bufVar);
-            pathsInfoArg->pPaths = bufVar;
+            pathsInfoArg->PathsPageOffset = allocatorArg->GetPageOffset(path);
+            pathsInfoArg->pPaths = path;
         }
         if (NewShape)
             ++pathsInfoArg->ShapesCount;
@@ -1325,11 +1323,11 @@ GFxPathData::EdgesIterator::EdgesIterator(const GFxPathData::PathsIterator &athI
         {
             pVertices32 = (const SInt32 *)(alignedVar);
             if (EdgesCount == 0)
-                EdgesCount = (UInt32)(*pVertices32++);
+                EdgesCount = *pVertices32++;
             GASSERT(EdgesCount > 0);
             MoveX = *pVertices32++;
             MoveY = *pVertices32++;
-            CurEdgesInfo = (UInt32)(*pVertices32++);
+            CurEdgesInfo = *pVertices32++;
 
             pVertices16 = 0;
         }
@@ -1360,10 +1358,12 @@ void GFxPathData::PathsIterator::GetStyles(UInt *fill0Arg, UInt *fill1Arg, UInt 
         }
         else
         {
-            const UInt32 *tr32Var = (const UInt32 *)GFx_AlignedPtr(CurPathsPtr + 1, 4);
-            *fill0Arg = *tr32Var++;
-            *fill1Arg = *tr32Var++;
-            *lineArg = *tr32Var;
+            const UByte *styles = GFx_AlignedPtr(CurPathsPtr + 1, sizeof(UInt32));
+            memcpy(fill0Arg, styles, sizeof(UInt32));
+            styles += sizeof(UInt32);
+            memcpy(fill1Arg, styles, sizeof(UInt32));
+            styles += sizeof(UInt32);
+            memcpy(lineArg, styles, sizeof(UInt32));
         }
     }
     else
@@ -1426,11 +1426,11 @@ void GFxPathData::PathsIterator::SkipComplex()
         {
             vertices32Var = (const SInt32 *)(alignedVar);
             if (edgesCountVar == 0)
-                edgesCountVar = (UInt32)(*vertices32Var++);
+                edgesCountVar = *vertices32Var++;
             GASSERT(edgesCountVar > 0);
 
             vertices32Var += 2;
-            curEdgesInfoVar = (UInt32)(*vertices32Var++);
+            curEdgesInfoVar = *vertices32Var++;
         }
     }
 
@@ -1547,13 +1547,11 @@ GFxSwfPathData::PathsIterator::PathsIterator(const GFxShapeBase *shape)
         {
             Sfactor = 1.0f;
         }
-        SkipPathBytes(Stream, ((PathFlags & Mask_NumBytesInMemCnt) >> Shift_NumBytesInMemCnt) + 1);
+        const UPInt countBytes = ((PathFlags & Mask_NumBytesInMemCnt) >> Shift_NumBytesInMemCnt) + 1;
+        SkipPathBytes(Stream, countBytes);
         if (PathFlags & Flags_HasFillStyles)
         {
-            int offset = static_cast<volatile UPInt &>(Stream.CurByteIndex);
-            unsigned short value = (Stream.pData[offset + 1] << 8) | Stream.pData[offset];
-            Stream.CurByteIndex = offset + 2;
-            CurFillStylesNum = value;
+            CurFillStylesNum = Stream.ReadU16();
         }
         else
         {
@@ -2810,7 +2808,7 @@ void GFxShapeBase::Display(GFxDisplayParams &params, bool edgeAADisabled, GFxCha
         }
 
         s9g->MakeKey(scale9GridKey);
-        for (UInt i = 0, n = (UInt)cachedMeshesS9g->size(); i < n; ++i)
+        for (UInt i = 0, n = cachedMeshesS9g->size(); i < n; ++i)
         {
             GFxMeshSet *m2 = (*cachedMeshesS9g)[i];
             if (m2->Scale9GridFits(scale9GridKey))
@@ -2884,9 +2882,8 @@ void GFxPathPacker::AddLineTo(SInt x, SInt y, UInt numBits)
         EdgesNumBits = (UByte)numBits;
     else if (numBits == 0)
     {
-        UInt ax = x == 0 ? 0 : (UInt(GTL::gabs(x)) << 1);
-        UInt ay = y == 0 ? 0 : (UInt(GTL::gabs(y)) << 1);
-        EdgesNumBits = GTL::gmax(GBitsUtil::BitCount32(ax | ay), EdgesNumBits);
+        EdgesNumBits =
+            GTL::gmax(GBitsUtil::BitCount32(SignedCoordinateBits(x) | SignedCoordinateBits(y)), EdgesNumBits);
     }
     Ex += x;
     Ey += y;
@@ -2896,18 +2893,6 @@ void GFxPathPacker::AddLineTo(SInt x, SInt y, UInt numBits)
 void GFxConstShapeCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *inst)
 {
     shape.Display(context, inst);
-}
-
-static inline unsigned SignedMagnitude(int v)
-{
-    if (v == 0)
-        return 0;
-    return (v < 0 ? -v : v) * 2;
-}
-
-static inline unsigned char MaxByte(unsigned char a, unsigned char b)
-{
-    return a >= b ? a : b;
 }
 
 // Appends a record and updates coordinate totals and bit width.
@@ -2929,65 +2914,9 @@ void GFxPathPacker::AddCurve(SInt cx, SInt cy, SInt ax, SInt ay, UInt n)
         EdgesNumBits = (UByte)n;
     else if (n == 0)
     {
-        unsigned aa = SignedMagnitude(cx), bb = SignedMagnitude(cy), cc = SignedMagnitude(ax), dd = SignedMagnitude(ay);
-        unsigned v = dd | cc | bb | aa;
-        if (v < 0x8000)
-        {
-            if (v < 0x80)
-            {
-                if (v < 8)
-                {
-                    if (v < 2)
-                        n = (v < 1 ? 0 : 1);
-                    else
-                        n = (v < 4 ? 2 : 3);
-                }
-                else if (v < 0x20)
-                    n = (v < 0x10 ? 4 : 5);
-                else
-                    n = (v < 0x40 ? 6 : 7);
-            }
-            else if (v < 0x800)
-            {
-                if (v < 0x200)
-                    n = (v < 0x100 ? 8 : 9);
-                else
-                    n = (v < 0x400 ? 10 : 11);
-            }
-            else if (v < 0x2000)
-                n = (v < 0x1000 ? 12 : 13);
-            else
-                n = (v < 0x4000 ? 14 : 15);
-        }
-        else if (v < 0x800000)
-        {
-            if (v < 0x80000)
-            {
-                if (v < 0x20000)
-                    n = (v < 0x10000 ? 16 : 17);
-                else
-                    n = (v < 0x40000 ? 18 : 19);
-            }
-            else if (v < 0x200000)
-                n = (v < 0x100000 ? 20 : 21);
-            else
-                n = (v < 0x400000 ? 22 : 23);
-        }
-        else if (v < 0x8000000)
-        {
-            if (v < 0x2000000)
-                n = (v < 0x1000000 ? 24 : 25);
-            else
-                n = (v < 0x4000000 ? 26 : 27);
-        }
-        else if (v < 0x20000000)
-            n = (v < 0x10000000 ? 28 : 29);
-        else if (v < 0x40000000)
-            n = 30;
-        else
-            n = (v < 0x80000000u ? 31 : 32);
-        n = MaxByte(EdgesNumBits, (unsigned char)n);
-        EdgesNumBits = (UByte)n;
+        const UInt bits =
+            SignedCoordinateBits(cx) | SignedCoordinateBits(cy) | SignedCoordinateBits(ax) | SignedCoordinateBits(ay);
+        EdgesNumBits = GTL::gmax(GBitsUtil::BitCount32(bits), EdgesNumBits);
     }
     Ex += cx + ax;
     Ey += cy + ay;
@@ -3304,7 +3233,7 @@ void GFxConstShapeWithStyles::Read(GFxLoadProcess *p, GFxTagType tagType, UInt l
     GFxConstShapeNoStyles::Read(p, tagType, lenInBytes, withStyle, &fillStyles, &lineStyles, NULL);
     if (fillStyles.size())
     {
-        FillStylesNum = (UInt)fillStyles.size();
+        FillStylesNum = fillStyles.size();
         pFillStyles = static_cast<GFxFillStyle *>(GALLOC(FillStylesNum * sizeof(GFxFillStyle)));
         GFxFillStyle *dst = pFillStyles;
         for (UInt i = 0; i < FillStylesNum; ++i)
@@ -3312,7 +3241,7 @@ void GFxConstShapeWithStyles::Read(GFxLoadProcess *p, GFxTagType tagType, UInt l
     }
     if (lineStyles.size())
     {
-        LineStylesNum = (UInt)lineStyles.size();
+        LineStylesNum = lineStyles.size();
         pLineStyles = static_cast<GFxLineStyle *>(GALLOC(LineStylesNum * sizeof(GFxLineStyle)));
         GFxLineStyle *dst = pLineStyles;
         for (UInt i = 0; i < LineStylesNum; ++i)
@@ -3374,8 +3303,8 @@ inline void GFxShapeWithStyles::vf13_00944590(const GFxFillStyle **fills, UInt *
 // FUNCTION: 0x0094CE40
 inline void GFxShapeWithStyles::vf12_009445C0(GFxDisplayParams *params) const
 {
-    params->FillStylesNum = (UInt)FillStyles.size();
-    params->LineStylesNum = (UInt)LineStyles.size();
+    params->FillStylesNum = FillStyles.size();
+    params->LineStylesNum = LineStyles.size();
     params->pFillStyles = params->FillStylesNum > 0 ? &FillStyles[0] : NULL;
     params->pLineStyles = params->LineStylesNum > 0 ? &LineStyles[0] : NULL;
 }
