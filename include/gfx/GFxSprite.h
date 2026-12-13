@@ -196,7 +196,7 @@ class GFxSprite : public GFxASCharacter
         UserDataHolder(GASStringContext *psc); // 0x00964DC0
     };
 
-    GFxCharacterHandle *pHitArea;
+    GPtr<GFxCharacterHandle> pHitArea;
     GFxSprite *pHitAreaHolder;
     UserDataHolder *pUserDataHolder;
     UByte Flags;

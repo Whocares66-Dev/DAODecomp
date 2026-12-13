@@ -3460,21 +3460,13 @@ void GFxSprite::SetHitArea(GFxASCharacter *phitArea)
     SPInt idx = GetHitAreaIndex();
     if (phitArea)
     {
-        GFxCharacterHandle *handle = phitArea->GetCharacterHandle();
-        if (handle)
-            handle->AddRef();
-        GFxCharacterHandle *&hitArea = pHitArea;
-        if (hitArea)
-            hitArea->Release();
-        hitArea = handle;
+        pHitArea = phitArea->GetCharacterHandle();
         if (idx == -1)
             pRoot->SpritesWithHitArea.push_back(this);
         static_cast<GFxSprite *>(phitArea)->pHitAreaHolder = this;
     }
     else
     {
-        if (pHitArea)
-            pHitArea->Release();
         pHitArea = 0;
         if (idx > -1)
             pRoot->SpritesWithHitArea.remove(idx);
@@ -3712,8 +3704,8 @@ bool GFxSprite::SetMemberRaw(GASStringContext *psc, const GASString &name, const
 GFxSprite::GFxSprite(GFxTimelineDef *defArg, GFxMovieDefImpl *defImplArg, GFxMovieRoot *prArg,
                      GFxASCharacter *parentArg, GFxResourceId idArg, bool loadedSeparatelyArg)
     : GFxASCharacter(defImplArg, parentArg, idArg), pDef(defArg), pRoot(prArg), pScale9Grid(0),
-      PlayStatePriv(GFxMovie::Playing), CurrentFrame(0), Level(-1), pRootNode(0), pHitArea(0), pHitAreaHolder(0),
-      pUserDataHolder(0), Flags(0), MouseStatePriv(UP)
+      PlayStatePriv(GFxMovie::Playing), CurrentFrame(0), Level(-1), pRootNode(0), pHitAreaHolder(0), pUserDataHolder(0),
+      Flags(0), MouseStatePriv(UP)
 {
     pMaskCharacter = NULL;
 
@@ -3868,8 +3860,6 @@ GFxSprite::~GFxSprite()
     ClearDisplayList();
     delete pScale9Grid;
     delete pUserDataHolder;
-    if (pHitArea)
-        pHitArea->Release();
 }
 
 // FUNCTION: 0x0096D640
