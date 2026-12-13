@@ -2425,6 +2425,11 @@ static inline Float SpriteAlphaFromPercent(Float percent)
     return percent * 255.0f / 100.0f;
 }
 
+static inline UInt OpaqueSpriteColor(GASNumber rgb)
+{
+    return UInt(rgb) | 0xff000000;
+}
+
 // FUNCTION: 0x009692A0
 void GFx_SpriteBeginFill(const GASFnCall &fnArg)
 {
@@ -2434,7 +2439,7 @@ void GFx_SpriteBeginFill(const GASFnCall &fnArg)
 
     if (fnArg.NArgs > 0)
     {
-        UInt rgbaVar = UInt(fnArg.Arg(0).ToNumber(fnArg.Env)) | 0xFF000000;
+        UInt rgbaVar = OpaqueSpriteColor(fnArg.Arg(0).ToNumber(fnArg.Env));
         if (fnArg.NArgs > 1)
         {
             const Float alpha = SpriteAlphaFromPercent(fnArg.Arg(1).ToNumber(fnArg.Env));
@@ -2630,6 +2635,11 @@ void GFx_SpriteLineGradientStyle(const GASFnCall &fnArg)
         GFx_SpriteCreateGradient(fnArg, fillStyleVar);
 }
 
+static inline GFxImageResource *BitmapImage(GASObject *bitmap)
+{
+    return static_cast<GASBitmapData *>(bitmap)->GetImage();
+}
+
 // FUNCTION: 0x00969C60
 void GFx_SpriteBeginBitmapFill(const GASFnCall &fnArg)
 {
@@ -2644,8 +2654,7 @@ void GFx_SpriteBeginBitmapFill(const GASFnCall &fnArg)
         if (!objVar || objVar->GetObjectType() != GASObject::Object_BitmapData)
             return;
 
-        GASBitmapData *bmpDataVar = static_cast<GASBitmapData *>(objVar.GetPtr());
-        GFxImageResource *imageResVar = bmpDataVar->GetImage();
+        GFxImageResource *imageResVar = BitmapImage(objVar);
         if (!imageResVar)
             return;
 
@@ -2728,7 +2737,7 @@ void GFx_SpriteLineStyle(const GASFnCall &fnArg)
 
         if (fnArg.NArgs > 1)
         {
-            rgbaVar = UInt(fnArg.Arg(1).ToNumber(fnArg.Env)) | 0xFF000000;
+            rgbaVar = OpaqueSpriteColor(fnArg.Arg(1).ToNumber(fnArg.Env));
 
             if (fnArg.NArgs > 2)
             {
@@ -3995,8 +4004,7 @@ void GFx_SpriteAttachBitmap(const GASFnCall &fnArg)
         return;
     }
 
-    GASBitmapData *bmpDataVar = static_cast<GASBitmapData *>(objVar.GetPtr());
-    GFxImageResource *imageResVar = bmpDataVar->GetImage();
+    GFxImageResource *imageResVar = BitmapImage(objVar);
     if (!imageResVar)
     {
         spriteVar->LogScriptWarning("Error: %s.attachBitmap() failed - no image set in BitmapData.\n",
