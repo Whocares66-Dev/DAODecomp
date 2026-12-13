@@ -20,7 +20,8 @@ float LeanController::Decay(unsigned int dtMs)
         }
         else
         {
-            decayStep = __min(static_cast<float>(dtMs) * static_cast<double>(0.05f), decayStep * 1.5);
+            const double decayRate = 0.05f;
+            decayStep = __min(static_cast<float>(dtMs) * decayRate, decayStep * 1.5);
         }
         if (lean < 0.0f)
         {
@@ -34,21 +35,26 @@ float LeanController::Decay(unsigned int dtMs)
     return lean;
 }
 
+static inline void ResetLean(LeanController &controller)
+{
+    Math::Vector4f v(0.0f, 0.0f, 0.0f);
+    _mm_store_ps(&controller.direction.x, v.v);
+    controller.lean = 0.0f;
+    controller.decayStep = 0.0f;
+    controller.hasDirection = 0;
+}
+
 // FUNCTION: 0x00A6DE80
 LeanController::LeanController() : direction(0.0f, 0.0f, 0.0f)
 {
-    Math::Vector4f v(0.0f, 0.0f, 0.0f);
-    _mm_store_ps(&direction.x, v.v);
-    lean = 0.0f;
-    decayStep = 0.0f;
-    hasDirection = 0;
+    ResetLean(*this);
 }
 
 static inline float DotDirection(const Math::Vector4f &heading, const Math::Vector4f &direction)
 {
     // Preserve VC8's x87 component load order.
     const volatile float &directionX = direction.x;
-    return float(directionX * heading.x + direction.y * heading.y + direction.z * heading.z);
+    return directionX * heading.x + direction.y * heading.y + direction.z * heading.z;
 }
 
 static inline __m128 CrossDirection(const Math::Vector4f &direction, const Math::Vector4f &heading)
@@ -75,16 +81,17 @@ float LeanController::Update(unsigned int dtMs, const Math::Vector4f *heading)
     float dot = DotDirection(*heading, direction);
     dot = __max(-1.0f, __min(1.0f, dot));
     float angle = acosf(dot);
-    float milliradians = static_cast<float>(angle * 1000.0);
-    float wholeMilliradians = static_cast<float>(floor(static_cast<double>(milliradians)));
+    float milliradians = angle * 1000.0;
+    float wholeMilliradians = floor(static_cast<double>(milliradians));
     if (wholeMilliradians == 0.0f)
     {
         direction.v = heading->v;
         return 0.0f;
     }
     float elapsedMs = static_cast<float>(dtMs);
-    float elapsedSeconds = static_cast<float>(elapsedMs / 1000.0);
-    float targetLean = static_cast<float>(angle / (elapsedSeconds * 1.5707951784133911));
+    float elapsedSeconds = elapsedMs / 1000.0;
+    const double quarterTurn = 1.5707951784133911;
+    float targetLean = angle / (elapsedSeconds * quarterTurn);
     targetLean = __max(0.0f, __min(1.0f, targetLean));
     Math::Vector4f cross;
     cross.v = CrossDirection(direction, *heading);
@@ -100,16 +107,13 @@ float LeanController::Update(unsigned int dtMs, const Math::Vector4f *heading)
         {
             decayStep = elapsedSeconds;
         }
+        else if ((lean > 0.0f && targetLean < 0.0f) || (lean < 0.0f && targetLean > 0.0f))
+        {
+            decayStep = __max(elapsedMs * 0.05f, decayStep * 1.5f);
+        }
         else
         {
-            if (((lean > 0.0f) && (targetLean < 0.0f)) || ((lean < 0.0f) && (targetLean > 0.0f)))
-            {
-                decayStep = __max(elapsedMs * 0.05f, decayStep * 1.5f);
-            }
-            else
-            {
-                decayStep = __min(elapsedMs * 0.002f, decayStep * 1.5f);
-            }
+            decayStep = __min(elapsedMs * 0.002f, decayStep * 1.5f);
         }
         if (lean <= targetLean)
         {
@@ -130,9 +134,5 @@ float LeanController::Update(unsigned int dtMs, const Math::Vector4f *heading)
 // FUNCTION: 0x00A6E200
 void LeanController::Reset()
 {
-    Math::Vector4f v(0.0f, 0.0f, 0.0f);
-    _mm_store_ps(&direction.x, v.v);
-    lean = 0.0f;
-    decayStep = 0.0f;
-    hasDirection = 0;
+    ResetLean(*this);
 }
