@@ -50,22 +50,20 @@ void GFxFontCompactor::computeBounds(int *x1, int *y1, int *x2, int *y2) const
             {
                 const VertexType *end = &TmpVertices[contour.DataStart + (++k)];
                 int endX = end->x >> 1;
-                Float t = GMath2D::CalcQuadCurveExtremum(Float(x), Float(ctrl->x >> 1), Float(endX));
+                Float t = GMath2D::CalcQuadCurveExtremum(x, ctrl->x >> 1, endX);
                 Float px, py;
                 if (t > 0.0f && t < 1.0f)
                 {
-                    GMath2D::CalcPointOnQuadCurve(Float(x), Float(y), Float(ctrl->x >> 1), Float(ctrl->y),
-                                                  Float(end->x >> 1), Float(end->y), t, &px, &py);
+                    GMath2D::CalcPointOnQuadCurve(x, y, ctrl->x >> 1, ctrl->y, end->x >> 1, end->y, t, &px, &py);
                     int roundedY = int(Float(floor(py)) + 0.5);
                     int roundedX = int(Float(floor(px)) + 0.5);
                     GrowBounds(x1, y1, x2, y2, roundedX, roundedY);
                 }
                 int endY = end->y;
-                t = GMath2D::CalcQuadCurveExtremum(Float(y), Float(ctrl->y), Float(endY));
+                t = GMath2D::CalcQuadCurveExtremum(y, ctrl->y, endY);
                 if (t > 0.0f && t < 1.0f)
                 {
-                    GMath2D::CalcPointOnQuadCurve(Float(x), Float(y), Float(ctrl->x >> 1), Float(ctrl->y),
-                                                  Float(end->x >> 1), Float(end->y), t, &px, &py);
+                    GMath2D::CalcPointOnQuadCurve(x, y, ctrl->x >> 1, ctrl->y, end->x >> 1, end->y, t, &px, &py);
                     int roundedY = int(Float(floor(py)) + 0.5);
                     int roundedX = int(Float(floor(px)) + 0.5);
                     GrowBounds(x1, y1, x2, y2, roundedX, roundedY);
