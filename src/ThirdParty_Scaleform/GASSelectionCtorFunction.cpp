@@ -65,13 +65,7 @@ void GASSelectionProto::GlobalCtor(const GASFnCall &fn)
 
 static inline bool FindFocusPath(GASEnvironment *env, const GASString &path, GASValue *presult)
 {
-    GASEnvironment::GetVarParams params;
-    params.pVarName = &path;
-    params.pResult = presult;
-    params.pWithStack = 0;
-    params.ppLastTarget = 0;
-    params.pOwner = 0;
-    params.ExcludeFlags = 0;
+    const GASEnvironment::GetVarParams params = {&path, presult, 0, 0, 0, 0};
     return env->FindVariable(&params);
 }
 
@@ -142,6 +136,13 @@ void GASSelectionCtorFunction::GetFocus(const GASFnCall &fn)
     }
 }
 
+static inline GFxEditTextCharacter *FocusedTextField(const GPtr<GFxASCharacter> &focused)
+{
+    if (focused && focused->GetObjectType() == GASObjectInterface::Object_TextField)
+        return static_cast<GFxEditTextCharacter *>(focused.GetPtr());
+    return NULL;
+}
+
 // FUNCTION: 0x009BE6F0
 void GASSelectionCtorFunction::GetCaretIndex(const GASFnCall &fn)
 {
@@ -149,8 +150,8 @@ void GASSelectionCtorFunction::GetCaretIndex(const GASFnCall &fn)
     if (fn.Env)
     {
         GPtr<GFxASCharacter> focused = SelectionFocus(fn.Env);
-        if (focused && focused->GetObjectType() == GASObjectInterface::Object_TextField)
-            fn.Result->SetNumber(static_cast<GFxEditTextCharacter *>(focused.GetPtr())->GetCaretIndex());
+        if (GFxEditTextCharacter *text = FocusedTextField(focused))
+            fn.Result->SetNumber(text->GetCaretIndex());
     }
 }
 
@@ -161,11 +162,8 @@ void GASSelectionCtorFunction::SetSelection(const GASFnCall &fn)
     if (fn.Env)
     {
         GPtr<GFxASCharacter> focused = SelectionFocus(fn.Env);
-        if (focused && focused->GetObjectType() == GASObjectInterface::Object_TextField)
-        {
-            GFxEditTextCharacter *text = static_cast<GFxEditTextCharacter *>(focused.GetPtr());
+        if (GFxEditTextCharacter *text = FocusedTextField(focused))
             text->SetSelection((SPInt)fn.Arg(0).ToNumber(fn.Env), (SPInt)fn.Arg(1).ToNumber(fn.Env));
-        }
     }
 }
 
@@ -176,8 +174,8 @@ void GASSelectionCtorFunction::GetBeginIndex(const GASFnCall &fn)
     if (fn.Env)
     {
         GPtr<GFxASCharacter> focused = SelectionFocus(fn.Env);
-        if (focused && focused->GetObjectType() == GASObjectInterface::Object_TextField)
-            fn.Result->SetNumber(static_cast<GFxEditTextCharacter *>(focused.GetPtr())->GetBeginIndex());
+        if (GFxEditTextCharacter *text = FocusedTextField(focused))
+            fn.Result->SetNumber(text->GetBeginIndex());
     }
 }
 
@@ -188,8 +186,8 @@ void GASSelectionCtorFunction::GetEndIndex(const GASFnCall &fn)
     if (fn.Env)
     {
         GPtr<GFxASCharacter> focused = SelectionFocus(fn.Env);
-        if (focused && focused->GetObjectType() == GASObjectInterface::Object_TextField)
-            fn.Result->SetNumber(static_cast<GFxEditTextCharacter *>(focused.GetPtr())->GetEndIndex());
+        if (GFxEditTextCharacter *text = FocusedTextField(focused))
+            fn.Result->SetNumber(text->GetEndIndex());
     }
 }
 
@@ -353,7 +351,7 @@ void GASSelection::QueueSetFocus(GASEnvironment *penv, GFxASCharacter *pNewFocus
         params.push_back(GASValue(pNewFocus));
     else
         params.push_back(GASValue(GASValue::NULLTYPE));
-    params.push_back(GASValue((int)fmt));
+    params.push_back(GASValue(fmt));
     GFxMovieRoot::ActionEntry *pe = penv->GetMovieRoot()->InsertEmptyAction();
     pe->SetAction(penv->GetMovieRoot()->GetLevelMovie(0), DoTransferFocus, &params);
 }
