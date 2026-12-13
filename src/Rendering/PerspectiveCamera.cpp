@@ -72,16 +72,7 @@ void Renderer::PerspectiveCamera::SetProjectionParameters(float fieldOfView, flo
 // FUNCTION: 0x00A25AA0
 float Renderer::PerspectiveCamera::GetAspectCorrection()
 {
-    float correction;
-    if (this->useDriverAspect != 0)
-    {
-        correction = Graphics::GetCurrentDriver()->GetAspectCorrection();
-    }
-    else
-    {
-        correction = 1.0f;
-    }
-    return correction;
+    return useDriverAspect ? Graphics::GetCurrentDriver()->GetAspectCorrection() : 1.0f;
 }
 
 // FUNCTION: 0x00A25AD0
@@ -94,18 +85,12 @@ void Renderer::PerspectiveCamera::BuildProjection()
 
 // FUNCTION: 0x00A25B30
 Renderer::PerspectiveCamera::PerspectiveCamera(const ECBase::ECString &name, bool applyAspectCorrection, int queueType)
-    : ICameraInternal(name, queueType), fieldOfView(1.5707963705062866f)
+    : ICameraInternal(name, queueType), fieldOfView(1.5707963705062866f), aspectRatio(1.0f)
 {
-    this->aspectRatio = 1.0f;
-    if (GetEclipseGame() != 0)
-    {
-        if (GetEclipseGame()->f259 == 0)
-        {
-            this->useDriverAspect = applyAspectCorrection;
-            return;
-        }
-    }
-    this->useDriverAspect = 0;
+    if (GetEclipseGame() != 0 && GetEclipseGame()->f259 == 0)
+        useDriverAspect = applyAspectCorrection;
+    else
+        useDriverAspect = 0;
 }
 
 using Math::Vector4f;
@@ -199,64 +184,55 @@ void Renderer::PerspectiveCamera::GetFrustumCorners(Vector3f *out)
     _mm_store_ps(&out[7].x, _mm_add_ps(dy2.v, out[5].simd));
 }
 
+static inline void SetPlaneDifference(Math::Plane &plane, Vector4f &normal, const Math::Matrix4x4f::Row &a,
+                                      const Math::Matrix4x4f::Row &b)
+{
+    normal.x = a.x - b.x;
+    normal.y = a.y - b.y;
+    normal.z = a.z - b.z;
+    const float distance = a.w - b.w;
+    plane.SetFromNormalDistance(&normal.v, distance, true);
+}
+
+static inline void SetPlaneSum(Math::Plane &plane, Vector4f &normal, const Math::Matrix4x4f::Row &a,
+                               const Math::Matrix4x4f::Row &b)
+{
+    normal.x = a.x + b.x;
+    normal.y = a.y + b.y;
+    normal.z = a.z + b.z;
+    const float distance = a.w + b.w;
+    plane.SetFromNormalDistance(&normal.v, distance, true);
+}
+
 // From src/Rendering/0x00A25FF0_Renderer_PerspectiveCamera_GetFrustumPlanes.cpp
 // FUNCTION: 0x00A25FF0
-void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planesOut)
+void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planes)
 {
-    Math::Vector4f pos;
     Math::Vector4f off;
-    float far;
-    float d;
     Math::Vector4f n(0.0f, 0.0f, 0.0f);
-    Math::Plane *planes = planesOut;
     Math::Matrix4x4f vp;
     Math::Matrix4x4f::Multiply(&vp, &GetProjectionMatrix(), &GetViewMatrix());
-    float *m = vp.m;
 
-    n.x = (volatile float &)m[12] + m[0];
-    n.y = m[13] + m[1];
-    n.z = m[14] + m[2];
-    d = m[15] + m[3];
-    planes[0].SetFromNormalDistance(&n.v, d, true);
-
-    n.x = m[12] - m[0];
-    n.y = m[13] - m[1];
-    n.z = m[14] - m[2];
-    d = m[15] - m[3];
-    planes[1].SetFromNormalDistance(&n.v, d, true);
-
-    n.x = m[12] - m[4];
-    n.y = m[13] - m[5];
-    n.z = m[14] - m[6];
-    d = m[15] - m[7];
-    planes[2].SetFromNormalDistance(&n.v, d, true);
-
-    n.x = m[4] + m[12];
-    n.y = m[5] + m[13];
-    n.z = m[6] + m[14];
-    d = m[7] + m[15];
-    planes[3].SetFromNormalDistance(&n.v, d, true);
-
-    n.x = m[8] + m[12];
-    n.y = m[9] + m[13];
-    n.z = m[10] + m[14];
-    d = m[11] + m[15];
-    planes[4].SetFromNormalDistance(&n.v, d, true);
+    n.x = (volatile float &)vp.row3.x + vp.row0.x;
+    n.y = vp.row3.y + vp.row0.y;
+    n.z = vp.row3.z + vp.row0.z;
+    planes[0].SetFromNormalDistance(&n.v, vp.row3.w + vp.row0.w, true);
+    SetPlaneDifference(planes[1], n, vp.row3, vp.row0);
+    SetPlaneDifference(planes[2], n, vp.row3, vp.row1);
+    SetPlaneSum(planes[3], n, vp.row1, vp.row3);
+    SetPlaneSum(planes[4], n, vp.row2, vp.row3);
 
     Math::Vector4f &fwd = n;
     GetForward(&fwd.x);
     Math::Vector4f farNormal;
     Vector3::Normalized(&farNormal, &fwd);
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
+    Math::Vector4f pos(0.0f, 0.0f, 0.0f);
     GetPosition(&pos.x);
-    far = farDistance;
-    off.x = fwd.x * far;
-    off.y = fwd.y * far;
-    off.z = fwd.z * far;
+    const float far = farDistance;
+    SetXYZ(off, fwd.x * far, fwd.y * far, fwd.z * far);
 
     pos.v = _mm_add_ps(pos.v, off.v);
+
     // Far plane normal
     const float normalX = -fwd.x;
     off.x = normalX;
@@ -264,11 +240,9 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planesOut)
     off.y = normalY;
     const float normalZ = -fwd.z;
     off.z = normalZ;
-    farNormal.x = normalX;
-    farNormal.y = normalY;
-    farNormal.z = normalZ;
-    d = ((const volatile Math::Vector4f &)off).x * pos.x + ((const volatile Math::Vector4f &)off).y * pos.y +
-        ((const volatile Math::Vector4f &)off).z * pos.z;
+    SetXYZ(farNormal, normalX, normalY, normalZ);
+    const float d = ((const volatile Math::Vector4f &)off).x * pos.x +
+                    ((const volatile Math::Vector4f &)off).y * pos.y + ((const volatile Math::Vector4f &)off).z * pos.z;
     planes[5].SetFromNormalDistance(&farNormal.v, -d, true);
 }
 
