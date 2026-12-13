@@ -156,8 +156,8 @@ extern const unsigned int DAT_00B58E0C;
 // FUNCTION: 0x00A32B50
 CNetLayerSessionInfo::CNetLayerSessionInfo()
 {
-    minPlayers = (unsigned char)255;
-    maxPlayers = (unsigned char)255;
+    minPlayers = 255;
+    maxPlayers = 255;
     sessionId = 0;
     playerCount = 0;
     sessionFlags = 0;
@@ -303,7 +303,6 @@ void CNetLayer::SetResolvedHost(hostent *hostent)
 // FUNCTION: 0x00A330D0
 int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int length)
 {
-    unsigned int len = length;
     unsigned char *out;
     unsigned int size;
     unsigned long decodedLength;
@@ -311,7 +310,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
     ZStream *stream;
     int result;
 
-    if (len < DAT_00B58E10)
+    if (length < DAT_00B58E10)
         return 0;
     const CNetLayerWindow::FrameHeader *header = static_cast<const CNetLayerWindow::FrameHeader *>(frame);
     unsigned char *bytes = static_cast<unsigned char *>(frame);
@@ -320,16 +319,16 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
     if (length < DAT_00B58E10 + 4)
         return 0;
     {
-        unsigned char *p = bytes + DAT_00B58E10;
-        decodedLength = p[0];
-        decodedLength += (p[1] << 8);
-        decodedLength += (p[2] << 16);
-        decodedLength += (p[3] << 24);
+        const unsigned char *payload = bytes + DAT_00B58E10;
+        decodedLength = payload[0];
+        decodedLength += payload[1] << 8;
+        decodedLength += payload[2] << 16;
+        decodedLength += payload[3] << 24;
         size = decodedLength;
     }
     if (size > 0x100000)
         return 0;
-    if (size >= 0x20000)
+    if (size >= sizeof(bufferB))
         out = new unsigned char[size];
     else
         out = (unsigned char *)bufferB;
@@ -344,15 +343,14 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
     }
     else
     {
-        int connection = sender;
-        if (connection == -2)
+        if (sender == -2)
             goto deliver;
         unsigned int i = 0;
         unsigned int limit = highestWindowIndex;
-        CNetLayerWindow *window = windows;
         do
         {
-            if (window->inUse == 1 && window->connectionId == connection && window->inflStream != 0)
+            CNetLayerWindow &window = windows[i];
+            if (window.inUse == 1 && window.connectionId == sender && window.inflStream != 0)
             {
                 stream = windows[i].inflStream;
                 stream->nextIn = bytes + DAT_00B58E10 + 4;
@@ -363,22 +361,21 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
                 stream->avail_out = size;
                 stream->total_out = 0;
                 result = inflate(stream, 2);
-                size = size - stream->avail_out;
+                size -= stream->avail_out;
                 goto decoded;
             }
-            i = i + 1;
-            ++window;
+            ++i;
         } while (i <= limit);
         goto deliver;
     }
 decoded:
     if (result != 0)
     {
-        if (size >= 0x20000)
+        if (size >= sizeof(bufferB))
             delete[] out;
-        size = size * 2;
+        size *= 2;
         decodedLength = size;
-        if (size >= 0x20000)
+        if (size >= sizeof(bufferB))
             out = new unsigned char[size];
         else
             out = (unsigned char *)bufferB;
@@ -397,18 +394,18 @@ decoded:
                 stream->avail_out = size;
                 stream->total_out = 0;
                 result = inflate(stream, 2);
-                size = size - stream->avail_out;
+                size -= stream->avail_out;
             }
             if (result == 0)
                 goto deliver;
-            if (size >= 0x20000)
+            if (size >= sizeof(bufferB))
                 delete[] out;
         }
         return 0;
     }
 deliver:
     result = owner->DeliverFrame(sender, out, decodedLength, 0);
-    if (size >= 0x20000)
+    if (size >= sizeof(bufferB))
         delete[] out;
     return result;
 }
@@ -499,18 +496,18 @@ int CNetLayer::QueueOutgoingMessage(int target, const void *data, unsigned int s
                     hdr[7] |= 2;
                     hdr[8] = 0;
                     hdr[9] = 1;
-                    hdr[11] = (unsigned char)size;
+                    hdr[11] = size;
                     if (size > 0xffff)
                     {
                         hdr[7] |= 0x80;
-                        hdr[10] = (unsigned char)(size >> 8);
-                        hdr[12] = (unsigned char)(size >> 24);
-                        hdr[13] = (unsigned char)(size >> 16);
+                        hdr[10] = size >> 8;
+                        hdr[12] = size >> 24;
+                        hdr[13] = size >> 16;
                     }
                     else
                     {
                         hdr[7] &= 0x7f;
-                        hdr[10] = (unsigned char)(size >> 8);
+                        hdr[10] = size >> 8;
                         hdr[12] = 0;
                         hdr[13] = 0;
                     }
@@ -564,53 +561,44 @@ int CNetLayer::QueueOutgoingMessage(int target, const void *data, unsigned int s
 int CNetLayer::PurgeStaleEndpoints()
 {
     internal->ClearEndpointPins();
-    int *w = &windows[0].endpointId;
-    int n = 4;
-    do
+    for (unsigned int i = 0; i < 4; ++i)
     {
-        if (w[-2] == 1)
+        CNetLayerWindow &window = windows[i];
+        if (window.inUse == 1)
         {
-            internal->SetEndpointPin(w[0], 1);
-            internal->SetEndpointPin(w[1], 1);
+            internal->SetEndpointPin(window.endpointId, 1);
+            internal->SetEndpointPin(window.endpointAddress, 1);
         }
-        w += sizeof(CNetLayerWindow) / sizeof(int);
-        n = n - 1;
-    } while (n != 0);
-    internal->PurgeIdleEndpoints(0x1e);
-    return n + 1;
+    }
+    internal->PurgeIdleEndpoints(30);
+    return 1;
 }
 
 // FUNCTION: 0x00A33730
 int CNetLayer::FindConnectionByEndpoint(int endpointId, int *outIndex)
 {
-    unsigned int i = 0;
-    while (!(windows[i].inUse == 1 && windows[i].endpointId == endpointId))
+    for (unsigned int i = 0; i < 4; ++i)
     {
-        i = i + 1;
-        if (i >= 4)
+        if (windows[i].inUse == 1 && windows[i].endpointId == endpointId)
         {
-            return 0;
+            *outIndex = i;
+            return 1;
         }
     }
-    *outIndex = (int)i;
-    return 1;
+    return 0;
 }
 
 // FUNCTION: 0x00A33770
 int CNetLayer::FindActiveConnection(int id, int *outIndex)
 {
-    unsigned int i = 0;
-    CNetLayerWindow *p = windows;
-    do
+    for (unsigned int i = 0; i < 4; ++i)
     {
-        if (p->inUse == 1 && p->connectionId == id)
+        if (windows[i].inUse == 1 && windows[i].connectionId == id)
         {
             *outIndex = i;
             return 1;
         }
-        i++;
-        ++p;
-    } while (i < 4);
+    }
     return 0;
 }
 
@@ -619,10 +607,10 @@ int CNetLayer::GetPlayerEndpointId(int playerIndex, int *outEndpointId)
 {
     if (players[playerIndex].inUse != 0)
     {
-        unsigned int w = players[playerIndex].windowIndex;
-        if (windows[w].inUse != 0)
+        unsigned int windowIndex = players[playerIndex].windowIndex;
+        if (windows[windowIndex].inUse != 0)
         {
-            *outEndpointId = windows[w].endpointId;
+            *outEndpointId = windows[windowIndex].endpointId;
             return 1;
         }
     }
@@ -632,7 +620,8 @@ int CNetLayer::GetPlayerEndpointId(int playerIndex, int *outEndpointId)
 // FUNCTION: 0x00A337F0
 int CNetLayer::AllocateConnection(int idA, int idB, int *outIndex)
 {
-    int freeIndex = -1;
+    const unsigned int noWindow = 0xffffffff;
+    unsigned int freeIndex = noWindow;
     for (unsigned int i = 0; i < 4; ++i)
     {
         CNetLayerWindow *w = &windows[i];
@@ -641,10 +630,10 @@ int CNetLayer::AllocateConnection(int idA, int idB, int *outIndex)
             *outIndex = i;
             return 1;
         }
-        if (freeIndex == -1 && w->inUse == 0)
+        if (freeIndex == noWindow && w->inUse == 0)
             freeIndex = i;
     }
-    if (freeIndex != -1)
+    if (freeIndex != noWindow)
     {
         windows[freeIndex].endpointId = idB;
         CNetLayerWindow *w = &windows[freeIndex];
@@ -655,7 +644,7 @@ int CNetLayer::AllocateConnection(int idA, int idB, int *outIndex)
         w->StartAckTimer();
         w->StartIdleTimer();
         w->ResetCompressionStreams();
-        if (highestWindowIndex < (unsigned int)freeIndex)
+        if (highestWindowIndex < freeIndex)
             highestWindowIndex = freeIndex;
         *outIndex = freeIndex;
         return 1;
@@ -764,7 +753,7 @@ int CNetLayer::vfunction50(unsigned int code)
 // FUNCTION: 0x00A33AB0
 int CNetLayer::KeepHostEndpointAlive()
 {
-    char local[16];
+    char address[16];
     if (GetTickCount() - lastKeepAliveTick >= 3000)
     {
         if (joinInProgress == 0)
@@ -772,8 +761,8 @@ int CNetLayer::KeepHostEndpointAlive()
             if (sessionListingMode == 1)
             {
                 CNetLayerInternal *pi = internal;
-                memcpy(local, &pi->listingHostIpv4Address, sizeof(pi->listingHostIpv4Address));
-                FindOrAddEndpoint(DAT_00B58E00, local, 0, pi->listingHostPort);
+                memcpy(address, &pi->listingHostIpv4Address, sizeof(pi->listingHostIpv4Address));
+                FindOrAddEndpoint(DAT_00B58E00, address, 0, pi->listingHostPort);
             }
             else
             {
@@ -792,9 +781,8 @@ int CNetLayer::UpdateSessionEntryPing(unsigned int index)
         return 0;
     if (sessionEntries[index].pingStarted == 0)
     {
-        unsigned int k = 0;
         sessionEntries[index].pingStarted = 1;
-        for (k = 0; k < 4; k++)
+        for (unsigned int k = 0; k < 4; ++k)
         {
             if (k < 4)
                 sessionEntries[index].pingSendTicks[k] = 0xffffffff;
@@ -830,24 +818,26 @@ int CNetLayer::RecordSessionEntryPing(unsigned int index)
 
     for (k = 3; k >= 0; k--)
     {
-        int d;
+        int elapsed;
         if (GetSessionEntryPingReply(sessionEntries, index, k) < GetSessionEntryPingSend(sessionEntries, index, k))
-            d = 10;
+            elapsed = 10;
         else
-            d = GetSessionEntryPingReply(sessionEntries, index, k) - GetSessionEntryPingSend(sessionEntries, index, k);
-        CNetLayerSessionListEntry *e = &sessionEntries[index];
-        e->pingTotal += d;
-        e->pingCount += 1;
+            elapsed =
+                GetSessionEntryPingReply(sessionEntries, index, k) - GetSessionEntryPingSend(sessionEntries, index, k);
+        CNetLayerSessionListEntry &entry = sessionEntries[index];
+        entry.pingTotal += elapsed;
+        ++entry.pingCount;
         SetSessionEntryMark(index, 1);
     }
 
 clear:
-    for (int j = 0; j < 4; j++)
+    for (int j = 0; j < 4; ++j)
     {
-        if ((unsigned int)j < 4)
-            sessionEntries[index].pingSendTicks[j] = 0xffffffff;
-        if ((unsigned int)j < 4)
-            sessionEntries[index].pingReplyTicks[j] = 0xffffffff;
+        unsigned int sample = j;
+        if (sample < 4)
+            sessionEntries[index].pingSendTicks[sample] = 0xffffffff;
+        if (sample < 4)
+            sessionEntries[index].pingReplyTicks[sample] = 0xffffffff;
     }
     sessionEntries[index].pingDeadlineTick = 0xffffffff;
     sessionEntries[index].pingStarted = 0;
@@ -862,7 +852,7 @@ void CNetLayer::ClearSessionPageMarks(unsigned int page)
     {
         do
         {
-            if ((unsigned int)sessionEntries[i].endpointId != DAT_00B58DF4)
+            if (sessionEntries[i].endpointId != DAT_00B58DF4)
                 sessionEntries[i].mark = 0;
             ++i;
         } while (i <= pageMarkLimit[page]);
@@ -881,7 +871,7 @@ int CNetLayer::GetEndpointAddress(int endpointId, int *outKind, unsigned int **o
 int CNetLayer::FindOrAddEndpoint(int kind, const void *address, void *unused, unsigned int port)
 {
     int result = internal->FindOrAddEndpoint(kind, address, unused, port);
-    if ((unsigned int)result == DAT_00B58DF4)
+    if (result == DAT_00B58DF4)
     {
         PurgeStaleEndpoints();
         result = internal->FindOrAddEndpoint(kind, address, unused, port);
@@ -943,7 +933,7 @@ int CNetLayer::GetSessionEntryPort(unsigned int index)
 // FUNCTION: 0x00A33F00
 CNetLayerSessionListEntry *CNetLayer::GetSessionListEntry(unsigned int index)
 {
-    if (index >= sessionEntryCount || (unsigned int)sessionEntries[index].endpointId == DAT_00B58DF4)
+    if (index >= sessionEntryCount || sessionEntries[index].endpointId == DAT_00B58DF4)
         return 0;
     return sessionEntries + index;
 }
@@ -1249,14 +1239,13 @@ unsigned int CNetLayer::ComputeCrc32(unsigned char *data, unsigned int length)
 {
     unsigned int crc = 0;
     unsigned int i = 0;
-    if (!(length <= 0))
+    if (length > 0)
     {
-        const unsigned char *p = data;
         do
         {
-            unsigned int t = crc32Table[(p[i] ^ crc) & 0xff];
+            unsigned int tableValue = crc32Table[(data[i] ^ crc) & 0xff];
             ++i;
-            crc = (crc >> 8) ^ t;
+            crc = (crc >> 8) ^ tableValue;
         } while (i < length);
     }
     return crc;
@@ -1268,11 +1257,10 @@ void CNetLayer::StampFrameChecksum(void *packet, unsigned int length)
     if (length >= DAT_00B58E10)
     {
         unsigned int skip = DAT_00B58E14;
-        unsigned int crc = ComputeCrc32((unsigned char *)packet + skip, length - skip);
-        unsigned short v = (unsigned short)crc;
+        unsigned short checksum = ComputeCrc32(static_cast<unsigned char *>(packet) + skip, length - skip);
         CNetLayerWindow::FrameHeader *header = static_cast<CNetLayerWindow::FrameHeader *>(packet);
-        header->checksum[0] = (unsigned char)(v >> 8);
-        header->checksum[1] = (unsigned char)v;
+        header->checksum[0] = checksum >> 8;
+        header->checksum[1] = checksum;
     }
 }
 
@@ -1281,10 +1269,10 @@ int CNetLayer::VerifyFrameChecksum(void *packet, unsigned int length)
 {
     if (length < DAT_00B58E10)
         return 0;
-    unsigned int crc = ComputeCrc32((unsigned char *)packet + DAT_00B58E14, length - DAT_00B58E14);
+    unsigned short checksum = ComputeCrc32(static_cast<unsigned char *>(packet) + DAT_00B58E14, length - DAT_00B58E14);
     const CNetLayerWindow::FrameHeader *header = static_cast<const CNetLayerWindow::FrameHeader *>(packet);
-    unsigned short stored = (unsigned short)(header->checksum[0] * 0x100 + header->checksum[1]);
-    if (stored == (unsigned short)crc && header->marker == 'R')
+    unsigned short stored = (header->checksum[0] << 8) + header->checksum[1];
+    if (stored == checksum && header->marker == 'R')
         return 1;
     return 0;
 }
@@ -1293,7 +1281,7 @@ int CNetLayer::VerifyFrameChecksum(void *packet, unsigned int length)
 int CNetLayer::SendToEndpoint(int endpointId, const void *data, unsigned int length, int kind, int port)
 {
     if (endpointId != -1)
-        return internal->SendDatagram(endpointId, data, length, kind, static_cast<unsigned short>(port));
+        return internal->SendDatagram(endpointId, data, length, kind, port);
     return 0;
 }
 
@@ -1442,7 +1430,7 @@ int CNetLayer::QueueFragmentedMessage(int target, const void *data, unsigned int
         return QueueOutgoingMessage(target, data, length, flags);
 
     // A clear bit 2 selects channel 1.
-    unsigned char inverted = static_cast<unsigned char>(~flags);
+    unsigned char inverted = ~flags;
     int channel = inverted >> 2;
     if (channel & 1)
         channel = 1;
@@ -1462,8 +1450,9 @@ int CNetLayer::QueueFragmentedMessage(int target, const void *data, unsigned int
             if (flags & 0x20)
                 frame[7] |= 1;
             frame[7] |= 2;
-            frame[8] = static_cast<unsigned char>(static_cast<unsigned short>(fragments) >> 8);
-            frame[9] = static_cast<unsigned char>(fragments);
+            unsigned short fragmentCount = fragments;
+            frame[8] = fragmentCount >> 8;
+            frame[9] = fragmentCount;
         }
         if (channel == 1)
             frame[7] |= 8;
@@ -1548,93 +1537,91 @@ CNetLayerSessionListEntry::~CNetLayerSessionListEntry()
 // FUNCTION: 0x00A34CC0
 int CNetLayer::SendMessage(int targetId, unsigned char *data, unsigned int size, unsigned int flags)
 {
-    int local10 = targetId;
+    int target = targetId;
     if (targetId == -3)
     {
         if (hostWindowIndex != -1)
-            local10 = windows[hostWindowIndex].connectionId;
+            target = windows[hostWindowIndex].connectionId;
         else
             return 0;
     }
     if ((flags & 1) != 0 || size < 0x80)
-        return QueueFragmentedMessage(local10, data, size, flags);
-    unsigned int sourceLen = size;
+        return QueueFragmentedMessage(target, data, size, flags);
 
-    ZStream *strm = 0;
-    int local4 = 0;
-    int bVar1 = 0;
-    unsigned int local14 = size + 0x10;
-    int iVar3;
-    unsigned char *p;
-    size = local14;
-    if (local14 >= 0x20000)
-        p = new unsigned char[local14];
+    ZStream *stream = 0;
+    int queued = 0;
+    int usingStream = false;
+    unsigned int capacity = size + 16;
+    int result;
+    unsigned char *output;
+    unsigned long compressedSize = capacity;
+    if (capacity >= sizeof(bufferA))
+        output = new unsigned char[capacity];
     else
-        p = (unsigned char *)bufferA;
+        output = (unsigned char *)bufferA;
 
     if (targetId != -2)
     {
-        unsigned int idx = 0;
-        for (; idx <= highestWindowIndex; ++idx)
+        for (unsigned int i = 0; i <= highestWindowIndex; ++i)
         {
-            if (windows[idx].inUse == 1 && windows[idx].connectionId == targetId && windows[idx].deflStream != 0)
+            if (windows[i].inUse == 1 && windows[i].connectionId == targetId && windows[i].deflStream != 0)
             {
-                flags = flags | 0x20;
-                strm = windows[idx].deflStream;
-                strm->nextIn = data;
-                strm->avail_in = sourceLen;
-                strm->total_in = 0;
-                strm->next_out = (int)(p + 4);
-                bVar1 = 1;
-                strm->avail_out = size;
-                strm->total_out = 0;
-                iVar3 = deflate(strm, 2);
-                size = size - strm->avail_out;
-                goto LAB_end1;
+                flags |= 0x20;
+                stream = windows[i].deflStream;
+                stream->nextIn = data;
+                stream->avail_in = size;
+                stream->total_in = 0;
+                stream->next_out = (int)(output + 4);
+                usingStream = true;
+                stream->avail_out = compressedSize;
+                stream->total_out = 0;
+                result = deflate(stream, 2);
+                compressedSize -= stream->avail_out;
+                goto compressed;
             }
         }
     }
-    iVar3 = compress2(p + 4, (unsigned long *)&size, data, sourceLen, 7);
+    result = compress2(output + 4, &compressedSize, data, size, 7);
 
-LAB_end1:
-    if (iVar3 != 0)
+compressed:
+    if (result != 0)
     {
-        if (local14 >= 0x20000)
-            delete[] p;
-        local14 = local14 * 2;
-        size = local14;
-        if (local14 >= 0x20000)
-            p = new unsigned char[local14];
+        if (capacity >= sizeof(bufferA))
+            delete[] output;
+        capacity *= 2;
+        compressedSize = capacity;
+        if (capacity >= sizeof(bufferA))
+            output = new unsigned char[capacity];
         else
-            p = (unsigned char *)bufferA;
-        if (!bVar1)
+            output = (unsigned char *)bufferA;
+        if (!usingStream)
         {
-            iVar3 = compress2(p + 4, (unsigned long *)&size, data, sourceLen, 7);
+            result = compress2(output + 4, &compressedSize, data, size, 7);
         }
         else
         {
-            strm->nextIn = data;
-            strm->avail_in = sourceLen;
-            strm->total_in = 0;
-            strm->next_out = (int)(p + 4);
-            strm->avail_out = size;
-            strm->total_out = 0;
-            iVar3 = deflate(strm, 2);
-            size = size - strm->avail_out;
+            stream->nextIn = data;
+            stream->avail_in = size;
+            stream->total_in = 0;
+            stream->next_out = (int)(output + 4);
+            stream->avail_out = compressedSize;
+            stream->total_out = 0;
+            result = deflate(stream, 2);
+            compressedSize -= stream->avail_out;
         }
-        if (iVar3 != 0)
-            goto LAB_end2;
     }
-    p[0] = (unsigned char)sourceLen;
-    p[1] = (unsigned char)(sourceLen >> 8);
-    p[2] = (unsigned char)(sourceLen >> 0x10);
-    p[3] = (unsigned char)(sourceLen >> 0x18);
-    local4 = QueueFragmentedMessage(local10, p, size + 4, flags | 0x10);
+    if (result == 0)
+    {
+        output[0] = size;
+        output[1] = size >> 8;
+        output[2] = size >> 16;
+        output[3] = size >> 24;
+        queued = QueueFragmentedMessage(target, output, compressedSize + 4, flags | 0x10);
+    }
 
-LAB_end2:
-    if (local14 >= 0x20000)
-        delete[] p;
-    return local4;
+    if (capacity >= sizeof(bufferA))
+        delete[] output;
+    return queued;
 }
 
 // FUNCTION: 0x00A34F00
@@ -1745,7 +1732,8 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
 
     unsigned count;
     ECBase::ECString *list;
-    if (static_cast<char>(listKind) == 1)
+    char kind = listKind;
+    if (kind == 1)
     {
         if (historyHostCount <= 0)
             goto done;
@@ -1754,7 +1742,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
         count = historyHostCount;
         list = historyHosts;
     }
-    else if (static_cast<char>(listKind) == 2)
+    else if (kind == 2)
     {
         if (favoriteHostCount <= 0)
             goto done;
@@ -1765,7 +1753,7 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
     }
     else
     {
-        if (static_cast<char>(listKind) != 3 || buddyHostCount <= 0)
+        if (kind != 3 || buddyHostCount <= 0)
             goto done;
         listName = "Buddy";
         result = 1;
@@ -1810,8 +1798,8 @@ CNetLayer::CNetLayer() : unk43210(0)
     initialized = 0;
     sessionEntries = 0;
     sessionEntryCount = 0;
-    memset(bufferA, 0, 0x20000);
-    memset(bufferB, 0, 0x20000);
+    memset(bufferA, 0, sizeof(bufferA));
+    memset(bufferB, 0, sizeof(bufferB));
     BuildCrc32Table();
 }
 
@@ -1826,7 +1814,7 @@ inline CNetLayerPlayerInfo *CNetLayer::GetPlayerInfo(unsigned int index)
 // FUNCTION: 0x00A35660
 inline int CNetLayer::HasSessionListEntries()
 {
-    if (sessionEntries != 0 && (unsigned int)sessionEntries->endpointId != DAT_00B58DF4)
+    if (sessionEntries != 0 && sessionEntries->endpointId != DAT_00B58DF4)
         return 1;
     return 0;
 }
@@ -1842,7 +1830,7 @@ inline int CNetLayer::IsConnectedToHost()
 // FUNCTION: 0x00A356A0
 inline unsigned int CNetLayer::GetStartMenuReturnArgument()
 {
-    return (unsigned int)(startMenuReturnArgument);
+    return startMenuReturnArgument;
 }
 
 // FUNCTION: 0x00A356B0
@@ -1868,7 +1856,7 @@ inline unsigned int CNetLayer::GetSessionPageFlag(unsigned int page)
 // FUNCTION: 0x00A35710
 inline unsigned int CNetLayer::vfunction60()
 {
-    return (unsigned int)(windowState2);
+    return windowState2;
 }
 
 // FUNCTION: 0x00A35720
@@ -1886,7 +1874,7 @@ inline unsigned short CNetLayer::vfunction68()
 // FUNCTION: 0x00A35740
 inline unsigned int CNetLayer::HasQueuedOutgoing()
 {
-    return (unsigned int)(anyWindowHasQueuedOutgoing);
+    return anyWindowHasQueuedOutgoing;
 }
 
 // FUNCTION: 0x00A35750
