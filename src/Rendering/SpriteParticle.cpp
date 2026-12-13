@@ -26,11 +26,11 @@ static inline __m128 LoadAlignedXYZ(const Vector3 *v)
     return _mm_load_ps(&v->x);
 }
 
-static inline const Vector3 &Negate(Vector3 &out, const __m128 &v)
+static inline const Vector3 &Negate(Vector3 &out, const Vector3f &v)
 {
-    out.x = -v.m128_f32[0];
-    out.y = -v.m128_f32[1];
-    out.z = -v.m128_f32[2];
+    out.x = -v.x;
+    out.y = -v.y;
+    out.z = -v.z;
     return out;
 }
 
@@ -144,10 +144,9 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
 
     if (frame->inheritsMotion && dt > Math::EPSILON)
     {
-        const __m128 previousOrigin = frame->previousInheritPosition.v;
         Vector3f rotatedPosition;
         Vector3f rotatedVelocity;
-        Vector3f relativePosition(_mm_sub_ps(position.simd, previousOrigin));
+        Vector3f relativePosition(_mm_sub_ps(position.simd, frame->previousInheritPosition.v));
         frame->previousInheritRotationConjugate.RotateTwoVectors(relativePosition.xyz, velocity.xyz,
                                                                  rotatedPosition.xyz, rotatedVelocity.xyz);
         frame->inheritRotation.RotateTwoVectors(rotatedPosition.xyz, rotatedVelocity.xyz, position.xyz, velocity.xyz);
@@ -166,7 +165,7 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
         motion.intermediateVelocity.x = forceStep.x * 0.5;
         motion.intermediateVelocity.y = forceStep.y * 0.5;
         motion.intermediateVelocity.z = forceStep.z * 0.5;
-        const Math::Vector4f initialPosition(position.x, position.y, position.z);
+        const Vector3f initialPosition(position);
         ScaleXYZ(motion.delta, initialVelocity, accelerationStep);
 
         __m128 halfAcceleration = motion.intermediateVelocity.v;
@@ -178,7 +177,7 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
         motion.intermediateVelocity.v = _mm_add_ps(velocity.simd, motion.delta.simd);
         ScaleXYZ(motion.delta, motion.intermediateVelocity, dt);
         float currentAge = age;
-        position.simd = _mm_add_ps(initialPosition.v, motion.delta.simd);
+        position.simd = _mm_add_ps(initialPosition.simd, motion.delta.simd);
 
         float previousAge = currentAge - dt;
         const Math::Vector4f gravityStep(0.0f, 0.0f,
@@ -207,11 +206,8 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
     else
     {
         float inverseLength = FastInvSqrt(target.lengthSquared);
-        Math::Vector4f factors;
-        factors.x = inverseLength;
-        factors.y = inverseLength;
-        factors.z = inverseLength;
-        direction.simd = _mm_mul_ps(factors.v, direction.simd);
+        const Vector3f factors(inverseLength, inverseLength, inverseLength);
+        direction.simd = _mm_mul_ps(factors.simd, direction.simd);
     }
 
     if (settings->targetRadius == -1.0f)
@@ -333,10 +329,10 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
     switch (params->orientationMode)
     {
     case 0: {
-        Negate(vectors.axis.xyz, context->cameraUp.simd);
+        Negate(vectors.axis.xyz, context->cameraUp);
         axisA = vectors.axis.simd;
         axisB = context->cameraRight.simd;
-        Negate(vectors.axis.xyz, context->cameraForward.simd);
+        Negate(vectors.axis.xyz, context->cameraForward);
         normal = vectors.axis.simd;
         break;
     }
@@ -359,17 +355,16 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
     }
     case 3: {
         Vector3::NormalizedPair(
-            Negate(vectors.negativeAxis, velocity.simd),
-            *Vector3::Cross(&velocityAxis.xyz, &Negate(vectors.axis.xyz, velocity.simd), &context->cameraForward.xyz),
+            Negate(vectors.negativeAxis, velocity),
+            *Vector3::Cross(&velocityAxis.xyz, &Negate(vectors.axis.xyz, velocity), &context->cameraForward.xyz),
             axisA.m128_f32, axisB.m128_f32);
         normal = LoadAlignedXYZ(Vector3::Cross(&velocityNormal.xyz, &axisAXYZ, &axisBXYZ));
         break;
     }
     case 4: {
-        const __m128 origin = context->cameraPosition.simd;
-        axisDirection.simd = _mm_sub_ps(position.simd, origin);
-        const Vector3 &down = Negate(vectors.negativeAxis, Vector3f::UnitZ().simd);
-        Vector3::NormalizedPair(Negate(vectors.axis.xyz, Vector3f::UnitZ().simd),
+        axisDirection.simd = _mm_sub_ps(position.simd, context->cameraPosition.simd);
+        const Vector3 &down = Negate(vectors.negativeAxis, Vector3f::UnitZ());
+        Vector3::NormalizedPair(Negate(vectors.axis.xyz, Vector3f::UnitZ()),
                                 *Vector3::Cross(&originAxis.xyz, &down, &axisDirection.xyz), axisA.m128_f32,
                                 axisB.m128_f32);
         normal = LoadAlignedXYZ(Vector3::Cross(&rotatedAxis.xyz, &axisAXYZ, &axisBXYZ));
@@ -410,8 +405,8 @@ static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &
     else
     {
         Vector3f basis(Vector3f::Uninitialized);
-        Negate(basis.xyz, direction.simd);
-        Negate(direction.xyz, direction.simd);
+        Negate(basis.xyz, direction);
+        Negate(direction.xyz, direction);
         Vector3f difference(_mm_sub_ps(p.position.simd, context.cameraPosition.simd));
         Vector3::NormalizedPair(direction.xyz, *Vector3::Cross(&side.xyz, &basis.xyz, &difference.xyz),
                                 p.axisA.m128_f32, p.axisB.m128_f32);
