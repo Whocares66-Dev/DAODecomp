@@ -28,7 +28,7 @@ bool AddTemplateFunction(const wchar_t *(*func)(const wchar_t *), const ECBase::
 
 struct TemplateFunctionRegistrar
 {
-    __forceinline TemplateFunctionRegistrar(const wchar_t *(*func)(const wchar_t *), const ECBase::ECString &name)
+    TemplateFunctionRegistrar(const wchar_t *(*func)(const wchar_t *), const ECBase::ECString &name)
     {
         AddTemplateFunction(func, name);
     }
