@@ -153,12 +153,11 @@ class CCItem : public CCObject, public CItem
     void ApplyProperties(CCObject *wearer, CCItem *outerItem);     // 0x00759A40
 
     // own fields (CItem ends at +0x4A8)
-    unsigned int wearerId;   // +0x4A8: the creature wearing it, -1 when not
-                             // (InitDefaults 0x00752F5C)
-    int reserved4AC;         // +0x4AC (InitDefaults 0x00752F60, CopyFrom 0x007589D0)
-    unsigned char droppable; // +0x4B0 (SaveToStruct 0x00754071)
-    unsigned char stealable; // +0x4B1 (0x007540A0)
-    char pad_4B2[0x4B4 - 0x4B2];
+    unsigned int wearerId;             // +0x4A8: the creature wearing it, -1 when not
+                                       // (InitDefaults 0x00752F5C)
+    int reserved4AC;                   // +0x4AC (InitDefaults 0x00752F60, CopyFrom 0x007589D0)
+    unsigned char droppable;           // +0x4B0 (SaveToStruct 0x00754071)
+    unsigned char stealable;           // +0x4B1 (0x007540A0)
     unsigned int bodyTintMaskOverride; // +0x4B4 (CAppearance::SetSlotFromItem 0x00748E2C)
     unsigned int bodyTintOverride;     // +0x4B8 (0x00748E36)
     // inline accessors ReadFields 0x007572D0 reads and writes through (the
@@ -223,17 +222,15 @@ class CCItem : public CCObject, public CItem
         properties; // +0x680 "Properties"
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >,
                          SmartData::IndexedMemberLookup>
-        propertyPowers;                        // +0x69C "PropertyPowers"
-    ECBase::ECDynArray<int> propertyEffectIds; // +0x6B8 (constructor 0x00756D3B)
-    ECBase::ECDynArray<int> propertyVfxIds;    // +0x6C8 (constructor 0x00756D47)
-    int currentVfxPropertyId;                  // +0x6D8 (IsCurrentVfxProperty 0x00752D66); 200000
-                                               // when none
-    unsigned int currentVfxPower;              // +0x6DC (ApplyPropertyVfx 0x00759073)
-    int baseItemType;                          // +0x6E0 (GetBaseItemType 0x00752C70)
-    int showMaterial;                          // +0x6E4 (GetShowMaterial 0x00752C80)
-    bool dataTreeRegistered;                   // +0x6E8 (RegisterDataTree 0x00754719)
-    char pad_6E9[0x6EC - 0x6E9];
+        propertyPowers;                            // +0x69C "PropertyPowers"
+    ECBase::ECDynArray<int> propertyEffectIds;     // +0x6B8 (constructor 0x00756D3B)
+    ECBase::ECDynArray<int> propertyVfxIds;        // +0x6C8 (constructor 0x00756D47)
+    int currentVfxPropertyId;                      // +0x6D8 (IsCurrentVfxProperty 0x00752D66); 200000
+                                                   // when none
+    unsigned int currentVfxPower;                  // +0x6DC (ApplyPropertyVfx 0x00759073)
+    int baseItemType;                              // +0x6E0 (GetBaseItemType 0x00752C70)
+    int showMaterial;                              // +0x6E4 (GetShowMaterial 0x00752C80)
+    bool dataTreeRegistered;                       // +0x6E8 (RegisterDataTree 0x00754719)
     ECBase::ECDynArray<unsigned int> reservations; // +0x6EC (constructor 0x00756D58; GetReservationCount
                                                    // 0x006A9600)
-    char pad_6FC[0x700 - 0x6FC];
 };

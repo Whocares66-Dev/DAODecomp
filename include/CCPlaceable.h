@@ -213,43 +213,35 @@ class CCPlaceable : public CCObject, public ItemPossessor
     int reserved608;                                 // +0x608 (InitFields 0x0074EA90)
     int reserved60C;                                 // +0x60C (InitFields 0x0074EA90)
     unsigned char usesOwnRoom;                       // +0x610 (AIUpdate 0x0074D8E3)
-    char pad_611[0x614 - 0x611];
-    int dieWhenEmpty;          // +0x614 (0x00750813)
-    int cannotAddItems;        // +0x618 (0x0075081B)
-    unsigned char reserved61C; // +0x61C (InitFields 0x0074EA90)
-    char pad_61D[0x620 - 0x61D];
-    int isStatic;           // +0x620 (0x00750734)
-    int noObjectId;         // +0x624 (InitFields 0x0074EF1D)
-    int trapFlag;           // +0x628 (0x0075061C)
-    int trapDetectable;     // +0x62C (0x007505B9)
-    int trapOneShot;        // +0x630 (0x00750639)
-    int reserved634;        // +0x634 (InitFields 0x0074EA90)
-    unsigned char baseType; // +0x638 (0x0075087D): a door when 1
-    char pad_639[0x63C - 0x639];
-    float turnRate;            // +0x63C (0x007508BF)
-    unsigned char reserved640; // +0x640 (InitFields 0x0074EA90)
-    char pad_641[0x644 - 0x641];
-    int trapDetection;      // +0x644 (0x007505E6)
-    int trapDisarm;         // +0x648 (0x007505C7)
-    unsigned char trapType; // +0x64C (0x00750652)
-    char pad_64D[0x650 - 0x64D];
-    int reserved650;                 // +0x650 (copy ctor 0x00752110)
-    PlaceableStateTable *stateTable; // +0x654 (0x00750927)
-    unsigned short state;            // +0x658 (0x007506DF)
-    char pad_65A[0x65C - 0x65A];
-    float roomDarkness;                   // +0x65C (AIUpdate 0x0074D91F)
-    unsigned int trapCreator;             // +0x660 (0x00750671)
-    unsigned int lootableObjectId;        // +0x664 (0x007506B4)
-    unsigned short bodyBagAppearanceType; // +0x668 (0x0074CB65)
-    char pad_66A[0x66C - 0x66A];
-    int health;            // +0x66C (GetHealth 0x00750F50)
-    int maxHealth;         // +0x670 (GetMaxHealth 0x00750F60)
-    float occlusionFactor; // +0x674 (SoundOcclusionCache::Query 0x00A2C913)
+    int dieWhenEmpty;                                // +0x614 (0x00750813)
+    int cannotAddItems;                              // +0x618 (0x0075081B)
+    unsigned char reserved61C;                       // +0x61C (InitFields 0x0074EA90)
+    int isStatic;                                    // +0x620 (0x00750734)
+    int noObjectId;                                  // +0x624 (InitFields 0x0074EF1D)
+    int trapFlag;                                    // +0x628 (0x0075061C)
+    int trapDetectable;                              // +0x62C (0x007505B9)
+    int trapOneShot;                                 // +0x630 (0x00750639)
+    int reserved634;                                 // +0x634 (InitFields 0x0074EA90)
+    unsigned char baseType;                          // +0x638 (0x0075087D): a door when 1
+    float turnRate;                                  // +0x63C (0x007508BF)
+    unsigned char reserved640;                       // +0x640 (InitFields 0x0074EA90)
+    int trapDetection;                               // +0x644 (0x007505E6)
+    int trapDisarm;                                  // +0x648 (0x007505C7)
+    unsigned char trapType;                          // +0x64C (0x00750652)
+    int reserved650;                                 // +0x650 (copy ctor 0x00752110)
+    PlaceableStateTable *stateTable;                 // +0x654 (0x00750927)
+    unsigned short state;                            // +0x658 (0x007506DF)
+    float roomDarkness;                              // +0x65C (AIUpdate 0x0074D91F)
+    unsigned int trapCreator;                        // +0x660 (0x00750671)
+    unsigned int lootableObjectId;                   // +0x664 (0x007506B4)
+    unsigned short bodyBagAppearanceType;            // +0x668 (0x0074CB65)
+    int health;                                      // +0x66C (GetHealth 0x00750F50)
+    int maxHealth;                                   // +0x670 (GetMaxHealth 0x00750F60)
+    float occlusionFactor;                           // +0x674 (SoundOcclusionCache::Query 0x00A2C913)
     SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup>
         inventory;         // +0x678 "Inventory" (InitFields 0x0074EE4D; ctor 0x00750E49)
     int reserved688;       // +0x688 (InitFields 0x0074EA90)
     unsigned short action; // +0x68C (0x0074FC4F)
-    char pad_68E[0x690 - 0x68E];
     // +0x690 (constructed by FixedArray::FixedArray 0x00455B30 at 0x00750E5B; ApplyWalkPatch 0x0074DBE4):
     // each element is a `new AreaGridEntry` from the .pwk file (0x007500E0) and the destructor
     // deletes them through FixedArray<AreaGridEntry *>::DeleteElements 0x0074D470
@@ -268,14 +260,10 @@ class CCPlaceable : public CCObject, public ItemPossessor
     float height;                                      // +0x6C8 (GetHeight 0x00750F80)
     unsigned char stateAnimationPlaying;               // +0x6CC (0x0074FA66)
     unsigned char collisionEventRaised;                // +0x6CD (0x0074DB08)
-    char pad_6CE[0x6D0 - 0x6CE];
-    int spawnHandled;           // +0x6D0 (SetLocation 0x00750B42)
-    unsigned char loadFinished; // +0x6D4 (OnModelReady 0x007520A7)
-    char pad_6D5[0x6D8 - 0x6D5];
-    int collisionMask;     // +0x6D8 (0x0074F861)
-    float targetFacing;    // +0x6DC (SetFacingAngle 0x0074BB1B)
-    unsigned char turning; // +0x6E0 (0x0074BB14)
-    char pad_6E1[0x6E4 - 0x6E1];
-    int roomSeenState; // +0x6E4 (SetRoomSeenState 0x0074BDEE)
-    char pad_6E8[0x6F0 - 0x6E8];
+    int spawnHandled;                                  // +0x6D0 (SetLocation 0x00750B42)
+    unsigned char loadFinished;                        // +0x6D4 (OnModelReady 0x007520A7)
+    int collisionMask;                                 // +0x6D8 (0x0074F861)
+    float targetFacing;                                // +0x6DC (SetFacingAngle 0x0074BB1B)
+    unsigned char turning;                             // +0x6E0 (0x0074BB14)
+    int roomSeenState;                                 // +0x6E4 (SetRoomSeenState 0x0074BDEE)
 };
