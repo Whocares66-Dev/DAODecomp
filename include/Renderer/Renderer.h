@@ -11,14 +11,6 @@
 #include "Renderer/ClearColor.h"
 #include "Renderer/ShaderParameterList.h"
 #include "Renderer/FrameBufferEffects.h"
-namespace Graphics
-{
-class MemoryFootprintTally;
-}
-namespace Graphics
-{
-class ICamera;
-}
 
 struct HWND__;
 namespace D3DDriver
@@ -28,6 +20,8 @@ class D3DGraphicsDriverManager;
 namespace Graphics
 {
 class GraphicsDriver;
+class ICamera;
+class MemoryFootprintTally;
 class MaterialObjectInstance;
 class RenderTarget;
 class SwapChain;
@@ -128,31 +122,9 @@ template <class T> class VectorAtOrEmpty : public std::vector<T>
     static T s_default;
 };
 template <class T> T VectorAtOrEmpty<T>::s_default;
-} // namespace Renderer
 
-// Free functions defined in Renderer.cpp, declared here once for all users.
-namespace Graphics
-{
-class GraphicsDriver;
-} // namespace Graphics
-struct HWND__;
-namespace Renderer
-{
-class Renderer;
-} // namespace Renderer
-
-namespace Renderer
-{
 void SetMultisampleRequest(int);
-} // namespace Renderer
-
-namespace Renderer
-{
 Renderer *CreateRenderer(::Graphics::GraphicsDriver *, ::HWND__ *, const ECBase::ECString &, int, int, int, int, int,
                          int, int, bool);
-} // namespace Renderer
-
-namespace Renderer
-{
 Renderer *CreateOverlayRenderer(Renderer *);
 } // namespace Renderer
