@@ -108,12 +108,9 @@ Math::Vector4f *CameraControllerBase::GetOrbitOffset(Math::Vector4f *out)
 }
 
 // FUNCTION: 0x007EDC40
-Math::Vector4f *CameraControllerBase::GetPivotOffset(Math::Vector4f *out)
+Math::Vector4f CameraControllerBase::GetPivotOffset()
 {
-    out->x = 0.0f;
-    out->y = 0.0f;
-    out->z = targetHeight;
-    return out;
+    return Math::Vector4f(0.0f, 0.0f, targetHeight);
 }
 
 // FUNCTION: 0x007EDC60
@@ -402,6 +399,14 @@ void CameraControllerBase::TurnBehind(unsigned int id)
     }
 }
 
+static inline void CalculateCameraPlace(Math::Vector4f &sum, CameraControllerBase &camera, const CCCreature &target,
+                                        const Math::Vector4f &pivot)
+{
+    Math::Vector4f orbit;
+    sum.v = _mm_add_ps(target.position.v, pivot.v);
+    sum.v = _mm_add_ps(camera.GetOrbitOffset(&orbit)->v, sum.v);
+}
+
 // FUNCTION: 0x007EE8F0
 Math::Vector4f *CameraControllerBase::GetCameraPlace(Math::Vector4f *out)
 {
@@ -414,11 +419,8 @@ Math::Vector4f *CameraControllerBase::GetCameraPlace(Math::Vector4f *out)
         out->z = 0.0f;
         return out;
     }
-    Math::Vector4f pivot, orbit, sum;
-    const Math::Vector4f *p = GetPivotOffset(&pivot);
-    sum.v = _mm_add_ps(target->position.v, p->v);
-    const Math::Vector4f *o = GetOrbitOffset(&orbit);
-    sum.v = _mm_add_ps(o->v, sum.v);
+    Math::Vector4f sum;
+    CalculateCameraPlace(sum, *this, *target, GetPivotOffset());
     out->x = sum.x;
     out->y = sum.y;
     out->z = sum.z;

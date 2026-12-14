@@ -592,14 +592,14 @@ bool CameraRig::UpdateLookAt(float dt, CameraRigBehaviour *record)
 
 // From src/Camera/0x006C30D0_CameraRig_SetOrbit.cpp
 // FUNCTION: 0x006C30D0
-bool CameraRig::SetOrbit(const Math::Vector4f *offset, float closeRadius, float farRadius, float closePitch,
+bool CameraRig::SetOrbit(const Math::Vector4f &offset, float closeRadius, float farRadius, float closePitch,
                          const Math::Vector4f *focus)
 {
     bool ok = false;
     CameraRigBehaviour *beh = FindBehaviour(BehaviourOrbit, 0);
     if (beh != 0)
     {
-        _mm_store_ps(&beh->targetOrOffset.x, offset->v);
+        _mm_store_ps(&beh->targetOrOffset.x, offset.v);
         beh->farSpherical.x = farRadius;
         beh->closeSpherical.x = closeRadius;
         beh->closeSpherical.z = closePitch;
@@ -614,13 +614,13 @@ bool CameraRig::SetOrbit(const Math::Vector4f *offset, float closeRadius, float 
 }
 
 // FUNCTION: 0x006C3130
-bool CameraRig::SetLookAt(const Math::Vector4f *position, const Math::Vector4f *target)
+bool CameraRig::SetLookAt(const Math::Vector4f &position, const Math::Vector4f *target)
 {
     bool ok = false;
     CameraRigBehaviour *b = FindBehaviour(BehaviourLookAt, 1);
     if (b != 0)
     {
-        b->targetOrOffset.v = position->v;
+        b->targetOrOffset.v = position.v;
         if (target != 0)
         {
             b->startOrFocus.v = target->v;
@@ -1081,8 +1081,8 @@ void CameraRig::SetPosition(const Math::Vector4f *p, float seconds, int easeKind
 }
 
 // FUNCTION: 0x006C4790
-void CameraRig::StartOrbit(unsigned id, Math::Vector4f *offset, float closeRadius, float farRadius, float closePitch,
-                           Math::Vector4f *focus)
+void CameraRig::StartOrbit(unsigned id, const Math::Vector4f &offset, float closeRadius, float farRadius,
+                           float closePitch, Math::Vector4f *focus)
 {
     orbitObjectId = id;
     if (id == 0xffffffff && focus == 0)
@@ -1093,7 +1093,7 @@ void CameraRig::StartOrbit(unsigned id, Math::Vector4f *offset, float closeRadiu
     unsigned idx = AddBehaviour(BehaviourOrbit, 0);
     behaviours[idx]->objectId = id;
     Math::Vector4f farOffset(farRadius, measuredYaw, measuredPitch);
-    behaviours[idx]->targetOrOffset.v = offset->v;
+    behaviours[idx]->targetOrOffset.v = offset.v;
     behaviours[idx]->startOrFocus.v = Math::Vector4f(0.0f, 0.0f, 0.0f).v;
     behaviours[idx]->farSpherical.v = farOffset.v;
     behaviours[idx]->yawVelocity = 0.0f;
@@ -1112,7 +1112,7 @@ void CameraRig::StartOrbit(unsigned id, Math::Vector4f *offset, float closeRadiu
 }
 
 // FUNCTION: 0x006C4A00
-void CameraRig::StartLookAt(unsigned int objectId, const Math::Vector4f *offset, const Math::Vector4f *focus)
+void CameraRig::StartLookAt(unsigned int objectId, const Math::Vector4f &offset, const Math::Vector4f *focus)
 {
     if (objectId == 0xffffffff && focus == 0)
     {
@@ -1121,7 +1121,7 @@ void CameraRig::StartLookAt(unsigned int objectId, const Math::Vector4f *offset,
     }
     unsigned int idx = AddBehaviour(BehaviourLookAt, 1);
     behaviours[idx]->objectId = objectId;
-    behaviours[idx]->targetOrOffset.v = offset->v;
+    behaviours[idx]->targetOrOffset.v = offset.v;
     if (focus != 0)
     {
         behaviours[idx]->startOrFocus.v = focus->v;

@@ -1158,6 +1158,7 @@ inline void SetPlaneFromEdges(Math::Plane &plane, const Vector3f &corner, const 
 }
 
 } // namespace
+
 // FUNCTION: 0x006960C0
 void CCObject::GetOffscreenIndicatorPosition(long *outX, long *outY)
 {
@@ -1180,9 +1181,7 @@ void CCObject::GetOffscreenIndicatorPosition(long *outX, long *outY)
     Math::Vector4f center(0.0f, 0.0f, 0.0f);
     if (explore)
     {
-        Math::Vector4f pivot;
-        const Math::Vector4f *offset = explore->GetPivotOffset(&pivot);
-        center.v = _mm_add_ps(explore->GetFocus().v, offset->v);
+        center.v = _mm_add_ps(explore->GetPivotOffset().v, explore->GetFocus().v);
     }
 
     Math::Plane planes[4];

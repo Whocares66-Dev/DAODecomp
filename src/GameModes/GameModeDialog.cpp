@@ -481,7 +481,7 @@ void GameModeDialog::PlaceDialogueCamera()
     static float s_nudgeScale = DialogueNudgeScale();
     look.x += planar.x * s_nudgeScale + planar.y * 0.034899496f;
     look.y += planar.y * s_nudgeScale - planar.x * 0.034899496f;
-    cameraRig->StartLookAt(obj->CGameObject_data.Get(), &look, 0);
+    cameraRig->StartLookAt(obj->CGameObject_data.Get(), look, 0);
 }
 
 // FUNCTION: 0x0068D810
@@ -751,7 +751,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
-    cameraRig->StartLookAt(-1, &position, 0);
+    cameraRig->StartLookAt(-1, position, 0);
     if (!lineHasCut && speakerId != -1)
     {
         CGameObject *gameObject = g_clientExoApp->GetGameObjectById(speakerId);

@@ -48,10 +48,10 @@ class CameraRig
     void SetCollisionMode(int mode, bool clearPullIn);       // 0x006C2890
     void SetCutscenePlayer(CutscenePlayer *player);          // 0x006C4AF0
     void SetFOV(float fov, float seconds, int easeKind);     // 0x006C4B20
-    bool SetLookAt(const Math::Vector4f *position, const Math::Vector4f *target); // 0x006C3130
+    bool SetLookAt(const Math::Vector4f &position, const Math::Vector4f *target); // 0x006C3130
     void SetNearFadeTarget(float target, unsigned int objectId);                  // 0x006C3C80
     void SetObjectFade(float alpha, unsigned int objectId);                       // 0x006C2520
-    bool SetOrbit(const Math::Vector4f *offset, float closeRadius, float farRadius, float closePitch,
+    bool SetOrbit(const Math::Vector4f &offset, float closeRadius, float farRadius, float closePitch,
                   const Math::Vector4f *focus); // 0x006C30D0
     void SetOrientation(Quaternion *q, float seconds,
                         bool amountIsDuration); // 0x006C4EC0
@@ -61,9 +61,9 @@ class CameraRig
     bool SetPositionTarget(const Math::Vector4f *position); // 0x006C2B60
     void SetYaw(float value);                               // 0x006C2B90
     void SetZoom(float value);                              // 0x006C2BF0
-    void StartLookAt(unsigned int objectId, const Math::Vector4f *offset,
+    void StartLookAt(unsigned int objectId, const Math::Vector4f &offset,
                      const Math::Vector4f *focus); // 0x006C4A00
-    void StartOrbit(unsigned id, Math::Vector4f *offset, float closeRadius, float farRadius, float closePitch,
+    void StartOrbit(unsigned id, const Math::Vector4f &offset, float closeRadius, float farRadius, float closePitch,
                     Math::Vector4f *focus); // 0x006C4790
     bool StartShake(float frequencyX, float frequencyY, float amplitudeX, float amplitudeY,
                     float seconds);                                  // 0x006C2390

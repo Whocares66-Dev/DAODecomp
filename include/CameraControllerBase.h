@@ -30,7 +30,7 @@ class CameraControllerBase
     virtual void vf28(ObjectId actor, const Math::Vector4f *position); // new slot 10, 0x00738C90
     virtual ECBase::ECString GetModeName() = 0;                        // new slot 11, 0x008E17D6
     virtual Math::Vector4f GetFocus() const = 0;                       // new slot 12, 0x008E17D6
-    virtual Math::Vector4f *GetPivotOffset(Math::Vector4f *out);       // new slot 13, 0x007EDC40
+    virtual Math::Vector4f GetPivotOffset();                           // new slot 13, 0x007EDC40
     virtual bool IsCameraAboveRoofCutoff();                            // new slot 14, 0x005C5E80
     virtual bool vf3C();                                 // new slot 15, 0x005C5E80 (slot name unproven; exe
                                                          // target is the shared ReturnFalse)
