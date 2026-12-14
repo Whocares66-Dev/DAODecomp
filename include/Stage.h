@@ -5,7 +5,7 @@
 // tests it with ImageView::IsValid's checks (non-null, size > 0x1c, "GFF " and "V4.0").
 #include "Gff4/ImageView.h"
 class Quaternion;
-class Vector3f;
+struct Vector3f;
 namespace ECBase
 {
 class ECString;

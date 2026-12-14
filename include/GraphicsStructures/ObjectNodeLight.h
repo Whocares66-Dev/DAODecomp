@@ -9,7 +9,7 @@ class IRoomLayout;
 
 namespace Math
 {
-struct Vector4f;
+class Vector4f;
 }
 
 namespace GraphicsStructures
