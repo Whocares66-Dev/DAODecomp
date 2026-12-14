@@ -242,3 +242,31 @@ helper written in place); the listed function changed each time.
 | src/Animation/PartConfig.cpp | forceinline | `ApplyDegreeTuningToPart`, `ComputePartLimitsInDegrees` | ApplyDegreeTuning 0x007F5FB0, ComputeLimitsInDegrees 0x007F6170 |
 | include/MovementAnimController.h | forceinline | `Data::Data(AnimBase *)` | MovementAnimController constructor 0x00A69EC0 (132 vs 453 bytes) |
 | src/Physics, src/Animation | extern template | `PoolString::resize`, `vector<...>::resize` and `SynchSafePointer::Get` declarations in ten units | each unit's callers expand the member without them (e.g. AnimBase::AddTree, PHYLoader::ReadPHYRoot) |
+## Kept in src/Game/CCCreature.cpp, CCCreatureStats.cpp, CAppearance.cpp
+
+Each site was removed on its own and every annotated function of the unit compared (bytes differing / size).
+
+| site | function | without it | variants also tried |
+| --- | --- | --- | --- |
+| noinline `vector<ChunkRecord8 *>::resize` | ChunkPool::Grow 0x006B3FC0 | 84 / 175 vs 173 | - |
+| `__forceinline` ChunkPool ctor instantiation | LockedQueue ctor 0x006B9CB0 | 19 bytes (calls the ctor) | plain instantiation, no instantiation; CameraRig and PooledList call the same ctor out of line, so it cannot become inline in ChunkPool.h |
+| noinline `pair()` (Command / SubAction / multiset), `_Tree::clear`, `vector<unsigned>::push_back` | GetMoveToLocationTarget, TurnToAngle, SteerDrive, MoveToLocation, OnGroupChanged, UpdatePerception, FindPerceptionNewcomers, UpdateAbilityEffectStatus | 100-400 bytes each | per-unit inlining pattern (top of this file) |
+| `__forceinline` ReadPortraitFloat / CreatureProperties_GetFloat / ApplyModelGoreToNodes / CanTrack | ApplySavedPortraitSettings, ResetPooledCreature, SetModelGoreThreshold, FindPerceptionNewcomers | stay out of line | plain `inline` |
+| barriers in StoreCornerAndGetPlace | RefreshMeleeRing 0x006AC510 | 8 bytes (the bounds `cmp` moves after the corner copy) | store before indexing, `places[i]` reference first, conditional reference: 13-27 bytes |
+| barrier in MergeAttackResults | 0x0069F530 | 35 / 92 vs 95 (the a==1 miss jumps into the a==4 test instead of its own `ret`) | early returns, switch with returns, switch on r, flat else-if chain |
+| barrier in GetSwingResults | 0x006A40D0 | 148 / 190 vs 194 (jump threading into the `cmp esi,4` branch) | early `return false`, nested return, one combined condition, a `bool any`: 17-148 bytes |
+| `_ReadBarrier` before the facing subtraction | IsWithinCombatApproachRange 0x006A8380 | 4 bytes (xmm0/xmm1 swapped) | direct `_mm_sub_ps(tp.v, position.v)`, loads in the other order |
+| volatile `s_combatApproachRangeExtra` | IsWithinCombatApproachRange | 11 bytes | - |
+| barrier before `return &position.x` | UpdateMapIconPosition 0x006A9480 | 8 bytes (`lea` before `fstp st(0)`) | early return for `dt < 0`: 288 bytes |
+| barrier after `isHostile.Set` loop head | OnGroupChanged 0x006B8250 | 47 bytes | - |
+| volatile read of `other->position.x`, volatile `normalRangeSquared`, `query`/`tracking`/`sight` structs | FindPerceptionNewcomers 0x006B8540 | 4 / 876 bytes | room id read after x, room id inline, SetXYZ for `to`: 13-344 bytes; `to`/`from` as plain locals in either order: 650 bytes |
+| barriers, `__restrict`, `flags`/`RuleValues` structs | OnAnimEventProjectileLoad 0x006B6F60 | 11-31 bytes each (store order of the projectile fields) | - |
+| `__restrict` table, `LevelUpScratch` | CanLevelUp 0x006ACBC0 | 264 bytes | - |
+| `RootMotionModelPose` / `RootMotionVectors` structs | ApplyRootMotion 0x006A3150 | - | separate pose locals: 20 bytes; all five as locals: 28 bytes (frame slot order) |
+| dead-parameter slot writes (`self = (CCItem *)propertyId`, placement bool in `targetId`) | ForScript_RemoveItemProperty 0x006B3540, TriggerPerception 0x006B32A0 | 159 / 37 bytes: the exe keeps the temporary in the dead parameter's slot | `ItemProperty property(propertyId)`, `static_cast<int>`, `AddPerceived(other, status != 0)` |
+| `(char *)this + field` in BuildFootDownSoundKey | 0x006AAAA0 | 8 bytes (the material loads into ecx, not eax) | `key[2] = footstepSoundMaterial` |
+| `goto failed` chain | IsStillPerceived 0x006A8D60 | 221 bytes with plain returns | - |
+| barriers around `bar.entries.size() - 1` | CCCreatureStats::UpdateQuickbarUsable 0x0071D4A0 | 61 bytes (the quickbar address folds into the index) | comparison in either order, no local, `count - 1`, inverted test |
+| noinline `pair()` / `std::list::push_back` instantiations | CCCreatureStats RemoveQueuedAbilityCommands, RefreshQueuedAbilities, CooldownManager::Find/Tick/~, FindOrCreate | 41-328 bytes | - |
+| noinline `vector<ECString>::resize` | CAppearance::HeadModels 0x0074B010 | 1807 bytes | dropping the instantiation |
+| `do`/`while` pointer loop over `unk480`/`unk44C` | CCAreaOfEffectObject ctor 0x007E5F10 | 255 bytes with an indexed `for` | signed and unsigned index |
