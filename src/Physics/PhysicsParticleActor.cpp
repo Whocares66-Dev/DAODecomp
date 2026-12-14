@@ -492,10 +492,10 @@ bool Physics::PhysicsParticleActor::CreateShapeDesc(NxShapeDesc **outDesc, Shape
         s->mutex.Unlock();
         return false;
     }
-    if (prototype->b71 == 1)
+    if (prototype->hasMaterialName == 1)
     {
         PhysicsScene *s = scene;
-        unsigned int materialIndex = s->materialNames.map[prototype->name74];
+        unsigned int materialIndex = s->materialNames.map[prototype->materialName];
         NxShapeDesc *d = *outDesc;
         d->materialIndex = static_cast<NxMaterialIndex>(materialIndex);
     }

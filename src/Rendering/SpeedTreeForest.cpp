@@ -897,7 +897,7 @@ template Graphics::Batch **FixedArray<Graphics::Batch *>::At(unsigned int index)
 // FUNCTION: 0x0052D160
 Physics::ShapePrototype::ShapePrototype(int kind, const Math::Vector4f &position, const Quaternion &rotation)
     : kind(kind), position(position), rotation(rotation), posePosition(0.0f, 0.0f, 0.0f, 1.0f),
-      poseRotation(0.0f, 0.0f, 0.0f, 1.0f), b70(true), b71(false)
+      poseRotation(0.0f, 0.0f, 0.0f, 1.0f), b70(true), hasMaterialName(false)
 {
     volume = 0.0f;
     collisionMask = ~0u;

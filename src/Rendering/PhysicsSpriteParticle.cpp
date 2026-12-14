@@ -87,8 +87,8 @@ void GraphicsStructures::PhysicsSpriteParticle::CreatePhysicsActor(Physics::Phys
     }
     sphere->collisionGroup = shapeType;
     const ECBase::ECString &physicsMaterial = emitter->GetPhysicsMaterial();
-    sphere->name74 = physicsMaterial;
-    sphere->b71 = true;
+    sphere->materialName = physicsMaterial;
+    sphere->hasMaterialName = true;
     body.AddShape(sphere);
     body.bodyType = 0;
     Physics::PhysicsParticleActor *particleActor = new Physics::PhysicsParticleActor(physicsScene);

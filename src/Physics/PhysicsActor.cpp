@@ -1064,10 +1064,10 @@ bool Physics::PhysicsActor::CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *o
         scene->mutex.Unlock();
         return false;
     }
-    if (proto->b71 == 1)
+    if (proto->hasMaterialName == 1)
     {
         PhysicsScene *owner = this->scene;
-        unsigned int materialIndex = owner->materialNames.map[proto->name74];
+        unsigned int materialIndex = owner->materialNames.map[proto->materialName];
         NxShapeDesc *sd = out->Back();
         sd->materialIndex = static_cast<NxMaterialIndex>(materialIndex);
     }

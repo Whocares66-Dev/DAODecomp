@@ -228,8 +228,8 @@ void Physics::ShapePrototype::CopyCommonFieldsTo(ShapePrototype *dest)
     dest->poseRotation.z = poseRotation.z;
     dest->poseRotation.w = poseRotation.w;
     dest->b70 = b70;
-    dest->b71 = b71;
-    dest->name74 = name74;
+    dest->hasMaterialName = hasMaterialName;
+    dest->materialName = materialName;
     dest->localPose = localPose;
     dest->collisionMask = collisionMask;
     dest->collisionGroup = collisionGroup;

@@ -672,8 +672,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeCollisionMask(unsigned i
 static inline void SetMaterialName(GraphicsStructures::PHYToBlueprintBuilder *self, const ECBase::ECString &name)
 {
     Physics::ShapePrototype *target = self->shape;
-    target->name74 = name;
-    target->b71 = true;
+    target->materialName = name;
+    target->hasMaterialName = true;
 }
 
 // From

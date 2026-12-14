@@ -32,9 +32,9 @@ class ShapePrototype : public Graphics::IMemoryFootprint
     Math::Vector4f posePosition; // +0x50
     Quaternion poseRotation;     // +0x60
     bool b70;
-    bool b71;
-    ECBase::ECString name74;    // physics material name
-    Math::Matrix4x4f localPose; // +0x90
+    bool hasMaterialName;
+    ECBase::ECString materialName; // the physics material name; hasMaterialName is set with it
+    Math::Matrix4x4f localPose;    // +0x90
     unsigned collisionMask, collisionGroup;
     float volume;
     bool allowEmitterSpawn;
