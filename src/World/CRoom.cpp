@@ -71,15 +71,14 @@ template __declspec(noinline) void std::vector<Graphics::IBaseObject *>::resize(
 
 static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBaseObject **scene)
 {
-    bool available = *room->pendingObjects.GetOrDefault(i) != 0;
+    bool available = room->pendingObjects[i] != 0;
     if (available == true)
     {
-        if (scene[i])
-            delete scene[i];
-        scene[i] = *room->pendingObjects.GetOrDefault(i);
+        delete scene[i];
+        scene[i] = room->pendingObjects[i];
         scene[i]->SetRoom(room);
         scene[i]->SetFlagBits(0x8000);
-        *room->pendingObjects.GetOrDefault(i) = 0;
+        room->pendingObjects[i] = 0;
     }
     return available;
 }
@@ -228,7 +227,7 @@ bool CRoom::CanSeeRoom(int roomNumber)
     {
         for (int i = 0; i < static_cast<int>(visibilityList.size()); ++i)
         {
-            if (visibilityList[static_cast<unsigned int>(i)] == static_cast<unsigned int>(roomNumber))
+            if (visibilityList[i] == static_cast<unsigned int>(roomNumber))
             {
                 found = true;
                 break;
