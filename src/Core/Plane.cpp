@@ -6,6 +6,7 @@
 
 #include "Math/Vector4f.h"
 #include "Math/Vector3f.h"
+#include "Math/Vector3Scale.h"
 #include <xmmintrin.h>
 #include <math.h>
 #include <stdlib.h>
@@ -82,8 +83,9 @@ bool Plane::IntersectSegment(const Math::Vector4f *start, const Math::Vector4f *
             result = true;
         }
 
-        const Vector3f offset = s_segmentDir.ScaledDirection(t);
-        out->v = _mm_add_ps(start->v, offset.simd);
+        Math::Vector4f offset;
+        Vector3::Scale3(&offset, &s_segmentDir.xyzw, t);
+        out->v = _mm_add_ps(start->v, offset.v);
         return result;
     }
     return false;

@@ -7,7 +7,7 @@
 #include <string.h>
 #include "Geometry.h"
 #include <xmmintrin.h>
-#include "Math/Vector3.h"
+#include "Math/Vector3Scale.h"
 
 static inline Math::Vector4f LineSum(const Math::Vector4f &a, const Math::Vector4f &b)
 {
@@ -62,13 +62,6 @@ Math::Vector4f Geometry::ProjectOnLine(const Math::Vector4f *a, const Math::Vect
     return LineSum(*a, Math::Vector4f(len2 * s_lineDir.x, len2 * s_lineDir.y, len2 * s_lineDir.z));
 }
 
-static inline void ScaleXYZ(Math::Vector4f &result, const Vector3f &direction, float scale)
-{
-    result.x = direction.x * scale;
-    result.y = direction.y * scale;
-    result.z = direction.z * scale;
-}
-
 // FUNCTION: 0x004EE730
 int Geometry::SegmentSphereIntersections(const Math::Vector4f *center, float radius, const Math::Vector4f *start,
                                          const Math::Vector4f *end, Math::Vector4f *out1, Math::Vector4f *out2, int)
@@ -92,7 +85,7 @@ int Geometry::SegmentSphereIntersections(const Math::Vector4f *center, float rad
         float t = -b / (2.0f * a);
         if (t >= zero && t <= one)
         {
-            ScaleXYZ(offset, direction, t);
+            Vector3::Scale3(&offset, &direction.xyzw, t);
             out1->v = _mm_add_ps(_mm_load_ps(&startOrScaled.x), offset.v);
             return 1;
         }
@@ -110,7 +103,7 @@ int Geometry::SegmentSphereIntersections(const Math::Vector4f *center, float rad
         }
         else
         {
-            out1->v = _mm_add_ps(_mm_load_ps(&startOrScaled.x), direction.ScaledDirection(parameter).simd);
+            out1->v = _mm_add_ps(_mm_load_ps(&startOrScaled.x), (direction * parameter).simd);
         }
         parameter = (-b - squareRoot) / (2.0f * a);
         if (parameter >= zero && parameter <= one)
