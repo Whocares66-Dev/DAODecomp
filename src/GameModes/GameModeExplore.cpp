@@ -2712,7 +2712,6 @@ void GameModeExplore::UpdateAim()
                     scale = 1.0f;
                     g_abilityTargeting.size = 10.0f;
                     g_abilityTargeting.length = 10.0f;
-                    goto placeRing;
                 }
             }
             else
@@ -2731,7 +2730,6 @@ void GameModeExplore::UpdateAim()
                 g_abilityTargeting.length = 10.0f;
                 scale = 1.0f;
             }
-        placeRing:
             if (g_aimRing != -1)
                 VfxManager::Get()->Remove(g_aimRing, false);
             CCArea *area = g_clientExoApp->GetControlledCreatureArea();
@@ -3130,18 +3128,9 @@ void GameModeExplore::CheckTargeting()
     if (g_abilityTargeting.ability == 0)
         return;
     CCParty *party = g_clientExoApp->GetParty();
-    if (party != 0)
-    {
-        int id;
-        if (g_clientExoApp == 0)
-            id = -1;
-        else
-            id = g_clientExoApp->GetControlledCreatureId();
-        if (id == g_abilityTargeting.caster)
-            goto check;
-    }
-    EndTargeting();
-check: {
+    if (party == 0 ||
+        (g_clientExoApp == 0 ? -1 : g_clientExoApp->GetControlledCreatureId()) != g_abilityTargeting.caster)
+        EndTargeting();
     CCCreature *creature = g_clientExoApp->GetCreatureById(g_abilityTargeting.caster);
     if (creature != 0)
     {
@@ -3149,7 +3138,6 @@ check: {
         if (stats->CanUseAbility(g_abilityTargeting.ability, 0, 0) != 0)
             return;
     }
-}
     EndTargeting();
 }
 

@@ -269,21 +269,18 @@ void GameMode::Enter()
     SmartData::TokenManager::Get()->RegisterToken(L"GameMode", this);
     SetLodBandEdges();
     g_lodManager.bandPassTimer = -1.0f;
-    SaveLoadProxy *proxy;
     if (disablesSaving != 0)
     {
-        proxy = g_clientExoApp->saveLoadProxy;
+        SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
         proxy->savingAllowed = 0;
+        proxy->PublishSavingEnabled();
     }
-    else
+    else if (enablesSaving != 0)
     {
-        if (enablesSaving == 0)
-            goto done;
-        proxy = g_clientExoApp->saveLoadProxy;
+        SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
         proxy->savingAllowed = 1;
+        proxy->PublishSavingEnabled();
     }
-    proxy->PublishSavingEnabled();
-done:
     DWORD t = GetTickCount();
     idleTime = s_idleCursorSeconds;
     enterTime = t;

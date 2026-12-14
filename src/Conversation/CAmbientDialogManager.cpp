@@ -423,61 +423,55 @@ void CAmbientDialogManager::Update(float dt)
     {
         EntryMap copy;
         copy.Base::operator=(Get()->entries);
-        EntryMap::Cursor it = copy.First();
-        if (it.second)
+        for (EntryMap::Cursor it = copy.First(); it.second; copy.Next(it))
         {
-            do
+            const unsigned &key = copy.GetKey(it);
+            EntryMap &cur = Get()->entries;
+            bool has = false;
+            if (!cur.empty())
             {
-                const unsigned &key = copy.GetKey(it);
-                EntryMap &cur = Get()->entries;
-                bool has = false;
-                if (!cur.empty())
+                EntryMap::Iterator last = cur.end();
+                EntryMap::Iterator found = cur.lower_bound(key);
+                if (found != last)
+                    has = true;
+            }
+            if (has)
+            {
+                AmbientDialogEntry *entry = copy.GetValue(it);
+                if (entry)
                 {
-                    EntryMap::Iterator last = cur.end();
-                    EntryMap::Iterator found = cur.lower_bound(key);
-                    if (found != last)
-                        has = true;
-                }
-                if (has)
-                {
-                    AmbientDialogEntry *entry = copy.GetValue(it);
-                    if (entry)
+                    if (entry->armed)
                     {
-                        if (entry->armed)
-                        {
-                            if (entry->IsReady() && !PlayLine(entry))
-                                EndEntry(entry->owner, false);
-                        }
+                        if (entry->IsReady() && !PlayLine(entry))
+                            EndEntry(entry->owner, false);
+                    }
+                    else
+                    {
+                        entry->timer -= dt;
+                        CGameObject *gameObject = g_clientExoApp->GetGameObjectById(entry->speaker);
+                        CCObject *object;
+                        if (!gameObject)
+                            object = 0;
                         else
+                            object = gameObject->AsObject();
+                        if (entry->timer <= 0.0f)
                         {
-                            entry->timer -= dt;
-                            CGameObject *gameObject = g_clientExoApp->GetGameObjectById(entry->speaker);
-                            CCObject *object;
-                            if (!gameObject)
-                                object = 0;
-                            else
-                                object = gameObject->AsObject();
-                            if (entry->timer <= 0.0f)
+                            if (object)
                             {
-                                if (object)
-                                {
-                                    AnimBase *anim = object->GetAnimation();
-                                    if (anim->HasVoice() && !anim->IsVoiceFinished())
-                                        goto nextEntry;
-                                }
-                                FloatyLayer::Get()->RemoveFloaty(entry->floatyId);
-                                entry->floatyId = -1;
-                                if (entry->revertAnim && gameObject)
-                                    object->Play(1, 1.0f, -2.0f, 1);
-                                if (!entry->conversation->Advance(-1))
-                                    EndEntry(entry->owner, false);
+                                AnimBase *anim = object->GetAnimation();
+                                if (anim->HasVoice() && !anim->IsVoiceFinished())
+                                    continue;
                             }
+                            FloatyLayer::Get()->RemoveFloaty(entry->floatyId);
+                            entry->floatyId = -1;
+                            if (entry->revertAnim && gameObject)
+                                object->Play(1, 1.0f, -2.0f, 1);
+                            if (!entry->conversation->Advance(-1))
+                                EndEntry(entry->owner, false);
                         }
                     }
                 }
-            nextEntry:
-                copy.Next(it);
-            } while (it.second);
+            }
         }
         while (savedBarks.InlineSize() != 0)
         {

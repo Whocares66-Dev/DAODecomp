@@ -4484,16 +4484,14 @@ EC::Cutscene::Actor::ActionSound::~ActionSound()
         if (actor->player->skipped == 0)
         {
             event->PinProject(true);
+            event = 0;
         }
-        else
+        else if (event != 0)
         {
-            if (event == 0)
-                goto done;
             delete event;
+            event = 0;
         }
-        event = 0;
     }
-done:;
 }
 
 // From
@@ -6840,46 +6838,46 @@ bool CutscenePlayer::BindObjectToActor(int actorId, CCObject *object, bool putBa
             obj->notHeldByCutscene = 0;
             CCCreature *creature = obj->GetCreature();
             CCPlaceable *placeable = obj->AsPlaceable();
-            if (creature == 0 && placeable == 0)
-                goto null_object;
-            actor->bindRecord = new BindRecord();
-            if (actor->bindRecord != 0)
+            if (creature != 0 || placeable != 0)
             {
-                if (creature != 0)
+                actor->bindRecord = new BindRecord();
+                if (actor->bindRecord != 0)
                 {
-                    actor->SetMappedObject(creature->CGameObject_data.Get());
-                    if (henchmanTag.size() != 0 && henchmanActor == 0)
+                    if (creature != 0)
                     {
-                        if (creature->tagText == henchmanTag)
+                        actor->SetMappedObject(creature->CGameObject_data.Get());
+                        if (henchmanTag.size() != 0 && henchmanActor == 0)
                         {
-                            henchmanActor = actor;
-                            ApplyHenchmanActions();
+                            if (creature->tagText == henchmanTag)
+                            {
+                                henchmanActor = actor;
+                                ApplyHenchmanActions();
+                            }
                         }
                     }
-                }
-                else
-                {
-                    actor->boundPlaceableId = placeable->CGameObject_data.Get();
-                    if (obj->CCObject::GetCurrentModel() != 0)
+                    else
                     {
-                        Graphics::IRenderable *renderable = obj->CCObject::GetCurrentModel()->AsRenderable();
-                        static_cast<GraphicsStructures::Object *>(renderable->GetAnimatable())
-                            ->AppendEntryNames(&actor->bindRecord->animationTreeNames);
-                        actor->SetModel(obj->CCObject::GetCurrentModel(), true);
+                        actor->boundPlaceableId = placeable->CGameObject_data.Get();
+                        if (obj->CCObject::GetCurrentModel() != 0)
+                        {
+                            Graphics::IRenderable *renderable = obj->CCObject::GetCurrentModel()->AsRenderable();
+                            static_cast<GraphicsStructures::Object *>(renderable->GetAnimatable())
+                                ->AppendEntryNames(&actor->bindRecord->animationTreeNames);
+                            actor->SetModel(obj->CCObject::GetCurrentModel(), true);
+                        }
                     }
+                    actor->bindRecord->objectId = obj->CGameObject_data.Get();
+                    CopyPosition(actor->bindRecord->position, obj->position);
+                    CopyPosition(actor->bindRecord->facing, obj->orientation);
+                    actor->bindRecord->putBack = putBack;
+                    CopyPosition(actor->bindRecord->finalPos, actor->finalPos);
+                    actor->bindRecord->finalOri = actor->finalOri;
+                    bindRecords.push_back(*actor->bindRecord);
+                    return true;
                 }
-                actor->bindRecord->objectId = obj->CGameObject_data.Get();
-                CopyPosition(actor->bindRecord->position, obj->position);
-                CopyPosition(actor->bindRecord->facing, obj->orientation);
-                actor->bindRecord->putBack = putBack;
-                CopyPosition(actor->bindRecord->finalPos, actor->finalPos);
-                actor->bindRecord->finalOri = actor->finalOri;
-                bindRecords.push_back(*actor->bindRecord);
-                return true;
+                return false;
             }
-            return false;
         }
-    null_object:
         actor->modelResRef.Assign(L"tools_null");
         return true;
     }
@@ -6996,7 +6994,7 @@ bool EC::Cutscene::Actor::Bind()
                     resolvedId = player->ResolveTag(tag, player->henchmanCounter);
                     id = resolvedId;
                     if (resolvedId == ~0u)
-                        goto create_model;
+                        break;
                 } while (player->usedObjectIds.VectorContains(id));
             }
             if (resolvedId != ~0u && g_clientExoApp && !player->usedObjectIds.VectorContains(id))
@@ -7016,7 +7014,6 @@ bool EC::Cutscene::Actor::Bind()
                 }
             }
         }
-    create_model:
         if (!model && mappedCreatureId == ~0u && !assembledEntity)
         {
             if (modelResRef.size())
