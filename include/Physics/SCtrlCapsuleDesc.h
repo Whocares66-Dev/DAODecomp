@@ -11,7 +11,7 @@ namespace Physics
 struct SCtrlCapsuleDesc : public SCtrlDesc
 {
   public:
-    __forceinline SCtrlCapsuleDesc()
+    SCtrlCapsuleDesc()
     {
     }
     virtual int GetType()
