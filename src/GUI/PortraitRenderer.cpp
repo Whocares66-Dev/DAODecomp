@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
+#include "Graphics/Format.h"
 #include "PortraitRenderer.h"
 #include "AIMaster.h"
 #include "AnimBase.h"
@@ -337,7 +338,8 @@ void PortraitRenderer::Setup()
     _ReadWriteBarrier();
     const unsigned long number = s_counter++;
     textureName = (s_namePrefix + GetTag(sourceCreature)) + number;
-    targetTexture = TexManager::TextureManager::Get()->CreateRenderTarget(textureName, 146, 146, 1, 3, 1, 0, 0);
+    targetTexture = TexManager::TextureManager::Get()->CreateRenderTarget(textureName, 146, 146, 1,
+                                                                          Graphics::FormatA8R8G8B8, 1, 0, 0);
     sourceCreature->portrait.Set(textureName);
     SetPortraitAppearanceType(creature, sourceCreature);
     creature.CreateAnimBase(8);
