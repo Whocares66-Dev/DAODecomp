@@ -1186,7 +1186,8 @@ void GUI::ScaleformManager::RemoveUnshownMovies()
         (*unshown.GetOrDefault(i))->Step(0.0f, 0.0f, false);
         ++i;
     }
-    for (i = 0; i < unshown.InlineSize(); ++i)
+    i = 0;
+    while (i < unshown.InlineSize())
     {
         (*unshown.GetOrDefault(i))->Reset();
         DefaultSet<GuiMovie *, LayerLess>::Iterator found =
@@ -1199,6 +1200,7 @@ void GUI::ScaleformManager::RemoveUnshownMovies()
             pressedMovie = 0;
         }
         delete *unshown.GetOrDefault(i);
+        ++i;
     }
 }
 
