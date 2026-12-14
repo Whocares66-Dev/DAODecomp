@@ -268,6 +268,9 @@ Measured for the Conversation rows (each site removed alone, the rest of the fil
   (`fstp [s]; fld [s]; fstp [s]; fld [s]`) before keeping it as a double. `fabs(d)`, `fabsf(d)`, casts, a float
   local, `cos(half)` with a float `absd`, and inline Abs helpers returning `(float)fabs((double)x)` or `fabs(x)` all
   give one rounding (349 or 351 bytes against 357).
+- Cutscene noinline instantiations: without them CollectDependencies 0x007D7180 / 0x007D7210 (push_back),
+  ActionShake::ActionShake 0x007DA990 (NoiseVector::resize), LoadCurves 0x007D90A0 and CutscenePlayer::Load
+  0x007E1910 (CurveVector::resize) inline the members the exe calls.
 - TimeValue, ActionMoveSpline::Update 0x007D32F0: the exe loads `tLocal` before `start` (`fld [ebp+0xc]; fadd
   [esi+4]`); `tLocal + start`, a `const float &` alias and a non-volatile TimeValue give the other x87 operand order
   (12 bytes).
@@ -373,7 +376,7 @@ Each site was removed on its own and every annotated function of the unit compar
 | noinline `pair()` (Command / SubAction / multiset), `_Tree::clear`, `vector<unsigned>::push_back` | GetMoveToLocationTarget, TurnToAngle, SteerDrive, MoveToLocation, OnGroupChanged, UpdatePerception, FindPerceptionNewcomers, UpdateAbilityEffectStatus | 100-400 bytes each | per-unit inlining pattern (top of this file) |
 | `__forceinline` ReadPortraitFloat / CreatureProperties_GetFloat / ApplyModelGoreToNodes / CanTrack | ApplySavedPortraitSettings, ResetPooledCreature, SetModelGoreThreshold, FindPerceptionNewcomers | stay out of line | plain `inline` |
 | barriers in StoreCornerAndGetPlace | RefreshMeleeRing 0x006AC510 | 8 bytes (the bounds `cmp` moves after the corner copy) | store before indexing, `places[i]` reference first, conditional reference: 13-27 bytes |
-| barrier in MergeAttackResults | 0x0069F530 | 35 / 92 vs 95 (the a==1 miss jumps into the a==4 test instead of its own `ret`) | early returns, switch with returns, switch on r, flat else-if chain |
+| barrier in MergeAttackResults | 0x0069F530 | 35 / 92 vs 95 (the a==1 miss jumps into the a==4 test instead of its own `ret`) | early returns, switch with returns, switch on r, flat else-if chain; `else r = 0;`, `else return 0;` and `else return r;` there give the own `ret` behind an `xor eax,eax` (97 bytes) |
 | barrier in GetSwingResults | 0x006A40D0 | 148 / 190 vs 194 (jump threading into the `cmp esi,4` branch) | early `return false`, nested return, one combined condition, a `bool any`: 17-148 bytes |
 | `_ReadBarrier` before the facing subtraction | IsWithinCombatApproachRange 0x006A8380 | 4 bytes (xmm0/xmm1 swapped) | direct `_mm_sub_ps(tp.v, position.v)`, loads in the other order |
 | volatile `s_combatApproachRangeExtra` | IsWithinCombatApproachRange | 11 bytes | - |
@@ -386,7 +389,7 @@ Each site was removed on its own and every annotated function of the unit compar
 | dead-parameter slot writes (`self = (CCItem *)propertyId`, placement bool in `targetId`) | ForScript_RemoveItemProperty 0x006B3540, TriggerPerception 0x006B32A0 | 159 / 37 bytes: the exe keeps the temporary in the dead parameter's slot | `ItemProperty property(propertyId)`, `static_cast<int>`, `AddPerceived(other, status != 0)` |
 | `(char *)this + field` in BuildFootDownSoundKey | 0x006AAAA0 | 8 bytes (the material loads into ecx, not eax) | `key[2] = footstepSoundMaterial` |
 | `goto failed` chain | IsStillPerceived 0x006A8D60 | 221 bytes with plain returns | - |
-| barriers around `bar.entries.size() - 1` | CCCreatureStats::UpdateQuickbarUsable 0x0071D4A0 | 61 bytes (the quickbar address folds into the index) | comparison in either order, no local, `count - 1`, inverted test |
+| barriers around `bar.entries.size() - 1` | CCCreatureStats::UpdateQuickbarUsable 0x0071D4A0 | 61 bytes (the quickbar address folds into the index) | comparison in either order, no local, `count - 1`, inverted test, a `static inline` size helper taking the map by reference (see the 2026-12-14 section) |
 | noinline `pair()` / `std::list::push_back` instantiations | CCCreatureStats RemoveQueuedAbilityCommands, RefreshQueuedAbilities, CooldownManager::Find/Tick/~, FindOrCreate | 41-328 bytes | - |
 | noinline `vector<ECString>::resize` | CAppearance::HeadModels 0x0074B010 | 1807 bytes | dropping the instantiation |
 | `do`/`while` pointer loop over `unk480`/`unk44C` | CCAreaOfEffectObject ctor 0x007E5F10 | 255 bytes with an indexed `for` | signed and unsigned index |
@@ -513,3 +516,114 @@ Each removed alone, the rest of the file unchanged:
 - GameModeDialog.cpp IsSpeakerVoiceFinished: as plain `inline` Update 0x0068DDD0 is 1014 bytes against 1147.
 - GameModePartyPicker.cpp `vector<unsigned>::resize` noinline: the constructor 0x0076BAB0 changes;
   `StageEntryArray::operator[]` noinline: ApplyPartyChanges 0x00766C10 (1165 against 1095).
+## Volatile, barrier and frame-layout sites: what the exe does there (2026-12-14)
+
+Each entry: the site, what the exe's code shows, and the source forms that were measured and did not give it
+(bytes differing in the function). They replace the older notes on the same sites.
+
+- TagField.cpp `TagFieldReserve` 0x00443FC0 (`volatile nameArg`, the `field` struct): the exe loads `name` into ebp in
+  the entry block, before the two record tests, keeps it there to the end, and gives the name length and the
+  has-name flag two fresh frame slots (`sub esp,8`; the name's parameter slot is never reused). Plain locals and a
+  plain parameter: the load of `name` moves behind both record tests (`push ebp` after them), which renumbers the
+  registers (310). `int nameLength = 0` at the declaration gives the exe's registers but stores the zero at entry and
+  still defers ebp (164). A copy `name = nameArg` without volatile: the null test reads the parameter's own register
+  and the copy is a second register (152 with the struct). Volatile without the struct: the length's spill takes the
+  parameter slot and the frame is 4 bytes (168).
+- CryptMD5.cpp `CryptMD5ProcessBlock` 0x00450760 (`volatile unsigned int *x`): the exe loads every `x[k]` into ebp
+  and then adds it, 64 times; it never adds from memory and never keeps a word for a later round. Without the
+  volatile VC8 keeps the sixteen words in spill slots across the four rounds (frame 0x80, 1717 bytes against 1745).
+- DirtyLibWin.cpp `g_netIdleThreadBusy`, DirtyNetWin.cpp `recvThreadRun` / `thread`: flags written by the idle and
+  receive threads and polled by the thread that shuts them down. The exe loads each into a register and tests it
+  there (`mov eax,[0xbf1ea4]; test eax,eax` in NetLibDestroy 0x00444C60, `mov ecx,[ebp+0x1058]; test ecx,ecx` in
+  SocketRecvThread 0x00448850, whose `*life = 1` store also stays ahead of the `memset` call); a plain variable is
+  compared in memory (49 bytes in NetLibDestroy, 376 in SocketRecvThread, SocketCreate 0x00448A10 and
+  SocketDestroy 0x00449FB0 change too). These read as the program's own volatile flags.
+- AMDMultiGPU.cpp `FUN_00A1E3D0` / `FUN_00A1E480` (`volatile gpuCount`): the exe loads the count from the output
+  buffer before it loads `pGpuCount` (`mov eax,[out+4]; mov ecx,[pGpuCount]; mov [ecx],eax`). A plain member read
+  loads the pointer first (10 and 5), also through a named local, a pointer to the output, an array element, a cast
+  read, `memcpy`, a 32-bit bit-field, a truncated 64-bit member, a reference to `*pGpuCount` and `result = 1`
+  written first.
+- AMDMultiGPU.cpp `FUN_00A1E480` (the `query` struct): the frame is hAdapter +0, the user32 handle's spill +4,
+  vidPnSourceId +8, an unused word +0xC, the EnumDisplayDevices pointer's spill +0x10, the escape +0x14, the private
+  data +0x30. Plain locals swap vidPnSourceId and the pointer's spill (8); the assignment written inside the `if`
+  changes nothing; vidPnSourceId without its initializer changes the whole body (515).
+- PortraitRenderer.cpp `PortraitRenderer::Setup` 0x007F3E20 (barrier before the counter): the exe loads the name
+  prefix 0x00C11C48 after the store of `scene`, i.e. it treats the prefix as a variable the store through `this`
+  could change: a variable with external linkage. With `const wchar_t *s_namePrefix = L"portrait_";` at namespace
+  scope and `textureName = (s_namePrefix + GetTag(sourceCreature)) + s_counter++;` no byte differs and the barrier is
+  gone; daocheck then only reports the name, which the address library has as the function's local static
+  (`PortraitRenderer::Setup::s_namePrefix`). Removed by renaming 0x00C11C48 there to a namespace-scope variable or a
+  static data member (a data rename).
+- GUIPaperdoll.cpp `LoadHeadPresetFile` 0x00809F50 (two barriers): without them the function is the same instruction
+  for instruction with `file` and the loop index exchanged between esi and ebx (687). One index declared at function
+  scope for all six loops: 743; for the two string loops only: 687; `names.Count()`, `ReadCount(data, offset)` or
+  `*HeaderAt(data, offset)` as the loop condition: the loop is rotated (3049 bytes against 3033).
+- Cutscene.cpp `RealignOrientation` 0x007D0850 (`RoundFloat`): the exe rounds |dot| to float twice through one slot
+  and keeps the result as a double (`fabs; fstp [s]; fld [s]; fstp [s]; fld [s]; fstp qword [t]`), then compares the
+  float cosine with that double. One rounding only (349 or 351 bytes against 357) for: `(float)(double)fabsf(d)`, a
+  double local cast back to float, two float locals, a struct member assigned and read, a helper taking
+  `const float &` (the value then stays a float slot and the compare is `fcompp`), a by-value helper that passes its
+  parameter on by reference, a one-float class built from the value, `(float)(fabs(d) * 1.0)`, a template Abs,
+  and the forms measured before (`fabs(d)`, `fabsf(d)`, a float local, inline Abs helpers returning
+  `(float)fabs((double)x)` or `fabs(x)`).
+- CProjectile.cpp `StickInTarget` 0x007E79D0 (`StickAttachment`): frame: inverse 0x1C, offset 0x34, 12 unused bytes,
+  rotation 0x50, the hook's spill 0x60, impactPos 0x64, spawnPos 0x74. As plain locals the rotation and the offset
+  have the same number of references per byte and the rotation goes lowest, the two position vectors swap (409);
+  `Quaternion rotation = *Quaternion::UnitW()` 622.
+- ObjectNodeEmitterBlueprint.cpp `EvaluateAgeMap` 0x005607C0 (`volatile upperBlue`): the exe copies w, z and y of
+  the lower and upper key to float slots before the first store to `outRgba` (which may alias a key) and computes
+  each blend at its store; only the z blend loads the upper term first, and its two slots are exchanged the same
+  way. Without the volatile only that z order differs (4). Blend expressions passed to an inline four-float setter,
+  also through a nested inline blend, are computed before the stores (500 bytes against 534); eight by-value floats
+  to one inline helper give the copies and the late blends, in x..w order and without the z exchange (12).
+- FeslCore.cpp `FUN_00420170` (barrier in the value loop): the exe tests `*val` in memory in the loop guard and
+  latch (`cmp byte ptr [edi],0`) and loads the byte again for the class tests, as DirtySDK's TagFieldSetString
+  0x00444830 does from plain source where the byte indexes a table. Without the barrier VC8 loads cl in the guard
+  and latch and reuses it (190), with or without a named byte, with the tests written on `*val` and with a read
+  through `const unsigned char *`.
+- FeslCore.cpp `TxnPacket::FUN_0041FB30` (barrier in the chunk walk): the exe compares with `last` in memory before
+  and inside the loop; without the barrier `last` is loaded once into eax (75); the guard written as `HasChunks()`:
+  108 bytes against 85.
+- FeslCore.cpp `ErrorQueue::AddNewErrorCase` 0x00420F30 (`volatile size`): the exe copies the six callback words
+  as load/store pairs through ecx/edx and loads `size` into ecx ahead of the sixth store, while eax still holds
+  the destination. A plain struct assignment followed by `if (size > 16)`: the sixth store comes first and the size
+  goes to eax (91); `Printf` before `length = 16`: 86. The sibling overload 0x00420FF0 copies the same six words
+  through edx alone.
+- ConnectionManagerImpl.cpp `ConnectionStateHandler::FUN_00433F20` (`volatile settings` reference): the exe forms the
+  settings address before it reads the mode (`mov eax,[ecx+0x7c]; add eax,0x10; mov eax,[eax]`). A plain inline
+  `ConnectionStateMachine::GetSessionSettings()` returning `&session->settings` is folded to
+  `mov eax,[eax+0x10]` (91), and its declaration flips the tie in FUN_004365F0.
+- CSSubActionHandler.cpp `StayNearObjectBand` 0x007A49E0 (`volatile subAction`, `BandState`): the exe loads `owner`
+  into ebx and `subAction` into esi at entry and keeps the creature in the frame; the four frame words (outer range,
+  inner range, creature, this) fill one 16-aligned block at esp+0x10 of a 0x14-byte aligned frame. Its sibling
+  StayNearObject 0x007A48B0, plain source, reloads `owner` from its parameter slot and keeps its creature in esi.
+  The plain body with a block-local `Math::Vector4f` (as the sibling has): the frame is aligned, but the creature
+  is in ebx and both parameters are reloaded from their slots (240). The same body as a `static __forceinline`
+  helper taking the handler and both parameters by value: the same 240; as a plain `static inline` helper it is
+  called.
+- CCCreature.cpp `MergeAttackResults` 0x0069F530 (barrier in the a == 1 arm): the exe gives that arm's miss its own
+  `ret 8` with eax still zero. `else r = 0;`, `else return 0;` and `else return r;` give the `ret` with an
+  `xor eax,eax` in front (97 bytes against 95); `return r;` after the inner test: 92.
+- GameModeExplore.cpp `GetObjectCursorName` 0x0070CDA0 (barrier before `invalid`): all three `standard` arms call
+  ECString::Assign 0x004C2AD0. The flags&4 arm has `mov ecx,edi` hoisted above its branch (shared with `attack`),
+  the in-party arm has its own `push; mov ecx,edi; call`, and the `action != -1` arm jumps back into the in-party
+  arm.
+- XMLToGff4Converter.cpp `ReadXMLJoint` 0x005A5620 (the `joint` and `vectors` structs): six 16-byte vectors with
+  equal reference counts in a frame over 128 bytes; the exe's order is normal1, axis1, normal2, axis2, anchor2,
+  anchor1, an order of ties (dev/compiler_tips.md, "Stack-slot order of locals"). `ReadXMLModelNodes` 0x005A62B0's
+  four barriers keep calls of linker-folded functions apart (dev/compiler_tips.md, round tc19).
+- CCCreatureStats.cpp `UpdateQuickbarUsable` 0x0071D4A0 (two barriers): the exe forms the active quickbar's address
+  with its own `lea eax,[eax+ecx*4+0x14c]`, reads the size through it (`mov ecx,[eax+8]`), loads the cursor and
+  subtracts with `add ecx,-1`. Without the barriers the address folds into the size load, the cursor is loaded
+  first and the subtraction is `sub ecx,1` (61), also with the size behind a `static inline` helper taking the map
+  by reference and with the whole comparison written as one expression.
+- CCCreature.cpp `LeaveCombat` 0x006ABBF0 (barrier after the flag read): the exe loads the template flag into al and
+  tests it there (`mov al,[ecx+0xa]; test al,al`) with the combat data still in ecx for `WeaponsDrawn()`. A member
+  test, a named byte and a `static inline` accessor taking the combat data all give `cmp byte ptr [ecx+0xa],0`
+  (365).
+- CCCreature.cpp `IsWithinCombatApproachRange` 0x006A8380 (`volatile s_combatApproachRangeExtra`): the exe stores the
+  slack to `extra`, and on the move-target path loads the static first (`fld [rangeExtra]; fadd [extra]; fstp
+  [extra]`). With a plain static VC8 keeps the slack on the x87 stack across the branch (`fst [extra]; je; fadd
+  [rangeExtra]`, 11): the local-first operand order of dev/compiler_tips.md, "x87 operand order". The target
+  position built by `Math::Vector4f tp(x, y, z)` gives the same bytes as the three member stores and does not move
+  it; `tp = Math::Vector4f(...)` for the ring centre calls `operator=` (325).
