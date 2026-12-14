@@ -1150,13 +1150,11 @@ inline void SetHomogeneousPoint(Math::Vector4f &out, const Math::Vector4f &point
     out.w = 1.0f;
 }
 
-__forceinline void SetFrustumPlane(Math::Plane &plane, const Vector3f &corner, const Vector3f &next,
-                                   const Vector3f &last)
+inline void SetPlaneFromEdges(Math::Plane &plane, const Vector3f &corner, const Vector3f &firstEdge,
+                              const Vector3f &secondEdge)
 {
-    Vector3f second = last - corner;
-    Vector3f first = next - corner;
     Vector3f normal(Vector3f::Uninitialized);
-    plane.SetFromPointNormal(&corner, Vector3::Cross(&normal, &first, &second));
+    plane.SetFromPointNormal(&corner, Vector3::Cross(&normal, &firstEdge, &secondEdge));
 }
 
 } // namespace
@@ -1192,10 +1190,16 @@ void CCObject::GetOffscreenIndicatorPosition(long *outX, long *outY)
     // initialize xyz before the camera fills them.
     Vector3f corners[8];
     camera->GetFrustumCorners(corners);
-    SetFrustumPlane(planes[0], corners[3], corners[1], corners[7]);
-    SetFrustumPlane(planes[1], corners[0], corners[2], corners[4]);
-    SetFrustumPlane(planes[2], corners[0], corners[1], corners[4]);
-    SetFrustumPlane(planes[3], corners[3], corners[7], corners[2]);
+    const Vector3f &topRight = corners[0];
+    const Vector3f &topLeft = corners[1];
+    const Vector3f &bottomRight = corners[2];
+    const Vector3f &bottomLeft = corners[3];
+    const Vector3f &farTopRight = corners[4];
+    const Vector3f &farBottomLeft = corners[7];
+    SetPlaneFromEdges(planes[0], bottomLeft, topLeft - bottomLeft, farBottomLeft - bottomLeft);
+    SetPlaneFromEdges(planes[1], topRight, bottomRight - topRight, farTopRight - topRight);
+    SetPlaneFromEdges(planes[2], topRight, topLeft - topRight, farTopRight - topRight);
+    SetPlaneFromEdges(planes[3], bottomLeft, farBottomLeft - bottomLeft, bottomRight - bottomLeft);
 
     float nearestDistance = FLT_MAX;
     Math::Vector4f nearestPoint(0.0f, 0.0f, 0.0f);
