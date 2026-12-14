@@ -197,15 +197,11 @@ void ThreatTable::ForScript_UpdateThreatTable(unsigned int objectId, float value
 {
     unsigned int count = entries.size();
     int index = FindEntryIndex(objectId);
-    ThreatEntry *__restrict entry;
-    // kept as double to preserve the exe's x87 fld/fstp sequence across both branches
-    double clamped;
     if (index != -1)
     {
-        entry = GetEntry(index);
-        value = entry->threat + value;
-        value = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
-        clamped = value;
+        ThreatEntry *entry = GetEntry(index);
+        const float total = entry->threat + value;
+        entry->threat = total < DAT_00ADE210 ? 0.0f : total;
     }
     else
     {
@@ -217,12 +213,10 @@ void ThreatTable::ForScript_UpdateThreatTable(unsigned int objectId, float value
                 return;
         }
         Resize(entries.size() + 1);
-        entry = GetLastEntry();
+        ThreatEntry *__restrict entry = GetLastEntry();
         entry->id = objectId;
-        value = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
-        clamped = value;
+        entry->threat = value < DAT_00ADE210 ? 0.0f : value;
     }
-    entry->threat = static_cast<float>(clamped);
     Sort(EntryLess());
     if (count > 5)
         RemoveAt(count - 1);
