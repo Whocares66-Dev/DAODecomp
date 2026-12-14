@@ -12,6 +12,11 @@ namespace GUI
 class GUIItemExamine : public GUI::GUIScene
 {
   public:
+    enum
+    {
+        SceneId = 0x3a
+    };
+
     DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x00720150
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x007202B0

@@ -4033,7 +4033,7 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
     AddScene(SceneAchievementUnlocked, new GUIAchievementUnlocked(L"Title", L"Text", L"Icon", 5.0f));
     AddScene(GUICommunityFeatures::SceneId, new GUICommunityFeatures());
     AddScene(0x39, new GUIScene(L"ContentInstalling", L"ContentInstalling", 7, 0, 0x20));
-    AddScene(0x3a, new GUIItemExamine());
+    AddScene(GUIItemExamine::SceneId, new GUIItemExamine());
     AddScene(GUIBookback::SceneId, new GUIBookback());
     AddScene(SceneBookFront, new GUIScene(L"BookFront", L"BookFront", 4, 0, 0));
     AddScene(0x3d, new GUIScene(L"PurchasingContent", L"PurchasingContent", 7, 0, 0x20));

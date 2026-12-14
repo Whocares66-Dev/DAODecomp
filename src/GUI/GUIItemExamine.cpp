@@ -83,7 +83,7 @@ bool GUIItemExamine::HandleMessage(const ShowItemExamineMessage &message)
     DragonAgeGUISystem *guiSystem = DragonAgeGUISystem::FromClient(*g_clientExoApp);
     if (guiSystem)
     {
-        guiSystem->ShowAndPushScene(0x3a);
+        guiSystem->ShowAndPushScene(SceneId);
     }
     return true;
 }
