@@ -900,24 +900,17 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
 {
     ClearBody(id);
     Math::Vector4f p = PointAtRingHeight(position);
-    Math::Vector4f d;
+    Vector3f d = Vector3f(p.v) - Vector3f(centre.v);
     Math::Vector4f copy;
-    __m128 cv = _mm_load_ps(&centre.x);
-    __m128 pv = p.v;
-    _mm_store_ps(&d.x, _mm_sub_ps(pv, cv));
-    _mm_store_ps(&copy.x, d.v);
-    float dist2 = d.x * d.x + d.y * d.y + d.z * d.z;
-    float dist = sqrtf(dist2);
-    _mm_store_ps(&d.x, copy.v);
-    Math::Vector4f q;
-    q.x = p.x;
-    q.y = p.y;
-    q.z = p.z;
-    if (dist < this->radius && (float)(d.x * d.x + d.y * d.y + d.z * d.z) > Math::EPSILON)
+    _mm_store_ps(&copy.x, d.simd);
+    const float dist = sqrtf(d.Dot(d));
+    d.simd = copy.v;
+    Math::Vector4f q(p.x, p.y, p.z);
+    if (dist < this->radius && d.Dot(d) > Math::EPSILON)
     {
         float r = this->radius;
 
-        Math::Vector4f *np = Vector3::Normalized(&copy, &d);
+        Math::Vector4f *np = Vector3::Normalized(&copy, &d.xyzw);
         __m128 base = centre.v;
         float sx = np->x * r;
         struct
@@ -929,7 +922,7 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
         d.x = sx;
         d.y = scaled.y;
         d.z = scaled.z;
-        _mm_store_ps(&q.x, _mm_add_ps(base, d.v));
+        q.v = _mm_add_ps(base, d.simd);
     }
     unsigned int i = 0;
     ECBase::ECDynArray<int> hits(i);
