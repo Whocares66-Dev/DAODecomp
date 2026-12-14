@@ -361,10 +361,11 @@ static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::V
     return &dir;
 }
 
-// Instantiated by other units: the calls go to 0x00406880 (clear) and 0x005CACE0 (_Assign_n).
+// Another unit instantiates clear (the calls go to 0x00406880).
 extern template void CCArea::CreaturePoolMap::Base::_Mylist::clear();
 
-extern template void CCArea::CreaturePoolMap::Base::_Myvec::_Assign_n(
+// No other unit instantiates this _Assign_n (the calls go to 0x005CACE0).
+template __declspec(noinline) void CCArea::CreaturePoolMap::Base::_Myvec::_Assign_n(
     CCArea::CreaturePoolMap::Base::_Myvec::size_type, const CCArea::CreaturePoolMap::Base::_Myvec_value_type &);
 
 template <> MinimapLink *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
