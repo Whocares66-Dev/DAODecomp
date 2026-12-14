@@ -15,6 +15,7 @@
 #include "VfxManager.h"
 #include "Math/Math.h"
 #include "World.h"
+#include "Game/ScriptConstants.h"
 
 // CProjectile tuning constants in .rdata (0x00B23A40..0x00B23A60).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -423,7 +424,7 @@ void CProjectile::QueueAbilityCastImpact(CGameObject *receiver, ECBase::ECDynArr
     Math::Vector4f yAxis;
     CastRecord *cast = GetCastRecord();
     CScriptEvent *ev = new CScriptEvent();
-    ev->type = 0x1f;
+    ev->type = ScriptConst::EVENT_TYPE_ABILITY_CAST_IMPACT;
     ev->creator = CGameObject_data.Get();
     ev->SetObject(0, eventTargetId);
     ev->SetObject(1, 0xffffffff);
@@ -853,7 +854,7 @@ void CProjectile::RaiseAttackImpact(CGameObject *object, ECBase::ECDynArray<unsi
 {
     AttackRecord *rec = GetAttackRecord();
     CScriptEvent *ev = new CScriptEvent();
-    ev->type = 0x1d;
+    ev->type = ScriptConst::EVENT_TYPE_ATTACK_IMPACT;
     ev->creator = CGameObject_data.Get();
     ev->SetObject(0, eventTargetId);
     ev->SetInteger(0, rec->result);
@@ -901,7 +902,7 @@ void CProjectile::RaiseImpact(ECBase::ECDynArray<unsigned int> *hitIds)
     if (object != 0)
     {
         CScriptEvent *ev = impactEvent;
-        if (ev != 0 && ev->type != 0)
+        if (ev != 0 && ev->type != ScriptConst::EVENT_TYPE_INVALID)
         {
             ev->creator = CGameObject_data.Get();
             g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, object->CGameObject_data.Get(),

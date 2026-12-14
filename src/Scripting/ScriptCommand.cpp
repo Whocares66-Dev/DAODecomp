@@ -5966,7 +5966,7 @@ int CVirtualMachineCommands::REGISTEREVENTLISTENER(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&eventType) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (eventType == 0x15)
+    if (eventType == ScriptConst::EVENT_TYPE_LISTENER)
         return 0;
     if (eventType >= 0x69)
         return 0;
@@ -9634,7 +9634,8 @@ int CVirtualMachineCommands::SETISCURRENTEFFECTVALID(int, int)
             ev = r->currentEvent;
         }
     }
-    if (ev != 0 && (ev->type == 0x21 || ev->type == 0x22))
+    if (ev != 0 &&
+        (ev->type == ScriptConst::EVENT_TYPE_APPLY_EFFECT || ev->type == ScriptConst::EVENT_TYPE_REMOVE_EFFECT))
     {
         CGameEffect *e = ev->GetAttachedEffect(0);
         if (e != 0)

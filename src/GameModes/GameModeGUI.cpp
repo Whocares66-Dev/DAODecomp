@@ -235,7 +235,7 @@ bool GameModeGUI::HandleMessage(const ::GiftItemMessage &messageRef)
     CScriptEvent *ev = new CScriptEvent();
     ev->creator = hero;
     ev->SetObject(0, messageRef.itemId);
-    ev->type = 0x52;
+    ev->type = ScriptConst::EVENT_TYPE_GIFT_ITEM;
     g_clientExoApp->aiMaster->DeliverNow(hero, messageRef.recipientId, 10, ev);
     g_clientExoApp->aiMaster->Update(0);
     return true;

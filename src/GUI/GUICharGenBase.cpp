@@ -528,7 +528,7 @@ bool GUI::GUICharGenBase::HandleMessage(const CharGenEndMessage &message)
         CScriptEvent *ev = new CScriptEvent();
         ev->creator = moduleId;
         ev->SetObject(0, message.creatureId);
-        ev->type = 0x3b;
+        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_END;
         ev->SetInteger(0, message.isLevelUp);
         ev->SetInteger(1, message.confirmed);
         g_clientExoApp->aiMaster->DeliverNow(moduleId, moduleId, 10, ev);
@@ -579,7 +579,7 @@ bool GUICharGenBase::HandleMessage(const CharGenAssignAttributeMessage &message)
     CScriptEvent *event = new CScriptEvent();
     event->creator = creator;
     event->SetObject(0, message.creatureId);
-    event->type = 0x32;
+    event->type = ScriptConst::EVENT_TYPE_CHARGEN_ASSIGN_ATTRIBUTES;
     event->SetInteger(0, message.attributeId);
     event->SetInteger(1, message.attributeDelta);
     g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, event);
@@ -596,7 +596,7 @@ bool GUICharGenBase::HandleMessage(const CharGenAssignAbilityMessage &message)
         CScriptEvent *event = new CScriptEvent();
         event->creator = creator;
         event->SetObject(0, message.creatureId);
-        event->type = 0x33;
+        event->type = ScriptConst::EVENT_TYPE_CHARGEN_ASSIGN_ABILITIES;
         event->SetInteger(0, message.abilityId);
         // abilityType is the specialization flag (0 for a skill, talent, or spell).
         event->SetInteger(1, message.abilityType);

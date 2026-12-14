@@ -41,6 +41,7 @@
 #include <xstring>
 #include "GUI/ScaleformManager.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
+#include "Game/ScriptConstants.h"
 
 Messages::ClassInfo CountIngredientsMessage::s_classInfo = {-1, 0};
 
@@ -178,7 +179,7 @@ bool GUI::GUICrafting::HandleMessage(const ::CraftItemMessage &message)
         party->inventory->CraftRecipe(message.recipeId);
         {
             CScriptEvent *event = new CScriptEvent;
-            event->type = 0x66;
+            event->type = ScriptConst::EVENT_TYPE_CRAFT_ITEM;
             event->SetObject(0, message.objectId);
             int creator = -1;
             if (g_clientExoApp->GetModule() != 0)

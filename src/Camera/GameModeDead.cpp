@@ -15,6 +15,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "OnlineFeatures.h"
 #include "SaveLoadProxy.h"
+#include "Game/ScriptConstants.h"
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -95,7 +96,7 @@ bool GameModeDead::HandleMessage(const ::DeathResurrectPartyMessage &)
         CScriptEvent *ev = new CScriptEvent();
         ev->creator = moduleId;
         ev->SetObject(0, creature->CGameObject_data.Get());
-        ev->type = 0x3d;
+        ev->type = ScriptConst::EVENT_TYPE_DEATH_RES_PARTY;
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
     }
     return true;

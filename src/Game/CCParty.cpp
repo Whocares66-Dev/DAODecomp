@@ -81,6 +81,7 @@
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "GameModeController.h"
+#include "Game/ScriptConstants.h"
 
 Messages::ClassInfo FocusCameraOnObject::s_classInfo = {-1, 0};
 Messages::ClassInfo HideAlertMessage::s_classInfo = {-1, 0};
@@ -752,7 +753,7 @@ void CCParty::UpdateMemberGuiStats()
                         CCModule *mod = g_clientExoApp->GetModule();
                         unsigned int moduleId = mod->CGameObject_data.Get();
                         CScriptEvent *ev = new CScriptEvent();
-                        ev->type = 0x63;
+                        ev->type = ScriptConst::EVENT_TYPE_PARTY_MONEY_CHANGED;
                         ev->creator = moduleId;
                         int total = inv->money.Get()->total.Get();
                         ev->SetInteger(0, total);
@@ -1021,7 +1022,7 @@ void CCParty::Update(float dt)
                 CCModule *module = g_clientExoApp->GetModule();
                 unsigned int moduleId = module->CGameObject_data.Get();
                 CScriptEvent *ev = new CScriptEvent();
-                ev->type = 0x55;
+                ev->type = ScriptConst::EVENT_TYPE_INVENTORY_FULL;
                 ev->creator = moduleId;
                 g_clientExoApp->aiMaster->DeliverNow(moduleId, moduleId, 10, ev);
             }
@@ -2432,7 +2433,7 @@ unsigned char CCParty::SetSelection(unsigned int id, unsigned char click, int ar
         if (id != leader.Get() && g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->tutorialControl)
         {
             TutorialControl *tutorial = g_clientExoApp->GetModule()->tutorialControl;
-            tutorial->SendEvent(0x424, 0);
+            tutorial->SendEvent(ScriptConst::EVENT_TYPE_TRAINING_FOLLOWER_SELECTED, 0);
         }
     }
     FillSelectedCreatures(&selectedCreatures, selectedIds, 0);
@@ -2573,7 +2574,7 @@ bool CCParty::HandleMessage(const ApplyPartyPickerChangesMessage &message)
                     ev = new CScriptEvent();
                     ev->creator = moduleId;
                     ev->SetObject(0, id);
-                    ev->type = 0x42;
+                    ev->type = ScriptConst::EVENT_TYPE_PARTYMEMBER_ADDED;
                     am = g_clientExoApp->aiMaster;
                     am->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
                 }
@@ -2583,7 +2584,7 @@ bool CCParty::HandleMessage(const ApplyPartyPickerChangesMessage &message)
                 ev = new CScriptEvent();
                 ev->creator = moduleId;
                 ev->SetObject(0, id);
-                ev->type = 0x43;
+                ev->type = ScriptConst::EVENT_TYPE_PARTYMEMBER_DROPPED;
                 am = g_clientExoApp->aiMaster;
                 am->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
             }
@@ -2592,7 +2593,7 @@ bool CCParty::HandleMessage(const ApplyPartyPickerChangesMessage &message)
     this->ClearPartyPickerList();
     ev = new CScriptEvent();
     ev->creator = moduleId;
-    ev->type = 0x47;
+    ev->type = ScriptConst::EVENT_TYPE_PARTYPICKER_CLOSED;
     am = g_clientExoApp->aiMaster;
     am->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
     return true;
@@ -3480,7 +3481,7 @@ void CCParty::Select(unsigned int id, bool add)
     else if (canSelect && SetSelection(id, 1, 1))
     {
         CScriptEvent *ev = new CScriptEvent();
-        ev->type = 0x59;
+        ev->type = ScriptConst::EVENT_TYPE_ON_SELECT;
         ev->creator = id;
         ev->target = id;
         obj->RunEventScript(ev);

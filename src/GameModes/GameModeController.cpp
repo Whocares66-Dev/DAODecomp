@@ -780,7 +780,7 @@ void GameModeController::SwitchMode()
     {
         CScriptEvent *p = new CScriptEvent();
         ev = p;
-        p->type = 0x3c;
+        p->type = ScriptConst::EVENT_TYPE_GAMEMODE_CHANGE;
         p->creator = module->CGameObject_data.Get();
         ev->SetObject(0, module->CGameObject_data.Get());
         ev->SetInteger(0, nextMode);

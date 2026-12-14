@@ -2310,7 +2310,7 @@ void CCCreatureStats::SetQuickslot(int slot, int ability, ECBase::ECString tag, 
             if (!tag.empty() && g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->tutorialControl)
             {
                 TutorialControl *tutorial = g_clientExoApp->GetModule()->tutorialControl;
-                tutorial->SendEvent(0x428, 0);
+                tutorial->SendEvent(ScriptConst::EVENT_TYPE_TRAINING_QBAR_ITEM_EQUIPPED, 0);
             }
 
             Map<int, QuickslotEntry *> &bar = ActiveQuickbar(*creatureAbilities);

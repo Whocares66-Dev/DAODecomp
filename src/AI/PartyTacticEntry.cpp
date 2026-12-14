@@ -32,6 +32,7 @@
 #include "Messages/DataStream.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 #include <vector>
+#include "Game/ScriptConstants.h"
 
 Messages::ClassInfo PartyTactics::s_classInfo = {-1, 0};
 
@@ -741,7 +742,7 @@ void PartyTactics::SetPresetId(int presetId)
     ev->creator = ownerId;
     ev->SetObject(0, ownerId);
     ev->SetInteger(0, presetId);
-    ev->type = 0x53;
+    ev->type = ScriptConst::EVENT_TYPE_LOAD_TACTICS_PRESET;
     g_clientExoApp->aiMaster->DeliverNow(ownerId, ownerId, 10, ev);
 
     *presetIndex.GetValueAddress() = presetIndexFound;
@@ -887,7 +888,7 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
                     if (g_clientExoApp->GetModule() != 0 && g_clientExoApp->GetModule()->tutorialControl != 0)
                     {
                         CCModule *m = g_clientExoApp->GetModule();
-                        m->tutorialControl->SendEvent(0x430, 0);
+                        m->tutorialControl->SendEvent(ScriptConst::EVENT_TYPE_TRAINING_TACTIC_PRESET_SELECTED, 0);
                     }
                 }
             }
@@ -913,7 +914,7 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
                 if (g_clientExoApp->GetModule() != 0 && g_clientExoApp->GetModule()->tutorialControl != 0)
                 {
                     CCModule *m = g_clientExoApp->GetModule();
-                    m->tutorialControl->SendEvent(0x430, 0);
+                    m->tutorialControl->SendEvent(ScriptConst::EVENT_TYPE_TRAINING_TACTIC_PRESET_SELECTED, 0);
                 }
             }
         }

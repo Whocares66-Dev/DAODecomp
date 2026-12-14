@@ -24,6 +24,7 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/FieldTypeCode.h"
+#include "Game/ScriptConstants.h"
 
 // FUNCTION: 0x0069D200
 CCParty *CCPlayer::CreateParty(unsigned int arg)
@@ -237,10 +238,10 @@ void CCPlayer::RaiseEntryEvents(CCObject *creature)
     CScriptEvent *ev = 0;
     if (module != 0)
     {
-        if (module->IsEventEnabled(8) == 1)
+        if (module->IsEventEnabled(ScriptConst::EVENT_TYPE_ENTER) == 1)
         {
             ev = new CScriptEvent();
-            ev->type = 8;
+            ev->type = ScriptConst::EVENT_TYPE_ENTER;
             ev->creator = creature->CGameObject_data.Get();
             int a = module->CGameObject_data.Get();
             int pid = playerId;
@@ -250,10 +251,10 @@ void CCPlayer::RaiseEntryEvents(CCObject *creature)
         CCObject *obj = creature;
         if (obj->ForScript_IsDead() == 1)
         {
-            if (obj->IsEventEnabled(4) == 1)
+            if (obj->IsEventEnabled(ScriptConst::EVENT_TYPE_DEATH) == 1)
             {
                 CScriptEvent *ev2 = new CScriptEvent();
-                ev2->type = 4;
+                ev2->type = ScriptConst::EVENT_TYPE_DEATH;
                 CCCreature *c = GetControlledCreature();
                 g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, -1, c->CGameObject_data.Get(), 10, ev2);
             }
@@ -404,7 +405,7 @@ int CCPlayer::CreateHeroFromChargen(SaveGame *saveGame, bool appearanceOnly)
         if (mod != 0)
         {
             CScriptEvent *ev = new CScriptEvent();
-            ev->type = 0x35;
+            ev->type = ScriptConst::EVENT_TYPE_CHARGEN_IMPORT_HERO;
             ev->creator = obj->CGameObject_data.Get();
             g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, this->playerId, mod->CGameObject_data.Get(), 10, ev);
         }

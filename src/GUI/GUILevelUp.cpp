@@ -23,6 +23,7 @@
 #include "SmartData/TokenManager.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
+#include "Game/ScriptConstants.h"
 
 Messages::ClassInfo CharGenSelectLevelupClassMessage::s_classInfo = {-1, 0};
 
@@ -153,7 +154,7 @@ bool GUILevelUp::HandleMessage(const ::CharGenStartMessage &message)
     CScriptEvent *event = new CScriptEvent();
     event->creator = creator;
     event->SetObject(0, message.creatureId);
-    event->type = 0x2C;
+    event->type = ScriptConst::EVENT_TYPE_CHARGEN_START;
     event->SetInteger(0, message.isLevelUp);
     g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, event);
     return true;
@@ -167,7 +168,7 @@ bool GUILevelUp::HandleMessage(const ::CharGenSelectLevelupClassMessage &message
     CScriptEvent *event = new CScriptEvent();
     event->creator = creator;
     event->SetObject(0, message.creatureId);
-    event->type = 0x34;
+    event->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_LEVELUP_CLASS;
     event->SetInteger(0, message.classId);
     g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, event);
     return true;

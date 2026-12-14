@@ -10,6 +10,7 @@
 #include "Math/MathEpsilon.h"
 #include "Rect.h"
 #include "TutorialControl.h"
+#include "Game/ScriptConstants.h"
 
 extern template void std::list<unsigned int>::push_back(const unsigned int &value);
 
@@ -319,7 +320,7 @@ void CameraControllerBase::OnZoomChanged(float delta)
         g_clientExoApp->GetModule()->tutorialControl)
     {
         CCModule *module = g_clientExoApp->GetModule();
-        module->tutorialControl->SendEvent(0x429, 0);
+        module->tutorialControl->SendEvent(ScriptConst::EVENT_TYPE_TRAINING_MAXIMUM_ZOOM_IN, 0);
     }
     blocked = 0;
 }

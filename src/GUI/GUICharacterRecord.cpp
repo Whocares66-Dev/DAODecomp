@@ -8,6 +8,7 @@
 #include "CCModule.h"
 #include "CScriptEvent.h"
 #include "SmartData/TokenManager.h"
+#include "Game/ScriptConstants.h"
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
@@ -78,7 +79,7 @@ void GUI::GUICharacterRecord::OnShow()
             CCModule *m = g_clientExoApp->GetModule();
             unsigned int module = m->CGameObject_data.Get();
             CScriptEvent *ev = new CScriptEvent();
-            ev->type = 0x5F;
+            ev->type = ScriptConst::EVENT_TYPE_CHAR_RECORD_OPENED;
             ev->creator = module;
             ev->SetObject(0, id);
             AIMaster *am = g_clientExoApp->aiMaster;

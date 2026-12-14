@@ -71,6 +71,7 @@
 #include "ModuleResourceManager.h"
 #include "ECBase/ECDynArray.h"
 #include "Messages/DataStream.h"
+#include "Game/ScriptConstants.h"
 
 namespace GUI
 {
@@ -578,7 +579,7 @@ void GameModePartyPicker::ApplyPartyChanges()
                     event->creator = moduleId;
                     unsigned id = entry->creature;
                     event->SetObject(0, id);
-                    event->type = 0x42;
+                    event->type = ScriptConst::EVENT_TYPE_PARTYMEMBER_ADDED;
                     int slot = entry->slot;
                     events[slot] = event;
 
@@ -608,7 +609,7 @@ void GameModePartyPicker::ApplyPartyChanges()
                 event->creator = moduleId;
                 id = entry->creature;
                 event->SetObject(0, id);
-                event->type = 0x43;
+                event->type = ScriptConst::EVENT_TYPE_PARTYMEMBER_DROPPED;
                 g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, event);
                 break;
             }
@@ -624,7 +625,7 @@ void GameModePartyPicker::ApplyPartyChanges()
 
     CScriptEvent *event = new CScriptEvent;
     event->creator = moduleId;
-    event->type = 0x47;
+    event->type = ScriptConst::EVENT_TYPE_PARTYPICKER_CLOSED;
     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, event);
 }
 
@@ -1323,7 +1324,7 @@ void GameModePartyPicker::Update(float dt)
             unsigned id = module->CGameObject_data.Get();
             CScriptEvent *event = new CScriptEvent;
             event->creator = id;
-            event->type = 0x68;
+            event->type = ScriptConst::EVENT_TYPE_PARTYPICKER_INIT;
             g_clientExoApp->aiMaster->DeliverNow(id, id, 10, event);
             BuildEntries();
             SortAndPlaceEntries();

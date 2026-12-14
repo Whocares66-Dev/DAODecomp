@@ -144,6 +144,7 @@
 #include "Math/CollisionOutputParameter.h"
 #include "Physics/IPhysicsScene.h"
 #include "CRoom.h"
+#include "Game/ScriptConstants.h"
 
 // GameModeExplore tuning constants in .rdata (0x00B1614C..0x00B16157; 0x00B16148 is s_cursorUpdateSeconds).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -1240,7 +1241,7 @@ bool GameModeExplore::HandleMessage(const MoveCharacterToLocationMessage &messag
                 if (g_clientExoApp->GetModule()->tutorialControl != 0)
                 {
                     CCModule *m = g_clientExoApp->GetModule();
-                    m->tutorialControl->SendEvent(0x431, 0);
+                    m->tutorialControl->SendEvent(ScriptConst::EVENT_TYPE_TRAINING_MOVEMENT_COMMAND_ISSUED, 0);
                 }
             }
         }
