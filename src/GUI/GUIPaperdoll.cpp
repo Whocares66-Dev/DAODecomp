@@ -3076,22 +3076,18 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
     HeadPreset preset;
 
     BuildMorphRecipe(&preset);
-    GraphicsStructures::Object **model = &headMorphModel;
     flagD8 = 0;
-    ComposeMorphTask::ReloadPartModel(model, &preset.names, &vec1D4);
-    GetGraphicsStructures()->AddObjectMorphTargets(*model, L"Head_Morph", &preset);
-    CCCreature *o1 = paperCreature.Get();
-    CAppearance *app = o1->appearance;
-    app->morphRef = *(*model)->GetMorphSafePointer();
-    CCCreature *o2 = paperCreature.Get();
-    RefreshPaperCreature(o2->appearance);
+    ComposeMorphTask::ReloadPartModel(&headMorphModel, &preset.names, &vec1D4);
+    GetGraphicsStructures()->AddObjectMorphTargets(headMorphModel, L"Head_Morph", &preset);
+    CAppearance *appearance = paperCreature.Get()->appearance;
+    appearance->morphRef = *headMorphModel->GetMorphSafePointer();
+    RefreshPaperCreature(paperCreature.Get()->appearance);
     {
         Multithreading::SynchSafePointer<GraphicsStructures::Morph> tmp(0);
-        CCCreature *o3 = paperCreature.Get();
-        CAppearance *app3 = o3->appearance;
-        app3->morphRef = tmp;
+        appearance = paperCreature.Get()->appearance;
+        appearance->morphRef = tmp;
     }
-    (*model)->ClearMorph();
+    headMorphModel->ClearMorph();
     if (paperdollMode == 1)
     {
         GraphicsStructures::Object *currentModel =
