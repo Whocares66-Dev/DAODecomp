@@ -418,15 +418,15 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                         if (nextIndex != ringTail)
                         {
                             T *next = &particles[nextIndex];
-                            const float width = scaleY;
-                            up.simd = ScaleAxis(
-                                Vector3::Normalized(
-                                    &Math::Vector4f(),
-                                    Vector3::DivideScalar(
-                                        &Math::Vector4f(),
-                                        &Math::Vector4f(F32vec4(next->axisB) + F32vec4(particle->axisB)), 2.0f))
-                                    ->v,
-                                width);
+                            {
+                                const float width = scaleY;
+                                const Math::Vector4f sum(F32vec4(next->axisB) + F32vec4(particle->axisB));
+                                Math::Vector4f average;
+                                Math::Vector4f normalized;
+                                const Math::Vector4f *axis =
+                                    Vector3::Normalized(&normalized, Vector3::DivideScalar(&average, &sum, 2.0f));
+                                up.simd = ScaleAxis(axis->v, width);
+                            }
                             currentPosition.simd = next->position.simd;
                             emitterBlueprint->EvaluateAgeMap(
                                 colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, next->GetPercentLifeElapsed(),
