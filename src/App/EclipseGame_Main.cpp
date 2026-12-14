@@ -210,11 +210,13 @@ static inline void AddTextureSource(const ECBase::ECString &name, int priority, 
     ECResMan::Manager()->AddSource(&name, 1, priority, &g_resourceSourceSkipNames, 0, flags, 0);
 }
 
-static __forceinline void LogShutdown(int line, unsigned short level, const wchar_t *message)
-{
-    if (!IsLogSuppressed() && EngineServices::Get())
-        ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", line, level, message);
-}
+// The original ECWinApp.cpp's log statement: its file name and source line go to the log with the message.
+#define ECWINAPP_LOG(line, level, message)                                                                             \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        if (!IsLogSuppressed() && EngineServices::Get())                                                               \
+            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", line, level, message);                            \
+    } while (0)
 
 extern ECBase::ECString g_emptyString;
 
@@ -1001,7 +1003,7 @@ bool EclipseGame::InitializeGame()
 bool EclipseGame::ShutdownSystems()
 {
     g_clientExoApp->SendShutdownTelemetry();
-    LogShutdown(0x766, 0x16, L"Shutdown - Start");
+    ECWINAPP_LOG(0x766, 0x16, L"Shutdown - Start");
     shutdownStarted = 1;
     Graphics::SetMultiProcessorMode(false);
     if (unk1EC == 1)
@@ -1011,35 +1013,35 @@ bool EclipseGame::ShutdownSystems()
     if (!ShutdownStart())
         failed = true;
 
-    LogShutdown(0x781, 0x16, L"Shutdown - Game");
+    ECWINAPP_LOG(0x781, 0x16, L"Shutdown - Game");
     if (!ShutdownGame())
         failed = true;
 
-    LogShutdown(0x78a, 0x16, L"Shutdown - World Database");
+    ECWINAPP_LOG(0x78a, 0x16, L"Shutdown - World Database");
     if (!ShutdownWorldDatabase())
     {
-        LogShutdown(0x78e, 0, L"Shutdown of world database system failed");
+        ECWINAPP_LOG(0x78e, 0, L"Shutdown of world database system failed");
         failed = true;
     }
 
-    LogShutdown(0x793, 0x16, L"Shutdown - GUI");
+    ECWINAPP_LOG(0x793, 0x16, L"Shutdown - GUI");
     if (!ShutdownGUI())
     {
-        LogShutdown(0x797, 0, L"Shutdown of GUI system failed");
+        ECWINAPP_LOG(0x797, 0, L"Shutdown of GUI system failed");
         failed = true;
     }
 
-    LogShutdown(0x79c, 0x16, L"Shutdown - Console");
+    ECWINAPP_LOG(0x79c, 0x16, L"Shutdown - Console");
     if (!ShutdownConsole())
     {
-        LogShutdown(0x7a0, 0, L"Shutdown of graphics system failed");
+        ECWINAPP_LOG(0x7a0, 0, L"Shutdown of graphics system failed");
         failed = true;
     }
 
-    LogShutdown(0x7a5, 0x16, L"Shutdown - Input");
+    ECWINAPP_LOG(0x7a5, 0x16, L"Shutdown - Input");
     if (!ShutdownInput())
     {
-        LogShutdown(0x7a9, 0, L"Shutdown of input system failed");
+        ECWINAPP_LOG(0x7a9, 0, L"Shutdown of input system failed");
         failed = true;
     }
 
@@ -1048,44 +1050,44 @@ bool EclipseGame::ShutdownSystems()
     ReleaseRimByName(L"designerscripts.rim");
     ReleaseRimByName(L"global.rim");
 
-    LogShutdown(0x7b6, 0x16, L"Shutdown - Graphics");
+    ECWINAPP_LOG(0x7b6, 0x16, L"Shutdown - Graphics");
     if (!ShutdownGraphics())
     {
-        LogShutdown(0x7ba, 0, L"Shutdown of graphics system failed");
+        ECWINAPP_LOG(0x7ba, 0, L"Shutdown of graphics system failed");
         failed = true;
     }
 
-    LogShutdown(0x7bf, 0x16, L"Shutdown - Sound");
+    ECWINAPP_LOG(0x7bf, 0x16, L"Shutdown - Sound");
     if (!ShutdownSound())
     {
-        LogShutdown(0x7c3, 0, L"Shutdown of sound system failed");
+        ECWINAPP_LOG(0x7c3, 0, L"Shutdown of sound system failed");
         failed = true;
     }
     if (!ShutdownFacialAnimation())
         failed = true;
 
-    LogShutdown(0x7d0, 0x16, L"Shutdown - Physics");
+    ECWINAPP_LOG(0x7d0, 0x16, L"Shutdown - Physics");
     if (!ShutdownPhysics())
     {
-        LogShutdown(0x7d4, 0, L"Shutdown of Physics systems failed");
+        ECWINAPP_LOG(0x7d4, 0, L"Shutdown of Physics systems failed");
         failed = true;
     }
 
     GetAddInManager()->ReleaseAllResources();
     FUN_0042EBD0();
-    LogShutdown(0x7e1, 0x16, L"Shutdown - Online Features");
+    ECWINAPP_LOG(0x7e1, 0x16, L"Shutdown - Online Features");
     GetOnlineFeatures()->Shutdown();
-    LogShutdown(0x7e6, 0x16, L"Shutdown - Resource Manager");
+    ECWINAPP_LOG(0x7e6, 0x16, L"Shutdown - Resource Manager");
     if (!ShutdownResourceManager())
     {
-        LogShutdown(0x7ea, 0, L"Shutdown of resource manager failed");
+        ECWINAPP_LOG(0x7ea, 0, L"Shutdown of resource manager failed");
         failed = true;
     }
 
     CClientOptions::DestroyGlobals();
-    LogShutdown(0x7f2, 0x16, L"Shutdown - Utilities");
+    ECWINAPP_LOG(0x7f2, 0x16, L"Shutdown - Utilities");
     ShutdownUtilities();
-    LogShutdown(0x802, 0x16, L"Shutdown - Shutdown complete");
+    ECWINAPP_LOG(0x802, 0x16, L"Shutdown - Shutdown complete");
     return failed != 1;
 }
 
@@ -1742,31 +1744,31 @@ bool EclipseGame::Initialize()
     Eclipse::PlatformWin32 *pw = static_cast<Eclipse::PlatformWin32 *>(platform);
     pw->showCommand = show;
 
-    LogShutdown(1589, 0x16, L"Initialize - Verify Platform capabilities");
+    ECWINAPP_LOG(1589, 0x16, L"Initialize - Verify Platform capabilities");
     if (!platform->IsSSESupported())
     {
-        LogShutdown(1594, 0, L"Failed to ValidateCapabilities");
+        ECWINAPP_LOG(1594, 0, L"Failed to ValidateCapabilities");
         return false;
     }
 
-    LogShutdown(1600, 0x16, L"Initialize - Resource Manager");
+    ECWINAPP_LOG(1600, 0x16, L"Initialize - Resource Manager");
     if (!ECResMan::SetUpSources(this))
     {
-        LogShutdown(1604, 0, L"Failed to initialize ResourceManager");
+        ECWINAPP_LOG(1604, 0, L"Failed to initialize ResourceManager");
         return false;
     }
 
-    LogShutdown(1630, 0x16, L"Initialize - World Database");
+    ECWINAPP_LOG(1630, 0x16, L"Initialize - World Database");
     if (!InitializeWorldDatabase())
     {
-        LogShutdown(1636, 0, L"Failed to initialize WorldDatabase");
+        ECWINAPP_LOG(1636, 0, L"Failed to initialize WorldDatabase");
         return false;
     }
 
-    LogShutdown(1643, 0x16, L"Initialize - Physics");
+    ECWINAPP_LOG(1643, 0x16, L"Initialize - Physics");
     if (!InitializePhysics())
     {
-        LogShutdown(1650, 0, L"Failed to initialize Physics");
+        ECWINAPP_LOG(1650, 0, L"Failed to initialize Physics");
         CTlkTable::CreateGlobal(g_clientExoApp);
         LocString message(408344u);
         LocString caption(0x295d2u);
@@ -1774,17 +1776,17 @@ bool EclipseGame::Initialize()
         return false;
     }
 
-    LogShutdown(1667, 0x16, L"Initialize - Facial Animation");
+    ECWINAPP_LOG(1667, 0x16, L"Initialize - Facial Animation");
     if (!InitializeFacialAnimation())
     {
-        LogShutdown(1672, 0, L"Failed to initialize facial animation");
+        ECWINAPP_LOG(1672, 0, L"Failed to initialize facial animation");
         return false;
     }
 
-    LogShutdown(1676, 0x16, L"Initialize - Graphics");
+    ECWINAPP_LOG(1676, 0x16, L"Initialize - Graphics");
     if (!InitializeGraphics())
     {
-        LogShutdown(1681, 0, L"Failed to initialize GraphicsSystems");
+        ECWINAPP_LOG(1681, 0, L"Failed to initialize GraphicsSystems");
         CTlkTable::CreateGlobal(g_clientExoApp);
         LocString message(399578u);
         LocString caption(0x295d2u);
@@ -1792,52 +1794,52 @@ bool EclipseGame::Initialize()
         return false;
     }
 
-    LogShutdown(1697, 0x16, L"Initialize - Input");
+    ECWINAPP_LOG(1697, 0x16, L"Initialize - Input");
     if (!InitializeInput())
     {
-        LogShutdown(1702, 0, L"Failed to initialize InputSystem");
+        ECWINAPP_LOG(1702, 0, L"Failed to initialize InputSystem");
         return false;
     }
 
-    LogShutdown(1706, 0x16, L"Initialize - Console");
+    ECWINAPP_LOG(1706, 0x16, L"Initialize - Console");
     if (!InitializeConsole())
     {
-        LogShutdown(1711, 0, L"Failed to initialize Console");
+        ECWINAPP_LOG(1711, 0, L"Failed to initialize Console");
         return false;
     }
 
-    LogShutdown(1715, 0x16, L"Initialize - GUI");
+    ECWINAPP_LOG(1715, 0x16, L"Initialize - GUI");
     if (!CreateGUISystem())
     {
-        LogShutdown(1720, 0, L"Failed to initialize GUI");
+        ECWINAPP_LOG(1720, 0, L"Failed to initialize GUI");
         return false;
     }
 
-    LogShutdown(1724, 0x16, L"Initialize - Game");
+    ECWINAPP_LOG(1724, 0x16, L"Initialize - Game");
     if (!InitializeGame())
     {
-        LogShutdown(1729, 0, L"Failed to initialize Game");
+        ECWINAPP_LOG(1729, 0, L"Failed to initialize Game");
         return false;
     }
 
-    LogShutdown(1733, 0x16, L"Initialize - Sound");
+    ECWINAPP_LOG(1733, 0x16, L"Initialize - Sound");
     if (!InitializeSound())
     {
-        LogShutdown(1738, 0, L"Failed to initialize SoundSystem");
+        ECWINAPP_LOG(1738, 0, L"Failed to initialize SoundSystem");
         return false;
     }
 
-    LogShutdown(1742, 0x16, L"Initialize - GUISounds");
+    ECWINAPP_LOG(1742, 0x16, L"Initialize - GUISounds");
     if (!InitializeGUISounds())
     {
-        LogShutdown(1747, 0, L"Failed to initialize GUI sounds");
+        ECWINAPP_LOG(1747, 0, L"Failed to initialize GUI sounds");
         return false;
     }
 
-    LogShutdown(1751, 0x16, L"Initialize - Online Features");
+    ECWINAPP_LOG(1751, 0x16, L"Initialize - Online Features");
     if (!InitializeOnlineFeatures())
     {
-        LogShutdown(1755, 0, L"Failed to initialize online component");
+        ECWINAPP_LOG(1755, 0, L"Failed to initialize online component");
     }
 
     LoadCoreRimFiles();
