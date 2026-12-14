@@ -1,5 +1,5 @@
 #include "PCH/CorePCH.h"
-#include "Math/Vector3.h"
+#include "Math/Vector3Scale.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Quaternion.h"
@@ -11,14 +11,6 @@ template float Vector3::Magnitude(const Math::Vector4f &);
 
 // Scale only xyz. The explicit destinations and aligned return values share
 // the same out-of-line body in the executable.
-template <class V> V *Vector3::Scale3(V *out, const V *v, float s)
-{
-    out->x = v->x * s;
-    out->y = v->y * s;
-    out->z = v->z * s;
-    return out;
-}
-
 template Vector3 *Vector3::Scale3(Vector3 *, const Vector3 *, float);
 template Math::Vector4f *Vector3::Scale3(Math::Vector4f *, const Math::Vector4f *, float);
 

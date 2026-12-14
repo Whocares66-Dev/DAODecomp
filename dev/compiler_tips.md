@@ -824,13 +824,15 @@ Also measured this round, not committed:
   inspect AL even though the predicates set all of EAX. Returning `bool` preserves those instructions and
   removes the byte casts at the callers. The explicit `== true` in `SegmentMeetsCircle` keeps the
   `cmp al, 1` after the call at 0x004EB2FA. The other six sites use `test al, al`.
-- At 0x004EB3B0, `Geometry::InCone2D` loads `facing` at entry and loads `origin` and `point` after the angle
-  checks. VC8 can produce both late loads with the existing `const Math::Vector4f *` parameters. Test the whole
-  translation unit before changing the signature. The choice of SIMD store in two callees affects the caller.
-  - In `FootOnSegment`, assign the subtraction to `residual.v` directly. In `WithinRadius2D`, do the same with
-    `diff.v`. Either change alone leaves the 39-byte difference in `InCone2D`. Together they match all 441 bytes.
-  - This diagnostic shortens `FootOnSegment` from 245 to 242 bytes, changes 38 bytes in `SegmentMeetsCircle`
-    and exchanges XMM0 and XMM1 in `WithinRadius2D` (four bytes). Keep the aligned stores until all four match.
+- At 0x004EB3B0, `Geometry::InCone2D` loads `facing` at entry, then `origin` and `point` after the angle
+  checks. VC8 emits all 441 bytes with the existing `const Math::Vector4f *` parameters. Check all nine functions
+  in Geometry.cpp together. The way the callees store SIMD results changes where the caller loads its arguments.
+  - In `FootOnSegment`, scale the projection with `Vector3::Scale3` and assign the subtraction to `residual.v`.
+    Construct the difference vector directly in both radius checks. The shared planar dot product keeps the
+    SSE registers and the x87 load order in those checks.
+  - In `SegmentMeetsCircle`, use the same two-element array of endpoint pointers for the offsets and the
+    call to `FootOnSegment`. Keep the projection distance separate from the start distance. Reusing the start
+    distance moved the two loads in `InCone2D` back to the prologue in the tested build.
 
 - `FillLeafMeshVertices` (0x0052C8E0) can read both wind arrays directly if the LOD loop computes
   `leaves = geometry + lod` each iteration. Advancing a second pointer beside `lod` changes which

@@ -4,16 +4,16 @@
 #include "PCH/CorePCH.h"
 #include "FixedArray.h"
 #include "Geometry.h"
-#include "Math/Vector3.h"
+#include "Math/Vector3Scale.h"
 #include <math.h>
 #include <xmmintrin.h>
 
 template <> Math::Vector4f FixedArray<Math::Vector4f>::s_default(0.0f, 0.0f, 0.0f, 0.0f);
 
-static inline float LenSq2D(const __m128 &v)
+static inline float LenSq2D(float x, float y)
 {
-    const float dz = 0.0f;
-    return v.m128_f32[0] * v.m128_f32[0] + v.m128_f32[1] * v.m128_f32[1] + dz * dz;
+    const Math::Vector4f t(x, y, 0.0f);
+    return Geometry::Dot3(t, t.v, t.z);
 }
 
 namespace
@@ -69,26 +69,22 @@ bool Geometry::FootOnSegment(const Math::Vector4f *point, const Math::Vector4f *
 {
     const Math::Vector4f segment(_mm_sub_ps(end->v, start->v));
     const Math::Vector4f offset(_mm_sub_ps(point->v, start->v));
-    const float lengthSquared = LenSq2D(segment.v);
+    const float lengthSquared = LenSq2D(segment.x, segment.y);
     const float dot = Dot3(offset, segment.v, offset.z);
     const float t = dot / lengthSquared;
     Math::Vector4f projection;
-    projection.x = t * segment.x;
-    projection.y = t * segment.y;
-    projection.z = t * segment.z;
+    Vector3::Scale3(&projection, &segment, t);
     Math::Vector4f residual;
-    _mm_store_ps(&residual.x, _mm_sub_ps(projection.v, offset.v));
-    *outDist2 = LenSq2D(residual.v);
+    residual.v = _mm_sub_ps(projection.v, offset.v);
+    *outDist2 = LenSq2D(residual.x, residual.y);
     return dot >= 0.0 && dot <= lengthSquared;
 }
 
 // FUNCTION: 0x004EB010
 bool Geometry::PointWithinRadius2D(const Math::Vector4f *a, const Math::Vector4f *b, float r)
 {
-    Math::Vector4f diff;
-    _mm_store_ps(&diff.x, _mm_sub_ps(a->v, b->v));
-    const float dz = 0.0f;
-    float distanceSquared = diff.y * diff.y + diff.x * diff.x + dz * dz;
+    Math::Vector4f diff(_mm_sub_ps(a->v, b->v));
+    float distanceSquared = LenSq2D(diff.x, diff.y);
     return distanceSquared <= r * r;
 }
 
@@ -140,9 +136,11 @@ bool Geometry::SegmentMeetsCircle(const Math::Vector4f *start, const Math::Vecto
                                   float radius)
 {
     bool result = false;
-    const Math::Vector4f startOffset(_mm_sub_ps(start->v, center->v));
-    const Math::Vector4f endOffset(_mm_sub_ps(end->v, center->v));
-    const float endDistanceSquared = LenSq2D(endOffset.v);
+    const Math::Vector4f *const endpoints[] = {start, end};
+    const Math::Vector4f startOffset(_mm_sub_ps(endpoints[0]->v, center->v));
+    const Math::Vector4f endOffset(_mm_sub_ps(endpoints[1]->v, center->v));
+    const Vector3f endpoint(endOffset.x, endOffset.y, 0.0f);
+    const float endDistanceSquared = endpoint.Dot(endpoint);
     const double y = startOffset.y;
     const double x = startOffset.x;
     const float radiusSquared = radius * radius;
@@ -159,7 +157,8 @@ bool Geometry::SegmentMeetsCircle(const Math::Vector4f *start, const Math::Vecto
     else
     {
         float distanceSquared = 0.0f;
-        if (FootOnSegment(center, start, end, &distanceSquared) == true && distanceSquared <= radius * radius)
+        if (FootOnSegment(center, endpoints[0], endpoints[1], &distanceSquared) == true &&
+            distanceSquared <= radius * radius)
         {
             result = true;
         }
@@ -170,18 +169,9 @@ bool Geometry::SegmentMeetsCircle(const Math::Vector4f *start, const Math::Vecto
 // FUNCTION: 0x004EB340
 bool Geometry::WithinRadius2D(const Math::Vector4f *a, float ra, const Math::Vector4f *b, float rb)
 {
-    Math::Vector4f diff;
-    _mm_store_ps(&diff.x, _mm_sub_ps(a->v, b->v));
-    const float dz = 0.0f;
-    float distanceSquared = diff.y * diff.y + diff.x * diff.x + dz * dz;
+    Math::Vector4f diff(_mm_sub_ps(a->v, b->v));
+    float distanceSquared = LenSq2D(diff.x, diff.y);
     return distanceSquared <= (ra + rb) * (ra + rb);
-}
-
-static inline void ScaleDirection(Math::Vector4f &result, const Math::Vector4f *direction, float reach)
-{
-    result.x = direction->x * reach;
-    result.y = direction->y * reach;
-    result.z = direction->z * reach;
 }
 
 // Which side of the edge start->end the point lies on (2D cross product).
@@ -196,7 +186,6 @@ static inline double SideOfEdge(const Math::Vector4f &point, const Math::Vector4
     return first - second;
 }
 
-// NONMATCHING: 39 bytes differ; canonical const Math::Vector4f* parameters home esi/edi at prologue (+0x14/+0x18) instead of after the angle range check (+0x36/+0x39)
 // FUNCTION: 0x004EB3B0
 bool Geometry::InCone2D(const Math::Vector4f *point, float radius, const Math::Vector4f *origin,
                         const Math::Vector4f *facing, float angle, float reach)
@@ -208,12 +197,12 @@ bool Geometry::InCone2D(const Math::Vector4f *point, float radius, const Math::V
         Math::Vector4f leftEnd;
         const Math::Vector4f *leftDirection = Vector3::FromAngle(&leftEnd, halfAngle + heading);
         Math::Vector4f rightEnd;
-        ScaleDirection(rightEnd, leftDirection, reach);
+        Vector3::Scale3(&rightEnd, leftDirection, reach);
         leftEnd.v = _mm_add_ps(origin->v, rightEnd.v);
 
         Math::Vector4f rightVector;
         const Math::Vector4f *rightDirection = Vector3::FromAngle(&rightVector, heading - halfAngle);
-        ScaleDirection(rightEnd, rightDirection, reach);
+        Vector3::Scale3(&rightEnd, rightDirection, reach);
         rightEnd.v = _mm_add_ps(origin->v, rightEnd.v);
 
         if (0.0 < SideOfEdge(*point, rightEnd, *origin))
