@@ -653,15 +653,6 @@ bool PlotManager::LoadPlotResources()
     return true;
 }
 
-// PlotEntry: resourceIndex, plotIndex, flags[4] = the four 32-bit flag words.
-static __forceinline void ReadPlotFlags(PlotManager::PlotEntry &entry, Gff4::BlockRef &item)
-{
-    entry.flags[0] = item.GetRawDword(Gff4::FieldId::SavegamePlotFlags1, 0);
-    entry.flags[1] = item.GetRawDword(Gff4::FieldId::SavegamePlotFlags2, 0);
-    entry.flags[2] = item.GetRawDword(Gff4::FieldId::SavegamePlotFlags3, 0);
-    entry.flags[3] = item.GetRawDword(Gff4::FieldId::SavegamePlotFlags4, 0);
-}
-
 // FUNCTION: 0x0075E300
 void PlotManager::Load(Gff4::BlockRef *save)
 {
@@ -686,14 +677,21 @@ void PlotManager::Load(Gff4::BlockRef *save)
                     item.GetStringById(Gff4::FieldId::SavegamePlotGuid, Gff4::ZeroWordDefault<ECBase::ECString>());
                 if (plots.HasKey(key))
                 {
-                    ReadPlotFlags(*plots.Find(key), item);
+                    PlotEntry &existing = *plots.Find(key);
+                    existing.flags[0] = item.GetRawDword(Gff4::FieldId::SavegamePlotFlags1, 0);
+                    existing.flags[1] = item.GetRawDword(Gff4::FieldId::SavegamePlotFlags2, 0);
+                    existing.flags[2] = item.GetRawDword(Gff4::FieldId::SavegamePlotFlags3, 0);
+                    existing.flags[3] = item.GetRawDword(Gff4::FieldId::SavegamePlotFlags4, 0);
                 }
                 else
                 {
                     PlotEntry entry;
                     entry.plotIndex = -1;
                     entry.resourceIndex = -1;
-                    ReadPlotFlags(entry, item);
+                    entry.flags[0] = item.GetRawDword(Gff4::FieldId::SavegamePlotFlags1, 0);
+                    entry.flags[1] = item.GetRawDword(Gff4::FieldId::SavegamePlotFlags2, 0);
+                    entry.flags[2] = item.GetRawDword(Gff4::FieldId::SavegamePlotFlags3, 0);
+                    entry.flags[3] = item.GetRawDword(Gff4::FieldId::SavegamePlotFlags4, 0);
                     plots[key] = entry;
                 }
             }
