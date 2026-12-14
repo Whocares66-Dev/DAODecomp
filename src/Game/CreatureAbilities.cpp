@@ -417,7 +417,6 @@ void CreatureAbilities::SetInstanceError(int abilityId, int errorStrRef, ECStrin
 
 typedef QuickbarMap::Tree::_Mybase QuickbarTree;
 
-template __declspec(noinline) void QuickbarTree::const_iterator::_Inc();
 template __declspec(noinline) void QuickbarTree::_Erase(_Nodeptr);
 
 // FUNCTION: 0x0062B020
@@ -613,29 +612,21 @@ void CreatureAbilities::ClearQuickslot(int slot)
 // FUNCTION: 0x0062C3D0
 void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
 {
-    struct BarIter
-    {
-        unsigned int defaultDword;
-        unsigned int fieldByteOffset;
-    } state;
     QuickbarMap *bar = quickbars;
-    for (state.fieldByteOffset = 0; state.fieldByteOffset < sizeof(g_quickbarFieldIds);
-         ++bar, state.fieldByteOffset += sizeof(g_quickbarFieldIds[0]))
+    for (unsigned int barIndex = 0; barIndex < _countof(g_quickbarFieldIds); ++bar, ++barIndex)
     {
         Gff4::BlockRef list;
-        saveStruct->GetStructListField(
-            &list, *(const unsigned int *)((unsigned int)g_quickbarFieldIds + state.fieldByteOffset));
+        saveStruct->GetStructListField(&list, g_quickbarFieldIds[barIndex]);
         if (list.block != 0)
         {
             unsigned int index = 0;
             if (index < list.GetListCount())
             {
-                state.defaultDword = 0;
                 do
                 {
                     Gff4::BlockRef elem;
                     list.GetStructListElement(&elem, index);
-                    int entryId = elem.GetRawDword(Gff4::FieldId::SavegameQuickslotAbility, state.defaultDword);
+                    int entryId = elem.GetRawDword(Gff4::FieldId::SavegameQuickslotAbility, 0u);
                     if (entryId != 0)
                     {
                         QuickslotEntry *entry = new QuickslotEntry;
@@ -686,14 +677,12 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
 
     if (saveStruct->HasField(kModuleOverrideListField))
     {
-        state.defaultDword = 0;
-        moduleOverrideList =
-            saveStruct->GetStringById(kModuleOverrideListField, Gff4::ZeroWordDefault<ECString>(state.defaultDword));
+        moduleOverrideList = saveStruct->GetStringById(kModuleOverrideListField, Gff4::ZeroWordDefault<ECString>());
     }
 }
 
 // The pointer-valued lookup is the folded body at 0x0051F4F0.
-template <> inline __declspec(noinline) Ability *&Map<unsigned int, Ability *>::FindValue(const unsigned int &key)
+template <> inline Ability *&Map<unsigned int, Ability *>::FindValue(const unsigned int &key)
 {
     Tree::iterator found;
     found = entries.find(key);
