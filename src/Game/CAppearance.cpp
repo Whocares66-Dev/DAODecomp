@@ -958,6 +958,12 @@ template <> void Core::ListQueue<TwoDimArrayCache::Entry *>::DeleteEntries()
     clear();
 }
 
+static inline void ReadTintColour(Gff4::StructReader &reader, Math::VectorUA4f &colour, Gff4::FieldId::Enum fieldId,
+                                  const Math::Vector4f &defaultValue = Math::Vector4f(1.0f, 1.0f, 1.0f, 1.0f))
+{
+    colour.Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(fieldId, defaultValue));
+}
+
 // FUNCTION: 0x00749600
 bool CAppearance::LoadTint(TintBlock *block, ECBase::ECString *name)
 {
@@ -972,46 +978,18 @@ bool CAppearance::LoadTint(TintBlock *block, ECBase::ECString *name)
             {
                 Gff4::StructReader reader;
                 view.GetRootStructReader(&reader);
-                {
-                    block->Colour(0).Math::VectorUA4f::VectorUA4f(
-                        reader.ReadFloatVector4ById(0x36b8, *GraphicsStructures::GetZeroVector4()));
-                }
-                {
-                    block->Colour(1).Math::VectorUA4f::VectorUA4f(
-                        reader.ReadFloatVector4ById(0x36b9, *GraphicsStructures::GetZeroVector4()));
-                }
-                {
-                    Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    block->Colour(3).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(14000, one));
-                }
-                {
-                    Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    block->Colour(4).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(0x36b1, one));
-                }
-                {
-                    Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    block->Colour(5).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(0x36b2, one));
-                }
-                {
-                    Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    block->Colour(2).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(0x36b6, one));
-                }
-                {
-                    Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    block->Colour(7).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(0x36b3, one));
-                }
-                {
-                    Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    block->Colour(8).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(0x36b4, one));
-                }
-                {
-                    Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    block->Colour(9).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(0x36b5, one));
-                }
-                {
-                    Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    block->Colour(6).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(0x36b7, one));
-                }
+                ReadTintColour(reader, block->Colour(0), Gff4::FieldId::TintMaskDiffuseOpacity,
+                               *GraphicsStructures::GetZeroVector4());
+                ReadTintColour(reader, block->Colour(1), Gff4::FieldId::TintMaskSpecularOpacity,
+                               *GraphicsStructures::GetZeroVector4());
+                ReadTintColour(reader, block->Colour(3), Gff4::FieldId::TintMaskDiffuseR);
+                ReadTintColour(reader, block->Colour(4), Gff4::FieldId::TintMaskDiffuseG);
+                ReadTintColour(reader, block->Colour(5), Gff4::FieldId::TintMaskDiffuseB);
+                ReadTintColour(reader, block->Colour(2), Gff4::FieldId::TintMaskDiffuseA);
+                ReadTintColour(reader, block->Colour(7), Gff4::FieldId::TintMaskSpecularR);
+                ReadTintColour(reader, block->Colour(8), Gff4::FieldId::TintMaskSpecularG);
+                ReadTintColour(reader, block->Colour(9), Gff4::FieldId::TintMaskSpecularB);
+                ReadTintColour(reader, block->Colour(6), Gff4::FieldId::TintMaskSpecularA);
                 return true;
             }
         }
