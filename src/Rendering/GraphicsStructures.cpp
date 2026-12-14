@@ -13,11 +13,6 @@
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/VertexRenderStream.h"
 #include "Math/MathPi.h"
-#include "Physics/MemoryStream.h"
-#include "Physics/MeshShapePrototype.h"
-#include "Physics/PhysicsManager.h"
-#include "Physics/RigidBodyPrototype.h"
-#include "Physics/ShapePrototype.h"
 #include "Quaternion.h"
 #include "Renderer/VertexStreamList.h"
 #include <dao_x87.h>
@@ -55,16 +50,6 @@ GraphicsStructures::Font *g_primitiveDebugScene;
 
 bool g_primitiveMaterialText;
 float g_primitiveAlpha;
-
-// Round each scaled coordinate to float before passing it to the physics
-// prototype.
-static inline Vector3f HalfOf(__m128 v)
-{
-    float a = v.m128_f32[0] * 0.5;
-    float b = v.m128_f32[1] * 0.5;
-    float c = v.m128_f32[2] * 0.5;
-    return Vector3f(a, b, c);
-}
 
 namespace GraphicsStructures
 {
@@ -1020,6 +1005,12 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *font, 
 
 } // namespace GraphicsStructures
 
+#include "Physics/MemoryStream.h"
+#include "Physics/MeshShapePrototype.h"
+#include "Physics/PhysicsManager.h"
+#include "Physics/RigidBodyPrototype.h"
+#include "Physics/ShapePrototype.h"
+
 extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
 
 namespace Physics
@@ -1045,8 +1036,8 @@ Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, 
         Physics::RigidBodyPrototype *rb;
         {
             const Math::Vector4f diff(_mm_sub_ps(size->v, corner->v));
-            const Vector3f position = HalfOf(diff.v);
-            const Vector3f halfExtents = HalfOf(diff.v);
+            const Vector3f position = 0.5f * Vector3f(diff.v);
+            const Vector3f halfExtents = 0.5f * Vector3f(diff.v);
             rb = Physics::MakeBoxBodyPrototype(&halfExtents, &position, &Quaternion(true));
         }
         rb->density = density;
