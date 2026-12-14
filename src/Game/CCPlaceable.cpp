@@ -1752,11 +1752,7 @@ Math::Vector4f *CCPlaceable::GetNearestPointInList(Math::Vector4f *out, Math::Ve
     for (int i = 0; i < count; ++i)
     {
         Math::Vector4f *vertex = positionList[i];
-        __m128 vertexValue = vertex->v;
-        Math::Vector4f delta;
-        delta.v = _mm_sub_ps(query->v, vertexValue);
-        float squared = delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
-        float distance = sqrt(squared);
+        const float distance = Length3(_mm_sub_ps(query->v, vertex->v));
         if (distance < bestDistance)
         {
             bestIndex = i;
