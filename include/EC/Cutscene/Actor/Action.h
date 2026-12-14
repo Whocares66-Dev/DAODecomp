@@ -32,7 +32,7 @@ class Actor::Action
     Actor *actor;
     bool firstFrame;
     ECBase::ECDynArray<Curve *> curves;
-    __forceinline Curve *&CurveAt(unsigned int i)
+    Curve *&CurveAt(unsigned int i)
     {
         return curves[i];
     }
