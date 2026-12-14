@@ -461,9 +461,8 @@ class GUIPaperdoll : public SmartData::SmartObject
     CCCreature *sourceCreature; // +0x58
     SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        paperCreature;               // +0x5C
-    unsigned char ownsPaperCreature; // +0x6C
-    char pad_006D[0x3];
+        paperCreature;                                                      // +0x5C
+    unsigned char ownsPaperCreature;                                        // +0x6C
     Graphics::IBaseObject *lightRig;                                        // +0x70
     Graphics::IBaseObject *lightProbe;                                      // +0x74
     Multithreading::SynchSafePointer<Graphics::Texture> renderTargetHandle; // +0x78
@@ -473,9 +472,8 @@ class GUIPaperdoll : public SmartData::SmartObject
     SmartData::TokenStringNotifier tokenObserver;                           // +0x8C
     unsigned char morphUpdatesSuspended;                                    // +0xD8
     unsigned char updatesPortrait;                                          // +0xD9
-    char pad_00DA[0x2];
-    Map<unsigned int, unsigned int> tree; // +0xDC
-    ECBase::ECDynArray<int> abilityIds;   // +0xF0
+    Map<unsigned int, unsigned int> tree;                                   // +0xDC
+    ECBase::ECDynArray<int> abilityIds;                                     // +0xF0
     SmartData::Attribute<ECBase::ECDynArray<CharData *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage, SmartData::ObserverNotification>
         seededCharacters;           // +0x100
