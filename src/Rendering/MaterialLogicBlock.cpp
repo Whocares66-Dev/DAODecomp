@@ -22,7 +22,6 @@ bool Graphics::MaterialLogicBlock::IsValid()
     return valid;
 }
 
-// From src/Rendering/0x00507280_Graphics_MaterialLogicBlock_TestsPass.cpp
 // FUNCTION: 0x00507280
 unsigned char Graphics::MaterialLogicBlock::TestsPass(Graphics::GraphicsDriver *device)
 {
@@ -62,7 +61,6 @@ unsigned char Graphics::MaterialLogicBlock::TestsPass(Graphics::GraphicsDriver *
     return passed;
 }
 
-// From src/Rendering/0x00507330_Graphics_MaterialLogicBlock_Validate.cpp
 // FUNCTION: 0x00507330
 bool Graphics::MaterialLogicBlock::Validate()
 {
@@ -89,7 +87,6 @@ bool Graphics::MaterialLogicBlock::Validate()
     return valid;
 }
 
-// From src/Rendering/0x005073C0_Graphics_MaterialLogicBlock_SelectTechnique.cpp
 // FUNCTION: 0x005073C0
 Graphics::MaterialTechnique *Graphics::MaterialLogicBlock::SelectTechnique(Graphics::GraphicsDriver *device)
 {
@@ -121,8 +118,6 @@ Graphics::MaterialTechnique *Graphics::MaterialLogicBlock::SelectTechnique(Graph
     return 0;
 }
 
-// From
-// src/Rendering/0x00507450_Graphics_MaterialLogicBlock_GetMemoryFootprint.cpp
 // FUNCTION: 0x00507450
 void Graphics::MaterialLogicBlock::GetMemoryFootprint(int *systemBytes, int *otherBytes)
 {
@@ -145,7 +140,6 @@ void Graphics::MaterialLogicBlock::GetMemoryFootprint(int *systemBytes, int *oth
     }
 }
 
-// From src/Rendering/0x00507500_Graphics_MaterialLogicBlock_VisitShaders.cpp
 // FUNCTION: 0x00507500
 void Graphics::MaterialLogicBlock::VisitShaders(MemoryFootprintTally *tally)
 {
@@ -157,8 +151,6 @@ void Graphics::MaterialLogicBlock::VisitShaders(MemoryFootprintTally *tally)
     }
 }
 
-// From
-// src/Rendering/0x00507570_Graphics_MaterialLogicBlock_MaterialLogicBlock.cpp
 // FUNCTION: 0x00507570
 Graphics::MaterialLogicBlock::~MaterialLogicBlock()
 {
@@ -175,8 +167,6 @@ Graphics::MaterialLogicBlock::~MaterialLogicBlock()
     }
 }
 
-// From
-// src/Rendering/0x00507650_Graphics_MaterialLogicBlock_MaterialLogicBlock.cpp
 // FUNCTION: 0x00507650
 Graphics::MaterialLogicBlock::MaterialLogicBlock() : children(0)
 {
@@ -185,7 +175,6 @@ Graphics::MaterialLogicBlock::MaterialLogicBlock() : children(0)
     valid = true;
 }
 
-// From src/Rendering/0x005076C0_Graphics_MaterialLogicBlock_AddChild.cpp
 // FUNCTION: 0x005076C0
 void Graphics::MaterialLogicBlock::AddChild(MaterialLogicBlock *child)
 {

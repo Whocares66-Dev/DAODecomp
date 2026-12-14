@@ -49,7 +49,6 @@ bool Graphics::MaterialState::IsValid()
     return valid;
 }
 
-// From src/Rendering/0x004F93B0_Graphics_ParseDeviceStateName.cpp
 // FUNCTION: 0x004F93B0
 int Graphics::MaterialState::ParseDeviceStateName(const ECBase::ECString &name)
 {
@@ -156,7 +155,6 @@ int Graphics::MaterialState::ParseDeviceStateName(const ECBase::ECString &name)
     return (name == L"DS_BLENDOPALPHA") ? DS_BLENDOPALPHA : -1;
 }
 
-// From src/Rendering/0x004F98B0_Graphics_ParseDeviceStateValue.cpp
 // FUNCTION: 0x004F98B0
 unsigned int Graphics::MaterialState::ParseDeviceStateValue(const ECBase::ECString &value)
 {
@@ -276,7 +274,6 @@ unsigned int Graphics::MaterialState::ParseDeviceStateValue(const ECBase::ECStri
     return result;
 }
 
-// From src/Rendering/0x004F9DE0_Graphics_ParseSamplerStateName.cpp
 // FUNCTION: 0x004F9DE0
 int Graphics::MaterialState::ParseSamplerStateName(const ECBase::ECString &name)
 {
@@ -308,7 +305,6 @@ int Graphics::MaterialState::ParseSamplerStateName(const ECBase::ECString &name)
     return -1;
 }
 
-// From src/Rendering/0x004F9F10_Graphics_ParseSamplerStateValue.cpp
 // FUNCTION: 0x004F9F10
 unsigned int Graphics::MaterialState::ParseSamplerStateValue(const ECBase::ECString &value)
 {
@@ -354,7 +350,6 @@ template std::vector<Graphics::MaterialStateEntry>::size_type std::vector<Graphi
 // FUNCTION: 0x004FA0E0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeWeak
 template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeWeak();
 
-// From src/Rendering/0x004FA100_Graphics_MaterialState_GetMemoryFootprint.cpp
 // FUNCTION: 0x004FA100
 void Graphics::MaterialState::GetMemoryFootprint(int *main, int *other)
 {
@@ -369,15 +364,11 @@ void Graphics::MaterialState::GetMemoryFootprint(int *main, int *other)
 
 // FUNCTION: 0x004FA180 ECBase::ECDynArray<Multithreading::SynchSafePointer<void>* >::Back
 
-// From
-// src/Core/0x004FA1E0_Multithreading_SynchSafePointerListBase_SynchSafePointerListBase.cpp
 // FUNCTION: 0x004FA1E0
 Multithreading::SynchSafePointerListBase::~SynchSafePointerListBase()
 {
 }
 
-// From
-// src/Core/0x004FA240_Multithreading_SynchSafePointerListBase_IsUnreferenced.cpp
 // FUNCTION: 0x004FA240
 inline bool Multithreading::SynchSafePointerListBase::IsUnreferenced() const
 {
@@ -426,8 +417,6 @@ Graphics::MaterialStateEntry &Graphics::MaterialStateEntry::operator=(const Mate
     return *this;
 }
 
-// From
-// src/Core/0x004FA3D0_Multithreading_SynchSafePointerListBase_SynchSafePointerListBase.cpp
 // FUNCTION: 0x004FA3D0
 Multithreading::SynchSafePointerListBase::SynchSafePointerListBase() : holders(0), mutex(true, 0)
 {
@@ -446,7 +435,6 @@ void Graphics::MaterialState::AddDeviceState(const ECBase::ECString &name, const
     }
 }
 
-// From src/Rendering/0x004FA480_Graphics_MaterialState_AddDeviceStatePair.cpp
 // FUNCTION: 0x004FA480
 void Graphics::MaterialState::AddDeviceStatePair(const DeviceStatePair *pair)
 {
@@ -495,7 +483,6 @@ void Graphics::MaterialState::CreateDeviceStates(Multithreading::SynchSafePointe
 
 // FUNCTION: 0x004FA860 Graphics::MaterialStateEntry::~MaterialStateEntry
 
-// From src/Rendering/0x004FA8C0_Graphics_MaterialState_SetMaterialObject.cpp
 // FUNCTION: 0x004FA8C0
 bool Graphics::MaterialState::SetMaterialObject(Multithreading::SynchSafePointer<MaterialPixelShader> *candidate)
 {
@@ -533,7 +520,6 @@ ECBase::ECString *Graphics::MaterialState::GetName()
     return &name;
 }
 
-// From src/Rendering/0x004FB6B0_Graphics_MaterialState_MaterialState.cpp
 // FUNCTION: 0x004FB6B0
 Graphics::MaterialState::MaterialState(GraphicsDriver *device)
 {
@@ -559,7 +545,6 @@ void Graphics::MaterialState::Finalize()
 {
 }
 
-// From src/Rendering/0x004FB7E0_Graphics_MaterialState_MaterialState.cpp
 // FUNCTION: 0x004FB7E0
 Graphics::MaterialState::~MaterialState()
 {

@@ -240,8 +240,6 @@ void Graphics::MaterialObjectInstance::SetSemanticOverride(MaterialSemantic *mat
     semanticOverride.first = s;
 }
 
-// From
-// src/Rendering/0x004F2830_Graphics_MaterialObjectInstance_SetInstanceOverride.cpp
 // FUNCTION: 0x004F2830
 void Graphics::MaterialObjectInstance::SetInstanceOverride(MaterialObjectInstance *instance, int clearAfterRender)
 {
@@ -312,16 +310,12 @@ void MaterialInstance::ParameterValueProvider<
     access.value = *value;
 }
 
-// From
-// src/Rendering/0x004F2990_Graphics_MaterialObjectInstance_HasTextureParameters.cpp
 // FUNCTION: 0x004F2990
 bool Graphics::MaterialObjectInstance::HasTextureParameters()
 {
     return !materialObject.Get()->GetDeclaredTextures()->empty();
 }
 
-// From
-// src/Rendering/0x004F29B0_Graphics_MaterialObjectInstance_CreateVector4Provider.cpp
 // FUNCTION: 0x004F29B0
 Graphics::MaterialObjectInstance::Vector4Provider *Graphics::MaterialObjectInstance::CreateVector4Provider(
     const Math::VectorUA4f *value, bool byReference)
@@ -331,8 +325,6 @@ Graphics::MaterialObjectInstance::Vector4Provider *Graphics::MaterialObjectInsta
     return new ParameterValueProvider<Math::VectorUA4f, ParameterAccessByValue<Math::VectorUA4f> >(value);
 }
 
-// From
-// src/Rendering/0x004F2A50_Graphics_MaterialObjectInstance_CreateMatrixProvider.cpp
 // FUNCTION: 0x004F2A50
 Graphics::MaterialObjectInstance::MatrixProvider *Graphics::MaterialObjectInstance::CreateMatrixProvider(
     const Math::Matrix4x4f *value, bool byReference)
@@ -373,8 +365,6 @@ void Graphics::MaterialObjectInstance::VisitResources(Graphics::MemoryFootprintT
     }
 }
 
-// From
-// src/Rendering/0x004F2D80_Graphics_MaterialObjectInstance_GetMemoryFootprint.cpp
 // FUNCTION: 0x004F2D80
 void Graphics::MaterialObjectInstance::GetMemoryFootprint(int *systemBytes, int *otherBytes)
 {
@@ -394,8 +384,6 @@ template Math::VectorUA4f *ECBase::ECDynArray<Math::VectorUA4f>::DataOrNull();
 
 // FUNCTION: 0x004F2F90 std::vector<Math::VectorUA4f>::clear
 template void std::vector<Math::VectorUA4f>::clear();
-// From
-// src/Rendering/0x004F2FD0_Graphics_MaterialObjectInstance_GetFloatParameter.cpp
 // FUNCTION: 0x004F2FD0
 float *Graphics::MaterialObjectInstance::GetFloatParameter(const ECBase::ECString *name)
 {
@@ -477,7 +465,6 @@ bool Graphics::MaterialObjectInstance::ProvideParameter(ParameterRequest *reques
     return false;
 }
 
-// From src/Rendering/0x004F3200_Graphics_MaterialStateOverride_End.cpp
 // FUNCTION: 0x004F3200
 void Graphics::MaterialStateOverride::End()
 {
@@ -494,7 +481,6 @@ void Graphics::MaterialStateOverride::End()
     }
 }
 
-// From src/Rendering/0x004F32A0_Graphics_MaterialStateOverride_ApplyToPass.cpp
 // FUNCTION: 0x004F32A0
 void Graphics::MaterialStateOverride::ApplyToPass(MaterialPassStateArray::PassBinding *entry)
 {
@@ -516,8 +502,6 @@ void Graphics::MaterialStateOverride::ApplyToPass(MaterialPassStateArray::PassBi
 
 // FUNCTION: 0x004F3330 Graphics::MaterialPassStateArray::PassBinding::~PassBinding
 
-// From
-// src/Rendering/0x004F3340_Graphics_MaterialObjectInstance_ApplyPassParameters.cpp
 // FUNCTION: 0x004F3340
 void Graphics::MaterialObjectInstance::ApplyPassParameters(MaterialPass *pass, unsigned int index)
 {
@@ -538,7 +522,6 @@ void Graphics::MaterialObjectInstance::ApplyPassParameters(MaterialPass *pass, u
 
 // FUNCTION: 0x004F33D0 std::vector<Math::VectorUA4f>::operator=
 template std::vector<Math::VectorUA4f> &std::vector<Math::VectorUA4f>::operator=(const std::vector<Math::VectorUA4f> &);
-// From src/Rendering/0x004F3500_Graphics_MaterialPassStateArray_Clear.cpp
 // FUNCTION: 0x004F3500
 void Graphics::MaterialPassStateArray::Clear()
 {
@@ -560,8 +543,6 @@ Graphics::MaterialPassStateArray::~MaterialPassStateArray()
     Clear();
 }
 
-// From
-// src/Rendering/0x004F3790_Graphics_MaterialStateOverride_MaterialStateOverride.cpp
 // FUNCTION: 0x004F3790
 Graphics::MaterialStateOverride::~MaterialStateOverride()
 {
@@ -612,8 +593,6 @@ void Graphics::MaterialObjectInstance::RemoveVector4Parameter(const ECBase::ECSt
     }
 }
 
-// From
-// src/Rendering/0x004F3E40_Graphics_MaterialObjectInstance_RemoveVector4ArrayParameter.cpp
 // FUNCTION: 0x004F3E40
 void Graphics::MaterialObjectInstance::RemoveVector4ArrayParameter(const ECBase::ECString *name)
 {
@@ -656,8 +635,6 @@ void Graphics::MaterialObjectInstance::SetParameter(const ECBase::ECString &name
     m[id] = provider;
 }
 
-// From
-// src/Rendering/0x004F3FE0_Graphics_MaterialObjectInstance_SetFloatParameter.cpp
 // FUNCTION: 0x004F3FE0
 void Graphics::MaterialObjectInstance::SetFloatParameter(const ECBase::ECString &name, float *value, bool byReference)
 {
@@ -677,8 +654,6 @@ void Graphics::MaterialObjectInstance::SetFloatParameter(const ECBase::ECString 
     m[id] = p;
 }
 
-// From
-// src/Rendering/0x004F40B0_Graphics_MaterialObjectInstance_SetMatrixParameter.cpp
 // FUNCTION: 0x004F40B0
 void Graphics::MaterialObjectInstance::SetMatrixParameter(const ECBase::ECString &name, const float *value,
                                                           bool byReference)
@@ -707,8 +682,6 @@ Math::VectorUA4f *Graphics::MaterialObjectInstance::GetVector4Parameter(const EC
     return 0;
 }
 
-// From
-// src/Rendering/0x004F41D0_Graphics_MaterialObjectInstance_GetVector4ArrayParameter.cpp
 // FUNCTION: 0x004F41D0
 VectorParameterArray *Graphics::MaterialObjectInstance::GetVector4ArrayParameter(const ECBase::ECString *name)
 {
@@ -720,8 +693,6 @@ VectorParameterArray *Graphics::MaterialObjectInstance::GetVector4ArrayParameter
     return 0;
 }
 
-// From
-// src/Rendering/0x004F4250_Graphics_MaterialObjectInstance_PreparePassBlock.cpp
 // FUNCTION: 0x004F4250
 void Graphics::MaterialObjectInstance::PreparePassBlock(MaterialPass *pass, unsigned int index)
 {
@@ -737,7 +708,6 @@ void Graphics::MaterialObjectInstance::PreparePassBlock(MaterialPass *pass, unsi
         pb->Allocate(pass->registers);
 }
 
-// From src/Rendering/0x004F4380_Graphics_MaterialStateOverride_AddState.cpp
 // FUNCTION: 0x004F4380
 void Graphics::MaterialStateOverride::AddState(int state, int value)
 {
@@ -748,7 +718,6 @@ void Graphics::MaterialStateOverride::AddState(int state, int value)
     builtForSemantic = 0;
 }
 
-// From src/Rendering/0x004F43C0_Graphics_MaterialStateOverride_SetOpacity.cpp
 // FUNCTION: 0x004F43C0
 void Graphics::MaterialStateOverride::SetOpacity(float opacity)
 {
@@ -766,7 +735,6 @@ void Graphics::MaterialStateOverride::SetOpacity(float opacity)
     *opacityValue = opacity;
 }
 
-// From src/Rendering/0x004F44A0_Graphics_MaterialStateOverride_ClearStates.cpp
 // FUNCTION: 0x004F44A0
 void Graphics::MaterialStateOverride::ClearStates()
 {
@@ -774,7 +742,6 @@ void Graphics::MaterialStateOverride::ClearStates()
     builtForSemantic = 0;
 }
 
-// From src/Rendering/0x004F44C0_Graphics_MaterialStateOverride_Reset.cpp
 // FUNCTION: 0x004F44C0
 void Graphics::MaterialStateOverride::Reset(int m)
 {
@@ -783,8 +750,6 @@ void Graphics::MaterialStateOverride::Reset(int m)
     dirty = 0;
 }
 
-// From
-// src/Core/0x004F45B0_Multithreading_SynchSafePointerListBase_AddHolder.cpp
 // FUNCTION: 0x004F45B0
 void Multithreading::SynchSafePointerListBase::AddHolder(void *holder, bool weak) const
 {
@@ -798,8 +763,6 @@ void Multithreading::SynchSafePointerListBase::AddHolder(void *holder, bool weak
     lock.Unlock();
 }
 
-// From
-// src/Rendering/0x004F4670_Graphics_MaterialObjectInstance_CreateVector4ArrayProvider.cpp
 // FUNCTION: 0x004F4670
 Graphics::MaterialObjectInstance::Vector4ArrayProvider *Graphics::MaterialObjectInstance::CreateVector4ArrayProvider(
     VectorParameterArray *value, bool byReference)
@@ -828,8 +791,6 @@ template Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &
     SynchSafePointer<GraphicsStructures::ObjectBlueprint>::operator=(
         const Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &);
 
-// From
-// src/Rendering/0x004F4760_Graphics_MaterialObjectInstance_SetLightmapOffsetAndScale.cpp
 // FUNCTION: 0x004F4760
 void Graphics::MaterialObjectInstance::SetLightmapOffsetAndScale(const Math::VectorUA4f *value)
 {
@@ -867,7 +828,6 @@ void Graphics::MaterialObjectInstance::SetVector4ArrayParameter(const ECBase::EC
     providers[id] = provider;
 }
 
-// From src/Rendering/0x004F4900_Graphics_SetMaterialOpacity.cpp
 // FUNCTION: 0x004F4900
 bool Graphics::MaterialStateOverride::SetMaterialOpacity(int id, float opacity)
 {
@@ -881,8 +841,6 @@ bool Graphics::MaterialStateOverride::SetMaterialOpacity(int id, float opacity)
     return false;
 }
 
-// From
-// src/Rendering/0x004F49B0_Graphics_MaterialObjectInstance_SetMaterialObject.cpp
 // FUNCTION: 0x004F49B0
 void Graphics::MaterialObjectInstance::SetMaterialObject(Multithreading::SynchSafePointer<MaterialObject> *handle)
 {
@@ -909,8 +867,6 @@ template __declspec(noinline) void Map<unsigned int, Graphics::MaterialObjectIns
 template __declspec(noinline) void Map<unsigned int, Graphics::MaterialObjectInstance::MatrixProvider *>::Tree::
     _Mybase::_Erase(Map<unsigned int, Graphics::MaterialObjectInstance::MatrixProvider *>::Tree::_Nodeptr);
 
-// From
-// src/Rendering/0x004F4A60_Graphics_MaterialObjectInstance_ClearParameters.cpp
 // FUNCTION: 0x004F4A60
 void Graphics::MaterialObjectInstance::ClearParameters()
 {
@@ -944,8 +900,6 @@ bool Graphics::MaterialObjectInstance::RenderPasses(Batch *batch, Renderer::Rend
 
 // FUNCTION: 0x004F4BC0 Graphics::MaterialPassStateArray::PassBinding::PassBinding
 
-// From
-// src/Rendering/0x004F4C20_Graphics_MaterialPassStateArray_MaterialPassStateArray.cpp
 // FUNCTION: 0x004F4C20
 Graphics::MaterialPassStateArray::MaterialPassStateArray(unsigned int count)
 {
@@ -963,8 +917,6 @@ Graphics::MaterialSemantic *Graphics::MaterialObjectInstance::GetSemantic() cons
     return semantic;
 }
 
-// From
-// src/Rendering/0x004F4CC0_Graphics_MaterialObjectInstance_RemoveTextureParameter.cpp
 // FUNCTION: 0x004F4CC0
 void Graphics::MaterialObjectInstance::RemoveTextureParameter(const ECBase::ECString *name)
 {
@@ -974,8 +926,6 @@ void Graphics::MaterialObjectInstance::RemoveTextureParameter(const ECBase::ECSt
         textureParameters.entries.erase(id);
 }
 
-// From
-// src/Rendering/0x004F4D20_Graphics_MaterialStateOverride_MaterialStateOverride.cpp
 // FUNCTION: 0x004F4D20
 Graphics::MaterialStateOverride::MaterialStateOverride()
     : mode(6), states(0), builtForSemantic(0), instance(0), dirty(0), hasOpacityOverride(0), passBindings(0)
@@ -993,7 +943,6 @@ Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> >::Map(
 
 // FUNCTION: 0x004F4E30 Map<unsigned int,Multithreading::SynchSafePointer<Graphics::Texture>>::~Map
 
-// From src/Rendering/0x004F4F70_Graphics_MaterialPassStateArray_Resize.cpp
 // FUNCTION: 0x004F4F70
 void Graphics::MaterialPassStateArray::Resize(unsigned int count)
 {
@@ -1014,8 +963,6 @@ void Graphics::MaterialPassStateArray::Resize(unsigned int count)
     }
 }
 
-// From
-// src/Rendering/0x004F5080_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp
 // FUNCTION: 0x004F5080
 Graphics::MaterialObjectInstance::MaterialObjectInstance(
     Multithreading::SynchSafePointer<MaterialObject> *material_object)
@@ -1028,8 +975,6 @@ Graphics::MaterialObjectInstance::MaterialObjectInstance(
     memset(shaderControlBooleans, 0, sizeof(shaderControlBooleans));
 }
 
-// From
-// src/Rendering/0x004F5220_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp
 // FUNCTION: 0x004F5220
 Graphics::MaterialObjectInstance::~MaterialObjectInstance()
 {
@@ -1047,7 +992,6 @@ static inline Graphics::MaterialPassStateArray::PassBinding *PassBindingAt(Graph
                                    : &bindings.data[index];
 }
 
-// From src/Rendering/0x004F53F0_Graphics_MaterialStateOverride_Rebuild.cpp
 // FUNCTION: 0x004F53F0
 void Graphics::MaterialStateOverride::Rebuild()
 {
@@ -1078,7 +1022,6 @@ void Graphics::MaterialStateOverride::Rebuild()
     }
 }
 
-// From src/Rendering/0x004F5720_Graphics_MaterialStateOverride_Apply.cpp
 // FUNCTION: 0x004F5720
 void Graphics::MaterialStateOverride::Apply()
 {
@@ -1108,7 +1051,6 @@ void Graphics::MaterialStateOverride::Apply()
     }
 }
 
-// From src/Rendering/0x004F5840_Graphics_MaterialObjectInstance_Render.cpp
 // FUNCTION: 0x004F5840
 bool Graphics::MaterialObjectInstance::Render(Batch *batch, Renderer::RenderContext *context, int instanceCount)
 {
@@ -1170,8 +1112,6 @@ bool Graphics::MaterialObjectInstance::Render(Batch *batch, Renderer::RenderCont
     return false;
 }
 
-// From
-// src/Rendering/0x004F5CE0_Graphics_MaterialObjectInstance_SetTextureParameter.cpp
 // FUNCTION: 0x004F5CE0
 void Graphics::MaterialObjectInstance::SetTextureParameter(const ECBase::ECString &name,
                                                            const ECBase::ECString &resourceName)
@@ -1184,8 +1124,6 @@ void Graphics::MaterialObjectInstance::SetTextureParameter(const ECBase::ECStrin
     slot = texture;
 }
 
-// From
-// src/Rendering/0x004F5D80_Graphics_MaterialObjectInstance_SetTextureParameterFromHandle.cpp
 // FUNCTION: 0x004F5D80
 void Graphics::MaterialObjectInstance::SetTextureParameterFromHandle(
     const ECBase::ECString *name, Multithreading::SynchSafePointer<Texture> *textureHandle)

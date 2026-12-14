@@ -101,7 +101,6 @@ float LightSlot::Weight()
 
 } // namespace Renderer
 
-// From src/Rendering/0x0046A4E0_Renderer_LightState_Reset.cpp
 // FUNCTION: 0x0046A4E0
 void Renderer::LightState::Reset(int value)
 {
@@ -119,7 +118,6 @@ void Renderer::LightState::Reset(int value)
     }
 }
 
-// From src/Rendering/0x0046A520_Renderer_LightState_EaseSun.cpp
 // FUNCTION: 0x0046A520
 void Renderer::LightState::EaseSun(float target, char snap)
 {
@@ -196,7 +194,6 @@ void Renderer::LightGroup::RemoveSlot(unsigned int index)
     slots.RemoveAt(index);
 }
 
-// From src/Rendering/0x0046AD90_Renderer_LightGroup_AdvanceFades.cpp
 // FUNCTION: 0x0046AD90
 int Renderer::LightGroup::AdvanceFades(unsigned char force)
 {
@@ -265,21 +262,18 @@ Renderer::LightGroup::LightGroup() : slots(0)
 {
 }
 
-// From src/Rendering/0x0046AFE0_Renderer_LightGroup_ClearKeepStorage.cpp
 // FUNCTION: 0x0046AFE0
 void Renderer::LightGroup::ClearKeepStorage()
 {
     Clear(0);
 }
 
-// From src/Rendering/0x0046AFF0_Renderer_LightGroup_LightGroup.cpp
 // FUNCTION: 0x0046AFF0
 Renderer::LightGroup::~LightGroup()
 {
     ClearKeepStorage();
 }
 
-// From src/Rendering/0x0046B040_Renderer_LightState_LightState.cpp
 // FUNCTION: 0x0046B040
 Renderer::LightState::~LightState()
 {
@@ -308,7 +302,6 @@ void Renderer::LightGroup::AddLight(const General::SafePointer<ObjectNodeLightRe
     slots.push_back(slot);
 }
 
-// From src/Rendering/0x0046B1E0_Renderer_LightState_SetDefaultProbeCube.cpp
 // FUNCTION: 0x0046B1E0
 void Renderer::LightState::SetDefaultProbeCube()
 {
@@ -316,7 +309,6 @@ void Renderer::LightState::SetDefaultProbeCube()
     currentProbe = 0;
 }
 
-// From src/Rendering/0x0046B260_Renderer_LightState_Fill.cpp
 // FUNCTION: 0x0046B260
 void Renderer::LightState::Fill(float *ambient)
 {
@@ -467,7 +459,6 @@ void Renderer::LightState::Fill(float *ambient)
     }
 }
 
-// From src/Rendering/0x0046B920_Renderer_LightState_LightState.cpp
 // FUNCTION: 0x0046B920
 Renderer::LightState::LightState()
 {
@@ -508,7 +499,6 @@ Renderer::LightStateOwner::~LightStateOwner()
 {
 }
 
-// From src/Rendering/0x0046BAF0_Renderer_LightState_ProvideLightParams.cpp
 // FUNCTION: 0x0046BAF0
 void Renderer::LightState::ProvideLightParams(Graphics::IRenderableNode *node, void **outData, unsigned int *outSize,
                                               float *ambient)
@@ -521,7 +511,6 @@ void Renderer::LightState::ProvideLightParams(Graphics::IRenderableNode *node, v
     *outSize = sizeof(lightParams);
 }
 
-// From src/Rendering/0x0046BB30_Renderer_LightState_ProvideLightProbeCube.cpp
 // FUNCTION: 0x0046BB30
 void Renderer::LightState::ProvideLightProbeCube(void **outData, unsigned int *outSize, float *ambient)
 {
@@ -539,7 +528,6 @@ void Renderer::LightState::SetMode(int value)
     Reset(value);
 }
 
-// From src/Rendering/0x0046BB80_Renderer_LightState_SetSun.cpp
 // FUNCTION: 0x0046BB80
 void Renderer::LightState::SetSun(float *direction, float *colour)
 {
@@ -555,8 +543,6 @@ void Renderer::LightState::SetSun(float *direction, float *colour)
 
 // FUNCTION: 0x0046BBC0 std::_Uninit_copy<Math::Float4 *,Math::Float4 *,std::allocator<Math::Float4> >
 
-// From
-// src/Rendering/0x0046BC40_Renderer_LightState_ProvideLightProbeIrradiance.cpp
 // FUNCTION: 0x0046BC40
 void Renderer::LightState::ProvideLightProbeIrradiance(Graphics::IRenderableNode *node, void **outData,
                                                        unsigned int *outSize, float *ambient)
@@ -578,8 +564,6 @@ void Renderer::LightState::ProvideLightProbeIrradiance(Graphics::IRenderableNode
 // FUNCTION: 0x0046BDC0 std::fill<Math::Float4 *,Math::Float4>
 // FUNCTION: 0x0046BDF0 std::_Uninit_fill_n<Math::Float4 *,unsigned int,Math::Float4,std::allocator<Math::Float4> >
 
-// From
-// src/Rendering/0x0046BE70_Renderer_LightState_SetShaderControlBooleans.cpp
 // FUNCTION: 0x0046BE70
 void Renderer::LightState::SetShaderControlBooleans(Graphics::MaterialObjectInstance *booleans, bool asFloat)
 {
@@ -603,7 +587,6 @@ void Renderer::LightState::SetShaderControlBooleans(Graphics::MaterialObjectInst
 // FUNCTION: 0x0046C420 std::vector<Math::Float4>::resize(unsigned int)
 template __declspec(noinline) void std::vector<Math::Float4>::resize(unsigned int);
 
-// From src/Rendering/0x0046C440_Renderer_LightState_LightState_Complete.cpp
 // FUNCTION: 0x0046C440
 Renderer::LightStateOwner::LightStateOwner() : lightsStamp(0), layoutStamp(0), frameStamp(0), useOwnerBounds(false)
 {

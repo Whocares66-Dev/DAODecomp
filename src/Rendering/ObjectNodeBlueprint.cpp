@@ -58,8 +58,6 @@ void GraphicsStructures::ObjectNodeBlueprint::CollectResourceFootprint(Graphics:
     }
 }
 
-// From
-// src/Rendering/0x00571540_GraphicsStructures_ExportValue_GetValuePointer.cpp
 // FUNCTION: 0x00571540
 void *GraphicsStructures::ExportValue::GetValuePointer()
 {
@@ -210,7 +208,6 @@ void GraphicsStructures::ObjectNodeBlueprint::CollectMaterialNames(std::vector<E
     }
 }
 
-// From src/Rendering/0x00571B30_GraphicsStructures_Morph_HasNode.cpp
 // FUNCTION: 0x00571B30
 bool GraphicsStructures::Morph::HasNode(const ECBase::ECString *name)
 {

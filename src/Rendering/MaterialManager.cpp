@@ -85,7 +85,6 @@ bool __cdecl IsValidResourceName(const ECBase::ECString &name)
 }
 
 } // namespace Graphics
-// From src/Rendering/0x004F7B20_Graphics_MaterialManager_ReloadShaders.cpp
 // FUNCTION: 0x004F7B20
 void Graphics::MaterialManager::ReloadShaders()
 {
@@ -100,7 +99,6 @@ void Graphics::MaterialManager::ReloadShaders()
     }
 }
 
-// From src/Rendering/0x004F7BF0_Graphics_MaterialManager_RebindMaterials.cpp
 // FUNCTION: 0x004F7BF0
 void Graphics::MaterialManager::RebindMaterials()
 {
@@ -112,7 +110,6 @@ void Graphics::MaterialManager::RebindMaterials()
     }
 }
 
-// From src/Rendering/0x004F7CA0_Graphics_MaterialManager_GetMemoryFootprint.cpp
 // FUNCTION: 0x004F7CA0
 void Graphics::MaterialManager::GetMemoryFootprint(int *main, int *other)
 {
@@ -135,13 +132,11 @@ void Graphics::MaterialManager::GetMemoryFootprint(int *main, int *other)
     }
 }
 
-// From src/Rendering/0x004F7DB0_Graphics_MaterialManager_MaterialManager.cpp
 // FUNCTION: 0x004F7DB0
 Graphics::MaterialManager::~MaterialManager()
 {
 }
 
-// From src/Rendering/0x004F7E40_Graphics_MaterialManager_PurgeExpired.cpp
 // FUNCTION: 0x004F7E40
 inline void Graphics::MaterialManager::PurgeExpired()
 {
@@ -161,13 +156,11 @@ inline void Graphics::MaterialManager::PurgeExpired()
 
 extern const unsigned int DAT_00AF046C;
 
-// From src/Rendering/0x004F7FF0_Graphics_MaterialManager_MaterialManager.cpp
 // FUNCTION: 0x004F7FF0
 Graphics::MaterialManager::MaterialManager() : materials(0), lock(true, 0)
 {
 }
 
-// From src/Rendering/0x004F8060_Graphics_MaterialManager_ReleaseAll.cpp
 // FUNCTION: 0x004F8060
 void Graphics::MaterialManager::ReleaseAll()
 {
@@ -176,7 +169,6 @@ void Graphics::MaterialManager::ReleaseAll()
     m->Shutdown();
 }
 
-// From src/Rendering/0x004F8080_Graphics_MaterialManager_Get.cpp
 // FUNCTION: 0x00AD59F0 `Graphics::MaterialManager::Get'::`2'::`dynamic atexit destructor for 's_instance''
 
 // FUNCTION: 0x004F8080
@@ -186,7 +178,6 @@ Graphics::MaterialManager *Graphics::MaterialManager::Get()
     return &s_instance;
 }
 
-// From src/Rendering/0x004F80F0_Graphics_MaterialManager_AddMaterial.cpp
 // FUNCTION: 0x004F80F0
 void Graphics::MaterialManager::AddMaterial(MaterialHandle handle)
 {
@@ -231,7 +222,6 @@ Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(const ECBase::E
     return result;
 }
 
-// From src/Rendering/0x004F8370_Graphics_MaterialManager_GetMaterial.cpp
 // FUNCTION: 0x004F8370
 Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(const ECBase::ECString *name,
                                                                 Graphics::GraphicsDriver *resourceContext)
@@ -260,8 +250,6 @@ Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(const ECBase::EC
     return loaded;
 }
 
-// From
-// src/Rendering/0x004F8500_Graphics_MaterialManager_LoadStandardMaterials.cpp
 // FUNCTION: 0x004F8500
 void Graphics::MaterialManager::LoadStandardMaterials()
 {

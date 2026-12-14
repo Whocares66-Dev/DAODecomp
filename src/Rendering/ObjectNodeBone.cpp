@@ -5,8 +5,6 @@
 #include "GraphicsStructures/ObjectNodeUsePoint.h"
 #include "GraphicsStructures/ObjectNodeBone.h"
 
-// From
-// src/Rendering/0x005B5CC0_GraphicsStructures_ObjectNodeUsePoint_GetMemoryFootprint.cpp
 // FUNCTION: 0x005B5CC0
 void GraphicsStructures::ObjectNodeUsePoint::GetMemoryFootprint(int *size, int *shared)
 {
@@ -20,8 +18,6 @@ void GraphicsStructures::ObjectNodeUsePoint::GetMemoryFootprint(int *size, int *
     *shared += baseSecond;
 }
 
-// From
-// src/Rendering/0x005B5D00_GraphicsStructures_ObjectNodeBone_GetMemoryFootprint.cpp
 // FUNCTION: 0x005B5D00
 void GraphicsStructures::ObjectNodeBone::GetMemoryFootprint(int *size, int *shared)
 {
@@ -35,8 +31,6 @@ void GraphicsStructures::ObjectNodeBone::GetMemoryFootprint(int *size, int *shar
     *shared += baseSecond;
 }
 
-// From
-// src/Rendering/0x005B5D40_GraphicsStructures_ObjectNodeBone_UpdateWorldTransform.cpp
 // FUNCTION: 0x005B5D40
 void GraphicsStructures::ObjectNodeBone::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b, Math::Matrix4x4f *c)
 {
@@ -45,8 +39,6 @@ void GraphicsStructures::ObjectNodeBone::UpdateWorldTransform(Math::Matrix4x4f *
     skinMatrix = *Math::Matrix4x4f::Multiply(&tmp, &modelSpaceMatrix, &bindInverse);
 }
 
-// From
-// src/Rendering/0x005B5DB0_GraphicsStructures_ObjectNodeBone_UpdateBindPose.cpp
 // FUNCTION: 0x005B5DB0
 void GraphicsStructures::ObjectNodeBone::UpdateBindPose(Math::Matrix4x4f *parentBind)
 {

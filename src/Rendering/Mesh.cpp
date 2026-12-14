@@ -73,7 +73,6 @@ GraphicsStructures::MeshChunk *GraphicsStructures::Mesh::FindChunk(ECBase::ECStr
     return 0;
 }
 
-// From src/Rendering/0x005553D0_GraphicsStructures_Mesh_GetMemoryFootprint.cpp
 // FUNCTION: 0x005553D0
 void GraphicsStructures::Mesh::GetMemoryFootprint(int *firstTotal, int *secondTotal)
 {
@@ -105,7 +104,6 @@ void GraphicsStructures::Mesh::GetMemoryFootprint(int *firstTotal, int *secondTo
 
 // FUNCTION: 0x005554D0 Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::~SynchSafePointerList
 
-// From src/Rendering/0x00555590_GraphicsStructures_Mesh_Mesh.cpp
 // FUNCTION: 0x00555590
 GraphicsStructures::Mesh::~Mesh()
 {
@@ -125,7 +123,6 @@ GraphicsStructures::Mesh::~Mesh()
 
 // FUNCTION: 0x00555670 Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>::SynchSafePointerList
 
-// From src/Rendering/0x005556F0_GraphicsStructures_Mesh_Mesh.cpp
 // FUNCTION: 0x005556F0
 GraphicsStructures::Mesh::Mesh(Graphics::GraphicsDriver *flag)
     : Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>(), name(), version(1), driver(flag),

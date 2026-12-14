@@ -10,9 +10,7 @@
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
 
-// From src/Rendering/0x004FCCE0_Graphics_MaterialShader_MaterialShader.cpp
 
-// From src/Rendering/0x004FCBE0_Graphics_MaterialPixelShader_Create.cpp
 // FUNCTION: 0x004FCBE0
 bool Graphics::MaterialPixelShader::Create(Resources resource)
 {
@@ -27,7 +25,6 @@ bool Graphics::MaterialPixelShader::Create(Resources resource)
     return true;
 }
 
-// From src/Rendering/0x004FCC80_Graphics_MaterialPixelShader_Bind.cpp
 // FUNCTION: 0x004FCC80
 bool Graphics::MaterialPixelShader::Bind()
 {
@@ -36,7 +33,6 @@ bool Graphics::MaterialPixelShader::Bind()
     return true;
 }
 
-// From src/Rendering/0x004FCCA0_Graphics_MaterialPixelShader_IsValid.cpp
 // FUNCTION: 0x004FCCA0
 bool Graphics::MaterialPixelShader::IsValid()
 {
@@ -45,8 +41,6 @@ bool Graphics::MaterialPixelShader::IsValid()
     return valid;
 }
 
-// From
-// src/Rendering/0x004FCCC0_Graphics_MaterialPixelShader_ApplyParameters.cpp
 // FUNCTION: 0x004FCCC0
 void Graphics::MaterialPixelShader::ApplyParameters(MemoryFootprintTally *tally)
 {
@@ -93,8 +87,6 @@ int Graphics::MaterialShader::s_nextSerial;
 
 // FUNCTION: 0x004FCD60 Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader>::~SynchSafePointerList
 
-// From
-// src/Rendering/0x004FCE20_Graphics_MaterialPixelShader_MaterialPixelShader.cpp
 // FUNCTION: 0x004FCE20
 Graphics::MaterialPixelShader::~MaterialPixelShader()
 {
@@ -127,8 +119,6 @@ int Graphics::MaterialShader::GetSerial() const
 
 // FUNCTION: 0x004FCED0 Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader>::SynchSafePointerList
 
-// From
-// src/Rendering/0x004FCF50_Graphics_MaterialPixelShader_MaterialPixelShader.cpp
 // FUNCTION: 0x004FCF50
 Graphics::MaterialPixelShader::MaterialPixelShader(const ECBase::ECString *name) : MaterialShader(name, 2)
 {

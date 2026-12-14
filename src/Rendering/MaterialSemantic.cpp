@@ -104,7 +104,6 @@ bool Graphics::MaterialSemantic::IsValid()
     return isValid;
 }
 
-// From src/Rendering/0x004F6A80_Graphics_MaterialSemantic_GetTechnique.cpp
 // FUNCTION: 0x004F6A80
 Graphics::MaterialTechnique *Graphics::MaterialSemantic::GetTechnique()
 {
@@ -117,7 +116,6 @@ int Graphics::MaterialSemantic::GetId()
     return id;
 }
 
-// From src/Rendering/0x004F6AA0_Graphics_MaterialSemantic_SetTechniqueTree.cpp
 // FUNCTION: 0x004F6AA0
 void Graphics::MaterialSemantic::SetTechniqueTree(MaterialLogicBlock *tree)
 {
@@ -125,7 +123,6 @@ void Graphics::MaterialSemantic::SetTechniqueTree(MaterialLogicBlock *tree)
         techniqueTree = tree;
 }
 
-// From src/Rendering/0x004F6AB0_Graphics_MaterialSemantic_SelectTechnique.cpp
 // FUNCTION: 0x004F6AB0
 void Graphics::MaterialSemantic::SelectTechnique()
 {
@@ -133,7 +130,6 @@ void Graphics::MaterialSemantic::SelectTechnique()
     selectedTechnique = techniqueTree->SelectTechnique(dev);
 }
 
-// From src/Rendering/0x004F6AD0_Graphics_MaterialSemantic_NotifyPasses.cpp
 // FUNCTION: 0x004F6AD0
 void Graphics::MaterialSemantic::NotifyPasses(MemoryFootprintTally *tally)
 {
@@ -141,7 +137,6 @@ void Graphics::MaterialSemantic::NotifyPasses(MemoryFootprintTally *tally)
         techniqueTree->VisitShaders(tally);
 }
 
-// From src/Rendering/0x004F6AE0_Graphics_MaterialSemantic_AddCategories.cpp
 // FUNCTION: 0x004F6AE0
 void Graphics::MaterialSemantic::AddCategories(unsigned int low, unsigned int high)
 {
@@ -149,7 +144,6 @@ void Graphics::MaterialSemantic::AddCategories(unsigned int low, unsigned int hi
     categoriesHigh |= high;
 }
 
-// From src/Rendering/0x004F6B00_Graphics_MaterialSemantic_RemoveCategories.cpp
 // FUNCTION: 0x004F6B00
 void Graphics::MaterialSemantic::RemoveCategories(unsigned int low, unsigned int high)
 {
@@ -157,7 +151,6 @@ void Graphics::MaterialSemantic::RemoveCategories(unsigned int low, unsigned int
     categoriesHi &= ~high;
 }
 
-// From src/Rendering/0x004F6B40_Graphics_ParseMaterialCategories.cpp
 // FUNCTION: 0x004F6B40
 unsigned long long __cdecl Graphics::ParseMaterialCategories(const wchar_t *list)
 {
@@ -185,7 +178,6 @@ unsigned int Graphics::MaterialSemantic::s_nextNameId;
 // FUNCTION: 0x00AD59A0 `dynamic atexit destructor for 'Graphics::MaterialSemantic::s_idsByName''
 WStringMap<unsigned int> Graphics::MaterialSemantic::s_idsByName(-1);
 
-// From src/Rendering/0x004F6BC0_Graphics_MaterialSemantic_MaterialSemantic.cpp
 // FUNCTION: 0x004F6BC0
 Graphics::MaterialSemantic::MaterialSemantic()
 {
@@ -199,7 +191,6 @@ Graphics::MaterialSemantic::MaterialSemantic()
     s_nextInstanceId += isValid;
 }
 
-// From src/Rendering/0x004F6C40_Graphics_MaterialSemantic_MaterialSemantic.cpp
 // FUNCTION: 0x004F6C40
 Graphics::MaterialSemantic::~MaterialSemantic()
 {
@@ -210,7 +201,6 @@ Graphics::MaterialSemantic::~MaterialSemantic()
     }
 }
 
-// From src/Rendering/0x004F6CD0_Graphics_MaterialSemantic_Validate.cpp
 // FUNCTION: 0x004F6CD0
 bool Graphics::MaterialSemantic::Validate()
 {
@@ -226,8 +216,6 @@ bool Graphics::MaterialSemantic::Validate()
     return result;
 }
 
-// From
-// src/Rendering/0x004F6D10_Graphics_MaterialSemantic_GetMemoryFootprint.cpp
 // FUNCTION: 0x004F6D10
 void Graphics::MaterialSemantic::GetMemoryFootprint(int *first, int *second)
 {
@@ -241,7 +229,6 @@ void Graphics::MaterialSemantic::GetMemoryFootprint(int *first, int *second)
     *second += treeSecond;
 }
 
-// From src/Rendering/0x004F6D60_Graphics_MaterialSemantic_SetCategories.cpp
 // FUNCTION: 0x004F6D60
 void Graphics::MaterialSemantic::SetCategories(const ECBase::ECString &list)
 {
@@ -249,7 +236,6 @@ void Graphics::MaterialSemantic::SetCategories(const ECBase::ECString &list)
         categories = ParseMaterialCategories(list.c_str());
 }
 
-// From src/Rendering/0x004F6DA0_Graphics_MaterialSemantic_NameToId.cpp
 // FUNCTION: 0x004F6DA0
 int Graphics::MaterialSemantic::NameToId(const ECBase::ECString &name)
 {
@@ -266,7 +252,6 @@ int Graphics::MaterialSemantic::NameToId(const ECBase::ECString &name)
     return -1;
 }
 
-// From src/Rendering/0x004F6E80_Graphics_MaterialSemantic_SetName.cpp
 // FUNCTION: 0x004F6E80
 void Graphics::MaterialSemantic::SetName(const ECBase::ECString &n)
 {

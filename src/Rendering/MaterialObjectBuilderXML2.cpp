@@ -14,8 +14,6 @@ void XMLCALL XMLParser2::XMLBuilderBase::EndElementCallback(void *userData, cons
     static_cast<IBuilder *>(userData)->EndElement(name);
 }
 
-// From
-// src/Rendering/0x00507700_Graphics_MaterialObjectBuilderXML2_TakeMaterialObject.cpp
 // FUNCTION: 0x00507700
 Graphics::MaterialObject *Graphics::MaterialObjectBuilderXML2::TakeMaterialObject()
 {
@@ -34,8 +32,6 @@ Graphics::MaterialObject *Graphics::MaterialObjectBuilderXML2::TakeMaterialObjec
     return result;
 }
 
-// From
-// src/Rendering/0x005077F0_Graphics_MaterialObjectBuilderXML2_EndElement.cpp
 // FUNCTION: 0x005077F0
 void Graphics::MaterialObjectBuilderXML2::EndElement(const wchar_t *name)
 {
@@ -121,8 +117,6 @@ void Graphics::MaterialObjectBuilderXML2::EndElement(const wchar_t *name)
     requiresId = 0;
 }
 
-// From
-// src/Rendering/0x00507C30_Graphics_MaterialObjectBuilderXML2_MaterialObjectBuilderXML2.cpp
 // FUNCTION: 0x00507C30
 Graphics::MaterialObjectBuilderXML2::~MaterialObjectBuilderXML2()
 {
@@ -131,8 +125,6 @@ Graphics::MaterialObjectBuilderXML2::~MaterialObjectBuilderXML2()
 // FUNCTION: 0x00507CE0 std::vector<Math::VectorUA4f>::insert
 // FUNCTION: 0x00507D70 std::vector<Math::VectorUA4f>::push_back
 
-// From
-// src/Rendering/0x00507E00_Graphics_MaterialObjectBuilderXML2_StartElement.cpp
 // FUNCTION: 0x00507E00
 void Graphics::MaterialObjectBuilderXML2::StartElement(const wchar_t *name, const wchar_t **attributes)
 {
@@ -155,8 +147,6 @@ void Graphics::MaterialObjectBuilderXML2::StartElement(const wchar_t *name, cons
 
 // FUNCTION: 0x00507F00 ECBase::ECDynArray<Math::VectorUA4f>::Clear
 
-// From
-// src/Rendering/0x00507FE0_Graphics_MaterialObjectBuilderXML2_MaterialObjectBuilderXML2.cpp
 // FUNCTION: 0x00507FE0
 Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser,
                                                                Graphics::MaterialObject *mo)
@@ -198,8 +188,6 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLP
     }
 }
 
-// From
-// src/Rendering/0x00508110_Graphics_MaterialObjectBuilderXML2_MaterialObjectBuilderXML2.cpp
 // FUNCTION: 0x00508110
 Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser,
                                                                Graphics::GraphicsDriver *device)
@@ -229,8 +217,6 @@ void Graphics::MaterialObjectBuilderXML2::CharacterData(wchar_t const *, int)
 {
 }
 
-// From
-// src/Rendering/0x00508220_Graphics_MaterialObjectBuilderXML2_ReadAttributes.cpp
 // FUNCTION: 0x00508220
 void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attributes)
 {

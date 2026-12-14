@@ -32,7 +32,6 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> ECBase::ECDynArray<
 template <>
 Graphics::DeviceStatePair ECBase::ECDynArray<Graphics::DeviceStatePair>::s_default = Graphics::DeviceStatePair();
 
-// From src/Rendering/0x004FBB30_Graphics_MaterialStateManager_BeginState.cpp
 // FUNCTION: 0x004FBB30
 void Graphics::MaterialStateManager::BeginState(Multithreading::SynchSafePointer<MaterialState> *statePtr)
 {
@@ -56,7 +55,6 @@ void Graphics::MaterialStateManager::BeginState(Multithreading::SynchSafePointer
     memset(u, 0, sizeof(samplerStateOverrideBuffers[0]));
 }
 
-// From src/Rendering/0x004FBBD0_Graphics_MaterialStateManager_LoadDefaults.cpp
 // FUNCTION: 0x004FBBD0
 void Graphics::MaterialStateManager::LoadDefaults()
 {
@@ -96,8 +94,6 @@ void Graphics::MaterialStateManager::LoadDefaults()
     }
 }
 
-// From
-// src/Rendering/0x004FBE30_Graphics_MaterialStateManager_GetMemoryFootprint.cpp
 // FUNCTION: 0x004FBE30
 void Graphics::MaterialStateManager::GetMemoryFootprint(int *main, int *other)
 {
@@ -120,7 +116,6 @@ void Graphics::MaterialStateManager::GetMemoryFootprint(int *main, int *other)
     }
 }
 
-// From src/Rendering/0x004FBFF0_Graphics_MaterialStateManager_ApplyState.cpp
 // FUNCTION: 0x004FBFF0
 void Graphics::MaterialStateManager::ApplyState(Multithreading::SynchSafePointer<MaterialState> *statePtr)
 {
@@ -213,7 +208,6 @@ void Graphics::MaterialStateManager::ApplyState(Multithreading::SynchSafePointer
     }
 }
 
-// From src/Rendering/0x004FC2C0_Graphics_MaterialStateManager_SetState.cpp
 // FUNCTION: 0x004FC2C0
 void Graphics::MaterialStateManager::SetState(Multithreading::SynchSafePointer<MaterialState> *state)
 {
@@ -221,14 +215,11 @@ void Graphics::MaterialStateManager::SetState(Multithreading::SynchSafePointer<M
     ApplyState(state);
 }
 
-// From
-// src/Rendering/0x004FC310_Graphics_MaterialStateManager_MaterialStateManager.cpp
 // FUNCTION: 0x004FC310
 Graphics::MaterialStateManager::~MaterialStateManager()
 {
 }
 
-// From src/Rendering/0x004FC480_Graphics_MaterialStateManager_Shutdown.cpp
 // FUNCTION: 0x004FC480
 void Graphics::MaterialStateManager::Shutdown()
 {
@@ -247,7 +238,6 @@ void Graphics::MaterialStateManager::Shutdown()
     }
 }
 
-// From src/Rendering/0x004FC4F0_Graphics_MaterialStateManager_PurgeExpired.cpp
 // FUNCTION: 0x004FC4F0
 void Graphics::MaterialStateManager::PurgeExpired()
 {
@@ -260,7 +250,6 @@ void Graphics::MaterialStateManager::PurgeExpired()
     }
 }
 
-// From src/Rendering/0x004FC6B0_Graphics_MaterialStateManager_Register.cpp
 // FUNCTION: 0x004FC6B0
 void Graphics::MaterialStateManager::Register(Multithreading::SynchSafePointer<Graphics::MaterialState> state)
 {
@@ -307,7 +296,6 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
     return result;
 }
 
-// From src/Rendering/0x004FC960_Graphics_MaterialStateManager_FindOrLoad.cpp
 // FUNCTION: 0x004FC960
 Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateManager::FindOrLoad(
     const ECBase::ECString *name)
@@ -331,8 +319,6 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
     return q;
 }
 
-// From
-// src/Rendering/0x004FCA90_Graphics_MaterialStateManager_MaterialStateManager.cpp
 // FUNCTION: 0x004FCA90
 Graphics::MaterialStateManager::MaterialStateManager() : registeredStates(0), defaultState(0), currentState(0)
 {
@@ -346,7 +332,6 @@ Graphics::MaterialStateManager::MaterialStateManager() : registeredStates(0), de
     }
 }
 
-// From src/Rendering/0x004FCB70_Graphics_MaterialStateManager_Get.cpp
 // FUNCTION: 0x00AD5A50 `Graphics::MaterialStateManager::Get'::`2'::`dynamic atexit destructor for 's_instance''
 
 // FUNCTION: 0x004FCB70

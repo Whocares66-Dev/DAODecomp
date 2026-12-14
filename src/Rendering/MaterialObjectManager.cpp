@@ -22,8 +22,6 @@ typedef WStringMap<Handle> MaterialMap;
 
 extern const unsigned int DAT_00AF046C;
 
-// From
-// src/Rendering/0x004F6F30_Graphics_MaterialObjectManager_GetDefaultMaterialName.cpp
 // FUNCTION: 0x00ACF000 `dynamic initializer for 's_defaultMaterialName''
 // FUNCTION: 0x00AD59B0 `dynamic atexit destructor for 's_defaultMaterialName''
 static ECBase::ECString s_defaultMaterialName(L"Default_Miss01.mao");
@@ -34,7 +32,6 @@ const ECBase::ECString &Graphics::MaterialObjectManager::GetDefaultMaterialName(
     return s_defaultMaterialName;
 }
 
-// From src/Rendering/0x004F6F60_Graphics_MaterialObjectManager_ReloadAll.cpp
 // FUNCTION: 0x004F6F60
 void Graphics::MaterialObjectManager::ReloadAll()
 {
@@ -49,8 +46,6 @@ void Graphics::MaterialObjectManager::ReloadAll()
     }
 }
 
-// From
-// src/Rendering/0x004F7020_Graphics_MaterialObjectManager_GetMemoryFootprint.cpp
 // FUNCTION: 0x004F7020
 void Graphics::MaterialObjectManager::GetMemoryFootprint(int *first, int *second)
 {
@@ -81,7 +76,6 @@ void Graphics::MaterialObjectManager::GetMemoryFootprint(int *first, int *second
 template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
     const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &);
 
-// From src/Rendering/0x004F7230_Graphics_MaterialObjectManager_Find.cpp
 // FUNCTION: 0x004F7230
 Handle Graphics::MaterialObjectManager::Find(const ECBase::ECString &name)
 {
@@ -90,7 +84,6 @@ Handle Graphics::MaterialObjectManager::Find(const ECBase::ECString &name)
     return materials.GetOrDefault(name);
 }
 
-// From src/Rendering/0x004F72D0_Graphics_MaterialObjectManager_Load.cpp
 // FUNCTION: 0x004F72D0
 Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString &name)
 {
@@ -136,28 +129,22 @@ Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString &name)
     return obj;
 }
 
-// From src/Rendering/0x004F7680_Graphics_MaterialObjectManager_Clear.cpp
 // FUNCTION: 0x004F7680
 void Graphics::MaterialObjectManager::Clear()
 {
     materials.map.clear();
 }
 
-// From
-// src/Rendering/0x004F76B0_Graphics_MaterialObjectManager_MaterialObjectManager.cpp
 // FUNCTION: 0x004F76B0
 Graphics::MaterialObjectManager::MaterialObjectManager() : materials(Handle(0)), mutex(true, 0)
 {
 }
 
-// From
-// src/Rendering/0x004F7730_Graphics_MaterialObjectManager_MaterialObjectManager.cpp
 // FUNCTION: 0x004F7730
 Graphics::MaterialObjectManager::~MaterialObjectManager()
 {
 }
 
-// From src/Rendering/0x004F77C0_Graphics_MaterialObjectManager_Get.cpp
 // FUNCTION: 0x004F77C0
 Graphics::MaterialObjectManager *Graphics::MaterialObjectManager::Get()
 {
@@ -165,7 +152,6 @@ Graphics::MaterialObjectManager *Graphics::MaterialObjectManager::Get()
     return &s_instance;
 }
 
-// From src/Rendering/0x004F7830_Graphics_MaterialObjectManager_Register.cpp
 // FUNCTION: 0x004F7830
 void Graphics::MaterialObjectManager::Register(Handle *object)
 {
@@ -177,7 +163,6 @@ void Graphics::MaterialObjectManager::Register(Handle *object)
     materials.map[name].MakeWeak();
 }
 
-// From src/Rendering/0x004F78E0_Graphics_MaterialObjectManager_GetObject.cpp
 // FUNCTION: 0x004F78E0
 Handle Graphics::MaterialObjectManager::GetObject(const ECBase::ECString &name)
 {
@@ -203,8 +188,6 @@ Handle Graphics::MaterialObjectManager::GetObject(const ECBase::ECString &name)
     return result;
 }
 
-// From
-// src/Rendering/0x004F79E0_Graphics_MaterialObjectManager_CreateInstance.cpp
 // FUNCTION: 0x004F79E0
 Graphics::MaterialObjectInstance *Graphics::MaterialObjectManager::CreateInstance(const ECBase::ECString &name)
 {

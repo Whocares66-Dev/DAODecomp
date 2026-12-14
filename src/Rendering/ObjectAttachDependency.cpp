@@ -40,8 +40,6 @@ void GraphicsStructures::ObjectAttachDependency::OnDetached()
     }
 }
 
-// From
-// src/Rendering/0x00568CF0_GraphicsStructures_NodeAttachDependency_Update.cpp
 // FUNCTION: 0x00568CF0
 bool GraphicsStructures::NodeAttachDependency::Update()
 {
@@ -50,8 +48,6 @@ bool GraphicsStructures::NodeAttachDependency::Update()
     return true;
 }
 
-// From
-// src/Rendering/0x00568D10_GraphicsStructures_NodeAttachDependency_GetMemoryFootprint.cpp
 // FUNCTION: 0x00568D10
 void GraphicsStructures::NodeAttachDependency::GetMemoryFootprint(int *total, int *other)
 {
@@ -68,7 +64,6 @@ void GraphicsStructures::Dependency::OnDetached()
 {
 }
 
-// From src/Core/0x00568D30_Math_Vector4f_AddHomogeneous.cpp
 // FUNCTION: 0x00568D30
 Math::Vector4f *Math::Vector4f::AddHomogeneous(const Float4 *other)
 {
@@ -81,7 +76,6 @@ Math::Vector4f *Math::Vector4f::AddHomogeneous(const Float4 *other)
     return this;
 }
 
-// From src/Rendering/0x00568D90_GraphicsStructures_Dependency_Detach.cpp
 // FUNCTION: 0x00568D90
 void GraphicsStructures::Dependency::Detach()
 {

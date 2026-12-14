@@ -116,16 +116,12 @@ using namespace GraphicsStructures;
 
 template __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::resize(size_type);
 
-// From
-// src/Physics/0x00542610_GraphicsStructures_PhysicsNodeFunctor_operator.cpp
 // FUNCTION: 0x00542610
 bool GraphicsStructures::PhysicsNodeFunctor::operator()(ObjectNode *node)
 {
     return node->GetPhysicsActor() != 0;
 }
 
-// From
-// src/Rendering/0x00542630_GraphicsStructures_RemoteMaterial_GetChannelField.cpp
 // FUNCTION: 0x00542630
 void *GraphicsStructures::RemoteMaterial::GetChannelField(int id)
 {
@@ -149,7 +145,6 @@ void GraphicsStructures::Object::FindMaterialInstanceFromRoot(ECBase::ECString *
     FindMaterialInstanceByNodeName(rootNode, *argument);
 }
 
-// From src/Rendering/0x00542680_GraphicsStructures_Object_SetAnimationScale.cpp
 // FUNCTION: 0x00542680
 void GraphicsStructures::Object::SetAnimationScale(float scale)
 {
@@ -158,7 +153,6 @@ void GraphicsStructures::Object::SetAnimationScale(float scale)
     animationScale.z = scale;
 }
 
-// From src/Rendering/0x005426A0_GraphicsStructures_Object_FindNodeByName.cpp
 // FUNCTION: 0x005426A0
 GraphicsStructures::ObjectNode *GraphicsStructures::Object::FindNodeByName(const ECBase::ECString *name)
 {
@@ -167,8 +161,6 @@ GraphicsStructures::ObjectNode *GraphicsStructures::Object::FindNodeByName(const
     return 0;
 }
 
-// From
-// src/Rendering/0x005426C0_GraphicsStructures_Object_FindSimulatableNodeByName.cpp
 // FUNCTION: 0x005426C0
 Physics::ISimulatableNode *GraphicsStructures::Object::FindSimulatableNodeByName(const ECBase::ECString *name)
 {
@@ -179,8 +171,6 @@ Physics::ISimulatableNode *GraphicsStructures::Object::FindSimulatableNodeByName
     return 0;
 }
 
-// From
-// src/Rendering/0x005426E0_GraphicsStructures_Object_FindRootNodeByName.cpp
 // FUNCTION: 0x005426E0
 GraphicsStructures::ObjectNode *GraphicsStructures::Object::FindRootNodeByName(const ECBase::ECString *name)
 {
@@ -292,8 +282,6 @@ inline bool IsTarget(const GraphicsStructures::ExportValue &value, const void *t
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
-// From
-// src/Rendering/0x00542700_GraphicsStructures_Object_EnsureTransformsUpdated.cpp
 // FUNCTION: 0x00542700
 void GraphicsStructures::Object::EnsureTransformsUpdated()
 {
@@ -302,7 +290,6 @@ void GraphicsStructures::Object::EnsureTransformsUpdated()
     transformsPending = true;
 }
 
-// From src/Rendering/0x00542720_GraphicsStructures_Object_SetPhysicsObject.cpp
 // FUNCTION: 0x00542720
 void GraphicsStructures::Object::SetPhysicsObject(Physics::PhysicsObject *physicsObject)
 {
@@ -321,8 +308,6 @@ void GraphicsStructures::Object::SetPhysicsObject(Physics::PhysicsObject *physic
     }
 }
 
-// From
-// src/Rendering/0x00542770_GraphicsStructures_Object_DetachPhysicsObject.cpp
 // FUNCTION: 0x00542770
 Physics::PhysicsObject *GraphicsStructures::Object::DetachPhysicsObject()
 {
@@ -356,8 +341,6 @@ bool GraphicsStructures::Object::AttachToObjectNodeByHandle(ECBase::ECString *ha
     return AttachToObjectNode(object, target, nodeName, 0, 0);
 }
 
-// From
-// src/Rendering/0x00542810_GraphicsStructures_Object_DetachFromObjectNodeByHandle.cpp
 // FUNCTION: 0x00542810
 bool GraphicsStructures::Object::DetachFromObjectNodeByHandle(ECBase::ECString *handle,
                                                               const ECBase::ECString *nodeName)
@@ -391,7 +374,6 @@ bool GraphicsStructures::Object::AttachEmitterTargetToObjectNode(const ECBase::E
     return AttachEmitterTargetToObjectNode(emitterNodeName, target, targetNode);
 }
 
-// From src/Rendering/0x005428B0_GraphicsStructures_Object_SetKinematic.cpp
 // FUNCTION: 0x005428B0
 void GraphicsStructures::Object::SetKinematic()
 {
@@ -399,7 +381,6 @@ void GraphicsStructures::Object::SetKinematic()
         physicsObject->SetKinematic();
 }
 
-// From src/Rendering/0x005428D0_GraphicsStructures_Object_SetDynamic.cpp
 // FUNCTION: 0x005428D0
 void GraphicsStructures::Object::SetDynamic()
 {
@@ -407,7 +388,6 @@ void GraphicsStructures::Object::SetDynamic()
         physicsObject->SetDynamic();
 }
 
-// From src/Rendering/0x005428F0_GraphicsStructures_Object_AddGroupsMaskBits.cpp
 // FUNCTION: 0x005428F0
 void GraphicsStructures::Object::AddGroupsMaskBits(unsigned int bits)
 {
@@ -422,7 +402,6 @@ void GraphicsStructures::Object::AddGroupsMaskBits(unsigned int bits)
     groupsMaskPending = true;
 }
 
-// From src/Rendering/0x00542920_GraphicsStructures_Object_SetGroupsMask.cpp
 // FUNCTION: 0x00542920
 void GraphicsStructures::Object::SetGroupsMask(unsigned int mask)
 {
@@ -460,7 +439,6 @@ void GraphicsStructures::SetAnimationEnabled(bool enabled)
     g_objectAnimationEnabled = enabled;
 }
 
-// From src/Rendering/0x00542980_GraphicsStructures_Object_MarkDirtyIfShown.cpp
 // FUNCTION: 0x00542980
 bool GraphicsStructures::Object::MarkDirtyIfShown()
 {
@@ -476,7 +454,6 @@ bool GraphicsStructures::Object::MarkDirtyIfShown()
     return false;
 }
 
-// From src/Rendering/0x005429C0_GraphicsStructures_Object_GetSoundMaterial.cpp
 // FUNCTION: 0x005429C0
 bool GraphicsStructures::Object::GetSoundMaterial(int *outMaterial)
 {
@@ -486,8 +463,6 @@ bool GraphicsStructures::Object::GetSoundMaterial(int *outMaterial)
     return true;
 }
 
-// From
-// src/Rendering/0x005429E0_GraphicsStructures_Object_SetClothSimulationInTree.cpp
 // FUNCTION: 0x005429E0
 void GraphicsStructures::Object::SetClothSimulationInTree(bool enable, GraphicsStructures::ObjectNode *node)
 {
@@ -504,8 +479,6 @@ void GraphicsStructures::Object::SetClothSimulationInTree(bool enable, GraphicsS
         SetClothSimulationInTree(enable, node->GetChild(i));
 }
 
-// From
-// src/Rendering/0x00542A50_GraphicsStructures_Object_GetRemoteMaterialField.cpp
 // FUNCTION: 0x00542A50
 void *GraphicsStructures::Object::GetRemoteMaterialField(int channel, bool *unused)
 {
@@ -515,8 +488,6 @@ void *GraphicsStructures::Object::GetRemoteMaterialField(int channel, bool *unus
     return result;
 }
 
-// From
-// src/Rendering/0x00542A70_GraphicsStructures_Object_TakeNewOrSwappedFlag.cpp
 // FUNCTION: 0x00542A70
 bool GraphicsStructures::Object::TakeNewOrSwappedFlag()
 {
@@ -528,7 +499,6 @@ bool GraphicsStructures::Object::TakeNewOrSwappedFlag()
     return false;
 }
 
-// From src/Rendering/0x00542AA0_GraphicsStructures_Object_SetLightState.cpp
 // FUNCTION: 0x00542AA0
 void GraphicsStructures::Object::SetLightState(Renderer::LightStateOwner *lightState)
 {
@@ -545,14 +515,12 @@ void GraphicsStructures::Object::SetLightState(Renderer::LightStateOwner *lightS
 
 // FUNCTION: 0x00542C90 FacialAnimation::IFaceAnimatable::~IFaceAnimatable
 
-// From src/Rendering/0x00542CE0_GraphicsStructures_Dependency_Dependency.cpp
 // FUNCTION: 0x00542CE0
 GraphicsStructures::Dependency::Dependency() : target(0), targetNode(0)
 {
     this->appliedThisFrame = false;
 }
 
-// From src/Rendering/0x00542D40_GraphicsStructures_Dependency_Dependency.cpp
 // FUNCTION: 0x00542D40
 GraphicsStructures::Dependency::~Dependency()
 {
@@ -560,7 +528,6 @@ GraphicsStructures::Dependency::~Dependency()
         this->target->RemoveDependent(this);
 }
 
-// From src/Rendering/0x00542DD0_GraphicsStructures_ObjectAttachDependency_ObjectAttachDependency.cpp
 // FUNCTION: 0x00542DD0
 GraphicsStructures::ObjectAttachDependency::ObjectAttachDependency(Object *childObject)
 {
@@ -593,8 +560,6 @@ void GraphicsStructures::ObjectAttachDependency::SetOffsetRotation(Math::VectorU
 
 // FUNCTION: 0x00542EF0 GraphicsStructures::ObjectAttachDependency::`scalar deleting destructor'
 
-// From
-// src/Rendering/0x00542F20_GraphicsStructures_NodeAttachDependency_RemoveFromFollower.cpp
 // FUNCTION: 0x00542F20
 void GraphicsStructures::NodeAttachDependency::RemoveFromFollower()
 {
@@ -610,8 +575,6 @@ bool GraphicsStructures::Dependency::IsObjectAttachment()
     return false;
 }
 
-// From
-// src/Rendering/0x00542F70_GraphicsStructures_RemoteMaterial_RemoteMaterial.cpp
 // FUNCTION: 0x00542F70
 GraphicsStructures::RemoteMaterial::RemoteMaterial(GraphicsStructures::Object *ownerObject,
                                                    const ECBase::ECString &decalName, const Math::Vector4f &tint,
@@ -624,7 +587,6 @@ GraphicsStructures::RemoteMaterial::RemoteMaterial(GraphicsStructures::Object *o
     this->owner = ownerObject;
 }
 
-// From src/Rendering/0x00542FC0_GraphicsStructures_Object_GetModelName.cpp
 // FUNCTION: 0x00542FC0
 const ECBase::ECString *GraphicsStructures::Object::GetModelName()
 {
@@ -635,7 +597,6 @@ const ECBase::ECString *GraphicsStructures::Object::GetModelName()
     return &g_emptyString;
 }
 
-// From src/Rendering/0x00542FE0_GraphicsStructures_Object_SetRootNodeScale.cpp
 // FUNCTION: 0x00542FE0
 void GraphicsStructures::Object::SetRootNodeScale(const Math::Vector4f *scale)
 {
@@ -647,8 +608,6 @@ void GraphicsStructures::Object::SetRootNodeScale(const Math::Vector4f *scale)
     }
 }
 
-// From
-// src/Rendering/0x00543010_GraphicsStructures_Object_GetWorldBoundingBoxCorners.cpp
 // FUNCTION: 0x00543010
 void GraphicsStructures::Object::GetWorldBoundingBoxCorners(Math::Vector4f *c0, Math::Vector4f *c1, Math::Vector4f *c2,
                                                             Math::Vector4f *c3, Math::Vector4f *c4, Math::Vector4f *c5,
@@ -717,8 +676,6 @@ void GraphicsStructures::Object::GetWorldBoundingBoxCorners(Math::Vector4f *c0, 
 
 // FUNCTION: 0x00543400 GraphicsStructures::PhysicsNodeFunctor::~PhysicsNodeFunctor
 
-// From
-// src/Rendering/0x00543410_GraphicsStructures_Object_ResetHeadBaseNodeToRest.cpp
 // FUNCTION: 0x00543410
 void GraphicsStructures::Object::ResetHeadBaseNodeToRest()
 {
@@ -730,14 +687,12 @@ void GraphicsStructures::Object::ResetHeadBaseNodeToRest()
     }
 }
 
-// From src/Rendering/0x00543440_GraphicsStructures_Object_GetModelNameCopy.cpp
 // FUNCTION: 0x00543440
 ECBase::ECString GraphicsStructures::Object::GetModelNameCopy()
 {
     return blueprint.Get()->name;
 }
 
-// From src/Rendering/0x00543470_GraphicsStructures_Object_SetPlace.cpp
 // FUNCTION: 0x00543470
 void GraphicsStructures::Object::SetPlace(const Math::Vector4f *src)
 {
@@ -758,7 +713,6 @@ void GraphicsStructures::Object::SetPlace(const Math::Vector4f *src)
     lastPlace = place;
 }
 
-// From src/Rendering/0x00543590_GraphicsStructures_Object_SetPlaceXYZ.cpp
 // FUNCTION: 0x00543590
 void GraphicsStructures::Object::SetPlaceXYZ(const float *xyz)
 {
@@ -766,7 +720,6 @@ void GraphicsStructures::Object::SetPlaceXYZ(const float *xyz)
     SetPlace(&place);
 }
 
-// From src/Rendering/0x005435D0_GraphicsStructures_Object_SetOrientation.cpp
 // FUNCTION: 0x005435D0
 void GraphicsStructures::Object::SetOrientation(const Quaternion *orientation)
 {
@@ -781,8 +734,6 @@ void GraphicsStructures::Object::SetOrientation(const Quaternion *orientation)
     lastOrientation = this->orientation;
 }
 
-// From
-// src/Rendering/0x00543660_GraphicsStructures_Object_AttachEmitterTargetToObjectNode.cpp
 // FUNCTION: 0x00543660
 bool GraphicsStructures::Object::AttachEmitterTargetToObjectNode(const ECBase::ECString *emitterNodeName,
                                                                  Object *targetObject, ObjectNode *targetNode)
@@ -900,8 +851,6 @@ unsigned char GraphicsStructures::Object::FindTriggerVertexNearSegment(const Mat
     return 0;
 }
 
-// From
-// src/Rendering/0x00543AD0_GraphicsStructures_Object_IntersectTriggerPolygonSegment.cpp
 // FUNCTION: 0x00543AD0
 int GraphicsStructures::Object::IntersectTriggerPolygonSegment(const Math::Vector4f *start, Math::Vector4f *endInOut,
                                                                Math::Vector4f *outHit, float unused,
@@ -947,8 +896,6 @@ void GraphicsStructures::Object::SyncUmbraProxyVisibility()
     }
 }
 
-// From
-// src/Rendering/0x00543BD0_GraphicsStructures_Object_AttachEffectObject.cpp
 // FUNCTION: 0x00543BD0
 bool GraphicsStructures::Object::AttachEffectObject(Graphics::IBaseObject *effectObject)
 {
@@ -1000,15 +947,12 @@ void GraphicsStructures::TriggerSubObject::GetMemoryFootprint(int *systemBytes, 
     *systemBytes += (points.size + triangleCorners.size) * sizeof(Vector3f);
 }
 
-// From src/Rendering/0x00543DC0_GraphicsStructures_Object_GetFaceFXActor.cpp
 // FUNCTION: 0x00543DC0
 FacialAnimation::FacialAnimationBlueprint *GraphicsStructures::Object::GetFaceFXActor()
 {
     return slot43()->Get()->faceFxActor;
 }
 
-// From
-// src/Rendering/0x00543DE0_GraphicsStructures_Object_GetHeadBaseNodeName.cpp
 // FUNCTION: 0x00543DE0
 const ECBase::ECString *GraphicsStructures::Object::GetHeadBaseNodeName()
 {
@@ -1016,8 +960,6 @@ const ECBase::ECString *GraphicsStructures::Object::GetHeadBaseNodeName()
     return &g_headBaseNodeName;
 }
 
-// From
-// src/Rendering/0x00543DF0_GraphicsStructures_Object_GetMouthBaseNodeName.cpp
 // FUNCTION: 0x00543DF0
 const ECBase::ECString *GraphicsStructures::Object::GetMouthBaseNodeName()
 {
@@ -1025,7 +967,6 @@ const ECBase::ECString *GraphicsStructures::Object::GetMouthBaseNodeName()
     return &g_mouthBaseNodeName;
 }
 
-// From src/Rendering/0x00543E00_GraphicsStructures_Object_GetNeckNodeName.cpp
 // FUNCTION: 0x00543E00
 const ECBase::ECString *GraphicsStructures::Object::GetNeckNodeName()
 {
@@ -1033,16 +974,12 @@ const ECBase::ECString *GraphicsStructures::Object::GetNeckNodeName()
     return &g_neckNodeName;
 }
 
-// From
-// src/Rendering/0x00543E10_GraphicsStructures_Object_SetClothSimulationEnabled.cpp
 // FUNCTION: 0x00543E10
 void GraphicsStructures::Object::SetClothSimulationEnabled(bool enabled)
 {
     SetClothSimulationInTree(enabled, rootNode);
 }
 
-// From
-// src/Rendering/0x00543E30_GraphicsStructures_Object_CollectResourceFootprint.cpp
 // FUNCTION: 0x00543E30
 void GraphicsStructures::Object::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
@@ -1072,8 +1009,6 @@ void GraphicsStructures::Object::CacheSoundMaterial()
     }
 }
 
-// From
-// src/Rendering/0x00543EB0_GraphicsStructures_Object_ResetRemoteMaterial.cpp
 // FUNCTION: 0x00543EB0
 void GraphicsStructures::Object::ResetRemoteMaterial()
 {
@@ -1223,7 +1158,6 @@ bool GraphicsStructures::ExportValue::AnyTrackHasKey(::Animation::TrackCursor *t
     return result;
 }
 
-// From src/Animation/0x005442B0_Animation_AccumulateOverrideFloat.cpp
 // FUNCTION: 0x005442B0
 float GraphicsStructures::ExportValue::AccumulateOverrideFloat(float *out, ::Animation::ClipContribution *entries,
                                                                unsigned int count, ::Animation::TrackCursor *tracks,
@@ -1250,7 +1184,6 @@ float GraphicsStructures::ExportValue::AccumulateOverrideFloat(float *out, ::Ani
     return total;
 }
 
-// From src/Animation/0x00544370_Animation_ApplyAdditiveFloat.cpp
 // FUNCTION: 0x00544370
 void GraphicsStructures::ExportValue::ApplyAdditiveFloat(float *out, ::Animation::ClipContribution *entries,
                                                          unsigned int count, ::Animation::TrackCursor *tracks,
@@ -1273,7 +1206,6 @@ void GraphicsStructures::ExportValue::ApplyAdditiveFloat(float *out, ::Animation
     }
 }
 
-// From src/Animation/0x00544410_Animation_BlendTreeFloat.cpp
 // FUNCTION: 0x00544410
 void GraphicsStructures::ExportValue::BlendTreeFloat(float *out, ::Animation::BlendNode *nodes, unsigned int count,
                                                      ::Animation::TrackCursor *tracks, unsigned int trackBase)
@@ -1531,7 +1463,6 @@ void GraphicsStructures::ExportValue::UpdateVectorController(
     }
 }
 
-// From src/Animation/0x00544F30_Animation_UpdateFloatController.cpp
 // FUNCTION: 0x00544F30
 void GraphicsStructures::ExportValue::UpdateFloatController(
     ::Animation::BlendNode *nodes, unsigned int nodeCount, ::Animation::ClipContribution *overrides,
@@ -1627,7 +1558,6 @@ void GraphicsStructures::ExportValue::UpdateVector4Controller(
     }
 }
 
-// From src/Rendering/0x005452C0_GraphicsStructures_Object_ApplyTintColor.cpp
 // FUNCTION: 0x005452C0
 void GraphicsStructures::Object::ApplyTintColor(Math::VectorUA4f *tint)
 {
@@ -1639,7 +1569,6 @@ void GraphicsStructures::Object::ApplyTintColor(Math::VectorUA4f *tint)
     tintColor = *tint;
 }
 
-// From src/Rendering/0x00545330_GraphicsStructures_Object_SetUniformScale.cpp
 // FUNCTION: 0x00545330
 void GraphicsStructures::Object::SetUniformScale(float scale)
 {
@@ -1682,8 +1611,6 @@ void GraphicsStructures::Object::SetUniformScale(float scale)
     }
 }
 
-// From
-// src/Rendering/0x00545540_GraphicsStructures_Object_GetWorldBoundingSphere.cpp
 // FUNCTION: 0x00545540
 bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f *outCenter, float *outRadius)
 {
@@ -1750,7 +1677,6 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f *outCente
     return true;
 }
 
-// From src/Rendering/0x00545830_GraphicsStructures_Object_ShowBoundsBox.cpp
 // FUNCTION: 0x00545830
 void GraphicsStructures::Object::ShowBoundsBox(bool show, Graphics::ISceneInstance *scene)
 {
@@ -1815,7 +1741,6 @@ static inline bool GetMeshNodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *>
     return true;
 }
 
-// From src/Rendering/0x005459E0_GraphicsStructures_Object_SetTextureVariant.cpp
 // FUNCTION: 0x005459E0
 void GraphicsStructures::Object::SetTextureVariant(ECBase::ECString *variantName)
 {
@@ -1836,8 +1761,6 @@ void GraphicsStructures::Object::SetTextureVariant(ECBase::ECString *variantName
     }
 }
 
-// From
-// src/Rendering/0x00545A90_GraphicsStructures_Object_SetLightmapOnMeshNodes.cpp
 // FUNCTION: 0x00545A90
 void GraphicsStructures::Object::SetLightmapOnMeshNodes(wchar_t *textures, const Math::VectorUA4f *offsetScale,
                                                         const wchar_t *meshName)
@@ -1869,7 +1792,6 @@ void GraphicsStructures::Object::SetLightmapOnMeshNodes(wchar_t *textures, const
     }
 }
 
-// From src/Rendering/0x00545C20_GraphicsStructures_Object_vfunction12.cpp
 // FUNCTION: 0x00545C20
 void GraphicsStructures::Object::vfunction12(int value)
 {
@@ -1882,8 +1804,6 @@ void GraphicsStructures::Object::vfunction12(int value)
     }
 }
 
-// From
-// src/Rendering/0x00545C90_GraphicsStructures_Object_GetSingleMeshInterface.cpp
 // FUNCTION: 0x00545C90
 GraphicsStructures::IObjectNodeMesh *GraphicsStructures::Object::GetSingleMeshInterface()
 {
@@ -1902,7 +1822,6 @@ GraphicsStructures::IObjectNodeMesh *GraphicsStructures::Object::GetSingleMeshIn
     return found;
 }
 
-// From src/Rendering/0x00545D20_GraphicsStructures_Object_HasNodeOfKind.cpp
 // FUNCTION: 0x00545D20
 bool GraphicsStructures::Object::HasNodeOfKind(int kind)
 {
@@ -1931,7 +1850,6 @@ Graphics::IRenderableNode *GraphicsStructures::Object::FindRenderableNodeByName(
     return 0;
 }
 
-// From src/Rendering/0x00545E30_GraphicsStructures_Object_BakeStatic.cpp
 // FUNCTION: 0x00545E30
 void GraphicsStructures::Object::BakeStatic()
 {
@@ -1976,8 +1894,6 @@ void GraphicsStructures::Object::CreateTriggerSubObject(const Vector3f *points, 
     triggerSubObject = new TriggerSubObject(points, triangleCorners, pointCount, cornerCount);
 }
 
-// From
-// src/Rendering/0x00546070_GraphicsStructures_Object_IntersectTriggerSegment.cpp
 // FUNCTION: 0x00546070
 bool GraphicsStructures::Object::IntersectTriggerSegment(const Math::Vector4f *start, Math::Vector4f *end, int *index,
                                                          Math::Vector4f *hit, Math::Vector4f *outNormal)
@@ -2002,8 +1918,6 @@ bool GraphicsStructures::Object::IntersectTriggerSegment(const Math::Vector4f *s
     return IntersectTriggerPolygonSegment(start, end, hit, 1.0f, outNormal) != 0;
 }
 
-// From
-// src/Rendering/0x00546210_GraphicsStructures_Object_SumNodeBatchPrimitiveCounts.cpp
 // FUNCTION: 0x00546210
 int GraphicsStructures::Object::SumNodeBatchPrimitiveCounts()
 {
@@ -2015,8 +1929,6 @@ int GraphicsStructures::Object::SumNodeBatchPrimitiveCounts()
     return total;
 }
 
-// From
-// src/Rendering/0x00546280_GraphicsStructures_Object_SumNodeBatchVertexCounts.cpp
 // FUNCTION: 0x00546280
 int GraphicsStructures::Object::SumNodeBatchVertexCounts()
 {
@@ -2028,8 +1940,6 @@ int GraphicsStructures::Object::SumNodeBatchVertexCounts()
     return total;
 }
 
-// From
-// src/Rendering/0x005462F0_GraphicsStructures_Object_SetUserParametersOnNodes.cpp
 // FUNCTION: 0x005462F0
 void GraphicsStructures::Object::SetUserParametersOnNodes(void *parameters)
 {
@@ -2046,8 +1956,6 @@ void GraphicsStructures::Object::SetUserParametersOnNodes(void *parameters)
     }
 }
 
-// From
-// src/Rendering/0x00546350_GraphicsStructures_Object_ApplyRemoteMaterial.cpp
 // FUNCTION: 0x00546350
 void GraphicsStructures::Object::ApplyRemoteMaterial(RemoteMaterial *param)
 {
@@ -2078,8 +1986,6 @@ void GraphicsStructures::Object::ApplyRemoteMaterial(RemoteMaterial *param)
     }
 }
 
-// From
-// src/Rendering/0x00546490_GraphicsStructures_Object_RemoveRemoteMaterial.cpp
 // FUNCTION: 0x00546490
 void GraphicsStructures::Object::RemoveRemoteMaterial(Graphics::IBaseObject *material)
 {
@@ -2104,8 +2010,6 @@ void GraphicsStructures::Object::RemoveRemoteMaterial(Graphics::IBaseObject *mat
     }
 }
 
-// From
-// src/Rendering/0x005465F0_GraphicsStructures_Object_SetVfxMeshColorOnNodes.cpp
 // FUNCTION: 0x005465F0
 void GraphicsStructures::Object::SetVfxMeshColorOnNodes(const void *color)
 {
@@ -2138,7 +2042,6 @@ void GraphicsStructures::Object::SetEnvModelCutAwayOverride(bool override)
     }
 }
 
-// From src/Rendering/0x00546700_GraphicsStructures_Object_SetVariationTint.cpp
 // FUNCTION: 0x00546700
 void GraphicsStructures::Object::SetVariationTint(const Math::VectorUA4f *tint)
 {
@@ -2188,7 +2091,6 @@ void GraphicsStructures::Object::SetVariationTint(const Math::VectorUA4f *tint)
 
 // FUNCTION: 0x005468C0 std::_Uninit_fill_n<Animation::ClipContribution*,unsigned int,Animation::ClipContribution>
 
-// From src/Rendering/0x00546920_GraphicsStructures_Object_SetTintColor.cpp
 // FUNCTION: 0x00546920
 void GraphicsStructures::Object::SetTintColor(const Vector3 *src)
 {
@@ -2198,15 +2100,12 @@ void GraphicsStructures::Object::SetTintColor(const Vector3 *src)
     ApplyTintColor(color.SetFromVector3W(&rgb.x, tintColor.w));
 }
 
-// From src/Rendering/0x00546970_GraphicsStructures_Object_SetTintAlpha.cpp
 // FUNCTION: 0x00546970
 void GraphicsStructures::Object::SetTintAlpha(const float *alpha)
 {
     ApplyTintColor(&Math::VectorUA4f(tintColor.x, tintColor.y, tintColor.z, *alpha));
 }
 
-// From
-// src/Rendering/0x005469C0_GraphicsStructures_Object_FindMaterialInstanceByNodeName.cpp
 // FUNCTION: 0x005469C0
 Graphics::MaterialObjectInstance *GraphicsStructures::Object::FindMaterialInstanceByNodeName(
     ObjectNode *node, const ECBase::ECString &nodeName)
@@ -2236,8 +2135,6 @@ Graphics::MaterialObjectInstance *GraphicsStructures::Object::FindMaterialInstan
     return 0;
 }
 
-// From
-// src/Rendering/0x00546A70_GraphicsStructures_Object_CountPlayingAnimationEntries.cpp
 // FUNCTION: 0x00546A70
 int GraphicsStructures::Object::CountPlayingAnimationEntries()
 {
@@ -2256,7 +2153,6 @@ int GraphicsStructures::Object::CountPlayingAnimationEntries()
     return count;
 }
 
-// From src/Rendering/0x00546B90_GraphicsStructures_Object_UpdatePhase.cpp
 // FUNCTION: 0x00546B90
 void GraphicsStructures::Object::UpdatePhase(double t, unsigned int phase)
 {
@@ -2296,7 +2192,6 @@ void GraphicsStructures::Object::UpdatePhase(double t, unsigned int phase)
     completedPhases = completedPhases | phase;
 }
 
-// From src/Rendering/0x00546C50_GraphicsStructures_Object_HasAnimationNode.cpp
 // FUNCTION: 0x00546C50
 // The first argument is the node's name, the second the tree's (an empty tree
 // name searches every tree).
@@ -2324,7 +2219,6 @@ bool GraphicsStructures::Object::HasAnimationNode(const ECBase::ECString &nodeNa
     return found;
 }
 
-// From src/Rendering/0x00546D10_GraphicsStructures_Object_RegisterBoneNode.cpp
 // FUNCTION: 0x00546D10
 void GraphicsStructures::Object::RegisterBoneNode(int index, ObjectNode *node)
 {
@@ -2347,7 +2241,6 @@ void GraphicsStructures::Object::RegisterBoneNode(int index, ObjectNode *node)
         boneNodes[index] = node;
 }
 
-// From src/Rendering/0x00546DE0_GraphicsStructures_Object_PlayNodeOnTree.cpp
 // FUNCTION: 0x00546DE0
 bool GraphicsStructures::Object::PlayNodeOnTree(Animation::ModelAnimationTree *tree, const ECBase::ECString *nodeName,
                                                 float speed, float startTime)
@@ -2355,7 +2248,6 @@ bool GraphicsStructures::Object::PlayNodeOnTree(Animation::ModelAnimationTree *t
     return tree->PlayNode(nodeName->c_str(), speed, startTime);
 }
 
-// From src/Rendering/0x00546E20_GraphicsStructures_Object_ReleaseTrackRow.cpp
 // FUNCTION: 0x00546E20
 void GraphicsStructures::Object::ReleaseTrackRow(unsigned slot)
 {
@@ -2364,7 +2256,6 @@ void GraphicsStructures::Object::ReleaseTrackRow(unsigned slot)
         trackRowsInUse[row] = 0;
 }
 
-// From src/Rendering/0x00546EB0_GraphicsStructures_Object_StopAnimationNode.cpp
 // FUNCTION: 0x00546EB0
 bool GraphicsStructures::Object::StopAnimationNode(const ECBase::ECString *treeName, const ECBase::ECString &nodeName)
 {
@@ -2376,8 +2267,6 @@ bool GraphicsStructures::Object::StopAnimationNode(const ECBase::ECString *treeN
     return false;
 }
 
-// From
-// src/Rendering/0x00546F00_GraphicsStructures_Object_SetAnimationNodeSpeed.cpp
 // FUNCTION: 0x00546F00
 bool GraphicsStructures::Object::SetAnimationNodeSpeed(const ECBase::ECString *treeName,
                                                        const ECBase::ECString *nodeName, float speed)
@@ -2391,7 +2280,6 @@ bool GraphicsStructures::Object::SetAnimationNodeSpeed(const ECBase::ECString *t
     return false;
 }
 
-// From src/Rendering/0x00546F40_GraphicsStructures_Object_SeekAnimationNode.cpp
 // FUNCTION: 0x00546F40
 bool GraphicsStructures::Object::SeekAnimationNode(const ECBase::ECString *treeName, const ECBase::ECString *nodeName,
                                                    float time, bool flag)
@@ -2405,8 +2293,6 @@ bool GraphicsStructures::Object::SeekAnimationNode(const ECBase::ECString *treeN
     return false;
 }
 
-// From
-// src/Rendering/0x00546F90_GraphicsStructures_Object_GetAnimationNodeTime.cpp
 // FUNCTION: 0x00546F90
 float GraphicsStructures::Object::GetAnimationNodeTime(const ECBase::ECString *treeName,
                                                        const ECBase::ECString *nodeName)
@@ -2420,8 +2306,6 @@ float GraphicsStructures::Object::GetAnimationNodeTime(const ECBase::ECString *t
     return result;
 }
 
-// From
-// src/Rendering/0x00546FD0_GraphicsStructures_Object_StopAnimationNodes.cpp
 // FUNCTION: 0x00546FD0
 bool GraphicsStructures::Object::StopAnimationNodes(const ECBase::ECString *treeName,
                                                     const ECBase::ECDynArray<ECBase::ECString> *nodeNames)
@@ -2442,8 +2326,6 @@ bool GraphicsStructures::Object::StopAnimationNodes(const ECBase::ECString *tree
     return false;
 }
 
-// From
-// src/Rendering/0x00547090_GraphicsStructures_Object_SetAnimationNodeWeight.cpp
 // FUNCTION: 0x00547090
 bool GraphicsStructures::Object::SetAnimationNodeWeight(const ECBase::ECString *treeName,
                                                         const ECBase::ECString &nodeName, float weight, float second)
@@ -2456,8 +2338,6 @@ bool GraphicsStructures::Object::SetAnimationNodeWeight(const ECBase::ECString *
     return false;
 }
 
-// From
-// src/Rendering/0x005470E0_GraphicsStructures_Object_SetAnimationNodeWeightEased.cpp
 // FUNCTION: 0x005470E0
 bool GraphicsStructures::Object::SetAnimationNodeWeightEased(const ECBase::ECString *treeName,
                                                              const ECBase::ECString *nodeName, float weight,
@@ -2471,8 +2351,6 @@ bool GraphicsStructures::Object::SetAnimationNodeWeightEased(const ECBase::ECStr
     return false;
 }
 
-// From
-// src/Rendering/0x00547130_GraphicsStructures_Object_SetAnimationNodeWeightCurve.cpp
 // FUNCTION: 0x00547130
 bool GraphicsStructures::Object::SetAnimationNodeWeightCurve(const ECBase::ECString *treeName,
                                                              const ECBase::ECString *nodeName, float *a, bool b)
@@ -2485,8 +2363,6 @@ bool GraphicsStructures::Object::SetAnimationNodeWeightCurve(const ECBase::ECStr
     return false;
 }
 
-// From
-// src/Rendering/0x00547170_GraphicsStructures_Object_SetAnimationNodeNotifyTime.cpp
 // FUNCTION: 0x00547170
 bool GraphicsStructures::Object::SetAnimationNodeNotifyTime(const ECBase::ECString *treeName,
                                                             const ECBase::ECString *nodeName, float time)
@@ -2500,8 +2376,6 @@ bool GraphicsStructures::Object::SetAnimationNodeNotifyTime(const ECBase::ECStri
     return result;
 }
 
-// From
-// src/Rendering/0x005471C0_GraphicsStructures_Object_GetAnimationNodeWeight.cpp
 // FUNCTION: 0x005471C0
 float GraphicsStructures::Object::GetAnimationNodeWeight(const ECBase::ECString *treeName,
                                                          const ECBase::ECString &nodeName)
@@ -2514,7 +2388,6 @@ float GraphicsStructures::Object::GetAnimationNodeWeight(const ECBase::ECString 
     return 0.0f;
 }
 
-// From src/Rendering/0x00547210_GraphicsStructures_Object_GetClipLength.cpp
 // FUNCTION: 0x00547210
 float GraphicsStructures::Object::GetClipLength(const ECBase::ECString *name, const ECBase::ECString *param)
 {
@@ -2541,8 +2414,6 @@ float GraphicsStructures::Object::GetClipLength(const ECBase::ECString *name, co
     return result;
 }
 
-// From
-// src/Rendering/0x005472E0_GraphicsStructures_Object_IsAnimationNodeAdditive.cpp
 // FUNCTION: 0x005472E0
 bool GraphicsStructures::Object::IsAnimationNodeAdditive(const ECBase::ECString *clipName,
                                                          const ECBase::ECString *treeName)
@@ -2571,8 +2442,6 @@ bool GraphicsStructures::Object::IsAnimationNodeAdditive(const ECBase::ECString 
     return result;
 }
 
-// From
-// src/Rendering/0x005473C0_GraphicsStructures_Object_IsAnimationNodeOverride.cpp
 // FUNCTION: 0x005473C0
 bool GraphicsStructures::Object::IsAnimationNodeOverride(const ECBase::ECString *clipName,
                                                          const ECBase::ECString *treeName)
@@ -2601,8 +2470,6 @@ bool GraphicsStructures::Object::IsAnimationNodeOverride(const ECBase::ECString 
     return result;
 }
 
-// From
-// src/Rendering/0x005474A0_GraphicsStructures_Object_IsAnimationNodeLooping.cpp
 // FUNCTION: 0x005474A0
 unsigned char GraphicsStructures::Object::IsAnimationNodeLooping(const ECBase::ECString *clipName,
                                                                  const ECBase::ECString *treeName)
@@ -2631,7 +2498,6 @@ unsigned char GraphicsStructures::Object::IsAnimationNodeLooping(const ECBase::E
     return looping;
 }
 
-// From src/Rendering/0x00547580_GraphicsStructures_Object_UpdateControllers.cpp
 // FUNCTION: 0x00547580
 void GraphicsStructures::Object::UpdateControllers(double dt)
 {
@@ -2645,7 +2511,6 @@ void GraphicsStructures::Object::UpdateControllers(double dt)
     }
 }
 
-// From src/Rendering/0x00547640_GraphicsStructures_Object_UpdateTreeWeights.cpp
 // FUNCTION: 0x00547640
 void GraphicsStructures::Object::UpdateTreeWeights()
 {
@@ -2657,8 +2522,6 @@ void GraphicsStructures::Object::UpdateTreeWeights()
     }
 }
 
-// From
-// src/Rendering/0x005476A0_GraphicsStructures_Object_UpdateBoundsBoxAndExports.cpp
 // FUNCTION: 0x005476A0
 void GraphicsStructures::Object::UpdateBoundsBoxAndExports(double unused)
 {
@@ -2717,14 +2580,12 @@ void GraphicsStructures::Object::ReleaseNodePhysicsActor(Physics::PhysicsActor *
     }
 }
 
-// From src/Rendering/0x00547910_GraphicsStructures_Object_HasAnimationTrees.cpp
 // FUNCTION: 0x00547910
 bool GraphicsStructures::Object::HasAnimationTrees()
 {
     return animationTrees.size() > 0;
 }
 
-// From src/Rendering/0x00547940_GraphicsStructures_Object_SetPlaceTeleport.cpp
 // FUNCTION: 0x00547940
 void GraphicsStructures::Object::SetPlaceTeleport(const Math::Vector4f *src)
 {
@@ -2748,8 +2609,6 @@ void GraphicsStructures::Object::SetPlaceTeleport(const Math::Vector4f *src)
     lastPlace = place;
 }
 
-// From
-// src/Rendering/0x00547AE0_GraphicsStructures_Object_GetTexturedMeshNames.cpp
 // FUNCTION: 0x00547AE0
 bool GraphicsStructures::Object::GetTexturedMeshNames(wchar_t *out, unsigned int capacity)
 {
@@ -2784,8 +2643,6 @@ bool GraphicsStructures::Object::GetTexturedMeshNames(wchar_t *out, unsigned int
     return true;
 }
 
-// From
-// src/Rendering/0x00547C10_GraphicsStructures_Object_FindExportValueByTarget.cpp
 // FUNCTION: 0x00547C10
 GraphicsStructures::ExportValue *GraphicsStructures::Object::FindExportValueByTarget(const void *target)
 {
@@ -2802,7 +2659,6 @@ GraphicsStructures::ExportValue *GraphicsStructures::Object::FindExportValueByTa
     return found;
 }
 
-// From src/Rendering/0x00547D20_GraphicsStructures_Object_FindCrustHookNode.cpp
 // FUNCTION: 0x00547D20
 Graphics::IAnimatableNode *GraphicsStructures::Object::FindCrustHookNode(int hookId)
 {
@@ -2817,8 +2673,6 @@ Graphics::IAnimatableNode *GraphicsStructures::Object::FindCrustHookNode(int hoo
     return 0;
 }
 
-// From
-// src/Rendering/0x00547D60_GraphicsStructures_Object_FindCrustHookNodeByName.cpp
 // FUNCTION: 0x00547D60
 GraphicsStructures::ObjectNodeCrust *GraphicsStructures::Object::FindCrustHookNodeByName(int hookId,
                                                                                          const ECBase::ECString &name)
@@ -2840,8 +2694,6 @@ GraphicsStructures::ObjectNodeCrust *GraphicsStructures::Object::FindCrustHookNo
     return 0;
 }
 
-// From
-// src/Rendering/0x00547E10_GraphicsStructures_Object_GetSnapToPointPosition.cpp
 // FUNCTION: 0x00547E10
 void GraphicsStructures::Object::GetSnapToPointPosition(float *out, unsigned int index)
 {
@@ -2859,8 +2711,6 @@ void GraphicsStructures::Object::GetSnapToPointPosition(float *out, unsigned int
     out[2] = 0.0f;
 }
 
-// From
-// src/Rendering/0x00547EF0_GraphicsStructures_Object_GetSnapToPointRotation.cpp
 // FUNCTION: 0x00547EF0
 void GraphicsStructures::Object::GetSnapToPointRotation(float *out, unsigned int index)
 {
@@ -2885,7 +2735,6 @@ void GraphicsStructures::Object::GetSnapToPointRotation(float *out, unsigned int
     out[3] = 1.0f;
 }
 
-// From src/Rendering/0x00547FA0_GraphicsStructures_Object_GetUsePointNode.cpp
 // FUNCTION: 0x00547FA0
 GraphicsStructures::ObjectNode *GraphicsStructures::Object::GetUsePointNode(unsigned int index)
 {
@@ -2896,8 +2745,6 @@ GraphicsStructures::ObjectNode *GraphicsStructures::Object::GetUsePointNode(unsi
     return 0;
 }
 
-// From
-// src/Rendering/0x00548000_GraphicsStructures_Object_GetMemoryFootprint.cpp
 // FUNCTION: 0x00548000
 void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
 {
@@ -2975,8 +2822,6 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
     }
 }
 
-// From
-// src/Rendering/0x005482C0_GraphicsStructures_Object_ClearEmittersOnNextUpdate.cpp
 // FUNCTION: 0x005482C0
 void GraphicsStructures::Object::ClearEmittersOnNextUpdate()
 {
@@ -2992,8 +2837,6 @@ void GraphicsStructures::Object::ClearEmittersOnNextUpdate()
     }
 }
 
-// From
-// src/Rendering/0x00548320_GraphicsStructures_Object_PresimulateEmitters.cpp
 // FUNCTION: 0x00548320
 void GraphicsStructures::Object::PresimulateEmitters()
 {
@@ -3017,8 +2860,6 @@ void GraphicsStructures::Object::PresimulateEmitters()
     }
 }
 
-// From
-// src/Rendering/0x005483B0_GraphicsStructures_Object_ReloadEmitterParameters.cpp
 // FUNCTION: 0x005483B0
 void GraphicsStructures::Object::ReloadEmitterParameters()
 {
@@ -3035,7 +2876,6 @@ void GraphicsStructures::Object::ReloadEmitterParameters()
 
 // FUNCTION: 0x00548540 ECBase::ECDynArray<GraphicsStructures::EmitterPhysicsBindRule >::End
 
-// From src/Rendering/0x005485E0_GraphicsStructures_Object_FindAnimationTree.cpp
 // FUNCTION: 0x005485E0
 Animation::ModelAnimationTree *GraphicsStructures::Object::FindAnimationTree(const ECBase::ECString &treeName)
 {
@@ -3059,8 +2899,6 @@ Animation::ModelAnimationTree *GraphicsStructures::Object::FindAnimationTree(con
     return 0;
 }
 
-// From
-// src/Rendering/0x00548650_GraphicsStructures_Object_FindAnimationTreeIndex.cpp
 // FUNCTION: 0x00548650
 int GraphicsStructures::Object::FindAnimationTreeIndex(const ECBase::ECString *treeName)
 {
@@ -3086,7 +2924,6 @@ int GraphicsStructures::Object::FindAnimationTreeIndex(const ECBase::ECString *t
     return -1;
 }
 
-// From src/Rendering/0x005486C0_GraphicsStructures_Object_PlayAnimationNode.cpp
 // FUNCTION: 0x005486C0
 bool GraphicsStructures::Object::PlayAnimationNode(ECBase::ECString *treeName, ECBase::ECString *nodeName, float speed,
                                                    float startTime)
@@ -3101,8 +2938,6 @@ bool GraphicsStructures::Object::PlayAnimationNode(ECBase::ECString *treeName, E
     return false;
 }
 
-// From
-// src/Rendering/0x00548730_GraphicsStructures_Object_PlayAnimationNodes.cpp
 // FUNCTION: 0x00548730
 bool GraphicsStructures::Object::PlayAnimationNodes(ECBase::ECString *treeName,
                                                     ECBase::ECDynArray<ECBase::ECString> *nodeNames, float speed,
@@ -3129,8 +2964,6 @@ bool GraphicsStructures::Object::PlayAnimationNodes(ECBase::ECString *treeName,
     return result;
 }
 
-// From
-// src/Rendering/0x00548860_GraphicsStructures_Object_ApplyLightmapRecords.cpp
 // FUNCTION: 0x00548860
 void GraphicsStructures::Object::ApplyLightmapRecords(ECBase::ECDynArray<MeshLightmapRecord> *records)
 {
@@ -3230,7 +3063,6 @@ static inline GraphicsStructures::ObjectAttachDependency *GetObjectAttachment(
     return 0;
 }
 
-// From src/Rendering/0x00548D50_GraphicsStructures_Object_SetRoom.cpp
 // FUNCTION: 0x00548D50
 void GraphicsStructures::Object::SetRoom(IRoomLayout *newRoom)
 {
@@ -3257,7 +3089,6 @@ void GraphicsStructures::Object::SetRoom(IRoomLayout *newRoom)
     }
 }
 
-// From src/Rendering/0x00548DD0_GraphicsStructures_Object_SetRoomId.cpp
 // FUNCTION: 0x00548DD0
 void GraphicsStructures::Object::SetRoomId(int roomId)
 {
@@ -3276,8 +3107,6 @@ void GraphicsStructures::Object::SetRoomId(int roomId)
     physicsObject->SetRoomId(roomId);
 }
 
-// From
-// src/Rendering/0x00548E50_GraphicsStructures_Object_InvalidateDependencies.cpp
 // FUNCTION: 0x00548E50
 void GraphicsStructures::Object::InvalidateDependencies()
 {
@@ -3309,7 +3138,6 @@ void GraphicsStructures::Object::InvalidateDependencies()
     }
 }
 
-// From src/Rendering/0x00548ED0_GraphicsStructures_Object_UpdateTransforms.cpp
 // FUNCTION: 0x00548ED0
 bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::IRenderableNode *> **out)
 {
@@ -3416,8 +3244,6 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
     return result;
 }
 
-// From
-// src/Rendering/0x00549140_GraphicsStructures_Object_ComputeBoundsFromMeshNodes.cpp
 // FUNCTION: 0x00549140
 void GraphicsStructures::Object::ComputeBoundsFromMeshNodes(float *minOut, float *maxOut)
 {
@@ -3476,7 +3302,6 @@ void GraphicsStructures::Object::ComputeBoundsFromMeshNodes(float *minOut, float
     }
 }
 
-// From src/Rendering/0x005494F0_GraphicsStructures_Object_vfunction1.cpp
 // FUNCTION: 0x005494F0
 // The array's element type is not known: a walk over 4-byte elements that does
 // nothing with them.
@@ -3490,8 +3315,6 @@ void GraphicsStructures::Object::vfunction1(void *array)
     }
 }
 
-// From
-// src/Rendering/0x00549580_GraphicsStructures_Object_ResetClipKeyCursors.cpp
 // FUNCTION: 0x00549580
 void GraphicsStructures::Object::ResetClipKeyCursors(Animation::ModelAnimationTree::Entry *clipEntry)
 {
@@ -3507,8 +3330,6 @@ void GraphicsStructures::Object::ResetClipKeyCursors(Animation::ModelAnimationTr
         cursor->key = 0;
 }
 
-// From
-// src/Rendering/0x00549600_GraphicsStructures_Object_UpdateAnimationNow.cpp
 // FUNCTION: 0x00549600
 void GraphicsStructures::Object::UpdateAnimationNow()
 {
@@ -3518,7 +3339,6 @@ void GraphicsStructures::Object::UpdateAnimationNow()
     InvalidateDependencies();
 }
 
-// From src/Rendering/0x00549640_GraphicsStructures_Object_SetFlagBits.cpp
 // FUNCTION: 0x00549640
 void GraphicsStructures::Object::SetFlagBits(unsigned int mask)
 {
@@ -3527,7 +3347,6 @@ void GraphicsStructures::Object::SetFlagBits(unsigned int mask)
     OnFlagsChanged(oldFlags);
 }
 
-// From src/Rendering/0x00549660_GraphicsStructures_Object_ClearFlagBits.cpp
 // FUNCTION: 0x00549660
 void GraphicsStructures::Object::ClearFlagBits(unsigned int mask)
 {
@@ -3540,7 +3359,6 @@ void GraphicsStructures::Object::ClearFlagBits(unsigned int mask)
     }
 }
 
-// From src/Rendering/0x00549690_GraphicsStructures_Object_ReleaseDependents.cpp
 // FUNCTION: 0x00549690
 void GraphicsStructures::Object::ReleaseDependents()
 {
@@ -3553,7 +3371,6 @@ void GraphicsStructures::Object::ReleaseDependents()
     }
 }
 
-// From src/Rendering/0x00549740_GraphicsStructures_Object_RebindDependents.cpp
 // FUNCTION: 0x00549740
 void GraphicsStructures::Object::RebindDependents()
 {
@@ -3566,8 +3383,6 @@ void GraphicsStructures::Object::RebindDependents()
     }
 }
 
-// From
-// src/Rendering/0x00549800_GraphicsStructures_Object_TriggerEmitterBurst.cpp
 // FUNCTION: 0x00549800
 void GraphicsStructures::Object::TriggerEmitterBurst(const wchar_t *name)
 {
@@ -3585,7 +3400,6 @@ void GraphicsStructures::Object::TriggerEmitterBurst(const wchar_t *name)
     }
 }
 
-// From src/Rendering/0x00549970_GraphicsStructures_Object_OnObjectAttached.cpp
 // FUNCTION: 0x00549970
 void GraphicsStructures::Object::OnObjectAttached(Graphics::IBaseObject *childInterface)
 {
@@ -3626,7 +3440,6 @@ static inline float Square(float value)
     return value * value;
 }
 
-// From src/Rendering/0x00549B80_GraphicsStructures_Object_GetBounds.cpp
 // FUNCTION: 0x00549B80
 void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool toWorld)
 {
@@ -3682,7 +3495,6 @@ void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool to
     }
 }
 
-// From src/Rendering/0x00549D80_GraphicsStructures_Object_GetAnimationNodeClipName.cpp
 // FUNCTION: 0x00549D80
 const wchar_t *GraphicsStructures::Object::GetAnimationNodeClipName(const ECBase::ECString *treeName,
                                                                     const ECBase::ECString *nodeName)
@@ -3747,7 +3559,6 @@ void GraphicsStructures::Object::UpdateAnimationControllers(double)
     }
 }
 
-// From src/Rendering/0x0054A1A0_GraphicsStructures_Object_DetachFromNode.cpp
 // FUNCTION: 0x0054A1A0
 bool GraphicsStructures::Object::DetachFromNode(ObjectNode *node)
 {
@@ -3776,7 +3587,6 @@ bool GraphicsStructures::Object::DetachFromNode(ObjectNode *node)
     return found;
 }
 
-// From src/Rendering/0x0054A280_GraphicsStructures_Object_RemoveDependency.cpp
 // FUNCTION: 0x0054A280
 void GraphicsStructures::Object::RemoveDependency(Dependency *dependency)
 {
@@ -3784,7 +3594,6 @@ void GraphicsStructures::Object::RemoveDependency(Dependency *dependency)
     dependencies.RemoveValue(dependency);
 }
 
-// From src/Rendering/0x0054A2B0_GraphicsStructures_Object_RemoveDependent.cpp
 // FUNCTION: 0x0054A2B0
 void GraphicsStructures::Object::RemoveDependent(Dependency *dependency)
 {
@@ -3836,7 +3645,6 @@ bool GraphicsStructures::Object::CollectNodes(IObjectNodeFunctor *filter, ECBase
     return before != outNodes->InlineSize();
 }
 
-// From src/Rendering/0x0054B600_GraphicsStructures_Object_AppendEntryNames.cpp
 // FUNCTION: 0x0054B600
 void GraphicsStructures::Object::AppendEntryNames(std::vector<ECBase::ECString> *outNames)
 {
@@ -3846,7 +3654,6 @@ void GraphicsStructures::Object::AppendEntryNames(std::vector<ECBase::ECString> 
     }
 }
 
-// From src/Rendering/0x0054B6C0_GraphicsStructures_Object_GetNodesOfKind.cpp
 // FUNCTION: 0x0054B6C0
 unsigned int GraphicsStructures::Object::GetNodesOfKind(int kind,
                                                         ECBase::ECDynArray<Graphics::IRenderableNode *> *outNodes)
@@ -3865,8 +3672,6 @@ unsigned int GraphicsStructures::Object::GetNodesOfKind(int kind,
     return count;
 }
 
-// From
-// src/Rendering/0x0054B760_GraphicsStructures_Object_BindCrustEmittersToPhysics.cpp
 // FUNCTION: 0x0054B760
 bool GraphicsStructures::Object::BindCrustEmittersToPhysics(Object *effectObject)
 {
@@ -4031,8 +3836,6 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
     return result;
 }
 
-// From
-// src/Rendering/0x0054C170_GraphicsStructures_Object_CollectUserParamNames.cpp
 // FUNCTION: 0x0054C170
 void GraphicsStructures::Object::CollectUserParamNames(ECBase::ECDynArray<ECBase::ECString> *outNames)
 {
@@ -4075,8 +3878,6 @@ void GraphicsStructures::Object::CollectUserParamNames(ECBase::ECDynArray<ECBase
 
 // FUNCTION: 0x0054CB50 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::Clear
 
-// From
-// src/Rendering/0x0054CC40_GraphicsStructures_Object_ClearAnimationArrays.cpp
 // FUNCTION: 0x0054CC40
 void GraphicsStructures::Object::ClearAnimationArrays()
 {
@@ -4088,8 +3889,6 @@ void GraphicsStructures::Object::ClearAnimationArrays()
     boundingShapeObjects.DeleteAll(false);
 }
 
-// From
-// src/Rendering/0x0054CCA0_GraphicsStructures_Object_FindMaterialInstancesByName.cpp
 // FUNCTION: 0x0054CCA0
 ECBase::ECDynArray<Graphics::MaterialObjectInstance *> GraphicsStructures::Object::FindMaterialInstancesByName(
     ECBase::ECString *name)
@@ -4112,7 +3911,6 @@ ECBase::ECDynArray<Graphics::MaterialObjectInstance *> GraphicsStructures::Objec
     return result;
 }
 
-// From src/Rendering/0x0054CD90_GraphicsStructures_Object_HasPhysicsNodes.cpp
 // FUNCTION: 0x0054CD90
 bool GraphicsStructures::Object::HasPhysicsNodes()
 {
@@ -4196,7 +3994,6 @@ ECBase::ECDynArray<Graphics::IBaseObject *> *GraphicsStructures::Object::GetBoun
     return &boundingShapeObjects;
 }
 
-// From src/Rendering/0x0054D230_GraphicsStructures_Object_AddAnimationTree.cpp
 // FUNCTION: 0x0054D230
 bool GraphicsStructures::Object::AddAnimationTree(
     Multithreading::SynchSafePointer<Animation::AnimationTree> animationTree)
@@ -4218,8 +4015,6 @@ bool GraphicsStructures::Object::AddAnimationTree(
     return true;
 }
 
-// From
-// src/Rendering/0x0054D320_GraphicsStructures_Object_RemoveAnimationTree.cpp
 // FUNCTION: 0x0054D320
 bool GraphicsStructures::Object::RemoveAnimationTree(const ECBase::ECString *treeName)
 {
@@ -4237,7 +4032,6 @@ bool GraphicsStructures::Object::RemoveAnimationTree(const ECBase::ECString *tre
     return true;
 }
 
-// From src/Rendering/0x0054D380_GraphicsStructures_Object_AcquireTrackRow.cpp
 // FUNCTION: 0x0054D380
 void GraphicsStructures::Object::AcquireTrackRow(Animation::ModelAnimationTree *tree,
                                                  Animation::ModelAnimationTree::Entry *entry)
@@ -4261,8 +4055,6 @@ void GraphicsStructures::Object::AcquireTrackRow(Animation::ModelAnimationTree *
     }
 }
 
-// From
-// src/Rendering/0x0054D4A0_GraphicsStructures_Object_RemoveAllAnimationTrees.cpp
 // FUNCTION: 0x0054D4A0
 void GraphicsStructures::Object::RemoveAllAnimationTrees()
 {
@@ -4309,8 +4101,6 @@ void GraphicsStructures::Object::BuildClipLists(double)
     }
 }
 
-// From
-// src/Rendering/0x0054D730_GraphicsStructures_Object_CreateNodePhysicsActors.cpp
 // FUNCTION: 0x0054D730
 void GraphicsStructures::Object::CreateNodePhysicsActors()
 {
@@ -4325,7 +4115,6 @@ void GraphicsStructures::Object::CreateNodePhysicsActors()
     }
 }
 
-// From src/Rendering/0x0054D790_GraphicsStructures_Object_AddRenderableNode.cpp
 // FUNCTION: 0x0054D790
 void GraphicsStructures::Object::AddRenderableNode(Graphics::IRenderableNode *node)
 {
@@ -4333,7 +4122,6 @@ void GraphicsStructures::Object::AddRenderableNode(Graphics::IRenderableNode *no
         renderableNodes.push_back(node);
 }
 
-// From src/Rendering/0x0054D7C0_GraphicsStructures_Object_AddLightNode.cpp
 // FUNCTION: 0x0054D7C0
 void GraphicsStructures::Object::AddLightNode(ILight *light)
 {
@@ -4341,7 +4129,6 @@ void GraphicsStructures::Object::AddLightNode(ILight *light)
         lightNodes.push_back(light);
 }
 
-// From src/Rendering/0x0054D7F0_GraphicsStructures_Object_AddEmitterNode.cpp
 // FUNCTION: 0x0054D7F0
 void GraphicsStructures::Object::AddEmitterNode(ObjectNodeEmitter *node)
 {
@@ -4352,7 +4139,6 @@ void GraphicsStructures::Object::AddEmitterNode(ObjectNodeEmitter *node)
         emitters.push_back(node);
 }
 
-// From src/Rendering/0x0054D860_GraphicsStructures_Object_AttachToObjectNode.cpp
 // FUNCTION: 0x0054D860
 bool GraphicsStructures::Object::AttachToObjectNode(Object *targetObject, ObjectNode *targetNode,
                                                     const ECBase::ECString *nodeName,
@@ -4429,8 +4215,6 @@ bool GraphicsStructures::Object::AttachToObjectNode(Object *targetObject, Object
     return true;
 }
 
-// From
-// src/Rendering/0x0054DAC0_GraphicsStructures_Object_ReleaseDependencies.cpp
 // FUNCTION: 0x0054DAC0
 void GraphicsStructures::Object::ReleaseDependencies()
 {
@@ -4452,8 +4236,6 @@ void GraphicsStructures::Object::ReleaseDependencies()
     dependencies.DeleteAll(false);
 }
 
-// From
-// src/Rendering/0x0054DB60_GraphicsStructures_Object_GetPhysicsDescriptionNames.cpp
 // FUNCTION: 0x0054DB60
 unsigned int GraphicsStructures::Object::GetPhysicsDescriptionNames(ECBase::ECDynArray<ECBase::ECString> *outNames)
 {
@@ -4476,14 +4258,12 @@ unsigned int GraphicsStructures::Object::GetPhysicsDescriptionNames(ECBase::ECDy
     return out->size();
 }
 
-// From src/Rendering/0x0054DCA0_GraphicsStructures_Object_AddDependent.cpp
 // FUNCTION: 0x0054DCA0
 void GraphicsStructures::Object::AddDependent(Dependency *dependency)
 {
     dependents.push_back(dependency);
 }
 
-// From src/Rendering/0x0054DCC0_GraphicsStructures_Object_ReleaseDependents.cpp
 // FUNCTION: 0x0054DCC0
 void GraphicsStructures::Object::ClearDependents()
 {
@@ -4498,8 +4278,6 @@ void GraphicsStructures::Object::ClearDependents()
     dependents.DeleteAll(false);
 }
 
-// From
-// src/Rendering/0x0054E0C0_GraphicsStructures_Object_UnbindEmittersFromPhysics.cpp
 // FUNCTION: 0x0054E0C0
 void GraphicsStructures::Object::UnbindEmittersFromPhysics(Graphics::IBaseObject *effectInterface)
 {
@@ -4536,7 +4314,6 @@ static inline unsigned int OutOfLineVectorSize(const std::vector<Animation::Mode
 }
 
 #pragma inline_depth()
-// From src/Rendering/0x0054E180_GraphicsStructures_Object_TakeOverFrom.cpp
 // FUNCTION: 0x0054E180
 void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, bool copyMaterials)
 {
@@ -4665,8 +4442,6 @@ Animation::ModelAnimationTree::Entry::Entry(bool flag, float time)
     notifyTime = -1.0f;
 }
 
-// From
-// src/Rendering/0x0054E880_GraphicsStructures_Object_AttachToPhysicsScene.cpp
 // FUNCTION: 0x0054E880
 bool GraphicsStructures::Object::AttachToPhysicsScene(Physics::IPhysicsScene *physicsScene)
 {
@@ -4741,7 +4516,6 @@ void GraphicsStructures::Object::AddCrustNode(ObjectNodeCrust *crustNode)
 
 // FUNCTION: 0x0054EB00 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer<GraphicsStructures::Morph>
 
-// From src/Rendering/0x0054EB20_GraphicsStructures_Object_SetMorph.cpp
 // FUNCTION: 0x0054EB20
 bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer<Morph> *morphPointer, bool highLod)
 {
@@ -4772,7 +4546,6 @@ bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer
     return result;
 }
 
-// From src/Rendering/0x0054ECA0_GraphicsStructures_Object_ClearMorph.cpp
 // FUNCTION: 0x0054ECA0
 bool GraphicsStructures::Object::ClearMorph()
 {
@@ -4797,7 +4570,6 @@ bool GraphicsStructures::Object::ClearMorph()
     return ok;
 }
 
-// From src/Rendering/0x0054EE40_GraphicsStructures_Object_AddMorphTargets.cpp
 // FUNCTION: 0x0054EE40
 bool Object::AddMorphTargets(const ECBase::ECString *name, GUI::HeadPreset *preset)
 {
@@ -4951,58 +4723,48 @@ GraphicsStructures::Object::~Object()
     g->UnregisterObject(this);
 }
 
-// From
-// src/Rendering/0x0054F5F0_GraphicsStructures_Object_SetSimulatableUserData.cpp
 // FUNCTION: 0x0054F5F0
 inline void GraphicsStructures::Object::SetSimulatableUserData(void *value)
 {
     simulatableUserData = value;
 }
 
-// From
-// src/Rendering/0x0054F600_GraphicsStructures_Object_GetSimulatableUserData.cpp
 // FUNCTION: 0x0054F600
 inline void *GraphicsStructures::Object::GetSimulatableUserData()
 {
     return simulatableUserData;
 }
 
-// From src/Rendering/0x0054F610_GraphicsStructures_Object_GetScene.cpp
 // FUNCTION: 0x0054F610
 inline Graphics::ISceneInstance *GraphicsStructures::Object::GetScene()
 {
     return scene;
 }
 
-// From src/Rendering/0x0054F620_GraphicsStructures_Object_SetScene.cpp
 // FUNCTION: 0x0054F620
 inline void GraphicsStructures::Object::SetScene(Graphics::ISceneInstance *scene)
 {
     this->scene = scene;
 }
 
-// From src/Rendering/0x0054F630_GraphicsStructures_Object_IsInScene.cpp
 // FUNCTION: 0x0054F630
 inline bool GraphicsStructures::Object::IsInScene(Graphics::ISceneInstance *scene)
 {
     return scene == this->scene;
 }
 
-// From src/Rendering/0x0054F650_GraphicsStructures_Object_GetAnimatable.cpp
 // FUNCTION: 0x0054F650
 inline Graphics::IAnimatable *GraphicsStructures::Object::GetAnimatable()
 {
     return this;
 }
 
-// From src/Rendering/0x0054F660_GraphicsStructures_Object_GetAnimationTask.cpp
 // FUNCTION: 0x0054F660
 inline Animation::AnimationTask *GraphicsStructures::Object::GetAnimationTask()
 {
     return animationTask;
 }
 
-// From src/Rendering/0x0054F670_GraphicsStructures_Object_SetRoomIds.cpp
 // FUNCTION: 0x0054F670
 inline void GraphicsStructures::Object::SetRoomIds(int roomId1, int roomId2)
 {
@@ -5010,7 +4772,6 @@ inline void GraphicsStructures::Object::SetRoomIds(int roomId1, int roomId2)
     this->roomId2 = roomId2;
 }
 
-// From src/Rendering/0x0054F690_GraphicsStructures_Object_GetRoomIds.cpp
 // FUNCTION: 0x0054F690
 inline void GraphicsStructures::Object::GetRoomIds(int *roomId1, int *roomId2)
 {
@@ -5018,50 +4779,42 @@ inline void GraphicsStructures::Object::GetRoomIds(int *roomId1, int *roomId2)
     *roomId2 = this->roomId2;
 }
 
-// From src/Rendering/0x0054F6B0_GraphicsStructures_Object_IsVisible.cpp
 // FUNCTION: 0x0054F6B0
 inline bool GraphicsStructures::Object::IsVisible()
 {
     return (GetFlags() & 0x20) == 0x20;
 }
 
-// From
-// src/Rendering/0x0054F6D0_GraphicsStructures_Object_SetApplyAnimationTrees.cpp
 // FUNCTION: 0x0054F6D0
 inline void GraphicsStructures::Object::SetApplyAnimationTrees(bool value)
 {
     applyAnimationTrees = value;
 }
 
-// From src/Rendering/0x0054F6E0_GraphicsStructures_Object_SetByte_0xEF.cpp
 // FUNCTION: 0x0054F6E0
 inline void GraphicsStructures::Object::SetByte_0xEF(const unsigned char *value)
 {
     flagEF = *value;
 }
 
-// From src/Rendering/0x0054F6F0_GraphicsStructures_Object_GetPlace.cpp
 // FUNCTION: 0x0054F6F0
 inline Math::Vector4f GraphicsStructures::Object::GetPlace()
 {
     return place;
 }
 
-// From src/Rendering/0x0054F720_GraphicsStructures_Object_GetOrientation.cpp
 // FUNCTION: 0x0054F720
 inline Quaternion GraphicsStructures::Object::GetOrientation()
 {
     return orientation;
 }
 
-// From src/Rendering/0x0054F760_GraphicsStructures_Object_GetByte_0xEF.cpp
 // FUNCTION: 0x0054F760
 inline unsigned char GraphicsStructures::Object::GetByte_0xEF()
 {
     return flagEF;
 }
 
-// From src/Rendering/0x0054F770_GraphicsStructures_Object_AsSimulatable.cpp
 // FUNCTION: 0x0054F770
 inline Physics::ISimulatable *GraphicsStructures::Object::AsSimulatable()
 {
@@ -5073,7 +4826,6 @@ inline const Physics::ISimulatable *GraphicsStructures::Object::AsSimulatable() 
     return this;
 }
 
-// From src/Rendering/0x0054F780_GraphicsStructures_Object_AsRenderable.cpp
 // FUNCTION: 0x0054F780
 inline Graphics::IRenderable *GraphicsStructures::Object::AsRenderable()
 {
@@ -5085,7 +4837,6 @@ inline const Graphics::IRenderable *GraphicsStructures::Object::AsRenderable() c
     return this;
 }
 
-// From src/Rendering/0x0054F790_GraphicsStructures_Object_AsAnimatable.cpp
 // FUNCTION: 0x0054F790
 inline Graphics::IAnimatable *GraphicsStructures::Object::AsAnimatable()
 {
@@ -5102,7 +4853,6 @@ inline bool GraphicsStructures::Object::slot32()
     return isCrustEffect;
 }
 
-// From src/Rendering/0x0054F7A0_GraphicsStructures_Object_AsFaceAnimatable.cpp
 // FUNCTION: 0x0054F7A0
 inline FacialAnimation::IFaceAnimatable *GraphicsStructures::Object::AsFaceAnimatable()
 {
@@ -5115,8 +4865,6 @@ inline float GraphicsStructures::Object::GetScale()
     return scale;
 }
 
-// From
-// src/Rendering/0x0054F7C0_GraphicsStructures_Object_SetAnimationScaleVector.cpp
 // FUNCTION: 0x0054F7C0
 inline void GraphicsStructures::Object::SetAnimationScaleVector(const Math::Vector4f *scale)
 {
@@ -5124,23 +4872,18 @@ inline void GraphicsStructures::Object::SetAnimationScaleVector(const Math::Vect
     animationScale.v = v;
 }
 
-// From
-// src/Rendering/0x0054F7E0_GraphicsStructures_Object_GetAnimationScaleVector.cpp
 // FUNCTION: 0x0054F7E0
 inline int *GraphicsStructures::Object::GetAnimationScaleVector()
 {
     return animationScale.v.m128_i32;
 }
 
-// From
-// src/Rendering/0x0054F7F0_GraphicsStructures_Object_GetMorphSafePointer.cpp
 // FUNCTION: 0x0054F7F0
 inline Multithreading::SynchSafePointer<GraphicsStructures::Morph> *GraphicsStructures::Object::GetMorphSafePointer()
 {
     return &morphRef;
 }
 
-// From src/Rendering/0x0054F800_GraphicsStructures_Object_GetCrustMap.cpp
 // FUNCTION: 0x0054F800
 inline GraphicsStructures::CrustHookMap *GraphicsStructures::Object::GetCrustMap()
 {
@@ -5153,37 +4896,30 @@ inline unsigned char GraphicsStructures::Object::slot33()
     return hasInstantiatedCrustHooks;
 }
 
-// From src/Rendering/0x0054F830_GraphicsStructures_Object_SetAnimationSpeed.cpp
 // FUNCTION: 0x0054F830
 inline void GraphicsStructures::Object::SetAnimationSpeed(double speed)
 {
     animationSpeed = speed;
 }
 
-// From
-// src/Rendering/0x0054F840_GraphicsStructures_Object_GetFacialAnimationPlayer.cpp
 // FUNCTION: 0x0054F840
 inline FacialAnimation::FacialAnimationPlayer *GraphicsStructures::Object::GetFacialAnimationPlayer()
 {
     return facialAnimationPlayer;
 }
 
-// From src/Rendering/0x0054F850_GraphicsStructures_Object_GetFlags.cpp
 // FUNCTION: 0x0054F850
 inline unsigned int GraphicsStructures::Object::GetFlags()
 {
     return flags;
 }
 
-// From
-// src/Rendering/0x0054F860_GraphicsStructures_Object_GetBoundsBoxInterface.cpp
 // FUNCTION: 0x0054F860
 inline Graphics::IBaseObject *GraphicsStructures::Object::GetBoundsBoxInterface()
 {
     return boundsBox;
 }
 
-// From src/Rendering/0x0054F880_GraphicsStructures_Object_HasRemoteMaterial.cpp
 // FUNCTION: 0x0054F880
 inline bool GraphicsStructures::Object::HasRemoteMaterial()
 {
@@ -5197,8 +4933,6 @@ inline ECBase::ECDynArray<Graphics::IRenderableNode *> *GraphicsStructures::Obje
     return &renderableNodes;
 }
 
-// From
-// src/Rendering/0x0054F8A0_GraphicsStructures_Object_SetTransformsDirty.cpp
 // FUNCTION: 0x0054F8A0
 inline void GraphicsStructures::Object::SetTransformsDirty(bool dirty)
 {
@@ -5214,8 +4948,6 @@ inline void GraphicsStructures::Object::SetTransformsDirty(bool dirty)
 
 // FUNCTION: 0x0054F930 [thunk]:GraphicsStructures::Object::GetWorldBoundingBoxCorners`adjustor{4}'
 
-// From
-// src/Rendering/0x0054F940_GraphicsStructures_Object_GetRenderableNodeCount.cpp
 // FUNCTION: 0x0054F940
 inline unsigned int GraphicsStructures::Object::GetRenderableNodeCount()
 {
@@ -5224,7 +4956,6 @@ inline unsigned int GraphicsStructures::Object::GetRenderableNodeCount()
 
 // FUNCTION: 0x0054F960 [thunk]:GraphicsStructures::Object::GetWorldBoundingSphere`adjustor{4}'
 
-// From src/Rendering/0x0054F990_GraphicsStructures_Object_Object.cpp
 // FUNCTION: 0x0054F990
 GraphicsStructures::Object::Object(const ECBase::ECString &name, unsigned int a, unsigned int b,
                                    unsigned int groupsMask, bool flag)
@@ -5258,7 +4989,6 @@ GraphicsStructures::Object::Object(const ECBase::ECString &name, unsigned int a,
     }
 }
 
-// From src/Rendering/0x0054FE20_GraphicsStructures_Object_CreateCopy.cpp
 // FUNCTION: 0x0054FE20
 Graphics::IBaseObject *GraphicsStructures::Object::CreateCopy(ECBase::ECString *name)
 {

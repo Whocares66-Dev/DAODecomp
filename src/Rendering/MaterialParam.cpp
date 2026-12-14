@@ -69,7 +69,6 @@ bool MaterialTextureParam::Apply(VertexShader *vs, PixelShader *ps, MaterialPara
     return false;
 }
 
-// From src/Rendering/0x0050F810_Graphics_MaterialParam_SetName.cpp
 // FUNCTION: 0x0050F810
 void Graphics::MaterialParam::SetName(const ECBase::ECString *name)
 {
@@ -77,7 +76,6 @@ void Graphics::MaterialParam::SetName(const ECBase::ECString *name)
     nameId = names->GetOrAddId(*name);
 }
 
-// From src/Rendering/0x0050F830_Graphics_MaterialParam_GetName.cpp
 // FUNCTION: 0x0050F830
 ECBase::ECString *Graphics::MaterialParam::GetName()
 {
@@ -85,7 +83,6 @@ ECBase::ECString *Graphics::MaterialParam::GetName()
     return names->GetName(nameId);
 }
 
-// From src/Rendering/0x0050F850_Graphics_MaterialParam_GetMemoryFootprint.cpp
 // FUNCTION: 0x0050F850
 void Graphics::MaterialParam::GetMemoryFootprint(int *own, int *children)
 {
@@ -106,8 +103,6 @@ void MaterialTextureParam::GetMemoryFootprint(int *own, int *children)
     *children += baseChildren;
 }
 
-// From
-// src/Rendering/0x0050F8B0_Graphics_MaterialTextureParamRef_GetMemoryFootprint.cpp
 // FUNCTION: 0x0050F8B0
 void Graphics::MaterialTextureParamRef::GetMemoryFootprint(int *own, int *children)
 {
@@ -129,7 +124,6 @@ void MaterialTextureParam::SetValue(const void *data, unsigned int bytes, Materi
 
 } // namespace Graphics
 
-// From src/Rendering/0x0050F910_Graphics_MaterialParamRef_Apply.cpp
 // FUNCTION: 0x0050F910
 bool Graphics::MaterialParamRef::Apply(VertexShader *vs, PixelShader *ps, MaterialParameterBlock *block,
                                        GraphicsDriver *driver)
@@ -175,7 +169,6 @@ bool Graphics::MaterialParamRef::Apply(VertexShader *vs, PixelShader *ps, Materi
 
 namespace Graphics
 {
-// From src/Rendering/0x0050FA20_Graphics_MaterialParam_MaterialParam.cpp
 // FUNCTION: 0x0050FA20
 Graphics::MaterialParam::MaterialParam(int kind)
 {
@@ -284,8 +277,6 @@ template <class T> TemplateShaderParam<T>::~TemplateShaderParam()
 
 } // namespace Graphics
 
-// From
-// src/Rendering/0x0050FBC0_Graphics_MaterialParameterBlock_WriteFloatParameter.cpp
 // FUNCTION: 0x0050FBC0
 void Graphics::MaterialParameterBlock::WriteFloatParameter(MaterialParam *param, const void *src)
 {
@@ -334,8 +325,6 @@ TemplateShaderParam<Math::Vector4f>::TemplateShaderParam(const ECBase::ECString 
 
 } // namespace Graphics
 
-// From
-// src/Rendering/0x0050FEB0_Graphics_MaterialParameterBlock_WriteVector4Parameter.cpp
 // FUNCTION: 0x0050FEB0
 void Graphics::MaterialParameterBlock::WriteVector4Parameter(MaterialParam *param, const void *data)
 {
@@ -377,7 +366,6 @@ template <> int TemplateShaderParam<Math::Matrix4x4f>::GetType()
 
 } // namespace Graphics
 
-// From src/Rendering/0x0050FF90_Graphics_MaterialParamRef_MaterialParamRef.cpp
 // FUNCTION: 0x0050FF90
 Graphics::MaterialParamRef::MaterialParamRef(const ECBase::ECString *name) : Graphics::MaterialParam(0)
 {
@@ -386,7 +374,6 @@ Graphics::MaterialParamRef::MaterialParamRef(const ECBase::ECString *name) : Gra
     SetName(name);
 }
 
-// From src/Rendering/0x00510000_Graphics_MaterialParamRef_SetValue.cpp
 // FUNCTION: 0x00510000
 void Graphics::MaterialParamRef::SetValue(const void *data, unsigned size, MaterialParameterBlock *block)
 {
@@ -396,16 +383,12 @@ void Graphics::MaterialParamRef::SetValue(const void *data, unsigned size, Mater
 
 // FUNCTION: 0x00510020 Graphics::TemplateShaderParam<float>::Apply
 
-// From
-// src/Rendering/0x00510030_Graphics_MaterialParamVector4Array_MaterialParamVector4Array.cpp
 // FUNCTION: 0x00510030
 Graphics::MaterialParamVector4Array::MaterialParamVector4Array(const ECBase::ECString *name) : MaterialParam(0)
 {
     SetName(name);
 }
 
-// From
-// src/Rendering/0x00510090_Graphics_MaterialParamVector4ArrayRef_SetValue.cpp
 // FUNCTION: 0x00510090
 void Graphics::MaterialParamVector4ArrayRef::SetValue(const void *data, unsigned int size,
                                                       MaterialParameterBlock *block)
@@ -428,8 +411,6 @@ template MaterialParam *TemplateShaderParam<Math::Vector4f>::Create(const ECBase
 
 } // namespace Graphics
 
-// From
-// src/Rendering/0x00510190_Graphics_MaterialParamVector4ArrayRef_Create.cpp
 // FUNCTION: 0x00510190
 Graphics::MaterialParamVector4ArrayRef *Graphics::MaterialParamVector4ArrayRef::Create(const ECBase::ECString *name)
 {
@@ -441,7 +422,6 @@ int Graphics::MaterialParamVector4ArrayRef::GetType()
     return 3;
 }
 
-// From src/Rendering/0x00510200_Graphics_MaterialParamVector4Array_Create.cpp
 // FUNCTION: 0x00510200
 Graphics::MaterialParamVector4Array *Graphics::MaterialParamVector4Array::Create(const ECBase::ECString *name)
 {
@@ -483,7 +463,6 @@ bool Graphics::MaterialParamVector4ArrayRef::Apply(VertexShader *, PixelShader *
 
 } // namespace Graphics
 
-// From src/Rendering/0x00510350_Graphics_MaterialParamRef_Create.cpp
 // FUNCTION: 0x00510350
 Graphics::MaterialParamRef *Graphics::MaterialParamRef::Create(const ECBase::ECString *name)
 {
@@ -570,7 +549,6 @@ ECBase::PoolCharString Graphics::MaterialTextureParam::GetSamplerName() const
 
 namespace Graphics
 {
-// From src/Rendering/0x00510760_Graphics_MaterialTextureParamRef_Create.cpp
 // FUNCTION: 0x00510760
 Graphics::MaterialTextureParamRef *Graphics::MaterialTextureParamRef::Create(const ECBase::ECString *name,
                                                                              const ECBase::PoolCharString *samplerName,
@@ -579,7 +557,6 @@ Graphics::MaterialTextureParamRef *Graphics::MaterialTextureParamRef::Create(con
     return new MaterialTextureParamRef(stage, name, samplerName);
 }
 
-// From src/Rendering/0x005107F0_Graphics_MaterialParam_GetSamplerName.cpp
 // FUNCTION: 0x005107F0
 ECBase::PoolCharString Graphics::MaterialParam::GetSamplerName() const
 {

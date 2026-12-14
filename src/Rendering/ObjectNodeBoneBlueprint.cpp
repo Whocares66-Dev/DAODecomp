@@ -18,8 +18,6 @@ void GraphicsStructures::ObjectNodeBoneBlueprint::GetMemoryFootprint(int *a, int
     *b += baseSecond;
 }
 
-// From
-// src/Rendering/0x005B0920_GraphicsStructures_ObjectNodeBone_ObjectNodeBone.cpp
 // FUNCTION: 0x005B0920
 GraphicsStructures::ObjectNodeBone *GraphicsStructures::ObjectNodeBone::ConstructAt(void *where, Object *owner,
                                                                                     ObjectNodeBlueprint *blueprint)

@@ -13,8 +13,6 @@
 #include <xmmintrin.h>
 #include <math.h>
 
-// From
-// src/Rendering/0x0057B820_GraphicsStructures_ObjectNodeCrust_ObjectNodeCrust.cpp
 
 inline void *operator new(unsigned int, Math::Vector4f *storage)
 {
@@ -29,8 +27,6 @@ GraphicsStructures::ObjectNodeCrust::ObjectNodeCrust(Object *owner, ObjectNodeBl
     hookId = static_cast<ObjectNodeCrustBlueprint *>(blueprint)->GetHookID();
 }
 
-// From
-// src/Rendering/0x0057B8B0_GraphicsStructures_ObjectNodeCrust_ObjectNodeCrust.cpp
 // FUNCTION: 0x0057B8B0
 GraphicsStructures::ObjectNodeCrust::~ObjectNodeCrust()
 {
@@ -38,40 +34,30 @@ GraphicsStructures::ObjectNodeCrust::~ObjectNodeCrust()
         delete attachDependency;
 }
 
-// From
-// src/Rendering/0x0057B930_GraphicsStructures_ObjectNodeCrust_GetHookID.cpp
 // FUNCTION: 0x0057B930
 int GraphicsStructures::ObjectNodeCrust::GetHookID()
 {
     return hookId;
 }
 
-// From
-// src/Rendering/0x0057B940_GraphicsStructures_ObjectNodeCrust_SetAttachDependency.cpp
 // FUNCTION: 0x0057B940
 void GraphicsStructures::ObjectNodeCrust::SetAttachDependency(Dependency *dependency)
 {
     attachDependency = dependency;
 }
 
-// From
-// src/Rendering/0x0057B950_GraphicsStructures_ObjectNodeCrust_GetAttachDependency.cpp
 // FUNCTION: 0x0057B950
 GraphicsStructures::Dependency *GraphicsStructures::ObjectNodeCrust::GetAttachDependency()
 {
     return attachDependency;
 }
 
-// From
-// src/Rendering/0x0057B960_GraphicsStructures_ObjectNodeCrust_ClearAttachDependency.cpp
 // FUNCTION: 0x0057B960
 void GraphicsStructures::ObjectNodeCrust::ClearAttachDependency()
 {
     attachDependency = 0;
 }
 
-// From
-// src/Rendering/0x0057B970_GraphicsStructures_ObjectNodeCrust_DeleteAttachDependency.cpp
 // FUNCTION: 0x0057B970
 void GraphicsStructures::ObjectNodeCrust::DeleteAttachDependency()
 {
@@ -82,8 +68,6 @@ void GraphicsStructures::ObjectNodeCrust::DeleteAttachDependency()
     }
 }
 
-// From
-// src/Rendering/0x0057B9A0_GraphicsStructures_ObjectNodeCrust_GetMemoryFootprint.cpp
 // FUNCTION: 0x0057B9A0
 void GraphicsStructures::ObjectNodeCrust::GetMemoryFootprint(int *a, int *b)
 {
@@ -99,8 +83,6 @@ void GraphicsStructures::ObjectNodeCrust::GetMemoryFootprint(int *a, int *b)
     *pb += baseSecond;
 }
 
-// From
-// src/Rendering/0x0057BA30_GraphicsStructures_ObjectNodeCrust_UpdateWorldTransform.cpp
 // FUNCTION: 0x0057BA30
 void GraphicsStructures::ObjectNodeCrust::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b,
                                                                Math::Matrix4x4f *c)
@@ -129,7 +111,6 @@ void GraphicsStructures::ObjectNodeCrust::UpdateWorldTransform(Math::Matrix4x4f 
     }
 }
 
-// From src/Core/0x0057BB50_Quaternion_RotateTwoVectors.cpp
 // FUNCTION: 0x0057BB50
 void Quaternion::RotateTwoVectors(const Vector3 &in0, const Vector3 &in1, Vector3 &out0, Vector3 &out1)
 {

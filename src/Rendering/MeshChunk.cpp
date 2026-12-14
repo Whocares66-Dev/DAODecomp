@@ -5,16 +5,12 @@
 #include "GraphicsStructures/MeshChunk.h"
 #include "Math/AABBAssignment.h"
 
-// From
-// src/Rendering/0x0057E3E0_GraphicsStructures_MeshChunk_GetVertexDataSize.cpp
 // FUNCTION: 0x0057E3E0
 unsigned int GraphicsStructures::MeshChunk::GetVertexDataSize()
 {
     return vertexCount * vertexSize;
 }
 
-// From
-// src/Rendering/0x0057E3F0_GraphicsStructures_MeshChunk_GetIndexDataSize.cpp
 // FUNCTION: 0x0057E3F0
 unsigned int GraphicsStructures::MeshChunk::GetIndexDataSize()
 {
@@ -30,7 +26,6 @@ unsigned int GraphicsStructures::MeshChunk::GetIndexDataSize()
     return count * 2;
 }
 
-// From src/Rendering/0x0057E410_GraphicsStructures_MeshChunk_MeshChunk.cpp
 // FUNCTION: 0x0057E410
 GraphicsStructures::MeshChunk::MeshChunk()
     : vertexElements(0), vertexSize(0), storedVertexCount(0), indexCount(0), vertexData(0), indexData(0), baseVertex(0),
@@ -39,7 +34,6 @@ GraphicsStructures::MeshChunk::MeshChunk()
     hasBounds = false;
 }
 
-// From src/Rendering/0x0057E4E0_GraphicsStructures_MeshChunk_MeshChunk.cpp
 // FUNCTION: 0x0057E4E0
 GraphicsStructures::MeshChunk::~MeshChunk()
 {
@@ -48,7 +42,6 @@ GraphicsStructures::MeshChunk::~MeshChunk()
     delete[] indexData;
 }
 
-// From src/Rendering/0x0057E590_GraphicsStructures_MeshChunk_SetBounds.cpp
 // FUNCTION: 0x0057E590
 void GraphicsStructures::MeshChunk::SetBounds(const Math::Sphere *sphere, const Math::AABB *aabb)
 {
@@ -57,8 +50,6 @@ void GraphicsStructures::MeshChunk::SetBounds(const Math::Sphere *sphere, const 
     bounds = *aabb;
 }
 
-// From
-// src/Rendering/0x0057E600_GraphicsStructures_MeshChunk_GetMemoryFootprint.cpp
 // FUNCTION: 0x0057E600
 void GraphicsStructures::MeshChunk::GetMemoryFootprint(int *size, int *extra)
 {
@@ -69,7 +60,6 @@ void GraphicsStructures::MeshChunk::GetMemoryFootprint(int *size, int *extra)
     *size += CountVertexElements(vertexElements) * 0x18;
 }
 
-// From src/Rendering/0x0057E640_GraphicsStructures_MeshChunk_GetBounds.cpp
 // FUNCTION: 0x0057E640
 void GraphicsStructures::MeshChunk::GetBounds(Math::Sphere *outSphere, Math::AABB *outBox)
 {

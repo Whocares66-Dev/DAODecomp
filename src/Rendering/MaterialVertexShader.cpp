@@ -8,7 +8,6 @@
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
 
-// From src/Rendering/0x004FD030_Graphics_MaterialVertexShader_Create.cpp
 // FUNCTION: 0x004FD030
 bool Graphics::MaterialVertexShader::Create(Resources resource)
 {
@@ -23,7 +22,6 @@ bool Graphics::MaterialVertexShader::Create(Resources resource)
     return true;
 }
 
-// From src/Rendering/0x004FD0D0_Graphics_MaterialVertexShader_Bind.cpp
 // FUNCTION: 0x004FD0D0
 bool Graphics::MaterialVertexShader::Bind()
 {
@@ -31,8 +29,6 @@ bool Graphics::MaterialVertexShader::Bind()
     return true;
 }
 
-// From
-// src/Rendering/0x004FD0F0_Graphics_MaterialVertexShader_ApplyParameters.cpp
 // FUNCTION: 0x004FD0F0
 void Graphics::MaterialVertexShader::ApplyParameters(MemoryFootprintTally *tally)
 {
@@ -56,8 +52,6 @@ void Graphics::MaterialVertexShader::GetMemoryFootprint(int *total, int *video)
 
 // FUNCTION: 0x004FD160 Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader>::~SynchSafePointerList
 
-// From
-// src/Rendering/0x004FD220_Graphics_MaterialVertexShader_MaterialVertexShader.cpp
 // FUNCTION: 0x004FD220
 Graphics::MaterialVertexShader::~MaterialVertexShader()
 {
@@ -84,8 +78,6 @@ bool Graphics::MaterialVertexShader::IsValid()
 
 // FUNCTION: 0x004FD2C0 Multithreading::SynchSafePointerList<Graphics::MaterialVertexShader>::SynchSafePointerList
 
-// From
-// src/Rendering/0x004FD340_Graphics_MaterialVertexShader_MaterialVertexShader.cpp
 // FUNCTION: 0x004FD340
 Graphics::MaterialVertexShader::MaterialVertexShader(const ECBase::ECString *n) : MaterialShader(n, 1)
 {

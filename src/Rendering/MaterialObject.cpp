@@ -90,7 +90,6 @@ Multithreading::SynchSafePointer<Graphics::Material> *Graphics::MaterialObject::
 
 // FUNCTION: 0x004FE8F0 Graphics::MaterialObject::GetName
 
-// From src/Rendering/0x004FE900_Graphics_MaterialObject_GetResourceContext.cpp
 // FUNCTION: 0x004FE900
 Graphics::GraphicsDriver *Graphics::MaterialObject::GetResourceContext()
 {
@@ -99,7 +98,6 @@ Graphics::GraphicsDriver *Graphics::MaterialObject::GetResourceContext()
 
 unsigned int Graphics::MaterialObject::s_nextId;
 
-// From src/Rendering/0x004FE910_Graphics_MaterialObject_GetDeclaredTextures.cpp
 // FUNCTION: 0x004FE910
 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration> *Graphics::MaterialObject::GetDeclaredTextures()
 {
@@ -112,14 +110,12 @@ bool Graphics::MaterialObject::IsValid()
     return field10;
 }
 
-// From src/Rendering/0x004FE930_Graphics_MaterialObject_SetOverride.cpp
 // FUNCTION: 0x004FE930
 void Graphics::MaterialObject::SetOverride(const ECBase::ECString &name)
 {
     name38 = name;
 }
 
-// From src/Rendering/0x004FE940_Graphics_MaterialObject_SetSemantic.cpp
 // FUNCTION: 0x004FE940
 void Graphics::MaterialObject::SetSemantic(MaterialSemantic *sem)
 {
@@ -127,8 +123,6 @@ void Graphics::MaterialObject::SetSemantic(MaterialSemantic *sem)
         semantic = sem;
 }
 
-// From
-// src/Rendering/0x004FEA00_Graphics_MaterialTextureDeclaration_MaterialTextureDeclaration.cpp
 // FUNCTION: 0x004FEA00 Graphics::MaterialTextureDeclaration::MaterialTextureDeclaration
 
 // FUNCTION: 0x004FEFD0
@@ -191,7 +185,6 @@ bool Graphics::MaterialObject::HasTextureParameter(const ECBase::ECString *name)
     return textureDefaults.Find(id).valid;
 }
 
-// From src/Rendering/0x004FF370_Graphics_MaterialObject_HasVector4Parameter.cpp
 // FUNCTION: 0x004FF370
 bool Graphics::MaterialObject::HasVector4Parameter(const ECBase::ECString *name)
 {
@@ -199,8 +192,6 @@ bool Graphics::MaterialObject::HasVector4Parameter(const ECBase::ECString *name)
     return vector4Defaults.Find(id).valid;
 }
 
-// From
-// src/Rendering/0x004FF3B0_Graphics_MaterialObject_HasVector4ArrayParameter.cpp
 // FUNCTION: 0x004FF3B0
 bool Graphics::MaterialObject::HasVector4ArrayParameter(const ECBase::ECString *name)
 {
@@ -208,7 +199,6 @@ bool Graphics::MaterialObject::HasVector4ArrayParameter(const ECBase::ECString *
     return vector4ArrayDefaults.Find(id).valid;
 }
 
-// From src/Rendering/0x004FF3F0_Graphics_MaterialObject_HasFloatParameter.cpp
 // FUNCTION: 0x004FF3F0
 bool Graphics::MaterialObject::HasFloatParameter(const ECBase::ECString *name)
 {
@@ -216,7 +206,6 @@ bool Graphics::MaterialObject::HasFloatParameter(const ECBase::ECString *name)
     return floatDefaults.TryFind(id).valid;
 }
 
-// From src/Rendering/0x004FF430_Graphics_MaterialObject_HasMatrixParameter.cpp
 // FUNCTION: 0x004FF430
 bool Graphics::MaterialObject::HasMatrixParameter(const ECBase::ECString *name)
 {
@@ -224,7 +213,6 @@ bool Graphics::MaterialObject::HasMatrixParameter(const ECBase::ECString *name)
     return matrixDefaults.TryFind(id).valid;
 }
 
-// From src/Rendering/0x004FF470_Graphics_MaterialObject_GetMemoryFootprint.cpp
 // FUNCTION: 0x004FF470
 void Graphics::MaterialObject::GetMemoryFootprint(int *size, int *video_size)
 {
@@ -278,13 +266,10 @@ void Graphics::MaterialObject::GetMemoryFootprint(int *size, int *video_size)
     *size += declaredTextures.capacity() * sizeof(MaterialTextureDeclaration);
 }
 
-// From src/Rendering/0x00500DF0_Graphics_MaterialObject_AddTextureRequest.cpp
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern ECBase::ECString g_defaultMissingTextureName;
 
-// From
-// src/Rendering/0x004FF730_Graphics_MaterialObject_FindVector4ArrayParameter.cpp
 // FUNCTION: 0x004FF730
 VectorParameterArray *Graphics::MaterialObject::FindVector4ArrayParameter(const ECBase::ECString *name)
 {
@@ -396,7 +381,6 @@ void Graphics::MaterialObject::AddTextureRequest(const ECBase::ECString &name, c
     declaredTextures.push_back(decl);
 }
 
-// From src/Rendering/0x00500FD0_Graphics_MaterialObject_SetFloatParameter.cpp
 // FUNCTION: 0x00500FD0
 void Graphics::MaterialObject::SetFloatParameter(const ECBase::ECString *name, float value)
 {
@@ -405,8 +389,6 @@ void Graphics::MaterialObject::SetFloatParameter(const ECBase::ECString *name, f
     floatDefaults.entries[id] = value;
 }
 
-// From
-// src/Rendering/0x00501010_Graphics_MaterialObject_SetSoundTypeParameter.cpp
 // FUNCTION: 0x00501010
 void Graphics::MaterialObject::SetSoundTypeParameter(const ECBase::ECString *name, unsigned int value)
 {
@@ -459,7 +441,6 @@ void Graphics::MaterialObject::SetVector4Parameter(const ECBase::ECString *name,
 // FUNCTION: 0x00501790 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::_Copy
 
 // FUNCTION: 0x00501850 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::_Insert
-// From src/Rendering/0x00501A50_Graphics_MaterialObject_ClearParameters.cpp
 // FUNCTION: 0x00501A50
 void Graphics::MaterialObject::ClearParameters()
 {
@@ -513,7 +494,6 @@ void Graphics::MaterialObject::ClearParameters()
 // FUNCTION: 0x00501FA0 Map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::~Map
 // FUNCTION: 0x00502060 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::insert
 
-// From src/Rendering/0x00502220_Graphics_MaterialObject_MaterialObject.cpp
 // FUNCTION: 0x00502220
 Graphics::MaterialObject::MaterialObject(Graphics::GraphicsDriver *resource_context)
     : handle(0), field14(0), field18(-1), textureDefaults(0), vector4ArrayDefaults(VectorParameterArray(0)),
@@ -527,7 +507,6 @@ Graphics::MaterialObject::MaterialObject(Graphics::GraphicsDriver *resource_cont
     ++s_instanceCount;
 }
 
-// From src/Rendering/0x00502430_Graphics_MaterialObject_MaterialObject.cpp
 // FUNCTION: 0x00502430
 Graphics::MaterialObject::~MaterialObject()
 {
@@ -538,8 +517,6 @@ Graphics::MaterialObject::~MaterialObject()
 // FUNCTION: 0x00502610 std::map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::operator[]
 // FUNCTION: 0x005026F0 Map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::operator=
 
-// From
-// src/Rendering/0x00502770_Graphics_MaterialObject_SetVector4ArrayParameter.cpp
 // FUNCTION: 0x00502770
 void Graphics::MaterialObject::SetVector4ArrayParameter(const ECBase::ECString *name, VectorParameterArray *array)
 {
@@ -582,7 +559,6 @@ void Graphics::MaterialObject::SetTextureParameterByName(const ECBase::ECString 
     SetTextureParameter(name, texture);
 }
 
-// From src/Rendering/0x005028C0_Graphics_MaterialObject_ApplyParamDefaults.cpp
 // FUNCTION: 0x005028C0
 bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::MaterialArtParameter *> &params)
 {
@@ -671,8 +647,6 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
     return ok;
 }
 
-// From
-// src/Rendering/0x00502BB0_Graphics_MaterialObject_ApplyMaterialDefaults.cpp
 // FUNCTION: 0x00502BB0
 bool Graphics::MaterialObject::ApplyMaterialDefaults()
 {

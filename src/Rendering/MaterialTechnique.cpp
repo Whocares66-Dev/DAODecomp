@@ -47,7 +47,6 @@ bool Graphics::MaterialTechnique::ValidatePasses()
     return true;
 }
 
-// From src/Rendering/0x00506EB0_Graphics_MaterialTechnique_GetPass.cpp
 // FUNCTION: 0x00506EB0
 Graphics::MaterialPass *Graphics::MaterialTechnique::GetPass(unsigned int index)
 {
@@ -56,7 +55,6 @@ Graphics::MaterialPass *Graphics::MaterialTechnique::GetPass(unsigned int index)
     return passes[index];
 }
 
-// From src/Rendering/0x00506F00_Graphics_MaterialTechnique_Validate.cpp
 // FUNCTION: 0x00506F00
 bool Graphics::MaterialTechnique::Validate()
 {
@@ -74,8 +72,6 @@ bool Graphics::MaterialTechnique::Validate()
     return isValid;
 }
 
-// From
-// src/Rendering/0x00506F80_Graphics_MaterialTechnique_GetMemoryFootprint.cpp
 // FUNCTION: 0x00506F80
 void Graphics::MaterialTechnique::GetMemoryFootprint(int *systemBytes, int *otherBytes)
 {
@@ -93,7 +89,6 @@ void Graphics::MaterialTechnique::GetMemoryFootprint(int *systemBytes, int *othe
     }
 }
 
-// From src/Rendering/0x00507020_Graphics_MaterialTechnique_VisitShaders.cpp
 // FUNCTION: 0x00507020
 void Graphics::MaterialTechnique::VisitShaders(MemoryFootprintTally *tally)
 {
@@ -103,15 +98,11 @@ void Graphics::MaterialTechnique::VisitShaders(MemoryFootprintTally *tally)
     }
 }
 
-// From
-// src/Rendering/0x00507080_Graphics_MaterialTechnique_MaterialTechnique.cpp
 // FUNCTION: 0x00507080
 Graphics::MaterialTechnique::MaterialTechnique() : name(), isValid(1), passesLoaded(0), canBatch(1), pr(), passes(0)
 {
 }
 
-// From
-// src/Rendering/0x00507100_Graphics_MaterialTechnique_MaterialTechnique.cpp
 // FUNCTION: 0x00507100
 Graphics::MaterialTechnique::~MaterialTechnique()
 {
@@ -124,7 +115,6 @@ Graphics::MaterialTechnique::~MaterialTechnique()
     passes.Clear(false);
 }
 
-// From src/Rendering/0x00507200_Graphics_MaterialTechnique_AddPass.cpp
 // FUNCTION: 0x00507200
 void Graphics::MaterialTechnique::AddPass(MaterialPass *pass)
 {
