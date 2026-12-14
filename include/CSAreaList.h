@@ -26,10 +26,10 @@ class CSAreaList : public CResLST
     {
         unsigned id;
         ResRef ref;
-        __forceinline Entry() : id(-1)
+        Entry() : id(-1)
         {
         }
-        __forceinline Entry &operator=(const Entry &rhs)
+        Entry &operator=(const Entry &rhs)
         {
             id = rhs.id;
             ref.CopyLowered(rhs.ref);
@@ -50,7 +50,7 @@ class CSAreaList : public CResLST
     int CollectPRCScripts();
     // Both callers push 1 (0x006C80AA, 0x006C8C45). ReadAreas ignores the argument and returns with ret 4.
     int ReadAreas(int);
-    __forceinline ResRef GetResRef() const
+    ResRef GetResRef() const
     {
         return ref68;
     }
