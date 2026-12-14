@@ -812,31 +812,31 @@ void GUI::GUIPaperdoll::GetNoseShapeTarget(int shape, ECBase::ECString *outName,
 // FUNCTION: 0x007FE900
 float GUI::GUIPaperdoll::GetPortraitLookUpDown()
 {
-    return paperCreature.Get()->portraitProperties.Get()->f58;
+    return paperCreature.Get()->portraitProperties.Get()->pitch;
 }
 
 // FUNCTION: 0x007FE920
 float GUI::GUIPaperdoll::GetPortraitTurnLeftRight()
 {
-    return paperCreature.Get()->portraitProperties.Get()->f5c;
+    return paperCreature.Get()->portraitProperties.Get()->yaw;
 }
 
 // FUNCTION: 0x007FE940
 float GUI::GUIPaperdoll::GetPortraitCameraDistance()
 {
-    return paperCreature.Get()->portraitProperties.Get()->f60;
+    return paperCreature.Get()->portraitProperties.Get()->distance;
 }
 
 // FUNCTION: 0x007FE960
 float GUI::GUIPaperdoll::GetPortraitMoveLeftRight()
 {
-    return paperCreature.Get()->portraitProperties.Get()->f64;
+    return paperCreature.Get()->portraitProperties.Get()->horizontalOffset;
 }
 
 // FUNCTION: 0x007FE980
 float GUI::GUIPaperdoll::GetPortraitMoveUpDown()
 {
-    return paperCreature.Get()->portraitProperties.Get()->f68;
+    return paperCreature.Get()->portraitProperties.Get()->verticalOffset;
 }
 
 // FUNCTION: 0x007FE9A0
@@ -929,27 +929,27 @@ void GUI::GUIPaperdoll::SavePortraitSettingsToPlayerChar()
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitPitch))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPitch, q->f58);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPitch, q->pitch);
     }
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitYaw))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitYaw, q->f5c);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitYaw, q->yaw);
     }
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitDistance))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitDistance, q->f60);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitDistance, q->distance);
     }
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitPositionH))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionH, q->f64);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionH, q->horizontalOffset);
     }
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitPositionV))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionV, q->f68);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionV, q->verticalOffset);
     }
     if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitTint))
     {
@@ -1173,35 +1173,35 @@ float GUI::GUIPaperdoll::GetNeckThickness()
 // FUNCTION: 0x007FF310
 void GUI::GUIPaperdoll::SetPortraitLookUpDown(float value)
 {
-    (*paperCreature.Get()->portraitProperties.GetValueAddress())->f58 = value;
+    (*paperCreature.Get()->portraitProperties.GetValueAddress())->pitch = value;
     paperCreature.Get()->RenderPortrait();
 }
 
 // FUNCTION: 0x007FF350
 void GUI::GUIPaperdoll::SetPortraitTurnLeftRight(float value)
 {
-    (*paperCreature.Get()->portraitProperties.GetValueAddress())->f5c = value;
+    (*paperCreature.Get()->portraitProperties.GetValueAddress())->yaw = value;
     paperCreature.Get()->RenderPortrait();
 }
 
 // FUNCTION: 0x007FF390
 void GUI::GUIPaperdoll::SetPortraitCameraDistance(float value)
 {
-    (*paperCreature.Get()->portraitProperties.GetValueAddress())->f60 = value;
+    (*paperCreature.Get()->portraitProperties.GetValueAddress())->distance = value;
     paperCreature.Get()->RenderPortrait();
 }
 
 // FUNCTION: 0x007FF3D0
 void GUI::GUIPaperdoll::SetPortraitMoveLeftRight(float value)
 {
-    (*paperCreature.Get()->portraitProperties.GetValueAddress())->f64 = value;
+    (*paperCreature.Get()->portraitProperties.GetValueAddress())->horizontalOffset = value;
     paperCreature.Get()->RenderPortrait();
 }
 
 // FUNCTION: 0x007FF410
 void GUI::GUIPaperdoll::SetPortraitMoveUpDown(float value)
 {
-    (*paperCreature.Get()->portraitProperties.GetValueAddress())->f68 = value;
+    (*paperCreature.Get()->portraitProperties.GetValueAddress())->verticalOffset = value;
     paperCreature.Get()->RenderPortrait();
 }
 

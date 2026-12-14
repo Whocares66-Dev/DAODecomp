@@ -5661,11 +5661,11 @@ ClassRank::ClassRank() : classId(0u), rank(0u)
 PortraitProperties::PortraitProperties() : portraitTint(0.0f)
 {
     AddNamedMember(L"PortraitTint", &portraitTint);
-    f58 = 0.0f;
-    f5c = 0.0f;
-    f60 = DAT_00B0F27C;
-    f64 = 0.0f;
-    f68 = 0.0f;
+    pitch = 0.0f;
+    yaw = 0.0f;
+    distance = DAT_00B0F27C;
+    horizontalOffset = 0.0f;
+    verticalOffset = 0.0f;
     portraitTint.Set(0.0f);
     expressionTime = 0.0f;
 }
@@ -7046,7 +7046,7 @@ void CCCreature::ApplySavedPortraitSettings()
                 if (!local.IsFieldUnset(Gff4::FieldId::SavegamePlayerPortraitPitch))
                 {
                     v = ReadPortraitFloat(local, Gff4::FieldId::SavegamePlayerPortraitPitch);
-                    (*portraitProperties.GetValueAddress())->f58 = v;
+                    (*portraitProperties.GetValueAddress())->pitch = v;
                 }
             }
             if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitYaw))
@@ -7054,7 +7054,7 @@ void CCCreature::ApplySavedPortraitSettings()
                 if (!local.IsFieldUnset(Gff4::FieldId::SavegamePlayerPortraitYaw))
                 {
                     v = ReadPortraitFloat(local, Gff4::FieldId::SavegamePlayerPortraitYaw);
-                    (*portraitProperties.GetValueAddress())->f5c = v;
+                    (*portraitProperties.GetValueAddress())->yaw = v;
                 }
             }
             if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitDistance))
@@ -7062,7 +7062,7 @@ void CCCreature::ApplySavedPortraitSettings()
                 if (!local.IsFieldUnset(Gff4::FieldId::SavegamePlayerPortraitDistance))
                 {
                     v = ReadPortraitFloat(local, Gff4::FieldId::SavegamePlayerPortraitDistance);
-                    (*portraitProperties.GetValueAddress())->f60 = v;
+                    (*portraitProperties.GetValueAddress())->distance = v;
                 }
             }
             if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitPositionH))
@@ -7070,7 +7070,7 @@ void CCCreature::ApplySavedPortraitSettings()
                 if (!local.IsFieldUnset(Gff4::FieldId::SavegamePlayerPortraitPositionH))
                 {
                     v = ReadPortraitFloat(local, Gff4::FieldId::SavegamePlayerPortraitPositionH);
-                    (*portraitProperties.GetValueAddress())->f64 = v;
+                    (*portraitProperties.GetValueAddress())->horizontalOffset = v;
                 }
             }
             if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitPositionV))
@@ -7078,7 +7078,7 @@ void CCCreature::ApplySavedPortraitSettings()
                 if (!local.IsFieldUnset(Gff4::FieldId::SavegamePlayerPortraitPositionV))
                 {
                     v = ReadPortraitFloat(local, Gff4::FieldId::SavegamePlayerPortraitPositionV);
-                    (*portraitProperties.GetValueAddress())->f68 = v;
+                    (*portraitProperties.GetValueAddress())->verticalOffset = v;
                 }
             }
             if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitTint))
@@ -8351,15 +8351,15 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
     if (block.HasField(Gff4::FieldId::SavegamePlayerSoundSet))
         block.SetStringById(Gff4::FieldId::SavegamePlayerSoundSet, &soundSetName);
     if (block.HasField(Gff4::FieldId::SavegamePlayerPortraitPitch))
-        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPitch, portraitProperties.Get()->f58);
+        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPitch, portraitProperties.Get()->pitch);
     if (block.HasField(Gff4::FieldId::SavegamePlayerPortraitYaw))
-        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitYaw, portraitProperties.Get()->f5c);
+        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitYaw, portraitProperties.Get()->yaw);
     if (block.HasField(Gff4::FieldId::SavegamePlayerPortraitDistance))
-        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitDistance, portraitProperties.Get()->f60);
+        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitDistance, portraitProperties.Get()->distance);
     if (block.HasField(Gff4::FieldId::SavegamePlayerPortraitPositionH))
-        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionH, portraitProperties.Get()->f64);
+        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionH, portraitProperties.Get()->horizontalOffset);
     if (block.HasField(Gff4::FieldId::SavegamePlayerPortraitPositionV))
-        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionV, portraitProperties.Get()->f68);
+        block.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionV, portraitProperties.Get()->verticalOffset);
     if (block.HasField(Gff4::FieldId::SavegamePlayerPortraitTint))
     {
         float tint = portraitProperties.Get()->portraitTint.Get();
@@ -12116,27 +12116,27 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *block)
         if (block->HasField(Gff4::FieldId::SavegamePlayerPortraitPitch))
         {
             float value = ReadPortraitFloat(*block, Gff4::FieldId::SavegamePlayerPortraitPitch);
-            (*portraitProperties.GetValueAddress())->f58 = value;
+            (*portraitProperties.GetValueAddress())->pitch = value;
         }
         if (block->HasField(Gff4::FieldId::SavegamePlayerPortraitYaw))
         {
             float value = ReadPortraitFloat(*block, Gff4::FieldId::SavegamePlayerPortraitYaw);
-            (*portraitProperties.GetValueAddress())->f5c = value;
+            (*portraitProperties.GetValueAddress())->yaw = value;
         }
         if (block->HasField(Gff4::FieldId::SavegamePlayerPortraitDistance))
         {
             float value = ReadPortraitFloat(*block, Gff4::FieldId::SavegamePlayerPortraitDistance);
-            (*portraitProperties.GetValueAddress())->f60 = value;
+            (*portraitProperties.GetValueAddress())->distance = value;
         }
         if (block->HasField(Gff4::FieldId::SavegamePlayerPortraitPositionH))
         {
             float value = ReadPortraitFloat(*block, Gff4::FieldId::SavegamePlayerPortraitPositionH);
-            (*portraitProperties.GetValueAddress())->f64 = value;
+            (*portraitProperties.GetValueAddress())->horizontalOffset = value;
         }
         if (block->HasField(Gff4::FieldId::SavegamePlayerPortraitPositionV))
         {
             float value = ReadPortraitFloat(*block, Gff4::FieldId::SavegamePlayerPortraitPositionV);
-            (*portraitProperties.GetValueAddress())->f68 = value;
+            (*portraitProperties.GetValueAddress())->verticalOffset = value;
         }
         if (block->HasField(Gff4::FieldId::SavegamePlayerPortraitTint))
         {

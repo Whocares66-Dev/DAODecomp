@@ -800,11 +800,11 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
 // FUNCTION: 0x007B2730
 void PortraitProperties::CopyFrom(PortraitProperties *src)
 {
-    f58 = src->f58;
-    f5c = src->f5c;
-    f60 = src->f60;
-    f64 = src->f64;
-    f68 = src->f68;
+    pitch = src->pitch;
+    yaw = src->yaw;
+    distance = src->distance;
+    horizontalOffset = src->horizontalOffset;
+    verticalOffset = src->verticalOffset;
     portraitTint.Set(src->portraitTint.Get());
     expressionTime = src->expressionTime;
 }

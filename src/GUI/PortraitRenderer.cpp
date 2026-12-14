@@ -481,10 +481,11 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
         if (GetTag(sourceCreature) == g_TagPaperdoll || GetTag(sourceCreature) == g_TagPlayer)
         {
             CCCreature *cameraCreature = sourceCreature;
-            PlaceCamera(cameraCreature->portraitProperties.Get()->f58, cameraCreature->portraitProperties.Get()->f5c,
-                        cameraCreature->portraitProperties.Get()->f60, cameraCreature->portraitProperties.Get()->f68,
-                        cameraCreature->portraitProperties.Get()->f64 * -1.0, s_unsetCameraValue, s_unsetCameraValue,
-                        s_unsetCameraValue);
+            PlaceCamera(cameraCreature->portraitProperties.Get()->pitch, cameraCreature->portraitProperties.Get()->yaw,
+                        cameraCreature->portraitProperties.Get()->distance,
+                        cameraCreature->portraitProperties.Get()->verticalOffset,
+                        cameraCreature->portraitProperties.Get()->horizontalOffset * -1.0, s_unsetCameraValue,
+                        s_unsetCameraValue, s_unsetCameraValue);
         }
         else
         {

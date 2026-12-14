@@ -1686,11 +1686,11 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &
                     if (obj)
                     {
                         PortraitProperties **data = obj->portraitProperties.GetValueAddress();
-                        (*data)->f58 = pitch;
-                        (*data)->f5c = yaw;
-                        (*data)->f60 = distance;
-                        (*data)->f64 = horizontalOffset;
-                        (*data)->f68 = verticalOffset;
+                        (*data)->pitch = pitch;
+                        (*data)->yaw = yaw;
+                        (*data)->distance = distance;
+                        (*data)->horizontalOffset = horizontalOffset;
+                        (*data)->verticalOffset = verticalOffset;
                         (*data)->portraitTint.Set(static_cast<float>(tint));
                         (*data)->expressionTime = expressionTime;
                     }

@@ -24,11 +24,11 @@ class PortraitProperties : public SmartData::SmartObject
     PortraitProperties();                      // 0x006A9F10
     void CopyFrom(PortraitProperties *source); // 0x007B2730
 
-    float f58;                                // +0x58
-    float f5c;                                // +0x5C
-    float f60;                                // +0x60
-    float f64;                                // +0x64
-    float f68;                                // +0x68
+    float pitch;                              // +0x58
+    float yaw;                                // +0x5C
+    float distance;                           // +0x60
+    float horizontalOffset;                   // +0x64
+    float verticalOffset;                     // +0x68
     SmartData::Attribute<float> portraitTint; // +0x6C registered as "PortraitTint" by 0x006A9F10
                                               // (~PortraitProperties 0x006AA050: ~Attribute<float>
                                               // 0x005DDC70)
