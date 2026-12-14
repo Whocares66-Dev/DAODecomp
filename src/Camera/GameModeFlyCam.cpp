@@ -119,7 +119,7 @@ int GameModeFlyCam::UpdateMouseLook()
         const Math::Vector4f *r = Quaternion::RotateVector(&rotated, &orientation, &direction);
         {
             Math::Vector4f position;
-            position.v = _mm_add_ps(_mm_load_ps(&r->x), origin.v);
+            position.v = _mm_add_ps(r->v, origin.v);
             cameraRig->SetPosition(&position, 0.0f, 0);
         }
         GetPlatform(EclipseGame::Get())->HoldCursor();
