@@ -32,7 +32,7 @@
 #include "GraphicsStructures/ObjectNodeWeapontrailBlueprint.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/Object.h"
-#include "Animation/AnimationManager.h"
+#include "GraphicsStructures/ObjectFrameDelta.h"
 #include <string.h>
 #include "GraphicsStructures/VertexElement.h"
 #include "Graphics/MaterialObjectManager.h"
@@ -222,8 +222,7 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
     TransformPoint(tip, worldMatrix, length);
     Quaternion rotation = owner->GetOrientation();
     Object *object = owner;
-    double dt =
-        Animation::AnimationManager::Get()->GetFrameDelta((object->flags & 0x2000) == 0) * object->animationSpeed;
+    double dt = object->GetFrameDelta();
 
     if (resetPending)
     {

@@ -9,7 +9,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ICamera.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "Animation/AnimationManager.h"
+#include "GraphicsStructures/ObjectFrameDelta.h"
 #include "Physics/PhysicsActor.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector3Scale.h"
@@ -268,14 +268,7 @@ template <class T> int GraphicsStructures::ObjectNodeEmitterSprite<T>::GetVertex
 // FUNCTION: 0x005502B0 GraphicsStructures::Array<GraphicsStructures::SpriteParticle>::operator[]
 // FUNCTION: 0x005502C0 GraphicsStructures::Array<GraphicsStructures::PhysicsSpriteParticle>::operator[]
 
-// From src/Rendering/0x005502D0_GraphicsStructures_Object_GetFrameDelta.cpp
-// FUNCTION: 0x005502D0
-double GraphicsStructures::Object::GetFrameDelta()
-{
-    Animation::AnimationManager *mgr = Animation::AnimationManager::Get();
-    return mgr->GetFrameDelta(!((flags >> 13) & 1)) * animationSpeed;
-}
-
+// FUNCTION: 0x005502D0 GraphicsStructures::Object::GetFrameDelta
 // FUNCTION: 0x00550300 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetParticleCount
 template <class T> unsigned GraphicsStructures::ObjectNodeEmitterSprite<T>::GetParticleCount()
 {
@@ -1063,8 +1056,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
         }
         else
         {
-            Object *o = owner;
-            dt = Animation::AnimationManager::Get()->GetFrameDelta((o->flags & 0x2000) == 0) * o->animationSpeed;
+            dt = owner->GetFrameDelta();
             steps = 1;
         }
         Vector3f forward(*Vector3::UnitY());

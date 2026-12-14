@@ -9,7 +9,7 @@
 #include "GraphicsStructures/PhysicsSpriteParticle.h"
 #include "GraphicsStructures/ParticleVertexStandard.h"
 #include "GraphicsStructures/ParticleVertexPool.h"
-#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectFrameDelta.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "Math/Sphere.h"
 #include "Math/Vector3f.h"

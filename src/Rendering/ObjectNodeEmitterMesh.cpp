@@ -14,7 +14,7 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "dao_x87.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "Animation/AnimationManager.h"
+#include "GraphicsStructures/ObjectFrameDelta.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ICamera.h"
 #include "Physics/PhysicsActor.h"
@@ -311,8 +311,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
     else
     {
         Object *emitterOwner = owner;
-        dt = Animation::AnimationManager::Get()->GetFrameDelta((emitterOwner->flags & 0x2000) == 0) *
-             emitterOwner->animationSpeed;
+        dt = emitterOwner->GetFrameDelta();
         steps = 1;
     }
     Vector3f forward(*Vector3::UnitY());
