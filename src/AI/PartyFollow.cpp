@@ -359,11 +359,12 @@ void PartyFollow::Update(CCParty *party)
         if (follower->CGameObject_data.Get() == leaderId)
             continue;
 
-        const unsigned int followerObjectId = follower->CGameObject_data.Get();
-        const int slot = party->GetFollowerSlot(followerObjectId, leaderId);
+        unsigned int followerId = follower->CGameObject_data.Get();
+        const int slot = party->GetFollowerSlot(followerId, leaderId);
+        followerId = follower->CGameObject_data.Get();
         // Exe quirk (0x00760DC0): ShouldMove is evaluated before the slot limit check,
         // so slots >= 11 read slotLength[slot] out of bounds.
-        if (!party->ForScript_GetFollowPartyLeader(follower->CGameObject_data.Get()) || party->holdPositions.Get() ||
+        if (!party->ForScript_GetFollowPartyLeader(followerId) || party->holdPositions.Get() ||
             !ShouldMove(follower, leader, slot) || slot >= 0xb)
             continue;
 
@@ -398,12 +399,12 @@ void PartyFollow::Update(CCParty *party)
         }
         else
         {
-            int jumpArea = leader->areaId;
+            const int jumpArea = leader->areaId;
             pos.v = WouldBeLocation(follower, leader, slot, true).v;
             follower->ForScript_ClearAllCommands(1, 0);
             Math::Vector4f facing;
             follower->SetOrientation(Vector3::Normalized(&facing, &dir));
-            follower->QueueJumpToLocation(&pos, static_cast<volatile int &>(jumpArea), 1, 1, 0);
+            follower->QueueJumpToLocation(&pos, jumpArea, 1, 1, 0);
         }
     }
 }
