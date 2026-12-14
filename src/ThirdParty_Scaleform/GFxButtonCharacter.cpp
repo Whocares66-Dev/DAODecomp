@@ -576,78 +576,30 @@ inline bool GFxButtonCharacter::IsTabable() const
     return IsTabEnabledFlagTrue();
 }
 
+// Restarts the records shown in the new mouse state that the previous state hid.
 // FUNCTION: 0x00970900
 inline void GFxButtonCharacter::SwitchState(GFxButtonRecord::MouseState prevState)
 {
     for (UInt i = 0; i < pDef->ButtonRecords.size(); ++i)
     {
         const GFxButtonRecord &record = pDef->ButtonRecords[i];
-        UByte flags;
+        bool restart;
         switch (MouseState)
         {
         case GFxButtonRecord::Event_MouseUp:
-            goto up;
+            restart = (record.Flags & GFxButtonRecord::Flag_Up) && !record.MatchMouseState(prevState);
+            break;
         case GFxButtonRecord::Event_MouseDown:
-            goto down;
+            restart = (record.Flags & GFxButtonRecord::Flag_Down) && !record.MatchMouseState(prevState);
+            break;
         case GFxButtonRecord::MOUSE_OVER:
-            goto over;
+            restart = (record.Flags & GFxButtonRecord::Flag_Over) && !record.MatchMouseState(prevState);
+            break;
         default:
             continue;
         }
-    over:
-        flags = record.Flags;
-        if (!(flags & GFxButtonRecord::Flag_Over))
-            continue;
-        if (prevState == GFxButtonRecord::Event_MouseUp)
-        {
-            if (flags & GFxButtonRecord::Flag_Up)
-                continue;
-            goto restart;
-        }
-        if (prevState == GFxButtonRecord::Event_MouseDown)
-        {
-            if (flags & GFxButtonRecord::Flag_Down)
-                continue;
-            goto restart;
-        }
-        if (prevState != GFxButtonRecord::MOUSE_OVER)
-            goto restart;
-        continue;
-    down:
-        flags = record.Flags;
-        if (!(flags & GFxButtonRecord::Flag_Down))
-            continue;
-        if (prevState == GFxButtonRecord::Event_MouseUp)
-        {
-            if (flags & GFxButtonRecord::Flag_Up)
-                continue;
-            goto restart;
-        }
-        if (prevState == GFxButtonRecord::Event_MouseDown)
-            continue;
-        if (prevState != GFxButtonRecord::MOUSE_OVER)
-            goto restart;
-        if (!(flags & GFxButtonRecord::Flag_Over))
-            goto restart;
-        continue;
-    up:
-        flags = record.Flags;
-        if (!(flags & GFxButtonRecord::Flag_Up))
-            continue;
-        if (prevState == GFxButtonRecord::Event_MouseUp)
-            continue;
-        if (prevState == GFxButtonRecord::Event_MouseDown)
-        {
-            if (flags & GFxButtonRecord::Flag_Down)
-                continue;
-            goto restart;
-        }
-        if (prevState != GFxButtonRecord::MOUSE_OVER)
-            goto restart;
-        if (flags & GFxButtonRecord::Flag_Over)
-            continue;
-    restart:
-        RecordCharacter[i]->Restart();
+        if (restart)
+            RecordCharacter[i]->Restart();
     }
 }
 
