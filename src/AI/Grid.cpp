@@ -9,8 +9,9 @@
 
 using namespace Pathfinding;
 
-// Grid default constant in .rdata (0x00B5930C; 0x00B59308 is EPSILON from Vector3f.h).
-extern const float kGridDefaultClearance = 1.0f; // 0x00B5930C
+// Grid defaults in .rdata (0x00B5930C..0x00B59310; 0x00B59308 is EPSILON from Vector3f.h).
+extern const float kGridDefaultClearance = 1.0f;          // 0x00B5930C
+const float Pathfinding::Grid::s_defaultCellSize = 0.75f; // 0x00B59310
 
 // FUNCTION: 0x00A48F00
 Pathfinding::Grid::Grid()
@@ -20,20 +21,19 @@ Pathfinding::Grid::Grid()
     float zero = tmp.w;
     SetXYZ(origin, zero, zero, zero);
     SetXYZ(normal, zero, zero, zero);
-    volatile int *__restrict pc = &columns;
-    *pc = 0;
-    this->cellSize = s_defaultCellSize;
-    this->rows = 0;
-    this->clearance = 1.0f;
-    this->cells = 0;
-    this->heights = 0;
-    this->cellPadding = 0.25f;
-    this->soundData = 0;
-    this->lightSubsets8 = 0;
-    this->lightSubsets16 = 0;
-    this->abstraction = 0;
-    this->ownsArrays = false;
-    this->ownsAbstraction = true;
+    columns = 0;
+    cellSize = s_defaultCellSize;
+    rows = 0;
+    clearance = 1.0f;
+    cells = 0;
+    heights = 0;
+    cellPadding = 0.25f;
+    soundData = 0;
+    lightSubsets8 = 0;
+    lightSubsets16 = 0;
+    abstraction = 0;
+    ownsArrays = false;
+    ownsAbstraction = true;
 }
 
 // FUNCTION: 0x00A48F70

@@ -27,8 +27,6 @@ extern const float kSearchEnvBlockedCellCost = 8.0f;    // 0x00B592A4
 extern const float kSearchEnvUnitStepCost = 1.0f;       // 0x00B592A8
 extern const float kSearchEnvDefaultCostScale = 1.0f;   // 0x00B592AC
 
-const float Pathfinding::Grid::s_defaultCellSize = 0.75f;
-
 // FUNCTION: 0x00A45570
 bool Pathfinding::MapSearchEnvironment::IsDoorCell(unsigned int node)
 {
