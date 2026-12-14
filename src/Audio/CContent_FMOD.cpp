@@ -349,12 +349,9 @@ static bool SetEventReverbInstance(FMOD::Event *event, int instance)
     if (!event)
         return false;
 
-    FMOD_REVERB_CHANNELPROPERTIES props;
-    memset(&props, 0, sizeof(props));
-    props.Flags = FMOD_REVERB_CHANNELFLAGS_DIRECTHFAUTO | FMOD_REVERB_CHANNELFLAGS_ROOMAUTO |
-                  FMOD_REVERB_CHANNELFLAGS_ROOMHFAUTO | FMOD_REVERB_CHANNELFLAGS_INSTANCE0 |
-                  FMOD_REVERB_CHANNELFLAGS_INSTANCE1 | FMOD_REVERB_CHANNELFLAGS_INSTANCE2 |
-                  FMOD_REVERB_CHANNELFLAGS_INSTANCE3;
+    FMOD_REVERB_CHANNELPROPERTIES props = {};
+    props.Flags = FMOD_REVERB_CHANNELFLAGS_DEFAULT | FMOD_REVERB_CHANNELFLAGS_INSTANCE1 |
+                  FMOD_REVERB_CHANNELFLAGS_INSTANCE2 | FMOD_REVERB_CHANNELFLAGS_INSTANCE3;
     props.Room = -10000;
     FMOD_RESULT res = event->setReverbProperties(&props);
 
@@ -1510,15 +1507,16 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(ECBase::ECStrin
     ECBase::ECString line;
     FMOD_EVENT_SYSTEMINFO list;
     memset(&list, 0, sizeof(list));
-    FMOD_EVENT_WAVEBANKINFO buffer[0x50];
+    const int maxWaveBanks = 80;
+    FMOD_EVENT_WAVEBANKINFO buffer[maxWaveBanks];
     list.wavebankinfo = buffer;
-    list.maxwavebanks = 0x50;
+    list.maxwavebanks = maxWaveBanks;
     FMOD_RESULT result = g_fmodEventSystem->getInfo(&list);
     if (result == FMOD_OK)
     {
-        if (list.maxwavebanks > 0x50)
+        if (list.maxwavebanks > maxWaveBanks)
         {
-            list.maxwavebanks = 0x50;
+            list.maxwavebanks = maxWaveBanks;
         }
         unsigned lines = 0;
         int idx = 0;
@@ -3763,8 +3761,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(SoundSettings *settings, bool f
     g_fmodEventSystem->setPluginPath(0);
     if (settings->output.streamBufferBytes >= 0x2000)
         g_fmodSystem->setStreamBufferSize(settings->output.streamBufferBytes, FMOD_TIMEUNIT_RAWBYTES);
-    FMOD_ADVANCEDSETTINGS advanced;
-    memset(&advanced, 0, sizeof(advanced));
+    FMOD_ADVANCEDSETTINGS advanced = {};
     advanced.cbsize = sizeof(advanced);
     advanced.maxADPCMcodecs = settings->output.maxAdpcmCodecs;
     advanced.maxMPEGcodecs = settings->output.maxMpegCodecs;
