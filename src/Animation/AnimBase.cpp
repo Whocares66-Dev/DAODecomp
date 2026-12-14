@@ -30,10 +30,6 @@
 extern ECBase::ECString g_emptyString;
 
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-extern template int ECBase::ECDynArray<ECBase::ECString>::IndexOf(const ECBase::ECString &);
-extern template bool ECBase::ECDynArray<ECBase::ECString>::Contains(const ECBase::ECString &);
-extern template ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
-extern template ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 
 template __declspec(noinline) void Map<int, AnimClip *>::Tree::_Mybase::_Erase(Map<int, AnimClip *>::Tree::_Nodeptr);
 template __declspec(noinline) void Map<int, AnimBase::ClipEventsEntry *>::Tree::_Mybase::_Erase(
