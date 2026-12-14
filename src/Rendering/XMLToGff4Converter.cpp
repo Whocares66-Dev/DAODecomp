@@ -50,10 +50,6 @@
 #include <wchar.h>
 #include <xmmintrin.h>
 
-// External COMDAT owned by GUIPaperdollScene.cpp.
-typedef std::list<std::pair<const unsigned int, unsigned int> > FlatFileRefList;
-template <> void FlatFileRefList::_Insert(FlatFileRefList::iterator, const FlatFileRefList::value_type &);
-
 #pragma intrinsic(_ReadBarrier, _WriteBarrier, _ReadWriteBarrier)
 
 extern ECBase::ECString g_emptyString;
