@@ -1,6 +1,7 @@
 #include "AtmosphereSky.h"
 #include "Math/Vector3f.h"
 #include "Math/Matrix4x4f.h"
+#include "Math/MathPi.h"
 #include "EC/ChunkManager.h"
 #include "Math/Vector4f.h"
 #include "Math/Vector3.h"
@@ -41,6 +42,11 @@ static inline void CopyVector(Math::Vector4f &out, const Math::Vector4f *source)
     out = *source;
 }
 
+template <class V> static inline void CrossXYZ(Math::Vector4f &out, const V &dir, const Math::Vector4f &side)
+{
+    SetXYZ(out, side.z * dir.y - side.y * dir.z, side.x * dir.z - dir.x * side.z, dir.x * side.y - side.x * dir.y);
+}
+
 static inline void SetSunDirection(Math::Point4f &out, const Math::Vector4f &direction)
 {
     memcpy(&out, &direction, sizeof(float) * 3);
@@ -56,7 +62,7 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float fogBlend,
     Math::Vector4f angular;
     Math::Vector4f weighted, mie;
     Math::Vector4f rotated, ray;
-    Math::Vector4f cross, normal;
+    Math::Vector4f cross, normalDir;
     Math::Vector4f result;
     if (dirty)
     {
@@ -71,9 +77,13 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float fogBlend,
     float rayScale = rayleighMultiplier;
     SetVector(ray, 6.95e-6f, 1.18e-5f, 2.44e-5f, 0);
     ScaleIn(ray, rayScale, broadcast);
-    const float piCubed = pow(3.1415927410125732, 3.0);
-    const float concentration = (turbidity * 6.544000148773193 - 6.510000228881836) * 9.99999983775159e-18;
-    const float factor = concentration * 0.4339999854564667 * 4.0 * piCubed;
+    const double pi = Math::PI;
+    const float piCubed = pow(pi, 3.0);
+    const double densitySlope = 6.544f;
+    const double densityOffset = 6.51f;
+    const float concentration = (turbidity * densitySlope - densityOffset) * 1.0e-17f;
+    const double mieCoefficient = 0.434f;
+    const float factor = concentration * mieCoefficient * 4.0 * piCubed;
 
     angular.x = pow(1538461.5f, 2.0f);
     angular.y = pow(1754386.0f, 2.0f);
@@ -86,10 +96,10 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float fogBlend,
     SetVector(v90, phaseEccentricity * phaseEccentricity + 1.0, phaseEccentricity + phaseEccentricity, earthReflectance,
               distanceMultiplier);
     ScaleToAngular(angular, ray, 3.0f, broadcast);
-    CopyVector(vc0, Math::Vector4f::DivideXYZ(&result, &angular, 50.26548385620117f));
+    CopyVector(vc0, Math::Vector4f::DivideXYZ(&result, &angular, 16.0f * Math::PI));
     vc0.w = sunColor.b * sunIntensity;
     ScaleToAngular(angular, mie, 1.0f - phaseEccentricity * phaseEccentricity, broadcast);
-    CopyVector(vb0, Math::Vector4f::DivideXYZ(&result, &angular, 12.566370964050293f));
+    CopyVector(vb0, Math::Vector4f::DivideXYZ(&result, &angular, 4.0f * Math::PI));
     vb0.w = sunColor.g * sunIntensity;
     CopyVector(va0, Math::Vector4f::AddHomogeneous(&result, &ray, &mie));
     va0.w = sunColor.r * sunIntensity;
@@ -100,7 +110,8 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float fogBlend,
     float fog = fogBlend * (fogIntensity - minimumFog) + minimumFog;
     lastFogBlend = fogBlend;
     SetVector(vf0, fogColor.r, fogColor.g, fogColor.b, fog * fog);
-    SetVector(v100, 1.0f - fogCap, atmosphereAlpha, fogZenith * 0.017453279346227646, m18);
+    const double radiansPerDegree = 0.01745328f;
+    SetVector(v100, 1.0f - fogCap, atmosphereAlpha, fogZenith * radiansPerDegree, m18);
     SetVector(v110, moonAlpha, moonCloudAlpha, fogWaterIntensity * fogWaterIntensity, 1.0f - fogWaterCap);
 
     if (chunkManager)
@@ -113,26 +124,19 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float fogBlend,
         up.z = -chunkManager->sunlightDirection.z;
         Vector3::Normalized(&dir, &up);
         const Vector3f &z = Vector3f::UnitZ();
-        up.x = z.y * dir.z - z.z * dir.y;
-        up.y = dir.x * z.z - z.x * dir.z;
-        up.z = dir.y * z.x - z.y * dir.x;
+        CrossXYZ(up, z, dir);
         Vector3::Normalized(&side, &up);
 
-        SetXYZ(cross, side.z * dir.y - side.y * dir.z, side.x * dir.z - dir.x * side.z,
-               dir.x * side.y - side.x * dir.y);
+        CrossXYZ(cross, dir, side);
         Vector3::Normalized(&up, &cross);
         Math::Matrix4x4f rotation;
         Math::Matrix4x4f::FromAxisAngle(&rotation, &dir.x, moonRotation);
         // The moon rotation reuses the aligned storage of the last scattering result.
         Quaternion *orientation = new (&result) Quaternion;
         orientation->FromAxisAngle(&dir.x, -moonRotation);
-        Math::Vector4f &normalDir = normal;
-        Math::Vector4f &rotatedSide = cross;
         Vector3::Normalized(&normalDir, &dir);
-        Vector3::Normalized(&rotatedSide, Quaternion::RotateVector(&rotated, orientation, &side));
-        SetXYZ(rotated, rotatedSide.z * normalDir.y - rotatedSide.y * normalDir.z,
-               rotatedSide.x * normalDir.z - normalDir.x * rotatedSide.z,
-               normalDir.x * rotatedSide.y - rotatedSide.x * normalDir.y);
+        Vector3::Normalized(&cross, Quaternion::RotateVector(&rotated, orientation, &side));
+        CrossXYZ(rotated, normalDir, cross);
 
         SetSunDirection(v160, *Vector3::Normalized(&normalDir, &rotated));
 
@@ -220,6 +224,6 @@ void AtmosphereSky::SetDefaults(int preset)
 
     lastFogBlend = 0.0f;
     dirty = 1;
-    Recompute(0, 0.0f, 1.0003000497817993f, 2.544999973274718e+25f, 0.0035000001080334187f);
+    Recompute(0, 0.0f, 1.0003f, 2.545e+25f, 0.0035f);
     dirty = 1;
 }
