@@ -2493,7 +2493,7 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
         FlatRef fields;
         Gff4::FlatListRef listStorage;
         file.GetRootRef(&fields)->GetFieldRefById(&morphRef, Gff4::FieldId::CharMOP);
-        morphRef.SetStringField(Gff4::FieldId::MorphName, &ECString(L"Head_Morph"));
+        SetString(morphRef, Gff4::FieldId::MorphName, ECString(L"Head_Morph"));
         morphRef.SetOffsetFieldById(Gff4::FieldId::MorphParts,
                                     file.CreateStringList(morphRecipe->names.size(), morphRecipe->names.At(0)));
         morphRef.SetOffsetFieldById(Gff4::FieldId::MorphTintFileNames,
