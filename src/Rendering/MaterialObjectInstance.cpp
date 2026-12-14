@@ -257,7 +257,7 @@ void Graphics::MaterialObjectInstance::SetInstanceOverride(MaterialObjectInstanc
         c = clearAfterRender;
         p = instance;
     }
-    unk48 = c;
+    clearOverrideAfterRender = c;
     inst44 = p;
 }
 
@@ -922,16 +922,16 @@ void Graphics::MaterialObjectInstance::ClearParameters()
 }
 
 // FUNCTION: 0x004F4AC0
-bool Graphics::MaterialObjectInstance::RenderPasses(Batch *p1, Renderer::RenderContext *p2, int instanceCount,
+bool Graphics::MaterialObjectInstance::RenderPasses(Batch *batch, Renderer::RenderContext *context, int instanceCount,
                                                     MaterialPass *pass, unsigned int index)
 {
     if (!flag10)
-        return Render(p1, p2, instanceCount);
+        return Render(batch, context, instanceCount);
 
     PreparePassBlock(pass, index);
     ApplyPassParameters(pass, index);
     MaterialParameterBlock *block = passBlocks[index];
-    bool result = pass->Apply(p1, p2, instanceCount, block, false);
+    bool result = pass->Apply(batch, context, instanceCount, block, false);
     if (!result)
     {
         MaterialObjectManager *manager = MaterialObjectManager::Get();
@@ -1019,7 +1019,7 @@ void Graphics::MaterialPassStateArray::Resize(unsigned int count)
 // FUNCTION: 0x004F5080
 Graphics::MaterialObjectInstance::MaterialObjectInstance(
     Multithreading::SynchSafePointer<MaterialObject> *material_object)
-    : materialObject(0), semantic(0), flag10(1), passBlocks(0), inst44(0), unk48(0),
+    : materialObject(0), semantic(0), flag10(1), passBlocks(0), inst44(0), clearOverrideAfterRender(0),
       textureParameters(Multithreading::SynchSafePointer<Graphics::Texture>(0))
 {
     SetMaterialObject(material_object);
@@ -1110,12 +1110,12 @@ void Graphics::MaterialStateOverride::Apply()
 
 // From src/Rendering/0x004F5840_Graphics_MaterialObjectInstance_Render.cpp
 // FUNCTION: 0x004F5840
-bool Graphics::MaterialObjectInstance::Render(Batch *p1, Renderer::RenderContext *p2, int instanceCount)
+bool Graphics::MaterialObjectInstance::Render(Batch *batch, Renderer::RenderContext *context, int instanceCount)
 {
     if (inst44 != 0)
     {
-        bool r = inst44->Render(p1, p2, instanceCount);
-        if (unk48 == 1)
+        bool r = inst44->Render(batch, context, instanceCount);
+        if (clearOverrideAfterRender == 1)
             SetInstanceOverride(0, 0);
         return r;
     }
@@ -1152,7 +1152,7 @@ bool Graphics::MaterialObjectInstance::Render(Batch *p1, Renderer::RenderContext
             PreparePassBlock(pass, index);
             ApplyPassParameters(pass, index);
             MaterialParameterBlock *block = passBlocks[index];
-            if (!pass->Apply(p1, p2, instanceCount, block, force))
+            if (!pass->Apply(batch, context, instanceCount, block, force))
             {
                 if (flag10 == 1)
                 {

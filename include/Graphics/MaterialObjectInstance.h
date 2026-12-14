@@ -202,7 +202,7 @@ class MaterialObjectInstance : public IMemoryFootprint
     // +0x4C, 0x004F50DD)
     std::pair<MaterialSemantic *, int> semanticOverride;
     MaterialObjectInstance *inst44; // +0x44 (SetInstanceOverride 0x004F2830)
-    int unk48;                      // +0x48 (its clear-after-render flag)
+    int clearOverrideAfterRender;   // +0x48 (SetInstanceOverride 0x004F2830)
     Map<unsigned int, Multithreading::SynchSafePointer<Texture> > textureParameters; // +0x4C (0x004F50FD)
     Map<unsigned int, Vector4ArrayProvider *> vector4ArrayProviders;                 // +0x64
     Map<unsigned int, Vector4Provider *> vector4Providers;                           // +0x78
