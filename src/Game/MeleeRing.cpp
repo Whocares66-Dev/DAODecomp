@@ -316,7 +316,7 @@ void MeleeRing::BuildPlaces()
     static const unsigned int s_placesPerRing[1] = {40};
     ClampRadius();
     ValidateCountIndex();
-    radius = radius + 0.1f;
+    radius += kMeleeRingRadiusPad;
     unsigned int count = s_placesPerRing[countIndex];
     degreesPerPlace = 360.0f / count;
     corners.DeleteAllRaw();
@@ -757,7 +757,8 @@ bool MeleeRing::Claim(Math::Vector4f *out, unsigned int id, unsigned int areaId,
         return false;
     {
         Math::Vector4f point = PointAtRingHeight(*position);
-        float standRadius = (radius - 0.10000000149011612) + space + offset;
+        double radiusPad = kMeleeRingRadiusPad;
+        float standRadius = radius - radiusPad + space + offset;
         unsigned int width = WidthInPlaces((radius / standRadius) * space);
         unsigned int centrePlace = PlaceOfPoint(&point);
         point.v = _mm_sub_ps(_mm_load_ps(&point.x), centre.v);
