@@ -1,8 +1,6 @@
 // The original translation unit of the object 0x00679670..0x00679FB0 (tools/tu_map.py), functions in exe order.
 
 #include "PCH/GamePCH.h"
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "CProjectileManager.h"
 #include "CProjectile.h"
 #include "CClientExoApp.h"
@@ -31,6 +29,18 @@ template __declspec(noinline) void std::list<unsigned int>::push_back(const unsi
 CProjectile *CProjectileManager::NewProjectile()
 {
     return new CProjectile();
+}
+
+// 0x006796E0 (folded with the other slot-0 tail calls)
+void CProjectileManager::ReleaseProjectile(unsigned int id)
+{
+    RemoveProjectile(id);
+}
+
+// 0x00442940 (folded with the other slot-1 tail calls)
+void CProjectileManager::ClearProjectiles()
+{
+    RemoveAllProjectiles();
 }
 
 // FUNCTION: 0x006796F0

@@ -18,17 +18,11 @@ class CProjectileManager
     virtual ~CProjectileManager();                  // slot 2: 0x00679A90
     virtual void Update(float dt);                  // slot 3: 0x00679D20
 
-    // ReleaseLookAtAndProjectiles calls this folded wrapper for virtual slot 0.
-    __declspec(noinline) void ReleaseProjectile(unsigned int id) // 0x006796E0
-    {
-        RemoveProjectile(id);
-    }
+    // ReleaseLookAtAndProjectiles calls this wrapper for virtual slot 0 (folded with other slot-0 tail calls).
+    void ReleaseProjectile(unsigned int id); // 0x006796E0
 
-    // DestroyContents calls this folded wrapper for virtual slot 1.
-    __declspec(noinline) void ClearProjectiles() // 0x00442940
-    {
-        RemoveAllProjectiles();
-    }
+    // DestroyContents calls this wrapper for virtual slot 1 (folded with other slot-1 tail calls).
+    void ClearProjectiles(); // 0x00442940
 
     CProjectile *NewProjectile();                                // 0x00679670: new CProjectile (this unused)
     unsigned int PickTargetHook(int result);                     // 0x006797D0
