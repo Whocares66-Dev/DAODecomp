@@ -18,7 +18,7 @@ class CurveListReader : public Gff4::ListReader
     using Gff4::ListReader::operator=;
     // a list and at least one element, tested in place on the reader
     // (ActionSound::Update 0x007D3149: add eax,4)
-    __forceinline bool HasKeys() const
+    bool HasKeys() const
     {
         return static_cast<int>(Gff4::ListCount(*this)) > 0;
     }
@@ -34,7 +34,7 @@ class Curve
     float SlopeAt(float t);
     // ActionSound::Update reads the vertex list at +0x04 (0x007D3149) and
     // skips the curve if the list is null or its signed count is nonpositive.
-    __forceinline bool HasVertices() const
+    bool HasVertices() const
     {
         return vertices.HasKeys();
     }
