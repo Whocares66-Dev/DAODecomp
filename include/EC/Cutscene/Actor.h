@@ -231,12 +231,10 @@ class __declspec(align(16)) Actor
     ECBase::ECString mappingTag;  // +0x44
     char mappingRequired;         // +0x60
     char pad_0061[0x3];
-    float fov; // +0x64
-    char pad_0068[0x8];
-    Math::Vector4f travelSlope; // +0x70
-    int cameraTarget;           // +0x80
-    Actor *cameraTargetActor;   // +0x84 (structs.csv: EC::Cutscene::Actor*)
-    char pad_0088[0x8];
+    float fov;                            // +0x64
+    Math::Vector4f travelSlope;           // +0x70
+    int cameraTarget;                     // +0x80
+    Actor *cameraTargetActor;             // +0x84 (structs.csv: EC::Cutscene::Actor*)
     Math::Vector4f basePosition;          // +0x90
     Quaternion baseOrientation;           // +0xA0
     Math::Vector4f position;              // +0xB0
@@ -247,20 +245,19 @@ class __declspec(align(16)) Actor
     Math::Vector4f finalPos;              // +0x100
     Quaternion finalOri;                  // +0x110
     unsigned char hasClipTravelTransform; // +0x120
-    char pad_0121[0xF];
-    Math::Vector4f clipTravelPosition; // +0x130
-    Quaternion clipTravelOrientation;  // +0x140
-    CutscenePlayer *player;            // +0x150
-    Graphics::IBaseObject *model;      // +0x154: ResetModelAnimation 0x007CE600 calls its slot 19
-                                       // (+0x4C, AsAnimatable) and that IAnimatable's slot 39 (+0x9C)
-    LookAt *lookAt;                    // +0x158
-    bool hasHeadtrackingAction;        // +0x15C
-    bool headtrackingCacheValid;       // +0x15D
-    bool realignWanted;                // +0x15E
-    bool realignSkipsToleranceTest;    // +0x15F
-    bool realigned;                    // +0x160
-    bool realignForced;                // +0x161
-    bool movedThisStep;                // +0x162
+    Math::Vector4f clipTravelPosition;    // +0x130
+    Quaternion clipTravelOrientation;     // +0x140
+    CutscenePlayer *player;               // +0x150
+    Graphics::IBaseObject *model;         // +0x154: ResetModelAnimation 0x007CE600 calls its slot 19
+                                          // (+0x4C, AsAnimatable) and that IAnimatable's slot 39 (+0x9C)
+    LookAt *lookAt;                       // +0x158
+    bool hasHeadtrackingAction;           // +0x15C
+    bool headtrackingCacheValid;          // +0x15D
+    bool realignWanted;                   // +0x15E
+    bool realignSkipsToleranceTest;       // +0x15F
+    bool realigned;                       // +0x160
+    bool realignForced;                   // +0x161
+    bool movedThisStep;                   // +0x162
     char pad_0163[0x1];
     float nextRealignTime; // +0x164
     ECBase::ECHashMap<ECBase::ECString, Multithreading::SynchSafePointer<Animation::AnimationTree> >
