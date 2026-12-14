@@ -8,8 +8,8 @@ namespace XMLParser2
 class ExpatParser
 {
   public:
-    ExpatParser() throw();                // 0x008514F0
-    ~ExpatParser() throw();               // 0x00851510
+    ExpatParser();                        // 0x008514F0
+    ~ExpatParser();                       // 0x00851510
     bool Parse(void *buffer, int length); // 0x00851520
 
     static XML_Memory_Handling_Suite s_memorySuite;

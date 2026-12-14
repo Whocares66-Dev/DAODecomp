@@ -8,7 +8,7 @@ class PointerArray
     void *data;
     unsigned int count;
 
-    void Free() throw();
+    void Free();
     void DeleteAllRaw(); // 0x007CAD90: deletes every element, then frees the array
     // Deletes each non-null element through its virtual destructor and clears its
     // slot (IAreaLayout::Clear).

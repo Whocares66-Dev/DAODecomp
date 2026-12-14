@@ -103,7 +103,7 @@ bool CVirtualMachineScript::ParseHeader(Resources *resource)
 }
 
 // FUNCTION: 0x00A2CFF0
-CVirtualMachineStack::CVirtualMachineStack() throw()
+CVirtualMachineStack::CVirtualMachineStack()
 {
     sp = 0;
     bp = 0;

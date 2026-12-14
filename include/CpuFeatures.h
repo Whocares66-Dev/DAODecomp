@@ -4,12 +4,12 @@
 // at 0x00C2BF50 (guard 0x00C2BF54, so at most 4 bytes) and registers an exit
 // stub that is a lone ret (0x00AD5810): an empty, inline, user-declared
 // destructor. Detect (0x004D25E0) stores DetectSSE at +0 and DetectSSE2 at +1.
-// The constructor is throw(): Get registers the exit stub with no unwind state
-// around the construction.
+// The constructor's body is in Get's unit and cannot throw, so Get registers
+// the exit stub with no unwind state around the construction.
 class CpuFeatures
 {
   public:
-    CpuFeatures() throw(); // 0x004D2600
+    CpuFeatures(); // 0x004D2600
     ~CpuFeatures()
     {
     }

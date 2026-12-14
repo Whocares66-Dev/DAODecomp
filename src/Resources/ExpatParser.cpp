@@ -13,7 +13,7 @@
 #include "XMLParser2/IXMLParser.h"
 
 // FUNCTION: 0x008514F0
-XMLParser2::ExpatParser::ExpatParser() throw()
+XMLParser2::ExpatParser::ExpatParser()
 {
     parser = XML_ParserCreate_MM(0, &s_memorySuite, 0);
 }

@@ -28,7 +28,7 @@ class CVirtualMachineStack
     Cell *values;           // +0x10 cell values
     CVirtualMachine *owner; // +0x14
 
-    CVirtualMachineStack() throw();                     // the compiler-made stack constructor, out of
+    CVirtualMachineStack();                             // the compiler-made stack constructor, out of
                                                         // line in CVirtualMachine's constructor
     ~CVirtualMachineStack();                            // 0x00A2F7E0
     int GetDword_0x0();                                 // 0x004621C0, the linker-folded `mov eax,[ecx]` getter

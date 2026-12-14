@@ -33,7 +33,7 @@ class IGUISystem : public SmartData::SmartObject
     IGUISystem()
     {
     }
-    static __declspec(noinline) Messages::ClassInfo *StaticClassIdPtr() throw() // 0x00401DB0
+    static __declspec(noinline) Messages::ClassInfo *StaticClassIdPtr() // 0x00401DB0
     {
         static Messages::ClassInfo s_classInfo = {-1, 0};
         static Messages::ClassInfoLink link(&s_classInfo, SmartData::SmartObject::StaticClassInfo());

@@ -66,7 +66,7 @@ void CpuFeatures::Detect()
 }
 
 // FUNCTION: 0x004D2600
-CpuFeatures::CpuFeatures() throw()
+CpuFeatures::CpuFeatures()
 {
     Detect();
 }

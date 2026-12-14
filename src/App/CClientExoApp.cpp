@@ -1885,7 +1885,7 @@ void SaveGameMessage::vf20(int, int, int, int)
 }
 
 // folded in the exe with Stub::ClearDword_0x0 (0x00451780)
-ResourceSlot::ResourceSlot() throw() : ptr(0)
+ResourceSlot::ResourceSlot() : ptr(0)
 {
 }
 

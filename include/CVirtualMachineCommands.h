@@ -11,7 +11,7 @@ class __single_inheritance CVirtualMachineCommands : public CVirtualMachineCmdIm
 {
   public:
     typedef int (CVirtualMachineCommands::*CommandHandler)(int, int);
-    virtual ~CVirtualMachineCommands() throw();
+    virtual ~CVirtualMachineCommands();
     virtual void InitializeCommands();
     virtual int ExecuteCommand(int commandId, int parameterCount);
     virtual void ReportMessage(const ECBase::ECString *text);

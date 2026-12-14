@@ -276,7 +276,7 @@ bool ECFileAccess::DirectoryEntry::operator<(const DirectoryEntry &other) const
 namespace ECFileAccess
 {
 // FUNCTION: 0x004C8F60
-bool DeleteFile(const ECBase::ECString &path) throw()
+bool DeleteFile(const ECBase::ECString &path)
 {
     if (DeleteFileW(path.c_str()))
     {

@@ -22,7 +22,7 @@ class Resource;
 struct ResourceSlot
 {
     Resource *ptr;
-    ResourceSlot() throw(); // 0x00451780 (folded Stub::ClearDword_0x0)
+    ResourceSlot(); // 0x00451780 (folded Stub::ClearDword_0x0)
 };
 
 template <class T> class WStringMap;

@@ -297,7 +297,7 @@ extern CClientOptions *g_ClientOptions;
 
 namespace ECFileAccess
 {
-bool DeleteFile(const ECBase::ECString &path) throw();
+bool DeleteFile(const ECBase::ECString &path);
 
 bool RemoveDirectory(const ECBase::ECString *path);
 
