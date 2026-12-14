@@ -3326,7 +3326,6 @@ int AchievementManagerImpl::FUN_004419B0(const AchievementManagerParameters::Off
 }
 
 } // namespace Fesl
-#pragma pointers_to_members(full_generality, multiple_inheritance)
 
 // FUNCTION: 0x00441B90
 void Fesl::AchievementManagerImpl::FUN_00441B90(TxnPacket *input, int unused)

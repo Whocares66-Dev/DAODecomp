@@ -86,12 +86,12 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     void FUN_00441FE0();                                // 0x00441FE0
     void FUN_00442090(TxnPacket *response, int unused); // 0x00442090
 
-    AchievementGroupEntry *FindGroup(const char *group);                                   // 0x00439C00
-    __declspec(noalias) void CollectOfflineGroupNames(const char ***out, unsigned *count); // 0x0043C480
-    __declspec(noalias) void FUN_00440600(const char ***names, int *count);                // 0x00440600
-    void FUN_00441450(TxnPacket *response, int unused);                                    // 0x00441450
-    void FUN_00441330(const AchievementDefinitionEntry &entry);                            // 0x00441330
-    void UpsertEntry(const AchievementDefinitionEntry &entry);                             // 0x0043D000
+    AchievementGroupEntry *FindGroup(const char *group);               // 0x00439C00
+    void CollectOfflineGroupNames(const char ***out, unsigned *count); // 0x0043C480
+    void FUN_00440600(const char ***names, int *count);                // 0x00440600
+    void FUN_00441450(TxnPacket *response, int unused);                // 0x00441450
+    void FUN_00441330(const AchievementDefinitionEntry &entry);        // 0x00441330
+    void UpsertEntry(const AchievementDefinitionEntry &entry);         // 0x0043D000
 
     void FUN_0043BBD0(TxnPacket *response, int unused);     // 0x0043BBD0
     void FUN_0043C940(TxnPacket *, AchievementGrantList *); // 0x0043C940
