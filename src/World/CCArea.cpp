@@ -379,10 +379,10 @@ static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::V
     // The forward vector goes in the storage reserved for the normalized side vector.
     Vector3::Normalized(&fwd, &dir);
     const Vector3f &(*const unitZ)() = &Vector3f::UnitZ; // called out of line here, as in CProjectileCollision
-    const float *u = &unitZ().x;
-    dir.x = fwd.y * u[2] - fwd.z * u[1];
-    dir.y = fwd.z * u[0] - fwd.x * u[2];
-    dir.z = fwd.x * u[1] - fwd.y * u[0];
+    const Vector3f &up = unitZ();
+    dir.x = fwd.y * up.z - fwd.z * up.y;
+    dir.y = fwd.z * up.x - fwd.x * up.z;
+    dir.z = fwd.x * up.y - fwd.y * up.x;
     return &dir;
 }
 
@@ -3844,16 +3844,6 @@ int CCArea::WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, con
         CWalkHitInfo *collision;
         Math::Vector4f perpendicular, direction, temporary;
 
-        static __forceinline Math::Vector4f &Add(Math::Vector4f &out, const Math::Vector4f &a, __m128 b)
-        {
-            out.v = _mm_add_ps(_mm_load_ps(&a.x), b);
-            return out;
-        }
-        static __forceinline Math::Vector4f &Subtract(Math::Vector4f &out, const Math::Vector4f &a, __m128 b)
-        {
-            out.v = _mm_sub_ps(_mm_load_ps(&a.x), b);
-            return out;
-        }
         __forceinline void ScalePerpendicular(float tangentX)
         {
             scale = *width;
@@ -3878,13 +3868,15 @@ int CCArea::WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, con
     if (result == 1)
     {
         __m128 dir = _mm_load_ps(&work.direction.x);
-        result = WalkSegment(Work::Add(work.temporary, start, dir), Work::Add(work.perpendicular, end, dir), height,
-                             work.collision);
+        work.perpendicular.v = _mm_add_ps(_mm_load_ps(&end.x), dir);
+        work.temporary.v = _mm_add_ps(_mm_load_ps(&start.x), dir);
+        result = WalkSegment(work.temporary, work.perpendicular, height, work.collision);
         if (result == 1)
         {
             __m128 dir2 = _mm_load_ps(&work.direction.x);
-            result = WalkSegment(Work::Subtract(work.perpendicular, start, dir2),
-                                 Work::Subtract(work.temporary, end, dir2), height, work.collision);
+            work.temporary.v = _mm_sub_ps(_mm_load_ps(&end.x), dir2);
+            work.perpendicular.v = _mm_sub_ps(_mm_load_ps(&start.x), dir2);
+            result = WalkSegment(work.perpendicular, work.temporary, height, work.collision);
         }
     }
     return result;
