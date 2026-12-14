@@ -3,7 +3,6 @@
 
 #include "PCH/CorePCH.h"
 #include "Math/Vector3.h"
-#include "Math/VectorComponents.h"
 #include "Math/Vector3f.h"
 #include <math.h>
 #include "Math/Vector4f.h"
@@ -11,6 +10,16 @@
 #include <xmmintrin.h>
 #include "Quaternion.h"
 #include "Math/Math.h"
+
+static inline const float *VectorComponents(const Math::Vector4f *value)
+{
+    return value->v.m128_f32;
+}
+
+static inline const float *VectorComponents(const float *xyz)
+{
+    return xyz;
+}
 
 static inline float LengthSquaredXYZ(const float xyz[3])
 {
@@ -21,7 +30,7 @@ static inline float LengthSquaredXYZ(const float xyz[3])
 // FUNCTION: 0x004EDE50
 template <class V> Math::Vector4f *__cdecl Vector3::NormalizedOrXAxis(Math::Vector4f *out, const V *input)
 {
-    float lengthSquared = LengthSquaredXYZ(Math::VectorComponents(input));
+    float lengthSquared = LengthSquaredXYZ(VectorComponents(input));
     if (lengthSquared <= 1e-06f)
     {
         const Vector3f &unitX = Vector3f::UnitX();
@@ -34,7 +43,7 @@ template <class V> Math::Vector4f *__cdecl Vector3::NormalizedOrXAxis(Math::Vect
         float estimate;
         _mm_store_ss(&estimate, _mm_rsqrt_ss(_mm_load_ss(&lengthSquared)));
         float inverseLength = (3.0 - estimate * estimate * lengthSquared) * 0.5 * estimate;
-        const float *v = Math::VectorComponents(input);
+        const float *v = VectorComponents(input);
         float normalizedY = inverseLength * v[1];
         float normalizedZ = v[2] * inverseLength;
         out->x = inverseLength * v[0];
@@ -1111,7 +1120,7 @@ Quaternion Quaternion::FromTo(const float from[3], const float to[3])
         return result;
     }
 
-    if (Vector3::Equals(from, &Vector3::UnitY()->x))
+    if (Vector3::Equals(from, Vector3::UnitY()->simd.m128_f32))
         return Quaternion(0.0f, 0.0f, 1.0f, 0.0f);
     return Quaternion(0.0f, 1.0f, 0.0f, 0.0f);
 }
@@ -1123,16 +1132,15 @@ Quaternion Quaternion::FromYawPitchRoll(float yaw, float pitch, float roll)
     roll *= kRadiansPerDegree;
     yaw *= kRadiansPerDegree;
     pitch *= kRadiansPerDegree;
-    const float *ay = &Vector3::UnitY()->x;
-    const float *ax = &Vector3f::UnitX().x;
-    const float *az = &Vector3f::UnitZ().x;
-    Quaternion qY;
-    Quaternion qX;
-    Quaternion qZ;
+    const Vector3f &yAxis = *Vector3::UnitY();
+    const Vector3f &xAxis = Vector3f::UnitX();
+    const Vector3f &zAxis = Vector3f::UnitZ();
     Quaternion zx;
     Quaternion result;
-    Quaternion::Multiply(&result, *Quaternion::Multiply(&zx, *qZ.FromAxisAngle(az, yaw), *qX.FromAxisAngle(ax, pitch)),
-                         *qY.FromAxisAngle(ay, roll));
+    Quaternion::Multiply(&result,
+                         *Quaternion::Multiply(&zx, *Quaternion().FromAxisAngle(zAxis.simd.m128_f32, yaw),
+                                               *Quaternion().FromAxisAngle(xAxis.simd.m128_f32, pitch)),
+                         *Quaternion().FromAxisAngle(yAxis.simd.m128_f32, roll));
     return result;
 }
 
@@ -1157,7 +1165,7 @@ float Quaternion::Pitch(Quaternion *q)
     float yy = y * y;
     float xx = x * x;
     float horizontalSquared = yy + xx;
-    float horizontal = sqrt(static_cast<double>(horizontalSquared));
+    float horizontal = sqrtf(horizontalSquared);
     float radians = atan2(z, horizontal);
     return radians * (180.0f / 3.14159f);
 }
@@ -1168,11 +1176,13 @@ float Quaternion::Roll(Quaternion q)
     const float kRadiansPerDegree = 3.14159f / 180.0f;
     {
         Quaternion product;
-        q = *Multiply(&product, *Quaternion().FromAxisAngle(&Vector3f::UnitZ().x, -Yaw(&q) * kRadiansPerDegree), q);
+        q = *Multiply(&product,
+                      *Quaternion().FromAxisAngle(Vector3f::UnitZ().simd.m128_f32, -Yaw(&q) * kRadiansPerDegree), q);
     }
     {
         Quaternion product;
-        q = *Multiply(&product, *Quaternion().FromAxisAngle(&Vector3f::UnitX().x, -Pitch(&q) * kRadiansPerDegree), q);
+        q = *Multiply(&product,
+                      *Quaternion().FromAxisAngle(Vector3f::UnitX().simd.m128_f32, -Pitch(&q) * kRadiansPerDegree), q);
     }
     {
         AxisVector3 xAxisForZ, xAxisForX;
@@ -1203,7 +1213,7 @@ template <class V> float __cdecl Vector3::Elevation(const V *v)
     float xx = x * x;
     float yy = y * y;
     float horizontalSquared = yy + xx;
-    float horizontal = sqrt(static_cast<double>(horizontalSquared));
+    float horizontal = sqrtf(horizontalSquared);
     float radians = atan2(z, horizontal);
     return radians * (180.0f / 3.14159f);
 }

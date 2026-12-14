@@ -4,7 +4,6 @@
 #include "PCH/CorePCH.h"
 #include "Math/Float4.h"
 #include "Math/Vector3.h"
-#include "Math/VectorComponents.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
@@ -67,12 +66,20 @@ Math::VectorUA4f *Math::VectorUA4f::SetFromVector3W(const float *xyz, float w)
     return this;
 }
 
+template <class V> static inline bool EqualXYZ(const V *a, const V *b)
+{
+    return a->x == b->x && a->y == b->y && a->z == b->z;
+}
+
+static inline bool EqualXYZ(const float *a, const float *b)
+{
+    return a[0] == b[0] && a[1] == b[1] && a[2] == b[2];
+}
+
 // FUNCTION: 0x004D4EB0
 template <class V> bool Vector3::Equals(const V *left, const V *right)
 {
-    const float *a = Math::VectorComponents(left);
-    const float *b = Math::VectorComponents(right);
-    return a[0] == b[0] && a[1] == b[1] && a[2] == b[2];
+    return EqualXYZ(left, right);
 }
 
 template bool Vector3::Equals(const Vector3 *, const Vector3 *);
