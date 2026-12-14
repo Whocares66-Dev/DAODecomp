@@ -323,6 +323,25 @@ fail:
 
 // FUNCTION: 0x004F8DC0 ECBase::ECDynArray<Graphics::IAnimatableNode *>::At
 
+namespace
+{
+struct HeadBone
+{
+    Graphics::IAnimatableNode *node;
+    int index;
+};
+
+static inline HeadBone GetHeadBone(GraphicsStructures::Object *owner)
+{
+    HeadBone head;
+    head.index = owner ? owner->headBaseNodeIndex : -1;
+    head.node = 0;
+    if (head.index >= 0)
+        head.node = *owner->boneNodes.At(head.index);
+    return head;
+}
+} // namespace
+
 // FUNCTION: 0x004F8DF0
 bool __cdecl Graphics::ProvideVector4Parameter(int usageId, Renderer::RenderContext *renderContext,
                                                Graphics::MaterialParam *parameter,
@@ -348,19 +367,10 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, Renderer::RenderCont
         v.w = Renderer::FrameBufferEffects::s_viewportScaleY;
         break;
     case 0x1e: {
-        GraphicsStructures::Object *owner = renderContext->drawnObject->owner;
-        int headIndex = owner ? owner->headBaseNodeIndex : -1;
-        bool valid = headIndex >= 0;
-        volatile int savedIndex = headIndex;
-        if (valid)
-        {
-            Graphics::IAnimatableNode *head = *owner->boneNodes.At(headIndex);
-            if (head != 0)
-            {
-                head->GetWorldTranslation(&v.x);
-            }
-        }
-        v.w = (float)(int &)savedIndex;
+        const HeadBone head = GetHeadBone(renderContext->drawnObject->owner);
+        if (head.node)
+            head.node->GetWorldTranslation(&v.x);
+        v.w = static_cast<float>(head.index);
         break;
     }
     default:
