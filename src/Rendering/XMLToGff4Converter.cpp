@@ -334,16 +334,16 @@ int GraphicsStructures::XMLToGff4Converter::ParseEmitterAttachmentType(ECBase::E
 void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexData(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
     ECBase::ECString trimmed = xmlNode->GetText().Trim(L" \t\n");
-    ParseFloatListText(trimmed, &v05c);
-    f9c = true;
+    ParseFloatListText(trimmed, &shapeVertices);
+    hasShapeVertices = true;
 }
 
 // FUNCTION: 0x00597220
 void GraphicsStructures::XMLToGff4Converter::ReadXMLIndexData(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
     ECBase::ECString trimmed = xmlNode->GetText().Trim(L" \t\n");
-    ParseIntListText(trimmed, &v06c);
-    f9d = true;
+    ParseIntListText(trimmed, &shapeIndices);
+    hasShapeIndices = true;
 }
 
 // FUNCTION: 0x00597530
@@ -1394,9 +1394,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadPHYMeshShape(XML_Document_Node 
         SetDwordFieldById(flatRef, Gff4::FieldId::MMHShapeMeshHeightFieldAxis, heightAxis);
         SetFloatFieldById(flatRef, Gff4::FieldId::MMHShapeMeshHeightFieldExtent, heightExtent);
     }
-    if (f9d && f9c)
+    if (hasShapeIndices && hasShapeVertices)
     {
-        Physics::MemoryStream *s = CookPHYMeshShape(&v05c, &v06c, false, heightAxis, heightExtent);
+        Physics::MemoryStream *s = CookPHYMeshShape(&shapeVertices, &shapeIndices, false, heightAxis, heightExtent);
         if (s != 0)
         {
             Physics::MemoryReadStream buf = s->MakeReadStream();
@@ -1406,10 +1406,10 @@ void GraphicsStructures::XMLToGff4Converter::ReadPHYMeshShape(XML_Document_Node 
             delete s;
         }
     }
-    v05c.clear();
-    v06c.clear();
-    f9c = false;
-    f9d = false;
+    shapeVertices.clear();
+    shapeIndices.clear();
+    hasShapeVertices = false;
+    hasShapeIndices = false;
 }
 
 namespace
@@ -1431,9 +1431,9 @@ struct StringListRegistration
 void GraphicsStructures::XMLToGff4Converter::StorePHYMeshShapeCookedData(XML_Document_Node *xmlNode,
                                                                          Gff4::FlatRef *flatRef)
 {
-    if (f9d && f9c)
+    if (hasShapeIndices && hasShapeVertices)
     {
-        Physics::MemoryStream *s = CookPHYMeshShape(&v05c, &v06c, true, 0, 0.0f);
+        Physics::MemoryStream *s = CookPHYMeshShape(&shapeVertices, &shapeIndices, true, 0, 0.0f);
         if (s)
         {
             Physics::MemoryReadStream rs = s->MakeReadStream();
@@ -1443,10 +1443,10 @@ void GraphicsStructures::XMLToGff4Converter::StorePHYMeshShapeCookedData(XML_Doc
             delete s;
         }
     }
-    v05c.clear();
-    v06c.clear();
-    f9c = false;
-    f9d = false;
+    shapeVertices.clear();
+    shapeIndices.clear();
+    hasShapeVertices = false;
+    hasShapeIndices = false;
 }
 
 // FUNCTION: 0x0059DCD0
@@ -1481,7 +1481,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLData(XML_Document_Node *node
         }
         else
         {
-            v0a8.push_back(stream);
+            streamData.push_back(stream);
         }
         PushNodeType(ECBase::ECString(L"Data"));
     }
@@ -1532,8 +1532,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelHierarchy(XML_Document_
         {
             unsigned int index = 0;
             WStringMap<Gff4::FlatRef>::Iterator it;
-            for (l0d4.Begin(it); it.valid; l0d4.Next(it), ++index)
-                SetDwordFieldById(&l0d4.Value(it), Gff4::FieldId::MMHExportControllerIndex, index);
+            for (exportRefs.Begin(it); it.valid; exportRefs.Next(it), ++index)
+                SetDwordFieldById(&exportRefs.Value(it), Gff4::FieldId::MMHExportControllerIndex, index);
             SetDwordFieldById(out, Gff4::FieldId::MMHTotalExports, index);
         }
     }
@@ -1941,7 +1941,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLAttribute(XML_Document_Node 
 void GraphicsStructures::XMLToGff4Converter::ReadXMLExport(XML_Document_Node *node, Gff4::FlatRef *out)
 {
     ECBase::ECString name = node->GetAttribute(L"ExportName", g_emptyString).ToLowerAscii();
-    l0d4[name] = *out;
+    exportRefs[name] = *out;
     out->SetStringField(Gff4::FieldId::MMHExportExportName, &name);
     SetDwordFieldById(out, Gff4::FieldId::MMHExportTagVariableType,
                       GetExportValueId(&node->GetAttribute(L"TagName", g_emptyString)));
@@ -2101,7 +2101,7 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
     MeshChunkXMLBuilder *builder = new MeshChunkXMLBuilder(new MeshChunk, NullRef(), 0, 0, 0, 0);
     if (!builder)
         return;
-    for (StreamData **it = v0a8.Begin(); it != v0a8.End(); ++it)
+    for (StreamData **it = streamData.Begin(); it != streamData.End(); ++it)
     {
         StreamDataXMLBuilder *stream = new StreamDataXMLBuilder;
         stream->keepFormat = 1;
@@ -2181,7 +2181,7 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
         list.GetElement(ref, i, view);
         WriteVertexDeclaratorElement(&elements[i], &ref);
     }
-    v0a8.DeleteAll(false);
+    streamData.DeleteAll(false);
     delete builder;
 }
 
@@ -2419,8 +2419,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
 
 // FUNCTION: 0x005A60D0
 GraphicsStructures::XMLToGff4Converter::XMLToGff4Converter(const char *xml, int size)
-    : root(0), f9c(false), f9d(false), unkA0(0), fA4(false), v0a8(0), meshChunk(0), shapeVolume(0.0f), nodeStack(0),
-      boneIndexCount(0), l0d4(NullRef()), f108(0x20484d4d, 0x312e3056), f1b4(0x20594850, 0x312e3056)
+    : root(0), hasShapeVertices(false), hasShapeIndices(false), unkA0(0), fA4(false), streamData(0), meshChunk(0),
+      shapeVolume(0.0f), nodeStack(0), boneIndexCount(0), exportRefs(NullRef()), mmhFile(0x20484d4d, 0x312e3056),
+      phyFile(0x20594850, 0x312e3056)
 {
     XMLParser3000::ExpatParser parser;
     XML_Document_Node *node = new XML_Document_Node;
@@ -2493,7 +2494,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes(XML_Document_Node
                 else if (name.EqualsNoCase(L"NodeTerrain"))
                     offset = file->AllocStruct(tmplTerrain, 0);
                 else if (name.EqualsNoCase(L"NodeGUI"))
-                    offset = file->AllocStruct(unk29C, 0);
+                    offset = file->AllocStruct(tmplGUI, 0);
                 else if (name.EqualsNoCase(L"NodeCloth"))
                     offset = file->AllocStruct(tmplCloth, 0);
                 else if (name.EqualsNoCase(L"MeshGroup"))
@@ -3480,11 +3481,11 @@ bool GraphicsStructures::XMLToGff4Converter::BuildMMH(unsigned char **outData, i
     {
         return false;
     }
-    DefineMMHTemplates(root, &f108);
+    DefineMMHTemplates(root, &mmhFile);
     Gff4::FlatRef ref;
-    f108.GetRootRef(&ref);
+    mmhFile.GetRootRef(&ref);
     ReadXMLModelNodes(root, &ref);
-    f108.BuildImage(platform, outData, outSize);
+    mmhFile.BuildImage(platform, outData, outSize);
     return true;
 }
 
@@ -3497,11 +3498,11 @@ bool GraphicsStructures::XMLToGff4Converter::BuildPHY(unsigned char **outData, i
     {
         return false;
     }
-    DefinePHYTemplates(&f1b4);
+    DefinePHYTemplates(&phyFile);
     Gff4::FlatRef ref;
-    f1b4.GetRootRef(&ref);
+    phyFile.GetRootRef(&ref);
     unsigned char r = ReadXMLPhysicsNodes(root, &ref);
     *hasPhysics = r;
-    f1b4.BuildImage(platform, outData, outSize);
+    phyFile.BuildImage(platform, outData, outSize);
     return true;
 }
