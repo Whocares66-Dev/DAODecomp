@@ -2929,24 +2929,18 @@ void CCCreature::ApplyRootMotion(float dt)
     model.rotation.Quaternion::Quaternion(currentModel->GetOrientation());
     RootMotion *rootMotion = &anim->rootMotion;
     RootMotionVectors vectors;
-    vectors.adjusted.x = 0.0f;
-    vectors.adjusted.y = 0.0f;
-    vectors.adjusted.z = 0.0f;
+    SetXYZ(vectors.adjusted, 0.0f, 0.0f, 0.0f);
     vectors.adjusted.w = 1.0f;
     Quaternion adjustedRotation;
     adjustedRotation.w = 1.0f;
     adjustedRotation.x = 0.0f;
     adjustedRotation.y = 0.0f;
     adjustedRotation.z = 0.0f;
-    vectors.source.x = position.x;
-    vectors.source.y = position.y;
-    vectors.source.z = position.z;
+    SetXYZ(vectors.source, position.x, position.y, position.z);
     Math::Vector4f destination(vectors.source.x, vectors.source.y, vectors.source.z);
     Vector3f direction(orientation.x, orientation.y, orientation.z);
     Math::Vector4f motionPosition(vectors.source.x, vectors.source.y, vectors.source.z);
-    vectors.orientation.x = orientation.x;
-    vectors.orientation.y = orientation.y;
-    vectors.orientation.z = orientation.z;
+    SetXYZ(vectors.orientation, orientation.x, orientation.y, orientation.z);
     const bool moved = rootMotion->Update(&motionPosition, &vectors.orientation, static_cast<int>(dt * 1000.0));
     if (moved)
         vectors.source.v = rootMotion->position.v;
@@ -2965,12 +2959,8 @@ void CCCreature::ApplyRootMotion(float dt)
             Quaternion goalRot(0.0f, 0.0f, 0.0f, 1.0f);
             Math::Vector4f goalPos;
             goalPos.w = 1.0f;
-            goalPos.x = 0.0f;
-            goalPos.y = 0.0f;
-            goalPos.z = 0.0f;
-            stepPosition.x = motionPosition.x;
-            stepPosition.y = motionPosition.y;
-            stepPosition.z = motionPosition.z;
+            SetXYZ(goalPos, 0.0f, 0.0f, 0.0f);
+            SetXYZ(stepPosition, motionPosition.x, motionPosition.y, motionPosition.z);
             stepPosition.w = 1.0f;
             __declspec(align(16)) Quaternion angles;
             alignment->StepToGoal(dt, &model.position, &model.rotation, &stepPosition,
@@ -3006,9 +2996,7 @@ void CCCreature::ApplyRootMotion(float dt)
     {
         RefreshGroundCache();
         motionPosition.z = groundHeight;
-        stepPosition.x = motionPosition.x;
-        stepPosition.y = motionPosition.y;
-        stepPosition.z = motionPosition.z;
+        SetXYZ(stepPosition, motionPosition.x, motionPosition.y, motionPosition.z);
         stepPosition.w = 1.0f;
         Quaternion angles;
         reachedGoal = alignment->StepToGoal(dt, &model.position, &model.rotation, &stepPosition,
@@ -6670,12 +6658,8 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
             int area = areaId;
             if (!world->CircleClear(area, &geometry.centre, radius, false, false))
             {
-                endpoints.low.x = 0;
-                endpoints.low.y = 0;
-                endpoints.low.z = 0;
-                endpoints.high.x = 0;
-                endpoints.high.y = 0;
-                endpoints.high.z = 0;
+                SetXYZ(endpoints.low, 0.0f, 0.0f, 0.0f);
+                SetXYZ(endpoints.high, 0.0f, 0.0f, 0.0f);
                 for (unsigned i = 0; i < count; ++i)
                 {
                     if (!places[i]->disabled)
@@ -6698,12 +6682,8 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
             {
                 meleeRings.At(index)->ClearNearOnly();
             }
-            endpoints.high.x = 0;
-            endpoints.high.y = 0;
-            endpoints.high.z = 0;
-            endpoints.low.x = 0;
-            endpoints.low.y = 0;
-            endpoints.low.z = 0;
+            SetXYZ(endpoints.high, 0.0f, 0.0f, 0.0f);
+            SetXYZ(endpoints.low, 0.0f, 0.0f, 0.0f);
             for (unsigned i = 0; i < count; ++i)
             {
                 if (!places[i]->disabled && !places[i]->nearOnly)
@@ -6723,9 +6703,7 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
         // The triangle endpoints have gone out of use. Perception reuses both vector slots.
         PerceivedBody &body = *new (&endpoints) PerceivedBody;
         int id = perceivedIds.Begin(body.it);
-        body.position.x = 0;
-        body.position.y = 0;
-        body.position.z = 0;
+        SetXYZ(body.position, 0.0f, 0.0f, 0.0f);
         while (body.it.second == true && id != CGameObject_data.Get())
         {
             CCCreature *other = g_clientExoApp->GetCreatureById(id);
@@ -10150,9 +10128,7 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
     } sight;
     Math::Vector4f &to = sight.to;
     Math::Vector4f &from = sight.from;
-    from.x = position.x;
-    from.y = position.y;
-    from.z = position.z;
+    SetXYZ(from, position.x, position.y, position.z);
     unsigned own = CGameObject_data.Get();
     from.z += 1.7999999523162842;
     *stealthed = false;
