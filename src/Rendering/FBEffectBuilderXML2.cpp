@@ -323,7 +323,9 @@ void Renderer::FBEffectBuilderXML2::ReadElementAttributes(const wchar_t **attrs)
     case 6:
         if (_wcsicmp(attrs[0], L"id") == 0 && attrs[2] != 0 && _wcsicmp(attrs[2], L"event") == 0)
         {
-            goto buildStage;
+            ECBase::ECString stageName(attrs[1]);
+            stage = new FrameBufferStage(stageName, ParseFBEffectEvent(attrs[3]));
+            return;
         }
         {
             int errorState = 10;
@@ -349,12 +351,6 @@ void Renderer::FBEffectBuilderXML2::ReadElementAttributes(const wchar_t **attrs)
     default:
         return;
     }
-buildStage: {
-    ECBase::ECString stageName(attrs[1]);
-    stage = new FrameBufferStage(stageName, ParseFBEffectEvent(attrs[3]));
-    return;
-}
-
 buildFilter:
     ECBase::ECString name(attrs[1]);
     ECBase::ECString material(g_emptyString);
