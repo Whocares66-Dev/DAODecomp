@@ -16,7 +16,7 @@ CBWCBlowFish::Block::Block(unsigned int a, unsigned int b)
 }
 
 // FUNCTION: 0x004EF0B0
-__declspec(noinline) CBWCBlowFish::State::State(Block initial) : first(0, 0), second(0, 0)
+CBWCBlowFish::State::State(Block initial) : first(0, 0), second(0, 0)
 {
     memset(pArray, 0, sizeof(pArray));
     memset(sBox, 0, sizeof(sBox));
@@ -30,7 +30,7 @@ CBWCBlowFish::CBWCBlowFish() : state(Block(0, 0))
 }
 
 // FUNCTION: 0x004EF140
-__declspec(noinline) int CBWCBlowFish::InitTables()
+int CBWCBlowFish::InitTables()
 {
     const unsigned int initialP[18] = {0x243F6A88u, 0x85A308D3u, 0x13198A2Eu, 0x03707344u, 0xA4093822u, 0x299F31D0u,
                                        0x082EFA98u, 0xEC4E6C89u, 0x452821E6u, 0x38D01377u, 0xBE5466CFu, 0x34E90C6Cu,
@@ -175,7 +175,7 @@ int CBWCBlowFish::SetState(void *data, unsigned int length)
 {
     if (length == 0x1058)
     {
-        memcpy(&state, data, 0x1058);
+        memcpy(&state, data, sizeof(state));
         return true;
     }
     return false;
@@ -184,7 +184,7 @@ int CBWCBlowFish::SetState(void *data, unsigned int length)
 // FUNCTION: 0x004F1E20
 int CBWCBlowFish::GetStateSize(unsigned int *out)
 {
-    *out = 0x1058;
+    *out = sizeof(state);
     return 1;
 }
 
@@ -196,23 +196,22 @@ int CBWCBlowFish::GetState(void *dest)
 }
 
 // FUNCTION: 0x004F1E60
-__declspec(noinline) void CBWCBlowFish::LoadBlock(unsigned char *src, Block *block)
+void CBWCBlowFish::LoadBlock(unsigned char *src, Block *block)
 {
-    char cVar2;
     block->a = 0;
-    cVar2 = 4;
+    char remaining = 4;
     do
     {
-        cVar2 = cVar2 + -1;
+        --remaining;
         block->a = *src++ | (block->a << 8);
-    } while (cVar2 != 0);
+    } while (remaining != 0);
     block->b = 0;
-    cVar2 = 4;
+    remaining = 4;
     do
     {
-        cVar2 = cVar2 + -1;
+        --remaining;
         block->b = *src++ | (block->b << 8);
-    } while (cVar2 != 0);
+    } while (remaining != 0);
 }
 
 // FUNCTION: 0x004F1EB0
@@ -240,13 +239,13 @@ int CBWCBlowFish::GetDecryptedSize(unsigned int size, unsigned int *out)
 
 // Both block routines keep this in ECX across the calls to F.
 // The byte conversion preserves ECX for the out-of-line round function.
-__declspec(noinline) unsigned char CBWCBlowFish::FUN_004E2060(unsigned int word)
+unsigned char CBWCBlowFish::FUN_004E2060(unsigned int word)
 {
     return static_cast<unsigned char>(word);
 }
 
 // FUNCTION: 0x004F1F00
-__declspec(noinline) unsigned int CBWCBlowFish::F(unsigned int word)
+unsigned int CBWCBlowFish::F(unsigned int word)
 {
     unsigned int value;
     unsigned char index = FUN_004E2060(word >> 16);
@@ -261,7 +260,7 @@ __declspec(noinline) unsigned int CBWCBlowFish::F(unsigned int word)
 }
 
 // FUNCTION: 0x004F1F60
-__declspec(noinline) void CBWCBlowFish::EncryptBlock(Block *block)
+void CBWCBlowFish::EncryptBlock(Block *block)
 {
     unsigned int left = state.pArray[0] ^ block->a;
     unsigned int right = F(left) ^ state.pArray[1] ^ block->b;
@@ -285,7 +284,7 @@ __declspec(noinline) void CBWCBlowFish::EncryptBlock(Block *block)
 }
 
 // FUNCTION: 0x004F2030
-__declspec(noinline) unsigned int CBWCBlowFish::DecryptBlock(Block *block)
+unsigned int CBWCBlowFish::DecryptBlock(Block *block)
 {
     unsigned int L = state.pArray[17] ^ block->a;
     unsigned int R = F(L) ^ state.pArray[16] ^ block->b;
@@ -310,7 +309,7 @@ __declspec(noinline) unsigned int CBWCBlowFish::DecryptBlock(Block *block)
 }
 
 // FUNCTION: 0x004F2100
-__declspec(noinline) void CBWCBlowFish::StoreBlock(Block *block, unsigned char *end)
+void CBWCBlowFish::StoreBlock(Block *block, unsigned char *end)
 {
     unsigned int word = block->b;
     int count = 4;
@@ -362,7 +361,8 @@ int CBWCBlowFish::Encrypt(unsigned char *src, unsigned int length, unsigned char
 }
 
 // FUNCTION: 0x004F21F0
-int CBWCBlowFish::EncryptInPlace(unsigned char *data, unsigned int length, unsigned int *doneLength, unsigned char *status)
+int CBWCBlowFish::EncryptInPlace(unsigned char *data, unsigned int length, unsigned int *doneLength,
+                                 unsigned char *status)
 {
     unsigned int count;
     if ((length & 7) == 0)
@@ -418,7 +418,8 @@ int CBWCBlowFish::Decrypt(unsigned char *src, unsigned int length, unsigned char
 }
 
 // FUNCTION: 0x004F2320
-int CBWCBlowFish::DecryptInPlace(unsigned char *data, unsigned int length, unsigned int *doneLength, unsigned char *status)
+int CBWCBlowFish::DecryptInPlace(unsigned char *data, unsigned int length, unsigned int *doneLength,
+                                 unsigned char *status)
 {
     unsigned int count;
     if ((length & 7) == 0)
