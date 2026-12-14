@@ -1816,50 +1816,46 @@ void GUI::GUIPaperdoll::CommitHeadMorph()
         }
         commands.DeleteAllVirtual(0);
         lastMorph = 0;
-        struct MorphData
-        {
-            Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph;
-            unsigned char *bytes;
-        } data;
+        Multithreading::SynchSafePointer<GraphicsStructures::Morph> headMorph;
         GraphicsStructures::Object *model = Animation::ModelObject(paperCreature.Get()->CCObject::GetCurrentModel());
-        data.morph = *model->GetMorphSafePointer();
-        if (data.morph.IsValid())
+        headMorph = *model->GetMorphSafePointer();
+        if (!headMorph.IsValid())
+            return;
+
+        unsigned char *bytes = 0;
         {
-            data.bytes = 0;
+            ECBase::ECString name(L"Head_Morph");
+            GraphicsStructures::Morph *morph = headMorph.Get();
+            morph->name = name;
+        }
+        unsigned int byteCount;
+        headMorph.Get()->Write(0x20204350, &bytes, &byteCount);
+        SaveGame *save = g_clientExoApp->saveGame;
+        Gff4::BlockRef playerChar = save->GetPlayerCharCharStruct();
+        Gff4::BlockRef morphBytes;
+        if (playerChar.block != 0)
+        {
+            playerChar.GetStructFieldRef(&morphBytes, Gff4::FieldId::SavegamePlayerMorph);
+            if (morphBytes.block != 0)
             {
-                ECBase::ECString name(L"Head_Morph");
-                GraphicsStructures::Morph *morph = data.morph.Get();
-                morph->name = name;
+                morphBytes.ResizeList(byteCount);
+                for (unsigned int k = 0; k < byteCount; ++k)
+                    morphBytes.SetListUInt8(k, bytes[k]);
             }
-            unsigned int byteCount;
-            data.morph.Get()->Write(0x20204350, &data.bytes, &byteCount);
-            SaveGame *save = g_clientExoApp->saveGame;
-            Gff4::BlockRef playerChar = save->GetPlayerCharCharStruct();
-            Gff4::BlockRef morphBytes;
-            if (playerChar.block != 0)
+        }
+        if (sourceCreature != 0)
+        {
+            if (g_clientExoApp->gameModeController->GetGameMode() == ScriptConst::GM_CHARGEN)
             {
-                playerChar.GetStructFieldRef(&morphBytes, Gff4::FieldId::SavegamePlayerMorph);
-                if (morphBytes.block != 0)
-                {
-                    morphBytes.ResizeList(byteCount);
-                    for (unsigned int k = 0; k < byteCount; ++k)
-                        morphBytes.SetListUInt8(k, data.bytes[k]);
-                }
+                CCCreature *creature = sourceCreature;
+                creature->modelBuildAllowed = true;
             }
-            if (sourceCreature != 0)
-            {
-                if (g_clientExoApp->gameModeController->GetGameMode() == ScriptConst::GM_CHARGEN)
-                {
-                    CCCreature *creature = sourceCreature;
-                    creature->modelBuildAllowed = true;
-                }
-                CAppearance appearance;
-                CAppearance *source = sourceCreature->appearance;
-                appearance.CopyFrom(source);
-                sourceCreature->GetAnimation()->RemoveAllTrees();
-                sourceCreature->appearance->SizeFromAprBase(0);
-                sourceCreature->SetAppearance(&appearance, false, false, false);
-            }
+            CAppearance appearance;
+            CAppearance *source = sourceCreature->appearance;
+            appearance.CopyFrom(source);
+            sourceCreature->GetAnimation()->RemoveAllTrees();
+            sourceCreature->appearance->SizeFromAprBase(0);
+            sourceCreature->SetAppearance(&appearance, false, false, false);
         }
     }
 }
