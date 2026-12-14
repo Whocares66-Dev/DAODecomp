@@ -56,6 +56,7 @@
 #include "Pathfinding/Grid.h"
 #include "EC/ITimer.h"
 #include "Math/Vector3.h"
+#include "Math/Vector3Scale.h"
 #include "Math/Vector4f.h"
 #include "Quaternion.h"
 #include "Math/CollisionOutputParameter.h"
@@ -1241,7 +1242,9 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                 if (!(lo < t))
                     t = lo;
 
-                center = axis.ScaledDirection(t) + center;
+                Vector3f offset(axis);
+                Vector3::Scale3(&offset, &offset, t);
+                center = offset + center;
                 record->edgeAngleDegrees = AngleToSphereEdgeDegrees(&rayStart, &rayEnd, &center, radius);
                 record->writtenFields |= 0x40;
                 break;
