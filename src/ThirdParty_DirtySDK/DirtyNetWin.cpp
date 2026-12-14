@@ -84,28 +84,6 @@ struct SocketState
     void *sendHookRef;
 };
 
-__forceinline void parse(SocketLookupRec *result, const char *name)
-{
-    for (int i = 0; i < 4; ++i)
-    {
-        unsigned value = 0;
-        while (*name >= '0' && *name <= '9')
-        {
-            value = value * 10 + (*name & 15);
-            ++name;
-        }
-        if (*name != (i < 3 ? '.' : 0) || (int)value > 255)
-        {
-            result->status = -2;
-            result->address = 0;
-            return;
-        }
-        result->address = (result->address << 8) | value;
-        ++name;
-        result->status = 1;
-    }
-}
-
 SocketState *g_socketState;
 
 // FUNCTION: 0x004481D0
@@ -803,7 +781,7 @@ static __forceinline int SocketInfoGlobal(SocketState *state, int selector, int 
         return result;
     }
     if (selector == 'maxp')
-        return 0x4f0;
+        return sizeof(state->sockets->recvBuf);
     if (selector == 'xmap')
     {
         if (buffer != 0 && count > 0)
@@ -1158,7 +1136,7 @@ SocketLookupRec *SocketLookup(const char *name, int timeout)
     if (timeout < 0)
         return 0;
     SocketLookupRec *result = (SocketLookupRec *)FESL::Alloc(sizeof(SocketLookupRec), 'dsoc', g_socketState->memGroup);
-    memset(result, 0, 0x5c);
+    memset(result, 0, sizeof(*result));
     result->done = SocketLookupDone;
     result->release = SocketLookupFree;
     const char *p = name;
@@ -1166,7 +1144,25 @@ SocketLookupRec *SocketLookup(const char *name, int timeout)
         ++p;
     if (!*p)
     {
-        parse(result, name);
+        p = name;
+        for (int i = 0; i < 4; ++i)
+        {
+            unsigned value = 0;
+            while (*p >= '0' && *p <= '9')
+            {
+                value = value * 10 + (*p & 15);
+                ++p;
+            }
+            if (*p != (i < 3 ? '.' : 0) || (int)value > 255)
+            {
+                result->status = -2;
+                result->address = 0;
+                break;
+            }
+            result->address = (result->address << 8) | value;
+            ++p;
+            result->status = 1;
+        }
         result->owner = 1;
         return result;
     }
