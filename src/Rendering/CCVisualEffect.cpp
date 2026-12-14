@@ -568,54 +568,42 @@ bool CCVisualEffect::SetPhase(int phase)
 // FUNCTION: 0x007EAC30
 int CCVisualEffect::AdvancePhase()
 {
-    int p = phase;
-    bool ok;
+    const int p = phase;
+    bool advanced = false;
     if (p == 0)
+        advanced = SetPhase(1);
+    if (!advanced && (p == 0 || p == 1))
     {
-        ok = SetPhase(1);
-        if (ok)
-            goto done;
-        goto stage2;
+        advanced = SetPhase(2);
+        if (advanced == true)
+        {
+            StopPhaseAnimation(500);
+            return phase;
+        }
     }
-    if (p != 1)
-        goto stage3;
-stage2:
-    ok = SetPhase(2);
-    if (ok == 1)
+    if (!advanced && (p == 0 || p == 1 || p == 2))
     {
-        StopPhaseAnimation(500);
-        goto done;
-    }
-    if (ok)
-        goto done;
-stage3:
-    if (p == 0 || p == 1 || p == 2)
-    {
-        ok = SetPhase(3);
-        if (ok == 1)
+        advanced = SetPhase(3);
+        if (advanced == true)
         {
             StopPhaseAnimation(500);
             StopPhaseAnimation(502);
-            goto done;
+            return phase;
         }
-        if (ok)
-            goto done;
     }
-    if (p == 0 || p == 1 || p == 3 || p == 2)
+    if (!advanced && (p == 0 || p == 1 || p == 3 || p == 2))
     {
-        ok = SetPhase(4);
-        if (ok == 1)
+        advanced = SetPhase(4);
+        if (advanced == true)
         {
             StopPhaseAnimation(500);
             StopPhaseAnimation(502);
             FadeOutPhaseAnimation(501);
-            goto done;
+            return phase;
         }
-        if (ok)
-            goto done;
     }
-    phase = 5;
-done:
+    if (!advanced)
+        phase = 5;
     return phase;
 }
 
