@@ -682,9 +682,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
             float cosine;
             float radians = -angle * 0.017453279346227646f;
             DAO_SinCos(radians, &sine, &cosine);
-            work.x = sine;
-            work.y = cosine;
-            work.z = 0.0f;
+            SetXYZ(work, sine, cosine, 0.0f);
         }
         float turnAngle = Vector3::SignedAngleBetween(&work.x, &creature->orientation.x);
         if (distance < Math::EPSILON && fabs(turnAngle) < Math::EPSILON)
@@ -792,10 +790,10 @@ unsigned char SubActions::WithinBand(const Math::Vector4f *a, const Math::Vector
 {
     Math::Vector4f d;
     _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&b->x), _mm_load_ps(&a->x)));
-    float zero = 0.0f;
-    float sum = d.y * d.y + d.x * d.x + zero * zero;
+    d.z = 0.0f;
+    float sum = d.y * d.y + d.x * d.x + d.z * d.z;
     float s = sqrt(sum);
-    double band = 0.05000000074505806;
+    const double band = 0.05f;
     double lo = p4 - band;
     if (lo < 0.0)
     {
@@ -844,12 +842,10 @@ Math::Vector4f *CSSubActionHandler::PlainApproachGoal(Math::Vector4f *out, CCAre
 {
     std::pair<Math::Vector4f, Math::Vector4f> directions;
     Math::Vector4f &away = directions.first;
-    Math::Vector4f d;
-    d.v = _mm_sub_ps(creature->position.v, place->v);
+    Math::Vector4f d(_mm_sub_ps(creature->position.v, place->v));
     d.z = 0.0f;
     Vector3::Normalized(&away, &d);
-    float zero = 0.0f;
-    float lenSq = d.x * d.x + d.y * d.y + zero * zero;
+    float lenSq = d.x * d.x + d.y * d.y + d.z * d.z;
     float len = sqrtf(lenSq);
     __m128 base = place->v;
     Vector3::Scale3(&d, &away, distance);
@@ -1160,11 +1156,9 @@ void __cdecl CSSubActionHandler::KeepWalkerOutOfConversation(CCCreature *creatur
         return;
     GameModeDialog *dlg = GameModeDialog::FromController(*g_clientExoApp->gameModeController);
 
-    float distance = creature->PersonalSpace() * 2.0f;
-    Math::Vector4f off(direction.x * distance, direction.y * distance, direction.z * distance);
-    Math::Vector4f sum;
-    __m128 pos = _mm_load_ps(&creature->position.x);
-    sum.v = _mm_add_ps(pos, off.v);
+    const float distance = creature->PersonalSpace() * 2.0f;
+    const Math::Vector4f off(direction.x * distance, direction.y * distance, direction.z * distance);
+    Math::Vector4f sum(_mm_add_ps(_mm_load_ps(&creature->position.x), off.v));
     if (dlg->IsPointInBounds(&creature->position.x))
         return;
     if (!dlg->IsPointInBounds(&sum.x))
@@ -1184,17 +1178,12 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
     if (creature != 0 && creature->IsDead() != 1 && target != 0 &&
         target->CGameObject_data.Get() != creature->CGameObject_data.Get())
     {
-        Math::Vector4f facing;
-        Math::Vector4f pos;
-        Math::Vector4f outPos;
+        Math::Vector4f pos(0.0f, 0.0f, 0.0f);
+        Math::Vector4f facing(0.0f, 0.0f, 0.0f);
         Math::Vector4f delta;
-        Math::Vector4f normalPlaceable;
-        Math::Vector4f nearest;
         Math::Vector4f normalCreature;
         Math::Vector4f normalDefault;
         __m128 lhs, rhs;
-        SetXYZ(pos, 0.0f, 0.0f, 0.0f);
-        SetXYZ(facing, 0.0f, 0.0f, 0.0f);
         _ReadWriteBarrier();
         const Math::Vector4f &targetPosition = target->position;
         const int type = target->objectType;
@@ -1202,8 +1191,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         {
         default:
             rhs = Vector3::Scale3(target->orientation, creature->PersonalSpace()).v;
-            lhs = targetPosition.v;
-            pos.v = _mm_add_ps(lhs, rhs);
+            pos.v = _mm_add_ps(targetPosition.v, rhs);
             delta.v = _mm_sub_ps(_mm_load_ps(&target->position.x), pos.v);
             facing.v = Vector3::Normalized(&normalDefault, &delta)->v;
             break;
@@ -1213,8 +1201,10 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             break;
         case 10: {
             CCPlaceable *pl = target->AsPlaceable();
+            Math::Vector4f nearest;
             pos.v = pl->GetNearestPointInList(&nearest, &pl->position)->v;
             delta.v = _mm_sub_ps(pl->position.v, pos.v);
+            Math::Vector4f normalPlaceable;
             facing.v = Vector3::Normalized(&normalPlaceable, &delta)->v;
             break;
         }
@@ -1245,7 +1235,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         if (area == 0)
             return -1;
         creature->Movement()->Clear();
-        SetXYZ(outPos, 0.0f, 0.0f, 0.0f);
+        Math::Vector4f outPos(0.0f, 0.0f, 0.0f);
         int ok = area->GetSafeLocation(&pos, 5.0f, creature->Movement(), 0, &outPos, true, 1, 0.0f);
         if (ok != 1)
             return -1;
@@ -1292,18 +1282,9 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
 // FUNCTION: 0x007A4100
 int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
 {
-    Math::Vector4f position;
-    Math::Vector4f facing;
-    Math::Vector4f safePosition;
-    position.x = 0;
-    position.y = 0;
-    position.z = 0;
-    facing.x = 0;
-    facing.y = 0;
-    facing.z = 0;
-    safePosition.x = 0;
-    safePosition.y = 0;
-    safePosition.z = 0;
+    Math::Vector4f position(0.0f, 0.0f, 0.0f);
+    Math::Vector4f facing(0.0f, 0.0f, 0.0f);
+    Math::Vector4f safePosition(0.0f, 0.0f, 0.0f);
     CDataArrays *arrays = subAction->data;
     position.v = arrays->GetVector(0)->simd;
     facing.v = arrays->GetVector(1)->simd;
@@ -1323,8 +1304,7 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
             CCCreature *controlled = g_clientExoApp->GetControlledCreature();
             if (controlled != 0)
             {
-                Math::Vector4f offset;
-                offset.v = _mm_sub_ps(position.v, controlled->position.v);
+                const Math::Vector4f offset = position - controlled->position;
                 if (Vector3::LengthSquared2D(&offset) < 0.01f)
                 {
                     c->PlaceInPartyFormation(controlled, &position);
@@ -1763,18 +1743,13 @@ bool CSSubActionHandler::ApproachGoalMoved(CCCreature *creature, CDataArrays *su
     static float s_approachRepathNearRange = 4.0f;
     static float s_approachRepathFarTolerance = 1.5f;
     const Vector3f *v = subAction->GetVector(3);
-    Math::Vector4f local;
-    __m128 cur = _mm_load_ps(&creature->position.x);
-    local.x = v->x;
-    local.y = v->y;
-    local.z = v->z;
+    Math::Vector4f local(v->x, v->y, v->z);
     Math::Vector4f d;
-    _mm_store_ps(&d.x, _mm_sub_ps(cur, local.v));
-    float zero = 0.0f;
-    float sum = d.x * d.x + d.y * d.y + zero * zero;
-    float dist = sqrt(sum);
-    float stop = controller->StopClipTravelLeft();
-    float diff = dist - stop;
+    _mm_store_ps(&d.x, _mm_sub_ps(creature->position.v, local.v));
+    d.z = 0.0f;
+    const float sum = d.x * d.x + d.y * d.y + d.z * d.z;
+    const float dist = sqrt(sum);
+    const float diff = dist - controller->StopClipTravelLeft();
     if (DAT_00B21168 < diff)
     {
         float tol = 0.0f;
@@ -1797,10 +1772,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, Math::V
     float lenSq = dir->y * dir->y + dir->x * dir->x + dir->z * dir->z;
     if (!(lenSq < Math::EPSILON))
     {
-        Math::Vector4f in;
-        in.x = dir->x;
-        in.y = dir->y;
-        in.z = 0.0f;
+        Math::Vector4f in(dir->x, dir->y, 0.0f);
 
         {
             Math::Vector4f tmp;
@@ -1886,8 +1858,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
     {
         // Flat direction from the place to the creature; standing on the place,
         // start from a random angle instead.
-        Math::Vector4f away;
-        away.v = (Vector3f(position.v) - Vector3f(place->v)).simd;
+        Math::Vector4f away = position - *place;
         away.z = 0.0f;
         float lengthSq = away.x * away.x + away.y * away.y + away.z * away.z;
         if (lengthSq > Math::EPSILON)
@@ -1910,7 +1881,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
 
     // Angular step: the creature's personal space as degrees of the circle,
     // clamped to 10..90.
-    double circumference = distance * 1.2599999904632568;
+    const double circumference = distance * 1.26f;
     bool result = false;
     bool found = false;
     int step = max(10, min(90, static_cast<int>(creature->PersonalSpace() * 360.0 / circumference)));
@@ -2399,26 +2370,17 @@ int CSSubActionHandler::TurnToObject(SubAction *subAction, CCObject *owner)
             CCObject *target = g_clientExoApp->GetObjectById(id);
             if (target != 0)
             {
-                __m128 s;
-                Math::Vector4f tmp;
-                tmp.x = target->position.x;
-                tmp.y = target->position.y;
-                tmp.z = target->position.z;
-                Math::Vector4f dir;
+                Math::Vector4f point(target->position.x, target->position.y, target->position.z);
                 bool flag = false;
                 if (!creature->HasRangedWeapon())
                 {
-                    Math::Vector4f *r = target->GetStrikePoint(&tmp, &creature->position);
-                    s = r->v;
+                    point.v = target->GetStrikePoint(&point, &creature->position)->v;
                     flag = true;
                 }
-                else
-                {
-                    s = tmp.v;
-                }
-                tmp.v = _mm_sub_ps(s, creature->position.v);
-                Vector3::Normalized(&dir, &tmp);
-                return TurnToward(creature, arr, &dir, id, flag);
+                point.v = _mm_sub_ps(point.v, creature->position.v);
+                Math::Vector4f direction;
+                Vector3::Normalized(&direction, &point);
+                return TurnToward(creature, arr, &direction, id, flag);
             }
         }
     }
@@ -2437,12 +2399,8 @@ int CSSubActionHandler::TurnToPoint(SubAction *subAction, CCObject *owner)
             if (arrays != 0)
             {
                 const Vector3f *v = arrays->GetVector(0);
-                __m128 p = c->position.v;
-                Math::Vector4f d;
-                d.x = v->x;
-                d.y = v->y;
-                d.z = v->z;
-                d.v = _mm_sub_ps(d.v, p);
+                Math::Vector4f d(v->x, v->y, v->z);
+                d.v = _mm_sub_ps(d.v, c->position.v);
                 Math::Vector4f out;
                 Vector3::Normalized(&out, &d);
                 return TurnToward(c, arrays, &out, -1, 1);
@@ -2490,27 +2448,16 @@ void CSSubActionHandler::PlayClipWithPlacement(CCObject *self, int value, bool f
 // FUNCTION: 0x007A6CA0
 bool CSSubActionHandler::SetApproachGoal(CCCreature *creature, CDataArrays *arrays, CCArea *area)
 {
-    float awayDistance;
-    float minimum;
-    float distance;
-    Math::Vector4f goal;
-    Math::Vector4f place;
-    Math::Vector4f result;
-    bool found;
-
-    const Vector3f *pv = arrays->GetVector(1);
-    place.x = pv->x;
-    place.y = pv->y;
-    place.z = pv->z;
-    minimum = arrays->GetFloat(0);
-    distance = arrays->GetFloat(1);
-    awayDistance = arrays->GetFloat(4);
-    found = true;
-    goal.x = 0.0f;
-    goal.y = 0.0f;
-    goal.z = 0.0f;
+    const Vector3f *position = arrays->GetVector(1);
+    Math::Vector4f place(position->x, position->y, position->z);
+    const float minimum = arrays->GetFloat(0);
+    const float distance = arrays->GetFloat(1);
+    const float awayDistance = arrays->GetFloat(4);
+    bool found = true;
+    Math::Vector4f goal(0.0f, 0.0f, 0.0f);
     if (awayDistance == 0.0f)
     {
+        Math::Vector4f result;
         goal.v = PlainApproachGoal(&result, area, creature, &place, distance, minimum)->v;
     }
     else
@@ -2885,10 +2832,8 @@ int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *actor)
 
         if (placeable->IsEventEnabled(ScriptConst::EVENT_TYPE_USE) == 1)
         {
-            Math::Vector4f delta, direction;
-            __m128 actorPosition = _mm_load_ps(&actor->position.x);
-            __m128 targetPosition = _mm_load_ps(&placeable->position.x);
-            delta.v = _mm_sub_ps(actorPosition, targetPosition);
+            const Math::Vector4f delta = actor->position - placeable->position;
+            Math::Vector4f direction;
             Vector3::Normalized(&direction, &delta);
             int side = Vector3::Dot3(&placeable->orientation.x, &direction.x) >= 0.0f;
             event = new CScriptEvent;
