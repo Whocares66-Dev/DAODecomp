@@ -17,11 +17,7 @@ struct ProtoAriesRef
 {
     ProtoSSLRef *ssl;
     int memGroup;
-    unsigned short family;
-    unsigned short port;
-    unsigned addr;
-    int unk10;
-    int unk14;
+    sockaddr_in peer;
     int ladr;
     int lprt;
     char name[64];
@@ -83,10 +79,10 @@ static int ProtoAriesCompactSendBuffer(ProtoAriesRef *ref, int needed)
 ProtoAriesRef *ProtoAriesCreate(int size)
 {
     int group = DirtyMemGroupQuery();
-    ProtoAriesRef *ref = (ProtoAriesRef *)FESL::Alloc(size * 2 + 0x2fc, 0x70617269, group);
+    ProtoAriesRef *ref = (ProtoAriesRef *)FESL::Alloc(size * 2 + sizeof(ProtoAriesRef), 0x70617269, group);
     if (!ref)
         return 0;
-    memset(ref, 0, 0x2fc);
+    memset(ref, 0, sizeof(*ref));
     ref->recvMax = size;
     ref->recvBuf = ref->buffers;
     ref->sendMax = size;
@@ -112,7 +108,7 @@ void ProtoAriesDestroy(ProtoAriesRef *state)
 int ProtoAriesStatus(ProtoAriesRef *ref, int select, void *buffer, int length)
 {
     if (select == 'addr')
-        return SocketNtohl(ref->addr);
+        return SocketNtohl(ref->peer.sin_addr.s_addr);
     if (select == 'cryp')
         return ref->secureState.enabled;
     if (select == 'ibuf')
@@ -128,7 +124,7 @@ int ProtoAriesStatus(ProtoAriesRef *ref, int select, void *buffer, int length)
     if (select == 'obuf')
         return ref->sendLen - ref->sendOff;
     if (select == 'port')
-        return SocketNtohs(ref->port);
+        return SocketNtohs(ref->peer.sin_port);
     if (select == 'secu')
         return ref->secure;
     if (select == 'stat')
@@ -237,8 +233,8 @@ void __cdecl ProtoAriesUpdate(ProtoAriesRef *ref)
             {
                 return;
             }
-            if (ProtoSSLConnect(ref->ssl, ref->secure != 0, ref->name, SocketNtohl(ref->addr), SocketNtohs(ref->port)) <
-                0)
+            if (ProtoSSLConnect(ref->ssl, ref->secure != 0, ref->name, SocketNtohl(ref->peer.sin_addr.s_addr),
+                                SocketNtohs(ref->peer.sin_port)) < 0)
             {
                 return;
             }
@@ -263,9 +259,9 @@ void __cdecl ProtoAriesUpdate(ProtoAriesRef *ref)
             return;
         }
 
-        if (ref->addr == 0)
+        if (ref->peer.sin_addr.s_addr == 0)
         {
-            ProtoSSLStat(ref->ssl, 'peer', &ref->family, sizeof(addr));
+            ProtoSSLStat(ref->ssl, 'peer', &ref->peer, sizeof(ref->peer));
         }
         if (ProtoSSLStat(ref->ssl, 'bind', &addr, sizeof(addr)) == 0)
         {
@@ -464,10 +460,10 @@ int ProtoAriesConnect(ProtoAriesRef *ref, const char *name, unsigned int addr, i
         return -1;
     ref->recvLen = 0;
     ref->received = 0;
-    memset(&ref->family, 0, 16);
-    ref->family = 2;
-    ref->addr = SocketHtonl(addr);
-    ref->port = SocketHtons(port);
+    memset(&ref->peer, 0, sizeof(ref->peer));
+    ref->peer.sin_family = AF_INET;
+    ref->peer.sin_addr.s_addr = SocketHtonl(addr);
+    ref->peer.sin_port = SocketHtons(port);
     if (name)
         ds_strnzcpy(ref->name, name, 64);
     else
