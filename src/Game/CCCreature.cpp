@@ -4491,18 +4491,18 @@ void CCCreature::SetBodyOverlayWeightSlot1(float blend)
 {
     if (animBase != 0)
     {
-        float local = 0.0f;
+        float weight = 0.0f;
         bool isT3 = false;
         if (!movementController.combatSpeed)
             isT3 = appearance->appearanceType == 3;
         if (isT3)
         {
             if (GetGender() == ScriptConst::GENDER_MALE)
-                local = CRules::GetGlobalFloat(0x14, 0x3fc13de1, 0.2f);
+                weight = CRules::GetGlobalFloat(0x14, 0x3fc13de1, 0.2f);
             else
-                local = 0.1f;
+                weight = 0.1f;
         }
-        animBase->weightRequests.SetRequest(1, 1, local, -1.0f);
+        animBase->weightRequests.SetRequest(1, 1, weight, -1.0f);
     }
 }
 
@@ -6814,13 +6814,13 @@ bool CCCreature::MeetsItemRequirement(CCItem *item, int index)
     bool result = false;
     if (item != 0)
     {
-        float local = 0.0f;
-        int prop = 0;
-        item->GetRequirement(index, &prop, &local, this);
+        float required = 0.0f;
+        int property = 0;
+        item->GetRequirement(index, &property, &required, this);
         CCCreatureStats *s = stats.Get();
-        float total = s->properties.GetTotal(prop);
+        float total = s->properties.GetTotal(property);
         result = !(GetParty() != 0 && GetParty()->IsInPartyPool(CGameObject_data.Get())) || (total < Math::EPSILON) ||
-                 (local <= total);
+                 (required <= total);
     }
     return result;
 }
@@ -7643,16 +7643,16 @@ bool CCCreature::RaiseProjectileLaunched(AnimationEvent *eventRecord)
 // FUNCTION: 0x006AFB90
 void CCCreature::OnManaStaminaChanged(float oldValue)
 {
-    float local = 0.0f;
+    float current = 0.0f;
     CCCreatureStats *s = stats.Get();
     if (s != 0)
     {
         CCCreatureStats *obj = *stats.GetValueAddress();
         CreatureProperties *props = &obj->properties;
-        float v = CreatureProperties_GetCurrent(props, ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA);
-        local = v;
+        float value = CreatureProperties_GetCurrent(props, ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA);
+        current = value;
     }
-    if (oldValue > 0.0f && local <= 0.0f && IsEventEnabled(ScriptConst::EVENT_TYPE_MANA_STAM_DEPLETED) == 1)
+    if (oldValue > 0.0f && current <= 0.0f && IsEventEnabled(ScriptConst::EVENT_TYPE_MANA_STAM_DEPLETED) == 1)
     {
         CScriptEvent *event = new CScriptEvent();
         event->type = ScriptConst::EVENT_TYPE_MANA_STAM_DEPLETED;
