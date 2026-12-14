@@ -1,7 +1,6 @@
 #pragma once
 
 class CCItem;
-struct ItemLocation;
 struct ItemLocationKey;
 
 class ItemIteratorImpl
