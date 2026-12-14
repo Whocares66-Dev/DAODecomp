@@ -50,21 +50,12 @@ int Renderer::MoviePlayerInternal::SetDirectSound(void *sound)
 // FUNCTION: 0x00468270
 void Renderer::MoviePlayerInternal::ApplyVolume()
 {
-    int vol;
-    if (hasVolume)
-    {
-        vol = volume;
-    }
-    else
-    {
-        vol = 0;
-    }
+    const int vol = hasVolume ? volume : 0;
     if (binkHandle != 0)
     {
-        void(__stdcall * setVol)(BINK *, int, int) = BinkSetVolume;
         for (int i = 0; i < binkHandle->soundTrackCount; ++i)
         {
-            setVol(binkHandle, binkHandle->soundTrackIds[i], vol);
+            BinkSetVolume(binkHandle, binkHandle->soundTrackIds[i], vol);
         }
     }
 }
@@ -190,14 +181,11 @@ bool Renderer::MoviePlayerInternal::Update(bool noWait)
     }
     BinkVideo::LockPlaneTextures(frameBuffers);
     BinkRegisterFrameBuffers(binkHandle, &frameBuffers->info);
-    void(__stdcall * doFrame)(BINK *) = BinkDoFrame;
-    int(__stdcall * shouldSkip)(BINK *) = BinkShouldSkip;
-    void(__stdcall * nextFrame)(BINK *) = BinkNextFrame;
-    doFrame(binkHandle);
-    while (shouldSkip(binkHandle) != 0)
+    BinkDoFrame(binkHandle);
+    while (BinkShouldSkip(binkHandle) != 0)
     {
-        nextFrame(binkHandle);
-        doFrame(binkHandle);
+        BinkNextFrame(binkHandle);
+        BinkDoFrame(binkHandle);
     }
     BinkVideo::UnlockPlaneTextures(frameBuffers, binkHandle);
     bink = binkHandle;
@@ -225,12 +213,12 @@ bool Renderer::MoviePlayerInternal::Update(bool noWait)
             }
             else
             {
-                nextFrame(binkHandle);
+                BinkNextFrame(binkHandle);
             }
         }
         else
         {
-            nextFrame(bink);
+            BinkNextFrame(bink);
         }
     }
     return true;
