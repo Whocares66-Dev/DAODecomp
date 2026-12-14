@@ -2668,20 +2668,15 @@ void TxnPacket::Reset()
 // FUNCTION: 0x0041F9C0
 unsigned TxnPacket::FUN_0041F9C0(unsigned offset, unsigned size)
 {
-    unsigned n;
     if (!offset)
     {
-        n = GetFragmentationSize();
-        if (size > n)
-            return (size / n + 1) * n;
+        offset = GetFragmentationSize();
+        if (size > offset)
+            offset = (size / offset + 1) * offset;
     }
-    if (offset)
-    {
+    else
         offset += GetFragmentationSize();
-        _ReadWriteBarrier();
-        return offset;
-    }
-    return n;
+    return offset;
 }
 
 // FUNCTION: 0x0041FA20
