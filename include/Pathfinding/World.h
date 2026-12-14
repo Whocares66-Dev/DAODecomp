@@ -12,7 +12,7 @@
 #include <EC/ITimer.h>
 #include "Quaternion.h"
 #include "Pathfinding/Pathfinder.h"
-struct Location;
+class Location;
 namespace Pathfinding
 {
 struct PathEnd;
