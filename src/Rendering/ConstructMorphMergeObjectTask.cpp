@@ -344,11 +344,6 @@ void ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, ECBase::ECDyn
 
 } // namespace GraphicsStructures
 
-static inline bool MorphParseSucceeded(bool value)
-{
-    return value != __noop();
-}
-
 // From src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp
 // FUNCTION: 0x00AD5F90 `GraphicsStructures::GraphicsStructuresManager::CreateCrustObject'::`5'::`dynamic atexit destructor for 's_doneEvent''
 // FUNCTION: 0x00AD5FB0 `GraphicsStructures::GraphicsStructuresManager::CreateCrustObject'::`5'::`dynamic atexit destructor for 's_task''
@@ -1371,7 +1366,8 @@ Multithreading::SynchSafePointer<Morph> LoadMorph(const ECBase::ECString *name, 
         {
             XMLParser3000::ExpatParser parser;
             MorphBuilderXML builder(device);
-            if (MorphParseSucceeded(parser.Parse(static_cast<const char *>(res.Data()), res.Size(), &builder)))
+            const bool parsed = parser.Parse(static_cast<const char *>(res.Data()), res.Size(), &builder);
+            if (parsed)
             {
                 result = builder.TakeMorph();
             }
@@ -1383,7 +1379,8 @@ Multithreading::SynchSafePointer<Morph> LoadMorph(const ECBase::ECString *name, 
         if (res.resource)
         {
             MorphBuilderXML builder(device);
-            if (MorphParseSucceeded(builder.Load(&res)))
+            const bool loaded = builder.Load(&res);
+            if (loaded)
             {
                 result = builder.TakeMorph();
             }
