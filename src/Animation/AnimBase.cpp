@@ -12,6 +12,7 @@
 #include "SoundEmitter.h"
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/DeviceState.h"
 #include "GdaTables.h"
 #include "Multithreading/ScopedLock.h"
 #include "SoundManager.h"
@@ -2131,9 +2132,9 @@ bool AnimBase::ApplyModelOpacity(Graphics::IBaseObject *model, float opacity, bo
                     if (state->IsIdle())
                     {
                         state->Reset(4);
-                        state->AddState(11, 1);
-                        state->AddState(5, 12);
-                        state->AddState(6, 13);
+                        state->AddState(Graphics::DS_ALPHABLENDENABLE, 1);
+                        state->AddState(Graphics::DS_SRCBLEND, Graphics::BLEND_SRCALPHA);
+                        state->AddState(Graphics::DS_DESTBLEND, Graphics::BLEND_INVSRCALPHA);
                         state->SetMaterialOpacity(4, opacity);
                         Graphics::IRenderableNode *node = list[i];
                         node->SetRenderFlag(bits, true);

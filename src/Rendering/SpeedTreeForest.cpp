@@ -32,6 +32,7 @@
 #include "Graphics.h"
 #include "Graphics/Batch.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/DeviceState.h"
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/MaterialObjectInstance.h"
@@ -1178,7 +1179,8 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     if (frondMaterial->GetSemantic() && frondMaterial->GetSemantic()->GetTechnique() &&
         frondMaterial->GetSemantic()->GetTechnique()->GetPass(0))
     {
-        frondStateEntry = frondMaterial->GetSemantic()->GetTechnique()->GetPass(0)->FindStateBlockEntry(9);
+        frondStateEntry =
+            frondMaterial->GetSemantic()->GetTechnique()->GetPass(0)->FindStateBlockEntry(Graphics::DS_ALPHAREF);
     }
     delete leafCardMaterial;
     leafCardMaterial = mgr->CreateInstance(L"SPT_LeafCards");
@@ -1189,7 +1191,8 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     if (leafCardMaterial->GetSemantic() && leafCardMaterial->GetSemantic()->GetTechnique() &&
         leafCardMaterial->GetSemantic()->GetTechnique()->GetPass(0))
     {
-        leafCardStateEntry = leafCardMaterial->GetSemantic()->GetTechnique()->GetPass(0)->FindStateBlockEntry(9);
+        leafCardStateEntry =
+            leafCardMaterial->GetSemantic()->GetTechnique()->GetPass(0)->FindStateBlockEntry(Graphics::DS_ALPHAREF);
     }
     leafCardPssmSemantic = leafCardMaterial->FindSemantic(L"PSSM");
     leafCardDepthWriteSemantic = leafCardMaterial->FindSemantic(L"DepthWrite");
@@ -1203,34 +1206,34 @@ bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
     {
         Graphics::MaterialStateOverride *so = &leafCardMaterial->stateOverride;
         so->Reset(2);
-        so->AddState(0xb, 1);
-        so->AddState(5, 0xc);
-        so->AddState(6, 0xd);
-        so->AddState(3, 0);
+        so->AddState(Graphics::DS_ALPHABLENDENABLE, 1);
+        so->AddState(Graphics::DS_SRCBLEND, Graphics::BLEND_SRCALPHA);
+        so->AddState(Graphics::DS_DESTBLEND, Graphics::BLEND_INVSRCALPHA);
+        so->AddState(Graphics::DS_ZWRITEENABLE, 0);
     }
     {
         Graphics::MaterialStateOverride *so = &leafMeshMaterial->stateOverride;
         so->Reset(2);
-        so->AddState(0xb, 1);
-        so->AddState(5, 0xc);
-        so->AddState(6, 0xd);
-        so->AddState(3, 0);
+        so->AddState(Graphics::DS_ALPHABLENDENABLE, 1);
+        so->AddState(Graphics::DS_SRCBLEND, Graphics::BLEND_SRCALPHA);
+        so->AddState(Graphics::DS_DESTBLEND, Graphics::BLEND_INVSRCALPHA);
+        so->AddState(Graphics::DS_ZWRITEENABLE, 0);
     }
     {
         Graphics::MaterialStateOverride *so = &frondMaterial->stateOverride;
         so->Reset(2);
-        so->AddState(0xb, 1);
-        so->AddState(5, 0xc);
-        so->AddState(6, 0xd);
-        so->AddState(3, 0);
+        so->AddState(Graphics::DS_ALPHABLENDENABLE, 1);
+        so->AddState(Graphics::DS_SRCBLEND, Graphics::BLEND_SRCALPHA);
+        so->AddState(Graphics::DS_DESTBLEND, Graphics::BLEND_INVSRCALPHA);
+        so->AddState(Graphics::DS_ZWRITEENABLE, 0);
     }
     {
         Graphics::MaterialStateOverride *so = &branchMaterial->stateOverride;
         so->Reset(2);
-        so->AddState(0xb, 1);
-        so->AddState(5, 0xc);
-        so->AddState(6, 0xd);
-        so->AddState(3, 0);
+        so->AddState(Graphics::DS_ALPHABLENDENABLE, 1);
+        so->AddState(Graphics::DS_SRCBLEND, Graphics::BLEND_SRCALPHA);
+        so->AddState(Graphics::DS_DESTBLEND, Graphics::BLEND_INVSRCALPHA);
+        so->AddState(Graphics::DS_ZWRITEENABLE, 0);
     }
     return true;
 }
@@ -1311,7 +1314,7 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, Renderer::Ren
                 unsigned int alphaRef = alpha * 255.0;
                 leafCardStateEntry->second = alphaRef;
                 Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
-                drv->SetRenderState(9, alphaRef);
+                drv->SetRenderState(Graphics::DS_ALPHAREF, alphaRef);
             }
             selectedMaterial->Render(value, drawArg, 1);
         }
@@ -1331,7 +1334,7 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, Renderer::Ren
         {
             Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
             unsigned int alphaRef = alpha * 255.0;
-            drv->SetRenderState(9, alphaRef);
+            drv->SetRenderState(Graphics::DS_ALPHAREF, alphaRef);
             selectedMaterial->Render(value, drawArg, 1);
         }
     }
@@ -1997,7 +2000,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(SpeedTreeInstance *instanc
                 unsigned int alphaRef = alpha * 255.0;
                 frondStateEntry->second = alphaRef;
                 Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
-                drv->SetRenderState(9, alphaRef);
+                drv->SetRenderState(Graphics::DS_ALPHAREF, alphaRef);
             }
             selectedMaterial->Render(meshVal, drawArg, 1);
         }

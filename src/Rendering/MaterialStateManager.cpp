@@ -8,6 +8,7 @@
 #include "XMLParser2/IXMLParser.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/DeviceState.h"
 #include "Graphics.h"
 #include "Renderer/SubmissionQueueProgram.h"
 #include <string.h>
@@ -201,10 +202,10 @@ void Graphics::MaterialStateManager::ApplyState(Multithreading::SynchSafePointer
 
     if (forceSeparateAlphaBlend != 0)
     {
-        driver->SetRenderState(0x2f, 1);
-        driver->SetRenderState(0x32, 0x32);
-        driver->SetRenderState(0x30, 9);
-        driver->SetRenderState(0x31, 9);
+        driver->SetRenderState(Graphics::DS_SEPARATEALPHABLENDENABLE, 1);
+        driver->SetRenderState(Graphics::DS_BLENDOPALPHA, Graphics::BLENDOP_MAX);
+        driver->SetRenderState(Graphics::DS_SRCBLENDALPHA, Graphics::BLEND_ONE);
+        driver->SetRenderState(Graphics::DS_DESTBLENDALPHA, Graphics::BLEND_ONE);
     }
 }
 
