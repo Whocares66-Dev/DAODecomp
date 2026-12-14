@@ -1417,20 +1417,18 @@ int GameModeExplore::GetSecondaryActionKind(CCObject *object)
 void GameModeExplore::GetObjectCursorName(CCObject *obj, ECBase::ECString *out)
 {
     out->Assign(L"standard");
-    unsigned char t = obj->objectType;
-    if (t == 6)
+    const unsigned char objectType = obj->objectType;
+    if (objectType == 6)
     {
-        CCObject *object = obj;
-        CCCreature *creature = object->GetCreature();
-        bool down = IsActionHeld(0x32);
+        CCCreature *creature = obj->GetCreature();
         int action;
-        if (!down)
+        if (!IsActionHeld(0x32))
         {
-            action = GetPrimaryActionKind(object);
+            action = GetPrimaryActionKind(obj);
         }
         else
         {
-            action = GetSecondaryActionKind(object);
+            action = GetSecondaryActionKind(obj);
         }
         if (action == 4)
         {
@@ -1476,22 +1474,17 @@ void GameModeExplore::GetObjectCursorName(CCObject *obj, ECBase::ECString *out)
                 out->Assign(L"standard");
         }
     }
-    else if (t == 0xa)
+    else if (objectType == 0xa)
     {
-        CCPlaceable *p = obj->AsPlaceable();
-        if (p->interactive != 0)
+        CCPlaceable *placeable = obj->AsPlaceable();
+        if (placeable->interactive != 0)
         {
-            unsigned short primaryAction = p->GetAction(0);
-            bool down = IsActionHeld(0x32);
-            C2DASource *table;
-            unsigned columnHash;
-            unsigned short actionId;
-            if (!down)
+            const unsigned short primaryAction = placeable->GetAction(0);
+            if (!IsActionHeld(0x32))
             {
-                table = g_rules->gdaStore->FindTable(100);
-                CCCreature *cr = g_clientExoApp->GetControlledCreature();
-                bool ok = cr->CanPerformPlaceableAction(p);
-                if (ok)
+                C2DASource *table = g_rules->gdaStore->FindTable(100);
+                CCCreature *controlled = g_clientExoApp->GetControlledCreature();
+                if (controlled->CanPerformPlaceableAction(placeable))
                 {
                     table->GetStringByRowId(primaryAction, 0x4f6f860f, out);
                 }
@@ -1499,18 +1492,13 @@ void GameModeExplore::GetObjectCursorName(CCObject *obj, ECBase::ECString *out)
                 {
                     table->GetStringByRowId(primaryAction, 0xd930276d, out);
                 }
-                columnHash = 0;
-                actionId = primaryAction;
-                table = 0;
             }
             else
             {
-                actionId = p->GetAction(1);
-                table = g_rules->gdaStore->FindTable(100);
-                columnHash = 0x4f6f860f;
+                const unsigned short secondaryAction = placeable->GetAction(1);
+                C2DASource *table = g_rules->gdaStore->FindTable(100);
+                table->GetStringByRowId(secondaryAction, 0x4f6f860f, out);
             }
-            if (down)
-                table->GetStringByRowId(actionId, columnHash, out);
         }
     }
     if (*out != L"standard")
