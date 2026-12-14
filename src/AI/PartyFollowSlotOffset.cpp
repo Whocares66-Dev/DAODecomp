@@ -1,13 +1,14 @@
 #include "PCH/AIPCH.h"
 #include "PartyFollow.h"
 #include "Math/Vector3.h"
-#include "Math/Vector3f.h"
+#include "Math/Vector3Normalized.h"
 #include "Quaternion.h"
 #include <math.h>
 #include <xmmintrin.h>
 
 // FUNCTION: 0x00A38A40
-Math::Vector4f PartyFollow::FormationRow::SlotOffsetLocation(const Math::Vector4f &leaderPos, const Math::Vector4f &leaderDir)
+Math::Vector4f PartyFollow::FormationRow::SlotOffsetLocation(const Math::Vector4f &leaderPos,
+                                                             const Math::Vector4f &leaderDir)
 {
     Math::Vector4f result;
     result.x = leaderPos.x;
@@ -15,7 +16,7 @@ Math::Vector4f PartyFollow::FormationRow::SlotOffsetLocation(const Math::Vector4
     result.z = leaderPos.z;
     Math::Vector4f rot;
     Math::Vector4f nrm;
-    Math::Vector4f *__restrict n;
+    Math::Vector4f *n;
     {
         Math::Vector4f tmp(x, y, z);
         n = Vector3::Normalized(&nrm, &tmp);
