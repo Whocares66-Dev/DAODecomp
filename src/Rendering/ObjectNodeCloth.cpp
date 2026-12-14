@@ -10,6 +10,7 @@
 #include "Multithreading/SynchSafePointer.h"
 #include <cloth/NxCloth.h>
 #include "GraphicsStructures/ObjectNodeCloth.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
@@ -403,8 +404,10 @@ bool GraphicsStructures::ObjectNodeCloth::CreateRenderBuffers(Physics::MeshFootp
         indexBuffer = 0;
         D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
         Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
-        vertexBuffer = dev->CreateVertexStream(0, meshData->maxVertices * vertexStride, 3, 1, 0, 0);
-        indexBuffer = dev->CreateIndexStream(0, meshData->maxIndices * 4, 3, 1);
+        vertexBuffer = dev->CreateVertexStream(0, meshData->maxVertices * vertexStride,
+                                               Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, 0, 0);
+        indexBuffer =
+            dev->CreateIndexStream(0, meshData->maxIndices * 4, Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1);
         if (indexBuffer != 0 && vertexBuffer != 0)
         {
             return true;

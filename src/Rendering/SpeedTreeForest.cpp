@@ -23,6 +23,7 @@
 #include "CInstancePhysicsNode.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/VertexRenderStream.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -3467,14 +3468,16 @@ void SpeedTreeForest::BuildBillboards(bool all)
     unsigned short *indices = new unsigned short[indexCount];
     BillboardVertex *vertices = new BillboardVertex[vertexCount];
     FillStaticBillboards(vertices, indices);
-    billboardVertexStream = driver->CreateVertexStream(vertices, billboardVertexStride * vertexCount, 3, 1, 0, 0);
+    billboardVertexStream = driver->CreateVertexStream(vertices, billboardVertexStride * vertexCount,
+                                                       Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, 0, 0);
     if (!billboardVertexStream)
     {
         delete[] vertices;
         delete[] indices;
         return;
     }
-    billboardIndexStream = driver->CreateIndexStream(indices, indexCount * sizeof(*indices), 3, 0);
+    billboardIndexStream = driver->CreateIndexStream(indices, indexCount * sizeof(*indices),
+                                                     Graphics::UsageDynamic | Graphics::UsageWriteOnly, 0);
     if (!billboardIndexStream)
     {
         Graphics::GraphicsDriver *submit = Graphics::GetSubmitDriver();
@@ -3775,8 +3778,8 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(ECBase::ECDynArray<Renderer::Vertex
             }
             if (n != 0)
             {
-                Graphics::IndexRenderStream *indexStream =
-                    driver->CreateIndexStream(leafIndices + leafLodIndexOffsets[i], n * sizeof(*leafIndices), 2, 1);
+                Graphics::IndexRenderStream *indexStream = driver->CreateIndexStream(
+                    leafIndices + leafLodIndexOffsets[i], n * sizeof(*leafIndices), Graphics::UsageWriteOnly, 1);
                 indexBufferHandles.push_back(indexStream);
                 mesh = driver->CreateIndexedBatch(indexStream, buffer, n, 0, baseOffset, 0, 0,
                                                   leafMeshGeometry.vertexElements, leafMeshGeometry.vertexCount, 0, 0);
@@ -4203,7 +4206,8 @@ void SpeedTreeModel::BuildIndexBuffers(ECBase::ECDynArray<Renderer::VertexStream
             if (lists->stripCounts[i] != 0)
             {
                 int n = lists->stripLengths[i][0];
-                Graphics::IndexRenderStream *buf = dev->CreateIndexStream(lists->strips[i][0], n * 4, 2, 1);
+                Graphics::IndexRenderStream *buf =
+                    dev->CreateIndexStream(lists->strips[i][0], n * 4, Graphics::UsageWriteOnly, 1);
                 indexBufferHandles.push_back(buf);
                 KindGeometry *current = geom;
                 value = dev->CreateIndexedBatch(buf, vertexBuffers, n, 1, baseVertex, 0, 0, current->vertexElements,
@@ -4272,7 +4276,8 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::S
     mesh.Get()->version = 1;
     mesh.Get()->driver = driver;
     AssignMeshName(mesh.Get(), L"SpeedTreeMesh");
-    mesh.Get()->SetDeviceBuffer0(driver->CreateVertexStream(buffer, vertexCount * stride, 2, 1, 0, 0));
+    mesh.Get()->SetDeviceBuffer0(
+        driver->CreateVertexStream(buffer, vertexCount * stride, Graphics::UsageWriteOnly, 1, 0, 0));
     Mesh *targetMesh = mesh.Get();
     Renderer::VertexStreamEntry binding;
     binding.stream = targetMesh->deviceBuffer0;

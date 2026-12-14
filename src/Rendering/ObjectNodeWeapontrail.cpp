@@ -3,6 +3,7 @@
 
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/IRenderableNode.h"
 #include "ECBase/ECString.h"
 #include "Graphics/Batch.h"
@@ -451,7 +452,9 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
     node->segmentCount = segments;
     node->segments = new TrailSegment[segments];
 
-    node->positionStream = driver->CreateVertexStream(0, node->segmentCount * sizeof(TrailSegment), 3, 1, false, false);
+    node->positionStream =
+        driver->CreateVertexStream(0, node->segmentCount * sizeof(TrailSegment),
+                                   Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, false, false);
 
     TrailVertex *verts = static_cast<TrailVertex *>(::operator new(node->segmentCount * 2 * sizeof(TrailVertex)));
     for (int i = 0; i < node->segmentCount; ++i)
@@ -463,8 +466,8 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
         verts[i * 2 + 1].color = 0xffffffff;
         verts[i * 2 + 1].v = 1.0f;
     }
-    node->attributeStream =
-        driver->CreateVertexStream(verts, node->segmentCount * 2 * sizeof(TrailVertex), 2, 1, false, false);
+    node->attributeStream = driver->CreateVertexStream(verts, node->segmentCount * 2 * sizeof(TrailVertex),
+                                                       Graphics::UsageWriteOnly, 1, false, false);
     ::operator delete(verts);
 
     Renderer::VertexStreamEntry positions;

@@ -18,6 +18,7 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "EclipseGame.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics.h"
 #include "GraphicsStructures/ObjectNodeCloth.h"
@@ -832,7 +833,8 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
     if (vertexData)
     {
         unsigned stride = GetVertexStride(vertexDeclaration);
-        ptr1B8 = driver->CreateVertexStream(vertexData, stride * count, 3, 1, true, false);
+        ptr1B8 = driver->CreateVertexStream(vertexData, stride * count,
+                                            Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, true, false);
         stream.stream = ptr1B8;
         stream.number = 1;
         stream.stride = stride;

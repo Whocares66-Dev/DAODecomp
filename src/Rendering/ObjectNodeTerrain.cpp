@@ -10,6 +10,7 @@
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/MeshChunk.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/Batch.h"
 #include "Graphics/GraphicsDriver.h"
@@ -483,11 +484,11 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
     mesh.Get()->driver = driver;
     mesh.Get()->name.Assign(L"TerrainTile");
 
-    Graphics::VertexRenderStream *vertexStream =
-        driver->CreateVertexStream(vertices, stride * vertexCount, 3, 1, false, false);
+    Graphics::VertexRenderStream *vertexStream = driver->CreateVertexStream(
+        vertices, stride * vertexCount, Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, false, false);
     mesh.Get()->deviceBuffer0 = vertexStream;
     Graphics::IndexRenderStream *indexStream =
-        driver->CreateIndexStream(indices, indexStride * indexCount, 2, mesh.Get()->indexFormat);
+        driver->CreateIndexStream(indices, indexStride * indexCount, Graphics::UsageWriteOnly, mesh.Get()->indexFormat);
     mesh.Get()->deviceBuffer1 = indexStream;
 
     MeshChunk *chunk = new MeshChunk;
