@@ -6,6 +6,7 @@ namespace Gff4
 class RootedFile;
 }
 class SEffectsHolder;
+class EffectsManager;
 namespace Gff4
 {
 class BlockRef;
@@ -29,6 +30,7 @@ class EffectsHolder
     virtual EffectList *GetEffectList();
     virtual unsigned int GetDefaultEffectFlags();
 
+    EffectsManager *GetEffectsManager(); // 0x0079F480
     static bool TryStartEffectAnimation(EffectsHolder *, CGameEffect *);
     unsigned int GetTopEffectAnimation();
     int GetTopEffectAnimationPriority();

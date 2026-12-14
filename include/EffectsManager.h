@@ -7,7 +7,10 @@
 #include "CGameEffect.h"
 #include "EffectList.h"
 #include "EffectMatcherVector.h"
-namespace Math { class Vector4f; }
+namespace Math
+{
+class Vector4f;
+}
 
 class __single_inheritance EffectsManager
 {
@@ -17,7 +20,6 @@ class __single_inheritance EffectsManager
     EffectsManager();                     // 0x0079F120
     ~EffectsManager();                    // 0x0079F140
     static void MarkStaticsInitialized(); // 0x0079F110
-    static EffectsManager *Get();                // 0x0079F480
     void InitHandlerTables();             // 0x007A1820
     // the product of float parameter `type` over the holder's effects, skipping
     // the effect with id excludedId; a member: its callers (RemoveAlpha

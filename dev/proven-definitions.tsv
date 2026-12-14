@@ -15743,7 +15743,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0079F3B0	EffectsManager::StartHeldVisualCallback	static	__stdcall	?StartHeldVisualCallback@EffectsManager@@SGHPAX0@Z	int __stdcall EffectsManager::StartHeldVisualCallback(void* holder, void* effect)	src/Game/0x0079F3B0_EffectsManager_StartHeldVisualCallback.cpp
 0x0079F410	CGameEffect::SetCreatorFromObjectId	static	__cdecl	?SetCreatorFromObjectId@CGameEffect@@SAXPAV1@H@Z	void __cdecl CGameEffect::SetCreatorFromObjectId(CGameEffect* effect, int creatorId)	src/Game/0x0079F410_CGameEffect_SetCreatorFromObjectId.cpp
 0x0079F460	SEffectsHolder::SEffectsHolder	member	__thiscall	??0SEffectsHolder@@QAE@XZ	SEffectsHolder::SEffectsHolder()	src/Game/SEffectsHolder.cpp
-0x0079F480	EffectsManager::Get	static	__cdecl	?Get@EffectsManager@@SAPAXXZ	void* EffectsManager::Get()	src/Game/0x0079F480_EffectsManager_Get.cpp
+0x0079F480	EffectsManager::Get	member	__thiscall	?GetEffectsManager@EffectsHolder@@QAEPAVEffectsManager@@XZ	EffectsManager *EffectsHolder::GetEffectsManager()	src/Game/EffectsManager.cpp
 0x0079F4A0	SEffectsHolder::HasTopDeathEffect	member	__thiscall	?HasTopDeathEffect@SEffectsHolder@@QAE_N_N@Z	bool SEffectsHolder::HasTopDeathEffect(bool requireFlag3)	src/Game/SEffectsHolder.cpp
 0x0079F4F0	CGameEffect::IsHolderCreator	member	__thiscall	?IsHolderCreator@CGameEffect@@QAE_NPAV1@@Z	bool CGameEffect::IsHolderCreator(CGameEffect* effect)	src/Game/0x0079F4F0_CGameEffect_IsHolderCreator.cpp
 0x0079F510	CGameEffect::SyncPartner	static	__stdcall	?SyncPartner@CGameEffect@@SGHPAV1@@Z	int __stdcall CGameEffect::SyncPartner(CGameEffect* effect)	src/Game/0x0079F510_CGameEffect_SyncPartner.cpp

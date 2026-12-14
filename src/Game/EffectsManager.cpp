@@ -279,9 +279,11 @@ SEffectsHolder::SEffectsHolder()
     immediate = 0;
 }
 
-// From src/Game/0x0079F480_EffectsManager_Get.cpp
+// Inferred member. All nine calls enter with the holder still in ECX.
+// The getter reads only global state. The member call preserves the holder
+// across the lookup without a compiler barrier.
 // FUNCTION: 0x0079F480
-EffectsManager *EffectsManager::Get()
+EffectsManager *EffectsHolder::GetEffectsManager()
 {
     AIMaster *ai = g_clientExoApp->aiMaster;
     if (ai != 0)
@@ -543,15 +545,7 @@ void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effe
 // FUNCTION: 0x0079FD00
 void SEffectsHolder::StartHeldVisualEffect(int effectId)
 {
-    EffectsManager *manager = EffectsManager::Get();
-    if (this)
-    {
-        _ReadWriteBarrier();
-    }
-    else
-    {
-        _ReadWriteBarrier();
-    }
+    EffectsManager *manager = GetEffectsManager();
     if (manager)
     {
         manager->ForEachMatchingEffect(this, &EffectMatcherVector(&EffectMatcherVector::IdIs, effectId, false),
@@ -879,15 +873,7 @@ int EffectsManager::ApplyAlpha(SEffectsHolder *holder, CGameEffect *effect)
 // FUNCTION: 0x007A0750
 void SEffectsHolder::StopAllEffectVisuals()
 {
-    EffectsManager *mgr = EffectsManager::Get();
-    if (this)
-    {
-        _ReadWriteBarrier();
-    }
-    else
-    {
-        _ReadWriteBarrier();
-    }
+    EffectsManager *mgr = GetEffectsManager();
     if (mgr)
     {
         EffectMatcher matcher;
@@ -900,17 +886,7 @@ void SEffectsHolder::StopAllEffectVisuals()
 // FUNCTION: 0x007A07F0
 void SEffectsHolder::StopEffectVisualsMatching(EffectMatcherVector *filter)
 {
-    EffectsManager *mgr = EffectsManager::Get();
-    // VC8 merges the two compiler barriers while keeping this in ESI across
-    // Get().
-    if (this)
-    {
-        _ReadWriteBarrier();
-    }
-    else
-    {
-        _ReadWriteBarrier();
-    }
+    EffectsManager *mgr = GetEffectsManager();
     if (mgr != 0)
     {
         filter->push_back(ValidEffect());
@@ -1105,15 +1081,7 @@ int EffectsManager::RemoveEffectKeep(SEffectsHolder *holder, CGameEffect *effect
 // FUNCTION: 0x007A0C90
 void EffectsHolder::RemoveMatchingEffects(EffectMatcherVector *matcherVector, bool includeProtected)
 {
-    EffectsManager *mgr = EffectsManager::Get();
-    if (this)
-    {
-        _ReadWriteBarrier();
-    }
-    else
-    {
-        _ReadWriteBarrier();
-    }
+    EffectsManager *mgr = GetEffectsManager();
     if (mgr)
     {
         if (!includeProtected)
@@ -1369,7 +1337,7 @@ void EffectsManager::ApplyAllEffects(SEffectsHolder *holder)
 // FUNCTION: 0x007A16F0
 void SEffectsHolder::RemoveAllEffectsAndDropQuiet()
 {
-    EffectsManager *mgr = EffectsManager::Get();
+    EffectsManager *mgr = GetEffectsManager();
     if (mgr != 0)
     {
         notify = 0;
@@ -1382,7 +1350,7 @@ void SEffectsHolder::RemoveAllEffectsAndDropQuiet()
 // FUNCTION: 0x007A1710
 void SEffectsHolder::RemoveAllEffects()
 {
-    EffectsManager *mgr = EffectsManager::Get();
+    EffectsManager *mgr = GetEffectsManager();
     if (mgr != 0)
     {
         immediate = 1;
@@ -1406,7 +1374,7 @@ void SEffectsHolder::RemoveEffectById(int effectId)
 // FUNCTION: 0x007A17D0
 void SEffectsHolder::ApplyAllEffects(unsigned char sendNotifications)
 {
-    EffectsManager *mgr = EffectsManager::Get();
+    EffectsManager *mgr = GetEffectsManager();
     if (mgr != 0)
     {
         notify = sendNotifications;
@@ -1419,7 +1387,7 @@ void SEffectsHolder::ApplyAllEffects(unsigned char sendNotifications)
 // FUNCTION: 0x007A1800
 void SEffectsHolder::UpdateEffects()
 {
-    EffectsManager *mgr = EffectsManager::Get();
+    EffectsManager *mgr = GetEffectsManager();
     if (mgr)
     {
         mgr->Update(this);
@@ -1517,7 +1485,7 @@ int EffectsManager::AddEffect(SEffectsHolder *holder, CGameEffect **effectRef)
 // FUNCTION: 0x007A1A20
 int SEffectsHolder::AddEffect(CGameEffect *effect)
 {
-    EffectsManager *mgr = EffectsManager::Get();
+    EffectsManager *mgr = GetEffectsManager();
     if (mgr != 0)
     {
         return mgr->AddEffect(this, &effect);
