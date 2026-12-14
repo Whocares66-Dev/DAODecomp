@@ -1858,10 +1858,8 @@ void GFxShapeBase::TessellateImpl(GFxMeshSet *mesh, GCompoundShape *cs, GFxDispl
     if (Flags2C & Flags_StylesSupport)
         pfillStyles = vf10_00944580(&fillStylesNum);
 
-    if (Flags2C & (Flags_StylesSupport | Flags_S9GSupport))
+    if ((Flags2C & (Flags_StylesSupport | Flags_S9GSupport)) && s9g)
     {
-        if (!s9g)
-            goto ordinary;
         if (s9g->CanUseTiling)
         {
             int fillIdx = SelectSingleTexturedFill(cs);
@@ -1889,7 +1887,6 @@ void GFxShapeBase::TessellateImpl(GFxMeshSet *mesh, GCompoundShape *cs, GFxDispl
         s9g->ComputeImgAdjustRects(*cs, pfillStyles, fillStylesNum);
         GFxShapeCharacterDef::ApplyScale9Grid(cs, *s9g);
     }
-ordinary:
     cs->RemoveShortSegments(mesh->GetCurveError() * 0.25f);
     mesh->AddTessellatedShape(*cs, pfillStyles, fillStylesNum, &context, *context.GetRenderConfig());
 }
