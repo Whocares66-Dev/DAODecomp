@@ -1477,7 +1477,6 @@ static __forceinline void AppendEncoded(Physics::UserDataEncoder *self, char *bu
     self->encodedProperties.push_back(buffer);
 }
 
-#pragma strict_gs_check(on)
 // FUNCTION: 0x0082A370
 const char *Physics::UserDataEncoder::EncodeUserProperties(NxActor *actor)
 {
@@ -1522,7 +1521,6 @@ const char *Physics::UserDataEncoder::EncodeUserProperties(NxActor *actor)
     return result;
 }
 
-#pragma strict_gs_check(off)
 // FUNCTION: 0x0082A6F0
 void Physics::UserDataEncoder::NXU_notifyActor(NxActor *actor, const char *userProperties)
 {
