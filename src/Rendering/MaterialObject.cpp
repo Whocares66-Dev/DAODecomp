@@ -145,9 +145,9 @@ void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprin
     textureDefaults.Begin(scan);
     while (scan.valid)
     {
-        if ((scan.valid ? scan.it->second : textureDefaults.defaultValue).target)
+        if (textureDefaults.Value(scan).IsValid())
         {
-            Texture *texture = (scan.valid ? scan.it->second : textureDefaults.defaultValue).Get();
+            Texture *texture = textureDefaults.Value(scan).Get();
             texture->CollectResourceFootprint(collector);
         }
         textureDefaults.Next(scan);
