@@ -157,8 +157,8 @@ class EclipseGame
     ECBase::ECString str144;             // +0x144: 0x0040DDE4
     ECBase::ECString str160;             // +0x160: 0x0040DDF4
     ECBase::ECString str17C;             // +0x17C: 0x0040DE04
-    unsigned char unk198;                // +0x198: 0x0040DE14
-    unsigned char f199;                  // +0x199: 0x00404E64 in ProcessCommandLineOption
+    unsigned char blueScreen;            // +0x198: 0x0040DE14
+    unsigned char greenScreen;           // +0x199: 0x00404E64 in ProcessCommandLineOption
     int pendingStartupAction;            // +0x19C: 0x0040DE20
     ECBase::ECString str1A0;             // +0x1A0: 0x0040DE26
     unsigned int restartRequested;       // +0x1BC: 0x0040DE36
@@ -181,7 +181,7 @@ class EclipseGame
                                                         // deletes its elements)
     unsigned char f208;                                 // +0x208: 0x00404462 in InitializeGame
     unsigned char f209;                                 // +0x209: 0x0040447B in InitializeGame
-    unsigned char f20a;                                 // +0x20A: 0x0040445B in InitializeGame
+    unsigned char stfu;                                 // +0x20A: 0x0040445B in InitializeGame
     bool pausedForPendingChunks;                        // +0x20B: set while paused for pending chunks
     unsigned char unk20C;                               // +0x20C
     unsigned char unk20D;                               // +0x20D
@@ -199,11 +199,11 @@ class EclipseGame
     unsigned char unk25A;                               // +0x25A
     unsigned char shutdownStarted;                      // +0x25B: 0x0040DF18
     int frameCount;                                     // +0x25C: 0x0040DF1E
-    Destroyer pending; // +0x260: 0x0040DF24 constructs its queue, 0x0062CFEA adds an ability instance.
-    bool f270;         // +0x270: 0x00404F56 in ProcessCommandLineOption
-    int unk274;        // +0x274
-    int unk278;        // +0x278
-    int unk27C;        // +0x27C
+    Destroyer pending;            // +0x260: 0x0040DF24 constructs its queue, 0x0062CFEA adds an ability instance.
+    bool developerConsoleEnabled; // +0x270: 0x00404F56 in ProcessCommandLineOption
+    int unk274;                   // +0x274
+    int unk278;                   // +0x278
+    int unk27C;                   // +0x27C
 
   private:
     bool OnInitializeConsole(); // 0x004137C0 (folded with Stub::ReturnTrue)

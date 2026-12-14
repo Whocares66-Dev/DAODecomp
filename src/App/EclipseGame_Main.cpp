@@ -981,9 +981,9 @@ bool EclipseGame::InitializeGame()
     }
     CClientOptions *opts = g_ClientOptions;
     f208 = opts->debugOptions.disableCutscenes.Get();
-    if (f20a == 0)
+    if (stfu == 0)
     {
-        f20a = opts->debugOptions.stfu.Get();
+        stfu = opts->debugOptions.stfu.Get();
     }
     if (f209 == 0)
     {
@@ -1147,7 +1147,7 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
         f250 = 1;
         Console::Console::Get()->SetDisabled(true);
         captureFrameRate = 30.0f;
-        f20a = 1;
+        stfu = 1;
         FacialAnimation::FacialAnimationManager *fam = FacialAnimation::FacialAnimationManager::Get();
         fam->SetIgnoreVoicePosition(1);
         f258 = 1;
@@ -1159,7 +1159,7 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
     }
     else if (key->EqualsNoCase(L"greenscreen") == 1)
     {
-        f199 = 1;
+        greenScreen = 1;
     }
     else if (key->EqualsNoCase(L"runcutscene") == 1)
     {
@@ -1176,7 +1176,7 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
     }
     else if (key->EqualsNoCase(L"enabledeveloperconsole") == 1)
     {
-        f270 = 1;
+        developerConsoleEnabled = 1;
     }
 }
 
@@ -1357,11 +1357,11 @@ EclipseGame::EclipseGame(Eclipse::PlatformWin32 *platform)
       unk80(0.0f), unk84(0.0f), unk88(0.0f), unk8C(1.0f), mutex90(true, 0), unkB0(60.0f),
       exitCodeField(ResetTimers(*this, s_infinity, s_infinity)), platform(platform), exitRequested(0),
       applyGammaPending(1), strD4(), autoLoginModule(), str10C(), startupScript(), str144(), str160(), str17C(),
-      unk198(0), f199(0), pendingStartupAction(0), str1A0(), restartRequested(0), str1C4(), autosavingForRestart(0),
-      unk1E4(0), f1E8(1), unk1EC(0), rendererReloadPending(0), consoleActive(0), isInitialized(0), unk1F1(0),
-      singleCore(0), vec1F8(0), f208(0), f20a(0), pausedForPendingChunks(0), unk20C(0), unk20E(0), unk20F(0),
-      screenWidth(0), screenHeight(0), voLanguage(L""), locale(L""), f250(0), f251(0), captureFrameRate(0.0f), f258(0),
-      f259(0), unk25A(0), shutdownStarted(0), frameCount(0), f270(0)
+      blueScreen(0), greenScreen(0), pendingStartupAction(0), str1A0(), restartRequested(0), str1C4(),
+      autosavingForRestart(0), unk1E4(0), f1E8(1), unk1EC(0), rendererReloadPending(0), consoleActive(0),
+      isInitialized(0), unk1F1(0), singleCore(0), vec1F8(0), f208(0), stfu(0), pausedForPendingChunks(0), unk20C(0),
+      unk20E(0), unk20F(0), screenWidth(0), screenHeight(0), voLanguage(L""), locale(L""), f250(0), f251(0),
+      captureFrameRate(0.0f), f258(0), f259(0), unk25A(0), shutdownStarted(0), frameCount(0), developerConsoleEnabled(0)
 {
     EngineServices::CreateServices(this);
     InitDebugHooks();
@@ -1678,7 +1678,7 @@ bool EclipseGame::InitializeGraphics()
         HWND window = platform->vf10();
         bool started = gfx->StartRenderer(window, width, height, fullscreen, useHAL, 0);
         Renderer::ClearColor clearColor;
-        if (unk198 != 0)
+        if (blueScreen != 0)
         {
             clearColor.r = 0.0f;
             clearColor.g = 0.0f;
@@ -1686,7 +1686,7 @@ bool EclipseGame::InitializeGraphics()
             clearColor.a = 1.0f;
             g_graphics->SetClearColor(&clearColor);
         }
-        else if (f199 != 0)
+        else if (greenScreen != 0)
         {
             clearColor.r = 0.0f;
             clearColor.g = 1.0f;
@@ -2325,7 +2325,7 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 // FUNCTION: 0x0054F810
 bool EclipseGame::IsConsoleEnabled()
 {
-    return f270;
+    return developerConsoleEnabled;
 }
 
 // FUNCTION: 0x00ACE0E0 `dynamic initializer for 'EclipseGame::s_infinity''
