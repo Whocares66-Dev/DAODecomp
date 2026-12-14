@@ -44,7 +44,7 @@ namespace Physics
 {
 GeodesicSphere *GetGeodesicSphere();
 
-unsigned int s_randomSeed; // 0x00C398A0
+static unsigned int s_randomSeed; // 0x00C398A0
 
 inline const float *PositionOf(RigidBodyPrototype *p)
 {
@@ -656,7 +656,7 @@ Vector3f *Physics::PhysicsActor::GetRandomPointInside(Vector3f *out)
 {
     unsigned int count = nxActors.size();
     unsigned int r = Random15() % count;
-    NxActor *__restrict actor = nxActors[r];
+    NxActor *actor = nxActors[r];
     unsigned int n = actor->getNbShapes();
     unsigned int seed = s_randomSeed * 0x343fd + 0x269ec3;
     s_randomSeed = seed;
