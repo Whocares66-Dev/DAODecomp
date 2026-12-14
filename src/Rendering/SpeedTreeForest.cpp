@@ -2758,7 +2758,7 @@ void SpeedTreeForest::DrawBillboards(Renderer::RenderContext *context, bool perF
         for (unsigned int i = 0; i < GetModelGroupCount(); ++i)
         {
             ModelGroup *g = GetModelGroupAt(i);
-            if (g->model->d58 == 0)
+            if (g->model->noBillboard == 0)
             {
                 count += g->thirdList.InlineSize();
             }
@@ -2776,7 +2776,7 @@ void SpeedTreeForest::DrawBillboards(Renderer::RenderContext *context, bool perF
                 for (unsigned int k = 0; k < GetModelGroupCount(); ++k)
                 {
                     ModelGroup *g = GetModelGroupAt(k);
-                    if (g->model->d58 == 0)
+                    if (g->model->noBillboard == 0)
                     {
                         GraphicsStructures::SpeedTreeInstance **begin;
                         GraphicsStructures::SpeedTreeInstance **end;
@@ -3014,7 +3014,7 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
         do
         {
             ModelGroup *g = GetModelGroupAt(index);
-            if (g->model->d58 == 0)
+            if (g->model->noBillboard == 0)
             {
                 int n = g->instances.size();
                 total += n;
@@ -3034,7 +3034,7 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
             do
             {
                 ModelGroup *g = GetModelGroupAt(groupIndex);
-                if (g->model->d58 == 0)
+                if (g->model->noBillboard == 0)
                 {
                     SpeedTreeInstance **it;
                     SpeedTreeInstance **end;
@@ -3259,7 +3259,7 @@ bool GraphicsStructures::SpeedTreeModel::Compute(CSpeedTreeRT::ELightingMethod *
         }
         if (name.Find(L"_bsh_", 0) >= 0 || name.Find(L"_gra_", 0) >= 0)
         {
-            d58 = 1;
+            noBillboard = 1;
         }
         flags |= 0x2000000;
         return true;
@@ -3378,7 +3378,7 @@ void SpeedTreeForest::BuildBillboards(bool all)
     for (unsigned int i = 0; i < GetModelGroupCount(); ++i)
     {
         ModelGroup *group = GetModelGroupAt(i);
-        if (!group->model->d58)
+        if (!group->model->noBillboard)
         {
             count += group->instances.InlineSize();
         }
@@ -3683,7 +3683,7 @@ GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, SpeedTreeLibrary
     leafRockScalar = 0.0f;
     leafCardStateEntry = 0;
     leafRustleScalar = 0.0f;
-    d58 = 0;
+    noBillboard = 0;
     cameraAzimuth = 0.0f;
     flags = 0;
     this->modelId = modelId;

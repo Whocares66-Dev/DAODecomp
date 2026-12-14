@@ -231,7 +231,7 @@ class SpeedTreeModel : public CSpeedTreeRT
     Graphics::DeviceStatePair *frondStateEntry;    // +0xD4C: 0x0052DA34 mov dword ptr [esi + 0xd4c], eax
     Graphics::DeviceStatePair *leafCardStateEntry; // +0xD50: 0x0052DAF5 mov dword ptr [esi + 0xd50], eax
     char pad_0D54[0x4];                            // +0xD54: no row in structs.csv covers these bytes
-    unsigned char d58;                             // +0xD58: 0x005356FD mov byte ptr [esi + 0xd58], bl
+    unsigned char noBillboard;                     // +0xD58: 0x005356FD mov byte ptr [esi + 0xd58], bl
     char pad_0D59[0x7];                            // +0xD59: no row in structs.csv covers these bytes
 };
 } // namespace GraphicsStructures
