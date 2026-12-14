@@ -301,18 +301,17 @@ Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReade
     sr->MakeListReader(memoryList, FindField(*sr, Gff4::FieldId::AreaGridAbstractMemory));
     if (!memoryList->data)
         return 0;
-    const unsigned int offset = memoryList->offset;
-    if (offset == ~0u)
+    if (memoryList->offset == ~0u)
         return 0;
-    const char *__restrict base = memoryList->data;
+    const ListPointer memoryData = *memoryList;
 
     Gff4::ListReader *list = new (&storage) Gff4::ListReader;
     sr->ReadList(list, FindField(*sr, Gff4::FieldId::AreaGridAbstractSectors));
     const char *sectors = list->base;
     if (!sectors)
         return 0;
-    const unsigned char *memory = ListPointer::EntriesAt<unsigned char>(base, offset);
-    const unsigned int memorySize = ListPointer::ReadCount(base, offset);
+    const unsigned char *memory = ListPointer::EntriesAt<unsigned char>(memoryData.data, memoryData.offset);
+    const unsigned int memorySize = ListPointer::ReadCount(memoryData.data, memoryData.offset);
     const unsigned int &sectorCount = *new (&storage) unsigned int(ListPointer::ReadCount(sectors, 0));
     const Block *blocks = ListPointer::EntriesAt<Block>(sectors, 0);
 
