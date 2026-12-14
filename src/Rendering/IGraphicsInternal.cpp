@@ -1405,18 +1405,16 @@ void Eclipse::IGraphicsInternal::HandleDeviceEvents()
             s->OnDeviceReset();
         r = renderer;
         f_c4 = r->IsFullScreen();
+        f_115 = true;
     }
-    else
+    else if (fieldED == true)
     {
-        if (fieldED != true)
-            goto after;
         Renderer::ScaleformRenderer *s = fieldF0;
         fieldED = false;
         if (s != 0)
             s->OnDeviceReset();
+        f_115 = true;
     }
-    f_115 = true;
-after:
     if (f_cb == false)
     {
         WaitForRenderThread();
