@@ -2631,9 +2631,7 @@ bool CCCreature::IsInConversation()
 // FUNCTION: 0x006A29A0
 void CCCreature::CreateBackpack()
 {
-    Inventory *inv = 0;
-    inv = new Inventory(GameObjectIdOf(this), 9, 12);
-    inventory.Set(inv);
+    inventory.Set(new Inventory(GameObjectIdOf(this), 9, 12));
 }
 
 // FUNCTION: 0x006A2A20
@@ -9964,7 +9962,7 @@ void __cdecl SaveSchema::AddCRP1Fields(Gff4::Template *builder, Gff4::RootedFile
     SaveSchema::AddPartyCreatureFields(builder, file);
     unsigned int v = SaveGame::MakeAppearanceHeroTemplate(file);
     AddField(*builder, Gff4::FieldId::SavegameAppearance, v | 0x40000000);
-    AddField(*builder, Gff4::FieldId::SavegamePlayerMorph, 0x80000000);
+    AddField(*builder, Gff4::FieldId::SavegamePlayerMorph, 0x80000000u | Gff4::kFieldTypeUint8);
     AddField(*builder, Gff4::FieldId::SavegamePlayerSoundSet, Gff4::kFieldTypeString);
     AddField(*builder, Gff4::FieldId::SavegameDefaultSoundSet, Gff4::kFieldTypeString);
     AddField(*builder, Gff4::FieldId::SavegamePlayerPortraitPitch, Gff4::kFieldTypeFloat32);
@@ -10557,8 +10555,7 @@ void CCCreature::DecayCorpse(bool atEnd)
 void CCCreature::SwitchModalAbilityOff(unsigned int abilityId)
 {
     CScriptEvent *ev = new CScriptEvent();
-    CScriptEvent *event = ev;
-    event->creator = GameObjectIdOf(this);
+    ev->creator = GameObjectIdOf(this);
     ev->type = ScriptConst::EVENT_TYPE_COMMAND_PENDING;
     ev->SetInteger(0, ScriptConst::COMMAND_TYPE_USE_ABILITY);
     ev->SetInteger(1, abilityId);
