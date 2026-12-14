@@ -835,15 +835,18 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
             if (p->touchedWorld == 1)
             {
                 SpawnSplat(p);
-            removeParticle:
+                RemoveParticleSwapLast(index, &particles);
+                --index;
+                --count;
+            }
+            else if (p->age < zero || 1.0 <= p->inverseLife * p->age)
+            {
                 RemoveParticleSwapLast(index, &particles);
                 --index;
                 --count;
             }
             else
             {
-                if (p->age < zero || 1.0 <= p->inverseLife * p->age)
-                    goto removeParticle;
                 p->UpdateFromPhysics(updateContext, &params, dt);
                 updateOrientation = true;
             }

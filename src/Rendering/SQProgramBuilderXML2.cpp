@@ -499,9 +499,8 @@ void Renderer::SQProgramBuilderXML2::ParseRequires(wchar_t *text)
         if (_wcsicmp(tok, L"shadows") == 0)
         {
             tok = wcstok(0, L" \t");
-            if (!tok || _wcsicmp(tok, L"enabled") != 0)
-                goto fallback;
-            cond = ISubmissionSwitch::Create(0);
+            if (tok && _wcsicmp(tok, L"enabled") == 0)
+                cond = ISubmissionSwitch::Create(0);
         }
         else if (_wcsicmp(tok, L"fbeffects") == 0)
         {
@@ -511,7 +510,6 @@ void Renderer::SQProgramBuilderXML2::ParseRequires(wchar_t *text)
         {
             items.push_back(3);
             errorCode = 4;
-            goto fallback;
         }
     }
     if (cond)
@@ -520,7 +518,6 @@ void Renderer::SQProgramBuilderXML2::ParseRequires(wchar_t *text)
         stage->SetCondition(cond);
         return;
     }
-fallback:
     items.push_back(3);
     errorCode = 4;
 }
@@ -940,7 +937,7 @@ void Renderer::SQProgramBuilderXML2::ParseExclude(wchar_t *arg)
         do
         {
             if (state == 2)
-                goto LAB_end;
+                break;
             switch (state)
             {
             case 0:
@@ -968,7 +965,6 @@ void Renderer::SQProgramBuilderXML2::ParseExclude(wchar_t *arg)
         } while (s != 0);
         if (state == 2)
         {
-        LAB_end:
             if (directive == 0)
             {
                 items.push_back(3);

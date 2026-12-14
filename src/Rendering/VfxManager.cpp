@@ -252,35 +252,38 @@ void VfxManager::FinishPlacement(CCVisualEffect **effectHolder, unsigned int own
     {
         if (list44.VectorContains(*effectHolder))
         {
-            if (!AddEffectToScene(*effectHolder, crustTarget))
-                goto remove;
-            CCArea *area = g_clientExoApp->GetAreaById(ownerId);
-            if (area == 0)
+            if (AddEffectToScene(*effectHolder, crustTarget))
             {
-                loaded &= AttachToOwnerModel(*effectHolder, ownerId, crustTarget);
-                SyncEffectToOwner(*effectHolder);
+                CCArea *area = g_clientExoApp->GetAreaById(ownerId);
+                if (area == 0)
+                {
+                    loaded &= AttachToOwnerModel(*effectHolder, ownerId, crustTarget);
+                    SyncEffectToOwner(*effectHolder);
+                }
+                if (loaded)
+                {
+                    if ((*effectHolder)->placement != 1)
+                    {
+                        (*effectHolder)->AdvancePhase();
+                    }
+                    (*effectHolder)->placement = 3;
+                    if (area != 0)
+                    {
+                        CCVisualEffect *effect = *effectHolder;
+                        effect->SetPosition(&effect->position);
+                        effect = *effectHolder;
+                        effect->SetOrientation(&effect->orientation);
+                    }
+                }
             }
-            if (!loaded)
-                goto remove;
-            if ((*effectHolder)->placement != 1)
-            {
-                (*effectHolder)->AdvancePhase();
-            }
-            (*effectHolder)->placement = 3;
-            if (area != 0)
-            {
-                CCVisualEffect *effect = *effectHolder;
-                effect->SetPosition(&effect->position);
-                effect = *effectHolder;
-                effect->SetOrientation(&effect->orientation);
-            }
+            else
+                loaded = false;
         }
-        if (list44.VectorContains(*effectHolder))
+        if (loaded && list44.VectorContains(*effectHolder))
         {
             return;
         }
     }
-remove:
     list44.RemoveValue(*effectHolder);
     pool.Release(effectHolder);
 }

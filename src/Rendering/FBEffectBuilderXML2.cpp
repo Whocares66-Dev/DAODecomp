@@ -75,13 +75,13 @@ void Renderer::FBEffectBuilderXML2::StartResourceElement(const wchar_t *element,
         return;
     }
     int kind;
-    if (_wcsicmp(element, L"target") == 0)
-    {
-        kind = 0;
-        goto create;
-    }
     while (element != 0)
     {
+        if (_wcsicmp(element, L"target") == 0)
+        {
+            kind = 0;
+            break;
+        }
         if (_wcsicmp(element, L"float") == 0)
         {
             kind = 3;
@@ -119,7 +119,6 @@ void Renderer::FBEffectBuilderXML2::StartResourceElement(const wchar_t *element,
         parseState = 2;
         return;
     }
-create:
     resource = CreateFrameBufferResource(attrs[1], kind);
     if (!resource)
     {
@@ -338,7 +337,7 @@ void Renderer::FBEffectBuilderXML2::ReadElementAttributes(const wchar_t **attrs)
     case 7:
         if (attrs[0] != 0 && _wcsicmp(attrs[0], L"id") == 0)
         {
-            goto buildFilter;
+            break;
         }
         {
             int errorState = 10;
@@ -351,7 +350,6 @@ void Renderer::FBEffectBuilderXML2::ReadElementAttributes(const wchar_t **attrs)
     default:
         return;
     }
-buildFilter:
     ECBase::ECString name(attrs[1]);
     ECBase::ECString material(g_emptyString);
     if (attrs[2] != 0)
