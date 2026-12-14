@@ -180,7 +180,7 @@ class SoundManager
     SoundOcclusionCache occlusionCache;                       // +0x130 (SoundOcclusionCache, constructor 0x00A2C5A0)
 };
 
-__forceinline SoundSettings::SoundSettings(const float &decibels)
+inline SoundSettings::SoundSettings(const float &decibels)
 {
     stealthVolumeDb = decibels;
     enableAltAudioMode = 0;
