@@ -193,3 +193,19 @@ Each was tried by removing the construct and comparing per function with daochec
   line (0x00913500) where ProcessLoadXML/ProcessLoadCSS inline it. A plain block-local LocationInfo, with or without
   the pragma, a nested block for the file name, and `GPtr<GFile> pfile = *OpenFile(...)` all inline the destructor
   (356 bytes against 309).
+
+## Kept in src/Scripting
+
+Each site was removed on its own and the unit's functions compared with the unmodified file.
+
+| file | site | what changes without it |
+| --- | --- | --- |
+| CScriptEvent.cpp | `template __declspec(noinline) ... ECDynArray<ResourceName>::GetOrDefault` | GetResource 0x0069C0F0 and ForScript_SetEventResource 0x0069CF90 inline it (the exe calls 0x0069BD60) |
+| CScriptEvent.cpp | `noinline` vector<ResourceName>::resize, vector<void *>::resize | ForScript_SetEventResource, ReadFromSave and GrowEffectList inline the resize the exe calls |
+| CVirtualMachine.cpp | `noinline` vector<char>::resize | RunScriptChunk 0x00A301B0: 391 bytes differ (string constant path) |
+| ScriptCommand.cpp, ScriptVariableNames.cpp | `noinline` vector<Command *> / vector<Entry *>::resize | ChunkPool<T>::Grow inlines the resize (175 against 173 bytes; the exe calls 0x0063D330 from every ChunkPool instantiation) |
+| ScriptCommand.cpp | `__forceinline` TryGetObjectProperty | as `inline` GetObjectProperty 0x00668A20 is 851 bytes; written in place (switch with `goto push`) 891; the exe has 899 |
+| ScriptCommand.cpp | `__forceinline` DescribeName, EffectObjectId, DescribeNumericFields, DescribeStringFields | each as plain `inline` changes DescribeGameDefinedStructure 0x00666F10 (6132 / 6392 / 4952 / 5864 against 6412 bytes) |
+| ScriptCommand.cpp | `ReadObjectId(const volatile int &)` and `canAdd \|\| false` in OPENINVENTORY 0x0065FA40 | without them the container id is loaded before the `setne` and the bool goes to dl instead of al (`mov ecx,[esp+0xc]; setne al; push eax; push ecx` in the exe); a named message local is 336 bytes |
+| ScriptCommand.cpp | `(volatile float &)v` in SETCAMERAZOOM 0x00666790 | 123 against 124 bytes: the exe pops v after the range tests (`fstp st(0)`) and reloads it (`fld [esp]`) in the in-range path; the clamp-then-compute forms tried (`if (v <= 0) ... else if (v >= 1)`, `!(v > 0)`, nested `!(v < 1)`, a conditional expression, a by-value clamp helper) lay the paths out differently (104 to 150 bytes) |
+| ScriptVariableTable.cpp | `const Gff4::BlockRef *__restrict source` in WriteToSave 0x00705A70 | without it the three words are stored as they are loaded (39 bytes differ); the exe loads all three first, as for a by-value BlockRef return; GenericBlockRef::ResolveStruct is declared returning `BlockRef *` and is called from seven other units |
