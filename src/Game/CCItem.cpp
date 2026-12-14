@@ -659,9 +659,8 @@ Graphics::IBaseObject *CCItem::GetModelObject()
 }
 
 // FUNCTION: 0x00754020
-void CCItem::SaveToStruct(Gff4::BlockRef *saveBlock)
+void CCItem::SaveToStruct(Gff4::BlockRef *block)
 {
-    Gff4::BlockRef *block = saveBlock;
     if (!block->block)
         return;
     CCObject::SaveToStruct(block);
@@ -672,28 +671,17 @@ void CCItem::SaveToStruct(Gff4::BlockRef *saveBlock)
         byte = stealable != 0;
         block->SetUInt8(Gff4::FieldId::SavegameItemStealable, byte);
     }
+    block->SetInt32(Gff4::FieldId::ItemStackSize, stackSize.Get());
+    block->SetUInt32(Gff4::FieldId::ItemAbilityID, abilityId.Get());
+    if (block->HasField(Gff4::FieldId::ItemCraftingRecipeID))
+        block->SetInt32(Gff4::FieldId::ItemCraftingRecipeID, recipeId.Get());
+    if (block->HasField(Gff4::FieldId::SavegameItemDamaged))
     {
-        int early = stackSize.Get();
-        block->SetInt32(Gff4::FieldId::ItemStackSize, early);
-    }
-    {
-        unsigned int early = abilityId.Get();
-        block->SetUInt32(Gff4::FieldId::ItemAbilityID, early);
-    }
-    {
-        if (block->HasField(Gff4::FieldId::ItemCraftingRecipeID))
-        {
-            int early = recipeId.Get();
-            block->SetInt32(Gff4::FieldId::ItemCraftingRecipeID, early);
-        }
-        if (block->HasField(Gff4::FieldId::SavegameItemDamaged))
-        {
-            byte = damaged.Get();
-            block->SetUInt8(Gff4::FieldId::SavegameItemDamaged, byte);
-        }
+        byte = damaged.Get();
+        block->SetUInt8(Gff4::FieldId::SavegameItemDamaged, byte);
     }
     Gff4::Field *field = block->GetField(Gff4::FieldId::ItemSubitemsResRefs);
-    if (field && (field->typeWord & 0xffff) == 14)
+    if (field && (field->typeWord & 0xffff) == Gff4::kFieldTypeString)
     {
         Gff4::BlockRef list;
         block->GetStructFieldRef(&list, Gff4::FieldId::ItemSubitemsResRefs);
@@ -1332,26 +1320,26 @@ void __cdecl CCItem::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *arg2)
     CCObject::SaveSchema_Plot(schema, arg2);
     CCObject::SaveSchema_ScriptVarTable(schema, arg2);
     CCObject::SaveSchema_EffectList(schema, arg2);
-    AddField(*schema, Gff4::FieldId::SavegameItemDroppable, 0);
-    AddField(*schema, Gff4::FieldId::SavegameItemStealable, 0);
-    AddField(*schema, Gff4::FieldId::ItemStackSize, 5);
-    AddField(*schema, Gff4::FieldId::ItemAbilityID, 4);
-    AddField(*schema, Gff4::FieldId::ItemCraftingRecipeID, 5);
-    AddField(*schema, Gff4::FieldId::ItemProperties, 0x80000005);
-    AddField(*schema, Gff4::FieldId::ItemPropertyPowers, 0x80000005);
-    AddField(*schema, Gff4::FieldId::ItemPropertyEffectID, 0x80000005);
-    AddField(*schema, Gff4::FieldId::ItemPropertyVFXID, 0x80000005);
-    AddField(*schema, Gff4::FieldId::SavegameItemCurrentVFXPropertyID, 5);
-    AddField(*schema, Gff4::FieldId::SavegameItemCurrentVFXPropertyPower, 4);
-    AddField(*schema, Gff4::FieldId::ItemSubitemsResRefs, 0x8000000e);
-    AddField(*schema, Gff4::FieldId::SavegameItemDamaged, 0);
-    AddField(*schema, Gff4::FieldId::ItemBaseCost, 5);
-    AddField(*schema, Gff4::FieldId::ItemCost, 5);
-    AddField(*schema, Gff4::FieldId::SavegameItemIrremovable, 0);
-    AddField(*schema, Gff4::FieldId::SavegameItemIndestructible, 0);
-    AddField(*schema, Gff4::FieldId::SavegameItemMaterialType, 5);
-    AddField(*schema, Gff4::FieldId::SavegameItemInfinite, 0);
-    AddField(*schema, Gff4::FieldId::SavegameItemHeraldry, 0);
+    AddField(*schema, Gff4::FieldId::SavegameItemDroppable, Gff4::kFieldTypeUint8);
+    AddField(*schema, Gff4::FieldId::SavegameItemStealable, Gff4::kFieldTypeUint8);
+    AddField(*schema, Gff4::FieldId::ItemStackSize, Gff4::kFieldTypeSint32);
+    AddField(*schema, Gff4::FieldId::ItemAbilityID, Gff4::kFieldTypeUint32);
+    AddField(*schema, Gff4::FieldId::ItemCraftingRecipeID, Gff4::kFieldTypeSint32);
+    AddField(*schema, Gff4::FieldId::ItemProperties, 0x80000000u | Gff4::kFieldTypeSint32);
+    AddField(*schema, Gff4::FieldId::ItemPropertyPowers, 0x80000000u | Gff4::kFieldTypeSint32);
+    AddField(*schema, Gff4::FieldId::ItemPropertyEffectID, 0x80000000u | Gff4::kFieldTypeSint32);
+    AddField(*schema, Gff4::FieldId::ItemPropertyVFXID, 0x80000000u | Gff4::kFieldTypeSint32);
+    AddField(*schema, Gff4::FieldId::SavegameItemCurrentVFXPropertyID, Gff4::kFieldTypeSint32);
+    AddField(*schema, Gff4::FieldId::SavegameItemCurrentVFXPropertyPower, Gff4::kFieldTypeUint32);
+    AddField(*schema, Gff4::FieldId::ItemSubitemsResRefs, 0x80000000u | Gff4::kFieldTypeString);
+    AddField(*schema, Gff4::FieldId::SavegameItemDamaged, Gff4::kFieldTypeUint8);
+    AddField(*schema, Gff4::FieldId::ItemBaseCost, Gff4::kFieldTypeSint32);
+    AddField(*schema, Gff4::FieldId::ItemCost, Gff4::kFieldTypeSint32);
+    AddField(*schema, Gff4::FieldId::SavegameItemIrremovable, Gff4::kFieldTypeUint8);
+    AddField(*schema, Gff4::FieldId::SavegameItemIndestructible, Gff4::kFieldTypeUint8);
+    AddField(*schema, Gff4::FieldId::SavegameItemMaterialType, Gff4::kFieldTypeSint32);
+    AddField(*schema, Gff4::FieldId::SavegameItemInfinite, Gff4::kFieldTypeUint8);
+    AddField(*schema, Gff4::FieldId::SavegameItemHeraldry, Gff4::kFieldTypeUint8);
 }
 
 // FUNCTION: 0x007572D0
@@ -1658,7 +1646,7 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
             stealable = source->GetUInt8(Gff4::FieldId::SavegameItemStealable, stealableValue) != 0;
         }
         {
-            const unsigned oldSize = stackSize.Get();
+            const int oldSize = stackSize.Get();
             SetStackSize(source->GetRawDword(Gff4::FieldId::ItemStackSize, oldSize));
         }
         if (source->HasField(Gff4::FieldId::SavegameItemDamaged))
@@ -1669,7 +1657,7 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
 
         if (source->HasField(Gff4::FieldId::ItemAbilityID))
         {
-            SetAbilityId(source->GetRawDword(Gff4::FieldId::ItemAbilityID, abilityId.Get()));
+            SetAbilityId(source->GetUInt32(Gff4::FieldId::ItemAbilityID, abilityId.Get()));
             Gff4::BlockRef propertyList;
             Gff4::BlockRef powerList;
             Gff4::BlockRef vfxList;
@@ -1714,12 +1702,13 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
         {
             currentVfxPower = source->GetRawDword(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower, currentVfxPower);
         }
-        recipeId.Set(source->GetUInt32(Gff4::FieldId::ItemCraftingRecipeID, recipeId.Get()));
+        recipeId.Set(source->GetInt32(Gff4::FieldId::ItemCraftingRecipeID, recipeId.Get()));
         if (source->HasField(Gff4::FieldId::ItemBaseCost))
         {
-            baseCost = source->GetUInt32(Gff4::FieldId::ItemBaseCost, baseCost);
+            const int oldCost = baseCost;
+            baseCost = source->GetInt32(Gff4::FieldId::ItemBaseCost, oldCost);
         }
-        cost.Set(source->GetUInt32(Gff4::FieldId::ItemCost, cost.Get()));
+        cost.Set(source->GetInt32(Gff4::FieldId::ItemCost, cost.Get()));
 
         if (source->HasField(Gff4::FieldId::SavegameItemIrremovable))
         {
@@ -1735,7 +1724,7 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
         }
         if (source->HasField(Gff4::FieldId::SavegameItemMaterialType))
         {
-            SetMaterialType(source->GetUInt32(Gff4::FieldId::SavegameItemMaterialType, 0));
+            SetMaterialType(source->GetInt32(Gff4::FieldId::SavegameItemMaterialType, 0));
         }
         if (HasItemValue(source, Gff4::FieldId::SavegameItemInfinite))
         {
