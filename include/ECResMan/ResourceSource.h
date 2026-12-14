@@ -1,9 +1,8 @@
 #pragma once
 
 // ECResMan::ResourceSource: a place resources are read from (an ERF/RIM archive
-// or a directory). vftable 0x00AF1190. Layout: the address library's
-// structs.csv rows, checked by src/Resources/ResourceSource.cpp's offset
-// asserts and its functions (0x004E6580..0x004E6D10). The resource map's keys
+// or a directory). vftable 0x00AF1190. Layout: from its
+// functions (0x004E6580..0x004E6D10). The resource map's keys
 // are the resources' own names (ECString*).
 #include <list>
 #include <vector>
