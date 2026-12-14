@@ -21,7 +21,6 @@
 #include "Destroyer/DestroyerHelper.h"
 #include "CooldownEntry.h"
 #include "DeletingMap.h"
-#include <string.h>
 
 using ECBase::ECString;
 
@@ -711,7 +710,7 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
     int descriptionStrRef = -1;
     int tooltipStrRef = -1;
     int showInCharGen = -1;
-    unsigned char guiFlag = 0;
+    bool guiFlag = false;
     int conditions = -1;
     int conditionMode = -1;
 
@@ -744,9 +743,7 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
         result->cost.Set(cost);
         result->costUpkeep.Set(upkeepCost);
         result->showInCharGen.Set(showInCharGen);
-        bool requiresCombatTraining;
-        memcpy(&requiresCombatTraining, &guiFlag, sizeof(requiresCombatTraining));
-        result->requiresCombatTraining.Set(requiresCombatTraining);
+        result->requiresCombatTraining.Set(guiFlag);
         result->useType.Set(useType);
         if (useType - 1u > 3u)
             result->useType.Set(1);
@@ -1094,7 +1091,7 @@ void AbilityTreeNode::Walk(CCCreatureStats *stats, AbilityChainList *chain, int 
                 continue;
             }
         }
-        unsigned char required = 0;
+        bool required = false;
         if (table != 0)
         {
             if (table->GetBoolByRowId(ability->guiType.Get(), 0x6ccfcddc, &required) && required != 0 &&

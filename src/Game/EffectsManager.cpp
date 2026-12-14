@@ -1109,7 +1109,7 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
         return 3;
     }
 
-    unsigned char follow = 0;
+    bool follow = false;
     g_rules->GetBool(0x88, type, 0xb996f185, &follow);
     if (follow)
     {

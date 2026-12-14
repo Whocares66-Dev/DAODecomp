@@ -27,7 +27,7 @@ class M2DA : public C2DASource
     virtual bool GetIntByRowId(int rowId, unsigned int columnHash,
                                int *out); // override slot 10, matched, 0x004EBE20
     virtual bool GetBoolByRowId(int rowId, unsigned int columnHash,
-                                unsigned char *out); // override slot 11, matched, 0x004EBE70
+                                bool *out); // override slot 11, matched, 0x004EBE70
     virtual bool GetStringByIndices(int rowIndex, int columnIndex,
                                     ECBase::ECString *outWString); // override slot 12, matched, 0x004EC250
     virtual bool GetFloatByIndices(int rowIndex, int columnIndex,
@@ -35,7 +35,7 @@ class M2DA : public C2DASource
     virtual bool GetIntByIndices(int rowIndex, int columnIndex,
                                  int *out); // override slot 14, matched, 0x004EC420
     virtual bool GetBoolByIndices(int rowIndex, int columnIndex,
-                                  unsigned char *out); // override slot 15, matched, 0x004EC4D0
+                                  bool *out); // override slot 15, matched, 0x004EC4D0
     virtual bool GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash,
                                      ECBase::ECString *out); // override slot 16, matched, 0x004EBB70
     virtual bool GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash,
@@ -43,7 +43,7 @@ class M2DA : public C2DASource
     virtual bool GetIntByRowIndex(int rowIndex, unsigned int columnHash,
                                   int *out); // override slot 18, matched, 0x004ECD50
     virtual bool GetBoolByRowIndex(int rowIndex, unsigned int columnHash,
-                                   unsigned char *out); // override slot 19, matched, 0x004ECD90
+                                   bool *out); // override slot 19, matched, 0x004ECD90
     virtual bool GetCellTypeByRowId(int rowId, unsigned int columnHash,
                                     int *out); // override slot 20, matched, 0x004EBC50
     virtual bool GetCellTypeByIndices(int rowIndex, int columnIndex,

@@ -6925,7 +6925,7 @@ void EC::Cutscene::Actor::ApplyFollowerAniHack()
     {
         if (!usesPose || !poseHumanoid || appearanceType == 0xffff)
             return;
-        unsigned char rule;
+        bool rule;
         g_rules->GetBool(2, appearanceType, 0x469e64c4, &rule);
         if (rule)
             return;

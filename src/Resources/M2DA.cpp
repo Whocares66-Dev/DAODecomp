@@ -178,7 +178,7 @@ bool M2DA::GetIntByRowId(int rowId, unsigned int columnHash, int *out)
 }
 
 // FUNCTION: 0x004EBE70
-bool M2DA::GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char *out)
+bool M2DA::GetBoolByRowId(int rowId, unsigned int columnHash, bool *out)
 {
     if (FindRowAndColumn(rowId, columnHash, &rowId, &columnHash))
     {
@@ -326,7 +326,7 @@ bool M2DA::GetIntByIndices(int rowIndex, int columnIndex, int *out)
 }
 
 // FUNCTION: 0x004EC4D0
-bool M2DA::GetBoolByIndices(int rowIndex, int columnIndex, unsigned char *out)
+bool M2DA::GetBoolByIndices(int rowIndex, int columnIndex, bool *out)
 {
     if (!rowReaders.empty() && rowIndex < static_cast<int>(rowReaders.size()) &&
         columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
@@ -560,7 +560,7 @@ bool M2DA::GetIntByRowIndex(int rowIndex, unsigned int columnHash, int *out)
     return false;
 }
 
-bool M2DA::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char *out)
+bool M2DA::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, bool *out)
 {
     int columnIndex = FindColumn(columnHash);
     if (columnIndex != -1)

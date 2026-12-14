@@ -1877,7 +1877,7 @@ void CCItem::ApplyPropertyVfx(CCItem *item, int index, unsigned int propertyId, 
             }
             if (propertyId != item->currentVfxPropertyId)
             {
-                unsigned char flag = 0;
+                bool flag = false;
                 unsigned short base = item->baseItemRow;
                 g_rules->GetBool(6, base, 0x6e6f65b3, &flag);
                 if (power < item->currentVfxPower || flag != 0)

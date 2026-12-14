@@ -166,7 +166,7 @@ int Command::operator==(const Command &other) const
 // FUNCTION: 0x007420F0
 int Command::RespectsHoldPosition()
 {
-    unsigned char out = 0;
+    bool out = false;
     g_rules->GetBool(0x5e, this->type, 0x60ba01ed, &out);
     return out;
 }
@@ -826,7 +826,7 @@ int Command::Write(CResGFF *gff, unsigned int *parentStruct, Gff4::BlockRef &str
 // FUNCTION: 0x00743B20
 ECBase::ECString Command::GetIconName()
 {
-    unsigned char flag = 0;
+    bool flag = false;
 
     g_rules->GetBool(0x5e, type, 0x749a882a, &flag);
     if (flag)
@@ -1194,7 +1194,7 @@ int CSCommandHandler::PlayAnimationStart(Command *command, CCObject *object)
 LocString Command::GetDisplayName()
 {
     int stringId;
-    unsigned char hasName = 0;
+    bool hasName = false;
     g_rules->GetBool(0x5e, type, 0x749a882a, &hasName);
     if (hasName)
     {
@@ -2403,7 +2403,7 @@ void CSCommandHandler::Initialize()
 
     C2DASource *table = g_rules->gdaStore->FindTable(0x5e);
     int column = table->FindColumn(0x2e34881);
-    unsigned char flag;
+    bool flag;
     for (int row = 0; row < 0x2b; ++row)
         table->GetBoolByIndices(row, column, &flag);
     ECBase::ECDynArray<int> third(0);

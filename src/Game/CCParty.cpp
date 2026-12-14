@@ -1444,7 +1444,7 @@ void CCParty::UpdateSurvival()
     g_rules->GetFloat(0x86, 0x10, 0x45bd822c, &scale);
     C2DASource *table = g_rules->gdaStore->FindTable(0x70);
     int n = survival.survivalLevel;
-    unsigned char a, b, c, d, e;
+    bool a, b, c, d, e;
     double range;
     int skillRange;
     int bonusValue;

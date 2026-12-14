@@ -2220,7 +2220,7 @@ bool SoundManager::SyncProjects()
         if (loaded)
             continue;
 
-        unsigned char precache = 0;
+        bool precache = false;
         table->GetBoolByRowIndex(row, precacheColumn, &precache);
         if (LoadProject(&name, precache))
         {

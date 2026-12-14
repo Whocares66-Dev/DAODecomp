@@ -1686,7 +1686,7 @@ void CCCreature::SetSoundMaterials(bool keepFootstepAndSize)
     mainHandSoundMaterial = -1;
     offHandSoundMaterial = -1;
     unsigned int row = appearanceType;
-    unsigned char useAppearanceHands = 0;
+    bool useAppearanceHands = false;
     g_rules->GetBool(2, row, 0x5b8d212, &useAppearanceHands);
     unsigned short mainBase = app->GetSlotBaseItem(3);
     if (useAppearanceHands != 0 || mainBase == 0xffff)
@@ -1722,7 +1722,7 @@ void CCCreature::SetSoundMaterials(bool keepFootstepAndSize)
     bodySoundMaterial = 0;
     int bodyMaterial = app->GetSlotMaterialType(0);
     g_rules->GetInt(2, row, 0x8ea8dc24, &bodySoundMaterial);
-    unsigned char useAppearanceBody = 0;
+    bool useAppearanceBody = false;
     g_rules->GetBool(2, row, 0x429ca38f, &useAppearanceBody);
     if (useAppearanceBody == 0 && bodyMaterial > 0)
     {
@@ -4227,8 +4227,8 @@ CCItem *CCCreature::FindAbilityItem(int abilityId, ECBase::ECString *tag, bool a
 // FUNCTION: 0x006A64B0
 void CCCreature::HandleEquipAnimationEvent(unsigned int eventId)
 {
-    unsigned char mainHand = 0;
-    unsigned char draw = 0;
+    bool mainHand = false;
+    bool draw = false;
     g_rules->GetBool(0x5f, eventId, 0x1bfdf3bc, &draw);
     g_rules->GetBool(0x5f, eventId, 0x6dbfe040, &mainHand);
     unsigned char slot = mainHand ? 3 : 4;
@@ -6553,7 +6553,7 @@ void CCCreature::CreateMeleeRings()
     float disabledStart = 0.0f;
     float disabledEnd = 0.0f;
     float ringOffset = 0.0f;
-    unsigned char updateAlways = 0;
+    bool updateAlways = false;
     g_rules->GetFloat(2, appearanceType, 0x6b668b36, &disabledStart);
     g_rules->GetFloat(2, appearanceType, 0x126d9f8a, &disabledEnd);
     g_rules->GetFloat(2, appearanceType, 0xed58b0c9, &ringOffset);

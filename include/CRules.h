@@ -32,7 +32,7 @@ class CRules
     bool GetString(unsigned int tableId, unsigned int a, unsigned int b, ECBase::ECString *c);
     bool GetFloat(unsigned int table, unsigned int row, unsigned int column, float *out);
     bool GetInt(unsigned int table, unsigned int row, unsigned int column, int *out);
-    bool GetBool(int table, unsigned int row, unsigned int column, unsigned char *out);
+    bool GetBool(int table, unsigned int row, unsigned int column, bool *out);
     int FindRow(unsigned int tableId, unsigned int key);
     static float GetGlobalFloat(unsigned int row, unsigned int columnHash, float defaultValue);
     CRules();

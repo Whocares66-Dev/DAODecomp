@@ -197,7 +197,7 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                         if (target != 0)
                         {
                             float offset = 0.0f;
-                            unsigned char hasOffset = 0;
+                            bool hasOffset = false;
                             g_rules->GetBool(0x5b, attachmentRow, 0x15a045b8, &hasOffset);
                             if (hasOffset)
                             {

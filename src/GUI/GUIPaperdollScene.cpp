@@ -1644,7 +1644,7 @@ void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src, Graphics
                 unsigned hash = ECBase::ECString(L"ShowInPaperdoll").ToLowerAscii().Crc32();
                 for (unsigned i = 0; i < effects.size(); ++i)
                 {
-                    unsigned char flag;
+                    bool flag;
                     unsigned rowId = effects[i]->row;
                     if (table->GetBoolByRowId(rowId, hash, &flag) && flag)
                     {

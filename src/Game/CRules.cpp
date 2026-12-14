@@ -82,7 +82,7 @@ bool CRules::GetInt(unsigned int table, unsigned int row, unsigned int column, i
 }
 
 // FUNCTION: 0x00A2CD00
-bool CRules::GetBool(int table, unsigned int row, unsigned int column, unsigned char *out)
+bool CRules::GetBool(int table, unsigned int row, unsigned int column, bool *out)
 {
     C2DASource *src = gdaStore->FindTable(table);
     if (src)

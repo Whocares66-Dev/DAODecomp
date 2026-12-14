@@ -992,8 +992,8 @@ bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<uns
                 unsigned int rowId = 0;
                 int followerAI;
                 int baseCondition;
-                unsigned char generatePerFollower;
-                unsigned char showOnSelf;
+                bool generatePerFollower;
+                bool showOnSelf;
                 ReadTacticRowId(table, row, rowId);
                 bool ok = table->GetIntByRowId(rowId, 0x2a1af533, &followerAI);
                 ok = ok & table->GetIntByRowId(rowId, 0x56bb2ec7, &baseCondition);
@@ -1564,7 +1564,7 @@ bool __cdecl PartyTactics::ListTargets(unsigned int creature, std::vector<unsign
         {
             unsigned int rowId = 0;
             int active;
-            unsigned char perMember;
+            bool perMember;
             ReadTacticRowId(table, i, rowId);
             bool hasActive = table->GetIntByRowId(rowId, 0x2a1af533, &active);
             bool hasPerMember = table->GetBoolByRowId(rowId, 0x1f36ea4e, &perMember);

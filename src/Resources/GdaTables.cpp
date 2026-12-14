@@ -55,7 +55,7 @@ bool GdaTables::AnimTypeHasFlag(unsigned int animId, unsigned int mask)
 // FUNCTION: 0x005CA660
 unsigned char GdaTables::GetAnimDisableLookAt(unsigned int animId)
 {
-    unsigned char flag = 0;
+    bool flag = false;
     if (animId > 0 && g_rules != 0)
     {
         C2DASource *t = g_rules->gdaStore->FindTable(0);

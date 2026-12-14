@@ -834,7 +834,7 @@ void CProjectile::Start(CCArea *area)
         areaId = controlledArea->CGameObject_data.Get();
     AddModelToArea(area);
     life = 1;
-    unsigned char hideModel = 0;
+    bool hideModel = false;
     g_rules->GetBool(4, projectileRow, 0x6484b80, &hideModel);
     if (hideModel)
     {

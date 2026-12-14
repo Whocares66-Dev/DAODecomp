@@ -1018,7 +1018,7 @@ bool CCCreatureStats::IsAbilityAvailable(unsigned int ability)
             int id = 0;
             t->GetIntByRowId(ability, 0xde32796d, &id);
             t = g_rules->gdaStore->FindTable(0x6f);
-            unsigned char flag = 0;
+            bool flag = false;
             t->GetBoolByRowId(id, 0x9c01305e, &flag);
             if (flag != 0)
             {

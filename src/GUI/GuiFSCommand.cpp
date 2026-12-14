@@ -408,7 +408,7 @@ void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, i
     }
     if (type == 3)
     {
-        unsigned char b = 0;
+        bool b = false;
         table->GetBoolByIndices(row, column, &b);
         out->IntToWide(b != 0);
         return;
@@ -1129,15 +1129,6 @@ void GuiFSCommand::RemoveTokenObserverByID(GuiMovie *movie, const char *name)
     movie->RemoveTokenObserverByID(id);
 }
 
-// G2DA and M2DA return a single byte normalized to 0 or 1.
-// VC8 copies that byte directly to GFxValue without testing it again.
-static inline bool CellBoolean(unsigned char value)
-{
-    bool flag;
-    memcpy(&flag, &value, sizeof(flag));
-    return flag;
-}
-
 // FUNCTION: 0x00520870
 void GuiFSCommand::GetM2DAValueByIndex(GuiMovie *movie, const char *text)
 {
@@ -1171,9 +1162,9 @@ void GuiFSCommand::GetM2DAValueByIndex(GuiMovie *movie, const char *text)
         }
         else if (cellType == 3)
         {
-            unsigned char value = 0;
+            bool value = false;
             table->GetBoolByIndices(rowIndex, columnIndex, &value);
-            result.SetBoolean(CellBoolean(value));
+            result.SetBoolean(value);
         }
         else if (cellType == 0 || cellType == 4)
         {
@@ -1217,9 +1208,9 @@ void GuiFSCommand::GetM2DAValue(GuiMovie *movie, const char *text)
         }
         else if (cellType == 3)
         {
-            unsigned char value = 0;
+            bool value = false;
             table->GetBoolByRowId(rowId, columnHash, &value);
-            result.SetBoolean(CellBoolean(value));
+            result.SetBoolean(value);
         }
         else if (cellType == 0 || cellType == 4)
         {
@@ -1262,7 +1253,7 @@ void GuiFSCommand::Get2DAValue(GuiMovie *movie, const char *text)
         }
         else if (type == 3)
         {
-            unsigned char b = 0;
+            bool b = false;
             table->GetBoolByRowId(rowId, col, &b);
             result.IntToWide(b ? 1 : 0);
         }
@@ -1356,7 +1347,7 @@ void GuiFSCommand::Get2DAValueByColumnName(GuiMovie *movie, const char *text)
         }
         else if (type == 3)
         {
-            unsigned char b = 0;
+            bool b = false;
             table->GetBoolByRowId(rowId, col, &b);
             result.IntToWide(b ? 1 : 0);
         }

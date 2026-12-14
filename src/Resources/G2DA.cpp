@@ -58,7 +58,7 @@ bool G2DA::GetIntByRowIndex(int rowIndex, unsigned int columnHash, int *out)
 }
 
 // FUNCTION: 0x004ECD90
-bool G2DA::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char *out)
+bool G2DA::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, bool *out)
 {
     int columnIndex = FindColumn(columnHash);
     if (columnIndex != -1)
@@ -184,7 +184,7 @@ bool G2DA::GetIntByRowId(int rowId, unsigned int columnHash, int *out)
 }
 
 // FUNCTION: 0x004ED0F0
-bool G2DA::GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char *out)
+bool G2DA::GetBoolByRowId(int rowId, unsigned int columnHash, bool *out)
 {
     if (FindRowAndColumn(rowId, columnHash, &rowId, &columnHash))
     {
@@ -332,7 +332,7 @@ bool G2DA::GetIntByIndices(int rowIndex, int columnIndex, int *out)
 }
 
 // FUNCTION: 0x004ED7C0
-bool G2DA::GetBoolByIndices(int rowIndex, int columnIndex, unsigned char *out)
+bool G2DA::GetBoolByIndices(int rowIndex, int columnIndex, bool *out)
 {
     Gff4::ListReader list;
     Gff4::StructReader root;

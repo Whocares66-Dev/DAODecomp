@@ -19,9 +19,9 @@ class VisualEffectCache : public TwoDimArrayCache
         virtual void Load(); // override slot 1, matched, 0x007E9E00
         VisualEffectEntry();
         unsigned char unk0C;
-        unsigned char pauseAnimate;
-        unsigned char crustEffect;
-        unsigned char fixedOrientation;
+        bool pauseAnimate;
+        bool crustEffect;
+        bool fixedOrientation;
         ECBase::ECString blendTreeName;
         ECBase::ECString tint;
         ECBase::ECString durationSound;
