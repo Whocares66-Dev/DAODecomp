@@ -79,7 +79,8 @@ class Vector4f
                                          const Vector4f *b);                     // 0x0045B080
     static float __cdecl DistanceSquaredXY(const Vector4f &a, const Vector4f &b) // 0x004EADF0
     {
-        Vector4f d(_mm_sub_ps(a.v, b.v));
+        Vector4f d;
+        d.v = _mm_sub_ps(a.v, b.v);
         d.z = 0.0f;
         return d.x * d.x + d.y * d.y + d.z * d.z;
     }
