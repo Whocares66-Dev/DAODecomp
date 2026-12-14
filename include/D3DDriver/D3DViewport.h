@@ -23,11 +23,11 @@ class IViewport : public General::Token
 union ViewportDepth {
     float f;
     int i;
-    __forceinline void operator=(float v)
+    void operator=(float v)
     {
         f = v;
     }
-    __forceinline void operator=(int v)
+    void operator=(int v)
     {
         i = v;
     }
