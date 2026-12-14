@@ -53,7 +53,7 @@ class RIMTreeManager : public Messages::Observable
     bool Unload(RIMTree *);
     void RequestLoad(RIMTree *);
     bool ReadTree(Gff4::StructReader *, const ECBase::ECString *);
-    __forceinline void RegisterTree(RIMTree *tree, const ECBase::ECString *parentName)
+    void RegisterTree(RIMTree *tree, const ECBase::ECString *parentName)
     {
         if (!parentName)
             rootTree = tree;
