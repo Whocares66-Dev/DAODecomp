@@ -2275,41 +2275,19 @@ void GraphicsStructures::SpeedTreeInstance::SetOrientation(Quaternion *quaternio
 // FUNCTION: 0x0052E6D0
 Quaternion *SpeedTree::QuaternionFromAngles(Quaternion *out, float x, float y, float z)
 {
-    static unsigned s_guard2;
-    static __declspec(align(16)) float s_axisX2[4];
-    static __declspec(align(16)) float s_axisY2[4];
-    static __declspec(align(16)) float s_axisZ2[4];
-    if ((s_guard2 & 1) == 0)
-    {
-        s_axisX2[0] = 1.0f;
-        s_guard2 |= 1;
-        s_axisX2[1] = 0.0f;
-        s_axisX2[2] = 0.0f;
-    }
-    if ((s_guard2 & 2) == 0)
-    {
-        s_axisY2[0] = 0.0f;
-        s_axisY2[2] = 0.0f;
-        s_guard2 |= 2;
-        s_axisY2[1] = 1.0f;
-    }
-    if ((s_guard2 & 4) == 0)
-    {
-        s_axisZ2[0] = 0.0f;
-        s_axisZ2[1] = 0.0f;
-        s_guard2 |= 4;
-        s_axisZ2[2] = 1.0f;
-    }
-    out->FromAxisAngle(s_axisX2, x);
+    static const Vector3f s_axisX2(1.0f, 0.0f, 0.0f);
+    static const Vector3f s_axisY2(0.0f, 1.0f, 0.0f);
+    static const Vector3f s_axisZ2(0.0f, 0.0f, 1.0f);
+
+    out->FromAxisAngle(&s_axisX2.x, x);
     Quaternion qY;
-    qY.FromAxisAngle(s_axisY2, y);
+    qY.FromAxisAngle(&s_axisY2.x, y);
     Quaternion qZ;
-    qZ.FromAxisAngle(s_axisZ2, z);
-    Quaternion *result = out;
+    qZ.FromAxisAngle(&s_axisZ2.x, z);
     Quaternion product;
-    *result = *Quaternion::Multiply(&product, *result, qY);
-    *result = *Quaternion::Multiply(&product, *result, qZ);
-    return result;
+    *out = *Quaternion::Multiply(&product, *out, qY);
+    *out = *Quaternion::Multiply(&product, *out, qZ);
+    return out;
 }
 
 // FUNCTION: 0x0052E7E0 ECBase::ECDynArray<float>::operator[]
