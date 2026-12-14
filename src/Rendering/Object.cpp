@@ -2329,16 +2329,11 @@ bool GraphicsStructures::Object::HasAnimationNode(const ECBase::ECString &nodeNa
 void GraphicsStructures::Object::RegisterBoneNode(int index, ObjectNode *node)
 {
     ECBase::ECString *name = node->GetName();
-    if (headBaseNodeIndex == -1)
+    if (headBaseNodeIndex == -1 && name->operator==(*GetHeadBaseNodeName()))
     {
-        bool eq = name->operator==(*GetHeadBaseNodeName());
-        if (eq)
-        {
-            headBaseNodeIndex = index;
-            goto done;
-        }
+        headBaseNodeIndex = index;
     }
-    if (trackedNode == 0 && g_graphics != 0)
+    else if (trackedNode == 0 && g_graphics != 0)
     {
         if (g_graphics->IsGameRenderingEnabled())
         {
@@ -2348,7 +2343,6 @@ void GraphicsStructures::Object::RegisterBoneNode(int index, ObjectNode *node)
             }
         }
     }
-done:
     if (index != -1 && static_cast<unsigned int>(index) < boneNodes.size())
         boneNodes[index] = node;
 }
@@ -3319,86 +3313,82 @@ void GraphicsStructures::Object::InvalidateDependencies()
 // FUNCTION: 0x00548ED0
 bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::IRenderableNode *> **out)
 {
-
     bool anyPending;
     bool result = false;
 
     if (GetFlags() & 2)
         return false;
-    if (transformsPending != 1)
-        goto done;
-
-    GraphicsStructures::Dependency **end;
-    GraphicsStructures::Dependency **begin;
-    anyPending = false;
-    dependencies.GetRange(&begin, &end);
+    if (transformsPending == 1)
     {
-        GraphicsStructures::Dependency **it = begin;
-        GraphicsStructures::Dependency **last = end;
-        if (it != last)
+        GraphicsStructures::Dependency **end;
+        GraphicsStructures::Dependency **begin;
+        anyPending = false;
+        dependencies.GetRange(&begin, &end);
         {
-            do
+            GraphicsStructures::Dependency **it = begin;
+            GraphicsStructures::Dependency **last = end;
+            if (it != last)
             {
-                anyPending |= (*it)->Update();
-                ++it;
-            } while (it != last);
-            begin = it;
+                do
+                {
+                    anyPending |= (*it)->Update();
+                    ++it;
+                } while (it != last);
+                begin = it;
+            }
         }
-    }
-    if (anyPending != 1)
-    {
-        if (forceUpdate != 1 && placeChanged != 1)
+        if (anyPending != 1 && forceUpdate != 1 && placeChanged != 1)
         {
             transformsPending = 0;
-            goto done;
         }
-    }
-
-    result = true;
-    if (Math::VectorUA4f::NotEqualsHomogeneous(&lastPlace.x, &place.x))
-        SetPlace(&place);
-    if (Math::VectorUA4f::NotEquals4(&orientation.x, &lastOrientation.x))
-        SetOrientation(&orientation);
-
-    {
-        Math::Vector4f s;
-        s.x = scale;
-        s.y = scale;
-        s.z = scale;
-        Math::Matrix4x4f m;
-        Math::Matrix4x4f::FromQuaternionTranslationScale((&m), &orientation.x, &place.x, &s.x);
-        if (rootNode != 0)
+        else
         {
-            Math::Matrix4x4f cell;
-            rootNode->UpdateWorldTransform(&m, &m, m.InverseScaled(&cell, s));
+            result = true;
+            if (Math::VectorUA4f::NotEqualsHomogeneous(&lastPlace.x, &place.x))
+                SetPlace(&place);
+            if (Math::VectorUA4f::NotEquals4(&orientation.x, &lastOrientation.x))
+                SetOrientation(&orientation);
+
+            {
+                Math::Vector4f s;
+                s.x = scale;
+                s.y = scale;
+                s.z = scale;
+                Math::Matrix4x4f m;
+                Math::Matrix4x4f::FromQuaternionTranslationScale((&m), &orientation.x, &place.x, &s.x);
+                if (rootNode != 0)
+                {
+                    Math::Matrix4x4f cell;
+                    rootNode->UpdateWorldTransform(&m, &m, m.InverseScaled(&cell, s));
+                }
+            }
+
+            transformsPending = 0;
+            placeChanged = 0;
+
+            dependents.GetRange(&begin, &end);
+            if (begin != end)
+            {
+                GraphicsStructures::Dependency **it = begin;
+                GraphicsStructures::Dependency **last = end;
+                for (;;)
+                {
+                    if ((*it)->targetNode != 0)
+                    {
+                        (*it)->Update();
+                        if (++it == last)
+                            break;
+                    }
+                    else
+                    {
+                        if (++it == last)
+                            break;
+                    }
+                }
+            }
         }
     }
 
-    transformsPending = 0;
-    placeChanged = 0;
-
-    dependents.GetRange(&begin, &end);
-    if (begin != end)
-    {
-        GraphicsStructures::Dependency **it = begin;
-        GraphicsStructures::Dependency **last = end;
-        for (;;)
-        {
-            if ((*it)->targetNode != 0)
-            {
-                (*it)->Update();
-                if (++it == last)
-                    break;
-            }
-            else
-            {
-                if (++it == last)
-                    break;
-            }
-        }
-    }
-
-done:
     if (out != 0)
         *out = &renderableNodes;
     if (umbraProxy != 0)
