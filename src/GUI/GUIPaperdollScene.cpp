@@ -91,7 +91,7 @@ extern const float kPaperdollMaxCameraPitch = 10.0f;          // 0x00B217E4
 const float GUI::GUIPaperdoll::s_initialCameraPitch = -10.0f; // 0x00B217E8
 extern const float kPaperdollCameraBlendSeconds = 4.0f;       // 0x00B217EC
 
-__forceinline GraphicsStructures::Object *PaperdollModel(CCObject *c)
+inline GraphicsStructures::Object *PaperdollModel(CCObject *c)
 {
     return Animation::ModelObject(c->CCObject::GetCurrentModel());
 }
@@ -2844,7 +2844,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
     {
         if (pendingCreature->GetAnimation()->HasAnyLodSlot())
             return;
-        GraphicsStructures::Object *m = PaperdollModel(pendingCreature);
+        GraphicsStructures::Object *m = Animation::ModelObject(pendingCreature->GetCurrentModel());
         m->SetFlagBits(0x2000);
         SetPlaceXYZVal(m, Math::Vector4f(0.0f, 0.0f, 0.0f));
         m->SetOrientation(&paperdoll->creatureOrientation);
@@ -2881,7 +2881,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
         paperdoll->paperCreature.Get()->SetShownInRoom(true);
         if (paperdoll->paperdollMode == 1)
         {
-            GraphicsStructures::Object *m2 = PaperdollModel(paperdoll->paperCreature.Get());
+            GraphicsStructures::Object *m2 = Animation::ModelObject(paperdoll->paperCreature.Get()->GetCurrentModel());
             m2->SetPlaceXYZ(&paperdoll->creaturePosition.x);
             m2->SetOrientation(&paperdoll->creatureOrientation);
         }
