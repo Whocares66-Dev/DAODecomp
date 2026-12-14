@@ -92,16 +92,9 @@ static __forceinline WideStringStream *WriteMorphXmlText(WideStringStream *s, co
     return s;
 }
 
-static inline void WriteMorphXmlFloat(WideStringStream *s, float v)
-{
-    s->stream.clear();
-    s->stream << v;
-}
-
 static inline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s, const float &v)
 {
-    WriteMorphXmlFloat(s, v);
-    return s;
+    return &(*s << v);
 }
 
 namespace Gff4
@@ -453,11 +446,11 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
         if (Vector3::NotEquals(&translation, &Vector3::Zero()))
         {
             WriteMorphXmlText(stream, "<Translation>\n<![CDATA[");
-            WriteMorphXmlFloat(stream, translation.x);
+            *stream << translation.x;
             WriteMorphXmlText(stream, " ");
-            WriteMorphXmlFloat(stream, translation.y);
+            *stream << translation.y;
             WriteMorphXmlText(stream, " ");
-            WriteMorphXmlFloat(stream, translation.z);
+            *stream << translation.z;
             WriteMorphXmlText(stream, " 1.0 ]]>\n</Translation>\n");
         }
 
@@ -484,7 +477,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                             const float *values = reinterpret_cast<const float *>(data + element->offset + i * stride);
                             for (int j = 0; j < 4; ++j)
                             {
-                                WriteMorphXmlFloat(stream, values[j]);
+                                *stream << values[j];
                                 WriteMorphXmlText(stream, " ");
                             }
                             WriteMorphXmlText(stream, "\n");
@@ -547,13 +540,13 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                                 const Math::VectorUA4f &elemZ = MorphVectorAt(value, i, byteOffset);
                                 const Math::VectorUA4f &elemY = MorphVectorAt(value, i, byteOffset);
                                 const Math::VectorUA4f &elemX = MorphVectorAt(value, i, byteOffset);
-                                WriteMorphXmlFloat(stream, elemX.x);
+                                *stream << elemX.x;
                                 WriteMorphXmlText(stream, " ");
-                                WriteMorphXmlFloat(stream, elemY.y);
+                                *stream << elemY.y;
                                 WriteMorphXmlText(stream, " ");
-                                WriteMorphXmlFloat(stream, elemZ.z);
+                                *stream << elemZ.z;
                                 WriteMorphXmlText(stream, " ");
-                                WriteMorphXmlFloat(stream, elemW.w);
+                                *stream << elemW.w;
                                 WriteMorphXmlText(stream, " ");
                                 ++i;
                                 byteOffset += sizeof(Math::VectorUA4f);
@@ -571,13 +564,13 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                         const Math::VectorUA4f &value = vectors.Value(it);
                         WriteMorphXmlText(WriteMorphXmlText(stream, "\t<vector4f Name=\"")->ResetWideStringStream(key),
                                           "\" value=\"");
-                        WriteMorphXmlFloat(stream, value.x);
+                        *stream << value.x;
                         WriteMorphXmlText(stream, " ");
-                        WriteMorphXmlFloat(stream, value.y);
+                        *stream << value.y;
                         WriteMorphXmlText(stream, " ");
-                        WriteMorphXmlFloat(stream, value.z);
+                        *stream << value.z;
                         WriteMorphXmlText(stream, " ");
-                        WriteMorphXmlFloat(stream, value.w);
+                        *stream << value.w;
                         WriteMorphXmlText(stream, " ");
                         WriteMorphXmlText(stream, "\"/>\n");
                     }
@@ -661,26 +654,6 @@ static inline void StringField(FlatRef &ref, unsigned id, const ECBase::ECString
 
 namespace GraphicsStructures
 {
-static inline void AddVectorParameter(ECBase::ECDynArray<ECBase::ECString> &names,
-                                      ECBase::ECDynArray<VectorParameterArray *> &arrays, const ECBase::ECString &name,
-                                      VectorParameterArray *values, const Math::VectorUA4f &value)
-{
-    values->push_back(value);
-    names.push_back(name);
-    arrays.push_back(values);
-}
-
-static inline bool AddArrayParameter(ECBase::ECDynArray<ECBase::ECString> &names,
-                                     ECBase::ECDynArray<VectorParameterArray *> &arrays, const ECBase::ECString &name,
-                                     VectorParameterArray *values)
-{
-    if (!values)
-        return false;
-    names.push_back(name);
-    arrays.push_back(values);
-    return true;
-}
-
 // FUNCTION: 0x0056C6F0
 bool Morph::WriteXML(WideStringStream &stream)
 {
@@ -805,7 +778,10 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
             if (value)
             {
                 // A single vector uses the same list format as an array parameter.
-                AddVectorParameter(vectorNames, vectorValues, parameterName, new VectorParameterArray(0), *value);
+                VectorParameterArray *values = new VectorParameterArray(0);
+                values->push_back(*value);
+                vectorNames.push_back(parameterName);
+                vectorValues.push_back(values);
                 ownsVectorArray.push_back(1u);
             }
             vectors.Next(it);
@@ -818,8 +794,12 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         {
             ECBase::ECString parameterName(*names->GetName(arrays.Key(it)));
             VectorParameterArray *values = material->FindVector4ArrayParameter(&parameterName);
-            if (AddArrayParameter(vectorNames, vectorValues, parameterName, values))
+            if (values)
+            {
+                vectorNames.push_back(parameterName);
+                vectorValues.push_back(values);
                 ownsVectorArray.push_back(0u);
+            }
             arrays.Next(it);
         }
     }
@@ -1016,14 +996,9 @@ static inline void SetListField(Gff4::FlatRef &root, unsigned int id, unsigned i
     root.SetOffsetField(root.GetTemplateView(&view)->FindFieldById(id), offset);
 }
 
-static inline int AddListString(Gff4::FlatFile *file, const wchar_t *text)
+static inline void StoreListString(const Gff4::FlatBlockRef &list, unsigned int i, const wchar_t *text)
 {
-    return file->AddString(&text);
-}
-
-static __forceinline void StoreListString(const Gff4::FlatBlockRef &list, unsigned int i, const ECBase::ECString &str)
-{
-    int value = AddListString(list.file, str.c_str());
+    int value = list.file->AddString(&text);
     unsigned char *base = list.file->data.Begin();
     StoreStringIndex(base, list.offset, i, value);
 }
@@ -1060,7 +1035,7 @@ unsigned char Morph::Write(unsigned int platformTag, unsigned char **outData, un
     {
         Gff4::FlatBlockRef list(root.file, tintOffset);
         for (unsigned int i = 0; i < tintFileNames.size(); ++i)
-            StoreListString(list, i, tintFileNames[i]);
+            StoreListString(list, i, tintFileNames[i].c_str());
     }
     unsigned int nodeOffset = root.file->AllocStructArray(templates.node, nodes.size(), 0);
     SetListField(root, Gff4::FieldId::MorphNodes, nodeOffset);
