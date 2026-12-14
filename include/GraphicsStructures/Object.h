@@ -483,14 +483,13 @@ class Object : public Graphics::IAnimatable,
     bool snapToPointsBuilt;                                                       // +0xE1
     bool usePointsBuilt;                                                          // +0xE2
     char padE3;
-    int headBaseNodeIndex;    // +0xE4
-    ObjectNode *trackedNode;  // +0xE8
-    bool placeChanged;        // +0xEC
-    bool transformsPending;   // +0xED
-    bool forceUpdate;         // +0xEE
-    unsigned char flagEF;     // +0xEF
-    bool hasEmitterBindRules; // +0xF0
-    char padF1[0x100 - 0xF1];
+    int headBaseNodeIndex;                                              // +0xE4
+    ObjectNode *trackedNode;                                            // +0xE8
+    bool placeChanged;                                                  // +0xEC
+    bool transformsPending;                                             // +0xED
+    bool forceUpdate;                                                   // +0xEE
+    unsigned char flagEF;                                               // +0xEF
+    bool hasEmitterBindRules;                                           // +0xF0
     Math::Vector4f place;                                               // +0x100
     Math::Vector4f lastPlace;                                           // +0x110
     Quaternion orientation;                                             // +0x120
@@ -535,17 +534,15 @@ class Object : public Graphics::IAnimatable,
     unsigned char flag279;                       // +0x279
     char pad27A[0x27C - 0x27A];
     Multithreading::SynchSafePointer<Morph> morphRef; // +0x27C (SetMorph 0x0054EB20 assigns it through 0x004F4710)
-    char pad284[0x290 - 0x284];
-    Math::Vector4f animationScale; // +0x290
-    bool applyAnimationTrees;      // +0x2A0
+    Math::Vector4f animationScale;                    // +0x290
+    bool applyAnimationTrees;                         // +0x2A0
     char pad2A1[0x2A4 - 0x2A1];
     Animation::AnimationTask *animationTask; // +0x2A4
-    char pad2A8[0x2B0 - 0x2A8];
-    Math::Vector4f boundingSphereCenter; // +0x2B0
-    float boundingSphereRadius;          // +0x2C0
-    Math::VectorUA4f tintColor;          // +0x2C4
-    Math::VectorUA4f variationTint;      // +0x2D4 (Object::Object 0x0054FD57 builds it
-                                         // with VectorUA4f(1,1,1,1) 0x004D4DD0)
+    Math::Vector4f boundingSphereCenter;     // +0x2B0
+    float boundingSphereRadius;              // +0x2C0
+    Math::VectorUA4f tintColor;              // +0x2C4
+    Math::VectorUA4f variationTint;          // +0x2D4 (Object::Object 0x0054FD57 builds it
+                                             // with VectorUA4f(1,1,1,1) 0x004D4DD0)
     char pad2E4[0x2E8 - 0x2E4];
     double animationSpeed;                 // +0x2E8
     int soundMaterial;                     // +0x2F0

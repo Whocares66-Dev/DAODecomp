@@ -133,9 +133,8 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     unsigned char useVariationTint; // +0x2BC
     char pad2BD[0x3];
     Graphics::IBaseObject *meshParticleModel; // +0x2C0
-    char pad2C4[0xC];
-    Vector3f defaultNormal;         // +0x2D0 (built from Vector3f::UnitZ())
-    Vector3f defaultTangent;        // +0x2E0 (built from Vector3f::UnitX())
-    ECBase::ECString userParamName; // +0x2F0
+    Vector3f defaultNormal;                   // +0x2D0 (built from Vector3f::UnitZ())
+    Vector3f defaultTangent;                  // +0x2E0 (built from Vector3f::UnitX())
+    ECBase::ECString userParamName;           // +0x2F0
 };
 } // namespace GraphicsStructures
