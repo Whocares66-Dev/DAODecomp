@@ -1899,7 +1899,8 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
                     if (relaxed || path->IsFree(&point, areaId, 0, 1))
                     {
                         out->v = point.v;
-                        goto success;
+                        found = true;
+                        break;
                     }
                     if (!found)
                     {
@@ -1921,7 +1922,8 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
                     if (relaxed || path->IsFree(&point, areaId, 0, 1))
                     {
                         out->v = point.v;
-                        goto success;
+                        found = true;
+                        break;
                     }
                     if (!found)
                     {
@@ -1935,7 +1937,6 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
     }
     if (found)
     {
-    success:
         out->z = area->GroundHeight(out, 0, 0);
         result = true;
     }
@@ -3586,11 +3587,12 @@ int CSSubActionHandler::MoveToMultiLocations(SubAction *subAction, CCObject *own
         bool advanced = false;
         if (prev < 0)
             prev += count;
+        bool proceed = true;
         if (current != next)
         {
             if (current != prev || !flag14)
             {
-                goto done;
+                proceed = false;
             }
         }
         else
@@ -3602,29 +3604,29 @@ int CSSubActionHandler::MoveToMultiLocations(SubAction *subAction, CCObject *own
             flag14 = true;
             data->SetFlag(14, 1);
         }
-        if (next >= count)
-            goto done;
-        data->SetInteger(6, next);
-        if (advanced)
-            data->SetFlag(3, 1);
-        else
-            data->SetFlag(3, 0);
-        data->SetFlag(4, flag14);
-        MovementController *movement = &creature->movementController;
-        movement->CreateAlternatePath();
-        data->SetVector(4, &data->GetVector(index)->xyzw);
-        data->SetVector(1, &data->GetVector(next + 5)->xyzw);
-        if (MoveUpdate(creature, data, 0.05f, 9))
-            return result;
+        if (proceed && next < count)
         {
-            bool moved = data->GetFlag(4) != 0;
-            data->SetFlag(14, moved);
+            data->SetInteger(6, next);
+            if (advanced)
+                data->SetFlag(3, 1);
+            else
+                data->SetFlag(3, 0);
+            data->SetFlag(4, flag14);
+            MovementController *movement = &creature->movementController;
+            movement->CreateAlternatePath();
+            data->SetVector(4, &data->GetVector(index)->xyzw);
+            data->SetVector(1, &data->GetVector(next + 5)->xyzw);
+            if (MoveUpdate(creature, data, 0.05f, 9))
+                return result;
+            {
+                bool moved = data->GetFlag(4) != 0;
+                data->SetFlag(14, moved);
+            }
+            data->SetFlag(4, 0);
+            movement->SelectPrimaryPath();
+            return 0;
         }
-        data->SetFlag(4, 0);
-        movement->SelectPrimaryPath();
-        return 0;
     }
-done:
     if (result)
     {
         creature->movementController.alternateInUse = false;

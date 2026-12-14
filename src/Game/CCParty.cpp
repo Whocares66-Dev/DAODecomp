@@ -2200,6 +2200,7 @@ void CCParty::SetApprovalEnabled(unsigned int id, bool enabled)
     ECBase::ECDynArray<PartyMemberApproval *> *members = approval.GetValueAddress();
     const unsigned count = members->size();
     PartyMemberApproval *member;
+    bool found = false;
     for (unsigned i = 0; i < count; ++i)
     {
         member = (*members)[i];
@@ -2210,17 +2211,17 @@ void CCParty::SetApprovalEnabled(unsigned int id, bool enabled)
                 members->RemoveValue(member);
                 delete member;
             }
-            goto done;
+            found = true;
+            break;
         }
     }
 
-    if (enabled)
+    if (!found && enabled)
     {
         member = new PartyMemberApproval();
         member->objectId.Set(id);
         members->push_back(member);
     }
-done:
     approval.NotifyObservers();
 }
 
@@ -2478,21 +2479,18 @@ bool CCParty::CycleSelection(int step)
         unsigned int index = members.GetValueAddress()->IndexOf(controlledId);
         if (index != 0xffffffff)
         {
-            CCCreature *creature;
-            do
+            for (;;)
             {
                 do
                 {
-                    do
-                    {
-                        index = (index + count + step) % count;
-                    } while ((*members.GetValueAddress())[index] == 0xffffffff);
-                    if ((*members.GetValueAddress())[index] == controlledId)
-                        goto done;
-                    creature = g_clientExoApp->GetCreatureById((*members.GetValueAddress())[index]);
-                } while (!creature->controllable);
-            } while (creature->IsDead() != 0);
-        done:
+                    index = (index + count + step) % count;
+                } while ((*members.GetValueAddress())[index] == 0xffffffff);
+                if ((*members.GetValueAddress())[index] == controlledId)
+                    break;
+                CCCreature *creature = g_clientExoApp->GetCreatureById((*members.GetValueAddress())[index]);
+                if (creature->controllable && creature->IsDead() == 0)
+                    break;
+            }
             SetSelection(*members.GetValueAddress()->At(index), 1, 1);
             return true;
         }
@@ -2741,13 +2739,17 @@ int CCParty::Add(unsigned int id)
         SetSelection(id, 0, count);
     }
 
+    bool haveRecord = false;
     for (unsigned int i = 0; i < memberRecords.size(); ++i)
     {
         if ((*memberRecords.GetOrDefault(i))->creatureId == creature->CGameObject_data.Get())
-            goto haveRecord;
+        {
+            haveRecord = true;
+            break;
+        }
     }
-    memberRecords.push_back(new PartyMemberRecord(creature->CGameObject_data.Get()));
-haveRecord:
+    if (!haveRecord)
+        memberRecords.push_back(new PartyMemberRecord(creature->CGameObject_data.Get()));
     creature->UpdateAILevel();
     creature->lodClass = 0;
     if (!creature->IsActive())

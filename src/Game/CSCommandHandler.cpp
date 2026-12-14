@@ -1684,8 +1684,10 @@ int CSCommandHandler::DeathblowStart(Command *command, CCObject *object)
 
         bool special = false;
         int kind = 0;
+        bool chooseAnimation = true;
         if (target)
         {
+            chooseAnimation = false;
             Command *cmd = target->GetCurrentCommand();
             if (!cmd || !cmd->isStatic || cmd->type == 32)
             {
@@ -1693,6 +1695,7 @@ int CSCommandHandler::DeathblowStart(Command *command, CCObject *object)
                 {
                     if (GdaTables::GetAnimState(target->GetPlayingAnimation()) != 1)
                     {
+                        chooseAnimation = true;
                         CAppearance *appearance = target->appearance;
                         if (appearance && g_rules)
                         {
@@ -1717,27 +1720,22 @@ int CSCommandHandler::DeathblowStart(Command *command, CCObject *object)
                                     if (placement <= 1)
                                         placement = 1;
                                 }
-                                else if (kind >= 0)
-                                    goto chooseAnimation;
-                                else
-                                    goto applyDeathblow;
+                                else if (kind < 0)
+                                    chooseAnimation = false;
                             }
                         }
-                        goto chooseAnimation;
                     }
-                    goto applyDeathblow;
                 }
                 else
                     target = 0;
             }
-            goto applyDeathblow;
         }
-    chooseAnimation:
-        int style = 0;
-        if (creature->combatData && !placement)
-            style = creature->combatData->weaponStyle;
-        int specialValue = special, piercingValue = piercing;
+        if (chooseAnimation)
         {
+            int style = 0;
+            if (creature->combatData && !placement)
+                style = creature->combatData->weaponStyle;
+            int specialValue = special, piercingValue = piercing;
             ECBase::ECDynArray<int> specialValues(0), weaponValues(0), targetValues(0);
             specialValues.push_back(specialValue);
             targetValues.push_back(placement);
@@ -1749,7 +1747,6 @@ int CSCommandHandler::DeathblowStart(Command *command, CCObject *object)
     }
     else if (row - 0x13 <= 4)
         placement = row - 0x12;
-applyDeathblow:
     if (alignment.record)
         alignment.record->dwarfOffset = 1.0f;
     CCCreature *paramsTarget = target;

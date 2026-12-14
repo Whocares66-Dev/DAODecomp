@@ -1643,6 +1643,7 @@ int CCObject::FindNearestByTag(const ECBase::ECString *tag, unsigned char includ
         bool active = object->IsActive() || includeInactive;
         if (active == true && ObjectIsInArea(object, area) && object->tagText == tag->ToIdentifier())
         {
+            bool closer = true;
             if (haveBest)
             {
                 if (found)
@@ -1652,18 +1653,18 @@ int CCObject::FindNearestByTag(const ECBase::ECString *tag, unsigned char includ
                 float squared = difference.x * difference.x + difference.y * difference.y + difference.z * difference.z;
                 float distance = sqrt(squared);
                 if (!(distance <= bestDistance))
-                    goto nextObject;
+                    closer = false;
             }
+            if (closer)
             {
                 Math::Vector4f difference;
                 difference.v = _mm_sub_ps(objectPosition.v, origin.v);
                 float squared = difference.x * difference.x + difference.y * difference.y + difference.z * difference.z;
                 bestDistance = sqrt(squared);
+                bestIndex = object->CGameObject_data.Get();
+                haveBest = 1;
             }
-            bestIndex = object->CGameObject_data.Get();
-            haveBest = 1;
         }
-    nextObject:
         result = area->GetNextObjectId(&id);
     }
     return bestIndex;

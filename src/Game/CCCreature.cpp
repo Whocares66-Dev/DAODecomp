@@ -6996,6 +6996,7 @@ bool CCCreature::GetMoveToLocationTarget(Math::Vector4f *targetOut)
 {
     Core::ListQueue<Command *> *st = &commandQueue;
     Command *cmd;
+    bool found = false;
     if (!commandQueue.empty())
     {
         Core::ListQueue<Command *>::Cursor pr;
@@ -7007,12 +7008,14 @@ bool CCCreature::GetMoveToLocationTarget(Math::Vector4f *targetOut)
                 if (v != 0 && v->type == ScriptConst::COMMAND_TYPE_MOVE_TO_LOCATION)
                 {
                     cmd = v;
-                    goto found;
+                    found = true;
+                    break;
                 }
                 v = *st->GetPrev(&pr);
             } while (pr.second);
         }
     }
+    if (!found)
     {
         Command *cur = GetCurrentCommand();
         if (cur == 0 || cur->type != ScriptConst::COMMAND_TYPE_MOVE_TO_LOCATION)
@@ -7021,7 +7024,6 @@ bool CCCreature::GetMoveToLocationTarget(Math::Vector4f *targetOut)
         }
         cmd = cur;
     }
-found:
     targetOut->v = cmd->data->GetVector(0)->simd;
     if (cmd->data->GetFlag(6) == 1)
     {
@@ -7369,21 +7371,22 @@ void CCCreature::UpdatePartyAreaSlot()
         }
         return;
     }
+    bool reserved = false;
     if (pooledVfxHandle != -1)
     {
         if (Vector3::NotEquals(&areaSlotPosition, &pos))
         {
             ReleaseAreaSlot();
             ReserveAreaSlot(&pos, Math::Vector4f(0.0f, 0.0f, 0.0f));
-            goto store;
+            reserved = true;
         }
-        if (pooledVfxHandle != -1)
+        else if (pooledVfxHandle != -1)
         {
-            goto store;
+            reserved = true;
         }
     }
-    ReserveAreaSlot(&pos, Math::Vector4f(0.0f, 0.0f, 0.0f));
-store:
+    if (!reserved)
+        ReserveAreaSlot(&pos, Math::Vector4f(0.0f, 0.0f, 0.0f));
     areaSlotPosition.v = pos.v;
 }
 
@@ -9081,6 +9084,7 @@ void CCCreature::ForScript_SetClassRank(int classId, unsigned int rank)
 {
     ECBase::ECDynArray<ClassRank *> &ranks = *classRanks.GetValueAddress();
     const unsigned int count = ranks.InlineSize();
+    bool found = false;
     for (unsigned int i = 0; i < count; ++i)
     {
         ClassRank *entry = ranks[i];
@@ -9094,10 +9098,11 @@ void CCCreature::ForScript_SetClassRank(int classId, unsigned int rank)
             delete ranks[i];
             ranks.RemoveAt(i);
         }
-        goto notify;
+        found = true;
+        break;
     }
 
-    if (rank != 0)
+    if (!found && rank != 0)
     {
         ClassRank *created = new ClassRank();
         created->classId.Set(classId);
@@ -9105,7 +9110,6 @@ void CCCreature::ForScript_SetClassRank(int classId, unsigned int rank)
         ranks.push_back(created);
     }
 
-notify:
     classRanks.NotifyObservers();
 }
 
@@ -9500,6 +9504,7 @@ void CCCreature::OnAnimEventProjectileLoad()
     state.value.baseItem = 0;
     state.casterHook = 0;
     flags.usesAmmunition = false;
+    bool useAmmunition = true;
     if (flags.type == ScriptConst::COMMAND_TYPE_ATTACK)
     {
         Equipment *eq = equipment.Get();
@@ -9518,9 +9523,10 @@ void CCCreature::OnAnimEventProjectileLoad()
         {
             g_rules->GetInt(1, row, 0x15032bb, &projectileRow);
             g_rules->GetInt(1, row, 0xc4d9fed5, &state.casterHook);
-            goto loadProjectile;
+            useAmmunition = false;
         }
     }
+    if (useAmmunition)
     {
         flags.usesAmmunition = true;
         Equipment *ammoEquipment = equipment.Get();
@@ -9546,7 +9552,6 @@ void CCCreature::OnAnimEventProjectileLoad()
         }
     }
 
-loadProjectile:
     if (projectileRow != 0)
     {
         CProjectile *__restrict proj = g_clientExoApp->projectileManager->NewProjectile();
@@ -11417,23 +11422,22 @@ void CCCreature::UpdateAbilityEffectStatus()
     ECBase::ECDynArray<unsigned int> seen(0);
     seen.ReserveIfAboveSize(abilityEffects.InlineSize());
     unsigned int i = 0;
-loop: {
-    if (i >= abilityEffects.size())
-        goto done;
-    unsigned int id = abilityEffects[i]->abilityId;
-    if (!seen.VectorContains(id))
+    for (;;)
     {
-        id = abilityEffects[i]->abilityId;
-        seen.push_back(id);
-        unsigned int id2 = abilityEffects[i]->abilityId;
-        EffectGUIInfo *g = FindInListByAttribute0x58(id2, effectList.GetValueAddress());
-        if (g != 0)
-            g->SyncFromEffect(abilityEffects[i]);
+        if (i >= abilityEffects.size())
+            break;
+        unsigned int id = abilityEffects[i]->abilityId;
+        if (!seen.VectorContains(id))
+        {
+            id = abilityEffects[i]->abilityId;
+            seen.push_back(id);
+            unsigned int id2 = abilityEffects[i]->abilityId;
+            EffectGUIInfo *g = FindInListByAttribute0x58(id2, effectList.GetValueAddress());
+            if (g != 0)
+                g->SyncFromEffect(abilityEffects[i]);
+        }
+        ++i;
     }
-    ++i;
-    goto loop;
-}
-done:;
 }
 
 // FUNCTION: 0x006BD0E0
