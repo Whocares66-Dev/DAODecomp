@@ -451,8 +451,7 @@ bool Physics::PhysicsParticleActor::MakeBoxShapeDesc(NxShapeDesc **out, ShapePro
         if (AllocateDescriptorName(p->name, proto->name8))
             CopyDescriptorName(*p, proto->name8.ToNarrow());
         p->dimensions = ToNxVec3(&dims.x);
-        Math::Matrix4x4f pose;
-        p->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
+        p->localPose = ToNxMat34(proto->GetLocalPose().m);
         *out = p;
         return true;
     }
@@ -471,8 +470,7 @@ bool Physics::PhysicsParticleActor::MakeSphereShapeDesc(NxShapeDesc **out, Shape
     if (AllocateDescriptorName(p->name, proto->name8))
         CopyDescriptorName(*p, proto->name8.ToNarrow());
     p->radius = sphereProto->radius;
-    Math::Matrix4x4f pose;
-    p->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
+    p->localPose = ToNxMat34(proto->GetLocalPose().m);
     *out = p;
     return true;
 }

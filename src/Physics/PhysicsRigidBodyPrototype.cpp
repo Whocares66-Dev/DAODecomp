@@ -21,14 +21,6 @@
 
 template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
 
-inline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
-{
-    d->row[0] = s->row[0];
-    d->row[1] = s->row[1];
-    d->row[2] = s->row[2];
-    d->row[3] = s->row[3];
-}
-
 // Folded in the exe with Stub::GetAddress_0x64 (0x00439020).
 // FUNCTION: 0x00439020
 const ECBase::ECString &Physics::RigidBodyPrototype::GetName() const
@@ -110,7 +102,7 @@ void Physics::ShapePrototype::SetPose(const Math::Vector4f &position, const Quat
 
 // From src/Physics/0x0081B420_Physics_ShapePrototype_GetLocalPose.cpp
 // FUNCTION: 0x0081B420
-Math::Matrix4x4f *Physics::ShapePrototype::GetLocalPose(Math::Matrix4x4f *__restrict out)
+Math::Matrix4x4f Physics::ShapePrototype::GetLocalPose()
 {
     if (b70)
     {
@@ -143,9 +135,10 @@ Math::Matrix4x4f *Physics::ShapePrototype::GetLocalPose(Math::Matrix4x4f *__rest
         e0.y = v50.y * d;
         e0.z = d * v50.z;
         Math::Matrix4x4f::FromQuaternionTranslation(t1.v, &v60.x, &e0.x);
-        CopyMatrix(&m90, Math::Matrix4x4f::Multiply(&tmp, &t1, &t0));
+        m90 = *Math::Matrix4x4f::Multiply(&tmp, &t1, &t0);
     }
-    CopyMatrix(out, &m90);
+    Math::Matrix4x4f out;
+    out = m90;
     return out;
 }
 

@@ -823,8 +823,7 @@ bool Physics::PhysicsActor::MakeBoxShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *
         }
         p->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
         p->dimensions = ToNxVec3(&box->dimensions.x);
-        Math::Matrix4x4f pose;
-        p->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
+        p->localPose = ToNxMat34(proto->GetLocalPose().m);
         out->push_back(p);
         return true;
     }
@@ -840,7 +839,6 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(ECBase::ECDynArray<NxShapeDesc 
         if (!(capsule->height <= 0.0f))
         {
             NxCapsuleShapeDesc *desc = new NxCapsuleShapeDesc;
-            Math::Matrix4x4f pose;
             int length = proto->name8.size();
             if (length > 0)
             {
@@ -850,7 +848,7 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(ECBase::ECDynArray<NxShapeDesc 
             }
             desc->radius = capsule->radius;
             desc->height = capsule->height;
-            desc->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
+            desc->localPose = ToNxMat34(proto->GetLocalPose().m);
             desc->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
             out->push_back(desc);
             return true;
@@ -874,8 +872,7 @@ bool Physics::PhysicsActor::MakeSphereShapeDesc(ECBase::ECDynArray<NxShapeDesc *
             CopyDescriptorName(p->name, proto->name8.ToNarrow());
     }
     p->radius = sphere->radius;
-    Math::Matrix4x4f pose;
-    p->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
+    p->localPose = ToNxMat34(proto->GetLocalPose().m);
     p->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
     out->push_back(p);
     return true;
@@ -900,8 +897,7 @@ void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(ECBase::ECDynArray<NxShape
     desc->meshFlags = meshProto->smoothSphereCollisions == 1 ? NX_MESH_SMOOTH_SPHERE_COLLISIONS : 0;
     MemoryStream *data = meshProto->GetMesh();
     NxTriangleMesh *mesh = PhysicsManager::Get()->CreateTriangleMesh(data);
-    Math::Matrix4x4f pose;
-    desc->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
+    desc->localPose = ToNxMat34(proto->GetLocalPose().m);
     desc->meshData = mesh;
     triangleMeshes.push_back(mesh);
     out->push_back(desc);
@@ -928,8 +924,7 @@ void Physics::PhysicsActor::MakeConvexShapeDesc(ECBase::ECDynArray<NxShapeDesc *
     desc->meshFlags = convexProto->smoothSphereCollisions == 1 ? NX_MESH_SMOOTH_SPHERE_COLLISIONS : 0;
     MemoryStream *data = convexProto->GetMesh();
     NxConvexMesh *mesh = PhysicsManager::Get()->CreateConvexMesh(data);
-    Math::Matrix4x4f pose;
-    desc->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
+    desc->localPose = ToNxMat34(proto->GetLocalPose().m);
     desc->meshData = mesh;
     convexMeshes.push_back(mesh);
     out->push_back(desc);
