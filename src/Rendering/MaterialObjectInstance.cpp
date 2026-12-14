@@ -1231,7 +1231,7 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
         while (texture.valid)
         {
             MaterialParameterNames *names = MaterialParameterNames::Get();
-            const unsigned &key = texture.valid ? texture.it->first : source->textureParameters.key;
+            const unsigned &key = textures.Key(texture);
             const ECBase::ECString *name = names->GetName(key);
             SetTextureParameterFromHandle(name, texture.valid ? &texture.it->second
                                                               : &source->textureParameters.defaultValue);
