@@ -5,6 +5,7 @@
 #include "Gff4/ReadAtOffset.h"
 #include "Gff4/ZeroWordDefault.h"
 #include "SaveGame.h"
+#include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/FieldTypeCode.h"
 #include "CClientExoApp.h"
@@ -1428,11 +1429,16 @@ void SaveGame::RecordStorySoFarLevelUp()
         entry.SetInt32(Gff4::FieldId::SavegameStorySoFarMoney, total);
     }
     CreatureProperties &properties = stats->properties;
-    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentHealth, StoryPropertyValue(properties, 7, true));
-    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarTotalHealth, StoryPropertyValue(properties, 7, false));
-    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentStamina, StoryPropertyValue(properties, 8, true));
-    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarTotalStamina, StoryPropertyValue(properties, 8, false));
-    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentXP, StoryPropertyValue(properties, 19, false));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentHealth,
+                   StoryPropertyValue(properties, ScriptConst::PROPERTY_DEPLETABLE_HEALTH, true));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarTotalHealth,
+                   StoryPropertyValue(properties, ScriptConst::PROPERTY_DEPLETABLE_HEALTH, false));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentStamina,
+                   StoryPropertyValue(properties, ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA, true));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarTotalStamina,
+                   StoryPropertyValue(properties, ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA, false));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentXP,
+                   StoryPropertyValue(properties, ScriptConst::PROPERTY_SIMPLE_EXPERIENCE, false));
     BlockRef spells;
     entry.GetStructFieldRef(&spells, Gff4::FieldId::SavegameStorySoFarSpellList);
     if (spells.block)
@@ -1461,12 +1467,15 @@ void SaveGame::RecordStorySoFarLevelUp()
             skills.SetListElementDword(i, (*abilities)[i]);
     }
 
-    unsigned attributeIds[] = {1, 2, 3, 4, 5, 6};
+    unsigned attributeIds[] = {
+        ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH,     ScriptConst::PROPERTY_ATTRIBUTE_DEXTERITY,
+        ScriptConst::PROPERTY_ATTRIBUTE_WILLPOWER,    ScriptConst::PROPERTY_ATTRIBUTE_MAGIC,
+        ScriptConst::PROPERTY_ATTRIBUTE_INTELLIGENCE, ScriptConst::PROPERTY_ATTRIBUTE_CONSTITUTION};
     BlockRef attributes;
     entry.GetStructListField(&attributes, Gff4::FieldId::SavegameStorySoFarAttributeList);
     if (attributes.block)
     {
-        for (unsigned i = 0; i < 6; ++i)
+        for (unsigned i = 0; i < _countof(attributeIds); ++i)
         {
             BlockRef attribute = AppendEntry(attributes);
             if (attribute.block)
@@ -1492,7 +1501,9 @@ void SaveGame::RecordStorySoFarLevelUp()
             continue;
         CCItem *item = it.handle ? it.handle->Current() : 0;
         unsigned slot = it.GetLocation().slot;
-        if ((slot == 0 || slot == 1 || slot == 2) && IsStoredItem(item, storedIds))
+        if ((slot == ScriptConst::INVENTORY_SLOT_MAIN || slot == ScriptConst::INVENTORY_SLOT_OFFHAND ||
+             slot == ScriptConst::INVENTORY_SLOT_RANGEDAMMO) &&
+            IsStoredItem(item, storedIds))
             continue;
         BlockRef savedItem = AppendEntry(equipmentList);
         savedItem.SetUInt32(Gff4::FieldId::SavegameStorySoFarEquipmentSlotID, it.GetLocation().slot);
@@ -1554,7 +1565,7 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
         if (root.dataPtr != 0)
         {
             Gff4::Field *field = FindField(root, Gff4::FieldId::SavegameAddinsList);
-            if ((static_cast<unsigned char>(field->typeWord >> 30) & 1) != 0)
+            if (Gff4::TypeWord(field->typeWord).IsStruct())
             {
                 Gff4::ListReader list;
                 root.ReadListById(&list, Gff4::FieldId::SavegameAddinsList);
