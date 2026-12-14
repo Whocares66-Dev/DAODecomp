@@ -3691,28 +3691,18 @@ static inline bool HasCollisionBit(const GroundHit &hit, int bit)
 // FUNCTION: 0x00685430
 float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, Math::Vector4f *outNormal)
 {
-    const Math::Vector4f &pos = *position;
-    bool *hasGround = found;
-    float result = pos.z;
-    if (hasGround)
-        *hasGround = false;
+    float result = position->z;
+    if (found)
+        *found = false;
     if (scene)
     {
         Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
         if (physics)
         {
-            Math::Vector4f origin;
-            {
-                float startZ = pos.z;
-                float startY = pos.y;
-                origin.x = pos.x;
-                origin.y = startY;
-                origin.z = startZ + 3.0;
-            }
-            Math::Vector4f direction;
-            direction.x = 0.0f;
-            direction.y = 0.0f;
-            direction.z = -1.0f;
+            const float startZ = position->z;
+            const float startY = position->y;
+            Math::Vector4f origin(position->x, startY, startZ + 3.0);
+            Math::Vector4f direction(0.0f, 0.0f, -1.0f);
             GroundHit hit;
             bool success = false;
             if (IsChunkedLayout())
@@ -3727,10 +3717,8 @@ float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, Math::Ve
             }
             if (!success)
             {
-                {
-                    float positionZ = pos.z;
-                    origin.z = positionZ + 100.0;
-                }
+                const float positionZ = position->z;
+                origin.z = positionZ + 100.0;
                 ECBase::ECDynArray<GroundHit> hits(0);
                 physics->RaycastAllRay(&hits, &origin.x, &direction.x, 0x24, 0);
                 float bestDistance = 65505.0f;
@@ -3739,12 +3727,9 @@ float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, Math::Ve
                 {
                     if (!HasCollisionBit(hits[i], 24))
                     {
-                        float distance = pos.z;
-                        const GroundHit::Point3 &contact = hits[i].point;
-                        Vector3 point;
-                        point.x = contact.x;
-                        point.y = contact.y;
-                        point.z = contact.z;
+                        float distance = position->z;
+                        GroundHit::Point3 point;
+                        point.CopyFrom(hits[i].point);
                         distance -= point.z;
                         distance = fabs(distance);
                         if (distance < bestDistance)
@@ -3764,8 +3749,8 @@ float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, Math::Ve
             {
                 Math::Vector4f aligned;
                 result = hit.point.z;
-                if (hasGround)
-                    *hasGround = true;
+                if (found)
+                    *found = true;
                 if (outNormal)
                 {
                     CopyHitNormal(aligned, hit);
@@ -3829,50 +3814,34 @@ int CCArea::WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, con
 {
     struct Work
     {
-        int reserved[2];
-        union {
-            const float *width;
-            float scale;
-        };
-        CWalkHitInfo *collision;
         Math::Vector4f perpendicular, direction, temporary;
-
-        __forceinline void SetPerpendicular(float tangentX)
-        {
-            perpendicular.x = -direction.y;
-            scale = *width;
-            perpendicular.y = tangentX;
-            perpendicular.z = 0.0f;
-        }
-        __forceinline Work(const float *w, CWalkHitInfo *c) : width(w), collision(c)
-        {
-        }
     };
 
-    Work work(&width, collision);
+    Work work;
     work.direction.v = _mm_sub_ps(end.v, start.v);
     work.direction.z = 0.0f;
     work.direction.v = Vector3::Normalized(&work.temporary, &work.direction)->v;
-    const float tangentX = work.direction.x;
-    work.SetPerpendicular(tangentX);
-    work.perpendicular.x *= work.scale;
-    work.perpendicular.y *= work.scale;
-    work.perpendicular.z *= work.scale;
+
+    SetXYZ(work.perpendicular, -work.direction.y, work.direction.x, 0.0f);
+    const float scale = width;
+    work.perpendicular.x *= scale;
+    work.perpendicular.y *= scale;
+    work.perpendicular.z *= scale;
     Vector3::DivideScalar(&work.direction, &work.perpendicular, 2.0f);
 
-    int result = WalkSegment(start, end, height, work.collision);
+    int result = WalkSegment(start, end, height, collision);
     if (result == 1)
     {
         __m128 dir = _mm_load_ps(&work.direction.x);
         work.perpendicular.v = _mm_add_ps(_mm_load_ps(&end.x), dir);
         work.temporary.v = _mm_add_ps(_mm_load_ps(&start.x), dir);
-        result = WalkSegment(work.temporary, work.perpendicular, height, work.collision);
+        result = WalkSegment(work.temporary, work.perpendicular, height, collision);
         if (result == 1)
         {
             __m128 dir2 = _mm_load_ps(&work.direction.x);
             work.temporary.v = _mm_sub_ps(_mm_load_ps(&end.x), dir2);
             work.perpendicular.v = _mm_sub_ps(_mm_load_ps(&start.x), dir2);
-            result = WalkSegment(work.perpendicular, work.temporary, height, work.collision);
+            result = WalkSegment(work.perpendicular, work.temporary, height, collision);
         }
     }
     return result;
