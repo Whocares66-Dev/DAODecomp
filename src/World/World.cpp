@@ -251,12 +251,11 @@ bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, con
 // FUNCTION: 0x006493E0
 bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *center, float radius, unsigned int mask)
 {
-    const Math::Vector4f *centre = center;
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene)
     {
         ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
-        if (scene->OverlapSphere(&hits, &centre->x, radius, mask, 0))
+        if (scene->OverlapSphere(&hits, &center->x, radius, mask, 0))
         {
             unsigned int nearest = 0;
             float bestDistance;
@@ -268,7 +267,7 @@ bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *cente
                 xyz.y = firstHit.pointY;
                 xyz.z = firstHit.pointZ;
                 position.CopyXYZ(&xyz.x);
-                bestDistance = Math::Vector4f::Distance(position, *centre);
+                bestDistance = Math::Vector4f::Distance(position, *center);
             }
             for (unsigned int i = 1; i < hits.InlineSize(); ++i)
             {
@@ -280,7 +279,7 @@ bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *cente
                 xyz.z = candidate.pointZ;
                 candidatePoint.CopyXYZ(&xyz.x);
                 Math::Vector4f delta;
-                delta.v = _mm_sub_ps(candidatePoint.v, centre->v);
+                delta.v = _mm_sub_ps(candidatePoint.v, center->v);
                 float dx = delta.x, dy = delta.y, dz = delta.z;
                 float distance = sqrtf(dy * dy + dx * dx + dz * dz);
                 if (distance < bestDistance)
