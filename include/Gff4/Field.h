@@ -15,7 +15,7 @@ class Field
 bool operator==(const Field &a, const Field &b);
 
 // A field's data offset, read as unsigned.
-__forceinline unsigned int GetFieldOffset(const Field *field)
+inline unsigned int GetFieldOffset(const Field *field)
 {
     return field->offset;
 }
