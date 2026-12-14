@@ -484,7 +484,7 @@ void Graphics::MaterialState::CreateDeviceStates(Multithreading::SynchSafePointe
             mask |= 1u << entry.samplerStage;
         }
     }
-    word50 = static_cast<unsigned short>(mask);
+    samplerMask = static_cast<unsigned short>(mask);
 }
 
 // FUNCTION: 0x004FA600 Multithreading::SynchSafePointerList<Graphics::MaterialState>::SynchSafePointerList
@@ -543,7 +543,7 @@ Graphics::MaterialState::MaterialState(GraphicsDriver *device)
     serial = s_nextId;
     s_nextId++;
     self = this;
-    word50 = 0;
+    samplerMask = 0;
 }
 
 unsigned int Graphics::MaterialState::s_nextId;

@@ -40,7 +40,7 @@ void Graphics::MaterialStateManager::BeginState(Multithreading::SynchSafePointer
     {
         if (statePtr->Get()->GetSerial() == currentState.Get()->GetSerial())
         {
-            if (activeSamplerMask == statePtr->Get()->word50)
+            if (activeSamplerMask == statePtr->Get()->samplerMask)
             {
                 return;
             }
@@ -141,7 +141,7 @@ void Graphics::MaterialStateManager::ApplyState(Multithreading::SynchSafePointer
         activeSamplerMask = -1;
     }
 
-    unsigned int id = statePtr->Get()->word50;
+    unsigned int id = statePtr->Get()->samplerMask;
     if (currentState.IsValid())
     {
         if (statePtr->Get()->GetSerial() == currentState.Get()->GetSerial() && activeSamplerMask == id)
