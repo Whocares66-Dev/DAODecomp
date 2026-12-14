@@ -18,7 +18,7 @@ class CollisionOutputParameter
     struct Point3
     {
         float x, y, z;
-        __forceinline Point3 &CopyFrom(const Point3 &o)
+        Point3 &CopyFrom(const Point3 &o)
         {
             x = o.x;
             y = o.y;
@@ -80,11 +80,11 @@ class CollisionOutputParameter
         roomId = -1;
         soundMaterial = -1;
     }
-    __forceinline int GetId() const
+    int GetId() const
     {
         return roomId;
     }
-    __forceinline bool IsFlag() const
+    bool IsFlag() const
     {
         return flag ? true : false;
     }
