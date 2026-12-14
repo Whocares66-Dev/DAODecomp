@@ -1,6 +1,7 @@
 #include "Rect.h"
 #include "PCH/GamePCH.h"
 #include "Math/Vector3Normalized.h"
+#include "Math/Vector3Scale.h"
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
 #include "MapWithDescriptor.h"
@@ -677,13 +678,6 @@ float CameraControllerExplore::GetRoofCutoffHeight()
     return result;
 }
 
-static inline void ScaleVector(Math::Vector4f &result, const Math::Vector4f &v, float scale)
-{
-    result.x = v.x * scale;
-    result.y = v.y * scale;
-    result.z = v.z * scale;
-}
-
 // FUNCTION: 0x0076FD70
 void CameraControllerExplore::SyncZoomToScene()
 {
@@ -758,8 +752,8 @@ void CameraControllerExplore::PullToParty(float dt, bool inView, PartyMembers *p
         _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&target->x), _mm_load_ps(&focus.x)));
         Math::Vector4f direction;
         Vector3::Normalized(&direction, &delta);
-        ScaleVector(delta, direction, pullSpeed);
-        ScaleVector(direction, delta, dt);
+        Vector3::Scale3(&delta, &direction, pullSpeed);
+        Vector3::Scale3(&direction, &delta, dt);
         panOffset.v = _mm_add_ps(panOffset.v, direction.v);
     }
 }
@@ -882,13 +876,6 @@ static inline void ClearXYZ(Math::Vector4f &value)
     value.z = 0.0f;
 }
 
-static inline void ScaleXYZ(Math::Vector4f &to, const Math::Vector4f &from, float s)
-{
-    to.x = from.x * s;
-    to.y = from.y * s;
-    to.z = from.z * s;
-}
-
 static inline void AddToVector4f(Math::Vector4f *dst, const __m128 &delta)
 {
     dst->v = _mm_add_ps(delta, dst->v);
@@ -926,9 +913,9 @@ void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *tar
         {
             double speed = s_arrowPanSpeed * dt;
             Math::Vector4f right;
-            ScaleXYZ(right, flatRight, speed * input->x);
+            Vector3::Scale3(&right, &flatRight, speed * input->x);
             Math::Vector4f forward;
-            ScaleXYZ(forward, flatForward, speed * input->y);
+            Vector3::Scale3(&forward, &flatForward, speed * input->y);
             pan.v = _mm_add_ps(_mm_add_ps(right.v, forward.v), pan.v);
         }
         else

@@ -2,6 +2,7 @@
 #include "Math/MathEpsilon.h"
 #include <cmath>
 #include "Math/Vector3f.h"
+#include "Math/Vector3Scale.h"
 #include "MovementController.h"
 #include "MovementParameters.h"
 #include "MovementAnimController.h"
@@ -610,13 +611,6 @@ float MovementController::DistanceToEnd(MoveUpdateFrame *frame)
 
 typedef Math::Vector4f Vec;
 
-static inline void ScaleXYZ(Vec *result, const Vec *vector, float scale)
-{
-    result->x = scale * vector->x;
-    result->y = vector->y * scale;
-    result->z = scale * vector->z;
-}
-
 // FUNCTION: 0x00A63F40
 bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, Vec *direction)
 {
@@ -723,7 +717,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
     waypoint.y = blend;
     waypoint.z = blend;
     __m128 blendedHeading = _mm_mul_ps(heading, waypoint.v);
-    ScaleXYZ(&waypoint, &movementDirection, 1.0f - blend);
+    Vector3::Scale3(&waypoint, &movementDirection, 1.0f - blend);
     direction->v = waypoint.v;
     waypoint.v = _mm_add_ps(_mm_load_ps(&waypoint.x), blendedHeading);
     direction->v = Vector3::Normalized(&result, &waypoint)->v;
