@@ -589,7 +589,6 @@ GImageBase::GImageBase(const GImageBase &src)
     ColorMap.clear();
 }
 
-// From src/ThirdParty_Scaleform/0x00419F20_GImage_Create.cpp
 // FUNCTION: 0x00419F20
 GImage *__stdcall GImage::Create(ImageFormat format, UInt32 width, UInt32 height)
 {
@@ -877,7 +876,6 @@ GImage *GImage::ReadDDS(GFile *in)
     return image;
 }
 
-// From src/ThirdParty_Scaleform/0x00419E20_GImage_GImage.cpp
 // FUNCTION: 0x00419E20
 GImage::GImage()
 {
@@ -890,7 +888,6 @@ GImage::GImage()
     MipMapCount = 1;
 }
 
-// From src/ThirdParty_Scaleform/0x00419E60_GImage_GImage.cpp
 // FUNCTION: 0x00419E60
 GImage::GImage(ImageFormat format, UInt32 width, UInt32 height)
 {
@@ -909,7 +906,6 @@ GImage::GImage(ImageFormat format, UInt32 width, UInt32 height)
     MipMapCount = 1;
 }
 
-// From src/ThirdParty_Scaleform/0x00419EF0_GImage_GImage.cpp
 // FUNCTION: 0x00419EF0
 GImage::~GImage()
 {

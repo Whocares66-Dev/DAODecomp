@@ -1,14 +1,12 @@
 #include "GZLibFile.h"
 #include <string.h>
 
-// From src/ThirdParty_Scaleform/0x00916AE0_FUN_00916AE0.cpp
 // FUNCTION: 0x00916AE0
 bool GZLibFile::IsValid() throw()
 {
     return pImpl != 0;
 }
 
-// From src/ThirdParty_Scaleform/0x00916AF0_FUN_00916AF0.cpp
 // FUNCTION: 0x00916AF0
 int GZLibFile::Tell()
 {
@@ -23,7 +21,6 @@ SInt64 GZLibFile::LTell()
     return Tell();
 }
 
-// From src/ThirdParty_Scaleform/0x00916B10_FUN_00916B10.cpp
 // FUNCTION: 0x00916B10
 int GZLibFile::GetLength()
 {
@@ -37,7 +34,6 @@ int GZLibFile::GetLength()
     return result;
 }
 
-// From src/ThirdParty_Scaleform/0x00916B50_FUN_00916B50.cpp
 // FUNCTION: 0x00916B50
 int GZLibFile::GetErrorCode()
 {
@@ -48,14 +44,12 @@ int GZLibFile::GetErrorCode()
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x00916B60_FUN_00916B60.cpp
 // FUNCTION: 0x00916B60
 SInt GZLibFile::SkipBytes(SInt value)
 {
     return Seek(value, Seek_Cur);
 }
 
-// From src/ThirdParty_Scaleform/0x00916B80_FUN_00916B80.cpp
 // FUNCTION: 0x00916B80
 int GZLibFile::BytesAvailable()
 {
@@ -166,7 +160,6 @@ SInt GZLibFileImpl::InflateFromStream(void *dst, int bytes)
     return InflateChunks(bytes);
 }
 
-// From src/ThirdParty_Scaleform/0x00916D70_FUN_00916D70.cpp
 // FUNCTION: 0x00916D70
 GZLibFile::GZLibFile(GFile *f) throw() : pImpl(0)
 {
@@ -174,7 +167,6 @@ GZLibFile::GZLibFile(GFile *f) throw() : pImpl(0)
         pImpl = new GZLibFileImpl(f);
 }
 
-// From src/ThirdParty_Scaleform/0x00916DE0_FUN_00916DE0.cpp
 // FUNCTION: 0x00916DE0
 const char *GZLibFile::GetFilePath()
 {
@@ -283,7 +275,6 @@ SInt GZLibFileImpl::SetPosition(SInt offset)
     return UserPos;
 }
 
-// From src/ThirdParty_Scaleform/0x00917020_FUN_00917020.cpp
 // FUNCTION: 0x00917020
 SInt GZLibFile::Read(UByte *buffer, SInt size)
 {
@@ -292,7 +283,6 @@ SInt GZLibFile::Read(UByte *buffer, SInt size)
     return pImpl->Inflate(buffer, size);
 }
 
-// From src/ThirdParty_Scaleform/0x00917040_FUN_00917040.cpp
 // FUNCTION: 0x00917040
 SInt GZLibFile::Seek(SInt offsetArg, SInt origin)
 {
@@ -319,7 +309,6 @@ SInt GZLibFile::Seek(SInt offsetArg, SInt origin)
     return pImpl->UserPos;
 }
 
-// From src/ThirdParty_Scaleform/0x009170D0_FUN_009170D0.cpp
 // FUNCTION: 0x009170D0
 bool GZLibFile::Close()
 {
@@ -344,7 +333,6 @@ bool GZLibFile::Close()
     return result == Z_OK;
 }
 
-// From src/ThirdParty_Scaleform/0x00917150_FUN_00917150.cpp
 // FUNCTION: 0x00917150
 GZLibFile::~GZLibFile() throw()
 {

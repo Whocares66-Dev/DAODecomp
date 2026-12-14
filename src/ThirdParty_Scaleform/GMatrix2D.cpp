@@ -22,7 +22,6 @@ static inline Float Lerp(Float a, Float b, Float t)
     return a + (b - a) * t;
 }
 
-// From src/ThirdParty_Scaleform/0x009778F0_GMatrix2D_IsValid.cpp
 // FUNCTION: 0x009778F0
 bool GMatrix2D::IsValid() const
 {

@@ -66,7 +66,6 @@ GRenderer::Cxform::Cxform()
     SetIdentity();
 }
 
-// From src/ThirdParty_Scaleform/0x009791E0_GRenderer_Cxform_Transform.cpp
 // FUNCTION: 0x009791E0
 GColor GRenderer::Cxform::Transform(const GColor in) const
 {

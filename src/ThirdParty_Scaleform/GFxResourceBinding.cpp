@@ -36,7 +36,6 @@ void GFxResourceBinding::Destroy()
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0091D8C0_FUN_0091D8C0.cpp
 // FUNCTION: 0x0091D8C0
 void GFxResourceBinding::SetBindData(UInt index, const GFxResourceBindData &value)
 {

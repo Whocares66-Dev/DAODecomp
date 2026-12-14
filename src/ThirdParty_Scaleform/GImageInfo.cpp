@@ -1,7 +1,6 @@
 #include "GImageInfo.h"
 #include "gfx/GImage.h"
 
-// From src/ThirdParty_Scaleform/0x0090D020_FUN_0090D020.cpp
 // FUNCTION: 0x0090D020
 UInt GImageInfo::GetWidth() const
 {
@@ -12,7 +11,6 @@ UInt GImageInfo::GetWidth() const
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x0090D040_FUN_0090D040.cpp
 // FUNCTION: 0x0090D040
 UInt GImageInfo::GetHeight() const
 {
@@ -23,7 +21,6 @@ UInt GImageInfo::GetHeight() const
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x0090D060_FUN_0090D060.cpp
 // FUNCTION: 0x0090D060
 bool GImageInfo::Recreate(GRenderer *prenderer)
 {
@@ -37,7 +34,6 @@ bool GImageInfo::Recreate(GRenderer *prenderer)
 
 // FUNCTION: 0x0090D0A0 [thunk]:GImageInfoBaseImpl::`vector deleting destructor'
 
-// From src/ThirdParty_Scaleform/0x0090D0B0_FUN_0090D0B0.cpp
 // FUNCTION: 0x0090D0B0
 GImageInfoBaseImpl::GImageInfoBaseImpl(GTexture *ptexture) throw() : pTexture(ptexture)
 {
@@ -45,7 +41,6 @@ GImageInfoBaseImpl::GImageInfoBaseImpl(GTexture *ptexture) throw() : pTexture(pt
         ptexture->AddChangeHandler(this);
 }
 
-// From src/ThirdParty_Scaleform/0x0090D100_FUN_0090D100.cpp
 // FUNCTION: 0x0090D100
 GImageInfoBaseImpl::~GImageInfoBaseImpl() throw()
 {
@@ -53,7 +48,6 @@ GImageInfoBaseImpl::~GImageInfoBaseImpl() throw()
         pTexture->RemoveChangeHandler(this);
 }
 
-// From src/ThirdParty_Scaleform/0x0090D160_FUN_0090D160.cpp
 // FUNCTION: 0x0090D160
 GTexture *GImageInfoBaseImpl::GetTexture(GRenderer *prenderer)
 {
@@ -70,7 +64,6 @@ GTexture *GImageInfoBaseImpl::GetTexture(GRenderer *prenderer)
     return pTexture;
 }
 
-// From src/ThirdParty_Scaleform/0x0090D210_NoOp_8.cpp
 // FUNCTION: 0x0090D210
 void GImageInfoBaseImpl::OnChange(GRenderer *prenderer, EventType changeType)
 {
@@ -81,7 +74,6 @@ void GImageInfoBaseImpl::OnChange(GRenderer *prenderer, EventType changeType)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0090D270_FUN_0090D270.cpp
 // FUNCTION: 0x0090D270
 GImageInfo::GImageInfo(GImage *pimage, bool releaseImage) throw() : pImage(pimage)
 {
@@ -92,7 +84,6 @@ GImageInfo::GImageInfo(GImage *pimage, bool releaseImage) throw() : pImage(pimag
 
 // FUNCTION: 0x0090D2D0 [thunk]:GImageInfo::`vector deleting destructor'
 
-// From src/ThirdParty_Scaleform/0x0090D2E0_FUN_0090D2E0.cpp
 // FUNCTION: 0x0090D2E0
 GImageInfo::GImageInfo(GImage *pimage, UInt targetWidth, UInt targetHeight, bool releaseImage) throw() : pImage(pimage)
 {
@@ -101,14 +92,12 @@ GImageInfo::GImageInfo(GImage *pimage, UInt targetWidth, UInt targetHeight, bool
     ReleaseImage = releaseImage;
 }
 
-// From src/ThirdParty_Scaleform/0x0090D340_GImageInfo_GImageInfo.cpp
 // FUNCTION: 0x0090D340
 GImageInfo::GImageInfo(GTexture *ptexture, UInt targetWidth, UInt targetHeight)
     : GImageInfoBaseImpl(ptexture), pImage(), TargetWidth(targetWidth), TargetHeight(targetHeight), ReleaseImage(false)
 {
 }
 
-// From src/ThirdParty_Scaleform/0x0090D380_FUN_0090D380.cpp
 // FUNCTION: 0x0090D380
 GImageInfo::~GImageInfo() throw()
 {
@@ -128,7 +117,6 @@ void GImageInfo::SetTexture(GTexture *ptexture)
     pTexture = ptexture;
 }
 
-// From src/ThirdParty_Scaleform/0x0090D440_GImageInfo_SetTexture.cpp
 // FUNCTION: 0x0090D440
 void GImageInfo::SetTexture(GTexture *ptexture, UInt targetWidth, UInt targetHeight)
 {
@@ -137,7 +125,6 @@ void GImageInfo::SetTexture(GTexture *ptexture, UInt targetWidth, UInt targetHei
     SetTexture(ptexture);
 }
 
-// From src/ThirdParty_Scaleform/0x0090D460_FUN_0090D460.cpp
 // FUNCTION: 0x0090D460
 GTexture *GImageInfo::GetTexture(GRenderer *prenderer)
 {
@@ -158,7 +145,6 @@ GTexture *GImageInfo::GetTexture(GRenderer *prenderer)
     return pTexture;
 }
 
-// From src/ThirdParty_Scaleform/0x0090D540_FUN_0090D540.cpp
 // FUNCTION: 0x0090D540
 void GImageInfo::OnChange(GRenderer *prenderer, EventType changeType)
 {

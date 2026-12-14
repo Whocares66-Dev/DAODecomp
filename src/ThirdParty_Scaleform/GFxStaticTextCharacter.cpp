@@ -140,7 +140,6 @@ inline void GFxStaticTextCharacter::SetFilters(const GFxTextFilter &f)
 // FUNCTION: 0x00943B50 GFxGenericCharacter::GetRectBounds
 
 // Draws static text when its transformed bounds are visible or rendering is forced.
-// From src/ThirdParty_Scaleform/0x00943B80_FUN_00943B80.cpp
 // FUNCTION: 0x00943B80
 inline void GFxStaticTextCharacter::Display(GFxDisplayContext &context)
 {
@@ -195,7 +194,6 @@ GFxStaticTextRecord *GFxStaticTextRecordList::AddRecord()
 }
 
 // Reads text bounds, a transform and style changes, then appends each glyph run.
-// From src/ThirdParty_Scaleform/0x00943DB0_FUN_00943DB0.cpp
 // FUNCTION: 0x00943DB0
 void GFxStaticTextCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
 {

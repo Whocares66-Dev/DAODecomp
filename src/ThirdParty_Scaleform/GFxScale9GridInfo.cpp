@@ -24,7 +24,6 @@ static inline void ApplyMatrix(const GMatrix2D *m, Float *x, Float *y)
 }
 
 // Transforms a point through three affine matrices, selecting the middle matrix by region.
-// From src/ThirdParty_Scaleform/0x009D42A0_FUN_009D42A0.cpp
 // FUNCTION: 0x009D42A0
 void GFxScale9GridInfo::Transform(Float *x, Float *y) const
 {
@@ -296,7 +295,6 @@ void GFxScale9GridInfo::ComputeImgAdjustRects(const GCompoundShape &cs, const GF
 // === FROM GFxTexture9Grid.cpp ===
 
 // Builds transformed and clipped rectangles.
-// From src/ThirdParty_Scaleform/0x009D5230_FUN_009D5230.cpp
 // FUNCTION: 0x009D5230
 void GFxTexture9Grid::Compute(const GFxScale9GridInfo &sg, const GRectF &clipRect, Float scaleMultiplier,
                               UInt fillStyleIdx)

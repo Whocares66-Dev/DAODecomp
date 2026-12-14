@@ -767,7 +767,6 @@ bool GFxTextDocView::SetBottomVScroll(UInt newBottomMostLineArg)
 
 // FUNCTION: 0x009922D0 GFxLineCursor::operator=
 
-// From src/ThirdParty_Scaleform/0x00992460_FUN_00992460.cpp
 // FUNCTION: 0x00992460 std::garray_base<GFxTextDocView::ImageSubstitutor::Element,std::garray<GFxTextDocView::ImageSubstitutor::Element> >::insert
 
 // FUNCTION: 0x009924E0
@@ -2396,7 +2395,6 @@ UPInt GFxTextDocView::GetCursorPosAtPoint(Float xArg, Float yArg)
     return (LineBuffer.size() == 0) ? 0 : GFC_MAX_UPINT;
 }
 
-// From src/ThirdParty_Scaleform/0x009969D0_GFxTextDocView_IsUrlAtPoint.cpp
 // FUNCTION: 0x009969D0
 bool GFxTextDocView::IsUrlAtPoint(Float xArg, Float yArg, GRange *urlPosRangeArg)
 {
@@ -2573,7 +2571,6 @@ bool GFxTextDocView::GetLineMetrics(UInt lineIndex, GFxTextDocView::LineMetrics 
     return false;
 }
 
-// From src/ThirdParty_Scaleform/0x009970C0_GFxTextDocView_GetCharBoundaries.cpp
 // FUNCTION: 0x009970C0
 bool GFxTextDocView::GetCharBoundaries(GRectF *pCharRectArg, UPInt indexOfCharArg)
 {

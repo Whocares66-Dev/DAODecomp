@@ -18,7 +18,6 @@ const char *GFxResourceLib::ResourceSlot::GetError() const
     return ErrorMessage.ToCStr();
 }
 
-// From src/ThirdParty_Scaleform/0x0090B250_FUN_0090B250.cpp
 // FUNCTION: 0x0090B250 std::ghash_set::find_index_core
 
 // FUNCTION: 0x0090B2B0 std::ghash_set<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc,GFxResourceLib::GFxResourcePtrHashFunc,std::ghashset_entry<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc> >::find_index_core<GFxResource *>
@@ -43,7 +42,6 @@ GFxResourceLib::ResourceSlot::ResourceSlot(GFxResourceWeakLib *plib, const GFxRe
 
 // FUNCTION: 0x0090B500 std::ghash_set<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp,GFxResourceWeakLib::ResourceNode::HashOp,std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp> >::add<GFxResourceWeakLib::ResourceNode>
 
-// From src/ThirdParty_Scaleform/0x0090B620_FUN_0090B620.cpp
 // FUNCTION: 0x0090B620 std::ghash_set::add
 
 // FUNCTION: 0x0090B720 remove_alt
@@ -105,10 +103,8 @@ GFxResource *GFxResourceLib::BindHandle::WaitForResolve()
 
 // FUNCTION: 0x0090B8C0 std::ghash_set<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc,GFxResourceLib::GFxResourcePtrHashFunc,std::ghashset_entry<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc> >::begin
 
-// From src/ThirdParty_Scaleform/0x0090B900_FUN_0090B900.cpp
 // FUNCTION: 0x0090B900 std::ghash_set<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc,GFxResourceLib::GFxResourcePtrHashFunc,std::ghashset_entry<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc> >::set_raw_capacity
 
-// From src/ThirdParty_Scaleform/0x0090BA30_FUN_0090BA30.cpp
 // FUNCTION: 0x0090BA30 std::ghash_set<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp,GFxResourceWeakLib::ResourceNode::HashOp,std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp> >::set_raw_capacity
 
 // FUNCTION: 0x0090BB60
@@ -135,7 +131,6 @@ GFxResourceLib::ResourceSlot::~ResourceSlot()
         pResource->Release();
 }
 
-// From src/ThirdParty_Scaleform/0x0090BC40_FUN_0090BC40.cpp
 // FUNCTION: 0x0090BC40
 void GFxResourceLib::ResourceSlot::Resolve(GFxResource *pres)
 {
@@ -181,7 +176,6 @@ GFxResourceWeakLib::~GFxResourceWeakLib()
 
 // === FROM ResourceSlot.cpp ===
 
-// From src/ThirdParty_Scaleform/0x0090BE50_FUN_0090BE50.cpp
 // FUNCTION: 0x0090BE50
 GFxResourceLib::ResolveState GFxResourceWeakLib::BindResourceKey(GFxResourceLib::BindHandle *phandle,
                                                                  const GFxResourceKey &k)
@@ -249,7 +243,6 @@ void GFxResourceWeakLib::UnpinResource(GFxResource *pres)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0090C070_FUN_0090C070.cpp
 // FUNCTION: 0x0090C070
 void GFxResourceWeakLib::UnpinAll()
 {
