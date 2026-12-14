@@ -713,9 +713,8 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
     Gff4::StructReader root;
     image.GetRootStructReader(&root);
     {
-        Math::Vector4f zero(0.0f, 0.0f, 0.0f);
         Math::Vector4f pos;
-        position.simd = root.ReadFloatVector3ById(&pos, Gff4::FieldId::Position, &zero.x)->v;
+        position.simd = root.ReadFloatVector3ById(&pos, Gff4::FieldId::Position, Vector3f())->v;
     }
     {
         Quaternion identity(0.0f, 0.0f, 0.0f, 1.0f);
@@ -745,9 +744,9 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
     {
         root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomDynShadowDirection);
         const Vector3f *unit = &Vector3f::UnitZ();
-        Math::Vector4f fallback(-unit->x, -unit->y, -unit->z);
+        Vector3f fallback(-unit->x, -unit->y, -unit->z);
         Math::Vector4f direction;
-        root.ReadFloatVector3ById(&direction, Gff4::FieldId::EnvRoomDynShadowDirection, &fallback.x);
+        root.ReadFloatVector3ById(&direction, Gff4::FieldId::EnvRoomDynShadowDirection, fallback);
         dynShadowDirection = Math::Vector4f(direction.x, direction.y, direction.z, 0.0f);
     }
     {

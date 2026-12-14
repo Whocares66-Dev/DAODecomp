@@ -13,6 +13,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "Physics/IPhysicsScene.h"
 #include "Math/CollisionOutputParameter.h"
+#include "Math/Vector3f.h"
 #include "Math/VectorUA4f.h"
 #include "FixedArray.h"
 #include "AtmosphereSky.h"
@@ -487,15 +488,9 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
                 int id = room.ReadDwordById(Gff4::FieldId::EnvRoomID, &idDefault);
                 const wchar_t *label = room.ReadStringById(Gff4::FieldId::EnvRoomFile, &labelDefault);
                 Math::Vector4f min;
-                {
-                    Math::Vector4f def(0.0f, 0.0f, 0.0f);
-                    room.ReadFloatVector3ById(&min, Gff4::FieldId::EnvRoomLowerLeftPoint, &def.x);
-                }
+                room.ReadFloatVector3ById(&min, Gff4::FieldId::EnvRoomLowerLeftPoint, Vector3f());
                 Math::Vector4f max;
-                {
-                    Math::Vector4f def(0.0f, 0.0f, 0.0f);
-                    room.ReadFloatVector3ById(&max, Gff4::FieldId::EnvRoomUpperRightPoint, &def.x);
-                }
+                room.ReadFloatVector3ById(&max, Gff4::FieldId::EnvRoomUpperRightPoint, Vector3f());
                 roomIdOfCell.Insert(i, id);
                 roomBounds.insert(id, EC::RoomBounds(&min.x, &max.x, label));
             }
@@ -510,9 +505,8 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
         }
         if (ReadByteField(reader, Gff4::FieldId::EnvFogEnabled))
         {
-            Math::Vector4f def(0.0f, 0.0f, 0.0f);
             Math::Vector4f tmp;
-            v100.v = reader.ReadFloatVector3ById(&tmp, Gff4::FieldId::EnvFogColor, &def.x)->v;
+            v100.v = reader.ReadFloatVector3ById(&tmp, Gff4::FieldId::EnvFogColor, Vector3f())->v;
             v110.z = ReadFloatId(reader, Gff4::FieldId::EnvFogMinDistance);
             v110.x = ReadFloatId(reader, Gff4::FieldId::EnvFogMaxDistance);
             v110.y = ReadFloatId(reader, Gff4::FieldId::EnvFogMaxIntensity);

@@ -25,6 +25,7 @@
 #include "GraphicsStructures/TransformBuilder.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Math/Matrix4x4f.h"
+#include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include "Online/NameValueMap.h"
@@ -192,12 +193,11 @@ void GraphicsStructures::TransformBuilder::ApplyToMatrix(Math::Matrix4x4f &matri
 }
 
 // FUNCTION: 0x00588290
-Math::Vector4f *Gff4::StructReader::ReadFloatVector3ById(Math::Vector4f *outVector3, int fieldId,
-                                                         const float *defaultValue)
+Math::Vector4f *Gff4::StructReader::ReadFloatVector3ById(Math::Vector4f *out, unsigned int fieldId,
+                                                         const Vector3f &defaultValue)
 {
-    Gff4::TemplateView buf;
-    ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
-    return outVector3;
+    ReadFloatVector3(out, GetTemplateView().FindFieldById(fieldId), &defaultValue.x);
+    return out;
 }
 
 // FUNCTION: 0x005882D0

@@ -16,6 +16,7 @@ namespace ECBase
 {
 class ECString;
 }
+struct Vector3f;
 class Quaternion;
 class LocString;
 namespace LocalisedString
@@ -157,8 +158,8 @@ class StructReader
     // Vector4f at 0x0057E790 and Quaternion at 0x00589D70.
     template <class V> V ReadFloatVector4ById(unsigned int id, const V &defaultValue);
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue); // 0x00587F20
-    __declspec(noalias) Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId,
-                                                             const float *defaultValue); // 0x00588290
+    __declspec(noalias) Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, unsigned int fieldId,
+                                                             const Vector3f &defaultValue); // 0x00588290
     __declspec(noalias) ListPtr GetListPtrById(unsigned int id);
     Math::Matrix4x4f *ReadMatrix4(Math::Matrix4x4f *out, Field *field, const Math::Matrix4x4f *defaultValue);
     Math::VectorUA4f *ReadVector4(Math::VectorUA4f *out, Field *field, const Math::PointUA4f &defaultValue);
