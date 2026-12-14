@@ -539,7 +539,11 @@ void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
         {
             PlotEntry &entry = plots.GetValue(cursor);
             ECBase::ECString name(plots.GetKey(cursor));
-            Gff4::BlockRef element = *list.GetStructListElement(&Gff4::BlockRef(), index);
+            Gff4::BlockRef element;
+            {
+                Gff4::BlockRef temp;
+                element = *list.GetStructListElement(&temp, index);
+            }
             element.SetStringById(Gff4::FieldId::SavegamePlotGuid, &name);
             element.SetUInt32(Gff4::FieldId::SavegamePlotFlags1, entry.flags[0]);
             element.SetUInt32(Gff4::FieldId::SavegamePlotFlags2, entry.flags[1]);
