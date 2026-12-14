@@ -4,10 +4,7 @@
 #include "Renderer/IUmbraRenderer.h"
 #include "ECMemory/ECMemory.h"
 #include "ECMemory/Pools.h"
-
-extern "C" size_t mbstowcs(wchar_t *dest, const char *src, size_t count);
-extern "C" void *__cdecl malloc(unsigned int size);
-extern "C" void __cdecl free(void *memblock);
+#include <stdlib.h>
 
 // From src/World/0x00469470_Renderer_EclipseUmbraServices_error.cpp
 // FUNCTION: 0x00469470

@@ -1,6 +1,5 @@
 #include "GFxLog.h"
-
-extern "C" int __cdecl _vsnprintf_s(char *, size_t, size_t, const char *, va_list);
+#include <stdio.h>
 
 // FUNCTION: 0x0090CED0
 void GFxLog::LogMessageVarg(LogMessageType, const char *format, va_list args)
