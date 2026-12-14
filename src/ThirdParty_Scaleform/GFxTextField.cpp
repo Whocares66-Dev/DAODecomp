@@ -1982,25 +1982,18 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
         }
         else
         {
+            range = 0;
             UPInt count = s->UrlZones.Ranges.size();
-            UPInt i = 0;
-            if (i >= count)
-                return;
-            GRangeData<CSSHolder::UrlZone> *candidate = &s->UrlZones.Ranges[0];
-            bool found;
-            do
+            for (UPInt i = 0; i < count; ++i)
             {
-                found = candidate->Intersects(*pair);
-                if (found)
+                if (s->UrlZones.Ranges[i].Intersects(*pair))
+                {
+                    range = &pCSS->UrlZones.Ranges[i];
+                    pCSS->MouseSlots[index].Index = i + 1;
+                    pCSS->MouseSlots[index].Active = true;
                     break;
-                ++i;
-                ++candidate;
-            } while (i < count);
-            if (!found)
-                return;
-            range = &pCSS->UrlZones.Ranges[i];
-            pCSS->MouseSlots[index].Index = ++i;
-            pCSS->MouseSlots[index].Active = true;
+                }
+            }
         }
 
         if (!range)
@@ -2046,25 +2039,18 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
         }
         else
         {
+            range = 0;
             UPInt count = s->UrlZones.Ranges.size();
-            UPInt i = 0;
-            if (i >= count)
-                return;
-            GRangeData<CSSHolder::UrlZone> *candidate = &s->UrlZones.Ranges[0];
-            bool found;
-            do
+            for (UPInt i = 0; i < count; ++i)
             {
-                found = candidate->Intersects(*pair);
-                if (found)
+                if (s->UrlZones.Ranges[i].Intersects(*pair))
+                {
+                    range = &pCSS->UrlZones.Ranges[i];
+                    pCSS->MouseSlots[index].Index = i + 1;
+                    pCSS->MouseSlots[index].Hover = true;
                     break;
-                ++i;
-                ++candidate;
-            } while (i < count);
-            if (!found)
-                return;
-            range = &pCSS->UrlZones.Ranges[i];
-            pCSS->MouseSlots[index].Index = ++i;
-            pCSS->MouseSlots[index].Hover = true;
+                }
+            }
         }
 
         if (!range || range->GetData().ActiveCount)
