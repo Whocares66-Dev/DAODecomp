@@ -60,7 +60,7 @@ template <int t_nBufferLength = 128> class CW2AEX
         unsigned int codePage = _AtlGetConversionACP();
         Init(psz, codePage);
     }
-    __forceinline ~CW2AEX()
+    ~CW2AEX()
     {
         if (m_psz != m_szBuffer)
             free(m_psz);
