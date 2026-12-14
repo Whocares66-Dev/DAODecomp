@@ -11,6 +11,7 @@
 #include "VfxManager.h"
 #include "Animation/AnimationManager.h"
 #include "ECBase/ECListFront.h"
+#include "AIEventQueue.h"
 
 extern template void ECBase::ECDynArray<unsigned int>::Clear(bool);
 extern template ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
@@ -47,22 +48,14 @@ void ClientAIMaster::DiscardDelayedPayload(int kind, void *payload)
 
 // The queue uses the standard list's out-of-line sentinel allocation.
 // FUNCTION: 0x006499B0 std::list<void *>::_Buynode
-template __declspec(noinline) std::list<void *>::_Nodeptr std::list<void *>::_Buynode();
-
-static inline int CompareDelayedEventTime(const CAIEvent *event, int day, int ms)
-{
-    int queuedMs = event->dueMilliseconds;
-    int queuedDay = event->dueDay;
-    EC::WorldTimer *timer = g_clientExoApp->worldTimer;
-    return timer->CompareTimes(queuedDay, queuedMs, day, ms);
-}
+template std::list<void *>::_Nodeptr std::list<void *>::_Buynode();
 
 // FUNCTION: 0x006499D0
 int ClientAIMaster::IsFrontEventDue(int day, int time)
 {
     if (delayedEvents.size() == 0)
         return 0;
-    return CompareDelayedEventTime(delayedEvents.front(), day, time) <= 0;
+    return AIEventQueue::CompareTime(delayedEvents.front(), day, time) <= 0;
 }
 
 // FUNCTION: 0x00649A20
@@ -94,18 +87,10 @@ ClientAIMaster::ClientAIMaster() : objectIds(-1), deferredRemovals(0), delayedEv
 int ClientAIMaster::AddObject(CGameObject *object)
 {
     int n = 0;
-    if (object != 0)
+    if (object != 0 && object->CGameObject_data.Get() != ~0u)
     {
-        SmartData::Attribute<unsigned int> *attr = &object->CGameObject_data;
-        if (attr->Get() == static_cast<unsigned int>(-1))
-        {
-        }
-        else
-        {
-            int id = attr->Get();
-            objectIds.push_back(id);
-            n = n + 1;
-        }
+        objectIds.push_back(object->CGameObject_data.Get());
+        ++n;
     }
     return n;
 }
@@ -144,12 +129,13 @@ Core::ListQueue<CAIEvent *>::Cursor Core::ListQueue<CAIEvent *>::InsertListEleme
         result.first = position.first;
         ++result.first;
         result.first = insert(result.first, value);
-        goto done;
     }
-    push_back(value);
-    result.first = end();
-    --result.first;
-done:
+    else
+    {
+        push_back(value);
+        result.first = end();
+        --result.first;
+    }
     result.second = true;
     return result;
 }
@@ -161,18 +147,14 @@ int ClientAIMaster::AddEventNow(int day, int time, int caller, int target, int k
 {
     EventCursor pos;
     CAIEvent *ev = new CAIEvent();
-    ev->dueDay = day;
-    ev->dueMilliseconds = time;
-    ev->callerId = caller;
-    ev->targetId = target;
-    ev->kind = kind;
-    ev->payload.data = state;
+    AIEventQueue::SetTime(ev, day, time);
+    AIEventQueue::SetPayload(ev, caller, target, kind, state);
     int inserted = 0;
     delayedEvents.GetFirst(&pos);
     while (pos.second && !inserted)
     {
         CAIEvent *const &cur = pos.second ? *pos.first : delayedEvents.defaultValue;
-        if (CompareDelayedEventTime(cur, day, time) == 1)
+        if (AIEventQueue::CompareTime(cur, day, time) == 1)
         {
             delayedEvents.Insert(ev, pos);
             inserted = 1;
@@ -192,18 +174,14 @@ int ClientAIMaster::AddEventLater(int day, int time, int caller, int target, int
 {
     EventCursor pos;
     CAIEvent *ev = new CAIEvent();
-    ev->dueDay = day;
-    ev->dueMilliseconds = time;
-    ev->callerId = caller;
-    ev->targetId = target;
-    ev->kind = kind;
-    ev->payload.data = state;
+    AIEventQueue::SetTime(ev, day, time);
+    AIEventQueue::SetPayload(ev, caller, target, kind, state);
     int inserted = 0;
     delayedEvents.Top(&pos);
     while (pos.second && !inserted)
     {
         CAIEvent *const &cur = pos.second ? *pos.first : delayedEvents.defaultValue;
-        if (CompareDelayedEventTime(cur, day, time) == -1)
+        if (AIEventQueue::CompareTime(cur, day, time) == -1)
         {
             delayedEvents.InsertListElementAfter(ev, pos);
             inserted = 1;

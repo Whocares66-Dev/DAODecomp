@@ -24,11 +24,11 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include "Clock.h"
+#include "AIEventQueue.h"
 
 namespace World_Update
 {
 extern const int s_phaseBudgetsMicroseconds[5];
-
 }
 
 // FUNCTION: 0x0064A500
@@ -64,43 +64,43 @@ void AIMaster::DeleteEventData(int type, void *data)
 }
 
 // FUNCTION: 0x0064A580
-inline __declspec(noinline) void Container12::PushFront(void *value)
+void Container12::PushFront(void *value)
 {
     data->PushFront(value);
 }
 
 // FUNCTION: 0x0064A590
-inline __declspec(noinline) void Container12::PushBack(void *value)
+void Container12::PushBack(void *value)
 {
     data->PushBack(value);
 }
 
 // FUNCTION: 0x0064A5A0
-inline __declspec(noinline) PooledListNode *Container12::InsertAfter(void *value, PooledListNode *afterNode)
+PooledListNode *Container12::InsertAfter(void *value, PooledListNode *afterNode)
 {
     return data->InsertAfter(value, afterNode);
 }
 
 // FUNCTION: 0x0064A5B0
-inline __declspec(noinline) PooledListNode *Container12::InsertBefore(void *value, PooledListNode *beforeNode)
+PooledListNode *Container12::InsertBefore(void *value, PooledListNode *beforeNode)
 {
     return data->InsertBefore(value, beforeNode);
 }
 
 // FUNCTION: 0x0064A5C0
-inline __declspec(noinline) int Container12::GetCount()
+int Container12::GetCount()
 {
     return data->count;
 }
 
 // FUNCTION: 0x0064A5D0
-inline __declspec(noinline) void *Container12::GetNodeValue(PooledListNode *node)
+void *Container12::GetNodeValue(PooledListNode *node)
 {
     return data->GetNodeValue(node);
 }
 
 // FUNCTION: 0x0064A5E0
-inline __declspec(noinline) void *Container12::GetFrontValue()
+void *Container12::GetFrontValue()
 {
     PooledList *list = data;
     if (list->head == 0)
@@ -111,7 +111,7 @@ inline __declspec(noinline) void *Container12::GetFrontValue()
 }
 
 // FUNCTION: 0x0064A5F0
-inline __declspec(noinline) void *Container12::StepBack(PooledListNode **iterator)
+void *Container12::StepBack(PooledListNode **iterator)
 {
     return data->StepBack(iterator);
 }
@@ -129,42 +129,23 @@ inline __declspec(noinline) int Container12::IsEmpty()
 }
 
 // FUNCTION: 0x0064A620
-inline __declspec(noinline) void *Container12::PopFront()
+void *Container12::PopFront()
 {
     return data->PopFront();
-}
-
-static __forceinline CAIEvent *CreateQueuedEvent(int day, int ms, ObjectId caller, ObjectId target, int kind,
-                                                 void *data)
-{
-    CAIEvent *event = new CAIEvent();
-    event->dueDay = day;
-    event->dueMilliseconds = ms;
-    event->callerId = caller;
-    event->targetId = target;
-    event->kind = kind;
-    event->payload.data = data;
-    return event;
-}
-
-static inline int CompareEventTime(const CAIEvent *event, int day, int ms)
-{
-    int queuedMs = event->dueMilliseconds;
-    int queuedDay = event->dueDay;
-    EC::WorldTimer *timer = g_clientExoApp->worldTimer;
-    return timer->CompareTimes(queuedDay, queuedMs, day, ms);
 }
 
 // FUNCTION: 0x0064A630
 int AIMaster::AddEventNow(int day, int ms, int caller, int target, int kind, void *data)
 {
-    CAIEvent *node = CreateQueuedEvent(day, ms, caller, target, kind, data);
+    CAIEvent *node = new CAIEvent();
+    AIEventQueue::SetTime(node, day, ms);
+    AIEventQueue::SetPayload(node, caller, target, kind, data);
     int inserted = 0;
     PooledListNode *it = eventQueue.GetFrontNode();
     while (it != 0 && !inserted)
     {
         CAIEvent *queued = static_cast<CAIEvent *>(eventQueue.GetNodeValue(it));
-        if (CompareEventTime(queued, day, ms) == 1)
+        if (AIEventQueue::CompareTime(queued, day, ms) == 1)
         {
             eventQueue.InsertBefore(node, it);
             inserted = 1;
@@ -182,13 +163,15 @@ int AIMaster::AddEventNow(int day, int ms, int caller, int target, int kind, voi
 // FUNCTION: 0x0064A740
 int AIMaster::AddEventLater(int day, int ms, int caller, int target, int kind, void *data)
 {
-    CAIEvent *node = CreateQueuedEvent(day, ms, caller, target, kind, data);
+    CAIEvent *node = new CAIEvent();
+    AIEventQueue::SetTime(node, day, ms);
+    AIEventQueue::SetPayload(node, caller, target, kind, data);
     int inserted = 0;
     PooledListNode *back = eventQueue.GetBackNode();
     while (back != 0 && !inserted)
     {
         CAIEvent *queued = static_cast<CAIEvent *>(eventQueue.GetNodeValue(back));
-        if (CompareEventTime(queued, day, ms) == -1)
+        if (AIEventQueue::CompareTime(queued, day, ms) == -1)
         {
             eventQueue.InsertAfter(node, back);
             inserted = 1;
@@ -212,10 +195,10 @@ int AIMaster::EventPending(int day, int ms)
         return 0;
     }
     CAIEvent *queued = static_cast<CAIEvent *>(eventQueue.GetFrontValue());
-    return CompareEventTime(queued, day, ms) <= 0;
+    // From src/AI/0x0064A8A0_AIMaster_PopEvent.cpp
+    return AIEventQueue::CompareTime(queued, day, ms) <= 0;
 }
 
-// From src/AI/0x0064A8A0_AIMaster_PopEvent.cpp
 // FUNCTION: 0x0064A8A0
 CAIEvent *AIMaster::PopEvent()
 {
