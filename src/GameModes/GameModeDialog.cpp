@@ -504,7 +504,7 @@ static inline void ReadConversationLineRef(Gff4::GenericRef &ref, const Gff4::Li
     int offset = item[2];
     ref.image = source.data;
     ref.typeIndex = static_cast<unsigned short>(item[1]);
-    ref.a = offset;
+    ref.offset = offset;
     ref.imageSize = source.size;
 }
 

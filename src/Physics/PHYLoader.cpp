@@ -87,7 +87,7 @@ static inline Gff4::StructReader ReadPhyStruct(Gff4::StructReader *reader, unsig
     ref.image = value.image;
     ref.imageSize = value.imageSize;
     ref.typeIndex = value.typeIndex & 0xffff;
-    ref.a = value.a;
+    ref.offset = value.offset;
     return ref.GetStructReader();
 }
 

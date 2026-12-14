@@ -83,7 +83,7 @@ static inline unsigned char ReadLineAmbient(ConversationFile *dlg, int line)
 
 static inline Gff4::StructReader ReadCutStruct(const Gff4::GenericRef *value)
 {
-    Gff4::GenericRef ref = {value->image, value->imageSize, value->a, value->typeIndex & 0xffff};
+    Gff4::GenericRef ref = {value->image, value->imageSize, value->offset, value->typeIndex & 0xffff};
     return ref.GetStructReader();
 }
 
@@ -517,7 +517,7 @@ bool ConversationFile::LineHasCut(int line)
 {
     Gff4::GenericRef cut;
     Gff4::GenericRef *v = GetLine(line).GetValueRefById(&cut, Gff4::FieldId::ConversationLineCut);
-    return v->a != 0xFFFFFFFF;
+    return v->offset != 0xFFFFFFFF;
 }
 
 // From src/Conversation/0x007EFC70_Conversation_IsLineSkip.cpp
@@ -1253,7 +1253,7 @@ static inline const unsigned int *Children(ConversationFile &image, unsigned int
 static inline unsigned int LineValue(ConversationFile &image, unsigned int line, unsigned int id)
 {
     Gff4::GenericRef value;
-    return image.GetLine(line).GetValueRefById(&value, id)->a;
+    return image.GetLine(line).GetValueRefById(&value, id)->offset;
 }
 
 static __forceinline bool SkipLine(Gff4::ImageView &image, unsigned line)

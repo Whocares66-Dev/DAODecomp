@@ -14,7 +14,7 @@ inline StructReader ReadChild(const ListPtr &list, const GenericListEntry &entry
     memcpy(&offset, &entry.offset, sizeof(offset));
     ref.image = list.image;
     ref.imageSize = list.imageSize;
-    ref.a = offset;
+    ref.offset = offset;
     ref.typeIndex = entry.type;
     return ref.GetStructReader();
 }
@@ -27,7 +27,7 @@ inline StructReader ReadChild(const ListPtr &list, unsigned index)
     const unsigned typeIndex = type & 0xffff;
     ref.image = list.image;
     ref.imageSize = list.imageSize;
-    ref.a = offset;
+    ref.offset = offset;
     ref.typeIndex = typeIndex;
     return ref.GetStructReader();
 }

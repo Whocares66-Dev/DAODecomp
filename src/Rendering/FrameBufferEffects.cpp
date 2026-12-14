@@ -291,10 +291,10 @@ Gff4::GenericRef *Gff4::StructReader::GetValueRefById(GenericRef *out, unsigned 
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
     unsigned int *tw = GetFieldTypeWord(&fieldId, f);
     unsigned int t = *tw;
-    unsigned int raw = GetFieldRawDword(f);
+    unsigned int offset = GetFieldRawDword(f);
     out->image = image;
     out->imageSize = imageSize;
-    out->a = raw;
+    out->offset = offset;
     out->typeIndex = t;
     return out;
 }

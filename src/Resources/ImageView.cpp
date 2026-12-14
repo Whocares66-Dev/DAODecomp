@@ -30,7 +30,7 @@ Gff4::GenericRef Gff4::ListReader::GetGenericRef(unsigned int index)
     GenericRef ref;
     ref.image = image;
     ref.imageSize = imageSize;
-    ref.a = StructReader::ListPointer::EntriesAt<unsigned int>(base, 0)[index];
+    ref.offset = StructReader::ListPointer::EntriesAt<unsigned int>(base, 0)[index];
     ref.typeIndex = elementType;
     return ref;
 }
@@ -198,12 +198,12 @@ Gff4::TemplateView *Gff4::ImageView::GetTemplateView(TemplateView *out, unsigned
 Gff4::StructReader Gff4::GenericRef::GetStructReader()
 {
     StructReader out;
-    if (a != 0xffffffff)
+    if (offset != 0xffffffff)
     {
         FileHeader *header = image;
         unsigned int length = imageSize;
         out.typeIndex = typeIndex;
-        unsigned int imageOffset = header->dataOffset + a;
+        unsigned int imageOffset = header->dataOffset + offset;
         out.imageSize = length;
         char *target = header->Bytes() + imageOffset;
         out.image = header;

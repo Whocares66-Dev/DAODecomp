@@ -38,17 +38,17 @@ Gff4::GenericRef *Gff4::StructReader::GetGenericRef(GenericRef *out, Field *arg)
     {
         unsigned typeWord;
         const unsigned typeIndex = *GetFieldTypeWord(&typeWord, arg) & 0xffffu;
-        const unsigned raw = GetFieldRawDword(arg);
+        const unsigned offset = GetFieldRawDword(arg);
         out->image = image;
         out->typeIndex = typeIndex;
         out->imageSize = imageSize;
-        out->a = raw;
+        out->offset = offset;
         return out;
     }
     out->image = 0;
     out->imageSize = 0;
     out->typeIndex = 0xffffffff;
-    out->a = 0xffffffff;
+    out->offset = 0xffffffff;
     return out;
 }
 
