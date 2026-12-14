@@ -326,14 +326,6 @@ ItemLocationKey ItemIteratorHandle::GetLocation()
     return iter ? iter->CurrentLocation() : ItemLocation::s_invalidLocation;
 }
 
-ItemLocationKey *ItemIteratorHandle::CurrentLocation(ItemLocationKey *out) const
-{
-    ItemLocationKey *__restrict dst = out;
-    ItemIteratorImpl *iter = *this;
-    *dst = iter ? iter->CurrentLocation() : ItemLocation::s_invalidLocation;
-    return dst;
-}
-
 // FUNCTION: 0x0062EEB0 InventoryFlagsGuard::~InventoryFlagsGuard
 
 // FUNCTION: 0x0062EEC0 std::_Tree<std::_Tmap_traits<unsigned int,PartyStoredItem,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,PartyStoredItem> >,0> >::_Min

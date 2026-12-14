@@ -23,7 +23,6 @@ class ItemIteratorHandle
     {
         return handle ? handle->CurrentId() : -1;
     }
-    ItemLocationKey *CurrentLocation(ItemLocationKey *out) const;
     ItemLocationKey GetLocation();
 };
 
