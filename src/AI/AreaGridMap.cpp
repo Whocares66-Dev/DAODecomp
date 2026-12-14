@@ -50,8 +50,7 @@ Pathfinding::AreaGridEntry::~AreaGridEntry()
 }
 
 // FUNCTION: 0x00A485A0
-inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::MakeListReader(ListPointer *out,
-                                                                                                Field *field)
+inline Gff4::StructReader::ListPointer *Gff4::StructReader::MakeListReader(ListPointer *out, Field *field)
 {
     if (field)
     {
