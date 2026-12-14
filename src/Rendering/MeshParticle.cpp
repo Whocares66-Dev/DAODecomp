@@ -2,6 +2,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "Math/Vector3f.h"
+#include "Math/Vector3Scale.h"
 #include "GraphicsStructures/ParticleRandom.h"
 #include "GraphicsStructures/MeshParticle.h"
 #include "GraphicsStructures/EmitterParameters.h"
@@ -20,32 +21,12 @@ inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
     return a.y * b.y + a.x * b.x + a.z * b.z;
 }
 
-static inline __m128 AddVectors(const Math::Vector4f &a, const Math::Vector4f &b)
-{
-    const __m128 left = _mm_load_ps(&a.x);
-    return _mm_add_ps(left, b.v);
-}
-
-static inline void ScaleXYZInto(Math::Vector4f &out, const Math::Vector4f &v, float scale)
-{
-    out.x = v.x * scale;
-    out.y = v.y * scale;
-    out.z = v.z * scale;
-}
-
 static inline float VectorLength(const Math::Vector4f &v)
 {
     double y = v.y;
     double x = v.x;
     double z = v.z;
     return sqrtf(float(x * x + y * y + z * z));
-}
-
-static inline Math::Vector4f ScaleXYZVal(const Math::Vector4f &v, float scale)
-{
-    Math::Vector4f out;
-    ScaleXYZInto(out, v, scale);
-    return out;
 }
 
 static inline float SignedSpread(unsigned seed)
@@ -68,12 +49,12 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
                                               float dt)
 {
     Math::Vector4f offset;
-    Math::Vector4f midpoint;
+    Vector3f midpoint(Vector3f::Uninitialized);
 
     if (emitter->inheritsMotion && DAT_00AFDD34 < dt)
     {
-        offset.v = _mm_sub_ps(position.v, emitter->previousInheritPosition.v);
-        position.v = Quaternion::RotateVector(&midpoint, &emitter->previousInheritRotationConjugate, &offset)->v;
+        offset.v = (Vector3f(position.v) - Vector3f(emitter->previousInheritPosition.v)).simd;
+        position.v = Quaternion::RotateVector(&midpoint.xyzw, &emitter->previousInheritRotationConjugate, &offset)->v;
         position.v = _mm_add_ps(emitter->inheritPosition.v,
                                 Quaternion::RotateVector(&offset, &emitter->inheritRotation, &position)->v);
         velocity.v = Quaternion::RotateVector(&offset, &emitter->previousInheritRotationConjugate, &velocity)->v;
@@ -81,68 +62,56 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
     }
 
     {
-        Math::Vector4f forceStep;
-        Math::Vector4f oldVelocity(velocity.v);
-        float accelerationStep = properties->acceleration * dt;
-        float halfAccelerationStep = accelerationStep * 0.5;
-        forceStep.x = properties->worldAcceleration.x * dt;
-        forceStep.y = properties->worldAcceleration.y * dt;
-        forceStep.z = properties->worldAcceleration.z * dt;
-        midpoint.x = forceStep.x * 0.5;
-        midpoint.y = forceStep.y * 0.5;
-        midpoint.z = forceStep.z * 0.5;
-        offset.x = position.x;
-        offset.y = position.y;
-        offset.z = position.z;
-        velocity.v = _mm_add_ps(AddVectors(oldVelocity, ScaleXYZVal(oldVelocity, accelerationStep)), forceStep.v);
-        midpoint.v = _mm_add_ps(ScaleXYZVal(oldVelocity, halfAccelerationStep).v, midpoint.v);
-        midpoint.v = _mm_add_ps(velocity.v, ScaleXYZVal(midpoint, dt).v);
-        __m128 newPosition = AddVectors(offset, ScaleXYZVal(midpoint, dt));
-        float currentAge = age;
-        position.v = newPosition;
-        float previousAge = currentAge - dt;
+        Vector3f forceStep(Vector3f::Uninitialized);
+        const Vector3f oldVelocity(velocity.v);
+        const float accelerationStep = properties->acceleration * dt;
+        const float halfAccelerationStep = accelerationStep * 0.5f;
+        Vector3::Scale3(&forceStep.xyzw, &properties->worldAcceleration, dt);
+        Vector3::Scale3(&midpoint, &forceStep, 0.5f);
+        SetXYZ(offset, position.x, position.y, position.z);
+        velocity.v = (Vector3f(_mm_load_ps(&velocity.x)) + oldVelocity * accelerationStep + forceStep).simd;
+        midpoint = oldVelocity * halfAccelerationStep + midpoint;
+        midpoint = Vector3f(velocity.v) + midpoint * dt;
+        const Vector3f newPosition = _mm_add_ps(_mm_load_ps(&offset.x), (midpoint * dt).simd);
+        const float currentAge = age;
+        position.v = newPosition.simd;
+        const float previousAge = currentAge - dt;
         offset.x = 0.0f;
         offset.y = 0.0f;
-        offset.z = (currentAge * currentAge - previousAge * previousAge) * 0.5 * -9.8f * properties->gravityMultiplier;
-        position.v = _mm_add_ps(newPosition, offset.v);
+        offset.z = (currentAge * currentAge - previousAge * previousAge) * 0.5f * -9.8f * properties->gravityMultiplier;
+        position.v = _mm_add_ps(newPosition.simd, offset.v);
     }
 
     if (properties->options.hasTarget)
     {
-        Math::Vector4f forceStep;
-        forceStep.v = _mm_sub_ps(properties->targetPosition.v, position.v);
-        float distance = VectorLength(forceStep);
-        __m128 direction;
+        Math::Vector4f direction(_mm_sub_ps(properties->targetPosition.v, position.v));
+        float distance = VectorLength(direction);
         if (DAT_00AFDD34 > distance)
         {
-            direction = Vector3::Normalized(&offset, &velocity)->v;
+            direction.v = Vector3::Normalized(&offset, &velocity)->v;
         }
         else
         {
-            float inverseDistance = 1.0f / distance;
+            const float inverseDistance = 1.0f / distance;
             offset.x = inverseDistance;
             offset.y = inverseDistance;
             offset.z = inverseDistance;
-            direction = _mm_mul_ps(_mm_load_ps(&offset.x), forceStep.v);
+            direction.v = _mm_mul_ps(_mm_load_ps(&offset.x), direction.v);
         }
-        forceStep.v = direction;
         if (properties->targetRadius == -1.0f)
         {
-            __m128 start = position.v;
-            ScaleXYZInto(offset, forceStep, properties->targetAttraction * dt);
-            position.v = _mm_add_ps(start, offset.v);
+            Vector3::Scale3(&offset, &direction, properties->targetAttraction * dt);
+            position.v = _mm_add_ps(position.v, offset.v);
         }
         else if (properties->targetRadius > distance)
         {
-            __m128 start = position.v;
-            ScaleXYZInto(offset, forceStep,
-                         (1.0f - distance / properties->targetRadius) * properties->targetAttraction * dt);
-            position.v = _mm_add_ps(start, offset.v);
+            Vector3::Scale3(&offset, &direction,
+                            (1.0f - distance / properties->targetRadius) * properties->targetAttraction * dt);
+            position.v = _mm_add_ps(position.v, offset.v);
         }
         if (properties->options.killParticleWhenTargetHit)
         {
-            const Math::Vector4f &speed = velocity;
-            if (distance < sqrtf((speed.y * speed.y + speed.x * speed.x) + speed.z * speed.z) * dt)
+            if (distance < VectorLength(velocity) * dt)
             {
                 age = -1.0f;
             }
@@ -165,8 +134,7 @@ void GraphicsStructures::MeshParticle::InitRoll(const EmitterUpdateContext *, co
 // FUNCTION: 0x005ACA20
 void GraphicsStructures::MeshParticle::GetOrientation(Quaternion *outQuat, const Math::Vector4f *direction)
 {
-    float len2 = Dot(velocity, velocity);
-    if (len2 > 0.0f)
+    if (Dot(velocity, velocity) > 0.0f)
     {
         *outQuat = Quaternion::FromTo(&direction->x, &velocity.x);
     }
