@@ -2,7 +2,6 @@
 #include "Math/Vector4f.h"
 #include "Math/Vector3f.h"
 #include "Math/Matrix4x4f.h"
-#include <xmmintrin.h>
 #include "ECBase/ECString.h"
 #include <Renderer/SubmissionQueue.h>
 #include "Graphics/ICamera.h"
@@ -10,13 +9,6 @@ namespace Graphics
 {
 class IViewport;
 }
-namespace Math
-{
-struct __declspec(align(16)) Matrix4x4fBuf
-{
-    float v[16];
-};
-} // namespace Math
 namespace Renderer
 {
 class OrthogonalCamera;
