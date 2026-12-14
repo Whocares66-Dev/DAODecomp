@@ -11,6 +11,7 @@
 #include "Gff4/GenericRef.h"
 #include "Gff4/ListPtr.h"
 #include "Gff4/ReadList.h"
+#include "Gff4/ReadChild.h"
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
 #include "GraphicsStructures/PHYBuilder.h"
 #include "GraphicsStructures/PHYToXMLBuilder.h"
@@ -88,17 +89,6 @@ static inline void ReadPhyStruct(Gff4::StructReader *reader, unsigned id, Gff4::
     ref.typeIndex = value.typeIndex & 0xffff;
     ref.a = value.a;
     ref.GetStructReader(&out);
-}
-
-static inline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::ListPtr &list,
-                                    const Gff4::GenericListEntry &entry)
-{
-    unsigned offset;
-    memcpy(&offset, &entry.offset, sizeof(offset));
-    ref.image = list.image;
-    ref.imageSize = list.imageSize;
-    ref.a = offset;
-    ref.typeIndex = entry.type;
 }
 
 static inline float ReadPhyFloatField(Gff4::StructReader *reader, unsigned int id, float initial)
@@ -566,10 +556,8 @@ void GraphicsStructures::PHYLoader::ReadPHYCollisionObject(Gff4::StructReader *r
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = listRef.Entries()[i];
-        Gff4::GenericRef genericRef;
-        ReadPhyListEntry(genericRef, listRef, entry);
         Gff4::StructReader child;
-        genericRef.GetStructReader(&child);
+        ReadChild(listRef, entry, child);
         const int label = child.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -598,17 +586,6 @@ PHYLoader::~PHYLoader()
 
 } // namespace GraphicsStructures
 
-static inline void ReadPhyChildRef(Gff4::GenericRef &ref, const Gff4::ListPtr &list, unsigned index)
-{
-    const unsigned type = list.list[1 + 2 * index];
-    const unsigned offset = list.list[2 + 2 * index];
-    const unsigned typeIndex = type & 0xffff;
-    ref.image = list.image;
-    ref.imageSize = list.imageSize;
-    ref.a = offset;
-    ref.typeIndex = typeIndex;
-}
-
 // FUNCTION: 0x0058BA10
 void GraphicsStructures::PHYLoader::ReadPHYNode(Gff4::StructReader *reader)
 {
@@ -619,10 +596,8 @@ void GraphicsStructures::PHYLoader::ReadPHYNode(Gff4::StructReader *reader)
     const unsigned count = listRef.Count();
     for (unsigned i = 0; i < count; ++i)
     {
-        Gff4::GenericRef genericRef;
-        ReadPhyChildRef(genericRef, listRef, i);
         Gff4::StructReader child;
-        genericRef.GetStructReader(&child);
+        ReadChild(listRef, i, child);
         const int label = child.GetTemplateView().GetLabel();
         if (label == kNode || label == kMesh)
         {
@@ -658,10 +633,8 @@ bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
     const unsigned count = listRef.Count();
     for (unsigned i = 0; i < count; ++i)
     {
-        Gff4::GenericRef childRef;
-        ReadPhyChildRef(childRef, listRef, i);
         Gff4::StructReader child;
-        childRef.GetStructReader(&child);
+        ReadChild(listRef, i, child);
         const int label = child.GetTemplateView().GetLabel();
         if (label == kNode || label == kMesh)
         {

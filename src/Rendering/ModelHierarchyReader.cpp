@@ -13,6 +13,7 @@
 #include "Gff4/ListPtr.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/ReadList.h"
+#include "Gff4/ReadChild.h"
 #include "GraphicsStructures/AgeMapKey.h"
 #include "GraphicsStructures/ClothDescription.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
@@ -46,35 +47,6 @@
 #include "Physics/MemoryStream.h"
 #include "Quaternion.h"
 
-namespace GraphicsStructures
-{
-// The first word is the count. The following entries have one type word and one offset word.
-static inline void ReadChild(const Gff4::ListPtr &list, const Gff4::GenericListEntry &entry, Gff4::StructReader &reader)
-{
-    Gff4::GenericRef ref;
-    unsigned offset;
-    memcpy(&offset, &entry.offset, sizeof(offset));
-    ref.image = list.image;
-    ref.imageSize = list.imageSize;
-    ref.a = offset;
-    ref.typeIndex = entry.type;
-    ref.GetStructReader(&reader);
-}
-
-static inline void ReadChild(const Gff4::ListPtr &list, unsigned index, Gff4::StructReader &reader)
-{
-    const unsigned *offsetWord = list.list + 2 * (index + 1);
-    Gff4::GenericRef ref;
-    const unsigned typeAndFlags = offsetWord[-1];
-    const unsigned offset = *offsetWord;
-    ref.image = list.image;
-    ref.typeIndex = typeAndFlags & 0xffffu;
-    ref.imageSize = list.imageSize;
-    ref.a = offset;
-    ref.GetStructReader(&reader);
-}
-
-} // namespace GraphicsStructures
 using namespace GraphicsStructures;
 
 // The two-argument overloads are owned by AgeMapKey.cpp and ObjectBlueprint.cpp.
