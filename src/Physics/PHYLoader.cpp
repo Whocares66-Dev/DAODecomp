@@ -324,6 +324,8 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     // Calling through the exact member type keeps each vector result in its own slot.
     typedef Math::Vector4f *(Gff4::StructReader::*ReadVec3Fn)(Math::Vector4f *, int, const float *);
     const ReadVec3Fn readVec3 = &Gff4::StructReader::ReadFloatVector3ById;
+    Math::Vector4f distanceSpring, pulley1, pulley2, revoluteLimitLow, revoluteLimitHigh, revoluteSpring;
+    Math::Vector4f swingAxis, sphericalTwistLow, sphericalTwistHigh, sphericalSwingLimit, sphericalTwistSpring;
     switch (jointType)
     {
     case kD6Joint: {
@@ -402,13 +404,15 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         fltC = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofDriveSlerpDriveDamping, 0.0f);
         fltA = jointData.ReadFloatById(Gff4::FieldId::MMHJoint6dofDriveSlerpDriveForceLimit, &s_unlimited);
         part->SetD6Drive(5, driveType, fltB, fltC, fltA);
-
+        Math::Vector4f drivePosition;
         part->SetD6DrivePosition(
-            *(jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJoint6dofDrivePosition, &Vector3f::Zero().x));
+            *(jointData.*readVec3)(&drivePosition, Gff4::FieldId::MMHJoint6dofDrivePosition, &Vector3f::Zero().x));
+        Math::Vector4f linearVelocity;
         part->SetD6DriveLinearVelocity(*(jointData.*readVec3)(
-            &Math::Vector4f(), Gff4::FieldId::MMHJoint6dofDriveLinearVelocity, &Vector3f::Zero().x));
+            &linearVelocity, Gff4::FieldId::MMHJoint6dofDriveLinearVelocity, &Vector3f::Zero().x));
+        Math::Vector4f angularVelocity;
         part->SetD6DriveAngularVelocity(*(jointData.*readVec3)(
-            &Math::Vector4f(), Gff4::FieldId::MMHJoint6dofDriveAngularVelocity, &Vector3f::Zero().x));
+            &angularVelocity, Gff4::FieldId::MMHJoint6dofDriveAngularVelocity, &Vector3f::Zero().x));
 
         fltB = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofProjectionDistance, 0.1f);
         fltC = ReadFloatById(jointData, Gff4::FieldId::MMHJoint6dofProjectionAngle, 0.0872664f);
@@ -432,17 +436,15 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
             part->SetDistanceFlags(jointData.ReadDwordById(Gff4::FieldId::MMHJointDistanceDistanceFlags, &def));
         }
         part->SetDistanceSpring(
-            *(jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointDistanceSpring, &Vector3f::Zero().x));
+            *(jointData.*readVec3)(&distanceSpring, Gff4::FieldId::MMHJointDistanceSpring, &Vector3f::Zero().x));
         break;
     }
 
     case kPulleyJoint: {
         Vector3f p1;
         Vector3f p2;
-        p1.simd =
-            (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointPulleyPulley1, &Vector3f::Zero().x)->v;
-        p2.simd =
-            (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointPulleyPulley2, &Vector3f::Zero().x)->v;
+        p1.simd = (jointData.*readVec3)(&pulley1, Gff4::FieldId::MMHJointPulleyPulley1, &Vector3f::Zero().x)->v;
+        p2.simd = (jointData.*readVec3)(&pulley2, Gff4::FieldId::MMHJointPulleyPulley2, &Vector3f::Zero().x)->v;
         part->SetPulleyPoints(&p1, &p2);
         {
             float def = 0.0f;
@@ -472,9 +474,10 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         Vector3f lim1;
         Vector3f lim2;
         lim1.simd =
-            (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointRevoluteLimitLow, &Vector3f::UnitZ().x)->v;
+            (jointData.*readVec3)(&revoluteLimitLow, Gff4::FieldId::MMHJointRevoluteLimitLow, &Vector3f::UnitZ().x)->v;
         lim2.simd =
-            (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointRevoluteLimitHigh, &Vector3f::UnitZ().x)->v;
+            (jointData.*readVec3)(&revoluteLimitHigh, Gff4::FieldId::MMHJointRevoluteLimitHigh, &Vector3f::UnitZ().x)
+                ->v;
         part->SetRevoluteLimits(&lim1, &lim2);
         fltA = ReadFloatById(jointData, Gff4::FieldId::MMHJointRevoluteProjectionDistance, 1.0f);
         motorOrAngle = ReadFloatById(jointData, Gff4::FieldId::MMHJointRevoluteProjectionAngle, 0.0872664f);
@@ -485,7 +488,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
             part->SetRevoluteFlags(jointData.ReadDwordById(Gff4::FieldId::MMHJointRevoluteRevoluteFlags, &def));
         }
         part->SetRevoluteSpring(
-            *(jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointRevoluteSpring, &Vector3f::Zero().x));
+            *(jointData.*readVec3)(&revoluteSpring, Gff4::FieldId::MMHJointRevoluteSpring, &Vector3f::Zero().x));
         fltD = jointData.ReadFloatById(Gff4::FieldId::MMHJointRevoluteMotorVelTarget, &s_unlimited);
         motorOrAngle = ReadFloatById(jointData, Gff4::FieldId::MMHJointRevoluteMotorMaxForce, 0.0f);
         unsigned char spinDef = 0;
@@ -498,19 +501,19 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         Vector3f t1;
         Vector3f t2;
         part->SetSphericalSwingAxis(
-            *(jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointSphericalSwingAxis, &Vector3f::UnitZ().x));
+            *(jointData.*readVec3)(&swingAxis, Gff4::FieldId::MMHJointSphericalSwingAxis, &Vector3f::UnitZ().x));
         float projDist = ReadFloatById(jointData, Gff4::FieldId::MMHJointSphericalProjectionDistance, 1.0f);
-        t1.simd = (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointSphericalTwistLimitLow,
+        t1.simd = (jointData.*readVec3)(&sphericalTwistLow, Gff4::FieldId::MMHJointSphericalTwistLimitLow,
                                         &Vector3f::UnitZ().x)
                       ->v;
-        t2.simd = (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointSphericalTwistLimitHigh,
+        t2.simd = (jointData.*readVec3)(&sphericalTwistHigh, Gff4::FieldId::MMHJointSphericalTwistLimitHigh,
                                         &Vector3f::UnitZ().x)
                       ->v;
         part->SetSphericalTwistLimits(&t1, &t2);
         part->SetSphericalSwingLimit(*(jointData.*readVec3)(
-            &Math::Vector4f(), Gff4::FieldId::MMHJointSphericalSwingLimit, &Vector3f::UnitZ().x));
-        part->SetSphericalTwistSpring(
-            *(jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointSphericalTwistSwing, &Vector3f::Zero().x));
+            &sphericalSwingLimit, Gff4::FieldId::MMHJointSphericalSwingLimit, &Vector3f::UnitZ().x));
+        part->SetSphericalTwistSpring(*(jointData.*readVec3)(
+            &sphericalTwistSpring, Gff4::FieldId::MMHJointSphericalTwistSwing, &Vector3f::Zero().x));
         part->SetSphericalSwingSpring(*(jointData.*readVec3)(
             &Math::Vector4f(), Gff4::FieldId::MMHJointSphericalSwingSpring, &Vector3f::Zero().x));
         part->SetSphericalJointSpring(*(jointData.*readVec3)(
