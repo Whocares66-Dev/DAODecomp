@@ -25,6 +25,16 @@ struct BitmapVertex
     GColor color;
 };
 
+const int VertexBufferBytes = 768 * 1024;
+const int IndexBufferBytes = 192 * 1024;
+
+// GraphicsDriver flags, translated by D3DDriver::ToLockFlags.
+enum BufferLockMode
+{
+    LockDiscard = 1,
+    LockNoOverwrite = 0x10
+};
+
 enum DrawMode
 {
     NoDraw = 0,
@@ -120,36 +130,33 @@ void Renderer::GDynamicVertexStream::DrawLineStrip(int lineCount)
 // FUNCTION: 0x00A26670
 void *Renderer::GDynamicVertexStream::LockVertices(int count, int stride)
 {
-    unsigned limit = vertexBufferSize;
-    unsigned total = stride * count;
-    if (total > limit || vertexStream == 0)
-    {
+    const unsigned capacity = vertexBufferSize;
+    const unsigned bytes = stride * count;
+    if (bytes > capacity || vertexStream == 0)
         return 0;
-    }
-    vertexBytesUsed += total;
-    if (vertexBytesUsed >= 0xc0000)
-    {
+
+    vertexBytesUsed += bytes;
+    if (vertexBytesUsed >= VertexBufferBytes)
         return 0;
-    }
-    unsigned off = vertexWriteOffset;
+
+    unsigned offset = vertexWriteOffset;
     verticesUploaded = 0;
-    int flag;
-    if ((off + total + stride) < limit)
+    BufferLockMode mode;
+    if (offset + bytes + stride < capacity)
     {
-        vertexWriteOffset += total;
-        flag = 0x10;
+        vertexWriteOffset += bytes;
+        mode = LockNoOverwrite;
     }
     else
     {
-        off = 0;
-        vertexWriteOffset = total;
-        flag = 1;
+        offset = 0;
+        vertexWriteOffset = bytes;
+        mode = LockDiscard;
     }
-    Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
-    void *r = drv->LockBuffer(vertexStream, off, total, flag);
-    vertexLockOffset = off;
+    void *vertices = Graphics::GetCurrentDriver()->LockBuffer(vertexStream, offset, bytes, mode);
+    vertexLockOffset = offset;
     vertexLockStride = stride;
-    return r;
+    return vertices;
 }
 
 // FUNCTION: 0x00A26700
@@ -162,33 +169,33 @@ void Renderer::GDynamicVertexStream::UnlockVertices()
 // FUNCTION: 0x00A26720
 void *Renderer::GDynamicVertexStream::LockIndices(int count)
 {
-    unsigned n = count * sizeof(*sourceIndices);
-    if (n <= indexBufferSize && indexStream != 0)
+    const unsigned capacity = indexBufferSize;
+    const unsigned bytes = count * sizeof(*sourceIndices);
+    if (bytes > capacity || indexStream == 0)
+        return 0;
+
+    indexBytesUsed += bytes;
+    if (indexBytesUsed >= IndexBufferBytes)
+        return 0;
+
+    unsigned offset;
+    indicesUploaded = 0;
+    BufferLockMode mode;
+    if (capacity - indexWriteOffset > bytes)
     {
-        indexBytesUsed += n;
-        if (indexBytesUsed < 0x30000)
-        {
-            int off;
-            int flag;
-            indicesUploaded = 0;
-            if (indexBufferSize - indexWriteOffset > n)
-            {
-                off = indexWriteOffset;
-                indexWriteOffset = off + n;
-                flag = 0x10;
-            }
-            else
-            {
-                off = 0;
-                indexWriteOffset = n;
-                flag = 1;
-            }
-            void *r = Graphics::GetCurrentDriver()->LockBuffer(indexStream, off, n, flag);
-            indexLockOffset = off;
-            return r;
-        }
+        offset = indexWriteOffset;
+        indexWriteOffset = offset + bytes;
+        mode = LockNoOverwrite;
     }
-    return 0;
+    else
+    {
+        offset = 0;
+        indexWriteOffset = bytes;
+        mode = LockDiscard;
+    }
+    void *indices = Graphics::GetCurrentDriver()->LockBuffer(indexStream, offset, bytes, mode);
+    indexLockOffset = offset;
+    return indices;
 }
 
 // FUNCTION: 0x00A267A0
@@ -354,19 +361,19 @@ bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *params)
     }
     if (verticesUploaded == 0)
     {
-        int stride = vertexStride;
-        unsigned capacity = vertexBufferSize;
+        const int stride = vertexStride;
+        const unsigned capacity = vertexBufferSize;
         if ((stride * totalVertices) > capacity)
         {
             drawMode = ExpandIndices;
             trianglesPerBatch = capacity / (stride * 3);
             return true;
         }
-        void *p = LockVertices(vertexCount, stride);
-        if (p)
+        void *vertices = LockVertices(vertexCount, stride);
+        if (vertices)
         {
             const int *__restrict count = &vertexCount;
-            memcpy(p, sourceVertices, *count * vertexStride);
+            memcpy(vertices, sourceVertices, *count * vertexStride);
             UnlockVertices();
             verticesUploaded = 1;
         }
@@ -378,19 +385,20 @@ bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *params)
     }
     if (indicesUploaded == 0)
     {
-        if (indexCount * sizeof(*sourceIndices) > indexBufferSize)
+        const unsigned capacity = indexBufferSize;
+        if (indexCount * sizeof(*sourceIndices) > capacity)
         {
-            trianglesPerBatch = indexBufferSize / (3 * sizeof(*sourceIndices));
+            trianglesPerBatch = capacity / (3 * sizeof(*sourceIndices));
             drawMode = StreamIndices;
             return true;
         }
-        void *p = LockIndices(indexCount);
-        if (p == 0)
+        void *indices = LockIndices(indexCount);
+        if (indices == 0)
         {
             drawMode = NoDraw;
             return false;
         }
-        memcpy(p, sourceIndices, indexCount * sizeof(*sourceIndices));
+        memcpy(indices, sourceIndices, indexCount * sizeof(*sourceIndices));
         UnlockIndices();
         indicesUploaded = 1;
     }
@@ -608,8 +616,8 @@ void Renderer::GDynamicVertexStream::DrawBitmaps(const GRenderer::BitmapDesc *bi
 // FUNCTION: 0x00A270E0
 bool Renderer::GDynamicVertexStream::Initialize()
 {
-    vertexBufferSize = 0xc0000;
-    indexBufferSize = 0x30000;
+    vertexBufferSize = VertexBufferBytes;
+    indexBufferSize = IndexBufferBytes;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
 
     vertexStream = driver->CreateVertexStream(0, vertexBufferSize, 3, 1, 0, 0);
