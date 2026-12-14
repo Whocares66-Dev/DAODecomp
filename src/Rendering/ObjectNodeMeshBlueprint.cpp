@@ -462,7 +462,7 @@ static inline const unsigned char &DuplicateFlag(unsigned int index, const unsig
 }
 
 } // namespace GraphicsStructures
-// NONMATCHING: 65 bytes differ; range check, weight address registers and instruction order
+// NONMATCHING: 46 bytes differ; duplicate flag range check and instruction order
 // FUNCTION: 0x0057D940
 void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreading::SynchSafePointer<Morph> *morphHandle,
                                                              const ModelWeights *weights, char apply)
@@ -557,7 +557,8 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
             const unsigned char *last = &FixedArray<unsigned char>::s_default;
             if (static_cast<unsigned>(vertexIndex) < flagCount)
                 last = duplicates.Data() + vertexIndex;
-            if (*last)
+            const unsigned char duplicate = *last;
+            if (duplicate)
                 --uniqueCount;
             _ReadWriteBarrier();
         }
