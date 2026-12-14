@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/ResourcePool.h"
 #include "Renderer/GTextureD3D9Impl.h"
 #include "gfx/GRenderer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -155,17 +157,17 @@ bool Renderer::GTextureD3D9Impl::InitTexture(GImageBase *image, int targetWidth,
     if (image->Format == GImage::Image_ARGB_8888)
     {
         bytesPerPixel = 4;
-        textureFormat = 3;
+        textureFormat = Graphics::FormatA8R8G8B8;
     }
     else if (image->Format == GImage::Image_RGB_888)
     {
         bytesPerPixel = 3;
-        textureFormat = 3;
+        textureFormat = Graphics::FormatA8R8G8B8;
     }
     else if (image->Format == GImage::Image_A_8)
     {
         bytesPerPixel = 1;
-        textureFormat = 5;
+        textureFormat = Graphics::FormatA8;
     }
     else
     {
@@ -247,7 +249,8 @@ bool Renderer::GTextureD3D9Impl::InitTexture(GImageBase *image, int targetWidth,
         levelsNeeded = GTL::gmax(1u, levelsNeeded - 1);
 
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    d3dTexture = driver->CreateTexture2D(texWidth, texHeight, levelsNeeded, Graphics::UsageDynamic, textureFormat, 1);
+    d3dTexture = driver->CreateTexture2D(texWidth, texHeight, levelsNeeded, Graphics::UsageDynamic, textureFormat,
+                                         Graphics::PoolManaged);
 
     if ((bytesPerPixel == 1) && (levelsNeeded > 1) && !resampleImage)
     {
@@ -322,7 +325,7 @@ bool Renderer::GTextureD3D9Impl::InitTexture(int sourceWidth, int sourceHeight, 
     D3DDriver::D3DGraphicsDriverManager *manager = D3DDriver::D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *driver = manager->GetCurrentDriver();
     Graphics::Texture2D *texture =
-        driver->CreateTexture2D(width, height, mipmaps + 1, Graphics::UsageDynamic, formatIndex, 1);
+        driver->CreateTexture2D(width, height, mipmaps + 1, Graphics::UsageDynamic, formatIndex, Graphics::PoolManaged);
     d3dTexture = texture;
     if (texture == 0)
     {

@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
 #include <limits>
 #include "Renderer/ScaleformRenderer.h"
 #include "Renderer/GTextureD3D9Impl.h"
@@ -219,7 +220,7 @@ void Renderer::ScaleformRenderer::BeginSubmitMask(SubmitMaskMode mode)
             stencilRef = 1;
             maxStencilRef = 1;
             driver->SetClearStencil(0);
-            driver->Clear(4);
+            driver->Clear(D3DCLEAR_STENCIL);
         }
         driver->SetRenderState(Graphics::DS_STENCILREF, stencilRef);
         break;
@@ -638,7 +639,7 @@ void Renderer::ScaleformRenderer::SetIndexData(const void *indices, int count, I
             CachedData *cd = cache->CreateCachedData(Cached_Index, this);
             if (cd)
                 cd->SetRendererData(driver->CreateIndexStream(indices, count * sizeof(*stream.sourceIndices),
-                                                              Graphics::UsageWriteOnly, 0));
+                                                              Graphics::UsageWriteOnly, Graphics::IndexFormat16));
         }
         CachedData *q = cache->GetCachedData(this);
         if (q && q->GetRendererData())
@@ -661,7 +662,8 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
         driver->SetRenderState(Graphics::DS_ALPHABLENDENABLE, 1);
 
         const int format = tex->GetFormat();
-        const bool useTextShader = format == 5 || format == 14 || format == 37;
+        const bool useTextShader =
+            format == Graphics::FormatA8 || format == Graphics::FormatA8L8 || format == Graphics::FormatA4R4G4B4;
         if (useTextShader)
             SetPixelShader(4);
         else if (blendMode == Blend_Multiply || blendMode == Blend_Darken)

@@ -1,4 +1,6 @@
 #include "PCH/GUIPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/PrimitiveType.h"
 #include "GUI/GUIMap.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUISystem.h"
@@ -74,7 +76,7 @@ void GUI::GUIMap::BeginMaskRender(bool clear)
         if (clear)
         {
             driver->SetClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-            driver->Clear(1);
+            driver->Clear(D3DCLEAR_TARGET);
         }
         driver->ApplyViewport(maskViewport);
     }
@@ -201,16 +203,17 @@ void GUI::GUIMap::CreateMaskResources()
     maskViewport->Set(0, 0, 256, 256, 0.0f, 1.0f);
     visibilityBrushMaterial = Graphics::MaterialObjectManager::Get()->CreateInstance(L"mapvisbrush");
     fogBrushMaterial = Graphics::MaterialObjectManager::Get()->CreateInstance(L"mapfogbrush");
-    holder = TexManager::TextureManager::Get()->CreateRenderTarget(s_maskName, 256, 256, 1, 3, 1, 0, 0);
+    holder = TexManager::TextureManager::Get()->CreateRenderTarget(s_maskName, 256, 256, 1, Graphics::FormatA8R8G8B8, 1,
+                                                                   0, 0);
     brushRenderContext = new Renderer::RenderContext();
     GraphicsStructures::VertexElement elems[4];
     MaskVertex vertices[4];
     vertices[0].x = -0.5f;
     vertices[0].y = -0.5f;
     vertices[0].z = 0.0f;
-    elems[0].type = 2;
+    elems[0].type = D3DDECLTYPE_FLOAT3;
     vertices[0].u = 0.0f;
-    elems[0].usage = 0;
+    elems[0].usage = D3DDECLUSAGE_POSITION;
     vertices[0].v = 0.0f;
     elems[0].method = 0;
     vertices[1].x = 0.5f;
@@ -218,8 +221,8 @@ void GUI::GUIMap::CreateMaskResources()
     elems[0].stream = 0;
     elems[0].usageIndex = 0;
     vertices[1].y = -0.5f;
-    elems[1].type = 4;
-    elems[1].usage = 10;
+    elems[1].type = D3DDECLTYPE_D3DCOLOR;
+    elems[1].usage = D3DDECLUSAGE_COLOR;
     vertices[1].z = 0.0f;
     elems[1].offset = 12;
     elems[1].method = 0;
@@ -227,9 +230,9 @@ void GUI::GUIMap::CreateMaskResources()
     elems[1].stream = 0;
     vertices[1].v = 0.0f;
     elems[1].usageIndex = 0;
-    elems[2].type = 1;
+    elems[2].type = D3DDECLTYPE_FLOAT2;
     vertices[2].z = 0.0f;
-    elems[2].usage = 5;
+    elems[2].usage = D3DDECLUSAGE_TEXCOORD;
     elems[2].offset = 16;
     vertices[2].x = -0.5f;
     elems[2].method = 0;
@@ -257,7 +260,7 @@ void GUI::GUIMap::CreateMaskResources()
     binding.stride = sizeof(MaskVertex);
     binding.stream = brushVertexStream;
     streams.push_back(binding);
-    brushBatch = driver->CreateBatch(&streams, 4, 1, 0, elems, 0);
+    brushBatch = driver->CreateBatch(&streams, 4, Graphics::PrimitiveTriangleStrip, 0, elems, 0);
 }
 
 // FUNCTION: 0x0072F9A0
