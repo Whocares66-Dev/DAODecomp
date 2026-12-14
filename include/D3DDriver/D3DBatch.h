@@ -72,9 +72,9 @@ class D3DBatch : public Graphics::Batch
     ECBase::ECDynArray<int> streamNumbers;                     // +0x30
     ECBase::ECDynArray<int> streamOffsets;                     // +0x40
     ECBase::ECDynArray<int> streamStrides;                     // +0x50
-    unsigned firstVertex;           // +0x60 (structs.csv: DrawPrimitive StartVertex 0x00870D72)
-    unsigned primitiveCount;        // +0x64 (structs.csv: DrawPrimitive PrimitiveCount
+    unsigned firstVertex;           // +0x60 (DrawPrimitive StartVertex 0x00870D72)
+    unsigned primitiveCount;        // +0x64 (DrawPrimitive PrimitiveCount
                                     // 0x00870D6F)
-    D3DPRIMITIVETYPE primitiveType; // +0x68 (structs.csv: constructor 0x008710E8)
+    D3DPRIMITIVETYPE primitiveType; // +0x68 (constructor 0x008710E8)
 };
 } // namespace D3DDriver

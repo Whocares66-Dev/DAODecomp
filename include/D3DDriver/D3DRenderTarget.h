@@ -1,7 +1,7 @@
 #pragma once
 // D3DDriver::D3DRenderTarget: a Direct3D 9 render target (a back buffer, or a
 // surface of a texture / cube face) with its depth surface. Size 0x58
-// (structs.csv, `push 0x58` at 0x00869678). Bases: Graphics::RenderTarget at +0
+// (`push 0x58` at 0x00869678). Bases: Graphics::RenderTarget at +0
 // (Token vptr +0, IMemoryFootprint vptr +4, 0x20 bytes) and D3DResetable at
 // +0x20 (0xC bytes). Constructors 0x008766C0 (a back buffer: the driver's
 // viewport is created and sized) and 0x00876880 (a 2-D texture

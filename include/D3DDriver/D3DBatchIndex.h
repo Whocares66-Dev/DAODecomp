@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for D3DDriver::D3DBatchIndex: verify and fix;
-// every line is from what matched files prove. sizeof 0x7C (structs.csv /
-// matched files), 0 virtual slots own, 10 overrides.
+// sizeof 0x7C; 0 virtual slots of its own, 10 overrides.
 #include "D3DDriver/D3DBatch.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include <stddef.h>
@@ -51,10 +49,10 @@ class D3DBatchIndex : public D3DDriver::D3DBatch
     void UnbindStreams(D3DStateCache *cache, const VertexStreamBinding *binding,
                        Graphics::IndexRenderStream *unused); // 0x00870C90
 
-    Graphics::IndexRenderStream *indexStream; // +0x6C structs.csv (its slot 5 CollectResourceFootprint,
+    Graphics::IndexRenderStream *indexStream; // +0x6C (its slot 5 CollectResourceFootprint,
                                               // slot 8 the index buffer)
-    unsigned int minVertexIndex;              // +0x70 structs.csv
-    unsigned int startIndex;                  // +0x74 structs.csv
-    unsigned int vertexCount;                 // +0x78 structs.csv
+    unsigned int minVertexIndex;              // +0x70
+    unsigned int startIndex;                  // +0x74
+    unsigned int vertexCount;                 // +0x78
 };
 } // namespace D3DDriver

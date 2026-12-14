@@ -1,6 +1,6 @@
 #pragma once
-// D3DDriver::D3DGraphicsCapabilitiesDriverManager: sizeof 0x8 (structs.csv);
-// RTTI: this class, then Graphics::GraphicsCapabilitiesDriverManager.
+// D3DDriver::D3DGraphicsCapabilitiesDriverManager: sizeof 0x8; RTTI: this class, then
+// Graphics::GraphicsCapabilitiesDriverManager.
 #include "Graphics/GraphicsCapabilitiesDriverManager.h"
 
 struct IDirect3D9;
