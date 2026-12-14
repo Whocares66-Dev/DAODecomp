@@ -101,13 +101,6 @@ static inline void ReadExifAspect(GUI::GUIScreenshotInfo *info, ECFileAccess::Im
     info->aspect.Set(value.WideToFloat());
 }
 
-static __forceinline void AssignExif(ECFileAccess::ImageTextInfo &imageText, const ECBase::ECString &key,
-                                     SmartData::Attribute<ECBase::ECString> &source)
-{
-    ECBase::ECString &dst = imageText.map[key];
-    dst = *source.GetValueAddress();
-}
-
 static inline void AssignLocalizedExif(std::map<ECBase::ECString, ECBase::ECString> &exif, LocString &loc,
                                        const ECBase::ECString &key)
 {
@@ -1311,13 +1304,13 @@ void GUI::GUICommunityFeatures::ReadScreenshotInfoAt(int index)
     if (jpg.handle != INVALID_HANDLE_VALUE && jpg.isDragonAgeImage == 1)
     {
         ECFileAccess::ImageTextInfo imageText((ECBase::ECString()));
-        AssignExif(imageText, L"Hero", info->hero);
-        AssignExif(imageText, L"HeroClassID", info->heroClassID);
-        AssignExif(imageText, L"Date", info->date);
-        AssignExif(imageText, L"Description", info->description);
-        AssignExif(imageText, L"Title", info->title);
-        AssignExif(imageText, L"Type", info->type);
-        AssignExif(imageText, L"Status", info->status);
+        ExifValue(imageText.map, L"Hero") = *info->hero.GetValueAddress();
+        ExifValue(imageText.map, L"HeroClassID") = *info->heroClassID.GetValueAddress();
+        ExifValue(imageText.map, L"Date") = *info->date.GetValueAddress();
+        ExifValue(imageText.map, L"Description") = *info->description.GetValueAddress();
+        ExifValue(imageText.map, L"Title") = *info->title.GetValueAddress();
+        ExifValue(imageText.map, L"Type") = *info->type.GetValueAddress();
+        ExifValue(imageText.map, L"Status") = *info->status.GetValueAddress();
         jpg.WriteExifIfAny(&imageText);
         info->infoChanged.Set(false);
     }
