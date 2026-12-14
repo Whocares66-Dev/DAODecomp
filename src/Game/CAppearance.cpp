@@ -590,9 +590,9 @@ ECBase::ECString CAppearance::GetTattooMaskFile()
         C2DASource *table = store->FindTable(0x51);
         if (table)
         {
-            ECBase::ECString s;
-            table->GetStringByRowId(tattoo, 0xe7b466a0, &s);
-            return s;
+            ECBase::ECString file;
+            table->GetStringByRowId(tattoo, 0xe7b466a0, &file);
+            return file;
         }
     }
     return ECBase::ECString(L"");
@@ -606,12 +606,12 @@ ECBase::ECString CAppearance::GetBodyTintMaskFile()
     {
         CRules *rules = g_rules;
         GdaStore *store = rules->gdaStore;
-        C2DASource *t = store->FindTable(0x52);
-        if (t)
+        C2DASource *table = store->FindTable(0x52);
+        if (table)
         {
-            ECBase::ECString s;
-            t->GetStringByRowId(bodyTintMask, 0xe7b466a0, &s);
-            return s;
+            ECBase::ECString file;
+            table->GetStringByRowId(bodyTintMask, 0xe7b466a0, &file);
+            return file;
         }
     }
     return ECBase::ECString(L"");
@@ -920,19 +920,19 @@ ECBase::ECString CAppearance::VariationModelName(C2DASource *table, unsigned cha
     }
     if (result.length() != 0)
     {
-        ECBase::ECString x;
-        ECBase::ECString y;
-        if (g_rules->GetString(2, GetAppearanceType(), 0x364f5082, &x) == 1)
+        ECBase::ECString race;
+        ECBase::ECString sex;
+        if (g_rules->GetString(2, GetAppearanceType(), 0x364f5082, &race) == 1)
         {
-            if (g_rules->GetString(2, GetAppearanceType(), 0x7b02eb1a, &y) == 1 && y.length() != 0)
+            if (g_rules->GetString(2, GetAppearanceType(), 0x7b02eb1a, &sex) == 1 && sex.length() != 0)
             {
-                ECBase::ECString::Format(&tmp, L"%hc%hc_", x._Ptr_at_clamped(0), y._Ptr_at_clamped(0));
+                ECBase::ECString::Format(&tmp, L"%hc%hc_", race._Ptr_at_clamped(0), sex._Ptr_at_clamped(0));
             }
             else
             {
                 unsigned char genderIndex = gender;
-                const wchar_t *xs = x.c_str();
-                ECBase::ECString::Format(&tmp, L"%hc%hc_", (unsigned int)xs[0],
+                const wchar_t *raceText = race.c_str();
+                ECBase::ECString::Format(&tmp, L"%hc%hc_", (unsigned int)raceText[0],
                                          (unsigned int)GenderLetter(genderIndex));
             }
             result = tmp + result;
