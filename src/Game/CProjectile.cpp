@@ -30,20 +30,6 @@ extern const unsigned int kProjectileDynamicMask = 0x20002; // 0x00B23A60
 
 template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::resize(size_type newSize);
 
-struct ScatterMissScratch
-{
-    Math::Vector4f value;
-    Math::Vector4f scatter;
-};
-
-struct ScatterMissVectors
-{
-    Math::Vector4f backward;
-    Math::Vector4f missDirection;
-    Math::Vector4f delta;
-    Math::Vector4f radialDirection;
-};
-
 struct StickAttachment
 {
     Quaternion rotation;
@@ -71,10 +57,10 @@ static inline GraphicsStructures::ObjectNode *FindModelNodeByName(Graphics::IBas
 
 using Math::Vector4f;
 
-static inline float Length(const Vector4f &vector, Vector4f &components)
+static inline float Length(__m128 value)
 {
-    components.v = vector.v;
-    return sqrt(components.x * components.x + components.y * components.y + components.z * components.z);
+    const Vector3f v(value);
+    return sqrt(v.Dot(v));
 }
 
 extern const double DAT_00AE7118;
@@ -548,56 +534,47 @@ void CProjectile::ReleaseModelAndEffects()
 // FUNCTION: 0x007E76D0
 void CProjectile::ScatterMissAim()
 {
-    ScatterMissScratch scratch;
-    ScatterMissVectors vectors;
-    Vector4f targetPosition;
-    Quaternion axisRotation;
-    Vector4f perpendicular;
-
+    Vector3f targetPosition(Vector3f::Uninitialized);
     {
         Vector4f result;
         GetDestination(&result);
-        targetPosition.v = result.v;
+        targetPosition = Vector3f(result.v);
     }
 
-    Vector4f &backward = vectors.backward;
-    vectors.delta.v = _mm_sub_ps(targetPosition.v, position.v);
+    Vector3f delta = targetPosition - Vector3f(position.v);
+    Vector3f backward(Vector3f::Uninitialized);
     {
-        Vector4f &normal = scratch.value;
-        Vector3::Normalized(&normal, &vectors.delta);
-        SetXYZ(backward, -normal.x, -normal.y, -normal.z);
-        const Vector3f &up = Vector3f::UnitZ();
-        normal.x = up.z * backward.y - up.y * backward.z;
-        normal.y = up.x * backward.z - up.z * backward.x;
-        normal.z = up.y * backward.x - up.x * backward.y;
-        Vector3::Normalized(&perpendicular, &normal);
+        Vector4f normal;
+        Vector3::Normalized(&normal, &delta.xyzw);
+        SetXYZ(backward.xyzw, -normal.x, -normal.y, -normal.z);
     }
 
+    Vector4f perpendicular;
+    {
+        const Vector3f cross = backward.Cross(Vector3f::UnitZ());
+        Vector3::Normalized(&perpendicular, &cross.xyzw);
+    }
+
+    Quaternion axisRotation;
     axisRotation.FromAxisAngle(&backward.x, -(rand() % 180) * 0.017453279346227646f);
-    Vector4f &radialDirection = vectors.radialDirection;
-    Quaternion::RotateVector(&radialDirection, &axisRotation, &perpendicular);
+    Vector3f radialDirection(Vector3f::Uninitialized);
+    Quaternion::RotateVector(&radialDirection.xyzw, &axisRotation, &perpendicular);
 
-    vectors.delta.v = _mm_sub_ps(targetPosition.v, position.v);
-    float &scale = scratch.scatter.w;
-    scale = 1.0f < Length(vectors.delta, scratch.value) / kProjectileScatterDistance
-                ? 1.0f
-                : Length(vectors.delta, scratch.value) / kProjectileScatterDistance;
+    delta = targetPosition - Vector3f(position.v);
+    const float &limit = min(1.0f, Length(delta.simd) / kProjectileScatterDistance);
     const double sample = rand();
-    scale *= static_cast<float>(sample / RAND_MAX);
-    const float scatterScale = scale < DAT_00B23A44 ? DAT_00B23A44 : scale;
+    const float scale = static_cast<float>(sample / RAND_MAX) * limit;
+    const float scatterScale = max(DAT_00B23A44, scale);
 
-    const __m128 origin = position.v;
-    SetXYZ(scratch.value, scatterScale * radialDirection.x, scatterScale * radialDirection.y,
-           scatterScale * radialDirection.z);
-    vectors.delta.v = _mm_sub_ps(_mm_add_ps(scratch.value.v, targetPosition.v), origin);
-    Vector4f &missDirection = vectors.missDirection;
-    Vector3::Normalized(&missDirection, &vectors.delta);
+    delta = scatterScale * radialDirection + targetPosition - Vector3f(position.v);
+    Vector3f missDirection(Vector3f::Uninitialized);
+    Vector3::Normalized(&missDirection.xyzw, &delta.xyzw);
 
-    Vector4f reach(missDirection.x * 1000.0f, missDirection.y * 1000.0f, missDirection.z * 1000.0f);
-    destination.v = _mm_add_ps(reach.v, position.v);
+    const Vector3f reach = 1000.0f * missDirection;
+    destination.v = (reach + Vector3f(position.v)).simd;
 
-    Quaternion modelRotation =
-        Quaternion::FromYawPitchRoll(Vector3::ToAngle(missDirection), Vector3::Elevation(&missDirection), 0.0f);
+    Quaternion modelRotation = Quaternion::FromYawPitchRoll(Vector3::ToAngle(missDirection.xyzw),
+                                                            Vector3::Elevation(&missDirection.xyzw), 0.0f);
     SetModelRotation(&modelRotation);
     targetId = 0xffffffff;
 }
