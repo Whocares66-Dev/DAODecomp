@@ -1280,7 +1280,7 @@ CCModule::CCModule(ECBase::ECString n)
     arrival.facing = Pathfinding::Vector4f(0.0f, 0.0f, 0.0f);
     arrival.position = Pathfinding::Vector4f(0.0f, 0.0f, 0.0f);
     name = n;
-    flag194 = 1;
+    allowScriptDebugger = 1;
     unk170 = 1;
     unk195 = 2;
     xpScale = 10;

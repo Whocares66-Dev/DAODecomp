@@ -4067,7 +4067,7 @@ int CVirtualMachineCommands::GETGRAPHICSDETAILLEVEL(int, int)
 int CVirtualMachineCommands::DEBUGSPAWNDEBUGGER(int, int)
 {
     CCModule *m = g_clientExoApp->GetModule();
-    if (m != 0 && m->flag194 != 0)
+    if (m != 0 && m->allowScriptDebugger != 0)
         g_pVirtualMachine->RequestDebuggerBreak(1);
     return 0;
 }

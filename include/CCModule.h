@@ -123,7 +123,7 @@ class CCModule : public CGameObject, public CResIFO
     unsigned char unk175[0x3];
     std::set<int> disabledEvents;                       // +0x178
     ECBase::ECDynArray<EventListener *> eventListeners; // +0x184
-    unsigned char flag194;                              // +0x194
+    unsigned char allowScriptDebugger;                  // +0x194
     unsigned char unk195;                               // +0x195
     unsigned char xpScale;                              // +0x196
     unsigned char pad197;
