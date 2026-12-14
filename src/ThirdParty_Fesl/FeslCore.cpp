@@ -3192,62 +3192,66 @@ static inline char Base64Fourth(char a)
 
 // Appends the base64 encoding of the input to the output string.
 // FUNCTION: 0x00420510
-void FUN_00420510(int count, const char *input, char *output)
+static void FUN_00420510(int count, const char *input, char *output)
 {
-    // HACK(0x00420510): read the input pointer once through a lvalue so it is loaded into ebx at entry
-    // (the exe keeps it live across the Base64Decode call; a plain parameter is loaded only after the call).
+    // HACK(0x00420510): A volatile read of the input pointer preserves VC8's register allocation
+    // and shift order in the base64 loop.
     const char *volatile *ps = &input;
-    // HACK(0x00420510): phantom identical-arm test on `output` puts the output home load before the
-    // access (output home dead there, so temp/i get the exe's slots); tail merging removes the branch.
-    input = output ? *ps : *ps;
+    input = *ps;
     int len = strlen(output);
     char temp[2] = {0, 0};
     int i = 0;
     if (Fesl::Base64Decode(len, output, temp))
     {
-        char *block = output + len - 4;
         if (!temp[1])
         {
-            block[0] = Base64First(temp[0]);
-            block[1] = Base64Second(temp[0], input[i]);
-            block[2] = Base64Third(input[i], input[i + 1]);
-            block[3] = Base64Fourth(input[i + 1]);
+            output[len - 4] = Base64First(temp[0]);
+            output[len - 3] = Base64Second(temp[0], input[i]);
+            output[len - 2] = Base64Third(input[i], input[i + 1]);
+            output[len - 1] = Base64Fourth(input[i + 1]);
             i = 2;
-            count -= i;
+            count -= 2;
         }
         else
         {
-            block[0] = Base64First(temp[0]);
-            block[1] = Base64Second(temp[0], temp[1]);
-            block[2] = Base64Third(temp[1], input[i]);
-            block[3] = Base64Fourth(input[i]);
+            output[len - 4] = Base64First(temp[0]);
+            output[len - 3] = Base64Second(temp[0], temp[1]);
+            output[len - 2] = Base64Third(temp[1], input[i]);
+            output[len - 1] = Base64Fourth(input[i]);
             i = 1;
-            count -= i;
+            count -= 1;
         }
     }
-    for (; count >= 3; len += 4, i += 3, count -= 3)
+    while (count >= 3)
     {
         output[len] = Base64First(input[i]);
         output[len + 1] = Base64Second(input[i], input[i + 1]);
         output[len + 2] = Base64Third(input[i + 1], input[i + 2]);
         output[len + 3] = Base64Fourth(input[i + 2]);
+        len += 4;
+        i += 3;
+        count -= 3;
     }
     switch (count)
     {
-    case 1:
-        output[len] = Base64First(input[i]);
-        output[len + 1] = Base64Second(input[i], 0);
+    case 2: {
+        const char *tail = &input[i];
+        output[len] = Base64First(tail[0]);
+        output[len + 1] = Base64Second(tail[0], tail[1]);
+        output[len + 2] = Base64Third(tail[1], 0);
+        output[len + 3] = '=';
+        len += 4;
+        break;
+    }
+    case 1: {
+        const char *tail = &input[i];
+        output[len] = Base64First(tail[0]);
+        output[len + 1] = Base64Second(tail[0], 0);
         output[len + 2] = '=';
         output[len + 3] = '=';
         len += 4;
         break;
-    case 2:
-        output[len] = Base64First(input[i]);
-        output[len + 1] = Base64Second(input[i], input[i + 1]);
-        output[len + 2] = Base64Third(input[i + 1], 0);
-        output[len + 3] = '=';
-        len += 4;
-        break;
+    }
     }
     output[len] = 0;
 }
