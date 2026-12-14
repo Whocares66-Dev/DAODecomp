@@ -208,19 +208,6 @@ static inline int MaxInt(int a, int b)
     return a > b ? a : b;
 }
 
-struct InteractionFlag
-{
-    bool value;
-    char pad[3];
-    inline InteractionFlag(bool v) : value(v)
-    {
-    }
-    inline operator bool() const
-    {
-        return value;
-    }
-};
-
 struct DragPoint : Input::AxisPoint
 {
     DragPoint(int a, int b)
@@ -1597,12 +1584,12 @@ void GameModeExplore::UpdateInteractionMarkers()
         CCArea *area = creature->Area();
         if (area != 0)
         {
-            ECBase::ECDynArray<unsigned int> *ids = &area->objectIds;
+            const ECBase::ECDynArray<unsigned int> &ids = area->objectIds;
             bool force = IsActionHeld(0x2d);
-            InteractionFlag highlightHeld = IsActionHeld(0x2d);
-            for (unsigned int i = 0; i < ids->size(); ++i)
+            bool highlightHeld = IsActionHeld(0x2d);
+            for (unsigned int i = 0; i < ids.size(); ++i)
             {
-                CCObject *o = g_clientExoApp->GetObjectById((*ids)[i]);
+                CCObject *o = g_clientExoApp->GetObjectById(area->objectIds[i]);
                 if (o != 0)
                     o->UpdateInteractionMarker(force, highlightHeld);
             }
