@@ -202,7 +202,7 @@ ECBase::ECString Gff4::StructReader::ReadWString(Field *field, const ECBase::ECS
 }
 
 // FUNCTION: 0x004EBF70
-float Gff4::StructReader::ReadFloat(Field *field, float *defaultValue)
+float Gff4::StructReader::ReadFloat(Field *field, float *defaultValue) const
 {
     if (field)
     {

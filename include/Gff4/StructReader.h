@@ -108,7 +108,7 @@ class StructReader
     }
     __declspec(noalias) unsigned int ReadDwordById(unsigned int fieldId, unsigned int *value);
     ECBase::ECString ReadWString(Field *field, const ECBase::ECString &defaultText);
-    float ReadFloat(Field *field, float *defaultValue);
+    float ReadFloat(Field *field, float *defaultValue) const;
     unsigned char ReadByte(Field *field, unsigned char *defaultValue) const;
     ECBase::ECString ReadWStringById(unsigned int fieldId, const ECBase::ECString &fallback); // 0x004EC010
     __declspec(noalias) float ReadFloatById(unsigned int fieldId, float *defaultValue);

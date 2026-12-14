@@ -200,7 +200,7 @@ static inline void Sample(Math::Vector4f &delta, float *const &yaw, float *const
 namespace Gff4
 {
 
-static inline float FloatById(StructReader &reader, unsigned id, float value)
+static inline float FloatById(const StructReader &reader, unsigned id, float value)
 {
     return reader.ReadFloat(FindField(reader, id), &value);
 }
