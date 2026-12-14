@@ -10,6 +10,7 @@
 #include "Gff4/FieldIds.h"
 #include "CClientExoApp.h"
 #include "Gff4/RootedFile.h"
+#include "Gff4/FieldTypeCode.h"
 #include "CCModule.h"
 
 extern const unsigned char DAT_00B59404;
@@ -437,26 +438,26 @@ unsigned int CCSoundObject::SaveTemplate(Gff4::RootedFile *schema)
 {
     Gff4::Template local(0x31444e53); // SND1
     CCObject::SaveSchema_IdTagPosition(&local, schema);
-    AddField(local, Gff4::FieldId::SavegameSoundTag, 0xe);
-    AddField(local, Gff4::FieldId::SavegameSoundActive, 5);
-    AddField(local, Gff4::FieldId::SavegameSoundName, 0xe);
-    AddField(local, Gff4::FieldId::SavegameSoundXPosition, 8);
-    AddField(local, Gff4::FieldId::SavegameSoundYPosition, 8);
-    AddField(local, Gff4::FieldId::SavegameSoundZPosition, 8);
-    AddField(local, Gff4::FieldId::SavegameSoundXOrientation, 8);
-    AddField(local, Gff4::FieldId::SavegameSoundYOrientation, 8);
-    AddField(local, Gff4::FieldId::SavegameSoundZOrientation, 8);
-    AddField(local, Gff4::FieldId::SavegameSoundWOrientation, 8);
-    AddField(local, Gff4::FieldId::SavegameSoundVolume, 8);
-    AddField(local, Gff4::FieldId::SavegameSoundPitch, 8);
-    AddField(local, Gff4::FieldId::SavegameSoundFadeIn, 5);
-    AddField(local, Gff4::FieldId::SavegameSoundFadeOut, 5);
-    AddField(local, Gff4::FieldId::SavegameSoundMaxDistanceMult, 8);
-    AddField(local, Gff4::FieldId::SavegameSoundConeInside, 8);
-    AddField(local, Gff4::FieldId::SavegameSoundConeOutside, 8);
-    AddField(local, Gff4::FieldId::SavegameSoundConeVolume, 8);
-    AddField(local, Gff4::FieldId::SavegameSoundPriority, 5);
-    AddField(local, Gff4::FieldId::SavegameSoundOccludable, 5);
+    AddField(local, Gff4::FieldId::SavegameSoundTag, Gff4::kFieldTypeString);
+    AddField(local, Gff4::FieldId::SavegameSoundActive, Gff4::kFieldTypeSint32);
+    AddField(local, Gff4::FieldId::SavegameSoundName, Gff4::kFieldTypeString);
+    AddField(local, Gff4::FieldId::SavegameSoundXPosition, Gff4::kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameSoundYPosition, Gff4::kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameSoundZPosition, Gff4::kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameSoundXOrientation, Gff4::kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameSoundYOrientation, Gff4::kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameSoundZOrientation, Gff4::kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameSoundWOrientation, Gff4::kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameSoundVolume, Gff4::kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameSoundPitch, Gff4::kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameSoundFadeIn, Gff4::kFieldTypeSint32);
+    AddField(local, Gff4::FieldId::SavegameSoundFadeOut, Gff4::kFieldTypeSint32);
+    AddField(local, Gff4::FieldId::SavegameSoundMaxDistanceMult, Gff4::kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameSoundConeInside, Gff4::kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameSoundConeOutside, Gff4::kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameSoundConeVolume, Gff4::kFieldTypeFloat32);
+    AddField(local, Gff4::FieldId::SavegameSoundPriority, Gff4::kFieldTypeSint32);
+    AddField(local, Gff4::FieldId::SavegameSoundOccludable, Gff4::kFieldTypeSint32);
     return schema->AddTemplate(&local);
 }
 
