@@ -324,14 +324,16 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
 
     usingStream = false;
     stream = 0;
+    bool decoded = true;
     if ((header->messageFlags & 1) == 0)
     {
         result = uncompress(out, &decodedLength, bytes + DAT_00B58E10 + 4, length - DAT_00B58E10 - 4);
     }
+    else if (sender == -2)
+        decoded = false;
     else
     {
-        if (sender == -2)
-            goto deliver;
+        decoded = false;
         unsigned int i = 0;
         unsigned int limit = highestWindowIndex;
         do
@@ -349,14 +351,13 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
                 stream->total_out = 0;
                 result = inflate(stream, Z_SYNC_FLUSH);
                 size -= stream->avail_out;
-                goto decoded;
+                decoded = true;
+                break;
             }
             ++i;
         } while (i <= limit);
-        goto deliver;
     }
-decoded:
-    if (result != 0)
+    if (decoded && result != 0)
     {
         if (size >= sizeof(bufferB))
             delete[] out;
@@ -366,31 +367,30 @@ decoded:
             out = new unsigned char[size];
         else
             out = bufferB;
-        if (out != 0)
+        if (out == 0)
+            return 0;
+        if (!usingStream)
         {
-            if (!usingStream)
-            {
-                result = uncompress(out, &decodedLength, bytes + DAT_00B58E10 + 4, length - DAT_00B58E10 - 4);
-            }
-            else
-            {
-                stream->next_in = bytes + DAT_00B58E10 + 4;
-                stream->avail_in = length - DAT_00B58E10 - 4;
-                stream->total_in = 0;
-                stream->next_out = out;
-                stream->avail_out = size;
-                stream->total_out = 0;
-                result = inflate(stream, Z_SYNC_FLUSH);
-                size -= stream->avail_out;
-            }
-            if (result == 0)
-                goto deliver;
+            result = uncompress(out, &decodedLength, bytes + DAT_00B58E10 + 4, length - DAT_00B58E10 - 4);
+        }
+        else
+        {
+            stream->next_in = bytes + DAT_00B58E10 + 4;
+            stream->avail_in = length - DAT_00B58E10 - 4;
+            stream->total_in = 0;
+            stream->next_out = out;
+            stream->avail_out = size;
+            stream->total_out = 0;
+            result = inflate(stream, Z_SYNC_FLUSH);
+            size -= stream->avail_out;
+        }
+        if (result != 0)
+        {
             if (size >= sizeof(bufferB))
                 delete[] out;
+            return 0;
         }
-        return 0;
     }
-deliver:
     result = owner->DeliverFrame(sender, out, decodedLength, 0);
     if (size >= sizeof(bufferB))
         delete[] out;

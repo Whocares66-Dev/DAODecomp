@@ -1369,6 +1369,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
     }
     case SetTransition: {
         double weight;
+        bool nextClip = true;
         const wchar_t *eventName = event->name;
         const MovementAnimId id = static_cast<MovementAnimId>(GdaTables::GetAnimId(eventName));
         if (s_runAnimIds.VectorContains(id))
@@ -1377,9 +1378,8 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
                 break;
             weight = data.animBase->GetWeight(&s_paramRun, 0);
             const double walkWeight = data.animBase->GetWeight(&s_paramWalk, 0);
-            if (!(weight < walkWeight))
-                goto nextClip;
-            break;
+            if (weight < walkWeight)
+                nextClip = false;
         }
         else if (s_walkAnimIds.VectorContains(id))
         {
@@ -1389,9 +1389,8 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
             if (weight < data.animBase->GetWeight(&s_paramRun, 0))
                 break;
             weight = data.animBase->GetWeight(&s_paramWalkForward, 0);
-            if (!(weight < data.animBase->GetWeight(&s_paramWalkBackward, 0)))
-                goto nextClip;
-            break;
+            if (weight < data.animBase->GetWeight(&s_paramWalkBackward, 0))
+                nextClip = false;
         }
         // The original tests WalkBackward separately even though it is also in the walk list.
         else if (id == WalkBackward)
@@ -1405,10 +1404,12 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
             if (weight < data.animBase->GetWeight(&s_paramWalkForward, 0))
                 break;
         }
-    nextClip:
-        const wchar_t *nextClipName = event->value;
-        ECBase::ECString nextName(nextClipName);
-        data.nextStopClip = GdaTables::GetAnimId(nextName);
+        if (nextClip)
+        {
+            const wchar_t *nextClipName = event->value;
+            ECBase::ECString nextName(nextClipName);
+            data.nextStopClip = GdaTables::GetAnimId(nextName);
+        }
         break;
     }
     case SetOffset: {
