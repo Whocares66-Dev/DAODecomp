@@ -81,6 +81,7 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListPtr.h"
 #include "Gff4/ReadChild.h"
+#include "Gff4/ReadFields.h"
 #include "VC8StringOperations.h"
 #include "ConversationFile.h"
 #include "AIMaster.h"
@@ -508,26 +509,20 @@ static inline void ReadConversationLineRef(Gff4::GenericRef &ref, const Gff4::Li
 }
 
 // FUNCTION: 0x0068D840
-Gff4::StructReader *ConversationFile::GetLine(Gff4::StructReader *out, unsigned int index)
+Gff4::StructReader ConversationFile::GetLine(unsigned int index)
 {
     Gff4::StructReader root;
     GetRootStructReader(&root);
     Gff4::GenericRef ref;
     ReadConversationLineRef(ref, root.GetListPtrById(Gff4::FieldId::ConversationLineList), index);
-    ref.GetStructReader(out);
-    return out;
+    return ref.GetStructReader();
 }
 
 // FUNCTION: 0x0068D8A0
 bool Conversation::IsLineNoVOIngame(unsigned int lineIndex)
 {
     unsigned char flag = 0;
-    Gff4::StructReader local20;
-    Gff4::TemplateView local10;
-    Gff4::StructReader *reader = dlgImage.GetLine(&local20, lineIndex);
-    Gff4::Field *field = reader->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationLineNoVOIngame);
-    unsigned char v = reader->ReadByte(field, &flag);
-    return v != 0;
+    return Gff4::ByteById(dlgImage.GetLine(lineIndex), Gff4::FieldId::ConversationLineNoVOIngame, flag) != 0;
 }
 
 // FUNCTION: 0x0068D8F0
@@ -1382,8 +1377,7 @@ void GameModeDialog::ShowResponses(ECBase::ECDynArray<unsigned int> *replies, bo
                 list.image = root.image;
                 list.imageSize = root.imageSize;
             }
-            Gff4::StructReader sub;
-            ReadChild(list, list.Entries()[id], sub);
+            Gff4::StructReader sub = ReadChild(list, list.Entries()[id]);
             Gff4::TemplateView replyView;
             Gff4::Field *fastPath =
                 sub.GetTemplateView(&replyView)->FindFieldById(Gff4::FieldId::ConversationLineFastPath);

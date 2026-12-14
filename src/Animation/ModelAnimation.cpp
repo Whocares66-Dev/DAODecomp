@@ -345,8 +345,7 @@ void Animation::ModelAnimation::Load()
                 const unsigned int keySize = g_keySizeByTarget[target];
                 Gff4::GenericRef ref;
                 item.GetGenericRef(&ref, item.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData));
-                Gff4::StructReader track;
-                ref.GetStructReader(&track);
+                Gff4::StructReader track = ref.GetStructReader();
                 Gff4::ListReader keys;
                 Gff4::ReadListField(keys, track,
                                     track.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData));

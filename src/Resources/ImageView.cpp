@@ -141,7 +141,7 @@ unsigned int Gff4::StructReader::GetFieldRawDword(Field *field)
 }
 
 // FUNCTION: 0x004D5310
-Gff4::StructReader Gff4::StructReader::GetStructField(Field *field)
+Gff4::StructReader Gff4::StructReader::GetStructField(Field *field) const
 {
     StructReader res;
     if (field == 0)
@@ -195,32 +195,32 @@ Gff4::TemplateView *Gff4::ImageView::GetTemplateView(TemplateView *out, unsigned
 }
 
 // FUNCTION: 0x004D53E0
-Gff4::StructReader *Gff4::GenericRef::GetStructReader(StructReader *out)
+Gff4::StructReader Gff4::GenericRef::GetStructReader()
 {
-    unsigned int offset = a;
-    if (offset != 0xffffffff)
+    StructReader out;
+    if (a != 0xffffffff)
     {
         FileHeader *header = image;
         unsigned int length = imageSize;
-        out->typeIndex = typeIndex;
-        unsigned int imageOffset = header->dataOffset + offset;
-        out->imageSize = length;
+        out.typeIndex = typeIndex;
+        unsigned int imageOffset = header->dataOffset + a;
+        out.imageSize = length;
         char *target = header->Bytes() + imageOffset;
-        out->image = header;
-        out->dataPtr = target;
+        out.image = header;
+        out.dataPtr = target;
         if (!ImageView::ContainsAddress(header, length, target))
         {
-            out->dataPtr = 0;
-            out->imageSize = 0;
-            out->image = 0;
+            out.dataPtr = 0;
+            out.imageSize = 0;
+            out.image = 0;
         }
     }
     else
     {
-        out->image = 0;
-        out->imageSize = 0;
-        out->typeIndex = 0;
-        out->dataPtr = 0;
+        out.image = 0;
+        out.imageSize = 0;
+        out.typeIndex = 0;
+        out.dataPtr = 0;
     }
     return out;
 }
@@ -243,7 +243,7 @@ Gff4::StructReader Gff4::ListReader::GetStructElement(unsigned int index)
 }
 
 // FUNCTION: 0x004D54D0
-Gff4::TemplateView *Gff4::StructReader::GetTemplateView(TemplateView *out)
+Gff4::TemplateView *Gff4::StructReader::GetTemplateView(TemplateView *out) const
 {
     GetQword_0x0().GetTemplateView(out, typeIndex);
     return out;

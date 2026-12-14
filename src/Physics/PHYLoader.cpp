@@ -79,7 +79,7 @@ Quaternion Gff4::StructReader::ReadFloatVector4ById(unsigned int id, const Quate
     return ReadFloatVector4(GetTemplateView().FindFieldById(id), defaultValue);
 }
 
-static inline void ReadPhyStruct(Gff4::StructReader *reader, unsigned id, Gff4::StructReader &out)
+static inline Gff4::StructReader ReadPhyStruct(Gff4::StructReader *reader, unsigned id)
 {
     Gff4::GenericRef value;
     reader->GetValueRefById(&value, id);
@@ -88,7 +88,7 @@ static inline void ReadPhyStruct(Gff4::StructReader *reader, unsigned id, Gff4::
     ref.imageSize = value.imageSize;
     ref.typeIndex = value.typeIndex & 0xffff;
     ref.a = value.a;
-    ref.GetStructReader(&out);
+    return ref.GetStructReader();
 }
 
 static inline float ReadPhyFloatField(Gff4::StructReader *reader, unsigned int id, float initial)
@@ -169,8 +169,7 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
     part->SetShapeCollisionMask(mask);
     part->SetShapeFadeable(fadeable);
 
-    Gff4::StructReader shape;
-    ReadPhyStruct(reader, Gff4::FieldId::MMHShapeTypeStruct, shape);
+    Gff4::StructReader shape = ReadPhyStruct(reader, Gff4::FieldId::MMHShapeTypeStruct);
     switch (type)
     {
     case kBoxShape: {
@@ -257,7 +256,6 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     ECBase::ECString targetName;
     Vector3f vec1;
     Vector3f vec2;
-    Gff4::StructReader jointData;
 
     targetName = reader->ReadWStringById(Gff4::FieldId::MMHJointTarget, ECBase::ECString());
 
@@ -287,7 +285,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         part->SetJointCollisionEnabled(collide != 0);
     }
 
-    ReadPhyStruct(reader, Gff4::FieldId::MMHJointTypeStruct, jointData);
+    Gff4::StructReader jointData = ReadPhyStruct(reader, Gff4::FieldId::MMHJointTypeStruct);
 
     // Scratch values shared by the joint-type cases below (drive, motor and projection settings).
     unsigned int driveType;
@@ -556,8 +554,7 @@ void GraphicsStructures::PHYLoader::ReadPHYCollisionObject(Gff4::StructReader *r
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = listRef.Entries()[i];
-        Gff4::StructReader child;
-        ReadChild(listRef, entry, child);
+        Gff4::StructReader child = ReadChild(listRef, entry);
         const int label = child.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -596,8 +593,7 @@ void GraphicsStructures::PHYLoader::ReadPHYNode(Gff4::StructReader *reader)
     const unsigned count = listRef.Count();
     for (unsigned i = 0; i < count; ++i)
     {
-        Gff4::StructReader child;
-        ReadChild(listRef, i, child);
+        Gff4::StructReader child = ReadChild(listRef, i);
         const int label = child.GetTemplateView().GetLabel();
         if (label == kNode || label == kMesh)
         {
@@ -633,8 +629,7 @@ bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
     const unsigned count = listRef.Count();
     for (unsigned i = 0; i < count; ++i)
     {
-        Gff4::StructReader child;
-        ReadChild(listRef, i, child);
+        Gff4::StructReader child = ReadChild(listRef, i);
         const int label = child.GetTemplateView().GetLabel();
         if (label == kNode || label == kMesh)
         {

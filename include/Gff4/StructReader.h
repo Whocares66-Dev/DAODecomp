@@ -73,16 +73,16 @@ class StructReader
 
     ImageView GetQword_0x0() const;
     TemplateView GetTemplateView();
-    TemplateView *GetTemplateView(TemplateView *out);
+    TemplateView *GetTemplateView(TemplateView *out) const;
     unsigned int *GetFieldTypeWord(unsigned int *out, Field *field);
     unsigned int GetFieldRawDword(Field *field);
     GenericRef *GetGenericRef(GenericRef *out, Field *field); // 0x00815800
-    StructReader GetStructField(Field *field);
+    StructReader GetStructField(Field *field) const;
     void GetStructField(StructReader *out, Field *field);
     GenericRef *GetValueRefById(GenericRef *out, unsigned int fieldId);
     // 0x00456370
     __declspec(noalias) inline __declspec(noinline) const wchar_t *ReadStringPtr(Field *field,
-                                                                                 const wchar_t **defaultValue)
+                                                                                 const wchar_t **defaultValue) const
     {
         if (field != 0)
         {
@@ -93,10 +93,10 @@ class StructReader
         return *defaultValue;
     }
     const wchar_t *ReadStringById(unsigned int id, const wchar_t **defaultString);
-    ListReader *ReadList(ListReader *out, Field *field);
+    ListReader *ReadList(ListReader *out, Field *field) const;
     ListReader *ReadListById(ListReader *out, unsigned int fieldId);
     bool HasField(unsigned int fieldId);
-    inline __declspec(noinline) unsigned int ReadDword(Field *field, unsigned int *value) // 0x004E4300
+    inline __declspec(noinline) unsigned int ReadDword(Field *field, unsigned int *value) const // 0x004E4300
     {
         if (field)
         {
@@ -109,7 +109,7 @@ class StructReader
     __declspec(noalias) unsigned int ReadDwordById(unsigned int fieldId, unsigned int *value);
     ECBase::ECString ReadWString(Field *field, const ECBase::ECString &defaultText);
     float ReadFloat(Field *field, float *defaultValue);
-    unsigned char ReadByte(Field *field, unsigned char *defaultValue);
+    unsigned char ReadByte(Field *field, unsigned char *defaultValue) const;
     ECBase::ECString ReadWStringById(unsigned int fieldId, const ECBase::ECString &fallback); // 0x004EC010
     __declspec(noalias) float ReadFloatById(unsigned int fieldId, float *defaultValue);
     unsigned char ReadByteById(unsigned int fieldId, unsigned char *defaultValue);
@@ -152,7 +152,7 @@ class StructReader
             return reinterpret_cast<const T *>(data + offset + sizeof(unsigned int));
         }
     };
-    __declspec(noalias) ListPointer *MakeListReader(ListPointer *out, Field *field);
+    __declspec(noalias) ListPointer *MakeListReader(ListPointer *out, Field *field) const;
     __declspec(noalias) ListPointer *GetListReaderById(ListPointer *out, unsigned int id);
     Math::Vector4f ReadFloatVector4ById(unsigned int id, const Math::Vector4f &defaultValue);             // 0x0057E790
     __declspec(noalias) Quaternion ReadFloatVector4ById(unsigned int id, const Quaternion &defaultValue); // 0x00589D70
@@ -171,7 +171,7 @@ class StructReader
 } // namespace Gff4
 
 // The field with an id in the reader's template.
-__forceinline Gff4::Field *FindField(Gff4::StructReader &reader, unsigned int id)
+__forceinline Gff4::Field *FindField(const Gff4::StructReader &reader, unsigned int id)
 {
     Gff4::TemplateView view;
     return reader.GetTemplateView(&view)->FindFieldById(id);

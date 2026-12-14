@@ -53,7 +53,7 @@ __forceinline void ReadListField(ListReader &list, const StructReader &reader, c
     list.elementType = ~0u;
 }
 
-inline ListReader *StructReader::ReadList(ListReader *out, Field *field)
+inline ListReader *StructReader::ReadList(ListReader *out, Field *field) const
 {
     ReadListField(*out, *this, field);
     return out;

@@ -7,7 +7,7 @@
 namespace Gff4
 {
 // The first word is the count. The following entries have one type word and one offset word.
-inline void ReadChild(const ListPtr &list, const GenericListEntry &entry, StructReader &reader)
+inline StructReader ReadChild(const ListPtr &list, const GenericListEntry &entry)
 {
     GenericRef ref;
     unsigned offset;
@@ -16,10 +16,10 @@ inline void ReadChild(const ListPtr &list, const GenericListEntry &entry, Struct
     ref.imageSize = list.imageSize;
     ref.a = offset;
     ref.typeIndex = entry.type;
-    ref.GetStructReader(&reader);
+    return ref.GetStructReader();
 }
 
-inline void ReadChild(const ListPtr &list, unsigned index, StructReader &reader)
+inline StructReader ReadChild(const ListPtr &list, unsigned index)
 {
     GenericRef ref;
     const unsigned type = list.list[1 + 2 * index];
@@ -29,6 +29,6 @@ inline void ReadChild(const ListPtr &list, unsigned index, StructReader &reader)
     ref.imageSize = list.imageSize;
     ref.a = offset;
     ref.typeIndex = typeIndex;
-    ref.GetStructReader(&reader);
+    return ref.GetStructReader();
 }
 } // namespace Gff4

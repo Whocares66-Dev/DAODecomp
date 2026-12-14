@@ -7,7 +7,7 @@ inline __declspec(noinline) unsigned char Gff4::ReadByte(const char *base, int f
     return base[fieldOffset];
 }
 
-inline __declspec(noinline) unsigned char Gff4::StructReader::ReadByte(Field *field, unsigned char *defaultValue)
+inline __declspec(noinline) unsigned char Gff4::StructReader::ReadByte(Field *field, unsigned char *defaultValue) const
 {
     if (field)
     {

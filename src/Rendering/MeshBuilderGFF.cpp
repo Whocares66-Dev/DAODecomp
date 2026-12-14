@@ -201,8 +201,7 @@ bool MeshBuilderGFF::ReadMesh(Gff4::StructReader structReader, Resources *)
     Gff4::ListReader chunkList = ReadMeshList(structReader, field, 0);
     for (unsigned int i = 0; i < Gff4::ListCount(chunkList); ++i)
     {
-        Gff4::StructReader chunkReader;
-        chunkList.GetGenericRef(i).GetStructReader(&chunkReader);
+        Gff4::StructReader chunkReader = chunkList.GetGenericRef(i).GetStructReader();
         MeshChunk *chunk = new MeshChunk;
         mesh.Get()->chunks.push_back(chunk);
         if (!ReadMeshChunk(chunkReader, chunk))

@@ -16,6 +16,7 @@
 #include "Gff4/FieldIds.h"
 #include "Gff4/GenericRef.h"
 #include "Gff4/ReadChild.h"
+#include "Gff4/ReadFields.h"
 #include "Conversation.h"
 #include "SoundManager.h"
 #include "MusicController.h"
@@ -198,19 +199,10 @@ static inline void Sample(Math::Vector4f &delta, float *const &yaw, float *const
 
 namespace Gff4
 {
-static inline unsigned char ByteById(StructReader &reader, unsigned id, unsigned char &value)
-{
-    return reader.ReadByte(FindField(reader, id), &value);
-}
 
 static inline float FloatById(StructReader &reader, unsigned id, float value)
 {
     return reader.ReadFloat(FindField(reader, id), &value);
-}
-
-static inline StructReader StructById(StructReader &reader, unsigned id)
-{
-    return reader.GetStructField(FindField(reader, id));
 }
 
 } // namespace Gff4
@@ -6088,7 +6080,6 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
     modelScale = Gff4::FloatById(*r, Gff4::FieldId::CutsceneActorModelScale, 1.0f);
 
     {
-        Gff4::StructReader action;
         Gff4::ListPtr list = r->GetListPtrById(Gff4::FieldId::CutsceneActorActionQueue);
         lookAt = 0;
         hasHeadtrackingAction = false;
@@ -6103,7 +6094,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
         const Gff4::GenericListEntry *entry = list.Entries();
         for (; i < list.Count(); ++i, ++entry)
         {
-            ReadChild(list, *entry, action);
+            Gff4::StructReader action = ReadChild(list, *entry);
             if (action.dataPtr)
                 AddAction(&action);
         }
@@ -6194,8 +6185,7 @@ void CutscenePlayer::ApplyHenchmanActions()
             ref.typeIndex = henchmanActions.Entries()[i].type;
             ref.imageSize = image.size;
             ref.a = value;
-            Gff4::StructReader reader;
-            ref.GetStructReader(&reader);
+            Gff4::StructReader reader = ref.GetStructReader();
             if (reader.dataPtr)
                 henchmanActor->AddAction(&reader);
         }

@@ -519,8 +519,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterAttachments(Gff4::Stru
     unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
-        Gff4::StructReader entry;
-        ReadChild(list, i, entry);
+        Gff4::StructReader entry = ReadChild(list, i);
         Gff4::TemplateView label;
         if (entry.GetTemplateView(&label)->GetLabel() == 'tame')
         {
@@ -562,8 +561,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
         const Gff4::GenericListEntry *entry = list.Entries();
         do
         {
-            Gff4::StructReader elementReader;
-            ReadChild(list, *entry, elementReader);
+            Gff4::StructReader elementReader = ReadChild(list, *entry);
             Gff4::TemplateView view;
             if (elementReader.GetTemplateView(&view)->GetLabel() == 'lema')
             {
@@ -815,8 +813,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBl
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = list.Entries()[i];
-        Gff4::StructReader sub;
-        ReadChild(list, entry, sub);
+        Gff4::StructReader sub = ReadChild(list, entry);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -908,8 +905,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadSnaptoPointBl
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = list.Entries()[i];
-        Gff4::StructReader sub;
-        ReadChild(list, entry, sub);
+        Gff4::StructReader sub = ReadChild(list, entry);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -1034,8 +1030,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
         for (unsigned i = 0; i < count; ++i)
         {
             const Gff4::GenericListEntry &entry = list.Entries()[i];
-            Gff4::StructReader sub;
-            ReadChild(list, entry, sub);
+            Gff4::StructReader sub = ReadChild(list, entry);
             int label = sub.GetTemplateView().GetLabel();
             switch (label)
             {
@@ -1101,8 +1096,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReade
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = list.Entries()[i];
-        Gff4::StructReader child;
-        ReadChild(list, entry, child);
+        Gff4::StructReader child = ReadChild(list, entry);
         if (child.GetTemplateView().GetLabel() == 'atad' && mesh)
             ReadSpawnVolumeMeshData(&child, mesh);
     }
@@ -1123,8 +1117,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachmentList(Gff4::Str
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = list.Entries()[i];
-        Gff4::StructReader child;
-        ReadChild(list, entry, child);
+        Gff4::StructReader child = ReadChild(list, entry);
         if (child.GetTemplateView().GetLabel() == ' tta')
             ReadClothAttachment(&child, cloth);
     }
@@ -1160,8 +1153,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadUsePointBluep
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = list.Entries()[i];
-        Gff4::StructReader sub;
-        ReadChild(list, entry, sub);
+        Gff4::StructReader sub = ReadChild(list, entry);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -1254,8 +1246,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterGroupB
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = list.Entries()[i];
-        Gff4::StructReader sub;
-        ReadChild(list, entry, sub);
+        Gff4::StructReader sub = ReadChild(list, entry);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -1346,8 +1337,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = list.Entries()[i];
-        Gff4::StructReader sub;
-        ReadChild(list, entry, sub);
+        Gff4::StructReader sub = ReadChild(list, entry);
         unsigned int label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -1526,8 +1516,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = list.Entries()[i];
-        Gff4::StructReader sub;
-        ReadChild(list, entry, sub);
+        Gff4::StructReader sub = ReadChild(list, entry);
 
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
@@ -1621,8 +1610,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = list.Entries()[i];
-        Gff4::StructReader sub;
-        ReadChild(list, entry, sub);
+        Gff4::StructReader sub = ReadChild(list, entry);
         unsigned int label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -1828,8 +1816,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     unsigned int count = list.Count();
     for (unsigned int i = 0; i < count; ++i)
     {
-        Gff4::StructReader childReader;
-        ReadChild(list, i, childReader);
+        Gff4::StructReader childReader = ReadChild(list, i);
         unsigned label = childReader.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -1926,8 +1913,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = list.Entries()[i];
-        Gff4::StructReader sub;
-        ReadChild(list, entry, sub);
+        Gff4::StructReader sub = ReadChild(list, entry);
         unsigned int label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -2037,8 +2023,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = list.Entries()[i];
-        Gff4::StructReader sub;
-        ReadChild(list, entry, sub);
+        Gff4::StructReader sub = ReadChild(list, entry);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -2203,8 +2188,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = list.Entries()[i];
-        Gff4::StructReader sub;
-        ReadChild(list, entry, sub);
+        Gff4::StructReader sub = ReadChild(list, entry);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -2357,8 +2341,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
-        Gff4::StructReader sub;
-        ReadChild(list, i, sub);
+        Gff4::StructReader sub = ReadChild(list, i);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -2467,8 +2450,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadBoneBlueprint
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = list.Entries()[i];
-        Gff4::StructReader sub;
-        ReadChild(list, entry, sub);
+        Gff4::StructReader sub = ReadChild(list, entry);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -2560,8 +2542,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterTarget
     for (unsigned i = 0; i < count; ++i)
     {
         const Gff4::GenericListEntry &entry = list.Entries()[i];
-        Gff4::StructReader sub;
-        ReadChild(list, entry, sub);
+        Gff4::StructReader sub = ReadChild(list, entry);
         unsigned label = sub.GetTemplateView().GetLabel();
         switch (label)
         {
@@ -2731,8 +2712,7 @@ GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::R
     unsigned count = children.Count();
     for (unsigned i = 0; i < count; ++i)
     {
-        Gff4::StructReader child;
-        ReadChild(children, i, child);
+        Gff4::StructReader child = ReadChild(children, i);
         unsigned label = child.GetTemplateView().GetLabel();
         // GFF stores the four-character labels in little-endian order.
         switch (label)
