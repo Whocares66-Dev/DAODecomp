@@ -569,8 +569,8 @@ GFxFontManager::GFxFontManager(GFxMovieDefImpl *pdefImpl, GFxFontManagerStates *
 }
 
 // FUNCTION: 0x009A00F0
-GFxFontHandle *GFxFontManager::CreateFontHandle(const char *__restrict name, UInt flags, bool allowListOfFonts,
-                                                FontSearchPathInfo *__restrict info)
+GFxFontHandle *GFxFontManager::CreateFontHandle(const char *name, UInt flags, bool allowListOfFonts,
+                                                FontSearchPathInfo *info)
 {
     char buffer[128];
     if (!allowListOfFonts)

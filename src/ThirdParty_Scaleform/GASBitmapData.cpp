@@ -8,7 +8,6 @@
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxLoaderImpl.h"
 #include "gfx/GFxMovieDef.h"
-#pragma intrinsic(strcmp)
 
 extern const GASNameFunction g_gasBitmapDataFunctionTable[];
 

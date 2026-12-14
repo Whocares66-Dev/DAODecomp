@@ -1,10 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxGlyphFitter.h"
 
-#if defined(GFC_CC_MWERKS) && defined(GFC_OS_PS2)
-#pragma optimization_level 0
-#endif
-
 // FUNCTION: 0x009F0EF0
 void GFxGlyphFitter::Reset()
 {
