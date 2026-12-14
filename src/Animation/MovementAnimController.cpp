@@ -431,19 +431,22 @@ void MovementAnimController::PlayTransition(unsigned int clipId, float speed)
                 else
                 {
                     weight = animBase->GetWeight(&s_paramWalk, 0);
-                    if (!(weight > 0.999999f))
-                        goto defaultBlend;
-                    double forwardWeight = data.animBase->GetWeight(&s_paramWalkForward, 0);
-                    double backwardWeight = data.animBase->GetWeight(&s_paramWalkBackward, 0);
-                    animBase = data.animBase;
-                    if (forwardWeight > backwardWeight)
+                    if (weight > 0.999999f)
                     {
-                        curve = animBase->FindBlendCurve(WalkForward, clipId, 0, 0);
+                        double forwardWeight = data.animBase->GetWeight(&s_paramWalkForward, 0);
+                        double backwardWeight = data.animBase->GetWeight(&s_paramWalkBackward, 0);
+                        animBase = data.animBase;
+                        if (forwardWeight > backwardWeight)
+                        {
+                            curve = animBase->FindBlendCurve(WalkForward, clipId, 0, 0);
+                        }
+                        else
+                        {
+                            curve = animBase->FindBlendCurve(WalkBackward, clipId, 0, 0);
+                        }
                     }
                     else
-                    {
-                        curve = animBase->FindBlendCurve(WalkBackward, clipId, 0, 0);
-                    }
+                        curve = 0;
                 }
                 if (curve != 0)
                 {
@@ -471,7 +474,6 @@ void MovementAnimController::PlayTransition(unsigned int clipId, float speed)
                 }
             }
         }
-    defaultBlend:
         data.animBase->SetWeightById(nextAnimId, 0.0f, data.blend, 0);
         data.animBase->SetRootWeightById(nextAnimId, 0.0f, data.blend);
         SetBlankAnimation(this, NoAnimation, 2.5f, L"", L"");
@@ -682,16 +684,17 @@ void MovementAnimController::EnterStart()
     float yawScale = 1.0f;
     float translationScale = 1.0f;
     MovementAnimId clip;
+    bool starting = true;
     if (s_startStopEnabled && !data.strafing)
     {
         if (IsBackward())
         {
             clip = PauseWalkBackward;
         }
+        else if (!TestFlag(data.moveFlags, 0))
+            starting = false;
         else
         {
-            if (!TestFlag(data.moveFlags, 0))
-                goto end;
             float angle = Vector3::AngleBetween(&data.input.movementDirection, &data.input.facing);
             const bool turnLeft = TestFlag(data.moveFlags, 2);
             bool running = IsRunSpeed(data.input.targetSpeed);
@@ -714,21 +717,23 @@ void MovementAnimController::EnterStart()
                     clip = running ? PauseTurnRight180RunForward : PauseTurnRight180WalkForward;
             }
         }
-        AnimClip *node = data.animBase->GetNodeById(clip);
-        if (node)
+        if (starting)
         {
-            float length = sqrtf(
-                (node->endTranslation.y * node->endTranslation.y + node->endTranslation.x * node->endTranslation.x) +
-                node->endTranslation.z * node->endTranslation.z);
-            if (data.input.remainingDistance > 0.0f && data.input.remainingDistance < length)
-                translationScale = data.input.remainingDistance / length;
+            AnimClip *node = data.animBase->GetNodeById(clip);
+            if (node)
+            {
+                float length = sqrtf((node->endTranslation.y * node->endTranslation.y +
+                                      node->endTranslation.x * node->endTranslation.x) +
+                                     node->endTranslation.z * node->endTranslation.z);
+                if (data.input.remainingDistance > 0.0f && data.input.remainingDistance < length)
+                    translationScale = data.input.remainingDistance / length;
+            }
+            PlayTransition(clip, 1.0f);
+            data.animBase->rootMotion.SetYawScale(yawScale);
+            data.animBase->rootMotion.translationScale = translationScale;
+            return;
         }
-        PlayTransition(clip, 1.0f);
-        data.animBase->rootMotion.SetYawScale(yawScale);
-        data.animBase->rootMotion.translationScale = translationScale;
-        return;
     }
-end:
     EndTransition();
 }
 
@@ -740,42 +745,39 @@ void MovementAnimController::EnterTurnInPlace()
     if (angle > kMoveAnimTurnMinDegrees)
     {
         MovementAnimId id;
+        bool turning = true;
         unsigned int flags = data.moveFlags;
         if (TestFlag(flags, 2))
-        {
             id = TurnLeft90;
-        }
-        else
-        {
-            if (!TestFlag(flags, 3))
-            {
-                goto fail;
-            }
+        else if (TestFlag(flags, 3))
             id = TurnRight90;
-        }
-        AnimClip *clip = data.animBase->GetNodeById(id);
-        if (clip)
+        else
+            turning = false;
+        if (turning)
         {
-            int lengthMs = clip->GetLengthMs();
-            float maxRate = data.combat ? 3.0f : 1.3f;
-            float turnRate = data.combat ? s_turnRateCombat : s_turnRateExplore;
-            const double secondsPerMillisecond = 0.001f;
-            const double desiredRate = lengthMs * secondsPerMillisecond * (turnRate / angle);
-            float rate = desiredRate > maxRate ? maxRate : desiredRate;
-            PlayTransition(id, rate);
-            Quaternion endRotation(0.0f, 0.0f, 0.0f, 1.0f);
-            clip->GetGobRotation(lengthMs, &endRotation);
-            float yaw = Quaternion::Yaw(&endRotation);
-            float yawScale = 0.0f;
-            if (yaw > Math::EPSILON || yaw < -Math::EPSILON)
+            AnimClip *clip = data.animBase->GetNodeById(id);
+            if (clip)
             {
-                yawScale = fabs(angle / yaw);
+                int lengthMs = clip->GetLengthMs();
+                float maxRate = data.combat ? 3.0f : 1.3f;
+                float turnRate = data.combat ? s_turnRateCombat : s_turnRateExplore;
+                const double secondsPerMillisecond = 0.001f;
+                const double desiredRate = lengthMs * secondsPerMillisecond * (turnRate / angle);
+                float rate = desiredRate > maxRate ? maxRate : desiredRate;
+                PlayTransition(id, rate);
+                Quaternion endRotation(0.0f, 0.0f, 0.0f, 1.0f);
+                clip->GetGobRotation(lengthMs, &endRotation);
+                float yaw = Quaternion::Yaw(&endRotation);
+                float yawScale = 0.0f;
+                if (yaw > Math::EPSILON || yaw < -Math::EPSILON)
+                {
+                    yawScale = fabs(angle / yaw);
+                }
+                data.animBase->rootMotion.SetYawScale(yawScale);
+                return;
             }
-            data.animBase->rootMotion.SetYawScale(yawScale);
-            return;
         }
     }
-fail:
     EndTransition();
 }
 

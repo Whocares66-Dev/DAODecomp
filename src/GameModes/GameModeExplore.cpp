@@ -2141,10 +2141,6 @@ int GameModeExplore::GetHostileTargetOfCreature(CCCreature *creature)
                         if (c->isHostile.Get())
                         {
                             id = objId;
-                            if (objId != 0xffffffff)
-                            {
-                                goto done;
-                            }
                             break;
                         }
                     }
@@ -2154,19 +2150,21 @@ int GameModeExplore::GetHostileTargetOfCreature(CCCreature *creature)
             } while (it.second);
         }
     }
-    Command *cmd2 = obj->GetCurrentCommand();
-    if (cmd2 != 0 &&
-        (cmd2->type == ScriptConst::COMMAND_TYPE_ATTACK || cmd2->type == ScriptConst::COMMAND_TYPE_USE_ABILITY))
+    if (id == 0xffffffff)
     {
-        CDataArrays *arr2 = cmd2->data;
-        unsigned int id2 = arr2->GetObject(0);
-        CCCreature *c2 = g_clientExoApp->GetCreatureById(id2);
-        if (c2 != 0 && c2->isHostile.Get())
+        Command *cmd2 = obj->GetCurrentCommand();
+        if (cmd2 != 0 &&
+            (cmd2->type == ScriptConst::COMMAND_TYPE_ATTACK || cmd2->type == ScriptConst::COMMAND_TYPE_USE_ABILITY))
         {
-            id = id2;
+            CDataArrays *arr2 = cmd2->data;
+            unsigned int id2 = arr2->GetObject(0);
+            CCCreature *c2 = g_clientExoApp->GetCreatureById(id2);
+            if (c2 != 0 && c2->isHostile.Get())
+            {
+                id = id2;
+            }
         }
     }
-done:
     return id;
 }
 

@@ -6788,11 +6788,13 @@ void CutscenePlayer::SortActors()
             }
             dependencies.Next(it);
             if (!it.valid)
-                goto fallback;
+            {
+                selected = 0;
+                break;
+            }
         }
         if (!selected)
         {
-        fallback:
             if (dependencies.entries.empty())
                 it.valid = false;
             else
@@ -6939,6 +6941,7 @@ void EC::Cutscene::Actor::ApplyFollowerAniHack()
         if (actions[i]->type != 4)
             continue;
         ActionPlayAnimation *anim = static_cast<ActionPlayAnimation *>(actions[i]);
+        bool keep = false;
         if (entry)
         {
             if (entry->list0.Contains(anim->name44))
@@ -6949,12 +6952,13 @@ void EC::Cutscene::Actor::ApplyFollowerAniHack()
                 if (anim->name44.size() >= prefix.size() &&
                     anim->name44.CheckedSubstring(0, prefix.size()).EqualsNoCase(prefix))
                 {
-                    goto keepAction;
+                    keep = true;
+                    break;
                 }
             }
         }
-        actions.RemoveAt(i);
-    keepAction:;
+        if (!keep)
+            actions.RemoveAt(i);
     }
 
     pose = -1;

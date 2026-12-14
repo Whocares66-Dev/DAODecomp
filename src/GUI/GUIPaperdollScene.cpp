@@ -2105,6 +2105,7 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
         {
             ownsPaperCreature = false;
             bool alreadySelected = false;
+            bool found = false;
             if (arg == 0 && creatureSelectionMode == 3)
                 arg = 3;
             creatureSelectionMode = arg;
@@ -2149,9 +2150,14 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
                 model->DetachFromPhysicsScene(scene->GetPhysicsScene(0));
                 paperCreature.Get()->ResetFade();
                 paperCreature.Get()->AddToScene(scene);
-                goto finish;
+                found = true;
+                break;
             }
-            goto remove;
+            if (!found)
+            {
+                RemovePaperCreature();
+                return;
+            }
         }
         else
         {
@@ -2171,7 +2177,6 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
             paperCreature.Get()->scriptVariables.ForScript_SetLocalInt(&key, 1, 1, true);
             RefreshPaperCreature(0);
         }
-    finish:
         paperCreature.Get()->SetTag(&g_paperCreatureTag);
         ECBase::ECString *name = paperCreature.Get()->GetAnimation()->GetClipRootTreeName(1);
         if (name)
@@ -2188,7 +2193,6 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
             LoadHeadPreset(0.0f, true, false);
         return;
     }
-remove:
     RemovePaperCreature();
 }
 

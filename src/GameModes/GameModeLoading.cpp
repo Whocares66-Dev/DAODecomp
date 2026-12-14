@@ -1868,7 +1868,7 @@ void GameModeLoading::UpdateAreaListSwap()
     switch (loadingState->GetListSwapStep())
     {
     case ListSwapIdle:
-        goto done;
+        return;
     case ListSwapPrepare: {
         if (!IsLogSuppressed() && EngineServices::Get())
         {
@@ -2064,7 +2064,6 @@ void GameModeLoading::UpdateAreaListSwap()
         }
         break;
     }
-done:;
 }
 
 static inline unsigned CutsceneLength(const EclipseGame &game)
