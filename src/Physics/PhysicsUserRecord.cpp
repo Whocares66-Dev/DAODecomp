@@ -39,6 +39,7 @@
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsNxActorVariableSet.h"
 #include "Physics/PhysicsUserRecord.h"
+#include "Physics/DescriptorName.h"
 
 namespace
 {
@@ -437,7 +438,7 @@ NxShapeDesc *Physics::ShapeRef::MakeTriggerBoxShapeDesc(float margin) const
         {
             desc->name = static_cast<char *>(::operator new(strlen(ptr->getName()) + 1));
             if (desc->name != 0)
-                strcpy(const_cast<char *>(desc->name), ptr->getName());
+                strcpy(WritableDescriptorName(desc->name), ptr->getName());
         }
         desc->groupsMask = ptr->getGroupsMask();
     }

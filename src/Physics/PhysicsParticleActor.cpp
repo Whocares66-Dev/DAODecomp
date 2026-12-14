@@ -29,6 +29,7 @@
 #include <vector>
 #include "Physics/NxConversions.h"
 #include "Physics/PhysicsUserRecord.h"
+#include "Physics/DescriptorName.h"
 
 template __declspec(noinline) void std::vector<Physics::IPhysicsJoint *>::resize(size_type);
 
@@ -434,12 +435,6 @@ static inline const char *AllocateDescriptorName(const char *&destination, const
     return destination;
 }
 
-template <typename Descriptor>
-static inline void CopyDescriptorName(Descriptor &desc, const ECBase::PoolCharString &source)
-{
-    strcpy(const_cast<char *>(desc.name), source.c_str());
-}
-
 // FUNCTION: 0x0081A880
 bool Physics::PhysicsParticleActor::MakeBoxShapeDesc(NxShapeDesc **out, ShapePrototype *proto)
 {
@@ -448,7 +443,7 @@ bool Physics::PhysicsParticleActor::MakeBoxShapeDesc(NxShapeDesc **out, ShapePro
     {
         NxBoxShapeDesc *p = new NxBoxShapeDesc;
         if (AllocateDescriptorName(p->name, proto->name8))
-            CopyDescriptorName(*p, proto->name8.ToNarrow());
+            strcpy(WritableDescriptorName(p->name), proto->name8.ToNarrow().c_str());
         p->dimensions = ToNxVec3(&dims.x);
         p->localPose = ToNxMat34(proto->GetLocalPose().m);
         *out = p;
@@ -467,7 +462,7 @@ bool Physics::PhysicsParticleActor::MakeSphereShapeDesc(NxShapeDesc **out, Shape
     }
     NxSphereShapeDesc *p = new NxSphereShapeDesc;
     if (AllocateDescriptorName(p->name, proto->name8))
-        CopyDescriptorName(*p, proto->name8.ToNarrow());
+        strcpy(WritableDescriptorName(p->name), proto->name8.ToNarrow().c_str());
     p->radius = sphereProto->radius;
     p->localPose = ToNxMat34(proto->GetLocalPose().m);
     *out = p;
@@ -553,7 +548,7 @@ bool Physics::PhysicsParticleActor::Create(const float *position, const float *v
     desc.group = static_cast<NxActorGroup>(group);
     actorGroup = group;
     if (AllocateDescriptorName(desc.name, prototype->GetName()))
-        CopyDescriptorName(desc, prototype->GetName().ToNarrow());
+        strcpy(WritableDescriptorName(desc.name), prototype->GetName().ToNarrow().c_str());
     PhysicsScene *s0 = scene;
     s0->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(1);
