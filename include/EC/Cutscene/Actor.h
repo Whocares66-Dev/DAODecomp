@@ -207,13 +207,13 @@ class __declspec(align(16)) Actor
     void SetMappedObject(unsigned int objectId);                   // 0x007CD140
     void SetModel(Graphics::IBaseObject *newModel, bool borrowed); // 0x007DE970
     void SetModelPlace(Math::Vector4f *position,
-                       unsigned char storeBase); // 0x007CF450
+                       bool storeBase); // 0x007CF450
     void SetOrientation(const Quaternion &quaternion,
                         bool storeAlso); // 0x007CDDE0
     void SetStageLocalOrientation(const Quaternion &orientation,
                                   bool storeBase); // 0x007CF6B0
-    void SetStagePlace(const Math::Vector4f *localPosition,
-                       int flag);                         // 0x007D0660
+    void SetStagePlace(const Math::Vector4f &localPosition,
+                       bool storeBase);                   // 0x007D0660
     void SetVisible(bool visible);                        // 0x007D4220
     bool SnapToWalkmesh(float *position);                 // 0x007DA4F0
     void StopActions();                                   // 0x007D0B20

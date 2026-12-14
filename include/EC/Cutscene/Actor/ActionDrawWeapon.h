@@ -14,7 +14,7 @@ class Actor::ActionDrawWeapon : public Actor::Action
     ActionDrawWeapon(Gff4::StructReader *gffStruct, Actor *actor);
     virtual void Update(float dt, float tLocal);
     virtual void Reset();
-    void AttachSlot(unsigned int slot, unsigned int columnHash);
+    void AttachSlot(unsigned char slot, unsigned int columnHash);
     bool drawMain;
     bool drawOff;
 };

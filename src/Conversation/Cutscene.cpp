@@ -292,11 +292,6 @@ static inline Math::Vector4f operator-(const Math::Vector4f &a, const Math::Vect
     return r;
 }
 
-static inline void Place(EC::Cutscene::Actor *a, const Math::Vector4f &v, int flag)
-{
-    a->SetStagePlace(&v, flag);
-}
-
 using ECBase::ECString;
 
 using Gff4::StructReader;
@@ -1570,7 +1565,7 @@ AnimBase *EC::Cutscene::Actor::GetEntity()
 }
 
 // FUNCTION: 0x007CF450
-void EC::Cutscene::Actor::SetModelPlace(Math::Vector4f *pos, unsigned char storeBase)
+void EC::Cutscene::Actor::SetModelPlace(Math::Vector4f *pos, bool storeBase)
 {
     Math::Vector4f v;
     float emitterHeight = 0.0f;
@@ -1642,7 +1637,7 @@ void EC::Cutscene::Actor::SetModelPlace(Math::Vector4f *pos, unsigned char store
         soundEmitter.position.v = v.v;
         soundEmitter.dirty = 1;
     }
-    if (storeBase != 0)
+    if (storeBase)
     {
         basePosition.v = pos->v;
     }
@@ -1878,7 +1873,7 @@ void EC::Cutscene::Actor::ActionOrientationFollowsCurve::Update(float dt, float 
 // From
 // src/Conversation/0x007CFDB0_EC_Cutscene_Actor_ActionDrawWeapon_AttachSlot.cpp
 // FUNCTION: 0x007CFDB0
-void EC::Cutscene::Actor::ActionDrawWeapon::AttachSlot(unsigned int slot, unsigned int columnHash)
+void EC::Cutscene::Actor::ActionDrawWeapon::AttachSlot(unsigned char slot, unsigned int columnHash)
 {
     int nodeId;
     AnimBaseWield *w = 0;
@@ -1891,7 +1886,7 @@ void EC::Cutscene::Actor::ActionDrawWeapon::AttachSlot(unsigned int slot, unsign
             CAppearance *app = actor->GetAppearanceRecord();
             if (app != 0)
             {
-                unsigned int base = app->GetSlotBaseItem((unsigned char)slot);
+                unsigned int base = app->GetSlotBaseItem(slot);
                 nodeId = -1;
                 bool ok = g_rules->GetInt(6, base, columnHash, &nodeId);
                 if (ok)
@@ -1899,7 +1894,7 @@ void EC::Cutscene::Actor::ActionDrawWeapon::AttachSlot(unsigned int slot, unsign
                     unsigned char gender = app->gender;
                     unsigned short appType = app->appearanceType;
                     unsigned int base0 = app->GetSlotBaseItem(0);
-                    w->AttachWeaponToNode(slot & 0xff, nodeId, appType, gender, base0, base);
+                    w->AttachWeaponToNode(slot, nodeId, appType, gender, base0, base);
                 }
             }
         }
@@ -2022,7 +2017,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::UndoAppliedGad()
             Math::Vector4f adjustedPosition;
             Math::Vector4f *local = actor->GetStageLocalPosition(&stagePosition);
             adjustedPosition.v = _mm_sub_ps(local->v, gad.v);
-            actor->SetStagePlace(&adjustedPosition, 0);
+            actor->SetStagePlace(adjustedPosition, false);
         }
         {
             Quaternion inv;
@@ -2043,17 +2038,17 @@ void EC::Cutscene::Actor::ActionAutoAdjustHeight::Update(float dt, float tLocal)
     Math::Vector4f tmp;
     Math::Vector4f *p = this->actor->GetStageLocalPosition(&tmp);
     const Math::Vector4f r(_mm_add_ps(offset.v, p->v));
-    this->actor->SetStagePlace(&r, 0);
+    this->actor->SetStagePlace(r, false);
 }
 
 // FUNCTION: 0x007D0660
-void EC::Cutscene::Actor::SetStagePlace(const Math::Vector4f *localPosition, int flag)
+void EC::Cutscene::Actor::SetStagePlace(const Math::Vector4f &localPosition, bool storeBase)
 {
     CutscenePlayer *p = player;
     Math::Vector4f tmp;
-    Math::Vector4f *r = Quaternion::RotateVector(&tmp, &p->stageOrientation, localPosition);
+    Math::Vector4f *r = Quaternion::RotateVector(&tmp, &p->stageOrientation, &localPosition);
     Math::Vector4f out(_mm_add_ps(p->stagePosition.v, r->v));
-    SetModelPlace(&out, (unsigned char)flag);
+    SetModelPlace(&out, storeBase);
 }
 
 // FUNCTION: 0x007D06C0
@@ -2380,7 +2375,7 @@ void EC::Cutscene::Actor::ActionShake::Update(float dt, float tLocal)
                 {
                     Math::Vector4f local, moved;
                     moved.v = _mm_add_ps(delta.v, actor->GetStageLocalPosition(&local)->v);
-                    actor->SetStagePlace(&moved, 0);
+                    actor->SetStagePlace(moved, false);
                 }
             }
         }
@@ -3138,7 +3133,7 @@ void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
                 playing = event->Start(0, true);
                 float zero = 0.0f;
                 if (d > zero)
-                    event->SetPlaybackPositionMs((unsigned long long)(__int64)(d * 1000.0));
+                    event->SetPlaybackPositionMs(static_cast<unsigned long long>(d * 1000.0));
             }
         }
         else
@@ -3166,7 +3161,7 @@ void EC::Cutscene::Actor::ActionMoveSpline::Update(float dt, float tLocal)
     __m128 s = _mm_load_ps(&r->x);
     s = _mm_add_ps(s, a->originPos.v);
     in.v = s;
-    this->actor->SetStagePlace(&in, 1);
+    this->actor->SetStagePlace(in, true);
 
     Curve *const &p2 = CurveAt(2);
     Curve *const &p1 = CurveAt(1);
@@ -3405,7 +3400,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                                              &homogeneous, &nodePosition,
                                              (Math::Vector4f *)Quaternion::RotateVector4(
                                                  &rotated, &nodeOrientation, (Math::Float4 *)&relativePosition))),
-                                         1);
+                                         true);
                 }
                 {
                     Quaternion worldOrientation;
@@ -4075,7 +4070,7 @@ void EC::Cutscene::Actor::ApplyBlendGads()
             Quaternion::Slerp(&q, Quaternion::UnitW(), &it->orientation, t);
             Math::Vector4f curPos;
             Math::Vector4f place(_mm_add_ps(GetStageLocalPosition(&curPos)->v, offset.v));
-            SetStagePlace(&place, 0);
+            SetStagePlace(place, false);
             Quaternion prod;
             SetStageLocalOrientation(*Quaternion::Multiply(&prod, q, GetStageLocalOrientation()), false);
         }
@@ -4098,7 +4093,7 @@ void EC::Cutscene::Actor::ApplyExtendedGads()
             Math::Vector4f pos;
             const Math::Vector4f *p = GetStageLocalPosition(&pos);
             const Math::Vector4f sum(_mm_add_ps(p->v, offset.v));
-            SetStagePlace(&sum, 0);
+            SetStagePlace(sum, false);
             Quaternion product;
             SetStageLocalOrientation(*Quaternion::Multiply(&product, cur->orientation, GetStageLocalOrientation()),
                                      false);
@@ -4539,7 +4534,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
             Math::Vector4f local;
             Math::Vector4f pos;
             pos.v = _mm_add_ps(actor->GetStageLocalPosition(&local)->v, vec.v);
-            actor->SetStagePlace(&pos, 0);
+            actor->SetStagePlace(pos, false);
         }
         {
             Quaternion product;
@@ -5483,8 +5478,8 @@ void EC::Cutscene::Actor::ActionSnapToWalkmesh::Update(float dt, float tLocal)
         delta = pos - actor->GetPosition();
     }
 
-    Place(actor, base + delta, 1);
-    Place(actor, stage + delta, 0);
+    actor->SetStagePlace(base + delta, true);
+    actor->SetStagePlace(stage + delta, false);
 }
 
 // FUNCTION: 0x007DCE10
@@ -7086,8 +7081,7 @@ bool EC::Cutscene::Actor::Bind()
                         EquipWeaponModel(slot, app, static_cast<AnimBaseWield *>(assembledEntity), ~0u);
                         ++slot;
                     } while (slot < 5);
-                    unsigned type = appearance.appearanceType;
-                    appearanceType = (unsigned short)type;
+                    appearanceType = appearance.GetAppearanceType();
                     AddOverlayTree();
                 }
             }
@@ -7161,8 +7155,7 @@ bool EC::Cutscene::Actor::Bind()
                 creature->SetAppearance(&app, false, false, false);
             }
             CAppearance *applied = creature->appearance;
-            unsigned activeType = applied->appearanceType;
-            appearanceType = (unsigned short)activeType;
+            appearanceType = applied->GetAppearanceType();
             creature->GetAnimation()->SetBlendTreePriority(&player->blendtreeName, 0);
             if (appearanceType == 1000)
             {
