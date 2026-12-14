@@ -170,3 +170,26 @@ All measured with daocheck on CCPlaceable.cpp; every variant was reverted.
 | `SaveTemplate : Gff4::Template` (adapter around AddField) in BuildSaveTemplate 0x00751c30 | plain `Gff4::Template` with `local.AddField(id, Gff4::FieldType(n))` | The exe calls Template::AddField out of line (0x004860F0, `ret 8`), building the by-value FieldType in place (`push ecx; mov eax,esp; mov [eax],n`) with NO `mov [esp+0x3c],esp`. Variants: AddField moved out of line (defined in OnlineFeatures.cpp under the 0x004860F0 annotation) with the head's FieldType (user copy ctor): 670 bytes vs 614, extra esp store before every call. Same with a `throw()` copy ctor, and with a ctor body assignment: 670. FieldType without a copy ctor (trivial copy): esp store gone, but the temp is no longer built in place (`mov eax,5; push eax`), score 286 / 282 bytes differ. Missing piece: a by-value 4-byte class built in place, with no destructor and no EH bookkeeping. |
 | `TemplateText` (ECString wrapper built from `const char *`, converts to `const ECString &`) in LoadTemplate | the original's temporary class | A plain ECString temporary: LoadTemplate 343 vs 347 bytes. The exe emits `lea edx,[esp+0x1c]; push edx` before operator=, so the temporary is a class that converts to `const ECString &`. No such real class exists; the only `operator const ECBase::ECString &` in include/ is the `__forceinline` wrapper in MovementAnimController.h:226 (itself a stand-in). |
 | `PositionReference` (holds `const Vector4f &`) for CheckReach/InMeleeReach 0x0074d0a0 | by-value position parameter | `Math::Vector4f` by value: C2719 (aligned type as formal parameter). `const Vector4f &` parameters: InMeleeReach load order changes. `Math::VectorUA4f` by value (copy-constructed from the Vector4f): compiles but InMeleeReach is 298 bytes vs 268 and needs reinterpret_casts back to Vector4f. |
+
+## Scaleform: out-of-line instantiations and ProcessLoadVars
+
+Each was tried by removing the construct and comparing per function with daocheck.
+
+- GASMouse.cpp `noinline` `GASEnvironment::Push<Double>` / `Push<int>`: `GASMouseCtorFunction::NotifyListeners`
+  0x009C0300 calls every Push out of line (0x00936F50, 0x00936EC0, 0x00936F80, 0x00936EF0). A plain explicit
+  instantiation inlines the double and int pushes (1051 bytes against 919); the GASString and NULLTYPE pushes stay
+  out of line on their own. `GAS_InvokeParsed` 0x009376C0 in GFxAction.cpp inlines the
+  first three pushes and call the rest, so Push itself is inline and the difference is the caller's inline budget.
+- GFxDisplayList.cpp `noinline` `garray_base<DisplayEntry>::insert`: SwapDepths 0x009DB280 and AddDisplayObject
+  0x009DB470 call insert (0x009DB200). `insert` is `GINLINE` (`__forceinline`) in GTLTypes.h. As plain `inline`
+  DisplayList, MovieRoot, StyledText, TextDocView, TextField, TextHighlighter and TextLineBuffer match without the
+  noinline instantiations, but `GFxButtonCharacterDef::Read` 0x0096FAC0 inlines both of its inserts in the exe and
+  calls them out of line (890 bytes against 1216; with an implicit GFxButtonRecord copy constructor only the
+  second stays out of line, 1056 bytes).
+- GFxFontCompactor.cpp `noinline` `GPodBVector<UByte, 12>::push_back`: without it
+  `GFxPathDataEncoder::WriteLine` 0x009D8F50 inlines the pushes (827 bytes against 649).
+- GFxMovieRoot.cpp `ProcessLoadVars` 0x00956640: `#pragma inline_depth(1)` and the LocationInfo built by placement
+  new into a `UInt` array, destroyed by an explicit destructor call. The exe calls the LocationInfo destructor out of
+  line (0x00913500) where ProcessLoadXML/ProcessLoadCSS inline it. A plain block-local LocationInfo, with or without
+  the pragma, a nested block for the file name, and `GPtr<GFile> pfile = *OpenFile(...)` all inline the destructor
+  (356 bytes against 309).
