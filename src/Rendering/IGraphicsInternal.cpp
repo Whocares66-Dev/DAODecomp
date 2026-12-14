@@ -44,7 +44,6 @@
 #include "GFxMovieView.h"
 #include "GuiMovieRef.h"
 #include "Graphics/TextureInternal.h"
-#include "dao_vc8_intrin.h"
 #include "GUI/GUISystem.h"
 #include "Diagnostics.h"
 #include "GraphicsStructures.h"
@@ -818,17 +817,10 @@ void Eclipse::IGraphicsInternal::SaveScreenshots()
     }
 }
 
-static inline bool IsCurrentMovie(const DefaultSet<GuiMovieEntry>::Iterator &it)
-{
-    bool valid = static_cast<const volatile bool &>(it.second);
-    _ReadWriteBarrier();
-    return valid;
-}
-
 static inline const GuiMovieEntry &CurrentGuiMovie(const DefaultSet<GuiMovieEntry> &movies,
-                                                   const DefaultSet<GuiMovieEntry>::Iterator &it, bool valid)
+                                                   const DefaultSet<GuiMovieEntry>::Iterator &it)
 {
-    return valid ? *it.first : *movies.defaultValue;
+    return it.second ? *it.first : *movies.defaultValue;
 }
 
 // FUNCTION: 0x00528640
@@ -843,7 +835,7 @@ void Eclipse::IGraphicsInternal::DisplayMovies()
         DefaultSet<GuiMovieEntry>::Iterator it;
         for (guiMovies.Begin(it); it.second; guiMovies.Next(it))
         {
-            const GuiMovieEntry &entry = CurrentGuiMovie(guiMovies, it, it.second);
+            const GuiMovieEntry &entry = CurrentGuiMovie(guiMovies, it);
             if (entry.safePtr.IsValid() && entry.first->GetVisible() &&
                 (entry.first->GetDirtyFlag(true) || entry.dirty))
             {
@@ -876,22 +868,17 @@ bool Eclipse::IGraphicsInternal::DrawGuiMovies()
 {
     if (hideInterface)
         return true;
-    if (fieldF0 == 0)
-        return true;
-
-    Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
-    driver->SetClearStencil(0);
-    driver->Clear(4);
-    Renderer::ScaleformRenderer *scaleform = fieldF0;
-    scaleform->renderingToScreen = true;
-    DefaultSet<GuiMovieEntry>::Iterator it;
-    guiMovies.Begin(it);
-    bool valid = IsCurrentMovie(it);
-    while (valid)
+    if (fieldF0)
     {
-        DrawGuiMovie(CurrentGuiMovie(guiMovies, it, valid));
-        guiMovies.Next(it);
-        valid = it.second;
+        Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
+        driver->SetClearStencil(0);
+        driver->Clear(4);
+        fieldF0->renderingToScreen = true;
+        DefaultSet<GuiMovieEntry>::Iterator it;
+        for (guiMovies.Begin(it); it.second; guiMovies.Next(it))
+        {
+            DrawGuiMovie(CurrentGuiMovie(guiMovies, it));
+        }
     }
     return true;
 }
@@ -1759,7 +1746,7 @@ void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty()
     __pragma(inline_depth()) ECBase::ECDynArray<GuiMovieEntry> movies(0);
     for (guiMovies.Begin(it); it.second; guiMovies.Next(it))
     {
-        const GuiMovieEntry *entry = &CurrentGuiMovie(guiMovies, it, it.second);
+        const GuiMovieEntry *entry = &CurrentGuiMovie(guiMovies, it);
         if (entry->safePtr.IsValid())
         {
             // The original erases the node at 0x0052BC3F before copying its entry at 0x0052BC49.
