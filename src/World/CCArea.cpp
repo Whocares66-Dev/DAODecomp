@@ -5205,8 +5205,8 @@ int CCArea::Update(float dt)
     GameModeController *gm = g_clientExoApp->gameModeController;
     if (gm != 0)
     {
-        scene->SetCutoff(gm->roofFadeValueCopy, gm->roofFadeFlag);
-        gm->roofFadeFlag = 0;
+        scene->SetCutoff(gm->roofCutoff.value, gm->roofCutoff.flag);
+        gm->roofCutoff.flag = false;
     }
     if (updateActive != 0)
     {

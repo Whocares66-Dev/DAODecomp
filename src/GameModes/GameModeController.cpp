@@ -336,7 +336,7 @@ void GameModeController::SetRoofFade(bool fadeOut, float length, bool flag)
         StartRoofFade(roofFade, roofFade.current, 0.0f, length);
     else
         StartRoofFade(roofFade, roofFade.current, 1.0f, length);
-    roofFadeFlag = flag;
+    roofCutoff.flag = flag;
 }
 
 // From src/GameModes/0x006402F0_GameModeController_OnPausedChanged.cpp
@@ -533,18 +533,8 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
 // FUNCTION: 0x00640E40 GameModeController::`scalar deleting destructor'
 
 // FUNCTION: 0x00640FF0 ECBase::ECDynArray<GameModeRequest>::ECDynArray
-// FUNCTION: 0x00641050
-GameModeController::GameModeController(const GameModeController &other)
-    : SmartData::SmartObject(other), modes(other.modes), cameraRig(other.cameraRig),
-      cameraController(other.cameraController), currentModeAttribute(other.currentModeAttribute),
-      currentModeObject(other.currentModeObject), currentMode(other.currentMode),
-      requestedFromMode(other.requestedFromMode), requestForce(other.requestForce),
-      clearedAtSwitch(other.clearedAtSwitch), previousMode(other.previousMode), baseRequest(other.baseRequest),
-      requestQueue(other.requestQueue), orders(other.orders), roofFade(other.roofFade)
-{
-    // The copy includes the three bytes of padding after roofFadeFlag.
-    memcpy(&roofFadeValueCopy, &other.roofFadeValueCopy, 8);
-}
+// Clone emits the compiler-generated copy constructor.
+// FUNCTION: 0x00641050 GameModeController::GameModeController
 
 // FUNCTION: 0x006411A0 ECBase::ECDynArray<GameModeRequest>::ECDynArray
 // FUNCTION: 0x00641220 ECBase::ECDynArray<GameModeRequest>::InsertAt
@@ -555,8 +545,8 @@ GameModeController::GameModeController()
       currentModeObject(0), currentMode(ScriptConst::GM_INVALID), requestedFromMode(ScriptConst::GM_INVALID),
       requestForce(0), clearedAtSwitch(0), previousMode(ScriptConst::GM_INVALID), orders(new Orders)
 {
-    roofFadeValueCopy = 0.0f;
-    roofFadeFlag = false;
+    roofCutoff.value = 0.0f;
+    roofCutoff.flag = false;
     roofFade.active = false;
     roofFade.from = 1.0f;
     roofFade.to = 1.0f;
@@ -808,7 +798,7 @@ void GameModeController::Update(float dt)
     if (GameMode *active = currentModeObject)
         active->Update(dt);
     roofFade.Advance(dt);
-    roofFadeValueCopy = roofFade.current;
+    roofCutoff.value = roofFade.current;
 }
 
 // From src/GameModes/0x00642010_GameModeController_Shutdown.cpp

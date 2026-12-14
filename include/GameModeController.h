@@ -53,15 +53,15 @@ class GameModeController : public SmartData::SmartObject
     // // override slot 1 of the table at +28, 0x00640C30 (not declared: secondary
     // table) virtual ~GameModeController();  // override slot 0 of the table at
     // +32, 0x00640C40 (not declared: secondary table)
-    void ClearRequests();                                // 0x00641700
-    void DestroyModes();                                 // 0x0063FFA0
-    GameModeController(const GameModeController &other); // 0x00641050
-    GameModeController();                                // 0x00641370
-    int GetGameMode();                                   // 0x00640060
-    bool HasLoadingRequest();                            // 0x00640360
-    int Initialize(int startMode);                       // 0x00641870
-    bool IsLoading();                                    // 0x00640070
-    void OnPausedChanged(bool paused);                   // 0x006402F0
+    void ClearRequests(); // 0x00641700
+    void DestroyModes();  // 0x0063FFA0
+    // 0x00641050: the compiler-generated copy constructor (Clone)
+    GameModeController();              // 0x00641370
+    int GetGameMode();                 // 0x00640060
+    bool HasLoadingRequest();          // 0x00640360
+    int Initialize(int startMode);     // 0x00641870
+    bool IsLoading();                  // 0x00640070
+    void OnPausedChanged(bool paused); // 0x006402F0
     static ECBase::ECString s_screenshotPrefix;
     void SetGameMode(int mode, int force, GameModeData *data); // 0x006414A0
     void SetRoofFade(bool on, float length, bool flag);        // 0x00640250
@@ -88,10 +88,14 @@ class GameModeController : public SmartData::SmartObject
     Orders *orders;                                   // +0xAC: one byte the constructor allocates and the
                                                       // destructor frees
     Math::SineFade roofFade;                          // +0xB0
-    float roofFadeValueCopy;                          // +0xD0
-    bool roofFadeFlag;                                // +0xD4 structs.csv; a bool: CCArea::Update 0x0068AF30
-                                                      // passes it to SetCutoff without conversion
-    char pad_00D5[0x3];                               // +0xD5 to the end, nothing proves a field
+    // The roof cutoff CCArea::Update 0x0068AF30 passes to SetCutoff: the faded value and the flag (a bool, passed
+    // without conversion). One 8-byte block: the copy constructor 0x00641050 copies it as two dwords.
+    struct RoofCutoff
+    {
+        float value; // +0x0
+        bool flag;   // +0x4
+    };
+    RoofCutoff roofCutoff; // +0xD0
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
