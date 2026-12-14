@@ -269,7 +269,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                             ECBase::ECString *name); // 0x006985F0
     void DispatchAnimationEvents(bool soundOnly);    // 0x0069A600
     EventListener *FindEventListener(int eventType); // 0x00697350
-    int FindNearestByTag(ECBase::ECString *tag, unsigned char includeInactive, float maxDistance,
+    int FindNearestByTag(const ECBase::ECString *tag, unsigned char includeInactive, float maxDistance,
                          unsigned char *found);                  // 0x006973B0
     int ForScript_IsDead();                                      // 0x00695300
     void ForScript_RemoveCommand(short commandId);               // 0x0073C9E0

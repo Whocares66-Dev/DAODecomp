@@ -40,7 +40,7 @@ class CVirtualMachine
     int StackPushEngineStructure(int type, void *structure);                // 0x00A2D920
     int StackPushObject(int value);                                         // 0x00A2D980
     void RunDebugSession(int *programCounter);                              // 0x00A2D9C0
-    int LoadScript(ECBase::ECString *scriptName);                           // 0x00A2DC10
+    int LoadScript(const ECBase::ECString *scriptName);                     // 0x00A2DC10
     int PushScript(CVirtualMachineScript *scriptState);                     // 0x00A2DE20
     int StackPushNewArray(int arrayType);                                   // 0x00A2F140
     int StackPopInteger(int *out);                                          // 0x00A2F3C0
@@ -58,7 +58,7 @@ class CVirtualMachine
     int RunScriptChunk(int *pc, unsigned char *code, int codeSize,
                        ResumeRecord *extra);   // 0x00A301B0
     int RunLoadedScript(int param, char keep); // 0x00A31D00
-    int RunScript(ECBase::ECString *script, int id, int valid,
+    int RunScript(const ECBase::ECString &script, int id, int valid,
                   int eventType);                                             // 0x00A31E70
     int RunScriptSituation(CVirtualMachineScript *savedScript, int a, int b); // 0x00A320B0
 

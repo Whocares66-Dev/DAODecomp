@@ -2729,7 +2729,7 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
             key.mode = 0xf;
             variables->ForScript_SetLocalString(&key, &args, 0, true);
         }
-        g_pVirtualMachine->RunScript(&script, objectId, objectId != 0xffffffff, -1);
+        g_pVirtualMachine->RunScript(script, objectId, objectId != 0xffffffff, -1);
         return L"Success";
     }
 }
@@ -2738,7 +2738,7 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
 
 // From src/Scripting/0x006D84B0_CClientVirtualMachineCommands_ReportMessage.cpp
 // FUNCTION: 0x006D84B0
-void CClientVirtualMachineCommands::ReportMessage(ECBase::ECString *text)
+void CClientVirtualMachineCommands::ReportMessage(const ECBase::ECString *text)
 {
     if (text->size() != 0)
     {

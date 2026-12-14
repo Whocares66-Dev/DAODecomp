@@ -63,11 +63,11 @@ class ECString : public PoolString
     size_type find_last_of(const wchar_t *chars, size_type offset = npos) const;     // 0x004C10F0
     size_type find_last_not_of(const wchar_t *chars, size_type offset = npos) const; // 0x004C1120
 
-    unsigned long long ToInt64();                         // 0x004C0A10
-    bool EqualsNoCase(const ECString &other) const;       // 0x004C0A50
-    bool EqualsNoCase(const wchar_t *str) const;          // 0x004C0AA0
+    unsigned long long ToInt64();                                     // 0x004C0A10
+    bool EqualsNoCase(const ECString &other) const;                   // 0x004C0A50
+    bool EqualsNoCase(const wchar_t *str) const;                      // 0x004C0AA0
     bool PrefixEqualsNoCase(const ECString *other, unsigned n) const; // 0x004C0B00
-    bool EqualsNoCase(const wchar_t *s, unsigned count) const; // 0x004C0B60
+    bool EqualsNoCase(const wchar_t *s, unsigned count) const;        // 0x004C0B60
 
     // const: std::_Mismatch<const ECString *> calls it (inline in
     // std::_Equal 0x004ABE60)
@@ -113,8 +113,8 @@ class ECString : public PoolString
     PoolCharString ToUtf8();                               // 0x004C2CC0
     // Each wide character's low byte, no code page, into a pool char string
     // returned by value.
-    PoolCharString ToNarrow() const;                                    // 0x004C3AE0
-    bool StartsWith(wchar_t *s, unsigned n);                            // 0x004C2E50
+    PoolCharString ToNarrow() const;                                        // 0x004C3AE0
+    bool StartsWith(const wchar_t *s, unsigned n) const;                    // 0x004C2E50
     int ReplaceFirst(const ECString &from, const ECString &to, int start);  // 0x004C2FC0
     void ReplaceAll(const ECString &from, const ECString &to);              // 0x004C3000
     static void __cdecl Format(ECString *dest, const wchar_t *format, ...); // 0x004C3030
@@ -138,17 +138,17 @@ class ECString : public PoolString
     ECString(float value, const wchar_t *format);         // 0x004C2910
     ECString(double value, const wchar_t *format);        // 0x004C29E0
 
-    ECString Left(unsigned n) const; // 0x004C30F0
+    ECString Left(unsigned n) const;  // 0x004C30F0
     ECString Right(unsigned n) const; // 0x004C31A0
     ECString CheckedSubstring(unsigned offset,
                               unsigned count) const; // 0x004C3250
     ECString Trim(const wchar_t *chars) const;       // 0x004C3310
     bool RemoveInvalidCharacters(bool lowercase, bool addAtDot,
-                                 bool addPunctuation);   // 0x004C3CF0
-    void Assign(const char *s);                          // 0x004C4430
+                                 bool addPunctuation);                    // 0x004C3CF0
+    void Assign(const char *s);                                           // 0x004C4430
     void Split(const wchar_t *delims, ECDynArray<ECString> *parts) const; // 0x004C4C20
-    std::wostream &WriteTo(std::wostream &stream) const; // 0x004C4BC0
-    std::wistream &ReadFrom(std::wistream &stream);      // 0x004C4BE0
+    std::wostream &WriteTo(std::wostream &stream) const;                  // 0x004C4BC0
+    std::wistream &ReadFrom(std::wistream &stream);                       // 0x004C4BE0
 
     __forceinline unsigned GetLength() const
     {

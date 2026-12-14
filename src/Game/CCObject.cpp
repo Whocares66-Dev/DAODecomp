@@ -810,7 +810,7 @@ Graphics::IBaseObject *CCObject::GetCurrentModel()
 void CCObject::PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, const ECBase::ECString &name,
                               const ECBase::ECString &treeName, bool rootMotion)
 {
-    GetAnimation()->SetCurrentAnimation(anim, speed, blend, zero, &name, &treeName, rootMotion);
+    GetAnimation()->SetCurrentAnimation(anim, speed, blend, zero, name, treeName, rootMotion);
     if (rootMotion)
     {
         AnimBase *b = GetAnimation();
@@ -1677,7 +1677,7 @@ void CCObject::RunScriptWithEvent(CScriptEvent *scriptEvent, ECBase::ECString *s
 {
     CScriptEvent *prev = currentScriptEvent;
     currentScriptEvent = scriptEvent;
-    g_pVirtualMachine->RunScript(script, CGameObject_data.Get(), 1, scriptEvent->type);
+    g_pVirtualMachine->RunScript(*script, CGameObject_data.Get(), 1, scriptEvent->type);
     currentScriptEvent = prev;
 }
 
@@ -1695,7 +1695,7 @@ EventListener *CCObject::FindEventListener(int eventType)
 }
 
 // FUNCTION: 0x006973B0
-int CCObject::FindNearestByTag(ECBase::ECString *tag, unsigned char includeInactive, float maxDistance,
+int CCObject::FindNearestByTag(const ECBase::ECString *tag, unsigned char includeInactive, float maxDistance,
                                unsigned char *found)
 {
     int bestIndex = -1;
@@ -2303,7 +2303,7 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
                                  SmartData::ObserverNotification> &objectId = CGameObject_data;
             int type = ev->type;
             int id = objectId.Get();
-            g_pVirtualMachine->RunScript(name, id, 1, type);
+            g_pVirtualMachine->RunScript(*name, id, 1, type);
             SpellRimSlots::OnScriptEvent(ev);
             int listenerType = ev->type;
             EventListener *entry = FindEventListener(listenerType);
@@ -2493,7 +2493,7 @@ void CCObject::EventHandler(int event, int a, AIEventPayload payload, int b, int
         return;
     }
     int objectId = CGameObject_data.Get();
-    g_pVirtualMachine->RunScript(eventData->GetString(0), objectId, 1, -1);
+    g_pVirtualMachine->RunScript(*eventData->GetString(0), objectId, 1, -1);
 }
 
 // From src/Game/0x00698C00_CCObject_SetEventEnabled.cpp
@@ -2639,7 +2639,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
             GetAnimation()->nextAnimId = id;
             ECBase::ECString tree(L"");
             ECBase::ECString name(L"");
-            GetAnimation()->SetCurrentAnimation(id, 1.0f, 2.5f, 0.0f, &name, &tree, true);
+            GetAnimation()->SetCurrentAnimation(id, 1.0f, 2.5f, 0.0f, name, tree, true);
         }
         if (EffectsHolder::HasEffectList(saveStruct))
             SEffectsHolder::ReadFromSave(0, 0, saveStruct);

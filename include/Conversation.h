@@ -49,47 +49,47 @@ class Conversation
     static void BindObjectForSceneByObjectId(unsigned int objectId); // 0x007F27D0
     bool BindParticipant(unsigned int objectId);                     // 0x007F1E90
     static void BuildVoiceOverName(int lineStrref, const ECBase::ECString &bankName, ECBase::ECString *outEventPath,
-                                   ECBase::ECString *outLineName); // 0x007F2B70
-    Conversation();                                                // 0x007F1850
-    Participant *FindParticipant(unsigned int participantId);      // 0x007EF400
+                                   ECBase::ECString *outLineName);     // 0x007F2B70
+    Conversation();                                                    // 0x007F1850
+    Participant *FindParticipant(unsigned int participantId);          // 0x007EF400
     int FirstAvailable(unsigned int count, const unsigned int *lines); // 0x007F1100
     int FirstAvailableReply(unsigned int count,
-                            const unsigned int *lines);      // 0x007F11F0
-    int FirstAvailableStart();                               // 0x007F14D0
-    int GetAnimation(unsigned int line);                     // 0x007F0050
-    int GetLineCount();                                          // 0x007F0010
-    int GetLineIcon(int lineIndex);                              // 0x007F0120
-    LocString GetLineLocString(unsigned int line);               // 0x007F00F0
-    ECBase::ECString GetResRef();                                // 0x0068CAE0
-    const wchar_t *GetLineSlideShowTexture(int lineIndex);       // 0x007F01C0
-    const wchar_t *GetLineSpeakerTag(int lineIndex);             // 0x007F03D0
-    const wchar_t *GetLineStageName(int lineIndex);              // 0x007F0170
-    const wchar_t *GetVOBank();                                           // 0x0068CFD0
-    bool HasParticipant(unsigned int objectId);                  // 0x007F0930
-    bool IsLineAvailable(unsigned int line);                     // 0x007F0D30
-    bool IsLineNoVOIngame(unsigned int lineIndex);               // 0x0068D8A0
-    bool LeaveDialogueMode(bool endConversation);                // 0x007EED70
-    unsigned int LineListener(unsigned int index);               // 0x007F02F0
-    unsigned int LineSpeaker(unsigned int lineIndex);            // 0x007F0210
-    CutscenePlayer *MakeLineCutscene(int lineId);                // 0x007F0960
-    void MarkLineSeenInGame(int line);                           // 0x007F1700
-    void MarkLineUsedThisConversation(unsigned int line);        // 0x007F1640
-    void OnMissingSpeaker(int line);                             // 0x00455850 (folded Stub::NoOp_4)
-    void MarkParticipantForRemoval(unsigned int objectId);       // 0x007F0770
+                            const unsigned int *lines);    // 0x007F11F0
+    int FirstAvailableStart();                             // 0x007F14D0
+    int GetAnimation(unsigned int line);                   // 0x007F0050
+    int GetLineCount();                                    // 0x007F0010
+    int GetLineIcon(int lineIndex);                        // 0x007F0120
+    LocString GetLineLocString(unsigned int line);         // 0x007F00F0
+    ECBase::ECString GetResRef();                          // 0x0068CAE0
+    const wchar_t *GetLineSlideShowTexture(int lineIndex); // 0x007F01C0
+    const wchar_t *GetLineSpeakerTag(int lineIndex);       // 0x007F03D0
+    const wchar_t *GetLineStageName(int lineIndex);        // 0x007F0170
+    const wchar_t *GetVOBank();                            // 0x0068CFD0
+    bool HasParticipant(unsigned int objectId);            // 0x007F0930
+    bool IsLineAvailable(unsigned int line);               // 0x007F0D30
+    bool IsLineNoVOIngame(unsigned int lineIndex);         // 0x0068D8A0
+    bool LeaveDialogueMode(bool endConversation);          // 0x007EED70
+    unsigned int LineListener(unsigned int index);         // 0x007F02F0
+    unsigned int LineSpeaker(unsigned int lineIndex);      // 0x007F0210
+    CutscenePlayer *MakeLineCutscene(int lineId);          // 0x007F0960
+    void MarkLineSeenInGame(int line);                     // 0x007F1700
+    void MarkLineUsedThisConversation(unsigned int line);  // 0x007F1640
+    void OnMissingSpeaker(int line);                       // 0x00455850 (folded Stub::NoOp_4)
+    void MarkParticipantForRemoval(unsigned int objectId); // 0x007F0770
     unsigned char Open(unsigned int ownerId, unsigned int otherId, const ECBase::ECString *dlgName); // 0x007EF310
-    bool OfferReplies(int line);                   // 0x007F1A40
-    bool GetRevertAnim(unsigned int line);         // 0x007F00A0
-    bool PlayLine(int line);                       // 0x007F1EF0
-    bool PlayStartLine();                          // 0x007F2370
-    bool PlotConditionHolds(ECBase::ECString *plotGuid, int flag,
-                            bool expected);                        // 0x007EF090
-    bool ReleaseAllParticipants(bool onlyMarked);                  // 0x007F0870
-    static void __cdecl ReleaseObjectFromScene(CCObject *param_1); // 0x007F2800
+    bool OfferReplies(int line);                                                                     // 0x007F1A40
+    bool GetRevertAnim(unsigned int line);                                                           // 0x007F00A0
+    bool PlayLine(int line);                                                                         // 0x007F1EF0
+    bool PlayStartLine();                                                                            // 0x007F2370
+    bool PlotConditionHolds(const ECBase::ECString &plotGuid, int flag,
+                            bool expected);                              // 0x007EF090
+    bool ReleaseAllParticipants(bool onlyMarked);                        // 0x007F0870
+    static void __cdecl ReleaseObjectFromScene(CCObject *param_1);       // 0x007F2800
     static void ReleaseObjectFromSceneByObjectId(unsigned int objectId); // 0x007F2D50
-    bool ReleaseParticipant(unsigned int objectId);                // 0x007F0790
-    void RemoveMarkedParticipants();                               // 0x007F12E0
-    void RemoveParticipant(unsigned int creatureId);               // 0x007F1370
-    static int __cdecl ResolveObjectTag(ECBase::ECString *tag, int ownerId, int includeInactive, int index,
+    bool ReleaseParticipant(unsigned int objectId);                      // 0x007F0790
+    void RemoveMarkedParticipants();                                     // 0x007F12E0
+    void RemoveParticipant(unsigned int creatureId);                     // 0x007F1370
+    static int __cdecl ResolveObjectTag(const ECBase::ECString &tag, int ownerId, int includeInactive, int index,
                                         unsigned char *foundFlag); // 0x007F2D80
     bool RunAction(const wchar_t *script, int scriptParameter, const wchar_t *plotGuid, int plotFlag,
                    unsigned char plotValue);                       // 0x007EEDC0

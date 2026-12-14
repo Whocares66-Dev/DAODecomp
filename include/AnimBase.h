@@ -158,8 +158,8 @@ class AnimBase
     void ReleaseClipAttachments(const ECBase::ECString &clip); // 0x00A603C0
     void ReleaseTransitionMap();                               // 0x00A5CA00
     void SetAnimationPaused(unsigned char paused);             // 0x00A5D820
-    void SetCurrentAnimation(int animId, float speed, float blend, float startOffset, const ECBase::ECString *name,
-                             const ECBase::ECString *treeName,
+    void SetCurrentAnimation(int animId, float speed, float blend, float startOffset, const ECBase::ECString &name,
+                             const ECBase::ECString &treeName,
                              bool startRootMotion); // 0x00A5FCC0
     void SetCurrentAnimationByName(const ECBase::ECString *name, float speed, float blend, float startOffset,
                                    const ECBase::ECString *treeName,

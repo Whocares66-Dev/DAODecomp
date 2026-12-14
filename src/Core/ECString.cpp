@@ -455,7 +455,7 @@ ECBase::PoolCharString ECBase::ECString::ToUtf8()
 }
 
 // FUNCTION: 0x004C2E50
-bool ECBase::ECString::StartsWith(wchar_t *s, unsigned n)
+bool ECBase::ECString::StartsWith(const wchar_t *s, unsigned n) const
 {
     if (!s)
         s = s_emptyChars;

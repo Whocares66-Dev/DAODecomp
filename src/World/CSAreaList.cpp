@@ -41,7 +41,7 @@ void CSAreaList::RunPRCScripts()
     {
         ECBase::ECString *s;
         s = &prcScripts[i];
-        g_pVirtualMachine->RunScript(s, controlled, 1, 0x50);
+        g_pVirtualMachine->RunScript(*s, controlled, 1, 0x50);
     }
 }
 

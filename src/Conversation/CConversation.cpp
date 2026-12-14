@@ -48,13 +48,6 @@
 
 extern const unsigned int DAT_00AF046C;
 
-// The engine takes mutable pointers to temporary strings. Keep each implicit
-// conversion alive for the entire call.
-static inline ECBase::ECString *StringArgument(const ECBase::ECString &value)
-{
-    return const_cast<ECBase::ECString *>(&value);
-}
-
 static inline void PushBackUnique(ECBase::ECDynArray<unsigned int> &v, unsigned int value)
 {
     if (v.IndexOf(value) == -1)
@@ -136,7 +129,7 @@ bool Conversation::RunAction(const wchar_t *script, int scriptParameter, const w
     bool result = true;
     if (*script != L'\0')
     {
-        result &= g_pVirtualMachine->RunScript(StringArgument(script), ownerId, 1, -1) != 0;
+        result &= g_pVirtualMachine->RunScript(script, ownerId, 1, -1) != 0;
     }
     if (*plotGuid != L'\0')
     {
@@ -201,9 +194,9 @@ const wchar_t *ConversationFile::EndScript()
 
 // From src/Conversation/0x007EF090_Conversation_PlotConditionHolds.cpp
 // FUNCTION: 0x007EF090
-bool Conversation::PlotConditionHolds(ECBase::ECString *plotGuid, int flag, bool expected)
+bool Conversation::PlotConditionHolds(const ECBase::ECString &plotGuid, int flag, bool expected)
 {
-    if (plotGuid->empty())
+    if (plotGuid.empty())
     {
         return true;
     }
@@ -211,7 +204,7 @@ bool Conversation::PlotConditionHolds(ECBase::ECString *plotGuid, int flag, bool
     CCPlayer *player = g_clientExoApp->player;
     if (player != 0 && player->party != 0 && player->party->plotManager != 0)
     {
-        bool r = player->party->plotManager->GetPlotFlag(plotGuid, flag, 1, ownerId);
+        bool r = player->party->plotManager->GetPlotFlag(&plotGuid, flag, 1, ownerId);
         matches = (r ? true : false) == expected;
     }
     return matches;
@@ -684,7 +677,7 @@ unsigned int Conversation::LineSpeaker(unsigned int lineIndex)
     const wchar_t *defaultValue = L"";
     const wchar_t *s =
         Gff4::StringPtrById(dlgImage.GetLine(lineIndex), Gff4::FieldId::ConversationLineSpeaker, &defaultValue);
-    unsigned int result = ResolveObjectTag(StringArgument(s), ownerId, 0, 0, 0);
+    unsigned int result = ResolveObjectTag(s, ownerId, 0, 0, 0);
     if (result == 0xffffffff)
         return ownerId;
     return result;
@@ -697,7 +690,7 @@ unsigned int Conversation::LineListener(unsigned int index)
     const wchar_t *defaultValue = L"";
     const wchar_t *s =
         Gff4::StringPtrById(dlgImage.GetLine(index), Gff4::FieldId::ConversationLineListener, &defaultValue);
-    unsigned int result = ResolveObjectTag(StringArgument(s), ownerId, 0, 0, 0);
+    unsigned int result = ResolveObjectTag(s, ownerId, 0, 0, 0);
     if (result == 0xffffffff)
         return otherId;
     return result;
@@ -727,7 +720,7 @@ bool Conversation::RunLineConditionScript(int line)
     {
         return true;
     }
-    int ret = g_pVirtualMachine->RunScript(&script, ownerId, 1, -1);
+    int ret = g_pVirtualMachine->RunScript(script, ownerId, 1, -1);
     if (ret == 1)
     {
         if (g_pVirtualMachine->GetReturnInteger(&retType, &retValue) != 0 && retType == Scripting::ScriptType::Int)
@@ -778,7 +771,7 @@ void Conversation::ApplyLineActiveSwitches(int line, int phase)
         do
         {
             ECBase::ECString key(dlg->GetLineActiveKeyTag(line, index));
-            unsigned int id = ResolveObjectTag(StringArgument(key.c_str()), ownerId, 1, 0, 0);
+            unsigned int id = ResolveObjectTag(key.c_str(), ownerId, 1, 0, 0);
             if (id != 0xffffffff)
             {
                 CCCreature *creature = g_clientExoApp->GetCreatureById(id);
@@ -965,7 +958,7 @@ bool Conversation::IsLineAvailable(unsigned int line)
     bool underLimit = passedLineCount < 1000u;
     bool scriptOk = RunLineConditionScript(line);
     ConversationFile *file = &dlgImage;
-    bool holds = PlotConditionHolds(StringArgument(file->LineCondPlotGuid(line)), file->LineCondPlotFlag(line),
+    bool holds = PlotConditionHolds(file->LineCondPlotGuid(line), file->LineCondPlotFlag(line),
                                     file->LineCondPlotTest(line) != 0);
     bool notSeen = !WasLineSeenInGame(line);
     bool notUsed = !WasLineUsedThisConversation(line);
@@ -1698,7 +1691,7 @@ void __cdecl Conversation::ReleaseObjectFromScene(CCObject *object)
                 }
                 else
                 {
-                    anim->SetCurrentAnimation(1, 1.0f, 2.5f, 0.0f, StringArgument(L""), StringArgument(L""), true);
+                    anim->SetCurrentAnimation(1, 1.0f, 2.5f, 0.0f, L"", L"", true);
                 }
                 anim->ReapplyCurrentAnimation();
                 AnimBase *ab = creature->GetAnimation();
@@ -1746,8 +1739,7 @@ void Conversation::BuildVoiceOverName(int lineStrref, const ECBase::ECString &ba
     CCCreature *creature;
     bool female = g_clientExoApp &&
                   (creature = g_clientExoApp->GetCreatureById(GetPartyLeader(g_clientExoApp->GetParty())->Get())) &&
-                  creature->GetGender() == ScriptConst::GENDER_FEMALE &&
-                  SoundManager::Get()->EventExists(StringArgument(base + L"_f"));
+                  creature->GetGender() == ScriptConst::GENDER_FEMALE && SoundManager::Get()->EventExists(base + L"_f");
 
     const wchar_t *suffix = female ? L"_f" : L"_m";
     if (outEventPath)
@@ -1775,25 +1767,25 @@ void Conversation::ReleaseObjectFromSceneByObjectId(unsigned int objectId)
 
 // From src/Conversation/0x007F2D80_Conversation_ResolveObjectTag.cpp
 // FUNCTION: 0x007F2D80
-int __cdecl Conversation::ResolveObjectTag(ECBase::ECString *tag, int ownerId, int includeInactive, int index,
+int __cdecl Conversation::ResolveObjectTag(const ECBase::ECString &tag, int ownerId, int includeInactive, int index,
                                            unsigned char *foundFlag)
 {
-    if (*tag == L"OWNER")
+    if (tag == L"OWNER")
         return ownerId;
-    if (*tag == L"PLAYER")
+    if (tag == L"PLAYER")
     {
         CCParty *party = g_clientExoApp->GetParty();
         return party->leader.Get();
     }
-    unsigned length = tag->length();
+    unsigned length = tag.length();
 
-    if (length > 9 && tag->StartsWith(L"HENCH", 5))
+    if (length > 9 && tag.StartsWith(L"HENCH", 5))
     {
         CCParty *party = g_clientExoApp->GetParty();
         ECBase::ECDynArray<unsigned int> list(party->activePartyIds);
-        if (tag->GetAt(5) == L':')
+        if (tag.GetAt(5) == L':')
         {
-            ECBase::ECString name = tag->CheckedSubstring(6, ECBase::ECString::npos);
+            ECBase::ECString name = tag.CheckedSubstring(6, ECBase::ECString::npos);
             for (unsigned int i = 1; i < list.size(); ++i)
             {
                 CCObject *obj = g_clientExoApp->GetObjectById(list[i]);
@@ -1807,7 +1799,7 @@ int __cdecl Conversation::ResolveObjectTag(ECBase::ECString *tag, int ownerId, i
         {
             if (index == 0)
             {
-                index = tag->CheckedSubstring(9, ECBase::ECString::npos).WideToLongSigned();
+                index = tag.CheckedSubstring(9, ECBase::ECString::npos).WideToLongSigned();
             }
             const unsigned int slot = index;
             if (list.size() > slot)
@@ -1827,7 +1819,7 @@ int __cdecl Conversation::ResolveObjectTag(ECBase::ECString *tag, int ownerId, i
             obj = g_clientExoApp->GetCreatureById(leader);
         }
         if (obj)
-            return obj->FindNearestByTag(tag, includeInactive, 0.0f, foundFlag);
+            return obj->FindNearestByTag(&tag, includeInactive, 0.0f, foundFlag);
     }
     return -1;
 }

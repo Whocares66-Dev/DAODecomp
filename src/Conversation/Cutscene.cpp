@@ -482,7 +482,7 @@ void CutscenePlayer::SetView(const Math::Vector4f *position, const Quaternion *o
 unsigned int CutscenePlayer::ResolveTag(ECBase::ECString *tag, int n)
 {
     unsigned char resolved = 0;
-    return Conversation::ResolveObjectTag(tag, ownerId, 0, n, &resolved);
+    return Conversation::ResolveObjectTag(*tag, ownerId, 0, n, &resolved);
 }
 
 // FUNCTION: 0x007CD0D0

@@ -276,7 +276,7 @@ void GameModeCutscene::Leave(int arg)
     }
     if (script.size() != 0)
     {
-        g_pVirtualMachine->RunScript(&script, -1, 0, -1);
+        g_pVirtualMachine->RunScript(script, -1, 0, -1);
     }
     g_clientExoApp->SetWorldClocksStopped(false);
     g_clientExoApp->guiSystem->CloseConversation();

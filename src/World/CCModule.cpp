@@ -277,7 +277,7 @@ void CCModule::RunEventScript(CScriptEvent *ev, ECBase::ECString *script, bool f
 {
     CScriptEvent *prev = currentEvent;
     currentEvent = ev;
-    g_pVirtualMachine->RunScript(script, CGameObject_data.Get(), 1, ev->type);
+    g_pVirtualMachine->RunScript(*script, CGameObject_data.Get(), 1, ev->type);
     if (fire)
     {
         delete ev;

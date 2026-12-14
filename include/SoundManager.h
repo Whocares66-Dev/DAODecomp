@@ -129,7 +129,7 @@ class SoundManager
     void StopAllEmitters();                                                                     // 0x005BA090
     unsigned char LoadProject(const ECBase::ECString *name, unsigned char precache);            // 0x005BA220
     bool SyncProjects();                                                                        // 0x005BB040
-    bool EventExists(ECBase::ECString *name);                                                   // 0x005BBBD0
+    bool EventExists(const ECBase::ECString &name);                                             // 0x005BBBD0
     void Shutdown();                                                                            // 0x005BBF60
     void UpdatePlaybackLimits();                                                                // 0x005BBFF0
     void ApplyVolumeOptions(const SoundOptions *options);                                       // 0x005BC2F0

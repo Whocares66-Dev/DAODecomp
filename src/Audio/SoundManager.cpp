@@ -2397,21 +2397,21 @@ void MusicController::EndCreditsMusic()
 }
 
 // FUNCTION: 0x005BBBD0
-bool SoundManager::EventExists(ECBase::ECString *name)
+bool SoundManager::EventExists(const ECBase::ECString &name)
 {
     SoundEventInstance instance;
-    if (instance.content->LoadEvent(name, false, false))
+    if (instance.content->LoadEvent(&name, false, false))
     {
         return true;
     }
     ECBase::ECString folder;
     ECBase::ECString suffix;
-    int slash = name->find_last_of(L"/");
+    int slash = name.find_last_of(L"/");
     if (slash >= 0)
     {
         unsigned next = slash + 1;
-        folder = name->Left(next).ToLowerAscii();
-        suffix = name->CheckedSubstring(next, ECBase::ECString::npos);
+        folder = name.Left(next).ToLowerAscii();
+        suffix = name.CheckedSubstring(next, ECBase::ECString::npos);
     }
     if (folder.Find(L"/vo/", 0) > 0)
     {

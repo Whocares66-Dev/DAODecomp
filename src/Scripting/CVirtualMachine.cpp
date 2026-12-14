@@ -588,7 +588,7 @@ int ScriptArray::Size()
 
 // From src/Scripting/0x00A2DC10_CVirtualMachine_LoadScript.cpp
 // FUNCTION: 0x00A2DC10
-int CVirtualMachine::LoadScript(ECBase::ECString *scriptName)
+int CVirtualMachine::LoadScript(const ECBase::ECString *scriptName)
 {
     ++nestingLevel;
     if (nestingLevel >= 10)
@@ -2753,13 +2753,13 @@ int CVirtualMachine::RunLoadedScript(int param, char keep)
 
 // From src/Scripting/0x00A31E70_CVirtualMachine_RunScript.cpp
 // FUNCTION: 0x00A31E70
-int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int eventType)
+int CVirtualMachine::RunScript(const ECBase::ECString &script, int id, int valid, int eventType)
 {
     int count;
     int savedBase;
     int zero = 0;
     int initialLevel = -1;
-    if (!script->empty())
+    if (!script.empty())
     {
         if (nestingLevel == initialLevel)
         {
@@ -2772,7 +2772,7 @@ int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int 
                 returnDepth = zero;
             }
         }
-        int loadResult = LoadScript(script);
+        int loadResult = LoadScript(&script);
         if (loadResult == zero)
         {
             if (nestingLevel != initialLevel)
@@ -2787,7 +2787,7 @@ int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int 
             selfId[nestingLevel] = id;
             if (implementer != 0)
             {
-                implementer->ReportMessage(script);
+                implementer->ReportMessage(&script);
                 implementer->selfValid = selfValid[nestingLevel];
                 implementer->selfId = selfId[nestingLevel];
             }

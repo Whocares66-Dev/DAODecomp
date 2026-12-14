@@ -807,7 +807,7 @@ PlotManager::~PlotManager()
 }
 
 // FUNCTION: 0x0075EA60
-bool PlotManager::GetPlotFlag(ECBase::ECString *guid, int flag, char runScript, int owner)
+bool PlotManager::GetPlotFlag(const ECBase::ECString *guid, int flag, char runScript, int owner)
 {
     PlotEntry *entry = FindPlot(guid);
     if (entry)

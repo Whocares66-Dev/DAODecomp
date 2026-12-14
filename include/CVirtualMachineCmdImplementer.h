@@ -19,7 +19,7 @@ class CVirtualMachineCmdImplementer
     }
     virtual void InitializeCommands() = 0;
     virtual int ExecuteCommand(int commandId, int parameterCount) = 0;
-    virtual void ReportMessage(ECBase::ECString *text) = 0;
+    virtual void ReportMessage(const ECBase::ECString *text) = 0;
     virtual void ReportError(ECBase::ECString *scriptName, int error) = 0;
     virtual void *CreateGameDefinedStructure(int type) = 0;
     virtual void DestroyGameDefinedStructure(int type, void *obj) = 0;

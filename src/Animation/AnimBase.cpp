@@ -1698,7 +1698,7 @@ void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
 // From src/Animation/0x00A5FCC0_AnimBase_SetCurrentAnimation.cpp
 // FUNCTION: 0x00A5FCC0
 void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float startOffset,
-                                   const ECBase::ECString *name, const ECBase::ECString *treeName, bool startRootMotion)
+                                   const ECBase::ECString &name, const ECBase::ECString &treeName, bool startRootMotion)
 {
     if (IsAnimationLooping(animId))
     {
@@ -1708,15 +1708,15 @@ void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float s
     previousRootTree = currentRootTree;
     currentAnimId = animId;
     currentAnimName = g_emptyString;
-    if (name->size() == 0 && currentAnimId != 0)
+    if (name.size() == 0 && currentAnimId != 0)
     {
         currentAnimName = *GdaTables::GetAnimNameOrEmpty(currentAnimId);
     }
     else
     {
-        currentAnimName = *name;
+        currentAnimName = name;
     }
-    if (treeName->size() == 0)
+    if (treeName.size() == 0)
     {
         currentRootTree = g_emptyString;
         ECBase::ECString *found = FindTreeNameForClip(&currentAnimName);
@@ -1727,7 +1727,7 @@ void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float s
     }
     else
     {
-        currentRootTree = *treeName;
+        currentRootTree = treeName;
     }
     this->speed = speed;
     this->blend = blend;
@@ -1738,7 +1738,7 @@ void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float s
 static inline void SetNamedAnimation(AnimBase *self, int animId, float blend, const ECBase::ECString &name,
                                      const ECBase::ECString &treeName)
 {
-    self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, &name, &treeName, true);
+    self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, name, treeName, true);
 }
 
 // From src/Animation/0x00A5FDA0_AnimBase_ReapplyCurrentAnimation.cpp
@@ -1818,7 +1818,7 @@ bool AnimBase::CacheClipEvents(Map<int, ClipEventsEntry *> *cache, const ECBase:
 void AnimBase::SetCurrentAnimationByName(const ECBase::ECString *name, float speed, float blend, float startOffset,
                                          const ECBase::ECString *treeName, bool startRootMotion)
 {
-    SetCurrentAnimation(0, speed, blend, startOffset, name, treeName, startRootMotion);
+    SetCurrentAnimation(0, speed, blend, startOffset, *name, *treeName, startRootMotion);
 }
 
 // From src/Animation/0x00A60260_AnimBase_KeepClipEventHandle.cpp

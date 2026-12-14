@@ -11,13 +11,13 @@ extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 static __forceinline void SetBlankAnimation(MovementAnimController *self, int animId, float blend,
                                             const ECBase::ECString &name, const ECBase::ECString &treeName)
 {
-    self->data.animBase->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, &name, &treeName, true);
+    self->data.animBase->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, name, treeName, true);
 }
 
 static inline void SetBlankAnimation(MovementAnimController *self, int animId, const ECBase::ECString &name,
                                      const ECBase::ECString &treeName)
 {
-    self->data.animBase->SetCurrentAnimation(animId, 1.0f, self->data.blend, 0.0f, &name, &treeName, true);
+    self->data.animBase->SetCurrentAnimation(animId, 1.0f, self->data.blend, 0.0f, name, treeName, true);
 }
 
 static inline bool TestFlag(unsigned flags, unsigned bit)

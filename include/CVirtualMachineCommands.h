@@ -14,7 +14,7 @@ class __single_inheritance CVirtualMachineCommands : public CVirtualMachineCmdIm
     virtual ~CVirtualMachineCommands() throw();
     virtual void InitializeCommands();
     virtual int ExecuteCommand(int commandId, int parameterCount);
-    virtual void ReportMessage(ECBase::ECString *text);
+    virtual void ReportMessage(const ECBase::ECString *text);
     virtual void ReportError(ECBase::ECString * scriptName, int error);
     virtual void *CreateGameDefinedStructure(int type);
     virtual void DestroyGameDefinedStructure(int type, void *obj);
@@ -25,7 +25,8 @@ class __single_inheritance CVirtualMachineCommands : public CVirtualMachineCmdIm
     virtual ECBase::ECString GetGameDefinedStructureName(int type);
     virtual ECBase::ECString GetGameDefinedStructureDisplayName(int type);
     virtual void DescribeGameDefinedStructure(int a1, void *a2, int *out, ECBase::ECString **a4, ECBase::ECString **a5);
-    virtual void DescribeObject(unsigned int objectId, int *status, ECBase::ECString **outLabel, ECBase::ECString **outValue);
+    virtual void DescribeObject(unsigned int objectId, int *status, ECBase::ECString **outLabel,
+                                ECBase::ECString **outValue);
     virtual int ConnectDebugger();
     virtual void DisconnectDebugger();
     virtual void SendToDebugger(char *buffer, int length);

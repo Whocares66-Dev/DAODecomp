@@ -3754,9 +3754,9 @@ int CVirtualMachineCommands::EXECUTESCRIPT(int, int)
     ECBase::ECString copy(name);
     CGameObject *found = g_clientExoApp->GetGameObjectById(objectId);
     if (found != 0)
-        g_pVirtualMachine->RunScript(&copy, objectId, true, -1);
+        g_pVirtualMachine->RunScript(copy, objectId, true, -1);
     else
-        g_pVirtualMachine->RunScript(&copy, -1, false, -1);
+        g_pVirtualMachine->RunScript(copy, -1, false, -1);
     return 0;
 }
 
@@ -15157,7 +15157,7 @@ int CVirtualMachineCommands::LOADCUTSCENE(int, int)
                 const wchar_t *s = root.ReadStringById(Gff4::FieldId::CutsceneEndScript, &dflt);
                 ECBase::ECString text(s);
                 if (!text.empty())
-                    g_pVirtualMachine->RunScript(&text, -1, 0, -1);
+                    g_pVirtualMachine->RunScript(text, -1, 0, -1);
             }
             else
             {
@@ -16475,13 +16475,13 @@ void AIMaster::AppendCommaText(const ECBase::ECString &text)
     }
 }
 
-static inline bool DiffersFrom(ECBase::ECString *a, const ECBase::ECString &b)
+static inline bool DiffersFrom(const ECBase::ECString *a, const ECBase::ECString &b)
 {
     return *a != &b;
 }
 
 // FUNCTION: 0x00670940
-void CVirtualMachineCommands::ReportMessage(ECBase::ECString *text)
+void CVirtualMachineCommands::ReportMessage(const ECBase::ECString *text)
 {
     AIMaster *master = g_clientExoApp->aiMaster;
     bool differs = DiffersFrom(text, "");

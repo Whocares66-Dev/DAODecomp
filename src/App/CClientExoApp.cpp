@@ -1261,7 +1261,7 @@ bool CClientExoApp::RunScriptOnControlledCreature(ECBase::ECString *scriptName)
     {
         valid = 0;
     }
-    int scriptResult = g_VirtualMachine->RunScript(&script, objectId, valid, -1);
+    int scriptResult = g_VirtualMachine->RunScript(script, objectId, valid, -1);
     if (scriptResult == 1)
     {
         result = true;

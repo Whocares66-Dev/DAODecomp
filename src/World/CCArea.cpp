@@ -1261,7 +1261,7 @@ void CCArea::RunEventScript(CScriptEvent *event, ECBase::ECString *script)
 {
     CScriptEvent *prev = currentEvent;
     currentEvent = event;
-    g_pVirtualMachine->RunScript(script, CGameObject_data.Get(), 1, event->type);
+    g_pVirtualMachine->RunScript(*script, CGameObject_data.Get(), 1, event->type);
     SpellRimSlots::OnScriptEvent(event);
     delete event;
     currentEvent = prev;
