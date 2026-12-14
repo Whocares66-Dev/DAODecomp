@@ -116,11 +116,6 @@ using SmartData::Attribute;
 
 unsigned short g_plotGroupLastId = 65535;
 
-template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsigned short>::Get() const throw()
-{
-    return this->value;
-}
-
 // FUNCTION: 0x006EACE0 Gff4::Block::WriteUInt16
 template void Gff4::Block::WriteUInt16<unsigned short>(unsigned int, const unsigned short *);
 template void Gff4::Block::WriteUInt16<short>(unsigned int, const short *);
@@ -1707,17 +1702,12 @@ void Journal::BuildChanterBoard(int requestedBoardId)
     }
 }
 
-static inline ECBase::ECDynArray<ConversationRecord *> *InsertConversationRecord(Journal *self, ConversationRecord *r)
-{
-    ECBase::ECDynArray<ConversationRecord *> *a = self->conversations.GetValueAddressForChange();
-    a->InsertAt(r, 0);
-    return a;
-}
-
 // FUNCTION: 0x006F4A40
 void Journal::BeginConversationRecord()
 {
-    ECBase::ECDynArray<ConversationRecord *> *arr = InsertConversationRecord(this, new ConversationRecord);
+    ConversationRecord *record = new ConversationRecord;
+    ECBase::ECDynArray<ConversationRecord *> *arr = conversations.GetValueAddressForChange();
+    arr->InsertAt(record, 0);
     ECBase::ECDynArray<ConversationRecord *> *cur = conversations.GetValueAddress();
     while (cur->InlineSize() > static_cast<unsigned int>(maxConversationRecords))
     {
