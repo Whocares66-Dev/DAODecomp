@@ -1634,13 +1634,13 @@ int CVirtualMachineCommands::GETLOWRESTIMER(int, int)
 // FUNCTION: 0x0064E990
 int CVirtualMachineCommands::CONSOLECOMMAND(int, int)
 {
-    ECBase::ECString a;
-    ECBase::ECString b;
-    if (g_pVirtualMachine->StackPopString(&a) == 0)
+    ECBase::ECString command;
+    ECBase::ECString output;
+    if (g_pVirtualMachine->StackPopString(&command) == 0)
         return Scripting::VMError::StackUnderflow;
-    Console::Console *c = Console::Console::Get();
-    b = c->ExecuteCommand(a, false);
-    if (g_pVirtualMachine->StackPushString(&b) == 0)
+    Console::Console *console = Console::Console::Get();
+    output = console->ExecuteCommand(command, false);
+    if (g_pVirtualMachine->StackPushString(&output) == 0)
         return Scripting::VMError::StackOverflow;
     return 0;
 }
@@ -1707,8 +1707,8 @@ int CVirtualMachineCommands::COS(int, int)
     int r = g_pVirtualMachine->StackPopFloat(&v);
     if (r == 0)
         return VMError::StackUnderflow;
-    float c = cos(v);
-    r = g_pVirtualMachine->StackPushFloat(c);
+    float cosine = cos(v);
+    r = g_pVirtualMachine->StackPushFloat(cosine);
     return r != 0 ? 0 : VMError::StackOverflow;
 }
 
@@ -1729,12 +1729,12 @@ int CVirtualMachineCommands::SIN(int, int)
 // FUNCTION: 0x0064ECF0
 int CVirtualMachineCommands::TAN(int, int)
 {
-    float a;
-    float b;
-    if (g_pVirtualMachine->StackPopFloat(&a) == 0)
+    float angle;
+    float tangent;
+    if (g_pVirtualMachine->StackPopFloat(&angle) == 0)
         return VMError::StackUnderflow;
-    b = tanf(a);
-    if (g_pVirtualMachine->StackPushFloat(b) != 0)
+    tangent = tanf(angle);
+    if (g_pVirtualMachine->StackPushFloat(tangent) != 0)
         return 0;
     return VMError::StackOverflow;
 }
@@ -1881,8 +1881,8 @@ int CVirtualMachineCommands::GETVECTORMAGNITUDE(int, int)
     float z = v.z;
     float y = v.y;
     float x = v.x;
-    float d = sqrtf(x * x + y * y + z * z);
-    return g_pVirtualMachine->StackPushFloat(d) != 0 ? 0 : VMError::StackOverflow;
+    float magnitude = sqrtf(x * x + y * y + z * z);
+    return g_pVirtualMachine->StackPushFloat(magnitude) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064F1B0_ScriptCommand_GETVECTORNORMALIZE.cpp
@@ -1984,7 +1984,7 @@ int CVirtualMachineCommands::INTTOSTRING(int, int)
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopInteger(&v) == 0)
         return VMError::StackUnderflow;
-    ((&s))->IntToWide(v);
+    s.IntToWide(v);
     if (g_pVirtualMachine->StackPushString(&s) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -1997,7 +1997,7 @@ int CVirtualMachineCommands::StringToInt(int, int)
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return VMError::StackUnderflow;
-    int v = ((&s))->WideToLongSigned();
+    int v = s.WideToLongSigned();
     if (g_pVirtualMachine->StackPushInteger(v) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -2060,7 +2060,7 @@ int CVirtualMachineCommands::STRINGTOFLOAT(int, int)
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return VMError::StackUnderflow;
-    float f = ((&s))->WideToFloat();
+    float f = s.WideToFloat();
     if (g_pVirtualMachine->StackPushFloat(f) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -2197,7 +2197,7 @@ int CVirtualMachineCommands::STRINGUPPERCASE(int, int)
     ECBase::ECString dst;
     if (g_pVirtualMachine->StackPopString(&src) == 0)
         return VMError::StackUnderflow;
-    ((&src))->ToUpperAscii(dst);
+    src.ToUpperAscii(dst);
     if (g_pVirtualMachine->StackPushString(&dst) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -2207,12 +2207,12 @@ int CVirtualMachineCommands::STRINGUPPERCASE(int, int)
 // FUNCTION: 0x0064FF30
 int CVirtualMachineCommands::STRINGLOWERCASE(int, int)
 {
-    ECBase::ECString a;
-    ECBase::ECString b;
-    if (g_pVirtualMachine->StackPopString(&a) == 0)
+    ECBase::ECString text;
+    ECBase::ECString lowered;
+    if (g_pVirtualMachine->StackPopString(&text) == 0)
         return VMError::StackUnderflow;
-    ((&a))->ToLowerAscii(b);
-    if (g_pVirtualMachine->StackPushString(&b) == 0)
+    text.ToLowerAscii(lowered);
+    if (g_pVirtualMachine->StackPushString(&lowered) == 0)
         return VMError::StackOverflow;
     return 0;
 }
@@ -2221,15 +2221,15 @@ int CVirtualMachineCommands::STRINGLOWERCASE(int, int)
 // FUNCTION: 0x00650030
 int CVirtualMachineCommands::STRINGRIGHT(int, int)
 {
-    ECBase::ECString a;
-    ECBase::ECString b;
-    int n;
-    if (g_pVirtualMachine->StackPopString(&a) == 0)
+    ECBase::ECString text;
+    ECBase::ECString right;
+    int count;
+    if (g_pVirtualMachine->StackPopString(&text) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&n) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&count) == 0)
         return VMError::StackUnderflow;
-    b = ((&a))->Right(n);
-    if (g_pVirtualMachine->StackPushString(&b) == 0)
+    right = text.Right(count);
+    if (g_pVirtualMachine->StackPushString(&right) == 0)
         return VMError::StackOverflow;
     return 0;
 }
@@ -2238,15 +2238,15 @@ int CVirtualMachineCommands::STRINGRIGHT(int, int)
 // FUNCTION: 0x00650170
 int CVirtualMachineCommands::STRINGLEFT(int, int)
 {
-    ECBase::ECString s;
-    ECBase::ECString r;
-    int n;
-    if (!g_pVirtualMachine->StackPopString(&s))
+    ECBase::ECString text;
+    ECBase::ECString left;
+    int count;
+    if (!g_pVirtualMachine->StackPopString(&text))
         return VMError::StackUnderflow;
-    if (!g_pVirtualMachine->StackPopInteger(&n))
+    if (!g_pVirtualMachine->StackPopInteger(&count))
         return VMError::StackUnderflow;
-    r = ((&s))->Left(n);
-    if (!g_pVirtualMachine->StackPushString(&r))
+    left = text.Left(count);
+    if (!g_pVirtualMachine->StackPushString(&left))
         return VMError::StackOverflow;
     return 0;
 }
@@ -4528,25 +4528,25 @@ int CVirtualMachineCommands::GETDISTANCEBETWEENOBJECTS(int, int)
 // FUNCTION: 0x00655B70
 int CVirtualMachineCommands::GETDISTANCEBETWEENLOCATIONS(int, int)
 {
-    CScriptLocation *a;
-    CScriptLocation *b;
-    if (g_pVirtualMachine->StackPopEngineStructure(StructureKind::Location, &a) == 0)
+    CScriptLocation *locationA;
+    CScriptLocation *locationB;
+    if (g_pVirtualMachine->StackPopEngineStructure(StructureKind::Location, &locationA) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(StructureKind::Location, &b) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(StructureKind::Location, &locationB) == 0)
         return Scripting::VMError::StackUnderflow;
-    float d = -1.0f;
-    if (a->area == b->area)
+    float distance = -1.0f;
+    if (locationA->area == locationB->area)
     {
-        Math::Vector4f from(a->position.x, a->position.y, a->position.z);
-        Math::Vector4f to(b->position.x, b->position.y, b->position.z);
+        Math::Vector4f from(locationA->position.x, locationA->position.y, locationA->position.z);
+        Math::Vector4f to(locationB->position.x, locationB->position.y, locationB->position.z);
         Math::Vector4f delta;
         delta.v = _mm_sub_ps(to.v, from.v);
-        d = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+        distance = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
     }
-    if (g_pVirtualMachine->StackPushFloat(d) == 0)
+    if (g_pVirtualMachine->StackPushFloat(distance) == 0)
         return Scripting::VMError::StackOverflow;
-    delete a;
-    delete b;
+    delete locationA;
+    delete locationB;
     return 0;
 }
 
@@ -12066,15 +12066,15 @@ int CVirtualMachineCommands::STOREPARTYINVENTORY(int, int)
 // FUNCTION: 0x00665D50
 int CVirtualMachineCommands::STOREFOLLOWERINVENTORY(int, int)
 {
-    int a = 0;
-    if (g_pVirtualMachine->StackPopObject(&a) == 0)
+    int followerId = 0;
+    if (g_pVirtualMachine->StackPopObject(&followerId) == 0)
         return Scripting::VMError::StackUnderflow;
-    int b = 0;
-    if (g_pVirtualMachine->StackPopObject(&b) == 0)
+    int placeableId = 0;
+    if (g_pVirtualMachine->StackPopObject(&placeableId) == 0)
         return Scripting::VMError::StackUnderflow;
     CCParty *party = g_clientExoApp->GetParty();
-    CCCreature *creature = g_clientExoApp->GetCreatureById(a);
-    CCPlaceable *placeable = g_clientExoApp->GetPlaceableById(b);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(followerId);
+    CCPlaceable *placeable = g_clientExoApp->GetPlaceableById(placeableId);
     if (party != 0 && creature != 0 && placeable != 0)
     {
         party->ForScript_StoreFollowerInventory(creature, placeable);
@@ -12100,15 +12100,15 @@ int CVirtualMachineCommands::RESTOREPARTYINVENTORY(int, int)
 // FUNCTION: 0x00665E50
 int CVirtualMachineCommands::RESTOREFOLLOWERINVENTORY(int, int)
 {
-    int a = 0;
-    if (g_pVirtualMachine->StackPopObject(&a) == 0)
+    int followerId = 0;
+    if (g_pVirtualMachine->StackPopObject(&followerId) == 0)
         return Scripting::VMError::StackUnderflow;
-    int b = 0;
-    if (g_pVirtualMachine->StackPopObject(&b) == 0)
+    int placeableId = 0;
+    if (g_pVirtualMachine->StackPopObject(&placeableId) == 0)
         return Scripting::VMError::StackUnderflow;
     CCParty *party = g_clientExoApp->GetParty();
-    CCCreature *creature = g_clientExoApp->GetCreatureById(a);
-    CCPlaceable *placeable = g_clientExoApp->GetPlaceableById(b);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(followerId);
+    CCPlaceable *placeable = g_clientExoApp->GetPlaceableById(placeableId);
     if (party != 0 && creature != 0 && placeable != 0)
     {
         party->ForScript_RestoreFollowerInventory(creature, placeable);
@@ -12120,22 +12120,22 @@ int CVirtualMachineCommands::RESTOREFOLLOWERINVENTORY(int, int)
 // FUNCTION: 0x00665EF0
 int CVirtualMachineCommands::MOVEITEM(int, int)
 {
-    int a = 0;
-    if (g_pVirtualMachine->StackPopObject(&a) == 0)
+    int sourceId = 0;
+    if (g_pVirtualMachine->StackPopObject(&sourceId) == 0)
         return Scripting::VMError::StackUnderflow;
-    int b = 0;
-    if (g_pVirtualMachine->StackPopObject(&b) == 0)
+    int targetId = 0;
+    if (g_pVirtualMachine->StackPopObject(&targetId) == 0)
         return Scripting::VMError::StackUnderflow;
-    int c = 0;
-    if (g_pVirtualMachine->StackPopObject(&c) == 0)
+    int itemId = 0;
+    if (g_pVirtualMachine->StackPopObject(&itemId) == 0)
         return Scripting::VMError::StackUnderflow;
-    ItemPossessor *p1 = g_clientExoApp->GetItemPossessorById(a);
-    ItemPossessor *p2 = g_clientExoApp->GetItemPossessorById(b);
-    CCItem *item = g_clientExoApp->GetItemById(c);
-    if (item != 0 && p1 != 0 && p2 != 0)
+    ItemPossessor *source = g_clientExoApp->GetItemPossessorById(sourceId);
+    ItemPossessor *target = g_clientExoApp->GetItemPossessorById(targetId);
+    CCItem *item = g_clientExoApp->GetItemById(itemId);
+    if (item != 0 && source != 0 && target != 0)
     {
         InventoryFlagsGuard flags(0x10);
-        p2->MoveItemIn(item);
+        target->MoveItemIn(item);
     }
     return 0;
 }
@@ -12144,17 +12144,17 @@ int CVirtualMachineCommands::MOVEITEM(int, int)
 // FUNCTION: 0x00666020
 int CVirtualMachineCommands::MOVEALLITEMS(int, int)
 {
-    int a = 0;
-    if (g_pVirtualMachine->StackPopObject(&a) == 0)
+    int sourceId = 0;
+    if (g_pVirtualMachine->StackPopObject(&sourceId) == 0)
         return Scripting::VMError::StackUnderflow;
-    int b = 0;
-    if (g_pVirtualMachine->StackPopObject(&b) == 0)
+    int targetId = 0;
+    if (g_pVirtualMachine->StackPopObject(&targetId) == 0)
         return Scripting::VMError::StackUnderflow;
-    ItemPossessor *p = g_clientExoApp->GetItemPossessorById(a);
-    ItemPossessor *q = g_clientExoApp->GetItemPossessorById(b);
-    if (p != 0 && q != 0)
+    ItemPossessor *source = g_clientExoApp->GetItemPossessorById(sourceId);
+    ItemPossessor *target = g_clientExoApp->GetItemPossessorById(targetId);
+    if (source != 0 && target != 0)
     {
-        q->MoveAllItemsIn(a);
+        target->MoveAllItemsIn(sourceId);
     }
     return 0;
 }
