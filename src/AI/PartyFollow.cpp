@@ -13,6 +13,7 @@
 #include "CurrentActionQueue.h"
 #include "GameModeController.h"
 #include "Math/Vector3.h"
+#include "Math/Vector3f.h"
 #include "MovementPath.h"
 #include "SubAction.h"
 #include "Command.h"
@@ -194,15 +195,8 @@ bool PartyFollow::LeaderPerceives(CCCreature *leader, CCCreature *follower)
 bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
 {
     static float s_followSlack = 2.0f;
-    // VC8 places the distance immediately before the aligned delta at 0x00760A78.
-    struct
-    {
-        int pad[3];
-        float distance;
-        Math::Vector4f delta;
-    } separation;
-    SetXYZ(separation.delta, follower->position.x, follower->position.y, follower->position.z);
-    Math::Vector4f target(leader->position.x, leader->position.y, leader->position.z);
+    const Vector3f from(follower->position.x, follower->position.y, follower->position.z);
+    Vector3f target(leader->position.x, leader->position.y, leader->position.z);
 
     MovementPath *movement = leader->Movement();
     if (movement)
@@ -212,15 +206,14 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
         {
             const int state = leader->movementController.state;
             if (state != 0 && state != 4)
-                SetXYZ(target, movement->goal.position.x, movement->goal.position.y, movement->goal.position.z);
+                target = Vector3f(movement->goal.position.x, movement->goal.position.y, movement->goal.position.z);
         }
     }
 
-    Math::Vector4f &delta = separation.delta;
-    delta.v = _mm_sub_ps(delta.v, _mm_load_ps(&target.x));
+    Vector3f delta = from - target;
     delta.z = 0.0f;
-    const float sum = delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
-    separation.distance = sqrt(sum);
+    const float sum = delta.Dot(delta);
+    const float distance = sqrt(sum);
 
     float threshold = (follower->PersonalSpace() + slotLength[slot]) + s_followSlack;
     int leaderState = leader->movementController.state;
@@ -228,7 +221,7 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
     {
         threshold += 2.0;
     }
-    if (separation.distance < threshold)
+    if (distance < threshold)
     {
         return false;
     }
