@@ -11292,31 +11292,35 @@ int CVirtualMachineCommands::GETVISUALEFFECTLOCATION(int, int)
         unsigned id = arr->GetObject(0);
         __m128 pos;
         __m128 dir;
+        bool found = false;
         if (g_clientExoApp->GetAreaById(id) != 0)
         {
             pos = arr->GetVector(0)->simd;
             dir = arr->GetVector(1)->simd;
+            found = true;
         }
         else
         {
             CGameObject *o = g_clientExoApp->GetGameObjectById(id);
-            if (o == 0)
-                goto push;
-            CCObject *d = o->AsObject();
-            if (d == 0)
-                goto push;
-            pos = d->position.v;
-            dir = d->orientation.v;
-            id = d->areaId;
+            if (o != 0)
+            {
+                CCObject *d = o->AsObject();
+                if (d != 0)
+                {
+                    pos = d->position.v;
+                    dir = d->orientation.v;
+                    id = d->areaId;
+                    found = true;
+                }
+            }
         }
-        if (id != 0)
+        if (found && id != 0)
         {
             loc->area = id;
             loc->orientation = dir;
             loc->position = pos;
         }
     }
-push:
     if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Location, loc) == 0)
         return Scripting::VMError::StackOverflow;
     if (arr != 0)
@@ -12957,89 +12961,109 @@ int CVirtualMachineCommands::GetObjectProperty(int propertyId, int argc)
     CCItem *item = 0;
     CCPlaceable *placeable = 0;
     CCAreaOfEffectObject *aoe = 0;
-    if (obj == 0)
-        goto push;
-    if (TryGetObjectProperty(obj, propertyId, result))
-        goto push;
-
-    creature = obj->GetCreature();
-    if (creature != 0)
+    if (obj != 0 && !TryGetObjectProperty(obj, propertyId, result))
     {
-        switch (propertyId)
+        bool found = false;
+        creature = obj->GetCreature();
+        if (creature != 0)
         {
-        case 0xa0:
-            if (creature->combatData)
-                result = creature->combatData->WeaponsDrawn();
-            goto push;
-        case 0xa4:
-            result = creature->IsPerceivingHostiles();
-            goto push;
-        case 0xa5: {
-            CCParty *party = creature->GetParty();
-            if (party)
-                result = party->IsPerceivingHostiles();
-            goto push;
+            found = true;
+            switch (propertyId)
+            {
+            case 0xa0:
+                if (creature->combatData)
+                    result = creature->combatData->WeaponsDrawn();
+                break;
+            case 0xa4:
+                result = creature->IsPerceivingHostiles();
+                break;
+            case 0xa5: {
+                CCParty *party = creature->GetParty();
+                if (party)
+                    result = party->IsPerceivingHostiles();
+                break;
+            }
+            case 0x146:
+                result = creature->HasTopDeathEffect(first > 0);
+                break;
+            case 0x162:
+                result = creature->GetWeaponStyle();
+                break;
+            case 0x267: {
+                CCCreatureStats *stats = creature->stats.Get();
+                result = stats->CountAbilities(first, second);
+                break;
+            }
+            case 0x2f7:
+                result = creature->stealthMode;
+                break;
+            case 0x2fd:
+                result = creature->trackable;
+                break;
+            default:
+                found = false;
+                break;
+            }
         }
-        case 0x146:
-            result = creature->HasTopDeathEffect(first > 0);
-            goto push;
-        case 0x162:
-            result = creature->GetWeaponStyle();
-            goto push;
-        case 0x267: {
-            CCCreatureStats *stats = creature->stats.Get();
-            result = stats->CountAbilities(first, second);
-            goto push;
+
+        if (!found)
+        {
+            item = obj->AsItem();
+            if (item != 0)
+            {
+                found = true;
+                switch (propertyId)
+                {
+                case 0xbe:
+                    result = item->abilityId.Get();
+                    break;
+                case 0x127:
+                    result = item->droppable != 0;
+                    break;
+                case 0x170:
+                    result = item->unique.Get();
+                    break;
+                case 0x281:
+                    result = item->stealable != 0;
+                    break;
+                case 0x286:
+                    result = item->damaged.Get();
+                    break;
+                default:
+                    found = false;
+                    break;
+                }
+            }
         }
-        case 0x2f7:
-            result = creature->stealthMode;
-            goto push;
-        case 0x2fd:
-            result = creature->trackable;
-            goto push;
+
+        if (!found)
+        {
+            placeable = obj->AsPlaceable();
+            if (placeable != 0)
+            {
+                found = true;
+                switch (propertyId)
+                {
+                case 0x19b:
+                    result = placeable->trapDetection;
+                    break;
+                case 0x19d:
+                    result = placeable->trapDisarm;
+                    break;
+                default:
+                    found = false;
+                    break;
+                }
+            }
+        }
+
+        if (!found)
+        {
+            aoe = obj->AsAreaOfEffectObject();
+            if (aoe != 0 && propertyId == 0x14e)
+                result = aoe->flags;
         }
     }
-
-    item = obj->AsItem();
-    if (item != 0)
-    {
-        switch (propertyId)
-        {
-        case 0xbe:
-            result = item->abilityId.Get();
-            goto push;
-        case 0x127:
-            result = item->droppable != 0;
-            goto push;
-        case 0x170:
-            result = item->unique.Get();
-            goto push;
-        case 0x281:
-            result = item->stealable != 0;
-            goto push;
-        case 0x286:
-            result = item->damaged.Get();
-            goto push;
-        }
-    }
-
-    placeable = obj->AsPlaceable();
-    if (placeable != 0)
-    {
-        switch (propertyId)
-        {
-        case 0x19b:
-            result = placeable->trapDetection;
-            goto push;
-        case 0x19d:
-            result = placeable->trapDisarm;
-            goto push;
-        }
-    }
-    aoe = obj->AsAreaOfEffectObject();
-    if (aoe != 0 && propertyId == 0x14e)
-        result = aoe->flags;
-push:
     int pushed = g_pVirtualMachine->StackPushInteger(result);
     return pushed != 0 ? 0 : Scripting::VMError::StackOverflow;
 }

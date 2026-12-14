@@ -937,6 +937,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                         key = byType[slot][idx];
                         if (key.flag)
                         {
+                            bool found = false;
                             const unsigned int count = list.GetListCount();
                             if (count)
                             {
@@ -952,13 +953,14 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                                                                Gff4::ZeroWordDefault<ECBase::ECString>())))
                                     {
                                         AddValueField(&key, &elem);
-                                        goto nextVariable;
+                                        found = true;
+                                        break;
                                     }
                                 }
                             }
-                            missing.push_back(IndexPair(slot, idx));
+                            if (!found)
+                                missing.push_back(IndexPair(slot, idx));
                         }
-                    nextVariable:
                         ++idx;
                     } while (idx < byType[slot].GetSize());
                 }
@@ -1206,6 +1208,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                     variable = byType[slot][idx];
                     if (variable.flag)
                     {
+                        bool found = false;
                         unsigned int j = 0;
                         unsigned int count = list.GetListCount();
                         if (count)
@@ -1224,13 +1227,14 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                                         Gff4::FieldId::ScriptVarTableName, Gff4::ZeroWordDefault<ECBase::ECString>())))
                                 {
                                     WriteValueField(&variable, &element);
-                                    goto nextVariable;
+                                    found = true;
+                                    break;
                                 }
                             }
                         }
-                        missing.push_back(IndexPair(slot, idx));
+                        if (!found)
+                            missing.push_back(IndexPair(slot, idx));
                     }
-                nextVariable:
                     ++idx;
                 } while (idx < byType[slot].GetSize());
             }
