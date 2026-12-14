@@ -429,11 +429,6 @@ ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : vfxColor(0.0f, 0.0f, 0.0f, 
     defaultHidden = 0;
 }
 
-} // namespace GraphicsStructures
-
-#pragma function(memcpy)
-namespace GraphicsStructures
-{
 static inline float *PositionAt(void *buffer, unsigned offset)
 {
     return reinterpret_cast<float *>(static_cast<unsigned char *>(buffer) + offset);
