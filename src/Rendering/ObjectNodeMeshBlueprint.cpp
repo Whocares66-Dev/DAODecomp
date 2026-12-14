@@ -443,7 +443,7 @@ static inline float *PositionAt(void *buffer, unsigned offset)
     return reinterpret_cast<float *>(static_cast<unsigned char *>(buffer) + offset);
 }
 
-static __forceinline VertexElement *FindPosition(VertexElement *element)
+static __forceinline const VertexElement *FindPosition(const VertexElement *element)
 {
     while (element->stream != -1)
     {
@@ -474,7 +474,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
     bool hasPositionDelta = false;
     if (materialName.size() <= 0 || !boundingShape)
         return;
-    VertexElement *position = FindPosition(boundingShape->vertexElements);
+    const VertexElement *position = FindPosition(boundingShape->vertexElements);
     if (!position)
         return;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
@@ -578,7 +578,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
         ObjectNodeMeshBlueprint *mesh = node->vf68();
         if (!mesh || mesh->materialName.size() <= 0 || !mesh->boundingShape)
             continue;
-        VertexElement *morphPosition = FindPosition(mesh->boundingShape->vertexElements);
+        const VertexElement *morphPosition = FindPosition(mesh->boundingShape->vertexElements);
         if (!morphPosition)
             continue;
         if (blueprint.Get()->meshes.InlineSize() != 0)
