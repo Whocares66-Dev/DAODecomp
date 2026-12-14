@@ -1102,12 +1102,10 @@ void MusicController::ReturnToMainIfFlagged()
 // FUNCTION: 0x005B7470
 void MusicController::ResetTheme()
 {
-    MusicThemeWrapper *t = this->theme;
-    if (t != 0)
+    if (theme)
     {
-        t->~MusicThemeWrapper();
-        ::operator delete(t);
-        this->theme = 0;
+        delete theme;
+        theme = 0;
     }
     this->pendingStateDelay = -1.0f;
     this->pendingState = 0.0f;
@@ -2226,14 +2224,11 @@ bool SoundManager::SyncProjects()
         table->GetBoolByRowIndex(row, precacheColumn, &precache);
         if (LoadProject(&name, precache))
         {
-            do
-            {
-                ECBase::ECString path(PathCopySource(name + L".fev"));
-                ECResMan::Manager()->ResolveFilePath(&path);
-                tableProjects.push_back(ProjectPair(name, path));
-                GetMemoryStats(&next, 0);
-                current = next;
-            } while (false);
+            ECBase::ECString path(PathCopySource(name + L".fev"));
+            ECResMan::Manager()->ResolveFilePath(&path);
+            tableProjects.push_back(ProjectPair(name, path));
+            GetMemoryStats(&next, 0);
+            current = next;
         }
     }
     return true;
