@@ -723,7 +723,7 @@ bool GUI::GUILogin::HandleMessage(const DoLoginMessage &message)
         features->strA = tmp;
         features->accountName.Set(features->strA);
         tmp = *password.GetValueAddress();
-        features->str6BB0 = tmp;
+        features->loginPassword = tmp;
         features->Login();
     }
     return true;

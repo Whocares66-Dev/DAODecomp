@@ -727,7 +727,7 @@ bool DADM::IsOfferKnown(const ECBase::ECString &parentContentId, const ECBase::E
             {
                 for (unsigned int i = 0; i < items->GetCount(); ++i)
                 {
-                    if ((*items)[i].w38 == contentId)
+                    if ((*items)[i].uid == contentId)
                     {
                         known = true;
                         break;
@@ -1131,7 +1131,7 @@ bool DADM::ParseOfferXmlQueryResponse(ECBase::ECString *xmlText)
                     {
                         for (unsigned i = 0; i < items->GetCount(); ++i)
                         {
-                            if (items->At(i)->w38 == entry->contentId)
+                            if (items->At(i)->uid == entry->contentId)
                             {
                                 knownAddIn = true;
                                 break;

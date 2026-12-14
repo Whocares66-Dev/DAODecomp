@@ -788,7 +788,7 @@ void GUI::GUICommunityFeatures::GUIAchievementInfo::Init(OnlineFeatures::Achieve
     requirements.Set(record->str80);
     howToUnlock.Set(record->str9C);
     icon.Set(record->strF0);
-    unlockedDate.Set(record->strD4);
+    unlockedDate.Set(record->unlockDate);
     isUnlocked.Set(record->isUnlocked);
     isOnline.Set(record->isOnline);
     isNew.Set(record->isNew);

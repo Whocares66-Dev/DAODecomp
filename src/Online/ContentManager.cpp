@@ -332,7 +332,7 @@ void ContentManager::RefreshPurchaseOffer()
 
                     do
                     {
-                        if (!((*items)[index].w38 == *key))
+                        if (!((*items)[index].uid == *key))
                         {
                             ++index;
                             continue;
@@ -552,7 +552,7 @@ void ContentManager::RefreshPurchaseState()
                 ECBase::ECString *target = purchaseOfferId.GetValueAddress();
                 do
                 {
-                    if (addins->At(i)->w38 == *target)
+                    if (addins->At(i)->uid == *target)
                     {
                         bool all = true;
                         unsigned int j = 0;
@@ -715,15 +715,15 @@ static inline OfferManager *PurchaseOfferManager(OnlineFeatures *features)
 
 // FUNCTION: 0x004ACB90
 PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
-    : aD0(ECBase::ECString()), microContentId(ECBase::ECString()), status(false), hadAuthenticationFailures(false),
+    : name(ECBase::ECString()), microContentId(ECBase::ECString()), status(false), hadAuthenticationFailures(false),
       requiresAuthorization(false), authorized(false), releaseDate(ECBase::ECString()), version(ECBase::ECString()),
       publisher(ECBase::ECString()), rating(ECBase::ECString()), ratingDescription(ECBase::ECString()),
       description(ECBase::ECString()), image(ECBase::ECString()), preRequisites(ECBase::ECDynArray<int>(0)),
       preRequisiteMicroContentIds(ECBase::ECDynArray<ECBase::ECString>(0)),
       preRequisiteTitles(ECBase::ECDynArray<ECBase::ECString>(0)), updateAvailable(false)
 {
-    AddNamedMember(L"Name", &aD0);
-    AddNamedMember(L"MicroContentID", &aD0);
+    AddNamedMember(L"Name", &name);
+    AddNamedMember(L"MicroContentID", &name);
     AddNamedMember(L"Status", &status);
     AddNamedMember(L"HadAuthenticationFailures", &hadAuthenticationFailures);
     AddNamedMember(L"RequiresAuthorization", &requiresAuthorization);
@@ -740,7 +740,7 @@ PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
     AddNamedMember(L"PreRequisiteTitles", &preRequisiteTitles);
     AddNamedMember(L"UpdateAvailable", &updateAvailable);
 
-    *aD0.GetValueAddress() = record.w38;
+    *name.GetValueAddress() = record.w38;
     *microContentId.GetValueAddress() = record.uid;
     bool *flag = status.GetValueAddress();
     *flag = record.enabled;
@@ -767,7 +767,7 @@ PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
         preRequisiteMicroContentIds.GetValueAddress()->push_back(record.v294[i].w00);
         preRequisiteTitles.GetValueAddress()->push_back(record.v294[i].w24);
     }
-    aD0.NotifyObservers();
+    name.NotifyObservers();
     microContentId.NotifyObservers();
     status.NotifyObservers();
     releaseDate.NotifyObservers();
@@ -810,7 +810,7 @@ PRCOffer::PRCOffer(AddInItem *record)
     AddNamedMember(L"PRCMicroContentIDs", &prcMicroContentIds);
     AddNamedMember(L"FileSize", &fileSize);
 
-    *id.GetValueAddress() = record->w38;
+    *id.GetValueAddress() = record->uid;
     *title.GetValueAddress() = record->w00;
     *releaseDate.GetValueAddress() = record->wa8;
     {
@@ -1032,7 +1032,7 @@ void ContentManager::UpdateOfferList()
                         bool alreadyInOffers = false;
                         for (unsigned int m = 0; m < offers->size(); ++m)
                         {
-                            if (*(*offers)[m]->id.GetValueAddress() == item.w38)
+                            if (*(*offers)[m]->id.GetValueAddress() == item.uid)
                             {
                                 alreadyInOffers = true;
                                 break;
@@ -1056,7 +1056,7 @@ void ContentManager::UpdateOfferList()
                 {
                     for (unsigned int m = 0; m < offers->size(); ++m)
                     {
-                        if (*(*offers)[m]->id.GetValueAddress() == (*items)[i].w38)
+                        if (*(*offers)[m]->id.GetValueAddress() == (*items)[i].uid)
                         {
                             offers->RemoveAt(m);
                             removed = true;
@@ -1071,7 +1071,7 @@ void ContentManager::UpdateOfferList()
                 bool found = false;
                 for (unsigned int j = 0; j < items->GetCount(); ++j)
                 {
-                    if (*(*offers)[i]->id.GetValueAddress() == (*items)[j].w38)
+                    if (*(*offers)[i]->id.GetValueAddress() == (*items)[j].uid)
                     {
                         (*offers)[i]->detailsViewed.Set((*items)[j].hasBeenSeen);
                         found = true;
@@ -1289,7 +1289,7 @@ void ContentManager::AddDownloadingContentForOffer(const ECBase::ECString &offer
                 {
                     while (true)
                     {
-                        if ((*arr)[search].w38 == offerId)
+                        if ((*arr)[search].uid == offerId)
                             break;
                         if ((int)++search >= count)
                             return;
@@ -1374,7 +1374,7 @@ int ContentManager::ValidatePurchase()
     bool foundItem = false;
     for (unsigned i = 0; i < items->GetCount(); ++i)
     {
-        if (items->At(i)->w38 == *purchaseOfferId.GetValueAddress())
+        if (items->At(i)->uid == *purchaseOfferId.GetValueAddress())
         {
             item = *items->At(i);
             foundItem = true;

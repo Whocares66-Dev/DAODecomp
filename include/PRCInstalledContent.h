@@ -25,7 +25,7 @@ class PRCInstalledContent : public PRCContent
 
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        aD0;                                               // +0xD0
+        name;                                              // +0xD0
     SmartData::Attribute<ECBase::ECString> microContentId; // +0xF8
     SmartData::Attribute<bool> status;                     // +0x120
     SmartData::Attribute<bool> hadAuthenticationFailures;  // +0x130

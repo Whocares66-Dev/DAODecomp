@@ -532,9 +532,9 @@ void OnlineFeatures::OnPersonaNameSuggested(Fesl::TextList *suggestions, Fesl::N
 OnlineFeatures::Achievement::Achievement(const OnlineFeatures::Achievement &src)
     : name(src.name), group(src.group), isDefaultGroup(src.isDefaultGroup), id(src.id), rowIndex(src.rowIndex),
       points(src.points), str48(src.str48), str64(src.str64), str80(src.str80), str9C(src.str9C), strB8(src.strB8),
-      strD4(src.strD4), strF0(src.strF0), isUnlocked(src.isUnlocked), isSecret(src.isSecret), isOnline(src.isOnline),
-      isNew(src.isNew), requiredCount(src.requiredCount), currentCount(src.currentCount), tableFlag(src.tableFlag),
-      reserved11C(src.reserved11C), sortOrder(src.sortOrder)
+      unlockDate(src.unlockDate), strF0(src.strF0), isUnlocked(src.isUnlocked), isSecret(src.isSecret),
+      isOnline(src.isOnline), isNew(src.isNew), requiredCount(src.requiredCount), currentCount(src.currentCount),
+      tableFlag(src.tableFlag), reserved11C(src.reserved11C), sortOrder(src.sortOrder)
 {
 }
 
@@ -678,7 +678,7 @@ OnlineFeatures::Achievement &OnlineFeatures::Achievement::operator=(const Online
     str80 = src.str80;
     str9C = src.str9C;
     strB8 = src.strB8;
-    strD4 = src.strD4;
+    unlockDate = src.unlockDate;
     strF0 = src.strF0;
     isUnlocked = src.isUnlocked;
     isSecret = src.isSecret;
@@ -1807,7 +1807,7 @@ void OnlineFeatures::ResetAchievements()
         achievementRecords.GetOrDefault(n)->isOnline = 0;
         achievementRecords.GetOrDefault(n)->isUnlocked = 0;
         achievementRecords.GetOrDefault(n)->currentCount = 0;
-        achievementRecords.GetOrDefault(n)->strD4.Assign(L"");
+        achievementRecords.GetOrDefault(n)->unlockDate.Assign(L"");
     }
 }
 
@@ -2276,7 +2276,7 @@ void OnlineFeatures::SaveProfileOfferList(Gff4::BlockRef *root)
         list.GetStructListElement(&entry, index);
         if (entry.block)
         {
-            entry.SetStringById(Gff4::FieldId::SaveprofileContentName, &offers->At(index)->w38);
+            entry.SetStringById(Gff4::FieldId::SaveprofileContentName, &offers->At(index)->uid);
             unsigned char seen = offers->At(index)->hasBeenSeen;
             entry.SetUInt8(Gff4::FieldId::SaveprofileContentShown, seen);
         }
@@ -2393,7 +2393,7 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                                     value = achievementRecords[j].currentCount;
                                     data.SetUInt32(Gff4::FieldId::SaveprofileAchievementCount, value);
                                     data.SetStringById(Gff4::FieldId::SaveprofileAchievementDate,
-                                                       &achievementRecords[j].strD4);
+                                                       &achievementRecords[j].unlockDate);
                                 }
                             }
                         }
@@ -2605,7 +2605,7 @@ void OnlineFeatures::MergeOnlineAchievements()
                     }
                     Fesl::FeslDateTime *date = award->GetDate();
                     if (date && date->year > 1970)
-                        DateTimeLocalization::FormatDate(date->ToTime64(), &achievementRecords.At(i)->strD4);
+                        DateTimeLocalization::FormatDate(date->ToTime64(), &achievementRecords.At(i)->unlockDate);
                 }
             }
         }
@@ -2640,7 +2640,7 @@ void OnlineFeatures::MergeOnlineAchievements()
                     }
                     Fesl::FeslDateTime *date = award->GetDate();
                     if (date && date->year > 1970)
-                        DateTimeLocalization::FormatDate(date->ToTime64(), &achievementRecords[i].strD4);
+                        DateTimeLocalization::FormatDate(date->ToTime64(), &achievementRecords[i].unlockDate);
                 }
             }
         }
@@ -2671,7 +2671,7 @@ void OnlineFeatures::SyncAchievementsFromAwards()
                             achievementRecords.At(i)->isUnlocked = hasDate;
                             Fesl::FeslDateTime *r = z->GetDate();
                             if (r && r->year > 0x7b2)
-                                DateTimeLocalization::FormatDate(r->ToTime64(), &achievementRecords.At(i)->strD4);
+                                DateTimeLocalization::FormatDate(r->ToTime64(), &achievementRecords.At(i)->unlockDate);
                         }
                     }
                 }
@@ -2999,7 +2999,7 @@ void OnlineFeatures::LoadProfileOfferList()
             Gff4::BlockRef elem;
             list.GetStructListElement(&elem, k);
             ECBase::ECString name = elem.GetStringById(Gff4::FieldId::SaveprofileContentName, ECBase::ECString());
-            if (name == (*arr)[j].w38)
+            if (name == (*arr)[j].uid)
             {
                 (*arr)[j].hasBeenSeen = elem.GetUInt8(Gff4::FieldId::SaveprofileContentShown, ECBase::ECString()) != 0;
             }
@@ -3387,7 +3387,7 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
                                         achievementRecords.At(id)->isOnline = 1;
                                     achievementRecords.At(id)->currentCount = item.GetRawDword(
                                         Gff4::FieldId::SaveprofileAchievementCount, ECBase::ECString());
-                                    achievementRecords.At(id)->strD4 = item.GetStringById(
+                                    achievementRecords.At(id)->unlockDate = item.GetStringById(
                                         Gff4::FieldId::SaveprofileAchievementDate, ECBase::ECString());
                                 }
                             }
@@ -3591,7 +3591,7 @@ DatedRecord &DatedRecord::operator=(const DatedRecord &other)
 
 // FUNCTION: 0x00485EF0
 AddInItem::AddInItem()
-    : w00(""), w1c(""), w38(""), w54(""), w70(""), w8c(""), wa8(""), wc4(""), we0(""), wfc(""), w118(""),
+    : w00(""), w1c(""), uid(""), w54(""), w70(""), w8c(""), wa8(""), wc4(""), we0(""), wfc(""), w118(""),
       presentationFlags(-1), offerType(-1), priority(-1), flag140(0), isBioWare(0), price(-1), value148(-1), w14c(""),
       w168(""), w184(""), itemFlags(0), hasBeenSeen(0), coreMounted(0), moduleMounted(0), offerSourceMounted(0),
       isGameVersionCompatible(0), textureQuality(0), v1b0(0), v1c0(0)
@@ -4370,7 +4370,7 @@ void OnlineFeatures::Login()
             return;
         if (loginToken.size() == 0)
         {
-            if (strA.size() < 6 || strA.size() > 0x40 || str6BB0.size() == 0 || !HasLoginCharacter(strA, L"@") ||
+            if (strA.size() < 6 || strA.size() > 0x40 || loginPassword.size() == 0 || !HasLoginCharacter(strA, L"@") ||
                 !HasLoginCharacter(strA, L"."))
             {
                 loggingIn.Set(false);
@@ -4390,7 +4390,7 @@ void OnlineFeatures::Login()
             }
             SelectProfileForAccount();
             Fesl::ConnectionManagerImpl *p = FUN_0041E260();
-            p->vf20(strA.ToNarrow().c_str(), str6BB0.ToNarrow().c_str(), true);
+            p->vf20(strA.ToNarrow().c_str(), loginPassword.ToNarrow().c_str(), true);
         }
         else
         {
@@ -4679,7 +4679,7 @@ void OnlineFeatures::OnAchievementListReceived(Fesl::AchievementGrantList *list,
                             {
                                 __int64 t;
                                 _time64(&t);
-                                DateTimeLocalization::FormatDate(t, &arr->At(j)->strD4);
+                                DateTimeLocalization::FormatDate(t, &arr->At(j)->unlockDate);
                                 if (storeAvailable != 0)
                                 {
                                     arr->At(j)->isOnline = 1;
@@ -4797,7 +4797,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
                                     value = achievementRecords.At(i)->currentCount;
                                     entry.SetUInt32(Gff4::FieldId::SaveprofileAchievementCount, value);
                                     entry.SetStringById(Gff4::FieldId::SaveprofileAchievementDate,
-                                                        &achievementRecords.At(i)->strD4);
+                                                        &achievementRecords.At(i)->unlockDate);
                                 }
                             }
                         }

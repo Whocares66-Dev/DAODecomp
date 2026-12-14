@@ -343,7 +343,7 @@ bool Offer::ParseDate(SYSTEMTIME *systemTime)
 // FUNCTION: 0x00498D90
 bool AddInItem::IsComplete()
 {
-    if (!w38.empty())
+    if (!uid.empty())
     {
         if (presentationFlags != -1 && offerType != -1 && priority != -1 && price != -1)
         {
@@ -384,10 +384,10 @@ void OfferManager::ApplyTextureQuality(int quality)
                 case 0: {
                     ECBase::ECString base(L"core");
                     base = base + "\\" + L"textures" + "\\";
-                    ReleaseOfferSource(addIns0.At(i)->w38 + "\\" + base + L"patch_" + previous);
-                    ReleaseOfferSource(addIns0.At(i)->w38 + "\\" + base + previous);
-                    AddOfferSource(&addIns0.At(i)->w38, &(base + current + L"\\"), 0x30d3d, true);
-                    AddOfferSource(&addIns0.At(i)->w38, &(base + L"patch_" + current + L"\\"), 0x30d3d, true);
+                    ReleaseOfferSource(addIns0.At(i)->uid + "\\" + base + L"patch_" + previous);
+                    ReleaseOfferSource(addIns0.At(i)->uid + "\\" + base + previous);
+                    AddOfferSource(&addIns0.At(i)->uid, &(base + current + L"\\"), 0x30d3d, true);
+                    AddOfferSource(&addIns0.At(i)->uid, &(base + L"patch_" + current + L"\\"), 0x30d3d, true);
                     addIns0.At(i)->textureQuality = value;
                 }
                 break;
@@ -395,10 +395,10 @@ void OfferManager::ApplyTextureQuality(int quality)
                 case 2: {
                     ECBase::ECString base(L"core");
                     base = base + "\\" + L"textures" + "\\";
-                    ReleaseOfferSource(addIns0.At(i)->w38 + "\\" + base + L"patch_" + previous);
-                    ReleaseOfferSource(addIns0.At(i)->w38 + "\\" + base + previous);
-                    AddOfferSource(&addIns0.At(i)->w38, &(base + current + L"\\"), 0x30d3d, true);
-                    AddOfferSource(&addIns0.At(i)->w38, &(base + L"patch_" + current + L"\\"), 0x30d3d, true);
+                    ReleaseOfferSource(addIns0.At(i)->uid + "\\" + base + L"patch_" + previous);
+                    ReleaseOfferSource(addIns0.At(i)->uid + "\\" + base + previous);
+                    AddOfferSource(&addIns0.At(i)->uid, &(base + current + L"\\"), 0x30d3d, true);
+                    AddOfferSource(&addIns0.At(i)->uid, &(base + L"patch_" + current + L"\\"), 0x30d3d, true);
                     addIns0.At(i)->textureQuality = value;
                 }
                 break;
@@ -427,25 +427,25 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
     {
         if (addIns0.GetOrDefault(i)->w54.ToLowerAscii() == module->ToLowerAscii())
         {
-            ECBase::ECString name = addIns0.GetOrDefault(i)->w38.ToLowerAscii();
+            ECBase::ECString name = addIns0.GetOrDefault(i)->uid.ToLowerAscii();
             name.ReplaceAll(" ", "");
             if (mount != 0)
             {
                 if (!addIns0.GetOrDefault(i)->moduleMounted && addIns0.GetOrDefault(i)->isGameVersionCompatible)
                 {
                     bool ok = true;
-                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &path, priority, false);
-                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_DATA")), priority, true);
-                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_ENV")), priority, true);
-                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_AUDIO_SOUND")), priority - 1,
+                    ok &= AddOfferSource(&(addIns0.At(i))->uid, &path, priority, false);
+                    ok &= AddOfferSource(&(addIns0.At(i))->uid, &(path + FindAlias("CAMP_DATA")), priority, true);
+                    ok &= AddOfferSource(&(addIns0.At(i))->uid, &(path + FindAlias("CAMP_ENV")), priority, true);
+                    ok &= AddOfferSource(&(addIns0.At(i))->uid, &(path + FindAlias("CAMP_AUDIO_SOUND")), priority - 1,
                                          true);
                     ok &=
-                        AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_AUDIO_VO")), priority - 2, true);
-                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_LOCALE") + locale + L"\\"),
+                        AddOfferSource(&(addIns0.At(i))->uid, &(path + FindAlias("CAMP_AUDIO_VO")), priority - 2, true);
+                    ok &= AddOfferSource(&(addIns0.At(i))->uid, &(path + FindAlias("CAMP_LOCALE") + locale + L"\\"),
                                          priority - 4, true);
-                    ok &= AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_PATCH")), priority - 5, true);
+                    ok &= AddOfferSource(&(addIns0.At(i))->uid, &(path + FindAlias("CAMP_PATCH")), priority - 5, true);
                     ok &=
-                        AddOfferSource(&(addIns0.At(i))->w38, &(path + FindAlias("CAMP_OVERRIDE")), priority - 6, true);
+                        AddOfferSource(&(addIns0.At(i))->uid, &(path + FindAlias("CAMP_OVERRIDE")), priority - 6, true);
                     g_tlkTable->LoadTables(name);
                     if (ok)
                     {
@@ -457,7 +457,7 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
             else if (addIns0.GetOrDefault(i)->moduleMounted)
             {
                 g_tlkTable->UnloadFile(name);
-                path = addIns0.GetOrDefault(i)->w38 + L"\\" + "module";
+                path = addIns0.GetOrDefault(i)->uid + L"\\" + "module";
                 ReleaseOfferSource(path + FindAlias("CAMP_OVERRIDE"));
                 ReleaseOfferSource(path + FindAlias("CAMP_PATCH"));
                 ReleaseOfferSource(path + FindAlias("CAMP_LOCALE") + locale + L"\\");
@@ -545,7 +545,7 @@ bool OfferManager::RegisterAddInSources()
     int priority = 200000;
     for (int i = addIns0.InlineSize() - 1; i >= 0; --i)
     {
-        ECBase::ECString name(addIns0.GetOrDefault(i)->w38);
+        ECBase::ECString name(addIns0.GetOrDefault(i)->uid);
         name.ReplaceAll(" ", "");
         ECBase::ECString tlk = name + L"_c";
         if (!addIns0.GetOrDefault(i)->coreMounted && addIns0.GetOrDefault(i)->isGameVersionCompatible)
@@ -553,22 +553,22 @@ bool OfferManager::RegisterAddInSources()
             switch (addIns0.GetOrDefault(i)->offerType)
             {
             case 0:
-                ReleaseOfferSource(addIns0.GetOrDefault(i)->w38);
-                AddOfferSource(&addIns0.GetOrDefault(i)->w38, &(addIns0.GetOrDefault(i)->w38 + L"\\"), priority, true);
+                ReleaseOfferSource(addIns0.GetOrDefault(i)->uid);
+                AddOfferSource(&addIns0.GetOrDefault(i)->uid, &(addIns0.GetOrDefault(i)->uid + L"\\"), priority, true);
                 ResolveAddInImage(i);
                 g_tlkTable->LoadTables(tlk);
                 break;
             case 1:
             case 2:
-                AddOfferSource(&(addIns0.At(i))->w38, &core, priority, false);
-                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_DATA")), priority, true);
-                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_ENV")), priority, true);
-                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_AUDIO_SOUND")), priority - 1, true);
-                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_AUDIO_VO")), priority - 2, true);
-                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_LOCALE") + locale + L"\\"), priority - 4,
+                AddOfferSource(&(addIns0.At(i))->uid, &core, priority, false);
+                AddOfferSource(&(addIns0.At(i))->uid, &(core + FindAlias("CAMP_DATA")), priority, true);
+                AddOfferSource(&(addIns0.At(i))->uid, &(core + FindAlias("CAMP_ENV")), priority, true);
+                AddOfferSource(&(addIns0.At(i))->uid, &(core + FindAlias("CAMP_AUDIO_SOUND")), priority - 1, true);
+                AddOfferSource(&(addIns0.At(i))->uid, &(core + FindAlias("CAMP_AUDIO_VO")), priority - 2, true);
+                AddOfferSource(&(addIns0.At(i))->uid, &(core + FindAlias("CAMP_LOCALE") + locale + L"\\"), priority - 4,
                                true);
-                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_PATCH")), priority - 5, true);
-                AddOfferSource(&(addIns0.At(i))->w38, &(core + FindAlias("CAMP_OVERRIDE")), priority - 6, true);
+                AddOfferSource(&(addIns0.At(i))->uid, &(core + FindAlias("CAMP_PATCH")), priority - 5, true);
+                AddOfferSource(&(addIns0.At(i))->uid, &(core + FindAlias("CAMP_OVERRIDE")), priority - 6, true);
                 ResolveAddInImage(i);
                 g_tlkTable->LoadTables(tlk);
                 break;
@@ -622,7 +622,7 @@ void OfferManager::SendAddInTelemetry()
             bool missing = true;
             for (unsigned int j = 0; j < addIns.Count(); ++j)
             {
-                if (addIns0[i].w38 == addIns[j].w38)
+                if (addIns0[i].uid == addIns[j].uid)
                 {
                     missing = false;
                     break;
@@ -631,7 +631,7 @@ void OfferManager::SendAddInTelemetry()
             changed |= missing;
             if (missing && EclipseGame::Get())
             {
-                const ECBase::ECString &name = addIns0[i].w38;
+                const ECBase::ECString &name = addIns0[i].uid;
                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504f4152, name, 0);
             }
             ++i;
@@ -765,7 +765,7 @@ AddInItem &AddInItem::operator=(const AddInItem &other)
     const AddInItem *o = &other;
     w00 = o->w00;
     w1c = o->w1c;
-    w38 = o->w38;
+    uid = o->uid;
     w54 = o->w54;
     w70 = o->w70;
     w8c = o->w8c;
@@ -808,7 +808,7 @@ inline bool AddInItemPriorityLess::operator()(AddInItem lhs, AddInItem rhs)
 
 // FUNCTION: 0x0049D330
 AddInItem::AddInItem(const AddInItem &other)
-    : w00(other.w00), w1c(other.w1c), w38(other.w38), w54(other.w54), w70(other.w70), w8c(other.w8c), wa8(other.wa8),
+    : w00(other.w00), w1c(other.w1c), uid(other.uid), w54(other.w54), w70(other.w70), w8c(other.w8c), wa8(other.wa8),
       wc4(other.wc4), we0(other.we0), wfc(other.wfc), w118(other.w118), presentationFlags(other.presentationFlags),
       offerType(other.offerType), priority(other.priority), flag140(other.flag140), isBioWare(other.isBioWare),
       price(other.price), value148(other.value148), w14c(other.w14c), w168(other.w168), w184(other.w184),
@@ -1133,7 +1133,7 @@ void OfferManager::GetAddInUidsForModule(const ECBase::ECString *moduleName, boo
     {
         if (addIns0[i].offerType == 1 && addIns0[i].w54.ToLowerAscii() == lowerModule)
         {
-            ECBase::ECString uid = addIns0[i].w38.ToLowerAscii();
+            ECBase::ECString uid = addIns0[i].uid.ToLowerAscii();
             if (stripSpaces)
             {
                 uid.ReplaceAll(" ", "");
@@ -1242,7 +1242,7 @@ bool AddInItem::ParseXml(const TiXmlElement *element)
     }
     else
     {
-        w38 = ECBase::ECString(element->Attribute("UID")).Trim(s_trimChars);
+        uid = ECBase::ECString(element->Attribute("UID")).Trim(s_trimChars);
         w54 = ECBase::ECString(element->Attribute("ExtendedModuleUID")).Trim(s_trimChars);
 
         if (w54.size() == 0)
@@ -1555,8 +1555,8 @@ void OfferManager::ReleaseAllOfferSources()
         int i = n - 1;
         do
         {
-            ReleaseOfferSource(addIns0.GetOrDefault(i)->w38);
-            ECBase::ECString name = addIns0.GetOrDefault(i)->w38.ToLowerAscii();
+            ReleaseOfferSource(addIns0.GetOrDefault(i)->uid);
+            ECBase::ECString name = addIns0.GetOrDefault(i)->uid.ToLowerAscii();
             name.ReplaceAll(" ", "");
             ECBase::ECString tlk = name + L"_c";
             if (addIns0.GetOrDefault(i)->offerType == 2 || addIns0.GetOrDefault(i)->offerType == 1)
@@ -1564,7 +1564,7 @@ void OfferManager::ReleaseAllOfferSources()
                 if (addIns0.GetOrDefault(i)->coreMounted)
                 {
                     g_tlkTable->UnloadFile(tlk);
-                    ECBase::ECString path = addIns0.GetOrDefault(i)->w38 + L"\\" + "core";
+                    ECBase::ECString path = addIns0.GetOrDefault(i)->uid + L"\\" + "core";
                     ReleaseOfferSource(path + FindAlias("CAMP_OVERRIDE"));
                     ReleaseOfferSource(path + FindAlias("CAMP_PATCH"));
                     ReleaseOfferSource(path + FindAlias("CAMP_LOCALE") + locale + L"\\");
@@ -1577,7 +1577,7 @@ void OfferManager::ReleaseAllOfferSources()
                 if (addIns0.GetOrDefault(i)->moduleMounted)
                 {
                     g_tlkTable->UnloadFile(name);
-                    ECBase::ECString path = addIns0.GetOrDefault(i)->w38 + L"\\" + "module";
+                    ECBase::ECString path = addIns0.GetOrDefault(i)->uid + L"\\" + "module";
                     ReleaseOfferSource(path + FindAlias("CAMP_OVERRIDE"));
                     ReleaseOfferSource(path + FindAlias("CAMP_PATCH"));
                     ReleaseOfferSource(path + FindAlias("CAMP_LOCALE") + locale + L"\\");
@@ -1589,7 +1589,7 @@ void OfferManager::ReleaseAllOfferSources()
                 }
                 if (addIns0.GetOrDefault(i)->offerSourceMounted)
                 {
-                    ReleaseOfferSource(addIns0.GetOrDefault(i)->w38 + L"\\");
+                    ReleaseOfferSource(addIns0.GetOrDefault(i)->uid + L"\\");
                 }
             }
             else if (addIns0.GetOrDefault(i)->offerType == 0)
@@ -1597,13 +1597,13 @@ void OfferManager::ReleaseAllOfferSources()
                 if (addIns0.GetOrDefault(i)->coreMounted)
                 {
                     g_tlkTable->UnloadFile(tlk);
-                    ReleaseOfferSource((addIns0.At(i))->w38);
+                    ReleaseOfferSource((addIns0.At(i))->uid);
                 }
             }
             ECBase::ECString base(L"core");
             base = base + "\\" + L"textures" + "\\";
-            ReleaseOfferSource(addIns0.GetOrDefault(i)->w38 + "\\" + base + L"patch_" + quality);
-            ReleaseOfferSource(addIns0.GetOrDefault(i)->w38 + "\\" + base + quality);
+            ReleaseOfferSource(addIns0.GetOrDefault(i)->uid + "\\" + base + L"patch_" + quality);
+            ReleaseOfferSource(addIns0.GetOrDefault(i)->uid + "\\" + base + quality);
             addIns0.GetOrDefault(i)->textureQuality = 0;
         } while (--i >= 0);
     }
@@ -1672,7 +1672,7 @@ bool OfferManager::LoadOffers()
     for (unsigned int i = 0; i < addIns0.GetCount(); ++i)
     {
         OfferTag tag;
-        tag.name = addIns0[i].w38;
+        tag.name = addIns0[i].uid;
         tag.coreSourcesRegistered = addIns0[i].coreMounted;
         tag.moduleSourcesMounted = addIns0[i].moduleMounted;
         tag.offerRootRegistered = addIns0[i].offerSourceMounted;
@@ -1736,7 +1736,7 @@ bool OfferManager::LoadOffers()
     {
         for (int j = tags.InlineSize() - 1; j >= 0; --j)
         {
-            if (addIns0[i].w38.EqualsNoCase(tags[j].name))
+            if (addIns0[i].uid.EqualsNoCase(tags[j].name))
             {
                 addIns0[i].coreMounted = tags[j].coreSourcesRegistered;
                 addIns0[i].moduleMounted = tags[j].moduleSourcesMounted;
@@ -1749,10 +1749,10 @@ bool OfferManager::LoadOffers()
         }
         if (addIns0[i].offerSourceMounted == 0)
         {
-            if (!ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + addIns0[i].w38 + L"\\"), 0, priority,
+            if (!ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + addIns0[i].uid + L"\\"), 0, priority,
                                                 0, 0, 0, 0))
             {
-                ECResMan::Manager()->AddSource(&(ECBase::ECString(L"BUILD_OFFERS:") + addIns0[i].w38 + L"\\"), 0,
+                ECResMan::Manager()->AddSource(&(ECBase::ECString(L"BUILD_OFFERS:") + addIns0[i].uid + L"\\"), 0,
                                                priority, 0, 0, 0, 0);
             }
             addIns0[i].offerSourceMounted = 1;

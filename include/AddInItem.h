@@ -20,7 +20,7 @@ class AddInItem
   public:
     ECBase::ECString w00;  // +0x000 Title
     ECBase::ECString w1c;  // +0x01C Description
-    ECBase::ECString w38;  // +0x038 UID
+    ECBase::ECString uid;  // +0x038 UID
     ECBase::ECString w54;  // +0x054 ExtendedModuleUID (or ExtendedModuleName)
     ECBase::ECString w70;  // +0x070 Version
     ECBase::ECString w8c;  // +0x08C GameVersion
@@ -47,13 +47,13 @@ class AddInItem
     ECBase::ECDynArray<PrereqItem> v1b0; // +0x1B0
     ECBase::ECDynArray<PRCItem> v1c0;    // +0x1C0
 
-    ~AddInItem();                                 // 0x004844D0
-    AddInItem();                                  // 0x00485EF0
-    AddInItem(const AddInItem &other);            // 0x0049D330
-    bool HasFlag(unsigned int mask) const;        // 0x00497560
-    bool CheckGameVersion();                      // 0x00497570
-    bool IsComplete();                            // 0x00498D90
-    AddInItem &operator=(const AddInItem &other); // 0x0049CDA0
+    ~AddInItem();                                       // 0x004844D0
+    AddInItem();                                        // 0x00485EF0
+    AddInItem(const AddInItem &other);                  // 0x0049D330
+    bool HasFlag(unsigned int mask) const;              // 0x00497560
+    bool CheckGameVersion();                            // 0x00497570
+    bool IsComplete();                                  // 0x00498D90
+    AddInItem &operator=(const AddInItem &other);       // 0x0049CDA0
     void ParsePRCItem(const TiXmlAttribute *attribute); // 0x0049E130
     void ParsePrereqItem(const TiXmlAttribute *attribute,
                          const TiXmlElement *element); // 0x0049E290

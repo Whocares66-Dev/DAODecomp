@@ -693,7 +693,7 @@ bool PRCGUIShared::HandleMessage(const SetOfferSeenMessage &message)
                 int count = items->GetCount();
                 for (int i = 0; i < count; ++i)
                 {
-                    if (items->At(i)->w38 == name)
+                    if (items->At(i)->uid == name)
                     {
                         items->At(i)->hasBeenSeen = 1;
                         break;

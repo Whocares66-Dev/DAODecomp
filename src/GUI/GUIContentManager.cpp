@@ -376,7 +376,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInEnableMessage &message)
             {
                 if (GetEclipseGame() != 0)
                 {
-                    if (GetEclipseGame()->GetAddInManager()->HasPrerequisites(*content->aD0.GetValueAddress()))
+                    if (GetEclipseGame()->GetAddInManager()->HasPrerequisites(*content->name.GetValueAddress()))
                     {
                         PopupData popup;
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 1 ");
@@ -420,7 +420,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInDisableMessage &message)
             {
                 if (GetEclipseGame() != 0)
                 {
-                    if (GetEclipseGame()->GetAddInManager()->HasPrerequisites(*content->aD0.GetValueAddress()))
+                    if (GetEclipseGame()->GetAddInManager()->HasPrerequisites(*content->name.GetValueAddress()))
                     {
                         PopupData popup;
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 2 ");
@@ -472,10 +472,10 @@ bool GUI::GUIContentManager::HandleMessage(const ::GUIPRCDialogResultMessage &me
         switch (message.dialogChoice)
         {
         case 1:
-            GetEclipseGame()->GetAddInManager()->EnableAddIn(*content->aD0.GetValueAddress(), 1, 0);
+            GetEclipseGame()->GetAddInManager()->EnableAddIn(*content->name.GetValueAddress(), 1, 0);
             break;
         case 2:
-            GetEclipseGame()->GetAddInManager()->Disable(*content->aD0.GetValueAddress(), 1, 0);
+            GetEclipseGame()->GetAddInManager()->Disable(*content->name.GetValueAddress(), 1, 0);
             break;
         }
         GetEclipseGame()->GetAddInManager()->MarkAddInsXmlDirty();
