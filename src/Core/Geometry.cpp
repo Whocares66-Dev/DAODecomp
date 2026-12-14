@@ -4,6 +4,7 @@
 #include "PCH/CorePCH.h"
 #include "FixedArray.h"
 #include "Geometry.h"
+#include "Math/MathPi.h"
 #include "Math/Vector3Scale.h"
 #include <math.h>
 #include <xmmintrin.h>
@@ -126,7 +127,7 @@ bool Geometry::PointInPolygon2D(float *point, FixedArray<Math::Vector4f> *polygo
         sum += Vector3::AngleBetweenRadians(&a, &b);
     }
     const float magnitude = fabs(sum);
-    if (magnitude < 3.1415927410125732f)
+    if (magnitude < Math::PI)
         return false;
     return true;
 }
@@ -228,120 +229,130 @@ bool Geometry::InCone2D(const Math::Vector4f *point, float radius, const Math::V
     return false;
 }
 
+static inline float Interpolate(const float &from, const float &to, float t)
+{
+    return from * (1.0f - t) + to * t;
+}
+
 // FUNCTION: 0x004EB570
 bool Geometry::ClipSegmentToAABB(const Math::Vector4f *from, const Math::Vector4f *to, const Math::Vector4f *min,
                                  const Math::Vector4f *max, Math::Vector4f *hitOut, Math::Vector4f *normalOut)
 {
-    volatile bool result = false;
-    unsigned char code = ComputeOutcode(from, min, max);
+    bool hit = false;
+    const unsigned char code = ComputeOutcode(from, min, max);
     if (!code)
     {
         if (hitOut)
             hitOut->v = from->v;
-        result = true;
-        return result;
+        hit = true;
     }
-    if (code & ComputeOutcode(to, min, max))
+    else if (code & ComputeOutcode(to, min, max))
     {
-        result = false;
-        return result;
+        hit = false;
     }
+    else
+    {
+        Math::Vector4f delta;
+        delta.v = _mm_sub_ps(to->v, from->v);
 
-    Math::Vector4f delta;
-    delta.v = _mm_sub_ps(to->v, from->v);
+        float normalX = 0.0f;
+        float normalY = 0.0f;
+        float normalZ = 0.0f;
+        float pointX, pointY, pointZ;
 
-    float normalX = 0;
-    float normalY = 0;
-    float normalZ = 0;
-    float pointX, pointY, pointZ;
-
-    if (code & AboveMaxX)
-    {
-        float t = (max->x - from->x) / delta.x;
-        pointY = from->y * (1.0f - t) + to->y * t;
-        pointZ = from->z * (1.0f - t) + to->z * t;
-        if (pointY >= min->y && pointY <= max->y && pointZ >= min->z && pointZ <= max->z)
+        if (code & AboveMaxX)
         {
-            pointX = max->x;
-            normalX = 1;
-            goto hit;
+            const float t = (max->x - from->x) / delta.x;
+            pointY = Interpolate(from->y, to->y, t);
+            pointZ = Interpolate(from->z, to->z, t);
+            if (pointY >= min->y && pointY <= max->y && pointZ >= min->z && pointZ <= max->z)
+            {
+                pointX = max->x;
+                normalX = 1.0f;
+                hit = true;
+            }
+        }
+        else if (code & BelowMinX)
+        {
+            const float t = (min->x - from->x) / delta.x;
+            pointY = Interpolate(from->y, to->y, t);
+            pointZ = Interpolate(from->z, to->z, t);
+            if (pointY >= min->y && pointY <= max->y && pointZ >= min->z && pointZ <= max->z)
+            {
+                pointX = min->x;
+                normalX = -1.0f;
+                hit = true;
+            }
+        }
+        if (!hit)
+        {
+            if (code & AboveMaxY)
+            {
+                const float t = (max->y - from->y) / delta.y;
+                pointX = Interpolate(from->x, to->x, t);
+                pointZ = Interpolate(from->z, to->z, t);
+                if (pointX >= min->x && pointX <= max->x && pointZ >= min->z && pointZ <= max->z)
+                {
+                    pointY = max->y;
+                    normalY = 1.0f;
+                    hit = true;
+                }
+            }
+            else if (code & BelowMinY)
+            {
+                const float t = (min->y - from->y) / delta.y;
+                pointX = Interpolate(from->x, to->x, t);
+                pointZ = Interpolate(from->z, to->z, t);
+                if (pointX >= min->x && pointX <= max->x && pointZ >= min->z && pointZ <= max->z)
+                {
+                    pointY = min->y;
+                    normalY = -1.0f;
+                    hit = true;
+                }
+            }
+        }
+        if (!hit)
+        {
+            if (code & AboveMaxZ)
+            {
+                const float t = (max->z - from->z) / delta.z;
+                pointX = Interpolate(from->x, to->x, t);
+                pointY = Interpolate(from->y, to->y, t);
+                if (pointX >= min->x && pointX <= max->x && pointY >= min->y && pointY <= max->y)
+                {
+                    pointZ = max->z;
+                    normalZ = 1.0f;
+                    hit = true;
+                }
+            }
+            else if (code & BelowMinZ)
+            {
+                const float t = (min->z - from->z) / delta.z;
+                pointX = Interpolate(from->x, to->x, t);
+                pointY = Interpolate(from->y, to->y, t);
+                if (pointX >= min->x && pointX <= max->x && pointY >= min->y && pointY <= max->y)
+                {
+                    pointZ = min->z;
+                    normalZ = -1.0f;
+                    hit = true;
+                }
+            }
+        }
+        if (hit)
+        {
+            if (hitOut)
+            {
+                hitOut->x = pointX;
+                hitOut->y = pointY;
+                hitOut->z = pointZ;
+            }
+            if (normalOut)
+            {
+                normalOut->x = normalX;
+                normalOut->y = normalY;
+                normalOut->z = normalZ;
+            }
         }
     }
-    else if (code & BelowMinX)
-    {
-        float t = (min->x - from->x) / delta.x;
-        pointY = from->y * (1.0f - t) + to->y * t;
-        pointZ = from->z * (1.0f - t) + to->z * t;
-        if (pointY >= min->y && pointY <= max->y && pointZ >= min->z && pointZ <= max->z)
-        {
-            pointX = min->x;
-            normalX = -1;
-            goto hit;
-        }
-    }
-    if (code & AboveMaxY)
-    {
-        float t = (max->y - from->y) / delta.y;
-        pointX = from->x * (1.0f - t) + to->x * t;
-        pointZ = from->z * (1.0f - t) + to->z * t;
-        if (pointX >= min->x && pointX <= max->x && pointZ >= min->z && pointZ <= max->z)
-        {
-            pointY = max->y;
-            normalY = 1;
-            goto hit;
-        }
-    }
-    else if (code & BelowMinY)
-    {
-        float t = (min->y - from->y) / delta.y;
-        pointX = from->x * (1.0f - t) + to->x * t;
-        pointZ = from->z * (1.0f - t) + to->z * t;
-        if (pointX >= min->x && pointX <= max->x && pointZ >= min->z && pointZ <= max->z)
-        {
-            pointY = min->y;
-            normalY = -1;
-            goto hit;
-        }
-    }
-    if (code & AboveMaxZ)
-    {
-        float t = (max->z - from->z) / delta.z;
-        pointX = from->x * (1.0f - t) + to->x * t;
-        pointY = from->y * (1.0f - t) + to->y * t;
-        if (pointX >= min->x && pointX <= max->x && pointY >= min->y && pointY <= max->y)
-        {
-            pointZ = max->z;
-            normalZ = 1;
-            goto hit;
-        }
-    }
-    else if (code & BelowMinZ)
-    {
-        float t = (min->z - from->z) / delta.z;
-        pointX = from->x * (1.0f - t) + to->x * t;
-        pointY = from->y * (1.0f - t) + to->y * t;
-        if (pointX >= min->x && pointX <= max->x && pointY >= min->y && pointY <= max->y)
-        {
-            pointZ = min->z;
-            normalZ = -1;
-            goto hit;
-        }
-    }
-    return result;
-
-hit:
-    result = true;
-    if (hitOut)
-    {
-        hitOut->x = pointX;
-        hitOut->y = pointY;
-        hitOut->z = pointZ;
-    }
-    if (normalOut)
-    {
-        normalOut->x = normalX;
-        normalOut->y = normalY;
-        normalOut->z = normalZ;
-    }
-    return result;
+    return hit;
 }
