@@ -1461,12 +1461,6 @@ Physics::UserDataEncoder::UserDataEncoder(int count, PhysicsScene *scene)
     encodedProperties.ReserveIfAboveSize(count * 2);
 }
 
-static __forceinline void AppendEncoded(Physics::UserDataEncoder *self, char *buffer, const ECBase::ECString &text)
-{
-    strcpy(buffer, text.ToNarrow().c_str());
-    self->encodedProperties.push_back(buffer);
-}
-
 // FUNCTION: 0x0082A370
 const char *Physics::UserDataEncoder::EncodeUserProperties(NxActor *actor)
 {
@@ -1506,8 +1500,10 @@ const char *Physics::UserDataEncoder::EncodeUserProperties(NxActor *actor)
             ++shapeRecordCount;
         }
     }
-    char *result = new char[text.size() + 1];
-    AppendEncoded(this, result, text);
+    char *buffer = new char[text.size() + 1];
+    const char *result = buffer;
+    strcpy(buffer, text.ToNarrow().c_str());
+    encodedProperties.push_back(result);
     return result;
 }
 
