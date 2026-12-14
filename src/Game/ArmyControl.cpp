@@ -61,13 +61,11 @@ bool ArmyControl::HandleMessage(const UsePlotActionMessage &message)
     return true;
 }
 
-// From src/Game/0x006FC580_ArmyInfo_ArmyInfo.cpp
 // FUNCTION: 0x006FC580
 ArmyInfo::~ArmyInfo()
 {
 }
 
-// From src/Game/0x006FC680_ArmyInfo_WriteToSave.cpp
 // FUNCTION: 0x006FC680
 void ArmyInfo::WriteToSave(Gff4::BlockRef *saveStruct)
 {
@@ -462,7 +460,6 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
     }
 }
 
-// From src/Game/0x006FDE00_ArmyInfo_DefineSaveStruct.cpp
 // FUNCTION: 0x006FDE00
 unsigned int ArmyInfo::DefineSaveStruct(Gff4::RootedFile *file)
 {

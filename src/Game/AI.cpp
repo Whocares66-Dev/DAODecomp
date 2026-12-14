@@ -84,7 +84,6 @@ float __cdecl GameModes::DistanceToFocus2D(Math::Vector4f *position)
     return result;
 }
 
-// From src/Game/0x007C4A60_EffectsHolder_ShouldStartEffectVisual.cpp
 // FUNCTION: 0x007C4A60
 unsigned char __cdecl EffectsHolder::ShouldStartEffectVisual(CGameEffect *effect, SEffectsHolder *target)
 {
@@ -93,7 +92,6 @@ unsigned char __cdecl EffectsHolder::ShouldStartEffectVisual(CGameEffect *effect
     return 1;
 }
 
-// From src/Audio/0x007C4A80_Audio_ShouldPlayMovementSound.cpp
 // FUNCTION: 0x007C4A80
 unsigned char __cdecl Audio::ShouldPlayMovementSound(CCCreature *creature)
 {
@@ -110,7 +108,6 @@ unsigned char __cdecl Audio::ShouldPlayMovementSound(CCCreature *creature)
     return 1;
 }
 
-// From src/Game/0x007C4AE0_IsObjectNearCameraFocus.cpp
 // FUNCTION: 0x007C4AE0
 bool __cdecl IsObjectNearCameraFocus(CCObject *obj)
 {

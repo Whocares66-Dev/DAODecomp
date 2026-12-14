@@ -95,7 +95,6 @@ void CAppearance::SetOriginalType(unsigned short type)
     originalAppearanceType = type;
 }
 
-// From src/Game/0x00747B50_CAppearance_SetGender.cpp
 // FUNCTION: 0x00747B50
 void CAppearance::SetGender(unsigned char g)
 {
@@ -107,7 +106,6 @@ void CAppearance::SetGender(unsigned char g)
     gender = 1;
 }
 
-// From src/Game/0x00747BA0_CAppearance_SetMorphName.cpp
 // FUNCTION: 0x00747BA0
 void CAppearance::SetMorphName(const ECBase::ECString *name)
 {
@@ -115,7 +113,6 @@ void CAppearance::SetMorphName(const ECBase::ECString *name)
     headMorphName = pos <= 0 ? *name : name->Left(pos);
 }
 
-// From src/Game/0x00747C40_CAppearance_SetGore.cpp
 // FUNCTION: 0x00747C40
 void CAppearance::SetGore(float value)
 {
@@ -135,7 +132,6 @@ void CAppearance::SetGore(float value)
     headPartGore[5] = value;
 }
 
-// From src/Game/0x00747CF0_CAppearance_GetSlotBaseItem.cpp
 // FUNCTION: 0x00747CF0
 unsigned short CAppearance::GetSlotBaseItem(unsigned char slot)
 {
@@ -146,7 +142,6 @@ unsigned short CAppearance::GetSlotBaseItem(unsigned char slot)
     return 0xffff;
 }
 
-// From src/Game/0x00747D10_CAppearance_SetSlotBaseItem.cpp
 // FUNCTION: 0x00747D10
 void CAppearance::SetSlotBaseItem(unsigned char slot, unsigned short baseItem)
 {
@@ -156,7 +151,6 @@ void CAppearance::SetSlotBaseItem(unsigned char slot, unsigned short baseItem)
     }
 }
 
-// From src/Game/0x00747D30_CAppearance_GetSlotVariation.cpp
 // FUNCTION: 0x00747D30
 unsigned char CAppearance::GetSlotVariation(unsigned char slot)
 {
@@ -167,7 +161,6 @@ unsigned char CAppearance::GetSlotVariation(unsigned char slot)
     return 0xff;
 }
 
-// From src/Game/0x00747D50_CAppearance_SetSlotVariation.cpp
 // FUNCTION: 0x00747D50
 void CAppearance::SetSlotVariation(unsigned char slot, unsigned char variation)
 {
@@ -177,7 +170,6 @@ void CAppearance::SetSlotVariation(unsigned char slot, unsigned char variation)
     }
 }
 
-// From src/Game/0x00747D70_CAppearance_GetSlotHeraldry.cpp
 // FUNCTION: 0x00747D70
 unsigned char CAppearance::GetSlotHeraldry(unsigned char slot)
 {
@@ -188,7 +180,6 @@ unsigned char CAppearance::GetSlotHeraldry(unsigned char slot)
     return 0xff;
 }
 
-// From src/Game/0x00747D90_CAppearance_SetSlotHeraldry.cpp
 // FUNCTION: 0x00747D90
 void CAppearance::SetSlotHeraldry(unsigned char slot, unsigned char value)
 {
@@ -198,7 +189,6 @@ void CAppearance::SetSlotHeraldry(unsigned char slot, unsigned char value)
     }
 }
 
-// From src/Game/0x00747DB0_CAppearance_GetSlotMaterialType.cpp
 // FUNCTION: 0x00747DB0
 int CAppearance::GetSlotMaterialType(unsigned char slot)
 {
@@ -209,7 +199,6 @@ int CAppearance::GetSlotMaterialType(unsigned char slot)
     return 0xff;
 }
 
-// From src/Game/0x00747DD0_CAppearance_SetSlotMaterialType.cpp
 // FUNCTION: 0x00747DD0
 void CAppearance::SetSlotMaterialType(unsigned char slot, int value)
 {
@@ -219,7 +208,6 @@ void CAppearance::SetSlotMaterialType(unsigned char slot, int value)
     }
 }
 
-// From src/Game/0x00747DF0_CAppearance_GetSlotTintOverride.cpp
 // FUNCTION: 0x00747DF0
 int CAppearance::GetSlotTintOverride(unsigned char slot)
 {
@@ -230,7 +218,6 @@ int CAppearance::GetSlotTintOverride(unsigned char slot)
     return 0;
 }
 
-// From src/Game/0x00747E10_CAppearance_SetSlotTintOverride.cpp
 // FUNCTION: 0x00747E10
 void CAppearance::SetSlotTintOverride(unsigned char slot, int value)
 {
@@ -240,7 +227,6 @@ void CAppearance::SetSlotTintOverride(unsigned char slot, int value)
     }
 }
 
-// From src/Game/0x00747E30_CAppearance_GetSlotGore.cpp
 // FUNCTION: 0x00747E30
 float CAppearance::GetSlotGore(unsigned char slot)
 {
@@ -251,7 +237,6 @@ float CAppearance::GetSlotGore(unsigned char slot)
     return 0.0f;
 }
 
-// From src/Game/0x00747E50_CAppearance_SetSlotGore.cpp
 // FUNCTION: 0x00747E50
 void CAppearance::SetSlotGore(unsigned char slot, float value)
 {
@@ -261,7 +246,6 @@ void CAppearance::SetSlotGore(unsigned char slot, float value)
     }
 }
 
-// From src/Game/0x00747E70_CAppearance_GetHeadPartId.cpp
 // FUNCTION: 0x00747E70
 unsigned short CAppearance::GetHeadPartId(unsigned char part)
 {
@@ -272,7 +256,6 @@ unsigned short CAppearance::GetHeadPartId(unsigned char part)
     return 0xffff;
 }
 
-// From src/Game/0x00747E90_CAppearance_GetHeadPartVariation.cpp
 // FUNCTION: 0x00747E90
 unsigned char CAppearance::GetHeadPartVariation(unsigned char part)
 {
@@ -283,7 +266,6 @@ unsigned char CAppearance::GetHeadPartVariation(unsigned char part)
     return 0xff;
 }
 
-// From src/Game/0x00747EB0_CAppearance_SetHeadPartVariation.cpp
 // FUNCTION: 0x00747EB0
 void CAppearance::SetHeadPartVariation(unsigned char part, unsigned char value)
 {
@@ -293,7 +275,6 @@ void CAppearance::SetHeadPartVariation(unsigned char part, unsigned char value)
     }
 }
 
-// From src/Game/0x00747ED0_CAppearance_GetHeadPartGore.cpp
 // FUNCTION: 0x00747ED0
 float CAppearance::GetHeadPartGore(unsigned char part)
 {
@@ -304,7 +285,6 @@ float CAppearance::GetHeadPartGore(unsigned char part)
     return 0.0f;
 }
 
-// From src/Game/0x00747EF0_CAppearance_IsDifferentFrom.cpp
 // FUNCTION: 0x00747EF0
 int CAppearance::IsDifferentFrom(CAppearance *other)
 {
@@ -343,21 +323,18 @@ int CAppearance::IsDifferentFrom(CAppearance *other)
     return 0;
 }
 
-// From src/Game/0x007480B0_CAppearance_IsChestClothing.cpp
 // FUNCTION: 0x007480B0
 bool CAppearance::IsChestClothing() const
 {
     return slotBaseItem[0] == 0x26;
 }
 
-// From src/Game/0x007480C0_CAppearance_IsChestMassiveNoBoots.cpp
 // FUNCTION: 0x007480C0
 bool CAppearance::IsChestMassiveNoBoots() const
 {
     return slotBaseItem[0] == 0x16;
 }
 
-// From src/Game/0x007480D0_CAppearance_SlotOfInventorySlot.cpp
 // FUNCTION: 0x007480D0
 unsigned char CAppearance::SlotOfInventorySlot(unsigned int inventorySlot)
 {
@@ -383,7 +360,6 @@ unsigned char CAppearance::SlotOfInventorySlot(unsigned int inventorySlot)
     }
 }
 
-// From src/Game/0x00748120_CAppearance_EquipmentPartName.cpp
 // Built at startup (0x00AD1FF0).
 static ECBase::ECString s_equipmentPartNames[7] = {L"<chest>",          L"GlovesM1", L"BootsM1", L"<main_weapon>",
                                                    L"<offhand_weapon>", L"HelmetM1", L"CloakM1"};
@@ -399,7 +375,6 @@ void CAppearance::EquipmentPartName(ECBase::ECString *out, unsigned char part)
     out->Assign(L"");
 }
 
-// From src/Game/0x00748160_CAppearance_HeadPartName.cpp
 // Built at startup (0x00AD20C0).
 static ECBase::ECString s_headPartNames[6] = {L"FaceM1", L"EyesM1", L"HairM1", L"BeardM1", L"NeckM1", L"LashesM1"};
 
@@ -448,7 +423,6 @@ TintBlock::TintBlock()
     Colour(6) = Colour(9) = Colour(8) = Colour(7) = Math::VectorUA4f(1.f, 1.f, 1.f, 1.f);
 }
 
-// From src/Game/0x00748370_AppearanceCache_AppearanceEntry_Load.cpp
 // FUNCTION: 0x00748370
 void AppearanceCache::AppearanceEntry::Load()
 {
@@ -472,7 +446,6 @@ void AppearanceCache::AppearanceEntry::Load()
     }
 }
 
-// From src/Game/0x007484A0_CAppearance_SetRadius.cpp
 // FUNCTION: 0x007484A0
 void CAppearance::SetRadius(float r)
 {
@@ -482,7 +455,6 @@ void CAppearance::SetRadius(float r)
     sizeExtent = sqrtf(s);
 }
 
-// From src/Game/0x007484E0_CAppearance_SetHeight.cpp
 // FUNCTION: 0x007484E0
 void CAppearance::SetHeight(float h)
 {
@@ -505,7 +477,6 @@ float CAppearance::ForScript_GetCreatureGoreLevel()
     return gore[0];
 }
 
-// From src/Game/0x00748550_CAppearance_EquipmentVariationTable.cpp
 // FUNCTION: 0x00748550
 C2DASource *CAppearance::EquipmentVariationTable(unsigned char slot)
 {
@@ -545,7 +516,6 @@ int CAppearance::GetSlotSoundMatType(unsigned int slot)
     return -1;
 }
 
-// From src/Game/0x00748630_CAppearance_HeadVariationTable.cpp
 // FUNCTION: 0x00748630
 C2DASource *CAppearance::HeadVariationTable(unsigned char part)
 {
@@ -579,7 +549,6 @@ C2DASource *CAppearance::HeadVariationTable(unsigned char part)
     return result;
 }
 
-// From src/Game/0x007486C0_CAppearance_GetTattooMaskFile.cpp
 // FUNCTION: 0x007486C0
 ECBase::ECString CAppearance::GetTattooMaskFile()
 {
@@ -598,7 +567,6 @@ ECBase::ECString CAppearance::GetTattooMaskFile()
     return ECBase::ECString(L"");
 }
 
-// From src/Game/0x00748790_CAppearance_GetBodyTintMaskFile.cpp
 // FUNCTION: 0x00748790
 ECBase::ECString CAppearance::GetBodyTintMaskFile()
 {
@@ -676,7 +644,6 @@ void CAppearance::ClearInventorySlot(int invSlot, CCItem *item)
     }
 }
 
-// From src/Game/0x00748A40_CAppearance_SizeFromAprBase.cpp
 // FUNCTION: 0x00748A40
 void CAppearance::SizeFromAprBase(unsigned short type)
 {
@@ -696,7 +663,6 @@ void CAppearance::SizeFromAprBase(unsigned short type)
     SetHeight(height);
 }
 
-// From src/Game/0x00748AE0_CAppearance_ReadFromGff3.cpp
 // FUNCTION: 0x00748AE0
 int __cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *gff, unsigned int *parent, unsigned int flags)
 {
@@ -761,7 +727,6 @@ int __cdecl CAppearance::ReadFromGff3(CAppearance *self, CResGFF *gff, unsigned 
     return success;
 }
 
-// From src/Game/0x00748DA0_CAppearance_SetSlotFromItem.cpp
 // FUNCTION: 0x00748DA0
 void CAppearance::SetSlotFromItem(unsigned int inventorySlot, const CCItem *item)
 {
@@ -844,7 +809,6 @@ void CAppearance::SaveToStruct(Gff4::BlockRef *saveStruct)
     }
 }
 
-// From src/Game/0x00749020_CAppearance_GenderLetter.cpp
 // FUNCTION: 0x00749020
 wchar_t CAppearance::GenderLetter(unsigned char genderId)
 {
@@ -856,7 +820,6 @@ wchar_t CAppearance::GenderLetter(unsigned char genderId)
     return *s.c_str();
 }
 
-// From src/Game/0x007490D0_CAppearance_GetModelKind.cpp
 // FUNCTION: 0x007490D0
 unsigned int CAppearance::GetModelKind(unsigned char original)
 {
@@ -948,7 +911,6 @@ void CAppearance::ApplySkinTintToParts(TintBlock tint, ECBase::ECDynArray<TintBl
         CopySkinColor(&(*parts)[i], &tint);
 }
 
-// From src/Resources/0x00749590_TwoDimArrayCache_DeleteEntries.cpp
 // FUNCTION: 0x00749590
 template <> void Core::ListQueue<TwoDimArrayCache::Entry *>::DeleteEntries()
 {
@@ -1077,14 +1039,12 @@ bool CAppearance::LoadEyeTint(TintBlock *dest)
     return LoadTintFromGdaRow(dest, eyesColor, 0x53);
 }
 
-// From src/Game/0x00749BC0_CAppearance_LoadHairTint.cpp
 // FUNCTION: 0x00749BC0
 bool CAppearance::LoadHairTint(TintBlock *dest)
 {
     return LoadTintFromGdaRow(dest, hairColor, 0x54);
 }
 
-// From src/Game/0x00749BE0_CAppearance_LoadSlotTints.cpp
 // FUNCTION: 0x00749BE0
 bool CAppearance::LoadSlotTints(TintBlock *record, unsigned char slot)
 {
@@ -1095,14 +1055,12 @@ bool CAppearance::LoadSlotTints(TintBlock *record, unsigned char slot)
     return false;
 }
 
-// From src/Game/0x00749C30_CAppearance_CAppearance.cpp
 // FUNCTION: 0x00749C30
 CAppearance::~CAppearance()
 {
     loaded = false;
 }
 
-// From src/Resources/0x00749D10_TwoDimArrayCache_TwoDimArrayCache.cpp
 // FUNCTION: 0x00749D10
 TwoDimArrayCache::~TwoDimArrayCache()
 {
@@ -1158,14 +1116,12 @@ unsigned int __cdecl SaveGame::MakeAppearanceHeroTemplate(Gff4::RootedFile *writ
 }
 
 // FUNCTION: 0x0074A230 TwoDimArrayCache::Entry::~Entry
-// From src/Game/0x0074A260_AppearanceCache_AppearanceEntry_AppearanceEntry.cpp
 // FUNCTION: 0x0074A260
 AppearanceCache::AppearanceEntry::AppearanceEntry()
     : hasTurnAttacks(0), restrictionGroup(0), defaultEffectFlags(0), blockingPriority(100)
 {
 }
 
-// From src/Game/0x0074A320_AppearanceCache_CreateEntry.cpp
 // FUNCTION: 0x0074A320
 AppearanceCache::AppearanceEntry *AppearanceCache::CreateEntry()
 {

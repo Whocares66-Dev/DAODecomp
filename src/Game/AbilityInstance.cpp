@@ -4,9 +4,6 @@
 #include "CooldownEntry.h"
 #include "ECBase/ECDynArray.h"
 
-// These scalar constructors copy the initial value without letting its address
-// escape.
-
 // FUNCTION: 0x00759FA0
 void AbilityInstance::ResetAttributes()
 {

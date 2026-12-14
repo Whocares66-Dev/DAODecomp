@@ -5,7 +5,7 @@
 #include "CCCombatData.h"
 #include "CClientExoApp.h"
 #include "CCItem.h"
-// Script backend entry points on their owning classes.
+
 // FUNCTION: 0x007C33D0
 void CCCombatData::SetWeaponsDrawn(unsigned char drawn, int which)
 {
@@ -24,7 +24,6 @@ void CCCombatData::SetWeaponsDrawn(unsigned char drawn, int which)
     }
 }
 
-// From src/Game/0x007C3410_WeaponSetRecord_WeaponSetRecord.cpp
 // FUNCTION: 0x007C3410
 CombatTreeSetRecord::CombatTreeSetRecord(int id, const ECBase::ECString &tree, const ECBase::ECString &overlay)
 {
@@ -67,7 +66,8 @@ unsigned char CCCombatData::WeaponsDrawn()
 }
 
 // FUNCTION: 0x007C3500
-void CCCombatData::ChooseWeaponSetRecord(CombatTreeSetRecord *outRecord, SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *attribute)
+void CCCombatData::ChooseWeaponSetRecord(
+    CombatTreeSetRecord *outRecord, SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *attribute)
 {
     *outRecord = s_weaponSetNone;
     Equipment *a = attribute->Get();

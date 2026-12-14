@@ -52,7 +52,6 @@ bool ArrayItemIteratorImpl::IsValid()
     return index < items.size();
 }
 
-// From src/Game/0x007642F0_MapItemIteratorImpl_MapItemIteratorImpl.cpp
 // FUNCTION: 0x007642F0
 MapItemIteratorImpl::MapItemIteratorImpl(ItemMap *pmap) : map(pmap)
 {
@@ -66,28 +65,24 @@ MapItemIteratorImpl::MapItemIteratorImpl(ItemMap *pmap) : map(pmap)
     cursor.valid = true;
 }
 
-// From src/Game/0x00764330_MapItemIteratorImpl_Next.cpp
 // FUNCTION: 0x00764330
 void MapItemIteratorImpl::Next()
 {
     map->Next(cursor);
 }
 
-// From src/Game/0x00764370_MapItemIteratorImpl_Previous.cpp
 // FUNCTION: 0x00764370
 void MapItemIteratorImpl::Previous()
 {
     PreviousEntry(*map, cursor);
 }
 
-// From src/Game/0x007643B0_MapItemIteratorImpl_Current.cpp
 // FUNCTION: 0x007643B0
 CCItem *MapItemIteratorImpl::Current()
 {
     return map->Value(cursor);
 }
 
-// From src/Game/0x007643F0_MapItemIteratorImpl_CurrentId.cpp
 // FUNCTION: 0x007643F0
 int MapItemIteratorImpl::CurrentId()
 {
@@ -95,7 +90,6 @@ int MapItemIteratorImpl::CurrentId()
     return item->CGameObject_data.Get();
 }
 
-// From src/Game/0x00764440_MapItemIteratorImpl_Key.cpp
 // FUNCTION: 0x00764440
 int MapItemIteratorImpl::Key()
 {

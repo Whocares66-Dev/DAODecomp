@@ -460,7 +460,6 @@ unsigned int CCCreatureStats::GetAutoLevelUp()
     return 0;
 }
 
-// From src/Game/0x0071A210_CCCreatureAppearance_GetRestrictionGroup.cpp
 // FUNCTION: 0x0071A210
 unsigned int CAppearance::GetRestrictionGroup()
 {
@@ -607,7 +606,6 @@ void CreatureProperties::AddModifier(unsigned int id, float value)
     dirty = true;
 }
 
-// From src/Game/0x0071A8F0_CooldownEntry_CooldownEntry.cpp
 // FUNCTION: 0x0071A8F0
 CooldownEntry::CooldownEntry(int id, ECBase::ECString *tag, float duration)
     : abilityId(id), tag(*tag), duration(duration), timeLeft(0.0f), fractionLeft(0.0f)
