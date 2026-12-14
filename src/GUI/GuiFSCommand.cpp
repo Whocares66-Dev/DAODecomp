@@ -1071,13 +1071,10 @@ void GuiFSCommand::ListMemberNames(GuiMovie *movie, const char *name)
         if (p != 0)
         {
             SmartData::MemberIterator it(p);
-            if (it.IsValid())
+            while (it.IsValid())
             {
-                do
-                {
-                    names.push_back(*it.GetName());
-                    it.MoveNext();
-                } while (it.IsValid());
+                names.push_back(*it.GetName());
+                it.MoveNext();
             }
         }
     }

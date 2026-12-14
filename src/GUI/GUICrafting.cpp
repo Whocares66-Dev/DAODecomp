@@ -307,7 +307,6 @@ GUI::GUICrafting::GUICrafting(const GUICrafting &src) : GUIScene(src), skill(src
 // FUNCTION: 0x007276E0
 void GUI::GUICrafting::OnShow()
 {
-    GUICrafting *self = this;
     CCParty *party = g_clientExoApp->GetParty();
     if (party->inventory != 0)
     {
@@ -315,68 +314,61 @@ void GUI::GUICrafting::OnShow()
         C2DASource *table;
         if (!known->IsEmpty() && (table = g_rules->gdaStore->FindTable(0x90)) != 0)
         {
-            unsigned int i = 0;
-            if (known->size() > 0)
+            for (unsigned int i = 0; i < known->size(); ++i)
             {
-                do
+                int rowId = (*known)[i].Get();
+                ECBase::ECString name;
+                int nameId = 0;
+                int type = 0;
+                int skill = 0;
+                ECBase::ECString ingredient1;
+                ECBase::ECString ingredient2;
+                ECBase::ECString ingredient3;
+                ECBase::ECString ingredient4;
+                ECBase::ECString product;
+                int count1 = 0;
+                int count2 = 0;
+                int count3 = 0;
+                int count4 = 0;
+                table->GetIntByRowId(rowId, 0x406341be, &nameId);
+                if (nameId != 0)
                 {
-                    {
-                        int rowId = (*known)[i].Get();
-                        ECBase::ECString name;
-                        int nameId = 0;
-                        int type = 0;
-                        int skill = 0;
-                        ECBase::ECString ingredient1;
-                        ECBase::ECString ingredient2;
-                        ECBase::ECString ingredient3;
-                        ECBase::ECString ingredient4;
-                        ECBase::ECString product;
-                        int count1 = 0;
-                        int count2 = 0;
-                        int count3 = 0;
-                        int count4 = 0;
-                        table->GetIntByRowId(rowId, 0x406341be, &nameId);
-                        if (nameId != 0)
-                        {
-                            name = *LocString(nameId).GetText();
-                        }
-                        else
-                        {
-                            table->GetStringByRowId(rowId, 0xb49ca166, &name);
-                            name = L"?" + name;
-                        }
-                        table->GetIntByRowId(rowId, 0x12a02374, &type);
-                        table->GetIntByRowId(rowId, 0xe436d882, &skill);
-                        table->GetStringByRowId(rowId, 0xaa61c415, &ingredient1);
-                        table->GetStringByRowId(rowId, 0x814c97d6, &ingredient2);
-                        table->GetStringByRowId(rowId, 0x9857a697, &ingredient3);
-                        table->GetStringByRowId(rowId, 0xd7163050, &ingredient4);
-                        table->GetIntByRowId(rowId, 0xf0bbe6cd, &count1);
-                        table->GetIntByRowId(rowId, 0xdb96b50e, &count2);
-                        table->GetIntByRowId(rowId, 0xc28d844f, &count3);
-                        table->GetIntByRowId(rowId, 0x8dcc1288, &count4);
-                        table->GetStringByRowId(rowId, 0x781ea8e1, &product);
-                        if (type != 0)
-                        {
-                            Recipe *r = new Recipe(rowId, type, skill, name, product.Left(product.size() - 4));
-                            if (count1 > 0)
-                                r->AddIngredient(&ingredient1, count1);
-                            if (count2 > 0)
-                                r->AddIngredient(&ingredient2, count2);
-                            if (count3 > 0)
-                                r->AddIngredient(&ingredient3, count3);
-                            if (count4 > 0)
-                                r->AddIngredient(&ingredient4, count4);
-                            ECBase::ECDynArray<Recipe *> *recipeList = self->recipes.GetValueAddress();
-                            recipeList->push_back(r);
-                        }
-                    }
-                    ++i;
-                } while (i < known->size());
+                    name = *LocString(nameId).GetText();
+                }
+                else
+                {
+                    table->GetStringByRowId(rowId, 0xb49ca166, &name);
+                    name = L"?" + name;
+                }
+                table->GetIntByRowId(rowId, 0x12a02374, &type);
+                table->GetIntByRowId(rowId, 0xe436d882, &skill);
+                table->GetStringByRowId(rowId, 0xaa61c415, &ingredient1);
+                table->GetStringByRowId(rowId, 0x814c97d6, &ingredient2);
+                table->GetStringByRowId(rowId, 0x9857a697, &ingredient3);
+                table->GetStringByRowId(rowId, 0xd7163050, &ingredient4);
+                table->GetIntByRowId(rowId, 0xf0bbe6cd, &count1);
+                table->GetIntByRowId(rowId, 0xdb96b50e, &count2);
+                table->GetIntByRowId(rowId, 0xc28d844f, &count3);
+                table->GetIntByRowId(rowId, 0x8dcc1288, &count4);
+                table->GetStringByRowId(rowId, 0x781ea8e1, &product);
+                if (type != 0)
+                {
+                    Recipe *r = new Recipe(rowId, type, skill, name, product.Left(product.size() - 4));
+                    if (count1 > 0)
+                        r->AddIngredient(&ingredient1, count1);
+                    if (count2 > 0)
+                        r->AddIngredient(&ingredient2, count2);
+                    if (count3 > 0)
+                        r->AddIngredient(&ingredient3, count3);
+                    if (count4 > 0)
+                        r->AddIngredient(&ingredient4, count4);
+                    ECBase::ECDynArray<Recipe *> *recipeList = recipes.GetValueAddress();
+                    recipeList->push_back(r);
+                }
             }
         }
-        self->HandleMessage(CountIngredientsMessage());
-        self->GUIScene::OnShow();
+        HandleMessage(CountIngredientsMessage());
+        GUIScene::OnShow();
     }
 }
 

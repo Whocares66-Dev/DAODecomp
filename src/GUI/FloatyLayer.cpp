@@ -100,14 +100,9 @@ template <class T> void FloatyPool<T>::Release(void *floatyRef)
 
 template <class T> void FloatyPool<T>::ReleaseAll()
 {
-    unsigned int i = 0;
-    if (count > 0)
+    for (unsigned int i = 0; i < count; ++i)
     {
-        do
-        {
-            Release(&items[i]);
-            ++i;
-        } while (i < count);
+        Release(&items[i]);
     }
     count = 0;
 }
