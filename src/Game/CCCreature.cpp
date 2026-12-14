@@ -2937,7 +2937,6 @@ void CCCreature::ApplyRootMotion(float dt)
     currentModel = CCObject::GetCurrentModel();
     model.rotation.Quaternion::Quaternion(currentModel->GetOrientation());
     RootMotion *rootMotion = &anim->rootMotion;
-    volatile float absRate;
     RootMotionVectors vectors;
     vectors.adjusted.x = 0.0f;
     vectors.adjusted.y = 0.0f;
@@ -2957,24 +2956,18 @@ void CCCreature::ApplyRootMotion(float dt)
     vectors.orientation.x = orientation.x;
     vectors.orientation.y = orientation.y;
     vectors.orientation.z = orientation.z;
-    bool moved = rootMotion->Update(&motionPosition, &vectors.orientation, dt * 1000.0);
+    const bool moved = rootMotion->Update(&motionPosition, &vectors.orientation, static_cast<int>(dt * 1000.0));
     if (moved)
         vectors.source.v = rootMotion->position.v;
+    const SyncRecord *initial = syncAlign.record;
     SyncAlign *alignment = &syncAlign;
-    SyncRecord *record = alignment->record;
-    bool updateModel;
-    if (record == 0 || !((absRate = fabs((double)record->rate)) > 1e-06f))
-    {
-        updateModel = false;
-        if (!moved)
-            return;
-    }
-    else
-        updateModel = true;
-    record = alignment->record;
+    const bool updateModel = initial && fabsf(initial->rate) > Math::EPSILON;
+    if (!updateModel && !moved)
+        return;
+    const SyncRecord *record = alignment->record;
     unsigned char reachedGoal = 0;
     Math::Vector4f stepPosition;
-    if (record == 0 || !(record->rate > 1e-06f))
+    if (record == 0 || !(record->rate > Math::EPSILON))
     {
         if (alignment->IsRateNegative())
         {
@@ -3018,7 +3011,7 @@ void CCCreature::ApplyRootMotion(float dt)
     direction.v = _mm_load_ps(&nv->x);
     SetOrientation(&direction);
     record = alignment->record;
-    if (record != 0 && record->rate < -1e-06f)
+    if (record != 0 && record->rate < -Math::EPSILON)
     {
         RefreshGroundCache();
         motionPosition.z = groundHeight;
