@@ -119,7 +119,7 @@ bool __cdecl IsObjectNearCameraFocus(CCObject *obj)
         if (area != 0 && area->chunkManager_658 != 0)
         {
             const Math::Vector4f focus(area->chunkManager_658->streamPoint.v);
-            const float distanceSquared = Math::Vector4f::DistanceSquaredXY(&focus, &obj->position);
+            const float distanceSquared = Math::Vector4f::DistanceSquaredXY(focus, obj->position);
             result = distanceSquared < 2500.0f;
         }
     }

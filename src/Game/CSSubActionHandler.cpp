@@ -3384,11 +3384,8 @@ int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, floa
             else
             {
                 int standing = data->GetFlag(8);
-                Math::Vector4f pos;
-                pos.x = creature->position.x;
-                pos.y = creature->position.y;
-                pos.z = creature->position.z;
-                if (Math::Vector4f::DistanceSquaredXY(&pos, &goalAndPrevious.second) < s_stalledMoveDistanceSquared)
+                const Math::Vector4f pos(creature->position.x, creature->position.y, creature->position.z);
+                if (Math::Vector4f::DistanceSquaredXY(pos, goalAndPrevious.second) < s_stalledMoveDistanceSquared)
                 {
                     if (standing == 1 && creature->aiLevel > 1)
                     {

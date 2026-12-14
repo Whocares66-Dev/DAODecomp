@@ -32,10 +32,10 @@ float Vector3::LengthSquared2D(const Math::Vector4f *vec)
 }
 
 // FUNCTION: 0x004EADF0
-float __cdecl Math::Vector4f::DistanceSquaredXY(const Vector4f *a, const Vector4f *b)
+float __cdecl Math::Vector4f::DistanceSquaredXY(const Vector4f &a, const Vector4f &b)
 {
     Vector4f d;
-    d.v = _mm_sub_ps(a->v, b->v);
+    d.v = _mm_sub_ps(a.v, b.v);
     d.z = 0.0f;
     return d.x * d.x + d.y * d.y + d.z * d.z;
 }
