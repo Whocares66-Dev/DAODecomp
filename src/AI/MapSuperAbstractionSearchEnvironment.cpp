@@ -62,10 +62,13 @@ Pathfinding::MapSuperAbstractionSearchEnvironment::MapSuperAbstractionSearchEnvi
     this->grid = grid;
 }
 
-static __forceinline float GridDistance(int fromColumn, int fromRow, int column, int row, float diagonalCost)
+static inline int CellDelta(int a, int b)
 {
-    int dx = fromColumn > column ? fromColumn - column : column - fromColumn;
-    int dy = fromRow > row ? fromRow - row : row - fromRow;
+    return a > b ? a - b : b - a;
+}
+
+static inline float GridDistance(int dx, int dy, float diagonalCost)
+{
     if (dx > dy)
         return dy * diagonalCost + (dx - dy);
     return dx * diagonalCost + (dy - dx);
@@ -79,7 +82,9 @@ float Pathfinding::MapSuperAbstractionSearchEnvironment::Cost(unsigned from, uns
     int fromColumn, fromRow, column, row;
     abstraction->SuperEntranceCell(from >> 16, from & 0xffff, &fromColumn, &fromRow);
     abstraction->SuperEntranceCell(to >> 16, to & 0xffff, &column, &row);
-    float cost = GridDistance(fromColumn, fromRow, column, row, 1.41421356f);
+    const int dx = CellDelta(fromColumn, column);
+    const int dy = CellDelta(fromRow, row);
+    float cost = GridDistance(dx, dy, 1.41421356f);
     if (to == goal || cost == 0.0f)
         return cost;
     if (grid->CellCounter(row, column) != 0)
@@ -102,7 +107,9 @@ float Pathfinding::MapAbstractionSearchEnvironment::Cost(unsigned int from, unsi
     int block = to >> 16;
     abstraction->EntranceCell(block, to & 0xffff, &column, &row);
 
-    float cost = GridDistance(fromColumn, fromRow, column, row, 1.41421356f);
+    const int dx = CellDelta(fromColumn, column);
+    const int dy = CellDelta(fromRow, row);
+    float cost = GridDistance(dx, dy, 1.41421356f);
 
     if (to == goal || cost == 0.0f)
         return cost;
@@ -166,7 +173,9 @@ float Pathfinding::MapSearchEnvironment::Cost(unsigned int from, unsigned int to
     int column = to >> 16;
     int fromRow = from & 0xffff;
     int row = to & 0xffff;
-    float cost = GridDistance(fromColumn, fromRow, column, row, 1.5f);
+    const int dx = CellDelta(fromColumn, column);
+    const int dy = CellDelta(fromRow, row);
+    float cost = GridDistance(dx, dy, 1.5f);
     if (!ignoreCellPenalties && to != goal && cost != 0.0f)
     {
         unsigned char kind = grid->CellKind(row, column);
