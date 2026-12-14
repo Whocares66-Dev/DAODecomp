@@ -9,8 +9,6 @@ namespace DirtySDK
 {
 }
 
-void *__cdecl memcpy(void *dst, const void *src, size_t count);
-
 namespace DirtySDK
 {
 // RC4 key schedule: 256-byte state, key, key length, iteration count.

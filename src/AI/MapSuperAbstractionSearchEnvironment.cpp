@@ -14,8 +14,6 @@
 #include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
 #include "Pathfinding/World.h"
 
-void __cdecl _invalid_parameter_noinfo();
-
 // Pathfinding search environment constants in .rdata (0x00B59288..0x00B592B0).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kSearchEnvMinCellSize = 0.01f;       // 0x00B59290

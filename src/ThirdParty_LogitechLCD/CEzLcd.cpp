@@ -1,16 +1,10 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHa /Gy /GF /MT /GR
 #include "CEzLcd.h"
 #include <stddef.h>
-struct HBITMAP__;
+#include <string.h>
 #pragma hdrstop
 
-void __cdecl _invalid_parameter_noinfo();
-
 void __cdecl operator delete(void *);
-
-typedef unsigned long DWORD;
-
-__declspec(dllimport) DWORD __stdcall GetTickCount();
 
 struct TimerInit
 {
@@ -66,7 +60,7 @@ int CEzLcd::SetText(int visible, const wchar_t *flags)
 
 // From src/ThirdParty_LogitechLCD/0x00897460_CEzLcd_SetBitmap.cpp
 // FUNCTION: 0x00897460
-int CEzLcd::SetBitmap(int visible, HBITMAP__ * flags)
+int CEzLcd::SetBitmap(int visible, HBITMAP__ *flags)
 {
     if (page == 0)
         return 0x80004005;
@@ -222,9 +216,6 @@ int CEzLcd::AddBitmap()
         return 0;
     return reinterpret_cast<int>(page->AddBitmap(0xA0, 0x2B));
 }
-
-// 0x008E0E8B memmove_s; the original calls it with four stack arguments.
-int __cdecl memmove_s(void *dst, size_t dstSize, const void *src, size_t count);
 
 // Moves a range of 4-byte elements to the tail of a buffer.
 // From src/ThirdParty_LogitechLCD/0x00897740_FUN_00897740.cpp
