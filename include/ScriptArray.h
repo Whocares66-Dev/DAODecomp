@@ -38,7 +38,7 @@ template <class T> class ScriptArrayRef
             throw;
         }
     }
-    __forceinline ScriptArrayRef(const ScriptArrayRef &other) : elements(other.elements), refCount(other.refCount)
+    ScriptArrayRef(const ScriptArrayRef &other) : elements(other.elements), refCount(other.refCount)
     {
         ++*refCount;
     }
