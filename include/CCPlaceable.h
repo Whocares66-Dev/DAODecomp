@@ -81,7 +81,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
                              int flag);                                                   // slot 62, 0x00750B10
     Math::Vector4f *GetNearestPointInList(Math::Vector4f *out, Math::Vector4f *position); // 0x0074F650
     virtual void RemoveFromArea();                                                        // slot 63, 0x00750A60
-    virtual short GetAction(unsigned int param_1);                                        // slot 64, 0x0074C720
+    virtual short GetAction(unsigned int index);                                          // slot 64, 0x0074C720
     virtual void AddToScene(Graphics::ISceneInstance *scene);                             // slot 65, 0x0074F7A0
     virtual int GetHealth();                                                              // slot 72, 0x00750F50
     virtual void SetCurrentHealth(int value, bool playEffects);                           // slot 73, 0x0074E8E0
@@ -103,7 +103,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
                                          bool highlightHeld); // slot 106, 0x0074CA80 (a bool: CCObject::SetVisible
                                                               // 0x0069AAA7 pushes a byte unextended)
     virtual float GetHeight(bool a);                          // slot 108, 0x00750F80
-    virtual void SetGlow(int param_1);                        // slot 110, 0x0074BD00
+    virtual void SetGlow(int mode);                           // slot 110, 0x0074BD00
     // the message-receiver slots (table +0x18)
     virtual Messages::ClassInfo *GetClassInfo(); // 0x00750EB0
     virtual CCPlaceable *Clone();                // covariant: Clone 0x007528C0 is the return adjuster (slot 1 of the
@@ -113,7 +113,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     // own slots
     virtual int LoadTemplate(const ResRef *resref, bool flag,
                              ECBase::ECString *tag);          // slot 112, 0x0074BFB0
-    virtual void FinishLoad(unsigned int param_1);            // slot 113, 0x007528D0
+    virtual void FinishLoad(unsigned int flags);              // slot 113, 0x007528D0
     virtual LocString *GetLocString_0x590();                  // slot 114, 0x00750EF0
     virtual void SetLocString_0x590(const LocString *record); // slot 115, 0x00750F00
     // ItemPossessor's slots (table +0x440)
@@ -163,24 +163,24 @@ class CCPlaceable : public CCObject, public ItemPossessor
     bool HasLosMask();                                                   // 0x0074D250
     bool SetCollisionBlocking(bool blocking);                            // 0x0074D350
     void RaisePlaceableCollisionEvent(unsigned int creatureId);          // 0x0074DAA0
-    void ApplyWalkPatch(unsigned short param_1, int param_2);            // 0x0074DBA0
+    void ApplyWalkPatch(unsigned short patchIndex, int mode);            // 0x0074DBA0
     bool Covers(float *point);                                           // 0x0074DC40
     void StampTrapPatch();                                               // 0x0074E5E0
     void UnstampTrapPatch();                                             // 0x0074E640
     void HandleEmptiedContainer();                                       // 0x0074E710
-    void UpdateDoorCollision(bool param_1);                              // 0x0074E850
+    void UpdateDoorCollision(bool forceOpenFade);                        // 0x0074E850
     bool HandleMessage(const ::InventoryClosedMessage &message);         // 0x0074E8D0
     void InitFields();                                                   // 0x0074EA90
     unsigned int LoadFromAreaInstance(CResGFF *gff, unsigned int *structHandle, Gff4::BlockRef *blockRef,
-                                      unsigned int param_4,
-                                      ECBase::ECString *param_5); // 0x0074EFE0
+                                      unsigned int loadFlags,
+                                      ECBase::ECString *tag); // 0x0074EFE0
     void RaiseTrapTriggeredEvent(unsigned int objectId,
                                  const Math::Vector4f *velocity); // 0x0074F900
-    void ForScript_SetPlaceableState(int param_1, int param_2);   // 0x0074F9D0
+    void ForScript_SetPlaceableState(int stateId, int immediate); // 0x0074F9D0
     void SnapToCurrentState();                                    // 0x0074FBC0
     void ForScript_SetTrapDetected(int value, bool flag);         // 0x0074FBD0
-    void ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2,
-                                            bool param_3);   // 0x0074FC10: SETPLACEABLEACTIONRESULT pushes both flags
+    void ForScript_SetPlaceableActionResult(unsigned int actionId, bool updateState,
+                                            bool variation); // 0x0074FC10: SETPLACEABLEACTIONRESULT pushes both flags
                                                              // as setne results (0x0065EF35, 0x0065EF3D)
     bool HandleMessage(const ::AcquireItemMessage &message); // 0x0074FCC0
     bool LoadWalkPatches(CResGFF *gff, unsigned int *ref);   // 0x007500E0

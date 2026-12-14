@@ -57,8 +57,8 @@ class CCItem : public CCObject, public CItem
     virtual void RestoreState()
     {
     } // slot 86 (the folded no-op 0x005BDCF0)
-    virtual void Update();                             // slot 87, 0x00752B40
-    virtual void ForScript_DestroyObject(int param_1); // slot 102, 0x00752C90
+    virtual void Update();                           // slot 87, 0x00752B40
+    virtual void ForScript_DestroyObject(int delay); // slot 102, 0x00752C90
     // the message-receiver slots (table +0x18)
     virtual Messages::ClassInfo *GetClassInfo(); // 0x00756270
     virtual CCItem *Clone();                     // covariant: Clone 0x00758330 is the return adjuster (slot 1 of the

@@ -82,19 +82,19 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     virtual void OnItemAdded(CCItem *item);   // 0x006313A0
     virtual void OnItemRemoved(CCItem *item); // 0x00631470
     // matched methods not in the vtable listing above (exact signatures)
-    CCParty(int playerId, unsigned int objectId);           // 0x0063A3C0
-    CCParty(const CCParty &other);                          // 0x006398B0
-    int Add(unsigned int id);                               // 0x00637560
-    void AddItemAbilityToMembers(CCItem *item);             // 0x0062FA70
-    int AddToPool(unsigned int id, int state);              // 0x0063A020
-    bool AppendToSelection(unsigned int id, int unused);    // 0x006355A0
-    void BuildPartyPickerList();                            // 0x00638580
-    void CatchUpMembers();                                  // 0x006326C0
-    void ClearPartyPickerList();                            // 0x00636090
-    bool CycleSelection(int step);                          // 0x00636CD0
-    static int DefineSaveStruct(Gff4::RootedFile *param_1); // 0x006379B0
-    bool Deselect(unsigned int id);                         // 0x00639DB0
-    int EnsurePlotManager();                                // 0x0062EBC0
+    CCParty(int playerId, unsigned int objectId);        // 0x0063A3C0
+    CCParty(const CCParty &other);                       // 0x006398B0
+    int Add(unsigned int id);                            // 0x00637560
+    void AddItemAbilityToMembers(CCItem *item);          // 0x0062FA70
+    int AddToPool(unsigned int id, int state);           // 0x0063A020
+    bool AppendToSelection(unsigned int id, int unused); // 0x006355A0
+    void BuildPartyPickerList();                         // 0x00638580
+    void CatchUpMembers();                               // 0x006326C0
+    void ClearPartyPickerList();                         // 0x00636090
+    bool CycleSelection(int step);                       // 0x00636CD0
+    static int DefineSaveStruct(Gff4::RootedFile *file); // 0x006379B0
+    bool Deselect(unsigned int id);                      // 0x00639DB0
+    int EnsurePlotManager();                             // 0x0062EBC0
     void FillSelectedCreatures(
         SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup> *attr,
         ECBase::ECDynArray<unsigned int> &ids, unsigned char flag); // 0x00635A90

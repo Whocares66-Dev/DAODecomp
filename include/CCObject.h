@@ -83,8 +83,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void PlayAnimation(unsigned int animId);            // 0x00699F30
     virtual int CreateVisualForEffect(CGameEffect *effect);     // slot 15, 0x00695E70 (renamed by addr-lib from
                                                                 // StartEffectVfx, 2026-11-24)
-    virtual int CreateVisual(VisualEffectParams *a0, int a1, int a2, const Math::Vector4f *a3,
-                             const Math::Vector4f *a4); // 0x00697830
+    virtual int CreateVisual(VisualEffectParams *params, int id, int mode, const Math::Vector4f *position,
+                             const Math::Vector4f *direction); // 0x00697830
     virtual void RemoveVfx(int handle,
                            bool immediate);                // slot 17, 0x00695360 (table 0x00B0ED8C)
     virtual void ApplyCameraShake(CGameEffect *effect);    // 0x00695FE0
@@ -103,7 +103,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void OnPositionChanged(const Math::Vector4f *position,
                                    int flag); // slot 31, 0x00697AE0
     virtual void OnOrientationChanged();
-    virtual bool InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
+    virtual bool InMeleeReach(CCCreature *other, Math::Vector4f *pos);
     virtual int LoadFromStruct(Gff4::BlockRef *saveStruct); // slot 34, 0x00698ED0
     virtual void RemoveVisualEffects();
     virtual void vf90(int);
@@ -138,7 +138,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void ConsumeAmmunition();
     virtual void SetLocation(CCArea *area, const Math::Vector4f *position, int flag);
     virtual void RemoveFromArea();
-    virtual short GetAction(unsigned int param_1);
+    virtual short GetAction(unsigned int index);
     virtual void AddToScene(Graphics::ISceneInstance *scene);
     virtual void ResetVisualState();
     virtual Graphics::IBaseObject *GetModelObject(); // slot 67, 0x0069A100: jmp to GetCurrentModel
@@ -176,8 +176,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void ForScript_SetPlot(unsigned char p);
     virtual int IsImmortal(); // slot 90, 0x00560070: mov eax,[ecx+0x2C0] (the int
                               // immortal), shared with CCPlaceable/CCItem
-    virtual void ForScript_Engine_SetImmortal(int param_1);
-    virtual void ForScript_SetGroupId(int param_1);
+    virtual void ForScript_Engine_SetImmortal(int value);
+    virtual void ForScript_SetGroupId(int id);
     virtual SubActionProgress *GetOrCreateSubActionProgress();
     virtual void EndManualPlacement();
     virtual void RaiseEnterOrExitEvent(unsigned char enter, int creatorId, int targetId, int abilityId,
@@ -188,7 +188,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void UpdatePlotMarker();
     virtual bool IsPickable();  // slot 100 (0x0069A020 for both: folded)
     virtual bool IsUsableNow(); // slot 101
-    virtual void ForScript_DestroyObject(int param_1);
+    virtual void ForScript_DestroyObject(int delay);
     virtual bool CanGlow();
     virtual bool IsWithinCameraRange();
     virtual bool IsRoomInView();
@@ -200,7 +200,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual float GetHeight(bool a);
     virtual void SetMouseOver(int value); // 0x0069A110; an int: the override CCCreature::SetMouseOver
                                           // 0x0069FFF0 loads the dword and passes it on
-    virtual void SetGlow(int param_1);
+    virtual void SetGlow(int mode);
     virtual void AppendModelObjects(
         std::vector<Graphics::IBaseObject *> *outVector); // slot 111, 0x0069A920: pushes GetModelObject() with
                                                           // std::vector<Graphics::IBaseObject *>::push_back
@@ -249,8 +249,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void AddAttachedObject(unsigned int objectId); // 0x00698C70
     int AddCommand(Command *command, int where,
                    int mode); // 0x0073CD10 (the library's name; was QueueCommand)
-    static int __cdecl AddPlayAnimationSubAction(CCObject *self, int param_2, int param_3, int param_4, int param_5,
-                                                 int param_6,
+    static int __cdecl AddPlayAnimationSubAction(CCObject *self, int animationId, int front, int flag3, int flag5,
+                                                 int value,
                                                  DeathblowParams *clipRequest); // 0x007A5FC0
     void AddSubAction(int a, CDataArrays *b, int front, unsigned char c,
                       int d);    // 0x0073D4D0
@@ -270,27 +270,27 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void DispatchAnimationEvents(bool soundOnly);    // 0x0069A600
     EventListener *FindEventListener(int eventType); // 0x00697350
     int FindNearestByTag(const ECBase::ECString *tag, unsigned char includeInactive, float maxDistance,
-                         unsigned char *found);                  // 0x006973B0
-    int ForScript_IsDead();                                      // 0x00695300
-    void ForScript_RemoveCommand(short commandId);               // 0x0073C9E0
-    void ForScript_RemoveCommandByIndex(unsigned short param_1); // 0x0073CA90
-    float GetAppliedFade();                                      // 0x00695140
-    Command *GetCommandByIndex(unsigned short param_1);          // 0x0073C6D0
-    Command *GetCurrentCommand();                                // 0x0073C5F0: [[this+0x2DC]],
-                                                                 // CurrentActionQueue::command
-    int GetCurrentCommandType();                                 // 0x0073C600
-    float GetFadeTargetAlpha();                                  // 0x00695A60
-    float GetInteractionRadius();                                // 0x006953D0
-    ECBase::ECString *GetNameText();                             // 0x00640310
-    void SetNameText(ECBase::ECString *text);                    // 0x00616BF0 (folded: Stub::SetAttribute_0xD4): sets
-                                                                 // nameAttribute's text, then notifies
-    int GetPlayingAnimation();                                   // 0x006956B0
-    Command *GetPreviousCommand();                               // 0x0073C5E0: previousCommand (+0x2C8)
-    unsigned int GetUnavailableLevels();                         // 0x00695240
-    bool HasAnimation(int id);                                   // 0x00694E70
-    unsigned char HasAnimationModel();                           // 0x00694FC0
-    unsigned char HasCommandOfType(int type);                    // 0x0073C650
-    int IsAnimationActive(int row);                              // 0x00694E20
+                         unsigned char *found);                // 0x006973B0
+    int ForScript_IsDead();                                    // 0x00695300
+    void ForScript_RemoveCommand(short commandId);             // 0x0073C9E0
+    void ForScript_RemoveCommandByIndex(unsigned short index); // 0x0073CA90
+    float GetAppliedFade();                                    // 0x00695140
+    Command *GetCommandByIndex(unsigned short index);          // 0x0073C6D0
+    Command *GetCurrentCommand();                              // 0x0073C5F0: [[this+0x2DC]],
+                                                               // CurrentActionQueue::command
+    int GetCurrentCommandType();                               // 0x0073C600
+    float GetFadeTargetAlpha();                                // 0x00695A60
+    float GetInteractionRadius();                              // 0x006953D0
+    ECBase::ECString *GetNameText();                           // 0x00640310
+    void SetNameText(ECBase::ECString *text);                  // 0x00616BF0 (folded: Stub::SetAttribute_0xD4): sets
+                                                               // nameAttribute's text, then notifies
+    int GetPlayingAnimation();                                 // 0x006956B0
+    Command *GetPreviousCommand();                             // 0x0073C5E0: previousCommand (+0x2C8)
+    unsigned int GetUnavailableLevels();                       // 0x00695240
+    bool HasAnimation(int id);                                 // 0x00694E70
+    unsigned char HasAnimationModel();                         // 0x00694FC0
+    unsigned char HasCommandOfType(int type);                  // 0x0073C650
+    int IsAnimationActive(int row);                            // 0x00694E20
     void LinkSubAction(SubAction *subAction,
                        int front); // 0x0073CF20: pushes it on currentActionQueue->subActions
                                    // (AddSubAction 0x0073D4D0 passes the new SubAction)
@@ -301,8 +301,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                         bool rootMotion); // 0x006958F0 (pushes rootMotion unchanged as
                                           // SetCurrentAnimation's bool, tests bl)
     void PlayOverlayAnimation(int animId, unsigned char force,
-                              float blend);        // 0x00696B50
-    void QueueExecuteEffect(CGameEffect *param_1); // 0x00695F20
+                              float blend);       // 0x00696B50
+    void QueueExecuteEffect(CGameEffect *effect); // 0x00695F20
     int QueueJumpToLocation(Math::Vector4f *position, int area, int flag, int a4,
                             int a5);                                                               // 0x0073D080
     void QueueLoopingAnimationRequest(unsigned int animId, int durationMs, float speed, int flag); // 0x0069A6E0
@@ -539,14 +539,14 @@ inline void CCObject::ForScript_SetPlot(unsigned char p)
     plot = p;
 }
 
-inline void CCObject::ForScript_Engine_SetImmortal(int param_1)
+inline void CCObject::ForScript_Engine_SetImmortal(int value)
 {
-    immortal = param_1;
+    immortal = value;
 }
 
-inline void CCObject::ForScript_SetGroupId(int param_1)
+inline void CCObject::ForScript_SetGroupId(int id)
 {
-    groupId = param_1;
+    groupId = id;
 }
 
 inline AnimBase *CCObject::GetAnimation()
