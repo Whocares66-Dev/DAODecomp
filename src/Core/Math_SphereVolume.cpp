@@ -3,11 +3,12 @@
 
 #include "PCH/CorePCH.h"
 #include "Math/Math.h"
+#include "Math/MathPi.h"
 
 // FUNCTION: 0x00A2C4F0
 float Math::SphereVolume(float radius)
 {
-    return (float)(radius * 4.188790446185777 * radius * radius);
+    return (4.0f / 3.0f * PI) * radius * radius * radius;
 }
 
 // FUNCTION: 0x00A2C510
@@ -19,8 +20,6 @@ float __cdecl Math::BoxVolume(float *extents)
 // FUNCTION: 0x00A2C530
 float __cdecl Math::CapsuleVolume(float length, float radius)
 {
-    float fVar1;
-
-    fVar1 = SphereVolume(radius);
-    return radius * 3.1415927410125732 * radius * length + fVar1;
+    const float caps = SphereVolume(radius);
+    return radius * PI * radius * length + caps;
 }
