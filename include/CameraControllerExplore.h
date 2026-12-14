@@ -33,34 +33,34 @@ class CameraControllerExplore : public CameraControllerBase
     typedef ECBase::ECDynArray<ActivePartyMember *> PartyMembers;
 
     virtual void OnTargetChanged(CCObject *target,
-                                 CCObject *p2);                 // override slot 0, 0x007709B0
-    virtual void OnZoomChanged(float zoom);                 // override slot 1, 0x0076FAA0
-    virtual bool IsTacticalCamera();                        // override slot 2, 0x0076EF50
-    virtual bool IsTacticalView();                          // override slot 3, 0x0076EF10
-    virtual ~CameraControllerExplore();                     // 0x0076EF00 (slot 4 uses the scalar
-                                                            // deleting destructor at 0076FA80)
-    virtual void SyncZoomToScene();                         // override slot 5, 0x0076FD70
-    virtual void vf18();                                    // override slot 6, 0x0076EA10
-    virtual void Update(float dt);                          // override slot 7, 0x007714B0
-    virtual void SnapToTarget();                            // override slot 8, 0x0076FCE0
-    virtual void ResetBehind();                             // override slot 9, 0x00770FF0
-    virtual ECBase::ECString GetModeName();                 // override slot 11, 0x0076EF20
-    virtual Math::Vector4f *GetFocus(Math::Vector4f *__restrict out) const; // override slot 12, 0x0076EC30
-    virtual Math::Vector4f *GetPivotOffset(Math::Vector4f *out);            // override slot 13, 0x0076F640
-    virtual bool IsCameraAboveRoofCutoff();                 // override slot 14, 0x0076F6E0
-    virtual bool vf3C();                                    // slot 15, folded with IsTacticalCamera (0076EF50)
-    virtual bool vf44();                                    // slot 17, folded with IsTacticalCamera (0076EF50)
-    virtual bool IsPanDragging();                           // override slot 18, 0x0076EF60
-    virtual void SendCameraTelemetry();                     // override slot 19, 0x0076EC50
-    void ApplyOrbit();                                      // 0x0076EFA0
-    void BeginFocusEase(CCObject *param1, CCObject *from);  // 0x007707D0
-    CameraControllerExplore(CameraRig *sceneCamera);        // 0x0076F890
-    void ClearPan();                                        // 0x0076EC00
-    void EaseFocusBackToTarget(CCObject *target);           // 0x0076F470
-    void EaseTacticalHeight(float dt, PartyMembers *party); // 0x00770030
-    Math::Vector4f *GetFocusOffset(Math::Vector4f *out);    // 0x0076EBB0
-    float GetRoofCutoffHeight();                            // 0x0076FD30
-    float GetViewBlend(int towardTactical);                 // 0x0076EAB0
+                                 CCObject *p2);                  // override slot 0, 0x007709B0
+    virtual void OnZoomChanged(float zoom);                      // override slot 1, 0x0076FAA0
+    virtual bool IsTacticalCamera();                             // override slot 2, 0x0076EF50
+    virtual bool IsTacticalView();                               // override slot 3, 0x0076EF10
+    virtual ~CameraControllerExplore();                          // 0x0076EF00 (slot 4 uses the scalar
+                                                                 // deleting destructor at 0076FA80)
+    virtual void SyncZoomToScene();                              // override slot 5, 0x0076FD70
+    virtual void vf18();                                         // override slot 6, 0x0076EA10
+    virtual void Update(float dt);                               // override slot 7, 0x007714B0
+    virtual void SnapToTarget();                                 // override slot 8, 0x0076FCE0
+    virtual void ResetBehind();                                  // override slot 9, 0x00770FF0
+    virtual ECBase::ECString GetModeName();                      // override slot 11, 0x0076EF20
+    virtual Math::Vector4f GetFocus() const;                     // override slot 12, 0x0076EC30
+    virtual Math::Vector4f *GetPivotOffset(Math::Vector4f *out); // override slot 13, 0x0076F640
+    virtual bool IsCameraAboveRoofCutoff();                      // override slot 14, 0x0076F6E0
+    virtual bool vf3C();                                         // slot 15, folded with IsTacticalCamera (0076EF50)
+    virtual bool vf44();                                         // slot 17, folded with IsTacticalCamera (0076EF50)
+    virtual bool IsPanDragging();                                // override slot 18, 0x0076EF60
+    virtual void SendCameraTelemetry();                          // override slot 19, 0x0076EC50
+    void ApplyOrbit();                                           // 0x0076EFA0
+    void BeginFocusEase(CCObject *param1, CCObject *from);       // 0x007707D0
+    CameraControllerExplore(CameraRig *sceneCamera);             // 0x0076F890
+    void ClearPan();                                             // 0x0076EC00
+    void EaseFocusBackToTarget(CCObject *target);                // 0x0076F470
+    void EaseTacticalHeight(float dt, PartyMembers *party);      // 0x00770030
+    Math::Vector4f *GetFocusOffset(Math::Vector4f *out);         // 0x0076EBB0
+    float GetRoofCutoffHeight();                                 // 0x0076FD30
+    float GetViewBlend(int towardTactical);                      // 0x0076EAB0
     bool IsHostileTargetInCentre(CCCreature *leader,
                                  PartyMembers *party); // 0x00770A10
     bool IsTacticalViewClear(bool wide);               // 0x0076F380
@@ -83,7 +83,7 @@ class CameraControllerExplore : public CameraControllerBase
     bool PartyInView(CCObject *obj, PartyMembers *party,
                      const Math::Vector4f *offset);               // 0x00770230
     void PullToParty(float dt, bool inView, PartyMembers *party); // 0x0076FDD0
-    void KeepInView(CCCreature *leader, PartyMembers *party);       // 0x00770BB0
+    void KeepInView(CCCreature *leader, PartyMembers *party);     // 0x00770BB0
 
     struct PanInput
     {

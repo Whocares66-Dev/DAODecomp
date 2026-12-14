@@ -635,6 +635,16 @@ void GameModeExplore::CastCursorRay()
     }
 }
 
+static inline void SetCameraPositionX(SmartData::Attribute<float> &attribute, const Math::Vector4f &value)
+{
+    attribute.Set(value.x);
+}
+
+static inline void SetCameraPositionY(SmartData::Attribute<float> &attribute, const Math::Vector4f &value)
+{
+    attribute.Set(value.y);
+}
+
 // FUNCTION: 0x0070B6C0
 void GameModeExplore::UpdateCamera(float dt)
 {
@@ -644,23 +654,15 @@ void GameModeExplore::UpdateCamera(float dt)
     {
         cameraRig->Update(dt);
         UpdateLookAtOffset();
-        SmartData::Attribute<float> *p;
-        p = &s_cameraPositionX;
-        p->Set(cameraRig->finalPosition.x);
-        p = &s_cameraPositionY;
-        p->Set(cameraRig->finalPosition.y);
+        SetCameraPositionX(s_cameraPositionX, cameraRig->finalPosition);
+        SetCameraPositionY(s_cameraPositionY, cameraRig->finalPosition);
         CameraRig *rig = cameraRig;
-        p = &s_cameraOrientationY;
+        SmartData::Attribute<float> *p = &s_cameraOrientationY;
         p->Set(Quaternion::Yaw(&rig->orientation));
         cam = g_clientExoApp->gameModeController->cameraController;
-        Math::Vector4f focus;
-        const Math::Vector4f *current = cam->GetFocus(&focus);
-        p = &s_cameraPivotPositionX;
-        p->Set(current->x);
+        SetCameraPositionX(s_cameraPivotPositionX, cam->GetFocus());
         cam = g_clientExoApp->gameModeController->cameraController;
-        current = cam->GetFocus(&focus);
-        p = &s_cameraPivotPositionY;
-        p->Set(current->y);
+        SetCameraPositionY(s_cameraPivotPositionY, cam->GetFocus());
     }
 }
 
@@ -2660,7 +2662,7 @@ void GameModeExplore::UpdateAim()
                 float range = 0.0f;
                 g_rules->GetFloat(0x86, rangeRow, 0x45bd822c, &range);
                 range = creature->ClampReach60(range);
-                if (Math::Vector4f::Distance2D(&pos, &creature->position) > range)
+                if (Math::Vector4f::Distance2D(pos, creature->position) > range)
                     outOfReach = true;
                 else
                     outOfReach = false;
@@ -2919,7 +2921,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnTargetUnderCursorMessa
         if (o != 0)
         {
             Math::Vector4f *p = &o->position;
-            if (Math::Vector4f::Distance2D(&point, p) > radius)
+            if (Math::Vector4f::Distance2D(point, *p) > radius)
             {
                 Math::Vector4f diff(_mm_sub_ps(point.v, p->v));
                 Math::Vector4f norm;

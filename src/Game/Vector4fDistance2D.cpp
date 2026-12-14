@@ -17,10 +17,10 @@ float Vector3::Length2D(const Math::Vector4f *v)
 }
 
 // FUNCTION: 0x0067A000
-float Math::Vector4f::Distance2D(const Vector4f *a, const Vector4f *b)
+float Math::Vector4f::Distance2D(const Vector4f &a, const Vector4f &b)
 {
     Vector4f d;
-    d.v = _mm_sub_ps(a->v, b->v);
+    d.v = _mm_sub_ps(a.v, b.v);
     d.z = 0.0f;
     return sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
 }

@@ -10372,7 +10372,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x00679D20	CProjectileManager::Update	virtual	__thiscall	?Update@CProjectileManager@@UAEXM@Z	void CProjectileManager::Update(float dt)	src/Game/CProjectileManager.cpp
 0x00679EA0	CProjectileManager::AddProjectile	member	__thiscall	?AddProjectile@CProjectileManager@@QAEXPAVCProjectile@@PAVCCArea@@@Z	void CProjectileManager::AddProjectile(CProjectile* projectile, CCArea* area)	src/Game/CProjectileManager.cpp
 0x00679FB0	Vector3::Length2D	static	__cdecl	?Length2D@Vector3@@SAMPBVVector4f@Math@@@Z	float Vector3::Length2D(const Math::Vector4f *v)	src/Game/Vector4fDistance2D.cpp
-0x0067A000	Math::Vector4f::Distance2D	static	__cdecl	?Distance2D@Vector4f@Math@@SAMPBV12@0@Z	float Math::Vector4f::Distance2D(const Vector4f *a, const Vector4f *b)	src/Game/Vector4fDistance2D.cpp
+0x0067A000	Math::Vector4f::Distance2D	static	__cdecl	?Distance2D@Vector4f@Math@@SAMABV12@0@Z	float Math::Vector4f::Distance2D(const Vector4f &a, const Vector4f &b)	src/Game/Vector4fDistance2D.cpp
 0x0067A050	CCArea::UpdateTimerAndEffects	member	__thiscall	?UpdateTimerAndEffects@CCArea@@QAEHXZ	int CCArea::UpdateTimerAndEffects()	src/World/CCArea.cpp
 0x0067A080	CCArea::ApplyReverbPreset	member	__thiscall	?ApplyReverbPreset@CCArea@@QAEXM@Z	void CCArea::ApplyReverbPreset(float fadeTime)	src/World/CCArea.cpp
 0x0067A0B0	AreaEntry::AreaEntry	member	__thiscall	??0AreaEntry@@QAE@XZ	AreaEntry::AreaEntry()	src/World/AreaEntry.cpp
@@ -14564,7 +14564,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0076EBB0	CameraControllerExplore::GetFocusOffset	member	__thiscall	?GetFocusOffset@CameraControllerExplore@@QAEPAXPAX@Z	void* CameraControllerExplore::GetFocusOffset(void* out)	src/Camera/0x0076EBB0_CameraControllerExplore_GetFocusOffset.cpp
 0x0076EBE0	ObjectScreenPosition	free	__stdcall	?ObjectScreenPosition@@YGXPAX0@Z	void __stdcall ObjectScreenPosition(void* object, void* offset)	src/Camera/0x0076EBE0_ObjectScreenPosition.cpp
 0x0076EC00	CameraControllerExplore::ClearPan	member	__thiscall	?ClearPan@CameraControllerExplore@@QAEXXZ	void CameraControllerExplore::ClearPan()	src/Camera/0x0076EC00_CameraControllerExplore_ClearPan.cpp
-0x0076EC30	CameraControllerExplore::GetFocus	virtual	__thiscall	?GetFocus@CameraControllerExplore@@UBEPAVVector4f@Math@@PIAV23@@Z	Math::Vector4f *CameraControllerExplore::GetFocus(Math::Vector4f *__restrict out) const	src/Camera/CameraControllerExplore.cpp
+0x0076EC30	CameraControllerExplore::GetFocus	virtual	__thiscall	?GetFocus@CameraControllerExplore@@UBE?AVVector4f@Math@@XZ	Math::Vector4f CameraControllerExplore::GetFocus() const	src/Camera/CameraControllerExplore.cpp
 0x0076EC50	CameraControllerExplore::SendCameraTelemetry	member	__thiscall	?SendCameraTelemetry@CameraControllerExplore@@QAEXXZ	void CameraControllerExplore::SendCameraTelemetry()	src/Camera/0x0076EC50_CameraControllerExplore_SendCameraTelemetry.cpp
 0x0076EE00	Camera::VectorEase::Start	member	__thiscall	?Start@VectorEase@Camera@@QAEXPBT__m128@@0M@Z	void Camera::VectorEase::Start(const __m128* from, const __m128* to, float seconds)	src/Camera/VectorEase.cpp
 0x0076EE60	Math::SineEaseVector	static	__stdcall	?SineEaseVector@Math@@SGPAXPAX00M@Z	void* __stdcall Math::SineEaseVector(void* out, void* from, void* to, float t)	src/Core/0x0076EE60_Math_SineEaseVector.cpp

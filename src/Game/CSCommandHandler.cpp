@@ -754,7 +754,7 @@ int CSCommandHandler::InteractStart(Command *command, CCObject *object)
         }
         if (placed)
         {
-            float distance = Math::Vector4f::Distance2D(&position, &object->position);
+            float distance = Math::Vector4f::Distance2D(position, object->position);
             if (distance > object->PersonalSpace())
             {
                 CDataArrays *moveToPosition = new CDataArrays();

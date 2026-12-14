@@ -2731,7 +2731,7 @@ int CCCreature::CanPerceive(unsigned int id, CCArea *area, CRoom *r, const float
                             q.x = other->position.x;
                             q.y = other->position.y;
                             q.z = other->position.z;
-                            float d = Math::Vector4f::Distance2D(&q, &p);
+                            float d = Math::Vector4f::Distance2D(q, p);
                             if (d < 60.0)
                             {
                                 return 1;
@@ -5366,7 +5366,7 @@ int CCCreature::IsStillPerceived(unsigned int id, int flag, bool, CCArea *area, 
 
     mine.v = position.v;
     theirs.v = other->position.v;
-    float dist = Math::Vector4f::Distance2D(&theirs, &mine);
+    float dist = Math::Vector4f::Distance2D(theirs, mine);
     float range = stats.Get()->perceptionRange;
     if (flag != 0)
         range = 60.0f;

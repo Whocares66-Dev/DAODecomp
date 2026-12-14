@@ -120,12 +120,9 @@ void CameraControllerExplore::ClearPan()
 }
 
 // FUNCTION: 0x0076EC30
-Math::Vector4f *CameraControllerExplore::GetFocus(Math::Vector4f *__restrict out) const
+Math::Vector4f CameraControllerExplore::GetFocus() const
 {
-    out->x = focus.x;
-    out->y = focus.y;
-    out->z = focus.z;
-    return out;
+    return Math::Vector4f(focus.x, focus.y, focus.z);
 }
 
 // FUNCTION: 0x0076EC50

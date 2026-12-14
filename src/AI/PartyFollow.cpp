@@ -370,7 +370,7 @@ void PartyFollow::Update(CCParty *party)
 
         Math::Vector4f pos = WouldBeLocation(follower, leader, slot, false);
         Math::Vector4f dir(leader->orientation.x, leader->orientation.y, leader->orientation.z);
-        if (!(Math::Vector4f::Distance2D(&pos, &follower->position) > 1.0f))
+        if (!(Math::Vector4f::Distance2D(pos, follower->position) > 1.0f))
             continue;
 
         if (LeaderPerceives(leader, follower))

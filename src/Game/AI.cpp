@@ -75,8 +75,7 @@ float __cdecl GameModes::DistanceToFocus2D(Math::Vector4f *position)
             CameraControllerExplore *cam = gm->cameraController;
             if (cam != 0)
             {
-                Math::Vector4f focus;
-                result = Math::Vector4f::Distance2D(position, cam->GetFocus(&focus));
+                result = Math::Vector4f::Distance2D(*position, cam->GetFocus());
             }
         }
     }
