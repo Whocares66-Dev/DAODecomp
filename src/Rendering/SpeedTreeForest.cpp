@@ -2499,7 +2499,7 @@ Graphics::MaterialObjectInstance *SpeedTreeForest::GetMaterialInstance()
 // FUNCTION: 0x00531FA0
 void SpeedTreeForest::UpdateLightProbe()
 {
-    Renderer::LightManagerDefault *__restrict mgr =
+    Renderer::LightManagerDefault *mgr =
         static_cast<Renderer::LightManagerDefault *>(g_graphics->GetCurrentScene()->GetManager(1));
     if (mgr != 0 && stamp350 != mgr->lightsStamp)
     {
