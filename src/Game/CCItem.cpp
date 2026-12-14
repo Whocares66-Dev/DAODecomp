@@ -87,20 +87,6 @@ inline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher::Predic
     matchers.push_back(m);
 }
 
-__forceinline void PushBackInt(ECBase::ECDynArray<int> &v, const int &val)
-{
-    if (v.InlineSize() < v.capacity())
-    {
-        int *p = v.RawLast();
-        *p = val;
-        v.RawLastRef() = p + 1;
-    }
-    else
-    {
-        v.insert(v.end(), val);
-    }
-}
-
 } // namespace
 
 typedef ECBase::ECDynArray<SmartData::Attribute<int> > PropertyArray;
@@ -1846,15 +1832,10 @@ int CCItem::CopyFrom(CCItem *src, int flag)
     vfx.Clear(false);
     effs.ReserveIfAboveSize(n);
     vfx.ReserveIfAboveSize(n);
-    if (n > 0)
+    for (unsigned int i = 0; i < n; ++i)
     {
-        const int effectId = -1;
-        const int vfxId = -1;
-        for (unsigned int i = n; i > 0; --i)
-        {
-            PushBackInt(effs, effectId);
-            PushBackInt(vfx, vfxId);
-        }
+        effs.push_back(-1);
+        vfx.push_back(-1);
     }
     RegisterDataTree();
     return 1;
