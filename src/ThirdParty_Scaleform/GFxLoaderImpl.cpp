@@ -279,12 +279,6 @@ GFxSWFProcessInfo::GFxSWFProcessInfo() throw() : Stream(0, 0, 0)
 {
 }
 
-inline void ReadUInt32Inline(GFile *source, UInt32 &v)
-{
-    v = 0;
-    source->Read((UByte *)&v, 4);
-}
-
 // FUNCTION: 0x00913E50
 void GFxExporterInfoImpl::ReadExporterInfoTag(GFxStream *stream, GFxTagType tagType)
 {
@@ -310,22 +304,19 @@ bool GFxSWFProcessInfo::Initialize(GFile *pin, GFxLog *plog, GFxZlibSupportBase 
                                    bool parseMsg)
 {
     FileStartPos = pin->Tell();
-    volatile UInt32 hdr;
-    volatile UInt32 rawlen;
-    ReadUInt32Inline(pin, (UInt32 &)hdr);
-    ReadUInt32Inline(pin, (UInt32 &)rawlen);
-    UInt32 len = rawlen;
+    const UInt32 header = pin->ReadUInt32();
+    const UInt32 len = pin->ReadUInt32();
     FileEndPos = FileStartPos + len;
     Header.SWFFlags = 0;
-
-    UInt32 header = hdr;
-    UInt32 ver = header >> 24;
-    bool compressed = UByte(header) == 'C';
-    UInt32 magic = header & 0xFFFFFF;
+    const UInt32 ver = header >> 24;
+    const bool compressed = UByte(header) == 'C';
     Header.FileLength = len;
     Header.Version = ver;
-    if (magic != mmioFOURCC('F', 'W', 'S', 0) && magic != mmioFOURCC('C', 'W', 'S', 0) &&
-        magic != mmioFOURCC('G', 'F', 'X', 0) && magic != mmioFOURCC('C', 'F', 'X', 0))
+    const UInt32 signatureMask = 0xFFFFFF;
+    if ((header & signatureMask) != mmioFOURCC('F', 'W', 'S', 0) &&
+        (header & signatureMask) != mmioFOURCC('C', 'W', 'S', 0) &&
+        (header & signatureMask) != mmioFOURCC('G', 'F', 'X', 0) &&
+        (header & signatureMask) != mmioFOURCC('C', 'F', 'X', 0))
     {
         if (plog)
             plog->LogError("Error: GFxLoader read failed - file does not start with a SWF header\n");
