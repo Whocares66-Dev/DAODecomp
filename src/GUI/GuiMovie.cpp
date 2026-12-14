@@ -61,7 +61,7 @@ void GuiMovie::SetTimeScale(float scale)
 // FUNCTION: 0x00518510
 bool GuiMovie::IsHoldingButton() const
 {
-    return flags34 != 0;
+    return heldButtons != 0;
 }
 
 // FUNCTION: 0x00518550 std::_Copy_opt<GFxValue *, GFxValue *, std::forward_iterator_tag>
@@ -161,23 +161,24 @@ void GuiMovie::MouseDown(int button, Input::AxisPoint *pos, bool doubleClick)
     const unsigned int index = doubleClick ? button + kDoubleClickOffset : button;
     const GFxMouseEvent event = MakeMouseEvent(GFxEvent::MouseDown, index, pos->x, pos->y);
     GetMovieView()->HandleEvent(event);
-    flags34 |= 1u << (doubleClick ? button + kDoubleClickOffset : button);
+    heldButtons |= 1u << (doubleClick ? button + kDoubleClickOffset : button);
 }
 
+// `!bit` is 0, so each release clears every held button bit, as the exe does.
 // FUNCTION: 0x00518A50
 void GuiMovie::MouseUp(int button, Input::AxisPoint *pos)
 {
     const unsigned int bit = 1u << button;
     const unsigned int doubleBit = 1u << (button + kDoubleClickOffset);
-    if (flags34 & doubleBit)
+    if (heldButtons & doubleBit)
     {
         const GFxMouseEvent event = MakeMouseEvent(GFxEvent::MouseUp, button + kDoubleClickOffset, pos->x, pos->y);
         GetMovieView()->HandleEvent(event);
-        flags34 &= (doubleBit == 0);
+        heldButtons &= !doubleBit;
     }
     const GFxMouseEvent event = MakeMouseEvent(GFxEvent::MouseUp, button, pos->x, pos->y);
     GetMovieView()->HandleEvent(event);
-    flags34 &= (bit == 0);
+    heldButtons &= !bit;
 }
 
 static inline unsigned int MouseButtonMask(int button)
@@ -190,35 +191,35 @@ void GuiMovie::SyncButtons(bool left, bool middle, bool right, Input::AxisPoint 
 {
     if (left)
     {
-        if ((flags34 & MouseButtonMask(0)) == 0)
+        if ((heldButtons & MouseButtonMask(0)) == 0)
         {
             MouseDown(0, pos, false);
         }
     }
-    else if ((flags34 & MouseButtonMask(0)) != 0)
+    else if ((heldButtons & MouseButtonMask(0)) != 0)
     {
         MouseUp(0, pos);
     }
     if (middle)
     {
-        if ((flags34 & MouseButtonMask(2)) == 0)
+        if ((heldButtons & MouseButtonMask(2)) == 0)
         {
             MouseDown(2, pos, false);
         }
     }
-    else if ((flags34 & MouseButtonMask(2)) != 0)
+    else if ((heldButtons & MouseButtonMask(2)) != 0)
     {
         MouseUp(2, pos);
     }
     if (right)
     {
-        if ((flags34 & MouseButtonMask(1)) == 0)
+        if ((heldButtons & MouseButtonMask(1)) == 0)
         {
             MouseDown(1, pos, false);
             return;
         }
     }
-    else if ((flags34 & MouseButtonMask(1)) != 0)
+    else if ((heldButtons & MouseButtonMask(1)) != 0)
     {
         MouseUp(1, pos);
     }
@@ -372,7 +373,7 @@ static inline int ScreenHeight(const GUI::ScreenRect &rect)
 GuiMovie::GuiMovie(const ECBase::ECString &movieName, GPtr<GFxMovieView> view, int scene, int stageWidth,
                    int stageHeight, unsigned int movieFlags)
     : name(movieName), movieView(view), sceneId(scene), flags(movieFlags), active(true), outroFlag(false), layer(-1),
-      timeScale(1.0f), flags34(0), state(0), observersByLabel(0), observersById(), nextObserverId(0x7fffffff),
+      timeScale(1.0f), heldButtons(0), state(0), observersByLabel(0), observersById(), nextObserverId(0x7fffffff),
       renderTarget(0), pendingTokenIds(0), pendingTokenValues(0), tokenObserverAddBatch(0), tokenObserverRemoveIds(0),
       cursorName(L"standard"), sceneFlagBF(0), outroStarted(false), manualFrameAdvanceCount(0)
 {

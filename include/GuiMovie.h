@@ -56,7 +56,7 @@ class GuiMovie
     void SetActive(bool active);    // 0x00518CB0
     void SetTimeScale(float scale); // 0x005184E0
     bool IsShown() const;           // 0x005184D0: state == 2
-    bool IsHoldingButton() const;   // 0x00518510: flags34 != 0
+    bool IsHoldingButton() const;   // 0x00518510: heldButtons != 0
     // 0x00510FA0: the view with an AddRef, through the hidden result slot. Defined here: VC8 never
     // inlines it (a GPtr returned by value) and every user object emits a copy; each build keeps
     // its first user's copy (GOG: ScaleformManager's, between the allocators and the GFxLog
@@ -129,7 +129,7 @@ class GuiMovie
                                   // argument (0x00514BFA)
     float timeScale;              // +0x30: fld1 / fstp at 0x0051A096 (1.0f); SetTimeScale
                                   // 0x005184E0
-    unsigned int flags34;         // +0x34: mov [esi+0x34],ebx (0) at 0x0051A0C0; button
+    unsigned int heldButtons;     // +0x34: mov [esi+0x34],ebx (0) at 0x0051A0C0; button
                                   // bits, MouseDown 0x00518A39
     int state;                    // +0x38: 0 in the constructor; 1 in FinishSceneFromGame, 2 in
                                   // Rewind
