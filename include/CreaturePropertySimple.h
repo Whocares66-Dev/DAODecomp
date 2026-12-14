@@ -4,7 +4,10 @@
 #include "CreatureProperty.h"
 #include "DerivedFunctionality.h"
 #include "Gff4/Template.h"
-namespace Gff4 { class BlockRef; }
+namespace Gff4
+{
+class BlockRef;
+}
 class CreatureProperties;
 
 class CreaturePropertySimple : public CreatureProperty, public DerivedFunctionality
@@ -21,7 +24,7 @@ class CreaturePropertySimple : public CreatureProperty, public DerivedFunctional
     virtual void SetBase(float);
     virtual float GetBase();
     virtual int GetSaveStructType();
-    __declspec(noinline) virtual bool IsModified();
+    virtual bool IsModified();
     virtual void WriteToSave(Gff4::BlockRef *);
     virtual void ReadFromSave(Gff4::BlockRef *);
     virtual void ClearModified();
