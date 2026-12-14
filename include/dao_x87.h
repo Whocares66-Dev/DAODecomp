@@ -8,7 +8,7 @@
 #ifndef DAO_X87_H
 #define DAO_X87_H
 
-__forceinline void DAO_SinCos(float angle, float *sinOut, float *cosOut)
+inline void DAO_SinCos(float angle, float *sinOut, float *cosOut)
 {
     __asm {
         fld angle
@@ -26,7 +26,7 @@ __forceinline void DAO_SinCos(float angle, float *sinOut, float *cosOut)
 // taking the float by value, as plain C++ gives _ftol2 and the intrinsic gives
 // movss. Seen in D3DGraphicsDriver::PackColor 0x008699F0 and
 // GraphicsStructures::CreatePrimitiveMesh 0x00558A20.
-__forceinline int DAO_FloatToInt(float f)
+inline int DAO_FloatToInt(float f)
 {
     __asm cvttss2si eax, f
 }
