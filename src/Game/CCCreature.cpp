@@ -6119,24 +6119,15 @@ bool CCCreature::HasLootableBodyBag()
     if (!IsDead())
         return false;
 
-    unsigned int id = bodyBagId;
-    CClientExoApp *app = g_clientExoApp;
-    CCPlaceable *bag = app->GetPlaceableById(id);
-    if (bag == 0)
-    {
+    const unsigned int id = bodyBagId;
+    CCPlaceable *bag = g_clientExoApp->GetPlaceableById(id);
+    if (!bag)
         return false;
-    }
     if (!bag->GetAction(0))
-    {
-        _ReadWriteBarrier();
         return false;
-    }
-    if (!HasLootableItems())
-    {
-        if (bag->IsInventoryEmpty())
-            return false;
-    }
-    return true;
+
+    const bool lootable = HasLootableItems() || !bag->IsInventoryEmpty();
+    return lootable;
 }
 
 // FUNCTION: 0x006AB170
