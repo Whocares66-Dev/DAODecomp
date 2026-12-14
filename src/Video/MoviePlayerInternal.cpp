@@ -7,36 +7,6 @@
 #include "ECFileAccess/Aliases.h"
 #include "Renderer/MoviePlayerInternal.h"
 
-extern "C" __declspec(dllimport) BINK *__stdcall BinkOpen(const char *name, unsigned flags);
-
-extern "C" __declspec(dllimport) void __stdcall BinkClose(BINK *bink);
-
-extern "C" __declspec(dllimport) void *__stdcall BinkOpenDirectSound(unsigned int param);
-
-extern "C" __declspec(dllimport) int __stdcall BinkSetSoundSystem(void *open, void *param);
-
-extern "C" __declspec(dllimport) void __stdcall BinkSetVolume(BINK *bink, int track, int volume);
-
-extern "C" __declspec(dllimport) void __stdcall BinkGetFrameBuffersInfo(BINK *bink, BINKFRAMEBUFFERS *info);
-
-extern "C" __declspec(dllimport) void __stdcall BinkRegisterFrameBuffers(BINK *bink, BINKFRAMEBUFFERS *buffers);
-
-extern "C" __declspec(dllimport) void __stdcall BinkGetSummary(BINK *bink, BINKSUMMARY *summary);
-
-extern "C" __declspec(dllimport) unsigned __stdcall BinkGetKeyFrame(BINK *bink, unsigned frame, int flags);
-
-extern "C" __declspec(dllimport) int __stdcall BinkGoto(BINK *bink, unsigned frame, int flags);
-
-extern "C" __declspec(dllimport) void __stdcall BinkPause(BINK *bink, int pause);
-
-extern "C" __declspec(dllimport) int __stdcall BinkWait(BINK *bink);
-
-extern "C" __declspec(dllimport) void __stdcall BinkDoFrame(BINK *bink);
-
-extern "C" __declspec(dllimport) int __stdcall BinkShouldSkip(BINK *bink);
-
-extern "C" __declspec(dllimport) void __stdcall BinkNextFrame(BINK *bink);
-
 // FUNCTION: 0x00468250
 int Renderer::MoviePlayerInternal::SetDirectSound(void *sound)
 {
@@ -197,7 +167,7 @@ bool Renderer::MoviePlayerInternal::Update(bool noWait)
         }
         else
         {
-            unsigned k = BinkGetKeyFrame(bink, 0, 2);
+            unsigned k = BinkGetKeyFrame(bink, 0, BINKGETKEYCLOSEST);
             BinkGoto(binkHandle, k, 0);
         }
     }
@@ -206,10 +176,10 @@ bool Renderer::MoviePlayerInternal::Update(bool noWait)
         if (skip > 0)
         {
             unsigned u = bink->frameNum + skip;
-            unsigned f = BinkGetKeyFrame(bink, u, 0x81);
+            unsigned f = BinkGetKeyFrame(bink, u, BINKGETKEYNEXT | BINKGETKEYNOTEQUAL);
             if (f > u)
             {
-                BinkGoto(binkHandle, f, 2);
+                BinkGoto(binkHandle, f, BINKGOTOQUICKSOUND);
             }
             else
             {
@@ -270,7 +240,7 @@ void Renderer::MoviePlayerInternal::OnDeviceReset()
             BinkGetFrameBuffersInfo(binkHandle, &frameBuffers->info);
             BinkVideo::CreatePlaneTextures(Graphics::GetDirectDriver(), frameBuffers);
             BinkGetSummary(binkHandle, &summary);
-            unsigned key = BinkGetKeyFrame(binkHandle, summary.TotalPlayedFrames, 2);
+            unsigned key = BinkGetKeyFrame(binkHandle, summary.TotalPlayedFrames, BINKGETKEYCLOSEST);
             BinkGoto(binkHandle, key, 0);
         }
     }
@@ -312,7 +282,7 @@ float Renderer::MoviePlayerInternal::GetDuration(const ECBase::ECString &name)
     float result = -1.0f;
     Multithreading::ScopedLock lock(&mutex, true);
     ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(name);
-    BINK *bink = OpenBink(path, 0x400);
+    BINK *bink = OpenBink(path, BINKNOFRAMEBUFFERS);
     if (bink != 0)
     {
         result = bink->frames / (static_cast<float>(bink->frameRate) / bink->frameRateDiv);
@@ -363,7 +333,7 @@ bool Renderer::MoviePlayerInternal::Preload(ECBase::ECString *name)
 {
     Multithreading::ScopedLock lock(&mutex, true);
     ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(*name);
-    BINK *bink = field4 != 0 ? OpenBink(path, 0x400) : 0;
+    BINK *bink = field4 != 0 ? OpenBink(path, BINKNOFRAMEBUFFERS) : 0;
     if (bink == 0)
     {
         return false;
@@ -415,7 +385,7 @@ void Renderer::MoviePlayerInternal::OpenMovie(const ECBase::ECString &path, bool
     }
     else
     {
-        binkHandle = OpenBink(path, 0x400);
+        binkHandle = OpenBink(path, BINKNOFRAMEBUFFERS);
     }
     if (!binkHandle)
     {
@@ -448,7 +418,7 @@ void Renderer::MoviePlayerInternal::OpenMovie(const ECBase::ECString &path, bool
     }
     playing = true;
     flag46 = loop;
-    unsigned int key = BinkGetKeyFrame(bink, 1, 0x81);
+    unsigned int key = BinkGetKeyFrame(bink, 1, BINKGETKEYNEXT | BINKGETKEYNOTEQUAL);
     if (key > 1)
     {
         field4C = key - 1;

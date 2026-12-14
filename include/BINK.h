@@ -17,22 +17,35 @@ struct BINK
 };
 
 // Layout written by BinkGetFrameBuffersInfo and read by the plane texture helpers.
-struct BINKFRAMEPLANE
+struct BINKPLANE
 {
     int Allocate;
     void *Buffer;
     unsigned BufferPitch;
 };
 
+struct BINKFRAMEPLANESET
+{
+    BINKPLANE YPlane;
+    BINKPLANE cRPlane;
+    BINKPLANE cBPlane;
+    BINKPLANE APlane;
+};
+
+enum
+{
+    BINKMAXFRAMEBUFFERS = 2
+};
+
 struct BINKFRAMEBUFFERS
 {
     int TotalFrames;
-    int YABufferWidth;
-    int YABufferHeight;
-    int cRcBBufferWidth;
-    int cRcBBufferHeight;
-    int FrameNum;
-    BINKFRAMEPLANE Frames[2][4]; // Y, cR, cB, A per frame
+    unsigned YABufferWidth;
+    unsigned YABufferHeight;
+    unsigned cRcBBufferWidth;
+    unsigned cRcBBufferHeight;
+    unsigned FrameNum;
+    BINKFRAMEPLANESET Frames[BINKMAXFRAMEBUFFERS];
 };
 
 // BinkGetSummary fills 0x7C bytes. OnDeviceReset reads the played frame count at +0x24.
@@ -54,3 +67,36 @@ struct BINKSUMMARY
     unsigned HighestMemAmount, TotalIOMemory, HighestIOUsed;
     unsigned Highest1SecRate, Highest1SecFrame;
 };
+
+enum
+{
+    BINKNOFRAMEBUFFERS = 0x400,
+    BINKGETKEYNEXT = 1,
+    BINKGETKEYCLOSEST = 2,
+    BINKGETKEYNOTEQUAL = 0x80,
+    BINKGOTOQUICKSOUND = 2
+};
+
+struct BINKSND;
+typedef int(__stdcall *BINKSNDOPEN)(BINKSND *sound, unsigned frequency, int bits, int channels, unsigned flags,
+                                    BINK *bink);
+typedef BINKSNDOPEN(__stdcall *BINKSNDSYSOPEN)(unsigned int param);
+
+extern "C"
+{
+    __declspec(dllimport) BINK *__stdcall BinkOpen(const char *name, unsigned flags);
+    __declspec(dllimport) void __stdcall BinkClose(BINK *bink);
+    __declspec(dllimport) BINKSNDOPEN __stdcall BinkOpenDirectSound(unsigned int param);
+    __declspec(dllimport) int __stdcall BinkSetSoundSystem(BINKSNDSYSOPEN open, void *param);
+    __declspec(dllimport) void __stdcall BinkSetVolume(BINK *bink, unsigned track, int volume);
+    __declspec(dllimport) void __stdcall BinkGetFrameBuffersInfo(BINK *bink, BINKFRAMEBUFFERS *info);
+    __declspec(dllimport) void __stdcall BinkRegisterFrameBuffers(BINK *bink, BINKFRAMEBUFFERS *buffers);
+    __declspec(dllimport) void __stdcall BinkGetSummary(BINK *bink, BINKSUMMARY *summary);
+    __declspec(dllimport) unsigned __stdcall BinkGetKeyFrame(BINK *bink, unsigned frame, int flags);
+    __declspec(dllimport) void __stdcall BinkGoto(BINK *bink, unsigned frame, int flags);
+    __declspec(dllimport) int __stdcall BinkPause(BINK *bink, int pause);
+    __declspec(dllimport) int __stdcall BinkWait(BINK *bink);
+    __declspec(dllimport) int __stdcall BinkDoFrame(BINK *bink);
+    __declspec(dllimport) int __stdcall BinkShouldSkip(BINK *bink);
+    __declspec(dllimport) void __stdcall BinkNextFrame(BINK *bink);
+}

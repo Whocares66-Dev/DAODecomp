@@ -25,7 +25,7 @@ struct FrameTextures
 
 struct FrameBuffers
 {
-    FrameTextures textures[2];
+    FrameTextures textures[BINKMAXFRAMEBUFFERS];
     BINKFRAMEBUFFERS info;
 };
 

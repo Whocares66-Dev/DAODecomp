@@ -72,8 +72,8 @@ int s_noAlphaPsCbplane;
 // FUNCTION: 0x004D68D0
 void BinkVideo::DestroyPlaneTextures(Graphics::GraphicsDriver *driver, FrameBuffers *frameBuffers)
 {
-    FrameTextures *entries[2] = {&frameBuffers->textures[0], &frameBuffers->textures[1]};
-    for (unsigned i = 0; i < 2; ++i)
+    FrameTextures *entries[BINKMAXFRAMEBUFFERS] = {&frameBuffers->textures[0], &frameBuffers->textures[1]};
+    for (unsigned i = 0; i < BINKMAXFRAMEBUFFERS; ++i)
     {
         FrameTextures &textures = *entries[i];
         if (textures.y != 0)
@@ -107,19 +107,19 @@ int BinkVideo::CreatePlaneTextures(Graphics::GraphicsDriver *device, FrameBuffer
         textures.cb = 0;
         textures.cr = 0;
         textures.alpha = 0;
-        if (info.Frames[i][0].Allocate != 0)
+        if (info.Frames[i].YPlane.Allocate != 0)
         {
             textures.y = device->CreateTexture2D(info.YABufferWidth, info.YABufferHeight, 1, 1, 0xc, 1);
         }
-        if (info.Frames[i][1].Allocate != 0)
+        if (info.Frames[i].cRPlane.Allocate != 0)
         {
             textures.cr = device->CreateTexture2D(info.cRcBBufferWidth, info.cRcBBufferHeight, 1, 1, 0xc, 1);
         }
-        if (info.Frames[i][2].Allocate != 0)
+        if (info.Frames[i].cBPlane.Allocate != 0)
         {
             textures.cb = device->CreateTexture2D(info.cRcBBufferWidth, info.cRcBBufferHeight, 1, 1, 0xc, 1);
         }
-        if (info.Frames[i][3].Allocate != 0)
+        if (info.Frames[i].APlane.Allocate != 0)
         {
             textures.alpha = device->CreateTexture2D(info.YABufferWidth, info.YABufferHeight, 1, 1, 0xc, 1);
         }
@@ -137,33 +137,33 @@ void BinkVideo::LockPlaneTextures(FrameBuffers *frameBuffers)
     for (int i = 0; i < frameBuffers->info.TotalFrames; ++i)
     {
         FrameTextures &textures = frameBuffers->textures[i];
-        BINKFRAMEPLANE *planes = frameBuffers->info.Frames[i];
+        BINKFRAMEPLANESET &planes = frameBuffers->info.Frames[i];
         const int flags = (i != currentFrame) ? 2 : 0;
         rc.right = textures.y->GetWidth();
         rc.bottom = textures.y->GetHeight();
         textures.y->LockLevel(0, &rc, &lr, flags);
-        planes[0].Buffer = lr.pBits;
-        planes[0].BufferPitch = lr.Pitch;
+        planes.YPlane.Buffer = lr.pBits;
+        planes.YPlane.BufferPitch = lr.Pitch;
 
         rc.right = textures.cr->GetWidth();
         rc.bottom = textures.cr->GetHeight();
         textures.cr->LockLevel(0, &rc, &lr, flags);
-        planes[1].Buffer = lr.pBits;
-        planes[1].BufferPitch = lr.Pitch;
+        planes.cRPlane.Buffer = lr.pBits;
+        planes.cRPlane.BufferPitch = lr.Pitch;
 
         rc.right = textures.cb->GetWidth();
         rc.bottom = textures.cb->GetHeight();
         textures.cb->LockLevel(0, &rc, &lr, flags);
-        planes[2].Buffer = lr.pBits;
-        planes[2].BufferPitch = lr.Pitch;
+        planes.cBPlane.Buffer = lr.pBits;
+        planes.cBPlane.BufferPitch = lr.Pitch;
 
         if (textures.alpha != 0)
         {
             rc.right = textures.alpha->GetWidth();
             rc.bottom = textures.alpha->GetHeight();
             textures.alpha->LockLevel(0, &rc, &lr, flags);
-            planes[3].Buffer = lr.pBits;
-            planes[3].BufferPitch = lr.Pitch;
+            planes.APlane.Buffer = lr.pBits;
+            planes.APlane.BufferPitch = lr.Pitch;
         }
     }
 }
@@ -175,17 +175,17 @@ void BinkVideo::UnlockPlaneTextures(FrameBuffers *frameBuffers, BINK *bink)
     for (int i = 0; i < frameBuffers->info.TotalFrames; ++i)
     {
         FrameTextures &textures = frameBuffers->textures[i];
-        BINKFRAMEPLANE *planes = frameBuffers->info.Frames[i];
+        BINKFRAMEPLANESET &planes = frameBuffers->info.Frames[i];
         textures.y->UnlockLevel(0);
-        planes[0].Buffer = 0;
+        planes.YPlane.Buffer = 0;
         textures.cr->UnlockLevel(0);
-        planes[1].Buffer = 0;
+        planes.cRPlane.Buffer = 0;
         textures.cb->UnlockLevel(0);
-        planes[2].Buffer = 0;
+        planes.cBPlane.Buffer = 0;
         if (textures.alpha != 0)
         {
             textures.alpha->UnlockLevel(0);
-            planes[3].Buffer = 0;
+            planes.APlane.Buffer = 0;
         }
     }
 }
