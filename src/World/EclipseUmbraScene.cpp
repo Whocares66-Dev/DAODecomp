@@ -48,6 +48,7 @@ unsigned char g_rendererSceneEnabled = 1;
 
 extern float g_cutoffFade;
 extern float g_emitterLodDistance0[3];
+extern const float kMinimumEmitterExtent;
 
 // UpdateEmitters calls the executable's import thunk at 0x0041E870.
 extern "C" unsigned long __stdcall GetTickCount();
@@ -523,19 +524,18 @@ void Renderer::EclipseUmbraScene::UpdateEmitters()
                     __declspec(align(16)) Umbra::Matrix4x4 matrix;
                     memset(&matrix, 0, sizeof(matrix));
 
-                    static const volatile float minimumExtent = 0.001f;
                     const float width = upper.x - lower.x;
                     const double x = width;
                     double minimum;
                     if (x < 0.001f)
                     {
-                        minimum = minimumExtent;
+                        minimum = kMinimumEmitterExtent;
                         matrix.row0.x = minimum;
                     }
                     else
                     {
                         matrix.row0.x = x;
-                        minimum = minimumExtent;
+                        minimum = kMinimumEmitterExtent;
                     }
                     const float height = upper.y - lower.y;
                     const double y = height;
