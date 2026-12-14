@@ -364,10 +364,10 @@ void ECResMan::ResMan::SetRimState(const ECBase::ECString &name, int state)
         RimMap::Cursor pair = rimMap.FindCursor(lower);
         if (pair.second == true)
         {
-            RimEntry *__restrict entry = &pair.first->second;
-            entry->state = state;
+            RimEntry &entry = pair.first->second;
+            entry.state = state;
             if (state != 2)
-                entry->loaded = false;
+                entry.loaded = false;
         }
         rimMutex.Unlock();
     }
