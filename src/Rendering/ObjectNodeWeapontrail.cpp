@@ -3,6 +3,7 @@
 
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/IRenderableNode.h"
 #include "ECBase/ECString.h"
@@ -349,7 +350,7 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
     if (enabled || fading)
     {
         Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        void *dst = driver->LockBuffer(positionStream, 0, segmentCount * sizeof(TrailSegment), 1);
+        void *dst = driver->LockBuffer(positionStream, 0, segmentCount * sizeof(TrailSegment), Graphics::LockDiscard);
         memcpy(dst, segments, segmentCount * sizeof(TrailSegment));
         driver->UnlockBuffer(positionStream);
         drawBatch->SetElementCount(segmentCount * 2);

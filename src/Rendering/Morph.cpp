@@ -9,6 +9,7 @@
 #include "Graphics/VertexRenderStream.h"
 #include "ECMemory/ECMemory.h"
 #include "Gff4/Field.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialObject.h"
 #include "WideStringStream.h"
@@ -450,8 +451,8 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                 {
                     unsigned int stride = GetVertexStride(element);
                     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-                    const char *data =
-                        static_cast<const char *>(driver->LockBuffer(vertexStream, 0, vertexCount * stride, 2));
+                    const char *data = static_cast<const char *>(
+                        driver->LockBuffer(vertexStream, 0, vertexCount * stride, Graphics::LockReadOnly));
                     if (data)
                     {
                         std::wstringstream &output = stream->stream;
@@ -668,7 +669,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
                 {
                     unsigned int stride = GetVertexStride(element);
                     void *data = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->LockBuffer(
-                        vertexStream, 0, vertexCount * stride, 2);
+                        vertexStream, 0, vertexCount * stride, Graphics::LockReadOnly);
                     if (data)
                     {
                         unsigned int offset = ref->file->AppendArray(vertexCount * stride / sizeof(float), data);

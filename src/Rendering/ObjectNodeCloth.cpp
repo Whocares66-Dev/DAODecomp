@@ -10,6 +10,7 @@
 #include "Multithreading/SynchSafePointer.h"
 #include <cloth/NxCloth.h>
 #include "GraphicsStructures/ObjectNodeCloth.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -505,7 +506,7 @@ static inline void *GetShadowForUpload(Graphics::RenderStream *stream, unsigned 
 {
     stream->lockState.offset = 0;
     stream->lockState.size = size;
-    stream->lockState.flags = 1;
+    stream->lockState.flags = Graphics::LockDiscard;
     return stream->GetShadowCopy();
 }
 
@@ -521,14 +522,14 @@ void GraphicsStructures::ObjectNodeCloth::UploadSimulationResults()
         unsigned int vertexBytes = *physicsCloth->meshData->numVerticesPtr * vertexStride;
         void *dst = GetShadowForUpload(vertexBuffer, vertexBytes);
         memcpy(dst, physicsCloth->meshData->verticesPosBegin, *physicsCloth->meshData->numVerticesPtr * vertexStride);
-        dst = driver->LockBuffer(vertexBuffer, 0, 0, 1);
+        dst = driver->LockBuffer(vertexBuffer, 0, 0, Graphics::LockDiscard);
         memcpy(dst, physicsCloth->meshData->verticesPosBegin, *physicsCloth->meshData->numVerticesPtr * vertexStride);
         driver->UnlockBuffer(vertexBuffer);
 
         unsigned int indexBytes = *physicsCloth->meshData->numIndicesPtr * 4;
         dst = GetShadowForUpload(indexBuffer, indexBytes);
         memcpy(dst, physicsCloth->meshData->indicesBegin, *physicsCloth->meshData->numIndicesPtr * 4);
-        dst = driver->LockBuffer(indexBuffer, 0, 0, 1);
+        dst = driver->LockBuffer(indexBuffer, 0, 0, Graphics::LockDiscard);
         memcpy(dst, physicsCloth->meshData->indicesBegin, *physicsCloth->meshData->numIndicesPtr * 4);
         driver->UnlockBuffer(indexBuffer);
 

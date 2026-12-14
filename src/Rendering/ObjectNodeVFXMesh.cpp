@@ -18,6 +18,7 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "EclipseGame.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics.h"
@@ -915,7 +916,7 @@ void *GraphicsStructures::ObjectNodeMesh::LockIndexBuffer(unsigned int *a, unsig
     }
     Graphics::RenderStream *handle = mesh.Get()->deviceBuffer1;
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
-    return mgr->GetCurrentDriver()->LockBuffer(handle, 0, 0, 1);
+    return mgr->GetCurrentDriver()->LockBuffer(handle, 0, 0, Graphics::LockDiscard);
 }
 
 // FUNCTION: 0x0055BC10
