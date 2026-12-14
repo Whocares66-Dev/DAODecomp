@@ -17,6 +17,7 @@
 #include "World.h"
 #include "dao_vc8_intrin.h"
 #include "Math/Math.h"
+#include "Game/ScriptConstants.h"
 
 namespace
 {
@@ -985,7 +986,7 @@ void CameraRig::FadeNearbyObjects(float dt)
     static float s_nearFadeRate = 5.0f;
     SetNearFadeTarget(1.0f, ~0u);
     int mode = g_clientExoApp->GetGameMode();
-    if (mode != 6 && mode != 4 && mode != 5)
+    if (mode != ScriptConst::GM_FLYCAM && mode != ScriptConst::GM_DIALOG && mode != ScriptConst::GM_CUTSCENE)
     {
         World *world = g_clientExoApp->world;
         ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);

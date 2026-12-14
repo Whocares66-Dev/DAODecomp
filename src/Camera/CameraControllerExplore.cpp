@@ -23,6 +23,7 @@
 #include "GroupHostility.h"
 #include "World.h"
 #include "Math/Plane.h"
+#include "Game/ScriptConstants.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -486,7 +487,7 @@ void CameraControllerExplore::UpdateUsageStats(float dt)
         CClientExoApp *app = g_clientExoApp;
         if (app != 0)
         {
-            if (app->GetGameMode() == 0 || app->GetGameMode() == 1)
+            if (app->GetGameMode() == ScriptConst::GM_EXPLORE || app->GetGameMode() == ScriptConst::GM_COMBAT)
             {
                 unsigned int s = usageSeconds;
                 if (s < 0xffffffffu)

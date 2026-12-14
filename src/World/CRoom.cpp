@@ -43,6 +43,7 @@
 #include "Quaternion.h"
 #include <math.h>
 #include "Diagnostics.h"
+#include "Game/ScriptConstants.h"
 
 bool CRoom::EnsurePoolId(int index)
 {
@@ -170,7 +171,7 @@ void CRoom::StartDarknessFade(int seen, bool immediate)
         break;
     }
     float dur = kRoomDarknessFadeDuration;
-    if (immediate || (g_clientExoApp != 0 && g_clientExoApp->GetGameMode() == 9))
+    if (immediate || (g_clientExoApp != 0 && g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING))
     {
         dur = 0.0f;
     }

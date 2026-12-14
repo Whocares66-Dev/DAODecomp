@@ -4,6 +4,7 @@
 #include "MapWithDescriptor.h"
 #include "InputModes.h"
 #include "SmartData/TokenManager.h"
+#include "Game/ScriptConstants.h"
 class CameraRig;
 
 Messages::ClassInfo GameModeCombat::s_classInfo = {-1, 0};
@@ -62,7 +63,7 @@ SmartData::SmartObject *GameModeCombat::Clone()
 GameModeCombat::GameModeCombat(GameModeController *a, CameraRig *b) : GameModeExplore(a, b)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GameModeCombat", this);
-    modeNumber = 1;
+    modeNumber = ScriptConst::GM_COMBAT;
     disablesSaving = 1;
     enablesSaving = 0;
 }

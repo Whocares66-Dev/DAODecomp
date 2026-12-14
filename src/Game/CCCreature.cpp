@@ -1456,7 +1456,7 @@ int CCCreature::PickPauseTwitchAnimation()
 {
     int result = 0;
     int mode = g_clientExoApp->GetGameMode();
-    if (mode >= 0 && (mode <= 1 || mode == 3))
+    if (mode >= ScriptConst::GM_EXPLORE && (mode <= ScriptConst::GM_COMBAT || mode == ScriptConst::GM_GUI))
     {
         result = rand() % 5 + 0x280;
     }
@@ -2422,7 +2422,7 @@ void CCCreature::SetStealthEnabled(int enabled)
 {
     if (enabled == stealthMode)
     {
-        if (g_clientExoApp->GetGameMode() != 9)
+        if (g_clientExoApp->GetGameMode() != ScriptConst::GM_LOADING)
             return;
     }
     float volume = 0.0f;
@@ -2431,7 +2431,7 @@ void CCCreature::SetStealthEnabled(int enabled)
     {
         timeSinceFullUpdate = -1.0f;
         volume = SoundManager::Get()->settings.stealthVolumeDb;
-        if (g_clientExoApp->GetGameMode() != 9)
+        if (g_clientExoApp->GetGameMode() != ScriptConst::GM_LOADING)
         {
             if (isInParty.Get() != 0)
             {
@@ -3932,7 +3932,7 @@ void CCCreature::ResetTwitchCountdown(int initial)
 {
     static float s_twitchCountdownSpreadFraction = 0.5f;
     int base;
-    if (g_clientExoApp->GetGameMode() != 3)
+    if (g_clientExoApp->GetGameMode() != ScriptConst::GM_GUI)
     {
         if (GetParty() != 0 && GetParty()->IsInParty(CGameObject_data.Get()))
         {
@@ -4650,7 +4650,7 @@ void CCCreature::UpdateTerrainTilt()
     static float s_terrainTiltMaxRate = 720.0f;
     static float s_terrainTiltMinRate = 180.0f;
     int gameMode = g_clientExoApp->GetGameMode();
-    if (gameMode == 5 || gameMode == 4 || !placementDirty)
+    if (gameMode == ScriptConst::GM_CUTSCENE || gameMode == ScriptConst::GM_DIALOG || !placementDirty)
         return;
     typedef AppearanceCache::AppearanceEntry::TerrainTilt TerrainTilt;
     const TerrainTilt &cachedTilt = AppearanceRow(appearance)->terrainTilt;
@@ -5706,7 +5706,7 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
     if (gm != 0)
     {
         int mode = gm->GetGameMode();
-        if (mode == 4 || mode == 5)
+        if (mode == ScriptConst::GM_DIALOG || mode == ScriptConst::GM_CUTSCENE)
         {
             if (GetAnimation() != 0)
             {
@@ -6914,7 +6914,7 @@ bool CCCreature::CanGlow()
     {
         return false;
     }
-    if (g_clientExoApp->GetGameMode() == 1 && combatData->combatState == 0)
+    if (g_clientExoApp->GetGameMode() == ScriptConst::GM_COMBAT && combatData->combatState == 0)
     {
         return false;
     }
@@ -8141,7 +8141,7 @@ void CCCreature::CreatePhysicsController(float a, float b)
     physicsController->SetShapesGroup(4);
     physicsController->SetGroupsMask(0x10);
     RefreshControllerInteraction();
-    if (g_clientExoApp == 0 || g_clientExoApp->GetGameModeController()->currentMode == 9)
+    if (g_clientExoApp == 0 || g_clientExoApp->GetGameModeController()->currentMode == ScriptConst::GM_LOADING)
     {
         Math::Float4 p;
         p.x = position.x;
@@ -11316,7 +11316,7 @@ unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
         }
     }
 
-    if (g_clientExoApp->GetGameMode() != 9)
+    if (g_clientExoApp->GetGameMode() != ScriptConst::GM_LOADING)
     {
         SetModelRoom();
     }
@@ -11694,7 +11694,7 @@ bool CCCreature::BuildModel(CAppearance *input, char update, unsigned char rebui
                 if (g_rules->GetString(2, soundType, 0x1f6b90f1, &text))
                     ForScript_SetSoundSet(&text, false);
             }
-            if (g_clientExoApp->GetGameMode() != 9)
+            if (g_clientExoApp->GetGameMode() != ScriptConst::GM_LOADING)
             {
                 ApplyAllEffects(false);
                 unsigned int count = equipment.Get()->CountItems();
@@ -12860,7 +12860,7 @@ bool CCCreature::SetAppearance(CAppearance *requested, bool async, bool flag, bo
             {
                 SetModelLodLevel(0);
             }
-            else if (g_clientExoApp->GetGameMode() == 9)
+            else if (g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING)
             {
                 SetModelLodLevel(g_lodManager.BandOfObject(this, 1));
             }

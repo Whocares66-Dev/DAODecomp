@@ -25,6 +25,7 @@
 #include "Gff4/Template.h"
 #include "Clock.h"
 #include "AIEventQueue.h"
+#include "Game/ScriptConstants.h"
 
 namespace World_Update
 {
@@ -486,7 +487,7 @@ void AIMaster::UpdateObjects()
     {
         return;
     }
-    bool unlimited = g_clientExoApp->GetGameMode() == 9;
+    bool unlimited = g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING;
     Update(!unlimited);
     CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     if (area != 0)

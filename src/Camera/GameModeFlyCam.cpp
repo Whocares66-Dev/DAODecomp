@@ -10,6 +10,7 @@
 #include "EclipseGame.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
+#include "Game/ScriptConstants.h"
 
 extern const float g_minPitchDegrees = -90.0f;
 
@@ -29,7 +30,7 @@ static inline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
 // FUNCTION: 0x0076D3C0
 GameModeFlyCam::GameModeFlyCam(GameModeController *controller, CameraRig *rig) : GameMode(controller, rig)
 {
-    modeNumber = 6;
+    modeNumber = ScriptConst::GM_FLYCAM;
 }
 
 // From src/GameModes/0x0076D400_GameModeFlyCam_GameModeFlyCam.cpp

@@ -26,6 +26,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECLog.h"
 #include "EngineServices.h"
+#include "Game/ScriptConstants.h"
 
 Messages::ClassInfo GameModeMovie::s_classInfo = {-1, 0};
 
@@ -202,7 +203,7 @@ GameModeMovie::GameModeMovie(GameModeController *controller, CameraRig *camera)
     disabled = false;
     disablesSaving = 1;
     enablesSaving = 0;
-    modeNumber = 10;
+    modeNumber = ScriptConst::GM_MOVIE;
     disabled = g_ClientOptions->debugOptions.disableMovies.Get();
 }
 
@@ -224,7 +225,7 @@ void GameModeMovie::PlayMovie(const ECBase::ECString &name)
         {
             QueueMovie(name);
         }
-        g_clientExoApp->gameModeController->SetGameMode(10, 0, 0);
+        g_clientExoApp->gameModeController->SetGameMode(ScriptConst::GM_MOVIE, 0, 0);
         PlayMovieDuckCue(L"audio_categories/ducking/OnMovie");
         playing = true;
     }

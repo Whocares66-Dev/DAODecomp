@@ -15,6 +15,7 @@
 #include "MovementPath.h"
 #include "EC/ChunkManager.h"
 #include "Math/Vector4f.h"
+#include "Game/ScriptConstants.h"
 
 extern CClientOptions *g_ClientOptions;
 
@@ -99,7 +100,8 @@ unsigned char __cdecl Audio::ShouldPlayMovementSound(CCCreature *creature)
     {
         if (creature->GetModelLodLevel() == 3)
         {
-            if (g_clientExoApp == 0 || (g_clientExoApp->GetGameMode() != 5 && g_clientExoApp->GetGameMode() != 4))
+            if (g_clientExoApp == 0 || (g_clientExoApp->GetGameMode() != ScriptConst::GM_CUTSCENE &&
+                                        g_clientExoApp->GetGameMode() != ScriptConst::GM_DIALOG))
             {
                 return 0;
             }

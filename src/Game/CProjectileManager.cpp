@@ -10,6 +10,7 @@
 #include "Multithreading/ThreadManager.h"
 #include <stdlib.h>
 #include <stddef.h>
+#include "Game/ScriptConstants.h"
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -265,7 +266,7 @@ void CProjectileManager::AddProjectile(CProjectile *projectile, CCArea *area)
             unsigned int id = projectile->CGameObject_data.Get();
             active.push_back(id);
         }
-        const unsigned char synchronousMode = g_clientExoApp->GetGameMode() == 9;
+        const unsigned char synchronousMode = g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING;
         if (Multithreading::GetCurrentThreadId() == g_graphicsThreadId && synchronousMode == 0)
         {
             {

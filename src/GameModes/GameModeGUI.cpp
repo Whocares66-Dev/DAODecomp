@@ -255,7 +255,7 @@ bool GameModeGUI::HandleMessage(const ShowAllGuiLabelsMessage &msg)
 // FUNCTION: 0x007183A0
 bool GameMode::HandleMessage(const ShowPartyPickerMessage &)
 {
-    g_clientExoApp->gameModeController->SetGameMode(0xc, 0, 0);
+    g_clientExoApp->gameModeController->SetGameMode(ScriptConst::GM_PARTYPICKER, 0, 0);
     return true;
 }
 
@@ -270,7 +270,7 @@ void GameModeGUI::SetScreen(int screenId)
 {
     screen = screenId;
     GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
-    if (g_clientExoApp->gameModeController->GetGameMode() == 3 && gui != 0)
+    if (g_clientExoApp->gameModeController->GetGameMode() == ScriptConst::GM_GUI && gui != 0)
     {
         gui->ShowOnlyFullScreen(screen);
     }
@@ -496,7 +496,7 @@ GameModeGUI::GameModeGUI(GameModeController *controller, CameraRig *camera)
     wasPaused = false;
     popFullScreensOnLeave = 1;
     screen = -1;
-    modeNumber = 3;
+    modeNumber = ScriptConst::GM_GUI;
 
     RegisterMessageText<FindAbilityChainsMessage>(L"FindAbilityChainsMessage");
     RegisterMessageText<AreaTransitionMessage>(L"AreaTransitionMessage");

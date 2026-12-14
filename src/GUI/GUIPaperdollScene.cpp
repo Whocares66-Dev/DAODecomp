@@ -1030,7 +1030,9 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
 
     cameraMode.Set(preset);
     cameraPitch = s_pitchDegrees;
-    const float fov = g_clientExoApp->gameModeController->GetGameMode() == 11 ? s_fovChargen : s_fovOutsideChargen;
+    const float fov = g_clientExoApp->gameModeController->GetGameMode() == ScriptConst::GM_CHARGEN
+                          ? s_fovChargen
+                          : s_fovOutsideChargen;
     Math::Vector4f headRotated;
     if (preset)
     {
@@ -1070,7 +1072,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         depth = 0;
         float subjectWidth = 0;
         float heightOffset = 0;
-        if (controller->GetGameMode() == 11)
+        if (controller->GetGameMode() == ScriptConst::GM_CHARGEN)
             height = s_charGenSubjectHeight;
         else if (sourceCreature && HasCreatureTag(sourceCreature->tagText, L"gen00fl_shale"))
         {
@@ -1506,7 +1508,7 @@ void GUI::GUIPaperdoll::Refresh(CCCreature *hero, bool loadPreset, bool noPoseSy
     sourceCreature = source;
     if (hero != 0)
     {
-        if (g_clientExoApp->gameModeController->GetGameMode() == 0xb)
+        if (g_clientExoApp->gameModeController->GetGameMode() == ScriptConst::GM_CHARGEN)
         {
             source->modelBuildAllowed = false;
         }
@@ -2847,7 +2849,7 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
             m2->SetPlaceXYZ(&paperdoll->creaturePosition.x);
             m2->SetOrientation(&paperdoll->creatureOrientation);
         }
-        if (g_clientExoApp->gameModeController->GetGameMode() != 11)
+        if (g_clientExoApp->gameModeController->GetGameMode() != ScriptConst::GM_CHARGEN)
         {
             paperdoll->UpdateCamera(0);
         }

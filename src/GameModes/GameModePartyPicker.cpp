@@ -1170,7 +1170,7 @@ GameModePartyPicker::GameModePartyPicker(GameModeController *a, CameraRig *b)
       mouseOverDescription(ECBase::ECString()),
       lockedPartyMembers(ECBase::ECDynArray<SmartData::Attribute<unsigned int> >(0))
 {
-    modeNumber = 12;
+    modeNumber = ScriptConst::GM_PARTYPICKER;
     stageScene = 0;
     SmartData::TokenManager::Get()->RegisterToken(L"PartyPicker", this);
     selectedPartyMember.GetValueAddress()->Resize(4);

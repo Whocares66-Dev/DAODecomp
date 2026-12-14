@@ -421,7 +421,7 @@ void CCTriggerAudioMusicVolume::OnExit(bool controlled)
 {
     if (controlled)
     {
-        if (g_clientExoApp->GetGameMode() != 9)
+        if (g_clientExoApp->GetGameMode() != ScriptConst::GM_LOADING)
         {
             float state = (float)exitState;
             (SoundManager::Get())->SetMusicIntensity(state, exitStateDelaySeconds);

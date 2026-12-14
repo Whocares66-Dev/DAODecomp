@@ -56,6 +56,7 @@
 #include "EC/RoomBoundsMap.h"
 #include "Diagnostics.h"
 #include "TickCount.h"
+#include "Game/ScriptConstants.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -625,7 +626,7 @@ void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
 // FUNCTION: 0x005C97F0
 void EC::ChunkManager::SetViewer(ChunkViewer *viewer)
 {
-    if (!f581 && g_clientExoApp->GetGameMode() == 0 && !viewers.IsEmpty())
+    if (!f581 && g_clientExoApp->GetGameMode() == ScriptConst::GM_EXPLORE && !viewers.IsEmpty())
     {
         Math::Vector4f next;
         Math::Vector4f previous;

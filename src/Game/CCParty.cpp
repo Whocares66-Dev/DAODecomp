@@ -2639,7 +2639,7 @@ void CCParty::OnSelectionChanged()
     if (app->pausedFlag.Get())
     {
         int mode = app->GetGameMode();
-        if (mode == 0 || mode == 1)
+        if (mode == ScriptConst::GM_EXPLORE || mode == ScriptConst::GM_COMBAT)
             g_clientExoApp->keyboard.UpdateCharacterInfo(this, 0.0f, 1);
     }
     RebuildBar();

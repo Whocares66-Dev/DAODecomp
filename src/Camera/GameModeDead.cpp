@@ -42,7 +42,7 @@ Messages::ClassInfo *GameModeDead::GetClassInfo()
 // FUNCTION: 0x0076E0A0
 GameModeDead::GameModeDead(GameModeController *controller, CameraRig *rig) : GameMode(controller, rig)
 {
-    modeNumber = 2;
+    modeNumber = ScriptConst::GM_DEAD;
     disablesSaving = true;
     enablesSaving = false;
 }

@@ -4136,7 +4136,7 @@ void OnlineFeatures::Update()
     if (g_clientExoApp)
     {
         GameModeController *mode = g_clientExoApp->gameModeController;
-        if (mode && addInChangesPending && mode->currentMode == 8 && GetEclipseGame())
+        if (mode && addInChangesPending && mode->currentMode == ScriptConst::GM_PREGAME && GetEclipseGame())
         {
             AddInsManager *mgr = GetEclipseGame()->GetAddInManager();
             for (unsigned int i = 0; i < mgr->GetCount(); ++i)

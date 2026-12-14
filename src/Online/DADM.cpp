@@ -31,6 +31,7 @@
 #include "GUI/DragonAgeGUISystem.h"
 #include <tinyxml.h>
 #include "PRCGUIShared.h"
+#include "Game/ScriptConstants.h"
 
 // File-scope math constants in .rdata (0x00AECCC0..0x00AECCCB).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -413,7 +414,7 @@ bool DADM::IsGameModePregame()
         GameModeController *gm = g_clientExoApp->gameModeController;
         if (gm != 0)
         {
-            result = (gm->currentMode == 8);
+            result = (gm->currentMode == ScriptConst::GM_PREGAME);
         }
     }
     return result;
@@ -1218,7 +1219,7 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
                 if (g_clientExoApp != 0)
                 {
                     GameModeController *gmc = g_clientExoApp->gameModeController;
-                    if (gmc != 0 && gmc->currentMode == 8)
+                    if (gmc != 0 && gmc->currentMode == ScriptConst::GM_PREGAME)
                     {
                         g_clientExoApp->moduleInfos.GetValueAddress()->DeleteAll(false);
                         CClientExoApp *app = g_clientExoApp;

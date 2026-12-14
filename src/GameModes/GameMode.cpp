@@ -30,6 +30,7 @@
 #include "GUI/DragonAgeGUISystem.h"
 #include "TutorialControl.h"
 #include "TickCount.h"
+#include "Game/ScriptConstants.h"
 
 Messages::ClassInfo GameMode::s_classInfo = {-1, 0};
 
@@ -64,7 +65,7 @@ GameMode::GameMode(GameModeController *controller, CameraRig *camera) : lastAxis
     enablesSaving = 0;
     field_0x80 = 0;
     enterTime = 0;
-    modeNumber = -1;
+    modeNumber = ScriptConst::GM_INVALID;
 }
 
 // From src/GameModes/0x00694280_GameMode_GameMode.cpp

@@ -28,6 +28,7 @@
 #include "ExitToStartMenuMessage.h"
 #include "CharGenGoBackMessage.h"
 #include "Animation/AnimationManager.h"
+#include "Game/ScriptConstants.h"
 
 extern CClientExoApp *g_clientExoApp;
 extern GUI::ScaleformManager *g_scaleformManager;
@@ -53,7 +54,7 @@ GameModeCharGen::GameModeCharGen(GameModeController *a, CameraRig *b) : GameMode
     levelUp = false;
     wasPaused = false;
     finished = false;
-    modeNumber = 0xb;
+    modeNumber = ScriptConst::GM_CHARGEN;
 }
 
 // FUNCTION: 0x00719250

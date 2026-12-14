@@ -52,6 +52,7 @@
 #include <sstream>
 #include "AbilityInstance.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
+#include "Game/ScriptConstants.h"
 
 // File-scope constants in .rdata (0x00AED66C..0x00AED67F).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -235,7 +236,7 @@ void ContentManager::ShowPendingPopup()
         OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
         PRCGUIShared *cm = f->prcGuiShared;
         int mode = g_clientExoApp->GetGameMode();
-        if (cm != 0 && (mode == 0 || mode == 3))
+        if (cm != 0 && (mode == ScriptConst::GM_EXPLORE || mode == ScriptConst::GM_GUI))
         {
             SaveLoadProxy *p = g_clientExoApp->saveLoadProxy;
             if (p == 0 || p->savingEnabled.Get())

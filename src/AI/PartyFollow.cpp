@@ -19,6 +19,7 @@
 #include "Command.h"
 #include "AreaObjectsIterator.h"
 #include "ECBase/ECListFront.h"
+#include "Game/ScriptConstants.h"
 
 extern template std::pair<std::list<Command *>::iterator, bool>::pair();
 extern template std::pair<std::list<SubAction *>::iterator, bool>::pair();
@@ -341,8 +342,8 @@ void PartyFollow::Update(CCParty *party)
     leaderId = leader->CGameObject_data.Get();
 
     ResetCatchUp(party);
-    if (g_clientExoApp->gameModeController->GetGameMode() != 0 &&
-        g_clientExoApp->gameModeController->GetGameMode() != 1)
+    if (g_clientExoApp->gameModeController->GetGameMode() != ScriptConst::GM_EXPLORE &&
+        g_clientExoApp->gameModeController->GetGameMode() != ScriptConst::GM_COMBAT)
         return;
 
     const unsigned int activeCount = party->activePartyIds.size();

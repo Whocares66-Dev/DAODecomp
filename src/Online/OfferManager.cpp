@@ -39,6 +39,7 @@
 #include <algorithm>
 #include <stdlib.h>
 #include <string.h>
+#include "Game/ScriptConstants.h"
 
 // File-scope constants in .rdata (0x00AEC328..0x00AEC33B).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -593,7 +594,7 @@ void OfferManager::Update()
     }
     if (offerAlertPending != 0 && g_clientExoApp != 0)
     {
-        if (g_clientExoApp->GetGameMode() == 0)
+        if (g_clientExoApp->GetGameMode() == ScriptConst::GM_EXPLORE)
         {
             if (g_clientExoApp->GetParty() != 0)
             {

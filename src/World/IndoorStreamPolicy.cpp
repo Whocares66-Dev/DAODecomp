@@ -14,6 +14,7 @@
 #include "GameModeController.h"
 #include "LocString.h"
 #include <new>
+#include "Game/ScriptConstants.h"
 
 // From src/World/0x005D3F20_EC_IndoorStreamPolicy_IndoorStreamPolicy.cpp
 // FUNCTION: 0x005D3F20
@@ -66,7 +67,7 @@ void EC::IndoorStreamPolicy::Decide(ChunkManager *a, ChunkViewer *b, IRoomLayout
         if (app != 0)
         {
             GameModeController *gmc = app->gameModeController;
-            if (gmc != 0 && gmc->GetGameMode() == 9)
+            if (gmc != 0 && gmc->GetGameMode() == ScriptConst::GM_LOADING)
                 *out = 5;
         }
     }

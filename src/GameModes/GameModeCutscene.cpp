@@ -55,6 +55,7 @@
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
 #include "Animation/AnimationManager.h"
+#include "Game/ScriptConstants.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern LodManager g_lodManager;
@@ -308,7 +309,7 @@ GameModeCutscene::GameModeCutscene(GameModeController *arg1, CameraRig *camera)
     skipTelemetrySent = false;
     player = 0;
     pendingPlayer = 0;
-    modeNumber = 5;
+    modeNumber = ScriptConst::GM_CUTSCENE;
     disablesSaving = true;
     enablesSaving = false;
     AddNamedMember(L"SubtitleText", &subtitleText);

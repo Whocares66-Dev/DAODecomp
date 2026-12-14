@@ -586,7 +586,8 @@ World::RaycastHit::RaycastHit(const RaycastHit &src)
 // FUNCTION: 0x0070B540
 bool GameModeExplore::ShouldShowSelectionRings()
 {
-    return modeNumber == 1 || g_clientExoApp->gameModeController->cameraController->vf3C() || SelectionRingKeyDown();
+    return modeNumber == ScriptConst::GM_COMBAT || g_clientExoApp->gameModeController->cameraController->vf3C() ||
+           SelectionRingKeyDown();
 }
 
 // FUNCTION: 0x0070B590
@@ -803,7 +804,7 @@ void GameModeExplore::BeginTargeting(int ability, int caster, int item)
     t->item = item;
     t->attr.Set(1);
     int mode = g_clientExoApp->gameModeController->GetGameMode();
-    if (mode == 1 || mode == 0)
+    if (mode == ScriptConst::GM_COMBAT || mode == ScriptConst::GM_EXPLORE)
     {
         UpdateCursorShape(0.0f);
     }
@@ -827,7 +828,7 @@ void GameModeExplore::BeginScriptTargeting(int a0, float a1, float a2, int a3, i
         g_abilityTargeting.shape = 1;
     }
     int mode = g_clientExoApp->gameModeController->GetGameMode();
-    if (mode == 1 || mode == 0)
+    if (mode == ScriptConst::GM_COMBAT || mode == ScriptConst::GM_EXPLORE)
     {
         this->UpdateCursorShape(0.0f);
     }
@@ -1293,7 +1294,7 @@ int GameModeExplore::GetPrimaryActionKind(CCObject *obj)
             {
                 return 4;
             }
-            if (target->dialogNotEmpty != 0 && mode != 1)
+            if (target->dialogNotEmpty != 0 && mode != ScriptConst::GM_COMBAT)
                 return 3;
         }
         goto noAction;
@@ -1355,7 +1356,7 @@ int GameModeExplore::GetSecondaryActionKind(CCObject *object)
                     {
                         return 4;
                     }
-                    if (target->dialogNotEmpty != 0 && mode != 1)
+                    if (target->dialogNotEmpty != 0 && mode != ScriptConst::GM_COMBAT)
                     {
                         return 3;
                     }
@@ -1854,7 +1855,7 @@ void GameModeExplore::Enter()
     {
         gui->SelectDefaultCharacter();
     }
-    if (modeNumber != 1)
+    if (modeNumber != ScriptConst::GM_COMBAT)
     {
         AutoLevelUpParty();
     }
@@ -3196,7 +3197,7 @@ void GameModeExplore::UpdateDragSelect()
         return;
     CameraControllerBase *cc = g_clientExoApp->gameModeController->cameraController;
     bool allow = cc->vf40();
-    if (!allow && modeNumber != 1)
+    if (!allow && modeNumber != ScriptConst::GM_COMBAT)
     {
         box->visible = false;
         return;
@@ -3783,7 +3784,7 @@ GameModeExplore::GameModeExplore(GameModeController *a, CameraRig *b)
     RegisterNamedMember(this, L"CameraPivotPositionY", &s_cameraPivotPositionY);
     disablesSaving = 0;
     enablesSaving = 1;
-    modeNumber = 0;
+    modeNumber = ScriptConst::GM_EXPLORE;
     RegisterMessageText<SetQuickslotMessage>(L"SetQuickslotMessage");
 }
 

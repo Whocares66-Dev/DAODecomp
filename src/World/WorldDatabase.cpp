@@ -305,7 +305,8 @@ Resources Resources::Find(const ECBase::ECString &name, unsigned int mode)
     bool graphics = Multithreading::GetCurrentThreadId() == g_graphicsThreadId;
     if (graphics && g_clientExoApp)
     {
-        if (g_clientExoApp->GetGameMode() == 0 || g_clientExoApp->GetGameMode() == 1)
+        if (g_clientExoApp->GetGameMode() == ScriptConst::GM_EXPLORE ||
+            g_clientExoApp->GetGameMode() == ScriptConst::GM_COMBAT)
             return FindFast(name);
     }
     Resources local = FindNoWait(name, mode);
