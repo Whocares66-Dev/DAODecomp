@@ -11,7 +11,7 @@ namespace Math
 struct SineFade : public FloatRamp
 {
     using FloatRamp::ease;
-    __forceinline SineFade() : FloatRamp(Uninitialized())
+    SineFade() : FloatRamp(Uninitialized())
     {
         fraction = 0.0f;
         elapsed = 0.0f;
