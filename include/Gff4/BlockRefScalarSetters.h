@@ -13,7 +13,7 @@ inline __declspec(noinline) void Gff4::Block::WriteByte(unsigned int offset, con
 }
 
 // GFF4 fields are little-endian. The writer also accepts the low word of a 32-bit property ID.
-template <class T> inline __declspec(noinline) void Gff4::Block::WriteUInt16(unsigned int offset, const T *value)
+template <class T> void Gff4::Block::WriteUInt16(unsigned int offset, const T *value)
 {
     memcpy(data + offset, value, sizeof(unsigned short));
 }
@@ -32,7 +32,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetUInt8(unsigned int fieldId, 
     }
 }
 
-template <class T> inline __declspec(noinline) void Gff4::BlockRef::SetUInt16(unsigned int fieldId, const T &value)
+template <class T> void Gff4::BlockRef::SetUInt16(unsigned int fieldId, const T &value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
