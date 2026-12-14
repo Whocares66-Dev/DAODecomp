@@ -6,20 +6,11 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#pragma include_alias(                                                                                                 \
-    "NxMat34.h",                                                                                                       \
-    "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
-#pragma push_macro("min")
-#pragma push_macro("max")
-#undef min
-#undef max
 #include <NxPhysics.h>
 #include <NxController.h>
 #include <NxControllerManager.h>
 #include <NxCapsuleController.h>
 #include <NxBoxController.h>
-#pragma pop_macro("max")
-#pragma pop_macro("min")
 #include "Math/MathEpsilon.h"
 #include <xmmintrin.h>
 #include <float.h>

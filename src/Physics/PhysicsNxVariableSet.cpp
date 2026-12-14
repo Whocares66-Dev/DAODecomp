@@ -3,7 +3,6 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#pragma include_alias("NxMat34.h", "../../foundation/include/NxMat34.h")
 #include <NxPhysics.h>
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/Object.h"

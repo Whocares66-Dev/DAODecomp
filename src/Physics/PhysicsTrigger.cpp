@@ -10,13 +10,7 @@
 #include <new>
 #include "Physics/PhysicsTrigger.h"
 #include "Physics/TriggerEventObjImp.h"
-#pragma push_macro("min")
-#pragma push_macro("max")
-#undef min
-#undef max
 #include <NxPhysics.h>
-#pragma pop_macro("max")
-#pragma pop_macro("min")
 #include "Physics/PhysicsTriggerReport.h"
 #include "Physics/IPhysicsTriggerReport.h"
 #include "Physics/TriggerEventObj.h"
