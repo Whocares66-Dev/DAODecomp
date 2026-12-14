@@ -99,7 +99,7 @@ class CCCreature : public CCObject, public ItemPossessor
     // the four stores (after +0xC64..+0xC70), as only a class member does
     struct InteractionParams
     {
-        __forceinline InteractionParams() : action(0), variant(0), loopCount(0), repeat(false)
+        InteractionParams() : action(0), variant(0), loopCount(0), repeat(false)
         {
         }
         int action;    // +0x0
