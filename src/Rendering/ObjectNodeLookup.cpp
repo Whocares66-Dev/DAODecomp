@@ -1,5 +1,4 @@
 #include "PCH/GraphicsPCH.h"
-#include "dao_vc8_intrin.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
@@ -12,20 +11,6 @@
 extern template GraphicsStructures::Dependency *&ECBase::ECDynArray<GraphicsStructures::Dependency *>::operator[](
     unsigned int);
 
-static inline GraphicsStructures::Dependency *&GetDependency(ECBase::ECDynArray<GraphicsStructures::Dependency *> &deps,
-                                                             unsigned int index)
-{
-    if (index < deps.size())
-    {
-        if (!(index < deps.size()))
-            _invalid_parameter_noinfo();
-        GraphicsStructures::Dependency **p = deps.RawFirst();
-        _ReadWriteBarrier();
-        return p[index];
-    }
-    return deps.s_default;
-}
-
 // From src/Rendering/0x00548A70_GraphicsStructures_Object_BindEmittersToFollowedActorShapes.cpp
 // FUNCTION: 0x00548A70
 bool GraphicsStructures::Object::BindEmittersToFollowedActorShapes(Object *object)
@@ -37,13 +22,14 @@ bool GraphicsStructures::Object::BindEmittersToFollowedActorShapes(Object *objec
         {
             return false;
         }
-        ECBase::ECDynArray<Dependency *> &followed = object->dependencies[0]->target->dependencies;
+        Dependency *firstDependency = object->dependencies[0];
+        const ECBase::ECDynArray<Dependency *> &followed = firstDependency->target->dependencies;
         unsigned int count = followed.InlineSize();
         unsigned int i = 0;
         bool done = false;
         for (; !done && i < count; ++i)
         {
-            Dependency *dep = GetDependency(followed, i);
+            Dependency *dep = followed[i];
             if (dep->IsObjectAttachment() && dep->targetNode != 0)
             {
                 ObjectNode *parent = dep->targetNode->parent;
