@@ -1289,7 +1289,7 @@ bool EclipseGame::CreateGUISystem()
     if (!IsInputSuspended())
     {
         GUI::DragonAgeGUISystem *sys = new GUI::DragonAgeGUISystem();
-        sys->attr238 = g_ClientOptions->debugOptions.showRawFormattingTags;
+        sys->showRawFormattingTags = g_ClientOptions->debugOptions.showRawFormattingTags;
         bool r = g_clientExoApp->SetGUISystem(sys);
         if (f250 != 0)
         {

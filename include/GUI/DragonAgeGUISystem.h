@@ -307,27 +307,27 @@ class DragonAgeGUISystem : public GUISystem
     int field134; // +0x134
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr138; // +0x138
+        selectedBookPage; // +0x138
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr148;    // +0x148
-    float field158; // +0x158
+        minimapOpen;        // +0x148
+    float mapUpdateElapsed; // +0x158
     SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         selectedChar; // +0x15C
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr16c; // +0x16C
+        tooltipText; // +0x16C
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr194; // +0x194
+        dragging; // +0x194
     SmartData::Attribute<DragData *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr1a4; // +0x1A4
+        dragData; // +0x1A4
     SmartData::Attribute<ECBase::ECDynArray<HighlightInfo *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr1b4;                            // +0x1B4
+        guiHighlights;                      // +0x1B4
     int lastRingFullScreen;                 // +0x1D0
     ECBase::ECDynArray<int> fullScreenRing; // +0x1D4
     ECBase::ECDynArray<int> fullScreens;    // +0x1E4
@@ -340,16 +340,16 @@ class DragonAgeGUISystem : public GUISystem
     ::GuiMovie *tooltipMovie;               // +0x234
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr238; // +0x238
+        showRawFormattingTags; // +0x238
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr248; // +0x248
+        abilityScene; // +0x248
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr258; // +0x258
+        quickbarXMax; // +0x258
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr268; // +0x268
+        showBookBack; // +0x268
 };
 } // namespace GUI
 

@@ -40,7 +40,7 @@ void GUISkills::OnShow()
     DragonAgeGUISystem *system = DragonAgeGUISystem::FromClient(*g_clientExoApp);
     if (system != 0)
     {
-        system->attr248.Set(3);
+        system->abilityScene.Set(3);
     }
     GUIScene::OnShow();
 }

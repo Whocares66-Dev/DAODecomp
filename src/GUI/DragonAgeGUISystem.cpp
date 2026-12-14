@@ -2309,7 +2309,7 @@ bool GUI::DragonAgeGUISystem::ShowScene(int sceneId)
 // FUNCTION: 0x0060B1A0
 void GUI::DragonAgeGUISystem::SetShowBookBack(bool show)
 {
-    attr268.Set(show);
+    showBookBack.Set(show);
     if (!show)
     {
         GUIBookback *b = GUIBookback::FromSystem(*this);
@@ -2602,7 +2602,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowDialogBoxMessage &m
 // FUNCTION: 0x0060BBC0
 void GUI::DragonAgeGUISystem::SetDefaultCursorName(const ECBase::ECString &name)
 {
-    if (attr194.Get())
+    if (dragging.Get())
     {
         GUISystem::SetDefaultCursorName("hand2");
         return;
@@ -3010,12 +3010,12 @@ GUI::HighlightInfo::~HighlightInfo()
 // FUNCTION: 0x0060EA60
 void GUI::DragonAgeGUISystem::SetGuiHighlight(unsigned index, bool highlight, int arg)
 {
-    ECBase::ECDynArray<HighlightInfo *> *view = attr1b4.GetValueAddress();
+    ECBase::ECDynArray<HighlightInfo *> *view = guiHighlights.GetValueAddress();
     if (index < view->size())
     {
         (*view)[index]->highlight.Set(highlight);
         (*view)[index]->highlightArg.Set(arg);
-        attr1b4.NotifyObservers();
+        guiHighlights.NotifyObservers();
     }
 }
 
@@ -3023,7 +3023,7 @@ void GUI::DragonAgeGUISystem::SetGuiHighlight(unsigned index, bool highlight, in
 // FUNCTION: 0x0060EAE0
 void GUI::DragonAgeGUISystem::SetAllGuiHighlights(bool on)
 {
-    ECBase::ECDynArray<HighlightInfo *> *arr = attr1b4.GetValueAddress();
+    ECBase::ECDynArray<HighlightInfo *> *arr = guiHighlights.GetValueAddress();
     unsigned int count = arr->size();
     unsigned int index = 0;
     if (count > 0)
@@ -3239,7 +3239,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::SelectPreviousCharacterMessa
 // FUNCTION: 0x0060F3D0
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StartDraggingMessage &message)
 {
-    attr194.Set(true);
+    dragging.Set(true);
     ECBase::ECDynArray<GuiMovie *> &movies = scaleformManager->hoveredMovies;
     tooltipMovie = movies.IsEmpty() ? 0 : movies.Back();
 
@@ -3279,7 +3279,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StartDraggingMessage &m
 // FUNCTION: 0x0060F5E0
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StopDraggingMessage &message)
 {
-    attr194.Set(false);
+    dragging.Set(false);
     ScaleformManager *mgr = scaleformManager;
     ECBase::ECDynArray<GuiMovie *> &movies = mgr->hoveredMovies;
     GuiMovie *m = 0;
@@ -3355,9 +3355,10 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::DialogBoxClosedMessage 
 
 // FUNCTION: 0x00610660
 GUI::DragonAgeGUISystem::DragonAgeGUISystem(const DragonAgeGUISystem &other)
-    : GUISystem(), attr138(0), attr148(false), selectedChar(0u), attr16c(ECBase::ECString()), attr194(false),
-      attr1a4(0), attr1b4(ECBase::ECDynArray<HighlightInfo *>(0)), fullScreenRing(0u), fullScreens(0u), str1fc(),
-      str218(), attr238(false), attr248(0u), attr258(0), attr268(false)
+    : GUISystem(), selectedBookPage(0), minimapOpen(false), selectedChar(0u), tooltipText(ECBase::ECString()),
+      dragging(false), dragData(0), guiHighlights(ECBase::ECDynArray<HighlightInfo *>(0)), fullScreenRing(0u),
+      fullScreens(0u), str1fc(), str218(), showRawFormattingTags(false), abilityScene(0u), quickbarXMax(0),
+      showBookBack(false)
 {
 }
 
@@ -3684,15 +3685,15 @@ inline Messages::ClassInfo *GUI::DragonAgeGUISystem::GetClassInfo()
 // FUNCTION: 0x00610B50
 inline bool GUI::DragonAgeGUISystem::GetShowBookBack()
 {
-    return attr268.Get();
+    return showBookBack.Get();
 }
 
 // From src/GUI/0x00610B60_GUI_DragonAgeGUISystem_DragonAgeGUISystem.cpp
 // FUNCTION: 0x00610B60
 GUI::DragonAgeGUISystem::~DragonAgeGUISystem()
 {
-    attr1b4.GetValueAddress()->DestroyAll(0);
-    GUI::DragData *p = attr1a4.Get();
+    guiHighlights.GetValueAddress()->DestroyAll(0);
+    GUI::DragData *p = dragData.Get();
     if (p != 0)
     {
         delete p;
@@ -3731,7 +3732,7 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, ECBase::ECDy
     static ECBase::ECDynArray<unsigned int> s_creatureIds(0);
     static ECBase::ECDynArray<float> s_creaturePositions(0);
     static ECBase::ECDynArray<unsigned int> s_creatureFlags(0);
-    if (sceneId == 42 && !attr148.Get())
+    if (sceneId == 42 && !minimapOpen.Get())
         return;
     GUIScene *scene = Scene(sceneId);
     if (!scene)
@@ -3739,7 +3740,7 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, ECBase::ECDy
     GuiMovie *movie = scaleformManager->FindMovie(*scene->filename.GetValueAddress());
     if (!movie)
         return;
-    float &timer = field158;
+    float &timer = mapUpdateElapsed;
     double delta = dt;
     timer = (delta + timer);
     if (!(timer >= 0.06666667014360428f) && sceneId == 42)
@@ -3919,10 +3920,10 @@ Messages::BindingTextRegistry *Messages::GetBindingTextRegistry()
 
 // FUNCTION: 0x00613B40
 GUI::DragonAgeGUISystem::DragonAgeGUISystem()
-    : GUISystem(), attr138(-1), attr148(true), field158(0.0f), selectedChar(0xffffffff), attr194(false), attr1a4(0),
-      attr1b4(ECBase::ECDynArray<HighlightInfo *>(0)), lastRingFullScreen(8), followerForGui(0xffffffff),
-      mainInterfaceOn(true), popupPending(false), dialogBoxUp(false), str1fc(L"standard"), tooltipMovie(0),
-      attr238(false), attr248(0), attr258(0), attr268(false)
+    : GUISystem(), selectedBookPage(-1), minimapOpen(true), mapUpdateElapsed(0.0f), selectedChar(0xffffffff),
+      dragging(false), dragData(0), guiHighlights(ECBase::ECDynArray<HighlightInfo *>(0)), lastRingFullScreen(8),
+      followerForGui(0xffffffff), mainInterfaceOn(true), popupPending(false), dialogBoxUp(false), str1fc(L"standard"),
+      tooltipMovie(0), showRawFormattingTags(false), abilityScene(0), quickbarXMax(0), showBookBack(false)
 {
     MessageFactoryRegistry::Get()->RegisterText<GUI::InvokeCallbackMessage>(L"InvokeCallbackMessage");
     Messages::GetBindingTextRegistry()->RegisterBindingText<GUI::InvokeCallbackMessage>(L"InvokeCallbackMessage");
@@ -3969,19 +3970,19 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
     MessageFactoryRegistry::Get()->RegisterText<GUI::DialogBoxClosedMessage>(L"DialogBoxClosedMessage");
     MessageFactoryRegistry::Get()->RegisterText<GUI::ForceInventoryRefreshMessage>(L"ForceInventoryRefreshMessage");
 
-    AddNamedMember(L"SelectedBookPage", &attr138);
-    AddNamedMember(L"MinimapOpen", &attr148);
+    AddNamedMember(L"SelectedBookPage", &selectedBookPage);
+    AddNamedMember(L"MinimapOpen", &minimapOpen);
     AddNamedMember(L"SelectedChar", &selectedChar);
-    AddNamedMember(L"TooltipText", &attr16c);
-    AddNamedMember(L"ShowRawFormattingTags", &attr238);
-    AddNamedMember(L"Dragging", &attr194);
-    AddNamedMember(L"DragData", &attr1a4);
-    AddNamedMember(L"AbilityScene", &attr248);
-    AddNamedMember(L"QuickbarXMax", &attr258);
-    AddNamedMember(L"ShowBookBack", &attr268);
-    AddNamedMember(L"GuiHighlights", &attr1b4);
+    AddNamedMember(L"TooltipText", &tooltipText);
+    AddNamedMember(L"ShowRawFormattingTags", &showRawFormattingTags);
+    AddNamedMember(L"Dragging", &dragging);
+    AddNamedMember(L"DragData", &dragData);
+    AddNamedMember(L"AbilityScene", &abilityScene);
+    AddNamedMember(L"QuickbarXMax", &quickbarXMax);
+    AddNamedMember(L"ShowBookBack", &showBookBack);
+    AddNamedMember(L"GuiHighlights", &guiHighlights);
 
-    ECBase::ECDynArray<HighlightInfo *> *highlights = attr1b4.GetValueAddress();
+    ECBase::ECDynArray<HighlightInfo *> *highlights = guiHighlights.GetValueAddress();
     highlights->Resize(0x20, 0);
     for (unsigned int i = 0; i < 0x20; ++i)
     {
@@ -4057,7 +4058,7 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
     fullScreenRing.push_back(0x11);
     fullScreenRing.push_back(0x14);
 
-    attr1a4.Set(new DragData());
+    dragData.Set(new DragData());
 }
 
 // From src/GUI/0x00616780_GUI_DragonAgeGUISystem_RegisterMessageHandlers.cpp

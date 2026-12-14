@@ -66,14 +66,14 @@ void GUI::GUISpellsTalents::OnShow()
         {
             if (system != 0)
             {
-                system->attr248.Set(2);
+                system->abilityScene.Set(2);
             }
         }
         else
         {
             if (system != 0)
             {
-                system->attr248.Set(1);
+                system->abilityScene.Set(1);
             }
         }
     }
