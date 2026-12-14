@@ -975,10 +975,7 @@ bool GraphicsStructures::Object::AttachEffectObject(Graphics::IBaseObject *effec
             cm->AttachObject(this);
         }
     }
-    ObjectNode *node;
-    {
-        node = FindNodeByName(NameArgument(L"GOB"));
-    }
+    ObjectNode *node = FindNodeByName(NameArgument(L"GOB"));
     effectObject->AttachToObjectNode(this, node, NameArgument(L"GOB"), 0, 0);
     return true;
 }
@@ -986,10 +983,7 @@ bool GraphicsStructures::Object::AttachEffectObject(Graphics::IBaseObject *effec
 // FUNCTION: 0x00543CC0
 void GraphicsStructures::Object::DetachEffectObject(Graphics::IBaseObject *effectObject)
 {
-    ObjectNode *node;
-    {
-        node = FindNodeByName(NameArgument(L"GOB"));
-    }
+    ObjectNode *node = FindNodeByName(NameArgument(L"GOB"));
     effectObject->DetachFromNode(node);
     if (crustMap != 0)
     {
@@ -1078,21 +1072,15 @@ void GraphicsStructures::Object::CollectResourceFootprint(Graphics::MemoryFootpr
     }
 }
 
-static inline GraphicsStructures::ObjectNode *GetRootNode(GraphicsStructures::ObjectNode *node)
-{
-    while (node->parent)
-        node = node->parent;
-    return node;
-}
-
 // FUNCTION: 0x00543E70
 void GraphicsStructures::Object::CacheSoundMaterial()
 {
     unsigned char material = 0;
-    ObjectNode *node = rootNode;
-    if (node != 0)
+    if (rootNode)
     {
-        node = GetRootNode(node);
+        ObjectNode *node = rootNode;
+        while (node->parent)
+            node = node->parent;
         if (node->blueprint != 0)
             material = node->blueprint->soundMaterial;
         soundMaterial = material;
@@ -2716,16 +2704,6 @@ void GraphicsStructures::Object::UpdateBoundsBoxAndExports(double unused)
     }
 }
 
-// attachedObjects' first element as DetachFromPhysicsScene and
-// ReleaseNodePhysicsActor read it (an ECDynArray<Object *>, whose default is 0x00C318D0)
-static inline GraphicsStructures::Object *&FirstAttachedObject(
-    ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
-{
-    if (objects.InlineSize() != 0)
-        return objects.CheckedAt(0);
-    return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default;
-}
-
 // FUNCTION: 0x00547780
 bool GraphicsStructures::Object::DetachFromPhysicsScene(Physics::IPhysicsScene *physicsScene)
 {
@@ -2737,7 +2715,7 @@ bool GraphicsStructures::Object::DetachFromPhysicsScene(Physics::IPhysicsScene *
     physicsObject = 0;
     while (attachedObjects.InlineSize() != 0)
     {
-        Object *e = FirstAttachedObject(attachedObjects);
+        Object *e = attachedObjects[0];
         UnbindEmittersFromPhysics(e);
     }
     for (; i < emitters.InlineSize(); ++i)
@@ -2757,7 +2735,7 @@ void GraphicsStructures::Object::ReleaseNodePhysicsActor(Physics::PhysicsActor *
     physicsObject->ReleaseActor(actor);
     while (attachedObjects.size() != 0)
     {
-        Object *e = FirstAttachedObject(attachedObjects);
+        Object *e = attachedObjects[0];
         UnbindEmittersFromPhysics(e);
     }
 }
@@ -4012,13 +3990,6 @@ unsigned int GraphicsStructures::Object::GetUsePointCount()
     return usePointNodes.InlineSize();
 }
 
-static inline bool BindFacialBone(FacialAnimation::FacialAnimationPlayer *player, GraphicsStructures::ObjectNode *node,
-                                  int level)
-{
-    FacialAnimation::IFaceAnimatableNode *faceNode = node;
-    return player->BindBone(node->GetName(), faceNode, level);
-}
-
 // FUNCTION: 0x0054BCC0
 bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::FacialAnimationPlayer *player)
 {
@@ -4045,7 +4016,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
     ObjectNode *node = queue.PopFront();
     while (node)
     {
-        result |= BindFacialBone(player, node, 0);
+        result |= player->BindBone(node->GetName(), node, 0);
         for (ObjectNode **it = node->children.Begin(); it != node->children.End(); ++it)
         {
             if (!head && *(*it)->GetName() == *GetHeadBaseNodeName())
@@ -4063,7 +4034,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
         queue.push_back(head);
         while ((node = queue.PopFront()) != 0)
         {
-            result |= BindFacialBone(player, node, 1);
+            result |= player->BindBone(node->GetName(), node, 1);
             for (ObjectNode **it = node->children.Begin(); it != node->children.End(); ++it)
             {
                 if (!mouth && *(*it)->GetName() == *GetMouthBaseNodeName())
@@ -4078,7 +4049,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
             queue.push_back(mouth);
             while ((node = queue.PopFront()) != 0)
             {
-                result |= BindFacialBone(player, node, 2);
+                result |= player->BindBone(node->GetName(), node, 2);
                 for (ObjectNode **it = node->children.Begin(); it != node->children.End(); ++it)
                     queue.push_back(*it);
             }
