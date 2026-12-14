@@ -41,7 +41,6 @@
 
 extern CRules *g_rules;
 
-#pragma intrinsic(_ReadWriteBarrier)
 Messages::ClassInfo SaveLoadProxy::s_classInfo = {-1, 0};
 
 Messages::ClassInfo RefreshHeroesMessage::s_classInfo = {-1, 0};
@@ -1308,55 +1307,54 @@ bool SaveLoadProxy::HandleMessage(const SaveGameMessage &message)
 {
     volatile bool done = false;
     int kind = message.kind;
-    if (!CanSaveOrLoad() && kind != PostCampaignSave)
-        return done;
-    int slot = message.slot;
-    bool canSave = false;
-    switch (kind)
+    if (CanSaveOrLoad() || kind == PostCampaignSave)
     {
-    case ManualSave:
-        GUI::GUIManager::Get()->PlayGUISound(0x46, L"Click");
-        if (slot < 0)
-            slot = nextManualSlot.Get();
-        canSave = static_cast<unsigned>(slot) <= ManualSlotCount - 1 && savingEnabled.Get();
-        break;
-    case AutoSave:
-        ChooseHeroAndRefreshSaves();
-        slot = nextAutoSlot.Get();
-        if (slot < 1)
-            return done;
-        if (slot < AutoSlotCount)
-            canSave = true;
-        else
+        int slot = message.slot;
+        bool canSave = false;
+        switch (kind)
         {
-            bool result = done;
-            _ReadWriteBarrier();
-            return result;
+        case ManualSave:
+            GUI::GUIManager::Get()->PlayGUISound(0x46, L"Click");
+            if (slot < 0)
+                slot = nextManualSlot.Get();
+            canSave = static_cast<unsigned>(slot) <= ManualSlotCount - 1 && savingEnabled.Get();
+            break;
+        case AutoSave:
+            ChooseHeroAndRefreshSaves();
+            slot = nextAutoSlot.Get();
+            if (slot >= 1)
+            {
+                if (slot < AutoSlotCount)
+                    canSave = true;
+                else
+                    return done;
+            }
+            break;
+        case QuickSave:
+            GUI::GUIManager::Get()->PlayGUISound(0x47, L"Click");
+            ChooseHeroAndRefreshSaves();
+            slot = nextQuickSlot.Get();
+            canSave = slot >= 1 && slot < QuickSlotCount && savingEnabled.Get();
+            break;
+        case PostCampaignSave:
+            ChooseHeroAndRefreshSaves();
+            slot = nextPostCampaignSlot.Get();
+            if (slot >= 1 && slot < PostCampaignSlotCount)
+                canSave = true;
+            break;
+        default:
+            return false;
         }
-        break;
-    case QuickSave:
-        GUI::GUIManager::Get()->PlayGUISound(0x47, L"Click");
-        ChooseHeroAndRefreshSaves();
-        slot = nextQuickSlot.Get();
-        canSave = slot >= 1 && slot < QuickSlotCount && savingEnabled.Get();
-        break;
-    case PostCampaignSave:
-        ChooseHeroAndRefreshSaves();
-        slot = nextPostCampaignSlot.Get();
-        if (slot >= 1 && slot < PostCampaignSlotCount)
-            canSave = true;
-        break;
-    default:
-        return false;
+        if (canSave && g_clientExoApp && g_clientExoApp->saveGame)
+        {
+            if (kind != ManualSave)
+                saveName.Set(g_emptyString);
+            g_clientExoApp->BeginSave(slot, kind, message.name, *saveName.GetValueAddress());
+            saveName.Set(g_emptyString);
+            SetMode(0);
+            done = true;
+        }
     }
-    if (!canSave || g_clientExoApp == 0 || g_clientExoApp->saveGame == 0)
-        return done;
-    if (kind != ManualSave)
-        saveName.Set(g_emptyString);
-    g_clientExoApp->BeginSave(slot, kind, message.name, *saveName.GetValueAddress());
-    saveName.Set(g_emptyString);
-    SetMode(0);
-    done = true;
     return done;
 }
 
