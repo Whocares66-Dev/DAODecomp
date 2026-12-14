@@ -1322,27 +1322,12 @@ static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
     unsigned int offset;
     if (field && (offset = Gff4::ReadListOffset(reader, field)) != ~0u)
     {
-        unsigned int type = static_cast<unsigned short>(field->typeWord);
-        Gff4::FileHeader *header = reader.image;
-        unsigned int size = reader.imageSize;
-        // HACK(0x006048B0): the sum is a named local stored after the phantom compare below, so it is a colouring
-        // candidate written in this block (it ends CON(-1)'s split region here; CON(-1) is esi as in the exe).
-        char *list = header->Data() + offset; // HACK(0x006048B0): named sum
-        out.imageSize = size;
-        // HACK(0x006048B0): phantom compare with identical arms. It reaches register allocation (offset and type
-        // become candidates, offset is coloured ecx and type edx, the reader's dataPtr load is left to edi so the
-        // constant 0 is split and kept in edx here, as in the exe) and the arms are merged afterwards: no bytes.
-        if (offset == type) // HACK(0x006048B0): phantom compare
-        {
-            out.image = header;
-            out.elementType = type;
-        }
-        else // HACK(0x006048B0): identical arm, merged after colouring
-        {
-            out.image = header;
-            out.elementType = type;
-        }
-        out.base = list;
+        const unsigned int type = field->typeWord & 0xffffu;
+        const unsigned int dataOffset = reader.image->dataOffset;
+        out.base = reader.image->Bytes() + dataOffset + offset;
+        out.image = reader.image;
+        out.imageSize = reader.imageSize;
+        out.elementType = type;
     }
     else
     {
@@ -1359,7 +1344,6 @@ static inline bool IsValidAreaRow(const Gff4::StructReader &reader)
     return reader.dataPtr != 0;
 }
 
-// NONMATCHING: 31 bytes differ; register choice and store order in the inlined ReadAreaList found arm (header/sum/size in esi/eax/edi, exe eax/esi/eax) and four scratch-register picks after it
 // FUNCTION: 0x006048B0
 void CCModule::ReadCifAreaLists()
 {
@@ -1395,33 +1379,8 @@ void CCModule::ReadCifAreaLists()
             if (IsValidAreaRow(item))
             {
                 Gff4::ListReader names = Gff4::ReadListField(item, FindField(item, Gff4::FieldId::RimTreeChildList));
-                // HACK(0x006048B0): the loop test is written out so that its exit side can hold a dead block.
-                for (unsigned int k = 0;; ++k) // HACK(0x006048B0): loop test moved into the body, see below
+                for (unsigned int k = 0; k < ListCount(names); ++k)
                 {
-                    if (!(k < ListCount(names)))
-                    {
-                        // HACK(0x006048B0): repeated loop test, never true. It reaches register allocation and is
-                        // deleted afterwards (emits nothing). The 64-bit divide-with-remainder helper returns its
-                        // remainder in ebx:ecx, so the byte-sized EH-state constants 3/7 start with an empty
-                        // register set and are split into block pieces before colouring (mov ebx,3 / mov bl,7,
-                        // listIndex spilled to [esp+0x40] and kept in ebx, ebp = this), as in the exe. The goto
-                        // leaves the j loop so listIndex needs no reload here (its spill slot keeps 2 references).
-                        if (k < ListCount(names)) // HACK(0x006048B0): dead block, see above
-                        {
-                            unsigned __int64 *p = reinterpret_cast<unsigned __int64 *>( // HACK(0x006048B0): dead block
-                                &ECBase::ECDynArray<Gff4::ListReader>::s_default);
-                            unsigned __int64 a = p[0], b = p[1]; // HACK(0x006048B0): dead block
-                            p[2] = a / b;                        // HACK(0x006048B0): dead block
-                            p[3] = a % b;                        // HACK(0x006048B0): dead block
-                            // HACK(0x006048B0): two extra reads of names give it 12 pack-time references (more
-                            // than the 11 of the ListReader temporary), so names is packed at [esp+0x20] and the
-                            // temporary at [esp+0x30], as in the exe.
-                            p[4] = names.imageSize;   // HACK(0x006048B0): dead block, names references
-                            p[5] = names.elementType; // HACK(0x006048B0): dead block, names references
-                            goto listsDone;           // HACK(0x006048B0): dead block
-                        }
-                        break;
-                    }
                     Gff4::StructReader entry = names.GetStructElement(k);
                     if (IsValidAreaRow(entry))
                         areaMapEntry.Insert(entry.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString()),
@@ -1429,7 +1388,6 @@ void CCModule::ReadCifAreaLists()
                 }
             }
         }
-    listsDone: // HACK(0x006048B0): target of the dead block's goto
         addInAreaMaps.push_back(areaMapEntry);
     }
 }
