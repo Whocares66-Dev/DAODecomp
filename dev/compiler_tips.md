@@ -820,9 +820,14 @@ Also measured this round, not committed:
   latter (inferred name Geometry::SamePoint, address library fold 4985) matches all
   376 bytes of the caller. Subtracting b->v and a->v directly keeps the two movaps
   loads in GOG order. Two named __m128 temporaries reverse them.
-- Geometry::InCone2D 0x004EB3B0 loads two of its three pointer arguments only where they are first used. A scalar
-  parameter (pointer, reference, `__restrict`, address taken by an inlined helper) is loaded at entry; a member of a
-  class passed by value is loaded at first use. `Math::Vector4f` by value does not compile on x86 (C2719).
+- At 0x004EB3B0, `Geometry::InCone2D` loads `facing` at entry and loads `origin` and `point` after the angle
+  checks. VC8 can produce both late loads with the existing `const Math::Vector4f *` parameters. Test the whole
+  translation unit before changing the signature. The choice of SIMD store in two callees affects the caller.
+  - In `FootOnSegment`, assign the subtraction to `residual.v` directly. In `WithinRadius2D`, do the same with
+    `diff.v`. Either change alone leaves the 39-byte difference in `InCone2D`. Together they match all 441 bytes.
+  - This diagnostic shortens `FootOnSegment` from 245 to 242 bytes, changes 38 bytes in `SegmentMeetsCircle`
+    and exchanges XMM0 and XMM1 in `WithinRadius2D` (four bytes). Keep the aligned stores until all four match.
+
 ## Member objects with their own inline methods (round tc16, second pass, 2026-12-08)
 
 Four store-order / reload aliases turned out to be the same mistake: a group of members written field by field in the
