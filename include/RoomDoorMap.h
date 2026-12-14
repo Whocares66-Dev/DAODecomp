@@ -12,7 +12,7 @@ struct RoomDoorKey
     unsigned int lowerRoomId;
     unsigned int higherRoomId;
 
-    __forceinline bool operator<(const RoomDoorKey &other) const
+    bool operator<(const RoomDoorKey &other) const
     {
         return higherRoomId < other.higherRoomId ||
                (higherRoomId == other.higherRoomId && lowerRoomId < other.lowerRoomId);
