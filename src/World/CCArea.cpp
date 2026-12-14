@@ -362,10 +362,6 @@ static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::V
 // Another unit instantiates clear (the calls go to 0x00406880).
 extern template void CCArea::CreaturePoolMap::Base::_Mylist::clear();
 
-// No other unit instantiates this _Assign_n (the calls go to 0x005CACE0).
-template __declspec(noinline) void CCArea::CreaturePoolMap::Base::_Myvec::_Assign_n(
-    CCArea::CreaturePoolMap::Base::_Myvec::size_type, const CCArea::CreaturePoolMap::Base::_Myvec_value_type &);
-
 template <> MinimapLink *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
 
 typedef WStringMap<float> PresetWeights;
@@ -4608,9 +4604,11 @@ bool CCArea::RoomsConnectedForSight(IRoomLayout *visitor, unsigned int roomId)
 template <> void CCArea::CreaturePoolMap::ClearAndDeleteValues()
 {
     iterator it;
-    for (it = begin(); it != end(); ++it)
+    it = begin();
+    while (it != end())
     {
         delete (*it).second;
+        ++it;
     }
     clear();
 }
