@@ -443,7 +443,6 @@ void Fesl::AchievementDefinitionEntry::SetField(int type, char *value)
 
 // FUNCTION: 0x00437600 Fesl::AchievementManager::`scalar deleting destructor'
 
-// From src/ThirdParty_Fesl/0x00437630_FUN_00437630.cpp
 // FUNCTION: 0x00437630
 int Fesl::AchievementManagerImpl::GetOfflineAwardBufferSize() const
 {
@@ -453,7 +452,6 @@ int Fesl::AchievementManagerImpl::GetOfflineAwardBufferSize() const
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x00437650_FUN_00437650.cpp
 // FUNCTION: 0x00437650
 int Fesl::AchievementManagerImpl::TranslateError(int code)
 {
@@ -502,7 +500,6 @@ int Fesl::AchievementManagerImpl::TranslateError(int code)
 namespace Fesl
 {
 // Sends a constructed request through the Fesl service when its state permits.
-// From src/ThirdParty_Fesl/0x004377D0_FUN_004377D0.cpp
 // FUNCTION: 0x004377D0
 void AchievementManagerImpl::EvalAchievements(const AchievementService::Owner *owner, const char **names,
                                               unsigned count)
@@ -530,7 +527,6 @@ void Fesl::AchievementManagerImpl::EvalAchievementsByGroup(const AchievementServ
     }
 }
 
-// From src/ThirdParty_Fesl/0x00437910_FUN_00437910.cpp
 // FUNCTION: 0x00437910
 void Fesl::AchievementManagerImpl::PrimarySlot64(const AchievementService::Owner *owner, const char **names,
                                                  unsigned count)
@@ -616,7 +612,6 @@ Fesl::AchievementDefinitionEntry *Fesl::AchievementGroupEntry::GetEntryByIndex(i
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x00437C20_FUN_00437C20.cpp
 // Clears entry fields in each group unless the state is 3.
 // FUNCTION: 0x00437C20
 void Fesl::AchievementManagerImpl::FUN_00437C20(int unused)
@@ -937,7 +932,6 @@ void Fesl::AchievementGrant::FUN_00439050(Fesl::TxnPacket *owner, int unused)
 }
 
 // Processes records and schedules the resulting callback.
-// From src/ThirdParty_Fesl/0x00439160_FUN_00439160.cpp
 // FUNCTION: 0x00439160
 void Fesl::AchievementGroup::FUN_00439160(Fesl::TxnPacket *owner, int unused)
 {
@@ -1018,7 +1012,6 @@ namespace Fesl
 // FUNCTION: 0x00439480 Fesl::AchievementAward::AchievementAward
 
 } // namespace Fesl
-// From src/ThirdParty_Fesl/0x00439520_FUN_00439520.cpp
 // Inserts a node into the tree, taking storage from its free list when
 // available.
 // FUNCTION: 0x00439520 eastl::rbtree<Fesl::AchievementGrant *,eastl::pair<Fesl::AchievementGrant * const,int>,eastl::less<Fesl::AchievementGrant *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<Fesl::AchievementGrant * const,int> >,1,1>::DoInsertValueImpl
@@ -1503,7 +1496,6 @@ void AchievementManagerImpl::FUN_0043AF50(TxnPacket *response, int)
 namespace Fesl
 {
 // Rebuilds the list from the entries in each group.
-// From src/ThirdParty_Fesl/0x0043B390_FUN_0043B390.cpp
 // FUNCTION: 0x0043B390
 void AchievementManagerImpl::FUN_0043B390()
 {
@@ -1613,7 +1605,6 @@ Fesl::AchievementAward *Fesl::AchievementManagerImpl::FindAwardByName(const char
 }
 
 // Reads achievements and dispatches the completion callback.
-// From src/ThirdParty_Fesl/0x0043B9A0_FUN_0043B9A0.cpp
 // FUNCTION: 0x0043B9A0
 void Fesl::AchievementManagerImpl::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
 {
@@ -1665,7 +1656,6 @@ bool AchievementAward::vf1C(const char *key, char *out, unsigned size)
 
 } // namespace Fesl
 // Copies response achievements into the pending list and queues completion.
-// From src/ThirdParty_Fesl/0x0043BBD0_FUN_0043BBD0.cpp
 // FUNCTION: 0x0043BBD0
 void Fesl::AchievementManagerImpl::FUN_0043BBD0(Fesl::TxnPacket *owner, int unused)
 {
@@ -1705,7 +1695,6 @@ void Fesl::AchievementManagerImpl::FUN_0043BBD0(Fesl::TxnPacket *owner, int unus
 }
 
 // Clears the pending list and starts a request when the service is ready.
-// From src/ThirdParty_Fesl/0x0043BE50_FUN_0043BE50.cpp
 // FUNCTION: 0x0043BE50
 void Fesl::AchievementManagerImpl::RequestOwnedAwardsByGroup(const AchievementService::Owner *owners, unsigned count,
                                                              const char **names, unsigned nameCount)
@@ -1728,7 +1717,6 @@ void Fesl::AchievementManagerImpl::RequestOwnedAwardsByGroup(const AchievementSe
     callbacks.Notify1(&AchievementManagerListener::vf24, e->TranslateError(-707));
 }
 
-// From src/ThirdParty_Fesl/0x0043BF50_FUN_0043BF50.cpp
 // Finds or inserts the value associated with a key.
 // FUNCTION: 0x0043BF50 eastl::map<Fesl::AchievementGrant *,int,eastl::less<Fesl::AchievementGrant *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator> >::operator[]
 // FUNCTION: 0x0043BFD0 eastl::vector_map<eastl::basic_string<char,eastl::allocator>,eastl::basic_string<char,eastl::allocator>,eastl::less<eastl::basic_string<char,eastl::allocator> >,eastl::allocator,eastl::vector<eastl::pair<eastl::basic_string<char,eastl::allocator>,eastl::basic_string<char,eastl::allocator> >,eastl::allocator> >::insert
@@ -2762,7 +2750,6 @@ void Fesl::AchievementAward::vf24()
 }
 
 // Starts the operation and reports lookup or initialization failures.
-// From src/ThirdParty_Fesl/0x0043F8F0_FUN_0043F8F0.cpp
 // FUNCTION: 0x0043F8F0
 void Fesl::AchievementAward::vf28()
 {
@@ -2842,7 +2829,6 @@ inline unsigned AchievementGrantList::Count() const
 } // namespace Fesl
 
 // Rebuilds the achievement groups from the current records.
-// From src/ThirdParty_Fesl/0x0043FB30_FUN_0043FB30.cpp
 // FUNCTION: 0x0043FB30
 void Fesl::AchievementManagerImpl::RebuildGroupList()
 {
@@ -3019,7 +3005,6 @@ inline void Fesl::AchievementManagerImpl::ClearOwnedAwards()
     ownedAwards.values.clear();
 }
 
-// From src/ThirdParty_Fesl/0x00440450_FUN_00440450.cpp
 // FUNCTION: 0x00440450
 Fesl::AchievementManagerImpl::~AchievementManagerImpl()
 {
@@ -3121,7 +3106,6 @@ AchievementGrantList *AchievementGroup::vf0C()
 }
 
 } // namespace Fesl
-// From src/ThirdParty_Fesl/0x00440D80_FUN_00440D80.cpp
 // FUNCTION: 0x00440D80
 void Fesl::AchievementGroupEntry::InsertEntry(const AchievementDefinitionEntry &value)
 {
@@ -3167,7 +3151,6 @@ template <> GroupMap::iterator GroupMap::insert(const_iterator position, const v
     return base_type::insert(const_cast<iterator>(position), value);
 }
 
-// From src/ThirdParty_Fesl/0x004411A0_FUN_004411A0.cpp
 // FUNCTION: 0x004411A0
 void Fesl::AchievementManagerImpl::vf18()
 {
@@ -3290,7 +3273,6 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
 
 // Validates both strings in each record, counts positive values, and inserts
 // the records.
-// From src/ThirdParty_Fesl/0x004419B0_FUN_004419B0.cpp
 // FUNCTION: 0x004419B0
 int AchievementManagerImpl::FUN_004419B0(const AchievementManagerParameters::OfflineAwardId *input, unsigned count)
 {

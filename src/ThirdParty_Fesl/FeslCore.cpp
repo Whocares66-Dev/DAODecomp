@@ -1725,7 +1725,6 @@ void ServiceHubImpl::AddIdleListener(Fesl::IdleListener *listener)
     AddListener(listener);
 }
 
-// From src/ThirdParty_Fesl/0x0041E300_FUN_0041E300.cpp
 // Clears the slot holding listener, if any.
 // FUNCTION: 0x0041E300
 void ServiceHubImpl::RemoveListener(Fesl::IdleListener *listener)
@@ -1740,7 +1739,6 @@ void ServiceHubImpl::RemoveListener(Fesl::IdleListener *listener)
     }
 }
 
-// From src/ThirdParty_Fesl/0x0041E330_FUN_0041E330.cpp
 // Removes the transactor's idle listener and releases the transactor, the transport and the lookup manager.
 // FUNCTION: 0x0041E330
 void ServiceHubImpl::ShutdownTransport()
@@ -1758,7 +1756,6 @@ void ServiceHubImpl::ShutdownTransport()
 }
 
 // Starts an operation or reports an error when its argument is null.
-// From src/ThirdParty_Fesl/0x0041E3B0_FUN_0041E3B0.cpp
 // FUNCTION: 0x0041E3B0
 void ServiceHubImpl::FUN_0041E3B0(int port, unsigned address)
 {
@@ -2544,7 +2541,6 @@ void ServiceRegistrar::Dump() const
 
 } // namespace Fesl
 
-// From src/ThirdParty_Fesl/0x0041F700_FUN_0041F700.cpp
 // Tears down the core services (chunk, account, user manager).
 // FUNCTION: 0x0041F700
 void Fesl::CoreServicesRegistration::Shutdown()
@@ -3265,7 +3261,6 @@ bool LegacyCommand::Matches(const LegacyCommand &other) const
 
 } // namespace Fesl
 
-// From src/ThirdParty_Fesl/0x00420820_FUN_00420820.cpp
 // FUNCTION: 0x00420820
 void TransactorImpl::OnConnected()
 {
@@ -3273,7 +3268,6 @@ void TransactorImpl::OnConnected()
     stateNotifier->NotifyStateChange(3, 0);
 }
 
-// From src/ThirdParty_Fesl/0x00420850_FUN_00420850.cpp
 // FUNCTION: 0x00420850
 void TransactorImpl::OnClosed()
 {
@@ -3282,7 +3276,6 @@ void TransactorImpl::OnClosed()
     stateNotifier->NotifyStateChange(0, 0);
 }
 
-// From src/ThirdParty_Fesl/0x00420880_FUN_00420880.cpp
 // Logs a connection error and forwards it to the connection state listeners.
 // FUNCTION: 0x00420880
 void TransactorImpl::OnError(int error)
@@ -3361,7 +3354,6 @@ TransactorImpl::Slot *TransactorImpl::FUN_004209A0(const Fesl::LegacyCommand *va
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x004209F0_FUN_004209F0.cpp
 // Sets the transaction's deadline and keeps the earliest one.
 // FUNCTION: 0x004209F0
 inline __declspec(noinline) void TransactorImpl::FUN_004209F0(Fesl::PendingTransaction *transaction, unsigned delay)
@@ -4229,7 +4221,6 @@ bool Fesl::NextChunkReader::ReadNextAchievementDef(AchievementDefPacket *out)
     return true;
 }
 
-// From src/ThirdParty_Fesl/0x00422100_FUN_00422100.cpp
 // FUNCTION: 0x00422100
 Fesl::AchievementGroupDefinition::AchievementGroupDefinition()
 {
@@ -4389,7 +4380,6 @@ inline void Fesl::SystemService::FUN_00422740()
     }
 }
 
-// From src/ThirdParty_Fesl/0x004227E0_FUN_004227E0.cpp
 // Reads connection settings and the current time from tag fields.
 // FUNCTION: 0x004227E0
 Fesl::HelloResponse::HelloResponse(TxnPacket *fields)
@@ -4407,7 +4397,6 @@ Fesl::HelloResponse::HelloResponse(TxnPacket *fields)
     DAT_00C1D9E8->Printf(128, "Current Time: %s\n", time);
 }
 
-// From src/ThirdParty_Fesl/0x004229A0_FUN_004229A0.cpp
 // Reads memcheck entries and combines the stored text with the salt.
 // FUNCTION: 0x004229A0
 Fesl::MemCheckRequest::MemCheckRequest(TxnPacket *owner)
@@ -4627,7 +4616,6 @@ inline void Fesl::GameSummaryService::FUN_00422F20()
     }
 }
 
-// From src/ThirdParty_Fesl/0x004230A0_FUN_004230A0.cpp
 // Initializes game and session identifiers and state from tag fields.
 // FUNCTION: 0x004230A0
 Fesl::GameRecord *Fesl::GameRecord::Read(TxnPacket *p)
@@ -9009,7 +8997,6 @@ void TransactorImpl::FUN_00429F00(Fesl::PendingTransaction *transaction, int sta
 }
 
 // Processes expired entries and records the earliest remaining deadline.
-// From src/ThirdParty_Fesl/0x0042A010_FUN_0042A010.cpp
 // FUNCTION: 0x0042A010
 void TransactorImpl::FUN_0042A010(unsigned now)
 {
@@ -9838,7 +9825,6 @@ void AchievementService::FUN_0042B980(TxnPacket *fields, const AchievementServic
 
 } // namespace Fesl
 
-// From src/ThirdParty_Fesl/0x0042BA50_FUN_0042BA50.cpp
 // FUNCTION: 0x0042BA50
 void Fesl::AchievementService::FUN_0042BA50(TxnPacket *fields, DateRange *range, const char *startKey,
                                             const char *endKey)
@@ -10058,7 +10044,6 @@ void Fesl::AllocatorImpl::vf06(int)
 {
 }
 
-// From src/ThirdParty_Fesl/0x0042C050_FUN_0042C050.cpp
 // FUNCTION: 0x0042C050
 void Fesl::SystemService::HandleHelloResponse(TxnPacket *fields)
 {
@@ -10095,14 +10080,12 @@ void Fesl::SystemService::HandleHelloResponse(TxnPacket *fields)
         DAT_00C1DA20->ReportError(fields->GetStatusValue(), 2, 5, "Hello txn is in error.");
 }
 
-// From src/ThirdParty_Fesl/0x0042C2B0_FUN_0042C2B0.cpp
 // FUNCTION: 0x0042C2B0
 void __cdecl FUN_0042C2B0(Fesl::TxnPacket *value, void *userData)
 {
     static_cast<Fesl::SystemService *>(userData)->HandleHelloResponse(value);
 }
 
-// From src/ThirdParty_Fesl/0x0042C2C0_FUN_0042C2C0.cpp
 // FUNCTION: 0x0042C2C0
 void __cdecl FUN_0042C2C0(Fesl::TxnPacket *value, void *userData)
 {
@@ -10524,7 +10507,6 @@ void Fesl::RankingService::GetRankedStatsForOwners(TxnPacket *fields, const Stat
     WriteKeys(fields, keys, keyCount);
 }
 
-// From src/ThirdParty_Fesl/0x0042D310_ServiceHubImpl_Idle.cpp
 // FUNCTION: 0x0042D310
 void ServiceHubImpl::Idle()
 {
@@ -10870,7 +10852,6 @@ void FUN_0042E130()
 // FUNCTION: 0x0042E1A0 Fesl::TitleParametersImpl::`scalar deleting destructor'
 
 // Configures the FESL components, resets the receiver's lists and sets the default flags.
-// From src/ThirdParty_Fesl/0x0042E1F0_FUN_0042E1F0.cpp
 // FUNCTION: 0x0042E1F0
 void Fesl::TitleParametersImpl::Init(const char *sku, const char *version, const char *clientString, int port,
                                      int environment)
@@ -11138,7 +11119,6 @@ void Fesl::TelemetryManagerImpl::vf18()
 }
 
 // Forwards five arguments to the lazily initialized Fesl object.
-// From src/ThirdParty_Fesl/0x0042ECA0_FUN_0042ECA0.cpp
 // FUNCTION: 0x0042ECA0
 Fesl::TitleParametersImpl *FUN_0042ECA0(const char *sku, const char *version, const char *clientString, int port,
                                         int environment)
@@ -11175,7 +11155,6 @@ void Fesl::StateMachine::RegisterHandler(unsigned key, StateHandler *handler)
 }
 
 // Deletes the notifier, clears the list, and destroys the transaction array.
-// From src/ThirdParty_Fesl/0x0042EFF0_FUN_0042EFF0.cpp
 // FUNCTION: 0x0042EFF0
 TransactorImpl::~TransactorImpl()
 {
@@ -11511,7 +11490,6 @@ ServiceHubImpl::ServiceHubImpl()
 
 // FUNCTION: 0x0042FFB0 ServiceHubImpl::`scalar deleting destructor'
 
-// From src/ThirdParty_Fesl/0x00430000_FUN_00430000.cpp
 // FUNCTION: 0x00430000
 void ServiceHubImpl::InitializeTransport()
 {
@@ -11572,7 +11550,6 @@ void ServiceHubImpl::StartTheaterLookup()
     }
 }
 
-// From src/ThirdParty_Fesl/0x00430320_FUN_00430320.cpp
 // Creates the hub's account, system and transport services and the
 // achievement manager, then the FESL connection.
 // FUNCTION: 0x00430320
@@ -11590,7 +11567,6 @@ void CoreServicesRegistration::Initialize()
     DAT_00C1D9E4->InitializeTransport();
 }
 
-// From src/ThirdParty_Fesl/0x004303C0_FUN_004303C0.cpp
 // FUNCTION: 0x004303C0
 bool TransactorImpl::FUN_004303C0(TxnPacket *packet, int id)
 {
@@ -11671,7 +11647,6 @@ void TransactorImpl::SendBlocking(TxnPacket *request, TxnPacket *response, unsig
 }
 
 // Starts an outbound transaction or reports an error.
-// From src/ThirdParty_Fesl/0x004305B0_FUN_004305B0.cpp
 // FUNCTION: 0x004305B0
 void TransactorImpl::SendWithCallback(Fesl::TxnPacket *request, const Fesl::MemberCallback &callback, void *context,
                                       unsigned timeout)
@@ -11705,7 +11680,6 @@ void TransactorImpl::SendWithCallback(Fesl::TxnPacket *request, const Fesl::Memb
         errors.AddNewErrorCase(-111, callback, context);
 }
 
-// From src/ThirdParty_Fesl/0x00430720_FUN_00430720.cpp
 // FUNCTION: 0x00430720
 int TransactorImpl::Send(TxnPacket *request)
 {
@@ -11734,7 +11708,6 @@ int TransactorImpl::Send(TxnPacket *request)
     return result;
 }
 
-// From src/ThirdParty_Fesl/0x00430840_TransactorImpl_Nonblock.cpp
 // FUNCTION: 0x00430840
 void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallback *callback, const void *payload,
                               unsigned size, int timeout)
@@ -11795,7 +11768,6 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
     _ReadWriteBarrier();
 }
 
-// From src/ThirdParty_Fesl/0x00430A30_FUN_00430A30.cpp
 // FUNCTION: 0x00430A30
 int TransactorImpl::SendResponse(Fesl::TxnPacket *request)
 {
@@ -11844,7 +11816,6 @@ void ServiceHubImpl::RemoveRegistrations(int value)
         registrations.erase(*key);
 }
 
-// From src/ThirdParty_Fesl/0x00430D70_FUN_00430D70.cpp
 // Processes an incoming FESL transaction and its payload.
 // FUNCTION: 0x00430D70
 void TransactorImpl::OnPacket(FeslAriesPacket *packet)

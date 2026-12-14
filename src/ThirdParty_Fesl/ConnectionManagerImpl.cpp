@@ -110,10 +110,8 @@ void ConnectionStateHandler::vf54()
     GetConnectionStateMachine()->ReenterState();
 }
 
-// From src/ThirdParty_Fesl/0x00431160_FUN_00431160.cpp
 // FUNCTION: 0x00431160 Fesl::CountryTableInterface::`scalar deleting destructor'
 // FUNCTION: 0x004311A0 Fesl::ConnectionManager::`scalar deleting destructor'
-// From src/ThirdParty_Fesl/0x004311F0_FUN_004311F0.cpp
 // FUNCTION: 0x004311F0
 LoginCredentials &LoginCredentials::operator=(const LoginCredentials &other)
 {
@@ -139,7 +137,6 @@ LoginCredentials &LoginCredentials::operator=(const LoginCredentials &other)
     return *this;
 }
 
-// From src/ThirdParty_Fesl/0x00431280_FUN_00431280.cpp
 // FUNCTION: 0x00431280
 LoginReply::LoginReply(TxnPacket *packet)
 {
@@ -157,7 +154,6 @@ inline PersonaLoginReply::PersonaLoginReply(TxnPacket *packet) : reply(packet)
     userId = reply->GetNumber64("userId", 0);
 }
 
-// From src/ThirdParty_Fesl/0x00431300_FUN_00431300.cpp
 // Copies the first 0x400 bytes and then the trailing 0x40-byte region.
 // FUNCTION: 0x00431300
 SessionNames &SessionNames::operator=(const SessionNames &other)
@@ -293,7 +289,6 @@ template <class T> static inline T *AllocateStorage(unsigned count = 1, int flag
     return static_cast<T *>(Allocator::GetInstance()->vf07_Allocate(count * sizeof(T), flags));
 }
 
-// From src/ThirdParty_Fesl/0x00431710_FUN_00431710.cpp
 // Frees existing strings and copies up to four input strings.
 // FUNCTION: 0x00431710
 void NameRequest::SetStrings(const char *const *source, int count)
@@ -362,7 +357,6 @@ ConnectionState13::~ConnectionState13()
     }
 }
 
-// From src/ThirdParty_Fesl/0x00431810_FUN_00431810.cpp
 // FUNCTION: 0x00431810
 unsigned ConnectionManagerImpl::vf05()
 {
@@ -372,7 +366,6 @@ unsigned ConnectionManagerImpl::vf05()
     return owner->connectionMode;
 }
 
-// From src/ThirdParty_Fesl/0x00431820_FUN_00431820.cpp
 // FUNCTION: 0x00431820
 int ConnectionManagerImpl::GetConnectionState() const
 {
@@ -383,7 +376,6 @@ int ConnectionManagerImpl::GetConnectionState() const
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x00431830_FUN_00431830.cpp
 // FUNCTION: 0x00431830
 int ConnectionManagerImpl::vf03()
 {
@@ -394,7 +386,6 @@ int ConnectionManagerImpl::vf03()
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x00431840_FUN_00431840.cpp
 // FUNCTION: 0x00431840
 char *ConnectionManagerImpl::vf26()
 {
@@ -405,7 +396,6 @@ char *ConnectionManagerImpl::vf26()
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x00431850_FUN_00431850.cpp
 // FUNCTION: 0x00431850
 SessionSettings *ConnectionManagerImpl::GetSessionSettings()
 {
@@ -416,7 +406,6 @@ SessionSettings *ConnectionManagerImpl::GetSessionSettings()
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x00431870_FUN_00431870.cpp
 // FUNCTION: 0x00431870
 char *ConnectionManagerImpl::vf27()
 {
@@ -467,7 +456,6 @@ void Fesl::ConnectionManagerImpl::SetServerTimeFields(int month, int day, int ye
     serverTimeOffset = date.ToTime64() - FUN_00420D40();
 }
 
-// From src/ThirdParty_Fesl/0x00431A10_FUN_00431A10.cpp
 // FUNCTION: 0x00431A10
 char *ConnectionManagerImpl::vf31()
 {
@@ -499,14 +487,12 @@ void Fesl::ConnectionStateMachine::SetAccountSession(const char *text, const cha
     GetUserManager(hub)->UpdateUserInfo(&key, id, name);
 }
 
-// From src/ThirdParty_Fesl/0x00431AA0_FUN_00431AA0.cpp
 // FUNCTION: 0x00431AA0
 void ConnectionStateMachine::EnterState(unsigned key, const void *arg)
 {
     StateMachine::EnterState(key, arg);
 }
 
-// From src/ThirdParty_Fesl/0x00431AB0_FUN_00431AB0.cpp
 // FUNCTION: 0x00431AB0
 void ConnectionStateMachine::ReenterState()
 {
@@ -550,7 +536,6 @@ CountryTableInterface::Entry *CountryTable::FindByCode(const char *code)
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x00431BC0_FUN_00431BC0.cpp
 // Whether someone born on the given date is old enough for the country's
 // first age limit, by the server's local date.
 // FUNCTION: 0x00431BC0
@@ -568,7 +553,6 @@ bool CountryTable::vf08(const char *code, int day, int month, int year)
     return (years != threshold || (months >= 0 && (months != 0 || date->day - day >= 0))) ? true : false;
 }
 
-// From src/ThirdParty_Fesl/0x00431C20_FUN_00431C20.cpp
 // FUNCTION: 0x00431C20
 bool Fesl::CountryTable::vf0C(const char *code, int day, int month, int year)
 {
@@ -586,7 +570,6 @@ bool Fesl::CountryTable::vf0C(const char *code, int day, int month, int year)
 
 namespace Fesl
 {
-// From src/ThirdParty_Fesl/0x00431C80_FUN_00431C80.cpp
 // FUNCTION: 0x00431C80
 void ConnectionState1::OnActivate(const void *arg)
 {
@@ -594,7 +577,6 @@ void ConnectionState1::OnActivate(const void *arg)
     dispatcher->EnterState(3, arg);
 }
 
-// From src/ThirdParty_Fesl/0x00431CB0_FUN_00431CB0.cpp
 // FUNCTION: 0x00431CB0
 void ConnectionState2::OnActivate(const void *)
 {
@@ -613,7 +595,6 @@ void ConnectionState6::OnActivate(const void *arg)
     GetConnectionStateMachine()->hub->ConnectFesl();
 }
 
-// From src/ThirdParty_Fesl/0x00431D30_FUN_00431D30.cpp
 // Calls the global interface, then sends values 7 and 0 to the interface at
 // offset 4.
 // FUNCTION: 0x00431D30
@@ -623,7 +604,6 @@ void Fesl::ConnectionState6::vf20()
     dispatcher->EnterState(7, 0);
 }
 
-// From src/ThirdParty_Fesl/0x00431D60_FUN_00431D60.cpp
 // FUNCTION: 0x00431D60
 void ConnectionState7::vf10()
 {
@@ -632,7 +612,6 @@ void ConnectionState7::vf10()
 
 } // namespace Fesl
 
-// From src/ThirdParty_Fesl/0x00431D70_FUN_00431D70.cpp
 // FUNCTION: 0x00431D70
 Fesl::CountryActivation &Fesl::CountryActivation::operator=(const CountryActivation &other)
 {
@@ -650,7 +629,6 @@ Fesl::CountryActivation &Fesl::CountryActivation::operator=(const CountryActivat
 
 namespace Fesl
 {
-// From src/ThirdParty_Fesl/0x00431DF0_FUN_00431DF0.cpp
 // FUNCTION: 0x00431DF0
 void Fesl::ConnectionState10::OnDeactivate(unsigned nextKey)
 {
@@ -662,14 +640,12 @@ void Fesl::ConnectionState10::OnDeactivate(unsigned nextKey)
     }
 }
 
-// From src/ThirdParty_Fesl/0x00431E30_FUN_00431E30.cpp
 // FUNCTION: 0x00431E30
 void ConnectionState8::vf50()
 {
     dispatcher->EnterState(7, 0);
 }
 
-// From src/ThirdParty_Fesl/0x00431E40_FUN_00431E40.cpp
 // FUNCTION: 0x00431E40
 void ConnectionState13::vf50()
 {
@@ -677,7 +653,6 @@ void ConnectionState13::vf50()
 }
 
 // Handler 14: once the theater connection exists, listens for its state and starts the lookup; otherwise waits.
-// From src/ThirdParty_Fesl/0x00431E50_FUN_00431E50.cpp
 // FUNCTION: 0x00431E50
 void ConnectionState14::OnActivate(const void *arg)
 {
@@ -695,7 +670,6 @@ void ConnectionState14::OnActivate(const void *arg)
         pending = true;
 }
 
-// From src/ThirdParty_Fesl/0x00431EA0_FUN_00431EA0.cpp
 // FUNCTION: 0x00431EA0
 void ConnectionState14::vf0C()
 {
@@ -705,14 +679,12 @@ void ConnectionState14::vf0C()
     }
 }
 
-// From src/ThirdParty_Fesl/0x00431EC0_FUN_00431EC0.cpp
 // FUNCTION: 0x00431EC0
 void Fesl::ConnectionState17::vf18()
 {
     dispatcher->EnterState(4, 0);
 }
 
-// From src/ThirdParty_Fesl/0x00431ED0_FUN_00431ED0.cpp
 // FUNCTION: 0x00431ED0
 void Fesl::ConnectionState16::vf1C()
 {
@@ -720,14 +692,12 @@ void Fesl::ConnectionState16::vf1C()
     dispatcher->EnterState(7, 0);
 }
 
-// From src/ThirdParty_Fesl/0x00431EF0_FUN_00431EF0.cpp
 // FUNCTION: 0x00431EF0
 void Fesl::ConnectionState0::vf14()
 {
     dispatcher->EnterState(1, 0);
 }
 
-// From src/ThirdParty_Fesl/0x00431F00_FUN_00431F00.cpp
 // FUNCTION: 0x00431F00
 void Fesl::ConnectionState0::vf18()
 {
@@ -735,7 +705,6 @@ void Fesl::ConnectionState0::vf18()
 }
 
 // Starts DirtySDK networking unless the dispatcher keeps it up (flag bit 0) or NetConn is already open.
-// From src/ThirdParty_Fesl/0x00431F10_FUN_00431F10.cpp
 // FUNCTION: 0x00431F10
 int DefaultConnectionManager::vf36()
 {
@@ -751,7 +720,6 @@ int DefaultConnectionManager::vf36()
 
 } // namespace Fesl
 
-// From src/ThirdParty_Fesl/0x00431F40_FUN_00431F40.cpp
 // Shuts the network down unless the dispatcher was told to keep it.
 // FUNCTION: 0x00431F40
 void DefaultConnectionManager::vf37()
@@ -768,7 +736,6 @@ void DefaultConnectionManager::vf37()
 
 namespace Fesl
 {
-// From src/ThirdParty_Fesl/0x00431F70_FUN_00431F70.cpp
 // FUNCTION: 0x00431F70
 void Fesl::ConnectionState4::OnActivate(const void *arg)
 {
@@ -780,7 +747,6 @@ void Fesl::ConnectionState4::OnActivate(const void *arg)
 } // namespace Fesl
 
 // Invokes the callback with its receiver adjusted by the stored offset.
-// From src/ThirdParty_Fesl/0x00431FA0_FUN_00431FA0.cpp
 // FUNCTION: 0x00431FA0
 void __cdecl Fesl::FUN_00431FA0(MemberCallback *volatile callback, int status, int value)
 {
@@ -788,7 +754,6 @@ void __cdecl Fesl::FUN_00431FA0(MemberCallback *volatile callback, int status, i
     data->storage.method(static_cast<char *>(data->receiver) + data->storage.words[1], status, value);
 }
 
-// From src/ThirdParty_Fesl/0x004320C0_FUN_004320C0.cpp
 // FUNCTION: 0x004320C0
 Fesl::LoginCredentials::LoginCredentials(const char *a, const char *b, const char *c, char flag)
 {
@@ -799,7 +764,6 @@ Fesl::LoginCredentials::LoginCredentials(const char *a, const char *b, const cha
     encrypted = flag;
 }
 
-// From src/ThirdParty_Fesl/0x00432150_FUN_00432150.cpp
 // FUNCTION: 0x00432150
 Fesl::LoginActivation::LoginActivation(const char *a, const char *b, const char *c, char flag) : type(3)
 {
@@ -901,7 +865,6 @@ inline Fesl::NameRequest::~NameRequest()
     SetStrings(0, 0);
 }
 
-// From src/ThirdParty_Fesl/0x004323C0_FUN_004323C0.cpp
 // FUNCTION: 0x004323C0
 void Fesl::ConnectionManagerImpl::Tick()
 {
@@ -926,7 +889,6 @@ void ConnectionManagerImpl::vf04(int value)
     }
 }
 
-// From src/ThirdParty_Fesl/0x00432440_FUN_00432440.cpp
 // FUNCTION: 0x00432440
 void Fesl::ConnectionManagerImpl::vf07(const char *text)
 {
@@ -945,7 +907,6 @@ void Fesl::ConnectionManagerImpl::vf07(const char *text)
     }
 }
 
-// From src/ThirdParty_Fesl/0x00432490_FUN_00432490.cpp
 // Forwards to slot 7 of the dispatcher's active handler.
 // FUNCTION: 0x00432490
 void ConnectionManagerImpl::vf08()
@@ -955,7 +916,6 @@ void ConnectionManagerImpl::vf08()
         p->activeHandler->vf1C();
 }
 
-// From src/ThirdParty_Fesl/0x004324B0_FUN_004324B0.cpp
 // FUNCTION: 0x004324B0
 void Fesl::ConnectionManagerImpl::vf12()
 {
@@ -996,7 +956,6 @@ void ConnectionManagerImpl::vf16(const char *countryCode)
         owner->activeHandler->vf28(countryCode);
 }
 
-// From src/ThirdParty_Fesl/0x00432550_FUN_00432550.cpp
 // FUNCTION: 0x00432550
 void Fesl::ConnectionManagerImpl::vf17(bool value)
 {
@@ -1005,7 +964,6 @@ void Fesl::ConnectionManagerImpl::vf17(bool value)
         owner->activeHandler->vf2C(value);
 }
 
-// From src/ThirdParty_Fesl/0x00432570_FUN_00432570.cpp
 // FUNCTION: 0x00432570
 void Fesl::ConnectionManagerImpl::vf18()
 {
@@ -1014,7 +972,6 @@ void Fesl::ConnectionManagerImpl::vf18()
         owner->activeHandler->vf30();
 }
 
-// From src/ThirdParty_Fesl/0x00432590_FUN_00432590.cpp
 // FUNCTION: 0x00432590
 void ConnectionManagerImpl::vf20(const char *nuid, const char *password, char encrypted)
 {
@@ -1023,7 +980,6 @@ void ConnectionManagerImpl::vf20(const char *nuid, const char *password, char en
         owner->activeHandler->vf38(nuid, password, 0, encrypted);
 }
 
-// From src/ThirdParty_Fesl/0x004325C0_FUN_004325C0.cpp
 // FUNCTION: 0x004325C0
 void Fesl::ConnectionManagerImpl::vf19(const char *info)
 {
@@ -1032,7 +988,6 @@ void Fesl::ConnectionManagerImpl::vf19(const char *info)
         owner->activeHandler->vf38(0, 0, info, 0);
 }
 
-// From src/ThirdParty_Fesl/0x004325E0_FUN_004325E0.cpp
 // Forwards the argument to virtual slot 16 of the inner object's target, if
 // present.
 // FUNCTION: 0x004325E0
@@ -1083,7 +1038,6 @@ void ConnectionManagerImpl::vf11()
         owner->activeHandler->vf54();
 }
 
-// From src/ThirdParty_Fesl/0x004326A0_FUN_004326A0.cpp
 // Frees the existing buffer and allocates a replacement for a positive size.
 // FUNCTION: 0x004326A0
 char *Fesl::ConnectionSession::AllocTermsOfService(int size)
@@ -1099,7 +1053,6 @@ char *Fesl::ConnectionSession::AllocTermsOfService(int size)
 }
 
 // Reports the error and tells the listeners which step failed.
-// From src/ThirdParty_Fesl/0x00432700_FUN_00432700.cpp
 // FUNCTION: 0x00432700
 void ConnectionStateMachine::NotifyOperationError(int op, int error)
 {
@@ -1186,7 +1139,6 @@ void ConnectionState9::vf28(const char *countryCode)
     dispatcher->EnterState(10, &record);
 }
 
-// From src/ThirdParty_Fesl/0x00432A00_FUN_00432A00.cpp
 // FUNCTION: 0x00432A00
 ConnectionState10::ConnectionState10(StateMachine *owner) : ConnectionStateHandler(owner)
 {
@@ -1194,7 +1146,6 @@ ConnectionState10::ConnectionState10(StateMachine *owner) : ConnectionStateHandl
 
 } // namespace Fesl
 
-// From src/ThirdParty_Fesl/0x00432A90_FUN_00432A90.cpp
 // Dispatches an event or invokes the virtual handler based on the argument and
 // state.
 // FUNCTION: 0x00432A90
@@ -1267,7 +1218,6 @@ ConnectionState11::ConnectionState11(StateMachine *owner) : ConnectionStateHandl
     flag1A = 0;
 }
 
-// From src/ThirdParty_Fesl/0x00432B80_FUN_00432B80.cpp
 // Clears the pending account text, enters the error state, or enters state 7.
 // FUNCTION: 0x00432B80
 void ConnectionState11::vf50()
@@ -1297,7 +1247,6 @@ void ConnectionState11::vf50()
 } // namespace Fesl
 
 // Tells the listeners about the session's account: slot 19 when the text is to be cleared, else slot 18.
-// From src/ThirdParty_Fesl/0x00432C10_FUN_00432C10.cpp
 // FUNCTION: 0x00432C10
 void ConnectionState11::vf4C()
 {
@@ -1315,7 +1264,6 @@ void ConnectionState11::vf4C()
 
 namespace Fesl
 {
-// From src/ThirdParty_Fesl/0x00432C50_FUN_00432C50.cpp
 // Tells the connection listeners about the persona list.
 // FUNCTION: 0x00432C50
 void ConnectionState12::vf4C()
@@ -1328,7 +1276,6 @@ void ConnectionState12::vf4C()
 } // namespace Fesl
 
 // Passes the session's first string list and the record to the listeners (slot 23).
-// From src/ThirdParty_Fesl/0x00432C70_FUN_00432C70.cpp
 // FUNCTION: 0x00432C70
 void ConnectionState13::vf4C()
 {
@@ -1377,7 +1324,6 @@ ConnectionState18::ConnectionState18(StateMachine *owner) : ConnectionStateHandl
     active = false;
 }
 
-// From src/ThirdParty_Fesl/0x00432D80_FUN_00432D80.cpp
 // Copies a type-0 activation or clears the record.
 // FUNCTION: 0x00432D80
 inline void ConnectionState18::OnActivate(const void *value)
@@ -1445,7 +1391,6 @@ unsigned Fesl::ListenerList::GetCount() const
 // FUNCTION: 0x00433270 eastl::basic_string<char>::RangeInitialize
 
 // Searches the listener list and clears the matching entry.
-// From src/ThirdParty_Fesl/0x004332E0_FUN_004332E0.cpp
 // FUNCTION: 0x004332E0
 void ConnectionManagerImpl::RemoveConnectionListener(ConnectionListener *listener)
 {
@@ -1468,7 +1413,6 @@ void ConnectionManagerImpl::RemoveConnectionListener(ConnectionListener *listene
     }
 }
 
-// From src/ThirdParty_Fesl/0x00433310_FUN_00433310.cpp
 // Clears a matching listener from the state listeners.
 // FUNCTION: 0x00433310
 void ConnectionManagerImpl::RemoveStateListener(ConnectionLifecycleListener *listener)
@@ -1562,14 +1506,12 @@ void ConnectionState13::vf44(const NameRequest *source)
     }
 }
 
-// From src/ThirdParty_Fesl/0x00433580_FUN_00433580.cpp
 // FUNCTION: 0x00433580
 void ConnectionState15::OnActivate(const void *arg)
 {
     DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf10);
 }
 
-// From src/ThirdParty_Fesl/0x004335A0_FUN_004335A0.cpp
 // FUNCTION: 0x004335A0
 void ConnectionState16::vf0C()
 {
@@ -1625,7 +1567,6 @@ void ConnectionState18::vf0C()
 
 } // namespace Fesl
 
-// From src/ThirdParty_Fesl/0x00433700_FUN_00433700.cpp
 // Wraps the receiver and member callback and forwards the request to virtual
 // slot 2.
 // FUNCTION: 0x00433700
@@ -1645,7 +1586,6 @@ void TransactorImpl::SendRequest(TxnPacket *request, AchievementManagerImpl *rec
 }
 
 // Copies a record's text, flag and strings into a type-7 record.
-// From src/ThirdParty_Fesl/0x00433760_FUN_00433760.cpp
 // FUNCTION: 0x00433760
 NameActivation::NameActivation(const NameRequest *source) : type(7), record(source)
 {
@@ -1682,7 +1622,6 @@ inline Fesl::CountryTable::CountryTable()
 
 namespace Fesl
 {
-// From src/ThirdParty_Fesl/0x00433870_FUN_00433870.cpp
 // Frees the session's country entries.
 // FUNCTION: 0x00433870
 void ConnectionState9::OnDeactivate(unsigned)
@@ -1722,7 +1661,6 @@ inline Fesl::TextList::TextList()
 // VC8 emits the member deleting destructor when constructing the manager.
 // FUNCTION: 0x00433920 Fesl::ListenerList::`scalar deleting destructor'
 
-// From src/ThirdParty_Fesl/0x00433970_FUN_00433970.cpp
 // FUNCTION: 0x00433970
 ConnectionManagerImpl::ConnectionManagerImpl(ConnectionStateMachine *owner) : dispatcher(owner)
 {
@@ -1732,7 +1670,6 @@ ConnectionManagerImpl::ConnectionManagerImpl(ConnectionStateMachine *owner) : di
     }
 }
 
-// From src/ThirdParty_Fesl/0x004339E0_FUN_004339E0.cpp
 // FUNCTION: 0x004339E0
 __int64 ConnectionManagerImpl::vf30()
 {
@@ -1740,7 +1677,6 @@ __int64 ConnectionManagerImpl::vf30()
 }
 
 // Clears the dispatcher's listener override, then destroys the two listener lists and the two date-times.
-// From src/ThirdParty_Fesl/0x004339F0_FUN_004339F0.cpp
 // FUNCTION: 0x004339F0
 Fesl::ConnectionManagerImpl::~ConnectionManagerImpl()
 {
@@ -1748,7 +1684,6 @@ Fesl::ConnectionManagerImpl::~ConnectionManagerImpl()
         dispatcher->overrideListeners = 0;
 }
 
-// From src/ThirdParty_Fesl/0x00433A80_FUN_00433A80.cpp
 // FUNCTION: 0x00433A80
 CountryTableInterface::Entry *CountryTable::GetAt(unsigned index)
 {
@@ -1785,7 +1720,6 @@ void ConnectionState18::vf18()
 
 } // namespace Fesl
 
-// From src/ThirdParty_Fesl/0x00433B10_FUN_00433B10.cpp
 // Records an error and notifies the receiver.
 // FUNCTION: 0x00433B10
 void Fesl::ConnectionStateMachine::ReportError(int error, int severity, int category, const char *message)
@@ -1825,7 +1759,6 @@ void Fesl::ConnectionStateMachine::ReportError(int error, int severity, int cate
     }
 }
 
-// From src/ThirdParty_Fesl/0x00433C50_FUN_00433C50.cpp
 // Handles connection state notifications and reports connection errors.
 // FUNCTION: 0x00433C50
 void Fesl::ConnectionStateMachine::OnStateChange(int state, TransactorImpl *connection, int *error)
@@ -1891,7 +1824,6 @@ void ConnectionState13::OnDeactivate(unsigned nextKey)
 
 // FUNCTION: 0x00433DE0 Fesl::ConnectionManagerImpl::`scalar deleting destructor'
 
-// From src/ThirdParty_Fesl/0x00433E10_FUN_00433E10.cpp
 // Reports a category and message through the dispatcher with no error code.
 // FUNCTION: 0x00433E10
 void ConnectionManagerImpl::vf24(int category, const char *message)
@@ -1900,7 +1832,6 @@ void ConnectionManagerImpl::vf24(int category, const char *message)
         dispatcher->ReportError(0, 0, category, message);
 }
 
-// From src/ThirdParty_Fesl/0x00433E30_FUN_00433E30.cpp
 // FUNCTION: 0x00433E30
 void ConnectionManagerImpl::ReportError(int error, int severity, int category, const char *message)
 {
@@ -1908,7 +1839,6 @@ void ConnectionManagerImpl::ReportError(int error, int severity, int category, c
         dispatcher->ReportError(error, severity, category, message);
 }
 
-// From src/ThirdParty_Fesl/0x00433E40_FUN_00433E40.cpp
 // Returns the entry count, or 0 without a vector.
 // FUNCTION: 0x00433E40
 unsigned CountryTable::GetCount()
@@ -1921,20 +1851,17 @@ unsigned CountryTable::GetCount()
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x00433E60_FUN_00433E60.cpp
 // FUNCTION: 0x00433E60
 const char *TextList::GetAt(unsigned index)
 {
     return (*strings)[index]->c_str();
 }
 
-// From src/ThirdParty_Fesl/0x00433E80_FUN_00433E80.cpp
 // Frees the entries (0x00433800), restores the interface table 0x00AE4B64 and
 // frees the list with FESL::Free (emitted by ConnectionSession::ConnectionSession).
 // FUNCTION: 0x00433E80 Fesl::CountryTable::`scalar deleting destructor'
 
 // Ends the session when one is active, then tells the state listeners (slot 7) and resets the title's subobject.
-// From src/ThirdParty_Fesl/0x00433EC0_FUN_00433EC0.cpp
 // FUNCTION: 0x00433EC0
 void ConnectionStateMachine::EndSession()
 {
@@ -1950,7 +1877,6 @@ void ConnectionStateMachine::EndSession()
 }
 
 // Unless authentication was bypassed, mode 1 enters state 16 and mode 0 reports an error.
-// From src/ThirdParty_Fesl/0x00433F20_FUN_00433F20.cpp
 // FUNCTION: 0x00433F20
 bool ConnectionStateHandler::FUN_00433F20(int status)
 {
@@ -1971,7 +1897,6 @@ bool ConnectionStateHandler::FUN_00433F20(int status)
     return false;
 }
 
-// From src/ThirdParty_Fesl/0x00433F90_FUN_00433F90.cpp
 // Reads fields, reports a result, and frees the copied field names.
 // FUNCTION: 0x00433F90
 int Fesl::ConnectionStateHandler::CompleteLogin(Fesl::TxnPacket *input)
@@ -2333,7 +2258,6 @@ namespace Fesl
 {
 // Handler 14's state listener: a failed theater connection reports the error; once the connection the hub uses is
 // up (status 3), the dispatcher takes over listening to it.
-// From src/ThirdParty_Fesl/0x00434AF0_FUN_00434AF0.cpp
 // FUNCTION: 0x00434AF0
 void Fesl::ConnectionState14::OnStateChange(int value, TransactorImpl *connection, int *error)
 {
@@ -2551,7 +2475,6 @@ static inline AccountService *GetAccountService(ConnectionStateMachine *machine)
     return static_cast<AccountService *>(machine->hub->services[0]);
 }
 
-// From src/ThirdParty_Fesl/0x00435360_FUN_00435360.cpp
 // FUNCTION: 0x00435360
 void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password, const char *info, char encrypted,
                                           const char *tos)
@@ -2604,7 +2527,6 @@ void Fesl::ConnectionState8::vf3C(const char *value)
 
 namespace Fesl
 {
-// From src/ThirdParty_Fesl/0x00435560_FUN_00435560.cpp
 // Requests the text for a country code.
 // FUNCTION: 0x00435560
 void ConnectionState10::FUN_00435560(const char *code)
@@ -2618,7 +2540,6 @@ void ConnectionState10::FUN_00435560(const char *code)
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 30000);
 }
 
-// From src/ThirdParty_Fesl/0x00435610_FUN_00435610.cpp
 // FUNCTION: 0x00435610
 void Fesl::ConnectionState10::vf4C()
 {
@@ -2654,7 +2575,6 @@ void Fesl::ConnectionState11::FUN_00435620(TxnPacket *response, int unused)
 
 namespace Fesl
 {
-// From src/ThirdParty_Fesl/0x00435730_FUN_00435730.cpp
 // Copies a record and submits a request with a callback.
 // FUNCTION: 0x00435730
 void ConnectionState12::FUN_00435730(const NameRequest *source)
@@ -2674,7 +2594,6 @@ void ConnectionState12::FUN_00435730(const NameRequest *source)
     recordTransaction = request.GetTransactionId();
 }
 
-// From src/ThirdParty_Fesl/0x00435840_FUN_00435840.cpp
 // FUNCTION: 0x00435840
 void Fesl::ConnectionState12::FUN_00435840(const char *text)
 {
@@ -2695,7 +2614,6 @@ void Fesl::ConnectionState12::FUN_00435840(const char *text)
     }
 }
 
-// From src/ThirdParty_Fesl/0x004358F0_FUN_004358F0.cpp
 // Initializes request fields, dispatches the request, and saves its handle.
 // FUNCTION: 0x004358F0
 void ConnectionState12::vf48(char *value)
@@ -2897,7 +2815,6 @@ void Fesl::ConnectionState9::FUN_00435EC0(TxnPacket *field, int unused)
     }
 }
 
-// From src/ThirdParty_Fesl/0x00435FE0_FUN_00435FE0.cpp
 // Filters an optional object pointer, copies it into the embedded CountryActivation,
 // then updates the trailing data.
 // FUNCTION: 0x00435FE0
@@ -2934,7 +2851,6 @@ void ConnectionState11::FUN_00436020(const AccountInfo *account, char flag)
 
 } // namespace Fesl
 
-// From src/ThirdParty_Fesl/0x00436140_FUN_00436140.cpp
 // FUNCTION: 0x00436140
 void Fesl::ConnectionState12::vf44(const NameRequest *source)
 {
@@ -2944,7 +2860,6 @@ void Fesl::ConnectionState12::vf44(const NameRequest *source)
     }
 }
 
-// From src/ThirdParty_Fesl/0x00436150_FUN_00436150.cpp
 // FUNCTION: 0x00436150
 void Fesl::ConnectionState12::vf40(const char *text)
 {
@@ -2979,7 +2894,6 @@ void Fesl::TextStore::Append(const eastl::string *source)
     strings->push_back(entry);
 }
 
-// From src/ThirdParty_Fesl/0x00436290_FUN_00436290.cpp
 // FUNCTION: 0x00436290
 void Fesl::ConnectionManagerImpl::AddConnectionListener(ConnectionListener *listener)
 {
@@ -2987,7 +2901,6 @@ void Fesl::ConnectionManagerImpl::AddConnectionListener(ConnectionListener *list
         listeners.Add(listener);
 }
 
-// From src/ThirdParty_Fesl/0x004362B0_FUN_004362B0.cpp
 // FUNCTION: 0x004362B0
 void Fesl::ConnectionManagerImpl::AddStateListener(ConnectionLifecycleListener *listener)
 {
@@ -2997,7 +2910,6 @@ void Fesl::ConnectionManagerImpl::AddStateListener(ConnectionLifecycleListener *
 
 namespace Fesl
 {
-// From src/ThirdParty_Fesl/0x004362D0_FUN_004362D0.cpp
 // Initializes a request and submits it to the service with a callback.
 // FUNCTION: 0x004362D0
 void ConnectionState9::FUN_004362D0()
@@ -3010,7 +2922,6 @@ void ConnectionState9::FUN_004362D0()
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
 }
 
-// From src/ThirdParty_Fesl/0x00436370_FUN_00436370.cpp
 // FUNCTION: 0x00436370
 void Fesl::ConnectionState9::vf4C()
 {
@@ -3045,7 +2956,6 @@ void Fesl::ConnectionState11::OnActivate(const void *value)
 
 namespace Fesl
 {
-// From src/ThirdParty_Fesl/0x00436400_FUN_00436400.cpp
 // FUNCTION: 0x00436400
 void Fesl::ConnectionState11::vf34(const AccountInfo *account, int flag)
 {
@@ -3123,7 +3033,6 @@ void ConnectionState9::OnActivate(const void *value)
     FUN_004362D0();
 }
 
-// From src/ThirdParty_Fesl/0x00436840_FUN_00436840.cpp
 // Starts the login the activation asks for.
 // FUNCTION: 0x00436840
 void ConnectionState12::OnActivate(const void *value)
