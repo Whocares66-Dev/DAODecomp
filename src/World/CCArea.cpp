@@ -3812,36 +3812,44 @@ int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, 
 int CCArea::WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, const float &width, float height,
                      CWalkHitInfo *collision)
 {
-    struct Work
+    Math::Vector4f direction;
+    direction.v = _mm_sub_ps(end.v, start.v);
+    direction.z = 0.0f;
     {
-        Math::Vector4f perpendicular, direction, temporary;
-    };
+        Math::Vector4f temporary;
+        direction.v = Vector3::Normalized(&temporary, &direction)->v;
+    }
 
-    Work work;
-    work.direction.v = _mm_sub_ps(end.v, start.v);
-    work.direction.z = 0.0f;
-    work.direction.v = Vector3::Normalized(&work.temporary, &work.direction)->v;
+    {
+        Math::Vector4f perpendicular;
 
-    SetXYZ(work.perpendicular, -work.direction.y, work.direction.x, 0.0f);
-    const float scale = width;
-    work.perpendicular.x *= scale;
-    work.perpendicular.y *= scale;
-    work.perpendicular.z *= scale;
-    Vector3::DivideScalar(&work.direction, &work.perpendicular, 2.0f);
+        SetXYZ(perpendicular, -direction.y, direction.x, 0.0f);
+        const float scale = width;
+        perpendicular.x *= scale;
+        perpendicular.y *= scale;
+        perpendicular.z *= scale;
+        Vector3::DivideScalar(&direction, &perpendicular, 2.0f);
+    }
 
     int result = WalkSegment(start, end, height, collision);
     if (result == 1)
     {
-        __m128 dir = _mm_load_ps(&work.direction.x);
-        work.perpendicular.v = _mm_add_ps(_mm_load_ps(&end.x), dir);
-        work.temporary.v = _mm_add_ps(_mm_load_ps(&start.x), dir);
-        result = WalkSegment(work.temporary, work.perpendicular, height, collision);
+        {
+            Math::Vector4f startPlus;
+            Math::Vector4f endPlus;
+            __m128 dir = _mm_load_ps(&direction.x);
+            endPlus.v = _mm_add_ps(_mm_load_ps(&end.x), dir);
+            startPlus.v = _mm_add_ps(_mm_load_ps(&start.x), dir);
+            result = WalkSegment(startPlus, endPlus, height, collision);
+        }
         if (result == 1)
         {
-            __m128 dir2 = _mm_load_ps(&work.direction.x);
-            work.temporary.v = _mm_sub_ps(_mm_load_ps(&end.x), dir2);
-            work.perpendicular.v = _mm_sub_ps(_mm_load_ps(&start.x), dir2);
-            result = WalkSegment(work.perpendicular, work.temporary, height, collision);
+            Math::Vector4f endMinus;
+            Math::Vector4f startMinus;
+            __m128 dir2 = _mm_load_ps(&direction.x);
+            endMinus.v = _mm_sub_ps(_mm_load_ps(&end.x), dir2);
+            startMinus.v = _mm_sub_ps(_mm_load_ps(&start.x), dir2);
+            result = WalkSegment(startMinus, endMinus, height, collision);
         }
     }
     return result;
