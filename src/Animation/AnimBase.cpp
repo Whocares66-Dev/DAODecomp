@@ -1066,7 +1066,6 @@ int AnimBase::FindTreeIndex(const ECBase::ECString &name)
 AnimClip *AnimBase::GetNodeById(unsigned int animId)
 {
     AnimClip *node = 0;
-    WStringMap<AnimBase::TreeRecord *>::Map::iterator end;
     if (animId == 0)
         return 0;
     {
@@ -1077,13 +1076,11 @@ AnimClip *AnimBase::GetNodeById(unsigned int animId)
             const ECBase::ECString &name = treeNames[i];
             WStringMap<AnimBase::TreeRecord *> *records = &treeRecords;
             it = records->map.find(name);
-            end = records->map.end();
-            TreeRecord *&value = it != end ? it->second : records->defaultValue;
-            TreeRecord *record = value;
+            TreeRecord *const &record = it != records->map.end() ? it->second : records->defaultValue;
             Map<int, AnimClip *> *cache;
             if (record && (cache = record->gadCache) != 0)
             {
-                node = cache->FindValue((animId));
+                node = cache->FindValue(animId);
                 if (node)
                     break;
             }
@@ -1097,7 +1094,6 @@ AnimClip *AnimBase::GetNodeById(unsigned int animId)
 AnimBase::ClipEventsEntry *AnimBase::FindNodeByAnimationId(unsigned int animId)
 {
     ClipEventsEntry *entry = 0;
-    WStringMap<AnimBase::TreeRecord *>::Map::iterator end;
     if (animId == 0)
         return 0;
     {
@@ -1108,15 +1104,13 @@ AnimBase::ClipEventsEntry *AnimBase::FindNodeByAnimationId(unsigned int animId)
             const ECBase::ECString &name = treeNames[i];
             WStringMap<AnimBase::TreeRecord *> *records = &treeRecords;
             it = records->map.find(name);
-            end = records->map.end();
-            TreeRecord *&value = it != end ? it->second : records->defaultValue;
-            TreeRecord *record = value;
+            TreeRecord *const &record = it != records->map.end() ? it->second : records->defaultValue;
             if (!record)
                 continue;
             Map<int, ClipEventsEntry *> *cache = record->eventsCache;
             if (cache)
             {
-                entry = cache->FindValue((animId));
+                entry = cache->FindValue(animId);
                 if (entry)
                     break;
             }
@@ -1318,12 +1312,10 @@ bool AnimBase::ForwardClipGroup40(ECBase::ECDynArray<ECBase::ECString> *clips, f
         Graphics::IAnimatable *m2 = model->AsAnimatable();
         if (m2 != 0)
         {
-            ECBase::ECDynArray<ECBase::ECString> *clipList = clips;
-            ECBase::ECString *tree = clipList->At(0);
-            tree = FindTreeNameForClip(tree);
+            ECBase::ECString *tree = FindTreeNameForClip(clips->At(0));
             if (tree != 0)
             {
-                result = m2->PlayAnimationNodes(tree, clipList, a, b);
+                result = m2->PlayAnimationNodes(tree, clips, a, b);
             }
         }
     }
@@ -1422,7 +1414,7 @@ void AnimBase::SetRootWeightById(int animId, float weight, float blend)
         ECBase::ECString *name = GdaTables::GetAnimName(animId, &found);
         if (found)
         {
-            ECBase::ECString *tree = FindTreeNameForClip((name));
+            ECBase::ECString *tree = FindTreeNameForClip(name);
             if (tree != 0)
             {
                 SetWeight(tree, weight, blend, 0);
@@ -1441,7 +1433,7 @@ void AnimBase::SetRootBlendCurveById(int animId, float *curve, bool fadeIn)
         ECBase::ECString *name = GdaTables::GetAnimName(animId, &found);
         if (found)
         {
-            ECBase::ECString *tree = FindTreeNameForClip((name));
+            ECBase::ECString *tree = FindTreeNameForClip(name);
             if (tree != 0)
                 SetBlendCurve(tree, curve, fadeIn, 0);
         }
@@ -1451,10 +1443,9 @@ void AnimBase::SetRootBlendCurveById(int animId, float *curve, bool fadeIn)
 // FUNCTION: 0x00A5F350
 float *AnimBase::FindBlendCurve(int idA, int idB, ECBase::ECString *treeA, ECBase::ECString *treeB)
 {
-    AnimBase *self = this;
     float *result = 0;
-    Graphics::IBaseObject *model = self->modelLods->currentModel;
-    if (model != 0 && self->transitionMap != 0)
+    Graphics::IBaseObject *model = modelLods->currentModel;
+    if (model != 0 && transitionMap != 0)
     {
         Graphics::IAnimatable *lod = model->AsAnimatable();
         if (lod != 0)
@@ -1468,12 +1459,12 @@ float *AnimBase::FindBlendCurve(int idA, int idB, ECBase::ECString *treeA, ECBas
                 ECBase::ECString *tA = treeA;
                 if (treeA == 0)
                 {
-                    tA = self->FindTreeNameForClip(clipA);
+                    tA = FindTreeNameForClip(clipA);
                 }
                 ECBase::ECString *tB = treeB;
                 if (treeB == 0)
                 {
-                    tB = self->FindTreeNameForClip(clipB);
+                    tB = FindTreeNameForClip(clipB);
                 }
                 if (tA != 0 && tB != 0)
                 {
@@ -1481,7 +1472,7 @@ float *AnimBase::FindBlendCurve(int idA, int idB, ECBase::ECString *treeA, ECBas
                     const wchar_t *curveB = lod->GetAnimationNodeClipName(tB, clipB);
                     if (curveA != 0 && curveB != 0)
                     {
-                        result = self->transitionMap->FindBlendCurve(curveA, curveB);
+                        result = transitionMap->FindBlendCurve(curveA, curveB);
                     }
                 }
             }
@@ -1499,7 +1490,7 @@ ECBase::ECString *AnimBase::GetClipRootTreeName(int clipId)
     ECBase::ECString *name = GdaTables::GetAnimName(clipId, &found);
     if (found)
     {
-        result = FindTreeNameForClip((name));
+        result = FindTreeNameForClip(name);
     }
     return result;
 }
@@ -1769,23 +1760,22 @@ void AnimBase::ReapplyCurrentAnimation()
 bool AnimBase::CacheClipGad(Map<int, AnimClip *> *cache, const ECBase::ECString &clip, unsigned int hash)
 {
     bool ok = false;
-    const unsigned int id = hash;
-    if (id != 0)
+    if (hash != 0)
     {
-        AnimClip *entry = cache->FindValue((id));
+        AnimClip *entry = cache->FindValue(hash);
         if (entry == 0)
         {
             Resources res = Resources::Find(clip + L".gad", DAT_00AF046C);
             if (res.resource != 0)
             {
-                entry = new AnimClip(res, id);
+                entry = new AnimClip(res, hash);
             }
         }
         if (entry != 0)
         {
             if (entry->HasGff4Header())
             {
-                std::pair<const int, AnimClip *> item(id, entry);
+                std::pair<const int, AnimClip *> item(hash, entry);
                 ok = cache->entries.insert(item).second;
             }
             else
@@ -1802,17 +1792,16 @@ bool AnimBase::CacheClipGad(Map<int, AnimClip *> *cache, const ECBase::ECString 
 bool AnimBase::CacheClipEvents(Map<int, ClipEventsEntry *> *cache, const ECBase::ECString &clip, unsigned int hash)
 {
     bool ok = false;
-    const unsigned int id = hash;
-    if (id != 0)
+    if (hash != 0)
     {
-        ClipEventsEntry *entry = cache->FindValue((id));
+        ClipEventsEntry *entry = cache->FindValue(hash);
         if (entry == 0)
-            entry = new ClipEventsEntry(clip, id);
+            entry = new ClipEventsEntry(clip, hash);
         if (entry != 0)
         {
             if (entry->resource.resource != 0)
             {
-                std::pair<const int, ClipEventsEntry *> item(id, entry);
+                std::pair<const int, ClipEventsEntry *> item(hash, entry);
                 ok = cache->entries.insert(item).second;
             }
             else
@@ -1878,21 +1867,20 @@ void AnimBase::ReleaseClipAttachments(const ECBase::ECString &clip)
 // FUNCTION: 0x00A604A0
 bool AnimBase::SetTintMaskColors(Graphics::IRenderableNode *node, TintBlock *tintBlock)
 {
-    TintBlock *block = tintBlock;
     if (node != 0)
     {
         ECBase::ECDynArray<Math::VectorUA4f> values(0);
         values.Reserve(10);
-        values.push_back(block->Colour(0));
-        values.push_back(block->Colour(1));
-        values.push_back(block->Colour(3));
-        values.push_back(block->Colour(7));
-        values.push_back(block->Colour(4));
-        values.push_back(block->Colour(8));
-        values.push_back(block->Colour(5));
-        values.push_back(block->Colour(9));
-        values.push_back(block->Colour(2));
-        values.push_back(block->Colour(6));
+        values.push_back(tintBlock->Colour(0));
+        values.push_back(tintBlock->Colour(1));
+        values.push_back(tintBlock->Colour(3));
+        values.push_back(tintBlock->Colour(7));
+        values.push_back(tintBlock->Colour(4));
+        values.push_back(tintBlock->Colour(8));
+        values.push_back(tintBlock->Colour(5));
+        values.push_back(tintBlock->Colour(9));
+        values.push_back(tintBlock->Colour(2));
+        values.push_back(tintBlock->Colour(6));
         SetVector4Array(node, L"mml_vTintMaskColours", &values);
     }
     return true;
@@ -2132,9 +2120,8 @@ void AnimBase::StopTreeAnimations(const ECBase::ECString &tree)
 }
 
 // FUNCTION: 0x00A61280
-bool AnimBase::ApplyModelOpacity(Graphics::IBaseObject *modelPtr, float opacity, bool flag)
+bool AnimBase::ApplyModelOpacity(Graphics::IBaseObject *model, float opacity, bool flag)
 {
-    Graphics::IBaseObject *model = modelPtr;
     ECBase::ECDynArray<Graphics::IRenderableNode *> nodes(0);
     if (model)
     {
@@ -2293,7 +2280,7 @@ AnimBase *AnimBase::Create(int type)
 // FUNCTION: 0x00A61900
 bool AnimBase::SetOpacity(float a, bool b)
 {
-    Graphics::IBaseObject *m = (modelLods)->currentModel;
+    Graphics::IBaseObject *m = modelLods->currentModel;
     return ApplyModelOpacity(m, a, b);
 }
 
