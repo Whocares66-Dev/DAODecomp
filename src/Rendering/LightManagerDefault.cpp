@@ -642,7 +642,7 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
         removedSlots = group->AdvanceFades(0);
     }
     const unsigned wanted = chosenCount < capacity ? chosenCount : capacity;
-    unsigned slots = group->size();
+    unsigned slots = group->slots.InlineSize();
     for (unsigned i = 0; i < slots; ++i)
     {
         (*group)[i]->chosen = false;
@@ -655,14 +655,14 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
         {
             // (*group)[i] written out so that the out-of-range side can hold a dead block
             LightSlot **sref;
-            if (group->size() > i)
+            if (group->slots.InlineSize() > i)
                 sref = &group->slots.ElementAt(i);
             else
             {
                 // HACK(0x00463E40): VC8 removes this repeated test after register allocation.
                 // The break keeps slots live. The temporary values make VC8 compare slots in memory,
                 // matching the original inner loop.
-                if (group->size() > i)
+                if (group->slots.InlineSize() > i)
                 {
                     LightSlot *p = group->slots.s_default; // HACK(0x00463E40): dead block, see above
                     int a = p[0].fadeState;                // HACK(0x00463E40): dead block
@@ -702,14 +702,14 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
     {
         // (*group)[i] written out so that the out-of-range side can hold a dead block
         LightSlot **ref;
-        if (group->size() > i)
+        if (group->slots.InlineSize() > i)
             ref = &group->slots.ElementAt(i);
         else
         {
             // HACK(0x00463E40): VC8 removes this repeated test after register allocation.
             // The comparisons keep slots in memory and the remaining range checks keep group
             // ahead of candidateRef in register allocation.
-            if (group->size() > i)
+            if (group->slots.InlineSize() > i)
             {
                 LightSlot *p = group->slots.s_default;      // HACK(0x00463E40): dead block
                 int a = p[0].fadeState;                     // HACK(0x00463E40): dead block
@@ -721,9 +721,9 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
                 p[0].fadeState = b;                         // HACK(0x00463E40): dead block
                 if (group->slots.s_default->fadeState != 3) // HACK(0x00463E40): dead block
                     group->slots.s_default->fadeState = 3;  // HACK(0x00463E40): dead block
-                if (group->size() > i)                      // HACK(0x00463E40): dead block
+                if (group->slots.InlineSize() > i)          // HACK(0x00463E40): dead block
                     _invalid_parameter_noinfo();            // HACK(0x00463E40): dead block
-                if (group->size() > i)                      // HACK(0x00463E40): dead block
+                if (group->slots.InlineSize() > i)          // HACK(0x00463E40): dead block
                     _invalid_parameter_noinfo();            // HACK(0x00463E40): dead block
             }
             ref = &group->slots.s_default;
@@ -732,7 +732,7 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
         if (!slot->chosen && slot->fadeState != 3)
             slot->SetFadeState(3);
     }
-    if (group->size() > 1)
+    if (group->slots.InlineSize() > 1)
         group->Sort();
     if (priorityReset || layoutChanged)
         group->AdvanceFades(layoutChanged);

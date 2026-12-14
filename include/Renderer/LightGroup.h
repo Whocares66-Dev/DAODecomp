@@ -39,11 +39,11 @@ class LightGroup
     // 0x0046B0E0 with (light, chosen, fade), then push_back
     void AddLight(const General::SafePointer<ObjectNodeLightReference> &light, bool chosen, bool fade);
 
-    __forceinline unsigned size() const
+    unsigned size() const
     {
         return slots.size();
     }
-    __forceinline LightSlot *&operator[](unsigned i)
+    LightSlot *&operator[](unsigned i)
     {
         return slots[i];
     }
