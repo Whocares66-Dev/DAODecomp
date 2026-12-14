@@ -248,7 +248,7 @@ int GraphicsStructures::ConstructMergeObjectTask::Execute(float timeout)
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
     constructedObject =
-        mgr->CreateMergeObjectDirect(mergePartNames, &name, unk4C, memoryPoolId, unk40, unk44, groupsMask);
+        mgr->CreateMergeObjectDirect(mergePartNames, &name, limit, memoryPoolId, unk40, unk44, groupsMask);
     q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Unlock();
     if (completionEvent != 0)
@@ -350,22 +350,21 @@ void ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, ECBase::ECDyn
 
 // FUNCTION: 0x005733C0
 Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(ECBase::ECString *name,
-                                                                                        ECBase::ECString *name2,
-                                                                                        Graphics::IBaseObject *a3,
+                                                                                        ECBase::ECString *effectName,
+                                                                                        Graphics::IBaseObject *target,
                                                                                         int a4, int a5, int a6)
 {
-    Graphics::IBaseObject *target = a3;
     if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
     {
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructCrustObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.SetParameters(&s_doneEvent, *name, *name2, target, GetMaxInt(), PoolIdTop(), a4, a5, a6);
+        s_task.SetParameters(&s_doneEvent, *name, *effectName, target, GetMaxInt(), PoolIdTop(), a4, a5, a6);
         Multithreading::ThreadManager::Get()->QueueTask(&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return s_task.constructedObject;
     }
-    return CreateCrustObjectDirect(name, name2, target, GetMaxInt(), PoolIdTop(), a4, a5, a6);
+    return CreateCrustObjectDirect(name, effectName, target, GetMaxInt(), PoolIdTop(), a4, a5, a6);
 }
 
 // FUNCTION: 0x00573590 stdext::unchecked_copy<MeshLightmapRecord *,MeshLightmapRecord *>
@@ -604,7 +603,7 @@ GraphicsStructures::ConstructMergeObjectTask::ConstructMergeObjectTask(
     unk40 = w0;
     unk44 = w1;
     groupsMask = w2;
-    unk4C = limit;
+    this->limit = limit;
     memoryPoolId = pool;
     mergePartNames = new ECBase::ECDynArray<ECBase::ECString>(partNames);
 }
@@ -625,7 +624,7 @@ void GraphicsStructures::ConstructMergeObjectTask::Reset(Multithreading::Event *
     }
     mergePartNames = new ECBase::ECDynArray<ECBase::ECString>(partNames);
     name = nameArg;
-    unk4C = limit;
+    this->limit = limit;
     memoryPoolId = pool;
     unk40 = w0;
     unk44 = w1;
@@ -1416,7 +1415,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
         unsigned char *phyData = 0;
         int mmhSize = 0;
         int phySize = 0;
-        XMLToGff4Converter conv((const char *)res.Data(), res.Size());
+        XMLToGff4Converter conv(static_cast<const char *>(res.Data()), res.Size());
         bool mmhOk = conv.BuildMMH(&mmhData, &mmhSize, 0x20204350);
         unsigned char hasPhy = 0;
         if (mmhOk && conv.BuildPHY(&phyData, &phySize, &hasPhy, 0x20204350))
