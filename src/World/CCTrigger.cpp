@@ -672,7 +672,7 @@ int CCTriggerAudioVolume::Load(CResGFF *gff, unsigned int *gffStruct, Gff4::Bloc
             }
         }
     }
-    boundingRadius = unk534 + boundingRadius;
+    boundingRadius = radiusMargin + boundingRadius;
     return r;
 }
 
@@ -1111,7 +1111,7 @@ inline int CCTriggerAudioMusicVolume::GetDataClass()
 // FUNCTION: 0x0079B550
 CCTriggerAudioVolume::CCTriggerAudioVolume() : boundingRadius(0.0f), sounds(0)
 {
-    unk534 = 4.0f;
+    radiusMargin = 4.0f;
 }
 
 // FUNCTION: 0x0079B5F0
