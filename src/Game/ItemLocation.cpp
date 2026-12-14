@@ -18,8 +18,6 @@
 #include "SaveLoadProxy.h"
 #include "Game/ScriptConstants.h"
 
-template __declspec(noinline) void std::vector<CCItem *>::push_back(CCItem *const &value);
-
 static inline bool IterValid(const ItemIteratorHandle &it)
 {
     return it.handle && it.handle->IsValid();
@@ -218,16 +216,12 @@ void ItemLocation::AppendItemsTo(ECBase::ECDynArray<CCItem *> *out)
 {
     unsigned int n = ItemLocation::GetItemCount();
     out->ReserveIfAboveSize(n);
+    for (ItemIteratorHandle it(this); IterValid(it); IteratorNext(it))
     {
-        ItemIteratorHandle it(this);
-        while (IterValid(it))
+        if (IteratorCurrent(it))
         {
-            if (IteratorCurrent(it))
-            {
-                CCItem *item = IteratorCurrent(it);
-                out->push_back(item);
-            }
-            IteratorNext(it);
+            CCItem *item = IteratorCurrent(it);
+            out->push_back(item);
         }
     }
 }
