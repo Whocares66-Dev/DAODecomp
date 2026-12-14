@@ -39,14 +39,14 @@ class DebugLineBatch
                   unsigned int *colours); // 0x0053BDB0
 
     Multithreading::Mutex mutex;                // +0x0: the constructor builds it with Mutex(true, 0) 0x004CB280
-    unsigned int vertexStride;                  // +0x20 structs.csv
+    unsigned int vertexStride;                  // +0x20
     Graphics::VertexRenderStream *vertexBuffer; // +0x24
-    unsigned int bufferBytes;                   // +0x28 structs.csv
+    unsigned int bufferBytes;                   // +0x28
     void *cpuBuffer;                            // +0x2C
     // +0x30: the graphics driver: the constructor calls its CreateVertexStream
     // (slot 0x54) and CreateBatchWithPrimitive (slot 0x68)
-    Graphics::GraphicsDriver *device;   // +0x30 structs.csv
+    Graphics::GraphicsDriver *device;   // +0x30
     Graphics::Batch *vertexDeclaration; // +0x34
-    unsigned int usedLines;             // +0x38 structs.csv
+    unsigned int usedLines;             // +0x38
 };
 } // namespace Physics
