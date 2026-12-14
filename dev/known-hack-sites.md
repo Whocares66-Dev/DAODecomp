@@ -173,7 +173,6 @@ A site is listed when removing it changes at least one function. Sites whose rem
 
 | file | kind | site (text) |
 |---|---|---|
-| src/Conversation/CConversation.cpp | noinline | `template <> inline __declspec(noinline) ECBase::ECDynArray<Conversation::Participant>::ECDynArray(unsigned int` |
 | src/Save/SaveLoadProxy.cpp | noinline | `template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();` |
 | src/Conversation/Cutscene.cpp | barrier | `_ReadWriteBarrier();` |
 | src/Conversation/Cutscene.cpp | barrier | `_ReadWriteBarrier();` |
@@ -237,7 +236,8 @@ A site is listed when removing it changes at least one function. Sites whose rem
 
 Measured for the Conversation rows (each site removed alone, the rest of the file unchanged):
 - Participant ECDynArray(count) 0x007F17F0: the generic ECDynArray(count) uses the two-argument resize; without the
-  specialization 0x007F17F0 and vector::resize 0x007F16B0 change.
+  specialization 0x007F17F0 and vector::resize 0x007F16B0 change. A plain explicit specialization (not inline, so
+  never expanded) matches; the `inline __declspec(noinline)` it had is gone.
 - SkipLine: as plain `inline` it stays out of line and OfferReplies 0x007F1A40 is 933 bytes against 1100;
   ConversationFile::IsLineSkip is a call in the exe, so it is not that member.
 - Cutscene noinline instantiations: without them CollectDependencies 0x007D7180 / 0x007D7210 (push_back),

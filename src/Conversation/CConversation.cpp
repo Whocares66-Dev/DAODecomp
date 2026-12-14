@@ -1149,7 +1149,7 @@ void Conversation::MarkLineSeenInGame(int line)
 }
 
 // FUNCTION: 0x007F17F0 ECBase::ECDynArray<Conversation::Participant>::ECDynArray
-template <> inline __declspec(noinline) ECBase::ECDynArray<Conversation::Participant>::ECDynArray(unsigned int count)
+template <> ECBase::ECDynArray<Conversation::Participant>::ECDynArray(unsigned int count)
 {
     if (count > 0)
         resize(count);
