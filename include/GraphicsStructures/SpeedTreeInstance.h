@@ -83,24 +83,21 @@ class SpeedTreeInstance : public Physics::ISimulatable
             unsigned char visible : 1;
         };
     }; // +0x8
-    int serial;               // +0xC
-    SpeedTreeModel *model;    // +0x10
-    char pad_0014[0xC];       // +0x14 unproven
-    Math::Vector4f position;  // +0x20
-    Math::Vector4f tint;      // +0x30
-    Math::Vector4f tintFrond; // +0x40
-    Math::Vector4f tintLeaf;  // +0x50
-    float yaw;                // +0x60
-    float scale;              // +0x64
-    float windMatrixOffset;   // +0x68
-    bool drawBillboard;       // +0x6C
-    char pad_006D[0x3];       // +0x6D unproven
-    float billboardFade;      // +0x70
-    float lod;                // +0x74
-    int branchLod;            // +0x78
-    int frondLod;             // +0x7C
-    int leafLod[2];           // +0x80
-    char pad_0088[8];
+    int serial;                // +0xC
+    SpeedTreeModel *model;     // +0x10
+    Math::Vector4f position;   // +0x20
+    Math::Vector4f tint;       // +0x30
+    Math::Vector4f tintFrond;  // +0x40
+    Math::Vector4f tintLeaf;   // +0x50
+    float yaw;                 // +0x60
+    float scale;               // +0x64
+    float windMatrixOffset;    // +0x68
+    bool drawBillboard;        // +0x6C
+    float billboardFade;       // +0x70
+    float lod;                 // +0x74
+    int branchLod;             // +0x78
+    int frondLod;              // +0x7C
+    int leafLod[2];            // +0x80
     __m128 renderTransform[4]; // +0x90
     float yawVector[4];        // +0xD0
     // +0xE0: the physics object the scene made for this tree
@@ -113,16 +110,13 @@ class SpeedTreeInstance : public Physics::ISimulatable
     float branchAlpha;                          // +0xEC
     float frondAlpha;                           // +0xF0
     float leafAlpha[2];                         // +0xF4
-    char pad_00FC[0x4];                         // +0xFC unproven
     Math::Vector4f sphereCenter;                // +0x100
     float size;                                 // +0x110
     unsigned short billboardId;                 // +0x114
     signed char drawDistanceStep;               // +0x116
-    char pad_0117[0x1];                         // +0x117 unproven
     float nearDistanceSquared;                  // +0x118
     float farDistanceSquared;                   // +0x11C
     Graphics::IRenderableNode::Head partition;  // +0x120
     int slotIndex;                              // +0x128
-    char pad_012C[0x4];                         // +0x12C to the end, unproven
 };
 } // namespace GraphicsStructures
