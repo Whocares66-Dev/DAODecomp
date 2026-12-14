@@ -32,8 +32,8 @@ inline int CBWCXor::XorInPlace(unsigned char *buffer, unsigned int length, unsig
     return 1;
 }
 
-inline int CBWCXor::XorBuffer(unsigned char *source, unsigned int length, unsigned char *destination, unsigned int *written,
-                              unsigned char *error)
+inline int CBWCXor::XorBuffer(unsigned char *source, unsigned int length, unsigned char *destination,
+                              unsigned int *written, unsigned char *error)
 {
     unsigned int idx = 0;
     for (unsigned int i = 0; i < length; i++)
@@ -49,14 +49,12 @@ inline int CBWCXor::XorBuffer(unsigned char *source, unsigned int length, unsign
     return 1;
 }
 
-// From src/Resources/0x004EEED0_CBWCXor_SetKey.cpp
 // FUNCTION: 0x004EEED0
 int CBWCXor::SetKey(void *data, unsigned int length, unsigned char *status)
 {
     return SetState(data, length);
 }
 
-// From src/Resources/0x004EEEF0_CBWCXor_SetState.cpp
 // FUNCTION: 0x004EEEF0
 int CBWCXor::SetState(void *data, unsigned int length)
 {
@@ -73,7 +71,6 @@ int CBWCXor::SetState(void *data, unsigned int length)
     return 1;
 }
 
-// From src/Resources/0x004EEF40_CBWCXor_GetStateSize.cpp
 // FUNCTION: 0x004EEF40
 int CBWCXor::GetStateSize(unsigned int *out)
 {
@@ -81,7 +78,6 @@ int CBWCXor::GetStateSize(unsigned int *out)
     return 1;
 }
 
-// From src/Resources/0x004EEF60_CBWCXor_GetState.cpp
 // FUNCTION: 0x004EEF60
 int CBWCXor::GetState(void *dest)
 {
@@ -89,28 +85,25 @@ int CBWCXor::GetState(void *dest)
     return 1;
 }
 
-// From src/Resources/0x004EEF80_CBWCXor_Encrypt.cpp
 // FUNCTION: 0x004EEF80
-int CBWCXor::Encrypt(unsigned char *src, unsigned int length, unsigned char *dst, unsigned int *written, unsigned char *error)
+int CBWCXor::Encrypt(unsigned char *src, unsigned int length, unsigned char *dst, unsigned int *written,
+                     unsigned char *error)
 {
     return XorBuffer(src, length, dst, written, error);
 }
 
-// From src/Resources/0x004EEFE0_CBWCXor_EncryptInPlace.cpp
 // FUNCTION: 0x004EEFE0
 int CBWCXor::EncryptInPlace(unsigned char *buf, unsigned int length, unsigned int *written, unsigned char *error)
 {
     return XorInPlace(buf, length, written, error);
 }
 
-// From src/Resources/0x004EF040_CBWCXor_GetEncryptedSize.cpp
 // FUNCTION: 0x004EF040
 int CBWCXor::GetEncryptedSize(unsigned int size, unsigned int *out)
 {
     return GetSize(size, out);
 }
 
-// From src/Resources/0x004EF060_CBWCXor_CBWCXor.cpp
 // FUNCTION: 0x004EF060
 CBWCXor::CBWCXor()
 {
@@ -118,7 +111,8 @@ CBWCXor::CBWCXor()
     memset(key, 0, kXorMaxKeyLength);
 }
 
-int CBWCXor::Decrypt(unsigned char *src, unsigned int length, unsigned char *dst, unsigned int *written, unsigned char *error)
+int CBWCXor::Decrypt(unsigned char *src, unsigned int length, unsigned char *dst, unsigned int *written,
+                     unsigned char *error)
 {
     return XorBuffer(src, length, dst, written, error);
 }
