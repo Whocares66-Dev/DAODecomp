@@ -93,13 +93,13 @@ class __declspec(align(16)) Actor
         ClipRecord(const ClipRecord &src);
         bool operator==(const ClipRecord &other)
         {
-            return name == other.name && desc == other.desc && f38 == other.f38 && f3c == other.f3c &&
-                   action == other.action;
+            return name == other.name && desc == other.desc && startTime == other.startTime &&
+                   stopTime == other.stopTime && action == other.action;
         }
         ECBase::ECString name;       // +0x00
         ECBase::ECString desc;       // +0x1C
-        float f38;                   // +0x38
-        float f3c;                   // +0x3C
+        float startTime;             // +0x38
+        float stopTime;              // +0x3C
         ActionPlayAnimation *action; // +0x40
     };
 

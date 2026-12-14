@@ -395,9 +395,9 @@ EC::Cutscene::Actor::ClipRecord::ClipRecord(const ECBase::ECString &n, const ECB
                                             float stop, ActionPlayAnimation *action)
     : name(n), desc(clipName)
 {
-    f38 = start;
+    startTime = start;
     this->action = action;
-    f3c = stop;
+    stopTime = stop;
 }
 
 // FUNCTION: 0x007CCDF0
@@ -717,8 +717,8 @@ FixedArray<ECBase::ECString>::FixedArray(unsigned int count)
 // FUNCTION: 0x007CD7F0
 EC::Cutscene::Actor::ClipRecord::ClipRecord(const ClipRecord &src) : name(src.name), desc(src.desc)
 {
-    f38 = src.f38;
-    f3c = src.f3c;
+    startTime = src.startTime;
+    stopTime = src.stopTime;
     action = src.action;
 }
 
@@ -3677,7 +3677,7 @@ void EC::Cutscene::Actor::RemoveAnimationsNotCovering(float time)
     while (i < clipRecords.InlineSize())
     {
         ClipRecord *r = &clipRecords[i];
-        if (r->f38 > time || r->f3c <= time)
+        if (r->startTime > time || r->stopTime <= time)
         {
             RemoveAnimation(&r->name, &r->desc);
             r->action->UndoAppliedGad();
