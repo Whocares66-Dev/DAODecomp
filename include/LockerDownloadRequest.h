@@ -16,5 +16,5 @@ class LockerDownloadRequest
     ECBase::ECString second; // +0x20
     int resourceType;        // +0x3C
     int category;            // +0x40
-    bool flag44;             // +0x44
+    bool overwrite;          // +0x44
 };

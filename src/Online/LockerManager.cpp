@@ -102,7 +102,7 @@ LockerDownloadRequest::LockerDownloadRequest(const LockerDownloadRequest &other)
 {
     resourceType = other.resourceType;
     category = other.category;
-    flag44 = other.flag44;
+    overwrite = other.overwrite;
 }
 
 // FUNCTION: 0x00491300
@@ -131,7 +131,7 @@ LockerUploadRequest::~LockerUploadRequest()
 LockerDownloadRequest::LockerDownloadRequest()
 {
     state = -1;
-    flag44 = true;
+    overwrite = true;
 }
 
 // FUNCTION: 0x00491460
@@ -427,7 +427,7 @@ bool LockerManager::StartDownload()
     ECBase::ECString extension = ECFileAccess::Aliases::Get()->GetExtensionForType(type);
     ECBase::ECString path = second + "\\" + first + L"." + extension;
     unsigned int disposition = DAT_00AF0450;
-    if (request.flag44)
+    if (request.overwrite)
     {
         disposition = DAT_00AF0454;
     }
