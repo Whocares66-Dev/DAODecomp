@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "Math/Vector3Scale.h"
 #include "Math/Vector3f.h"
 #include "MeleeRing.h"
 #include "MeleeRings.h"
@@ -532,11 +533,6 @@ unsigned int MeleeRing::WidthInPlaces(float width)
     return result;
 }
 
-static inline Math::Vector4f ScaledXYZ(const Math::Vector4f &v, float s)
-{
-    return Math::Vector4f(v.x * s, v.y * s, v.z * s);
-}
-
 // FUNCTION: 0x007CBA90
 bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int areaId, float dist, float den,
                            float space, bool nearOK)
@@ -545,7 +541,8 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
     Math::Vector4f dir;
     PlaceDirection(&dir, &places[index]->lowCorner);
 
-    Math::Vector4f startOffset = ScaledXYZ(dir, den);
+    Math::Vector4f startOffset;
+    Vector3::Scale3(&startOffset, &dir, den);
 
     Math::Vector4f point;
     point.v = _mm_add_ps(centre.v, startOffset.v);
@@ -566,7 +563,8 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
             do
             {
                 Math::Vector4f candidate = MakeVector4f(centre.v);
-                Math::Vector4f nextOffset = ScaledXYZ(dir, testDistance);
+                Math::Vector4f nextOffset;
+                Vector3::Scale3(&nextOffset, &dir, testDistance);
                 candidate.v = _mm_add_ps(candidate.v, nextOffset.v);
                 point.v = candidate.v;
                 if (PointFits(&point, areaId, space))
