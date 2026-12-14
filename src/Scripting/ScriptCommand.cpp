@@ -1204,23 +1204,6 @@ static inline int SecondsToMilliseconds(float seconds)
     return static_cast<int>(seconds * 1000.0);
 }
 
-static __forceinline bool TryGetObjectProperty(CCObject *obj, int propertyId, int &result)
-{
-    switch (propertyId)
-    {
-    case 0x8d:
-        result = obj->IsActive() != 0;
-        return true;
-    case 0xc0:
-        result = obj->GetEffectsFlags();
-        return true;
-    case 0x2a5:
-        result = obj->interactive != 0;
-        return true;
-    }
-    return false;
-}
-
 extern ECBase::ECString g_partyPickerName;
 
 static inline const ECBase::ECString &NamedCreatureTag(const ECBase::ECString &tag)
@@ -12955,107 +12938,125 @@ int CVirtualMachineCommands::GetObjectProperty(int propertyId, int argc)
     CCItem *item = 0;
     CCPlaceable *placeable = 0;
     CCAreaOfEffectObject *aoe = 0;
-    if (obj != 0 && !TryGetObjectProperty(obj, propertyId, result))
+    if (obj != 0)
     {
-        bool found = false;
-        creature = obj->GetCreature();
-        if (creature != 0)
+        bool found = true;
+        switch (propertyId)
         {
-            found = true;
-            switch (propertyId)
-            {
-            case 0xa0:
-                if (creature->combatData)
-                    result = creature->combatData->WeaponsDrawn();
-                break;
-            case 0xa4:
-                result = creature->IsPerceivingHostiles();
-                break;
-            case 0xa5: {
-                CCParty *party = creature->GetParty();
-                if (party)
-                    result = party->IsPerceivingHostiles();
-                break;
-            }
-            case 0x146:
-                result = creature->HasTopDeathEffect(first > 0);
-                break;
-            case 0x162:
-                result = creature->GetWeaponStyle();
-                break;
-            case 0x267: {
-                CCCreatureStats *stats = creature->stats.Get();
-                result = stats->CountAbilities(first, second);
-                break;
-            }
-            case 0x2f7:
-                result = creature->stealthMode;
-                break;
-            case 0x2fd:
-                result = creature->trackable;
-                break;
-            default:
-                found = false;
-                break;
-            }
+        case 0x8d:
+            result = obj->IsActive() != 0;
+            break;
+        case 0xc0:
+            result = obj->GetEffectsFlags();
+            break;
+        case 0x2a5:
+            result = obj->interactive != 0;
+            break;
+        default:
+            found = false;
+            break;
         }
-
         if (!found)
         {
-            item = obj->AsItem();
-            if (item != 0)
+            creature = obj->GetCreature();
+            if (creature != 0)
             {
                 found = true;
                 switch (propertyId)
                 {
-                case 0xbe:
-                    result = item->abilityId.Get();
+                case 0xa0:
+                    if (creature->combatData)
+                        result = creature->combatData->WeaponsDrawn();
                     break;
-                case 0x127:
-                    result = item->droppable != 0;
+                case 0xa4:
+                    result = creature->IsPerceivingHostiles();
                     break;
-                case 0x170:
-                    result = item->unique.Get();
+                case 0xa5: {
+                    CCParty *party = creature->GetParty();
+                    if (party)
+                        result = party->IsPerceivingHostiles();
                     break;
-                case 0x281:
-                    result = item->stealable != 0;
+                }
+                case 0x146:
+                    result = creature->HasTopDeathEffect(first > 0);
                     break;
-                case 0x286:
-                    result = item->damaged.Get();
+                case 0x162:
+                    result = creature->GetWeaponStyle();
+                    break;
+                case 0x267: {
+                    CCCreatureStats *stats = creature->stats.Get();
+                    result = stats->CountAbilities(first, second);
+                    break;
+                }
+                case 0x2f7:
+                    result = creature->stealthMode;
+                    break;
+                case 0x2fd:
+                    result = creature->trackable;
                     break;
                 default:
                     found = false;
                     break;
                 }
             }
-        }
 
-        if (!found)
-        {
-            placeable = obj->AsPlaceable();
-            if (placeable != 0)
+            if (!found)
             {
-                found = true;
-                switch (propertyId)
+                item = obj->AsItem();
+                if (item != 0)
                 {
-                case 0x19b:
-                    result = placeable->trapDetection;
-                    break;
-                case 0x19d:
-                    result = placeable->trapDisarm;
-                    break;
-                default:
-                    found = false;
-                    break;
+                    found = true;
+                    switch (propertyId)
+                    {
+                    case 0xbe:
+                        result = item->abilityId.Get();
+                        break;
+                    case 0x127:
+                        result = item->droppable != 0;
+                        break;
+                    case 0x170:
+                        result = item->unique.Get();
+                        break;
+                    case 0x281:
+                        result = item->stealable != 0;
+                        break;
+                    case 0x286:
+                        result = item->damaged.Get();
+                        break;
+                    default:
+                        found = false;
+                        break;
+                    }
                 }
             }
-        }
 
-        if (!found)
-        {
-            aoe = obj->AsAreaOfEffectObject();
-            if (aoe != 0 && propertyId == 0x14e)
-                result = aoe->flags;
+            if (!found)
+            {
+                placeable = obj->AsPlaceable();
+                if (placeable != 0)
+                {
+                    found = true;
+                    switch (propertyId)
+                    {
+                    case 0x19b:
+                        result = placeable->trapDetection;
+                        break;
+                    case 0x19d:
+                        result = placeable->trapDisarm;
+                        break;
+                    default:
+                        found = false;
+                        break;
+                    }
+                }
+            }
+
+            if (!found)
+            {
+                aoe = obj->AsAreaOfEffectObject();
+                if (aoe != 0 && propertyId == 0x14e)
+                    result = aoe->flags;
+            }
         }
     }
     int pushed = g_pVirtualMachine->StackPushInteger(result);
