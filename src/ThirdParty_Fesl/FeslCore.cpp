@@ -2956,12 +2956,13 @@ int __cdecl FUN_0041FEB0(char *buffer, int size, const char *text)
         goto ready;
     do
     {
-        if (Byte(*p) <= ' ')
+        const Byte current = *p;
+        if (current <= ' ')
         {
             ++p;
             continue;
         }
-        if (DAT_00ae1108[Byte(*p)] == 1)
+        if (DAT_00ae1108[current] == 1)
             goto ready;
         _ReadBarrier();
         Byte a = DAT_00ae1108[Byte(*p)];
