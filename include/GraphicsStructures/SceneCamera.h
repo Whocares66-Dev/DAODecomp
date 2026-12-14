@@ -57,7 +57,6 @@ class SceneCamera : public Graphics::ICamera
     Graphics::ICamera *sceneCamera;         // +0x24
     Graphics::ISceneInstance *scene;        // +0x28
     unsigned char ownsScene;                // +0x2C
-    char pad_002D[0x3];                     // +0x2D unproven
     Vector3f shakeOffset;                   // +0x30: SetVec120 stores all four lanes at 0x00537B80
 };
 } // namespace GraphicsStructures
