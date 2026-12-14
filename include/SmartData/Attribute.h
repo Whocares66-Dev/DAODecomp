@@ -631,8 +631,7 @@ Attribute<T, L, S, N>::Attribute(const Attribute &other) throw() : S<T>(other.va
 template <class T, template <class> class L, template <class> class S, class N>
 T Attribute<T, L, S, N>::Get() const throw()
 {
-    __assume(this != 0);
-    return static_cast<const S<T> *>(this)->value;
+    return this->value;
 }
 
 template <class T, template <class> class L, template <class> class S, class N>

@@ -175,9 +175,8 @@
 #include "Gff4/RootedFile.h"
 #include "CCCreature/LockedQueue.h"
 
-// Kept here (measured 2026-12-08): with the header's primary Get (non-inline template member, with or without its
-// __assume) CCCreature::OnGroupChanged 0x006B8250 is 21 bytes off (the two Get() temporaries passed to push_back
-// get two slots); not a declaration-count tie (declcount_probe --at top, k = 0..8: none match).
+// With the primary Get, OnGroupChanged (0x006B8250) uses two stack slots for the values passed to push_back.
+// The executable reuses one slot for both calls.
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
@@ -10619,31 +10618,21 @@ void CCCreature::MoveLootToBag(CCPlaceable *bag)
         } while (weaponSet < count);
     }
 
+    for (ItemIteratorHandle it1(inventory.Get()); it1.IsValid(); IteratorNext(it1))
     {
-        ItemIteratorHandle it1(inventory.Get());
-        while (it1.IsValid())
-        {
-            if (IteratorCurrent(it1) && IteratorCurrent(it1)->droppable)
-            {
-                CCItem *item = IteratorCurrent(it1);
-                ItemLocation *dest = bag->inventory.Get();
-                ItemLocation::MoveItemFindingPlace(item, dest);
-            }
-            IteratorNext(it1);
-        }
+        if (!IteratorCurrent(it1) || !IteratorCurrent(it1)->droppable)
+            continue;
+        CCItem *item = IteratorCurrent(it1);
+        ItemLocation *dest = bag->inventory.Get();
+        ItemLocation::MoveItemFindingPlace(item, dest);
     }
+    for (ItemIteratorHandle it2(equipment.Get()); it2.IsValid(); IteratorNext(it2))
     {
-        ItemIteratorHandle it2(equipment.Get());
-        while (it2.IsValid())
-        {
-            if (IteratorCurrent(it2) && IteratorCurrent(it2)->droppable)
-            {
-                CCItem *item = IteratorCurrent(it2);
-                ItemLocation *dest = bag->inventory.Get();
-                ItemLocation::MoveItemFindingPlace(item, dest);
-            }
-            IteratorNext(it2);
-        }
+        if (!IteratorCurrent(it2) || !IteratorCurrent(it2)->droppable)
+            continue;
+        CCItem *item = IteratorCurrent(it2);
+        ItemLocation *dest = bag->inventory.Get();
+        ItemLocation::MoveItemFindingPlace(item, dest);
     }
 
     ECBase::ECDynArray<CCItem *> vec(0);

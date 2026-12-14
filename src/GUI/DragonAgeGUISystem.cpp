@@ -3732,7 +3732,7 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, ECBase::ECDy
     static ECBase::ECDynArray<unsigned int> s_creatureIds(0);
     static ECBase::ECDynArray<float> s_creaturePositions(0);
     static ECBase::ECDynArray<unsigned int> s_creatureFlags(0);
-    if (sceneId == 42 && !minimapOpen.Get())
+    if (sceneId == ScriptConst::GUI_MINIMAP && !minimapOpen.Get())
         return;
     GUIScene *scene = Scene(sceneId);
     if (!scene)
@@ -3741,9 +3741,8 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, ECBase::ECDy
     if (!movie)
         return;
     float &timer = mapUpdateElapsed;
-    double delta = dt;
-    timer = (delta + timer);
-    if (!(timer >= 0.06666667014360428f) && sceneId == 42)
+    timer += dt;
+    if (!(timer >= 1.0f / 15.0f) && sceneId == ScriptConst::GUI_MINIMAP)
         return;
     unsigned int n = creatures.size();
     unsigned int count = n + 1;
@@ -3761,32 +3760,27 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, ECBase::ECDy
     s_creaturePositions[1] = center.y;
     float orientation = GameModeExplore::s_cameraOrientationY.Get();
     s_creaturePositions[2] = orientation;
-    s_creatureFlags[0] = 0;
-    if (n > 0)
+    *s_creatureFlags.GetOrDefault(0) = 0;
+    for (unsigned int i = 0; i < n; ++i)
     {
-        unsigned int i = 0;
-        do
+        CCCreature *c = g_clientExoApp->GetCreatureById(creatures[i]);
+        if (c)
         {
-            CCCreature *c = g_clientExoApp->GetCreatureById(creatures[i]);
-            if (c)
-            {
-                float *p = c->UpdateMapIconPosition(timer);
-                Math::Vector4f pos, out;
-                WorldToMapPosition(&pos, p[0], p[1]);
-                float radius = sceneId == 42 ? 73.0f : 0.0f;
-                bool inside = true;
-                pos.v = ClampToMapRadius(&out, pos.x, pos.y, center.x, center.y, radius, &inside)->v;
-                unsigned int id = c->CGameObject_data.Get();
-                s_creatureIds[i + 1] = id;
-                s_creaturePositions[(i + 1) * 3] = pos.x;
-                s_creaturePositions[(i + 1) * 3 + 1] = pos.y;
-                s_creaturePositions[(i + 1) * 3 + 2] = pos.z;
-                s_creatureFlags[i + 1] = c->GetMinimapFlags();
-                if (inside)
-                    s_creatureFlags[i + 1] += 16;
-            }
-            ++i;
-        } while (i < n);
+            float *p = c->UpdateMapIconPosition(timer);
+            Math::Vector4f pos, out;
+            WorldToMapPosition(&pos, p[0], p[1]);
+            float radius = sceneId == ScriptConst::GUI_MINIMAP ? 73.0f : 0.0f;
+            bool inside = true;
+            pos.v = ClampToMapRadius(&out, pos.x, pos.y, center.x, center.y, radius, &inside)->v;
+            unsigned int id = c->CGameObject_data.Get();
+            s_creatureIds[i + 1] = id;
+            s_creaturePositions[(i + 1) * 3] = pos.x;
+            s_creaturePositions[(i + 1) * 3 + 1] = pos.y;
+            s_creaturePositions[(i + 1) * 3 + 2] = pos.z;
+            *s_creatureFlags.GetOrDefault(i + 1) = c->GetMinimapFlags();
+            if (inside)
+                *s_creatureFlags.GetOrDefault(i + 1) += 16;
+        }
     }
     movie->GetMovieView()->SetVariableArraySize("SharedLibrary.SharedMap.BatchCreatureIDs", count, GFxMovie::SV_Sticky);
     movie->GetMovieView()->SetVariableArraySize("SharedLibrary.SharedMap.BatchCreaturePositionsOrientations", count * 3,
@@ -3800,7 +3794,7 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, ECBase::ECDy
                                             s_creaturePositions.GetData(), count * 3, GFxMovie::SV_Sticky);
     movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "SharedLibrary.SharedMap.BatchCreatureFlags", 0,
                                             s_creatureFlags.GetData(), count, GFxMovie::SV_Sticky);
-    if (sceneId == 42)
+    if (sceneId == ScriptConst::GUI_MINIMAP)
         movie->Invoke("MiniMap.Instance.UpdateMinimap", 0, 0, 0);
     timer = 0;
 }
