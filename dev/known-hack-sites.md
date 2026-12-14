@@ -120,10 +120,6 @@ A site is listed when removing it changes at least one function. Sites whose rem
 
 | file | kind | site (text) |
 |---|---|---|
-| src/Conversation/CAmbientDialogManager.cpp | noinline | `inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)` |
-| src/Conversation/CConversation.cpp | barrier | `(value == DeactivateOnStart && (_ReadWriteBarrier(), true)))` |
-| src/Conversation/CConversation.cpp | barrier | `(value == DeactivateOnEnd && (_ReadWriteBarrier(), true)))))` |
-| src/Conversation/CConversation.cpp | noinline | `template __declspec(noinline) bool std::vector<unsigned int>::empty() const;` |
 | src/Conversation/CConversation.cpp | noinline | `template <> inline __declspec(noinline) ECBase::ECDynArray<Conversation::Participant>::ECDynArray(unsigned int` |
 | src/Save/SaveLoadProxy.cpp | noinline | `template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();` |
 | src/Conversation/Cutscene.cpp | barrier | `_ReadWriteBarrier();` |
@@ -159,6 +155,54 @@ A site is listed when removing it changes at least one function. Sites whose rem
 | src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void NoiseVector::resize(size_type);` |
 | src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void CurveVector::resize(size_type);` |
 | src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void std::list<void *>::push_back(void *const &);` |
+| src/Conversation/CConversation.cpp | forceinline | `static __forceinline bool SkipLine(const Gff4::ImageView &image, unsigned line)` |
+| src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(EC::Cutscene::Actor *const &);` |
+| src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void NoiseVector::resize(size_type);` |
+| src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void CurveVector::resize(size_type);` |
+| src/Conversation/Cutscene.cpp | volatile | `static inline float RoundFloat(volatile float x)` |
+| src/Conversation/Cutscene.cpp | volatile | `inline double TimeValue(const volatile float &x)` |
+| src/Conversation/Cutscene.cpp | barrier | `_ReadBarrier();` (ActionJumpToPlace::Update) |
+| src/Conversation/Cutscene.cpp | barrier | `_ReadBarrier();` (ActionJumpToCamera::ApplyLookAtPitch) |
+| src/Conversation/Cutscene.cpp | barrier | `_WriteBarrier();` (CutscenePlayer::ApplyHenchmanActions) |
+| src/Conversation/Cutscene.cpp | barrier, forceinline | `_ReadBarrier();` in `static __forceinline void InitStageCamera` (ActionJumpToCamera::Update) |
+| src/Save/SaveGame.cpp | volatile | `static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)` |
+| src/Save/SaveGame.cpp | volatile | `AddOffset(*(volatile int *)&blockOffset, GetFieldOffset(static_cast<volatile Gff4::Field *>(f))),` |
+| src/Save/SaveGame.cpp | noinline | `template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();` |
+| src/Save/SaveGame.cpp | noinline | `template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();` |
+| src/Save/SaveLoadProxy.cpp | barrier | `_ReadWriteBarrier();` |
+| src/Save/SaveLoadProxy.cpp | barrier | `_ReadWriteBarrier();` |
+| src/Save/SaveLoadProxy.cpp | barrier | `_ReadWriteBarrier();` |
+| src/Save/SaveLoadProxy.cpp | volatile | `void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, void *destLocString, unsigned int *volatile outCl` |
+| src/Save/SaveLoadProxy.cpp | volatile | `int kind = saves.At(0, static_cast<SaveFileInfo **const volatile &>(saves.storage.first))->saveType.Get();` |
+| src/Save/SaveLoadProxy.cpp | volatile | `volatile bool done = false;` |
+| src/Save/SaveLoadProxy.cpp | noinline | `template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();` |
+| src/Save/SaveLoadProxy.cpp | noinline | `inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()` |
+| src/Save/SaveLoadProxy.cpp | noinline | `inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::front(` |
+| src/Save/SaveLoadProxy.cpp | noinline | `template __declspec(noinline) std::vector<SaveLoadProxy::SaveEntry>::~vector();` |
+| src/Save/SaveLoadProxy.cpp | noinline | `template <> inline __declspec(noinline) bool DefaultSet<int>::Contains(const int *key)` |
+| src/Save/SaveLoadProxy.cpp | noinline | `template <> inline __declspec(noinline) void DefaultSet<int>::Insert(const int *value)` |
+
+Measured for the Conversation rows (each site removed alone, the rest of the file unchanged):
+- Participant ECDynArray(count) 0x007F17F0: the generic ECDynArray(count) uses the two-argument resize; without the
+  specialization 0x007F17F0 and vector::resize 0x007F16B0 change.
+- SkipLine: as plain `inline` it stays out of line and OfferReplies 0x007F1A40 is 933 bytes against 1100;
+  ConversationFile::IsLineSkip is a call in the exe, so it is not that member.
+- Cutscene noinline instantiations: without them CollectDependencies 0x007D7180 / 0x007D7210 (push_back),
+  ActionShake::ActionShake 0x007DA990 (NoiseVector::resize), LoadCurves 0x007D90A0 and CutscenePlayer::Load
+  0x007E1910 (CurveVector::resize) inline the members the exe calls.
+- RoundFloat, RealignOrientation 0x007D0850: the exe rounds |dot| to float twice through one slot
+  (`fstp [s]; fld [s]; fstp [s]; fld [s]`) before keeping it as a double. `fabs(d)`, `fabsf(d)`, casts, a float
+  local, `cos(half)` with a float `absd`, and inline Abs helpers returning `(float)fabs((double)x)` or `fabs(x)` all
+  give one rounding (349 or 351 bytes against 357).
+- TimeValue, ActionMoveSpline::Update 0x007D32F0: the exe loads `tLocal` before `start` (`fld [ebp+0xc]; fadd
+  [esi+4]`); `tLocal + start`, a `const float &` alias and a non-volatile TimeValue give the other x87 operand order
+  (12 bytes).
+- ApplyLookAtPitch 0x007DE220: without the barrier `actor` is reloaded before `stagePosition` is loaded (10 bytes).
+- ApplyHenchmanActions 0x007DF120: without the barrier the entry offset is loaded before the image pair (15 bytes);
+  GenericRef filled member by member in four orders, an aggregate initializer and an entry reference: 23 to 244.
+- InitStageCamera / ActionJumpToCamera::Update 0x007DF2F0: the exe keeps `actor` in edx and reloads `player` from
+  it in the default-camera branch. Without the barrier, or written in place with `stage.IsValid()`, the player
+  load is shared (421 bytes against 427); as plain `inline` the helper is not inlined (63 bytes).
 
 ## Stand-ins in src/Game/CCPlaceable.cpp (attempted replacements, all negative)
 
@@ -352,3 +396,19 @@ Each was removed in a copy and the unit byte-checked; the result is given.
 - SaveGame.cpp gotos in GetPlayerCharCharStruct 0x00643420 / IsSupportedVersion 0x00645510, CNetLayer.cpp gotos in
   RecordSessionEntryPing 0x00A33C30 / RegisterListedHostEndpoints 0x00A352D0, ContentManager.cpp in
   RefreshPurchaseState 0x004AB470: structured forms change the size by 1 to 26 bytes.
+## Kept in src/GameModes
+
+Each removed alone, the rest of the file unchanged:
+- GameModeExplore.cpp `vector<unsigned>::size` noinline: RefreshObjectGlow 0x0070D2B0 and ClearAllGlow 0x0070D410 change;
+  `pair<list<Command *>::iterator, bool>::pair` noinline: GetHostileTargetOfCreature 0x0070F2F0 (292 against 261);
+  `ECDynArray<CCCreature *>::operator[]` noinline: PerformActionOnTarget 0x00712830 (1540 against 1452).
+- GameModeExplore.cpp DisplayGuiStatus (`__forceinline`, ECString by value): plain `inline`, a named local and a
+  temporary at the call all change BeginTargeting 0x0070BA30 (228, 321, 312 bytes against 313).
+- GameModeExplore.cpp IsInsideAimedArea: as plain `inline` it is not inlined (MarkAimedArea 0x00710B90 636 against 995).
+- GameModeExplore.cpp GetObjectCursorName 0x0070CDA0 `_ReadWriteBarrier()` before `Assign(L"invalid")`: the exe keeps
+  the in-party `standard` block with `push; mov ecx,edi` and jumps back into it for `action != -1`. Without the
+  barrier the else-standard is merged into the flags&4 block (645 bytes); `isInParty || action != -1`,
+  `!isInParty && action == -1` and `else if (action != -1)` give 24 to 341 differing bytes.
+- GameModeDialog.cpp IsSpeakerVoiceFinished: as plain `inline` Update 0x0068DDD0 is 1014 bytes against 1147.
+- GameModePartyPicker.cpp `vector<unsigned>::resize` noinline: the constructor 0x0076BAB0 changes;
+  `StageEntryArray::operator[]` noinline: ApplyPartyChanges 0x00766C10 (1165 against 1095).
