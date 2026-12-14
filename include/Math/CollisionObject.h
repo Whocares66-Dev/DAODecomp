@@ -7,7 +7,7 @@ namespace Math
 class CollisionObject
 {
   public:
-    __forceinline CollisionObject()
+    CollisionObject()
     {
     }
     virtual ~CollisionObject()
