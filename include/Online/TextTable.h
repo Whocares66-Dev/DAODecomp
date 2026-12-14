@@ -10,7 +10,7 @@ class TextTable
 {
   public:
     // Inline: InputNames::NameByWord's constructor 0x00882160 zeroes +0xC and default-constructs the text.
-    __forceinline TextTable() : reserved0C(0)
+    TextTable() : reserved0C(0)
     {
     }
     TextTable(ECBase::ECString s);     // ctor (named TextTable_name in address library)
