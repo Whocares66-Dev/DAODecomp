@@ -24,6 +24,7 @@
 #include "Gff4/FieldIds.h"
 #include "Math/Point4f.h"
 #include "Gff4/TypeWord.h"
+#include "Gff4/FieldTypeCode.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GUI/HeadPreset.h"
 #include "Math/Vector4f.h"
@@ -887,25 +888,25 @@ namespace GraphicsStructures
 Morph::NodeTemplates Morph::AddNodeTemplates(Gff4::FlatFile *flatFile)
 {
     Gff4::Template position(0x6d727074);
-    AddField(position, Gff4::FieldId::Name, 0xe);
-    AddField(position, Gff4::FieldId::MorphTextureName, 0xe);
+    AddField(position, Gff4::FieldId::Name, Gff4::kFieldTypeString);
+    AddField(position, Gff4::FieldId::MorphTextureName, Gff4::kFieldTypeString);
     unsigned int positionIndex = flatFile->AddAlignedTemplate(&position);
 
     Gff4::Template vector(0x6d727076);
-    AddField(vector, Gff4::FieldId::Name, 0xe);
+    AddField(vector, Gff4::FieldId::Name, Gff4::kFieldTypeString);
     AddField(vector, Gff4::FieldId::Vector4fList, 0x8000000c);
     unsigned int vectorIndex = flatFile->AddAlignedTemplate(&vector);
 
     Gff4::Template factor(0x6d727066);
-    AddField(factor, Gff4::FieldId::Name, 0xe);
-    AddField(factor, Gff4::FieldId::MorphFloatParamValue, 8);
+    AddField(factor, Gff4::FieldId::Name, Gff4::kFieldTypeString);
+    AddField(factor, Gff4::FieldId::MorphFloatParamValue, Gff4::kFieldTypeFloat32);
     unsigned int factorIndex = flatFile->AddAlignedTemplate(&factor);
 
     Gff4::Template node(0x65646f6e);
-    AddField(node, Gff4::FieldId::Name, 0xe);
-    AddField(node, Gff4::FieldId::Position, 10);
+    AddField(node, Gff4::FieldId::Name, Gff4::kFieldTypeString);
+    AddField(node, Gff4::FieldId::Position, Gff4::kFieldTypeVector3f);
     AddField(node, Gff4::FieldId::MeshStreamVertexData, 0x80000008);
-    AddField(node, Gff4::FieldId::MeshStreamVertexCount, 4);
+    AddField(node, Gff4::FieldId::MeshStreamVertexCount, Gff4::kFieldTypeUint32);
     AddField(node, Gff4::FieldId::MorphTextureParam, positionIndex | 0xc0000000);
     AddField(node, Gff4::FieldId::MorphVector4fParam, vectorIndex | 0xc0000000);
     AddField(node, Gff4::FieldId::MorphFloatParam, factorIndex | 0xc0000000);
@@ -946,7 +947,7 @@ unsigned char Morph::Write(unsigned int platformTag, unsigned char **outData, un
     Gff4::FlatFile file(0x50524f4d, 0x312e3056);
     NodeTemplates templates = AddNodeTemplates(&file);
     Gff4::Template def(0x70726f6d);
-    AddField(def, Gff4::FieldId::Name, 14);
+    AddField(def, Gff4::FieldId::Name, Gff4::kFieldTypeString);
     AddField(def, Gff4::FieldId::MorphParts, 0x8000000e);
     AddField(def, Gff4::FieldId::MorphTintFileNames, 0x8000000e);
     AddField(def, Gff4::FieldId::MorphNodes, templates.node | 0xc0000000);

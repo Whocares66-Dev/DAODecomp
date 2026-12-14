@@ -11,6 +11,7 @@
 #include "Math_FloatsToHalfFloats.h"
 #include "Gff4/FlatListRef.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "Online/NameValueMap.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
@@ -1331,53 +1332,53 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
 void GraphicsStructures::MeshBuilderXML2::DefineMeshTemplates()
 {
     Gff4::Template decl(0x6c636564);
-    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorStream, 5);
-    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorOffset, 5);
-    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorDatatype, 4);
-    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorUsage, 4);
-    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorUsageIndex, 4);
-    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorMethod, 4);
+    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorStream, Gff4::kFieldTypeSint32);
+    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorOffset, Gff4::kFieldTypeSint32);
+    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorDatatype, Gff4::kFieldTypeUint32);
+    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorUsage, Gff4::kFieldTypeUint32);
+    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorUsageIndex, Gff4::kFieldTypeUint32);
+    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorMethod, Gff4::kFieldTypeUint32);
     g_meshVertexDeclaratorTemplate = mesh.AddAlignedTemplate(&decl);
 
     Gff4::Template bnds(0x73646e62);
-    AddField(bnds, Gff4::FieldId::MeshBoundsBoxMin, 0xc);
-    AddField(bnds, Gff4::FieldId::MeshBoundsBoxMax, 0xc);
-    AddField(bnds, Gff4::FieldId::MeshBoundsSphere, 0xc);
+    AddField(bnds, Gff4::FieldId::MeshBoundsBoxMin, Gff4::kFieldTypeVector4f);
+    AddField(bnds, Gff4::FieldId::MeshBoundsBoxMax, Gff4::kFieldTypeVector4f);
+    AddField(bnds, Gff4::FieldId::MeshBoundsSphere, Gff4::kFieldTypeVector4f);
     g_meshChunkBoundsTemplate = mesh.AddAlignedTemplate(&bnds);
 
     Gff4::Template strm(0x6d727473);
     AddField(strm, Gff4::FieldId::MeshStreamVertexData, 0x80000000);
-    AddField(strm, Gff4::FieldId::MeshStreamVertexSize, 4);
-    AddField(strm, Gff4::FieldId::MeshStreamVertexCount, 4);
-    AddField(strm, Gff4::FieldId::MeshStreamFrequency, 4);
-    AddField(strm, Gff4::FieldId::MeshStreamLooping, 0);
-    AddField(strm, Gff4::FieldId::MeshStreamInstanced, 0);
+    AddField(strm, Gff4::FieldId::MeshStreamVertexSize, Gff4::kFieldTypeUint32);
+    AddField(strm, Gff4::FieldId::MeshStreamVertexCount, Gff4::kFieldTypeUint32);
+    AddField(strm, Gff4::FieldId::MeshStreamFrequency, Gff4::kFieldTypeUint32);
+    AddField(strm, Gff4::FieldId::MeshStreamLooping, Gff4::kFieldTypeUint8);
+    AddField(strm, Gff4::FieldId::MeshStreamInstanced, Gff4::kFieldTypeUint8);
     s_additionalStreamTemplate = mesh.AddAlignedTemplate(&strm);
 
     Gff4::Template chnk(0x6b6e6863);
-    AddField(chnk, Gff4::FieldId::Name, 0xe);
-    AddField(chnk, Gff4::FieldId::MeshChunkVertexSize, 4);
-    AddField(chnk, Gff4::FieldId::MeshChunkVertexCount, 4);
-    AddField(chnk, Gff4::FieldId::MeshChunkIndexCount, 4);
-    AddField(chnk, Gff4::FieldId::MeshChunkPrimitiveType, 4);
-    AddField(chnk, Gff4::FieldId::MeshChunkIndexFormat, 4);
-    AddField(chnk, Gff4::FieldId::MeshChunkBaseVertexIndex, 4);
-    AddField(chnk, Gff4::FieldId::MeshChunkVertexOffset, 4);
-    AddField(chnk, Gff4::FieldId::MeshChunkMinIndex, 4);
-    AddField(chnk, Gff4::FieldId::MeshChunkVerticesReferenced, 4);
-    AddField(chnk, Gff4::FieldId::MeshChunkStartIndex, 4);
+    AddField(chnk, Gff4::FieldId::Name, Gff4::kFieldTypeString);
+    AddField(chnk, Gff4::FieldId::MeshChunkVertexSize, Gff4::kFieldTypeUint32);
+    AddField(chnk, Gff4::FieldId::MeshChunkVertexCount, Gff4::kFieldTypeUint32);
+    AddField(chnk, Gff4::FieldId::MeshChunkIndexCount, Gff4::kFieldTypeUint32);
+    AddField(chnk, Gff4::FieldId::MeshChunkPrimitiveType, Gff4::kFieldTypeUint32);
+    AddField(chnk, Gff4::FieldId::MeshChunkIndexFormat, Gff4::kFieldTypeUint32);
+    AddField(chnk, Gff4::FieldId::MeshChunkBaseVertexIndex, Gff4::kFieldTypeUint32);
+    AddField(chnk, Gff4::FieldId::MeshChunkVertexOffset, Gff4::kFieldTypeUint32);
+    AddField(chnk, Gff4::FieldId::MeshChunkMinIndex, Gff4::kFieldTypeUint32);
+    AddField(chnk, Gff4::FieldId::MeshChunkVerticesReferenced, Gff4::kFieldTypeUint32);
+    AddField(chnk, Gff4::FieldId::MeshChunkStartIndex, Gff4::kFieldTypeUint32);
     AddField(chnk, Gff4::FieldId::MeshChunkBounds, g_meshChunkBoundsTemplate | 0x40000000);
     AddField(chnk, Gff4::FieldId::MeshChunkAdditionalStreams, s_additionalStreamTemplate | 0xc0000000);
     AddField(chnk, Gff4::FieldId::MeshChunkVertexDeclarator, g_meshVertexDeclaratorTemplate | 0xc0000000);
-    AddField(chnk, Gff4::FieldId::MeshChunkInstancesCount, 4);
+    AddField(chnk, Gff4::FieldId::MeshChunkInstancesCount, Gff4::kFieldTypeUint32);
     g_meshChunkTemplate = mesh.AddAlignedTemplate(&chnk);
 
     Gff4::Template root(0x6873656d);
-    AddField(root, Gff4::FieldId::Name, 0xe);
-    AddField(root, Gff4::FieldId::MeshIndexFormat, 4);
+    AddField(root, Gff4::FieldId::Name, Gff4::kFieldTypeString);
+    AddField(root, Gff4::FieldId::MeshIndexFormat, Gff4::kFieldTypeUint32);
     AddField(root, Gff4::FieldId::MeshChunks, g_meshChunkTemplate | 0xe0000000);
     AddField(root, Gff4::FieldId::MeshVertexData, 0x80000000);
-    AddField(root, Gff4::FieldId::MeshInstancedStream, 0);
+    AddField(root, Gff4::FieldId::MeshInstancedStream, Gff4::kFieldTypeUint8);
     AddField(root, Gff4::FieldId::MeshIndexData, 0x80000000);
     mesh.SetRootTemplate(&root);
 }
