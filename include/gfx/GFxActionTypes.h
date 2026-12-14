@@ -309,7 +309,7 @@ class GASActionBufferData : public GRefCountBase<GASActionBufferData>
     }
     const UByte *GetBufferPtr() const
     {
-        return (IsNull()) ? NULL : (const UByte *)&Buffer[0];
+        return IsNull() ? NULL : &Buffer[0];
     }
 
     GFxString &GetFileName()
@@ -345,9 +345,8 @@ class GASActionBuffer : public GRefCountBase<GASActionBuffer>
     };
 
     void Execute(GASEnvironment *env);
-    __declspec(noalias) void Execute(GASEnvironment *env, int startPc, int execBytes, GASValue *retval,
-                                     const GTL::garray<GASWithStackEntry> &initialWithStack,
-                                     ExecuteType execType); // 0x0093DF70
+    void Execute(GASEnvironment *env, int startPc, int execBytes, GASValue *retval,
+                 const GTL::garray<GASWithStackEntry> &initialWithStack, ExecuteType execType); // 0x0093DF70
 
     void ProcessDeclDict(GASStringContext *psc, UInt StartPc, UInt StopPc, class GFxActionLogger &logger); // 0x00935F40
     bool ResolveFrameNumber(GASEnvironment *env, const GASValue &frameValue, GFxASCharacter **pptarget,
