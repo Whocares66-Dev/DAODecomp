@@ -381,7 +381,7 @@ int CCPlayer::CreateHeroFromChargen(SaveGame *saveGame, bool appearanceOnly)
             // one full expression: the name's temporary is destroyed after the flag
             // is set
             hero->eventScriptName = L"player_core", hero->eventScriptSet = 1;
-            party->SetFollowerState(hero->CGameObject_data.Get(), 1);
+            party->SetFollowerState(hero->CGameObject_data.Get(), ScriptConst::FOLLOWER_STATE_ACTIVE);
         }
         if (party->GetActiveCount() == 0)
         {

@@ -2130,7 +2130,8 @@ int GameModeExplore::GetHostileTargetOfCreature(CCCreature *creature)
         {
             do
             {
-                if (cmd != 0 && (cmd->type == 1 || cmd->type == 0x19))
+                if (cmd != 0 && (cmd->type == ScriptConst::COMMAND_TYPE_ATTACK ||
+                                 cmd->type == ScriptConst::COMMAND_TYPE_USE_ABILITY))
                 {
                     CDataArrays *arr = cmd->data;
                     unsigned int objId = arr->GetObject(0);
@@ -2154,7 +2155,8 @@ int GameModeExplore::GetHostileTargetOfCreature(CCCreature *creature)
         }
     }
     Command *cmd2 = obj->GetCurrentCommand();
-    if (cmd2 != 0 && (cmd2->type == 1 || cmd2->type == 0x19))
+    if (cmd2 != 0 &&
+        (cmd2->type == ScriptConst::COMMAND_TYPE_ATTACK || cmd2->type == ScriptConst::COMMAND_TYPE_USE_ABILITY))
     {
         CDataArrays *arr2 = cmd2->data;
         unsigned int id2 = arr2->GetObject(0);

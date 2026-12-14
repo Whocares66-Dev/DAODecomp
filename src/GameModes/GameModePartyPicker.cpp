@@ -603,7 +603,7 @@ void GameModePartyPicker::ApplyPartyChanges()
                 if (current && !current->IsInCamp() && creature)
                     creature->ReleasePortrait();
                 id = entry->creature;
-                current->SetFollowerState(id, 2);
+                current->SetFollowerState(id, ScriptConst::FOLLOWER_STATE_AVAILABLE);
 
                 CScriptEvent *event = new CScriptEvent;
                 event->creator = moduleId;

@@ -3802,7 +3802,7 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
         bool refresh = false;
         if (!isCreature)
         {
-            if (target->AsPlaceable() && target->AsPlaceable()->baseType != 1)
+            if (target->AsPlaceable() && target->AsPlaceable()->baseType != ScriptConst::PLACEABLE_TYPE_DOOR)
             {
                 spot.v = data->GetVector(1)->simd;
                 if (target->InMeleeReach(creature, &spot))

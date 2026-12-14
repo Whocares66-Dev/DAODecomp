@@ -229,13 +229,13 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
 
     bool move = true;
     int commandType = follower->GetCurrentCommandType();
-    if (commandType == 0)
+    if (commandType == ScriptConst::COMMAND_TYPE_INVALID)
     {
         Command *command = follower->commandQueue.front();
         if (command)
             commandType = command->type;
     }
-    if (leader->GetCurrentCommandType() == 0x26)
+    if (leader->GetCurrentCommandType() == ScriptConst::COMMAND_TYPE_DEATHBLOW)
     {
         return false;
     }
@@ -245,8 +245,10 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
         move = false;
     }
     else if (leader->GetParty()->IsInParty(follower->CGameObject_data.Get()) == 1 &&
-             leader->GetParty()->ForScript_GetFollowerState(follower->CGameObject_data.Get()) != 1 &&
-             leader->GetParty()->ForScript_GetFollowerState(follower->CGameObject_data.Get()) != 7)
+             leader->GetParty()->ForScript_GetFollowerState(follower->CGameObject_data.Get()) !=
+                 ScriptConst::FOLLOWER_STATE_ACTIVE &&
+             leader->GetParty()->ForScript_GetFollowerState(follower->CGameObject_data.Get()) !=
+                 ScriptConst::FOLLOWER_STATE_LOCKEDACTIVE)
     {
         move = false;
     }
@@ -261,9 +263,9 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
         {
             move = false;
         }
-        else if (commandType != 0)
+        else if (commandType != ScriptConst::COMMAND_TYPE_INVALID)
         {
-            if (commandType == 0x14)
+            if (commandType == ScriptConst::COMMAND_TYPE_MOVE_TO_LOCATION)
             {
                 CurrentActionQueue *queue = follower->currentActionQueue;
                 if (queue)
@@ -284,7 +286,7 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
                         move = !commandData->GetFlag(6);
                 }
             }
-            else if (commandType != 0xe)
+            else if (commandType != ScriptConst::COMMAND_TYPE_PLAY_ANIMATION)
             {
                 move = false;
             }
@@ -394,7 +396,7 @@ void PartyFollow::Update(CCParty *party)
             }
             else
             {
-                follower->ForScript_RemoveCommand(0x14);
+                follower->ForScript_RemoveCommand(ScriptConst::COMMAND_TYPE_MOVE_TO_LOCATION);
                 follower->QueueMoveToLocation(&pos, 1, s_followMoveDistance, 0, 0, 0, 0, 0, -1, 0, 1);
             }
         }

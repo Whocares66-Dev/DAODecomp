@@ -2387,7 +2387,7 @@ int CCCreature::QueueDriveCommand(float x, float y, float z, bool playerIssued)
     data->SetFlag(0, false);
     data->SetFlag(1, playerIssued);
     Command *cmd = g_clientExoApp->aiMaster->commandHandler->NewCommand();
-    cmd->SetType(0x21);
+    cmd->SetType(ScriptConst::COMMAND_TYPE_DRIVE);
     cmd->data = data;
     cmd->isStatic = 0;
     cmd->playerIssued = 1;
@@ -3148,7 +3148,7 @@ void CCCreature::QueueInteractCommand(int otherId, bool initiator, bool skipRepo
         arr->SetFlag(4, interaction.repeat);
         arr->SetFlag(1, skipReposition);
         Command *cmd = pool->NewCommand();
-        cmd->SetType(0x25);
+        cmd->SetType(ScriptConst::COMMAND_TYPE_INTERACT);
         cmd->data = arr;
         AddCommand(cmd, 1, -1);
     }
@@ -5156,7 +5156,7 @@ float CCCreature::GetHandWeaponArmourPenetration(CCCreature *target, int hand)
 bool CCCreature::CanPerformPlaceableAction(CCPlaceable *placeable)
 {
     bool enabled;
-    if (placeable->GetAction(0) != 3)
+    if (placeable->GetAction(0) != ScriptConst::PLACEABLE_ACTION_UNLOCK)
     {
         enabled = true;
     }

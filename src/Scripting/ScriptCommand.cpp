@@ -8784,7 +8784,7 @@ int CVirtualMachineCommands::ADDTOPARTY(int, int)
     {
         CCParty *party = p->party;
         if (party != 0)
-            party->SetFollowerState(id, 1);
+            party->SetFollowerState(id, ScriptConst::FOLLOWER_STATE_ACTIVE);
     }
     return 0;
 }
@@ -8801,7 +8801,7 @@ int CVirtualMachineCommands::REMOVEFROMPARTY(int, int)
     {
         CCParty *party = p->party;
         if (party != 0)
-            party->SetFollowerState(obj, 0);
+            party->SetFollowerState(obj, ScriptConst::FOLLOWER_STATE_INVALID);
     }
     return 0;
 }
