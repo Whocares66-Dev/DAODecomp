@@ -390,12 +390,9 @@ Vector3 CameraRig::OrbitCloseOffset(const CameraRigBehaviour *src)
 
 // From src/Camera/0x006C29D0_CameraRig_OrbitFarOffset.cpp
 // FUNCTION: 0x006C29D0
-Math::Vector4f *CameraRig::OrbitFarOffset(Math::Vector4f *__restrict out)
+Math::Vector4f CameraRig::OrbitFarOffset()
 {
-    out->x = this->orbitFarRadius;
-    out->y = this->measuredYaw;
-    out->z = this->pitchKept;
-    return out;
+    return Math::Vector4f(orbitFarRadius, measuredYaw, pitchKept);
 }
 
 // From src/Camera/0x006C29F0_CameraRig_HasBehaviour.cpp
@@ -535,8 +532,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
         break;
     case 1: {
         Vector3 close = OrbitCloseOffset(record);
-        Math::Vector4f farOffset;
-        OrbitFarOffset(&farOffset);
+        const Math::Vector4f farOffset = OrbitFarOffset();
         float z = zoom;
         delta.x = close.x * z;
         delta.y = close.y * z;
@@ -698,11 +694,9 @@ bool CameraRig::HasOrbit()
 // FUNCTION: 0x006C3270
 Math::Vector4f *CameraRig::GetOrbitPlace(Math::Vector4f *out)
 {
-    Math::Vector4f spherical;
     Math::Vector4f offset;
     Math::Vector4f centre;
-    const Math::Vector4f *farOffset = OrbitFarOffset(&spherical);
-    const Math::Vector4f *positionOffset = Vector3::FromSphericalVector(&offset, farOffset);
+    const Math::Vector4f *positionOffset = Vector3::FromSphericalVector(&offset, OrbitFarOffset());
     const Math::Vector4f *origin = GetOrbitCentre(&centre);
     out->v = _mm_add_ps(_mm_load_ps(&positionOffset->x), origin->v);
     return out;

@@ -3512,7 +3512,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x004D4930	Math::VectorUA4f::NotEqualsHomogeneous	static	__cdecl	?NotEqualsHomogeneous@VectorUA4f@Math@@SA_NPBM0@Z	bool __cdecl Math::VectorUA4f::NotEqualsHomogeneous(const float *a, const float *b)	src/Core/VectorMath.cpp
 0x004D4950	Math::Vector4f::Dot4	static	__cdecl	?Dot4@Vector4f@Math@@SAMABV12@0@Z	float __cdecl Math::Vector4f::Dot4(const Vector4f &a, const Vector4f &b)	src/Core/VectorMath.cpp
 0x004D4990	Vector3::FromSpherical	static	__cdecl	?FromSpherical@Vector3@@SAPAVVector4f@Math@@PAV23@MMM@Z	Math::Vector4f *Vector3::FromSpherical(Math::Vector4f *out, float r, float a, float b)	src/Core/VectorMath.cpp
-0x004D4A10	Vector3::FromSphericalVector	static	__cdecl	?FromSphericalVector@Vector3@@SAPAVVector4f@Math@@PAV23@PBV23@@Z	Math::Vector4f *Vector3::FromSphericalVector(Math::Vector4f *out, const Math::Vector4f *v)	src/Core/VectorMath.cpp
+0x004D4A10	Vector3::FromSphericalVector	static	__cdecl	?FromSphericalVector@Vector3@@SAPAVVector4f@Math@@PAV23@ABV23@@Z	Math::Vector4f *Vector3::FromSphericalVector(Math::Vector4f *out, const Math::Vector4f &v)	src/Core/VectorMath.cpp
 0x004D4A40	Vector3::ToSpherical	static	__cdecl	?ToSpherical@Vector3@@SA?AUVector3f@@PBVVector4f@Math@@@Z	Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)	src/Core/VectorMath.cpp
 0x004D4B80	Vector3::AngleBetweenUnit	static	__cdecl	?AngleBetweenUnit@Vector3@@SAMPBM0@Z	float __cdecl Vector3::AngleBetweenUnit(const float *a, const float *b)	src/Core/VectorMath.cpp
 0x004D4BF0	Vector3::AngleBetweenUnitDegrees	static	__cdecl	?AngleBetweenUnitDegrees@Vector3@@SAMPBM0@Z	float __cdecl Vector3::AngleBetweenUnitDegrees(const float *a, const float *b)	src/Core/VectorMath.cpp
@@ -11510,7 +11510,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x006C2930	CameraRig::FlagControllerBlocked	member	__thiscall	?FlagControllerBlocked@CameraRig@@QAEXXZ	void CameraRig::FlagControllerBlocked()	src/Camera/0x006C2930_CameraRig_FlagControllerBlocked.cpp
 0x006C2950	CameraRig::GetBehaviourCentre	member	__thiscall	?GetBehaviourCentre@CameraRig@@QAEPAXPAMPAX@Z	void* CameraRig::GetBehaviourCentre(float* out, void* record)	src/Camera/0x006C2950_CameraRig_GetBehaviourCentre.cpp
 0x006C29B0	CameraRig::OrbitCloseOffset	member	__thiscall	?OrbitCloseOffset@CameraRig@@QAE?AUVec3@@PBUOrbitSource@@@Z	Vec3 CameraRig::OrbitCloseOffset(const OrbitSource* src)	src/Camera/0x006C29B0_CameraRig_OrbitCloseOffset.cpp
-0x006C29D0	CameraRig::OrbitFarOffset	member	__thiscall	?OrbitFarOffset@CameraRig@@QAEPAXPAX@Z	void* CameraRig::OrbitFarOffset(void* __restrict out)	src/Camera/0x006C29D0_CameraRig_OrbitFarOffset.cpp
+0x006C29D0	CameraRig::OrbitFarOffset	member	__thiscall	?OrbitFarOffset@CameraRig@@QAE?AVVector4f@Math@@XZ	Math::Vector4f CameraRig::OrbitFarOffset()	src/Camera/CameraRig.cpp
 0x006C29F0	CameraRig::HasBehaviour	member	__thiscall	?HasBehaviour@CameraRig@@QAE_NHH@Z	bool CameraRig::HasBehaviour(int kind, int key)	src/Camera/0x006C29F0_CameraRig_HasBehaviour.cpp
 0x006C2A90	CameraRig::FindBehaviour	member	__thiscall	?FindBehaviour@CameraRig@@QAEPAVCameraRigBehaviour@@HH@Z	CameraRigBehaviour* CameraRig::FindBehaviour(int kind, int key)	src/Camera/0x006C2A90_CameraRig_FindBehaviour.cpp
 0x006C2B60	CameraRig::SetPositionTarget	member	__thiscall	?SetPositionTarget@CameraRig@@QAE_NPBVVector4f@Math@@@Z	bool CameraRig::SetPositionTarget(const Math::Vector4f* position)	src/Camera/CameraRig.cpp

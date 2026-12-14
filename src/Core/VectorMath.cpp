@@ -181,9 +181,9 @@ Math::Vector4f *Vector3::FromSpherical(Math::Vector4f *out, float r, float a, fl
 }
 
 // FUNCTION: 0x004D4A10
-Math::Vector4f *Vector3::FromSphericalVector(Math::Vector4f *out, const Math::Vector4f *v)
+Math::Vector4f *Vector3::FromSphericalVector(Math::Vector4f *out, const Math::Vector4f &v)
 {
-    FromSpherical(out, v->x, v->y, v->z);
+    FromSpherical(out, v.x, v.y, v.z);
     return out;
 }
 
