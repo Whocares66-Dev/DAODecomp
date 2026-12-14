@@ -883,12 +883,11 @@ unsigned char GraphicsStructures::Object::FindTriggerVertexNearSegment(const Mat
     unsigned int index = 0;
     TriggerSubObject *trigger = triggerSubObject;
     unsigned int count = trigger->points.size;
-    const Math::Vector4f *__restrict loopStart = &start;
     for (; index < count; ++index)
     {
         Array<Vector3f> *points = &trigger->points;
         Math::Vector4f startCopy;
-        startCopy.v = loopStart->v;
+        startCopy.v = start.v;
         Vector3f *vertex = &(*points)[index];
         Math::Vector4f relative;
         relative.v = _mm_sub_ps(vertex->simd, startCopy.v);
@@ -1674,47 +1673,24 @@ void GraphicsStructures::Object::SetUniformScale(float scale)
     if (this->scale != scale)
     {
         this->scale = scale;
-        Math::Vector4f *__restrict p = &blueprint.Get()->boxMax;
-        Math::Vector4f v, t;
-        v.x = p->x;
-        v.y = p->y;
-        v.z = p->z;
-        v.w = p->w;
-        t.x = v.x;
-        t.y = v.y;
-        t.z = v.z;
-        t.w = v.w;
-        v.x = scale;
-        v.y = scale;
-        v.z = scale;
-        v.w = 1.0f;
-        t.v = _mm_mul_ps(t.v, v.v);
-        v.x = t.x;
-        v.y = t.y;
-        v.z = t.z;
-        v.w = t.w;
-        v.NormalizeW();
-        boundsMax.v = v.v;
-        p = &blueprint.Get()->boxMin;
-        v.x = p->x;
-        v.y = p->y;
-        v.z = p->z;
-        v.w = p->w;
-        t.x = v.x;
-        t.y = v.y;
-        t.z = v.z;
-        t.w = v.w;
-        v.x = scale;
-        v.y = scale;
-        v.z = scale;
-        v.w = 1.0f;
-        t.v = _mm_mul_ps(t.v, v.v);
-        v.x = t.x;
-        v.y = t.y;
-        v.z = t.z;
-        v.w = t.w;
-        v.NormalizeW();
-        _mm_store_ps(&boundsMin.x, v.v);
+        {
+            const Math::Vector4f corner(blueprint.Get()->boxMax);
+            Math::Vector4f scaled(corner);
+            const Math::Vector4f factors(scale, scale, scale, 1.0f);
+            scaled.v = _mm_mul_ps(scaled.v, factors.v);
+            Math::Vector4f normalized(scaled);
+            normalized.NormalizeW();
+            boundsMax.v = normalized.v;
+        }
+        {
+            const Math::Vector4f corner(blueprint.Get()->boxMin);
+            Math::Vector4f scaled(corner);
+            const Math::Vector4f factors(scale, scale, scale, 1.0f);
+            scaled.v = _mm_mul_ps(scaled.v, factors.v);
+            Math::Vector4f normalized(scaled);
+            normalized.NormalizeW();
+            _mm_store_ps(&boundsMin.x, normalized.v);
+        }
 
         if (boundsBox != 0)
         {
@@ -4445,72 +4421,68 @@ bool GraphicsStructures::Object::AttachToObjectNode(Object *targetObject, Object
         return false;
     if (nodeName->empty())
         return false;
+
+    bool foundTarget = false;
+    const unsigned int count = dependencies.size();
+    Dependency *attach = 0;
+    bool reusedAttachment = false;
+    for (unsigned i = 0; !foundTarget && i < count; ++i)
     {
-        unsigned i = 0;
-        bool foundTarget = false;
-        ECBase::ECDynArray<Dependency *> *array = &dependencies;
-        unsigned int count = array->size();
-        Dependency *attach = 0;
-        bool reusedAttachment = false;
-        do
+        Dependency *dependency = dependencies[i];
+        if (dependency->IsAttachment() && dependency->target == targetObject)
         {
-            if (i >= count)
-                break;
-            Dependency *__restrict d = (*array)[i];
-            Dependency *value = d;
-            if (d->IsAttachment() && d->target == targetObject)
+            foundTarget = true;
+            if (dependency->targetNode != targetNode)
             {
-                foundTarget = true;
-                if (d->targetNode != targetNode)
-                {
-                    d->OnDetached();
-                    d->Detach();
-                    array->RemoveValue(value);
-                    delete d;
-                }
-                else
-                {
-                    attach = d;
-                    d->appliedThisFrame = false;
-                    reusedAttachment = true;
-                }
+                dependency->OnDetached();
+                dependency->Detach();
+                dependencies.RemoveValue(dependency);
+                delete dependency;
             }
-            ++i;
-        } while (!foundTarget);
-        if (attach == 0)
-        {
-            ObjectAttachDependency *created = new ObjectAttachDependency(this);
-            attach = created;
-            created->Initialize(targetObject, targetNode, nodeName);
-            array->push_back(attach);
-            created->OnAttached();
-        }
-        if (offsetTranslation != 0)
-        {
-            if (ObjectAttachDependency *attachment = GetObjectAttachment(attach))
+            else
             {
-                attachment->SetOffsetTranslation(offsetTranslation);
+                attach = dependency;
+                dependency->appliedThisFrame = false;
+                reusedAttachment = true;
             }
         }
-        if (offsetRotation != 0)
-        {
-            if (ObjectAttachDependency *attachment = GetObjectAttachment(attach))
-            {
-                attachment->SetOffsetRotation(Math::VectorUA4f(offsetRotation));
-            }
-        }
-        transformsPending = true;
-        EnsureTransformsUpdated();
-        if (!reusedAttachment)
-        {
-            for (unsigned int k = 0; k < emitters.size(); ++k)
-            {
-                emitters[k]->UpdateMotionFrames(true);
-            }
-        }
-        targetObject->BindEmittersToPhysics(this);
-        return true;
     }
+
+    if (attach == 0)
+    {
+        ObjectAttachDependency *created = new ObjectAttachDependency(this);
+        attach = created;
+        created->Initialize(targetObject, targetNode, nodeName);
+        dependencies.push_back(attach);
+        created->OnAttached();
+    }
+
+    if (offsetTranslation != 0)
+    {
+        if (ObjectAttachDependency *attachment = GetObjectAttachment(attach))
+        {
+            attachment->SetOffsetTranslation(offsetTranslation);
+        }
+    }
+    if (offsetRotation != 0)
+    {
+        if (ObjectAttachDependency *attachment = GetObjectAttachment(attach))
+        {
+            attachment->SetOffsetRotation(Math::VectorUA4f(offsetRotation));
+        }
+    }
+
+    transformsPending = true;
+    EnsureTransformsUpdated();
+    if (!reusedAttachment)
+    {
+        for (unsigned int k = 0; k < emitters.size(); ++k)
+        {
+            emitters[k]->UpdateMotionFrames(true);
+        }
+    }
+    targetObject->BindEmittersToPhysics(this);
+    return true;
 }
 
 // From
