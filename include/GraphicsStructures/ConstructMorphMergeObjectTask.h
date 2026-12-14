@@ -21,17 +21,17 @@ class ConstructMorphMergeObjectTask : public GraphicsStructures::ConstructTask
                                   const ECBase::ECString &name, int w58, int pool, int w4c, int w50,
                                   int w54); // 0x005794F0
 
-    Multithreading::Event *field1C;                  // +0x1C
-    ECBase::ECDynArray<ECBase::ECString> *field20;   // +0x20
-    Multithreading::SynchSafePointer<Morph> field24; // +0x24
-    bool field2C;                                    // +0x2C
+    Multithreading::Event *completionEvent;               // +0x1C
+    ECBase::ECDynArray<ECBase::ECString> *mergePartNames; // +0x20
+    Multithreading::SynchSafePointer<Morph> morph;        // +0x24
+    bool highLod;                                         // +0x2C
     char pad_002D[0x3];
-    ECBase::ECString field30; // +0x30
-    int field4C;              // +0x4C
-    int field50;              // +0x50
-    int field54;              // +0x54
-    int field58;              // +0x58
-    unsigned int field5C;     // +0x5C
+    ECBase::ECString objectName; // +0x30
+    int field4C;                 // +0x4C
+    int field50;                 // +0x50
+    int field54;                 // +0x54
+    int field58;                 // +0x58
+    unsigned int memoryPoolId;   // +0x5C
 };
 
 } // namespace GraphicsStructures

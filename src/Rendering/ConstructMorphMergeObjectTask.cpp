@@ -219,17 +219,18 @@ int GraphicsStructures::ConstructLightmapForExistingModelTask::Execute(float tim
 // FUNCTION: 0x00572DC0
 int GraphicsStructures::ConstructMorphMergeObjectTask::Execute(float timeout)
 {
-    ECMemory::PoolScope scope(field5C);
+    ECMemory::PoolScope scope(memoryPoolId);
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
-    constructedObject = mgr->CreateMergeObjectDirect(field20, &field30, field58, field5C, field4C, field50, field54);
-    constructedObject->SetMorph(&field24, field2C);
+    constructedObject =
+        mgr->CreateMergeObjectDirect(mergePartNames, &objectName, field58, memoryPoolId, field4C, field50, field54);
+    constructedObject->SetMorph(&morph, highLod);
     q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Unlock();
-    if (field1C != 0)
+    if (completionEvent != 0)
     {
-        field1C->Set();
+        completionEvent->Set();
     }
     return 3;
 }
@@ -1117,14 +1118,14 @@ GraphicsStructures::ConstructMorphMergeObjectTask::ConstructMorphMergeObjectTask
     Multithreading::Event *event, ECBase::ECDynArray<ECBase::ECString> *partNames,
     Multithreading::SynchSafePointer<Morph> morphHandle, bool flag, const ECBase::ECString &name, int w58, int pool,
     int w4c, int w50, int w54)
-    : ConstructTask(), field1C(event), field20(0), field24(morphHandle), field2C(flag), field30(name)
+    : ConstructTask(), completionEvent(event), mergePartNames(0), morph(morphHandle), highLod(flag), objectName(name)
 {
     field4C = w4c;
     field50 = w50;
     field54 = w54;
     field58 = w58;
-    field5C = pool;
-    field20 = new ECBase::ECDynArray<ECBase::ECString>(*partNames);
+    memoryPoolId = pool;
+    mergePartNames = new ECBase::ECDynArray<ECBase::ECString>(*partNames);
 }
 
 // From
@@ -1132,10 +1133,10 @@ GraphicsStructures::ConstructMorphMergeObjectTask::ConstructMorphMergeObjectTask
 // FUNCTION: 0x005795F0
 inline GraphicsStructures::ConstructMorphMergeObjectTask::~ConstructMorphMergeObjectTask()
 {
-    if (field20)
+    if (mergePartNames)
     {
-        delete field20;
-        field20 = 0;
+        delete mergePartNames;
+        mergePartNames = 0;
     }
 }
 
