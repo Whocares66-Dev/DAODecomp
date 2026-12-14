@@ -38,6 +38,7 @@
 #include "CGameObject.h"
 #include "dao_vc8_intrin.h"
 #include "Gff4/TypeWord.h"
+#include "Game/ScriptConstants.h"
 #include "EffectMatcherVector.h"
 #include "EffectList.h"
 #include "CCSoundObject.h"
@@ -1079,9 +1080,7 @@ void CCTriggerAudioReverb::OnEnter(bool controlled)
 {
     if (controlled)
     {
-        float time = -1.0f;
-        float unused = 0.0f;
-        SoundManager::Get()->SetReverbPreset(this->reverbString, unused, time);
+        SoundManager::Get()->SetReverbPreset(this->reverbString, 0.0f, -1.0f);
         CCArea *area = this->GetArea();
         if (area != 0)
         {
@@ -1135,10 +1134,10 @@ void CCTrigger::SetLocation(CCArea *area, const Math::Vector4f *position, int fl
         int handled = this->spawnHandled;
         if (!handled)
         {
-            if (this->IsEventEnabled(3) == 1)
+            if (this->IsEventEnabled(ScriptConst::EVENT_TYPE_SPAWN) == 1)
             {
                 CScriptEvent *ev = new CScriptEvent();
-                ev->type = 3;
+                ev->type = ScriptConst::EVENT_TYPE_SPAWN;
                 g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, this->CGameObject_data.Get(),
                                                             this->CGameObject_data.Get(), 10, ev);
             }
