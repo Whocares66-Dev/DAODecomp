@@ -140,7 +140,7 @@ inline bool operator<(const GuiMovieEntry &left, const GuiMovieEntry &right)
 // FUNCTION: 0x005272D0
 void Eclipse::UpdateAndRenderLoadingGUITask::WaitUntilFinished()
 {
-    while (!unk18)
+    while (!finished)
     {
         Multithreading::Yield();
     }
@@ -369,8 +369,8 @@ bool Eclipse::IGraphicsInternal::IsCutsceneRunning()
 // FUNCTION: 0x00527840
 void Eclipse::IGraphicsInternal::WaitForRenderThread()
 {
-    if (unk118 != 0)
-        unk118->DrainAndReset();
+    if (renderCommandTask != 0)
+        renderCommandTask->DrainAndReset();
 }
 
 // FUNCTION: 0x00527850
@@ -918,7 +918,7 @@ int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
             }
         }
     }
-    unk18 = true;
+    finished = true;
     return 3;
 }
 
@@ -1316,12 +1316,12 @@ bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, u
 
         if (Multithreading::ThreadManager::Get()->IsMultithreaded())
         {
-            unk118 = new Renderer::RenderCommandProcessorTask(threadedDriver);
-            Multithreading::ThreadManager::Get()->QueueTask(unk118, 0);
+            renderCommandTask = new Renderer::RenderCommandProcessorTask(threadedDriver);
+            Multithreading::ThreadManager::Get()->QueueTask(renderCommandTask, 0);
         }
         else
         {
-            unk118 = 0;
+            renderCommandTask = 0;
         }
     }
 
@@ -1566,7 +1566,7 @@ Eclipse::IGraphicsInternal::IGraphicsInternal()
     : objects(0), pillarboxOn(false), mutex18(true, 0), offscreenScenes(0), str74(L"RenderComponent"), event90(0, 0),
       screenshotSequence(), f_c9(0), applicationTimePaused(0), f_cb(true), strD0(), fieldF0(0),
       guiMovies(GuiMovieEntry()), objD(0), objE(0), vignetteMaterial(0), vignetteMesh(0), gameRenderingFlag(0),
-      f_115(false), unk118(0), vecRange(0), screenshotName(), hideInterface(0), field158(0), vec15C(0),
+      f_115(false), renderCommandTask(0), vecRange(0), screenshotName(), hideInterface(0), field158(0), vec15C(0),
       loadingScreenOn(false), loadingTask(0), deferredDeletes(0)
 {
     field50 = 0x400;

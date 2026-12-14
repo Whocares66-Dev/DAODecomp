@@ -216,13 +216,13 @@ class IGraphicsInternal : public IGraphics
     bool gameRenderingFlag;                             // +0x114
     bool f_115;                                         // +0x115
     char pad116[2];
-    Renderer::RenderCommandProcessorTask *unk118;        // +0x118
-    ECBase::ECDynArray<IGameRenderOperation *> vecRange; // +0x11C
-    ECBase::ECString screenshotName;                     // +0x12C
-    int f148;                                            // +0x148
-    int f14C;                                            // +0x14C
-    ECFileAccess::ImageTextInfo *f150;                   // +0x150
-    unsigned char hideInterface;                         // +0x154
+    Renderer::RenderCommandProcessorTask *renderCommandTask; // +0x118
+    ECBase::ECDynArray<IGameRenderOperation *> vecRange;     // +0x11C
+    ECBase::ECString screenshotName;                         // +0x12C
+    int f148;                                                // +0x148
+    int f14C;                                                // +0x14C
+    ECFileAccess::ImageTextInfo *f150;                       // +0x150
+    unsigned char hideInterface;                             // +0x154
     char pad155[3];
     Renderer::SubmissionQueueNULL *field158; // +0x158
     ECBase::ECDynArray<unsigned int> vec15C; // +0x15C

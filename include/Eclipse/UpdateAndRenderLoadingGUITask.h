@@ -10,15 +10,15 @@ class UpdateAndRenderLoadingGUITask : public Multithreading::Task
 {
   public:
     // inline: IGraphicsInternal::RenderFrame 0x0052A65B calls Task::Task(2),
-    // stores the vftable, clears unk18
+    // stores the vftable, clears finished
     UpdateAndRenderLoadingGUITask() : Multithreading::Task(2)
     {
-        unk18 = false;
+        finished = false;
     }
     virtual int Execute(float unused);
     virtual int GetStageCount();
     void WaitUntilFinished();
     static const float kStep;
-    bool unk18; // +0x18
+    bool finished; // +0x18
 };
 } // namespace Eclipse
