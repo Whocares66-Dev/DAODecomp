@@ -303,7 +303,7 @@ int ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref)
         XmlContentGetString(type, text, sizeof(text), "");
         if (ds_stristr(text, "WANConnectionDevice"))
         {
-            memset(ref->udn, 0, 0x40);
+            memset(ref->udn, 0, sizeof(ref->udn));
             const char *v = XmlFind(type, "UDN");
             if (v)
                 XmlContentGetString(v, ref->udn, 0x40, "");
@@ -339,20 +339,20 @@ int ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref)
             {
                 ProtoUpnpService *entry = &ref->services[ref->serviceCount];
                 char *dst = entry->controlUrl;
-                memset(dst, 0, 0x80);
+                memset(dst, 0, sizeof(entry->controlUrl));
                 if (ds_strnicmp(text, "http", 4))
-                    ds_strnzcpy(dst, ref->urlBase, 0x80);
-                ds_strnzcat(dst, text, 0x80);
+                    ds_strnzcpy(dst, ref->urlBase, sizeof(entry->controlUrl));
+                ds_strnzcat(dst, text, sizeof(entry->controlUrl));
                 memset(text, 0, sizeof(text));
                 v = XmlFind(service, ".SCPDURL");
                 if (v)
                     XmlContentGetString(v, text, sizeof(text), "");
                 dst = entry->scpdUrl;
-                memset(dst, 0, 0x80);
+                memset(dst, 0, sizeof(entry->scpdUrl));
                 if (ds_strnicmp(text, "http", 4))
-                    ds_strnzcpy(dst, ref->urlBase, 0x80);
-                ds_strnzcat(dst, text, 0x80);
-                ds_strnzcpy(entry->serviceType, name, 0x40);
+                    ds_strnzcpy(dst, ref->urlBase, sizeof(entry->scpdUrl));
+                ds_strnzcat(dst, text, sizeof(entry->scpdUrl));
+                ds_strnzcpy(entry->serviceType, name, sizeof(entry->serviceType));
                 ++ref->serviceCount;
             }
         }
@@ -804,10 +804,10 @@ ProtoUpnpRef *ProtoUpnpCreate()
         ++existing->refs;
         return existing;
     }
-    ProtoUpnpRef *p = (ProtoUpnpRef *)FESL::Alloc(0x4f4c, 0x70757070, group);
+    ProtoUpnpRef *p = (ProtoUpnpRef *)FESL::Alloc(sizeof(ProtoUpnpRef), 0x70757070, group);
     if (!p)
         return 0;
-    memset(p, 0, 0x4f4c);
+    memset(p, 0, sizeof(*p));
     p->memGroup = group;
     p->udp = ProtoUdpCreate(0x400, 4);
     if (!p->udp)
