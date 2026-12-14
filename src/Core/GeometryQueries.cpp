@@ -3,7 +3,6 @@
 
 #include "PCH/CorePCH.h"
 #include "Math/Vector3f.h"
-#include <fvec.h>
 #include <math.h>
 #include <string.h>
 #include "Geometry.h"
@@ -63,19 +62,25 @@ Math::Vector4f Geometry::ProjectOnLine(const Math::Vector4f *a, const Math::Vect
     return LineSum(*a, Math::Vector4f(len2 * s_lineDir.x, len2 * s_lineDir.y, len2 * s_lineDir.z));
 }
 
+static inline void ScaleXYZ(Math::Vector4f &result, const Vector3f &direction, float scale)
+{
+    result.x = direction.x * scale;
+    result.y = direction.y * scale;
+    result.z = direction.z * scale;
+}
+
 // FUNCTION: 0x004EE730
 int Geometry::SegmentSphereIntersections(const Math::Vector4f *center, float radius, const Math::Vector4f *start,
                                          const Math::Vector4f *end, Math::Vector4f *out1, Math::Vector4f *out2, int)
 {
-    Math::Vector4f direction(_mm_sub_ps(_mm_load_ps(&end->x), start->v));
-    Math::Vector4f offset;
-    offset.v = _mm_sub_ps(start->v, center->v);
+    const Vector3f direction(_mm_sub_ps(_mm_load_ps(&end->x), start->v));
+    Math::Vector4f offset(_mm_sub_ps(start->v, center->v));
     Math::Vector4f startOrScaled(start->v);
 
-    float a = direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
-    float b = offset.y * direction.y + offset.x * direction.x + offset.z * direction.z;
+    float a = direction.Dot(direction);
+    float b = Dot3(direction.xyzw, offset.v, direction.z);
     b = b + b;
-    float c = offset.y * offset.y + offset.x * offset.x + offset.z * offset.z;
+    float c = Dot3(offset, offset.v, offset.z);
     c = c - radius * radius;
     float discriminant = b * b - a * c * 4.0;
 
@@ -87,10 +92,8 @@ int Geometry::SegmentSphereIntersections(const Math::Vector4f *center, float rad
         float t = -b / (2.0f * a);
         if (t >= zero && t <= one)
         {
-            offset.x = direction.x * t;
-            offset.y = direction.y * t;
-            offset.z = direction.z * t;
-            out1->v = _mm_add_ps(startOrScaled.v, offset.v);
+            ScaleXYZ(offset, direction, t);
+            out1->v = _mm_add_ps(_mm_load_ps(&startOrScaled.x), offset.v);
             return 1;
         }
         return 0;
@@ -107,25 +110,19 @@ int Geometry::SegmentSphereIntersections(const Math::Vector4f *center, float rad
         }
         else
         {
-            Vector3f product;
-            const F32vec4 base = _mm_load_ps(&startOrScaled.x);
-            const volatile Math::Vector4f &step = direction;
-            product.x = step.x * parameter;
-            product.y = step.y * parameter;
-            product.z = direction.z * parameter;
-            out1->v = _mm_add_ps(base, product.simd);
+            out1->v = _mm_add_ps(_mm_load_ps(&startOrScaled.x), direction.ScaledDirection(parameter).simd);
         }
         parameter = (-b - squareRoot) / (2.0f * a);
         if (parameter >= zero && parameter <= one)
         {
             if (hitCount == 2)
             {
-                Math::Vector4f *scaled = Vector3::Scale3(&startOrScaled, &direction, parameter);
+                Math::Vector4f *scaled = Vector3::Scale3(&startOrScaled, &direction.xyzw, parameter);
                 out2->v = _mm_add_ps(start->v, scaled->v);
             }
             else
             {
-                Math::Vector4f *scaled = Vector3::Scale3(&startOrScaled, &direction, parameter);
+                Math::Vector4f *scaled = Vector3::Scale3(&startOrScaled, &direction.xyzw, parameter);
                 out1->v = _mm_add_ps(scaled->v, start->v);
             }
         }
