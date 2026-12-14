@@ -8,6 +8,7 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
 #include "GraphicsStructures/MeshChunk.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Graphics/VertexRenderStream.h"
@@ -213,7 +214,7 @@ bool MeshBuilderGFF::ReadMesh(Gff4::StructReader structReader, Resources *)
     {
         mesh.Get()->deviceBuffer1 = graphicsDriver->CreateIndexStream(
             Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(indexList.data, indexList.offset),
-            current->indexByteSize, 2, current->indexFormat);
+            current->indexByteSize, Graphics::UsageWriteOnly, current->indexFormat);
     }
 
     current = mesh.Get();
@@ -221,7 +222,7 @@ bool MeshBuilderGFF::ReadMesh(Gff4::StructReader structReader, Resources *)
     {
         mesh.Get()->deviceBuffer0 = graphicsDriver->CreateVertexStream(
             Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(vertexList.data, vertexList.offset),
-            current->vertexByteSize, 2, 1, vertexStreamFlag, false);
+            current->vertexByteSize, Graphics::UsageWriteOnly, 1, vertexStreamFlag, false);
     }
 
     return result;

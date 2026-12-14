@@ -6,6 +6,7 @@
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "GraphicsStructures/Object.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/IRenderableNode.h"
 #include "Renderer/VertexStreamList.h"
@@ -644,8 +645,8 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
     {
         if (hasPositionDelta)
         {
-            Graphics::VertexRenderStream *result =
-                morphHandle->Get()->manager->CreateVertexStream(blendedVertices, bytes, 3, 1, 0, 0);
+            Graphics::VertexRenderStream *result = morphHandle->Get()->manager->CreateVertexStream(
+                blendedVertices, bytes, Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, 0, 0);
             if (!result)
             {
                 delete[] blendedVertices;

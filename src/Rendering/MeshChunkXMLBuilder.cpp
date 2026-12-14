@@ -5,6 +5,7 @@
 #include "GraphicsStructures/MeshXMLBuilder.h"
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/MeshChunk.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Math/Math.h"
 #include "Math_FloatsToHalfFloats.h"
@@ -964,14 +965,14 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
         WriteVertexAndIndexData(vertices, indices, vertexBytes, indexBytes, submitFlag);
         if (model.Get()->driver)
         {
-            Graphics::VertexRenderStream *vb =
-                model.Get()->driver->CreateVertexStream(vertices, vertexBytes, 2, 1, submitFlag, 0);
+            Graphics::VertexRenderStream *vb = model.Get()->driver->CreateVertexStream(
+                vertices, vertexBytes, Graphics::UsageWriteOnly, 1, submitFlag, 0);
             model.Get()->deviceBuffer0 = vb;
             if (indexBytes > 0)
             {
                 Graphics::GraphicsDriver *driver = model.Get()->driver;
                 model.Get()->deviceBuffer1 =
-                    driver->CreateIndexStream(indices, indexBytes, 2, model.Get()->indexFormat);
+                    driver->CreateIndexStream(indices, indexBytes, Graphics::UsageWriteOnly, model.Get()->indexFormat);
             }
             else
             {

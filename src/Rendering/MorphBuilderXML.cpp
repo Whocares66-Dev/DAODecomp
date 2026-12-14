@@ -13,6 +13,7 @@
 #include "Gff4/ReadFloatVector3.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialObject.h"
 #include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
@@ -340,7 +341,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
                 } while (k < s->GetElementCount());
             }
         }
-        nodeInfo.vertexStream = owner->CreateVertexStream(data, bytes, 2, 1, false, false);
+        nodeInfo.vertexStream = owner->CreateVertexStream(data, bytes, Graphics::UsageWriteOnly, 1, false, false);
         flag64 = true;
         ::operator delete(data);
         list.DestroyAll(false);
@@ -456,7 +457,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
             const char *base = data.data;
             const unsigned offset = data.offset;
             const void *bytes = Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(base, offset);
-            nodeInfo.vertexStream = owner->CreateVertexStream(bytes, size, 2, 1, false, false);
+            nodeInfo.vertexStream = owner->CreateVertexStream(bytes, size, Graphics::UsageWriteOnly, 1, false, false);
             flag64 = true;
         }
 
