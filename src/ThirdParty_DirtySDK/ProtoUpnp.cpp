@@ -1,5 +1,5 @@
 // TOOLCHAIN: rtm
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
+// FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT
 #include <winsock2.h>
 #include "Fesl/FeslAlloc.h"
 #include "DirtySDK/ProtoUpnp.h"
@@ -31,12 +31,12 @@ struct ProtoUpnpCmd
 
 struct ProtoUpnpRef
 {
-    int refs;                     // +0x000
-    int memGroup;                 // +0x004
-    ProtoUdpRef *udp;             // +0x008
-    ProtoHttpRef *http;           // +0x00C
-    unsigned int localAddr;       // +0x010
-    unsigned int lastTick;        // +0x014
+    int refs;               // +0x000
+    int memGroup;           // +0x004
+    ProtoUdpRef *udp;       // +0x008
+    ProtoHttpRef *http;     // +0x00C
+    unsigned int localAddr; // +0x010
+    unsigned int lastTick;  // +0x014
     union {
         sockaddr multicastAddr; // +0x018
         sockaddr_in multicastIPv4;
@@ -590,51 +590,6 @@ int __cdecl ProtoUpnpControl(ProtoUpnpRef *ref, int select, int value, int value
     return -1;
 }
 
-static __forceinline void ProtoUpnpRequestExternalAddress(ProtoUpnpRef *ref)
-{
-    if (ref->reqState == 0 && ref->idle == 0 && ref->found == 1 && ref->serviceCount != 0)
-    {
-        ProtoUpnpBeginSoapRequest(ref, "GetExternalIPAddress");
-        ProtoUpnpEndSoapRequest(ref);
-        ProtoUpnpSendSoapRequest(ref);
-        ref->reqState = 5;
-    }
-}
-
-static __forceinline void ProtoUpnpAddPortMapping(ProtoUpnpRef *ref)
-{
-    if (ref->reqState == 0 && ref->idle == 0 && ref->found == 1 && ref->serviceCount != 0)
-    {
-        if (ref->localAddr == 0)
-        {
-            ref->localAddr = NetConnStatus('addr', 0, 0, 0);
-        }
-        if (ref->hasMapping == 0)
-        {
-            ProtoUpnpBeginSoapRequest(ref, "AddPortMapping");
-            ProtoUpnpAddSoapArgument(ref, "NewRemoteHost", ProtoUpnpGetHostText(ref));
-            ProtoUpnpAddSoapArgument(ref, "NewExternalPort", ProtoUpnpFormatInt(ref->extPort));
-            ProtoUpnpAddSoapArgument(ref, "NewProtocol", "UDP");
-            ProtoUpnpAddSoapArgument(ref, "NewInternalPort", ProtoUpnpFormatInt(ref->intPort));
-            ProtoUpnpAddSoapArgument(ref, "NewInternalClient", SocketInAddrGetText(ref->localAddr));
-            ProtoUpnpAddSoapArgument(ref, "NewPortMappingDescription", "EA Tunnel");
-            ProtoUpnpAddSoapArgument(ref, "NewLeaseDuration", ProtoUpnpFormatInt(ref->leaseDuration));
-            ProtoUpnpAddSoapArgument(ref, "NewEnabled", ProtoUpnpFormatInt(ref->enabled));
-            ProtoUpnpEndSoapRequest(ref);
-            ProtoUpnpSendSoapRequest(ref);
-            ref->reqState = 8;
-        }
-        else
-        {
-            ProtoUpnpControl(ref, 'dprt', 0, 0, 0);
-            if (ref->cmdPtr != 0)
-            {
-                ref->cmdPtr--;
-            }
-        }
-    }
-}
-
 // FUNCTION: 0x0044B290
 void __cdecl ProtoUpnpUpdate(ProtoUpnpRef *ref)
 {
@@ -729,7 +684,7 @@ void __cdecl ProtoUpnpUpdate(ProtoUpnpRef *ref)
             else if (ref->serviceIdx < ref->serviceCount - 1)
             {
                 ref->serviceIdx++;
-                ProtoUpnpRequestExternalAddress(ref);
+                ProtoUpnpControl(ref, 'gadr', 0, 0, 0);
             }
         }
         else if (res < 0)
@@ -827,7 +782,7 @@ void __cdecl ProtoUpnpUpdate(ProtoUpnpRef *ref)
                     ref->reqState = 0;
                     return;
                 }
-                ProtoUpnpAddPortMapping(ref);
+                ProtoUpnpControl(ref, 'aprt', 0, 0, 0);
             }
         }
     }
