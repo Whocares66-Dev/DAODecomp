@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0xC (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// sizeof 0xC, no virtual slots.
 #include <stddef.h>
 
 class ThreatEntry
@@ -11,11 +11,11 @@ class ThreatEntry
 };
 
 // An empty threat entry: no object (id -1), no threat, no proximity.
-__forceinline ThreatEntry MakeDefaultThreatEntry()
+inline ThreatEntry MakeDefaultThreatEntry()
 {
     ThreatEntry entry;
     entry.id = -1;
-    entry.threat = 0.0;
-    entry.proximity = 0.0;
+    entry.threat = 0.0f;
+    entry.proximity = 0.0f;
     return entry;
 }
