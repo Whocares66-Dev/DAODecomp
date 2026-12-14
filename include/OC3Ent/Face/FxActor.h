@@ -141,13 +141,25 @@ class FxActor : public FxNamedObject
         return group;
     }
 
+    static __forceinline unsigned FindAnimIndex(FxAnimGroup &group, const FxName &animation)
+    {
+        const unsigned count = group.anims.count;
+        for (unsigned index = 0; index < count; ++index)
+        {
+            FxAnim &candidate = group.anims[index];
+            if (candidate.name == animation)
+                return index;
+        }
+        return ~0u;
+    }
+
     __forceinline FxAnim *FindAnim(const FxName &animation, const FxName &group)
     {
         const unsigned groupIndex = FindAnimGroupIndex(group, animGroups.count);
         if (groupIndex == ~0u)
             return 0;
         FxAnimGroup *animGroup = GetAnimGroup(groupIndex);
-        const unsigned index = animGroup->FindAnimIndex(animation);
+        const unsigned index = FindAnimIndex(*animGroup, animation);
         if (index != ~0u)
             return &animGroup->anims[index];
         return 0;
