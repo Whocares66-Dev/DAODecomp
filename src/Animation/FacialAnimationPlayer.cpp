@@ -432,14 +432,14 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
 
                     Quaternion slerpOut;
                     Quaternion mulOut;
-                    Quaternion *q = Quaternion::Multiply(
+                    const Quaternion &product = *Quaternion::Multiply(
                         &mulOut, rotation,
                         *Quaternion::Slerp(&slerpOut, Quaternion::UnitW(), &poses.At(i)->fadeRotation, weight));
-                    rotation = *q;
+                    rotation = product;
 
                     Math::Vector4f fadeScale;
-                    float *fs = &poses.At(i)->fadeScaleX;
-                    fadeScale.CopyXYZ(fs);
+                    const PoseEntry &fade = *poses.At(i);
+                    fadeScale.CopyXYZ(&fade.fadeScaleX);
                     Math::Vector4f scaledScale(fadeScale.x * weight, fadeScale.y * weight, fadeScale.z * weight);
                     scaling.v = _mm_add_ps(scaling.v, scaledScale.v);
                 }
