@@ -199,7 +199,8 @@ void AnimBase::ReleaseModelLod(int lod)
 void AnimBase::SetRequestedLods(unsigned int mask, bool arg)
 {
     requestedLodMask = mask;
-    for (int i = 0; i < 4; ++i)
+    const int levels = _countof(lodModelNames);
+    for (int i = 0; i < levels; ++i)
     {
         RequestModelLod(i, (mask & (1u << i)) != 0, arg);
     }
@@ -669,23 +670,21 @@ void AnimBase::LoadTransitionMap(ECBase::ECString *name)
 char AnimBase::LodLevelFromBand(int level, bool band)
 {
     bool changed = false;
-    unsigned int unavailable = UnavailableLevels();
+    const unsigned int unavailable = UnavailableLevels();
     const int *row = LodManager::LevelOrderRow(level);
-    int &selectedLevel = level;
-    int i = 0;
-    do
+    const int levels = _countof(lodModelNames);
+    for (int i = 0; i < levels; ++i)
     {
-        int candidate = row[i];
-        if ((unavailable & (1 << candidate)) == 0)
+        const int candidate = row[i];
+        if ((unavailable & (1u << candidate)) == 0)
         {
-            selectedLevel = candidate;
+            level = candidate;
             break;
         }
-        ++i;
-    } while (i < 4);
-    if (selectedLevel != ownerLodLevel)
+    }
+    if (level != ownerLodLevel)
     {
-        ownerLodLevel = selectedLevel;
+        ownerLodLevel = level;
         modelLods->ReloadModel(band);
         changed = true;
     }
@@ -1735,19 +1734,13 @@ void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float s
     PlayCurrentAnimation(startOffset, startRootMotion);
 }
 
-static inline void SetNamedAnimation(AnimBase *self, int animId, float blend, const ECBase::ECString &name,
-                                     const ECBase::ECString &treeName)
-{
-    self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, name, treeName, true);
-}
-
 // From src/Animation/0x00A5FDA0_AnimBase_ReapplyCurrentAnimation.cpp
 // FUNCTION: 0x00A5FDA0
 void AnimBase::ReapplyCurrentAnimation()
 {
     int animId = currentAnimId;
-    SetNamedAnimation(this, 0, 2.5f, L"", L"");
-    SetNamedAnimation(this, animId, -1.0f, L"", L"");
+    SetCurrentAnimation(0, 1.0f, 2.5f, 0.0f, L"", L"", true);
+    SetCurrentAnimation(animId, 1.0f, -1.0f, 0.0f, L"", L"", true);
 }
 
 // FUNCTION: 0x00A5FEE0 WStringMap<AnimBase::TreeClipCache *>::Insert
@@ -2096,7 +2089,8 @@ bool AnimBase::ResetGore()
 void AnimBase::StopTreeAnimations(const ECBase::ECString &tree)
 {
     Graphics::IBaseObject *model = modelLods->currentModel;
-    if (!(model ? model->AsAnimatable() : 0))
+    Graphics::IAnimatable *animatable = model ? model->AsAnimatable() : 0;
+    if (!animatable)
     {
         return;
     }
