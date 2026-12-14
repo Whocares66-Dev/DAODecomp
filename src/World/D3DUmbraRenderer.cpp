@@ -179,7 +179,7 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
 void D3DDriver::D3DUmbraRenderer::DrawLine(const Vector3f *from, const Vector3f *to, const Umbra::Vector4 *color)
 {
     Math::Vector4f tmp;
-    __declspec(align(16)) DebugLine line;
+    DebugLine line;
     tmp.x = from->x;
     tmp.y = from->y;
     tmp.z = from->z;
