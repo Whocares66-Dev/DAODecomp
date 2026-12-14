@@ -124,46 +124,60 @@ void ThreatTable::Sort(const EntryLess &comparer)
     std::sort(entries.begin(), entries.end(), comparer);
 }
 
-static inline float PlanarDistance(__m128 difference)
+namespace
 {
-    const Math::Vector4f delta(difference);
-    const float z = 0.0f;
-    const float squared = delta.x * delta.x + delta.y * delta.y + z * z;
-    return sqrt(squared);
-}
+class ThreatUpdate
+{
+  public:
+    ThreatUpdate(const Math::Vector4f *origin, float change) : position(origin), amount(change)
+    {
+    }
+
+    void Apply(ThreatEntry &entry) const
+    {
+        const float value = entry.threat + amount;
+        entry.threat = value < DAT_00ADE210 ? 0.0f : value;
+    }
+
+    float PlanarDistanceTo(const CCCreature &creature) const
+    {
+        Math::Vector4f delta(_mm_sub_ps(position->v, creature.position.v));
+        delta.z = 0.0f;
+        const float squared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+        return sqrt(squared);
+    }
+
+  private:
+    const Math::Vector4f *position;
+    float amount;
+};
+} // namespace
 
 // FUNCTION: 0x00741AC0
 void ThreatTable::UpdateAndSort(float amount, const Math::Vector4f *position)
 {
     static float s_proximityMax = 100.0f;
     static float s_proximityRange = 60.0f;
-    const Math::Vector4f *volatile pos = position;
+    const ThreatUpdate update(position, amount);
     for (unsigned int i = 0; i < entries.size(); ++i)
     {
-        ThreatEntry *entry = GetEntry(i);
-        float value = entry->threat + amount;
-        float clamped = value < DAT_00ADE210 ? 0.0f : value;
-        entry->threat = clamped;
+        update.Apply(*GetEntry(i));
 
         float proximity = 0.0f;
         unsigned int id = GetEntry(i)->id;
         CCCreature *creature = g_clientExoApp->GetCreatureById(id);
         if (creature)
         {
-            const __m128 delta = _mm_sub_ps(pos->v, creature->position.v);
-            const float distance = PlanarDistance(delta) < DAT_00ADE210 ? 0.0f : PlanarDistance(delta);
+            const float distance =
+                update.PlanarDistanceTo(*creature) < DAT_00ADE210 ? 0.0f : update.PlanarDistanceTo(*creature);
             if (distance < s_proximityRange)
                 proximity = ((s_proximityRange - distance) / s_proximityRange) * s_proximityMax;
         }
 
-        entry = GetEntry(i);
+        ThreatEntry *entry = GetEntry(i);
         entry->proximity = proximity < DAT_00ADE210 ? 0.0f : proximity;
     }
-    EntryLess comparer;
-    ThreatEntry *first;
-    ThreatEntry *last = std::_Checked_base(entries.end());
-    first = std::_Checked_base(entries.begin());
-    std::_Sort(first, last, last - first, comparer);
+    std::sort<EntryArray::iterator, const EntryLess &>(entries.begin(), entries.end(), EntryLess());
 }
 
 // FUNCTION: 0x00741CF0
