@@ -111,7 +111,7 @@ inline LocString::~LocString()
 {
 }
 
-bool g_splashScreenActive = true;
+static bool g_splashScreenActive = true;
 
 unsigned char g_removeQueuedSceneObjectsEnabled = 1;
 
@@ -276,8 +276,6 @@ ECBase::ECString LookupText(int id)
     g_tlkTable->GetString(id, &text, 0);
     return text;
 }
-
-extern bool g_splashScreenActive;
 
 extern EclipseGame *g_eclipseGame;
 
@@ -1843,9 +1841,8 @@ bool EclipseGame::Initialize()
     }
 
     LoadCoreRimFiles();
-    Eclipse::IPlatform *__restrict window = platform;
     g_splashScreenActive = false;
-    window->SetForegroundWindow();
+    platform->SetForegroundWindow();
     return true;
 }
 
