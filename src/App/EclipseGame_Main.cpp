@@ -1205,9 +1205,9 @@ void EclipseGame::PauseWhileChunksPending()
     if (module != 0)
     {
         CCArea *area = module->CurrentArea();
-        if (area != 0 && area->chunkManager_658 != 0)
+        if (area != 0 && area->chunkManager != 0)
         {
-            hasPendingRooms = area->chunkManager_658->HasPendingRooms();
+            hasPendingRooms = area->chunkManager->HasPendingRooms();
         }
     }
     g_areaChunkQueueEmpty = !hasPendingRooms;

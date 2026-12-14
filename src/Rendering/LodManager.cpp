@@ -105,7 +105,7 @@ bool LodManager::UpdateOrigin()
     CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     if (area != 0)
     {
-        EC::ChunkManager *chunks = area->chunkManager_658;
+        EC::ChunkManager *chunks = area->chunkManager;
         if (chunks != 0)
         {
             origin.v = chunks->streamPoint.v;

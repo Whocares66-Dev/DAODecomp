@@ -2976,7 +2976,7 @@ void CutscenePlayer::UpdateLodPositions(float t)
 {
     if (area != 0)
     {
-        EC::ChunkManager *cm = area->chunkManager_658;
+        EC::ChunkManager *cm = area->chunkManager;
         if (cm != 0)
         {
             Math::Vector4f p;
@@ -6150,7 +6150,7 @@ static inline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest, const 
 // area for the second store)
 static inline EC::ChunkManager *AreaChunkManager(CCArea *area)
 {
-    return area->chunkManager_658;
+    return area->chunkManager;
 }
 
 // FUNCTION: 0x007DED30 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::insert
@@ -6569,7 +6569,7 @@ CutscenePlayer::~CutscenePlayer()
     if (area)
     {
         area->ResumeAfterCutscene();
-        EC::ChunkManager *manager = area->chunkManager_658;
+        EC::ChunkManager *manager = area->chunkManager;
         if (manager)
         {
             manager->useViewers = true;
@@ -7166,9 +7166,9 @@ bool CutscenePlayer::Update(float dt)
         MoveCrustActorsToEnd();
         state = 1;
     case 1: {
-        if (area && area->chunkManager_658)
+        if (area && area->chunkManager)
         {
-            area->chunkManager_658->useViewers = false;
+            area->chunkManager->useViewers = false;
             AreaChunkManager(area)->f580 = true;
         }
         for (unsigned int i = 0; i < actors.size(); ++i)
@@ -7184,7 +7184,7 @@ bool CutscenePlayer::Update(float dt)
         }
         UpdateLodPositions(0.0f);
         EC::ChunkManager *chunks = 0;
-        if (area && (chunks = area->chunkManager_658) != 0)
+        if (area && (chunks = area->chunkManager) != 0)
             chunks->Update();
         g_lodManager.Update(1000.0f);
         int count = 0;

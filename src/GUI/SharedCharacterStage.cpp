@@ -31,7 +31,7 @@ void SharedCharacterStage::ActivateSavingPrevious()
     sceneActive = 1;
     IRoomLayout *object = RoomAt(&p);
     SetFocusObject(object);
-    EC::ChunkManager *cm = chunkManager_658;
+    EC::ChunkManager *cm = chunkManager;
     if (cm != 0)
     {
         int index = 0;

@@ -1275,7 +1275,7 @@ void CClientExoApp::RemakeTreeBounds()
     CCArea *area = GetControlledCreatureArea();
     if (area != 0)
     {
-        EC::ChunkManager *cm = area->chunkManager_658;
+        EC::ChunkManager *cm = area->chunkManager;
         if (cm != 0)
         {
             cm->RemakeTreeBounds();

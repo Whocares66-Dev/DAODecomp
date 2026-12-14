@@ -824,13 +824,13 @@ void CCArea::SetCurrentFrameEffects(bool active)
 // FUNCTION: 0x0067B200
 void CCArea::UpdateLayout()
 {
-    chunkManager_658->Update();
+    chunkManager->Update();
 }
 
 // FUNCTION: 0x0067B210
 void CCArea::LoadStaticPhysicsFile(const Math::Vector4f *position)
 {
-    EC::ChunkManager *chunks = chunkManager_658;
+    EC::ChunkManager *chunks = chunkManager;
     if (chunks)
     {
         if (scene != 0)
@@ -838,7 +838,7 @@ void CCArea::LoadStaticPhysicsFile(const Math::Vector4f *position)
             Physics::IPhysicsScene *physics = scene->GetPhysicsScene(0);
             if (physics != 0)
             {
-                EC::ChunkManager *layout = chunkManager_658;
+                EC::ChunkManager *layout = chunkManager;
                 ECBase::ECString path = layout->layoutName + L".bin";
                 unsigned int size = 0;
                 ECFileAccess::FileAccess file(path, DAT_00AF0444, DAT_00AF0458, 2);
@@ -858,21 +858,21 @@ void CCArea::LoadStaticPhysicsFile(const Math::Vector4f *position)
                 }
             }
         }
-        chunkManager_658->LoadStatic(*position);
+        chunkManager->LoadStatic(*position);
     }
 }
 
 // FUNCTION: 0x0067B390
 void CCArea::UnloadRooms()
 {
-    if (chunkManager_658)
-        chunkManager_658->UnloadRooms();
+    if (chunkManager)
+        chunkManager->UnloadRooms();
 }
 
 // FUNCTION: 0x0067B3A0
 IRoomLayout *CCArea::RoomAt(const Math::Vector4f *point)
 {
-    EC::ChunkManager *cm = chunkManager_658;
+    EC::ChunkManager *cm = chunkManager;
     if (cm != 0)
     {
         return cm->RoomAt(scene, point);
@@ -894,7 +894,7 @@ int CCArea::GetRoomIdAt(const Math::Vector4f *point)
 // FUNCTION: 0x0067B3F0
 IRoomLayout *CCArea::GetRoomByIndex(int index)
 {
-    EC::ChunkManager *cm = chunkManager_658;
+    EC::ChunkManager *cm = chunkManager;
     if (index >= 0 && cm != 0)
     {
         if (index < cm->GetRoomCount())
@@ -908,7 +908,7 @@ IRoomLayout *CCArea::GetRoomByIndex(int index)
 // FUNCTION: 0x0067B430
 IRoomLayout *CCArea::GetRoomById(int id)
 {
-    EC::ChunkManager *cm = chunkManager_658;
+    EC::ChunkManager *cm = chunkManager;
     if (cm != 0)
     {
         IRoomLayout *p = cm->GetLayoutChunk();
@@ -934,7 +934,7 @@ IRoomLayout *CCArea::GetRoomById(int id)
 // FUNCTION: 0x0067B4B0
 unsigned int CCArea::GetRoomCount()
 {
-    EC::ChunkManager *cm = chunkManager_658;
+    EC::ChunkManager *cm = chunkManager;
     if (cm != 0)
         return cm->GetRoomCount();
     return 0;
@@ -943,9 +943,9 @@ unsigned int CCArea::GetRoomCount()
 // FUNCTION: 0x0067B4D0
 bool CCArea::IsChunkedLayout()
 {
-    if (chunkManager_658 != 0)
+    if (chunkManager != 0)
     {
-        return chunkManager_658->layoutType == 1 ? true : false;
+        return chunkManager->layoutType == 1 ? true : false;
     }
     return false;
 }
@@ -1135,9 +1135,9 @@ KDCreatureNode::KDCreatureNode() throw()
 bool CCArea::IsCurrentAreaRoomLevel()
 {
     CCArea *area = g_clientExoApp->GetControlledCreatureArea();
-    if (area != 0 && area->chunkManager_658 != 0)
+    if (area != 0 && area->chunkManager != 0)
     {
-        return area->chunkManager_658->layoutType == 2;
+        return area->chunkManager->layoutType == 2;
     }
     return false;
 }
@@ -1532,9 +1532,9 @@ float CCArea::GetGridClearance(const Math::Vector4f *position)
 // FUNCTION: 0x0067C980
 void CCArea::SuspendForCutscene(bool emit)
 {
-    if (chunkManager_658 != 0)
+    if (chunkManager != 0)
     {
-        EC::ChunkManager *layout = chunkManager_658;
+        EC::ChunkManager *layout = chunkManager;
         int roomIndex = 0;
         int roomCount = layout->GetRoomCount();
         if (roomCount > 0)
@@ -1586,7 +1586,7 @@ void CCArea::ResumeAfterCutscene()
 {
     unsigned int count;
     updateActive = 1;
-    EC::ChunkManager *cm = chunkManager_658;
+    EC::ChunkManager *cm = chunkManager;
     if (cm != 0)
     {
         int index = 0;
@@ -2286,7 +2286,7 @@ bool CCArea::LoadLayout(unsigned int *are_gff)
         ECBase::ECString rim = layoutName + L".rim";
         ECResMan::Manager()->LoadRim(rim, false, 0, 0, -1, -1, -1);
     }
-    EC::ChunkManager *layout = chunkManager_658;
+    EC::ChunkManager *layout = chunkManager;
     if (layout != 0)
     {
         unsigned int id = CGameObject_data.Get();
@@ -3389,7 +3389,7 @@ void CCArea::DestroyContents()
         ECResMan::Manager()->ReleaseRim(rimName);
     }
 
-    chunkManager_658->Unload();
+    chunkManager->Unload();
     nodePools[0].DeleteAllVirtual(0);
     nodePools[1].DeleteAllVirtual(0);
     ResetCreatureTreePools();
@@ -4809,7 +4809,7 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *roomIds)
                 roomsViewed.push_back(visibleId);
             }
         }
-        EC::ChunkManager *chunks = chunkManager_658;
+        EC::ChunkManager *chunks = chunkManager;
         if (chunks != 0)
         {
             int roomIndex = 0;
@@ -4949,7 +4949,7 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
     AddNamedMember(L"MinimapRight", &minimapRight);
     AddNamedMember(L"MinimapWidth", &minimapWidth);
     AddNamedMember(L"MinimapHeight", &minimapHeight);
-    chunkManager_658 = new EC::ChunkManager;
+    chunkManager = new EC::ChunkManager;
     flags = 0;
     gridHeight = 0;
     gridWidth = 0;
@@ -5161,10 +5161,10 @@ CCArea::~CCArea()
         frameEffects = 0;
         Renderer::FrameBufferEffects::ClearAreaColorCurve();
     }
-    if (chunkManager_658)
+    if (chunkManager)
     {
-        delete chunkManager_658;
-        chunkManager_658 = 0;
+        delete chunkManager;
+        chunkManager = 0;
     }
     RemoveAllEffectsAndDropQuiet();
     if (effectList)
@@ -5224,7 +5224,7 @@ int CCArea::Update(float dt)
     EclipseGame *game = EclipseGame::Get();
     EC::ITimer *timer = game->timerB4;
     float seconds = timer->GetDeltaSeconds();
-    if (chunkManager_658 != 0 && chunkManager_658->layoutType == 2)
+    if (chunkManager != 0 && chunkManager->layoutType == 2)
     {
         int index = 0;
         int count = GetRoomCount();
@@ -5348,7 +5348,7 @@ int CCArea::Load()
     gridMaskBytes = bytes;
     vf64();
 
-    EC::ChunkManager *cm = chunkManager_658;
+    EC::ChunkManager *cm = chunkManager;
     if (cm != 0)
     {
         cm->Initialize(scene);

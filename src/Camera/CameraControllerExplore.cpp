@@ -471,7 +471,7 @@ EC::ChunkManager *__fastcall Camera::GetCurrentAreaChunkManager(CameraController
         CCArea *area = module->CurrentArea();
         if (area != 0)
         {
-            result = area->chunkManager_658;
+            result = area->chunkManager;
         }
     }
     return result;

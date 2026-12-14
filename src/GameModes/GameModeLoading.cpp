@@ -643,7 +643,7 @@ void GameModeLoading::SwitchToArrivalArea()
                 creaturePosition.z = position.z;
                 if (SameDirection(facing, Math::Vector4f(0.0f, 0.0f, -1.0f)))
                 {
-                    EC::ChunkManager *cm = arrival->chunkManager_658;
+                    EC::ChunkManager *cm = arrival->chunkManager;
                     if (cm != 0)
                     {
                         IRoomLayout *room = cm->GetRoomAtIndex(0);
@@ -2150,8 +2150,8 @@ void GameModeLoading::AreaLoadSteps()
     case AreaLoadWaitForRooms: {
         updateLod = true;
         CCArea *a = g_clientExoApp->GetModule()->CurrentArea();
-        a->chunkManager_658->Update();
-        if (a->chunkManager_658->CountPendingRooms() > 0)
+        a->chunkManager->Update();
+        if (a->chunkManager->CountPendingRooms() > 0)
         {
             g_clientExoApp->SetPaused(true, false);
             break;

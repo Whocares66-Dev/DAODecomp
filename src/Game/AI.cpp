@@ -117,9 +117,9 @@ bool __cdecl IsObjectNearCameraFocus(CCObject *obj)
     if (obj->visible && (!obj->GetCreature() || obj->GetCreature()->modelOnScreen))
     {
         CCArea *area = g_clientExoApp->GetControlledCreatureArea();
-        if (area != 0 && area->chunkManager_658 != 0)
+        if (area != 0 && area->chunkManager != 0)
         {
-            const Math::Vector4f focus(area->chunkManager_658->streamPoint.v);
+            const Math::Vector4f focus(area->chunkManager->streamPoint.v);
             const float distanceSquared = Math::Vector4f::DistanceSquaredXY(focus, obj->position);
             result = distanceSquared < 2500.0f;
         }

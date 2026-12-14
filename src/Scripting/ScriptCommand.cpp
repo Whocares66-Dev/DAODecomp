@@ -11386,7 +11386,7 @@ int CVirtualMachineCommands::SETATMOSPHERE(int, int)
     CCArea *area = party->GetControlledArea();
     if (area != 0)
     {
-        AtmosphereSky *atmosphere = &area->chunkManager_658->liveAtmosphere;
+        AtmosphereSky *atmosphere = &area->chunkManager->liveAtmosphere;
         switch (mode)
         {
         case 0:
@@ -11498,7 +11498,7 @@ int CVirtualMachineCommands::SETATMOSPHERE_RGB(int, int)
     CCArea *area = g_clientExoApp->GetParty()->GetControlledArea();
     if (area != 0)
     {
-        AtmosphereSky *atmo = &area->chunkManager_658->liveAtmosphere;
+        AtmosphereSky *atmo = &area->chunkManager->liveAtmosphere;
         switch (type)
         {
         case 0x14:
@@ -11526,7 +11526,7 @@ int CVirtualMachineCommands::RESETATMOSPHERE(int, int)
     CCArea *area = party->GetControlledArea();
     if (area != 0)
     {
-        area->chunkManager_658->ResetAtmosphere();
+        area->chunkManager->ResetAtmosphere();
     }
     return 0;
 }
