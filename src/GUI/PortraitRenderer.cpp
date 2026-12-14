@@ -120,9 +120,7 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
     {
         float sine, cosine;
         Vector3f position;
-        position.x = 0.0;
-        position.z = 0.0;
-        position.y = (s_cameraDistanceBias + distance) * 30.0 / s_fovDegrees + 0.0;
+        position.y += (s_cameraDistanceBias + distance) * 30.0 / s_fovDegrees;
         {
             Vector3f rotated(Vector3f::Uninitialized);
             position = *Quaternion::RotateVector(&rotated, &Quaternion::FromYawPitchRoll(0.0f, pitch, 0.0f), &position);
@@ -325,8 +323,8 @@ void PortraitRenderer::Setup()
     static unsigned s_counter;
     static const wchar_t *s_namePrefix = L"portrait_";
     _ReadWriteBarrier();
-    unsigned number = s_counter++;
-    textureName = (s_namePrefix + *GetTag(sourceCreature)) + (unsigned long)number;
+    const unsigned long number = s_counter++;
+    textureName = (s_namePrefix + *GetTag(sourceCreature)) + number;
     targetTexture = TexManager::TextureManager::Get()->CreateRenderTarget(textureName, 146, 146, 1, 3, 1, 0, 0);
     sourceCreature->portrait.Set(textureName);
     unsigned short appearanceType = GetAppearance(sourceCreature).GetAppearanceType();
