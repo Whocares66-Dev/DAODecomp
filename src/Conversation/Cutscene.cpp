@@ -5781,10 +5781,10 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
         float sourceGround = GetGroundDelta(&placeA);
         float targetGround = GetGroundDelta(&placeB);
 
-        Math::Vector4f sourceWorld;
         Math::Vector4f targetWorld;
         Math::Vector4f targetPlace;
         Math::Vector4f sourcePlace;
+        float dz;
         actor->GetStagePlacePosition(&targetPlace, &placeB);
         actor->GetStagePlacePosition(&sourcePlace, &placeA);
 
@@ -5797,10 +5797,15 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
             p = actor->player;
             _mm_store_ps(targetWorld.v.m128_f32, _mm_add_ps(rotated.v, offset.v));
         }
-        sourceWorld.v = _mm_add_ps(p->stagePosition.v,
-                                   Quaternion::RotateVector(&sourceWorld, &p->stageOrientation, &sourcePlace)->v);
+        {
+            Math::Vector4f sourceWorld;
+            sourceWorld.v = _mm_add_ps(p->stagePosition.v,
+                                       Quaternion::RotateVector(&sourceWorld, &p->stageOrientation, &sourcePlace)->v);
 
-        float dz = position.z - sourceWorld.z;
+            dz = position.z - sourceWorld.z;
+        }
+        double delta;
+        float distance;
         {
             Math::Vector4f toTarget;
             toTarget.v = _mm_sub_ps(targetWorld.v, _mm_load_ps(position.v.m128_f32));
@@ -5809,12 +5814,12 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
             float diff = product - dz;
             dz = diff + sourceGround;
             Math::Vector4f yAxis;
-            Vector3::ProjectOnto(&sourceWorld, &toTarget, orientation.GetYAxis(&yAxis));
+            const Math::Vector4f projected = Vector3::ProjectOnto(toTarget, *orientation.GetYAxis(&yAxis));
+            const float targetOffset = targetHeight - 1.75f + targetGround;
+            delta = targetOffset - dz;
+            const Vector3 horizontal(projected.x, projected.y, 0.0f);
+            distance = sqrtf(horizontal.Dot(horizontal));
         }
-        const float targetOffset = targetHeight - 1.75f + targetGround;
-        const double delta = targetOffset - dz;
-        const Vector3 horizontal(sourceWorld.x, sourceWorld.y, 0.0f);
-        const float distance = sqrtf(horizontal.Dot(horizontal));
         const float slope = delta / distance;
         const double angle = atan(static_cast<double>(slope));
         Quaternion pitch;

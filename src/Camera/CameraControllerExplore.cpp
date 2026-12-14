@@ -45,16 +45,12 @@ float CameraControllerExplore::s_closeViewMinPitchDegrees = 30.0f;
 extern CClientOptions *g_ClientOptions;
 
 // FUNCTION: 0x0076EA20
-Math::Vector4f *__cdecl Vector3::ProjectOnto(Math::Vector4f *__restrict out, const Math::Vector4f *a,
-                                             const Math::Vector4f *b)
+Math::Vector4f __cdecl Vector3::ProjectOnto(const Math::Vector4f &a, const Math::Vector4f &b)
 {
-    float dot = a->x * b->x + a->y * b->y + a->z * b->z;
-    float len = b->x * b->x + b->y * b->y + b->z * b->z;
+    float dot = a.x * b.x + a.y * b.y + a.z * b.z;
+    float len = b.x * b.x + b.y * b.y + b.z * b.z;
     float k = dot / len;
-    out->x = b->x * k;
-    out->y = b->y * k;
-    out->z = b->z * k;
-    return out;
+    return Math::Vector4f(b.x * k, b.y * k, b.z * k);
 }
 
 // FUNCTION: 0x0076EA90
@@ -1103,16 +1099,15 @@ void CameraControllerExplore::KeepInView(CCCreature *leader, PartyMembers *party
         Rect rect;
         GetEclipseGame()->GetClientRect(&rect);
         int marginX = 0;
-        Math::Vector4f p;
-        Vector3::ProjectOnto(&p, &delta, &flatRight);
-        float len = sqrtf(LengthSquaredXYZ(p));
+        const Math::Vector4f rightProjection = Vector3::ProjectOnto(delta, flatRight);
+        float len = sqrtf(LengthSquaredXYZ(rightProjection));
         if (len > 0.0f)
         {
             marginX = static_cast<int>(rect.w * s_keepInViewMarginFraction);
         }
         int marginY = 0;
-        Vector3::ProjectOnto(&p, &delta, &flatForward);
-        len = sqrtf(LengthSquaredXYZ(p));
+        const Math::Vector4f forwardProjection = Vector3::ProjectOnto(delta, flatForward);
+        len = sqrtf(LengthSquaredXYZ(forwardProjection));
         if (len > 0.0f)
         {
             marginY = static_cast<int>(rect.h * s_keepInViewMarginFraction);

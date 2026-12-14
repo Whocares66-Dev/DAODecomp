@@ -59,9 +59,8 @@ struct Vector3
     template <class V> static float Elevation(const V *v);                                         // 0x004EE5A0
     // The same on the x, y, z of a 16-aligned Math::Vector4f in place
     // (CCCreature::UpdateMovement 0x006BB98A/0x006BBACF/0x006BBADD pass &frame.direction).
-    static Math::Vector4f *Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v); // 0x00451A30
-    static Math::Vector4f *__cdecl ProjectOnto(Math::Vector4f *__restrict out, const Math::Vector4f *a,
-                                               const Math::Vector4f *b); // 0x0076EA20
+    static Math::Vector4f *Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v);  // 0x00451A30
+    static Math::Vector4f __cdecl ProjectOnto(const Math::Vector4f &a, const Math::Vector4f &b); // 0x0076EA20
     __forceinline float Dot(const Vector3 &o) const
     {
         return x * o.x + y * o.y + z * o.z;
