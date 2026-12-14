@@ -5,7 +5,7 @@
 struct Bits4
 {
     unsigned int a, b, c, d;
-    __forceinline unsigned __int64 &operator[](int i)
+    unsigned __int64 &operator[](int i)
     {
         return ((unsigned __int64 *)this)[i];
     }
