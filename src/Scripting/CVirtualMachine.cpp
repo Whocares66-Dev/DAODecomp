@@ -40,94 +40,6 @@ template <class T> __forceinline void GrowArrayForElement(std::vector<T> &array,
 #pragma inline_depth()
 }
 
-__forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArray *array, int elementType,
-                                         const CVirtualMachineStack::Cell *savedValues, CVirtualMachine *vm,
-                                         int valueIndex, unsigned int element)
-{
-    switch (elementType)
-    {
-    case Scripting::ScriptType::Int: {
-        ScriptArray::IntArray *elements = array->GetIntVector();
-        if (elements != 0)
-        {
-            GrowArrayForElement(*elements, element);
-            *elements->At(element) = stack->values[valueIndex].i;
-        }
-        break;
-    }
-    case Scripting::ScriptType::Float: {
-        ScriptArray::FloatArray *elements = array->GetFloatVector();
-        if (elements != 0)
-        {
-            GrowArrayForElement(*elements, element);
-            *elements->At(element) = stack->values[valueIndex].f;
-        }
-        break;
-    }
-    case Scripting::ScriptType::Object: {
-        ScriptArray::ObjectArray *elements = array->GetObjectVector();
-        if (elements != 0)
-        {
-            GrowArrayForElement(*elements, element);
-            *elements->At(element) = stack->values[valueIndex].u;
-        }
-        break;
-    }
-    case Scripting::ScriptType::String: {
-        ScriptArray::StringArray *elements = array->GetStringVector();
-        if (elements != 0)
-        {
-            ECBase::ECString *newValue = new ECBase::ECString(*stack->values[valueIndex].str);
-            GrowArrayForElement(*elements, element);
-            if (*elements->At(element) != 0)
-            {
-                delete *elements->At(element);
-                *elements->At(element) = 0;
-            }
-            *elements->At(element) = newValue;
-        }
-        break;
-    }
-    case Scripting::ScriptType::Resource: {
-        ScriptArray::ResourceArray *elements = array->GetResourceVector();
-        if (elements != 0)
-        {
-            CScriptEvent::ResourceName *newValue = new CScriptEvent::ResourceName(*stack->values[valueIndex].str);
-            GrowArrayForElement(*elements, element);
-            if (*elements->At(element) != 0)
-            {
-                delete *elements->At(element);
-                *elements->At(element) = 0;
-            }
-            *elements->At(element) = newValue;
-        }
-        break;
-    }
-    case Scripting::ScriptType::EngineStructure + 0:
-    case Scripting::ScriptType::EngineStructure + 1:
-    case Scripting::ScriptType::EngineStructure + 2:
-    case Scripting::ScriptType::EngineStructure + 3:
-    case Scripting::ScriptType::EngineStructure + 4:
-    case Scripting::ScriptType::EngineStructure + 5:
-    case Scripting::ScriptType::EngineStructure + 6:
-    case Scripting::ScriptType::EngineStructure + 7:
-    case Scripting::ScriptType::EngineStructure + 8:
-    case Scripting::ScriptType::EngineStructure + 9: {
-        ScriptArray::StructureArray *elements = array->GetStructureVector();
-        if (elements != 0)
-        {
-            CVirtualMachineCmdImplementer *implementer = vm->implementer;
-            void *copiedValue = implementer->CopyGameDefinedStructure(
-                elementType - Scripting::ScriptType::EngineStructure, savedValues[valueIndex].p);
-            GrowArrayForElement(*elements, element);
-            *elements->At(element) = copiedValue;
-        }
-        break;
-    }
-    }
-    return 1;
-}
-
 // GOG calls the linker-folded sp getter at 0x004621C0.
 int CVirtualMachineStack::GetDword_0x0()
 {
@@ -873,25 +785,100 @@ ScriptArray::ScriptArray(int arrayType)
 int CVirtualMachineStack::WriteArrayElement(int valueIndex, int arrayIndex, unsigned int element, int sizeInCells)
 {
     CVirtualMachine *vm;
-    if (valueIndex >= 0 && arrayIndex >= 0 && (vm = owner) != 0 && arrayIndex != sp)
+    if (valueIndex < 0 || arrayIndex < 0 || (vm = owner) == 0 || arrayIndex == sp)
+        return 1;
+    if (element <= 0x400)
     {
-        if (element <= 0x400)
+        ScriptArray *array = values[arrayIndex].array;
+        int valueType = tags[valueIndex];
+        int elementType = ScriptArray::ElementType(tags[arrayIndex]);
+        if (valueType != elementType)
+            return 1;
+
+        switch (elementType)
         {
-            const Cell *savedValues = values;
-            ScriptArray *array = savedValues[arrayIndex].array;
-            int valueType = tags[valueIndex];
-            int elementType = ScriptArray::ElementType(tags[arrayIndex]);
-            if (valueType == elementType)
+        case Scripting::ScriptType::Int: {
+            ScriptArray::IntArray *elements = array->GetIntVector();
+            if (elements != 0)
             {
-                return WriteTypedArrayElement(this, array, elementType, savedValues, vm, valueIndex, element);
+                GrowArrayForElement(*elements, element);
+                *elements->At(element) = values[valueIndex].i;
             }
+            break;
         }
-        else
-        {
-            return 0;
+        case Scripting::ScriptType::Float: {
+            ScriptArray::FloatArray *elements = array->GetFloatVector();
+            if (elements != 0)
+            {
+                GrowArrayForElement(*elements, element);
+                *elements->At(element) = values[valueIndex].f;
+            }
+            break;
         }
+        case Scripting::ScriptType::Object: {
+            ScriptArray::ObjectArray *elements = array->GetObjectVector();
+            if (elements != 0)
+            {
+                GrowArrayForElement(*elements, element);
+                *elements->At(element) = values[valueIndex].u;
+            }
+            break;
+        }
+        case Scripting::ScriptType::String: {
+            ScriptArray::StringArray *elements = array->GetStringVector();
+            if (elements != 0)
+            {
+                ECBase::ECString *newValue = new ECBase::ECString(*values[valueIndex].str);
+                GrowArrayForElement(*elements, element);
+                if (*elements->At(element) != 0)
+                {
+                    delete *elements->At(element);
+                    *elements->At(element) = 0;
+                }
+                *elements->At(element) = newValue;
+            }
+            break;
+        }
+        case Scripting::ScriptType::Resource: {
+            ScriptArray::ResourceArray *elements = array->GetResourceVector();
+            if (elements != 0)
+            {
+                CScriptEvent::ResourceName *newValue = new CScriptEvent::ResourceName(*values[valueIndex].str);
+                GrowArrayForElement(*elements, element);
+                if (*elements->At(element) != 0)
+                {
+                    delete *elements->At(element);
+                    *elements->At(element) = 0;
+                }
+                *elements->At(element) = newValue;
+            }
+            break;
+        }
+        case Scripting::ScriptType::EngineStructure + 0:
+        case Scripting::ScriptType::EngineStructure + 1:
+        case Scripting::ScriptType::EngineStructure + 2:
+        case Scripting::ScriptType::EngineStructure + 3:
+        case Scripting::ScriptType::EngineStructure + 4:
+        case Scripting::ScriptType::EngineStructure + 5:
+        case Scripting::ScriptType::EngineStructure + 6:
+        case Scripting::ScriptType::EngineStructure + 7:
+        case Scripting::ScriptType::EngineStructure + 8:
+        case Scripting::ScriptType::EngineStructure + 9: {
+            ScriptArray::StructureArray *elements = array->GetStructureVector();
+            if (elements != 0)
+            {
+                CVirtualMachineCmdImplementer *implementer = vm->implementer;
+                void *copiedValue = implementer->CopyGameDefinedStructure(
+                    elementType - Scripting::ScriptType::EngineStructure, values[valueIndex].p);
+                GrowArrayForElement(*elements, element);
+                *elements->At(element) = copiedValue;
+            }
+            break;
+        }
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 // FUNCTION: 0x00A2EFD0

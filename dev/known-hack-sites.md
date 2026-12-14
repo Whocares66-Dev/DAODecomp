@@ -12,8 +12,12 @@ Wherever the exe calls such a member out of line, the source carries `__pragma(i
 per-unit (or per-region) inlining setting.
 
 Functions that stay out of line (exe evidence: a `call` to the member where default inlining would expand it):
-- CVirtualMachine.cpp GrowArrayForElement (size() and resize() of ECDynArray<int/float/unsigned/void*/ECString*>),
-  called from WriteTypedArrayElement; WriteTypedArrayElement 0x00A2EC20 breaks without the helper shape.
+- CVirtualMachine.cpp uses `GrowArrayForElement` for the six typed writes in
+  `CVirtualMachineStack::WriteArrayElement` (0x00A2EC20). All six call `size()` at 0x0067D390
+  and use the single-argument `resize` when growing. Without the inline-depth limit VC8 calls the
+  two-argument overload. The switch itself matches directly in `WriteArrayElement`.
+- CProjectileManager.cpp uses an explicit out-of-line instantiation of `std::list<unsigned int>::size`.
+  The call at 0x00679D61 goes to 0x007B51E0.
 - InputMapper.cpp emits the `noinline` instantiations of `std::list<unsigned int>::push_back` and
   `std::pair<std::list<unsigned int>::iterator, bool>::pair`. InputBinding.cpp declares them with
   `extern template`. The calls at 0x00892265 and 0x008922FC go to 0x00698C30. The cursor constructor
