@@ -19,7 +19,7 @@ namespace Math
 class Point4f : public Vector4f
 {
   public:
-    __forceinline Point4f()
+    Point4f()
     {
         x = 0.0f;
         y = 0.0f;
