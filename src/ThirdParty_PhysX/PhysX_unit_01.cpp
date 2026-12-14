@@ -6,7 +6,7 @@ struct GlobalContext
     void *data;
     unsigned int count;
     unsigned int capacity;
-    __declspec(noinline) void Invoke();
+    void Invoke();
 };
 GlobalContext DAT_00C3EC3C;
 
