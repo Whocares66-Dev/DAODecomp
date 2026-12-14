@@ -2152,19 +2152,11 @@ bool EclipseGame::Update()
         g_graphics->UpdateFrame(true);
     }
     PauseWhileChunksPending();
-    if (!platform->IsWindowActive())
-    {
-        if (g_graphics->IsFullScreen())
-        {
-            goto skip;
-        }
-    }
-    if (!IsInputSuspended())
+    if ((platform->IsWindowActive() || !g_graphics->IsFullScreen()) && !IsInputSuspended())
     {
         g_graphics->RenderFrame(true);
     }
-skip:
-    Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(0);
+    Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(false);
     if (pendingStartupAction == 1)
     {
         pendingStartupAction = 0;

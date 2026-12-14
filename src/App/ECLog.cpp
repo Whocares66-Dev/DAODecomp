@@ -141,12 +141,12 @@ void ECLog::OpenLogFile()
     logFileIndex = 1;
     ECBase::ECString name = logFolder + logName + L'_' + (long)logFileIndex + L".log";
     file = new ECFileAccess::FileAccess(name, DAT_00AF0440, DAT_00AF045C, 2);
-    if (file != 0 && file->handle != (void *)-1)
+    if (file != 0 && file->handle != INVALID_HANDLE_VALUE)
     {
         file->Seek(DAT_00AF0462, 0, 0);
     }
     wcsncpy(s_logFilePath, name.c_str(), name.length() > 0x104 ? 0x104 : name.length());
-    if (file != 0 && file->handle != (void *)-1)
+    if (file != 0 && file->handle != INVALID_HANDLE_VALUE)
     {
         {
             ECBase::ECString ts = g_emptyString;

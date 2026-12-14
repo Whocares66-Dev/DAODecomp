@@ -15,7 +15,6 @@
 #include <windows.h>
 #include <process.h>
 #include <wchar.h>
-#pragma intrinsic(wcslen)
 
 // FUNCTION: 0x00416AD0
 int __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)

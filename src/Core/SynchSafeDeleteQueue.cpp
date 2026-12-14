@@ -59,10 +59,10 @@ Multithreading::SynchSafeDeleteQueue::~SynchSafeDeleteQueue()
 // From
 // src/Core/0x004CADD0_Multithreading_SynchSafeDeleteQueue_DeleteUnreferenced.cpp
 // FUNCTION: 0x004CADD0
-void Multithreading::SynchSafeDeleteQueue::DeleteUnreferenced(bool param_1)
+void Multithreading::SynchSafeDeleteQueue::DeleteUnreferenced(bool drainAll)
 {
     ScopedLock lock(&drainMutex, false);
-    if (param_1)
+    if (drainAll)
     {
         lock.Lock(-1);
     }
@@ -83,7 +83,7 @@ void Multithreading::SynchSafeDeleteQueue::DeleteUnreferenced(bool param_1)
         {
             delete obj;
         }
-        if (!param_1)
+        if (!drainAll)
         {
             unsigned __int64 now = Clock::Microseconds();
             if (now - start > 1000)

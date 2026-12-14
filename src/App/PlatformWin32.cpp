@@ -26,7 +26,6 @@
 #include "Gff4/FlatFile.h"
 #include "ECMemory/ECMemory.h"
 #include <windowsx.h>
-#pragma intrinsic(wcslen)
 
 extern CClientOptions *g_ClientOptions;
 

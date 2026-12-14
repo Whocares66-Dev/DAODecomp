@@ -323,18 +323,14 @@ bool InputMapper::KeyWord::operator!=(const KeyWord &other)
 // FUNCTION: 0x00880C40
 InputWord *__cdecl InputWord::Validated(InputWord *out, const InputWord *first, InputWord *word)
 {
-    if (word->value != 0)
+    if (word->value != 0 &&
+        !((word->value & 0xf0000000) == 0x10000000 && InputCode::IsKeyboardButton(word->GetCode())) &&
+        !((word->value & 0xf0000000) == 0x20000000 && InputCode::IsMouseButton(word->GetCode())) &&
+        !((word->value & 0xf0000000) == 0x40000000 && InputCode::IsGamepadButton(word->GetCode())))
     {
-        if ((word->value & 0xf0000000) == 0x10000000 && InputCode::IsKeyboardButton(word->GetCode()))
-            goto copy;
-        if ((word->value & 0xf0000000) == 0x20000000 && InputCode::IsMouseButton(word->GetCode()))
-            goto copy;
-        if ((word->value & 0xf0000000) == 0x40000000 && InputCode::IsGamepadButton(word->GetCode()))
-            goto copy;
         out->value = 0;
         return out;
     }
-copy:
     out->CopyDword(word);
     return out;
 }
