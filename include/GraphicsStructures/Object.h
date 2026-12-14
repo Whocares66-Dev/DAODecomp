@@ -17,7 +17,7 @@ namespace Graphics
 class MemoryFootprintTally;
 }
 // GraphicsStructures::Object, from the exe.
-// - Size 0x310 (0x00568678 push 0x310 before operator new and the constructor
+// - Size 0x310 (0x0056867D push 0x310 before operator new and the constructor
 // 0x0054F990).
 // - Bases, from its RTTI (vftable 0x00AF85DC): Graphics::IAnimatable +0,
 // Graphics::IRenderable +4,
@@ -465,7 +465,6 @@ class Object : public Graphics::IAnimatable,
     unsigned int unk34;         // +0x34 (Object::Object 0x0054FA2A stores its third argument)
     unsigned int groupsMask;    // +0x38
     bool groupsMaskPending;     // +0x3C
-    char pad3D[0x40 - 0x3D];
     Multithreading::SynchSafePointer<ObjectBlueprint> blueprint; // +0x40, weak byte +0x44 (~Object 0x0054F230 clears it
                                                                  // through 0x00458420, then Release)
     ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> > parts; // +0x48
@@ -482,25 +481,24 @@ class Object : public Graphics::IAnimatable,
     bool physicsNodesBuilt;                                                       // +0xE0
     bool snapToPointsBuilt;                                                       // +0xE1
     bool usePointsBuilt;                                                          // +0xE2
-    char padE3;
-    int headBaseNodeIndex;                                              // +0xE4
-    ObjectNode *trackedNode;                                            // +0xE8
-    bool placeChanged;                                                  // +0xEC
-    bool transformsPending;                                             // +0xED
-    bool forceUpdate;                                                   // +0xEE
-    unsigned char flagEF;                                               // +0xEF
-    bool hasEmitterBindRules;                                           // +0xF0
-    Math::Vector4f place;                                               // +0x100
-    Math::Vector4f lastPlace;                                           // +0x110
-    Quaternion orientation;                                             // +0x120
-    Quaternion lastOrientation;                                         // +0x130
-    Math::Vector4f boundsMin;                                           // +0x140
-    Math::Vector4f boundsMax;                                           // +0x150
-    ECBase::ECString textureVariant;                                    // +0x160
-    ECBase::ECDynArray<Animation::ModelAnimationTree *> animationTrees; // +0x17C
-    ECBase::ECDynArray<Animation::TrackCursor> clipKeyCursors;          // +0x18C (8-byte elements: resize 0x0054C880 in
-                                                                        // ClearAnimationArrays/TakeOverFrom)
-    ECBase::ECDynArray<int> trackRowsInUse; // +0x19C (resize 0x005AE960, s_default 0x00C2A8D4)
+    int headBaseNodeIndex;                                                        // +0xE4
+    ObjectNode *trackedNode;                                                      // +0xE8
+    bool placeChanged;                                                            // +0xEC
+    bool transformsPending;                                                       // +0xED
+    bool forceUpdate;                                                             // +0xEE
+    unsigned char flagEF;                                                         // +0xEF
+    bool hasEmitterBindRules;                                                     // +0xF0
+    Math::Vector4f place;                                                         // +0x100
+    Math::Vector4f lastPlace;                                                     // +0x110
+    Quaternion orientation;                                                       // +0x120
+    Quaternion lastOrientation;                                                   // +0x130
+    Math::Vector4f boundsMin;                                                     // +0x140
+    Math::Vector4f boundsMax;                                                     // +0x150
+    ECBase::ECString textureVariant;                                              // +0x160
+    ECBase::ECDynArray<Animation::ModelAnimationTree *> animationTrees;           // +0x17C
+    ECBase::ECDynArray<Animation::TrackCursor> clipKeyCursors; // +0x18C (8-byte elements: resize 0x0054C880 in
+                                                               // ClearAnimationArrays/TakeOverFrom)
+    ECBase::ECDynArray<int> trackRowsInUse;                    // +0x19C (resize 0x005AE960, s_default 0x00C2A8D4)
     ECBase::ECDynArray<Animation::ProceduralController *>
         controllers;                       // +0x1AC (UpdateControllers 0x00547580 calls each one's slot
                                            // 1 Update(double);
@@ -535,24 +533,21 @@ class Object : public Graphics::IAnimatable,
     Multithreading::SynchSafePointer<Morph> morphRef; // +0x27C (SetMorph 0x0054EB20 assigns it through 0x004F4710)
     Math::Vector4f animationScale;                    // +0x290
     bool applyAnimationTrees;                         // +0x2A0
-    char pad2A1[0x2A4 - 0x2A1];
-    Animation::AnimationTask *animationTask; // +0x2A4
-    Math::Vector4f boundingSphereCenter;     // +0x2B0
-    float boundingSphereRadius;              // +0x2C0
-    Math::VectorUA4f tintColor;              // +0x2C4
-    Math::VectorUA4f variationTint;          // +0x2D4 (Object::Object 0x0054FD57 builds it
-                                             // with VectorUA4f(1,1,1,1) 0x004D4DD0)
-    char pad2E4[0x2E8 - 0x2E4];
-    double animationSpeed;                 // +0x2E8
-    int soundMaterial;                     // +0x2F0
-    RemoteMaterial *remoteMaterial;        // +0x2F4
-    RemoteMaterial *appliedRemoteMaterial; // +0x2F8
-    bool hasAppliedRemoteMaterial;         // +0x2FC
-    char pad2FD[0x300 - 0x2FD];
-    Renderer::UmbraBinding *umbraProxy;    // +0x300
-    int roomId1;                           // +0x304
-    int roomId2;                           // +0x308
-    Renderer::LightStateOwner *lightState; // +0x30C
+    Animation::AnimationTask *animationTask;          // +0x2A4
+    Math::Vector4f boundingSphereCenter;              // +0x2B0
+    float boundingSphereRadius;                       // +0x2C0
+    Math::VectorUA4f tintColor;                       // +0x2C4
+    Math::VectorUA4f variationTint;                   // +0x2D4 (Object::Object 0x0054FD57 builds it
+                                                      // with VectorUA4f(1,1,1,1) 0x004D4DD0)
+    double animationSpeed;                            // +0x2E8
+    int soundMaterial;                                // +0x2F0
+    RemoteMaterial *remoteMaterial;                   // +0x2F4
+    RemoteMaterial *appliedRemoteMaterial;            // +0x2F8
+    bool hasAppliedRemoteMaterial;                    // +0x2FC
+    Renderer::UmbraBinding *umbraProxy;               // +0x300
+    int roomId1;                                      // +0x304
+    int roomId2;                                      // +0x308
+    Renderer::LightStateOwner *lightState;            // +0x30C
 };
 
 void SetAnimationEnabled(bool enabled); // 0x00542970

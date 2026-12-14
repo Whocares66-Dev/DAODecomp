@@ -9,8 +9,6 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/TemplateView.h"
-#include "Graphics/ISceneInstance.h"
-#include "Physics/IPhysicsScene.h"
 #include "Math/CollisionOutputParameter.h"
 #include "Math/VectorUA4f.h"
 #include "FixedArray.h"
@@ -587,6 +585,10 @@ template <> ECBase::ECDynArray<Math::CollisionOutputParameter>::ECDynArray(unsig
     if (count > 0)
         resize(count);
 }
+
+// Only RoomAt needs the scene and physics interfaces.
+#include "Graphics/ISceneInstance.h"
+#include "Physics/IPhysicsScene.h"
 
 // FUNCTION: 0x005D1E00
 IRoomLayout *IAreaLayout::RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f *point)

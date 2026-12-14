@@ -2,23 +2,42 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
-#include "CRules.h"
-#include "Renderer/Renderer.h"
-#include "Renderer/ClearColor.h"
 #include "PortraitRenderer.h"
 #include "AIMaster.h"
-#include "ECFileAccess/Aliases.h"
 #include "AnimBase.h"
 #include "AnimModelLods.h"
 #include "CAppearance.h"
 #include "CClientExoApp.h"
+#include "CRules.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "ECFileAccess/Aliases.h"
 #include "GraphicsStructures/SceneCamera.h"
+#include "Renderer/ClearColor.h"
+#include "Renderer/Renderer.h"
 #include "SaveGame.h"
 #include "TexManager/TextureManager.h"
 #include <dao_x87.h>
 
 extern CRules *g_rules;
+
+static const int kPortraitTable = 7;
+
+namespace PortraitColumn
+{
+const unsigned int AppearanceType = 0x052bea01;
+const unsigned int Pitch = 0x5b84aec7;
+const unsigned int Facing = 0x97a92b07;
+const unsigned int Distance = 0xefbefd6c;
+const unsigned int VerticalOffset = 0xdb253899;
+const unsigned int HorizontalOffset = 0x3a4bfc34;
+const unsigned int LightX = 0x8327ea19;
+const unsigned int LightY = 0x1e280b6f;
+const unsigned int LightZ = 0x62492eb4;
+const unsigned int Tag = 0x88578372;
+const unsigned int Tint = 0xc9210008;
+const unsigned int ExpressionTime = 0x39950924;
+const unsigned int PresetName = 0x66b0206f;
+} // namespace PortraitColumn
 
 ECBase::ECString g_TagPaperdoll(L"paperdoll");
 
@@ -64,7 +83,7 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
 {
     static float s_cameraDistanceBias;
     static float s_fovDegrees = 10.0f;
-    C2DASource *table = g_rules->gdaStore->FindTable(7);
+    C2DASource *table = g_rules->gdaStore->FindTable(kPortraitTable);
     if (table)
     {
         int row = cameraRow;
@@ -82,7 +101,7 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
                 for (int i = 1; i < count; ++i)
                 {
                     int type;
-                    if (table->GetIntByRowIndex(i, 0x052bea01, &type) == true &&
+                    if (table->GetIntByRowIndex(i, PortraitColumn::AppearanceType, &type) == true &&
                         type == sourceCreature->appearance->appearanceType)
                     {
                         row = i;
@@ -93,21 +112,21 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
         }
 
         if (pitch == s_unsetCameraValue || changed)
-            table->GetFloatByRowIndex(row, 0x5b84aec7, &pitch);
+            table->GetFloatByRowIndex(row, PortraitColumn::Pitch, &pitch);
         if (facing == s_unsetCameraValue || changed)
-            table->GetFloatByRowIndex(row, 0x97a92b07, &facing);
+            table->GetFloatByRowIndex(row, PortraitColumn::Facing, &facing);
         if (distance == s_unsetCameraValue || changed)
-            table->GetFloatByRowIndex(row, 0xefbefd6c, &distance);
+            table->GetFloatByRowIndex(row, PortraitColumn::Distance, &distance);
         if (verticalOffset == s_unsetCameraValue || changed)
-            table->GetFloatByRowIndex(row, 0xdb253899, &verticalOffset);
+            table->GetFloatByRowIndex(row, PortraitColumn::VerticalOffset, &verticalOffset);
         if (horizontalOffset == s_unsetCameraValue || changed)
-            table->GetFloatByRowIndex(row, 0x3a4bfc34, &horizontalOffset);
+            table->GetFloatByRowIndex(row, PortraitColumn::HorizontalOffset, &horizontalOffset);
         if (lightX == s_unsetCameraValue || changed)
-            table->GetFloatByRowIndex(row, 0x8327ea19, &lightX);
+            table->GetFloatByRowIndex(row, PortraitColumn::LightX, &lightX);
         if (lightY == s_unsetCameraValue || changed)
-            table->GetFloatByRowIndex(row, 0x1e280b6f, &lightY);
+            table->GetFloatByRowIndex(row, PortraitColumn::LightY, &lightY);
         if (lightZ == s_unsetCameraValue || changed)
-            table->GetFloatByRowIndex(row, 0x62492eb4, &lightZ);
+            table->GetFloatByRowIndex(row, PortraitColumn::LightZ, &lightZ);
     }
 
     {
@@ -175,39 +194,32 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
 // FUNCTION: 0x007F3740
 void PortraitRenderer::ReadPortraitRow()
 {
-    int ival = 1;
-    float fval = 0.0f;
-    int i = ival;
+    int tint = 1;
+    float expressionTime = 0.0f;
     if (GetTag(sourceCreature) != &g_TagPlayer)
     {
-        C2DASource *table = g_rules->gdaStore->FindTable(7);
+        C2DASource *table = g_rules->gdaStore->FindTable(kPortraitTable);
         if (table != 0)
         {
-            ECBase::ECString name;
-            int count = table->vf14();
-            i = 1;
-            if (1 < count)
+            ECBase::ECString rowTag;
+            const int count = table->vf14();
+            for (int row = 1; row < count; ++row)
             {
-                do
+                if (table->GetStringByRowIndex(row, PortraitColumn::Tag, &rowTag) != 1)
+                    continue;
+                const ECBase::ECString &sourceTag = GetTag(sourceCreature);
+                if (rowTag.ToLowerAscii() == sourceTag.ToLowerAscii())
                 {
-                    if (table->GetStringByRowIndex(i, 0x88578372, &name) == 1)
-                    {
-                        const ECBase::ECString &sourceTag = GetTag(sourceCreature);
-                        if (name.ToLowerAscii() == sourceTag.ToLowerAscii())
-                        {
-                            cameraRow = i;
-                            break;
-                        }
-                    }
-                    ++i;
-                } while (i < count);
+                    cameraRow = row;
+                    break;
+                }
             }
-            table->GetIntByRowIndex(cameraRow, 0xc9210008, &ival);
-            table->GetFloatByRowIndex(cameraRow, 0x39950924, &fval);
+            table->GetIntByRowIndex(cameraRow, PortraitColumn::Tint, &tint);
+            table->GetFloatByRowIndex(cameraRow, PortraitColumn::ExpressionTime, &expressionTime);
         }
     }
-    sourceCreature->portraitProperties.Get()->portraitTint.Set(ival);
-    sourceCreature->portraitProperties.Get()->expressionTime = fval;
+    sourceCreature->portraitProperties.Get()->portraitTint.Set(tint);
+    sourceCreature->portraitProperties.Get()->expressionTime = expressionTime;
     sourceCreature->portraitProperties.NotifyObservers();
 }
 
@@ -420,7 +432,7 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
 
     if (usePresetPortrait)
     {
-        C2DASource *table = g_rules->gdaStore->FindTable(7);
+        C2DASource *table = g_rules->gdaStore->FindTable(kPortraitTable);
         ECBase::ECString name;
         if (table)
         {
@@ -428,12 +440,12 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
             for (int row = 1; row < count; ++row)
             {
                 int value;
-                if (table->GetIntByRowIndex(row, 0x52bea01, &value) != true)
+                if (table->GetIntByRowIndex(row, PortraitColumn::AppearanceType, &value) != true)
                     continue;
                 const CAppearance &appearance = *sourceCreature->appearance;
                 if (value == appearance.GetAppearanceType())
                 {
-                    table->GetStringByRowIndex(row, 0x66b0206f, &name);
+                    table->GetStringByRowIndex(row, PortraitColumn::PresetName, &name);
                     break;
                 }
             }
