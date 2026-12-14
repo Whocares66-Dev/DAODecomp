@@ -7,7 +7,7 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/GenericRef.h"
-#include "Gff4/GenericListEntry.h"
+#include "Gff4/ReadChild.h"
 #include "Gff4/Field.h"
 #include "Gff4/ValueRef.h"
 #include "CClientExoApp.h"
@@ -1118,26 +1118,12 @@ static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
     return list;
 }
 
-static inline Gff4::GenericRef ReadLineRef(const Gff4::ListPtr &list, unsigned int index)
-{
-    const Gff4::GenericListEntry entry = list.Entries()[index];
-    Gff4::GenericRef ref = {list.image, list.imageSize, entry.offset, entry.type};
-    return ref;
-}
-
 static __forceinline unsigned int LineLabel(ConversationFile &dlgImage, unsigned int line)
 {
     Gff4::ListPtr list = LineList(dlgImage);
-    const Gff4::GenericListEntry &entry = list.Entries()[line];
-    Gff4::GenericRef ref;
     Gff4::StructReader reader;
     Gff4::TemplateView lineView;
-    unsigned int offset = entry.offset;
-    ref.image = list.image;
-    ref.typeIndex = entry.type;
-    ref.imageSize = list.imageSize;
-    ref.a = offset;
-    ref.GetStructReader(&reader);
+    ReadChild(list, list.Entries()[line], reader);
     return reader.GetTemplateView(&lineView)->GetLabel();
 }
 
@@ -1361,7 +1347,7 @@ static __forceinline bool SkipLine(Gff4::ImageView &image, unsigned line)
 {
     unsigned char fallback = 0;
     Gff4::StructReader reader;
-    ReadLineRef(LineList(image), line).GetStructReader(&reader);
+    ReadChild(LineList(image), line, reader);
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::ConversationLineSkip);
     return reader.ReadByte(field, &fallback) != 0;
 }
@@ -1378,7 +1364,7 @@ bool Conversation::OfferReplies(int line)
     for (unsigned int i = 0; i < count; ++i)
     {
         unsigned int id = children[i];
-        ReadLineRef(LineList(dlgImage), id).GetStructReader(&item);
+        ReadChild(LineList(dlgImage), id, item);
         if (item.GetTemplateView().GetLabel() == ReplyLabel && IsLineAvailable(id))
         {
             if (!ambient && file->GetLineText(id).GetText()->size() == 0)

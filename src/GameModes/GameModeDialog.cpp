@@ -80,7 +80,7 @@
 #include <stdlib.h>
 #include "Gff4/ImageView.h"
 #include "Gff4/ListPtr.h"
-#include "Gff4/GenericListEntry.h"
+#include "Gff4/ReadChild.h"
 #include "VC8StringOperations.h"
 #include "ConversationFile.h"
 #include "AIMaster.h"
@@ -1342,14 +1342,6 @@ void GameModeDialog::AddResponse(int reply_index)
     }
 }
 
-// A list element's reference, built in place as the call's temporary.
-static inline void ReadListStruct(Gff4::StructReader *out, Gff4::FileHeader *image, unsigned int size,
-                                  unsigned int offset, unsigned int type)
-{
-    Gff4::GenericRef ref = {image, size, offset, type};
-    ref.GetStructReader(out);
-}
-
 // FUNCTION: 0x00690B70
 void GameModeDialog::ShowResponses(ECBase::ECDynArray<unsigned int> *replies, bool continueWaits)
 {
@@ -1377,26 +1369,21 @@ void GameModeDialog::ShowResponses(ECBase::ECDynArray<unsigned int> *replies, bo
             Gff4::TemplateView lineView;
             Gff4::Field *field = root.GetTemplateView(&lineView)->FindFieldById(Gff4::FieldId::ConversationLineList);
             int ofs;
-            const char *listData;
-            Gff4::ImageView source;
+            Gff4::ListPtr list;
             if (field == 0 || (memcpy(&ofs, root.dataPtr + field->offset, sizeof(ofs)), ofs == -1))
             {
-                listData = 0;
-                source.data = 0;
-                source.size = 0;
+                list.list = 0;
+                list.image = 0;
+                list.imageSize = 0;
             }
             else
             {
-                listData = root.image->Data() + ofs;
-                source.data = root.image;
-                source.size = root.imageSize;
+                list.list = Gff4::StructReader::ListPointer::HeaderAt(root.image->Data(), ofs);
+                list.image = root.image;
+                list.imageSize = root.imageSize;
             }
-            const Gff4::GenericListEntry &entry =
-                Gff4::StructReader::ListPointer::EntriesAt<Gff4::GenericListEntry>(listData, 0)[id];
-            unsigned int offset;
-            memcpy(&offset, &entry.offset, sizeof(offset));
             Gff4::StructReader sub;
-            ReadListStruct(&sub, source.data, source.size, offset, entry.type);
+            ReadChild(list, list.Entries()[id], sub);
             Gff4::TemplateView replyView;
             Gff4::Field *fastPath =
                 sub.GetTemplateView(&replyView)->FindFieldById(Gff4::FieldId::ConversationLineFastPath);

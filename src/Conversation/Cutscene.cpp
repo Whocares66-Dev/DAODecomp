@@ -15,7 +15,7 @@
 #include "EC/ChunkManager.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/GenericRef.h"
-#include "Gff4/GenericListEntry.h"
+#include "Gff4/ReadChild.h"
 #include "Conversation.h"
 #include "SoundManager.h"
 #include "MusicController.h"
@@ -6036,19 +6036,6 @@ static inline void ReadActorOrientation(Gff4::StructReader *r, unsigned oriId, Q
     orientation = r->ReadFloatVector4ById(oriId, identity);
 }
 
-static inline void ReadActionEntry(const Gff4::ListPtr &list, const Gff4::GenericListEntry &entry,
-                                   Gff4::StructReader &reader)
-{
-    Gff4::GenericRef ref;
-    unsigned int offset;
-    memcpy(&offset, &entry.offset, sizeof(offset));
-    ref.image = list.image;
-    ref.imageSize = list.imageSize;
-    ref.a = offset;
-    ref.typeIndex = entry.type;
-    ref.GetStructReader(&reader);
-}
-
 // FUNCTION: 0x007DF6B0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::insert
 
 // FUNCTION: 0x007DF8B0 std::_Tree<std::_Tmap_traits<EC::Cutscene::Actor*,Core::ListQueue<EC::Cutscene::Actor*> > >::insert
@@ -6116,7 +6103,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
         const Gff4::GenericListEntry *entry = list.Entries();
         for (; i < list.Count(); ++i, ++entry)
         {
-            ReadActionEntry(list, *entry, action);
+            ReadChild(list, *entry, action);
             if (action.dataPtr)
                 AddAction(&action);
         }
