@@ -2729,18 +2729,17 @@ bool SoundManager::PlayOnEmitter(ECBase::ECString *path, SoundEmitter *emitter, 
             }
         }
         if (inst->Start(0, cutsceneScale))
-        {
             result = true;
-            goto done;
+        else
+        {
+            SoundEventInstance *failed = inst;
+            emitter->instances.RemoveValue(failed);
         }
-        SoundEventInstance *failed = inst;
-        emitter->instances.RemoveValue(failed);
     }
-    if (inst != 0)
+    if (!result && inst != 0)
     {
         delete inst;
     }
-done:
     return result;
 }
 
