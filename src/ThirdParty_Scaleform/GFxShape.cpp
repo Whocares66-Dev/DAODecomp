@@ -2417,7 +2417,7 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
             }
             if (flagsVar & 0x10)
             {
-                GASSERT(tagTypeArg >= 22);
+                GASSERT(tagTypeArg >= GFxTag_DefineShape2);
 
                 inVar->LogParse("  ShapeCharacter read: more fill styles\n");
 
