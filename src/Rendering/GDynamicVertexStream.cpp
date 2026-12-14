@@ -62,7 +62,7 @@ Renderer::GDynamicVertexStream::GDynamicVertexStream()
     drawTriangleCount = 0;
     sourceVertices = 0;
     sourceIndices = 0;
-    vertexFormat = 0;
+    vertexFormat = GRenderer::Vertex_None;
     vertexCount = 0;
     indexCount = 0;
     indexWriteOffset = 0;
@@ -89,9 +89,9 @@ void Renderer::GDynamicVertexStream::ResetSizes()
 }
 
 // FUNCTION: 0x00A265B0
-void Renderer::GDynamicVertexStream::SetVertexData(const void *vertices, int count, int format)
+void Renderer::GDynamicVertexStream::SetVertexData(const void *vertices, int count, GRenderer::VertexFormat format)
 {
-    sourceVertices = vertices;
+    sourceVertices = static_cast<const char *>(vertices);
     vertexCount = count;
     vertexFormat = format;
     verticesUploaded = 0;
@@ -213,7 +213,7 @@ bool Renderer::GDynamicVertexStream::UploadVertexRange(int firstVertex, int coun
     {
         return false;
     }
-    memcpy(dst, static_cast<const char *>(sourceVertices) + vertexStride * firstVertex, vertexStride * count);
+    memcpy(dst, sourceVertices + vertexStride * firstVertex, vertexStride * count);
     UnlockVertices();
     return true;
 }
@@ -243,7 +243,7 @@ void Renderer::GDynamicVertexStream::CopyIndexedTriangles(void *dest, int baseVe
 {
     const unsigned short *idx = sourceIndices + firstIndex;
     char *bytes = static_cast<char *>(dest);
-    const char *base = static_cast<const char *>(sourceVertices) + baseVertex * stride;
+    const char *base = sourceVertices + baseVertex * stride;
     switch (stride)
     {
     case sizeof(GRenderer::VertexXY16i): {

@@ -576,7 +576,9 @@ void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count,
     stream.cachedVertexData = 0;
     if (g_scaleformVertexCacheEnabled && cache && format)
     {
-        int size = format == Vertex_XY16iC32 ? 8 : (format == Vertex_XY16iCF32 ? 12 : 4);
+        const int size = format == Vertex_XY16iC32
+                             ? sizeof(VertexXY16iC32)
+                             : (format == Vertex_XY16iCF32 ? sizeof(VertexXY16iCF32) : sizeof(VertexXY16i));
         if (!cache->GetCachedData(this))
         {
             CachedData *cd = cache->CreateCachedData(Cached_Vertex, this);
@@ -765,15 +767,15 @@ void Renderer::ScaleformRenderer::DrawIndexedTriList(int baseVertexIndex, int mi
 {
     if (stream.sourceVertices != 0 && stream.sourceIndices != 0)
     {
-        int mode = stream.vertexFormat;
+        const VertexFormat format = stream.vertexFormat;
         if (fillStyles[0].mode == 3)
         {
-            if (mode == 3)
+            if (format == Vertex_XY16iC32)
             {
                 stream.layoutIndex = 2;
                 SetVertexShader(2);
             }
-            else if (mode == 4)
+            else if (format == Vertex_XY16iCF32)
             {
                 stream.layoutIndex = 3;
                 if (fillStyles[0].gouraudType != 3)
