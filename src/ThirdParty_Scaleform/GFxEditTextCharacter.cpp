@@ -1176,27 +1176,30 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
         if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())
         {
             GRange range;
-            bool b = IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range);
-            if (b)
+            const bool overLink = IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range);
+            if (overLink)
                 ApplyLinkStyle((s->GetButtonsState() & 1) ? Activate : Hover, MouseIndex(id), &range);
             else
             {
                 ApplyLinkStyle(Deactivate, MouseIndex(id), 0);
                 ApplyLinkStyle(Leave, MouseIndex(id), 0);
             }
-            SetHandCursor(b);
-            movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
+            SetHandCursor(overLink);
+            const UInt cursorType = GetCursorType();
+            movie->ChangeMouseCursorType(MouseIndex(id), cursorType);
         }
         else if (IsHtml() && pDocument->MayHaveUrl())
         {
             SetHandCursor(IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, 0));
-            movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
+            const UInt cursorType = GetCursorType();
+            movie->ChangeMouseCursorType(MouseIndex(id), cursorType);
         }
         else if (IsHandCursor())
         {
             ApplyLinkStyle(Leave, MouseIndex(id), 0);
             Flags &= ~Flags_HandCursor;
-            movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
+            const UInt cursorType = GetCursorType();
+            movie->ChangeMouseCursorType(MouseIndex(id), cursorType);
         }
         break;
     }
@@ -1576,10 +1579,10 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
                 if ((pShadow = new ShadowParams(envArg->GetSC())) == 0)
                     return true;
 
-            UInt32 rgbVar = pDocument->GetShadowColor();
-            pShadow->ShadowColor.SetBlue(UByte(rgbVar));
-            pShadow->ShadowColor.SetGreen(UByte(rgbVar >> 8));
-            pShadow->ShadowColor.SetRed(UByte(rgbVar >> 16));
+            const GColor rgb(pDocument->GetShadowColor());
+            pShadow->ShadowColor.SetBlue(rgb.GetBlue());
+            pShadow->ShadowColor.SetGreen(rgb.GetGreen());
+            pShadow->ShadowColor.SetRed(rgb.GetRed());
 
             pDocument->DisableSoftShadow();
 
@@ -1653,11 +1656,10 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
             pDocument->SetShadowColor(UInt32(valArg.ToNumber(envArg)));
             if (pShadow)
             {
-
-                UInt32 rgbVar = pDocument->GetShadowColor();
-                pShadow->ShadowColor.SetBlue(UByte(rgbVar));
-                pShadow->ShadowColor.SetGreen(UByte(rgbVar >> 8));
-                pShadow->ShadowColor.SetRed(UByte(rgbVar >> 16));
+                const GColor rgb(pDocument->GetShadowColor());
+                pShadow->ShadowColor.SetBlue(rgb.GetBlue());
+                pShadow->ShadowColor.SetGreen(rgb.GetGreen());
+                pShadow->ShadowColor.SetRed(rgb.GetRed());
             }
             return true;
         }
