@@ -8,26 +8,15 @@
 #include "gfx/GFILEFile.h"
 #include "GSysFile.h"
 
+// Maps the C runtime errno to a GFile error code.
 // FUNCTION: 0x0041C590
 int FUN_0041C590()
 {
-    int *error = _errno();
-    if (*error == 2)
-    {
-        return 0x1001;
-    }
-
-    error = _errno();
-    if (*error != 0x0d)
-    {
-        error = _errno();
-        if (*error != 1)
-        {
-            error = _errno();
-            return (*error == 0x1c) + 0x1003;
-        }
-    }
-    return 0x1002;
+    if (errno == ENOENT)
+        return GFile::Error_FileNotFound;
+    if (errno == EACCES || errno == EPERM)
+        return GFile::Error_Access;
+    return errno == ENOSPC ? GFile::Error_DiskFull : GFile::Error_IOError;
 }
 
 // Returns whether the underlying stdio file was opened (GFile vftable slot 2).
@@ -69,9 +58,9 @@ SInt GFILEFile::GetLength()
     int pos = Tell();
     if (pos >= 0)
     {
-        Seek(0, 2);
+        Seek(0, Seek_End);
         int end = Tell();
-        Seek(pos, 0);
+        Seek(pos, Seek_Set);
         return end;
     }
     return -1;
@@ -105,7 +94,7 @@ SInt GFILEFile::Read(UByte *data, SInt size)
 SInt GFILEFile::SkipBytes(int offset)
 {
     __int64 before = LTell();
-    __int64 after = LSeek(offset, 1);
+    __int64 after = LSeek(offset, Seek_Cur);
     if (before != -1 && after != -1)
         return (int)after - (int)before;
     return -1;
@@ -135,17 +124,17 @@ bool GFILEFile::Flush()
 // FUNCTION: 0x0041C830
 int GFILEFile::Seek(int offset, int origin)
 {
-    int whence = 0;
+    int whence = SEEK_SET;
     switch (origin)
     {
-    case 1:
-        whence = 1;
+    case Seek_Cur:
+        whence = SEEK_CUR;
         break;
-    case 2:
-        whence = 2;
+    case Seek_End:
+        whence = SEEK_END;
         break;
-    case 0:
-        whence = 0;
+    case Seek_Set:
+        whence = SEEK_SET;
     default:
         if (offset == Tell())
             return Tell();
@@ -159,7 +148,7 @@ int GFILEFile::Seek(int offset, int origin)
 // FUNCTION: 0x0041C8A0
 bool GFILEFile::ChangeSize(SInt)
 {
-    ErrorCode = 0x1003;
+    ErrorCode = Error_IOError;
     return false;
 }
 
