@@ -100,7 +100,7 @@ class FlatRef
 } // namespace Gff4
 
 // The field with an id in the reference's template.
-__forceinline Gff4::Field *FindField(Gff4::FlatRef &ref, unsigned id)
+inline Gff4::Field *FindField(Gff4::FlatRef &ref, unsigned id)
 {
     return ref.GetTemplateView().FindFieldById(id);
 }
