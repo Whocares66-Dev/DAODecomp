@@ -97,13 +97,13 @@ class Renderer
     Graphics::MaterialObjectInstance *physicsDebugMaterial;      // +0x28
     ShaderParameterList vec2C;                                   // +0x2C
     GraphicsStructures::Font *consoleFont;                       // +0x3C
-    bool flag40;                                                 // +0x40
+    bool valid;                                                  // +0x40
     unsigned char flag41;                                        // +0x41
     unsigned char flag42;                                        // +0x42
     unsigned char flag43;                                        // +0x43
     unsigned char flag44;                                        // +0x44
     unsigned char flag45;                                        // +0x45
-    unsigned char flag46;                                        // +0x46
+    unsigned char ownSwapChain;                                  // +0x46
     char pad_0047[0x1];                                          // +0x47
     int clearFlags;                                              // +0x48
     int unk4C;                                                   // +0x4C
@@ -111,7 +111,7 @@ class Renderer
     FrameBufferEffects frameEffects;                             // +0x60
     FrameBufferEffects *savedFrameEffects;                       // +0x74
     MoviePlayerInternal *moviePlayer78;                          // +0x78
-    unsigned char flag7C;                                        // +0x7C
+    unsigned char sceneRenderingEnabled;                         // +0x7C
     char pad_007D[0x3];                                          // +0x7D
 };
 

@@ -360,7 +360,7 @@ void PortraitRenderer::Setup()
     {
         Eclipse::IGraphicsInternal *graphics = g_graphics;
         renderer = Renderer::Renderer::CreateForTexture(Graphics::GetDirectDriver(), targetTexture);
-        renderer->flag7C = false;
+        renderer->sceneRenderingEnabled = false;
         {
             Renderer::ClearColor color = {0.0f, 0.0f, 0.0f, 0.0f};
             renderer->SetClearColor(color);

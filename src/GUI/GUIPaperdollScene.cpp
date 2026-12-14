@@ -133,7 +133,7 @@ unsigned int s_rimCount = 2;
 
 static inline void SetRendererFlag7C(Renderer::Renderer *r, bool enabled)
 {
-    r->flag7C = enabled;
+    r->sceneRenderingEnabled = enabled;
 }
 
 static inline void SetSceneRenderer(Graphics::ISceneInstance *s, Renderer::Renderer *r)

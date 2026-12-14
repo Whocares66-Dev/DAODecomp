@@ -379,12 +379,12 @@ bool Renderer::Renderer::AttachWindow(HWND__ *hwnd, int *width, int *height, boo
     g_graphics->WaitForRenderThread();
     surface0C = 0;
     ShowWindow(hwnd, 1);
-    if (flag46 == 0)
+    if (ownSwapChain == 0)
     {
         device->SetDisplayMode(width, height, flag);
         TexManager::TextureManager::Get()->ReloadTextures(true);
     }
-    if (flag46 == 1)
+    if (ownSwapChain == 1)
     {
         surface0C = device->CreateSwapChain(hwnd, *width, *height, 1, 1, 0);
     }
@@ -505,7 +505,7 @@ void Renderer::Renderer::EndRender(Graphics::ICamera *camera)
 void Renderer::Renderer::BeginRender(Graphics::ICamera *camera)
 {
     Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
-    g_rendererSceneEnabled = flag7C;
+    g_rendererSceneEnabled = sceneRenderingEnabled;
     Graphics::ICamera *cam = ResolveCamera(camera);
     if (surface0C != 0)
     {
@@ -624,13 +624,13 @@ void Renderer::SaveQueuedScreenshots()
 Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ *a2, int a3, int a4, unsigned char a5,
                              unsigned char a6, unsigned char a7, unsigned char a8, bool a9)
     : device(dev), synch14(0), synch20(0), physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag41(1), flag44(1),
-      flag45(a5), flag46(a6), frameEffects((InitializeClearColor(clearColor), 3)), savedFrameEffects(0),
-      moviePlayer78(0), flag7C(1)
+      flag45(a5), ownSwapChain(a6), frameEffects((InitializeClearColor(clearColor), 3)), savedFrameEffects(0),
+      moviePlayer78(0), sceneRenderingEnabled(1)
 {
     driverManager = D3DDriver::D3DGraphicsDriverManager::Get();
     if (driverManager != 0 && device != 0)
     {
-        if (flag46 == 1)
+        if (ownSwapChain == 1)
         {
             surface0C = device->CreateSwapChain(a2, a3, a4, true, 1, a9);
         }
@@ -653,7 +653,7 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ *a2, int a3, 
         r10 = 0;
         synch20 = 0;
         unk1C = 0;
-        flag40 = true;
+        valid = true;
         if (device != 0 && a5 == 1)
         {
             Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
@@ -671,7 +671,7 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ *a2, int a3, 
 // FUNCTION: 0x0045A9C0
 inline bool Renderer::Renderer::IsValid()
 {
-    return flag40;
+    return valid;
 }
 
 static inline bool IsDisplaySettingsFullScreen(const DisplaySettings &s)
@@ -688,24 +688,24 @@ inline bool Renderer::Renderer::IsFullScreen()
 // FUNCTION: 0x0045A9F0
 Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, Multithreading::SynchSafePointer<Graphics::Texture> target)
     : driverManager(0), device(dev), surface0C(0), r10(0), synch14(target), unk1C(0), synch20(0),
-      physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag40(false), flag41(1), flag42(0), flag43(0), flag44(1),
-      flag45(0), flag46(0), clearFlags(D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER), unk4C(0),
-      frameEffects((InitializeClearColor(clearColor), 3)), moviePlayer78(0), flag7C(1)
+      physicsDebugMaterial(0), vec2C(0), consoleFont(0), valid(false), flag41(1), flag42(0), flag43(0), flag44(1),
+      flag45(0), ownSwapChain(0), clearFlags(D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER), unk4C(0),
+      frameEffects((InitializeClearColor(clearColor), 3)), moviePlayer78(0), sceneRenderingEnabled(1)
 {
     r10 = device->CreateTextureRenderTarget(synch14.Get()->GetNativeTexture(), Graphics::RenderTargetDepthOwn,
                                             Graphics::FormatD24S8);
     device->SetClearDepth(1.0f);
-    flag40 = true;
+    valid = true;
 }
 
 // FUNCTION: 0x0045AB20
 Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev)
     : driverManager(0), device(dev), synch14(0), unk1C(0), synch20(0), physicsDebugMaterial(0), vec2C(0),
-      consoleFont(0), flag40(true), flag41(0), flag42(1), flag43(1), flag44(0), flag45(0),
+      consoleFont(0), valid(true), flag41(0), flag42(1), flag43(1), flag44(0), flag45(0),
       frameEffects((InitializeClearColor(clearColor), 3))
 {
     moviePlayer78 = 0;
-    flag7C = 1;
+    sceneRenderingEnabled = 1;
     clearFlags = D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL;
     r10 = device->CreateBackBufferRenderTarget(0, 0);
     surface0C = device->CreateDefaultSwapChain(false);
