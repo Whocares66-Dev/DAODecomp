@@ -51,9 +51,9 @@ inline AnimationTreeBuilder::Node::Node()
 // FUNCTION: 0x00816DA0
 void AnimationTreeBuilder::LinkParents()
 {
-    for (int i = 0; (unsigned int)i < nodesA.size(); ++i)
+    for (unsigned int i = 0; i < nodesA.size(); ++i)
     {
-        for (int j = 0; (unsigned int)j < nodesA[i].childCount; ++j)
+        for (unsigned int j = 0; j < nodesA[i].childCount; ++j)
         {
             nodesA[nodesA[i].firstChildIndex + j].parentIndex = i;
         }
