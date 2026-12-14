@@ -8,12 +8,12 @@
  "reinterpret_cast": 67,
  "duplicate local type": 0,
  "local overlay type": 0,
- "frame-layout struct": 20,
+ "frame-layout struct": 19,
  "slot union": 0,
  "bound temporary": 0,
- "forced barrier": 41,
- "forced volatile": 50,
- "forced noinline": 293,
- "forced inline": 359,
+ "forced barrier": 40,
+ "forced volatile": 49,
+ "forced noinline": 254,
+ "forced inline": 336,
  "duplicate definition": 0
 }
