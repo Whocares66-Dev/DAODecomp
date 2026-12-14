@@ -1010,14 +1010,6 @@ void Physics::PhysicsScene::GetFilteredContacts(ECBase::ECDynArray<Contact> *out
 
 // FUNCTION: 0x00827A10 Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::PhysicsEntityReport
 
-static inline void SetHitPoint(Math::CollisionOutputParameter &out, const Vector3f &v)
-{
-    out.writtenFields |= 1;
-    out.point.x = v.x;
-    out.point.y = v.y;
-    out.point.z = v.z;
-}
-
 // FUNCTION: 0x00827A30 DefaultSet<Physics::PhysicsActor *>::~DefaultSet
 
 // FUNCTION: 0x00827A70 ECBase::ECDynArray<NxGroupsMask>::ECDynArray
@@ -1098,7 +1090,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
             record->writtenFields = 8;
         }
 
-        SetHitPoint(*record, ToNxVec3(hit.worldImpact));
+        SetHitPoint(record, ToNxVec3(hit.worldImpact));
         SetHitNormal(record, ToNxVec3(hit.worldNormal));
 
         record->collisionMask = hit.shape->getGroupsMask().bits0;
