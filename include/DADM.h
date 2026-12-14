@@ -69,9 +69,9 @@ class DADM
         unsigned char isKnownOffer;
         char pad_0001[3];
         int requestId;
-        ECBase::ECString name08;
-        ECBase::ECString name24;
-        ECBase::ECString name40;
+        ECBase::ECString parentContentId;
+        ECBase::ECString contentId;
+        ECBase::ECString version;
         int downloadStatus; // +0x5C: ProcessPacket 0x004A8690 (0x004A8924)
         int progress;       // +0x60: UpdateContentProgress 0x004A5980
         int transferState;  // +0x64: ProcessPacket 0x004A8690 (0x004A8954)
@@ -114,42 +114,42 @@ class DADM
     // Only methods whose signatures the exe settles with plain types are declared
     // (ret N and the argument reads, see the address library's signature rows);
     // the others take types the exe does not show and stay out.
-    bool StartService();                                     // 0x004A4DC0 (returns in al: xor al,al at 0x004A4E15,
-                                                             // plain ret)
-    void CloseHeartBeatSocket();                             // 0x004A4AD0
-    void CloseControlSocket();                               // 0x004A4BD0
-    void ShutdownHeartBeat();                                // 0x004A4BF0
-    void RequestOfferReset();                                // 0x004A52B0
-    void RequestEntitlementRefresh();                        // 0x004A52C0
-    bool LastContentOperationSucceeded();                    // 0x004A52D0
-    bool IsGameModePregame();                                // 0x004A52F0
-    bool IsReady(); // Inferred name. Update calls the folded return-true member at 0x004A941C.
-    void SetBusy();                                          // 0x004A54E0
-    void ClearBusy(int a0);                                  // 0x004A54F0
-    bool Initialize(bool a, bool b, bool c, bool d, bool e); // 0x004A5790
-    void UpdateContentProgress(bool isNew, int index);       // 0x004A5980, ret 8
-    void RestartToInstall();                                 // 0x004A5C50
+    bool StartService();                  // 0x004A4DC0 (returns in al: xor al,al at 0x004A4E15,
+                                          // plain ret)
+    void CloseHeartBeatSocket();          // 0x004A4AD0
+    void CloseControlSocket();            // 0x004A4BD0
+    void ShutdownHeartBeat();             // 0x004A4BF0
+    void RequestOfferReset();             // 0x004A52B0
+    void RequestEntitlementRefresh();     // 0x004A52C0
+    bool LastContentOperationSucceeded(); // 0x004A52D0
+    bool IsGameModePregame();             // 0x004A52F0
+    bool IsReady();                       // Inferred name. Update calls the folded return-true member at 0x004A941C.
+    void SetBusy();                       // 0x004A54E0
+    void ClearBusy(int a0);               // 0x004A54F0
+    bool Initialize(bool a, bool b, bool c, bool d, bool e);                     // 0x004A5790
+    void UpdateContentProgress(bool isNew, int index);                           // 0x004A5980, ret 8
+    void RestartToInstall();                                                     // 0x004A5C50
     bool HasOffer(const ECBase::ECString &region, const ECBase::ECString &name); // 0x004A5F10
-    void ApplyPendingInstall();                              // 0x004A5FE0
-    int CountMessagesOfKind(int kind, bool onlyUnknown);     // 0x004A61A0, ret 8
-    void RemoveContentEntry(int requestId, int kind);        // 0x004A63D0, ret 8
-    void HandleDisconnect();                                 // 0x004A6BA0
-    bool QueueCommand5(int value);                           // 0x004A6D60, ret 4
-    bool QueueCommand8(int value, DADM *, bool flag);        // 0x004A6E00, ret 0xC
-    bool QueueCommand10(int value, DADM *);                  // 0x004A6EB0, ret 8
-    void ClearContentEntries();                              // 0x004A6F50
-    void ClearMessageEntries();                              // 0x004A7020
-    void ClearOfferEntries();                                // 0x004A7110
-    void ApplyInstalledContent(bool apply, bool success);    // 0x004A7620, ret 8
-    bool OpenHeartBeatSocket();                              // 0x004A79F0
-    bool RequestFullStatus();                                // 0x004A8360
-    void StartQueuedDownloads();                             // 0x004A8440
-    void StartQueuedInstalls();                              // 0x004A84F0
-    bool ProcessPacket();                                    // 0x004A8690
-    void RequestOfferXml();                                  // 0x004A8B10
-    void AddRequestsForOfferEntries();                       // 0x004A8BC0
-    void ProcessReceivedData();                              // 0x004A8E60
-    void RequestStoreOffersIfEnabled();                      // 0x004A8F50
+    void ApplyPendingInstall();                                                  // 0x004A5FE0
+    int CountMessagesOfKind(int kind, bool onlyUnknown);                         // 0x004A61A0, ret 8
+    void RemoveContentEntry(int requestId, int kind);                            // 0x004A63D0, ret 8
+    void HandleDisconnect();                                                     // 0x004A6BA0
+    bool QueueCommand5(int value);                                               // 0x004A6D60, ret 4
+    bool QueueCommand8(int value, DADM *, bool flag);                            // 0x004A6E00, ret 0xC
+    bool QueueCommand10(int value, DADM *);                                      // 0x004A6EB0, ret 8
+    void ClearContentEntries();                                                  // 0x004A6F50
+    void ClearMessageEntries();                                                  // 0x004A7020
+    void ClearOfferEntries();                                                    // 0x004A7110
+    void ApplyInstalledContent(bool apply, bool success);                        // 0x004A7620, ret 8
+    bool OpenHeartBeatSocket();                                                  // 0x004A79F0
+    bool RequestFullStatus();                                                    // 0x004A8360
+    void StartQueuedDownloads();                                                 // 0x004A8440
+    void StartQueuedInstalls();                                                  // 0x004A84F0
+    bool ProcessPacket();                                                        // 0x004A8690
+    void RequestOfferXml();                                                      // 0x004A8B10
+    void AddRequestsForOfferEntries();                                           // 0x004A8BC0
+    void ProcessReceivedData();                                                  // 0x004A8E60
+    void RequestStoreOffersIfEnabled();                                          // 0x004A8F50
 
     bool SendToControlSocket(const char *data,
                              unsigned int length);              // 0x004A4CD0, ret 8
@@ -165,19 +165,19 @@ class DADM
     MessageEntry *AddMessageEntry(int requestId, const ECBase::ECString &region, const ECBase::ECString &contentId,
                                   const ECBase::ECString &version, int kind); // 0x004A78A0
     void ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECString *s2, ECBase::ECString *s3,
-                              int kind);   // 0x004A7B80
-    void Shutdown();                       // 0x004A7950
+                              int kind);           // 0x004A7B80
+    void Shutdown();                               // 0x004A7950
     void RequestDownloadOf(MessageEntry *message); // 0x004A7AF0, ret 4
     void RequestInstall(MessageEntry *message);    // 0x004A7B20, ret 4
-    void RetryInstall(int contentId);      // 0x004A8590, ret 4
-    void RetryDownload(int contentId);     // 0x004A8610, ret 4
+    void RetryInstall(int contentId);              // 0x004A8590, ret 4
+    void RetryDownload(int contentId);             // 0x004A8610, ret 4
     bool AddOfferRequest(const ECBase::ECString &region, const ECBase::ECString &contentId,
                          const ECBase::ECString &version, const ECBase::ECString &name,
                          bool flag); // 0x004A83F0, ret 0x14
     bool ConnectControlSocket();     // 0x004A4AF0
     bool IsIdle();                   // 0x004A52E0
-    bool IsOfferKnown(const ECBase::ECString &name, const ECBase::ECString &key,
-                      const ECBase::ECString &unused);                     // 0x004A5DF0
+    bool IsOfferKnown(const ECBase::ECString &parentContentId, const ECBase::ECString &contentId,
+                      const ECBase::ECString &version);                    // 0x004A5DF0
     bool IsOfferAvailable(const Offer &offer);                             // 0x004A5FF0, ret 4
     void AddRequestsForStoreOffers();                                      // 0x004A8C30
     bool ParseOfferXmlQueryResponse(ECBase::ECString *xmlText);            // 0x004A71E0, ret 4

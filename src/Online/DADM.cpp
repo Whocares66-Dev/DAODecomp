@@ -636,7 +636,7 @@ void DADM::UpdateContentProgress(bool isNew, int index)
             int percent = (int)(ratio * 100.0);
             if (percent >= 100)
                 status = 2;
-            cm->UpdateDownloadProgress(&contentEntries[index]->name24, status, percent,
+            cm->UpdateDownloadProgress(&contentEntries[index]->contentId, status, percent,
                                        contentEntries[index]->requestId, true, true);
         }
     }
@@ -703,13 +703,14 @@ void DADM::RestartToInstall()
 
 // From src/Online/0x004A5DF0_DADM_IsOfferKnown.cpp
 // FUNCTION: 0x004A5DF0
-bool DADM::IsOfferKnown(const ECBase::ECString &name, const ECBase::ECString &key, const ECBase::ECString &)
+bool DADM::IsOfferKnown(const ECBase::ECString &parentContentId, const ECBase::ECString &contentId,
+                        const ECBase::ECString &)
 {
     bool known = false;
     for (unsigned int i = 0; i < offers.InlineSize(); ++i)
     {
         OfferEntry *entry = offers[i];
-        if (entry && entry->parentContentId == name && entry->contentId == key)
+        if (entry && entry->parentContentId == parentContentId && entry->contentId == contentId)
         {
             known = true;
             break;
@@ -725,7 +726,7 @@ bool DADM::IsOfferKnown(const ECBase::ECString &name, const ECBase::ECString &ke
             {
                 for (unsigned int i = 0; i < items->GetCount(); ++i)
                 {
-                    if ((*items)[i].w38 == key)
+                    if ((*items)[i].w38 == contentId)
                     {
                         known = true;
                         break;
@@ -1686,10 +1687,10 @@ bool DADM::ProcessPacket()
             {
                 ContentEntry *entry = new ContentEntry;
                 entry->requestId = requestId;
-                entry->name08 = packet->ReadWString();
-                entry->name24 = packet->ReadWString();
-                entry->name40 = packet->ReadWString();
-                entry->isKnownOffer = IsOfferKnown(entry->name08, entry->name24, entry->name40);
+                entry->parentContentId = packet->ReadWString();
+                entry->contentId = packet->ReadWString();
+                entry->version = packet->ReadWString();
+                entry->isKnownOffer = IsOfferKnown(entry->parentContentId, entry->contentId, entry->version);
                 contentEntries.push_back(entry);
                 index = contentEntries.InlineSize() - 1;
                 isNew = true;
