@@ -27,17 +27,15 @@ unsigned GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetNodeSize()
 }
 
 // FUNCTION: 0x005B0AA0
-void GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetMemoryFootprint(int *a, int *b)
+void GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetMemoryFootprint(int *bytes, int *extra)
 {
-    int &main = *a;
-    int &other = *b;
-    int baseMain, baseOther;
-    main = 0;
-    other = 0;
-    main += 0x190;
-    ObjectNodeBlueprint::GetMemoryFootprint(&baseMain, &baseOther);
-    main += baseMain;
-    other += baseOther;
+    int baseBytes, baseExtra;
+    *bytes = 0;
+    *extra = 0;
+    *bytes += 0x190;
+    ObjectNodeBlueprint::GetMemoryFootprint(&baseBytes, &baseExtra);
+    *bytes += baseBytes;
+    *extra += baseExtra;
 }
 
 // FUNCTION: 0x005B0AE0
@@ -49,17 +47,18 @@ GraphicsStructures::ObjectNodeEmitterTarget *GraphicsStructures::ObjectNodeEmitt
 
 // FUNCTION: 0x005B0B80
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterTargetBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *blueprint, Graphics::GraphicsDriver *readerWord)
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *blueprint,
+    Graphics::GraphicsDriver *driver)
 {
     ObjectNodeEmitterTarget *node = ObjectNodeEmitterTarget::Create(*cursor, owner, this);
     *cursor += sizeof(*node);
-    InitNode(owner, auxiliary, node, readerWord);
+    InitNode(owner, auxiliary, node, driver);
     node->instantiated = true;
     owner->SetForceUpdate(true);
     unsigned int count = children.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        ObjectNode *child = children[i]->Instantiate(cursor, auxiliary, owner, target, blueprint, readerWord);
+        ObjectNode *child = children[i]->Instantiate(cursor, auxiliary, owner, target, blueprint, driver);
         if (child != 0)
             node->AddChild(child);
     }
@@ -70,18 +69,16 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterTargetBluep
 namespace GraphicsStructures
 {
 using namespace Graphics;
-void GraphicsStructures::ObjectNodeEmitterTarget::GetMemoryFootprint(int *a, int *b)
+void GraphicsStructures::ObjectNodeEmitterTarget::GetMemoryFootprint(int *bytes, int *extra)
 {
     int baseFirst;
     int baseSecond;
-    int *pa = a;
-    int *pb = b;
-    *pa = 0;
-    *pb = 0;
-    *pa += 0x190;
+    *bytes = 0;
+    *extra = 0;
+    *bytes += sizeof(ObjectNodeEmitterTarget);
     ObjectNode::GetMemoryFootprint(&baseFirst, &baseSecond);
-    *pa += baseFirst;
-    *pb += baseSecond;
+    *bytes += baseFirst;
+    *extra += baseSecond;
 }
 
 } // namespace GraphicsStructures

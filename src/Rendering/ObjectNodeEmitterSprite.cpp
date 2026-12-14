@@ -133,22 +133,23 @@ void GraphicsStructures::ObjectNode::ReleaseDrawBatch()
 // FUNCTION: 0x00550260 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Fill
 
 template <class T>
-void GraphicsStructures::ObjectNodeEmitterSprite<T>::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b,
-                                                                          Math::Matrix4x4f *c)
+void GraphicsStructures::ObjectNodeEmitterSprite<T>::UpdateWorldTransform(Math::Matrix4x4f *parentWorld,
+                                                                          Math::Matrix4x4f *objectWorld,
+                                                                          Math::Matrix4x4f *inverseObjectWorld)
 {
-    ObjectNode::UpdateWorldTransform(a, b, c);
+    ObjectNode::UpdateWorldTransform(parentWorld, objectWorld, inverseObjectWorld);
 }
 
-template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::GetMemoryFootprint(int *a, int *b)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::GetMemoryFootprint(int *bytes, int *extra)
 {
     int baseFirst;
     int baseSecond;
-    *a = 0;
-    *b = 0;
-    *a += sizeof(*this);
+    *bytes = 0;
+    *extra = 0;
+    *bytes += sizeof(*this);
     ObjectNode::GetMemoryFootprint(&baseFirst, &baseSecond);
-    *a += baseFirst;
-    *b += baseSecond;
+    *bytes += baseFirst;
+    *extra += baseSecond;
 }
 
 template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Render(Renderer::RenderContext *context)

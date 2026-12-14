@@ -21,17 +21,15 @@ unsigned GraphicsStructures::ObjectNodeUsePointBlueprint::GetNodeSize()
 }
 
 // FUNCTION: 0x005B0590
-void GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint(int *a, int *b)
+void GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint(int *bytes, int *extra)
 {
-    int &main = *a;
-    int &other = *b;
-    int baseMain, baseOther;
-    main = 0;
-    other = 0;
-    main += sizeof(ObjectNodeUsePointBlueprint);
-    ObjectNodeBlueprint::GetMemoryFootprint(&baseMain, &baseOther);
-    main += baseMain;
-    other += baseOther;
+    int baseBytes, baseExtra;
+    *bytes = 0;
+    *extra = 0;
+    *bytes += sizeof(ObjectNodeUsePointBlueprint);
+    ObjectNodeBlueprint::GetMemoryFootprint(&baseBytes, &baseExtra);
+    *bytes += baseBytes;
+    *extra += baseExtra;
 }
 
 // FUNCTION: 0x005B05D0
@@ -50,11 +48,12 @@ GraphicsStructures::ObjectNodeSnaptoPoint *GraphicsStructures::ObjectNodeSnaptoP
 
 // FUNCTION: 0x005B0720
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeUsePointBlueprint::Instantiate(
-    char **arenaCursor, void *a, Object *owner, Object *b, ObjectBlueprint *c, Graphics::GraphicsDriver *d)
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
+    Graphics::GraphicsDriver *driver)
 {
-    ObjectNode *node = ObjectNodeUsePoint::Create(*arenaCursor, owner, this);
-    *arenaCursor += sizeof(ObjectNodeUsePoint);
-    InitNode(owner, a, node, d);
+    ObjectNode *node = ObjectNodeUsePoint::Create(*cursor, owner, this);
+    *cursor += sizeof(ObjectNodeUsePoint);
+    InitNode(owner, auxiliary, node, driver);
     node->instantiated = 1;
     unsigned count = children.size();
     unsigned i = 0;
@@ -63,10 +62,10 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeUsePointBlueprint:
         do
         {
             ObjectNodeBlueprint *child = children[i];
-            ObjectNode *sub = child->Instantiate(arenaCursor, a, owner, b, c, d);
-            if (sub != 0)
+            ObjectNode *childNode = child->Instantiate(cursor, auxiliary, owner, target, objectBlueprint, driver);
+            if (childNode != 0)
             {
-                node->AddChild(sub);
+                node->AddChild(childNode);
             }
             ++i;
         } while (i < count);
@@ -77,11 +76,11 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeUsePointBlueprint:
 // FUNCTION: 0x005B0800
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeSnaptoPointBlueprint::Instantiate(
     char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
-    Graphics::GraphicsDriver *readerWord)
+    Graphics::GraphicsDriver *driver)
 {
     ObjectNode *node = ObjectNodeSnaptoPoint::Create(*cursor, owner, this);
     *cursor += sizeof(ObjectNodeSnaptoPoint);
-    InitNode(owner, auxiliary, node, readerWord);
+    InitNode(owner, auxiliary, node, driver);
     node->instantiated = true;
     unsigned int count = children.size();
     unsigned int i = 0;
@@ -90,7 +89,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeSnaptoPointBluepri
         do
         {
             ObjectNodeBlueprint *blueprint = children[i];
-            ObjectNode *child = blueprint->Instantiate(cursor, auxiliary, owner, target, objectBlueprint, readerWord);
+            ObjectNode *child = blueprint->Instantiate(cursor, auxiliary, owner, target, objectBlueprint, driver);
             if (child != 0)
             {
                 node->AddChild(child);
@@ -121,15 +120,13 @@ unsigned int GraphicsStructures::ObjectNodeSnaptoPointBlueprint::GetNodeSize()
 }
 
 // folded in the exe with GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint (0x005B0590)
-void GraphicsStructures::ObjectNodeSnaptoPointBlueprint::GetMemoryFootprint(int *a, int *b)
+void GraphicsStructures::ObjectNodeSnaptoPointBlueprint::GetMemoryFootprint(int *bytes, int *extra)
 {
-    int &main = *a;
-    int &other = *b;
-    int baseMain, baseOther;
-    main = 0;
-    other = 0;
-    main += sizeof(ObjectNodeSnaptoPointBlueprint);
-    ObjectNodeBlueprint::GetMemoryFootprint(&baseMain, &baseOther);
-    main += baseMain;
-    other += baseOther;
+    int baseBytes, baseExtra;
+    *bytes = 0;
+    *extra = 0;
+    *bytes += sizeof(ObjectNodeSnaptoPointBlueprint);
+    ObjectNodeBlueprint::GetMemoryFootprint(&baseBytes, &baseExtra);
+    *bytes += baseBytes;
+    *extra += baseExtra;
 }

@@ -112,16 +112,16 @@ Math::Sphere *GraphicsStructures::ObjectNodeMesh::GetBoundingSphere()
 }
 
 // FUNCTION: 0x00559EB0
-void GraphicsStructures::ObjectNodeMesh::GetMemoryFootprint(int *a, int *b)
+void GraphicsStructures::ObjectNodeMesh::GetMemoryFootprint(int *bytes, int *extra)
 {
-    int baseA;
-    int baseB;
-    *a = 0;
-    *b = 0;
-    *a += sizeof(ObjectNodeMesh);
-    ObjectNode::GetMemoryFootprint(&baseA, &baseB);
-    *a += baseA;
-    *b += baseB;
+    int baseBytes;
+    int baseExtra;
+    *bytes = 0;
+    *extra = 0;
+    *bytes += sizeof(ObjectNodeMesh);
+    ObjectNode::GetMemoryFootprint(&baseBytes, &baseExtra);
+    *bytes += baseBytes;
+    *extra += baseExtra;
 }
 
 namespace GraphicsStructures

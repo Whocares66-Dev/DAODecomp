@@ -68,7 +68,8 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Render(Renderer::Rende
 }
 
 template <class T>
-void ObjectNodeEmitterSprite<T>::RenderPasses(Renderer::RenderContext *a, Graphics::MaterialPass *b, unsigned int c)
+void ObjectNodeEmitterSprite<T>::RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass,
+                                              unsigned int index)
 {
     float zero = 0.0f;
     if (!(opacity <= zero))
@@ -77,16 +78,14 @@ void ObjectNodeEmitterSprite<T>::RenderPasses(Renderer::RenderContext *a, Graphi
         {
             if (GetParticleCount() > 0)
             {
-                materialInstance->RenderPasses(GetDrawBatch(), a, 1, b, c);
+                materialInstance->RenderPasses(GetDrawBatch(), context, 1, pass, index);
             }
         }
     }
 }
 
-template <class T> void ObjectNodeEmitterSpriteLinked<T>::GetMemoryFootprint(int *a, int *b)
+template <class T> void ObjectNodeEmitterSpriteLinked<T>::GetMemoryFootprint(int *ownBytes, int *otherBytes)
 {
-    int *otherBytes = b;
-    int *ownBytes = a;
     *ownBytes = 0;
     *otherBytes = 0;
     *ownBytes += sizeof(*this);

@@ -286,9 +286,9 @@ void ObjectNodeLight::GetPosition(float *out)
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x0053CCA0
-GraphicsStructures::ObjectNodePointLight::ObjectNodePointLight(Object *a, ObjectNodeBlueprint *b)
-    : ObjectNodeLight(a, b), color(0.0f, 0.0f, 0.0f, 0.0f), radius(0.0f), intensity(1.0f), flickerMultiplier(1.0f),
-      brightness(0.0f)
+GraphicsStructures::ObjectNodePointLight::ObjectNodePointLight(Object *owner, ObjectNodeBlueprint *blueprint)
+    : ObjectNodeLight(owner, blueprint), color(0.0f, 0.0f, 0.0f, 0.0f), radius(0.0f), intensity(1.0f),
+      flickerMultiplier(1.0f), brightness(0.0f)
 {
 }
 

@@ -89,18 +89,18 @@ void ObjectNodeMeshBlueprint::CollectResourceFootprint(Graphics::MemoryFootprint
 }
 
 // FUNCTION: 0x0057CD50
-void ObjectNodeMeshBlueprint::GetMemoryFootprint(int *a, int *b)
+void ObjectNodeMeshBlueprint::GetMemoryFootprint(int *bytes, int *extra)
 {
-    int localA;
-    int localB;
-    *a = 0;
-    *b = 0;
-    *a += sizeof(ObjectNodeMeshBlueprint);
-    *a += materialName.size() * sizeof(wchar_t);
-    *a += meshName.size() * sizeof(wchar_t);
-    ObjectNodeBlueprint::GetMemoryFootprint(&localA, &localB);
-    *a += localA;
-    *b += localB;
+    int baseBytes;
+    int baseExtra;
+    *bytes = 0;
+    *extra = 0;
+    *bytes += sizeof(ObjectNodeMeshBlueprint);
+    *bytes += materialName.size() * sizeof(wchar_t);
+    *bytes += meshName.size() * sizeof(wchar_t);
+    ObjectNodeBlueprint::GetMemoryFootprint(&baseBytes, &baseExtra);
+    *bytes += baseBytes;
+    *extra += baseExtra;
 }
 
 // FUNCTION: 0x0057CDB0
