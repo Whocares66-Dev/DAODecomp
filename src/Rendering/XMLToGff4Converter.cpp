@@ -265,7 +265,7 @@ int GraphicsStructures::XMLToGff4Converter::ParseCollisionObjectType(const ECBas
 }
 
 // FUNCTION: 0x00596C60
-int GraphicsStructures::XMLToGff4Converter::ParseShapeType(ECBase::ECString *typeName)
+GraphicsStructures::PhyShapeType GraphicsStructures::XMLToGff4Converter::ParseShapeType(ECBase::ECString *typeName)
 {
     if (typeName->EqualsNoCase(L"Box"))
         return kBoxShape;
@@ -279,7 +279,7 @@ int GraphicsStructures::XMLToGff4Converter::ParseShapeType(ECBase::ECString *typ
 }
 
 // FUNCTION: 0x00596CF0
-int GraphicsStructures::XMLToGff4Converter::ParseJointType(ECBase::ECString *typeName)
+GraphicsStructures::PhyJointType GraphicsStructures::XMLToGff4Converter::ParseJointType(ECBase::ECString *typeName)
 {
     if (typeName->EqualsNoCase(L"Cylindrical"))
         return kCylindricalJoint;
@@ -2226,7 +2226,7 @@ static inline void WriteXMLShapeFlag(XML_Document_Node *node, Gff4::FlatRef *ref
 void GraphicsStructures::XMLToGff4Converter::ReadXMLShape(XML_Document_Node *node, Gff4::FlatRef *ref)
 {
     Gff4::FlatFile *file = ref->file;
-    unsigned type = ParseShapeType(&node->GetAttribute(L"Type", g_emptyString));
+    PhyShapeType type = ParseShapeType(&node->GetAttribute(L"Type", g_emptyString));
     Math::Vector4f rotation(0.0f, 0.0f, 0.0f, 1.0f);
     Math::Vector4f position(0.0f, 0.0f, 0.0f, 1.0f);
     ParseVector4Text(node->GetAttribute(L"Rotation", g_emptyString), &rotation.x);
@@ -2316,7 +2316,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
     {
         XML_Document_Node *node;
         float torque, force;
-        unsigned type, value;
+        PhyJointType type;
+        unsigned value;
     } values;
     values.node = node;
     ECBase::ECString text;

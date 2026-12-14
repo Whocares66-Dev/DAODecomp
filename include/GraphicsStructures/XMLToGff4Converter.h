@@ -7,6 +7,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Gff4/FlatFile.h"
 #include "Gff4/FlatRef.h"
+#include "GraphicsStructures/PHYTypes.h"
 #include "WStringMap.h"
 #include <string>
 #include <utility>
@@ -79,8 +80,8 @@ class XMLToGff4Converter
                   unsigned int platform); // 0x005AB880
     // Called with this in ecx; this is unused (callers load it before the call).
     int ParseExportControllerType(ECBase::ECString *name);                                      // 0x00596980
-    int ParseShapeType(ECBase::ECString *name);                                                 // 0x00596C60
-    int ParseJointType(ECBase::ECString *name);                                                 // 0x00596CF0
+    PhyShapeType ParseShapeType(ECBase::ECString *name);                                        // 0x00596C60
+    PhyJointType ParseJointType(ECBase::ECString *name);                                        // 0x00596CF0
     int ParseEmitterAttachmentType(ECBase::ECString *name);                                     // 0x00597000
     void ReadIntListFromStream(WideStringStream *stream, std::vector<unsigned int> *list);      // 0x005B4160
     void ReadFloatListFromStream(WideStringStream *stream, std::vector<float> *list);           // 0x005B4200
