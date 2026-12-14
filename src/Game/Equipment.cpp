@@ -28,28 +28,23 @@ bool Equipment::CanAdd(CCItem *item, const ItemLocationKey &location)
     return false;
 }
 
-// From src/Game/0x00797100_Equipment_GetItemCount.cpp
 // FUNCTION: 0x00797100
 int Equipment::GetItemCount()
 {
     return slots.ItemLocation::GetItemCount();
 }
 
-// From
-// src/Game/0x00797110_EquipmentItemIteratorImpl_EquipmentItemIteratorImpl.cpp
 // FUNCTION: 0x00797110
 EquipmentItemIteratorImpl::~EquipmentItemIteratorImpl()
 {
 }
 
-// From src/Game/0x00797180_EquipmentItemIteratorImpl_IsValid.cpp
 // FUNCTION: 0x00797180
 bool EquipmentItemIteratorImpl::IsValid()
 {
     return liveSlots.IsValid() || set0.IsValid() || set1.IsValid();
 }
 
-// From src/Game/0x007971D0_EquipmentItemIteratorImpl_Current.cpp
 // FUNCTION: 0x007971D0
 CCItem *EquipmentItemIteratorImpl::Current()
 {
@@ -62,7 +57,6 @@ CCItem *EquipmentItemIteratorImpl::Current()
     return 0;
 }
 
-// From src/Game/0x00797240_EquipmentItemIteratorImpl_CurrentId.cpp
 // FUNCTION: 0x00797240
 int EquipmentItemIteratorImpl::CurrentId()
 {
@@ -75,7 +69,6 @@ int EquipmentItemIteratorImpl::CurrentId()
     return -1;
 }
 
-// From src/Game/0x007972B0_EquipmentItemIteratorImpl_CurrentLocation.cpp
 // FUNCTION: 0x007972B0
 ItemLocationKey EquipmentItemIteratorImpl::CurrentLocation()
 {
@@ -131,8 +124,6 @@ Math::Vector4f SlotItemLocation::LocationToPosition(const ItemLocationKey &locat
 // FUNCTION: 0x007974D0 ECBase::ECDynArray<EquipmentSet>::operator[]
 template __declspec(noinline) EquipmentSet &ECBase::ECDynArray<EquipmentSet>::operator[](unsigned int index);
 
-// From
-// src/Game/0x00797510_EquipmentItemIteratorImpl_EquipmentItemIteratorImpl.cpp
 // FUNCTION: 0x00797510
 EquipmentItemIteratorImpl::EquipmentItemIteratorImpl(Equipment *eq)
     : liveSlots(&eq->slots), set0(eq->weaponSets.GetOrDefault(0)), set1(eq->weaponSets.GetOrDefault(1))
@@ -141,7 +132,6 @@ EquipmentItemIteratorImpl::EquipmentItemIteratorImpl(Equipment *eq)
 
 // FUNCTION: 0x007975D0 EquipmentItemIteratorImpl::`scalar deleting destructor'
 
-// From src/Game/0x007975F0_EquipmentItemIteratorImpl_Next.cpp
 // FUNCTION: 0x007975F0
 void EquipmentItemIteratorImpl::Next()
 {
@@ -158,7 +148,6 @@ void EquipmentItemIteratorImpl::Previous()
 {
 }
 
-// From src/Game/0x00797660_Equipment_RemoveItem.cpp
 // FUNCTION: 0x00797660
 void Equipment::RemoveItem(CCItem *item)
 {
@@ -420,13 +409,11 @@ inline void Equipment::Load(Gff4::BlockRef *saveStruct)
 
 // FUNCTION: 0x007980A0 ECBase::ECDynArray<EquipmentSet>::~ECDynArray
 
-// From src/Game/0x007980B0_Equipment_Equipment.cpp
 // FUNCTION: 0x007980B0
 Equipment::~Equipment()
 {
 }
 
-// From src/Game/0x00798150_Equipment_GetItemByIndex.cpp
 // FUNCTION: 0x00798150
 inline CCItem *Equipment::GetItemByIndex(unsigned int index)
 {
@@ -487,8 +474,6 @@ int SlotItemLocation::GetItemCount()
 }
 
 // FUNCTION: 0x00798AD0 std::vector<EquipmentSet>::resize(unsigned int, EquipmentSet)
-
-// From src/Game/0x00798C60_Equipment_Equipment.cpp
 
 template __declspec(noinline) void std::vector<EquipmentSet>::resize(size_type count);
 

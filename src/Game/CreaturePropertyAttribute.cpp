@@ -38,7 +38,6 @@ struct AttributeReader
 };
 } // namespace
 
-// From src/Game/0x0079C330_CreatureProperty_CreatureProperty.cpp
 // FUNCTION: 0x0079C330
 CreatureProperty::CreatureProperty(CreatureProperty *source)
     : minimum(source->minimum), minimumAsCleared(source->minimumAsCleared), maximum(source->maximum),
@@ -47,7 +46,6 @@ CreatureProperty::CreatureProperty(CreatureProperty *source)
     wcsncpy(name, source->name, _countof(name));
 }
 
-// From src/Game/0x0079C370_CreatureProperty_SetLimits.cpp
 // FUNCTION: 0x0079C370
 void CreatureProperty::SetLimits(float maximum, float minimum)
 {
@@ -55,7 +53,6 @@ void CreatureProperty::SetLimits(float maximum, float minimum)
     this->minimum = minimum;
 }
 
-// From src/Game/0x0079C390_CreatureProperty_SetLimitsFromRow.cpp
 // FUNCTION: 0x0079C390
 void CreatureProperty::SetLimitsFromRow(C2DASource *table, unsigned int row)
 {
@@ -96,7 +93,6 @@ void CreaturePropertySimple::ClearModified()
     baseAsCleared = base;
 }
 
-// From src/Game/0x0079C460_CreaturePropertyAttribute_IsModified.cpp
 // FUNCTION: 0x0079C460
 bool CreaturePropertyAttribute::IsModified()
 {
@@ -105,7 +101,6 @@ bool CreaturePropertyAttribute::IsModified()
     return false;
 }
 
-// From src/Game/0x0079C480_CreaturePropertyAttribute_ClearModified.cpp
 // FUNCTION: 0x0079C480
 void CreaturePropertyAttribute::ClearModified()
 {
@@ -119,15 +114,12 @@ void CreaturePropertyDepletable::SetMinimumCurrent(float value)
     minimumCurrent = value;
 }
 
-// From src/Game/0x0079C4A0_CreaturePropertyDepletable_AddCurrent.cpp
 // FUNCTION: 0x0079C4A0
 void CreaturePropertyDepletable::AddCurrent(float value)
 {
     SetCurrent(GetCurrent() + value);
 }
 
-// From
-// src/Game/0x0079C4D0_CreaturePropertyDepletable_SetRegenerationParameter.cpp
 // FUNCTION: 0x0079C4D0
 void CreaturePropertyDepletable::SetRegenerationParameter(int kind, int value)
 {
@@ -147,7 +139,6 @@ void CreaturePropertyDepletable::SetRegenerationParameter(int kind, int value)
     }
 }
 
-// From src/Game/0x0079C510_CreaturePropertyDepletable_IsModified.cpp
 // FUNCTION: 0x0079C510
 bool CreaturePropertyDepletable::IsModified()
 {
@@ -159,7 +150,6 @@ bool CreaturePropertyDepletable::IsModified()
     return true;
 }
 
-// From src/Game/0x0079C540_CreaturePropertyDepletable_ClearModified.cpp
 // FUNCTION: 0x0079C540
 void CreaturePropertyDepletable::ClearModified()
 {
@@ -185,7 +175,6 @@ DerivedFunctionality::DerivedFunctionality(DerivedFunctionality *source, Creatur
     }
 }
 
-// From src/Game/0x0079C5B0_DerivedFunctionality_Evaluate.cpp
 // FUNCTION: 0x0079C5B0
 float DerivedFunctionality::Evaluate()
 {
@@ -250,15 +239,12 @@ float CreaturePropertySimple::GetTotal()
     return Math::Clamp(DerivedFunctionality::Evaluate() + base, hi, lo);
 }
 
-// From
-// src/Game/0x0079C720_CreaturePropertyAttribute_CreaturePropertyAttribute_constCreaturePropertyAttribu.cpp
 // FUNCTION: 0x0079C720
 CreaturePropertyAttribute::CreaturePropertyAttribute(CreaturePropertyAttribute *source, CreatureProperties *stats)
     : CreaturePropertySimple(source, stats), modifier(source->modifier), modifierAsCleared(source->modifierAsCleared)
 {
 }
 
-// From src/Game/0x0079C760_CreaturePropertyAttribute_GetTotal.cpp
 // FUNCTION: 0x0079C760
 float CreaturePropertyAttribute::GetTotal()
 {
@@ -268,15 +254,12 @@ float CreaturePropertyAttribute::GetTotal()
     return Math::Clamp(GetBase() + derived + modifier, hi, lo);
 }
 
-// From src/Game/0x0079C7C0_CreaturePropertyDepletable_GetSaveStructType.cpp
 // FUNCTION: 0x0079C7C0
 int CreaturePropertyDepletable::GetSaveStructType()
 {
     return s_saveTemplate;
 }
 
-// From
-// src/Game/0x0079C7D0_CreaturePropertyDepletable_CreaturePropertyDepletable_constCreaturePropertyDeple.cpp
 // FUNCTION: 0x0079C7D0
 CreaturePropertyDepletable::CreaturePropertyDepletable(CreaturePropertyDepletable *source, CreatureProperties *stats)
     : CreaturePropertyAttribute(source, stats)
@@ -291,14 +274,12 @@ CreaturePropertyDepletable::CreaturePropertyDepletable(CreaturePropertyDepletabl
     minimumCurrent = source->minimumCurrent;
 }
 
-// From src/Game/0x0079C830_CreaturePropertyDepletable_Clone.cpp
 // FUNCTION: 0x0079C830
 CreatureProperty *CreaturePropertyDepletable::Clone(CreatureProperties *stats)
 {
     return new CreaturePropertyDepletable(this, stats);
 }
 
-// From src/Game/0x0079C860_CreaturePropertyDepletable_SetBase.cpp
 // FUNCTION: 0x0079C860
 void CreaturePropertyDepletable::SetBase(float value)
 {
@@ -306,7 +287,6 @@ void CreaturePropertyDepletable::SetBase(float value)
     SetCurrent(current);
 }
 
-// From src/Game/0x0079C890_CreaturePropertyDepletable_SetModifier.cpp
 // FUNCTION: 0x0079C890
 void CreaturePropertyDepletable::SetModifier(float value)
 {
@@ -314,7 +294,6 @@ void CreaturePropertyDepletable::SetModifier(float value)
     SetCurrent(current);
 }
 
-// From src/Game/0x0079C8B0_CreaturePropertyDepletable_AddModifier.cpp
 // FUNCTION: 0x0079C8B0
 void CreaturePropertyDepletable::AddModifier(float value)
 {
@@ -322,7 +301,6 @@ void CreaturePropertyDepletable::AddModifier(float value)
     SetCurrent(current);
 }
 
-// From src/Game/0x0079C8D0_CreaturePropertyDepletable_SetCurrent.cpp
 // FUNCTION: 0x0079C8D0
 void CreaturePropertyDepletable::SetCurrent(float value)
 {
@@ -333,14 +311,12 @@ void CreaturePropertyDepletable::SetCurrent(float value)
     }
 }
 
-// From src/Game/0x0079C910_CreaturePropertyDerived_Clone.cpp
 // FUNCTION: 0x0079C910
 CreatureProperty *CreaturePropertyDerived::Clone(CreatureProperties *stats)
 {
     return new CreaturePropertyDerived(this, stats);
 }
 
-// From src/Game/0x0079C970_CreaturePropertyDerived_GetTotal.cpp
 // FUNCTION: 0x0079C970
 float CreaturePropertyDerived::GetTotal()
 {
@@ -361,7 +337,6 @@ void CreaturePropertySimple::WriteToSave(Gff4::BlockRef *save)
     save->SetFloat(Gff4::FieldId::SavegameStatPropertyBase, base);
 }
 
-// From src/Game/0x0079CA00_CreaturePropertyAttribute_WriteToSave.cpp
 // FUNCTION: 0x0079CA00
 void CreaturePropertyAttribute::WriteToSave(Gff4::BlockRef *save)
 {
@@ -369,8 +344,6 @@ void CreaturePropertyAttribute::WriteToSave(Gff4::BlockRef *save)
     save->SetFloat(Gff4::FieldId::SavegameStatPropertyModifier, modifier);
 }
 
-// From
-// src/Game/0x0079CA30_CreaturePropertyDepletable_CreaturePropertyDepletable.cpp
 // FUNCTION: 0x0079CA30
 CreaturePropertyDepletable::CreaturePropertyDepletable(CreatureProperties *stats, int linkIndex)
     : CreaturePropertyAttribute(stats, linkIndex)
@@ -387,7 +360,6 @@ CreaturePropertyDepletable::CreaturePropertyDepletable(CreatureProperties *stats
     noRegeneration = false;
 }
 
-// From src/Game/0x0079CA80_CreaturePropertyDepletable_WriteToSave.cpp
 // FUNCTION: 0x0079CA80
 void CreaturePropertyDepletable::WriteToSave(Gff4::BlockRef *save)
 {
@@ -397,7 +369,6 @@ void CreaturePropertyDepletable::WriteToSave(Gff4::BlockRef *save)
     save->SetInt32(Gff4::FieldId::SavegameStatPropertyComRegen, regenerationPropertyCombat);
 }
 
-// From src/Game/0x0079CAD0_CreaturePropertyDepletable_Regenerate.cpp
 // FUNCTION: 0x0079CAD0
 void CreaturePropertyDepletable::Regenerate(int mode)
 {
@@ -423,7 +394,6 @@ void CreaturePropertyDepletable::Regenerate(int mode)
     }
 }
 
-// From src/Game/0x0079CB30_DerivedFunctionality_Formula_Attack.cpp
 // FUNCTION: 0x0079CB30
 float DerivedFunctionality::Formula_Attack(CreatureProperties *properties)
 {
@@ -438,7 +408,6 @@ float DerivedFunctionality::Formula_Attack(CreatureProperties *properties)
     return strength + dexterity;
 }
 
-// From src/Game/0x0079CC90_DerivedFunctionality_Formula_Defense.cpp
 // FUNCTION: 0x0079CC90
 float DerivedFunctionality::Formula_Defense(CreatureProperties *properties)
 {
@@ -447,7 +416,6 @@ float DerivedFunctionality::Formula_Defense(CreatureProperties *properties)
     return (attributes.Value(dexterityId) - 10.0) > 0.0 ? (attributes.Value(dexterityId) - 10.0) : 0.0;
 }
 
-// From src/Game/0x0079CD40_DerivedFunctionality_Formula_ApBonus.cpp
 // FUNCTION: 0x0079CD40
 float DerivedFunctionality::Formula_ApBonus(CreatureProperties *properties)
 {
@@ -458,7 +426,6 @@ float DerivedFunctionality::Formula_ApBonus(CreatureProperties *properties)
     return bonus;
 }
 
-// From src/Game/0x0079CDF0_DerivedFunctionality_Formula_SpellPower.cpp
 // FUNCTION: 0x0079CDF0
 float __cdecl DerivedFunctionality::Formula_SpellPower(CreatureProperties *properties)
 {
@@ -467,7 +434,6 @@ float __cdecl DerivedFunctionality::Formula_SpellPower(CreatureProperties *prope
     return (attributes.Value(magicId) - 10.0) > 0.0 ? (attributes.Value(magicId) - 10.0) : 0.0;
 }
 
-// From src/Game/0x0079CEA0_DerivedFunctionality_Formula_Health.cpp
 // FUNCTION: 0x0079CEA0
 float DerivedFunctionality::Formula_Health(CreatureProperties *properties)
 {
@@ -478,7 +444,6 @@ float DerivedFunctionality::Formula_Health(CreatureProperties *properties)
     return bonus;
 }
 
-// From src/Game/0x0079CF50_DerivedFunctionality_Formula_ManaStamina.cpp
 // FUNCTION: 0x0079CF50
 float DerivedFunctionality::Formula_ManaStamina(CreatureProperties *properties)
 {
@@ -489,7 +454,6 @@ float DerivedFunctionality::Formula_ManaStamina(CreatureProperties *properties)
     return bonus;
 }
 
-// From src/Game/0x0079D000_DerivedFunctionality_Formula_ResistanceMind.cpp
 // FUNCTION: 0x0079D000
 float __cdecl DerivedFunctionality::Formula_ResistanceMind(CreatureProperties *properties)
 {
@@ -502,7 +466,6 @@ float __cdecl DerivedFunctionality::Formula_ResistanceMind(CreatureProperties *p
     return bonus;
 }
 
-// From src/Game/0x0079D0F0_DerivedFunctionality_Formula_ResistancePhysical.cpp
 // FUNCTION: 0x0079D0F0
 float __cdecl DerivedFunctionality::Formula_ResistancePhysical(CreatureProperties *properties)
 {
@@ -527,7 +490,6 @@ void CreaturePropertySimple::ReadFromSave(Gff4::BlockRef *save)
     base = save->GetFloat(Gff4::FieldId::SavegameStatPropertyBase, base);
 }
 
-// From src/Game/0x0079D200_CreaturePropertyAttribute_ReadFromSave.cpp
 // FUNCTION: 0x0079D200
 void CreaturePropertyAttribute::ReadFromSave(Gff4::BlockRef *save)
 {
@@ -535,7 +497,6 @@ void CreaturePropertyAttribute::ReadFromSave(Gff4::BlockRef *save)
     modifier = save->GetFloat(Gff4::FieldId::SavegameStatPropertyModifier, modifier);
 }
 
-// From src/Game/0x0079D230_CreaturePropertyDepletable_ReadFromSave.cpp
 // FUNCTION: 0x0079D230
 void CreaturePropertyDepletable::ReadFromSave(Gff4::BlockRef *save)
 {
@@ -547,7 +508,6 @@ void CreaturePropertyDepletable::ReadFromSave(Gff4::BlockRef *save)
         save->GetInt32(Gff4::FieldId::SavegameStatPropertyComRegen, regenerationPropertyCombat);
 }
 
-// From src/Game/0x0079D280_CreatureProperty_DefineSaveStruct.cpp
 // FUNCTION: 0x0079D280
 void CreatureProperty::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
@@ -577,7 +537,6 @@ void CreaturePropertySimple::DefineSaveStruct(Gff4::Template *templ, Gff4::Roote
     templ->AddField(Gff4::FieldId::SavegameStatPropertyBase, Gff4::FieldType(Gff4::kFieldTypeFloat32));
 }
 
-// From src/Game/0x0079D2D0_CreaturePropertyAttribute_DefineSaveStruct.cpp
 // FUNCTION: 0x0079D2D0
 void CreaturePropertyAttribute::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
@@ -585,7 +544,6 @@ void CreaturePropertyAttribute::DefineSaveStruct(Gff4::Template *templ, Gff4::Ro
     templ->AddField(Gff4::FieldId::SavegameStatPropertyModifier, Gff4::FieldType(Gff4::kFieldTypeFloat32));
 }
 
-// From src/Game/0x0079D300_CreaturePropertyDepletable_DefineSaveStruct.cpp
 // FUNCTION: 0x0079D300
 void CreaturePropertyDepletable::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {

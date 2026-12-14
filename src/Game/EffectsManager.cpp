@@ -92,7 +92,6 @@ static inline EffectMatcher ValidEffect()
     return EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false);
 }
 
-// From src/Game/0x0079F110_EffectsManager_MarkStaticsInitialized.cpp
 // FUNCTION: 0x0079F110
 void EffectsManager::MarkStaticsInitialized()
 {
@@ -102,7 +101,6 @@ void EffectsManager::MarkStaticsInitialized()
     }
 }
 
-// From src/Game/0x0079F120_EffectsManager_EffectsManager.cpp
 // FUNCTION: 0x0079F120
 EffectsManager::EffectsManager()
 {
@@ -126,7 +124,6 @@ EffectsManager::~EffectsManager()
     }
 }
 
-// From src/Game/0x0079F180_EffectsHolder_TryStartEffectAnimation.cpp
 // FUNCTION: 0x0079F180
 bool EffectsHolder::TryStartEffectAnimation(EffectsHolder *holder, CGameEffect *effect)
 {
@@ -145,9 +142,9 @@ bool EffectsHolder::TryStartEffectAnimation(EffectsHolder *holder, CGameEffect *
 }
 
 // FUNCTION: 0x0079F1E0
-void __cdecl EffectsHolder::AddEffectList(Gff4::Template *unused, Gff4::RootedFile *builder)
+void __cdecl EffectsHolder::AddEffectList(Gff4::Template *schema, Gff4::RootedFile *builder)
 {
-    AddEffectListField(unused, builder);
+    AddEffectListField(schema, builder);
 }
 
 // FUNCTION: 0x0079F1F0
@@ -156,7 +153,6 @@ bool EffectsHolder::HasEffectList(Gff4::BlockRef *saveStruct)
     return HasEffectListField(saveStruct);
 }
 
-// From src/Game/0x0079F200_SEffectsHolder_WriteToSave.cpp
 // FUNCTION: 0x0079F200
 void SEffectsHolder::WriteToSave(Gff4::BlockRef *saveStruct)
 {
@@ -167,7 +163,6 @@ void SEffectsHolder::WriteToSave(Gff4::BlockRef *saveStruct)
     }
 }
 
-// From src/Game/0x0079F220_SEffectsHolder_ReadFromSave.cpp
 // FUNCTION: 0x0079F220
 void SEffectsHolder::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4::BlockRef *blockRef)
 {
@@ -178,7 +173,6 @@ void SEffectsHolder::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, G
     }
 }
 
-// From src/Game/0x0079F240_EffectsHolder_GetTopEffectAnimation.cpp
 // FUNCTION: 0x0079F240
 unsigned int EffectsHolder::GetTopEffectAnimation()
 {
@@ -195,7 +189,6 @@ unsigned int EffectsHolder::GetTopEffectAnimation()
     return animation;
 }
 
-// From src/Game/0x0079F270_EffectsHolder_GetTopEffectAnimationPriority.cpp
 // FUNCTION: 0x0079F270
 int EffectsHolder::GetTopEffectAnimationPriority()
 {
@@ -241,7 +234,6 @@ int EffectsManager::ApplyCameraShake(SEffectsHolder *holder, CGameEffect *effect
     return 1;
 }
 
-// From src/Game/0x0079F330_EffectsManager_IsVisualUnstarted.cpp
 // FUNCTION: 0x0079F330
 bool EffectsManager::IsVisualUnstarted(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -269,7 +261,6 @@ int EffectsManager::IsHeldOrNonVisualEffect(CGameEffect *effect)
     return 1;
 }
 
-// From src/Game/0x0079F3B0_EffectsManager_StartHeldVisualCallback.cpp
 // FUNCTION: 0x0079F3B0
 int EffectsManager::StartHeldVisualCallback(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -296,7 +287,6 @@ void __cdecl CGameEffect::SetCreatorFromObjectId(CGameEffect *effect, int creato
     effect->SetCreator(creatorId);
 }
 
-// From src/Game/0x0079F460_SEffectsHolder_SEffectsHolder.cpp
 // FUNCTION: 0x0079F460
 SEffectsHolder::SEffectsHolder()
 {
@@ -318,7 +308,6 @@ EffectsManager *EffectsHolder::GetEffectsManager()
     return 0;
 }
 
-// From src/Game/0x0079F4A0_SEffectsHolder_HasTopDeathEffect.cpp
 // FUNCTION: 0x0079F4A0
 bool SEffectsHolder::HasTopDeathEffect(bool requireFlag3)
 {
@@ -395,7 +384,6 @@ void EffectsManager::ForEachMatchingEffect(SEffectsHolder *holder, EffectMatcher
     }
 }
 
-// From src/Game/0x0079F6C0_SEffectsHolder_HasEffectOfType.cpp
 // FUNCTION: 0x0079F6C0
 bool SEffectsHolder::HasEffectOfType(int type)
 {
@@ -455,7 +443,6 @@ void EffectsManager::SelectTopEffectVisual(SEffectsHolder *holder, CGameEffect *
     }
 }
 
-// From src/Game/0x0079F910_EffectsManager_GetEffectFloatProduct.cpp
 // FUNCTION: 0x0079F910
 float EffectsManager::GetEffectFloatProduct(SEffectsHolder *holder, int type, float initial, int excludedId)
 {
@@ -481,7 +468,6 @@ float EffectsManager::GetEffectFloatProduct(SEffectsHolder *holder, int type, fl
     return initial;
 }
 
-// From src/Game/0x0079FA30_EffectsManager_RemoveAlpha.cpp
 // FUNCTION: 0x0079FA30
 int EffectsManager::RemoveAlpha(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -549,7 +535,6 @@ void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *ef
     }
 }
 
-// From src/Game/0x0079FC10_EffectsManager_StartEffectVisual.cpp
 // FUNCTION: 0x0079FC10
 void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effect, Math::Vector4f *position)
 {
@@ -567,7 +552,6 @@ void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effe
     effect->engineParams.SetInteger(EffectParam::VisualRow, 0);
 }
 
-// From src/Game/0x0079FD00_SEffectsHolder_StartHeldVisualEffect.cpp
 // FUNCTION: 0x0079FD00
 void SEffectsHolder::StartHeldVisualEffect(int effectId)
 {
@@ -579,7 +563,6 @@ void SEffectsHolder::StartHeldVisualEffect(int effectId)
     }
 }
 
-// From src/Game/0x0079FD80_EffectsHolder_HasSimulateDeath.cpp
 // FUNCTION: 0x0079FD80
 bool EffectsHolder::HasSimulateDeath(bool requireFlag4)
 {
@@ -596,7 +579,6 @@ bool EffectsHolder::HasSimulateDeath(bool requireFlag4)
     return !result.IsEmpty();
 }
 
-// From src/Game/0x0079FE90_EffectsManager_RaiseApplyEffect.cpp
 // FUNCTION: 0x0079FE90
 void EffectsManager::RaiseApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -636,7 +618,6 @@ void EffectsManager::RaiseApplyEffect(SEffectsHolder *holder, CGameEffect *effec
     }
 }
 
-// From src/Game/0x007A00A0_EffectsManager_ApplyVisualEffect.cpp
 // FUNCTION: 0x007A00A0
 int EffectsManager::ApplyVisualEffect(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -666,7 +647,6 @@ int EffectsManager::ApplyVisualEffect(SEffectsHolder *holder, CGameEffect *effec
     return 1;
 }
 
-// From src/Game/0x007A0150_EffectsManager_RemoveVisualEffect.cpp
 // FUNCTION: 0x007A0150
 int EffectsManager::RemoveVisualEffect(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -694,7 +674,6 @@ int EffectsManager::ApplyInteractiveMarker(SEffectsHolder *holder, CGameEffect *
     return 1;
 }
 
-// From src/Game/0x007A0200_EffectsManager_RemoveInteractiveMarker.cpp
 // FUNCTION: 0x007A0200
 int EffectsManager::RemoveInteractiveMarker(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -708,7 +687,6 @@ int EffectsManager::RemoveVisualEffectKeep(SEffectsHolder *holder, CGameEffect *
     return 3;
 }
 
-// From src/Game/0x007A0520_EffectsManager_RemoveAreaOfEffect.cpp
 // FUNCTION: 0x007A0230
 int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -823,7 +801,6 @@ int EffectsManager::RemoveAreaOfEffect(SEffectsHolder *holder, CGameEffect *effe
     return 1;
 }
 
-// From src/Game/0x007A05B0_EffectsManager_ApplyParalyze.cpp
 // FUNCTION: 0x007A05B0
 int EffectsManager::ApplyParalyze(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -841,7 +818,6 @@ int EffectsManager::ApplyParalyze(SEffectsHolder *holder, CGameEffect *effect)
     return 0;
 }
 
-// From src/Game/0x007A05F0_EffectsManager_RemoveParalyze.cpp
 // FUNCTION: 0x007A05F0
 int EffectsManager::RemoveParalyze(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -849,7 +825,6 @@ int EffectsManager::RemoveParalyze(SEffectsHolder *holder, CGameEffect *effect)
     return 1;
 }
 
-// From src/Game/0x007A0610_EffectsManager_ApplyMovementRate.cpp
 // FUNCTION: 0x007A0610
 int EffectsManager::ApplyMovementRate(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -866,7 +841,6 @@ int EffectsManager::ApplyMovementRate(SEffectsHolder *holder, CGameEffect *effec
     return 0;
 }
 
-// From src/Game/0x007A0690_EffectsManager_RemoveMovementRate.cpp
 // FUNCTION: 0x007A0690
 int EffectsManager::RemoveMovementRate(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -895,7 +869,6 @@ int EffectsManager::ApplyAlpha(SEffectsHolder *holder, CGameEffect *effect)
     return 0;
 }
 
-// From src/Game/0x007A0750_SEffectsHolder_StopAllEffectVisuals.cpp
 // FUNCTION: 0x007A0750
 void SEffectsHolder::StopAllEffectVisuals()
 {
@@ -908,7 +881,6 @@ void SEffectsHolder::StopAllEffectVisuals()
     }
 }
 
-// From src/Game/0x007A07F0_SEffectsHolder_StopEffectVisualsMatching.cpp
 // FUNCTION: 0x007A07F0
 void SEffectsHolder::StopEffectVisualsMatching(EffectMatcherVector *filter)
 {
@@ -920,7 +892,6 @@ void SEffectsHolder::StopEffectVisualsMatching(EffectMatcherVector *filter)
     }
 }
 
-// From src/Game/0x007A0840_EffectsManager_RaiseRemoveEffect.cpp
 // FUNCTION: 0x007A0840
 void EffectsManager::RaiseRemoveEffect(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -937,7 +908,6 @@ void EffectsManager::RaiseRemoveEffect(SEffectsHolder *holder, CGameEffect *effe
     }
 }
 
-// From src/Game/0x007A08E0_EffectsManager_RemoveEffect.cpp
 // FUNCTION: 0x007A08E0
 int EffectsManager::RemoveEffect(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -980,7 +950,6 @@ int EffectsManager::RemoveEffect(SEffectsHolder *holder, CGameEffect *effect)
     return 1;
 }
 
-// From src/Game/0x007A0A90_EffectsManager_EndEffect.cpp
 // FUNCTION: 0x007A0A90
 int EffectsManager::EndEffect(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -1004,14 +973,12 @@ int EffectsManager::EndEffect(SEffectsHolder *holder, CGameEffect *effect)
     return 3;
 }
 
-// From src/Game/0x007A0AF0_EffectsManager_EndMatchingEffects.cpp
 // FUNCTION: 0x007A0AF0
 void EffectsManager::EndMatchingEffects(SEffectsHolder *holder, EffectMatcherVector *filter)
 {
     ForEachMatchingEffect(holder, filter, &EffectsManager::EndEffect);
 }
 
-// From src/Game/0x007A0B10_EffectsManager_AgeEffect.cpp
 // FUNCTION: 0x007A0B10
 int EffectsManager::AgeEffect(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -1070,7 +1037,6 @@ int EffectsManager::AgeEffect(SEffectsHolder *holder, CGameEffect *effect)
     return 1;
 }
 
-// From src/Game/0x007A0C20_EffectsManager_RemoveEffectAndDrop.cpp
 // FUNCTION: 0x007A0C20
 int EffectsManager::RemoveEffectAndDrop(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -1083,7 +1049,6 @@ int EffectsManager::RemoveEffectAndDrop(SEffectsHolder *holder, CGameEffect *eff
     return 3;
 }
 
-// From src/Game/0x007A0C50_EffectsManager_RemoveEffectKeep.cpp
 // FUNCTION: 0x007A0C50
 int EffectsManager::RemoveEffectKeep(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -1097,7 +1062,6 @@ int EffectsManager::RemoveEffectKeep(SEffectsHolder *holder, CGameEffect *effect
     return 3;
 }
 
-// From src/Game/0x007A0C90_EffectsHolder_RemoveMatchingEffects.cpp
 // FUNCTION: 0x007A0C90
 void EffectsHolder::RemoveMatchingEffects(EffectMatcherVector *matcherVector, bool includeProtected)
 {
@@ -1115,7 +1079,6 @@ void EffectsHolder::RemoveMatchingEffects(EffectMatcherVector *matcherVector, bo
     }
 }
 
-// From src/Game/0x007A0D30_SEffectsHolder_RemoveDeathEffects.cpp
 // FUNCTION: 0x007A0D30
 void SEffectsHolder::RemoveDeathEffects()
 {
@@ -1125,7 +1088,6 @@ void SEffectsHolder::RemoveDeathEffects()
     RemoveMatchingEffects(&matchers, true);
 }
 
-// From src/Game/0x007A0DC0_EffectsHolder_RemoveSyncEffects.cpp
 // FUNCTION: 0x007A0DC0
 void EffectsHolder::RemoveSyncEffects()
 {
@@ -1274,7 +1236,6 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
     return 0;
 }
 
-// From src/Game/0x007A12E0_EffectsManager_ApplyDeathEffectHandler.cpp
 // FUNCTION: 0x007A12E0
 int EffectsManager::ApplyDeathEffectHandler(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -1304,7 +1265,6 @@ int EffectsManager::ApplyDeathEffectHandler(SEffectsHolder *holder, CGameEffect 
     return 0;
 }
 
-// From src/Game/0x007A1410_EffectsManager_RemoveDeathEffectHandler.cpp
 // FUNCTION: 0x007A1410
 int EffectsManager::RemoveDeathEffectHandler(SEffectsHolder *holder, CGameEffect *effect)
 {
@@ -1317,7 +1277,6 @@ int EffectsManager::RemoveDeathEffectHandler(SEffectsHolder *holder, CGameEffect
     return 1;
 }
 
-// From src/Game/0x007A1500_EffectsManager_Update.cpp
 // FUNCTION: 0x007A1500
 void EffectsManager::Update(SEffectsHolder *holder)
 {
@@ -1325,7 +1284,6 @@ void EffectsManager::Update(SEffectsHolder *holder)
     ForEachMatchingEffect(holder, &matcher, &EffectsManager::AgeEffect);
 }
 
-// From src/Game/0x007A1570_EffectsManager_RemoveAllEffectsAndDrop.cpp
 // FUNCTION: 0x007A1570
 void EffectsManager::RemoveAllEffectsAndDrop(SEffectsHolder *holder)
 {
@@ -1333,7 +1291,6 @@ void EffectsManager::RemoveAllEffectsAndDrop(SEffectsHolder *holder)
     ForEachMatchingEffect(holder, &matches, &EffectsManager::RemoveEffectAndDrop);
 }
 
-// From src/Game/0x007A15E0_EffectsManager_RemoveAllEffectsKeep.cpp
 // FUNCTION: 0x007A15E0
 void EffectsManager::RemoveAllEffectsKeep(SEffectsHolder *holder)
 {
@@ -1341,7 +1298,6 @@ void EffectsManager::RemoveAllEffectsKeep(SEffectsHolder *holder)
     ForEachMatchingEffect(holder, &matches, &EffectsManager::RemoveEffectKeep);
 }
 
-// From src/Game/0x007A1650_EffectsManager_ApplyAllEffects.cpp
 // FUNCTION: 0x007A1650
 void EffectsManager::ApplyAllEffects(SEffectsHolder *holder)
 {
@@ -1353,7 +1309,6 @@ void EffectsManager::ApplyAllEffects(SEffectsHolder *holder)
     holder->MarkEffectsDirty();
 }
 
-// From src/Game/0x007A16F0_SEffectsHolder_RemoveAllEffectsAndDropQuiet.cpp
 // FUNCTION: 0x007A16F0
 void SEffectsHolder::RemoveAllEffectsAndDropQuiet()
 {
@@ -1366,7 +1321,6 @@ void SEffectsHolder::RemoveAllEffectsAndDropQuiet()
     }
 }
 
-// From src/Game/0x007A1710_SEffectsHolder_RemoveAllEffects.cpp
 // FUNCTION: 0x007A1710
 void SEffectsHolder::RemoveAllEffects()
 {
@@ -1381,7 +1335,6 @@ void SEffectsHolder::RemoveAllEffects()
     }
 }
 
-// From src/Game/0x007A1740_SEffectsHolder_RemoveEffectById.cpp
 // FUNCTION: 0x007A1740
 void SEffectsHolder::RemoveEffectById(int effectId)
 {
@@ -1390,7 +1343,6 @@ void SEffectsHolder::RemoveEffectById(int effectId)
     RemoveMatchingEffects(&matchers, false);
 }
 
-// From src/Game/0x007A17D0_SEffectsHolder_ApplyAllEffects.cpp
 // FUNCTION: 0x007A17D0
 void SEffectsHolder::ApplyAllEffects(unsigned char sendNotifications)
 {
@@ -1403,7 +1355,6 @@ void SEffectsHolder::ApplyAllEffects(unsigned char sendNotifications)
     }
 }
 
-// From src/Game/0x007A1800_SEffectsHolder_UpdateEffects.cpp
 // FUNCTION: 0x007A1800
 void SEffectsHolder::UpdateEffects()
 {
@@ -1463,7 +1414,6 @@ void EffectsManager::InitHandlerTables()
     removeHandlers[EffectTypeAlpha] = &EffectsManager::RemoveAlpha;
 }
 
-// From src/Game/0x007A1920_EffectsManager_AddEffect.cpp
 // FUNCTION: 0x007A1920
 int EffectsManager::AddEffect(SEffectsHolder *holder, CGameEffect **effectRef)
 {
@@ -1501,7 +1451,6 @@ int EffectsManager::AddEffect(SEffectsHolder *holder, CGameEffect **effectRef)
     return 0;
 }
 
-// From src/Game/0x007A1A20_SEffectsHolder_AddEffect.cpp
 // FUNCTION: 0x007A1A20
 int SEffectsHolder::AddEffect(CGameEffect *effect)
 {
@@ -1515,7 +1464,6 @@ int SEffectsHolder::AddEffect(CGameEffect *effect)
 
 bool EffectsManager::s_staticsInitialized;
 
-// From src/Game/0x007A1A40_SEffectsHolder_ApplyDeathEffect.cpp
 // FUNCTION: 0x007A1A40
 void SEffectsHolder::ApplyDeathEffect()
 {

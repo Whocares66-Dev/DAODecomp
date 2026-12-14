@@ -16,7 +16,6 @@
 #include "Gff4/Template.h"
 #include "ItemLocationKey.h"
 
-// From src/Game/0x007CA4D0_ListItemIteratorImpl_ListItemIteratorImpl.cpp
 // FUNCTION: 0x007CA4D0
 ListItemIteratorImpl::ListItemIteratorImpl(ECBase::ECDynArray<CCItem *> *itemVector) : ArrayItemIteratorImpl(itemVector)
 {
@@ -28,14 +27,12 @@ void ListItemLocation::SetMaxInventorySize(int maxSize)
     maxItems.Set(maxSize);
 }
 
-// From src/Game/0x007CA500_ListItemLocation_CreateIterator.cpp
 // FUNCTION: 0x007CA500
 ItemIteratorImpl *ListItemLocation::CreateIterator()
 {
     return new ListItemIteratorImpl(&items);
 }
 
-// From src/Game/0x007CA590_ListItemIteratorImpl_CurrentLocation.cpp
 // FUNCTION: 0x007CA590
 ItemLocationKey ListItemIteratorImpl::CurrentLocation()
 {
@@ -97,7 +94,6 @@ Math::Vector4f ListItemLocation::LocationToPosition(const ItemLocationKey &locat
     return Math::Vector4f(static_cast<float>(location.index), static_cast<float>(location.group), 0.0f);
 }
 
-// From src/Game/0x007CA770_ListItemLocation_ReAddItem.cpp
 // FUNCTION: 0x007CA770
 void ListItemLocation::ReAddItem(CCItem *item)
 {
@@ -106,7 +102,6 @@ void ListItemLocation::ReAddItem(CCItem *item)
     AddItemFindingPlace(item);
 }
 
-// From src/Game/0x007CA810_ListItemLocation_SaveItemList.cpp
 // FUNCTION: 0x007CA810
 void ListItemLocation::SaveItemList(Gff4::BlockRef *blockRef, unsigned int arg)
 {
@@ -216,14 +211,12 @@ ListItemLocation::ListItemLocation(unsigned int owner)
 {
 }
 
-// From src/Data/0x007CAB80_ListItemLocation_GetSortMode.cpp
 // FUNCTION: 0x007CAB80
 int ListItemLocation::GetSortMode()
 {
     return sortMode.Get();
 }
 
-// From src/Game/0x007CAB90_ListItemLocation_ListItemLocation.cpp
 // FUNCTION: 0x007CAB90
 ListItemLocation::~ListItemLocation()
 {

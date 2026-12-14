@@ -14,7 +14,6 @@ static inline PlaceableStateTable *FinishAcquire(PlaceableStateTable *table)
     return table;
 }
 
-// From src/Game/0x00A3B9F0_PlaceableStateTable_Row_Row.cpp
 // FUNCTION: 0x00A3B9F0
 PlaceableStateTable::Row::Row()
 {
@@ -28,7 +27,6 @@ PlaceableStateTable::Row::Row()
     }
 }
 
-// From src/Game/0x00A3BA20_PlaceableStateTable_PlaceableStateTable.cpp
 // FUNCTION: 0x00A3BA20
 PlaceableStateTable::~PlaceableStateTable() throw()
 {
@@ -52,7 +50,6 @@ PlaceableStateTable::~PlaceableStateTable() throw()
     }
 }
 
-// From src/Game/0x00A3BA80_PlaceableStateTable_GetTransitionAnimation.cpp
 // FUNCTION: 0x00A3BA80
 unsigned int PlaceableStateTable::GetTransitionAnimation(unsigned short fromState, unsigned short toState)
 {
@@ -67,7 +64,6 @@ unsigned int PlaceableStateTable::GetTransitionAnimation(unsigned short fromStat
     return 0;
 }
 
-// From src/Game/0x00A3BAC0_PlaceableStateTable_GetBlockVis.cpp
 // FUNCTION: 0x00A3BAC0
 unsigned int PlaceableStateTable::GetBlockVis(int state)
 {
@@ -78,7 +74,6 @@ unsigned int PlaceableStateTable::GetBlockVis(int state)
     return 0;
 }
 
-// From src/Game/0x00A3BAE0_PlaceableStateTable_GetAction.cpp
 // FUNCTION: 0x00A3BAE0
 unsigned short PlaceableStateTable::GetAction(int state, int index)
 {
@@ -90,7 +85,6 @@ unsigned short PlaceableStateTable::GetAction(int state, int index)
     return result;
 }
 
-// From src/Game/0x00A3BB10_PlaceableStateTable_GetActionResult.cpp
 // FUNCTION: 0x00A3BB10
 unsigned short PlaceableStateTable::GetActionResult(int state, unsigned int action, bool variation)
 {

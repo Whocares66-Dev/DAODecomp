@@ -6,19 +6,20 @@
 #include "CClientExoApp.h"
 #include "AIMaster.h"
 #include <new>
-namespace ECBase { class ECString; }
+namespace ECBase
+{
+class ECString;
+}
 
 extern unsigned int g_inventoryFlags;
 
 #define LOCSTRING_DTOR
 
-// From src/Game/0x00763020_ItemPossessor_ItemPossessor.cpp
 // FUNCTION: 0x00763020
 ItemPossessor::ItemPossessor()
 {
 }
 
-// From src/Game/0x00763030_ItemPossessor_ItemPossessor.cpp
 // FUNCTION: 0x00763030
 ItemPossessor::~ItemPossessor()
 {
@@ -30,7 +31,6 @@ ItemMove ItemPossessor::RemoveItemFromItsLocation(CCItem *item, int count)
     return ItemLocation::RemoveItemFromItsLocation(item, count);
 }
 
-// From src/Game/0x00763070_ItemPossessor_TakeItemsByTag.cpp
 // FUNCTION: 0x00763070
 ItemMove ItemPossessor::TakeItemsByTag(ECBase::ECString *tag, int count)
 {
@@ -42,7 +42,6 @@ ItemMove ItemPossessor::TakeItemsByTag(ECBase::ECString *tag, int count)
     return ItemMove();
 }
 
-// From src/Game/0x007630D0_ItemPossessor_CountItemsByTag.cpp
 // FUNCTION: 0x007630D0
 int ItemPossessor::CountItemsByTag(ECBase::ECString *tag)
 {
@@ -54,7 +53,6 @@ int ItemPossessor::CountItemsByTag(ECBase::ECString *tag)
     return 0;
 }
 
-// From src/Game/0x00763100_ItemPossessor_RaiseInventoryAddedEvent.cpp
 // FUNCTION: 0x00763100
 void ItemPossessor::RaiseInventoryAddedEvent(CCItem *item)
 {
@@ -82,7 +80,6 @@ void ItemPossessor::RaiseInventoryAddedEvent(CCItem *item)
     g_clientExoApp->aiMaster->DeliverNow(id, id, 10, ev);
 }
 
-// From src/Game/0x00763240_ItemPossessor_RaiseInventoryRemovedEvent.cpp
 // FUNCTION: 0x00763240
 void ItemPossessor::RaiseInventoryRemovedEvent(CCItem *item)
 {
@@ -111,7 +108,6 @@ void ItemPossessor::RaiseInventoryRemovedEvent(CCItem *item)
     g_clientExoApp->aiMaster->DeliverNow(id, id, 10, ev);
 }
 
-// From src/Game/0x00763390_ItemPossessor_OnItemAdded.cpp
 // FUNCTION: 0x00763390
 void ItemPossessor::OnItemAdded(CCItem *item)
 {
@@ -120,7 +116,6 @@ void ItemPossessor::OnItemAdded(CCItem *item)
     RaiseInventoryAddedEvent(item);
 }
 
-// From src/Game/0x007633C0_ItemPossessor_OnItemRemoved.cpp
 // FUNCTION: 0x007633C0
 void ItemPossessor::OnItemRemoved(CCItem *item)
 {
@@ -128,7 +123,6 @@ void ItemPossessor::OnItemRemoved(CCItem *item)
     RaiseInventoryRemovedEvent(item);
 }
 
-// From src/Game/0x007633F0_ItemPossessor_MoveItemIn.cpp
 // FUNCTION: 0x007633F0
 ItemMove ItemPossessor::MoveItemIn(CCItem *item)
 {
@@ -141,7 +135,6 @@ ItemMove ItemPossessor::MoveItemIn(CCItem *item)
     return r;
 }
 
-// From src/Game/0x007634B0_ItemPossessor_MoveItemListIn.cpp
 // FUNCTION: 0x007634B0
 ItemMove ItemPossessor::MoveItemListIn(ECBase::ECDynArray<CCItem *> *items)
 {
@@ -154,7 +147,6 @@ ItemMove ItemPossessor::MoveItemListIn(ECBase::ECDynArray<CCItem *> *items)
     return r;
 }
 
-// From src/Game/0x00763570_ItemPossessor_MoveAllItemsIn.cpp
 // FUNCTION: 0x00763570
 ItemMove ItemPossessor::MoveAllItemsIn(unsigned int sourceId)
 {

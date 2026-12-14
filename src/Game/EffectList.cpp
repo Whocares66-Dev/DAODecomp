@@ -24,14 +24,12 @@ template <> EffectMatcher ECBase::ECDynArray<EffectMatcher>::s_default = EffectM
 
 ILodRecycler *ILodRecycler::s_instance;
 
-// From src/Rendering/0x00A64620_ILodRecycler_ILodRecycler.cpp
 // FUNCTION: 0x00A64620
 ILodRecycler::ILodRecycler()
 {
     s_instance = this;
 }
 
-// From src/Game/0x00A64630_EffectsHolder_HasEffectListField.cpp
 // FUNCTION: 0x00A64630
 bool EffectsHolder::HasEffectListField(Gff4::BlockRef *saveStruct)
 {
@@ -76,7 +74,6 @@ unsigned int EffectList::GetEffectFlags()
     return flags;
 }
 
-// From src/Game/0x00A64740_EffectsHolder_GetEffectsFlags.cpp
 // FUNCTION: 0x00A64740
 unsigned int EffectsHolder::GetEffectsFlags()
 {
@@ -172,7 +169,6 @@ void EffectList::CollectMatchingEffects(ECBase::ECDynArray<CGameEffect *> *outEf
     }
 }
 
-// From src/Game/0x00A64A80_EffectList_CollectEffectsMatchingPattern.cpp
 // FUNCTION: 0x00A64A80
 void EffectList::CollectEffectsMatchingPattern(ECBase::ECDynArray<CGameEffect *> *outEffects,
                                                EffectMatcherVector *pattern)
@@ -252,15 +248,13 @@ void EffectList::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4:
     }
 }
 
-// From src/Game/0x00A64CE0_EffectsHolder_AddEffectListField.cpp
 // FUNCTION: 0x00A64CE0
-void __cdecl EffectsHolder::AddEffectListField(Gff4::Template *unused, Gff4::RootedFile *builder)
+void __cdecl EffectsHolder::AddEffectListField(Gff4::Template *schema, Gff4::RootedFile *builder)
 {
-    unsigned int v = CGameEffect::DefineSaveStruct(builder);
-    unused->AddField(0x40ef, Gff4::FieldType(v | 0xc0000000));
+    unsigned int effectStruct = CGameEffect::DefineSaveStruct(builder);
+    schema->AddField(0x40ef, Gff4::FieldType(effectStruct | 0xc0000000));
 }
 
-// From src/Game/0x00A64D10_EffectsHolder_CollectMatchingEffects.cpp
 // FUNCTION: 0x00A64D10
 void EffectsHolder::CollectMatchingEffects(void *output, int type, int creator, int abilityId, int effectId,
                                            int durationType)
@@ -277,7 +271,6 @@ void EffectsHolder::CollectMatchingEffects(void *output, int type, int creator, 
     }
 }
 
-// From src/Game/0x00A64D80_EffectsHolder_CollectEffects.cpp
 // FUNCTION: 0x00A64D80
 void EffectsHolder::CollectEffects(ECBase::ECDynArray<CGameEffect *> *outEffects, EffectMatcherVector *matchers,
                                    bool includeAll)
@@ -342,7 +335,6 @@ CGameEffect *EffectList::GetTopAnimationEffect()
     return topAnimationEffect;
 }
 
-// From src/Game/0x00A64FA0_EffectsHolder_GetAbilityEffects.cpp
 // FUNCTION: 0x00A64FA0
 void EffectsHolder::GetAbilityEffects(ECBase::ECDynArray<CGameEffect *> *outEffects)
 {

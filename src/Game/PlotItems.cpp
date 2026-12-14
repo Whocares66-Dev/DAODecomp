@@ -15,7 +15,6 @@ void __cdecl PlotItems::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *fil
     ItemLocation::AddItemListToSchema(schema, file, Gff4::FieldId::SavegamePlotItems);
 }
 
-// From src/Game/0x0080CFD0_PlotItems_Save.cpp
 // FUNCTION: 0x0080CFD0
 void PlotItems::Save(Gff4::BlockRef *saveStruct)
 {
@@ -34,13 +33,11 @@ void PlotItems::SaveEmpty(Gff4::BlockRef *saveStruct)
     ItemLocation::SaveEmptyItemList(saveStruct, Gff4::FieldId::SavegamePlotItems);
 }
 
-// From src/Game/0x0080D030_PlotItems_PlotItems.cpp
 // FUNCTION: 0x0080D030
 PlotItems::~PlotItems()
 {
 }
 
-// From src/Game/0x0080D0A0_PlotItems_PlotItems.cpp
 // Candidate for 0x0080D0A0 PlotItems::PlotItems.
 
 // FUNCTION: 0x0080D0A0

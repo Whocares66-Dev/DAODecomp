@@ -17,7 +17,6 @@ typedef SlotEntries::_Mybase SlotTree;
 // The exe calls _Tree::_Erase 0x004D94A0 out of line; without this line VC8 inlines it into clear().
 template __declspec(noinline) void SlotTree::_Erase(SlotTree::_Nodeptr);
 
-// From src/Game/0x007F4DA0_SlotItemIteratorImpl_SlotItemIteratorImpl.cpp
 // FUNCTION: 0x007F4DA0
 SlotItemIteratorImpl::SlotItemIteratorImpl(ItemMap *map) : MapItemIteratorImpl(map)
 {
@@ -35,7 +34,6 @@ ItemIteratorImpl *SlotItemLocation::CreateIterator()
     return new SlotItemIteratorImpl(&slots);
 }
 
-// From src/Game/0x007F4E70_SlotItemIteratorImpl_CurrentLocation.cpp
 // FUNCTION: 0x007F4E70
 ItemLocationKey SlotItemIteratorImpl::CurrentLocation()
 {

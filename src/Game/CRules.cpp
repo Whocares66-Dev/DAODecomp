@@ -13,7 +13,6 @@ template IndexedTableTree::iterator IndexedTableTree::_Mybase::erase(IndexedTabl
 
 extern CRules *g_rules;
 
-// From src/Game/0x00A2CB60_CRules_PurgeUnused.cpp
 // FUNCTION: 0x00A2CB60
 void CRules::PurgeUnused()
 {
@@ -23,7 +22,6 @@ void CRules::PurgeUnused()
     }
 }
 
-// From src/Game/0x00A2CB70_CRules_CRules.cpp
 // FUNCTION: 0x00A2CB70
 CRules::~CRules()
 {
@@ -39,7 +37,6 @@ CRules::~CRules()
     }
 }
 
-// From src/Game/0x00A2CBC0_CRules_Load.cpp
 // FUNCTION: 0x00A2CBC0
 void CRules::Load()
 {
@@ -51,7 +48,6 @@ void CRules::Load()
     gdaStore->Load();
 }
 
-// From src/Game/0x00A2CC40_CRules_GetString.cpp
 // FUNCTION: 0x00A2CC40
 bool CRules::GetString(unsigned int tableId, unsigned int a, unsigned int b, ECBase::ECString *c)
 {
@@ -63,7 +59,6 @@ bool CRules::GetString(unsigned int tableId, unsigned int a, unsigned int b, ECB
     return false;
 }
 
-// From src/Game/0x00A2CC80_CRules_GetFloat.cpp
 // FUNCTION: 0x00A2CC80
 bool CRules::GetFloat(unsigned int table, unsigned int row, unsigned int column, float *out)
 {
@@ -75,7 +70,6 @@ bool CRules::GetFloat(unsigned int table, unsigned int row, unsigned int column,
     return false;
 }
 
-// From src/Game/0x00A2CCC0_CRules_GetInt.cpp
 // FUNCTION: 0x00A2CCC0
 bool CRules::GetInt(unsigned int table, unsigned int row, unsigned int column, int *out)
 {
@@ -87,7 +81,6 @@ bool CRules::GetInt(unsigned int table, unsigned int row, unsigned int column, i
     return false;
 }
 
-// From src/Game/0x00A2CD00_CRules_GetBool.cpp
 // FUNCTION: 0x00A2CD00
 bool CRules::GetBool(int table, unsigned int row, unsigned int column, unsigned char *out)
 {
@@ -99,7 +92,6 @@ bool CRules::GetBool(int table, unsigned int row, unsigned int column, unsigned 
     return false;
 }
 
-// From src/Game/0x00A2CD40_CRules_FindRow.cpp
 // FUNCTION: 0x00A2CD40
 int CRules::FindRow(unsigned int tableId, unsigned int key)
 {
@@ -111,7 +103,6 @@ int CRules::FindRow(unsigned int tableId, unsigned int key)
     return -1;
 }
 
-// From src/Game/0x00A2CD70_CRules_GetGlobalFloat.cpp
 // FUNCTION: 0x00A2CD70
 float CRules::GetGlobalFloat(unsigned int row, unsigned int columnHash, float defaultValue)
 {
@@ -123,7 +114,6 @@ float CRules::GetGlobalFloat(unsigned int row, unsigned int columnHash, float de
     return defaultValue;
 }
 
-// From src/Core/0x00A2CDA0_PooledList_PooledList.cpp
 // FUNCTION: 0x00A2CDA0
 Container12::~Container12()
 {
@@ -135,7 +125,6 @@ Container12::~Container12()
     }
 }
 
-// From src/Game/0x00A2CDC0_CRules_CRules.cpp
 // FUNCTION: 0x00A2CDC0
 CRules::CRules()
 {

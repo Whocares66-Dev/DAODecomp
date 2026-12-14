@@ -187,7 +187,6 @@ int ItemLocation::CountByTag(const ECBase::ECString &tag)
     return count;
 }
 
-// From src/Game/0x007616C0_ItemMove_ItemMove.cpp
 // FUNCTION: 0x007616C0
 ItemMove::~ItemMove()
 {
@@ -208,7 +207,6 @@ void ItemLocation::DestroyAllItems()
     }
 }
 
-// From src/Game/0x007617F0_ItemMove_ItemMove.cpp
 // FUNCTION: 0x007617F0
 ItemMove::ItemMove() : success(0), item(0), displaced(0), itemChanged(0), count(0)
 {
@@ -440,7 +438,6 @@ ItemMove ItemLocation::RemoveItemFromItsLocation(CCItem *item, int count)
     return result;
 }
 
-// From src/Game/0x007621E0_ItemMove_DestroyDisplacedItems.cpp
 // FUNCTION: 0x007621E0
 void ItemMove::DestroyDisplacedItems()
 {
@@ -744,7 +741,6 @@ void ItemLocation::SetOwnerId(unsigned int id)
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
-// From src/Game/0x00762FB0_ItemMove_MoveItemsTo.cpp
 // FUNCTION: 0x00762FB0
 void ItemMove::MoveItemsTo(ItemLocation *holder)
 {

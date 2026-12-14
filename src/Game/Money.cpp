@@ -12,7 +12,6 @@
 #include "DirtyFlaggableInline.h"
 #include "Gff4/Template.h"
 
-// From src/Game/0x007C9F50_Money_UpdateDenominations.cpp
 // FUNCTION: 0x007C9F50
 void Money::UpdateDenominations()
 {
@@ -21,7 +20,6 @@ void Money::UpdateDenominations()
     copper.Set(total.Get() % 100);
 }
 
-// From src/Game/0x007C9FE0_Money_Add.cpp
 // FUNCTION: 0x007C9FE0
 void Money::Add(int amount)
 {
@@ -30,7 +28,6 @@ void Money::Add(int amount)
     dirty = 1;
 }
 
-// From src/Game/0x007CA020_Money_Subtract.cpp
 // FUNCTION: 0x007CA020
 void Money::Subtract(int amount)
 {
@@ -39,7 +36,6 @@ void Money::Subtract(int amount)
     dirty = 1;
 }
 
-// From src/Game/0x007CA060_Money_Save.cpp
 // FUNCTION: 0x007CA060
 void Money::Save(Gff4::BlockRef *blockRef)
 {
@@ -50,7 +46,6 @@ void Money::Save(Gff4::BlockRef *blockRef)
     }
 }
 
-// From src/Game/0x007CA090_Money_SaveEmpty.cpp
 // FUNCTION: 0x007CA090
 void Money::SaveEmpty(Gff4::BlockRef *blockRef)
 {
@@ -61,7 +56,6 @@ void Money::SaveEmpty(Gff4::BlockRef *blockRef)
     }
 }
 
-// From src/Game/0x007CA0C0_Money_Load.cpp
 // FUNCTION: 0x007CA0C0
 void Money::Load(Gff4::BlockRef *blockRef)
 {
@@ -73,23 +67,21 @@ void Money::Load(Gff4::BlockRef *blockRef)
     }
 }
 
-// From src/Game/0x007CA110_Money_Money.cpp
 // FUNCTION: 0x007CA110
 Money::~Money()
 {
 }
 
 // FUNCTION: 0x007CA240
-Money::Money(int arg1) : gold(0), silver(0), copper(0), total(0)
+Money::Money(int owner) : gold(0), silver(0), copper(0), total(0)
 {
-    ownerId = arg1;
+    ownerId = owner;
     RegisterNamedMember(this, L"Gold", &gold);
     RegisterNamedMember(this, L"Silver", &silver);
     RegisterNamedMember(this, L"Copper", &copper);
     RegisterNamedMember(this, L"Total", &total);
 }
 
-// From src/Game/0x007CA4B0_Money_SaveSchema.cpp
 // FUNCTION: 0x007CA4B0
 void Money::SaveSchema(Gff4::Template *t, Gff4::RootedFile *registry)
 {

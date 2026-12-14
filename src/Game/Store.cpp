@@ -54,49 +54,42 @@ Messages::ClassInfo BuyItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo SellItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo Store::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007EAF60_BuyItemMessage_Create.cpp
 // FUNCTION: 0x007EAF60
 Messages::Message *BuyItemMessage::Create()
 {
     return new BuyItemMessage();
 }
 
-// From src/Messaging/0x007EAFE0_SellItemMessage_Create.cpp
 // FUNCTION: 0x007EAFE0
 Messages::Message *SellItemMessage::Create()
 {
     return new SellItemMessage();
 }
 
-// From src/Messaging/0x007EB060_CloseStoreMessage_Create.cpp
 // FUNCTION: 0x007EB060
 Messages::Message *CloseStoreMessage::Create()
 {
     return new CloseStoreMessage();
 }
 
-// From src/Messaging/0x007EB0C0_BuyItemMessage_GetType.cpp
 // FUNCTION: 0x007EB0C0
 Messages::ClassInfo *BuyItemMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007EB0F0_BuyItemMessage_Clone.cpp
 // FUNCTION: 0x007EB0F0
 Messages::Message *BuyItemMessage::Clone()
 {
     return new BuyItemMessage(*this);
 }
 
-// From src/Messaging/0x007EB170_BuyItemMessage_InitType.cpp
 // FUNCTION: 0x007EB170
 void BuyItemMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x007EB190_BuyItemMessage_GetName.cpp
 // FUNCTION: 0x007EB190
 ECBase::ECString *BuyItemMessage::GetName()
 {
@@ -112,28 +105,24 @@ void BuyItemMessage::Read(Messages::DataStream *input)
     input->ReadInt32(&count);
 }
 
-// From src/Messaging/0x007EB200_SellItemMessage_GetType.cpp
 // FUNCTION: 0x007EB200
 Messages::ClassInfo *SellItemMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007EB230_SellItemMessage_Clone.cpp
 // FUNCTION: 0x007EB230
 Messages::Message *SellItemMessage::Clone()
 {
     return new SellItemMessage(*this);
 }
 
-// From src/Messaging/0x007EB2B0_SellItemMessage_InitType.cpp
 // FUNCTION: 0x007EB2B0
 void SellItemMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x007EB2D0_SellItemMessage_GetName.cpp
 // FUNCTION: 0x007EB2D0
 ECBase::ECString *SellItemMessage::GetName()
 {
@@ -477,7 +466,6 @@ bool Store::SellItem(CCCreature *creature, CCItem *item, int count)
     return false;
 }
 
-// From src/Save/0x007EC600_SaveSchema_MakeSTO1Template.cpp
 // FUNCTION: 0x007EC4F0
 Store::Store(const Store &source)
     : CCObject(source), ItemPossessor(source), inventory(source.inventory), markUp(source.markUp),
