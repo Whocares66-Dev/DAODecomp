@@ -851,13 +851,6 @@ static inline float BoundsExtent(const Math::Vector4f &from, const Math::Vector4
     return Vector3::Magnitude(*xyz.FromHomogeneous(Math::Vector4f::SubHomogeneous(&difference, &from, &to)));
 }
 
-static inline void ScaleCameraAxis(Math::Vector4f *out, const Vector3 *axis, const float scale)
-{
-    out->x = scale * axis->x;
-    out->y = scale * axis->y;
-    out->z = scale * axis->z;
-}
-
 // inline, not forced: the original stores the height to the stack and reloads it
 // before the multiply, and the SubHomogeneous argument registers follow from that
 static inline float AppearanceHeight(const CAppearance *appearance)
@@ -1072,9 +1065,8 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         }
         Vector3 *axis = cameraTargetOrientation.GetXAxis(&work.headAxis);
         {
-            Math::Vector4f side;
-            ScaleCameraAxis(&side, axis, sideOffset);
-            cameraTargetPosition.v = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), side.v);
+            const Vector3f side(sideOffset * axis->x, sideOffset * axis->y, sideOffset * axis->z);
+            cameraTargetPosition.v = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), side.simd);
         }
         SetModelParts3And4Flag(false);
     }
@@ -1168,9 +1160,8 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         }
         Vector3 *axis = cameraTargetOrientation.GetXAxis(::new (&work.axisStorage) Vector3);
         {
-            Math::Vector4f side;
-            ScaleCameraAxis(&side, axis, shift);
-            cameraTargetPosition.v = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), side.v);
+            const Vector3f side(shift * axis->x, shift * axis->y, shift * axis->z);
+            cameraTargetPosition.v = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), side.simd);
         }
         CopyCameraVector(cameraPivot, creaturePosition);
         cameraPivot.z = heightOffset + work.HalfHeight() + cameraPivot.z;
