@@ -16,7 +16,7 @@ class GFxImageCreateInfo;
 class GFxImageCreator : public GFxState
 {
   public:
-    __forceinline GFxImageCreator(bool keepImageBindDataArg = false)
+    GFxImageCreator(bool keepImageBindDataArg = false)
         : GFxState(State_ImageCreator), KeepImageBindData(keepImageBindDataArg)
     {
     }
