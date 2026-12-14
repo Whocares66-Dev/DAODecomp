@@ -3719,17 +3719,16 @@ void GraphicsStructures::Object::OnObjectAttached(Graphics::IBaseObject *childIn
 
 // FUNCTION: 0x00549B50 std::vector<Animation::ClipContribution>::_Umove<Animation::ClipContribution*>
 
+static inline float Square(float value)
+{
+    return value * value;
+}
+
 // From src/Rendering/0x00549B80_GraphicsStructures_Object_GetBounds.cpp
 // FUNCTION: 0x00549B80
 void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool toWorld)
 {
-    static unsigned int s_guard;
-    static float s_epsilon;
-    if ((s_guard & 1) == 0)
-    {
-        s_guard = s_guard | 1;
-        s_epsilon = 9.999999e-09f;
-    }
+    static float s_epsilon = Square(0.0001f);
     Math::Vector4f d;
     d.v = _mm_sub_ps(boundsMax.v, boundsMin.v);
     float len = d.x * d.x + d.y * d.y + d.z * d.z;
