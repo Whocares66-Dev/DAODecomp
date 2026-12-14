@@ -6,6 +6,9 @@
 // functions have unwind frames); CreateDrawResources is throw(), so it destroys
 // its strings, shader pointers and stream array with no unwind frame.
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/PrimitiveType.h"
+#include "Graphics/ResourcePool.h"
 #include "BinkVideo.h"
 #include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
@@ -112,23 +115,23 @@ int BinkVideo::CreatePlaneTextures(Graphics::GraphicsDriver *device, FrameBuffer
         textures.alpha = 0;
         if (info.Frames[i].YPlane.Allocate != 0)
         {
-            textures.y =
-                device->CreateTexture2D(info.YABufferWidth, info.YABufferHeight, 1, Graphics::UsageDynamic, 0xc, 1);
+            textures.y = device->CreateTexture2D(info.YABufferWidth, info.YABufferHeight, 1, Graphics::UsageDynamic,
+                                                 Graphics::FormatL8, Graphics::PoolManaged);
         }
         if (info.Frames[i].cRPlane.Allocate != 0)
         {
-            textures.cr =
-                device->CreateTexture2D(info.cRcBBufferWidth, info.cRcBBufferHeight, 1, Graphics::UsageDynamic, 0xc, 1);
+            textures.cr = device->CreateTexture2D(info.cRcBBufferWidth, info.cRcBBufferHeight, 1,
+                                                  Graphics::UsageDynamic, Graphics::FormatL8, Graphics::PoolManaged);
         }
         if (info.Frames[i].cBPlane.Allocate != 0)
         {
-            textures.cb =
-                device->CreateTexture2D(info.cRcBBufferWidth, info.cRcBBufferHeight, 1, Graphics::UsageDynamic, 0xc, 1);
+            textures.cb = device->CreateTexture2D(info.cRcBBufferWidth, info.cRcBBufferHeight, 1,
+                                                  Graphics::UsageDynamic, Graphics::FormatL8, Graphics::PoolManaged);
         }
         if (info.Frames[i].APlane.Allocate != 0)
         {
-            textures.alpha =
-                device->CreateTexture2D(info.YABufferWidth, info.YABufferHeight, 1, Graphics::UsageDynamic, 0xc, 1);
+            textures.alpha = device->CreateTexture2D(info.YABufferWidth, info.YABufferHeight, 1, Graphics::UsageDynamic,
+                                                     Graphics::FormatL8, Graphics::PoolManaged);
         }
     }
     return true;
@@ -369,18 +372,18 @@ void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned i
     streams[0].stride = 24;
     streams[0].stream = g_binkQuadVertexBuffer;
     GraphicsStructures::VertexElement elements[3];
-    elements[0].type = 3;
+    elements[0].type = D3DDECLTYPE_FLOAT4;
     elements[0].offset = 0;
     elements[0].stream = 0;
-    elements[0].usage = 9;
+    elements[0].usage = D3DDECLUSAGE_POSITIONT;
     elements[0].usageIndex = 0;
-    elements[1].type = 1;
+    elements[1].type = D3DDECLTYPE_FLOAT2;
     elements[1].offset = 16;
     elements[1].stream = 0;
-    elements[1].usage = 5;
+    elements[1].usage = D3DDECLUSAGE_TEXCOORD;
     elements[1].usageIndex = 0;
     elements[2].stream = -1;
-    g_binkVertexDeclaration = device->CreateBatch(&streams, 4, 1, 0, elements, 0);
+    g_binkVertexDeclaration = device->CreateBatch(&streams, 4, Graphics::PrimitiveTriangleStrip, 0, elements, 0);
     g_binkNoAlphaPixelShader = Graphics::MaterialShaderManager::Get()->GetPixelShader(L"binkNoAlpha.psh");
     g_binkAlphaPixelShader = Graphics::MaterialShaderManager::Get()->GetPixelShader(L"binkAlpha.psh");
     g_binkVertexShader = Graphics::MaterialShaderManager::Get()->GetVertexShader(L"bink.vsh");
