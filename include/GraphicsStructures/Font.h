@@ -33,11 +33,11 @@ class Font : public Graphics::IFont
     static ECBase::ECString s_defaultMaterialName;
     static ECBase::ECString s_defaultDefinitionName;
 
-    __forceinline FontGlyphBatch *GetGlyphBatch() const
+    FontGlyphBatch *GetGlyphBatch() const
     {
         return glyphBatch;
     }
-    __forceinline unsigned int GetViewportHeight() const
+    unsigned int GetViewportHeight() const
     {
         return sizeA;
     }
