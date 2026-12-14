@@ -28,7 +28,7 @@ void TexManager::TexturePool::AddTextureSize(Graphics::TextureInternal *texture)
     int memory = 0;
     int videoMemory = 0;
     texture->GetMemoryFootprint(&memory, &videoMemory);
-    unk64 += memory;
+    pooledSystemBytes += memory;
     pooledBytes += videoMemory;
 }
 
@@ -38,7 +38,7 @@ void TexManager::TexturePool::SubtractTextureSize(Graphics::TextureInternal *tex
     int memory = 0;
     int videoMemory = 0;
     texture->GetMemoryFootprint(&memory, &videoMemory);
-    unk64 -= memory;
+    pooledSystemBytes -= memory;
     pooledBytes -= videoMemory;
 }
 
@@ -351,7 +351,7 @@ Graphics::TextureInternal *TexManager::TexturePool::AcquireTexture(int width, in
 // FUNCTION: 0x00849B90
 TexManager::TexturePool::TexturePool() : specs(0), unk10(0), shapes(PoolEntries(0)), mutex(true, 0)
 {
-    unk64 = 0;
+    pooledSystemBytes = 0;
     pooledBytes = 0;
     freeCount = 0;
     specs.Reserve(0x20);

@@ -53,7 +53,7 @@ class TexturePool
     int unk10;                      // +0x10
     ShapeTable shapes;              // +0x14
     Multithreading::Mutex mutex;    // +0x44 structs.csv
-    int unk64;                      // +0x64
+    int pooledSystemBytes;          // +0x64
     int pooledBytes;                // +0x68 structs.csv
     int freeCount;                  // +0x6C structs.csv
 };
