@@ -64,7 +64,7 @@ static const wchar_t *s_standardMaterialNames[] = {L"Default_BadStream.mat",
 static inline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
 {
     if (i <= name.GetLength())
-        return name.textref()[i];
+        return name[i];
     return 0;
 }
 
