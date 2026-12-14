@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include <algorithm>
 #include <string.h>
 #include "ECBase/ECDynArray.h"
@@ -186,7 +185,7 @@ Gff4::Block::Block(File *file, TypeWord typeWord, char *data, unsigned int size,
 }
 
 // FUNCTION: 0x004D9480
-inline __declspec(noinline) int Gff4::TypeWord::IsGenericReference() const
+int Gff4::TypeWord::IsGenericReference() const
 {
     bool flag = TypeFlag(value, ReferenceBit) != 0;
     unsigned int lo = TypeIndex(*this);
@@ -877,9 +876,8 @@ bool Gff4::File::AssignBlockOffsets(Block *block, unsigned int *outStart, unsign
 }
 
 // FUNCTION: 0x004DB0B0
-inline __declspec(noinline) bool Gff4::File::GetTypeLayoutFwd(TypeWord typeWord, unsigned int count,
-                                                              unsigned int offset, unsigned int *outSize,
-                                                              unsigned int *outPadded, unsigned int *outAlign)
+bool Gff4::File::GetTypeLayoutFwd(TypeWord typeWord, unsigned int count, unsigned int offset, unsigned int *outSize,
+                                  unsigned int *outPadded, unsigned int *outAlign)
 {
     return GetTypeLayout(this, typeWord, count, offset, outSize, outPadded, outAlign);
 }

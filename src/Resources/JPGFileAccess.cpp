@@ -17,8 +17,6 @@
 
 extern CClientOptions *g_ClientOptions;
 
-#pragma intrinsic(memcmp)
-
 extern const unsigned char DAT_00AF0460;
 
 ECFileAccess::JPGFileAccess::ExifTemplate ECFileAccess::JPGFileAccess::s_exifTemplate = {

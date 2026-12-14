@@ -37,7 +37,6 @@ ECBase::ECHashMap<ECBase::ECString, int> s_animIdByName;
 
 } // namespace GdaTables
 
-// From src/Resources/0x005CA610_GdaTables_AnimTypeHasFlag.cpp
 // FUNCTION: 0x005CA610
 bool GdaTables::AnimTypeHasFlag(unsigned int animId, unsigned int mask)
 {
@@ -53,7 +52,6 @@ bool GdaTables::AnimTypeHasFlag(unsigned int animId, unsigned int mask)
     return false;
 }
 
-// From src/Resources/0x005CA660_GdaTables_GetAnimDisableLookAt.cpp
 // FUNCTION: 0x005CA660
 unsigned char GdaTables::GetAnimDisableLookAt(unsigned int animId)
 {
@@ -69,7 +67,6 @@ unsigned char GdaTables::GetAnimDisableLookAt(unsigned int animId)
     return flag;
 }
 
-// From src/Resources/0x005CA6B0_GdaTables_GetAnimTransitionTo.cpp
 // FUNCTION: 0x005CA6B0
 int GdaTables::GetAnimTransitionTo(unsigned int animId)
 {
@@ -85,7 +82,6 @@ int GdaTables::GetAnimTransitionTo(unsigned int animId)
     return 0;
 }
 
-// From src/Resources/0x005CA6E0_GdaTables_GetAnimReplacement.cpp
 // FUNCTION: 0x005CA6E0
 int GdaTables::GetAnimReplacement(int animId)
 {
@@ -94,7 +90,6 @@ int GdaTables::GetAnimReplacement(int animId)
     return (ok == true ? local : 0);
 }
 
-// From src/Resources/0x005CA710_GdaTables_GetAnimState.cpp
 // FUNCTION: 0x005CA710
 int GdaTables::GetAnimState(int animId)
 {
@@ -107,7 +102,6 @@ int GdaTables::GetAnimState(int animId)
     return -1;
 }
 
-// From src/Resources/0x005CA740_GdaTables_GetDeathAnimation.cpp
 // FUNCTION: 0x005CA740
 int __cdecl GdaTables::GetDeathAnimation(unsigned int row, bool unsync, bool castColumn)
 {
@@ -130,7 +124,6 @@ int __cdecl GdaTables::GetDeathAnimation(unsigned int row, bool unsync, bool cas
     return result;
 }
 
-// From src/Resources/0x005CA7B0_GdaTables_GetSyncPlacement.cpp
 // FUNCTION: 0x005CA7B0
 bool __cdecl GdaTables::GetSyncPlacement(int table, int row, float *percentage, float *angleAttack, float *angleTarget,
                                          float *distance)
@@ -165,7 +158,6 @@ bool __cdecl GdaTables::GetSyncPlacement(int table, int row, float *percentage, 
     return ok;
 }
 
-// From src/Resources/0x005CA860_GdaTables_ComputeSyncPlacement.cpp
 // FUNCTION: 0x005CA860
 bool __cdecl GdaTables::ComputeSyncPlacement(int table, int row, const Math::Vector4f *partnerPos,
                                              const Math::Vector4f *partnerOrient, Math::Vector4f *outPos,
@@ -208,7 +200,7 @@ unsigned char GdaTables::HasAnimName(int animId)
 }
 
 // FUNCTION: 0x005CADD0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, ECBase::ECDynArray<unsigned int> *> >::_Hash
-template __declspec(noinline) PoolHash::_Hash(const key_compare &, const allocator_type &);
+template PoolHash::_Hash(const key_compare &, const allocator_type &);
 
 // FUNCTION: 0x005CB2D0 ECBase::ECHashMap<int, ECBase::ECString>::ECHashMap
 // FUNCTION: 0x005CB360 ECBase::ECHashMap<int, ECBase::ECString>::Insert
@@ -291,7 +283,6 @@ int __cdecl GdaTables::GetAnimId(const ECBase::ECString &name)
     return id;
 }
 
-// From src/Resources/0x005CB810_GdaTables_GetAnimNameOrEmpty.cpp
 // FUNCTION: 0x005CB810
 ECBase::ECString *GdaTables::GetAnimNameOrEmpty(unsigned int animId)
 {
