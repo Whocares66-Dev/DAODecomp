@@ -142,8 +142,10 @@ bool LayerLess::operator()(GuiMovie *a, GuiMovie *b) const
 // FUNCTION: 0x00510930
 int GUI::ScaleformManager::MapKeyCode(int key)
 {
-    static int s_keyMap[30] = {13, 13, 27, 27, 37, 37, 38, 38, 39, 39, 40, 40, 9,  9, 8,
-                               8,  34, 33, 33, 34, 35, 35, 36, 36, 45, 45, 46, 46, 0, 0};
+    static int s_keyMap[30] = {13, GFxKey::Return, 27, GFxKey::Escape,   37, GFxKey::Left,      38, GFxKey::Up,
+                               39, GFxKey::Right,  40, GFxKey::Down,     9,  GFxKey::Tab,       8,  GFxKey::Backspace,
+                               34, GFxKey::PageUp, 33, GFxKey::PageDown, 35, GFxKey::End,       36, GFxKey::Home,
+                               45, GFxKey::Insert, 46, GFxKey::Delete,   0,  GFxKey::VoidSymbol};
     if (key - 0x41U > 0x19U && key - 0x70U > 0xeU && key - 0x60U > 9U)
     {
         int i = 0;

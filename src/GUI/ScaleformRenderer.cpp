@@ -108,9 +108,11 @@ void __cdecl MipDownsample2xA8(long *width, long *height, unsigned char *pixels)
 // FUNCTION: 0x00A1FBA0
 bool Renderer::ScaleformRenderer::GetRenderCaps(RenderCaps *caps)
 {
-    caps->BlendModes = 0x36b;
-    caps->VertexFormats = 0x1b;
-    caps->CapBits = 0x13304;
+    caps->BlendModes = (1 << Blend_None) | (1 << Blend_Normal) | (1 << Blend_Multiply) | (1 << Blend_Lighten) |
+                       (1 << Blend_Darken) | (1 << Blend_Add) | (1 << Blend_Subtract);
+    caps->VertexFormats = (1 << Vertex_None) | (1 << Vertex_XY16i) | (1 << Vertex_XY16iC32) | (1 << Vertex_XY16iCF32);
+    caps->CapBits =
+        Cap_Index16 | Cap_FillGouraud | Cap_FillGouraudTex | Cap_CxformAdd | Cap_NestedMasks | Cap_CanLoseData;
     caps->MaxTextureSize = 0x1000;
     return true;
 }
@@ -193,7 +195,7 @@ void Renderer::ScaleformRenderer::ApplySampleMode(int stage, int mode)
     if (sampleMode[stage] != mode)
     {
         sampleMode[stage] = mode;
-        int value = Graphics::TEXFILT_POINT + (mode != 0);
+        int value = Graphics::TEXFILT_POINT + (mode != Sample_Point);
         driver->SetSamplerState(stage, Graphics::SAMP_MINFILTER, value);
         driver->SetSamplerState(stage, Graphics::SAMP_MAGFILTER, value);
     }
@@ -658,7 +660,7 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
         ((tex->d3dTexture != 0 && tex->d3dTexture->HasDeviceTexture()) || tex->CallRecreate()))
     {
         ApplyBlendMode(blendMode);
-        ApplySampleMode(0, 1);
+        ApplySampleMode(0, Sample_Linear);
         driver->SetRenderState(Graphics::DS_ALPHABLENDENABLE, 1);
 
         const int format = tex->GetFormat();
@@ -970,8 +972,8 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     float bias = -0.5f;
     int biasBits;
     memcpy(&biasBits, &bias, sizeof(biasBits));
-    sampleMode[0] = 1;
-    sampleMode[1] = 1;
+    sampleMode[0] = Sample_Linear;
+    sampleMode[1] = Sample_Linear;
     driver->SetSamplerState(0, Graphics::SAMP_MINFILTER, Graphics::TEXFILT_LINEAR);
     driver->SetSamplerState(0, Graphics::SAMP_MAGFILTER, Graphics::TEXFILT_LINEAR);
     driver->SetSamplerState(0, Graphics::SAMP_MIPFILTER, Graphics::TEXFILT_LINEAR);
