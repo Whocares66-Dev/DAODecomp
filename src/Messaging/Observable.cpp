@@ -62,5 +62,11 @@ void Messages::Observable::AddObserver(Observer *observer)
     }
 }
 
+// The exe shares this body with D3DResetable::ReleaseForReset (0x00868040).
+void Messages::Observable::TailCallNotifyObservers(void *arg)
+{
+    NotifyObservers(arg);
+}
+
 // FUNCTION: 0x00610000 ECBase::ECDynArray<Messages::Observer *>::ECDynArray
 template ECBase::ECDynArray<Messages::Observer *>::ECDynArray(const ECBase::ECDynArray<Messages::Observer *> &);
