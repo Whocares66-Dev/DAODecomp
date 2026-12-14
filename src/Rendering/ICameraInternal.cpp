@@ -221,11 +221,11 @@ void Renderer::ICameraInternal::SetProjectionMatrix(const Math::Matrix4x4f *matr
 // FUNCTION: 0x00465A20
 float *Renderer::ICameraInternal::GetPosition(float *out)
 {
-    float a = cameraToWorld.m[11];
-    float b = cameraToWorld.m[7];
+    const float z = cameraToWorld.m[11];
+    const float y = cameraToWorld.m[7];
     out[0] = cameraToWorld.m[3];
-    out[1] = b;
-    out[2] = a;
+    out[1] = y;
+    out[2] = z;
     return out;
 }
 
@@ -233,11 +233,11 @@ float *Renderer::ICameraInternal::GetPosition(float *out)
 // FUNCTION: 0x00465A60
 float *Renderer::ICameraInternal::GetForward(float *out)
 {
-    float fVar1 = cameraToWorld.m[10];
-    float fVar2 = cameraToWorld.m[6];
-    *out = -cameraToWorld.m[2];
-    out[1] = -fVar2;
-    out[2] = -fVar1;
+    const float z = cameraToWorld.m[10];
+    const float y = cameraToWorld.m[6];
+    out[0] = -cameraToWorld.m[2];
+    out[1] = -y;
+    out[2] = -z;
     return out;
 }
 
@@ -269,11 +269,11 @@ Math::Matrix4x4f Renderer::ICameraInternal::GetViewMatrix()
 // FUNCTION: 0x00465B30
 float *Renderer::ICameraInternal::GetUp(float *out)
 {
-    float e4 = cameraToWorld.m[9];
-    float d4 = cameraToWorld.m[5];
+    const float z = cameraToWorld.m[9];
+    const float y = cameraToWorld.m[5];
     out[0] = cameraToWorld.m[1];
-    out[1] = d4;
-    out[2] = e4;
+    out[1] = y;
+    out[2] = z;
     return out;
 }
 
@@ -281,11 +281,11 @@ float *Renderer::ICameraInternal::GetUp(float *out)
 // FUNCTION: 0x00465B70
 float *Renderer::ICameraInternal::GetRight(float *out)
 {
-    float a = cameraToWorld.m[8];
-    float b = cameraToWorld.m[4];
-    *out = cameraToWorld.m[0];
-    out[1] = b;
-    out[2] = a;
+    const float z = cameraToWorld.m[8];
+    const float y = cameraToWorld.m[4];
+    out[0] = cameraToWorld.m[0];
+    out[1] = y;
+    out[2] = z;
     return out;
 }
 
