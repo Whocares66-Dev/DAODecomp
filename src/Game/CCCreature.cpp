@@ -5647,14 +5647,10 @@ float *CCCreature::UpdateMapIconPosition(float dt)
 {
     if (dt >= 0.0f)
     {
-        Math::Vector4f pos;
-        pos.x = position.x;
-        pos.y = position.y;
-        pos.z = 0.0f;
-        Math::Vector4f diff;
-        diff.v = _mm_sub_ps(mapIconPosition.v, pos.v);
-        float zero = 0.0f;
-        float dist = sqrtf(diff.x * diff.x + diff.y * diff.y + zero * zero);
+        const Math::Vector4f pos(position.x, position.y, 0.0f);
+        Math::Vector4f diff(_mm_sub_ps(mapIconPosition.v, pos.v));
+        const Vector3f planar(diff.x, diff.y, 0.0f);
+        const float dist = sqrtf(planar.Dot(planar));
         if (dist > 10.0f)
         {
             mapIconPosition.v = pos.v;
@@ -5665,10 +5661,8 @@ float *CCCreature::UpdateMapIconPosition(float dt)
         {
             speed = (dist / 10.0f) * 5.0f + 5.0f;
         }
-        float t2 = ((((((speed * dt) / dist) > 0.0f) ? ((speed * dt) / dist) : 0.0f) < 1.0f)
-                        ? ((((speed * dt) / dist) > 0.0f) ? ((speed * dt) / dist) : 0.0f)
-                        : 1.0f);
-        mapIconPosition.v = Vector3::Lerp(&diff, &mapIconPosition, &pos, t2)->v;
+        const float factor = __min(__max(speed * dt / dist, 0.0f), 1.0f);
+        mapIconPosition.v = Vector3::Lerp(&diff, &mapIconPosition, &pos, factor)->v;
         return &mapIconPosition.x;
     }
     _ReadWriteBarrier();
