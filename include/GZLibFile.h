@@ -27,7 +27,7 @@ class GZLibFileImpl : public GNewOverrideBase
     UByte BacktrackBuffer[ZLib_BacktrackSize];
     UByte DataBuffer[ZLib_BuffSize];
 
-    GZLibFileImpl(GFile *pin) throw();            // 0x00916BE0
+    GZLibFileImpl(GFile *pin);                    // 0x00916BE0
     void Reset();                                 // 0x00916C70
     SInt InflateFromStream(void *dst, int bytes); // 0x00916CD0
     SInt Inflate(UByte *dst, int bytes);          // 0x00916E00
@@ -40,9 +40,9 @@ class GZLibFileImpl : public GNewOverrideBase
 class GZLibFile : public GFile
 {
   public:
-    virtual ~GZLibFile() throw();      // 0x00917150
+    virtual ~GZLibFile();              // 0x00917150
     virtual const char *GetFilePath(); // 0x00916DE0
-    virtual bool IsValid() throw();    // 0x00916AE0
+    virtual bool IsValid();            // 0x00916AE0
     virtual bool IsWritable();
     virtual SInt Tell(); // 0x00916AF0
     virtual SInt64 LTell();
@@ -58,8 +58,8 @@ class GZLibFile : public GFile
     virtual SInt64 LSeek(SInt64, SInt);
     virtual bool ChangeSize(SInt);
     virtual SInt CopyFromStream(GFile *, SInt);
-    virtual bool Close();       // 0x009170D0
-    GZLibFile(GFile *) throw(); // 0x00916D70
+    virtual bool Close(); // 0x009170D0
+    GZLibFile(GFile *);   // 0x00916D70
 
     GZLibFileImpl *pImpl;
 };

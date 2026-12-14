@@ -1,8 +1,9 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "GZLibFile.h"
 #include <string.h>
 
 // FUNCTION: 0x00916AE0
-bool GZLibFile::IsValid() throw()
+bool GZLibFile::IsValid()
 {
     return pImpl != 0;
 }
@@ -70,7 +71,7 @@ SInt64 GZLibFile::LSeek(SInt64 offset, SInt origin)
 }
 
 // FUNCTION: 0x00916BE0
-GZLibFileImpl::GZLibFileImpl(GFile *pin) throw()
+GZLibFileImpl::GZLibFileImpl(GFile *pin)
 {
     pIn = pin;
     InitialStreamPos = pin->Tell();
@@ -161,7 +162,7 @@ SInt GZLibFileImpl::InflateFromStream(void *dst, int bytes)
 }
 
 // FUNCTION: 0x00916D70
-GZLibFile::GZLibFile(GFile *f) throw() : pImpl(0)
+GZLibFile::GZLibFile(GFile *f) : pImpl(0)
 {
     if (f && f->IsValid())
         pImpl = new GZLibFileImpl(f);
@@ -328,7 +329,7 @@ bool GZLibFile::Close()
 }
 
 // FUNCTION: 0x00917150
-GZLibFile::~GZLibFile() throw()
+GZLibFile::~GZLibFile()
 {
     GZLibFileImpl *s = pImpl;
     if (s)

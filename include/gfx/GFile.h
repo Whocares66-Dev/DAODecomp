@@ -325,13 +325,10 @@ class GFile : public GRefCountBase<GFile>, public GFileConstants
     }
 };
 
-#ifndef GFILE_OUT_OF_LINE
-// GZLibFile constructs the thread-safe GFile base inline at 0x00916D70.
-__forceinline GFile::GFile()
+inline GFile::GFile()
 {
     SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
 }
-#endif
 
 class GDelegatedFile : public GFile
 {

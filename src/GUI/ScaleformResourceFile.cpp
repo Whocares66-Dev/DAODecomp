@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
-#define GFILE_OUT_OF_LINE
 #include "GUI/ScaleformResourceFile.h"
 #include <string.h>
 
