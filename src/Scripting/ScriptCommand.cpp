@@ -3255,7 +3255,8 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
     }
     if (type == StructureKind::Command)
     {
-        return static_cast<Command *>(structure)->Write(gff, &index, Gff4::BlockRef(0, 0, 0));
+        Gff4::BlockRef block(0, 0, 0);
+        return static_cast<Command *>(structure)->Write(gff, &index, block);
     }
     if (type == StructureKind::Effect)
     {
@@ -3303,7 +3304,8 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, CRes
         {
             Command *c = handler->NewCommand();
             *out = c;
-            result = c->Read(gff, &index, Gff4::BlockRef(0, 0, 0));
+            Gff4::BlockRef block(0, 0, 0);
+            result = c->Read(gff, &index, block);
         }
         return result;
     }
