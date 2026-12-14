@@ -468,6 +468,33 @@ Each was removed in a copy and the unit byte-checked; the result is given.
 - SaveGame.cpp gotos in IsSupportedVersion 0x00645510 (nested ifs with a false default: 295 bytes against 286; `result =
   false` in each failing branch: 286 bytes, edi/ebx swapped) and GetAreaStruct 0x006439A0 (nested ifs: 602 against 586);
   ContentManager.cpp in RefreshPurchaseState 0x004AB470 (`&&` and nested ifs: 839 against 838).
+## Forcing sites the call-site weights do not remove (src/Resources, src/Online, src/Data, src/Save)
+
+Weights as in compiler_tips.md "Calls to template members: candidacy, size class and site weight".
+- Engine members that need a header or a name first. ErfSource::LoadDirectory 0x004D16B0 compiles byte-identically
+  with `resources.IsEmpty()`, but the target 0x00648C30 is named `std::vector<Math::CollisionOutputParameter>::empty`.
+  TokenManager::ReplaceTokens 0x005C7050 calls 0x004C1ED0 (unnamed, the string's `reserve`) from a `while` body of
+  weight 4 while ECString::operator+ 0x004C3360 expands the stock `reserve` at weight 1: an engine string member
+  defined below its class (ECString.h). OfferManager.cpp `PoolString::resize` 0x004C3F90: ten other units call it
+  out of line too, the same kind of member. OnlineFeatures 0x00485770 and HttpManager 0x0048F780 are named
+  `std::vector<...>::resize` and `ECDynArray<HttpRecord>::operator[]` (the latter has `At`'s body; the header's
+  `operator[]` is `__forceinline`, which an explicit specialization without `noinline` inherits). File.cpp's
+  `Map<unsigned, Block *>::Begin` 0x004D9840 is out of line in the exe while Map.h defines it in the class.
+- TokenManager::FindKeyOfObject 0x005C6550: without the `inline __declspec(noinline)` GetValueAddress the loop's
+  second call is not removed; with one call (`roots->Next(pos)`) it is 130 bytes against 135 (the exe re-derives
+  the list address from the map pointer after Next). The specialization's effect is same-unit knowledge of the
+  body, not a weight.
+- File.cpp ShiftRange (ShiftData 0x004DC930): the plain inline helper is called even at weight 1/2. Written into
+  ShiftData the first `delete children` weighs 1/8 (two return guards and `if (children)`) and is called; the exe
+  expands it, as the helper's own weight 1/4 does. `pos >= size || !OffsetInRange(...)` as one guard (1/4) is still
+  called and loses the exe's separate return block. AdoptChild (ConvertValue 0x004DCF00) written in place is the
+  same size, 186 bytes differ (the zero register is ebx instead of esi), with or without a block.
+- SaveLoadProxy::RefreshHeroes 0x006CFB60: with a plain inline `ElementOrDefault` the AddHero uses (weight 2) are
+  expanded but the trim loop's two uses at line `allowed[j] = allowed[j].Trim()` (computed weight 4: for i, a
+  three-operand `&&`, `if (table)`, the row `for` and the `for j`) are called. Not explained by the weights.
+- OnlineFeatures::UnlockAchievementByIndex 0x0047DAC0: without the pragma and with `strcpy` in place the narrow
+  string's destructor is expanded at weight 1/8 (three guards); the exe calls it (0x004013F0).
+
 ## Kept in src/GameModes
 
 Each removed alone, the rest of the file unchanged:
