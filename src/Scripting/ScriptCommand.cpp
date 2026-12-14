@@ -3620,6 +3620,12 @@ int CVirtualMachineCommands::PRINTRESOURCE(int, int)
     return 0;
 }
 
+static inline void AddScreenshotAlert(const LocString &alert)
+{
+    CCParty *party = g_clientExoApp->GetParty();
+    party->notifications.AddScreenshotAlert(alert.GetText(), &g_emptyString, 0);
+}
+
 // FUNCTION: 0x00653700
 int CVirtualMachineCommands::TAKESCREENSHOT(int, int argc)
 {
@@ -3671,10 +3677,7 @@ int CVirtualMachineCommands::TAKESCREENSHOT(int, int argc)
         gm->HandleMessage(msg);
         if (g_ClientOptions->autoScreenshotsNotification.Get() && g_clientExoApp->GetParty() != 0)
         {
-            LocString *alert;
-            CCParty *party;
-            (alert = &LocString(0x60afc), party = g_clientExoApp->GetParty(),
-             party->notifications.AddScreenshotAlert(alert->GetText(), &g_emptyString, 0));
+            AddScreenshotAlert(LocString(0x60afc));
         }
     }
     return 0;
@@ -8557,29 +8560,32 @@ int CVirtualMachineCommands::SETATTACKRESULT(int, int)
     if (creature != 0)
     {
         Command *cmd = creature->GetCurrentCommand();
-        int obj = 0;
-        CDataArrays *array = 0;
-        if (cmd != 0 && (array = cmd->data, (obj = array->GetObject(0)) != -1))
+        if (cmd != 0)
         {
-            AttackRecord *rec = creature->GetMainHandAttackRecord();
-            rec->targetId = obj;
-            rec->result = resultMain;
-            if (resultMain != 3 && effectMain != 0 && effectMain->effectType != 0)
+            CDataArrays *data = cmd->data;
+            const int obj = data->GetObject(0);
+            if (obj != -1)
             {
-                int id = effectMain->id;
-                rec->effectId = id;
-                CGameEffect *e = new CGameEffect(*effectMain);
-                creature->combatData->StoreImpactEffect(e);
-            }
-            rec = creature->GetOffHandAttackRecord();
-            rec->targetId = obj;
-            rec->result = resultOff;
-            if (resultOff != 3 && effectOff != 0 && effectOff->effectType != 0)
-            {
-                int id = effectOff->id;
-                rec->effectId = id;
-                CGameEffect *e = new CGameEffect(*effectOff);
-                creature->combatData->StoreImpactEffect(e);
+                AttackRecord *rec = creature->GetMainHandAttackRecord();
+                rec->targetId = obj;
+                rec->result = resultMain;
+                if (resultMain != 3 && effectMain != 0 && effectMain->effectType != 0)
+                {
+                    int id = effectMain->id;
+                    rec->effectId = id;
+                    CGameEffect *e = new CGameEffect(*effectMain);
+                    creature->combatData->StoreImpactEffect(e);
+                }
+                rec = creature->GetOffHandAttackRecord();
+                rec->targetId = obj;
+                rec->result = resultOff;
+                if (resultOff != 3 && effectOff != 0 && effectOff->effectType != 0)
+                {
+                    int id = effectOff->id;
+                    rec->effectId = id;
+                    CGameEffect *e = new CGameEffect(*effectOff);
+                    creature->combatData->StoreImpactEffect(e);
+                }
             }
         }
     }
@@ -17270,11 +17276,7 @@ int CVirtualMachineCommands::GetObjectsInAreaOrAOE(int id, int argc)
 // FUNCTION: 0x00672E70
 void EffectMatcherVector::PushBackMatcher(EffectMatcher::Predicate testFunction, int value, bool flag)
 {
-    EffectMatcher rule;
-    rule.fn = testFunction;
-    rule.arg = value;
-    rule.flag = flag;
-    push_back(rule);
+    push_back(EffectMatcher(testFunction, value, flag));
 }
 
 // FUNCTION: 0x00672EA0 CVirtualMachineCommands::SPLITSTRING
@@ -17512,27 +17514,15 @@ int CVirtualMachineCommands::REMOVEEFFECTSBYPARAMETERS(int, int)
     EffectMatcherVector matchers(0);
     if (typeValue != 0)
     {
-        EffectMatcher e;
-        e.fn = &EffectMatcherVector::TypeIs;
-        e.arg = typeValue;
-        e.flag = false;
-        matchers.push_back(e);
+        matchers.push_back(EffectMatcher(&EffectMatcherVector::TypeIs, typeValue, false));
     }
     if (abilityValue > 0)
     {
-        EffectMatcher e;
-        e.fn = &EffectMatcherVector::AbilityIs;
-        e.arg = abilityValue;
-        e.flag = false;
-        matchers.push_back(e);
+        matchers.push_back(EffectMatcher(&EffectMatcherVector::AbilityIs, abilityValue, false));
     }
     if (creatorValue != -1)
     {
-        EffectMatcher e;
-        e.fn = &EffectMatcherVector::CreatorIs;
-        e.arg = creatorValue;
-        e.flag = false;
-        matchers.push_back(e);
+        matchers.push_back(EffectMatcher(&EffectMatcherVector::CreatorIs, creatorValue, false));
     }
     holder->RemoveMatchingEffects(&matchers, false);
     return 0;
@@ -17541,7 +17531,6 @@ int CVirtualMachineCommands::REMOVEEFFECTSBYPARAMETERS(int, int)
 // FUNCTION: 0x00673AB0 CVirtualMachineCommands::REMOVEALLEFFECTS
 int CVirtualMachineCommands::REMOVEALLEFFECTS(int, int)
 {
-    EffectMatcher e;
     int ignoreDeath;
     int injury;
     int objId;
@@ -17564,11 +17553,7 @@ int CVirtualMachineCommands::REMOVEALLEFFECTS(int, int)
                 matchers.PushBackMatcher(&EffectMatcherVector::IgnoreDeathIs, 0, false);
             if (injury != 0)
             {
-                EffectMatcher e;
-                e.fn = &EffectMatcherVector::AbilityIsInjury;
-                e.arg = 0;
-                e.flag = true;
-                matchers.push_back(e);
+                matchers.push_back(EffectMatcher(&EffectMatcherVector::AbilityIsInjury, 0, true));
             }
             holder->RemoveMatchingEffects(&matchers, false);
         }
@@ -17718,11 +17703,7 @@ int CVirtualMachineCommands::GETEFFECTSBYCREATOR(int, int argumentCount)
 EffectMatcherVector::EffectMatcherVector(EffectMatcher::Predicate testFunction, int value, bool flag)
     : ECBase::ECDynArray<EffectMatcher>(0)
 {
-    EffectMatcher rec;
-    rec.fn = testFunction;
-    rec.arg = value;
-    rec.flag = flag;
-    push_back(rec);
+    push_back(EffectMatcher(testFunction, value, flag));
 }
 
 // From src/Scripting/0x00674260_ScriptCommand_GETITEMPROPERTIES.cpp
@@ -17784,15 +17765,9 @@ int CVirtualMachineCommands::REMOVEEFFECT(int, int)
         return Scripting::VMError::StackUnderflow;
     CGameObject *go = g_clientExoApp->GetGameObjectById(objId);
     EffectsHolder *h = go->AsEffectsHolder();
-    if (h != 0)
+    if (h != 0 && obj != 0 && obj->durationType != 6 && obj->durationType != 5)
     {
-        if (obj != 0)
-        {
-            if (obj->durationType != 6 && obj->durationType != 5)
-            {
-                h->RemoveMatchingEffects(&EffectMatcherVector(&EffectMatcherVector::IdIs, obj->id, false), false);
-            }
-        }
+        h->RemoveMatchingEffects(&EffectMatcherVector(&EffectMatcherVector::IdIs, obj->id, false), false);
     }
     if (obj != 0)
     {
@@ -17839,11 +17814,7 @@ int CVirtualMachineCommands::REMOVEEFFECTSBYCREATOR(int, int)
 
                 if (ability != 0)
                 {
-                    EffectMatcher arg;
-                    arg.fn = &EffectMatcherVector::AbilityIs;
-                    arg.arg = ability;
-                    arg.flag = false;
-                    matchers.push_back(arg);
+                    matchers.push_back(EffectMatcher(&EffectMatcherVector::AbilityIs, ability, false));
                 }
                 o2->RemoveMatchingEffects(&matchers, false);
             }
@@ -17865,12 +17836,8 @@ int CVirtualMachineCommands::REMOVEITEMVFX(int, int)
     CCItem *item = g_clientExoApp->GetItemById(obj);
     if (item != 0)
     {
-        EffectMatcher entry;
         EffectMatcherVector filter(&EffectMatcherVector::TypeIs, 4, false);
-        entry.fn = &EffectMatcherVector::IdIs;
-        entry.arg = id;
-        entry.flag = false;
-        filter.push_back(entry);
+        filter.push_back(EffectMatcher(&EffectMatcherVector::IdIs, id, false));
         item->immediate = true;
         item->RemoveMatchingEffects(&filter, false);
         item->immediate = false;
