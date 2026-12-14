@@ -854,7 +854,7 @@ void DADM::RemoveContentEntry(int requestId, int kind)
                 {
                     do
                     {
-                        if ((*arr->GetOrDefault(j))->a0d0.Get() == requestId)
+                        if ((*arr->GetOrDefault(j))->dadmRequestId.Get() == requestId)
                         {
                             arr->RemoveAt(j);
                             break;
@@ -1390,7 +1390,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
         ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
         for (unsigned j = 0; j < arr->size(); ++j)
         {
-            if ((*arr)[j]->a0d0.Get() == requestId)
+            if ((*arr)[j]->dadmRequestId.Get() == requestId)
             {
                 downloadIndex = j;
                 break;
@@ -1534,8 +1534,8 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
                 }
                 AttrDownloading *field = &cm->downloadingContentList;
                 ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
-                (*arr)[downloadIndex]->a108.Set(kind);
-                (*arr)[downloadIndex]->a118.Set(percent);
+                (*arr)[downloadIndex]->downloadStatus.Set(kind);
+                (*arr)[downloadIndex]->downloadPercent.Set(percent);
                 field->NotifyObservers();
             }
             else
@@ -1865,8 +1865,6 @@ void DADM::RequestStoreOffersIfEnabled()
         AddRequestsForStoreOffers();
     }
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 float DAT_00c2b2d8 = std::numeric_limits<float>::infinity();
 

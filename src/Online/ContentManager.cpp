@@ -178,45 +178,46 @@ PRCContent::~PRCContent()
 
 // FUNCTION: 0x004A9DE0
 PRCDownloadingContent::PRCDownloadingContent(ECBase::ECString *contentId, int status, int percent, int requestId)
-    : a0d0(0), a0e0(ECBase::ECString()), a108(0), a118(0), a128(ECBase::ECString()), a150(ECBase::ECString()),
-      a178(ECBase::ECString()), a1a0(ECBase::ECString()), a1c8(ECBase::ECString()), a1f0(ECBase::ECString()),
-      a218(ECBase::ECString()), a240(0), a250(0)
+    : dadmRequestId(0), name(ECBase::ECString()), downloadStatus(0), downloadPercent(0), image(ECBase::ECString()),
+      title(ECBase::ECString()), rating(ECBase::ECString()), publisher(ECBase::ECString()),
+      releaseDate(ECBase::ECString()), description(ECBase::ECString()), fileSize(ECBase::ECString()),
+      downloadFailCount(0), installFailCount(0)
 {
-    AddNamedMember(L"Name", &a0e0);
-    AddNamedMember(L"Status", &a108);
-    AddNamedMember(L"DownloadPercent", &a118);
-    AddNamedMember(L"DADMRequestId", &a0d0);
-    AddNamedMember(L"Image", &a128);
-    AddNamedMember(L"Title", &a150);
-    AddNamedMember(L"Rating", &a178);
-    AddNamedMember(L"Publisher", &a1a0);
-    AddNamedMember(L"ReleaseDate", &a1c8);
-    AddNamedMember(L"Description", &a1f0);
-    AddNamedMember(L"FileSize", &a218);
-    AddNamedMember(L"DownloadFailCount", &a240);
-    AddNamedMember(L"InstallFailCount", &a250);
-    a240.Set(0);
-    a250.Set(0);
-    *a0e0.GetValueAddress() = *contentId;
-    a0e0.NotifyObservers();
-    *a108.GetValueAddress() = status;
-    a108.NotifyObservers();
-    *a118.GetValueAddress() = percent;
-    a118.NotifyObservers();
-    a0d0.Set(requestId);
-    a128.GetValueAddress()->Assign(L"Default_Missing");
-    a128.NotifyObservers();
-    a150.Set(*contentId);
-    a178.GetValueAddress()->Assign(L"Rating Here");
-    a178.NotifyObservers();
-    a1a0.GetValueAddress()->Assign(L"Publisher Here");
-    a1a0.NotifyObservers();
-    a1c8.GetValueAddress()->Assign(L"ReleaseDate Here");
-    a1c8.NotifyObservers();
-    a1f0.GetValueAddress()->Assign(L"Description Here");
-    a1f0.NotifyObservers();
-    a218.GetValueAddress()->Assign(L"File Size Here");
-    a218.NotifyObservers();
+    AddNamedMember(L"Name", &name);
+    AddNamedMember(L"Status", &downloadStatus);
+    AddNamedMember(L"DownloadPercent", &downloadPercent);
+    AddNamedMember(L"DADMRequestId", &dadmRequestId);
+    AddNamedMember(L"Image", &image);
+    AddNamedMember(L"Title", &title);
+    AddNamedMember(L"Rating", &rating);
+    AddNamedMember(L"Publisher", &publisher);
+    AddNamedMember(L"ReleaseDate", &releaseDate);
+    AddNamedMember(L"Description", &description);
+    AddNamedMember(L"FileSize", &fileSize);
+    AddNamedMember(L"DownloadFailCount", &downloadFailCount);
+    AddNamedMember(L"InstallFailCount", &installFailCount);
+    downloadFailCount.Set(0);
+    installFailCount.Set(0);
+    *name.GetValueAddress() = *contentId;
+    name.NotifyObservers();
+    *downloadStatus.GetValueAddress() = status;
+    downloadStatus.NotifyObservers();
+    *downloadPercent.GetValueAddress() = percent;
+    downloadPercent.NotifyObservers();
+    dadmRequestId.Set(requestId);
+    image.GetValueAddress()->Assign(L"Default_Missing");
+    image.NotifyObservers();
+    title.Set(*contentId);
+    rating.GetValueAddress()->Assign(L"Rating Here");
+    rating.NotifyObservers();
+    publisher.GetValueAddress()->Assign(L"Publisher Here");
+    publisher.NotifyObservers();
+    releaseDate.GetValueAddress()->Assign(L"ReleaseDate Here");
+    releaseDate.NotifyObservers();
+    description.GetValueAddress()->Assign(L"Description Here");
+    description.NotifyObservers();
+    fileSize.GetValueAddress()->Assign(L"File Size Here");
+    fileSize.NotifyObservers();
     offerInfoLoaded = 0;
 }
 
@@ -364,7 +365,7 @@ int ContentManager::FindDownloadingContent(ECBase::ECString *contentId)
     int i = 0;
     while (i < count)
     {
-        if (*(*arr)[i]->a0e0.GetValueAddress() == *contentId)
+        if (*(*arr)[i]->name.GetValueAddress() == *contentId)
         {
             result = i;
             break;
@@ -403,14 +404,14 @@ bool ContentManager::CopyAddInItemToDownloadingContent(const ECBase::ECString &c
                             PRCItem *a = &attrs[j];
                             if (a->name == contentId)
                             {
-                                dc->a128.Set(item->w118);
-                                dc->a150.Set(item->w00);
-                                dc->a178.Set(item->wc4);
-                                dc->a1a0.Set(item->w168);
-                                dc->a1c8.Set(item->wa8);
-                                dc->a1f0.Set(item->w1c);
+                                dc->image.Set(item->w118);
+                                dc->title.Set(item->w00);
+                                dc->rating.Set(item->wc4);
+                                dc->publisher.Set(item->w168);
+                                dc->releaseDate.Set(item->wa8);
+                                dc->description.Set(item->w1c);
                                 dc->bioWareContent.Set(item->isBioWare);
-                                dc->a218.Set(item->w184);
+                                dc->fileSize.Set(item->w184);
                                 dc->gameVersion.Set(item->w8c);
                                 *dc->dirtyFlags.GetValueAddress() |= 1;
                                 dc->dirtyFlags.NotifyObservers();
@@ -448,26 +449,26 @@ bool ContentManager::FillDownloadingContentFromOffer(ECBase::ECString *contentId
                 {
                     if (!offer.title.empty())
                     {
-                        content->a128.Set(offer.image);
+                        content->image.Set(offer.image);
                         if (!ECResMan::Manager()->HasResource(offer.image + L".dds"))
                         {
                             if (!ECResMan::Manager()->HasResource(offer.image + L".png"))
                             {
-                                content->a128.Set(L"DefaultAddIn");
+                                content->image.Set(L"DefaultAddIn");
                             }
                         }
-                        content->a150.Set(offer.title);
-                        content->a178.Set(offer.rating);
-                        content->a1a0.Set(offer.publisher);
-                        content->a1c8.Set(offer.releaseDate);
-                        content->a1f0.Set(offer.description);
-                        content->a218.Set(offer.size);
+                        content->title.Set(offer.title);
+                        content->rating.Set(offer.rating);
+                        content->publisher.Set(offer.publisher);
+                        content->releaseDate.Set(offer.releaseDate);
+                        content->description.Set(offer.description);
+                        content->fileSize.Set(offer.size);
                         content->bioWareContent.Set(offer.isBioWare);
                         content->gameVersion.Set(offer.gameVersion);
                         content->offerInfoLoaded = 1;
                         *content->dirtyFlags.GetValueAddress() |= 1;
                         content->dirtyFlags.NotifyObservers();
-                        Online::ParseReleaseDate(*content->a1c8.GetValueAddress());
+                        Online::ParseReleaseDate(*content->releaseDate.GetValueAddress());
                         result = true;
                     }
                     break;
@@ -487,10 +488,10 @@ int ContentManager::IncrementDownloadFailCount(ECBase::ECString *contentId)
     int idx = FindDownloadingContent(contentId);
     if (idx != -1)
     {
-        int *counter = (*arr->GetOrDefault(idx))->a240.GetValueAddress();
+        int *counter = (*arr->GetOrDefault(idx))->downloadFailCount.GetValueAddress();
         *counter += 1;
-        (*arr->GetOrDefault(idx))->a240.NotifyObservers();
-        result = (*arr->GetOrDefault(idx))->a240.Get();
+        (*arr->GetOrDefault(idx))->downloadFailCount.NotifyObservers();
+        result = (*arr->GetOrDefault(idx))->downloadFailCount.Get();
     }
     downloadingContentList.NotifyObservers();
     return result;
@@ -505,10 +506,10 @@ int ContentManager::IncrementInstallFailCount(ECBase::ECString *contentId)
     int idx = FindDownloadingContent(contentId);
     if (idx != -1)
     {
-        int *counter = (*arr->GetOrDefault(idx))->a250.GetValueAddress();
+        int *counter = (*arr->GetOrDefault(idx))->installFailCount.GetValueAddress();
         *counter += 1;
-        (*arr->GetOrDefault(idx))->a250.NotifyObservers();
-        result = (*arr->GetOrDefault(idx))->a250.Get();
+        (*arr->GetOrDefault(idx))->installFailCount.NotifyObservers();
+        result = (*arr->GetOrDefault(idx))->installFailCount.Get();
     }
     downloadingContentList.NotifyObservers();
     return result;
@@ -580,7 +581,7 @@ refresh_downloads:
     for (int d = 0; d < dlCount; d++)
     {
         if (!(*downloads)[d]->offerInfoLoaded)
-            FillDownloadingContentFromOffer((*downloads)[d]->a0e0.GetValueAddress(), (*downloads)[d]);
+            FillDownloadingContentFromOffer((*downloads)[d]->name.GetValueAddress(), (*downloads)[d]);
     }
     MarkProgressDirty();
 }
@@ -714,10 +715,11 @@ static inline OfferManager *PurchaseOfferManager(OnlineFeatures *features)
 // FUNCTION: 0x004ACB90
 PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
     : aD0(ECBase::ECString()), microContentId(ECBase::ECString()), status(false), hadAuthenticationFailures(false),
-      requiresAuthorization(false), authorized(false), a160(ECBase::ECString()), a188(ECBase::ECString()),
-      a1B0(ECBase::ECString()), a1D8(ECBase::ECString()), a200(ECBase::ECString()), a228(ECBase::ECString()),
-      a250(ECBase::ECString()), a278(ECBase::ECDynArray<int>(0)), a294(ECBase::ECDynArray<ECBase::ECString>(0)),
-      a2B0(ECBase::ECDynArray<ECBase::ECString>(0)), a2CC(false)
+      requiresAuthorization(false), authorized(false), releaseDate(ECBase::ECString()), version(ECBase::ECString()),
+      publisher(ECBase::ECString()), rating(ECBase::ECString()), ratingDescription(ECBase::ECString()),
+      description(ECBase::ECString()), image(ECBase::ECString()), preRequisites(ECBase::ECDynArray<int>(0)),
+      preRequisiteMicroContentIds(ECBase::ECDynArray<ECBase::ECString>(0)),
+      preRequisiteTitles(ECBase::ECDynArray<ECBase::ECString>(0)), updateAvailable(false)
 {
     AddNamedMember(L"Name", &aD0);
     AddNamedMember(L"MicroContentID", &aD0);
@@ -725,29 +727,29 @@ PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
     AddNamedMember(L"HadAuthenticationFailures", &hadAuthenticationFailures);
     AddNamedMember(L"RequiresAuthorization", &requiresAuthorization);
     AddNamedMember(L"Authorized", &authorized);
-    AddNamedMember(L"ReleaseDate", &a160);
-    AddNamedMember(L"Version", &a188);
-    AddNamedMember(L"Publisher", &a1B0);
-    AddNamedMember(L"Rating", &a1D8);
-    AddNamedMember(L"RatingDescription", &a200);
-    AddNamedMember(L"Description", &a228);
-    AddNamedMember(L"Image", &a250);
-    AddNamedMember(L"PreRequisites", &a278);
-    AddNamedMember(L"PreRequisiteMicroContentIDs", &a294);
-    AddNamedMember(L"PreRequisiteTitles", &a2B0);
-    AddNamedMember(L"UpdateAvailable", &a2CC);
+    AddNamedMember(L"ReleaseDate", &releaseDate);
+    AddNamedMember(L"Version", &version);
+    AddNamedMember(L"Publisher", &publisher);
+    AddNamedMember(L"Rating", &rating);
+    AddNamedMember(L"RatingDescription", &ratingDescription);
+    AddNamedMember(L"Description", &description);
+    AddNamedMember(L"Image", &image);
+    AddNamedMember(L"PreRequisites", &preRequisites);
+    AddNamedMember(L"PreRequisiteMicroContentIDs", &preRequisiteMicroContentIds);
+    AddNamedMember(L"PreRequisiteTitles", &preRequisiteTitles);
+    AddNamedMember(L"UpdateAvailable", &updateAvailable);
 
     *aD0.GetValueAddress() = record.w38;
     *microContentId.GetValueAddress() = record.w1c;
     bool *flag = status.GetValueAddress();
     *flag = record.enabled;
-    *a160.GetValueAddress() = record.we0;
-    *a188.GetValueAddress() = record.wfc;
-    *a1B0.GetValueAddress() = record.w134;
-    *a1D8.GetValueAddress() = record.w8c;
-    *a200.GetValueAddress() = record.wa8;
-    *a228.GetValueAddress() = record.w54;
-    *a250.GetValueAddress() = record.w70;
+    *releaseDate.GetValueAddress() = record.we0;
+    *version.GetValueAddress() = record.wfc;
+    *publisher.GetValueAddress() = record.w134;
+    *rating.GetValueAddress() = record.w8c;
+    *ratingDescription.GetValueAddress() = record.wa8;
+    *description.GetValueAddress() = record.w54;
+    *image.GetValueAddress() = record.w70;
     flag = bioWareContent.GetValueAddress();
     *flag = record.b15c;
     hadAuthenticationFailures.Set(record.b160);
@@ -757,27 +759,27 @@ PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
     authorized.Set(record.b15f);
     gameVersion.Set(record.w118);
     detailsViewed.Set(record.b174);
-    a2CC.Set(false);
+    updateAvailable.Set(false);
     for (unsigned int i = 0; i < record.v294.size(); ++i)
     {
-        a278.GetValueAddress()->push_back(record.v294[i].productId);
-        a294.GetValueAddress()->push_back(record.v294[i].w00);
-        a2B0.GetValueAddress()->push_back(record.v294[i].w24);
+        preRequisites.GetValueAddress()->push_back(record.v294[i].productId);
+        preRequisiteMicroContentIds.GetValueAddress()->push_back(record.v294[i].w00);
+        preRequisiteTitles.GetValueAddress()->push_back(record.v294[i].w24);
     }
     aD0.NotifyObservers();
     microContentId.NotifyObservers();
     status.NotifyObservers();
-    a160.NotifyObservers();
-    a188.NotifyObservers();
-    a1B0.NotifyObservers();
-    a1D8.NotifyObservers();
-    a200.NotifyObservers();
-    a228.NotifyObservers();
-    a250.NotifyObservers();
+    releaseDate.NotifyObservers();
+    version.NotifyObservers();
+    publisher.NotifyObservers();
+    rating.NotifyObservers();
+    ratingDescription.NotifyObservers();
+    description.NotifyObservers();
+    image.NotifyObservers();
     bioWareContent.NotifyObservers();
-    a278.NotifyObservers();
-    a294.NotifyObservers();
-    a2B0.NotifyObservers();
+    preRequisites.NotifyObservers();
+    preRequisiteMicroContentIds.NotifyObservers();
+    preRequisiteTitles.NotifyObservers();
     meetsRequirements.NotifyObservers();
 }
 
@@ -1245,9 +1247,9 @@ int ContentManager::UpdateDownloadProgress(ECBase::ECString *contentId, int stat
     }
     if (update)
     {
-        (*v)[idx]->a108.Set(status);
-        (*v)[idx]->a118.Set(percent);
-        (*v)[idx]->a0d0.Set(requestId);
+        (*v)[idx]->downloadStatus.Set(status);
+        (*v)[idx]->downloadPercent.Set(percent);
+        (*v)[idx]->dadmRequestId.Set(requestId);
         *(*v)[idx]->dirtyFlags.GetValueAddress() |= 2;
         (*v)[idx]->dirtyFlags.NotifyObservers();
         MarkProgressDirty();

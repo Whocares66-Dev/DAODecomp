@@ -33,35 +33,35 @@ class PRCInstalledContent : public PRCContent
     SmartData::Attribute<bool> authorized;                 // +0x150
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a160; // +0x160
+        releaseDate; // +0x160
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a188; // +0x188
+        version; // +0x188
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a1B0; // +0x1B0
+        publisher; // +0x1B0
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a1D8; // +0x1D8
+        rating; // +0x1D8
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a200; // +0x200
+        ratingDescription; // +0x200
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a228; // +0x228
+        description; // +0x228
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a250; // +0x250
+        image; // +0x250
     SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a278; // +0x278
+        preRequisites; // +0x278
     SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a294; // +0x294
+        preRequisiteMicroContentIds; // +0x294
     SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a2B0; // +0x2B0
+        preRequisiteTitles; // +0x2B0
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a2CC; // +0x2CC
+        updateAvailable; // +0x2CC
 };
