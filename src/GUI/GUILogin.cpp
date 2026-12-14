@@ -982,7 +982,7 @@ void GUI::GUILogin::SelectDefaultCountry()
     int count = languages.InlineSize();
     for (int i = 0; i < count; ++i)
     {
-        if (languages[i]->isoCode.GetValueAddress()->operator==(code))
+        if (*languages[i]->isoCode.GetValueAddress() == code)
         {
             localeLanguageIndex.Set(i);
             break;
