@@ -40,6 +40,7 @@
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "ItemMove.h"
 #include "Math/Vector3Normalized.h"
+#include "Math/Vector3Scale.h"
 #include "MoveUpdateFrame.h"
 #include "MovementController.h"
 #include "MovementPath.h"
@@ -851,9 +852,7 @@ Math::Vector4f *CSSubActionHandler::PlainApproachGoal(Math::Vector4f *out, CCAre
     float lenSq = d.x * d.x + d.y * d.y + zero * zero;
     float len = sqrtf(lenSq);
     __m128 base = place->v;
-    d.x = away.x * distance;
-    d.y = away.y * distance;
-    d.z = away.z * distance;
+    Vector3::Scale3(&d, &away, distance);
     d.v = _mm_add_ps(d.v, base);
     out->x = d.x;
     out->y = d.y;
@@ -1870,7 +1869,8 @@ static __forceinline Math::Vector4f AwayGoalPoint(const Math::Vector4f &place, c
     Math::Vector4f point;
     Math::Vector4f rotated;
     Vector3::RotateAboutAxis(&rotated, &direction, &Vector3f::UnitZ(), angle * 0.017453279346227646);
-    Math::Vector4f offset(rotated.x * distance, rotated.y * distance, rotated.z * distance);
+    Math::Vector4f offset;
+    Vector3::Scale3(&offset, &rotated, distance);
     point.v = _mm_add_ps(place.v, offset.v);
     return point;
 }
@@ -2054,23 +2054,25 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, Deathblow
                 }
                 Vector3f rotated(Vector3f::Uninitialized);
                 Quaternion::RotateVector(&rotated, &q, &facing);
-                Vector3f scaled(rotated.x * distance, rotated.y * distance, rotated.z * distance);
+                Vector3f scaled(Vector3f::Uninitialized);
+                Vector3::Scale3(&scaled, &rotated, distance);
                 outPos.v = _mm_add_ps(pos.simd, scaled.simd);
                 out->hasTargetPosition = true;
                 out->targetYaw = Vector3::ToAngle(-facing) + turn;
             }
             else
             {
-                out->targetYaw = Vector3::ToAngle(Vector3f(_mm_sub_ps(pos.simd, outPos.v)));
+                out->targetYaw = Vector3::ToAngle(pos - Vector3f(outPos.v));
             }
             out->hasTargetYaw = true;
             if (clip->distanceOffset < -Math::EPSILON)
             {
                 Math::Vector4f dir((pos - Vector3f(outPos.v)).simd);
                 float d = clip->distanceOffset;
-                Math::Vector4f nrm; // 16-aligned out buffer; read back through the returned pointer
-                Math::Vector4f *n = Vector3::Normalized(&nrm, &dir);
-                outPos.v = (Vector3f(d * n->x, n->y * d, d * n->z) + pos).simd;
+                Math::Vector4f normalized;
+                Math::Vector4f scaled;
+                Vector3::Scale3(&scaled, Vector3::Normalized(&normalized, &dir), d);
+                outPos.v = (Vector3f(scaled.v) + pos).simd;
                 out->hasTargetPosition = true;
             }
         }
@@ -2085,9 +2087,9 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, Deathblow
         if (clip->distanceOffset < -Math::EPSILON)
         {
             out->targetYaw = Vector3::ToAngle(Vector3f(_mm_sub_ps(outPos.v, clip->reserved20.v)));
-            Vector3f dir(_mm_sub_ps(clip->reserved20.v, outPos.v));
+            const Vector3f dir = Vector3f(clip->reserved20.v) - Vector3f(outPos.v);
             float d = clip->distanceOffset;
-            outPos.v = _mm_add_ps(clip->reserved20.v, Vector3::Normalized(dir).ScaledDirection(d).simd);
+            outPos.v = (Vector3f(clip->reserved20.v) + Vector3::Normalized(dir) * d).simd;
             out->hasTargetPosition = true;
         }
         else
@@ -2101,7 +2103,9 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, Deathblow
         Math::Vector4f r;
         Quaternion::RotateVector(&r, &Quaternion::FromYawPitchRoll(out->targetYaw, 0.0f, 0.0f), &Vector3::UnitY()->xyz);
         float d = clip->distanceOffset;
-        outPos.v = (Vector3f(outPos.v) - Vector3f(r.x * d, r.y * d, d * r.z)).simd;
+        Math::Vector4f scaled;
+        Vector3::Scale3(&scaled, &r, d);
+        outPos.v = (outPos - scaled).v;
         out->hasTargetPosition = true;
     }
     if (clip->reserved10 != 0)
