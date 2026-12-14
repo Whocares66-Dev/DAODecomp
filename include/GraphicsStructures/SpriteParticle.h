@@ -69,9 +69,9 @@ class SpriteParticle
         struct
         {
             // Vector3 routines read only the xyz lanes of each SIMD vector.
-            __declspec(align(16)) Vector3 axisAXYZ;  // +0x40
-            __declspec(align(16)) Vector3 axisBXYZ;  // +0x50
-            __declspec(align(16)) Vector3 normalXYZ; // +0x60
+            Vector3f axisAVector;  // +0x40
+            Vector3f axisBVector;  // +0x50
+            Vector3f normalVector; // +0x60
         };
         __m128 axes[3]; // copied as a run of three vectors by Array<SpriteParticle>::SetCapacity
         struct

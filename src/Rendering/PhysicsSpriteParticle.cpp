@@ -116,8 +116,8 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(const NxVec3 &contactP
     const double offset = 0.01f;
     Math::Vector4f particleNormal;
     Math::Vector4f scratch;
-    const Vector3 &b = axisBXYZ;
-    const Vector3 &a = axisAXYZ;
+    const Vector3 &b = axisBVector.xyz;
+    const Vector3 &a = axisAVector.xyz;
 
     particleNormal.x = a.y * b.z - a.z * b.y;
     particleNormal.y = a.z * b.x - a.x * b.z;

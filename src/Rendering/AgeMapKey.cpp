@@ -142,8 +142,8 @@ unsigned int RandomBelow(unsigned int limit)
 }
 
 // FUNCTION: 0x0053DFA0
-template <class Out, class V, class Axis>
-Out *Vector3::RotateAboutAxis(Out *__restrict out, const V *v, const Axis *axis, float angle)
+Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict out, const Math::Vector4f *v,
+                                         const Math::Vector4f *axis, float angle)
 {
     float c;
     float s;
@@ -164,14 +164,6 @@ Out *Vector3::RotateAboutAxis(Out *__restrict out, const V *v, const Axis *axis,
     memcpy(out, &r, sizeof(r));
     return out;
 }
-
-template Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict, const Vector3f *, const Vector3f *,
-                                                  float);
-template Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict, const Math::Vector4f *, const Vector3f *,
-                                                  float);
-template Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict, const Vector3 *, const Vector3f *, float);
-template Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict, const Vector3 *, const Vector3 *, float);
-template Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict, const Vector3 *, const Vector3 *, float);
 
 // FUNCTION: 0x0053E280
 GraphicsStructures::EmitterParameters::EmitterParameters()
@@ -749,8 +741,8 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         const Vector3f &axis = Vector3f::UnitX();
         Vector3f rotated(Vector3f::Uninitialized);
         float scale = SignedSample(sample) * this->params.spawnSpreadX;
-        Math::Vector4f *result =
-            Vector3::RotateAboutAxis(&scratch, &vel, Quaternion::RotateVector(&rotated, &worldRotation, &axis), scale);
+        Math::Vector4f *result = Vector3::RotateAboutAxis(
+            &scratch, &vel, &Quaternion::RotateVector(&rotated, &worldRotation, &axis)->xyzw, scale);
         vel.v = result->v;
     }
     if (this->params.spawnSpreadY != 0.0)

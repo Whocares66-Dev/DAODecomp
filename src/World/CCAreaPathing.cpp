@@ -335,7 +335,8 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Math::Vector4f *direct
         {
             float offset = jitter;
             Math::Vector4f rotated;
-            Vector3::RotateAboutAxis(&rotated, &forward, &Vector3f::UnitZ(), angle * degreesToRadians + offset);
+            Vector3::RotateAboutAxis(&rotated, &forward.xyzw, &Vector3f::UnitZ().xyzw,
+                                     angle * degreesToRadians + offset);
             Math::Vector4f delta;
             delta.x = radius * rotated.x;
             delta.y = rotated.y * radius;
@@ -355,7 +356,8 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Math::Vector4f *direct
             if (angle > 5)
             {
                 Math::Vector4f opposite;
-                Vector3::RotateAboutAxis(&opposite, &forward, &Vector3f::UnitZ(), offset - angle * degreesToRadians);
+                Vector3::RotateAboutAxis(&opposite, &forward.xyzw, &Vector3f::UnitZ().xyzw,
+                                         offset - angle * degreesToRadians);
                 Math::Vector4f otherDelta;
                 otherDelta.x = radius * opposite.x;
                 otherDelta.y = radius * opposite.y;

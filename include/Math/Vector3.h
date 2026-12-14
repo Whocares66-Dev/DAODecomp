@@ -92,8 +92,8 @@ struct Vector3
     template <class V> static bool NotEquals(const V *a, const V *b);                         // 0x004D4EF0
     static float LengthSquared2D(const Math::Vector4f *vec);                                  // 0x004EADB0
     template <class V> static V *FromAngle(V *out, float angle); // 0x004EAE30 (eax holds out at its ret)
-    template <class Out, class V, class Axis>
-    static Out *RotateAboutAxis(Out *__restrict out, const V *v, const Axis *axis, float angle); // 0x0053DFA0
+    static Math::Vector4f *RotateAboutAxis(Math::Vector4f *__restrict out, const Math::Vector4f *v,
+                                           const Math::Vector4f *axis, float angle); // 0x0053DFA0
     static Math::Vector4f *Lerp(Math::Vector4f *out, const Math::Vector4f *a, const Math::Vector4f *b,
                                 float t);           // 0x005B0DB0
     static float Length2D(const Math::Vector4f *v); // 0x00679FB0
