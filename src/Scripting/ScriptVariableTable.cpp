@@ -215,9 +215,7 @@ int Gff4::GenericBlockRef::GetInt32()
     Block *local = 0;
     if (block->FindChild(offset + 4, &local))
     {
-        int value;
-        memcpy(&value, local->data, sizeof(value));
-        return value;
+        return Data::ReadAtOffset<int>(local, 0);
     }
     return 0;
 }
