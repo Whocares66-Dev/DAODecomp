@@ -63,8 +63,9 @@ def main():
     missing = [
         "/".join(parts)
         for parts in daodb.THIRD_PARTY_INCLUDE
-        if parts[0] in {it["folder"] for it in ITEMS.values()}
-        and not daodb.third_party("src", *parts).is_dir()
+        if parts[0] == "src"
+        and parts[1] in {it["folder"] for it in ITEMS.values()}
+        and not daodb.third_party(*parts).is_dir()
     ]
     if missing:
         sys.exit("missing include folders: %s" % missing)

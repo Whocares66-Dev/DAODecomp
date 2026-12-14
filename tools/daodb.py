@@ -61,11 +61,15 @@ def third_party(*parts):
 # tools/third_party/fetch_sources.py provides EASTL with EABase at EASTL_COMMIT.
 EASTL_COMMIT = "59dbb36532c825de81ceadacaa08325644631c24"
 EASTL_FOLDER = "eastl-dao-" + EASTL_COMMIT[:12]
+# libjpeg 6b's jpeglib.h includes "jconfig.h": the jconfig.vc that tools/third_party/build.py copies into
+# third_party/build/_jconfig_nobs to build the library. Folders are relative to third_party/.
 THIRD_PARTY_INCLUDE = (
-    ("tinyxml-2.5.3", "tinyxml"),
-    ("zlib-1.2.3", "zlib-1.2.3"),
-    ("expat-1.95.7", "expat-1.95.7", "lib"),
-    (EASTL_FOLDER, "EASTL-" + EASTL_COMMIT, "include"),
+    ("src", "tinyxml-2.5.3", "tinyxml"),
+    ("src", "zlib-1.2.3", "zlib-1.2.3"),
+    ("src", "libjpeg-6b", "jpeg-6b"),
+    ("build", "_jconfig_nobs"),
+    ("src", "expat-1.95.7", "expat-1.95.7", "lib"),
+    ("src", EASTL_FOLDER, "EASTL-" + EASTL_COMMIT, "include"),
 )
 
 
@@ -73,7 +77,7 @@ def third_party_include():
     """The THIRD_PARTY_INCLUDE folders that are present (the one definition every compile and parse uses)."""
     return [
         p
-        for p in (third_party("src", *parts) for parts in THIRD_PARTY_INCLUDE)
+        for p in (third_party(*parts) for parts in THIRD_PARTY_INCLUDE)
         if p.is_dir()
     ]
 
