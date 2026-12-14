@@ -124,7 +124,7 @@ bool Conversation::RunAction(const wchar_t *script, int scriptParameter, const w
     bool result = true;
     if (*script != L'\0')
     {
-        result = (g_pVirtualMachine->RunScript(StringArgument(script), ownerId, 1, -1) != 0) & 1;
+        result &= g_pVirtualMachine->RunScript(StringArgument(script), ownerId, 1, -1) != 0;
     }
     if (*plotGuid != L'\0')
     {
@@ -1047,15 +1047,15 @@ bool Conversation::IsLineAvailable(unsigned int line)
                                     file->LineCondPlotTest(line) != 0);
     bool notSeen = !WasLineSeenInGame(line);
     bool notUsed = !WasLineUsedThisConversation(line);
-    unsigned char combined = notUsed & notSeen & holds & scriptOk & underLimit;
-    underLimit = (combined & 1) != 0;
-    if (!underLimit)
+    bool available = true;
+    available &= notUsed & notSeen & holds & scriptOk & underLimit;
+    if (!available)
     {
         // Byte-accuracy: original builds and immediately destroys an unused copy of the line text on the failing
         // branch.
         ECBase::ECString copy(*file->GetLineText(line).GetText());
     }
-    return underLimit;
+    return available;
 }
 
 // FUNCTION: 0x007F0E80 ECBase::ECDynArray<Conversation::Participant>::RemoveAt
