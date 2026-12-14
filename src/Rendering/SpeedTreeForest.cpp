@@ -637,16 +637,16 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                     static_cast<const float *const volatile &>(leaves->cornerNormals)[centerOffset * 4 + 1], 1.0f};
                 Math::FloatsToHalfFloats(vertex->tangentFrameY, tangentFrameY, 4);
                 float tangentFrameZ[4] = {
-                    static_cast<const float *const volatile &>(leaves->tangents)[centerOffset * 4 + 2],
-                    leaves->binormals[centerOffset * 4 + 2],
+                    leaves->tangents[centerOffset * 4 + 2], leaves->binormals[centerOffset * 4 + 2],
                     static_cast<const float *const volatile &>(leaves->cornerNormals)[centerOffset * 4 + 2], 1.0f};
                 Math::FloatsToHalfFloats(vertex->tangentFrameZ, tangentFrameZ, 4);
                 SpeedTree::PackVec3ToHalf4(vertex->center, leaves->centerCoords + centerOffset, 1);
                 float texAndAngle[4] = {mesh->texCoords[j][0], mesh->texCoords[j][1], i % numAngles,
                                         leaves->windWeights[i]};
                 Math::FloatsToHalfFloats(vertex->texAndAngle, texAndAngle, 4);
-                float wind[4] = {leaves->windMatrixIndices[0][i], leaves->windMatrixWeights[0][i],
-                                 leaves->windMatrixIndices[1][i], leaves->windMatrixWeights[1][i]};
+                const float *const *matrixWeights = leaves->windMatrixWeights;
+                float wind[4] = {leaves->windMatrixIndices[0][i], matrixWeights[0][i], leaves->windMatrixIndices[1][i],
+                                 matrixWeights[1][i]};
                 Math::FloatsToHalfFloats(vertex->wind, wind, 4);
                 meshBytes += leafMeshGeometry.vertexSize;
             }
