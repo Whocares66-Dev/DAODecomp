@@ -16,16 +16,16 @@ class RootMotion
   public:
     RootMotion();
     ~RootMotion();
-    void Start(AnimClip *clip, Math::Vector4f *pos, Quaternion *orientation, float rate); // 0x00A65BD0
-    void Init(const Math::Vector4f *src, const Math::Vector4f *orientation); // 0x00A65C80
+    void Start(AnimClip *clip, const Math::Vector4f &pos, Quaternion *orientation, float rate); // 0x00A65BD0
+    void Init(const Math::Vector4f *src, const Math::Vector4f *orientation);                    // 0x00A65C80
     void Reset();
     void SetYawScale(float);
     void AddRotation(const Quaternion *); // 0x00A65E60
     bool Update(Math::Vector4f *, Math::Vector4f *, int);
     void Rebase(Math::Vector4f *, Math::Vector4f *);
-    Math::Vector4f position;           // +0x00 x, y, z zeroed by the constructor
-    Quaternion baseOrientation;          // +0x10 the identity quaternion after the constructor
-    Quaternion currentOrientation;       // +0x20
+    Math::Vector4f position;       // +0x00 x, y, z zeroed by the constructor
+    Quaternion baseOrientation;    // +0x10 the identity quaternion after the constructor
+    Quaternion currentOrientation; // +0x20
     float playRate;
     float translationScale, yawScale;
     int clipTimeMs;

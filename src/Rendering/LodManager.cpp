@@ -129,9 +129,7 @@ float LodManager::BandDistance(CCObject *obj, bool flag)
         AnimBase *anim = obj->GetAnimation();
         if (anim != 0)
         {
-            Math::Vector4f position;
-            const Math::Vector4f *actualPosition = anim->GetPosition(&position);
-            result = Math::Vector4f::Distance(origin, *actualPosition);
+            result = Math::Vector4f::Distance(origin, anim->GetPosition());
             if (!skipDistanceScale)
             {
                 result = distanceScale * result;

@@ -5720,7 +5720,6 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
 {
     float heightOffset;
     Math::Vector4f local;
-    Math::Vector4f buf;
 
     CClientExoApp *app = g_clientExoApp;
     local.x = position.x;
@@ -5735,7 +5734,7 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
         {
             if (GetAnimation() != 0)
             {
-                local.v = GetAnimation()->GetPosition(&buf)->v;
+                local.v = GetAnimation()->GetPosition().v;
                 CCArea *area = GetArea();
                 if (area != 0)
                 {
@@ -5776,7 +5775,7 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
         Graphics::IBaseObject *w = wield->GetWeapon(3);
         if (w != 0)
         {
-            local2.NormalizedW(buf.Math::Vector4f::Vector4f(w->GetPlace()));
+            local2.NormalizedW(w->GetPlace());
         }
     }
     soundEmitter2.SetPosition(local2);

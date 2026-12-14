@@ -804,8 +804,7 @@ Math::Vector4f EC::Cutscene::Actor::GetPosition()
             CCCreature *creature = GetMappedCreature();
             if (creature != 0)
             {
-                Math::Vector4f local;
-                out.v = creature->GetAnimation()->GetPosition(&local)->v;
+                out.v = creature->GetAnimation()->GetPosition().v;
                 return out;
             }
         }
@@ -822,8 +821,7 @@ Math::Vector4f EC::Cutscene::Actor::GetPosition()
     }
     if (assembledEntity != 0)
     {
-        Math::Vector4f v;
-        out.v = assembledEntity->GetPosition(&v)->v;
+        out.v = assembledEntity->GetPosition().v;
     }
     return out;
 }

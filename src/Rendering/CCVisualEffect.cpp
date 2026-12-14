@@ -168,8 +168,7 @@ void CCVisualEffect::AIUpdate(float dt)
         AnimBase *anim = GetAnimation();
         if (anim != 0 && pos.x == 0.0f && pos.y == 0.0f)
         {
-            Math::Vector4f modelPosition;
-            pos.v = anim->GetPosition(&modelPosition)->v;
+            pos.v = anim->GetPosition().v;
         }
         durationSound->Set3DPosition(&pos);
     }
@@ -383,7 +382,6 @@ void CCVisualEffect::PlayPhaseSound(int phase)
         durationSound->Stop(0);
     }
 
-    Math::Vector4f animationPosition;
     Math::Vector4f pos;
     pos.x = position.x;
     pos.y = position.y;
@@ -391,8 +389,7 @@ void CCVisualEffect::PlayPhaseSound(int phase)
     AnimBase *anim = GetAnimation();
     if (anim != 0 && pos.x == 0.0f && pos.y == 0.0f)
     {
-        Math::Vector4f *p = anim->GetPosition(&animationPosition);
-        pos.v = p->v;
+        pos.v = anim->GetPosition().v;
     }
     switch (phase)
     {

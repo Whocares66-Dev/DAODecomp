@@ -90,14 +90,14 @@ class AnimBase
     bool CacheClipEvents(Map<int, ClipEventsEntry *> *cache, const ECBase::ECString &clip,
                          unsigned int hash); // 0x00A60150
     bool CacheClipGad(Map<int, AnimClip *> *cache, const ECBase::ECString &clip,
-                      unsigned int hash);                     // 0x00A60010
-    AnimClip *GetNodeById(unsigned int animId);               // 0x00A5E390: GetNodeLengthById 0x00A5F7C3 calls
-                                                              // AnimClip::GetLengthMs 0x00A38ED0 on the result
-    Quaternion *GetOrientation(Quaternion *outQuat);          // 0x00A5CD00
-    Math::Vector4f *GetPosition(Math::Vector4f *outPosition); // 0x00A5D9B0
-    bool SetOrientation(const Quaternion *orientation);       // 0x00A5CCC0
-    bool SetPosition(Math::Vector4f *position);               // 0x00A5CD50
-    bool SetPosition(const Math::Vector4f &position);         // 0x00A5CDF0
+                      unsigned int hash);               // 0x00A60010
+    AnimClip *GetNodeById(unsigned int animId);         // 0x00A5E390: GetNodeLengthById 0x00A5F7C3 calls
+                                                        // AnimClip::GetLengthMs 0x00A38ED0 on the result
+    Quaternion *GetOrientation(Quaternion *outQuat);    // 0x00A5CD00
+    Math::Vector4f GetPosition();                       // 0x00A5D9B0
+    bool SetOrientation(const Quaternion *orientation); // 0x00A5CCC0
+    bool SetPosition(Math::Vector4f *position);         // 0x00A5CD50
+    bool SetPosition(const Math::Vector4f &position);   // 0x00A5CDF0
     bool SetFacingFromDirection(const Math::Vector4f *direction,
                                 bool useElevation);                                 // 0x00A5CBE0
     void AddLodModelName(ECBase::ECString *name, unsigned int level);               // 0x00A60B30
@@ -115,25 +115,25 @@ class AnimBase
     // 0x00A5CFEF set ecx = this for the call; dest is their ECString local
     // (constructor 0x004C0D90, destructor 0x004C0DB0) that ECString::Format fills
     void FormatModelKey(unsigned int value, ECBase::ECString *dest);
-    void ForwardAnimatable9C();                                          // 0x00A5D2B0
-    int GetAnimationState(unsigned int animId);                          // 0x00A5E8A0
-    int GetAnimationTime(ECBase::ECString *name);                        // 0x00A5F1E0
-    int GetAnimationTimeById(int animId);                                // 0x00A5F980
-    ECBase::ECString *GetClipRootTreeName(int clipId);                   // 0x00A5F440
-    Graphics::ISceneInstance *GetSceneInstance();                        // 0x00A5CBA0
-    float GetVoiceLength();                                              // 0x00A5D4D0
-    float GetWeight(ECBase::ECString *name, ECBase::ECString *treeName); // 0x00A5EFA0
-    float GetWeightById(int animId, ECBase::ECString *treeName);         // 0x00A5F810
+    void ForwardAnimatable9C();                                               // 0x00A5D2B0
+    int GetAnimationState(unsigned int animId);                               // 0x00A5E8A0
+    int GetAnimationTime(ECBase::ECString *name);                             // 0x00A5F1E0
+    int GetAnimationTimeById(int animId);                                     // 0x00A5F980
+    ECBase::ECString *GetClipRootTreeName(int clipId);                        // 0x00A5F440
+    Graphics::ISceneInstance *GetSceneInstance();                             // 0x00A5CBA0
+    float GetVoiceLength();                                                   // 0x00A5D4D0
+    float GetWeight(ECBase::ECString *name, ECBase::ECString *treeName);      // 0x00A5EFA0
+    float GetWeightById(int animId, ECBase::ECString *treeName);              // 0x00A5F810
     bool HasAnimationById(unsigned int id, const ECBase::ECString &treeName); // 0x00A5D920
     bool IsAnimationLoaded(const ECBase::ECString &name,
                            const ECBase::ECString &treeName); // 0x00A5CB50 (library name; was HasAnimationByName)
-    bool HasAnyLodSlot();                               // 0x00A5CB20
-    bool HasSceneInstance();                            // 0x00A5C830
-    bool HasVoice();                                    // 0x00A5C9D0
-    bool IsAnimationLooping(unsigned int animId);       // 0x00A5E940
-    bool IsLodRequested(unsigned int level);            // 0x00A5CAB0
-    bool IsVoiceFinished();                             // 0x00A5D440
-    bool IsVoicePlaying();                              // 0x00A5C9E0
+    bool HasAnyLodSlot();                                     // 0x00A5CB20
+    bool HasSceneInstance();                                  // 0x00A5C830
+    bool HasVoice();                                          // 0x00A5C9D0
+    bool IsAnimationLooping(unsigned int animId);             // 0x00A5E940
+    bool IsLodRequested(unsigned int level);                  // 0x00A5CAB0
+    bool IsVoiceFinished();                                   // 0x00A5D440
+    bool IsVoicePlaying();                                    // 0x00A5C9E0
     void KeepClipEventHandle(const ECBase::ECString &clipName,
                              FMOD::Event *handle); // 0x00A60260
     static bool LoadAppearanceModels(AnimBase *animBase, const NameList *nameList, int mask, bool async,

@@ -881,19 +881,15 @@ static inline void CopyNormalizedVector4f(Math::Vector4f *out, const Math::Vecto
 
 // From src/Animation/0x00A5D9B0_AnimBase_GetPosition.cpp
 // FUNCTION: 0x00A5D9B0
-Math::Vector4f *AnimBase::GetPosition(Math::Vector4f *outPosition)
+Math::Vector4f AnimBase::GetPosition()
 {
-    Math::Vector4f *__restrict out = outPosition;
     AnimModelLods *lods = modelLods;
-    float zero = 0.0f;
-    out->x = zero;
-    out->y = zero;
-    out->z = zero;
+    Math::Vector4f pos(0.0f, 0.0f, 0.0f);
     if (lods->currentModel)
     {
-        CopyNormalizedVector4f(out, lods->currentModel->GetPlace());
+        CopyNormalizedVector4f(&pos, lods->currentModel->GetPlace());
     }
-    return outPosition;
+    return pos;
 }
 
 // From src/Animation/0x00A5DA20_AnimBase_Unload.cpp
@@ -951,9 +947,8 @@ bool AnimBase::PlayVoice(const ECBase::ECString &faceAnim, const ECBase::ECStrin
             offset.x = 0.0f;
             offset.y = 0.0f;
             offset.z = 1.8f;
-            Math::Vector4f cur;
             Math::Vector4f pos;
-            pos.v = _mm_add_ps(GetPosition(&cur)->v, offset.v);
+            pos.v = _mm_add_ps(GetPosition().v, offset.v);
             voiceEmitter->SetPosition(&pos);
         }
     }
@@ -1149,8 +1144,7 @@ bool AnimBase::PlayAnimationById(unsigned int animId, float speed, float startOf
         if (startRootMotion && found)
         {
             AnimClip *node = GetNodeById(animId);
-            Math::Vector4f pos;
-            rootMotion.Start(node, GetPosition(&pos), GetOrientation(&orientation), speed);
+            rootMotion.Start(node, GetPosition(), GetOrientation(&orientation), speed);
         }
     }
     return found;
@@ -1647,8 +1641,7 @@ void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
         if (startRootMotion && ok)
         {
             AnimClip *node = GetNodeById(currentAnimId);
-            Math::Vector4f pos;
-            rootMotion.Start(node, GetPosition(&pos), GetOrientation(&orientation), speed);
+            rootMotion.Start(node, GetPosition(), GetOrientation(&orientation), speed);
         }
     }
     else

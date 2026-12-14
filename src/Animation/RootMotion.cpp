@@ -24,7 +24,7 @@ RootMotion::RootMotion()
 
 // From src/Animation/0x00A65BD0_RootMotion_Start.cpp
 // FUNCTION: 0x00A65BD0
-void RootMotion::Start(AnimClip *clip, Math::Vector4f *pos, Quaternion *orientation, float rate)
+void RootMotion::Start(AnimClip *clip, const Math::Vector4f &pos, Quaternion *orientation, float rate)
 {
     clipTimeMs = 0;
     if (clip != 0 && clip->HasGobAnim())
@@ -35,7 +35,7 @@ void RootMotion::Start(AnimClip *clip, Math::Vector4f *pos, Quaternion *orientat
     {
         this->clip = 0;
     }
-    position.v = pos->v;
+    position.v = pos.v;
     baseOrientation = Quaternion::FromYawPitchRoll(Quaternion::Yaw(orientation), 0.0f, 0.0f);
     currentOrientation = baseOrientation;
     playRate = rate;
