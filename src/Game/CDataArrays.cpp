@@ -321,102 +321,92 @@ void CDataArrays::SetVector(unsigned int index, const Math::Vector4f *value)
 // FUNCTION: 0x00A5AA60
 void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef *block)
 {
-    // Keep serialization working storage together to preserve its stack layout.
-    struct
-    {
-        unsigned int field;
-        unsigned char unk4, unk5, unk6, byteValue;
-        int unk8;
-        Gff4::BlockRef floats, quaternions, integers, vectors, objects, strings, flags;
-    } temporary;
-    CResGFF::ListRef list;
-    unsigned int element;
+    Gff4::BlockRef intList, floatList, flagList, objectList, stringList, vectorList, quatList;
     if (block->block)
     {
-        block->GetStructFieldRef(&temporary.integers, Gff4::FieldId::SavegameDataarrayInt);
+        block->GetStructFieldRef(&intList, Gff4::FieldId::SavegameDataarrayInt);
         ECDynArray<int> *integerValues = integers;
-        if (temporary.integers.block)
+        if (intList.block)
         {
             unsigned n = integerValues ? integerValues->Count() : 0;
-            temporary.integers.ResizeList(n);
+            intList.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
             {
-                temporary.integers.SetListElementDword(i, (*integerValues)[i]);
+                intList.SetListElementDword(i, (*integerValues)[i]);
             }
         }
-        block->GetStructFieldRef(&temporary.floats, Gff4::FieldId::SavegameDataarrayFloat);
+        block->GetStructFieldRef(&floatList, Gff4::FieldId::SavegameDataarrayFloat);
         ECDynArray<float> *floatValues = floats;
-        if (temporary.floats.block)
+        if (floatList.block)
         {
             unsigned n = floatValues ? floatValues->Count() : 0;
-            temporary.floats.ResizeList(n);
+            floatList.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
             {
-                temporary.floats.SetListElementFloat(i, (*floatValues)[i]);
+                floatList.SetListElementFloat(i, (*floatValues)[i]);
             }
         }
-        block->GetStructFieldRef(&temporary.flags, Gff4::FieldId::SavegameDataarrayBool);
+        block->GetStructFieldRef(&flagList, Gff4::FieldId::SavegameDataarrayBool);
         ECDynArray<int> *flagValues = flags;
-        if (temporary.flags.block)
+        if (flagList.block)
         {
             unsigned n = flagValues ? flagValues->Count() : 0;
-            temporary.flags.ResizeList(n);
+            flagList.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
-            {
-                temporary.byteValue = (*flagValues)[i];
-                temporary.flags.SetListUInt8(i, temporary.byteValue);
-            }
+                flagList.SetListUInt8(i, (*flagValues)[i]);
         }
-        block->GetStructFieldRef(&temporary.objects, Gff4::FieldId::SavegameDataarrayOID);
+        block->GetStructFieldRef(&objectList, Gff4::FieldId::SavegameDataarrayOID);
         ECDynArray<unsigned> *objectIds = objects;
-        if (temporary.objects.block)
+        if (objectList.block)
         {
             unsigned n = objectIds ? objectIds->Count() : 0;
-            temporary.objects.ResizeList(n);
+            objectList.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
             {
-                temporary.objects.SetListElementDword(i, (*objectIds)[i]);
+                objectList.SetListElementDword(i, (*objectIds)[i]);
             }
         }
-        block->GetStructFieldRef(&temporary.quaternions, Gff4::FieldId::SavegameDataarrayQuaternion);
+        block->GetStructFieldRef(&quatList, Gff4::FieldId::SavegameDataarrayQuaternion);
         GraphicsStructures::Array<Math::PointUA4f> *quaternionValues = quaternions;
-        if (temporary.quaternions.block)
+        if (quatList.block)
         {
             unsigned n = quaternionValues ? quaternionValues->size : 0;
-            temporary.quaternions.ResizeList(n);
+            quatList.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
-                temporary.quaternions.SetListElementVector4(i, &(*quaternionValues)[i]);
+                quatList.SetListElementVector4(i, &(*quaternionValues)[i]);
         }
-        block->GetStructFieldRef(&temporary.vectors, Gff4::FieldId::SavegameDataarrayVector);
+        block->GetStructFieldRef(&vectorList, Gff4::FieldId::SavegameDataarrayVector);
         GraphicsStructures::Array<Vector3f> *vectorValues = vectors;
-        if (temporary.vectors.block)
+        if (vectorList.block)
         {
             unsigned n = vectorValues ? vectorValues->size : 0;
-            temporary.vectors.ResizeList(n);
+            vectorList.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
-                temporary.vectors.SetListElementVector3(i, &(*vectorValues)[i]);
+                vectorList.SetListElementVector3(i, &(*vectorValues)[i]);
         }
-        block->GetStructFieldRef(&temporary.strings, Gff4::FieldId::SavegameDataarrayString);
+        block->GetStructFieldRef(&stringList, Gff4::FieldId::SavegameDataarrayString);
         ECDynArray<ECString> *stringValues = strings;
-        if (temporary.strings.block)
+        if (stringList.block)
         {
             unsigned n = stringValues ? stringValues->Count() : 0;
-            temporary.strings.ResizeList(n);
+            stringList.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
             {
-                temporary.strings.SetListElementString(i, &(*stringValues)[i]);
+                stringList.SetListElementString(i, &(*stringValues)[i]);
             }
         }
     }
     else if (res)
     {
+        CResGFF::ListRef list;
+        unsigned int field, element;
         const unsigned int listElementType = 0x3434;
-        res->AddStructField(&temporary.field, parent, "DataArray", 0);
+        res->AddStructField(&field, parent, "DataArray", 0);
         {
             ECDynArray<int> *p = flags;
-            if (p->RawFirst() && p->Count() > 0)
+            if (p->size() > 0)
             {
-                res->AddList(&list, &temporary.field, "BoolList");
+                res->AddList(&list, &field, "BoolList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
                     res->AddListElement(&element, &list, listElementType);
@@ -426,9 +416,9 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
         }
         {
             ECDynArray<float> *p = floats;
-            if (p->RawFirst() && p->Count() > 0)
+            if (p->size() > 0)
             {
-                res->AddList(&list, &temporary.field, "FloatList");
+                res->AddList(&list, &field, "FloatList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
                     res->AddListElement(&element, &list, listElementType);
@@ -438,9 +428,9 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
         }
         {
             ECDynArray<int> *p = integers;
-            if (p->RawFirst() && p->Count() > 0)
+            if (p->size() > 0)
             {
-                res->AddList(&list, &temporary.field, "IntList");
+                res->AddList(&list, &field, "IntList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
                     res->AddListElement(&element, &list, listElementType);
@@ -450,9 +440,9 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
         }
         {
             ECDynArray<unsigned> *p = objects;
-            if (p->RawFirst() && p->Count() > 0)
+            if (p->size() > 0)
             {
-                res->AddList(&list, &temporary.field, "ObjectList");
+                res->AddList(&list, &field, "ObjectList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
                     res->AddListElement(&element, &list, listElementType);
@@ -464,7 +454,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
             GraphicsStructures::Array<Math::PointUA4f> *p = quaternions;
             if (p->size > 0)
             {
-                res->AddList(&list, &temporary.field, "QuatList");
+                res->AddList(&list, &field, "QuatList");
                 for (unsigned i = 0; i < p->size; ++i)
                 {
                     res->AddListElement(&element, &list, listElementType);
@@ -477,9 +467,9 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
         }
         {
             ECDynArray<ECString> *p = strings;
-            if (p->RawFirst() && p->Count() > 0)
+            if (p->size() > 0)
             {
-                res->AddList(&list, &temporary.field, "StringList");
+                res->AddList(&list, &field, "StringList");
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
                     res->AddListElement(&element, &list, listElementType);
@@ -491,7 +481,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
             GraphicsStructures::Array<Vector3f> *p = vectors;
             if (p->size > 0)
             {
-                res->AddList(&list, &temporary.field, "VectorList");
+                res->AddList(&list, &field, "VectorList");
                 for (unsigned i = 0; i < p->size; ++i)
                 {
                     res->AddListElement(&element, &list, listElementType);
