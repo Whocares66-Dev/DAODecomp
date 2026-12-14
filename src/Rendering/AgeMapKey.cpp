@@ -68,6 +68,7 @@
 #include "GraphicsStructures/SpawnVolumeCylinder.h"
 #include "GraphicsStructures/SpawnVolumeBox.h"
 #include "GraphicsStructures/ParticleColor.h"
+#include "GraphicsStructures/ParticleRandom.h"
 
 namespace GraphicsStructures
 {
@@ -99,7 +100,7 @@ inline float SignedSample(int sample)
 
 inline int Random15()
 {
-    g_randomState = g_randomState * 0x343fd + 0x269ec3;
+    g_randomState = GraphicsStructures::NextParticleSeed(g_randomState);
     return (g_randomState >> 16) & 0x7fff;
 }
 } // namespace
@@ -192,7 +193,7 @@ int GraphicsStructures::EmitterUpdateTask::Execute(float unused)
     return 3;
 }
 
-static inline void Cross(Math::Vector4f &result, float leftZ, float leftY, float leftX, const Vector3 &right)
+static inline void Cross(Math::Vector4f &result, float leftX, float leftY, float leftZ, const Vector3 &right)
 {
     result.x = leftY * right.z - leftZ * right.y;
     result.y = leftZ * right.x - leftX * right.z;
@@ -201,7 +202,7 @@ static inline void Cross(Math::Vector4f &result, float leftZ, float leftY, float
 
 static inline int Rand15Spawn(unsigned &s)
 {
-    s = s * 0x343fd + 0x269ec3;
+    s = GraphicsStructures::NextParticleSeed(s);
     return (s >> 16) & 0x7fff;
 }
 
@@ -272,7 +273,7 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Math::Vector4f *outPosition
     Math::Vector4f tangent;
     {
         Math::Vector4f cross;
-        Cross(cross, unitZ.z, unitZ.y, unitZ.x, cylinderAxis);
+        Cross(cross, unitZ.x, unitZ.y, unitZ.z, cylinderAxis);
         Vector3::Normalized(&tangent, &cross);
     }
     Math::Vector4f rotatedTangent;
@@ -1094,7 +1095,7 @@ gridDone:
         Array<Splat> &splats = splatObject->arr;
         splats.SetSize(splats.size + 1);
         Splat &splat = splats[splats.size - 1];
-        splat.position.simd = particle->position.simd;
+        splat.position = particle->position;
         splat.poolSlot = slot;
         splat.inverseLife = 1.0 / blueprint->splat.lifetime;
         splat.age = 0.0f;
