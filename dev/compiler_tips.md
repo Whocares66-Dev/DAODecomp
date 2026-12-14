@@ -1620,8 +1620,11 @@ How the exe tells where that place was, and what each copy had been standing in 
   `&holders` in edi across the call to 0x0086BEE0 and passes it to `Back` (0x004FA180). That is `holders.IsEmpty()`,
   the out-of-line ECDynArray template member whose body the caller sees (it writes nothing), not `vector::empty`
   hidden behind a body-less `template <>` declaration; the copies had made up for the hidden body with a pointer
-  local reassigned at the end of every pass. Plain `while (!holders.IsEmpty()) holders.Back()->operator=(0);`
-  matches in every unit; the eleven `vector::empty` declarations went with the copies.
+  local reassigned at the end of every pass. The loop condition matches in all eleven copies.
+  Restore the target type before assigning null to the last holder. The shader destructors at 0x004FCD60 and
+  0x004FD160 call 0x004D7450, while the other nine call 0x00458420. A direct `holders.Back()->operator=(0)`
+  loses this distinction. All eleven use the same `Back` with a single `s_default` at 0x00C309B0. Switching
+  to `ECDynArray<void *>` would merge that default with the one read by `At` (0x004E7850) at 0x00C2C10C.
 - **Two exe copies of one body are two functions.** `SynchSafePointerListBase::AddHolder` 0x004D7360 and 0x004F45B0
   are byte-identical (relocations included) but separate in this build: two symbols in the original, here a const and
   a non-const overload. They are not one definition and stay.
