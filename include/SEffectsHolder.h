@@ -72,7 +72,7 @@ CCObject::GetModelLodLevel */
 
     void WriteToSave(Gff4::BlockRef *saveStruct);
     SEffectsHolder();
-    __forceinline SEffectsHolder(const SEffectsHolder &source)
+    SEffectsHolder(const SEffectsHolder &source)
     {
         notify = source.notify;
         immediate = source.immediate;
