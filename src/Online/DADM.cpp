@@ -2018,7 +2018,7 @@ void DADM::Update()
             }
             if (entitlementRefreshPending && EclipseGame::Get())
             {
-                OnlineFeatures *__restrict online = EclipseGame::Get()->GetOnlineFeatures();
+                OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
                 OfferManager *mgr = online->offerMgr;
                 if (mgr)
                 {
