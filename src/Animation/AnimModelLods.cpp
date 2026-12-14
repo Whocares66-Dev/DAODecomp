@@ -549,11 +549,7 @@ void AnimModelLods::ReloadModel(bool band)
         else
         {
             ECBase::ECString *role = currentModel->slot02();
-            int columns;
-            if (currentModel->AsSimulatable())
-                columns = currentModel->AsSimulatable()->GetColumnCount();
-            else
-                columns = 0;
+            int columns = currentModel->AsSimulatable() ? currentModel->AsSimulatable()->GetColumnCount() : 0;
             ECBase::ECDynArray<ECBase::ECString> *names = &lodNames[level];
             if (names->size() > 1)
             {
@@ -623,9 +619,9 @@ bool AnimModelLods::ActivatePendingModel(int mode, int level)
 }
 
 // FUNCTION: 0x00A686E0
-void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
+void AnimModelLods::RequestModelLod(int level, bool keep, bool async)
 {
-    if (!role)
+    if (!keep)
     {
         ReleasePendingLod(level);
         ModelMap::Iterator found = mapA.TryFind(level);
@@ -642,10 +638,10 @@ void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
         return;
     if (mapA.Contains(level))
         return;
-    int b = currentModel->slot15();
-    int c = -1;
-    if (currentModel->AsSimulatable() != 0)
-        c = currentModel->AsSimulatable()->vf20();
+    int id = currentModel->slot15();
+    int kind = -1;
+    if (currentModel->AsSimulatable())
+        kind = currentModel->AsSimulatable()->vf20();
     Graphics::IBaseObject *model;
     if (level == owner->ownerLodLevel)
     {
@@ -659,9 +655,9 @@ void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
             model = mapB.ValueOrDefault(found);
             mapB.Erase(found);
             if (ILodRecycler::s_instance != 0)
-                ILodRecycler::s_instance->ReleaseObject(level, b);
+                ILodRecycler::s_instance->ReleaseObject(level, id);
         }
-        else if (flag == true)
+        else if (async == true)
         {
             RequestLodLikeCurrent(level, 2);
             return;
@@ -669,16 +665,16 @@ void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
         else
         {
             ECBase::ECString *name = currentModel->slot02();
-            int d = currentModel->AsSimulatable() != 0 ? currentModel->AsSimulatable()->GetColumnCount() : 0;
+            int columns = currentModel->AsSimulatable() ? currentModel->AsSimulatable()->GetColumnCount() : 0;
             ECBase::ECDynArray<ECBase::ECString> *names = &lodNames[level];
             if (names->size() > 1)
             {
-                model = g_graphics->CreateModelNodeFromNames(names, name, b, c, d);
+                model = g_graphics->CreateModelNodeFromNames(names, name, id, kind, columns);
             }
             else if (names->size() > 0)
             {
                 Eclipse::IGraphicsInternal *gfx = g_graphics;
-                model = gfx->CreateModelNode(*names->At(0), *name, b, c, d);
+                model = gfx->CreateModelNode(*names->At(0), *name, id, kind, columns);
             }
             else
             {
@@ -693,23 +689,20 @@ void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
 // FUNCTION: 0x00A68640
 void AnimModelLods::RequestLodLikeCurrent(int lod, int reason)
 {
-    if (lod != -1)
-    {
-        ECBase::ECString *a = currentModel->slot02();
-        int iVar1 = currentModel->AsSimulatable() != 0 ? currentModel->AsSimulatable()->GetColumnCount() : 0;
-        int b = currentModel->slot15();
-        int c = -1;
-        if (currentModel->AsSimulatable() != 0)
-        {
-            Physics::ISimulatable *p = currentModel->AsSimulatable();
-            c = p->vf20();
-        }
-        RequestLodModel(lod, reason, a, b, c, iVar1);
-    }
+    if (lod == -1)
+        return;
+
+    ECBase::ECString *name = currentModel->slot02();
+    int columns = currentModel->AsSimulatable() ? currentModel->AsSimulatable()->GetColumnCount() : 0;
+    int id = currentModel->slot15();
+    int kind = -1;
+    if (currentModel->AsSimulatable())
+        kind = currentModel->AsSimulatable()->vf20();
+    RequestLodModel(lod, reason, name, id, kind, columns);
 }
 
 // FUNCTION: 0x00A68430
-void AnimModelLods::RequestLodModel(int level, int role, const ECBase::ECString *a, int b, int c, int d)
+void AnimModelLods::RequestLodModel(int level, int role, const ECBase::ECString *name, int id, int kind, int columns)
 {
     if (level == -1)
         return;
@@ -723,8 +716,8 @@ void AnimModelLods::RequestLodModel(int level, int role, const ECBase::ECString 
                 GraphicsStructures::Object *object = Animation::ModelObject(currentModel);
                 bool merged = level > 1;
                 Multithreading::SynchSafePointer<GraphicsStructures::Morph> noMorph(0);
-                lodSlots[level] =
-                    new AnimModelLod(names, *(object ? object->GetMorphSafePointer() : &noMorph), merged, b, c, d, a);
+                lodSlots[level] = new AnimModelLod(names, *(object ? object->GetMorphSafePointer() : &noMorph), merged,
+                                                   id, kind, columns, name);
             }
             else
             {
@@ -736,7 +729,7 @@ void AnimModelLods::RequestLodModel(int level, int role, const ECBase::ECString 
         {
             if (lodHashes[level] != lodHashes[ownerLodLevel])
             {
-                lodSlots[level] = new AnimModelLod(*names->At(0), b, c, d, a);
+                lodSlots[level] = new AnimModelLod(*names->At(0), id, kind, columns, name);
             }
             else
             {
