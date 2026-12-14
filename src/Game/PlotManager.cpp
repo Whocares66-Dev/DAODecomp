@@ -667,8 +667,7 @@ void PlotManager::Load(Gff4::BlockRef *save)
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::BlockRef temp;
-            Gff4::BlockRef *__restrict element = list.GetStructListElement(&temp, i);
-            Gff4::BlockRef item = *element;
+            Gff4::BlockRef item = *list.GetStructListElement(&temp, i);
             if (item.block)
             {
                 // GOG 0x0075E3C9 passes a single zero word. A missing field makes

@@ -1153,18 +1153,7 @@ void CCParty::OnItemRemoved(CCItem *item)
 
 // FUNCTION: 0x006315A0 PartyMemberApproval::`scalar deleting destructor'
 
-// FUNCTION: 0x006315C0
-float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
-{
-    TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Field *field = view.FindFieldById(fieldId);
-    if (field)
-    {
-        return block->ReadFloatAt(blockOffset + GetFieldOffset(field), field->typeWord);
-    }
-    return defaultValue;
-}
+// FUNCTION: 0x006315C0 Gff4::BlockRef::GetFloat
 
 // FUNCTION: 0x00631620 std::_Uninit_fill_n<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,unsigned int,SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 

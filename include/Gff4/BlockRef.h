@@ -17,6 +17,7 @@
 #include "Gff4/TypeWord.h"
 #include "Gff4/File.h"
 #include "Gff4/TemplateView.h"
+#include "ECBase/ECString.h"
 #include <string.h>
 
 namespace Math
@@ -198,6 +199,31 @@ class BlockRef
     ECBase::ECString GetListElementString(int index);                  // 0x0069BDE0
 };
 } // namespace Gff4
+
+// Defined here so callers see that the getters do not keep `this`: a caller copies a list element into a local and
+// then passes it to these getters, and the exe loads the whole element before storing it (PlotManager::Load
+// 0x0075E300, MapObject::LoadFromSave 0x007C7DD0, CAmbientDialogManager::ReadFromSave 0x006FED90).
+inline ECBase::ECString Gff4::BlockRef::GetStringById(unsigned int id, const ECBase::ECString &defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = view.FindFieldById(id);
+    if (field != 0)
+        return block->ReadStringChecked(blockOffset + Gff4::GetFieldOffset(field), Gff4::TypeWord(field->typeWord));
+    return defaultValue;
+}
+
+inline float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = view.FindFieldById(fieldId);
+    if (field)
+    {
+        return block->ReadFloatAt(blockOffset + Gff4::GetFieldOffset(field), field->typeWord);
+    }
+    return defaultValue;
+}
 
 template <class T> unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, const T &defaultValue)
 {

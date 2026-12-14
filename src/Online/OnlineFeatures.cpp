@@ -1704,16 +1704,7 @@ bool OnlineFeatures::OpenWebPage(ECBase::ECString url)
 
 // FUNCTION: 0x00479930 ECBase::ECDynArray<AddInItem>::GetCount
 
-// FUNCTION: 0x00479960
-ECBase::ECString Gff4::BlockRef::GetStringById(unsigned int id, const ECBase::ECString &defaultValue)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = view.FindFieldById(id);
-    if (field != 0)
-        return block->ReadStringChecked(blockOffset + GetFieldOffset(field), TypeWord(field->typeWord));
-    return defaultValue;
-}
+// FUNCTION: 0x00479960 Gff4::BlockRef::GetStringById
 
 // FUNCTION: 0x004799E0
 inline void Gff4::BlockRef::SetStringById(unsigned int id, const ECBase::ECString *value)

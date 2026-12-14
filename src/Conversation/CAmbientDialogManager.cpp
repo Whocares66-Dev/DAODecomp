@@ -272,8 +272,7 @@ void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
     const unsigned int count = list.GetListCount();
     for (unsigned int index = 0; index < count; ++index)
     {
-        const Gff4::BlockRef *__restrict source = list.GetStructListElement(&temporary, index);
-        element = *source;
+        element = *list.GetStructListElement(&temporary, index);
         if (element.block)
         {
             SavedBark *bark = new SavedBark();

@@ -675,8 +675,7 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::BlockRef item;
-            const Gff4::BlockRef *__restrict source = beforeList.GetStructListElement(&item, i);
-            Gff4::BlockRef element = *source;
+            Gff4::BlockRef element = *beforeList.GetStructListElement(&item, i);
             if (element.block)
             {
                 MapTravelPoint *point = new MapTravelPoint;
@@ -697,8 +696,7 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::BlockRef item;
-            const Gff4::BlockRef *__restrict source = afterList.GetStructListElement(&item, i);
-            Gff4::BlockRef element = *source;
+            Gff4::BlockRef element = *afterList.GetStructListElement(&item, i);
             if (element.block)
             {
                 MapTravelPoint *point = new MapTravelPoint;
