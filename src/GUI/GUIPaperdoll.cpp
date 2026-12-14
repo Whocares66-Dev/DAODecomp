@@ -2375,18 +2375,12 @@ static inline const unsigned int &HairComponent(GUI::GUIPaperdoll *doll, unsigne
     return config->listD0[race][index];
 }
 
-static __forceinline void ApplyHairWeight(GUI::GUIPaperdoll *doll, unsigned int index, float value,
-                                          const ECBase::ECString &part, const ECBase::ECString &parameter)
-{
-    doll->SetMorphMaterialFloat(part, parameter, HairComponent(doll, index) + 3, value);
-}
-
 // FUNCTION: 0x008052C0
 void GUI::GUIPaperdoll::SetHair(float value)
 {
     unsigned int index = hair;
     if (HairComponent(this, index) > 0)
-        ApplyHairWeight(this, index, 0.0f, L"HairM1", L"g_vFacialHairWeights");
+        SetMorphMaterialFloat(L"HairM1", L"g_vFacialHairWeights", HairComponent(this, index) + 3, 0.0f);
 
     hair = value;
     index = value;
@@ -2396,7 +2390,7 @@ void GUI::GUIPaperdoll::SetHair(float value)
     morphRecipe->names[2] = name;
 
     if (HairComponent(this, index) > 0)
-        ApplyHairWeight(this, index, 1.0f, L"HairM1", L"g_vFacialHairWeights");
+        SetMorphMaterialFloat(L"HairM1", L"g_vFacialHairWeights", HairComponent(this, index) + 3, 1.0f);
     QueueMorphUpdate();
 }
 
