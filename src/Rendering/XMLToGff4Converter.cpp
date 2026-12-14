@@ -132,6 +132,12 @@ static inline void StoreVector(Gff4::FlatRef &ref, unsigned int id, const Math::
 
 } // namespace GraphicsStructures
 
+static inline Gff4::FlatBlockRef ModelChildEntry(const Gff4::FlatBlockRef &list, unsigned i)
+{
+    // The count is followed by (type word, byte offset) entries.
+    return Gff4::FlatBlockRef(list.file, list.offset + sizeof(unsigned) + i * sizeof(Gff4::GenericListEntry));
+}
+
 static __forceinline void WriteModelChildEntry(const Gff4::FlatBlockRef &entry, Gff4::FlatRef child)
 {
     unsigned offset = child.GetDataPtr() - entry.file->data.Begin();
@@ -2544,12 +2550,10 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes(XML_Document_Node
             unsigned blockOffset = file->AddCountedBlock(offsets.size(), 0);
             ref->SetOffsetField(FindField(*ref, Gff4::FieldId::MMHChildren), blockOffset);
             Gff4::FlatBlockRef list = file->GetBlockRef(blockOffset);
-            // The count is followed by (type word, byte offset) entries.
             for (unsigned i = 0; i < offsets.size(); ++i)
             {
                 const unsigned long &childOffset = offsets[i];
-                Gff4::FlatBlockRef entry(list.file,
-                                         list.offset + sizeof(unsigned) + i * sizeof(Gff4::GenericListEntry));
+                Gff4::FlatBlockRef entry = ModelChildEntry(list, i);
                 Gff4::FlatRef child;
                 WriteModelChildEntry(entry, *file->GetRefAtOffset(&child, childOffset));
             }
@@ -2785,12 +2789,10 @@ unsigned char GraphicsStructures::XMLToGff4Converter::ReadXMLPhysicsNodes(XML_Do
             unsigned block = file->AddCountedBlock(offsets.size(), 0);
             ref->SetOffsetField(FindField(*ref, Gff4::FieldId::MMHChildren), block);
             Gff4::FlatBlockRef list = file->GetBlockRef(block);
-            // The count is followed by (type word, byte offset) entries.
             for (unsigned i = 0; i < offsets.size(); ++i)
             {
                 const unsigned long &childOffset = offsets[i];
-                Gff4::FlatBlockRef entry(list.file,
-                                         list.offset + sizeof(unsigned) + i * sizeof(Gff4::GenericListEntry));
+                Gff4::FlatBlockRef entry = ModelChildEntry(list, i);
                 Gff4::FlatRef child;
                 WriteModelChildEntry(entry, *file->GetRefAtOffset(&child, childOffset));
             }
