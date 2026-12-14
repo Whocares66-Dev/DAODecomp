@@ -5,15 +5,15 @@
  "Fesl stand-in": 0,
  "unmarked warning hack": 0,
  "fnptr cast": 0,
- "reinterpret_cast": 67,
+ "reinterpret_cast": 66,
  "duplicate local type": 0,
  "local overlay type": 0,
  "frame-layout struct": 19,
  "slot union": 0,
  "bound temporary": 0,
- "forced barrier": 40,
+ "forced barrier": 39,
  "forced volatile": 49,
  "forced noinline": 250,
- "forced inline": 333,
+ "forced inline": 309,
  "duplicate definition": 0
 }
