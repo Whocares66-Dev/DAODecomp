@@ -198,15 +198,8 @@ char *TagFieldReserve(char *record, int size, const char *volatile nameArg, int 
             }
             ++scan;
         }
-        if (Byte(*scan) < ' ')
-        {
-            do
-            {
-                if (!*scan)
-                    break;
-                ++scan;
-            } while (Byte(*scan) < ' ');
-        }
+        while (Byte(*scan) < ' ' && *scan != '\0')
+            ++scan;
         p -= field.nameLength;
         while ((*p = *scan) != 0)
         {
@@ -215,14 +208,10 @@ char *TagFieldReserve(char *record, int size, const char *volatile nameArg, int 
         }
     }
 
-    int sep;
-    if (p == record || Byte(p[-1]) < ' ' || Byte(p[-1]) == g_tagFieldSeparator)
-        sep = 0;
-    else
-        sep = 1;
-    if (size - (p - record) < g_tagFieldSeparatorEnabled + sep + field.nameLength + 2 + length)
+    const int separatorLength = p != record && Byte(p[-1]) >= ' ' && Byte(p[-1]) != g_tagFieldSeparator;
+    if (size - (p - record) < g_tagFieldSeparatorEnabled + separatorLength + field.nameLength + 2 + length)
         return 0;
-    if (sep)
+    if (separatorLength)
         *p++ = g_tagFieldSeparator;
     while (*name)
         *p++ = *name++;
