@@ -1,7 +1,7 @@
 #pragma once
 // Math::Vector4f, as the exe has it (evidence: dev/2026-11-23-math-types.md).
 // - 16 bytes, 16-aligned through its __m128: every instruction-backed Vector4f
-// member in structs.csv sits on a 16-byte
+// member found in the exe sits on a 16-byte
 //   offset (152 of 152), and its users load it with movaps and align their
 //   frames (and esp,-16).
 // - The default constructor is trivial (see below).

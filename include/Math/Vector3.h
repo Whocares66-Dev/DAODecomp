@@ -3,8 +3,8 @@
 // its members Vector3::, global). Evidence (dev/2026-11-23-math-types.md):
 // - Size 12, alignment 4: Vector3::Zero 0x004D4F10's guarded static is
 // 0x00C2C028..0x00C2C033 (8 mod 16), with its guard
-//   at 0x00C2C034, right after 12 bytes. structs.csv has a Vector3 member at
-//   AnimBase +0x1C.
+//   at 0x00C2C034, right after 12 bytes. AnimBase has a Vector3 member at
+//   +0x1C.
 // - No destructor: Zero, UnitX, UnitY and UnitZ register no atexit.
 // - The default constructor is empty: over the 157 units reaching this header,
 // 239 functions match with it and 229
