@@ -89,8 +89,7 @@ Messages::ClassInfo CCParty::s_classInfo = {-1, 0};
 
 extern const unsigned int DAT_00B0577C = 0U;
 
-template __declspec(noinline) CCCreature *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Get()
-    const throw();
+template CCCreature *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Get() const throw();
 
 extern template Backpack **SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
 
@@ -140,7 +139,7 @@ bool Vector3::IsZeroXYZ() const
 
 // Keep the constructor visible to Add so VC8 can discard its allocation cleanup.
 // FUNCTION: 0x0062EA80
-inline __declspec(noinline) PartyMemberRecord::PartyMemberRecord(unsigned int ownerId)
+PartyMemberRecord::PartyMemberRecord(unsigned int ownerId)
 {
     unkC = 0.0f;
     creatureId = ownerId;
@@ -348,8 +347,7 @@ void HideUberAlertMessage::InitType()
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass.
 // FUNCTION: 0x0062EF80
-inline __declspec(noinline) Messages::ClassInfo *CCParty::StaticClassInfo(){
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
+inline Messages::ClassInfo *CCParty::StaticClassInfo(){DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
 
 // FUNCTION: 0x0062EFE0
 Messages::Message *HideAlertMessage::Create()
@@ -663,10 +661,10 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
             {
                 CClientExoApp *app = g_clientExoApp;
                 CCCreature *c0 = app->GetCreatureById(*ids->At(0));
-                unsigned int a3 = obj->CGameObject_data.Get();
+                unsigned int itemId = obj->CGameObject_data.Get();
                 CCCreatureStats *st = c0->stats.Get();
                 ECBase::ECString *tag = &obj->tagText;
-                if (st->HasAbilitySource(abilityId, tag, a3))
+                if (st->HasAbilitySource(abilityId, tag, itemId))
                 {
                     CCItem *found = c0->FindAbilityItem(abilityId, tag, true);
                     if (found != 0)
@@ -889,8 +887,7 @@ void Gff4::Block::SetLocalisedString(unsigned int fieldId, LocString *localisedS
     LocString *value = localisedString;
     unsigned int stringId = value->stringId;
     WriteUint32(fieldId, &stringId);
-    bool isLiteral;
-    memcpy(&isLiteral, &value->isLiteral, sizeof(isLiteral));
+    unsigned char isLiteral = value->isLiteral;
     if (isLiteral)
     {
         const wchar_t *text = value->GetText()->c_str();
@@ -2179,13 +2176,8 @@ bool CCParty::SetSelection(ECBase::ECDynArray<unsigned int> *ids, bool clearFirs
 // FUNCTION: 0x00635860
 void CCParty::SelectAllControllable()
 {
-    unsigned int i = 0;
-    for (;;)
+    for (unsigned int i = 0; i < activePartyIds.InlineSize(); ++i)
     {
-        if (i >= activePartyIds.InlineSize())
-        {
-            return;
-        }
         bool contained = selectedIds.VectorContains(activePartyIds[i]);
         if (!contained)
         {
@@ -2198,7 +2190,6 @@ void CCParty::SelectAllControllable()
                 }
             }
         }
-        i = i + 1;
     }
 }
 
