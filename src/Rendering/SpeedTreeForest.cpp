@@ -893,7 +893,7 @@ template Graphics::Batch **FixedArray<Graphics::Batch *>::At(unsigned int index)
 
 // FUNCTION: 0x0052D160
 Physics::ShapePrototype::ShapePrototype(int kind, const Math::Vector4f &position, const Quaternion &rotation)
-    : kind(kind), v30(position), v40(rotation), v50(0.0f, 0.0f, 0.0f, 1.0f), v60(0.0f, 0.0f, 0.0f, 1.0f), b70(true),
+    : kind(kind), position(position), rotation(rotation), posePosition(0.0f, 0.0f, 0.0f, 1.0f), poseRotation(0.0f, 0.0f, 0.0f, 1.0f), b70(true),
       b71(false)
 {
     volume = 0.0f;

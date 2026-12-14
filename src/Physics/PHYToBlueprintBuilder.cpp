@@ -631,7 +631,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeRadius(float radius)
         case kCapsuleShape: {
             GetCapsuleShape().radius = radius;
             Physics::CapsuleShapePrototype &capsule = GetCapsuleShape();
-            capsule.v30 = Math::Vector4f(0.0f, 0.0f, capsule.height * 0.5f + radius, 1.0f);
+            capsule.position = Math::Vector4f(0.0f, 0.0f, capsule.height * 0.5f + radius, 1.0f);
             break;
         }
         }
@@ -647,7 +647,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeHeight(float height)
     {
         GetCapsuleShape().height = height;
         Physics::CapsuleShapePrototype &capsule = GetCapsuleShape();
-        capsule.v30 = Math::Vector4f(0.0f, 0.0f, height * 0.5f + capsule.radius, 1.0f);
+        capsule.position = Math::Vector4f(0.0f, 0.0f, height * 0.5f + capsule.radius, 1.0f);
     }
 }
 

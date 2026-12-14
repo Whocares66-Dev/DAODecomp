@@ -87,7 +87,8 @@ void Physics::MeshShapePrototype::GetMemoryFootprint(int *sizeOut, int *extraOut
 // From src/Physics/0x0081B330_Physics_ShapePrototype_ShapePrototype.cpp
 // FUNCTION: 0x0081B330
 Physics::ShapePrototype::ShapePrototype()
-    : v30(0.0f, 0.0f, 0.0f, 1.0f), v40(0.0f, 0.0f, 0.0f, 1.0f), v50(0.0f, 0.0f, 0.0f, 1.0f), v60(0.0f, 0.0f, 0.0f, 1.0f)
+    : position(0.0f, 0.0f, 0.0f, 1.0f), rotation(0.0f, 0.0f, 0.0f, 1.0f), posePosition(0.0f, 0.0f, 0.0f, 1.0f),
+      poseRotation(0.0f, 0.0f, 0.0f, 1.0f)
 {
 }
 
@@ -95,8 +96,8 @@ Physics::ShapePrototype::ShapePrototype()
 // FUNCTION: 0x0081B3D0
 void Physics::ShapePrototype::SetPose(const Math::Vector4f &position, const Quaternion &rotation)
 {
-    v50 = position;
-    v60 = rotation;
+    posePosition = position;
+    poseRotation = rotation;
     b70 = true;
 }
 
@@ -111,34 +112,34 @@ Math::Matrix4x4f Physics::ShapePrototype::GetLocalPose()
         Math::Matrix4x4f t0;
         Math::Matrix4x4f t1;
         Math::Matrix4x4f tmp;
-        if (v30.w != 0.0f)
+        if (position.w != 0.0f)
         {
-            d = 1.0f / v30.w;
+            d = 1.0f / position.w;
         }
         else
         {
             d = 1.0f;
         }
-        e0.x = d * v30.x;
-        e0.y = v30.y * d;
-        e0.z = d * v30.z;
-        Math::Matrix4x4f::FromQuaternionTranslation(t0.v, &v40.x, &e0.x);
-        if (v50.w != 0.0f)
+        e0.x = d * position.x;
+        e0.y = position.y * d;
+        e0.z = d * position.z;
+        Math::Matrix4x4f::FromQuaternionTranslation(t0.v, &rotation.x, &e0.x);
+        if (posePosition.w != 0.0f)
         {
-            d = 1.0f / v50.w;
+            d = 1.0f / posePosition.w;
         }
         else
         {
             d = 1.0f;
         }
-        e0.x = d * v50.x;
-        e0.y = v50.y * d;
-        e0.z = d * v50.z;
-        Math::Matrix4x4f::FromQuaternionTranslation(t1.v, &v60.x, &e0.x);
-        m90 = *Math::Matrix4x4f::Multiply(&tmp, &t1, &t0);
+        e0.x = d * posePosition.x;
+        e0.y = posePosition.y * d;
+        e0.z = d * posePosition.z;
+        Math::Matrix4x4f::FromQuaternionTranslation(t1.v, &poseRotation.x, &e0.x);
+        localPose = *Math::Matrix4x4f::Multiply(&tmp, &t1, &t0);
     }
     Math::Matrix4x4f out;
-    out = m90;
+    out = localPose;
     return out;
 }
 
@@ -218,20 +219,20 @@ void Physics::ShapePrototype::CopyCommonFieldsTo(ShapePrototype *dest)
 {
     dest->kind = kind;
     dest->name8 = name8;
-    dest->v30 = v30;
-    dest->v40.x = v40.x;
-    dest->v40.y = v40.y;
-    dest->v40.z = v40.z;
-    dest->v40.w = v40.w;
-    dest->v50 = v50;
-    dest->v60.x = v60.x;
-    dest->v60.y = v60.y;
-    dest->v60.z = v60.z;
-    dest->v60.w = v60.w;
+    dest->position = position;
+    dest->rotation.x = rotation.x;
+    dest->rotation.y = rotation.y;
+    dest->rotation.z = rotation.z;
+    dest->rotation.w = rotation.w;
+    dest->posePosition = posePosition;
+    dest->poseRotation.x = poseRotation.x;
+    dest->poseRotation.y = poseRotation.y;
+    dest->poseRotation.z = poseRotation.z;
+    dest->poseRotation.w = poseRotation.w;
     dest->b70 = b70;
     dest->b71 = b71;
     dest->name74 = name74;
-    dest->m90 = m90;
+    dest->localPose = localPose;
     dest->collisionMask = collisionMask;
     dest->collisionGroup = collisionGroup;
 }
