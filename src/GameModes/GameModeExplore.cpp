@@ -1022,7 +1022,7 @@ void GameModeExplore::SetHoverObject(ObjectId id)
 bool GameModeExplore::HandleMessage(const ::SelectPartyMemberUnderCursorMessage &messageRef)
 {
     unsigned int id = cursorObject;
-    g_clientExoApp->GetParty()->Select(id, *(&messageRef.flag4));
+    g_clientExoApp->GetParty()->Select(id, messageRef.flag4);
     return true;
 }
 

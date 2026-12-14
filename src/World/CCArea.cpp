@@ -2552,7 +2552,7 @@ void CCArea::RemoveFromObjectLists(unsigned int objectId)
         objectIds.RemoveValue(objectId);
     }
     bool found = creatures.VectorContains(objectId);
-    unsigned int id = *(&objectId);
+    unsigned int id = objectId;
     if (found)
     {
         RemoveFromMobileObjectList(id);

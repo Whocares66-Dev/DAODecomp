@@ -2009,7 +2009,7 @@ int CSCommandHandler::UseAbilityEnd(Command *command, CCObject *object)
     register CCCreature *creature = object->GetCreature();
     if (creature != 0)
     {
-        int state = *(&endResult);
+        int state = endResult;
         if (state != 1)
         {
             unsigned int row = command->data->GetInteger(0);

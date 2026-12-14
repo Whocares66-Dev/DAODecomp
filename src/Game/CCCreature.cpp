@@ -5094,7 +5094,7 @@ bool CCCreature::IsWithinCombatApproachRange(unsigned int *outId, const Math::Ve
                                     result = false;
                             }
                             if (result)
-                                *outId = *(&id);
+                                *outId = id;
                         }
                     }
                 }
