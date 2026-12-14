@@ -631,15 +631,15 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
         path->SetGoal(area, &goal, &direction.v);
     }
     path->LiftObstacle();
-    CCCreature *other = g_clientExoApp->GetCreatureById(path->targetId);
+    unsigned targetId = path->targetId;
+    CCCreature *other = g_clientExoApp->GetCreatureById(targetId);
     if (other)
         other->Movement()->LiftObstacle();
     int result;
     if (path->Direct(0, 0))
     {
-        const Math::Vector4f *__restrict facing = &creature->orientation;
         path->Clear();
-        path->SetStart(area, start, facing->v);
+        path->SetStart(area, start, creature->orientation.v);
         path->SetGoal(area, &goal, &direction.v);
         path->AddWaypoint(start);
         path->AddWaypoint(goal);
@@ -678,7 +678,7 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
         }
     }
     creature->PlaceObstacle();
-    unsigned targetId = path->targetId;
+    targetId = path->targetId;
     other = g_clientExoApp->GetCreatureById(targetId);
     if (other)
         other->PlaceObstacle();
