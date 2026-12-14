@@ -34,8 +34,8 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
                                   unsigned timeout); // 0x004305B0
     virtual int Send(Fesl::TxnPacket *request);      // 0x00430720
     virtual void SendRaw(Fesl::TxnPacket *request, void(__cdecl *callback)(Fesl::TxnPacket *, void *), void *context,
-                         unsigned timeout);                                          // 0x00424EC0
-    virtual int SendResponse(Fesl::TxnPacket *request);                              // 0x00430A30
+                         unsigned timeout);             // 0x00424EC0
+    virtual int SendResponse(Fesl::TxnPacket *request); // 0x00430A30
     virtual void RegisterHandler(const Fesl::LegacyCommand *key, const Fesl::MemberCallback &callback,
                                  void *context); // 0x00424FC0
     virtual void RegisterCommandHandler(const Fesl::LegacyCommand *command,
@@ -94,7 +94,7 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
     struct Slot
     {
         // The inline construction in 0x0042FA30.
-        __forceinline Slot() : used(false), context(0)
+        Slot() : used(false), context(0)
         {
             callback.Reset();
         }
@@ -126,7 +126,7 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
     bool FUN_004303C0(Fesl::TxnPacket *packet, int id);
 
     // The scalar deleting destructor 0x0042FB40 frees through the FESL allocator.
-    static __forceinline void operator delete(void *p)
+    static void operator delete(void *p)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
