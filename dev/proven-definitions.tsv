@@ -5596,7 +5596,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0053DEF0	RandomUnitFloat	free	__cdecl	?RandomUnitFloat@@YAMXZ	float RandomUnitFloat(void)	src/Core/0x0053DEF0_RandomUnitFloat.cpp
 0x0053DF30	RandomSignedUnitFloat	free	__cdecl	?RandomSignedUnitFloat@@YAMXZ	float __cdecl RandomSignedUnitFloat(void)	src/Rendering/AgeMapKey.cpp
 0x0053DF70	RandomBelow	free	__cdecl	?RandomBelow@@YAII@Z	unsigned int RandomBelow(unsigned int param_1)	src/Core/0x0053DF70_RandomBelow.cpp
-0x0053DFA0	Vector3::RotateAboutAxis	static	__cdecl	?RotateAboutAxis@Vector3@@SAPAVVector4f@Math@@PIAV23@PBV23@1M@Z	Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict out, const Math::Vector4f *v, const Math::Vector4f *axis, float angle)	src/Rendering/AgeMapKey.cpp
+0x0053DFA0	Vector3::RotateAboutAxis	static	__cdecl	?RotateAboutAxis@Vector3@@SAPAVVector4f@Math@@PIAV23@ABV23@1M@Z	Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict out, const Math::Vector4f &v, const Math::Vector4f &axis, float angle)	src/Rendering/AgeMapKey.cpp
 0x0053E0C0	GraphicsStructures::Array<?>::SetCapacity	member	__thiscall	?SetCapacity@?$Array@UVector3@@@GraphicsStructures@@QAEXI@Z	void GraphicsStructures::Array<Vector3>::SetCapacity(unsigned int)	src/Rendering/Array.cpp
 0x0053E280	GraphicsStructures::EmitterParameters::EmitterParameters	member	__thiscall	??0EmitterParameters@GraphicsStructures@@QAE@XZ	GraphicsStructures::EmitterParameters::EmitterParameters()	src/Rendering/AgeMapKey.cpp
 0x0053E310	GraphicsStructures::Splat::Splat	member	__thiscall	??0Splat@GraphicsStructures@@QAE@XZ	Splat::Splat()	src/Rendering/Splat.cpp

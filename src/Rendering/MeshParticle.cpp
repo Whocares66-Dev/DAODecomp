@@ -222,14 +222,14 @@ void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParamete
             unsigned int next = NextParticleSeed(seed);
             MeshParticleRandomSeed = next;
             float angle = SignedSpread(next) * parameters->movementSpreadX;
-            speed.v = Vector3::RotateAboutAxis(&rotated, &speed, &firstAxis, angle)->v;
+            speed.v = Vector3::RotateAboutAxis(&rotated, speed, firstAxis, angle)->v;
         }
         if (parameters->movementSpreadY != 0.0f)
         {
             unsigned int next = NextParticleSeed(MeshParticleRandomSeed);
             MeshParticleRandomSeed = next;
             float angle = SignedSpread(next) * parameters->movementSpreadY;
-            speed.v = Vector3::RotateAboutAxis(&rotated, &speed, &secondAxis, angle)->v;
+            speed.v = Vector3::RotateAboutAxis(&rotated, speed, secondAxis, angle)->v;
         }
     }
 }

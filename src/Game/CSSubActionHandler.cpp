@@ -1229,7 +1229,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             {
                 const float angle = RandomSymmetric(360) * 0.017453279346227646f;
                 Math::Vector4f direction;
-                Vector3::RotateAboutAxis(&direction, &Vector3f::UnitX().xyzw, &Vector3f::UnitZ().xyzw, angle);
+                Vector3::RotateAboutAxis(&direction, Vector3f::UnitX().xyzw, Vector3f::UnitZ().xyzw, angle);
                 const float targetSpace = target->PersonalSpace();
                 const float distance = creature->PersonalSpace() + targetSpace;
                 lhs = Vector3::Scale3(direction, distance).v;
@@ -1867,7 +1867,7 @@ static __forceinline Math::Vector4f AwayGoalPoint(const Math::Vector4f &place, c
 {
     Math::Vector4f point;
     Math::Vector4f rotated;
-    Vector3::RotateAboutAxis(&rotated, &direction, &Vector3f::UnitZ().xyzw, angle * 0.017453279346227646);
+    Vector3::RotateAboutAxis(&rotated, direction, Vector3f::UnitZ().xyzw, angle * 0.017453279346227646);
     Math::Vector4f offset;
     Vector3::Scale3(&offset, &rotated, distance);
     point.v = _mm_add_ps(place.v, offset.v);

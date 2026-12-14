@@ -142,24 +142,23 @@ unsigned int RandomBelow(unsigned int limit)
 }
 
 // FUNCTION: 0x0053DFA0
-Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict out, const Math::Vector4f *v,
-                                         const Math::Vector4f *axis, float angle)
+Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict out, const Math::Vector4f &v,
+                                         const Math::Vector4f &axis, float angle)
 {
     float c;
     float s;
     DAO_SinCos(angle, &s, &c);
     float t = 1.0f - c;
-    double xyt = axis->y * (t * axis->x);
-    double zs = axis->z * s;
-    double x = axis->x;
-    double xzt = axis->z * (t * axis->x);
-    double ys = axis->y * s;
+    double xyt = axis.y * (t * axis.x);
+    double zs = axis.z * s;
+    double x = axis.x;
+    double xzt = axis.z * (t * axis.x);
+    double ys = axis.y * s;
     Vector3 r;
-    r.x = ((x * x - 1.0f) * t + 1.0f) * v->x + (xyt - zs) * v->y + (ys + xzt) * v->z;
-    r.y = (xyt + zs) * v->x + ((axis->y * axis->y - 1.0f) * t + 1.0f) * v->y +
-          (axis->y * t * axis->z - axis->x * s) * v->z;
-    double zy = (axis->y * t * axis->z + axis->x * s) * v->y;
-    r.z = zy + (xzt - ys) * v->x + ((axis->z * axis->z - 1.0f) * t + 1.0f) * v->z;
+    r.x = ((x * x - 1.0f) * t + 1.0f) * v.x + (xyt - zs) * v.y + (ys + xzt) * v.z;
+    r.y = (xyt + zs) * v.x + ((axis.y * axis.y - 1.0f) * t + 1.0f) * v.y + (axis.y * t * axis.z - axis.x * s) * v.z;
+    double zy = (axis.y * t * axis.z + axis.x * s) * v.y;
+    r.z = zy + (xzt - ys) * v.x + ((axis.z * axis.z - 1.0f) * t + 1.0f) * v.z;
     // Copy only xyz. The aligned callers retain the fourth lane of their output buffer.
     memcpy(out, &r, sizeof(r));
     return out;
@@ -742,7 +741,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         Vector3f rotated(Vector3f::Uninitialized);
         float scale = SignedSample(sample) * this->params.spawnSpreadX;
         Math::Vector4f *result = Vector3::RotateAboutAxis(
-            &scratch, &vel, &Quaternion::RotateVector(&rotated, &worldRotation, &axis)->xyzw, scale);
+            &scratch, vel, Quaternion::RotateVector(&rotated, &worldRotation, &axis)->xyzw, scale);
         vel.v = result->v;
     }
     if (this->params.spawnSpreadY != 0.0)
@@ -752,7 +751,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         float scale = SignedSample(sample) * this->params.spawnSpreadY;
         Math::Vector4f transformed;
         Math::Vector4f *result = Vector3::RotateAboutAxis(
-            &scratch, &vel, Quaternion::RotateVector(&transformed, &worldRotation, axis), scale);
+            &scratch, vel, *Quaternion::RotateVector(&transformed, &worldRotation, axis), scale);
         vel.v = result->v;
     }
     {
