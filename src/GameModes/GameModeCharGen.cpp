@@ -215,11 +215,11 @@ void GameModeCharGen::Enter()
         gui->SetSelectedChar(id);
         if (levelUp)
         {
-            gui->ShowOnlyFullScreen(0x2e);
+            gui->ShowOnlyFullScreen(ScriptConst::GUI_LEVEL_UP);
         }
         else
         {
-            gui->ShowOnlyFullScreen(1);
+            gui->ShowOnlyFullScreen(ScriptConst::GUI_CHAR_GEN);
             Animation::AnimationManager::Get()->SetPaused(false);
         }
     }
@@ -230,7 +230,7 @@ void GameModeCharGen::Enter()
 void GameModeCharGen::Leave(int arg)
 {
     DeactivateInputMode(0, L"GameModeCharGen");
-    g_clientExoApp->guiSystem->CloseScene(1);
+    g_clientExoApp->guiSystem->CloseScene(ScriptConst::GUI_CHAR_GEN);
     GameMode::Leave(arg);
     CClientExoApp *app = g_clientExoApp;
     if (app->pausedFlag.Get() && !wasPaused)

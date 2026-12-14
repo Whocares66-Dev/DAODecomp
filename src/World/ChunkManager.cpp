@@ -915,7 +915,7 @@ void EC::ChunkManager::Update()
             pending = CountPendingRooms();
         if (!f583 && pending > 0)
         {
-            g_clientExoApp->guiSystem->ShowScene(0x21);
+            g_clientExoApp->guiSystem->ShowScene(ScriptConst::GUI_LIGHT_LOADING);
             f583 = true;
         }
         if (!pending)
@@ -924,7 +924,7 @@ void EC::ChunkManager::Update()
             g_chunkTeleportLoading = 0;
             if (f583)
             {
-                g_clientExoApp->guiSystem->CloseScene(0x21);
+                g_clientExoApp->guiSystem->CloseScene(ScriptConst::GUI_LIGHT_LOADING);
                 f583 = false;
             }
             if (!f582)

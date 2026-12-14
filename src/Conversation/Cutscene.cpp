@@ -6577,7 +6577,7 @@ CutscenePlayer::~CutscenePlayer()
         }
     }
     if (g_clientExoApp)
-        g_clientExoApp->guiSystem->CloseScene(0x21);
+        g_clientExoApp->guiSystem->CloseScene(ScriptConst::GUI_LIGHT_LOADING);
     if (g_currentFrameBufferEffects)
         g_currentFrameBufferEffects->enabled = true;
     g_shadowRangeOverrideSq = savedShadowRangeSq;
@@ -7173,7 +7173,7 @@ bool CutscenePlayer::Update(float dt)
             {
                 if (showLoadingScene && g_clientExoApp)
                 {
-                    g_clientExoApp->guiSystem->ShowScene(0x21);
+                    g_clientExoApp->guiSystem->ShowScene(ScriptConst::GUI_LIGHT_LOADING);
                 }
                 return true;
             }
@@ -7198,7 +7198,7 @@ bool CutscenePlayer::Update(float dt)
             {
                 if (showLoadingScene && g_clientExoApp)
                 {
-                    g_clientExoApp->guiSystem->ShowScene(0x21);
+                    g_clientExoApp->guiSystem->ShowScene(ScriptConst::GUI_LIGHT_LOADING);
                 }
                 return true;
             }
@@ -7282,7 +7282,7 @@ bool CutscenePlayer::Update(float dt)
                 warmUp = 1;
                 dt = 0.0f;
                 if (g_clientExoApp)
-                    g_clientExoApp->guiSystem->CloseScene(0x21);
+                    g_clientExoApp->guiSystem->CloseScene(ScriptConst::GUI_LIGHT_LOADING);
                 playAll = false;
                 break;
             case 1:
@@ -7320,7 +7320,7 @@ bool CutscenePlayer::Update(float dt)
         if (state == 7)
         {
             if (g_clientExoApp)
-                g_clientExoApp->guiSystem->CloseScene(0x21);
+                g_clientExoApp->guiSystem->CloseScene(ScriptConst::GUI_LIGHT_LOADING);
             return false;
         }
         break;
@@ -7343,11 +7343,11 @@ bool CutscenePlayer::Update(float dt)
     case 6:
     case 7:
         if (g_clientExoApp)
-            g_clientExoApp->guiSystem->CloseScene(0x21);
+            g_clientExoApp->guiSystem->CloseScene(ScriptConst::GUI_LIGHT_LOADING);
         return false;
     }
     if ((unsigned int)state <= 2 && showLoadingScene && g_clientExoApp)
-        g_clientExoApp->guiSystem->ShowScene(0x21);
+        g_clientExoApp->guiSystem->ShowScene(ScriptConst::GUI_LIGHT_LOADING);
     return true;
 }
 

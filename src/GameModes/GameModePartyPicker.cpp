@@ -297,7 +297,7 @@ void GameModePartyPicker::StageEntry::Refresh()
 // FUNCTION: 0x00765960
 bool GameModePartyPicker::HandleMessage(const ::ExitPartyPickerMessage &messageRef)
 {
-    g_clientExoApp->guiSystem->ShowScene(0x22);
+    g_clientExoApp->guiSystem->ShowScene(ScriptConst::GUI_FADETOBLACK_LOADING);
     phaseTimer = 0.0f;
     return leaving = true;
 }
@@ -1193,7 +1193,7 @@ void GameModePartyPicker::Leave(int arg)
         delete scratchWaypoint;
         scratchWaypoint = 0;
     }
-    g_clientExoApp->guiSystem->CloseScene(0x22);
+    g_clientExoApp->guiSystem->CloseScene(ScriptConst::GUI_FADETOBLACK_LOADING);
     for (unsigned int i = 0; i < entries.InlineSize(); ++i)
     {
         entries.GetOrDefault(i)->clone->ResetVisualState();
@@ -1313,8 +1313,8 @@ SmartData::SmartObject *GameModePartyPicker::Clone()
 void GameModePartyPicker::Update(float dt)
 {
     static const float s_idleSeconds = 2.0f;
-    GUI::GUIFadeToBlackLoading *fade =
-        static_cast<GUI::GUIFadeToBlackLoading *>(g_clientExoApp->guiSystem->Scene(0x22));
+    GUI::GUIFadeToBlackLoading *fade = static_cast<GUI::GUIFadeToBlackLoading *>(
+        g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_FADETOBLACK_LOADING));
     if (showing)
     {
         phaseTimer += dt;
@@ -1332,8 +1332,8 @@ void GameModePartyPicker::Update(float dt)
             g_clientExoApp->GetModule()->overrideArea->ActivateSavingPrevious();
             SetOpeningPoses();
             SetStageCamera();
-            g_clientExoApp->guiSystem->ShowScene(0x1b);
-            g_clientExoApp->guiSystem->CloseScene(0x22);
+            g_clientExoApp->guiSystem->ShowScene(ScriptConst::GUI_PARTY_PICKER);
+            g_clientExoApp->guiSystem->CloseScene(ScriptConst::GUI_FADETOBLACK_LOADING);
             UpdateCursorShape(dt);
             showing = false;
         }
@@ -1343,7 +1343,7 @@ void GameModePartyPicker::Update(float dt)
         phaseTimer += dt;
         if (!fade || (fade->behaviourMask & 1) || fade->fadeComplete || !(phaseTimer < s_idleSeconds))
         {
-            g_clientExoApp->guiSystem->CloseScene(0x1b);
+            g_clientExoApp->guiSystem->CloseScene(ScriptConst::GUI_PARTY_PICKER);
             leaving = false;
             finished = true;
         }
@@ -1467,7 +1467,7 @@ void GameModePartyPicker::Enter()
     _mm_store_ps(&savedCameraPosition.x, cameraRig->finalPosition.v);
     savedCameraOrientation = cameraRig->GetOrientation();
     savedCameraFov = cameraRig->GetFOV();
-    g_clientExoApp->GetGUISystem()->ShowScene(0x22);
+    g_clientExoApp->GetGUISystem()->ShowScene(ScriptConst::GUI_FADETOBLACK_LOADING);
     phaseTimer = 0.0f;
     showing = true;
     leaving = false;

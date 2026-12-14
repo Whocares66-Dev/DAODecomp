@@ -551,7 +551,7 @@ bool GUI::GUICharGenBase::HandleMessage(const CharGenEndMessage &message)
                         IGUISystem *gs = g_clientExoApp->guiSystem;
                         if (gs != 0)
                         {
-                            GUI::GUICharGen *sc = dynamic_cast<GUI::GUICharGen *>(gs->Scene(1));
+                            GUI::GUICharGen *sc = dynamic_cast<GUI::GUICharGen *>(gs->Scene(ScriptConst::GUI_CHAR_GEN));
                             if (sc != 0 && sc->paperdoll110 != 0)
                             {
                                 sc->paperdoll110->UpdateCharacterPortrait();

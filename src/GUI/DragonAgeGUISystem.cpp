@@ -3909,9 +3909,10 @@ Messages::BindingTextRegistry *Messages::GetBindingTextRegistry()
 // FUNCTION: 0x00613B40
 GUI::DragonAgeGUISystem::DragonAgeGUISystem()
     : GUISystem(), selectedBookPage(-1), minimapOpen(true), mapUpdateElapsed(0.0f), selectedChar(0xffffffff),
-      dragging(false), dragData(0), guiHighlights(ECBase::ECDynArray<HighlightInfo *>(0)), lastRingFullScreen(8),
-      followerForGui(0xffffffff), mainInterfaceOn(true), popupPending(false), dialogBoxUp(false), str1fc(L"standard"),
-      tooltipMovie(0), showRawFormattingTags(false), abilityScene(0), quickbarXMax(0), showBookBack(false)
+      dragging(false), dragData(0), guiHighlights(ECBase::ECDynArray<HighlightInfo *>(0)),
+      lastRingFullScreen(ScriptConst::GUI_INVENTORY), followerForGui(0xffffffff), mainInterfaceOn(true),
+      popupPending(false), dialogBoxUp(false), str1fc(L"standard"), tooltipMovie(0), showRawFormattingTags(false),
+      abilityScene(0), quickbarXMax(0), showBookBack(false)
 {
     MessageFactoryRegistry::Get()->RegisterText<GUI::InvokeCallbackMessage>(L"InvokeCallbackMessage");
     Messages::GetBindingTextRegistry()->RegisterBindingText<GUI::InvokeCallbackMessage>(L"InvokeCallbackMessage");
@@ -4039,12 +4040,12 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
     AddScene(GUICredits::SceneId, new GUICredits());
     AddScene(0x3f, new GUIScene(L"NewGame", L"NewGame", 6, 0, 0x20));
 
-    fullScreenRing.push_back(0);
-    fullScreenRing.push_back(8);
-    fullScreenRing.push_back(9);
-    fullScreenRing.push_back(0xf);
-    fullScreenRing.push_back(0x11);
-    fullScreenRing.push_back(0x14);
+    fullScreenRing.push_back(ScriptConst::GUI_CHARACTER_RECORD);
+    fullScreenRing.push_back(ScriptConst::GUI_INVENTORY);
+    fullScreenRing.push_back(ScriptConst::GUI_JOURNAL);
+    fullScreenRing.push_back(ScriptConst::GUI_MAP);
+    fullScreenRing.push_back(ScriptConst::GUI_OPTIONS);
+    fullScreenRing.push_back(ScriptConst::GUI_MAIN_MENU);
 
     dragData.Set(new DragData());
 }

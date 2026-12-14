@@ -1936,7 +1936,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
     if (msg.characterIndex < seeded->size())
     {
         IGUISystem *gs = g_clientExoApp->guiSystem;
-        cg = dynamic_cast<GUICharGen *>(gs->Scene(1));
+        cg = dynamic_cast<GUICharGen *>(gs->Scene(ScriptConst::GUI_CHAR_GEN));
         if (cg != 0 && cg->paperdoll110 != 0)
         {
             CharData charData;
