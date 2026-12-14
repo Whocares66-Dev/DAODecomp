@@ -4,8 +4,6 @@
 #include "GFxResourceWeakLib.h"
 #include "gfx/GFxResource.h"
 
-// === FROM GFxResourceLib.cpp ===
-
 // FUNCTION: 0x0090B0F0 GFxResourceKey::~GFxResourceKey
 
 // FUNCTION: 0x0090B110 GFxResourceWeakLib::ResourceNode::operator==
@@ -36,8 +34,6 @@ GFxResourceLib::ResourceSlot::ResourceSlot(GFxResourceWeakLib *plib, const GFxRe
 
 // FUNCTION: 0x0090B3D0 std::ghash_set<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc,GFxResourceLib::GFxResourcePtrHashFunc,std::ghashset_entry<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc> >::clear
 
-// === FROM GFxResourceWeakLib.cpp ===
-
 // FUNCTION: 0x0090B410 std::ghash_set<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp,GFxResourceWeakLib::ResourceNode::HashOp,std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp> >::remove_alt<GFxResourceKey>
 
 // FUNCTION: 0x0090B500 std::ghash_set<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp,GFxResourceWeakLib::ResourceNode::HashOp,std::ghashset_cached_entry<GFxResourceWeakLib::ResourceNode,GFxResourceWeakLib::ResourceNode::HashOp> >::add<GFxResourceWeakLib::ResourceNode>
@@ -60,11 +56,11 @@ bool GFxResource::AddRef_NotZero()
     {
         SInt32 refCount = RefCount;
         if (refCount == 0)
-            return 0;
+            return false;
         if (RefCount.CompareAndSet_NoSync(refCount, refCount + 1))
             break;
     }
-    return 1;
+    return true;
 }
 
 // FUNCTION: 0x0090B830
@@ -173,8 +169,6 @@ GFxResourceWeakLib::~GFxResourceWeakLib()
     for (ihash = Resources.begin(); ihash != Resources.end(); ++ihash)
         ihash->pResource->SetOwnerResourceLib(0);
 }
-
-// === FROM ResourceSlot.cpp ===
 
 // FUNCTION: 0x0090BE50
 GFxResourceLib::ResolveState GFxResourceWeakLib::BindResourceKey(GFxResourceLib::BindHandle *phandle,
