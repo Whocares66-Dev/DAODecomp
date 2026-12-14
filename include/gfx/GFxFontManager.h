@@ -190,7 +190,7 @@ class GFxFontManager : public GRefCountBase<GFxFontManager>
     FontSet CreatedFonts;
 
     GFxMovieDefImpl *pDefImpl;
-    GFxResourceWeakLib *pUnk18; // +0x18, zeroed by the constructor 0x009A0070 (0x009A00B1)
+    GFxResourceWeakLib *pWeakLib; // +0x18, the font resource library when there is no movie def; zeroed by 0x009A0070
 
     GFxFontManagerStates *pFontStates;
 

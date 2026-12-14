@@ -424,9 +424,10 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
 
         if (!pfontHandle && pfontProvider)
         {
-            GPtr<GFxFontResource> pfont(GFxFontResource::CreateFontResource(plookupFontName, lookupFlags, pfontProvider,
-                                                                            pDefImpl ? pDefImpl->GetWeakLib() : pUnk18),
-                                        GPtr<GFxFontResource>::Adopt);
+            GPtr<GFxFontResource> pfont(
+                GFxFontResource::CreateFontResource(plookupFontName, lookupFlags, pfontProvider,
+                                                    pDefImpl ? pDefImpl->GetWeakLib() : pWeakLib),
+                GPtr<GFxFontResource>::Adopt);
             if (pfont)
             {
                 Trace(psearchInfo, "Searching GFxFontProvider: \"", plookupFontName, "\" ", lookupFlags, " found.");
@@ -564,7 +565,7 @@ GFxFontManager::GFxFontManager(GFxMovieDefImpl *pdefImpl, GFxFontManagerStates *
 {
     pDefImpl = pdefImpl;
     pFontStates = pstates;
-    pUnk18 = 0;
+    pWeakLib = 0;
     CommonInit();
 }
 
