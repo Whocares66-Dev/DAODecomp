@@ -221,7 +221,7 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                             translation.y = 0.0f;
                             translation.z = 0.0f;
                             translation.w = 1.0f;
-                            if (!(unsigned char)Math::IsWithinTolerance(offset, 0.0f, Math::EPSILON))
+                            if (!Math::IsWithinTolerance(offset, 0.0f, Math::EPSILON))
                             {
                                 Quaternion rotation;
                                 rotation.x = 0.0f;

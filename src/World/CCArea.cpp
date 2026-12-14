@@ -2952,7 +2952,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
 
 namespace Math
 {
-int __cdecl IsWithinTolerance(float a, float b, float tolerance);
+bool __cdecl IsWithinTolerance(float a, float b, float tolerance);
 
 } // namespace Math
 // FUNCTION: 0x00683380
@@ -3003,7 +3003,7 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
                             float y = ReadFieldFLOAT(&handle, "YPosition", &success, 0.0f);
                             float placeableX = placeable->position.x;
                             if (!(x + Math::EPSILON < placeableX) && x - Math::EPSILON <= placeableX &&
-                                (unsigned char)Math::IsWithinTolerance(y, placeable->position.y, Math::EPSILON))
+                                Math::IsWithinTolerance(y, placeable->position.y, Math::EPSILON))
                             {
                                 int r1 = placeable->roomId1;
                                 room1 = ReadFieldINT(&handle, "RoomID1", &success, r1);

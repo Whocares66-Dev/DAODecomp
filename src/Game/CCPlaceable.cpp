@@ -1018,7 +1018,7 @@ void CCPlaceable::AIUpdate(float dt)
             if (ownRoom != 0)
             {
                 float darkness = ownRoom->GetDarknessLevel();
-                const unsigned char withinTolerance = Math::IsWithinTolerance(darkness, roomDarkness, Math::EPSILON);
+                const bool withinTolerance = Math::IsWithinTolerance(darkness, roomDarkness, Math::EPSILON);
                 if (!withinTolerance)
                 {
                     roomDarkness = darkness;

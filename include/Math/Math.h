@@ -5,7 +5,7 @@ namespace Math
 float __cdecl FastSin(float x);                                 // 0x004CB3E0
 float __cdecl ReciprocalNR(float x);                            // 0x004CB490
 float __cdecl HomogeneousLength(float *v);                      // 0x004EAD30
-int __cdecl IsWithinTolerance(float a, float b, float tol);     // 0x004EDDE0
+bool __cdecl IsWithinTolerance(float a, float b, float tol);    // 0x004EDDE0
 float __cdecl SineEaseLookup(float t);                          // 0x004EDF40
 float __cdecl FastSqrt(float x);                                // 0x0052CFF0
 float __stdcall Lerp(float fraction, float from, float to);     // 0x0063BF60
