@@ -90,7 +90,7 @@ void TexManager::EnableTexturePool()
 // FUNCTION: 0x00847C80
 void TexManager::TexturePool::RecreateTextures()
 {
-    if (g_graphics->f_c8)
+    if (g_graphics->defaultPoolTextures)
     {
         ShapeTable::Iterator it;
         for (shapes.Begin(it); it.valid; shapes.Next(it))

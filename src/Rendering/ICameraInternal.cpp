@@ -328,7 +328,7 @@ void Renderer::ICameraInternal::LoadSubmissionProgram()
     const int kind = queue->kind;
     if (kind == 1)
     {
-        ECBase::ECString name(g_graphics->strD0);
+        ECBase::ECString name(g_graphics->defaultSubmissionQueue);
         if (!name.empty())
         {
             SubmissionQueueProgram *program = static_cast<SubmissionQueueProgram *>(queue);

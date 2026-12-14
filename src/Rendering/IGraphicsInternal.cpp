@@ -167,7 +167,7 @@ void Eclipse::IGraphicsInternal::SetClearColor(const Renderer::ClearColor *rgba)
 void Eclipse::IGraphicsInternal::DrawOverlaySceneAndConsole()
 {
     g_lastAppliedMaterialPass = 0;
-    Graphics::ISceneInstance *scene = scene58->GetCamera()->GetScene();
+    Graphics::ISceneInstance *scene = currentScene->GetCamera()->GetScene();
     if (scene != 0)
     {
         Graphics::ICamera *view = scene->GetCamera();
@@ -185,12 +185,12 @@ void Eclipse::IGraphicsInternal::DrawOverlaySceneAndConsole()
 // FUNCTION: 0x005273B0
 void Eclipse::IGraphicsInternal::BeginPillarbox()
 {
-    if (scene58 != 0 && scene58->GetCamera() != 0)
+    if (currentScene != 0 && currentScene->GetCamera() != 0)
     {
-        const unsigned height = field54;
+        const unsigned height = windowHeight;
         if (height > 0)
         {
-            const unsigned screenWidth = field50;
+            const unsigned screenWidth = windowWidth;
             const float screenHeight = static_cast<float>(height);
             const float aspectRatio = screenWidth / screenHeight;
             if (aspectRatio > 16.0f / 9.0f)
@@ -199,7 +199,7 @@ void Eclipse::IGraphicsInternal::BeginPillarbox()
                 const int width = static_cast<int>(screenHeight * 16.0 / 9.0);
                 const int centerX = screenWidth >> 1;
                 const int x = centerX - width / 2;
-                Graphics::ICamera *camera = scene58->GetCamera();
+                Graphics::ICamera *camera = currentScene->GetCamera();
                 camera->SetViewport(x, 0, width, height);
                 if (fieldF0 != 0)
                 {
@@ -223,12 +223,12 @@ void Eclipse::IGraphicsInternal::EndPillarbox()
 {
     if (pillarboxOn != 0)
     {
-        if (scene58 != 0)
+        if (currentScene != 0)
         {
-            if (scene58->GetCamera() != 0)
+            if (currentScene->GetCamera() != 0)
             {
-                Graphics::ICamera *camera = scene58->GetCamera();
-                camera->SetViewport(0, 0, field50, field54);
+                Graphics::ICamera *camera = currentScene->GetCamera();
+                camera->SetViewport(0, 0, windowWidth, windowHeight);
             }
         }
         if (fieldF0 != 0)
@@ -310,19 +310,19 @@ void Eclipse::IGraphicsInternal::SetSimplePixelShaders(bool value)
 // FUNCTION: 0x00527770
 void Eclipse::IGraphicsInternal::SetFlag_0xC6(bool value)
 {
-    f_c6 = value;
+    useTextureInfix = value;
 }
 
 // FUNCTION: 0x00527780
 void Eclipse::IGraphicsInternal::SetFlag_0xC7(bool value)
 {
-    f_c7 = value;
+    characterLightRig = value;
 }
 
 // FUNCTION: 0x00527790
 ECBase::ECString &Eclipse::IGraphicsInternal::SetString_0xD0(const ECBase::ECString &value)
 {
-    return strD0 = value;
+    return defaultSubmissionQueue = value;
 }
 
 // FUNCTION: 0x005277A0
@@ -334,7 +334,7 @@ Graphics::IMoviePlayer *Eclipse::IGraphicsInternal::GetMoviePlayer()
 // FUNCTION: 0x005277B0
 void Eclipse::IGraphicsInternal::SetCurrentScene(Graphics::ISceneInstance *scene)
 {
-    scene58 = scene;
+    currentScene = scene;
     ApplyLightQuality();
 }
 
@@ -353,19 +353,19 @@ void Eclipse::IGraphicsInternal::DrawVignette()
 // FUNCTION: 0x00527810
 void Eclipse::IGraphicsInternal::SetCutsceneRunning()
 {
-    f_c9 = 1;
+    cutsceneRunning = 1;
 }
 
 // FUNCTION: 0x00527820
 void Eclipse::IGraphicsInternal::ClearCutsceneRunning()
 {
-    f_c9 = 0;
+    cutsceneRunning = 0;
 }
 
 // FUNCTION: 0x00527830
 bool Eclipse::IGraphicsInternal::IsCutsceneRunning()
 {
-    return f_c9;
+    return cutsceneRunning;
 }
 
 // FUNCTION: 0x00527840
@@ -464,11 +464,11 @@ Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int a7, int a8, V
 // FUNCTION: 0x00527A70
 void Eclipse::IGraphicsInternal::SetWindowSize(int width, int height)
 {
-    field50 = width;
-    field54 = height;
-    if (scene58 != 0 && scene58->GetCamera() != 0)
+    windowWidth = width;
+    windowHeight = height;
+    if (currentScene != 0 && currentScene->GetCamera() != 0)
     {
-        Graphics::ICamera *camera = scene58->GetCamera();
+        Graphics::ICamera *camera = currentScene->GetCamera();
         camera->SetViewport(0, 0, width, height);
     }
     Console::Console::Get()->SetViewportHeight(height);
@@ -505,26 +505,26 @@ void Eclipse::IGraphicsInternal::EnableGameRendering()
 bool Eclipse::IGraphicsInternal::ChangeDisplayMode(HWND__ *hwnd, int height, int width, bool fullscreen)
 {
     WaitForRenderThread();
-    int curW = field50;
-    int curH = field54;
+    int curW = windowWidth;
+    int curH = windowHeight;
     if (height == -1)
     {
-        fullscreen = f_c4;
+        fullscreen = isFullScreen;
         height = curH;
         width = curW;
     }
     bool result = renderer->AttachWindow(hwnd, &width, &height, !fullscreen);
     if (result == true)
     {
-        scene58->GetCamera()->SetViewport(0, 0, width, height);
+        currentScene->GetCamera()->SetViewport(0, 0, width, height);
         Console::Console::Get()->SetViewportHeight(height);
         Renderer::Renderer::CreateMainRenderTarget(3);
         MarkMixGuiMoviesDirty();
         g_fullscreen = fullscreen;
-        f_c4 = fullscreen;
+        isFullScreen = fullscreen;
         DisplaySettings settings = directDriver->GetDisplaySettings();
-        field50 = settings.width;
-        field54 = settings.height;
+        windowWidth = settings.width;
+        windowHeight = settings.height;
         if (GetMoviePlayer() != 0)
             GetMoviePlayer()->OnDeviceReset();
         Renderer::SelectDepthPath();
@@ -532,10 +532,10 @@ bool Eclipse::IGraphicsInternal::ChangeDisplayMode(HWND__ *hwnd, int height, int
     else
     {
         SetWindowSize(curW, curH);
-        field50 = curW;
-        field54 = curH;
+        windowWidth = curW;
+        windowHeight = curH;
     }
-    fieldED = result;
+    displayModeChanged = result;
     return result;
 }
 
@@ -579,10 +579,10 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
     GraphicsStructures::DestroyParticleVertexPools();
     if (overlay60 != 0)
         Renderer::Renderer::Destroy(overlay60);
-    if (scene58 != 0)
+    if (currentScene != 0)
     {
-        Graphics::ISceneInstance::Destroy(scene58);
-        scene58 = 0;
+        Graphics::ISceneInstance::Destroy(currentScene);
+        currentScene = 0;
     }
     if (renderer != 0)
         Renderer::Renderer::Destroy(renderer);
@@ -608,7 +608,7 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
 // FUNCTION: 0x00527E00
 void Eclipse::IGraphicsInternal::SetPlayerPosition(const Math::Vector4f *position)
 {
-    scene58->SetPlayerPosition(position);
+    currentScene->SetPlayerPosition(position);
 }
 
 Graphics::ISceneInstance *Eclipse::IGraphicsInternal::s_lastRenderedScene;
@@ -616,8 +616,8 @@ Graphics::ISceneInstance *Eclipse::IGraphicsInternal::s_lastRenderedScene;
 // FUNCTION: 0x00527E10
 void Eclipse::IGraphicsInternal::RenderScene(Graphics::ISceneInstance *scene)
 {
-    Graphics::ISceneInstance *old = scene58;
-    scene58 = scene;
+    Graphics::ISceneInstance *old = currentScene;
+    currentScene = scene;
     s_lastRenderedScene = scene;
     Graphics::ICamera *camera = scene->GetCamera();
     Renderer::Renderer *r = scene->offscreenTarget;
@@ -635,7 +635,7 @@ void Eclipse::IGraphicsInternal::RenderScene(Graphics::ISceneInstance *scene)
             r->EndRender(camera);
     }
     scene->ClearDrawFlag();
-    scene58 = old;
+    currentScene = old;
 }
 
 // FUNCTION: 0x00527E90
@@ -775,8 +775,8 @@ inline Eclipse::SameMovie::SameMovie(const GPtr<GFxMovieView> &movie) : movie(mo
 void Eclipse::IGraphicsInternal::ApplyLightQuality()
 {
     unsigned i;
-    if (scene58 != 0)
-        ApplySceneLightQuality(scene58);
+    if (currentScene != 0)
+        ApplySceneLightQuality(currentScene);
     for (i = 0; i < offscreenScenes.size(); i++)
     {
         Graphics::ISceneInstance *&p = offscreenScenes[i];
@@ -947,7 +947,7 @@ bool Eclipse::IGraphicsInternal::DestroyRegisteredObjects()
     Graphics::IBaseObject **it = objects.Begin();
     while (it != objects.End())
     {
-        scene58->RemoveObject(*it, false);
+        currentScene->RemoveObject(*it, false);
         delete *it;
         ++it;
     }
@@ -1002,15 +1002,15 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
     if (g_currentFrameBufferEffects != 0)
         g_currentFrameBufferEffects->enabled = fbFlagSaved;
     g_offscreenPassDisableFlag = dat1ead4Saved;
-    Renderer::ShadowMaps::Update(scene58, Renderer::ResolveCamera(scene58->GetCamera()));
+    Renderer::ShadowMaps::Update(currentScene, Renderer::ResolveCamera(currentScene->GetCamera()));
     if (gameRenderingFlag == 0)
         renderer->Clear();
-    renderer->BeginRender(scene58->GetCamera());
+    renderer->BeginRender(currentScene->GetCamera());
     if (s_worldVisible)
     {
         if (gameRenderingFlag != 0)
             g_finalScenePass = 1;
-        RenderScene(scene58);
+        RenderScene(currentScene);
     }
     bool screenshotSaved = false;
     if (gameRenderingFlag != 0)
@@ -1038,7 +1038,7 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
         DrawGuiMovies();
     }
     DrawOverlaySceneAndConsole();
-    renderer->EndRender(scene58->GetCamera());
+    renderer->EndRender(currentScene->GetCamera());
     {
         IGameRenderOperation **vbeg;
         IGameRenderOperation **vend;
@@ -1298,7 +1298,7 @@ bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, u
 
     SetWindowSize(width, height);
     g_fullscreen = fullscreen;
-    f_c4 = fullscreen;
+    isFullScreen = fullscreen;
 
     if (gameRenderingFlag != 0)
     {
@@ -1336,8 +1336,8 @@ bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, u
 void Eclipse::IGraphicsInternal::TickScene(Graphics::ISceneInstance *scene, bool tickFaces, bool stepWorld,
                                            bool frameFirst)
 {
-    Graphics::ISceneInstance *saved = scene58;
-    scene58 = scene;
+    Graphics::ISceneInstance *saved = currentScene;
+    currentScene = scene;
     Graphics::ISceneInstance *s = scene;
     GraphicsStructures::SceneCamera *camera = static_cast<GraphicsStructures::SceneCamera *>(s->GetCamera());
     Graphics::MaterialPass::ResetFrameStat();
@@ -1363,7 +1363,7 @@ void Eclipse::IGraphicsInternal::TickScene(Graphics::ISceneInstance *scene, bool
     }
     s->BeginEmitterUpdate(camera->innerCamera);
     s->WaitEmitterUpdate();
-    scene58 = saved;
+    currentScene = saved;
 }
 
 // FUNCTION: 0x0052A150
@@ -1372,7 +1372,7 @@ void Eclipse::IGraphicsInternal::ResetDevice()
     WaitForRenderThread();
     int a = vf40();
     int b = GetFrequency();
-    renderThreadDriver->SetDisplayMode(&a, &b, f_c4 == 0);
+    renderThreadDriver->SetDisplayMode(&a, &b, isFullScreen == 0);
     if (fieldF0 != 0)
         fieldF0->OnDeviceReset();
     if (gameRenderingFlag)
@@ -1389,7 +1389,7 @@ void Eclipse::IGraphicsInternal::ResetDevice()
     {
         (*it)->Restore();
     }
-    f_cb = true;
+    deviceReady = true;
     f_115 = true;
     Renderer::SelectDepthPath();
 }
@@ -1407,18 +1407,18 @@ void Eclipse::IGraphicsInternal::HandleDeviceEvents()
         if (s != 0)
             s->OnDeviceReset();
         r = renderer;
-        f_c4 = r->IsFullScreen();
+        isFullScreen = r->IsFullScreen();
         f_115 = true;
     }
-    else if (fieldED == true)
+    else if (displayModeChanged == true)
     {
         Renderer::ScaleformRenderer *s = fieldF0;
-        fieldED = false;
+        displayModeChanged = false;
         if (s != 0)
             s->OnDeviceReset();
         f_115 = true;
     }
-    if (f_cb == false)
+    if (deviceReady == false)
     {
         WaitForRenderThread();
         renderer->RecoverDevice();
@@ -1438,7 +1438,7 @@ void Eclipse::IGraphicsInternal::HandleDeviceEvents()
         {
             (*p)->Restore();
         }
-        f_cb = true;
+        deviceReady = true;
         f_115 = true;
     }
 }
@@ -1488,10 +1488,10 @@ void Eclipse::IGraphicsInternal::UpdateFrame(bool stepWorld)
     {
         if (stepWorld)
         {
-            bool simulationEnabled = scene58->IsPhysicsSimulationEnabled();
-            scene58->SetPhysicsSimulationEnabled(false);
-            scene58->UpdatePhysics();
-            scene58->SetPhysicsSimulationEnabled(simulationEnabled);
+            bool simulationEnabled = currentScene->IsPhysicsSimulationEnabled();
+            currentScene->SetPhysicsSimulationEnabled(false);
+            currentScene->UpdatePhysics();
+            currentScene->SetPhysicsSimulationEnabled(simulationEnabled);
         }
         WaitForRenderThread();
         Graphics::MaterialPass::ResetParameterPool();
@@ -1512,7 +1512,7 @@ void Eclipse::IGraphicsInternal::UpdateFrame(bool stepWorld)
             firstScene = false;
         }
     }
-    TickScene(scene58, true, stepWorld, firstScene);
+    TickScene(currentScene, true, stepWorld, firstScene);
 }
 
 // FUNCTION: 0x0052A600
@@ -1567,16 +1567,16 @@ void Eclipse::IGraphicsInternal::RenderFrame(bool present)
 // FUNCTION: 0x0052AC20
 Eclipse::IGraphicsInternal::IGraphicsInternal()
     : objects(0), pillarboxOn(false), mutex18(true, 0), offscreenScenes(0), str74(L"RenderComponent"), event90(0, 0),
-      screenshotSequence(), f_c9(0), applicationTimePaused(0), f_cb(true), strD0(), fieldF0(0),
-      guiMovies(GuiMovieEntry()), objD(0), objE(0), vignetteMaterial(0), vignetteMesh(0), gameRenderingFlag(0),
-      f_115(false), renderCommandTask(0), vecRange(0), screenshotName(), hideInterface(0), field158(0), vec15C(0),
-      loadingScreenOn(false), loadingTask(0), deferredDeletes(0)
+      screenshotSequence(), cutsceneRunning(0), applicationTimePaused(0), deviceReady(true), defaultSubmissionQueue(),
+      fieldF0(0), guiMovies(GuiMovieEntry()), objD(0), objE(0), vignetteMaterial(0), vignetteMesh(0),
+      gameRenderingFlag(0), f_115(false), renderCommandTask(0), vecRange(0), screenshotName(), hideInterface(0),
+      field158(0), vec15C(0), loadingScreenOn(false), loadingTask(0), deferredDeletes(0)
 {
-    field50 = 0x400;
-    field54 = 0x300;
+    windowWidth = 0x400;
+    windowHeight = 0x300;
     frameSeconds = 0.0f;
     overlay60 = 0;
-    scene58 = 0;
+    currentScene = 0;
     sceneTime = 0.0;
     renderer = 0;
     applicationTime = 0.0;
@@ -1585,13 +1585,13 @@ Eclipse::IGraphicsInternal::IGraphicsInternal()
     renderThreadDriver = 0;
     submitDriver = 0;
     unk38 = 0;
-    f_c4 = false;
+    isFullScreen = false;
     f_c5 = false;
-    f_c6 = true;
-    f_c7 = false;
-    f_c8 = 0;
+    useTextureInfix = true;
+    characterLightRig = false;
+    defaultPoolTextures = 0;
     rendererReloadRequested = false;
-    fieldED = false;
+    displayModeChanged = false;
     screenshotSequenceFrame = 0;
 }
 
@@ -1610,13 +1610,13 @@ inline Renderer::ScaleformRenderer *Eclipse::IGraphicsInternal::GetScaleformRend
 // FUNCTION: 0x0052AE30
 inline bool Eclipse::IGraphicsInternal::GetFlag_0xCB()
 {
-    return f_cb;
+    return deviceReady;
 }
 
 // FUNCTION: 0x0052AE40
 inline void Eclipse::IGraphicsInternal::SetFlag_0xCB(bool value)
 {
-    f_cb = value;
+    deviceReady = value;
 }
 
 // FUNCTION: 0x0052AE50
@@ -1628,13 +1628,13 @@ inline bool Eclipse::IGraphicsInternal::IsGameRenderingEnabled()
 // FUNCTION: 0x0052AE60
 inline Graphics::ISceneInstance *Eclipse::IGraphicsInternal::GetCurrentScene()
 {
-    return scene58;
+    return currentScene;
 }
 
 // FUNCTION: 0x0052AE70
 inline bool Eclipse::IGraphicsInternal::IsFullScreen()
 {
-    return f_c4;
+    return isFullScreen;
 }
 
 // FUNCTION: 0x0052AE80
@@ -1661,7 +1661,7 @@ bool Eclipse::IGraphicsInternal::s_worldVisible = true;
 
 inline int Eclipse::IGraphicsInternal::vf40()
 {
-    return field50;
+    return windowWidth;
 }
 
 // folded in the exe with Stub::GetDword_0x5C (0x00874E40)
@@ -1673,13 +1673,13 @@ inline Renderer::Renderer *Eclipse::IGraphicsInternal::GetRenderer()
 // folded in the exe with GraphicsStructures::StreamDataXMLBuilder::GetFrequency (0x00587390)
 inline int Eclipse::IGraphicsInternal::GetFrequency()
 {
-    return field54;
+    return windowHeight;
 }
 
 // folded in the exe with FacialAnimation::FacialAnimationManager::SetIgnoreVoicePosition (0x0084D370)
 inline void Eclipse::IGraphicsInternal::SetIgnoreVoicePosition(unsigned char flag)
 {
-    f_c8 = flag;
+    defaultPoolTextures = flag;
 }
 
 // folded in the exe with Stub::DeleteObject (0x00869960)

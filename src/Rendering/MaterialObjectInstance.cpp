@@ -1236,7 +1236,7 @@ void Graphics::MaterialObjectInstance::ApplyDeclaredTextures(const ECBase::ECStr
     MaterialObject *obj = materialObject.Get();
     ECBase::ECDynArray<MaterialTextureDeclaration> *decls = obj->GetDeclaredTextures();
     int count = decls->size();
-    bool useInfix = g_graphics->f_c6;
+    bool useInfix = g_graphics->useTextureInfix;
     ECBase::ECString name;
     for (int i = 0; i < count; ++i)
     {
@@ -1272,7 +1272,7 @@ void Graphics::MaterialObjectInstance::ApplyDeclaredTextures(const ECBase::ECStr
 void Graphics::MaterialObjectInstance::ApplyLightmapTexture(const wchar_t *name)
 {
     ECBase::ECDynArray<MaterialTextureDeclaration> *decls = materialObject.Get()->GetDeclaredTextures();
-    bool flag = g_graphics->f_c6;
+    bool flag = g_graphics->useTextureInfix;
     unsigned int count = decls->InlineSize();
     ECBase::ECString texName;
     MaterialParameterNames *names = MaterialParameterNames::Get();

@@ -180,9 +180,9 @@ class IGraphicsInternal : public IGraphics
     float frameSeconds;                                             // +0x3C
     double applicationTime;                                         // +0x40
     double sceneTime;                                               // +0x48
-    int field50;                                                    // +0x50 (width)
-    int field54;                                                    // +0x54 (height)
-    Graphics::ISceneInstance *scene58;                              // +0x58
+    int windowWidth;                                                // +0x50
+    int windowHeight;                                               // +0x54
+    Graphics::ISceneInstance *currentScene;                         // +0x58
     Renderer::Renderer *renderer;                                   // +0x5C
     Renderer::Renderer *overlay60;                                  // +0x60
     ECBase::ECDynArray<Graphics::ISceneInstance *> offscreenScenes; // +0x64
@@ -194,18 +194,18 @@ class IGraphicsInternal : public IGraphics
     Renderer::ThreadedGraphicsDriver *threadedDriver;               // +0xB8
     Graphics::GraphicsDriver *renderThreadDriver;                   // +0xBC
     Graphics::GraphicsDriver *submitDriver;                         // +0xC0
-    bool f_c4;                                                      // +0xC4 (fullscreen)
+    bool isFullScreen;                                              // +0xC4
     bool f_c5;                                                      // +0xC5
-    bool f_c6;                                                      // +0xC6
-    bool f_c7;                                                      // +0xC7
-    unsigned char f_c8;                                             // +0xC8
-    bool f_c9;                                                      // +0xC9
+    bool useTextureInfix;                                           // +0xC6
+    bool characterLightRig;                                         // +0xC7
+    unsigned char defaultPoolTextures;                              // +0xC8
+    bool cutsceneRunning;                                           // +0xC9
     unsigned char applicationTimePaused;                            // +0xCA
-    bool f_cb;                                                      // +0xCB
+    bool deviceReady;                                               // +0xCB
     char padCC[4];
-    ECBase::ECString strD0;       // +0xD0
-    bool rendererReloadRequested; // +0xEC
-    bool fieldED;                 // +0xED
+    ECBase::ECString defaultSubmissionQueue; // +0xD0
+    bool rendererReloadRequested;            // +0xEC
+    bool displayModeChanged;                 // +0xED
     char padEE[2];
     Renderer::ScaleformRenderer *fieldF0;               // +0xF0
     DefaultSet<GuiMovieEntry> guiMovies;                // +0xF4

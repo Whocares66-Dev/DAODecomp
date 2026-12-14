@@ -575,7 +575,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
 {
     if (flags == 0)
     {
-        if (!g_graphics->f_c8)
+        if (!g_graphics->defaultPoolTextures)
         {
             flags = 1;
         }
@@ -891,7 +891,7 @@ void TexManager::TextureManager::ReloadTextures(bool all)
 {
     Multithreading::ScopedLock lock(&mutexB0, true);
     texturePool->RecreateTextures();
-    if (g_graphics->f_c8)
+    if (g_graphics->defaultPoolTextures)
     {
         ECResMan::Manager()->LoadRimTextures();
     }
@@ -1040,7 +1040,7 @@ int TexManager::GetTextureHeight(const ECBase::ECString &name)
 bool TexManager::DDSResourceHelper::LoadResource(unsigned char *ddsBytes, unsigned size, Resource *resource,
                                                  void **outObject, unsigned *outObjectSize)
 {
-    const unsigned char poolFlag = g_graphics->f_c8;
+    const unsigned char poolFlag = g_graphics->defaultPoolTextures;
     TextureManager::TexturePtr *handle = new TextureManager::TexturePtr(0);
     *handle = TextureManager::Get()->MakeTextureHandle(ddsBytes, size, 0, poolFlag == 0);
     if (handle->target != 0)
