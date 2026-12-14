@@ -17,7 +17,7 @@ class IPhysicsScene;
 class IPhysicsWorld
 {
   public:
-    virtual __forceinline ~IPhysicsWorld()
+    virtual ~IPhysicsWorld()
     {
     }
     virtual void BeginUpdate() = 0;
