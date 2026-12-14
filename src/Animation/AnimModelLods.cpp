@@ -28,7 +28,6 @@ extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 extern ECBase::ECString g_emptyString;
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern unsigned int g_graphicsThreadId;
 
 typedef AnimModelLods::ModelMap ModelCollection;
 typedef ModelCollection::Tree LodModelMap;
@@ -36,7 +35,7 @@ typedef ModelCollection::Tree LodModelMap;
 static __forceinline void ClearLodMap(AnimModelLods *self, AnimModelLods::ModelMap &mapField)
 {
     LodModelMap &models = mapField.entries;
-    const int count = (models.size());
+    const int count = models.size();
     for (int i = 0; i < count; ++i)
     {
         self->Queue(models[i]);
@@ -174,10 +173,10 @@ void AnimModelLods::Queue(Graphics::IBaseObject *model)
 {
     if (!KeyedEntryList::ReleaseIfListed(model))
     {
-        if ((int)Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
+        if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
         {
             Multithreading::Task *task = new ModelDeleteTask(model);
-            (Multithreading::ThreadManager::Get())->QueueTask(task, 0);
+            Multithreading::ThreadManager::Get()->QueueTask(task, 0);
             return;
         }
         delete model;
@@ -253,18 +252,13 @@ static inline bool NextModel(ModelCollection &models, ModelCollection::Iterator 
     return position.valid;
 }
 
-static inline Graphics::IBaseObject *const &ModelAt(ModelCollection &models, const ModelCollection::Iterator &position)
-{
-    return models.Value(position);
-}
-
 static __forceinline void DiscardCurrentModel(AnimModelLods &owner, ModelCollection::Iterator &position)
 {
     if (FirstModel(owner.mapA, position))
     {
         do
         {
-            if (ModelAt(owner.mapA, position) == owner.currentModel)
+            if (owner.mapA.Value(position) == owner.currentModel)
             {
                 owner.mapA.Erase(position);
                 break;
@@ -280,7 +274,7 @@ static __forceinline void RecycleCurrentModel(AnimModelLods &owner, ModelCollect
     {
         do
         {
-            if (ModelAt(owner.mapA, position) == owner.currentModel)
+            if (owner.mapA.Value(position) == owner.currentModel)
                 return;
         } while (NextModel(owner.mapA, position));
     }
