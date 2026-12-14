@@ -491,9 +491,12 @@ unsigned int FloatyLayer::AddFloaty(CCObject *owner, int kind)
     return 0;
 }
 
-static inline unsigned int &MessageCount(Map<unsigned int, unsigned int> &counts, CGameObject *target)
+typedef Map<unsigned int, unsigned int> MessageCounts;
+
+static inline unsigned int &MessageCount(MessageCounts &counts, const CGameObject *target)
 {
-    return counts.entries[target->CGameObject_data.Get()];
+    const unsigned int id = target->CGameObject_data.Get();
+    return counts.entries[id];
 }
 
 // FUNCTION: 0x0063E5B0
@@ -514,7 +517,7 @@ void FloatyLayer::Update()
     batchUpdatePositionsScalesAlphas.ReserveIfAboveSize(count * 5);
     batchUpdateOffsets.ReserveIfAboveSize(count);
 
-    Map<unsigned int, unsigned int> messageCounts;
+    MessageCounts messageCounts;
 
     {
         Map<unsigned int, Floaty *>::Iterator it;

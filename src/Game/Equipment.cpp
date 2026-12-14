@@ -80,24 +80,19 @@ int EquipmentItemIteratorImpl::CurrentId()
 ItemLocationKey EquipmentItemIteratorImpl::CurrentLocation()
 {
     ItemLocationKey temp((UninitializedItemLocationKey()));
-    unsigned int slot;
     if (liveSlots.IsValid())
     {
-        slot = liveSlots.CurrentLocation(&temp)->slot;
+        return ItemLocationKey(0, 0, ItemLocationKeySlotSet(liveSlots.CurrentLocation(&temp)->slot, -1));
     }
-    else if (set0.IsValid())
+    if (set0.IsValid())
     {
-        return ItemLocationKey(0, ItemLocationKeySlotSet(set0.CurrentLocation(&temp)->slot, 0));
+        return ItemLocationKey(0, 0, ItemLocationKeySlotSet(set0.CurrentLocation(&temp)->slot, 0));
     }
-    else if (set1.IsValid())
+    if (set1.IsValid())
     {
-        return ItemLocationKey(0, ItemLocationKeySlotSet(set1.CurrentLocation(&temp)->slot, 1));
+        return ItemLocationKey(0, 0, ItemLocationKeySlotSet(set1.CurrentLocation(&temp)->slot, 1));
     }
-    else
-    {
-        slot = 0xff;
-    }
-    return ItemLocationKey(0, ItemLocationKeySlotSet(slot, -1));
+    return ItemLocationKey(0, 0, ItemLocationKeySlotSet(0xff, -1));
 }
 
 // FUNCTION: 0x007973A0

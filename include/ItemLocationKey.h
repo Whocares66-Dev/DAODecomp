@@ -101,16 +101,8 @@ struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail
     {
     }
     ItemLocationKey(unsigned int i, unsigned int g, const ItemLocationKeySlotSet &ss)
-        : ItemLocationKeyHead(i, g), ItemLocationKeyTail(ss)
+        : ItemLocationKeyHead(i, g), ItemLocationKeyTail(UninitializedItemLocationKey())
     {
-    }
-    // EquipmentItemIteratorImpl::CurrentLocation 0x007972B0: the head, the slot
-    // and set, then the last two words in the executable's order (high first),
-    // as SlotItemLocation::FindItemLocation 0x007F5080 writes them.
-    ItemLocationKey(__int64 headBits, const ItemLocationKeySlotSet &ss)
-        : ItemLocationKeyTail(UninitializedItemLocationKey())
-    {
-        *reinterpret_cast<__int64 *>(&index) = headBits;
         ItemLocationKeySlotSet::operator=(ss);
         ItemLocationKeyTail &tail = *this;
         tail.reserved10 = -1;
