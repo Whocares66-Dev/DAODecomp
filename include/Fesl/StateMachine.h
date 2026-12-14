@@ -38,7 +38,7 @@ class StateMachine
 
   public:
     ConnectionStateHandler *activeHandler; // +0x24
-    int unk28;
+    int previousKey;                       // +0x28, key of the handler left last (-1 before the first change)
 };
 
 } // namespace Fesl

@@ -2879,7 +2879,7 @@ Fesl::AchievementGroup *Fesl::AchievementManagerImpl::PrimarySlot28(const char *
 // FUNCTION: 0x00440070
 Fesl::AchievementManagerImpl::AchievementManagerImpl(ServiceHubImpl *hub)
 {
-    unk3C = hub;
+    serviceHub = hub;
     lastStatus = 0;
     positivePointAwardCount = 0;
     offlineAwardCount = 0;
@@ -3011,7 +3011,7 @@ Fesl::AchievementManagerImpl::~AchievementManagerImpl()
     DAT_00C1D9E4->RemoveListener(this);
     DAT_00C1DA20->RemoveStateListener(this);
     lastStatus = 0;
-    unk3C = 0;
+    serviceHub = 0;
     positivePointAwardCount = 0;
 }
 
@@ -3407,7 +3407,7 @@ void Fesl::AchievementManagerImpl::vf10()
     {
         typedef void (AchievementManagerImpl::*CallbackMethod)(TxnPacket *, int);
         CallbackMethod m = &AchievementManagerImpl::FUN_0043DA00;
-        Transactor *request = unk3C->GetService1()->vf00();
+        Transactor *request = serviceHub->GetService1()->vf00();
         {
             MemberCallback cb(this, m);
             request->RegisterHandler(&g_achiCmdAchievementStatusChange, cb, 0);

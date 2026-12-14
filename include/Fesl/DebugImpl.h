@@ -44,7 +44,7 @@ class DebugImpl : public Debug
         void (*flushCallback)();                                        // +0x08
         void(__cdecl *assertCallback)(const char *, const char *, int); // +0x08
     };
-    int unk0C;               // +0x0C
+    int outputContext;       // +0x0C, first argument of outputCallback
     char *buffer;            // +0x10
     unsigned int bufferSize; // +0x14
     DirtySDK::NetCrit crit;  // +0x18 ("PlasmaLoggingCrit")

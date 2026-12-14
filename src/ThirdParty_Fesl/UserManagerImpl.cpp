@@ -99,19 +99,19 @@ UserManagerImpl::UserManagerImpl(ServiceHubImpl *)
     entries.Init(10, false, false);
     callbacks.Init(5, false, false);
     currentUser = 0;
-    unk34[0] = 0;
-    unkB8 = 0;
+    currentUserName[0] = 0;
+    currentUserId = 0;
 }
 
 // FUNCTION: 0x00442580
 void UserManagerImpl::SetCurrentUser(const char *source, unsigned __int64 id)
 {
-    char *name = unk34;
+    char *name = currentUserName;
     if (!source)
         *name = 0;
     else
         strncpy(name, source, 0x80);
-    unkB8 = id;
+    currentUserId = id;
 }
 
 // FUNCTION: 0x00442710

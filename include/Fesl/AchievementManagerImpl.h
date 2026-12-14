@@ -112,7 +112,7 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     char pad0C[4];
     AchievementSource client;
     int lastStatus;
-    ::ServiceHubImpl *unk3C;
+    ::ServiceHubImpl *serviceHub;
     int positivePointAwardCount; // +0x40
     int offlineAwardCount;       // +0x44, number of IDs passed to 0x004419B0
     int state;

@@ -53,11 +53,11 @@ class UserManagerImpl : public UserManager
     }
     virtual char *FUN_004431F0() // slot 11, 0x004431F0
     {
-        return unk34;
+        return currentUserName;
     }
     virtual __int64 vf30() // slot 12, 0x00443200
     {
-        return unkB8;
+        return currentUserId;
     }
     virtual void vf34(__int64 *ids, unsigned count, const char **namespaces,
                       const UserCallback &callback); // slot 13, 0x00443D00
@@ -90,8 +90,8 @@ class UserManagerImpl : public UserManager
 
     UserRecordList entries;     // +0x04
     UserInfo *currentUser;      // +0x30
-    char unk34[0x84];           // +0x34
-    __int64 unkB8;              // +0xB8
+    char currentUserName[0x84]; // +0x34
+    __int64 currentUserId;      // +0xB8
     ListenerList listeners;     // +0xC0
     UserCallbackList callbacks; // +0x100
 };

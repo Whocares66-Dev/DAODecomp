@@ -1492,7 +1492,7 @@ int DateRangeFilter::CompareDate(const FeslDate *date) const
 void Fesl::DebugImpl::SetOutputCallback(int context, void(__cdecl *callback)(int, const char *))
 {
     outputCallback = callback;
-    unk0C = context;
+    outputContext = context;
 }
 
 // FUNCTION: 0x0041DDB0
@@ -1534,7 +1534,7 @@ void __cdecl Fesl::DebugImpl::Printf(unsigned size, const char *format, ...)
         va_list args;
         va_start(args, format);
         vsprintf(buffer, format, args);
-        outputCallback(unk0C, buffer);
+        outputCallback(outputContext, buffer);
         DirtySDK::NetCritLeave(&crit);
     }
 }
@@ -4469,7 +4469,7 @@ Fesl::DebugImpl::DebugImpl()
 {
     outputCallback = FUN_0041DF70;
     flushCallback = NoOp;
-    unk0C = 0;
+    outputContext = 0;
     bufferSize = 0x400;
     buffer = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(bufferSize, 0));
     memset(buffer, 0, bufferSize);
@@ -10143,7 +10143,7 @@ void Fesl::StateMachine::EnterState(unsigned key, const void *arg)
 {
     if (activeHandler)
     {
-        unk28 = activeHandler->key;
+        previousKey = activeHandler->key;
         activeHandler->OnDeactivate(key);
         activeHandler = 0;
     }
@@ -11144,7 +11144,7 @@ Fesl::TitleParametersImpl *FUN_0042ECA0(const char *sku, const char *version, co
 Fesl::StateMachine::StateMachine()
 {
     activeHandler = 0;
-    unk28 = -1;
+    previousKey = -1;
 }
 
 // FUNCTION: 0x0042EFB0
