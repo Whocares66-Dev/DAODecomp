@@ -30,7 +30,7 @@ class TransformBuilder : public XMLParser3000::XMLNodeBuilder
     virtual void EndElement(const wchar_t *name);
     void ApplyToMatrix(Math::Matrix4x4f &matrix, Math::Vector4f &rotation, Math::Vector4f &translation,
                        Math::Vector4f &scale);
-    __forceinline unsigned size()
+    unsigned size()
     {
         return TransformBuilder_data.size();
     }
