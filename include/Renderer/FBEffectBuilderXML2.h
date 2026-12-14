@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for Renderer::FBEffectBuilderXML2: verify and
-// fix; every line is from what matched files prove. sizeof 0x38 (structs.csv /
-// matched files), 1 virtual slots own, 0 overrides.
+// sizeof 0x38; 1 virtual slot of its own, 0 overrides.
 #include "XMLParser2/ExpatApi.h"
 #include "Core/ListQueue.h"
 #include <vector>

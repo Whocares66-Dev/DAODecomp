@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for Renderer::EmitterManager: verify and fix;
-// every line is from what matched files prove. sizeof 0x64 (structs.csv /
-// matched files), 0 virtual slots own, 6 overrides.
+// sizeof 0x64; 0 virtual slots of its own, 6 overrides.
 #include "ECBase/ECDynArray.h"
 #include "Graphics/ISceneSubManager.h"
 #include "Multithreading/TaskGroup.h"
@@ -29,7 +27,7 @@ class EmitterManager : public Graphics::ISceneSubManager
     static int s_updateEnabled;
 
     Multithreading::TaskGroup taskGroup;                                       // +0xC
-    ECBase::ECDynArray<Physics::Contact> contacts;                             // +0x40 structs.csv
+    ECBase::ECDynArray<Physics::Contact> contacts;                             // +0x40
     ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *> splatEmitters; // +0x50
     bool lockSplatBuffers;                                                     // +0x60
     char pad_0061[0x3]; // +0x61 to the end, nothing proves a field

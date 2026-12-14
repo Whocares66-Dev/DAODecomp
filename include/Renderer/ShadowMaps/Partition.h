@@ -1,12 +1,12 @@
 #pragma once
 // Renderer::ShadowMaps::Partition: one cascade of the shadow map set. Size
-// 0x6D0 (structs.csv: `push 0x6D0` as the element size of the vector
+// 0x6D0 (`push 0x6D0` as the element size of the vector
 // constructor iterator at 0x004554C0 in SetPartitions; constructor 0x00453B40,
 // destructor 0x00453870). Not polymorphic (no RTTI, no vftable store in the
 // constructor); 16-aligned through its Matrix4x4f and Vector4f members (0x6D0
-// is a multiple of 16). Members: structs.csv rows, each with its witness there;
+// is a multiple of 16). Members: each with its witness there;
 // the compiler supplies alignment gaps. partitionMask/partitionIndex: the constructor
-// stores 0 and -1 (0x00453B40, matched).
+// stores 0 and -1 (0x00453B40).
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector4f.h"
 #include "Math/Vector3f.h"

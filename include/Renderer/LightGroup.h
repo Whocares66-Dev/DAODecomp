@@ -6,7 +6,7 @@
 // Size 0x10, proven three ways:
 // - LightState::LightState 0x0046B94C constructs four groups in place at +0x00,
 // +0x10, +0x20 and +0x30
-//   (call 0x0046AFD0 on this, [esi+0x10], [esi+0x20], [esi+0x30]; structs.csv
+//   (call 0x0046AFD0 on this, [esi+0x10], [esi+0x20], [esi+0x30]
 //   LightState.dynamicGroup..ambientGroup);
 // - the constructor 0x0046AFD0 is `push 0; call 0x0040D610` on this,
 // ECDynArray<unsigned int>'s constructor (the engine's

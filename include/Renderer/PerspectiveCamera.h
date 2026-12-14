@@ -1,7 +1,7 @@
 #pragma once
-// Renderer::PerspectiveCamera: ICameraInternal with a perspective projection.
-// 0x150 bytes (structs.csv), vftable 0x00B58604: ICameraInternal's slots with
-// 0, 2, 3, 7, 17, 20, 21, 26, 29, 30, 33 and 40 overridden, SetProjectionParameters new at 41.
+// Renderer::PerspectiveCamera: ICameraInternal with a perspective projection. 0x150 bytes, vftable 0x00B58604:
+// ICameraInternal's slots with 0, 2, 3, 7, 17, 20, 21, 26, 29, 30, 33 and 40 overridden, SetProjectionParameters new at
+// 41.
 #include <stddef.h>
 #include "Renderer/ICameraInternal.h"
 namespace Math
