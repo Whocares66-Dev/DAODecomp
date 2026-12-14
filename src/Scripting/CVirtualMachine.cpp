@@ -1149,9 +1149,8 @@ int CVirtualMachine::StackPopEngineStructure(int type, void *out)
     {
         return 0;
     }
-    // The destination is one VM slot. Its pointer type depends on the tag checked above.
-    void *copy = implementer->CopyGameDefinedStructure(type, value);
-    memcpy(out, &copy, sizeof(copy));
+    // The destination is a pointer of the type the tag checked above names.
+    *static_cast<void **>(out) = implementer->CopyGameDefinedStructure(type, value);
     stack.Truncate(n);
     return 1;
 }
