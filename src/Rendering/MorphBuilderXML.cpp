@@ -283,7 +283,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
 {
     if (list.InlineSize() == 0 || owner == 0)
     {
-        flag64 = true;
+        built = true;
         return;
     }
     unsigned int n = list.InlineSize();
@@ -343,7 +343,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
             }
         }
         nodeInfo.vertexStream = owner->CreateVertexStream(data, bytes, Graphics::UsageWriteOnly, 1, false, false);
-        flag64 = true;
+        built = true;
         ::operator delete(data);
         list.DestroyAll(false);
         return;
@@ -354,7 +354,7 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
 GraphicsStructures::MorphNodeXMLBuilder::MorphNodeXMLBuilder(Graphics::GraphicsDriver *owner) : list(0)
 {
     this->owner = owner;
-    flag64 = false;
+    built = false;
 }
 
 // folded in the exe with Stub::GetAddress_0x10 (0x00818630)
@@ -459,7 +459,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
             const unsigned offset = data.offset;
             const void *bytes = Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(base, offset);
             nodeInfo.vertexStream = owner->CreateVertexStream(bytes, size, Graphics::UsageWriteOnly, 1, false, false);
-            flag64 = true;
+            built = true;
         }
 
         Gff4::ListReader textures, floats, vectors;
@@ -764,7 +764,7 @@ bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, X
         {
             *done = true;
             MorphNodeXMLBuilder *node = static_cast<MorphNodeXMLBuilder *>(child);
-            if (node->flag64 && !morph->nodes.Contains(node->morphName))
+            if (node->built && !morph->nodes.Contains(node->morphName))
             {
                 Morph::NodeMap &nodes = morph->nodes;
                 Morph::NodeInfo &info = nodes[node->morphName];

@@ -33,7 +33,7 @@ class MorphNodeXMLBuilder : public XMLParser3000::XMLNodeBuilder
     ECBase::ECString morphName;                      // +0x34
     ECBase::ECDynArray<StreamDataXMLBuilder *> list; // +0x50
     Graphics::GraphicsDriver *owner;                 // +0x60
-    bool flag64;                                     // +0x64
+    bool built;                                      // +0x64
 };
 
 } // namespace GraphicsStructures
