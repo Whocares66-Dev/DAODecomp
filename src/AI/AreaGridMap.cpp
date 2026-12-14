@@ -13,10 +13,6 @@
 #include <float.h>
 
 typedef Gff4::StructReader::ListPointer ListPointer;
-typedef Pathfinding::AreaGridMap::Tree::_Mybase GridTree;
-
-// Clear calls the out-of-line tree eraser at 0x004D94A0.
-template __declspec(noinline) void GridTree::_Erase(_Nodeptr);
 
 static inline unsigned int ReadDwordDef(Gff4::StructReader &reader, Gff4::Field *field, unsigned int fallback = 0)
 {
@@ -70,9 +66,11 @@ inline Gff4::StructReader::ListPointer *Gff4::StructReader::MakeListReader(ListP
 // FUNCTION: 0x00A48600
 void Pathfinding::AreaGridMap::Clear()
 {
-    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+    Tree::iterator it = entries.begin();
+    while (it != entries.end())
     {
         delete it->second;
+        ++it;
     }
     entries.clear();
 }

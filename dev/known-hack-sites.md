@@ -78,8 +78,9 @@ Functions that stay out of line (exe evidence: a `call` to the member where defa
   tree followed by `entries.clear()`. Written as a `for` loop, the `clear()` after it has weight 4 and VC8 expands
   one level of `_Tree::_Erase` into the function (174 bytes against 143), which the twelve `noinline`
   `_Erase` instantiations of AnimBase.cpp, Console.cpp, SlotItemLocation.cpp, FilteredGroupedItemView.cpp,
-  GuiMovie.cpp, MaterialObjectInstance.cpp and CCArea.cpp undid; they are gone. The remaining `_Erase`
-  instantiations (AreaGridMap.cpp, CreatureAbilities.cpp, GUISystem.cpp, ScaleformManager.cpp, CrustHookMap.cpp)
+  GuiMovie.cpp, MaterialObjectInstance.cpp and CCArea.cpp undid; they are gone, and so is AreaGridMap.cpp's
+  (`AreaGridMap::Clear` 0x00A48600 is the same `while` loop). The remaining `_Erase`
+  instantiations (CreatureAbilities.cpp, GUISystem.cpp, ScaleformManager.cpp, CrustHookMap.cpp)
   and GdaStore.cpp's `__forceinline` pair sit beside other delete-and-clear loops: try the loop statement first.
   CreatureAbilities::DeleteAndClearMap 0x0062B020 is such a `while` loop and its unit lost the quickbar tree's
   `_Erase`; the ability map's stays for `DeletingMap::DeleteAll` 0x0062B530, whose `for` loop is in
