@@ -124,9 +124,9 @@ GFxStaticTextCharacter::GFxStaticTextCharacter(GFxStaticTextCharacterDef *pdef, 
 inline void GFxStaticTextCharacter::AdvanceFrame(bool nextFrame, Float)
 {
     if (nextFrame)
-        Flags |= 2;
+        Flags |= Flags_NextFrame;
     else
-        Flags &= ~2;
+        Flags &= ~Flags_NextFrame;
 }
 
 // FUNCTION: 0x00943AE0
@@ -167,9 +167,9 @@ inline void GFxStaticTextCharacter::Display(GFxDisplayContext &context)
     {
         Cxform cx;
         GetWorldCxform(&cx);
-        TextGlyphRecords.Display(context, mat, cx, (Flags & 2) != 0, param, 0);
+        TextGlyphRecords.Display(context, mat, cx, (Flags & Flags_NextFrame) != 0, param, 0);
     }
-    Flags &= ~2;
+    Flags &= ~Flags_NextFrame;
 }
 
 // FUNCTION: 0x00943CF0

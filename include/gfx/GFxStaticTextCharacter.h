@@ -15,6 +15,11 @@ class GFxStaticTextCharacterDef;
 class GFxStaticTextCharacter : public GFxGenericCharacter
 {
   public:
+    enum
+    {
+        Flags_NextFrame = 2 // AdvanceFrame was called for a new frame since the last Display
+    };
+
     GFxTextLineBuffer TextGlyphRecords; // +0x70 (size 0xCC)
     UInt8 Flags;                        // +0x13C (+3B padding)
     GFxTextFilter Filter;               // +0x140 (size 0x24)
