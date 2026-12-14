@@ -69,6 +69,14 @@ template <class T> GraphicsStructures::ObjectNodeEmitterMesh<T>::~ObjectNodeEmit
 // FUNCTION: 0x00583400 [thunk]:GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::GetKind`adjustor{384}'
 // FUNCTION: 0x00583410 [thunk]:GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::`vector deleting destructor'
 
+namespace GraphicsStructures
+{
+static inline Object *ParticleModel(const ObjectNodeEmitter *emitter)
+{
+    return static_cast<Object *>(emitter->emitterBlueprint->GetMeshParticleModel());
+}
+} // namespace GraphicsStructures
+
 // FUNCTION: 0x00583420
 template <class T> bool GraphicsStructures::ObjectNodeEmitterMesh<T>::InitializeDrawBatch()
 {
@@ -79,8 +87,7 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterMesh<T>::Initialize
     Renderer::SubmissionStage *stage = queue.AddGroup()->AddClass();
     stage->AddOperation(op);
     stage->AddAffinityDirective(Renderer::CreateAffinityDirective(0, 0));
-    Object *model = static_cast<Object *>(emitterBlueprint->GetMeshParticleModel());
-    queue.AddAll(model->GetRenderableNodes());
+    queue.AddAll(ParticleModel(this)->GetRenderableNodes());
     return true;
 }
 
@@ -98,7 +105,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Render(Ren
         unsigned int count = particles.size;
         if (count != 0)
         {
-            Object *model = static_cast<Object *>(emitterBlueprint->GetMeshParticleModel());
+            Object *model = ParticleModel(this);
             float percent;
             float scaleX, scaleY;
             Quaternion orientation(0.0f, 0.0f, 0.0f, 1.0f);
@@ -157,7 +164,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<T>::RenderPasses(Renderer::Render
         unsigned int count = particles.size;
         if (count != 0)
         {
-            Object *model = static_cast<Object *>(emitterBlueprint->GetMeshParticleModel());
+            Object *model = ParticleModel(this);
             float percent;
             float scaleX, scaleY;
             Quaternion orientation(0.0f, 0.0f, 0.0f, 1.0f);
