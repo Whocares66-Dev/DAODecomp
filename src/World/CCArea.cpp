@@ -254,9 +254,6 @@ static inline void CopyIterator(CCArea::DoorMap::Iterator &to, const CCArea::Doo
     to.valid = from.valid;
 }
 
-static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
-                                           Gff4::Field *field, const ECBase::ECString &name);
-
 static inline void WaitForTemplateRimStr(const ECBase::ECString &name)
 {
     SpellRimSlots::WaitForTemplateRim(&name);
@@ -1831,6 +1828,15 @@ void CCArea::RunAreaEventScript(CScriptEvent *event)
     RunEventScript(event, &eventScriptName);
 }
 
+static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
+                                           Gff4::Field *field, const ECBase::ECString &name)
+{
+    const wchar_t *gridName = name.c_str();
+    unsigned int gridFlags = self->CGameObject_data.Get();
+    unsigned int areaId = self->CGameObject_data.Get();
+    return world->AddAreaGrid(areaId, gridFlags, reader.GetStructField(field), gridName);
+}
+
 // FUNCTION: 0x0067D6F0
 unsigned char CCArea::LoadPathfindExport(Resources *resource)
 {
@@ -2071,15 +2077,6 @@ int CCArea::ReadWaypointList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
         }
     }
     return 1;
-}
-
-static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
-                                           Gff4::Field *field, const ECBase::ECString &name)
-{
-    const wchar_t *gridName = name.c_str();
-    unsigned int gridFlags = self->CGameObject_data.Get();
-    unsigned int areaId = self->CGameObject_data.Get();
-    return world->AddAreaGrid(areaId, gridFlags, reader.GetStructField(field), gridName);
 }
 
 // FUNCTION: 0x0067E0D0
