@@ -145,7 +145,7 @@ void GFxCharacter::OnEventUnload()
 // FUNCTION: 0x0097B2A0
 bool GFxCharacter::CheckPointTestCache(Float x, Float y) const
 {
-    return (Flags & 0x0c) != 0 && x == PointTestX && y == PointTestY;
+    return (Flags & (Mask_PointTestMiss | Mask_PointTestHit)) != 0 && x == PointTestX && y == PointTestY;
 }
 
 // Remembers the last point hit-tested and its result.
@@ -153,14 +153,14 @@ bool GFxCharacter::CheckPointTestCache(Float x, Float y) const
 void GFxCharacter::SetPointTestCache(Float x, Float y, bool hit) const
 {
     PointTestX = x;
-    Flags = UInt8((Flags & ~0x0C) | (hit ? 0x08 : 0x04));
+    Flags = UInt8((Flags & ~(Mask_PointTestMiss | Mask_PointTestHit)) | (hit ? Mask_PointTestHit : Mask_PointTestMiss));
     PointTestY = y;
 }
 
 // FUNCTION: 0x0097B310
 void GFxCharacter::InvalidatePointTestCache()
 {
-    Flags &= ~0x0C;
+    Flags &= ~(Mask_PointTestMiss | Mask_PointTestHit);
 }
 
 // FUNCTION: 0x0097B320

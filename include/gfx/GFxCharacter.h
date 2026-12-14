@@ -66,7 +66,7 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
 
     Cxform ColorTransform;
     Matrix Matrix_1;
-    // The last point hit-tested and its result (Flags bits 0x4 miss, 0x8 hit).
+    // The last point hit-tested and its result (Mask_PointTestMiss / Mask_PointTestHit in Flags).
     mutable Float PointTestX; // +0x60
     mutable Float PointTestY; // +0x64
     UInt16 ClipDepth;
@@ -74,7 +74,9 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     enum FlagMasks
     {
         Mask_Scale9GridExists = 0x1,
-        Mask_TopmostLevel = 0x2
+        Mask_TopmostLevel = 0x2,
+        Mask_PointTestMiss = 0x4,
+        Mask_PointTestHit = 0x8
     };
     mutable UInt8 Flags; // +0x6A, shared with the point test cache
 

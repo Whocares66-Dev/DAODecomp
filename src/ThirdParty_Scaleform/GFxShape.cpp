@@ -590,7 +590,7 @@ void GFxSwfPathData::EdgesIterator::GetMoveXY(Float *px, Float *py)
 {
     *px = pPathIter->MoveX;
     *py = pPathIter->MoveY;
-    if (pPathIter->PathFlags & 0x80)
+    if (pPathIter->PathFlags & Flags_UseSfactor)
     {
         *px *= pPathIter->Sfactor;
         *py *= pPathIter->Sfactor;
@@ -620,7 +620,7 @@ void GFxSwfPathData::EdgesIterator::GetEdge(Edge *out, bool midpoint)
         pPathIter->MoveY += pPathIter->Cy + pPathIter->Ay;
         out->Ax = pPathIter->MoveX;
         out->Ay = pPathIter->MoveY;
-        if (pPathIter->PathFlags & 0x80)
+        if (pPathIter->PathFlags & Flags_UseSfactor)
         {
             out->Cx = pPathIter->Sfactor * out->Cx;
             out->Cy = pPathIter->Sfactor * out->Cy;
@@ -638,7 +638,7 @@ void GFxSwfPathData::EdgesIterator::GetEdge(Edge *out, bool midpoint)
         {
             out->Cx = pPathIter->MoveX + pPathIter->Dx * 0.5;
             out->Cy = pPathIter->Dy * 0.5 + pPathIter->MoveY;
-            if (pPathIter->PathFlags & 0x80)
+            if (pPathIter->PathFlags & Flags_UseSfactor)
             {
                 out->Cx = pPathIter->Sfactor * out->Cx;
                 out->Cy = pPathIter->Sfactor * out->Cy;
@@ -649,7 +649,7 @@ void GFxSwfPathData::EdgesIterator::GetEdge(Edge *out, bool midpoint)
         }
         else
         {
-            if (pPathIter->PathFlags & 0x80)
+            if (pPathIter->PathFlags & Flags_UseSfactor)
             {
                 out->Ax = pPathIter->Sfactor * out->Ax;
                 out->Ay = pPathIter->Sfactor * out->Ay;
@@ -1561,7 +1561,7 @@ GFxSwfPathData::PathsIterator::PathsIterator(const GFxShapeBase *shape)
         PathFlags = Stream.ReadU8();
         if (shape->Flags2C & GFxShapeBase::Flags_Sfactor20)
         {
-            PathFlags |= 0x80;
+            PathFlags |= Flags_UseSfactor;
             Sfactor = 0.05f;
         }
         else

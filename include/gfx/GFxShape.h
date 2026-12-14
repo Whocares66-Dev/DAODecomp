@@ -317,7 +317,10 @@ class GFxSwfPathData
         Shift_NumBytesInMemCnt = 3,
 
         Mask_NumBytesInGeomCnt = 0x60,
-        Shift_NumBytesInGeomCnt = 5
+        Shift_NumBytesInGeomCnt = 5,
+
+        // set in PathsIterator::PathFlags when the shape's coordinates are scaled by Sfactor
+        Flags_UseSfactor = 0x80
     };
     class PathsIterator;
     class EdgesIterator
