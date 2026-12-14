@@ -39,7 +39,7 @@
 
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-template __declspec(noinline) ECBase::ECHashMap<ECBase::ECString, int>::Base::iterator ECBase::ECHashMap<
+template ECBase::ECHashMap<ECBase::ECString, int>::Base::iterator ECBase::ECHashMap<
     ECBase::ECString, int>::Base::_Mybase::lower_bound(const ECBase::ECString &key);
 
 extern CRules *g_rules;
@@ -136,7 +136,7 @@ typedef std::list<CooldownEntry *>::iterator EntryIterator;
 typedef ECBase::ECList<CooldownEntry *>::Cursor ListCursor;
 
 template __declspec(noinline) std::pair<EntryIterator, bool>::pair();
-template __declspec(noinline) EntryIterator std::find(EntryIterator, EntryIterator, CooldownEntry *const &);
+template EntryIterator std::find(EntryIterator, EntryIterator, CooldownEntry *const &);
 
 static inline CooldownEntry *&Current(Core::ListQueue<CooldownEntry *> &list, ListCursor &pos)
 {
@@ -147,7 +147,7 @@ static inline CooldownEntry *&Current(Core::ListQueue<CooldownEntry *> &list, Li
     return list.defaultValue;
 }
 
-template __declspec(noinline) void ECBase::ECDynArray<unsigned int>::SwapRemoveAt(unsigned int index);
+template void ECBase::ECDynArray<unsigned int>::SwapRemoveAt(unsigned int index);
 
 // FUNCTION: 0x00719990
 int GetAbilityType(unsigned int ability, int hint)
@@ -522,16 +522,16 @@ int CCCreatureStats::CountAbilities(unsigned int type, int guiType)
 }
 
 // FUNCTION: 0x0071A450
-void CCCreatureStats::QueueAbilityAcquiredEvent(int ability, int a2, int a3)
+void CCCreatureStats::QueueAbilityAcquiredEvent(int ability, int a2, int objectId)
 {
     if (GetAbilityType(ability, 0) == 4)
     {
         unsigned int obj = creature->CGameObject_data.Get();
         CScriptEvent *ev = new CScriptEvent();
-        ev->type = 0x49;
+        ev->type = ScriptConst::EVENT_TYPE_ABILITY_ACQUIRED;
         ev->creator = obj;
         ev->SetObject(0, obj);
-        creature->SetItemObjectForAbility(ev, ability, a3, 1);
+        creature->SetItemObjectForAbility(ev, ability, objectId, 1);
         ev->SetInteger(0, a2);
         ev->SetInteger(1, ability);
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, obj, obj, 10, ev);
@@ -679,19 +679,19 @@ void CCCreatureStats::UpdateRegeneration(int delta, bool flag)
         rflag = 0;
     }
     CreatureProperties *props = &properties;
-    float v7 = InlineGetCurrent(*props, 7);
-    float v8 = InlineGetCurrent(*props, 8);
+    float oldHealth = InlineGetCurrent(*props, ScriptConst::PROPERTY_DEPLETABLE_HEALTH);
+    float oldManaStamina = InlineGetCurrent(*props, ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA);
     while (regenerationAccumulatorMs > threshold)
     {
         regenerationAccumulatorMs -= threshold;
-        if (InlineGetCurrentDirect(*props, 7) > 0.0f)
+        if (InlineGetCurrentDirect(*props, ScriptConst::PROPERTY_DEPLETABLE_HEALTH) > 0.0f)
         {
             props->RegenerateAll(rflag);
             properties.dirty = true;
         }
     }
-    NotifyPropertyChanged(7, v7, 1);
-    NotifyPropertyChanged(8, v8, 1);
+    NotifyPropertyChanged(ScriptConst::PROPERTY_DEPLETABLE_HEALTH, oldHealth, 1);
+    NotifyPropertyChanged(ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA, oldManaStamina, 1);
 }
 
 // FUNCTION: 0x0071B230
@@ -1044,11 +1044,11 @@ bool CCCreatureStats::IsAbilityAvailable(unsigned int ability)
 }
 
 // FUNCTION: 0x0071C0A0
-bool CCCreatureStats::HasAbilitySource(int ability, ECBase::ECString *a2, int a3)
+bool CCCreatureStats::HasAbilitySource(int ability, ECBase::ECString *itemTag, int itemId)
 {
     if (creatureAbilities != 0)
     {
-        return creatureAbilities->HasItemAbilitySource(ability, a2, a3);
+        return creatureAbilities->HasItemAbilitySource(ability, itemTag, itemId);
     }
     return HasAbility(ability, 0);
 }
