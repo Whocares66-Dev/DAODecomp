@@ -33,7 +33,7 @@ class SpeedTreeWorld : public Graphics::IWindWorld
     Graphics::IWindInstance *GetWindByFraction(void *, float);
     void UpdateWindProxies();
     Graphics::IWindInstanceContainer *windWorld; // +0x4
-    float unk8;
+    float lastWindTime;
     ECBase::ECDynArray<WindProxy *> windProxies;
 };
 } // namespace GraphicsStructures

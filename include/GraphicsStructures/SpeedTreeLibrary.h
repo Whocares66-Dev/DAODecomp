@@ -60,7 +60,7 @@ class SpeedTreeLibrary
 
     CSpeedWind winds[5];                                     // +0x004
     CSpeedWind extraWind;                                    // +0x018
-    float field1C;                                           // +0x01C
+    float windTime;                                          // +0x01C: accumulated by UpdateWinds
     ECBase::ECDynArray<Math::VectorUA4f> windMatrices[5];    // +0x020
     ECBase::ECDynArray<float> rustleAngles[5];               // +0x070
     ECBase::ECDynArray<float> rockAngles[5];                 // +0x0C0
@@ -79,9 +79,5 @@ class SpeedTreeLibrary
         unsigned char acceptingTrees : 1;
     };
     unsigned int billboardTexCoordCount; // +0x218
-
-  private:
-    bool AddModel(SpeedTreeModel *model, SpeedTreeModel *handle, ECBase::ECString &sptName, float size,
-                  float sizeVariance);
 };
 } // namespace GraphicsStructures

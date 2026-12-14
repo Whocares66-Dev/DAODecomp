@@ -128,9 +128,10 @@ class SpeedTreeModel : public CSpeedTreeRT
                                                            // lightScalarGlobal (+0x19C) .. billboardScalarZ
                                                            // (+0x1B8)
     unsigned int flags;                                    // +0x1BC: 0x0052C077 and dword [ecx+0x1BC],0xFBFFFFFF
-    float unk1C0;                                          // +0x1C0: -1.0f stored by the constructor
-                                                           // (SpeedTreeModel::SpeedTreeModel 0x005355B0)
-    float unk1C4;                                          // +0x1C4: -1.0f stored by the constructor
+    float treeSize;                                        // +0x1C0: LoadTree's size, passed to SetTreeSize; -1.0f
+                                                           // stored by the constructor (0x005355B0)
+    float treeSizeVariance;                                // +0x1C4: LoadTree's size variance, -1.0f stored by the
+                                                           // constructor
     ECBase::ECString name;                                 // +0x1C8: 0x0053560C lea ecx,[esi+0x1C8]
     unsigned int modelId;                                  // +0x1E4: 0x00535711 mov [esi+0x1E4],ecx (first ctor
                                                            // argument, the counter [0x00C31694] from 0x00536DB2)

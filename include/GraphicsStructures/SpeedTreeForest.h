@@ -44,41 +44,41 @@ class SpeedTreeForest : public Graphics::IRenderableNode
     };
 
     SpeedTreeForest(const ECBase::ECString &n, bool plainForest);       // 0x00535BB0
-    virtual Math::Matrix4x4f *GetWorldMatrix();                                    // override slot 2, not yet matched
-    virtual Math::Matrix4x4f *GetModelWorldMatrix();                               // override slot 3, not yet matched
-    virtual ECBase::ECString *GetName();                                            // override slot 4, 0x00533050
-    virtual void Render(Renderer::RenderContext *context);                           // override slot 5, 0x005370D0
-    virtual Graphics::MaterialObjectInstance *GetMaterialInstance();                                // override slot 6, 0x00531F10
+    virtual Math::Matrix4x4f *GetWorldMatrix();                         // override slot 2, not yet matched
+    virtual Math::Matrix4x4f *GetModelWorldMatrix();                    // override slot 3, not yet matched
+    virtual ECBase::ECString *GetName();                                // override slot 4, 0x00533050
+    virtual void Render(Renderer::RenderContext *context);              // override slot 5, 0x005370D0
+    virtual Graphics::MaterialObjectInstance *GetMaterialInstance();    // override slot 6, 0x00531F10
     virtual int GetKind();                                              // override slot 7, not yet matched
     virtual unsigned char GetWorldBoundingSphere(Math::Sphere *sphere); // override slot 31, 0x0052CFD0
     virtual ~SpeedTreeForest(); // slot 34, scalar deleting destructor 0x00533340,
                                 // body 0x00532EF0
 
-    void AddInstance(SpeedTreeInstance *instance); // 0x005370A0
-    void GrowBoundsByInstance(SpeedTreeInstance *instance);   // 0x00532120 (the library names it
-                                                              // SpeedTree::GrowBoundsByInstance;
-                                                              // AddInstance calls it on this)
-    bool Cull(Renderer::ICuller *culler);                     // 0x00536200
-    void DeleteAllInstances();                                // 0x00535E60
-    void DrawBillboards(Renderer::RenderContext *context, bool perFrame);        // 0x00532A50
+    void AddInstance(SpeedTreeInstance *instance);                        // 0x005370A0
+    void GrowBoundsByInstance(SpeedTreeInstance *instance);               // 0x00532120 (the library names it
+                                                                          // SpeedTree::GrowBoundsByInstance;
+                                                                          // AddInstance calls it on this)
+    bool Cull(Renderer::ICuller *culler);                                 // 0x00536200
+    void DeleteAllInstances();                                            // 0x00535E60
+    void DrawBillboards(Renderer::RenderContext *context, bool perFrame); // 0x00532A50
     void DrawModelGroup(Renderer::RenderContext *context, ModelGroup *group,
-                        int kind);                            // 0x00533140 (ret 0xC; DrawModels 0x00533452 passes
-                                                              // this in ecx, the body does not read it)
-    void DrawModels(Renderer::RenderContext *context);                           // 0x005333D0
-    void FillStaticBillboards(void *vertices, void *indices); // 0x00532C70
-    ModelGroup *GetModelGroup(SpeedTreeModel *model);         // 0x00535ED0
-    ModelGroup *GetModelGroupAt(unsigned index);              // 0x005320D0
-    unsigned int GetModelGroupCount();                        // 0x005320B0
-    void RemakeBounds();                                      // 0x005328E0
-    bool HasNoInstances();                                    // 0x005328A0
-    void SetStaticBillboards(bool enable);                    // 0x00533080
-    void BuildBillboards(bool all);                           // 0x00534230
-    bool TryDrawStaticBillboards(Renderer::RenderContext *context);              // 0x00533360
-    void UpdateCameraMoved();                                 // 0x0052E520
-    void UpdateLightProbe();                                  // 0x00531FA0
-    void UpdateGroupLods(ModelGroup *group);                  // 0x00536010
-    void UpdateLods();                                        // 0x00536390
-    void UpdateVisibility();                                  // 0x00536430
+                        int kind);                                  // 0x00533140 (ret 0xC; DrawModels 0x00533452 passes
+                                                                    // this in ecx, the body does not read it)
+    void DrawModels(Renderer::RenderContext *context);              // 0x005333D0
+    void FillStaticBillboards(void *vertices, void *indices);       // 0x00532C70
+    ModelGroup *GetModelGroup(SpeedTreeModel *model);               // 0x00535ED0
+    ModelGroup *GetModelGroupAt(unsigned index);                    // 0x005320D0
+    unsigned int GetModelGroupCount();                              // 0x005320B0
+    void RemakeBounds();                                            // 0x005328E0
+    bool HasNoInstances();                                          // 0x005328A0
+    void SetStaticBillboards(bool enable);                          // 0x00533080
+    void BuildBillboards(bool all);                                 // 0x00534230
+    bool TryDrawStaticBillboards(Renderer::RenderContext *context); // 0x00533360
+    void UpdateCameraMoved();                                       // 0x0052E520
+    void UpdateLightProbe();                                        // 0x00531FA0
+    void UpdateGroupLods(ModelGroup *group);                        // 0x00536010
+    void UpdateLods();                                              // 0x00536390
+    void UpdateVisibility();                                        // 0x00536430
 
     unsigned char isPlainForest;                         // +0x2C
     unsigned char allBillboards;                         // +0x2D
@@ -112,7 +112,7 @@ class SpeedTreeForest : public Graphics::IRenderableNode
     char pad_05F8[0x8];                                  // +0x5F8 to the end, unproven
 
   private:
-    __forceinline void RegisterGroup(ModelGroup *group, SpeedTreeModel *model, ModelGroup *const &entry)
+    void RegisterGroup(ModelGroup *group, SpeedTreeModel *model, ModelGroup *const &entry)
     {
         group->model = model;
         lastGroup = group;
@@ -122,4 +122,4 @@ class SpeedTreeForest : public Graphics::IRenderableNode
 } // namespace GraphicsStructures
 
 // Free functions defined in SpeedTreeForest.cpp, declared here once for all users.
-void * __stdcall FMODMemoryAllocCallback(unsigned int, unsigned int);
+void *__stdcall FMODMemoryAllocCallback(unsigned int, unsigned int);

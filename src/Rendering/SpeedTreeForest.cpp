@@ -1510,7 +1510,7 @@ void SpeedTreeForest::UpdateCameraMoved()
 void SpeedTreeWorld::Update()
 {
     float now = g_debugSpeedTreeWorldTime;
-    float diff = now - unk8;
+    float diff = now - lastWindTime;
     if (diff > 0.001f && windWorld != 0)
     {
         float pos[3];
@@ -1518,7 +1518,7 @@ void SpeedTreeWorld::Update()
         CSpeedTreeRT::GetCamera(pos, dir);
         Math::Vector4f v(pos[0], pos[1], pos[2]);
         windWorld->Advance(now, &v.x, true, true);
-        unk8 = now;
+        lastWindTime = now;
     }
 }
 
@@ -1578,13 +1578,13 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
     static bool s_windsEnabled = true;
     if (!s_windsEnabled)
         return;
-    field1C += dt;
+    windTime += dt;
     for (unsigned i = 0; i < 5; i++)
     {
         CSpeedWind *wind = &winds[i];
         Vector3 camera, direction;
         CSpeedTreeRT::GetCamera(&camera.x, &direction.x);
-        wind->Advance(windPhases[i] + field1C, true, false, direction.x, direction.y, direction.z);
+        wind->Advance(windPhases[i] + windTime, true, false, direction.x, direction.y, direction.z);
         int n = wind->GetNumWindMatrices();
         for (int j = 0; j < n; j++)
         {
@@ -2403,8 +2403,8 @@ bool GraphicsStructures::SpeedTreeModel::LoadTree(const ECBase::ECString &name, 
     {
         CSpeedTreeRT::SetNumWindMatrices(speedWind->GetNumWindMatrices());
     }
-    unk1C0 = width;
-    unk1C4 = height;
+    treeSize = width;
+    treeSizeVariance = height;
     bool failed = false;
     if (CSpeedTreeRT::LoadTree(static_cast<const unsigned char *>(res.Data()), res.Size()))
     {
@@ -3230,7 +3230,7 @@ bool GraphicsStructures::SpeedTreeModel::Compute(CSpeedTreeRT::ELightingMethod *
     SetBranchWindMethod(windMethods[0]);
     SetLeafWindMethod(windMethods[1]);
     SetFrondWindMethod(windMethods[2]);
-    SetTreeSize(unk1C0, unk1C4);
+    SetTreeSize(treeSize, treeSizeVariance);
     if (CSpeedTreeRT::Compute(0, 1, true))
     {
         memcpy(branchMaterialColors, GetBranchMaterial(), sizeof(branchMaterialColors));
@@ -3638,7 +3638,6 @@ GraphicsStructures::SpeedTreeLibrary::~SpeedTreeLibrary()
     models.Clear(false);
 }
 
-// src/Rendering/0x00535440_GraphicsStructures_SpeedTreeModel_KindGeometry_KindGeometry.cpp
 // FUNCTION: 0x00535440
 GraphicsStructures::SpeedTreeModel::KindGeometry::KindGeometry() : batches(0)
 {
@@ -3671,8 +3670,8 @@ GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, SpeedTreeLibrary
     : library(lib), index(-1), irradianceParams(0), colorMultiplier(1.0f, 1.0f, 1.0f, 1.0f), branchMaterial(0),
       frondMaterial(0), leafCardMaterial(0), leafMeshMaterial(0), selectedMaterial(0), indexBufferHandles(0)
 {
-    unk1C0 = -1.0f;
-    unk1C4 = -1.0f;
+    treeSize = -1.0f;
+    treeSizeVariance = -1.0f;
     frondStateEntry = 0;
     leafRockScalar = 0.0f;
     leafCardStateEntry = 0;
@@ -4024,7 +4023,7 @@ void SpeedTreeForest::UpdateVisibility()
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x005364A0
-GraphicsStructures::SpeedTreeWorld::SpeedTreeWorld() : windWorld(0), unk8(0.0f), windProxies(0)
+GraphicsStructures::SpeedTreeWorld::SpeedTreeWorld() : windWorld(0), lastWindTime(0.0f), windProxies(0)
 {
 }
 
@@ -4047,19 +4046,6 @@ Graphics::IWindProxy *SpeedTreeWorld::CreateWindProxy(float *position)
 
 } // namespace GraphicsStructures
 
-__forceinline bool GraphicsStructures::SpeedTreeLibrary::AddModel(SpeedTreeModel *model, SpeedTreeModel *handle,
-                                                                  ECBase::ECString &sptName, float size,
-                                                                  float sizeVariance)
-{
-    if (model->LoadTree(sptName, winds, size, sizeVariance))
-    {
-        models.push_back(handle);
-        return true;
-    }
-    ::delete model;
-    return false;
-}
-
 // The literal converts to a temporary before the mesh is read, as the exe does.
 static inline void AssignMeshName(GraphicsStructures::Mesh *target, const ECBase::ECString &name)
 {
@@ -4068,7 +4054,7 @@ static inline void AssignMeshName(GraphicsStructures::Mesh *target, const ECBase
 
 // FUNCTION: 0x005365C0
 GraphicsStructures::SpeedTreeLibrary::SpeedTreeLibrary()
-    : field1C(0.0f), windPhases(0), branchMesh(0), frondMesh(0), leafCardMesh(0), leafMeshMesh(0), models(0),
+    : windTime(0.0f), windPhases(0), branchMesh(0), frondMesh(0), leafCardMesh(0), leafMeshMesh(0), models(0),
       billboardTexCoords(0)
 {
     flags = 1;
@@ -4151,7 +4137,13 @@ bool GraphicsStructures::SpeedTreeLibrary::AddTree(ECBase::ECString &sptName, fl
             {
                 SpeedTreeModel *model = ::new SpeedTreeModel(s_nextModelId, this);
                 s_nextModelId++;
-                return AddModel(model, model, sptName, size, sizeVariance);
+                if (model->LoadTree(sptName, winds, size, sizeVariance))
+                {
+                    models.push_back(model);
+                    return true;
+                }
+                ::delete model;
+                return false;
             }
         }
     }
