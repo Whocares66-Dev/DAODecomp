@@ -898,7 +898,7 @@ void GFxTextLineBuffer::Display(GFxDisplayContext &contextArg, const Matrix &mat
                 {
                     if (glyphShapeVar)
                     {
-                        glyphShapeVar->Flags2C |= 8; // Use the non-zero winding rule for glyph fills.
+                        glyphShapeVar->Flags2C |= GFxShapeBase::Flags_NonZeroFill;
                         GFxDisplayParams displayParams(contextArg, mVar, finalCxformVar, GRenderer::Blend_None);
                         displayParams.FillStylesNum = 1;
                         displayParams.pFillStyles = &DummyStyle;

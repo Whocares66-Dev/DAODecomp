@@ -24,7 +24,7 @@ UInt GFxMovieRoot::HandleKoreanIME(const GFxIMEEvent &imeEvent)
         const GFxIMEWin32Event &winEvt = static_cast<const GFxIMEWin32Event &>(imeEvent);
         HWND hWND = (HWND)winEvt.hWND;
 
-        if (((UInt)GetKeyboardLayout(0) & 0xFFFF) == 0x0412)
+        if (((UInt)GetKeyboardLayout(0) & 0xFFFF) == MAKELANGID(LANG_KOREAN, SUBLANG_KOREAN))
         {
             switch (winEvt.Message)
             {
