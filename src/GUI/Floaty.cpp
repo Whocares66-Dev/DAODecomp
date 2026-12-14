@@ -303,26 +303,15 @@ void Floaty::Update(float dt)
     int gameMode = g_clientExoApp->GetGameMode();
     bool showFloaties = gameMode == ScriptConst::GM_EXPLORE || gameMode == ScriptConst::GM_COMBAT ||
                         gameMode == ScriptConst::GM_PARTYPICKER;
-    if (onScreen)
+    if (onScreen && unobstructed && showFloaties && !visible)
     {
-        if (unobstructed)
-        {
-            if (!showFloaties)
-                goto hide;
-            if (!visible)
-            {
-                Show();
-                goto visible;
-            }
-        }
-        if (showFloaties && unobstructed)
-            goto visible;
+        Show();
     }
-hide:
-    if (!visible)
-        return;
-    Hide();
-visible:
+    else if (!onScreen || !showFloaties || !unobstructed)
+    {
+        if (visible)
+            Hide();
+    }
     if (visible)
     {
         Math::Vector4f cameraPosition(0.0f, 0.0f, 0.0f);
@@ -459,16 +448,14 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
                 movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
                 if (movie != 0)
                 {
-                    {
-                        GFxValue result;
-                        GFxValue args[4];
+                    GFxValue result;
+                    GFxValue args[4];
 
-                        args[0].SetNumber(floatyId);
-                        args[1].SetNumber(x);
-                        args[2].SetNumber(y);
-                        args[3].SetNumber(distance);
-                        movie->Invoke("FloatyLayer.SetFloatyPosition", &result, args, 4);
-                    }
+                    args[0].SetNumber(floatyId);
+                    args[1].SetNumber(x);
+                    args[2].SetNumber(y);
+                    args[3].SetNumber(distance);
+                    movie->Invoke("FloatyLayer.SetFloatyPosition", &result, args, 4);
                 }
             }
 
@@ -565,7 +552,10 @@ void MessageFloaty::SetMessage(const ECBase::ECString *text, int style, unsigned
             {
                 secondsRemaining = 0.0f;
                 duration = 2147483648.0f;
-                goto done;
+            }
+            else
+            {
+                secondsRemaining = float(duration + 2.0);
             }
         }
         else
@@ -578,11 +568,12 @@ void MessageFloaty::SetMessage(const ECBase::ECString *text, int style, unsigned
                 useFixedWorldPosition = true;
                 fixedWorldPosition.z = float(t + fixedWorldPosition.z);
             }
-            goto done;
         }
     }
-    secondsRemaining = float(duration + 2.0);
-done:
+    else
+    {
+        secondsRemaining = float(duration + 2.0);
+    }
     g_floatyBatchUpdateMessageIDs.push_back(floatyId);
     g_floatyBatchUpdateMessageStrings.push_back(*text);
     g_floatyBatchUpdateMessageStyles.push_back(style);
@@ -636,27 +627,26 @@ void OffscreenIndicatorFloaty::Update(float dt)
         indicatorType = 1;
     }
     if (show)
-        goto showIndicator;
-    if (visible == 1)
+    {
+        if (visible == 0)
+        {
+            Show();
+        }
+        if (x == lastScreenX && y == lastScreenY)
+        {
+            return;
+        }
+        lastScreenY = y;
+        lastScreenX = x;
+        g_floatyBatchUpdateOffscreenIDs.push_back(floatyId);
+        g_floatyBatchUpdateOffscreenTypes.push_back(indicatorType);
+        g_floatyBatchUpdateOffscreenXs.push_back(x);
+        g_floatyBatchUpdateOffscreenYs.push_back(y);
+    }
+    else if (visible == 1)
     {
         Hide();
     }
-    return;
-showIndicator:
-    if (visible == 0)
-    {
-        Show();
-    }
-    if (x == lastScreenX && y == lastScreenY)
-    {
-        return;
-    }
-    lastScreenY = y;
-    lastScreenX = x;
-    g_floatyBatchUpdateOffscreenIDs.push_back(floatyId);
-    g_floatyBatchUpdateOffscreenTypes.push_back(indicatorType);
-    g_floatyBatchUpdateOffscreenXs.push_back(x);
-    g_floatyBatchUpdateOffscreenYs.push_back(y);
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)

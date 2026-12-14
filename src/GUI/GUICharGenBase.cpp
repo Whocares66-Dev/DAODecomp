@@ -541,38 +541,30 @@ bool GUI::GUICharGenBase::HandleMessage(const CharGenEndMessage &message)
                 if (cr != 0)
                 {
                     if (!cr->canLevelUp.Get() && message.creatureId == g_clientExoApp->GetParty()->GetHero() &&
-                        message.confirmed == 1)
+                        message.confirmed == 1 && message.isLevelUp != 0)
                     {
-                        if (message.isLevelUp != 0)
-                        {
-                            g_clientExoApp->saveGame->RecordStorySoFarLevelUp();
-                            goto updateAI;
-                        }
+                        g_clientExoApp->saveGame->RecordStorySoFarLevelUp();
                     }
-                    else
+                    else if (message.isLevelUp == 0)
                     {
-                        if (message.isLevelUp != 0)
-                            goto clearCreature;
-                    }
-                    g_clientExoApp->saveGame->RecordStorySoFarLevelUp();
-                    IGUISystem *gs = g_clientExoApp->guiSystem;
-                    if (gs != 0)
-                    {
-                        GUI::GUICharGen *sc = dynamic_cast<GUI::GUICharGen *>(gs->Scene(1));
-                        if (sc != 0 && sc->paperdoll110 != 0)
+                        g_clientExoApp->saveGame->RecordStorySoFarLevelUp();
+                        IGUISystem *gs = g_clientExoApp->guiSystem;
+                        if (gs != 0)
                         {
-                            sc->paperdoll110->UpdateCharacterPortrait();
-                            GUI::WriteHeroStatsXml(sc->paperdoll110);
+                            GUI::GUICharGen *sc = dynamic_cast<GUI::GUICharGen *>(gs->Scene(1));
+                            if (sc != 0 && sc->paperdoll110 != 0)
+                            {
+                                sc->paperdoll110->UpdateCharacterPortrait();
+                                GUI::WriteHeroStatsXml(sc->paperdoll110);
+                            }
                         }
                     }
                 }
             }
         }
-    updateAI:
         if (message.isLevelUp == 0)
             g_clientExoApp->aiMaster->Update(0);
     }
-clearCreature:
     ClearTokenObject(L"CharGenCreature");
     return true;
 }
