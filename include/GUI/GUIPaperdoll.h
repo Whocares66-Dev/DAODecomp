@@ -10,6 +10,7 @@
 #include "LocString.h"
 #include "GUI/HeadPreset.h"
 #include "Map.h"
+#include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -401,6 +402,62 @@ class GUIPaperdoll : public SmartData::SmartObject
     static float s_cameraBlendExtraSeconds;
     static const float s_morphWeightThreshold;
 
+    // The 50 head-morph slider values, copied as one block (rep movsd of 0x32 dwords in the copy constructor
+    // 0x007BDEE0) and cleared as one (200 bytes in ResetMorphEditor 0x00808040).
+    struct SliderValues
+    {
+        float mouthHeight;        // +0x00
+        float lipSize;            // +0x04
+        float mouthWidth;         // +0x08
+        float overbiteUnderbite;  // +0x0C
+        float eyeSpacing;         // +0x10
+        float eyeHeight;          // +0x14
+        float eyeSize;            // +0x18
+        float eyeColor;           // +0x1C
+        float eyeShadowColor;     // +0x20
+        float eyeShadowIntensity; // +0x24
+        float eyeShape;           // +0x28
+        float cheekboneDepth;     // +0x2C
+        float cheekboneWidth;     // +0x30
+        float cheekShallowFull;   // +0x34
+        float cheekboneHeight;    // +0x38
+        float cheekWidth;         // +0x3C
+        float browDepth;          // +0x40
+        float browHeight;         // +0x44
+        float chinHeight;         // +0x48
+        float chinDepth;          // +0x4C
+        float chinWidth;          // +0x50
+        float jawWidth;           // +0x54
+        float bridgeDepth;        // +0x58
+        float bridgeWidth;        // +0x5C
+        float noseHeight;         // +0x60
+        float noseDepth;          // +0x64
+        float tipWidth;           // +0x68
+        float noseSize;           // +0x6C
+        float tipDepth;           // +0x70
+        float nostrilWidth;       // +0x74
+        float noseShape;          // +0x78
+        float earHeight;          // +0x7C
+        float earSize;            // +0x80
+        float neckThickness;      // +0x84
+        float tattoo;             // +0x88
+        float tattooColor;        // +0x8C
+        float tattooIntensity;    // +0x90
+        float eyebrows;           // +0x94
+        float stubble;            // +0x98
+        float eyebrowColor;       // +0x9C
+        float headPreset;         // +0xA0
+        float hair;               // +0xA4
+        float beard;              // +0xA8
+        float hairColor;          // +0xAC
+        float skinComplexion;     // +0xB0
+        float skinTone;           // +0xB4
+        float blushColor;         // +0xB8
+        float blushIntensity;     // +0xBC
+        float lipColor;           // +0xC0
+        float lipIntensity;       // +0xC4
+    };
+
     CCCreature *sourceCreature; // +0x58
     SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
@@ -421,11 +478,11 @@ class GUIPaperdoll : public SmartData::SmartObject
     ECBase::ECDynArray<int> abilityIds;   // +0xF0
     SmartData::Attribute<ECBase::ECDynArray<CharData *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage, SmartData::ObserverNotification>
-        seededCharacters;            // +0x100
-    float rotationSpeed;             // +0x11C
-    Quaternion creatureOrientation;  // +0x120
-    Math::Vector4f creaturePosition; // +0x130
-    int paperdollMode;               // +0x140
+        seededCharacters;           // +0x100
+    float rotationSpeed;            // +0x11C
+    Quaternion creatureOrientation; // +0x120
+    Vector3f creaturePosition;      // +0x130
+    int paperdollMode;              // +0x140
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         cameraMode; // +0x144
@@ -433,11 +490,9 @@ class GUIPaperdoll : public SmartData::SmartObject
                          SmartData::ObserverNotification>
         hasTattoo;                                               // +0x154
     float cameraPitch;                                           // +0x164
-    float field_0x168;                                           // +0x168
-    float field_0x16C;                                           // +0x16C
-    Math::Vector4f cameraPosition;                               // +0x170
-    Math::Vector4f cameraTargetPosition;                         // +0x180
-    Math::Vector4f cameraPivot;                                  // +0x190
+    Vector3f cameraPosition;                                     // +0x170
+    Vector3f cameraTargetPosition;                               // +0x180
+    Vector3f cameraPivot;                                        // +0x190
     Quaternion cameraOrientation;                                // +0x1A0
     Quaternion cameraTargetOrientation;                          // +0x1B0
     int cameraBlendActive;                                       // +0x1C0
@@ -448,56 +503,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     ECBase::ECDynArray<ECBase::ECString> vec1D4;                 // +0x1D4
     HeadPreset *morphRecipe;                                     // +0x1E4
     ECBase::ECDynArray<HeadPreset::ModelWeight> vec1E8;          // +0x1E8
-    float mouthHeight;                                           // +0x1F8
-    float lipSize;                                               // +0x1FC
-    float mouthWidth;                                            // +0x200
-    float overbiteUnderbite;                                     // +0x204
-    float eyeSpacing;                                            // +0x208
-    float eyeHeight;                                             // +0x20C
-    float eyeSize;                                               // +0x210
-    float eyeColor;                                              // +0x214
-    float eyeShadowColor;                                        // +0x218
-    float eyeShadowIntensity;                                    // +0x21C
-    float eyeShape;                                              // +0x220
-    float cheekboneDepth;                                        // +0x224
-    float cheekboneWidth;                                        // +0x228
-    float cheekShallowFull;                                      // +0x22C
-    float cheekboneHeight;                                       // +0x230
-    float cheekWidth;                                            // +0x234
-    float browDepth;                                             // +0x238
-    float browHeight;                                            // +0x23C
-    float chinHeight;                                            // +0x240
-    float chinDepth;                                             // +0x244
-    float chinWidth;                                             // +0x248
-    float jawWidth;                                              // +0x24C
-    float bridgeDepth;                                           // +0x250
-    float bridgeWidth;                                           // +0x254
-    float noseHeight;                                            // +0x258
-    float noseDepth;                                             // +0x25C
-    float tipWidth;                                              // +0x260
-    float noseSize;                                              // +0x264
-    float tipDepth;                                              // +0x268
-    float nostrilWidth;                                          // +0x26C
-    float noseShape;                                             // +0x270
-    float earHeight;                                             // +0x274
-    float earSize;                                               // +0x278
-    float neckThickness;                                         // +0x27C
-    float tattoo;                                                // +0x280
-    float tattooColor;                                           // +0x284
-    float tattooIntensity;                                       // +0x288
-    float eyebrows;                                              // +0x28C
-    float stubble;                                               // +0x290
-    float eyebrowColor;                                          // +0x294
-    float headPreset;                                            // +0x298
-    float hair;                                                  // +0x29C
-    float beard;                                                 // +0x2A0
-    float hairColor;                                             // +0x2A4
-    float skinComplexion;                                        // +0x2A8
-    float skinTone;                                              // +0x2AC
-    float blushColor;                                            // +0x2B0
-    float blushIntensity;                                        // +0x2B4
-    float lipColor;                                              // +0x2B8
-    float lipIntensity;                                          // +0x2BC
+    SliderValues sliderValues;                                   // +0x1F8
     ECBase::ECDynArray<TattooEntry> tattoos;                     // +0x2C0
     IPaperdollLister *lister2d0;                                 // +0x2D0
     int renderTargetWidth;                                       // +0x2D4

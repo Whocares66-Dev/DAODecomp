@@ -738,7 +738,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
     {
         cameraBlendActive = 0;
         cameraBlendElapsed = s_cameraBlendExtraSeconds + 4.0;
-        g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraTargetPosition, 0.0f, 0);
+        g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraTargetPosition.xyzw, 0.0f, 0);
         g_clientExoApp->gameModeController->cameraRig->SetOrientation(&cameraTargetOrientation, 0.0f, false);
     }
     Quaternion orientationResult;
@@ -768,20 +768,20 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
             pitchRotation.FromAxisAngle(&Vector3::Normalized(&normalizedAxis, cameraOrientation.GetXAxis(&axis))->x,
                                         pitchDelta);
         }
-        _mm_store_ps(&cameraPosition.x, _mm_sub_ps(cameraPosition.v, cameraPivot.v));
+        _mm_store_ps(&cameraPosition.x, _mm_sub_ps(cameraPosition.simd, cameraPivot.simd));
         {
             Math::Vector4f rotatedPosition;
-            Math::Vector4f *rotated = Quaternion::RotateVector(&rotatedPosition, &pitchRotation, &cameraPosition);
+            Math::Vector4f *rotated = Quaternion::RotateVector(&rotatedPosition, &pitchRotation, &cameraPosition.xyzw);
             _mm_store_ps(&cameraPosition.x, rotated->v);
         }
-        _mm_store_ps(&cameraPosition.x, _mm_add_ps(cameraPivot.v, cameraPosition.v));
+        _mm_store_ps(&cameraPosition.x, _mm_add_ps(cameraPivot.simd, cameraPosition.simd));
         {
             Quaternion rotationResult;
             cameraOrientation = *Quaternion::Multiply(&rotationResult, pitchRotation, cameraOrientation);
         }
         if (paperdollMode == 1)
         {
-            g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraPosition, 0.0f, 0);
+            g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraPosition.xyzw, 0.0f, 0);
             g_clientExoApp->gameModeController->cameraRig->SetOrientation(&cameraOrientation, 0.0f, false);
             return true;
         }
@@ -831,12 +831,6 @@ GUI::GUIPaperdoll::CommandCreateMorph::~CommandCreateMorph()
         delete owner;
         delete worker;
     }
-}
-
-static inline Math::Vector4f &CopyCameraVector(Math::Vector4f &to, const Math::Vector4f &from)
-{
-    to.v = from.v;
-    return to;
 }
 
 static inline bool HasCreatureTag(ECBase::ECString &tag, const wchar_t *name)
@@ -1052,20 +1046,20 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         work.origin.z = 0;
         work.origin.w = 1;
         paperCreature.Get()->HeadTransform(&work.origin.x);
-        cameraPivot.NormalizedW(work.origin);
-        CopyCameraVector(cameraTargetPosition, creaturePosition);
+        cameraPivot.xyzw.NormalizedW(work.origin);
+        cameraTargetPosition = creaturePosition;
         cameraTargetPosition.z = cameraPivot.z + s_headHeightOffset;
         work.headDir.x = 0;
         work.headDir.y = s_headDistance;
         work.headDir.z = 0;
         {
             Math::Vector4f *rotated = Quaternion::RotateVector(&headRotated, &cameraTargetOrientation, &work.headDir);
-            cameraTargetPosition.v = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), rotated->v);
+            cameraTargetPosition.simd = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), rotated->v);
         }
         Vector3 *axis = cameraTargetOrientation.GetXAxis(&work.headAxis);
         {
             const Vector3f side(sideOffset * axis->x, sideOffset * axis->y, sideOffset * axis->z);
-            cameraTargetPosition.v = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), side.simd);
+            cameraTargetPosition.simd = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), side.simd);
         }
         SetModelParts3And4Flag(false);
     }
@@ -1146,7 +1140,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
             shift = 0;
         cameraTargetOrientation =
             *::new (&work.bodyRotation) Quaternion(Quaternion::FromYawPitchRoll(s_yawDegrees, cameraPitch, 0));
-        CopyCameraVector(cameraTargetPosition, creaturePosition);
+        cameraTargetPosition = creaturePosition;
         const float &cameraHeightOffset = s_cameraHeightOffset;
         cameraTargetPosition.z = cameraHeightOffset + work.HalfHeight() + heightOffset + cameraTargetPosition.z;
         work.bodyDir.x = 0;
@@ -1155,14 +1149,14 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         {
             Math::Vector4f *rotated =
                 Quaternion::RotateVector(&work.bodyRotated, &cameraTargetOrientation, &work.bodyDir);
-            cameraTargetPosition.v = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), rotated->v);
+            cameraTargetPosition.simd = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), rotated->v);
         }
         Vector3 *axis = cameraTargetOrientation.GetXAxis(::new (&work.axisStorage) Vector3);
         {
             const Vector3f side(shift * axis->x, shift * axis->y, shift * axis->z);
-            cameraTargetPosition.v = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), side.simd);
+            cameraTargetPosition.simd = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), side.simd);
         }
-        CopyCameraVector(cameraPivot, creaturePosition);
+        cameraPivot = creaturePosition;
         cameraPivot.z = heightOffset + work.HalfHeight() + cameraPivot.z;
     }
     if (paperdollMode == 1)
@@ -1170,11 +1164,11 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         g_clientExoApp->gameModeController->cameraRig->SetFOV(fov, 0, 0);
         if (snapNextCameraPreset == 1)
         {
-            CopyCameraVector(cameraPosition, cameraTargetPosition);
+            cameraPosition = cameraTargetPosition;
             cameraOrientation = cameraTargetOrientation;
             cameraBlendActive = 0;
             snapNextCameraPreset = 0;
-            g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraPosition, 0, 0);
+            g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraPosition.xyzw, 0, 0);
             g_clientExoApp->gameModeController->cameraRig->SetOrientation(&cameraOrientation, 0, false);
         }
         else
@@ -1185,7 +1179,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
     }
     else
     {
-        CopyCameraVector(cameraPosition, cameraTargetPosition);
+        cameraPosition = cameraTargetPosition;
         cameraOrientation = cameraTargetOrientation;
         Quaternion orientation = cameraOrientation;
         orientation =
@@ -1237,7 +1231,7 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(ECBase::ECString *fileName)
                 {
                     if ((*vec)[i] == text)
                     {
-                        headPreset = i;
+                        sliderValues.headPreset = i;
                         break;
                     }
                 }
@@ -1329,8 +1323,8 @@ void GUI::GUIPaperdoll::Update(float dt)
     {
         if (cameraBlendActive != 0)
         {
-            Math::Vector4f *position = &cameraPosition;
-            Math::Vector4f *target = &cameraTargetPosition;
+            Math::Vector4f *position = &cameraPosition.xyzw;
+            Math::Vector4f *target = &cameraTargetPosition.xyzw;
             float distanceSquared = Math::Vector4f::DistanceSquared(target, position);
             if (!(distanceSquared < Math::EPSILON))
             {
@@ -1343,7 +1337,7 @@ void GUI::GUIPaperdoll::Update(float dt)
                     cameraOrientation = cameraTargetOrientation;
                     cameraBlendActive = 0;
                     cameraBlendElapsed = 0.0f;
-                    g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraPosition, 0.0f, 0);
+                    g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraPosition.xyzw, 0.0f, 0);
                     g_clientExoApp->gameModeController->cameraRig->SetOrientation(&cameraOrientation, 0.0f, false);
                 }
                 else
@@ -1358,7 +1352,7 @@ void GUI::GUIPaperdoll::Update(float dt)
                         cameraOrientation =
                             *Quaternion::Slerp(&blended, &cameraOrientation, &cameraTargetOrientation, blend);
                     }
-                    g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraPosition, 0.0f, 0);
+                    g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraPosition.xyzw, 0.0f, 0);
                     g_clientExoApp->gameModeController->cameraRig->SetOrientation(&cameraOrientation, 0.0f, false);
                 }
             }
@@ -1519,11 +1513,11 @@ void GUI::GUIPaperdoll::Refresh(CCCreature *hero, bool loadPreset, bool noPoseSy
         if (loadPreset)
         {
             ResetMorphEditor();
-            headPreset = 0.0f;
+            sliderValues.headPreset = 0.0f;
             int race = GetHeroRaceGenderIndex();
             CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
             ECBase::ECDynArray<ECBase::ECString> *presets = &cfg->headPresets[race];
-            ECBase::ECString *name = presets->At(headPreset);
+            ECBase::ECString *name = presets->At(sliderValues.headPreset);
             LoadHeadPresetByName(name);
             ReadSlidersFromRecipe();
             KeepNonSliderTargets();
@@ -1788,21 +1782,6 @@ void __fastcall GUI::WriteHeroStatsXml(GUIPaperdoll *paperdoll)
     WriteHeroStats(filePath);
 }
 
-static inline void CopyXYZ(Math::Vector4f &dest, const Math::Vector4f &src)
-{
-    dest.x = src.x;
-    dest.y = src.y;
-    dest.z = src.z;
-}
-
-static inline void CopyMorphSettings(GUI::GUIPaperdoll &dest, const GUI::GUIPaperdoll &source)
-{
-    // The executable copies all 50 morph settings in one block.
-    const size_t begin = offsetof(GUI::GUIPaperdoll, mouthHeight);
-    const size_t end = offsetof(GUI::GUIPaperdoll, tattoos);
-    memcpy(&dest.mouthHeight, &source.mouthHeight, end - begin);
-}
-
 // FUNCTION: 0x007BA7F0
 void GUI::GUIPaperdoll::ReadCharFile(ECBase::ECString *fileName, CharData *out)
 {
@@ -2056,7 +2035,7 @@ void GUI::GUIPaperdoll::Setup()
             {
                 const Math::Vector4f &orientation = waypoint->orientation;
                 creatureOrientation = Quaternion::FromYawPitchRoll(orientation.x, orientation.y, orientation.z);
-                creaturePosition.v = waypoint->position.v;
+                creaturePosition.simd = waypoint->position.v;
                 UpdateCamera(0);
                 return;
             }
@@ -2374,21 +2353,20 @@ GUI::GUIPaperdoll::GUIPaperdoll(const GUIPaperdoll &other)
       sceneCamera(other.sceneCamera), tokenObserver(other.tokenObserver),
       morphUpdatesSuspended(other.morphUpdatesSuspended), updatesPortrait(other.updatesPortrait), tree(other.tree),
       abilityIds(other.abilityIds), seededCharacters(other.seededCharacters), rotationSpeed(other.rotationSpeed),
-      creatureOrientation(other.creatureOrientation),
-      paperdollMode((CopyXYZ(creaturePosition, other.creaturePosition), other.paperdollMode)),
-      cameraMode(other.cameraMode), hasTattoo(other.hasTattoo), cameraPitch(other.cameraPitch),
-      cameraOrientation((CopyXYZ(cameraPosition, other.cameraPosition),
-                         CopyXYZ(cameraTargetPosition, other.cameraTargetPosition),
-                         CopyXYZ(cameraPivot, other.cameraPivot), other.cameraOrientation)),
-      cameraTargetOrientation(other.cameraTargetOrientation), cameraBlendActive(other.cameraBlendActive),
-      snapNextCameraPreset(other.snapNextCameraPreset), cameraBlendElapsed(other.cameraBlendElapsed),
-      idleAnimationTimer(other.idleAnimationTimer), headMorphModel(other.headMorphModel), vec1D4(other.vec1D4),
-      morphRecipe(other.morphRecipe), vec1E8(other.vec1E8), tattoos((CopyMorphSettings(*this, other), other.tattoos)),
-      lister2d0(other.lister2d0), renderTargetWidth(other.renderTargetWidth),
-      renderTargetHeight(other.renderTargetHeight), commands(other.commands), lastMorph(other.lastMorph),
-      creatureRequestId(other.creatureRequestId), morphApplyRequestId(other.morphApplyRequestId),
-      morphSub2f8(other.morphSub2f8), morphSub2fc(other.morphSub2fc), screenshotPaperdoll(other.screenshotPaperdoll),
-      sync310(other.sync310), creatureSelectionMode(other.creatureSelectionMode)
+      creatureOrientation(other.creatureOrientation), creaturePosition(other.creaturePosition),
+      paperdollMode(other.paperdollMode), cameraMode(other.cameraMode), hasTattoo(other.hasTattoo),
+      cameraPitch(other.cameraPitch), cameraPosition(other.cameraPosition),
+      cameraTargetPosition(other.cameraTargetPosition), cameraPivot(other.cameraPivot),
+      cameraOrientation(other.cameraOrientation), cameraTargetOrientation(other.cameraTargetOrientation),
+      cameraBlendActive(other.cameraBlendActive), snapNextCameraPreset(other.snapNextCameraPreset),
+      cameraBlendElapsed(other.cameraBlendElapsed), idleAnimationTimer(other.idleAnimationTimer),
+      headMorphModel(other.headMorphModel), vec1D4(other.vec1D4), morphRecipe(other.morphRecipe), vec1E8(other.vec1E8),
+      sliderValues(other.sliderValues), tattoos(other.tattoos), lister2d0(other.lister2d0),
+      renderTargetWidth(other.renderTargetWidth), renderTargetHeight(other.renderTargetHeight),
+      commands(other.commands), lastMorph(other.lastMorph), creatureRequestId(other.creatureRequestId),
+      morphApplyRequestId(other.morphApplyRequestId), morphSub2f8(other.morphSub2f8), morphSub2fc(other.morphSub2fc),
+      screenshotPaperdoll(other.screenshotPaperdoll), sync310(other.sync310),
+      creatureSelectionMode(other.creatureSelectionMode)
 {
 }
 
@@ -2601,7 +2579,7 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
         int raceGender = GetHeroRaceGenderIndex();
         CharGenMorphConfig *config = CharGenMorphConfig::Get();
         ECDynArray<ECString> &presets = config->headPresets[raceGender];
-        const ECString &preset = presets[headPreset];
+        const ECString &preset = presets[sliderValues.headPreset];
         FlatRef root;
         WriteString(*file.GetRootRef(&root), Gff4::FieldId::CharHeadName, preset);
     }
@@ -2638,7 +2616,7 @@ GUI::GUIPaperdoll::GUIPaperdoll(int width, int height)
       renderTargetHeight(height), commands(0), lastMorph(0), creatureRequestId(0), morphApplyRequestId(0),
       morphSub2f8(0), morphSub2fc(0), screenshotPaperdoll(0), sync310(0), creatureSelectionMode(0)
 {
-    memset(&mouthHeight, 0, 200);
+    memset(&sliderValues, 0, sizeof(sliderValues));
     ResetMorphEditor();
 }
 

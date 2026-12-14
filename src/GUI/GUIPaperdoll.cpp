@@ -69,127 +69,127 @@ static inline void PushUint(ECBase::ECDynArray<unsigned int> &arr, const unsigne
 // FUNCTION: 0x007FDB40
 float GUI::GUIPaperdoll::GetEyeColor()
 {
-    return eyeColor;
+    return sliderValues.eyeColor;
 }
 
 // FUNCTION: 0x007FDB50
 float GUI::GUIPaperdoll::GetEyeShadowColor()
 {
-    return eyeShadowColor;
+    return sliderValues.eyeShadowColor;
 }
 
 // FUNCTION: 0x007FDB60
 float GUI::GUIPaperdoll::GetEyeShadowIntensity()
 {
-    return eyeShadowIntensity;
+    return sliderValues.eyeShadowIntensity;
 }
 
 // FUNCTION: 0x007FDB70
 float GUI::GUIPaperdoll::GetEyeShape()
 {
-    return eyeShape;
+    return sliderValues.eyeShape;
 }
 
 // FUNCTION: 0x007FDB80
 float GUI::GUIPaperdoll::GetNoseShape()
 {
-    return noseShape;
+    return sliderValues.noseShape;
 }
 
 // FUNCTION: 0x007FDB90
 float GUI::GUIPaperdoll::GetTattoo()
 {
-    return tattoo;
+    return sliderValues.tattoo;
 }
 
 // FUNCTION: 0x007FDBA0
 float GUI::GUIPaperdoll::GetTattooColor()
 {
-    return tattooColor;
+    return sliderValues.tattooColor;
 }
 
 // FUNCTION: 0x007FDBB0
 float GUI::GUIPaperdoll::GetTattooIntensity()
 {
-    return tattooIntensity;
+    return sliderValues.tattooIntensity;
 }
 
 // FUNCTION: 0x007FDBC0
 float GUI::GUIPaperdoll::GetEyebrows()
 {
-    return eyebrows;
+    return sliderValues.eyebrows;
 }
 
 // FUNCTION: 0x007FDBD0
 float GUI::GUIPaperdoll::GetStubble()
 {
-    return stubble;
+    return sliderValues.stubble;
 }
 
 // FUNCTION: 0x007FDBE0
 float GUI::GUIPaperdoll::GetEyebrowColor()
 {
-    return eyebrowColor;
+    return sliderValues.eyebrowColor;
 }
 
 // FUNCTION: 0x007FDBF0
 float GUI::GUIPaperdoll::GetHeadPreset()
 {
-    return headPreset;
+    return sliderValues.headPreset;
 }
 
 // FUNCTION: 0x007FDC00
 float GUI::GUIPaperdoll::GetHair()
 {
-    return hair;
+    return sliderValues.hair;
 }
 
 // FUNCTION: 0x007FDC10
 float GUI::GUIPaperdoll::GetBeard()
 {
-    return beard;
+    return sliderValues.beard;
 }
 
 // FUNCTION: 0x007FDC20
 float GUI::GUIPaperdoll::GetHairColor()
 {
-    return hairColor;
+    return sliderValues.hairColor;
 }
 
 // FUNCTION: 0x007FDC30
 float GUI::GUIPaperdoll::GetSkinComplexion()
 {
-    return skinComplexion;
+    return sliderValues.skinComplexion;
 }
 
 // FUNCTION: 0x007FDC40
 float GUI::GUIPaperdoll::GetSkinTone()
 {
-    return skinTone;
+    return sliderValues.skinTone;
 }
 
 // FUNCTION: 0x007FDC50
 float GUI::GUIPaperdoll::GetBlushColor()
 {
-    return blushColor;
+    return sliderValues.blushColor;
 }
 
 // FUNCTION: 0x007FDC60
 float GUI::GUIPaperdoll::GetBlushIntensity()
 {
-    return blushIntensity;
+    return sliderValues.blushIntensity;
 }
 
 // FUNCTION: 0x007FDC70
 float GUI::GUIPaperdoll::GetLipColor()
 {
-    return lipColor;
+    return sliderValues.lipColor;
 }
 
 // FUNCTION: 0x007FDC80
 float GUI::GUIPaperdoll::GetLipIntensity()
 {
-    return lipIntensity;
+    return sliderValues.lipIntensity;
 }
 
 // FUNCTION: 0x007FDC90
@@ -999,175 +999,175 @@ bool __fastcall HasSavedPlayerMorph(GUIPaperdoll *)
 // FUNCTION: 0x007FEF70
 float GUI::GUIPaperdoll::GetMouthHeight()
 {
-    return SliderValueFromWeight(0, mouthHeight, false, true);
+    return SliderValueFromWeight(0, sliderValues.mouthHeight, false, true);
 }
 
 // FUNCTION: 0x007FEF90
 float GUI::GUIPaperdoll::GetLipSize()
 {
-    return SliderValueFromWeight(1, lipSize, false, true);
+    return SliderValueFromWeight(1, sliderValues.lipSize, false, true);
 }
 
 // FUNCTION: 0x007FEFB0
 float GUI::GUIPaperdoll::GetMouthWidth()
 {
-    return SliderValueFromWeight(2, mouthWidth, false, true);
+    return SliderValueFromWeight(2, sliderValues.mouthWidth, false, true);
 }
 
 // FUNCTION: 0x007FEFD0
 float GUI::GUIPaperdoll::GetOverbiteUnderbite()
 {
-    return SliderValueFromWeight(3, overbiteUnderbite, false, true);
+    return SliderValueFromWeight(3, sliderValues.overbiteUnderbite, false, true);
 }
 
 // FUNCTION: 0x007FEFF0
 float GUI::GUIPaperdoll::GetEyeSpacing()
 {
-    return SliderValueFromWeight(4, eyeSpacing, false, true);
+    return SliderValueFromWeight(4, sliderValues.eyeSpacing, false, true);
 }
 
 // FUNCTION: 0x007FF010
 float GUI::GUIPaperdoll::GetEyeHeight()
 {
-    return SliderValueFromWeight(5, eyeHeight, false, true);
+    return SliderValueFromWeight(5, sliderValues.eyeHeight, false, true);
 }
 
 // FUNCTION: 0x007FF030
 float GUI::GUIPaperdoll::GetEyeSize()
 {
-    return SliderValueFromWeight(6, eyeSize, false, true);
+    return SliderValueFromWeight(6, sliderValues.eyeSize, false, true);
 }
 
 // FUNCTION: 0x007FF050
 float GUI::GUIPaperdoll::GetCheekboneDepth()
 {
-    return SliderValueFromWeight(0xb, cheekboneDepth, false, true);
+    return SliderValueFromWeight(0xb, sliderValues.cheekboneDepth, false, true);
 }
 
 // FUNCTION: 0x007FF070
 float GUI::GUIPaperdoll::GetCheekboneWidth()
 {
-    return SliderValueFromWeight(0xc, cheekboneWidth, false, true);
+    return SliderValueFromWeight(0xc, sliderValues.cheekboneWidth, false, true);
 }
 
 // FUNCTION: 0x007FF090
 float GUI::GUIPaperdoll::GetCheekShallowFull()
 {
-    return SliderValueFromWeight(0xd, cheekShallowFull, true, true);
+    return SliderValueFromWeight(0xd, sliderValues.cheekShallowFull, true, true);
 }
 
 // FUNCTION: 0x007FF0B0
 float GUI::GUIPaperdoll::GetCheekboneHeight()
 {
-    return SliderValueFromWeight(0xe, cheekboneHeight, false, true);
+    return SliderValueFromWeight(0xe, sliderValues.cheekboneHeight, false, true);
 }
 
 // FUNCTION: 0x007FF0D0
 float GUI::GUIPaperdoll::GetCheekWidth()
 {
-    return SliderValueFromWeight(0xf, cheekWidth, false, true);
+    return SliderValueFromWeight(0xf, sliderValues.cheekWidth, false, true);
 }
 
 // FUNCTION: 0x007FF0F0
 float GUI::GUIPaperdoll::GetBrowDepth()
 {
-    return SliderValueFromWeight(0x10, browDepth, false, true);
+    return SliderValueFromWeight(0x10, sliderValues.browDepth, false, true);
 }
 
 // FUNCTION: 0x007FF110
 float GUI::GUIPaperdoll::GetBrowHeight()
 {
-    return SliderValueFromWeight(0x11, browHeight, false, true);
+    return SliderValueFromWeight(0x11, sliderValues.browHeight, false, true);
 }
 
 // FUNCTION: 0x007FF130
 float GUI::GUIPaperdoll::GetChinHeight()
 {
-    return SliderValueFromWeight(0x12, chinHeight, false, true);
+    return SliderValueFromWeight(0x12, sliderValues.chinHeight, false, true);
 }
 
 // FUNCTION: 0x007FF150
 float GUI::GUIPaperdoll::GetChinDepth()
 {
-    return SliderValueFromWeight(0x13, chinDepth, false, true);
+    return SliderValueFromWeight(0x13, sliderValues.chinDepth, false, true);
 }
 
 // FUNCTION: 0x007FF170
 float GUI::GUIPaperdoll::GetChinWidth()
 {
-    return SliderValueFromWeight(0x14, chinWidth, false, true);
+    return SliderValueFromWeight(0x14, sliderValues.chinWidth, false, true);
 }
 
 // FUNCTION: 0x007FF190
 float GUI::GUIPaperdoll::GetJawWidth()
 {
-    return SliderValueFromWeight(0x15, jawWidth, false, true);
+    return SliderValueFromWeight(0x15, sliderValues.jawWidth, false, true);
 }
 
 // FUNCTION: 0x007FF1B0
 float GUI::GUIPaperdoll::GetBridgeDepth()
 {
-    return SliderValueFromWeight(0x16, bridgeDepth, false, true);
+    return SliderValueFromWeight(0x16, sliderValues.bridgeDepth, false, true);
 }
 
 // FUNCTION: 0x007FF1D0
 float GUI::GUIPaperdoll::GetBridgeWidth()
 {
-    return SliderValueFromWeight(0x17, bridgeWidth, false, true);
+    return SliderValueFromWeight(0x17, sliderValues.bridgeWidth, false, true);
 }
 
 // FUNCTION: 0x007FF1F0
 float GUI::GUIPaperdoll::GetNoseHeight()
 {
-    return SliderValueFromWeight(0x18, noseHeight, false, true);
+    return SliderValueFromWeight(0x18, sliderValues.noseHeight, false, true);
 }
 
 // FUNCTION: 0x007FF210
 float GUI::GUIPaperdoll::GetNoseDepth()
 {
-    return SliderValueFromWeight(0x19, noseDepth, false, true);
+    return SliderValueFromWeight(0x19, sliderValues.noseDepth, false, true);
 }
 
 // FUNCTION: 0x007FF230
 float GUI::GUIPaperdoll::GetTipWidth()
 {
-    return SliderValueFromWeight(0x1a, tipWidth, false, true);
+    return SliderValueFromWeight(0x1a, sliderValues.tipWidth, false, true);
 }
 
 // FUNCTION: 0x007FF250
 float GUI::GUIPaperdoll::GetNoseSize()
 {
-    return SliderValueFromWeight(0x1b, noseSize, false, true);
+    return SliderValueFromWeight(0x1b, sliderValues.noseSize, false, true);
 }
 
 // FUNCTION: 0x007FF270
 float GUI::GUIPaperdoll::GetTipDepth()
 {
-    return SliderValueFromWeight(0x1c, tipDepth, false, true);
+    return SliderValueFromWeight(0x1c, sliderValues.tipDepth, false, true);
 }
 
 // FUNCTION: 0x007FF290
 float GUI::GUIPaperdoll::GetNostrilWidth()
 {
-    return SliderValueFromWeight(0x1d, nostrilWidth, false, true);
+    return SliderValueFromWeight(0x1d, sliderValues.nostrilWidth, false, true);
 }
 
 // FUNCTION: 0x007FF2B0
 float GUI::GUIPaperdoll::GetEarHeight()
 {
-    return SliderValueFromWeight(0x1f, earHeight, false, true);
+    return SliderValueFromWeight(0x1f, sliderValues.earHeight, false, true);
 }
 
 // FUNCTION: 0x007FF2D0
 float GUI::GUIPaperdoll::GetEarSize()
 {
-    return SliderValueFromWeight(0x20, earSize, false, false);
+    return SliderValueFromWeight(0x20, sliderValues.earSize, false, false);
 }
 
 // FUNCTION: 0x007FF2F0
 float GUI::GUIPaperdoll::GetNeckThickness()
 {
-    return SliderValueFromWeight(0x21, neckThickness, false, true);
+    return SliderValueFromWeight(0x21, sliderValues.neckThickness, false, true);
 }
 
 // FUNCTION: 0x007FF310
@@ -1870,7 +1870,7 @@ void GUI::GUIPaperdoll::CommitHeadMorph()
 void GUI::GUIPaperdoll::SetMouthHeight(float value)
 {
     SliderWeightFromValue(0, &value, false, true);
-    mouthHeight = value;
+    sliderValues.mouthHeight = value;
     QueueMorphUpdate();
 }
 
@@ -1878,7 +1878,7 @@ void GUI::GUIPaperdoll::SetMouthHeight(float value)
 void GUI::GUIPaperdoll::SetLipSize(float value)
 {
     SliderWeightFromValue(1, &value, false, true);
-    lipSize = value;
+    sliderValues.lipSize = value;
     QueueMorphUpdate();
 }
 
@@ -1886,7 +1886,7 @@ void GUI::GUIPaperdoll::SetLipSize(float value)
 void GUI::GUIPaperdoll::SetMouthWidth(float value)
 {
     SliderWeightFromValue(2, &value, false, true);
-    mouthWidth = value;
+    sliderValues.mouthWidth = value;
     QueueMorphUpdate();
 }
 
@@ -1894,7 +1894,7 @@ void GUI::GUIPaperdoll::SetMouthWidth(float value)
 void GUI::GUIPaperdoll::SetOverbiteUnderbite(float value)
 {
     SliderWeightFromValue(3, &value, false, true);
-    overbiteUnderbite = value;
+    sliderValues.overbiteUnderbite = value;
     QueueMorphUpdate();
 }
 
@@ -1902,7 +1902,7 @@ void GUI::GUIPaperdoll::SetOverbiteUnderbite(float value)
 void GUI::GUIPaperdoll::SetEyeSpacing(float value)
 {
     SliderWeightFromValue(4, &value, false, true);
-    eyeSpacing = value;
+    sliderValues.eyeSpacing = value;
     QueueMorphUpdate();
 }
 
@@ -1910,7 +1910,7 @@ void GUI::GUIPaperdoll::SetEyeSpacing(float value)
 void GUI::GUIPaperdoll::SetEyeHeight(float value)
 {
     SliderWeightFromValue(5, &value, false, true);
-    eyeHeight = value;
+    sliderValues.eyeHeight = value;
     QueueMorphUpdate();
 }
 
@@ -1918,17 +1918,17 @@ void GUI::GUIPaperdoll::SetEyeHeight(float value)
 void GUI::GUIPaperdoll::SetEyeSize(float value)
 {
     SliderWeightFromValue(6, &value, false, true);
-    eyeSize = value;
+    sliderValues.eyeSize = value;
     QueueMorphUpdate();
 }
 
 // FUNCTION: 0x00803450
 void GUI::GUIPaperdoll::SetEyeShadowIntensity(float value)
 {
-    eyeShadowIntensity = value;
+    sliderValues.eyeShadowIntensity = value;
     if (!morphRecipe->names2[4].empty())
     {
-        SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 1, eyeShadowIntensity);
+        SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 1, sliderValues.eyeShadowIntensity);
         QueueMorphUpdate();
     }
 }
@@ -1936,7 +1936,7 @@ void GUI::GUIPaperdoll::SetEyeShadowIntensity(float value)
 // FUNCTION: 0x00803550
 void GUI::GUIPaperdoll::SetEyeShape(float value)
 {
-    eyeShape = value;
+    sliderValues.eyeShape = value;
     QueueMorphUpdate();
 }
 
@@ -1944,7 +1944,7 @@ void GUI::GUIPaperdoll::SetEyeShape(float value)
 void GUI::GUIPaperdoll::SetCheekboneDepth(float value)
 {
     SliderWeightFromValue(0xb, &value, false, true);
-    cheekboneDepth = value;
+    sliderValues.cheekboneDepth = value;
     QueueMorphUpdate();
 }
 
@@ -1952,7 +1952,7 @@ void GUI::GUIPaperdoll::SetCheekboneDepth(float value)
 void GUI::GUIPaperdoll::SetCheekboneWidth(float value)
 {
     SliderWeightFromValue(0xc, &value, false, true);
-    cheekboneWidth = value;
+    sliderValues.cheekboneWidth = value;
     QueueMorphUpdate();
 }
 
@@ -1960,7 +1960,7 @@ void GUI::GUIPaperdoll::SetCheekboneWidth(float value)
 void GUI::GUIPaperdoll::SetCheekShallowFull(float value)
 {
     SliderWeightFromValue(0xd, &value, true, true);
-    cheekShallowFull = value;
+    sliderValues.cheekShallowFull = value;
     QueueMorphUpdate();
 }
 
@@ -1968,7 +1968,7 @@ void GUI::GUIPaperdoll::SetCheekShallowFull(float value)
 void GUI::GUIPaperdoll::SetCheekboneHeight(float value)
 {
     SliderWeightFromValue(0xe, &value, false, true);
-    cheekboneHeight = value;
+    sliderValues.cheekboneHeight = value;
     QueueMorphUpdate();
 }
 
@@ -1976,7 +1976,7 @@ void GUI::GUIPaperdoll::SetCheekboneHeight(float value)
 void GUI::GUIPaperdoll::SetCheekWidth(float value)
 {
     SliderWeightFromValue(0xf, &value, false, true);
-    cheekWidth = value;
+    sliderValues.cheekWidth = value;
     QueueMorphUpdate();
 }
 
@@ -1984,7 +1984,7 @@ void GUI::GUIPaperdoll::SetCheekWidth(float value)
 void GUI::GUIPaperdoll::SetBrowDepth(float value)
 {
     SliderWeightFromValue(0x10, &value, false, true);
-    browDepth = value;
+    sliderValues.browDepth = value;
     QueueMorphUpdate();
 }
 
@@ -1992,7 +1992,7 @@ void GUI::GUIPaperdoll::SetBrowDepth(float value)
 void GUI::GUIPaperdoll::SetBrowHeight(float value)
 {
     SliderWeightFromValue(0x11, &value, false, true);
-    browHeight = value;
+    sliderValues.browHeight = value;
     QueueMorphUpdate();
 }
 
@@ -2000,7 +2000,7 @@ void GUI::GUIPaperdoll::SetBrowHeight(float value)
 void GUI::GUIPaperdoll::SetChinHeight(float value)
 {
     SliderWeightFromValue(0x12, &value, false, true);
-    chinHeight = value;
+    sliderValues.chinHeight = value;
     QueueMorphUpdate();
 }
 
@@ -2008,7 +2008,7 @@ void GUI::GUIPaperdoll::SetChinHeight(float value)
 void GUI::GUIPaperdoll::SetChinDepth(float value)
 {
     SliderWeightFromValue(0x13, &value, false, true);
-    chinDepth = value;
+    sliderValues.chinDepth = value;
     QueueMorphUpdate();
 }
 
@@ -2016,7 +2016,7 @@ void GUI::GUIPaperdoll::SetChinDepth(float value)
 void GUI::GUIPaperdoll::SetChinWidth(float value)
 {
     SliderWeightFromValue(0x14, &value, false, true);
-    chinWidth = value;
+    sliderValues.chinWidth = value;
     QueueMorphUpdate();
 }
 
@@ -2024,7 +2024,7 @@ void GUI::GUIPaperdoll::SetChinWidth(float value)
 void GUI::GUIPaperdoll::SetJawWidth(float value)
 {
     SliderWeightFromValue(0x15, &value, false, true);
-    jawWidth = value;
+    sliderValues.jawWidth = value;
     QueueMorphUpdate();
 }
 
@@ -2032,7 +2032,7 @@ void GUI::GUIPaperdoll::SetJawWidth(float value)
 void GUI::GUIPaperdoll::SetBridgeDepth(float value)
 {
     SliderWeightFromValue(0x16, &value, false, true);
-    bridgeDepth = value;
+    sliderValues.bridgeDepth = value;
     QueueMorphUpdate();
 }
 
@@ -2040,7 +2040,7 @@ void GUI::GUIPaperdoll::SetBridgeDepth(float value)
 void GUI::GUIPaperdoll::SetBridgeWidth(float value)
 {
     SliderWeightFromValue(0x17, &value, false, true);
-    bridgeWidth = value;
+    sliderValues.bridgeWidth = value;
     QueueMorphUpdate();
 }
 
@@ -2048,7 +2048,7 @@ void GUI::GUIPaperdoll::SetBridgeWidth(float value)
 void GUI::GUIPaperdoll::SetNoseHeight(float value)
 {
     SliderWeightFromValue(0x18, &value, false, true);
-    noseHeight = value;
+    sliderValues.noseHeight = value;
     QueueMorphUpdate();
 }
 
@@ -2056,7 +2056,7 @@ void GUI::GUIPaperdoll::SetNoseHeight(float value)
 void GUI::GUIPaperdoll::SetNoseDepth(float value)
 {
     SliderWeightFromValue(0x19, &value, false, true);
-    noseDepth = value;
+    sliderValues.noseDepth = value;
     QueueMorphUpdate();
 }
 
@@ -2064,7 +2064,7 @@ void GUI::GUIPaperdoll::SetNoseDepth(float value)
 void GUI::GUIPaperdoll::SetTipWidth(float value)
 {
     SliderWeightFromValue(0x1a, &value, false, true);
-    tipWidth = value;
+    sliderValues.tipWidth = value;
     QueueMorphUpdate();
 }
 
@@ -2072,7 +2072,7 @@ void GUI::GUIPaperdoll::SetTipWidth(float value)
 void GUI::GUIPaperdoll::SetNoseSize(float value)
 {
     SliderWeightFromValue(0x1b, &value, false, true);
-    noseSize = value;
+    sliderValues.noseSize = value;
     QueueMorphUpdate();
 }
 
@@ -2080,7 +2080,7 @@ void GUI::GUIPaperdoll::SetNoseSize(float value)
 void GUI::GUIPaperdoll::SetTipDepth(float value)
 {
     SliderWeightFromValue(0x1c, &value, false, true);
-    tipDepth = value;
+    sliderValues.tipDepth = value;
     QueueMorphUpdate();
 }
 
@@ -2088,14 +2088,14 @@ void GUI::GUIPaperdoll::SetTipDepth(float value)
 void GUI::GUIPaperdoll::SetNostrilWidth(float value)
 {
     SliderWeightFromValue(0x1d, &value, false, true);
-    nostrilWidth = value;
+    sliderValues.nostrilWidth = value;
     QueueMorphUpdate();
 }
 
 // FUNCTION: 0x00803900
 void GUI::GUIPaperdoll::SetNoseShape(float value)
 {
-    noseShape = value;
+    sliderValues.noseShape = value;
     QueueMorphUpdate();
 }
 
@@ -2103,7 +2103,7 @@ void GUI::GUIPaperdoll::SetNoseShape(float value)
 void GUI::GUIPaperdoll::SetEarHeight(float value)
 {
     SliderWeightFromValue(0x1f, &value, false, true);
-    earHeight = value;
+    sliderValues.earHeight = value;
     QueueMorphUpdate();
 }
 
@@ -2111,7 +2111,7 @@ void GUI::GUIPaperdoll::SetEarHeight(float value)
 void GUI::GUIPaperdoll::SetEarSize(float value)
 {
     SliderWeightFromValue(0x20, &value, false, false);
-    earSize = value;
+    sliderValues.earSize = value;
     QueueMorphUpdate();
 }
 
@@ -2119,7 +2119,7 @@ void GUI::GUIPaperdoll::SetEarSize(float value)
 void GUI::GUIPaperdoll::SetNeckThickness(float value)
 {
     SliderWeightFromValue(0x21, &value, false, true);
-    neckThickness = value;
+    sliderValues.neckThickness = value;
     QueueMorphUpdate();
 }
 
@@ -2132,19 +2132,19 @@ void GUI::GUIPaperdoll::SetTattoo(float value)
         hasTattoo.Set(true);
     if (tattoos.size() == 0)
     {
-        tattoo = value;
+        sliderValues.tattoo = value;
     }
     else
     {
-        unsigned previousComponent = tattoos[tattoo].second;
+        unsigned previousComponent = tattoos[sliderValues.tattoo].second;
         SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", previousComponent, 0.0f);
-        tattoo = value;
-        TattooEntry &entry = tattoos[tattoo];
+        sliderValues.tattoo = value;
+        TattooEntry &entry = tattoos[sliderValues.tattoo];
         SetMorphTexture(L"FaceM1", L"mml_tTattooMask", entry.first);
-        unsigned component = tattoos[tattoo].second;
+        unsigned component = tattoos[sliderValues.tattoo].second;
         if (entry.first.size() > 0)
         {
-            SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", component, tattooIntensity);
+            SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", component, sliderValues.tattooIntensity);
         }
         QueueMorphUpdate();
     }
@@ -2153,13 +2153,13 @@ void GUI::GUIPaperdoll::SetTattoo(float value)
 // FUNCTION: 0x00803C80
 void GUI::GUIPaperdoll::SetTattooIntensity(float value)
 {
-    tattooIntensity = value;
-    if (!(tattoo < Math::EPSILON))
+    sliderValues.tattooIntensity = value;
+    if (!(sliderValues.tattoo < Math::EPSILON))
     {
         if (tattoos.size() != 0)
         {
-            unsigned component = tattoos[tattoo].second;
-            SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", component, tattooIntensity);
+            unsigned component = tattoos[sliderValues.tattoo].second;
+            SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", component, sliderValues.tattooIntensity);
             QueueMorphUpdate();
         }
     }
@@ -2168,17 +2168,17 @@ void GUI::GUIPaperdoll::SetTattooIntensity(float value)
 static inline void SetEyebrowWeight(GUI::GUIPaperdoll *doll, float weight, const ECBase::ECString &part = L"FaceM1",
                                     const ECBase::ECString &parameter = L"g_vFacialHairWeights")
 {
-    doll->SetMorphMaterialFloat(part, parameter, static_cast<unsigned>(doll->eyebrows), weight);
+    doll->SetMorphMaterialFloat(part, parameter, static_cast<unsigned>(doll->sliderValues.eyebrows), weight);
 }
 
 // FUNCTION: 0x00803DC0
 void GUI::GUIPaperdoll::SetEyebrows(float value)
 {
-    if (eyebrows >= 0.0f)
+    if (sliderValues.eyebrows >= 0.0f)
     {
         SetEyebrowWeight(this, 0.0f);
     }
-    eyebrows = value;
+    sliderValues.eyebrows = value;
     if (value >= 0.0f)
     {
         SetEyebrowWeight(this, 1.0f);
@@ -2189,7 +2189,7 @@ void GUI::GUIPaperdoll::SetEyebrows(float value)
 // FUNCTION: 0x00803F60
 void GUI::GUIPaperdoll::SetStubble(float value)
 {
-    stubble = value;
+    sliderValues.stubble = value;
     unsigned int bits = value;
     for (unsigned int i = 0; i < 4; ++i)
     {
@@ -2208,10 +2208,10 @@ void GUI::GUIPaperdoll::SetStubble(float value)
 // FUNCTION: 0x008040D0
 void GUI::GUIPaperdoll::SetBlushIntensity(float value)
 {
-    blushIntensity = value;
+    sliderValues.blushIntensity = value;
     if (!morphRecipe->names2[5].empty())
     {
-        SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 2, blushIntensity);
+        SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 2, sliderValues.blushIntensity);
         QueueMorphUpdate();
     }
 }
@@ -2219,10 +2219,10 @@ void GUI::GUIPaperdoll::SetBlushIntensity(float value)
 // FUNCTION: 0x008041D0
 void GUI::GUIPaperdoll::SetLipIntensity(float value)
 {
-    lipIntensity = value;
+    sliderValues.lipIntensity = value;
     if (!morphRecipe->names2[1].empty())
     {
-        SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 0, lipIntensity);
+        SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 0, sliderValues.lipIntensity);
         QueueMorphUpdate();
     }
 }
@@ -2323,9 +2323,9 @@ void GUI::GUIPaperdoll::BuildTattooList(std::vector<TattooEntry> *list)
 // FUNCTION: 0x00804C60
 void GUI::GUIPaperdoll::SetEyeColor(float value)
 {
-    eyeColor = value;
+    sliderValues.eyeColor = value;
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
-    unsigned idx = eyeColor;
+    unsigned idx = sliderValues.eyeColor;
     morphRecipe->names2[2] = cfg->eyeColors[idx];
     QueueMorphUpdate();
 }
@@ -2333,13 +2333,13 @@ void GUI::GUIPaperdoll::SetEyeColor(float value)
 // FUNCTION: 0x00804D40
 void GUI::GUIPaperdoll::SetEyeShadowColor(float value)
 {
-    eyeShadowColor = value;
+    sliderValues.eyeShadowColor = value;
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
-    unsigned idx = eyeShadowColor;
+    unsigned idx = sliderValues.eyeShadowColor;
     morphRecipe->names2[4] = cfg->eyeShadowColors[idx];
     if (!morphRecipe->names2[4].empty())
     {
-        SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 1, eyeShadowIntensity);
+        SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 1, sliderValues.eyeShadowIntensity);
     }
     else
     {
@@ -2351,7 +2351,7 @@ void GUI::GUIPaperdoll::SetEyeShadowColor(float value)
 // FUNCTION: 0x00804F60
 void GUI::GUIPaperdoll::SetTattooColor(float value)
 {
-    tattooColor = value;
+    sliderValues.tattooColor = value;
     unsigned idx = value;
     morphRecipe->names2[6] = CharGenMorphConfig::Get()->tattooColors[idx];
     morphRecipe->names2[7] = CharGenMorphConfig::Get()->tattooColors[idx];
@@ -2363,9 +2363,9 @@ void GUI::GUIPaperdoll::SetTattooColor(float value)
 // FUNCTION: 0x008051E0
 void GUI::GUIPaperdoll::SetEyebrowColor(float value)
 {
-    eyebrowColor = value;
+    sliderValues.eyebrowColor = value;
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
-    unsigned idx = eyebrowColor;
+    unsigned idx = sliderValues.eyebrowColor;
     morphRecipe->names2[10] = cfg->eyebrowColors[idx];
     QueueMorphUpdate();
 }
@@ -2380,11 +2380,11 @@ static inline const unsigned int &HairComponent(GUI::GUIPaperdoll *doll, unsigne
 // FUNCTION: 0x008052C0
 void GUI::GUIPaperdoll::SetHair(float value)
 {
-    unsigned int index = hair;
+    unsigned int index = sliderValues.hair;
     if (HairComponent(this, index) > 0)
         SetMorphMaterialFloat(L"HairM1", L"g_vFacialHairWeights", HairComponent(this, index) + 3, 0.0f);
 
-    hair = value;
+    sliderValues.hair = value;
     index = value;
     int race = GetHeroRaceGenderIndex();
     CharGenMorphConfig *config = CharGenMorphConfig::Get();
@@ -2399,8 +2399,8 @@ void GUI::GUIPaperdoll::SetHair(float value)
 // FUNCTION: 0x008055C0
 void GUI::GUIPaperdoll::SetBeard(float value)
 {
-    beard = value;
-    unsigned int idx = beard;
+    sliderValues.beard = value;
+    unsigned int idx = sliderValues.beard;
     int hr = GetHeroRaceGenderIndex();
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
     if (cfg->beards[hr].Count() != 0)
@@ -2418,7 +2418,7 @@ void GUI::GUIPaperdoll::SetBeard(float value)
 // FUNCTION: 0x008056A0
 void GUI::GUIPaperdoll::SetHairColor(float value)
 {
-    hairColor = value;
+    sliderValues.hairColor = value;
     unsigned index = value;
     morphRecipe->names2[3] = CharGenMorphConfig::Get()->hairColors[index];
     morphRecipe->names2[11] = CharGenMorphConfig::Get()->beardColors[index];
@@ -2435,9 +2435,9 @@ static inline wchar_t &SkinCharacter(ECBase::ECString &s, unsigned i)
 // FUNCTION: 0x00805800
 void GUI::GUIPaperdoll::SetSkinComplexion(float value)
 {
-    skinComplexion = value;
+    sliderValues.skinComplexion = value;
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
-    unsigned int idx = skinComplexion;
+    unsigned int idx = sliderValues.skinComplexion;
     ECBase::ECString copy(cfg->skinComplexions[idx]);
     SetMorphTexture(L"FaceM1", L"mml_tDiffuse", copy);
     if (copy.size() > 0)
@@ -2451,9 +2451,9 @@ void GUI::GUIPaperdoll::SetSkinComplexion(float value)
 // FUNCTION: 0x00805A00
 void GUI::GUIPaperdoll::SetSkinTone(float value)
 {
-    skinTone = value;
+    sliderValues.skinTone = value;
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
-    unsigned idx = skinTone;
+    unsigned idx = sliderValues.skinTone;
     morphRecipe->names2[0] = cfg->skinTones[idx];
     QueueMorphUpdate();
 }
@@ -2461,13 +2461,13 @@ void GUI::GUIPaperdoll::SetSkinTone(float value)
 // FUNCTION: 0x00805AE0
 void GUI::GUIPaperdoll::SetBlushColor(float value)
 {
-    blushColor = value;
+    sliderValues.blushColor = value;
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
-    unsigned idx = blushColor;
+    unsigned idx = sliderValues.blushColor;
     morphRecipe->names2[5] = cfg->blushColors[idx];
     if (morphRecipe->names2[5].size())
     {
-        SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 2, blushIntensity);
+        SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 2, sliderValues.blushIntensity);
     }
     else
     {
@@ -2479,13 +2479,13 @@ void GUI::GUIPaperdoll::SetBlushColor(float value)
 // FUNCTION: 0x00805D00
 void GUI::GUIPaperdoll::SetLipColor(float value)
 {
-    lipColor = value;
+    sliderValues.lipColor = value;
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
-    unsigned idx = lipColor;
+    unsigned idx = sliderValues.lipColor;
     morphRecipe->names2[1] = cfg->lipColors[idx];
     if (morphRecipe->names2[1].size())
     {
-        SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 0, lipIntensity);
+        SetMorphMaterialFloat(L"FaceM1", L"mml_vTintMaskColours", 0, sliderValues.lipIntensity);
     }
     else
     {
@@ -2517,25 +2517,25 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
         return;
     }
 
-    mouthHeight = -GetMorphTargetWeight(L"UH_MTH_05a_0") + GetMorphTargetWeight(L"UH_MTH_14a_0");
-    lipSize = GetMorphTargetWeight(L"UH_MTH_07a_0") - GetMorphTargetWeight(L"UH_MTH_08a_0");
-    mouthWidth = -GetMorphTargetWeight(L"UH_MTH_11a_0") + GetMorphTargetWeight(L"UH_MTH_17a_0");
-    overbiteUnderbite = -GetMorphTargetWeight(L"UH_MTH_12a_0") + GetMorphTargetWeight(L"UH_MTH_13a_0");
+    sliderValues.mouthHeight = -GetMorphTargetWeight(L"UH_MTH_05a_0") + GetMorphTargetWeight(L"UH_MTH_14a_0");
+    sliderValues.lipSize = GetMorphTargetWeight(L"UH_MTH_07a_0") - GetMorphTargetWeight(L"UH_MTH_08a_0");
+    sliderValues.mouthWidth = -GetMorphTargetWeight(L"UH_MTH_11a_0") + GetMorphTargetWeight(L"UH_MTH_17a_0");
+    sliderValues.overbiteUnderbite = -GetMorphTargetWeight(L"UH_MTH_12a_0") + GetMorphTargetWeight(L"UH_MTH_13a_0");
 
-    eyeSpacing = -GetMorphTargetWeight(L"UHM_EYE_03a_0") + GetMorphTargetWeight(L"UHM_EYE_08a_0");
-    eyeHeight = -GetMorphTargetWeight(L"UHM_EYE_19a_0") + GetMorphTargetWeight(L"UHM_EYE_20a_0");
-    eyeSize = -GetMorphTargetWeight(L"UHM_EYE_09a_0") + GetMorphTargetWeight(L"UHM_EYE_06a_0");
+    sliderValues.eyeSpacing = -GetMorphTargetWeight(L"UHM_EYE_03a_0") + GetMorphTargetWeight(L"UHM_EYE_08a_0");
+    sliderValues.eyeHeight = -GetMorphTargetWeight(L"UHM_EYE_19a_0") + GetMorphTargetWeight(L"UHM_EYE_20a_0");
+    sliderValues.eyeSize = -GetMorphTargetWeight(L"UHM_EYE_09a_0") + GetMorphTargetWeight(L"UHM_EYE_06a_0");
 
-    eyeColor = GetListIndex(*morphRecipe->names2.At(2), CharGenMorphConfig::Get()->eyeColors);
-    eyeShadowColor = GetListIndex(*morphRecipe->names2.At(4), CharGenMorphConfig::Get()->eyeShadowColors);
-    eyeShadowIntensity = 1.0f;
+    sliderValues.eyeColor = GetListIndex(*morphRecipe->names2.At(2), CharGenMorphConfig::Get()->eyeColors);
+    sliderValues.eyeShadowColor = GetListIndex(*morphRecipe->names2.At(4), CharGenMorphConfig::Get()->eyeShadowColors);
+    sliderValues.eyeShadowIntensity = 1.0f;
     int index = FindMorphMaterialParam(L"FaceM1", L"mml_vTintMaskColours", 1);
     if (index >= 0)
     {
-        eyeShadowIntensity = morphRecipe->values[index].weight;
+        sliderValues.eyeShadowIntensity = morphRecipe->values[index].weight;
     }
 
-    eyeShape = 0.0f;
+    sliderValues.eyeShape = 0.0f;
     ECBase::ECString eyeTarget;
     ECBase::ECString eyeLashes;
     unsigned int i = 0;
@@ -2546,35 +2546,35 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
         GetEyeShapeTargets(i, &eyeTarget, &eyeLashes, &shapeWeight);
         if (GetMorphTargetWeight(eyeTarget) > s_morphWeightThreshold)
         {
-            eyeShape = i + 1;
+            sliderValues.eyeShape = i + 1;
             break;
         }
     }
 
-    cheekboneDepth = -GetMorphTargetWeight(L"UH_CHK_01a_0") + GetMorphTargetWeight(L"UH_CHK_06a_0");
-    cheekboneWidth = -GetMorphTargetWeight(L"UH_CHK_02a_0") + GetMorphTargetWeight(L"UH_CHK_03a_0");
-    cheekShallowFull = GetMorphTargetWeight(L"UH_CHK_07a_0");
-    cheekboneHeight = GetMorphTargetWeight(L"UH_CHK_08a_0") - GetMorphTargetWeight(L"UH_CHK_13a_0");
-    cheekWidth = GetMorphTargetWeight(L"UH_CHK_04a_0");
+    sliderValues.cheekboneDepth = -GetMorphTargetWeight(L"UH_CHK_01a_0") + GetMorphTargetWeight(L"UH_CHK_06a_0");
+    sliderValues.cheekboneWidth = -GetMorphTargetWeight(L"UH_CHK_02a_0") + GetMorphTargetWeight(L"UH_CHK_03a_0");
+    sliderValues.cheekShallowFull = GetMorphTargetWeight(L"UH_CHK_07a_0");
+    sliderValues.cheekboneHeight = GetMorphTargetWeight(L"UH_CHK_08a_0") - GetMorphTargetWeight(L"UH_CHK_13a_0");
+    sliderValues.cheekWidth = GetMorphTargetWeight(L"UH_CHK_04a_0");
 
-    browDepth = GetMorphTargetWeight(L"UH_BRW_01a_0") - GetMorphTargetWeight(L"UH_BRW_02a_0");
-    browHeight = GetMorphTargetWeight(L"UH_BRW_04a_0") - GetMorphTargetWeight(L"UH_BRW_05a_0");
+    sliderValues.browDepth = GetMorphTargetWeight(L"UH_BRW_01a_0") - GetMorphTargetWeight(L"UH_BRW_02a_0");
+    sliderValues.browHeight = GetMorphTargetWeight(L"UH_BRW_04a_0") - GetMorphTargetWeight(L"UH_BRW_05a_0");
 
-    chinHeight = -GetMorphTargetWeight(L"UH_JAW_02a_0") + GetMorphTargetWeight(L"UH_JAW_06a_0");
-    chinDepth = -GetMorphTargetWeight(L"UH_JAW_03a_0") + GetMorphTargetWeight(L"UH_JAW_04a_0");
-    chinWidth = -GetMorphTargetWeight(L"UH_JAW_05a_0") + GetMorphTargetWeight(L"UH_JAW_07a_0");
-    jawWidth = -GetMorphTargetWeight(L"UH_JAW_09a_0") + GetMorphTargetWeight(L"UH_JAW_10a_0");
+    sliderValues.chinHeight = -GetMorphTargetWeight(L"UH_JAW_02a_0") + GetMorphTargetWeight(L"UH_JAW_06a_0");
+    sliderValues.chinDepth = -GetMorphTargetWeight(L"UH_JAW_03a_0") + GetMorphTargetWeight(L"UH_JAW_04a_0");
+    sliderValues.chinWidth = -GetMorphTargetWeight(L"UH_JAW_05a_0") + GetMorphTargetWeight(L"UH_JAW_07a_0");
+    sliderValues.jawWidth = -GetMorphTargetWeight(L"UH_JAW_09a_0") + GetMorphTargetWeight(L"UH_JAW_10a_0");
 
-    bridgeDepth = -GetMorphTargetWeight(L"UH_NOS_07a_0") + GetMorphTargetWeight(L"UH_NOS_08a_0");
-    bridgeWidth = -GetMorphTargetWeight(L"UH_NOS_09a_0") + GetMorphTargetWeight(L"UH_NOS_10a_0");
-    noseHeight = -GetMorphTargetWeight(L"UH_NOS_11a_0") + GetMorphTargetWeight(L"UH_NOS_18a_0");
-    noseDepth = GetMorphTargetWeight(L"UH_NOS_35a_0") - GetMorphTargetWeight(L"UH_NOS_36a_0");
-    tipWidth = -GetMorphTargetWeight(L"UH_NOS_13a_0") + GetMorphTargetWeight(L"UH_NOS_15a_0");
-    noseSize = -GetMorphTargetWeight(L"UH_NOS_33a_0") + GetMorphTargetWeight(L"UH_NOS_34a_0");
-    tipDepth = GetMorphTargetWeight(L"UH_NOS_37a_0") - GetMorphTargetWeight(L"UH_NOS_38a_0");
-    nostrilWidth = GetMorphTargetWeight(L"UH_NOS_01a_0") - GetMorphTargetWeight(L"UH_NOS_02a_0");
+    sliderValues.bridgeDepth = -GetMorphTargetWeight(L"UH_NOS_07a_0") + GetMorphTargetWeight(L"UH_NOS_08a_0");
+    sliderValues.bridgeWidth = -GetMorphTargetWeight(L"UH_NOS_09a_0") + GetMorphTargetWeight(L"UH_NOS_10a_0");
+    sliderValues.noseHeight = -GetMorphTargetWeight(L"UH_NOS_11a_0") + GetMorphTargetWeight(L"UH_NOS_18a_0");
+    sliderValues.noseDepth = GetMorphTargetWeight(L"UH_NOS_35a_0") - GetMorphTargetWeight(L"UH_NOS_36a_0");
+    sliderValues.tipWidth = -GetMorphTargetWeight(L"UH_NOS_13a_0") + GetMorphTargetWeight(L"UH_NOS_15a_0");
+    sliderValues.noseSize = -GetMorphTargetWeight(L"UH_NOS_33a_0") + GetMorphTargetWeight(L"UH_NOS_34a_0");
+    sliderValues.tipDepth = GetMorphTargetWeight(L"UH_NOS_37a_0") - GetMorphTargetWeight(L"UH_NOS_38a_0");
+    sliderValues.nostrilWidth = GetMorphTargetWeight(L"UH_NOS_01a_0") - GetMorphTargetWeight(L"UH_NOS_02a_0");
 
-    noseShape = 0.0f;
+    sliderValues.noseShape = 0.0f;
     ECBase::ECString noseName;
     for (i = 0; i < GetNoseShapeCount(); ++i)
     {
@@ -2582,16 +2582,16 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
         GetNoseShapeTarget(i, &noseName, &shapeWeight);
         if (GetMorphTargetWeight(noseName) > s_morphWeightThreshold)
         {
-            noseShape = i + 1;
+            sliderValues.noseShape = i + 1;
             break;
         }
     }
 
-    earHeight = -GetMorphTargetWeight(L"UH_EAR_01a_0") + GetMorphTargetWeight(L"UH_EAR_06a_0");
-    earSize = GetMorphTargetWeight(L"UH_EAR_03a_0") - GetMorphTargetWeight(L"UH_EAR_05a_0");
-    neckThickness = -GetMorphTargetWeight(L"UH_NEC_02a_0") + GetMorphTargetWeight(L"UH_NEC_03a_0");
+    sliderValues.earHeight = -GetMorphTargetWeight(L"UH_EAR_01a_0") + GetMorphTargetWeight(L"UH_EAR_06a_0");
+    sliderValues.earSize = GetMorphTargetWeight(L"UH_EAR_03a_0") - GetMorphTargetWeight(L"UH_EAR_05a_0");
+    sliderValues.neckThickness = -GetMorphTargetWeight(L"UH_NEC_02a_0") + GetMorphTargetWeight(L"UH_NEC_03a_0");
 
-    tattoo = 0.0f;
+    sliderValues.tattoo = 0.0f;
     unsigned int tattooChannel = 0;
     index = FindMorphTexture(L"FaceM1", L"mml_tTattooMask");
     if (index >= 0)
@@ -2609,26 +2609,26 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
         {
             if (morphRecipe->textures[index].texture == tattoos[j].first && tattooChannel == tattoos[j].second)
             {
-                tattoo = j;
+                sliderValues.tattoo = j;
             }
         }
     }
 
-    tattooColor = GetListIndex(morphRecipe->names2[6], CharGenMorphConfig::Get()->tattooColors);
-    tattooIntensity = 1.0f;
+    sliderValues.tattooColor = GetListIndex(morphRecipe->names2[6], CharGenMorphConfig::Get()->tattooColors);
+    sliderValues.tattooIntensity = 1.0f;
     index = FindMorphMaterialParam(L"FaceM1", L"mml_vTattooParameters", tattooChannel);
     if (index >= 0)
     {
-        tattooIntensity = morphRecipe->values[index].weight;
+        sliderValues.tattooIntensity = morphRecipe->values[index].weight;
     }
 
-    eyebrows = -1.0f;
+    sliderValues.eyebrows = -1.0f;
     for (unsigned int k = 0; k < 4; ++k)
     {
         index = FindMorphMaterialParam(L"FaceM1", L"g_vFacialHairWeights", k);
         if (index >= 0 && morphRecipe->values[index].weight > 1e-6f)
         {
-            eyebrows = k;
+            sliderValues.eyebrows = k;
             break;
         }
     }
@@ -2645,9 +2645,9 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
             }
         }
     }
-    stubble = stubbleMask;
+    sliderValues.stubble = stubbleMask;
 
-    eyebrowColor = GetListIndex(morphRecipe->names2[10], CharGenMorphConfig::Get()->eyebrowColors);
+    sliderValues.eyebrowColor = GetListIndex(morphRecipe->names2[10], CharGenMorphConfig::Get()->eyebrowColors);
 
     unsigned int hairComponent = 0;
     for (unsigned int k = 0; k < 4; ++k)
@@ -2665,36 +2665,38 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
         if (GetHairModels(CharGenMorphConfig::Get(), GetHeroRaceGenderIndex())[i] == morphRecipe->names[2] &&
             GetHairSubIndices(CharGenMorphConfig::Get(), GetHeroRaceGenderIndex())[i] == hairComponent)
         {
-            hair = i;
+            sliderValues.hair = i;
             break;
         }
     }
 
-    beard = GetListIndex(morphRecipe->names[3], GetBeards(CharGenMorphConfig::Get(), GetHeroRaceGenderIndex()));
-    hairColor = GetListIndex(morphRecipe->names2[3], CharGenMorphConfig::Get()->hairColors);
+    sliderValues.beard =
+        GetListIndex(morphRecipe->names[3], GetBeards(CharGenMorphConfig::Get(), GetHeroRaceGenderIndex()));
+    sliderValues.hairColor = GetListIndex(morphRecipe->names2[3], CharGenMorphConfig::Get()->hairColors);
 
-    skinComplexion = 0.0f;
+    sliderValues.skinComplexion = 0.0f;
     index = FindMorphTexture(L"FaceM1", L"mml_tDiffuse");
     if (index >= 0)
     {
-        skinComplexion = GetListIndex(morphRecipe->textures[index].texture, CharGenMorphConfig::Get()->skinComplexions);
+        sliderValues.skinComplexion =
+            GetListIndex(morphRecipe->textures[index].texture, CharGenMorphConfig::Get()->skinComplexions);
     }
 
-    skinTone = GetListIndex(morphRecipe->names2[0], CharGenMorphConfig::Get()->skinTones);
-    blushColor = GetListIndex(morphRecipe->names2[5], CharGenMorphConfig::Get()->skinTones);
-    blushIntensity = 1.0f;
+    sliderValues.skinTone = GetListIndex(morphRecipe->names2[0], CharGenMorphConfig::Get()->skinTones);
+    sliderValues.blushColor = GetListIndex(morphRecipe->names2[5], CharGenMorphConfig::Get()->skinTones);
+    sliderValues.blushIntensity = 1.0f;
     index = FindMorphMaterialParam(L"FaceM1", L"mml_vTintMaskColours", 2);
     if (index >= 0)
     {
-        blushIntensity = morphRecipe->values[index].weight;
+        sliderValues.blushIntensity = morphRecipe->values[index].weight;
     }
 
-    lipColor = GetListIndex(morphRecipe->names2[1], CharGenMorphConfig::Get()->lipColors);
-    lipIntensity = 1.0f;
+    sliderValues.lipColor = GetListIndex(morphRecipe->names2[1], CharGenMorphConfig::Get()->lipColors);
+    sliderValues.lipIntensity = 1.0f;
     index = FindMorphMaterialParam(L"FaceM1", L"mml_vTintMaskColours", 0);
     if (index >= 0)
     {
-        lipIntensity = morphRecipe->values[index].weight;
+        sliderValues.lipIntensity = morphRecipe->values[index].weight;
     }
 }
 
@@ -2807,14 +2809,14 @@ void GUI::GUIPaperdoll::ResetMorphEditor()
     morphRecipe = new HeadPreset();
     morphRecipe->names.resize(6);
     morphRecipe->names2.resize(12);
-    memset(&mouthHeight, 0, 200);
-    eyeShadowIntensity = 1.0f;
-    blushIntensity = 1.0f;
-    lipIntensity = 1.0f;
-    tattooIntensity = 1.0f;
+    memset(&sliderValues, 0, sizeof(sliderValues));
+    sliderValues.eyeShadowIntensity = 1.0f;
+    sliderValues.blushIntensity = 1.0f;
+    sliderValues.lipIntensity = 1.0f;
+    sliderValues.tattooIntensity = 1.0f;
     morphUpdatesSuspended = 1;
-    eyebrows = -1.0f;
-    eyebrowColor = -1.0f;
+    sliderValues.eyebrows = -1.0f;
+    sliderValues.eyebrowColor = -1.0f;
     SetTattooColor(0.0f);
     morphUpdatesSuspended = 0;
     SetMorphTargetWeight(L"UH_UEM_BASa_0", 0.0f, true);
@@ -2883,7 +2885,7 @@ void GUI::GUIPaperdoll::ApplySliderValues(float *values, bool keep)
         SetSliderTargetWeight(lashes, 0.0f, true, 2, false);
     }
 
-    unsigned int selectedEye = eyeShape;
+    unsigned int selectedEye = sliderValues.eyeShape;
     if (selectedEye > 0)
     {
         ECBase::ECString face;
@@ -2957,7 +2959,7 @@ void GUI::GUIPaperdoll::ApplySliderValues(float *values, bool keep)
         SetSliderTargetWeight(name, 0.0f, true, 0, false);
     }
 
-    unsigned int selectedNose = noseShape;
+    unsigned int selectedNose = sliderValues.noseShape;
     if (selectedNose > 0)
     {
         ECBase::ECString name;
@@ -2979,7 +2981,7 @@ void GUI::GUIPaperdoll::ApplySliderValues(float *values, bool keep)
 // FUNCTION: 0x00809980
 void GUI::GUIPaperdoll::BuildMorphRecipe(HeadPreset *recipe)
 {
-    ApplySliderValues(&mouthHeight, true);
+    ApplySliderValues(&sliderValues.mouthHeight, true);
     const wchar_t *names[18] = {L"UH_SHP_01a_0",  L"UH_SHP_02a_0",  L"UH_CHM_07a_0",  L"UH_CHM_08a_0", L"UH_CHM_09a_0",
                                 L"UHM_CHM_08a_0", L"UEM_CHM_08a_0", L"ULM_CHM_08a_0", L"UH_CHM_10a_0", L"UH_CHM_11a_0",
                                 L"UHM_CEF_01a_0", L"UEM_CEF_01a_0", L"ULM_CEF_01a_0", L"UH_CDM_05a_0", L"UH_CDM_07a_0",
@@ -3235,11 +3237,11 @@ void GUI::GUIPaperdoll::LoadHeadPreset(float preset, bool refresh, bool queue)
         }
     }
     ResetMorphEditor();
-    headPreset = preset;
+    sliderValues.headPreset = preset;
     int race = GetHeroRaceGenderIndex();
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
     const ECBase::ECDynArray<ECBase::ECString> &list = cfg->headPresets[race];
-    LoadHeadPresetByName(&list[headPreset]);
+    LoadHeadPresetByName(&list[sliderValues.headPreset]);
     ReadSlidersFromRecipe();
     KeepNonSliderTargets();
     if (refresh)
