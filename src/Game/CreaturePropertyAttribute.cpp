@@ -22,17 +22,21 @@ int CreaturePropertyDepletable::s_saveTemplate;
 int CreaturePropertyAttribute::s_saveTemplate;
 int CreaturePropertySimple::s_saveTemplate;
 
-template <typename T> static inline const T &LookupValue(CreatureProperties &props, unsigned int id, T &out)
+namespace
 {
-    if (id < props.InlineSize() && props[id] != 0)
-        return out = (*props.GetProperty(id))->GetTotal();
-    return out = 0.0f;
-}
+struct AttributeReader
+{
+    CreatureProperties *const &properties;
 
-template <typename T> static inline double AttributeDelta(CreatureProperties *properties, unsigned int id, T &result)
-{
-    return LookupValue(*properties, id, result) - 10.0;
-}
+    float Value(unsigned int id) const
+    {
+        CreatureProperties &props = *properties;
+        if (id < props.InlineSize() && props[id] != 0)
+            return (*props.GetProperty(id))->GetTotal();
+        return 0.0f;
+    }
+};
+} // namespace
 
 // From src/Game/0x0079C330_CreatureProperty_CreatureProperty.cpp
 // FUNCTION: 0x0079C330
@@ -421,77 +425,66 @@ void CreaturePropertyDepletable::Regenerate(int mode)
 
 // From src/Game/0x0079CB30_DerivedFunctionality_Formula_Attack.cpp
 // FUNCTION: 0x0079CB30
-float DerivedFunctionality::Formula_Attack(CreatureProperties *volatile properties)
+float DerivedFunctionality::Formula_Attack(CreatureProperties *properties)
 {
     const unsigned int strengthId = ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH;
     const unsigned int dexterityId = ScriptConst::PROPERTY_ATTRIBUTE_DEXTERITY;
-    float bonus;
+    const AttributeReader attributes = {properties};
     // Each positive test reads the property a second time to compute the bonus.
-    double strengthBonus = AttributeDelta(properties, strengthId, bonus) * 0.5 > 0.0
-                               ? (LookupValue(*properties, strengthId, bonus) - 10.0) * 0.5
-                               : 0.0;
-    double dexterityBonus = (LookupValue(*properties, dexterityId, bonus) - 10.0) * 0.5 > 0.0
-                                ? (LookupValue(*properties, dexterityId, bonus) - 10.0) * 0.5
-                                : 0.0;
-    bonus = strengthBonus + dexterityBonus;
-    return bonus;
+    const double strength =
+        (attributes.Value(strengthId) - 10.0) * 0.5 > 0.0 ? (attributes.Value(strengthId) - 10.0) * 0.5 : 0.0;
+    const double dexterity =
+        (attributes.Value(dexterityId) - 10.0) * 0.5 > 0.0 ? (attributes.Value(dexterityId) - 10.0) * 0.5 : 0.0;
+    return strength + dexterity;
 }
 
 // From src/Game/0x0079CC90_DerivedFunctionality_Formula_Defense.cpp
 // FUNCTION: 0x0079CC90
-float DerivedFunctionality::Formula_Defense(CreatureProperties *volatile properties)
+float DerivedFunctionality::Formula_Defense(CreatureProperties *properties)
 {
     const unsigned int dexterityId = ScriptConst::PROPERTY_ATTRIBUTE_DEXTERITY;
-    float bonus;
-    bonus = AttributeDelta(properties, dexterityId, bonus) > 0.0 ? (LookupValue(*properties, dexterityId, bonus) - 10.0)
-                                                                 : 0.0;
-    return bonus;
+    const AttributeReader attributes = {properties};
+    return (attributes.Value(dexterityId) - 10.0) > 0.0 ? (attributes.Value(dexterityId) - 10.0) : 0.0;
 }
 
 // From src/Game/0x0079CD40_DerivedFunctionality_Formula_ApBonus.cpp
 // FUNCTION: 0x0079CD40
-float DerivedFunctionality::Formula_ApBonus(CreatureProperties *volatile properties)
+float DerivedFunctionality::Formula_ApBonus(CreatureProperties *properties)
 {
     const unsigned int intelligenceId = ScriptConst::PROPERTY_ATTRIBUTE_INTELLIGENCE;
-    volatile float bonus;
-    bonus = AttributeDelta(properties, intelligenceId, bonus) > 0.0
-                ? (LookupValue(*properties, intelligenceId, bonus) - 10.0)
-                : 0.0;
+    const AttributeReader attributes = {properties};
+    float bonus = (attributes.Value(intelligenceId) - 10.0) > 0.0 ? (attributes.Value(intelligenceId) - 10.0) : 0.0;
     bonus /= 7.0;
     return bonus;
 }
 
 // From src/Game/0x0079CDF0_DerivedFunctionality_Formula_SpellPower.cpp
 // FUNCTION: 0x0079CDF0
-float __cdecl DerivedFunctionality::Formula_SpellPower(CreatureProperties *volatile properties)
+float __cdecl DerivedFunctionality::Formula_SpellPower(CreatureProperties *properties)
 {
     const unsigned int magicId = ScriptConst::PROPERTY_ATTRIBUTE_MAGIC;
-    float bonus;
-    bonus = AttributeDelta(properties, magicId, bonus) > 0.0 ? (LookupValue(*properties, magicId, bonus) - 10.0) : 0.0;
-    return bonus;
+    const AttributeReader attributes = {properties};
+    return (attributes.Value(magicId) - 10.0) > 0.0 ? (attributes.Value(magicId) - 10.0) : 0.0;
 }
 
 // From src/Game/0x0079CEA0_DerivedFunctionality_Formula_Health.cpp
 // FUNCTION: 0x0079CEA0
-float DerivedFunctionality::Formula_Health(CreatureProperties *volatile properties)
+float DerivedFunctionality::Formula_Health(CreatureProperties *properties)
 {
     const unsigned int constitutionId = ScriptConst::PROPERTY_ATTRIBUTE_CONSTITUTION;
-    volatile float bonus;
-    bonus = AttributeDelta(properties, constitutionId, bonus) > 0.0
-                ? (LookupValue(*properties, constitutionId, bonus) - 10.0)
-                : 0.0;
+    const AttributeReader attributes = {properties};
+    float bonus = (attributes.Value(constitutionId) - 10.0) > 0.0 ? (attributes.Value(constitutionId) - 10.0) : 0.0;
     bonus *= 5.0;
     return bonus;
 }
 
 // From src/Game/0x0079CF50_DerivedFunctionality_Formula_ManaStamina.cpp
 // FUNCTION: 0x0079CF50
-float DerivedFunctionality::Formula_ManaStamina(CreatureProperties *volatile properties)
+float DerivedFunctionality::Formula_ManaStamina(CreatureProperties *properties)
 {
     const unsigned int willpowerId = ScriptConst::PROPERTY_ATTRIBUTE_WILLPOWER;
-    volatile float bonus;
-    bonus = AttributeDelta(properties, willpowerId, bonus) > 0.0 ? (LookupValue(*properties, willpowerId, bonus) - 10.0)
-                                                                 : 0.0;
+    const AttributeReader attributes = {properties};
+    float bonus = (attributes.Value(willpowerId) - 10.0) > 0.0 ? (attributes.Value(willpowerId) - 10.0) : 0.0;
     bonus *= 5.0;
     return bonus;
 }
@@ -500,15 +493,11 @@ float DerivedFunctionality::Formula_ManaStamina(CreatureProperties *volatile pro
 // FUNCTION: 0x0079D000
 float __cdecl DerivedFunctionality::Formula_ResistanceMind(CreatureProperties *properties)
 {
-    float attributes[3];
-    float &willpower = attributes[0];
-    float &magic = attributes[1];
-    float &intelligence = attributes[2];
-    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_MAGIC, magic);
-    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_WILLPOWER, willpower);
-    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_INTELLIGENCE, intelligence);
-    float &bonus = intelligence;
-    bonus = (((magic - 10.0) + (willpower - 10.0)) + intelligence) - 10.0;
+    const AttributeReader attributes = {properties};
+    const float magic = attributes.Value(ScriptConst::PROPERTY_ATTRIBUTE_MAGIC);
+    const float willpower = attributes.Value(ScriptConst::PROPERTY_ATTRIBUTE_WILLPOWER);
+    const float intelligence = attributes.Value(ScriptConst::PROPERTY_ATTRIBUTE_INTELLIGENCE);
+    float bonus = (((magic - 10.0) + (willpower - 10.0)) + intelligence) - 10.0;
     bonus *= 0.5;
     return bonus;
 }
@@ -517,15 +506,11 @@ float __cdecl DerivedFunctionality::Formula_ResistanceMind(CreatureProperties *p
 // FUNCTION: 0x0079D0F0
 float __cdecl DerivedFunctionality::Formula_ResistancePhysical(CreatureProperties *properties)
 {
-    float attributes[3];
-    float &constitution = attributes[0];
-    float &strength = attributes[1];
-    float &dexterity = attributes[2];
-    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH, strength);
-    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_CONSTITUTION, constitution);
-    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_DEXTERITY, dexterity);
-    float &bonus = dexterity;
-    bonus = ((strength - 10.0) + (constitution - 10.0)) + (dexterity - 10.0);
+    const AttributeReader attributes = {properties};
+    const float strength = attributes.Value(ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH);
+    const float constitution = attributes.Value(ScriptConst::PROPERTY_ATTRIBUTE_CONSTITUTION);
+    const float dexterity = attributes.Value(ScriptConst::PROPERTY_ATTRIBUTE_DEXTERITY);
+    float bonus = ((strength - 10.0) + (constitution - 10.0)) + (dexterity - 10.0);
     bonus *= 0.5;
     return bonus;
 }
