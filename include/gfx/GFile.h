@@ -28,7 +28,7 @@ class GFileConstants
 
         Open_CreateOnly = 24,
 
-        Open_NoFollow = 32,
+        Open_Buffered = 32,
 
         Open_NoFollowOut = 64
     };

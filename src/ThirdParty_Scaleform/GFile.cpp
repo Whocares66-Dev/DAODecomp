@@ -52,7 +52,7 @@ bool GSysFile::Open(const char *path, SInt flags, SInt mode)
     pFile.AdoptPtr(FUN_0041CA90(path, flags, mode));
     if (pFile && pFile->IsValid())
     {
-        if (flags & Open_NoFollow)
+        if (flags & Open_Buffered)
             pFile.AdoptPtr(new GBufferedFile(pFile));
         return true;
     }

@@ -7,7 +7,7 @@
 // FUNCTION: 0x0090CF40
 GFile *GFxFileOpener::OpenFile(const char *purl)
 {
-    return new GSysFile(purl, 0x21, 0x1b6);
+    return new GSysFile(purl, GFile::Open_Read | GFile::Open_Buffered, GFile::Mode_ReadWrite);
 }
 
 // FUNCTION: 0x0090CF80
