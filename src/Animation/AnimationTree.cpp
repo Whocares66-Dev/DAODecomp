@@ -257,8 +257,7 @@ static inline void AssignAnimation(Multithreading::SynchSafePointer<Animation::M
 void Animation::AnimationTree::Load(Gff4::StructReader *gff)
 {
     {
-        Gff4::ImageView image;
-        Gff4::FileHeader *const header = gff->GetQword_0x0(&image)->data;
+        Gff4::FileHeader *const header = gff->GetQword_0x0().data;
         const unsigned int offset = header->dataOffset;
         const char *const strings = header->Bytes() + offset;
         nameBase = strings;

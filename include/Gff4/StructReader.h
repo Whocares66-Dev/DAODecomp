@@ -71,7 +71,7 @@ class StructReader
         }
     }
 
-    ImageView *GetQword_0x0(ImageView *out);
+    ImageView GetQword_0x0() const;
     TemplateView GetTemplateView();
     TemplateView *GetTemplateView(TemplateView *out);
     unsigned int *GetFieldTypeWord(unsigned int *out, Field *field);
@@ -86,8 +86,7 @@ class StructReader
     {
         if (field != 0)
         {
-            ImageView buf;
-            FileHeader *header = GetQword_0x0(&buf)->data;
+            FileHeader *header = GetQword_0x0().data;
             char *base = header->Data();
             return ReadStringPtrAt(base, dataPtr + field->offset - base);
         }
@@ -101,8 +100,7 @@ class StructReader
     {
         if (field)
         {
-            ImageView buf;
-            FileHeader *header = GetQword_0x0(&buf)->data;
+            FileHeader *header = GetQword_0x0().data;
             char *data = header->Data();
             return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
         }

@@ -194,8 +194,7 @@ ECBase::ECString Gff4::StructReader::ReadWString(Field *field, const ECBase::ECS
 {
     if (field)
     {
-        ImageView view;
-        char *base = GetQword_0x0(&view)->data->Data();
+        char *base = GetQword_0x0().data->Data();
         int offset = dataPtr + field->offset - base;
         return Gff4::ReadWString(base, offset);
     }
@@ -207,8 +206,7 @@ float Gff4::StructReader::ReadFloat(Field *field, float *defaultValue)
 {
     if (field)
     {
-        ImageView view;
-        char *base = GetQword_0x0(&view)->data->Data();
+        char *base = GetQword_0x0().data->Data();
         int offset = dataPtr + field->offset - base;
         return Gff4::ReadFloat(base, offset);
     }

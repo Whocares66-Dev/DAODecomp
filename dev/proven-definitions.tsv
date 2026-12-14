@@ -18936,6 +18936,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0087FF40	ECInput::RawInputWin32::ReadMouse	member	__thiscall	?ReadMouse@RawInputWin32@ECInput@@QAEXPAV?$ECDynArray@UEvent@ECInput@@@ECBase@@@Z	void ECInput::RawInputWin32::ReadMouse(ECBase::ECDynArray<ECInput::Event> *events)	src/Input/RawInputWin32.cpp
 0x008804F0	ECInput::RawInputWin32::Poll	virtual	__thiscall	?Poll@RawInputWin32@ECInput@@UAEXPAV?$ECDynArray@UEvent@ECInput@@@ECBase@@@Z	void ECInput::RawInputWin32::Poll(ECBase::ECDynArray<ECInput::Event> *events)	src/Input/RawInputWin32.cpp
 0x00880520	ECInput::Event::Event	member	__thiscall	??0Event@ECInput@@QAE@PAI0II@Z	ECInput::Event::Event(unsigned int* word, unsigned int* state, unsigned int timestamp, unsigned int sequence)	src/Input/Event.cpp
+0x00880550	Stub::GetQword_0x0	member	__thiscall	?GetKeyWord@Event@ECInput@@QBE?AVKeyWord@InputMapper@@XZ	InputMapper::KeyWord ECInput::Event::GetKeyWord() const	src/Input/Event.cpp
 0x00880570	InputWord::MakeKeyboard	member	__thiscall	?MakeKeyboard@InputWord@@QAEPAV1@ABI0@Z	InputWord *InputWord::MakeKeyboard(const unsigned int &code, const unsigned int &mods)	src/Input/InputWord.cpp
 0x00880590	InputWord::MakeMouse	member	__thiscall	?MakeMouse@InputWord@@QAEPAV1@ABI0@Z	InputWord *InputWord::MakeMouse(const unsigned int &code, const unsigned int &mods)	src/Input/InputWord.cpp
 0x008805B0	InputWord::MakeAxis	member	__thiscall	?MakeAxis@InputWord@@QAEPAV1@ABI@Z	InputWord *InputWord::MakeAxis(const unsigned int &code)	src/Input/InputWord.cpp

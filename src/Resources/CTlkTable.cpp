@@ -61,19 +61,15 @@ unsigned int Gff4::StructReader::ReadDwordById(unsigned int fieldId, unsigned in
 // The by-value overload: the same code, folded with GetTemplateView(void *) by the linker (/OPT:ICF).
 Gff4::TemplateView Gff4::StructReader::GetTemplateView()
 {
-    ImageView q;
     TemplateView view;
-    GetQword_0x0(&q)->GetTemplateView(&view, typeIndex);
+    GetQword_0x0().GetTemplateView(&view, typeIndex);
     return view;
 }
 
-// Folded with 0x00880550 (copies the first two dwords into out).
-Gff4::ImageView *Gff4::StructReader::GetQword_0x0(ImageView *out)
+// Folded with 0x00880550. The result holds the image header and its byte count.
+Gff4::ImageView Gff4::StructReader::GetQword_0x0() const
 {
-    ImageView *__restrict dst = out;
-    dst->data = image;
-    dst->size = imageSize;
-    return dst;
+    return ImageView(image, imageSize);
 }
 
 // FUNCTION: 0x004E45D0

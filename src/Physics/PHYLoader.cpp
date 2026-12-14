@@ -69,8 +69,7 @@ Quaternion *Gff4::StructReader::ReadFloatVector4(Quaternion *out, Field *field, 
 {
     if (field != 0)
     {
-        Gff4::ImageView buf;
-        Gff4::FileHeader *p = GetQword_0x0(&buf)->data;
+        Gff4::FileHeader *p = GetQword_0x0().data;
         const char *data = p->Data();
         int offset = field->offset + (dataPtr - data);
         ReadFloatVector4At(out, data, offset);

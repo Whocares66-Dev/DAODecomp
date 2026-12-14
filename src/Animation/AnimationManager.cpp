@@ -246,8 +246,7 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
 
         Gff4::StructReader root;
         image.GetRootStructReader(&root);
-        Gff4::ImageView rootImage;
-        const char *strings = ImageData(root.GetQword_0x0(&rootImage)->data);
+        const char *strings = ImageData(root.GetQword_0x0().data);
 
         typedef Gff4::StructReader::ListPointer ListPointer;
         const char *list = ResolveClipList(root, FindField(root, Gff4::FieldId::AnimationTree));

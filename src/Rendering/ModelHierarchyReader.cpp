@@ -280,8 +280,7 @@ Math::Matrix4x4f *Gff4::StructReader::ReadMatrix4(Math::Matrix4x4f *out, Field *
 {
     if (field != 0)
     {
-        Gff4::ImageView local;
-        FileHeader *header = GetQword_0x0(&local)->data;
+        FileHeader *header = GetQword_0x0().data;
         char *base = header->Data();
         int offset = field->offset + (dataPtr - base);
         ReadMatrix4At(out, base, offset);
@@ -366,10 +365,9 @@ bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBluep
 // FUNCTION: 0x0058CE20
 Math::VectorUA4f *Gff4::StructReader::ReadVector4(Math::VectorUA4f *out, Field *field, const float *defaultValue)
 {
-    Gff4::ImageView local;
     if (field != 0)
     {
-        FileHeader *header = GetQword_0x0(&local)->data;
+        FileHeader *header = GetQword_0x0().data;
         char *base = header->Data();
         ReadVector4At(out, base, field->offset + (dataPtr - base));
         return out;

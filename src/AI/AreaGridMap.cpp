@@ -57,8 +57,7 @@ inline Gff4::StructReader::ListPointer *Gff4::StructReader::MakeListReader(ListP
         const unsigned int offset = ReadListOffset(*this, field);
         if (offset != ~0u)
         {
-            ImageView imageView;
-            out->data = GetQword_0x0(&imageView)->data->Data();
+            out->data = GetQword_0x0().data->Data();
             out->offset = offset;
             return out;
         }

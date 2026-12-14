@@ -179,10 +179,9 @@ bool PlotManager::RunPlotScript(int eventType, const ECBase::ECString &script, c
 // FUNCTION: 0x0075C030
 LocString Gff4::StructReader::ReadLocalisedString(const Field *descriptor, const LocString &defaultValue)
 {
-    ImageView local;
     if (descriptor != 0)
     {
-        FileHeader *obj = GetQword_0x0(&local)->data;
+        FileHeader *obj = GetQword_0x0().data;
         char *base = obj->Data();
         int offset = dataPtr + descriptor->offset - base;
         return LocalisedString::ReadGFF4(base, offset);

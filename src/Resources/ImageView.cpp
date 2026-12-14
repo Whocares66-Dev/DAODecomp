@@ -245,8 +245,7 @@ Gff4::StructReader Gff4::ListReader::GetStructElement(unsigned int index)
 // FUNCTION: 0x004D54D0
 Gff4::TemplateView *Gff4::StructReader::GetTemplateView(TemplateView *out)
 {
-    ImageView view;
-    GetQword_0x0(&view)->GetTemplateView(out, typeIndex);
+    GetQword_0x0().GetTemplateView(out, typeIndex);
     return out;
 }
 

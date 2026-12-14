@@ -1415,8 +1415,7 @@ double Gff4::StructReader::ReadDouble(Gff4::Field *field, double *default_)
 {
     if (field != 0)
     {
-        Gff4::ImageView view;
-        Gff4::FileHeader *header = GetQword_0x0(&view)->data;
+        Gff4::FileHeader *header = GetQword_0x0().data;
         char *base = header->Data();
         return GetDoubleAtOffset(base, field->offset + (dataPtr - base));
     }
