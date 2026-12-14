@@ -36,6 +36,7 @@
 #include "Gff4/FlatRef.h"
 #include "Gff4/ReadList.h"
 #include "Gff4/TemplateView.h"
+#include "Gff4/FieldTypeCode.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
@@ -2412,32 +2413,32 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
     FlatFile file('RAHC', '1.0V');
 
     Gff4::Template model(' dom');
-    AddField(model, Gff4::FieldId::MorphModelName, 14);
-    AddField(model, Gff4::FieldId::MorphModelValue, 8);
+    AddField(model, Gff4::FieldId::MorphModelName, Gff4::kFieldTypeString);
+    AddField(model, Gff4::FieldId::MorphModelValue, Gff4::kFieldTypeFloat32);
     unsigned modelId = file.AddAlignedTemplate(&model);
 
     Gff4::Template material(' tam');
-    AddField(material, Gff4::FieldId::MorphMatNodeName, 14);
-    AddField(material, Gff4::FieldId::MorphMatParamName, 14);
-    AddField(material, Gff4::FieldId::MorphMatParamIndex, 5);
-    AddField(material, Gff4::FieldId::MorphMatParamValue, 8);
+    AddField(material, Gff4::FieldId::MorphMatNodeName, Gff4::kFieldTypeString);
+    AddField(material, Gff4::FieldId::MorphMatParamName, Gff4::kFieldTypeString);
+    AddField(material, Gff4::FieldId::MorphMatParamIndex, Gff4::kFieldTypeSint32);
+    AddField(material, Gff4::FieldId::MorphMatParamValue, Gff4::kFieldTypeFloat32);
     unsigned materialId = file.AddAlignedTemplate(&material);
 
     Gff4::Template materialVector('4tam');
-    AddField(materialVector, Gff4::FieldId::MorphMatNodeName, 14);
-    AddField(materialVector, Gff4::FieldId::MorphMatParamName, 14);
-    AddField(materialVector, Gff4::FieldId::MorphMatParamIndex, 5);
-    AddField(materialVector, Gff4::FieldId::MorphMatParamVector, 12);
+    AddField(materialVector, Gff4::FieldId::MorphMatNodeName, Gff4::kFieldTypeString);
+    AddField(materialVector, Gff4::FieldId::MorphMatParamName, Gff4::kFieldTypeString);
+    AddField(materialVector, Gff4::FieldId::MorphMatParamIndex, Gff4::kFieldTypeSint32);
+    AddField(materialVector, Gff4::FieldId::MorphMatParamVector, Gff4::kFieldTypeVector4f);
     unsigned materialVectorId = file.AddAlignedTemplate(&materialVector);
 
     Gff4::Template texture('4tam');
-    AddField(texture, Gff4::FieldId::MorphTexNodeName, 14);
-    AddField(texture, Gff4::FieldId::MorphTexParamName, 14);
-    AddField(texture, Gff4::FieldId::MorphTexName, 14);
+    AddField(texture, Gff4::FieldId::MorphTexNodeName, Gff4::kFieldTypeString);
+    AddField(texture, Gff4::FieldId::MorphTexParamName, Gff4::kFieldTypeString);
+    AddField(texture, Gff4::FieldId::MorphTexName, Gff4::kFieldTypeString);
     unsigned textureId = file.AddAlignedTemplate(&texture);
 
     Gff4::Template morph(' POM');
-    AddField(morph, Gff4::FieldId::MorphName, 14);
+    AddField(morph, Gff4::FieldId::MorphName, Gff4::kFieldTypeString);
     AddField(morph, Gff4::FieldId::MorphParts, 0x8000000e);
     AddField(morph, Gff4::FieldId::MorphTintFileNames, 0x8000000e);
     AddField(morph, Gff4::FieldId::MorphModelParams, modelId | 0xc0000000);
@@ -2447,16 +2448,16 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
     unsigned morphId = file.AddAlignedTemplate(&morph);
 
     Gff4::Template ability('TLBA');
-    AddField(ability, Gff4::FieldId::CharAttributeID, 4);
-    AddField(ability, Gff4::FieldId::CharAttributePoints, 5);
+    AddField(ability, Gff4::FieldId::CharAttributeID, Gff4::kFieldTypeUint32);
+    AddField(ability, Gff4::FieldId::CharAttributePoints, Gff4::kFieldTypeSint32);
     unsigned abilityId = file.AddAlignedTemplate(&ability);
 
     Gff4::Template appearance('RPPA');
-    AddField(appearance, Gff4::FieldId::CharGender, 0);
-    AddField(appearance, Gff4::FieldId::CharRace, 5);
-    AddField(appearance, Gff4::FieldId::CharClass, 5);
-    AddField(appearance, Gff4::FieldId::CharBack, 5);
-    AddField(appearance, Gff4::FieldId::CharName, 14);
+    AddField(appearance, Gff4::FieldId::CharGender, Gff4::kFieldTypeUint8);
+    AddField(appearance, Gff4::FieldId::CharRace, Gff4::kFieldTypeSint32);
+    AddField(appearance, Gff4::FieldId::CharClass, Gff4::kFieldTypeSint32);
+    AddField(appearance, Gff4::FieldId::CharBack, Gff4::kFieldTypeSint32);
+    AddField(appearance, Gff4::FieldId::CharName, Gff4::kFieldTypeString);
     AddField(appearance, Gff4::FieldId::CharAbilities, 0x80000005);
     AddField(appearance, Gff4::FieldId::CharPortrait, 0x80000008);
     AddField(appearance, Gff4::FieldId::CharAttributes, abilityId | 0xc0000000);
@@ -2465,7 +2466,7 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
     Gff4::Template top(' POT');
     AddField(top, Gff4::FieldId::CharMOP, morphId | 0x40000000);
     AddField(top, Gff4::FieldId::CharApp, appearanceId | 0x40000000);
-    AddField(top, Gff4::FieldId::CharHeadName, 14);
+    AddField(top, Gff4::FieldId::CharHeadName, Gff4::kFieldTypeString);
     file.SetRootTemplate(&top);
 
     FlatRef morphRef;
