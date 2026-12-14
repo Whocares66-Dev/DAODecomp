@@ -44,7 +44,7 @@ float *GraphicsStructures::ExportValue::GetNeutralFloat()
 }
 
 // FUNCTION: 0x00810EA0
-inline __declspec(noinline) Math::PointUA4f Math::PointUA4f::Add(const PointUA4f &other) const
+inline Math::PointUA4f Math::PointUA4f::Add(const PointUA4f &other) const
 {
     PointUA4f result;
     result.x = other.x + x;
