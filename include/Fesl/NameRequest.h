@@ -13,7 +13,7 @@ namespace Fesl
 class NameRequest
 {
   public:
-    __forceinline NameRequest() : strings(0), stringCount(0), flag(0)
+    NameRequest() : strings(0), stringCount(0), flag(0)
     {
         name[0] = 0;
     }

@@ -12,7 +12,7 @@ class SessionSettings
   public:
     SessionSettings(const char *locale, int mode, int flags, const SessionNames *names); // 0x004322F0
     // 0x004322F0 with mode 2, no flags and no names, inlined by the session constructor 0x00435070.
-    explicit __forceinline SessionSettings(const char *localeCode) : mode(2), flags(0)
+    explicit SessionSettings(const char *localeCode) : mode(2), flags(0)
     {
         SessionNames *n = &names;
         n->text[0] = 0;

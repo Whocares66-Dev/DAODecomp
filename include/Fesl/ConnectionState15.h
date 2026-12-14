@@ -9,7 +9,7 @@ namespace Fesl
 class ConnectionState15 : public ConnectionStateHandler
 {
   public:
-    explicit __forceinline ConnectionState15(StateMachine *owner) : ConnectionStateHandler(owner)
+    explicit ConnectionState15(StateMachine *owner) : ConnectionStateHandler(owner)
     {
     }
     virtual void OnActivate(const void *arg); // 0x00433580: tells the connection's state listeners (slot 4)

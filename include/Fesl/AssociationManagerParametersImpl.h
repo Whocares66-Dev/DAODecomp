@@ -10,7 +10,7 @@ namespace Fesl
 class AssociationManagerParametersImpl : public AssociationManagerParameters
 {
   public:
-    __forceinline AssociationManagerParametersImpl() : flags04(0), flags08(0)
+    AssociationManagerParametersImpl() : flags04(0), flags08(0)
     {
     }
     virtual void FUN_00423F30(unsigned bit, bool enabled);                              // 0x00423F30
@@ -27,7 +27,7 @@ class AssociationManagerParametersImpl : public AssociationManagerParameters
         };
     };
 
-    __forceinline bool HasRecentPlayersPresence() const
+    bool HasRecentPlayersPresence() const
     {
         return recentPlayersPresence ? true : false;
     }

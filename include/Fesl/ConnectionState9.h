@@ -10,7 +10,7 @@ class TxnPacket;
 class ConnectionState9 : public ConnectionStateHandler
 {
   public:
-    explicit __forceinline ConnectionState9(StateMachine *owner) : ConnectionStateHandler(owner)
+    explicit ConnectionState9(StateMachine *owner) : ConnectionStateHandler(owner)
     {
     }
     virtual void OnActivate(const void *value);  // 0x00436800

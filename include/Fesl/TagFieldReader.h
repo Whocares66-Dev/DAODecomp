@@ -16,7 +16,7 @@ class TagFieldReader : public Serializable
 {
   public:
     // Stores in this order in both inlined copies (0x00422100, 0x00426370).
-    __forceinline TagFieldReader()
+    TagFieldReader()
     {
         suffix[0] = 0;
         prefix[0] = 0;
@@ -40,8 +40,8 @@ class TagFieldReader : public Serializable
     virtual int GetIntField(const char *key, int fallback); // 0x00425DE0
     virtual int vf34(const char *key, int value);
     virtual __int64 GetInt64Field(const char *key, __int64 fallback); // 0x0042B920
-    virtual int FUN_0041D1E0(int first, int second, int third);  // 0x0041D1E0
-    virtual float GetFloatField(const char *key, float fallback); // 0x00425E50
+    virtual int FUN_0041D1E0(int first, int second, int third);       // 0x0041D1E0
+    virtual float GetFloatField(const char *key, float fallback);     // 0x00425E50
     virtual int vf44(int first, int second, int third);
     virtual const char *GetPrefix() const; // 0x0041D2B0
     virtual bool ReadNextField(const char **input, char *output,
@@ -58,7 +58,7 @@ class TagFieldReader : public Serializable
     bool ReadBoolField(const char *key, char fallback, bool raw); // 0x004225A0
 
     // The scalar deleting destructor (0x004224B0) frees through the FESL allocator.
-    static __forceinline void operator delete(void *memory)
+    static void operator delete(void *memory)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");

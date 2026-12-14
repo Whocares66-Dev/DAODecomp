@@ -16,7 +16,7 @@ class TxnPacket;
 struct PendingTransaction
 {
     // The vector's push_back (0x0042F740) constructs cleared records (the callbacks' storage first).
-    __forceinline PendingTransaction()
+    PendingTransaction()
     {
         memset(statusCallback.storage.words, 0, sizeof(statusCallback.storage.words));
         memset(callback.storage.words, 0, sizeof(callback.storage.words));
@@ -38,7 +38,7 @@ struct PendingTransaction
     bool HasCallback() const;                       // 0x0041D460: callback.dispatch or its first storage word set
     bool HasStatusCallback() const;                 // 0x0041D480: the same test on statusCallback
 
-    __forceinline void Reset()
+    void Reset()
     {
         if (block)
             delete block;

@@ -11,16 +11,16 @@ namespace Fesl
 class EndpointAddress : public Serializable
 {
   public:
-    virtual __forceinline ~EndpointAddress()
+    virtual ~EndpointAddress()
     {
     }
-    __forceinline EndpointAddress() : address(0), port(0)
+    EndpointAddress() : address(0), port(0)
     {
     }
     EndpointAddress(const EndpointAddress &other) : address(other.address), port(other.port)
     {
     }
-    __forceinline EndpointAddress &operator=(const EndpointAddress &other)
+    EndpointAddress &operator=(const EndpointAddress &other)
     {
         address = other.address;
         port = other.port;

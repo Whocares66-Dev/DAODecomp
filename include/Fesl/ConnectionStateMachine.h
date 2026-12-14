@@ -27,7 +27,7 @@ class ConnectionStateMachine : public StateMachine, public ConnectionStateListen
     // 0x00431A30: keeps text at +0x84 and forwards (name, id) to the hub's managers[5].
     void SetAccountSession(const char *text, const char *name, __int64 id);
     // The listeners the connection events go to: the override list when one is set.
-    __forceinline ListenerList *GetListeners()
+    ListenerList *GetListeners()
     {
         return overrideListeners ? overrideListeners : &listeners;
     }
@@ -37,7 +37,7 @@ class ConnectionStateMachine : public StateMachine, public ConnectionStateListen
     // kind 5 (its slot 11), or enters state 0.
     int StartSession();
 
-    static __forceinline void *operator new(size_t size)
+    static void *operator new(size_t size)
     {
         return FUN_0041E210(size);
     }

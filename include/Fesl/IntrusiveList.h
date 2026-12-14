@@ -15,11 +15,11 @@ class IntrusiveList
 
     void ReleaseAll(); // 0x00425620
 
-    __forceinline int Size() const
+    int Size() const
     {
         return count;
     }
-    __forceinline void *Front() const
+    void *Front() const
     {
         return count ? head + 1 : 0;
     }

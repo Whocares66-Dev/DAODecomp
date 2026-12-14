@@ -49,7 +49,7 @@ class ConnectionManager
     virtual FeslDateTime *GetLocalServerTime() = 0;
     virtual __int64 vf30() = 0;
     virtual char *vf31() = 0;
-    virtual __forceinline ~ConnectionManager()
+    virtual ~ConnectionManager()
     {
     } // 0x004311A0 (scalar deleting)
 };

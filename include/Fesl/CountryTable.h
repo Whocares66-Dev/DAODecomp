@@ -14,7 +14,7 @@ class CountryStore
   public:
     typedef eastl::vector<CountryTableInterface::Entry *> Entries;
 
-    __forceinline CountryStore() : entries(0)
+    CountryStore() : entries(0)
     {
     }
     ~CountryStore();

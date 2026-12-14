@@ -17,7 +17,7 @@ class TextListInterface
     }
     virtual unsigned GetCount() = 0;
     virtual const char *GetAt(unsigned index) = 0;
-    virtual __forceinline ~TextListInterface()
+    virtual ~TextListInterface()
     {
     }
 };
@@ -29,7 +29,7 @@ class TextStore
   public:
     typedef eastl::vector<eastl::string *> Strings;
 
-    __forceinline TextStore() : strings(0)
+    TextStore() : strings(0)
     {
     }
     ~TextStore();

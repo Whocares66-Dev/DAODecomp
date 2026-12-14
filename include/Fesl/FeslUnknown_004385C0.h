@@ -26,7 +26,7 @@ template <class T> class AwardResultMapImpl : public AwardResultMap<T>
     {
         return errors.size();
     }
-    __forceinline AwardResultMapImpl()
+    AwardResultMapImpl()
     {
     }
     Map errors;

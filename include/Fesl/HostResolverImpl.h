@@ -48,7 +48,7 @@ class HostResolverImpl : public HostResolver, public IdleListener
     virtual void Idle(int value);                                 // 0x00428290: finishes completed lookups
 
     // The scalar deleting destructor (0x00428380) frees through the FESL allocator.
-    static __forceinline void operator delete(void *memory)
+    static void operator delete(void *memory)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
@@ -65,7 +65,7 @@ class HostResolverImpl : public HostResolver, public IdleListener
         int port;
         DirtySDK::SocketLookupRec *lookup;
 
-        __forceinline Entry() throw()
+        Entry() throw()
         {
             callbacks.Clear();
             port = 0;
@@ -73,7 +73,7 @@ class HostResolverImpl : public HostResolver, public IdleListener
         }
     };
 
-    __forceinline int FindAvailableEntry();
+    int FindAvailableEntry();
 
     Entry entries[4];
     int count;

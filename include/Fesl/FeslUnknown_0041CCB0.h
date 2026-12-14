@@ -8,7 +8,7 @@ namespace Fesl
 class AchievementSource : public AchievementService::Source
 {
   public:
-    __forceinline char *GetText()
+    char *GetText()
     {
         return type;
     }

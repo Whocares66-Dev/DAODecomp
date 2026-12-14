@@ -10,7 +10,7 @@ struct UserInfoRecord;
 class UserInfoListReader
 {
   public:
-    __forceinline unsigned GetCount() const
+    unsigned GetCount() const
     {
         return count;
     }

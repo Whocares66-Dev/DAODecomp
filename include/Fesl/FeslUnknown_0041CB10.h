@@ -65,14 +65,14 @@ class NullLogger
 
     // The logger behind the static pointer at 0x00BF1DEC; the fallback instance
     // (0x00C1DA18) is constructed on first use (out-of-line copy at 0x00425C00).
-    static __forceinline NullLogger *GetInstance();
+    static NullLogger *GetInstance();
 };
 
 NullLogger *FUN_00425C00(); // 0x00425C00: the out-of-line GetInstance
 
 } // namespace Fesl
 
-__forceinline Fesl::NullLogger *Fesl::NullLogger::GetInstance()
+inline Fesl::NullLogger *Fesl::NullLogger::GetInstance()
 {
     static NullLogger fallback;
     static NullLogger *instance = &fallback;

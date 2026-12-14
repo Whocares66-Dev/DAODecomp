@@ -22,7 +22,7 @@ class ConnectionState18 : public ConnectionStateHandler
     // The OnActivate argument: 0x00433B10 and 0x00432B80 build one (type 0) and pass it with key 0x12.
     struct Activation
     {
-        __forceinline Activation() : type(0), operation(0), errorCode(0), action(0), reopenFlag(0)
+        Activation() : type(0), operation(0), errorCode(0), action(0), reopenFlag(0)
         {
         }
         int type; // 0

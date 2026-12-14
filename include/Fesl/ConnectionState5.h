@@ -9,7 +9,7 @@ namespace Fesl
 class ConnectionState5 : public ConnectionStateHandler
 {
   public:
-    explicit __forceinline ConnectionState5(StateMachine *owner) : ConnectionStateHandler(owner)
+    explicit ConnectionState5(StateMachine *owner) : ConnectionStateHandler(owner)
     {
     }
     // 0x004340E0: asks the connection's state listeners to finish (slot 5); once none is busy, enters state 0x11.

@@ -17,10 +17,10 @@ class AchievementService : public TxnService, public HubService
   public:
     struct Owner
     {
-        __forceinline Owner() : id(0), type(0)
+        Owner() : id(0), type(0)
         {
         }
-        explicit __forceinline Owner(__int64 value) : id(value), type(1)
+        explicit Owner(__int64 value) : id(value), type(1)
         {
         }
         __int64 id;

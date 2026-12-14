@@ -17,7 +17,7 @@ class TxnPacket;
 class ConnectionStateHandler : public StateHandler
 {
   public:
-    explicit __forceinline ConnectionStateHandler(StateMachine *owner) : StateHandler(owner), stateFlags(0)
+    explicit ConnectionStateHandler(StateMachine *owner) : StateHandler(owner), stateFlags(0)
     {
     }
     ConnectionStateMachine *GetConnectionStateMachine() const;

@@ -13,7 +13,7 @@ class TxnPacket;
 class ConnectionState12 : public ConnectionStateHandler
 {
   public:
-    explicit __forceinline ConnectionState12(StateMachine *owner) : ConnectionStateHandler(owner)
+    explicit ConnectionState12(StateMachine *owner) : ConnectionStateHandler(owner)
     {
         record = 0;
         nameTransaction = 0;
@@ -25,7 +25,7 @@ class ConnectionState12 : public ConnectionStateHandler
     // pass it with key 12. kind 1 logs in with the record, kind 2 with the name.
     struct Activation
     {
-        explicit __forceinline Activation(int kind) : type(6), kind(kind)
+        explicit Activation(int kind) : type(6), kind(kind)
         {
         }
         int type;           // 6

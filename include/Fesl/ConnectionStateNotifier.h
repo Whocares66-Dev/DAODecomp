@@ -26,7 +26,7 @@ class ConnectionStateNotifier : public ConnectionStateSource
         ConnectionStateListener *listener;
         TransactorImpl *connection;
 
-        __forceinline Entry() : listener(0), connection(0)
+        Entry() : listener(0), connection(0)
         {
         }
     };

@@ -10,8 +10,7 @@ namespace Fesl
 class DefaultConnectionManager : public ConnectionManagerImpl
 {
   public:
-    explicit __forceinline DefaultConnectionManager(ConnectionStateMachine *dispatcher)
-        : ConnectionManagerImpl(dispatcher)
+    explicit DefaultConnectionManager(ConnectionStateMachine *dispatcher) : ConnectionManagerImpl(dispatcher)
     {
     }
     virtual ~DefaultConnectionManager() // 0x00434D60 (scalar deleting)

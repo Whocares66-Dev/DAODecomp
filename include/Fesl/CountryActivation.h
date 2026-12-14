@@ -11,7 +11,7 @@ namespace Fesl
 struct CountryActivation
 {
     // The inline default construction in 0x00432A00.
-    __forceinline CountryActivation() : type(4)
+    CountryActivation() : type(4)
     {
         countryCode[0] = 0;
         mode = 0;
@@ -19,7 +19,7 @@ struct CountryActivation
     }
     CountryActivation(int mode, const LoginCredentials &data, bool optInFlag, int countryFlags); // 0x004321C0
     // A record carrying only a country code (handler 9's vf28, 0x004328C0).
-    __forceinline CountryActivation(int mode, const char *country) : type(4)
+    CountryActivation(int mode, const char *country) : type(4)
     {
         if (country)
             strncpy(countryCode, country, sizeof(countryCode));

@@ -22,7 +22,7 @@ class RegisteredService
     RegisteredService *next;
     RegisteredService *previous;
 
-    static __forceinline void operator delete(void *memory)
+    static void operator delete(void *memory)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");

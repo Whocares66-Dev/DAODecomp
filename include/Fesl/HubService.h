@@ -17,12 +17,12 @@ class HubService : public TxnService
   public:
     explicit HubService(::ServiceHubImpl *owner);
     virtual ~HubService(); // 0x00421660, scalar deleting destructor
-    virtual __forceinline ::ServiceHubImpl *GetHub()
+    virtual ::ServiceHubImpl *GetHub()
     {
         return hub;
     } // 0x00A222A0, folded getter
 
-    static __forceinline void operator delete(void *memory)
+    static void operator delete(void *memory)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");

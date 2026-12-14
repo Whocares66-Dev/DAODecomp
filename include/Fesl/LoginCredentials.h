@@ -8,7 +8,7 @@ namespace Fesl
 // as type 2 with empty strings.
 struct LoginCredentials
 {
-    __forceinline LoginCredentials() : type(2)
+    LoginCredentials() : type(2)
     {
         text04[0] = 0;
         text84[0] = 0;

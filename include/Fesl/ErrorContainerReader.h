@@ -10,7 +10,7 @@ class ErrorContainerReader
 {
   public:
     // 0x004346A0 builds one on the stack over a reply.
-    explicit __forceinline ErrorContainerReader(TxnPacket *reply)
+    explicit ErrorContainerReader(TxnPacket *reply)
     {
         index = 0;
         owner = reply;

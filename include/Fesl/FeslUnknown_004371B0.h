@@ -100,7 +100,7 @@ class AchievementAward : public AchievementAwardBase
     AwardHistoryList history;
 
   private:
-    static __forceinline TransactionCanceller *Transactions()
+    static TransactionCanceller *Transactions()
     {
         AchievementService *service = DAT_00C1D9E4->GetService1();
         return service ? service->vf00() : 0;

@@ -47,8 +47,9 @@ class TitleParametersImpl : public TitleParameters
     {
         return &frameworkParameters;
     }
-    virtual AchievementManagerParameters *GetAchievementManagerParameters();            // slot 6, 0x004298F0 (returns +0x1EC)
-    virtual const AchievementManagerParameters *GetAchievementManagerParameters() const // slot 7, 0x004298F0 (returns +0x1EC)
+    virtual AchievementManagerParameters *GetAchievementManagerParameters(); // slot 6, 0x004298F0 (returns +0x1EC)
+    virtual const AchievementManagerParameters *GetAchievementManagerParameters()
+        const // slot 7, 0x004298F0 (returns +0x1EC)
     {
         return &achievementManagerParameters;
     }
@@ -74,7 +75,7 @@ class TitleParametersImpl : public TitleParameters
     void Dump(const char *name);                                                                          // 0x004299C0
 
     // The deleting destructor (0x0042E1A0) frees through the FESL allocator.
-    static __forceinline void operator delete(void *memory)
+    static void operator delete(void *memory)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");

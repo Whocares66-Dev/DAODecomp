@@ -16,9 +16,9 @@ class CountryTableInterface
     struct Entry
     {
         char name[0x80];
-        char code[4];     // +0x80
-        int minimumAge;   // +0x84, checked by 0x00431BC0
-        int minimumAge2;  // +0x88, checked by 0x00431C20
+        char code[4];      // +0x80
+        int minimumAge;    // +0x84, checked by 0x00431BC0
+        int minimumAge2;   // +0x88, checked by 0x00431C20
         bool defaultOptIn; // +0x8C
     };
 
@@ -27,7 +27,7 @@ class CountryTableInterface
     virtual bool vf08(const char *code, int day, int month, int year) = 0;
     virtual bool vf0C(const char *code, int day, int month, int year) = 0;
     virtual void vf10(const char *code, int position) = 0;
-    virtual __forceinline ~CountryTableInterface()
+    virtual ~CountryTableInterface()
     {
     } // 0x00431160 (scalar deleting)
 };

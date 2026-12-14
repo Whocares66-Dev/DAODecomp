@@ -13,13 +13,13 @@ class HostResolver
   public:
     struct Callbacks : MemberCallback
     {
-        __forceinline Callbacks() throw()
+        Callbacks() throw()
         {
             memset(storage.words, 0, sizeof(storage.words));
         }
 
         template <class Receiver, class Port, class Address>
-        __forceinline Callbacks(Receiver *owner, void (Receiver::*method)(Port, Address))
+        Callbacks(Receiver *owner, void (Receiver::*method)(Port, Address))
             : MemberCallback(FUN_00431FA0, owner, &method, sizeof(method))
         {
         }

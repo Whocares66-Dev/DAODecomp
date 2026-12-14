@@ -19,10 +19,10 @@ class AllocatorImpl : public Allocator
     friend class Allocator; // Init sets the callbacks
 
   public:
-    __forceinline AllocatorImpl()
+    AllocatorImpl()
     {
     }
-    __forceinline AllocatorImpl(AllocFn alloc, FreeFn freeFn) : pAllocFn(alloc), pFreeFn(freeFn)
+    AllocatorImpl(AllocFn alloc, FreeFn freeFn) : pAllocFn(alloc), pFreeFn(freeFn)
     {
     }
     virtual ~AllocatorImpl()
@@ -42,7 +42,7 @@ class AllocatorImpl : public Allocator
     // else calls +8 as (p, flags).
     virtual void vf08_Free(void *p, int flags);
 
-    __forceinline FreeFn GetFreeCallback() const
+    FreeFn GetFreeCallback() const
     {
         return pFreeFn;
     }

@@ -75,7 +75,7 @@ class TelemetryManagerImpl : public ManagerBase, public IdleListener, public Con
     void ReportSystemInfo();                           // 0x00423840
 
     // The scalar deleting destructor (0x004236A0) frees through the FESL allocator.
-    static __forceinline void operator delete(void *memory)
+    static void operator delete(void *memory)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");

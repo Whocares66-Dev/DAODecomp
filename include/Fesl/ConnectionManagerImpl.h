@@ -28,19 +28,19 @@ class ConnectionManagerImpl : public ConnectionManager
     virtual void vf04(int value); // 0x00432400: the dispatcher's +0x130, told to the state listeners (slot 2)
     virtual unsigned vf05();      // 0x00431810: the dispatcher's +0x130
     virtual void vf06(const SessionSettings *settings); // 0x00433340: into the session, then the active handler's vf14
-    virtual void vf07(const char *text);        // 0x00432440: into the session's +0x8AC, then the active handler's vf18
-    virtual void vf08();                        // 0x00432490: the active handler's slot 7
-    virtual void vf09();                        // 0x00432640: the active handler's vf4C
-    virtual void vf10();                        // 0x00432660: the active handler's vf50
-    virtual void vf11();                        // 0x00432680: the active handler's vf54
-    virtual void vf12();                        // 0x004324B0: the active handler's vf24
+    virtual void vf07(const char *text); // 0x00432440: into the session's +0x8AC, then the active handler's vf18
+    virtual void vf08();                 // 0x00432490: the active handler's slot 7
+    virtual void vf09();                 // 0x00432640: the active handler's vf4C
+    virtual void vf10();                 // 0x00432660: the active handler's vf50
+    virtual void vf11();                 // 0x00432680: the active handler's vf54
+    virtual void vf12();                 // 0x004324B0: the active handler's vf24
     virtual void vf13(const AccountInfo *account, int flag); // 0x004324D0: the active handler's vf34
-    virtual void vf14();                        // 0x004324F0: the active handler's vf10
-    virtual void vf15(const char *value);       // 0x00432510: the active handler's vf3C
-    virtual void vf16(const char *countryCode); // 0x00432530: the active handler's vf28
-    virtual void vf17(bool value);              // 0x00432550: forwards to the dispatcher's active handler (slot 11)
-    virtual void vf18();                        // 0x00432570: the active handler's vf30
-    virtual void vf19(const char *info);        // 0x004325C0: the active handler's vf38(0, 0, info, 0)
+    virtual void vf14();                                     // 0x004324F0: the active handler's vf10
+    virtual void vf15(const char *value);                    // 0x00432510: the active handler's vf3C
+    virtual void vf16(const char *countryCode);              // 0x00432530: the active handler's vf28
+    virtual void vf17(bool value);       // 0x00432550: forwards to the dispatcher's active handler (slot 11)
+    virtual void vf18();                 // 0x00432570: the active handler's vf30
+    virtual void vf19(const char *info); // 0x004325C0: the active handler's vf38(0, 0, info, 0)
     virtual void vf20(const char *nuid, const char *password,
                       char encrypted);             // 0x00432590: vf38(nuid, password, 0, encrypted)
     virtual void vf21(const NameRequest *request); // 0x00432600: the active handler's vf44
@@ -82,7 +82,7 @@ class ConnectionManagerImpl : public ConnectionManager
     void Tick();
     void AddStateListener(ConnectionLifecycleListener *listener); // 0x004362B0: adds listener to stateListeners (+0x48)
     // The registered state listeners (+0x48); 0x004340E0 and 0x00434B90 walk them.
-    __forceinline ListenerList *GetStateListeners()
+    ListenerList *GetStateListeners()
     {
         return &stateListeners;
     }
@@ -90,7 +90,7 @@ class ConnectionManagerImpl : public ConnectionManager
     // 0x00433E30: ConnectionStateMachine::FUN_00433B10 when a dispatcher is set.
     void ReportError(int error, int severity, int category, const char *message);
 
-    static __forceinline void *operator new(size_t size)
+    static void *operator new(size_t size)
     {
         return FUN_0041E210(size);
     }

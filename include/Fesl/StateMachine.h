@@ -22,7 +22,7 @@ class StateMachine
 
     void RegisterHandler(unsigned key, StateHandler *handler); // 0x0042EFB0
 
-    static __forceinline void operator delete(void *p)
+    static void operator delete(void *p)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");

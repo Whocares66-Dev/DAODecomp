@@ -11,7 +11,7 @@ class TxnPacket;
 class ConnectionState13 : public ConnectionStateHandler
 {
   public:
-    explicit __forceinline ConnectionState13(StateMachine *owner) : ConnectionStateHandler(owner)
+    explicit ConnectionState13(StateMachine *owner) : ConnectionStateHandler(owner)
     {
         record = 0;
         pendingRequestId = 0;

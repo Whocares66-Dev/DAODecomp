@@ -18,7 +18,7 @@ class FeslDateTime : public FeslDate
         : FeslDate(other), hour(other.hour), minute(other.minute), second(other.second)
     {
     }
-    __forceinline ~FeslDateTime()
+    ~FeslDateTime()
     {
     }
     virtual int Parse(const char *text);                   // slot 1, 0x0041DA80: "%3s-%02d-%4d %02d:%02d:%02d"
@@ -35,7 +35,7 @@ class FeslDateTime : public FeslDate
     bool operator==(const FeslDateTime &rhs) const;   // 0x0041DCE0
 
   private:
-    __forceinline int SetHour(unsigned char value)
+    int SetHour(unsigned char value)
     {
         if (value <= 24)
         {
@@ -44,7 +44,7 @@ class FeslDateTime : public FeslDate
         }
         return -5;
     }
-    __forceinline int SetMinute(unsigned char value)
+    int SetMinute(unsigned char value)
     {
         if (value <= 59)
         {
@@ -53,7 +53,7 @@ class FeslDateTime : public FeslDate
         }
         return -6;
     }
-    __forceinline int SetSecond(unsigned char value)
+    int SetSecond(unsigned char value)
     {
         if (value <= 59)
         {

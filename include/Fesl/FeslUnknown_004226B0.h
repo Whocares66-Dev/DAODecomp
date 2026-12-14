@@ -13,14 +13,14 @@ namespace Fesl
 class TransactionPayload
 {
   public:
-    __forceinline TransactionPayload()
+    TransactionPayload()
     {
         size = 0;
         expectedSize = 0;
         data = 0;
     }
 
-    __forceinline ~TransactionPayload()
+    ~TransactionPayload()
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
@@ -30,7 +30,7 @@ class TransactionPayload
         data = 0;
     }
 
-    static __forceinline void operator delete(void *memory)
+    static void operator delete(void *memory)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");

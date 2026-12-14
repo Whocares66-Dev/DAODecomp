@@ -8,7 +8,7 @@ namespace Fesl
 class ConnectionState1 : public ConnectionStateHandler
 {
   public:
-    explicit __forceinline ConnectionState1(StateMachine *owner) : ConnectionStateHandler(owner)
+    explicit ConnectionState1(StateMachine *owner) : ConnectionStateHandler(owner)
     {
     }
     virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op
