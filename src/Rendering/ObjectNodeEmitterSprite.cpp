@@ -12,6 +12,7 @@
 #include "Animation/AnimationManager.h"
 #include "Physics/PhysicsActor.h"
 #include "Math/Vector3f.h"
+#include "Math/Vector3Scale.h"
 #include "Math/Point4f.h"
 #include "dao_x87.h"
 #include <stdlib.h>
@@ -1040,11 +1041,6 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
 
 // FUNCTION: 0x00552AF0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::SpawnParticle
 
-static inline Math::Vector4f ScaleStep(const Vector3f &v, const float &scale)
-{
-    return Math::Vector4f(v.x * scale, v.y * scale, v.z * scale);
-}
-
 // FUNCTION: 0x00552CF0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Update
 template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(bool presimulate, float presimulateTime)
 {
@@ -1177,7 +1173,8 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
                     __m128 offset = _mm_setzero_ps();
                     if (evenlySpaced)
                     {
-                        Math::Vector4f step = ScaleStep(movement, i + 1);
+                        Math::Vector4f step;
+                        Vector3::Scale3(&step, &movement.xyzw, i + 1);
                         Math::Vector4f divided;
                         base = Vector3::DivideScalar(&divided, &step, count)->v;
                         offset = previousWorldPosition.v;

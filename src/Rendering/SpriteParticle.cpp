@@ -6,6 +6,7 @@
 #include "GraphicsStructures/EmitterParameters.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"
 #include "Math/Vector3f.h"
+#include "Math/Vector3Scale.h"
 #include "Quaternion.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
 
@@ -32,13 +33,6 @@ static inline const Vector3 &Negate(Vector3 &out, const Vector3f &v)
     out.y = -v.y;
     out.z = -v.z;
     return out;
-}
-
-static inline void ScaleXYZ(Vector3f &scaled, const Math::Vector4f &v, float scale)
-{
-    scaled.x = v.x * scale;
-    scaled.y = v.y * scale;
-    scaled.z = v.z * scale;
 }
 
 static inline float FastInvSqrt(const float &x)
@@ -157,20 +151,20 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
         const Math::Vector4f initialVelocity(velocity.simd);
         float accelerationStep = settings->acceleration * dt;
         float halfAccelerationStep = accelerationStep * 0.5;
-        const Math::Vector4f forceStep(settings->worldAcceleration.x * dt, settings->worldAcceleration.y * dt,
-                                       settings->worldAcceleration.z * dt);
-        SetXYZ(motion.intermediateVelocity, forceStep.x * 0.5f, forceStep.y * 0.5f, forceStep.z * 0.5f);
+        Math::Vector4f forceStep;
+        Vector3::Scale3(&forceStep, &settings->worldAcceleration, dt);
+        Vector3::Scale3(&motion.intermediateVelocity, &forceStep, 0.5f);
         const Vector3f initialPosition(position);
-        ScaleXYZ(motion.delta, initialVelocity, accelerationStep);
+        Vector3::Scale3(&motion.delta.xyzw, &initialVelocity, accelerationStep);
 
         __m128 halfAcceleration = motion.intermediateVelocity.v;
         velocity.simd = _mm_add_ps(_mm_add_ps(velocity.simd, motion.delta.simd), forceStep.v);
-        ScaleXYZ(motion.delta, initialVelocity, halfAccelerationStep);
+        Vector3::Scale3(&motion.delta.xyzw, &initialVelocity, halfAccelerationStep);
         motion.intermediateVelocity.v = _mm_add_ps(motion.delta.simd, halfAcceleration);
 
-        ScaleXYZ(motion.delta, motion.intermediateVelocity, dt);
+        Vector3::Scale3(&motion.delta.xyzw, &motion.intermediateVelocity, dt);
         motion.intermediateVelocity.v = _mm_add_ps(velocity.simd, motion.delta.simd);
-        ScaleXYZ(motion.delta, motion.intermediateVelocity, dt);
+        Vector3::Scale3(&motion.delta.xyzw, &motion.intermediateVelocity, dt);
         float currentAge = age;
         position.simd = _mm_add_ps(initialPosition.simd, motion.delta.simd);
 
@@ -204,7 +198,9 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
 
     if (settings->targetRadius == -1.0f)
     {
-        position = direction.ScaledDirection(settings->targetAttraction * dt) + position;
+        Vector3f delta(Vector3f::Uninitialized);
+        Vector3::Scale3(&delta.xyzw, &direction.xyzw, settings->targetAttraction * dt);
+        position.simd = (delta + position).simd;
     }
     else
     {
@@ -216,9 +212,10 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
             float reciprocal = FastRcp(radius);
             double distance = Math::FastSqrtNoRefine(lengthSquared);
             float inverseRadius = (2.0 - reciprocal * radius) * reciprocal;
-            position =
-                direction.ScaledDirection(dt * ((1.0f - distance * inverseRadius) * settings->targetAttraction)) +
-                position;
+            Vector3f delta(Vector3f::Uninitialized);
+            Vector3::Scale3(&delta.xyzw, &direction.xyzw,
+                            dt * ((1.0f - distance * inverseRadius) * settings->targetAttraction));
+            position.simd = (delta + position).simd;
         }
     }
 
