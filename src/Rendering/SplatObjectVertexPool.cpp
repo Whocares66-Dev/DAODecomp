@@ -3,6 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/SplatObjectVertexPool.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/VertexRenderStream.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
@@ -117,8 +118,10 @@ GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int co
             }
         }
     }
-    vertexBuffer = dev->CreateVertexStream(sourceVertices, vertexStride * total, 3, 1, false, false);
-    indexBuffer = dev->CreateIndexStream(indices, indicesPerSlot * slots * sizeof(*indices), 2, 0);
+    vertexBuffer = dev->CreateVertexStream(sourceVertices, vertexStride * total,
+                                           Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, false, false);
+    indexBuffer =
+        dev->CreateIndexStream(indices, indicesPerSlot * slots * sizeof(*indices), Graphics::UsageWriteOnly, 0);
     usedSlotCount = 0;
     firstSlot = 0;
     nextSlot = 0;

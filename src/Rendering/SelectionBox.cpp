@@ -1,4 +1,5 @@
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/GraphicsDriver.h"
@@ -120,7 +121,9 @@ bool SelectionBox::CreateGraphics()
                 Graphics::GraphicsDriver *dev = m->GetCurrentDriver();
                 if (dev != 0)
                 {
-                    this->vertexBuffer = dev->CreateVertexStream(this->vertices, sizeof(vertices), 3, 1, false, false);
+                    this->vertexBuffer =
+                        dev->CreateVertexStream(this->vertices, sizeof(vertices),
+                                                Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, false, false);
                     if (this->vertexBuffer != 0)
                     {
                         Renderer::VertexStreamEntry entry;

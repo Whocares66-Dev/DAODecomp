@@ -1,6 +1,7 @@
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/FontGlyphBatch.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/VertexRenderStream.h"
 #include "Graphics/GraphicsDriver.h"
 #include "GraphicsStructures/VertexElement.h"
@@ -164,7 +165,8 @@ GraphicsStructures::FontGlyphBatch::FontGlyphBatch(const ECBase::ECString &name,
     batch = 0;
     vertexCount = 0;
     unk848 = 20;
-    vertexStream = this->driver->CreateVertexStream(vertexStorage, bufferBytes, 3, 1, false, false);
+    vertexStream = this->driver->CreateVertexStream(vertexStorage, bufferBytes,
+                                                    Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, false, false);
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     Renderer::VertexStreamEntry entry;
     entry.stream = vertexStream;

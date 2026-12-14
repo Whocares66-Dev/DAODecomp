@@ -3,6 +3,7 @@
 
 #include "PCH/PhysicsPCH.h"
 #include "Physics/DebugLineBatch.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "ECBase/ECString.h"
 #include <string.h>
@@ -99,7 +100,8 @@ Physics::DebugLineBatch::DebugLineBatch(Graphics::GraphicsDriver *driver) : mute
     vertexStride = GraphicsStructures::GetVertexStride(elems);
     bufferBytes = vertexStride * 5000;
     cpuBuffer = ::operator new(bufferBytes);
-    vertexBuffer = driver->CreateVertexStream(0, bufferBytes, 3, 1, false, false);
+    vertexBuffer =
+        driver->CreateVertexStream(0, bufferBytes, Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, false, false);
     ECBase::ECDynArray<Renderer::VertexStreamEntry> vec(0);
     AddStream(vertexBuffer, vertexStride, &vec);
     vertexDeclaration = device->CreateBatchWithPrimitive(&vec, 5000, 3, 0, 0, elems, 1);
@@ -130,7 +132,8 @@ void Physics::DebugLineBatch::AddLines(unsigned int lineCount, Vector3f *vertice
             drv->DestroyStream(vertexBuffer);
             vertexDeclaration = 0;
             vertexBuffer = 0;
-            vertexBuffer = device->CreateVertexStream(0, bufferBytes, 3, 1, false, false);
+            vertexBuffer = device->CreateVertexStream(0, bufferBytes, Graphics::UsageDynamic | Graphics::UsageWriteOnly,
+                                                      1, false, false);
             GraphicsStructures::VertexElement elems[3];
             FillVertexElements(elems);
             ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);

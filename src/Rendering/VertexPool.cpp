@@ -3,6 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/VertexPool.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/VertexRenderStream.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
@@ -65,8 +66,9 @@ GraphicsStructures::ParticleVertexPool::ParticleVertexPool(unsigned int stride, 
         } while (vertex < this->mostQuadsPerAllocation * 4);
     }
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    vertexBuffer = driver->CreateVertexStream(0, this->capacityQuads * this->vertexStride * 4, 3, 1, 0, 0);
-    indexBuffer = driver->CreateIndexStream(indices, indexBytes, 2, 0);
+    vertexBuffer = driver->CreateVertexStream(0, this->capacityQuads * this->vertexStride * 4,
+                                              Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, 0, 0);
+    indexBuffer = driver->CreateIndexStream(indices, indexBytes, Graphics::UsageWriteOnly, 0);
     lockedVertices = 0;
     ::operator delete(indices);
 }
