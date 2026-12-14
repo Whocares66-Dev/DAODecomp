@@ -3152,15 +3152,6 @@ void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
     }
 }
 
-namespace
-{
-struct LinkRotationsBuf
-{
-    Quaternion rot;
-    Quaternion ori;
-};
-} // namespace
-
 // From
 // src/Conversation/0x007D32F0_EC_Cutscene_Actor_ActionMoveSpline_Update.cpp
 // FUNCTION: 0x007D32F0
@@ -3379,47 +3370,55 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
     {
         if (flag48)
         {
-            LinkRotationsBuf rotations;
-            Quaternion conj;
-            Math::VectorUA4f pos;
+            Quaternion relativeOrientation;
+            Math::VectorUA4f relativePosition;
             {
-                Actor *a = actor;
-                Math::Vector4f d;
-                Math::Vector4f stagePos;
-                const __m128 stagePosition = a->GetStageLocalPosition(&stagePos)->v;
-                d.v = _mm_sub_ps(stagePosition, a->originPos.v);
-                Math::Vector4f *r =
-                    Quaternion::RotateVector((Math::Vector4f *)&rotations.rot, actor->originOri.Conjugate(&conj), &d);
-                pos.x = r->x;
-                pos.y = r->y;
-                pos.z = r->z;
-                pos.w = 1.0f;
+                Quaternion inverseOrigin;
+                Math::Vector4f rotated;
+                Actor *source = actor;
+                Math::Vector4f delta;
+                Math::Vector4f localPosition;
+                const __m128 stagePosition = source->GetStageLocalPosition(&localPosition)->v;
+                delta.v = _mm_sub_ps(stagePosition, source->originPos.v);
+                Math::Vector4f *offset =
+                    Quaternion::RotateVector(&rotated, actor->originOri.Conjugate(&inverseOrigin), &delta);
+                relativePosition.x = offset->x;
+                relativePosition.y = offset->y;
+                relativePosition.z = offset->z;
+                relativePosition.w = 1.0f;
             }
-            Quaternion::Multiply(&rotations.ori, *actor->originOri.Conjugate(&conj),
-                                 rotations.rot.Quaternion::Quaternion(actor->GetStageLocalOrientation()));
-            self->AttachToObjectNode(targetModel, targetNode, targetNode->GetName(), &pos, &rotations.ori);
+            {
+                Quaternion inverseOrigin;
+                Quaternion::Multiply(&relativeOrientation, *actor->originOri.Conjugate(&inverseOrigin),
+                                     actor->GetStageLocalOrientation());
+            }
+            self->AttachToObjectNode(targetModel, targetNode, targetNode->GetName(), &relativePosition,
+                                     &relativeOrientation);
             if (actor->player->state == 5)
             {
                 targetModel->UpdateAnimationNow();
-                Math::Vector4f p(0, 0, 0, 1);
-                Quaternion q(0, 0, 0, 1);
-                targetNode->UpdateAndGetWorldTranslation(&p.x);
-                targetNode->UpdateAndGetWorldRotation(&q);
+                Math::Vector4f nodePosition(0, 0, 0, 1);
+                Quaternion nodeOrientation(0, 0, 0, 1);
+                targetNode->UpdateAndGetWorldTranslation(&nodePosition.x);
+                targetNode->UpdateAndGetWorldRotation(&nodeOrientation);
                 {
-                    Math::Vector4f tmp3;
-                    actor->SetModelPlace(tmp3.FromHomogeneous(Math::Vector4f::AddHomogeneous(
-                                             (Math::Vector4f *)&conj, &p,
-                                             (Math::Vector4f *)Quaternion::RotateVector4((Math::Float4 *)&rotations.rot,
-                                                                                         &q, (Math::Float4 *)&pos))),
+                    Math::Vector4f homogeneous;
+                    Math::Vector4f worldPosition;
+                    Math::Float4 rotated;
+                    actor->SetModelPlace(worldPosition.FromHomogeneous(Math::Vector4f::AddHomogeneous(
+                                             &homogeneous, &nodePosition,
+                                             (Math::Vector4f *)Quaternion::RotateVector4(
+                                                 &rotated, &nodeOrientation, (Math::Float4 *)&relativePosition))),
                                          1);
                 }
                 {
-                    Quaternion product;
-                    actor->SetOrientation(*Quaternion::Multiply(&product, q, rotations.ori), true);
+                    Quaternion worldOrientation;
+                    actor->SetOrientation(
+                        *Quaternion::Multiply(&worldOrientation, nodeOrientation, relativeOrientation), true);
                 }
                 actor->hasClipTravelTransform = 1;
-                actor->clipTravelPosition.NormalizedW(p);
-                actor->clipTravelOrientation = q;
+                actor->clipTravelPosition.NormalizedW(nodePosition);
+                actor->clipTravelOrientation = nodeOrientation;
             }
         }
         else
