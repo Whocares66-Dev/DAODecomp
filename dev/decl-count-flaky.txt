@@ -181,3 +181,7 @@
 # changed the same two loads in FloatyLayer::Update. Restoring only the old
 # room header isolates the cause. MessageCount takes the target CCObject
 # directly, so it no longer declares a local to extract it from the floaty.
+# 2026-12-14. Returning LocationToPosition by value in the item location
+# headers swapped the same loads at 0x0063E5B0 +0x190. Restoring just those
+# headers reproduces the original order. Taking a const Floaty reference in
+# MessageCount and reading its target there matches all 5435 bytes again.
