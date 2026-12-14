@@ -286,7 +286,7 @@ void GameModeDialog::SetNPCLine(const ECBase::ECString &text, bool hasVO)
 
 // FUNCTION: 0x0068CEE0
 GameModeData *GameModeDialogData::Create(unsigned int ownerId, unsigned int targetId, ECBase::ECString *name,
-                                         unsigned char force)
+                                         bool force)
 {
     Conversation *c = new Conversation();
     if (c != 0)
@@ -1168,7 +1168,7 @@ bool GameModeDialog::AcceptData(GameModeData *data)
     pendingConversation = c;
     if (c != 0)
     {
-        memcpy(&forced, &r->force, sizeof(forced));
+        forced = r->force;
         if (!c->Start() && !forced)
         {
             pendingConversation->PlayStartLine();

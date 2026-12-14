@@ -7,11 +7,11 @@ class GameModeDialogData : public GameModeData
 {
   public:
     virtual void FreeContents();
-    virtual GameModeDialogData * vf0C();
-    GameModeDialogData(Conversation *c, unsigned char f) : force(f), conversation(c)
+    virtual GameModeDialogData *vf0C();
+    GameModeDialogData(Conversation *c, bool f) : force(f), conversation(c)
     {
     }
-    static GameModeData *Create(unsigned int ownerId, unsigned int targetId, ECBase::ECString *name, unsigned char force);
-    unsigned char force;
+    static GameModeData *Create(unsigned int ownerId, unsigned int targetId, ECBase::ECString *name, bool force);
+    bool force;
     Conversation *conversation;
 };
