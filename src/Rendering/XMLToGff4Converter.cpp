@@ -1263,7 +1263,7 @@ void GraphicsStructures::XMLToGff4Converter::PushNodeType(const ECBase::ECString
 
 // FUNCTION: 0x0059D3B0 WStringMap<Gff4::FlatRef>::WStringMap
 // The default value is cleared before it is assigned (FlatRef's own constructor leaves it alone).
-template <> __declspec(noinline) WStringMap<Gff4::FlatRef>::WStringMap(Gff4::FlatRef v)
+template <> WStringMap<Gff4::FlatRef>::WStringMap(Gff4::FlatRef v)
 {
     defaultValue.file = 0;
     defaultValue = v;
