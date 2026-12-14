@@ -66,15 +66,6 @@ static inline Vector3f HalfOf(__m128 v)
     return Vector3f(a, b, c);
 }
 
-// the vector's first element or 0, with the checked iterator's tests inline
-// (the exe's code)
-static inline float *PrimitiveData(std::vector<float> *v)
-{
-    if (!v->empty())
-        return &*v->begin();
-    return 0;
-}
-
 namespace GraphicsStructures
 {
 
@@ -1091,6 +1082,13 @@ Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, 
     SetScreenSpace(obj, g_primitiveMaterialText);
     SetPrimitiveMaterial(obj, g_primitiveMaterialW, g_primitiveMaterialNoD);
     return obj;
+}
+
+static inline float *PrimitiveData(std::vector<float> *v)
+{
+    if (!v->empty())
+        return &*v->begin();
+    return 0;
 }
 
 // FUNCTION: 0x00559620

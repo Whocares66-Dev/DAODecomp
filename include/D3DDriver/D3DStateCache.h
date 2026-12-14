@@ -2,7 +2,10 @@
 #include <windows.h>
 #include <d3d9.h>
 #include "ECBase/ECDynArray.h"
-namespace Graphics { class GraphicsDriver; }
+namespace Graphics
+{
+class GraphicsDriver;
+}
 struct IDirect3DVertexShader9;
 struct IDirect3DPixelShader9;
 namespace D3DDriver
@@ -134,46 +137,5 @@ class D3DStateCache
     void DrawIndexedPrimitive(D3DPRIMITIVETYPE type, INT baseVertexIndex, UINT minVertexIndex, UINT numVertices,
                               UINT startIndex, UINT primCount);
     void Reset(Graphics::GraphicsDriver *);
-    void ApplyRenderState(IDirect3DDevice9 *dev, D3DRENDERSTATETYPE state)
-    {
-        IDirect3DDevice9_SetRenderState(dev, state, second.rs[state]);
-    }
-    void ApplyTexture(IDirect3DDevice9 *dev, int stage)
-    {
-        IDirect3DDevice9_SetTexture(dev, stage, second.tex[stage]);
-    }
-    void ApplyTextureStageState(IDirect3DDevice9 *dev, int stage, D3DTEXTURESTAGESTATETYPE type)
-    {
-        IDirect3DDevice9_SetTextureStageState(dev, stage, type, second.tss[stage][type]);
-    }
-    void ApplySamplerState(IDirect3DDevice9 *dev, int stage, D3DSAMPLERSTATETYPE type)
-    {
-        IDirect3DDevice9_SetSamplerState(dev, stage, type, second.ss[stage][type]);
-    }
-    void ApplyStreamSource(IDirect3DDevice9 *dev, int stream)
-    {
-        StreamSlot &slot = second.slots[stream];
-        IDirect3DDevice9_SetStreamSource(dev, stream, slot.vertexBuffer, slot.offset, slot.stride);
-    }
-    void ApplyStreamSourceFreq(IDirect3DDevice9 *dev, int stream)
-    {
-        IDirect3DDevice9_SetStreamSourceFreq(dev, stream, second.freq[stream]);
-    }
-    int GetTextureStage(int stage, D3DTEXTURESTAGESTATETYPE type)
-    {
-        return second.tss[stage][type];
-    }
-    void SetTextureStageShadow(int stage, D3DTEXTURESTAGESTATETYPE type, int value)
-    {
-        first.tss[stage][type] = value;
-    }
-    const StreamSlot &GetStream(int stream)
-    {
-        return second.slots[stream];
-    }
-    void SetStreamShadow(int stream, const StreamSlot &slot)
-    {
-        first.slots[stream] = slot;
-    }
 };
 } // namespace D3DDriver

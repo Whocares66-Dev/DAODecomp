@@ -347,19 +347,19 @@ void D3DDriver::D3DStateCache::Flush(int unused)
             }
             break;
         case D3DStateChange::RenderState: {
-            int iVar3 = change->renderState;
             if (change->stamp == stamps.rs[change->renderState])
             {
-                ApplyRenderState(device, change->renderState);
+                const D3DRENDERSTATETYPE state = change->renderState;
+                device->SetRenderState(state, second.rs[change->renderState]);
                 first.rs[change->renderState] = second.rs[change->renderState];
             }
             break;
         }
         case D3DStateChange::Texture: {
-            int iVar3 = change->index;
             if (change->stamp == stamps.tex[change->index])
             {
-                ApplyTexture(device, change->index);
+                const int stage = change->index;
+                device->SetTexture(stage, second.tex[change->index]);
                 first.tex[change->index] = second.tex[change->index];
             }
             break;
@@ -367,20 +367,19 @@ void D3DDriver::D3DStateCache::Flush(int unused)
         case D3DStateChange::TextureStage: {
             if (change->stamp == stamps.tss[change->index][change->textureStageType])
             {
-                int stage = static_cast<const volatile D3DStateChange *>(change)->index;
-                D3DTEXTURESTAGESTATETYPE type = change->textureStageType;
-                ApplyTextureStageState(device, stage, type);
-                SetTextureStageShadow(change->index, change->textureStageType,
-                                      GetTextureStage(change->index, change->textureStageType));
+                const int stage = change->index;
+                device->SetTextureStageState(stage, change->textureStageType,
+                                             second.tss[change->index][change->textureStageType]);
+                first.tss[change->index][change->textureStageType] =
+                    second.tss[change->index][change->textureStageType];
             }
             break;
         }
         case D3DStateChange::Sampler: {
             if (change->stamp == stamps.ss[change->index][change->samplerType])
             {
-                int stage = static_cast<const volatile D3DStateChange *>(change)->index;
-                D3DSAMPLERSTATETYPE type = change->samplerType;
-                ApplySamplerState(device, stage, type);
+                const int stage = change->index;
+                device->SetSamplerState(stage, change->samplerType, second.ss[change->index][change->samplerType]);
                 first.ss[change->index][change->samplerType] = second.ss[change->index][change->samplerType];
             }
             break;
@@ -393,19 +392,20 @@ void D3DDriver::D3DStateCache::Flush(int unused)
             }
             break;
         case D3DStateChange::StreamSource: {
-            int iVar3 = change->index;
             if (change->stamp == stamps.stream[change->index])
             {
-                ApplyStreamSource(device, change->index);
-                SetStreamShadow(change->index, GetStream(change->index));
+                const int stream = change->index;
+                const StreamSlot &slot = second.slots[change->index];
+                device->SetStreamSource(stream, slot.vertexBuffer, slot.offset, slot.stride);
+                first.slots[change->index] = second.slots[change->index];
             }
             break;
         }
         case D3DStateChange::StreamFrequency: {
-            int iVar3 = change->index;
             if (change->stamp == stamps.freq[change->index])
             {
-                ApplyStreamSourceFreq(device, change->index);
+                const int stream = change->index;
+                device->SetStreamSourceFreq(stream, second.freq[change->index]);
                 first.freq[change->index] = second.freq[change->index];
             }
             break;
