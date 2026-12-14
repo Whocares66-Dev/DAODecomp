@@ -282,8 +282,6 @@ ECBase::ECString __cdecl GetVariationModelName(unsigned short baseItem, unsigned
 using ECBase::ECString;
 using GraphicsStructures::Morph;
 
-template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
-
 extern const unsigned char DAT_00B593FC; // 6: creature game object type ID
 
 template <class T, template <class> class L> static inline void DeleteAttribute(SmartData::Attribute<T *, L> &a)
@@ -11421,11 +11419,8 @@ void CCCreature::UpdateAbilityEffectStatus()
     GetAbilityEffects(&abilityEffects);
     ECBase::ECDynArray<unsigned int> seen(0);
     seen.ReserveIfAboveSize(abilityEffects.InlineSize());
-    unsigned int i = 0;
-    for (;;)
+    for (unsigned int i = 0; i < abilityEffects.size(); ++i)
     {
-        if (i >= abilityEffects.size())
-            break;
         unsigned int id = abilityEffects[i]->abilityId;
         if (!seen.VectorContains(id))
         {
@@ -11436,7 +11431,6 @@ void CCCreature::UpdateAbilityEffectStatus()
             if (g != 0)
                 g->SyncFromEffect(abilityEffects[i]);
         }
-        ++i;
     }
 }
 

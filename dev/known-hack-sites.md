@@ -5,11 +5,24 @@ match. The comparison is per function: status, size, first differing instruction
 
 ## Per-unit inlining behaviour (inline_depth, noinline instantiations)
 
-Several units behave as if they were compiled with a different inlining setting from the rest: small std::vector /
-ECDynArray members the exe calls out of line (size, resize, push_back, empty) are inlined by default here.
-Wherever the exe calls such a member out of line, the source carries `__pragma(inline_depth(0))` or an explicit
-`__declspec(noinline)` instantiation. These cannot be removed one site at a time; the original most likely had a
-per-unit (or per-region) inlining setting.
+Where the exe calls a small std::vector / std::list / ECDynArray member that our compile expands, the source carries
+`__pragma(inline_depth(0))` or an explicit `__declspec(noinline)` instantiation. These are not a per-unit or
+per-region setting of the original (measured 2026-12-14; dev/compiler_tips.md, "Calls to template members:
+candidacy, size class and site weight"). Each one stands for one of two things, and goes when that is written:
+- an engine member defined below its class without `inline`, which /Ob1 never expands and whose body the linker
+  folded with the standard member it forwards to: `ECDynArray::Resize(n)`, `IsEmpty`, `GetSize`/`GetCount`,
+  `~ECDynArray`, `ECList::Clear`, the list's size, append and prepend, and the list cursor's constructor
+  (0x005389F0). The list's append, prepend and cursor have no member in `ECBase/ECList.h` yet: with a cursor class
+  whose constructor is defined below it and forwarding `push_back`/`push_front` members defined below the class,
+  CCObjectCommandQueue.cpp, ClientAIMaster.cpp, Object.cpp, CCCreature.cpp and GUIPaperdollScene.cpp match without
+  their list instantiations (14 lines), and `ECList<T>::Insert` 0x00649DB0 is byte-identical. It needs the address
+  library to record the engine names beside the folded `std::list<?>::push_back` / `push_front` names first, and
+  the new declarations move the declaration count (FloatyLayer::Update 0x0063E5B0 and ForScript_PreloadCharGen
+  0x007C0480 flip, both registered ties);
+- a call site whose weight differs from the original's because the loop or the branches around it are written
+  differently: a `for` loop weighs its body, and everything after it, four times; a `while`/`do` body eight times;
+  each `if` (each `&&` operand), `else if` step or early return halves it. `vector::push_back` of a 4-byte element needs weight 4,
+  one level of `_Tree::_Erase` weight 2, `list::push_back` 1/4, `operator[]` 1/8, `size()` 1/16.
 
 An out-of-line one-argument `resize` on an `ECDynArray` is not one of these: it is `ECDynArray<T>::Resize`, which the
 header defines out of the class without `inline`, so /Ob1 never expands it. Its body is the vector's `resize(n)`
@@ -51,15 +64,26 @@ Functions that stay out of line (exe evidence: a `call` to the member where defa
 - InputBinding.cpp InputBinding::FirstKey / SecondKey (0x008910E0 / 0x008910F0): defined in the same unit as their
   callers; without noinline `Input::AxisPair` 0x00892670 inlines them and is 276 bytes against 278.
 - Console.cpp `std::vector<ECString>::empty()` noinline instantiation (Update calls it out of line).
-- src/GUI: GuiMovie.cpp (`_Erase` of the observer map for `DeleteValues` 0x00519230, `vector<GFxValue>::resize`
-  for `ProcessAddTokenObserverBatch` 0x0051A8B0), GUIPaperdoll.cpp (`vector<TattooEntry>::resize`,
+- src/GUI: GuiMovie.cpp (`vector<GFxValue>::resize` for `ProcessAddTokenObserverBatch` 0x0051A8B0),
+  GUIPaperdoll.cpp (`vector<TattooEntry>::resize`,
   `BuildTattooList` 0x00804390), GUIPaperdollScene.cpp (`pair<list<DirectoryEntry>::iterator,bool>` for
   `HandleMessage` 0x007BB090; the three `HeadPreset` vector destructors for `~HeadPreset` 0x007BC080),
   GUIScreenshots.cpp (the same pair, `RefreshData` 0x00721C30), ScaleformManager.cpp (the set-insert pair for seven
   functions from `SetRunning` 0x005118C0, `MovieTree::_Erase` for `DeleteAll` 0x00512000, the string-list pair for
   `LoadAtlasDescriptors` 0x00515A70), ScaleformRenderer.cpp (`PoolCharString::assign` for `LoadShaders` 0x00A21860)
   and GUISystem.cpp (`SceneTree::_Erase`: no annotated function changes, but the unannotated
-  `DeletingMap<int, GUIScene *>::DeleteAll` inlines the first `_Erase` level without it).
+  `DeletingMap<int, GUIScene *>::DeleteAll` inlines the first `_Erase` level without it; not retried since
+  `Map::DeleteValues` lost the same instantiations by becoming a `while` loop, see below).
+- `Map::DeleteValues` (0x007F93A0, 0x00519230, 0x00A5E250, 0x00A5E2F0, 0x00686FE0) is a `while` loop over the
+  tree followed by `entries.clear()`. Written as a `for` loop, the `clear()` after it has weight 4 and VC8 expands
+  one level of `_Tree::_Erase` into the function (174 bytes against 143), which the twelve `noinline`
+  `_Erase` instantiations of AnimBase.cpp, Console.cpp, SlotItemLocation.cpp, FilteredGroupedItemView.cpp,
+  GuiMovie.cpp, MaterialObjectInstance.cpp and CCArea.cpp undid; they are gone. The remaining `_Erase`
+  instantiations (AreaGridMap.cpp, CreatureAbilities.cpp, GUISystem.cpp, ScaleformManager.cpp, CrustHookMap.cpp)
+  and GdaStore.cpp's `__forceinline` pair sit beside other delete-and-clear loops: try the loop statement first.
+- CCCreature::UpdateAbilityEffectStatus 0x006BCF50 is a plain `for (i = 0; i < size; ++i)` loop: its `push_back`
+  under one `if` then has weight 2 and is called, as in the exe. The `for (;;)` with a `break` it was written as
+  weighs 8, expanded the call, and needed the unit's `noinline` `vector<unsigned int>::push_back`, now gone.
 
 ## Helpers that must stay `__forceinline` (a by-value argument temporary is visible in the exe)
 

@@ -81,8 +81,14 @@ template <class K, class V> class Map
     // 0x00519230 for owned GUI observers.
     void DeleteValues()
     {
-        for (typename Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+        // a while loop: after a for loop VC8 expands one level of the tree's _Erase into this function, and
+        // the exe calls it (0x007F93A0 calls 0x004D94A0)
+        typename Tree::iterator it = entries.begin();
+        while (it != entries.end())
+        {
             delete it->second;
+            ++it;
+        }
         entries.clear();
     }
     void ClearMapOfOwnedVectors();                     // 0x005BDF30

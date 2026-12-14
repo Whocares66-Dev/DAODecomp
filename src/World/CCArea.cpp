@@ -376,8 +376,6 @@ typedef WStringMap<float> PresetWeights;
 extern template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
 extern template void ECBase::ECDynArray<unsigned int>::Clear(bool);
 
-template __declspec(noinline) void Map<int, TeamMap *>::Tree::_Mybase::_Erase(Map<int, TeamMap *>::Tree::_Nodeptr);
-
 MapWithDescriptor DAT_00c34bd8((LocString()));
 
 MapWithDescriptor DAT_00c34c10((LocString()));

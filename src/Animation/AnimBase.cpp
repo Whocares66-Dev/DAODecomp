@@ -32,10 +32,6 @@ extern ECBase::ECString g_emptyString;
 
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
-template __declspec(noinline) void Map<int, AnimClip *>::Tree::_Mybase::_Erase(Map<int, AnimClip *>::Tree::_Nodeptr);
-template __declspec(noinline) void Map<int, AnimBase::ClipEventsEntry *>::Tree::_Mybase::_Erase(
-    Map<int, AnimBase::ClipEventsEntry *>::Tree::_Nodeptr);
-
 static inline int NodeLengthMs(const ECBase::ECString &tree, AnimBase *self, const ECBase::ECString *name)
 {
     Graphics::IAnimatable *node = self->modelLods->currentModel->AsAnimatable();

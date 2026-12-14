@@ -15,9 +15,6 @@ typedef SlotMap::Tree SlotEntries;
 
 typedef SlotEntries::_Mybase SlotTree;
 
-// The exe calls _Tree::_Erase 0x004D94A0 out of line; without this line VC8 inlines it into clear().
-template __declspec(noinline) void SlotTree::_Erase(SlotTree::_Nodeptr);
-
 // FUNCTION: 0x007F4DA0
 SlotItemIteratorImpl::SlotItemIteratorImpl(ItemMap *map) : MapItemIteratorImpl(map)
 {

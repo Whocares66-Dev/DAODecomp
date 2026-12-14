@@ -23,8 +23,6 @@ typedef Map<unsigned int, ItemFilter *>::Tree FilterEntries;
 
 typedef FilterEntries::_Mybase FilterTree;
 
-template __declspec(noinline) void FilterTree::_Erase(FilterTree::_Nodeptr);
-
 Messages::ClassInfo FilteredGroupedItemView::s_classInfo = {-1, 0};
 
 inline ItemFilterBuybackSellback::ItemFilterBuybackSellback()

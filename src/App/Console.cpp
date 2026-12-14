@@ -13,9 +13,6 @@
 #include <limits>
 
 // The int-keyed line maps delete their ConsoleString* values and clear (0x007F93A0).
-// The exe calls _Tree::_Erase 0x004D94A0 out of line; without this line VC8 inlines it into clear().
-template __declspec(noinline) void Map<int, Console::ConsoleString *>::Tree::_Mybase::_Erase(
-    Map<int, Console::ConsoleString *>::Tree::_Nodeptr);
 
 // Console::Update calls the ECString specialization emitted by GuiFSCommand (0x0051D2C0).
 extern template bool std::vector<ECBase::ECString>::empty() const;

@@ -856,17 +856,6 @@ void Graphics::MaterialObjectInstance::SetMaterialObject(Multithreading::SynchSa
     semantic = materialObject.Get()->GetSemantic();
 }
 
-// DeleteValues (0x007F93A0) calls _Tree::_Erase (0x004D94A0) out of line.
-// Inlining the first erase step in clear() adds 31 bytes to each provider specialization.
-template __declspec(noinline) void Map<unsigned int, Graphics::MaterialObjectInstance::FloatProvider *>::Tree::_Mybase::
-    _Erase(Map<unsigned int, Graphics::MaterialObjectInstance::FloatProvider *>::Tree::_Nodeptr);
-template __declspec(noinline) void Map<unsigned int, Graphics::MaterialObjectInstance::Vector4Provider *>::Tree::
-    _Mybase::_Erase(Map<unsigned int, Graphics::MaterialObjectInstance::Vector4Provider *>::Tree::_Nodeptr);
-template __declspec(noinline) void Map<unsigned int, Graphics::MaterialObjectInstance::Vector4ArrayProvider *>::Tree::
-    _Mybase::_Erase(Map<unsigned int, Graphics::MaterialObjectInstance::Vector4ArrayProvider *>::Tree::_Nodeptr);
-template __declspec(noinline) void Map<unsigned int, Graphics::MaterialObjectInstance::MatrixProvider *>::Tree::
-    _Mybase::_Erase(Map<unsigned int, Graphics::MaterialObjectInstance::MatrixProvider *>::Tree::_Nodeptr);
-
 // FUNCTION: 0x004F4A60
 void Graphics::MaterialObjectInstance::ClearParameters()
 {

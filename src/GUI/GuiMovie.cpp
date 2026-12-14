@@ -15,7 +15,6 @@
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 typedef Map<unsigned int, GUI::ScaleformTokenObserver *>::Tree ObserverMap;
-template __declspec(noinline) void ObserverMap::_Mybase::_Erase(_Nodeptr);
 
 template __declspec(noinline) void std::vector<GFxValue>::resize(size_type);
 
