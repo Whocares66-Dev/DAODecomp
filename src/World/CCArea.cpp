@@ -256,28 +256,8 @@ static inline void CopyIterator(CCArea::DoorMap::Iterator &to, const CCArea::Doo
     to.valid = from.valid;
 }
 
-template <class T> __forceinline void RegisterAreaAttribute(CCArea *area, const wchar_t *text, T *attr)
-{
-    ECBase::ECString name(text);
-    unsigned key = Crc32Wide(name.c_str(), name.size());
-    area->AddMember(key, attr);
-    area->SetMemberName(&name, key);
-}
-
 static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
                                            Gff4::Field *field, const ECBase::ECString &name);
-
-template <class T> static inline T *InlineData(ECBase::ECDynArray<T> &arr)
-{
-    if (arr.RawFirst() == 0 || arr.InlineSize() == 0)
-        return 0;
-    T *p = arr.RawFirst();
-    if (p > arr.RawLast())
-        _invalid_parameter_noinfo();
-    if (p >= arr.RawLast())
-        _invalid_parameter_noinfo();
-    return p;
-}
 
 static inline void WaitForTemplateRimStr(const ECBase::ECString &name)
 {
@@ -4307,7 +4287,7 @@ void CCArea::RebuildCreatureTree()
     ResetCreatureTreePools();
     creatureTree = 0;
     unsigned count = creatures.InlineSize();
-    unsigned *ids = InlineData(creatures);
+    const unsigned *ids = creatures.GetData();
     CClientExoApp *app = g_clientExoApp;
     CCParty *party = app->GetParty();
     creatureTreeCount = count;
@@ -4328,9 +4308,9 @@ void CCArea::RebuildCreatureTree()
     std::sort(std::_Checked_base(treeLeavesByY.begin()), std::_Checked_base(treeLeavesByY.end()), CompareByY());
     if (treeLeavesByY.InlineSize())
     {
-        IKDNode **px = InlineData(treeLeavesByX);
+        IKDNode **px = treeLeavesByX.Begin();
         KDCreatureNode::LinkSorted(px, treeLeavesByX.InlineSize(), 1);
-        IKDNode **py = InlineData(treeLeavesByY);
+        IKDNode **py = treeLeavesByY.Begin();
         KDCreatureNode::LinkSorted(py, treeLeavesByY.InlineSize(), 0);
         KDCreatureList y;
         y.head = SortedCreatureLeaf(treeLeavesByY, 0);
@@ -4966,16 +4946,16 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
     lastPartyRooms.ReserveIfAboveSize(4);
     partyRooms.ReserveIfAboveSize(4);
     frameEffects = new Renderer::FrameBufferEffects(3);
-    RegisterAreaAttribute(this, L"ResRef", &resRefAttribute);
-    RegisterAreaAttribute(this, L"Name", &nameAttribute);
-    RegisterAreaAttribute(this, L"Minimap", &minimapAttribute);
-    RegisterAreaAttribute(this, L"North", &northAttribute);
-    RegisterAreaAttribute(this, L"MinimapBottom", &minimapBottom);
-    RegisterAreaAttribute(this, L"MinimapLeft", &minimapLeft);
-    RegisterAreaAttribute(this, L"MinimapTop", &minimapTop);
-    RegisterAreaAttribute(this, L"MinimapRight", &minimapRight);
-    RegisterAreaAttribute(this, L"MinimapWidth", &minimapWidth);
-    RegisterAreaAttribute(this, L"MinimapHeight", &minimapHeight);
+    AddNamedMember(L"ResRef", &resRefAttribute);
+    AddNamedMember(L"Name", &nameAttribute);
+    AddNamedMember(L"Minimap", &minimapAttribute);
+    AddNamedMember(L"North", &northAttribute);
+    AddNamedMember(L"MinimapBottom", &minimapBottom);
+    AddNamedMember(L"MinimapLeft", &minimapLeft);
+    AddNamedMember(L"MinimapTop", &minimapTop);
+    AddNamedMember(L"MinimapRight", &minimapRight);
+    AddNamedMember(L"MinimapWidth", &minimapWidth);
+    AddNamedMember(L"MinimapHeight", &minimapHeight);
     chunkManager_658 = new EC::ChunkManager;
     flags = 0;
     gridHeight = 0;
