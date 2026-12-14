@@ -972,9 +972,9 @@ void GASValue::SetAsObjectInterface(GASObjectInterface *objArg)
 {
 
     if (objArg->IsASCharacter())
-        SetAsCharacter((GFxASCharacter *)objArg);
+        SetAsCharacter(static_cast<GFxASCharacter *>(objArg));
     else
-        SetAsObject((GASObject *)objArg);
+        SetAsObject(static_cast<GASObject *>(objArg));
 }
 
 // === FROM GASFnCall.cpp ===
