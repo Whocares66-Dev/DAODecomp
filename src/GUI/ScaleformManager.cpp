@@ -1317,24 +1317,14 @@ void GUI::ScaleformManager::LoadAtlasDescriptors()
         {
             atl.InsertAt(*value, 0);
         }
-        else
+        else if (value->Find(L"atl_", 0) != -1)
         {
-            std::vector<ECBase::ECString> *target;
-            if (value->Find(L"atl_", 0) != -1)
-            {
-                target = &atl;
-            }
-            else if (value->Find(L"ats_", 0) != -1)
-            {
-                target = &ats;
-            }
-            else
-            {
-                goto next;
-            }
-            target->push_back(*value);
+            atl.push_back(*value);
         }
-    next:
+        else if (value->Find(L"ats_", 0) != -1)
+        {
+            ats.push_back(*value);
+        }
         names.GetNext_0xC(&it);
     }
     atlas.Clear();

@@ -128,7 +128,7 @@ void Renderer::ScaleformRenderer::EndDisplay()
 // FUNCTION: 0x00A1FC00
 void Renderer::ScaleformRenderer::SetCxform(const Cxform &cx)
 {
-    memcpy(&cxform, &cx, 32);
+    cxform = cx;
 }
 
 // From src/GUI/0x00A1FC20_Renderer_ScaleformRenderer_ApplyBlendMode.cpp
@@ -261,7 +261,7 @@ void Renderer::ScaleformRenderer::FillStyle::Disable()
 // FUNCTION: 0x00A1FFD0
 void Renderer::ScaleformRenderer::FillStyle::SetCxform(const Cxform *cx)
 {
-    memcpy(&cxform, cx, sizeof(Cxform));
+    cxform = *cx;
     if (!(cxform.M_[0][1] > 1.0f) && !(cxform.M_[1][1] > 1.0f) && !(cxform.M_[2][1] > 1.0f) &&
         !(cxform.M_[3][1] > 1.0f))
     {
