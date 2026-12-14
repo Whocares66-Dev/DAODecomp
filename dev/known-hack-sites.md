@@ -356,7 +356,7 @@ helper written in place); the listed function changed each time.
 | src/Animation/FacialAnimationPlayer.cpp | forceinline | `MakeClosest`, `Slerp`, `BlendBonePoses`, `EvaluateBone` | NONMATCHING ApplyPose 0x0084F550 (each one alone: 1920-3054 bytes differ against the registered 416) |
 | src/Animation/ModelAnimation.cpp | forceinline | `SampledEvent::Read` / `Emit` (and the `EventLookup` placement new) | SweepEvents 0x00815990 (plain locals for the reader: 1427-1430 vs 1360 bytes) |
 | src/Animation/ModelAnimationTree.cpp | forceinline | `AppendContribution` (two call sites, both expanded in the exe) | CollectActiveClips 0x008149D0 (plain `inline` helper: 1296 vs 1473 bytes, called out of line) |
-| src/Animation/MovementAnimController.cpp | noinline / forceinline | `ECDynArray<MovementAnimId>` constructor, `SetBlankAnimation` | s_runAnimIds/s_walkAnimIds initializers, PlayTransition 0x00A6A300 |
+| src/Animation/MovementAnimController.cpp | noinline | `ECDynArray<MovementAnimId>(const T *, unsigned)` | the s_runAnimIds/s_walkAnimIds initializers expand the constructor the exe calls (0x00A6CA90); ECDynArray.h defines it in the class |
 | src/Animation/PartConfig.cpp | forceinline | `ApplyDegreeTuningToPart`, `ComputePartLimitsInDegrees` | ApplyDegreeTuning 0x007F5FB0, ComputeLimitsInDegrees 0x007F6170 |
 | include/MovementAnimController.h | forceinline | `Data::Data(AnimBase *)` | MovementAnimController constructor 0x00A69EC0 (132 vs 453 bytes) |
 | src/Physics, src/Animation | extern template | `PoolString::resize`, `vector<...>::resize` and `SynchSafePointer::Get` declarations in ten units | each unit's callers expand the member without them (e.g. AnimBase::AddTree, PHYLoader::ReadPHYRoot) |

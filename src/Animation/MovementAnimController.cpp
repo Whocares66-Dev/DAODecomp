@@ -9,8 +9,8 @@
 // out of line in the exe (0x004C3F90)
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
-static __forceinline void SetBlankAnimation(MovementAnimController *self, int animId, float blend,
-                                            const ECBase::ECString &name, const ECBase::ECString &treeName)
+static inline void SetBlankAnimation(MovementAnimController *self, int animId, float blend,
+                                     const ECBase::ECString &name, const ECBase::ECString &treeName)
 {
     self->data.animBase->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, name, treeName, true);
 }
