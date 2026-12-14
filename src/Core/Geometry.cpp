@@ -64,8 +64,8 @@ unsigned char Geometry::ComputeOutcode(const Math::Vector4f *point, const Math::
 }
 
 // FUNCTION: 0x004EAF10
-int Geometry::FootOnSegment(const Math::Vector4f *point, const Math::Vector4f *start, const Math::Vector4f *end,
-                            float *outDist2)
+bool Geometry::FootOnSegment(const Math::Vector4f *point, const Math::Vector4f *start, const Math::Vector4f *end,
+                             float *outDist2)
 {
     const Math::Vector4f segment(_mm_sub_ps(end->v, start->v));
     const Math::Vector4f offset(_mm_sub_ps(point->v, start->v));
@@ -83,7 +83,7 @@ int Geometry::FootOnSegment(const Math::Vector4f *point, const Math::Vector4f *s
 }
 
 // FUNCTION: 0x004EB010
-int Geometry::PointWithinRadius2D(const Math::Vector4f *a, const Math::Vector4f *b, float r)
+bool Geometry::PointWithinRadius2D(const Math::Vector4f *a, const Math::Vector4f *b, float r)
 {
     Math::Vector4f diff;
     _mm_store_ps(&diff.x, _mm_sub_ps(a->v, b->v));
@@ -159,8 +159,7 @@ bool Geometry::SegmentMeetsCircle(const Math::Vector4f *start, const Math::Vecto
     else
     {
         float distanceSquared = 0.0f;
-        if (static_cast<unsigned char>(FootOnSegment(center, start, end, &distanceSquared)) == 1 &&
-            distanceSquared <= radius * radius)
+        if (FootOnSegment(center, start, end, &distanceSquared) == true && distanceSquared <= radius * radius)
         {
             result = true;
         }
@@ -169,7 +168,7 @@ bool Geometry::SegmentMeetsCircle(const Math::Vector4f *start, const Math::Vecto
 }
 
 // FUNCTION: 0x004EB340
-int Geometry::WithinRadius2D(const Math::Vector4f *a, float ra, const Math::Vector4f *b, float rb)
+bool Geometry::WithinRadius2D(const Math::Vector4f *a, float ra, const Math::Vector4f *b, float rb)
 {
     Math::Vector4f diff;
     _mm_store_ps(&diff.x, _mm_sub_ps(a->v, b->v));
@@ -202,7 +201,7 @@ static inline double SideOfEdge(const Math::Vector4f &point, const Math::Vector4
 bool Geometry::InCone2D(const Math::Vector4f *point, float radius, const Math::Vector4f *origin,
                         const Math::Vector4f *facing, float angle, float reach)
 {
-    if (angle >= 0.0f && angle <= 180.0f && static_cast<unsigned char>(WithinRadius2D(point, radius, origin, reach)))
+    if (angle >= 0.0f && angle <= 180.0f && WithinRadius2D(point, radius, origin, reach))
     {
         float heading = Vector3::ToAngle(*facing);
         float halfAngle = angle * 0.5f;

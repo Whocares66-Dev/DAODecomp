@@ -460,7 +460,7 @@ bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position,
                     Math::Vector4f cellPosition;
 
                     cell.v = grid->CellPosition(&cellPosition, row, col, false, 0)->v;
-                    if (static_cast<char>(Geometry::PointWithinRadius2D(&cell, position, radius)))
+                    if (Geometry::PointWithinRadius2D(&cell, position, radius))
                     {
                         return false;
                     }

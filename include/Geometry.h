@@ -12,17 +12,17 @@ namespace Geometry
 {
 unsigned char ComputeOutcode(const Math::Vector4f *point, const Math::Vector4f *boxMin,
                              const Math::Vector4f *boxMax); // 0x004EAE80
-int FootOnSegment(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c,
-                  float *outDist2); // 0x004EAF10
-int PointWithinRadius2D(const Math::Vector4f *a, const Math::Vector4f *b,
-                        float r); // 0x004EB010
+bool FootOnSegment(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c,
+                   float *outDist2); // 0x004EAF10
+bool PointWithinRadius2D(const Math::Vector4f *a, const Math::Vector4f *b,
+                         float r); // 0x004EB010
 bool PointInTriangle(Math::Vector4f *p, Math::Vector4f *a, Math::Vector4f *b,
                      Math::Vector4f *c);                                  // 0x004EB070
 bool PointInPolygon2D(float *point, FixedArray<Math::Vector4f> *polygon); // 0x004EB100
 bool SegmentMeetsCircle(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c,
                         float r); // 0x004EB240
-int WithinRadius2D(const Math::Vector4f *a, float ra, const Math::Vector4f *b,
-                   float rb); // 0x004EB340
+bool WithinRadius2D(const Math::Vector4f *a, float ra, const Math::Vector4f *b,
+                    float rb); // 0x004EB340
 bool InCone2D(const Math::Vector4f *pointPosition, float radius, const Math::Vector4f *coneOrigin,
               const Math::Vector4f *coneDirection, float angle, float reach); // 0x004EB3B0
 bool ClipSegmentToAABB(const Math::Vector4f *from, const Math::Vector4f *to, const Math::Vector4f *min,

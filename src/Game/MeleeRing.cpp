@@ -858,7 +858,7 @@ void MeleeRings::GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float sta
 // FUNCTION: 0x007CC730
 void MeleeRing::PlacesCoveredBy(ECBase::ECDynArray<int> *out, Math::Vector4f *point, float radius)
 {
-    if (!static_cast<unsigned char>(Geometry::WithinRadius2D(point, radius, &centre, this->radius)))
+    if (!Geometry::WithinRadius2D(point, radius, &centre, this->radius))
         return;
     unsigned int index = PlaceOfPoint(point);
     int v = index;
