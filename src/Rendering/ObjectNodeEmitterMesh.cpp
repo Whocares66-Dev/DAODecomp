@@ -283,7 +283,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern const double g_particleSubstepDivisor;
 extern const float g_particleSubstepSeconds;
 
-// NONMATCHING: 43 bytes differ; age addition order, scratch registers and scheduling in the particle and spawn loops
+// NONMATCHING: 6 bytes differ; reversed x87 operands when adding the time step to particle age
 // FUNCTION: 0x00583F80
 template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(bool presimulate, float presimulateTime)
 {
@@ -329,6 +329,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
     unsigned int count = particles.size;
     for (; steps > 0; --steps)
     {
+        const Math::Vector4f &stepOrigin = previousWorldPosition;
         EmitterUpdateContext context;
         BuildUpdateContext(&context, position, forward, cameraUp, cameraRight);
         float flipRate = 0.0f;
@@ -349,9 +350,9 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
             const bool dead = age < 0.0f || 1.0 <= particle.inverseLife * age;
             if (dead)
             {
-                const unsigned int last = activeParticles.size - 1;
-                ReplaceParticleWithLast(activeParticles, i, last);
-                activeParticles.SetSize(last);
+                const unsigned size = activeParticles.size;
+                ReplaceParticleWithLast(activeParticles, i, size - 1);
+                activeParticles.SetSize(size - 1);
                 --i;
                 --count;
             }
@@ -359,11 +360,10 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
             {
                 particle.Update(&context, &params, dt);
                 particle.UpdateSpinAndMovementSpread(&context, &params, dt);
-                float &framePosition = particle.flipbookPosition;
-                framePosition += flipRate;
+                particle.flipbookPosition += flipRate;
             }
         }
-        Vector3f movement = Vector3f(worldPosition.v) - Vector3f(_mm_load_ps(&previousWorldPosition.x));
+        Vector3f movement(_mm_sub_ps(worldPosition.v, stepOrigin.v));
         unsigned int spawnCount = ComputeSpawnCount(&movement.x, dt);
         if (particles.GetCapacity() < 0x100)
             particles.SetCapacity(0x100);
@@ -385,12 +385,12 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
                     const Physics::ShapeRef *shape = actorShapes.size() != 0 ? &actorShapes[0] : 0;
                     if (shape == 0)
                         continue;
-                    float volume = Physics::GetShapeVolume(shape->ptr);
+                    float volume = Physics::GetShapeVolume(shape->Get());
                     it->spawnAccumulator += spawnCount * (volume / attachmentTotalVolume);
                     if (it->spawnAccumulator > 1.0f)
                     {
                         const unsigned int shapeSpawnCount = ConsumeSpawnCount(it->spawnAccumulator);
-                        for (unsigned int k = shapeSpawnCount; k > 0; --k)
+                        for (unsigned k = 0; k < shapeSpawnCount; ++k)
                         {
                             SampleAttachmentPoint(*actor, *shape, it->spawnOnSurface, spawnPosition, spawnDirection);
                             SpawnParticle(&spawnPosition.x, &spawnDirection.x, &context, it->useNormalForVelocity);
