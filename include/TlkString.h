@@ -188,8 +188,7 @@ const int *Attribute<TlkString, L, S, N>::GetTypeTag()
 template <template <class> class L, template <class> class S, class N>
 bool Attribute<TlkString, L, S, N>::SetFromAttribute(SmartData::IAttribute *other)
 {
-    IAttribute *o = static_cast<IAttribute *>(other);
-    if (GetTypeTag() == o->GetTypeTag())
+    if (GetTypeTag() == other->GetTypeTag())
     {
         Set(static_cast<Attribute *>(other)->Get());
         return true;
