@@ -583,9 +583,11 @@ void GraphicsStructures::ObjectNode::UpdateWorldTransform(Math::Matrix4x4f *pare
         if (dirty)
         {
             dirty = false;
-            Math::Matrix4x4f pose;
-            worldMatrix = *physicsActor->GetGlobalPose(&pose);
-            modelSpaceMatrix = *Math::Matrix4x4f::Multiply(&pose, inverseObjectWorld, &worldMatrix);
+            worldMatrix = physicsActor->GetGlobalPose();
+            {
+                Math::Matrix4x4f model;
+                modelSpaceMatrix = *Math::Matrix4x4f::Multiply(&model, inverseObjectWorld, &worldMatrix);
+            }
         }
     }
     else

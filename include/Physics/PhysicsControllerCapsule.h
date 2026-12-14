@@ -20,16 +20,16 @@ class PhysicsControllerCapsule : public Physics::IPhysicsControllerCapsule
     virtual void QueueRelease();                 // slot 3, matched, 0x00837CE0
     virtual void Move(const Math::Vector4f &displacement, unsigned int activeGroups, float minDistance,
                       unsigned int &collisionFlags, float sharpness,
-                      const unsigned int *groupsMask);             // slot 4, matched, 0x00838240
-    virtual void SetCollision(bool enabled);                       // slot 5, matched, 0x00837D00
-    virtual bool GetCollision(int a0);                             // slot 6, matched, 0x00837D20
-    virtual bool SetPosition(const float *pos);                    // slot 7, matched, 0x00838310
-    virtual Math::Vector4f *GetDebugPosition(Math::Vector4f *dst); // slot 8, matched, 0x00838380
-    virtual void SetStepOffset(float offset);                      // slot 9, matched, 0x00837DD0
-    virtual void SetCollisionEnabled(bool enabled);                // slot 10, matched, 0x00838410
-    virtual void SetInteraction(int value);                        // slot 11, matched, 0x00838460
-    virtual int GetInteraction();                                  // slot 12, matched, 0x008384B0
-    virtual void ReportSceneChanged();                             // slot 13, matched, 0x00837E20
+                      const unsigned int *groupsMask); // slot 4, matched, 0x00838240
+    virtual void SetCollision(bool enabled);           // slot 5, matched, 0x00837D00
+    virtual bool GetCollision(int a0);                 // slot 6, matched, 0x00837D20
+    virtual bool SetPosition(const float *pos);        // slot 7, matched, 0x00838310
+    virtual Math::Vector4f GetDebugPosition();         // slot 8, matched, 0x00838380
+    virtual void SetStepOffset(float offset);          // slot 9, matched, 0x00837DD0
+    virtual void SetCollisionEnabled(bool enabled);    // slot 10, matched, 0x00838410
+    virtual void SetInteraction(int value);            // slot 11, matched, 0x00838460
+    virtual int GetInteraction();                      // slot 12, matched, 0x008384B0
+    virtual void ReportSceneChanged();                 // slot 13, matched, 0x00837E20
     virtual bool IsCollidingDown();  // slot 14, folded with PhysicsControllerBox::IsCollidingDown (0x00838210)
     virtual bool IsCollidingSides(); // slot 15, matched, 0x00838220
     virtual bool IsCollidingUp();    // slot 16, matched, 0x00838230

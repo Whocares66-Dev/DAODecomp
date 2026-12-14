@@ -343,8 +343,7 @@ bool Physics::PhysicsControllerCapsule::SetPosition(const float *pos)
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    NxExtendedVec3 buf;
-    bool result = shape->setPosition(*Physics::ToNxExtendedVec3(&buf, pos));
+    bool result = shape->setPosition(Physics::ToNxExtendedVec3(pos));
     PhysicsScene *s = scene;
     mgr = Physics::PhysicsManager::Get();
     mgr->Unlock();
@@ -355,7 +354,7 @@ bool Physics::PhysicsControllerCapsule::SetPosition(const float *pos)
 // From
 // src/Physics/0x00838380_Physics_PhysicsControllerCapsule_GetDebugPosition.cpp
 // FUNCTION: 0x00838380
-Math::Vector4f *Physics::PhysicsControllerCapsule::GetDebugPosition(Math::Vector4f *dst)
+Math::Vector4f Physics::PhysicsControllerCapsule::GetDebugPosition()
 {
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
@@ -365,8 +364,7 @@ Math::Vector4f *Physics::PhysicsControllerCapsule::GetDebugPosition(Math::Vector
     mgr = Physics::PhysicsManager::Get();
     mgr->Unlock();
     s->mutex.Unlock();
-    Physics::ToNxVec3FromDoubles(dst, buf);
-    return dst;
+    return Physics::ToNxVec3FromDoubles(buf);
 }
 
 // From
@@ -665,8 +663,7 @@ bool Physics::PhysicsControllerBox::SetPosition(const float *pos)
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    NxExtendedVec3 buf;
-    bool result = shape->setPosition(*Physics::ToNxExtendedVec3(&buf, pos));
+    bool result = shape->setPosition(Physics::ToNxExtendedVec3(pos));
     PhysicsScene *s = scene;
     mgr = Physics::PhysicsManager::Get();
     mgr->Unlock();
@@ -674,7 +671,7 @@ bool Physics::PhysicsControllerBox::SetPosition(const float *pos)
     return result;
 }
 
-Math::Vector4f *Physics::PhysicsControllerBox::GetDebugPosition(Math::Vector4f *dst)
+Math::Vector4f Physics::PhysicsControllerBox::GetDebugPosition()
 {
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
@@ -684,8 +681,7 @@ Math::Vector4f *Physics::PhysicsControllerBox::GetDebugPosition(Math::Vector4f *
     mgr = Physics::PhysicsManager::Get();
     mgr->Unlock();
     s->mutex.Unlock();
-    Physics::ToNxVec3FromDoubles(dst, buf);
-    return dst;
+    return Physics::ToNxVec3FromDoubles(buf);
 }
 
 void Physics::PhysicsControllerBox::SetCollisionEnabled(bool enabled)

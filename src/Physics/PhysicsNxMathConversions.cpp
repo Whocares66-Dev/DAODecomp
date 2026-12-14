@@ -47,21 +47,15 @@ Vector3f __cdecl ToNxVec3(const NxVec3 &v)
 } // namespace Physics
 
 // FUNCTION: 0x00837A60
-NxExtendedVec3 *__cdecl Physics::ToNxExtendedVec3(NxExtendedVec3 *__restrict out, const float *in)
+NxExtendedVec3 __cdecl Physics::ToNxExtendedVec3(const float *in)
 {
-    out->x = in[0];
-    out->y = in[1];
-    out->z = in[2];
-    return out;
+    return NxExtendedVec3(in[0], in[1], in[2]);
 }
 
 // FUNCTION: 0x00837A80
-Math::Vector4f *__cdecl Physics::ToNxVec3FromDoubles(Math::Vector4f *__restrict out, const NxExtendedVec3 &src)
+Math::Vector4f __cdecl Physics::ToNxVec3FromDoubles(const NxExtendedVec3 &src)
 {
-    out->x = static_cast<float>(src.x);
-    out->y = static_cast<float>(src.y);
-    out->z = static_cast<float>(src.z);
-    return out;
+    return Math::Vector4f(static_cast<float>(src.x), static_cast<float>(src.y), static_cast<float>(src.z));
 }
 
 // FUNCTION: 0x00837AA0
@@ -82,12 +76,13 @@ NxMat34 __cdecl Physics::ToNxMat34(const float *src)
 }
 
 // FUNCTION: 0x00837B70
-Math::Matrix4x4f *__cdecl Physics::FromNxMat34(Math::Matrix4x4f *__restrict outMatrix, const NxMat34 *nxMat34)
+Math::Matrix4x4f __cdecl Physics::FromNxMat34(const NxMat34 &nxMat34)
 {
-    *outMatrix = *Math::Matrix4x4f::GetIdentity();
-    nxMat34->M.getRowMajorStride4(outMatrix->m);
-    outMatrix->m03 = nxMat34->t.x;
-    outMatrix->m13 = nxMat34->t.y;
-    outMatrix->m23 = nxMat34->t.z;
+    Math::Matrix4x4f outMatrix;
+    outMatrix = *Math::Matrix4x4f::GetIdentity();
+    nxMat34.M.getRowMajorStride4(outMatrix.m);
+    outMatrix.m03 = nxMat34.t.x;
+    outMatrix.m13 = nxMat34.t.y;
+    outMatrix.m23 = nxMat34.t.z;
     return outMatrix;
 }

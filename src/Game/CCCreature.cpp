@@ -7817,7 +7817,6 @@ void CCCreature::UpdateControllerExtents()
     bool changed;
     bool overlaps;
     Physics::IPhysicsScene *scene;
-    Math::Vector4f tmp;
 
     if (((controllerRadius != -1.0f) || (controllerHeight != -1.0f)) && (physicsController != 0) &&
         (physicsController->GetType() == 0))
@@ -7825,15 +7824,9 @@ void CCCreature::UpdateControllerExtents()
         pc = physicsController;
         initialRadius = pc->GetRadius();
         initialHeight = pc->GetHeight();
-        Math::Vector4f a;
-        a.x = 0.0f;
-        a.y = 0.0f;
-        a.z = 0.0f;
+        Math::Vector4f a(0.0f, 0.0f, 0.0f);
         changed = true;
-        Math::Vector4f b;
-        b.x = 0.0f;
-        b.y = 0.0f;
-        b.z = 0.0f;
+        Math::Vector4f b(0.0f, 0.0f, 0.0f);
         CCArea *area = GetArea();
         if (area != 0 && area->scene != 0)
         {
@@ -7890,7 +7883,7 @@ void CCCreature::UpdateControllerExtents()
                             changed = true;
                         }
                     }
-                    a.v = pc->GetDebugPosition(&tmp)->v;
+                    a.v = pc->GetDebugPosition().v;
                     b.v = a.v;
                     a.z += height * 0.5;
                     b.z -= height * 0.5;
@@ -7966,8 +7959,7 @@ bool CCCreature::ControllerOverlaps(const Math::Vector4f *position)
                 }
                 else
                 {
-                    Math::Vector4f t;
-                    a.v = ctrl->GetDebugPosition(&t)->v;
+                    a.v = ctrl->GetDebugPosition().v;
                 }
 
                 double half = height * 0.5;
@@ -8208,8 +8200,7 @@ void CCCreature::SyncPositionFromController()
 {
     if (physicsController != 0 && manualPlacement == 0)
     {
-        Math::Vector4f p;
-        physicsController->GetDebugPosition(&p);
+        Math::Vector4f p = physicsController->GetDebugPosition();
         p.z = p.z - controllerCenterY;
         if (controllerHeight != -1.0f)
         {
@@ -9064,11 +9055,10 @@ static inline void GetPositionCellData(Pathfinding::World *world, CCArea *area, 
 void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
 {
     const unsigned char updateFlag = static_cast<unsigned char>(flag);
-    Math::Vector4f controllerPosition;
     Math::Vector4f targetPosition;
     if (physicsController != 0 && !manualPlacement && !snappingToGround)
     {
-        physicsController->GetDebugPosition(&controllerPosition);
+        Math::Vector4f controllerPosition = physicsController->GetDebugPosition();
         controllerPosition.z = controllerPosition.z - controllerCenterY;
         float distanceSquared = Math::Vector4f::DistanceSquared(&position, &controllerPosition);
         if (distanceSquared > 0.05f || updateFlag != 0)
@@ -9381,9 +9371,8 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
         }
         diff.z = DAT_00B0F274;
         unsigned int flags = 0x2011134;
-        Math::Vector4f controllerPosition;
         unsigned int collisionFlags;
-        physicsController->GetDebugPosition(&controllerPosition);
+        Math::Vector4f controllerPosition = physicsController->GetDebugPosition();
         physicsController->Move(diff, 0x2011134, DAT_00B0F278, collisionFlags, 1.0f, &flags);
         if (physicsController->IsCollidingUp())
         {

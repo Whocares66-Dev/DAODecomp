@@ -26,7 +26,7 @@ class PhysicsParticleActor : public IPhysicsActor
   public:
     virtual ~PhysicsParticleActor();                        // 0  0x008199B0 (deleting 0x0081A7C0)
     virtual void GetMemoryFootprint(int *size, int *extra); // 1  0x00819800
-    virtual Math::Matrix4x4f *GetGlobalPose(Math::Matrix4x4f *out);                 // 2  0x00819B60
+    virtual Math::Matrix4x4f GetGlobalPose();               // 2  0x00819B60
     virtual void SetGlobalPose(const float *pose);          // 3  0x00819B90
     virtual void AddForceAtPos(const float *force, const float *pos,
                                int mode); // 4  0x00819BF0
@@ -45,43 +45,44 @@ class PhysicsParticleActor : public IPhysicsActor
     virtual bool IsDynamic();                                   // 14 0x00819980
     virtual bool IsKinematic();                                 // 15 0x00819990
     virtual bool IsStatic();                                    // 16 0x008199A0
-    virtual bool Slot17();                                 // 17 0x004137C0 (Stub::ReturnTrue)
-    virtual ISimulatable *GetOwnerSimulatable();                                       // 18 0x004137B0 (Stub::ReturnZero)
-    virtual void SetSimulatableNode(ISimulatableNode *arg);                            // 19 0x00455850 (Stub::NoOp_4)
-    virtual ISimulatableNode *GetSimulatableNode(); // 20 0x004137B0 (Stub::ReturnZero)
+    virtual bool Slot17();                                      // 17 0x004137C0 (Stub::ReturnTrue)
+    virtual ISimulatable *GetOwnerSimulatable();                // 18 0x004137B0 (Stub::ReturnZero)
+    virtual void SetSimulatableNode(ISimulatableNode *arg);     // 19 0x00455850 (Stub::NoOp_4)
+    virtual ISimulatableNode *GetSimulatableNode();             // 20 0x004137B0 (Stub::ReturnZero)
     virtual void GetJointsWithActor(IPhysicsActor *otherActor,
                                     std::vector<IPhysicsJoint *> &outVector); // 21 0x0081AC40
-    virtual void SetGroupsMaskBits(unsigned int mask, bool on);            // 22 0x00819A40
-    virtual bool HasGroupsMaskBits(unsigned int mask);                     // 23 0x00819AC0
-    virtual void SetGroupsMask(unsigned int mask);                         // 24 0x00819AF0
-    virtual unsigned int GetGroupsMask();                                  // 25 0x00819B30
-    virtual int GetUnk48();                                                // 26 0x0041F050 (Stub::GetDword_0x10)
-    virtual Vector3f *GetRandomPointInside(Vector3f *out);                 // 27 0x0081A850
-    virtual NxActor *GetNxActor(unsigned int index);                       // 28 0x008197B0
-    virtual void ReleaseOwner();                                                 // 29 0x005BDCF0 (Stub::NoOp)
-    virtual void RemoveFromScene();                                                 // 30 0x005BDCF0 (Stub::NoOp)
-    virtual void SetRoomId(int roomId);                                    // 31 0x008197E0
-    virtual void Slot32(void *arg);                                        // 32 0x00455850 (Stub::NoOp_4)
+    virtual void SetGroupsMaskBits(unsigned int mask, bool on);               // 22 0x00819A40
+    virtual bool HasGroupsMaskBits(unsigned int mask);                        // 23 0x00819AC0
+    virtual void SetGroupsMask(unsigned int mask);                            // 24 0x00819AF0
+    virtual unsigned int GetGroupsMask();                                     // 25 0x00819B30
+    virtual int GetUnk48();                                                   // 26 0x0041F050 (Stub::GetDword_0x10)
+    virtual Vector3f *GetRandomPointInside(Vector3f *out);                    // 27 0x0081A850
+    virtual NxActor *GetNxActor(unsigned int index);                          // 28 0x008197B0
+    virtual void ReleaseOwner();                                              // 29 0x005BDCF0 (Stub::NoOp)
+    virtual void RemoveFromScene();                                           // 30 0x005BDCF0 (Stub::NoOp)
+    virtual void SetRoomId(int roomId);                                       // 31 0x008197E0
+    virtual void Slot32(void *arg);                                           // 32 0x00455850 (Stub::NoOp_4)
 
     explicit PhysicsParticleActor(PhysicsScene *scene); // 0x00819950
-    bool Create(const float *position, const float *velocity, float gravity, RigidBodyPrototype *prototype, GraphicsStructures::PhysicsSpriteParticle *owner,
+    bool Create(const float *position, const float *velocity, float gravity, RigidBodyPrototype *prototype,
+                GraphicsStructures::PhysicsSpriteParticle *owner,
                 int group);                                          // 0x0081AD50
     void ClearEmitter();                                             // 0x008197D0
     void SetSphereRadius(float radius);                              // 0x0081A270
     Vector3f *GetRandomPointInShape(Vector3f *out, NxShape *shape);  // 0x0081A030
     bool MakeBoxShapeDesc(NxShapeDesc **out, ShapePrototype *proto); // 0x0081A880
     bool MakeSphereShapeDesc(NxShapeDesc **out,
-                             ShapePrototype *proto);                 // 0x0081AA80
+                             ShapePrototype *proto);                        // 0x0081AA80
     bool CreateShapeDesc(NxShapeDesc **outDesc, ShapePrototype *prototype); // 0x0081AC50
     // folded accessors of the owner (+0x14): Stub::GetDword_0x14 /
     // Stub::SetDword_0x14
     GraphicsStructures::PhysicsSpriteParticle *GetOwner();
     void SetOwner(GraphicsStructures::PhysicsSpriteParticle *owner);
 
-    PhysicsScene *scene; // +0x04
-    NxActor *nxActor;    // +0x08
-    int mode;            // +0x0C, -1 at construction
-    int actorGroup;           // +0x10
-    GraphicsStructures::PhysicsSpriteParticle *owner;         // +0x14, the particle
+    PhysicsScene *scene;                              // +0x04
+    NxActor *nxActor;                                 // +0x08
+    int mode;                                         // +0x0C, -1 at construction
+    int actorGroup;                                   // +0x10
+    GraphicsStructures::PhysicsSpriteParticle *owner; // +0x14, the particle
 };
 } // namespace Physics

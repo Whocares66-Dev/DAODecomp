@@ -32,7 +32,7 @@ class IPhysicsController : public Graphics::IMemoryFootprint
     virtual void SetCollision(bool enabled) = 0;
     virtual bool GetCollision(int a0) = 0;
     virtual bool SetPosition(const float *pos) = 0;
-    virtual Math::Vector4f *GetDebugPosition(Math::Vector4f *dst) = 0;
+    virtual Math::Vector4f GetDebugPosition() = 0;
     virtual void SetStepOffset(float offset) = 0;
     virtual void SetCollisionEnabled(bool enabled) = 0;
     virtual void SetInteraction(int value) = 0;

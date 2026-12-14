@@ -377,11 +377,10 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
 }
 
 // FUNCTION: 0x0081DD10
-Math::Matrix4x4f *Physics::PhysicsActor::GetGlobalPose(Math::Matrix4x4f *out)
+Math::Matrix4x4f Physics::PhysicsActor::GetGlobalPose()
 {
     NxMat34 m = nxActors[0]->getGlobalPose();
-    FromNxMat34(out, &m);
-    return out;
+    return FromNxMat34(m);
 }
 
 // FUNCTION: 0x0081DD70

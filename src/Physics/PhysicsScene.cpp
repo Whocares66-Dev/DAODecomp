@@ -418,8 +418,7 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
         SCtrlCapsuleDesc *cap = static_cast<SCtrlCapsuleDesc *>(desc);
         ControllerHitReportBlock *hit = new ControllerHitReportBlock;
         NxCapsuleControllerDesc cd;
-        NxExtendedVec3 pos;
-        cd.position = *ToNxExtendedVec3(&pos, &cap->position.x);
+        cd.position = ToNxExtendedVec3(&cap->position.x);
         cd.upDirection = ToNxControllerUpAxis(&cap->upAxis);
         cd.slopeLimit = cap->slope;
         cd.stepOffset = cap->step;
@@ -435,8 +434,7 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
         SCtrlBoxDesc *box = static_cast<SCtrlBoxDesc *>(desc);
         ControllerHitReportBlock *hit = new ControllerHitReportBlock;
         NxBoxControllerDesc bd;
-        NxExtendedVec3 pos;
-        bd.position = *ToNxExtendedVec3(&pos, &box->position.x);
+        bd.position = ToNxExtendedVec3(&box->position.x);
         bd.upDirection = ToNxControllerUpAxis(&box->upAxis);
         bd.slopeLimit = box->slope;
         bd.stepOffset = box->step;

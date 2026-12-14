@@ -192,11 +192,10 @@ unsigned int Physics::PhysicsParticleActor::GetGroupsMask()
 }
 
 // FUNCTION: 0x00819B60
-Math::Matrix4x4f *Physics::PhysicsParticleActor::GetGlobalPose(Math::Matrix4x4f *out)
+Math::Matrix4x4f Physics::PhysicsParticleActor::GetGlobalPose()
 {
     NxMat34 m = nxActor->getGlobalPose();
-    FromNxMat34(out, &m);
-    return out;
+    return FromNxMat34(m);
 }
 
 // FUNCTION: 0x00819B90

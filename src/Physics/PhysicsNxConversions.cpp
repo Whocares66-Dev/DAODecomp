@@ -214,10 +214,7 @@ ControllerShapeHit __cdecl FromNxControllerShapeHit(const NxControllerShapeHit *
         static_cast<const ControllerHitReportBlock *>(hit->controller->getUserData());
     ControllerShapeHit out;
     out.controller = data->controller;
-    {
-        Math::Vector4f pos;
-        out.worldPos.simd = ToNxVec3FromDoubles(&pos, hit->worldPos)->v;
-    }
+    out.worldPos.simd = ToNxVec3FromDoubles(hit->worldPos).v;
     out.worldNormal = ToNxVec3(hit->worldNormal);
     out.dir = ToNxVec3(hit->dir);
     out.length = hit->length;
