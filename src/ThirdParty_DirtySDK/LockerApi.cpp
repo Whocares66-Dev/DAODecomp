@@ -15,50 +15,40 @@ namespace DirtySDK
 {
 struct LockerApiRef
 {
-    ProtoHttpRef *http;                                                // 0x00000
-    PfltContext *filter;                                               // 0x00004
-    int memGroup;                                                      // 0x00008
-    char url[0x100];                                                   // 0x0000c
-    char lkey[0x80];                                                   // 0x0010c
-    char pers[0x20];                                                   // 0x0018c
-    char curPers[0x20];                                                // 0x001ac
-    LockerDirectory directory;                                         // 0x001cc
-    LockerDirectory metaDirectory;                                     // 0x3174c
-    LockerFile curFile;                                                // 0x62ccc
-    int curFileId;                                                     // 0x62e60
-    int curAttr;                                                       // 0x62e64
-    int overwrite;                                                     // 0x62e68
-    int filterMode;                                                    // 0x62e6c
-    int filterReqId;                                                   // 0x62e70
-    LockerApiCallback eventCb;                                         // 0x62e74
-    void *eventUser;                                                   // 0x62e78
-    int chunkSize;                                                     // 0x62e7c
-    int sentSize;                                                      // 0x62e80
-    int totalSize;                                                     // 0x62e84
-    int recvPos;                                                       // 0x62e88
-    int bodySize;                                                      // 0x62e8c
-    unsigned sort;                                                     // 0x62e90
-    int direction;                                                     // 0x62e94
-    int lastEvent;                                                     // 0x62e98
-    int error;                                                         // 0x62e9c
-    char gameFilter[0x40];                                             // 0x62ea0
-    int state;                                                         // 0x62ee0
-    char xmlBuf[0x20000];                                              // 0x62ee4
-    char metaBuf[0x800];                                               // 0x82ee4
+    ProtoHttpRef *http;            // 0x00000
+    PfltContext *filter;           // 0x00004
+    int memGroup;                  // 0x00008
+    char url[0x100];               // 0x0000c
+    char lkey[0x80];               // 0x0010c
+    char pers[0x20];               // 0x0018c
+    char curPers[0x20];            // 0x001ac
+    LockerDirectory directory;     // 0x001cc
+    LockerDirectory metaDirectory; // 0x3174c
+    LockerFile curFile;            // 0x62ccc
+    int curFileId;                 // 0x62e60
+    int curAttr;                   // 0x62e64
+    int overwrite;                 // 0x62e68
+    int filterMode;                // 0x62e6c
+    int filterReqId;               // 0x62e70
+    LockerApiCallback eventCb;     // 0x62e74
+    void *eventUser;               // 0x62e78
+    int chunkSize;                 // 0x62e7c
+    int sentSize;                  // 0x62e80
+    int totalSize;                 // 0x62e84
+    int recvPos;                   // 0x62e88
+    int bodySize;                  // 0x62e8c
+    unsigned sort;                 // 0x62e90
+    int direction;                 // 0x62e94
+    int lastEvent;                 // 0x62e98
+    int error;                     // 0x62e9c
+    char gameFilter[0x40];         // 0x62ea0
+    int state;                     // 0x62ee0
+    char xmlBuf[0x20000];          // 0x62ee4
+    char metaBuf[0x800];           // 0x82ee4
 };
 
 static void LockerApiDefaultCallback(LockerApiRef *, int, LockerFile *, void *)
 {
-}
-
-static __forceinline LockerFile *FindLockerFile(LockerApiRef *api, int id)
-{
-    for (int i = 0; i < api->directory.numFiles; ++i)
-    {
-        if (api->directory.files[i].id == id)
-            return &api->directory.files[i];
-    }
-    return 0;
 }
 
 // Compares two records using the selected sort field and direction.
@@ -105,7 +95,7 @@ int FUN_00A1C780(void *context, const void *first, const void *second)
 // Finds a file entry in LockerApiRef's directory by id, optionally writing its
 // index.
 // FUNCTION: 0x00A1C8F0
-static LockerFile *FUN_00A1C8F0(LockerApiRef *api, int id, int *pIndex)
+static inline LockerFile *FUN_00A1C8F0(LockerApiRef *api, int id, int *pIndex)
 {
     for (int i = 0; i < api->directory.numFiles; ++i)
     {
@@ -398,24 +388,6 @@ static int FUN_00A1D0B0(LockerApiRef *api)
 
 // Polls an nfo update response and refreshes the matching directory entry from
 // the returned LOCKER.FILE node.
-static inline LockerFile *FindDirectoryFile(LockerApiRef *api, int id, int *pIndex)
-{
-    for (int i = 0; i < api->directory.numFiles; ++i)
-    {
-        if (api->directory.files[i].id == id)
-        {
-            if (pIndex != 0)
-            {
-                *pIndex = i;
-            }
-            return &api->directory.files[i];
-        }
-    }
-    return 0;
-}
-
-// Polls an nfo update response and refreshes the matching directory entry from
-// the returned LOCKER.FILE node.
 // FUNCTION: 0x00A1D120
 static int FUN_00A1D120(LockerApiRef *api)
 {
@@ -429,7 +401,7 @@ static int FUN_00A1D120(LockerApiRef *api)
         const char *xml = XmlFind(api->xmlBuf, "LOCKER.FILE");
         if (xml != 0)
         {
-            LockerFile *file = FindDirectoryFile(api, api->curFileId, 0);
+            LockerFile *file = FUN_00A1C8F0(api, api->curFileId, 0);
             int prevLocs = file->info.localSize;
             FUN_00A1CAA0(file, xml, api->curFileId);
             if (file->info.localSize != prevLocs)
@@ -771,7 +743,7 @@ void LockerApiStartDownload(LockerApiRef *api, int id)
     char url[512];
     if (api->state == 0)
     {
-        LockerFile *file = FindLockerFile(api, id);
+        LockerFile *file = FUN_00A1C8F0(api, id, 0);
         if (file)
         {
             api->curFile = *file;
@@ -865,7 +837,7 @@ void FUN_00A1DD60(LockerApiRef *p, int id)
     char buf[512];
     if (p->state == 0)
     {
-        LockerFile *entry = FindLockerFile(p, id);
+        LockerFile *entry = FUN_00A1C8F0(p, id, 0);
         if (entry)
         {
             memcpy(&p->curFile, entry, sizeof(*entry));
