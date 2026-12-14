@@ -76,11 +76,4 @@ class M2DA : public C2DASource
     int columnCount;                                   // +0x40
     int rowCount;                                      // +0x44
     bool isLoaded;                                     // +0x48
-
-  private:
-    __forceinline bool HasCell(int rowIndex, int columnIndex)
-    {
-        return !rowReaders.empty() && rowIndex < static_cast<int>(rowReaders.size()) &&
-               columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount();
-    }
 };

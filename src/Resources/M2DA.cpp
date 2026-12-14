@@ -289,7 +289,8 @@ int M2DA::FindRow(int rowId)
 // FUNCTION: 0x004EC250
 bool M2DA::GetStringByIndices(int rowIndex, int columnIndex, ECBase::ECString *outWString)
 {
-    if (HasCell(rowIndex, columnIndex))
+    if (!rowReaders.empty() && rowIndex < static_cast<int>(rowReaders.size()) &&
+        columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
     {
         *outWString =
             rowReaders.At(rowIndex)->ReadWStringById(columnIndex + Gff4::FieldId::G2DAColumn1, ECBase::ECString());
@@ -301,7 +302,8 @@ bool M2DA::GetStringByIndices(int rowIndex, int columnIndex, ECBase::ECString *o
 // FUNCTION: 0x004EC370
 bool M2DA::GetFloatByIndices(int rowIndex, int columnIndex, float *out)
 {
-    if (HasCell(rowIndex, columnIndex))
+    if (!rowReaders.empty() && rowIndex < static_cast<int>(rowReaders.size()) &&
+        columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
     {
         float defaultValue = 0.0f;
         *out = rowReaders.At(rowIndex)->ReadFloatById(columnIndex + Gff4::FieldId::G2DAColumn1, &defaultValue);
@@ -313,7 +315,8 @@ bool M2DA::GetFloatByIndices(int rowIndex, int columnIndex, float *out)
 // FUNCTION: 0x004EC420
 bool M2DA::GetIntByIndices(int rowIndex, int columnIndex, int *out)
 {
-    if (HasCell(rowIndex, columnIndex))
+    if (!rowReaders.empty() && rowIndex < static_cast<int>(rowReaders.size()) &&
+        columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
     {
         unsigned int defaultValue = 0;
         *out = rowReaders.At(rowIndex)->ReadDwordById(columnIndex + Gff4::FieldId::G2DAColumn1, &defaultValue);
@@ -325,7 +328,8 @@ bool M2DA::GetIntByIndices(int rowIndex, int columnIndex, int *out)
 // FUNCTION: 0x004EC4D0
 bool M2DA::GetBoolByIndices(int rowIndex, int columnIndex, unsigned char *out)
 {
-    if (HasCell(rowIndex, columnIndex))
+    if (!rowReaders.empty() && rowIndex < static_cast<int>(rowReaders.size()) &&
+        columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
     {
         unsigned char defaultValue = 0;
         *out = rowReaders.At(rowIndex)->ReadByteById(columnIndex + Gff4::FieldId::G2DAColumn1, &defaultValue) != 0;
