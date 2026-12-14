@@ -1,12 +1,5 @@
 #include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
 
-namespace OC3Ent
-{
-namespace Face
-{
-}
-} // namespace OC3Ent
-
 // From src/ThirdParty_FaceFX/0x00A1C3F0_FUN_00A1C3F0.cpp
 // FUNCTION: 0x00A1C3F0
 bool OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vfunction1()
@@ -84,12 +77,5 @@ void OC3Ent::Face::FxArchiveStoreMemoryNoCopy::Destroy()
 OC3Ent::Face::FxArchiveStoreMemoryNoCopy *OC3Ent::Face::FxArchiveStoreMemoryNoCopy::Create(const void *memory,
                                                                                            unsigned int size)
 {
-    OC3Ent::Face::FxArchiveStoreMemoryNoCopy *p =
-        (OC3Ent::Face::FxArchiveStoreMemoryNoCopy *)OC3Ent::Face::FxAlloc(0x14);
-    if (p)
-    {
-        new (p) OC3Ent::Face::FxArchiveStoreMemoryNoCopy(memory, size);
-        return p;
-    }
-    return 0;
+    return new FxArchiveStoreMemoryNoCopy(memory, size);
 }

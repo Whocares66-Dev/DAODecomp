@@ -200,14 +200,6 @@ static __forceinline float applyLinkFn(FxCompiledFaceGraphLink *link, float x)
     }
 }
 
-static __forceinline float smoothHermite(float from, float to, float t)
-{
-    float z = 0.0f;
-    float u = t <= 1.0f ? t : 1.0f;
-    t = u >= z ? u : z;
-    return ((from * 2.0 - to * 2.0) * t + (to * 3.0 - from * 3.0)) * t * t + from;
-}
-
 // FUNCTION: 0x00A19B60
 void FxCompiledFaceGraph::Update(float time, FxArray<FxChannelNodeState> *states, bool *updated)
 {
@@ -258,7 +250,12 @@ void FxCompiledFaceGraph::Update(float time, FxArray<FxChannelNodeState> *states
                     (*states)[idx].mode = FUN_00A0B7E0((*states)[idx].nextMode);
                     t = 0;
                 }
-                (*states)[idx].currentValue = smoothHermite((*states)[idx].fromValue, (*states)[idx].toValue, t);
+                float from = (*states)[idx].fromValue;
+                float to = (*states)[idx].toValue;
+                float zero = 0.0f;
+                float clamped = t <= 1.0f ? t : 1.0f;
+                t = clamped >= zero ? clamped : zero;
+                (*states)[idx].currentValue = ((from * 2.0 - to * 2.0) * t + (to * 3.0 - from * 3.0)) * t * t + from;
             }
         }
         node.inputOp = (*states)[idx].mode;
