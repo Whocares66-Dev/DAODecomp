@@ -1680,7 +1680,7 @@ void CCCreature::SetSoundMaterials(bool keepFootstepAndSize)
     {
         ECBase::ECString footstepName("Unknown");
         g_rules->GetString(2, appearanceType, 0xda48e219, &footstepName);
-        field950 = footstepName.Trim(L" \t").ToLowerAscii().Crc32();
+        footstepSoundMaterial = footstepName.Trim(L" \t").ToLowerAscii().Crc32();
         ECBase::ECString movementName("Unknown");
         g_rules->GetString(2, appearanceType, 0xc7cb6561, &movementName);
         movementSoundMaterial = movementName.Trim(L" \t").ToLowerAscii().Crc32();
@@ -5892,7 +5892,7 @@ bool CCCreature::BuildFootDownSoundKey(AnimEvent *event, unsigned int *key)
     k[0] = 5;
     unsigned int row = GetSurfaceSoundRow();
     k[1] = row;
-    char *materialEnd = (char *)this + field950;
+    char *materialEnd = (char *)this + footstepSoundMaterial;
     k[2] = materialEnd - (char *)this;
     k[3] = found;
     return true;
@@ -9181,7 +9181,7 @@ bool CCCreature::PlayAnimationEventSound(AnimEvent *event)
     ECBase::ECDynArray<ECBase::ECString> paths(0u);
     SoundManager::Get()->LookupSoundEventPaths(id, &paths, key);
     bool useSurfaceInstance = false;
-    if (field950 == 0x9378fa6au)
+    if (footstepSoundMaterial == 0x9378fa6au)
         useSurfaceInstance = true;
 
     for (unsigned int index = 0; index < paths.size(); ++index)

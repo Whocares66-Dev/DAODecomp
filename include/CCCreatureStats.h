@@ -61,10 +61,6 @@ class CCCreatureStats : public SmartData::SmartObject
     void ForScript_Engine_SetModalAbilityGUI(int id, int status,
                                              bool quiet); // 0x0071DA90
     int ForScript_GetBackgroundDefaultsIndex();           // 0x0071BE90
-    static __forceinline int ForScript_GetBackgroundDefaultsIndex(CCCreatureStats *stats)
-    {
-        return stats->ForScript_GetBackgroundDefaultsIndex();
-    }
     // 0x0071DD10; GETCONDITIONEDABILITIES 0x006743A0 passes the ECDynArray<int> it then
     // hands to ScriptArray(const IntArray *) 0x00A2E3E0
     void ForScript_GetConditionedAbilities(ECBase::ECDynArray<int> *out, int conditions);
@@ -84,31 +80,31 @@ class CCCreatureStats : public SmartData::SmartObject
     int GetRacialType();                                                 // 0x00719EA0
     unsigned int GetWeaponStyleCondition();                              // 0x0071A0C0
     void GuiAbilitiesAddIfNotOwner(unsigned int arg,
-                                   CCCreature *creature);             // 0x00719B30
-    void GuiAbilitiesRemoveIfOwner(int arg, CCCreature *creature);    // 0x00719B50
-    bool HasAbility(unsigned int ability, int abilityType);           // 0x0071BEC0
-    bool HasAbilitySource(int ability, ECBase::ECString *a2, int a3); // 0x0071C0A0
-    unsigned char HasActiveBlendTreeAbility();                        // 0x0071A530
-    bool HasActiveModalAbility(int ability);                          // 0x0066DD60
-    bool IsAbilityAvailable(unsigned int ability);                    // 0x0071BEF0
-    unsigned int IsModeOn(int ability);                               // 0x0071A1A0
-    unsigned char IsQuickbarLocked();                                 // 0x0071A1D0
-    void LoadFromStruct(Gff4::BlockRef *structure);                   // 0x0071EDC0
+                                   CCCreature *creature);                      // 0x00719B30
+    void GuiAbilitiesRemoveIfOwner(int arg, CCCreature *creature);             // 0x00719B50
+    bool HasAbility(unsigned int ability, int abilityType);                    // 0x0071BEC0
+    bool HasAbilitySource(int ability, ECBase::ECString *itemTag, int itemId); // 0x0071C0A0
+    unsigned char HasActiveBlendTreeAbility();                                 // 0x0071A530
+    bool HasActiveModalAbility(int ability);                                   // 0x0066DD60
+    bool IsAbilityAvailable(unsigned int ability);                             // 0x0071BEF0
+    unsigned int IsModeOn(int ability);                                        // 0x0071A1A0
+    unsigned char IsQuickbarLocked();                                          // 0x0071A1D0
+    void LoadFromStruct(Gff4::BlockRef *structure);                            // 0x0071EDC0
     void LoadTemplateAbilityList(CResGFF *gff, unsigned int *structure,
                                  int type);                               // 0x0071ECD0
     void LoadTemplateAbilityLists(CResGFF *gff, unsigned int *structure); // 0x0071F1F0
     void NotifyPropertyChanged(int property, float oldValue,
-                               bool playEffects);                // 0x00719A00
-    void PublishQuickslotReasons();                              // 0x0071D2B0
-    void QueueAbilityAcquiredEvent(int ability, int a2, int a3); // 0x0071A450
-    void ReapplyAnimationTrees();                                // 0x0071C990
-    void ReapplyPassivesForCondition();                          // 0x0071B970
-    void RebuildQuickbar();                                      // 0x00719AB0
-    void RefreshCreatureAttributes();                            // 0x0071E300
-    void RefreshQueuedAbilities();                               // 0x0071E1D0
-    void RefreshQuickslotUsable(unsigned char all);              // 0x0071D1B0
-    void RegisterAttributes();                                   // 0x0071A940
-    void RegisterCreatureAbilitiesAttributes();                  // 0x0071AB10
+                               bool playEffects);                      // 0x00719A00
+    void PublishQuickslotReasons();                                    // 0x0071D2B0
+    void QueueAbilityAcquiredEvent(int ability, int a2, int objectId); // 0x0071A450
+    void ReapplyAnimationTrees();                                      // 0x0071C990
+    void ReapplyPassivesForCondition();                                // 0x0071B970
+    void RebuildQuickbar();                                            // 0x00719AB0
+    void RefreshCreatureAttributes();                                  // 0x0071E300
+    void RefreshQueuedAbilities();                                     // 0x0071E1D0
+    void RefreshQuickslotUsable(unsigned char all);                    // 0x0071D1B0
+    void RegisterAttributes();                                         // 0x0071A940
+    void RegisterCreatureAbilitiesAttributes();                        // 0x0071AB10
     void RemoveAbility(unsigned int ability, int type, ECBase::ECString *tag,
                        int mode);                                      // 0x0071EF00 (the tag is copied into an
                                                                        // ECString with ECString::operator= 0x004C2AB0)

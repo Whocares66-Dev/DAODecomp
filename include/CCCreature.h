@@ -92,7 +92,7 @@ class CCCreature : public CCObject, public ItemPossessor
     // the creature's sound set: the set's entries by name, with the default key and
     // entry (0x48 bytes; constructor 0x006B9B30, destructor 0x006B0F10, Insert 0x006B9BC0)
     typedef ECBase::ECHashMap<ECBase::ECString, Resources> SoundSetMap;
-    // what ForScript_InteractWithObject 0x006A9390 stores (its a3..a6) and
+    // what ForScript_InteractWithObject 0x006A9390 stores (action..repeat) and
     // QueueInteractCommand 0x006A3920 passes on, 16 bytes at +0xC74: a class
     // with an inline constructor, both constructors (0x006B9ED0, 0x006BA890)
     // zero it, and 0x006B9ED0 sets its EH state for the array at +0xC40 before
@@ -335,11 +335,11 @@ class CCCreature : public CCObject, public ItemPossessor
         int mode);                                // 0x006B3330: object ids (0x00670D40 passes the result to
                                                   // ScriptArray(const ObjectArray*) 0x00A2E490)
     void ForScript_InitHeartbeat(float interval); // 0x0069F440
-    void ForScript_InteractWithObject(int a1, bool a2, int a3, int a4, int a5, bool a6,
-                                      bool a7); // 0x006A9390 (a6 is stored to
-                                                // interaction.repeat as passed, no normalising)
-    unsigned int ForScript_IsConjuring();       // 0x0073C7B0
-    bool ForScript_IsHumanoid();                // 0x006A25A0
+    void ForScript_InteractWithObject(int otherId, bool initiator, int action, int variant, int loopCount, bool repeat,
+                                      bool skipReposition); // 0x006A9390 (repeat is stored to
+                                                            // interaction.repeat as passed, no normalising)
+    unsigned int ForScript_IsConjuring();                   // 0x0073C7B0
+    bool ForScript_IsHumanoid();                            // 0x006A25A0
     void ForScript_LoadItemsFromTemplate(const ECBase::ECString *resref,
                                          bool destroyInventory); // 0x006C1E30: LOADITEMSFROMTEMPLATE pushes setne cl
                                                                  // unextended (0x0065D964); the body tests the low byte
@@ -709,7 +709,7 @@ class CCCreature : public CCObject, public ItemPossessor
     int mainHandSwingSoundTime;             // +0x944
     SoundEventInstance *offHandSwingSound;  // +0x948
     SoundEventInstance *mainHandSwingSound; // +0x94C
-    int field950;                           // +0x950
+    int footstepSoundMaterial;              // +0x950
     float walkRunBlend;                     // +0x954
     unsigned char soundMovementState;       // +0x958
     unsigned char unk959[0x3];
