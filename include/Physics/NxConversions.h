@@ -5,7 +5,7 @@
 class NxVec3;
 class NxQuat;
 class NxMat34;
-class NxExtendedVec3;
+struct NxExtendedVec3;
 struct Vector3f;
 class Quaternion;
 
