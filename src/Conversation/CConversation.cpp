@@ -9,6 +9,7 @@
 #include "Gff4/GenericRef.h"
 #include "Gff4/ReadChild.h"
 #include "Gff4/ReadFields.h"
+#include "Gff4/ReadList.h"
 #include "Gff4/Field.h"
 #include "Gff4/ValueRef.h"
 #include "CClientExoApp.h"
@@ -1006,19 +1007,12 @@ Conversation::~Conversation()
     LeaveDialogueMode(false);
 }
 
-static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
+static inline Gff4::ListPtr LineList(const Gff4::StructReader &root)
 {
-    Gff4::StructReader root;
-    image.GetRootStructReader(&root);
-    Gff4::Field *field = FindField(root, Gff4::FieldId::ConversationLineList);
+    const Gff4::Field *field = FindField(root, Gff4::FieldId::ConversationLineList);
     Gff4::ListPtr list;
-    int offset;
-    if (field)
-    {
-        int fieldOffset = field->offset;
-        memcpy(&offset, fieldOffset + root.dataPtr, sizeof(offset));
-    }
-    if (!field || offset == -1)
+    unsigned offset;
+    if (!field || (offset = Gff4::ReadListOffset(root, field)) == ~0u)
     {
         list.list = 0;
         list.image = 0;
@@ -1026,7 +1020,7 @@ static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
     }
     else
     {
-        char *dataBase = root.image->Data();
+        const char *dataBase = root.image->Data();
         list.list = Gff4::StructReader::ListPointer::HeaderAt(dataBase, offset);
         list.image = root.image;
         list.imageSize = root.imageSize;
@@ -1034,12 +1028,10 @@ static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
     return list;
 }
 
-static __forceinline unsigned int LineLabel(ConversationFile &dlgImage, unsigned int line)
+static inline unsigned int LineLabel(const Gff4::ListPtr &list, unsigned int line)
 {
-    Gff4::ListPtr list = LineList(dlgImage);
-    Gff4::TemplateView lineView;
-    Gff4::StructReader reader = ReadChild(list, list.Entries()[line]);
-    return reader.GetTemplateView(&lineView)->GetLabel();
+    Gff4::TemplateView view;
+    return ReadChild(list, list.Entries()[line]).GetTemplateView(&view)->GetLabel();
 }
 
 static const unsigned int EntryLabel = 0x5952544e; // NTRY
@@ -1052,7 +1044,9 @@ int Conversation::FirstAvailable(unsigned int count, const unsigned int *lines)
     for (unsigned int i = 0; i < count; ++i)
     {
         unsigned int line = lines[i];
-        if (LineLabel(dlgImage, line) == EntryLabel && IsLineAvailable(line))
+        Gff4::StructReader root;
+        dlgImage.GetRootStructReader(&root);
+        if (LineLabel(LineList(root), line) == EntryLabel && IsLineAvailable(line))
             return line;
     }
     return -1;
@@ -1065,7 +1059,9 @@ int Conversation::FirstAvailableReply(unsigned int count, const unsigned int *li
     for (unsigned int i = 0; i < count; ++i)
     {
         unsigned int line = lines[i];
-        if (LineLabel(dlgImage, line) == ReplyLabel && IsLineAvailable(line))
+        Gff4::StructReader root;
+        dlgImage.GetRootStructReader(&root);
+        if (LineLabel(LineList(root), line) == ReplyLabel && IsLineAvailable(line))
             return line;
     }
     return -1;
@@ -1249,10 +1245,12 @@ static inline unsigned int LineValue(ConversationFile &image, unsigned int line,
     return image.GetLine(line).GetValueRefById(&value, id)->offset;
 }
 
-static __forceinline bool SkipLine(Gff4::ImageView &image, unsigned line)
+static __forceinline bool SkipLine(const Gff4::ImageView &image, unsigned line)
 {
     unsigned char fallback = 0;
-    Gff4::StructReader reader = ReadChild(LineList(image), line);
+    Gff4::StructReader root;
+    image.GetRootStructReader(&root);
+    Gff4::StructReader reader = ReadChild(LineList(root), line);
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::ConversationLineSkip);
     return reader.ReadByte(field, &fallback) != 0;
 }
@@ -1268,7 +1266,9 @@ bool Conversation::OfferReplies(int line)
     for (unsigned int i = 0; i < count; ++i)
     {
         unsigned int id = children[i];
-        Gff4::StructReader item = ReadChild(LineList(dlgImage), id);
+        Gff4::StructReader root;
+        dlgImage.GetRootStructReader(&root);
+        Gff4::StructReader item = ReadChild(LineList(root), id);
         if (item.GetTemplateView().GetLabel() == ReplyLabel && IsLineAvailable(id))
         {
             if (!ambient && file->GetLineText(id).GetText()->size() == 0)
