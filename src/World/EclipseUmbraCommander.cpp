@@ -459,11 +459,11 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
             if (g_depthPassColorWrite)
             {
                 driver->SetClearColor(0.34463998675346375f, 0.99609375f, 0.9960841536521912f, 1.0f);
-                driver->Clear(3);
+                driver->Clear(D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER);
             }
             else
             {
-                driver->Clear(2);
+                driver->Clear(D3DCLEAR_ZBUFFER);
             }
             if (GetMinOfLimits() > 0 || driver->GetCapabilities()->aaOverrideEnabled)
                 driver->SetRenderState(Graphics::DS_MULTISAMPLEANTIALIAS, 1);
@@ -486,7 +486,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
                                                                 D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
         if (g_rendererSceneEnabled && !g_umbraDrawDisabled)
         {
-            clearFlags = 1;
+            clearFlags = D3DCLEAR_TARGET;
             g_graphics->GetRenderer()->SetClearFlags(&clearFlags);
             g_graphics->GetRenderer()->Clear();
             if (g_graphics->IsGameRenderingEnabled())
