@@ -644,9 +644,8 @@ bool Gff4::File::TranslateStructType(File *srcFile, TypeWord typeWord, File *dst
 }
 
 // FUNCTION: 0x004DA8E0
-inline __declspec(noinline) bool Gff4::File::GetTypeLayout(File *file, TypeWord typeWord, unsigned int count,
-                                                           unsigned int offset, unsigned int *outSize,
-                                                           unsigned int *outPadded, unsigned int *outAlign)
+inline bool Gff4::File::GetTypeLayout(File *file, TypeWord typeWord, unsigned int count, unsigned int offset,
+                                      unsigned int *outSize, unsigned int *outPadded, unsigned int *outAlign)
 {
     unsigned int pad = 0;
     unsigned int align = 0;
