@@ -29,18 +29,6 @@
 #include "SmartData/Attribute.h"
 #include "Renderer/SSFBEffectsEnabled.h"
 
-template <class T> static inline T *CheckedData(ECBase::ECDynArray<T> &items)
-{
-    T *first = items.RawFirst();
-    if (!first || static_cast<unsigned>(items.RawLast() - first) <= 0)
-        return 0;
-    if (!(first <= items.RawLast()))
-        _invalid_parameter_noinfo();
-    if (!(first < items.RawLast()))
-        _invalid_parameter_noinfo();
-    return first;
-}
-
 static inline Graphics::MaterialTechnique *GetTechnique(Graphics::MaterialObjectInstance *material)
 {
     if (material->inst44)
@@ -50,9 +38,11 @@ static inline Graphics::MaterialTechnique *GetTechnique(Graphics::MaterialObject
     return material->semantic->GetTechnique();
 }
 
-static inline void GetPassesData(ECBase::ECDynArray<Graphics::MaterialPass *> *passes, Graphics::MaterialPass **&data)
+static inline unsigned GetMaterialPasses(Graphics::MaterialTechnique *technique, Graphics::MaterialPass **&data)
 {
-    data = CheckedData(*passes);
+    ECBase::ECDynArray<Graphics::MaterialPass *> *passes = technique->GetPasses();
+    data = passes->Begin();
+    return passes->size();
 }
 
 extern bool g_frameEffectsEnabled;
@@ -241,11 +231,8 @@ Renderer::SODistanceSort::SODistanceSort(int farthest) : ISubmissionOperation(0)
 // FUNCTION: 0x0046F470
 float __cdecl Renderer::SODistanceSort::DistanceSquaredToEye(Graphics::IRenderableNode *object)
 {
-    const float *t = object->GetWorldMatrix()->m;
-    __declspec(align(16)) Vector3 pos;
-    pos.x = t[3];
-    pos.y = t[7];
-    pos.z = t[11];
+    const Math::Matrix4x4f &world = *object->GetWorldMatrix();
+    const Vector3f pos(world.row0.w, world.row1.w, world.row2.w);
     float dx = s_eyePosition.x - pos.x;
     float dy = s_eyePosition.y - pos.y;
     float dz = s_eyePosition.z - pos.z;
@@ -461,7 +448,7 @@ bool Renderer::SubmissionStage::AcceptsNode(Graphics::IRenderableNode *item)
 {
     if (item->GetMaterialInstance())
     {
-        IAffinityDirective **first = CheckedData(items0);
+        IAffinityDirective **first = items0.Begin();
         unsigned count = items0.size();
         for (unsigned i = 0; i < count; ++i)
         {
@@ -475,26 +462,26 @@ bool Renderer::SubmissionStage::AcceptsNode(Graphics::IRenderableNode *item)
 // FUNCTION: 0x004709B0
 void Renderer::SubmissionStage::SubmitDefault(RenderContext *ctx)
 {
-    unsigned int n20 = items20.size();
-    unsigned int n40 = items40.size();
-    unsigned int n10 = items10.size();
+    unsigned int preCount = items20.size();
+    unsigned int objectOpCount = items40.size();
+    unsigned int nodeCount = items10.size();
 
-    ISubmissionOperation **p20 = CheckedData(items20);
-    ISubmissionOperation **p40 = CheckedData(items40);
-    ISubmissionOperation **p30 = CheckedData(items30);
-    Graphics::IRenderableNode **p10 = CheckedData(items10);
+    ISubmissionOperation **preOps = items20.Begin();
+    ISubmissionOperation **objectOps = items40.Begin();
+    ISubmissionOperation **postOps = items30.Begin();
+    Graphics::IRenderableNode **nodes = items10.Begin();
 
-    for (unsigned int i = 0; i < n20; ++i)
+    for (unsigned int i = 0; i < preCount; ++i)
     {
-        p20[i]->Execute(&items10);
+        preOps[i]->Execute(&items10);
     }
 
-    for (unsigned int i = 0; i < n10; ++i)
+    for (unsigned int i = 0; i < nodeCount; ++i)
     {
-        Graphics::IRenderableNode *node = p10[i];
-        for (unsigned int j = 0; j < n40; ++j)
+        Graphics::IRenderableNode *node = nodes[i];
+        for (unsigned int j = 0; j < objectOpCount; ++j)
         {
-            p40[j]->ExecuteOnObject(node);
+            objectOps[j]->ExecuteOnObject(node);
         }
         ctx->currentNode = node;
         ctx->objectMatrix = *node->GetModelWorldMatrix();
@@ -502,10 +489,10 @@ void Renderer::SubmissionStage::SubmitDefault(RenderContext *ctx)
         node->Render(ctx);
     }
 
-    unsigned int n30 = items30.size();
-    for (unsigned int i = 0; i < n30; ++i)
+    unsigned int postCount = items30.size();
+    for (unsigned int i = 0; i < postCount; ++i)
     {
-        p30[i]->Execute(&items10);
+        postOps[i]->Execute(&items10);
     }
 }
 
@@ -515,9 +502,9 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
     unsigned int preCount = items20.size();
     ECBase::ECDynArray<Graphics::IRenderableNode *> *list = &items10;
     unsigned int objCount = list->size();
-    ISubmissionOperation **preOps = CheckedData(items20);
-    ISubmissionOperation **postOps = CheckedData(items30);
-    Graphics::IRenderableNode **objects = CheckedData(*list);
+    ISubmissionOperation **preOps = items20.Begin();
+    ISubmissionOperation **postOps = items30.Begin();
+    Graphics::IRenderableNode **objects = list->Begin();
 
     for (unsigned int i = 0; i < preCount; ++i)
         preOps[i]->Execute(list);
@@ -533,11 +520,7 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
             Graphics::MaterialPass **passes = 0;
             if (material != 0)
             {
-                Graphics::MaterialTechnique *tech = material->GetTechnique();
-                ECBase::ECDynArray<Graphics::MaterialPass *> *passList = tech->GetPasses();
-                Graphics::MaterialPass **p = CheckedData(*passList);
-                passes = p;
-                passCount = passList->size();
+                passCount = GetMaterialPasses(material->GetTechnique(), passes);
             }
 
             for (unsigned int passIdx = 0; passIdx < passCount; ++passIdx)
@@ -597,25 +580,21 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
     if (!nodeCount)
         return;
 
-    unsigned preDirectiveCount = items20.size();
+    const unsigned preDirectiveCount = items20.size();
     ECBase::ECDynArray<Graphics::IRenderableNode *> *list = &items10;
-    ISubmissionOperation **preDirectives = CheckedData(items20);
-    ISubmissionOperation **postDirectives = CheckedData(items30);
-    Graphics::IRenderableNode **nodes = CheckedData(*list);
-    unsigned nodeIndex;
-    for (nodeIndex = 0; nodeIndex < preDirectiveCount; ++nodeIndex)
-        preDirectives[nodeIndex]->Execute(list);
-
-    nodeIndex = 0;
+    ISubmissionOperation **preDirectives = items20.Begin();
+    ISubmissionOperation **postDirectives = items30.Begin();
+    Graphics::IRenderableNode **nodes = list->Begin();
+    for (unsigned i = 0; i < preDirectiveCount; ++i)
+        preDirectives[i]->Execute(list);
+    unsigned nodeIndex = 0;
     unsigned batchStart = 0;
     Graphics::IRenderableNode *node = nodes[0];
     MaterialObjectInstance *material = node->GetMaterialInstance();
     MaterialTechnique *technique = GetTechnique(material);
     unsigned char canBatch = technique->canBatch;
-    ECBase::ECDynArray<MaterialPass *> *passes = technique->GetPasses();
     MaterialPass **passData;
-    GetPassesData(passes, passData);
-    unsigned passCount = passes->size();
+    unsigned passCount = GetMaterialPasses(technique, passData);
     unsigned passIndex = 0;
     MaterialPass *pass = *passData;
 
@@ -671,41 +650,39 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
                 canBatch = technique->canBatch;
                 batchStart = nextIndex;
                 nodeIndex = nextIndex;
-                passes = technique->GetPasses();
-                GetPassesData(passes, passData);
-                passCount = passes->size();
+                passCount = GetMaterialPasses(technique, passData);
                 pass = *passData;
                 passIndex = 0;
             }
         } while (static_cast<const volatile unsigned &>(nodeIndex) < nodeCount);
     }
 
-    unsigned postDirectiveCount = items30.size();
-    for (nodeIndex = 0; nodeIndex < postDirectiveCount; ++nodeIndex)
-        postDirectives[nodeIndex]->Execute(list);
+    const unsigned postDirectiveCount = items30.size();
+    for (unsigned i = 0; i < postDirectiveCount; ++i)
+        postDirectives[i]->Execute(list);
 }
 
 // FUNCTION: 0x00471270
 void Renderer::SubmissionStage::SubmitDisabled()
 {
-    unsigned n24 = items20.size();
-    unsigned n44 = items40.size();
-    unsigned n14 = items10.size();
-    ISubmissionOperation **b24 = CheckedData(items20);
-    ISubmissionOperation **b44 = CheckedData(items40);
-    ISubmissionOperation **b34 = CheckedData(items30);
-    Graphics::IRenderableNode **b14 = CheckedData(items10);
-    for (unsigned i = 0; i < n24; ++i)
-        b24[i]->Execute(&items10);
-    for (unsigned i = 0; i < n14; ++i)
+    unsigned preCount = items20.size();
+    unsigned objectOpCount = items40.size();
+    unsigned nodeCount = items10.size();
+    ISubmissionOperation **preOps = items20.Begin();
+    ISubmissionOperation **objectOps = items40.Begin();
+    ISubmissionOperation **postOps = items30.Begin();
+    Graphics::IRenderableNode **nodes = items10.Begin();
+    for (unsigned i = 0; i < preCount; ++i)
+        preOps[i]->Execute(&items10);
+    for (unsigned i = 0; i < nodeCount; ++i)
     {
-        Graphics::IRenderableNode *node = b14[i];
-        for (unsigned j = 0; j < n44; ++j)
-            b44[j]->ExecuteOnObject(node);
+        Graphics::IRenderableNode *node = nodes[i];
+        for (unsigned j = 0; j < objectOpCount; ++j)
+            objectOps[j]->ExecuteOnObject(node);
     }
-    unsigned n34 = items30.size();
-    for (unsigned i = 0; i < n34; ++i)
-        b34[i]->Execute(&items10);
+    unsigned postCount = items30.size();
+    for (unsigned i = 0; i < postCount; ++i)
+        postOps[i]->Execute(&items10);
 }
 
 // FUNCTION: 0x00471440
@@ -714,9 +691,9 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
     unsigned preCount = items20.size();
     ECBase::ECDynArray<Graphics::IRenderableNode *> *list = &items10;
     unsigned nodeCount = list->size();
-    ISubmissionOperation **preOps = CheckedData(items20);
-    ISubmissionOperation **postOps = CheckedData(items30);
-    Graphics::IRenderableNode **nodes = list->size() ? &*list->begin() : 0;
+    ISubmissionOperation **preOps = items20.Begin();
+    ISubmissionOperation **postOps = items30.Begin();
+    Graphics::IRenderableNode **nodes = list->Begin();
 
     for (unsigned i = 0; i < preCount; ++i)
     {
@@ -824,8 +801,7 @@ Renderer::ISubmissionOperation *__cdecl Renderer::ISubmissionOperation::Create(i
     va_list args;
     va_start(args, type);
     ISubmissionOperation *result = 0;
-    int const &operation = type;
-    switch (operation)
+    switch (type)
     {
     case 3: {
         wchar_t *a = va_arg(args, wchar_t *);
