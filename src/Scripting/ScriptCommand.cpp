@@ -15547,20 +15547,19 @@ int CVirtualMachineCommands::COMMANDSTARTCONVERSATION(int, int argc)
     ECBase::ECString s(name);
     AIMaster *master = g_clientExoApp->aiMaster;
     Command *cmd = master->commandHandler->NewCommand();
-    Command *held = cmd;
     if (selfValid == 1)
     {
         CDataArrays *arr = new CDataArrays;
         arr->SetObject(0, obj);
         arr->SetString(0, &s);
-        cmd->SetType(0x12);
+        cmd->SetType(ScriptConst::COMMAND_TYPE_START_CONVERSATION);
         cmd->data = arr;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, cmd) == 0)
         return Scripting::VMError::StackOverflow;
     AIMaster *master2 = g_clientExoApp->aiMaster;
-    CSCommandHandler *p2 = master2->commandHandler;
-    p2->pool.Release(&held);
+    CSCommandHandler *handler = master2->commandHandler;
+    handler->pool.Release(&cmd);
     return 0;
 }
 
@@ -15569,10 +15568,7 @@ int CVirtualMachineCommands::COMMANDSTARTCONVERSATION(int, int argc)
 void CVirtualMachineCmdImplementer::ReleaseCommand(Command **command)
 {
     if (*command != 0)
-    {
-        CSCommandHandler *handler = g_clientExoApp->aiMaster->commandHandler;
-        handler->pool.Release(command);
-    }
+        g_clientExoApp->aiMaster->commandHandler->pool.Release(command);
 }
 
 // FUNCTION: 0x0066E3D0
@@ -15668,13 +15664,11 @@ int CVirtualMachineCommands::GETTEAM(int, int argc)
 // FUNCTION: 0x0066E710
 int CVirtualMachineCommands::COMMANDATTACK(int, int argc)
 {
-    int ival;
-    Command *made = 0;
     Command *cmd = 0;
     int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
-    ival = 0;
+    int ival = 0;
     if (argc > 1)
     {
         if (g_pVirtualMachine->StackPopInteger(&ival) == 0)
@@ -15684,18 +15678,17 @@ int CVirtualMachineCommands::COMMANDATTACK(int, int argc)
     CSCommandHandler *handler = ai->commandHandler;
     if (handler != 0)
     {
-        made = handler->NewCommand();
-        cmd = made;
-        if (made != 0)
+        cmd = handler->NewCommand();
+        if (cmd != 0)
         {
             CDataArrays *arr = new CDataArrays();
             arr->SetObject(0, obj);
             arr->SetInteger(2, ival);
-            made->SetType(1);
-            made->data = arr;
+            cmd->SetType(ScriptConst::COMMAND_TYPE_ATTACK);
+            cmd->data = arr;
         }
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, made) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, cmd) == 0)
         return Scripting::VMError::StackOverflow;
     ReleaseCommand(&cmd);
     return 0;
@@ -15719,24 +15712,22 @@ int CVirtualMachineCommands::COMMANDDEATHBLOW(int, int argc)
     AIMaster *master = g_clientExoApp->aiMaster;
     CSCommandHandler *pool = master->commandHandler;
     Command *cmd = 0;
-    Command *held = cmd;
     if (pool != 0)
     {
         cmd = pool->NewCommand();
-        held = cmd;
         if (cmd != 0)
         {
             CDataArrays *arr = new CDataArrays();
             arr->SetInteger(0, value);
             arr->SetObject(0, obj);
             cmd->data = arr;
-            cmd->SetType('&');
+            cmd->SetType(ScriptConst::COMMAND_TYPE_DEATHBLOW);
             cmd->isStatic = 1;
         }
     }
     if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, cmd) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommand(&held);
+    ReleaseCommand(&cmd);
     return 0;
 }
 
@@ -15750,11 +15741,9 @@ int CVirtualMachineCommands::COMMANDTURN(int, int)
     AIMaster *ai = g_clientExoApp->aiMaster;
     CSCommandHandler *pool = ai->commandHandler;
     Command *cmd = 0;
-    Command *held = 0;
     if (pool != 0)
     {
         cmd = pool->NewCommand();
-        held = cmd;
         if (cmd != 0)
         {
             CDataArrays *d = new CDataArrays();
@@ -15769,7 +15758,7 @@ int CVirtualMachineCommands::COMMANDTURN(int, int)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, cmd) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommand(&held);
+    ReleaseCommand(&cmd);
     return 0;
 }
 
@@ -15862,17 +15851,17 @@ int CVirtualMachineCommands::SETCOMMANDINT(int, int)
 int CVirtualMachineCommands::GETCOMMANDFLOAT(int, int)
 {
     float result = 0.0f;
-    Command *obj = 0;
+    Command *command = 0;
     int index = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(StructureKind::Command, &obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(StructureKind::Command, &command) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return VMError::StackUnderflow;
-    if (obj != 0)
-        result = obj->data->GetFloat(index);
+    if (command != 0)
+        result = command->data->GetFloat(index);
     if (g_pVirtualMachine->StackPushFloat(result) == 0)
         return VMError::StackOverflow;
-    ReleaseCommand(&obj);
+    ReleaseCommand(&command);
     return 0;
 }
 
@@ -15880,23 +15869,20 @@ int CVirtualMachineCommands::GETCOMMANDFLOAT(int, int)
 // FUNCTION: 0x0066EE60
 int CVirtualMachineCommands::SETCOMMANDFLOAT(int, int)
 {
-    Command *cs;
-    float f;
-    int idx;
-    f = 0.0f;
-    cs = 0;
-    idx = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(StructureKind::Command, &cs) == 0)
+    Command *command = 0;
+    float value = 0.0f;
+    int index = 0;
+    if (g_pVirtualMachine->StackPopEngineStructure(StructureKind::Command, &command) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopFloat(&f) == 0)
+    if (g_pVirtualMachine->StackPopFloat(&value) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return VMError::StackUnderflow;
-    if (cs != 0)
-        cs->data->SetFloat(idx, f);
-    if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, cs) == 0)
+    if (command != 0)
+        command->data->SetFloat(index, value);
+    if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, command) == 0)
         return VMError::StackOverflow;
-    ReleaseCommand(&cs);
+    ReleaseCommand(&command);
     return 0;
 }
 
@@ -15904,18 +15890,18 @@ int CVirtualMachineCommands::SETCOMMANDFLOAT(int, int)
 // FUNCTION: 0x0066EF20
 int CVirtualMachineCommands::GETCOMMANDOBJECT(int, int)
 {
-    Command *local8 = 0;
-    int local4 = 0;
+    Command *command = 0;
+    int index = 0;
     int value = -1;
-    if (g_pVirtualMachine->StackPopEngineStructure(StructureKind::Command, &local8) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(StructureKind::Command, &command) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&local4) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (local8 != 0)
-        value = local8->data->GetObject(local4);
+    if (command != 0)
+        value = command->data->GetObject(index);
     if (g_pVirtualMachine->StackPushObject(value) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommand(&local8);
+    ReleaseCommand(&command);
     return 0;
 }
 
@@ -15944,7 +15930,7 @@ int CVirtualMachineCommands::SETCOMMANDOBJECT(int, int)
 // FUNCTION: 0x0066F080
 int CVirtualMachineCommands::COMMANDMOVETOLOCATION(int, int argc)
 {
-    Command *held = 0;
+    Command *cmd = 0;
     int mode = 1;
     int flag = 0;
     CScriptLocation *args;
@@ -15961,8 +15947,7 @@ int CVirtualMachineCommands::COMMANDMOVETOLOCATION(int, int argc)
     CSCommandHandler *pool = master->commandHandler;
     if (pool != 0)
     {
-        Command *cmd = pool->NewCommand();
-        held = cmd;
+        cmd = pool->NewCommand();
         CDataArrays *arr = new CDataArrays();
         arr->SetFlag(1, mode);
         arr->SetFlag(10, flag);
@@ -15976,17 +15961,17 @@ int CVirtualMachineCommands::COMMANDMOVETOLOCATION(int, int argc)
         v2.y = args->orientation.y;
         v2.z = args->orientation.z;
         arr->SetVector(1, &v2);
-        cmd->SetType(0x14);
+        cmd->SetType(ScriptConst::COMMAND_TYPE_MOVE_TO_LOCATION);
         cmd->data = arr;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, held) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, cmd) == 0)
         return Scripting::VMError::StackOverflow;
     if (args != 0)
     {
         delete args;
         args = 0;
     }
-    ReleaseCommand(&held);
+    ReleaseCommand(&cmd);
     return 0;
 }
 
@@ -16023,7 +16008,7 @@ int CVirtualMachineCommands::COMMANDMOVETOOBJECT(int, int)
         data->SetFloat(0, maxDist);
         data->SetFloat(1, minDist);
         data->SetFlag(5, flag5);
-        command->SetType(0x15);
+        command->SetType(ScriptConst::COMMAND_TYPE_MOVE_TO_OBJECT);
         command->data = data;
     }
 
@@ -16059,7 +16044,7 @@ int CVirtualMachineCommands::COMMANDMOVEAWAYFROMOBJECT(int, int)
         data->SetFloat(1, 0.0f);
         data->SetFloat(4, dist);
         data->SetFlag(5, 1);
-        command->SetType(0x15);
+        command->SetType(ScriptConst::COMMAND_TYPE_MOVE_TO_OBJECT);
         command->data = data;
     }
 
@@ -16084,7 +16069,7 @@ int CVirtualMachineCommands::COMMANDFLY(int, int argc)
     AIMaster *master = g_clientExoApp->aiMaster;
     CSCommandHandler *handler = master->commandHandler;
     Command *command = handler->NewCommand();
-    command->SetType(0x2a);
+    command->SetType(ScriptConst::COMMAND_TYPE_FLY);
     command->isStatic = 1;
     CDataArrays *data = new CDataArrays();
     Math::Vector4f v1;
@@ -16122,15 +16107,14 @@ int CVirtualMachineCommands::COMMANDUSEOBJECT(int, int)
 
     AIMaster *ai = g_clientExoApp->aiMaster;
     CSCommandHandler *handler = ai->commandHandler;
-    CDataArrays *data = 0;
     Command *command = 0;
     if (handler != 0)
     {
         command = handler->NewCommand();
-        data = new CDataArrays();
+        CDataArrays *data = new CDataArrays();
         data->SetObject(0, objectId);
         data->SetInteger(0, useOption);
-        command->SetType(0x1f);
+        command->SetType(ScriptConst::COMMAND_TYPE_USE_OBJECT);
         command->data = data;
     }
 
@@ -16149,14 +16133,11 @@ int CVirtualMachineCommands::CommandEquipOrUnequipItem(int commandId, int)
         return Scripting::VMError::StackUnderflow;
     AIMaster *master = g_clientExoApp->aiMaster;
     CSCommandHandler *handler = master->commandHandler;
-    CDataArrays *data = 0;
-    Command *made = 0;
     Command *cmd = 0;
     if (handler)
     {
-        Command *active = handler->NewCommand();
-        cmd = active;
-        data = new CDataArrays();
+        cmd = handler->NewCommand();
+        CDataArrays *data = new CDataArrays();
         data->SetObject(0, itemId);
         if (commandId == COMMAND_COMMANDEQUIPITEM)
         {
@@ -16166,16 +16147,15 @@ int CVirtualMachineCommands::CommandEquipOrUnequipItem(int commandId, int)
                 return Scripting::VMError::StackUnderflow;
             data->SetInteger(0, slot);
             data->SetInteger(1, weaponSet);
-            active->SetType(0x1d);
+            cmd->SetType(ScriptConst::COMMAND_TYPE_EQUIP_ITEM);
         }
         else
         {
-            active->SetType(0x1e);
+            cmd->SetType(ScriptConst::COMMAND_TYPE_UNEQUIP_ITEM);
         }
-        active->data = data;
-        made = active;
+        cmd->data = data;
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, made) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, cmd) == 0)
         return Scripting::VMError::StackOverflow;
     ReleaseCommand(&cmd);
     return 0;
@@ -16190,14 +16170,13 @@ int CVirtualMachineCommands::COMMANDSWITCHWEAPONSET(int, int)
         return Scripting::VMError::StackUnderflow;
     AIMaster *master = g_clientExoApp->aiMaster;
     Command *cmd = master->commandHandler->NewCommand();
-    Command *ref = cmd;
     CDataArrays *arr = new CDataArrays();
     arr->SetInteger(0, value);
-    cmd->SetType('(');
+    cmd->SetType(ScriptConst::COMMAND_TYPE_SWITCH_WEAPON_SETS);
     cmd->data = arr;
     if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, cmd) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommand(&ref);
+    ReleaseCommand(&cmd);
     return 0;
 }
 
@@ -16262,7 +16241,7 @@ int CVirtualMachineCommands::COMMANDPLAYANIMATION(int, int argc)
         data->SetInteger(2, animationOption);
         data->SetInteger(7, flag);
         data->SetFlag(4, animationFlag);
-        command->SetType(0x0e);
+        command->SetType(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION);
         command->data = data;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, command) == 0)
@@ -16289,7 +16268,7 @@ int CVirtualMachineCommands::COMMANDWAIT(int, int)
             f = 0.0f;
         const int ms = SecondsToMilliseconds(f);
         data->SetInteger(0, ms);
-        current->SetType(13);
+        current->SetType(ScriptConst::COMMAND_TYPE_WAIT);
         current->data = data;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, current) == 0)
@@ -16316,7 +16295,7 @@ int CVirtualMachineCommands::COMMANDJUMPTOOBJECT(int, int)
         current = pool->NewCommand();
         CDataArrays *arr = new CDataArrays();
         arr->SetObject(0, obj);
-        current->SetType(9);
+        current->SetType(ScriptConst::COMMAND_TYPE_JUMP_TO_OBJECT);
         current->data = arr;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, current) == 0)
@@ -16336,14 +16315,11 @@ int CVirtualMachineCommands::COMMANDJUMPTOLOCATION(int, int)
     }
     CScriptLocation *params;
     Command *cmd = 0;
-    Command *held;
-    held = cmd;
     if (g_pVirtualMachine->StackPopEngineStructure(StructureKind::Location, &params) == 0)
         return Scripting::VMError::StackUnderflow;
     if (handler != 0)
     {
         cmd = handler->NewCommand();
-        held = cmd;
         CDataArrays *arrays = new CDataArrays();
         Math::Vector4f v1;
         v1.x = params->position.x;
@@ -16357,7 +16333,7 @@ int CVirtualMachineCommands::COMMANDJUMPTOLOCATION(int, int)
         arrays->SetVector(1, &v2);
         arrays->SetFlag(0, 1);
         arrays->SetObject(0, params->area);
-        cmd->SetType(10);
+        cmd->SetType(ScriptConst::COMMAND_TYPE_JUMP_TO_LOCATION);
         cmd->data = arrays;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, cmd) == 0)
@@ -16367,7 +16343,7 @@ int CVirtualMachineCommands::COMMANDJUMPTOLOCATION(int, int)
         delete params;
         params = 0;
     }
-    ReleaseCommand(&held);
+    ReleaseCommand(&cmd);
     return 0;
 }
 
@@ -16430,7 +16406,7 @@ int CVirtualMachineCommands::COMMANDDOFUNCTION(int, int)
     {
         command = handler->NewCommand();
         CDataArrays *data = new CDataArrays();
-        command->SetType(6);
+        command->SetType(ScriptConst::COMMAND_TYPE_DO_FUNCTION);
         command->data = data;
     }
     if (!g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, command))
@@ -17376,11 +17352,10 @@ int CVirtualMachineCommands::COMMANDMOVETOMULTILOCATIONS(int, int)
     Command *cmd = 0;
     if (handler != 0)
     {
-        Command *current = handler->NewCommand();
-        cmd = current;
+        cmd = handler->NewCommand();
         data = new CDataArrays();
-        current->SetType(0x16);
-        current->data = data;
+        cmd->SetType(ScriptConst::COMMAND_TYPE_MOVE_TO_POINTS);
+        cmd->data = data;
         for (int i = 0; i < count; ++i)
         {
             const CScriptLocation *loc = static_cast<const CScriptLocation *>(*elems->At(i));
