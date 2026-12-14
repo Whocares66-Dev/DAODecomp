@@ -88,24 +88,24 @@ class GameModePartyPicker : public GameMode
     void SetOpeningPoses();                                        // 0x00766AB0
     void SetStageCamera();                                         // 0x007672C0
 
-    Graphics::ISceneInstance *stageScene;   // +0x84
-    ECBase::ECDynArray<StageEntry> entries; // +0x88 (s_default 0x00C375A8; entriesBegin +0x8C, entriesEnd
-                                            // +0x90)
-    bool finished;                          // +0x98
-    StageEntry *hoveredEntry;               // +0x9C structs.csv
-    bool showing;                           // +0xA0
-    bool leaving;                           // +0xA1
-    short chosenCount;                      // +0xA2 structs.csv
-    Math::Vector4f savedCameraPosition;     // +0xB0 (Enter stores 16 bytes, the copy constructor copies xyz)
-    Quaternion savedCameraOrientation;      // +0xC0
-    float savedCameraFov;                   // +0xD0
-    float phaseTimer;                       // +0xD4
-    double lastSoundTime;                   // +0xD8
-    CCWayPoint *scratchWaypoint;            // +0xE0
-    ECBase::ECDynArray<CCWayPoint *> v0e4;  // +0xE4 (GatherStageMarks sorts the waypoints by tag)
-    ECBase::ECDynArray<CCWayPoint *> v0f4;  // +0xF4
-    ECBase::ECDynArray<CCWayPoint *> v104;  // +0x104
-    ECBase::ECDynArray<CCWayPoint *> v114;  // +0x114
+    Graphics::ISceneInstance *stageScene;         // +0x84
+    ECBase::ECDynArray<StageEntry> entries;       // +0x88 (s_default 0x00C375A8; entriesBegin +0x8C, entriesEnd
+                                                  // +0x90)
+    bool finished;                                // +0x98
+    StageEntry *hoveredEntry;                     // +0x9C structs.csv
+    bool showing;                                 // +0xA0
+    bool leaving;                                 // +0xA1
+    short chosenCount;                            // +0xA2 structs.csv
+    Math::Vector4f savedCameraPosition;           // +0xB0 (Enter stores 16 bytes, the copy constructor copies xyz)
+    Quaternion savedCameraOrientation;            // +0xC0
+    float savedCameraFov;                         // +0xD0
+    float phaseTimer;                             // +0xD4
+    double lastSoundTime;                         // +0xD8
+    CCWayPoint *scratchWaypoint;                  // +0xE0
+    ECBase::ECDynArray<CCWayPoint *> shortMarks;  // +0xE4 "char_short" waypoints, sorted by tag (GatherStageMarks)
+    ECBase::ECDynArray<CCWayPoint *> mediumMarks; // +0xF4 "char_med" waypoints, sorted by tag
+    ECBase::ECDynArray<CCWayPoint *> tallMarks;   // +0x104 "char_tall" waypoints, sorted by tag
+    ECBase::ECDynArray<CCWayPoint *> namedMarks;  // +0x114 "char_<creature tag>" waypoints
     SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
                          ObjectIDArrayMemberLookup>
         selectedPartyMember;                                     // +0x124 (destructor 0x00631910)

@@ -1059,16 +1059,16 @@ void GameModePartyPicker::SortAndPlaceEntries()
         }
 
         bool foundNamedMark = false;
-        for (unsigned j = 0; j < v114.size(); ++j)
+        for (unsigned j = 0; j < namedMarks.size(); ++j)
         {
-            CCWayPoint *mark = *v114.GetOrDefault(j);
+            CCWayPoint *mark = *namedMarks.GetOrDefault(j);
             ECBase::ECString markName(mark->tagText);
             // GatherStageMarks collects names prefixed with "char_".
             markName = markName.Right(markName.GetLength() - 5);
             if (markName.EqualsNoCase(name))
             {
-                CopyStageVector(position, &(*v114.GetOrDefault(j))->position);
-                CopyStageVector(orientation, &(*v114.GetOrDefault(j))->orientation);
+                CopyStageVector(position, &(*namedMarks.GetOrDefault(j))->position);
+                CopyStageVector(orientation, &(*namedMarks.GetOrDefault(j))->orientation);
                 foundNamedMark = true;
                 break;
             }
@@ -1080,30 +1080,30 @@ void GameModePartyPicker::SortAndPlaceEntries()
             {
             case 0: {
                 unsigned index = nextShort;
-                if (index < v0e4.size())
+                if (index < shortMarks.size())
                 {
-                    CopyStageVector(position, &(*v0e4.GetOrDefault(index))->position);
-                    CopyStageVector(orientation, &(*v0e4.GetOrDefault(index))->orientation);
+                    CopyStageVector(position, &(*shortMarks.GetOrDefault(index))->position);
+                    CopyStageVector(orientation, &(*shortMarks.GetOrDefault(index))->orientation);
                     nextShort = index + 1;
                 }
                 break;
             }
             case 2: {
                 unsigned index = nextTall;
-                if (index < v104.size())
+                if (index < tallMarks.size())
                 {
-                    CopyStageVector(position, &(*v104.GetOrDefault(index))->position);
-                    CopyStageVector(orientation, &(*v104.GetOrDefault(index))->orientation);
+                    CopyStageVector(position, &(*tallMarks.GetOrDefault(index))->position);
+                    CopyStageVector(orientation, &(*tallMarks.GetOrDefault(index))->orientation);
                     nextTall = index + 1;
                 }
                 break;
             }
             default: {
                 unsigned index = nextMedium;
-                if (index < v0f4.size())
+                if (index < mediumMarks.size())
                 {
-                    CopyStageVector(position, &(*v0f4.GetOrDefault(index))->position);
-                    CopyStageVector(orientation, &(*v0f4.GetOrDefault(index))->orientation);
+                    CopyStageVector(position, &(*mediumMarks.GetOrDefault(index))->position);
+                    CopyStageVector(orientation, &(*mediumMarks.GetOrDefault(index))->orientation);
                     nextMedium = index + 1;
                 }
                 break;
@@ -1156,8 +1156,8 @@ GameModePartyPicker::GameModePartyPicker(const GameModePartyPicker &other)
       hoveredEntry(other.hoveredEntry), showing(other.showing), leaving(other.leaving), chosenCount(other.chosenCount),
       savedCameraOrientation(CopySavedCamera(savedCameraPosition, other)), savedCameraFov(other.savedCameraFov),
       phaseTimer(other.phaseTimer), lastSoundTime(other.lastSoundTime), scratchWaypoint(other.scratchWaypoint),
-      v0e4(other.v0e4), v0f4(other.v0f4), v104(other.v104), v114(other.v114),
-      selectedPartyMember(other.selectedPartyMember), mouseOverName(other.mouseOverName),
+      shortMarks(other.shortMarks), mediumMarks(other.mediumMarks), tallMarks(other.tallMarks),
+      namedMarks(other.namedMarks), selectedPartyMember(other.selectedPartyMember), mouseOverName(other.mouseOverName),
       mouseOverDescription(other.mouseOverDescription), lockedPartyMembers(other.lockedPartyMembers)
 {
 }
@@ -1165,8 +1165,9 @@ GameModePartyPicker::GameModePartyPicker(const GameModePartyPicker &other)
 // FUNCTION: 0x0076BAB0
 GameModePartyPicker::GameModePartyPicker(GameModeController *a, CameraRig *b)
     : GameMode(a, b), entries(), savedCameraPosition(0.0f, 0.0f, 0.0f), savedCameraOrientation(0.0f, 0.0f, 0.0f, 1.0f),
-      lastSoundTime(0.0), v0e4(), v0f4(), v104(), v114(), selectedPartyMember(ECBase::ECDynArray<unsigned int>(0)),
-      mouseOverName(ECBase::ECString()), mouseOverDescription(ECBase::ECString()),
+      lastSoundTime(0.0), shortMarks(), mediumMarks(), tallMarks(), namedMarks(),
+      selectedPartyMember(ECBase::ECDynArray<unsigned int>(0)), mouseOverName(ECBase::ECString()),
+      mouseOverDescription(ECBase::ECString()),
       lockedPartyMembers(ECBase::ECDynArray<SmartData::Attribute<unsigned int> >(0))
 {
     modeNumber = 12;
@@ -1212,10 +1213,10 @@ void GameModePartyPicker::Leave(int arg)
     cameraRig->SetFOV(savedCameraFov, 0.0f, 0);
     CCModule *mod = g_clientExoApp->GetModule();
     mod->overrideArea->RestorePreviousActive();
-    v0e4.Clear(0);
-    v0f4.Clear(0);
-    v104.Clear(0);
-    v114.Clear(0);
+    shortMarks.Clear(0);
+    mediumMarks.Clear(0);
+    tallMarks.Clear(0);
+    namedMarks.Clear(0);
     SoundManager::Get()->SetCategoryPaused(L"ambient", false);
     SoundManager::Get()->SetCategoryPaused(L"vfxamb_combat", false);
     DeactivateInputMode(0, L"GameModePartyPicker");
@@ -1418,27 +1419,27 @@ void GameModePartyPicker::GatherStageMarks()
             ECBase::ECString tag = name;
             if (tag.EqualsNoCase(L"char_tall", 9))
             {
-                if (v104.IndexOf(mark) == -1)
-                    v104.push_back(mark);
+                if (tallMarks.IndexOf(mark) == -1)
+                    tallMarks.push_back(mark);
             }
             else if (tag.EqualsNoCase(L"char_med", 8))
             {
-                if (v0f4.IndexOf(mark) == -1)
-                    v0f4.push_back(mark);
+                if (mediumMarks.IndexOf(mark) == -1)
+                    mediumMarks.push_back(mark);
             }
             else if (tag.EqualsNoCase(L"char_short", 10))
             {
-                v0e4.FindOrAppend(mark);
+                shortMarks.FindOrAppend(mark);
             }
             else if (tag.EqualsNoCase(L"char_", 5))
             {
-                v114.FindOrAppend(mark);
+                namedMarks.FindOrAppend(mark);
             }
         }
     }
-    v0e4.Sort(StageMarkTagLess());
-    v0f4.Sort(StageMarkTagLess());
-    v104.Sort(StageMarkTagLess());
+    shortMarks.Sort(StageMarkTagLess());
+    mediumMarks.Sort(StageMarkTagLess());
+    tallMarks.Sort(StageMarkTagLess());
 }
 
 // FUNCTION: 0x0076CF40
