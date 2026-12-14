@@ -87,8 +87,8 @@ wchar_t *__cdecl OC3Ent::Face::FxWString::WidenChars(wchar_t *dst, const char *s
 OC3Ent::Face::FxWString::FxWString(const char *ansi)
 {
     unsigned int n = strlen(ansi);
-    unk4 = (n + 1) * 2;
-    data = static_cast<wchar_t *>(FxAlloc(unk4));
+    allocatedBytes = (n + 1) * 2;
+    data = static_cast<wchar_t *>(FxAlloc(allocatedBytes));
     WidenChars(data, ansi, n);
     data[n] = 0;
 }
@@ -98,9 +98,9 @@ OC3Ent::Face::FxWString::~FxWString()
 {
     if (data)
     {
-        OC3Ent::Face::FxFree(data, unk4);
+        OC3Ent::Face::FxFree(data, allocatedBytes);
         data = 0;
-        unk4 = 0;
+        allocatedBytes = 0;
     }
 }
 

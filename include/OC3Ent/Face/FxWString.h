@@ -9,7 +9,7 @@ class FxWString
 {
   public:
     wchar_t *data;
-    int unk4;
+    int allocatedBytes; // +0x4: (length + 1) * 2, passed to FxAlloc and FxFree
     static wchar_t *__cdecl WidenChars(wchar_t *dst, const char *src,
                                        unsigned int count); // 0x0084C660
     FxWString(const char *ansi);                            // 0x0084C6A0
