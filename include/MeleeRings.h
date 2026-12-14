@@ -26,7 +26,7 @@ class MeleeRings
     MeleeRing *At(unsigned);
     MeleeRing *NearestUsableRing(const Math::Vector4f *);
     unsigned char ClaimNearest(Math::Vector4f *, unsigned int, unsigned int, Math::Vector4f *, float, float, bool);
-    __forceinline MeleeRing *&Slot(unsigned i)
+    MeleeRing *&Slot(unsigned i)
     {
         return rings[i];
     }

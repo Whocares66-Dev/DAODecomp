@@ -931,7 +931,29 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
         d.z = scaled.z;
         _mm_store_ps(&q.x, _mm_add_ps(base, d.v));
     }
-    markPlaces(id, p, q, radius, dist);
+    unsigned int i = 0;
+    ECBase::ECDynArray<int> hits(i);
+    hits.ReserveIfAboveSize(places.Size() >> 1);
+    PlacesCoveredBy(&hits, &q, radius);
+    unsigned int count = hits.InlineSize();
+    for (i = 0; i < count; ++i)
+    {
+        Place *pl = places[hits[i]];
+        if (pl->slot.id == 0xffffffff || dist < pl->slot.val)
+        {
+            pl->slot.val = dist;
+            pl->slot.id = id;
+        }
+        pl->claimId = -1;
+        pl->claimMarginId = -1;
+        pl->bodyMarginId = -1;
+    }
+    if (count > 0)
+    {
+        unsigned int idx = PlaceOfPoint(&p);
+        unsigned int h = (count - 1) >> 1;
+        MarkMargin((int)(idx - h) - 1, (int)(idx + h + 1), id);
+    }
 }
 
 // From src/Game/0x007CCAE0_MeleeRings_Clear.cpp

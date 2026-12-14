@@ -50,7 +50,7 @@ class MeleeRing
             val = 65505.0f;
             id = 0xffffffff;
         }
-        __forceinline void Clear()
+        void Clear()
         {
             val = 65505.0f;
             id = 0xffffffff;
@@ -88,32 +88,6 @@ class MeleeRing
                float offset, bool claim);
     void GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float start, float end);
     void PlacesCoveredBy(ECBase::ECDynArray<int> *out, Math::Vector4f *point, float radius);
-    __forceinline void markPlaces(unsigned int id, Math::Vector4f &p, Math::Vector4f &q, float radius, float dist)
-    {
-        unsigned int i = 0;
-        ECBase::ECDynArray<int> hits(i);
-        hits.ReserveIfAboveSize(places.Size() >> 1);
-        PlacesCoveredBy(&hits, &q, radius);
-        unsigned int count = hits.InlineSize();
-        for (i = 0; i < count; ++i)
-        {
-            Place *pl = places[hits[i]];
-            if (pl->slot.id == 0xffffffff || dist < pl->slot.val)
-            {
-                pl->slot.val = dist;
-                pl->slot.id = id;
-            }
-            pl->claimId = -1;
-            pl->claimMarginId = -1;
-            pl->bodyMarginId = -1;
-        }
-        if (count > 0)
-        {
-            unsigned int idx = PlaceOfPoint(&p);
-            unsigned int h = (count - 1) >> 1;
-            MarkMargin((int)(idx - h) - 1, (int)(idx + h + 1), id);
-        }
-    }
     void MarkPerceivedBody(unsigned int id, const Math::Vector4f &position, float radius);
     // +0x0 centre (declared above)
     float radius;                            // +0x10
