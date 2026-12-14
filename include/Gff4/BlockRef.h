@@ -179,7 +179,7 @@ class BlockRef
     unsigned int GetListCount();                                       // 0x004DB2A0
     void ResizeList(unsigned int count);                               // 0x004DD730
     bool RemoveListElement(unsigned int index);                        // 0x004DD810
-    BlockRef *AppendStructListElement(BlockRef *outRef);               // 0x004DD910
+    BlockRef AppendStructListElement();                                // 0x004DD910
     BlockRef *GetStructListElement(BlockRef *out, unsigned int index); // 0x004DB2E0
     GenericBlockRef GetGenericListElement(unsigned int index);         // 0x004DA1C0
     void SetListUInt8(unsigned int index, const unsigned char &value); // 0x004782F0

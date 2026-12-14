@@ -57,8 +57,8 @@ static inline void SetText(BlockRef &item, unsigned field, const ECString &value
 
 static inline BlockRef AppendEntry(BlockRef &list)
 {
-    BlockRef added, entry;
-    list.AppendStructListElement(&added);
+    BlockRef entry;
+    list.AppendStructListElement();
     list.GetStructListElement(&entry, list.GetListCount() - 1);
     return entry;
 }
@@ -610,6 +610,14 @@ unsigned long long Gff4::Block::ReadUInt64Checked(unsigned int offset, TypeWord 
     return 0;
 }
 
+static inline void UnpackAreaRef(const Gff4::BlockRef &source, Gff4::Block *&block, unsigned int &blockOffset,
+                                 unsigned int &typeWord)
+{
+    blockOffset = source.blockOffset;
+    block = source.block;
+    typeWord = source.offset;
+}
+
 // FUNCTION: 0x006439A0
 Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool create)
 {
@@ -696,18 +704,11 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
                     goto missing;
                 created.NewStructBlock(s_areaTemplate);
                 BlockRef result;
-                BlockRef *handle = created.ResolveStruct(&result);
-                blockOffset = handle->blockOffset;
-                block = handle->block;
-                typeWord = handle->offset;
+                UnpackAreaRef(*created.ResolveStruct(&result), block, blockOffset, typeWord);
             }
             else if (structList.block)
             {
-                BlockRef result;
-                BlockRef *handle = structList.AppendStructListElement(&result);
-                blockOffset = handle->blockOffset;
-                block = handle->block;
-                typeWord = handle->offset;
+                UnpackAreaRef(structList.AppendStructListElement(), block, blockOffset, typeWord);
             }
             else
                 goto missing;
@@ -745,10 +746,7 @@ void SaveGame::ForScript_LogStoryEvent(unsigned int a, const ECBase::ECString *b
         if (list.block != 0)
         {
             Gff4::BlockRef entry;
-            {
-                Gff4::BlockRef added;
-                list.AppendStructListElement(&added);
-            }
+            list.AppendStructListElement();
             list.GetStructListElement(&entry, list.GetListCount() - 1);
             if (entry.block != 0)
             {

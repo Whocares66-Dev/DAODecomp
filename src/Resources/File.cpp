@@ -1772,13 +1772,13 @@ bool Gff4::BlockRef::RemoveListElement(unsigned int index)
 }
 
 // FUNCTION: 0x004DD910
-Gff4::BlockRef *Gff4::BlockRef::AppendStructListElement(BlockRef *outRef)
+Gff4::BlockRef Gff4::BlockRef::AppendStructListElement()
 {
-    unsigned int n = GetListCount();
-    n = n + 1;
-    ResizeList(n);
-    GetStructListElement(outRef, n);
-    return outRef;
+    const unsigned int count = GetListCount() + 1;
+    ResizeList(count);
+    BlockRef element;
+    GetStructListElement(&element, count);
+    return element;
 }
 
 // FUNCTION: 0x004DD940
