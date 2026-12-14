@@ -1,5 +1,12 @@
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/EclipseUmbraScene.h"
+#include "Umbra/Camera.h"
+#include "Umbra/Cell.h"
+#include "Umbra/Matrix4x4.h"
+#include "Umbra/OBBModel.h"
+#include "Umbra/ReferenceCount.h"
+#include "Umbra/SphereModel.h"
+#include "Umbra/Vector.h"
 #include "ECBase/ECList.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics.h"
@@ -20,13 +27,6 @@
 #include "Renderer/OrthogonalCamera.h"
 #include "Renderer/ShadowMaps.h"
 #include "SpeedTree.h"
-#include "Umbra/Camera.h"
-#include "Umbra/Cell.h"
-#include "Umbra/Matrix4x4.h"
-#include "Umbra/OBBModel.h"
-#include "Umbra/ReferenceCount.h"
-#include "Umbra/SphereModel.h"
-#include "Umbra/Vector.h"
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
 

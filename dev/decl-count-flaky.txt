@@ -185,3 +185,9 @@
 # headers swapped the same loads at 0x0063E5B0 +0x190. Restoring just those
 # headers reproduces the original order. Taking a const Floaty reference in
 # MessageCount and reading its target there matches all 5435 bytes again.
+# 2026-12-14. Returning Vector3::ProjectOnto by value swaps the two loads
+# at EclipseUmbraScene::AddNode +0x51E and TreeInstanceArray::Resize +0x106.
+# Restoring only the old Vector3.h fixes both. Keep the seven Umbra headers
+# after EclipseUmbraScene.h and the Gff4 headers after IRoomLayout.h.
+# FloatyLayer::Update also needs MessageCount to take the target directly
+# with the new ProjectOnto and Distance2D declarations (0x0063E5B0 +0x190).
