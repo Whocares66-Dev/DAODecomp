@@ -16,14 +16,13 @@
 #include "Math/Math.h"
 #include "World.h"
 
-extern const float DAT_00B23A50;
-
-// CProjectile tuning constants in .rdata (0x00B23A40..0x00B23A60; 0x00B23A50 = 0.75f is DAT_00B23A50 in
-// GameConstants.cpp). External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+// CProjectile tuning constants in .rdata (0x00B23A40..0x00B23A60).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kProjectileGravityZ = -9.81f;            // 0x00B23A40
 extern const float DAT_00B23A44 = 0.2f;                     // 0x00B23A44 (ScatterMissAim::s_minScatterScale)
 extern const float kProjectileScatterDistance = 10.0f;      // 0x00B23A48
 extern const float DAT_00B23A4C = 0.01f;                    // 0x00B23A4C (UpdateFlying::s_arrivalDistance)
+extern const float DAT_00B23A50 = 0.75f;                    // 0x00B23A50 (minimum alpha fade in seconds)
 extern const float kProjectileMinModelWidth = 0.1f;         // 0x00B23A54
 extern const float kProjectileHalfExtentScale = 0.5f;       // 0x00B23A58
 extern const unsigned int kProjectileStaticMask = 0x1024;   // 0x00B23A5C
@@ -239,9 +238,6 @@ Math::Vector4f CProjectile::ComputeStuckPosition(const Math::Vector4f &hitPoint)
     return result;
 }
 
-#pragma float_control(push)
-#pragma float_control(precise, off)
-
 // From src/Game/0x007E6B40_CProjectile_BeginCessation.cpp
 // FUNCTION: 0x007E6B40
 void CProjectile::BeginCessation()
@@ -249,22 +245,16 @@ void CProjectile::BeginCessation()
     AnimBase *anim = GetAnimation();
     if (anim->HasAnimationById(0x1f7, L""))
     {
-        int len = anim->GetNodeLengthById(0x1f7);
-        cessationLength = (float)len * DAT_00AE7118;
+        const int lengthMilliseconds = anim->GetNodeLengthById(0x1f7);
+        cessationLength = static_cast<float>(lengthMilliseconds * DAT_00AE7118);
         Play(0x1f7, 1.0f, -1.0f, 1);
     }
 
     ProjectileCache::ProjectileEntry *entry = GetProjectileEntry(projectileRow);
     if (entry->alphaFade)
-    {
-        const float minimum = DAT_00B23A50;
-        volatile float fadeSeconds = minimum < cessationLength ? cessationLength : minimum;
-        cessationLength = fadeSeconds;
-    }
+        cessationLength = cessationLength > DAT_00B23A50 ? cessationLength : DAT_00B23A50;
     state = 4;
 }
-
-#pragma float_control(pop)
 
 // From src/Game/0x007E6C60_CProjectile_UpdateImpactTimer.cpp
 // FUNCTION: 0x007E6C60
