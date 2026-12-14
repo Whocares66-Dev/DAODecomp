@@ -166,12 +166,7 @@ Messages::Message *WorldMapPreTransitionMessage::Create()
 }
 
 // FUNCTION: 0x006FFEE0
-// Inline linkage keeps VC8 from propagating the callee's register usage into
-// RegisterClass 0x00701620.
-inline __declspec(noinline) Messages::ClassInfo *WorldMap::StaticClassInfo()
-{
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
-}
+inline DAO_IMPLEMENT_CLASS_INFO(WorldMap, SmartData::SmartObject::StaticClassInfo());
 
 // FUNCTION: 0x006FFF40
 void WorldMap::ForScript_OpenPrimaryWorldMap()
