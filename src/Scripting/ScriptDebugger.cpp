@@ -115,26 +115,23 @@ char *ScriptDebugger::FindLineEnd(char *text, unsigned int length, unsigned int 
         {
             ++pos;
             ++p;
-            if (pos >= length)
-                goto done;
-            if (*p != '\r')
-                goto done;
+            if (pos < length && *p == '\r')
+            {
+                ++p;
+                ++pos;
+            }
         }
-        else
+        else if (*p == '\r')
         {
-            if (*p != '\r')
-                goto done;
             ++pos;
             ++p;
-            if (pos >= length)
-                goto done;
-            if (*p != '\n')
-                goto done;
+            if (pos < length && *p == '\n')
+            {
+                ++p;
+                ++pos;
+            }
         }
-        ++p;
-        ++pos;
     }
-done:
     *outNext = pos;
     return p;
 }
@@ -272,35 +269,35 @@ int ScriptDebugger::AllocVariableSlot()
             return i;
     }
     int n = oldCount + 0x20;
-    int *a = new int[n];
-    int *b = new int[n];
-    int *c = new int[n];
-    int *d = new int[n];
-    ECBase::ECString *w1 = new ECBase::ECString[n];
-    ECBase::ECString *w2 = new ECBase::ECString[n];
-    ECBase::ECString *w3 = new ECBase::ECString[n];
-    ECBase::ECString *w4 = new ECBase::ECString[n];
+    int *newSlotAvailable = new int[n];
+    int *newSeenInFrame = new int[n];
+    int *newExpanded = new int[n];
+    int *newSlots = new int[n];
+    ECBase::ECString *newNames = new ECBase::ECString[n];
+    ECBase::ECString *newTypes = new ECBase::ECString[n];
+    ECBase::ECString *newIds = new ECBase::ECString[n];
+    ECBase::ECString *newValues = new ECBase::ECString[n];
     for (i = 0; i < variableCapacity; i++)
     {
-        a[i] = slotAvailable[i];
-        b[i] = seenInFrame[i];
-        c[i] = expanded[i];
-        d[i] = slots[i];
-        w1[i] = variableNames[i];
-        w2[i] = types[i];
-        w3[i] = variableIds[i];
-        w4[i] = lastVariableValues[i];
+        newSlotAvailable[i] = slotAvailable[i];
+        newSeenInFrame[i] = seenInFrame[i];
+        newExpanded[i] = expanded[i];
+        newSlots[i] = slots[i];
+        newNames[i] = variableNames[i];
+        newTypes[i] = types[i];
+        newIds[i] = variableIds[i];
+        newValues[i] = lastVariableValues[i];
     }
     for (i = variableCapacity; i < n; i++)
     {
-        a[i] = 1;
-        b[i] = 0;
-        c[i] = 0;
-        d[i] = -1;
-        w1[i].Assign(L"");
-        w2[i].Assign(L"");
-        w3[i].Assign(L"");
-        w4[i].Assign(L"");
+        newSlotAvailable[i] = 1;
+        newSeenInFrame[i] = 0;
+        newExpanded[i] = 0;
+        newSlots[i] = -1;
+        newNames[i].Assign(L"");
+        newTypes[i].Assign(L"");
+        newIds[i].Assign(L"");
+        newValues[i].Assign(L"");
     }
     if (slotAvailable)
         ::operator delete(slotAvailable);
@@ -319,14 +316,14 @@ int ScriptDebugger::AllocVariableSlot()
     if (lastVariableValues)
         delete[] lastVariableValues;
     variableCapacity = n;
-    slotAvailable = a;
-    seenInFrame = b;
-    expanded = c;
-    slots = d;
-    variableNames = w1;
-    types = w2;
-    variableIds = w3;
-    lastVariableValues = w4;
+    slotAvailable = newSlotAvailable;
+    seenInFrame = newSeenInFrame;
+    expanded = newExpanded;
+    slots = newSlots;
+    variableNames = newNames;
+    types = newTypes;
+    variableIds = newIds;
+    lastVariableValues = newValues;
     return oldCount;
 }
 
@@ -1358,7 +1355,7 @@ int ScriptDebugger::ProcessCommand(int *pos)
             {
                 *pos = *pos + 1;
                 SelectFrame(frame - 1, 0);
-                goto done;
+                return 1;
             }
         }
         offset = *pos;
@@ -1387,7 +1384,7 @@ int ScriptDebugger::ProcessCommand(int *pos)
                     this->sendLength = size + 9;
                     owner->implementer->SendToDebugger(sendBuffer, sendLength);
                 }
-                goto done;
+                return 1;
             }
         }
         offset = *pos;
@@ -1399,7 +1396,8 @@ int ScriptDebugger::ProcessCommand(int *pos)
             {
                 if (p[3] == 'e')
                 {
-                    goto success;
+                    *pos = offset + 4;
+                    return 0;
                 }
             }
             else if (operation == '2')
@@ -1418,11 +1416,7 @@ int ScriptDebugger::ProcessCommand(int *pos)
         }
     }
     *pos = 0x1000;
-done:
     return 1;
-success:
-    *pos = offset + 4;
-    return 0;
 }
 
 // FUNCTION: 0x00A406D0
