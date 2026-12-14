@@ -2185,59 +2185,55 @@ void CCCreatureStats::LoadFromStruct(Gff4::BlockRef *structure)
 // FUNCTION: 0x0071EF00
 void CCCreatureStats::RemoveAbility(unsigned int ability, int type, ECBase::ECString *tag, int mode)
 {
-    unsigned int ab = static_cast<volatile unsigned int &>(ability);
-    ECBase::ECString *volatile tg = tag;
-    int abilityType = GetAbilityType(ab, type);
-    if (HasAbility(ab, abilityType))
+    int abilityType = GetAbilityType(ability, type);
+    const bool known = HasAbility(ability, abilityType);
+    if (known)
     {
         if (mode != 2)
         {
-            QueueAbilityAcquiredEvent(ab, -1, -1);
-            ApplyPassive(ab, appliedStyleCondition, false);
+            QueueAbilityAcquiredEvent(ability, -1, -1);
+            ApplyPassive(ability, appliedStyleCondition, false);
+            ECBase::ECString itemTag;
+            if (tag)
+                itemTag = *tag;
+            Cooldowns()->Remove(ability, &itemTag);
+            ECBase::ECDynArray<unsigned int> *vec = GetAbilityList(GetAbilityType(ability, abilityType));
+            vec->RemoveValue(ability);
+            CCCreature *cr = creature;
+            unsigned int v = cr->CGameObject_data.Get();
+            if (cr->GetParty()->IsInParty(v))
             {
-                ECBase::ECString s;
-                if (tag)
-                    s = *tag;
-                Cooldowns()->Remove(ab, &s);
-                ECBase::ECDynArray<unsigned int> *vec = GetAbilityList(GetAbilityType(ab, abilityType));
-                vec->RemoveValue(ability);
-                CCCreature *cr = creature;
-                unsigned int v = cr->CGameObject_data.Get();
-                if (cr->GetParty()->IsInParty(v))
+                creature->GetParty()->UpdateSurvival();
+            }
+            int guiType = 0;
+            g_rules->GetInt(1, ability, 0xde32796d, &guiType);
+            ECBase::ECString animationTree;
+            g_rules->GetString(0x6f, guiType, 0x70f463fa, &animationTree);
+            if (animationTrees.Contains(animationTree))
+            {
+                animationTrees[animationTree] -= 1;
+                if (animationTrees[animationTree] == 0)
                 {
-                    creature->GetParty()->UpdateSurvival();
-                }
-                int guiType = 0;
-                g_rules->GetInt(1, ab, 0xde32796d, &guiType);
-                ECBase::ECString animationTree;
-                g_rules->GetString(0x6f, guiType, 0x70f463fa, &animationTree);
-                if (animationTrees.Contains(animationTree))
-                {
-                    animationTrees[animationTree] -= 1;
-                    if (animationTrees[animationTree] == 0)
-                    {
-                        creature->ApplyAnimationTree(2, &animationTree, false);
-                        animationTrees.erase(animationTree);
-                    }
-                }
-                CreatureAbilities *ca = creatureAbilities;
-                if (ca)
-                {
-                    if (mode == 1 || (abilityType == 4 && ca->HasQuickslotFor(ab, tg)))
-                    {
-                        if (mode == 1 && abilityType != 4)
-                            ca->RemoveQuickslotsFor(ab, tg);
-                        creatureAbilities->DetachInstanceCooldown(ab, abilityType, tg);
-                    }
+                    creature->ApplyAnimationTree(2, &animationTree, false);
+                    animationTrees.erase(animationTree);
                 }
             }
-            tag = tg;
+            CreatureAbilities *ca = creatureAbilities;
+            if (ca)
+            {
+                if (mode == 1 || (abilityType == 4 && ca->HasQuickslotFor(ability, tag)))
+                {
+                    if (mode == 1 && abilityType != 4)
+                        ca->RemoveQuickslotsFor(ability, tag);
+                    creatureAbilities->DetachInstanceCooldown(ability, abilityType, tag);
+                }
+            }
         }
         if (mode != 1 && creatureAbilities)
         {
-            creatureAbilities->RemoveAbility(ab, abilityType, tag);
+            creatureAbilities->RemoveAbility(ability, abilityType, tag);
         }
-        RemoveQueuedAbilityCommands(ab);
+        RemoveQueuedAbilityCommands(ability);
     }
 }
 
