@@ -36,7 +36,7 @@ template <class T> __forceinline FxArrayBase<T>::FxArrayBase(const FxArrayBase &
     CopyFxStringBuffer(*this, src);
 }
 
-template <class T> inline __declspec(noinline) FxArrayBase<T>::FxArrayBase(const FxArrayBase &src)
+template <class T> FxArrayBase<T>::FxArrayBase(const FxArrayBase &src)
 {
     CopyFxStringBuffer(*this, src);
 }
