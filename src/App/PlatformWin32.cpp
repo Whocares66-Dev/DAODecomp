@@ -684,7 +684,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
     switch (msg)
     {
     case WM_HOTKEY:
-        if (wp != 0xfffffffe && wp != 0xffffffff && HIWORD(lp) == VK_SNAPSHOT)
+        if (wp != IDHOT_SNAPDESKTOP && wp != IDHOT_SNAPWINDOW && HIWORD(lp) == VK_SNAPSHOT)
         {
             hotkeyStateCode = 0x20000;
             hotkeyState.SetKeyboard(hotkeyStateCode);

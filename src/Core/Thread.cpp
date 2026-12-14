@@ -48,7 +48,7 @@ Multithreading::Thread::Thread(unsigned int index, const ECBase::ECString &n, bo
     self = this;
     threadId = 0;
     threadHandle =
-        CreateThread(0, 0, (LPTHREAD_START_ROUTINE)ThreadProc, this, ((suspended == 1 ? 0 : -4) + 4), &threadId);
+        CreateThread(0, 0, (LPTHREAD_START_ROUTINE)ThreadProc, this, suspended == 1 ? CREATE_SUSPENDED : 0, &threadId);
 }
 
 // From src/Core/0x004E6240_Multithreading_Thread_Resume.cpp
