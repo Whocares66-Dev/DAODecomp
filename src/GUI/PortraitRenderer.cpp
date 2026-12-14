@@ -55,13 +55,13 @@ void PortraitRenderer::UpdateGraphicsObject()
 
 static inline Vector3f Scaled(const Math::Vector4f &v, float scale)
 {
-    return Vector3f(v.x * scale, v.y * scale, scale * v.z);
+    return Vector3f(v.x * scale, v.y * scale, v.z * scale);
 }
 
 static inline Vector3f Cartesian(const Math::Vector4f &point)
 {
-    float inverseW = point.w != 0.0f ? 1.0f / point.w : 1.0f;
-    return Vector3f(inverseW * point.x, point.y * inverseW, inverseW * point.z);
+    const float inverseW = point.w != 0.0f ? 1.0f / point.w : 1.0f;
+    return Scaled(point, inverseW);
 }
 
 // FUNCTION: 0x007F3130
@@ -75,8 +75,7 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
     {
         int row = cameraRow;
         bool changed = false;
-        ECBase::ECString *tag = &sourceCreature->tagText;
-        if (*tag != &g_TagPaperdoll)
+        if (*GetTag(sourceCreature) != &g_TagPaperdoll)
         {
             CCCreature *source = sourceCreature;
             CAppearance *appearance = source->appearance;
