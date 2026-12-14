@@ -381,20 +381,18 @@ int CSSubActionHandler::AimWait(SubAction *subAction, CCObject *owner)
     {
         return 1;
     }
-    Math::Vector4f pt, delta, out, result;
+    Math::Vector4f pt, delta, out;
     Math::Vector4f facing;
     unsigned int id = subAction->data->GetObject(0);
     CCObject *target = g_clientExoApp->GetObjectById(id);
-    result.x = 0.0f;
-    result.y = 0.0f;
-    result.z = 0.0f;
+    Math::Vector4f result(0.0f, 0.0f, 0.0f);
     if (target != 0)
     {
         if (target->ForScript_IsDead() != 0)
             return -7;
         if (!Combat::LineOfSight(obj, target, id, 0))
             return -1;
-        _mm_store_ps(&pt.x, _mm_sub_ps(_mm_load_ps(&target->position.x), _mm_load_ps(&obj->position.x)));
+        _mm_store_ps(&pt.x, _mm_sub_ps(target->position.v, obj->position.v));
         result.v = Vector3::Normalized(&delta, &pt)->v;
     }
     else
@@ -406,7 +404,7 @@ int CSSubActionHandler::AimWait(SubAction *subAction, CCObject *owner)
         pt.z = p->z;
         if (!Combat::LineOfSightToPoint(obj, &pt, 0xffffffff))
             return -1;
-        _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&pt.x), _mm_load_ps(&obj->position.x)));
+        _mm_store_ps(&delta.x, _mm_sub_ps(pt.v, obj->position.v));
         result.v = Vector3::Normalized(&out, &delta)->v;
     }
 
@@ -786,22 +784,21 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
 }
 
 // FUNCTION: 0x007A3090
-unsigned char SubActions::WithinBand(const Math::Vector4f *a, const Math::Vector4f *b, float p3, float p4)
+unsigned char SubActions::WithinBand(const Math::Vector4f *a, const Math::Vector4f *b, float outerRange,
+                                     float innerRange)
 {
     Math::Vector4f d;
-    _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&b->x), _mm_load_ps(&a->x)));
+    _mm_store_ps(&d.x, _mm_sub_ps(b->v, a->v));
     d.z = 0.0f;
-    float sum = d.y * d.y + d.x * d.x + d.z * d.z;
-    float s = sqrt(sum);
-    const double band = 0.05f;
-    double lo = p4 - band;
+    const float sum = d.y * d.y + d.x * d.x + d.z * d.z;
+    const float distance = sqrt(sum);
+    const double tolerance = 0.05f;
+    double lo = innerRange - tolerance;
     if (lo < 0.0)
     {
         lo = 0.0;
     }
-    int ok = (lo <= s) ? 1 : 0;
-    int res = (s <= p3 + band) ? 1 : 0;
-    return res & ok;
+    return (lo <= distance) & (distance <= outerRange + tolerance);
 }
 
 // FUNCTION: 0x007A3130
