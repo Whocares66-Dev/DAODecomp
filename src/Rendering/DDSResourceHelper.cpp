@@ -696,14 +696,12 @@ namespace TexManager
 static inline unsigned int CompressedSize(unsigned int width, const volatile unsigned int &storedHeight,
                                           const DDSFormat *format)
 {
-    unsigned int blockSize = format->blockDim;
+    const unsigned int blockSize = format->blockDim;
     unsigned int paddedWidth = blockSize;
     if (blockSize <= width)
         paddedWidth = width;
-    unsigned int paddedHeight = storedHeight;
-    if (blockSize > paddedHeight)
-        paddedHeight = blockSize;
-    return (((paddedWidth / blockSize) * paddedHeight) / blockSize) * format->destinationBytes;
+    const unsigned int paddedHeight = MaxU(blockSize, storedHeight);
+    return paddedWidth / blockSize * paddedHeight / blockSize * format->destinationBytes;
 }
 
 // FUNCTION: 0x0084BD50
@@ -712,9 +710,9 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
                                                              int keepSmallMips)
 {
     unsigned int levels = 1;
-    unsigned int initialHeight = header->height;
+    const unsigned int initialHeight = header->height;
     unsigned int height = initialHeight;
-    unsigned width = header->width;
+    const unsigned width = header->width;
     if (width <= device->GetCapabilities()->maxTextureWidth &&
         initialHeight <= device->GetCapabilities()->maxTextureHeight)
     {
@@ -726,7 +724,7 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
                 --levels;
         }
 
-        unsigned int initialCount = CompressedSize(width, height, format);
+        const unsigned int initialCount = CompressedSize(width, height, format);
         Graphics::TextureCubeMap *texture =
             device->CreateTextureCubeMap(header->width, levels, 0, format->driverFormat, keepSmallMips);
         if (texture)
@@ -748,16 +746,10 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
                     texture->LockFace(face, level, &region, &locked, 0);
                     memcpy(locked.pBits, source, count);
                     texture->UnlockFace(face, level);
-                    int halfWidth = mipWidth >> 1;
-                    if (halfWidth > 0)
-                        mipWidth = halfWidth;
-                    else
-                        mipWidth = 1;
-                    int halfHeight = height >> 1;
-                    if (halfHeight > 0)
-                        height = halfHeight;
-                    else
-                        height = 1;
+                    const int halfWidth = mipWidth >> 1;
+                    mipWidth = halfWidth > 0 ? halfWidth : 1;
+                    const int halfHeight = height >> 1;
+                    height = halfHeight > 0 ? halfHeight : 1;
                     source += count;
                     count = ((MaxU(format->blockDim, mipWidth) / format->blockDim) * MaxU(format->blockDim, height) /
                              format->blockDim) *
