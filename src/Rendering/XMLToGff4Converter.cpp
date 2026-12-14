@@ -124,6 +124,11 @@ static inline Gff4::FlatRef NullRef()
     return ref;
 }
 
+static inline void SetDwordValueById(Gff4::FlatRef *out, unsigned int id, unsigned int value)
+{
+    out->SetDwordField(FindField(*out, id), &value);
+}
+
 static inline void StoreVector(Gff4::FlatRef &ref, unsigned int id, const Math::Vector4f &v, float w)
 {
     Math::Vector4f value(v.x, v.y, v.z, w);
@@ -845,7 +850,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     text = xmlNode->GetAttribute(L"LinearLimit", g_emptyString);
     Math::Vector4f linearLimit(0.0f, 0.0f, 0.0f, 1.0f);
     if (text.empty())
-        memcpy(&linearLimit, GetZeroVector4(), sizeof(linearLimit));
+        linearLimit = *GetZeroVector4();
     else
         ParseVector4Text(text, &linearLimit.x);
 
@@ -865,7 +870,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     text = xmlNode->GetAttribute(L"Swing1Limit", g_emptyString);
     Math::Vector4f swing1Limit(0.0f, 0.0f, 0.0f, 1.0f);
     if (text.empty())
-        memcpy(&swing1Limit, GetZeroVector4(), sizeof(swing1Limit));
+        swing1Limit = *GetZeroVector4();
     else
         ParseVector4Text(text, &swing1Limit.x);
 
@@ -875,7 +880,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     text = xmlNode->GetAttribute(L"Swing2Limit", g_emptyString);
     Math::Vector4f swing2Limit(0.0f, 0.0f, 0.0f, 1.0f);
     if (text.empty())
-        memcpy(&swing2Limit, GetZeroVector4(), sizeof(swing2Limit));
+        swing2Limit = *GetZeroVector4();
     else
         ParseVector4Text(text, &swing2Limit.x);
 
@@ -1067,8 +1072,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointPulley(XML_Document_Nod
         SetFloatFieldById(ref, Gff4::FieldId::MMHJointPulleyRatio, ratio);
         SetFloatFieldById(ref, Gff4::FieldId::MMHJointPulleyMotorVelTarget, limit);
         SetFloatFieldById(ref, Gff4::FieldId::MMHJointPulleyMotorMaxForce, force);
-        unsigned char motorOn = motorFlag != 0;
-        ref->SetByteFieldById(Gff4::FieldId::MMHJointPulleyMotorFreeSpin, motorOn);
+        ref->SetByteFieldById(Gff4::FieldId::MMHJointPulleyMotorFreeSpin, motorFlag != 0);
         SetDwordFieldById(ref, Gff4::FieldId::MMHJointPulleyPulleyFlags, flags);
     }
 }
@@ -1161,13 +1165,11 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointRevolute(XML_Document_N
         SetFloatFieldById(ref, Gff4::FieldId::MMHJointRevoluteProjectionAngle, angle);
     }
     {
-        unsigned modeValue = mode;
-        SetDwordFieldById(ref, Gff4::FieldId::MMHJointRevoluteProjectionMode, modeValue);
+        SetDwordValueById(ref, Gff4::FieldId::MMHJointRevoluteProjectionMode, mode);
         SetVectorField(ref, Gff4::FieldId::MMHJointRevoluteSpring, spring);
         SetFloatFieldById(ref, Gff4::FieldId::MMHJointRevoluteMotorVelTarget, force);
         SetFloatFieldById(ref, Gff4::FieldId::MMHJointRevoluteMotorMaxForce, velocity);
-        unsigned char freeSpinOn = freeSpin != 0;
-        ref->SetByteFieldById(Gff4::FieldId::MMHJointRevoluteMotorFreeSpin, freeSpinOn);
+        ref->SetByteFieldById(Gff4::FieldId::MMHJointRevoluteMotorFreeSpin, freeSpin != 0);
         SetDwordFieldById(ref, Gff4::FieldId::MMHJointRevoluteRevoluteFlags, flags);
     }
 }
@@ -1236,10 +1238,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical(XML_Document_
     SetVectorField(ref, Gff4::FieldId::MMHJointSphericalTwistSwing, twistSpring);
     SetVectorField(ref, Gff4::FieldId::MMHJointSphericalSwingSpring, swingSpring);
     SetVectorField(ref, Gff4::FieldId::MMHJointSphericalJointSpring, jointSpring);
-    {
-        unsigned int projectionMode = mode;
-        SetDwordFieldById(ref, Gff4::FieldId::MMHJointSphericalProjectionMode, projectionMode);
-    }
+    SetDwordValueById(ref, Gff4::FieldId::MMHJointSphericalProjectionMode, mode);
     SetDwordFieldById(ref, Gff4::FieldId::MMHJointSphericalSphereFlags, flags);
 }
 
@@ -2096,11 +2095,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeCloth(XML_Document_Node 
 
 namespace GraphicsStructures
 {
-static inline void SetDwordValueById(Gff4::FlatRef *out, unsigned int id, unsigned int value)
-{
-    out->SetDwordField(FindField(*out, id), &value);
-}
-
 // FUNCTION: 0x005A4070
 void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRef *out)
 {
