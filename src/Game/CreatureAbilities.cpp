@@ -320,23 +320,7 @@ bool CreatureAbilities::CanUseItem(int abilityId, CCCreature *creature, ECString
 
 // FUNCTION: 0x0062AAF0 std::_Tree<std::_Tmap_traits<int,QuickslotEntry *,std::less<int>,std::allocator<std::pair<int const ,QuickslotEntry *> >,0> >::find
 
-// FUNCTION: 0x0062AB60
-template <class T> unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, const T &defaultValue)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = view.FindFieldById(fieldId);
-    if (field != 0)
-    {
-        return block->ReadByteChecked(blockOffset + GetFieldOffset(field), field->typeWord);
-    }
-    // On a miss 0x0062ABAD reads the first byte of the fallback object.
-    // LoadProfileAddinList and LoadProfileOfferList pass an empty ECString.
-    unsigned char value;
-    memcpy(&value, &defaultValue, sizeof(value));
-    return value;
-}
-
+// FUNCTION: 0x0062AB60 Gff4::BlockRef::GetUInt8<unsigned char>
 template unsigned char Gff4::BlockRef::GetUInt8<unsigned char>(unsigned int, const unsigned char &);
 template unsigned char Gff4::BlockRef::GetUInt8<unsigned int>(unsigned int, const unsigned int &);
 template unsigned char Gff4::BlockRef::GetUInt8<int>(unsigned int, const int &);

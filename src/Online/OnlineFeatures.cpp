@@ -2420,42 +2420,10 @@ struct AchievementLess
 
 } // namespace
 
-template <class T>
-static inline unsigned int ReadRawDword(Gff4::BlockRef &ref, unsigned int fieldId, const T &defaultValue)
-{
-    Gff4::TemplateView view;
-    ref.block->file->GetTemplateViewRef(&view, ref.offset);
-    Gff4::Field *field = view.FindFieldById(fieldId);
-    if (field != 0)
-    {
-        return ref.block->ReadUint32Checked(ref.blockOffset + Gff4::GetFieldOffset(field),
-                                            Gff4::TypeWord(field->typeWord));
-    }
-    // At 0x0047C92D a miss reads the first dword of the supplied object.
-    // The profile reader supplies an ECString. Its constructor (0x004C0D90)
-    // leaves these bytes untouched, so a zero fallback would change the read.
-    unsigned int value;
-    memcpy(&value, &defaultValue, sizeof(value));
-    return value;
-}
-
-// FUNCTION: 0x0047C8E0
-unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, const unsigned int &defaultValue)
-{
-    return ReadRawDword(*this, fieldId, defaultValue);
-}
-
-// Folded with the unsigned fallback at 0x0047C8E0. LoadProfile calls it at 0x004806C9.
-unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, const ECBase::ECString &defaultValue)
-{
-    return ReadRawDword(*this, fieldId, defaultValue);
-}
-
-// Folded with the unsigned fallback at 0x0047C8E0. Signed fields pass their own member as the fallback.
-unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, const int &defaultValue)
-{
-    return ReadRawDword(*this, fieldId, defaultValue);
-}
+// FUNCTION: 0x0047C8E0 Gff4::BlockRef::GetRawDword<unsigned int>
+template unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, const unsigned int &defaultValue);
+template unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, const ECBase::ECString &defaultValue);
+template unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, const int &defaultValue);
 
 // FUNCTION: 0x0047C940
 unsigned char Gff4::BlockRef::GetListElementByte(int index)

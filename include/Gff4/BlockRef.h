@@ -16,6 +16,10 @@
 // 5 Int32, 6 UInt64, 8 Float): callers pass a variable's address, or that of a
 // converted temporary the compiler places in a dead stack slot.
 #include "Gff4/TypeWord.h"
+#include "Gff4/File.h"
+#include "Gff4/TemplateView.h"
+#include <string.h>
+
 namespace Math
 {
 class Vector4f;
@@ -132,15 +136,9 @@ class BlockRef
     void SetWideString(int fieldId, const wchar_t **text);                                  // 0x006432A0
     void SetTlkString(unsigned int fieldId, LocString *value);                              // 0x00630810
     // The field is a byte. Callers also pass 32-bit defaults, whose low byte is read on a miss.
-    template <class T>
-    __declspec(noalias) unsigned char GetUInt8(unsigned int fieldId, const T &defaultValue); // 0x0062AB60
-    unsigned short GetUInt16(int fieldId, const unsigned short &defaultValue);               // 0x006AD530
-    __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId,
-                                                 const unsigned int &defaultValue); // 0x0047C8E0
-    // Save profile records can supply an empty string as the raw fallback.
-    unsigned int GetRawDword(unsigned int fieldId, const ECBase::ECString &defaultValue);
-
-    __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId, const int &defaultValue);
+    template <class T> unsigned char GetUInt8(unsigned int fieldId, const T &defaultValue);   // 0x0062AB60
+    unsigned short GetUInt16(int fieldId, const unsigned short &defaultValue);                // 0x006AD530
+    template <class T> unsigned int GetRawDword(unsigned int fieldId, const T &defaultValue); // 0x0047C8E0
     unsigned int GetUInt32(unsigned int fieldId, unsigned int defaultValue)
     {
         return GetRawDword(fieldId, defaultValue);
@@ -201,3 +199,36 @@ class BlockRef
     ECBase::ECString GetListElementString(int index);                  // 0x0069BDE0
 };
 } // namespace Gff4
+
+template <class T> unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, const T &defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = view.FindFieldById(fieldId);
+    if (field != 0)
+    {
+        return block->ReadByteChecked(blockOffset + GetFieldOffset(field), field->typeWord);
+    }
+    // On a miss 0x0062ABAD reads the first byte of the fallback object.
+    // LoadProfileAddinList and LoadProfileOfferList pass an empty ECString.
+    unsigned char value;
+    memcpy(&value, &defaultValue, sizeof(value));
+    return value;
+}
+
+template <class T> unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, const T &defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = view.FindFieldById(fieldId);
+    if (field != 0)
+    {
+        return block->ReadUint32Checked(blockOffset + Gff4::GetFieldOffset(field), Gff4::TypeWord(field->typeWord));
+    }
+    // At 0x0047C92D a miss reads the first dword of the supplied object.
+    // The profile reader supplies an ECString. Its constructor (0x004C0D90)
+    // leaves these bytes untouched, so a zero fallback would change the read.
+    unsigned int value;
+    memcpy(&value, &defaultValue, sizeof(value));
+    return value;
+}
