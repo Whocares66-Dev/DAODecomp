@@ -15,7 +15,7 @@ class SynchSafeDeleteQueue
     static bool IsStillReferenced(SynchSafePointerListBase *obj);
     void Remove(const SynchSafePointerListBase *p); // 0x004CAAE0
     ~SynchSafeDeleteQueue();
-    void DeleteUnreferenced(bool param_1);
+    void DeleteUnreferenced(bool drainAll);
     SynchSafeDeleteQueue();
     static SynchSafeDeleteQueue *Get();
     void Add(SynchSafePointerListBase *p);
