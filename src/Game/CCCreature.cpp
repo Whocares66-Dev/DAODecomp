@@ -7896,39 +7896,39 @@ bool CCCreature::ControllerOverlaps(const Math::Vector4f *position)
     if (ctrl != 0)
     {
         CCArea *area = GetArea();
-        Graphics::ISceneInstance *inst = 0;
         if (area != 0)
-            inst = area->scene;
-        if (inst != 0)
         {
-            Physics::IPhysicsScene *scene = inst->GetPhysicsScene(0);
-            if (scene != 0)
+            Graphics::ISceneInstance *inst = area->scene;
+            if (inst != 0)
             {
-                float radius = ctrl->GetRadius();
-                float height = ctrl->GetHeight();
-                Math::Vector4f a(0.0f, 0.0f, 0.0f);
-                Math::Vector4f b(0.0f, 0.0f, 0.0f);
-                std::vector<unsigned int> filter;
-                const unsigned int objectId = CGameObject_data.Get();
-                filter.push_back(objectId);
-
-                if (position != 0)
+                Physics::IPhysicsScene *scene = inst->GetPhysicsScene(0);
+                if (scene != 0)
                 {
-                    a.v = position->v;
-                    a.z = controllerCenterY + a.z;
-                }
-                else
-                {
-                    a.v = ctrl->GetDebugPosition().v;
-                }
+                    float radius = ctrl->GetRadius();
+                    float height = ctrl->GetHeight();
+                    Math::Vector4f a(0.0f, 0.0f, 0.0f);
+                    Math::Vector4f b(0.0f, 0.0f, 0.0f);
+                    std::vector<unsigned int> filter;
+                    const unsigned int objectId = CGameObject_data.Get();
+                    filter.push_back(objectId);
 
-                double half = height * 0.5;
-                b.v = a.v;
-                a.z = a.z + half;
-                b.z = b.z - half;
+                    if (position != 0)
+                    {
+                        a.v = position->v;
+                        a.z = controllerCenterY + a.z;
+                    }
+                    else
+                    {
+                        a.v = ctrl->GetDebugPosition().v;
+                    }
 
-                __pragma(inline_depth(0)) return scene->OverlapCapsule(&b, &a, radius, 0x2011134, 0, &filter);
-                __pragma(inline_depth())
+                    double half = height * 0.5;
+                    b.v = a.v;
+                    a.z = a.z + half;
+                    b.z = b.z - half;
+
+                    return scene->OverlapCapsule(&b, &a, radius, 0x2011134, 0, &filter);
+                }
             }
         }
     }
