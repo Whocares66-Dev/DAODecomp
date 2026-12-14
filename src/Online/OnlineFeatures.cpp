@@ -1569,36 +1569,23 @@ void OnlineFeatures::OnAwardRemoved(Fesl::AchievementGrant *award, int errorCode
 void OnlineFeatures::LogError(int code, int count, const Fesl::FieldError *errors)
 {
     ECBase::ECString text = GetFeslErrorText(code, count, errors);
-    if (!IsLogSuppressed())
-    {
-        if (EngineServices::Get() != 0)
-        {
-            ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0xeb1, 0x2e, L"Plasma: %s", text.c_str());
-        }
-    }
+    if (!IsLogSuppressed() && EngineServices::Get())
+        ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0xeb1, 0x2e, L"Plasma: %s", text.c_str());
 }
 
 // FUNCTION: 0x004790D0
 void OnlineFeatures::HandleContentInstallerComplete(ECBase::ECString *uid, int error)
 {
-    if (error != 0)
-    {
-        ECBase::ECString msg;
-        ECBase::ECString *u = uid;
-        ECBase::ECString::Format(&msg,
-                                 L"OnlineFeatures::HandleContentInstallerComplete()"
-                                 L" Error! UID:[%ls] Error:[%d]",
-                                 u->c_str(), error);
-        bool bVar1 = IsLogSuppressed();
-        if (!bVar1)
-        {
-            EngineServices *eng = EngineServices::Get();
-            if (eng != 0)
-            {
-                ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x1c5f, 0x2e, msg.c_str());
-            }
-        }
-    }
+    if (error == 0)
+        return;
+
+    ECBase::ECString msg;
+    ECBase::ECString::Format(&msg,
+                             L"OnlineFeatures::HandleContentInstallerComplete()"
+                             L" Error! UID:[%ls] Error:[%d]",
+                             uid->c_str(), error);
+    if (!IsLogSuppressed() && EngineServices::Get())
+        ECLog::Log(EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x1c5f, 0x2e, msg.c_str());
 }
 
 // FUNCTION: 0x004791B0
