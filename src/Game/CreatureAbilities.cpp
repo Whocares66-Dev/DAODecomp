@@ -128,7 +128,7 @@ template __declspec(noinline) void std::list<Destroyer::DestroyerHelperBase *>::
     Destroyer::DestroyerHelperBase *const &);
 
 // FUNCTION: 0x0062A100 Destroyer::DestroyerHelper<AbilityInstance>::Destroy
-template class Destroyer::DestroyerHelper<AbilityInstance>;
+template struct Destroyer::DestroyerHelper<AbilityInstance>;
 
 // FUNCTION: 0x0062A120 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
