@@ -140,11 +140,6 @@ void DADM::PacketBuffer::WriteWChars(const wchar_t *src, unsigned int count)
     consumed += n;
 }
 
-static inline const sockaddr *SocketAddress(const sockaddr_in *address)
-{
-    return reinterpret_cast<const sockaddr *>(address);
-}
-
 // FUNCTION: 0x004A4AD0
 void DADM::CloseHeartBeatSocket()
 {
@@ -169,7 +164,7 @@ bool DADM::ConnectControlSocket()
     sa.sin_family = AF_INET;
     sa.sin_port = htons(tcpPort);
     sa.sin_addr.s_addr = ip;
-    int r = connect(controlSocket, SocketAddress(&sa), sizeof(sa));
+    int r = connect(controlSocket, (const sockaddr *)&sa, sizeof(sa));
     if (r != 0)
     {
         if (controlSocket != INVALID_SOCKET)
@@ -1038,41 +1033,6 @@ bool DADM::QueueCommand10(int value, DADM *)
     return true;
 }
 
-static __forceinline void ReadOfferField(TiXmlElement *offer, const char *key, DADM::OfferEntry *entry,
-                                         ECBase::ECString DADM::OfferEntry::*field)
-{
-    const TiXmlNode *node = offer->FirstChild(key);
-    if (node && node->ToElement())
-        entry->*field = node->ToElement()->GetText();
-}
-
-static __forceinline void ReadOffer(DADM &service, DADM::OfferEntry *entry, TiXmlElement *offer)
-{
-    ReadOfferField(offer, "ParentContentID", entry, &DADM::OfferEntry::parentContentId);
-    ReadOfferField(offer, "ContentID", entry, &DADM::OfferEntry::contentId);
-    ReadOfferField(offer, "Version", entry, &DADM::OfferEntry::version);
-    ReadOfferField(offer, "DADMP", entry, &DADM::OfferEntry::dadmp);
-
-    if (EclipseGame::Get())
-    {
-        OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        if (features->offerMgr)
-        {
-            ECBase::ECDynArray<AddInItem> *items = features->offerMgr->GetAddInItems();
-            if (items)
-            {
-                for (unsigned i = 0; i < items->GetCount(); ++i)
-                {
-                    if (items->At(i)->w38 == entry->contentId)
-                        return;
-                }
-            }
-        }
-    }
-
-    service.offers.push_back(entry);
-}
-
 // From src/Online/0x004A6F50_DADM_ClearContentEntries.cpp
 // FUNCTION: 0x004A6F50
 void DADM::ClearContentEntries()
@@ -1142,7 +1102,46 @@ bool DADM::ParseOfferXmlQueryResponse(ECBase::ECString *xmlText)
         }
         for (TiXmlElement *offer = root->FirstChildElement("DADMOffer"); offer;
              offer = offer->NextSiblingElement("DADMOffer"))
-            ReadOffer(*this, new OfferEntry, offer);
+        {
+            OfferEntry *entry = new OfferEntry;
+            const TiXmlNode *node;
+            node = offer->FirstChild("ParentContentID");
+            if (node && node->ToElement())
+                entry->parentContentId = node->ToElement()->GetText();
+            node = offer->FirstChild("ContentID");
+            if (node && node->ToElement())
+                entry->contentId = node->ToElement()->GetText();
+            node = offer->FirstChild("Version");
+            if (node && node->ToElement())
+                entry->version = node->ToElement()->GetText();
+            node = offer->FirstChild("DADMP");
+            if (node && node->ToElement())
+                entry->dadmp = node->ToElement()->GetText();
+
+            bool knownAddIn = false;
+            if (EclipseGame::Get())
+            {
+                OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
+                if (features->offerMgr)
+                {
+                    ECBase::ECDynArray<AddInItem> *items = features->offerMgr->GetAddInItems();
+                    if (items)
+                    {
+                        for (unsigned i = 0; i < items->GetCount(); ++i)
+                        {
+                            if (items->At(i)->w38 == entry->contentId)
+                            {
+                                knownAddIn = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!knownAddIn)
+                offers.push_back(entry);
+        }
         offersXmlLoaded = true;
         return true;
     }
@@ -1306,7 +1305,7 @@ bool DADM::OpenHeartBeatSocket()
     memset(p, 0, sizeof(*p));
     p->sin_family = AF_INET;
     p->sin_port = htons(udpPort);
-    if (bind(heartBeatSocket, SocketAddress(p), sizeof(*p)) == SOCKET_ERROR)
+    if (bind(heartBeatSocket, (const sockaddr *)p, sizeof(*p)) == SOCKET_ERROR)
     {
         free(p);
         return false;
