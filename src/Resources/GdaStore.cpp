@@ -105,7 +105,6 @@ ECResMan::NameList::NameList(ECBase::ECString fallback) : ListQueue<ECBase::ECSt
 {
 }
 
-// From src/Resources/0x004DFAE0_ECResMan_NameList_NameList.cpp
 // FUNCTION: 0x004DFAE0
 ECResMan::NameList::~NameList()
 {
@@ -271,7 +270,6 @@ void TwoDimArrayCache::Entry::Reset()
     referenceCount = 0;
 }
 
-// From src/Resources/0x004E1140_TwoDimArrayCache_GetEntry.cpp
 // FUNCTION: 0x004E1140
 TwoDimArrayCache::Entry *TwoDimArrayCache::GetEntry(int key)
 {
@@ -298,7 +296,6 @@ TwoDimArrayCache::Entry *TwoDimArrayCache::GetEntry(int key)
     return entry;
 }
 
-// From src/Resources/0x004E11F0_TwoDimArrayCache_AddReference.cpp
 // FUNCTION: 0x004E11F0
 TwoDimArrayCache::Entry *TwoDimArrayCache::AddReference(int key)
 {
@@ -307,7 +304,6 @@ TwoDimArrayCache::Entry *TwoDimArrayCache::AddReference(int key)
     return entry;
 }
 
-// From src/Resources/0x004E1210_TwoDimArrayCache_ReleaseReference.cpp
 // FUNCTION: 0x004E1210
 void TwoDimArrayCache::ReleaseReference(int key)
 {

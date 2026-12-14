@@ -4,14 +4,12 @@
 #include <string.h>
 #include <wchar.h>
 
-// From src/Resources/0x00A29F60_CResRef_IsNotEmpty.cpp
 // FUNCTION: 0x00A29F60
 int CResRef::IsNotEmpty() const
 {
     return name[0] != 0;
 }
 
-// From src/Resources/0x00A29F70_CResRef_GetLength.cpp
 // FUNCTION: 0x00A29F70
 unsigned char CResRef::GetLength() const
 {
@@ -27,7 +25,6 @@ unsigned char CResRef::GetLength() const
     return i;
 }
 
-// From src/Resources/0x00A29F90_CResRef_IsNotEqualNoCase.cpp
 // FUNCTION: 0x00A29F90
 int CResRef::IsNotEqualNoCase(char *name)
 {
@@ -49,14 +46,12 @@ int CResRef::IsNotEqualNoCase(char *name)
     return 0;
 }
 
-// From src/Resources/0x00A29FE0_CResRef_Equals.cpp
 // FUNCTION: 0x00A29FE0
 int CResRef::Equals(const CResRef *other)
 {
     return memcmp(other->name, name, 0x20) == 0;
 }
 
-// From src/Resources/0x00A2A090_CResRef_CopyLowered.cpp
 // FUNCTION: 0x00A2A090
 CResRef CResRef::CopyLowered(const CResRef &src)
 {
@@ -67,7 +62,6 @@ CResRef CResRef::CopyLowered(const CResRef &src)
     return *this;
 }
 
-// From src/Resources/0x00A2A0D0_CResRef_SetFromCString.cpp
 // FUNCTION: 0x00A2A0D0
 CResRef CResRef::SetFromCString(const char *name)
 {
@@ -89,7 +83,6 @@ CResRef CResRef::SetFromCString(const char *name)
     return *this;
 }
 
-// From src/Resources/0x00A2A140_CResRef_SetFromWideCString.cpp
 // FUNCTION: 0x00A2A140
 CResRef CResRef::SetFromWideCString(const wchar_t *name)
 {
@@ -111,7 +104,6 @@ CResRef CResRef::SetFromWideCString(const wchar_t *name)
     return *this;
 }
 
-// From src/Resources/0x00A2A1C0_CResRef_FromCString.cpp
 // FUNCTION: 0x00A2A1C0
 CResRef *CResRef::FromCString(const char *name)
 {
@@ -119,7 +111,6 @@ CResRef *CResRef::FromCString(const char *name)
     return this;
 }
 
-// From src/Resources/0x00A2A1E0_CResRef_FromWideCString.cpp
 // FUNCTION: 0x00A2A1E0
 CResRef *CResRef::FromWideCString(const wchar_t *name)
 {
@@ -127,14 +118,12 @@ CResRef *CResRef::FromWideCString(const wchar_t *name)
     return this;
 }
 
-// From src/Resources/0x00A2A200_CResRef_IsNotEqual.cpp
 // FUNCTION: 0x00A2A200
 int CResRef::IsNotEqual(const CResRef *other)
 {
     return !Equals(other);
 }
 
-// From src/Resources/0x00A2A220_CResRef_SetFromWString.cpp
 // FUNCTION: 0x00A2A220
 CResRef CResRef::SetFromWString(const ECBase::ECString &name)
 {
@@ -167,14 +156,12 @@ CResRef CResRef::SetFromWString(const ECBase::ECString &name)
     return *this;
 }
 
-// From src/Resources/0x00A2A2B0_CResRef_FromWString.cpp
 // FUNCTION: 0x00A2A2B0
 CResRef::CResRef(const ECBase::ECString &name)
 {
     SetFromWString(name);
 }
 
-// From src/Resources/0x00A2A2D0_CResRef_EqualsWString.cpp
 // FUNCTION: 0x00A2A2D0
 int CResRef::EqualsWString(ECBase::ECString *wstring)
 {
@@ -186,7 +173,6 @@ int CResRef::EqualsWString(ECBase::ECString *wstring)
     return r == 0;
 }
 
-// From src/Resources/0x00A2A3D0_CResRef_NotEqualsWString.cpp
 // FUNCTION: 0x00A2A3D0
 int CResRef::NotEqualsWString(ECBase::ECString *wstring)
 {

@@ -21,21 +21,18 @@ bool ECResMan::ResourceSource::ReplaceBufferIfValid(Resource *resource, unsigned
     return false;
 }
 
-// From src/Resources/0x004E6580_ECResMan_ResourceSource_Lock.cpp
 // FUNCTION: 0x004E6580
 bool ECResMan::ResourceSource::Lock(bool block)
 {
     return mutex.Lock(block ? 0 : -1) != 0;
 }
 
-// From src/Resources/0x004E65A0_ECResMan_ResourceSource_Unlock.cpp
 // FUNCTION: 0x004E65A0
 bool ECResMan::ResourceSource::Unlock()
 {
     return mutex.Unlock() != 0;
 }
 
-// From src/Resources/0x004E65B0_ECResMan_ResourceSource_AddReference.cpp
 // FUNCTION: 0x004E65B0
 void ECResMan::ResourceSource::AddReference()
 {
@@ -46,7 +43,6 @@ void ECResMan::ResourceSource::AddReference()
     }
 }
 
-// From src/Resources/0x004E65D0_ECResMan_ResourceSource_RemoveReference.cpp
 // FUNCTION: 0x004E65D0
 void ECResMan::ResourceSource::RemoveReference()
 {
@@ -60,7 +56,6 @@ void ECResMan::ResourceSource::RemoveReference()
     }
 }
 
-// From src/Resources/0x004E6600_ECResMan_ResourceSource_GetReferenceCount.cpp
 // FUNCTION: 0x004E6600
 int ECResMan::ResourceSource::GetReferenceCount()
 {
@@ -75,7 +70,6 @@ int ECResMan::ResourceSource::GetReferenceCount()
 
 // FUNCTION: 0x004E6620 std::_Find<std::list<ECBase::ECString>::_Iterator<0>, ECBase::ECString>
 
-// From src/Resources/0x004E6660_ECResMan_ResourceSource_ComesBefore.cpp
 // NOTE: Inverted DAOAddressLibrary name — semantically "SortsAfter": true when
 // this source sorts after `other` (higher priority number, higher sort rank, or
 // lexicographically smaller name).
@@ -95,7 +89,6 @@ bool ECResMan::NameList::Contains(const ECBase::ECString &value)
     return std::find(begin(), end(), value) != end();
 }
 
-// From src/Resources/0x004E6740_ECResMan_ResourceSource_Close.cpp
 // FUNCTION: 0x004E6740
 void ECResMan::ResourceSource::Close()
 {
@@ -122,7 +115,6 @@ void ECResMan::ResourceSource::Close()
     }
 }
 
-// From src/Resources/0x004E6880_ECResMan_ResourceSource_Find.cpp
 // FUNCTION: 0x004E6880
 Resource *ECResMan::ResourceSource::Find(ECBase::ECString *name)
 {
@@ -149,7 +141,6 @@ void ECResMan::NameList::Splice(NameList *other)
     splice(end(), *other);
 }
 
-// From src/Resources/0x004E6A90_ECResMan_ResourceSource_ListNames.cpp
 // FUNCTION: 0x004E6A90
 bool ECResMan::ResourceSource::ListNames(NameList *names, const ECBase::ECString &type, unsigned char loaded,
                                          bool named)
@@ -187,7 +178,6 @@ bool ECResMan::ResourceSource::ListNames(NameList *names, const ECBase::ECString
     return true;
 }
 
-// From src/Resources/0x004E6C50_ECResMan_ResourceSource_ResourceSource.cpp
 // FUNCTION: 0x004E6C50
 ECResMan::ResourceSource::ResourceSource(const ECBase::ECString &n, int prio, unsigned char f)
     : name(n), priority(prio), refCount(1), closed(false), open(false), flag6a(f), mutex(true, 0)
@@ -195,7 +185,6 @@ ECResMan::ResourceSource::ResourceSource(const ECBase::ECString &n, int prio, un
     mutex.SetLockLevel(0xb);
 }
 
-// From src/Resources/0x004E6D10_ECResMan_ResourceSource_ResourceSource.cpp
 // FUNCTION: 0x004E6D10
 inline ECResMan::ResourceSource::~ResourceSource()
 {

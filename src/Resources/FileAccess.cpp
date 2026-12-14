@@ -26,7 +26,6 @@ unsigned __int64 g_FileWriteBytes;
 
 unsigned __int64 g_FileWriteMicroseconds;
 
-// From src/Resources/0x004C89D0_ECFileAccess_FileAccess_Tell.cpp
 // FUNCTION: 0x004C89D0
 unsigned int ECFileAccess::FileAccess::Tell()
 {
@@ -39,7 +38,6 @@ unsigned int ECFileAccess::FileAccess::Tell()
     return r;
 }
 
-// From src/Resources/0x004C89F0_ECFileAccess_FileAccess_Seek.cpp
 // FUNCTION: 0x004C89F0
 unsigned long ECFileAccess::FileAccess::Seek(unsigned char origin, long distance, long distanceHigh)
 {
@@ -55,7 +53,6 @@ unsigned long ECFileAccess::FileAccess::Seek(unsigned char origin, long distance
     return result;
 }
 
-// From src/Resources/0x004C8A30_ECFileAccess_FileAccess_Size.cpp
 // FUNCTION: 0x004C8A30
 unsigned int ECFileAccess::FileAccess::Size()
 {
@@ -68,7 +65,6 @@ unsigned int ECFileAccess::FileAccess::Size()
     return result;
 }
 
-// From src/Resources/0x004C8A50_ECFileAccess_FileAccess_Truncate.cpp
 // FUNCTION: 0x004C8A50
 int ECFileAccess::FileAccess::Truncate()
 {
@@ -81,7 +77,6 @@ int ECFileAccess::FileAccess::Truncate()
     return result;
 }
 
-// From src/Resources/0x004C8A70_ECFileAccess_FileAccess_Read.cpp
 // FUNCTION: 0x004C8A70
 DWORD ECFileAccess::FileAccess::Read(void *buf, unsigned int size, unsigned int count)
 {
@@ -105,7 +100,6 @@ DWORD ECFileAccess::FileAccess::Read(void *buf, unsigned int size, unsigned int 
     return result;
 }
 
-// From src/Resources/0x004C8AF0_ECFileAccess_FileAccess_Write.cpp
 // FUNCTION: 0x004C8AF0
 unsigned int ECFileAccess::FileAccess::Write(const void *buffer, unsigned int elementSize, unsigned int count)
 {
@@ -129,7 +123,6 @@ unsigned int ECFileAccess::FileAccess::Write(const void *buffer, unsigned int el
     return result;
 }
 
-// From src/Resources/0x004C8B70_ECFileAccess_FileAccess_WriteUtf16Bom.cpp
 // FUNCTION: 0x004C8B70
 bool ECFileAccess::FileAccess::WriteUtf16Bom()
 {
@@ -147,7 +140,6 @@ bool ECFileAccess::FileAccess::WriteUtf16Bom()
     return false;
 }
 
-// From src/Resources/0x004C8BB0_ECFileAccess_FileAccess_Flush.cpp
 // FUNCTION: 0x004C8BB0
 bool ECFileAccess::FileAccess::Flush()
 {
@@ -164,7 +156,6 @@ bool ECFileAccess::FileAccess::Flush()
     return result;
 }
 
-// From src/Resources/0x004C8BD0_ECFileAccess_FileAccess_BeginDirectoryWatch.cpp
 // FUNCTION: 0x004C8BD0
 bool ECFileAccess::FileAccess::BeginDirectoryWatch(unsigned int bufferSize)
 {
@@ -212,7 +203,6 @@ void *ECFileAccess::FileAccess::PollDirectoryChanges(unsigned int *sizeInOut)
     return result;
 }
 
-// From src/Resources/0x004C8CC0_ECFileAccess_FileAccess_EndDirectoryWatch.cpp
 // FUNCTION: 0x004C8CC0
 void ECFileAccess::FileAccess::EndDirectoryWatch()
 {
@@ -239,7 +229,6 @@ void ECFileAccess::FileAccess::EndDirectoryWatch()
 
 // FUNCTION: 0x004C8D40 std::_Construct<ECFileAccess::DirectoryEntry,ECFileAccess::DirectoryEntry>
 
-// From src/Resources/0x004C8DC0_ECFileAccess_FileAccess_FileAccess.cpp
 // FUNCTION: 0x004C8DC0
 ECFileAccess::FileAccess::~FileAccess()
 {
@@ -360,7 +349,6 @@ bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive)
 }
 } // namespace ECFileAccess
 
-// From src/Resources/0x004C9170_ECFileAccess_FileAccess_FileAccess.cpp
 // FUNCTION: 0x004C9170
 ECFileAccess::FileAccess::FileAccess(const ECBase::ECString &path, unsigned int access, unsigned int disposition,
                                      int accessHint)
@@ -422,7 +410,6 @@ ECFileAccess::FileAccess::FileAccess(const ECBase::ECString &path, unsigned int 
     handle = CreateFileW(name, access, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, disposition, FILE_ATTRIBUTE_NORMAL, 0);
 }
 
-// From src/Resources/0x004C9300_ECFileAccess_FileAccess_WriteWString.cpp
 // FUNCTION: 0x004C9300
 unsigned int ECFileAccess::FileAccess::WriteWString(const ECBase::ECString &s, unsigned int count)
 {

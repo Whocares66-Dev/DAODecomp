@@ -618,7 +618,6 @@ const ECBase::ECString &ECFileAccess::Aliases::Find(const ECBase::ECString &name
     return g_emptyString;
 }
 
-// From src/Core/ECString.cpp (formerly ECBase::ECString::HasExtensionOfThree)
 // FUNCTION: 0x004CA910
 int ECFileAccess::Aliases::HasExtensionOfThree(const ECBase::ECString *name)
 {

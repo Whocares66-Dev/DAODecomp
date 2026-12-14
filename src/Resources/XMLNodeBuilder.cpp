@@ -6,7 +6,6 @@
 #include <new>
 #include <string.h>
 
-// From src/Resources/0x00852730_XMLParser3000_XMLNodeBuilder_XMLNodeBuilder.cpp
 // FUNCTION: 0x00852730
 XMLParser3000::XMLNodeBuilder::XMLNodeBuilder()
 {
@@ -15,7 +14,6 @@ XMLParser3000::XMLNodeBuilder::XMLNodeBuilder()
     XMLNodeBuilder_data.buffer = 0;
 }
 
-// From src/Resources/0x00852750_XMLParser3000_XMLNodeBuilder_AppendText.cpp
 // FUNCTION: 0x00852750
 void XMLParser3000::XMLNodeBuilder::AppendText(const wchar_t *text, int count)
 {
@@ -58,7 +56,6 @@ void XMLParser3000::TextBuffer::Release()
     buffer = 0;
 }
 
-// From src/Resources/0x00852820_XMLParser3000_XMLNodeBuilder_XMLNodeBuilder.cpp
 // FUNCTION: 0x00852820
 XMLParser3000::XMLNodeBuilder::~XMLNodeBuilder()
 {

@@ -6,7 +6,6 @@
 #include "SmartData/TokenManager.h"
 #include "SmartData/Attribute.h"
 
-// From src/Data/0x005C5A60_SmartData_SmartObject_GetOwner.cpp
 // FUNCTION: 0x005C5A60
 void *SmartData::SmartObject::GetOwner()
 {
@@ -22,7 +21,6 @@ SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, EC
 // FUNCTION: 0x005C5B00 [thunk]:SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 // FUNCTION: 0x005C5B10 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
-// From src/Data/0x005C5B30_SmartData_SmartObject_SmartObject.cpp
 // FUNCTION: 0x005C5B30
 SmartData::SmartObject::~SmartObject()
 {
@@ -46,14 +44,12 @@ SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, EC
 {
 }
 
-// From src/Data/0x005C5CA0_SmartData_SmartObject_SmartObject.cpp
 // FUNCTION: 0x005C5CA0
 SmartData::SmartObject::SmartObject()
     : Attribute(ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >())
 {
 }
 
-// From src/Data/0x005C5D60_SmartData_SmartObject_SmartObject.cpp
 // Clone passes *this to the copy constructor, which initializes an empty
 // Attribute.
 // FUNCTION: 0x005C5D60

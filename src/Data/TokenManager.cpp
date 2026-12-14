@@ -41,21 +41,18 @@ typedef SmartData::Attribute<TokenRoots, SmartData::NamedMemberLookup> RootAttri
 
 extern ECBase::ECString g_emptyString;
 
-// From src/Data/0x005C5F70_SmartData_TokenManager_SetRoot.cpp
 // FUNCTION: 0x005C5F70
 void SmartData::TokenManager::SetRoot(unsigned int key, IAttribute *attribute)
 {
     tokens.AddMember(key, attribute);
 }
 
-// From src/Data/0x005C5F80_SmartData_TokenManager_RemoveRoot.cpp
 // FUNCTION: 0x005C5F80
 void SmartData::TokenManager::RemoveRoot(unsigned int key)
 {
     tokens.RemoveMember(key);
 }
 
-// From src/Data/0x005C5F90_SmartData_TokenManager_FindRoot.cpp
 // FUNCTION: 0x005C5F90
 SmartData::IAttribute *SmartData::TokenManager::FindRoot(unsigned int key)
 {
@@ -64,7 +61,6 @@ SmartData::IAttribute *SmartData::TokenManager::FindRoot(unsigned int key)
 
 // FUNCTION: 0x005C5FA0 std::vector<SmartData::TokenPath>::size
 
-// From src/Data/0x005C6030_SmartData_TokenPath_operator.cpp
 // FUNCTION: 0x005C6030
 SmartData::TokenPath &SmartData::TokenPath::operator=(const TokenPath &other)
 {
@@ -81,7 +77,6 @@ SmartData::TokenPath &SmartData::TokenPath::operator=(const TokenPath &other)
     return *this;
 }
 
-// From src/Data/0x005C6230_SmartData_TokenManager_GetObject.cpp
 // FUNCTION: 0x005C6230
 SmartData::SmartObject *SmartData::TokenManager::GetObject(unsigned int key)
 {
@@ -98,7 +93,6 @@ SmartData::SmartObject *SmartData::TokenManager::GetObject(unsigned int key)
 
 // FUNCTION: 0x005C6300 SmartData::Attribute<SmartData::SmartObject*,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
-// From src/Data/0x005C63F0_SmartData_TokenPath_GetSegment.cpp
 // FUNCTION: 0x005C63F0
 ECBase::ECString SmartData::TokenPath::GetSegment(unsigned index) const
 {
@@ -145,7 +139,6 @@ unsigned int SmartData::TokenManager::FindKeyOfObject(void *object)
     return 0xffffffffu;
 }
 
-// From src/Data/0x005C6650_SmartData_TokenManager_SetObject.cpp
 // FUNCTION: 0x005C6650
 void SmartData::TokenManager::SetObject(unsigned int hash, SmartObject *object)
 {
@@ -169,7 +162,6 @@ void SmartData::TokenManager::SetObject(unsigned int hash, SmartObject *object)
     SetRoot(hash, new Attribute<SmartObject *, PointerMemberLookup>(object));
 }
 
-// From src/Data/0x005C6710_SmartData_TokenManager_ClearObject.cpp
 // FUNCTION: 0x005C6710
 void SmartData::TokenManager::ClearObject(unsigned int hash)
 {
@@ -181,7 +173,6 @@ void SmartData::TokenManager::ClearObject(unsigned int hash)
     }
 }
 
-// From src/Data/0x005C6750_SmartData_TokenManager_SetPlaceholderObject.cpp
 // FUNCTION: 0x005C6750
 void SmartData::TokenManager::SetPlaceholderObject(unsigned int key)
 {
@@ -239,7 +230,6 @@ SmartData::IAttribute *SmartData::TokenManager::ResolvePath(const TokenPath &pat
     return current;
 }
 
-// From src/Data/0x005C6E80_SmartData_TokenManager_Find.cpp
 // FUNCTION: 0x005C6E80
 SmartData::IAttribute *SmartData::TokenManager::Find(const ECBase::ECString &path, std::vector<IAttribute *> *trail)
 {
@@ -252,7 +242,6 @@ SmartData::IAttribute *SmartData::TokenManager::Resolve(const TokenPath &path, s
     return ResolvePath(path, trail);
 }
 
-// From src/Data/0x005C6F20_SmartData_TokenManager_ListRootMemberNames.cpp
 // FUNCTION: 0x005C6F20
 void SmartData::TokenManager::ListRootMemberNames(ECBase::ECDynArray<ECBase::ECString> &names)
 {
@@ -277,7 +266,6 @@ ECBase::ECString SmartData::TokenManager::GetTokenText(const TokenPath &tokenPat
     return tokenPath.text + L'?';
 }
 
-// From src/Data/0x005C7050_SmartData_TokenManager_ReplaceTokens.cpp
 // FUNCTION: 0x005C7050
 ECBase::ECString SmartData::TokenManager::ReplaceTokens(const ECBase::ECString &text,
                                                         std::vector<TokenPath> *outTokenPaths)
@@ -311,7 +299,6 @@ ECBase::ECString SmartData::TokenManager::ReplaceTokens(const ECBase::ECString &
 
 // FUNCTION: 0x005C7350 IntegerToECString<SmartData::SmartObject *>
 
-// From src/Data/0x005C7440_SmartData_TokenManager_GetName.cpp
 // FUNCTION: 0x005C7440
 const ECBase::ECString *SmartData::TokenManager::GetName()
 {
@@ -320,7 +307,6 @@ const ECBase::ECString *SmartData::TokenManager::GetName()
 
 // FUNCTION: 0x005C7450 SmartData::Attribute<SmartData::SmartObject *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
 
-// From src/Data/0x005C7470_SmartData_TokenManager_TokenManager.cpp
 // FUNCTION: 0x005C7470
 SmartData::TokenManager::TokenManager()
     : tokens(ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >()), lookups(0)

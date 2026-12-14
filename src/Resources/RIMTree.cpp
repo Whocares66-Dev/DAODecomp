@@ -34,7 +34,6 @@ RimUnloadedMessage::RimUnloadedMessage(const ECBase::ECString &n) : name(n)
 {
 }
 
-// From src/Resources/0x00A583F0_RIMTreeManager_SendRimLoaded.cpp
 // FUNCTION: 0x00A583F0
 void RIMTreeManager::SendRimLoaded(const ECBase::ECString *rimName)
 {
@@ -42,7 +41,6 @@ void RIMTreeManager::SendRimLoaded(const ECBase::ECString *rimName)
     NotifyObservers(&msg);
 }
 
-// From src/Resources/0x00A58480_RIMTreeManager_SendRimUnloaded.cpp
 // FUNCTION: 0x00A58480
 void RIMTreeManager::SendRimUnloaded(const ECBase::ECString &rimName)
 {
@@ -50,7 +48,6 @@ void RIMTreeManager::SendRimUnloaded(const ECBase::ECString &rimName)
     this->NotifyObservers(&msg);
 }
 
-// From src/Resources/0x00A58510_RIMTree_MakeRimFileName.cpp
 // FUNCTION: 0x00A58510
 ECBase::ECString RIMTree::MakeRimFileName(const ECBase::ECString &name)
 {
@@ -83,7 +80,6 @@ ECBase::ECString RIMTree::GetRimPath(const ECBase::ECString &name)
     return result;
 }
 
-// From src/Resources/0x00A587E0_RIMTree_AreAllRimsLoaded.cpp
 // FUNCTION: 0x00A587E0
 bool RIMTree::AreAllRimsLoaded()
 {
@@ -101,7 +97,6 @@ bool RIMTree::AreAllRimsLoaded()
     return result;
 }
 
-// From src/Resources/0x00A588F0_RIMTree_Load.cpp
 // FUNCTION: 0x00A588F0
 bool RIMTree::Load()
 {
@@ -128,7 +123,6 @@ bool RIMTree::Load()
     return result;
 }
 
-// From src/Resources/0x00A58B00_RIMTree_UpdateUnload.cpp
 // FUNCTION: 0x00A58B00
 bool RIMTree::UpdateUnload()
 {
@@ -175,7 +169,6 @@ bool RIMTree::HasNoChildren() const
     return n == 0;
 }
 
-// From src/Resources/0x00A58D50_RIMTreeManager_IsLoaded.cpp
 // FUNCTION: 0x00A58D50
 bool RIMTreeManager::IsLoaded(RIMTree *tree)
 {
@@ -183,7 +176,6 @@ bool RIMTreeManager::IsLoaded(RIMTree *tree)
     return found ? true : false;
 }
 
-// From src/Resources/0x00A58D70_RIMTreeManager_IsLoading.cpp
 // FUNCTION: 0x00A58D70
 bool RIMTreeManager::IsLoading(RIMTree *tree)
 {
@@ -193,7 +185,6 @@ bool RIMTreeManager::IsLoading(RIMTree *tree)
 
 // FUNCTION: 0x00A58D90 WStringMap<RIMTree *>::ClearAndDeleteValues
 
-// From src/Resources/0x00A58E30_RIMTree_FindNode.cpp
 // FUNCTION: 0x00A58E30
 RIMTree *RIMTree::FindNode(const ECBase::ECString &key)
 {
@@ -215,7 +206,6 @@ RIMTree *RIMTree::FindNode(const ECBase::ECString &key)
     return 0;
 }
 
-// From src/Resources/0x00A58F30_RIMTreeManager_FindNode.cpp
 // FUNCTION: 0x00A58F30
 RIMTree *RIMTreeManager::FindNode(const ECBase::ECString &name)
 {
@@ -243,7 +233,6 @@ void RIMTree::AppendChildren(ECBase::ECDynArray<RIMTree *> *outVector)
     }
 }
 
-// From src/Resources/0x00A590C0_RIMTreeManager_Update.cpp
 // FUNCTION: 0x00A590C0
 bool RIMTreeManager::Update(float seconds)
 {
@@ -295,7 +284,6 @@ RIMTree::RIMTree(RIMTreeManager *treeManager) : name(L""), children(0), rimNames
 {
 }
 
-// From src/Resources/0x00A59520_RIMTree_RIMTree.cpp
 // FUNCTION: 0x00A59520
 RIMTree::~RIMTree()
 {
@@ -303,7 +291,6 @@ RIMTree::~RIMTree()
     children.ClearAndDeleteValues();
 }
 
-// From src/Resources/0x00A595B0_RIMTree_CollectDescendants.cpp
 // FUNCTION: 0x00A595B0
 void RIMTree::CollectDescendants(ECBase::ECDynArray<RIMTree *> *outVector)
 {
@@ -313,7 +300,6 @@ void RIMTree::CollectDescendants(ECBase::ECDynArray<RIMTree *> *outVector)
         (*outVector)[i]->AppendChildren(outVector);
 }
 
-// From src/Resources/0x00A59620_RIMTreeManager_Unload.cpp
 // FUNCTION: 0x00A59620
 bool RIMTreeManager::Unload(RIMTree *tree)
 {
@@ -340,7 +326,6 @@ bool RIMTreeManager::Unload(RIMTree *tree)
     return false;
 }
 
-// From src/Resources/0x00A59770_RIMTreeManager_RequestLoad.cpp
 // FUNCTION: 0x00A59770
 void RIMTreeManager::RequestLoad(RIMTree *tree)
 {
@@ -422,7 +407,6 @@ void RIMTree::ReadFromStruct(Gff4::StructReader *reader, RIMTree *parentTree, co
     }
 }
 
-// From src/Resources/0x00A59C50_RIMTreeManager_Clear.cpp
 // FUNCTION: 0x00A59C50
 void RIMTreeManager::Clear()
 {
@@ -438,7 +422,6 @@ void RIMTreeManager::Clear()
     }
 }
 
-// From src/Resources/0x00A59CB0_RIMTreeManager_ReadTree.cpp
 // FUNCTION: 0x00A59CB0
 bool RIMTreeManager::ReadTree(Gff4::StructReader *reader, const ECBase::ECString *parentName)
 {

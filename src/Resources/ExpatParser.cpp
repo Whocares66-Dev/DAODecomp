@@ -20,7 +20,6 @@ XMLParser2::ExpatParser::ExpatParser() throw()
     parser = XML_ParserCreate_MM(0, &s_memorySuite, 0);
 }
 
-// From src/Resources/0x00851510_XMLParser2_ExpatParser_ExpatParser.cpp
 // FUNCTION: 0x00851510
 XMLParser2::ExpatParser::~ExpatParser()
 {
@@ -53,14 +52,12 @@ bool XMLParser2::ExpatParser::Parse(void *buffer, int length)
     return false;
 }
 
-// From src/Resources/0x00851610_XMLParser2_IXMLParser_GetExpatParser.cpp
 // FUNCTION: 0x00851610
 XML_Parser XMLParser2::XMLParser::GetExpatParser()
 {
     return expat->parser;
 }
 
-// From src/Resources/0x00851620_XMLParser2_IXMLParser_Parse.cpp
 // FUNCTION: 0x00851620
 bool XMLParser2::XMLParser::Parse()
 {
@@ -73,13 +70,11 @@ void __cdecl XMLParser2::DestroyXMLParser(IXMLParser *parser)
     delete parser;
 }
 
-// From src/Resources/0x00851660_XMLParser2_IXMLParser_IXMLParser.cpp
 // Emit the canonical inline destructor in its owning translation unit.
 // FUNCTION: 0x00851660 XMLParser2::IXMLParser::~IXMLParser
 
 // FUNCTION: 0x00851670 XMLParser2::IXMLParser::`scalar deleting destructor'
 
-// From src/Resources/0x00851690_XMLParser2_XMLParser_XMLParser.cpp
 // FUNCTION: 0x00851690
 XMLParser2::XMLParser::XMLParser(void *buffer, unsigned int length)
 {
@@ -88,7 +83,6 @@ XMLParser2::XMLParser::XMLParser(void *buffer, unsigned int length)
     this->expat = new ExpatParser;
 }
 
-// From src/Resources/0x00851710_XMLParser2_XMLParser_XMLParser.cpp
 // FUNCTION: 0x00851710
 XMLParser2::XMLParser::~XMLParser()
 {

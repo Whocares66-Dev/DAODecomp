@@ -4,7 +4,6 @@
 
 extern ECBase::ECString g_emptyString;
 
-// From src/Resources/0x004E6EE0_ECResMan_GetFileExtension.cpp
 // FUNCTION: 0x004E6EE0
 ECBase::ECString ECResMan::GetFileExtension(ECBase::ECString *path)
 {

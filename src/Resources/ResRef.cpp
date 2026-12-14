@@ -3,14 +3,12 @@
 #include "ECBase/ECString.h"
 #include <string.h>
 
-// From src/Resources/0x00A29E50_ResRef_ResRef.cpp
 // FUNCTION: 0x00A29E50
 ResRef::ResRef()
 {
     memset(name, 0, sizeof(name));
 }
 
-// From src/Resources/0x00A29E70_ResRef_Set.cpp
 // FUNCTION: 0x00A29E70
 ResRef *ResRef::Set(const char *name, unsigned char length)
 {
@@ -29,7 +27,6 @@ ResRef *ResRef::Set(const char *name, unsigned char length)
     return this;
 }
 
-// From src/Resources/0x00A29EE0_ResRef_ToString.cpp
 // FUNCTION: 0x00A29EE0
 void ResRef::ToString(ECBase::ECString *outString) const
 {
@@ -39,14 +36,12 @@ void ResRef::ToString(ECBase::ECString *outString) const
     outString->Assign(buf);
 }
 
-// From src/Resources/0x00A29F30_ResRef_GetBuffer.cpp
 // FUNCTION: 0x00A29F30
 char *ResRef::GetBuffer()
 {
     return name;
 }
 
-// From src/Resources/0x00A29F40_ResRef_ToCString.cpp
 // FUNCTION: 0x00A29F40
 char *ResRef::ToCString() const
 {

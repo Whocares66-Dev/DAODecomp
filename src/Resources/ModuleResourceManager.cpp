@@ -432,7 +432,6 @@ after:
     s_mutex.Unlock();
 }
 
-// From src/Resources/0x005FE010_LoadModuleResourcesTask_Execute.cpp
 // FUNCTION: 0x005FE010
 int LoadModuleResourcesTask::Execute(float dt)
 {

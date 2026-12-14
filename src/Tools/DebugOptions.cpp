@@ -17,7 +17,6 @@ static __forceinline void InitOption(SmartData::SmartObject &obj, SmartData::Att
 
 extern CClientOptions *g_ClientOptions;
 
-// From src/Tools/0x006F87A0_DebugOptions_GetSliderRange.cpp
 // FUNCTION: 0x006F87A0
 float *DebugOptions::GetSliderRange(const ECBase::ECString *name)
 {

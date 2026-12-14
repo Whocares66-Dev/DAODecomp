@@ -881,7 +881,6 @@ AddInXmlEntry &AddInXmlEntry::operator=(const AddInXmlEntry &other)
     return *this;
 }
 
-// From src/Resources/0x005F2A90_AddInXmlEntry_AddInXmlEntry.cpp
 // FUNCTION: 0x005F29F0 std::vector<AddInsManager::AddInEntry>::push_back
 
 // FUNCTION: 0x005F2A90
@@ -898,7 +897,6 @@ AddInXmlEntry::AddInXmlEntry(const AddInXmlEntry &other)
 {
 }
 
-// From src/Resources/0x005F3240_AddInXmlEntry_AddInXmlEntry.cpp
 // FUNCTION: 0x005F3240
 AddInXmlEntry::AddInXmlEntry() : prereqs(0)
 {

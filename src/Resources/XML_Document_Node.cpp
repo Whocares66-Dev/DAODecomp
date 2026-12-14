@@ -9,7 +9,6 @@
 // FUNCTION: 0x005B4EC0 std::_Fill<std::pair<ECBase::ECString,ECBase::ECString> *,std::pair<ECBase::ECString,ECBase::ECString> >
 // FUNCTION: 0x005B4F00 std::_Copy_backward_opt<std::pair<ECBase::ECString,ECBase::ECString> *,std::pair<ECBase::ECString,ECBase::ECString> *>
 
-// From src/Resources/0x005B4F70_XML_Document_Node_AppendText.cpp
 // The original appends the separator through an inline helper taking const
 // ECString&: the literal becomes an implicit-conversion temporary there (the
 // exe re-takes its address) and goes through append(const ECString&).
@@ -35,7 +34,6 @@ void XML_Document_Node::AppendText(const wchar_t *src, int len)
 // FUNCTION: 0x005B5140 std::_Uninit_fill_n<std::pair<ECBase::ECString,ECBase::ECString> *,unsigned int,std::pair<ECBase::ECString,ECBase::ECString>,std::allocator<std::pair<ECBase::ECString,ECBase::ECString> > >
 // FUNCTION: 0x005B5200 std::_Destroy_range<std::pair<ECBase::ECString,ECBase::ECString>,std::allocator<std::pair<ECBase::ECString,ECBase::ECString> > >
 
-// From src/Resources/0x005B5270_XML_Document_Node_GetAttribute.cpp
 template <class String> String &XML_Document_Node::GetAttribute(const ECBase::ECString &name, String &defaultValue)
 {
     for (std::vector<std::pair<ECBase::ECString, ECBase::ECString> >::iterator it = attributes.begin();
@@ -51,7 +49,6 @@ template <class String> String &XML_Document_Node::GetAttribute(const ECBase::EC
 template ECBase::ECString &XML_Document_Node::GetAttribute(const ECBase::ECString &, ECBase::ECString &);
 template const ECBase::ECString &XML_Document_Node::GetAttribute(const ECBase::ECString &, const ECBase::ECString &);
 
-// From src/Resources/0x005B52F0_XML_Document_Node_HasDescendant.cpp
 // FUNCTION: 0x005B52F0
 bool XML_Document_Node::HasDescendant(const ECBase::ECString *name)
 {
@@ -68,7 +65,6 @@ bool XML_Document_Node::HasDescendant(const ECBase::ECString *name)
 // FUNCTION: 0x005B53D0 std::vector<std::pair<ECBase::ECString,ECBase::ECString> >::_Ufill
 // FUNCTION: 0x005B5410 std::vector<std::pair<ECBase::ECString,ECBase::ECString> >::_Destroy
 
-// From src/Resources/0x005B5430_XML_Document_Node_XML_Document_Node.cpp
 // FUNCTION: 0x005B5430
 XML_Document_Node::~XML_Document_Node()
 {
@@ -81,7 +77,6 @@ XML_Document_Node::~XML_Document_Node()
 // FUNCTION: 0x005B5900 XML_Document_Node::`scalar deleting destructor'
 // FUNCTION: 0x005B5920 std::vector<std::pair<ECBase::ECString,ECBase::ECString> >::insert
 
-// From src/Resources/0x005B59E0_XML_Document_Node_XML_Document_Node.cpp
 // FUNCTION: 0x005B59E0
 XML_Document_Node::XML_Document_Node()
 {
@@ -89,14 +84,12 @@ XML_Document_Node::XML_Document_Node()
 
 // FUNCTION: 0x005B5A60 std::vector<std::pair<ECBase::ECString,ECBase::ECString> >::push_back
 
-// From src/Resources/0x005B5B10_XML_Document_Node_AddAttribute.cpp
 // FUNCTION: 0x005B5B10
 void XML_Document_Node::AddAttribute(const ECBase::ECString *name, const ECBase::ECString *value)
 {
     attributes.push_back(std::pair<ECBase::ECString, ECBase::ECString>(*name, *value));
 }
 
-// From src/Resources/0x005B5B80_XML_Document_Node_ReadAttributes.cpp
 // FUNCTION: 0x005B5B80
 void XML_Document_Node::ReadAttributes(Online::NameValueMap *attributeList)
 {
@@ -108,7 +101,6 @@ void XML_Document_Node::ReadAttributes(Online::NameValueMap *attributeList)
     }
 }
 
-// From src/Resources/0x005B5BF0_XML_Document_Node_StartChildElement.cpp
 // FUNCTION: 0x005B5BF0
 XMLParser3000::XMLNodeBuilder *XML_Document_Node::StartChildElement(const wchar_t *name,
                                                                     Online::NameValueMap *attributeList)

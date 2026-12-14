@@ -10,7 +10,8 @@ namespace Compression
 bool __cdecl ZlibUncompress(void *source, unsigned int sourceLength, void *dest, unsigned int *destLength)
 {
     unsigned long len = *destLength;
-    int r = uncompress((unsigned char *)dest, &len, (const unsigned char *)source, sourceLength);
+    int r =
+        uncompress(static_cast<unsigned char *>(dest), &len, static_cast<const unsigned char *>(source), sourceLength);
     *destLength = len;
     return r == 0;
 }

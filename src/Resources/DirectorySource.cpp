@@ -54,7 +54,6 @@ void Resource::SetName(ECBase::ECString *n)
     name = n->ToLowerAscii();
 }
 
-// From src/Resources/0x004CEC00_ECResMan_DirectorySource_RequestRead.cpp
 // FUNCTION: 0x004CEC00
 bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int queuePriority,
                                             Multithreading::Task *waiter, bool wait)
@@ -132,7 +131,6 @@ ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::Valu
 
 // FUNCTION: 0x004CEF10 ECBase::ECHashMap<ECBase::ECString*,Resource*>::Find
 
-// From src/Resources/0x004CEF80_ECResMan_ResourceMap_Remove.cpp
 // FUNCTION: 0x004CEF80
 void ECResMan::ResourceMap::Remove(ECBase::ECString *const &key)
 {

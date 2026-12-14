@@ -28,21 +28,18 @@ template __declspec(noinline) void std::list<ECResMan::ResourceSource *>::push_b
 typedef ECResMan::RimMap::Base RimTable;
 template __forceinline RimTable::value_type &RimTable::iterator::operator*() const;
 
-// From src/Resources/0x004C5390_ECResMan_ResMan_Lock.cpp
 // FUNCTION: 0x004C5390
 bool ECResMan::ResMan::Lock(char tryOnly)
 {
     return lockMutex.Lock(tryOnly ? 0 : -1) ? true : false;
 }
 
-// From src/Resources/0x004C53B0_ECResMan_ResMan_Unlock.cpp
 // FUNCTION: 0x004C53B0
 bool ECResMan::ResMan::Unlock()
 {
     return lockMutex.Unlock() ? true : false;
 }
 
-// From src/Resources/0x004C5400_ECResMan_RIMLoadTask_RIMLoadTask.cpp
 // FUNCTION: 0x004C5400
 ECResMan::RIMLoadTask::RIMLoadTask(RIMSource *source, Multithreading::Task *continuationTask,
                                    ReadRequest *continuationStatus)
@@ -51,14 +48,12 @@ ECResMan::RIMLoadTask::RIMLoadTask(RIMSource *source, Multithreading::Task *cont
 {
 }
 
-// From src/Resources/0x004C5430_ECResMan_DeleteSourceTask_DeleteSourceTask.cpp
 // FUNCTION: 0x004C5430
 ECResMan::DeleteSourceTask::DeleteSourceTask(ResourceSource *source) : Multithreading::Task(7)
 {
     this->source = source;
 }
 
-// From src/Resources/0x004C5450_ECResMan_ResMan_ReleaseResource.cpp
 // FUNCTION: 0x004C5450
 void ECResMan::ResMan::ReleaseResource(Resource *resource)
 {
@@ -76,7 +71,6 @@ void ECResMan::ResMan::ReleaseResource(Resource *resource)
 
 // FUNCTION: 0x004C5550 std::list<ECBase::ECString>::_Buynode
 
-// From src/Resources/0x004C55F0_ECResMan_IsValidResourceName.cpp
 // FUNCTION: 0x004C55F0
 bool __cdecl ECResMan::IsValidResourceName(const ECBase::ECString &name, bool strictSingleDot)
 {
@@ -137,7 +131,6 @@ bool ECResMan::ResMan::ListNames(NameList *names, const ECBase::ECString &name, 
     return result;
 }
 
-// From src/Resources/0x004C57A0_ECResMan_ResMan_NotifySourceListeners.cpp
 // FUNCTION: 0x004C57A0
 void ECResMan::ResMan::NotifySourceListeners(int event, ResourceSource *source)
 {
@@ -148,7 +141,6 @@ void ECResMan::ResMan::NotifySourceListeners(int event, ResourceSource *source)
     }
 }
 
-// From src/Resources/0x004C5950_ECResMan_ResMan_ResolveFilePath.cpp
 // FUNCTION: 0x004C5950
 bool ECResMan::ResMan::ResolveFilePath(ECBase::ECString *inOutName)
 {
@@ -173,7 +165,6 @@ bool ECResMan::ResMan::ResolveFilePath(ECBase::ECString *inOutName)
     return false;
 }
 
-// From src/Resources/0x004C5AB0_ECResMan_ResMan_LoadRimTextures.cpp
 // FUNCTION: 0x004C5AB0
 void ECResMan::ResMan::LoadRimTextures()
 {
@@ -198,7 +189,6 @@ void ECResMan::ResMan::LoadRimTextures()
 
 // FUNCTION: 0x004C5B30 ECBase::ECDynArray<ECBase::ECString>::Contains
 
-// From src/Resources/0x004C5BA0_ECResMan_ResMan_MakeSource.cpp
 // FUNCTION: 0x004C5BA0
 ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path, unsigned int kind, int priority, int d,
                                                        int e)
@@ -227,7 +217,8 @@ ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path, u
 // FUNCTION: 0x004C5C60 Core::ListQueue<ECResMan::ResourceSource *>::ListQueue
 
 // FUNCTION: 0x004C5C80
-Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type, Multithreading::Task *arg3, bool wait)
+Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type, Multithreading::Task *continuation,
+                                         bool wait)
 {
     ECBase::ECList<ResourceSource *>::Cursor cursor;
     Resource *resource = 0;
@@ -266,7 +257,7 @@ Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type,
             if (resource->source->Lock(false))
             {
                 if (resource->UpdateLoadState() == 0)
-                    resource->StartLoad(type, arg3, wait);
+                    resource->StartLoad(type, continuation, wait);
                 resource->source->Unlock();
             }
         }
@@ -280,7 +271,6 @@ Resource *ECResMan::ResMan::FindResourceInSource(const ECBase::ECString *name, c
     return 0;
 }
 
-// From src/Resources/0x004C5E40_ECResMan_ResMan_HasResource.cpp
 // FUNCTION: 0x004C5E40
 bool ECResMan::ResMan::HasResource(const ECBase::ECString &name)
 {
@@ -312,7 +302,6 @@ bool ECResMan::ResMan::HasResource(const ECBase::ECString &name)
     return found;
 }
 
-// From src/Resources/0x004C5FA0_ECResMan_ResMan_GetRimLoadState.cpp
 // FUNCTION: 0x004C5FA0
 int ECResMan::ResMan::GetRimLoadState(const ECBase::ECString &name)
 {
@@ -336,7 +325,6 @@ int ECResMan::ResMan::GetRimLoadState(const ECBase::ECString &name)
     return result;
 }
 
-// From src/Resources/0x004C6090_ECResMan_ResMan_GetRimSize.cpp
 // FUNCTION: 0x004C6090
 int ECResMan::ResMan::GetRimSize(ECBase::ECString *name, bool zeroIfMissing)
 {
@@ -353,7 +341,6 @@ int ECResMan::ResMan::GetRimSize(ECBase::ECString *name, bool zeroIfMissing)
     return result;
 }
 
-// From src/Resources/0x004C6180_ECResMan_ResMan_SetRimState.cpp
 // FUNCTION: 0x004C6180
 void ECResMan::ResMan::SetRimState(const ECBase::ECString &name, int state)
 {
@@ -373,7 +360,6 @@ void ECResMan::ResMan::SetRimState(const ECBase::ECString &name, int state)
     }
 }
 
-// From src/Resources/0x004C6270_ECResMan_ResMan_IsRimRegistered.cpp
 // FUNCTION: 0x004C6270
 bool ECResMan::ResMan::IsRimRegistered(ECBase::ECString *name)
 {
@@ -390,7 +376,6 @@ bool ECResMan::ResMan::IsRimRegistered(ECBase::ECString *name)
     return found;
 }
 
-// From src/Resources/0x004C6330_ECResMan_ResMan_UnindexSourceByType.cpp
 // FUNCTION: 0x004C6330
 void ECResMan::ResMan::UnindexSourceByType(ResourceSource *source)
 {
@@ -488,7 +473,6 @@ void ECResMan::ResMan::UnregisterRimsOfSource(ResourceSource *source)
     }
 }
 
-// From src/Resources/0x004C6880_ECResMan_ResMan_RegisterSourceMaker.cpp
 // FUNCTION: 0x004C6880
 bool ECResMan::ResMan::RegisterSourceMaker(unsigned int kind, SourceMakerFn maker)
 {
@@ -507,7 +491,6 @@ bool ECResMan::ResMan::RegisterSourceMaker(unsigned int kind, SourceMakerFn make
 
 // FUNCTION: 0x004C68E0 std::list<ECBase::ECString>::push_back
 
-// From src/Resources/0x004C6920_ECResMan_ResMan_RescanDirectorySources.cpp
 // FUNCTION: 0x004C6920
 ECBase::ECDynArray<ECBase::ECString> *ECResMan::ResMan::RescanDirectorySources(
     ECBase::ECDynArray<ECBase::ECString> *names)
@@ -594,7 +577,6 @@ bool ECResMan::ResMan::ReleaseSourceRef(ResourceSource *source)
     return result;
 }
 
-// From src/Resources/0x004C7B00_ECResMan_ResMan_RegisterRim.cpp
 // FUNCTION: 0x004C7B00
 bool ECResMan::ResMan::RegisterRim(ResourceSource *source, const ECBase::ECString *name, int priority,
                                    unsigned int flag)
@@ -771,7 +753,6 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
     return result;
 }
 
-// From src/Resources/0x004C80F0_ECResMan_ResMan_ReleaseSource.cpp
 // FUNCTION: 0x004C80F0
 bool ECResMan::ResMan::ReleaseSource(const ECBase::ECString &name)
 {
@@ -841,7 +822,6 @@ bool ECResMan::ResMan::FinishRimLoad(RIMSource *rim, Multithreading::Task *conti
     return ok;
 }
 
-// From src/Resources/0x004C8330_ECResMan_ResMan_ReleaseRim.cpp
 // FUNCTION: 0x004C8330
 bool ECResMan::ResMan::ReleaseRim(const ECBase::ECString &name)
 {
@@ -876,7 +856,6 @@ bool ECResMan::ResMan::ReleaseRim(const ECBase::ECString &name)
     return flag;
 }
 
-// From src/Resources/0x004C8520_ECResMan_RIMLoadTask_Execute.cpp
 // FUNCTION: 0x004C8520
 int ECResMan::RIMLoadTask::Execute(float)
 {
@@ -886,7 +865,6 @@ int ECResMan::RIMLoadTask::Execute(float)
     return 3;
 }
 
-// From src/Resources/0x004C8550_ECResMan_ResMan_LoadRim.cpp
 // FUNCTION: 0x004C8550
 bool ECResMan::ResMan::LoadRim(const ECBase::ECString &name, bool async, Multithreading::Task *continuationTask,
                                ReadRequest *continuationStatus, int offsetOverride, int c, int d)
