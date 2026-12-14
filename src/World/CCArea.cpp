@@ -1710,10 +1710,10 @@ CCArea::StageEntry *CCArea::FindNearestNamedEntry(const ECBase::ECString &name, 
         {
             Math::Vector4f v;
             v.CopyXYZ(&src->position.x);
-            Math::Vector4f d;
-            _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&v.x), _mm_load_ps(&position.x)));
+            Vector3f d(Vector3f::Uninitialized);
+            _mm_store_ps(&d.x, _mm_sub_ps(v.v, position.v));
             d.z = 0.0f;
-            float sq = d.x * d.x + d.y * d.y + d.z * d.z;
+            float sq = d.Dot(d);
             float dist = sqrtf(sq);
             if (dist < bestDist)
             {
@@ -3473,8 +3473,7 @@ AreaIdList CCArea::GetNearestObjects(CCObject *source, int typeMask, int count, 
                     {
                         // The executable reloads the lookup result after the filter call (0x00684C5C).
                         CCObject *object = static_cast<CCObject *>(found);
-                        Math::Vector4f delta;
-                        delta.v = _mm_sub_ps(object->position.v, origin.v);
+                        const Vector3f delta = Vector3f(object->position.v) - Vector3f(origin.v);
                         float squared = Vector3::Dot3(&delta.x, &delta.x);
                         float dx = object->position.x - origin.x;
                         if (static_cast<int>(distances.size()) >= count)
@@ -3547,9 +3546,8 @@ AreaIdList CCArea::GetNearestObjectsToLocation(const Math::Vector4f *position, i
                     (typeMask & (1u << (found->objectType - 1))))
                 {
                     CCObject *object = static_cast<CCObject *>(found);
-                    Math::Vector4f delta;
-                    delta.v = _mm_sub_ps(object->position.v, origin.v);
-                    float squared = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
+                    const Vector3f delta = Vector3f(object->position.v) - Vector3f(origin.v);
+                    float squared = delta.Dot(delta);
                     float dx = object->position.x - origin.x;
                     if (static_cast<int>(distances.InlineSize()) >= maxCount)
                     {
