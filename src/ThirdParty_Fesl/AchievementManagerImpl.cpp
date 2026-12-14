@@ -66,10 +66,6 @@ typedef Fesl::GroupMap GroupMap;
 
 template <> GroupMap::iterator GroupMap::insert(const_iterator, const value_type &);
 
-template __declspec(noinline) void TransactorImpl::SendToMember<Fesl::AchievementAward>(
-    Fesl::TxnPacket *, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), void *,
-    unsigned);
-
 typedef eastl::vector<eastl::string> StringVector;
 
 extern template void StringVector::DoDestroyValues(StringVector::pointer, StringVector::pointer);
@@ -1013,12 +1009,6 @@ static Fesl::MemberCallback AchievementCallback(Receiver *receiver, void (Receiv
     Fesl::MemberCallback callback;
     callback.Init(::FUN_00437B40, receiver, &method, sizeof(method));
     return callback;
-}
-
-static __forceinline void QueueAwardFailure(Fesl::AchievementAward *self, int code)
-{
-    TransactorImpl *p = Fesl::GetAchievementService()->vf00();
-    p->QueueMemberError(TranslateError(code), self, &Fesl::AchievementAward::FUN_0043E640, 0);
 }
 
 // FUNCTION: 0x00439420 eastl::fixed_map<Fesl::AchievementGrant *,int,50,1,eastl::less<Fesl::AchievementGrant *>,eastl::allocator>::fixed_map
@@ -2788,7 +2778,8 @@ void Fesl::AchievementAward::vf28()
     }
     if (result == -1)
     {
-        QueueAwardFailure(this, -717);
+        TransactorImpl *transactor = Fesl::GetAchievementService()->vf00();
+        transactor->QueueMemberError(TranslateError(-717), this, &AchievementAward::FUN_0043E640, 0);
         return;
     }
     AchievementManagerImpl *lookup0 = Fesl::GetAchievementManager();
@@ -2807,7 +2798,8 @@ void Fesl::AchievementAward::vf28()
             return;
         }
     }
-    QueueAwardFailure(this, -715);
+    TransactorImpl *transactor = Fesl::GetAchievementService()->vf00();
+    transactor->QueueMemberError(TranslateError(-715), this, &AchievementAward::FUN_0043E640, 0);
 }
 
 // FUNCTION: 0x0043FAD0
@@ -3196,31 +3188,17 @@ void Fesl::AchievementManagerImpl::vf18()
 // Finds or inserts an achievement group by its key.
 // FUNCTION: 0x00441250 eastl::vector_map<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry,eastl::less<eastl::basic_string<char,eastl::allocator> >,eastl::allocator,eastl::vector<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry>,eastl::allocator> >::operator[]
 
-static eastl::pair<GroupMap::iterator, GroupMap::iterator> FindGroupRange(GroupMap *groups, const eastl::string &key,
-                                                                          GroupMap::iterator end)
+// Finds or inserts the achievement group and applies the entry to it.
+// FUNCTION: 0x00441330
+void Fesl::AchievementManagerImpl::FUN_00441330(const AchievementDefinitionEntry &entry)
 {
-    // Capture the range before the out-of-line search.
-    GroupMap::iterator pos = eastl::lower_bound(groups->mpBegin, end, key, groups->value_comp());
-    if (pos != end && !(key < pos->first))
-        return eastl::pair<GroupMap::iterator, GroupMap::iterator>(pos, pos + 1);
-    return eastl::pair<GroupMap::iterator, GroupMap::iterator>(end, end);
-}
-
-static __forceinline void ApplyGroupEntry(Fesl::AchievementManagerImpl *manager,
-                                          const Fesl::AchievementDefinitionEntry &entry,
-                                          const eastl::allocator &allocator)
-{
-    Fesl::AchievementManagerImpl *self = manager;
+    eastl::string key(entry.name);
     const char *name = entry.name;
-    eastl::string key(name, allocator);
-    GroupMap *map = &manager->groups;
-    GroupMap::iterator end = map->end();
-    eastl::pair<GroupMap::iterator, GroupMap::iterator> range = FindGroupRange(map, key, end);
-    GroupMap::iterator pos = range.first != range.second ? range.first : end;
-    Fesl::AchievementGroupEntry *group;
-    if (pos == self->groups.end())
+    GroupMap::iterator pos = groups.find(key);
+    AchievementGroupEntry *group;
+    if (pos == groups.end())
     {
-        group = &(*map)[key];
+        group = &groups[key];
         char *destination = group->name;
         if (!name)
             *destination = 0;
@@ -3231,13 +3209,6 @@ static __forceinline void ApplyGroupEntry(Fesl::AchievementManagerImpl *manager,
         group = &pos->second;
     group->indexed = entry.awardIndex >= 0;
     group->InsertEntry(entry);
-}
-
-// Finds or inserts the achievement group and applies the entry to it.
-// FUNCTION: 0x00441330
-void Fesl::AchievementManagerImpl::FUN_00441330(const AchievementDefinitionEntry &entry)
-{
-    ApplyGroupEntry(this, entry, eastl::allocator("EASTL basic_string"));
 }
 
 namespace Fesl
