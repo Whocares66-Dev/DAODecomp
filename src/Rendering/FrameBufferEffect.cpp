@@ -2008,7 +2008,7 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
 }
 
 // FUNCTION: 0x004610A0
-bool FrameBufferEffect::ParseRunInstruction(FrameBufferFilter *filter, FrameBufferEffect *) throw()
+bool FrameBufferEffect::ParseRunInstruction(FrameBufferFilter *filter, FrameBufferEffect *)
 {
     FBIRunSemantic *instruction;
     wchar_t *token = wcstok(0, L" \t");

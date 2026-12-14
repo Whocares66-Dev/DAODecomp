@@ -171,10 +171,10 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual void RegisterResetable(D3DResetable *resetable);   // 0x0086BC90
     virtual void UnregisterResetable(D3DResetable *resetable); // 0x0086B330
 
-    void ClearStateValueTables() throw(); // 0x008681B0
-    void InitStateValueTables() throw();  // 0x00868210
-    void QueryTextureFilterSupport();     // 0x0086B560
-    void UpdateAspectCorrection();        // 0x0086A500
+    void ClearStateValueTables();     // 0x008681B0
+    void InitStateValueTables();      // 0x00868210
+    void QueryTextureFilterSupport(); // 0x0086B560
+    void UpdateAspectCorrection();    // 0x0086A500
 
     // tables in the exe's data (the render/sampler state and format conversions)
     static const D3DPOOL s_poolToD3D[4];

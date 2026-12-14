@@ -12,7 +12,7 @@ struct TriggerSubObject : public Graphics::IMemoryFootprint
   public:
     TriggerSubObject(const Vector3f *srcPoints, const Vector3f *srcCorners, unsigned int pointCount,
                      unsigned int cornerCount);
-    virtual ~TriggerSubObject() throw();
+    virtual ~TriggerSubObject();
     virtual void GetMemoryFootprint(int *systemBytes, int *otherBytes);
     Array<Vector3f> triangleCorners;
     Array<Vector3f> points;

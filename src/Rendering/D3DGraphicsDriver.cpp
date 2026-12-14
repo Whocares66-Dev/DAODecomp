@@ -143,7 +143,7 @@ unsigned int D3DDriver::GetPrimitiveCount(unsigned int count, D3DPRIMITIVETYPE p
 // FUNCTION: 0x00868180 Graphics::SwapChain::~SwapChain
 
 // FUNCTION: 0x008681B0
-void D3DDriver::D3DGraphicsDriver::ClearStateValueTables() throw()
+void D3DDriver::D3DGraphicsDriver::ClearStateValueTables()
 {
     for (size_t i = 0; i < _countof(renderStateValueTable); ++i)
         renderStateValueTable[i] = 0;
@@ -152,7 +152,7 @@ void D3DDriver::D3DGraphicsDriver::ClearStateValueTables() throw()
 }
 
 // FUNCTION: 0x00868210
-void D3DDriver::D3DGraphicsDriver::InitStateValueTables() throw()
+void D3DDriver::D3DGraphicsDriver::InitStateValueTables()
 {
     renderStateValueTable[Graphics::ZBUFFERENABLE_FALSE] = D3DZB_FALSE;
     renderStateValueTable[Graphics::ZBUFFERENABLE_TRUE] = D3DZB_TRUE;

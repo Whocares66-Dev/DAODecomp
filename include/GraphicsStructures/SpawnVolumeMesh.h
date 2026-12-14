@@ -14,7 +14,7 @@ class SpawnVolumeMesh : public SpawnVolume
 {
   public:
     SpawnVolumeMesh();
-    virtual ~SpawnVolumeMesh() throw()
+    virtual ~SpawnVolumeMesh()
     {
     }
     virtual bool vf04(); // slot 1, 0x004137C0 (ReturnTrue)

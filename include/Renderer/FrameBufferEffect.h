@@ -38,8 +38,8 @@ class FrameBufferEffect
     FrameBufferResource *FindResource(const ECBase::ECString &name);                     // 0x004602D0
     void AddStage(FrameBufferStage *stage);                                              // 0x00460370
     static bool ParseRunInstruction(FrameBufferFilter *filter,
-                                    FrameBufferEffect *effect) throw(); // 0x004610A0
-    unsigned char enabled;                                              // +0x04 (0x004600B0 cmp byte ptr [esi+4], 0)
+                                    FrameBufferEffect *effect); // 0x004610A0
+    unsigned char enabled;                                      // +0x04 (0x004600B0 cmp byte ptr [esi+4], 0)
     char pad5[3];
     ECBase::ECString name;                                // +0x08 (0x1C bytes)
     ECBase::ECDynArray<FrameBufferStage *> stages;        // +0x24 (first at +0x28; s_default 0x00C1EEB8)

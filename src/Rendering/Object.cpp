@@ -794,7 +794,7 @@ GraphicsStructures::TriggerSubObject::TriggerSubObject(const Vector3f *srcPoints
 }
 
 // FUNCTION: 0x005438E0
-GraphicsStructures::TriggerSubObject::~TriggerSubObject() throw()
+GraphicsStructures::TriggerSubObject::~TriggerSubObject()
 {
 }
 

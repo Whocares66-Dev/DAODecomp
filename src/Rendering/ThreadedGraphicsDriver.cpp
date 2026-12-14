@@ -340,7 +340,7 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyUmbraRenderer(::Renderer::IUmbra
 }
 
 // FUNCTION: 0x00A222D0
-::Renderer::ThreadedGraphicsDriver::~ThreadedGraphicsDriver() throw()
+::Renderer::ThreadedGraphicsDriver::~ThreadedGraphicsDriver()
 {
     if (commandRing != 0)
     {

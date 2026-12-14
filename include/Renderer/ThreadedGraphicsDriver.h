@@ -21,7 +21,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
 {
   public:
     explicit ThreadedGraphicsDriver(Graphics::GraphicsDriver *wrappedDriver); // 0x00A221E0
-    virtual ~ThreadedGraphicsDriver() throw();                                // 0x00A23CA0 (deleting),
+    virtual ~ThreadedGraphicsDriver();                                        // 0x00A23CA0 (deleting),
                                                                               // 0x00A222D0
 
     virtual Graphics::SwapChain *CreateSwapChain(HWND__ *hwnd, int p2, int p3, bool p4, int p5,
