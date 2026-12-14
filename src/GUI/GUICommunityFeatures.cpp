@@ -87,20 +87,6 @@ static inline void AddFilterIfMissing(ECBase::ECDynArray<GUI::GUICommunityFeatur
     }
 }
 
-static inline void ReadExifStatus(GUI::GUIScreenshotInfo *info, ECFileAccess::ImageTextInfo &imageText,
-                                  LocString &localized, const ECBase::ECString &key)
-{
-    ECBase::ECString &value = imageText.map[key];
-    info->online.Set(value == *localized.GetText());
-}
-
-static inline void ReadExifAspect(GUI::GUIScreenshotInfo *info, ECFileAccess::ImageTextInfo &imageText,
-                                  const ECBase::ECString &key)
-{
-    ECBase::ECString &value = imageText.map[key];
-    info->aspect.Set(value.WideToFloat());
-}
-
 static inline void AssignLocalizedExif(std::map<ECBase::ECString, ECBase::ECString> &exif, LocString &loc,
                                        const ECBase::ECString &key)
 {
@@ -112,7 +98,7 @@ static inline bool EqualsLocalizedExif(std::map<ECBase::ECString, ECBase::ECStri
                                        const ECBase::ECString &key)
 {
     ECBase::ECString &cur = exif[key];
-    return cur.operator==(*loc.GetText());
+    return cur == *loc.GetText();
 }
 
 static inline ECBase::ECString &ExifValue(std::map<ECBase::ECString, ECBase::ECString> &exif,
@@ -913,7 +899,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::UploadSelectedScreenshotsM
                         GUIScreenshotInfo *info = (*v)[i];
                         if (info && info->selected.Get() == true)
                         {
-                            count = count + 1;
+                            ++count;
                         }
                     }
                     if (lm->lockerFileCount + count > lm->maxLockerFiles)
@@ -1233,7 +1219,7 @@ void GUI::GUICommunityFeatures::RefreshData()
 {
     ClearScreenshots();
     ECBase::ECList<ECFileAccess::DirectoryEntry> lists[3];
-    for (unsigned int i = 0; i < 3; ++i)
+    for (unsigned int i = 0; i < _countof(lists); ++i)
     {
         const wchar_t *folder = ScreenshotFolderOf(i);
         ECFileAccess::FindFiles(ECFileAccess::Aliases::Get()->Find(folder), L"*.jpg", lists[i], true);
@@ -1242,7 +1228,7 @@ void GUI::GUICommunityFeatures::RefreshData()
     ECBase::ECDynArray<GUIScreenshotInfo *> *screenshots = attr128.GetValueAddress();
     screenshots->ReserveIfAboveSize(attr118.Get());
     ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor cursor;
-    for (unsigned int i = 0; i < 3; ++i)
+    for (unsigned int i = 0; i < _countof(lists); ++i)
     {
         ECBase::ECString folder = ECFileAccess::Aliases::Get()->Find(ScreenshotFolderOf(i));
         lists[i].front(&cursor);
@@ -1292,11 +1278,7 @@ void GUI::GUICommunityFeatures::ReadScreenshotInfoAt(int index)
         return;
     }
     GUIScreenshotInfo *info = (*arr)[index];
-    if (info == 0)
-    {
-        return;
-    }
-    if (info->infoChanged.Get() != true)
+    if (!info || info->infoChanged.Get() != true)
     {
         return;
     }
@@ -1359,12 +1341,12 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::LoadScreenshotInfoMessage 
                     info->hero.Set(ExifValue(f.imageText.map, L"Hero"));
                     info->heroClassID.Set(ExifValue(f.imageText.map, L"HeroClassID"));
                     info->date.Set(ExifValue(f.imageText.map, L"Date"));
-                    ReadExifStatus(info, f.imageText, LocString(0x5c000), L"Status");
+                    info->online.Set(ExifValue(f.imageText.map, L"Status") == *LocString(0x5c000).GetText());
                     info->title.Set(ExifValue(f.imageText.map, L"Title"));
                     info->description.Set(ExifValue(f.imageText.map, L"Description"));
                     info->type.Set(ExifValue(f.imageText.map, L"Type"));
                     info->status.Set(ExifValue(f.imageText.map, L"Status"));
-                    ReadExifAspect(info, f.imageText, L"Aspect");
+                    info->aspect.Set(ExifValue(f.imageText.map, L"Aspect").WideToFloat());
                     info->loaded = true;
                 }
                 else
@@ -1381,27 +1363,21 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::LoadScreenshotInfoMessage 
 // FUNCTION: 0x00626D00
 void GUI::GUICommunityFeatures::ReadPendingScreenshot()
 {
-    GUIScreenshotInfo *element;
     GUIScreenshotInfo *found = 0;
     for (unsigned int i = 0; i < attr128.GetValueAddress()->size(); ++i)
     {
-        element = (*attr128.GetValueAddress())[i];
-        if (element != 0)
+        GUIScreenshotInfo *element = (*attr128.GetValueAddress())[i];
+        if (element && element->filename.GetValueAddress()->EqualsNoCase(pendingUploadFileName))
         {
-            if (element->filename.GetValueAddress()->EqualsNoCase(pendingUploadFileName))
-            {
-                found = element;
-                break;
-            }
+            found = element;
+            break;
         }
     }
     ECFileAccess::JPGFileAccess file(pendingUploadFileName, DAT_00AF0448, DAT_00AF0458, 2);
     if (file.handle != INVALID_HANDLE_VALUE && file.isDragonAgeImage)
     {
         AssignLocalizedExif(file.imageText.map, LocString(0x5c000), L"Status");
-        bool isType;
-        isType = EqualsLocalizedExif(file.imageText.map, LocString(0x61bbc), "Type");
-        if (isType)
+        if (EqualsLocalizedExif(file.imageText.map, LocString(0x61bbc), "Type"))
         {
             AssignLocalizedExif(file.imageText.map, LocString(0x615f3), "Type");
         }
