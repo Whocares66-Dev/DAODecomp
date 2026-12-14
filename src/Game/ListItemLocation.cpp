@@ -82,9 +82,8 @@ ItemLocationKey ListItemLocation::FindLocationFor(CCItem *item)
 // FUNCTION: 0x007CA6C0
 ItemLocationKey ListItemLocation::PositionToLocation(const Math::Vector4f *position)
 {
-    const Math::Vector4f &point = *position;
-    unsigned int x = static_cast<unsigned int>(point.x);
-    unsigned int y = static_cast<unsigned int>(point.y);
+    unsigned int x = static_cast<unsigned int>(position->x);
+    unsigned int y = static_cast<unsigned int>(position->y);
     return ItemLocationKey(ItemLocationKeyHead(x, y));
 }
 
@@ -103,11 +102,11 @@ void ListItemLocation::ReAddItem(CCItem *item)
 }
 
 // FUNCTION: 0x007CA810
-void ListItemLocation::SaveItemList(Gff4::BlockRef *blockRef, unsigned int arg)
+void ListItemLocation::SaveItemList(Gff4::BlockRef *blockRef, unsigned int fieldId)
 {
     if (blockRef->block != 0)
     {
-        ItemLocation::SaveItemList(blockRef, arg);
+        ItemLocation::SaveItemList(blockRef, fieldId);
         int value = maxItems.Get();
         blockRef->SetInt32(Gff4::FieldId::SavegameMaxItems, value);
     }
@@ -125,12 +124,7 @@ bool ListItemLocation::CanAdd(CCItem *item, const ItemLocationKey &location)
     if (g_inventoryFlags & 0x10)
         return true;
     int count = items.InlineSize();
-    SmartData::Attribute<int> *attr = &maxItems;
-    bool full;
-    if (count >= attr->Get() && attr->Get() != -1)
-        full = true;
-    else
-        full = false;
+    bool full = count >= maxItems.Get() && maxItems.Get() != -1;
     if (item->IsStackable())
     {
         CCItem *other = GetItemAt(location);
@@ -156,14 +150,13 @@ CCItem *ListItemLocation::GetItemAtLocation(const ItemLocationKey &location)
 }
 
 // FUNCTION: 0x007CA990
-void ListItemLocation::LoadItemList(Gff4::BlockRef *blockRef, unsigned int arg)
+void ListItemLocation::LoadItemList(Gff4::BlockRef *blockRef, unsigned int fieldId)
 {
     if (blockRef->block != 0)
     {
-        SmartData::Attribute<int> *a = &maxItems;
-        unsigned int value = a->Get();
-        a->Set(blockRef->GetRawDword(Gff4::FieldId::SavegameMaxItems, value));
-        ItemLocation::LoadItemList(blockRef, arg);
+        unsigned int value = maxItems.Get();
+        maxItems.Set(blockRef->GetRawDword(Gff4::FieldId::SavegameMaxItems, value));
+        ItemLocation::LoadItemList(blockRef, fieldId);
     }
 }
 
@@ -227,10 +220,8 @@ ListItemLocation::~ListItemLocation()
 void ListItemLocation::AddAt(CCItem *item, const ItemLocationKey &location)
 {
     unsigned int index = location.index;
-    ECBase::ECDynArray<CCItem *> *arr = &items;
-    arr->InsertAt(item, index);
-    int count = arr->InlineSize();
-    itemCount.Set(count);
+    items.InsertAt(item, index);
+    itemCount.Set(items.InlineSize());
     item->stackingGroupId.Set(location.group);
 }
 
@@ -241,7 +232,6 @@ void __cdecl ListItemLocation::AddSaveFieldsToSchema(Gff4::Template *tmpl, Gff4:
     tmpl->AddField(Gff4::FieldId::SavegameMaxItems, Gff4::FieldType(Gff4::kFieldTypeSint32));
 }
 
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool ListItemLocation::vf1C()
 {
