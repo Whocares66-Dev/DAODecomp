@@ -2247,7 +2247,7 @@ void OnlineFeatures::SaveProfileAddinList(Gff4::BlockRef *root)
                     (void)WriteEmptyFields(rec);
                     unsigned char a = (*mgr)[i].enabled;
                     rec.SetUInt8(Gff4::FieldId::SaveprofileContentEnabled, a);
-                    a = (*mgr)[i].b174;
+                    a = (*mgr)[i].detailsViewed;
                     rec.SetUInt8(Gff4::FieldId::SaveprofileContentShown, a);
                 }
             }
@@ -2962,7 +2962,8 @@ void OnlineFeatures::LoadProfileAddinList()
             ECBase::ECString uid = entry.GetStringById(Gff4::FieldId::SaveprofileContentName, ECBase::ECString());
             if (uid == (*addIns)[j].uid)
             {
-                (*addIns)[j].b174 = entry.GetUInt8(Gff4::FieldId::SaveprofileContentShown, ECBase::ECString()) != 0;
+                (*addIns)[j].detailsViewed =
+                    entry.GetUInt8(Gff4::FieldId::SaveprofileContentShown, ECBase::ECString()) != 0;
             }
         }
     }
@@ -3588,10 +3589,11 @@ DatedRecord &DatedRecord::operator=(const DatedRecord &other)
 
 // FUNCTION: 0x00485EF0
 AddInItem::AddInItem()
-    : w00(""), w1c(""), uid(""), w54(""), w70(""), w8c(""), wa8(""), wc4(""), we0(""), wfc(""), w118(""),
-      presentationFlags(-1), offerType(-1), priority(-1), flag140(0), isBioWare(0), price(-1), value148(-1), w14c(""),
-      w168(""), w184(""), itemFlags(0), hasBeenSeen(0), coreMounted(0), moduleMounted(0), offerSourceMounted(0),
-      isGameVersionCompatible(0), textureQuality(0), v1b0(0), v1c0(0)
+    : title(""), description(""), uid(""), extendedModuleUid(""), version(""), gameVersion(""), releaseDate(""),
+      rating(""), ratingDescription(""), url(""), image(""), presentationFlags(-1), offerType(-1), priority(-1),
+      flag140(0), isBioWare(0), price(-1), value148(-1), w14c(""), publisher(""), fileSize(""), itemFlags(0),
+      hasBeenSeen(0), coreMounted(0), moduleMounted(0), offerSourceMounted(0), isGameVersionCompatible(0),
+      textureQuality(0), prerequisites(0), prcItems(0)
 {
 }
 
@@ -3601,9 +3603,11 @@ AddInItem::AddInItem()
 
 // FUNCTION: 0x00486170
 AddInRecord::AddInRecord()
-    : w00(), uid(), w38(), w54(), w70(), w8c(), wa8(), wc4(), we0(), wfc(), w118(), w134(), requiresAuthorization(0),
-      authorized(1), b160(0), i164(0), b16c(1), b174(0), coreMounted(0), moduleMounted(0), b177(1), i178(0), w17c(),
-      w198(), w1b4(), w1d0(), w1ec(), w208(), w224(), w240(), w25c(), w278(), v294(0)
+    : extendedModuleUid(), uid(), title(), description(), image(), rating(), ratingDescription(), url(), releaseDate(),
+      version(), gameVersion(), publisher(), requiresAuthorization(0), authorized(1), hadAuthenticationFailures(0),
+      i164(0), changed(1), detailsViewed(0), coreMounted(0), moduleMounted(0), isGameVersionCompatible(1), i178(0),
+      titleEnUs(), titleFrFr(), titleItIt(), titleDeDe(), titleEsEs(), titlePlPl(), titleRuRu(), titlePseudo(),
+      titleCsCz(), titleHuHu(), prerequisites(0)
 {
 }
 
@@ -4144,7 +4148,7 @@ void OnlineFeatures::Update()
             AddInsManager *mgr = GetEclipseGame()->GetAddInManager();
             for (unsigned int i = 0; i < mgr->GetCount(); ++i)
                 if ((mgr->At(i))->requiresAuthorization)
-                    (mgr->At(i))->b16c = true;
+                    (mgr->At(i))->changed = true;
             pendingErfSources.Clear(false);
             ModuleResourceManager *resources = g_clientExoApp->moduleResourceManager;
             if (resources)

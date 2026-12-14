@@ -91,7 +91,7 @@ bool AddInItem::CheckGameVersion()
     int i = s.find(L'.', 0) + 1;
     unsigned j = s.find(L'.', i);
     s = s.Left(j);
-    double a = w8c.WideToFloat();
+    double a = gameVersion.WideToFloat();
     isGameVersionCompatible &= a <= s.WideToFloat();
     return isGameVersionCompatible;
 }
@@ -425,7 +425,7 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
     int priority = 200000;
     for (int i = addIns0.InlineSize() - 1; i >= 0; --i)
     {
-        if (addIns0.GetOrDefault(i)->w54.ToLowerAscii() == module->ToLowerAscii())
+        if (addIns0.GetOrDefault(i)->extendedModuleUid.ToLowerAscii() == module->ToLowerAscii())
         {
             ECBase::ECString name = addIns0.GetOrDefault(i)->uid.ToLowerAscii();
             name.ReplaceAll(" ", "");
@@ -523,13 +523,13 @@ void OfferManager::ResolveAddInImage(unsigned int index)
     int count = addIns0.size();
     if (signedIndex >= count)
         return;
-    notFound = !ECResMan::Manager()->HasResource(addIns0.At(index)->w118 + L".dds");
+    notFound = !ECResMan::Manager()->HasResource(addIns0.At(index)->image + L".dds");
     if (!notFound)
         return;
-    notFound = !ECResMan::Manager()->HasResource(addIns0.At(index)->w118 + L".png");
+    notFound = !ECResMan::Manager()->HasResource(addIns0.At(index)->image + L".png");
     if (!notFound)
         return;
-    addIns0.At(index)->w118.Assign(L"DefaultAddIn");
+    addIns0.At(index)->image.Assign(L"DefaultAddIn");
 }
 
 // FUNCTION: 0x0049AA90
@@ -763,17 +763,17 @@ void OfferManager::ClearContentLists()
 AddInItem &AddInItem::operator=(const AddInItem &other)
 {
     const AddInItem *o = &other;
-    w00 = o->w00;
-    w1c = o->w1c;
+    title = o->title;
+    description = o->description;
     uid = o->uid;
-    w54 = o->w54;
-    w70 = o->w70;
-    w8c = o->w8c;
-    wa8 = o->wa8;
-    wc4 = o->wc4;
-    we0 = o->we0;
-    wfc = o->wfc;
-    w118 = o->w118;
+    extendedModuleUid = o->extendedModuleUid;
+    version = o->version;
+    gameVersion = o->gameVersion;
+    releaseDate = o->releaseDate;
+    rating = o->rating;
+    ratingDescription = o->ratingDescription;
+    url = o->url;
+    image = o->image;
     presentationFlags = o->presentationFlags;
     offerType = o->offerType;
     priority = o->priority;
@@ -782,8 +782,8 @@ AddInItem &AddInItem::operator=(const AddInItem &other)
     price = o->price;
     value148 = o->value148;
     w14c = o->w14c;
-    w168 = o->w168;
-    w184 = o->w184;
+    publisher = o->publisher;
+    fileSize = o->fileSize;
     itemFlags = o->itemFlags;
     hasBeenSeen = o->hasBeenSeen;
     coreMounted = o->coreMounted;
@@ -791,8 +791,8 @@ AddInItem &AddInItem::operator=(const AddInItem &other)
     offerSourceMounted = o->offerSourceMounted;
     isGameVersionCompatible = o->isGameVersionCompatible;
     textureQuality = o->textureQuality;
-    v1b0 = o->v1b0;
-    v1c0 = o->v1c0;
+    prerequisites = o->prerequisites;
+    prcItems = o->prcItems;
     return *this;
 }
 
@@ -808,14 +808,15 @@ inline bool AddInItemPriorityLess::operator()(AddInItem lhs, AddInItem rhs)
 
 // FUNCTION: 0x0049D330
 AddInItem::AddInItem(const AddInItem &other)
-    : w00(other.w00), w1c(other.w1c), uid(other.uid), w54(other.w54), w70(other.w70), w8c(other.w8c), wa8(other.wa8),
-      wc4(other.wc4), we0(other.we0), wfc(other.wfc), w118(other.w118), presentationFlags(other.presentationFlags),
-      offerType(other.offerType), priority(other.priority), flag140(other.flag140), isBioWare(other.isBioWare),
-      price(other.price), value148(other.value148), w14c(other.w14c), w168(other.w168), w184(other.w184),
-      itemFlags(other.itemFlags), hasBeenSeen(other.hasBeenSeen), coreMounted(other.coreMounted),
-      moduleMounted(other.moduleMounted), offerSourceMounted(other.offerSourceMounted),
-      isGameVersionCompatible(other.isGameVersionCompatible), textureQuality(other.textureQuality), v1b0(other.v1b0),
-      v1c0(other.v1c0)
+    : title(other.title), description(other.description), uid(other.uid), extendedModuleUid(other.extendedModuleUid),
+      version(other.version), gameVersion(other.gameVersion), releaseDate(other.releaseDate), rating(other.rating),
+      ratingDescription(other.ratingDescription), url(other.url), image(other.image),
+      presentationFlags(other.presentationFlags), offerType(other.offerType), priority(other.priority),
+      flag140(other.flag140), isBioWare(other.isBioWare), price(other.price), value148(other.value148),
+      w14c(other.w14c), publisher(other.publisher), fileSize(other.fileSize), itemFlags(other.itemFlags),
+      hasBeenSeen(other.hasBeenSeen), coreMounted(other.coreMounted), moduleMounted(other.moduleMounted),
+      offerSourceMounted(other.offerSourceMounted), isGameVersionCompatible(other.isGameVersionCompatible),
+      textureQuality(other.textureQuality), prerequisites(other.prerequisites), prcItems(other.prcItems)
 {
 }
 
@@ -848,7 +849,7 @@ void AddInItem::ParsePRCItem(const TiXmlAttribute *element)
         } while (element);
         if (flags == 3)
         {
-            v1c0.push_back(item);
+            prcItems.push_back(item);
             return;
         }
     }
@@ -896,7 +897,7 @@ void AddInItem::ParsePrereqItem(const TiXmlAttribute *element, const TiXmlElemen
         } while (element);
         if (state == 7)
         {
-            v1b0.push_back(info);
+            prerequisites.push_back(info);
             return;
         }
     }
@@ -1131,7 +1132,7 @@ void OfferManager::GetAddInUidsForModule(const ECBase::ECString *moduleName, boo
     ECBase::ECString lowerModule = moduleName->ToLowerAscii();
     for (unsigned i = 0; i < addIns0.GetCount(); ++i)
     {
-        if (addIns0[i].offerType == 1 && addIns0[i].w54.ToLowerAscii() == lowerModule)
+        if (addIns0[i].offerType == 1 && addIns0[i].extendedModuleUid.ToLowerAscii() == lowerModule)
         {
             ECBase::ECString uid = addIns0[i].uid.ToLowerAscii();
             if (stripSpaces)
@@ -1162,31 +1163,32 @@ bool AddInItem::ParseOfferFields(const TiXmlElement *root)
     bool result = false;
     if (root)
     {
-        w00 = OfferManager::GetOfferXmlText(root->FirstChildElement("Title")).Trim(s_trimChars);
-        w1c = OfferManager::GetOfferXmlText(root->FirstChildElement("Description")).Trim(s_trimChars);
-        wc4 = OfferManager::GetOfferXmlText(root->FirstChildElement("Rating")).Trim(s_trimChars);
-        we0 = OfferManager::GetOfferXmlText(root->FirstChildElement("RatingDescription")).Trim(s_trimChars);
-        wfc = OfferManager::GetOfferXmlText(root->FirstChildElement("URL")).Trim(s_trimChars);
-        w168 = OfferManager::GetOfferXmlText(root->FirstChildElement("Publisher")).Trim(s_trimChars);
-        w184 = OfferManager::GetOfferXmlText(root->FirstChildElement("Size")).Trim(s_trimChars);
-        DateTimeLocalization::FormatNumber(&w184, &w184, 2);
+        title = OfferManager::GetOfferXmlText(root->FirstChildElement("Title")).Trim(s_trimChars);
+        description = OfferManager::GetOfferXmlText(root->FirstChildElement("Description")).Trim(s_trimChars);
+        rating = OfferManager::GetOfferXmlText(root->FirstChildElement("Rating")).Trim(s_trimChars);
+        ratingDescription =
+            OfferManager::GetOfferXmlText(root->FirstChildElement("RatingDescription")).Trim(s_trimChars);
+        url = OfferManager::GetOfferXmlText(root->FirstChildElement("URL")).Trim(s_trimChars);
+        publisher = OfferManager::GetOfferXmlText(root->FirstChildElement("Publisher")).Trim(s_trimChars);
+        fileSize = OfferManager::GetOfferXmlText(root->FirstChildElement("Size")).Trim(s_trimChars);
+        DateTimeLocalization::FormatNumber(&fileSize, &fileSize, 2);
         const TiXmlNode *node = root->FirstChild("Image");
         if (node && node->ToElement())
-            w118 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
-        if (!w118.size())
-            w118.Assign(L"DefaultAddIn");
+            image = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+        if (!image.size())
+            image.Assign(L"DefaultAddIn");
         node = root->FirstChild("ReleaseDate");
         if (node && node->ToElement())
         {
-            wa8 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
-            Online::ParseReleaseDate(wa8);
+            releaseDate = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+            Online::ParseReleaseDate(releaseDate);
         }
         node = root->FirstChild("Version");
         if (node && node->ToElement())
-            w70 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+            version = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
         node = root->FirstChild("GameVersion");
         if (node && node->ToElement())
-            w8c = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+            gameVersion = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
         node = root->FirstChild("Price");
         if (node && node->ToElement())
             price = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
@@ -1243,14 +1245,14 @@ bool AddInItem::ParseXml(const TiXmlElement *element)
     else
     {
         uid = ECBase::ECString(element->Attribute("UID")).Trim(s_trimChars);
-        w54 = ECBase::ECString(element->Attribute("ExtendedModuleUID")).Trim(s_trimChars);
+        extendedModuleUid = ECBase::ECString(element->Attribute("ExtendedModuleUID")).Trim(s_trimChars);
 
-        if (w54.size() == 0)
+        if (extendedModuleUid.size() == 0)
         {
-            w54 = ECBase::ECString(element->Attribute("ExtendedModuleName")).Trim(s_trimChars);
-            if (w54.size() == 0)
+            extendedModuleUid = ECBase::ECString(element->Attribute("ExtendedModuleName")).Trim(s_trimChars);
+            if (extendedModuleUid.size() == 0)
             {
-                w54 = "single player";
+                extendedModuleUid = "single player";
             }
         }
 

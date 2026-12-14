@@ -9,19 +9,21 @@
 // 0x2C4 bytes.
 struct AddInXmlEntry
 {
-    ECBase::ECString w0;
-    ECBase::ECString w1;
-    ECBase::ECString w2;
-    ECBase::ECString w3;
-    ECBase::ECString w4;
-    ECBase::ECString w5;
-    ECBase::ECString w6;
-    ECBase::ECString w7;
-    ECBase::ECString w8;
-    ECBase::ECString w9;
-    ECBase::ECString w10;
-    ECBase::ECString w11;
-    ECBase::ECString w12;
+    // The AddInItem element's attributes and child elements
+    // (AddInsManager::LoadAddIns, ParseAddInItem 0x005F65C0).
+    ECBase::ECString uid;               // +0x000 UID
+    ECBase::ECString extendedModuleUid; // +0x01C ExtendedModuleUID (or ExtendedModuleName, ModuleName)
+    ECBase::ECString title;             // +0x038 Title
+    ECBase::ECString description;       // +0x054 Description
+    ECBase::ECString image;             // +0x070 Image
+    ECBase::ECString rating;            // +0x08C Rating
+    ECBase::ECString ratingDescription; // +0x0A8 RatingDescription
+    ECBase::ECString url;               // +0x0C4 URL
+    ECBase::ECString releaseDate;       // +0x0E0 ReleaseDate
+    ECBase::ECString version;           // +0x0FC Version
+    ECBase::ECString gameVersion;       // +0x118 GameVersion
+    ECBase::ECString publisher;         // +0x134 Publisher
+    ECBase::ECString type;              // +0x150 Type
     int addInType;
     int priority;
     int reserved174;
@@ -31,16 +33,16 @@ struct AddInXmlEntry
     unsigned char pad17B;
     int addInState;
     int xmlFormat;
-    ECBase::ECString w13;
-    ECBase::ECString w14;
-    ECBase::ECString w15;
-    ECBase::ECString w16;
-    ECBase::ECString w17;
-    ECBase::ECString w18;
-    ECBase::ECString w19;
-    ECBase::ECString w20;
-    ECBase::ECString w21;
-    ECBase::ECString w22;
+    ECBase::ECString titleEnUs;   // +0x184 the Title element's localized children: en-us, then
+    ECBase::ECString titleFrFr;   //   fr-fr
+    ECBase::ECString titleItIt;   //   it-it
+    ECBase::ECString titleDeDe;   //   de-de
+    ECBase::ECString titleEsEs;   //   es-es
+    ECBase::ECString titlePlPl;   //   pl-pl
+    ECBase::ECString titleRuRu;   //   ru-ru
+    ECBase::ECString titlePseudo; //   pseudo
+    ECBase::ECString titleCsCz;   //   cs-cz
+    ECBase::ECString titleHuHu;   //   hu-hu
     ECBase::ECDynArray<PrereqItem> prereqs;
     unsigned int titleStrref;
     unsigned int descriptionStrref;

@@ -339,9 +339,9 @@ void ContentManager::RefreshPurchaseOffer()
                         else
                         {
                             const ECBase::ECDynArray<AddInItem> *constItems = items;
-                            purchaseOfferTitle.Set(constItems->At(index)->w00);
-                            purchaseOfferImage.Set(constItems->At(index)->w118);
-                            purchaseOfferDescription.Set(constItems->At(index)->w1c);
+                            purchaseOfferTitle.Set(constItems->At(index)->title);
+                            purchaseOfferImage.Set(constItems->At(index)->image);
+                            purchaseOfferDescription.Set(constItems->At(index)->description);
                             return;
                         }
                     } while (index < items->GetCount());
@@ -394,7 +394,7 @@ bool ContentManager::CopyAddInItemToDownloadingContent(const ECBase::ECString &c
                 do
                 {
                     AddInItem *item = &(*arr)[i];
-                    ECBase::ECDynArray<PRCItem> &attrs = item->v1c0;
+                    ECBase::ECDynArray<PRCItem> &attrs = item->prcItems;
                     unsigned n = attrs.InlineSize();
                     unsigned j = 0;
                     if (n > 0)
@@ -404,15 +404,15 @@ bool ContentManager::CopyAddInItemToDownloadingContent(const ECBase::ECString &c
                             PRCItem *a = &attrs[j];
                             if (a->name == contentId)
                             {
-                                dc->image.Set(item->w118);
-                                dc->title.Set(item->w00);
-                                dc->rating.Set(item->wc4);
-                                dc->publisher.Set(item->w168);
-                                dc->releaseDate.Set(item->wa8);
-                                dc->description.Set(item->w1c);
+                                dc->image.Set(item->image);
+                                dc->title.Set(item->title);
+                                dc->rating.Set(item->rating);
+                                dc->publisher.Set(item->publisher);
+                                dc->releaseDate.Set(item->releaseDate);
+                                dc->description.Set(item->description);
                                 dc->bioWareContent.Set(item->isBioWare);
-                                dc->fileSize.Set(item->w184);
-                                dc->gameVersion.Set(item->w8c);
+                                dc->fileSize.Set(item->fileSize);
+                                dc->gameVersion.Set(item->gameVersion);
                                 *dc->dirtyFlags.GetValueAddress() |= 1;
                                 dc->dirtyFlags.NotifyObservers();
                                 found = true;
@@ -555,12 +555,12 @@ void ContentManager::RefreshPurchaseState()
                     {
                         bool all = true;
                         unsigned int j = 0;
-                        while (j < (*addins)[i].v1c0.InlineSize())
+                        while (j < (*addins)[i].prcItems.InlineSize())
                         {
                             bool found = false;
                             for (int k = 0; k < osz; k++)
                             {
-                                if ((*addins)[i].v1c0[j].name == (*offers)[k].contentId)
+                                if ((*addins)[i].prcItems[j].name == (*offers)[k].contentId)
                                 {
                                     found = true;
                                     break;
@@ -739,32 +739,32 @@ PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
     AddNamedMember(L"PreRequisiteTitles", &preRequisiteTitles);
     AddNamedMember(L"UpdateAvailable", &updateAvailable);
 
-    *name.GetValueAddress() = record.w38;
+    *name.GetValueAddress() = record.title;
     *microContentId.GetValueAddress() = record.uid;
     bool *flag = status.GetValueAddress();
     *flag = record.enabled;
-    *releaseDate.GetValueAddress() = record.we0;
-    *version.GetValueAddress() = record.wfc;
-    *publisher.GetValueAddress() = record.w134;
-    *rating.GetValueAddress() = record.w8c;
-    *ratingDescription.GetValueAddress() = record.wa8;
-    *description.GetValueAddress() = record.w54;
-    *image.GetValueAddress() = record.w70;
+    *releaseDate.GetValueAddress() = record.releaseDate;
+    *version.GetValueAddress() = record.version;
+    *publisher.GetValueAddress() = record.publisher;
+    *rating.GetValueAddress() = record.rating;
+    *ratingDescription.GetValueAddress() = record.ratingDescription;
+    *description.GetValueAddress() = record.description;
+    *image.GetValueAddress() = record.image;
     flag = bioWareContent.GetValueAddress();
-    *flag = record.b15c;
-    hadAuthenticationFailures.Set(record.b160);
+    *flag = record.isBioWare;
+    hadAuthenticationFailures.Set(record.hadAuthenticationFailures);
     flag = meetsRequirements.GetValueAddress();
-    *flag = record.b177;
+    *flag = record.isGameVersionCompatible;
     requiresAuthorization.Set(record.requiresAuthorization);
     authorized.Set(record.authorized);
-    gameVersion.Set(record.w118);
-    detailsViewed.Set(record.b174);
+    gameVersion.Set(record.gameVersion);
+    detailsViewed.Set(record.detailsViewed);
     updateAvailable.Set(false);
-    for (unsigned int i = 0; i < record.v294.size(); ++i)
+    for (unsigned int i = 0; i < record.prerequisites.size(); ++i)
     {
-        preRequisites.GetValueAddress()->push_back(record.v294[i].productId);
-        preRequisiteMicroContentIds.GetValueAddress()->push_back(record.v294[i].microContentId);
-        preRequisiteTitles.GetValueAddress()->push_back(record.v294[i].title);
+        preRequisites.GetValueAddress()->push_back(record.prerequisites[i].productId);
+        preRequisiteMicroContentIds.GetValueAddress()->push_back(record.prerequisites[i].microContentId);
+        preRequisiteTitles.GetValueAddress()->push_back(record.prerequisites[i].title);
     }
     name.NotifyObservers();
     microContentId.NotifyObservers();
@@ -810,18 +810,18 @@ PRCOffer::PRCOffer(AddInItem *record)
     AddNamedMember(L"FileSize", &fileSize);
 
     *id.GetValueAddress() = record->uid;
-    *title.GetValueAddress() = record->w00;
-    *releaseDate.GetValueAddress() = record->wa8;
+    *title.GetValueAddress() = record->title;
+    *releaseDate.GetValueAddress() = record->releaseDate;
     {
         unsigned int *p = languages.GetValueAddress();
         *p = record->itemFlags;
     }
-    *version.GetValueAddress() = record->w70;
-    *publisher.GetValueAddress() = record->w168;
-    *rating.GetValueAddress() = record->wc4;
-    *ratingDescription.GetValueAddress() = record->we0;
-    *description.GetValueAddress() = record->w1c;
-    *image.GetValueAddress() = record->w118;
+    *version.GetValueAddress() = record->version;
+    *publisher.GetValueAddress() = record->publisher;
+    *rating.GetValueAddress() = record->rating;
+    *ratingDescription.GetValueAddress() = record->ratingDescription;
+    *description.GetValueAddress() = record->description;
+    *image.GetValueAddress() = record->image;
     {
         int *p = price.GetValueAddress();
         *p = record->price;
@@ -838,21 +838,21 @@ PRCOffer::PRCOffer(AddInItem *record)
         bool *p = meetsRequirements.GetValueAddress();
         *p = record->isGameVersionCompatible;
     }
-    gameVersion.Set(record->w8c);
+    gameVersion.Set(record->gameVersion);
     detailsViewed.Set(record->hasBeenSeen);
-    *fileSize.GetValueAddress() = record->w184;
+    *fileSize.GetValueAddress() = record->fileSize;
 
-    for (unsigned int i = 0; i < record->v1c0.size(); ++i)
+    for (unsigned int i = 0; i < record->prcItems.size(); ++i)
     {
-        prcIds.GetValueAddress()->push_back(record->v1c0[i].id);
-        prcMicroContentIds.GetValueAddress()->push_back(record->v1c0[i].name);
+        prcIds.GetValueAddress()->push_back(record->prcItems[i].id);
+        prcMicroContentIds.GetValueAddress()->push_back(record->prcItems[i].name);
     }
 
-    for (unsigned int i = 0; i < record->v1b0.size(); ++i)
+    for (unsigned int i = 0; i < record->prerequisites.size(); ++i)
     {
-        prerequisites.GetValueAddress()->push_back(record->v1b0[i].productId);
-        prerequisiteMicroContentIds.GetValueAddress()->push_back(record->v1b0[i].microContentId);
-        prerequisiteTitles.GetValueAddress()->push_back(record->v1b0[i].title);
+        prerequisites.GetValueAddress()->push_back(record->prerequisites[i].productId);
+        prerequisiteMicroContentIds.GetValueAddress()->push_back(record->prerequisites[i].microContentId);
+        prerequisiteTitles.GetValueAddress()->push_back(record->prerequisites[i].title);
     }
 
     title.NotifyObservers();
@@ -1009,14 +1009,14 @@ void ContentManager::UpdateOfferList()
             {
                 bool removeOffer = false;
                 AddInItem &item = (*items)[i];
-                for (unsigned int j = 0; j < item.v1c0.InlineSize(); ++j)
+                for (unsigned int j = 0; j < item.prcItems.InlineSize(); ++j)
                 {
                     bool found = false;
-                    bool isDownloading = (FindDownloadingContent(&item.v1c0[j].name) != -1);
+                    bool isDownloading = (FindDownloadingContent(&item.prcItems[j].name) != -1);
                     bool needsReinstall = false;
                     for (unsigned int k = 0; k < records->GetCount(); ++k)
                     {
-                        if ((*records)[k].uid == item.v1c0[j].name)
+                        if ((*records)[k].uid == item.prcItems[j].name)
                         {
                             found = true;
                             if ((*records)[k].requiresAuthorization != 0 && (*records)[k].authorized == 0)
@@ -1046,7 +1046,7 @@ void ContentManager::UpdateOfferList()
                         }
                         break;
                     }
-                    if (j == item.v1c0.InlineSize() - 1)
+                    if (j == item.prcItems.InlineSize() - 1)
                     {
                         removeOffer = true;
                     }
@@ -1115,7 +1115,7 @@ void ContentManager::UpdateInstalledContentList()
                 AttrBool *attr = &(*list)[j]->status;
                 attr->Set((*records)[i].enabled);
                 attr = &(*list)[j]->hadAuthenticationFailures;
-                attr->Set((*records)[i].b160);
+                attr->Set((*records)[i].hadAuthenticationFailures);
                 attr = &(*list)[j]->requiresAuthorization;
                 attr->Set((*records)[i].requiresAuthorization);
                 attr = &(*list)[j]->authorized;
@@ -1141,7 +1141,7 @@ void ContentManager::UpdateInstalledContentList()
             if (*(*list)[i]->microContentId.GetValueAddress() == (*records)[j].uid)
             {
                 AttrBool *attr = &(*list)[i]->detailsViewed;
-                attr->Set((*records)[j].b174);
+                attr->Set((*records)[j].detailsViewed);
                 found = true;
                 break;
             }
@@ -1299,20 +1299,20 @@ void ContentManager::AddDownloadingContentForOffer(const ECBase::ECString &offer
                     {
                         AddInsManager *mgr = GetEclipseGame()->GetAddInManager();
                         AddInItem *a = arr->At(i);
-                        int n = a->v1c0.InlineSize();
+                        int n = a->prcItems.InlineSize();
                         j = 0;
                         if (0 < n)
                         {
                             do
                             {
-                                int found = FindDownloadingContent(&(*arr)[i].v1c0[j].name);
+                                int found = FindDownloadingContent(&(*arr)[i].prcItems[j].name);
                                 bool has = false;
                                 unsigned k = 0;
                                 if (k < mgr->GetCount())
                                 {
                                     do
                                     {
-                                        if ((*mgr)[k].uid == (*arr)[i].v1c0[j].name)
+                                        if ((*mgr)[k].uid == (*arr)[i].prcItems[j].name)
                                         {
                                             has = true;
                                             break;
@@ -1322,7 +1322,7 @@ void ContentManager::AddDownloadingContentForOffer(const ECBase::ECString &offer
                                 }
                                 if (found == -1 && !has)
                                 {
-                                    UpdateDownloadProgress(&(*arr)[i].v1c0[j].name, 3, 0, -1, false, true);
+                                    UpdateDownloadProgress(&(*arr)[i].prcItems[j].name, 3, 0, -1, false, true);
                                 }
                                 j++;
                             } while ((int)j < n);
@@ -1382,7 +1382,7 @@ int ContentManager::ValidatePurchase()
     }
     if (!foundItem)
         return 4;
-    ECDynArray<PRCItem> &contents = item.v1c0;
+    ECDynArray<PRCItem> &contents = item.prcItems;
     int contentCount = contents.InlineSize();
     for (int i = 0; i < contentCount; ++i)
     {
@@ -1446,7 +1446,7 @@ int ContentManager::ValidatePurchase()
         return 10;
     productIds.push_back(contents[0].id);
     int price = item.price;
-    ECDynArray<PrereqItem> &prerequisites = item.v1b0;
+    ECDynArray<PrereqItem> &prerequisites = item.prerequisites;
     for (itemIndex = 0; itemIndex < prerequisites.InlineSize(); ++itemIndex)
     {
         bool installed = false;

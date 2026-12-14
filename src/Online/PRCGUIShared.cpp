@@ -734,7 +734,7 @@ bool PRCGUIShared::HandleMessage(const SetAddInSeenMessage &message)
         {
             if (manager->GetOrDefault(i)->uid == name)
             {
-                manager->GetOrDefault(i)->b174 = 1;
+                manager->GetOrDefault(i)->detailsViewed = 1;
                 break;
             }
         }

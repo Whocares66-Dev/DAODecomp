@@ -221,15 +221,15 @@ void AddInsManager::Unlock()
 // FUNCTION: 0x005EDDE0
 void AddInRecord::CheckGameVersion()
 {
-    b177 = true;
+    isGameVersionCompatible = true;
     EclipseGame *eg = EclipseGame::Get();
     ECBase::ECString s = eg->platform->GetExecutableVersion();
     int i = s.find(L'.', 0) + 1;
     unsigned j = s.find(L'.', i);
     s = s.Left(j);
-    double a = w118.WideToFloat();
+    double a = gameVersion.WideToFloat();
     int ok = a <= (double)s.WideToFloat();
-    b177 = b177 & ok;
+    isGameVersionCompatible = isGameVersionCompatible & ok;
 }
 
 // FUNCTION: 0x005EDEE0
@@ -238,24 +238,24 @@ ECBase::ECString *AddInRecord::GetLocalizedText()
     ECBase::ECString s(*g_ClientOptions->locale.GetValueAddress());
     s = s.ToLowerAscii();
     if (s == L"fr-fr")
-        return &this->w198;
+        return &this->titleFrFr;
     if (s == L"it-it")
-        return &this->w1b4;
+        return &this->titleItIt;
     if (s == L"de-de")
-        return &this->w1d0;
+        return &this->titleDeDe;
     if (s == L"es-es")
-        return &this->w1ec;
+        return &this->titleEsEs;
     if (s == L"pl-pl")
-        return &this->w208;
+        return &this->titlePlPl;
     if (s == L"ru-ru")
-        return &this->w224;
+        return &this->titleRuRu;
     if (s == L"pseudo")
-        return &this->w240;
+        return &this->titlePseudo;
     if (s == L"cs-cz")
-        return &this->w25c;
+        return &this->titleCsCz;
     if (s == L"hu-hu")
-        return &this->w278;
-    return &this->w17c;
+        return &this->titleHuHu;
+    return &this->titleEnUs;
 }
 
 // FUNCTION: 0x005EE090 std::_Fill<AddInsManager::AddInEntry *,AddInsManager::AddInEntry>
@@ -265,7 +265,7 @@ ECBase::ECString *AddInRecord::GetLocalizedText()
 // FUNCTION: 0x005EE150
 bool AddInsManager::IsComplete()
 {
-    if (!entry30.w0.empty() && entry30.w12.WideToLongSigned() != -1 && entry30.priority != -1)
+    if (!entry30.uid.empty() && entry30.type.WideToLongSigned() != -1 && entry30.priority != -1)
         return true;
     return false;
 }
@@ -304,7 +304,7 @@ void AddInsManager::SetTextureQualitySources(int quality)
     {
         if ((*this)[i].enabled)
         {
-            if ((*this)[i].i178 != desired && (*this)[i].b177)
+            if ((*this)[i].i178 != desired && (*this)[i].isGameVersionCompatible)
             {
                 int type = At(i)->addInType;
                 switch (type)
@@ -407,7 +407,8 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
     ECBase::ECString locale(*g_ClientOptions->locale.GetValueAddress());
     for (int i = (int)InlineSize() - 1; i >= 0; --i)
     {
-        if ((*this)[i].enabled && (*this)[i].b177 && (*this)[i].w00.ToLowerAscii() == moduleName.ToLowerAscii() &&
+        if ((*this)[i].enabled && (*this)[i].isGameVersionCompatible &&
+            (*this)[i].extendedModuleUid.ToLowerAscii() == moduleName.ToLowerAscii() &&
             (((*this)[i].requiresAuthorization && At(i)->authorized) || !(*this)[i].requiresAuthorization))
         {
             ECBase::ECString lower = (*this)[i].uid.ToLowerAscii();
@@ -502,16 +503,16 @@ int AddInsManager::WriteToSave()
                     element.blockOffset = o;
                     element.offset = t;
                     element.SetStringById(0x4024, &GetOrDefault(i)->uid);
-                    element.SetStringById(0x4025, &GetOrDefault(i)->w17c);
-                    element.SetStringById(0x4026, &GetOrDefault(i)->w198);
-                    element.SetStringById(0x4027, &GetOrDefault(i)->w1b4);
-                    element.SetStringById(0x4028, &GetOrDefault(i)->w1d0);
-                    element.SetStringById(0x4029, &GetOrDefault(i)->w1ec);
-                    element.SetStringById(0x402a, &GetOrDefault(i)->w208);
-                    element.SetStringById(0x402b, &GetOrDefault(i)->w224);
-                    element.SetStringById(0x402c, &GetOrDefault(i)->w240);
-                    element.SetStringById(0x402d, &GetOrDefault(i)->w25c);
-                    element.SetStringById(0x402e, &GetOrDefault(i)->w278);
+                    element.SetStringById(0x4025, &GetOrDefault(i)->titleEnUs);
+                    element.SetStringById(0x4026, &GetOrDefault(i)->titleFrFr);
+                    element.SetStringById(0x4027, &GetOrDefault(i)->titleItIt);
+                    element.SetStringById(0x4028, &GetOrDefault(i)->titleDeDe);
+                    element.SetStringById(0x4029, &GetOrDefault(i)->titleEsEs);
+                    element.SetStringById(0x402a, &GetOrDefault(i)->titlePlPl);
+                    element.SetStringById(0x402b, &GetOrDefault(i)->titleRuRu);
+                    element.SetStringById(0x402c, &GetOrDefault(i)->titlePseudo);
+                    element.SetStringById(0x402d, &GetOrDefault(i)->titleCsCz);
+                    element.SetStringById(0x402e, &GetOrDefault(i)->titleHuHu);
                 }
             }
         }
@@ -527,7 +528,7 @@ bool AddInsManager::HasPrerequisites(const ECBase::ECString &uid)
         const AddInRecord &record = (*this)[index];
         if (record.uid.ToLowerAscii() == uid.ToLowerAscii())
         {
-            return record.v294.size() > 0;
+            return record.prerequisites.size() > 0;
         }
     }
     return false;
@@ -632,8 +633,8 @@ void AddInsManager::MarkAddInSeen(ECBase::ECString *uid, bool quiet)
             {
                 if ((*this)[i].uid.ToLowerAscii() == uid->ToLowerAscii())
                 {
-                    quiet |= !(*this)[i].b160;
-                    (*this)[i].b160 = true;
+                    quiet |= !(*this)[i].hadAuthenticationFailures;
+                    (*this)[i].hadAuthenticationFailures = true;
                     (*this)[i].requiresAuthorization = true;
                 }
                 ++i;
@@ -660,8 +661,8 @@ void AddInsManager::ClearAddInSeenFlags()
     unsigned int i = 0;
     while (i < count)
     {
-        changed |= (*this)[i].b160;
-        (*this)[i].b160 = false;
+        changed |= (*this)[i].hadAuthenticationFailures;
+        (*this)[i].hadAuthenticationFailures = false;
         ++i;
         count = GetCount();
     }
@@ -684,13 +685,13 @@ void AddInsManager::ResolveAddInImageName(int index)
 {
     if (index >= 0 && index < static_cast<int>(InlineSize()))
     {
-        bool failed = !ECResMan::Manager()->HasResource(At(index)->w70 + L".dds");
+        bool failed = !ECResMan::Manager()->HasResource(At(index)->image + L".dds");
         if (failed)
         {
-            failed = !ECResMan::Manager()->HasResource(At(index)->w70 + L".png");
+            failed = !ECResMan::Manager()->HasResource(At(index)->image + L".png");
             if (failed)
             {
-                At(index)->w70.Assign(L"DefaultAddIn");
+                At(index)->image.Assign(L"DefaultAddIn");
             }
         }
     }
@@ -784,25 +785,25 @@ int AddInsManager::IndexOfAddInRecord(const AddInRecord &record)
 // FUNCTION: 0x005F1BC0
 void AddInsManager::ResetWorkingEntry()
 {
-    entry30.w0 = "";
-    entry30.w1 = "";
+    entry30.uid = "";
+    entry30.extendedModuleUid = "";
     entry30.titleStrref = 0;
-    entry30.w2 = "";
+    entry30.title = "";
     entry30.descriptionStrref = 0;
-    entry30.w3 = "";
+    entry30.description = "";
     entry30.ratingStrref = 0;
-    entry30.w4 = "";
-    entry30.w5 = "";
+    entry30.image = "";
+    entry30.rating = "";
     entry30.ratingDescriptionStrref = 0;
-    entry30.w6 = "";
+    entry30.ratingDescription = "";
     entry30.urlStrref = 0;
-    entry30.w7 = "";
-    entry30.w8 = "";
-    entry30.w9 = "";
-    entry30.w10 = "";
+    entry30.url = "";
+    entry30.releaseDate = "";
+    entry30.version = "";
+    entry30.gameVersion = "";
     entry30.publisherStrref = 0;
-    entry30.w11 = "";
-    entry30.w12 = "-1";
+    entry30.publisher = "";
+    entry30.type = "-1";
     entry30.xmlFormat = 0;
     entry30.addInType = -1;
     entry30.priority = -1;
@@ -836,19 +837,19 @@ AddInXmlEntry::~AddInXmlEntry()
 // FUNCTION: 0x005F26E0
 AddInXmlEntry &AddInXmlEntry::operator=(const AddInXmlEntry &other)
 {
-    w0.operator=(other.w0);
-    w1.operator=(other.w1);
-    w2.operator=(other.w2);
-    w3.operator=(other.w3);
-    w4.operator=(other.w4);
-    w5.operator=(other.w5);
-    w6.operator=(other.w6);
-    w7.operator=(other.w7);
-    w8.operator=(other.w8);
-    w9.operator=(other.w9);
-    w10.operator=(other.w10);
-    w11.operator=(other.w11);
-    w12.operator=(other.w12);
+    uid.operator=(other.uid);
+    extendedModuleUid.operator=(other.extendedModuleUid);
+    title.operator=(other.title);
+    description.operator=(other.description);
+    image.operator=(other.image);
+    rating.operator=(other.rating);
+    ratingDescription.operator=(other.ratingDescription);
+    url.operator=(other.url);
+    releaseDate.operator=(other.releaseDate);
+    version.operator=(other.version);
+    gameVersion.operator=(other.gameVersion);
+    publisher.operator=(other.publisher);
+    type.operator=(other.type);
     addInType = other.addInType;
     priority = other.priority;
     reserved174 = other.reserved174;
@@ -857,16 +858,16 @@ AddInXmlEntry &AddInXmlEntry::operator=(const AddInXmlEntry &other)
     requiresAuthorization = other.requiresAuthorization;
     addInState = other.addInState;
     xmlFormat = other.xmlFormat;
-    w13.operator=(other.w13);
-    w14.operator=(other.w14);
-    w15.operator=(other.w15);
-    w16.operator=(other.w16);
-    w17.operator=(other.w17);
-    w18.operator=(other.w18);
-    w19.operator=(other.w19);
-    w20.operator=(other.w20);
-    w21.operator=(other.w21);
-    w22.operator=(other.w22);
+    titleEnUs.operator=(other.titleEnUs);
+    titleFrFr.operator=(other.titleFrFr);
+    titleItIt.operator=(other.titleItIt);
+    titleDeDe.operator=(other.titleDeDe);
+    titleEsEs.operator=(other.titleEsEs);
+    titlePlPl.operator=(other.titlePlPl);
+    titleRuRu.operator=(other.titleRuRu);
+    titlePseudo.operator=(other.titlePseudo);
+    titleCsCz.operator=(other.titleCsCz);
+    titleHuHu.operator=(other.titleHuHu);
     prereqs = other.prereqs;
     titleStrref = other.titleStrref;
     descriptionStrref = other.descriptionStrref;
@@ -881,13 +882,16 @@ AddInXmlEntry &AddInXmlEntry::operator=(const AddInXmlEntry &other)
 
 // FUNCTION: 0x005F2A90
 AddInXmlEntry::AddInXmlEntry(const AddInXmlEntry &other)
-    : w0(other.w0), w1(other.w1), w2(other.w2), w3(other.w3), w4(other.w4), w5(other.w5), w6(other.w6), w7(other.w7),
-      w8(other.w8), w9(other.w9), w10(other.w10), w11(other.w11), w12(other.w12), addInType(other.addInType),
-      priority(other.priority), reserved174(other.reserved174), isBioWare(other.isBioWare), enabled(other.enabled),
+    : uid(other.uid), extendedModuleUid(other.extendedModuleUid), title(other.title), description(other.description),
+      image(other.image), rating(other.rating), ratingDescription(other.ratingDescription), url(other.url),
+      releaseDate(other.releaseDate), version(other.version), gameVersion(other.gameVersion),
+      publisher(other.publisher), type(other.type), addInType(other.addInType), priority(other.priority),
+      reserved174(other.reserved174), isBioWare(other.isBioWare), enabled(other.enabled),
       requiresAuthorization(other.requiresAuthorization), addInState(other.addInState), xmlFormat(other.xmlFormat),
-      w13(other.w13), w14(other.w14), w15(other.w15), w16(other.w16), w17(other.w17), w18(other.w18), w19(other.w19),
-      w20(other.w20), w21(other.w21), w22(other.w22), prereqs(other.prereqs), titleStrref(other.titleStrref),
-      descriptionStrref(other.descriptionStrref), ratingStrref(other.ratingStrref),
+      titleEnUs(other.titleEnUs), titleFrFr(other.titleFrFr), titleItIt(other.titleItIt), titleDeDe(other.titleDeDe),
+      titleEsEs(other.titleEsEs), titlePlPl(other.titlePlPl), titleRuRu(other.titleRuRu),
+      titlePseudo(other.titlePseudo), titleCsCz(other.titleCsCz), titleHuHu(other.titleHuHu), prereqs(other.prereqs),
+      titleStrref(other.titleStrref), descriptionStrref(other.descriptionStrref), ratingStrref(other.ratingStrref),
       ratingDescriptionStrref(other.ratingDescriptionStrref), urlStrref(other.urlStrref),
       publisherStrref(other.publisherStrref)
 {
@@ -905,7 +909,7 @@ void AddInsManager::CollectEnabledAddInNames(const ECBase::ECString &filter, uns
     ECBase::ECString lower = filter.ToLowerAscii();
     for (unsigned int i = 0; i < GetCount(); ++i)
     {
-        if ((*this)[i].enabled && (*this)[i].addInType == 1 && (*this)[i].w00.ToLowerAscii() == lower)
+        if ((*this)[i].enabled && (*this)[i].addInType == 1 && (*this)[i].extendedModuleUid.ToLowerAscii() == lower)
         {
             ECBase::ECString uid = (*this)[i].uid.ToLowerAscii();
             if (decorate)
@@ -1023,7 +1027,7 @@ void AddInsManager::ParsePrereqItemWithStrref(const TiXmlAttribute *first_attrib
 // FUNCTION: 0x005F3AB0
 void AddInsManager::ToAddInRecord(AddInRecord *out_record)
 {
-    out_record->uid = entry30.w0.Trim(L"\t\n ");
+    out_record->uid = entry30.uid.Trim(L"\t\n ");
     ECBase::ECString *name = &out_record->uid;
     out_record->sortKey = entry30.priority;
     if (!entry30.xmlFormat)
@@ -1034,70 +1038,70 @@ void AddInsManager::ToAddInRecord(AddInRecord *out_record)
         {
             text = *LocString(entry30.titleStrref).GetText();
             if (!text.empty())
-                entry30.w2 = text;
+                entry30.title = text;
         }
         if (entry30.descriptionStrref > 0)
         {
             text = *LocString(entry30.descriptionStrref).GetText();
             if (!text.empty())
-                entry30.w3 = text;
+                entry30.description = text;
         }
         if (entry30.ratingStrref > 0)
         {
             text = *LocString(entry30.ratingStrref).GetText();
             if (!text.empty())
-                entry30.w5 = text;
+                entry30.rating = text;
         }
         if (entry30.ratingDescriptionStrref > 0)
         {
             text = *LocString(entry30.ratingDescriptionStrref).GetText();
             if (!text.empty())
-                entry30.w6 = text;
+                entry30.ratingDescription = text;
         }
         if (entry30.urlStrref > 0)
         {
             text = *LocString(entry30.urlStrref).GetText();
             if (!text.empty())
-                entry30.w7 = text;
+                entry30.url = text;
         }
         if (entry30.publisherStrref > 0)
         {
             text = *LocString(entry30.publisherStrref).GetText();
             if (!text.empty())
-                entry30.w11 = text;
+                entry30.publisher = text;
         }
     }
-    if (entry30.w4.empty())
-        out_record->w70.Assign(L"DefaultAddIn");
+    if (entry30.image.empty())
+        out_record->image.Assign(L"DefaultAddIn");
     else
-        out_record->w70 = entry30.w4.Trim(L"\t\n ");
-    out_record->w00 = entry30.w1.Trim(L"\t\n ");
-    out_record->w38 = entry30.w2.Trim(L"\t\n ");
-    out_record->w54 = entry30.w3.Trim(L"\t\n ");
-    out_record->w8c = entry30.w5.Trim(L"\t\n ");
-    out_record->wa8 = entry30.w6.Trim(L"\t\n ");
-    out_record->wc4 = entry30.w7.Trim(L"\t\n ");
-    out_record->we0 = entry30.w8.Trim(L"\t\n ");
-    out_record->wfc = entry30.w9;
-    out_record->w118 = entry30.w10;
-    out_record->w134 = entry30.w11;
-    out_record->addInType = entry30.w12.WideToLongSigned();
+        out_record->image = entry30.image.Trim(L"\t\n ");
+    out_record->extendedModuleUid = entry30.extendedModuleUid.Trim(L"\t\n ");
+    out_record->title = entry30.title.Trim(L"\t\n ");
+    out_record->description = entry30.description.Trim(L"\t\n ");
+    out_record->rating = entry30.rating.Trim(L"\t\n ");
+    out_record->ratingDescription = entry30.ratingDescription.Trim(L"\t\n ");
+    out_record->url = entry30.url.Trim(L"\t\n ");
+    out_record->releaseDate = entry30.releaseDate.Trim(L"\t\n ");
+    out_record->version = entry30.version;
+    out_record->gameVersion = entry30.gameVersion;
+    out_record->publisher = entry30.publisher;
+    out_record->addInType = entry30.type.WideToLongSigned();
     out_record->enabled = entry30.enabled;
     out_record->addInState = entry30.addInState;
-    out_record->b15c = entry30.isBioWare;
+    out_record->isBioWare = entry30.isBioWare;
     out_record->requiresAuthorization = entry30.requiresAuthorization;
-    out_record->w17c = entry30.w13;
-    out_record->w198 = entry30.w14;
-    out_record->w1b4 = entry30.w15;
-    out_record->w1d0 = entry30.w16;
-    out_record->w1ec = entry30.w17;
-    out_record->w208 = entry30.w18;
-    out_record->w224 = entry30.w19;
-    out_record->w240 = entry30.w20;
-    out_record->w25c = entry30.w21;
-    out_record->w278 = entry30.w22;
+    out_record->titleEnUs = entry30.titleEnUs;
+    out_record->titleFrFr = entry30.titleFrFr;
+    out_record->titleItIt = entry30.titleItIt;
+    out_record->titleDeDe = entry30.titleDeDe;
+    out_record->titleEsEs = entry30.titleEsEs;
+    out_record->titlePlPl = entry30.titlePlPl;
+    out_record->titleRuRu = entry30.titleRuRu;
+    out_record->titlePseudo = entry30.titlePseudo;
+    out_record->titleCsCz = entry30.titleCsCz;
+    out_record->titleHuHu = entry30.titleHuHu;
     for (unsigned i = 0; i < entry30.prereqs.size(); ++i)
-        out_record->v294.push_back(entry30.prereqs[i]);
+        out_record->prerequisites.push_back(entry30.prereqs[i]);
     if (!entry30.xmlFormat)
         SetModuleTalkTable(name, out_record->sortKey, false);
 }
@@ -1127,15 +1131,15 @@ bool AddInsManager::ApplyChanges()
 
     for (int i = (int)InlineSize() - 1; i >= 0; priority -= 7, --i)
     {
-        if ((*this)[i].b16c)
+        if ((*this)[i].changed)
         {
-            (*this)[i].b16c = 0;
+            (*this)[i].changed = 0;
 
             ECBase::ECString name((*this)[i].uid);
             name.ReplaceAll(" ", "");
             ECBase::ECString coreName = name + L"_c";
 
-            if ((*this)[i].enabled && (*this)[i].b177 &&
+            if ((*this)[i].enabled && (*this)[i].isGameVersionCompatible &&
                 (((*this)[i].requiresAuthorization && (At(i))->authorized) || !(*this)[i].requiresAuthorization))
             {
                 if (!IsLogSuppressed() && EngineServices::Get())
@@ -1315,16 +1319,16 @@ void AddInsManager::EnableAddIn(const ECBase::ECString &name, unsigned char recu
         AddInRecord &record = (*this)[i];
         if (record.uid.ToLowerAscii() == name.ToLowerAscii())
         {
-            if (!record.enabled && record.b177)
+            if (!record.enabled && record.isGameVersionCompatible)
             {
-                record.b16c = true;
+                record.changed = true;
                 record.enabled = true;
             }
             if (recurse == 1)
             {
-                for (unsigned j = 0; j < record.v294.size(); ++j)
+                for (unsigned j = 0; j < record.prerequisites.size(); ++j)
                 {
-                    EnableAddIn(record.v294[j].microContentId, 1, 1);
+                    EnableAddIn(record.prerequisites[j].microContentId, 1, 1);
                 }
             }
         }
@@ -1355,16 +1359,16 @@ void AddInsManager::Disable(const ECBase::ECString &name, unsigned char recurse,
         {
             if ((*this)[i].enabled)
             {
-                (*this)[i].b16c = true;
+                (*this)[i].changed = true;
                 (*this)[i].enabled = false;
             }
             if (recurse == 1)
             {
                 for (unsigned j = 0; j < GetCount(); ++j)
                 {
-                    for (unsigned k = 0; k < (*this)[j].v294.size(); ++k)
+                    for (unsigned k = 0; k < (*this)[j].prerequisites.size(); ++k)
                     {
-                        if ((*this)[j].v294[k].microContentId.ToLowerAscii() == name.ToLowerAscii())
+                        if ((*this)[j].prerequisites[k].microContentId.ToLowerAscii() == name.ToLowerAscii())
                             Disable((*this)[j].uid, 1, 1);
                     }
                 }
@@ -1387,92 +1391,92 @@ bool AddInsManager::ParseAddInItem(const TiXmlNode *node)
     bool result = false;
     if (node)
     {
-        entry30.w2 = ReadLocalizedText(node->FirstChildElement("Title"));
-        entry30.w3 = ReadLocalizedText(node->FirstChildElement("Description"));
-        entry30.w5 = ReadLocalizedText(node->FirstChildElement("Rating"));
-        entry30.w6 = ReadLocalizedText(node->FirstChildElement("RatingDescription"));
-        entry30.w7 = ReadLocalizedText(node->FirstChildElement("URL"));
-        entry30.w11 = ReadLocalizedText(node->FirstChildElement("Publisher"));
+        entry30.title = ReadLocalizedText(node->FirstChildElement("Title"));
+        entry30.description = ReadLocalizedText(node->FirstChildElement("Description"));
+        entry30.rating = ReadLocalizedText(node->FirstChildElement("Rating"));
+        entry30.ratingDescription = ReadLocalizedText(node->FirstChildElement("RatingDescription"));
+        entry30.url = ReadLocalizedText(node->FirstChildElement("URL"));
+        entry30.publisher = ReadLocalizedText(node->FirstChildElement("Publisher"));
         const TiXmlElement *title = node->FirstChildElement("Title");
         if (title)
         {
             const TiXmlElement *child = title->FirstChildElement("en-us");
             if (child && child->ToElement())
             {
-                entry30.w13.AssignUtf8(child->ToElement()->GetText());
+                entry30.titleEnUs.AssignUtf8(child->ToElement()->GetText());
             }
             child = title->FirstChildElement("fr-fr");
             if (child && child->ToElement())
             {
-                entry30.w14.AssignUtf8(child->ToElement()->GetText());
+                entry30.titleFrFr.AssignUtf8(child->ToElement()->GetText());
             }
             child = title->FirstChildElement("it-it");
             if (child && child->ToElement())
             {
-                entry30.w15.AssignUtf8(child->ToElement()->GetText());
+                entry30.titleItIt.AssignUtf8(child->ToElement()->GetText());
             }
             child = title->FirstChildElement("de-de");
             if (child && child->ToElement())
             {
-                entry30.w16.AssignUtf8(child->ToElement()->GetText());
+                entry30.titleDeDe.AssignUtf8(child->ToElement()->GetText());
             }
             child = title->FirstChildElement("es-es");
             if (child && child->ToElement())
             {
-                entry30.w17.AssignUtf8(child->ToElement()->GetText());
+                entry30.titleEsEs.AssignUtf8(child->ToElement()->GetText());
             }
             child = title->FirstChildElement("pl-pl");
             if (child && child->ToElement())
             {
-                entry30.w18.AssignUtf8(child->ToElement()->GetText());
+                entry30.titlePlPl.AssignUtf8(child->ToElement()->GetText());
             }
             child = title->FirstChildElement("ru-ru");
             if (child && child->ToElement())
             {
-                entry30.w19.AssignUtf8(child->ToElement()->GetText());
+                entry30.titleRuRu.AssignUtf8(child->ToElement()->GetText());
             }
             child = title->FirstChildElement("pseudo");
             if (child && child->ToElement())
             {
-                entry30.w20.AssignUtf8(child->ToElement()->GetText());
+                entry30.titlePseudo.AssignUtf8(child->ToElement()->GetText());
             }
             child = title->FirstChildElement("cs-cz");
             if (child && child->ToElement())
             {
-                entry30.w21.AssignUtf8(child->ToElement()->GetText());
+                entry30.titleCsCz.AssignUtf8(child->ToElement()->GetText());
             }
             child = title->FirstChildElement("hu-hu");
             if (child && child->ToElement())
             {
-                entry30.w22.AssignUtf8(child->ToElement()->GetText());
+                entry30.titleHuHu.AssignUtf8(child->ToElement()->GetText());
             }
         }
         const TiXmlNode *child;
         child = node->FirstChild("Image");
         if (child && child->ToElement())
         {
-            entry30.w4 = child->ToElement()->GetText();
+            entry30.image = child->ToElement()->GetText();
         }
         child = node->FirstChild("ReleaseDate");
         if (child && child->ToElement())
         {
-            entry30.w8 = child->ToElement()->GetText();
-            Online::ParseReleaseDate(entry30.w8);
+            entry30.releaseDate = child->ToElement()->GetText();
+            Online::ParseReleaseDate(entry30.releaseDate);
         }
         child = node->FirstChild("Version");
         if (child && child->ToElement())
         {
-            entry30.w9 = child->ToElement()->GetText();
+            entry30.version = child->ToElement()->GetText();
         }
         child = node->FirstChild("GameVersion");
         if (child && child->ToElement())
         {
-            entry30.w10 = child->ToElement()->GetText();
+            entry30.gameVersion = child->ToElement()->GetText();
         }
         child = node->FirstChild("Type");
         if (child && child->ToElement())
         {
-            entry30.w12 = child->ToElement()->GetText();
+            entry30.type = child->ToElement()->GetText();
         }
         const TiXmlElement *list = node->FirstChildElement("PrereqList");
         if (list)
@@ -1512,7 +1516,7 @@ bool AddInsManager::ParseAddInItemWithStrref(const TiXmlNode *node)
         if (n && n->ToElement())
         {
             ECBase::ECString temp(n->ToElement()->GetText());
-            entry30.w2 = temp;
+            entry30.title = temp;
         }
 
         e = node->FirstChildElement("Description");
@@ -1524,14 +1528,14 @@ bool AddInsManager::ParseAddInItemWithStrref(const TiXmlNode *node)
         if (n && n->ToElement())
         {
             ECBase::ECString temp(n->ToElement()->GetText());
-            entry30.w3 = temp;
+            entry30.description = temp;
         }
 
         n = node->FirstChild("Image");
         if (n && n->ToElement())
         {
             ECBase::ECString temp(n->ToElement()->GetText());
-            entry30.w4 = temp;
+            entry30.image = temp;
         }
 
         e = node->FirstChildElement("Rating");
@@ -1543,7 +1547,7 @@ bool AddInsManager::ParseAddInItemWithStrref(const TiXmlNode *node)
         if (n && n->ToElement())
         {
             ECBase::ECString temp(n->ToElement()->GetText());
-            entry30.w5 = temp;
+            entry30.rating = temp;
         }
 
         e = node->FirstChildElement("RatingDescription");
@@ -1555,7 +1559,7 @@ bool AddInsManager::ParseAddInItemWithStrref(const TiXmlNode *node)
         if (n && n->ToElement())
         {
             ECBase::ECString temp(n->ToElement()->GetText());
-            entry30.w6 = temp;
+            entry30.ratingDescription = temp;
         }
 
         e = node->FirstChildElement("URL");
@@ -1567,28 +1571,28 @@ bool AddInsManager::ParseAddInItemWithStrref(const TiXmlNode *node)
         if (n && n->ToElement())
         {
             ECBase::ECString temp(n->ToElement()->GetText());
-            entry30.w7 = temp;
+            entry30.url = temp;
         }
 
         n = node->FirstChild("ReleaseDate");
         if (n && n->ToElement())
         {
             ECBase::ECString temp(n->ToElement()->GetText());
-            entry30.w8 = temp;
+            entry30.releaseDate = temp;
         }
 
         n = node->FirstChild("Version");
         if (n && n->ToElement())
         {
             ECBase::ECString temp(n->ToElement()->GetText());
-            entry30.w9 = temp;
+            entry30.version = temp;
         }
 
         n = node->FirstChild("GameVersion");
         if (n && n->ToElement())
         {
             ECBase::ECString temp(n->ToElement()->GetText());
-            entry30.w10 = temp;
+            entry30.gameVersion = temp;
         }
 
         e = node->FirstChildElement("Publisher");
@@ -1600,14 +1604,14 @@ bool AddInsManager::ParseAddInItemWithStrref(const TiXmlNode *node)
         if (n && n->ToElement())
         {
             ECBase::ECString temp(n->ToElement()->GetText());
-            entry30.w11 = temp;
+            entry30.publisher = temp;
         }
 
         n = node->FirstChild("Type");
         if (n && n->ToElement())
         {
             ECBase::ECString temp(n->ToElement()->GetText());
-            entry30.w12 = temp;
+            entry30.type = temp;
         }
 
         e = node->FirstChildElement("PrereqList");
@@ -1745,7 +1749,7 @@ bool AddInsManager::SaveAddInsXml()
                     if (element)
                     {
                         ECString uid(element->Attribute("UID"));
-                        if (uid == entries20[i].w0)
+                        if (uid == entries20[i].uid)
                         {
                             root->RemoveChild(element);
                             break;
@@ -1800,7 +1804,7 @@ bool AddInsManager::AddParsedEntry()
     bool flagA = false;
     bool flagB = false;
     bool flagC = false;
-    FindAddInFolder(entry30.w0, &flagA, &flagB, &flagC);
+    FindAddInFolder(entry30.uid, &flagA, &flagB, &flagC);
     if (!flagA)
     {
         entries20.push_back(entry30);
@@ -1869,10 +1873,10 @@ bool AddInsManager::LoadAddIns()
         entry.moduleMountRefCount = (*this)[i].i164;
         entry.rootSourceMountCount = (*this)[i].rootSourceMountCount;
         entry.textureQuality = (*this)[i].i178;
-        entry.changed = (*this)[i].b16c;
+        entry.changed = (*this)[i].changed;
         entry.coreMounted = (*this)[i].coreMounted;
         entry.moduleMounted = (*this)[i].moduleMounted;
-        entry.hasBeenSeen = (*this)[i].b174;
+        entry.hasBeenSeen = (*this)[i].detailsViewed;
         saved.push_back(entry);
     }
     Clear(false);
@@ -1903,7 +1907,7 @@ bool AddInsManager::LoadAddIns()
             if (element)
             {
                 ECString value;
-                entry30.w0 = element->Attribute("UID");
+                entry30.uid = element->Attribute("UID");
                 value = element->Attribute("ExtendedModuleUID");
                 if (value.empty())
                 {
@@ -1911,7 +1915,7 @@ bool AddInsManager::LoadAddIns()
                     if (value.empty())
                         value = element->Attribute("ModuleName");
                 }
-                entry30.w1 = value;
+                entry30.extendedModuleUid = value;
                 value = element->Attribute("Priority");
                 if (!value.empty())
                     entry30.priority = atoi(value.ToNarrow().c_str());
@@ -1956,11 +1960,11 @@ bool AddInsManager::LoadAddIns()
             {
                 (*this)[i].i164 = saved[j].moduleMountRefCount;
                 (*this)[i].rootSourceMountCount = saved[j].rootSourceMountCount;
-                (*this)[i].b16c = saved[j].changed;
+                (*this)[i].changed = saved[j].changed;
                 (*this)[i].i178 = saved[j].textureQuality;
                 (*this)[i].coreMounted = saved[j].coreMounted;
                 (*this)[i].moduleMounted = saved[j].moduleMounted;
-                (*this)[i].b174 = saved[j].hasBeenSeen;
+                (*this)[i].detailsViewed = saved[j].hasBeenSeen;
                 saved.RemoveAt(j);
                 break;
             }
@@ -1973,7 +1977,7 @@ bool AddInsManager::LoadAddIns()
         }
         priority -= 7;
         (*this)[i].CheckGameVersion();
-        if (!(*this)[i].b177)
+        if (!(*this)[i].isGameVersionCompatible)
             (*this)[i].enabled = false;
     }
     hasCompletedAddInLoad = true;

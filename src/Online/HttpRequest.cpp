@@ -114,12 +114,12 @@ void Online::HttpRequest::AddDefaultParameters()
         AddInsManager *records = game->GetAddInManager();
         wchar_t buffer[64];
         for (unsigned i = 0; i < records->GetCount(); ++i)
-            if ((*records)[i].b15c && (*records)[i].requiresAuthorization)
+            if ((*records)[i].isBioWare && (*records)[i].requiresAuthorization)
             {
                 wsprintfW(buffer, s_addinNameFormat, i);
                 SetValue(parameters, buffer, (*records)[i].uid);
                 wsprintfW(buffer, s_addinVersionFormat, i);
-                SetValue(parameters, buffer, (*records)[i].wfc);
+                SetValue(parameters, buffer, (*records)[i].version);
             }
     }
 }

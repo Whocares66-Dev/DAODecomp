@@ -11,50 +11,52 @@
 class AddInRecord
 {
   public:
-    AddInRecord();        // 0x00486170
-    ECBase::ECString w00; // +0x000
-    ECBase::ECString uid; // +0x01C the UID
-    ECBase::ECString w38;
-    ECBase::ECString w54;
-    ECBase::ECString w70;
-    ECBase::ECString w8c;
-    ECBase::ECString wa8;
-    ECBase::ECString wc4;
-    ECBase::ECString we0;
-    ECBase::ECString wfc;
-    ECBase::ECString w118; // +0x118 the game version it needs
-    ECBase::ECString w134;
+    AddInRecord(); // 0x00486170
+    // The strings come from the AddInItem element's attributes and child
+    // elements (AddInsManager::LoadAddIns, ToAddInRecord 0x005F3AB0).
+    ECBase::ECString extendedModuleUid; // +0x000 ExtendedModuleUID (or ExtendedModuleName, ModuleName)
+    ECBase::ECString uid;               // +0x01C UID
+    ECBase::ECString title;             // +0x038 Title
+    ECBase::ECString description;       // +0x054 Description
+    ECBase::ECString image;             // +0x070 Image
+    ECBase::ECString rating;            // +0x08C Rating
+    ECBase::ECString ratingDescription; // +0x0A8 RatingDescription
+    ECBase::ECString url;               // +0x0C4 URL
+    ECBase::ECString releaseDate;       // +0x0E0 ReleaseDate
+    ECBase::ECString version;           // +0x0FC Version
+    ECBase::ECString gameVersion;       // +0x118 GameVersion: the game version it needs
+    ECBase::ECString publisher;         // +0x134 Publisher
     int addInType;
     int sortKey; // +0x154
     int reserved158;
     // The flags are bools: PRCInstalledContent::PRCInstalledContent 0x004ACB90
     // stores +0x15C, +0x15D and +0x177 into bool attributes and passes +0x15E,
     // +0x15F, +0x160 and +0x174 to Attribute<bool>::Set as they are.
-    bool b15c;                  // +0x15C BioWare content
-    bool enabled;               // +0x15D
-    bool requiresAuthorization; // +0x15E requires authorization
-    bool authorized;            // +0x15F authorized
-    bool b160;                  // +0x160 had authentication failures
+    bool isBioWare;                 // +0x15C BioWare content
+    bool enabled;                   // +0x15D
+    bool requiresAuthorization;     // +0x15E
+    bool authorized;                // +0x15F
+    bool hadAuthenticationFailures; // +0x160
     int i164;
     int rootSourceMountCount;
-    unsigned char b16c;
+    unsigned char changed; // +0x16C set when Enable/Disable change the enabled state
     int addInState;
-    bool b174; // +0x174 details viewed
-    unsigned char coreMounted;
-    unsigned char moduleMounted;
-    bool b177; // +0x177 the game version check's result
+    bool detailsViewed;           // +0x174 SaveprofileContentShown
+    unsigned char coreMounted;    // +0x175
+    unsigned char moduleMounted;  // +0x176
+    bool isGameVersionCompatible; // +0x177 the game version check's result
     int i178;
-    ECBase::ECString w17c;                           // +0x17C the localized texts: default, then
-    ECBase::ECString w198;                           //   fr-fr
-    ECBase::ECString w1b4;                           //   it-it
-    ECBase::ECString w1d0;                           //   de-de
-    ECBase::ECString w1ec;                           //   es-es
-    ECBase::ECString w208;                           //   pl-pl
-    ECBase::ECString w224;                           //   ru-ru
-    ECBase::ECString w240;                           //   pseudo
-    ECBase::ECString w25c;                           //   cs-cz
-    ECBase::ECString w278;                           //   hu-hu
-    ECBase::ECDynArray<PrereqItem> v294;             // +0x294
+    ECBase::ECString titleEnUs;                      // +0x17C the localized titles: en-us (the default), then
+    ECBase::ECString titleFrFr;                      //   fr-fr
+    ECBase::ECString titleItIt;                      //   it-it
+    ECBase::ECString titleDeDe;                      //   de-de
+    ECBase::ECString titleEsEs;                      //   es-es
+    ECBase::ECString titlePlPl;                      //   pl-pl
+    ECBase::ECString titleRuRu;                      //   ru-ru
+    ECBase::ECString titlePseudo;                    //   pseudo
+    ECBase::ECString titleCsCz;                      //   cs-cz
+    ECBase::ECString titleHuHu;                      //   hu-hu
+    ECBase::ECDynArray<PrereqItem> prerequisites;    // +0x294 PrereqList
     bool operator==(const AddInRecord &other) const; // 0x005ECA90
     void CheckGameVersion();                         // 0x005EDDE0
     ECBase::ECString *GetLocalizedText();            // 0x005EDEE0

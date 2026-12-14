@@ -796,7 +796,7 @@ bool DADM::IsOfferAvailable(const Offer &offer)
         AddInsManager *addIns = GetEclipseGame()->GetAddInManager();
         for (unsigned int i = 0; i < addIns->GetCount(); ++i)
         {
-            if ((*addIns)[i].uid == offer.contentId && (*addIns)[i].wfc == offer.version)
+            if ((*addIns)[i].uid == offer.contentId && (*addIns)[i].version == offer.version)
             {
                 available = false;
                 break;
@@ -1196,7 +1196,7 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
                     do
                     {
                         AddInRecord *rec = arr->At(index);
-                        if (rec->b177 == 0)
+                        if (rec->isGameVersionCompatible == 0)
                         {
                             OnlineFeatures *of2 = EclipseGame::Get()->GetOnlineFeatures();
                             PRCGUIShared *t = of2->prcGuiShared;

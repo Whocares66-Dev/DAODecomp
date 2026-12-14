@@ -18,34 +18,34 @@ class TiXmlElement;
 class AddInItem
 {
   public:
-    ECBase::ECString w00;  // +0x000 Title
-    ECBase::ECString w1c;  // +0x01C Description
-    ECBase::ECString uid;  // +0x038 UID
-    ECBase::ECString w54;  // +0x054 ExtendedModuleUID (or ExtendedModuleName)
-    ECBase::ECString w70;  // +0x070 Version
-    ECBase::ECString w8c;  // +0x08C GameVersion
-    ECBase::ECString wa8;  // +0x0A8 ReleaseDate
-    ECBase::ECString wc4;  // +0x0C4 Rating
-    ECBase::ECString we0;  // +0x0E0 RatingDescription
-    ECBase::ECString wfc;  // +0x0FC URL
-    ECBase::ECString w118; // +0x118 Image
-    int presentationFlags; // +0x134 Presentation flags
-    int offerType;         // +0x138 Type
-    int priority;          // +0x13C Priority
+    ECBase::ECString title;             // +0x000 Title
+    ECBase::ECString description;       // +0x01C Description
+    ECBase::ECString uid;               // +0x038 UID
+    ECBase::ECString extendedModuleUid; // +0x054 ExtendedModuleUID (or ExtendedModuleName)
+    ECBase::ECString version;           // +0x070 Version
+    ECBase::ECString gameVersion;       // +0x08C GameVersion
+    ECBase::ECString releaseDate;       // +0x0A8 ReleaseDate
+    ECBase::ECString rating;            // +0x0C4 Rating
+    ECBase::ECString ratingDescription; // +0x0E0 RatingDescription
+    ECBase::ECString url;               // +0x0FC URL
+    ECBase::ECString image;             // +0x118 Image
+    int presentationFlags;              // +0x134 Presentation flags
+    int offerType;                      // +0x138 Type
+    int priority;                       // +0x13C Priority
     unsigned char flag140;
     bool isBioWare; // +0x141 BioWare
     int price;      // +0x144 Price
     int value148;
     ECBase::ECString w14c;
-    ECBase::ECString w168; // +0x168 Publisher
-    ECBase::ECString w184; // +0x184 Size
+    ECBase::ECString publisher; // +0x168 Publisher
+    ECBase::ECString fileSize;  // +0x184 Size
     int itemFlags;
     bool hasBeenSeen; // +0x1A4 DetailsViewed, passed directly to Attribute<bool>::Set
     unsigned char coreMounted, moduleMounted, offerSourceMounted;
     bool isGameVersionCompatible; // +0x1A8 the game version check's result
     int textureQuality;
-    ECBase::ECDynArray<PrereqItem> v1b0; // +0x1B0
-    ECBase::ECDynArray<PRCItem> v1c0;    // +0x1C0
+    ECBase::ECDynArray<PrereqItem> prerequisites; // +0x1B0 PrereqList
+    ECBase::ECDynArray<PRCItem> prcItems;         // +0x1C0 PRCList
 
     ~AddInItem();                                       // 0x004844D0
     AddInItem();                                        // 0x00485EF0
