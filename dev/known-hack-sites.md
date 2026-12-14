@@ -345,7 +345,7 @@ helper written in place); the listed function changed each time.
 | src/Physics/PhysicsActor.cpp | forceinline | `AddDescShape` | Create 0x00820470 (also with `desc.shapes.pushBack` in place) |
 | src/Physics/PhysicsActor.cpp | forceinline | `Normal` / `NegatedNormal` | GetRandomPointAndNormalInShape 0x0081D190 (in place: 2336 vs 2292 bytes) |
 | src/Physics/PhysicsScene.cpp | noinline | five `std::vector<...VariableSet *>::resize` | ChunkPool<...>::Grow 0x00827C50..0x00828200 |
-| src/Physics/PhysicsScene.cpp | noinline | `pair<multiset<PhysicsActor *>::const_iterator, bool>::pair`, `vector<NxShapeDesc *>::push_back` | FetchResults 0x00822E20, DefaultSet::Find/Erase |
+| src/Physics/PhysicsScene.cpp | noinline | `pair<multiset<PhysicsActor *>::const_iterator, bool>::pair` (the set cursor's constructor, defined below its class in the original) | FetchResults 0x00822E20, DefaultSet::Find/Erase |
 | src/Physics/PhysicsScene.cpp | cast | `*(const __m128 *)end` in RaycastAllSegment 0x0082E420 | `_mm_load_ps(end)`: 4 bytes |
 | src/Physics/PHYLoader.cpp | member pointer | `(jointData.*readVec3)(...)` in ReadPHYJoint 0x0058A550 | a direct call takes the declaration's `noalias` (4592 vs 4640 bytes) |
 | src/Animation/AnimBase.cpp | noinline | two `Map<int, ...>::Tree::_Erase` | Map<int,...>::DeleteValues 0x00A5E250 / 0x00A5E2F0 (181 vs 151 bytes) |

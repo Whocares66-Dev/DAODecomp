@@ -165,8 +165,6 @@ template NxGroupsMask &ECBase::ECDynArray<NxGroupsMask>::Back();
 // FUNCTION: 0x00823A60 ECBase::ECDynArray<Physics::FilterOps>::Back
 template Physics::FilterOps &ECBase::ECDynArray<Physics::FilterOps>::Back();
 
-template __declspec(noinline) void std::vector<NxShapeDesc *>::push_back(NxShapeDesc *const &_Val);
-
 // Folded with Stub::ReturnZero_4 (0x009BD510).
 template <> unsigned int Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::GetObjectId(unsigned int)
 {
@@ -1574,10 +1572,9 @@ bool Physics::PhysicsScene::SaveStaticPhysics(Pathfinding::Grid *grid, void **ou
         NxActor *actor = nxScene->getActors()[i];
         unsigned n = actor->getNbShapes();
         NxShape *const *shapes = actor->getShapes();
-        for (unsigned j = 0; j < n; ++j)
+        unsigned j = 0;
+        while (j < n && !found)
         {
-            if (found)
-                break;
             if (((shapes[j]->getGroupsMask().bits0 >> 23) & 1) != 0)
             {
                 found = false;
@@ -1598,6 +1595,7 @@ bool Physics::PhysicsScene::SaveStaticPhysics(Pathfinding::Grid *grid, void **ou
                 found = grid->HasOpenCellInBox(&low, &high, 15.0f, sqrtf(200.0f));
                 removed = !found;
             }
+            ++j;
         }
         if (found)
         {
