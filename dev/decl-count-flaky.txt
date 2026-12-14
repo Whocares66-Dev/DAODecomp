@@ -148,3 +148,7 @@
 # project includes in GFxAction.cpp and keep the C headers together at the end.
 # The previous order assigned 0x56471E89 to EDI in GASGlobalContext instead of
 # 0x9FE1234A at 0x0093BF20 +0x133, changing 46 bytes. No headers were added.
+# 2026-12-13. After removing ten D3DStateCache helpers, keep PrimitiveData
+# next to its only caller, CreateTriangleMeshPrimitive. Defining it above
+# CreateManager reverses the EDX and EDI loads at BuildPrimitiveBlueprint
+# (0x00557590) +0xFE. The four bytes at +0xFF, +0x101, +0x103 and +0x105 change.
