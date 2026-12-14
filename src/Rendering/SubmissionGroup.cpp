@@ -7,7 +7,6 @@
 #include "Renderer/SubmissionGroup.h"
 #include <wchar.h>
 
-// From src/Rendering/0x0046E9F0_Renderer_ADAttributeAffinity_Matches.cpp
 // FUNCTION: 0x0046E9F0
 bool Renderer::ADAttributeAffinity::Matches(Graphics::IRenderableNode *node)
 {
@@ -48,7 +47,7 @@ void Renderer::SubmissionGroup::ClearObjects()
 // FUNCTION: 0x0046EAA0
 void Renderer::SubmissionGroup::Render(RenderContext *ctx)
 {
-    if (!unk3c)
+    if (!enabled)
         return;
     unsigned count = this->size();
     SubmissionStage **begin = Begin();
@@ -139,7 +138,6 @@ Renderer::SubmissionGroup::~SubmissionGroup()
     DeleteAll();
 }
 
-// From src/Rendering/0x0046EF40_Renderer_SubmissionGroup_Classify.cpp
 // FUNCTION: 0x0046EF40
 bool Renderer::SubmissionGroup::Classify(Graphics::IRenderableNode *node)
 {

@@ -6,8 +6,14 @@
 #include "Renderer/IAffinityDirective.h"
 #include <string>
 #include "dao_vc8_intrin.h"
-namespace Graphics { class IRenderableNode; }
-namespace Renderer { class RenderContext; }
+namespace Graphics
+{
+class IRenderableNode;
+}
+namespace Renderer
+{
+class RenderContext;
+}
 namespace Renderer
 {
 class SubmissionGroup : public ECBase::ECDynArray<SubmissionStage *>
@@ -28,6 +34,6 @@ class SubmissionGroup : public ECBase::ECDynArray<SubmissionStage *>
     void AddExclusion(IAffinityDirective *);
     ECBase::ECDynArray<IAffinityDirective *> exclusions;
     ECBase::ECString name;
-    bool unk3c;
+    bool enabled; // +0x3C: Render submits the stages only when set
 };
 } // namespace Renderer

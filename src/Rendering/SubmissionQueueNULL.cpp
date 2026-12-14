@@ -14,11 +14,10 @@
 #include "Renderer/SubmissionQueue.h"
 #include "Renderer/SubmissionQueueProgram.h"
 
-// From src/Rendering/0x00469530_Renderer_SubmissionQueueNULL_Render.cpp
 // FUNCTION: 0x00469530
 void Renderer::SubmissionQueueNULL::Render(RenderContext *drawContext)
 {
-    for (unsigned int i = 0; i < items.size();)
+    for (unsigned int i = 0; i < items.size(); ++i)
     {
         Graphics::IRenderableNode *item = items[i];
         Graphics::MaterialObjectInstance *obj = item->GetMaterialInstance();
@@ -58,25 +57,21 @@ void Renderer::SubmissionQueueNULL::Render(RenderContext *drawContext)
                         material = obj->FindMaterialById(depthWriteId);
                 }
                 if (material == 0)
-                    goto next;
+                    continue;
                 obj->SetSemanticOverride(material, 1);
             }
             item->Render(ctx);
         }
-    next:
-        ++i;
     }
 }
 
 // the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
 // elements)
-// src/Rendering/0x004696B0_Renderer_SubmissionQueueNULL_SubmissionQueueNULL.cpp
 // FUNCTION: 0x004696B0
 Renderer::SubmissionQueueNULL::~SubmissionQueueNULL()
 {
 }
 
-// From src/Rendering/0x004696D0_Renderer_SubmissionQueue_AddAll.cpp
 // FUNCTION: 0x004696D0
 void Renderer::SubmissionQueue::AddAll(ECBase::ECDynArray<Graphics::IRenderableNode *> *items)
 {
@@ -88,7 +83,6 @@ void Renderer::SubmissionQueue::AddAll(ECBase::ECDynArray<Graphics::IRenderableN
     }
 }
 
-// From src/Rendering/0x00469760_Renderer_SubmissionQueueNULL_Remove.cpp
 // FUNCTION: 0x00469760
 void Renderer::SubmissionQueueNULL::Remove(ECBase::ECDynArray<Graphics::IRenderableNode *> *v)
 {
@@ -105,8 +99,6 @@ void Renderer::SubmissionQueueNULL::Remove(ECBase::ECDynArray<Graphics::IRendera
     }
 }
 
-// From
-// src/Rendering/0x004697D0_Renderer_SubmissionQueueNULL_SubmissionQueueNULL.cpp
 // FUNCTION: 0x004697D0
 Renderer::SubmissionQueueNULL::SubmissionQueueNULL()
     : SubmissionQueue(0), depthWriteId(-1), opaqueDepthWriteId(-1), depthWriteLowLodId(-1), items(0)
@@ -114,14 +106,12 @@ Renderer::SubmissionQueueNULL::SubmissionQueueNULL()
     lowLodMask = Graphics::ParseMaterialCategory(L"LowLOD");
 }
 
-// From src/Rendering/0x00469850_Renderer_SubmissionQueueNULL_Submit.cpp
 // FUNCTION: 0x00469850
 void Renderer::SubmissionQueueNULL::Submit(Graphics::IRenderableNode *obj)
 {
     items.push_back(obj);
 }
 
-// From src/Rendering/0x00469860_Renderer_SubmissionQueueNULL_Clear.cpp
 // FUNCTION: 0x00469860
 void Renderer::SubmissionQueueNULL::Clear()
 {

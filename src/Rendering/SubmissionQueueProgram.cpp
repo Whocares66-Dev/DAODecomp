@@ -18,7 +18,6 @@
 #include "Graphics/IRenderableNode.h"
 #include "Renderer/SubmissionGroup.h"
 
-// From src/Rendering/0x0046C720_Renderer_SubmissionQueueProgram_BumpVersion.cpp
 // FUNCTION: 0x0046C720
 void Renderer::SubmissionQueueProgram::BumpVersion()
 {
@@ -26,12 +25,10 @@ void Renderer::SubmissionQueueProgram::BumpVersion()
     version = ((v + 1) & 0x7fff) | (v & 0xffff0000);
 }
 
-// From
-// src/Rendering/0x0046C740_Renderer_SubmissionQueueProgram_SetActiveList.cpp
 // FUNCTION: 0x0046C740
 void Renderer::SubmissionQueueProgram::SetActiveList(unsigned which)
 {
-    unk3C = which;
+    activeListIndex = which;
     switch (which)
     {
     case 1:
@@ -45,7 +42,6 @@ void Renderer::SubmissionQueueProgram::SetActiveList(unsigned which)
 
 // FUNCTION: 0x0046C760 std::vector<void *>::_Tidy
 
-// From src/Rendering/0x0046C790_Renderer_SQObject_GetClasses.cpp
 // FUNCTION: 0x0046C790
 void Graphics::IRenderableNode::GetClasses(unsigned int *count, void ***data)
 {
@@ -57,7 +53,6 @@ void Graphics::IRenderableNode::GetClasses(unsigned int *count, void ***data)
     }
 }
 
-// From src/Rendering/0x0046C7F0_Renderer_SubmissionQueueProgram_Clear.cpp
 // FUNCTION: 0x0046C7F0
 void Renderer::SubmissionQueueProgram::Clear()
 {
@@ -72,8 +67,6 @@ void Renderer::SubmissionQueueProgram::Clear()
     groupCount = 0;
 }
 
-// From
-// src/Rendering/0x0046C870_Renderer_SubmissionQueueProgram_RemoveObject.cpp
 // FUNCTION: 0x0046C870
 void Renderer::SubmissionQueueProgram::RemoveObject(Graphics::IRenderableNode *obj)
 {
@@ -90,7 +83,6 @@ void Renderer::SubmissionQueueProgram::RemoveObject(Graphics::IRenderableNode *o
     }
 }
 
-// From src/Rendering/0x0046C900_Renderer_SubmissionQueueProgram_Remove.cpp
 // FUNCTION: 0x0046C900
 void Renderer::SubmissionQueueProgram::Remove(ECBase::ECDynArray<Graphics::IRenderableNode *> *objects)
 {
@@ -108,10 +100,9 @@ template void ECBase::ECDynArray<Renderer::SubmissionGroup *>::DeleteAll(bool);
 // FUNCTION: 0x0046CA90
 Renderer::SubmissionGroup::SubmissionGroup() : ECBase::ECDynArray<SubmissionStage *>(0), exclusions(0)
 {
-    unk3c = true;
+    enabled = true;
 }
 
-// From src/Rendering/0x0046CB00_Renderer_SubmissionQueueProgram_Classify.cpp
 // FUNCTION: 0x0046CB00
 void Renderer::SubmissionQueueProgram::Classify(Graphics::IRenderableNode *obj)
 {
@@ -127,7 +118,6 @@ void Renderer::SubmissionQueueProgram::Classify(Graphics::IRenderableNode *obj)
     o->stamp = version;
 }
 
-// From src/Rendering/0x0046CBB0_Renderer_SubmissionQueueProgram_Submit.cpp
 // FUNCTION: 0x0046CBB0
 void Renderer::SubmissionQueueProgram::Submit(Graphics::IRenderableNode *obj)
 {
@@ -147,7 +137,6 @@ void Renderer::SubmissionQueueProgram::Submit(Graphics::IRenderableNode *obj)
     groupCount++;
 }
 
-// From src/Rendering/0x0046CC80_Renderer_SubmissionQueueProgram_AddGroup.cpp
 // FUNCTION: 0x0046CC80
 Renderer::SubmissionGroup *Renderer::SubmissionQueueProgram::AddGroup()
 {
@@ -158,7 +147,6 @@ Renderer::SubmissionGroup *Renderer::SubmissionQueueProgram::AddGroup()
     return g;
 }
 
-// From src/Rendering/0x0046CD10_Renderer_SubmissionQueueProgram_Clear.cpp
 // FUNCTION: 0x0046CD10
 void Renderer::SubmissionQueueProgram::Clear(bool releaseStorage)
 {
@@ -169,8 +157,6 @@ void Renderer::SubmissionQueueProgram::Clear(bool releaseStorage)
     BumpVersion();
 }
 
-// From
-// src/Rendering/0x0046CD50_Renderer_SubmissionQueueProgram_RebuildFilteredPasses.cpp
 // FUNCTION: 0x0046CD50
 void Renderer::SubmissionQueueProgram::RebuildFilteredPasses()
 {
@@ -184,22 +170,18 @@ void Renderer::SubmissionQueueProgram::RebuildFilteredPasses()
     }
 }
 
-// From
-// src/Rendering/0x0046CDD0_Renderer_SubmissionQueueProgram_SubmissionQueueProgram.cpp
 // FUNCTION: 0x0046CDD0
 Renderer::SubmissionQueueProgram::~SubmissionQueueProgram()
 {
     Clear(true);
 }
 
-// From src/Rendering/0x0046CE50_Renderer_SubmissionQueueProgram_Reset.cpp
 // FUNCTION: 0x0046CE50
 void Renderer::SubmissionQueueProgram::Reset()
 {
     Clear(false);
 }
 
-// From src/Rendering/0x0046CE60_Renderer_SubmissionQueueProgram_MakeDefault.cpp
 // FUNCTION: 0x0046CE60
 void Renderer::SubmissionQueueProgram::MakeDefault()
 {
@@ -210,7 +192,6 @@ void Renderer::SubmissionQueueProgram::MakeDefault()
     stage->AddAffinityDirective(directive);
 }
 
-// From src/Rendering/0x0046CE90_Renderer_SubmissionQueueProgram_LoadXml.cpp
 // FUNCTION: 0x0046CE90
 bool Renderer::SubmissionQueueProgram::LoadXml(const ECBase::ECString &name)
 {
@@ -227,16 +208,12 @@ bool Renderer::SubmissionQueueProgram::LoadXml(const ECBase::ECString &name)
         XMLParser2::DestroyXMLParser(parser);
         if (builder)
             delete builder;
-        if (ok == 1)
-            goto done;
     }
-    MakeDefault();
-done:
+    if (ok != 1)
+        MakeDefault();
     return ok;
 }
 
-// From
-// src/Rendering/0x0046CFD0_Renderer_SubmissionQueueProgram_UpdateFilteredPasses.cpp
 // FUNCTION: 0x0046CFD0
 void Renderer::SubmissionQueueProgram::UpdateFilteredPasses()
 {
@@ -250,11 +227,9 @@ void Renderer::SubmissionQueueProgram::UpdateFilteredPasses()
 
 unsigned Renderer::SubmissionQueueProgram::s_nextSerial;
 
-// From
-// src/Rendering/0x0046CFF0_Renderer_SubmissionQueueProgram_SubmissionQueueProgram.cpp
 // FUNCTION: 0x0046CFF0
 Renderer::SubmissionQueueProgram::SubmissionQueueProgram()
-    : SubmissionQueue(1), groupsA(0), groupCount(0), flags38(0), unk3C(0), groupsB(0)
+    : SubmissionQueue(1), groupsA(0), groupCount(0), flags38(0), activeListIndex(0), groupsB(0)
 {
     version = s_nextSerial << 16;
     s_nextSerial = (s_nextSerial + 1) & 0xffff;
@@ -262,18 +237,16 @@ Renderer::SubmissionQueueProgram::SubmissionQueueProgram()
     MakeDefault();
 }
 
-// From src/Rendering/0x0046D0C0_Renderer_SubmissionQueueProgram_Render.cpp
 // FUNCTION: 0x0046D0C0
-void Renderer::SubmissionQueueProgram::Render(RenderContext *items)
+void Renderer::SubmissionQueueProgram::Render(RenderContext *context)
 {
     unsigned n = groupsA.size();
     SubmissionGroup **base = groupsA.Begin();
     for (unsigned i = 0; i < n; ++i)
-        base[i]->Render(items);
+        base[i]->Render(context);
     UpdateFilteredPasses();
 }
 
-// From src/Rendering/0x0046D140_Renderer_SubmissionQueueProgram_Load.cpp
 // FUNCTION: 0x0046D140
 bool Renderer::SubmissionQueueProgram::Load(ECBase::ECString *name, bool clearFirst)
 {

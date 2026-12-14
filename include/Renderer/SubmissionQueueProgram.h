@@ -10,7 +10,10 @@
 #include "XMLParser2/IXMLParser.h"
 #include "Renderer/SQProgramBuilderXML2.h"
 
-namespace Graphics { class IRenderableNode; }
+namespace Graphics
+{
+class IRenderableNode;
+}
 namespace Renderer
 {
 class SubmissionQueueProgram : public SubmissionQueue
@@ -23,7 +26,7 @@ class SubmissionQueueProgram : public SubmissionQueue
     ECBase::ECDynArray<SubmissionGroup *> groupsA; // +0x08
     ECBase::ECString name;                         // +0x18
     unsigned groupCount, flags38;
-    int unk3C;
+    int activeListIndex;                               // +0x3C: 0 = groupsA, 1 = groupsB (SetActiveList)
     unsigned version;                                  // +0x40: serial in the high word, revision in the low word
     ECBase::ECDynArray<SubmissionGroup *> groupsB;     // +0x44
     ECBase::ECDynArray<SubmissionGroup *> *activeList; // +0x54
@@ -53,4 +56,4 @@ namespace Renderer
 {
 class IAffinityDirective;
 IAffinityDirective *CreateAffinityDirective(int a, void *b);
-}
+} // namespace Renderer
