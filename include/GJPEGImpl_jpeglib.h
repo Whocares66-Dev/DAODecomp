@@ -61,7 +61,7 @@ class GJPEGOutputImpl_jpeglib : public GJPEGOutput
     GJPEGOutputImpl_jpeglib(GFile *pout, int width, int height, int quality) throw(); // 0x0090AEE0
     GJPEGOutputImpl_jpeglib(GFile *pout) throw();                                     // 0x0090B000
 
-    __forceinline void *operator new(unsigned int size)
+    void *operator new(unsigned int size)
     {
         return GMemory::Alloc(size);
     }
