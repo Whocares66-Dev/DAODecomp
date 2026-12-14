@@ -40,7 +40,7 @@ static inline float DistanceSquared(const Math::Vector4f &point, const Math::Vec
 }
 
 // FUNCTION: 0x007C4C30
-__declspec(noinline) TargetIterator::TargetIterator(int referenceId)
+TargetIterator::TargetIterator(int referenceId)
 {
     targetId = referenceId;
 }
