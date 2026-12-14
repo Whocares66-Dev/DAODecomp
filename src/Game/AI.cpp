@@ -16,8 +16,6 @@
 #include "EC/ChunkManager.h"
 #include "Math/Vector4f.h"
 
-class CGameEffect;
-
 extern CClientOptions *g_ClientOptions;
 
 namespace Audio
@@ -40,7 +38,6 @@ unsigned char IsModelLevelAtMost2(CCObject *object)
 {
     return object->GetModelLodLevel() <= 2;
 }
-
 } // namespace Lod
 
 // FUNCTION: 0x007C49B0
@@ -52,23 +49,18 @@ int __cdecl AI::AdjustAILevelForBand(CCCreature *creature, int baseLevel)
         switch (creature->GetModelLodLevel())
         {
         case 0:
-            level = level + 2;
+            level += 2;
             break;
         case 2:
-            level = level + 1;
+            ++level;
             break;
         }
     }
     else
     {
-        level = level - 1;
+        --level;
     }
-    int u = ((level <= 0) - 1) & level;
-    if (u >= 4)
-    {
-        u = 4;
-    }
-    return u;
+    return __min(__max(level, 0), 4);
 }
 
 // FUNCTION: 0x007C4A10
@@ -95,14 +87,8 @@ float __cdecl GameModes::DistanceToFocus2D(Math::Vector4f *position)
 // FUNCTION: 0x007C4A60
 unsigned char __cdecl EffectsHolder::ShouldStartEffectVisual(CGameEffect *effect, SEffectsHolder *target)
 {
-    if (effect->durationType == 1)
-    {
-        int r = target->GetModelLodLevel();
-        if (r > 2)
-        {
-            return 0;
-        }
-    }
+    if (effect->durationType == 1 && target->GetModelLodLevel() > 2)
+        return 0;
     return 1;
 }
 
@@ -128,39 +114,27 @@ unsigned char __cdecl Audio::ShouldPlayMovementSound(CCCreature *creature)
 bool __cdecl IsObjectNearCameraFocus(CCObject *obj)
 {
     bool result = false;
-    if (obj->visible == result)
-    {
-        goto done;
-    }
-    if (obj->GetCreature() != 0 && obj->GetCreature()->modelOnScreen == result)
-    {
-        goto done;
-    }
+    if (obj->visible && (!obj->GetCreature() || obj->GetCreature()->modelOnScreen))
     {
         CCArea *area = g_clientExoApp->GetControlledCreatureArea();
         if (area != 0 && area->chunkManager_658 != 0)
         {
             const Math::Vector4f focus(area->chunkManager_658->streamPoint.v);
-            float d = Math::Vector4f::DistanceSquaredXY(&focus, &obj->position);
-            result = d < 2500.0f;
+            const float distanceSquared = Math::Vector4f::DistanceSquaredXY(&focus, &obj->position);
+            result = distanceSquared < 2500.0f;
         }
     }
-done:
     return result;
 }
 
 // FUNCTION: 0x007C4B80
 bool MovementPath::IsGoalFarFromCameraFocus(MovementPath *movementPath)
 {
-    MovementPath *p = movementPath;
-    if (p->parameters->modelLodLevel > 2)
+    if (movementPath->parameters->modelLodLevel > 2)
     {
-        Math::Vector4f pos;
-        pos.x = p->goal.position.x;
-        pos.y = p->goal.position.y;
-        pos.z = p->goal.position.z;
-        float d = GameModes::DistanceToFocus2D(&pos);
-        if (d > 29.0)
+        Math::Vector4f position(movementPath->goal.position.x, movementPath->goal.position.y,
+                                movementPath->goal.position.z);
+        if (GameModes::DistanceToFocus2D(&position) > 29.0)
         {
             return true;
         }
@@ -171,22 +145,21 @@ bool MovementPath::IsGoalFarFromCameraFocus(MovementPath *movementPath)
 // FUNCTION: 0x007C4BD0
 int CClientOptions::GetCorpseLimit()
 {
-    int iVar2 = 0;
-    int v = g_ClientOptions->graphicsDetailLevel.Get();
-    switch (v)
+    int limit = 0;
+    switch (g_ClientOptions->graphicsDetailLevel.Get())
     {
     case 0:
-        iVar2 = 5;
+        limit = 5;
         break;
     case 1:
-        iVar2 = 10;
+        limit = 10;
         break;
     case 2:
-        iVar2 = 15;
+        limit = 15;
         break;
     case 3:
-        iVar2 = 20;
+        limit = 20;
         break;
     }
-    return iVar2;
+    return limit;
 }
