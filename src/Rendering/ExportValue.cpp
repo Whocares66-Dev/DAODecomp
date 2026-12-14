@@ -48,45 +48,28 @@ inline __declspec(noinline) void GraphicsStructures::ExportValue::Init(Math::Poi
     memcpy(&x, source, sizeof(*source));
 }
 
+static inline const wchar_t *ExportName(const GraphicsStructures::ExportValue &value)
+{
+    switch (value.valueType)
+    {
+    case 0:
+        return value.GetName<0>();
+    case 1:
+        return value.GetName<1>();
+    case 2:
+        return value.GetName<2>();
+    case 3:
+        return value.GetName<3>();
+    default:
+        return L"";
+    }
+}
+
 // FUNCTION: 0x00565D60
 bool GraphicsStructures::ExportValue::operator<(const ExportValue &other) const
 {
-    const wchar_t *leftName;
-    const wchar_t *rightName;
-    switch (other.valueType)
-    {
-    case 0:
-        rightName = other.GetName<0>();
-        break;
-    case 1:
-        rightName = other.GetName<1>();
-        break;
-    case 2:
-        rightName = other.GetName<2>();
-        break;
-    case 3:
-        rightName = other.GetName<3>();
-        break;
-    default:
-        rightName = L"";
-    }
-    switch (valueType)
-    {
-    case 0:
-        leftName = GetName<0>();
-        break;
-    case 1:
-        leftName = GetName<1>();
-        break;
-    case 2:
-        leftName = GetName<2>();
-        break;
-    case 3:
-        leftName = GetName<3>();
-        break;
-    default:
-        leftName = L"";
-    }
+    const wchar_t *rightName = ExportName(other);
+    const wchar_t *leftName = ExportName(*this);
     return wcscmp(leftName, rightName) < 0;
 }
 
