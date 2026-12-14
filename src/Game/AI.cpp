@@ -23,6 +23,8 @@ namespace Audio
 unsigned char __cdecl ShouldPlayMovementSound(CCCreature *creature);
 }
 
+// FUNCTION: 0x004EADF0 Math::Vector4f::DistanceSquaredXY
+
 namespace Lod
 {
 // FUNCTION: 0x007C4970

@@ -76,9 +76,15 @@ class Vector4f
                                   const Vector4f &b);                // 0x004519D0
     static float __cdecl Dot4(const Vector4f &a, const Vector4f &b); // 0x004D4950
     static float __cdecl DistanceSquared(const Vector4f *a,
-                                         const Vector4f *b);                                          // 0x0045B080
-    static __declspec(noalias) float __cdecl DistanceSquaredXY(const Vector4f &a, const Vector4f &b); // 0x004EADF0
-    static float __cdecl Distance2D(const Vector4f &a, const Vector4f &b);                            // 0x0067A000
+                                         const Vector4f *b);                     // 0x0045B080
+    static float __cdecl DistanceSquaredXY(const Vector4f &a, const Vector4f &b) // 0x004EADF0
+    {
+        Vector4f d;
+        d.v = _mm_sub_ps(a.v, b.v);
+        d.z = 0.0f;
+        return d.x * d.x + d.y * d.y + d.z * d.z;
+    }
+    static float __cdecl Distance2D(const Vector4f &a, const Vector4f &b); // 0x0067A000
     // (0, 0, 0, 1), built once (its static 0x00C1EEF0 is 16-aligned, guard 0x00C1EF00). The out-of-line copy is
     // 0x00461FD0; ObjectAttachDependency's constructor and LightManagerDefault::GetSun inline it.
     static const Vector4f *__cdecl UnitW()
