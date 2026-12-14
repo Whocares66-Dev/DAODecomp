@@ -75,8 +75,6 @@ extern template FactoryHashBase::iterator FactoryHashBase::lower_bound(const uns
 typedef std::vector<SmartData::Attribute<int> > IntAttrVec;
 extern template void IntAttrVec::_Insert_n(IntAttrVec::iterator, IntAttrVec::size_type,
                                            const SmartData::Attribute<int> &);
-extern template void std::vector<Gff4::Field>::_Insert_n(std::vector<Gff4::Field>::iterator,
-                                                         std::vector<Gff4::Field>::size_type, const Gff4::Field &);
 extern template FactoryHashList::iterator FactoryHashList::erase(FactoryHashList::iterator, FactoryHashList::iterator);
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::_Mybase::_Myvec FactoryHashVec;
 
