@@ -7,7 +7,7 @@ class ScriptVariableKey
     ScriptVariableNames *table;
     unsigned mode;
     bool NameEquals_wstring(const ECBase::ECString &other) const; // 0x004E77E0
-    __forceinline ScriptVariableKey() : table(0)
+    ScriptVariableKey() : table(0)
     {
     }
     void Init(ScriptVariableNames *table, const wchar_t *name, int mode);
