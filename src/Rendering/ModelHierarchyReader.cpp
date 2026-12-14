@@ -388,7 +388,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructRea
     const Math::PointUA4f zero(0.0f, 0.0f, 0.0f, 0.0f);
     Math::VectorUA4f buf;
     const Math::VectorUA4f *color = reader->ReadVector4ById(&buf, Gff4::FieldId::MMHNodeAgeMapElementColor, zero);
-    memcpy(&element->color, color, sizeof(buf));
+    element->color = *color;
     return true;
 }
 
@@ -1009,7 +1009,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
         Math::VectorUA4f out;
         const Math::VectorUA4f *color =
             reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier, one);
-        memcpy(&splat.colourMultiplier, color, sizeof(out));
+        splat.colourMultiplier = *color;
     }
     splat.flip.flag0 = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookType);
     splat.flip.framesPerSecond =
@@ -1732,7 +1732,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         Math::VectorUA4f out4;
         const Math::VectorUA4f *color =
             structReader->ReadVector4ById(&out4, Gff4::FieldId::MMHNodeEmitAgemapColorMultiplier, def4);
-        memcpy(&bp->ageMapColorMultiplier, color, sizeof(out4));
+        bp->ageMapColorMultiplier = *color;
     }
 
     bp->ageMapScaleXMultiplier = ReadSpawnFloat(structReader, Gff4::FieldId::MMHNodeEmitAgemapScalexMultiplier, 1.0f);

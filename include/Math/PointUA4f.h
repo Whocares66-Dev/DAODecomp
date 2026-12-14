@@ -23,6 +23,7 @@
 
 namespace Math
 {
+class VectorUA4f;
 
 class PointUA4f
 {
@@ -71,6 +72,13 @@ class PointUA4f
     // last dword move is ordered before the scale stores; member-wise assignment
     // orders them the other way).
     PointUA4f &operator=(const PointUA4f &o)
+    {
+        memcpy(this, &o, sizeof(*this));
+        return *this;
+    }
+    // The same four dwords from an unaligned vector: the colour reads of ModelHierarchyReader copy
+    // StructReader::ReadVector4's result inline (ReadAgeMapElement 0x0058D0A0).
+    PointUA4f &operator=(const VectorUA4f &o)
     {
         memcpy(this, &o, sizeof(*this));
         return *this;
