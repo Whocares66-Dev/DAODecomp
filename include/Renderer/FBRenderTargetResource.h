@@ -48,7 +48,7 @@ class FBRenderTargetResource : public IFBGenericSurfaceResource
     ClearColor GetClearColor() const;
     void AdoptShared(Multithreading::SynchSafePointer<Graphics::Texture> *);
 
-    __forceinline ECBase::ECString &GetName()
+    ECBase::ECString &GetName()
     {
         return name;
     }
