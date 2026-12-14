@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0xD70 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// sizeof 0xD70; 0 virtual slots of its own, 0 overrides.
 #include "CCCreature.h"
 #include "ECBase/ECString.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -46,9 +46,9 @@ class PortraitRenderer
     Renderer::Renderer *renderer;                                      // +0x1C
     CCCreature creature;                                               // +0x20 (0xD20 bytes)
     CCCreature *sourceCreature;                                        // +0xD40
-    unsigned char setUp;                                               // +0xD44 structs.csv
+    unsigned char setUp;                                               // +0xD44
     char pad_0D45[0x3];                                                // +0xD45 nothing proves a field here
-    int cameraRow;                                                     // +0xD48 structs.csv
+    int cameraRow;                                                     // +0xD48
     ECBase::ECString textureName;                                      // +0xD4C
     char pad_0D68[0x8];                                                // +0xD68 to the end, nothing proves a field
 };

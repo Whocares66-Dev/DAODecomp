@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0x100 (structs.csv / matched files), 0 virtual slots own, 1 overrides.
+// sizeof 0x100; 0 virtual slots of its own, 1 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECDynArray.h"
@@ -33,12 +33,12 @@ class CodexEntry : public SmartData::SmartObject
                         bool markUpdated); // 0x006F2C50
 
     SmartData::Attribute<ECBase::ECString> resRef; // +0x58
-    SmartData::Attribute<TlkString> name;          // +0x80 structs.csv
-    SmartData::Attribute<int> index;               // +0xB4 structs.csv
-    SmartData::Attribute<bool> locked;             // +0xC4 structs.csv
+    SmartData::Attribute<TlkString> name;          // +0x80
+    SmartData::Attribute<int> index;               // +0xB4
+    SmartData::Attribute<bool> locked;             // +0xC4
     SmartData::Attribute<bool> updated;            // +0xD4
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString> >,
                          SmartData::IndexedMemberLookup>
-        descriptions; // +0xE4 structs.csv (~CodexEntry 0x006F2B80:
+        descriptions; // +0xE4 (~CodexEntry 0x006F2B80:
                       // ~Attribute<...,IndexedMemberLookup,...> 0x006F0BD0)
 };

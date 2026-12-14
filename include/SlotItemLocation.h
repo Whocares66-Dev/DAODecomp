@@ -1,8 +1,7 @@
 #pragma once
-// SlotItemLocation: an ItemLocation holding at most one item per slot number
-// (vftable of EquipmentSet 0x00B1FB8C is its derived form; its own destructor
-// 0x007984A0 is slot 0). sizeof 0x20 (structs.csv; EquipmentSet adds nothing:
-// 0x0079785D shl eax,5 indexes the Equipment's EquipmentSet vector).
+// SlotItemLocation: an ItemLocation holding at most one item per slot number (vftable of EquipmentSet 0x00B1FB8C is its
+// derived form; its own destructor 0x007984A0 is slot 0). sizeof 0x20 (EquipmentSet adds nothing: 0x0079785D shl eax,5
+// indexes the Equipment's EquipmentSet vector).
 #include "ItemLocation.h"
 #include "Map.h"
 #include <stddef.h>

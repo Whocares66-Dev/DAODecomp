@@ -1,6 +1,5 @@
 #pragma once
-// Backpack: promoted from the generated draft; offsets and size asserted below.
-// sizeof 0x50 (structs.csv / matched files), 3 virtual slots own, 3 overrides.
+// sizeof 0x50; 3 virtual slots of its own, 3 overrides.
 #include "DirtyFlaggable.h"
 #include "ListItemLocation.h"
 #include <stddef.h>

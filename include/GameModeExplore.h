@@ -1,7 +1,6 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GameModeExplore: a GameMode (sizeof 0x700). Drafted by tools/gen_headers.py
-// from the matched files.
+// GameModeExplore: a GameMode (sizeof 0x700).
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Math/Vector3f.h"
@@ -172,24 +171,24 @@ class GameModeExplore : public GameMode
     __declspec(align(16)) int unk90; // +0x90
     int unk94;                       // +0x94
     int unk98;                       // +0x98
-    ObjectId cursorLookTarget;       // +0x9C structs.csv
-    Vector3f lastMoveDestination;    // +0xA0 structs.csv
-    int cursorLookDelay;             // +0xB0 structs.csv
+    ObjectId cursorLookTarget;       // +0x9C
+    Vector3f lastMoveDestination;    // +0xA0
+    int cursorLookDelay;             // +0xB0
     float unkB4;                     // +0xB4
     float unkB8;                     // +0xB8
-    ObjectId controlledAttackTarget; // +0xBC structs.csv
+    ObjectId controlledAttackTarget; // +0xBC
     float colorFadeTimer;            // +0xC0
     unsigned char colorFadeActive;   // +0xC4
     float colorFadeStart;            // +0xC8
-    ObjectId cursorObject;           // +0xCC structs.csv
-    World::RaycastHit *cursorHit;    // +0xD0 structs.csv
+    ObjectId cursorObject;           // +0xCC
+    World::RaycastHit *cursorHit;    // +0xD0
     bool groundWalkable;             // +0xD4
     World::RaycastHit hits[32];      // +0xE0
-    int hitCount;                    // +0x6E0 structs.csv
+    int hitCount;                    // +0x6E0
     float pickTimer;                 // +0x6E4
-    ObjectId lastPickedObject;       // +0x6E8 structs.csv
+    ObjectId lastPickedObject;       // +0x6E8
     int unk6EC;                      // +0x6EC
-    ObjectId highlightedObject;      // +0x6F0 structs.csv
+    ObjectId highlightedObject;      // +0x6F0
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the

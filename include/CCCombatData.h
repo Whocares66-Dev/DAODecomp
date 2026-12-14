@@ -1,7 +1,5 @@
 #pragma once
-// CCCombatData: promoted from the generated draft; offsets and size asserted
-// below (sizeof 0x78). sizeof 0x78 (structs.csv / matched files), 0 virtual
-// slots own, 0 overrides.
+// sizeof 0x78; 0 virtual slots of its own, 0 overrides.
 #include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
 #include "CombatTreeSetRecord.h"
@@ -39,7 +37,7 @@ class CCCombatData
     static const CombatTreeSetRecord s_weaponSetTW;
     static const CombatTreeSetRecord s_weaponSetDW;
 
-    int combatState;                                 // +0x0 structs.csv
+    int combatState;                                 // +0x0
     unsigned int attackTargetId;                     // +0x4
     unsigned char mainHandDrawn;                     // +0x8, SetWeaponsDrawn stores the argument byte directly
     unsigned char offHandDrawn;                      // +0x9
@@ -48,7 +46,7 @@ class CCCombatData
     ThreatTable threatTable;                         // +0xC (0x10 bytes): CVirtualMachineCommands::CLEARENEMYTHREAT
                                                      // 0x00659F80 and GETTHREATVALUEBYOBJECTID 0x0065A140
                                                      // call ThreatTable::ForScript_* on combatData+0xC
-    CombatTreeSetRecord weaponSetRecord;             // +0x1C structs.csv
+    CombatTreeSetRecord weaponSetRecord;             // +0x1C
     int unk58;                                       // +0x58
     int weaponStyle;                                 // +0x5C
     int aimLoopDuration;                             // +0x60

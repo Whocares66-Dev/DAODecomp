@@ -1,8 +1,6 @@
 #pragma once
-// RootMotion: an AnimBase's root-motion state, 0x70 bytes, embedded at AnimBase
-// +0x80 (structs.csv). Its vectors and quaternions are the engine's
-// Math::Vector4f (16-aligned, movaps); Quaternion, Vector3 come from their own
-// headers.
+// RootMotion: an AnimBase's root-motion state, 0x70 bytes, embedded at AnimBase +0x80. Its vectors and quaternions are
+// the engine's Math::Vector4f (16-aligned, movaps); Quaternion, Vector3 come from their own headers.
 #include "Quaternion.h"
 #include "Resources.h"
 #include "Gff4/ImageView.h"

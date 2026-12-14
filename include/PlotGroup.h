@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0xE4 (structs.csv / matched files), 0 virtual slots own, 1 overrides.
+// sizeof 0xE4; 0 virtual slots of its own, 1 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
@@ -25,9 +25,9 @@ class PlotGroup : public SmartData::SmartObject
     void AssignIdIfUnset();                  // 0x006EB5C0
     PlotGroup(const ECBase::ECString &resRefIn, const LocString &nameIn); // 0x006EC420
 
-    SmartData::Attribute<ECBase::ECString> resRef;        // +0x58 structs.csv
-    SmartData::Attribute<TlkString> name;                 // +0x80 structs.csv
-    SmartData::Attribute<bool> expandedInCurrentQuests;   // +0xB4 structs.csv
-    SmartData::Attribute<bool> expandedInCompletedQuests; // +0xC4 structs.csv
-    SmartData::Attribute<unsigned short> priority;        // +0xD4 structs.csv
+    SmartData::Attribute<ECBase::ECString> resRef;        // +0x58
+    SmartData::Attribute<TlkString> name;                 // +0x80
+    SmartData::Attribute<bool> expandedInCurrentQuests;   // +0xB4
+    SmartData::Attribute<bool> expandedInCompletedQuests; // +0xC4
+    SmartData::Attribute<unsigned short> priority;        // +0xD4
 };

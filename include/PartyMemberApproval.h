@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for PartyMemberApproval: verify and fix;
-// every line is from what matched files prove. sizeof 0xAC (structs.csv /
-// matched files), 0 virtual slots own, 1 overrides.
+// sizeof 0xAC; 0 virtual slots of its own, 1 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "TlkString.h"
@@ -24,8 +22,8 @@ class PartyMemberApproval : public SmartData::SmartObject
     // table)
     PartyMemberApproval(); // 0x00630580
 
-    SmartData::Attribute<unsigned int> objectId; // +0x58 structs.csv
+    SmartData::Attribute<unsigned int> objectId; // +0x58
     SmartData::Attribute<int> approval;          // +0x68 (~PartyMemberApproval 0x00630790:
                                                  // ~Attribute<int> 0x004039F0)
-    SmartData::Attribute<TlkString> desc;        // +0x78 structs.csv
+    SmartData::Attribute<TlkString> desc;        // +0x78
 };

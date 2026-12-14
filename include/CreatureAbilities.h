@@ -1,8 +1,7 @@
 #pragma once
 #include "QueuedAbility.h"
-// CreatureAbilities: a creature's abilities, quickbars and chains (0x1B4 bytes,
-// constructor 0x0062E460). sizeof 0x1B4 (structs.csv / matched files), 0
-// virtual slots own, 0 overrides.
+// CreatureAbilities: a creature's abilities, quickbars and chains (0x1B4 bytes, constructor 0x0062E460). sizeof 0x1B4;
+// 0 virtual slots of its own, 0 overrides.
 #include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -69,27 +68,27 @@ class CreatureAbilities
     void AddOrUpdateInstance(int abilityId, int type, unsigned int itemId,
                              CooldownEntry *cooldown); // 0x0062D760
 
-    SmartData::Attribute<bool> quickbarLocked; // +0x0 structs.csv
+    SmartData::Attribute<bool> quickbarLocked; // +0x0
     typedef SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> QuickslotAttribute;
     typedef ECBase::ECDynArray<QuickslotAttribute> QuickslotArray;
-    SmartData::Attribute<QuickslotArray, SmartData::IndexedMemberLookup> quickSlots; // +0x10 structs.csv
+    SmartData::Attribute<QuickslotArray, SmartData::IndexedMemberLookup> quickSlots; // +0x10
     bool quickslotsDirty;                                                            // +0x2C
     char pad_002D[0x3];                    // +0x2D nothing proves a field here
     SmartData::Attribute<int> autoLevelUp; // +0x30
     SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup>
-        spells; // +0x40 structs.csv
+        spells; // +0x40
     SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup>
-        talents; // +0x5C structs.csv
+        talents; // +0x5C
     SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup>
-        skills; // +0x78 structs.csv
+        skills; // +0x78
     SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup>
-        itemAbilities; // +0x94 structs.csv
+        itemAbilities; // +0x94
     SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::IndexedPointerMemberLookup>
-        talentChains; // +0xB0 structs.csv
+        talentChains; // +0xB0
     SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::IndexedPointerMemberLookup>
-        spellChains; // +0xCC structs.csv
+        spellChains; // +0xCC
     SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::IndexedPointerMemberLookup>
-        skillChains;                         // +0xE8 structs.csv
+        skillChains;                         // +0xE8
     ECBase::ECString moduleList;             // +0x104
     ECBase::ECString moduleOverrideList;     // +0x120
     QueuedAbilityList lastQueuedAbilities;   // +0x13C

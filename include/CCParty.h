@@ -205,7 +205,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     void UpdateSurvival();                  // 0x00631F30
     template <class T>
     static ECBase::ECDynArray<T> VectorUniqueDifference(ECBase::ECDynArray<T> *exclude, ECBase::ECDynArray<T> *source);
-    // data members at their structs.csv offsets; the bytes between stay unkNNN
+    // data members at their offsets; the bytes between stay unidentified
     // until a function proves them
     SmartData::Attribute<unsigned int> partyPickerGuiStatus; // +0x74
     SmartData::Attribute<bool> autoLevelDefault;             // +0x84

@@ -115,7 +115,7 @@ class CCModule : public CGameObject, public CResIFO
     int Update(float dt);                      // 0x005FE800
     void UpdateAreaList();                     // 0x005FE200
     void WriteToSave();                        // 0x005FEC00
-    // data members at their structs.csv offsets; the bytes between stay unkNNN
+    // data members at their offsets; the bytes between stay unidentified
     // until a function proves them
     ArrivalPoint arrival; // +0xD0 (aligned to 16 after CResIFO ending at +0xCC)
     int unk170;           // +0x170 (CCModule::Load 0x0060584C)

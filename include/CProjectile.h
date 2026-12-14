@@ -4,7 +4,7 @@
 // push 0x510 before operator new in CProjectileManager::NewProjectile
 // 0x00679670). vftable 0x00B23BB4, 114 slots: CCObject's 112 with slots 0
 // (destructor), 8, 86 and 87 overridden, then two of its own (112, 113). Fields
-// from structs.csv, each with the instruction that reaches it.
+// each with the instruction that reaches it.
 #include "CCObject.h"
 #include "AttackRecordList.h"
 #include "ECBase/ECDynArray.h"

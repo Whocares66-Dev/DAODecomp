@@ -44,7 +44,7 @@ class CCAreaOfEffectObject : public CCObject
     int SetStateAnimation(unsigned short state,
                           unsigned char index); // 0x007E4680
     // data members at their proven offsets; bases occupy +0..+0x440 (CCObject
-    // sizeof, structs.csv)
+    // sizeof)
     void *stateBuffer0;       // +0x440
     void *stateBuffer1;       // +0x444
     unsigned int *stateFlags; // +0x448
@@ -84,5 +84,5 @@ class CCAreaOfEffectObject : public CCObject
     unsigned char unk4D9[0x3];
     int flags;                                // +0x4DC
     ECBase::ECDynArray<int> stampedGridCells; // +0x4E0
-    // static_assert(sizeof(CCAreaOfEffectObject) == 0x4F0);  // structs.csv
+    // static_assert(sizeof(CCAreaOfEffectObject) == 0x4F0);
 };

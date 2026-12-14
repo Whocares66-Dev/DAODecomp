@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for AnimBaseVFX: verify and fix; every line
-// is from what matched files prove. sizeof 0x230 (structs.csv / matched files),
-// 0 virtual slots own, 1 overrides.
+// sizeof 0x230; 0 virtual slots of its own, 1 overrides.
 #include "AnimBase.h"
 #include <stddef.h>
 namespace ECBase

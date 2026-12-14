@@ -9,8 +9,8 @@ class FollowerInfo
     FollowerInfo() : state(0), substate(0), locked(false), followPartyLeader(true)
     {
     }
-    int state;               // +0x0 structs.csv
-    int substate;            // +0x4 structs.csv
-    bool locked;             // +0x8 structs.csv
-    bool followPartyLeader;  // +0x9 structs.csv
+    int state;               // +0x0
+    int substate;            // +0x4
+    bool locked;             // +0x8
+    bool followPartyLeader;  // +0x9
 };

@@ -157,7 +157,7 @@ class IRoomLayout
     // (0x00A29448..0x00A29451); the tree placement passes it to Quaternion::RotateVector
     // and Quaternion::Multiply (lea eax,[ebx+0x30] at 0x005CBF47, 0x005CBF5C).
     Quaternion rotation;
-    Math::Vector4f dynShadowDirection; // +0x40 (structs.csv: 0x005D3A75 16-byte copy in
+    Math::Vector4f dynShadowDirection; // +0x40 (0x005D3A75 16-byte copy in
                                        // CRoom::LoadRml; constructor 0x00A294B7..0x00A294CC)
     Math::Vector4f fogColor;           // +0x50: SetFogColor 0x005CE3A0, initially white
     float fogMaxDistance;              // +0x60: stored from 0x00AFFDF8 (0x00A294E2); read by
@@ -174,8 +174,7 @@ class IRoomLayout
                                                        // the room file's field 0xBE7, 0x005D3B59; its
                                                        // out-of-range element is ECDynArray<unsigned
                                                        // int>::s_default, CCArea::RoomsSeen 0x0068880A);
-                                                       // constructor 0x00519A40 at 0x00A294FD (structs.csv
-                                                       // visibilityList)
+                                                       // constructor 0x00519A40 at 0x00A294FD (visibilityList)
     ECBase::ECDynArray<int> lightVisList;              // +0xC0: constructor 0x0040D610 at 0x00A2950D
     ECBase::ECDynArray<unsigned int> connectivityList; // +0xD0: constructor 0x00519A40 at 0x00A2951E, the same
                                                        // as visibilityList's (lightVisList's and sceneObjects'
@@ -207,7 +206,7 @@ class IRoomLayout
                                                       // BuildVisibilityMasks 0x00A29025
     int poolIds[4];                                   // +0x298: -1 in the constructor (0x00A29657..0x00A29669)
     ECBase::ECDynArray<Graphics::IBaseObject *> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630
-                                                              // (structs.csv sceneObjects)
+                                                              // (sceneObjects)
     // +0x2B8..+0x2BF: the compiler aligns boundsCenter to 16 bytes.
     Math::Vector4f boundsCenter; // +0x2C0: 0.0f x3 in the constructor
                                  // (0x00A29637..0x00A29645); SetBounds writes the

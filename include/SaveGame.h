@@ -90,10 +90,10 @@ class SaveGame
 
     unsigned __int64 timestamp;           // +0x0: zeroed 0x00642BA8; NewSaveGame / ReturnToStartMenu store
                                           // Clock::Microseconds() here
-    unsigned char *fileBuffer;            // +0x8 (structs.csv)
+    unsigned char *fileBuffer;            // +0x8
     unsigned int fileSize;                // +0xC
-    Gff4::RootedFile *saveFile;           // +0x10 (structs.csv)
-    Gff4::RootedFile *metaFile;           // +0x14 (structs.csv)
+    Gff4::RootedFile *saveFile;           // +0x10
+    Gff4::RootedFile *metaFile;           // +0x14
     ECBase::ECString characterFolderName; // +0x18: wstring constructor 0x00642BB9
     int unk34;                            // +0x34
     static int s_areaTemplate;           // 0x00C34BD0

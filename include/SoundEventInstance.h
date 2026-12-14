@@ -18,8 +18,7 @@ struct Vector3;
 class Quaternion;
 
 // One playing (or pending) sound event. Size 0xC8 (operator new in
-// SoundManager::PlayOneShot 0x005BC7F0). Offsets from the address library's
-// structs.csv; the member types from the constructor 0x005BA240: three strings
+// SoundManager::PlayOneShot 0x005BC7F0). Member types from the constructor 0x005BA240: three strings
 // built by the pool string's default constructor (0x004C0D90), the ducks by
 // ECDynArray<?>::ECDynArray(unsigned) 0x005D27A0 and the pause categories by
 // ECDynArray<ECBase::ECString>::ECDynArray(unsigned) 0x0040D670.

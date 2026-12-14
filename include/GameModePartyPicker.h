@@ -92,10 +92,10 @@ class GameModePartyPicker : public GameMode
     ECBase::ECDynArray<StageEntry> entries;       // +0x88 (s_default 0x00C375A8; entriesBegin +0x8C, entriesEnd
                                                   // +0x90)
     bool finished;                                // +0x98
-    StageEntry *hoveredEntry;                     // +0x9C structs.csv
+    StageEntry *hoveredEntry;                     // +0x9C
     bool showing;                                 // +0xA0
     bool leaving;                                 // +0xA1
-    short chosenCount;                            // +0xA2 structs.csv
+    short chosenCount;                            // +0xA2
     Math::Vector4f savedCameraPosition;           // +0xB0 (Enter stores 16 bytes, the copy constructor copies xyz)
     Quaternion savedCameraOrientation;            // +0xC0
     float savedCameraFov;                         // +0xD0
@@ -109,8 +109,8 @@ class GameModePartyPicker : public GameMode
     SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
                          ObjectIDArrayMemberLookup>
         selectedPartyMember;                                     // +0x124 (destructor 0x00631910)
-    SmartData::Attribute<ECBase::ECString> mouseOverName;        // +0x140 structs.csv
-    SmartData::Attribute<ECBase::ECString> mouseOverDescription; // +0x168 structs.csv
+    SmartData::Attribute<ECBase::ECString> mouseOverName;        // +0x140
+    SmartData::Attribute<ECBase::ECString> mouseOverDescription; // +0x168
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int> >,
                          SmartData::IndexedMemberLookup>
         lockedPartyMembers; // +0x190 (destructor 0x0076A100)

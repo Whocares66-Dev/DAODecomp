@@ -15,8 +15,7 @@ template <class T> class ECDynArray;
 }
 
 // An ability a creature owns (spell, talent, skill or item ability):
-// SmartObject-derived, its attributes registered by name in the constructor
-// (structs.csv AbilityInstance).
+// SmartObject-derived, its attributes registered by name in the constructor.
 class AbilityInstance : public SmartData::SmartObject
 {
   public:

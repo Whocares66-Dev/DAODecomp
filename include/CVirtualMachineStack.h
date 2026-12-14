@@ -7,9 +7,8 @@ class ECString;
 class CVirtualMachine;
 class ScriptArray;
 
-// The script VM's operand stack (0x18 bytes; CVirtualMachine embeds one at
-// +0x1738). Layout and members from the exe (structs.csv: PushCell 0x00A2D420
-// reads sp/capacity/tags/values; the machine's constructor stores owner).
+// The script VM's operand stack (0x18 bytes; CVirtualMachine embeds one at +0x1738). Layout and members from the exe
+// (PushCell 0x00A2D420 reads sp/capacity/tags/values; the machine's constructor stores owner).
 class CVirtualMachineStack
 {
   public:

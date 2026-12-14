@@ -1,6 +1,4 @@
 #pragma once
-// Drafted by tools/gen_headers.py for CameraControllerBase: verify and fix;
-// every line is from what matched files prove.
 #include "Core/ListQueue.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>
@@ -66,7 +64,7 @@ class CameraControllerBase
 
   public:
     CameraRig *rig;                                // +0x4
-    ObjectId targetId;                             // +0x8 structs.csv
+    ObjectId targetId;                             // +0x8
     float farRadius;                               // +0xC
     int lookLatched;                               // +0x10
     float lookLatchTime;                           // +0x14
@@ -74,8 +72,8 @@ class CameraControllerBase
     float closeRadius;                             // +0x1C
     float closePitch;                              // +0x20
     unsigned char field24;                         // +0x24
-    unsigned char resetPending;                    // +0x25 structs.csv
-    unsigned char blocked;                         // +0x26 structs.csv
+    unsigned char resetPending;                    // +0x25
+    unsigned char blocked;                         // +0x26
     unsigned char unk27;                           // +0x27
     float field_0x28;                              // +0x28
     float targetHeight;                            // +0x2C
@@ -86,12 +84,12 @@ class CameraControllerBase
     float zoomStep;                                // +0x4C
     float scriptZoomTarget;                        // +0x50
     float field54;                                 // +0x54
-    unsigned char targetChanged;                   // +0x58 structs.csv
-    unsigned char lastInputAnalog;                 // +0x59 structs.csv
+    unsigned char targetChanged;                   // +0x58
+    unsigned char lastInputAnalog;                 // +0x59
     unsigned char unk5a;                           // +0x5A
     unsigned char unk5b;                           // +0x5B
     int pitchLock;                                 // +0x5C
-    unsigned char hadInput;                        // +0x60 structs.csv
+    unsigned char hadInput;                        // +0x60
     unsigned char unk61;                           // +0x61
     unsigned char unk62;                           // +0x62
     unsigned char unk63;                           // +0x63

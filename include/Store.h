@@ -20,8 +20,7 @@ class BlockRef;
 class CloseStoreMessage;
 class OpenStoreMessage;
 
-// Store: a merchant (CCObject + ItemPossessor, 0x4A0 bytes).
-// sizeof 0x4A0 (structs.csv / matched files).
+// Store: a merchant (CCObject + ItemPossessor, 0x4A0 bytes). sizeof 0x4A0.
 class Store : public CCObject, public ItemPossessor
 {
   public:

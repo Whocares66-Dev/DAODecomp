@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0xE8 (structs.csv / matched files), 0 virtual slots own, 1 overrides.
+// sizeof 0xE8; 0 virtual slots of its own, 1 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
@@ -22,13 +22,13 @@ class ArmyInfo : public SmartData::SmartObject
     void WriteToSave(Gff4::BlockRef *saveStruct);     // 0x006FC680
 
     unsigned int actionSet;                      // +0x58
-    SmartData::Attribute<int> armyId;            // +0x5C structs.csv
-    SmartData::Attribute<int> state;             // +0x6C structs.csv
-    SmartData::Attribute<int> health;            // +0x7C structs.csv
-    SmartData::Attribute<bool> updated;          // +0x8C structs.csv
+    SmartData::Attribute<int> armyId;            // +0x5C
+    SmartData::Attribute<int> state;             // +0x6C
+    SmartData::Attribute<int> health;            // +0x7C
+    SmartData::Attribute<bool> updated;          // +0x8C
     float cooldownTotal;                         // +0x9C
-    SmartData::Attribute<float> cooldownTime;    // +0xA0 structs.csv
-    SmartData::Attribute<float> cooldownPercent; // +0xB0 structs.csv
+    SmartData::Attribute<float> cooldownTime;    // +0xA0
+    SmartData::Attribute<float> cooldownPercent; // +0xB0
     int eventType;                               // +0xC0
     unsigned int eventSource;                    // +0xC4
     unsigned int eventTarget;                    // +0xC8

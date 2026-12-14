@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0x60 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// sizeof 0x60; 0 virtual slots of its own, 0 overrides.
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Core/ListQueue.h"
@@ -30,13 +30,13 @@ class ClientAIMaster
                     void *state); // 0x00649E40
     int AddEventLater(int day, int time, int caller, int target, int kind,
                       void *state);                    // 0x00649FA0
-    Core::ListQueue<unsigned int> objectIds;           // +0x0 structs.csv
+    Core::ListQueue<unsigned int> objectIds;           // +0x0
     ECBase::ECList<unsigned int>::Cursor walkCursor;   // +0x10: Update 0x0064A2D0 walks objectIds with it (GetFirst
                                                        // / GetNext_0xC take &walkCursor)
-    ECBase::ECDynArray<unsigned int> deferredRemovals; // +0x1C structs.csv
+    ECBase::ECDynArray<unsigned int> deferredRemovals; // +0x1C
     ECBase::ECString scriptNames;                      // +0x2C
-    Core::ListQueue<CAIEvent *> delayedEvents;         // +0x48 structs.csv
+    Core::ListQueue<CAIEvent *> delayedEvents;         // +0x48
     ObjectTimer *timer;                                // +0x58
-    unsigned char walking;                             // +0x5C structs.csv
+    unsigned char walking;                             // +0x5C
     char pad_005D[0x3];                                // +0x5D to the end, nothing proves a field
 };

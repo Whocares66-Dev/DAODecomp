@@ -1,7 +1,6 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GameModeDead: a GameMode (sizeof 0x84). Drafted by tools/gen_headers.py from
-// the matched files.
+// GameModeDead: a GameMode (sizeof 0x84).
 #include "GameMode.h"
 #include <stddef.h>
 class CameraRig;

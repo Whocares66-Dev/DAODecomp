@@ -1,6 +1,5 @@
 #pragma once
-// CCPlayer: promoted from the generated draft; offsets and size asserted below
-// (sizeof 0x8C).
+// CCPlayer: sizeof 0x8C.
 #include "SmartData/Attribute.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/NoMemberLookup.h"
@@ -52,7 +51,7 @@ class CCPlayer : public SmartData::SmartObject
     }
 
     CCParty *party;            // +0x58
-    unsigned int controlledId; // +0x5C structs.csv
+    unsigned int controlledId; // +0x5C
     int playerId;              // +0x60
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

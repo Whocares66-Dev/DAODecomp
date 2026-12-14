@@ -4,8 +4,7 @@
 // constructor 0x0051A040 starts with the name string).
 //
 // Size 0x108: `push 0x108` before operator new (0x00413660) in
-// ScaleformManager::OpenMovie 0x00514B6A, the constructor called at 0x00514BE7
-// (structs.csv GuiMovie.sizeof).
+// ScaleformManager::OpenMovie 0x00514B6A, the constructor called at 0x00514BE7.
 //
 // Strings are ECBase::ECString: the name is copied at 0x0051A078 by the
 // constructor 0x004C2510 (the library's
@@ -112,7 +111,7 @@ class GuiMovie
                                                                               int height); // 0x0051A5D0
 
     ECBase::ECString name;        // +0x00, 0x1C: copy constructor 0x004C2510 at
-                                  // 0x0051A078 (structs.csv)
+                                  // 0x0051A078
     GPtr<GFxMovieView> movieView; // +0x1C: mov [esi+0x1C],ebp at 0x0051A093 after
                                   // the inline AddRef; released by the
                                   //        destructor through [[ecx+8]+4] with

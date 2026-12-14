@@ -71,7 +71,7 @@ class IAreaLayout
     int i70;                                      // +0x70 (Load stores its second argument, 0x005D12E5)
     unsigned char cutoffSystemEnabled;            // +0x74 (1, 0x005C9C71)
     int cutoffHeight;                             // +0x78
-    int layoutType;                               // +0x7C (structs.csv: CCArea::IsChunkedLayout 0x0067B4DA
+    int layoutType;                               // +0x7C (CCArea::IsChunkedLayout 0x0067B4DA
                                                   // compares 1, IsCurrentAreaRoomLevel 2)
     ECBase::ECString *treeControllers;            // +0x80: freed with delete[] by Clear (0x005CFA57)
     int treeControllerCount;                      // +0x84
@@ -80,16 +80,16 @@ class IAreaLayout
                                                   // (EC::ChunkManager::LoadExteriorChunks)
     float chunkWidth, chunkHeight, chunkDiagonal; // +0xA8 (0, 0, 0); SetChunkSize sets
                                                   // chunkDiagonal to 1.41 * the larger side
-    Math::PointUA4f sunlightColor;                // +0xB4 (structs.csv; GetOrigin inline, 0x005C9CFF)
+    Math::PointUA4f sunlightColor;                // +0xB4 (GetOrigin inline, 0x005C9CFF)
     Math::PointUA4f sunlightCharacterColor;       // +0xC4 (0x005C9D67)
-    Math::Vector4f sunlightDirection;             // +0xE0 (structs.csv: movaps in Load
+    Math::Vector4f sunlightDirection;             // +0xE0 (movaps in Load
                                                   // 0x005D14E4; (0, 0, 1) here)
     unsigned char sunlightCanBeOccluded;          // +0xF0
     Math::Vector4f fogColor;                      // +0x100 (1, 1, 1)
     Math::Vector4f fogParameters;                 // +0x110 (500, 0.1, 0): fog max distance, max
                                                   // intensity, min distance (Load)
-    AtmosphereSky liveAtmosphere;                 // +0x120 (structs.csv; AtmosphereSky(0) 0x005C9DE1)
-    AtmosphereSky areaAtmosphere;                 // +0x2A0 (structs.csv; 0x005C9DED)
+    AtmosphereSky liveAtmosphere;                 // +0x120 (AtmosphereSky(0) 0x005C9DE1)
+    AtmosphereSky areaAtmosphere;                 // +0x2A0 (0x005C9DED)
     Resources layoutResource;                     // +0x420 (cleared 0x005C9DF8, released 0x005C9F71)
     FixedArray<IRoomLayout *> rooms;              // +0x424 (FixedArray(0) 0x005C9E09; the
                                                   // count at +0x428 is GetRoomCount)

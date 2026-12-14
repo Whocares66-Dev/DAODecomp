@@ -1,7 +1,5 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// Drafted by tools/gen_headers.py for GameModeLoading: verify and fix; every
-// line is from what matched files prove.
 #include "ArrivalPoint.h"
 #include "GameMode.h"
 #include "GameModeController.h"
@@ -80,7 +78,7 @@ class GameModeLoading : public GameMode
     bool UseWorldMapAsScreen();                           // 0x006C6060
     void Worker(float dt);                                // 0x006C6520
 
-    unsigned short loadKind;          // +0x84 structs.csv
+    unsigned short loadKind;          // +0x84
     char pad_0086[0xA];               // +0x86 nothing proves a field here
     ArrivalPoint arrivalPoint;        // +0x90
     GameModeLoadingState *state;      // +0x130
@@ -91,7 +89,7 @@ class GameModeLoading : public GameMode
     int loadEndTick;                  // +0x144
     bool interruptible;               // +0x148
     unsigned char hasStartupOverride; // +0x149
-    unsigned char saveFailed;         // +0x14A structs.csv
+    unsigned char saveFailed;         // +0x14A
     bool updateLod;                   // +0x14B
     int screen;                       // +0x14C
     int loadStartTick;                // +0x150

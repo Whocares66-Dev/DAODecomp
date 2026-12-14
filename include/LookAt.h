@@ -11,8 +11,8 @@
 // global PartLookAtController, so it stays a global class
 // (include/PartLookAtController.h), whose settings pointer is typed void*
 // because LookAt must hold three of them by value (their complete type) before
-// LookAt::PartConfig can be named. Every offset: structs.csv rows for LookAt,
-// each with its exe witness.
+// LookAt::PartConfig can be named. Every offset has its exe
+// witness.
 #include <string.h>
 #include "PartLookAtController.h"
 #include "Quaternion.h"

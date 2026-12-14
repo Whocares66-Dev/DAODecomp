@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0x124 (structs.csv / matched files), 0 virtual slots own, 1 overrides.
+// sizeof 0x124; 0 virtual slots of its own, 1 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/NoMemberLookup.h"
@@ -25,10 +25,10 @@ class ChanterEntry : public SmartData::SmartObject
     // 0x006ECF00 (not declared: secondary table)
     ChanterEntry(); // 0x006ECC40
 
-    SmartData::Attribute<TlkString> name;            // +0x58 structs.csv
-    SmartData::Attribute<TlkString> journalText;     // +0x8C structs.csv
+    SmartData::Attribute<TlkString> name;            // +0x58
+    SmartData::Attribute<TlkString> journalText;     // +0x8C
     SmartData::Attribute<bool> accepted;             // +0xC0
-    SmartData::Attribute<ECBase::ECString> plotRef;  // +0xD0 structs.csv
+    SmartData::Attribute<ECBase::ECString> plotRef;  // +0xD0
     int acceptFlag;                                  // +0xF8
     SmartData::Attribute<ECBase::ECString> field_FC; // +0xFC (destroyed first by ~ChanterEntry 0x006ECF20:
                                                      // ~Attribute<ECString> 0x00403310), to the end 0x124

@@ -6,8 +6,7 @@ class MusicThemeWrapper;
 
 // The game's music: the theme it plays, the track the theme is on and the
 // ducking events that follow it. Size 0x98 (operator new in
-// SoundManager::Initialize 0x005BD660, constructor 0x005B6BE0); fields from the
-// address library's structs.csv. The names are ECString: SetTheme 0x005BB510
+// SoundManager::Initialize 0x005BD660, constructor 0x005B6BE0). The names are ECString: SetTheme 0x005BB510
 // assigns them with ECString::operator= 0x004C2AB0.
 class MusicController
 {

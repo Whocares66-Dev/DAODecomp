@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for MapTravelPoint: verify and fix; every
-// line is from what matched files prove. sizeof 0x78 (structs.csv / matched
-// files), 0 virtual slots own, 1 overrides.
+// sizeof 0x78; 0 virtual slots of its own, 1 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include <stddef.h>
@@ -25,6 +23,6 @@ class MapTravelPoint : public SmartData::SmartObject
     MapTravelPoint(float fx, float fy);        // 0x007C5C10
     void WriteToSave(Gff4::BlockRef *writer);  // 0x007C5790
 
-    SmartData::Attribute<float> x; // +0x58 structs.csv
-    SmartData::Attribute<float> y; // +0x68 structs.csv
+    SmartData::Attribute<float> x; // +0x58
+    SmartData::Attribute<float> y; // +0x68
 };

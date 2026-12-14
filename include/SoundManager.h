@@ -59,7 +59,7 @@ struct CategoryDuckingEvent
 };
 
 // The sound system singleton. Size 0x2D0 (operator new in SoundManager::Get
-// 0x005B9020); no vftable. Offsets from structs.csv and the 41 matched methods;
+// 0x005B9020); no vftable. Offsets from its methods;
 // members whose type is not settled are kept as bytes at their offsets.
 class SoundManager
 {

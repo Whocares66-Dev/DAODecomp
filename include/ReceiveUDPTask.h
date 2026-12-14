@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0x24 (structs.csv / matched files), 0 virtual slots own, 2 overrides.
+// sizeof 0x24; 0 virtual slots of its own, 2 overrides.
 #include <winsock2.h>
 #include "Multithreading/Task.h"
 #include <stddef.h>

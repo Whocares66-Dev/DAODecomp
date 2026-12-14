@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0x6C (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// sizeof 0x6C; 0 virtual slots of its own, 0 overrides.
 #include <stddef.h>
 #include <d3d9.h> // D3DFORMAT is the d3d9types.h enum, IDirect3D9 the SDK interface
 #include "ECBase/ECDynArray.h"

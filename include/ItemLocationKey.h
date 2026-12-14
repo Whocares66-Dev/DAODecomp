@@ -1,12 +1,9 @@
 #pragma once
-// ItemLocationKey: where an item sits in an ItemLocation (a list's index and
-// stacking group, or a slot and weapon set). sizeof 0x18 (structs.csv: six
-// dword copies 0x0062EE79-0x0062EE96). The invalid key {0,0,0xFF,-1,-1,-1} is
-// what ItemMove::ItemMove writes at 0x0076181D-0x00761833 and what CItem::CItem
-// copies from ItemLocation::s_invalidLocation (0x00C1CEF8). ItemMove::ItemMove
-// stores the first two words, then the -1 for the rest: the key is built in two
-// parts, which a flat constructor does not give (it loads the -1 first).
-// Used when the caller initializes all six key fields.
+// ItemLocationKey: where an item sits in an ItemLocation (a list's index and stacking group, or a slot and weapon set).
+// sizeof 0x18 (six dword copies 0x0062EE79-0x0062EE96). The invalid key {0,0,0xFF,-1,-1,-1} is what ItemMove::ItemMove
+// writes at 0x0076181D-0x00761833 and what CItem::CItem copies from ItemLocation::s_invalidLocation (0x00C1CEF8).
+// ItemMove::ItemMove stores the first two words, then the -1 for the rest: the key is built in two parts, which a flat
+// constructor does not give (it loads the -1 first). Used when the caller initializes all six key fields.
 struct UninitializedItemLocationKey
 {
     // Not value-initialized: a tag passed by value stores nothing.

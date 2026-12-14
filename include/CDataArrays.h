@@ -3,11 +3,9 @@ namespace Gff4
 {
 class RootedFile;
 }
-// CDataArrays: the typed value lists an effect, a script event or a command
-// carries (CGameEffect at +0x54, CScriptEvent, Command::data, SubAction::data),
-// 0x20 bytes (structs.csv). Each list is made when first written and is null
-// until then; the save format has one list per member (DefineSaveStruct
-// 0x00A5C6D0: 0x4101..0x4107).
+// CDataArrays: the typed value lists an effect, a script event or a command carries (CGameEffect at +0x54,
+// CScriptEvent, Command::data, SubAction::data), 0x20 bytes. Each list is made when first written and is null until
+// then; the save format has one list per member (DefineSaveStruct 0x00A5C6D0: 0x4101..0x4107).
 //   +0x00 vftable   0x00B5951C: slot 0 the deleting destructor 0x00A5B480
 //   (~CDataArrays 0x00A5B3B0), slot 1 Equals
 //                   0x00A5A3A0, slot 2 NotEquals 0x00A59E30 (calls Equals)

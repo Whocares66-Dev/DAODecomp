@@ -1,12 +1,9 @@
 #pragma once
-// CGameEffect: one effect an effects holder carries, 0x7C bytes (structs.csv;
-// allocation before the constructor at 0x00652BD6). Derives from CDataArrays
-// (the script's parameter lists, +0x00..+0x1F); vftable 0x00B59700 has the
-// CDataArrays slots (Equals 0x00A5A3A0, NotEquals 0x00A59E30) and the deleting
-// destructor 0x00A65360 in slot 0. +0x54 holds a second CDataArrays, the
-// engine's parameters (constructor 0x00A652A0 runs 0x00A59E10 on both).
-// s_nextEffectId (0x00C1CF10) starts at 1 in .data and counts up; -1 is only a
-// sentinel guard in NextEffectId() that resets it to 1.
+// CGameEffect: one effect an effects holder carries, 0x7C bytes (allocation before the constructor at 0x00652BD6).
+// Derives from CDataArrays (the script's parameter lists, +0x00..+0x1F); vftable 0x00B59700 has the CDataArrays slots
+// (Equals 0x00A5A3A0, NotEquals 0x00A59E30) and the deleting destructor 0x00A65360 in slot 0. +0x54 holds a second
+// CDataArrays, the engine's parameters (constructor 0x00A652A0 runs 0x00A59E10 on both). s_nextEffectId (0x00C1CF10)
+// starts at 1 in .data and counts up; -1 is only a sentinel guard in NextEffectId() that resets it to 1.
 #include "CDataArrays.h"
 
 class CResGFF;

@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0x6C (structs.csv: PlotManager::PlotManager's allocation).
+// sizeof 0x6C (PlotManager::PlotManager's allocation).
 #include <stddef.h>
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"

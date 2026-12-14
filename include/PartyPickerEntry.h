@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for PartyPickerEntry: verify and fix; every
-// line is from what matched files prove. sizeof 0xE4 (structs.csv / matched
-// files), 0 virtual slots own, 1 overrides.
+// sizeof 0xE4; 0 virtual slots of its own, 1 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
@@ -27,10 +25,10 @@ class PartyPickerEntry : public SmartData::SmartObject
     PartyPickerEntry(); // 0x00630B80
 
     SmartData::Attribute<unsigned int> id;      // +0x58
-    SmartData::Attribute<ECBase::ECString> tag; // +0x68 structs.csv
+    SmartData::Attribute<ECBase::ECString> tag; // +0x68
     SmartData::Attribute<int> wantState;        // +0x90
-    SmartData::Attribute<TlkString> name;       // +0xA0 structs.csv
+    SmartData::Attribute<TlkString> name;       // +0xA0
     SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>
-        creature; // +0xD4 structs.csv (~PartyPickerEntry 0x00630EA0:
+        creature; // +0xD4 (~PartyPickerEntry 0x00630EA0:
                   // ~Attribute<CCCreature*,PointerMemberLookup,...> 0x0062F760)
 };

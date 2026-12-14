@@ -36,7 +36,7 @@ class EngineServices
     ECLog *log;                              // +0x4
     RandomGenerator *random;                 // +0x8
     char pad_000C[0x4];                      // +0xC nothing proves a field here
-    unsigned long long performanceFrequency; // +0x10 structs.csv
+    unsigned long long performanceFrequency; // +0x10
     ECFileAccess::Aliases *aliases;          // +0x18
     NameSlot *names[49];                     // +0x1C
     Multithreading::Mutex *mutex;            // +0xE0

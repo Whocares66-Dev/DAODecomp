@@ -1,6 +1,5 @@
 #pragma once
-// Money: promoted from the generated draft; offsets and size asserted below.
-// sizeof 0xA4 (structs.csv / matched files), 3 virtual slots own, 1 overrides.
+// sizeof 0xA4; 3 virtual slots of its own, 1 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "DirtyFlaggable.h"
@@ -32,9 +31,9 @@ class Money : public SmartData::SmartObject, public DirtyFlaggable
     void Subtract(int amount);                                  // 0x007CA020
     void UpdateDenominations();                                 // 0x007C9F50
 
-    SmartData::Attribute<int> gold;   // +0x60 structs.csv
-    SmartData::Attribute<int> silver; // +0x70 structs.csv
-    SmartData::Attribute<int> copper; // +0x80 structs.csv
+    SmartData::Attribute<int> gold;   // +0x60
+    SmartData::Attribute<int> silver; // +0x70
+    SmartData::Attribute<int> copper; // +0x80
     SmartData::Attribute<int> total;  // +0x90
-    unsigned int ownerId;             // +0xA0 structs.csv
+    unsigned int ownerId;             // +0xA0
 };

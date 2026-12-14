@@ -1,7 +1,6 @@
 #pragma once
-// MapObject: the world map object (WorldMap::LoadMapResources news 0x17C bytes;
-// constructor 0x007C89F0). sizeof 0x17C (structs.csv / matched files), 0
-// virtual slots own, 3 overrides.
+// MapObject: the world map object (WorldMap::LoadMapResources news 0x17C bytes; constructor 0x007C89F0). sizeof 0x17C;
+// 0 virtual slots of its own, 3 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECDynArray.h"

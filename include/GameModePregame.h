@@ -1,7 +1,6 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GameModePregame: a GameMode (sizeof 0xC8). Drafted by tools/gen_headers.py
-// from the matched files.
+// GameModePregame: a GameMode (sizeof 0xC8).
 #include "SmartData/Attribute.h"
 #include "SmartData/IndexedMemberLookup.h"
 #include "SmartData/InternalStorage.h"

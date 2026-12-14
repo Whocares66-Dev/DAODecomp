@@ -1,7 +1,6 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GameModeCutscene: a GameMode (sizeof 0xD8). Drafted by tools/gen_headers.py
-// from the matched files.
+// GameModeCutscene: a GameMode (sizeof 0xD8).
 #include "SmartData/Attribute.h"
 #include "GameMode.h"
 #include "Quaternion.h"
@@ -53,10 +52,10 @@ class GameModeCutscene : public GameMode
     void MarkFinished();                                           // 0x00691F40
     void SetSubtitle(const ECBase::ECString &text, bool hasVO);    // 0x00691FF0
 
-    float savedCameraPosition[3];                        // +0x84 structs.csv
+    float savedCameraPosition[3];                        // +0x84
     Quaternion savedCameraOrientation;                   // +0x90
     float savedCameraFov;                                // +0xA0
-    SmartData::Attribute<ECBase::ECString> subtitleText; // +0xA4 structs.csv
+    SmartData::Attribute<ECBase::ECString> subtitleText; // +0xA4
     bool finished;                                       // +0xCC
     bool skipTelemetrySent;                              // +0xCD
     char pad_00CE[0x2];                                  // +0xCE nothing proves a field here

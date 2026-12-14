@@ -31,7 +31,7 @@ class CSpeedTreeRT
     {
     };
     // 0x20 bytes at SpeedTreeModel+0x19C: constructor 0x0090A52A (0x00535607);
-    // the eight floats are the structs.csv rows
+    // the eight floats are
     // SpeedTreeModel.lightScalarGlobal..billboardScalarZ (+0x19C..+0x1B8, one
     // witness each, see SpeedTreeModel.h)
     struct SLightShaderParams
@@ -47,7 +47,7 @@ class CSpeedTreeRT
         float billboardScalarZ;      // +0x1C
     };
     // 0x198 bytes: constructed by 0x0090A518 at KindGeometry+0x28
-    // (0x005354A1..0x005354A9; structs.csv KindGeometry.sdkGeometry)
+    // (0x005354A1..0x005354A9; KindGeometry.sdkGeometry)
     struct SGeometry
     {
         SGeometry(); // 0x0090A518

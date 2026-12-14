@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0x6FC (structs.csv / matched files), 0 virtual slots own, 1 overrides.
+// sizeof 0x6FC; 0 virtual slots of its own, 1 overrides.
 #include "ECBase/ECDynArray.h"
 #include "CCArea.h"
 #include <vector>

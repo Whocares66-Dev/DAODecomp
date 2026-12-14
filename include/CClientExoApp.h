@@ -5,7 +5,7 @@
 // SmartData::SmartObject at +0 (its tables are overridden in slots 0-4:
 // GetClassInfo 0x005D94E0, Clone 0x005DC190, RegisterClass 0x005DC3A0,
 // RegisterMessageHandlers 0x005DC380, destructor 0x005DB4A0); sizeof 0x2F0
-// (data/structs.csv: operator new 0x2F0 in CreateInstance 0x005DCC20,
+// (operator new 0x2F0 in CreateInstance 0x005DCC20,
 // constructor 0x005DC510). Every member below is stored or read by the
 // constructor (0x005DC510) or by the function named at it; the types come from
 // what the constructor builds (Initialize 0x005DB7F0 and LoadModuleResources
@@ -198,7 +198,7 @@ class CClientExoApp : public SmartData::SmartObject
     ModuleInfo *LoadModuleInfoFromCif(const ECBase::ECString &path, ECBase::ECString name); // 0x005D7840
     void RefreshModuleInfoList(ECBase::ECDynArray<ModuleInfo *> *modules);                  // 0x005DCD00
 
-    // fields: data/structs.csv (CClientExoApp), each with the instruction that
+    // fields, each with the instruction that
     // reaches it
     SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>,
                          SmartData::IndexedPointerMemberLookup>

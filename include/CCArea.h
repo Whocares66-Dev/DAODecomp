@@ -4,12 +4,10 @@
 #include "Math/Vector4f.h"
 // CCArea: a loaded area (level). The one definition of the class.
 //
-// From the exe: RTTI bases and offsets CGameObject +0x0, CResARE +0x18,
-// SEffectsHolder +0xCC, SmartData::SmartObject +0xD4 (the constructor
-// 0x00688CB0 and copy constructor 0x0068C1E0 set the seven vftables:
-// CCArea::vftable 0x00B0DE04 and _at_18/_at_cc/_at_d4/_at_dc/_at_f0/_at_f4);
-// sizeof 0x6E8 (data/structs.csv). The bases' sizes from their headers put the
-// first member of CCArea's own at +0x12C, as the exe has it.
+// From the exe: RTTI bases and offsets CGameObject +0x0, CResARE +0x18, SEffectsHolder +0xCC, SmartData::SmartObject
+// +0xD4 (the constructor 0x00688CB0 and copy constructor 0x0068C1E0 set the seven vftables: CCArea::vftable 0x00B0DE04
+// and _at_18/_at_cc/_at_d4/_at_dc/_at_f0/_at_f4); sizeof 0x6E8. The bases' sizes from their headers put the first
+// member of CCArea's own at +0x12C, as the exe has it.
 //
 // Virtual functions: the overrides the exe's tables show.
 // - Primary table (CGameObject's 29 slots, no new ones): slot 0 destructor, 15
@@ -360,7 +358,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     IdInfo *idInfo;                                             // +0x19C
     ECBase::ECString layoutName;                                // +0x1A0 (CCArea::LoadLayout 0x0067F290)
     Container12 expansions;                                     // +0x1BC
-    ECBase::ECDynArray<unsigned int> triggerAndAreaOfEffectIds; // +0x1C0 (structs.csv):
+    ECBase::ECDynArray<unsigned int> triggerAndAreaOfEffectIds; // +0x1C0:
                                                                 // GetAreasOfEffectAffecting 0x0073EFE0 walks
                                                                 // +0x1C4..+0x1C8, CCTrigger::SetLocation
                                                                 // pushes at 0x0079B710
@@ -495,5 +493,5 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                                                       // ECString::operator= 0x004C2AB0)
     unsigned char unk6D4;                             // +0x6D4
     ECBase::ECDynArray<PooledVfx> pooledVfx;          // +0x6D8
-                                                      // static_assert(sizeof(CCArea) == 0x6E8);  // structs.csv
+                                                      // static_assert(sizeof(CCArea) == 0x6E8);
 };

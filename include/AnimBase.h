@@ -228,7 +228,7 @@ class AnimBase
     virtual bool SetTintMaskColors(Graphics::IRenderableNode *node, TintBlock *tintBlock);
 
     // Allocation: 0x00A617B0 pushes 0x230 before calling operator new.
-    // Constructor 0x00A60B50 and structs.csv prove the following offsets.
+    // Constructor 0x00A60B50 proves the following offsets.
     // RootMotion's Math::Vector4f members make the class 16-aligned, so its own
     // vfptr is padded to 0x10.
     unsigned char flags; // +0x10; constructor sets 1

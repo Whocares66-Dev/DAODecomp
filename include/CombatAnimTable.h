@@ -1,6 +1,5 @@
 #pragma once
-// CombatAnimTable: combat animations keyed by three packed column values
-// (structs.csv: sizeof 0x50).
+// CombatAnimTable: combat animations keyed by three packed column values (sizeof 0x50).
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 

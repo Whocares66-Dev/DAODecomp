@@ -1,7 +1,6 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GameModeDialog: a GameMode (sizeof 0x320). Drafted by tools/gen_headers.py
-// from the matched files.
+// GameModeDialog: a GameMode (sizeof 0x320).
 #include "SmartData/Attribute.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/NoMemberLookup.h"
@@ -90,20 +89,20 @@ class GameModeDialog : public GameMode
     bool TakeReply(int index);              // 0x0068D8F0
 
     ConversationData conversationData;                    // +0x84
-    ObjectId speakerId;                                   // +0x16C structs.csv
-    ObjectId ownerId;                                     // +0x170 structs.csv
+    ObjectId speakerId;                                   // +0x16C
+    ObjectId ownerId;                                     // +0x170
     int shownLine;                                        // +0x174
     int unk178;                                           // +0x178
     int unk17C;                                           // +0x17C
     Math::Vector4f savedCameraPosition;                   // +0x180
     Quaternion savedCameraOrientation;                    // +0x190
     float savedCameraFov;                                 // +0x1A0
-    ECBase::ECDynArray<unsigned int> offeredReplies;      // +0x1A4 structs.csv
+    ECBase::ECDynArray<unsigned int> offeredReplies;      // +0x1A4
     bool continueWaitsForClick;                           // +0x1B4
     char unk1B5;                                          // +0x1B5
     char unk1B6;                                          // +0x1B6
     char unk1B7;                                          // +0x1B7
-    ECBase::ECDynArray<unsigned int> deactivatedHostiles; // +0x1B8 structs.csv
+    ECBase::ECDynArray<unsigned int> deactivatedHostiles; // +0x1B8
     Conversation *conversation;                           // +0x1C8
     Conversation *pendingConversation;                    // +0x1CC
     ECBase::ECString conversationName;                    // +0x1D0
@@ -140,8 +139,8 @@ class GameModeDialog : public GameMode
     char unk2CA;     // +0x2CA
     char unk2CB;     // +0x2CB
     Renderer::FrameBufferEffect *depthOfFieldEffect;                    // +0x2CC
-    Vector3f boundsMin;                                                 // +0x2D0 structs.csv
-    Vector3f boundsMax;                                                 // +0x2E0 structs.csv
+    Vector3f boundsMin;                                                 // +0x2D0
+    Vector3f boundsMax;                                                 // +0x2E0
     ECBase::ECDynArray<unsigned int> keptCreatures;                     // +0x2F0
     Multithreading::SynchSafePointer<Animation::AnimationTree> syncPtr; // +0x300
     bool leaving;                                                       // +0x308

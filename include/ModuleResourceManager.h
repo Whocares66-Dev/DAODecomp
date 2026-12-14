@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0x94 (structs.csv / matched files), 0 virtual slots own, 1 overrides.
+// sizeof 0x94; 0 virtual slots of its own, 1 overrides.
 #include "RIMTreeManager.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
@@ -21,9 +21,9 @@ class ModuleResourceManager : public RIMTreeManager
     void LoadModuleResources(ECBase::ECString moduleName, bool async, bool loadRules, bool loadAtlas); // 0x005FCE80
 
     ECBase::ECString loadedModuleName;                 // +0x60
-    RIMTree *currentTree;                              // +0x7C structs.csv
-    bool resourcesLoaded;                              // +0x80 structs.csv
-    bool rulesLoaded;                                  // +0x81 structs.csv
+    RIMTree *currentTree;                              // +0x7C
+    bool resourcesLoaded;                              // +0x80
+    bool rulesLoaded;                                  // +0x81
     char pad_0082[0x2];                                // +0x82 nothing proves a field here
-    ECBase::ECDynArray<ECBase::ECString> packageNames; // +0x84 structs.csv
+    ECBase::ECDynArray<ECBase::ECString> packageNames; // +0x84
 };

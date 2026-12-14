@@ -105,7 +105,7 @@ class Conversation
     Resources resourceHandle;                     // +0x1C: Stub::ClearDword_0x0 0x007F1887 (a
                                                   // Resources handle)
     ConversationFile dlgImage;                    // +0x20: the conversation file view (image pointer and byte size)
-    unsigned int ownerId;                         // +0x28 (structs.csv)
+    unsigned int ownerId;                         // +0x28
     unsigned int otherId;                         // +0x2C
     unsigned int playerId;                        // +0x30
     bool dialogueModeEntered;                     // +0x34

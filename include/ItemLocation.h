@@ -1,9 +1,7 @@
 #pragma once
-// ItemLocation: the abstract base of Inventory (vftable 0x00B1B974),
-// ListItemLocation (0x00B2308C), Equipment's slot locations (0x00B1FB8C) and
-// Backpack. sizeof 0x8 (structs.csv: the constructor 0x00761170 writes the vptr
-// and the owner id); the base table 0x00B1CE74 has 26 slots, the pure ones
-// filled by the subclasses.
+// ItemLocation: the abstract base of Inventory (vftable 0x00B1B974), ListItemLocation (0x00B2308C), Equipment's slot
+// locations (0x00B1FB8C) and Backpack. sizeof 0x8 (the constructor 0x00761170 writes the vptr and the owner id); the
+// base table 0x00B1CE74 has 26 slots, the pure ones filled by the subclasses.
 #include "ItemLocationKey.h"
 namespace SmartData
 {

@@ -1,5 +1,5 @@
 #pragma once
-// ItemMove: the record of an item move or add (sizeof 0x60, structs.csv: the
+// ItemMove: the record of an item move or add (sizeof 0x60: the
 // copy constructor 0x006B23B0 ends with the LocString's last bytes at +0x5E).
 // Returned by value from ItemPossessor's and ItemLocation's movers.
 #include "ECBase/ECDynArray.h"

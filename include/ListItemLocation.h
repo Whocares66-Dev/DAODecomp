@@ -1,7 +1,6 @@
 #pragma once
-// ListItemLocation: an ItemLocation holding its items in an array (vftable
-// 0x00B2308C; Backpack derives from it at 0x00B26464). sizeof 0x48
-// (structs.csv; Backpack's second base starts at 0x48).
+// ListItemLocation: an ItemLocation holding its items in an array (vftable 0x00B2308C; Backpack derives from it at
+// 0x00B26464). sizeof 0x48 (Backpack's second base starts at 0x48).
 #include "ItemLocation.h"
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"

@@ -1,7 +1,5 @@
 #pragma once
-// EffectGUIInfo: promoted from the generated draft; offsets and size asserted
-// below. sizeof 0x98 (structs.csv / matched files), 0 virtual slots own, 1
-// overrides.
+// sizeof 0x98; 0 virtual slots of its own, 1 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/NoMemberLookup.h"

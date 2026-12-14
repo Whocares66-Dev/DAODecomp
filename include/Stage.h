@@ -1,8 +1,8 @@
 #pragma once
-// sizeof 0x8 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
-// The cutscene player's stage file: a Gff4::ImageView (image pointer and byte size) at CutscenePlayer+0xC4. Its
-// methods read the pair through Gff4::ImageView::GetRootStructReader, and CutscenePlayer::GetStageBounds 0x007D2CA0
-// tests it with ImageView::IsValid's checks (non-null, size > 0x1c, "GFF " and "V4.0").
+// sizeof 0x8; 0 virtual slots of its own, 0 overrides. The cutscene player's stage file: a Gff4::ImageView (image
+// pointer and byte size) at CutscenePlayer+0xC4. Its methods read the pair through
+// Gff4::ImageView::GetRootStructReader, and CutscenePlayer::GetStageBounds 0x007D2CA0 tests it with
+// ImageView::IsValid's checks (non-null, size > 0x1c, "GFF " and "V4.0").
 #include "Gff4/ImageView.h"
 class Quaternion;
 struct Vector3f;

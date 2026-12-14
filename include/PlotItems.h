@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for PlotItems: verify and fix; every line is
-// from what matched files prove. sizeof 0x50 (structs.csv / matched files), 3
-// virtual slots own, 3 overrides.
+// sizeof 0x50; 3 virtual slots of its own, 3 overrides.
 #include "DirtyFlaggable.h"
 #include "ListItemLocation.h"
 #include <stddef.h>

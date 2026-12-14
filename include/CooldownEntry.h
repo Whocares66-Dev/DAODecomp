@@ -3,7 +3,7 @@
 #include "ECBase/ECString.h"
 #include <stddef.h>
 
-// One running or remembered cooldown of an ability (structs.csv CooldownEntry).
+// One running or remembered cooldown of an ability.
 // timeLeft and fractionLeft are published by AbilityInstance::SetCooldownEntry
 // as CooldownTime and CooldownPercentage.
 class CooldownEntry

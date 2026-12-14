@@ -1,9 +1,7 @@
 #pragma once
 #include "NoWinClassMacros.h"
 // GameModeController (sizeof 0xD8): owns the game modes and switches between
-// them. Drafted by tools/gen_headers.py from the matched files, offsets and
-// size checked below. sizeof 0xD8 (structs.csv / matched files), 0 virtual
-// slots own, 5 overrides.
+// them. 0 virtual slots of its own, 5 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
@@ -76,13 +74,13 @@ class GameModeController : public SmartData::SmartObject
     GameMode **modes;                                 // +0x58
     CameraRig *cameraRig;                             // +0x5C
     CameraControllerExplore *cameraController;        // +0x60
-    SmartData::Attribute<int> currentModeAttribute;   // +0x64 structs.csv
+    SmartData::Attribute<int> currentModeAttribute;   // +0x64
     GameMode *currentModeObject;                      // +0x74
-    int currentMode;                                  // +0x78 structs.csv
-    int requestedFromMode;                            // +0x7C structs.csv
-    int requestForce;                                 // +0x80 structs.csv
+    int currentMode;                                  // +0x78
+    int requestedFromMode;                            // +0x7C
+    int requestForce;                                 // +0x80
     int clearedAtSwitch;                              // +0x84
-    int previousMode;                                 // +0x88 structs.csv
+    int previousMode;                                 // +0x88
     GameModeRequest baseRequest;                      // +0x8C
     ECBase::ECDynArray<GameModeRequest> requestQueue; // +0x9C
     Orders *orders;                                   // +0xAC: one byte the constructor allocates and the

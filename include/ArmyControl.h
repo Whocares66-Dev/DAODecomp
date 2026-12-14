@@ -1,7 +1,6 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// ArmyControl: sizeof 0xB8 (structs.csv), inherits from SmartData::SmartObject
-// (vftable 0x00B1517C).
+// ArmyControl: sizeof 0xB8, inherits from SmartData::SmartObject (vftable 0x00B1517C).
 #include "SmartData/SmartObject.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/IndexedPointerMemberLookup.h"

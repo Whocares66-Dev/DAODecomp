@@ -597,8 +597,7 @@ class CCCreature : public CCObject, public ItemPossessor
                            int eventId); // 0x006A56B0 (ret 8; HandleEquipAnimationEvent 0x006A64B0
                                          // pushes its byte flag unwidened)
     // data members at their proven offsets; secondary base(s) sit inside what
-    // follows: ItemPossessor at +0x440; bases occupy +0..+0x440 (CCObject sizeof,
-    // structs.csv)
+    // follows: ItemPossessor at +0x440; bases occupy +0..+0x440 (CCObject sizeof)
     SmartData::Attribute<bool> isCreature;                                           // +0x444
     SmartData::Attribute<ECBase::ECString> tag;                                      // +0x454
     SmartData::Attribute<TlkString> description;                                     // +0x47C
@@ -820,5 +819,5 @@ class CCCreature : public CCObject, public ItemPossessor
     float timeSinceFullUpdate; // +0xD00
     unsigned char unkD04[0xC];
     Math::Vector4f mapIconPosition; // +0xD10
-                                    // static_assert(sizeof(CCCreature) == 0xD20);  // structs.csv
+                                    // static_assert(sizeof(CCCreature) == 0xD20);
 };

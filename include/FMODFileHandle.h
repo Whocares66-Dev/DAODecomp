@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0x14 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// sizeof 0x14; 0 virtual slots of its own, 0 overrides.
 #include "Multithreading/TaskQueue.h"
 #include "Resources.h"
 #include <stddef.h>

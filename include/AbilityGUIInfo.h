@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0xA8 (structs.csv / matched files), 0 virtual slots own, 1 overrides.
+// sizeof 0xA8; 0 virtual slots of its own, 1 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/PointerMemberLookup.h"
 #include "SmartData/SmartObject.h"

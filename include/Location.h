@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0x24 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// sizeof 0x24; 0 virtual slots of its own, 0 overrides.
 #include "Math/Vector4f.h"
 #include <stddef.h>
 

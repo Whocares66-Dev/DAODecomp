@@ -1,8 +1,7 @@
 #pragma once
-// PartyTacticEntry: one row of a party member's tactics table (condition,
-// target, command), a SmartObject whose attributes are registered by name.
-// sizeof 0x160 (structs.csv). The ECString members at +0x128 and +0x144 are the
-// save strings (std::wstring bodies in the exe).
+// PartyTacticEntry: one row of a party member's tactics table (condition, target, command), a SmartObject whose
+// attributes are registered by name. sizeof 0x160. The ECString members at +0x128 and +0x144 are the save strings
+// (std::wstring bodies in the exe).
 #include "SmartData/SmartObject.h"
 #include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"

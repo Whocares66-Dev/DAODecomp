@@ -1,7 +1,6 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GameModeGUI: a GameMode (sizeof 0x9C). Drafted by tools/gen_headers.py from
-// the matched files.
+// GameModeGUI: a GameMode (sizeof 0x9C).
 #include "SmartData/Attribute.h"
 #include "GameMode.h"
 #include "GameModeController.h"
@@ -39,7 +38,7 @@ class GameModeGUI : public GameMode
     void SetFinished();                                             // 0x00717BA0
     void SetScreen(int screenId);                                   // 0x007183C0
 
-    SmartData::Attribute<bool> closeSceneCompletely; // +0x84 structs.csv
+    SmartData::Attribute<bool> closeSceneCompletely; // +0x84
     bool wasPaused;                                  // +0x94
     unsigned char popFullScreensOnLeave;             // +0x95
     char pad_0096[0x2];                              // +0x96 nothing proves a field here

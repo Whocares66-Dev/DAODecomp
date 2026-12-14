@@ -4,8 +4,7 @@
 // Resource: one named resource a resource source (ECResMan::ResourceSource)
 // holds. 0x40 bytes: DirectorySource::Add allocates it with `push 0x40` before
 // operator new (0x004D02DB) and the constructor 0x004BE890 writes every field
-// (offset, fileSize and length start at -1). Fields and evidence: the address
-// library's structs.csv rows for Resource. Its own functions
+// (offset, fileSize and length start at -1). Its own functions
 // 0x004BE890..0x004BF060 are one source file (src/Resources/Resource.cpp).
 #include "ECBase/ECString.h"
 namespace Multithreading { class Task; }

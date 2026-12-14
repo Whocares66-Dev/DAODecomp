@@ -1,6 +1,6 @@
 #pragma once
 
-// CItem: the item data CCItem carries at +0x440 (sizeof 0x68; structs.csv:
+// CItem: the item data CCItem carries at +0x440 (sizeof 0x68;
 // built in place by CItem::CItem 0x00A66270 at 0x00756A8E). Its vftable
 // 0x00B59728 has two slots; in a CCItem the word holds the CCItem's own table
 // 0x00B1C4E4.

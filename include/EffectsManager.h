@@ -1,8 +1,7 @@
 #pragma once
-// EffectsManager: two handler tables, indexed by effect type (structs.csv:
-// sizeof 0x8). The handlers are members (holder, effect), stored in the tables
-// by InitHandlerTables (0x007A1820); RemoveAlpha 0x0079FA30 keeps ecx (this)
-// live and returns with ret 8.
+// EffectsManager: two handler tables, indexed by effect type (sizeof 0x8). The handlers are members (holder, effect),
+// stored in the tables by InitHandlerTables (0x007A1820); RemoveAlpha 0x0079FA30 keeps ecx (this) live and returns with
+// ret 8.
 #include "SEffectsHolder.h"
 #include "CGameEffect.h"
 #include "EffectList.h"

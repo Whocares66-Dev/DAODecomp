@@ -1,8 +1,6 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// Drafted by tools/gen_headers.py for GameModeFlyCam: verify and fix; every
-// line is from what matched files prove. sizeof 0x84 (structs.csv / matched
-// files), 0 virtual slots own, 9 overrides.
+// sizeof 0x84; 0 virtual slots of its own, 9 overrides.
 #include "GameMode.h"
 #include "Messages/ClassInfo.h"
 #include <stddef.h>

@@ -8,5 +8,5 @@ class ObjectTimer
     void Update();
     int lastMilliseconds;  // +0x0
     int lastDay;           // +0x4
-    int deltaMilliseconds; // +0x8 (structs.csv)
+    int deltaMilliseconds; // +0x8
 };

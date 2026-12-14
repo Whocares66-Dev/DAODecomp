@@ -130,7 +130,7 @@ class CCCreatureStats : public SmartData::SmartObject
     void UnregisterAttributes();                   // 0x00719B70
     void UpdateQuickbarUsable();                   // 0x0071D4A0
     void UpdateRegeneration(int delta, bool flag); // 0x0071B0E0
-    // data members at their structs.csv offsets; the bytes between stay unkNNN
+    // data members at their offsets; the bytes between stay unidentified
     // until a function proves them
     int regenerationAccumulatorMs; // +0x58
     CCCreature *creature;          // +0x5C

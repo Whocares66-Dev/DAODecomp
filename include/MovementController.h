@@ -1,7 +1,6 @@
 #pragma once
-// MovementController: a creature's movement state, embedded in CCCreature at
-// +0xA30 (structs.csv: 0x100 bytes). 16-aligned through its Math::Vector4f
-// members. Offsets from its constructor 0x00A632D0 (MATCH) and its users.
+// MovementController: a creature's movement state, embedded in CCCreature at +0xA30 (0x100 bytes). 16-aligned through
+// its Math::Vector4f members. Offsets from its constructor 0x00A632D0 (MATCH) and its users.
 #include <stddef.h>
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"

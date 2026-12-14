@@ -1,7 +1,7 @@
 #pragma once
 // A cache of 2DA rows built into entries on demand. vftable 0x00B1BB80: slot 0
-// makes an entry, slot 1 is the scalar deleting destructor 0x00749DA0. Layout
-// from structs.csv: entryLimit +4, entryList +8 (a Core::ListQueue, 0x10),
+// makes an entry, slot 1 is the scalar deleting destructor 0x00749DA0. Layout:
+// entryLimit +4, entryList +8 (a Core::ListQueue, 0x10),
 // entryMap +0x18: an ECBase::ECHashMap (its find 0x004DF9D0 tests the
 // hash_map's list size at +0xC and walks lower_bound 0x00891200;
 // ~TwoDimArrayCache 0x00749D10 frees the bucket vector at +0x2C and tidies the

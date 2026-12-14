@@ -1,7 +1,6 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GameModeCharGen: a GameMode (sizeof 0x88). Drafted by tools/gen_headers.py
-// from the matched files.
+// GameModeCharGen: a GameMode (sizeof 0x88).
 #include "GameMode.h"
 #include "GameModeController.h"
 #include "Game/ScriptConstants.h"

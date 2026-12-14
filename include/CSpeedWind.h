@@ -1,6 +1,4 @@
 #pragma once
-// Drafted by tools/gen_headers.py for CSpeedWind: verify and fix; every line is
-// from what matched files prove.
 #include <stddef.h>
 
 class CSpeedWind

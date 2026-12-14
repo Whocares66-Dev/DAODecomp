@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0x20 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// sizeof 0x20; 0 virtual slots of its own, 0 overrides.
 #include <stddef.h>
 namespace Renderer
 {
@@ -17,7 +17,7 @@ class ScreenFade
     void SetBlurState(int mode);    // 0x0064C420
     void SetColorFade(float value); // 0x0064C5A0
 
-    Renderer::FrameBufferEffect *blurEffect;         // +0x0 structs.csv
+    Renderer::FrameBufferEffect *blurEffect;         // +0x0
     Renderer::FrameBufferResource *blurTime;         // +0x4
     Renderer::FrameBufferResource *blurFadeOutStart; // +0x8
     Renderer::FrameBufferResource *blurDirection;    // +0xC

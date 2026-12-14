@@ -9,8 +9,8 @@ class MinimapRenderOperation;
 class MinimapRefreshOperation;
 
 // ExploredAreaMap: fog-of-war bitmap for the current area's minimap (CCArea
-// +0x4F8). Size 0x30 (CCArea::Load 0x0068BACF pushes 0x30 before operator new;
-// structs.csv). No virtual functions.
+// +0x4F8). Size 0x30 (CCArea::Load 0x0068BACF pushes 0x30 before operator new).
+// No virtual functions.
 class ExploredAreaMap
 {
   public:

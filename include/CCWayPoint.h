@@ -23,7 +23,7 @@ class CCWayPoint : public CCObject
     void SetMapNoteText(ECBase::ECString arg); // 0x007C3950
     void UpdateMapNoteList();                  // 0x007C4370
     // data members at their proven offsets; bases occupy +0..+0x440 (CCObject
-    // sizeof, structs.csv)
+    // sizeof)
     int hasMapNote;                              // +0x440
     int mapNoteEnabled;                          // +0x444
     int mapNoteType;                             // +0x448

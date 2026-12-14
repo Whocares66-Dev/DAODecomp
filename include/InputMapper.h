@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0x60 (structs.csv).
+// sizeof 0x60.
 #include <stddef.h>
 #include <vector>
 #include <map>

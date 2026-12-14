@@ -37,7 +37,7 @@ class CCArea;
 
 // The cutscene player. A class (BindRecord is nested in it); size 0x250
 // (operator new in Conversation::MakeLineCutscene 0x007F09D2), no vftable.
-// Offsets from the address library's structs.csv; members not used by
+// Offsets from the exe; members not used by
 // decompiled code yet, or whose string/container type is not settled, are kept
 // as bytes at their offsets.
 class CutscenePlayer

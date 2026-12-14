@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for CRoom: verify and fix; every line is from
-// what matched files prove. sizeof 0x380 (structs.csv / matched files), 0
-// virtual slots own, 19 overrides.
+// sizeof 0x380; 0 virtual slots of its own, 19 overrides.
 #include "IRoomLayout.h"
 #include "EC/ModelPlacementArray.h"
 #include "ECBase/ECDynArray.h"
@@ -66,23 +64,23 @@ class CRoom : public IRoomLayout
     // requestedState +0x268 are its members)
     Multithreading::Event pendingEvent;                                        // +0x2E0, constructed at 0x005D3605
     ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *> objectTasks; // +0x2E4, built at 0x005D3616
-    unsigned char fadeEnabled;                                                 // +0x2F4 structs.csv
+    unsigned char fadeEnabled;                                                 // +0x2F4
     // +0x2F5..+0x2F7 align rimName. No field is known here.
     ECBase::ECString rimName; // +0x2F8, assigned by ECString::operator= at 0x005D3723
     int unk314;               // +0x314, zeroed at 0x005D363B
     float unk318;             // +0x318, initialized to 1.0 at 0x005D3633
     char pad_031C[4];
-    int index;                                                  // +0x320 structs.csv
-    Graphics::IBaseObject **modelHandles;                       // +0x324 structs.csv
-    Math::SineFade darknessFade;                                // +0x328 structs.csv
-    ECBase::ECDynArray<Graphics::IBaseObject *> pendingObjects; // +0x348 structs.csv
+    int index;                                                  // +0x320
+    Graphics::IBaseObject **modelHandles;                       // +0x324
+    Math::SineFade darknessFade;                                // +0x328
+    ECBase::ECDynArray<Graphics::IBaseObject *> pendingObjects; // +0x348
     EC::ModelPlacementArray modelPlacements;                    // +0x358, constructed at 0x005D3682
-    float darknessLevel;                                        // +0x364 structs.csv
-    unsigned char objectsPending;                               // +0x368 structs.csv
+    float darknessLevel;                                        // +0x364
+    unsigned char objectsPending;                               // +0x368
     // +0x369..+0x36B align appliedDarkness. No field is known here.
-    float appliedDarkness;             // +0x36C structs.csv
-    bool shown;                        // +0x370 structs.csv
-    unsigned char loadingInBackground; // +0x371 structs.csv
+    float appliedDarkness;             // +0x36C
+    bool shown;                        // +0x370
+    unsigned char loadingInBackground; // +0x371
     // +0x372..+0x37F are tail padding. No field is known here.
 };
 

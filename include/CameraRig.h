@@ -82,8 +82,8 @@ class CameraRig
 
     static const float s_defaultLimits[4]; // 0x00B107EC
 
-    unsigned char trailing;             // +0x0 structs.csv
-    float trailCountdown;               // +0x4 structs.csv
+    unsigned char trailing;             // +0x0
+    float trailCountdown;               // +0x4
     float pitchMax;                     // +0x8
     float pitchMin;                     // +0xC
     float unk10;                        // +0x10
@@ -97,8 +97,8 @@ class CameraRig
     int collisionMode;                  // +0x30
     float pullIn;                       // +0x34
     float pullInReleaseSpeed;           // +0x38
-    unsigned char pullInReleaseAllowed; // +0x3C structs.csv
-    unsigned char snapZoom;             // +0x3D structs.csv
+    unsigned char pullInReleaseAllowed; // +0x3C
+    unsigned char snapZoom;             // +0x3D
     int orbitBlendMode;                 // +0x40
     float yawRate;                      // +0x44
     float pitchRate;                    // +0x48
@@ -121,10 +121,10 @@ class CameraRig
     {
         return fieldOfViewDegrees;
     }
-    ObjectId orbitObjectId;                              // +0xA4 structs.csv
-    Map<unsigned int, float> nearFadeTargets;            // +0xA8 structs.csv
+    ObjectId orbitObjectId;                              // +0xA4
+    Map<unsigned int, float> nearFadeTargets;            // +0xA8
     ChunkPool<CameraRigBehaviour> behaviourPool;         // +0xBC
-    ECBase::ECDynArray<CameraRigBehaviour *> behaviours; // +0x100 structs.csv
+    ECBase::ECDynArray<CameraRigBehaviour *> behaviours; // +0x100
     CutscenePlayer *cutscenePlayer;                      // +0x110
     CameraRigShake *shake;                               // +0x114
 };

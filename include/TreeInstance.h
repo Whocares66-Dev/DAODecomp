@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0x50 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// sizeof 0x50; 0 virtual slots of its own, 0 overrides.
 #include <stddef.h>
 #include <xmmintrin.h>
 #include "Math/Vector3f.h"

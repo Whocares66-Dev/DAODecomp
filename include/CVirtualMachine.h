@@ -14,7 +14,7 @@ class ScriptVariableNames;
 
 // The script virtual machine (0x198C bytes: the game's and the client's
 // machines, CClientExoApp::Initialize 0x005DBA6E / 0x005DBD17; constructor
-// 0x00A2FF60). Layout from data/structs.csv; the stack accessors are what every
+// 0x00A2FF60). Layout from the exe; the stack accessors are what every
 // script command calls (the value is popped or pushed as the cell type on the
 // operand stack says).
 class CVirtualMachine

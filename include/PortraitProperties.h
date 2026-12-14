@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for PortraitProperties: verify and fix; every
-// line is from what matched files prove. sizeof 0x80 (structs.csv / matched
-// files), 0 virtual slots own, 1 overrides.
+// sizeof 0x80; 0 virtual slots of its own, 1 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include <stddef.h>

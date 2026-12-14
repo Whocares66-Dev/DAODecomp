@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for GameModeFixed: verify and fix; every line
-// is from what matched files prove. sizeof 0x84 (structs.csv / matched files),
-// 0 virtual slots own, 6 overrides.
+// sizeof 0x84; 0 virtual slots of its own, 6 overrides.
 #include "GameMode.h"
 #include <stddef.h>
 class CameraRig;
