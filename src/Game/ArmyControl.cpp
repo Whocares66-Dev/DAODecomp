@@ -6,6 +6,7 @@
 #include "AIMaster.h"
 #include "CClientExoApp.h"
 #include "CScriptEvent.h"
+#include "Game/ScriptConstants.h"
 #include "Gff4/BlockRefScalarSetters.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/RootedFile.h"
@@ -24,7 +25,7 @@ extern CRules *g_rules;
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass.
 // FUNCTION: 0x006FC3C0
-inline __declspec(noinline) Messages::ClassInfo *ArmyControl::StaticClassInfo()
+inline Messages::ClassInfo *ArmyControl::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
@@ -53,7 +54,7 @@ bool ArmyControl::HandleMessage(const UsePlotActionMessage &message)
             CScriptEvent *ev = new CScriptEvent();
             ev->creator = creature->CGameObject_data.Get();
             ev->SetInteger(0, id);
-            ev->type = 0x44;
+            ev->type = ScriptConst::EVENT_TYPE_USE_PLOTACTION;
             g_clientExoApp->aiMaster->DeliverNow(areaId, areaId, 10, ev);
         }
     }
@@ -463,14 +464,14 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
 
 // From src/Game/0x006FDE00_ArmyInfo_DefineSaveStruct.cpp
 // FUNCTION: 0x006FDE00
-unsigned int ArmyInfo::DefineSaveStruct(Gff4::RootedFile *a)
+unsigned int ArmyInfo::DefineSaveStruct(Gff4::RootedFile *file)
 {
     Gff4::Template local(0x49415450);
     AddField(local, Gff4::FieldId::SavegamePlotActionID, 2);
     AddField(local, Gff4::FieldId::SavegamePlotActionState, 2);
     AddField(local, Gff4::FieldId::SavegamePlotActionCount, 5);
     AddField(local, Gff4::FieldId::SavegamePlotActionUpdated, 1);
-    return a->AddTemplate(&local);
+    return file->AddTemplate(&local);
 }
 
 // FUNCTION: 0x006FDF60
@@ -495,10 +496,10 @@ ArmyControl::~ArmyControl()
 // FUNCTION: 0x006FE100
 unsigned int __cdecl ArmyControl::SaveSchema(Gff4::RootedFile *builder)
 {
-    unsigned int v = ArmyInfo::DefineSaveStruct(builder);
+    unsigned int armyInfoStruct = ArmyInfo::DefineSaveStruct(builder);
     Gff4::Template local(0x41415450);
     AddField(local, Gff4::FieldId::SavegamePlotActionsEnabled, 2);
     AddField(local, Gff4::FieldId::SavegamePlotActionsCurrentSet, 2);
-    AddField(local, Gff4::FieldId::SavegamePlotActionsList, v | 0xc0000000);
+    AddField(local, Gff4::FieldId::SavegamePlotActionsList, armyInfoStruct | 0xc0000000);
     return builder->AddTemplate(&local);
 }
