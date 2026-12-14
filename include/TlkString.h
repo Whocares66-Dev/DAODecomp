@@ -15,10 +15,10 @@ class TlkString : public LocString
   public:
     static LocString ReadFromStruct(Gff4::Block *reader, unsigned int offset); // 0x0062ED60
 
-    __forceinline TlkString() : LocString()
+    TlkString() : LocString()
     {
     }
-    __forceinline TlkString(unsigned int id) : LocString(id)
+    TlkString(unsigned int id) : LocString(id)
     {
     }
 };
