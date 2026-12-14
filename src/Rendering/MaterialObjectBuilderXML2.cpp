@@ -41,83 +41,84 @@ void Graphics::MaterialObjectBuilderXML2::EndElement(const wchar_t *name)
 {
     if (_wcsicmp(name, L"Meta") == 0)
     {
-        fEC = 0;
+        inMeta = 0;
         return;
     }
     if (!materialObject)
     {
-        v08.pop_back();
+        elementStack.pop_back();
         return;
     }
-    const ECBase::ECString &element = v08.Back();
+    const ECBase::ECString &element = elementStack.Back();
     if (element.EqualsNoCase(ECBase::ECString(L"Texture")))
     {
-        if (f20 && f21)
+        if (hasName && hasResName)
         {
-            if (f28 == 1)
-                materialObject->AddTextureRequest(s2c, s48);
+            if (requiresId == 1)
+                materialObject->AddTextureRequest(nameValue, resName);
             else
-                materialObject->SetTextureParameterByName(&s2c, &s48);
+                materialObject->SetTextureParameterByName(&nameValue, &resName);
         }
     }
     else if (element.EqualsNoCase(ECBase::ECString(L"Vector4f")))
     {
-        if (f20 && f24)
-            materialObject->SetVector4Parameter(&s2c, vec);
+        if (hasName && hasVector)
+            materialObject->SetVector4Parameter(&nameValue, vec);
     }
     else if (element.EqualsNoCase(ECBase::ECString(L"Vector4fArray")))
     {
-        if (f20 && f25)
-            materialObject->SetVector4ArrayParameter(&s2c, &v0c0);
+        if (hasName && hasVectorArray)
+            materialObject->SetVector4ArrayParameter(&nameValue, &vectorArray);
     }
     else if (element.EqualsNoCase(ECBase::ECString(L"Matrix4x4f")))
     {
-        if (f20 && f26)
-            materialObject->SetMatrixParameter(&s2c, matrix);
+        if (hasName && hasMatrix)
+            materialObject->SetMatrixParameter(&nameValue, matrix);
     }
     else if (element.EqualsNoCase(ECBase::ECString(L"Material")))
     {
-        if (f20)
-            materialObject->SetMaterial(s2c);
+        if (hasName)
+            materialObject->SetMaterial(nameValue);
     }
     else if (element.EqualsNoCase(ECBase::ECString(L"DefaultSemantic")))
     {
-        if (f20)
-            s64 = s2c;
+        if (hasName)
+            defaultSemantic = nameValue;
     }
     else if (element.EqualsNoCase(ECBase::ECString(L"SoundType")))
     {
-        if (f20 && f23)
-            materialObject->SetSoundTypeParameter(&s2c, fE4);
+        if (hasName && hasSoundType)
+            materialObject->SetSoundTypeParameter(&nameValue, soundType);
     }
     else if (element.EqualsNoCase(ECBase::ECString(L"Override")))
     {
-        if (f20)
-            materialObject->SetOverride(s2c);
+        if (hasName)
+            materialObject->SetOverride(nameValue);
     }
     else if (element.EqualsNoCase(ECBase::ECString(L"Float")))
     {
-        if (f20 && f22)
-            materialObject->SetFloatParameter(&s2c, value);
+        if (hasName && hasFloat)
+            materialObject->SetFloatParameter(&nameValue, value);
     }
     else if (element.EqualsNoCase(ECBase::ECString(L"MaterialObject")))
     {
-        if (s64.length() > 0)
+        if (defaultSemantic.length() > 0)
         {
-            materialObject->SetSemantic(materialObject->GetMaterialHandle()->Get()->FindSemanticByName(&s64));
-            s64.Assign(L"");
+            materialObject->SetSemantic(
+                materialObject->GetMaterialHandle()->Get()->FindSemanticByName(&defaultSemantic));
+            defaultSemantic.Assign(L"");
         }
     }
-    v08.pop_back();
-    f20 = 0;
-    f21 = 0;
-    f22 = 0;
-    f23 = 0;
-    f24 = 0;
-    f25 = 0;
-    f26 = 0;
+    elementStack.pop_back();
+    hasName = 0;
+    hasResName = 0;
+    hasFloat = 0;
+    hasSoundType = 0;
+    hasVector = 0;
+    hasVectorArray = 0;
+    hasMatrix = 0;
     hasObject = true;
-    f28 = 0;
+    requiresId = 0;
 }
 
 // From
@@ -137,17 +138,17 @@ void Graphics::MaterialObjectBuilderXML2::StartElement(const wchar_t *name, cons
 {
     if (_wcsicmp(name, L"Meta") == 0)
     {
-        fEC = 1;
+        inMeta = 1;
         return;
     }
-    v08.push_back(name);
-    if (_wcsicmp(name, L"MaterialObject") == 0 && f27 == 0)
+    elementStack.push_back(name);
+    if (_wcsicmp(name, L"MaterialObject") == 0 && externalObject == 0)
     {
         if (materialObject != 0)
         {
             return;
         }
-        materialObject = new MaterialObject(device1c);
+        materialObject = new MaterialObject(driver);
     }
     ReadAttributes(attributes);
 }
@@ -160,7 +161,7 @@ void Graphics::MaterialObjectBuilderXML2::StartElement(const wchar_t *name, cons
 Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser,
                                                                Graphics::MaterialObject *mo)
 {
-    fEC = 0;
+    inMeta = 0;
     Graphics::GraphicsDriver *ctx;
     if (mo == 0)
     {
@@ -170,18 +171,18 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLP
     {
         ctx = mo->GetResourceContext();
     }
-    device1c = ctx;
+    driver = ctx;
     materialObject = mo;
-    f20 = 0;
-    f21 = 0;
-    f22 = 0;
-    f24 = 0;
-    f25 = 0;
-    f26 = 0;
+    hasName = 0;
+    hasResName = 0;
+    hasFloat = 0;
+    hasVector = 0;
+    hasVectorArray = 0;
+    hasMatrix = 0;
     hasObject = false;
-    f27 = 1;
-    f28 = 0;
-    fE4 = 0;
+    externalObject = 1;
+    requiresId = 0;
+    soundType = 0;
     if (parser != 0)
     {
         parserHandle = parser->GetExpatParser();
@@ -203,18 +204,18 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLP
 Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser,
                                                                Graphics::GraphicsDriver *device)
 {
-    device1c = device;
-    fEC = 0;
+    driver = device;
+    inMeta = 0;
     materialObject = 0;
-    f20 = 0;
-    f21 = 0;
-    f22 = 0;
-    f24 = 0;
-    f25 = 0;
-    f26 = 0;
+    hasName = 0;
+    hasResName = 0;
+    hasFloat = 0;
+    hasVector = 0;
+    hasVectorArray = 0;
+    hasMatrix = 0;
     hasObject = false;
-    f27 = 0;
-    f28 = 0;
+    externalObject = 0;
+    requiresId = 0;
     parserHandle = parser->GetExpatParser();
     XML_ParserReset(parserHandle, 0);
     XML_SetUserData(parserHandle, this);
@@ -240,7 +241,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
     {
         if (!materialObject)
             break;
-        const ECBase::ECString &element = v08.Back();
+        const ECBase::ECString &element = elementStack.Back();
         if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0)
         {
             if (element.EqualsNoCase(ECBase::ECString(L"MaterialObject")))
@@ -255,16 +256,16 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
                      element.EqualsNoCase(ECBase::ECString(L"SoundType")) ||
                      element.EqualsNoCase(ECBase::ECString(L"DefaultSemantic")))
             {
-                s2c = ECBase::ECString(attributes[i + 1]);
-                f20 = 1;
+                nameValue = ECBase::ECString(attributes[i + 1]);
+                hasName = 1;
             }
         }
         else if (_wcsicmp(attributes[i], L"ResName") == 0)
         {
             if (element.EqualsNoCase(ECBase::ECString(L"Texture")))
             {
-                s48 = ECBase::ECString(attributes[i + 1]);
-                f21 = 1;
+                resName = ECBase::ECString(attributes[i + 1]);
+                hasResName = 1;
             }
         }
         else if (_wcsicmp(attributes[i], L"RequiresID") == 0)
@@ -272,7 +273,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
             if (element.EqualsNoCase(ECBase::ECString(L"Texture")))
             {
                 if (ECBase::ECString(attributes[i + 1]).EqualsNoCase(L"true") == true)
-                    f28 = 1;
+                    requiresId = 1;
             }
         }
         else if (_wcsicmp(attributes[i], L"Value") == 0)
@@ -281,7 +282,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
             {
                 WideStringStream stream;
                 stream.WideIostreamClearAndWrite(attributes[i + 1]);
-                v0c0.Clear(false);
+                vectorArray.Clear(false);
                 while (stream.AtEnd() != 1)
                 {
                     Math::VectorUA4f v(0, 0, 0, 0);
@@ -290,9 +291,9 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
                     in >> v.y;
                     in >> v.z;
                     in >> v.w;
-                    v0c0.push_back(v);
+                    vectorArray.push_back(v);
                 }
-                f25 = 1;
+                hasVectorArray = 1;
             }
             else if (element.EqualsNoCase(ECBase::ECString(L"Vector4f")))
             {
@@ -303,7 +304,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
                 in >> vec.y;
                 in >> vec.z;
                 in >> vec.w;
-                f24 = 1;
+                hasVector = 1;
             }
             else if (element.EqualsNoCase(ECBase::ECString(L"Matrix4x4f")))
             {
@@ -326,17 +327,17 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
                 in >> matrix[13];
                 in >> matrix[14];
                 in >> matrix[15];
-                f26 = 1;
+                hasMatrix = 1;
             }
             else if (element.EqualsNoCase(ECBase::ECString(L"SoundType")))
             {
-                fE4 = _wtoi(attributes[i + 1]);
-                f23 = 1;
+                soundType = _wtoi(attributes[i + 1]);
+                hasSoundType = 1;
             }
             else if (element.EqualsNoCase(ECBase::ECString(L"Float")))
             {
                 value = (float)_wtof(attributes[i + 1]);
-                f22 = 1;
+                hasFloat = 1;
             }
         }
         i += 2;

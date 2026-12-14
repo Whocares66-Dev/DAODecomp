@@ -30,20 +30,21 @@ class MaterialObjectBuilderXML2 : public XMLParser2::IBuilder
     MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser,
                               Graphics::GraphicsDriver *device); // 0x00508110
 
-    MaterialObject *materialObject;           // +04
-    ECBase::ECDynArray<ECBase::ECString> v08; // +08
-    bool hasObject;                           // +18
+    MaterialObject *materialObject;                    // +04
+    ECBase::ECDynArray<ECBase::ECString> elementStack; // +08
+    bool hasObject;                                    // +18
     unsigned char pad19[3];
-    Graphics::GraphicsDriver *device1c; // +1C
-    unsigned char f20, f21, f22, f23, f24, f25, f26, f27, f28;
+    Graphics::GraphicsDriver *driver; // +1C
+    unsigned char hasName, hasResName, hasFloat, hasSoundType, hasVector, hasVectorArray, hasMatrix, externalObject,
+        requiresId;
     unsigned char pad29[3];
-    ECBase::ECString s2c, s48, s64;            // +2C, +48, +64
-    float matrix[16];                          // +80
-    ECBase::ECDynArray<Math::VectorUA4f> v0c0; // +C0
-    Math::VectorUA4f vec;                      // +D0
-    float value;                               // +E0
-    int fE4;                                   // +E4
-    XML_Parser parserHandle;                   // +E8
-    unsigned char fEC;                         // +EC
+    ECBase::ECString nameValue, resName, defaultSemantic; // +2C, +48, +64
+    float matrix[16];                                     // +80
+    ECBase::ECDynArray<Math::VectorUA4f> vectorArray;     // +C0
+    Math::VectorUA4f vec;                                 // +D0
+    float value;                                          // +E0
+    int soundType;                                        // +E4
+    XML_Parser parserHandle;                              // +E8
+    unsigned char inMeta;                                 // +EC
 };
 } // namespace Graphics
