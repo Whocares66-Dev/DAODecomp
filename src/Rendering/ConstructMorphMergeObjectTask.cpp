@@ -1209,23 +1209,20 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::G
 {
     GraphicsStructures::StreamDataXMLBuilder::SetFullPrecisionFromMeshName(name);
     ECBase::ECString lower = name->ToLowerAscii();
-    const ECBase::ECString &right = lower.find(s_mshExtension, 0) != -1 ? g_emptyString : s_mshExtension;
-    ECBase::ECString t1 = lower + right;
+    const ECBase::ECString &extension = lower.find(s_mshExtension, 0) != -1 ? g_emptyString : s_mshExtension;
+    ECBase::ECString meshName = lower + extension;
     Multithreading::SynchSafePointer<GraphicsStructures::Mesh> result(0);
-    Resources res = Resources::Find(t1 + g_xmlExtension, DAT_00AF046C);
+    Resources res = Resources::Find(meshName + g_xmlExtension, DAT_00AF046C);
     if (res.resource != 0)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
-        GraphicsStructures::MeshBuilderXML2 *piVar7 = new GraphicsStructures::MeshBuilderXML2(
+        GraphicsStructures::MeshBuilderXML2 *builder = new GraphicsStructures::MeshBuilderXML2(
             parser, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
         if (parser->Parse())
         {
-            result = piVar7->TakeResult();
+            result = builder->TakeResult();
         }
-        if (piVar7 != 0)
-        {
-            delete piVar7;
-        }
+        delete builder;
         XMLParser2::DestroyXMLParser(parser);
     }
     GraphicsStructures::StreamDataXMLBuilder::ClearFullPrecisionPositions();
