@@ -63,11 +63,11 @@ ListQueue<T>::ListQueue(T fallback) : ECBase::ECList<T>(typename ECBase::ECList<
 {
 }
 
-template <class T> __declspec(noinline) ListQueue<T>::ListQueue(const ListQueue &other) : ECBase::ECList<T>(other)
+template <class T> ListQueue<T>::ListQueue(const ListQueue &other) : ECBase::ECList<T>(other)
 {
 }
 
-template <class T> __declspec(noinline) ListQueue<T>::~ListQueue() throw()
+template <class T> ListQueue<T>::~ListQueue() throw()
 {
 }
 
@@ -114,7 +114,7 @@ template <class T> inline T *ListQueue<T>::DerefValidListIterator(Cursor *cursor
     return cursor->second ? &*cursor->first : &this->defaultValue;
 }
 
-template <class T> __declspec(noinline) T *ListQueue<T>::Top(Cursor *cursor)
+template <class T> T *ListQueue<T>::Top(Cursor *cursor)
 {
     if (this->empty())
     {
