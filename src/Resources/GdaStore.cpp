@@ -17,13 +17,6 @@ extern ECBase::ECString g_emptyString;
 
 typedef Map<unsigned int, C2DASource *> TableMap;
 
-// The indexed table reset expands one level of _Erase. CRules.cpp emits the normal range erase.
-typedef Map<unsigned int, M2DA *>::Tree IndexedTableTree;
-extern template IndexedTableTree::iterator IndexedTableTree::_Mybase::erase(IndexedTableTree::iterator,
-                                                                            IndexedTableTree::iterator);
-template __forceinline void IndexedTableTree::_Mybase::clear();
-template __forceinline void IndexedTableTree::_Mybase::_Erase(_Nodeptr);
-
 template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 
 typedef TwoDimArrayCache::Entry *EntryPtr;
