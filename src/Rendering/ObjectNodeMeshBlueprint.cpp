@@ -209,7 +209,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
         *cursor += sizeof(ObjectNodeVFXMesh);
         memcpy(&vfxNode->vfxColor, &vfxColor, sizeof(vfxColor));
     }
-    node->byte1C8 = castRuntimeShadow;
+    node->castRuntimeShadow = castRuntimeShadow;
 
     if (!boundingShape)
     {

@@ -2023,7 +2023,7 @@ void GraphicsStructures::Object::SetEnvModelCutAwayOverride(bool override)
         ObjectNodeMesh *mesh;
         if (GetMeshNodeAt(renderableNodes, i, mesh))
         {
-            mesh->byte1C9 = override;
+            mesh->cutAway = override;
         }
     }
     if (override)

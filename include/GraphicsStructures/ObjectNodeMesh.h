@@ -75,7 +75,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual Math::Matrix4x4f *GetWorldMatrix();      // 0x0055B430
     virtual Math::Matrix4x4f *GetModelWorldMatrix(); // 0x005B0EE0
     virtual Graphics::MaterialObjectInstance *GetMaterialInstance(); // 0x0055B440
-    virtual unsigned char slot08();                                  // 0x0055B450 (byte1C8)
+    virtual unsigned char slot08();                                  // 0x0055B450 (castRuntimeShadow)
     virtual bool IsMultiPass();                                      // 0x004137C0
     virtual bool SetVector4ArrayParameter(ECBase::ECString *name,
                                           ECBase::ECDynArray<Math::VectorUA4f> *array);        // 0x00559F20
@@ -132,10 +132,10 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     Renderer::LightStateOwner *lightState1BC;     // +0x1BC (released through
                                                   // GraphicsStructuresManager::ReleaseLightState)
     Multithreading::SynchSafePointer<Mesh> sp1C0; // +0x1C0 (released by the destructor: 0x00538F30)
-    unsigned char byte1C8;                        // +0x1C8 (ctor 0x0055B860 stores blueprint slot 41)
-    unsigned char byte1C9;                        // +0x1C9 (SetEnvModelCutAwayOverride 0x00546650,
+    unsigned char castRuntimeShadow;              // +0x1C8 (ctor 0x0055B860 stores blueprint slot 41)
+    unsigned char cutAway;                        // +0x1C9 (SetEnvModelCutAwayOverride 0x00546650,
                                                   // GetByte1C9 0x0055B460)
-    unsigned char byte1CA;                        // +0x1CA (ctor 0x0055B860 stores blueprint slot 43;
+    unsigned char punchThrough;                   // +0x1CA (ctor 0x0055B860 stores blueprint slot 43;
                                                   // GetByte1CA 0x0055B470)
 };
 } // namespace GraphicsStructures

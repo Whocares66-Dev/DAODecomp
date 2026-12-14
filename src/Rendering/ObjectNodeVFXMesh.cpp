@@ -760,19 +760,19 @@ static __forceinline Graphics::Batch *BuildIndexedBatch(Graphics::GraphicsDriver
 // FUNCTION: 0x0055B450
 unsigned char GraphicsStructures::ObjectNodeMesh::slot08()
 {
-    return byte1C8;
+    return castRuntimeShadow;
 }
 
 // FUNCTION: 0x0055B460
 unsigned char GraphicsStructures::ObjectNodeMesh::GetByte1C9()
 {
-    return byte1C9;
+    return cutAway;
 }
 
 // FUNCTION: 0x0055B470
 unsigned char GraphicsStructures::ObjectNodeMesh::GetByte1CA()
 {
-    return byte1CA;
+    return punchThrough;
 }
 
 // FUNCTION: 0x0055B490
@@ -861,14 +861,14 @@ GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(Object *owner, GraphicsStruct
       sp1C0(0)
 {
     ObjectNodeMeshBlueprint *meshBlueprint = MeshBlueprint(blueprint);
-    byte1C8 = meshBlueprint->GetByte_0x1A4();
-    byte1C9 = meshBlueprint->GetByte_0x1A8();
-    byte1CA = meshBlueprint->GetByte_0x1A9();
-    if (byte1C9 == 1)
+    castRuntimeShadow = meshBlueprint->GetByte_0x1A4();
+    cutAway = meshBlueprint->GetByte_0x1A8();
+    punchThrough = meshBlueprint->GetByte_0x1A9();
+    if (cutAway == 1)
     {
         owner->SetFlagBits(8);
     }
-    if (byte1CA == 1)
+    if (punchThrough == 1)
     {
         owner->SetFlagBits(0x10);
     }
