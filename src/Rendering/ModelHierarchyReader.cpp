@@ -548,8 +548,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterAttachments(Gff4::Stru
         NodeType tag = kNodeEmitterAttachments;
         (v = &fieldIds)->push_back(tag);
     }
-    Gff4::ListPtr list;
-    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    Gff4::ListPtr list = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
 
     unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
@@ -589,8 +588,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
     unsigned int keyCount = reader->ReadDword(field, &value);
     ages->resize(keyCount);
 
-    Gff4::ListPtr list;
-    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    Gff4::ListPtr list = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
     unsigned int entryCount = list.Count();
     unsigned int i = 0;
     if (entryCount > 0)
@@ -847,8 +845,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBl
     ObjectNodeBlueprint *child = 0;
     Gff4::ListPtr list;
     {
-        Gff4::ListPtr output;
-        reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
+        Gff4::ListPtr output = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
         list = output;
     }
     unsigned count = list.Count();
@@ -941,8 +938,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadSnaptoPointBl
     ObjectNodeBlueprint *child = 0;
     Gff4::ListPtr list;
     {
-        Gff4::ListPtr output;
-        reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
+        Gff4::ListPtr output = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
         list = output;
     }
     unsigned count = list.Count();
@@ -1070,8 +1066,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
     splat.flip.flag3 = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRandomStartFrame) != 0;
     splat.flip.flag8 = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatparamsHoldLastFrame) != 0;
     {
-        Gff4::ListPtr list;
-        reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+        Gff4::ListPtr list = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
         const unsigned count = list.Count();
         for (unsigned i = 0; i < count; ++i)
         {
@@ -1138,8 +1133,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReade
     }
     emitter->spawnVolume = volume;
 
-    Gff4::ListPtr list;
-    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    Gff4::ListPtr list = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
     const unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
@@ -1161,8 +1155,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachmentList(Gff4::Str
     ECBase::ECDynArray<NodeType> *path = &fieldIds;
     path->push_back(fieldId);
 
-    Gff4::ListPtr list;
-    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    Gff4::ListPtr list = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
     unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
@@ -1197,8 +1190,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadUsePointBluep
     ObjectNodeBlueprint *child = 0;
     Gff4::ListPtr list;
     {
-        Gff4::ListPtr output;
-        reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
+        Gff4::ListPtr output = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
         list = output;
     }
     unsigned count = list.Count();
@@ -1292,8 +1284,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterGroupB
     ObjectNodeBlueprint *child = 0;
     Gff4::ListPtr list;
     {
-        Gff4::ListPtr output;
-        reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
+        Gff4::ListPtr output = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
         list = output;
     }
     unsigned count = list.Count();
@@ -1387,8 +1378,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         node->hookId = reader->ReadByte(field, &def);
     }
     ObjectNodeBlueprint *child = 0;
-    Gff4::ListPtr list;
-    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    Gff4::ListPtr list = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
     const unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
@@ -1568,8 +1558,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         stream->storeBuffer(Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(base, list.offset), list.Count());
     }
     ObjectNodeBlueprint *child = 0;
-    Gff4::ListPtr list;
-    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    Gff4::ListPtr list = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
     unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
@@ -1664,8 +1653,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     node->name1 = reader->ReadWStringById(Gff4::FieldId::MMHMaterialObject, ECBase::ECString());
     node->name2 = reader->ReadWStringById(Gff4::FieldId::MMHMaterialLibrary, ECBase::ECString());
     ObjectNodeBlueprint *child = 0;
-    Gff4::ListPtr list;
-    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    Gff4::ListPtr list = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
     const unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
@@ -1873,8 +1861,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     bp->useVariationTint = ReadEntryByte(structReader, Gff4::FieldId::MMHUseVariationTint) != 0;
 
     ObjectNodeBlueprint *child = 0;
-    Gff4::ListPtr list;
-    structReader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    Gff4::ListPtr list = structReader->GetListPtrById(Gff4::FieldId::MMHChildren);
     unsigned int count = list.Count();
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -1971,8 +1958,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         return 0;
     node->name = reader->ReadWStringById(Gff4::FieldId::MMHName, ECBase::ECString());
     ObjectNodeBlueprint *child = 0;
-    Gff4::ListPtr list;
-    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    Gff4::ListPtr list = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
     const unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
@@ -2083,8 +2069,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         node->useVariationTint = reader->ReadByte(field, &b) != 0;
     }
     ObjectNodeBlueprint *child = 0;
-    Gff4::ListPtr list;
-    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    Gff4::ListPtr list = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
     unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
@@ -2250,8 +2235,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         }
     }
     ObjectNodeBlueprint *child = 0;
-    Gff4::ListPtr list;
-    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    Gff4::ListPtr list = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
     unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
@@ -2406,8 +2390,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     }
 
     ObjectNodeBlueprint *child = 0;
-    Gff4::ListPtr list;
-    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    Gff4::ListPtr list = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
     unsigned count = list.Count();
     for (unsigned i = 0; i < count; ++i)
     {
@@ -2514,8 +2497,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadBoneBlueprint
     ObjectNodeBlueprint *child = 0;
     Gff4::ListPtr list;
     {
-        Gff4::ListPtr output;
-        reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
+        Gff4::ListPtr output = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
         list = output;
     }
     unsigned count = list.Count();
@@ -2608,8 +2590,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterTarget
     ObjectNodeBlueprint *child = 0;
     Gff4::ListPtr list;
     {
-        Gff4::ListPtr output;
-        reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
+        Gff4::ListPtr output = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
         list = output;
     }
     unsigned count = list.Count();

@@ -495,22 +495,25 @@ void GameModeDialog::MarkFinished()
     finished = true;
 }
 
-// FUNCTION: 0x0068D840
-Gff4::StructReader *ConversationFile::GetLine(Gff4::StructReader *out, unsigned int index)
+static inline void ReadConversationLineRef(Gff4::GenericRef &ref, const Gff4::ListPtr &list, unsigned int index)
 {
-    Gff4::StructReader root;
-    Gff4::ListPtr buf;
-    GetRootStructReader(&root);
-    Gff4::ListPtr *list = root.GetListPtrById(&buf, Gff4::FieldId::ConversationLineList);
-    Gff4::GenericRef ref;
-    Gff4::ImageView source(list->image, list->imageSize);
+    Gff4::ImageView source(list.image, list.imageSize);
     // The count precedes the entries, so the type and offset are one and two words past this position.
-    const unsigned int *item = list->list + index * (sizeof(Gff4::GenericListEntry) / sizeof(unsigned));
+    const unsigned int *item = list.list + index * (sizeof(Gff4::GenericListEntry) / sizeof(unsigned));
     int offset = item[2];
     ref.image = source.data;
     ref.typeIndex = static_cast<unsigned short>(item[1]);
     ref.a = offset;
     ref.imageSize = source.size;
+}
+
+// FUNCTION: 0x0068D840
+Gff4::StructReader *ConversationFile::GetLine(Gff4::StructReader *out, unsigned int index)
+{
+    Gff4::StructReader root;
+    GetRootStructReader(&root);
+    Gff4::GenericRef ref;
+    ReadConversationLineRef(ref, root.GetListPtrById(Gff4::FieldId::ConversationLineList), index);
     ref.GetStructReader(out);
     return out;
 }

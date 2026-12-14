@@ -6105,9 +6105,8 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
     modelScale = Gff4::FloatById(*r, Gff4::FieldId::CutsceneActorModelScale, 1.0f);
 
     {
-        Gff4::ListPtr list;
         Gff4::StructReader action;
-        r->GetListPtrById(&list, Gff4::FieldId::CutsceneActorActionQueue);
+        Gff4::ListPtr list = r->GetListPtrById(Gff4::FieldId::CutsceneActorActionQueue);
         lookAt = 0;
         hasHeadtrackingAction = false;
         headtrackingCacheValid = false;

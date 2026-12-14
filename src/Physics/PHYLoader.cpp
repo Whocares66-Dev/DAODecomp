@@ -544,8 +544,9 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
 }
 
 // FUNCTION: 0x0058B770
-Gff4::ListPtr *Gff4::StructReader::GetListPtrById(Gff4::ListPtr *__restrict out, unsigned int id)
+Gff4::ListPtr Gff4::StructReader::GetListPtrById(unsigned int id)
 {
+    ListPtr result;
     Field *f = FindField(*this, id);
     if (f != 0)
     {
@@ -554,16 +555,16 @@ Gff4::ListPtr *Gff4::StructReader::GetListPtrById(Gff4::ListPtr *__restrict out,
         {
             FileHeader *h = image;
             const char *data = h->Data();
-            out->list = ListPointer::HeaderAt(data, offset);
-            out->image = h;
-            out->imageSize = imageSize;
-            return out;
+            result.list = ListPointer::HeaderAt(data, offset);
+            result.image = h;
+            result.imageSize = imageSize;
+            return result;
         }
     }
-    out->list = 0;
-    out->image = 0;
-    out->imageSize = 0;
-    return out;
+    result.list = 0;
+    result.image = 0;
+    result.imageSize = 0;
+    return result;
 }
 
 // FUNCTION: 0x0058B7E0
@@ -582,8 +583,7 @@ void GraphicsStructures::PHYLoader::ReadPHYCollisionObject(Gff4::StructReader *r
 
     Gff4::ListPtr listRef;
     {
-        Gff4::ListPtr output;
-        reader->GetListPtrById(&output, Gff4::FieldId::MMHChildren);
+        Gff4::ListPtr output = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
         listRef = output;
     }
     const unsigned count = listRef.Count();
@@ -639,8 +639,7 @@ void GraphicsStructures::PHYLoader::ReadPHYNode(Gff4::StructReader *reader)
     ECBase::ECString nodeName = reader->ReadWStringById(Gff4::FieldId::MMHName, ECBase::ECString());
     part->BeginNode(nodeName);
 
-    Gff4::ListPtr listRef;
-    reader->GetListPtrById(&listRef, Gff4::FieldId::MMHChildren);
+    Gff4::ListPtr listRef = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
     const unsigned count = listRef.Count();
     for (unsigned i = 0; i < count; ++i)
     {
@@ -679,8 +678,7 @@ bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
         part->SetObjectVolume(volume);
     }
 
-    Gff4::ListPtr listRef;
-    reader->GetListPtrById(&listRef, Gff4::FieldId::MMHChildren);
+    Gff4::ListPtr listRef = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
     const unsigned count = listRef.Count();
     for (unsigned i = 0; i < count; ++i)
     {

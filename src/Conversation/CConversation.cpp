@@ -674,9 +674,8 @@ int ConversationFile::GetLineActiveValueTag(unsigned int line, unsigned int inde
 int Conversation::GetLineCount()
 {
     Gff4::StructReader root;
-    Gff4::ListPtr tmp;
     dlgImage.GetRootStructReader(&root);
-    return root.GetListPtrById(&tmp, Gff4::FieldId::ConversationLineList)->Count();
+    return root.GetListPtrById(Gff4::FieldId::ConversationLineList).Count();
 }
 
 // FUNCTION: 0x007F0050
@@ -1564,8 +1563,7 @@ bool Conversation::Start()
         {
             Gff4::StructReader root;
             image->GetRootStructReader(&root);
-            Gff4::ListPtr list;
-            unsigned int count = root.GetListPtrById(&list, Gff4::FieldId::ConversationLineList)->Count();
+            unsigned int count = root.GetListPtrById(Gff4::FieldId::ConversationLineList).Count();
             unsigned int i = 0;
             if (i < count)
             {

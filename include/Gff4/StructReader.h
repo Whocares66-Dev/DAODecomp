@@ -160,7 +160,7 @@ class StructReader
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue); // 0x00587F20
     __declspec(noalias) Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId,
                                                              const float *defaultValue); // 0x00588290
-    __declspec(noalias) ListPtr *GetListPtrById(ListPtr *__restrict out, unsigned int id);
+    __declspec(noalias) ListPtr GetListPtrById(unsigned int id);
     Math::Matrix4x4f *ReadMatrix4(Math::Matrix4x4f *out, Field *field, const Math::Matrix4x4f *defaultValue);
     Math::VectorUA4f *ReadVector4(Math::VectorUA4f *out, Field *field, const float *defaultValue);
     __declspec(noalias) Math::VectorUA4f *ReadVector4ById(Math::VectorUA4f *out, unsigned int id,
