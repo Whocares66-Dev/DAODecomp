@@ -40,8 +40,6 @@ static inline VisualEffectCache::VisualEffectEntry *EffectEntry(unsigned int row
     return static_cast<VisualEffectCache::VisualEffectEntry *>(g_visualEffectCache.GetEntry(row));
 }
 
-template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(size_type n);
-
 // FUNCTION: 0x0079D360
 LoadVFXTask::LoadVFXTask(CCVisualEffect *handle, const VisualEffectParams *params, float scale)
     : Multithreading::Task(5)

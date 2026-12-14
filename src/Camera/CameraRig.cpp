@@ -38,8 +38,6 @@ enum
 
 typedef Map<unsigned int, float>::Tree NearFadeEntries;
 
-template __declspec(noinline) void std::vector<CameraRigBehaviour *>::resize(size_type);
-
 // CameraRig constants in .rdata, in the exe's order: the behaviour channel masks (0x00B107D0, AddBehaviour's own
 // table), the update step (0x00B107E8) and the default limits (0x00B107EC). External linkage keeps the non-COMDAT
 // .rdata block intact.

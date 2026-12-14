@@ -2,8 +2,6 @@
 #include "PooledList.h"
 #include "ChunkPool.h"
 
-template __declspec(noinline) void std::vector<PooledListNode *>::resize(size_type);
-
 // FUNCTION: 0x00A37E40
 void *PooledList::GetNodeValue(Node *node)
 {

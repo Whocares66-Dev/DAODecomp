@@ -196,8 +196,6 @@ static inline void AddSeededSource(const ECBase::ECString &name)
 
 extern CClientOptions *g_ClientOptions;
 
-extern template void std::vector<CCVisualEffect *>::resize(size_type);
-
 template __declspec(noinline) std::vector<GUI::HeadPreset::Texture>::~vector();
 
 template __declspec(noinline) std::vector<GUI::HeadPreset::MaterialVector>::~vector();
@@ -1663,7 +1661,7 @@ void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src, Graphics
                 {
                     int obj = creature->CGameObject_data.Get();
                     VfxManager::Get()->DuplicateAttachedEffects(src, prev, obj, &ids);
-                    effects.resize(0);
+                    effects.Resize(0);
                     VfxManager::Get()->CollectEffectsOfObject(prev->slot15(), &effects);
                     for (unsigned i = 0; i < effects.size(); ++i)
                     {

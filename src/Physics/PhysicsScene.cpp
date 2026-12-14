@@ -61,12 +61,6 @@
 #include "Physics/PhysicsUserRecord.h"
 #include "DefaultSetOps.h"
 
-template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxMat34> *>::resize(size_type);
-template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxQuat> *>::resize(size_type);
-template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxVec3> *>::resize(size_type);
-template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet_Unknown16 *>::resize(size_type);
-template __declspec(noinline) void std::vector<Physics::PhysicsNxClothVariableSet<float> *>::resize(size_type);
-
 extern CClientOptions *g_ClientOptions;
 
 namespace

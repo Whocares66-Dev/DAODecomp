@@ -16,8 +16,6 @@
 
 extern CRules *g_rules;
 
-template __declspec(noinline) void std::vector<Alert *>::resize(size_type); // 0x0063D330
-
 // FUNCTION: 0x00627D50
 void Alert::SetQuest(const ECBase::ECString &questResRef, const ECBase::ECString &questName, bool questCompleted)
 {

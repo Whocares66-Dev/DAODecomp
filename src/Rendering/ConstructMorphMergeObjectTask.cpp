@@ -115,8 +115,6 @@ extern const unsigned int DAT_00AF046C;
 
 extern unsigned char g_vfxModelLoadInProgress;
 
-template __declspec(noinline) void std::vector<Renderer::LightStateOwner *>::resize(size_type);
-
 // FUNCTION: 0x00572810 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong
 template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong();
 

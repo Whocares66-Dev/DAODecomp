@@ -264,7 +264,6 @@
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 extern template void std::vector<unsigned int>::resize(size_type);
 extern template void std::vector<int>::resize(size_type);
-template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
 extern template CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 
 template Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get() const throw();

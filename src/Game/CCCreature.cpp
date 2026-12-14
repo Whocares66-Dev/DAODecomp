@@ -181,8 +181,6 @@ extern "C" unsigned long __stdcall GetTickCount();
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
 extern template void std::vector<int>::push_back(const int &);
-// ChunkPool<ChunkRecord8>::Grow calls the one-argument overload at 0x0063D330.
-template __declspec(noinline) void std::vector<ChunkRecord8 *>::resize(size_type);
 // LockedQueue's constructor (0x006B9CB0) inlines the pool constructor.
 template __forceinline ChunkPool<ChunkRecord8>::ChunkPool(unsigned int count);
 

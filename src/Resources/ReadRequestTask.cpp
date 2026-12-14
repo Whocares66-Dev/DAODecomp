@@ -21,8 +21,6 @@ extern const unsigned int DAT_00AF0458;
 
 extern const unsigned char DAT_00AF0460;
 
-template __declspec(noinline) void std::vector<ECResMan::ReadRequestTask *>::resize(size_type);
-
 // FUNCTION: 0x004E9B20
 ECResMan::ReadRequestTask::ReadRequestTask() : Multithreading::Task(3)
 {

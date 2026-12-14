@@ -64,7 +64,8 @@ template <class T> bool ChunkPool<T>::Grow(unsigned int count)
     }
     chunks.push_back(block);
     unsigned int used = records.size();
-    records.resize(used + n);
+    // the array's own Resize, out of line (0x0063D330, one body for every pointer element type)
+    records.Resize(used + n);
     for (unsigned int i = 0; i < n; ++i)
     {
         records[used + i] = block + i;

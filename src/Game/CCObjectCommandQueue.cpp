@@ -40,9 +40,6 @@ template __declspec(noinline) void std::list<Command *>::push_back(Command *cons
 template __declspec(noinline) void std::list<SubAction *>::push_front(SubAction *const &);
 template __declspec(noinline) void std::list<SubAction *>::push_back(SubAction *const &);
 
-// ChunkPool<SubAction>::Grow calls resize(count) at 0x0063D330.
-template __declspec(noinline) void std::vector<SubAction *>::resize(size_type);
-
 // FUNCTION: 0x0073C5E0
 Command *CCObject::GetPreviousCommand()
 {

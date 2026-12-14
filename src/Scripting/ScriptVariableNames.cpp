@@ -13,8 +13,6 @@
 #include <string.h>
 #include <vector>
 
-template __declspec(noinline) void std::vector<ScriptVariableNames::Entry *>::resize(size_type); // 0x0063D330
-
 extern ECBase::ECString g_emptyString;
 
 unsigned char g_scriptVarNamePoolInit;
