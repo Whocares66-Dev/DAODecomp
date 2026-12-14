@@ -25,7 +25,6 @@
 #include "Renderer/LodConstants.h"
 #include "Math/MathEpsilon.h"
 #include "Math/Vector3f.h"
-#pragma intrinsic(sqrt)
 
 const int g_modelLodOrder[4][4] = {
     {0, 1, 2, 3},
