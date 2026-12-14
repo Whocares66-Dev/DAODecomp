@@ -194,7 +194,7 @@ using namespace OC3Ent::Face;
 
 static inline float FxSqr(float x)
 {
-    return (float)((double)x * x);
+    return (float)(x * x);
 }
 
 static inline float FxSin(float x)
