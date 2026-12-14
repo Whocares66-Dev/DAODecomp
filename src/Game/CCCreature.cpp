@@ -9987,31 +9987,31 @@ void __cdecl SaveSchema::AddCreatureCommonFields(Gff4::Template *builder, Gff4::
     CCObject::SaveSchema_EffectList(builder, file);
     SaveSchema::AddObjectLoopingAnimationField(builder, file);
     CCObject::SaveSchema_InteractionRadius(builder, file);
-    AddField(*builder, 0x3f87, 5);
-    AddField(*builder, 0x4043, 4);
-    AddField(*builder, 0x40d8, 4);
-    AddField(*builder, 0x40e4, 4);
-    AddField(*builder, 0x3f7e, 5);
-    AddField(*builder, 0x4045, 5);
-    AddField(*builder, 0x4046, 0);
-    AddField(*builder, 0x4053, 0);
-    AddField(*builder, 0x4056, 0);
-    AddField(*builder, 0x405a, 0);
-    AddField(*builder, 0x4049, 0);
-    AddField(*builder, 0x404c, 0);
-    AddField(*builder, 0x404b, 0);
-    AddField(*builder, 0x404a, 0);
-    AddField(*builder, 0x404f, 0);
-    AddField(*builder, 0x3f97, 1);
-    AddField(*builder, 0x4055, 1);
+    AddField(*builder, Gff4::FieldId::SavegameObjectImportance, Gff4::kFieldTypeSint32);
+    AddField(*builder, Gff4::FieldId::SavegameGroupID, Gff4::kFieldTypeUint32);
+    AddField(*builder, Gff4::FieldId::SavegameBodybagID, Gff4::kFieldTypeUint32);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureRank, Gff4::kFieldTypeUint32);
+    AddField(*builder, Gff4::FieldId::SavegameObjectTreasureGroup, Gff4::kFieldTypeSint32);
+    AddField(*builder, Gff4::FieldId::SavegameTeamID, Gff4::kFieldTypeSint32);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureStealth, Gff4::kFieldTypeUint8);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureIsGhost, Gff4::kFieldTypeUint8);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureIsStatue, Gff4::kFieldTypeUint8);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureItemsScaled, Gff4::kFieldTypeUint8);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureTrackable, Gff4::kFieldTypeUint8);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureRace, Gff4::kFieldTypeUint8);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureInteractive, Gff4::kFieldTypeUint8);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureControllable, Gff4::kFieldTypeUint8);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureCanChangeEquipment, Gff4::kFieldTypeUint8);
+    AddField(*builder, Gff4::FieldId::SavegameNonPartyMembers, Gff4::kFieldTypeSint8);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureShowAsAllyOnMap, Gff4::kFieldTypeSint8);
     Equipment::SaveSchema(builder, file);
     Inventory::SaveSchema(builder, file);
     Gff4::Template t(0x31525343);
-    AddField(t, 0x4051, 4);
-    AddField(t, 0x4052, 4);
+    AddField(t, Gff4::FieldId::SavegameCreatureClassID, Gff4::kFieldTypeUint32);
+    AddField(t, Gff4::FieldId::SavegameCreatureClassRank, Gff4::kFieldTypeUint32);
     int r = file->AddTemplate(&t);
-    AddField(*builder, 0x4050, r | 0xc0000000);
-    AddField(*builder, 0x405b, 8);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureClassRankList, r | 0xc0000000);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureHeartbeatInterval, Gff4::kFieldTypeFloat32);
 }
 
 // FUNCTION: 0x006B7CF0
@@ -10019,20 +10019,20 @@ void __cdecl SaveSchema::AddPartyCreatureFields(Gff4::Template *builder, Gff4::R
 {
     AddCreatureCommonFields(builder, file);
     AddObjectNameField(builder, file);
-    AddField(*builder, 0x3f4b, 1);
-    AddField(*builder, 0x3f98, 5);
-    AddField(*builder, 0x3f99, 0);
-    AddField(*builder, 0x3f9a, 0);
+    AddField(*builder, Gff4::FieldId::SavegamePartyMembers, Gff4::kFieldTypeSint8);
+    AddField(*builder, Gff4::FieldId::SavegamePartyMemberSubstate, Gff4::kFieldTypeSint32);
+    AddField(*builder, Gff4::FieldId::SavegamePartyMemberLocked, Gff4::kFieldTypeUint8);
+    AddField(*builder, Gff4::FieldId::SavegamePartyMemberFollow, Gff4::kFieldTypeUint8);
     unsigned int v = CCCreatureStats::BuildCPS1Template(file);
-    AddField(*builder, 0x3f51, v | 0x60000000);
-    AddField(*builder, 0x4048, 1);
-    AddField(*builder, 0x41b5, 0);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureStats, v | 0x60000000);
+    AddField(*builder, Gff4::FieldId::SavegameCanLevelUp, Gff4::kFieldTypeSint8);
+    AddField(*builder, Gff4::FieldId::SavegameTacticsHasTable, Gff4::kFieldTypeUint8);
     PartyTactics::DefineSaveStructs(builder, file);
     Gff4::Template local(0x31414d43);
-    AddField(local, 0x4059, 3);
+    AddField(local, Gff4::FieldId::SavegameCreatureAbilityHeaderID, Gff4::kFieldTypeSint16);
     unsigned int r = file->AddTemplate(&local);
-    AddField(*builder, 0x4057, r | 0xc0000000);
-    AddField(*builder, 0x4058, r | 0xc0000000);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureMinimizedSkillHeaderList, r | 0xc0000000);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureMinimizedTalentHeaderList, r | 0xc0000000);
 }
 
 // FUNCTION: 0x006B7E70
@@ -10040,15 +10040,15 @@ void __cdecl SaveSchema::AddCRE1Fields(Gff4::Template *builder, Gff4::RootedFile
 {
     SaveSchema::AddCreatureCommonFields(builder, file);
     unsigned int v = CCCreatureStats::SaveSchema(file);
-    AddField(*builder, 0x3f51, v | 0x60000000);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureStats, v | 0x60000000);
     v = SaveGame::MakeAppearanceCreatureTemplate(file);
-    AddField(*builder, 0x3fc0, v | 0x40000000);
-    AddField(*builder, 0x405d, 10);
-    AddField(*builder, 0x405c, 8);
-    AddField(*builder, 0x405e, 0xe);
-    AddField(*builder, 0x405f, 0);
-    AddField(*builder, 0x4060, 0);
-    AddField(*builder, 0x4061, 5);
+    AddField(*builder, Gff4::FieldId::SavegameAppearance, v | 0x40000000);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureRoamCenter, Gff4::kFieldTypeVector3f);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureRoamRadius, Gff4::kFieldTypeFloat32);
+    AddField(*builder, Gff4::FieldId::SavegameCreaturePoolName, Gff4::kFieldTypeString);
+    AddField(*builder, Gff4::FieldId::SavegameCreaturePoolAvailable, Gff4::kFieldTypeUint8);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureNoPermDeath, Gff4::kFieldTypeUint8);
+    AddField(*builder, Gff4::FieldId::SavegameCreatureTimeSinceDeath, Gff4::kFieldTypeSint32);
 }
 
 // FUNCTION: 0x006B7F50
@@ -10064,7 +10064,7 @@ void __cdecl SaveSchema::AddCRL1Fields(Gff4::Template *builder, Gff4::RootedFile
 {
     AddPartyCreatureFields(builder, file);
     unsigned int t = SaveGame::MakeAppearancePoolTemplate(file);
-    AddField(*builder, 0x3fc0, t | 0x40000000);
+    AddField(*builder, Gff4::FieldId::SavegameAppearance, t | 0x40000000);
 }
 
 // FUNCTION: 0x006B8020
@@ -10080,17 +10080,17 @@ void __cdecl SaveSchema::AddCRP1Fields(Gff4::Template *builder, Gff4::RootedFile
 {
     SaveSchema::AddPartyCreatureFields(builder, file);
     unsigned int v = SaveGame::MakeAppearanceHeroTemplate(file);
-    AddField(*builder, 0x3fc0, v | 0x40000000);
-    AddField(*builder, 0x4236, 0x80000000);
-    AddField(*builder, 0x4237, 0xe);
-    AddField(*builder, 0x4238, 0xe);
-    AddField(*builder, 0x3fcc, 8);
-    AddField(*builder, 0x3fcd, 8);
-    AddField(*builder, 0x3fd0, 8);
-    AddField(*builder, 0x3fd1, 8);
-    AddField(*builder, 0x3fd2, 8);
-    AddField(*builder, 0x3fce, 8);
-    AddField(*builder, 0x3fcf, 8);
+    AddField(*builder, Gff4::FieldId::SavegameAppearance, v | 0x40000000);
+    AddField(*builder, Gff4::FieldId::SavegamePlayerMorph, 0x80000000);
+    AddField(*builder, Gff4::FieldId::SavegamePlayerSoundSet, Gff4::kFieldTypeString);
+    AddField(*builder, Gff4::FieldId::SavegameDefaultSoundSet, Gff4::kFieldTypeString);
+    AddField(*builder, Gff4::FieldId::SavegamePlayerPortraitPitch, Gff4::kFieldTypeFloat32);
+    AddField(*builder, Gff4::FieldId::SavegamePlayerPortraitYaw, Gff4::kFieldTypeFloat32);
+    AddField(*builder, Gff4::FieldId::SavegamePlayerPortraitDistance, Gff4::kFieldTypeFloat32);
+    AddField(*builder, Gff4::FieldId::SavegamePlayerPortraitPositionH, Gff4::kFieldTypeFloat32);
+    AddField(*builder, Gff4::FieldId::SavegamePlayerPortraitPositionV, Gff4::kFieldTypeFloat32);
+    AddField(*builder, Gff4::FieldId::SavegamePlayerPortraitTint, Gff4::kFieldTypeFloat32);
+    AddField(*builder, Gff4::FieldId::SavegamePlayerPortraitExpression, Gff4::kFieldTypeFloat32);
 }
 
 // FUNCTION: 0x006B81C0
