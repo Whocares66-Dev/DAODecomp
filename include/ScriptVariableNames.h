@@ -60,7 +60,7 @@ class ScriptVariableNames
     static void RegisterEntry(Entry *entry);
     static void RegisterWellKnown();
     static Entry *CreateEntry(ScriptVariableNames *, const wchar_t *, unsigned, Entry *);
-    __forceinline Entry *GetEntry(unsigned index)
+    Entry *GetEntry(unsigned index)
     {
         return entries[index];
     }
