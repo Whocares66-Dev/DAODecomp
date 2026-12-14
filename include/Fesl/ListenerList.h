@@ -23,7 +23,7 @@ class ListenerList
         dispatchDepth = 0;
     }
     // Scalar deleting destructor at 0x00433920.
-    virtual ~ListenerList() throw()
+    virtual ~ListenerList()
     {
         entries.clear();
     }

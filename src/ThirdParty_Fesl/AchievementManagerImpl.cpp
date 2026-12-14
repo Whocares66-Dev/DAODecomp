@@ -127,7 +127,7 @@ AwardHistoryList::Compare DAT_00BF1E10 = CompareHistoryDates<AwardHistoryRecord>
 
 } // namespace Fesl
 
-bool FUN_0043CD40(Fesl::AchievementGroup, Fesl::AchievementGroup) throw();
+bool FUN_0043CD40(Fesl::AchievementGroup, Fesl::AchievementGroup);
 
 namespace Fesl
 {
@@ -1938,7 +1938,7 @@ void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, AchievementGra
 // FUNCTION: 0x0043CBE0 eastl::copy_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementDefinitionEntry> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementDefinitionEntry> *>
 // FUNCTION: 0x0043CC90 eastl::copy_backward_impl<0,std::random_access_iterator_tag>::do_copy
 // FUNCTION: 0x0043CD40
-bool FUN_0043CD40(Fesl::AchievementGroup a, Fesl::AchievementGroup b) throw()
+bool FUN_0043CD40(Fesl::AchievementGroup a, Fesl::AchievementGroup b)
 {
     return DAT_00BF1E04(&a, &b) < 0;
 }

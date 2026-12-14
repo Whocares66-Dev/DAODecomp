@@ -13,7 +13,7 @@ class HostResolver
   public:
     struct Callbacks : MemberCallback
     {
-        Callbacks() throw()
+        Callbacks()
         {
             memset(storage.words, 0, sizeof(storage.words));
         }

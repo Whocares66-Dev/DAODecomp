@@ -64,7 +64,7 @@ class ServiceHubImpl : public Fesl::ServiceHub
         }
     }
 
-    virtual ~ServiceHubImpl() throw();                       // slot 0: body 0x0042F830, scalar deleting 0x0042FFB0
+    virtual ~ServiceHubImpl();                               // slot 0: body 0x0042F830, scalar deleting 0x0042FFB0
     virtual Fesl::AccountService *GetService0();             // slot 1, 0x0042F930
     virtual void *GetService8();                             // slot 2, 0x00866CA0
     virtual void *GetService3();                             // slot 3 (folded getter of +0x78)

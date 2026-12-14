@@ -22,7 +22,7 @@ class ServiceHub
   public:
     // Inlined into ::ServiceHubImpl's destructor (0x0042F830); the scalar deleting destructor 0x0041CB50 is emitted
     // with it.
-    virtual ~ServiceHub() throw()
+    virtual ~ServiceHub()
     {
     }
     virtual AccountService *GetService0() = 0;

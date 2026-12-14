@@ -23,7 +23,7 @@ class PoolNodeList
         freeCount = 0;
     }
     // Scalar deleting destructor 0x00442A50.
-    virtual ~PoolNodeList() throw()
+    virtual ~PoolNodeList()
     {
         Clear();
         pool.ReleaseAll();

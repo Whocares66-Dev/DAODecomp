@@ -65,7 +65,7 @@ class HostResolverImpl : public HostResolver, public IdleListener
         int port;
         DirtySDK::SocketLookupRec *lookup;
 
-        Entry() throw()
+        Entry()
         {
             callbacks.Clear();
             port = 0;

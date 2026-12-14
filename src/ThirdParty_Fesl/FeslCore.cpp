@@ -2193,7 +2193,7 @@ void ClubManagerParametersImpl::Dump() const
 }
 
 // FUNCTION: 0x0041EFD0
-ClubManagerParametersImpl::~ClubManagerParametersImpl() throw()
+ClubManagerParametersImpl::~ClubManagerParametersImpl()
 {
     if (clubAttributes.storage)
     {
@@ -4466,7 +4466,7 @@ void Fesl::DebugImpl::Disable()
 }
 
 // FUNCTION: 0x00422C90
-Fesl::DebugImpl::~DebugImpl() throw()
+Fesl::DebugImpl::~DebugImpl()
 {
     if (buffer)
     {
@@ -4490,7 +4490,7 @@ void FUN_00422CF0(Fesl::DomainPartition *out, Fesl::TxnPacket *fields)
 }
 
 // FUNCTION: 0x00422E30
-void Fesl::DomainPartition::Parse(const char *path) throw()
+void Fesl::DomainPartition::Parse(const char *path)
 {
     char *self = components[0];
     char buffer[100];
@@ -7479,7 +7479,7 @@ void Fesl::AriesConnection::SetListener(FeslAriesConnectionListener *value)
 namespace Fesl
 {
 // FUNCTION: 0x00426DE0
-ChunkService::ChunkService(ServiceHubImpl *hub) throw() : HubService(hub)
+ChunkService::ChunkService(ServiceHubImpl *hub) : HubService(hub)
 {
     if (!g_chunkCommandsInitialized)
     {
@@ -11271,7 +11271,7 @@ void TransactorImpl::Idle(int now)
 // Reports services and managers that were not cleaned up; the members' destructors free the registration tree and
 // the vector's overflow storage.
 // FUNCTION: 0x0042F830
-ServiceHubImpl::~ServiceHubImpl() throw()
+ServiceHubImpl::~ServiceHubImpl()
 {
     for (int i = 0; i < 19; ++i)
         if (services[i])

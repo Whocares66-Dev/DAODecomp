@@ -31,10 +31,10 @@ class ClubManagerParametersImpl : public ClubManagerParameters
     {
         return clubMemberAttributes.Names();
     }
-    virtual ~ClubManagerParametersImpl() throw(); // 0x0041EFD0, deleting entry
-                                                  // 0x004240C0
-    virtual void SetMaxMyClubCount(int count);    // 0x00423EF0
-    virtual int GetMaxMyClubCount() const;        // 0x0041F060
+    virtual ~ClubManagerParametersImpl();      // 0x0041EFD0, deleting entry
+                                               // 0x004240C0
+    virtual void SetMaxMyClubCount(int count); // 0x00423EF0
+    virtual int GetMaxMyClubCount() const;     // 0x0041F060
 
     void Dump() const; // 0x0041EF10
 

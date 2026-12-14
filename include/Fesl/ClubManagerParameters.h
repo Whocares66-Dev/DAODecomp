@@ -16,7 +16,7 @@ class ClubManagerParameters
     virtual void SetClubMemberAttributes(const char **attributes, unsigned count) = 0;
     virtual unsigned GetClubMemberAttributeCount() const = 0;
     virtual const char *const *GetClubMemberAttributes() const = 0;
-    virtual ~ClubManagerParameters() throw()
+    virtual ~ClubManagerParameters()
     {
     }
 };
