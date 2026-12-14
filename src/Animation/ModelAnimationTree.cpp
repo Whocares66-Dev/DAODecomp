@@ -13,7 +13,6 @@ using namespace Animation;
 
 extern template void std::vector<Animation::ClipContribution>::resize(unsigned);
 extern template void std::vector<Animation::BlendNode>::resize(unsigned);
-template __declspec(noinline) void std::vector<unsigned>::push_back(const unsigned &);
 
 // FUNCTION: 0x00813630
 float ModelAnimationTree::GetWeightByName(const wchar_t *name)
@@ -617,8 +616,12 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
             if (!node.childCount && entry.clipId != 0xffff)
             {
                 pathWeight = entry.tween.currentWeight;
-                for (unsigned parent = node.parent; pathWeight > 0.0f && parent != ~0u; parent = nodes[parent].parent)
+                unsigned parent = node.parent;
+                while (pathWeight > 0.0f && parent != ~0u)
+                {
                     pathWeight *= entries[parent].tween.currentWeight;
+                    parent = nodes[parent].parent;
+                }
             }
             else
             {

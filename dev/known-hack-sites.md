@@ -355,7 +355,7 @@ helper written in place); the listed function changed each time.
 | src/Animation/AnimationManager.cpp | noinline | list push_back / pair / size | AddEvent 0x0080EFF0, TakeEventsFor, GetMemoryFootprint |
 | src/Animation/FacialAnimationPlayer.cpp | forceinline | `MakeClosest`, `Slerp`, `BlendBonePoses`, `EvaluateBone` | NONMATCHING ApplyPose 0x0084F550 (each one alone: 1920-3054 bytes differ against the registered 416) |
 | src/Animation/ModelAnimation.cpp | forceinline | `SampledEvent::Read` / `Emit` (and the `EventLookup` placement new) | SweepEvents 0x00815990 (plain locals for the reader: 1427-1430 vs 1360 bytes) |
-| src/Animation/ModelAnimationTree.cpp | noinline / forceinline | `vector<unsigned>::resize`/`push_back`; `AppendContribution` | CollectActiveClips 0x008149D0 (plain `inline` helper: 1306 vs 1473 bytes) |
+| src/Animation/ModelAnimationTree.cpp | forceinline | `AppendContribution` (two call sites, both expanded in the exe) | CollectActiveClips 0x008149D0 (plain `inline` helper: 1296 vs 1473 bytes, called out of line) |
 | src/Animation/MovementAnimController.cpp | noinline / forceinline | `ECDynArray<MovementAnimId>` constructor, `SetBlankAnimation` | s_runAnimIds/s_walkAnimIds initializers, PlayTransition 0x00A6A300 |
 | src/Animation/PartConfig.cpp | forceinline | `ApplyDegreeTuningToPart`, `ComputePartLimitsInDegrees` | ApplyDegreeTuning 0x007F5FB0, ComputeLimitsInDegrees 0x007F6170 |
 | include/MovementAnimController.h | forceinline | `Data::Data(AnimBase *)` | MovementAnimController constructor 0x00A69EC0 (132 vs 453 bytes) |
