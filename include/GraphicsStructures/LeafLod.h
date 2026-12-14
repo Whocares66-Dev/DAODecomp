@@ -26,7 +26,7 @@ struct LeafCard
     float pivotY;
     float angleX;
     float angleY;
-    const float *texCoords;
+    const float (*texCoords)[2];
     int unk1C;
     const LeafMesh *mesh;
 };
@@ -43,13 +43,11 @@ struct LeafLod
     const float *centerCoords;
     int unk20;
     const float *windWeights;
-    const float *cornerCoords;
+    const float *cornerNormals;
     const float *binormals;
     const float *tangents;
-    const float *windWeights1;
-    const float *windWeights2;
-    const unsigned char *windMatrices1;
-    const unsigned char *windMatrices2;
+    const float *windMatrixWeights[2];
+    const unsigned char *windMatrixIndices[2];
     const LeafCard *cards;
 };
 
