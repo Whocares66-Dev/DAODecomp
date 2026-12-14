@@ -60,7 +60,6 @@ bool ECResMan::RIMSource::RequestRead(Resource *resource, unsigned int a, Multit
     return result;
 }
 
-// From src/Resources/0x004CC1E0_ECResMan_ResourceSource_GetFileName.cpp
 // FUNCTION: 0x004CC1E0
 ECBase::ECString ECResMan::ResourceSource::GetFileName()
 {
@@ -402,11 +401,9 @@ bool ECResMan::RIMSource::FinishLoad()
 
 // FUNCTION: 0x004CD370 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString*,Resource*>>::erase(std::list<std::pair<ECBase::ECString * const, Resource *>, std::allocator<std::pair<ECBase::ECString * const, Resource *> > >::_Iterator<1>)
 
-// Keep these cursor operations out of line for the archive's texture scan.
 // FUNCTION: 0x004CD5E0 ECBase::ECHashMap<ECBase::ECString*,Resource*>::GetFirst
 
 // FUNCTION: 0x004CD610 ECBase::ECHashMap<ECBase::ECString*, Resource*>::GetValue
-template __declspec(noinline) Resource *&ECBase::ECHashMap<ECBase::ECString *, Resource *>::GetValue(Cursor &cursor);
 
 // FUNCTION: 0x004CD710 std::vector<Resource>::erase
 

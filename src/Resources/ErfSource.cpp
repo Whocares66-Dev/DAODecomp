@@ -1,6 +1,5 @@
 #include "PCH/ResourcesPCH.h"
 #include "ECBase/AssignCursor.h"
-#include "dao_vc8_intrin.h"
 #include "CBWCBlowFish.h"
 #include "ECResMan/ErfSource.h"
 #include "ECResMan/ReadRequestTask.h"
@@ -49,7 +48,7 @@ struct ErfHeaderV22
     unsigned int unknown;
     unsigned int flags;
     unsigned int moduleId;
-    unsigned int digest[4];
+    unsigned char digest[16];
 };
 
 // FUNCTION: 0x004D03D0
@@ -79,7 +78,7 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
                             int prev = name.find_last_of(L".", dot - 1);
                             if (prev > 0)
                             {
-                                if (name.CheckedSubstring(prev, dot - prev).ToLowerAscii().operator==(L".gpu"))
+                                if (name.CheckedSubstring(prev, dot - prev).ToLowerAscii() == L".gpu")
                                     *outFlags |= 0x10;
                             }
                         }
@@ -97,21 +96,18 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
                             int prev = name.find_last_of(L".", dot - 1);
                             if (prev > 0)
                             {
-                                if (name.CheckedSubstring(prev, dot - prev).ToLowerAscii().operator==(L".gpu"))
+                                if (name.CheckedSubstring(prev, dot - prev).ToLowerAscii() == L".gpu")
                                     *outFlags |= 0x10;
                             }
                         }
                         unk90 = h22.flags;
                         id = h22.moduleId;
                         unk8C = 1;
-                        ((volatile unsigned *)keyCheck)[0] = h22.digest[0];
-                        ((unsigned *)keyCheck)[1] = h22.digest[1];
-                        ((unsigned *)keyCheck)[2] = h22.digest[2];
-                        ((unsigned *)keyCheck)[3] = h22.digest[3];
-                        _ReadWriteBarrier();
+                        for (int i = 0; i < 16; ++i)
+                            keyCheck[i] = h22.digest[i];
                         if (cipher != 0)
                         {
-                            ::operator delete(cipher);
+                            delete cipher;
                             cipher = 0;
                         }
                         unsigned int kind = unk90 & 0xf0;
@@ -208,28 +204,17 @@ bool ECResMan::ErfSource::SetKeyFromPassword(ECBase::ECString *password)
         md5.HashString(password, local);
     }
     bool result = true;
-    int i = 0;
-    do
+    for (int i = 0; i < 16; ++i)
     {
-        unsigned char c = local[i];
-        if (c != keyCheck[i])
-            goto fail;
-        i = i + 1;
-    } while (i < 16);
+        if (local[i] != keyCheck[i])
+            return false;
+    }
     if (cipher != 0)
     {
-        unsigned long long v = password->ToInt64();
-        key0 = static_cast<int>(v);
-        key1 = static_cast<int>(v >> 32);
-        if (v != 0)
-        {
-            result = true;
-        }
-        else
-        {
-        fail:
-            result = false;
-        }
+        unsigned long long key = password->ToInt64();
+        key0 = static_cast<int>(key);
+        key1 = static_cast<int>(key >> 32);
+        result = key != 0;
     }
     return result;
 }
@@ -250,7 +235,7 @@ ECResMan::ErfSource::~ErfSource()
     }
     if (cipher != 0)
     {
-        ::operator delete(cipher);
+        delete cipher;
         cipher = 0;
     }
 }
@@ -289,12 +274,10 @@ bool ECResMan::ErfSource::Empty(bool a, bool b)
                     all = false;
                 }
             } while (it.second);
-            if (!all)
-                goto unlock;
         }
-        resources.Clear(false);
+        if (all)
+            resources.Clear(false);
     }
-unlock:
     Unlock();
     return true;
 }
@@ -514,16 +497,16 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *inputName, unsigned int size)
 }
 
 // FUNCTION: 0x004D19D0
-ECResMan::ErfSource::ErfSource(const ECBase::ECString *name, unsigned int arg2, unsigned int arg3)
-    : ResourceSource(*name, arg2, static_cast<unsigned char>(arg3)), unk8C(0), unk90(0), id(0), cipher(0), key0(0),
+ECResMan::ErfSource::ErfSource(const ECBase::ECString *name, unsigned int priority, unsigned int flags)
+    : ResourceSource(*name, priority, static_cast<unsigned char>(flags)), unk8C(0), unk90(0), id(0), cipher(0), key0(0),
       key1(0), resources(0)
 {
     if (OpenFile() == 1)
     {
-        arg3 = 0;
-        arg2 = 0;
-        unsigned short flags = 0;
-        if (ReadHeader(&arg3, &arg2, &flags) == 1 && arg2 == 0)
+        unsigned int count = 0;
+        unsigned int unused = 0;
+        unsigned short nameFlags = 0;
+        if (ReadHeader(&count, &unused, &nameFlags) == 1 && unused == 0)
         {
             if (unk90 != 0)
             {
@@ -531,7 +514,7 @@ ECResMan::ErfSource::ErfSource(const ECBase::ECString *name, unsigned int arg2, 
                 {
                     if (EclipseGame::Get()->GetOnlineFeatures()->UnlockErfSource(this))
                     {
-                        if (ReadDirectory(arg3, 0) == 1)
+                        if (ReadDirectory(count, 0) == 1)
                             open = true;
                     }
                     else
@@ -542,7 +525,7 @@ ECResMan::ErfSource::ErfSource(const ECBase::ECString *name, unsigned int arg2, 
             }
             else
             {
-                if (ReadDirectory(arg3, 0) == 1)
+                if (ReadDirectory(count, 0) == 1)
                     open = true;
             }
         }
