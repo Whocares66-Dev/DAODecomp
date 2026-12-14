@@ -11,9 +11,9 @@
  "frame-layout struct": 19,
  "slot union": 0,
  "bound temporary": 0,
- "forced barrier": 39,
+ "forced barrier": 38,
  "forced volatile": 49,
- "forced noinline": 223,
- "forced inline": 303,
+ "forced noinline": 182,
+ "forced inline": 225,
  "duplicate definition": 0
 }
