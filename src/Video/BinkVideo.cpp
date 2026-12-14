@@ -9,6 +9,7 @@
 #include "BinkVideo.h"
 #include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
+#include "Graphics/DeviceState.h"
 #include "Graphics/MaterialShaderManager.h"
 #include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DVertexShader.h"
@@ -203,9 +204,9 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, in
 {
     FrameTextures &textures = frame->textures[frame->info.FrameNum];
 
-    dev->SetRenderState(0, 0);
-    dev->SetRenderState(3, 0);
-    dev->SetRenderState(7, 0x17);
+    dev->SetRenderState(Graphics::DS_ZENABLE, Graphics::ZBUFFERENABLE_FALSE);
+    dev->SetRenderState(Graphics::DS_ZWRITEENABLE, 0);
+    dev->SetRenderState(Graphics::DS_CULLMODE, Graphics::CULL_NONE);
 
     const bool hasAlpha = textures.alpha != 0;
     if (hasAlpha)
@@ -217,29 +218,29 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, in
         dev->vfunction72(textures.cr, BinkVideo::s_alphaPsCrplane);
         dev->vfunction72(textures.cb, BinkVideo::s_alphaPsCbplane);
         dev->vfunction72(textures.alpha, BinkVideo::s_alphaPsAplane);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsYplane, 3, 7);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsYplane, 4, 7);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsYplane, 0, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsYplane, 1, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsYplane, 2, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCrplane, 3, 7);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCrplane, 4, 7);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCrplane, 0, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCrplane, 1, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCrplane, 2, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCbplane, 3, 7);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCbplane, 4, 7);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCbplane, 0, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCbplane, 1, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCbplane, 2, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsAplane, 3, 7);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsAplane, 4, 7);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsAplane, 0, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsAplane, 1, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsAplane, 2, 2);
-        dev->SetRenderState(0xb, 1);
-        dev->SetRenderState(5, 0xc);
-        dev->SetRenderState(6, 0xd);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsYplane, Graphics::SAMP_MAGFILTER, Graphics::TEXFILT_LINEAR);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsYplane, Graphics::SAMP_MINFILTER, Graphics::TEXFILT_LINEAR);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsYplane, Graphics::SAMP_ADDRESSU, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsYplane, Graphics::SAMP_ADDRESSV, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsYplane, Graphics::SAMP_ADDRESSW, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCrplane, Graphics::SAMP_MAGFILTER, Graphics::TEXFILT_LINEAR);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCrplane, Graphics::SAMP_MINFILTER, Graphics::TEXFILT_LINEAR);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCrplane, Graphics::SAMP_ADDRESSU, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCrplane, Graphics::SAMP_ADDRESSV, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCrplane, Graphics::SAMP_ADDRESSW, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCbplane, Graphics::SAMP_MAGFILTER, Graphics::TEXFILT_LINEAR);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCbplane, Graphics::SAMP_MINFILTER, Graphics::TEXFILT_LINEAR);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCbplane, Graphics::SAMP_ADDRESSU, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCbplane, Graphics::SAMP_ADDRESSV, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsCbplane, Graphics::SAMP_ADDRESSW, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsAplane, Graphics::SAMP_MAGFILTER, Graphics::TEXFILT_LINEAR);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsAplane, Graphics::SAMP_MINFILTER, Graphics::TEXFILT_LINEAR);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsAplane, Graphics::SAMP_ADDRESSU, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsAplane, Graphics::SAMP_ADDRESSV, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsAplane, Graphics::SAMP_ADDRESSW, Graphics::TEXADD_CLAMP);
+        dev->SetRenderState(Graphics::DS_ALPHABLENDENABLE, 1);
+        dev->SetRenderState(Graphics::DS_SRCBLEND, Graphics::BLEND_SRCALPHA);
+        dev->SetRenderState(Graphics::DS_DESTBLEND, Graphics::BLEND_INVSRCALPHA);
     }
     else
     {
@@ -249,30 +250,34 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, in
         dev->vfunction72(textures.y, BinkVideo::s_noAlphaPsYplane);
         dev->vfunction72(textures.cr, BinkVideo::s_noAlphaPsCrplane);
         dev->vfunction72(textures.cb, BinkVideo::s_noAlphaPsCbplane);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsYplane, 3, 7);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsYplane, 4, 7);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsYplane, 0, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsYplane, 1, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsYplane, 2, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCrplane, 3, 7);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCrplane, 4, 7);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCrplane, 0, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCrplane, 1, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCrplane, 2, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCbplane, 3, 7);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCbplane, 4, 7);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCbplane, 0, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCbplane, 1, 2);
-        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCbplane, 2, 2);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsYplane, Graphics::SAMP_MAGFILTER, Graphics::TEXFILT_LINEAR);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsYplane, Graphics::SAMP_MINFILTER, Graphics::TEXFILT_LINEAR);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsYplane, Graphics::SAMP_ADDRESSU, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsYplane, Graphics::SAMP_ADDRESSV, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsYplane, Graphics::SAMP_ADDRESSW, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCrplane, Graphics::SAMP_MAGFILTER,
+                                      Graphics::TEXFILT_LINEAR);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCrplane, Graphics::SAMP_MINFILTER,
+                                      Graphics::TEXFILT_LINEAR);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCrplane, Graphics::SAMP_ADDRESSU, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCrplane, Graphics::SAMP_ADDRESSV, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCrplane, Graphics::SAMP_ADDRESSW, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCbplane, Graphics::SAMP_MAGFILTER,
+                                      Graphics::TEXFILT_LINEAR);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCbplane, Graphics::SAMP_MINFILTER,
+                                      Graphics::TEXFILT_LINEAR);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCbplane, Graphics::SAMP_ADDRESSU, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCbplane, Graphics::SAMP_ADDRESSV, Graphics::TEXADD_CLAMP);
+        dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCbplane, Graphics::SAMP_ADDRESSW, Graphics::TEXADD_CLAMP);
         if (0.9990000128746033 <= alpha)
         {
-            dev->SetRenderState(0xb, 0);
+            dev->SetRenderState(Graphics::DS_ALPHABLENDENABLE, 0);
         }
         else
         {
-            dev->SetRenderState(0xb, 1);
-            dev->SetRenderState(5, 0xc);
-            dev->SetRenderState(6, 0xd);
+            dev->SetRenderState(Graphics::DS_ALPHABLENDENABLE, 1);
+            dev->SetRenderState(Graphics::DS_SRCBLEND, Graphics::BLEND_SRCALPHA);
+            dev->SetRenderState(Graphics::DS_DESTBLEND, Graphics::BLEND_INVSRCALPHA);
         }
     }
 
