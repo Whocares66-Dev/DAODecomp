@@ -1729,7 +1729,6 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0057BA00	GraphicsStructures::ObjectNodeCrust::`scalar deleting destructor'`adjustor{12}'	Rendering	??_EObjectNodeCrust@GraphicsStructures@@WM@AEPAXI@Z	?	?	3	
 0x0057BA10	GraphicsStructures::ObjectNodeCrust::`scalar deleting destructor'	Rendering	??_GObjectNodeCrust@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	3	
 0x0057BA30	GraphicsStructures::ObjectNodeCrust::UpdateWorldTransform	Rendering	?UpdateWorldTransform@ObjectNodeCrust@GraphicsStructures@@UAEXPAX00@Z	virtual	__thiscall	1	
-0x0057BDF0	Vector3::NormalizedPair	Core	_FUN_0057BDF0	free	__cdecl	1	
 0x0057CF10	GraphicsStructures::ObjectNodeMeshBlueprint::`scalar deleting destructor'	Rendering	??_GObjectNodeMeshBlueprint@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	2	
 0x0057E570	GraphicsStructures::MeshChunk::`scalar deleting destructor'	Rendering	??_GMeshChunk@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	3	
 0x0057EEC0	GraphicsStructures::MeshBuilderGFF::`scalar deleting destructor'	Rendering	??_GMeshBuilderGFF@GraphicsStructures@@UAEPAXI@Z	virtual	__thiscall	3	

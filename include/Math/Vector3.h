@@ -49,7 +49,8 @@ struct Vector3
     static Vector3 *__cdecl Normalized(Vector3 *out,
                                        const Vector3 &v); // 0x0057BEC0 (rsqrtss, SpriteParticle)
     static Vector3f Normalized(const Vector3f &v);        // 0x00451A30, aligned input and result
-    static void __cdecl NormalizedPair(const Vector3 &a, const Vector3 &b, float *outA, float *outB); // 0x0057BDF0
+    static void __cdecl NormalizedPair(const Vector3 &a, const Vector3 &b, Vector3f &outA,
+                                       Vector3f &outB);            // 0x0057BDF0
     static Vector3 __cdecl Normalized(const Vector3 &v);           // 0x00451A30 (return-by-value ABI)
     template <class V> static bool Equals(const V *a, const V *b); // 0x004D4EB0, xyz only
     template <class V> static Math::Vector4f *NormalizedOrXAxis(Math::Vector4f *out, const V *in); // 0x004EDE50

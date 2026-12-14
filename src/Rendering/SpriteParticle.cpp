@@ -73,23 +73,23 @@ GraphicsStructures::SpriteParticle::SpriteParticle()
 // FUNCTION: 0x0057BD90
 void GraphicsStructures::SpriteParticle::GetAxisA(Vector3f &out)
 {
-    out.simd = axisA;
+    out = axisAVector;
 }
 
 // FUNCTION: 0x0057BDB0
 void GraphicsStructures::SpriteParticle::GetAxisB(Vector3f &out)
 {
-    out.simd = axisB;
+    out = axisBVector;
 }
 
 // FUNCTION: 0x0057BDD0
 void GraphicsStructures::SpriteParticle::GetNormal(Vector3f &out)
 {
-    out.simd = normal;
+    out = normalVector;
 }
 
 // FUNCTION: 0x0057BDF0
-inline void __cdecl Vector3::NormalizedPair(const Vector3 &a, const Vector3 &b, float *outA, float *outB)
+inline void __cdecl Vector3::NormalizedPair(const Vector3 &a, const Vector3 &b, Vector3f &outA, Vector3f &outB)
 {
     const float lengthSqA = a.Dot(a);
     const float lengthSqB = b.Dot(b);
@@ -107,13 +107,13 @@ inline void __cdecl Vector3::NormalizedPair(const Vector3 &a, const Vector3 &b, 
     values.m128_f32[0] = invLengthA * a.x;
     values.m128_f32[1] = invLengthA * a.y;
     values.m128_f32[2] = invLengthA * a.z;
-    _mm_store_ps(outA, values);
+    outA.simd = values;
 
     const float invLengthB = factors.m128_f32[1];
     values.m128_f32[0] = b.x * invLengthB;
     values.m128_f32[1] = b.y * invLengthB;
     values.m128_f32[2] = b.z * invLengthB;
-    _mm_store_ps(outB, values);
+    outB.simd = values;
 }
 
 // FUNCTION: 0x0057BEC0
@@ -328,17 +328,16 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
         Vector3::NormalizedPair(
             Negate(vectors.negativeAxis, velocity),
             *Vector3::Cross(&velocityAxis.xyz, &Negate(vectors.axis.xyz, velocity), &context->cameraForward.xyz),
-            axisA.m128_f32, axisB.m128_f32);
-        normalVector = LoadAlignedXYZ(Vector3::Cross(&velocityNormal.xyz, &axisAVector.xyz, &axisBVector.xyz));
+            axisAVector, axisBVector);
+        normalVector = *Vector3::Cross(&velocityNormal, &axisAVector, &axisBVector);
         break;
     }
     case 4: {
         axisDirection = position - context->cameraPosition;
         const Vector3 &down = Negate(vectors.negativeAxis, Vector3f::UnitZ());
         Vector3::NormalizedPair(Negate(vectors.axis.xyz, Vector3f::UnitZ()),
-                                *Vector3::Cross(&originAxis.xyz, &down, &axisDirection.xyz), axisA.m128_f32,
-                                axisB.m128_f32);
-        normalVector = LoadAlignedXYZ(Vector3::Cross(&rotatedAxis.xyz, &axisAVector.xyz, &axisBVector.xyz));
+                                *Vector3::Cross(&originAxis.xyz, &down, &axisDirection.xyz), axisAVector, axisBVector);
+        normalVector = *Vector3::Cross(&rotatedAxis, &axisAVector, &axisBVector);
         break;
     }
     }
@@ -362,8 +361,7 @@ static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &
         p.axisBVector = Vector3::RotateAboutAxis(&spinAxesUp, p.axisBVector.xyzw, p.normalVector.xyzw, angle)->v;
         Vector3f inner(Vector3f::Uninitialized);
         Vector3f basis(Vector3f::Uninitialized);
-        Vector3::Cross(&basis.xyz, &direction.xyz,
-                       Vector3::Cross(&inner.xyz, &direction.xyz, &context.cameraForward.xyz));
+        Vector3::Cross(&basis, &direction, Vector3::Cross(&inner, &direction, &context.cameraForward));
         Quaternion rotation = Quaternion::FromTo(&axis.x, &basis.x);
         axis = basis;
         Math::Vector4f rotatedA, rotatedB;
@@ -376,8 +374,8 @@ static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &
         const Vector3f basis = -direction;
         Negate(direction.xyz, direction);
         Vector3f difference = p.position - context.cameraPosition;
-        Vector3::NormalizedPair(direction.xyz, *Vector3::Cross(&side.xyz, &basis.xyz, &difference.xyz),
-                                p.axisA.m128_f32, p.axisB.m128_f32);
+        Vector3::NormalizedPair(direction.xyz, Vector3::Cross(&side, &basis, &difference)->xyz, p.axisAVector,
+                                p.axisBVector);
         return false;
     }
 }
@@ -434,7 +432,7 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(EmitterUpdateContext 
     default:
         return;
     }
-    Vector3::NormalizedPair(axisAVector.xyz, axisBVector.xyz, axisA.m128_f32, axisB.m128_f32);
+    Vector3::NormalizedPair(axisAVector.xyz, axisBVector.xyz, axisAVector, axisBVector);
 }
 
 // folded in the exe with Stub::NoOp (0x005BDCF0)
