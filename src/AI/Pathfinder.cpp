@@ -141,25 +141,9 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const Math::Vector4f &from, const 
             for (int b = -1; b <= 1; ++b)
             {
                 unsigned char kind = g->CellKind(row + a, b + col);
-                if (kind < 8 && kind != 7)
+                if (kind >= 8 || kind == 7 || (kind == 6 && flag0C0 == 0 && flagA == 0) ||
+                    (kind == 5 && flag0C0 != 0 && flagA == 0))
                 {
-                    if (kind == 6)
-                    {
-                        if (flag0C0 == 0)
-                        {
-                            if (flagA == 0)
-                                goto blocked;
-                        }
-                    }
-                    else if (kind == 5 && flag0C0 != 0)
-                    {
-                        if (flagA == 0)
-                            goto blocked;
-                    }
-                }
-                else
-                {
-                blocked:
                     if (tooWide)
                         return false;
                     if (a == 0 && b == 0)

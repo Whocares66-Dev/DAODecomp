@@ -464,13 +464,17 @@ bool FineSearch::Search(SearchEnvironment *environment, unsigned start, unsigned
     HeapPush(start, &initialCost);
 
     unsigned current;
+    bool found = false;
     while (keepGoing)
     {
         current = HeapFront();
         HeapPop();
         ++expansions;
         if (current == goal)
-            goto found;
+        {
+            found = true;
+            break;
+        }
         successors.resize(0, 0);
         environment->GetSuccessors(current, &successors);
         std::vector<unsigned>::iterator it;
@@ -496,12 +500,15 @@ bool FineSearch::Search(SearchEnvironment *environment, unsigned start, unsigned
         if (HeapSize() <= 0)
             break;
     }
-    keepGoing = false;
-    BuildPath(environment, keptNode, outPath);
-    goto cleanup;
-found:
-    BuildPath(environment, current, outPath);
-cleanup:
+    if (found)
+    {
+        BuildPath(environment, current, outPath);
+    }
+    else
+    {
+        keepGoing = false;
+        BuildPath(environment, keptNode, outPath);
+    }
     Clear();
     return keepGoing;
 }

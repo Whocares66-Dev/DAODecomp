@@ -509,47 +509,28 @@ int GroupHostility::ForScript_SetGroupHostility(unsigned int a, unsigned int b, 
     {
         row = FindHostilityRow(a);
         if (row == 0)
-        {
             row = FindOrCreateHostilityRow(a);
-            if (row == 0)
-            {
-                goto done;
-            }
-        }
-        if (c == 1)
+        if (row != 0)
         {
-            row->AddHostileGroup(b);
-        }
-        else
-        {
-            row->RemoveHostileGroup(b);
+            if (c == 1)
+                row->AddHostileGroup(b);
+            else
+                row->RemoveHostileGroup(b);
         }
     }
-    else
+    else if (b > a)
     {
-        if (b <= a)
-        {
-            goto done;
-        }
         row = FindHostilityRow(b);
         if (row == 0)
-        {
             row = FindOrCreateHostilityRow(b);
-            if (row == 0)
-            {
-                goto done;
-            }
-        }
-        if (c == 1)
+        if (row != 0)
         {
-            row->AddHostileGroup(a);
-        }
-        else
-        {
-            row->RemoveHostileGroup(a);
+            if (c == 1)
+                row->AddHostileGroup(a);
+            else
+                row->RemoveHostileGroup(a);
         }
     }
-done:
     RefreshPerceptionForGroupChange(a, b);
     return 1;
 }
