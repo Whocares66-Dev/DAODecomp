@@ -16,7 +16,7 @@ Functions that stay out of line (exe evidence: a `call` to the member where defa
   `CVirtualMachineStack::WriteArrayElement` (0x00A2EC20). All six call `size()` at 0x0067D390
   and use the single-argument `resize` when growing. Without the inline-depth limit VC8 calls the
   two-argument overload. The switch itself matches directly in `WriteArrayElement`.
-- CProjectileManager.cpp uses an explicit out-of-line instantiation of `std::list<unsigned int>::size`.
+- CProjectileManager.cpp uses `extern template` for `std::list<unsigned int>::size` from CCObject.cpp.
   The call at 0x00679D61 goes to 0x007B51E0.
 - InputMapper.cpp emits the `noinline` instantiations of `std::list<unsigned int>::push_back` and
   `std::pair<std::list<unsigned int>::iterator, bool>::pair`. InputBinding.cpp declares them with

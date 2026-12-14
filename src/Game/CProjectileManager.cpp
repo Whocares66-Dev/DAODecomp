@@ -24,8 +24,8 @@ typedef ECBase::ECList<unsigned int>::Cursor ActiveCursor;
 
 template __declspec(noinline) ActiveCursor::pair(); // 0x005389F0
 
-template __declspec(noinline) std::list<unsigned int>::size_type std::list<unsigned int>::size() const; // 0x007B51E0
-template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value);       // 0x00698C30
+extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;         // 0x007B51E0
+template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
 
 // From src/Game/0x00679670_CProjectile_New.cpp
 // FUNCTION: 0x00679670
