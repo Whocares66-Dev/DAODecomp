@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECList.h"
 #include "ECBase/ECString.h"
 
 namespace ECFileAccess
@@ -22,7 +23,7 @@ inline DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirec
 }
 } // namespace ECFileAccess
 
-#if defined(DAO_ECLIST_DEFINED) && !defined(DAO_ECLIST_DIRECTORY_ENTRY_SPECIALIZED)
+#ifndef DAO_ECLIST_DIRECTORY_ENTRY_SPECIALIZED
 namespace ECBase
 {
 template <> inline __declspec(noinline) ECList<ECFileAccess::DirectoryEntry>::~ECList()

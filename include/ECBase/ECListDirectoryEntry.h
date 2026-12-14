@@ -6,8 +6,10 @@
 namespace ECBase
 {
 // Explicit specialization declaring 0x004CEEA0 (ValueOrDefault) for DirectorySource.cpp
-// without adding a member declaration to the primary ECList<T> template in ECBase/ECList.h
-// (which shifts VC8's internal symbol IDs in Store::Store and BuildPrimitiveBlueprint).
+// without adding a member declaration to the primary ECList<T> template in ECBase/ECList.h:
+// one more member there flips the declaration-count ties (dev/linking.md) of
+// PortraitRenderer::ReadPortraitRow 0x007F3740, InputMapper::Dispatch 0x0087D690 and
+// TreeInstanceArray::Resize 0x00A289C0.
 template <> class ECList<ECFileAccess::DirectoryEntry> : public std::list<ECFileAccess::DirectoryEntry>
 {
   public:

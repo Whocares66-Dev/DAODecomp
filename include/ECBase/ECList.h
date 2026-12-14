@@ -1,5 +1,4 @@
 #pragma once
-#define DAO_ECLIST_DEFINED
 #include <algorithm>
 #include <list>
 #include <utility>
