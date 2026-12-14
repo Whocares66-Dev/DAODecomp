@@ -29,13 +29,13 @@ class CResRef
     CResRef()
     {
     }
-    __forceinline CResRef(const char *s)
+    CResRef(const char *s)
     {
         FromCString(s);
     }
     // CResRef::FromWideCString 0x00A2A1E0 over the default one
     // (CCCreature 0x006B9620, from L"gen_im_copper.uti")
-    __forceinline CResRef(const wchar_t *s)
+    CResRef(const wchar_t *s)
     {
         FromWideCString(s);
     }
