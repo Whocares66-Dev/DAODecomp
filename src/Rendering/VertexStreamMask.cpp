@@ -9,7 +9,6 @@ Graphics::VertexStreamMask::VertexStreamMask() : bits(0), texcoordSets(0), colou
 {
 }
 
-// From src/Rendering/0x00867ED0_Graphics_VertexStreamMask_Merge.cpp
 // FUNCTION: 0x00867ED0
 void Graphics::VertexStreamMask::Merge(const Graphics::VertexStreamMask &other)
 {
@@ -18,14 +17,12 @@ void Graphics::VertexStreamMask::Merge(const Graphics::VertexStreamMask &other)
     colourSets |= other.colourSets;
 }
 
-// From src/Rendering/0x00867EF0_Graphics_VertexStreamMask_AddUsage.cpp
 // FUNCTION: 0x00867EF0
 void Graphics::VertexStreamMask::AddUsage(int usage)
 {
     bits |= s_usageBit[usage];
 }
 
-// From src/Rendering/0x00867F00_Graphics_VertexStreamMask_AddTexCoord.cpp
 // FUNCTION: 0x00867F00
 void Graphics::VertexStreamMask::AddTexCoord(int set)
 {
@@ -33,7 +30,6 @@ void Graphics::VertexStreamMask::AddTexCoord(int set)
     texcoordSets |= 1u << set;
 }
 
-// From src/Rendering/0x00867F20_Graphics_VertexStreamMask_AddColor.cpp
 // FUNCTION: 0x00867F20
 void Graphics::VertexStreamMask::AddColor(int index)
 {
@@ -50,14 +46,12 @@ void Graphics::VertexStreamMask::SetUsage(unsigned int value)
     bits = value;
 }
 
-// From src/Rendering/0x00867F50_Graphics_VertexStreamMask_SetColors.cpp
 // FUNCTION: 0x00867F50
 void Graphics::VertexStreamMask::SetColors(unsigned char value)
 {
     colourSets = value;
 }
 
-// From src/Rendering/0x00867F60_Graphics_VertexStreamMask_HasUsage.cpp
 // FUNCTION: 0x00867F60
 bool Graphics::VertexStreamMask::HasUsage(int usage) const
 {

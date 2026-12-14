@@ -12,7 +12,6 @@
 
 int Graphics::TextureInternal::s_totalTextureBytes;
 
-// From src/Rendering/0x00554430_Graphics_LockedRect_LockedRect.cpp
 // FUNCTION: 0x00554430
 Graphics::LockedRect::LockedRect()
 {
@@ -20,8 +19,6 @@ Graphics::LockedRect::LockedRect()
     pBits = 0;
 }
 
-// From
-// src/Rendering/0x00554440_Graphics_TextureInternal_RegisterTextureMemory.cpp
 // FUNCTION: 0x00554440
 void Graphics::TextureInternal::RegisterTextureMemory()
 {
@@ -30,7 +27,6 @@ void Graphics::TextureInternal::RegisterTextureMemory()
     s_totalTextureBytes += registeredMemory;
 }
 
-// From src/Rendering/0x00554470_Graphics_TextureInternal_LockMutex.cpp
 // FUNCTION: 0x00554470
 void Graphics::TextureInternal::LockMutex()
 {
@@ -41,14 +37,12 @@ void Graphics::TextureInternal::LockMutex()
     mutex->Lock(-1);
 }
 
-// From src/Rendering/0x005544F0_Graphics_TextureInternal_UnlockMutex.cpp
 // FUNCTION: 0x005544F0
 void Graphics::TextureInternal::UnlockMutex()
 {
     mutex->Unlock();
 }
 
-// From src/Rendering/0x00554500_Graphics_TextureInternal_CopyRectFrom.cpp
 // FUNCTION: 0x00554500
 bool Graphics::TextureInternal::CopyRectFrom(Texture2D *source, const tagRECT *sourceRect,
                                              const tagRECT *destinationRect, int level, int unused)
@@ -56,7 +50,6 @@ bool Graphics::TextureInternal::CopyRectFrom(Texture2D *source, const tagRECT *s
     return false;
 }
 
-// From src/Rendering/0x00554510_Graphics_Texture2D_LockSystemCopy.cpp
 // FUNCTION: 0x00554510
 void Graphics::Texture2D::GetDynamicData(int level, const tagRECT *rect, LockedRect *locked)
 {
@@ -73,7 +66,6 @@ void Graphics::Texture2D::GetDynamicData(int level, const tagRECT *rect, LockedR
     lockedSpan = (GetBytesPerPixel() * rect->right - locked->Pitch) + d;
 }
 
-// From src/Rendering/0x005545C0_Graphics_Texture2D_UnlockTopLevel.cpp
 // FUNCTION: 0x005545C0
 bool Graphics::Texture2D::UnlockTopLevel()
 {
@@ -83,7 +75,6 @@ bool Graphics::Texture2D::UnlockTopLevel()
 
 // FUNCTION: 0x005545D0 General::Token::`scalar deleting destructor'
 
-// From src/Rendering/0x005545F0_Graphics_TextureInternal_TextureInternal.cpp
 // FUNCTION: 0x005545F0
 Graphics::TextureInternal::TextureInternal() : nativeTexture(0), registeredMemory(0), flag1C(false), mutex(0)
 {
@@ -91,7 +82,6 @@ Graphics::TextureInternal::TextureInternal() : nativeTexture(0), registeredMemor
 
 // FUNCTION: 0x00554630 [thunk]:Graphics::TextureInternal::`vector deleting destructor'
 
-// From src/Rendering/0x00554640_Graphics_TextureInternal_TextureInternal.cpp
 // FUNCTION: 0x00554640
 Graphics::TextureInternal::~TextureInternal()
 {
@@ -105,7 +95,6 @@ Graphics::TextureInternal::~TextureInternal()
     s_totalTextureBytes -= registeredMemory;
 }
 
-// From src/Rendering/0x005546F0_Graphics_TextureCubeMap_TextureCubeMap.cpp
 // FUNCTION: 0x005546F0
 Graphics::TextureCubeMap::TextureCubeMap() : Graphics::TextureInternal()
 {
@@ -114,13 +103,11 @@ Graphics::TextureCubeMap::TextureCubeMap() : Graphics::TextureInternal()
 
 // FUNCTION: 0x00554710 [thunk]:Graphics::TextureCubeMap::`vector deleting destructor'
 
-// From src/Rendering/0x00554720_Graphics_TextureCubeMap_TextureCubeMap.cpp
 // FUNCTION: 0x00554720
 Graphics::TextureCubeMap::~TextureCubeMap()
 {
 }
 
-// From src/Rendering/0x00554740_Graphics_TextureVolume_TextureVolume.cpp
 // FUNCTION: 0x00554740
 Graphics::TextureVolume::TextureVolume()
 {
@@ -129,13 +116,11 @@ Graphics::TextureVolume::TextureVolume()
 
 // FUNCTION: 0x00554760 [thunk]:Graphics::TextureVolume::`vector deleting destructor'
 
-// From src/Rendering/0x00554770_Graphics_TextureVolume_TextureVolume.cpp
 // FUNCTION: 0x00554770
 Graphics::TextureVolume::~TextureVolume()
 {
 }
 
-// From src/Rendering/0x00554790_Graphics_Texture2D_Texture2D.cpp
 // FUNCTION: 0x00554790
 Graphics::Texture2D::Texture2D()
 {
@@ -146,7 +131,6 @@ Graphics::Texture2D::Texture2D()
 
 // FUNCTION: 0x005547C0 [thunk]:Graphics::Texture2D::`vector deleting destructor'
 
-// From src/Rendering/0x005547D0_Graphics_Texture2D_Texture2D.cpp
 // FUNCTION: 0x005547D0
 Graphics::Texture2D::~Texture2D()
 {
@@ -154,7 +138,6 @@ Graphics::Texture2D::~Texture2D()
     systemCopy = 0;
 }
 
-// From src/Rendering/0x00554800_Graphics_Texture2D_WriteLevel.cpp
 // FUNCTION: 0x00554800
 bool Graphics::Texture2D::WriteLevel(void *src, int level, int unused)
 {
@@ -178,7 +161,6 @@ bool Graphics::Texture2D::WriteLevel(void *src, int level, int unused)
     return true;
 }
 
-// From src/Rendering/0x005548C0_Graphics_Texture2D_ReadRect.cpp
 // FUNCTION: 0x005548C0
 bool Graphics::Texture2D::ReadRect(const tagRECT *rect, char *buffer, int level, int unused)
 {
@@ -208,7 +190,6 @@ bool Graphics::Texture2D::ReadRect(const tagRECT *rect, char *buffer, int level,
     return true;
 }
 
-// From src/Rendering/0x00554A10_Graphics_Texture2D_WriteRect.cpp
 // FUNCTION: 0x00554A10
 bool Graphics::Texture2D::WriteRect(const tagRECT *rect, char *buffer, int level, int unused)
 {
@@ -240,7 +221,6 @@ bool Graphics::Texture2D::WriteRect(const tagRECT *rect, char *buffer, int level
     return true;
 }
 
-// From src/Rendering/0x00554B10_Graphics_Texture2D_CopyRectFrom.cpp
 // FUNCTION: 0x00554B10
 bool Graphics::Texture2D::CopyRectFrom(Texture2D *srcTexture, const tagRECT *srcRect, const tagRECT *dstRect, int level,
                                        int unused)
@@ -282,7 +262,6 @@ bool Graphics::Texture2D::CopyRectFrom(Texture2D *srcTexture, const tagRECT *src
     return true;
 }
 
-// From src/Rendering/0x00554C50_Graphics_Texture2D_LockTopLevel.cpp
 // FUNCTION: 0x00554C50
 bool Graphics::Texture2D::LockTopLevel(int *width, int *height, int *pitch, void **bits)
 {

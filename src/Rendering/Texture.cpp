@@ -15,7 +15,6 @@ void Graphics::Texture::SetNativeTexture(TextureInternal *tex)
     nativeTexture = tex;
 }
 
-// From src/Rendering/0x0053BF50_Graphics_Texture_GetType.cpp
 // FUNCTION: 0x0053BF50
 int Graphics::Texture::GetType()
 {
@@ -26,7 +25,6 @@ int Graphics::Texture::GetType()
     return nativeTexture->GetKind();
 }
 
-// From src/Rendering/0x0053BF70_Graphics_Texture_BindToStage.cpp
 // FUNCTION: 0x0053BF70
 void Graphics::Texture::BindToStage(int stage, Graphics::GraphicsDriver *driver)
 {
@@ -41,7 +39,6 @@ void Graphics::Texture::BindToStage(int stage, Graphics::GraphicsDriver *driver)
     }
 }
 
-// From src/Rendering/0x0053BFB0_Graphics_Texture_LockMutex.cpp
 // FUNCTION: 0x0053BFB0
 void Graphics::Texture::LockMutex()
 {
@@ -54,7 +51,6 @@ void Graphics::Texture::UnlockMutex()
     mutex14.Unlock();
 }
 
-// From src/Rendering/0x0053BFD0_Graphics_Texture_GetMemoryFootprint.cpp
 // FUNCTION: 0x0053BFD0
 void Graphics::Texture::GetMemoryFootprint(int *first, int *second)
 {
@@ -69,7 +65,6 @@ void Graphics::Texture::GetMemoryFootprint(int *first, int *second)
     }
 }
 
-// From src/Rendering/0x0053C020_Graphics_Texture_CollectResourceFootprint.cpp
 // FUNCTION: 0x0053C020
 void Graphics::Texture::CollectResourceFootprint(MemoryFootprintTally *tally)
 {
@@ -79,7 +74,6 @@ void Graphics::Texture::CollectResourceFootprint(MemoryFootprintTally *tally)
     }
 }
 
-// From src/Rendering/0x0053C040_Graphics_Texture_Lock.cpp
 // FUNCTION: 0x0053C040
 bool Graphics::Texture::Lock(int *width, int *height, int *pitch, void **bits)
 {
@@ -88,7 +82,6 @@ bool Graphics::Texture::Lock(int *width, int *height, int *pitch, void **bits)
     return nativeTexture->LockTopLevel(width, height, pitch, bits);
 }
 
-// From src/Rendering/0x0053C060_Graphics_Texture_Unlock.cpp
 // FUNCTION: 0x0053C060
 bool Graphics::Texture::Unlock()
 {
@@ -97,7 +90,6 @@ bool Graphics::Texture::Unlock()
     return nativeTexture->UnlockTopLevel();
 }
 
-// From src/Rendering/0x0053C080_Graphics_Texture_ReleaseNative.cpp
 // FUNCTION: 0x0053C080
 void Graphics::Texture::ReleaseNative()
 {
@@ -115,7 +107,6 @@ void Graphics::Texture::ReleaseNative()
 
 // FUNCTION: 0x0053C110 Multithreading::SynchSafePointerList<Graphics::Texture>::~SynchSafePointerList
 
-// From src/Rendering/0x0053C1D0_Graphics_Texture_Texture.cpp
 // FUNCTION: 0x0053C1D0
 Graphics::Texture::Texture() : Multithreading::SynchSafePointerList<Graphics::Texture>(), mutex14(true, 0)
 {
@@ -126,7 +117,6 @@ Graphics::Texture::Texture() : Multithreading::SynchSafePointerList<Graphics::Te
 
 // FUNCTION: 0x0053C280 [thunk]:Graphics::Texture::`vector deleting destructor'
 
-// From src/Rendering/0x0053C290_Graphics_Texture_Texture.cpp
 // FUNCTION: 0x0053C290
 Graphics::Texture::~Texture()
 {

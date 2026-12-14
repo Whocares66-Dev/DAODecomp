@@ -4,19 +4,16 @@
 #include "Renderer/SubmissionQueueProgram.h"
 #include "Renderer/SubmissionQueueNULL.h"
 
-// From src/Rendering/0x0046D170_Renderer_SubmissionQueue_SubmissionQueue.cpp
 // FUNCTION: 0x0046D170
 Renderer::SubmissionQueue::SubmissionQueue(int type) : kind(type)
 {
 }
 
-// From src/Rendering/0x0046D190_Renderer_SubmissionQueue_SubmissionQueue.cpp
 // FUNCTION: 0x0046D190
 Renderer::SubmissionQueue::~SubmissionQueue()
 {
 }
 
-// From src/Rendering/0x0046D1A0_Renderer_SubmissionQueue_Create.cpp
 // FUNCTION: 0x0046D1A0
 Renderer::SubmissionQueue *Renderer::SubmissionQueue::Create(int type)
 {

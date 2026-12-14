@@ -16,7 +16,6 @@ template <class T> __forceinline T Read(Renderer::GraphicsCommandRing *r)
 
 extern unsigned int g_renderThreadId;
 
-// From src/Rendering/0x00A1ECB0_Renderer_GraphicsCommandRing_SkipBytes.cpp
 // FUNCTION: 0x00A1ECB0
 void Renderer::GraphicsCommandRing::SkipBytes(unsigned int byteCount)
 {

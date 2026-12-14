@@ -100,7 +100,6 @@ int GraphicsStructures::ParseIndexType(const ECBase::ECString &indexType)
     return indexType.EqualsNoCase(L"Index16") ? 0 : -1;
 }
 
-// From src/Rendering/0x005B3E30_GraphicsStructures_ReadByteFromStream.cpp
 // FUNCTION: 0x005B3E30
 std::wistream &GraphicsStructures::XMLToGff4Converter::ReadByteFromStream(std::wistream &stream, unsigned char &out)
 {
@@ -115,7 +114,6 @@ template <> ECBase::ECDynArray<unsigned short>::ECDynArray(unsigned int count)
         resize(count);
 }
 
-// From src/Rendering/0x005B3FC0_GraphicsStructures_StreamData_StreamData.cpp
 // FUNCTION: 0x005B3FC0
 GraphicsStructures::StreamData::StreamData()
     : kind(0), semantic(DECLUSAGE_INVALID), elementType(-1), indexType(-1), count(0), primitiveType(0), instance(0),

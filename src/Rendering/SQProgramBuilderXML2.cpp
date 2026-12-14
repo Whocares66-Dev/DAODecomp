@@ -24,9 +24,6 @@ void XMLCALL XMLParser2::XMLBuilderBase::CharacterDataCallback(void *userData, c
     static_cast<IBuilder *>(userData)->CharacterData(text, count);
 }
 
-// From
-// src/Rendering/0x004724B0_Renderer_SQProgramBuilderXML2_SplitInstructions.cpp
-
 // FUNCTION: 0x004724B0
 int Renderer::SQProgramBuilderXML2::SplitInstructions(wchar_t *text)
 {
@@ -83,8 +80,6 @@ bool Renderer::SQProgramBuilderXML2::StripHashComment(wchar_t *text)
 }
 #pragma function(wcslen)
 
-// From
-// src/Rendering/0x004725F0_Renderer_SQProgramBuilderXML2_ParseRenderMode.cpp
 // FUNCTION: 0x004725F0
 int Renderer::SQProgramBuilderXML2::ParseRenderMode(wchar_t *text)
 {
@@ -111,8 +106,6 @@ int Renderer::SQProgramBuilderXML2::ParseRenderMode(wchar_t *text)
     return mode;
 }
 
-// From
-// src/Rendering/0x00472670_Renderer_SQProgramBuilderXML2_ParseNodeFlagName.cpp
 // FUNCTION: 0x00472670
 unsigned int Renderer::SQProgramBuilderXML2::ParseNodeFlagName(wchar_t *text)
 {
@@ -167,7 +160,6 @@ unsigned int Renderer::SQProgramBuilderXML2::ParseNodeFlagName(wchar_t *text)
     return _wcsicmp(text, L"ignore_distortion") == 0 ? 0x40000 : 0;
 }
 
-// From src/Rendering/0x00472800_Renderer_SQProgramBuilderXML2_SelectStage.cpp
 // FUNCTION: 0x00472800
 void Renderer::SQProgramBuilderXML2::SelectStage(wchar_t *name)
 {
@@ -194,8 +186,6 @@ void Renderer::SQProgramBuilderXML2::SelectStage(wchar_t *name)
     }
 }
 
-// From
-// src/Rendering/0x00472850_Renderer_SQProgramBuilderXML2_ParseForceDraw.cpp
 // FUNCTION: 0x00472850
 void Renderer::SQProgramBuilderXML2::ParseForceDraw()
 {
@@ -203,8 +193,6 @@ void Renderer::SQProgramBuilderXML2::ParseForceDraw()
     text = g_emptyString;
 }
 
-// From
-// src/Rendering/0x00472870_Renderer_SQProgramBuilderXML2_ParseKeepDepth.cpp
 // FUNCTION: 0x00472870
 void Renderer::SQProgramBuilderXML2::ParseKeepDepth()
 {
@@ -224,8 +212,6 @@ void Renderer::SQProgramBuilderXML2::ParseKeepDepth()
     }
 }
 
-// From
-// src/Rendering/0x004728D0_Renderer_SQProgramBuilderXML2_GetCurrentState.cpp
 // FUNCTION: 0x004728D0
 int Renderer::SQProgramBuilderXML2::GetCurrentState()
 {
@@ -234,7 +220,6 @@ int Renderer::SQProgramBuilderXML2::GetCurrentState()
     return *p;
 }
 
-// From src/Rendering/0x00472900_Renderer_SQProgramBuilderXML2_ReadProgramId.cpp
 // FUNCTION: 0x00472900
 void Renderer::SQProgramBuilderXML2::ReadProgramId(const wchar_t **attrs)
 {
@@ -256,14 +241,11 @@ void Renderer::SQProgramBuilderXML2::ReadProgramId(const wchar_t **attrs)
 // FUNCTION: 0x004729A0 Core::ListQueue<int>::PopBack
 template int Core::ListQueue<int>::PopBack();
 
-// From
-// src/Rendering/0x00472A00_Renderer_SQProgramBuilderXML2_SQProgramBuilderXML2.cpp
 // FUNCTION: 0x00472A00
 Renderer::SQProgramBuilderXML2::~SQProgramBuilderXML2()
 {
 }
 
-// From src/Rendering/0x00472A60_Renderer_SQProgramBuilderXML2_PopState.cpp
 // FUNCTION: 0x00472A60
 int Renderer::SQProgramBuilderXML2::PopState()
 {
@@ -272,7 +254,6 @@ int Renderer::SQProgramBuilderXML2::PopState()
     return 3;
 }
 
-// From src/Rendering/0x00472A80_Renderer_SQProgramBuilderXML2_EndElement.cpp
 // FUNCTION: 0x00472A80
 void Renderer::SQProgramBuilderXML2::EndElement(const wchar_t *name)
 {
@@ -288,8 +269,6 @@ void Renderer::SQProgramBuilderXML2::EndElement(const wchar_t *name)
     }
 }
 
-// From
-// src/Rendering/0x00472AF0_Renderer_SQProgramBuilderXML2_SQProgramBuilderXML2.cpp
 // FUNCTION: 0x00472AF0
 Renderer::SQProgramBuilderXML2::SQProgramBuilderXML2(XMLParser2::IXMLParser *parser, SubmissionQueueProgram *program)
     : xmlParser(parser->GetExpatParser()), program(program), items(0), text()
@@ -305,7 +284,6 @@ Renderer::SQProgramBuilderXML2::SQProgramBuilderXML2(XMLParser2::IXMLParser *par
     errorCode = 0;
 }
 
-// From src/Rendering/0x00472BC0_Renderer_SQProgramBuilderXML2_StartElement.cpp
 // FUNCTION: 0x00472BC0
 void Renderer::SQProgramBuilderXML2::StartElement(const wchar_t *name, const wchar_t **attrs)
 {
@@ -356,8 +334,6 @@ void Renderer::SQProgramBuilderXML2::StartElement(const wchar_t *name, const wch
     }
 }
 
-// From
-// src/Rendering/0x00472E00_Renderer_SQProgramBuilderXML2_MakeAffinityDirective.cpp
 // FUNCTION: 0x00472E00
 Renderer::IAffinityDirective *Renderer::SQProgramBuilderXML2::MakeAffinityDirective(int kind, wchar_t *text)
 {
@@ -412,7 +388,6 @@ Renderer::IAffinityDirective *Renderer::SQProgramBuilderXML2::MakeAffinityDirect
     return result;
 }
 
-// From src/Rendering/0x00472F60_Renderer_SQProgramBuilderXML2_ParseForce.cpp
 // FUNCTION: 0x00472F60
 void Renderer::SQProgramBuilderXML2::ParseForce(wchar_t *text)
 {
@@ -482,7 +457,6 @@ void Renderer::SQProgramBuilderXML2::ParseForce(wchar_t *text)
     errorCode = 4;
 }
 
-// From src/Rendering/0x00473110_Renderer_SQProgramBuilderXML2_ParseEffect.cpp
 // FUNCTION: 0x00473110
 void Renderer::SQProgramBuilderXML2::ParseEffect(wchar_t *text)
 {
@@ -512,7 +486,6 @@ void Renderer::SQProgramBuilderXML2::ParseEffect(wchar_t *text)
     errorCode = 4;
 }
 
-// From src/Rendering/0x00473210_Renderer_SQProgramBuilderXML2_ParseRequires.cpp
 // FUNCTION: 0x00473210
 void Renderer::SQProgramBuilderXML2::ParseRequires(wchar_t *text)
 {
@@ -552,7 +525,6 @@ fallback:
     errorCode = 4;
 }
 
-// From src/Rendering/0x00473360_Renderer_SQProgramBuilderXML2_ParseTrigger.cpp
 // FUNCTION: 0x00473360
 void Renderer::SQProgramBuilderXML2::ParseTrigger(wchar_t *text)
 {
@@ -587,7 +559,6 @@ void Renderer::SQProgramBuilderXML2::ParseTrigger(wchar_t *text)
     stage->AddOperation(op);
 }
 
-// From src/Rendering/0x00473420_Renderer_SQProgramBuilderXML2_ParseSort.cpp
 // FUNCTION: 0x00473420
 void Renderer::SQProgramBuilderXML2::ParseSort(wchar_t *tok)
 {
@@ -669,7 +640,6 @@ void Renderer::SQProgramBuilderXML2::ParseSort(wchar_t *tok)
     }
 }
 
-// From src/Rendering/0x00473570_Renderer_SQProgramBuilderXML2_ParseSelect.cpp
 // FUNCTION: 0x00473570
 void Renderer::SQProgramBuilderXML2::ParseSelect()
 {
@@ -683,7 +653,6 @@ void Renderer::SQProgramBuilderXML2::ParseSelect()
     text = g_emptyString;
 }
 
-// From src/Rendering/0x004735C0_Renderer_SQProgramBuilderXML2_ParseRender.cpp
 // FUNCTION: 0x004735C0
 void Renderer::SQProgramBuilderXML2::ParseRender()
 {
@@ -745,8 +714,6 @@ void Renderer::SQProgramBuilderXML2::ParseRender()
     errorCode = 4;
 }
 
-// From
-// src/Rendering/0x004736D0_Renderer_SQProgramBuilderXML2_ParseSpeedTree.cpp
 // FUNCTION: 0x004736D0
 void Renderer::SQProgramBuilderXML2::ParseSpeedTree()
 {
@@ -766,7 +733,6 @@ void Renderer::SQProgramBuilderXML2::ParseSpeedTree()
     }
 }
 
-// From src/Rendering/0x00473730_Renderer_SQProgramBuilderXML2_ParseShadows.cpp
 // FUNCTION: 0x00473730
 void Renderer::SQProgramBuilderXML2::ParseShadows()
 {
@@ -826,8 +792,6 @@ void Renderer::SQProgramBuilderXML2::ParseShadows()
     errorCode = 4;
 }
 
-// From
-// src/Rendering/0x004738D0_Renderer_SQProgramBuilderXML2_ParseAffinityKind.cpp
 // FUNCTION: 0x004738D0
 void Renderer::SQProgramBuilderXML2::ParseAffinityKind(wchar_t *token, int *out)
 {
@@ -871,7 +835,6 @@ void Renderer::SQProgramBuilderXML2::ParseAffinityKind(wchar_t *token, int *out)
     *out = 10;
 }
 
-// From src/Rendering/0x004739F0_Renderer_SQProgramBuilderXML2_ParseInclude.cpp
 // FUNCTION: 0x004739F0
 void Renderer::SQProgramBuilderXML2::ParseInclude(wchar_t *arg)
 {
@@ -960,7 +923,6 @@ void Renderer::SQProgramBuilderXML2::ParseInclude(wchar_t *arg)
     }
 }
 
-// From src/Rendering/0x00473B50_Renderer_SQProgramBuilderXML2_ParseExclude.cpp
 // FUNCTION: 0x00473B50
 void Renderer::SQProgramBuilderXML2::ParseExclude(wchar_t *arg)
 {
@@ -1020,8 +982,6 @@ void Renderer::SQProgramBuilderXML2::ParseExclude(wchar_t *arg)
     errorCode = 4;
 }
 
-// From
-// src/Rendering/0x00473C80_Renderer_SQProgramBuilderXML2_ParseInstruction.cpp
 // FUNCTION: 0x00473C80
 void Renderer::SQProgramBuilderXML2::ParseInstruction(wchar_t *text)
 {
@@ -1138,7 +1098,6 @@ void Renderer::SQProgramBuilderXML2::ParseInstruction(wchar_t *text)
     }
 }
 
-// From src/Rendering/0x00473F60_Renderer_SQProgramBuilderXML2_CharacterData.cpp
 // FUNCTION: 0x00473F60
 void Renderer::SQProgramBuilderXML2::CharacterData(const wchar_t *text, int len)
 {

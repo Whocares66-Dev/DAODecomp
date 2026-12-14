@@ -11,7 +11,6 @@
 extern template GraphicsStructures::Dependency *&ECBase::ECDynArray<GraphicsStructures::Dependency *>::operator[](
     unsigned int);
 
-// From src/Rendering/0x00548A70_GraphicsStructures_Object_BindEmittersToFollowedActorShapes.cpp
 // FUNCTION: 0x00548A70
 bool GraphicsStructures::Object::BindEmittersToFollowedActorShapes(Object *object)
 {

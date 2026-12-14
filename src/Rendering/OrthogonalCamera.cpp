@@ -2,7 +2,6 @@
 #include "Renderer/OrthogonalCamera.h"
 #include "D3DDriver/D3DViewport.h"
 
-// From src/Rendering/0x00A25240_Renderer_OrthogonalCamera_OrthogonalCamera.cpp
 // FUNCTION: 0x00A25240
 Renderer::OrthogonalCamera::OrthogonalCamera(const ECBase::ECString &name, int queueType)
     : ICameraInternal(name, queueType)
@@ -13,20 +12,17 @@ Renderer::OrthogonalCamera::OrthogonalCamera(const ECBase::ECString &name, int q
     top = 0.0f;
 }
 
-// From src/Rendering/0x00A25280_Renderer_OrthogonalCamera_OrthogonalCamera.cpp
 // FUNCTION: 0x00A25280
 Renderer::OrthogonalCamera::~OrthogonalCamera()
 {
 }
 
-// From src/Rendering/0x00A25290_Renderer_OrthogonalCamera_BuildProjection.cpp
 // FUNCTION: 0x00A25290
 void Renderer::OrthogonalCamera::BuildProjection()
 {
     Math::Matrix4x4f::OrthoOffCenterLH(&projection, left, right, bottom, top, nearDistance, farDistance);
 }
 
-// From src/Rendering/0x00A252E0_Renderer_OrthogonalCamera_SetBounds.cpp
 // FUNCTION: 0x00A252E0
 void Renderer::OrthogonalCamera::SetBounds(float left, float right, float bottom, float top, float nearDistance,
                                            float farDistance)
@@ -40,8 +36,6 @@ void Renderer::OrthogonalCamera::SetBounds(float left, float right, float bottom
     ICameraInternal::farDistance = farDistance;
 }
 
-// From
-// src/Rendering/0x00A25350_Renderer_OrthogonalCamera_UnprojectScreenPoint.cpp
 // FUNCTION: 0x00A25350
 void Renderer::OrthogonalCamera::UnprojectScreenPoint(int x, int y, Math::Vector4f *nearOut, Math::Vector4f *farOut)
 {
@@ -88,7 +82,6 @@ static inline void ProjectPoint(Math::Vector4f &projected, const Math::Matrix4x4
     projected.NormalizeW();
 }
 
-// From src/Rendering/0x00A254D0_Renderer_OrthogonalCamera_GetFrustumPlanes.cpp
 // FUNCTION: 0x00A254D0
 void Renderer::OrthogonalCamera::GetFrustumPlanes(Math::Plane *planes)
 {

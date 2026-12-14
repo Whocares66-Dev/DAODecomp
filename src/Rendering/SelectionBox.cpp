@@ -19,8 +19,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 // FrameBufferEffects.cpp instantiates the stream-list append (0x0087EBD0).
 extern template void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
 
-// From
-// src/Rendering/0x00554D80_GraphicsStructures_SelectionBox_ReleaseGraphics.cpp
 // FUNCTION: 0x00554D70 IGameRenderOperation::~IGameRenderOperation
 // FUNCTION: 0x00554D80
 void GraphicsStructures::SelectionBox::ReleaseGraphics()
@@ -30,7 +28,6 @@ void GraphicsStructures::SelectionBox::ReleaseGraphics()
     this->drawBatch = 0;
 }
 
-// From src/Rendering/0x00554DA0_GraphicsStructures_SelectionBox_Execute.cpp
 // FUNCTION: 0x00554DA0
 void GraphicsStructures::SelectionBox::Execute()
 {
@@ -46,8 +43,6 @@ void GraphicsStructures::SelectionBox::Execute()
     this->materialInstance->Render(this->drawBatch, Renderer::GetViewState(), 1);
 }
 
-// From
-// src/Rendering/0x00554E10_GraphicsStructures_SelectionBox_SelectionBox.cpp
 // FUNCTION: 0x00554E10
 GraphicsStructures::SelectionBox::~SelectionBox()
 {
@@ -62,7 +57,6 @@ static inline double ScaleViewportPixel(int pixel, unsigned extent)
     return 2.0 * pixel / dimension;
 }
 
-// From src/Rendering/0x00554E80_GraphicsStructures_SelectionBox_SetCorners.cpp
 // FUNCTION: 0x00554E80
 void GraphicsStructures::SelectionBox::SetCorners(int *topLeft, int *bottomRight)
 {
@@ -89,8 +83,6 @@ void GraphicsStructures::SelectionBox::SetCorners(int *topLeft, int *bottomRight
     vertices[4] = vertices[0];
 }
 
-// From
-// src/Rendering/0x00555000_GraphicsStructures_SelectionBox_CreateGraphics.cpp
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00555000
@@ -150,8 +142,6 @@ bool SelectionBox::CreateGraphics()
 
 } // namespace GraphicsStructures
 
-// From
-// src/Rendering/0x005551B0_GraphicsStructures_SelectionBox_SelectionBox.cpp
 // FUNCTION: 0x005551B0
 GraphicsStructures::SelectionBox::SelectionBox(unsigned char r, unsigned char g, unsigned char b, unsigned char a)
 {

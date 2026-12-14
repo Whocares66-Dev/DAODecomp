@@ -34,8 +34,6 @@ void GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint(int *a,
     other += baseOther;
 }
 
-// From
-// src/Rendering/0x005B05D0_GraphicsStructures_ObjectNodeUsePoint_ObjectNodeUsePoint.cpp
 // FUNCTION: 0x005B05D0
 GraphicsStructures::ObjectNodeUsePoint *GraphicsStructures::ObjectNodeUsePoint::Create(void *where, Object *owner,
                                                                                        ObjectNodeBlueprint *blueprint)
@@ -43,8 +41,6 @@ GraphicsStructures::ObjectNodeUsePoint *GraphicsStructures::ObjectNodeUsePoint::
     return new (where) ObjectNodeUsePoint(owner, blueprint);
 }
 
-// From
-// src/Rendering/0x005B0650_GraphicsStructures_ObjectNodeSnaptoPoint_ObjectNodeSnaptoPoint.cpp
 // FUNCTION: 0x005B0650
 GraphicsStructures::ObjectNodeSnaptoPoint *GraphicsStructures::ObjectNodeSnaptoPoint::Create(
     void *where, Object *owner, ObjectNodeBlueprint *blueprint)
@@ -53,10 +49,8 @@ GraphicsStructures::ObjectNodeSnaptoPoint *GraphicsStructures::ObjectNodeSnaptoP
 }
 
 // FUNCTION: 0x005B0720
-GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeUsePointBlueprint::Instantiate(char **arenaCursor,
-                                                                                             void *a, Object *owner,
-                                                                                             Object *b,
-                                                                                             ObjectBlueprint *c, Graphics::GraphicsDriver *d)
+GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeUsePointBlueprint::Instantiate(
+    char **arenaCursor, void *a, Object *owner, Object *b, ObjectBlueprint *c, Graphics::GraphicsDriver *d)
 {
     ObjectNode *node = ObjectNodeUsePoint::Create(*arenaCursor, owner, this);
     *arenaCursor += sizeof(ObjectNodeUsePoint);
@@ -82,7 +76,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeUsePointBlueprint:
 
 // FUNCTION: 0x005B0800
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeSnaptoPointBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
+    Graphics::GraphicsDriver *readerWord)
 {
     ObjectNode *node = ObjectNodeSnaptoPoint::Create(*cursor, owner, this);
     *cursor += sizeof(ObjectNodeSnaptoPoint);

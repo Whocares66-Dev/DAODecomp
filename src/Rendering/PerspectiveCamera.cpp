@@ -15,8 +15,6 @@
 
 #undef far
 
-// From
-// src/Rendering/0x00A259E0_Renderer_PerspectiveCamera_PerspectiveCamera.cpp
 // FUNCTION: 0x00A259E0
 Renderer::PerspectiveCamera::~PerspectiveCamera()
 {
@@ -34,7 +32,6 @@ float Renderer::PerspectiveCamera::GetAspectRatio()
     return aspectRatio;
 }
 
-// From src/Rendering/0x00A25A10_Renderer_PerspectiveCamera_SetViewport.cpp
 // FUNCTION: 0x00A25A10
 void Renderer::PerspectiveCamera::SetViewport(int x, int y, int width, int height)
 {
@@ -46,7 +43,6 @@ void Renderer::PerspectiveCamera::SetViewport(int x, int y, int width, int heigh
     }
 }
 
-// From src/Rendering/0x00A25A50_Renderer_PerspectiveCamera_SetFieldOfView.cpp
 // FUNCTION: 0x00A25A50
 void Renderer::PerspectiveCamera::SetFieldOfView(float fieldOfView)
 {
@@ -54,8 +50,6 @@ void Renderer::PerspectiveCamera::SetFieldOfView(float fieldOfView)
     this->fieldOfView = fieldOfView;
 }
 
-// From
-// src/Rendering/0x00A25A70_Renderer_PerspectiveCamera_SetProjectionParameters.cpp
 // FUNCTION: 0x00A25A70
 void Renderer::PerspectiveCamera::SetProjectionParameters(float fieldOfView, float aspect, float nearDistance,
                                                           float farDistance)
@@ -67,8 +61,6 @@ void Renderer::PerspectiveCamera::SetProjectionParameters(float fieldOfView, flo
     this->farDistance = farDistance;
 }
 
-// From
-// src/Rendering/0x00A25AA0_Renderer_PerspectiveCamera_GetAspectCorrection.cpp
 // FUNCTION: 0x00A25AA0
 float Renderer::PerspectiveCamera::GetAspectCorrection()
 {
@@ -204,7 +196,6 @@ static inline void SetPlaneSum(Math::Plane &plane, Vector4f &normal, const Math:
     plane.SetFromNormalDistance(&normal.v, distance, true);
 }
 
-// From src/Rendering/0x00A25FF0_Renderer_PerspectiveCamera_GetFrustumPlanes.cpp
 // FUNCTION: 0x00A25FF0
 void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planes)
 {

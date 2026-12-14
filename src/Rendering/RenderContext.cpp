@@ -8,30 +8,24 @@
 
 extern Renderer::RenderContext g_viewState;
 
-// From src/Rendering/0x00465F20_Renderer_RenderContext_GetViewMatrix.cpp
 // FUNCTION: 0x00465F20
 Math::Matrix4x4f *Renderer::RenderContext::GetViewMatrix()
 {
     return &viewMatrix;
 }
 
-// From
-// src/Rendering/0x00465F30_Renderer_RenderContext_SetCurrentShaderParam.cpp
 // FUNCTION: 0x00465F30
 void Renderer::RenderContext::SetCurrentShaderParam(void *param)
 {
     this->currentShaderParam = param;
 }
 
-// From
-// src/Rendering/0x00465F40_Renderer_RenderContext_GetCurrentShaderParam.cpp
 // FUNCTION: 0x00465F40
 void *Renderer::RenderContext::GetCurrentShaderParam()
 {
     return currentShaderParam;
 }
 
-// From src/Rendering/0x00465F50_Renderer_RenderContext_GetCameraPosition.cpp
 // FUNCTION: 0x00465F50
 Math::Vector4f *Renderer::RenderContext::GetCameraPosition()
 {
@@ -78,7 +72,6 @@ void Renderer::RenderContext::SetCameraPositionW(float value)
     cameraPos.w = value;
 }
 
-// From src/Rendering/0x00466120_Renderer_RenderContext_RenderContext.cpp
 // FUNCTION: 0x00466120
 Renderer::RenderContext::RenderContext()
 {

@@ -38,8 +38,6 @@ static inline bool HasSemanticName(const ECBase::ECString &semantic)
     return semantic != L"";
 }
 
-// From
-// src/Rendering/0x00586B20_GraphicsStructures_StreamDataXMLBuilder_EndElement.cpp
 // FUNCTION: 0x00586B20
 void GraphicsStructures::StreamDataXMLBuilder::EndElement(const wchar_t *name)
 {
@@ -49,8 +47,6 @@ void GraphicsStructures::StreamDataXMLBuilder::EndElement(const wchar_t *name)
     }
 }
 
-// From
-// src/Rendering/0x00586B50_GraphicsStructures_StreamDataXMLBuilder_ParseDataType.cpp
 // FUNCTION: 0x00586B50
 int GraphicsStructures::StreamDataXMLBuilder::ParseDataType(const wchar_t *name)
 {
@@ -121,8 +117,6 @@ int GraphicsStructures::StreamDataXMLBuilder::ParseDataType(const wchar_t *name)
     return _wcsicmp(name, L"FLOAT16_4") == 0 ? D3DDECLTYPE_FLOAT16_4 : -1;
 }
 
-// From
-// src/Rendering/0x00586D20_GraphicsStructures_StreamDataXMLBuilder_ParseUsage.cpp
 // FUNCTION: 0x00586D20
 GraphicsStructures::DeclUsage GraphicsStructures::StreamDataXMLBuilder::ParseUsage(const wchar_t *name)
 {
@@ -181,8 +175,6 @@ GraphicsStructures::DeclUsage GraphicsStructures::StreamDataXMLBuilder::ParseUsa
     return _wcsicmp(name, L"SAMPLE") == 0 ? DECLUSAGE_SAMPLE : DECLUSAGE_INVALID;
 }
 
-// From
-// src/Rendering/0x00586EA0_GraphicsStructures_StreamDataXMLBuilder_ChooseCompactFormat.cpp
 // FUNCTION: 0x00586EA0
 void GraphicsStructures::StreamDataXMLBuilder::ChooseCompactFormat()
 {
@@ -213,8 +205,6 @@ void GraphicsStructures::StreamDataXMLBuilder::ChooseCompactFormat()
     }
 }
 
-// From
-// src/Rendering/0x00586F20_GraphicsStructures_StreamDataXMLBuilder_Finish.cpp
 // FUNCTION: 0x00586F20
 void GraphicsStructures::StreamDataXMLBuilder::Finish()
 {
@@ -261,16 +251,12 @@ void GraphicsStructures::StreamDataXMLBuilder::Finish()
     }
 }
 
-// From
-// src/Rendering/0x00587050_GraphicsStructures_StreamDataXMLBuilder_ParsePrimitiveType.cpp
 // FUNCTION: 0x00587050
 int GraphicsStructures::StreamDataXMLBuilder::ParsePrimitiveType(const wchar_t *name)
 {
     return (_wcsicmp(name, L"TRIANGLES") != 0) ? -1 : 0;
 }
 
-// From
-// src/Rendering/0x00587070_GraphicsStructures_StreamDataXMLBuilder_ParseIndexFormat.cpp
 // FUNCTION: 0x00587070
 int GraphicsStructures::StreamDataXMLBuilder::ParseIndexFormat(const wchar_t *name)
 {
@@ -314,8 +300,6 @@ static ECBase::ECString s_nameTagUe(L"ue_");
 // FUNCTION: 0x00ACFE60 `dynamic initializer for 's_nameTagUe''
 // FUNCTION: 0x00AD61D0 `dynamic atexit destructor for 's_nameTagUe''
 
-// From
-// src/Rendering/0x005870B0_GraphicsStructures_StreamDataXMLBuilder_SetFullPrecisionFromMeshName.cpp
 // FUNCTION: 0x005870B0
 void GraphicsStructures::StreamDataXMLBuilder::SetFullPrecisionFromMeshName(ECBase::ECString *resourceName)
 {
@@ -355,72 +339,54 @@ void GraphicsStructures::StreamDataXMLBuilder::SetFullPrecisionFromMeshName(ECBa
     s_fullPrecisionPositions = 1;
 }
 
-// From
-// src/Rendering/0x00587210_GraphicsStructures_StreamDataXMLBuilder_SetFullPrecisionPositions.cpp
 // FUNCTION: 0x00587210
 void GraphicsStructures::StreamDataXMLBuilder::SetFullPrecisionPositions(bool enabled)
 {
     s_fullPrecisionPositions = enabled;
 }
 
-// From
-// src/Rendering/0x00587220_GraphicsStructures_StreamDataXMLBuilder_ClearFullPrecisionPositions.cpp
 // FUNCTION: 0x00587220
 void GraphicsStructures::StreamDataXMLBuilder::ClearFullPrecisionPositions()
 {
     s_fullPrecisionPositions = false;
 }
 
-// From
-// src/Rendering/0x00587230_GraphicsStructures_StreamDataXMLBuilder_SetIsIndexData.cpp
 // FUNCTION: 0x00587230
 void GraphicsStructures::StreamDataXMLBuilder::SetIsIndexData()
 {
     isIndexData = true;
 }
 
-// From
-// src/Rendering/0x00587240_GraphicsStructures_StreamDataXMLBuilder_SetHasSemantic.cpp
 // FUNCTION: 0x00587240
 void GraphicsStructures::StreamDataXMLBuilder::SetHasSemantic()
 {
     hasSemantic = true;
 }
 
-// From
-// src/Rendering/0x00587250_GraphicsStructures_StreamDataXMLBuilder_SetIndexType.cpp
 // FUNCTION: 0x00587250
 void GraphicsStructures::StreamDataXMLBuilder::SetIndexType(int indexType)
 {
     this->indexType = indexType;
 }
 
-// From
-// src/Rendering/0x00587260_GraphicsStructures_StreamDataXMLBuilder_SetPrimitiveType.cpp
 // FUNCTION: 0x00587260
 void GraphicsStructures::StreamDataXMLBuilder::SetPrimitiveType(int primitiveType)
 {
     this->primitiveType = primitiveType;
 }
 
-// From
-// src/Rendering/0x00587270_GraphicsStructures_StreamDataXMLBuilder_SetLooping.cpp
 // FUNCTION: 0x00587270
 void GraphicsStructures::StreamDataXMLBuilder::SetLooping()
 {
     isLooping = true;
 }
 
-// From
-// src/Rendering/0x00587280_GraphicsStructures_StreamDataXMLBuilder_SetInstanced.cpp
 // FUNCTION: 0x00587280
 void GraphicsStructures::StreamDataXMLBuilder::SetInstanced()
 {
     isInstanced = true;
 }
 
-// From
-// src/Rendering/0x00587290_GraphicsStructures_StreamDataXMLBuilder_StreamDataXMLBuilder.cpp
 // FUNCTION: 0x00587290
 GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder()
 {
@@ -444,16 +410,12 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder()
     keepFormat = 0;
 }
 
-// From
-// src/Rendering/0x00587350_GraphicsStructures_StreamDataXMLBuilder_HasSemantic.cpp
 // FUNCTION: 0x00587350
 bool GraphicsStructures::StreamDataXMLBuilder::HasSemantic()
 {
     return hasSemantic;
 }
 
-// From
-// src/Rendering/0x00587360_GraphicsStructures_StreamDataXMLBuilder_TakeVertexData.cpp
 // FUNCTION: 0x00587360
 char *GraphicsStructures::StreamDataXMLBuilder::TakeVertexData()
 {
@@ -462,32 +424,24 @@ char *GraphicsStructures::StreamDataXMLBuilder::TakeVertexData()
     return v;
 }
 
-// From
-// src/Rendering/0x00587370_GraphicsStructures_StreamDataXMLBuilder_AddDataSize.cpp
 // FUNCTION: 0x00587370
 void GraphicsStructures::StreamDataXMLBuilder::AddDataSize(int bytes)
 {
     dataSize += bytes;
 }
 
-// From
-// src/Rendering/0x00587380_GraphicsStructures_StreamDataXMLBuilder_IsLooping.cpp
 // FUNCTION: 0x00587380
 bool GraphicsStructures::StreamDataXMLBuilder::IsLooping()
 {
     return isLooping;
 }
 
-// From
-// src/Rendering/0x00587390_GraphicsStructures_StreamDataXMLBuilder_GetFrequency.cpp
 // FUNCTION: 0x00587390
 int GraphicsStructures::StreamDataXMLBuilder::GetFrequency()
 {
     return frequency;
 }
 
-// From
-// src/Rendering/0x005873A0_GraphicsStructures_StreamDataXMLBuilder_IsInstanced.cpp
 // FUNCTION: 0x005873A0
 bool GraphicsStructures::StreamDataXMLBuilder::IsInstanced()
 {
@@ -500,8 +454,6 @@ void GraphicsStructures::StreamDataXMLBuilder::SetVertexCount(int value)
     vertexCount = value;
 }
 
-// From
-// src/Rendering/0x005873C0_GraphicsStructures_StreamDataXMLBuilder_StreamDataXMLBuilder.cpp
 // FUNCTION: 0x005873C0
 GraphicsStructures::StreamDataXMLBuilder::~StreamDataXMLBuilder()
 {
@@ -509,8 +461,6 @@ GraphicsStructures::StreamDataXMLBuilder::~StreamDataXMLBuilder()
     ::operator delete(text);
 }
 
-// From
-// src/Rendering/0x00587440_GraphicsStructures_StreamDataXMLBuilder_ReadAttributes.cpp
 // FUNCTION: 0x00587440
 void GraphicsStructures::StreamDataXMLBuilder::ReadAttributes(const wchar_t **attributes)
 {
@@ -576,8 +526,6 @@ void GraphicsStructures::StreamDataXMLBuilder::ReadAttributes(const wchar_t **at
     } while (attributes[i] != 0);
 }
 
-// From
-// src/Rendering/0x00587630_GraphicsStructures_StreamDataXMLBuilder_StreamDataXMLBuilder.cpp
 // FUNCTION: 0x00587630
 GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(Online::NameValueMap *attributeMap)
 {
