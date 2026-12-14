@@ -17,7 +17,7 @@ class ICameraInternal;
 class ICuller
 {
   public:
-    __forceinline ICuller(int k) : kind(k), flagsMask(0), volume()
+    ICuller(int k) : kind(k), flagsMask(0), volume()
     {
     }
     virtual void SetCamera(ICameraInternal *) = 0;
@@ -25,7 +25,8 @@ class ICuller
     virtual ~ICuller()
     {
     }
-    virtual void FilterNodes(std::vector<Graphics::IRenderableNode *> *, std::vector<Graphics::IRenderableNode *> *) = 0;
+    virtual void FilterNodes(std::vector<Graphics::IRenderableNode *> *,
+                             std::vector<Graphics::IRenderableNode *> *) = 0;
     virtual void FilterObjects(std::vector<Graphics::IRenderable *> *, std::vector<Graphics::IRenderable *> *) = 0;
     virtual bool TestNode(Graphics::IRenderableNode *) = 0;
     virtual bool TestObject(Graphics::IRenderable *) = 0;
