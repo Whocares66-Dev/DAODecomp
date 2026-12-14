@@ -89,7 +89,6 @@ extern const float kBezierSolveEpsilon = 1e-05f; // 0x00B23124
 
 #pragma intrinsic(_WriteBarrier)
 #pragma intrinsic(_ReadBarrier)
-#pragma intrinsic(_ReadWriteBarrier)
 #pragma intrinsic(fabs)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -3483,11 +3482,10 @@ void EC::Cutscene::Actor::SetVisible(bool visible)
             if (m != 0)
             {
                 GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(m);
-                bool contained = scene->GetObjects()->Contains(&model);
-                if (contained == true && visible == true)
-                    return;
-                _ReadWriteBarrier();
-                if (contained == false && visible == false)
+                const bool contained = scene->GetObjects()->Contains(&model);
+                const bool alreadyVisible = contained == true && visible == true;
+                const bool alreadyHidden = !contained && !visible;
+                if (alreadyVisible || alreadyHidden)
                     return;
                 {
                     CCCreature *c = GetMappedCreature();
