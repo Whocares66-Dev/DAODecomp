@@ -14,7 +14,7 @@ class M2DA : public C2DASource
     virtual bool Reset();    // override slot 3, matched, 0x004EC900
     virtual unsigned int GetColumnCount();
     virtual int vf14(); // C2DASource row-count slot, reads rowCount at 0x00424040
-    __forceinline int GetRowCount()
+    int GetRowCount()
     {
         return vf14();
     }
@@ -56,7 +56,7 @@ class M2DA : public C2DASource
     bool MergePart(G2DA *g2da);
     bool AddPart(G2DA *g2da, bool reserveRows);
     bool AddPartFromResource(ECBase::ECString *resource, bool reserveRows);
-    __forceinline bool AddOwnedPart(G2DA *part, bool reserveRows)
+    bool AddOwnedPart(G2DA *part, bool reserveRows)
     {
         if (part)
         {

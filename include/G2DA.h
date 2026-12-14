@@ -41,7 +41,7 @@ class G2DA : public C2DASource
     G2DA(const ECBase::ECString &name);
     bool GetRowStruct(int rowIndex, Gff4::StructReader *out);
     bool NumberRows(unsigned int first);
-    __forceinline int GetRowCount()
+    int GetRowCount()
     {
         return vf14();
     }
