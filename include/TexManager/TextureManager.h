@@ -83,15 +83,15 @@ class TextureManager : public Graphics::IMemoryFootprint
     TextureMap textures;                           // +0x04
     TextureMap names;                              // +0x34
     ECBase::ECDynArray<TexturePtr> textureHandles; // +0x64
-    unsigned char flag74;                          // +0x74
-    unsigned char flag75;                          // +0x75
+    unsigned char colorizeMips;                    // +0x74
+    unsigned char useDefaultTexture;               // +0x75
     ECBase::ECString defaultTextureName;           // +0x78
     TexturePtr defaultTexture;                     // +0x94
     Graphics::Texture2D *submitResource;           // +0x9C
     TexturePool *texturePool;                      // +0xA0
     PendingLoads *pendingLoads;                    // +0xA4
-    unsigned char field_0xa8;                      // +0xA8
-    unsigned char flagA9;                          // +0xA9
+    unsigned char asyncLoadsAllowed;               // +0xA8
+    unsigned char forceTextureMemoryLimit;         // +0xA9
     char pad_00AA[2];
     int mipSkip;                   // +0xAC
     Multithreading::Mutex mutexB0; // +0xB0

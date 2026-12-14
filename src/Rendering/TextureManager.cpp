@@ -172,7 +172,7 @@ void TexManager::EnableAsyncLoading()
 // FUNCTION: 0x00844F40
 void TexManager::TextureManager::SetFlag_0xA9(unsigned char flag, const wchar_t *name)
 {
-    this->flagA9 = flag;
+    this->forceTextureMemoryLimit = flag;
     if (name != 0)
     {
         g_gpuMemoryOverTextureName.Assign(name);
@@ -661,7 +661,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
                 bool loadingScreen = g_graphics->GetByte_0x16C();
                 bool inMenu =
                     g_clientExoApp != 0 && (g_clientExoApp->GetGameMode() == 0 || g_clientExoApp->GetGameMode() == 1);
-                if (field_0xa8 != 0 && g_asyncLoadingEnabled && isGraphicsThread && (loadingScreen || inMenu) &&
+                if (asyncLoadsAllowed != 0 && g_asyncLoadingEnabled && isGraphicsThread && (loadingScreen || inMenu) &&
                     !res.SourceIsRim())
                 {
                     canAsync = true;
@@ -832,7 +832,7 @@ TexManager::TextureManager::TexturePtr TexManager::TextureManager::LoadTextureRe
 {
     TexturePtr result(0);
     ECBase::ECString path;
-    if (flag75 == 1)
+    if (useDefaultTexture == 1)
     {
         if (existing)
         {
@@ -879,7 +879,7 @@ TexManager::TextureManager::TexturePtr TexManager::TextureManager::LoadTextureRe
         }
         resource->UnlockSource();
     }
-    if (flag74 == 1 && result.target)
+    if (colorizeMips == 1 && result.target)
     {
         ColorizeMipLevels(result);
     }
@@ -938,8 +938,8 @@ void TexManager::TextureManager::ReloadTextures(bool all)
 
 // FUNCTION: 0x008470B0
 TexManager::TextureManager::TextureManager()
-    : textures(TexturePtr(0)), names(TexturePtr(0)), textureHandles(0), flag74(0), flag75(0), defaultTexture(0),
-      field_0xa8(1), flagA9(0), mutexB0(true, 0)
+    : textures(TexturePtr(0)), names(TexturePtr(0)), textureHandles(0), colorizeMips(0), useDefaultTexture(0),
+      defaultTexture(0), asyncLoadsAllowed(1), forceTextureMemoryLimit(0), mutexB0(true, 0)
 {
     mipSkip = g_textureQuality != 0 ? 1 : 2;
     defaultTexture = 0;
