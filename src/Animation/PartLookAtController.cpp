@@ -16,15 +16,6 @@ static inline const LookAt::PartConfig *PartConfigFor(PartLookAtController *p)
     return static_cast<const LookAt::PartConfig *>(p->settings);
 }
 
-static inline void AssignIdentity(Quaternion &rotation)
-{
-    const Quaternion *identity = Quaternion::UnitW();
-    rotation.x = identity->x;
-    rotation.y = identity->y;
-    rotation.z = identity->z;
-    rotation.w = identity->w;
-}
-
 static inline float TurnLimit(const LookAt::PartConfig *config, const Math::Vector4f &axis, const float *yawAxis)
 {
     float blend = fabs(axis.x * yawAxis[0] + axis.y * yawAxis[1] + axis.z * yawAxis[2]);
@@ -37,7 +28,7 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
     static __declspec(align(16)) float s_yawAxis[4] = {0.0f, 0.0f, 1.0f, 0.0f};
     if (!hasClips)
     {
-        AssignIdentity(rotation);
+        rotation = *Quaternion::UnitW();
         return;
     }
     Math::Vector4f inputYAxis;
