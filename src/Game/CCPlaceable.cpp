@@ -98,6 +98,7 @@
 #include "HideFullScreenGUIMessage.h"
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Combat.h"
 #include "MovementPath.h"
 #include "Geometry.h"
@@ -1555,12 +1556,8 @@ void CCPlaceable::InitFields()
     roomId1 = -1;
     roomId2 = -1;
     doorMoving = 0;
-    if (CGameObject_data.Get() == -1)
-        noObjectId = 1;
-    else
-        noObjectId = 0;
-    ItemRepository *repo = new ItemRepository(CGameObject_data.Get());
-    inventory.Set(repo);
+    noObjectId = CGameObject_data.Get() == -1;
+    inventory.Set(new ItemRepository(CGameObject_data.Get()));
     g_clientExoApp->aiMaster->SetAILevel(this, 0);
     height = 0.0f;
     targetFacing = 0.0f;
@@ -2489,24 +2486,22 @@ unsigned int CCPlaceable::BuildSaveTemplate(Gff4::RootedFile *registry)
     CCObject::SaveSchema_EffectList(&local, registry);
     SaveSchema::AddObjectNameField(&local, registry);
     CCObject::SaveSchema_InteractionRadius(&local, registry);
-    AddField(local, Gff4::FieldId::SavegameObjectHealth, 5);
-    AddField(local, Gff4::FieldId::SavegameObjectMaxHealth, 5);
-    AddField(local, Gff4::FieldId::SavegameAreaPlaceableState, 2);
-    AddField(local, Gff4::FieldId::SavegameAreaPlaceableUseable, 0);
-    AddField(local, Gff4::FieldId::SavegameIsBodybag, 0);
-    AddField(local, Gff4::FieldId::SavegameLootableObjectID, 4);
-    AddField(local, Gff4::FieldId::SavegameObjectRank, 5);
-    AddField(local, Gff4::FieldId::SavegameObjectPickLock, 5);
-    AddField(local, Gff4::FieldId::SavegameObjectTreasureGroup, 5);
+    AddField(local, Gff4::FieldId::SavegameObjectHealth, Gff4::kFieldTypeSint32);
+    AddField(local, Gff4::FieldId::SavegameObjectMaxHealth, Gff4::kFieldTypeSint32);
+    AddField(local, Gff4::FieldId::SavegameAreaPlaceableState, Gff4::kFieldTypeUint16);
+    AddField(local, Gff4::FieldId::SavegameAreaPlaceableUseable, Gff4::kFieldTypeUint8);
+    AddField(local, Gff4::FieldId::SavegameIsBodybag, Gff4::kFieldTypeUint8);
+    AddField(local, Gff4::FieldId::SavegameLootableObjectID, Gff4::kFieldTypeUint32);
+    AddField(local, Gff4::FieldId::SavegameObjectRank, Gff4::kFieldTypeSint32);
+    AddField(local, Gff4::FieldId::SavegameObjectPickLock, Gff4::kFieldTypeSint32);
+    AddField(local, Gff4::FieldId::SavegameObjectTreasureGroup, Gff4::kFieldTypeSint32);
     ListItemLocation::AddSaveFieldsToSchema(&local, registry, Gff4::FieldId::SavegameItems);
-    AddField(local, Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType, 2);
-    AddField(local, Gff4::FieldId::SavegameTeamID, 5);
-    AddField(local, Gff4::FieldId::SavegameObjectTrapDetected, 0);
-    AddField(local, Gff4::FieldId::SavegameObjectDCDetectCheck, 5);
-    AddField(local, Gff4::FieldId::SavegameObjectDCDisarmCheck, 5);
-    Gff4::RootedFile *rf = registry;
-    unsigned int r = rf->AddTemplate(&local);
-    return r;
+    AddField(local, Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType, Gff4::kFieldTypeUint16);
+    AddField(local, Gff4::FieldId::SavegameTeamID, Gff4::kFieldTypeSint32);
+    AddField(local, Gff4::FieldId::SavegameObjectTrapDetected, Gff4::kFieldTypeUint8);
+    AddField(local, Gff4::FieldId::SavegameObjectDCDetectCheck, Gff4::kFieldTypeSint32);
+    AddField(local, Gff4::FieldId::SavegameObjectDCDisarmCheck, Gff4::kFieldTypeSint32);
+    return registry->AddTemplate(&local);
 }
 
 static inline Math::Vector4f *ProjectUsePoint(const Math::Vector4f &v)
