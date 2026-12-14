@@ -997,7 +997,7 @@ bool ECResMan::ResMan::LoadRim(const ECBase::ECString &name, bool async, Multith
 }
 
 // folded in the exe with Stub::NoOp_4 (0x00455850)
-__declspec(noinline) void ECResMan::ResMan::NotifyResourceChanged(const ECBase::ECString *)
+void ECResMan::ResMan::NotifyResourceChanged(const ECBase::ECString *)
 {
 }
 
