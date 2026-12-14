@@ -83,12 +83,10 @@ class CProjectile : public CCObject
 
     static Vector3f s_gravity; // 0x00C11840 (16-aligned)
 
-    bool launched;      // +0x440 0x007E83C7
-    bool stuckInTarget; // +0x441 0x007E7CC6
-    char pad442[2];
-    int life;  // +0x444 0x007E8747 (1 started, 2 to be removed)
-    int state; // +0x448 0x007E964B (1 held, 2 flying, 3 arrived, 4 ceasing)
-    char pad44C[4];
+    bool launched;                                    // +0x440 0x007E83C7
+    bool stuckInTarget;                               // +0x441 0x007E7CC6
+    int life;                                         // +0x444 0x007E8747 (1 started, 2 to be removed)
+    int state;                                        // +0x448 0x007E964B (1 held, 2 flying, 3 arrived, 4 ceasing)
     Math::Vector4f velocity;                          // +0x450 0x007E82F3
     float mass;                                       // +0x460 0x007E8128
     float initialSpeed;                               // +0x464 0x007E814E
@@ -110,15 +108,12 @@ class CProjectile : public CCObject
     bool fromAbility;                                 // +0x4B8 0x006B70E9
     bool wideAngle;                                   // +0x4B9 0x00661DD9
     bool usesAmmunition;                              // +0x4BA 0x006B7111
-    char pad4BB;
-    unsigned int casterId;      // +0x4BC 0x006B70C5
-    unsigned int targetId;      // +0x4C0 0x006B7203
-    unsigned int eventTargetId; // +0x4C4 0x00661DE3
-    char pad4C8[8];
-    Math::Vector4f sourcePosition;                  // +0x4D0 0x00661DA8
-    Math::Vector4f destination;                     // +0x4E0 0x006B7209
-    float holdOffset;                               // +0x4F0 0x006B70DD
-    CScriptEvent *impactEvent;                      // +0x4F4 0x00661F15
-    ECBase::ECDynArray<CScriptEvent *> onHitEvents; // +0x4F8 0x007E84D6
-    char pad508[8];
+    unsigned int casterId;                            // +0x4BC 0x006B70C5
+    unsigned int targetId;                            // +0x4C0 0x006B7203
+    unsigned int eventTargetId;                       // +0x4C4 0x00661DE3
+    Math::Vector4f sourcePosition;                    // +0x4D0 0x00661DA8
+    Math::Vector4f destination;                       // +0x4E0 0x006B7209
+    float holdOffset;                                 // +0x4F0 0x006B70DD
+    CScriptEvent *impactEvent;                        // +0x4F4 0x00661F15
+    ECBase::ECDynArray<CScriptEvent *> onHitEvents;   // +0x4F8 0x007E84D6
 };
