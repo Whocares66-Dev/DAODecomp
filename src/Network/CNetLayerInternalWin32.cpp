@@ -103,7 +103,7 @@ int CNetLayerInternal::ReceiveDatagram(int kind, SOCKET socket, int unused, int 
     if (kind != DAT_00B58E00)
         return 0;
     senderLength = sizeof(sender);
-    int size = recvfrom(socket, data, DAT_00B58E08, consume ? 0 : MSG_PEEK, SocketAddress(sender), &senderLength);
+    int size = recvfrom(socket, data, DAT_00B58E08, consume ? 0 : MSG_PEEK, (sockaddr *)&sender, &senderLength);
     if (size == SOCKET_ERROR || kind != DAT_00B58E00)
         return 0;
     unsigned int port = ntohs(sender.sin_port);
@@ -255,7 +255,7 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
             address.sin_family = AF_INET;
             address.sin_addr.s_addr = htonl(INADDR_ANY);
             address.sin_port = htons(static_cast<unsigned short>(port));
-            if (bind(sockets[DAT_00B58DE4], SocketAddress(address), sizeof(address)) != SOCKET_ERROR)
+            if (bind(sockets[DAT_00B58DE4], (sockaddr *)&address, sizeof(address)) != SOCKET_ERROR)
             {
                 BOOL broadcast;
                 ReceiveUDPTask *waiter = new ReceiveUDPTask(sockets[DAT_00B58DE4], owner);
@@ -264,7 +264,7 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
                     if (port == 0)
                     {
                         int addressSize = sizeof(address);
-                        if (getsockname(sockets[DAT_00B58DE4], SocketAddress(address), &addressSize) == SOCKET_ERROR)
+                        if (getsockname(sockets[DAT_00B58DE4], (sockaddr *)&address, &addressSize) == SOCKET_ERROR)
                         {
                             CloseUdpSockets(kind);
                             return 0;
@@ -272,8 +272,8 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
                         port = ntohs(address.sin_port);
                     }
                     broadcast = TRUE;
-                    if (setsockopt(sockets[DAT_00B58DE8], SOL_SOCKET, SO_BROADCAST,
-                                   reinterpret_cast<const char *>(&broadcast), sizeof(broadcast)) == SOCKET_ERROR)
+                    if (setsockopt(sockets[DAT_00B58DE8], SOL_SOCKET, SO_BROADCAST, (const char *)&broadcast,
+                                   sizeof(broadcast)) == SOCKET_ERROR)
                     {
                         CloseUdpSockets(kind);
                         return 0;
@@ -282,7 +282,7 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
                     {
                         sockaddr_in secondAddress;
                         int addressSize = sizeof(secondAddress);
-                        if (getsockname(sockets[DAT_00B58DE8], SocketAddress(secondAddress), &addressSize) ==
+                        if (getsockname(sockets[DAT_00B58DE8], (sockaddr *)&secondAddress, &addressSize) ==
                             SOCKET_ERROR)
                         {
                             CloseUdpSockets(kind);
@@ -334,7 +334,7 @@ ECBase::ECString *CNetLayerInternal::GetLocalHostAddressString()
     hostent *host = gethostbyname(hostname);
     if (host != 0)
     {
-        const ECBase::ECString addressText(inet_ntoa(*reinterpret_cast<const in_addr *>(host->h_addr_list[0])));
+        const ECBase::ECString addressText(inet_ntoa(*(in_addr *)host->h_addr_list[0]));
         s_text = addressText;
     }
     if (started)
@@ -597,7 +597,7 @@ int CNetLayerInternal::ConnectTcpSocket(unsigned int index, const ECBase::ECStri
     sa.sin_family = AF_INET;
     memcpy(&sa.sin_addr, *he->h_addr_list, sizeof(sa.sin_addr));
     sa.sin_port = htons(static_cast<u_short>(port));
-    int c = connect(s, SocketAddress(sa), sizeof(sa));
+    int c = connect(s, (sockaddr *)&sa, sizeof(sa));
     if (c == SOCKET_ERROR)
     {
         return 0;

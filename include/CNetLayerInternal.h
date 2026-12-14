@@ -87,11 +87,4 @@ class CNetLayerInternal
     SOCKET tcpSockets[8];                // +0xCD0
     int tcpStates[8];                    // +0xCF0
     int openUdpFlag;                     // +0xD10
-
-  private:
-    // WinSock takes sockaddr pointers for both input and output IPv4 records.
-    static sockaddr *SocketAddress(sockaddr_in &address)
-    {
-        return reinterpret_cast<sockaddr *>(&address);
-    }
 };

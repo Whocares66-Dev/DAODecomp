@@ -96,7 +96,7 @@ int CNetLayerInternal::SendDatagram(int endpointId, const void *data, unsigned i
         sa.sin_family = AF_INET;
         sa.sin_port = htons(port);
         sa.sin_addr.s_addr = htonl(INADDR_BROADCAST);
-        int r = sendto(sockets[3], payload, size, 0, SocketAddress(sa), sizeof(sa));
+        int r = sendto(sockets[3], payload, size, 0, (sockaddr *)&sa, sizeof(sa));
         return r != SOCKET_ERROR;
     }
     if ((unsigned int)endpointId < endpointCapacity && endpointKinds[endpointId] == 1)
@@ -104,7 +104,7 @@ int CNetLayerInternal::SendDatagram(int endpointId, const void *data, unsigned i
         sa.sin_family = AF_INET;
         sa.sin_port = htons(endpointRecords[endpointId].sin_port);
         sa.sin_addr = endpointRecords[endpointId].sin_addr;
-        int r = sendto(sockets[3], payload, size, 0, SocketAddress(sa), sizeof(sa));
+        int r = sendto(sockets[3], payload, size, 0, (sockaddr *)&sa, sizeof(sa));
         return r != SOCKET_ERROR;
     }
     return 0;
