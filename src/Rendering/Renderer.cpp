@@ -595,13 +595,6 @@ static inline const ShaderParameter &ScreenshotAt(const ShaderParameterList &que
     return VectorAtOrEmpty<ShaderParameter>::s_default;
 }
 
-static __forceinline void SaveRenderTarget(Renderer *renderer, Graphics::GraphicsDriver *driver, unsigned i,
-                                           const ECBase::ECString &name)
-{
-    driver->SaveToFileOther(renderer->GetRenderTarget(), name, ScreenshotAt(renderer->vec2C, i).imageFormat,
-                            ScreenshotAt(renderer->vec2C, i).crop, ScreenshotAt(renderer->vec2C, i).imageInfo);
-}
-
 // FUNCTION: 0x0045A500
 void Renderer::SaveQueuedScreenshots()
 {
@@ -610,7 +603,9 @@ void Renderer::SaveQueuedScreenshots()
         Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
         if (GetRenderTarget())
         {
-            SaveRenderTarget(this, driver, i, ScreenshotAt(vec2C, i).name.c_str());
+            driver->SaveToFileOther(GetRenderTarget(), ScreenshotAt(vec2C, i).name.c_str(),
+                                    ScreenshotAt(vec2C, i).imageFormat, ScreenshotAt(vec2C, i).crop,
+                                    ScreenshotAt(vec2C, i).imageInfo);
         }
         else
         {

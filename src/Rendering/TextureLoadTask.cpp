@@ -16,7 +16,7 @@
 #include "Resource.h"
 #include "SmartData/Attribute.h"
 
-template __declspec(noinline) TexManager::TextureLoadTask *&stdext::hash_map<
+template TexManager::TextureLoadTask *&stdext::hash_map<
     ECBase::ECString, TexManager::TextureLoadTask *,
     ECBase::ECHashParams<ECBase::ECString> >::operator[](const ECBase::ECString &);
 
@@ -47,8 +47,7 @@ extern template void std::vector<void *>::_Tidy() throw();
 
 // PendingLoads' base constructor, folded with the other pointer-sized maps' constructors.
 // FUNCTION: 0x0084A7D0 ECBase::ECHashMap<ECBase::ECString,TexManager::TextureLoadTask *>::ECHashMap
-template __declspec(noinline) ECBase::ECHashMap<ECBase::ECString, TexManager::TextureLoadTask *>::ECHashMap(
-    TexManager::TextureLoadTask *);
+template ECBase::ECHashMap<ECBase::ECString, TexManager::TextureLoadTask *>::ECHashMap(TexManager::TextureLoadTask *);
 
 // FUNCTION: 0x0084A840
 TexManager::TextureLoadTask::TextureLoadTask() : Multithreading::Task(5), texture(0), done(false)

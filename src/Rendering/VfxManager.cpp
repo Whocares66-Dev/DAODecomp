@@ -234,17 +234,13 @@ bool VfxManager::DetonateEmitter(AnimationEvent *event)
     CCVisualEffect *effect = Find(event->owner);
     if (effect != 0)
     {
-        unsigned char handled = effect->OnAnimEventDetonateEmitter(event);
-        // The virtual handler returns its Boolean result in an unsigned byte.
-        memcpy(&result, &handled, sizeof(result));
+        result = effect->OnAnimEventDetonateEmitter(event);
     }
     return result;
 }
 
-// From src/Rendering/0x0079D880_CCVisualEffectPool_Release.cpp
 // FUNCTION: 0x0079D880 ChunkPool<CCVisualEffect>::Release
 
-// From src/Rendering/0x0079D9A0_CCVisualEffectPool_ReleaseAll.cpp
 // FUNCTION: 0x0079D9A0 ChunkPool<CCVisualEffect>::ReleaseAll
 
 // FUNCTION: 0x0079D9F0
@@ -292,7 +288,6 @@ remove:
     pool.Release(effectHolder);
 }
 
-// From src/Rendering/0x0079DAE0_CCVisualEffectPool_CCVisualEffectPool.cpp
 // FUNCTION: 0x0079DAE0 ChunkPool<CCVisualEffect>::~ChunkPool
 
 // FUNCTION: 0x0079DB90
@@ -427,10 +422,8 @@ void VfxManager::DestroyAllEffects()
 
 // FUNCTION: 0x0079E110 ECBase::ECDynArray<VfxManager::KeptEffect>::Clear
 
-// From src/Rendering/0x0079E1F0_CCVisualEffectPool_Grow.cpp
 // FUNCTION: 0x0079E1F0 ChunkPool<CCVisualEffect>::Grow
 
-// From src/Rendering/0x0079E2B0_CCVisualEffectPool_Acquire.cpp
 // FUNCTION: 0x0079E2B0 ChunkPool<CCVisualEffect>::Acquire
 
 // FUNCTION: 0x0079E3A0
@@ -532,10 +525,8 @@ void VfxManager::MoveAttachedEffects(GraphicsStructures::Object *fromObject, Gra
     }
 }
 
-// From src/Rendering/0x0079E6A0_CCVisualEffectPool_CCVisualEffectPool.cpp
 // FUNCTION: 0x0079E6A0 ChunkPool<CCVisualEffect>::ChunkPool
 
-// From src/Rendering/0x0079E730_CCVisualEffectPool_NewEffect.cpp
 // FUNCTION: 0x0079E730 ChunkPool<CCVisualEffect>::AcquireAndInit
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
@@ -722,7 +713,6 @@ int LoadVFXTask::Execute(float unused)
     return 3;
 }
 
-// From src/Rendering/0x0079ED50_FinalizeVFXTask_Execute.cpp
 // FUNCTION: 0x0079ED50
 int FinalizeVFXTask::Execute(float unused)
 {

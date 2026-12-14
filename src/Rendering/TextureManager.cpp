@@ -102,7 +102,7 @@ typedef TexManager::TextureManager::TexturePtr SSP;
 typedef TexManager::TextureManager::TextureMap TextureMap;
 
 // FUNCTION: 0x00569130
-template <> inline __declspec(noinline) bool SSP::operator==(const SSP &other) const
+template <> bool SSP::operator==(const SSP &other) const
 {
     return target == other.target;
 }
@@ -365,7 +365,6 @@ const ECBase::ECString &TexManager::TextureManager::FindNameByTexture(const Text
     return g_emptyString;
 }
 
-// From src/Rendering/0x008455E0_TexManager_DDSResourceHelper_FreeResource.cpp
 // FUNCTION: 0x008455E0
 void TexManager::DDSResourceHelper::FreeResource(void *holder, unsigned length, Resource *resource)
 {
@@ -397,7 +396,6 @@ SSP TexManager::TextureManager::FindCachedTexture(const ECBase::ECString &name)
     return out;
 }
 
-// From src/Rendering/0x008456D0_TexManager_MakeTextureHandle.cpp
 // FUNCTION: 0x008456D0
 SSP TexManager::TextureManager::MakeTextureHandle(const void *ddsData, unsigned int size, TexturePtr *existingHandle,
                                                   int pool)
@@ -523,8 +521,6 @@ void TexManager::TextureManager::NoOp()
 {
 }
 
-// From
-// src/Rendering/0x00845BE0_TexManager_TextureManager_GetResourceTexture.cpp
 // FUNCTION: 0x00845BE0
 TexManager::TextureManager::TexturePtr TexManager::TextureManager::GetResourceTexture(Resources *resource)
 {
@@ -958,7 +954,6 @@ TexManager::TextureManager::TextureManager()
     submitResource->UnlockLevel(0);
 }
 
-// From src/Rendering/0x008472C0_TexManager_TextureManager_Get.cpp
 // FUNCTION: 0x008472C0
 TexManager::TextureManager *TexManager::TextureManager::Get()
 {
@@ -1034,7 +1029,6 @@ int TexManager::GetTextureHeight(const ECBase::ECString &name)
     return -1;
 }
 
-// From src/Rendering/0x00847670_TexManager_DDSResourceHelper_LoadResource.cpp
 // FUNCTION: 0x00847670
 bool TexManager::DDSResourceHelper::LoadResource(unsigned char *ddsBytes, unsigned size, Resource *resource,
                                                  void **outObject, unsigned *outObjectSize)

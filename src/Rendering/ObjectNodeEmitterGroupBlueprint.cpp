@@ -47,18 +47,19 @@ GraphicsStructures::ObjectNodeEmitterGroup *GraphicsStructures::ObjectNodeEmitte
 // FUNCTION: 0x005B33E0 GraphicsStructures::ObjectNodeEmitterGroupBlueprint::`scalar deleting destructor'
 
 // FUNCTION: 0x005B3400
-void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject(Object *a1,
+void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject(Object *owner,
                                                                          GraphicsStructures::ObjectNode *groupNode)
 {
     unsigned int count = groupNode->GetChildCount();
     for (unsigned int index = 0; index < count; ++index)
     {
         GraphicsStructures::ObjectNode *child = groupNode->GetChild(index);
-        Graphics::IRenderableNode *n = child->vf2C();
-        if (n != 0 && ((n->GetKind() & 6) != 0 || (n->GetKind() & 7) != 0 || (n->GetKind() & 0x13) != 0 ||
-                       (n->GetKind() & 0x14) != 0))
+        Graphics::IRenderableNode *renderable = child->vf2C();
+        if (renderable != 0 && ((renderable->GetKind() & 6) != 0 || (renderable->GetKind() & 7) != 0 ||
+                                (renderable->GetKind() & 0x13) != 0 || (renderable->GetKind() & 0x14) != 0))
         {
-            GraphicsStructures::ObjectNodeEmitter *emitter = static_cast<GraphicsStructures::ObjectNodeEmitter *>(n);
+            GraphicsStructures::ObjectNodeEmitter *emitter =
+                static_cast<GraphicsStructures::ObjectNodeEmitter *>(renderable);
             static_cast<ObjectNodeEmitterGroup *>(groupNode)->AddEmitter(emitter);
             emitter->SetRenderFlag(0x8000, true);
         }
@@ -67,12 +68,13 @@ void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject(Object 
 
 // FUNCTION: 0x005B34B0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterGroupBlueprint::Instantiate(
-    char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5, Graphics::GraphicsDriver *a6)
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
+    Graphics::GraphicsDriver *driver)
 {
     ObjectNodeEmitterGroup *node = ConstructNode(*cursor, owner, this);
     *cursor += GetNodeSize();
     node->groupBlueprint = this;
-    InitNode(owner, a2, node, a6);
+    InitNode(owner, auxiliary, node, driver);
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     if (node->materialInstance != 0)
     {
@@ -82,7 +84,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterGroupBluepr
     const unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        ObjectNode *child = children[i]->Instantiate(cursor, a2, owner, a4, a5, a6);
+        ObjectNode *child = children[i]->Instantiate(cursor, auxiliary, owner, target, objectBlueprint, driver);
         if (child != 0)
         {
             node->AddChild(child);

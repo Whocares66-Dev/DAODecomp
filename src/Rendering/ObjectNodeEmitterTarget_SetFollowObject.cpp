@@ -31,23 +31,24 @@ void GraphicsStructures::ObjectNodeEmitterTarget::DeleteAttachDependency()
 }
 
 // FUNCTION: 0x00568F70
-void GraphicsStructures::ObjectNodeEmitterTarget::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b,
-                                                                       Math::Matrix4x4f *c)
+void GraphicsStructures::ObjectNodeEmitterTarget::UpdateWorldTransform(Math::Matrix4x4f *parentWorld,
+                                                                       Math::Matrix4x4f *objectWorld,
+                                                                       Math::Matrix4x4f *inverseObjectWorld)
 {
-    Math::Matrix4x4f inv;
-    Math::Matrix4x4f prod;
+    Math::Matrix4x4f inverse;
+    Math::Matrix4x4f product;
     if (followDependency != 0)
     {
         followDependency->Update();
-        Math::Vector4f sc;
-        float s = owner->GetScale();
-        sc.x = s;
-        sc.y = s;
-        sc.z = s;
-        UpdateChildren(children.size(), &sc, &inv, &prod);
+        Math::Vector4f scale;
+        float ownerScale = owner->GetScale();
+        scale.x = ownerScale;
+        scale.y = ownerScale;
+        scale.z = ownerScale;
+        UpdateChildren(children.size(), &scale, &inverse, &product);
     }
     else
     {
-        ObjectNode::UpdateWorldTransform(a, b, c);
+        ObjectNode::UpdateWorldTransform(parentWorld, objectWorld, inverseObjectWorld);
     }
 }

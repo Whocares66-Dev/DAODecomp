@@ -53,8 +53,8 @@ void GraphicsStructures::ObjectNodeEmitterGroup::UpdateBonePalette()
     unsigned count = emitters.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        Graphics::IBaseObject *r = emitters[i]->GetOwnerObject();
-        unsigned flags = r->GetFlags();
+        Graphics::IBaseObject *object = emitters[i]->GetOwnerObject();
+        unsigned flags = object->GetFlags();
         if (flags & 0x20)
         {
             emitters[i]->UpdateBonePalette();
@@ -63,8 +63,8 @@ void GraphicsStructures::ObjectNodeEmitterGroup::UpdateBonePalette()
 }
 
 // FUNCTION: 0x0053D660
-void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(Renderer::RenderContext *a, Graphics::MaterialPass *pass,
-                                                              unsigned int c)
+void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(Renderer::RenderContext *context,
+                                                              Graphics::MaterialPass *pass, unsigned int index)
 {
     unsigned count = emitters.size();
     for (unsigned i = 0; i < count; ++i)
@@ -72,13 +72,13 @@ void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(Renderer::RenderCo
         Graphics::MaterialObjectInstance *material = emitters[i]->GetMaterialInstance();
         if (material != 0)
         {
-            Graphics::MaterialTechnique *t = material->GetSemantic()->GetTechnique();
-            Graphics::MaterialPass *r = t->GetPass(c);
-            if (r != 0)
+            Graphics::MaterialTechnique *technique = material->GetSemantic()->GetTechnique();
+            Graphics::MaterialPass *emitterPass = technique->GetPass(index);
+            if (emitterPass != 0)
             {
-                Graphics::IBaseObject *m = emitters[i]->GetOwnerObject();
-                if ((m->GetFlags() & 0x20) != 0)
-                    emitters[i]->RenderPasses(a, r, c);
+                Graphics::IBaseObject *object = emitters[i]->GetOwnerObject();
+                if ((object->GetFlags() & 0x20) != 0)
+                    emitters[i]->RenderPasses(context, emitterPass, index);
             }
         }
     }
@@ -137,8 +137,6 @@ Graphics::IRenderableNode *GraphicsStructures::ObjectNodeEmitterGroup::vf2C()
 {
     return this;
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 // Overrides with the same code as a sibling class's (the linker folded each pair).
 namespace GraphicsStructures

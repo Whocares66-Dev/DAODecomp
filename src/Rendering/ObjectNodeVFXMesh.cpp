@@ -297,10 +297,11 @@ void GraphicsStructures::ObjectNodeMesh::UnlockIndexBuffer()
 }
 
 // FUNCTION: 0x0055A450
-void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b,
-                                                              Math::Matrix4x4f *c)
+void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *parentWorld,
+                                                              Math::Matrix4x4f *objectWorld,
+                                                              Math::Matrix4x4f *inverseObjectWorld)
 {
-    ObjectNode::UpdateWorldTransform(a, b, c);
+    ObjectNode::UpdateWorldTransform(parentWorld, objectWorld, inverseObjectWorld);
     if (baked)
         return;
     Math::Sphere sphere;

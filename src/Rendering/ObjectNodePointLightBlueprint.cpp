@@ -12,14 +12,12 @@ void GraphicsStructures::ObjectNodePointLightBlueprint::GetMemoryFootprint(int *
 {
     int baseFirst;
     int baseSecond;
-    int *p1 = outBytes;
-    int *p2 = outSecondBytes;
-    *p1 = 0;
-    *p2 = 0;
-    *p1 += sizeof(ObjectNodePointLightBlueprint);
+    *outBytes = 0;
+    *outSecondBytes = 0;
+    *outBytes += sizeof(ObjectNodePointLightBlueprint);
     ObjectNodeBlueprint::GetMemoryFootprint(&baseFirst, &baseSecond);
-    *p1 += baseFirst;
-    *p2 += baseSecond;
+    *outBytes += baseFirst;
+    *outSecondBytes += baseSecond;
 }
 
 // FUNCTION: 0x0055F220
