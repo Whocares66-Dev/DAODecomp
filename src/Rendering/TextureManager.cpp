@@ -97,24 +97,6 @@ __declspec(noinline) inline unsigned int Graphics::TextureInternal::GetLevels()
     return levels;
 }
 
-struct DimensionsResult
-{
-    int w, h;
-};
-
-static __forceinline DimensionsResult Dimensions(Multithreading::SynchSafePointer<Graphics::Texture> *texture)
-{
-    DimensionsResult r;
-    r.w = texture->Get()->GetNativeTexture()->GetWidth();
-    r.h = texture->Get()->GetNativeTexture()->GetHeight();
-    if (r.w == -1)
-    {
-        r.w = texture->Get()->GetNativeTexture()->GetEdgeLength();
-        r.h = r.w;
-    }
-    return r;
-}
-
 typedef TexManager::TextureManager::TexturePtr SSP;
 
 typedef TexManager::TextureManager::TextureMap TextureMap;
@@ -300,15 +282,23 @@ int TexManager::TextureManager::GetImageFormat(const ECBase::ECString *wpath)
 void TexManager::TextureManager::ColorizeMipLevels(TexturePtr &texture)
 {
     Graphics::Texture2D *tex;
-    DimensionsResult dims = Dimensions(&texture);
-    int w = dims.w, h = dims.h;
+    int width = texture.Get()->GetNativeTexture()->GetWidth();
+    int height = texture.Get()->GetNativeTexture()->GetHeight();
+    if (width == -1)
+    {
+        width = texture.Get()->GetNativeTexture()->GetEdgeLength();
+        height = width;
+    }
+
     int levels = texture.Get()->GetNativeTexture()->GetLevels();
     Math::PointUA4f low(0.0f, 255.0f, 0.0f, 255.0f);
     Math::PointUA4f high(255.0f, 0.0f, 0.0f, 255.0f);
-    int count = static_cast<int>(static_cast<__int64>(h) * w);
-    int mipH = h;
+    int count = static_cast<int>(static_cast<__int64>(width) * height);
+    int mipWidth = width;
+    int mipHeight = height;
+
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    tex = dev->CreateTexture2D(w, h, levels, 0, 3, 1);
+    tex = dev->CreateTexture2D(width, height, levels, 0, 3, 1);
     texture.Get()->ReleaseNative();
     if (levels == 0)
     {
@@ -318,10 +308,10 @@ void TexManager::TextureManager::ColorizeMipLevels(TexturePtr &texture)
     {
         Graphics::LockedRect lr;
         RECT r;
-        r.bottom = mipH;
+        r.bottom = mipHeight;
         r.top = 0;
         r.left = 0;
-        r.right = w;
+        r.right = mipWidth;
         tex->LockLevel(i, &r, &lr, 0);
         unsigned int *bits = static_cast<unsigned int *>(lr.pBits);
         float t;
@@ -342,9 +332,9 @@ void TexManager::TextureManager::ColorizeMipLevels(TexturePtr &texture)
             bits[k] = color;
         }
         tex->UnlockLevel(i);
-        w = (w + 1) >> 1;
-        mipH = (mipH + 1) >> 1;
-        count = w * mipH;
+        mipWidth = (mipWidth + 1) >> 1;
+        mipHeight = (mipHeight + 1) >> 1;
+        count = mipWidth * mipHeight;
     }
     texture.Get()->SetNativeTexture(tex);
 }
