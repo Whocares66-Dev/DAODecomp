@@ -1011,13 +1011,14 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
             reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier, one);
         splat.colourMultiplier = *color;
     }
-    splat.flip.flag0 = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookType);
+    splat.flip.type = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookType);
     splat.flip.framesPerSecond =
         ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookFramesPerSecond, 0.0f);
-    splat.flip.flag1 = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRows);
-    splat.flip.flag2 = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookColumns);
-    splat.flip.flag3 = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRandomStartFrame) != 0;
-    splat.flip.flag8 = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatparamsHoldLastFrame) != 0;
+    splat.flip.rows = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRows);
+    splat.flip.columns = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookColumns);
+    splat.flip.randomStartFrame =
+        ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRandomStartFrame) != 0;
+    splat.flip.holdLastFrame = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatparamsHoldLastFrame) != 0;
     {
         Gff4::ListPtr list = reader->GetListPtrById(Gff4::FieldId::MMHChildren);
         const unsigned count = list.Count();
@@ -1786,11 +1787,11 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         bp->meshParticleModel = CreateParticleModel(mgr, meshName, L"ChunkyParticle_" + meshName);
     }
 
-    bp->flip.flag0 = ReadEntryByte(structReader, Gff4::FieldId::MMHEmitterFlipbookType);
+    bp->flip.type = ReadEntryByte(structReader, Gff4::FieldId::MMHEmitterFlipbookType);
     bp->flip.framesPerSecond = ReadSpawnFloat(structReader, Gff4::FieldId::MMHFlipbookFramesPerSecond, 0.0f);
-    bp->flip.flag1 = ReadEntryByte(structReader, Gff4::FieldId::MMHFlipbookRows);
-    bp->flip.flag2 = ReadEntryByte(structReader, Gff4::FieldId::MMHFlipbookColumns);
-    bp->flip.flag3 = ReadEntryByte(structReader, Gff4::FieldId::MMHFlipbookRandomStartFrame) != 0;
+    bp->flip.rows = ReadEntryByte(structReader, Gff4::FieldId::MMHFlipbookRows);
+    bp->flip.columns = ReadEntryByte(structReader, Gff4::FieldId::MMHFlipbookColumns);
+    bp->flip.randomStartFrame = ReadEntryByte(structReader, Gff4::FieldId::MMHFlipbookRandomStartFrame) != 0;
 
     if (bp->targetName.size() != 0)
     {

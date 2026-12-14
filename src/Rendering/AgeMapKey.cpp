@@ -1100,7 +1100,7 @@ gridDone:
         splat.poolSlot = slot;
         splat.inverseLife = 1.0 / blueprint->splat.lifetime;
         splat.age = 0.0f;
-        if (blueprint->splat.flip.flag3)
+        if (blueprint->splat.flip.randomStartFrame)
             splat.flipbookPosition = Random15() * unitScale;
         else
             splat.flipbookPosition = 0.0f;
@@ -1120,10 +1120,10 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
     if (count > 0)
     {
         const ObjectNodeEmitterBlueprint *blueprint = emitterBlueprint;
-        if (blueprint->splat.flip.flag0)
+        if (blueprint->splat.flip.type)
         {
-            holdLastFrame = blueprint->splat.flip.flag8;
-            unsigned int numFrames = blueprint->splat.flip.flag2 * blueprint->splat.flip.flag1;
+            holdLastFrame = blueprint->splat.flip.holdLastFrame;
+            unsigned int numFrames = blueprint->splat.flip.columns * blueprint->splat.flip.rows;
             float frames = numFrames;
             delta = blueprint->splat.flip.framesPerSecond * dt / frames;
             lastFrame = frames / (numFrames + 1);

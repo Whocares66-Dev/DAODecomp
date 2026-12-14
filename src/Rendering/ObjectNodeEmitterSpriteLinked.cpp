@@ -345,11 +345,11 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
             }
             float flipStep = 0.0f;
             float previousV = 0.0f;
-            if (emitterBlueprint->flip.flag0)
+            if (emitterBlueprint->flip.type)
             {
-                unsigned int columns = emitterBlueprint->flip.flag1;
+                unsigned int columns = emitterBlueprint->flip.rows;
                 float rate = emitterBlueprint->flip.framesPerSecond;
-                unsigned int rows = emitterBlueprint->flip.flag2;
+                unsigned int rows = emitterBlueprint->flip.columns;
                 double advance = owner->GetFrameDelta() * rate;
                 unsigned int totalFrames = rows * columns;
                 flipStep = static_cast<float>(advance / totalFrames);
@@ -473,7 +473,7 @@ ObjectNodeEmitterSpriteLinked<T>::ObjectNodeEmitterSpriteLinked(Object *owner, O
     if (emitter != 0)
     {
         float v;
-        if (emitter->flip.flag3 != 0)
+        if (emitter->flip.randomStartFrame != 0)
         {
             ParticleRandomSeedRibbon = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
             const float unitScale = 1.0f / 32767.0f;

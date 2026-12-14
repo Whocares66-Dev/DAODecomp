@@ -139,7 +139,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Render(Ren
                     colour.w *= tint.w;
                 }
                 memcpy(&context->externalColor, &colour, sizeof(colour));
-                if (emitterBlueprint->flip.flag0)
+                if (emitterBlueprint->flip.type)
                     context->flipbookCoord = particle.flipbookPosition;
                 model->SetPlaceXYZ(&particle.position.x);
                 particle.GetOrientation(&orientation, &params.defaultNormal);
@@ -198,7 +198,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<T>::RenderPasses(Renderer::Render
                     colour.w *= tint.w;
                 }
                 memcpy(&context->externalColor, &colour, sizeof(colour));
-                if (emitterBlueprint->flip.flag0)
+                if (emitterBlueprint->flip.type)
                     context->flipbookCoord = particle.flipbookPosition;
                 model->SetPlaceXYZ(&particle.position.x);
                 particle.GetOrientation(&orientation, &params.defaultNormal);
@@ -262,7 +262,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<T>::SpawnParticle(float *position
         p->rotationSpeed = spinFactor * params.initialRotationSpeedRange + params.initialRotationSpeed;
         const float scaleFactor = SignedSample(seed);
         p->scale = scaleFactor * params.scaleRange + 1.0f;
-        if (emitterBlueprint->flip.flag3 != 0)
+        if (emitterBlueprint->flip.randomStartFrame != 0)
         {
             seed = NextParticleSeed(seed);
             ParticleRandomSeedMesh = seed;
@@ -336,9 +336,9 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
         EmitterUpdateContext context;
         BuildUpdateContext(&context, position, forward, cameraUp, cameraRight);
         float flipRate = 0.0f;
-        if (emitterBlueprint->flip.flag0)
+        if (emitterBlueprint->flip.type)
         {
-            const unsigned frameCount = emitterBlueprint->flip.flag2 * emitterBlueprint->flip.flag1;
+            const unsigned frameCount = emitterBlueprint->flip.columns * emitterBlueprint->flip.rows;
             flipRate = (emitterBlueprint->flip.framesPerSecond * g_graphics->frameSeconds) / frameCount;
         }
         Array<T> &activeParticles = particles;

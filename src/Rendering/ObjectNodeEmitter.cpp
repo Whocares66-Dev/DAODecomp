@@ -21,11 +21,11 @@
 GraphicsStructures::EmitterFlipbook::EmitterFlipbook()
 {
     framesPerSecond = 0.0f;
-    flag0 = 0;
-    flag1 = 1;
-    flag2 = 1;
-    flag3 = 0;
-    flag8 = 0;
+    type = 0;
+    rows = 1;
+    columns = 1;
+    randomStartFrame = 0;
+    holdLastFrame = 0;
 }
 
 // FUNCTION: 0x0053DAD0

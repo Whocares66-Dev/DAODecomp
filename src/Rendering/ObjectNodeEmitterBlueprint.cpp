@@ -283,10 +283,10 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     delete node->materialInstance;
     Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(materialName);
     node->materialInstance = inst;
-    if (inst != 0 && flip.flag0 != 0)
+    if (inst != 0 && flip.type != 0)
     {
-        int width = flip.flag2;
-        int height = flip.flag1;
+        int width = flip.columns;
+        int height = flip.rows;
         Math::VectorUA4f contactSheet(width, height, static_cast<float>(static_cast<double>(height) * width), 0.0f);
         node->materialInstance->SetParameter(L"mml_vContactSheetParams", contactSheet, false);
     }
@@ -377,10 +377,10 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
         delete node->materialInstance;
     }
     node->materialInstance = mgr->CreateInstance(materialName);
-    if (flip.flag0 != 0)
+    if (flip.type != 0)
     {
-        int w = flip.flag2;
-        int h = flip.flag1;
+        int w = flip.columns;
+        int h = flip.rows;
         Math::VectorUA4f vec(w, h, h * w, 0.0f);
         node->materialInstance->SetParameter(L"mml_vContactSheetParams", vec, false);
     }
@@ -388,10 +388,10 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     {
         node->splatObject =
             new SplatObject(splat.name, splat.gridColumns, splat.gridRows, DAT_00AF7EA0, &splat.colourMultiplier);
-        if (splat.flip.flag0 != 0)
+        if (splat.flip.type != 0)
         {
-            int w = splat.flip.flag2;
-            int h = splat.flip.flag1;
+            int w = splat.flip.columns;
+            int h = splat.flip.rows;
             Math::VectorUA4f vec(w, h, h * w, 0.0f);
             node->splatObject->materialInstance->SetParameter(L"mml_vContactSheetParams", vec, false);
         }

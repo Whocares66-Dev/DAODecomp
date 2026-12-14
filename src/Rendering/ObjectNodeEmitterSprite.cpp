@@ -814,9 +814,9 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
     UpdateSplats(dt);
     float rate = 0.0f;
     ObjectNodeEmitterBlueprint *ep = emitterBlueprint;
-    if (ep->flip.flag0 != 0)
+    if (ep->flip.type != 0)
     {
-        const unsigned int frameCount = ep->flip.flag2 * ep->flip.flag1;
+        const unsigned int frameCount = ep->flip.columns * ep->flip.rows;
         rate = (ep->flip.framesPerSecond * dt) / frameCount;
     }
     unsigned int count = GetParticleCount();
@@ -919,7 +919,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<T>::SpawnParticle(float *positi
         float scaleVariation = scaleSample * signedScale - 1.0;
         p->scale = scaleVariation * params.scaleRange + 1.0f;
 
-        if (emitterBlueprint->flip.flag3 != 0)
+        if (emitterBlueprint->flip.randomStartFrame != 0)
         {
             unsigned frameSeed = NextParticleSeed(seed);
             ParticleRandomSeedSpawn = frameSeed;
@@ -954,9 +954,9 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     UpdateSplats(dt);
     float rate = 0.0f;
     ObjectNodeEmitterBlueprint *blueprint = emitterBlueprint;
-    if (blueprint->flip.flag0)
+    if (blueprint->flip.type)
     {
-        const unsigned int frameCount = blueprint->flip.flag2 * blueprint->flip.flag1;
+        const unsigned int frameCount = blueprint->flip.columns * blueprint->flip.rows;
         rate = (blueprint->flip.framesPerSecond * dt) / frameCount;
     }
     unsigned int count = GetParticleCount();
