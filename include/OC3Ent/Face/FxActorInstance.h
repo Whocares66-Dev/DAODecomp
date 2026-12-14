@@ -52,7 +52,7 @@ class FxActorInstance : public FxNamedObject
     void StopAnim();                           // 0x00A0B990
     int Tick(double time, float position);     // 0x00A0BAF0
 
-    __forceinline FxActor *GetActor() const
+    FxActor *GetActor() const
     {
         return actor;
     }
@@ -62,18 +62,6 @@ class FxActorInstance : public FxNamedObject
     bool forceTick;                        // +0x0D
     FxActorInstancePlaybackState playback; // +0x10
 
-    // Preserve direct reads in the facial animation player while the state is
-    // grouped.
-    __forceinline const int &GetPlaybackState() const
-    {
-        return playback.state;
-    }
-    __forceinline FxAnim *GetPlaybackAnimation() const
-    {
-        return playback.anim;
-    }
-    __declspec(property(get = GetPlaybackState)) int state;
-    __declspec(property(get = GetPlaybackAnimation)) FxAnim *anim;
     FxArray<FxChannelNodeState> channels; // +0x38
     bool isNoWorkFrame;                   // +0x44 constructor 0x00A0C6C0 stores byte 0 at 0x00A0C720;
                                           // passed by address to Update in Tick 0x00A0BAF0

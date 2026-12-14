@@ -68,7 +68,7 @@ bool FacialAnimation::FacialAnimationPlayer::IsPlaying()
     {
         return false;
     }
-    return s->state != 2;
+    return s->playback.state != 2;
 }
 
 // FUNCTION: 0x0084E8B0
@@ -76,7 +76,7 @@ float FacialAnimation::FacialAnimationPlayer::GetAnimDuration()
 {
     if (actorInstance == 0)
         return 0.0f;
-    const OC3Ent::Face::FxAnim *anim = actorInstance->anim;
+    const OC3Ent::Face::FxAnim *anim = actorInstance->playback.anim;
     if (anim == 0)
         return 0.0f;
     return __max(anim->GetEndTime(), anim->GetDuration());
@@ -131,7 +131,7 @@ static inline void CopyWeights(Math::VectorUA4f &dst, const Math::VectorUA4f &sr
 bool FacialAnimation::FacialAnimationPlayer::StopAnimation(bool fade, bool stopSound)
 {
     fadingOut = fade;
-    if (!actorInstance || actorInstance->state == 2)
+    if (!actorInstance || actorInstance->playback.state == 2)
         return false;
     actorInstance->StopAnim();
     fadeOutStartTime = currentTime;
@@ -591,7 +591,7 @@ bool FacialAnimation::FacialAnimationPlayer::Update(double now, unsigned char fl
     {
         return false;
     }
-    const bool playing = actorInstance->state != 2;
+    const bool playing = actorInstance->playback.state != 2;
     if (playing || actorInstance->forceTick)
     {
         float delta = -1.0f;
