@@ -20,7 +20,7 @@ class AStarSearch
   public:
     AStarSearch();
     ~AStarSearch() throw();
-    Quad *HeapFront(Quad *result);
+    Quad HeapFront();
     void HeapPop();
     void HeapPush(const Quad &node);
     void HeapSiftUp(unsigned short index);
