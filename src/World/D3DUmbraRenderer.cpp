@@ -1,6 +1,7 @@
 #include "PCH/WorldPCH.h"
 #include "D3DDriver/D3DUmbraRenderer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/DeviceState.h"
 #include <cstring>
 #include <d3dx9math.h>
 
@@ -129,12 +130,13 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
 {
     if (!debugLines.empty())
     {
-        driver->SetRenderState(0, 1);
-        driver->SetRenderState(0x20, 0xf);
-        driver->SetRenderState(1, 5);
-        driver->SetRenderState(0xb, 0);
-        driver->SetRenderState(3, 1);
-        driver->SetRenderState(4, 0);
+        driver->SetRenderState(Graphics::DS_ZENABLE, Graphics::ZBUFFERENABLE_TRUE);
+        driver->SetRenderState(Graphics::DS_COLORWRITEMASK, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
+                                                                D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
+        driver->SetRenderState(Graphics::DS_FILLMODE, Graphics::FILL_SOLID);
+        driver->SetRenderState(Graphics::DS_ALPHABLENDENABLE, 0);
+        driver->SetRenderState(Graphics::DS_ZWRITEENABLE, 1);
+        driver->SetRenderState(Graphics::DS_ALPHATESTENABLE, 0);
         device->SetVertexShader(0);
         device->SetPixelShader(0);
         D3DXMATRIX m;

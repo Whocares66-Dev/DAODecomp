@@ -12,6 +12,7 @@
 #include "Graphics.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/DeviceState.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterGroup.h"
 #include "GraphicsStructures/ObjectNodeMesh.h"
@@ -231,9 +232,9 @@ bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh &me
             return false;
         }
         overrideState.Reset(0);
-        overrideState.AddState(0xb, 1);
-        overrideState.AddState(5, 0xc);
-        overrideState.AddState(6, 0xd);
+        overrideState.AddState(Graphics::DS_ALPHABLENDENABLE, 1);
+        overrideState.AddState(Graphics::DS_SRCBLEND, Graphics::BLEND_SRCALPHA);
+        overrideState.AddState(Graphics::DS_DESTBLEND, Graphics::BLEND_INVSRCALPHA);
         overrideState.SetMaterialOpacity(0, cutoff);
     }
     meshNode.SetRenderFlag(1u, true);

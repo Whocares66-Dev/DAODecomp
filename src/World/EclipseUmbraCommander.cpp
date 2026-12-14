@@ -32,6 +32,7 @@
 #include "Umbra/Library.h"
 #include "Console/Console.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/DeviceState.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/MaterialSemantic.h"
@@ -246,7 +247,7 @@ void Renderer::EclipseUmbraCommander::DrawVisible()
         if (samples >= g_multisampleRequest)
             samples = g_multisampleRequest;
         if (samples > 0 || driver->GetCapabilities()->aaOverrideEnabled != 0)
-            driver->SetRenderState(0x1e, 1);
+            driver->SetRenderState(Graphics::DS_MULTISAMPLEANTIALIAS, 1);
 
         Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
         ICameraInternal *view = ResolveCamera(scene->GetCamera());
@@ -263,7 +264,7 @@ void Renderer::EclipseUmbraCommander::DrawVisible()
         queue->AddAll(&visibleNodes);
         queue->Render(&g_viewState);
         g_pUmbraRenderer->FlushLines();
-        driver->SetRenderState(0x1e, 0);
+        driver->SetRenderState(Graphics::DS_MULTISAMPLEANTIALIAS, 0);
     }
 }
 
@@ -303,10 +304,12 @@ void __cdecl Renderer::SetDepthPassColorWrite(bool enable)
                 Graphics::MaterialStateManager::Get()->FindOrLoad(name);
             if (local.target != 0)
             {
-                Graphics::DeviceStatePair *d = local.Get()->FindDeviceState(0x20);
+                Graphics::DeviceStatePair *d = local.Get()->FindDeviceState(Graphics::DS_COLORWRITEMASK);
                 if (d != 0)
                 {
-                    d->second = g_depthPassColorWrite ? 0xf : 0;
+                    d->second = g_depthPassColorWrite ? D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
+                                                            D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA
+                                                      : 0;
                 }
             }
         }
@@ -463,7 +466,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
                 driver->Clear(2);
             }
             if (GetMinOfLimits() > 0 || driver->GetCapabilities()->aaOverrideEnabled)
-                driver->SetRenderState(0x1e, 1);
+                driver->SetRenderState(Graphics::DS_MULTISAMPLEANTIALIAS, 1);
         }
     }
         return;
@@ -479,7 +482,8 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
             FBRenderTargetResource *resource = GetPreallocatedResource(1);
             driver->CopyBackBufferToSurface(resource->renderTarget, 0);
         }
-        driver->SetRenderState(0x20, 0xf);
+        driver->SetRenderState(Graphics::DS_COLORWRITEMASK, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
+                                                                D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
         if (g_rendererSceneEnabled && !g_umbraDrawDisabled)
         {
             clearFlags = 1;
