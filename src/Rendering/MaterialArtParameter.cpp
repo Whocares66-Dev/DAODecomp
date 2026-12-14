@@ -52,7 +52,7 @@ void Graphics::MaterialArtTexture::SetDefault(ECBase::ECString *textureName)
     {
         Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
         this->defaultId = names->GetOrAddId(*textureName);
-        this->flag4 = true;
+        this->hasDefault = true;
     }
 }
 
@@ -87,7 +87,7 @@ void Graphics::MaterialArtTexture::GetMemoryFootprint(int *own, int *children)
 void Graphics::MaterialArtFloat::SetDefault(ECBase::ECString *text)
 {
     value = text->WideToFloat();
-    flag4 = true;
+    hasDefault = true;
 }
 
 // FUNCTION: 0x0050F1A0
@@ -133,7 +133,7 @@ void Graphics::MaterialArtMatrix4x4f::GetMemoryFootprint(int *own, int *children
 }
 
 // FUNCTION: 0x0050F250
-Graphics::MaterialArtParameter::MaterialArtParameter() : flag4(false), nameId(0), valid(true)
+Graphics::MaterialArtParameter::MaterialArtParameter() : hasDefault(false), nameId(0), valid(true)
 {
 }
 
@@ -219,7 +219,7 @@ Graphics::MaterialArtVector4f::MaterialArtVector4f() : values(0)
 // FUNCTION: 0x0050F540
 void Graphics::MaterialArtVector4f::SetDefault(ECBase::ECString *text)
 {
-    this->flag4 = true;
+    this->hasDefault = true;
     WideStringStream ss;
     this->values.Clear(false);
     if (!text->empty())
@@ -310,7 +310,7 @@ bool Graphics::MaterialArtParameter::IsValid()
 // folded in the exe with G2DA::IsLoaded (0x004ECF60)
 bool Graphics::MaterialArtParameter::IsDefault()
 {
-    return flag4;
+    return hasDefault;
 }
 
 // folded in the exe with GMatrix2D::GetY (0x00977C30)
@@ -358,7 +358,7 @@ void Graphics::MaterialArtMatrix4x4f::SetDefault(ECBase::ECString *text)
         ss.stream >> matrix[13];
         ss.stream >> matrix[14];
         ss.stream >> matrix[15];
-        this->flag4 = true;
+        this->hasDefault = true;
     }
 }
 
