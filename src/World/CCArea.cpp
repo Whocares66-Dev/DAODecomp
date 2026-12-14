@@ -211,9 +211,6 @@
 #include "Gff4/ReadFloatVector3.h"
 #include "Gff4/FieldTypeCode.h"
 
-// The ID array destructor tail-calls this vector destructor in GOG.
-template __declspec(noinline) std::vector<unsigned int>::~vector();
-
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 
 template <> Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
