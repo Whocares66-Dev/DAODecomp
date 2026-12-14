@@ -1757,23 +1757,20 @@ void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty()
 {
     __pragma(inline_depth(0)) DefaultSet<GuiMovieEntry>::Iterator it;
     __pragma(inline_depth()) ECBase::ECDynArray<GuiMovieEntry> movies(0);
-    DefaultSet<GuiMovieEntry> *set = &guiMovies;
-    set->Begin(it);
-    while (it.second)
+    for (guiMovies.Begin(it); it.second; guiMovies.Next(it))
     {
         const GuiMovieEntry *entry = &CurrentGuiMovie(guiMovies, it, it.second);
-        if (entry->safePtr.target)
+        if (entry->safePtr.IsValid())
         {
             // The original erases the node at 0x0052BC3F before copying its entry at 0x0052BC49.
             // The copy reads through a dangling pointer. Keep the original call order for the byte match.
-            set->Erase(it);
+            guiMovies.Erase(it);
             movies.push_back(GuiMovieEntry(*entry));
             MixGuiMovieAt(movies, movies.size() - 1).dirty = true;
         }
-        guiMovies.Next(it);
     }
 
     unsigned int count = movies.size();
     for (unsigned int i = 0; i < count; ++i)
-        set->Insert(MixGuiMovieAt(movies, i));
+        guiMovies.Insert(MixGuiMovieAt(movies, i));
 }
