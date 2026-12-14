@@ -8,6 +8,7 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/MaterialShaderManager.h"
 #include "Graphics/MaterialVertexShader.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/MaterialPixelShader.h"
 #include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DVertexShader.h"
@@ -139,7 +140,7 @@ void Renderer::ScaleformRenderer::ApplyBlendMode(int mode)
                                     46, 12, 13, 46, 14, 15, 46, 8,  9,  46, 12, 13, 46, 12, 13};
     if (mode >= 15u)
     {
-        mode = 0;
+        mode = Blend_None;
     }
     driver->SetRenderState(0x21, s_blendStates[mode * 3]);
     driver->SetRenderState(5, s_blendStates[mode * 3 + 1]);
@@ -148,14 +149,14 @@ void Renderer::ScaleformRenderer::ApplyBlendMode(int mode)
     {
         return;
     }
-    if (mode == 0xc)
+    if (mode == Blend_Erase)
     {
         driver->SetRenderState(0x2f, 1);
         driver->SetRenderState(0x30, 0xe);
         driver->SetRenderState(0x31, 8);
         driver->SetRenderState(0x32, 0x2e);
     }
-    else if (mode == 0xb)
+    else if (mode == Blend_Alpha)
     {
         driver->SetRenderState(0x2f, 1);
         driver->SetRenderState(0x30, 8);
@@ -399,7 +400,7 @@ void Renderer::ScaleformRenderer::ApplyColor(GColor color)
     rgba[1] = color.Channels.Green * channelScale;
     rgba[2] = color.Channels.Blue * channelScale;
     rgba[3] = alpha;
-    if (blendMode == 3 || blendMode == 6)
+    if (blendMode == Blend_Multiply || blendMode == Blend_Darken)
     {
         rgba[0] = (rgba[0] - 1.0f) * alpha + 1.0f;
         rgba[1] = (rgba[1] - 1.0f) * alpha + 1.0f;
@@ -584,7 +585,8 @@ void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count,
             CachedData *cd = cache->CreateCachedData(Cached_Vertex, this);
             if (cd)
             {
-                Graphics::VertexRenderStream *r = driver->CreateVertexStream(vertices, size * count, 2, 1, 0, 0);
+                Graphics::VertexRenderStream *r =
+                    driver->CreateVertexStream(vertices, size * count, Graphics::UsageWriteOnly, 1, false, false);
                 if (r)
                 {
                     D3DDriver::VertexStreamBinding *h = new D3DDriver::VertexStreamBinding;
@@ -617,7 +619,8 @@ void Renderer::ScaleformRenderer::SetIndexData(const void *indices, int count, I
         {
             CachedData *cd = cache->CreateCachedData(Cached_Index, this);
             if (cd)
-                cd->SetRendererData(driver->CreateIndexStream(indices, count * 2, 2, 0));
+                cd->SetRendererData(driver->CreateIndexStream(indices, count * sizeof(*stream.sourceIndices),
+                                                              Graphics::UsageWriteOnly, 0));
         }
         CachedData *q = cache->GetCachedData(this);
         if (q && q->GetRendererData())
@@ -676,7 +679,7 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
 void Renderer::ScaleformRenderer::FillStyle::Apply(ScaleformRenderer *r)
 {
     r->ApplyBlendMode(r->blendMode);
-    int alphaBlend = color.Channels.Alpha == 0xff && r->blendMode <= 1 && mode != 3 ? 0 : 1;
+    int alphaBlend = color.Channels.Alpha == 0xff && r->blendMode <= Blend_Normal && mode != 3 ? 0 : 1;
     r->driver->SetRenderState(0xb, alphaBlend);
 
     if (mode == 1)
@@ -689,14 +692,13 @@ void Renderer::ScaleformRenderer::FillStyle::Apply(ScaleformRenderer *r)
     {
         r->ApplyColor(color);
         r->ApplySampleMode(0, texture.SampleMode);
-        const FillTexture *fill = &texture;
         if (texture.pTexture == 0)
         {
             r->SetPixelShader(0);
             return;
         }
         r->driver->SetRenderState(0xb, 1);
-        if (r->blendMode == 3 || r->blendMode == 6)
+        if (r->blendMode == Blend_Multiply || r->blendMode == Blend_Darken)
         {
             r->SetPixelShader(3);
         }
@@ -705,7 +707,7 @@ void Renderer::ScaleformRenderer::FillStyle::Apply(ScaleformRenderer *r)
             r->SetPixelShader(2);
         }
         r->ApplyCxform(&cxform);
-        r->ApplyFillTexture(fill, 0);
+        r->ApplyFillTexture(&texture, 0);
     }
 }
 
@@ -778,7 +780,7 @@ void Renderer::ScaleformRenderer::DrawIndexedTriList(int baseVertexIndex, int mi
             else if (format == Vertex_XY16iCF32)
             {
                 stream.layoutIndex = 3;
-                if (fillStyles[0].gouraudType != 3)
+                if (fillStyles[0].gouraudType != GFill_2Texture)
                 {
                     SetVertexShader(3);
                 }
@@ -941,7 +943,7 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     blendStack.clear();
     blendStack.reserve(16);
 
-    blendMode = 0;
+    blendMode = Blend_None;
     driver->SetRenderState(11, 1);
     ApplyBlendMode(blendMode);
     driver->SetRenderState(4, 0);

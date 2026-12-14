@@ -34,6 +34,7 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/DeviceState.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/SwapChain.h"
 #include "Graphics/VertexStreamMask.h"
 #include "GraphicsStructures/Array.h"
@@ -69,23 +70,12 @@ unsigned int VertexElementSizeOf(int type);
 void ClearScratchTextureCache();
 } // namespace D3DDriver
 
-namespace
-{
-enum ResourceUsage
-{
-    UsageDynamic = 1,
-    UsageWriteOnly = 2,
-    UsageGenerateMipmaps = 4,
-    UsageRenderTarget = 8
-};
-} // namespace
-
 static inline DWORD ToUsage(unsigned int flags)
 {
-    DWORD usage = (flags & UsageDynamic) ? D3DUSAGE_DYNAMIC : 0;
-    usage |= (flags & UsageGenerateMipmaps) ? D3DUSAGE_AUTOGENMIPMAP : 0;
-    usage |= (flags & UsageWriteOnly) ? D3DUSAGE_WRITEONLY : 0;
-    usage |= (flags & UsageRenderTarget) ? D3DUSAGE_RENDERTARGET : 0;
+    DWORD usage = (flags & Graphics::UsageDynamic) ? D3DUSAGE_DYNAMIC : 0;
+    usage |= (flags & Graphics::UsageGenerateMipmaps) ? D3DUSAGE_AUTOGENMIPMAP : 0;
+    usage |= (flags & Graphics::UsageWriteOnly) ? D3DUSAGE_WRITEONLY : 0;
+    usage |= (flags & Graphics::UsageRenderTarget) ? D3DUSAGE_RENDERTARGET : 0;
     return usage;
 }
 
@@ -712,7 +702,7 @@ Graphics::Texture2D *D3DDriver::D3DGraphicsDriver::CreateTexture2D(int width, in
     DWORD flags = ToUsage(inputUsage);
     flags &= ~D3DUSAGE_DYNAMIC;
     D3DPOOL d3dPool = s_poolToD3D[pool];
-    unsigned renderTarget = inputUsage & UsageRenderTarget;
+    unsigned renderTarget = inputUsage & Graphics::UsageRenderTarget;
     if (renderTarget)
     {
         d3dPool = D3DPOOL_DEFAULT;
@@ -801,7 +791,7 @@ Graphics::TextureCubeMap *D3DDriver::D3DGraphicsDriver::CreateTextureCubeMap(uns
     DWORD usage = ToUsage(flags);
     D3DFORMAT format = s_formatToD3D[fmt];
     D3DPOOL d3dPool = s_poolToD3D[pool];
-    if (flags & UsageRenderTarget)
+    if (flags & Graphics::UsageRenderTarget)
         d3dPool = D3DPOOL_DEFAULT;
     IDirect3DCubeTexture9 *tex;
     device->CreateCubeTexture(edge, levels, usage, format, d3dPool, &tex, 0);

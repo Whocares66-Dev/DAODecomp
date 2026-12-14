@@ -9,7 +9,9 @@
 #include "Graphics.h"
 #include "Graphics/Batch.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/ResourceUsage.h"
 #include <d3d9.h>
+#include <stddef.h>
 #include <string.h>
 #include <vector>
 
@@ -620,8 +622,9 @@ bool Renderer::GDynamicVertexStream::Initialize()
     indexBufferSize = IndexBufferBytes;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
 
-    vertexStream = driver->CreateVertexStream(0, vertexBufferSize, 3, 1, 0, 0);
-    indexStream = driver->CreateIndexStream(0, indexBufferSize, 3, 0);
+    const unsigned usage = Graphics::UsageDynamic | Graphics::UsageWriteOnly;
+    vertexStream = driver->CreateVertexStream(0, vertexBufferSize, usage, 1, false, false);
+    indexStream = driver->CreateIndexStream(0, indexBufferSize, usage, 0);
     ECBase::ECDynArray<VertexStreamEntry> streams(0);
     streams.resize(1);
     streams[0].byteOffset = 0;
@@ -630,7 +633,7 @@ bool Renderer::GDynamicVertexStream::Initialize()
 
     GraphicsStructures::VertexElement elems[4];
 
-    elems[0].offset = 0;
+    elems[0].offset = offsetof(GRenderer::VertexXY16i, x);
     elems[0].stream = 0;
     elems[0].type = D3DDECLTYPE_SHORT2;
     elems[0].usage = D3DDECLUSAGE_POSITION;
@@ -644,17 +647,17 @@ bool Renderer::GDynamicVertexStream::Initialize()
     primitiveBatches[0] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, elems, 1);
     lineStripBatch = driver->CreateBatchWithPrimitive(&streams, 1, 4, 0, 0, elems, 1);
 
-    elems[0].offset = 0;
+    elems[0].offset = offsetof(BitmapVertex, x);
     elems[0].stream = 0;
     elems[0].type = D3DDECLTYPE_FLOAT2;
     elems[0].usage = D3DDECLUSAGE_POSITION;
     elems[0].usageIndex = 0;
-    elems[1].offset = 8;
+    elems[1].offset = offsetof(BitmapVertex, u);
     elems[1].stream = 0;
     elems[1].type = D3DDECLTYPE_FLOAT2;
     elems[1].usage = D3DDECLUSAGE_TEXCOORD;
     elems[1].usageIndex = 0;
-    elems[2].offset = 16;
+    elems[2].offset = offsetof(BitmapVertex, color);
     elems[2].stream = 0;
     elems[2].type = D3DDECLTYPE_UBYTE4N;
     elems[2].usage = D3DDECLUSAGE_COLOR;
@@ -666,12 +669,12 @@ bool Renderer::GDynamicVertexStream::Initialize()
     cachedIndexedBatches[1] = 0;
     indexedBatches[1] = 0;
 
-    elems[0].offset = 0;
+    elems[0].offset = offsetof(GRenderer::VertexXY16iC32, x);
     elems[0].stream = 0;
     elems[0].type = D3DDECLTYPE_SHORT2;
     elems[0].usage = D3DDECLUSAGE_POSITION;
     elems[0].usageIndex = 0;
-    elems[1].offset = 4;
+    elems[1].offset = offsetof(GRenderer::VertexXY16iC32, Color);
     elems[1].stream = 0;
     elems[1].type = D3DDECLTYPE_UBYTE4N;
     elems[1].usage = D3DDECLUSAGE_COLOR;
@@ -683,17 +686,17 @@ bool Renderer::GDynamicVertexStream::Initialize()
     indexedBatches[2] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
     primitiveBatches[2] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, elems, 1);
 
-    elems[0].offset = 0;
+    elems[0].offset = offsetof(GRenderer::VertexXY16iCF32, x);
     elems[0].stream = 0;
     elems[0].type = D3DDECLTYPE_SHORT2;
     elems[0].usage = D3DDECLUSAGE_POSITION;
     elems[0].usageIndex = 0;
-    elems[1].offset = 4;
+    elems[1].offset = offsetof(GRenderer::VertexXY16iCF32, Color);
     elems[1].stream = 0;
     elems[1].type = D3DDECLTYPE_UBYTE4N;
     elems[1].usage = D3DDECLUSAGE_COLOR;
     elems[1].usageIndex = 0;
-    elems[2].offset = 8;
+    elems[2].offset = offsetof(GRenderer::VertexXY16iCF32, Factors);
     elems[2].stream = 0;
     elems[2].type = D3DDECLTYPE_UBYTE4N;
     elems[2].usage = D3DDECLUSAGE_TEXCOORD;
