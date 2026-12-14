@@ -42,7 +42,7 @@ class World
 
         Math::Vector4f position;                 // +0x00 (constructor: x, y, z zeroed as floats; copied as 3 floats)
         int type;                                // +0x10 (constructor: 0)
-        int objectId;                            // +0x14 (constructor: -1)
+        unsigned int objectId;                   // +0x14 (constructor: -1)
         unsigned char isWalkable;                // +0x18 (constructor: 0)
         int reserved1C;                          // +0x1C (constructor: 0)
         Physics::ISimulatable *ownerSimulatable; // +0x20
@@ -55,7 +55,7 @@ class World
     ~World(); // 0x005BDCF0 (folded destructor)
     Physics::IPhysicsScene *CurrentScene(); // 0x00648B30
     void ClassifyHit(RaycastHit *out,
-                     Math::CollisionOutputParameter *hit);                                             // 0x00648B70
+                     Math::CollisionOutputParameter *hit); // 0x00648B70
     void CollectRayHits(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *from, const float *to,
                         unsigned int mask, bool flag); // 0x00648BD0
     void OverlapSphere(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *center, float radius,

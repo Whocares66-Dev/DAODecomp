@@ -1932,8 +1932,7 @@ World::RaycastHit *GameModeExplore::PickUnderCursor()
             CCObject *object = g_clientExoApp->GetObjectById(hit->objectId);
             if (!object)
                 goto found;
-            if ((!cameraRig || !cameraRig->IsFadedObject((unsigned int &)hit->objectId)) && object->shownInRoom &&
-                object->IsPickable())
+            if ((!cameraRig || !cameraRig->IsFadedObject(hit->objectId)) && object->shownInRoom && object->IsPickable())
             {
                 CCCreature *creature = object->GetCreature();
                 if (!creature)
