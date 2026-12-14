@@ -67,7 +67,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     void SetSemantic(MaterialSemantic *semantic);                  // 0x004FE940
     MaterialSemantic *GetSemantic();                               // 0x0042F940 (the folded getter of +0x74;
                                      // MaterialObjectInstance::SetMaterialObject 0x004F4A41)
-    bool IsValid();                                          // 0x004FE920 (the folded get byte 0x10: field10; the
+    bool IsValid();                                          // 0x004FE920 (the folded get byte 0x10: valid; the
                                                              // library's comment names it)
     float *FindFloatParameter(const ECBase::ECString *name); // 0x004FF250
     Math::VectorUA4f *FindVector4Parameter(const ECBase::ECString *name);                          // 0x004FF2C0
@@ -98,7 +98,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     static int s_instanceCount;                               // 0x00C310C0
 
     Multithreading::SynchSafePointer<Material> handle;                             // +0x08
-    bool field10;                                                                  // +0x10 (set to 1)
+    bool valid;                                                                    // +0x10 (set to 1)
     unsigned int field14;                                                          // +0x14
     int field18;                                                                   // +0x18 (-1)
     ECBase::ECString name1C, name38, name54;                                       // +0x1C, +0x38, +0x54

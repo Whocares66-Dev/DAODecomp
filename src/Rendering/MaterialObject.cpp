@@ -107,7 +107,7 @@ ECBase::ECDynArray<Graphics::MaterialTextureDeclaration> *Graphics::MaterialObje
 // FUNCTION: 0x004FE920
 bool Graphics::MaterialObject::IsValid()
 {
-    return field10;
+    return valid;
 }
 
 // FUNCTION: 0x004FE930
@@ -501,7 +501,7 @@ Graphics::MaterialObject::MaterialObject(Graphics::GraphicsDriver *resource_cont
 {
     materialId = resource_context;
     handle = 0;
-    field10 = 1;
+    valid = 1;
     serial = s_nextId;
     ++s_nextId;
     ++s_instanceCount;
@@ -652,9 +652,9 @@ bool Graphics::MaterialObject::ApplyMaterialDefaults()
 {
     if (!handle.IsValid() || !handle.Get()->IsValid())
     {
-        field10 = false;
+        valid = false;
     }
-    if (field10)
+    if (valid)
     {
         ECBase::ECDynArray<MaterialSemantic *> *semantics = handle.Get()->GetSemantics();
         for (unsigned int i = semantics->Count(); i != 0;)
@@ -667,14 +667,14 @@ bool Graphics::MaterialObject::ApplyMaterialDefaults()
                 {
                     if (!ApplyParamDefaults(*(*passes)[--j]->GetArtParameters()))
                     {
-                        field10 = false;
+                        valid = false;
                         break;
                     }
                 }
             }
         }
     }
-    return field10;
+    return valid;
 }
 
 // FUNCTION: 0x00502CD0
