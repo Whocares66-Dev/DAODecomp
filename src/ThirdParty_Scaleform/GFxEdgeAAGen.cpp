@@ -58,7 +58,7 @@ GFxEdgeAAGenerator::GFxEdgeAAGenerator(GTessellator &tess, const GFxFillStyle *p
     {
         const GTessellator::MonotoneType &m = tess.GetMonotone(i);
         int style = (int)m.style - 1;
-        if ((style < fillSize) && (pFills[style].GetType() != 0))
+        if ((style < fillSize) && (pFills[style].GetType() != GFxFill_Solid))
         {
             style |= StyleTextureBit;
             UsingTextures = true;

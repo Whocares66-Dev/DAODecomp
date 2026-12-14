@@ -792,7 +792,7 @@ GFxShapeNoStyles *GFxFontCacheManagerImpl::GetGlyphShape_NoLock(GFxFontResource 
     copyAndTransformShape(shapeVar->pShape, srcShapePtrVar, &bboxVar, fauxBoldArg, fauxItalicArg);
     shapeVar->pShape->Bound = bboxVar;
     shapeVar->pShape->SetValidBoundsFlag(true);
-    shapeVar->pShape->Flags2C |= 8;
+    shapeVar->pShape->Flags2C |= GFxShapeBase::Flags_NonZeroFill;
     shapeVar->pShape->HintedGlyphSize = srcShapePtrVar->HintedGlyphSize;
 
     VectorGlyphShapeList.PushBack(shapeVar);

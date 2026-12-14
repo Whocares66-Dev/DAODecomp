@@ -2590,7 +2590,7 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
     {
         for (iVar = 0, nVar = fillStylesArg->size(); iVar < nVar; iVar++)
         {
-            if ((*fillStylesArg)[iVar].GetType() != 0)
+            if ((*fillStylesArg)[iVar].GetType() != GFxFill_Solid)
             {
                 Flags2C |= Flags_TexturedFill;
                 break;

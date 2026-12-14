@@ -27,7 +27,7 @@ void GFxMorphCharacterDef::vf21_0095CF80(GFxMeshSet *mesh, Float tolerance, GFxD
 {
     GCompoundShape cs;
     cs.SetCurveTolerance(tolerance);
-    cs.SetNonZeroFill((shape.Flags2C >> 3) & 1);
+    cs.SetNonZeroFill((shape.Flags2C & GFxShapeBase::Flags_NonZeroFill) != 0);
     if (shape.Flags2C & GFxShapeBase::Flags_ValidBounds)
         mesh->SetShapeBounds(shape.Bound, shape.vf15_00948960());
     if (s9g)
@@ -219,7 +219,8 @@ void GFxMorphCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *ins
     const GFxRenderConfig &rconfig = *context.GetRenderConfig();
     bool rebuild = (pmesh == 0);
     bool edgeAADisabled = (inst->GetClipDepth() > 0);
-    bool useEdgeAA = rconfig.IsUsingEdgeAA() && (rconfig.IsEdgeAATextured() || !(shape.Flags2C & 1)) &&
+    bool useEdgeAA = rconfig.IsUsingEdgeAA() &&
+                     (rconfig.IsEdgeAATextured() || !(shape.Flags2C & GFxShapeBase::Flags_TexturedFill)) &&
                      !edgeAADisabled && context.MaskRenderCount == 0;
     if (pmesh && pmesh->IsUsingEdgeAA() != useEdgeAA)
         rebuild = true;

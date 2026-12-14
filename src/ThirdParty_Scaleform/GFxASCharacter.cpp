@@ -271,7 +271,7 @@ bool GFxASCharacter::IsFocusRectEnabled() const
 // FUNCTION: 0x0097B680
 bool GFxGenericCharacter::PointTestLocal(const GPointF &point, UInt8 hitTestMask) const
 {
-    return pDef->DefPointTestLocal(point, (hitTestMask & 1) != 0, this);
+    return pDef->DefPointTestLocal(point, (hitTestMask & HitTest_TestShape) != 0, this);
 }
 
 // FUNCTION: 0x0097B6A0 GBitsUtil::Cardinality<unsigned long>

@@ -1131,7 +1131,7 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
             const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
             GRange range;
             if (IsUrlUnderMouseCursor(MouseIndex(id), 0, &range) && pCSS && pCSS->pASStyleSheet &&
-                !(s->GetButtonsState() & 1))
+                !(s->GetButtonsState() & GFxMovieRoot::MouseButton_Left))
                 ApplyLinkStyle(Deactivate, MouseIndex(id), &range);
             ApplyLinkStyle(Deactivate, MouseIndex(id), 0);
         }
@@ -1151,7 +1151,7 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
             const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
             GRange range;
             if (IsUrlUnderMouseCursor(MouseIndex(id), 0, &range) && pCSS && pCSS->pASStyleSheet &&
-                (s->GetButtonsState() & 1))
+                (s->GetButtonsState() & GFxMovieRoot::MouseButton_Left))
                 ApplyLinkStyle(Activate, MouseIndex(id), &range);
         }
         if (pDocument->GetEditorKit())
@@ -1178,7 +1178,8 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
             GRange range;
             const bool overLink = IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range);
             if (overLink)
-                ApplyLinkStyle((s->GetButtonsState() & 1) ? Activate : Hover, MouseIndex(id), &range);
+                ApplyLinkStyle((s->GetButtonsState() & GFxMovieRoot::MouseButton_Left) ? Activate : Hover,
+                               MouseIndex(id), &range);
             else
             {
                 ApplyLinkStyle(Deactivate, MouseIndex(id), 0);

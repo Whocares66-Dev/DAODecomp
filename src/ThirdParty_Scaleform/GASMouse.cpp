@@ -115,7 +115,7 @@ void GASMouseCtorFunction::SetCursorType(const GASFnCall &call)
 {
     call.Result->SetUndefined();
     GFxMovieRoot *root = call.Env->GetMovieRoot();
-    UInt cursorType = 0;
+    UInt cursorType = GFxMouseCursorEvent::ARROW;
     if (call.NArgs > 0)
         cursorType = GetMouseUIntArg(call, 0);
     UInt mouseIndex = 0;

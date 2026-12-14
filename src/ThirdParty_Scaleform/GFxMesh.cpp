@@ -794,7 +794,7 @@ void GFxMeshSet::AddTessellatedShape(const GCompoundShape &shape, const GFxFillS
                     else
                     {
                         for (UPInt i = 0; i < fillsNum; i++)
-                            if (pfills[i].GetType() != 0)
+                            if (pfills[i].GetType() != GFxFill_Solid)
                             {
                                 vf = GRenderer::Vertex_XY16iCF32;
                                 break;
