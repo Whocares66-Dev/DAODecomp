@@ -3,6 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/ThreadedGraphicsDriver.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/RenderStream.h"
 #include "ECBase/ECString.h"
 #include "Graphics/RenderTarget.h"
@@ -711,7 +712,7 @@ void *Renderer::ThreadedGraphicsDriver::LockBuffer(Graphics::RenderStream *strea
     stream->lockState.flags = flags;
     // The read-only and writable paths both return the shadow buffer.
     char *r;
-    switch (flags & 2)
+    switch (flags & Graphics::LockReadOnly)
     {
     case 0:
         stream->lockState.size = size;
@@ -728,7 +729,7 @@ void *Renderer::ThreadedGraphicsDriver::LockBuffer(Graphics::RenderStream *strea
 // FUNCTION: 0x00A22EA0
 void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(Graphics::RenderStream *stream)
 {
-    if ((stream->lockState.flags & 2) != 0)
+    if ((stream->lockState.flags & Graphics::LockReadOnly) != 0)
     {
         stream->lockState.flags = 0;
         stream->lockState.offset = 0;

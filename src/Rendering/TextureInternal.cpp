@@ -3,6 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/TextureInternal.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/Texture2D.h"
 #include "Graphics/TextureCubeMap.h"
 #include "Graphics/TextureVolume.h"
@@ -246,7 +247,7 @@ bool Graphics::Texture2D::CopyRectFrom(Texture2D *srcTexture, const tagRECT *src
 {
     LockedRect source;
     LockedRect destination;
-    srcTexture->LockLevel(level, srcRect, &source, 2);
+    srcTexture->LockLevel(level, srcRect, &source, Graphics::LockReadOnly);
     const char *sourceBits = static_cast<const char *>(source.pBits);
     srcTexture->UnlockLevel(level);
     if (sourceBits == 0)

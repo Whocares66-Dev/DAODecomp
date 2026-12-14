@@ -7,6 +7,7 @@
 #include "Graphics/Texture2D.h"
 #include "Graphics/LockedRect.h"
 #include "D3DDriver/D3DPixelShader.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/RenderStream.h"
 #include "D3DDriver/D3DViewport.h"
 #include "ECBase/ECString.h"
@@ -128,7 +129,7 @@ GraphicsStructures::FontGlyphBatch *Graphics::GraphicsDriver::CreateFontGlyphBat
 void *Graphics::GraphicsDriver::LockBuffer(RenderStream *stream, unsigned int offset, unsigned int size,
                                            unsigned int flags)
 {
-    if ((flags & 2) != 0 && !stream->lockState.shadowCopyStale)
+    if ((flags & Graphics::LockReadOnly) != 0 && !stream->lockState.shadowCopyStale)
     {
         stream->lockState.flags = flags;
         stream->lockState.size = size;
@@ -141,7 +142,7 @@ void *Graphics::GraphicsDriver::LockBuffer(RenderStream *stream, unsigned int of
 // FUNCTION: 0x0053AA50
 void Graphics::GraphicsDriver::UnlockBuffer(RenderStream *stream)
 {
-    if ((stream->lockState.flags & 2) != 0 && !stream->lockState.shadowCopyStale)
+    if ((stream->lockState.flags & Graphics::LockReadOnly) != 0 && !stream->lockState.shadowCopyStale)
     {
         stream->lockState.flags = 0;
         stream->lockState.offset = 0;

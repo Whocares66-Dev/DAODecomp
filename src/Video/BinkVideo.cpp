@@ -7,6 +7,7 @@
 // its strings, shader pointers and stream array with no unwind frame.
 #include "PCH/GraphicsPCH.h"
 #include "BinkVideo.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/MaterialShaderManager.h"
 #include "D3DDriver/D3DPixelShader.h"
@@ -143,7 +144,7 @@ void BinkVideo::LockPlaneTextures(FrameBuffers *frameBuffers)
     {
         FrameTextures &textures = frameBuffers->textures[i];
         BINKFRAMEPLANESET &planes = frameBuffers->info.Frames[i];
-        const int flags = (i != currentFrame) ? 2 : 0;
+        const unsigned int flags = (i != currentFrame) ? Graphics::LockReadOnly : 0;
         rc.right = textures.y->GetWidth();
         rc.bottom = textures.y->GetHeight();
         textures.y->LockLevel(0, &rc, &lr, flags);
@@ -275,7 +276,7 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, in
         }
     }
 
-    BinkVertex *p = static_cast<BinkVertex *>(dev->LockBuffer(g_binkQuadVertexBuffer, 0, 0, 1));
+    BinkVertex *p = static_cast<BinkVertex *>(dev->LockBuffer(g_binkQuadVertexBuffer, 0, 0, Graphics::LockDiscard));
     p[0].x = x;
     p[0].y = y;
     p[0].z = 0.0f;
