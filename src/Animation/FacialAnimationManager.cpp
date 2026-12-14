@@ -76,15 +76,10 @@ void __cdecl FacialAnimation::FacialAnimationManager::Free(void *p, unsigned int
 // FUNCTION: 0x0084C660
 wchar_t *__cdecl OC3Ent::Face::FxWString::WidenChars(wchar_t *dst, const char *src, unsigned int n)
 {
-    unsigned int i = 0;
-    if (n <= 0u)
-        goto done;
-    do
+    for (unsigned int i = 0; i < n; ++i)
     {
         dst[i] = btowc(src[i]);
-        ++i;
-    } while (i < n);
-done:
+    }
     return dst;
 }
 

@@ -1266,15 +1266,11 @@ bool AnimBase::SetBlendCurve(ECBase::ECString *name, float *curve, bool fadeIn, 
         if (node)
         {
             if (!treeName)
-            {
                 treeName = FindTreeNameForClip(name);
-                if (!treeName)
-                    goto done;
-            }
-            result = node->SetAnimationNodeWeightCurve(treeName, name, curve, fadeIn);
+            if (treeName)
+                result = node->SetAnimationNodeWeightCurve(treeName, name, curve, fadeIn);
         }
     }
-done:
     return result;
 }
 

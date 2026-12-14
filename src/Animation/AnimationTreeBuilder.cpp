@@ -146,14 +146,12 @@ void AnimationTreeBuilder::StartElement(const wchar_t *name, const wchar_t **att
     if (wcscmp(name, L"ModelAnimationTree") == 0)
     {
         xmlElementKind = 2;
-        goto parse;
     }
-    if (wcscmp(name, L"AnimationTree") == 0)
+    else if (wcscmp(name, L"AnimationTree") == 0)
     {
         xmlElementKind = 3;
-        goto parse;
     }
-    if (wcscmp(name, L"AnimationNode") == 0)
+    else if (wcscmp(name, L"AnimationNode") == 0)
     {
         ECBase::ECDynArray<Node> &nodes = nodesB;
         xmlElementKind = 4;
@@ -165,14 +163,12 @@ void AnimationTreeBuilder::StartElement(const wchar_t *name, const wchar_t **att
         Node &back = nodes.Back();
         back.parentIndex = -1;
     }
-parse:
     ParseAttributes(attrs);
 }
 
 // FUNCTION: 0x00817CA0
 void AnimationTreeBuilder::EndElement(const wchar_t *name)
 {
-    AnimationTreeBuilder *self = this;
     if (wcscmp(name, L"ModelAnimationTree") != 0)
     {
         if (wcscmp(name, L"AnimationTree") == 0)
@@ -186,18 +182,15 @@ void AnimationTreeBuilder::EndElement(const wchar_t *name)
             {
                 unsigned int i = nodeIndices.Back();
                 nodeIndices.resize(nodeIndices.size() - 1);
-                ECBase::ECDynArray<Node> *a = &nodesA;
-                unsigned int m = a->size();
-                ECBase::ECDynArray<Node> *b = &self->nodesB;
-                b->At(i)->firstChildIndex = m;
-                while (b->InlineSize() - 1 > i)
+                nodesB.At(i)->firstChildIndex = nodesA.size();
+                while (nodesB.InlineSize() - 1 > i)
                 {
-                    a->push_back(b->Back());
-                    b->Resize(b->InlineSize() - 1);
-                    ++(*b)[i].childCount;
+                    nodesA.push_back(nodesB.Back());
+                    nodesB.Resize(nodesB.InlineSize() - 1);
+                    ++nodesB[i].childCount;
                 }
-                if (b->At(i)->childCount == 0)
-                    b->At(i)->firstChildIndex = 0;
+                if (nodesB.At(i)->childCount == 0)
+                    nodesB.At(i)->firstChildIndex = 0;
             }
             return;
         }
