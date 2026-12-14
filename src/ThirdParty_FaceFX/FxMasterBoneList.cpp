@@ -78,37 +78,19 @@ template <> void FxArray<FxMasterBonePose>::PushBack(const FxMasterBonePose &val
     }
 }
 
-// Serializes each pose's index and bone, replacing the array when loading.
+template <> inline void SerializeArrayElement(FxMasterBonePose *pose, FxArchive &archive)
+{
+    FxBone *bone = &pose->bone;
+    FxArchive &stream = archive << pose->index;
+    bone->Serialize(stream);
+}
+
 // FUNCTION: 0x00A18AD0
 template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
 {
     unsigned int length;
     SerializeArrayLength(archive, count, length);
-    if (archive.IsSaving())
-    {
-        for (unsigned index = 0; index < length; ++index)
-        {
-            FxMasterBonePose *pose = data + index;
-            FxBone *bone = &pose->bone;
-            FxArchive &stream = archive << pose->index;
-            bone->Serialize(stream);
-        }
-        return archive;
-    }
-
-    {
-        FxArrayStorage<FxMasterBonePose> replacement(length);
-        for (unsigned i = 0; i < length; ++i)
-        {
-            FxMasterBonePose *pose = replacement.data + i;
-            FUN_00A186E0(pose);
-            FxArchive &stream = archive << pose->index;
-            pose->bone.Serialize(stream);
-        }
-        replacement.count = length;
-        Swap(replacement);
-    }
-    return archive;
+    return SerializeObjectArray(*this, archive, length, FUN_00A186E0);
 }
 
 // Copies an array of bone poses.
@@ -176,13 +158,9 @@ class BonePoseIterator
     {
     }
 
-    BonePoseIterator(const BonePoseIterator &other) : node(other.node)
+    bool operator!=(const BonePoseIterator &other) const
     {
-    }
-
-    operator FxFaceGraphNode **() const
-    {
-        return node;
+        return node != other.node;
     }
 
     BonePoseIterator &operator++()
