@@ -179,8 +179,8 @@ class GFxEditTextCharacter : public GASTextField
     ImageDescHash *pImageDescAssoc; // +0xF0, allocated by AddIdImageDescAssoc
 
     GFxEditTextCharacter(GFxEditTextCharacterDef *def, GFxMovieDefImpl *pbindingDefImpl, GFxASCharacter *parent,
-                         GFxResourceId id);  // 0x0092A0B0
-    virtual ~GFxEditTextCharacter() throw(); // 0x0092E220
+                         GFxResourceId id); // 0x0092A0B0
+    virtual ~GFxEditTextCharacter();        // 0x0092E220
 
     void SetDirtyFlag() // emitted out of line at 0x0091FE10 where the caller is
                         // too big to inline it
@@ -310,8 +310,8 @@ class GFxEditTextCharacter : public GASTextField
         Hover,
         Leave
     };
-    void ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair) throw(); // 0x00925E10
-    void NotifyChanged();                                                             // 0x00927440
+    void ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair); // 0x00925E10
+    void NotifyChanged();                                                     // 0x00927440
     void RebuildUrlZones(); // 0x009287F0 (groups the text's link ranges into the style sheet holder)
     bool IsUrlUnderMouseCursor(UInt mouseIndex, GPointF *ppnt = NULL,
                                GRange *purlRangePos = NULL); // 0x0092BCE0

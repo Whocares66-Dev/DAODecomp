@@ -98,7 +98,7 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
 
   public:
     GFxCharacter(GFxASCharacter *pparent, GFxResourceId id);
-    ~GFxCharacter() throw(); // 0x0097B780
+    ~GFxCharacter(); // 0x0097B780
 
     GFxResourceId GetId() const
     {

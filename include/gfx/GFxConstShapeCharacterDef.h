@@ -21,7 +21,7 @@ class GFxConstShapeCharacterDef : public GFxShapeBaseCharacterDef
 {
   public:
     // Inlined into GFx_DefineShapeLoader (it writes only this class's vftable).
-    GFxConstShapeCharacterDef() throw()
+    GFxConstShapeCharacterDef()
     {
     }
 

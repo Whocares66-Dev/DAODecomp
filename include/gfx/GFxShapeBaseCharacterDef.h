@@ -11,7 +11,7 @@
 class __declspec(novtable) GFxShapeBaseCharacterDef : public GFxCharacterDef
 {
   public:
-    GFxShapeBaseCharacterDef() throw()
+    GFxShapeBaseCharacterDef()
     {
     }
 };

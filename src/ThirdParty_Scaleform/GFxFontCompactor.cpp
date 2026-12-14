@@ -263,7 +263,7 @@ GFxFontCompactor::GFxFontCompactor(ContainerType *container) : Encoder(*containe
 }
 
 // FUNCTION: 0x009D87C0
-GFxFontCompactor::~GFxFontCompactor() throw()
+GFxFontCompactor::~GFxFontCompactor()
 {
 }
 

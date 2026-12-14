@@ -1957,7 +1957,7 @@ static __forceinline void RestoreLinkText(const GPtr<GFxTextDocView> &document,
 }
 
 // FUNCTION: 0x00925E10
-void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair) throw()
+void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair)
 {
     CSSHolder *s = pCSS.pObject;
     if (!s || !s->pASStyleSheet)

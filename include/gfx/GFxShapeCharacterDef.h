@@ -25,7 +25,7 @@ class GCompoundShape;
 class GFxShapeCharacterDef : public GFxShapeBaseCharacterDef
 {
   public:
-    GFxShapeCharacterDef() throw() : shape(0x1FE2)
+    GFxShapeCharacterDef() : shape(0x1FE2)
     {
     }
 

@@ -3144,7 +3144,7 @@ inline bool GFxShapeNoStyles::DefPointTestLocal(const GPointF &pt, bool testShap
 }
 
 // FUNCTION: 0x0094CAA0
-GFxConstShapeWithStyles::GFxConstShapeWithStyles() throw()
+GFxConstShapeWithStyles::GFxConstShapeWithStyles()
 {
     Flags2C |= Flags_StylesSupport | Flags_S9GSupport;
     MaxStrokeExtent = 100.0f;

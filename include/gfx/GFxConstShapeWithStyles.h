@@ -14,7 +14,7 @@
 class GFxConstShapeWithStyles : public GFxConstShapeNoStyles
 {
   public:
-    GFxConstShapeWithStyles() throw();  // 0x0094CAA0
+    GFxConstShapeWithStyles();          // 0x0094CAA0
     virtual ~GFxConstShapeWithStyles(); // slot 0, 0x0094D260
 
     virtual GRectF vf01_00948970() const;         // 0x0094CB70

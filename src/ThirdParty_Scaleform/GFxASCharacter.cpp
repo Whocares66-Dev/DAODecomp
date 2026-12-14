@@ -285,7 +285,7 @@ GFxCharacter::GFxCharacter(GFxASCharacter *parent, GFxResourceId id)
 // FUNCTION: 0x0097B760 GFxLogBase<GFxCharacter>::`scalar deleting destructor'
 
 // FUNCTION: 0x0097B780
-GFxCharacter::~GFxCharacter() throw()
+GFxCharacter::~GFxCharacter()
 {
 }
 
