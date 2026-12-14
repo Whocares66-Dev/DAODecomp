@@ -217,7 +217,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<T>::RenderPasses(Renderer::Render
 // FUNCTION: 0x00583D10
 template <class T>
 GraphicsStructures::ObjectNodeEmitterMesh<T>::ObjectNodeEmitterMesh(Object *owner, ObjectNodeBlueprint *blueprint)
-    : ObjectNodeEmitter(owner, blueprint), particles(0x100), queue(), unk564(0)
+    : ObjectNodeEmitter(owner, blueprint), particles(0x100), queue(), spawnedParticleCount(0)
 {
 }
 
@@ -275,7 +275,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<T>::SpawnParticle(float *position
         Birth(&p->position.v, position, direction, directionGiven);
         p->InitRoll(updateContext, &params, emitterBlueprint->initialRollBase, emitterBlueprint->initialRollRange,
                     &worldRotation);
-        ++unk564;
+        ++spawnedParticleCount;
     }
 }
 

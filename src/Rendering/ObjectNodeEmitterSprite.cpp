@@ -188,7 +188,7 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::GetVerte
     e[2].usageIndex = 0;
     e[2].method = 0;
     unsigned count;
-    if (unk510 == 0)
+    if (vertexFormat == 0)
     {
         e[3].stream = -1;
         count = 4;
@@ -238,12 +238,12 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Fill()
     float zero = 0.0f;
     if (opacity > zero)
     {
-        if (unk510 == 0)
+        if (vertexFormat == 0)
         {
             FillQuadsStandardVertex();
             return;
         }
-        if (unk510 == 1)
+        if (vertexFormat == 1)
         {
             FillQuadsTangentVertex();
             return;
@@ -254,7 +254,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Fill()
 template <class T> int GraphicsStructures::ObjectNodeEmitterSprite<T>::GetVertexStride()
 {
     int stride = 0;
-    switch (unk510)
+    switch (vertexFormat)
     {
     case 0:
         stride = 0x20;
@@ -346,13 +346,6 @@ template <> void Array<PhysicsSpriteParticle>::SetCapacity(unsigned int n)
 template <class T> GraphicsStructures::ObjectNodeEmitterSprite<T>::~ObjectNodeEmitterSprite()
 {
     ReleaseDrawBatch();
-}
-
-// One of the actor's shapes at random, or 0 when it has none.
-static __forceinline Physics::ShapeRef *RandomShape(Physics::PhysicsActor *actor)
-{
-    unsigned int count = actor->shapes.size();
-    return count != 0 ? actor->shapes.GetOrDefault(abs(rand()) % count) : 0;
 }
 
 namespace
@@ -703,7 +696,7 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDrawBatch(VertexEleme
     ReleaseDrawBatch();
     Graphics::VertexRenderStream *vb;
     Graphics::IndexRenderStream *ib;
-    if (unk510 == 0)
+    if (vertexFormat == 0)
     {
         ParticleVertexPool *pool = g_particleStandardVertexPool;
         vb = pool->vertexBuffer;
@@ -765,13 +758,13 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::Initiali
     {
         declaration = tangent;
         count = 7;
-        unk510 = 1;
+        vertexFormat = 1;
     }
     else
     {
         declaration = standard;
         count = 4;
-        unk510 = 0;
+        vertexFormat = 0;
     }
     memset(declaration, 0, count * sizeof(VertexElement));
     bool result = GetVertexDeclaration(declaration);
@@ -807,7 +800,7 @@ GraphicsStructures::ObjectNodeEmitterSprite<T>::ObjectNodeEmitterSprite(Object *
     : ObjectNodeEmitter(owner, blueprint), particles(0x100)
 {
     drawBatchFilled = false;
-    unk510 = 0;
+    vertexFormat = 0;
 }
 
 // FUNCTION: 0x005523E0
@@ -1102,7 +1095,10 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
                         Physics::PhysicsActor *actor = it->actor;
                         if (actor == 0)
                             continue;
-                        const Physics::ShapeRef *shape = RandomShape(actor);
+                        // One of the actor's shapes at random.
+                        unsigned int shapeCount = actor->shapes.size();
+                        const Physics::ShapeRef *shape =
+                            shapeCount != 0 ? actor->shapes.GetOrDefault(abs(rand()) % shapeCount) : 0;
                         if (shape == 0)
                             continue;
                         NxShape *nx = shape->Get();

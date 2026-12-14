@@ -25,18 +25,19 @@ template <class T> class ObjectNodeEmitterMesh : public ObjectNodeEmitter
     virtual void GetMemoryFootprint(int *a, int *b);       // 0x005832B0
     virtual bool InitializeDrawBatch();                    // 0x00583420
     virtual void Update(bool presimulate,
-                        float dt);                      // 0x00583F80 (ret 8: the byte at [ebp+8], dt at [ebp+0xC])
+                        float dt); // 0x00583F80 (ret 8: the byte at [ebp+8], dt at [ebp+0xC])
     virtual void RegisterPhysics(Physics::IPhysicsScene *physicsWorld);   // 0x00455850 (folded no-op (ret 4))
     virtual void UnregisterPhysics(Physics::IPhysicsScene *physicsWorld); // 0x00455850 (folded no-op (ret 4))
-    virtual unsigned int GetParticleCount();            // 0x00550300 (folded with the sprite emitter)
-    virtual void Render(Renderer::RenderContext *context);                 // 0x00583640
-    virtual void UpdateBonePalette();                   // 0x005BDCF0 (folded no op)
-    virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index);  // 0x00583960
+    virtual unsigned int GetParticleCount();                              // 0x00550300 (folded with the sprite emitter)
+    virtual void Render(Renderer::RenderContext *context);                // 0x00583640
+    virtual void UpdateBonePalette();                                     // 0x005BDCF0 (folded no op)
+    virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass,
+                              unsigned int index); // 0x00583960
     virtual void SpawnParticle(float *position, float *direction, EmitterUpdateContext *updateContext,
                                bool directionGiven); // 0x00583DC0
 
     Array<T> particles;                     // +0x500
     Renderer::SubmissionQueueProgram queue; // +0x50C
-    int unk564;                             // +0x564, initialized by the constructor
+    int spawnedParticleCount;               // +0x564, incremented by SpawnParticle
 };
 } // namespace GraphicsStructures
