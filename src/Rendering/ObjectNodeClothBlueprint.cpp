@@ -13,7 +13,7 @@
 // FUNCTION: 0x005B35C0
 GraphicsStructures::ObjectNodeClothBlueprint::ObjectNodeClothBlueprint()
 {
-    b184 = 0;
+    castRuntimeShadow = 0;
     i190 = 0;
 }
 
@@ -68,8 +68,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeClothBlueprint::In
     wind->SetScaleStrengthByWorldWind(clothDesc->scaleStrengthByWorldWind);
     wind->SetUseWorldWindParameters(clothDesc->useWorldWindParameters);
     wind->Reset();
-    node->blueprintFlag = b184;
-    node->CreateMaterialInstance(w14C);
+    node->blueprintFlag = castRuntimeShadow;
+    node->CreateMaterialInstance(materialName);
     InitNode(owner, context, node, i190);
     unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i)

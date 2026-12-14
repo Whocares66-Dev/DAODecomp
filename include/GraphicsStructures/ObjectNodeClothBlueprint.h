@@ -32,15 +32,15 @@ class ObjectNodeClothBlueprint : public ObjectNodeBlueprint
     virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,
                                     Graphics::GraphicsDriver *readerWord); // 0x005B36C0
-    virtual unsigned GetNodeSize();                   // 0x005B36B0
+    virtual unsigned GetNodeSize();                                        // 0x005B36B0
 
-    ECBase::ECString w130;       // +0x130
-    ECBase::ECString w14C;       // +0x14C
-    ECBase::ECString w168;       // +0x168
-    bool b184;                   // +0x184
-    ClothDescription *clothDesc; // +0x188
-    MeshChunk *sim;              // +0x18C
-    Graphics::GraphicsDriver *i190;                  // +0x190
-    char pad_0194[0xC];          // +0x194 to the end, nothing proves a field
+    ECBase::ECString meshName;        // +0x130
+    ECBase::ECString materialName;    // +0x14C
+    ECBase::ECString materialLibrary; // +0x168
+    bool castRuntimeShadow;           // +0x184
+    ClothDescription *clothDesc;      // +0x188
+    MeshChunk *sim;                   // +0x18C
+    Graphics::GraphicsDriver *i190;   // +0x190
+    char pad_0194[0xC];               // +0x194 to the end, nothing proves a field
 };
 } // namespace GraphicsStructures

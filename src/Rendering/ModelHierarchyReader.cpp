@@ -1442,10 +1442,10 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     }
     node->clothDesc = cloth;
     node->name = reader->ReadWStringById(Gff4::FieldId::MMHName, ECBase::ECString());
-    node->w130 = reader->ReadWStringById(Gff4::FieldId::MMHID, ECBase::ECString());
-    node->w14C = reader->ReadWStringById(Gff4::FieldId::MMHMaterialObject, ECBase::ECString());
-    node->w168 = reader->ReadWStringById(Gff4::FieldId::MMHMaterialLibrary, ECBase::ECString());
-    node->b184 = ReadEntryByte(reader, Gff4::FieldId::MMHMeshCastRuntimeShadow) != 0;
+    node->meshName = reader->ReadWStringById(Gff4::FieldId::MMHID, ECBase::ECString());
+    node->materialName = reader->ReadWStringById(Gff4::FieldId::MMHMaterialObject, ECBase::ECString());
+    node->materialLibrary = reader->ReadWStringById(Gff4::FieldId::MMHMaterialLibrary, ECBase::ECString());
+    node->castRuntimeShadow = ReadEntryByte(reader, Gff4::FieldId::MMHMeshCastRuntimeShadow) != 0;
     cloth->thickness = ReadClothFloat(reader, Gff4::FieldId::MMHClothThickness);
     cloth->density = ReadClothFloat(reader, Gff4::FieldId::MMHClothDensity);
     cloth->bendingStiffness = ReadClothFloat(reader, Gff4::FieldId::MMHClothBendingStiffness);
