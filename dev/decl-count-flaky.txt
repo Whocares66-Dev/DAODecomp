@@ -172,4 +172,8 @@
 # 2026-12-13. Adding ScriptVariable::resourceValue reversed the EBP and ESI
 # loads in FloatyLayer::Update (0x0063E5B0 +0x190). Pass the Floaty to
 # MessageCount and read targetObject there. All four call sites use that
-# member and this form matches with or without the resource pointer.
+# member. Adding MeleeRing::Place(unsigned, unsigned) later reversed the
+# same two independent loads. Use the declared CCObject target and spell
+# out Map<unsigned int, unsigned int> in place of the MessageCounts alias.
+# The 5435 bytes and 286 relocations match again. Removing any of the
+# resize instantiations changes the corresponding pool's call target.
