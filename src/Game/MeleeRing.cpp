@@ -15,7 +15,6 @@
 #include <algorithm>
 #include "Angle.h"
 #include "Geometry.h"
-#pragma intrinsic(fabs, sqrt)
 #include "Core/PointerArrayOps.h"
 #include "IRoomLayout.h"
 #include <vector>
