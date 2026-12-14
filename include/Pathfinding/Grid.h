@@ -1,6 +1,6 @@
 #pragma once
 #include <stddef.h>
-#include "Math/Vector4f.h"
+#include "Pathfinding/Vector4f.h"
 
 class CCArea;
 namespace Graphics
@@ -22,30 +22,30 @@ class Grid
     void AddPlaceableCounter(int row, int column); // 0x00A490B0
     void AddRingCounter(int row, int column);      // 0x00A491A0
     bool CanStep(unsigned fromRow, unsigned fromColumn, unsigned toRow,
-                 unsigned toColumn);                                 // 0x00A455C0
-    int CanStepCoarse(int row1, int column1, int row2, int column2); // 0x00A49BF0
-    bool CanStepOnto(unsigned row, unsigned column);                 // 0x00A455A0
+                 unsigned toColumn);                                        // 0x00A455C0
+    int CanStepCoarse(int row1, int column1, int row2, int column2);        // 0x00A49BF0
+    bool CanStepOnto(unsigned row, unsigned column);                        // 0x00A455A0
     Math::Vector4f *CellCentreXY(Math::Vector4f *out, int row, int column); // 0x00A493B0
-    int CellCounter(int row, int column);                            // 0x00A49160
-    float CellHeight(int row, int column);                           // 0x00A492D0
+    int CellCounter(int row, int column);                                   // 0x00A49160
+    float CellHeight(int row, int column);                                  // 0x00A492D0
     float CellHeightDifference(int row1, int column1, int row2,
                                int column2);     // 0x00A49320
     unsigned char CellKind(int row, int column); // 0x00A49070
     Math::Vector4f *CellPosition(Math::Vector4f *out, int row, int column, bool useTrace,
                                  Graphics::ISceneInstance *scene); // 0x00A49B70
-    int CellRingCounter(int row, int col);            // 0x00A49240
-    unsigned char CellSoundData(int row, int column); // 0x00A49290
-    int ColumnOfPoint(const Math::Vector4f &point);   // 0x00A49440
+    int CellRingCounter(int row, int col);                         // 0x00A49240
+    unsigned char CellSoundData(int row, int column);              // 0x00A49290
+    int ColumnOfPoint(const Math::Vector4f &point);                // 0x00A49440
     bool FindSubsetShift(unsigned int count, int rows, int columns,
                          int *outShift);     // 0x00A48FB0
     int GetLightSubset(int row, int column); // 0x00A49010
     bool HasOpenCellInBox(Math::Vector4f *boxMin, Math::Vector4f *boxMax, float margin,
-                          float heightTolerance);     // 0x00A49590
-    bool IsWalkableCell(int row, int column);         // 0x00A49C50
-    void RemovePlaceableCounter(int row, int column); // 0x00A49110
-    void RemoveRingCounter(int row, int column);      // 0x00A491F0
-    int RowOfPoint(const Math::Vector4f &point);      // 0x00A49410
-    void SetAbstraction(MapAbstraction *mapAbstraction);       // 0x00A497C0
+                          float heightTolerance);        // 0x00A49590
+    bool IsWalkableCell(int row, int column);            // 0x00A49C50
+    void RemovePlaceableCounter(int row, int column);    // 0x00A49110
+    void RemoveRingCounter(int row, int column);         // 0x00A491F0
+    int RowOfPoint(const Math::Vector4f &point);         // 0x00A49410
+    void SetAbstraction(MapAbstraction *mapAbstraction); // 0x00A497C0
     void SetArrays(unsigned char *cells, short *heights, unsigned char *soundData, unsigned char *lightSubsets8,
                    unsigned short *lightSubsets16,
                    unsigned int lightCount);                   // 0x00A49470
@@ -58,8 +58,8 @@ class Grid
     static float s_infinityClear;         // 0x00C4C0C0, +infinity copied by the startup
                                           // initialiser 0x00AD48A0
 
-    Math::Vector4f origin;          // +0x00
-    Math::Vector4f normal;          // +0x10
+    Vector4f origin;                // +0x00
+    Vector4f normal;                // +0x10
     int columns;                    // +0x20
     int rows;                       // +0x24
     int lightSubsetColumns;         // +0x28

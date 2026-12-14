@@ -39,9 +39,9 @@ Pathfinding::Grid::Grid()
 // FUNCTION: 0x00A48F70
 void Pathfinding::Grid::SetNormal(const Math::Vector4f *normal)
 {
-    this->normal.v = normal->v;
+    this->normal = *normal;
     Math::Vector4f tmp;
-    this->normal.v = Vector3::Normalized(&tmp, &this->normal)->v;
+    this->normal = *Vector3::Normalized(&tmp, &this->normal);
 }
 
 // FUNCTION: 0x00A48FB0
