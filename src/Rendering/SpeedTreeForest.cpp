@@ -1521,10 +1521,10 @@ void SpeedTreeForest::UpdateCameraMoved()
         this->drawFlags = flags | 1;
         return;
     }
-    __m128 d = _mm_sub_ps(g_speedTreeCameraPosition.v, this->cameraPos.v);
+    const Math::Vector4f delta = g_speedTreeCameraPosition - cameraPos;
     this->drawFlags = flags & 0xfffffffe;
-    float dist = (d.m128_f32[0] * d.m128_f32[0] + d.m128_f32[1] * d.m128_f32[1]) + d.m128_f32[2] * d.m128_f32[2];
-    if (dist > 0.001f)
+    const float distanceSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+    if (distanceSquared > 0.001f)
     {
         this->drawFlags |= 1;
     }
@@ -1541,10 +1541,7 @@ void SpeedTreeWorld::Update()
         float pos[3];
         float dir[3];
         CSpeedTreeRT::GetCamera(pos, dir);
-        Math::Vector4f v;
-        v.x = pos[0];
-        v.y = pos[1];
-        v.z = pos[2];
+        Math::Vector4f v(pos[0], pos[1], pos[2]);
         windWorld->Advance(now, &v.x, true, true);
         unk8 = now;
     }
@@ -1597,7 +1594,7 @@ void __cdecl SpeedTree::GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInsta
 {
     GraphicsStructures::SpeedTreeLibrary *library = instance->model->library;
     *outData = &library->leafAngles[instance->slotIndex][0];
-    *outSize = 0x140;
+    *outSize = 20 * sizeof(Math::VectorUA4f);
 }
 
 // FUNCTION: 0x0052ED90
@@ -1612,17 +1609,16 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
         CSpeedWind *wind = &winds[i];
         Vector3 camera, direction;
         CSpeedTreeRT::GetCamera(&camera.x, &direction.x);
-        float *windOffset = &windPhases[i];
-        wind->Advance(*windOffset + field1C, true, false, direction.x, direction.y, direction.z);
+        wind->Advance(windPhases[i] + field1C, true, false, direction.x, direction.y, direction.z);
         int n = wind->GetNumWindMatrices();
         for (int j = 0; j < n; j++)
         {
             Math::Matrix4x4f m;
             m = wind->GetWindMatrix(j);
-            windMatrices[i][j * 4] = Math::VectorUA4f(&m.row0.x);
-            windMatrices[i][j * 4 + 1] = Math::VectorUA4f(&m.row1.x);
-            windMatrices[i][j * 4 + 2] = Math::VectorUA4f(&m.row2.x);
-            windMatrices[i][j * 4 + 3] = Math::VectorUA4f(&m.row3.x);
+            windMatrices[i][j * 4] = Math::VectorUA4f(m.row[0].m128_f32);
+            windMatrices[i][j * 4 + 1] = Math::VectorUA4f(m.row[1].m128_f32);
+            windMatrices[i][j * 4 + 2] = Math::VectorUA4f(m.row[2].m128_f32);
+            windMatrices[i][j * 4 + 3] = Math::VectorUA4f(m.row[3].m128_f32);
         }
         for (unsigned j = n; j < 7; j++)
         {
@@ -2255,16 +2251,15 @@ void GraphicsStructures::SpeedTreeInstance::UpdateRenderTransform()
         Math::Matrix4x4f m;
         Quaternion q;
         SpeedTree::QuaternionFromAngles(&q, 0.0f, 0.0f, yaw);
-        Math::Matrix4x4f::FromQuaternionTranslation(&m.m00, &q.x, &position.x);
-        physicsActor->SetGlobalPose(&m.m00);
+        Math::Matrix4x4f::FromQuaternionTranslation(m.m, &q.x, &position.x);
+        physicsActor->SetGlobalPose(m.m);
     }
 }
 
 // FUNCTION: 0x00531810
 void GraphicsStructures::SpeedTreeInstance::SetPosition(float *pos)
 {
-    __m128 v = _mm_load_ps(pos);
-    position.v = v;
+    position.v = _mm_load_ps(pos);
     UpdateRenderTransform();
     UpdateYawVector();
 }
@@ -3640,10 +3635,10 @@ void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *inst
         {
             Math::Matrix4x4f matrix;
             matrix = instance->ownedBuffer->GetWindMatrix(i);
-            s_windMatrices[4 * i] = VectorUA4f(&matrix.row0.x);
-            s_windMatrices[4 * i + 1] = VectorUA4f(&matrix.row1.x);
-            s_windMatrices[4 * i + 2] = VectorUA4f(&matrix.row2.x);
-            s_windMatrices[4 * i + 3] = VectorUA4f(&matrix.row3.x);
+            s_windMatrices[4 * i] = VectorUA4f(matrix.row[0].m128_f32);
+            s_windMatrices[4 * i + 1] = VectorUA4f(matrix.row[1].m128_f32);
+            s_windMatrices[4 * i + 2] = VectorUA4f(matrix.row[2].m128_f32);
+            s_windMatrices[4 * i + 3] = VectorUA4f(matrix.row[3].m128_f32);
         }
 
         for (unsigned i = count; i < 7; ++i)
