@@ -3684,7 +3684,7 @@ bool CCCreature::GetSyncTreeName(ECBase::ECString *outName)
     bool result = false;
     if (a != 0)
     {
-        *outName = AppearanceRow(a)->s60;
+        *outName = AppearanceRow(a)->syncTree;
         result = *outName != &g_emptyString;
     }
     return result;
@@ -3863,8 +3863,8 @@ static inline void SetDrawn(CCCombatData *data, unsigned char drawn, int which)
 // FUNCTION: 0x006A56B0
 void CCCreature::UpdateWeaponTrees(unsigned char isEquip, int eventId)
 {
-    ECBase::ECString *baseTree = &AppearanceRow(appearance)->s28;
-    ECBase::ECString *baseOverlay = &AppearanceRow(appearance)->s44;
+    ECBase::ECString *baseTree = &AppearanceRow(appearance)->combatTree;
+    ECBase::ECString *baseOverlay = &AppearanceRow(appearance)->baseOverlayTree;
     CCCombatData *data = combatData;
     ECBase::ECString weaponTree(data->GetCombatTreeSetRecord().name);
     if (weaponTree.size() == 0)
@@ -4903,9 +4903,9 @@ void CCCreature::SetCombatTrees(int on)
         look->followEyes = 0;
         look->followHead = 0;
     }
-    ECString normal(AppearanceRow(appearance)->s0C);
-    ECString combat(AppearanceRow(appearance)->s28);
-    ECString &overlay = AppearanceRow(appearance)->s7C;
+    ECString normal(AppearanceRow(appearance)->normalTree);
+    ECString combat(AppearanceRow(appearance)->combatTree);
+    ECString &overlay = AppearanceRow(appearance)->combatOverlayTree;
     if (!normal.empty() && !combat.empty())
     {
         if (normal.EndsWithNoCase(L".anb", 4))

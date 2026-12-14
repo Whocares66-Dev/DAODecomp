@@ -433,11 +433,11 @@ void AppearanceCache::AppearanceEntry::Load()
     {
         unsigned k = key;
         unsigned rowIndex = table->FindRow(k);
-        table->GetStringByRowIndex(rowIndex, 0x500976ec, &s0C);
-        table->GetStringByRowIndex(rowIndex, 0xde80b418, &s28);
-        table->GetStringByRowIndex(rowIndex, 0x4375dac6, &s44);
-        table->GetStringByRowIndex(rowIndex, 0xd56e6e09, &s60);
-        table->GetStringByRowIndex(rowIndex, 0x367842f0, &s7C);
+        table->GetStringByRowIndex(rowIndex, 0x500976ec, &normalTree);
+        table->GetStringByRowIndex(rowIndex, 0xde80b418, &combatTree);
+        table->GetStringByRowIndex(rowIndex, 0x4375dac6, &baseOverlayTree);
+        table->GetStringByRowIndex(rowIndex, 0xd56e6e09, &syncTree);
+        table->GetStringByRowIndex(rowIndex, 0x367842f0, &combatOverlayTree);
         table->GetBoolByRowIndex(rowIndex, 0xb0eac96b, &hasTurnAttacks);
         table->GetIntByRowIndex(rowIndex, 0x9274062d, &restrictionGroup);
         table->GetIntByRowIndex(rowIndex, 0x88d2a3e7, &defaultEffectFlags);
