@@ -1,6 +1,5 @@
 #pragma once
-// Verified class header for Pathfinding::FineSearch.
-// sizeof 0x58 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// Verified class header for Pathfinding::FineSearch. sizeof 0x58; 0 virtual slots of its own, 0 overrides.
 #include <vector>
 #include <stddef.h>
 #include "Pathfinding/FineSearchBase.h"
@@ -43,8 +42,8 @@ class FineSearch : public FineSearchBase
     void HeapSiftUp(unsigned int index);                        // 0x00A54B80
 
     int expansions;                       // +0x3C
-    unsigned int keptNode;                // +0x40 structs.csv
+    unsigned int keptNode;                // +0x40
     float keptH;                          // +0x44
-    std::vector<unsigned int> successors; // +0x48 structs.csv
+    std::vector<unsigned int> successors; // +0x48
 };
 } // namespace Pathfinding

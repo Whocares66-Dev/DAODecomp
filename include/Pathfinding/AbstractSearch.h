@@ -30,7 +30,7 @@ class AStarSearch
     void Clear();
     int NodeState(Quad *node);
     void BuildPath(const Quad *node, std::vector<unsigned> *route);
-    // the map's value, 0x14 bytes (structs.csv: the default Node stored from
+    // the map's value, 0x14 bytes (the default Node stored from
     // 0x00A53083 to 0x00A5309A in the constructor 0x00A53020; HeapPush 0x00A53200
     // stores +0, +4, +8, +0xC and the word at +0x10)
     struct Node

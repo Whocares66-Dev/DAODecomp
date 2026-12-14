@@ -1,6 +1,6 @@
 #pragma once
 // Pathfinding::Vector4f: the movement code's 16-byte vector. INFERRED:
-// structs.csv's notes on MovementPath's members name it so
+// MovementPath's members are this type
 // (dev/2026-11-23-math-types.md).
 // - Its assignment is an inline bare movaps (`v = o.v`), without
 // Math::Vector4f's self check: MovementPath::SetStart

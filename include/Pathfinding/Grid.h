@@ -12,8 +12,7 @@ namespace Pathfinding
 {
 class MapAbstraction;
 
-// The pathfinding cell grid of an area: sizeof 0x60 (structs.csv), constructor
-// 0x00A48F00.
+// The pathfinding cell grid of an area: sizeof 0x60, constructor 0x00A48F00.
 class Grid
 {
   public:
