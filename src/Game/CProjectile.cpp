@@ -551,13 +551,8 @@ void CProjectile::ScatterMissAim()
     ScatterMissScratch scratch;
     ScatterMissVectors vectors;
     Vector4f targetPosition;
-    Vector4f &backward = vectors.backward;
-    Vector4f &missDirection = vectors.missDirection;
-    Vector4f &delta = vectors.delta;
-    Vector4f &radialDirection = vectors.radialDirection;
     Quaternion axisRotation;
     Vector4f perpendicular;
-    float &scale = scratch.scatter.w;
 
     {
         Vector4f result;
@@ -565,13 +560,12 @@ void CProjectile::ScatterMissAim()
         targetPosition.v = result.v;
     }
 
-    delta.v = _mm_sub_ps(targetPosition.v, position.v);
+    Vector4f &backward = vectors.backward;
+    vectors.delta.v = _mm_sub_ps(targetPosition.v, position.v);
     {
         Vector4f &normal = scratch.value;
-        Vector3::Normalized(&normal, &delta);
-        backward.x = -normal.x;
-        backward.y = -normal.y;
-        backward.z = -normal.z;
+        Vector3::Normalized(&normal, &vectors.delta);
+        SetXYZ(backward, -normal.x, -normal.y, -normal.z);
         const Vector3f &up = Vector3f::UnitZ();
         normal.x = up.z * backward.y - up.y * backward.z;
         normal.y = up.x * backward.z - up.z * backward.x;
@@ -580,22 +574,24 @@ void CProjectile::ScatterMissAim()
     }
 
     axisRotation.FromAxisAngle(&backward.x, -(rand() % 180) * 0.017453279346227646f);
+    Vector4f &radialDirection = vectors.radialDirection;
     Quaternion::RotateVector(&radialDirection, &axisRotation, &perpendicular);
 
-    delta.v = _mm_sub_ps(targetPosition.v, position.v);
-    scale = 1.0f < Length(delta, scratch.value) / kProjectileScatterDistance
+    vectors.delta.v = _mm_sub_ps(targetPosition.v, position.v);
+    float &scale = scratch.scatter.w;
+    scale = 1.0f < Length(vectors.delta, scratch.value) / kProjectileScatterDistance
                 ? 1.0f
-                : Length(delta, scratch.value) / kProjectileScatterDistance;
-    scale = (float)((double)rand() / RAND_MAX) * scale;
-    float scatterScale = scale < DAT_00B23A44 ? DAT_00B23A44 : scale;
+                : Length(vectors.delta, scratch.value) / kProjectileScatterDistance;
+    const double sample = rand();
+    scale *= static_cast<float>(sample / RAND_MAX);
+    const float scatterScale = scale < DAT_00B23A44 ? DAT_00B23A44 : scale;
 
-    __m128 origin = position.v;
-    Vector4f &offset = scratch.value;
-    offset.x = scatterScale * radialDirection.x;
-    offset.y = scatterScale * radialDirection.y;
-    offset.z = scatterScale * radialDirection.z;
-    delta.v = _mm_sub_ps(_mm_add_ps(offset.v, targetPosition.v), origin);
-    Vector3::Normalized(&missDirection, &delta);
+    const __m128 origin = position.v;
+    SetXYZ(scratch.value, scatterScale * radialDirection.x, scatterScale * radialDirection.y,
+           scatterScale * radialDirection.z);
+    vectors.delta.v = _mm_sub_ps(_mm_add_ps(scratch.value.v, targetPosition.v), origin);
+    Vector4f &missDirection = vectors.missDirection;
+    Vector3::Normalized(&missDirection, &vectors.delta);
 
     Vector4f reach(missDirection.x * 1000.0f, missDirection.y * 1000.0f, missDirection.z * 1000.0f);
     destination.v = _mm_add_ps(reach.v, position.v);
