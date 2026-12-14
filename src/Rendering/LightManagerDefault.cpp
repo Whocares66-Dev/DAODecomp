@@ -362,7 +362,7 @@ bool Renderer::LightManagerDefault::GetSun(float *outDirection, float *outLevelC
             outDirection[3] = 1.0f;
             memcpy(outLevelColour, &layout->sunlightColor, 4 * sizeof(float));
             memcpy(outFigureColour, &layout->sunlightCharacterColor, 4 * sizeof(float));
-            *outOccludable = layout->bf0;
+            *outOccludable = layout->sunlightCanBeOccluded;
             result = true;
         }
         else if (layout->layoutType == 2)

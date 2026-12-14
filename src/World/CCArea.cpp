@@ -2294,7 +2294,7 @@ bool CCArea::LoadLayout(unsigned int *are_gff)
     {
         unsigned int id = CGameObject_data.Get();
         bool loaded = layout->Load(&layoutName, id);
-        Resources res(layout->res420);
+        Resources res(layout->layoutResource);
         if (loaded)
         {
             LoadPathfindExport(&res);
@@ -5386,7 +5386,7 @@ int CCArea::Load()
 
         unsigned int roomCount = cm->GetRoomCount();
         visitedRoomIds.ReserveIfAboveSize(roomCount);
-        Resources areaRes(cm->res420);
+        Resources areaRes(cm->layoutResource);
         ApplyAreaDataGrade(&areaRes);
     }
 
@@ -5440,15 +5440,15 @@ int CCArea::Load()
     }
     else
     {
-        const Math::Vector4f &lo = SceneLayout(scene)->v50;
+        const Math::Vector4f &lo = SceneLayout(scene)->minimapLowerLeft;
         IAreaLayout *layout = scene->layout;
         float bottom = lo.y;
         minimapBottom.Set(bottom);
         float left = lo.x;
         minimapLeft.Set(left);
-        float top = layout->v60.y;
+        float top = layout->minimapUpperRight.y;
         minimapTop.Set(top);
-        float right = layout->v60.x;
+        float right = layout->minimapUpperRight.x;
         minimapRight.Set(right);
         const char *resRefStr = ref68.ToCString();
         resRefAttribute.Set(resRefStr);

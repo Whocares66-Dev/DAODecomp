@@ -30,9 +30,9 @@ extern ECBase::ECString g_emptyString;
 // FUNCTION: 0x005CF920
 ECBase::ECString *EC::ChunkManager::GetTreeController(int index)
 {
-    if (index <= i84 && arr80 != 0)
+    if (index <= treeControllerCount && treeControllers != 0)
     {
-        return arr80 + index;
+        return treeControllers + index;
     }
     return &g_emptyString;
 }
@@ -41,10 +41,10 @@ ECBase::ECString *EC::ChunkManager::GetTreeController(int index)
 void __thiscall IAreaLayout::SetChunkSize(float width, float height)
 {
     static float s_minChunkExtent = 32.0f;
-    fa8 = width;
-    fac = height;
+    chunkWidth = width;
+    chunkHeight = height;
     float extent = height < width ? width : height;
-    fb0 = (extent > s_minChunkExtent ? extent : s_minChunkExtent) * 1.41f;
+    chunkDiagonal = (extent > s_minChunkExtent ? extent : s_minChunkExtent) * 1.41f;
 }
 
 // Slot 5: the exe shares this body with the other `return 0` functions (0x004137B0).
@@ -60,10 +60,10 @@ void IAreaLayout::Clear()
 {
     if (rooms.Size() > 0)
         rooms.DeleteAll();
-    if (arr80)
+    if (treeControllers)
     {
-        delete[] arr80;
-        arr80 = 0;
+        delete[] treeControllers;
+        treeControllers = 0;
     }
     if (lightSubsets)
     {
@@ -126,7 +126,7 @@ EC::RoomBounds::RoomBounds(const float *min, const float *max, const wchar_t *n)
 // FUNCTION: 0x005CFD60
 void IAreaLayout::ReadGlobalWindName(Gff4::StructReader *gff)
 {
-    s2c = gff->ReadWStringById(Gff4::FieldId::EnvAreaGlobalwindResRef, ECBase::ECString());
+    globalWindName = gff->ReadWStringById(Gff4::FieldId::EnvAreaGlobalwindResRef, ECBase::ECString());
 }
 
 // FUNCTION: 0x005CFDF0 std::_Tree<std::_Tmap_traits<int, EC::RoomBounds>>::find
@@ -140,10 +140,10 @@ void IAreaLayout::ReadTreeControllers(Gff4::StructReader *reader)
     unsigned int count = Gff4::ListCount(list);
     if (count)
     {
-        i84 = count;
-        arr80 = new ECBase::ECString[count];
+        treeControllerCount = count;
+        treeControllers = new ECBase::ECString[count];
         int i = 0;
-        if (i < i84)
+        if (i < treeControllerCount)
         {
             const wchar_t *empty = 0;
             do
@@ -151,9 +151,9 @@ void IAreaLayout::ReadTreeControllers(Gff4::StructReader *reader)
                 Gff4::StructReader element = list.GetStructElement(i);
                 Gff4::Field *field = element.GetTemplateView().FindFieldById(Gff4::FieldId::EnvTreeFile);
                 const wchar_t *name = element.ReadStringPtr(field, &empty);
-                arr80[i].Assign(name);
+                treeControllers[i].Assign(name);
                 ++i;
-            } while (i < i84);
+            } while (i < treeControllerCount);
         }
     }
     if (reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvTreeColorLevelTint) != 0)
@@ -161,7 +161,7 @@ void IAreaLayout::ReadTreeControllers(Gff4::StructReader *reader)
         Math::Vector4f defaults(0.0f, 0.0f, 0.0f, 1.0f);
         Math::Vector4f out = reader->ReadFloatVector4(
             reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvTreeColorLevelTint), defaults);
-        v90 = out;
+        treeColorLevelTint = out;
     }
 }
 
@@ -416,11 +416,11 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
     const ECBase::ECString &layout = *name;
     layoutName = layout;
     i70 = arg2;
-    res420 = Resources::Find(layout + L".arl", DAT_00AF046C);
-    if (!res420.resource)
+    layoutResource = Resources::Find(layout + L".arl", DAT_00AF046C);
+    if (!layoutResource.resource)
         return false;
 
-    Gff4::ImageView image(res420.Data(), res420.Size());
+    Gff4::ImageView image(layoutResource.Data(), layoutResource.Size());
     if (!image.IsValid())
         return false;
 
@@ -431,7 +431,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
     ReadAtmosphere(&reader);
     ReadLightSubsets(&reader);
 
-    s10 = reader.ReadWStringById(Gff4::FieldId::EnvAreaSkydomeModel, ECBase::ECString());
+    skydomeModel = reader.ReadWStringById(Gff4::FieldId::EnvAreaSkydomeModel, ECBase::ECString());
     {
         Math::VectorUA4f out;
         Math::PointUA4f fallback(0.0f, 0.0f, 0.0f, 0.0f);
@@ -456,26 +456,26 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
     else
         sunlightCharacterColor = sunlightColor;
 
-    bf0 = ReadByteField(reader, Gff4::FieldId::EnvAreaSunlightCanBeOccludedChar) != 0;
-    i78 = ReadDwordField(reader, Gff4::FieldId::EnvAreaCutoffHeight);
+    sunlightCanBeOccluded = ReadByteField(reader, Gff4::FieldId::EnvAreaSunlightCanBeOccludedChar) != 0;
+    cutoffHeight = ReadDwordField(reader, Gff4::FieldId::EnvAreaCutoffHeight);
     bool exterior = ReadByteField(reader, Gff4::FieldId::EnvAreaChunkIsChunk) != 0;
-    b74 = !exterior;
+    cutoffSystemEnabled = !exterior;
     if (reader.GetTemplateView().FindFieldById(Gff4::FieldId::EnvAreaCutoffSystemEnabled))
-        b74 = ReadByteField(reader, Gff4::FieldId::EnvAreaCutoffSystemEnabled) != 0;
+        cutoffSystemEnabled = ReadByteField(reader, Gff4::FieldId::EnvAreaCutoffSystemEnabled) != 0;
 
     if (exterior)
     {
         layoutType = 1;
-        ia0 = ReadDwordField(reader, Gff4::FieldId::EnvAreaChunkRowCount);
-        ia4 = ReadDwordField(reader, Gff4::FieldId::EnvAreaChunkColCount);
+        chunkRowCount = ReadDwordField(reader, Gff4::FieldId::EnvAreaChunkRowCount);
+        chunkColumnCount = ReadDwordField(reader, Gff4::FieldId::EnvAreaChunkColCount);
         float width = ReadFloatField(reader, Gff4::FieldId::EnvAreaChunkWidth);
         float height = ReadFloatField(reader, Gff4::FieldId::EnvAreaChunkHeight);
         SetChunkSize(width, height);
-        if (!ia0 || !ia4 || fa8 == 0.0f || fac == 0.0f)
+        if (!chunkRowCount || !chunkColumnCount || chunkWidth == 0.0f || chunkHeight == 0.0f)
             return false;
 
         Gff4::ListReader list = ReadRoomList(reader);
-        int cells = ia0 * ia4;
+        int cells = chunkRowCount * chunkColumnCount;
         int count = Gff4::ListCount(list);
         int i = 0;
         if (count > 0)
@@ -506,10 +506,10 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
         if (ReadByteField(reader, Gff4::FieldId::EnvFogEnabled))
         {
             Math::Vector4f tmp;
-            v100.v = reader.ReadFloatVector3ById(&tmp, Gff4::FieldId::EnvFogColor, Vector3f())->v;
-            v110.z = ReadFloatId(reader, Gff4::FieldId::EnvFogMinDistance);
-            v110.x = ReadFloatId(reader, Gff4::FieldId::EnvFogMaxDistance);
-            v110.y = ReadFloatId(reader, Gff4::FieldId::EnvFogMaxIntensity);
+            fogColor.v = reader.ReadFloatVector3ById(&tmp, Gff4::FieldId::EnvFogColor, Vector3f())->v;
+            fogParameters.z = ReadFloatId(reader, Gff4::FieldId::EnvFogMinDistance);
+            fogParameters.x = ReadFloatId(reader, Gff4::FieldId::EnvFogMaxDistance);
+            fogParameters.y = ReadFloatId(reader, Gff4::FieldId::EnvFogMaxIntensity);
         }
     }
     else
@@ -550,7 +550,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
         const Math::Vector4f defaultValue(0.0f, 0.0f, 0.0f);
         reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(Gff4::FieldId::EnvMinimapLowerLeftPoint),
                                 &defaultValue.x);
-        v50.v = value.v;
+        minimapLowerLeft.v = value.v;
     }
     Gff4::TemplateView view;
     {
@@ -559,7 +559,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
         reader.ReadFloatVector3(&value,
                                 reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::EnvMinimapUpperRightPoint),
                                 &defaultValue.x);
-        v60.v = value.v;
+        minimapUpperRight.v = value.v;
     }
     // VC8 reproduces the original 0x158-byte frame with this final address-taken local.
     {

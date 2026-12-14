@@ -323,7 +323,7 @@ void EC::ChunkManager::BuildRoomMasks()
 // FUNCTION: 0x005C8830
 void EC::ChunkManager::LoadWind()
 {
-    if (!s2c.empty())
+    if (!globalWindName.empty())
     {
         scene->EnableSpeedTreeWorld(true);
         GraphicsStructures::SpeedTreeWorld *world = scene->speedTreeWorld;
@@ -333,7 +333,7 @@ void EC::ChunkManager::LoadWind()
             delete speedTreeWind;
         }
         GraphicsStructures::CSpeedTreeWind *w = GraphicsStructures::CSpeedTreeWind::Create(5);
-        bool ok = w->LoadWnd(&s2c);
+        bool ok = w->LoadWnd(&globalWindName);
         if (ok)
         {
             speedTreeWind = w;
@@ -355,7 +355,7 @@ void EC::ChunkManager::LoadSkydome()
 {
     if (scene538 == 0)
     {
-        const ECBase::ECString &modelName = s10;
+        const ECBase::ECString &modelName = skydomeModel;
         if (modelName.empty())
             return;
         scene538 = CreateSkydome(modelName, L"Skydome");
@@ -495,8 +495,8 @@ void EC::ChunkManager::LoadExteriorChunks()
         delete listener4E4;
     }
     listener4E4 = 0;
-    const int columns = ia4;
-    const int rows = ia0;
+    const int columns = chunkColumnCount;
+    const int rows = chunkRowCount;
     if (columns <= 0 || rows <= 0)
         return;
     rooms.Resize(rows * columns);
@@ -619,7 +619,7 @@ void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
     {
         LoadInteriorRooms();
     }
-    this->scene->umbraScene->cutoffEnabled = b74;
+    this->scene->umbraScene->cutoffEnabled = cutoffSystemEnabled;
     flag510 = true;
 }
 
@@ -716,11 +716,12 @@ EC::RoomBoundsMap::~RoomBoundsMap()
 // From src/World/0x005C9C10_IAreaLayout_IAreaLayout.cpp
 // FUNCTION: 0x005C9C10
 IAreaLayout::IAreaLayout()
-    : v50(0, 0, 0), v60(0, 0, 0), b74(1), i78(0), layoutType(0), arr80(0), i84(0), v90(0, 0, 0, 1), ia0(0), ia4(0),
-      fa8(0), fac(0), fb0(0), sunlightColor(Math::PointUA4f::GetOrigin()),
-      sunlightCharacterColor(Math::PointUA4f::GetOrigin()), sunlightDirection(0, 0, 1), bf0(0), v100(1, 1, 1),
-      v110(500, 0.1f, 0), liveAtmosphere(0), areaAtmosphere(0), rooms(0), roomBounds(EC::RoomBounds()), lightSubsets(0),
-      lightSubsetCount(0)
+    : minimapLowerLeft(0, 0, 0), minimapUpperRight(0, 0, 0), cutoffSystemEnabled(1), cutoffHeight(0), layoutType(0),
+      treeControllers(0), treeControllerCount(0), treeColorLevelTint(0, 0, 0, 1), chunkRowCount(0), chunkColumnCount(0),
+      chunkWidth(0), chunkHeight(0), chunkDiagonal(0), sunlightColor(Math::PointUA4f::GetOrigin()),
+      sunlightCharacterColor(Math::PointUA4f::GetOrigin()), sunlightDirection(0, 0, 1), sunlightCanBeOccluded(0),
+      fogColor(1, 1, 1), fogParameters(500, 0.1f, 0), liveAtmosphere(0), areaAtmosphere(0), rooms(0),
+      roomBounds(EC::RoomBounds()), lightSubsets(0), lightSubsetCount(0)
 {
 }
 
@@ -964,5 +965,5 @@ void EC::ChunkManager::LoadStatic(const Math::Vector4f &viewPoint)
 // folded in the exe with Stub::GetDword_0x84 (0x005CF910)
 unsigned int EC::ChunkManager::GetTreeControllerCount()
 {
-    return i84;
+    return treeControllerCount;
 }

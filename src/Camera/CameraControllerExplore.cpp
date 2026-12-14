@@ -650,7 +650,7 @@ float CameraControllerExplore::GetRoofCutoffHeight()
         const EC::ChunkManager *mgr = Camera::GetCurrentAreaChunkManager(this);
         if (mgr != 0)
         {
-            unsigned int idx = mgr->i78;
+            unsigned int idx = mgr->cutoffHeight;
             if (idx <= 2)
             {
                 result = s_roofCutoffHeights[idx];

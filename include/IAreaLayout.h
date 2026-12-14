@@ -63,34 +63,36 @@ class IAreaLayout
 
     // +0x04..+0x0F: the vfptr's slot is 16 bytes, the class being 16-aligned
     // (MSVC pads after the vfptr)
-    ECBase::ECString s10;                   // +0x10 (ECString() 0x005C9C45)
-    ECBase::ECString s2c;                   // +0x2C (0x005C9C53; EC::ChunkManager::LoadWind loads
-                                            // the wind file it names)
-    Math::Vector4f v50;                     // +0x50 (0, 0, 0): x, y, z stored, w not (0x005C9C5A..)
-    Math::Vector4f v60;                     // +0x60 (0, 0, 0)
-    int i70;                                // +0x70 (Load stores its second argument, 0x005D12E5)
-    unsigned char b74;                      // +0x74 (1, 0x005C9C71)
-    int i78;                                // +0x78
-    int layoutType;                         // +0x7C (structs.csv: CCArea::IsChunkedLayout 0x0067B4DA
-                                            // compares 1, IsCurrentAreaRoomLevel 2)
-    ECBase::ECString *arr80;                // +0x80: freed with delete[] by Clear (0x005CFA57)
-    int i84;                                // +0x84
-    Math::Vector4f v90;                     // +0x90 (0, 0, 0, 1)
-    int ia0, ia4;                           // +0xA0: the chunk grid's two counts
-                                            // (EC::ChunkManager::LoadExteriorChunks)
-    float fa8, fac, fb0;                    // +0xA8 (0, 0, 0)
-    Math::PointUA4f sunlightColor;          // +0xB4 (structs.csv; GetOrigin inline, 0x005C9CFF)
-    Math::PointUA4f sunlightCharacterColor; // +0xC4 (0x005C9D67)
-    Math::Vector4f sunlightDirection;       // +0xE0 (structs.csv: movaps in Load
-                                            // 0x005D14E4; (0, 0, 1) here)
-    unsigned char bf0;                      // +0xF0
-    Math::Vector4f v100;                    // +0x100 (1, 1, 1)
-    Math::Vector4f v110;                    // +0x110 (500, 0.1, 0)
-    AtmosphereSky liveAtmosphere;           // +0x120 (structs.csv; AtmosphereSky(0) 0x005C9DE1)
-    AtmosphereSky areaAtmosphere;           // +0x2A0 (structs.csv; 0x005C9DED)
-    Resources res420;                       // +0x420 (cleared 0x005C9DF8, released 0x005C9F71)
-    FixedArray<IRoomLayout *> rooms;        // +0x424 (FixedArray(0) 0x005C9E09; the
-                                            // count at +0x428 is GetRoomCount)
+    ECBase::ECString skydomeModel;                // +0x10 (ECString() 0x005C9C45)
+    ECBase::ECString globalWindName;              // +0x2C (0x005C9C53; EC::ChunkManager::LoadWind loads
+                                                  // the wind file it names)
+    Math::Vector4f minimapLowerLeft;              // +0x50 (0, 0, 0): x, y, z stored, w not (0x005C9C5A..)
+    Math::Vector4f minimapUpperRight;             // +0x60 (0, 0, 0)
+    int i70;                                      // +0x70 (Load stores its second argument, 0x005D12E5)
+    unsigned char cutoffSystemEnabled;            // +0x74 (1, 0x005C9C71)
+    int cutoffHeight;                             // +0x78
+    int layoutType;                               // +0x7C (structs.csv: CCArea::IsChunkedLayout 0x0067B4DA
+                                                  // compares 1, IsCurrentAreaRoomLevel 2)
+    ECBase::ECString *treeControllers;            // +0x80: freed with delete[] by Clear (0x005CFA57)
+    int treeControllerCount;                      // +0x84
+    Math::Vector4f treeColorLevelTint;            // +0x90 (0, 0, 0, 1)
+    int chunkRowCount, chunkColumnCount;          // +0xA0: the chunk grid's two counts
+                                                  // (EC::ChunkManager::LoadExteriorChunks)
+    float chunkWidth, chunkHeight, chunkDiagonal; // +0xA8 (0, 0, 0); SetChunkSize sets
+                                                  // chunkDiagonal to 1.41 * the larger side
+    Math::PointUA4f sunlightColor;                // +0xB4 (structs.csv; GetOrigin inline, 0x005C9CFF)
+    Math::PointUA4f sunlightCharacterColor;       // +0xC4 (0x005C9D67)
+    Math::Vector4f sunlightDirection;             // +0xE0 (structs.csv: movaps in Load
+                                                  // 0x005D14E4; (0, 0, 1) here)
+    unsigned char sunlightCanBeOccluded;          // +0xF0
+    Math::Vector4f fogColor;                      // +0x100 (1, 1, 1)
+    Math::Vector4f fogParameters;                 // +0x110 (500, 0.1, 0): fog max distance, max
+                                                  // intensity, min distance (Load)
+    AtmosphereSky liveAtmosphere;                 // +0x120 (structs.csv; AtmosphereSky(0) 0x005C9DE1)
+    AtmosphereSky areaAtmosphere;                 // +0x2A0 (structs.csv; 0x005C9DED)
+    Resources layoutResource;                     // +0x420 (cleared 0x005C9DF8, released 0x005C9F71)
+    FixedArray<IRoomLayout *> rooms;              // +0x424 (FixedArray(0) 0x005C9E09; the
+                                                  // count at +0x428 is GetRoomCount)
     // +0x42C: the layout's name (CCArea::LoadStaticPhysicsFile 0x0067B210 opens
     // <name>.bin)
     ECBase::ECString layoutName;

@@ -557,7 +557,7 @@ void ChunkTile::PlaceModel(Graphics::IBaseObject *model, ChunkManager *layout, b
         SetModelOpacity(model, 0.0f, false);
         if (model->GetFlags() & 0x400)
         {
-            const float farDistance = layout->fb0;
+            const float farDistance = layout->chunkDiagonal;
             const float minimum = farDistance + 70.0f;
             // VC8 compares at x87 precision and squares a single-precision distance.
             const double distance = farDistance;

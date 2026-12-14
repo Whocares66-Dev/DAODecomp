@@ -443,7 +443,7 @@ void Graphics::ISceneInstance::CopyLayoutVector4ToGlobal()
 {
     if (layout != 0)
     {
-        Math::Vector4f tmp(layout->v90);
+        Math::Vector4f tmp(layout->treeColorLevelTint);
         g_treeColorLevelTint = tmp;
     }
 }
