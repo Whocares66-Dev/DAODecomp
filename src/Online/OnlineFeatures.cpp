@@ -2221,9 +2221,6 @@ class WriteStringField
     {
         block.SetStringById(id, &text);
     }
-    ~WriteStringField() throw()
-    {
-    }
 };
 
 class WriteEmptyFields
