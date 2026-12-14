@@ -126,7 +126,6 @@
 #include <utility>
 #include "CSAreaList.h"
 #include <string>
-#include "dao_vc8_intrin.h"
 #include "CResIFO.h"
 #include "CResGFF.h"
 #include "SharedCharacterStage.h"
@@ -302,8 +301,6 @@ struct CompareByY
         return CreatureNodePosition(a).y < CreatureNodePosition(b).y;
     }
 };
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 Messages::ClassInfo CCArea::s_classInfo = {-1, 0};
 
@@ -4971,11 +4968,9 @@ inline Messages::ClassInfo *CCArea::GetClassInfo()
 }
 
 // FUNCTION: 0x006898D0
-inline unsigned char CCArea::GetObjectType()
+inline unsigned int CCArea::GetObjectType()
 {
-    unsigned int result = objectType;
-    _ReadWriteBarrier();
-    return result;
+    return objectType;
 }
 
 // FUNCTION: 0x006898E0

@@ -223,7 +223,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     ECBase::ECDynArray<unsigned int> *GetTeam(int teamId, int teamType); // 0x0066E3D0
     // SEffectsHolder overrides (CCArea::vftable_at_cc 0x00B0DE7C: slot 9
     // 0x006898D0, slot 15 0x0067AB40, slot 16 0x0067C070, slot 17 0x00695360)
-    unsigned char GetObjectType(); // 0x006898D0
+    unsigned int GetObjectType(); // 0x006898D0
     int CreateVisualForEffect(CGameEffect *effect);
     int CreateVisual(VisualEffectParams *a0, int a1, int a2, const Math::Vector4f *a3, const Math::Vector4f *a4);
     virtual void RemoveVfx(int handle, bool immediate); // 0x00695360
