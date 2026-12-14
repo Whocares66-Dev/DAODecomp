@@ -42,13 +42,11 @@ typedef ECBase::ECDynArray<PartyTacticEntry *> TacticArray;
 
 template __declspec(noinline) void std::vector<PartyTacticEntry *>::resize(unsigned);
 
-#pragma intrinsic(_ReadBarrier)
-
 static inline IntAttr &PresetIdAt(PresetIds &ids, unsigned int i)
 {
-    IntAttr *first = ids.RawFirst();
-    _ReadBarrier();
-    const PresetIds::size_type count = first ? ids.RawLast() - first : 0;
+    IntAttr *const &first = ids.RawFirstRef();
+    IntAttr *const &last = ids.RawLastRef();
+    const PresetIds::size_type count = first ? last - first : 0;
     if (i < count)
         return first[i];
     return PresetIds::s_default;
