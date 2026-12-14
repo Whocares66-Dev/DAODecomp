@@ -1285,7 +1285,7 @@ bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, u
     Graphics::MaterialManager::Get()->LoadStandardMaterials();
     GraphicsStructures::CreateParticleVertexPools();
 
-    renderer = Renderer::CreateRenderer(directDriver, window, &ECBase::ECString(L"MainRenderTexture"), width, height, 0,
+    renderer = Renderer::CreateRenderer(directDriver, window, ECBase::ECString(L"MainRenderTexture"), width, height, 0,
                                         0x21, 1, 1, 0, false);
 
     GraphicsStructures::Font *font = renderer->consoleFont;

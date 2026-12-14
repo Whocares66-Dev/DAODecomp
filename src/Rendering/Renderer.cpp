@@ -748,8 +748,9 @@ inline Multithreading::SynchSafePointer<Graphics::Texture> Renderer::Renderer::G
 namespace Renderer
 {
 // FUNCTION: 0x0045ADB0
-Renderer *__cdecl CreateRenderer(Graphics::GraphicsDriver *driver, HWND__ *window, void *name, int width, int height,
-                                 int unused1, int unused2, int depth, int stencil, int offscreen, bool flags)
+Renderer *__cdecl CreateRenderer(Graphics::GraphicsDriver *driver, HWND__ *window, const ECBase::ECString &name,
+                                 int width, int height, int unused1, int unused2, int depth, int stencil, int offscreen,
+                                 bool flags)
 {
     Renderer *renderer = new Renderer(driver, window, width, height, 1, offscreen, depth, stencil, flags);
     if (!renderer->IsValid())
