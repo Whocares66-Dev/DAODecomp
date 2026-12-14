@@ -10,7 +10,7 @@ class MaterialPrototype
   public:
     int IsAnisotropic();
     MaterialPrototype();
-    __forceinline int InitInts()
+    int InitInts()
     {
         materialFlags = 0;
         frictionCombineMode = 0;
