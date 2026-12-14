@@ -59,7 +59,7 @@ float MeleeRing::ArcLength(float start, float end)
 {
     float d = end - start;
     if (end < start)
-        d = (360.0 - start) + end;
+        d = (360.0f - start) + end;
     return d;
 }
 
@@ -126,11 +126,9 @@ Math::Vector4f MeleeRing::PointAtRingHeight(const Math::Vector4f &point)
 // FUNCTION: 0x007CAF60
 unsigned int MeleeRing::PlaceOfPoint(Math::Vector4f *point)
 {
-    Math::Vector4f d;
-    __m128 v = _mm_sub_ps(point->v, _mm_load_ps(&centre.x));
-    d.v = v;
+    const Vector3f offset = Vector3f(point->v) - Vector3f(_mm_load_ps(&centre.x));
     Math::Vector4f n;
-    Vector3::Normalized(&n, &d);
+    Vector3::Normalized(&n, &offset.xyzw);
     float angle = Vector3::SignedAngleBetween(&n.x, &Vector3::UnitY()->x);
     WrapAngle(&angle);
     return FloorToPlace(angle);
@@ -184,12 +182,11 @@ bool MeleeRing::PointFits(Math::Vector4f *point, int areaId, float radius)
 {
     Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
     point->z = world->GetCellHeight(areaId, *point);
-    Math::Vector4f diff;
+    const Vector3f offset = Vector3f(point->v) - Vector3f(centre.v);
     Math::Vector4f dir;
-    diff.v = _mm_sub_ps(point->v, centre.v);
-    Vector3::Normalized(&dir, &diff);
-    double elevation = Vector3::Elevation(&dir);
-    float e = fabs(elevation);
+    Vector3::Normalized(&dir, &offset.xyzw);
+    const double elevation = Vector3::Elevation(&dir);
+    const float e = fabs(elevation);
     if (e <= 60.0)
     {
         if (world->CircleClear(areaId, point, radius, true, false))
@@ -360,12 +357,12 @@ void MeleeRing::BuildPlaces()
 // FUNCTION: 0x007CB620
 Math::Vector4f *MeleeRing::PlaceMiddle(Math::Vector4f *out, unsigned int *indices)
 {
-    Math::Vector4f a, b, r;
+    Math::Vector4f a, b;
     corners[indices[0]]->Add(&a, &centre);
     corners[indices[1]]->Add(&b, &centre);
 
-    r.v = _mm_add_ps(a.v, b.v);
-    Vector3::DivideScalar(out, &r, 2.0f);
+    const Math::Vector4f sum(_mm_add_ps(a.v, b.v));
+    Vector3::DivideScalar(out, &sum, 2.0f);
     return out;
 }
 
@@ -483,12 +480,8 @@ unsigned int MeleeRing::WidthInPlaces(float width)
     Math::Vector4f *d = PlaceDirection(&dir, &(*pp)->lowCorner);
     unsigned int result = 1;
     unsigned int i = 1;
-    Math::Vector4f tmp;
-    tmp.x = d->x * r;
-    tmp.y = d->y * r;
-    tmp.z = r * d->z;
-    Math::Vector4f sum;
-    sum.v = _mm_add_ps(centre.v, tmp.v);
+    const Vector3f offset(d->x * r, d->y * r, d->z * r);
+    Math::Vector4f sum(_mm_add_ps(centre.v, offset.simd));
     for (; i < places.Size(); ++i)
     {
         Place *&place = places[i];
@@ -519,7 +512,7 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
     }
     if (nearOK)
     {
-        double stepFraction = s_standPointStepFraction * (den - dist);
+        const double stepFraction = s_standPointStepFraction * (den - dist);
         float step = stepFraction > s_standPointMinStep ? stepFraction : s_standPointMinStep;
 
         float testDistance = den - step;
@@ -587,18 +580,6 @@ void MeleeRing::SetDisabledArc(float start, float end)
     disabledEnd = end;
 }
 
-static inline float RingDistance(const Math::Vector4f *point, const Math::Vector4f &position)
-{
-    Math::Vector4f p;
-    p.x = position.x;
-    p.y = position.y;
-    p.z = position.z;
-    Math::Vector4f d;
-    d.v = _mm_sub_ps(point->v, p.v);
-    float q = (d.x * d.x + d.y * d.y) + d.z * d.z;
-    return sqrtf(q);
-}
-
 // From src/Game/0x007CBCA0_MeleeRings_BuildEdgeDistanceKeys.cpp
 // FUNCTION: 0x007CBCA0
 void MeleeRings::BuildEdgeDistanceKeys(FixedArray<EdgeDistanceKey> *keys, const Math::Vector4f *point)
@@ -608,7 +589,9 @@ void MeleeRings::BuildEdgeDistanceKeys(FixedArray<EdgeDistanceKey> *keys, const 
     for (unsigned i = 0; i < count; ++i)
     {
         (i >= count ? s_emptyEdgeKey : keys->Data()[i]).first = i;
-        float dist = RingDistance(point, Slot(i)->centre);
+        const Math::Vector4f &centre = Slot(i)->centre;
+        const Vector3f delta = Vector3f(point->v) - Vector3f(centre.x, centre.y, centre.z);
+        const float dist = sqrtf(delta.Dot(delta));
         float radius = Slot(i)->radius;
         (i >= keys->count ? s_emptyEdgeKey : keys->Data()[i]).second = dist - radius;
         count = keys->count;
@@ -723,8 +706,7 @@ bool MeleeRing::Claim(Math::Vector4f *out, unsigned int id, unsigned int areaId,
         return false;
     {
         Math::Vector4f point = PointAtRingHeight(*position);
-        double radiusPad = kMeleeRingRadiusPad;
-        float standRadius = radius - radiusPad + space + offset;
+        const float standRadius = radius - kMeleeRingRadiusPad + space + offset;
         unsigned int width = WidthInPlaces((radius / standRadius) * space);
         unsigned int centrePlace = PlaceOfPoint(&point);
         point.v = _mm_sub_ps(_mm_load_ps(&point.x), centre.v);
