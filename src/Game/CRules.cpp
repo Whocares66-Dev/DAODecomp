@@ -13,13 +13,6 @@ template IndexedTableTree::iterator IndexedTableTree::_Mybase::erase(IndexedTabl
 
 extern CRules *g_rules;
 
-void operator delete(void *p) throw();
-
-namespace ECBase
-{
-class ECString;
-}
-
 // From src/Game/0x00A2CB60_CRules_PurgeUnused.cpp
 // FUNCTION: 0x00A2CB60
 void CRules::PurgeUnused()
@@ -34,18 +27,14 @@ void CRules::PurgeUnused()
 // FUNCTION: 0x00A2CB70
 CRules::~CRules()
 {
-    GdaStore *store = gdaStore;
-    if (store)
+    if (gdaStore)
     {
-        store->~GdaStore();
-        ::operator delete(store);
+        delete gdaStore;
         gdaStore = 0;
     }
-    PlaceableStateTableCache *cache = placeableStateTableCache;
-    if (cache)
+    if (placeableStateTableCache)
     {
-        cache->~PlaceableStateTableCache();
-        ::operator delete(cache);
+        delete placeableStateTableCache;
         placeableStateTableCache = 0;
     }
 }
@@ -142,7 +131,7 @@ Container12::~Container12()
     if (p != 0)
     {
         p->Clear();
-        ::operator delete(p);
+        delete p;
     }
 }
 
