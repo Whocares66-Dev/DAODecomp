@@ -623,6 +623,13 @@ static inline float PackedWhite()
     return packedWhite;
 }
 
+static inline void CopyPrimitivePosition(float *vertices, const float *positions, int i)
+{
+    vertices[i * 4] = positions[i * 3];
+    vertices[i * 4 + 1] = positions[i * 3 + 1];
+    vertices[i * 4 + 2] = positions[i * 3 + 2];
+}
+
 // FUNCTION: 0x00557B50
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
 {
@@ -699,9 +706,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
 
     for (int n = 0; n < vertexCount; ++n)
     {
-        packed[n * 4] = vertices[n * 3];
-        packed[n * 4 + 1] = vertices[n * 3 + 1];
-        packed[n * 4 + 2] = vertices[n * 3 + 2];
+        CopyPrimitivePosition(packed, vertices, n);
         packed[n * 4 + 3] = packedWhite;
     }
     Multithreading::SynchSafePointer<Mesh> mesh(new Mesh(g_primitiveGraphicsDriver));
@@ -810,9 +815,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     float *vertices = new float[count * 4];
     for (int i = 0; i < count; ++i)
     {
-        vertices[i * 4] = positions[i * 3];
-        vertices[i * 4 + 1] = positions[i * 3 + 1];
-        vertices[i * 4 + 2] = positions[i * 3 + 2];
+        CopyPrimitivePosition(vertices, positions, i);
         vertices[i * 4 + 3] = PackedColor(colors[i]);
     }
     switch (type)
