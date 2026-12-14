@@ -414,17 +414,15 @@ void CreatureAbilities::SetInstanceError(int abilityId, int errorStrRef, ECStrin
     }
 }
 
-typedef QuickbarMap::Tree::_Mybase QuickbarTree;
-
-template __declspec(noinline) void QuickbarTree::_Erase(_Nodeptr);
-
 // FUNCTION: 0x0062B020
 template <>
 void __fastcall CreatureAbilities::DeleteAndClearMap<int, QuickslotEntry *>(std::map<int, QuickslotEntry *> &entries)
 {
-    for (std::map<int, QuickslotEntry *>::iterator it = entries.begin(); it != entries.end(); ++it)
+    std::map<int, QuickslotEntry *>::iterator it = entries.begin();
+    while (it != entries.end())
     {
         delete it->second;
+        ++it;
     }
     entries.clear();
 }
