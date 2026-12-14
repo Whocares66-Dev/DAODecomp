@@ -4,8 +4,7 @@
 // per tree name, registered in AnimationManager::trees, which hands out
 // SynchSafePointer<AnimationTree>). 0x8C bytes, built by the constructors
 // 0x00813300 (keeps the Resources it was read from) and 0x008133E0 (owns an
-// XML-converted buffer); both call Load 0x00813140. Layout
-// (dev/2026-11-24-cluster-AT.md lists the structs.csv rows):
+// XML-converted buffer); both call Load 0x00813140. Layout:
 //   +0x00 vftable 0x00B2665C  (CreateInstance, GetMemoryFootprint, deleting
 //   destructor) +0x04 SynchSafePointerList<AnimationTree> (its own vftable
 //   0x00B26644; the list base is the virtual base at +0x54,

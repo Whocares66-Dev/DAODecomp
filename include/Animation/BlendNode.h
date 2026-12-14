@@ -1,6 +1,5 @@
 #pragma once
-// Animation::BlendNode, 0x30 bytes (DAOAddressLibrary structs.csv:
-// Object::BuildClipLists 0x0054D4B0, the array constructor 0x0054C9E0 push
+// Animation::BlendNode, 0x30 bytes (Object::BuildClipLists 0x0054D4B0, the array constructor 0x0054C9E0 push
 // 0x30). Element type INFERRED (dev/ANIMATION.md); Object::blendNodes (+0x208)
 // holds them.
 #include "Math/PointUA4f.h"

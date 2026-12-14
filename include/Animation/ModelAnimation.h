@@ -1,6 +1,4 @@
 #pragma once
-// Drafted by tools/gen_headers.py for Animation::ModelAnimation: verify and
-// fix; every line is from what matched files prove.
 #include "Gff4/ListReader.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Multithreading/SynchSafePointerList.h"
