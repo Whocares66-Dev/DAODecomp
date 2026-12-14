@@ -237,10 +237,10 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
             vertexBuffer = GetVertexBuffer(*blueprint->GetMesh(meshIndex)->Get());
         }
 
-        MeshChunk *chunk = boundingShape;
+        const MeshChunk *chunk = boundingShape;
         Graphics::RenderStream *buffer = vertexBuffer;
-        unsigned int stride = chunk->vertexSize;
-        int offset = chunk->vertexByteOffset;
+        const unsigned int stride = chunk->vertexSize;
+        const unsigned int offset = chunk->vertexByteOffset;
         Renderer::VertexStreamEntry stream;
         stream.stream = buffer;
         stream.number = 0;
@@ -321,58 +321,54 @@ void ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeMesh *node, Graphics:
 {
     Renderer::VertexStreamEntry stream;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
-    Multithreading::SynchSafePointer<Morph> *morphHandle;
-    Morph::NodeInfo *entry;
-    ECBase::ECString *key;
-    Morph *morph;
     stream.stream = vertexBuffer;
-    int baseStream = streams.InlineSize();
+    const unsigned int baseStream = streams.InlineSize();
     stream.number = baseStream;
-    unsigned int baseStride = boundingShape->vertexSize;
-    unsigned int baseOffset = boundingShape->vertexByteOffset;
+    const unsigned int baseStride = boundingShape->vertexSize;
+    const unsigned int baseOffset = boundingShape->vertexByteOffset;
     stream.byteOffset = baseOffset;
     stream.stride = baseStride;
     streams.push_back(stream);
     VertexElement *mergedElements = 0;
-    morphHandle = node->owner->GetMorphSafePointer();
+    const Multithreading::SynchSafePointer<Morph> *morphHandle = node->owner->GetMorphSafePointer();
     if (morphHandle->IsValid())
     {
-        key = GetName();
-        morph = morphHandle->Get();
-        entry = morph->nodes.Find(*key);
+        const ECBase::ECString *key = GetName();
+        Morph *morph = morphHandle->Get();
+        const Morph::NodeInfo *entry = morph->nodes.Find(*key);
         if (entry->vertexStream != 0)
         {
-            unsigned int morphVertexCount = entry->vertexCount;
+            const unsigned int morphVertexCount = entry->vertexCount;
             if (morphVertexCount == boundingShape->vertexCount)
             {
                 stream.stream = entry->vertexStream;
-                int morphStream = streams.InlineSize();
+                const unsigned int morphStream = streams.InlineSize();
                 stream.number = morphStream;
                 VertexElement *morphDecl = entry->vertexDeclaration;
                 const unsigned int stride = GetVertexStride(morphDecl);
                 stream.stride = stride;
                 stream.byteOffset = 0;
                 streams.push_back(stream);
-                unsigned int baseElementCount = CountVertexElements(boundingShape->vertexElements);
-                VertexElement *morphElements = entry->vertexDeclaration;
-                unsigned int morphElementCount = CountVertexElements(morphElements);
-                GraphicsStructures::VertexElement *elements = new GraphicsStructures::VertexElement[baseElementCount];
-                unsigned int count = baseElementCount - 1;
-                for (unsigned int i = 0; i < count; ++i)
+                const unsigned int baseElementCount = CountVertexElements(boundingShape->vertexElements);
+                const unsigned int morphElementCount = CountVertexElements(entry->vertexDeclaration);
+                VertexElement *elements = new VertexElement[baseElementCount];
+                const unsigned int attributeCount = baseElementCount - 1;
+                for (unsigned int i = 0; i < attributeCount; ++i)
                 {
-                    elements[i].type = boundingShape->vertexElements[i].type;
-                    elements[i].method = boundingShape->vertexElements[i].method;
-                    elements[i].offset = boundingShape->vertexElements[i].offset;
-                    elements[i].stream = boundingShape->vertexElements[i].stream;
-                    elements[i].usage = boundingShape->vertexElements[i].usage;
-                    elements[i].usageIndex = boundingShape->vertexElements[i].usageIndex;
+                    VertexElement &element = elements[i];
+                    element.type = boundingShape->vertexElements[i].type;
+                    element.method = boundingShape->vertexElements[i].method;
+                    element.offset = boundingShape->vertexElements[i].offset;
+                    element.stream = boundingShape->vertexElements[i].stream;
+                    element.usage = boundingShape->vertexElements[i].usage;
+                    element.usageIndex = boundingShape->vertexElements[i].usageIndex;
                     for (unsigned int j = 0; j < morphElementCount - 1; ++j)
                     {
                         if (entry->vertexDeclaration[j].usage == boundingShape->vertexElements[i].usage &&
                             entry->vertexDeclaration[j].usageIndex == boundingShape->vertexElements[i].usageIndex)
                         {
-                            elements[i].offset = entry->vertexDeclaration[j].offset;
-                            elements[i].stream = morphStream;
+                            element.offset = entry->vertexDeclaration[j].offset;
+                            element.stream = morphStream;
                             break;
                         }
                     }
