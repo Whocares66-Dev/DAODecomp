@@ -50,7 +50,7 @@ void Graphics::MaterialStateBuilderXML2::ReadAttributes(const wchar_t **attrs)
     if (!synch.target)
         return;
 
-    const ECBase::PoolString &element = lists.Back();
+    const ECBase::PoolString &element = elementStack.Back();
     for (int i = 0; attrs[i]; i += 2)
     {
         if (_wcsicmp(attrs[i], L"Name") == 0 || _wcsicmp(attrs[i], L"ID") == 0)
@@ -64,36 +64,36 @@ void Graphics::MaterialStateBuilderXML2::ReadAttributes(const wchar_t **attrs)
         {
             if (EqualsPoolStr(&element, ECBase::PoolString(L"DeviceState", 11)))
             {
-                s24 = ECBase::ECString(attrs[i + 1]);
+                deviceStateName = ECBase::ECString(attrs[i + 1]);
             }
             else if (EqualsPoolStr(&element, ECBase::PoolString(L"SamplerState", 12)))
             {
-                s5c = ECBase::ECString(attrs[i + 1]);
+                samplerStateName = ECBase::ECString(attrs[i + 1]);
             }
         }
         else if (_wcsicmp(attrs[i], L"Value") == 0)
         {
             if (EqualsPoolStr(&element, ECBase::PoolString(L"DeviceState", 11)))
             {
-                s40 = ECBase::ECString(attrs[i + 1]);
+                deviceStateValue = ECBase::ECString(attrs[i + 1]);
             }
             else if (EqualsPoolStr(&element, L"SamplerState"))
             {
-                s78 = ECBase::ECString(attrs[i + 1]);
+                samplerStateValue = ECBase::ECString(attrs[i + 1]);
             }
         }
         else if (_wcsicmp(attrs[i], L"Stage") == 0)
         {
             if (EqualsPoolStr(&element, L"SamplerState"))
             {
-                unkB0 = _wtoi(attrs[i + 1]);
+                samplerStage = _wtoi(attrs[i + 1]);
             }
         }
         else if (_wcsicmp(attrs[i], L"SamplerName") == 0)
         {
             if (EqualsPoolStr(&element, ECBase::PoolString(L"SamplerState")))
             {
-                s94 = ECBase::ECString(attrs[i + 1]);
+                samplerName = ECBase::ECString(attrs[i + 1]);
             }
         }
     }
@@ -112,33 +112,33 @@ void Graphics::MaterialStateBuilderXML2::EndElement(const wchar_t *name)
 {
     if (_wcsicmp(name, L"Meta") == 0)
     {
-        unkB8 = 0;
+        inMeta = false;
     }
     else if (synch.target == 0)
     {
-        lists.pop_back();
+        elementStack.pop_back();
     }
     else
     {
-        const ECBase::PoolString &element = lists.Back();
+        const ECBase::PoolString &element = elementStack.Back();
         if (EqualsPoolStr(&element, ECBase::PoolString(L"DeviceState")))
         {
-            synch.Get()->AddDeviceState(s24, s40);
+            synch.Get()->AddDeviceState(deviceStateName, deviceStateValue);
         }
         if (EqualsPoolStr(&element, ECBase::PoolString(L"SamplerState")))
         {
-            synch.Get()->AddSamplerState(unkB0, s5c, s78, s94);
+            synch.Get()->AddSamplerState(samplerStage, samplerStateName, samplerStateValue, samplerName);
             // GOG calls the inferred unsigned max at 0x0050E632 to clear the stage, then empty() at 0x0050E652.
 #pragma inline_depth(0)
-            unkB0 = (std::numeric_limits<unsigned int>::max)();
-            s94.Assign(L"");
+            samplerStage = (std::numeric_limits<unsigned int>::max)();
+            samplerName.Assign(L"");
         }
-        lists.pop_back();
-        if (lists.empty() == true)
+        elementStack.pop_back();
+        if (elementStack.empty() == true)
 #pragma inline_depth()
         {
             synch.Get()->Finalize();
-            flag1C = 1;
+            hasResult = true;
         }
     }
 }
@@ -147,7 +147,7 @@ void Graphics::MaterialStateBuilderXML2::EndElement(const wchar_t *name)
 
 // FUNCTION: 0x0050ED30
 Graphics::MaterialStateBuilderXML2::MaterialStateBuilderXML2(XMLParser2::IXMLParser *parser, GraphicsDriver *device)
-    : deviceHandle(device), unkB0(-1), xmlParser(parser->GetExpatParser()), unkB8(0)
+    : deviceHandle(device), samplerStage(-1), xmlParser(parser->GetExpatParser()), inMeta(false)
 {
     XML_ParserReset(xmlParser, 0);
     XML_SetUserData(xmlParser, this);
@@ -161,10 +161,10 @@ void Graphics::MaterialStateBuilderXML2::StartElement(const wchar_t *name, const
 {
     if (_wcsicmp(name, L"Meta") == 0)
     {
-        unkB8 = 1;
+        inMeta = true;
         return;
     }
-    lists.push_back(ECBase::PoolString(name, ECBase::PoolString::allocator_type()));
+    elementStack.push_back(ECBase::PoolString(name, ECBase::PoolString::allocator_type()));
     if (_wcsicmp(name, L"MaterialState") == 0)
     {
         if (synch.target != 0)
@@ -181,7 +181,7 @@ void Graphics::MaterialStateBuilderXML2::StartElement(const wchar_t *name, const
 // FUNCTION: 0x0050EFB0
 Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateBuilderXML2::TakeResult()
 {
-    if (flag1C == 0)
+    if (!hasResult)
         return Multithreading::SynchSafePointer<MaterialState>(0);
     if (synch.target != 0)
     {
@@ -189,6 +189,6 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
     }
     Multithreading::SynchSafePointer<MaterialState> result(synch);
     synch = 0;
-    flag1C = 0;
+    hasResult = false;
     return result;
 }

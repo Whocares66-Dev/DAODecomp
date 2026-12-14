@@ -31,16 +31,16 @@ class MaterialStateBuilderXML2 : public XMLParser2::IBuilder
     MaterialStateBuilderXML2(XMLParser2::IXMLParser *parser, GraphicsDriver *device); // 0x0050ED30
 
     Multithreading::SynchSafePointer<MaterialState> synch; // +0x04
-    ECBase::ECDynArray<ECBase::PoolString> lists;          // +0x0C
-    unsigned char flag1C;                                  // +0x1C
+    ECBase::ECDynArray<ECBase::PoolString> elementStack;   // +0x0C
+    bool hasResult;                                        // +0x1C
     GraphicsDriver *deviceHandle;                          // +0x20
-    ECBase::ECString s24;                                  // +0x24
-    ECBase::ECString s40;                                  // +0x40
-    ECBase::ECString s5c;                                  // +0x5C
-    ECBase::ECString s78;                                  // +0x78
-    ECBase::ECString s94;                                  // +0x94
-    int unkB0;                                             // +0xB0
+    ECBase::ECString deviceStateName;                      // +0x24
+    ECBase::ECString deviceStateValue;                     // +0x40
+    ECBase::ECString samplerStateName;                     // +0x5C
+    ECBase::ECString samplerStateValue;                    // +0x78
+    ECBase::ECString samplerName;                          // +0x94
+    int samplerStage;                                      // +0xB0
     XML_Parser xmlParser;                                  // +0xB4
-    unsigned char unkB8;                                   // +0xB8
+    bool inMeta;                                           // +0xB8
 };
 } // namespace Graphics
