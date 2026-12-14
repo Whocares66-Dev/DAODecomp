@@ -209,3 +209,36 @@ Each site was removed on its own and the unit's functions compared with the unmo
 | ScriptCommand.cpp | `ReadObjectId(const volatile int &)` and `canAdd \|\| false` in OPENINVENTORY 0x0065FA40 | without them the container id is loaded before the `setne` and the bool goes to dl instead of al (`mov ecx,[esp+0xc]; setne al; push eax; push ecx` in the exe); a named message local is 336 bytes |
 | ScriptCommand.cpp | `(volatile float &)v` in SETCAMERAZOOM 0x00666790 | 123 against 124 bytes: the exe pops v after the range tests (`fstp st(0)`) and reloads it (`fld [esp]`) in the in-range path; the clamp-then-compute forms tried (`if (v <= 0) ... else if (v >= 1)`, `!(v > 0)`, nested `!(v < 1)`, a conditional expression, a by-value clamp helper) lay the paths out differently (104 to 150 bytes) |
 | ScriptVariableTable.cpp | `const Gff4::BlockRef *__restrict source` in WriteToSave 0x00705A70 | without it the three words are stored as they are loaded (39 bytes differ); the exe loads all three first, as for a by-value BlockRef return; GenericBlockRef::ResolveStruct is declared returning `BlockRef *` and is called from seven other units |
+## Kept in src/Physics and src/Animation
+
+Each site was tried by removing the token (noinline instantiation deleted, `__forceinline` made plain `inline` or the
+helper written in place); the listed function changed each time.
+
+| file | kind | site | function that changes without it |
+|---|---|---|---|
+| src/Physics/PHYLoader.cpp | forceinline | `ReadPhyCookedData` | ReadPHYShape 0x00589DB0 (helper stays out of line) |
+| src/Physics/PHYToBlueprintBuilder.cpp | noinline | `std::vector<ObjectNodeBlueprint *>::resize` | EndNode 0x005B0370 (45 vs 42 bytes) |
+| src/Physics/PHYToBlueprintBuilder.cpp | forceinline | `SetNodeRigidBodyName` | EndCollisionObject 0x005B00D0 (in place: 255 vs 254 bytes, `data.Get()` evaluated after the pushes) |
+| src/Physics/PHYToXMLBuilder.cpp | noinline | `std::vector<IXMLDOMElement *>::resize` | PopNode 0x005AE990 (98 vs 113 bytes) |
+| src/Physics/PhysicsActor.cpp | noinline | `std::vector<ShapeRef>::resize` | CreateTriggerShapes 0x00820120 |
+| src/Physics/PhysicsActor.cpp | forceinline | `AddDescShape` | Create 0x00820470 (also with `desc.shapes.pushBack` in place) |
+| src/Physics/PhysicsActor.cpp | forceinline | `Normal` / `NegatedNormal` | GetRandomPointAndNormalInShape 0x0081D190 (in place: 2336 vs 2292 bytes) |
+| src/Physics/PhysicsParticleActor.cpp | noinline | `std::vector<IPhysicsJoint *>::resize` | GetJointsWithActor 0x0081AC40 |
+| src/Physics/PhysicsRigidBodyPrototype.cpp | noinline | `std::vector<RigidBodyPrototype *>::resize` | SplitByShape 0x0081C300 |
+| src/Physics/PhysicsScene.cpp | noinline | five `std::vector<...VariableSet *>::resize` | ChunkPool<...>::Grow 0x00827C50..0x00828200 |
+| src/Physics/PhysicsScene.cpp | noinline | `pair<multiset<PhysicsActor *>::const_iterator, bool>::pair`, `vector<NxShapeDesc *>::push_back` | FetchResults 0x00822E20, DefaultSet::Find/Erase |
+| src/Physics/PhysicsScene.cpp | cast | `*(const __m128 *)end` in RaycastAllSegment 0x0082E420 | `_mm_load_ps(end)`: 4 bytes |
+| src/Physics/PHYLoader.cpp | member pointer | `(jointData.*readVec3)(...)` in ReadPHYJoint 0x0058A550 | a direct call takes the declaration's `noalias` (4592 vs 4640 bytes) |
+| src/Animation/AnimBase.cpp | noinline | two `Map<int, ...>::Tree::_Erase` | Map<int,...>::DeleteValues 0x00A5E250 / 0x00A5E2F0 (181 vs 151 bytes) |
+| src/Animation/AnimBase.cpp | restrict | `AnimModelLods *__restrict lods` in StopAnimation 0x00A606B0 | 2 bytes (eax/ecx), also with the local plain or dropped |
+| src/Animation/AnimModelLods.cpp | forceinline | `ClearLodMap` | Reset 0x00A67FC0 |
+| src/Animation/AnimWeightRequests.cpp | noinline | `std::vector<Request>::resize` | SetRequest 0x007F4D10 |
+| src/Animation/AnimationManager.cpp | noinline | list push_back / pair / size | AddEvent 0x0080EFF0, TakeEventsFor, GetMemoryFootprint |
+| src/Animation/FacialAnimationManager.cpp | noinline | list clear, `_Assign_n`, hash insert | ECHashMap::ClearAndDeleteValues 0x0084DD20 |
+| src/Animation/FacialAnimationPlayer.cpp | forceinline | `MakeClosest`, `Slerp`, `BlendBonePoses`, `EvaluateBone` | NONMATCHING ApplyPose 0x0084F550 (each one alone: 1920-3054 bytes differ against the registered 416) |
+| src/Animation/ModelAnimation.cpp | forceinline | `SampledEvent::Read` / `Emit` (and the `EventLookup` placement new) | SweepEvents 0x00815990 (plain locals for the reader: 1427-1430 vs 1360 bytes) |
+| src/Animation/ModelAnimationTree.cpp | noinline / forceinline | `vector<unsigned>::resize`/`push_back`; `AppendContribution` | CollectActiveClips 0x008149D0 (plain `inline` helper: 1306 vs 1473 bytes) |
+| src/Animation/MovementAnimController.cpp | noinline / forceinline | `ECDynArray<MovementAnimId>` constructor, `SetBlankAnimation` | s_runAnimIds/s_walkAnimIds initializers, PlayTransition 0x00A6A300 |
+| src/Animation/PartConfig.cpp | forceinline | `ApplyDegreeTuningToPart`, `ComputePartLimitsInDegrees` | ApplyDegreeTuning 0x007F5FB0, ComputeLimitsInDegrees 0x007F6170 |
+| include/MovementAnimController.h | forceinline | `Data::Data(AnimBase *)` | MovementAnimController constructor 0x00A69EC0 (132 vs 453 bytes) |
+| src/Physics, src/Animation | extern template | `PoolString::resize`, `vector<...>::resize` and `SynchSafePointer::Get` declarations in ten units | each unit's callers expand the member without them (e.g. AnimBase::AddTree, PHYLoader::ReadPHYRoot) |
