@@ -605,7 +605,7 @@ bool CameraRig::SetOrbit(const Math::Vector4f &offset, float closeRadius, float 
         beh->closeSpherical.z = closePitch;
         if (focus)
         {
-            _mm_store_ps(&beh->focus.x, focus->v);
+            beh->focus.v = focus->v;
         }
         ok = true;
     }
@@ -659,12 +659,10 @@ Math::Vector4f *CameraRig::GetOrbitCentre(Math::Vector4f *out)
 // FUNCTION: 0x006C31F0
 Math::Vector4f *CameraRig::GetOrbitDirection(Math::Vector4f *out)
 {
-    Math::Vector4f v;
-    Math::Vector4f *p = GetOrbitCentre(&v);
-    __m128 r = rawPosition.v;
-    __m128 c = p->v;
-    v.v = _mm_sub_ps(c, r);
-    Vector3::Normalized(out, &v);
+    Math::Vector4f delta;
+    const Math::Vector4f *centre = GetOrbitCentre(&delta);
+    delta.v = _mm_sub_ps(centre->v, rawPosition.v);
+    Vector3::Normalized(out, &delta);
     return out;
 }
 
@@ -697,7 +695,7 @@ Math::Vector4f *CameraRig::GetOrbitPlace(Math::Vector4f *out)
     Math::Vector4f centre;
     const Math::Vector4f *positionOffset = Vector3::FromSphericalVector(&offset, OrbitFarOffset());
     const Math::Vector4f *origin = GetOrbitCentre(&centre);
-    out->v = _mm_add_ps(_mm_load_ps(&positionOffset->x), origin->v);
+    out->v = _mm_add_ps(positionOffset->v, origin->v);
     return out;
 }
 
@@ -935,7 +933,7 @@ CameraRig::CameraRig()
     }
     pitchMax = s_defaultLimits[0];
     shake = s;
-    orbitObjectId = (ObjectId)-1;
+    orbitObjectId = 0xffffffff;
     pitchMin = s_defaultLimits[1];
     unk10 = s_defaultLimits[2];
     unk14 = s_defaultLimits[3];
