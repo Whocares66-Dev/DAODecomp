@@ -214,7 +214,7 @@ class GFxString
         size_t operator()(const GFxString &dataArg) const
         {
             size_t sizeVar = dataArg.GetSize();
-            return GFxString::BernsteinHashFunction((const char *)dataArg, sizeVar);
+            return GFxString::BernsteinHashFunction(dataArg.ToCStr(), sizeVar);
         }
     };
 
@@ -223,12 +223,12 @@ class GFxString
         size_t operator()(const GFxString &dataArg) const
         {
             size_t sizeVar = dataArg.GetSize();
-            return GFxString::BernsteinHashFunctionCIS((const char *)dataArg, sizeVar);
+            return GFxString::BernsteinHashFunctionCIS(dataArg.ToCStr(), sizeVar);
         }
         size_t operator()(const NoCaseKey &dataArg) const
         {
             size_t sizeVar = dataArg.pStr->GetSize();
-            return GFxString::BernsteinHashFunctionCIS((const char *)dataArg.pStr->ToCStr(), sizeVar);
+            return GFxString::BernsteinHashFunctionCIS(dataArg.pStr->ToCStr(), sizeVar);
         }
     };
 
