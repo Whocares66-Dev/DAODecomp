@@ -41,7 +41,7 @@ class Quaternion : public Math::VectorUA4f
     template <class V> V *GetXAxis(V *out) const; // 0x004CBCE0, writes xyz only
     template <class V> V *GetYAxis(V *out) const; // 0x004CBD30, writes xyz only
     template <class V> V *GetZAxis(V *out) const; // 0x004CBD80, writes xyz only
-    static Quaternion *__cdecl FromDirectionZUp(Quaternion *out, const Math::Vector4f *dir);
+    static Quaternion __cdecl FromDirectionZUp(const Math::Vector4f &dir);
     Quaternion()
     {
     }

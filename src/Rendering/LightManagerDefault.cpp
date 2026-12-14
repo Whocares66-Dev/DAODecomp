@@ -993,14 +993,8 @@ Renderer::LightManagerDefault::LightManagerDefault(Graphics::ISceneInstance *sce
       sunDirection(0.0f, 0.0f, 0.0f, 1.0f), sunColorLevel(0.0f, 0.0f, 0.0f, 0.0f),
       sunColorFigures(0.0f, 0.0f, 0.0f, 0.0f), useLightSubsets(true)
 {
-    Math::Vector4f d;
-    Quaternion out;
     ApplyQuality();
-    d.x = 0.0f;
-    d.y = 0.0f;
-    d.z = -1.0f;
-    d.w = 0.0f;
-    unkAC = *Quaternion::FromDirectionZUp(&out, &d);
+    unkAC = Quaternion::FromDirectionZUp(Math::Vector4f(0.0f, 0.0f, -1.0f, 0.0f));
     unk9C = unkAC;
 }
 

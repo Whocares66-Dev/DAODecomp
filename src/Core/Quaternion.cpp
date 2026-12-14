@@ -332,25 +332,26 @@ template Vector3 *Quaternion::GetZAxis(Vector3 *) const;
 template Math::Vector4f *Quaternion::GetZAxis(Math::Vector4f *) const;
 
 // FUNCTION: 0x004CBDD0
-Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Vector4f *dir)
+Quaternion __cdecl Quaternion::FromDirectionZUp(const Math::Vector4f &dir)
 {
+    Quaternion out;
     Math::Vector4f yAxis, zAxis;
     Math::Vector4f projectedUp;
     {
         Math::Vector4f axis;
         Math::Vector4f down(0.0f, 0.0f, -1.0f, 0.0f);
-        Math::Vector4f::Cross(&axis, &down, dir);
+        Math::Vector4f::Cross(&axis, &down, &dir);
         Vector3::Normalized(&down, &axis);
         // The float references preserve the single-precision rounding at each acosf boundary.
-        const float &dot = -dir->z;
-        out->FromAxisAngle(&down.x, acosf(dot));
+        const float &dot = -dir.z;
+        out.FromAxisAngle(&down.x, acosf(dot));
 
-        Math::Vector4f *y = Vector3::Normalized(&down, out->GetYAxis(&axis));
+        Math::Vector4f *y = Vector3::Normalized(&down, out.GetYAxis(&axis));
         yAxis.x = y->x;
         yAxis.y = y->y;
         yAxis.z = y->z;
         yAxis.w = 1.0f;
-        Math::Vector4f *z = Vector3::Normalized(&down, out->GetZAxis(&axis));
+        Math::Vector4f *z = Vector3::Normalized(&down, out.GetZAxis(&axis));
         zAxis.x = z->x;
         zAxis.y = z->y;
         zAxis.z = z->z;
@@ -376,7 +377,7 @@ Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Ve
         const float &angle = acosf(alignment);
         correction.FromAxisAngle(&zAxis.x, angle);
         Quaternion product;
-        *out = *Quaternion::Multiply(&product, correction, *out);
+        out = *Quaternion::Multiply(&product, correction, out);
     }
     return out;
 }

@@ -3343,7 +3343,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x004CBCE0	Quaternion::GetXAxis	member	__thiscall	??$GetXAxis@UVector3@@@Quaternion@@QBEPAUVector3@@PAU1@@Z	template <class V> V *Quaternion::GetXAxis(V *out) const	src/Core/Quaternion.cpp
 0x004CBD30	Quaternion::GetYAxis	member	__thiscall	??$GetYAxis@UVector3@@@Quaternion@@QBEPAUVector3@@PAU1@@Z	template <class V> V *Quaternion::GetYAxis(V *out) const	src/Core/Quaternion.cpp
 0x004CBD80	Quaternion::GetZAxis	member	__thiscall	??$GetZAxis@UVector3@@@Quaternion@@QBEPAUVector3@@PAU1@@Z	template <class V> V *Quaternion::GetZAxis(V *out) const	src/Core/Quaternion.cpp
-0x004CBDD0	Quaternion::FromDirectionZUp	static	__cdecl	?FromDirectionZUp@Quaternion@@SAPAV1@PAV1@PBVVector4f@Math@@@Z	Quaternion* __cdecl Quaternion::FromDirectionZUp(Quaternion* out, const Math::Vector4f* dir)	src/Core/Quaternion.cpp
+0x004CBDD0	Quaternion::FromDirectionZUp	static	__cdecl	?FromDirectionZUp@Quaternion@@SA?AV1@ABVVector4f@Math@@@Z	Quaternion __cdecl Quaternion::FromDirectionZUp(const Math::Vector4f &dir)	src/Core/Quaternion.cpp
 0x004CBFE0	Quaternion::Zero	static	__cdecl	?Zero@Quaternion@@SAPBV1@XZ	const Quaternion *__cdecl Quaternion::Zero()	src/Core/Quaternion.cpp
 0x004CC020	Quaternion::UnitW	static	__cdecl	?UnitW@Quaternion@@SAPBV1@XZ	const Quaternion *__cdecl Quaternion::UnitW()	src/Core/Quaternion.cpp
 0x004CC060	Quaternion::Quaternion(bool)	member	__thiscall	??0Quaternion@@QAE@_N@Z	Quaternion::Quaternion(bool unitW)	src/Core/Quaternion.cpp
