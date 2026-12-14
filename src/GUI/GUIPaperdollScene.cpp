@@ -1042,21 +1042,17 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         }
     } work;
 
-    struct ViewScalars
-    {
-        float offset, fov;
-    } view;
     attr144.Set(preset);
     cameraPitch = s_pitchDegrees;
-    view.fov = g_clientExoApp->gameModeController->GetGameMode() == 11 ? s_fovChargen : s_fovOutsideChargen;
+    const float fov = g_clientExoApp->gameModeController->GetGameMode() == 11 ? s_fovChargen : s_fovOutsideChargen;
     Math::Vector4f headRotated;
     if (preset)
     {
         if (!paperCreature.Get())
             return;
-        view.offset = s_headSideOffset;
+        float sideOffset = s_headSideOffset;
         if (paperdollMode != 1)
-            view.offset = 0;
+            sideOffset = 0;
         cameraTargetOrientation =
             *::new (&work.headRotation) Quaternion(Quaternion::FromYawPitchRoll(s_yawDegrees, cameraPitch, 0));
         work.origin.x = 0;
@@ -1077,7 +1073,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         Vector3 *axis = cameraTargetOrientation.GetXAxis(&work.headAxis);
         {
             Math::Vector4f side;
-            ScaleCameraAxis(&side, axis, view.offset);
+            ScaleCameraAxis(&side, axis, sideOffset);
             cameraTargetPosition.v = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), side.v);
         }
         SetModelParts3And4Flag(false);
@@ -1085,21 +1081,16 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
     else
     {
         float depth, height;
-        struct
-        {
-            Graphics::RenderTarget *viewport;
-            float subjectWidth;
-        } horizontalFit;
         GameModeController *controller = g_clientExoApp->gameModeController;
         depth = 0;
-        horizontalFit.subjectWidth = 0;
-        view.offset = 0;
+        float subjectWidth = 0;
+        float heightOffset = 0;
         if (controller->GetGameMode() == 11)
             height = s_charGenSubjectHeight;
         else if (sourceCreature && HasCreatureTag(sourceCreature->tagText, L"gen00fl_shale"))
         {
             height = s_shaleSubjectHeight;
-            view.offset = -0.1f;
+            heightOffset = -0.1f;
         }
         else if (sourceCreature && sourceCreature->appearance && sourceCreature->appearance->GetAppearanceType() == 14)
             height = 3.8f;
@@ -1130,10 +1121,10 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
                 &work.ignored);
             height = AppearanceHeight(paperCreature.Get()->appearance) * 1.1f;
             depth = BoundsExtent(work.origin, work.bottom, work.depthDifference, work.depthDirection);
-            horizontalFit.subjectWidth = BoundsExtent(work.origin, right, work.widthDifference, work.widthDirection);
+            subjectWidth = BoundsExtent(work.origin, right, work.widthDifference, work.widthDirection);
         }
         work.SetHalfHeight(height * 0.5);
-        height = view.fov * 0.01745328f * 0.5;
+        height = fov * 0.01745328f * 0.5;
         height = tan(height);
         height = work.HalfHeight() / height;
         height = height * s_fitMargin;
@@ -1144,19 +1135,18 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
             g_rules->GetString(2, paperCreature.Get()->appearance->GetAppearanceType(), 0x364f5082, &race);
             if (race == L"C")
             {
-                horizontalFit.viewport = p80->GetRenderTarget();
-                if (horizontalFit.viewport)
+                Graphics::RenderTarget *viewport = p80->GetRenderTarget();
+                if (viewport)
                 {
-                    double metric;
-                    metric = horizontalFit.viewport->GetWidth();
-                    depth = metric / horizontalFit.viewport->GetHeight();
-                    metric = horizontalFit.subjectWidth * 0.5;
-                    depth = depth * view.fov * 0.01745328f * 0.5;
-                    depth = tan(depth);
-                    depth = metric / depth;
-                    depth = depth + horizontalFit.subjectWidth * 0.4f;
-                    if (depth > height)
-                        height = depth;
+                    const double viewportWidth = viewport->GetWidth();
+                    const float aspect = viewportWidth / viewport->GetHeight();
+                    const double halfWidth = subjectWidth * 0.5;
+                    float widthFit = aspect * fov * 0.01745328f * 0.5;
+                    widthFit = tan(widthFit);
+                    widthFit = halfWidth / widthFit;
+                    widthFit = widthFit + subjectWidth * 0.4f;
+                    if (widthFit > height)
+                        height = widthFit;
                 }
             }
         }
@@ -1167,7 +1157,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
             *::new (&work.bodyRotation) Quaternion(Quaternion::FromYawPitchRoll(s_yawDegrees, cameraPitch, 0));
         CopyCameraVector(cameraTargetPosition, creaturePosition);
         const float &cameraHeightOffset = s_cameraHeightOffset;
-        cameraTargetPosition.z = cameraHeightOffset + work.HalfHeight() + view.offset + cameraTargetPosition.z;
+        cameraTargetPosition.z = cameraHeightOffset + work.HalfHeight() + heightOffset + cameraTargetPosition.z;
         work.bodyDir.x = 0;
         work.bodyDir.y = height;
         work.bodyDir.z = 0;
@@ -1183,11 +1173,11 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
             cameraTargetPosition.v = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), side.v);
         }
         CopyCameraVector(cameraPivot, creaturePosition);
-        cameraPivot.z = view.offset + work.HalfHeight() + cameraPivot.z;
+        cameraPivot.z = heightOffset + work.HalfHeight() + cameraPivot.z;
     }
     if (paperdollMode == 1)
     {
-        g_clientExoApp->gameModeController->cameraRig->SetFOV(view.fov, 0, 0);
+        g_clientExoApp->gameModeController->cameraRig->SetFOV(fov, 0, 0);
         if (snapNextCameraPreset == 1)
         {
             CopyCameraVector(cameraPosition, cameraTargetPosition);
@@ -1215,7 +1205,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         if (sceneCamera)
         {
             sceneCamera->SetPositionOrientation(&cameraPosition.x, &orientation.x);
-            float radians = view.fov * 0.01745328f;
+            float radians = fov * 0.01745328f;
             sceneCamera->SetFieldOfView(radians);
             sceneCamera->SetNearFar(0.1f, s_cameraFarDistance);
             Graphics::RenderTarget *viewport = p80->GetRenderTarget();
