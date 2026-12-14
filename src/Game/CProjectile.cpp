@@ -1183,7 +1183,7 @@ void CProjectile::UpdateFlying(float step)
 }
 
 // FUNCTION: 0x007E9630
-void CProjectile::Update(float param_1)
+void CProjectile::Update(float dt)
 {
     if (1000.0 < distanceFlown)
     {
@@ -1194,13 +1194,13 @@ void CProjectile::Update(float param_1)
     case 1:
         return;
     case 2:
-        UpdateFlying(param_1);
+        UpdateFlying(dt);
         return;
     case 3:
-        UpdateImpactTimer(param_1);
+        UpdateImpactTimer(dt);
         return;
     case 4:
-        UpdateCessation(param_1);
+        UpdateCessation(dt);
         return;
     }
 }
