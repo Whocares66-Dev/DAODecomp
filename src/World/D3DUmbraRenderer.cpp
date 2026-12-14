@@ -162,9 +162,9 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
             material.Specular.g = 0.0f;
             material.Specular.b = 0.0f;
             material.Specular.a = 0.0f;
-            material.Emissive.r = line->color.r;
-            material.Emissive.g = line->color.g;
-            material.Emissive.b = line->color.b;
+            material.Emissive.r = line->color.x;
+            material.Emissive.g = line->color.y;
+            material.Emissive.b = line->color.z;
             material.Emissive.a = 1.0f;
             material.Power = 0.0f;
             device->SetMaterial(&material);
@@ -190,7 +190,7 @@ void D3DDriver::D3DUmbraRenderer::DrawLine(const Vector3f *from, const Vector3f 
     tmp.z = to->z;
     tmp.w = 1.0f;
     line.to.VectorUA4f::VectorUA4f(tmp);
-    memcpy(&line.color, color, sizeof(line.color));
+    line.color = *color;
     debugLines.push_back(line);
 }
 

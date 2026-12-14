@@ -12,6 +12,7 @@
 #include "Math/Vector4f.h"
 #include "Umbra/Matrix4x4.h"
 #include "Umbra/Commander.h"
+#include "Umbra/Vector.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
 
@@ -26,13 +27,9 @@ class D3DUmbraRenderer : public Renderer::IUmbraRenderer
     {
         Math::VectorUA4f from;
         Math::VectorUA4f to;
-        D3DCOLORVALUE color;
-        DebugLine()
+        Umbra::Vector4 color; // as DrawLine receives it
+        DebugLine() : color(0.0f, 0.0f, 0.0f, 0.0f)
         {
-            color.r = 0.0f;
-            color.g = 0.0f;
-            color.b = 0.0f;
-            color.a = 0.0f;
         }
         ~DebugLine()
         {
