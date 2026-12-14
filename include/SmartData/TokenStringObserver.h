@@ -6,11 +6,11 @@
 // Size 0x44. The exe never allocates a bare TokenStringObserver (no `push N;
 // call 0x413660` before its constructors 0x005C7A20 and 0x0072A0C0), but both
 // classes derived from it start their own members at +0x44:
-// TokenStringReplacer::text44 (structs.csv, 0x005C7F69 lea edi,[esi+0x44] in
+// TokenStringReplacer::text44 (0x005C7F69 lea edi,[esi+0x44] in
 // RefreshText) and TokenStringNotifier's first member (0x005C7CB0 stores it at
 // +0x44), while this class's last member, elapsed, is 4 bytes at +0x40
 // (0x005C7A7A fstp [esi+0x40]); VC8 starts a derived class's members at the end
-// of its base, so the base ends at 0x44. structs.csv's 0x1C is the size of the
+// of its base, so the base ends at 0x44. A size of 0x1C is the size of the
 // `text` member (SmartData::TokenStringObserver, +0x14, std::wstring), not of
 // the class.
 //
@@ -58,7 +58,7 @@ class TokenStringObserver : public Messages::Observer
                                                    // constructor sets the byte after it (0x00BF9B51)
     static ECBase::ECDynArray<void *> s_all;       // 0x00C32628
 
-    ECBase::ECString text;      // +0x14: copy constructor 0x004C2510 at 0x005C7A62 (structs.csv)
+    ECBase::ECString text;      // +0x14: copy constructor 0x004C2510 at 0x005C7A62
     bool resolved;              // +0x30: 0 in the constructor (0x005C7A82); set at the end of
                                 // Resolve (0x005C7C80)
     bool dirty;                 // +0x31: 0 in the constructor (0x005C7A85); set by OnNotify
