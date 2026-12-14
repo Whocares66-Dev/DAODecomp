@@ -16,7 +16,7 @@ class TintBlock
 
     ECBase::ECString name;        // +0x0
     Math::VectorUA4f colours[10]; // +0x1C
-    __forceinline Math::VectorUA4f &Colour(int i)
+    Math::VectorUA4f &Colour(int i)
     {
         return colours[i];
     }
