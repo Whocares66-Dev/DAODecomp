@@ -19,18 +19,18 @@ class CrustHookMap
     CrustHookMap() : followedObject(0)
     {
     }
-    NodeList **FindSlot(unsigned int hookId);                    // 0x00562E00
+    NodeList **FindSlot(unsigned int hookId);                   // 0x00562E00
     unsigned int GetNodeCount(unsigned int hookId);             // 0x00562E10
     bool HasSameNodeCounts(const CrustHookMap &otherMap) const; // 0x00562E50
     bool AttachObject(Object *childObject);                     // 0x00562FE0
     void DetachObject(Object *childObject);                     // 0x00563270
     ~CrustHookMap();                                            // 0x005633C0
-    __forceinline void Tidy()
+    void Tidy()
     {
         this->~CrustHookMap();
     }
     void AddNode(ObjectNodeCrust *node); // 0x00563450
-    Hooks hooks;              // +0x00 (structs.csv: head +4, size +8, default +0x10)
-    Object *followedObject;   // +0x14 (AttachObject 0x00563039)
+    Hooks hooks;                         // +0x00 (structs.csv: head +4, size +8, default +0x10)
+    Object *followedObject;              // +0x14 (AttachObject 0x00563039)
 };
 } // namespace GraphicsStructures
