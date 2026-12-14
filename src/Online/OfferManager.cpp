@@ -929,7 +929,7 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
 {
     using ECBase::ECString;
     ECString list;
-    unk94 = 404;
+    entitlementStatus = 404;
     TiXmlDocument doc("EntitlementListResponse");
     doc.Parse(xmlText->ToNarrow().c_str(), 0, TIXML_ENCODING_UNKNOWN);
     TiXmlElement *root = doc.FirstChildElement();
@@ -946,13 +946,13 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
             if (title && title->ToElement())
             {
                 ECString value(title->ToElement()->GetText());
-                unk94 = value.WideToLongSigned();
+                entitlementStatus = value.WideToLongSigned();
             }
         }
         if (!strcmp(root->Value(), "microContentList"))
         {
             bool changed = false;
-            unk94 = 200;
+            entitlementStatus = 200;
             ECString separator("::");
             TiXmlElement *item = root->FirstChildElement("microContent");
             if (item)
