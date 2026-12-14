@@ -580,28 +580,25 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
     *hero->timePlayed.GetValueAddress() = "";
     *hero->name.GetValueAddress() = "";
     AssignLocString(hero->className.GetRef(), LocString());
-    int *classId = hero->classID.GetValueAddress();
-    *classId = -1;
+    *hero->classID.GetValueAddress() = -1;
     AssignLocString(hero->gender.GetRef(), LocString());
     AssignLocString(hero->race.GetRef(), LocString());
     AssignLocString(hero->background.GetRef(), LocString());
-    ECBase::ECString *area = hero->lastLocation.GetValueAddress();
-    area->Assign(L"");
-    int *level = hero->level.GetValueAddress();
-    *level = -1;
+    hero->lastLocation.GetValueAddress()->Assign(L"");
+    *hero->level.GetValueAddress() = -1;
     if (reader.dataPtr)
     {
         // The HeroInfo readers (0x006CC090..0x006CC6A0) get the proxy in ECX.
         ReadMetaTimePlayed(reader, hero->timePlayed.GetValueAddress());
         ReadMetaName(reader, hero->name.GetValueAddress());
-        ReadMetaClass(reader, &hero->className.GetRef(), classId);
+        ReadMetaClass(reader, &hero->className.GetRef(), hero->classID.GetValueAddress());
         ReadMetaGender(reader, &hero->gender.GetRef());
         ReadMetaRace(reader, &hero->race.GetRef());
         ReadMetaBackground(reader, &hero->background.GetRef());
-        ReadMetaAreaName(reader, area);
+        ReadMetaAreaName(reader, hero->lastLocation.GetValueAddress());
         unsigned int defaultLevel = 0;
         Gff4::Field *field = FindField(reader, Gff4::FieldId::SavegameMetaLevel);
-        *level = reader.ReadDword(field, &defaultLevel);
+        *hero->level.GetValueAddress() = reader.ReadDword(field, &defaultLevel);
     }
     if (hero->name.Get()->empty())
         *hero->name.GetValueAddress() = name;
