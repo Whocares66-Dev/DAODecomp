@@ -171,129 +171,129 @@ void D3DGraphicsDriverManager::ReleaseDriver()
 }
 
 // FUNCTION: 0x00865420
-bool D3DGraphicsDriverManager::ApplyCreationParameterDefaults(CreationParameters *p1, const CreationParameters *p2,
-                                                              int *p3)
+bool D3DGraphicsDriverManager::ApplyCreationParameterDefaults(CreationParameters *defaults,
+                                                              const CreationParameters *request, int *options)
 {
     IDirect3D9 *d3d = direct3D9;
-    memset(p1, 0, sizeof(CreationParameters));
-    if (p3[0] == 0)
+    memset(defaults, 0, sizeof(CreationParameters));
+    if (options[0] == 0)
     {
-        p1->adapter = 0;
+        defaults->adapter = 0;
     }
     else
     {
-        p1->adapter = p2->adapter;
+        defaults->adapter = request->adapter;
     }
-    if (p3[1] == 0)
+    if (options[1] == 0)
     {
-        p1->type = D3DDEVTYPE_HAL;
-    }
-    else
-    {
-        p1->type = p2->type;
-    }
-    if (p3[2] == 0)
-    {
-        p1->pp.Windowed = 1;
+        defaults->type = D3DDEVTYPE_HAL;
     }
     else
     {
-        p1->pp.Windowed = p2->pp.Windowed;
+        defaults->type = request->type;
     }
-    if (p3[3] == 0)
+    if (options[2] == 0)
     {
-        p1->adapterFormat = D3DFMT_A8R8G8B8;
-    }
-    else
-    {
-        p1->adapterFormat = p2->adapterFormat;
-    }
-    if (p3[4] == 0)
-    {
-        p1->behavior = D3DCREATE_HARDWARE_VERTEXPROCESSING;
+        defaults->pp.Windowed = 1;
     }
     else
     {
-        p1->behavior = p2->behavior;
+        defaults->pp.Windowed = request->pp.Windowed;
     }
-    if (p3[5] == 0)
+    if (options[3] == 0)
     {
-        if (p1->pp.Windowed != 0)
+        defaults->adapterFormat = D3DFMT_A8R8G8B8;
+    }
+    else
+    {
+        defaults->adapterFormat = request->adapterFormat;
+    }
+    if (options[4] == 0)
+    {
+        defaults->behavior = D3DCREATE_HARDWARE_VERTEXPROCESSING;
+    }
+    else
+    {
+        defaults->behavior = request->behavior;
+    }
+    if (options[5] == 0)
+    {
+        if (defaults->pp.Windowed != 0)
         {
-            p1->pp.BackBufferWidth = 640;
-            p1->pp.BackBufferHeight = 480;
+            defaults->pp.BackBufferWidth = 640;
+            defaults->pp.BackBufferHeight = 480;
         }
         else
         {
             D3DDISPLAYMODE mode;
-            d3d->GetAdapterDisplayMode(p1->adapter, &mode);
-            p1->pp.BackBufferWidth = mode.Width;
-            p1->pp.BackBufferHeight = mode.Height;
+            d3d->GetAdapterDisplayMode(defaults->adapter, &mode);
+            defaults->pp.BackBufferWidth = mode.Width;
+            defaults->pp.BackBufferHeight = mode.Height;
         }
     }
     else
     {
-        p1->pp.BackBufferWidth = p2->pp.BackBufferWidth;
-        p1->pp.BackBufferHeight = p2->pp.BackBufferHeight;
+        defaults->pp.BackBufferWidth = request->pp.BackBufferWidth;
+        defaults->pp.BackBufferHeight = request->pp.BackBufferHeight;
     }
-    if (p3[6] == 0)
+    if (options[6] == 0)
     {
-        p1->pp.BackBufferFormat = p1->adapterFormat;
-    }
-    else
-    {
-        p1->pp.BackBufferFormat = p2->pp.BackBufferFormat;
-    }
-    if (p3[7] == 0)
-    {
-        p1->pp.BackBufferCount = 1;
+        defaults->pp.BackBufferFormat = defaults->adapterFormat;
     }
     else
     {
-        p1->pp.BackBufferCount = p2->pp.BackBufferCount;
+        defaults->pp.BackBufferFormat = request->pp.BackBufferFormat;
     }
-    if (p3[8] == 0)
+    if (options[7] == 0)
     {
-        p1->pp.MultiSampleQuality = 0;
-    }
-    else
-    {
-        p1->pp.MultiSampleQuality = p2->pp.MultiSampleQuality;
-    }
-    if (p3[9] == 0)
-    {
-        p1->pp.SwapEffect = D3DSWAPEFFECT_DISCARD;
+        defaults->pp.BackBufferCount = 1;
     }
     else
     {
-        p1->pp.SwapEffect = p2->pp.SwapEffect;
+        defaults->pp.BackBufferCount = request->pp.BackBufferCount;
     }
-    if (p3[10] == 0 && p3[11] == 0)
+    if (options[8] == 0)
     {
-        p1->pp.EnableAutoDepthStencil = 1;
-        unsigned colorBits = GetFormatColorBits(p1->pp.BackBufferFormat);
-        p1->pp.AutoDepthStencilFormat = colorBits < 8 ? D3DFMT_D16 : D3DFMT_D24S8;
+        defaults->pp.MultiSampleQuality = 0;
     }
     else
     {
-        p1->pp.EnableAutoDepthStencil = p2->pp.EnableAutoDepthStencil;
-        p1->pp.AutoDepthStencilFormat = p2->pp.AutoDepthStencilFormat;
+        defaults->pp.MultiSampleQuality = request->pp.MultiSampleQuality;
     }
-    if (p3[12] == 0)
+    if (options[9] == 0)
     {
-        p1->pp.Flags = 0;
-    }
-    else
-    {
-        p1->pp.Flags = p2->pp.Flags;
-    }
-    if (p3[13] == 0)
-    {
-        p1->pp.FullScreen_RefreshRateInHz = 0;
+        defaults->pp.SwapEffect = D3DSWAPEFFECT_DISCARD;
     }
     else
     {
-        p1->pp.FullScreen_RefreshRateInHz = p2->pp.FullScreen_RefreshRateInHz;
+        defaults->pp.SwapEffect = request->pp.SwapEffect;
+    }
+    if (options[10] == 0 && options[11] == 0)
+    {
+        defaults->pp.EnableAutoDepthStencil = 1;
+        unsigned colorBits = GetFormatColorBits(defaults->pp.BackBufferFormat);
+        defaults->pp.AutoDepthStencilFormat = colorBits < 8 ? D3DFMT_D16 : D3DFMT_D24S8;
+    }
+    else
+    {
+        defaults->pp.EnableAutoDepthStencil = request->pp.EnableAutoDepthStencil;
+        defaults->pp.AutoDepthStencilFormat = request->pp.AutoDepthStencilFormat;
+    }
+    if (options[12] == 0)
+    {
+        defaults->pp.Flags = 0;
+    }
+    else
+    {
+        defaults->pp.Flags = request->pp.Flags;
+    }
+    if (options[13] == 0)
+    {
+        defaults->pp.FullScreen_RefreshRateInHz = 0;
+    }
+    else
+    {
+        defaults->pp.FullScreen_RefreshRateInHz = request->pp.FullScreen_RefreshRateInHz;
     }
     return true;
 }
@@ -855,42 +855,40 @@ bool D3DGraphicsDriverManager::ModeSatisfiesRequest(D3DDeviceCombo *combo, const
         return false;
     if (options[5] == 1 && request->pp.Windowed == 0)
     {
+        bool found = false;
         unsigned count = combo->adapterInfo->displayModeList.InlineSize();
-        unsigned i = 0;
-        if (count > 0)
+        for (unsigned i = 0; i < count; ++i)
         {
-            do
+            D3DDISPLAYMODE m = combo->adapterInfo->displayModeList[i];
+            if (m.Format == combo->AdapterFormat && m.Width == request->pp.BackBufferWidth &&
+                m.Height == request->pp.BackBufferHeight)
             {
-                D3DDISPLAYMODE m = combo->adapterInfo->displayModeList[i];
-                if (m.Format == combo->AdapterFormat && m.Width == request->pp.BackBufferWidth &&
-                    m.Height == request->pp.BackBufferHeight)
-                    goto sizeFound;
-                ++i;
-            } while (i < count);
+                found = true;
+                break;
+            }
         }
-        return false;
+        if (!found)
+            return false;
     }
-sizeFound:
     if (options[6] == 1 && combo->BackBufferFormat != request->pp.BackBufferFormat)
         return false;
     if (options[8] == 1)
     {
+        bool found = false;
         unsigned count = combo->multiSampleTypeList.InlineSize();
-        unsigned i = 0;
-        if (count > 0)
+        for (unsigned i = 0; i < count; ++i)
         {
-            do
+            D3DMULTISAMPLE_TYPE sample = combo->multiSampleTypeList[i];
+            unsigned quality = combo->multiSampleQualityList[i];
+            if (sample == request->pp.MultiSampleType && quality >= request->pp.MultiSampleQuality)
             {
-                D3DMULTISAMPLE_TYPE sample = combo->multiSampleTypeList[i];
-                unsigned quality = combo->multiSampleQualityList[i];
-                if (sample == request->pp.MultiSampleType && quality >= request->pp.MultiSampleQuality)
-                    goto samplesFound;
-                ++i;
-            } while (i < count);
+                found = true;
+                break;
+            }
         }
-        return false;
+        if (!found)
+            return false;
     }
-samplesFound:
     if (options[10] == 1 && options[11] == 1 && request->pp.AutoDepthStencilFormat &&
         combo->depthStencilFormatList.VectorContains(request->pp.AutoDepthStencilFormat))
         return false;
