@@ -114,33 +114,27 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     void SetWindSpace(int space);      // 0x00563620
     void UploadSimulationResults();    // 0x00564300
 
-    char pad_01AC[4];
-    Renderer::LightStateOwner lightState;     // +0x1B0
-    bool blueprintFlag;                       // +0x3D0 (byte store in constructor 0x00564EB0)
-    Physics::PhysicsCloth *physicsCloth;      // +0x3D4 structs.csv
-    GraphicsStructures::MeshChunk *restMesh;  // +0x3D8 structs.csv
-    bool tearable;                            // +0x3DC
-    char pad_03DD[0x3];                       // +0x3DD nothing proves a field here
-    ECBase::ECDynArray<VertexRange> uvRanges; // +0x3E0 structs.csv
-    VertexElement *vertexDeclaration;         // +0x3F0
-    char pad_03F4[0xC];
-    Math::Matrix4x4f simulationWorldMatrix; // +0x400
-    unsigned int vertexStride;              // +0x440
-    bool simulationResultsPending;          // +0x444
-    bool hasUploadedSimulationResults;      // +0x445
-    bool simulateGate;                      // +0x446 structs.csv
-    bool simulationEnabled;                 // +0x447 structs.csv
-    bool simulationTransformChanged;        // +0x448
-    char pad_0449[7];
+    Renderer::LightStateOwner lightState;       // +0x1B0
+    bool blueprintFlag;                         // +0x3D0 (byte store in constructor 0x00564EB0)
+    Physics::PhysicsCloth *physicsCloth;        // +0x3D4 structs.csv
+    GraphicsStructures::MeshChunk *restMesh;    // +0x3D8 structs.csv
+    bool tearable;                              // +0x3DC
+    ECBase::ECDynArray<VertexRange> uvRanges;   // +0x3E0 structs.csv
+    VertexElement *vertexDeclaration;           // +0x3F0
+    Math::Matrix4x4f simulationWorldMatrix;     // +0x400
+    unsigned int vertexStride;                  // +0x440
+    bool simulationResultsPending;              // +0x444
+    bool hasUploadedSimulationResults;          // +0x445
+    bool simulateGate;                          // +0x446 structs.csv
+    bool simulationEnabled;                     // +0x447 structs.csv
+    bool simulationTransformChanged;            // +0x448
     Math::Sphere clothBounds;                   // +0x450
     char *workingVertices;                      // +0x480
     unsigned int restVertexCount;               // +0x484 structs.csv
     Graphics::VertexRenderStream *vertexBuffer; // +0x488
     Graphics::IndexRenderStream *indexBuffer;   // +0x48C
     bool windEnabled;                           // +0x490 structs.csv
-    char pad_0491[0x3];                         // +0x491 nothing proves a field here
     unsigned int windSpace;                     // +0x494
-    char pad_0498[0x8];                         // +0x498 nothing proves a field here
     GraphicsStructures::ClothWind wind;         // +0x4A0 structs.csv
     Math::Matrix4x4f windWorldMatrix;           // +0x570
     bool unk5B0;                                // +0x5B0

@@ -42,7 +42,6 @@ class ClothDescription
     int flags;                                       // +0x70
     int unk74;                                       // +0x74
     bool windEnabled;                                // +0x78
-    char pad_0079[0x3];                              // +0x79 nothing proves a field here
     int windSpace;                                   // +0x7C
     Math::Vector4f windDirection;                    // +0x80
     float windChannelResponse;                       // +0x90
@@ -55,18 +54,13 @@ class ClothDescription
     float gustIntervalMin;                           // +0xAC
     float gustIntervalMax;                           // +0xB0
     float gustDirectionChange;                       // +0xB4
-    int gapB8[2];                                    // +0xB8
     Math::Vector4f gustAxisRatio;                    // +0xC0
     float worldWindSamplePeriod;                     // +0xD0
     bool scaleStrengthByWorldWind;                   // +0xD4
     bool useWorldWindDirection;                      // +0xD5
     bool useWorldWindParameters;                     // +0xD6
-    char pad_00D7[0x1];                              // +0xD7 nothing proves a field here
     ECBase::ECDynArray<ClothAttachment> attachments; // +0xD8
     Physics::MemoryStream *clothMeshStream;          // +0xE8
     ECBase::ECString unkEC;                          // +0xEC
-    char pad_0108[8];                                // +0x108 no instruction in the constructor, destructor or
-                                                     // the reader (0x00591850..0x00592D90) touches it; the
-                                                     // allocation is 0x110 (unproven extent)
 };
 } // namespace GraphicsStructures
