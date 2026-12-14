@@ -656,9 +656,9 @@ void GameModeExplore::UpdateCamera(float dt)
         UpdateLookAtOffset();
         SetCameraPositionX(s_cameraPositionX, cameraRig->finalPosition);
         SetCameraPositionY(s_cameraPositionY, cameraRig->finalPosition);
-        CameraRig *rig = cameraRig;
-        SmartData::Attribute<float> *p = &s_cameraOrientationY;
-        p->Set(Quaternion::Yaw(&rig->orientation));
+        Quaternion &rotation = cameraRig->orientation;
+        SmartData::Attribute<float> &orientation = s_cameraOrientationY;
+        orientation.Set(Quaternion::Yaw(&rotation));
         cam = g_clientExoApp->gameModeController->cameraController;
         SetCameraPositionX(s_cameraPivotPositionX, cam->GetFocus());
         cam = g_clientExoApp->gameModeController->cameraController;
