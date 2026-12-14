@@ -148,7 +148,6 @@ void GASStringManager::SetLeakReportLog(GFxLog *logArg, const char *filenameArg)
     FileName = filenameArg;
 }
 
-// From src/ThirdParty_Scaleform/0x0097FFD0_FUN_0097FFD0.cpp
 // FUNCTION: 0x0097FFD0 std::ghash_set::remove_alt
 
 // FUNCTION: 0x00980080 std::ghash_set::add
@@ -361,7 +360,6 @@ void GASStringNode::ResolveLowercase_Impl()
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00980930_FUN_00980930.cpp
 // FUNCTION: 0x00980930
 GASStringManager::GASStringManager()
 {

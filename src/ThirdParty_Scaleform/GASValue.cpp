@@ -17,8 +17,6 @@
 #include "gfx/GFxLog.h"
 #include <stdio.h>
 
-// === FROM GASValue.cpp ===
-
 namespace GASValue_Internal
 {
 void GAS_CheckForListenersMemLeak(GASObject *object);
@@ -977,8 +975,6 @@ void GASValue::SetAsObjectInterface(GASObjectInterface *objArg)
         SetAsObject(static_cast<GASObject *>(objArg));
 }
 
-// === FROM GASFnCall.cpp ===
-
 // FUNCTION: 0x009842C0
 void GASValue::Add(GASEnvironment *envArg, const GASValue &vArg)
 {
@@ -1168,8 +1164,6 @@ GASValue GASValue::Compare(GASEnvironment *envArg, const GASValue &vArg, int act
         resultVar = (val1Var < val2Var);
     return GASValue(resultVar);
 }
-
-// === FROM GASValueProperty.cpp ===
 
 // FUNCTION: 0x00984C40
 void GASValue::SetPropertyValue(GASEnvironment *env, GASObjectInterface *object, const GASValue &value)

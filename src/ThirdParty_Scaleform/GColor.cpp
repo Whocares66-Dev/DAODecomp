@@ -14,14 +14,12 @@ inline UByte blend(Float from, Float to, Float factor)
     return static_cast<UByte>(static_cast<SInt>(value + 0.5));
 }
 
-// From src/ThirdParty_Scaleform/0x00978290_GColor_Format.cpp
 // FUNCTION: 0x00978290
 void GColor::Format(char *buffer) const
 {
     gfc_sprintf(buffer, 0x200, "RGBA: %d %d %d %d\n", Channels.Red, Channels.Green, Channels.Blue, Channels.Alpha);
 }
 
-// From src/ThirdParty_Scaleform/0x009782C0_GColor_SetHSV.cpp
 // FUNCTION: 0x009782C0
 void GColor::SetHSV(SInt hue, SInt saturation, SInt value)
 {
@@ -84,7 +82,6 @@ void GColor::SetHSV(SInt hue, SInt saturation, SInt value)
     SetRGB(static_cast<UByte>(red), static_cast<UByte>(green), static_cast<UByte>(blue));
 }
 
-// From src/ThirdParty_Scaleform/0x00978420_GColor_SetHSV.cpp
 // FUNCTION: 0x00978420
 void GColor::SetHSV(Float hue, Float saturation, Float value)
 {
@@ -141,7 +138,6 @@ void GColor::SetHSV(Float hue, Float saturation, Float value)
     SetRGBFloat(red, green, blue);
 }
 
-// From src/ThirdParty_Scaleform/0x009785E0_GColor_GetHSV.cpp
 // FUNCTION: 0x009785E0
 void GColor::GetHSV(SInt *hue, SInt *saturation, SInt *value) const
 {
@@ -201,7 +197,6 @@ void GColor::GetHSV(SInt *hue, SInt *saturation, SInt *value) const
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00978760_GColor_ConvertHSIToRGB.cpp
 // FUNCTION: 0x00978760
 void __stdcall GColor::ConvertHSIToRGB(Double hue, Double saturation, Double intensity, Double *outRed,
                                        Double *outGreen, Double *outBlue)
@@ -237,7 +232,6 @@ void __stdcall GColor::ConvertHSIToRGB(Double hue, Double saturation, Double int
     *outBlue = blue;
 }
 
-// From src/ThirdParty_Scaleform/0x00978900_GColor_Blend.cpp
 // FUNCTION: 0x00978900
 GColor __stdcall GColor::Blend(GColor from, GColor to, Float factor)
 {
@@ -249,7 +243,6 @@ GColor __stdcall GColor::Blend(GColor from, GColor to, Float factor)
     return result;
 }
 
-// From src/ThirdParty_Scaleform/0x00978AA0_GColor_GetHSV.cpp
 // FUNCTION: 0x00978AA0
 void GColor::GetHSV(Float *hue, Float *saturation, Float *value) const
 {
@@ -286,7 +279,6 @@ void GColor::GetHSV(Float *hue, Float *saturation, Float *value) const
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00978C80_GColor_SetHSI.cpp
 // FUNCTION: 0x00978C80
 void GColor::SetHSI(Float hue, Float saturation, Float intensity)
 {
@@ -295,7 +287,6 @@ void GColor::SetHSI(Float hue, Float saturation, Float intensity)
     SetRGB(TruncateChannel(red), TruncateChannel(green), TruncateChannel(blue));
 }
 
-// From src/ThirdParty_Scaleform/0x00978D60_GColor_ConvertRGBToHSI.cpp
 // FUNCTION: 0x00978D60
 void __stdcall GColor::ConvertRGBToHSI(Double red, Double green, Double blue, Double *outHue, Double *outSaturation,
                                        Double *outIntensity)
@@ -328,14 +319,12 @@ void __stdcall GColor::ConvertRGBToHSI(Double red, Double green, Double blue, Do
     *outIntensity = intensity;
 }
 
-// From src/ThirdParty_Scaleform/0x00978E50_GColor_SetHSI.cpp
 // FUNCTION: 0x00978E50
 void GColor::SetHSI(SInt hue, SInt saturation, SInt intensity)
 {
     SetHSI(hue / 360.0f, saturation / 255.0f, intensity / 255.0f);
 }
 
-// From src/ThirdParty_Scaleform/0x00978EA0_GColor_GetHSI.cpp
 // FUNCTION: 0x00978EA0
 void GColor::GetHSI(Float *hue, Float *saturation, Float *intensity) const
 {
@@ -348,7 +337,6 @@ void GColor::GetHSI(Float *hue, Float *saturation, Float *intensity) const
     *intensity = static_cast<Float>(resultIntensity);
 }
 
-// From src/ThirdParty_Scaleform/0x00978F60_GColor_GetHSI.cpp
 // FUNCTION: 0x00978F60
 void GColor::GetHSI(SInt *hue, SInt *saturation, SInt *intensity) const
 {

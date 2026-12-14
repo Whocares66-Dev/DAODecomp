@@ -252,7 +252,6 @@ void GFxDisplayList::PropagateKeyEvent(const GFxEventId &idArg, int *keyMaskArg)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009DB0C0_FUN_009DB0C0.cpp
 // FUNCTION: 0x009DB0C0
 void GFxDisplayList::VisitMembers(GASObjectInterface::MemberVisitor *pvisitor, UInt visitFlags) const
 {

@@ -356,7 +356,6 @@ void GFxLoadProcess::CleanupFrameTags()
     InitActionTags.resize(0);
 }
 
-// From src/ThirdParty_Scaleform/0x0091EAD0_GFxLoadProcess_AddDataResource.cpp
 // FUNCTION: 0x0091EAD0
 GFxResourceHandle GFxLoadProcess::AddDataResource(GFxResourceId rid, const GFxResourceData &resData)
 {
@@ -474,8 +473,6 @@ GFxLoadProcess::GFxLoadProcess(GFxMovieDataDef *movie, GFxLoadStates *states, UI
 }
 
 // FUNCTION: 0x0091EFF0 [thunk]:GFxLoadProcess::`vector deleting destructor'
-
-// === FROM GFxMovieDefBindStates.cpp ===
 
 // FUNCTION: 0x0091F000 GFxLoadProcess::Execute
 

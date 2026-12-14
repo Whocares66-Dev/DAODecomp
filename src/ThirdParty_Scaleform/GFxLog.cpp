@@ -2,7 +2,6 @@
 
 extern "C" int __cdecl _vsnprintf_s(char *, size_t, size_t, const char *, va_list);
 
-// From src/ThirdParty_Scaleform/0x0090CED0_FUN_0090CED0.cpp
 // FUNCTION: 0x0090CED0
 void GFxLog::LogMessageVarg(LogMessageType, const char *format, va_list args)
 {

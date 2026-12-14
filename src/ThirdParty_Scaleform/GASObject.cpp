@@ -7,8 +7,6 @@
 #include "gfx/GFxArray.h"
 #include "gfx/GFxSprite.h"
 
-// === FROM GASObject.cpp ===
-
 // FUNCTION: 0x00AD4580 `dynamic initializer for 'UnsetValue''
 // FUNCTION: 0x00AD9100 `dynamic atexit destructor for 'UnsetValue''
 extern const GASValue UnsetValue(GASValue::UNSET);
@@ -443,8 +441,6 @@ bool GASObject::HasMember(GASStringContext *psc, const GASString &name, bool inc
 
 // FUNCTION: 0x0099C9C0 std::ghash_set::set
 
-// === FROM GASObjectProto.cpp ===
-
 extern const GASNameFunction g_gasObjectFunctionTable[];
 
 // FUNCTION: 0x0099CA40 std::ghash_set::add
@@ -783,8 +779,6 @@ const GASNameFunction GASObjectCtorFunction::StaticFunctionTable[] = {
 // FUNCTION: 0x0099DB50 GASPrototype<GASObject,GASEnvironment>::GASPrototype
 
 // FUNCTION: 0x0099DC30 GASPrototype<GASObject,GASEnvironment>::GASPrototype
-
-// === FROM GASObjectInterface.cpp ===
 
 // FUNCTION: 0x0099DC90
 bool GASObject::Watch(GASStringContext *psc, const GASString &prop, const GASFunctionRef &callback,

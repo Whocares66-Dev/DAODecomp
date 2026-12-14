@@ -429,7 +429,6 @@ static GASValue GFxRectangle_GetBottomRight(GASEnvironment *penv, GASRect r)
     return GASValue(pt.GetPtr());
 }
 
-// From src/ThirdParty_Scaleform/0x009A7590_GASRectangleObject_GetMember.cpp
 // FUNCTION: 0x009A7590
 bool GASRectangleObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
 {
@@ -486,7 +485,6 @@ bool GASRectangleObject::GetMember(GASEnvironment *penv, const GASString &name, 
     return GASObject::GetMember(penv, name, val);
 }
 
-// From src/ThirdParty_Scaleform/0x009A77A0_GASRectangleObject_SetMember.cpp
 // FUNCTION: 0x009A77A0
 bool GASRectangleObject::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
                                    const GASPropFlags &flags)

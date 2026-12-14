@@ -4,14 +4,12 @@
 #include "GSysFile.h"
 #include "GFxLog.h"
 
-// From src/ThirdParty_Scaleform/0x0090CF40_FUN_0090CF40.cpp
 // FUNCTION: 0x0090CF40
 GFile *GFxFileOpener::OpenFile(const char *purl)
 {
     return new GSysFile(purl, 0x21, 0x1b6);
 }
 
-// From src/ThirdParty_Scaleform/0x0090CF80_FUN_0090CF80.cpp
 // FUNCTION: 0x0090CF80
 __int64 GFxFileOpener::GetFileModifyTime(const char *purl)
 {
@@ -21,7 +19,6 @@ __int64 GFxFileOpener::GetFileModifyTime(const char *purl)
     return -1;
 }
 
-// From src/ThirdParty_Scaleform/0x0090CFC0_FUN_0090CFC0.cpp
 // FUNCTION: 0x0090CFC0
 GFile *GFxFileOpener::OpenFileEx(const char *purl, GFxLog *plog)
 {

@@ -157,7 +157,6 @@ GASBitmapData *GASBitmapData::LoadBitmap(GASEnvironment *penv, const GFxString &
     return pobj;
 }
 
-// From src/ThirdParty_Scaleform/0x009A5920_FUN_009A5920.cpp
 // FUNCTION: 0x009A5920
 GASBitmapData *GASBitmapData::LoadBitmap(GASEnvironment *penv, const GASString &linkageId)
 {

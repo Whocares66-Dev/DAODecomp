@@ -166,7 +166,6 @@ void GFxKeyboardState::AddListener(IListener *listener)
     Listeners.push_back(listener);
 }
 
-// From src/ThirdParty_Scaleform/0x009B4120_FUN_009B4120.cpp
 // FUNCTION: 0x009B4120
 GFxKeyboardState::GFxKeyboardState()
 {

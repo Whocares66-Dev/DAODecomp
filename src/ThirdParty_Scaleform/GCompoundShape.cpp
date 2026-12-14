@@ -70,7 +70,6 @@ void GCompoundShape::ScaleAndTranslate(GCoordType kx, GCoordType ky, GCoordType 
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009D59B0_FUN_009D59B0.cpp
 // FUNCTION: 0x009D59B0
 void GCompoundShape::RemoveShortSegments(GCoordType maxLen)
 {
@@ -101,7 +100,6 @@ void GCompoundShape::RemoveShortSegments(GCoordType maxLen)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009D5D20_FUN_009D5D20.cpp
 // FUNCTION: 0x009D5D20
 void GCompoundShape::ExpandPathBounds(const SPath &path, GCoordType *x1, GCoordType *y1, GCoordType *x2, GCoordType *y2)
 {

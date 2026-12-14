@@ -11,7 +11,6 @@ static inline UByte *AllocateFileBuffer()
     return static_cast<UByte *>(GALLOC_ALIGN(FileBufferSize, 0x20));
 }
 
-// From src/ThirdParty_Scaleform/0x0041BD20_GBufferedFile_CopyFromStream.cpp
 // FUNCTION: 0x0041BD20
 SInt GBufferedFile::CopyFromStream(GFile *stream, SInt count)
 {
@@ -36,7 +35,6 @@ SInt GBufferedFile::CopyFromStream(GFile *stream, SInt count)
     return total;
 }
 
-// From src/ThirdParty_Scaleform/0x0041BDD0_GBufferedFile_GBufferedFile.cpp
 // FUNCTION: 0x0041BDD0
 GBufferedFile::GBufferedFile() throw() : pBuffer(AllocateFileBuffer()), BufferMode(NoBuffer), FilePos(0)
 {
@@ -68,7 +66,6 @@ void GBufferedFile::FlushBuffer()
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0041BF00_GBufferedFile_LoadBuffer.cpp
 // FUNCTION: 0x0041BF00
 void GBufferedFile::LoadBuffer()
 {
@@ -86,7 +83,6 @@ static inline UInt64 BufferedPosition(UInt64 end, UInt size, UInt pos)
     return end - size + pos;
 }
 
-// From src/ThirdParty_Scaleform/0x0041BF40_GBufferedFile_Tell.cpp
 // FUNCTION: 0x0041BF40
 SInt GBufferedFile::Tell()
 {
@@ -108,7 +104,6 @@ SInt GBufferedFile::Tell()
     return pos;
 }
 
-// From src/ThirdParty_Scaleform/0x0041BF80_GBufferedFile_LTell.cpp
 // FUNCTION: 0x0041BF80
 SInt64 GBufferedFile::LTell()
 {
@@ -130,7 +125,6 @@ SInt64 GBufferedFile::LTell()
     return pos;
 }
 
-// From src/ThirdParty_Scaleform/0x0041BFE0_GBufferedFile_GetLength.cpp
 // FUNCTION: 0x0041BFE0
 SInt GBufferedFile::GetLength()
 {
@@ -145,7 +139,6 @@ SInt GBufferedFile::GetLength()
     return length;
 }
 
-// From src/ThirdParty_Scaleform/0x0041C020_GBufferedFile_LGetLength.cpp
 // FUNCTION: 0x0041C020
 SInt64 GBufferedFile::LGetLength()
 {
@@ -159,7 +152,6 @@ SInt64 GBufferedFile::LGetLength()
     return length;
 }
 
-// From src/ThirdParty_Scaleform/0x0041C070_GBufferedFile_SkipBytes.cpp
 // FUNCTION: 0x0041C070
 SInt GBufferedFile::SkipBytes(SInt count)
 {
@@ -188,7 +180,6 @@ SInt GBufferedFile::SkipBytes(SInt count)
     return skipped;
 }
 
-// From src/ThirdParty_Scaleform/0x0041C0D0_GBufferedFile_BytesAvailable.cpp
 // FUNCTION: 0x0041C0D0
 SInt GBufferedFile::BytesAvailable()
 {
@@ -207,7 +198,6 @@ SInt GBufferedFile::BytesAvailable()
     return n;
 }
 
-// From src/ThirdParty_Scaleform/0x0041C100_GBufferedFile_Flush.cpp
 // FUNCTION: 0x0041C100
 bool GBufferedFile::Flush()
 {
@@ -215,7 +205,6 @@ bool GBufferedFile::Flush()
     return pFile->Flush();
 }
 
-// From src/ThirdParty_Scaleform/0x0041C120_GBufferedFile_Seek.cpp
 // FUNCTION: 0x0041C120
 SInt GBufferedFile::Seek(SInt offset, SInt origin)
 {
@@ -245,7 +234,6 @@ SInt GBufferedFile::Seek(SInt offset, SInt origin)
     return static_cast<SInt>(FilePos);
 }
 
-// From src/ThirdParty_Scaleform/0x0041C1C0_GBufferedFile_LSeek.cpp
 // FUNCTION: 0x0041C1C0
 SInt64 GBufferedFile::LSeek(SInt64 offset, SInt origin)
 {
@@ -270,7 +258,6 @@ SInt64 GBufferedFile::LSeek(SInt64 offset, SInt origin)
     return FilePos;
 }
 
-// From src/ThirdParty_Scaleform/0x0041C2A0_GBufferedFile_ChangeSize.cpp
 // FUNCTION: 0x0041C2A0
 bool GBufferedFile::ChangeSize(SInt newSize)
 {
@@ -278,7 +265,6 @@ bool GBufferedFile::ChangeSize(SInt newSize)
     return pFile->ChangeSize(newSize);
 }
 
-// From src/ThirdParty_Scaleform/0x0041C2C0_GBufferedFile_Close.cpp
 // FUNCTION: 0x0041C2C0
 bool GBufferedFile::Close()
 {
@@ -303,7 +289,6 @@ GBufferedFile::~GBufferedFile() throw()
         GFREE_ALIGN(pBuffer);
 }
 
-// From src/ThirdParty_Scaleform/0x0041C330_GBufferedFile_SetBufferMode.cpp
 // FUNCTION: 0x0041C330
 bool GBufferedFile::SetBufferMode(BufferModeType mode)
 {
@@ -327,7 +312,6 @@ static inline SInt WriteDirect(GFile *file, const UByte *data, SInt count, SInt6
     return written;
 }
 
-// From src/ThirdParty_Scaleform/0x0041C390_GBufferedFile_Write.cpp
 // FUNCTION: 0x0041C390
 SInt GBufferedFile::Write(const UByte *data, SInt count)
 {
@@ -345,7 +329,6 @@ SInt GBufferedFile::Write(const UByte *data, SInt count)
     return count;
 }
 
-// From src/ThirdParty_Scaleform/0x0041C430_GBufferedFile_Read.cpp
 // FUNCTION: 0x0041C430
 SInt GBufferedFile::Read(UByte *data, SInt count)
 {
