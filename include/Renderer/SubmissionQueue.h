@@ -25,7 +25,7 @@ class SubmissionQueue
 
   protected:
     // The base slot is pure; concrete queues fold this implementation together.
-    void AddAllItems(ECBase::ECDynArray<Graphics::IRenderableNode *> *items)
+    __forceinline void AddAllItems(ECBase::ECDynArray<Graphics::IRenderableNode *> *items)
     {
         std::vector<Graphics::IRenderableNode *> &v = *items;
         unsigned count = v.size();
