@@ -22,24 +22,24 @@ void CFixedPolicy::Decide(EC::ChunkManager *layout, EC::ChunkViewer *viewer, IRo
 
 // From src/Camera/0x005CB860_CCameraFixedPolicy_Decide.cpp
 // FUNCTION: 0x005CB860
-void CCameraFixedPolicy::Decide(EC::ChunkManager *param1, EC::ChunkViewer *param2, IRoomLayout *param3, int *out)
+void CCameraFixedPolicy::Decide(EC::ChunkManager *layout, EC::ChunkViewer *viewer, IRoomLayout *chunk, int *outState)
 {
     unsigned count = thresholds.size();
     const Threshold *p = thresholds.GetData();
     if (count == 0)
     {
-        *out = count;
+        *outState = count;
         return;
     }
     Math::Vector4f q;
     q.x = 0.0f;
     q.y = 0.0f;
     q.z = 0.0f;
-    if (param2 != 0)
+    if (viewer != 0)
     {
-        q.v = param2->position.v;
+        q.v = viewer->position.v;
     }
-    float dist = param1->DistanceXY(&q, param3);
+    float dist = layout->DistanceXY(&q, chunk);
     unsigned idx = 0;
     while (idx < count)
     {
@@ -47,17 +47,17 @@ void CCameraFixedPolicy::Decide(EC::ChunkManager *param1, EC::ChunkViewer *param
         {
             if (idx > 0)
             {
-                *out = p[idx - 1].value;
+                *outState = p[idx - 1].value;
             }
             else
             {
-                *out = p[idx].value;
+                *outState = p[idx].value;
             }
             return;
         }
         ++idx;
     }
-    *out = p[count - 1].value;
+    *outState = p[count - 1].value;
 }
 
 // FUNCTION: 0x005CB950 ECBase::ECDynArray<CCameraFixedPolicy::Threshold>::ECDynArray
