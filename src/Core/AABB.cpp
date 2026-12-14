@@ -39,7 +39,7 @@ void Math::AABB::UpdateCenter()
 
 // From src/Core/0x004D2B90_Math_AABB_AABB.cpp
 // FUNCTION: 0x004D2B90
-Math::AABB::AABB(const ::Vector3f *points, unsigned int count) throw()
+Math::AABB::AABB(const ::Vector3f *points, unsigned int count)
     : min(0.0f, 0.0f, 0.0f), max(0.0f, 0.0f, 0.0f), center(0.0f, 0.0f, 0.0f)
 {
     min.x = 1.0e33f;

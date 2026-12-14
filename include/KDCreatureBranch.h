@@ -15,7 +15,7 @@ class KDCreatureBranch : public IKDNode
     } // slot 0, 0x0067E3F0
     virtual int vf04(); /* override slot 1, not yet matched */
     void GetSplit(int *outAxis, float *outSplit) const;
-    KDCreatureBranch() throw();
+    KDCreatureBranch();
     RoomMask *GetNodeMasks(RoomMask *out, IKDNode *node);
     void Set(IKDNode *leftChild, IKDNode *rightChild, int splitAxis, float splitPosition);
 

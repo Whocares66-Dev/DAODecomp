@@ -1114,7 +1114,7 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int axis, KDCreatureLis
 
 // From src/AI/0x0067B810_KDCreatureNode_KDCreatureNode.cpp
 // FUNCTION: 0x0067B810
-KDCreatureNode::KDCreatureNode() throw()
+KDCreatureNode::KDCreatureNode()
 {
     flags = 0;
     creature = 0;
@@ -2163,7 +2163,7 @@ void CCArea::SelectFrameBufferEffects(IRoomLayout *source)
 
 // From src/AI/0x0067E3B0_KDCreatureBranch_KDCreatureBranch.cpp
 // FUNCTION: 0x0067E3B0
-KDCreatureBranch::KDCreatureBranch() throw()
+KDCreatureBranch::KDCreatureBranch()
 {
     split = 0.0f;
     left = 0;

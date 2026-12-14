@@ -173,7 +173,7 @@ float Math::SineEase::operator()(const float &from, const float &to, float t)
 }
 
 // FUNCTION: 0x005CBCF0
-EC::TileFade::~TileFade() throw()
+EC::TileFade::~TileFade()
 {
     End();
 }

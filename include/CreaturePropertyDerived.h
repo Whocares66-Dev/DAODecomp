@@ -14,7 +14,7 @@ class CreaturePropertyDerived : public CreatureProperty, public DerivedFunctiona
     virtual int GetSaveStructType();                            /* override slot 15, not yet matched, named after
                                                                    CreaturePropertyAttribute::GetSaveStructType */
     CreaturePropertyDerived(CreatureProperties *container, int engineLink);
-    CreaturePropertyDerived(CreaturePropertyDerived *source, CreatureProperties *stats) throw()
+    CreaturePropertyDerived(CreaturePropertyDerived *source, CreatureProperties *stats)
         : CreatureProperty(source), DerivedFunctionality(source, stats)
     {
     }

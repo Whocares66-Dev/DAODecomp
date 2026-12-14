@@ -28,7 +28,7 @@ PlaceableStateTable::Row::Row()
 }
 
 // FUNCTION: 0x00A3BA20
-PlaceableStateTable::~PlaceableStateTable() throw()
+PlaceableStateTable::~PlaceableStateTable()
 {
     int i = 0;
     if (stateCount > 0)

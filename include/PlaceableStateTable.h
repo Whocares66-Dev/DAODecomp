@@ -13,7 +13,7 @@ class PlaceableStateTable
         int blockVis;                 // +0x10
     };
     PlaceableStateTable(const ECBase::ECString &tableName); // 0x00A3BBB0
-    ~PlaceableStateTable() throw();
+    ~PlaceableStateTable();
     unsigned int GetTransitionAnimation(unsigned short fromState, unsigned short toState);
     unsigned int GetBlockVis(int state);
     unsigned short GetAction(int state, int index);

@@ -193,7 +193,7 @@ Resources &Resources::operator=(const Resources &other)
 
 // From src/World/0x004D5920_WorldDatabase_IdPool_IdPool.cpp
 // FUNCTION: 0x004D5920
-WorldDatabase::IdPool::IdPool(unsigned int first, unsigned int last) throw()
+WorldDatabase::IdPool::IdPool(unsigned int first, unsigned int last)
 {
     if (first == 0)
     {

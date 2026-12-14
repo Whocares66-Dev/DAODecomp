@@ -17,9 +17,9 @@ class WorldDatabase : public ECBase::ECHashMap<unsigned int, EC::WDObject *>
     class IdPool
     {
       public:
-        IdPool(unsigned int first, unsigned int last) throw(); // 0x004D5920
+        IdPool(unsigned int first, unsigned int last);         // 0x004D5920
         void Save(Gff4::BlockRef *writer, unsigned int group); // 0x004D5A20
-        void Load(Gff4::BlockRef *saveStruct);                           // 0x004D5CD0
+        void Load(Gff4::BlockRef *saveStruct);                 // 0x004D5CD0
         static int DefineSaveStruct(Gff4::RootedFile *r);      // 0x004D64C0
         unsigned int first;                                    // +0x0
         unsigned int last;                                     // +0x4

@@ -18,7 +18,7 @@ class KDCreatureNode : public IKDNode
     static void LinkSorted(IKDNode **nodes, unsigned int count, int axis);
     void SetCreature(CCCreature *creature, CCParty *party);
     void GetEntry(CreatureTreeEntry *out);
-    KDCreatureNode() throw();
+    KDCreatureNode();
     CCCreature *creature;
     unsigned int flags;
     KDCreatureNode *nextByX; // +0x0C

@@ -91,7 +91,7 @@ Floaty::Floaty() : poolKind(0)
 
 // From src/GUI/0x00764570_Floaty_Floaty.cpp
 // FUNCTION: 0x00764570
-Floaty::~Floaty() throw()
+Floaty::~Floaty()
 {
 }
 

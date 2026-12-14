@@ -30,7 +30,7 @@ class MeleeRing
     Math::Vector4f PointAtRingHeight(const Math::Vector4f &point);
     unsigned int PlaceOfPoint(Math::Vector4f *point);
     unsigned int WrapPlaceIndex(int index);
-    ~MeleeRing() throw();
+    ~MeleeRing();
     struct Place;
     bool PlaceFree(Place *place, unsigned int id, bool nearOK);
     bool RunFree(int start, unsigned int span, unsigned int id, bool nearOK);

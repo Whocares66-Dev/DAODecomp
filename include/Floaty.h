@@ -16,7 +16,7 @@ class Floaty
 {
   public:
     Floaty();
-    virtual ~Floaty() throw();
+    virtual ~Floaty();
     virtual void Init(bool announce, CCObject *obj, unsigned int id);
     virtual bool IsKind(int kind) = 0;
     virtual bool HasStyle(int style);

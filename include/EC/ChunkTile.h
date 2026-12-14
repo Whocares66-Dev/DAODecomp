@@ -30,7 +30,7 @@ class TileFade
 {
   public:
     TileFade();
-    ~TileFade() throw();
+    ~TileFade();
     float Begin();
     void End();
     unsigned char active;

@@ -559,7 +559,7 @@ MeleeRing::MeleeRing()
 }
 
 // FUNCTION: 0x007CBFC0
-MeleeRing::~MeleeRing() throw()
+MeleeRing::~MeleeRing()
 {
     corners.DeleteAllRaw();
     places.DeleteAllRaw();
