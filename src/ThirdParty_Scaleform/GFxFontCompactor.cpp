@@ -6,8 +6,6 @@
 // GFxFontResource.cpp instantiates ReadRawEdge with the edge length table.
 extern template UInt GFxPathDataDecoder<GFxFontCompactor::ContainerType>::ReadRawEdge(UInt, UByte *) const;
 
-template __declspec(noinline) void GFxFontCompactor::ContainerType::push_back(const UByte &);
-
 static inline void GrowBounds(int *minX, int *minY, int *maxX, int *maxY, int x, int y)
 {
     if (x < *minX)

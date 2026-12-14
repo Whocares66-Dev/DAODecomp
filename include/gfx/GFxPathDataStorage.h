@@ -136,15 +136,15 @@ template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteUInt
     }
     if (value <= 0x3fffff)
     {
-        Data->push_back(UByte((value << 2) | 2));
-        Data->push_back(UByte(value >> 6));
-        Data->push_back(UByte(value >> 14));
+        Data->add(UByte((value << 2) | 2));
+        Data->add(UByte(value >> 6));
+        Data->add(UByte(value >> 14));
         return 3;
     }
-    Data->push_back(UByte((value << 2) | 3));
-    Data->push_back(UByte(value >> 6));
-    Data->push_back(UByte(value >> 14));
-    Data->push_back(UByte(value >> 22));
+    Data->add(UByte((value << 2) | 3));
+    Data->add(UByte(value >> 6));
+    Data->add(UByte(value >> 14));
+    Data->add(UByte(value >> 22));
     return 4;
 }
 
@@ -190,25 +190,25 @@ template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteVLin
 
 template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteLine(SInt x, SInt y)
 {
-    if (UInt(x) + 32 <= 63 && UInt(y) + 32 <= 63)
+    if (x >= -32 && x <= 31 && y >= -32 && y <= 31)
     {
-        Data->push_back(UByte((UInt(x) << 4) | 4));
-        Data->push_back(UByte(((x >> 4) & 3) | (UInt(y) << 2)));
+        Data->add(UByte((UInt(x) << 4) | 4));
+        Data->add(UByte(((x >> 4) & 3) | (UInt(y) << 2)));
         return 2;
     }
-    if (UInt(x) + 512 <= 1023 && UInt(y) + 512 <= 1023)
+    if (x >= -512 && x <= 511 && y >= -512 && y <= 511)
     {
-        Data->push_back(UByte((UInt(x) << 4) | 5));
-        Data->push_back(UByte(((x >> 4) & 63) | (UInt(y) << 6)));
-        Data->push_back(UByte(y >> 2));
+        Data->add(UByte((UInt(x) << 4) | 5));
+        Data->add(UByte(((x >> 4) & 63) | (UInt(y) << 6)));
+        Data->add(UByte(y >> 2));
         return 3;
     }
-    if (UInt(x) + 8192 <= 16383 && UInt(y) + 8192 <= 16383)
+    if (x >= -8192 && x <= 8191 && y >= -8192 && y <= 8191)
     {
-        Data->push_back(UByte((UInt(x) << 4) | 6));
-        Data->push_back(UByte(x >> 4));
-        Data->push_back(UByte(((x >> 12) & 3) | (UInt(y) << 2)));
-        Data->push_back(UByte(y >> 6));
+        Data->add(UByte((UInt(x) << 4) | 6));
+        Data->add(UByte(x >> 4));
+        Data->add(UByte(((x >> 12) & 3) | (UInt(y) << 2)));
+        Data->add(UByte(y >> 6));
         return 4;
     }
     Data->add(UByte((UInt(x) << 4) | 7));

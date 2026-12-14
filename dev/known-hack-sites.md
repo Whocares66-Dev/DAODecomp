@@ -312,6 +312,14 @@ Each was tried by removing the construct and comparing per function with daochec
   one called.
 - GFxFontCompactor.cpp `noinline` `GPodBVector<UByte, 12>::push_back`: without it
   `GFxPathDataEncoder::WriteLine` 0x009D8F50 inlines the pushes (827 bytes against 649).
+- Removed: GFxFontCompactor.cpp `noinline` `GPodBVector<UByte, 12>::push_back`. The encoder calls `add` everywhere
+  (0x009D8820 is `add`); it expands from weight 1/4 and is called at 1/8. `WriteLine` 0x009D8F50 tests each range
+  as four comparisons (`x >= -32 && x <= 31 && y >= -32 && y <= 31`), which VC8 folds into the exe's `lea; cmp; ja`
+  pairs and which weigh 1/16, so the three guarded branches call `add` and the tail expands it; `WriteUInt30`
+  0x009D8AD0 expands the first two branches and calls in the last two with one comparison per guard.
+- include/gfx/GFile.h `__forceinline GFile::GFile()`: `GZLibFile::GZLibFile` 0x00916D70 constructs the GFile base in
+  place (`push 1; mov [esi],GFile::vftable; call SetRefCountMode`). As plain `inline` the constructor stays out of
+  line there (87 bytes against 102). GFile.cpp emits it at 0x0041B8F0 and ScaleformResourceFile.cpp calls it.
 - GFxMovieRoot.cpp `ProcessLoadVars` 0x00956640: `#pragma inline_depth(1)` and the LocationInfo built by placement
   new into a `UInt` array, destroyed by an explicit destructor call. The exe calls the LocationInfo destructor out of
   line (0x00913500) where ProcessLoadXML/ProcessLoadCSS inline it. A plain block-local LocationInfo, with or without
