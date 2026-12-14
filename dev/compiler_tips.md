@@ -1472,9 +1472,13 @@ callback word's store, 86..91 for eleven forms: member or struct copy of the cal
 the log call, the size parameter reassigned); GroupHostility::FindHostilityRow 0x0064B830 (46..49: group and row swap
 registers in the compare; `GetOrDefault`, `operator[]`, a named row, the reversed compare, `>` arms, a named key);
 the ItemLocationKey(__int64, slot set) constructor in EquipmentItemIteratorImpl::CurrentLocation 0x007972B0 (plain
-stores in either order or chained give the exe's store order but VC8 schedules the epilogue pops earlier, 52);
-DerivedFunctionality::Formula_Attack .. Formula_ManaStamina 0x0079CB30-0x0079CF50 (the result float takes the dead
-`properties` slot: 178-190 with a reference, LookupValue or an array).
+stores in either order or chained give the exe's store order but VC8 schedules the epilogue pops earlier, 52).
+
+**Updated 2026-12-13.** In `DerivedFunctionality::Formula_Attack` through `Formula_ManaStamina`
+(0x0079CB30–0x0079CF50), VC8 reused the `properties` argument slot for the floating-point result.
+The local `AttributeReader` in `CreaturePropertyAttribute.cpp` holds a const reference to the pointer
+and returns each value as a float. This preserves the argument slot without volatile parameters or
+locals. Keep the second read on the positive branch. The original calls `GetTotal` again there.
 
 ## Forced volatiles and barriers that were real inline members, joins and types (round tc19, 2026-12-08)
 
