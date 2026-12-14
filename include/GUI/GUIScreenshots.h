@@ -34,20 +34,20 @@ class GUIScreenshots : public GUI::GUIScene
 
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >,
                          SmartData::IndexedMemberLookup>
-        listA; // +0xC0
+        screenshots; // +0xC0
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >,
                          SmartData::IndexedMemberLookup>
-        listB; // +0xDC
+        descriptions; // +0xDC
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >,
                          SmartData::IndexedMemberLookup>
-        listC; // +0xF8
+        selected; // +0xF8
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >,
                          SmartData::IndexedMemberLookup>
-        listD; // +0x114
+        online; // +0x114
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >,
                          SmartData::IndexedMemberLookup>
-        listE;    // +0x130
-    bool flag14C; // +0x14C
+        descriptionChanged; // +0x130
+    bool selectAllNext;     // +0x14C
 
     bool HandleMessage(const ::DeleteScreenshotsMessage &message);
     bool HandleMessage(const ::SelectNoneAllScreenshotsMessage &message);

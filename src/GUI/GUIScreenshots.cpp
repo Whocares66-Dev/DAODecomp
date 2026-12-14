@@ -174,16 +174,16 @@ ECBase::ECString *SelectNoneAllScreenshotsMessage::GetName()
 void GUI::GUIScreenshots::SaveChangedDescriptions()
 {
     ECBase::ECString basePath(FindAlias(L"SCREENSHOTS"));
-    StringArray *fileList = listA.GetValueAddress();
+    StringArray *fileList = screenshots.GetValueAddress();
     for (unsigned int i = 0; i < fileList->InlineSize(); ++i)
     {
-        if ((*listE.GetValueAddress())[i].Get() == true)
+        if ((*descriptionChanged.GetValueAddress())[i].Get() == true)
         {
             ECFileAccess::PNGFileAccess png(basePath + *(*fileList)[i].GetValueAddress(), DAT_00AF0448, DAT_00AF0458,
                                             2);
             if (png.handle != INVALID_HANDLE_VALUE && png.descriptionWritten == 1)
             {
-                png.WriteTextChunk(L"Description", *(*listB.GetValueAddress())[i].GetValueAddress());
+                png.WriteTextChunk(L"Description", *(*descriptions.GetValueAddress())[i].GetValueAddress());
             }
         }
     }
@@ -194,11 +194,11 @@ bool GUI::GUIScreenshots::HandleMessage(const ::DeleteScreenshotsMessage &messag
 {
     SaveChangedDescriptions();
     unsigned int i = 0;
-    StringArray *files = listA.GetValueAddress();
+    StringArray *files = screenshots.GetValueAddress();
     for (; i < files->InlineSize(); ++i)
     {
-        BoolArray *selected = listC.GetValueAddress();
-        if ((*selected)[i].Get() == 1)
+        BoolArray *flags = selected.GetValueAddress();
+        if ((*flags)[i].Get() == 1)
         {
             ECBase::ECString path = ECFileAccess::Aliases::Get()->Find(L"SCREENSHOTS") + *(*files)[i].GetValueAddress();
             ECFileAccess::DeleteFile(path);
@@ -214,17 +214,17 @@ bool GUI::GUIScreenshots::HandleMessage(const UploadScreenshotsMessage &m)
     SaveChangedDescriptions();
     LockerUploadRequest req;
     unsigned i = 0;
-    StringArray *a = listA.GetValueAddress();
-    for (; i < a->InlineSize(); ++i)
+    StringArray *files = screenshots.GetValueAddress();
+    for (; i < files->InlineSize(); ++i)
     {
-        BoolArray *f = listC.GetValueAddress();
-        if ((*f)[i].Get() == 1)
+        BoolArray *flags = selected.GetValueAddress();
+        if ((*flags)[i].Get() == 1)
         {
-            req.fileName = *(*a)[i].GetValueAddress();
+            req.fileName = *(*files)[i].GetValueAddress();
             req.resourceType = 0xce9;
             req.category = 0;
-            StringArray *b = listB.GetValueAddress();
-            req.description = *(*b)[i].GetValueAddress();
+            StringArray *texts = descriptions.GetValueAddress();
+            req.description = *(*texts)[i].GetValueAddress();
             {
                 ECBase::ECString name(L"SCREENSHOTS");
                 req.directory = ECFileAccess::Aliases::Get()->Find(name);
@@ -236,9 +236,9 @@ bool GUI::GUIScreenshots::HandleMessage(const UploadScreenshotsMessage &m)
                 popup.showInputBox = 0;
                 popup.locs28[0].SetStringId(0x4f76b);
                 popup.slots[0].Assign(L"GUIScreenshots.GUIDialogResult");
-                GUI::DragonAgeGUISystem *gs = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
-                if (gs)
-                    gs->ShowPopup(&popup);
+                GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
+                if (gui)
+                    gui->ShowPopup(&popup);
             }
         }
     }
@@ -249,11 +249,11 @@ bool GUI::GUIScreenshots::HandleMessage(const UploadScreenshotsMessage &m)
 bool GUI::GUIScreenshots::HandleMessage(const SelectNoneAllScreenshotsMessage &m)
 {
     unsigned i = 0;
-    BoolArray *a = listC.GetValueAddress();
-    for (; i < a->InlineSize(); ++i)
-        (*listC.GetValueAddressForChange())[i].Set(flag14C);
-    listC.NotifyObservers();
-    flag14C = (flag14C == 0);
+    BoolArray *flags = selected.GetValueAddress();
+    for (; i < flags->InlineSize(); ++i)
+        (*selected.GetValueAddressForChange())[i].Set(selectAllNext);
+    selected.NotifyObservers();
+    selectAllNext = (selectAllNext == 0);
     return true;
 }
 
@@ -311,25 +311,25 @@ inline void GUI::GUIScreenshots::RegisterClass()
 
 // FUNCTION: 0x00721A20
 GUI::GUIScreenshots::GUIScreenshots(const GUIScreenshots &other)
-    : GUIScene(other), listA(other.listA), listB(other.listB), listC(other.listC), listD(other.listD),
-      listE(other.listE)
+    : GUIScene(other), screenshots(other.screenshots), descriptions(other.descriptions), selected(other.selected),
+      online(other.online), descriptionChanged(other.descriptionChanged)
 {
-    flag14C = other.flag14C;
+    selectAllNext = other.selectAllNext;
 }
 
 // FUNCTION: 0x00721B10
 void GUI::GUIScreenshots::ClearLists()
 {
-    listA.GetValueAddress()->Clear(false);
-    listA.NotifyObservers();
-    listD.GetValueAddress()->Clear(false);
-    listD.NotifyObservers();
-    listC.GetValueAddress()->Clear(false);
-    listC.NotifyObservers();
-    listB.GetValueAddress()->Clear(false);
-    listB.NotifyObservers();
-    listE.GetValueAddress()->Clear(false);
-    listE.NotifyObservers();
+    screenshots.GetValueAddress()->Clear(false);
+    screenshots.NotifyObservers();
+    online.GetValueAddress()->Clear(false);
+    online.NotifyObservers();
+    selected.GetValueAddress()->Clear(false);
+    selected.NotifyObservers();
+    descriptions.GetValueAddress()->Clear(false);
+    descriptions.NotifyObservers();
+    descriptionChanged.GetValueAddress()->Clear(false);
+    descriptionChanged.NotifyObservers();
 }
 
 // FUNCTION: 0x00721BC0
@@ -358,20 +358,20 @@ void GUI::GUIScreenshots::RefreshData()
                 ECBase::ECString desc;
                 png.ReadTextChunk(L"Description", &desc);
 
-                PushToList<StrAttr>(listA, entry.name);
-                listA.NotifyObservers();
+                PushToList<StrAttr>(screenshots, entry.name);
+                screenshots.NotifyObservers();
 
-                PushToList<BoolAttr>(listD, false);
-                listD.NotifyObservers();
+                PushToList<BoolAttr>(online, false);
+                online.NotifyObservers();
 
-                PushToList<BoolAttr>(listC, false);
-                listC.NotifyObservers();
+                PushToList<BoolAttr>(selected, false);
+                selected.NotifyObservers();
 
-                PushToList<StrAttr>(listB, desc);
-                listB.NotifyObservers();
+                PushToList<StrAttr>(descriptions, desc);
+                descriptions.NotifyObservers();
 
-                PushToList<BoolAttr>(listE, false);
-                listE.NotifyObservers();
+                PushToList<BoolAttr>(descriptionChanged, false);
+                descriptionChanged.NotifyObservers();
             }
         }
         files.GetNext(&it);
@@ -392,19 +392,19 @@ void GUI::GUIScreenshots::Close()
 // FUNCTION: 0x00722300 MessageFactoryRegistry::RegisterText<SelectNoneAllScreenshotsMessage>
 // FUNCTION: 0x007223C0
 GUI::GUIScreenshots::GUIScreenshots()
-    : GUIScene(L"GUIScreenshots", L"GUIScreenshots", 5, 0, 0x22), listA(StringArray(0)), listB(StringArray(0)),
-      listC(BoolArray(0)), listD(BoolArray(0)), listE(BoolArray(0))
+    : GUIScene(L"GUIScreenshots", L"GUIScreenshots", 5, 0, 0x22), screenshots(StringArray(0)),
+      descriptions(StringArray(0)), selected(BoolArray(0)), online(BoolArray(0)), descriptionChanged(BoolArray(0))
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUIScreenshots", this);
-    AddNamedMember(L"Screenshots", &listA);
-    AddNamedMember(L"Selected", &listC);
-    AddNamedMember(L"Descriptions", &listB);
-    AddNamedMember(L"Online", &listD);
-    AddNamedMember(L"DescriptionChanged", &listE);
+    AddNamedMember(L"Screenshots", &screenshots);
+    AddNamedMember(L"Selected", &selected);
+    AddNamedMember(L"Descriptions", &descriptions);
+    AddNamedMember(L"Online", &online);
+    AddNamedMember(L"DescriptionChanged", &descriptionChanged);
     MessageFactoryRegistry::Get()->RegisterText<DeleteScreenshotsMessage>(L"DeleteScreenshotsMessage");
     MessageFactoryRegistry::Get()->RegisterText<UploadScreenshotsMessage>(L"UploadScreenshotsMessage");
     MessageFactoryRegistry::Get()->RegisterText<SelectNoneAllScreenshotsMessage>(L"SelectNoneAllScreenshotsMessage");
-    flag14C = true;
+    selectAllNext = true;
 }
 
 // FUNCTION: 0x00AD76D0 `DeleteScreenshotsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

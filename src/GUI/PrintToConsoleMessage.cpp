@@ -43,7 +43,7 @@ GUI::PrintToConsoleMessage::PrintToConsoleMessage(const PrintToConsoleMessage &o
 // From src/GUI/0x00525090_GUI_PrintToLogMessage_PrintToLogMessage.cpp
 // FUNCTION: 0x00525090
 GUI::PrintToLogMessage::PrintToLogMessage(const ECBase::ECString &text, short level)
-    : GUI::GUIMessage(), PrintToLogMessage_data(text), level(level)
+    : GUI::GUIMessage(), text(text), level(level)
 {
 }
 
@@ -51,7 +51,7 @@ GUI::PrintToLogMessage::PrintToLogMessage(const ECBase::ECString &text, short le
 // src/GUI/0x00525100_GUI_PrintToLogMessage_PrintToLogMessage_constPrintToLogMessage.cpp
 // FUNCTION: 0x00525100
 GUI::PrintToLogMessage::PrintToLogMessage(const PrintToLogMessage &other)
-    : GUI::GUIMessage(other), PrintToLogMessage_data(other.PrintToLogMessage_data), level(other.level)
+    : GUI::GUIMessage(other), text(other.text), level(other.level)
 {
 }
 
@@ -233,7 +233,7 @@ void GUI::PrintToLogMessage::InitType()
 // FUNCTION: 0x00525A90
 void GUI::PrintToLogMessage::Read(Messages::DataStream *ar)
 {
-    ar->ReadString(&this->PrintToLogMessage_data);
+    ar->ReadString(&this->text);
     ar->ReadInt16(&this->level);
 }
 

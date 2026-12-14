@@ -151,7 +151,7 @@ void GUI::GUIStore::OnShow()
     {
         FilteredGroupedItemView *view = new FilteredGroupedItemView(GetBackpack(g_clientExoApp->GetParty()->inventory));
         backpackView.Set(view);
-        notif0.Refresh();
+        backpackNotifier.Refresh();
     }
     if (storeView.Get() == 0)
     {
@@ -159,7 +159,7 @@ void GUI::GUIStore::OnShow()
         if (store != 0)
         {
             storeView.Set(new FilteredGroupedItemView(store->inventory.Get()));
-            notif1.Refresh();
+            storeNotifier.Refresh();
         }
     }
     GUIScene::OnShow();
@@ -178,10 +178,10 @@ void GUI::GUIStore::Close()
     SendTokenMessage(CloseStoreMessage(), L"Store");
     ClearTokenObject(L"Store");
 
-    notif0.StopObservingAll();
+    backpackNotifier.StopObservingAll();
     ReleaseItemView(backpackView);
 
-    notif1.StopObservingAll();
+    storeNotifier.StopObservingAll();
     ReleaseItemView(storeView);
 }
 
@@ -260,8 +260,8 @@ bool GUI::GUIStore::HandleMessage(const ::SetBackpackSortMessage &message)
 // FUNCTION: 0x00729D60
 GUI::GUIStore::GUIStore()
     : GUIScene(L"Store", L"Store", 3, 10, 0), backpackView(0), storeView(0),
-      notif0(L"Party.Backpack", new PartyBackpackChangedMessage, this),
-      notif1(L"Store.Inventory", new StoreChangedMessage, this)
+      backpackNotifier(L"Party.Backpack", new PartyBackpackChangedMessage, this),
+      storeNotifier(L"Store.Inventory", new StoreChangedMessage, this)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUIStore", this);
     AddNamedMember(L"PartyBackpackView", &backpackView);
@@ -299,8 +299,8 @@ SmartData::TokenStringObserver::TokenStringObserver(const TokenStringObserver &o
 
 // FUNCTION: 0x0072A160
 GUI::GUIStore::GUIStore(const GUIStore &other)
-    : GUIScene(other), backpackView(other.backpackView), storeView(other.storeView), notif0(other.notif0),
-      notif1(other.notif1)
+    : GUIScene(other), backpackView(other.backpackView), storeView(other.storeView),
+      backpackNotifier(other.backpackNotifier), storeNotifier(other.storeNotifier)
 {
 }
 

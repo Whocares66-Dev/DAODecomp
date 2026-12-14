@@ -44,6 +44,6 @@ class GUIMain : public GUI::GUIScene
 
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        GUIMain_data; // +0xC0
+        minimapDistance; // +0xC0
 };
 } // namespace GUI

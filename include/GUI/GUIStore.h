@@ -34,10 +34,10 @@ class GUIStore : public GUIScene
 
     typedef SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup> ItemViewAttribute;
 
-    ItemViewAttribute backpackView;        // +0xC0
-    ItemViewAttribute storeView;           // +0xD0
-    SmartData::TokenStringNotifier notif0; // +0xE0
-    SmartData::TokenStringNotifier notif1; // +0x12C
+    ItemViewAttribute backpackView;                  // +0xC0
+    ItemViewAttribute storeView;                     // +0xD0
+    SmartData::TokenStringNotifier backpackNotifier; // +0xE0
+    SmartData::TokenStringNotifier storeNotifier;    // +0x12C
 
     bool HandleMessage(const ::PartyBackpackChangedMessage &message);
     bool HandleMessage(const ::SetBackpackSortMessage &message);

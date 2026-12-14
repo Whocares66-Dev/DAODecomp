@@ -34,10 +34,10 @@ SmartData::SmartObject *GUIMain::Clone()
 // FUNCTION: 0x00733300 GUI::GUIMain::`scalar deleting destructor'
 
 // FUNCTION: 0x00733320
-GUIMain::GUIMain() : GUIScene(L"Main", L"MainUI", 1, 0, 0), GUIMain_data(s_defaultMinimapDistance)
+GUIMain::GUIMain() : GUIScene(L"Main", L"MainUI", 1, 0, 0), minimapDistance(s_defaultMinimapDistance)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUIMain", this);
-    AddNamedMember(L"MinimapDistance", &GUIMain_data);
+    AddNamedMember(L"MinimapDistance", &minimapDistance);
 }
 
 // the exe folds this body with GUI::GUIArmyControl::OnShow (0x0072B2A0)

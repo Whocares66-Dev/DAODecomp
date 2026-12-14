@@ -3,7 +3,10 @@
 #include "GUI/GUIMessage.h"
 #include <windows.h>
 #include "VC8StringOperations.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 namespace GUI
 {
 class PrintToLogMessage : public GUIMessage
@@ -17,7 +20,7 @@ class PrintToLogMessage : public GUIMessage
     virtual void Read(Messages::DataStream *ar);
     static Messages::Message *Create();
     DAO_DECLARE_CLASS_INFO_FORCED(GUI::GUIMessage::StaticClassInfo())
-    ECBase::ECString PrintToLogMessage_data;
+    ECBase::ECString text;
     short level;
 };
 } // namespace GUI
