@@ -6,7 +6,6 @@
 
 #include <xlocale>
 #include "MapWithDescriptor.h"
-#include "dao_vc8_intrin.h"
 #include <windows.h>
 #undef FindResource
 #include "GameModeCutscene.h"
@@ -56,8 +55,6 @@
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
 #include "Animation/AnimationManager.h"
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern LodManager g_lodManager;
@@ -371,19 +368,6 @@ void GameModeCutscene::Enter()
     ActivateInputMode(0, L"GameModeCutscene");
 }
 
-inline ObjectId &ArrayAt(ECBase::ECDynArray<ObjectId> &ids, unsigned int index)
-{
-    if (index < ids.size())
-    {
-        if (!(index < ids.size()))
-            _invalid_parameter_noinfo();
-        ObjectId *first = ids.RawFirst();
-        _ReadWriteBarrier();
-        return first[index];
-    }
-    return ECBase::ECDynArray<ObjectId>::s_default;
-}
-
 // FUNCTION: 0x00692C60
 void GameModeCutscene::Update(float dt)
 {
@@ -398,15 +382,16 @@ void GameModeCutscene::Update(float dt)
                 {
                     Graphics::ISceneInstance *scene = area->scene;
                     IRoomLayout *focus = scene->focusObject;
-                    IRoomLayout *obj = area->RoomAt(&cameraRig->finalPosition);
+                    IRoomLayout *obj = area->RoomAt(&cameraRig->GetFinalPosition());
                     if (focus != obj)
                     {
                         scene->SetFocusObject(obj);
                     }
-                    const unsigned int count = area->soundObjectIds.size();
+                    const ECBase::ECDynArray<ObjectId> &soundIds = area->soundObjectIds;
+                    const unsigned int count = soundIds.size();
                     for (unsigned int i = 0; i < count; ++i)
                     {
-                        CCObject *object = g_clientExoApp->GetObjectById(ArrayAt(area->soundObjectIds, i));
+                        CCObject *object = g_clientExoApp->GetObjectById(soundIds[i]);
                         if (object && object->AsSoundObject())
                             object->AIUpdate(dt);
                     }
