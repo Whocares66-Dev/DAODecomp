@@ -3,6 +3,9 @@
 
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/ResourcePool.h"
+#include "Graphics/RenderTargetDepth.h"
 #include <d3dx9.h>
 
 #include "CClientOptions.h"
@@ -706,7 +709,7 @@ Graphics::Texture2D *D3DDriver::D3DGraphicsDriver::CreateTexture2D(int width, in
     if (renderTarget)
     {
         d3dPool = D3DPOOL_DEFAULT;
-        pool = 0;
+        pool = Graphics::PoolDefault;
     }
     if (d3dPool == D3DPOOL_DEFAULT && !renderTarget)
         flags |= D3DUSAGE_DYNAMIC;
@@ -759,26 +762,27 @@ Graphics::Texture2D *D3DDriver::D3DGraphicsDriver::CreateTextureFromMemory(const
     switch (desc.Format)
     {
     case D3DFMT_A8B8G8R8:
-        value = 7;
+        value = Graphics::FormatA8B8G8R8;
         break;
     case D3DFMT_X8B8G8R8:
-        value = 8;
+        value = Graphics::FormatX8B8G8R8;
         break;
     case D3DFMT_A8R8G8B8:
-        value = 3;
+        value = Graphics::FormatA8R8G8B8;
         break;
     case D3DFMT_X8R8G8B8:
-        value = 4;
+        value = Graphics::FormatX8R8G8B8;
         break;
     case D3DFMT_R8G8B8:
-        value = 2;
+        value = Graphics::FormatR8G8B8;
         break;
     default:
         surf->Release();
         tex->Release();
         return 0;
     }
-    D3DTexture2D *obj = new D3DTexture2D(tex, desc.Width, desc.Height, 0, 0, desc.Format, 4, 1, this);
+    D3DTexture2D *obj =
+        new D3DTexture2D(tex, desc.Width, desc.Height, 0, 0, desc.Format, 4, Graphics::PoolManaged, this);
     obj->SetFormat(value);
     return obj;
 }
@@ -864,7 +868,7 @@ Graphics::RenderTarget *D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget(
     IDirect3DSurface9 *depth = 0;
     switch (depthMode)
     {
-    case 1: {
+    case Graphics::RenderTargetDepthDevice: {
         device->GetDepthStencilSurface(&depth);
         D3DSURFACE_DESC desc;
         depth->GetDesc(&desc);
@@ -875,7 +879,7 @@ Graphics::RenderTarget *D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget(
         }
         break;
     }
-    case 2: {
+    case Graphics::RenderTargetDepthOwn: {
         int width = tex->GetWidth();
         int height = tex->GetHeight();
         D3DFORMAT format = s_formatToD3D[formatIndex];
@@ -887,7 +891,8 @@ Graphics::RenderTarget *D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget(
         depth = 0;
         break;
     }
-    D3DRenderTarget *target = new D3DRenderTarget(surface, depth, depthMode != 2, this, 0, tex, 0);
+    D3DRenderTarget *target =
+        new D3DRenderTarget(surface, depth, depthMode != Graphics::RenderTargetDepthOwn, this, 0, tex, 0);
     target->depthMode = depthMode;
     return target;
 }

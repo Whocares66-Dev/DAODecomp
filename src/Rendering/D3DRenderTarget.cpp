@@ -3,6 +3,7 @@
 
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/RenderTargetDepth.h"
 #include "D3DDriver/D3DRenderTarget.h"
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/CreationParameters.h"
@@ -62,7 +63,7 @@ D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3D
     widthScale = -1.0f;
     heightScale = -1.0f;
     unk4C = 0;
-    depthMode = 0;
+    depthMode = Graphics::RenderTargetDepthNone;
     colorSurface = colour;
     depthSurface = depth;
 
@@ -117,7 +118,7 @@ D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3D
     isBackBuffer = false;
     backBufferIndex = -1;
     unk4C = 0;
-    depthMode = 0;
+    depthMode = Graphics::RenderTargetDepthNone;
     colorSurface = colour;
     depthSurface = depth;
     if (colour != 0)
@@ -200,7 +201,7 @@ void D3DDriver::D3DRenderTarget::CreateTexture2DTarget(IDirect3DDevice9 *dev)
     {
         h = static_cast<unsigned>(driver->parameterCopy->pp.BackBufferHeight * heightScale);
     }
-    if (depthMode == 1)
+    if (depthMode == Graphics::RenderTargetDepthDevice)
     {
         IDirect3DSurface9 *ds = 0;
         dev->GetDepthStencilSurface(&ds);
