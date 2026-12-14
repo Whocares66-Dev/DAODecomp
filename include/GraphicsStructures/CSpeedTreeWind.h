@@ -45,7 +45,6 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
         float gustIntervalMin;        // +0x1C
         float gustIntervalMax;        // +0x20
         float gustDirectionChange;    // +0x24
-        char padB8[8];                // +0x28
         Math::Vector4f gustAxisRatio; // +0x30
         ClothParameters();            // 0x00A55E30
     };
@@ -77,11 +76,9 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
         gustFrequency, bendExponent, leafExponent;
     int windMatrixCount, leafAngleCount;
     float strength;
-    char pad38[8];
-    Math::Vector4f direction;
+    Math::Vector4f direction; // +0x40
     OscillationParameters branchOscillationX, branchOscillationY, leafRocking, leafRustling;
-    ClothParameters clothParameters;
+    ClothParameters clothParameters;          // +0x90
     FixedArray<WindInstance *> windInstances; // +0xD0 data, +0xD4 count
-    char padD8[8];
 };
 } // namespace GraphicsStructures
