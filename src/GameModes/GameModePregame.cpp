@@ -65,13 +65,7 @@ Messages::ClassInfo *ShowCreditsMessage::GetType() const
     return StaticClassInfo();
 }
 
-// Inline linkage keeps VC8 from propagating the callee's register usage into
-// RegisterClass.
-// FUNCTION: 0x0064CAF0
-inline Messages::ClassInfo *GameMode::StaticClassInfo() throw()
-{
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
-}
+// FUNCTION: 0x0064CAF0 GameMode::StaticClassInfo
 
 static inline void SetMenuTheme(const ECBase::ECString &name)
 {

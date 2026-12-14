@@ -25,19 +25,19 @@ class PrevPageMessage;
 class GameMode : public SmartData::SmartObject
 {
   public:
-    static Messages::ClassInfo s_classInfo;
-    static Messages::ClassInfo *StaticClassInfo() throw(); // 0x0064CAF0
-    virtual Messages::ClassInfo *GetClassInfo();           // slot 0, 0x0064D2E0
-    virtual SmartData::SmartObject *Clone();               // slot 1, 0x0064D3A0
-    virtual void RegisterClass();                          // slot 2, 0x0064D410
-    virtual void RegisterMessageHandlers();                // slot 3, 0x00694C20
-    virtual ~GameMode();                                   // slot 4, 0x0064D2F0
-    virtual bool AcceptData(GameModeData *data);           // 0x006942A0
-    virtual void Enter();                                  // 0x00694AE0
-    virtual void Leave(int arg);                           // 0x006945A0
-    virtual void Update(float dt);                         // 0x00694640
-    virtual bool TakesData();                              // slot 9, +0x24
-    virtual bool IsBaseMode();                             // slot 10, +0x28
+    // StaticClassInfo() 0x0064CAF0, emitted by GameModePregame.
+    DAO_DECLARE_CLASS_INFO(SmartData::SmartObject::StaticClassInfo())
+    virtual Messages::ClassInfo *GetClassInfo(); // slot 0, 0x0064D2E0
+    virtual SmartData::SmartObject *Clone();     // slot 1, 0x0064D3A0
+    virtual void RegisterClass();                // slot 2, 0x0064D410
+    virtual void RegisterMessageHandlers();      // slot 3, 0x00694C20
+    virtual ~GameMode();                         // slot 4, 0x0064D2F0
+    virtual bool AcceptData(GameModeData *data); // 0x006942A0
+    virtual void Enter();                        // 0x00694AE0
+    virtual void Leave(int arg);                 // 0x006945A0
+    virtual void Update(float dt);               // 0x00694640
+    virtual bool TakesData();                    // slot 9, +0x24
+    virtual bool IsBaseMode();                   // slot 10, +0x28
     virtual bool IsFinished();
     virtual bool IsInterruptible();
     virtual unsigned short GetLoadKind(); // 0x0064D250
