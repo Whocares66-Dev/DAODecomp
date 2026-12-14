@@ -21,7 +21,7 @@ namespace Math
 class Matrix4x4fUA
 {
   public:
-    __declspec(noinline) Matrix4x4fUA(); // 0x00A55F00
+    Matrix4x4fUA(); // 0x00A55F00
     ~Matrix4x4fUA()
     {
     }
