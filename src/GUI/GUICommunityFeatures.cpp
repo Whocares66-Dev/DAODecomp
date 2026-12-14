@@ -64,13 +64,16 @@ bool __cdecl IsAnyShot(GUI::GUIScreenshotInfo *)
     return true;
 }
 
-static __forceinline void ShowUploadPopup(unsigned int id)
+static inline void SetNotice(PopupData &popup, unsigned int id)
 {
-    PopupData popup;
     popup.first.SetStringId(id);
     popup.showInputBox = 0;
     popup.locs28[0].SetStringId(0x4f76b);
     popup.slots[0].Assign(L"GUI.DialogBoxClosed");
+}
+
+static inline void ShowCommunityPopup(PopupData &popup)
+{
     GUI::DragonAgeGUISystem *sys = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
     if (sys)
     {
@@ -87,24 +90,9 @@ static inline void AddFilterIfMissing(ECBase::ECDynArray<GUI::GUICommunityFeatur
     }
 }
 
-static inline void AssignLocalizedExif(std::map<ECBase::ECString, ECBase::ECString> &exif, LocString &loc,
-                                       const ECBase::ECString &key)
+static inline ECBase::ECString &ExifValue(ECFileAccess::ImageTextInfo &exif, const ECBase::ECString &key)
 {
-    ECBase::ECString &dst = exif[key];
-    dst = *loc.GetText();
-}
-
-static inline bool EqualsLocalizedExif(std::map<ECBase::ECString, ECBase::ECString> &exif, LocString &loc,
-                                       const ECBase::ECString &key)
-{
-    ECBase::ECString &cur = exif[key];
-    return cur == *loc.GetText();
-}
-
-static inline ECBase::ECString &ExifValue(std::map<ECBase::ECString, ECBase::ECString> &exif,
-                                          const ECBase::ECString &key)
-{
-    return exif[key];
+    return exif.map[key];
 }
 
 Messages::ClassInfo RetrieveAchievementInfoMessage::s_classInfo = {-1, 0};
@@ -680,10 +668,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::DeleteSelectedScreenshotsM
 
     if (selectedScreenshotCount == 0)
     {
-        popup.first.SetStringId(0x5cf9e);
-        popup.showInputBox = 0;
-        popup.locs28[0].SetStringId(0x4f76b);
-        popup.slots[0].Assign(L"GUI.DialogBoxClosed");
+        SetNotice(popup, 0x5cf9e);
     }
     else
     {
@@ -694,11 +679,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::DeleteSelectedScreenshotsM
         popup.locs28[1].SetStringId(0x4f771);
         popup.slots[1].Assign(L"GUICommunityFeatures.GUICanDeleteSS 0");
     }
-    GUI::DragonAgeGUISystem *sys = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
-    if (sys != 0)
-    {
-        sys->ShowPopup(&popup);
-    }
+    ShowCommunityPopup(popup);
     return true;
 }
 
@@ -879,7 +860,9 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::UploadSelectedScreenshotsM
     unsigned char allowed = EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn;
     if (!allowed)
     {
-        ShowUploadPopup(0x5cf9d);
+        PopupData popup;
+        SetNotice(popup, 0x5cf9d);
+        ShowCommunityPopup(popup);
         return false;
     }
     else
@@ -904,7 +887,9 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::UploadSelectedScreenshotsM
                     }
                     if (lm->lockerFileCount + count > lm->maxLockerFiles)
                     {
-                        ShowUploadPopup(0x5b69e);
+                        PopupData popup;
+                        SetNotice(popup, 0x5b69e);
+                        ShowCommunityPopup(popup);
                         return false;
                     }
                 }
@@ -1287,13 +1272,13 @@ void GUI::GUICommunityFeatures::ReadScreenshotInfoAt(int index)
     if (jpg.handle != INVALID_HANDLE_VALUE && jpg.isDragonAgeImage == 1)
     {
         ECFileAccess::ImageTextInfo imageText((ECBase::ECString()));
-        ExifValue(imageText.map, L"Hero") = *info->hero.GetValueAddress();
-        ExifValue(imageText.map, L"HeroClassID") = *info->heroClassID.GetValueAddress();
-        ExifValue(imageText.map, L"Date") = *info->date.GetValueAddress();
-        ExifValue(imageText.map, L"Description") = *info->description.GetValueAddress();
-        ExifValue(imageText.map, L"Title") = *info->title.GetValueAddress();
-        ExifValue(imageText.map, L"Type") = *info->type.GetValueAddress();
-        ExifValue(imageText.map, L"Status") = *info->status.GetValueAddress();
+        ExifValue(imageText, L"Hero") = *info->hero.GetValueAddress();
+        ExifValue(imageText, L"HeroClassID") = *info->heroClassID.GetValueAddress();
+        ExifValue(imageText, L"Date") = *info->date.GetValueAddress();
+        ExifValue(imageText, L"Description") = *info->description.GetValueAddress();
+        ExifValue(imageText, L"Title") = *info->title.GetValueAddress();
+        ExifValue(imageText, L"Type") = *info->type.GetValueAddress();
+        ExifValue(imageText, L"Status") = *info->status.GetValueAddress();
         jpg.WriteExifIfAny(&imageText);
         info->infoChanged.Set(false);
     }
@@ -1339,15 +1324,15 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::LoadScreenshotInfoMessage 
                 ECFileAccess::JPGFileAccess f(*info->filename.GetValueAddress(), DAT_00AF0448, DAT_00AF0458, 2);
                 if (f.handle != INVALID_HANDLE_VALUE && f.isDragonAgeImage)
                 {
-                    info->hero.Set(ExifValue(f.imageText.map, L"Hero"));
-                    info->heroClassID.Set(ExifValue(f.imageText.map, L"HeroClassID"));
-                    info->date.Set(ExifValue(f.imageText.map, L"Date"));
-                    info->online.Set(ExifValue(f.imageText.map, L"Status") == *LocString(0x5c000).GetText());
-                    info->title.Set(ExifValue(f.imageText.map, L"Title"));
-                    info->description.Set(ExifValue(f.imageText.map, L"Description"));
-                    info->type.Set(ExifValue(f.imageText.map, L"Type"));
-                    info->status.Set(ExifValue(f.imageText.map, L"Status"));
-                    info->aspect.Set(ExifValue(f.imageText.map, L"Aspect").WideToFloat());
+                    info->hero.Set(ExifValue(f.imageText, L"Hero"));
+                    info->heroClassID.Set(ExifValue(f.imageText, L"HeroClassID"));
+                    info->date.Set(ExifValue(f.imageText, L"Date"));
+                    info->online.Set(ExifValue(f.imageText, L"Status") == *LocString(0x5c000).GetText());
+                    info->title.Set(ExifValue(f.imageText, L"Title"));
+                    info->description.Set(ExifValue(f.imageText, L"Description"));
+                    info->type.Set(ExifValue(f.imageText, L"Type"));
+                    info->status.Set(ExifValue(f.imageText, L"Status"));
+                    info->aspect.Set(ExifValue(f.imageText, L"Aspect").WideToFloat());
                     info->loaded = true;
                 }
                 else
@@ -1377,21 +1362,21 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
     ECFileAccess::JPGFileAccess file(pendingUploadFileName, DAT_00AF0448, DAT_00AF0458, 2);
     if (file.handle != INVALID_HANDLE_VALUE && file.isDragonAgeImage)
     {
-        AssignLocalizedExif(file.imageText.map, LocString(0x5c000), L"Status");
-        if (EqualsLocalizedExif(file.imageText.map, LocString(0x61bbc), "Type"))
+        ExifValue(file.imageText, L"Status") = *LocString(0x5c000).GetText();
+        if (ExifValue(file.imageText, "Type") == *LocString(0x61bbc).GetText())
         {
-            AssignLocalizedExif(file.imageText.map, LocString(0x615f3), "Type");
+            ExifValue(file.imageText, "Type") = *LocString(0x615f3).GetText();
         }
         if (found != 0)
         {
-            found->hero.Set(ExifValue(file.imageText.map, L"Hero"));
-            found->heroClassID.Set(ExifValue(file.imageText.map, L"HeroClassID"));
-            found->date.Set(ExifValue(file.imageText.map, L"Date"));
-            found->title.Set(ExifValue(file.imageText.map, L"Title"));
-            found->description.Set(ExifValue(file.imageText.map, L"Description"));
-            found->type.Set(ExifValue(file.imageText.map, L"Type"));
+            found->hero.Set(ExifValue(file.imageText, L"Hero"));
+            found->heroClassID.Set(ExifValue(file.imageText, L"HeroClassID"));
+            found->date.Set(ExifValue(file.imageText, L"Date"));
+            found->title.Set(ExifValue(file.imageText, L"Title"));
+            found->description.Set(ExifValue(file.imageText, L"Description"));
+            found->type.Set(ExifValue(file.imageText, L"Type"));
             found->status.Set(*LocString(0x5c000).GetText());
-            found->aspect.Set(ExifValue(file.imageText.map, L"Aspect").WideToFloat());
+            found->aspect.Set(ExifValue(file.imageText, L"Aspect").WideToFloat());
             found->online.Set(true);
             found->loaded = true;
             found->infoChanged.Set(true);
