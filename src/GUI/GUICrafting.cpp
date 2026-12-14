@@ -51,9 +51,6 @@ Messages::ClassInfo GUI::GUICrafting::s_classInfo = {-1, 0};
 
 extern CRules *g_rules;
 
-template __declspec(noinline) std::vector<SmartData::Attribute<int> >::size_type std::vector<
-    SmartData::Attribute<int> >::size() const;
-
 // From src/Messaging/0x00725B30_CountIngredientsMessage_Create.cpp
 // FUNCTION: 0x00725B30
 Messages::Message *CountIngredientsMessage::Create()
