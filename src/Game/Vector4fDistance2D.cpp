@@ -1,6 +1,5 @@
-// Vector3::Length2D (0x00679FB0) and Math::Vector4f::Distance2D (0x0067A000),
-// split from src/Game/CProjectileManager.cpp (GOG boundary: immediately after
-// CProjectileManager.obj at 0x00679EA0, immediately before CCArea.obj at 0x0067A050).
+// Vector3::Length2D (0x00679FB0) and Math::Vector4f::Distance2D (0x0067A000), between CProjectileManager.obj
+// (ends at 0x00679EA0) and CCArea.obj (starts at 0x0067A050).
 
 #include "PCH/GamePCH.h"
 #include "Math/Vector3.h"
