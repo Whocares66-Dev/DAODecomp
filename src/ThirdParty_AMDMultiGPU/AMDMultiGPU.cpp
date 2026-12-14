@@ -1,6 +1,7 @@
 // TOOLCHAIN: rtm
 #include "AMDMultiGPU.h"
 
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
@@ -43,6 +44,15 @@ struct AtiEscapeInput
     DWORD payloadSize;
     DWORD queryType;
     DWORD payload[14];
+
+    void InitializeGpuCountHeader()
+    {
+        headerSize = offsetof(AtiEscapeInput, payloadSize);
+        command = 0x400134;
+        reserved08 = 0;
+        reserved0C = 0;
+        payloadSize = sizeof(*this) - headerSize;
+    }
 };
 
 struct AtiEscapeOutput
@@ -64,7 +74,6 @@ struct AtiVistaPrivateData
     DWORD outputSize;
     AtiEscapeOutput output;
 };
-
 
 // Checks whether the Windows major version is at least 6.
 // FUNCTION: 0x00A1E260
@@ -124,11 +133,7 @@ int FUN_00A1E3D0(int *pGpuCount)
     int result = 0;
     AtiEscapeInput input;
     AtiEscapeOutput output;
-    input.headerSize = 0x10;
-    input.command = 0x400134;
-    input.reserved08 = 0;
-    input.reserved0C = 0;
-    input.payloadSize = 0x40;
+    input.InitializeGpuCountHeader();
     input.queryType = 1;
     memset(&output, 0, sizeof(output));
 
@@ -214,11 +219,7 @@ int FUN_00A1E480(int *pGpuCount)
     privateData.version = 0x10000;
     privateData.escapeCode = 0x03000003;
     privateData.inputSize = sizeof(AtiEscapeInput);
-    privateData.input.headerSize = 0x10;
-    privateData.input.command = 0x400134;
-    privateData.input.reserved08 = 0;
-    privateData.input.reserved0C = 0;
-    privateData.input.payloadSize = 0x40;
+    privateData.input.InitializeGpuCountHeader();
     privateData.input.queryType = 1;
 
     query.escape.hAdapter = hAdapter;
