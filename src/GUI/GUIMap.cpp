@@ -10,6 +10,7 @@
 #include "SmartData/TokenManager.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/DeviceState.h"
 #include "Graphics/RenderTarget.h"
 #include "Graphics/Texture.h"
 #include "Graphics/TextureInternal.h"
@@ -88,7 +89,7 @@ void GUI::GUIMap::EndMaskRender()
         Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
         holder.Get()->GetNativeTexture()->GetNativeTexture()->MarkUnbound();
         Renderer::BindMainRenderTarget(1);
-        driver->SetRenderState(0x21, 0x2e);
+        driver->SetRenderState(Graphics::DS_BLENDOP, Graphics::BLENDOP_ADD);
     }
 }
 

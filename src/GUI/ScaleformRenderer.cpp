@@ -9,6 +9,7 @@
 #include "Graphics/MaterialShaderManager.h"
 #include "Graphics/MaterialVertexShader.h"
 #include "Graphics/ResourceUsage.h"
+#include "Graphics/DeviceState.h"
 #include "Graphics/MaterialPixelShader.h"
 #include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DVertexShader.h"
@@ -33,7 +34,7 @@ void Renderer::ScaleformRenderer::BeginFrame()
 {
     stencilRef = 0;
     maxStencilRef = 0;
-    Graphics::GetCurrentDriver()->SetRenderState(0x2e, 0);
+    Graphics::GetCurrentDriver()->SetRenderState(Graphics::DS_DEPTHBIAS, 0);
     if (!g_scaleformVertexCacheEnabled)
     {
         stream.cachedVertexData = 0;
@@ -119,8 +120,8 @@ void Renderer::ScaleformRenderer::EndDisplay()
 {
     if (!renderingToScreen)
     {
-        driver->SetRenderState(0x2f, 0);
-        driver->SetRenderState(0x32, 0x2e);
+        driver->SetRenderState(Graphics::DS_SEPARATEALPHABLENDENABLE, 0);
+        driver->SetRenderState(Graphics::DS_BLENDOPALPHA, Graphics::BLENDOP_ADD);
     }
 }
 
@@ -135,37 +136,52 @@ void Renderer::ScaleformRenderer::SetCxform(const Cxform &cx)
 // FUNCTION: 0x00A1FC20
 void Renderer::ScaleformRenderer::ApplyBlendMode(int mode)
 {
-    static int s_blendStates[45] = {46, 12, 13, 46, 12, 13, 46, 12, 13, 46, 16, 8,  46, 12, 13,
-                                    50, 12, 9,  49, 12, 9,  46, 12, 13, 46, 12, 9,  48, 12, 9,
-                                    46, 12, 13, 46, 14, 15, 46, 8,  9,  46, 12, 13, 46, 12, 13};
+    // blend operation, source and destination factor for each GRenderer::BlendType
+    static int s_blendStates[45] = {
+        Graphics::BLENDOP_ADD,         Graphics::BLEND_SRCALPHA,  Graphics::BLEND_INVSRCALPHA,  // Blend_None
+        Graphics::BLENDOP_ADD,         Graphics::BLEND_SRCALPHA,  Graphics::BLEND_INVSRCALPHA,  // Blend_Normal
+        Graphics::BLENDOP_ADD,         Graphics::BLEND_SRCALPHA,  Graphics::BLEND_INVSRCALPHA,  // Blend_Layer
+        Graphics::BLENDOP_ADD,         Graphics::BLEND_DESTCOLOR, Graphics::BLEND_ZERO,         // Blend_Multiply
+        Graphics::BLENDOP_ADD,         Graphics::BLEND_SRCALPHA,  Graphics::BLEND_INVSRCALPHA,  // Blend_Screen
+        Graphics::BLENDOP_MAX,         Graphics::BLEND_SRCALPHA,  Graphics::BLEND_ONE,          // Blend_Lighten
+        Graphics::BLENDOP_MIN,         Graphics::BLEND_SRCALPHA,  Graphics::BLEND_ONE,          // Blend_Darken
+        Graphics::BLENDOP_ADD,         Graphics::BLEND_SRCALPHA,  Graphics::BLEND_INVSRCALPHA,  // Blend_Difference
+        Graphics::BLENDOP_ADD,         Graphics::BLEND_SRCALPHA,  Graphics::BLEND_ONE,          // Blend_Add
+        Graphics::BLENDOP_REVSUBTRACT, Graphics::BLEND_SRCALPHA,  Graphics::BLEND_ONE,          // Blend_Subtract
+        Graphics::BLENDOP_ADD,         Graphics::BLEND_SRCALPHA,  Graphics::BLEND_INVSRCALPHA,  // Blend_Invert
+        Graphics::BLENDOP_ADD,         Graphics::BLEND_DESTALPHA, Graphics::BLEND_INVDESTALPHA, // Blend_Alpha
+        Graphics::BLENDOP_ADD,         Graphics::BLEND_ZERO,      Graphics::BLEND_ONE,          // Blend_Erase
+        Graphics::BLENDOP_ADD,         Graphics::BLEND_SRCALPHA,  Graphics::BLEND_INVSRCALPHA,  // Blend_Overlay
+        Graphics::BLENDOP_ADD,         Graphics::BLEND_SRCALPHA,  Graphics::BLEND_INVSRCALPHA,  // Blend_HardLight
+    };
     if (mode >= 15u)
     {
         mode = Blend_None;
     }
-    driver->SetRenderState(0x21, s_blendStates[mode * 3]);
-    driver->SetRenderState(5, s_blendStates[mode * 3 + 1]);
-    driver->SetRenderState(6, s_blendStates[mode * 3 + 2]);
+    driver->SetRenderState(Graphics::DS_BLENDOP, s_blendStates[mode * 3]);
+    driver->SetRenderState(Graphics::DS_SRCBLEND, s_blendStates[mode * 3 + 1]);
+    driver->SetRenderState(Graphics::DS_DESTBLEND, s_blendStates[mode * 3 + 2]);
     if (!renderingToScreen)
     {
         return;
     }
     if (mode == Blend_Erase)
     {
-        driver->SetRenderState(0x2f, 1);
-        driver->SetRenderState(0x30, 0xe);
-        driver->SetRenderState(0x31, 8);
-        driver->SetRenderState(0x32, 0x2e);
+        driver->SetRenderState(Graphics::DS_SEPARATEALPHABLENDENABLE, 1);
+        driver->SetRenderState(Graphics::DS_SRCBLENDALPHA, Graphics::BLEND_DESTALPHA);
+        driver->SetRenderState(Graphics::DS_DESTBLENDALPHA, Graphics::BLEND_ZERO);
+        driver->SetRenderState(Graphics::DS_BLENDOPALPHA, Graphics::BLENDOP_ADD);
     }
     else if (mode == Blend_Alpha)
     {
-        driver->SetRenderState(0x2f, 1);
-        driver->SetRenderState(0x30, 8);
-        driver->SetRenderState(0x31, 9);
-        driver->SetRenderState(0x32, 0x2e);
+        driver->SetRenderState(Graphics::DS_SEPARATEALPHABLENDENABLE, 1);
+        driver->SetRenderState(Graphics::DS_SRCBLENDALPHA, Graphics::BLEND_ZERO);
+        driver->SetRenderState(Graphics::DS_DESTBLENDALPHA, Graphics::BLEND_ONE);
+        driver->SetRenderState(Graphics::DS_BLENDOPALPHA, Graphics::BLENDOP_ADD);
     }
     else
     {
-        driver->SetRenderState(0x2f, 0);
+        driver->SetRenderState(Graphics::DS_SEPARATEALPHABLENDENABLE, 0);
     }
 }
 
@@ -176,9 +192,9 @@ void Renderer::ScaleformRenderer::ApplySampleMode(int stage, int mode)
     if (sampleMode[stage] != mode)
     {
         sampleMode[stage] = mode;
-        int value = (mode != 0) + 6;
-        driver->SetSamplerState(stage, 4, value);
-        driver->SetSamplerState(stage, 3, value);
+        int value = Graphics::TEXFILT_POINT + (mode != 0);
+        driver->SetSamplerState(stage, Graphics::SAMP_MINFILTER, value);
+        driver->SetSamplerState(stage, Graphics::SAMP_MAGFILTER, value);
     }
 }
 
@@ -186,16 +202,16 @@ void Renderer::ScaleformRenderer::ApplySampleMode(int stage, int mode)
 // FUNCTION: 0x00A1FD70
 void Renderer::ScaleformRenderer::BeginSubmitMask(SubmitMaskMode mode)
 {
-    driver->SetRenderState(0x20, 0);
-    driver->SetRenderState(0x13, 1);
-    driver->SetRenderState(0x19, 0xff);
-    driver->SetRenderState(0x14, 0x26);
-    driver->SetRenderState(0x15, 0x26);
+    driver->SetRenderState(Graphics::DS_COLORWRITEMASK, 0);
+    driver->SetRenderState(Graphics::DS_STENCILENABLE, 1);
+    driver->SetRenderState(Graphics::DS_STENCILMASK, 0xff);
+    driver->SetRenderState(Graphics::DS_STENCILFAIL, Graphics::STENCILOP_KEEP);
+    driver->SetRenderState(Graphics::DS_STENCILZFAIL, Graphics::STENCILOP_KEEP);
     switch (mode)
     {
     case Mask_Clear:
-        driver->SetRenderState(0x17, 0x21);
-        driver->SetRenderState(0x16, 0x28);
+        driver->SetRenderState(Graphics::DS_STENCILFUNC, Graphics::CMP_ALWAYS);
+        driver->SetRenderState(Graphics::DS_STENCILPASS, Graphics::STENCILOP_REPLACE);
         maxStencilRef++;
         stencilRef = maxStencilRef;
         if (maxStencilRef > 200u)
@@ -205,12 +221,12 @@ void Renderer::ScaleformRenderer::BeginSubmitMask(SubmitMaskMode mode)
             driver->SetClearStencil(0);
             driver->Clear(4);
         }
-        driver->SetRenderState(0x18, stencilRef);
+        driver->SetRenderState(Graphics::DS_STENCILREF, stencilRef);
         break;
     case Mask_Increment:
-        driver->SetRenderState(0x18, stencilRef);
-        driver->SetRenderState(0x17, 0x1c);
-        driver->SetRenderState(0x16, 0x2c);
+        driver->SetRenderState(Graphics::DS_STENCILREF, stencilRef);
+        driver->SetRenderState(Graphics::DS_STENCILFUNC, Graphics::CMP_EQUAL);
+        driver->SetRenderState(Graphics::DS_STENCILPASS, Graphics::STENCILOP_INCR);
         stencilRef++;
         {
             unsigned current = stencilRef;
@@ -219,9 +235,9 @@ void Renderer::ScaleformRenderer::BeginSubmitMask(SubmitMaskMode mode)
         }
         break;
     case Mask_Decrement:
-        driver->SetRenderState(0x18, stencilRef);
-        driver->SetRenderState(0x17, 0x1c);
-        driver->SetRenderState(0x16, 0x2d);
+        driver->SetRenderState(Graphics::DS_STENCILREF, stencilRef);
+        driver->SetRenderState(Graphics::DS_STENCILFUNC, Graphics::CMP_EQUAL);
+        driver->SetRenderState(Graphics::DS_STENCILPASS, Graphics::STENCILOP_DECR);
         stencilRef--;
         break;
     }
@@ -231,20 +247,22 @@ void Renderer::ScaleformRenderer::BeginSubmitMask(SubmitMaskMode mode)
 // FUNCTION: 0x00A1FF10
 void Renderer::ScaleformRenderer::EndSubmitMask()
 {
-    driver->SetRenderState(0x20, 0x0f);
-    driver->SetRenderState(0x17, 0x1c);
-    driver->SetRenderState(0x16, 0x26);
-    driver->SetRenderState(0x18, stencilRef);
-    driver->SetRenderState(0x19, 0xff);
+    driver->SetRenderState(Graphics::DS_COLORWRITEMASK, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
+                                                            D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
+    driver->SetRenderState(Graphics::DS_STENCILFUNC, Graphics::CMP_EQUAL);
+    driver->SetRenderState(Graphics::DS_STENCILPASS, Graphics::STENCILOP_KEEP);
+    driver->SetRenderState(Graphics::DS_STENCILREF, stencilRef);
+    driver->SetRenderState(Graphics::DS_STENCILMASK, 0xff);
 }
 
 // From src/GUI/0x00A1FF80_Renderer_ScaleformRenderer_DisableMask.cpp
 // FUNCTION: 0x00A1FF80
 void Renderer::ScaleformRenderer::DisableMask()
 {
-    driver->SetRenderState(0x20, 0xf);
+    driver->SetRenderState(Graphics::DS_COLORWRITEMASK, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
+                                                            D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
     stencilRef = 0;
-    driver->SetRenderState(0x13, 0);
+    driver->SetRenderState(Graphics::DS_STENCILENABLE, 0);
 }
 
 // From
@@ -319,13 +337,13 @@ void Renderer::ScaleformRenderer::ApplyFillTexture(const FillTexture *fill, int 
 
     if (fill->WrapMode == Wrap_Clamp)
     {
-        driver->SetSamplerState(stage, 0, 2);
-        driver->SetSamplerState(stage, 1, 2);
+        driver->SetSamplerState(stage, Graphics::SAMP_ADDRESSU, Graphics::TEXADD_CLAMP);
+        driver->SetSamplerState(stage, Graphics::SAMP_ADDRESSV, Graphics::TEXADD_CLAMP);
     }
     else
     {
-        driver->SetSamplerState(stage, 0, 0);
-        driver->SetSamplerState(stage, 1, 0);
+        driver->SetSamplerState(stage, Graphics::SAMP_ADDRESSU, Graphics::TEXADD_WRAP);
+        driver->SetSamplerState(stage, Graphics::SAMP_ADDRESSV, Graphics::TEXADD_WRAP);
     }
 
     const float invWidth = 1.0f / texture->width;
@@ -640,7 +658,7 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
     {
         ApplyBlendMode(blendMode);
         ApplySampleMode(0, 1);
-        driver->SetRenderState(0xb, 1);
+        driver->SetRenderState(Graphics::DS_ALPHABLENDENABLE, 1);
 
         const int format = tex->GetFormat();
         const bool useTextShader = format == 5 || format == 14 || format == 37;
@@ -664,8 +682,8 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
             bounds[3] = tex->uvBottom;
             driver->SetShaderParameterData(pixelShaders[pixelIndex].shader, atlasParameter, bounds, sizeof(bounds));
         }
-        driver->SetSamplerState(0, 0, 2);
-        driver->SetSamplerState(0, 1, 2);
+        driver->SetSamplerState(0, Graphics::SAMP_ADDRESSU, Graphics::TEXADD_CLAMP);
+        driver->SetSamplerState(0, Graphics::SAMP_ADDRESSV, Graphics::TEXADD_CLAMP);
         stream.layoutIndex = 1;
         SetVertexShader(1);
         ApplyMatrix(&m);
@@ -680,7 +698,7 @@ void Renderer::ScaleformRenderer::FillStyle::Apply(ScaleformRenderer *r)
 {
     r->ApplyBlendMode(r->blendMode);
     int alphaBlend = color.Channels.Alpha == 0xff && r->blendMode <= Blend_Normal && mode != 3 ? 0 : 1;
-    r->driver->SetRenderState(0xb, alphaBlend);
+    r->driver->SetRenderState(Graphics::DS_ALPHABLENDENABLE, alphaBlend);
 
     if (mode == 1)
     {
@@ -697,7 +715,7 @@ void Renderer::ScaleformRenderer::FillStyle::Apply(ScaleformRenderer *r)
             r->SetPixelShader(0);
             return;
         }
-        r->driver->SetRenderState(0xb, 1);
+        r->driver->SetRenderState(Graphics::DS_ALPHABLENDENABLE, 1);
         if (r->blendMode == Blend_Multiply || r->blendMode == Blend_Darken)
         {
             r->SetPixelShader(3);
@@ -847,10 +865,10 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     driver = Graphics::GetCurrentDriver();
     if (!renderingToScreen)
     {
-        driver->SetRenderState(0x2f, 1);
-        driver->SetRenderState(0x30, 9);
-        driver->SetRenderState(0x31, 9);
-        driver->SetRenderState(0x32, 0x32);
+        driver->SetRenderState(Graphics::DS_SEPARATEALPHABLENDENABLE, 1);
+        driver->SetRenderState(Graphics::DS_SRCBLENDALPHA, Graphics::BLEND_ONE);
+        driver->SetRenderState(Graphics::DS_DESTBLENDALPHA, Graphics::BLEND_ONE);
+        driver->SetRenderState(Graphics::DS_BLENDOPALPHA, Graphics::BLENDOP_MAX);
     }
 
     frameRectWidth = fabs(x1 - x0);
@@ -944,29 +962,30 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     blendStack.reserve(16);
 
     blendMode = Blend_None;
-    driver->SetRenderState(11, 1);
+    driver->SetRenderState(Graphics::DS_ALPHABLENDENABLE, 1);
     ApplyBlendMode(blendMode);
-    driver->SetRenderState(4, 0);
+    driver->SetRenderState(Graphics::DS_ALPHATESTENABLE, 0);
     float bias = -0.5f;
     int biasBits;
     memcpy(&biasBits, &bias, sizeof(biasBits));
     sampleMode[0] = 1;
     sampleMode[1] = 1;
-    driver->SetSamplerState(0, 4, 7);
-    driver->SetSamplerState(0, 3, 7);
-    driver->SetSamplerState(0, 5, 7);
-    driver->SetSamplerState(1, 4, 7);
-    driver->SetSamplerState(1, 3, 7);
-    driver->SetSamplerState(1, 5, 7);
-    driver->SetSamplerState(0, 6, biasBits);
-    driver->SetRenderState(3, 0);
-    driver->SetRenderState(0, 0);
-    driver->SetRenderState(0x1d, 0);
-    driver->SetRenderState(0x22, 0);
-    driver->SetRenderState(0x20, 15);
-    driver->SetRenderState(0x13, 0);
-    driver->SetRenderState(7, 0x17);
-    driver->SetRenderState(8, 0x21);
+    driver->SetSamplerState(0, Graphics::SAMP_MINFILTER, Graphics::TEXFILT_LINEAR);
+    driver->SetSamplerState(0, Graphics::SAMP_MAGFILTER, Graphics::TEXFILT_LINEAR);
+    driver->SetSamplerState(0, Graphics::SAMP_MIPFILTER, Graphics::TEXFILT_LINEAR);
+    driver->SetSamplerState(1, Graphics::SAMP_MINFILTER, Graphics::TEXFILT_LINEAR);
+    driver->SetSamplerState(1, Graphics::SAMP_MAGFILTER, Graphics::TEXFILT_LINEAR);
+    driver->SetSamplerState(1, Graphics::SAMP_MIPFILTER, Graphics::TEXFILT_LINEAR);
+    driver->SetSamplerState(0, Graphics::SAMP_MIPMAPLODBIAS, biasBits);
+    driver->SetRenderState(Graphics::DS_ZWRITEENABLE, 0);
+    driver->SetRenderState(Graphics::DS_ZENABLE, Graphics::ZBUFFERENABLE_FALSE);
+    driver->SetRenderState(Graphics::DS_CLIPPLANEENABLE, 0);
+    driver->SetRenderState(Graphics::DS_SCISSORTESTENABLE, 0);
+    driver->SetRenderState(Graphics::DS_COLORWRITEMASK, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
+                                                            D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
+    driver->SetRenderState(Graphics::DS_STENCILENABLE, 0);
+    driver->SetRenderState(Graphics::DS_CULLMODE, Graphics::CULL_NONE);
+    driver->SetRenderState(Graphics::DS_ZFUNC, Graphics::CMP_ALWAYS);
 
     currentShader = -1;
     currentPixelShader = 0;
