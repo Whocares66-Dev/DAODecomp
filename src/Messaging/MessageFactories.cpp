@@ -7952,9 +7952,9 @@ void SelectPartyMemberIndexMessage::vf20(int, int, int, int)
 namespace Messages
 {
 
-// T::StaticClassInfo() as RegisterFactories calls it out of line for the later messages (the exe's calls go to each
-// message's GetType, whose body is the same)
-template <class T> inline __declspec(noinline) ClassInfo *__cdecl GetType()
+// T::StaticClassInfo() through a wrapper: RegisterFactories calls it out of line for the later messages (the exe's
+// calls go to each message's GetType, whose body is the same)
+template <class T> inline ClassInfo *__cdecl GetType()
 {
     return T::StaticClassInfo();
 }
