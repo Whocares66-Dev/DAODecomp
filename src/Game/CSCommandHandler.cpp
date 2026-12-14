@@ -2006,30 +2006,23 @@ int CSCommandHandler::AttackEnd(Command *command, CCObject *object)
 // FUNCTION: 0x00746BA0
 int CSCommandHandler::UseAbilityEnd(Command *command, CCObject *object)
 {
-    register CCCreature *creature = object->GetCreature();
+    CCCreature *creature = object->GetCreature();
     if (creature != 0)
     {
-        int state = endResult;
-        if (state != 1)
+        const int result = endResult;
+        if (result != ScriptConst::COMMAND_SUCCESSFUL)
         {
-            unsigned int row = command->data->GetInteger(0);
+            const int ability = command->data->GetInteger(0);
             int vfx = 0;
             if (g_rules != 0)
             {
-                g_rules->GetInt(1, row, 0x2b6bdc9f, &vfx);
+                g_rules->GetInt(1, ability, 0x2b6bdc9f, &vfx);
                 if (vfx != 0)
                 {
-                    EffectMatcherVector vec(0);
-                    EffectMatcher m;
-                    m.fn = &EffectMatcherVector::AbilityIs;
-                    m.arg = row;
-                    m.flag = false;
-                    vec.push_back(m);
-                    m.arg = vfx;
-                    m.fn = &EffectMatcherVector::VfxIs;
-                    m.flag = false;
-                    vec.push_back(m);
-                    object->RemoveMatchingEffects(&vec, false);
+                    EffectMatcherVector matchers(0);
+                    matchers.push_back(EffectMatcher(&EffectMatcherVector::AbilityIs, ability, false));
+                    matchers.push_back(EffectMatcher(&EffectMatcherVector::VfxIs, vfx, false));
+                    object->RemoveMatchingEffects(&matchers, false);
                 }
             }
             CastRecord *rec = creature->GetCastRecord();
@@ -2038,19 +2031,15 @@ int CSCommandHandler::UseAbilityEnd(Command *command, CCObject *object)
                 CCItem *item = g_clientExoApp->GetItemById(rec->itemId);
                 if (item != 0)
                 {
-                    unsigned int v = creature->CGameObject_data.Get();
-                    item->reservations.RemoveValue(v);
+                    item->reservations.RemoveValue(creature->CGameObject_data.Get());
                 }
             }
             object->Play(1, 1.0f, -2.0f, 1);
-            FormPackage::ReleaseForAbility(row);
+            FormPackage::ReleaseForAbility(ability);
         }
-        if (creature->InPartyByte())
+        if (creature->InPartyByte() && !creature->IsInCombat())
         {
-            if (!creature->IsInCombat())
-            {
-                creature->combatData->attackTargetId = -1;
-            }
+            creature->combatData->attackTargetId = -1;
         }
     }
     return EndShared(command, object);
