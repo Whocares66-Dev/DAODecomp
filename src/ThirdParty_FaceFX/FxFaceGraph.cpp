@@ -4,7 +4,7 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include "OC3Ent/Face/FxArraySerialize.h"
-#include "OC3Ent/Face/FxUnknown_00A09060.h"
+#include "OC3Ent/Face/FxHashBucket.h"
 #include "OC3Ent/Face/FxLinkFn.h"
 #include <new>
 
@@ -171,14 +171,6 @@ template <> void FxArray<FxFaceGraphNodeGroup>::PushBack(const FxFaceGraphNodeGr
         CopyGraphNodeGroup(data + count, item);
         ++count;
     }
-}
-
-// Appends an interned name entry. The executable folds this specialization
-// with the corresponding graph hash bucket appends.
-// FUNCTION: 0x00A15D40
-template <> void FxArray<FxUnknown_00A09060::Entry>::PushBack(const FxUnknown_00A09060::Entry &entry)
-{
-    PushBackHashEntry(*this, entry);
 }
 
 // Registers a graph node's runtime class, reusing an empty type entry when possible.

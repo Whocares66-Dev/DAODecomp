@@ -5,6 +5,7 @@
 #include "OC3Ent/Face/FxActor.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxUnknown_00A09060.h"
+#include "OC3Ent/Face/FxHashBucket.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include <iosfwd>
 #include <new>
@@ -252,6 +253,14 @@ template <> void FxArray<FxUnknown_00A09060::Entry>::Remove(unsigned int index)
         last->~Entry();
     last = data + count;
     memset(last, 0, sizeof(*last));
+}
+
+// Appends an interned name entry. The executable folds this specialization
+// with the corresponding graph hash bucket appends.
+// FUNCTION: 0x00A15D40
+template <> void FxArray<FxUnknown_00A09060::Entry>::PushBack(const FxUnknown_00A09060::Entry &entry)
+{
+    PushBackHashEntry(*this, entry);
 }
 
 // Inserts a string and value into a hash bucket when the string is absent.
