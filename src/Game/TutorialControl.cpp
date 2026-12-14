@@ -248,21 +248,6 @@ void TutorialControl::RegisterMessageHandlers()
 
 // FUNCTION: 0x00693960 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-__forceinline void TutorialControl::InsertTutorial(Tutorial *tutorial, ECBase::ECString &resRef, unsigned int index)
-{
-    ECBase::ECDynArray<Tutorial *> *tutorials = pendingList.GetValueAddress();
-    while (index < tutorials->size())
-    {
-        if ((*tutorials)[index]->attrC0.GetValueAddress()->operator!=(&resRef))
-        {
-            tutorials->InsertAt(tutorial, index);
-            return;
-        }
-        ++index;
-    }
-    tutorials->push_back(tutorial);
-}
-
 // FUNCTION: 0x006939E0
 TutorialControl::TutorialControl()
     : pendingList(ECBase::ECDynArray<Tutorial *>(0)), enabled(false), pausedByTutorial(0), trainingMode(0),
@@ -333,7 +318,6 @@ inline TutorialControl::~TutorialControl()
 // FUNCTION: 0x00693F10
 void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
 {
-    unsigned int index = 0;
     PlotManager *plotManager = g_clientExoApp->GetParty()->plotManager;
     if (plotManager)
     {
@@ -341,7 +325,20 @@ void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
         LocString text = plotManager->GetFlagJournalText(&guid, flag);
         bool allowPausing = plotManager->GetPlotAllowPausing(&guid);
         ECBase::ECString resRef = plotManager->GetPlotResRef(&guid);
-        InsertTutorial(new Tutorial(&name, &text, &resRef), resRef, index);
+        Tutorial *tutorial = new Tutorial(&name, &text, &resRef);
+        ECBase::ECDynArray<Tutorial *> *tutorials = pendingList.GetValueAddress();
+        bool inserted = false;
+        for (unsigned int index = 0; index < tutorials->size(); ++index)
+        {
+            if ((*tutorials)[index]->attrC0.GetValueAddress()->operator!=(&resRef))
+            {
+                tutorials->InsertAt(tutorial, index);
+                inserted = true;
+                break;
+            }
+        }
+        if (!inserted)
+            tutorials->push_back(tutorial);
         pendingList.NotifyObservers();
         GUI::GUIScene *popup = g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_POPUP_LAYER);
         if (popup && !popup->shown)

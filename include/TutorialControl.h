@@ -30,10 +30,10 @@ class TutorialControl : public SmartData::SmartObject
     void ForScript_BeginTrainingStep(int a, int b, int c); // 0x00693190
     void ForScript_SetTrainingMode(int mode);              // 0x00692E90
     bool HandleMessage(const ::ConsumeTutorialMessage &message);
-    void RefreshPopup();                        // 0x006931E0
+    void RefreshPopup();               // 0x006931E0
     void SendEvent(int type, int arg); // 0x00693290: arg is the creature's slot (CCCreature) or 0
-    void ClearPendingFlag();                    // 0x007CD350 (folded setter: pausedByTutorial = 0)
-    void SetEnabled(bool enabled);              // 0x00692E60
+    void ClearPendingFlag();           // 0x007CD350 (folded setter: pausedByTutorial = 0)
+    void SetEnabled(bool enabled);     // 0x00692E60
 
     SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,
                          SmartData::IndexedPointerMemberLookup> pendingList; // +0x58
@@ -44,7 +44,4 @@ class TutorialControl : public SmartData::SmartObject
     SmartData::Attribute<int> trainingStep;                                  // +0x8C
     int waitEventKind;                                                       // +0x9C
     int waitEventArg;                                                        // +0xA0
-
-  private:
-    void InsertTutorial(Tutorial *tutorial, ECBase::ECString &resRef, unsigned int index);
 };
