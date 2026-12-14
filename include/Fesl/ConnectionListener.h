@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for Fesl::ConnectionListener: verify and fix;
-// every line is from what matched files prove. sizeof 0x4 (structs.csv /
-// matched files), 27 virtual slots own, 0 overrides.
+// sizeof 0x4; 27 virtual slots of its own, 0 overrides.
 #include <stddef.h>
 #include "Fesl/FieldError.h"
 
