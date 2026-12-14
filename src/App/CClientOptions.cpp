@@ -409,42 +409,28 @@ template <> inline int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution 
     return found - begin();
 }
 
-// A tab's option by name: the tab from the array's inline bounds check or
-// from its out-of-line At.
-static __forceinline void FindOptionPair(ECBase::ECDynArray<SmartData::SmartObject *> *tabs, unsigned int tab,
-                                         const ECBase::ECString &name, const ECBase::ECString &savedName,
-                                         SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
+static __forceinline void FindOptionPair(CClientOptions *options, unsigned int tab, const ECBase::ECString &name,
+                                         const ECBase::ECString &savedName, SmartData::IAttribute *&saved,
+                                         SmartData::IAttribute *&current)
 {
     saved = g_ClientOptionsSaved->tabs[tab]->FindMemberByName(savedName);
-    current = (*tabs)[tab]->FindMemberByName(name);
+    current = options->tabs[tab]->FindMemberByName(name);
 }
 
-static __forceinline void FindOptionPairInit(ECBase::ECDynArray<SmartData::SmartObject *> *own, unsigned int tab,
-                                             const ECBase::ECString &name, const ECBase::ECString &savedName,
-                                             SmartData::IAttribute *&saved, SmartData::IAttribute *&current,
-                                             ECBase::ECDynArray<SmartData::SmartObject *> *&tabs)
-{
-    saved = g_ClientOptionsSaved->tabs[tab]->FindMemberByName(savedName);
-    tabs = own;
-    current = (*tabs)[tab]->FindMemberByName(name);
-}
-
-static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartObject *> *tabs, unsigned int tab,
-                                           const ECBase::ECString &name, const ECBase::ECString &savedName,
-                                           SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
+// The last online option uses the out-of-line At lookup for both tabs.
+static __forceinline void FindOptionPairAt(CClientOptions *options, unsigned int tab, const ECBase::ECString &name,
+                                           const ECBase::ECString &savedName, SmartData::IAttribute *&saved,
+                                           SmartData::IAttribute *&current)
 {
     saved = (*g_ClientOptionsSaved->tabs.At(tab))->FindMemberByName(savedName);
-    current = (*tabs->At(tab))->FindMemberByName(name);
+    current = (*options->tabs.At(tab))->FindMemberByName(name);
 }
 
 // Keep both option texts alive until the end of the condition.
-#define OPTION_CHANGED(find, tab, key)                                                                                 \
-    (find(tab, key, key, saved, current), IsDifferent(current->GetText(), saved->GetText()))
-#define FIND_OWN(tab, name, savedName, saved, current) FindOptionPair(&tabs, tab, name, savedName, saved, current)
-#define FIND_INIT(tab, name, savedName, saved, current)                                                                \
-    FindOptionPairInit(&this->tabs, tab, name, savedName, saved, current, groups)
-#define FIND(tab, name, savedName, saved, current) FindOptionPair(groups, tab, name, savedName, saved, current)
-#define FIND_AT(tab, name, savedName, saved, current) FindOptionPairAt(groups, tab, name, savedName, saved, current)
+#define OPTION_CHANGED(tab, key)                                                                                       \
+    (FindOptionPair(this, tab, key, key, saved, current), IsDifferent(current->GetText(), saved->GetText()))
+#define OPTION_CHANGED_AT(tab, key)                                                                                    \
+    (FindOptionPairAt(this, tab, key, key, saved, current), IsDifferent(current->GetText(), saved->GetText()))
 
 // FUNCTION: 0x005DF880 std::_Sort_heap<std::pair<int,int> *,bool (__cdecl*)(std::pair<int,int> const &,std::pair<int,int> const &)>
 // FUNCTION: 0x005DF8E0 std::_Sort_heap<int *,std::less<int> >
@@ -519,7 +505,7 @@ void CClientOptions::ApplyChangedOptions()
     {
         ECBase::ECDynArray<unsigned int> ids(0);
         WorldDatabase::Get()->GetObjectIds(ids);
-        if (OPTION_CHANGED(FIND_OWN, 0, "ShowGore"))
+        if (OPTION_CHANGED(0, "ShowGore"))
         {
             for (unsigned int i = 0; i < ids.size(); ++i)
             {
@@ -528,7 +514,7 @@ void CClientOptions::ApplyChangedOptions()
                     creature->ApplyGoreLevel(creature->appearance);
             }
         }
-        if (OPTION_CHANGED(FIND_OWN, 0, "PlotAssist"))
+        if (OPTION_CHANGED(0, "PlotAssist"))
         {
             for (unsigned int i = 0; i < ids.size(); ++i)
             {
@@ -543,33 +529,32 @@ void CClientOptions::ApplyChangedOptions()
             }
         }
     }
-    ECBase::ECDynArray<SmartData::SmartObject *> *groups;
-    if (OPTION_CHANGED(FIND_INIT, 4, "EnableShadows"))
+    if (OPTION_CHANGED(4, "EnableShadows"))
         Renderer::ShadowMaps::SetEnabled(enableShadows.Get());
-    if (OPTION_CHANGED(FIND, 4, "EnableFrameBufferEffects"))
+    if (OPTION_CHANGED(4, "EnableFrameBufferEffects"))
         g_frameEffectsEnabled = enableFrameBufferEffects.Get();
-    if (OPTION_CHANGED(FIND, 4, "GraphicsDetailLevel"))
+    if (OPTION_CHANGED(4, "GraphicsDetailLevel"))
         SetGraphicsDetailLevel(graphicsDetailLevel.Get());
-    if (OPTION_CHANGED(FIND, 4, "TexturePack"))
+    if (OPTION_CHANGED(4, "TexturePack"))
         SetTextureQuality(texturePack.Get());
     ApplyAudioOptions();
-    if (OPTION_CHANGED(FIND, 4, "ResolutionWidth") || OPTION_CHANGED(FIND, 4, "ResolutionHeight") ||
-        OPTION_CHANGED(FIND, 4, "FullScreen"))
+    if (OPTION_CHANGED(4, "ResolutionWidth") || OPTION_CHANGED(4, "ResolutionHeight") ||
+        OPTION_CHANGED(4, "FullScreen"))
     {
         EclipseGame::Get()->SetDisplayMode(resolutionWidth.Get(), resolutionHeight.Get(), !fullScreen.Get());
     }
-    else if (OPTION_CHANGED(FIND, 4, "AntialiasingLevel") || OPTION_CHANGED(FIND, 4, "UseVSync"))
+    else if (OPTION_CHANGED(4, "AntialiasingLevel") || OPTION_CHANGED(4, "UseVSync"))
     {
         g_graphics->ResetDevice();
     }
-    if (OPTION_CHANGED(FIND, 1, "EnableOnlineFeatures") || OPTION_CHANGED(FIND, 1, "EnableOnlineAutoLogin") ||
-        OPTION_CHANGED(FIND, 1, "EnableOnlineTelemetry") || OPTION_CHANGED(FIND, 1, "EnableOnlineStats") ||
-        OPTION_CHANGED(FIND, 1, "AutoDownloadOffers") || OPTION_CHANGED(FIND, 1, "InstallPromptInGame") ||
-        OPTION_CHANGED(FIND_AT, 1, "AutoDownloadOldEntitlements"))
+    if (OPTION_CHANGED(1, "EnableOnlineFeatures") || OPTION_CHANGED(1, "EnableOnlineAutoLogin") ||
+        OPTION_CHANGED(1, "EnableOnlineTelemetry") || OPTION_CHANGED(1, "EnableOnlineStats") ||
+        OPTION_CHANGED(1, "AutoDownloadOffers") || OPTION_CHANGED(1, "InstallPromptInGame") ||
+        OPTION_CHANGED_AT(1, "AutoDownloadOldEntitlements"))
     {
         EclipseGame::Get()->GetOnlineFeatures()->ApplyOnlineOptions();
     }
-    if (OPTION_CHANGED(FIND, 1, "EnableOnlineFeatures"))
+    if (OPTION_CHANGED(1, "EnableOnlineFeatures"))
     {
         if (enableOnlineFeatures.Get())
         {
@@ -641,10 +626,7 @@ void CClientOptions::BuildRefreshRateChoices()
 }
 
 #undef OPTION_CHANGED
-#undef FIND_OWN
-#undef FIND_INIT
-#undef FIND
-#undef FIND_AT
+#undef OPTION_CHANGED_AT
 
 // FUNCTION: 0x005E3B80
 void CClientOptions::OnNotify(void *observable)
