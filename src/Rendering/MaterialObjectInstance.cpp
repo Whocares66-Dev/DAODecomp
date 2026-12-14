@@ -1226,28 +1226,21 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
 {
     {
         TextureMap &textures = source->textureParameters;
-        TextureMap::Iterator texture((TextureMap::Iterator::UninitTag()));
-        if (textures.entries.size())
+        TextureMap::Iterator texture;
+        textures.Begin(texture);
+        while (texture.valid)
         {
-            texture.it = textures.entries.begin();
-            texture.valid = true;
-            do
-            {
-                MaterialParameterNames *names = MaterialParameterNames::Get();
-                const unsigned &key = texture.valid ? texture.it->first : source->textureParameters.key;
-                const ECBase::ECString *name = names->GetName(key);
-                SetTextureParameterFromHandle(name, texture.valid ? &texture.it->second
-                                                                  : &source->textureParameters.defaultValue);
-                if (!texture.valid)
-                    break;
-                ++texture.it;
-            } while (texture.it != textures.entries.end() && texture.valid);
+            MaterialParameterNames *names = MaterialParameterNames::Get();
+            const unsigned &key = texture.valid ? texture.it->first : source->textureParameters.key;
+            const ECBase::ECString *name = names->GetName(key);
+            SetTextureParameterFromHandle(name, texture.valid ? &texture.it->second
+                                                              : &source->textureParameters.defaultValue);
+            textures.Next(texture);
         }
     }
 
     {
-        Map<unsigned int, Vector4Provider *>::Iterator cursor(
-            (Map<unsigned int, Vector4Provider *>::Iterator::UninitTag()));
+        Map<unsigned int, Vector4Provider *>::Iterator cursor;
         Map<unsigned int, Vector4Provider *> &values = source->vector4Providers;
         values.Begin(cursor);
         while (cursor.valid)
@@ -1265,8 +1258,7 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
     }
 
     {
-        Map<unsigned int, Vector4ArrayProvider *>::Iterator cursor(
-            (Map<unsigned int, Vector4ArrayProvider *>::Iterator::UninitTag()));
+        Map<unsigned int, Vector4ArrayProvider *>::Iterator cursor;
         Map<unsigned int, Vector4ArrayProvider *> &values = source->vector4ArrayProviders;
         values.Begin(cursor);
         while (cursor.valid)
@@ -1283,8 +1275,7 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
     }
 
     {
-        Map<unsigned int, FloatProvider *>::Iterator cursor(
-            (Map<unsigned int, FloatProvider *>::Iterator::UninitTag()));
+        Map<unsigned int, FloatProvider *>::Iterator cursor;
         Map<unsigned int, FloatProvider *> &values = source->floatProviders;
         values.Begin(cursor);
         while (cursor.valid)
@@ -1301,8 +1292,7 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
     }
 
     {
-        Map<unsigned int, MatrixProvider *>::Iterator cursor(
-            (Map<unsigned int, MatrixProvider *>::Iterator::UninitTag()));
+        Map<unsigned int, MatrixProvider *>::Iterator cursor;
         Map<unsigned int, MatrixProvider *> &values = source->matrixProviders;
         values.Begin(cursor);
         while (cursor.valid)
