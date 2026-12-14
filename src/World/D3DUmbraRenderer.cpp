@@ -4,8 +4,6 @@
 #include <cstring>
 #include <d3dx9math.h>
 
-template __declspec(noinline) void std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::push_back(
-    const D3DDriver::D3DUmbraRenderer::DebugLine &);
 template __declspec(noinline) bool std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::empty() const;
 
 // The unit's first COMDAT: its constructor and destructor unwind into it.

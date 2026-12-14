@@ -820,8 +820,6 @@ void CCModule::SetEventEnabled(int eventId, int bEnable)
     disabledEvents.erase(eventId);
 }
 
-#pragma inline_depth(2)
-
 // FUNCTION: 0x006017D0 std::_Tree<std::_Tmap_traits<ECBase::ECString,int> >::_Tree
 
 // From src/World/0x00601860_CCModule_GetObjectsInAreaByTag.cpp
@@ -1059,8 +1057,6 @@ unsigned char CCModule::ReloadModelInstances(ECBase::ECString *resource)
     }
     return 1;
 }
-
-#pragma inline_depth()
 
 // FUNCTION: 0x00602DC0
 template <>

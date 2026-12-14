@@ -600,7 +600,7 @@ void OnMinimapScaleChangedMessage::InitType()
 // FUNCTION: 0x0067A5C0 IKDNode::`scalar deleting destructor'
 
 // FUNCTION: 0x0067A5E0
-inline __declspec(noinline) Messages::ClassInfo *CCArea::StaticClassInfo()
+inline Messages::ClassInfo *CCArea::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
@@ -5554,8 +5554,6 @@ int CCArea::AddObject(unsigned int id, int flag)
     }
     return 1;
 }
-
-#pragma warning(pop)
 
 // FUNCTION: 0x0068C120 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::Map
 template <>

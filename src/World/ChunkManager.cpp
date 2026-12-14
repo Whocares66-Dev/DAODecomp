@@ -782,7 +782,7 @@ static inline EC::ITimer *GetGameTimer(EclipseGame *game)
     return game->timerB4;
 }
 
-template <> inline __declspec(noinline) EC::ChunkViewer **ECBase::ECDynArray<EC::ChunkViewer *>::Begin()
+template <> inline EC::ChunkViewer **ECBase::ECDynArray<EC::ChunkViewer *>::Begin()
 {
     if (this->size() != 0)
         return &this->front();
