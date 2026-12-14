@@ -6617,69 +6617,64 @@ void CCCreature::CreateMeleeRings()
 {
     static const unsigned int s_ringTableIds[9] = {125, 126, 127, 128, 129, 130, 131, 132, 133};
     static float s_meleeRingOffsetLimit = 0.5f;
-    CCCreature *self = this;
-    unsigned int i;
-    MeleeRings *rings = &meleeRings;
-    rings->Destroy();
+    meleeRings.Destroy();
     unsigned int appearanceType = appearance->appearanceType;
-    float lo;
-    float fc = PersonalSpace();
-    float f10 = 0.0f;
-    float f14 = 0.0f;
+    float radius = PersonalSpace();
+    float disabledStart = 0.0f;
+    float disabledEnd = 0.0f;
     float ringOffset = 0.0f;
     unsigned char updateAlways = 0;
-    g_rules->GetFloat(2, appearanceType, 0x6b668b36, &f10);
-    g_rules->GetFloat(2, appearanceType, 0x126d9f8a, &f14);
+    g_rules->GetFloat(2, appearanceType, 0x6b668b36, &disabledStart);
+    g_rules->GetFloat(2, appearanceType, 0x126d9f8a, &disabledEnd);
     g_rules->GetFloat(2, appearanceType, 0xed58b0c9, &ringOffset);
     g_rules->GetBool(2, appearanceType, 0x7acd13ee, &updateAlways);
 
-    lo = -s_meleeRingOffsetLimit;
-    double old = ringOffset;
-    if (lo < old)
-        ringOffset = old;
+    const float minOffset = -s_meleeRingOffsetLimit;
+    const double requestedOffset = ringOffset;
+    if (minOffset < requestedOffset)
+        ringOffset = requestedOffset;
     else
-        ringOffset = lo;
-    ringOffset = ringOffset < s_meleeRingOffsetLimit ? (lo < old ? old : lo) : s_meleeRingOffsetLimit;
-    ringOffset = (volatile float &)ringOffset * 0.6000000238418579; // 0x00B0F500 CCCreature::s_bodyRadiusScale
-    i = 0;
+        ringOffset = minOffset;
+    ringOffset = ringOffset < s_meleeRingOffsetLimit ? (minOffset < requestedOffset ? requestedOffset : minOffset)
+                                                     : s_meleeRingOffsetLimit;
+    ringOffset = (volatile float &)ringOffset * 0.6f; // 0x00B0F500 CCCreature::s_bodyRadiusScale
 
-    MeleeRing *r = rings->At(0);
-    r->radius = fc + 1.2000000476837158;
-    r->countIndex = 0;
-    r->BuildPlaces();
-    r->SetDisabledArc(f10, f14);
-    r->offset = ringOffset;
-    r->updateAlways = updateAlways;
+    MeleeRing *ring = meleeRings.At(0);
+    ring->radius = radius + 1.2f;
+    ring->countIndex = 0;
+    ring->BuildPlaces();
+    ring->SetDisabledArc(disabledStart, disabledEnd);
+    ring->offset = ringOffset;
+    ring->updateAlways = updateAlways;
 
-    do
+    for (unsigned int i = 0; i < 9; ++i)
     {
         GdaStore *store = g_rules->gdaStore;
-        C2DASource *t = store->FindTable(s_ringTableIds[i]);
-        if (t != 0)
+        C2DASource *table = store->FindTable(s_ringTableIds[i]);
+        if (table)
         {
             int crust = 0;
-            if (!t->GetIntByRowId(appearanceType, 0xcc54d0c, &crust))
+            if (!table->GetIntByRowId(appearanceType, 0xcc54d0c, &crust))
             {
                 break;
             }
-            t->GetFloatByRowId(appearanceType, 0xae283c02, &fc);
-            t->GetFloatByRowId(appearanceType, 0x6b668b36, &f10);
-            t->GetFloatByRowId(appearanceType, 0x126d9f8a, &f14);
-            t->GetBoolByRowId(appearanceType, 0x7acd13ee, &updateAlways);
-            r = rings->At(i + 1);
-            r->radius = fc + 1.2000000476837158;
-            r->countIndex = 0;
-            r->BuildPlaces();
-            r->SetDisabledArc(f10, f14);
-            r->updateAlways = updateAlways;
-            r->crustId = crust;
+            table->GetFloatByRowId(appearanceType, 0xae283c02, &radius);
+            table->GetFloatByRowId(appearanceType, 0x6b668b36, &disabledStart);
+            table->GetFloatByRowId(appearanceType, 0x126d9f8a, &disabledEnd);
+            table->GetBoolByRowId(appearanceType, 0x7acd13ee, &updateAlways);
+            ring = meleeRings.At(i + 1);
+            ring->radius = radius + 1.2f;
+            ring->countIndex = 0;
+            ring->BuildPlaces();
+            ring->SetDisabledArc(disabledStart, disabledEnd);
+            ring->updateAlways = updateAlways;
+            ring->crustId = crust;
         }
-        i = i + 1;
-    } while (i < 9);
+    }
 
-    for (unsigned int j = 0; j < rings->rings.InlineSize(); ++j)
+    for (unsigned int j = 0; j < meleeRings.rings.InlineSize(); ++j)
     {
-        self->UpdateMeleeRingCentre(j);
+        UpdateMeleeRingCentre(j);
     }
 }
 
