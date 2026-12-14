@@ -2367,13 +2367,13 @@ GUI::GUIPaperdoll::GUIPaperdoll(const GUIPaperdoll &other)
       cameraOrientation(other.cameraOrientation), cameraTargetOrientation(other.cameraTargetOrientation),
       cameraBlendActive(other.cameraBlendActive), snapNextCameraPreset(other.snapNextCameraPreset),
       cameraBlendElapsed(other.cameraBlendElapsed), idleAnimationTimer(other.idleAnimationTimer),
-      headMorphModel(other.headMorphModel), vec1D4(other.vec1D4), morphRecipe(other.morphRecipe), vec1E8(other.vec1E8),
-      sliderValues(other.sliderValues), tattoos(other.tattoos), lister2d0(other.lister2d0),
-      renderTargetWidth(other.renderTargetWidth), renderTargetHeight(other.renderTargetHeight),
-      commands(other.commands), lastMorph(other.lastMorph), creatureRequestId(other.creatureRequestId),
-      morphApplyRequestId(other.morphApplyRequestId), morphSub2f8(other.morphSub2f8), morphSub2fc(other.morphSub2fc),
-      screenshotPaperdoll(other.screenshotPaperdoll), sync310(other.sync310),
-      creatureSelectionMode(other.creatureSelectionMode)
+      headMorphModel(other.headMorphModel), headMorphPartNames(other.headMorphPartNames),
+      morphRecipe(other.morphRecipe), keptMorphWeights(other.keptMorphWeights), sliderValues(other.sliderValues),
+      tattoos(other.tattoos), lister2d0(other.lister2d0), renderTargetWidth(other.renderTargetWidth),
+      renderTargetHeight(other.renderTargetHeight), commands(other.commands), lastMorph(other.lastMorph),
+      creatureRequestId(other.creatureRequestId), morphApplyRequestId(other.morphApplyRequestId),
+      morphSub2f8(other.morphSub2f8), morphSub2fc(other.morphSub2fc), screenshotPaperdoll(other.screenshotPaperdoll),
+      sync310(other.sync310), creatureSelectionMode(other.creatureSelectionMode)
 {
 }
 
@@ -2619,7 +2619,7 @@ GUI::GUIPaperdoll::GUIPaperdoll(int width, int height)
       cameraPosition(0.0f, 0.0f, 0.0f), cameraTargetPosition(0.0f, 0.0f, 0.0f), cameraPivot(0.0f, 0.0f, 0.0f),
       cameraOrientation(0.0f, 0.0f, 0.0f, 1.0f), cameraTargetOrientation(0.0f, 0.0f, 0.0f, 1.0f), cameraBlendActive(0),
       snapNextCameraPreset(1), cameraBlendElapsed(0.0f), idleAnimationTimer(rand() % 40u + 10.0f), headMorphModel(0),
-      vec1D4(0), morphRecipe(0), vec1E8(0), tattoos(0), lister2d0(0), renderTargetWidth(width),
+      headMorphPartNames(0), morphRecipe(0), keptMorphWeights(0), tattoos(0), lister2d0(0), renderTargetWidth(width),
       renderTargetHeight(height), commands(0), lastMorph(0), creatureRequestId(0), morphApplyRequestId(0),
       morphSub2f8(0), morphSub2fc(0), screenshotPaperdoll(0), sync310(0), creatureSelectionMode(0)
 {

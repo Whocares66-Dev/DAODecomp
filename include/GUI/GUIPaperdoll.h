@@ -486,35 +486,35 @@ class GUIPaperdoll : public SmartData::SmartObject
         cameraMode; // +0x144
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        hasTattoo;                                               // +0x154
-    float cameraPitch;                                           // +0x164
-    Vector3f cameraPosition;                                     // +0x170
-    Vector3f cameraTargetPosition;                               // +0x180
-    Vector3f cameraPivot;                                        // +0x190
-    Quaternion cameraOrientation;                                // +0x1A0
-    Quaternion cameraTargetOrientation;                          // +0x1B0
-    int cameraBlendActive;                                       // +0x1C0
-    int snapNextCameraPreset;                                    // +0x1C4
-    float cameraBlendElapsed;                                    // +0x1C8
-    float idleAnimationTimer;                                    // +0x1CC
-    GraphicsStructures::Object *headMorphModel;                  // +0x1D0
-    ECBase::ECDynArray<ECBase::ECString> vec1D4;                 // +0x1D4
-    HeadPreset *morphRecipe;                                     // +0x1E4
-    ECBase::ECDynArray<HeadPreset::ModelWeight> vec1E8;          // +0x1E8
-    SliderValues sliderValues;                                   // +0x1F8
-    ECBase::ECDynArray<TattooEntry> tattoos;                     // +0x2C0
-    IPaperdollLister *lister2d0;                                 // +0x2D0
-    int renderTargetWidth;                                       // +0x2D4
-    int renderTargetHeight;                                      // +0x2D8
-    ECBase::ECDynArray<Command *> commands;                      // +0x2DC
-    CommandCreateMorph *lastMorph;                               // +0x2EC
-    int creatureRequestId;                                       // +0x2F0
-    int morphApplyRequestId;                                     // +0x2F4
-    GraphicsStructures::Object *morphSub2f8;                     // +0x2F8
-    ECBase::ECDynArray<ECBase::ECString> morphSub2fc;            // +0x2FC
-    GUIPaperdoll *screenshotPaperdoll;                           // +0x30C
-    Multithreading::SynchSafePointer<Graphics::Texture> sync310; // +0x310
-    int creatureSelectionMode;                                   // +0x318
+        hasTattoo;                                                // +0x154
+    float cameraPitch;                                            // +0x164
+    Vector3f cameraPosition;                                      // +0x170
+    Vector3f cameraTargetPosition;                                // +0x180
+    Vector3f cameraPivot;                                         // +0x190
+    Quaternion cameraOrientation;                                 // +0x1A0
+    Quaternion cameraTargetOrientation;                           // +0x1B0
+    int cameraBlendActive;                                        // +0x1C0
+    int snapNextCameraPreset;                                     // +0x1C4
+    float cameraBlendElapsed;                                     // +0x1C8
+    float idleAnimationTimer;                                     // +0x1CC
+    GraphicsStructures::Object *headMorphModel;                   // +0x1D0
+    ECBase::ECDynArray<ECBase::ECString> headMorphPartNames;      // +0x1D4
+    HeadPreset *morphRecipe;                                      // +0x1E4
+    ECBase::ECDynArray<HeadPreset::ModelWeight> keptMorphWeights; // +0x1E8
+    SliderValues sliderValues;                                    // +0x1F8
+    ECBase::ECDynArray<TattooEntry> tattoos;                      // +0x2C0
+    IPaperdollLister *lister2d0;                                  // +0x2D0
+    int renderTargetWidth;                                        // +0x2D4
+    int renderTargetHeight;                                       // +0x2D8
+    ECBase::ECDynArray<Command *> commands;                       // +0x2DC
+    CommandCreateMorph *lastMorph;                                // +0x2EC
+    int creatureRequestId;                                        // +0x2F0
+    int morphApplyRequestId;                                      // +0x2F4
+    GraphicsStructures::Object *morphSub2f8;                      // +0x2F8
+    ECBase::ECDynArray<ECBase::ECString> morphSub2fc;             // +0x2FC
+    GUIPaperdoll *screenshotPaperdoll;                            // +0x30C
+    Multithreading::SynchSafePointer<Graphics::Texture> sync310;  // +0x310
+    int creatureSelectionMode;                                    // +0x318
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h).

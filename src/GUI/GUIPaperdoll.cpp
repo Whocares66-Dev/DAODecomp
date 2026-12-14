@@ -2835,7 +2835,7 @@ void GUI::GUIPaperdoll::ApplySliderValues(float *values, bool keep)
 {
     if (keep)
     {
-        morphRecipe->weights = vec1E8;
+        morphRecipe->weights = keptMorphWeights;
     }
 
     const float *sliders = values;
@@ -3054,7 +3054,7 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
 
     BuildMorphRecipe(&preset);
     morphUpdatesSuspended = 0;
-    ComposeMorphTask::ReloadPartModel(&headMorphModel, &preset.names, &vec1D4);
+    ComposeMorphTask::ReloadPartModel(&headMorphModel, &preset.names, &headMorphPartNames);
     GetGraphicsStructures()->AddObjectMorphTargets(headMorphModel, L"Head_Morph", &preset);
     CAppearance *appearance = paperCreature.Get()->appearance;
     appearance->morphRef = *headMorphModel->GetMorphSafePointer();
@@ -3200,7 +3200,7 @@ void GUI::GUIPaperdoll::KeepNonSliderTargets()
 {
     float values[50] = {0.0f};
     ApplySliderValues(values, false);
-    vec1E8 = morphRecipe->weights;
+    keptMorphWeights = morphRecipe->weights;
 }
 
 // FUNCTION: 0x0080AB80
