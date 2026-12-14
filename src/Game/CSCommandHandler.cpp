@@ -473,13 +473,12 @@ int CSCommandHandler::Start(CCObject *object, Command *command)
         unsigned int idx = command->type;
         if (startHandlers[idx] != 0)
         {
-            CCObject *obj = object;
-            if (obj->currentActionQueue != 0)
+            if (object->currentActionQueue != 0)
             {
-                obj->currentActionQueue->command = command;
+                object->currentActionQueue->command = command;
             }
-            obj->OnCommandStarted(command->type);
-            return (this->*startHandlers[idx])(command, obj);
+            object->OnCommandStarted(command->type);
+            return (this->*startHandlers[idx])(command, object);
         }
     }
     return 0;
@@ -912,8 +911,7 @@ void CSCommandHandler::SendCommandComplete(Command *command, CCObject *object)
         SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                              SmartData::ObserverNotification> *attr = &object->CGameObject_data;
         unsigned int creator = attr->Get();
-        Command *src = command;
-        CDataArrays *integers = src->data;
+        CDataArrays *integers = command->data;
         int obj = -1;
         if (integers != 0)
         {
@@ -924,9 +922,9 @@ void CSCommandHandler::SendCommandComplete(Command *command, CCObject *object)
         ev->creator = creator;
         ev->SetObject(0, creator);
         ev->SetObject(1, obj);
-        ev->SetInteger(0, src->type);
+        ev->SetInteger(0, command->type);
         ev->SetInteger(1, endResult);
-        if (src->type == ScriptConst::COMMAND_TYPE_USE_ABILITY)
+        if (command->type == ScriptConst::COMMAND_TYPE_USE_ABILITY)
         {
             ev->SetInteger(2, integers->GetInteger(0));
         }
@@ -1367,14 +1365,13 @@ int CSCommandHandler::GetMovementMode(CCCreature *creature, unsigned int command
     int mode = 0;
     if (movingCommandTypes.VectorContains(commandType))
     {
-        CCCreature *c = creature;
-        if (c->IsInCombat())
+        if (creature->IsInCombat())
         {
             mode = 1;
         }
         else
         {
-            unsigned char flag = c->combatData->templateWeaponsDrawn;
+            unsigned char flag = creature->combatData->templateWeaponsDrawn;
             mode = flag ? 1 : 2;
         }
     }

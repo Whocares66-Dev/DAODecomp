@@ -1508,18 +1508,16 @@ void Journal::AddCodexEntry(int groupId, const ECBase::ECString &entryName, cons
 void Journal::UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, const LocString *text, bool updated,
                                bool notify, bool uber)
 {
-    ECBase::ECString *entryResRef = resref;
-    const LocString *description = text;
     ECBase::ECDynArray<CodexGroup *> *list = codexGroups.GetValueAddress();
     for (unsigned int i = 0; i < list->size(); i++)
     {
         if ((*list)[i] != 0)
         {
-            CodexEntry *entry = (*list)[i]->FindEntry(entryResRef);
+            CodexEntry *entry = (*list)[i]->FindEntry(resref);
             if (entry != 0)
             {
                 bool locked = entry->locked.Get();
-                entry->SetDescription(flag, *description, updated);
+                entry->SetDescription(flag, *text, updated);
                 if (updated)
                 {
                     *(*list)[i]->updated.GetValueAddress() = true;
@@ -1553,13 +1551,13 @@ void Journal::UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, cons
                             party = g_clientExoApp->GetParty();
                             LocString *ls = entry->name.GetValueAddress();
                             ECBase::ECString *lt = ls->GetText();
-                            party->notifications.AddUberCodexAlert(entryResRef, lt);
+                            party->notifications.AddUberCodexAlert(resref, lt);
                         }
                         else
                         {
                         normalAlert:
                             party = g_clientExoApp->GetParty();
-                            party->notifications.AddCodexAlert(entryResRef, 0);
+                            party->notifications.AddCodexAlert(resref, 0);
                         }
 
                         AIMaster *ai;
@@ -1571,7 +1569,7 @@ void Journal::UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, cons
                             CScriptEvent *ev = new CScriptEvent();
                             ev->type = ScriptConst::EVENT_TYPE_CODEX_CHANGED;
                             ev->creator = moduleId;
-                            ev->SetString(0, entryResRef);
+                            ev->SetString(0, resref);
                             if (locked && !entry->locked.Get())
                             {
                                 ev->SetInteger(0, 1);
@@ -1582,7 +1580,7 @@ void Journal::UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, cons
                             }
                             LocString *name = entry->name.GetValueAddress();
                             ev->SetInteger(1, name->stringId);
-                            ev->SetInteger(2, description->stringId);
+                            ev->SetInteger(2, text->stringId);
                             ai->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
                         }
                     }
@@ -1626,11 +1624,10 @@ void Journal::BuildChanterBoard(int requestedBoardId)
         ECBase::ECString boardName;
         ECBase::ECString description;
         int descriptionId = 0;
-        int row = requestedBoardId;
         bool validBoard;
-        if (table->GetStringByRowId(row, 0xdd5e6f00, &boardName) &&
-            table->GetStringByRowId(row, 0xb49ca166, &description) &&
-            table->GetIntByRowId(row, 0x46e25c69, &descriptionId))
+        if (table->GetStringByRowId(requestedBoardId, 0xdd5e6f00, &boardName) &&
+            table->GetStringByRowId(requestedBoardId, 0xb49ca166, &description) &&
+            table->GetIntByRowId(requestedBoardId, 0x46e25c69, &descriptionId))
         {
             validBoard = true;
         }
@@ -1670,7 +1667,7 @@ void Journal::BuildChanterBoard(int requestedBoardId)
                     int rowId = 0;
                     int boardId = 0;
                     table->GetIntByIndices(i, 0, &rowId);
-                    if (table->GetIntByRowId(rowId, 0xe24463ff, &boardId) && boardId == row)
+                    if (table->GetIntByRowId(rowId, 0xe24463ff, &boardId) && boardId == requestedBoardId)
                     {
                         int visibleFlag = 0;
                         int acceptedFlag = 0;
@@ -1786,14 +1783,13 @@ void Journal::UpdateEntry(const ECBase::ECString &resRef, const LocString &name,
         for (unsigned int i = 0; i < orphans.InlineSize(); ++i)
         {
             JournalEntry *orphan = orphans[i];
-            JournalEntry *removal = orphan;
             ECBase::ECString *parent = orphan->parentPlot.GetValueAddress();
             if (parent->EqualsNoCase(resRef))
             {
                 UpdateEntry(*orphan->resRef.GetValueAddress(), *orphan->title.GetValueAddress(),
                             *orphan->description.GetValueAddress(), *parent, *orphan->areaTag.GetValueAddress(),
                             *orphan->offerId.GetValueAddress(), L"", false, true);
-                orphans.RemoveValue(removal);
+                orphans.RemoveValue(orphan);
                 delete orphan;
                 --i;
             }

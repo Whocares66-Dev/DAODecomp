@@ -292,8 +292,7 @@ ItemLocationKey Equipment::FindItemLocation(CCItem *item)
 // FUNCTION: 0x00797D10
 void Equipment::OnItemAdded(ItemMove *move)
 {
-    CCCreature *creature = owner;
-    if (creature != 0)
+    if (owner != 0)
     {
         unsigned int set = move->key.set;
         if (set >= GetSetCount())
@@ -301,7 +300,7 @@ void Equipment::OnItemAdded(ItemMove *move)
         if (set == activeWeaponSet.Get())
         {
             if (move->itemChanged == 0)
-                creature->OnItemEquipped(move->item, move->key.slot);
+                owner->OnItemEquipped(move->item, move->key.slot);
         }
         else if (set < GetSetCount())
         {
@@ -324,14 +323,13 @@ void Equipment::OnItemAdded(ItemMove *move)
 // FUNCTION: 0x00797E20
 inline void Equipment::OnItemRemoved(ItemMove *move)
 {
-    CCCreature *creature = owner;
-    if (creature != 0)
+    if (owner != 0)
     {
         unsigned int set = move->key.set;
         if (set >= GetSetCount())
             set = activeWeaponSet.Get();
         if (set == activeWeaponSet.Get() && move->itemChanged == 0)
-            creature->OnItemUnequipped(move->item, move->key.slot);
+            owner->OnItemUnequipped(move->item, move->key.slot);
 
         int ammo = 0;
         g_rules->GetInt(6, move->item->baseItemRow, 0xe6203b7e, &ammo);

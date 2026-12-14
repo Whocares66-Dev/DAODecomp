@@ -372,15 +372,14 @@ void CreaturePropertyDepletable::WriteToSave(Gff4::BlockRef *save)
 // FUNCTION: 0x0079CAD0
 void CreaturePropertyDepletable::Regenerate(int mode)
 {
-    CreatureProperties *props = owner;
-    if (!props || noRegeneration)
+    if (!owner || noRegeneration)
         return;
     if (mode == 0)
     {
         int propertyId = regenerationPropertyNonCombat;
         if (propertyId > 0)
         {
-            AddCurrent(props->GetTotal(propertyId));
+            AddCurrent(owner->GetTotal(propertyId));
             return;
         }
     }
@@ -389,7 +388,7 @@ void CreaturePropertyDepletable::Regenerate(int mode)
         int propertyId = regenerationPropertyCombat;
         if (propertyId > 0)
         {
-            AddCurrent(props->GetTotal(propertyId));
+            AddCurrent(owner->GetTotal(propertyId));
         }
     }
 }

@@ -234,7 +234,6 @@ static inline const wchar_t *ReadPlotString(const Gff4::StructReader &reader, un
 Gff4::StructReader *Plots::FindFlagStruct(Gff4::StructReader *out, unsigned int plotIndex, int flagId)
 {
     Gff4::ListReader list = ReadStructList(GetPlotStruct(plotIndex), Gff4::FieldId::PlotFlags);
-    int target = flagId;
     unsigned int i;
     for (i = 0; i < Gff4::ListCount(list); i++)
     {
@@ -242,7 +241,7 @@ Gff4::StructReader *Plots::FindFlagStruct(Gff4::StructReader *out, unsigned int 
         plotIndex = 0;
         Gff4::TemplateView view;
         Gff4::Field *f = flag.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotFlagID);
-        if (flag.ReadDword(f, &plotIndex) == target)
+        if (flag.ReadDword(f, &plotIndex) == flagId)
         {
             *out = flag;
             return out;

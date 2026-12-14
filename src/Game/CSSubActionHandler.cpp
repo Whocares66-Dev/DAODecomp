@@ -1804,9 +1804,8 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, Math::V
                 snap.area = obj->GetArea();
                 snap.position.v = obj->position.v;
                 snap.direction.v = obj->orientation.v;
-                CClientExoApp *app = g_clientExoApp;
                 unsigned id = mc->moveTargetId;
-                snap.target = app->GetObjectById(id);
+                snap.target = g_clientExoApp->GetObjectById(id);
                 mc->Update(&snap);
                 obj->SetOrientation(&snap.direction);
             }
