@@ -26,7 +26,7 @@ class SoundEmitter
     // inline in the engine (CCCreature::UpdateSoundEmitters 0x006AA4D0): stores
     // the position when it changed and marks the emitter dirty (AnimBase::SetPosition 0x00A5CDF0: the store goes
     // through the member's address, so the later `dirty` store's `this` load stays below it)
-    __forceinline void SetPosition(Math::Vector4f &p)
+    void SetPosition(Math::Vector4f &p)
     {
         if (Vector3::NotEquals(&position, &p))
         {
