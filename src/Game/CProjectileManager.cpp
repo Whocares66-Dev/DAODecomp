@@ -70,11 +70,11 @@ inline ProjectileInitTask::ProjectileInitTask(CProjectile *projectile, CCArea *a
 unsigned int CProjectileManager::PickTargetHook(int result)
 {
     FixedArray<int> *p = &hitHooks;
-    if (result == 3)
+    if (result == ScriptConst::COMBAT_RESULT_MISS)
     {
         p = &missHooks;
     }
-    else if (result == 4)
+    else if (result == ScriptConst::COMBAT_RESULT_DEATHBLOW)
     {
         p = &result4Hooks;
     }

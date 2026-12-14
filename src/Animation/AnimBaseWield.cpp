@@ -11,6 +11,7 @@
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
 #include "Physics/PhysicsObject.h"
 #include "Math/Math.h"
+#include "Game/ScriptConstants.h"
 
 extern CRules *g_rules;
 
@@ -203,7 +204,7 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                             {
                                 offset = 0.0f;
                                 g_rules->GetFloat(2, appearance, 0x15a045b8, &offset);
-                                if (gender == 2)
+                                if (gender == ScriptConst::GENDER_FEMALE)
                                 {
                                     offset = s_femaleWeaponOffsetScale * offset;
                                 }

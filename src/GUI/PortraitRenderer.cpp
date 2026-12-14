@@ -17,6 +17,7 @@
 #include "SaveGame.h"
 #include "TexManager/TextureManager.h"
 #include <dao_x87.h>
+#include "Game/ScriptConstants.h"
 
 extern CRules *g_rules;
 
@@ -405,7 +406,7 @@ void PortraitRenderer::RefreshClone(CAppearance *appearance)
             sourceCreature->ForScript_IsHumanoid())
         {
             int animId = 0x2a5;
-            if (sourceCreature->GetGender() == 2)
+            if (sourceCreature->GetGender() == ScriptConst::GENDER_FEMALE)
             {
                 animId = 0x2a6;
             }
@@ -471,7 +472,7 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
     else
     {
         int animId = 0x2a5;
-        if (sourceCreature->GetGender() == 2)
+        if (sourceCreature->GetGender() == ScriptConst::GENDER_FEMALE)
             animId = 0x2a6;
         creature.Play(animId, 0.0f, -1.0f, true);
         creature.GetAnimation()->SetAnimationTimeById(animId, sourceCreature->portraitProperties.Get()->expressionTime);

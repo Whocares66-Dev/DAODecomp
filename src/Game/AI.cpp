@@ -88,7 +88,7 @@ float __cdecl GameModes::DistanceToFocus2D(Math::Vector4f *position)
 // FUNCTION: 0x007C4A60
 unsigned char __cdecl EffectsHolder::ShouldStartEffectVisual(CGameEffect *effect, SEffectsHolder *target)
 {
-    if (effect->durationType == 1 && target->GetModelLodLevel() > 2)
+    if (effect->durationType == ScriptConst::EFFECT_DURATION_TYPE_INSTANT && target->GetModelLodLevel() > 2)
         return 0;
     return 1;
 }

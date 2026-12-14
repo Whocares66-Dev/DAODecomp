@@ -105,7 +105,7 @@ void CAppearance::SetGender(unsigned char g)
         gender = g;
         return;
     }
-    gender = 1;
+    gender = ScriptConst::GENDER_MALE;
 }
 
 // FUNCTION: 0x00747BA0
@@ -653,7 +653,7 @@ void CAppearance::SizeFromAprBase(unsigned short type)
     float radius = 0.6f;
     float height = 1.8f;
     g_rules->GetFloat(2, type, 0xb04db298, &radius);
-    if (gender == 2)
+    if (gender == ScriptConst::GENDER_FEMALE)
     {
         g_rules->GetFloat(2, appearanceType, 0x1b23d645, &height);
     }

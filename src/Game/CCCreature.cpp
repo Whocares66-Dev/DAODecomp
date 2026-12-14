@@ -2058,7 +2058,7 @@ bool __cdecl AnimBase::LoadAppearanceTree(AnimBase *animBase, int row, int arg3,
     bool hasNew = g_rules->GetString(2, arg3, columnHash, &newTree);
     bool changed = false;
 
-    if (hasOld && gender2 == 2 && oldTree.size() != 0)
+    if (hasOld && gender2 == ScriptConst::GENDER_FEMALE && oldTree.size() != 0)
     {
         unsigned int idx = oldTree.find(L'.', 0);
         if (idx != 0xffffffff)
@@ -2070,7 +2070,7 @@ bool __cdecl AnimBase::LoadAppearanceTree(AnimBase *animBase, int row, int arg3,
             }
         }
     }
-    if (hasNew && gender == 2 && newTree.size() != 0)
+    if (hasNew && gender == ScriptConst::GENDER_FEMALE && newTree.size() != 0)
     {
         unsigned int idx = newTree.find(L'.', 0);
         if (idx != 0xffffffff)
@@ -3385,7 +3385,7 @@ bool CCCreature::GetSwingResults(int *result, int *wieldMask)
                 offType = 1;
             }
             *wieldMask = 3;
-            if (GetWeaponStyle() == 2)
+            if (GetWeaponStyle() == ScriptConst::WEAPONSTYLE_DUAL)
             {
                 unsigned mask = (offType == 9);
                 mask |= (offType == 3);
@@ -4120,7 +4120,7 @@ void CCCreature::SetSelectionVfx(int row, bool force)
 // FUNCTION: 0x006A6080
 void CCCreature::RaiseAttackImpact(AnimEvent *swing, AttackRecord *impact)
 {
-    if (swing == 0 || impact == 0 || impact->result == 0)
+    if (swing == 0 || impact == 0 || impact->result == ScriptConst::COMBAT_RESULT_INVALID)
         return;
     unsigned int id = CGameObject_data.Get();
     CScriptEvent *ev = new CScriptEvent();
@@ -4132,7 +4132,7 @@ void CCCreature::RaiseAttackImpact(AnimEvent *swing, AttackRecord *impact)
     ev->SetInteger(0, impact->result);
     ev->SetInteger(1, impact->effectId);
     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, ev);
-    if (impact->result == 0 || impact->result == 3)
+    if (impact->result == ScriptConst::COMBAT_RESULT_INVALID || impact->result == ScriptConst::COMBAT_RESULT_MISS)
         return;
     Equipment *eq = equipment.Get();
     CCItem *pc = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_BITE);
@@ -4331,7 +4331,7 @@ void CCCreature::SetGender(unsigned char gender)
     unsigned int b = CGameObject_data.Get();
     if (a != b)
         return;
-    if (appearance->gender == 2)
+    if (appearance->gender == ScriptConst::GENDER_FEMALE)
     {
         g_tlkTable->SetGender(DAT_00AF1111); // 1 (female)
         return;
@@ -4589,7 +4589,7 @@ bool CCCreature::HandleMessage(const DisplayFloatyMessage &msg)
     }
     bool inParty = party->IsInParty(CGameObject_data.Get()) == 1;
     int style = msg.style;
-    if (style != 1 && style != 2)
+    if (style != ScriptConst::FLOATY_HIT && style != ScriptConst::FLOATY_CRITICAL_HIT)
     {
         FloatyLayer::Get()->AddMessageFloaty(this, &msg.text, style, msg.colour, msg.duration);
         return true;
@@ -6000,9 +6000,9 @@ void CCCreature::SetCursorTargeted(bool targeted)
 bool CCCreature::PlayMissEvadeReaction(AnimEvent *event, AttackRecord *handRecord)
 {
     CCCreature *self = this;
-    if (event == 0 || handRecord == 0 || handRecord->result == 0)
+    if (event == 0 || handRecord == 0 || handRecord->result == ScriptConst::COMBAT_RESULT_INVALID)
         return false;
-    if (handRecord->result == 3)
+    if (handRecord->result == ScriptConst::COMBAT_RESULT_MISS)
     {
         CCCreature *c = g_clientExoApp->GetCreatureById(handRecord->targetId);
         if (c != 0 && c->HasAnimation(0xb5))
@@ -6311,9 +6311,9 @@ void CCCreature::ResetPooledCreature()
         if (s != 0)
         {
             CreatureProperties *props = &s->properties;
-            float v = CreatureProperties_GetFloat(props, 7);
+            float v = CreatureProperties_GetFloat(props, ScriptConst::PROPERTY_DEPLETABLE_HEALTH);
             s->SetCurrent(7, v, 1);
-            v = CreatureProperties_GetFloat(props, 8);
+            v = CreatureProperties_GetFloat(props, ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA);
             s->SetCurrent(8, v, 1);
         }
 
@@ -8227,7 +8227,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
         block.SetInt32(Gff4::FieldId::SavegameObjectImportance, importance);
     {
         Gff4::Handle reference = block.GetReferenceField(Gff4::FieldId::SavegameCreatureStats);
-        if (combatantType == 0)
+        if (combatantType == ScriptConst::CREATURE_TYPE_COMBATANT)
         {
             Gff4::BlockRef child(0, 0, 0);
             if (reference.block)
@@ -8700,7 +8700,7 @@ void CCCreature::InitMembers()
     inventory.Set(new Inventory(GameObjectIdOf(this), 9, 12));
     combatData = new CCCombatData;
     treasureCategory = 0;
-    combatantType = 0;
+    combatantType = ScriptConst::CREATURE_TYPE_COMBATANT;
     unkC10 = 0;
     unkC14 = 0;
     noPermanentDeath = 0;
@@ -9587,7 +9587,7 @@ loadProjectile:
             mh = GetMainHandAttackRecord();
             mh->targetId = -1;
             mh->effectId = -1;
-            mh->result = 0;
+            mh->result = ScriptConst::COMBAT_RESULT_INVALID;
             Equipment *eq = equipment.Get();
             state.commandData.item = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_RANGEDAMMO);
             if (state.commandData.item != 0)
@@ -11980,7 +11980,7 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *block)
             }
         }
         {
-            if (combatantType == 0)
+            if (combatantType == ScriptConst::CREATURE_TYPE_COMBATANT)
             {
                 Gff4::Handle ref = block->GetReferenceField(Gff4::FieldId::SavegameCreatureStats);
                 Gff4::BlockRef data(0, 0, 0);

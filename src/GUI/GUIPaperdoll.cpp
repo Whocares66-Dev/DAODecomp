@@ -3390,7 +3390,7 @@ void GUI::GUIPaperdoll::BuildSliderEntries(std::vector<SliderEntry> *sliders)
         sliders->push_back(SliderEntry(57, 0x5b7e5, &GUIPaperdoll::SetPortraitExpression,
                                        &GUIPaperdoll::GetPortraitExpression, false, 0.0f, expressions));
     }
-    if (paperCreature.Get()->GetGender() == 1)
+    if (paperCreature.Get()->GetGender() == ScriptConst::GENDER_MALE)
     {
         int race = GetHeroRaceGenderIndex();
         const CharGenMorphConfig *beardConfig = CharGenMorphConfig::Get();

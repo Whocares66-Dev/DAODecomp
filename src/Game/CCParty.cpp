@@ -2343,7 +2343,7 @@ void CCParty::SetLeader(unsigned int id)
     if (creature != 0)
     {
         leader.Set(id);
-        if (creature->appearance->gender == 2)
+        if (creature->appearance->gender == ScriptConst::GENDER_FEMALE)
             g_tlkTable->SetGender(DAT_00AF1111);
         else
             g_tlkTable->SetGender(DAT_00AF1110);

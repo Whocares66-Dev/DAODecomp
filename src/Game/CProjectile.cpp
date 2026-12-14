@@ -731,7 +731,7 @@ void CProjectile::Launch()
         SetModelRotation(&GetLaunchRotation());
         animBase->SetPosition(position);
     }
-    if (GetAttackRecord()->result == 3)
+    if (GetAttackRecord()->result == ScriptConst::COMBAT_RESULT_MISS)
     {
         ScatterMissAim();
     }
@@ -1150,8 +1150,8 @@ void CProjectile::UpdateFlying(float step)
                 newPos.v = ComputeStuckPosition(hitPoint).v;
                 targetId = hitId;
                 AttackRecord *rec = GetAttackRecord();
-                if (rec->result != 3)
-                    rec->result = 5;
+                if (rec->result != ScriptConst::COMBAT_RESULT_MISS)
+                    rec->result = ScriptConst::COMBAT_RESULT_BLOCKED;
             }
         }
         SetPosition(&newPos, false);

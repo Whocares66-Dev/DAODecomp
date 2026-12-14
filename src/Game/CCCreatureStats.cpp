@@ -886,7 +886,7 @@ void CCCreatureStats::ApplyPassive(unsigned int ability, int condition, bool app
         if (apply && propertyId == 7 && previousMaxHealth != maxHealth &&
             static_cast<int>(current) == previousMaxHealth)
         {
-            float now = properties.GetCurrent(7);
+            float now = properties.GetCurrent(ScriptConst::PROPERTY_DEPLETABLE_HEALTH);
             SetCurrent(propertyId, now + modifier, 0);
         }
     }
@@ -916,8 +916,8 @@ void CCCreatureStats::ReapplyPassivesForCondition()
 // FUNCTION: 0x0071BA40
 void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)
 {
-    float a = InlineGetCurrent(properties, 7);
-    float b = InlineGetCurrent(properties, 8);
+    float a = InlineGetCurrent(properties, ScriptConst::PROPERTY_DEPLETABLE_HEALTH);
+    float b = InlineGetCurrent(properties, ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA);
     ECBase::ECDynArray<unsigned int> *p = talents;
     int n = 4;
     do
@@ -976,9 +976,9 @@ void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)
         }
         ++p;
     } while (--n);
-    if (a != InlineGetCurrentDirect(properties, 7))
+    if (a != InlineGetCurrentDirect(properties, ScriptConst::PROPERTY_DEPLETABLE_HEALTH))
         SetCurrent(7, a, 1);
-    if (b != InlineGetCurrentDirect(properties, 8))
+    if (b != InlineGetCurrentDirect(properties, ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA))
         SetCurrent(8, b, 1);
 }
 
@@ -1443,7 +1443,7 @@ int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, const ECBase:
     double modifier = InlineGetModifier(properties, 41);
     float factor = modifier * 0.01f + 1.0;
     cost = factor * cost;
-    float current = InlineGetCurrent(properties, 8);
+    float current = InlineGetCurrent(properties, ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA);
     if (current < cost)
     {
         if (!activeModalAbilities.VectorContains(0x29cc))

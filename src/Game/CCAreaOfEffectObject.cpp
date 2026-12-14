@@ -684,7 +684,7 @@ CCAreaOfEffectObject::CCAreaOfEffectObject(unsigned int id)
     creatorId = DAT_00B5940C;
     corners = 0;
     durationMs = 0;
-    durationType = 3;
+    durationType = ScriptConst::EFFECT_DURATION_TYPE_PERMANENT;
     g_clientExoApp->aiMaster->SetAILevel(this, 0);
     CCObject::SetVisible(true);
     spellLevel = 0;

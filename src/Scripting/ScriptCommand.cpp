@@ -8259,7 +8259,7 @@ int CVirtualMachineCommands::ADDITEMVFX(int, int)
     CGameEffect *effect = new CGameEffect(4);
     if (effect != 0)
     {
-        effect->durationType = 3;
+        effect->durationType = ScriptConst::EFFECT_DURATION_TYPE_PERMANENT;
         effect->SetInteger(0, duration);
         CGameEffect::SetCreatorFromObjectId(effect, objectId);
         CCObject *obj = g_clientExoApp->GetObjectById(objectId);
@@ -12804,13 +12804,13 @@ void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *struc
         int durationType = data->durationType;
         switch (durationType)
         {
-        case 1:
+        case ScriptConst::EFFECT_DURATION_TYPE_INSTANT:
             ECString::Format(value, L"DURATION_TYPE_INSTANT");
             break;
-        case 2:
+        case ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY:
             ECString::Format(value, L"DURATION_TYPE_TEMPORARY");
             break;
-        case 3:
+        case ScriptConst::EFFECT_DURATION_TYPE_PERMANENT:
             ECString::Format(value, L"DURATION_TYPE_PERMANENT");
             break;
         case 4:
@@ -17720,7 +17720,7 @@ int CVirtualMachineCommands::REMOVEEFFECT(int, int)
         return Scripting::VMError::StackUnderflow;
     CGameObject *go = g_clientExoApp->GetGameObjectById(objId);
     EffectsHolder *h = go->AsEffectsHolder();
-    if (h != 0 && obj != 0 && obj->durationType != 6 && obj->durationType != 5)
+    if (h != 0 && obj != 0 && obj->durationType != ScriptConst::EFFECT_DURATION_TYPE_DEATH && obj->durationType != 5)
     {
         h->RemoveMatchingEffects(&EffectMatcherVector(&EffectMatcherVector::IdIs, obj->id, false), false);
     }

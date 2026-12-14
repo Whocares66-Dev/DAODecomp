@@ -4,6 +4,7 @@
 #include "MovementAnimController.h"
 #include "GdaTables.h"
 #include "Math/Matrix4x4fArray.h"
+#include "Game/ScriptConstants.h"
 
 // out of line in the exe (0x004C3F90)
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
@@ -850,7 +851,7 @@ void MovementAnimController::LoadAppearance(unsigned short appearanceRow, char g
         {
             combatTreeName.resize(combatTreeName.size() - 4);
         }
-        if (foundTrees && gender == 2)
+        if (foundTrees && gender == ScriptConst::GENDER_FEMALE)
         {
             bool hasFemaleTree;
             hasFemaleTree = ECResMan::Manager()->HasResource(movementTreeName + L"_fem.anb");
