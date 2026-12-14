@@ -154,17 +154,12 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
     }
 
     {
-        Math::Vector4f forceStep;
-
         const Math::Vector4f initialVelocity(velocity.simd);
         float accelerationStep = settings->acceleration * dt;
         float halfAccelerationStep = accelerationStep * 0.5;
-        forceStep.x = settings->worldAcceleration.x * dt;
-        forceStep.y = settings->worldAcceleration.y * dt;
-        forceStep.z = settings->worldAcceleration.z * dt;
-        motion.intermediateVelocity.x = forceStep.x * 0.5;
-        motion.intermediateVelocity.y = forceStep.y * 0.5;
-        motion.intermediateVelocity.z = forceStep.z * 0.5;
+        const Math::Vector4f forceStep(settings->worldAcceleration.x * dt, settings->worldAcceleration.y * dt,
+                                       settings->worldAcceleration.z * dt);
+        SetXYZ(motion.intermediateVelocity, forceStep.x * 0.5, forceStep.y * 0.5, forceStep.z * 0.5);
         const Vector3f initialPosition(position);
         ScaleXYZ(motion.delta, initialVelocity, accelerationStep);
 
