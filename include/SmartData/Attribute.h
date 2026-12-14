@@ -80,7 +80,7 @@ class Attribute : public IAttribute, public L<T>, public S<T>, public N
     // out of line, const (operator== below calls it on const attributes):
     // 0x0053CC40 (mov eax, [ecx+0xC]; 4-byte values), <bool> 0x00838210,
     // <short> 0x00424010, <float> 0x00478290
-    T Get() const throw();
+    T Get() const;
     T &GetRef()
     {
         return this->value;
@@ -628,8 +628,7 @@ Attribute<T, L, S, N>::Attribute(const Attribute &other) throw() : S<T>(other.va
 {
 }
 
-template <class T, template <class> class L, template <class> class S, class N>
-T Attribute<T, L, S, N>::Get() const throw()
+template <class T, template <class> class L, template <class> class S, class N> T Attribute<T, L, S, N>::Get() const
 {
     return this->value;
 }
@@ -1161,7 +1160,6 @@ Attribute<ECBase::ECString, L, S, N> *Attribute<ECBase::ECString, L, S, N>::Set(
 // unit that emits the short attribute vtable to generate the same register allocation.
 template <>
 inline __declspec(noinline) short Attribute<short, NoMemberLookup, InternalStorage, ObserverNotification>::Get() const
-    throw()
 {
     return value;
 }
@@ -1170,7 +1168,7 @@ template <> ECBase::ECString Attribute<int, NoMemberLookup, InternalStorage, Obs
 template <> ECBase::ECString Attribute<unsigned int, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
 template <> ECBase::ECString Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
 
-template <> float Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::Get() const throw();
+template <> float Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::Get() const;
 template <> inline float *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetValueAddress()
 {
     return 0;

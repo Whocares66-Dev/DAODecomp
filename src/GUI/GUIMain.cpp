@@ -3,7 +3,7 @@
 #include "SmartData/TokenManager.h"
 
 extern template SmartData::Attribute<float>::~Attribute();
-extern template SmartData::Attribute<float>::Attribute(const SmartData::Attribute<float> &) throw();
+extern template SmartData::Attribute<float>::Attribute(const SmartData::Attribute<float> &);
 
 namespace GUI
 {

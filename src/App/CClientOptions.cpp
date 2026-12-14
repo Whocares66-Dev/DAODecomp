@@ -93,8 +93,7 @@ static inline const wchar_t &PathCharacter(const ECBase::ECString &path, unsigne
 }
 
 template <>
-inline __declspec(noinline) SmartData::Attribute<float>::Attribute(const float &value) throw()
-    : InternalStorage<float>(value)
+inline __declspec(noinline) SmartData::Attribute<float>::Attribute(const float &value) : InternalStorage<float>(value)
 {
 }
 

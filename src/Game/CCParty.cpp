@@ -90,7 +90,7 @@ Messages::ClassInfo CCParty::s_classInfo = {-1, 0};
 
 extern const unsigned int DAT_00B0577C = 0U;
 
-template CCCreature *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Get() const throw();
+template CCCreature *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Get() const;
 
 extern template Backpack **SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
 

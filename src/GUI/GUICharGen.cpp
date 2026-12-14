@@ -61,8 +61,8 @@ extern template SmartData::Attribute<TlkString>::~Attribute();
 // Keep the constructor in Data/Attribute.cpp. If VC8 sees that it ignores the value,
 // AppearanceSlider reuses the value parameter's slot for this at 0x00737460.
 extern template SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::Attribute(
-    const float &) throw();
-extern template SmartData::Attribute<float>::Attribute(const float &) throw();
+    const float &);
+extern template SmartData::Attribute<float>::Attribute(const float &);
 extern template SmartData::Attribute<float>::~Attribute();
 extern template SmartData::Attribute<ECBase::ECString>::~Attribute();
 extern template SmartData::Attribute<ECBase::ECString>::Attribute(const SmartData::Attribute<ECBase::ECString> &);
@@ -871,7 +871,7 @@ void CharGenUpdateBeardMessage::vf20(int, int, int, int)
 // FUNCTION: 0x00735990 SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::CustomStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x007359F0
-template <> float SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::Get() const throw()
+template <> float SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::Get() const
 {
     return getter->Call();
 }
