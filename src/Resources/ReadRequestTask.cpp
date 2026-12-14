@@ -39,28 +39,28 @@ ECResMan::ReadRequestTask::~ReadRequestTask()
 }
 
 // FUNCTION: 0x004E9BF0
-void ECResMan::ReadRequestTask::Init(ECFileAccess::FileAccess *file, int a1, int a2, Multithreading::Task *a3,
-                                     unsigned int a4, unsigned int a5)
+void ECResMan::ReadRequestTask::Init(ECFileAccess::FileAccess *file, int priority, int accessHint,
+                                     Multithreading::Task *waiter, unsigned int poolId, unsigned int a5)
 {
     this->file = file;
-    waiter = a3;
-    poolId = a4;
+    this->waiter = waiter;
+    this->poolId = poolId;
     unk40 = a5;
-    accessHint = a2;
-    queuePriority = a1;
+    this->accessHint = accessHint;
+    queuePriority = priority;
 }
 
 // FUNCTION: 0x004E9C20
-void ECResMan::ReadRequestTask::InitWithPath(const ECBase::ECString &path, int a1, int a2, Multithreading::Task *a3,
-                                             unsigned int a4, unsigned int a5)
+void ECResMan::ReadRequestTask::InitWithPath(const ECBase::ECString &path, int priority, int accessHint,
+                                             Multithreading::Task *waiter, unsigned int poolId, unsigned int a5)
 {
     file = 0;
     name = path;
-    waiter = a3;
-    poolId = a4;
+    this->waiter = waiter;
+    this->poolId = poolId;
     unk40 = a5;
-    accessHint = a2;
-    queuePriority = a1;
+    this->accessHint = accessHint;
+    queuePriority = priority;
 }
 
 // FUNCTION: 0x004E9C60 ECBase::ECDynArray<ECResMan::ReadRequestTask *>::At
@@ -69,7 +69,7 @@ void ECResMan::ReadRequestTask::InitWithPath(const ECBase::ECString &path, int a
 // FUNCTION: 0x004E9DD0 ChunkPool<ECResMan::ReadRequestTask>::ReleaseAll
 
 // FUNCTION: 0x004E9E20
-int ECResMan::ReadRequestTask::Execute(float param_1)
+int ECResMan::ReadRequestTask::Execute(float dt)
 {
     ECMemory::PoolScope scope(this->poolId);
     if (this->statusTask == 0)
@@ -120,25 +120,25 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
 // FUNCTION: 0x004EA2B0 ChunkPool<ECResMan::ReadRequestTask>::AcquireAndInit
 
 // FUNCTION: 0x004EA310
-ECResMan::ReadRequestTask *ECResMan::ReadRequestTask::CreateForFile(ECFileAccess::FileAccess *file, int a, int b,
-                                                                    Multithreading::Task *c)
-{
-    ReadRequestTask *self = s_taskPool.AcquireAndInit();
-    if (self != 0)
-    {
-        self->Init(file, a, b, c, PoolIdTop(), GetMaxInt());
-    }
-    return self;
-}
-
-// FUNCTION: 0x004EA350
-Multithreading::Task *__cdecl ECResMan::ReadRequestTask::CreateForPath(ECBase::ECString *path, int a, int b,
-                                                                       Multithreading::Task *c)
+ECResMan::ReadRequestTask *ECResMan::ReadRequestTask::CreateForFile(ECFileAccess::FileAccess *file, int priority,
+                                                                    int accessHint, Multithreading::Task *waiter)
 {
     ReadRequestTask *task = s_taskPool.AcquireAndInit();
     if (task != 0)
     {
-        task->InitWithPath(*path, a, b, c, PoolIdTop(), GetMaxInt());
+        task->Init(file, priority, accessHint, waiter, PoolIdTop(), GetMaxInt());
+    }
+    return task;
+}
+
+// FUNCTION: 0x004EA350
+Multithreading::Task *__cdecl ECResMan::ReadRequestTask::CreateForPath(ECBase::ECString *path, int priority,
+                                                                       int accessHint, Multithreading::Task *waiter)
+{
+    ReadRequestTask *task = s_taskPool.AcquireAndInit();
+    if (task != 0)
+    {
+        task->InitWithPath(*path, priority, accessHint, waiter, PoolIdTop(), GetMaxInt());
     }
     return task;
 }
