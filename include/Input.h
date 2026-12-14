@@ -46,10 +46,10 @@ class Input
     int AppendBinding(const InputWord *key,
                       const int *input); // input: the id           // 0x00892210
     int AppendBindingPair(const InputWord *key1, const InputWord *key2, const int *input); // 0x008922A0
-    bool IsDown(const int *key);                         // 0x00892340
-    int IntValue(const int *key);                        // 0x008924F0
-    float FloatValue(const int *key);                    // 0x008925B0
-    AxisPoint *AxisPair(AxisPoint *out, const int *key); // 0x00892670
+    bool IsDown(const int *key);                                                           // 0x00892340
+    int IntValue(const int *key);                                                          // 0x008924F0
+    float FloatValue(const int *key);                                                      // 0x008925B0
+    AxisPoint *AxisPair(AxisPoint *out, const int *key);                                   // 0x00892670
 
     static void AllowModes(const ECBase::ECString &text, const ECBase::ECString *names,
                            unsigned int count); // 0x006DC880
@@ -83,12 +83,12 @@ inline float InputFloat(int key)
     return Input::Get()->FloatValue(&key);
 }
 
-__forceinline bool InputIsDown(int key)
+inline bool InputIsDown(int key)
 {
     return Input::Get()->IsDown(&key);
 }
 
-__forceinline Input::AxisPoint *InputAxisPair(Input::AxisPoint *out, int key)
+inline Input::AxisPoint *InputAxisPair(Input::AxisPoint *out, int key)
 {
     return Input::Get()->AxisPair(out, &key);
 }

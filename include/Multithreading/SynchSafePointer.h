@@ -1,5 +1,8 @@
 #pragma once
-namespace Graphics { class Texture; }
+namespace Graphics
+{
+class Texture;
+}
 
 namespace Multithreading
 {
@@ -21,7 +24,7 @@ template <class T> class SynchSafePointer
                                                   // weak pointer becomes strong and acquires the strong count
     T *Get() const;                               // 0x004621C0 (folded: mov eax,[ecx])
     bool operator==(const SynchSafePointer &other) const; // 0x00569130
-    __forceinline bool IsValid() const
+    bool IsValid() const
     {
         return target != 0;
     }
@@ -38,7 +41,8 @@ template <class T> class SynchSafePointer
 };
 template <> SynchSafePointer<Graphics::Texture>::SynchSafePointer(Graphics::Texture *object);
 template <> SynchSafePointer<Graphics::Texture>::~SynchSafePointer();
-template <> bool SynchSafePointer<Graphics::Texture>::operator==(const SynchSafePointer &other) const; // 0x00569130 (Morph.cpp)
+template <>
+bool SynchSafePointer<Graphics::Texture>::operator==(const SynchSafePointer &other) const; // 0x00569130 (Morph.cpp)
 } // namespace Multithreading
 
 // Get's body is visible to its callers (defined outside the class, so /Ob1

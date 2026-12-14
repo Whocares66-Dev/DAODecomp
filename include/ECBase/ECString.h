@@ -154,7 +154,7 @@ class ECString : public PoolString
     {
         return length();
     }
-    __forceinline wchar_t CharAt(unsigned i) const
+    wchar_t CharAt(unsigned i) const
     {
         if (i > GetLength())
             return 0;

@@ -55,7 +55,7 @@ class LocString
 
     // From 0x006CC570 (SaveLoadProxy::ReadMetaGender): the compiler-inlined
     // member-wise copy.
-    __forceinline LocString *CopyTo(LocString *d) const
+    LocString *CopyTo(LocString *d) const
     {
         d->resolved = resolved;
         d->stringId = stringId;
@@ -68,7 +68,7 @@ class LocString
 };
 
 // Copies a localised string member by member (the stored text, not a resolve).
-__forceinline void AssignLocString(LocString &dst, const LocString &src)
+inline void AssignLocString(LocString &dst, const LocString &src)
 {
     dst.resolved = src.resolved;
     dst.stringId = src.stringId;

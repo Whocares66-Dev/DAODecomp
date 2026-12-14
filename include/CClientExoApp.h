@@ -121,11 +121,11 @@ class CClientExoApp : public SmartData::SmartObject
     bool SetGUISystem(IGUISystem *sys);                                           // 0x005D4F20
     void DestroyGUISystem();                                                      // 0x005D4500
     int DeliverFrame(int sender, void *data, unsigned int size, int unconnected); // 0x005D4540 (returns 1)
-    __forceinline IGUISystem *GetGUISystem()
+    IGUISystem *GetGUISystem()
     {
         return guiSystem;
     } // inline in the exe's callers
-    __forceinline GameModeController *GetGameModeController()
+    GameModeController *GetGameModeController()
     {
         return gameModeController;
     } // inline in the exe's callers

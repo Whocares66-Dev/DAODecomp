@@ -31,13 +31,13 @@ struct Vector3
 {
     float x, y, z;
 
-    __forceinline Vector3()
+    Vector3()
     {
     }
-    __forceinline Vector3(const Vector3 &o) : x(o.x), y(o.y), z(o.z)
+    Vector3(const Vector3 &o) : x(o.x), y(o.y), z(o.z)
     {
     }
-    __forceinline Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_)
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_)
     {
     }
 
@@ -60,7 +60,7 @@ struct Vector3
     // (CCCreature::UpdateMovement 0x006BB98A/0x006BBACF/0x006BBADD pass &frame.direction).
     static Math::Vector4f *Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v);  // 0x00451A30
     static Math::Vector4f __cdecl ProjectOnto(const Math::Vector4f &a, const Math::Vector4f &b); // 0x0076EA20
-    __forceinline float Dot(const Vector3 &o) const
+    float Dot(const Vector3 &o) const
     {
         return x * o.x + y * o.y + z * o.z;
     } // inline (Length2D)
@@ -101,11 +101,11 @@ struct Vector3
 
     // Inline helpers some callers use to order their stores (no out-of-line copy
     // in the exe):
-    __forceinline void SetX(float value)
+    void SetX(float value)
     {
         x = value;
     }
-    __forceinline void SetYZ(float y_, float z_)
+    void SetYZ(float y_, float z_)
     {
         y = y_;
         z = z_;

@@ -21,7 +21,7 @@ class Matrix4x4f
         row[3] = s.row[3];
         return *this;
     }
-    __forceinline Matrix4x4f(const float *src)
+    Matrix4x4f(const float *src)
     {
         *this = *(const Matrix4x4f *)src;
     }
@@ -63,18 +63,18 @@ class Matrix4x4f
     // copies one with rep movsd. operator= 0x00451B30 copies with movaps. The
     // 4-aligned matrix with the (.., 1.1, ..) constructor 0x00A55F00 is the wind
     // code's Matrix4x4fUA.
-    __forceinline Matrix4x4f()
+    Matrix4x4f()
     {
     }
     struct Row
     {
         float x, y, z, w;
     };
-    __forceinline float *Floats()
+    float *Floats()
     {
         return m;
     }
-    __forceinline const float *Floats() const
+    const float *Floats() const
     {
         return m;
     }

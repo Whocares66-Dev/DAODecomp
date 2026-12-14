@@ -26,8 +26,8 @@ class InputModes
     void Push(const ECBase::ECString *name);
     void Deactivate(const int *slot, const ECBase::ECString &name);
 
-    GroupByName groupByName;  // +0x00
-    InputModeGroup *slots[3]; // +0xB0
+    GroupByName groupByName;          // +0x00
+    InputModeGroup *slots[3];         // +0xB0
     WStringMap<InputModeGroup *> map; // +0xBC: the pushed groups by name
 };
 
@@ -47,18 +47,18 @@ inline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
 
 // A named group pushed onto (and popped from) the input modes; the name is the
 // caller's temporary.
-__forceinline void PushInputMode(const ECBase::ECString &name)
+inline void PushInputMode(const ECBase::ECString &name)
 {
     InputModes::Get()->Push(&name);
 }
 
-__forceinline void PopInputMode(const ECBase::ECString &name)
+inline void PopInputMode(const ECBase::ECString &name)
 {
     InputModes::Get()->Pop(name);
 }
 
 // ActivateInputMode on the caller's own slot variable (no local copy).
-__forceinline void ActivateInputModeSlot(const int &slot, const ECBase::ECString &name)
+inline void ActivateInputModeSlot(const int &slot, const ECBase::ECString &name)
 {
     InputModes::Get()->Activate(&slot, name);
 }
