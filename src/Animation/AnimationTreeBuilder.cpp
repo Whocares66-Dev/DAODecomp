@@ -9,9 +9,6 @@
 #include "Gff4/FlatRef.h"
 #include "dao_vc8_intrin.h"
 
-template __declspec(noinline) void std::vector<Animation::AnimationTreeBuilder::Node>::resize(
-    unsigned int, Animation::AnimationTreeBuilder::Node);
-
 extern template void std::vector<unsigned int>::resize(unsigned int);
 
 namespace Animation
