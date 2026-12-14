@@ -2,7 +2,7 @@
 
 // EC::Cutscene::Actor: sizeof 0x560, 16-aligned (position/orientation quads sit
 // at 16-byte offsets). Constructor 0x007DFC60, destructor 0x007E04E0; the
-// member layout comes from structs.csv and the matched methods. Nested classes
+// member layout comes from the exe. Nested classes
 // (Action and its subclasses) are defined by their own headers,
 // EC/Cutscene/Actor/Action*.h.
 #include <stddef.h>
@@ -232,7 +232,7 @@ class __declspec(align(16)) Actor
     float fov;                            // +0x64
     Math::Vector4f travelSlope;           // +0x70
     int cameraTarget;                     // +0x80
-    Actor *cameraTargetActor;             // +0x84 (structs.csv: EC::Cutscene::Actor*)
+    Actor *cameraTargetActor;             // +0x84 (EC::Cutscene::Actor*)
     Math::Vector4f basePosition;          // +0x90
     Quaternion baseOrientation;           // +0xA0
     Math::Vector4f position;              // +0xB0

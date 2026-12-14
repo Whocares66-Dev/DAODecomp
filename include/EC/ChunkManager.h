@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for EC::ChunkManager: verify and fix; every
-// line is from what matched files prove. sizeof 0x590 (structs.csv / matched
-// files), 0 virtual slots own, 2 overrides.
+// sizeof 0x590; 0 virtual slots of its own, 2 overrides.
 #include "Math/Vector4f.h"
 #include "Multithreading/Mutex.h"
 #include "IAreaLayout.h"
@@ -91,7 +89,7 @@ class ChunkManager : public IAreaLayout
     // slot 0 there and in LoadExteriorChunks (0x005C8E68); UpdateRoomState
     // 0x005C8430 calls its slot 1 (Decide)
     ILayoutPolicy *layoutPolicy;
-    // +0x4E8: the viewers (structs.csv); the layout update reads each one's
+    // +0x4E8: the viewers; the layout update reads each one's
     // active flag (+0x20) and position (+0x10), EC::ChunkViewer's
     ECBase::ECDynArray<EC::ChunkViewer *> viewers;
     // +0x4F8: the active viewers, refilled from viewers by SetViewer (0x005C9968
@@ -100,22 +98,22 @@ class ChunkManager : public IAreaLayout
     ILayoutPolicy *f508;                                    // +0x508
     EC::ChunkViewer *f50C;                                  // +0x50C
     bool initialized;                                       // +0x510
-    Math::Vector4f field520;                                // +0x520 structs.csv (movaps [esi+0x520] in
+    Math::Vector4f field520;                                // +0x520 (movaps [esi+0x520] in
                                                             // Initialize, 0x005C970A)
-    IRoomLayout *layoutChunk;                               // +0x530 structs.csv
-    GraphicsStructures::SpeedTreeLibrary *speedTreeLibrary; // +0x534 structs.csv
+    IRoomLayout *layoutChunk;                               // +0x530
+    GraphicsStructures::SpeedTreeLibrary *speedTreeLibrary; // +0x534
     Graphics::IBaseObject *skydomeObject;                   // +0x538: the skydome (LoadSkydome calls
                                                             // IBaseObject::SetFlagBits)
-    GraphicsStructures::CSpeedTreeWind *speedTreeWind;      // +0x53C structs.csv
-    int lastUpdateTicks;                                    // +0x540 structs.csv
-    Math::Vector4f streamPoint;                             // +0x550 structs.csv
-    bool useViewers;                                        // +0x560 structs.csv
+    GraphicsStructures::CSpeedTreeWind *speedTreeWind;      // +0x53C
+    int lastUpdateTicks;                                    // +0x540
+    Math::Vector4f streamPoint;                             // +0x550
+    bool useViewers;                                        // +0x560
     unsigned char forceFullDetail;      // +0x561: copied from EclipseGame::forceFullDetail without a bool conversion
     Math::Vector4f lodPosition;         // +0x570
-    bool useLodPosition;                // +0x580 structs.csv
-    bool teleportLoading;               // +0x581 structs.csv
-    unsigned char pausedBeforeTeleport; // +0x582 structs.csv
-    bool loadingSceneShown;             // +0x583 structs.csv
-    bool lodUpdateDone;                 // +0x584 structs.csv
+    bool useLodPosition;                // +0x580
+    bool teleportLoading;               // +0x581
+    unsigned char pausedBeforeTeleport; // +0x582
+    bool loadingSceneShown;             // +0x583
+    bool lodUpdateDone;                 // +0x584
 };
 } // namespace EC

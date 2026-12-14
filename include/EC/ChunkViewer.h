@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for EC::ChunkViewer: verify and fix; every
-// line is from what matched files prove. sizeof 0x30 (structs.csv / matched
-// files), 0 virtual slots own, 0 overrides.
+// sizeof 0x30; 0 virtual slots of its own, 0 overrides.
 #include "Math/Vector4f.h"
 #include <stddef.h>
 class ILayoutPolicy;
@@ -18,7 +16,7 @@ class ChunkViewer
     void Update(ChunkManager *manager);                                           // 0x00455850 (Stub::NoOp_4)
 
     ILayoutPolicy *decider;  // +0x0
-    Math::Vector4f position; // +0x10 structs.csv
+    Math::Vector4f position; // +0x10
     bool active;             // +0x20
 };
 } // namespace EC
