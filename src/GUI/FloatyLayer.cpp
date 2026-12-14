@@ -17,8 +17,6 @@
 #include "OffscreenIndicatorFloaty.h"
 #include "StatsFloaty.h"
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern GUI::ScaleformManager *g_scaleformManager;
@@ -761,6 +759,13 @@ int FloatyLayer::AddMessageFloaty(CCObject *object, const ECBase::ECString *text
     return (int)id;
 }
 
+static inline Floaty *const &LookupFloaty(Map<unsigned int, Floaty *> &floaties, const unsigned int &id)
+{
+    Map<unsigned int, Floaty *>::Tree::iterator entry;
+    entry = floaties.entries.find(id);
+    return entry != floaties.entries.end() ? entry->second : floaties.defaultValue;
+}
+
 // FUNCTION: 0x0063FB80
 void FloatyLayer::SignalDamage(CCCreature *owner)
 {
@@ -776,11 +781,7 @@ void FloatyLayer::SignalDamage(CCCreature *owner)
     }
     if (!id)
         id = AddFloaty(owner, FloatyOffscreenIndicator);
-    Map<unsigned int, Floaty *>::Tree::iterator entry;
-    entry = floaties.entries.find(id);
-    Floaty *const &floaty = entry != floaties.entries.end() ? entry->second : floaties.defaultValue;
-    floaty->OnSignalDamage(owner);
-    _ReadWriteBarrier();
+    LookupFloaty(floaties, id)->OnSignalDamage(owner);
 }
 
 // FUNCTION: 0x0063FCF0
@@ -800,8 +801,7 @@ void FloatyLayer::ShowFloatyIcon(CCObject *owner, const ECBase::ECString *icon)
     if (!icon->empty())
     {
         unsigned int id = AddFloaty(owner, FloatyIcon);
-        i.it = floaties.entries.find(id);
-        Floaty *const &floaty = i.it != floaties.entries.end() ? i.it->second : floaties.defaultValue;
+        Floaty *const &floaty = LookupFloaty(floaties, id);
         if (floaty != 0)
             floaty->SetIcon(icon);
     }
