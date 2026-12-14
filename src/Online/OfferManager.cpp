@@ -484,10 +484,10 @@ void OfferManager::GetDecodedOfferText(const Offer *offer, ECBase::ECString &out
         ECBase::ECString key;
         if (offer->emailUsedForRequest)
         {
-            key = features->strA;
+            key = features->loginEmail;
             if (key.empty())
             {
-                key = features->strB;
+                key = features->currentProfileName;
             }
         }
         else

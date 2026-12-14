@@ -96,23 +96,26 @@ class OnlineFeatures : public Fesl::ConnectionListener,
         ECBase::ECString group;       // +0x1C
         unsigned char isDefaultGroup; // +0x38
         char pad39[3];
-        int id;                      // +0x3C
-        unsigned int rowIndex;       // +0x40
-        unsigned int points;         // +0x44
-        ECBase::ECString str48;      // +0x48
-        ECBase::ECString str64;      // +0x64
-        ECBase::ECString str80;      // +0x80
-        ECBase::ECString str9C;      // +0x9C
-        ECBase::ECString strB8;      // +0xB8
-        ECBase::ECString unlockDate; // +0xD4
-        ECBase::ECString strF0;      // +0xF0
-        bool isUnlocked;             // +0x10C
-        bool isSecret;               // +0x10D
-        bool isOnline;               // +0x10E
-        bool isNew;                  // +0x10F
-        int requiredCount;           // +0x110
-        unsigned int currentCount;   // +0x114
-        unsigned char tableFlag;     // +0x118
+        int id;                // +0x3C
+        unsigned int rowIndex; // +0x40
+        unsigned int points;   // +0x44
+        // The texts the achievement screen shows under these names
+        // (GUIAchievementInfo::Init: Title, Description, Requires, HowToUnlock,
+        // UnlockedDate, Icon).
+        ECBase::ECString title;        // +0x48
+        ECBase::ECString description;  // +0x64
+        ECBase::ECString requirements; // +0x80
+        ECBase::ECString howToUnlock;  // +0x9C
+        ECBase::ECString strB8;        // +0xB8
+        ECBase::ECString unlockDate;   // +0xD4
+        ECBase::ECString icon;         // +0xF0
+        bool isUnlocked;               // +0x10C
+        bool isSecret;                 // +0x10D
+        bool isOnline;                 // +0x10E
+        bool isNew;                    // +0x10F
+        int requiredCount;             // +0x110
+        unsigned int currentCount;     // +0x114
+        unsigned char tableFlag;       // +0x118
         char pad119[3];
         unsigned int reserved11C; // +0x11C
         unsigned int sortOrder;   // +0x120
@@ -335,13 +338,13 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     OnlineAchievementDefTable definitions;                       // +0x0140..+0x6B80
     ECBase::ECDynArray<int> unlockedAchievementQueue;            // +0x6B80
     unsigned char profileLoaded;                                 // +0x6B90
-    ECBase::ECString strA;                                       // +0x6B94
+    ECBase::ECString loginEmail;                                 // +0x6B94 the login's e-mail address
     ECBase::ECString loginPassword;                              // +0x6BB0
     ECBase::ECString str6BCC;                                    // +0x6BCC
     ECBase::ECString loginToken;                                 // +0x6BE8
     ECBase::ECString accountName2;                               // +0x6C04
-    ECBase::ECString str6C20;                                    // +0x6C20
-    ECBase::ECString strB;                                       // +0x6C3C
+    ECBase::ECString countryCode;                                // +0x6C20 the selected country's ISO code
+    ECBase::ECString currentProfileName;                         // +0x6C3C the loaded profile ("default" or an account)
     ECBase::ECString currentAccountName;                         // +0x6C58
     ECBase::ECString gameSku;                                    // +0x6C74
     ECBase::ECDynArray<ECResMan::ErfSource *> pendingErfSources; // +0x6C90

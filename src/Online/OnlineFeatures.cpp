@@ -528,10 +528,11 @@ void OnlineFeatures::OnPersonaNameSuggested(Fesl::TextList *suggestions, Fesl::N
 // FUNCTION: 0x00474A90
 OnlineFeatures::Achievement::Achievement(const OnlineFeatures::Achievement &src)
     : name(src.name), group(src.group), isDefaultGroup(src.isDefaultGroup), id(src.id), rowIndex(src.rowIndex),
-      points(src.points), str48(src.str48), str64(src.str64), str80(src.str80), str9C(src.str9C), strB8(src.strB8),
-      unlockDate(src.unlockDate), strF0(src.strF0), isUnlocked(src.isUnlocked), isSecret(src.isSecret),
-      isOnline(src.isOnline), isNew(src.isNew), requiredCount(src.requiredCount), currentCount(src.currentCount),
-      tableFlag(src.tableFlag), reserved11C(src.reserved11C), sortOrder(src.sortOrder)
+      points(src.points), title(src.title), description(src.description), requirements(src.requirements),
+      howToUnlock(src.howToUnlock), strB8(src.strB8), unlockDate(src.unlockDate), icon(src.icon),
+      isUnlocked(src.isUnlocked), isSecret(src.isSecret), isOnline(src.isOnline), isNew(src.isNew),
+      requiredCount(src.requiredCount), currentCount(src.currentCount), tableFlag(src.tableFlag),
+      reserved11C(src.reserved11C), sortOrder(src.sortOrder)
 {
 }
 
@@ -670,13 +671,13 @@ OnlineFeatures::Achievement &OnlineFeatures::Achievement::operator=(const Online
     id = src.id;
     rowIndex = src.rowIndex;
     points = src.points;
-    str48 = src.str48;
-    str64 = src.str64;
-    str80 = src.str80;
-    str9C = src.str9C;
+    title = src.title;
+    description = src.description;
+    requirements = src.requirements;
+    howToUnlock = src.howToUnlock;
     strB8 = src.strB8;
     unlockDate = src.unlockDate;
-    strF0 = src.strF0;
+    icon = src.icon;
     isUnlocked = src.isUnlocked;
     isSecret = src.isSecret;
     isOnline = src.isOnline;
@@ -2454,7 +2455,7 @@ void OnlineFeatures::RequestTermsOfService()
         {
             if (FUN_0041E250()->GetService0()->vf00() != 0)
             {
-                FUN_0041E250()->GetService0()->vf1C(termsOfServicePacket, str6C20.ToNarrow().c_str());
+                FUN_0041E250()->GetService0()->vf1C(termsOfServicePacket, countryCode.ToNarrow().c_str());
                 FUN_0041E250()->GetService0()->vf00()->SendRequest(
                     termsOfServicePacket, this, &OnlineFeatures::OnTermsOfServiceDownloaded, 0, 10000);
             }
@@ -2739,7 +2740,7 @@ void OnlineFeatures::OnCountryListReceived(Fesl::CountryTable *countryList)
         gui->accountCreationFlow = true;
     }
     Fesl::ConnectionManagerImpl *target = FUN_0041E260();
-    target->vf16(str6C20.ToNarrow().c_str());
+    target->vf16(countryCode.ToNarrow().c_str());
     accountCreationAvailable = 1;
     canCreateAccount.Set(true);
 }
@@ -3219,7 +3220,7 @@ void OnlineFeatures::OnLoginFailed(int code, int count, const Fesl::FieldError *
         Gff4::BlockRef ref = profileFile->GetRootRef();
         if (ref.block != 0)
         {
-            LoadProfile(&ref, &strB, 1);
+            LoadProfile(&ref, &currentProfileName, 1);
         }
     }
 }
@@ -3391,7 +3392,7 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
                             }
                         }
                     }
-                    strB = *name;
+                    currentProfileName = *name;
                     found = 1;
                 }
                 ApplyAddInChanges(&entry);
@@ -3914,7 +3915,7 @@ void OnlineFeatures::OnAuthFailed(int code, int count, const Fesl::FieldError *e
         Gff4::BlockRef ref = profileFile->GetRootRef();
         if (ref.block != 0)
         {
-            LoadProfile(&ref, &strB, 1);
+            LoadProfile(&ref, &currentProfileName, 1);
         }
     }
 }
@@ -4026,13 +4027,13 @@ void OnlineFeatures::InitializeOfflineAchievements()
                     items.At(id)->sortOrder = k;
                     if (group == "default")
                         items.At(id)->isDefaultGroup = 1;
-                    items.At(id)->str48 = *LocString(a).GetText();
-                    items.At(id)->str64 = *LocString(b).GetText();
-                    items.At(id)->str80 = *LocString(c).GetText();
-                    items.At(id)->str9C = *LocString(d).GetText();
+                    items.At(id)->title = *LocString(a).GetText();
+                    items.At(id)->description = *LocString(b).GetText();
+                    items.At(id)->requirements = *LocString(c).GetText();
+                    items.At(id)->howToUnlock = *LocString(d).GetText();
                     if (e > 0)
                         items.At(id)->strB8 = *LocString(e).GetText();
-                    items.At(id)->strF0 = extra;
+                    items.At(id)->icon = extra;
                     items.At(id)->points = f;
                     if (g)
                         items.At(id)->isSecret = 1;
@@ -4132,8 +4133,8 @@ void OnlineFeatures::Update()
         *unlockedAchievementQueue.At(0) < static_cast<int>(achievementRecords.GetCount()))
     {
         ECBase::ECString title(*LocString(0x5b89b).GetText());
-        ECBase::ECString name((achievementRecords.At(*unlockedAchievementQueue.At(0)))->str48);
-        ECBase::ECString desc((achievementRecords.At(*unlockedAchievementQueue.At(0)))->strF0);
+        ECBase::ECString name((achievementRecords.At(*unlockedAchievementQueue.At(0)))->title);
+        ECBase::ECString desc((achievementRecords.At(*unlockedAchievementQueue.At(0)))->icon);
         if (g_clientExoApp->guiSystem->ShowAchievementUnlocked(&title, &name, &desc,
                                                                g_ClientOptions->achievementDisplayTime.Get()))
             unlockedAchievementQueue.RemoveAt(0);
@@ -4311,11 +4312,11 @@ bool OnlineFeatures::Initialize(const char *locale)
             GetProfileAchievementManager()->AddListener(this);
             LoadProfile();
         }
-        if (strB.EqualsNoCase(L"default") != true)
-            strA = strB;
+        if (currentProfileName.EqualsNoCase(L"default") != true)
+            loginEmail = currentProfileName;
         else
-            strA.Assign(L"");
-        accountName.Set(strA);
+            loginEmail.Assign(L"");
+        accountName.Set(loginEmail);
         Fesl::ConnectionManagerImpl *connection = FUN_0041E260();
         if (connection)
         {
@@ -4326,7 +4327,7 @@ bool OnlineFeatures::Initialize(const char *locale)
                 BeginConnect();
                 loginOnConnect =
                     (options->enableOnlineAutoLogin.Get() || options->enableOneTimeOnlineAutoLogin.Get()) &&
-                            strA.size() && loginToken.size()
+                            loginEmail.size() && loginToken.size()
                         ? 1
                         : 0;
                 if (options->enableOneTimeOnlineAutoLogin.Get())
@@ -4371,8 +4372,8 @@ void OnlineFeatures::Login()
             return;
         if (loginToken.size() == 0)
         {
-            if (strA.size() < 6 || strA.size() > 0x40 || loginPassword.size() == 0 || !HasLoginCharacter(strA, L"@") ||
-                !HasLoginCharacter(strA, L"."))
+            if (loginEmail.size() < 6 || loginEmail.size() > 0x40 || loginPassword.size() == 0 ||
+                !HasLoginCharacter(loginEmail, L"@") || !HasLoginCharacter(loginEmail, L"."))
             {
                 loggingIn.Set(false);
                 if (g_clientExoApp != 0)
@@ -4391,7 +4392,7 @@ void OnlineFeatures::Login()
             }
             SelectProfileForAccount();
             Fesl::ConnectionManagerImpl *p = FUN_0041E260();
-            p->vf20(strA.ToNarrow().c_str(), loginPassword.ToNarrow().c_str(), true);
+            p->vf20(loginEmail.ToNarrow().c_str(), loginPassword.ToNarrow().c_str(), true);
         }
         else
         {
@@ -4482,8 +4483,8 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
     int dday = day;
     int y = year;
     date.SetDate(m, dday, y);
-    strA = a;
-    accountName.Set(strA);
+    loginEmail = a;
+    accountName.Set(loginEmail);
 
     Fesl::AccountInfo fields(a.ToNarrow().c_str(), b.ToNarrow().c_str(), &date, "", c.ToNarrow().c_str(), "", flag1,
                              flag2);
@@ -4531,7 +4532,7 @@ void OnlineFeatures::OnLoginSuccess(Fesl::SessionNames *names)
             GUI::GUILogin *login = GUI::GUILogin::FromSystem(*gs);
             if (login != 0)
             {
-                login->SetEmail(strA);
+                login->SetEmail(loginEmail);
                 login->HandleLoginState(GUI::GUILogin::LoginStateSuccess);
             }
         }
@@ -4550,8 +4551,8 @@ void OnlineFeatures::OnLoginSuccess(Fesl::SessionNames *names)
     bool profileChanged = true;
     if (profileLoaded)
     {
-        ECBase::ECString &profileName = strB;
-        if (profileName.EqualsNoCase(L"default") || profileName == strA)
+        ECBase::ECString &profileName = currentProfileName;
+        if (profileName.EqualsNoCase(L"default") || profileName == loginEmail)
         {
             profileChanged = false;
         }
@@ -4571,7 +4572,7 @@ void OnlineFeatures::OnLoginSuccess(Fesl::SessionNames *names)
         }
         if (profileName.EqualsNoCase(L"default"))
         {
-            BindDefaultProfileToAccount(&strA);
+            BindDefaultProfileToAccount(&loginEmail);
             GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
             if (gui != 0)
             {
@@ -4584,12 +4585,12 @@ void OnlineFeatures::OnLoginSuccess(Fesl::SessionNames *names)
                 gui->ShowPopup(&pop);
             }
         }
-        else if (profileName != &strA && offerMgr != 0)
+        else if (profileName != &loginEmail && offerMgr != 0)
         {
             offerMgr->ClearSecondOffers();
             offerMgr->ClearOffers();
         }
-        profileName = strA;
+        profileName = loginEmail;
         {
             ECBase::ECString cleared("");
             currentAccountName = cleared;
@@ -4742,7 +4743,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
                     int buildNumber = 0;
                     if (EngineServices::GetBuildVersion())
                         buildNumber = EngineServices::GetBuildVersion()->GetBuildNumber();
-                    strB = name;
+                    currentProfileName = name;
                     root.SetStringById(Gff4::FieldId::SaveprofileLastUsedProfile, &name);
                     root.SetInt32(Gff4::FieldId::SaveprofileBuildNumber, buildNumber);
                     root.SetInt32(Gff4::FieldId::SaveprofileInitialBuildNumber, buildNumber);
@@ -4849,7 +4850,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
                 }
             }
         }
-        SaveProfile(&root, &strB);
+        SaveProfile(&root, &currentProfileName);
         SaveProfileAddinList(&root);
         SaveProfileOfferList(&root);
         ECBase::ECDynArray<unsigned char> bytes(0);
@@ -4864,9 +4865,9 @@ bool OnlineFeatures::LoadOrCreateProfile()
 // FUNCTION: 0x0048A770
 bool OnlineFeatures::SelectProfileForAccount()
 {
-    if (strB.EqualsNoCase(L"default") != 1)
+    if (currentProfileName.EqualsNoCase(L"default") != 1)
     {
-        if (!(strB == strA))
+        if (!(currentProfileName == loginEmail))
         {
             LoadOrCreateProfile();
             ResetAchievements();
@@ -4875,13 +4876,13 @@ bool OnlineFeatures::SelectProfileForAccount()
                 Gff4::BlockRef root = profileFile->GetRootRef();
                 if (root.block != 0)
                 {
-                    ECBase::ECString copy(strB);
-                    if (LoadProfile(&root, &strA, 0))
+                    ECBase::ECString copy(currentProfileName);
+                    if (LoadProfile(&root, &loginEmail, 0))
                     {
-                        strB = copy;
+                        currentProfileName = copy;
                         return true;
                     }
-                    AddProfileAccount(&root, &strA);
+                    AddProfileAccount(&root, &loginEmail);
                     return true;
                 }
             }

@@ -720,8 +720,8 @@ bool GUI::GUILogin::HandleMessage(const DoLoginMessage &message)
         tag[0] = 0;
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
         ECBase::ECString tmp(*email.GetValueAddress());
-        features->strA = tmp;
-        features->accountName.Set(features->strA);
+        features->loginEmail = tmp;
+        features->accountName.Set(features->loginEmail);
         tmp = *password.GetValueAddress();
         features->loginPassword = tmp;
         features->Login();
@@ -849,9 +849,9 @@ void GUI::GUILogin::OnShow()
             loginDescription.Set(*LocString(0x5c60f).GetText());
         }
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        if (!features->strA.empty())
+        if (!features->loginEmail.empty())
         {
-            name = EclipseGame::Get()->GetOnlineFeatures()->strA;
+            name = EclipseGame::Get()->GetOnlineFeatures()->loginEmail;
             if (EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn != 0)
             {
                 password.Set(L"********");
@@ -865,7 +865,7 @@ void GUI::GUILogin::OnShow()
         }
         else
         {
-            name = EclipseGame::Get()->GetOnlineFeatures()->strA;
+            name = EclipseGame::Get()->GetOnlineFeatures()->loginEmail;
         }
         bwContact.Set(true);
     }
@@ -882,7 +882,7 @@ bool GUI::GUILogin::HandleMessage(const UpdateCountrySelectionMessage &message)
         countryIndex.Set(index);
         const ECBase::ECString &code = *(*countryList.GetValueAddress())[countryIndex.Get()]->isoCode.GetValueAddress();
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        features->str6C20 = code;
+        features->countryCode = code;
         tosAgree.Set(false);
         tosRead.Set(false);
     }

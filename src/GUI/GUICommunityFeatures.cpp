@@ -783,11 +783,11 @@ void GUI::GUICommunityFeatures::GUIAchievementInfo::Init(OnlineFeatures::Achieve
     AddNamedMember(L"Secret", &isSecret);
     id.Set(record->id);
     points.Set(static_cast<int>(record->points));
-    title.Set(record->str48);
-    description.Set(record->str64);
-    requirements.Set(record->str80);
-    howToUnlock.Set(record->str9C);
-    icon.Set(record->strF0);
+    title.Set(record->title);
+    description.Set(record->description);
+    requirements.Set(record->requirements);
+    howToUnlock.Set(record->howToUnlock);
+    icon.Set(record->icon);
     unlockedDate.Set(record->unlockDate);
     isUnlocked.Set(record->isUnlocked);
     isOnline.Set(record->isOnline);
