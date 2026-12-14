@@ -1,5 +1,5 @@
 #pragma once
-#include <xmmintrin.h>
+#include "Math/Vector3f.h"
 #include <math.h>
 #include "Graphics/MaterialStateOverride.h"
 #include "GraphicsStructures/ConstructLightmapForExistingModelTask.h"
@@ -37,26 +37,6 @@ class TileFade
     char pad[3];
     static int s_activeCount; // the fades running (Begin 0x005CBC20, End 0x005CBC60)
 };
-union __declspec(align(16)) V4 {
-    struct
-    {
-        float x, y, z, w;
-    };
-    __m128 m;
-};
-struct BoundsSphere
-{
-    union {
-        struct
-        {
-            float x, y, z, w;
-        };
-        __m128 m;
-    };
-    BoundsSphere() : x(0.0f), y(0.0f), z(0.0f)
-    {
-    }
-};
 class ChunkTile
 {
   public:
@@ -70,8 +50,7 @@ class ChunkTile
         };
     };
     CExteriorChunk *ownerChunk;
-    int pad1;
-    BoundsSphere boundsSphere;
+    Vector3f boundsSphere; // +0x290, 16-byte store in SetBounds at 0x005CBD0F
     float boundsRadius;
     float radiusSq;
     float detailSwitchDistance;
@@ -84,13 +63,11 @@ class ChunkTile
     Math::SineFade sine;
     float distSq;
     bool unk2E8;
-    char pad2E9[3];
     union {
-        GraphicsStructures::ConstructTask *task;
+        GraphicsStructures::ConstructTask *task; // +0x2EC, read by Update at 0x005CD262
         Job *pendingModelJob;
     };
     Multithreading::Event waitEvent;
-    char pad2F4[0xc];
     void SetBounds(const Math::Vector4f *, float);
     static void __cdecl ReplaceModelResource(Graphics::IBaseObject *, ModelPlacement *);
     void RemoveOtherDetailModels(ChunkManager *);

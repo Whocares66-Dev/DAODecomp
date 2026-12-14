@@ -67,7 +67,7 @@ class CRoom : public IRoomLayout
     Multithreading::Event pendingEvent;                                        // +0x2E0, constructed at 0x005D3605
     ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *> objectTasks; // +0x2E4, built at 0x005D3616
     unsigned char fadeEnabled;                                                 // +0x2F4 structs.csv
-    char pad_02F5[0x3];                                                        // +0x2F5 nothing proves a field here
+    // +0x2F5..+0x2F7 align rimName. No field is known here.
     ECBase::ECString rimName; // +0x2F8, assigned by ECString::operator= at 0x005D3723
     int unk314;               // +0x314, zeroed at 0x005D363B
     float unk318;             // +0x318, initialized to 1.0 at 0x005D3633
@@ -79,11 +79,11 @@ class CRoom : public IRoomLayout
     EC::ModelPlacementArray modelPlacements;                    // +0x358, constructed at 0x005D3682
     float darknessLevel;                                        // +0x364 structs.csv
     unsigned char objectsPending;                               // +0x368 structs.csv
-    char pad_0369[0x3];                                         // +0x369 nothing proves a field here
-    float appliedDarkness;                                      // +0x36C structs.csv
-    bool shown;                                                 // +0x370 structs.csv
-    unsigned char loadingInBackground;                          // +0x371 structs.csv
-    char pad_0372[0xE];                                         // +0x372 to the end, nothing proves a field
+    // +0x369..+0x36B align appliedDarkness. No field is known here.
+    float appliedDarkness;             // +0x36C structs.csv
+    bool shown;                        // +0x370 structs.csv
+    unsigned char loadingInBackground; // +0x371 structs.csv
+    // +0x372..+0x37F are tail padding. No field is known here.
 };
 
 // Free functions defined in CRoom.cpp, declared here once for all users.

@@ -100,12 +100,6 @@ inline float Sq(float x)
 {
     return x * x;
 }
-
-inline float LenSq(V4 &d)
-{
-    return (d.y * d.y + d.x * d.x) + d.z * d.z;
-}
-
 } // namespace EC
 
 extern template void std::vector<int>::resize(unsigned int);
@@ -708,10 +702,8 @@ namespace EC
 // FUNCTION: 0x005CCFE0
 void ChunkTile::ChooseDetail(const Math::Vector4f *pos, ChunkManager *layout)
 {
-    V4 dv;
-    __m128 bs = boundsSphere.m;
-    dv.m = _mm_sub_ps(pos->v, bs);
-    float dist = LenSq(dv);
+    const Vector3f offset = Vector3f(pos->v) - boundsSphere;
+    float dist = offset.Dot(offset);
     int detailIndex = 1;
     distSq = dist;
     bool block = radiusSq > dist;
@@ -743,13 +735,9 @@ void ChunkTile::ChooseDetail(const Math::Vector4f *pos, ChunkManager *layout)
     if (layout->f580 != 0 && detailIndex == 1)
     {
         const Math::Vector4f &t = layout->lodPosition;
-        V4 a;
-        a.x = t.x;
-        a.y = t.y;
-        a.z = t.z;
-        V4 d;
-        d.m = _mm_sub_ps(bs, a.m);
-        if (LenSq(d) < detailSwitchDistance * detailSwitchDistance)
+        const Vector3f lodPosition(t.x, t.y, t.z);
+        const Vector3f lodOffset = boundsSphere - lodPosition;
+        if (lodOffset.Dot(lodOffset) < detailSwitchDistance * detailSwitchDistance)
         {
             detailIndex = 0;
         }
