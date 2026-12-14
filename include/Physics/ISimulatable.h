@@ -25,7 +25,7 @@ class ISimulatableNode;
 class ISimulatable
 {
   public:
-    virtual __forceinline ~ISimulatable()
+    virtual ~ISimulatable()
     {
     }
     virtual Graphics::IAnimatable *GetAnimatable() = 0;
