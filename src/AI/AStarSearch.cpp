@@ -2,27 +2,18 @@
 // Compiling these together lets VC8 copy the Quad returned by HeapFront directly into Search's current node.
 #include "PCH/AIPCH.h"
 #include "Pathfinding/AbstractSearch.h"
-#include <string.h>
-
-static inline Pathfinding::AStarSearch::Node CopyAStarNode(const Pathfinding::AStarSearch::Node &value)
-{
-    Pathfinding::AStarSearch::Node copy;
-    memcpy(&copy.quad, &value.quad, sizeof(copy.quad));
-    copy.heapIndex = value.heapIndex;
-    return copy;
-}
+#include <limits.h>
 
 // A* heap index sentinels in .rdata (0x00B59330..0x00B59334).
 extern const unsigned int kAStarClosedHeapIndex = 0xFFFF;    // 0x00B59330
 extern const unsigned int kAStarUnvisitedHeapIndex = 0xFFFE; // 0x00B59334
 
-// the default Node stores 0xFFFE in its word before the map's constructor (0x00A53020); the map's own
-// default value (operator[] 0x00A52B20) has a zero word
-static inline Pathfinding::AStarSearch::Node DefaultAStarNode()
+static inline Pathfinding::AStarSearch::Node UnvisitedNode()
 {
-    Pathfinding::AStarSearch::Node node;
-    node.heapIndex = static_cast<unsigned short>(kAStarUnvisitedHeapIndex);
-    return node;
+    // The missing-key entry in the hash map carries only the unvisited index.
+    // NodeState checks that index before using any of the quad's fields.
+    Pathfinding::Quad quad;
+    return Pathfinding::AStarSearch::Node(quad, kAStarUnvisitedHeapIndex);
 }
 
 // The heap sift routines pass an empty comparison functor in ECX.
@@ -59,16 +50,13 @@ void Pathfinding::AStarSearch::BuildPath(const Quad *goal, std::vector<unsigned>
     route->push_back(key);
     Quad node;
     node.parent = goal->parent;
-    if (node.parent != (unsigned)-1)
+    while (node.parent != UINT_MAX)
     {
-        do
-        {
-            node.id = node.parent;
-            if (NodeState(&node) != 1)
-                break;
-            key = node.id;
-            route->push_back(key);
-        } while (node.parent != (unsigned)-1);
+        node.id = node.parent;
+        if (NodeState(&node) != 1)
+            break;
+        key = node.id;
+        route->push_back(key);
     }
 }
 
@@ -108,8 +96,8 @@ void Pathfinding::AStarSearch::HeapSiftUp(unsigned short index)
 void Pathfinding::AStarSearch::HeapSiftDown(unsigned short index)
 {
     IsWorse isWorse;
-    unsigned short left = (unsigned short)(index * 2 + 1);
-    unsigned short right = (unsigned short)(index * 2 + 2);
+    const unsigned short left = static_cast<unsigned short>(index * 2 + 1);
+    const unsigned short right = static_cast<unsigned short>(index * 2 + 2);
     if (left >= heap.size())
     {
         nodes[heap[index]].heapIndex = index;
@@ -150,7 +138,7 @@ void Pathfinding::AStarSearch::HeapSiftDown(unsigned short index)
 }
 
 // FUNCTION: 0x00A53020
-Pathfinding::AStarSearch::AStarSearch() : nodes(0, CopyAStarNode(DefaultAStarNode()))
+Pathfinding::AStarSearch::AStarSearch() : nodes(0, UnvisitedNode())
 {
     heap.reserve(0x80);
 }
@@ -165,7 +153,7 @@ void Pathfinding::AStarSearch::Clear()
 // FUNCTION: 0x00A530F0
 void Pathfinding::AStarSearch::HeapPop()
 {
-    nodes[heap[0]].heapIndex = 0xffff;
+    nodes[heap[0]].heapIndex = kAStarClosedHeapIndex;
     heap[0] = heap.back();
     heap.pop_back();
     if (!heap.empty())
@@ -175,22 +163,17 @@ void Pathfinding::AStarSearch::HeapPop()
 // FUNCTION: 0x00A531B0
 Pathfinding::Quad Pathfinding::AStarSearch::HeapFront()
 {
-    const Node &node = nodes[heap[0]];
-    return node.quad;
+    return nodes[heap[0]].quad;
 }
 
 // FUNCTION: 0x00A53200
 void Pathfinding::AStarSearch::HeapPush(const Quad &input)
 {
     unsigned key = input.id;
-    Node node;
-    node.quad = input;
-    node.heapIndex = 0xffff;
-    nodes[key] = node;
+    nodes[key] = Node(input, kAStarClosedHeapIndex);
     key = input.id;
     heap.push_back(key);
-    int count = (int)heap.size();
-    HeapSiftUp(count - 1);
+    HeapSiftUp(static_cast<unsigned short>(heap.size() - 1));
 }
 
 // FUNCTION: 0x00A53290
@@ -256,7 +239,7 @@ void Pathfinding::AbstractSearch::Search(SearchEnvironment *env, unsigned start,
     current.priority = env->Cost(start, goal, goal);
     current.costSoFar = 0.0f;
     current.id = start;
-    current.parent = -1;
+    current.parent = UINT_MAX;
     expanded = 0;
     route->resize(0, 0);
     HeapPush(current);

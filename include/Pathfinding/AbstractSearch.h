@@ -1,6 +1,7 @@
 #pragma once
 
 #include <new>
+#include <string.h>
 #include <vector>
 #include "dao_vc8_intrin.h"
 #include "Pathfinding/SearchEnvironment.h"
@@ -40,6 +41,12 @@ class AStarSearch
         // as they are and stores 0 here; the constructor 0x00A53020 stores 0xFFFE
         Node() : heapIndex(0)
         {
+        }
+        Node(const Quad &value, unsigned short index)
+        {
+            // Copy the representation since an unvisited quad has no initialized fields.
+            memcpy(&quad, &value, sizeof(quad));
+            heapIndex = index;
         }
     };
     struct IsWorse
