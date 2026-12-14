@@ -10,8 +10,7 @@
 #include "Graphics/IRenderableNode.h"
 #include "Renderer/VertexStreamList.h"
 
-#include "D3DDriver/D3DIndexStreamDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/Texture.h"
 #include "Math/Float4.h"
