@@ -1077,9 +1077,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointPulley(XML_Document_Nod
     }
 }
 
-static inline void SetVectorField(Gff4::FlatRef *out, unsigned int id, const float *v)
+static inline void SetVectorField(Gff4::FlatRef *out, unsigned int id, const Math::Vector4f &v)
 {
-    out->SetVector4Field(FindField(*out, id), v);
+    out->SetVector4Field(FindField(*out, id), &v.x);
 }
 
 // x, y and z only, as Vector3f's copy constructor.
@@ -1159,15 +1159,15 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointRevolute(XML_Document_N
             mode = 1;
             break;
         }
-        SetVectorField(ref, Gff4::FieldId::MMHJointRevoluteLimitLow, &low.x);
-        SetVectorField(ref, Gff4::FieldId::MMHJointRevoluteLimitHigh, &high.x);
+        SetVectorField(ref, Gff4::FieldId::MMHJointRevoluteLimitLow, low);
+        SetVectorField(ref, Gff4::FieldId::MMHJointRevoluteLimitHigh, high);
         SetFloatFieldById(ref, Gff4::FieldId::MMHJointRevoluteProjectionDistance, distance);
         SetFloatFieldById(ref, Gff4::FieldId::MMHJointRevoluteProjectionAngle, angle);
     }
     {
         unsigned modeValue = mode;
         SetDwordFieldById(ref, Gff4::FieldId::MMHJointRevoluteProjectionMode, modeValue);
-        SetVectorField(ref, Gff4::FieldId::MMHJointRevoluteSpring, &spring.x);
+        SetVectorField(ref, Gff4::FieldId::MMHJointRevoluteSpring, spring);
         SetFloatFieldById(ref, Gff4::FieldId::MMHJointRevoluteMotorVelTarget, force);
         SetFloatFieldById(ref, Gff4::FieldId::MMHJointRevoluteMotorMaxForce, velocity);
         unsigned char freeSpinOn = freeSpin != 0;
@@ -1232,14 +1232,14 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical(XML_Document_
         flags |= 8;
     if (bits & 16)
         flags |= 16;
-    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalSwingAxis, &swingAxis.x);
+    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalSwingAxis, swingAxis);
     SetFloatFieldById(ref, Gff4::FieldId::MMHJointSphericalProjectionDistance, distance);
-    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalTwistLimitLow, &twistLow.x);
-    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalTwistLimitHigh, &twistHigh.x);
-    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalSwingLimit, &swingLimit.x);
-    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalTwistSwing, &twistSpring.x);
-    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalSwingSpring, &swingSpring.x);
-    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalJointSpring, &jointSpring.x);
+    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalTwistLimitLow, twistLow);
+    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalTwistLimitHigh, twistHigh);
+    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalSwingLimit, swingLimit);
+    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalTwistSwing, twistSpring);
+    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalSwingSpring, swingSpring);
+    SetVectorField(ref, Gff4::FieldId::MMHJointSphericalJointSpring, jointSpring);
     {
         unsigned int projectionMode = mode;
         SetDwordFieldById(ref, Gff4::FieldId::MMHJointSphericalProjectionMode, projectionMode);
@@ -2219,7 +2219,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLClothAttachment(XML_Document
                 ParseVector3Text(localPos, &pos.x);
             SetDwordFieldById(out, Gff4::FieldId::MMHClothAttachmentVertexID,
                               node->GetAttribute(L"VertexID", g_emptyString).WideToLong());
-            SetVectorField(out, Gff4::FieldId::MMHClothAttachmentLocalPos, &pos.x);
+            out->SetVector4Field(FindField(*out, Gff4::FieldId::MMHClothAttachmentLocalPos), &pos.x);
         }
     }
 }
@@ -2322,12 +2322,12 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
 {
     struct
     {
-        XML_Document_Node *node;
-        float torque, force;
+        XML_Document_Node *source;
+        float maxTorque, maxForce;
         PhyJointType type;
-        unsigned value;
-    } values;
-    values.node = node;
+        unsigned typeId;
+    } joint;
+    joint.source = node;
     ECBase::ECString text;
     struct
     {
@@ -2346,35 +2346,27 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
     text = node->GetAttribute(L"LocalAxis2", g_emptyString);
     ReadJointVector(this, text, vectors.axis2, Vector3f::UnitZ);
     text = node->GetAttribute(L"MaxForce", g_emptyString);
-    if (text.empty())
-        values.force = g_jointLimitInfinity;
-    else
-        values.force = text.WideToFloat();
+    joint.maxForce = text.empty() ? g_jointLimitInfinity : text.WideToFloat();
     text = node->GetAttribute(L"MaxTorque", g_emptyString);
-    if (text.empty())
-        values.torque = g_jointLimitInfinity;
-    else
-        values.torque = text.WideToFloat();
-    values.type = ParseJointType(&node->GetAttribute(L"Type", g_emptyString));
+    joint.maxTorque = text.empty() ? g_jointLimitInfinity : text.WideToFloat();
+    joint.type = ParseJointType(&node->GetAttribute(L"Type", g_emptyString));
     ref->SetStringField(Gff4::FieldId::MMHJointTarget, &node->GetAttribute(L"Target", g_emptyString));
-    {
-        values.value = values.type;
-        SetJointType(ref, Gff4::FieldId::MMHJointType, &values.value);
-        SetVectorField(ref, Gff4::FieldId::MMHJointLocalNormal1, &vectors.normal1.x);
-        SetVectorField(ref, Gff4::FieldId::MMHJointLocalNormal2, &vectors.normal2.x);
-        SetVectorField(ref, Gff4::FieldId::MMHJointLocalAnchor1, &vectors.anchor1.x);
-        SetVectorField(ref, Gff4::FieldId::MMHJointLocalAnchor2, &vectors.anchor2.x);
-        SetVectorField(ref, Gff4::FieldId::MMHJointLocalAxis1, &vectors.axis1.x);
-        SetVectorField(ref, Gff4::FieldId::MMHJointLocalAxis2, &vectors.axis2.x);
-        SetFloatFieldById(ref, Gff4::FieldId::MMHJointMaxForce, values.force);
-        SetFloatFieldById(ref, Gff4::FieldId::MMHJointMaxTorque, values.torque);
-    }
+    joint.typeId = joint.type;
+    SetJointType(ref, Gff4::FieldId::MMHJointType, &joint.typeId);
+    SetVectorField(ref, Gff4::FieldId::MMHJointLocalNormal1, vectors.normal1);
+    SetVectorField(ref, Gff4::FieldId::MMHJointLocalNormal2, vectors.normal2);
+    SetVectorField(ref, Gff4::FieldId::MMHJointLocalAnchor1, vectors.anchor1);
+    SetVectorField(ref, Gff4::FieldId::MMHJointLocalAnchor2, vectors.anchor2);
+    SetVectorField(ref, Gff4::FieldId::MMHJointLocalAxis1, vectors.axis1);
+    SetVectorField(ref, Gff4::FieldId::MMHJointLocalAxis2, vectors.axis2);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJointMaxForce, joint.maxForce);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJointMaxTorque, joint.maxTorque);
     SetByteFieldById(ref, Gff4::FieldId::MMHJointCollisionEnabled,
                      node->GetAttribute(L"CollisionEnabled", g_emptyString).WideToLong() != 0);
     {
         Gff4::FlatFile *file = ref->file;
         Gff4::FlatRef child;
-        switch (values.type)
+        switch (joint.type)
         {
         case kCylindricalJoint: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyCylinder, 0));
@@ -2384,13 +2376,13 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
         case kD6Joint: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyJointD6, 0));
             ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
-            ReadXMLJointD6(values.node, &child);
+            ReadXMLJointD6(joint.source, &child);
             break;
         }
         case kDistanceJoint: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyDistance, 0));
             ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
-            ReadXMLJointDistance(values.node, &child);
+            ReadXMLJointDistance(joint.source, &child);
             break;
         }
         case kFixedJoint: {
@@ -2416,19 +2408,19 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
         case kPulleyJoint: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyPulley, 0));
             ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
-            ReadXMLJointPulley(values.node, &child);
+            ReadXMLJointPulley(joint.source, &child);
             break;
         }
         case kRevoluteJoint: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhyRevolute, 0));
             ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
-            ReadXMLJointRevolute(values.node, &child);
+            ReadXMLJointRevolute(joint.source, &child);
             break;
         }
         case kSphericalJoint: {
             file->GetRefAtOffset(&child, file->AllocStruct(tmplPhySpherical, 0));
             ref->SetStructRefFieldById(Gff4::FieldId::MMHJointTypeStruct, &child);
-            ReadXMLJointSpherical(values.node, &child);
+            ReadXMLJointSpherical(joint.source, &child);
             break;
         }
         }
