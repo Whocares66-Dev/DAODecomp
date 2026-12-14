@@ -10068,10 +10068,9 @@ void __cdecl SaveSchema::AddCRL1Fields(Gff4::Template *builder, Gff4::RootedFile
 }
 
 // FUNCTION: 0x006B8020
-unsigned int __cdecl SaveSchema::MakeCRL1Template(Gff4::RootedFile *writer)
+unsigned int __cdecl SaveSchema::MakeCRL1Template(Gff4::RootedFile *file)
 {
     Gff4::Template t(0x314c5243);
-    Gff4::RootedFile *file = static_cast<Gff4::RootedFile *>(writer);
     SaveSchema::AddCRL1Fields(&t, file);
     return file->AddTemplate(&t);
 }
