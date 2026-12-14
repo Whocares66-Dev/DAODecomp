@@ -1678,12 +1678,12 @@ void CCCreature::SetSoundMaterials(bool keepFootstepAndSize)
     unsigned short appearanceType = app->appearanceType;
     if (!keepFootstepAndSize)
     {
-        ECBase::ECString name1("Unknown");
-        g_rules->GetString(2, appearanceType, 0xda48e219, &name1);
-        field950 = name1.Trim(L" \t").ToLowerAscii().Crc32();
-        ECBase::ECString name2("Unknown");
-        g_rules->GetString(2, appearanceType, 0xc7cb6561, &name2);
-        movementSoundMaterial = name2.Trim(L" \t").ToLowerAscii().Crc32();
+        ECBase::ECString footstepName("Unknown");
+        g_rules->GetString(2, appearanceType, 0xda48e219, &footstepName);
+        field950 = footstepName.Trim(L" \t").ToLowerAscii().Crc32();
+        ECBase::ECString movementName("Unknown");
+        g_rules->GetString(2, appearanceType, 0xc7cb6561, &movementName);
+        movementSoundMaterial = movementName.Trim(L" \t").ToLowerAscii().Crc32();
     }
     mainHandSoundMaterial = -1;
     offHandSoundMaterial = -1;
@@ -2279,15 +2279,15 @@ Math::Vector4f *CCCreature::EyesLocal(Math::Vector4f *out)
             }
             if (left != 0 && right != 0)
             {
-                Math::Vector4f v1;
-                Math::Vector4f v2;
+                Math::Vector4f leftEye;
+                Math::Vector4f rightEye;
                 left->GetBindMatrices(&m, &e);
-                Math::Matrix4x4f::MultiplyVector4(&v1, m, *Math::Vector4f::UnitW());
+                Math::Matrix4x4f::MultiplyVector4(&leftEye, m, *Math::Vector4f::UnitW());
                 right->GetBindMatrices(&m, &e);
-                Math::Matrix4x4f::MultiplyVector4(&v2, m, *Math::Vector4f::UnitW());
-                out->x = (v1.x + v2.x) * 0.5f;
-                out->y = (v1.y + v2.y) * 0.5f;
-                out->z = (v1.z + v2.z) * 0.5f;
+                Math::Matrix4x4f::MultiplyVector4(&rightEye, m, *Math::Vector4f::UnitW());
+                out->x = (leftEye.x + rightEye.x) * 0.5f;
+                out->y = (leftEye.y + rightEye.y) * 0.5f;
+                out->z = (leftEye.z + rightEye.z) * 0.5f;
                 return out;
             }
             GraphicsStructures::ObjectNode *head;
@@ -3869,36 +3869,36 @@ static inline void SetDrawn(CCCombatData *data, unsigned char drawn, int which)
 // FUNCTION: 0x006A56B0
 void CCCreature::UpdateWeaponTrees(unsigned char isEquip, int eventId)
 {
-    ECBase::ECString *p1 = &AppearanceRow(appearance)->s28;
-    ECBase::ECString *p2 = &AppearanceRow(appearance)->s44;
-    CCCombatData *data1 = combatData;
-    ECBase::ECString name1(data1->GetCombatTreeSetRecord().name);
-    if (name1.size() == 0)
+    ECBase::ECString *baseTree = &AppearanceRow(appearance)->s28;
+    ECBase::ECString *baseOverlay = &AppearanceRow(appearance)->s44;
+    CCCombatData *data = combatData;
+    ECBase::ECString weaponTree(data->GetCombatTreeSetRecord().name);
+    if (weaponTree.size() == 0)
     {
         Equipment *eq = equipment.Get();
         CCItem *it = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
         if (it != 0)
         {
-            ECBase::ECString tmp;
-            g_rules->GetString(6, it->GetBaseItem(), 0x8bf8fc78, &tmp);
-            if (tmp.size() != 0)
+            ECBase::ECString itemTree;
+            g_rules->GetString(6, it->GetBaseItem(), 0x8bf8fc78, &itemTree);
+            if (itemTree.size() != 0)
             {
-                name1 = tmp;
+                weaponTree = itemTree;
             }
         }
     }
-    ECBase::ECString name2(combatData->GetCombatTreeSetRecord().desc);
-    if (name2.size() == 0)
+    ECBase::ECString weaponOverlay(combatData->GetCombatTreeSetRecord().desc);
+    if (weaponOverlay.size() == 0)
     {
         Equipment *eq = equipment.Get();
         CCItem *it = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
         if (it != 0)
         {
-            ECBase::ECString tmp;
-            g_rules->GetString(6, it->GetBaseItem(), 0x543cc507, &tmp);
-            if (tmp.size() != 0)
+            ECBase::ECString itemOverlay;
+            g_rules->GetString(6, it->GetBaseItem(), 0x543cc507, &itemOverlay);
+            if (itemOverlay.size() != 0)
             {
-                name2 = tmp;
+                weaponOverlay = itemOverlay;
             }
         }
     }
@@ -3917,8 +3917,8 @@ void CCCreature::UpdateWeaponTrees(unsigned char isEquip, int eventId)
         SetDrawn(combatData, 1, which);
         if (anim == 0)
             return;
-        anim->MoveTreeBefore(&name1, p1);
-        anim->MoveTreeBefore(&name2, p2);
+        anim->MoveTreeBefore(&weaponTree, baseTree);
+        anim->MoveTreeBefore(&weaponOverlay, baseOverlay);
     }
     else
     {
@@ -3926,8 +3926,8 @@ void CCCreature::UpdateWeaponTrees(unsigned char isEquip, int eventId)
         SetDrawn(cd, 0, which);
         if (anim == 0)
             return;
-        anim->MoveTreeBefore(p1, &name1);
-        anim->MoveTreeBefore(p2, &name2);
+        anim->MoveTreeBefore(baseTree, &weaponTree);
+        anim->MoveTreeBefore(baseOverlay, &weaponOverlay);
     }
 }
 
@@ -5311,7 +5311,8 @@ bool CCCreature::CanBePushedAside()
         Command *cmd = GetCurrentCommand();
         if (commandQueue.empty())
         {
-            if (cmd != 0 && cmd->type != 0x0e && cmd->type != 0x0d)
+            if (cmd != 0 && cmd->type != ScriptConst::COMMAND_TYPE_PLAY_ANIMATION &&
+                cmd->type != ScriptConst::COMMAND_TYPE_WAIT)
                 return false;
             return true;
         }
@@ -5362,7 +5363,6 @@ int CCCreature::IsStillPerceived(unsigned int id, int flag, bool, CCArea *area, 
     theirs.z += 1.7999999523162842;
     if (area->LineOfSight(&mine, &theirs, 0, -1, 0x24))
         return 1;
-    goto failed;
 failed:
     return 0;
 }
@@ -5528,15 +5528,16 @@ void CCCreature::ForScript_SpawnBodyBag(bool flag)
 }
 
 // FUNCTION: 0x006A9390
-void CCCreature::ForScript_InteractWithObject(int a1, bool a2, int a3, int a4, int a5, bool a6, bool a7)
+void CCCreature::ForScript_InteractWithObject(int otherId, bool initiator, int action, int variant, int loopCount,
+                                              bool repeat, bool skipReposition)
 {
-    interaction.action = a3;
-    interaction.variant = a4;
-    interaction.loopCount = a5;
-    interaction.repeat = a6;
+    interaction.action = action;
+    interaction.variant = variant;
+    interaction.loopCount = loopCount;
+    interaction.repeat = repeat;
     if (GetCurrentCommandType() != ScriptConst::COMMAND_TYPE_INTERACT)
     {
-        QueueInteractCommand(a1, a2, a7);
+        QueueInteractCommand(otherId, initiator, skipReposition);
     }
 }
 
@@ -5698,12 +5699,12 @@ bool CCCreature::PlaceInPartyFormation(CCCreature *controlled, Math::Vector4f *p
 void CCCreature::UpdateSoundEmitters(float elapsed)
 {
     float heightOffset;
-    Math::Vector4f local;
+    Math::Vector4f emitterPosition;
 
     CClientExoApp *app = g_clientExoApp;
-    local.x = position.x;
-    local.y = position.y;
-    local.z = position.z;
+    emitterPosition.x = position.x;
+    emitterPosition.y = position.y;
+    emitterPosition.z = position.z;
 
     GameModeController *gm = app->gameModeController;
     if (gm != 0)
@@ -5713,7 +5714,7 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
         {
             if (GetAnimation() != 0)
             {
-                local.v = GetAnimation()->GetPosition().v;
+                emitterPosition.v = GetAnimation()->GetPosition().v;
                 CCArea *area = GetArea();
                 if (area != 0)
                 {
@@ -5723,13 +5724,13 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
                     location.orientation.y = 0.0f;
                     location.orientation.z = 0.0f;
                     location.areaId = area->CGameObject_data.Get();
-                    location.position.v = local.v;
+                    location.position.v = emitterPosition.v;
                     unsigned char cell = 0;
                     if (world->GetCellData(location, &cell, 0))
                     {
                         surfaceSoundRow = cell;
                     }
-                    UpdateVegetationSound(&local.x);
+                    UpdateVegetationSound(&emitterPosition.x);
                 }
             }
         }
@@ -5740,24 +5741,24 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
     {
         heightOffset = GetHeight(false) * 0.5f;
     }
-    const double groundZ = local.z;
-    local.z = static_cast<float>(heightOffset + groundZ);
-    soundEmitter.SetPosition(local);
+    const double groundZ = emitterPosition.z;
+    emitterPosition.z = static_cast<float>(heightOffset + groundZ);
+    soundEmitter.SetPosition(emitterPosition);
 
-    Math::Vector4f local2;
-    local2.x = local.x;
-    local2.y = local.y;
-    local2.z = local.z;
+    Math::Vector4f weaponPosition;
+    weaponPosition.x = emitterPosition.x;
+    weaponPosition.y = emitterPosition.y;
+    weaponPosition.z = emitterPosition.z;
     AnimBaseWield *wield = AsWield(GetAnimation());
     if (wield != 0)
     {
-        Graphics::IBaseObject *w = wield->GetWeapon(3);
-        if (w != 0)
+        Graphics::IBaseObject *weapon = wield->GetWeapon(3);
+        if (weapon != 0)
         {
-            local2.NormalizedW(w->GetPlace());
+            weaponPosition.NormalizedW(weapon->GetPlace());
         }
     }
-    soundEmitter2.SetPosition(local2);
+    soundEmitter2.SetPosition(weaponPosition);
 
     float remaining = updateTimer - elapsed;
     updateTimer = remaining;
@@ -5771,7 +5772,7 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
             if (CGameObject_data.Get() != g_clientExoApp->GetControlledCreatureId())
             {
                 ECBase::ECString name;
-                area->GetReverbPresetAtPoint(&local.x, &name);
+                area->GetReverbPresetAtPoint(&emitterPosition.x, &name);
                 soundEmitter.SetReverbPresetName(name);
                 soundEmitter2.SetReverbPresetName(name);
             }
@@ -6720,13 +6721,13 @@ void CCCreature::ForScript_AddItemProperty(CCItem *item, int propertyId, int pow
 // FUNCTION: 0x006ACA10
 void CCCreature::UpdateCanLevelUp()
 {
-    float v9 = CreatureProperties_GetFloat(&stats.Get()->properties, 0x22);
-    float v10 = CreatureProperties_GetFloat(&stats.Get()->properties, 0x23);
-    float partial = v10 + v9;
-    float v11 = CreatureProperties_GetFloat(&stats.Get()->properties, 0x24);
-    float sum = v11 + partial;
-    bool flag;
-    flag = sum > 0.0f;
+    // the unspent point properties 0x22..0x24 (CanLevelUp reads the same three)
+    float points22 = CreatureProperties_GetFloat(&stats.Get()->properties, 0x22);
+    float points23 = CreatureProperties_GetFloat(&stats.Get()->properties, 0x23);
+    float partial = points23 + points22;
+    float points24 = CreatureProperties_GetFloat(&stats.Get()->properties, 0x24);
+    float sum = points24 + partial;
+    const bool flag = sum > 0.0f;
     if (canLevelUp.Get() != flag)
     {
         unsigned int id = CGameObject_data.Get();
@@ -7007,7 +7008,7 @@ bool CCCreature::GetMoveToLocationTarget(Math::Vector4f *targetOut)
         {
             do
             {
-                if (v != 0 && v->type == 0x14)
+                if (v != 0 && v->type == ScriptConst::COMMAND_TYPE_MOVE_TO_LOCATION)
                 {
                     cmd = v;
                     goto found;
@@ -7018,7 +7019,7 @@ bool CCCreature::GetMoveToLocationTarget(Math::Vector4f *targetOut)
     }
     {
         Command *cur = GetCurrentCommand();
-        if (cur == 0 || cur->type != 0x14)
+        if (cur == 0 || cur->type != ScriptConst::COMMAND_TYPE_MOVE_TO_LOCATION)
         {
             return false;
         }
@@ -7199,7 +7200,7 @@ void CCCreature::TurnToAngle(float angle)
 void CCCreature::MoveToLocation(Math::Vector4f *point, int run, float distance, int playerIssued, int delay)
 {
     Command *obj = currentActionQueue->command;
-    if (obj == 0 || obj->type != 0x14)
+    if (obj == 0 || obj->type != ScriptConst::COMMAND_TYPE_MOVE_TO_LOCATION)
     {
         QueueMoveToLocation(point, run, distance, playerIssued, delay, 0, 0, 1, -1, 0, 0);
         return;
@@ -7655,10 +7656,10 @@ void CCCreature::OnManaStaminaChanged(float oldValue)
     }
     if (oldValue > 0.0f && local <= 0.0f && IsEventEnabled(ScriptConst::EVENT_TYPE_MANA_STAM_DEPLETED) == 1)
     {
-        CScriptEvent *a6 = new CScriptEvent();
-        a6->type = ScriptConst::EVENT_TYPE_MANA_STAM_DEPLETED;
-        a6->creator = CGameObject_data.Get();
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, a6);
+        CScriptEvent *event = new CScriptEvent();
+        event->type = ScriptConst::EVENT_TYPE_MANA_STAM_DEPLETED;
+        event->creator = CGameObject_data.Get();
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, event);
     }
 }
 
@@ -11934,7 +11935,7 @@ void CCCreature::Update()
         {
             CScriptEvent *event = new CScriptEvent();
             event->creator = objectId.Get();
-            event->type = 0x51;
+            event->type = ScriptConst::EVENT_TYPE_HEARTBEAT2;
             event->SetFloat(0, heartbeatTimer);
             g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, objectId.Get(), objectId.Get(), 10, event);
             heartbeatTimer = 0.0;
