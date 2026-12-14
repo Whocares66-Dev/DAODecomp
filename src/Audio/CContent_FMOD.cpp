@@ -959,8 +959,9 @@ bool EclipsePrivate::CContent_FMOD::HasEvent(bool anyState)
     {
         return false;
     }
-    bool valid = (static_cast<unsigned char>(state) & FMOD_EVENT_STATE_ERROR) == 0;
-    return valid;
+    if (state & FMOD_EVENT_STATE_ERROR)
+        return false;
+    return true;
 }
 
 // From src/Audio/0x005BF5D0_EclipsePrivate_CContent_FMOD_IsReady.cpp
