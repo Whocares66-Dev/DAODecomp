@@ -1749,17 +1749,17 @@ int CClientVirtualMachineCommands::GUIPRINTHIERARCHY(int commandId, int argument
 // FUNCTION: 0x006D5F90
 int CClientVirtualMachineCommands::GUIFINDELEMENT(int commandId, int argumentCount)
 {
-    ECBase::ECString a;
-    ECBase::ECString b;
-    if (g_VirtualMachine->StackPopString(&a) == 0)
+    ECBase::ECString movieName;
+    ECBase::ECString name;
+    if (g_VirtualMachine->StackPopString(&movieName) == 0)
         return VMError::StackUnderflow;
-    if (g_VirtualMachine->StackPopString(&b) == 0)
+    if (g_VirtualMachine->StackPopString(&name) == 0)
         return VMError::StackUnderflow;
     bool found = false;
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
-        found = gui->IsMovieOnStage(&a, &b);
+        found = gui->IsMovieOnStage(&movieName, &name);
     }
     if (g_VirtualMachine->StackPushInteger(found ? 1 : 0) == 0)
         return VMError::StackOverflow;
@@ -2517,37 +2517,37 @@ int CClientVirtualMachineCommands::GETVISUALEFFECTID(int commandId, int argument
 // FUNCTION: 0x006D7CB0
 int CClientVirtualMachineCommands::SETTACTICENTRY(int commandId, int argumentCount)
 {
-    int idx;
-    int obj;
-    int b;
-    int c;
-    int d;
-    int e;
-    int f;
-    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+    int index;
+    int objectId;
+    int enabled;
+    int target;
+    int condition;
+    int command;
+    int commandParam;
+    if (g_VirtualMachine->StackPopObject(&objectId) == 0)
         return VMError::StackUnderflow;
-    if (g_VirtualMachine->StackPopInteger(&idx) == 0)
+    if (g_VirtualMachine->StackPopInteger(&index) == 0)
         return VMError::StackUnderflow;
-    idx = idx - 1;
-    if (g_VirtualMachine->StackPopInteger(&b) == 0)
+    index = index - 1;
+    if (g_VirtualMachine->StackPopInteger(&enabled) == 0)
         return VMError::StackUnderflow;
-    if (g_VirtualMachine->StackPopInteger(&c) == 0)
+    if (g_VirtualMachine->StackPopInteger(&target) == 0)
         return VMError::StackUnderflow;
-    if (g_VirtualMachine->StackPopInteger(&d) == 0)
+    if (g_VirtualMachine->StackPopInteger(&condition) == 0)
         return VMError::StackUnderflow;
-    if (g_VirtualMachine->StackPopInteger(&e) == 0)
+    if (g_VirtualMachine->StackPopInteger(&command) == 0)
         return VMError::StackUnderflow;
-    if (g_VirtualMachine->StackPopInteger(&f) == 0)
+    if (g_VirtualMachine->StackPopInteger(&commandParam) == 0)
         return VMError::StackUnderflow;
-    PartyTacticEntry *p = PartyTactics::EntryOf(obj, idx);
-    if (p != 0)
+    PartyTacticEntry *entry = PartyTactics::EntryOf(objectId, index);
+    if (entry != 0)
     {
-        p->enabled.Set(b != 0);
+        entry->enabled.Set(enabled != 0);
 
-        p->target.Set(c);
-        p->condition.Set(d);
-        p->command.Set(e);
-        p->commandParam.Set(f);
+        entry->target.Set(target);
+        entry->condition.Set(condition);
+        entry->command.Set(command);
+        entry->commandParam.Set(commandParam);
     }
     return 0;
 }
@@ -2780,39 +2780,33 @@ int CClientVirtualMachineCommands::GETITEMINEQUIPSLOT(int, int)
     {
         CGameObjectArray *objects = g_clientExoApp->objectArray;
         bool ok = objects->GetGameObject(objId, &gameObj);
-        if (ok != DAT_00B59409)
-            goto end;
-        CCCreature *body = gameObj->GetCreature();
-        if (!body)
-            goto end;
-        SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *attr = &body->equipment;
-        if (!attr->Get())
-            goto end;
-        if (weaponSet >= attr->Get()->GetSetCount() || weaponSet < 0)
-            goto end;
-        CCItem *item = 0;
-        int slotAndSet[2];
-        if (slotType == ScriptConst::INVENTORY_SLOT_MAIN)
+        CCCreature *body;
+        if (ok == DAT_00B59409 && (body = gameObj->GetCreature()) != 0)
         {
-            slotAndSet[0] = ScriptConst::INVENTORY_SLOT_BITE;
-            slotAndSet[1] = ScriptConst::INVALID_WEAPON_SET;
-            ItemLocationKey key(slotAndSet);
-            item = attr->Get()->GetItemAt(key);
+            SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *attr = &body->equipment;
+            if (attr->Get() && weaponSet < attr->Get()->GetSetCount() && weaponSet >= 0)
+            {
+                CCItem *item = 0;
+                int slotAndSet[2];
+                if (slotType == ScriptConst::INVENTORY_SLOT_MAIN)
+                {
+                    slotAndSet[0] = ScriptConst::INVENTORY_SLOT_BITE;
+                    slotAndSet[1] = ScriptConst::INVALID_WEAPON_SET;
+                    ItemLocationKey key(slotAndSet);
+                    item = attr->Get()->GetItemAt(key);
+                }
+                if (!item)
+                {
+                    slotAndSet[0] = slotType;
+                    slotAndSet[1] = weaponSet;
+                    ItemLocationKey key(slotAndSet);
+                    item = attr->Get()->GetItemAt(key);
+                }
+                if (item && !item->defaultAmmo.Get())
+                    result = item->CGameObject_data.Get();
+            }
         }
-        if (!item)
-        {
-            slotAndSet[0] = slotType;
-            slotAndSet[1] = weaponSet;
-            ItemLocationKey key(slotAndSet);
-            item = attr->Get()->GetItemAt(key);
-            if (!item)
-                goto end;
-        }
-        if (item->defaultAmmo.Get())
-            goto end;
-        result = item->CGameObject_data.Get();
     }
-end:
     return g_VirtualMachine->StackPushObject(result) ? 0 : VMError::StackOverflow;
 }
 
@@ -3230,53 +3224,53 @@ int CClientVirtualMachineCommands::GETMONEY(int commandId, int argumentCount)
 // FUNCTION: 0x006D96B0
 int CClientVirtualMachineCommands::FIREPROJECTILE(int commandId, int argumentCount)
 {
-    int a = 0;
-    if (g_VirtualMachine->StackPopInteger(&a) == 0)
+    int projectileRow = 0;
+    if (g_VirtualMachine->StackPopInteger(&projectileRow) == 0)
         return VMError::StackUnderflow;
-    Math::Vector4f v1;
-    v1.x = 0.0f;
-    v1.y = 0.0f;
-    v1.z = 0.0f;
-    if (g_VirtualMachine->StackPopVector(&v1.x) == 0)
+    Math::Vector4f source;
+    source.x = 0.0f;
+    source.y = 0.0f;
+    source.z = 0.0f;
+    if (g_VirtualMachine->StackPopVector(&source.x) == 0)
         return VMError::StackUnderflow;
-    Math::Vector4f v2;
-    v2.x = 0.0f;
-    v2.y = 0.0f;
-    v2.z = 0.0f;
-    if (commandId == CLIENT_COMMAND_FIREPROJECTILETOPOSITION && g_VirtualMachine->StackPopVector(&v2.x) == 0)
+    Math::Vector4f destination;
+    destination.x = 0.0f;
+    destination.y = 0.0f;
+    destination.z = 0.0f;
+    if (commandId == CLIENT_COMMAND_FIREPROJECTILETOPOSITION && g_VirtualMachine->StackPopVector(&destination.x) == 0)
         return VMError::StackUnderflow;
-    int b = -1;
-    if (commandId == CLIENT_COMMAND_FIREPROJECTILEATOBJECT && g_VirtualMachine->StackPopObject(&b) == 0)
+    int targetId = -1;
+    if (commandId == CLIENT_COMMAND_FIREPROJECTILEATOBJECT && g_VirtualMachine->StackPopObject(&targetId) == 0)
         return VMError::StackUnderflow;
-    int c = 0;
-    if (g_VirtualMachine->StackPopInteger(&c) == 0)
+    int vfxRow = 0;
+    if (g_VirtualMachine->StackPopInteger(&vfxRow) == 0)
         return VMError::StackUnderflow;
-    int d = 0;
-    if (commandId == CLIENT_COMMAND_FIREPROJECTILETOPOSITION && g_VirtualMachine->StackPopInteger(&d) == 0)
+    int wideAngle = 0;
+    if (commandId == CLIENT_COMMAND_FIREPROJECTILETOPOSITION && g_VirtualMachine->StackPopInteger(&wideAngle) == 0)
         return VMError::StackUnderflow;
-    int e = -1;
-    if (g_VirtualMachine->StackPopObject(&e) == 0)
+    int eventTargetId = -1;
+    if (g_VirtualMachine->StackPopObject(&eventTargetId) == 0)
         return VMError::StackUnderflow;
-    int r = -1;
-    if (a != 0)
+    int projectileId = -1;
+    if (projectileRow != 0)
     {
         CProjectileManager *mgr = g_clientExoApp->projectileManager;
-        CProjectile *p = mgr->NewProjectile();
-        r = p->CGameObject_data.Get();
-        p->projectileRow = a;
-        p->sourcePosition.v = v1.v;
-        p->destination.v = v2.v;
-        p->targetId = b;
-        p->attachedVfxRow = c;
-        p->wideAngle = d != 0;
-        p->eventTargetId = e;
-        CCItem *item = g_clientExoApp->GetItemById(b);
+        CProjectile *projectile = mgr->NewProjectile();
+        projectileId = projectile->CGameObject_data.Get();
+        projectile->projectileRow = projectileRow;
+        projectile->sourcePosition.v = source.v;
+        projectile->destination.v = destination.v;
+        projectile->targetId = targetId;
+        projectile->attachedVfxRow = vfxRow;
+        projectile->wideAngle = wideAngle != 0;
+        projectile->eventTargetId = eventTargetId;
+        CCItem *item = g_clientExoApp->GetItemById(targetId);
         if (item == 0 || item->GetArea() == 0)
             g_clientExoApp->GetControlledCreatureArea();
-        mgr->AddProjectile(p, 0);
-        p->state = 2;
+        mgr->AddProjectile(projectile, 0);
+        projectile->state = 2;
     }
-    return g_VirtualMachine->StackPushObject(r) != 0 ? 0 : VMError::StackOverflow;
+    return g_VirtualMachine->StackPushObject(projectileId) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // FUNCTION: 0x006D9890
