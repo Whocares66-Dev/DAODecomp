@@ -49,14 +49,6 @@ struct CharGenMorphUserData
     GUI::CharGenMorphConfig *config;
 };
 
-__forceinline void EnsureOne(std::vector<ECBase::ECString> &entries)
-{
-    if (entries.empty())
-    {
-        entries.push_back(L"");
-    }
-}
-
 } // namespace
 
 static inline int CompareElementName(const ECBase::PoolString &a, const ECBase::PoolString &b)
@@ -1683,24 +1675,37 @@ bool GUI::CharGenMorphConfig::Load(const ECBase::ECString &resourceName)
     }
     for (int i = 0; i < 6; ++i)
     {
-        EnsureOne(headPresets[i]);
-        EnsureOne(list70[i]);
+        if (headPresets[i].empty())
+            headPresets[i].push_back(L"");
+        if (list70[i].empty())
+            list70[i].push_back(L"");
         if (listD0[i].size() != list70[i].size())
         {
             listD0[i].Resize(list70[i].size(), 0);
         }
     }
-    EnsureOne(hairColors);
-    EnsureOne(skinTones);
-    EnsureOne(eyeColors);
-    EnsureOne(eyeShadowColors);
-    EnsureOne(blushColors);
-    EnsureOne(lipColors);
-    EnsureOne(eyebrowColors);
-    EnsureOne(beardColors);
-    EnsureOne(tattoos);
-    EnsureOne(tattooColors);
-    EnsureOne(skinComplexions);
+    if (hairColors.empty())
+        hairColors.push_back(L"");
+    if (skinTones.empty())
+        skinTones.push_back(L"");
+    if (eyeColors.empty())
+        eyeColors.push_back(L"");
+    if (eyeShadowColors.empty())
+        eyeShadowColors.push_back(L"");
+    if (blushColors.empty())
+        blushColors.push_back(L"");
+    if (lipColors.empty())
+        lipColors.push_back(L"");
+    if (eyebrowColors.empty())
+        eyebrowColors.push_back(L"");
+    if (beardColors.empty())
+        beardColors.push_back(L"");
+    if (tattoos.empty())
+        tattoos.push_back(L"");
+    if (tattooColors.empty())
+        tattooColors.push_back(L"");
+    if (skinComplexions.empty())
+        skinComplexions.push_back(L"");
     return result;
 }
 
@@ -3018,14 +3023,12 @@ void GUI::GUIPaperdoll::BuildMorphRecipe(HeadPreset *recipe)
         SetLipColor(0.0f);
         if (sourceCreature->GetRacialType() == 2)
             SetStubble(0.0f);
-        goto done;
     }
     else
     {
         SetBeard(0.0f);
+        SetStubble(0.0f);
     }
-    SetStubble(0.0f);
-done:
     HeadPreset *src = morphRecipe;
     recipe->names = src->names;
     recipe->names2 = src->names2;
