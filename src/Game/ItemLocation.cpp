@@ -632,20 +632,20 @@ ItemMove ItemLocation::MoveItemTo(CCItem *item, ItemLocation *location, const It
     move.item = item;
     if (item && location)
     {
-        if (item->location == location && location->SameKey(location->FindItemLocationOrInvalid(item), *requestedKey))
+        const ItemLocation *current = item->location;
+        if (current == location && location->SameKey(location->FindItemLocationOrInvalid(item), *requestedKey))
         {
             move.item = item;
             move.success = 1;
             return move;
         }
         bool canRemove = !item->location || item->location->CanRemoveChecked(item);
-        const ItemLocationKey *key = static_cast<const ItemLocationKey *volatile &>(requestedKey);
-        bool canAdd = location->CanAddChecked(item, *key);
+        bool canAdd = location->CanAddChecked(item, *requestedKey);
         if (canRemove && canAdd)
         {
             ItemMove removed = RemoveItemFromItsLocation(item, -1);
             if (removed.success)
-                move = TryAddItem(removed.item, location, *key);
+                move = TryAddItem(removed.item, location, *requestedKey);
         }
     }
     return move;
