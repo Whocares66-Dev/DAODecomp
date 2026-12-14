@@ -47,6 +47,6 @@ class LodManager : public ILodRecycler
     LodBand bands[4];                           // +0x5C..+0x14C
     ECBase::ECDynArray<unsigned int> tail;      // +0x14C..+0x15C
     char updatePending;                         // +0x15C
-    int field160;                               // +0x160 (the constructor 0x00618CC0 stores a dword here;
-                                                // extent 0x164)
+    int classifyTimeLimit;                      // +0x160: ClassifyDistancesTimed stops after this many ticks
+                                                // (0: no limit); the constructor 0x00618CC0 zeroes it; extent 0x164
 };

@@ -462,7 +462,7 @@ LodManager::LodManager()
       tail(0)
 {
     updatePending = false;
-    field160 = 0;
+    classifyTimeLimit = 0;
     bands[0].lodLevel = 0;
     bands[1].lodLevel = 1;
     bands[2].lodLevel = 2;
@@ -530,10 +530,10 @@ void LodManager::ClassifyDistancesTimed()
                 }
                 BandOfDistance(&lists[band][count]);
                 ++count;
-                if (field160 != 0)
+                if (classifyTimeLimit != 0)
                 {
                     unsigned long now = GetTickCount();
-                    timedOut = now - startTick > field160;
+                    timedOut = now - startTick > classifyTimeLimit;
                 }
             } while (count < listSize);
             if (count > 0)
