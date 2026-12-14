@@ -87,20 +87,15 @@ namespace
 {
 struct CreatureIdIterator
 {
-    const void *container;
+    const ECBase::ECDynArray<unsigned int> *container;
     unsigned int *ptr;
-    inline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
+    explicit CreatureIdIterator(const ECBase::ECDynArray<unsigned int> *v) : container(v), ptr(container->RawFirst())
     {
     }
-    inline CreatureIdIterator &operator+=(int n)
+    CreatureIdIterator &operator+=(unsigned int n)
     {
         ptr += n;
         return *this;
-    }
-    inline CreatureIdIterator operator+(int n) const
-    {
-        CreatureIdIterator t = *this;
-        return t += n;
     }
 };
 
@@ -112,7 +107,7 @@ static inline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, un
     {
         if (!(i < v->InlineSize()))
             _invalid_parameter_noinfo();
-        return *(CreatureIdIterator(v->RawFirst(), v) + i).ptr;
+        return *ECBase::ECDynArrayAdvanceIterator(CreatureIdIterator(v), i).ptr;
     }
     return ECBase::ECDynArray<unsigned int>::s_default;
 }
