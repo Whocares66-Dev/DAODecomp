@@ -813,8 +813,7 @@ Graphics::ISceneInstance::~ISceneInstance()
 // FUNCTION: 0x00539D30
 bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera *target)
 {
-    Renderer::SubmissionQueue *queue = 0;
-    if (objects.size() == 0)
+    if (objects.empty())
     {
         return false;
     }
@@ -828,7 +827,7 @@ bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera *target)
         object = *objectList->GetNext_0xC(&position);
     }
 
-    queue = target->GetSubmissionQueue(0);
+    Renderer::SubmissionQueue *queue = target->GetSubmissionQueue(0);
     queue->Clear();
     unsigned int count = pendingObjects.InlineSize();
     if (count != 0)
