@@ -1510,7 +1510,7 @@ void CCCreatureStats::RefreshQuickslotUsable(unsigned char all)
             {
                 int reason = -1;
                 CanUseAbility(entry->abilityId, &reason, &entry->name);
-                entry->flag68 = entry->errorReason != reason;
+                entry->errorReasonChanged = entry->errorReason != reason;
                 entry->errorReason = reason;
             }
         }
@@ -1533,7 +1533,7 @@ void CCCreatureStats::PublishQuickslotReasons()
     while (cursor.valid)
     {
         QuickslotEntry *entry = bar.Value(cursor);
-        if (entry && entry->flag68)
+        if (entry && entry->errorReasonChanged)
         {
             RefreshQuickslotUsable(1);
             break;

@@ -96,7 +96,7 @@ SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPo
 QuickslotEntry::QuickslotEntry() : abilityId(0), resRef("")
 {
     errorReason = -1;
-    flag68 = true;
+    errorReasonChanged = true;
 }
 
 // FUNCTION: 0x0062A040 Gff4::Block::WriteByte
