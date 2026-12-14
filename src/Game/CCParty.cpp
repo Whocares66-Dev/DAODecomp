@@ -2014,10 +2014,9 @@ void CCParty::WriteToSave()
         {
             Gff4::BlockRef result;
             entry = *approvals.GetStructListElement(&result, i);
-            unsigned objectId = entries[i]->objectId.Get();
-            entry.SetUInt32(Gff4::FieldId::SavegamePartyApprovalID, objectId);
-            int value = entries[i]->approval.Get();
-            entry.SetInt32(Gff4::FieldId::SavegamePartyApprovalLevel, value);
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyApprovalID, entries[i]->objectId.Get());
+            SmartData::Attribute<int> &level = entries[i]->approval;
+            entry.SetInt32(Gff4::FieldId::SavegamePartyApprovalLevel, level.Get());
             if (entry.HasField(Gff4::FieldId::SavegamePartyApprovalDesc))
                 entry.SetTlkString(Gff4::FieldId::SavegamePartyApprovalDesc, entries[i]->desc.GetValueAddress());
         }
