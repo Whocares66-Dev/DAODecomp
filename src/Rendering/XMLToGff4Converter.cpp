@@ -23,6 +23,7 @@
 #include "GraphicsStructures/ZeroVector4.h"
 #include "Math/Color4f.h"
 #include "Math/Math.h"
+#include "Math/Matrix4x4f.h"
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
@@ -689,16 +690,13 @@ void GraphicsStructures::XMLToGff4Converter::WriteVertexDeclaratorElement(Vertex
 // FUNCTION: 0x00598FD0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLShapeBox(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
-    __declspec(align(16)) float v[4];
-    v[0] = 0.0f;
-    v[1] = 0.0f;
-    v[2] = 0.0f;
-    v[0] = xmlNode->GetAttribute(L"DimX", g_emptyString).WideToFloat();
-    v[1] = xmlNode->GetAttribute(L"DimY", g_emptyString).WideToFloat();
-    v[2] = xmlNode->GetAttribute(L"DimZ", g_emptyString).WideToFloat();
-    v[3] = 0.0f;
-    flatRef->SetVector4Field(FindField(*flatRef, Gff4::FieldId::MMHShapeBoxDim), v);
-    shapeVolume = Math::BoxVolume(v);
+    Math::Vector4f dimensions(0.0f, 0.0f, 0.0f);
+    dimensions.x = xmlNode->GetAttribute(L"DimX", g_emptyString).WideToFloat();
+    dimensions.y = xmlNode->GetAttribute(L"DimY", g_emptyString).WideToFloat();
+    dimensions.z = xmlNode->GetAttribute(L"DimZ", g_emptyString).WideToFloat();
+    dimensions.w = 0.0f;
+    flatRef->SetVector4Field(FindField(*flatRef, Gff4::FieldId::MMHShapeBoxDim), &dimensions.x);
+    shapeVolume = Math::BoxVolume(&dimensions.x);
 }
 
 // FUNCTION: 0x00599130
@@ -1583,9 +1581,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeMesh(XML_Document_Node *
     unsigned char value = GetAttr(node, L"IsVFXMesh", L"0").WideToLongSigned() != 0;
     if (value > 0)
     {
-        float color[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-        ParseVector4Text(GetAttr(node, L"MaterialColor", "1 1 1 1"), color);
-        out->SetDword4Field(FindField(*out, Gff4::FieldId::MMHMeshMaterialColor), color);
+        Math::Color4f color;
+        ParseVector4Text(GetAttr(node, L"MaterialColor", "1 1 1 1"), &color.r);
+        out->SetDword4Field(FindField(*out, Gff4::FieldId::MMHMeshMaterialColor), &color.r);
     }
     SetByteFieldById(out, Gff4::FieldId::MMHMeshIsVFXMesh, value);
 }
@@ -1681,12 +1679,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeLight(XML_Document_Node 
 // FUNCTION: 0x0059F8D0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeAmbientLight(XML_Document_Node *node, Gff4::FlatRef *out)
 {
-    __declspec(align(16)) float color[4];
-    color[0] = 0.0f;
-    color[1] = 0.0f;
-    color[2] = 0.0f;
-    ParseVector3Text(node->GetAttribute(L"Color", g_emptyString), color);
-    Math::Color4f rgba = MakeColor(color[0], color[1], color[2], 1.0f);
+    Vector3f color;
+    ParseVector3Text(node->GetAttribute(L"Color", g_emptyString), &color.x);
+    Math::Color4f rgba = MakeColor(color.x, color.y, color.z, 1.0f);
     out->SetStringField(Gff4::FieldId::MMHName, &node->GetAttribute(L"Name", g_emptyString));
     out->SetDword4Field(FindField(*out, Gff4::FieldId::MMHNodeAmbientLightColor), &rgba.r);
     SetByteFieldById(out, Gff4::FieldId::MMHUseVariationTint,
@@ -1702,14 +1697,14 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLReflectionMap(XML_Document_N
 // FUNCTION: 0x0059FB00
 void GraphicsStructures::XMLToGff4Converter::ReadXMLIrradianceMap(XML_Document_Node *node, Gff4::FlatRef *out)
 {
-    __declspec(align(16)) float mtx[16];
+    Math::Matrix4x4f matrix;
     out->SetStringField(Gff4::FieldId::MMHLightprobeIrradianceRes, &node->GetAttribute("ResName", g_emptyString));
-    ParseMatrix4Text(GetAttr(node, L"MatrixRed", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
-    out->SetFloat16Field(FindField(*out, Gff4::FieldId::MMHLightProbeIrradianceRed), mtx);
-    ParseMatrix4Text(GetAttr(node, L"MatrixGreen", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
-    out->SetFloat16Field(FindField(*out, Gff4::FieldId::MMHLightProbeIrradianceGreen), mtx);
-    ParseMatrix4Text(GetAttr(node, L"MatrixBlue", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
-    out->SetFloat16Field(FindField(*out, Gff4::FieldId::MMHLightProbeIrradianceBlue), mtx);
+    ParseMatrix4Text(GetAttr(node, L"MatrixRed", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), matrix.m);
+    out->SetFloat16Field(FindField(*out, Gff4::FieldId::MMHLightProbeIrradianceRed), matrix.m);
+    ParseMatrix4Text(GetAttr(node, L"MatrixGreen", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), matrix.m);
+    out->SetFloat16Field(FindField(*out, Gff4::FieldId::MMHLightProbeIrradianceGreen), matrix.m);
+    ParseMatrix4Text(GetAttr(node, L"MatrixBlue", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), matrix.m);
+    out->SetFloat16Field(FindField(*out, Gff4::FieldId::MMHLightProbeIrradianceBlue), matrix.m);
 }
 
 // FUNCTION: 0x0059FD70
@@ -1870,12 +1865,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Nod
 // FUNCTION: 0x005A1960
 void GraphicsStructures::XMLToGff4Converter::ReadXMLSplatParticle(XML_Document_Node *node, Gff4::FlatRef *out)
 {
-    float color[4];
-    color[0] = 0.0f;
-    color[1] = 0.0f;
-    color[2] = 0.0f;
-    color[3] = 0.0f;
-    ParseVector4Text(GetAttr(node, L"AgeMapColorMultiplier", "1 1 1 1"), color);
+    Math::Color4f color;
+    ParseVector4Text(GetAttr(node, L"AgeMapColorMultiplier", "1 1 1 1"), &color.r);
     SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsWidth, GetAttr(node, L"Width", L"0").WideToFloat());
     SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsHeight, GetAttr(node, L"Height", L"0").WideToFloat());
     SetDwordFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsNumsamplesWidth,
@@ -1890,7 +1881,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLSplatParticle(XML_Document_N
     {
         Gff4::TemplateView t;
         out->SetDword4Field(
-            out->GetTemplateView(&t)->FindFieldById(Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier), color);
+            out->GetTemplateView(&t)->FindFieldById(Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier),
+            &color.r);
     }
     unsigned int flip = ParseFlipbookType(&node->GetAttribute(L"FlipbookType", g_emptyString));
     SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookType, flip);
