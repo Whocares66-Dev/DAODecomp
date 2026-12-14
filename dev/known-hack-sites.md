@@ -396,7 +396,7 @@ compared with daocheck and with the compiler's listing; each change below moves 
 
 | file | site | result without it |
 | --- | --- | --- |
-| CCArea.cpp | `template __declspec(noinline) std::vector<CCArea::StageEntry>::~vector()` | ~CCArea 0x0068A7E0 1911 bytes vs 1869 (the exe calls 0x00680070, in this unit) |
+| CCArea.cpp | `template __declspec(noinline) std::vector<CCArea::StageEntry>::~vector()` | ~CCArea 0x0068A7E0 1911 bytes vs 1869 (the exe calls 0x00680070, in this unit). The call is the engine's `~ECDynArray<StageEntry>`: without the instantiation and the inline `~ECDynArray` specialization the bytes match, but the address library names 0x00680070 `std::vector<CCArea::StageEntry>::~vector` |
 | CCArea.cpp | `template __declspec(noinline) ... Map<int, TeamMap *>::Tree::_Mybase::_Erase` | 0x00686FE0 222 vs 190 bytes (the `_Erase` it calls is in this unit) |
 | CCArea.cpp | `inline __declspec(noinline) Vector3::Dot3` definition | without the definition GetNearestObjects 0x006849C0 is 1041 vs 1039; non-inline definition 1040 |
 | CCArea.cpp | `_ReadWriteBarrier()` in `CCArea::GetObjectType` 0x006898D0 | `mov al` (7 bytes) instead of the exe's `movzx eax, byte ptr [ecx-0xb8]` (8) |
@@ -406,12 +406,12 @@ compared with daocheck and with the compiler's listing; each change below moves 
 | CCModule.cpp | `__forceinline` SavePlacementString constructors, ReadAreaList | WriteToSave 458 vs 1029, ReadCifAreaLists 1292 vs 1397 |
 | CRoom.cpp | `inline __declspec(noinline) EC::ModelPlacementArray::Data` (annotated 0x005D2120) | plain inline or non-inline moves TakeInObjects, QueueObjectTasks, CountModelUses |
 | CRoom.cpp | `__forceinline` TakeObject, CopyRoomList | TakeInObjects 237 vs 430, LoadRml 1603 vs 1887 |
-| CSAreaList.cpp | `template __declspec(noinline) std::vector<CSAreaList::Entry>::resize` | ~CSAreaList and ReadAreas change (the exe calls 0x006FBE10, in this unit) |
+| CSAreaList.cpp | `template __declspec(noinline) std::vector<CSAreaList::Entry>::resize` | ~CSAreaList and ReadAreas change (the exe calls 0x006FBE10, in this unit). Both calls are `entries.Resize(0)` (0 bytes differ), blocked by the address library's name `std::vector<CSAreaList::Entry>::resize` |
 | ChunkTile.cpp | `__forceinline` ReadScatterList | LoadRml 0x005CEA80 641 vs 737 |
-| D3DUmbraRenderer.cpp | `template __declspec(noinline) ... DebugLine>::empty() const` | FlushLines 0x008784E0 623 vs 595 |
+| D3DUmbraRenderer.cpp | `template __declspec(noinline) ... DebugLine>::empty() const` | FlushLines 0x008784E0 623 vs 595. The call is `debugLines.IsEmpty()` (0 bytes differ), blocked by the address library's name `std::vector<?>::empty` at 0x008777D0 |
 | IAreaLayout.cpp | `__forceinline` ReadByteField | IAreaLayout::Load 0x005D1290 2743 vs 2734 |
 | IndoorStreamPolicy.cpp | `inline __declspec(noinline) LocString::LocString(const LocString &)` and its emitter | the copy constructor is only emitted through the emitter; its own caller in this unit is not identified |
-| World.cpp | `template __declspec(noinline) ... CollisionOutputParameter>::empty() const` | RaycastObjectIds 0x00648FC0 240 vs 234 |
+| World.cpp | `template __declspec(noinline) ... CollisionOutputParameter>::empty() const` | RaycastObjectIds 0x00648FC0 240 vs 234. The call is `hits.IsEmpty()` (0 bytes differ), blocked by the address library's name `std::vector<Math::CollisionOutputParameter>::empty` at 0x00648C30 |
 ## Fesl member-pointer model (`#pragma pointers_to_members(full_generality, multiple_inheritance)`)
 
 Sites: src/ThirdParty_Fesl/ConnectionManagerImpl.cpp (two, before the ConnectionState7..13 request builders),
