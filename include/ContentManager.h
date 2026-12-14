@@ -122,8 +122,8 @@ class ContentManager : public SmartData::SmartObject
         journalProgressListVisible; // +0x1CC
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        journalEnabledListVisible;       // +0x1DC
-    char field_0x1EC;                    // +0x1EC
-    char pad_01ED[0x3];                  // +0x1ED nothing proves a field here
-    ECBase::ECDynArray<int> field_0x1F0; // +0x1F0
+        journalEnabledListVisible;        // +0x1DC
+    char installPopupPending;             // +0x1EC
+    char pad_01ED[0x3];                   // +0x1ED nothing proves a field here
+    ECBase::ECDynArray<int> purchaseList; // +0x1F0
 };

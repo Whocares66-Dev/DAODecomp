@@ -1492,7 +1492,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
             int active = CountMessagesOfKind(11, true) + CountMessagesOfKind(4, true) + CountMessagesOfKind(3, true) +
                          CountMessagesOfKind(2, true);
             if (waiting > 0 && active == 0 && cm)
-                cm->field_0x1EC = 1;
+                cm->installPopupPending = 1;
         }
         if (cm)
         {

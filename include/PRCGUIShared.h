@@ -41,5 +41,5 @@ class PRCGUIShared : public SmartData::SmartObject
     void ShowDialogBoxOk(unsigned int stringId); // 0x004B2C00
     bool ShowInstallContentPopup();              // 0x004B2CE0
 
-    unsigned char flag58;
+    unsigned char installPopupShown; // +0x58: ShowInstallContentPopup sets it, a declined install clears it
 };

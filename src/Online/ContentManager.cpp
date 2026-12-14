@@ -231,7 +231,7 @@ PRCDownloadingContent::~PRCDownloadingContent()
 // FUNCTION: 0x004AA820
 void ContentManager::ShowPendingPopup()
 {
-    if (field_0x1EC != 0 && g_clientExoApp != 0)
+    if (installPopupPending != 0 && g_clientExoApp != 0)
     {
         OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
         PRCGUIShared *cm = f->prcGuiShared;
@@ -242,7 +242,7 @@ void ContentManager::ShowPendingPopup()
             if (p == 0 || p->savingEnabled.Get())
             {
                 char r = cm->ShowInstallContentPopup();
-                field_0x1EC = (r != 1);
+                installPopupPending = (r != 1);
             }
         }
     }
@@ -888,7 +888,7 @@ ContentManager::ContentManager()
       purchaseOfferTitle(ECBase::ECString()), purchaseOfferImage(ECBase::ECString()),
       purchaseOfferDescription(ECBase::ECString()), purchaseAlreadyOwn(false), walletBalance(0), purchasePrice(0),
       entitlementQueryActive(false), journalOfferListVisible(false), journalProgressListVisible(false),
-      journalEnabledListVisible(false), field_0x1F0(0)
+      journalEnabledListVisible(false), purchaseList(0)
 {
     dirtyOfferCount.Set(0);
     dirtyProgressCount.Set(0);
@@ -901,7 +901,7 @@ ContentManager::ContentManager()
     purchaseOfferImage.Set(L"");
     purchaseOfferDescription.Set(L"");
     purchaseAlreadyOwn.Set(false);
-    field_0x1EC = 0;
+    installPopupPending = 0;
     journalOfferListVisible.Set(true);
     journalProgressListVisible.Set(true);
     journalEnabledListVisible.Set(true);
@@ -972,8 +972,8 @@ ContentManager::ContentManager(const ContentManager &other)
       walletBalance(other.walletBalance), purchasePrice(other.purchasePrice),
       entitlementQueryActive(other.entitlementQueryActive), journalOfferListVisible(other.journalOfferListVisible),
       journalProgressListVisible(other.journalProgressListVisible),
-      journalEnabledListVisible(other.journalEnabledListVisible), field_0x1EC(other.field_0x1EC),
-      field_0x1F0(other.field_0x1F0)
+      journalEnabledListVisible(other.journalEnabledListVisible), installPopupPending(other.installPopupPending),
+      purchaseList(other.purchaseList)
 {
 }
 
@@ -1183,7 +1183,7 @@ bool ContentManager::ConfirmPurchase()
         OfferManager *manager = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;
         if (manager != 0 && EclipseGame::Get()->GetOnlineFeatures()->storeAvailable != 0)
         {
-            ECBase::ECDynArray<int> &ids = field_0x1F0;
+            ECBase::ECDynArray<int> &ids = purchaseList;
             if (ids.InlineSize() != 0)
             {
                 PurchaseOfferManager(EclipseGame::Get()->GetOnlineFeatures())->RequestPurchase(ids);
@@ -1232,7 +1232,7 @@ ECBase::ECString DAT_00c2b2f8(L"player");
 // FUNCTION: 0x004B07B0
 bool ContentManager::ClearPurchaseList()
 {
-    field_0x1F0.Clear(false);
+    purchaseList.Clear(false);
     return true;
 }
 
@@ -1475,8 +1475,8 @@ int ContentManager::ValidatePurchase()
         for (unsigned i = 0; i < productIds.size(); ++i)
         {
             int &id = productIds[i];
-            if (field_0x1F0.IndexOf(id) == -1)
-                field_0x1F0.push_back(id);
+            if (purchaseList.IndexOf(id) == -1)
+                purchaseList.push_back(id);
         }
         purchasePrice.Set(price);
         return 0;

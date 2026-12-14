@@ -306,7 +306,7 @@ bool PRCGUIShared::HandleMessage(const InstallContentMessage &message)
             }
             else
             {
-                flag58 = 0;
+                installPopupShown = 0;
             }
         }
     }
@@ -353,7 +353,7 @@ void PRCGUIShared::ShowDialogBoxOk(unsigned int stringId)
 bool PRCGUIShared::ShowInstallContentPopup()
 {
     bool result = true;
-    if (flag58 == 0)
+    if (installPopupShown == 0)
     {
         PopupData popup;
         popup.first.SetStringId(0x6033e);
@@ -368,7 +368,7 @@ bool PRCGUIShared::ShowInstallContentPopup()
             if (gui != 0)
             {
                 result = gui->ShowPopup(&popup);
-                flag58 = 1;
+                installPopupShown = 1;
             }
         }
     }
@@ -889,7 +889,7 @@ PRCGUIShared::PRCGUIShared()
         this->SmartData::SmartObject::RegisterClass();
         this->PRCGUIShared::RegisterMessageHandlers();
     }
-    flag58 = 0;
+    installPopupShown = 0;
 }
 
 float DAT_00c2b570 = std::numeric_limits<float>::infinity();
