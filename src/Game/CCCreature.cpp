@@ -175,13 +175,6 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-// With the primary Get, OnGroupChanged (0x006B8250) uses two stack slots for the values passed to push_back.
-// The executable reuses one slot for both calls.
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
-{
-    return this->value;
-}
-
 // PlayAnimationEventSound calls the import thunk at 0x0041E870 directly.
 extern "C" unsigned long __stdcall GetTickCount();
 
@@ -6567,15 +6560,8 @@ void CCCreature::CreateMeleeRings()
     g_rules->GetFloat(2, appearanceType, 0xed58b0c9, &ringOffset);
     g_rules->GetBool(2, appearanceType, 0x7acd13ee, &updateAlways);
 
-    const float minOffset = -s_meleeRingOffsetLimit;
-    const double requestedOffset = ringOffset;
-    if (minOffset < requestedOffset)
-        ringOffset = requestedOffset;
-    else
-        ringOffset = minOffset;
-    ringOffset = ringOffset < s_meleeRingOffsetLimit ? (minOffset < requestedOffset ? requestedOffset : minOffset)
-                                                     : s_meleeRingOffsetLimit;
-    ringOffset = (volatile float &)ringOffset * 0.6f; // 0x00B0F500 CCCreature::s_bodyRadiusScale
+    // 0.6f is the .rdata constant at 0x00B0F500 (CCCreature::s_bodyRadiusScale)
+    ringOffset = __min(__max(ringOffset, -s_meleeRingOffsetLimit), s_meleeRingOffsetLimit) * 0.6f;
 
     MeleeRing *ring = meleeRings.At(0);
     ring->radius = radius + 1.2f;
