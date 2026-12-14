@@ -172,10 +172,9 @@ void Renderer::ScaleformRenderer::ApplyBlendMode(int mode)
 // FUNCTION: 0x00A1FD20
 void Renderer::ScaleformRenderer::ApplySampleMode(int stage, int mode)
 {
-    int *stageSampleMode = &sampleModeStage0;
-    if (stageSampleMode[stage] != mode)
+    if (sampleMode[stage] != mode)
     {
-        stageSampleMode[stage] = mode;
+        sampleMode[stage] = mode;
         int value = (mode != 0) + 6;
         driver->SetSamplerState(stage, 4, value);
         driver->SetSamplerState(stage, 3, value);
@@ -947,8 +946,8 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     float bias = -0.5f;
     int biasBits;
     memcpy(&biasBits, &bias, sizeof(biasBits));
-    sampleModeStage0 = 1;
-    sampleModeStage1 = 1;
+    sampleMode[0] = 1;
+    sampleMode[1] = 1;
     driver->SetSamplerState(0, 4, 7);
     driver->SetSamplerState(0, 3, 7);
     driver->SetSamplerState(0, 5, 7);
@@ -1146,8 +1145,8 @@ Renderer::ScaleformRenderer::ScaleformRenderer() : statTriangles(0), statLines(0
     currentShader = -1;
     currentPixelShader = 0;
     unk3C = 0;
-    sampleModeStage0 = 0;
-    sampleModeStage1 = 0;
+    sampleMode[0] = 0;
+    sampleMode[1] = 0;
     blendStack.set_size_policy(GTL::garray<int>::Buffer_NoShrink);
     LoadShaders();
     ResetStream(&stream);
