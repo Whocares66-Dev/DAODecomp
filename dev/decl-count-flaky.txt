@@ -202,3 +202,11 @@
 # BuildPrimitiveBlueprint (0x00557590 +0xFE) also depends on the visible
 # declarations. MemoryStream.h only needs to forward declare the reader.
 # Include the NxStream adapters where the concrete types are needed.
+# 2026-12-14. Removing Object's explicit alignment bytes at +0x27A swapped
+# the same loads in ReadPortraitRow and BuildPrimitiveBlueprint. Restoring
+# just that field reproduced the original order. VC8 supplies all six gaps
+# in Object, preserving its 0x310 size and the offsets of every member.
+# With natural alignment, include PortraitRenderer.h first after GUIPCH.h
+# and keep the physics includes with their users in GraphicsStructures.cpp.
+# IAreaLayout::Load (0x005D1290) also depends on these declarations. Only
+# RoomAt needs ISceneInstance.h and IPhysicsScene.h in that file.
