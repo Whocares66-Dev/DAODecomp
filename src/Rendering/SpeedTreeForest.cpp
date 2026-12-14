@@ -621,6 +621,7 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
             const LeafMesh *mesh = leaves->cards[leaves->cardIndices[i]].mesh;
             if (!mesh || mesh->indexCount <= 2)
                 continue;
+            const int centerOffset = i * 3;
             int meshBytes = 0;
             const int indexVertexOffset = leafOffset;
             for (unsigned int j = 0; j < mesh->vertexCount; ++j)
@@ -628,20 +629,19 @@ void SpeedTreeModel::FillLeafMeshVertices(char *dest, const LeafLod *geometry)
                 LeafMeshVertex *vertex = new (dest + meshBytes + leafOffset + lodOffset) LeafMeshVertex;
                 SpeedTree::PackVec3ToHalf4(vertex->position, mesh->positions[j], 1);
                 SpeedTree::PackVec3ToHalf4(vertex->normal, mesh->normals[j], 1);
-                float tangentFrameX[4] = {leaves->tangents[i * 12], leaves->binormals[i * 12],
-                                          leaves->cornerCoords[i * 12], 1.0f};
+                float tangentFrameX[4] = {leaves->tangents[centerOffset * 4], leaves->binormals[centerOffset * 4],
+                                          leaves->cornerCoords[centerOffset * 4], 1.0f};
                 Math::FloatsToHalfFloats(vertex->tangentFrameX, tangentFrameX, 4);
-                float tangentFrameY[4] = {static_cast<const float *const volatile &>(leaves->tangents)[i * 12 + 1],
-                                          leaves->binormals[i * 12 + 1],
-                                          static_cast<const float *const volatile &>(leaves->cornerCoords)[i * 12 + 1],
-                                          1.0f};
+                float tangentFrameY[4] = {
+                    leaves->tangents[centerOffset * 4 + 1], leaves->binormals[centerOffset * 4 + 1],
+                    static_cast<const float *const volatile &>(leaves->cornerCoords)[centerOffset * 4 + 1], 1.0f};
                 Math::FloatsToHalfFloats(vertex->tangentFrameY, tangentFrameY, 4);
-                float tangentFrameZ[4] = {static_cast<const float *const volatile &>(leaves->tangents)[i * 12 + 2],
-                                          leaves->binormals[i * 12 + 2],
-                                          static_cast<const float *const volatile &>(leaves->cornerCoords)[i * 12 + 2],
-                                          1.0f};
+                float tangentFrameZ[4] = {
+                    static_cast<const float *const volatile &>(leaves->tangents)[centerOffset * 4 + 2],
+                    leaves->binormals[centerOffset * 4 + 2],
+                    static_cast<const float *const volatile &>(leaves->cornerCoords)[centerOffset * 4 + 2], 1.0f};
                 Math::FloatsToHalfFloats(vertex->tangentFrameZ, tangentFrameZ, 4);
-                SpeedTree::PackVec3ToHalf4(vertex->center, leaves->centerCoords + i * 3, 1);
+                SpeedTree::PackVec3ToHalf4(vertex->center, leaves->centerCoords + centerOffset, 1);
                 float texAndAngle[4] = {mesh->texCoords[j][0], mesh->texCoords[j][1], i % numAngles,
                                         leaves->windWeights[i]};
                 Math::FloatsToHalfFloats(vertex->texAndAngle, texAndAngle, 4);
