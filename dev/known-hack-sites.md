@@ -394,7 +394,6 @@ compared with daocheck and with the compiler's listing; each change below moves 
 | IAreaLayout.cpp | `__forceinline` ReadByteField | IAreaLayout::Load 0x005D1290 2743 vs 2734 |
 | IndoorStreamPolicy.cpp | `inline __declspec(noinline) LocString::LocString(const LocString &)` and its emitter | the copy constructor is only emitted through the emitter; its own caller in this unit is not identified |
 | World.cpp | `template __declspec(noinline) ... CollisionOutputParameter>::empty() const` | RaycastObjectIds 0x00648FC0 240 vs 234 |
-| WorldDatabase.cpp | `template __forceinline ... std::vector<unsigned int>::push_back` | GetObjectIds 0x004D5F00 108 vs 198 |
 ## Fesl member-pointer model (`#pragma pointers_to_members(full_generality, multiple_inheritance)`)
 
 Sites: src/ThirdParty_Fesl/ConnectionManagerImpl.cpp (two, before the ConnectionState7..13 request builders),

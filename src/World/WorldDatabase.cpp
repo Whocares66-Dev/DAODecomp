@@ -11,8 +11,6 @@
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 
-template __forceinline void std::vector<unsigned int>::push_back(const unsigned int &value);
-
 // From src/Resources/0x004D5530_Resources_State.cpp
 // FUNCTION: 0x004D5530
 int Resources::State()
@@ -469,13 +467,15 @@ bool WorldDatabase::AddObjectRefAlt(EC::WDObject *object, int unused)
 // FUNCTION: 0x004D5F00
 bool WorldDatabase::GetObjectIds(std::vector<unsigned int> &outIds)
 {
-    for (Cursor cursor = First(); cursor.second; Next(cursor))
+    Cursor cursor = First();
+    while (cursor.second)
     {
         EC::WDObject *object = GetValue(cursor);
         if (object)
         {
             outIds.push_back(object->GetId());
         }
+        Next(cursor);
     }
     return true;
 }
