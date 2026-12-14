@@ -157,9 +157,8 @@ void IAreaLayout::ReadTreeControllers(Gff4::StructReader *reader)
     if (reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvTreeColorLevelTint) != 0)
     {
         Math::Vector4f defaults(0.0f, 0.0f, 0.0f, 1.0f);
-        Math::Vector4f out;
-        reader->ReadFloatVector4(&out, reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvTreeColorLevelTint),
-                                 &defaults.x);
+        Math::Vector4f out = reader->ReadFloatVector4(
+            reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvTreeColorLevelTint), defaults);
         v90 = out;
     }
 }

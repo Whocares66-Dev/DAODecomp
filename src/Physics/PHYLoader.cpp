@@ -42,48 +42,40 @@ enum PhyLabel
 namespace Gff4
 {
 // FUNCTION: 0x00589CB0
-template <class V> V *__cdecl CopyFloatVector4At(V *__restrict dst, const char *data, int offset)
+template <class V> V __cdecl CopyFloatVector4At(const char *data, int offset)
 {
     const float *src = reinterpret_cast<const float *>(data + offset);
-    dst->x = src[0];
-    dst->y = src[1];
-    dst->z = src[2];
-    dst->w = src[3];
-    return dst;
+    return V(src[0], src[1], src[2], src[3]);
 }
 
-template Quaternion *CopyFloatVector4At(Quaternion *__restrict dst, const char *data, int offset);
-template Math::Vector4f *CopyFloatVector4At(Math::Vector4f *__restrict dst, const char *data, int offset);
+template Quaternion CopyFloatVector4At<Quaternion>(const char *data, int offset);
+template Math::Vector4f CopyFloatVector4At<Math::Vector4f>(const char *data, int offset);
 
 // FUNCTION: 0x00589CE0
-Quaternion *__cdecl ReadFloatVector4At(Quaternion *out, const char *data, int offset)
+Quaternion __cdecl ReadFloatVector4At(const char *data, int offset)
 {
-    CopyFloatVector4At(out, data, offset);
-    return out;
+    return CopyFloatVector4At<Quaternion>(data, offset);
 }
 
 } // namespace Gff4
 
 // FUNCTION: 0x00589D00
-Quaternion *Gff4::StructReader::ReadFloatVector4(Quaternion *out, Field *field, const Quaternion *defaultValue)
+Quaternion Gff4::StructReader::ReadFloatVector4(Field *field, const Quaternion &defaultValue)
 {
     if (field != 0)
     {
         Gff4::FileHeader *p = GetQword_0x0().data;
         const char *data = p->Data();
         int offset = field->offset + (dataPtr - data);
-        ReadFloatVector4At(out, data, offset);
-        return out;
+        return ReadFloatVector4At(data, offset);
     }
-    *out = *defaultValue;
-    return out;
+    return defaultValue;
 }
 
 // FUNCTION: 0x00589D70
-Quaternion *Gff4::StructReader::ReadFloatVector4ById(Quaternion *out, unsigned int id, const Quaternion *defaultValue)
+Quaternion Gff4::StructReader::ReadFloatVector4ById(unsigned int id, const Quaternion &defaultValue)
 {
-    ReadFloatVector4(out, GetTemplateView().FindFieldById(id), defaultValue);
-    return out;
+    return ReadFloatVector4(GetTemplateView().FindFieldById(id), defaultValue);
 }
 
 static inline void ReadPhyStruct(Gff4::StructReader *reader, unsigned id, Gff4::StructReader &out)
@@ -146,17 +138,11 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
     part->BeginShape();
     const unsigned int type = ReadPhyDwordField(reader, Gff4::FieldId::MMHShapeType, 0);
     ECBase::ECString name = reader->ReadWStringById(Gff4::FieldId::MMHShapeName, ECBase::ECString());
-    Math::Vector4f position;
-    {
-        Math::Vector4f fallback(0.0f, 0.0f, 0.0f, 1.0f);
-        reader->ReadFloatVector4(&position, reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHShapePosition),
-                                 &fallback.x);
-    }
-    Quaternion rotation;
-    {
-        Quaternion defRot(0.0f, 0.0f, 0.0f, 1.0f);
-        reader->ReadFloatVector4ById(&rotation, Gff4::FieldId::MMHShapeRotation, &defRot);
-    }
+    Math::Vector4f fallback(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f position =
+        reader->ReadFloatVector4(reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHShapePosition), fallback);
+    Quaternion defRot(0.0f, 0.0f, 0.0f, 1.0f);
+    Quaternion rotation = reader->ReadFloatVector4ById(Gff4::FieldId::MMHShapeRotation, defRot);
     ECBase::ECString materialName = reader->ReadWStringById(Gff4::FieldId::MMHShapePmatName, ECBase::ECString());
     const float volume = ReadPhyFloatField(reader, Gff4::FieldId::MMHShapeVolume, 0.0f);
     const unsigned int collisionGroup = ReadPhyDwordField(reader, Gff4::FieldId::MMHCollisionGroup, 0x1f);
@@ -346,31 +332,21 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
                 jointData.ReadDwordById(Gff4::FieldId::MMHJoint6dofTwistMotion, &def));
         }
 
-        Math::Vector4f linearLimit;
-        part->SetD6LinearLimit(*jointData.ReadFloatVector4ById(&linearLimit, Gff4::FieldId::MMHJoint6dofLinearLimit,
-                                                               &GetZeroVector4()->x));
+        part->SetD6LinearLimit(
+            jointData.ReadFloatVector4ById(Gff4::FieldId::MMHJoint6dofLinearLimit, *GetZeroVector4()));
 
-        Math::Vector4f swing1Limit;
-        limitA =
-            *jointData.ReadFloatVector4ById(&swing1Limit, Gff4::FieldId::MMHJoint6dofSwing1Limit, &GetZeroVector4()->x);
-        Math::Vector4f swing2Limit;
-        limitB =
-            *jointData.ReadFloatVector4ById(&swing2Limit, Gff4::FieldId::MMHJoint6dofSwing2Limit, &GetZeroVector4()->x);
+        limitA = jointData.ReadFloatVector4ById(Gff4::FieldId::MMHJoint6dofSwing1Limit, *GetZeroVector4());
+        limitB = jointData.ReadFloatVector4ById(Gff4::FieldId::MMHJoint6dofSwing2Limit, *GetZeroVector4());
         part->SetD6SwingLimits(limitA, limitB);
 
-        Math::Vector4f twistLimitLow;
-        limitA = *jointData.ReadFloatVector4ById(&twistLimitLow, Gff4::FieldId::MMHJoint6dofTwistLimitLow,
-                                                 &GetZeroVector4()->x);
-        Math::Vector4f twistLimitHigh;
-        limitB = *jointData.ReadFloatVector4ById(&twistLimitHigh, Gff4::FieldId::MMHJoint6dofTwistLimitHigh,
-                                                 &GetZeroVector4()->x);
+        limitA = jointData.ReadFloatVector4ById(Gff4::FieldId::MMHJoint6dofTwistLimitLow, *GetZeroVector4());
+        limitB = jointData.ReadFloatVector4ById(Gff4::FieldId::MMHJoint6dofTwistLimitHigh, *GetZeroVector4());
         part->SetD6TwistLimits(limitA, limitB);
 
         {
             Quaternion defOrient(0.0f, 0.0f, 0.0f, 1.0f);
-            Quaternion orientation;
             part->SetD6DriveOrientation(
-                *jointData.ReadFloatVector4ById(&orientation, Gff4::FieldId::MMHJoint6dofDriveOrientation, &defOrient));
+                jointData.ReadFloatVector4ById(Gff4::FieldId::MMHJoint6dofDriveOrientation, defOrient));
         }
 
         driveType = ReadUIntById(jointData, Gff4::FieldId::MMHJoint6dofDriveXDriveType, 0);

@@ -1,13 +1,6 @@
 #include "PCH/WorldPCH.h"
 
-#include "GraphicsStructures/SpeedTreeForest.h"
-#include "Renderer/FrameBufferEffects.h"
-#include "TreeInstance.h"
-#include "TreeInstanceArray.h"
 #include "IRoomLayout.h"
-#include "CRoom.h"
-#include "IAreaLayout.h"
-#include "RoomMask.h"
 #include "EC/ModelPlacement.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -17,9 +10,16 @@
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Quaternion.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "TreeInstance.h"
+#include "TreeInstanceArray.h"
+#include "CRoom.h"
+#include "IAreaLayout.h"
+#include "RoomMask.h"
 
 // FUNCTION: 0x006C5280
 Vector3f IRoomLayout::GetLayoutBoundsCenter()
@@ -218,14 +218,13 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
                 elem.ReadFloatVector3(&position, FindField(elem, Gff4::FieldId::Position), Vector3f().simd.m128_f32);
                 tree.position = position.v;
 
-                Quaternion rotation;
-                tree.orientation = *elem.ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, &rotationDefault);
+                tree.orientation = elem.ReadFloatVector4ById(Gff4::FieldId::Orientation, rotationDefault);
 
                 Gff4::Field *scaleField = FindField(elem, Gff4::FieldId::EnvTreeScale);
                 tree.scale = elem.ReadFloat(scaleField, &scaleDefault);
 
-                Math::Vector4f tint;
-                elem.ReadFloatVector4(&tint, FindField(elem, Gff4::FieldId::EnvTreeColorTint), &tintDefault.x);
+                Math::Vector4f tint =
+                    elem.ReadFloatVector4(FindField(elem, Gff4::FieldId::EnvTreeColorTint), tintDefault);
                 Math::Color4f color;
                 color.r = tint.x;
                 color.g = tint.y;
@@ -376,6 +375,11 @@ void IRoomLayout::NoOp()
 {
 }
 
+static inline Math::Vector4f ReadAtlasTransform(Gff4::StructReader &element, const Math::Vector4f &defaultTransform)
+{
+    return element.ReadFloatVector4(FindField(element, Gff4::FieldId::EnvModelLightmapOffsetScale), defaultTransform);
+}
+
 // FUNCTION: 0x00A29690
 void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
 {
@@ -404,8 +408,6 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     unsigned int i = 0;
     if (i < count)
     {
-        // After the last field lookup, reuse the aligned view storage for the atlas transform.
-        Math::Vector4f *transform = new (&view) Math::Vector4f;
         const Math::Vector4f defaultTransform(0.0f, 0.0f, 0.0f, 1.0f);
         const wchar_t *stringDefaults[2] = {0, 0};
         do
@@ -415,8 +417,8 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
             Gff4::Field *textureField =
                 element.GetTemplateView(&stringViews[0])->FindFieldById(Gff4::FieldId::EnvModelLightmapAtlas);
             ECBase::ECString textureName(element.ReadStringPtr(textureField, &stringDefaults[0]));
-            element.ReadFloatVector4(transform, FindField(element, Gff4::FieldId::EnvModelLightmapOffsetScale),
-                                     &defaultTransform.x);
+            // The field lookups above are finished with the aligned view. Reuse it for the transform.
+            Math::Vector4f *transform = new (&view) Math::Vector4f(ReadAtlasTransform(element, defaultTransform));
             Math::VectorUA4f offsetScale(&transform->x);
             Gff4::Field *meshField =
                 element.GetTemplateView(&stringViews[1])->FindFieldById(Gff4::FieldId::EnvModelLightmapPartID);
@@ -441,8 +443,7 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
     }
     record->position.simd = position.v;
     const Quaternion defaultRotation(0.0f, 0.0f, 0.0f, 1.0f);
-    Quaternion rotation;
-    record->orientation = *reader->ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, &defaultRotation);
+    record->orientation = reader->ReadFloatVector4ById(Gff4::FieldId::Orientation, defaultRotation);
 
     record->isProp = (record->objectParams.name.size() > 4 &&
                       record->objectParams.name.CheckedSubstring(0u, 4u).EqualsNoCase(L"prp_"))
@@ -499,9 +500,8 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
             const wchar_t *ps = elem.ReadStringPtr(fld, &stringDefault);
             {
                 ECBase::ECString key(ps);
-                Math::Vector4f value;
-                elem.ReadFloatVector4(
-                    &value, elem.GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelUserParamValue), &defaults.x);
+                Math::Vector4f value = elem.ReadFloatVector4(
+                    elem.GetTemplateView().FindFieldById(Gff4::FieldId::EnvModelUserParamValue), defaults);
                 Math::VectorUA4f src(&value.x);
                 record->overrides.parameters[key] = src;
             }

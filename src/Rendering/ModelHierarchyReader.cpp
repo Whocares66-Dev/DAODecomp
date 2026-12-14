@@ -309,9 +309,8 @@ Math::VectorUA4f *__cdecl ReadVector4At(Math::VectorUA4f *out, const char *base,
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeTranslation(Gff4::StructReader *reader,
                                                                    ObjectNodeBlueprint *node)
 {
-    Math::Vector4f out;
     Math::Vector4f def(0.0f, 0.0f, 0.0f, 1.0f);
-    reader->ReadFloatVector4(&out, FindField(*reader, Gff4::FieldId::MMHTranslation), &def.x);
+    Math::Vector4f out = reader->ReadFloatVector4(FindField(*reader, Gff4::FieldId::MMHTranslation), def);
     def.x = out.x;
     def.y = out.y;
     def.z = out.z;
@@ -382,8 +381,7 @@ Math::VectorUA4f *Gff4::StructReader::ReadVector4(Math::VectorUA4f *out, Field *
 // FUNCTION: 0x0058CF60
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeRotation(Gff4::StructReader *reader, ObjectNodeBlueprint *node)
 {
-    Quaternion buf;
-    node->rotation = *reader->ReadFloatVector4ById(&buf, Gff4::FieldId::MMHRotation, &Quaternion(true));
+    node->rotation = reader->ReadFloatVector4ById(Gff4::FieldId::MMHRotation, Quaternion(true));
     return true;
 }
 
@@ -436,21 +434,17 @@ bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructRea
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeBoundingBox(
     Gff4::StructReader *reader, Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> blueprint)
 {
-    Math::Float4 def;
-    def.x = 0.0f;
-    def.y = 0.0f;
-    def.z = 0.0f;
-    def.w = 1.0f;
-    Math::Vector4f val;
-    reader->ReadFloatVector4(&val, FindField(*reader, Gff4::FieldId::MMHBoundingBoxMin), &def.x);
-    ObjectBlueprint *bp = blueprint.Get();
-    bp->boxMin = val;
-    def.x = 0.0f;
-    def.y = 0.0f;
-    def.z = 0.0f;
-    def.w = 1.0f;
-    reader->ReadFloatVector4(&val, FindField(*reader, Gff4::FieldId::MMHBoundingBoxMax), &def.x);
-    bp->boxMax = val;
+    ObjectBlueprint *bp;
+    {
+        Math::Vector4f fallback(0.0f, 0.0f, 0.0f, 1.0f);
+        Math::Vector4f minimum =
+            reader->ReadFloatVector4(FindField(*reader, Gff4::FieldId::MMHBoundingBoxMin), fallback);
+        bp = blueprint.Get();
+        bp->boxMin = minimum;
+    }
+    Math::Vector4f fallback(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f maximum = reader->ReadFloatVector4(FindField(*reader, Gff4::FieldId::MMHBoundingBoxMax), fallback);
+    bp->boxMax = maximum;
     return true;
 }
 
@@ -650,8 +644,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothMeshGroup(Gff4::StructRe
     Math::Sphere sphere;
     {
         Math::Vector4f v(0.0f, 0.0f, 0.0f, 1.0f);
-        Math::Vector4f out;
-        bounds.ReadFloatVector4(&out, FindField(bounds, Gff4::FieldId::MeshBoundsBoxMin), &v.x);
+        Math::Vector4f out = bounds.ReadFloatVector4(FindField(bounds, Gff4::FieldId::MeshBoundsBoxMin), v);
         v.x = out.x;
         v.y = out.y;
         v.z = out.z;
@@ -661,8 +654,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothMeshGroup(Gff4::StructRe
     }
     {
         Math::Vector4f v(0.0f, 0.0f, 0.0f, 1.0f);
-        Math::Vector4f out;
-        bounds.ReadFloatVector4(&out, FindField(bounds, Gff4::FieldId::MeshBoundsBoxMax), &v.x);
+        Math::Vector4f out = bounds.ReadFloatVector4(FindField(bounds, Gff4::FieldId::MeshBoundsBoxMax), v);
         v.x = out.x;
         v.y = out.y;
         v.z = out.z;
@@ -672,8 +664,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothMeshGroup(Gff4::StructRe
     }
     {
         Math::Vector4f v(0.0f, 0.0f, 0.0f, 1.0f);
-        Math::Vector4f out;
-        bounds.ReadFloatVector4(&out, FindField(bounds, Gff4::FieldId::MeshBoundsSphere), &v.x);
+        Math::Vector4f out = bounds.ReadFloatVector4(FindField(bounds, Gff4::FieldId::MeshBoundsSphere), v);
         sphere.SetCenterRadius(&out);
     }
     mesh->SetBounds(&sphere, &box);
@@ -2740,8 +2731,8 @@ GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::R
     Gff4::Field *field = FindField(*reader, Gff4::FieldId::MMHRemoteMaterialTint);
     if (field)
     {
-        Math::Vector4f white(1.0f, 1.0f, 1.0f, 1.0f), tint;
-        object->remoteMaterialTint = *reader->ReadFloatVector4(&tint, field, &white.x);
+        Math::Vector4f white(1.0f, 1.0f, 1.0f, 1.0f);
+        object->remoteMaterialTint = reader->ReadFloatVector4(field, white);
         object->remoteMaterialDecal = reader->ReadWStringById(Gff4::FieldId::MMHRemoteMaterialDecalName, g_emptyString);
         object->remoteMaterialFresnelFalloff = ReadFloat(reader, Gff4::FieldId::MMHRemoteMaterialFresnelFalloff, 1.0f);
         object->remoteMaterialAlpha = ReadFloat(reader, Gff4::FieldId::MMHRemoteMaterialAlpha, 0.0f);

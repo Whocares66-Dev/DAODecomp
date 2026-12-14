@@ -887,14 +887,13 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
         position.simd = pos.v;
     }
     {
-        Quaternion rot;
         Quaternion identity(0.0f, 0.0f, 0.0f, 1.0f);
-        rotation = *reader->ReadFloatVector4ById(&rot, Gff4::FieldId::Orientation, &identity);
+        rotation = reader->ReadFloatVector4ById(Gff4::FieldId::Orientation, identity);
     }
     {
-        Math::Vector4f tmp;
         if (parent != 0)
         {
+            Math::Vector4f tmp;
             Math::Vector4f pos;
             parent->GetRoomBoundsMin(&pos, roomId);
             parent->GetRoomBoundsMax(&defA, roomId);
@@ -915,8 +914,9 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             defA.y = -unitZW->y;
             defA.z = -unitZW->z;
             defA.w = unitZW->w;
-            reader->ReadFloatVector4(&tmp, FindField(*reader, Gff4::FieldId::DynamicShadowVectorGame), &defA.x);
-            dynShadowDirection = tmp;
+            Math::Vector4f shadow =
+                reader->ReadFloatVector4(FindField(*reader, Gff4::FieldId::DynamicShadowVectorGame), defA);
+            dynShadowDirection = shadow;
         }
         else
         {
@@ -927,6 +927,7 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             defA.z = -unitZ->z;
             Math::Vector4f pos;
             reader->ReadFloatVector3(&pos, FindField(*reader, Gff4::FieldId::EnvRoomDynShadowDirection), &defA.x);
+            Math::Vector4f tmp;
             tmp.x = pos.x;
             tmp.y = pos.y;
             tmp.z = pos.z;

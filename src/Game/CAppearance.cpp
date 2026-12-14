@@ -973,54 +973,44 @@ bool CAppearance::LoadTint(TintBlock *block, ECBase::ECString *name)
                 Gff4::StructReader reader;
                 view.GetRootStructReader(&reader);
                 {
-                    Math::Vector4f value;
                     block->Colour(0).Math::VectorUA4f::VectorUA4f(
-                        *reader.ReadFloatVector4ById(&value, 0x36b8, &GraphicsStructures::GetZeroVector4()->x));
+                        reader.ReadFloatVector4ById(0x36b8, *GraphicsStructures::GetZeroVector4()));
                 }
                 {
-                    Math::Vector4f value;
                     block->Colour(1).Math::VectorUA4f::VectorUA4f(
-                        *reader.ReadFloatVector4ById(&value, 0x36b9, &GraphicsStructures::GetZeroVector4()->x));
+                        reader.ReadFloatVector4ById(0x36b9, *GraphicsStructures::GetZeroVector4()));
                 }
                 {
                     Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    Math::Vector4f value;
-                    block->Colour(3).Math::VectorUA4f::VectorUA4f(*reader.ReadFloatVector4ById(&value, 14000, &one.x));
+                    block->Colour(3).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(14000, one));
                 }
                 {
                     Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    Math::Vector4f value;
-                    block->Colour(4).Math::VectorUA4f::VectorUA4f(*reader.ReadFloatVector4ById(&value, 0x36b1, &one.x));
+                    block->Colour(4).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(0x36b1, one));
                 }
                 {
                     Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    Math::Vector4f value;
-                    block->Colour(5).Math::VectorUA4f::VectorUA4f(*reader.ReadFloatVector4ById(&value, 0x36b2, &one.x));
+                    block->Colour(5).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(0x36b2, one));
                 }
                 {
                     Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    Math::Vector4f value;
-                    block->Colour(2).Math::VectorUA4f::VectorUA4f(*reader.ReadFloatVector4ById(&value, 0x36b6, &one.x));
+                    block->Colour(2).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(0x36b6, one));
                 }
                 {
                     Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    Math::Vector4f value;
-                    block->Colour(7).Math::VectorUA4f::VectorUA4f(*reader.ReadFloatVector4ById(&value, 0x36b3, &one.x));
+                    block->Colour(7).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(0x36b3, one));
                 }
                 {
                     Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    Math::Vector4f value;
-                    block->Colour(8).Math::VectorUA4f::VectorUA4f(*reader.ReadFloatVector4ById(&value, 0x36b4, &one.x));
+                    block->Colour(8).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(0x36b4, one));
                 }
                 {
                     Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    Math::Vector4f value;
-                    block->Colour(9).Math::VectorUA4f::VectorUA4f(*reader.ReadFloatVector4ById(&value, 0x36b5, &one.x));
+                    block->Colour(9).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(0x36b5, one));
                 }
                 {
                     Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                    Math::Vector4f value;
-                    block->Colour(6).Math::VectorUA4f::VectorUA4f(*reader.ReadFloatVector4ById(&value, 0x36b7, &one.x));
+                    block->Colour(6).Math::VectorUA4f::VectorUA4f(reader.ReadFloatVector4ById(0x36b7, one));
                 }
                 return true;
             }

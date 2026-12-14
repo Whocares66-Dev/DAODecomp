@@ -569,10 +569,9 @@ void Gff4::Block::WriteVector4At(unsigned int offset, const float *q)
 }
 
 // FUNCTION: 0x006954A0
-Quaternion *__cdecl Gff4::Block::ReadFloatVector4At(Quaternion *out, Gff4::Block *structPtr, unsigned int offset)
+Quaternion __cdecl Gff4::Block::ReadFloatVector4At(Gff4::Block *structPtr, unsigned int offset)
 {
-    Gff4::CopyFloatVector4At(out, structPtr->data, offset);
-    return out;
+    return Gff4::CopyFloatVector4At<Quaternion>(structPtr->data, offset);
 }
 
 // From src/Game/0x006954C0_CCObject_RefreshGroundCache.cpp
@@ -1357,10 +1356,9 @@ void Gff4::BlockRef::SetQuaternion(unsigned int label, const Quaternion *value)
 // FUNCTION: 0x00696950 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x006969D0
-Quaternion *__cdecl Gff4::Block::ReadQuaternion(Quaternion *out, Gff4::Block *file, int offset)
+Quaternion __cdecl Gff4::Block::ReadQuaternion(Gff4::Block *file, int offset)
 {
-    ReadFloatVector4At(out, file, offset);
-    return out;
+    return ReadFloatVector4At(file, offset);
 }
 
 // From src/Game/0x006969F0_CCObject_MoveLinkedObjects.cpp
@@ -1913,19 +1911,9 @@ void CCObject::UpdatePlotMarker()
 // FUNCTION: 0x00697AA0
 Quaternion Gff4::Block::ReadQuaternionChecked(unsigned int offset, TypeWord typeWord)
 {
-    Quaternion result;
     if (offset + 0x10 <= size)
-    {
-        ReadQuaternion(&result, this, offset);
-    }
-    else
-    {
-        result.x = 0.0f;
-        result.y = 0.0f;
-        result.z = 0.0f;
-        result.w = 1.0f;
-    }
-    return result;
+        return ReadQuaternion(this, offset);
+    return Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
 // From src/Game/0x00697AE0_CCObject_OnPositionChanged.cpp
@@ -1958,8 +1946,7 @@ unsigned char CCObject::LoadPlacementFromStruct(Gff4::StructReader *reader, int 
     }
     SetPosition(&loadedPosition, false);
     {
-        Quaternion orientation;
-        placementRotation = *reader->ReadFloatVector4ById(&orientation, Gff4::FieldId::Orientation, &placementRotation);
+        placementRotation = reader->ReadFloatVector4ById(Gff4::FieldId::Orientation, placementRotation);
     }
     {
         Math::Vector4f yAxis;

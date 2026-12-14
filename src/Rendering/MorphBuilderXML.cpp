@@ -489,8 +489,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
                     byteOffset += sizeof(unsigned);
                     for (; j < data.Count(); ++j, byteOffset += sizeof(Math::Vector4f))
                     {
-                        Math::Vector4f vector;
-                        Gff4::CopyFloatVector4At(&vector, base, byteOffset);
+                        Math::Vector4f vector = Gff4::CopyFloatVector4At<Math::Vector4f>(base, byteOffset);
                         Math::VectorUA4f value(&vector.x);
                         values.push_back(value);
                     }

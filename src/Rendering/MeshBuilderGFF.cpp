@@ -64,9 +64,7 @@ inline Math::Vector4f AsPoint(const Math::Vector4f &v)
 inline Math::Vector4f ReadVector(StructReader &r, FieldId::Enum id)
 {
     Math::Vector4f defaultValue(0.0f, 0.0f, 0.0f, 1.0f);
-    Math::Vector4f out;
-    r.ReadFloatVector4(&out, r.GetTemplateView().FindFieldById(id), &defaultValue.x);
-    return out;
+    return r.ReadFloatVector4(r.GetTemplateView().FindFieldById(id), defaultValue);
 }
 
 } // namespace
@@ -79,21 +77,16 @@ Gff4::StructReader Gff4::StructReader::ReadStructById(unsigned int id)
 
 // VC8 uses these bodies when assigning registers and stack slots in ReadMeshChunk.
 // FUNCTION: 0x0057E6E0
-Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field *field, const float *defaultValue)
+Math::Vector4f Gff4::StructReader::ReadFloatVector4(Field *field, const Math::Vector4f &defaultValue)
 {
     if (field != 0)
     {
         FileHeader *image = GetQword_0x0().data;
         char *data = image->Data();
         int offset = field->offset + (dataPtr - data);
-        CopyFloatVector4At(out, data, offset);
-        return out;
+        return CopyFloatVector4At<Math::Vector4f>(data, offset);
     }
-    out->x = defaultValue[0];
-    out->y = defaultValue[1];
-    out->z = defaultValue[2];
-    out->w = defaultValue[3];
-    return out;
+    return defaultValue;
 }
 
 // FUNCTION: 0x0057E750
@@ -105,11 +98,9 @@ Gff4::StructReader::ListPointer *Gff4::StructReader::GetListReaderById(ListPoint
 }
 
 // FUNCTION: 0x0057E790
-Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(Math::Vector4f *out, unsigned int id,
-                                                         const float *defaultValue)
+Math::Vector4f Gff4::StructReader::ReadFloatVector4ById(unsigned int id, const Math::Vector4f &defaultValue)
 {
-    ReadFloatVector4(out, FindField(*this, id), defaultValue);
-    return out;
+    return ReadFloatVector4(FindField(*this, id), defaultValue);
 }
 
 // FUNCTION: 0x0057E7D0

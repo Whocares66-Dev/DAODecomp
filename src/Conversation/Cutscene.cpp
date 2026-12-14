@@ -2611,8 +2611,7 @@ char Stage::GetPlacePose(ECBase::ECString *tag, Math::Vector4f *position, Quater
             position->v = outv.v;
         }
         Quaternion identity(0.0f, 0.0f, 0.0f, 1.0f);
-        Quaternion rotation;
-        *orientation = *local.ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, &identity);
+        *orientation = local.ReadFloatVector4ById(Gff4::FieldId::Orientation, identity);
         return 1;
     }
     return 0;
@@ -2651,8 +2650,7 @@ bool Stage::GetCameraPose(const ECBase::ECString &tag, Math::Vector4f &position,
         }
         {
             Quaternion identity(0.0f, 0.0f, 0.0f, 1.0f);
-            Quaternion ori;
-            orientation = *camera.ReadFloatVector4ById(&ori, Gff4::FieldId::Orientation, &identity);
+            orientation = camera.ReadFloatVector4ById(Gff4::FieldId::Orientation, identity);
         }
         fov = ReadReal(&camera, Gff4::FieldId::StageCameraFOV, 0.0f);
         unsigned char defaultType = 0;
@@ -5980,8 +5978,7 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
         Math::Vector4f position;
         reader->ReadFloatVector3(&position, FieldById(reader, Gff4::FieldId::CutsceneLodOriginPos), &origin.x);
         lodOriginPos.v = position.v;
-        Quaternion ori;
-        lodOriginOri = *reader->ReadFloatVector4ById(&ori, Gff4::FieldId::CutsceneLodOriginOri, Quaternion::UnitW());
+        lodOriginOri = reader->ReadFloatVector4ById(Gff4::FieldId::CutsceneLodOriginOri, *Quaternion::UnitW());
     }
     henchmanActions = ReadActionList(reader, Gff4::FieldId::CutsceneHenchmanActions);
     henchmanTag = reader->ReadWStringById(Gff4::FieldId::CutsceneHenchmanTag, ECString());
@@ -6035,9 +6032,8 @@ static inline void ReadActorPosition(Gff4::StructReader *r, unsigned posId, Math
 
 static inline void ReadActorOrientation(Gff4::StructReader *r, unsigned oriId, Quaternion &orientation)
 {
-    Quaternion out;
     Quaternion identity(0.0f, 0.0f, 0.0f, 1.0f);
-    orientation = *r->ReadFloatVector4ById(&out, oriId, &identity);
+    orientation = r->ReadFloatVector4ById(oriId, identity);
 }
 
 static inline void ReadActionEntry(const Gff4::ListPtr &list, const Gff4::GenericListEntry &entry,

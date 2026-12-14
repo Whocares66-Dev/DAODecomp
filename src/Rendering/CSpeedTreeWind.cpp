@@ -769,12 +769,12 @@ GraphicsStructures::CSpeedTreeWind *GraphicsStructures::CSpeedTreeWind::Create(i
     return new CSpeedTreeWind(arg);
 }
 
-static inline void ReadOscillation(Gff4::StructReader &reader, Gff4::FieldId::Enum id, Math::Vector4f &value,
-                                   Math::Vector4f &fallback)
+static inline Math::Vector4f ReadOscillation(Gff4::StructReader &reader, Gff4::FieldId::Enum id)
 {
+    Math::Vector4f fallback;
     SetXYZ(fallback, 0.0f, 0.0f, 0.0f);
     fallback.w = 1.0f;
-    reader.ReadFloatVector4(&value, reader.GetTemplateView().FindFieldById(id), &fallback.x);
+    return reader.ReadFloatVector4(reader.GetTemplateView().FindFieldById(id), fallback);
 }
 
 // From src/Rendering/0x00A57680_GraphicsStructures_CSpeedTreeWind_LoadWnd.cpp
@@ -792,14 +792,6 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(ECBase::ECString *name)
     Gff4::StructReader reader;
     image.GetRootStructReader(&reader);
 
-    float initialStrength;
-    Math::Vector4f sample;
-
-    {
-        Gff4::TemplateView strengthView;
-        float defaultStrength = 0.0f;
-        initialStrength = Gff4::ReadFloatId(reader, Gff4::FieldId::WndStrength, &defaultStrength, &strengthView);
-    }
     struct GustDuration
     {
         float maximum;
@@ -808,14 +800,25 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(ECBase::ECString *name)
     float &value = duration.minimum;
     float &pairedValue = duration.maximum;
     {
-        Math::Vector4f alternate(0.0f, 0.0f, 0.0f);
-        reader.ReadFloatVector3(&sample, reader.GetTemplateView().FindFieldById(Gff4::FieldId::WndDirection),
-                                &alternate.x);
+        Math::Vector4f sample;
+        float initialStrength;
+
         {
-            Math::Vector4f normalized;
-            sample.v = ::Vector3::Normalized(&normalized, &sample)->v;
+            Gff4::TemplateView strengthView;
+            float defaultStrength = 0.0f;
+            initialStrength = Gff4::ReadFloatId(reader, Gff4::FieldId::WndStrength, &defaultStrength, &strengthView);
         }
-        SetStrengthAndDirection(initialStrength, &sample, true);
+
+        {
+            Math::Vector4f defaultDirection(0.0f, 0.0f, 0.0f);
+            reader.ReadFloatVector3(&sample, reader.GetTemplateView().FindFieldById(Gff4::FieldId::WndDirection),
+                                    &defaultDirection.x);
+            {
+                Math::Vector4f normalized;
+                sample.v = ::Vector3::Normalized(&normalized, &sample)->v;
+            }
+            SetStrengthAndDirection(initialStrength, &sample, true);
+        }
         float minStrength = Gff4::ReadFloatId(reader, Gff4::FieldId::WndGustMinStrength, 0.0f);
         float maxStrength = Gff4::ReadFloatId(reader, Gff4::FieldId::WndGustMaxStrength, 0.0f);
         duration.minimum = Gff4::ReadFloatId(reader, Gff4::FieldId::WndGustMinDuration, 0.0f);
@@ -844,69 +847,81 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(ECBase::ECString *name)
         value = 0.0f;
         value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndTreeLeafExponent, &value);
         SetFloat2_0x24(pairedValue, value);
-        ReadOscillation(reader, Gff4::FieldId::WndTreeBranchOscillationX, alternate, sample);
-        SetBranchOscillationX(alternate.x, alternate.z, alternate.y, alternate.w);
-        ReadOscillation(reader, Gff4::FieldId::WndTreeBranchOscillationY, sample, alternate);
-        SetBranchOscillationY(sample.x, sample.z, sample.y, sample.w);
-        ReadOscillation(reader, Gff4::FieldId::WndTreeLeafRocking, sample, alternate);
-        SetLeafRocking(sample.x, sample.z, sample.y, sample.w);
-        ReadOscillation(reader, Gff4::FieldId::WndTreeLeafRustling, sample, alternate);
-        SetLeafRustling(sample.x, sample.z, sample.y, sample.w);
+    }
+    {
+        Math::Vector4f oscillation = ReadOscillation(reader, Gff4::FieldId::WndTreeBranchOscillationX);
+        SetBranchOscillationX(oscillation.x, oscillation.z, oscillation.y, oscillation.w);
     }
 
     {
-        Gff4::TemplateView clothView;
-        value = 0.0f;
-        pairedValue = 0.0f;
-        value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothResponseLmt, &value);
-        clothParameters.values[0] =
-            Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothResponse, &pairedValue, &clothView);
-        clothParameters.values[1] = value;
-        value = 0.0f;
-        value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothStrength, &value);
-        clothParameters.values[2] = value;
-        {
-            value = 0.0f;
-            pairedValue = 0.0f;
-            float maximum = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustStrengthMax, &value);
-            value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustStrengthMin, &pairedValue, &clothView);
-            clothParameters.values[3] = value;
-            clothParameters.values[4] = maximum;
-        }
-        {
-            value = 0.0f;
-            pairedValue = 0.0f;
-            float maximum = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustDurationMax, &value);
-            value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustDurationMin, &pairedValue, &clothView);
-            clothParameters.values[5] = value;
-            clothParameters.values[6] = maximum;
-        }
-        {
-            value = 0.0f;
-            pairedValue = 0.0f;
-            float maximum = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustIntervalMax, &value);
-            value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustIntervalMin, &pairedValue, &clothView);
-            clothParameters.values[7] = value;
-            clothParameters.values[8] = maximum;
-        }
+        Math::Vector4f oscillation = ReadOscillation(reader, Gff4::FieldId::WndTreeBranchOscillationY);
+        SetBranchOscillationY(oscillation.x, oscillation.z, oscillation.y, oscillation.w);
+    }
+    {
+        Math::Vector4f oscillation = ReadOscillation(reader, Gff4::FieldId::WndTreeLeafRocking);
+        SetLeafRocking(oscillation.x, oscillation.z, oscillation.y, oscillation.w);
+    }
+    {
+        Math::Vector4f oscillation = ReadOscillation(reader, Gff4::FieldId::WndTreeLeafRustling);
+        SetLeafRustling(oscillation.x, oscillation.z, oscillation.y, oscillation.w);
     }
 
     {
-        Gff4::TemplateView axisView;
+        Math::Vector4f clothAxis;
         {
+            Gff4::TemplateView clothView;
             value = 0.0f;
-            Math::Vector4f defaultAxis(0.0f, 0.0f, 0.0f);
-            reader.ReadFloatVector3(
-                &sample, reader.GetTemplateView(&axisView)->FindFieldById(Gff4::FieldId::WndClothGustAxisRatio),
-                &defaultAxis.x);
+            pairedValue = 0.0f;
+            value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothResponseLmt, &value);
+            clothParameters.values[0] =
+                Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothResponse, &pairedValue, &clothView);
+            clothParameters.values[1] = value;
+            value = 0.0f;
+            value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothStrength, &value);
+            clothParameters.values[2] = value;
+            {
+                value = 0.0f;
+                pairedValue = 0.0f;
+                float maximum = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustStrengthMax, &value);
+                value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustStrengthMin, &pairedValue, &clothView);
+                clothParameters.values[3] = value;
+                clothParameters.values[4] = maximum;
+            }
+            {
+                value = 0.0f;
+                pairedValue = 0.0f;
+                float maximum = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustDurationMax, &value);
+                value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustDurationMin, &pairedValue, &clothView);
+                clothParameters.values[5] = value;
+                clothParameters.values[6] = maximum;
+            }
+            {
+                value = 0.0f;
+                pairedValue = 0.0f;
+                float maximum = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustIntervalMax, &value);
+                value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustIntervalMin, &pairedValue, &clothView);
+                clothParameters.values[7] = value;
+                clothParameters.values[8] = maximum;
+            }
         }
+
         {
-            Gff4::TemplateView changeView;
-            value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustDirChange, &value, &changeView);
+            Gff4::TemplateView axisView;
+            {
+                value = 0.0f;
+                Math::Vector4f defaultAxis(0.0f, 0.0f, 0.0f);
+                reader.ReadFloatVector3(
+                    &clothAxis, reader.GetTemplateView(&axisView)->FindFieldById(Gff4::FieldId::WndClothGustAxisRatio),
+                    &defaultAxis.x);
+            }
+            {
+                Gff4::TemplateView changeView;
+                value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustDirChange, &value, &changeView);
+            }
+            clothParameters.values[9] = value;
         }
-        clothParameters.values[9] = value;
+        _mm_store_ps(&clothParameters.direction.x, clothAxis.v);
     }
-    _mm_store_ps(&clothParameters.direction.x, sample.v);
     return true;
 }
 

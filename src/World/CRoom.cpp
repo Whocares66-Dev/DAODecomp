@@ -727,8 +727,7 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
     }
     {
         Quaternion identity(0.0f, 0.0f, 0.0f, 1.0f);
-        Quaternion read;
-        rotation = *root.ReadFloatVector4ById(&read, Gff4::FieldId::Orientation, &identity);
+        rotation = root.ReadFloatVector4ById(Gff4::FieldId::Orientation, identity);
     }
     if (owner)
     {
@@ -748,8 +747,7 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
     {
         const Math::Vector4f *unit = Math::Vector4f::UnitZW();
         Math::Vector4f fallback(-unit->x, -unit->y, -unit->z, unit->w);
-        Math::Vector4f dir;
-        dynShadowDirection = *root.ReadFloatVector4ById(&dir, Gff4::FieldId::DynamicShadowVectorGame, &fallback.x);
+        dynShadowDirection = root.ReadFloatVector4ById(Gff4::FieldId::DynamicShadowVectorGame, fallback);
     }
     else
     {
