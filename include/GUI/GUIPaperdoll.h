@@ -112,16 +112,16 @@ class GUIPaperdoll : public SmartData::SmartObject
         CharData(const CharData &other); // 0x007B7FE0
         // No user-declared destructor: the original's is implicit (body 0x007B6FD0,
         // deleting 0x007B7FC0).
-        AttrUChar a58;     // +0x58 "Gender"
-        AttrInt a68;       // +0x68 "Race"
-        AttrInt a78;       // +0x78 "Class"
-        AttrInt a88;       // +0x88 "Background"
-        AttrStr a98;       // +0x98 "Name"
-        AttrUIntArr aC0;   // +0xC0 "AttributeIDs"
-        AttrIntArr aDC;    // +0xDC "AttributePoints"
-        AttrIntArr aF8;    // +0xF8 "Abilities"
-        AttrFloatArr a114; // +0x114
-        AttrStr a130;      // +0x130 "Filename"
+        AttrUChar gender;              // +0x58 "Gender"
+        AttrInt race;                  // +0x68 "Race"
+        AttrInt characterClass;        // +0x78 "Class"
+        AttrInt background;            // +0x88 "Background"
+        AttrStr name;                  // +0x98 "Name"
+        AttrUIntArr attributeIds;      // +0xC0 "AttributeIDs"
+        AttrIntArr attributePoints;    // +0xDC "AttributePoints"
+        AttrIntArr abilities;          // +0xF8 "Abilities"
+        AttrFloatArr portraitSettings; // +0x114
+        AttrStr filename;              // +0x130 "Filename"
     };
 
     // Queued asynchronous paperdoll command (0x08 bytes).
@@ -404,34 +404,34 @@ class GUIPaperdoll : public SmartData::SmartObject
     CCCreature *sourceCreature; // +0x58
     SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        paperCreature;    // +0x5C
-    unsigned char flag6C; // +0x6C
+        paperCreature;               // +0x5C
+    unsigned char ownsPaperCreature; // +0x6C
     char pad_006D[0x3];
-    Graphics::IBaseObject *obj70;                                           // +0x70
-    Graphics::IBaseObject *obj74;                                           // +0x74
+    Graphics::IBaseObject *lightRig;                                        // +0x70
+    Graphics::IBaseObject *lightProbe;                                      // +0x74
     Multithreading::SynchSafePointer<Graphics::Texture> renderTargetHandle; // +0x78
-    Renderer::Renderer *p80;                                                // +0x80
-    Graphics::ISceneInstance *p84;                                          // +0x84
+    Renderer::Renderer *renderer;                                           // +0x80
+    Graphics::ISceneInstance *scene;                                        // +0x84
     GraphicsStructures::SceneCamera *sceneCamera;                           // +0x88
     SmartData::TokenStringNotifier tokenObserver;                           // +0x8C
-    unsigned char flagD8;                                                   // +0xD8
-    unsigned char flagD9;                                                   // +0xD9
+    unsigned char morphUpdatesSuspended;                                    // +0xD8
+    unsigned char updatesPortrait;                                          // +0xD9
     char pad_00DA[0x2];
     Map<unsigned int, unsigned int> tree; // +0xDC
-    ECBase::ECDynArray<int> vecF0;        // +0xF0
+    ECBase::ECDynArray<int> abilityIds;   // +0xF0
     SmartData::Attribute<ECBase::ECDynArray<CharData *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage, SmartData::ObserverNotification>
-        attr100;                     // +0x100
+        seededCharacters;            // +0x100
     float rotationSpeed;             // +0x11C
     Quaternion creatureOrientation;  // +0x120
     Math::Vector4f creaturePosition; // +0x130
     int paperdollMode;               // +0x140
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr144; // +0x144
+        cameraMode; // +0x144
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr154;                                                 // +0x154
+        hasTattoo;                                               // +0x154
     float cameraPitch;                                           // +0x164
     float field_0x168;                                           // +0x168
     float field_0x16C;                                           // +0x16C

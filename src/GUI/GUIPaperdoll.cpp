@@ -1769,7 +1769,7 @@ void GUI::GUIPaperdoll::SetMorphMaterialVector(const ECBase::ECString &part, con
 // FUNCTION: 0x00802BF0
 void GUI::GUIPaperdoll::QueueMorphUpdate()
 {
-    if (flagD8 != 0)
+    if (morphUpdatesSuspended != 0)
         return;
     CommandCreateMorph *cur = lastMorph;
     if (cur != 0 && !cur->busy && cur->source == sourceCreature)
@@ -2127,9 +2127,9 @@ void GUI::GUIPaperdoll::SetNeckThickness(float value)
 void GUI::GUIPaperdoll::SetTattoo(float value)
 {
     if (value == 0.0f)
-        attr154.Set(false);
+        hasTattoo.Set(false);
     else
-        attr154.Set(true);
+        hasTattoo.Set(true);
     if (tattoos.size() == 0)
     {
         tattoo = value;
@@ -2812,11 +2812,11 @@ void GUI::GUIPaperdoll::ResetMorphEditor()
     blushIntensity = 1.0f;
     lipIntensity = 1.0f;
     tattooIntensity = 1.0f;
-    flagD8 = 1;
+    morphUpdatesSuspended = 1;
     eyebrows = -1.0f;
     eyebrowColor = -1.0f;
     SetTattooColor(0.0f);
-    flagD8 = 0;
+    morphUpdatesSuspended = 0;
     SetMorphTargetWeight(L"UH_UEM_BASa_0", 0.0f, true);
     SetMorphTargetWeight(L"UH_ULM_BASa_0", 0.0f, true);
     SetMorphTargetWeight(L"UH_UHM_BASa_0", 0.0f, true);
@@ -3045,13 +3045,13 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
         return;
     if (!paperCreature.Get()->CCObject::GetCurrentModel())
         return;
-    if (flagD8)
+    if (morphUpdatesSuspended)
         return;
-    flagD8 = 1;
+    morphUpdatesSuspended = 1;
     HeadPreset preset;
 
     BuildMorphRecipe(&preset);
-    flagD8 = 0;
+    morphUpdatesSuspended = 0;
     ComposeMorphTask::ReloadPartModel(&headMorphModel, &preset.names, &vec1D4);
     GetGraphicsStructures()->AddObjectMorphTargets(headMorphModel, L"Head_Morph", &preset);
     CAppearance *appearance = paperCreature.Get()->appearance;
@@ -3187,9 +3187,9 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *file, bool applyR
     if (applyRaceRule && ((sourceCreature->stats.Get()->GetBackground() == 1 && sourceCreature->GetRacialType() == 2) ||
                           (sourceCreature->stats.Get()->GetBackground() == 2 && sourceCreature->GetRacialType() == 1)))
     {
-        flagD8 = 1;
+        morphUpdatesSuspended = 1;
         SetTattoo(1.0f);
-        flagD8 = 0;
+        morphUpdatesSuspended = 0;
     }
 }
 
