@@ -129,6 +129,8 @@ void GraphicsStructures::CrustHookMap::DetachObject(Object *childObject)
     }
 }
 
+typedef GraphicsStructures::CrustHookMap::Hooks::Tree NodeMap;
+
 // From src/Rendering/0x005633C0_GraphicsStructures_CrustHookMap_Tidy.cpp
 // FUNCTION: 0x005633C0
 GraphicsStructures::CrustHookMap::~CrustHookMap()
@@ -137,6 +139,11 @@ GraphicsStructures::CrustHookMap::~CrustHookMap()
         DetachObject(followedObject);
     hooks.ClearMapOfOwnedVectors();
 }
+
+typedef NodeMap::_Mybase NodeTree;
+
+// The exe calls _Tree::_Erase 0x004D94A0 out of line; without this line VC8 inlines it into clear().
+template __declspec(noinline) void NodeTree::_Erase(NodeTree::_Nodeptr);
 
 // From src/Rendering/0x00563450_GraphicsStructures_CrustHookMap_AddNode.cpp
 // FUNCTION: 0x00563450
