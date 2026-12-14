@@ -35,9 +35,9 @@ static inline const CAppearance &GetAppearance(const CCCreature *c)
     return *c->appearance;
 }
 
-static inline ECBase::ECString *GetTag(CCCreature *c)
+static inline const ECBase::ECString &GetTag(const CCCreature *c)
 {
-    return &c->tagText;
+    return c->tagText;
 }
 
 static inline const wchar_t *CharacterFolder(const CClientExoApp *app)
@@ -75,13 +75,13 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
     {
         int row = cameraRow;
         bool changed = false;
-        if (*GetTag(sourceCreature) != &g_TagPaperdoll)
+        if (GetTag(sourceCreature) != &g_TagPaperdoll)
         {
             CCCreature *source = sourceCreature;
             CAppearance *appearance = source->appearance;
             changed = appearance->appearanceType != appearance->originalAppearanceType;
             changed |= cameraRow == 1 && sourceCreature->appearance->appearanceType != 15 &&
-                       *GetTag(sourceCreature) != &g_TagPlayer;
+                       GetTag(sourceCreature) != &g_TagPlayer;
             if (changed)
             {
                 int count = table->vf14();
@@ -184,8 +184,7 @@ void PortraitRenderer::ReadPortraitRow()
     int ival = 1;
     float fval = 0.0f;
     int i = ival;
-    ECBase::ECString *tag = GetTag(sourceCreature);
-    if (*tag != &g_TagPlayer)
+    if (GetTag(sourceCreature) != &g_TagPlayer)
     {
         C2DASource *table = g_rules->gdaStore->FindTable(7);
         if (table != 0)
@@ -199,8 +198,8 @@ void PortraitRenderer::ReadPortraitRow()
                 {
                     if (table->GetStringByRowIndex(i, 0x88578372, &name) == 1)
                     {
-                        ECBase::ECString *sourceTag = GetTag(sourceCreature);
-                        if (name.ToLowerAscii() == sourceTag->ToLowerAscii())
+                        const ECBase::ECString &sourceTag = GetTag(sourceCreature);
+                        if (name.ToLowerAscii() == sourceTag.ToLowerAscii())
                         {
                             cameraRow = i;
                             break;
@@ -308,6 +307,12 @@ PortraitRenderer::PortraitRenderer(CCCreature *owner)
     ReadPortraitRow();
 }
 
+static inline void SetPortraitAppearanceType(CCCreature &creature, CCCreature *sourceCreature)
+{
+    const unsigned short appearanceType = GetAppearance(sourceCreature).GetAppearanceType();
+    creature.movementController.SetAppearanceType(appearanceType, sourceCreature->GetGender());
+}
+
 // FUNCTION: 0x007F3E20
 void PortraitRenderer::Setup()
 {
@@ -323,11 +328,10 @@ void PortraitRenderer::Setup()
     static const wchar_t *s_namePrefix = L"portrait_";
     _ReadWriteBarrier();
     const unsigned long number = s_counter++;
-    textureName = (s_namePrefix + *GetTag(sourceCreature)) + number;
+    textureName = (s_namePrefix + GetTag(sourceCreature)) + number;
     targetTexture = TexManager::TextureManager::Get()->CreateRenderTarget(textureName, 146, 146, 1, 3, 1, 0, 0);
     sourceCreature->portrait.Set(textureName);
-    unsigned short appearanceType = GetAppearance(sourceCreature).GetAppearanceType();
-    creature.movementController.SetAppearanceType(appearanceType, sourceCreature->GetGender());
+    SetPortraitAppearanceType(creature, sourceCreature);
     creature.CreateAnimBase(8);
     creature.SetUnavailableLevels(14);
     creature.SetModelLodLevel(0);
@@ -376,8 +380,7 @@ void PortraitRenderer::RefreshClone(CAppearance *appearance)
         local.SetSlotVariation(3, 0xff);
         local.SetSlotBaseItem(4, 0xffff);
         local.SetSlotVariation(4, 0xff);
-        unsigned short appearanceType = GetAppearance(sourceCreature).GetAppearanceType();
-        creature.movementController.SetAppearanceType(appearanceType, sourceCreature->GetGender());
+        SetPortraitAppearanceType(creature, sourceCreature);
         creature.CreateAnimBase(8);
         creature.SetUnavailableLevels(0xe);
         creature.SetModelLodLevel(0);
@@ -466,7 +469,7 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
     }
     if (placeCamera == 1)
     {
-        if (*GetTag(sourceCreature) == g_TagPaperdoll || *GetTag(sourceCreature) == g_TagPlayer)
+        if (GetTag(sourceCreature) == g_TagPaperdoll || GetTag(sourceCreature) == g_TagPlayer)
         {
             CCCreature *cameraCreature = sourceCreature;
             PlaceCamera(cameraCreature->portraitProperties.Get()->f58, cameraCreature->portraitProperties.Get()->f5c,
