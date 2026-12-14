@@ -485,19 +485,6 @@ HeroInfo::HeroInfo(ECBase::ECString folder, unsigned __int64 time)
 
 // FUNCTION: 0x006CD760 DefaultSet<int>::Contains
 
-// An attribute's value reset in place; the pointer stays for the reads below.
-template <class A, class T> static __forceinline T *ResetValue(A &attribute, T value)
-{
-    T *p = attribute.GetValueAddress();
-    *p = value;
-    return p;
-}
-
-template <class A> static inline LocString *ResetText(A &attribute, const LocString &value)
-{
-    return value.CopyTo(attribute.GetValueAddress());
-}
-
 // FUNCTION: 0x006CD7A0 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x006CD810 [thunk]:SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
@@ -590,14 +577,14 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
     HeroInfo *hero = new HeroInfo(name, time);
     DateTimeLocalization::FormatDateAndTime(time, hero->lastPlayed.GetValueAddress());
     hero->screenshot.Set(ScreenshotPath(name, slot, kind, true));
-    ECBase::ECString *__restrict timePlayed = ResetValue(hero->timePlayed, ECBase::ECString(""));
-    ECBase::ECString *__restrict heroName = ResetValue(hero->name, ECBase::ECString(""));
-    LocString *__restrict className = ResetText(hero->className, LocString());
+    *hero->timePlayed.GetValueAddress() = "";
+    *hero->name.GetValueAddress() = "";
+    AssignLocString(hero->className.GetRef(), LocString());
     int *classId = hero->classID.GetValueAddress();
     *classId = -1;
-    LocString *__restrict gender = ResetText(hero->gender, LocString());
-    LocString *__restrict race = ResetText(hero->race, LocString());
-    LocString *background = ResetText(hero->background, LocString());
+    AssignLocString(hero->gender.GetRef(), LocString());
+    AssignLocString(hero->race.GetRef(), LocString());
+    AssignLocString(hero->background.GetRef(), LocString());
     ECBase::ECString *area = hero->lastLocation.GetValueAddress();
     area->Assign(L"");
     int *level = hero->level.GetValueAddress();
@@ -605,19 +592,19 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
     if (reader.dataPtr)
     {
         // The HeroInfo readers (0x006CC090..0x006CC6A0) get the proxy in ECX.
-        ReadMetaTimePlayed(reader, timePlayed);
-        ReadMetaName(reader, heroName);
-        ReadMetaClass(reader, className, classId);
-        ReadMetaGender(reader, gender);
-        ReadMetaRace(reader, race);
-        ReadMetaBackground(reader, background);
+        ReadMetaTimePlayed(reader, hero->timePlayed.GetValueAddress());
+        ReadMetaName(reader, hero->name.GetValueAddress());
+        ReadMetaClass(reader, &hero->className.GetRef(), classId);
+        ReadMetaGender(reader, &hero->gender.GetRef());
+        ReadMetaRace(reader, &hero->race.GetRef());
+        ReadMetaBackground(reader, &hero->background.GetRef());
         ReadMetaAreaName(reader, area);
         unsigned int defaultLevel = 0;
         Gff4::Field *field = FindField(reader, Gff4::FieldId::SavegameMetaLevel);
         *level = reader.ReadDword(field, &defaultLevel);
     }
-    if (hero->name.GetValueAddress()->empty())
-        *heroName = name;
+    if (hero->name.Get()->empty())
+        *hero->name.GetValueAddress() = name;
     ECBase::ECDynArray<HeroInfo *> *heroes = heroList.GetValueAddress();
     unsigned int count = heroes->InlineSize();
     for (unsigned int i = 0; i < count; ++i)

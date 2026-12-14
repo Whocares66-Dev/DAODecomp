@@ -48,10 +48,7 @@ class Attribute<TlkString, L, S, N> : public IAttribute, public L<TlkString>, pu
     // [ecx+0xC]): operator== 0x006F0C40 compares what it returns with
     // LocString::operator==
     const T &Get() const;
-    T &GetRef()
-    {
-        return this->value;
-    }
+    T &GetRef();
     T *GetValueAddress();
     // The GetText override in the slot list is 0x005DDE50.
     DAO_SMARTDATA_ATTRIBUTE_SLOTS
@@ -79,6 +76,12 @@ inline Attribute<TlkString, L, S, N> &Attribute<TlkString, L, S, N>::operator=(c
 
 template <template <class> class L, template <class> class S, class N>
 const TlkString &Attribute<TlkString, L, S, N>::Get() const
+{
+    return this->value;
+}
+
+template <template <class> class L, template <class> class S, class N>
+TlkString &Attribute<TlkString, L, S, N>::GetRef()
 {
     return this->value;
 }
