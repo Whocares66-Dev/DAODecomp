@@ -17,22 +17,6 @@ typedef SlotEntries::_Mybase SlotTree;
 // The exe calls _Tree::_Erase 0x004D94A0 out of line; without this line VC8 inlines it into clear().
 template __declspec(noinline) void SlotTree::_Erase(SlotTree::_Nodeptr);
 
-struct SlotSearch
-{
-    SlotEntries::const_iterator it;
-    bool valid;
-};
-
-static inline CCItem *const &CurrentItem(const SlotSearch &current, const SlotItemLocation *owner)
-{
-    return current.valid ? current.it->second : owner->slots.defaultValue;
-}
-
-static inline const unsigned int &CurrentSlot(const SlotSearch &current, const SlotItemLocation *owner)
-{
-    return current.valid ? current.it->first : owner->slots.key;
-}
-
 // From src/Game/0x007F4DA0_SlotItemIteratorImpl_SlotItemIteratorImpl.cpp
 // FUNCTION: 0x007F4DA0
 SlotItemIteratorImpl::SlotItemIteratorImpl(ItemMap *map) : MapItemIteratorImpl(map)
@@ -110,27 +94,12 @@ unsigned char SlotItemLocation::ContainsItem(CCItem *item)
 // FUNCTION: 0x007F5080
 ItemLocationKey SlotItemLocation::FindItemLocation(CCItem *item)
 {
-    SlotSearch current;
-    SlotEntries *entries = &slots.entries;
-    if (!entries->empty())
+    SlotMap::ConstIterator current;
+    for (slots.Begin(current); current.valid; slots.Next(current))
     {
-        current.it = entries->begin();
-        current.valid = true;
-        while (current.valid)
+        if (slots.Value(current) == item)
         {
-            if (CurrentItem(current, this) == item)
-            {
-                return ItemLocationKey(ItemLocationKeySlotSet(CurrentSlot(current, this), -1));
-            }
-            if (!current.valid)
-            {
-                break;
-            }
-            ++current.it;
-            if (current.it == entries->end())
-            {
-                break;
-            }
+            return ItemLocationKey(ItemLocationKeySlotSet(slots.Key(current), -1));
         }
     }
     return ItemLocationKey(ItemLocationKeySlotSet(noSlot, -1));
