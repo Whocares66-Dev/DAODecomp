@@ -176,7 +176,7 @@ void GameModeController::DestroyModes()
         if (modes[i])
             delete modes[i];
     }
-    ::operator delete(modes);
+    delete[] modes;
     modes = 0;
 }
 
