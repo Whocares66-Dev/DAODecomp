@@ -532,7 +532,7 @@ PartyTacticEntry::~PartyTacticEntry()
 }
 
 // FUNCTION: 0x007ACDF0
-void PartyTacticEntry::RefreshItem(bool flag)
+void PartyTacticEntry::RefreshItem(bool readItemTemplateFallback)
 {
     if (command.Get() == 7)
     {
@@ -554,7 +554,7 @@ void PartyTacticEntry::RefreshItem(bool flag)
                 cmdItem->Set(0xffffffffu);
             }
         }
-        else if (flag)
+        else if (readItemTemplateFallback)
         {
             ECBase::ECString description;
             int abilityId;
@@ -573,13 +573,13 @@ void PartyTacticEntry::RefreshItem(bool flag)
 }
 
 // FUNCTION: 0x007AD070
-void PartyTactics::RefreshAllItems(bool flag)
+void PartyTactics::RefreshAllItems(bool readItemTemplateFallback)
 {
     ECBase::ECDynArray<PartyTacticEntry *> *list = tacticsList.GetValueAddress();
     for (unsigned int i = 0; i < list->size(); ++i)
     {
         PartyTacticEntry *&entry = (*list)[i];
-        entry->RefreshItem(flag);
+        entry->RefreshItem(readItemTemplateFallback);
     }
 }
 

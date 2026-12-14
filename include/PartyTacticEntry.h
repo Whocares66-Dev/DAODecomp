@@ -7,7 +7,10 @@
 #include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>
-namespace Gff4 { class BlockRef; }
+namespace Gff4
+{
+class BlockRef;
+}
 
 namespace Gff4
 {
@@ -20,10 +23,9 @@ class PartyTacticEntry : public SmartData::SmartObject
     PartyTacticEntry();                                           // 0x007AD310
     virtual ~PartyTacticEntry();                                  // slot 4, 0x007AD860 (body 0x007ACCA0)
     void Reset();                                                 // 0x007ABEC0
-    void RefreshItem(bool flag);                                  // 0x007ACDF0 (ghidra_fixes signature:
-                                                                  // __thiscall, one byte argument, ret 4)
-    void ReadFromSave(Gff4::BlockRef *saveStruct);                          // 0x007ADD20
-    void WriteToSave(Gff4::BlockRef *saveStruct);                           // 0x007AD880
+    void RefreshItem(bool readItemTemplateFallback);              // 0x007ACDF0
+    void ReadFromSave(Gff4::BlockRef *saveStruct);                // 0x007ADD20
+    void WriteToSave(Gff4::BlockRef *saveStruct);                 // 0x007AD880
     static unsigned int DefineSaveStruct(Gff4::RootedFile *file); // 0x007AF190
 
     SmartData::Attribute<bool> enabled;              // +0x58

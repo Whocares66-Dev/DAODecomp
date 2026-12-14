@@ -37,14 +37,14 @@ class PartyTactics : public SmartData::SmartObject
     virtual void RegisterMessageHandlers();      // slot 3, 0x007B0D20
     virtual ~PartyTactics();                     // slot 4, 0x007B0CC0 (body 0x007B08D0)
 
-    void AddPresetId(int presetId);       // 0x007AF4E0
+    void AddPresetId(int presetId);                   // 0x007AF4E0
     PartyTacticEntry *GetEntryAt(unsigned int index); // 0x007ADA40
-    int GetPresetId();                    // 0x007ADAB0
-    void Load(Gff4::BlockRef *root);      // 0x007AFBF0
-    void Save(Gff4::BlockRef *gffStruct); // 0x007ADF40
+    int GetPresetId();                                // 0x007ADAB0
+    void Load(Gff4::BlockRef *root);                  // 0x007AFBF0
+    void Save(Gff4::BlockRef *gffStruct);             // 0x007ADF40
     void ReadEntriesFromSave(Gff4::BlockRef *saveBlock,
                              ECBase::ECDynArray<PartyTacticEntry *> *entryVector); // 0x007AF420
-    void RefreshAllItems(bool flag);                                               // 0x007AD070
+    void RefreshAllItems(bool readItemTemplateFallback);                           // 0x007AD070
     void SetNumTactics(unsigned count);                                            // 0x007AFB70
     void SetPresetId(int presetId);                                                // 0x007ADB40
 
@@ -58,10 +58,12 @@ class PartyTactics : public SmartData::SmartObject
                                   Gff4::RootedFile *file); // 0x007AF850
     static bool __cdecl IsCommandValid(unsigned int creature, int target, int conditionBase, unsigned int command,
                                        unsigned int param,
-                                       unsigned int item);                                              // 0x007B0040
-    static bool __cdecl ListAbilities(unsigned int creature, int target, int conditionBase, std::vector<unsigned int> *out); // 0x007AED50
-    static bool __cdecl ListBaseConditions(int target, std::vector<unsigned int> *out);                                      // 0x007AF570
-    static bool __cdecl ListCommands(unsigned int creature, int target, int conditionBase, std::vector<unsigned int> *out);  // 0x007AFE80
+                                       unsigned int item); // 0x007B0040
+    static bool __cdecl ListAbilities(unsigned int creature, int target, int conditionBase,
+                                      std::vector<unsigned int> *out);                  // 0x007AED50
+    static bool __cdecl ListBaseConditions(int target, std::vector<unsigned int> *out); // 0x007AF570
+    static bool __cdecl ListCommands(unsigned int creature, int target, int conditionBase,
+                                     std::vector<unsigned int> *out); // 0x007AFE80
     static bool ListConditions(int conditionBase, int target, std::vector<unsigned int> *ids,
                                std::vector<unsigned int> *objects); // 0x007AEB50
     static bool __cdecl ListItems(int target,
