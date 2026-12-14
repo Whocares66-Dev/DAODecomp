@@ -44,7 +44,7 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
     virtual bool GetRustleAngles(FixedArray<float> *);
     virtual bool GetRockAngles(FixedArray<float> *);
     virtual float GetElapsedTime();
-    virtual void *GetOwnerParameters();
+    virtual const GraphicsStructures::CSpeedTreeWind::ClothParameters *GetOwnerParameters();
     void SetMatrixAndLeafAngleCounts(int, int);
     void Advance(float time, float *cameraDirection, bool updateWindMatrices, bool updateLeafMatrices);
     static float s_phaseRate;

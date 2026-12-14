@@ -1,4 +1,5 @@
 #pragma once
+#include "GraphicsStructures/CSpeedTreeWind.h"
 template <class T> class FixedArray;
 
 namespace Math
@@ -23,6 +24,6 @@ class IWindInstance
     virtual bool GetRustleAngles(FixedArray<float> *out) = 0;
     virtual bool GetRockAngles(FixedArray<float> *out) = 0;
     virtual float GetElapsedTime() = 0;
-    virtual void *GetOwnerParameters() = 0;
+    virtual const GraphicsStructures::CSpeedTreeWind::ClothParameters *GetOwnerParameters() = 0;
 };
 } // namespace Graphics

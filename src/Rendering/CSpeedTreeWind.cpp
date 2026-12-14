@@ -205,13 +205,14 @@ float GraphicsStructures::CSpeedTreeWind::GetGustFrequency()
 
 // FUNCTION: 0x00A55E30
 GraphicsStructures::CSpeedTreeWind::ClothParameters::ClothParameters()
+    : channelResponse(0.0f), channelRateLimit(0.0f), strength(0.0f), gustStrengthMin(0.0f), gustStrengthMax(0.0f),
+      gustDurationMin(0.0f), gustDurationMax(0.0f), gustIntervalMin(0.0f), gustIntervalMax(0.0f),
+      gustDirectionChange(0.0f)
 {
-    for (unsigned i = 0; i < _countof(values); ++i)
-        values[i] = 0.0f;
     const Vector3f &z = Vector3f::Zero();
-    direction.x = z.x;
-    direction.y = z.y;
-    direction.z = z.z;
+    gustAxisRatio.x = z.x;
+    gustAxisRatio.y = z.y;
+    gustAxisRatio.z = z.z;
 }
 
 // From src/Rendering/0x00A55EA0_Graphics_IWindInstance_IWindInstance.cpp
@@ -735,7 +736,8 @@ GraphicsStructures::CSpeedTreeWind::WindInstance::WindInstance(CSpeedTreeWind *o
 // From
 // src/Rendering/0x00A573F0_GraphicsStructures_CSpeedTreeWind_WindInstance_GetOwnerParameters.cpp
 // FUNCTION: 0x00A573F0
-void *GraphicsStructures::CSpeedTreeWind::WindInstance::GetOwnerParameters()
+const GraphicsStructures::CSpeedTreeWind::ClothParameters *GraphicsStructures::CSpeedTreeWind::WindInstance::
+    GetOwnerParameters()
 {
     return &owner->clothParameters;
 }
@@ -873,35 +875,35 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(ECBase::ECString *name)
             value = 0.0f;
             pairedValue = 0.0f;
             value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothResponseLmt, &value);
-            clothParameters.values[0] =
+            clothParameters.channelResponse =
                 Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothResponse, &pairedValue, &clothView);
-            clothParameters.values[1] = value;
+            clothParameters.channelRateLimit = value;
             value = 0.0f;
             value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothStrength, &value);
-            clothParameters.values[2] = value;
+            clothParameters.strength = value;
             {
                 value = 0.0f;
                 pairedValue = 0.0f;
                 float maximum = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustStrengthMax, &value);
                 value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustStrengthMin, &pairedValue, &clothView);
-                clothParameters.values[3] = value;
-                clothParameters.values[4] = maximum;
+                clothParameters.gustStrengthMin = value;
+                clothParameters.gustStrengthMax = maximum;
             }
             {
                 value = 0.0f;
                 pairedValue = 0.0f;
                 float maximum = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustDurationMax, &value);
                 value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustDurationMin, &pairedValue, &clothView);
-                clothParameters.values[5] = value;
-                clothParameters.values[6] = maximum;
+                clothParameters.gustDurationMin = value;
+                clothParameters.gustDurationMax = maximum;
             }
             {
                 value = 0.0f;
                 pairedValue = 0.0f;
                 float maximum = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustIntervalMax, &value);
                 value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustIntervalMin, &pairedValue, &clothView);
-                clothParameters.values[7] = value;
-                clothParameters.values[8] = maximum;
+                clothParameters.gustIntervalMin = value;
+                clothParameters.gustIntervalMax = maximum;
             }
         }
 
@@ -918,9 +920,9 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(ECBase::ECString *name)
                 Gff4::TemplateView changeView;
                 value = Gff4::ReadFloatId(reader, Gff4::FieldId::WndClothGustDirChange, &value, &changeView);
             }
-            clothParameters.values[9] = value;
+            clothParameters.gustDirectionChange = value;
         }
-        _mm_store_ps(&clothParameters.direction.x, clothAxis.v);
+        _mm_store_ps(&clothParameters.gustAxisRatio.x, clothAxis.v);
     }
     return true;
 }

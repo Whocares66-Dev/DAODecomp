@@ -223,20 +223,18 @@ void GraphicsStructures::ClothWind::SampleWorldWind(Math::Vector4f *position)
     {
         if (useWorldWindParameters)
         {
-            const CSpeedTreeWind::ClothParameters *params =
-                static_cast<const CSpeedTreeWind::ClothParameters *>(state->GetOwnerParameters());
-            const float *p = params->values;
-            channelResponse = p[0];
-            channelRateLimit = p[1];
-            strength = p[2];
-            gustStrengthMin = p[3];
-            gustStrengthMax = p[4];
-            gustDurationMin = p[5];
-            gustDurationMax = p[6];
-            gustIntervalMin = p[7];
-            gustIntervalMax = p[8];
-            gustDirectionChange = p[9];
-            gustAxisRatio.v = params->direction.v;
+            const CSpeedTreeWind::ClothParameters *params = state->GetOwnerParameters();
+            channelResponse = params->channelResponse;
+            channelRateLimit = params->channelRateLimit;
+            strength = params->strength;
+            gustStrengthMin = params->gustStrengthMin;
+            gustStrengthMax = params->gustStrengthMax;
+            gustDurationMin = params->gustDurationMin;
+            gustDurationMax = params->gustDurationMax;
+            gustIntervalMin = params->gustIntervalMin;
+            gustIntervalMax = params->gustIntervalMax;
+            gustDirectionChange = params->gustDirectionChange;
+            gustAxisRatio.v = params->gustAxisRatio.v;
         }
         if (useWorldWindDirection)
         {

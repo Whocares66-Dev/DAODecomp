@@ -35,10 +35,19 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     class ClothParameters
     {
       public:
-        float values[10];
-        char padB8[8];
-        Math::Vector4f direction;
-        ClothParameters(); // 0x00A55E30
+        float channelResponse;        // +0x00
+        float channelRateLimit;       // +0x04
+        float strength;               // +0x08
+        float gustStrengthMin;        // +0x0C
+        float gustStrengthMax;        // +0x10
+        float gustDurationMin;        // +0x14
+        float gustDurationMax;        // +0x18
+        float gustIntervalMin;        // +0x1C
+        float gustIntervalMax;        // +0x20
+        float gustDirectionChange;    // +0x24
+        char padB8[8];                // +0x28
+        Math::Vector4f gustAxisRatio; // +0x30
+        ClothParameters();            // 0x00A55E30
     };
 
     CSpeedTreeWind(int);
