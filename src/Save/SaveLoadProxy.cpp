@@ -766,22 +766,11 @@ static inline C2DASource *FindNamedTable(const ECBase::ECString &name)
     return store->FindTableByName(name);
 }
 
-typedef ECBase::ECDynArray<SaveLoadProxy::SaveEntry> SaveFolderList;
-
-// ECDynArray's checked element access with the element's byte offset carried
-// by the caller's loop. The exe keeps that offset in its own stack slot beside
-// the index and adds it to the start as `start + offset`; the compiler's own
-// strength reduction of `start[index]` emits the two operands the other way
-// round.
-static inline SaveLoadProxy::SaveEntry &FolderAt(SaveFolderList &folders, unsigned index, unsigned offset)
+template <class T> static __forceinline T &ElementOrDefault(ECBase::ECDynArray<T> &values, unsigned index)
 {
-    if (index < folders.InlineSize())
-    {
-        if (!(index < folders.InlineSize()))
-            _invalid_parameter_noinfo();
-        return *reinterpret_cast<SaveLoadProxy::SaveEntry *>(reinterpret_cast<char *>(folders.RawFirst()) + offset);
-    }
-    return SaveFolderList::s_default;
+    const T *first = values.RawFirst();
+    const unsigned count = first == 0 ? 0 : values.RawLast() - first;
+    return index < count ? values.CheckedAt(index) : ECBase::ECDynArray<T>::s_default;
 }
 
 // The caller supplies an empty buffer and keeps it alive while the GFF reader uses its data.
@@ -807,11 +796,11 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
     ECBase::ECDynArray<SaveEntry> folders(0);
     GatherCharacterFolders(folders);
 
-    for (unsigned i = 0, offset = 0; i < folders.size(); ++i, offset += sizeof(SaveEntry))
+    for (unsigned i = 0; i < folders.size(); ++i)
     {
         unsigned size = 0;
         unsigned char *data = 0;
-        ECFileAccess::FileAccess file(FolderAt(folders, i, offset).savePath + L".met", DAT_00AF0444, DAT_00AF0458, 2);
+        ECFileAccess::FileAccess file(ElementOrDefault(folders, i).savePath + L".met", DAT_00AF0444, DAT_00AF0458, 2);
         ReadSaveMetadata(file, data, size);
         Gff4::ImageView image(data, size);
         Gff4::StructReader reader(0, 0, 0);
@@ -849,12 +838,12 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
                 }
 
                 for (unsigned j = 0; j < allowed.size(); ++j)
-                    allowed[j] = allowed[j].Trim(L" \t");
+                    ElementOrDefault(allowed, j) = ElementOrDefault(allowed, j).Trim(L" \t");
                 if (foundModule)
                 {
                     for (unsigned j = 0; j < required.size(); ++j)
                     {
-                        if (!allowed.Contains(required[j].Trim(L" \t")))
+                        if (!allowed.Contains(ElementOrDefault(required, j).Trim(L" \t")))
                         {
                             skipHero = true;
                             break;
@@ -873,8 +862,8 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
 
         if (!skipHero)
         {
-            AddHero(FolderAt(folders, i, offset).characterFolder, FolderAt(folders, i, offset).timestamp, reader,
-                    FolderAt(folders, i, offset).slot, FolderAt(folders, i, offset).kind);
+            AddHero(ElementOrDefault(folders, i).characterFolder, ElementOrDefault(folders, i).timestamp, reader,
+                    ElementOrDefault(folders, i).slot, ElementOrDefault(folders, i).kind);
         }
         delete[] data;
     }
