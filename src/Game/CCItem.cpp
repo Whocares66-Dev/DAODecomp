@@ -78,13 +78,6 @@ inline bool HasRunes(ScriptVariableTable *table)
     return table->ForScript_GetLocalInt(&key) != 0;
 }
 
-__forceinline float GetCreaturePropertyValue(CreatureProperties &props, unsigned int index)
-{
-    if (index < props.InlineSize() && *props.GetOrDefault(index) != 0)
-        return (*props.GetProperty(index))->GetTotal();
-    return 0.0f;
-}
-
 inline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher::Predicate fn, unsigned int id, bool flag)
 {
     EffectMatcher m;
@@ -456,22 +449,19 @@ int CCItem::ReadEntryFields(CResGFF *gff, unsigned int *structHandle)
 int CCItem::LoadFromListEntry(CResGFF *gff, unsigned int *entry)
 {
     int success = 0;
-    ResRef res1 = gff->ReadFieldCResRef(entry, "TemplateResRef", &success, ResRef(""));
+    ResRef templateRef = gff->ReadFieldCResRef(entry, "TemplateResRef", &success, ResRef(""));
     if (success == 0)
     {
-        res1.CopyLowered(gff->ReadFieldCResRef(entry, "InventoryRes", &success, ResRef("")));
-        if (success == 0)
-            goto fields;
+        templateRef.CopyLowered(gff->ReadFieldCResRef(entry, "InventoryRes", &success, ResRef("")));
     }
-    if (res1.GetLength() > 0)
+    if (success != 0 && templateRef.GetLength() > 0)
     {
-        int ok = LoadTemplate(&res1, false, 0);
+        int ok = LoadTemplate(&templateRef, false, 0);
         success = ok;
         if (!ok)
             return false;
-        wsA = res1.ToCString();
+        wsA = templateRef.ToCString();
     }
-fields:
     ReadEntryFields(gff, entry);
     int b = CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&tagText, b);
@@ -912,9 +902,20 @@ void CCItem::GetRequirement(int index, int *property, float *value, CCCreature *
             CCCreatureStats *stats = attr->Get();
             if (stats->HasAbility(0x427f, 2))
             {
-                float strength =
-                    GetCreaturePropertyValue(attr->Get()->properties, ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH);
-                float magic = GetCreaturePropertyValue(attr->Get()->properties, ScriptConst::PROPERTY_ATTRIBUTE_MAGIC);
+                float strength;
+                CreatureProperties &strengthProps = attr->Get()->properties;
+                if (ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH < strengthProps.InlineSize() &&
+                    *strengthProps.GetOrDefault(ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH) != 0)
+                    strength = (*strengthProps.GetProperty(ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH))->GetTotal();
+                else
+                    strength = 0.0f;
+                float magic;
+                CreatureProperties &magicProps = attr->Get()->properties;
+                if (ScriptConst::PROPERTY_ATTRIBUTE_MAGIC < magicProps.InlineSize() &&
+                    *magicProps.GetOrDefault(ScriptConst::PROPERTY_ATTRIBUTE_MAGIC) != 0)
+                    magic = (*magicProps.GetProperty(ScriptConst::PROPERTY_ATTRIBUTE_MAGIC))->GetTotal();
+                else
+                    magic = 0.0f;
                 if (magic > strength)
                     *property = ScriptConst::PROPERTY_ATTRIBUTE_MAGIC;
             }
@@ -1240,9 +1241,9 @@ bool CCItem::AddProperty(int propertyId, int power, int effectId, int vfxId)
     if (!properties.GetValueAddress()->Contains(propertyId))
     {
         {
-            SmartData::Attribute<int> a2(propertyId);
+            SmartData::Attribute<int> property(propertyId);
             ECBase::ECDynArray<SmartData::Attribute<int> > *v = properties.GetValueAddressForChange();
-            v->push_back(a2);
+            v->push_back(property);
         }
         properties.NotifyObservers();
         {
