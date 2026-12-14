@@ -174,23 +174,6 @@ Graphics::IBaseObject *AnimBaseWield::GetWeapon(int slot)
     return 0;
 }
 
-struct WeaponAttachVectors
-{
-    Quaternion rotation;
-    Quaternion inverse;
-    __declspec(align(16)) Vector3 rotated;
-    __declspec(align(16)) Quaternion orientation;
-    __declspec(align(16)) Vector3 scaled;
-    __declspec(align(16)) Vector3 axis;
-};
-
-struct WeaponAttachment
-{
-    float baseOffset;
-    GraphicsStructures::Object *object;
-    float weaponOffset;
-};
-
 // FUNCTION: 0x00A66B70
 bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmentRow, unsigned short appearance,
                                        char gender, unsigned int baseItem, unsigned int weaponItem)
@@ -202,9 +185,8 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
         Graphics::IBaseObject *weapon = GetWeapon(slot);
         if (weapon != 0)
         {
-            WeaponAttachment attachment;
-            attachment.object = Animation::ModelObject(weapon);
-            if (attachment.object != 0)
+            GraphicsStructures::Object *object = Animation::ModelObject(weapon);
+            if (object != 0)
             {
                 ECBase::ECString name;
                 g_rules->GetString(0x5b, attachmentRow, 0x90028895, &name);
@@ -228,11 +210,11 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                                 {
                                     offset = s_femaleWeaponOffsetScale * offset;
                                 }
-                                attachment.baseOffset = s_defaultWeaponOffset;
-                                g_rules->GetFloat(6, baseItem, 0x15a045b8, &attachment.baseOffset);
-                                attachment.weaponOffset = 0.0f;
-                                g_rules->GetFloat(6, weaponItem, 0x15a045b8, &attachment.weaponOffset);
-                                offset = attachment.baseOffset + offset + attachment.weaponOffset;
+                                float baseOffset = s_defaultWeaponOffset;
+                                g_rules->GetFloat(6, baseItem, 0x15a045b8, &baseOffset);
+                                float weaponOffset = 0.0f;
+                                g_rules->GetFloat(6, weaponItem, 0x15a045b8, &weaponOffset);
+                                offset = baseOffset + offset + weaponOffset;
                             }
                             Math::VectorUA4f translation;
                             translation.x = 0.0f;
@@ -241,24 +223,28 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                             translation.w = 1.0f;
                             if (!(unsigned char)Math::IsWithinTolerance(offset, 0.0f, Math::EPSILON))
                             {
-                                WeaponAttachVectors vectors;
-                                vectors.rotation.x = 0.0f;
-                                vectors.rotation.y = 0.0f;
-                                vectors.rotation.z = 0.0f;
-                                vectors.rotation.w = 1.0f;
-                                target->UpdateAndGetWorldRotation(&vectors.rotation);
-                                const Vector3 *displacement =
-                                    Vector3::Scale3(&vectors.scaled,
-                                                    Quaternion::RotateVector(
-                                                        &vectors.rotated, vectors.rotation.Conjugate(&vectors.inverse),
-                                                        GetOrientation(&vectors.orientation)->GetYAxis(&vectors.axis)),
-                                                    offset);
+                                Quaternion rotation;
+                                rotation.x = 0.0f;
+                                rotation.y = 0.0f;
+                                rotation.z = 0.0f;
+                                rotation.w = 1.0f;
+                                target->UpdateAndGetWorldRotation(&rotation);
+                                Quaternion inverse;
+                                Quaternion orientation;
+                                Math::Vector4f rotated;
+                                Math::Vector4f scaled;
+                                Math::Vector4f axis;
+                                const Math::Vector4f *displacement = Vector3::Scale3(
+                                    &scaled,
+                                    Quaternion::RotateVector(&rotated, rotation.Conjugate(&inverse),
+                                                             GetOrientation(&orientation)->GetYAxis(&axis)),
+                                    offset);
                                 memcpy(&translation.x, displacement, sizeof(Vector3));
                                 translation.w = 1.0f;
                             }
-                            attachment.object->ReleaseDependencies();
-                            attachment.object->AttachToObjectNode(static_cast<GraphicsStructures::Object *>(animatable),
-                                                                  target, &name, &translation, 0);
+                            object->ReleaseDependencies();
+                            object->AttachToObjectNode(static_cast<GraphicsStructures::Object *>(animatable), target,
+                                                       &name, &translation, 0);
                             weaponAttachIndex[slot - FirstWeaponSlot] = attachmentRow;
                             return true;
                         }
