@@ -22,9 +22,6 @@ extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 // The VC8 SDK's IID_PPV_ARGS helper needs an inline instantiation under /Ob1.
 template inline void **IID_PPV_ARGS_Helper(IXMLDOMDocument **);
 
-// PopNode calls the out-of-line single-argument resize at 0x005AE960.
-template __declspec(noinline) void std::vector<IXMLDOMElement *>::resize(size_type);
-
 // FUNCTION: 0x005ACD50
 void GraphicsStructures::PHYToXMLBuilder::GetXml(ECBase::ECString *outWString)
 {
@@ -603,7 +600,7 @@ int GraphicsStructures::PHYToXMLBuilder::PopNode()
 {
     (*nodes.rbegin())->Release();
     int n = nodes.size() - 1;
-    nodes.resize(n);
+    nodes.Resize(n);
     return n;
 }
 

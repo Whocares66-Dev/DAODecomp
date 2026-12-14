@@ -301,8 +301,7 @@ Each site was removed on its own and the unit's functions compared with the unmo
 | file | site | what changes without it |
 | --- | --- | --- |
 | CScriptEvent.cpp | `template __declspec(noinline) ... ECDynArray<ResourceName>::GetOrDefault` | GetResource 0x0069C0F0 and ForScript_SetEventResource 0x0069CF90 inline it (the exe calls 0x0069BD60) |
-| CScriptEvent.cpp | `noinline` vector<ResourceName>::resize, vector<void *>::resize | ForScript_SetEventResource, ReadFromSave and GrowEffectList inline the resize the exe calls |
-| CVirtualMachine.cpp | `noinline` vector<char>::resize | RunScriptChunk 0x00A301B0: 391 bytes differ (string constant path) |
+| CScriptEvent.cpp | `noinline` vector<ResourceName>::resize | ForScript_SetEventResource and ReadFromSave inline the resize the exe calls; the call is `ECDynArray<ResourceName>::Resize` (0 bytes differ with it), but the address library names 0x0069CC70 `std::vector<CScriptEvent::ResourceName>::resize` with no fold for the engine member |
 | ScriptCommand.cpp, ScriptVariableNames.cpp | `noinline` vector<Command *> / vector<Entry *>::resize | ChunkPool<T>::Grow inlines the resize (175 against 173 bytes; the exe calls 0x0063D330 from every ChunkPool instantiation) |
 | ScriptCommand.cpp | `__forceinline` TryGetObjectProperty | as `inline` GetObjectProperty 0x00668A20 is 851 bytes; written in place (switch with `goto push`) 891; the matching object section is 899 |
 | ScriptCommand.cpp | `__forceinline` DescribeName, EffectObjectId, DescribeNumericFields, DescribeStringFields | each as plain `inline` changes DescribeGameDefinedStructure 0x00666F10 (object section 6132 / 6392 / 4952 / 5864 bytes against the matching 6412) |
@@ -319,7 +318,6 @@ helper written in place); the listed function changed each time.
 | src/Physics/PHYLoader.cpp | forceinline | `ReadPhyCookedData` | ReadPHYShape 0x00589DB0 (helper stays out of line) |
 | src/Physics/PHYToBlueprintBuilder.cpp | noinline | `std::vector<ObjectNodeBlueprint *>::resize` | EndNode 0x005B0370 (45 vs 42 bytes) |
 | src/Physics/PHYToBlueprintBuilder.cpp | forceinline | `SetNodeRigidBodyName` | EndCollisionObject 0x005B00D0 (in place: 255 vs 254 bytes, `data.Get()` evaluated after the pushes) |
-| src/Physics/PHYToXMLBuilder.cpp | noinline | `std::vector<IXMLDOMElement *>::resize` | PopNode 0x005AE990 (98 vs 113 bytes) |
 | src/Physics/PhysicsActor.cpp | noinline | `std::vector<ShapeRef>::resize` | CreateTriggerShapes 0x00820120 |
 | src/Physics/PhysicsActor.cpp | forceinline | `AddDescShape` | Create 0x00820470 (also with `desc.shapes.pushBack` in place) |
 | src/Physics/PhysicsActor.cpp | forceinline | `Normal` / `NegatedNormal` | GetRandomPointAndNormalInShape 0x0081D190 (in place: 2336 vs 2292 bytes) |

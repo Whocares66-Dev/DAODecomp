@@ -26,8 +26,6 @@
 #include <cstring>
 #include <vector>
 
-template __declspec(noinline) void std::vector<char>::resize(size_type count);
-
 extern const unsigned int DAT_00AF046C;
 extern const unsigned int DAT_00AF0468;
 
@@ -1610,7 +1608,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 stringScratch.ReserveIfAboveSize(capacity);
                 if (stringScratch.size() < capacity)
                 {
-                    stringScratch.resize(capacity);
+                    stringScratch.Resize(capacity);
                 }
                 int i = 0;
                 for (; i < len; i++)

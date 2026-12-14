@@ -29,8 +29,6 @@ template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CSc
 // FUNCTION: 0x0069CC70 std::vector<CScriptEvent::ResourceName>::resize(unsigned int)
 template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type count);
 
-template __declspec(noinline) void std::vector<void *>::resize(size_type count);
-
 // From src/Scripting/0x0069BAA0_CScriptEvent_InitStaticOnce.cpp
 // FUNCTION: 0x0069BAA0
 void CScriptEvent::InitStaticOnce()
@@ -276,7 +274,7 @@ void CScriptEvent::GrowEffectList(unsigned int count)
     if (attachedPointers)
     {
         const int oldCount = attachedPointers->Count();
-        attachedPointers->resize(count);
+        attachedPointers->Resize(count);
         for (int i = oldCount; i < static_cast<int>(count); ++i)
             (*attachedPointers)[i] = 0;
     }
