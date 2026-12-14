@@ -475,10 +475,7 @@ bool Renderer::CShadowCasterCuller::TestNode(Graphics::IRenderableNode *node)
         if (IsCasterCandidate(object))
         {
             if (!object->GetMeshChunkFlag_0x1D0())
-            {
-                result = true;
-                goto done;
-            }
+                return true;
             {
                 Math::AABB box;
                 Math::Sphere sphere;
@@ -516,7 +513,7 @@ bool Renderer::CShadowCasterCuller::TestNode(Graphics::IRenderableNode *node)
     {
         GraphicsStructures::SpeedTreeForest *forest = static_cast<GraphicsStructures::SpeedTreeForest *>(node);
         if (!forest->GetModelGroupCount())
-            goto failed;
+            return false;
         radius = forest->bounds.radius;
         center.v = forest->bounds.center.v;
         merge = true;
@@ -537,8 +534,6 @@ bool Renderer::CShadowCasterCuller::TestNode(Graphics::IRenderableNode *node)
         volume.Merge(&minv, &maxv);
 done:
     return result;
-failed:
-    return false;
 }
 
 float Renderer::CShadowCasterCuller::s_defaultCasterDistance = 50.0f;
