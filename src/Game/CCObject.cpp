@@ -1726,16 +1726,16 @@ void CCObject::QueueEffectAnimation(CGameEffect *effect)
 }
 
 // FUNCTION: 0x00697830
-int CCObject::CreateVisual(VisualEffectParams *a0, int a1, int a2, const Math::Vector4f *a3, const Math::Vector4f *a4)
+int CCObject::CreateVisual(VisualEffectParams *params, int id, int mode, const Math::Vector4f *position,
+                           const Math::Vector4f *direction)
 {
-    int result = a1;
+    int result = id;
     CCArea *area = GetArea();
     bool ok = HasAnimationModel() || AsItem() != 0;
     if (area != 0 && area->loadingFromSave == 0 && ok)
     {
-        VisualEffectParams *params = a0;
         params->owner = CGameObject_data.Get();
-        result = VfxManager::Get()->Place(params, a1, a2, 0, 0, 0);
+        result = VfxManager::Get()->Place(params, id, mode, 0, 0, 0);
     }
     return result;
 }
@@ -2446,19 +2446,13 @@ void CCObject::SetActive(unsigned char active)
     this->UpdateAILevel();
     if (active != 0)
     {
-        if (this->sceneControlled != 0)
-        {
-            unsigned int id = CGameObject_data.Get();
-            if (!g_clientExoApp->IsObjectInDialogOrCutscene(id))
-                goto lab;
-        }
-        this->SetVisible(1);
+        if (this->sceneControlled == 0 || g_clientExoApp->IsObjectInDialogOrCutscene(CGameObject_data.Get()))
+            this->SetVisible(1);
     }
     else
     {
         this->SetVisible(0);
     }
-lab:
     if (this->sceneControlled != 0)
     {
         if (active != 0)
