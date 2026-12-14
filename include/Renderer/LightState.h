@@ -12,7 +12,7 @@ namespace Graphics
 class IRenderableNode;
 class Texture;
 class MaterialObjectInstance;
-}
+} // namespace Graphics
 namespace GraphicsStructures
 {
 class ObjectNodeLightProbe;
@@ -33,8 +33,8 @@ class LightState
     char pad1f2[2];
     unsigned staticRegisters, dynamicRegisters;
     int filledGeneration;
-    float sunShare, unk204;
-    int unk208;
+    float sunShare, jitter;
+    int mode;
     int pad20c;
     static float s_fadeRate;
     LightState();

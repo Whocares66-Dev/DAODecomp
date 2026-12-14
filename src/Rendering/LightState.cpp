@@ -105,7 +105,7 @@ float LightSlot::Weight()
 // FUNCTION: 0x0046A4E0
 void Renderer::LightState::Reset(int value)
 {
-    unk208 = value;
+    mode = value;
     dynamicRegisters = 2;
     staticRegisters = 3;
     switch (value)
@@ -283,7 +283,7 @@ Renderer::LightGroup::~LightGroup()
 // FUNCTION: 0x0046B040
 Renderer::LightState::~LightState()
 {
-    unk204 = 0.0f;
+    jitter = 0.0f;
 }
 
 namespace Renderer
@@ -476,7 +476,7 @@ Renderer::LightState::LightState()
     flag1f1 = 0;
     filledGeneration = -1;
     int r = rand() / 0x7fff;
-    unk204 = r * s_jitterScale;
+    jitter = r * s_jitterScale;
     blocks.push_back(&irradianceRed);
     blocks.push_back(&irradianceGreen);
     blocks.push_back(&irradianceBlue);
