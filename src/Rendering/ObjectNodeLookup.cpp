@@ -1,6 +1,5 @@
 #include "PCH/GraphicsPCH.h"
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
@@ -22,8 +21,7 @@ static inline GraphicsStructures::Dependency *&GetDependency(ECBase::ECDynArray<
             _invalid_parameter_noinfo();
         GraphicsStructures::Dependency **p = deps.RawFirst();
         _ReadWriteBarrier();
-        p += index;
-        return *p;
+        return p[index];
     }
     return deps.s_default;
 }
