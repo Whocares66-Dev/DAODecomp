@@ -760,34 +760,30 @@ ResRef CResGFF::ReadFieldCResRef(unsigned int *structRef, const char *label, int
     if (structRef == 0 || label == 0)
     {
         *success = 0;
-        goto copy;
+        return defaultValue;
     }
+    unsigned int index = FindFieldIndex(structRef, label);
+    FieldEntry *fieldEntry = GetStructField(structRef, index);
+    if (fieldEntry == 0 || fieldEntry->type != kFieldResRef)
     {
-        unsigned int index = FindFieldIndex(structRef, label);
-        FieldEntry *fieldEntry = GetStructField(structRef, index);
-        if (fieldEntry == 0 || fieldEntry->type != kFieldResRef)
-        {
-            *success = 0;
-            goto copy;
-        }
-        int bytesLeft;
-        const char *p = GetFieldDataPtr(fieldEntry, &bytesLeft);
-        if (p == 0 || bytesLeft < sizeof(unsigned char))
-        {
-            *success = 0;
-            goto copy;
-        }
-        const unsigned char length = *p;
-        if (bytesLeft < length + sizeof(length))
-        {
-            *success = 0;
-            goto copy;
-        }
-        *success = 1;
-        return ResRef(p + 1, length);
+        *success = 0;
+        return defaultValue;
     }
-copy:
-    return defaultValue;
+    int bytesLeft;
+    const char *p = GetFieldDataPtr(fieldEntry, &bytesLeft);
+    if (p == 0 || bytesLeft < sizeof(unsigned char))
+    {
+        *success = 0;
+        return defaultValue;
+    }
+    const unsigned char length = *p;
+    if (bytesLeft < length + sizeof(length))
+    {
+        *success = 0;
+        return defaultValue;
+    }
+    *success = 1;
+    return ResRef(p + 1, length);
 }
 
 // FUNCTION: 0x00A371F0
