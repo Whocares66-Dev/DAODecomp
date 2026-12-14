@@ -83,7 +83,7 @@ class GuiMovie
     // ints (fild, 0x005188AE/0x005188BF); otherwise a fixed default (0x005188FD)
     void SendMouseMove(Input::AxisPoint *pos, bool usePosition);
     void MouseDown(int button, Input::AxisPoint *pos, bool doubleClick); // 0x00518970, ret 0xC
-    void MouseUp(int button, Input::AxisPoint *pos);                  // 0x00518A50, ret 8
+    void MouseUp(int button, Input::AxisPoint *pos);                     // 0x00518A50, ret 8
     void SyncButtons(bool left, bool middle, bool right,
                      Input::AxisPoint *pos); // 0x00518BD0, ret 0x10
 
@@ -95,21 +95,21 @@ class GuiMovie
 
     // AddTokenObserver stores the same observer in both maps (0x0051A421..0x0051A480).
     // Reset clears the labels and calls Map::DeleteValues on the ID map (0x00519230).
-    bool HasTokenObserver(ECBase::ECString *label); // 0x00519340, ret 4
-    bool HasTokenObserverWithID(unsigned int id);   // 0x005191E0
+    bool HasTokenObserver(ECBase::ECString *label);                       // 0x00519340, ret 4
+    bool HasTokenObserverWithID(unsigned int id);                         // 0x005191E0
     void QueueTokenValue(unsigned int id, const ECBase::ECString &value); // 0x00519AA0, ret 8
-    void DeliverTokens(bool force);                // 0x00519B00
+    void DeliverTokens(bool force);                                       // 0x00519B00
     unsigned int AddTokenObserver(ECBase::ECString *label, ECBase::ECString *tokenPath,
                                   ECBase::ECString *extra); // 0x0051A3C0, ret 0xC
     unsigned int AddTokenObserverWithID(unsigned int id, ECBase::ECString *tokenPath,
-                                        float delay);  // 0x0051A4A0, ret 0xC
-    void ProcessAddTokenObserverBatch();               // 0x0051A8B0
-    void ProcessRemoveTokenObserverBatch();            // 0x0051AC10
-    void RemoveTokenObserver(ECBase::ECString *label); // 0x0051AB70, ret 4 (the key of
-                                                       // ECHashMap::Find 0x00680000)
-    void RemoveTokenObserverByID(unsigned int id);     // 0x0051ABC0, ret 4
-    Multithreading::SynchSafePointer<Graphics::Texture> BindRenderTargetImage(const ECBase::ECString &imageName, int width,
-                                                                int height); // 0x0051A5D0
+                                        float delay);        // 0x0051A4A0, ret 0xC
+    void ProcessAddTokenObserverBatch();                     // 0x0051A8B0
+    void ProcessRemoveTokenObserverBatch();                  // 0x0051AC10
+    void RemoveTokenObserver(const ECBase::ECString &label); // 0x0051AB70
+    void RemoveTokenObserverByID(unsigned int id);           // 0x0051ABC0, ret 4
+    Multithreading::SynchSafePointer<Graphics::Texture> BindRenderTargetImage(const ECBase::ECString &imageName,
+                                                                              int width,
+                                                                              int height); // 0x0051A5D0
 
     ECBase::ECString name;        // +0x00, 0x1C: copy constructor 0x004C2510 at
                                   // 0x0051A078 (structs.csv)
@@ -150,7 +150,7 @@ class GuiMovie
     // 0x00538F30 in the destructor; operator=(const SynchSafePointer&) 0x004F4710
     // stores the render target handle of BindRenderTargetImage at 0x0051A1DA;
     // AddToRenderer passes its address to the renderer (0x005187B8).
-    Multithreading::SynchSafePointer<Graphics::Texture> renderTarget;      // +0x9C
+    Multithreading::SynchSafePointer<Graphics::Texture> renderTarget; // +0x9C
     ECBase::ECDynArray<unsigned int> pendingTokenIds;        // +0xA4: IndexOf<unsigned int> 0x0063C4B0 at 0x00519AB1
                                                              // in QueueTokenValue
     ECBase::ECDynArray<ECBase::ECString> pendingTokenValues; // +0xB4: ECDynArray<ECString> constructor 0x0040D670

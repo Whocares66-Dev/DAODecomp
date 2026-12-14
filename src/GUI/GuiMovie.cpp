@@ -495,14 +495,14 @@ void GuiMovie::ProcessAddTokenObserverBatch()
 }
 
 // FUNCTION: 0x0051AB70
-void GuiMovie::RemoveTokenObserver(ECBase::ECString *label)
+void GuiMovie::RemoveTokenObserver(const ECBase::ECString &label)
 {
-    GUI::ScaleformTokenObserver *observer = *observersByLabel.Find(*label);
+    GUI::ScaleformTokenObserver *observer = *observersByLabel.Find(label);
     if (observer)
     {
         unsigned int id = observer->id;
         observersById.entries.erase(id);
-        observersByLabel.erase(*label);
+        observersByLabel.erase(label);
         delete observer;
     }
 }

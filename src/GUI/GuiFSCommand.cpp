@@ -186,7 +186,7 @@ void GuiFSCommand::AddTokenObserver(GuiMovie *movie, const char *name)
 // FUNCTION: 0x0051B570
 void GuiFSCommand::RemoveTokenObserver(GuiMovie *movie, const char *name)
 {
-    movie->RemoveTokenObserver(&ECBase::ECString(name));
+    movie->RemoveTokenObserver(ECBase::ECString(name));
 }
 
 // FUNCTION: 0x0051B5E0
