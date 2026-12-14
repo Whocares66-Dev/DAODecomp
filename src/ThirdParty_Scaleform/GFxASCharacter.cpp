@@ -1493,7 +1493,7 @@ GFxASCharacter::GFxASCharacter(GFxMovieDefImpl *pbindingDefImpl, GFxASCharacter 
     DisplayCallbackUserPtr = 0;
     BlendMode = GRenderer::Blend_None;
     CreateFrame = 0;
-    Flags = 0x5011;
+    Flags = Mask_Visible | Mask_Enabled | Mask_AcceptAnimMoves | Mask_InstanceBasedName;
 }
 
 // FUNCTION: 0x0097F850

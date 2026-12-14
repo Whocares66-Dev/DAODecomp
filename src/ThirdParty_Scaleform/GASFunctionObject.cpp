@@ -9,19 +9,15 @@
 #include "gfx/GFxValue.h"
 #include "gfx/GFunctions.h"
 
-// === FROM GASFunctionObject.cpp ===
-
 // Emits GASFunctionObject::GetObjectType (returns Object_Function = 0x17,
 // GASObjectInterface slot 2).
 
-// From src/ThirdParty_Scaleform/0x00980B60_FUN_00980B60.cpp
 // FUNCTION: 0x00980B60
 GASEnvironment *GASCFunctionObject::GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh)
 {
     return fn.Env;
 }
 
-// From src/ThirdParty_Scaleform/0x00980B70_FUN_00980B70.cpp
 // FUNCTION: 0x00980B70
 bool GASCFunctionObject::operator==(const GASFunctionObject &f) const
 {
@@ -56,8 +52,6 @@ void GASFunctionRefBase::DropRefs()
         LocalFrame->Release();
     LocalFrame = 0;
 }
-
-// === FROM GASCFunctionObject.cpp ===
 
 // FUNCTION: 0x00980C30
 void GASFunctionRefBase::SetInternal(bool internal)
@@ -125,14 +119,11 @@ void GASFunctionObject::SetProtoAndCtor(GASStringContext *psc, GASObject *pproto
         Set_constructor(psc, ctor);
 }
 
-// From src/ThirdParty_Scaleform/0x00980DE0_FUN_00980DE0.cpp
 // FUNCTION: 0x00980DE0
 GASFunctionRef GASFunctionObject::ToFunction()
 {
     return GASFunctionRef(this);
 }
-
-// === FROM GASFunctionRefBase.cpp ===
 
 // FUNCTION: 0x00980E00
 void GASFunctionRefBase::Init(const GASFunctionRefBase &source, UByte flags)
@@ -172,7 +163,6 @@ bool GASFunctionRefBase::operator==(const GASCFunctionPtr f) const
     return IsCFunction() && static_cast<GASCFunctionObject *>(Function)->pFunction == f;
 }
 
-// From src/ThirdParty_Scaleform/0x00980F10_FUN_00980F10.cpp
 // FUNCTION: 0x00980F10
 bool GASFunctionRefBase::operator!=(const GASCFunctionPtr f) const
 {
@@ -184,7 +174,6 @@ bool GASFunctionRefBase::operator!=(const GASCFunctionPtr f) const
 // === COMDATs from GWeakPtr.cpp ===
 // FUNCTION: 0x00980F50 GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>
 
-// From src/ThirdParty_Scaleform/0x00980FA0_FUN_00980FA0.cpp
 // FUNCTION: 0x00980FA0
 GASValue GASEnvironment::CallTop(int offArg) const
 {
@@ -206,7 +195,6 @@ bool GASFunctionRefBase::operator==(const GASFunctionRefBase &other) const
     return Function == other.Function;
 }
 
-// From src/ThirdParty_Scaleform/0x00981090_FUN_00981090.cpp
 // FUNCTION: 0x00981090
 void GASCFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, const char *pmethodName) throw()
 {
@@ -225,7 +213,6 @@ void GASCFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, 
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00981120_FUN_00981120.cpp
 // FUNCTION: 0x00981120
 GFxASCharacter *GASAsFunctionObject::GetTargetCharacter() throw()
 {
@@ -285,18 +272,12 @@ void GASFunctionProto::Call(const GASFnCall &fn)
 
 // FUNCTION: 0x00981420 GASPagedStack<GPtr<GASFunctionObject> >::PushPage
 
-// === FROM GASAsFunctionObject.cpp ===
-
-// From src/ThirdParty_Scaleform/0x009811A0_FUN_009811A0.cpp
-
-// From src/ThirdParty_Scaleform/0x00981490_FUN_00981490.cpp
 // FUNCTION: 0x00981490
 void GASEnvironment::AddFrameBarrier()
 {
     LocalFrames.push_back(0);
 }
 
-// From src/ThirdParty_Scaleform/0x009814D0_FUN_009814D0.cpp
 // FUNCTION: 0x009814D0
 void GASEnvironment::CallPush(const GASFunctionObject *funcObjArg)
 {
@@ -358,7 +339,6 @@ void GASFunctionProto::Apply(const GASFnCall &fn)
     *fn.Result = result;
 }
 
-// From src/ThirdParty_Scaleform/0x009817E0_FUN_009817E0.cpp
 // FUNCTION: 0x009817E0
 GASFunctionObject::GASFunctionObject(GASStringContext *psc) : GASObject((GASStringContext *)0)
 {
@@ -373,8 +353,6 @@ GASFunctionObject::~GASFunctionObject()
 GASCFunctionObject::GASCFunctionObject(GASStringContext *psc) : GASFunctionObject(0), pFunction(0)
 {
 }
-
-// === FROM GASFunctionProto.cpp ===
 
 extern const GASNameFunction g_gasFunctionProtoFunctionTable[] = {
     {"apply", &GASFunctionProto::Apply}, {"call", &GASFunctionProto::Call}, {0, 0}};
@@ -396,7 +374,6 @@ GASCFunctionObject::~GASCFunctionObject()
 {
 }
 
-// From src/ThirdParty_Scaleform/0x00981970_FUN_00981970.cpp
 // FUNCTION: 0x00981970
 GASAsFunctionObject::GASAsFunctionObject(GASEnvironment *penv, GASActionBuffer *ab, int start, int length,
                                          const GTL::garray<GASWithStackEntry> &withStack, int execType) throw()
@@ -412,7 +389,6 @@ GASAsFunctionObject::GASAsFunctionObject(GASEnvironment *penv, GASActionBuffer *
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00981AA0_FUN_00981AA0.cpp
 // FUNCTION: 0x00981AA0
 inline GASObject *GASAsFunctionObject::CreateNewObject(GASEnvironment *penv) const throw()
 {
@@ -569,9 +545,9 @@ inline void GASAsFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *loca
         {
             penv->AddLocal(penv->GetBuiltin(GASBuiltin_arguments), GASValue(argsArray.GetPtr()));
             argsArray->SetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin_callee), penv->CallTop(0),
-                                    GASPropFlags(7));
+                                    GASPropFlags(GASPropFlags::PropFlag_Mask));
             argsArray->SetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin_caller), penv->CallTop(1),
-                                    GASPropFlags(7));
+                                    GASPropFlags(GASPropFlags::PropFlag_Mask));
         }
 
         if (Function2Flags & 0x10)
@@ -633,8 +609,6 @@ GASFunctionCtorFunction::GASFunctionCtorFunction(GASStringContext *) : GASCFunct
 {
 }
 
-// === FROM GASFunctionCtorFunction.cpp ===
-
 // Calls Init(GASFunctionObject &) above with this unit's knowledge of its registers.
 // FUNCTION: 0x009825D0 GASPrototype<GASObject,GASEnvironment>::InitFunctionMembers
 
@@ -643,8 +617,6 @@ GASFunctionCtorFunction::GASFunctionCtorFunction(GASStringContext *) : GASCFunct
 // FUNCTION: 0x009827C0 GASPrototype<GASObject,GASEnvironment>::~GASPrototype
 
 // FUNCTION: 0x00982850 GASFunctionCtorFunction::CreateNewObject
-
-// === FROM GASSuperObject.cpp ===
 
 // FUNCTION: 0x009828C0
 GASFunctionProto::GASFunctionProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor,

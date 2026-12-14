@@ -28,12 +28,12 @@ void GFxMorphCharacterDef::vf21_0095CF80(GFxMeshSet *mesh, Float tolerance, GFxD
     GCompoundShape cs;
     cs.SetCurveTolerance(tolerance);
     cs.SetNonZeroFill((shape.Flags2C >> 3) & 1);
-    if (shape.Flags2C & 0x10)
+    if (shape.Flags2C & GFxShapeBase::Flags_ValidBounds)
         mesh->SetShapeBounds(shape.Bound, shape.vf15_00948960());
     if (s9g)
     {
         s9g->Compute();
-        if (shape.Flags2C & 0x10)
+        if (shape.Flags2C & GFxShapeBase::Flags_ValidBounds)
             mesh->SetShapeBounds(s9g->AdjustBounds(shape.Bound), shape.vf15_00948960());
     }
     GTL::garray<Path> &paths = Paths;
@@ -85,7 +85,7 @@ void GFxMorphCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *ins
     GRectF r;
     r.SetLerp(pShape1->Bound, pShape2->Bound, ratio);
     shape.Bound = r;
-    shape.Flags2C |= 0x10;
+    shape.SetValidBoundsFlag();
 
     // Lerp fill styles
     if (ratio != LastRatio)
@@ -259,7 +259,7 @@ bool GFxMorphCharacterDef::DefPointTestLocal(const GPointF &pt, bool testShape, 
     }
 
     GRectF bounds = shape.Bound;
-    if (!(shape.Flags2C & 0x10))
+    if (!(shape.Flags2C & GFxShapeBase::Flags_ValidBounds))
         shape.ComputeBound(&bounds);
     if (s9g)
         bounds = s9g->AdjustBounds(bounds);
