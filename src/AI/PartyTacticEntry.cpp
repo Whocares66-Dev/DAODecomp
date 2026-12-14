@@ -20,6 +20,7 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/BlockRefScalarSetters.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "DirtyPresetMessage.h"
 #include "RefreshTacticsDataMessage.h"
 #include "ValidateActionMessage.h"
@@ -1154,15 +1155,15 @@ bool PartyTactics::ListModalAbilities(unsigned int creature, std::vector<unsigne
 unsigned int PartyTacticEntry::DefineSaveStruct(Gff4::RootedFile *file)
 {
     Gff4::Template entry(0x31455450);
-    AddField(entry, Gff4::FieldId::SavegameTacticEntryEnabled, 0);
-    AddField(entry, Gff4::FieldId::SavegameTacticEntryTarget, 0);
-    AddField(entry, Gff4::FieldId::SavegameTacticEntryCondition, 2);
-    AddField(entry, Gff4::FieldId::SavegameTacticEntryCommand, 5);
-    AddField(entry, Gff4::FieldId::SavegameTacticEntryCommandParam, 5);
-    AddField(entry, Gff4::FieldId::SavegameTacticEntryCommandItemTag, 0xe);
-    AddField(entry, Gff4::FieldId::SavegameTacticEntryCommandItemResRef, 0xe);
-    AddField(entry, Gff4::FieldId::SavegameTacticEntryTargetObjectID, 4);
-    AddField(entry, Gff4::FieldId::SavegameTacticEntryConditionObjectID, 4);
+    AddField(entry, Gff4::FieldId::SavegameTacticEntryEnabled, Gff4::kFieldTypeUint8);
+    AddField(entry, Gff4::FieldId::SavegameTacticEntryTarget, Gff4::kFieldTypeUint8);
+    AddField(entry, Gff4::FieldId::SavegameTacticEntryCondition, Gff4::kFieldTypeUint16);
+    AddField(entry, Gff4::FieldId::SavegameTacticEntryCommand, Gff4::kFieldTypeSint32);
+    AddField(entry, Gff4::FieldId::SavegameTacticEntryCommandParam, Gff4::kFieldTypeSint32);
+    AddField(entry, Gff4::FieldId::SavegameTacticEntryCommandItemTag, Gff4::kFieldTypeString);
+    AddField(entry, Gff4::FieldId::SavegameTacticEntryCommandItemResRef, Gff4::kFieldTypeString);
+    AddField(entry, Gff4::FieldId::SavegameTacticEntryTargetObjectID, Gff4::kFieldTypeUint32);
+    AddField(entry, Gff4::FieldId::SavegameTacticEntryConditionObjectID, Gff4::kFieldTypeUint32);
     return file->AddTemplate(&entry);
 }
 
@@ -1309,10 +1310,10 @@ void PartyTactics::DefineSaveStructs(Gff4::Template *builder, Gff4::RootedFile *
     unsigned int presetTypeId = file->AddTemplate(&preset);
     Gff4::Template tactics(0x31545450);
     AddField(tactics, Gff4::FieldId::SavegameTacticsList, entryType | 0xc0000000);
-    AddField(tactics, Gff4::FieldId::SavegameTacticsEnabled, 0);
-    AddField(tactics, Gff4::FieldId::SavegameTacticsDirty, 0);
-    AddField(tactics, Gff4::FieldId::SavegameTacticsPresetType, 0);
-    AddField(tactics, Gff4::FieldId::SavegameTacticsPresetIndex, 0);
+    AddField(tactics, Gff4::FieldId::SavegameTacticsEnabled, Gff4::kFieldTypeUint8);
+    AddField(tactics, Gff4::FieldId::SavegameTacticsDirty, Gff4::kFieldTypeUint8);
+    AddField(tactics, Gff4::FieldId::SavegameTacticsPresetType, Gff4::kFieldTypeUint8);
+    AddField(tactics, Gff4::FieldId::SavegameTacticsPresetIndex, Gff4::kFieldTypeUint8);
     AddField(tactics, Gff4::FieldId::SavegameTacticsPresetList, 0x80000000);
     AddField(tactics, Gff4::FieldId::SavegameTacticsCustomList, presetTypeId | 0xc0000000);
     AddField(*builder, Gff4::FieldId::SavegameTacticsTable, file->AddTemplate(&tactics) | 0x40000000);
