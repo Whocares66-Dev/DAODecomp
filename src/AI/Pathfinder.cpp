@@ -20,8 +20,8 @@ inline int WaypointCount(const Pathfinding::Path *path)
 
 inline float Length(__m128 direction)
 {
-    Math::Vector4f point(direction);
-    return sqrtf(point.x * point.x + point.y * point.y + point.z * point.z);
+    const Vector3f point(direction);
+    return sqrtf(point.Dot(point));
 }
 
 __forceinline Math::Vector4f AlignedWaypoint(const Vector3 &source)
@@ -251,24 +251,20 @@ int Pathfinding::Pathfinder::IsGentleTurn(int x1, int y1, int x2, int y2, int x3
     AssignXYZ(start,
               Vector3::Normalized(Vector3f(DifferenceFromLanes(AlignedWaypoint(start), AlignedWaypoint(center)))));
     AssignXYZ(end, Vector3::Normalized(Vector3f(Difference(AlignedWaypoint(end), AlignedWaypoint(center)))));
-    Vector3f turn(Difference(AlignedWaypoint(start), AlignedWaypoint(end)));
-    float lengthSquared = turn.x * turn.x + turn.y * turn.y + turn.z * turn.z;
-    if (lengthSquared < 1.0f)
-        return 1;
-    return 0;
+    const Vector3f turn(Difference(AlignedWaypoint(start), AlignedWaypoint(end)));
+    return turn.Dot(turn) < 1.0f;
 }
 
 // FUNCTION: 0x00A4C2A0
 int Pathfinding::Pathfinder::Collapse(Path *path, int first, int last)
 {
-    Pathfinding::Path *p = path;
-    int n = last - first;
+    const int n = last - first;
     if (n < 2)
     {
         return 0;
     }
-    bool canWalk =
-        CanWalkStraight(AlignedWaypoint(*p->GetWaypoint(first)), AlignedWaypoint(*p->GetWaypoint(last)), 0, 0);
+    const bool canWalk =
+        CanWalkStraight(AlignedWaypoint(*path->GetWaypoint(first)), AlignedWaypoint(*path->GetWaypoint(last)), 0, 0);
     if (canWalk)
     {
         if (n - 1 > 0)
@@ -276,42 +272,42 @@ int Pathfinding::Pathfinder::Collapse(Path *path, int first, int last)
             int k = n - 1;
             do
             {
-                p->RemoveWaypoint(first + 1);
-                k = k - 1;
+                path->RemoveWaypoint(first + 1);
+                --k;
             } while (k != 0);
         }
-        float twice = this->smoothingSize + this->smoothingSize;
-        if (IsFartherThan2D(p->GetWaypoint(first), p->GetWaypoint(first + 1), twice) != 0)
+        const float twice = smoothingSize + smoothingSize;
+        if (IsFartherThan2D(path->GetWaypoint(first), path->GetWaypoint(first + 1), twice) != 0)
         {
-            int cnt = (int)(Distance2D(p->GetWaypoint(first), p->GetWaypoint(first + 1)) / this->smoothingSize);
-            const Vector3 *w1 = p->GetWaypoint(first + 1);
-            const Vector3 *w0 = p->GetWaypoint(first);
-            if (cnt > 0)
+            const int insertCount =
+                (int)(Distance2D(path->GetWaypoint(first), path->GetWaypoint(first + 1)) / smoothingSize);
+            const Vector3 *w1 = path->GetWaypoint(first + 1);
+            const Vector3 *w0 = path->GetWaypoint(first);
+            if (insertCount > 0)
             {
-                float denom = cnt + 1;
+                const float divisor = insertCount + 1;
                 int i = 1;
-                int c = cnt;
+                int toInsert = insertCount;
                 do
                 {
-                    Waypoint point;
-                    point.x = w1->x - (i * (w1->x - w0->x)) / denom;
-                    point.y = w1->y - ((w1->y - w0->y) * i) / denom;
-                    point.z = w1->z - ((w1->z - w0->z) * i) / denom;
-                    p->InsertWaypoint(point, first + 1);
-                    i = i + 1;
-                    c = c - 1;
-                } while (c != 0);
+                    const Waypoint point(w1->x - ((w1->x - w0->x) * i) / divisor,
+                                         w1->y - ((w1->y - w0->y) * i) / divisor,
+                                         w1->z - ((w1->z - w0->z) * i) / divisor);
+                    path->InsertWaypoint(point, first + 1);
+                    ++i;
+                    --toInsert;
+                } while (toInsert != 0);
             }
-            last = last - cnt;
+            last -= insertCount;
         }
         return (last - first) - 1;
     }
     else
     {
         int mid = last - n / 2;
-        int r1 = this->Collapse(path, first, mid);
-        int r2 = this->Collapse(path, mid - r1, last - r1);
-        return r2 + r1;
+        const int removedLeft = Collapse(path, first, mid);
+        const int removedRight = Collapse(path, mid - removedLeft, last - removedLeft);
+        return removedLeft + removedRight;
     }
 }
 
@@ -1009,14 +1005,9 @@ int Pathfinding::Pathfinder::Step(const Vector4f &start, const Vector4f &goal, P
         if (CanWalkStraight(start, goal, 0, 0))
         {
             (*holder)->ClearWaypoints();
-            Waypoint point;
-            point.x = start.x;
-            point.y = start.y;
-            point.z = start.z;
+            Waypoint point(start.x, start.y, start.z);
             (*holder)->AddWaypoint(point);
-            point.x = goal.x;
-            point.y = goal.y;
-            point.z = goal.z;
+            SetVector3(point, goal.x, goal.y, goal.z);
             (*holder)->AddWaypoint(point);
             return 1;
         }
