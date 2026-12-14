@@ -531,14 +531,15 @@ void CCTrigger::SaveToStruct(Gff4::BlockRef *saveStruct)
 // FUNCTION: 0x00799EE0
 void CCTriggerTrap::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *blk = saveStruct;
     CCTrigger::SaveToStruct(saveStruct);
-    blk->SetUInt8(Gff4::FieldId::SavegameAreaTriggerDisarmable, trapDisarmable);
-    blk->SetUInt8(Gff4::FieldId::SavegameAreaTriggerDetectable, trapDetectable);
-    blk->SetInt32(Gff4::FieldId::SavegameAreaTriggerDCDetectCheck, trapDetection);
-    blk->SetInt32(Gff4::FieldId::SavegameAreaTriggerDCDisarmCheck, trapDisarm);
-    int owner = trapOwnerId;
-    blk->SetInt32(Gff4::FieldId::SavegameAreaTriggerLastDisarmed, owner);
+    saveStruct->SetUInt8(Gff4::FieldId::SavegameAreaTriggerDisarmable, trapDisarmable);
+    saveStruct->SetUInt8(Gff4::FieldId::SavegameAreaTriggerDetectable, trapDetectable);
+    saveStruct->SetInt32(Gff4::FieldId::SavegameAreaTriggerDCDetectCheck, trapDetection);
+    saveStruct->SetInt32(Gff4::FieldId::SavegameAreaTriggerDCDisarmCheck, trapDisarm);
+    {
+        const int lastDisarmed = trapOwnerId;
+        saveStruct->SetInt32(Gff4::FieldId::SavegameAreaTriggerLastDisarmed, lastDisarmed);
+    }
 }
 
 // From src/World/0x00799F70_CCTriggerAreaTransition_SaveToStruct.cpp

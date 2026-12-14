@@ -111,13 +111,10 @@ void CCPlayer::WriteToSave()
             }
             if (playerRecord.HasField(Gff4::FieldId::SavegamePlayerMapZoom))
             {
-                float zoom = attrFloat64.Get();
-                playerRecord.SetFloat(Gff4::FieldId::SavegamePlayerMapZoom, zoom);
-                unsigned char legendVisible = attrBool74.Get();
-                playerRecord.SetUInt8(Gff4::FieldId::SavegamePlayerMapLegend, legendVisible);
+                playerRecord.SetFloat(Gff4::FieldId::SavegamePlayerMapZoom, attrFloat64.Get());
+                playerRecord.SetUInt8(Gff4::FieldId::SavegamePlayerMapLegend, attrBool74.Get());
             }
-            int timePlayed = ForScript_GetPlayTime();
-            playerRecord.SetInt32(Gff4::FieldId::SavegamePlayerTimePlayed, timePlayed);
+            playerRecord.SetInt32(Gff4::FieldId::SavegamePlayerTimePlayed, ForScript_GetPlayTime());
         }
     }
 }
