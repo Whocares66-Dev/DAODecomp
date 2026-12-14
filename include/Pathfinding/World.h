@@ -31,9 +31,6 @@ class World
     int StepPath(const PathEnd &start, const PathEnd &goal, unsigned int params, Path **pathPtr, float timeLimit);
     float GetClearance(int *areaId);
     bool GetCellData(const ::Location &location, unsigned char *soundOut, int *lightSubsetOut);
-    // The call in CCCreature::OnPositionChanged 0x006B5EF0 is a noalias call (the
-    // other callers are not). Both overloads fold to 0x00A46870.
-    __declspec(noalias) bool GetCellData(::Location *location, unsigned char *soundOut, int *lightSubsetOut);
     int GetStampRecordSize(int areaId, float radius);
     float GetCellSize(int areaId);
     void StampCreature(bool lift, const PathEnd &stamp, float radius, unsigned char ghost, unsigned char soft,

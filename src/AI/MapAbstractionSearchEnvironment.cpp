@@ -170,12 +170,6 @@ bool Pathfinding::World::GetCellData(const ::Location &location, unsigned char *
     return GetLocationCellData(areaGrids->Find(location.areaId), location, soundOut, lightSubsetOut);
 }
 
-// Typed noalias overload used by CCCreature::OnPositionChanged (folded in the exe with 0x00A46870).
-bool Pathfinding::World::GetCellData(::Location *location, unsigned char *soundOut, int *lightSubsetOut)
-{
-    return GetLocationCellData(areaGrids->Find(location->areaId), *location, soundOut, lightSubsetOut);
-}
-
 static inline float GridCellSize(const Pathfinding::Grid &grid)
 {
     return grid.cellSize;

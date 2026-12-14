@@ -9059,14 +9059,21 @@ void CCCreature::SetActive(unsigned char on)
     }
 }
 
+static inline void GetPositionCellData(Pathfinding::World *world, CCArea *area, const Math::Vector4f *pos,
+                                       unsigned char &soundRow, int &lightSubset)
+{
+    Location loc;
+    loc.orientation.x = 0.0f;
+    loc.orientation.y = 0.0f;
+    loc.orientation.z = 0.0f;
+    loc.areaId = area->CGameObject_data.Get();
+    loc.position.v = pos->v;
+    world->GetCellData(loc, &soundRow, &lightSubset);
+}
+
 // FUNCTION: 0x006B5EF0
 void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
 {
-    struct
-    {
-        int roomSeen;
-        int creatureId;
-    } state;
     const unsigned char updateFlag = static_cast<unsigned char>(flag);
     Math::Vector4f controllerPosition;
     Math::Vector4f targetPosition;
@@ -9093,14 +9100,14 @@ void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
     CCObject::OnPositionChanged(oldPos, flag);
     UpdateRoom();
     Math::Vector4f *pos = &position;
-    state.roomSeen = 0;
+    int roomSeen = 0;
     CCArea *area = GetArea();
     if (area != 0)
     {
         if (room)
-            state.roomSeen = room->seenState == 1;
-        state.creatureId = CGameObject_data.Get();
-        if (g_clientExoApp->GetControlledCreatureId() == state.creatureId && area->exploredMap != 0)
+            roomSeen = room->seenState == 1;
+        const unsigned int creatureId = CGameObject_data.Get();
+        if (g_clientExoApp->GetControlledCreatureId() == creatureId && area->exploredMap != 0)
         {
             area->exploredMap->MarkPosition(&pos->x);
         }
@@ -9109,13 +9116,7 @@ void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
     int lightSubset = -1;
     if (area != 0)
     {
-        Location loc;
-        loc.orientation.x = 0.0f;
-        loc.orientation.y = 0.0f;
-        loc.orientation.z = 0.0f;
-        loc.areaId = area->CGameObject_data.Get();
-        loc.position.v = pos->v;
-        g_clientExoApp->pathfindingWorld->GetCellData(&loc, &soundRow, &lightSubset);
+        GetPositionCellData(g_clientExoApp->pathfindingWorld, area, pos, soundRow, lightSubset);
         surfaceSoundRow = soundRow;
         Movement()->LiftObstacle();
         PlaceObstacle();
@@ -9125,8 +9126,8 @@ void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
     {
         g_graphics->SetPlayerPosition(pos);
     }
-    if (placed != state.roomSeen)
-        placed = state.roomSeen;
+    if (placed != roomSeen)
+        placed = roomSeen;
     MarkPlacementDirty(false);
     UpdateVegetationSound(0);
 
