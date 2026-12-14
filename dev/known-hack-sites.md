@@ -61,8 +61,11 @@ Functions that stay out of line (exe evidence: a `call` to the member where defa
   `std::pair<std::list<unsigned int>::iterator, bool>::pair`. InputBinding.cpp declares them with
   `extern template`. The calls at 0x00892265 and 0x008922FC go to 0x00698C30. The cursor constructor
   call at 0x0089237E goes to 0x005389F0.
-- InputBinding.cpp InputBinding::FirstKey / SecondKey (0x008910E0 / 0x008910F0): defined in the same unit as their
-  callers; without noinline `Input::AxisPair` 0x00892670 inlines them and is 276 bytes against 278.
+- InputBinding.cpp InputBinding::FirstKey / SecondKey (0x008910E0 / 0x008910F0): the exe calls them from every
+  caller, also at weight 1 (IntValue, FloatValue), so they are not inline candidates. Defined as plain members (no
+  `inline`) every caller matches except `Input::AxisPair` 0x00892670 (276 bytes against 278): with the body seen it
+  keeps `&axisKey` in edx across the FirstKey call, the exe reloads it (`lea eax,[esp+0x20]`), so AxisPair's
+  translation unit did not see the bodies.
 - Console.cpp `std::vector<ECString>::empty()` noinline instantiation (Update calls it out of line).
 - src/GUI: GuiMovie.cpp (`vector<GFxValue>::resize` for `ProcessAddTokenObserverBatch` 0x0051A8B0),
   GUIPaperdoll.cpp (`vector<TattooEntry>::resize`,
@@ -143,8 +146,6 @@ Functions that stay out of line (exe evidence: a `call` to the member where defa
 - CClientOptions.cpp RegisterOption / FindOptionPair / FindOptionPairAt: plain inline changes the constructor and
   ApplyChangedOptions 0x005E1370; RegisterOption written as a macro changes the constructor too.
 - Quaternion.cpp RotateXYZ: plain inline leaves it out of line in all three RotateVector instances and RotateVector4.
-- MoviePlayerInternal.cpp: the four `template __forceinline` instantiations are what inlines the hash reset into
-  ClearPreloaded 0x00468F20 (dropping either clear instantiation gives 197 or 287 bytes against 335).
 - GeometryQueries.cpp: `LengthSquared` is a plain inline helper for ProjectOnLine; NearestPointOnSegment 0x004EED50
   needs the sum written in place (the plain inline call there gives 346 bytes against 376).
 
@@ -626,3 +627,41 @@ Each entry: the site, what the exe's code shows, and the source forms that were 
   [rangeExtra]`, 11): the local-first operand order of dev/compiler_tips.md, "x87 operand order". The target
   position built by `Math::Vector4f tp(x, y, z)` gives the same bytes as the three member stores and does not move
   it; `tp = Math::Vector4f(...)` for the ring centre calls `operator=` (325).
+## Forcing sites in src/App, Input, Core, Camera, Video, ThirdParty_FaceFX and include/OC3Ent: weights (2026-12-14)
+
+Thresholds measured with the member made plain `inline`, called from straight-line code under 0-5 `if`s, in a
+`for` body, a `while` body and two nested `while`s (weight 1/32 to 64). "never" = called at every weight up to 64.
+
+- Removed: ClearPreloaded 0x00468F20 walks the map with a `for` loop, so the `clear()` after it weighs 4 and expands
+  the list clear and the bucket assignment (the four `__forceinline` instantiations are gone). `~DeviceStates`
+  0x0087DB00 calls `std::list::~list` (0x005744E0) as the exe does without the `~ECList` instantiation. The float
+  `Attribute` constructor needs no specialization in CClientOptions.cpp (no function changes). The FaceFX array-base
+  copy constructor is defined below its class without `inline` (FxArrayBaseCopy.h), so it is never expanded.
+- Engine members blocked by names: `groupOptionNames.Resize(6)` in CClientOptions::CClientOptions 0x005E7DD0 and
+  `streams.Resize(1)` in BinkVideo::CreateDrawResources 0x004D7540 give 0 differing bytes, but the targets are named
+  `std::vector<std::vector<std::wstring>>::resize` (0x005E7D80) and `std::vector<D3DDriver::D3DStateChange>::resize`
+  (0x004D7340). TaskPriorityMap::Front 0x004BC0F0 calls the deque's `front` (0x004A6380, named
+  `std::deque<DADM::PacketBuffer *>::front`) from a `for` body under one `if` (weight 2) and TaskDeque::PopFront
+  0x004BC1E0 at weight 1/2, while a stock `deque::front` expands at weight 1: an engine member. The list cursor
+  `pair()` (CClientExoApp.cpp, EclipseGame_Main.cpp) and the list append (EclipseGame_Main.cpp, InputMapper.cpp)
+  wait for the engine list members (top of this file).
+- Helpers with several call sites, never expanded as plain `inline`: TrimCommand (ExpandNestedCommands 0x00841660,
+  sites at 1/4 and 2), RotateXYZ (three RotateVector instances and RotateVector4, weight 1), RegisterOption and
+  FindOptionPair / FindOptionPairAt (CClientOptions constructor and ApplyChangedOptions, weight 1 and below),
+  GrowInPlacePool (by-value argument copy, see above), applyLinkFn (FxCompiledFaceGraph::Update 0x00A19B60, a `switch`
+  case and a `do` body), ReleaseName (four FxName members), FxActor::FindAnimGroupIndex / GetAnimGroup /
+  FindAnimIndex / FindAnim (FindAnim is expanded in SeekAnimation 0x00850BB0 at 1/8 and PlayAnim 0x00A0C0A0 at 1),
+  BindVariants (the 16 blocks of the two GroupedInputMappings binders), ReadCreatureHeight (UpdateTargetHeight
+  0x007EEA70, weight 1; declared in CameraControllerBase.h), AllocateFromPool (FxAlloc 0x00A08AC0, weight 1; written
+  in place FxAlloc is 192 bytes against 210), `~FxArrayStorage<FxBone>` (its loop is the body of `~FxArray<FxBone>`
+  0x00A14C00). The exe expands each at every site, so they stay helpers (or were macros).
+- Helpers with a threshold the sites do not reach: PrintUnmarkedBlocks 4 (two `switch` cases of Pool::DebugReport
+  0x004BA270), NameBucket 4-8 (Find, Insert, Remove, weight 1), BeginBonePoses 4 and EndBonePoses 2
+  (LinkToFaceGraph 0x00A18F60: weight 1, the second Begin after the `for` loop 4), SwapBytes 1-2 (SerializeValue
+  instances, three `if`s deep), FxString::c_str 1/2 (FxArchive::Open, VisitNode, FUN_00A11620, operator==,
+  operator<<), FxList::Begin / End 1/2 (FUN_00A0A7A0 and RemoveActor 0x00A0AAF0 at 1/4; a `for` initializer and
+  `||` guards give 133 and 145 bytes against 195 and 178), FxRealEquality 1/4 (with nearZero replaced by it
+  Update is 96 bytes shorter although its rate test weighs 2: not explained by the weight). The pointer copy constructors (NameEntry, ClassVersion,
+  FxMasterBonePose, FxUnknown_00A09060::Entry) and the FxString copy constructor expand down to 1/32 when called
+  directly; they are called only through the forced ConstructInline / PushBackHashEntry chain of the bucket and
+  array appends, and go with it.
