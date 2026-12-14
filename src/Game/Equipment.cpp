@@ -125,7 +125,7 @@ ItemLocationKey SlotItemLocation::PositionToLocation(const Math::Vector4f *posit
 Math::Vector4f SlotItemLocation::LocationToPosition(const ItemLocationKey &location)
 {
     const unsigned int set = location.set;
-    return Math::Vector4f(location.slot, set, 0.0f);
+    return Math::Vector4f(static_cast<float>(location.slot), static_cast<float>(set), 0.0f);
 }
 
 // FUNCTION: 0x007974D0 ECBase::ECDynArray<EquipmentSet>::operator[]
@@ -536,7 +536,7 @@ ItemLocationKey Equipment::PositionToLocation(const Math::Vector4f *position)
 Math::Vector4f Equipment::LocationToPosition(const ItemLocationKey &location)
 {
     const unsigned int set = location.set;
-    return Math::Vector4f(location.slot, set, 0.0f);
+    return Math::Vector4f(static_cast<float>(location.slot), static_cast<float>(set), 0.0f);
 }
 
 // FUNCTION: 0x00AD2E30 `dynamic initializer for 'ECBase::ECDynArray<EquipmentSet>::s_default''
