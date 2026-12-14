@@ -650,6 +650,7 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
 
     for (unsigned n = 0; n < wanted; ++n)
     {
+        bool matched = false;
         for (unsigned i = 0; i < slots; ++i)
         {
             // (*group)[i] written out so that the out-of-range side can hold a dead block
@@ -682,9 +683,12 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
                 slot->chosen = true;
                 if (slot->fadeState == 3)
                     slot->SetFadeState(1);
-                goto nextLight;
+                matched = true;
+                break;
             }
         }
+        if (matched)
+            continue;
         if (slots < capacity)
         {
             bool fade = removedSlots > 0 && !layoutChanged && !priorityReset;
@@ -692,7 +696,6 @@ void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, 
             group->AddLight(lights[n], true, fade);
             ++slots;
         }
-    nextLight:;
     }
 
     for (unsigned i = 0; i < slots; ++i)
