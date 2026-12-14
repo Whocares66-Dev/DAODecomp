@@ -2969,18 +2969,9 @@ void CCCreature::ApplyRootMotion(float dt)
     vectors.source.x = position.x;
     vectors.source.y = position.y;
     vectors.source.z = position.z;
-    Math::Vector4f destination;
-    destination.x = vectors.source.x;
-    destination.y = vectors.source.y;
-    destination.z = vectors.source.z;
-    Math::Vector4f direction;
-    direction.x = orientation.x;
-    direction.y = orientation.y;
-    direction.z = orientation.z;
-    Math::Vector4f motionPosition;
-    motionPosition.x = vectors.source.x;
-    motionPosition.y = vectors.source.y;
-    motionPosition.z = vectors.source.z;
+    Math::Vector4f destination(vectors.source.x, vectors.source.y, vectors.source.z);
+    Math::Vector4f direction(orientation.x, orientation.y, orientation.z);
+    Math::Vector4f motionPosition(vectors.source.x, vectors.source.y, vectors.source.z);
     vectors.orientation.x = orientation.x;
     vectors.orientation.y = orientation.y;
     vectors.orientation.z = orientation.z;
@@ -3005,12 +2996,8 @@ void CCCreature::ApplyRootMotion(float dt)
     {
         if (alignment->IsRateNegative())
         {
-            Quaternion goalRot;
+            Quaternion goalRot(0.0f, 0.0f, 0.0f, 1.0f);
             Math::Vector4f goalPos;
-            goalRot.x = 0.0f;
-            goalRot.y = 0.0f;
-            goalRot.z = 0.0f;
-            goalRot.w = 1.0f;
             goalPos.w = 1.0f;
             goalPos.x = 0.0f;
             goalPos.y = 0.0f;
