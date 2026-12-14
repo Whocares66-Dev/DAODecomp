@@ -26,7 +26,7 @@ class FxAnimGroupNode
     ~FxAnimGroupNode()
     {
     }
-    FxAnimGroupNode(const FxAnimGroup &value, FxAnimGroupNode *next, FxAnimGroupNode *prev)
+    __forceinline FxAnimGroupNode(const FxAnimGroup &value, FxAnimGroupNode *next, FxAnimGroupNode *prev)
         : group(value), next(next), prev(prev)
     {
     }

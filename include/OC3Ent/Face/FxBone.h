@@ -22,7 +22,7 @@ class FxBone : public FxNamedObject
 {
   public:
     static FxClass *ConstructClassDesc(); // 0x00A14A50
-    explicit FxBone(const FxBone *source)
+    explicit __forceinline FxBone(const FxBone *source)
         : FxNamedObject(*source), position(source->position), rotation(source->rotation), scale(source->scale)
     {
     }

@@ -32,7 +32,7 @@ class FxName
     // MountAnimSet 0x00A0A930, UnmountAnimSet 0x00A0B1D0): an unset handle is
     // replaced by NullName's slot; the other name's slot is read before the
     // replaced slot is dereferenced (MountAnimSet's default-group test).
-    bool operator==(const FxName &other) const
+    __forceinline bool operator==(const FxName &other) const
     {
         if (entry)
         {
@@ -50,7 +50,7 @@ class FxName
     {
         kNullName
     };
-    explicit FxName(NullNameTag)
+    __forceinline explicit FxName(NullNameTag)
     {
     }
 

@@ -49,7 +49,7 @@ template <> struct FxArrayStorage<FxAnimBoneWeight> : public FxArrayFields<FxAni
 };
 
 // Out of line at 0x00A0CCF0.
-inline FxArrayStorage<FxAnimBoneWeight>::~FxArrayStorage()
+inline __declspec(noinline) FxArrayStorage<FxAnimBoneWeight>::~FxArrayStorage()
 {
     FxAnimBoneWeight *end = data + count;
     for (FxAnimBoneWeight *entry = data; entry != end; ++entry)

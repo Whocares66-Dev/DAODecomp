@@ -20,7 +20,7 @@ struct FxCompiledHashEntry
     FxCompiledHashEntry(const FxCompiledHashEntry &other) : key(other.key, FxString::CopyBuffer()), value(other.value)
     {
     }
-    explicit FxCompiledHashEntry(const FxCompiledHashEntry *other) : key(other->key), value(other->value)
+    explicit __forceinline FxCompiledHashEntry(const FxCompiledHashEntry *other) : key(other->key), value(other->value)
     {
     }
     FxString key;
@@ -51,7 +51,8 @@ struct FxFaceGraphNodeHashEntry
         : name(other.name, FxString::CopyBuffer()), node(other.node)
     {
     }
-    explicit FxFaceGraphNodeHashEntry(const FxFaceGraphNodeHashEntry *other) : name(other->name), node(other->node)
+    explicit __forceinline FxFaceGraphNodeHashEntry(const FxFaceGraphNodeHashEntry *other)
+        : name(other->name), node(other->node)
     {
     }
     FxString name;

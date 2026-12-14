@@ -56,7 +56,7 @@ template <class T> struct FxArrayBase
     struct CopyContents
     {
     };
-    FxArrayBase(const FxArrayBase &, CopyContents);
+    __forceinline FxArrayBase(const FxArrayBase &, CopyContents);
 };
 class FxString
 {
