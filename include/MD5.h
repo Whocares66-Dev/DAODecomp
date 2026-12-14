@@ -22,14 +22,11 @@ class MD5
     void Update(const char *input, unsigned int inputLen);
     void Final();
     void HashString(const ECBase::ECString *s, unsigned char *out);
-    unsigned int count[2];      // +0x0
-    unsigned int state[4];      // +0x8
+    unsigned int count[2]; // +0x0
+    union {
+        unsigned int state[4];        // +0x8
+        unsigned char stateBytes[16]; // +0x8, the little-endian digest
+    };
     unsigned char buffer[0x80]; // +0x18
     unsigned char digest[16];   // +0x98
-
-  private:
-    unsigned char StateByte(unsigned int index) const
-    {
-        return reinterpret_cast<const unsigned char *>(state)[index];
-    }
 };

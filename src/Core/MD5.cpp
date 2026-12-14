@@ -161,22 +161,22 @@ void MD5::Final()
     Transform(state, x);
     // The original writes each byte of the little-endian state separately.
     unsigned char *output = digest;
-    output[0] = StateByte(0);
-    output[1] = StateByte(1);
-    output[2] = StateByte(2);
-    output[3] = StateByte(3);
-    output[4] = StateByte(4);
-    output[5] = StateByte(5);
-    output[6] = StateByte(6);
-    output[7] = StateByte(7);
-    output[8] = StateByte(8);
-    output[9] = StateByte(9);
-    output[10] = StateByte(10);
-    output[11] = StateByte(11);
-    output[12] = StateByte(12);
-    output[13] = StateByte(13);
-    output[14] = StateByte(14);
-    output[15] = StateByte(15);
+    output[0] = stateBytes[0];
+    output[1] = stateBytes[1];
+    output[2] = stateBytes[2];
+    output[3] = stateBytes[3];
+    output[4] = stateBytes[4];
+    output[5] = stateBytes[5];
+    output[6] = stateBytes[6];
+    output[7] = stateBytes[7];
+    output[8] = stateBytes[8];
+    output[9] = stateBytes[9];
+    output[10] = stateBytes[10];
+    output[11] = stateBytes[11];
+    output[12] = stateBytes[12];
+    output[13] = stateBytes[13];
+    output[14] = stateBytes[14];
+    output[15] = stateBytes[15];
 }
 
 // From src/Core/0x004E41A0_MD5_HashString.cpp
