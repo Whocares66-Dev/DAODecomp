@@ -2613,7 +2613,7 @@ int CCPlaceable::LoadModel(const ECBase::ECString &modelName, int flags)
         }
         ReleaseAnimationState();
     }
-    if (GetEclipseGame()->f258 == 0)
+    if (GetEclipseGame()->forceFullDetail == 0)
     {
         SetSceneControlled(1);
         SetModelLodLevel(g_lodManager.BandOfObject(this, g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING));

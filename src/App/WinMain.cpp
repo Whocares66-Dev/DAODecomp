@@ -51,7 +51,7 @@ int __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdL
                     hasUpdate = game->hasPendingUpdate;
                     restart = game->restartRequested;
                     if (hasUpdate != 0)
-                        updateArgs = game->str1C4;
+                        updateArgs = game->updateArguments;
                     EclipseGame::Destroy();
                 }
                 Multithreading::ThreadManager::Destroy();

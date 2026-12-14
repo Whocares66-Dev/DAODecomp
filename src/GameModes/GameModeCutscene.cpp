@@ -286,7 +286,7 @@ void GameModeCutscene::Leave(int arg)
     g_clientExoApp->gameModeController->ShowRoofsForScene(true);
     GameMode::Leave(arg);
     const EclipseGame &game = *GetEclipseGame();
-    if (game.str144.size() > 0)
+    if (game.startupCutscene.size() > 0)
     {
         GetEclipseGame()->Shutdown();
     }

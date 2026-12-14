@@ -2218,7 +2218,7 @@ bool GUI::DragonAgeGUISystem::Initialize(ECBase::ECString *arg)
     bool initialized = GUISystem::Initialize(arg);
     GuiCommands::RegisterDragonAgeCommands(&scaleformManager->commands);
     EclipseGame *game = GetEclipseGame();
-    if (game->f1E8 != 0)
+    if (game->startMenuEnabled != 0)
         CacheScene(ScriptConst::GUI_START_MENU);
     return initialized;
 }

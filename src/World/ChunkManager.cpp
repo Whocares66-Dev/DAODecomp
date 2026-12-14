@@ -594,7 +594,7 @@ void EC::ChunkManager::RemovePendingRoom(IRoomLayout *room)
 void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
 {
     EclipseGame *game = GetEclipseGame();
-    unsigned char enabled = game->f258;
+    unsigned char enabled = game->forceFullDetail;
     forceFullDetail = enabled;
     this->scene = scene;
     s_instance = this;

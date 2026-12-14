@@ -79,7 +79,7 @@ void Renderer::PerspectiveCamera::BuildProjection()
 Renderer::PerspectiveCamera::PerspectiveCamera(const ECBase::ECString &name, bool applyAspectCorrection, int queueType)
     : ICameraInternal(name, queueType), fieldOfView(1.5707963705062866f), aspectRatio(1.0f)
 {
-    if (GetEclipseGame() != 0 && GetEclipseGame()->f259 == 0)
+    if (GetEclipseGame() != 0 && GetEclipseGame()->capturingMovie == 0)
         useDriverAspect = applyAspectCorrection;
     else
         useDriverAspect = 0;

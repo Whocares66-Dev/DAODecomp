@@ -990,7 +990,7 @@ int CCObject::GetModelLodLevel()
 unsigned char CCObject::SetModelLodLevel(int level)
 {
     unsigned char result = 0;
-    if (GetEclipseGame()->f258)
+    if (GetEclipseGame()->forceFullDetail)
         level = 0;
     AnimBase *anim = GetAnimation();
     if (anim)

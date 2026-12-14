@@ -14148,8 +14148,8 @@ int CVirtualMachineCommands::STARTCHARGEN(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&enableImport) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (mode != 0 || (GetEclipseGame()->f250 == 0 && !g_ClientOptions->debugOptions.skipCharGen.Get() &&
-                      GetEclipseGame()->f251 == 0))
+    if (mode != 0 || (GetEclipseGame()->hideGui == 0 && !g_ClientOptions->debugOptions.skipCharGen.Get() &&
+                      GetEclipseGame()->startupCutsceneRequested == 0))
     {
         CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
         if (creature != 0)
@@ -15142,7 +15142,7 @@ int CVirtualMachineCommands::LOADCUTSCENE(int, int)
         Gff4::ImageView view(res.Data(), size);
         if (view.IsValid())
         {
-            if (GetEclipseGame()->f208 != 0)
+            if (GetEclipseGame()->disableCutscenes != 0)
             {
                 view.GetRootStructReader(&root);
                 const wchar_t *dflt = 0;
@@ -17956,7 +17956,7 @@ int CVirtualMachineCommands::READINIENTRY(int, int)
         }
         static ECBase::ECString g_debugOptionsKey(L"DebugOptions");
         static ECBase::ECString g_skipCharGenKey(L"SkipCharGen");
-        if (GetEclipseGame()->f251 != 0 && section.EqualsNoCase(g_debugOptionsKey) &&
+        if (GetEclipseGame()->startupCutsceneRequested != 0 && section.EqualsNoCase(g_debugOptionsKey) &&
             key.EqualsNoCase(g_skipCharGenKey))
         {
             value.Assign(L"1");

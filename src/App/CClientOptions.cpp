@@ -974,7 +974,7 @@ void CClientOptions::LoadFromDragonAgeIni()
     Renderer::SetMultisampleRequest(level);
     const bool &vsync = useVSync.Get();
     g_useVSync = vsync;
-    if (GetEclipseGame()->f251)
+    if (GetEclipseGame()->startupCutsceneRequested)
     {
         debugOptions.skipCharGen.Set(true);
     }

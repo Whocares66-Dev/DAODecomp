@@ -7146,7 +7146,7 @@ bool CutscenePlayer::Update(float dt)
     bool playAll = true;
     unsigned char flag = 0;
     if (GetEclipseGame())
-        flag = GetEclipseGame()->f259;
+        flag = GetEclipseGame()->capturingMovie;
     if (!cameraActor && g_clientExoApp)
     {
         CameraRig *camera = g_clientExoApp->GetCamera();

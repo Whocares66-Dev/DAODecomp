@@ -150,24 +150,24 @@ class EclipseGame
     unsigned char applyGammaPending;     // +0xCE: 0x0040DD9D set to 1
     unsigned char unkCF;                 // +0xCF
     unsigned int tickCount;              // +0xD0: 0x0040DF48 GetTickCount
-    ECBase::ECString strD4;              // +0xD4: 0x0040DDA4
+    ECBase::ECString writeDirectory;     // +0xD4: 0x0040DDA4; the writedir option
     ECBase::ECString autoLoginModule;    // +0xF0, command-line autologin value
     ECBase::ECString str10C;             // +0x10C: 0x0040DDC4
     ECBase::ECString startupScript;      // +0x128: 0x0040DDD4
-    ECBase::ECString str144;             // +0x144: 0x0040DDE4
-    ECBase::ECString str160;             // +0x160: 0x0040DDF4
-    ECBase::ECString str17C;             // +0x17C: 0x0040DE04
+    ECBase::ECString startupCutscene;    // +0x144: 0x0040DDE4; the runcutscene option
+    ECBase::ECString cutsceneStage;      // +0x160: 0x0040DDF4; the cutscenestage option
+    ECBase::ECString startAreaTag;       // +0x17C: 0x0040DE04; GameModeLoading's arrival area
     unsigned char blueScreen;            // +0x198: 0x0040DE14
     unsigned char greenScreen;           // +0x199: 0x00404E64 in ProcessCommandLineOption
     int pendingStartupAction;            // +0x19C: 0x0040DE20
     ECBase::ECString str1A0;             // +0x1A0: 0x0040DE26
     unsigned int restartRequested;       // +0x1BC: 0x0040DE36
     int hasPendingUpdate;                // +0x1C0
-    ECBase::ECString str1C4;             // +0x1C4: 0x0040DE3C
+    ECBase::ECString updateArguments;    // +0x1C4: 0x0040DE3C; WinMain restarts with them
     unsigned char autosavingForRestart;  // +0x1E0: 0x0040DE4D
     int unk1E4;                          // +0x1E4: 0x0040DE53
-    int f1E8;                            // +0x1E8: 0x00404BED in ProcessCommandLineOption (1 in the
-                                         // constructor)
+    int startMenuEnabled;                // +0x1E8: 0x00404BED in ProcessCommandLineOption (1 in the
+                                         // constructor; autologin and autoload clear it)
     unsigned char unk1EC;                // +0x1EC
     unsigned char rendererReloadPending; // +0x1ED
     unsigned char consoleActive;         // +0x1EE
@@ -179,8 +179,8 @@ class EclipseGame
     bool singleCore;                     // +0x1F4: 0x00410E18 in Run
     ECBase::ECDynArray<Graphics::IBaseObject *> vec1F8; // +0x1F8: 0x0040DE87 (RemoveQueuedSceneObjects 0x00410F00
                                                         // deletes its elements)
-    unsigned char f208;                                 // +0x208: 0x00404462 in InitializeGame
-    unsigned char f209;                                 // +0x209: 0x0040447B in InitializeGame
+    unsigned char disableCutscenes;                     // +0x208: 0x00404462 in InitializeGame
+    unsigned char disableIntroMovies;                   // +0x209: 0x0040447B in InitializeGame
     unsigned char stfu;                                 // +0x20A: 0x0040445B in InitializeGame
     bool pausedForPendingChunks;                        // +0x20B: set while paused for pending chunks
     unsigned char unk20C;                               // +0x20C
@@ -191,11 +191,11 @@ class EclipseGame
     int screenHeight;                                   // +0x214
     ECBase::ECString voLanguage;                        // +0x218: 0x0040DECC
     ECBase::ECString locale;                            // +0x234: 0x0040DEE1
-    unsigned char f250;                                 // +0x250: 0x00404DE9 in ProcessCommandLineOption
-    unsigned char f251;                                 // +0x251: 0x00404ED3 in ProcessCommandLineOption
+    unsigned char hideGui;                              // +0x250: 0x00404DE9 in ProcessCommandLineOption (capturemovie)
+    unsigned char startupCutsceneRequested;             // +0x251: 0x00404ED3 in ProcessCommandLineOption (runcutscene)
     float captureFrameRate;                             // +0x254: 0x0040DEEE
-    unsigned char f258;                                 // +0x258: 0x00404E25 in ProcessCommandLineOption
-    unsigned char f259;                                 // +0x259: 0x00404CEA in ProcessCommandLineOption
+    unsigned char forceFullDetail;                      // +0x258: 0x00404E25 in ProcessCommandLineOption (capturemovie)
+    unsigned char capturingMovie;                       // +0x259: 0x00404CEA in ProcessCommandLineOption (capturemovie)
     unsigned char unk25A;                               // +0x25A
     unsigned char shutdownStarted;                      // +0x25B: 0x0040DF18
     int frameCount;                                     // +0x25C: 0x0040DF1E

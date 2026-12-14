@@ -613,7 +613,7 @@ GraphicsStructures::ObjectNodeCloth::ObjectNodeCloth(Object *owner, ObjectNodeBl
 {
     if (GetEclipseGame() != 0)
     {
-        if (GetEclipseGame()->f258 != 0)
+        if (GetEclipseGame()->forceFullDetail != 0)
         {
             s_updateDistanceSq = 2147483648.0f;
         }

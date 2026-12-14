@@ -110,7 +110,7 @@ class ChunkManager : public IAreaLayout
     int lastUpdateTicks;                                    // +0x540 structs.csv
     Math::Vector4f streamPoint;                             // +0x550 structs.csv
     bool useViewers;                                        // +0x560 structs.csv
-    unsigned char forceFullDetail;      // +0x561: copied from EclipseGame::f258 without a bool conversion
+    unsigned char forceFullDetail;      // +0x561: copied from EclipseGame::forceFullDetail without a bool conversion
     Math::Vector4f lodPosition;         // +0x570
     bool useLodPosition;                // +0x580 structs.csv
     bool teleportLoading;               // +0x581 structs.csv

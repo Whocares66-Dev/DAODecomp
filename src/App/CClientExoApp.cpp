@@ -2572,7 +2572,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
 {
     bool ok = false;
     SetPaused(0, 0);
-    if (GetEclipseGame()->f1E8 != 0)
+    if (GetEclipseGame()->startMenuEnabled != 0)
     {
         ECBase::ECDynArray<ModuleInfo *> *arr = moduleInfos.GetValueAddress();
         arr->DeleteAll(false);
@@ -2634,7 +2634,7 @@ void CClientExoApp::PlayStartupMoviesOrReturnToStartMenu()
     if (b != 1 && movie != 0)
     {
         EclipseGame *g = GetEclipseGame();
-        if (!(g->str144.size() > 0) && playStartupMovies != 0)
+        if (!(g->startupCutscene.size() > 0) && playStartupMovies != 0)
         {
             if (movie->PlayStartupMovies() != 0)
                 return;

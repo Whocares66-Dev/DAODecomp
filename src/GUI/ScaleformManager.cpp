@@ -374,7 +374,7 @@ void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
     const int height = rect.bottom;
     float aspectCorrection;
     float scale = 1.0f;
-    if (GetEclipseGame() == 0 || GetEclipseGame()->f259)
+    if (GetEclipseGame() == 0 || GetEclipseGame()->capturingMovie)
     {
         aspectCorrection = 1.0f;
     }

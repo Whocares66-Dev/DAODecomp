@@ -1335,12 +1335,12 @@ inline ECBase::ECDynArray<unsigned int> &GetAreaObjectIds(CCArea *a)
 
 static inline unsigned StartAreaLength(const EclipseGame &game)
 {
-    return game.str17C.GetLength();
+    return game.startAreaTag.GetLength();
 }
 
 static inline bool HasStartupCutscene(const EclipseGame &game)
 {
-    return !game.str144.empty();
+    return !game.startupCutscene.empty();
 }
 
 static inline const ECBase::ECString &ModuleName(const GameModeLoadingState *s)
@@ -1379,7 +1379,7 @@ void GameModeLoading::UpdateGameLoad()
         phaseStartTick = GetTickCount();
         g_clientExoApp->SetPaused(true, false);
         saveFailed = 0;
-        GetEclipseGame()->f1E8 = 1;
+        GetEclipseGame()->startMenuEnabled = 1;
         if (EclipseGame::Get())
         {
             ECBase::ECString name(ModuleName(state));
@@ -1514,7 +1514,7 @@ void GameModeLoading::UpdateGameLoad()
                 ECBase::ECString tag;
                 Math::Vector4f position(0.0f, 0.0f, 0.0f);
                 EclipseGame *game = GetEclipseGame();
-                if (EC::Cutscene::ReadAreaTagAndLodPosition(&game->str144, &tag, &position))
+                if (EC::Cutscene::ReadAreaTagAndLodPosition(&game->startupCutscene, &tag, &position))
                 {
                     Gff4::StructReader row = module->GetAreaRowByTag(tag);
                     ECBase::ECString res = row.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
@@ -1532,7 +1532,7 @@ void GameModeLoading::UpdateGameLoad()
             }
             if (StartAreaLength(*GetEclipseGame()) != 0)
             {
-                ECBase::ECString tag(GetEclipseGame()->str17C);
+                ECBase::ECString tag(GetEclipseGame()->startAreaTag);
                 Gff4::StructReader row = module->GetAreaRowByTag(tag);
                 ECBase::ECString res = row.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
                 if (res.size())
@@ -2064,7 +2064,7 @@ void GameModeLoading::UpdateAreaListSwap()
 
 static inline unsigned CutsceneLength(const EclipseGame &game)
 {
-    return game.str144.GetLength();
+    return game.startupCutscene.GetLength();
 }
 
 static inline void SetAreaEventType(CScriptEvent *event, unsigned char fromSave)
@@ -2102,7 +2102,7 @@ void GameModeLoading::AreaLoadSteps()
         CCPlayer *p;
         CCCreature *c;
         CCArea *a;
-        if (game.str144.GetLength() == 0 && (p = g_clientExoApp->player) && (c = p->GetControlledCreature()) &&
+        if (game.startupCutscene.GetLength() == 0 && (p = g_clientExoApp->player) && (c = p->GetControlledCreature()) &&
             (a = c->Area()))
             a->RaiseAreaLoadSpecialEvent(p, s->loadedFromSave);
         s->SetAreaStep(AreaLoadRaisePreloadExitEvent);
@@ -2207,12 +2207,12 @@ void GameModeLoading::AreaLoadSteps()
         }
         if (CutsceneLength(*GetEclipseGame()) > 0)
         {
-            GameModeCutsceneData *d = GameModeCutsceneData::Create(&GetEclipseGame()->str144);
+            GameModeCutsceneData *d = GameModeCutsceneData::Create(&GetEclipseGame()->startupCutscene);
             if (d)
             {
                 const EclipseGame &game = *GetEclipseGame();
-                if (game.str160.GetLength() > 0 && d->player4)
-                    d->player4->SetStageByTag(GetEclipseGame()->str160);
+                if (game.cutsceneStage.GetLength() > 0 && d->player4)
+                    d->player4->SetStageByTag(GetEclipseGame()->cutsceneStage);
                 g_clientExoApp->gameModeController->SetGameMode(ScriptConst::GM_CUTSCENE, 1, d);
             }
         }

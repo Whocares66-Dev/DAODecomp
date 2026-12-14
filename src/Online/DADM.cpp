@@ -697,7 +697,7 @@ void DADM::RestartToInstall()
             }
         }
         EclipseGame *game = EclipseGame::Get();
-        game->str1C4 = restartArgs;
+        game->updateArguments = restartArgs;
         EclipseGame::Get()->Restart(true);
     }
 }

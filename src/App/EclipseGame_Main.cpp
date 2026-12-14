@@ -964,14 +964,14 @@ bool EclipseGame::InitializeGame()
         return false;
     }
     CClientOptions *opts = g_ClientOptions;
-    f208 = opts->debugOptions.disableCutscenes.Get();
+    disableCutscenes = opts->debugOptions.disableCutscenes.Get();
     if (stfu == 0)
     {
         stfu = opts->debugOptions.stfu.Get();
     }
-    if (f209 == 0)
+    if (disableIntroMovies == 0)
     {
-        f209 = opts->disableIntroMovies.Get();
+        disableIntroMovies = opts->disableIntroMovies.Get();
     }
     if (opts->debugOptions.suppressWarningPopups.Get() != 0)
     {
@@ -1086,12 +1086,12 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
     else if (key->EqualsNoCase(L"writedir") == 1)
     {
         if (applyDirs)
-            strD4 = *value;
+            writeDirectory = *value;
     }
     else if (key->EqualsNoCase(L"autologin") == 1)
     {
         autoLoginModule = *value;
-        f1E8 = 0;
+        startMenuEnabled = 0;
     }
     else if (key->EqualsNoCase(L"width") == 1)
     {
@@ -1107,7 +1107,7 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
     }
     else if (key->EqualsNoCase(L"autoload") == 1)
     {
-        f1E8 = 0;
+        startMenuEnabled = 0;
         g_clientExoApp->playStartupMovies = 0;
         pendingStartupAction = 1;
     }
@@ -1122,24 +1122,24 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
     }
     else if (key->EqualsNoCase(L"capturemovie") == 1)
     {
-        f259 = 1;
+        capturingMovie = 1;
         ECBase::ECString path;
         path = (ECFileAccess::Aliases::Get()->Find(L"LOGS") + *value) + "\\";
         ECFileAccess::CreateDirectory(path, true);
         Renderer::SetFlag_0xC1E8B7(1);
         g_graphics->SetScreenshotSequence(path);
-        f250 = 1;
+        hideGui = 1;
         Console::Console::Get()->SetDisabled(true);
         captureFrameRate = 30.0f;
         stfu = 1;
         FacialAnimation::FacialAnimationManager *fam = FacialAnimation::FacialAnimationManager::Get();
         fam->SetIgnoreVoicePosition(1);
-        f258 = 1;
+        forceFullDetail = 1;
         g_shadowRangeOverrideSq = 1500.0f;
         g_captureMovie = 1;
         SpeedTree::s_lodNearDistanceSq = 4.611686018427388e18f;
         SpeedTree::s_lodFarDistanceSq = 4.611686018427388e18f;
-        f209 = 1;
+        disableIntroMovies = 1;
     }
     else if (key->EqualsNoCase(L"greenscreen") == 1)
     {
@@ -1150,13 +1150,13 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
         ECBase::ECString copy(*value);
         if (copy.Find(L".cut", 0) == -1)
             copy.append(L".cut");
-        str144 = copy;
-        f251 = 1;
+        startupCutscene = copy;
+        startupCutsceneRequested = 1;
     }
     else if (key->EqualsNoCase(L"cutscenestage") == 1)
     {
         ECBase::ECString copy(*value);
-        str160 = copy;
+        cutsceneStage = copy;
     }
     else if (key->EqualsNoCase(L"enabledeveloperconsole") == 1)
     {
@@ -1275,7 +1275,7 @@ bool EclipseGame::CreateGUISystem()
         GUI::DragonAgeGUISystem *sys = new GUI::DragonAgeGUISystem();
         sys->showRawFormattingTags = g_ClientOptions->debugOptions.showRawFormattingTags;
         bool r = g_clientExoApp->SetGUISystem(sys);
-        if (f250 != 0)
+        if (hideGui != 0)
         {
             sys->SetGuiVisible(false);
         }
@@ -1340,12 +1340,13 @@ EclipseGame::EclipseGame(Eclipse::PlatformWin32 *platform)
     : level(-1), str4(), str20(), scenes(0), vec54(true), unk70(0.0f), unk74(4.0f), unk78(1.0f), unk7C(1.0f),
       unk80(0.0f), unk84(0.0f), unk88(0.0f), unk8C(1.0f), mutex90(true, 0), unkB0(60.0f),
       exitCodeField(ResetTimers(*this, s_infinity, s_infinity)), platform(platform), exitRequested(0),
-      applyGammaPending(1), strD4(), autoLoginModule(), str10C(), startupScript(), str144(), str160(), str17C(),
-      blueScreen(0), greenScreen(0), pendingStartupAction(0), str1A0(), restartRequested(0), str1C4(),
-      autosavingForRestart(0), unk1E4(0), f1E8(1), unk1EC(0), rendererReloadPending(0), consoleActive(0),
-      isInitialized(0), unk1F1(0), singleCore(0), vec1F8(0), f208(0), stfu(0), pausedForPendingChunks(0), unk20C(0),
-      unk20E(0), unk20F(0), screenWidth(0), screenHeight(0), voLanguage(L""), locale(L""), f250(0), f251(0),
-      captureFrameRate(0.0f), f258(0), f259(0), unk25A(0), shutdownStarted(0), frameCount(0), developerConsoleEnabled(0)
+      applyGammaPending(1), writeDirectory(), autoLoginModule(), str10C(), startupScript(), startupCutscene(),
+      cutsceneStage(), startAreaTag(), blueScreen(0), greenScreen(0), pendingStartupAction(0), str1A0(),
+      restartRequested(0), updateArguments(), autosavingForRestart(0), unk1E4(0), startMenuEnabled(1), unk1EC(0),
+      rendererReloadPending(0), consoleActive(0), isInitialized(0), unk1F1(0), singleCore(0), vec1F8(0),
+      disableCutscenes(0), stfu(0), pausedForPendingChunks(0), unk20C(0), unk20E(0), unk20F(0), screenWidth(0),
+      screenHeight(0), voLanguage(L""), locale(L""), hideGui(0), startupCutsceneRequested(0), captureFrameRate(0.0f),
+      forceFullDetail(0), capturingMovie(0), unk25A(0), shutdownStarted(0), frameCount(0), developerConsoleEnabled(0)
 {
     EngineServices::CreateServices(this);
     InitDebugHooks();
@@ -1840,7 +1841,7 @@ void EclipseGame::SetUpFileAliases()
     ECBase::ECString unusedStr;
 
     userDir.Assign(L".\\");
-    if (strD4.size() == 0)
+    if (writeDirectory.size() == 0)
     {
         wchar_t folderPath[MAX_PATH];
         if (SHGetFolderPathW(0, CSIDL_PERSONAL, 0, 0, folderPath) == S_OK)
@@ -1854,13 +1855,13 @@ void EclipseGame::SetUpFileAliases()
     }
     else
     {
-        if (CharAtClamped(strD4, strD4.size() - 1) != L'\\')
+        if (CharAtClamped(writeDirectory, writeDirectory.size() - 1) != L'\\')
         {
-            strD4.append(L"\\");
+            writeDirectory.append(L"\\");
         }
-        if (ECFileAccess::CreateDirectory(strD4, true))
+        if (ECFileAccess::CreateDirectory(writeDirectory, true))
         {
-            userDir = strD4;
+            userDir = writeDirectory;
         }
     }
 
@@ -2147,13 +2148,13 @@ bool EclipseGame::Update()
     {
         pendingStartupAction = 0;
         g_clientExoApp->SendResumeGame();
-        f1E8 = 1;
+        startMenuEnabled = 1;
     }
     else if (pendingStartupAction == 2)
     {
         pendingStartupAction = 0;
         g_clientExoApp->SendLoadExternalSave(&str1A0);
-        f1E8 = 1;
+        startMenuEnabled = 1;
     }
     else if (pendingStartupAction == 3)
     {

@@ -90,7 +90,7 @@ void GameModePregame::Enter()
     GameMode::Enter();
     ActivateInputMode(0, L"GameModePregame");
 
-    if (GetEclipseGame()->f1E8 != 0)
+    if (GetEclipseGame()->startMenuEnabled != 0)
     {
         g_clientExoApp->guiSystem->ShowStartMenu();
     }
@@ -168,7 +168,7 @@ void GameModePregame::Leave(int nextMode)
     g_graphics->GetMoviePlayer()->Stop();
     g_graphics->GetMoviePlayer()->SetCropToFill(false);
 
-    if (GetEclipseGame()->f1E8 != 0)
+    if (GetEclipseGame()->startMenuEnabled != 0)
     {
         g_clientExoApp->guiSystem->CloseStartMenu();
         g_clientExoApp->guiSystem->PopAllFullScreens();

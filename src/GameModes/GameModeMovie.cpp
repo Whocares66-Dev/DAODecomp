@@ -235,8 +235,8 @@ void GameModeMovie::PlayMovie(const ECBase::ECString &name)
 unsigned char GameModeMovie::PlayStartupMovies()
 {
     CClientOptions *options = g_ClientOptions;
-    const bool skip = options->disableIntroMovies.Get() || GetEclipseGame()->f209 != 0;
-    if (!disabled && !skip && GetEclipseGame()->f259 == 0)
+    const bool skip = options->disableIntroMovies.Get() || GetEclipseGame()->disableIntroMovies != 0;
+    if (!disabled && !skip && GetEclipseGame()->capturingMovie == 0)
     {
         const unsigned count = options->startupMovies.size();
         for (unsigned index = 0; index < count; ++index)
