@@ -1,7 +1,7 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#include "Physics/MemoryWriteStream.h"
+#include "Physics/MemoryStreamAdapters.h"
 
 #pragma push_macro("min")
 #pragma push_macro("max")

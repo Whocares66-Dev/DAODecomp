@@ -1,9 +1,8 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#include "Physics/MemoryReadStream.h"
+#include "Physics/MemoryStreamAdapters.h"
 #include "Physics/MemoryStream.h"
-#include "Physics/MemoryWriteStream.h"
 
 // From src/Physics/0x0082FF70_Physics_MemoryStream_storeByte.cpp
 // FUNCTION: 0x0082FF70

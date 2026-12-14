@@ -1,6 +1,4 @@
 #pragma once
-// Physics::MemoryWriteStream, sizeof 0x18: NxStream (SDK, 13 slots) +
-// Graphics::IMemoryFootprint at +4.
 #include "Graphics/IMemoryFootprint.h"
 #ifndef WIN32
 #define WIN32
@@ -17,6 +15,55 @@
 
 namespace Physics
 {
+class MemoryReadStream : public NxStream
+{
+  public:
+    MemoryReadStream(const NxU8 *buffer, NxU32 size) : data(buffer), cursor(buffer), length(size)
+    {
+    }
+    virtual ~MemoryReadStream()
+    {
+    }
+
+    virtual unsigned char readByte() const;                       // 0x0083A580
+    virtual unsigned short readWord() const;                      // 0x0083A590
+    virtual unsigned int readDword() const;                       // 0x0083A5A0
+    virtual float readFloat() const;                              // 0x0083A5B0
+    virtual double readDouble() const;                            // 0x0083A5D0
+    virtual void readBuffer(void *destination, NxU32 size) const; // 0x0083A5F0
+
+    virtual NxStream &storeByte(NxU8)
+    {
+        return *this;
+    }
+    virtual NxStream &storeWord(NxU16)
+    {
+        return *this;
+    }
+    virtual NxStream &storeDword(NxU32)
+    {
+        return *this;
+    }
+    virtual NxStream &storeFloat(NxF32)
+    {
+        return *this;
+    }
+    virtual NxStream &storeDouble(NxF64)
+    {
+        return *this;
+    }
+    virtual NxStream &storeBuffer(const void *, NxU32)
+    {
+        return *this;
+    }
+
+    const NxU8 *data;           // +0x4
+    mutable const NxU8 *cursor; // +0x8
+    NxU32 length;               // +0xC
+};
+
+// Physics::MemoryWriteStream, sizeof 0x18: NxStream (SDK, 13 slots) +
+// Graphics::IMemoryFootprint at +4.
 // NxStream's 13 slots (SDK order), then Clone. The read* slots are stubs in the
 // exe.
 class MemoryWriteStream : public NxStream, public Graphics::IMemoryFootprint
@@ -35,7 +82,7 @@ class MemoryWriteStream : public NxStream, public Graphics::IMemoryFootprint
     virtual NxStream &storeFloat(NxF32 f);                         // 0x0083A300
     virtual NxStream &storeDouble(NxF64 f);                        // 0x0083A320
     virtual NxStream &storeBuffer(const void *buffer, NxU32 size); // 0x0083A340
-    virtual MemoryWriteStream *Clone();                                         // slot 13, 0x0083A4C0
+    virtual MemoryWriteStream *Clone();                            // slot 13, 0x0083A4C0
     virtual void GetMemoryFootprint(int *size, int *extra);        // 0x0083A530
     // Secondary table at +4: deleting destructor adjustor at 0x0083A420.
     MemoryWriteStream(); // 0x0083A3F0

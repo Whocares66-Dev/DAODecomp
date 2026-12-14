@@ -20,9 +20,8 @@
 #include <NxRemoteDebugger.h>
 #pragma pop_macro("max")
 #pragma pop_macro("min")
-#include "Physics/MemoryReadStream.h"
+#include "Physics/MemoryStreamAdapters.h"
 #include "Physics/MemoryStream.h"
-#include "Physics/MemoryWriteStream.h"
 #include "Physics/PhysicsAllocator.h"
 #include "Physics/PhysicsWorld.h"
 #include "Physics/PhysicsScene.h"
