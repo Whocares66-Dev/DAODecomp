@@ -17,18 +17,6 @@
 #include "EC/ITimer.h"
 #include "ECBase/ECDynArray.h"
 #include <limits>
-namespace ECBase
-{
-class ECString;
-}
-class NxPhysicsSDK;
-
-inline void AddScene(std::vector<unsigned int> &v, const unsigned int &value, NxScene *sdk,
-                     Physics::PhysicsScene *scene)
-{
-    sdk->userData = scene;
-    v.push_back(value);
-}
 
 // FUNCTION: 0x00837090 Physics::IPhysicsWorld::~IPhysicsWorld
 
@@ -165,7 +153,8 @@ Physics::PhysicsScene *Physics::PhysicsWorld::CreateScene(bool flag)
     h->setDynamicFriction(0.5f);
 
     PhysicsScene *scene = new PhysicsScene(sdkScene, this, flag);
-    AddScene((std::vector<unsigned int> &)scenes, (unsigned int)scene, sdkScene, scene);
+    sdkScene->userData = scene;
+    scenes.push_back(scene);
     return scene;
 }
 
