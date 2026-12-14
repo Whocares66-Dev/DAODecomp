@@ -1947,7 +1947,7 @@ static inline void DispatchConnectionEvent(void *entry, void (Fesl::ConnectionLi
         (listener->*callback)();
 }
 
-static __forceinline void NotifyConnectionReady(Fesl::ListenerList *list)
+static inline void NotifyConnectionReady(Fesl::ListenerList *list)
 {
     void (Fesl::ConnectionListener::*callback)() = &Fesl::ConnectionListener::vf08;
     void **entry = list->entries.begin();
@@ -1966,8 +1966,7 @@ void Fesl::ConnectionState5::OnActivate(const void *unused)
     DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf14);
     ListenerList *list = DAT_00C1DA20->GetStateListeners();
     bool ok = true;
-    unsigned i = 0;
-    while (ok && i < list->GetCount())
+    for (unsigned i = 0; ok && i < list->GetCount(); ++i)
     {
         ConnectionLifecycleListener *p = GetStateListener(list, i);
         int state = p->vf28();
@@ -1979,7 +1978,6 @@ void Fesl::ConnectionState5::OnActivate(const void *unused)
             return;
         }
         ok = state == 0 || state == 3;
-        ++i;
     }
     if (ok)
     {
@@ -2289,7 +2287,7 @@ static inline void DispatchConnectionEvent(void *entry,
         (listener->*callback)(notice);
 }
 
-static __forceinline void NotifyLoginSuccess(Fesl::ListenerList *list, Fesl::SessionNames *notice)
+static inline void NotifyLoginSuccess(Fesl::ListenerList *list, Fesl::SessionNames *notice)
 {
     void (Fesl::ConnectionListener::*callback)(Fesl::SessionNames *) = &Fesl::ConnectionListener::OnLoginSuccess;
     void **entry = list->entries.begin();
@@ -2308,8 +2306,7 @@ void Fesl::ConnectionState15::vf0C()
 {
     bool ok = true;
     ListenerList *c = DAT_00C1DA20->GetStateListeners();
-    unsigned i = 0;
-    while (ok && i < c->GetCount())
+    for (unsigned i = 0; ok && i < c->GetCount(); ++i)
     {
         ConnectionLifecycleListener *item = GetStateListener(c, i);
         int state = item->vf24();
@@ -2323,7 +2320,6 @@ void Fesl::ConnectionState15::vf0C()
         ok = state == 3 || state == 4;
         if (!ok)
             item->vf20(FUN_0041E850()->GetTickCount());
-        ++i;
     }
     if (!ok)
         return;
