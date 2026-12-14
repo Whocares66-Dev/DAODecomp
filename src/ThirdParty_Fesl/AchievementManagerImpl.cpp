@@ -188,7 +188,7 @@ AttributedRecord::AttributedRecord()
     displayName = 0;
 }
 
-__forceinline AchievementAward::AchievementAward()
+inline AchievementAward::AchievementAward()
 {
     name[0] = 0;
     text24[0] = 0;
@@ -1562,7 +1562,8 @@ void AchievementManagerImpl::FUN_0043B6F0()
     if (FUN_0041E260()->GetConnectionState() != 5 && FUN_0041E260()->GetConnectionState() != 4)
         return;
     awards.values.clear();
-    for (GroupMap::iterator it = groups.begin(); it != groups.end(); ++it)
+    GroupMap::iterator it = groups.begin();
+    while (it != groups.end())
     {
         if (it->second.indexed == 1)
         {
@@ -1578,6 +1579,7 @@ void AchievementManagerImpl::FUN_0043B6F0()
             SetAwardIndex(award, award.vf0C());
             awards.values.push_back(award);
         }
+        ++it;
     }
 }
 
