@@ -114,8 +114,6 @@ inline void CopyRotation(float *dest, const Quaternion &src)
 
 using namespace GraphicsStructures;
 
-template __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::resize(size_type);
-
 // FUNCTION: 0x00542610
 bool GraphicsStructures::PhysicsNodeFunctor::operator()(ObjectNode *node)
 {
@@ -254,8 +252,6 @@ static inline void CopyRenderableNodeFlags(Graphics::IRenderableNode *dst, const
         dst->SyncUmbraProperties(old);
     }
 }
-
-template __declspec(noinline) void std::vector<Animation::ModelAnimationTree *>::resize(size_type);
 
 inline bool IsTarget(const GraphicsStructures::ExportValue &value, const void *target)
 {
@@ -3691,7 +3687,7 @@ bool GraphicsStructures::Object::BindCrustEmittersToPhysics(Object *effectObject
                 CrustHookMap::NodeList *array = slot;
                 for (unsigned int i = 0; i < count; ++i)
                 {
-                    nodes.resize(0);
+                    nodes.Resize(0);
                     nodes.ReserveIfAboveSize(20);
                     ObjectNodeCrust *crust = (*array)[i];
                     Physics::PhysicsActor *actor = 0;
@@ -4342,7 +4338,7 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
     SetFlagBits(0x80000);
 
     animationTrees.DeleteAll(false);
-    animationTrees.resize(source->animationTrees.InlineSize());
+    animationTrees.Resize(source->animationTrees.InlineSize());
     for (unsigned int i = 0; i < OutOfLineVectorSize(source->animationTrees); ++i)
     {
         Animation::ModelAnimationTree *tree = source->animationTrees[i];
@@ -4350,7 +4346,7 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
         tree->model = this;
         animationTrees[i] = tree;
     }
-    source->animationTrees.resize(0);
+    source->animationTrees.Resize(0);
     source->trackRowsInUse.Resize(0);
     source->clipKeyCursors.resize(0);
 
