@@ -76,7 +76,7 @@ bool Graphics::Texture2D::UnlockTopLevel()
 // FUNCTION: 0x005545D0 General::Token::`scalar deleting destructor'
 
 // FUNCTION: 0x005545F0
-Graphics::TextureInternal::TextureInternal() : nativeTexture(0), registeredMemory(0), flag1C(false), mutex(0)
+Graphics::TextureInternal::TextureInternal() : nativeTexture(0), registeredMemory(0), pooled(false), mutex(0)
 {
 }
 

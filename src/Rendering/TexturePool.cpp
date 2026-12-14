@@ -52,7 +52,7 @@ Graphics::TextureInternal *TexManager::TexturePool::CreatePooledDeviceTexture(co
     {
         return 0;
     }
-    texture->flag1C = true;
+    texture->pooled = true;
     return texture;
 }
 
@@ -100,7 +100,7 @@ void TexManager::TexturePool::RecreateTextures()
             {
                 if (entries[i].available)
                 {
-                    entries[i].texture->flag1C = false;
+                    entries[i].texture->pooled = false;
                     Graphics::GetSubmitDriver()->DestroyTexture(entries[i].texture);
                     D3DDriver::D3DGraphicsDriverManager *manager = D3DDriver::D3DGraphicsDriverManager::Get();
                     const TextureShape *shape = &shapes.Key(it);
@@ -136,7 +136,7 @@ void TexManager::TexturePool::DestroyFreeTextures(int limit)
             if (entries[index].available == true)
             {
                 SubtractTextureSize(entries[index].texture);
-                entries[index].texture->flag1C = false;
+                entries[index].texture->pooled = false;
                 Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
                 driver->DestroyTexture(entries[index].texture);
                 entries[index].texture = 0;
@@ -195,7 +195,7 @@ void TexManager::TexturePool::ReleaseTexture(Graphics::TextureInternal *ptr)
                 }
                 else
                 {
-                    entries[i].texture->flag1C = false;
+                    entries[i].texture->pooled = false;
                     SubtractTextureSize(entries[i].texture);
                     Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
                     driver->DestroyTexture(entries[i].texture);
@@ -236,7 +236,7 @@ void TexManager::TexturePool::DestroyAll()
         PoolEntries &entries = cursor.valid ? *shapes.ValuePtr(cursor) : shapes.defaultValue;
         for (unsigned i = 0; i < entries.size(); ++i)
         {
-            entries[i].texture->flag1C = false;
+            entries[i].texture->pooled = false;
             SubtractTextureSize(entries[i].texture);
             Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
             driver->DestroyTexture(entries[i].texture);

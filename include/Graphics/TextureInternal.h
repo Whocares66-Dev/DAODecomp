@@ -81,7 +81,7 @@ class TextureInternal : public General::Token, public IMemoryFootprint
     int format;                            // +0x10, the engine's format index
     Graphics::RenderTarget *nativeTexture; // +0x14
     int registeredMemory;                  // +0x18
-    bool flag1C;                           // +0x1C
+    bool pooled;                           // +0x1C
     Multithreading::Mutex *mutex;          // +0x20
     static int s_totalTextureBytes;
 };

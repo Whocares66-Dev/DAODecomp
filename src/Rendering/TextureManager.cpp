@@ -221,7 +221,7 @@ void TexManager::TextureManager::ReleaseDeviceTexture(Graphics::TextureInternal 
 {
     if (texture != 0)
     {
-        if (texture->flag1C)
+        if (texture->pooled)
         {
             texturePool->ReleaseTexture(texture);
             return;
