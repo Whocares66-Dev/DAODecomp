@@ -184,7 +184,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void RestoreState(); // override slot 86, matched, 0x006A8AC0
     virtual void Update();       // override slot 87, matched, 0x006BE4B0
     virtual void AIUpdate(float dt);
-    virtual void ForScript_SetPlot(unsigned char p);
+    virtual void ForScript_SetPlot(bool p);
     virtual int IsImmortal(); // 0x006A3750: returns 1/0 in eax (mov eax,1 / xor eax,eax)
     virtual void ForScript_Engine_SetImmortal(int value);
     virtual void ForScript_SetGroupId(int group);

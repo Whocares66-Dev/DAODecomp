@@ -173,7 +173,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void RestoreState() = 0; // slot 86
     virtual void Update() = 0;       // slot 87
     virtual void AIUpdate(float dt); // slot 88
-    virtual void ForScript_SetPlot(unsigned char p);
+    virtual void ForScript_SetPlot(bool p);
     virtual int IsImmortal(); // slot 90, 0x00560070: mov eax,[ecx+0x2C0] (the int
                               // immortal), shared with CCPlaceable/CCItem
     virtual void ForScript_Engine_SetImmortal(int value);
@@ -449,7 +449,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char unk2BE;
     unsigned char unk2BF;
     int immortal;                // +0x2C0: 0x00699FE4 (ForScript_Engine_SetImmortal)
-    unsigned char plot;          // +0x2C4: 0x00699FD4 (ForScript_SetPlot)
+    bool plot;                   // +0x2C4: 0x00699FD4 (ForScript_SetPlot); 0x0080E100 returns it as is
     unsigned char active;        // +0x2C5: 0x00698D02 (SetActive writes it; IsActive reads it)
     unsigned char alwaysVisible; // +0x2C6: 0x00661C58
     unsigned char unk2C7;
@@ -534,7 +534,7 @@ inline void CCObject::SetAILevel(int level)
     aiLevel = level;
 }
 
-inline void CCObject::ForScript_SetPlot(unsigned char p)
+inline void CCObject::ForScript_SetPlot(bool p)
 {
     plot = p;
 }

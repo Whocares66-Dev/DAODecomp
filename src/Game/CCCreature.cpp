@@ -5516,7 +5516,7 @@ void CCCreature::ForScript_SpawnBodyBag(bool flag)
             obj->SetOrientation(&orientation);
             obj->UpdateRoom();
             obj->SetIsBodyBag(1);
-            obj->ForScript_SetPlot(1);
+            obj->ForScript_SetPlot(true);
             obj->SetObjectInteractive(1);
             obj->ForScript_SetLocName(*nameAttribute.GetValueAddress());
         }
@@ -6872,7 +6872,7 @@ void CCCreature::ForScript_Engine_SetImmortal(int value)
 }
 
 // FUNCTION: 0x006AD1A0
-void CCCreature::ForScript_SetPlot(unsigned char p)
+void CCCreature::ForScript_SetPlot(bool p)
 {
     plot = p;
     int value = p;

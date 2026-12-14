@@ -15,7 +15,6 @@
 
 #include "ItemFilterBuybackSellback.h"
 #include "CCItem.h"
-#include <cstring>
 
 static inline CCItem *FilterItem(CCObject *item)
 {
@@ -65,9 +64,7 @@ bool ItemFilterOther::Accept(CCObject *item)
 // FUNCTION: 0x0080E100
 bool ItemFilterPlot::Accept(CCObject *item)
 {
-    bool plot;
-    std::memcpy(&plot, &item->plot, sizeof(plot));
-    return plot;
+    return item->plot;
 }
 
 // FUNCTION: 0x0080E110

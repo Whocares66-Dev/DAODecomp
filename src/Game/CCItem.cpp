@@ -1792,7 +1792,7 @@ int CCItem::CopyFrom(CCItem *src, int flag)
     g_clientExoApp->GetModule()->SetNamedSlot(&this->tagText, CGameObject_data.Get());
     this->nameAttribute = src->nameAttribute;
     this->wsA = src->wsA;
-    unsigned char plotValue = src->plot;
+    bool plotValue = src->plot;
     this->plot = plotValue;
     if (1 == flag)
         this->scriptVariables.CopyFrom(&src->scriptVariables);
