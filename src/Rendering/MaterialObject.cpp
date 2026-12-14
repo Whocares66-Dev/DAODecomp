@@ -32,9 +32,6 @@
 
 int Graphics::MaterialObject::s_instanceCount;
 
-template __declspec(noinline) Map<unsigned int, Math::VectorUA4f> &Map<unsigned int, Math::VectorUA4f>::operator=(
-    const Map<unsigned int, Math::VectorUA4f> &);
-
 extern const unsigned int DAT_00AF046C;
 
 typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureMap;
@@ -56,7 +53,7 @@ template <> inline Map<unsigned int, VectorParameterArray>::Map(VectorParameterA
 }
 
 template <>
-inline __declspec(noinline) Map<unsigned int, VectorParameterArray> &Map<unsigned int, VectorParameterArray>::operator=(
+inline Map<unsigned int, VectorParameterArray> &Map<unsigned int, VectorParameterArray>::operator=(
     const Map<unsigned int, VectorParameterArray> &other)
 {
     if (this != &other)
@@ -539,7 +536,6 @@ Graphics::MaterialSemantic *Graphics::MaterialObject::GetSemantic()
 }
 
 // FUNCTION: 0x005027B0 Map<unsigned int,Multithreading::SynchSafePointer<Graphics::Texture>>::operator=
-template __declspec(noinline) TextureMap &TextureMap::operator=(const TextureMap &);
 
 // FUNCTION: 0x00502800
 void Graphics::MaterialObject::SetTextureParameter(const ECBase::ECString *name,
@@ -689,13 +685,9 @@ void Graphics::MaterialObject::Load()
     Resources res;
     res = Resources::Find(name + L".xml", DAT_00AF046C);
     if (res.resource == 0)
-    {
         res = Resources::Find(name, DAT_00AF046C);
-        if (res.resource == 0)
-        {
-            return;
-        }
-    }
+    if (res.resource == 0)
+        return;
 
     ClearParameters();
     XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
