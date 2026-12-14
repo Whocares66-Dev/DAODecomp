@@ -380,12 +380,12 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                                                                 fadeWeights1.z * weight + (*weights)[1].z,
                                                                 (*weights)[1].w + fadeWeights1.w * weight));
                 }
-                CopyWeights(currentWeights0, (*weights)[0]);
-                CopyWeights(currentWeights1, (*weights)[1]);
+                currentWeights0 = (*weights)[0];
+                currentWeights1 = (*weights)[1];
                 if (saveFadeStart)
                 {
-                    CopyWeights(fadeWeights0, (*weights)[0]);
-                    CopyWeights(fadeWeights1, (*weights)[1]);
+                    fadeWeights0 = (*weights)[0];
+                    fadeWeights1 = (*weights)[1];
                 }
             }
         }
