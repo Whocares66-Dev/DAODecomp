@@ -37,6 +37,33 @@ enum EffectType
     EffectTypeSimulateDeath = 0x415,
 };
 
+// CGameEffect::engineParams stores each kind of value in its own array.
+namespace EffectParam
+{
+enum Integer
+{
+    VisualRow = 2,
+    UseVisualTint = 4,
+    HeldMode = 5,
+};
+
+enum Float
+{
+    Multiplier = 1,
+    VisualScale = 3,
+};
+
+enum Vector
+{
+    VisualTint = 3,
+};
+
+// Starting a held visual clears HeldMode but leaves this flag set.
+enum Flag
+{
+    HeldVisual = 5,
+};
+} // namespace EffectParam
 } // namespace
 
 // EffectsManager constants in .rdata (0x00B21150..0x00B21167; 0x00B21160 1e-6f is already in non-COMDAT .rdata).
@@ -234,7 +261,7 @@ bool EffectsManager::IsVisualUnstarted(SEffectsHolder *holder, CGameEffect *effe
 int EffectsManager::IsHeldOrNonVisualEffect(CGameEffect *effect)
 {
     int type = effect->effectType;
-    bool held = effect->engineParams.GetFlag(5) == 1;
+    bool held = effect->engineParams.GetFlag(EffectParam::HeldVisual) == 1;
     if (type == EffectTypeVisual && !held)
     {
         return 0;
@@ -248,12 +275,12 @@ int EffectsManager::StartHeldVisualCallback(SEffectsHolder *holder, CGameEffect 
 {
     if (effect != 0)
     {
-        if (effect->engineParams.GetInteger(2) != 0)
+        if (effect->engineParams.GetInteger(EffectParam::VisualRow) != 0)
         {
-            if (effect->engineParams.GetInteger(5) == 1)
+            if (effect->engineParams.GetInteger(EffectParam::HeldMode) == 1)
             {
                 VfxManager::Get()->StartHeldEffect(effect->vfxHandle);
-                effect->engineParams.SetInteger(5, 0);
+                effect->engineParams.SetInteger(EffectParam::HeldMode, 0);
             }
         }
     }
@@ -327,19 +354,19 @@ int SEffectsHolder::SyncPartner(CGameEffect *effect)
 void SEffectsHolder::GetVisualParams(CGameEffect *effect, VisualEffectParams *params, int *heldMode)
 {
     CDataArrays &engineParams = effect->engineParams;
-    if (engineParams.GetInteger(4) != 0)
+    if (engineParams.GetInteger(EffectParam::UseVisualTint) != 0)
     {
         Math::VectorUA4f tint;
-        params->SetTint(tint.SetFromVector3W(&engineParams.GetVector(3)->x, 1.0f));
+        params->SetTint(tint.SetFromVector3W(&engineParams.GetVector(EffectParam::VisualTint)->x, 1.0f));
     }
-    float scale = engineParams.GetFloat(3);
+    float scale = engineParams.GetFloat(EffectParam::VisualScale);
     params->scale = scale;
     if (scale < Math::EPSILON)
     {
         params->scale = 1.0f;
     }
-    params->row = engineParams.GetInteger(2);
-    *heldMode = engineParams.GetInteger(5);
+    params->row = engineParams.GetInteger(EffectParam::VisualRow);
+    *heldMode = engineParams.GetInteger(EffectParam::HeldMode);
 }
 
 // FUNCTION: 0x0079F5D0
@@ -403,7 +430,7 @@ void EffectsManager::SelectTopEffectVisual(SEffectsHolder *holder, CGameEffect *
         int topPriority = 0;
         if (effect && includeEffect)
         {
-            topPriority = CCVisualEffect::GetRowPriority(effect->engineParams.GetInteger(2));
+            topPriority = CCVisualEffect::GetRowPriority(effect->engineParams.GetInteger(EffectParam::VisualRow));
         }
 
         for (unsigned int i = 0; i < matches.size(); ++i)
@@ -411,7 +438,8 @@ void EffectsManager::SelectTopEffectVisual(SEffectsHolder *holder, CGameEffect *
             CGameEffect *candidate = matches[i];
             if (candidate != 0)
             {
-                int priority = CCVisualEffect::GetRowPriority(candidate->engineParams.GetInteger(2));
+                int priority =
+                    CCVisualEffect::GetRowPriority(candidate->engineParams.GetInteger(EffectParam::VisualRow));
                 if (priority > topPriority)
                 {
                     top = candidate;
@@ -446,7 +474,7 @@ float EffectsManager::GetEffectFloatProduct(SEffectsHolder *holder, int type, fl
         while (i < found.InlineSize())
         {
             CGameEffect *effect = found[i];
-            initial = effect->engineParams.GetFloat(1) * initial;
+            initial = effect->engineParams.GetFloat(EffectParam::Multiplier) * initial;
             ++i;
         }
     }
@@ -525,7 +553,7 @@ void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *ef
 // FUNCTION: 0x0079FC10
 void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effect, Math::Vector4f *position)
 {
-    if (effect->engineParams.GetInteger(2) > 0 && effect->invalid == 0 &&
+    if (effect->engineParams.GetInteger(EffectParam::VisualRow) > 0 && effect->invalid == 0 &&
         EffectsHolder::ShouldStartEffectVisual(effect, holder))
     {
         VisualEffectParams params(0, -1);
@@ -536,7 +564,7 @@ void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effe
         SelectTopEffectVisual(holder, effect, true);
         return;
     }
-    effect->engineParams.SetInteger(2, 0);
+    effect->engineParams.SetInteger(EffectParam::VisualRow, 0);
 }
 
 // From src/Game/0x0079FD00_SEffectsHolder_StartHeldVisualEffect.cpp
@@ -623,7 +651,7 @@ int EffectsManager::ApplyVisualEffect(SEffectsHolder *holder, CGameEffect *effec
             if (EffectsHolder::ShouldStartEffectVisual(effect, holder) != 0)
             {
                 int visualRow = effect->GetInteger(0);
-                effect->engineParams.SetInteger(2, visualRow);
+                effect->engineParams.SetInteger(EffectParam::VisualRow, visualRow);
                 int handle = holder->CreateVisualForEffect(effect);
                 effect->started = 0;
                 effect->vfxHandle = handle;
@@ -829,7 +857,7 @@ int EffectsManager::ApplyMovementRate(SEffectsHolder *holder, CGameEffect *effec
     {
         return 1;
     }
-    float multiplier = effect->engineParams.GetFloat(1);
+    float multiplier = effect->engineParams.GetFloat(EffectParam::Multiplier);
     int id = effect->id;
     multiplier = GetEffectFloatProduct(holder, 9, multiplier, id);
     id = effect->id;
@@ -860,7 +888,7 @@ int EffectsManager::ApplyAlpha(SEffectsHolder *holder, CGameEffect *effect)
     {
         return 1;
     }
-    float alpha = effect->engineParams.GetFloat(1);
+    float alpha = effect->engineParams.GetFloat(EffectParam::Multiplier);
     int id = effect->id;
     alpha = GetEffectFloatProduct(holder, EffectTypeAlpha, alpha, id);
     holder->SetFadeScale(alpha);
@@ -997,7 +1025,7 @@ int EffectsManager::AgeEffect(SEffectsHolder *holder, CGameEffect *effect)
     }
     if (!effect->started)
     {
-        if (effect->engineParams.GetInteger(2) == 0)
+        if (effect->engineParams.GetInteger(EffectParam::VisualRow) == 0)
             effect->started = 1;
         else if (!IsVisualUnstarted(holder, effect))
         {
