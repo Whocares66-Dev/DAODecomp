@@ -282,15 +282,15 @@ Gff4::FlatRef *Gff4::FlatFile::GetRefAtOffset(FlatRef *out, unsigned int offset)
 }
 
 // FUNCTION: 0x00A2AEE0
-Gff4::FlatListRef *Gff4::FlatFile::GetOffsetFirstRefAt(FlatListRef *__restrict out, unsigned int offset)
+Gff4::FlatListRef Gff4::FlatFile::GetOffsetFirstRefAt(unsigned int offset)
 {
+    FlatListRef result;
     unsigned int key = offset;
     const unsigned int *typeWord = refs.Find(key);
-    const unsigned int index = *typeWord & 0xffff;
-    out->offset = offset;
-    out->file = this;
-    out->index = index;
-    return out;
+    result.offset = offset;
+    result.file = this;
+    result.index = *typeWord & 0xffff;
+    return result;
 }
 
 // FUNCTION: 0x00A2B020

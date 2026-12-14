@@ -631,12 +631,6 @@ static inline unsigned AllocateList(FlatRef &ref, const unsigned &index, unsigne
     return file->AllocStructArray(index, count, 0);
 }
 
-static inline FlatListRef *GetList(FlatRef &ref, FlatListRef &out, unsigned offset)
-{
-    FlatFile *file = ref.file;
-    return file->GetOffsetFirstRefAt(&out, offset);
-}
-
 static inline void SetStringOffset(FlatRef &ref, Field *field, const wchar_t *value)
 {
     if (field)
@@ -825,8 +819,8 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
     }
     unsigned offset = AllocateList(*ref, templates.factor, floatValues.size());
     ref->SetOffsetField(FindFieldInView(*ref, Gff4::FieldId::MorphFloatParam), offset);
-    Gff4::FlatListRef list;
-    GetList(*ref, list, offset);
+    Gff4::FlatFile *file = ref->file;
+    Gff4::FlatListRef list = file->GetOffsetFirstRefAt(offset);
     for (unsigned i = 0; i < floatValues.size(); ++i)
     {
         Gff4::FlatRef item;
@@ -838,10 +832,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
     }
     offset = AllocateList(*ref, templates.position, textureValues.size());
     ref->SetOffsetField(FindFieldInView(*ref, Gff4::FieldId::MorphTextureParam), offset);
-    {
-        Gff4::FlatListRef temp;
-        list = *GetList(*ref, temp, offset);
-    }
+    list = ref->file->GetOffsetFirstRefAt(offset);
     for (unsigned i = 0; i < textureValues.size(); ++i)
     {
         Gff4::FlatRef item;
@@ -852,10 +843,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
     }
     offset = AllocateList(*ref, templates.vector, vectorValues.size());
     ref->SetOffsetField(FindFieldInView(*ref, Gff4::FieldId::MorphVector4fParam), offset);
-    {
-        Gff4::FlatListRef temp;
-        list = *GetList(*ref, temp, offset);
-    }
+    list = ref->file->GetOffsetFirstRefAt(offset);
     for (unsigned i = 0; i < vectorValues.size(); ++i)
     {
         Gff4::FlatRef item;
@@ -1039,8 +1027,7 @@ unsigned char Morph::Write(unsigned int platformTag, unsigned char **outData, un
     }
     unsigned int nodeOffset = root.file->AllocStructArray(templates.node, nodes.size(), 0);
     SetListField(root, Gff4::FieldId::MorphNodes, nodeOffset);
-    Gff4::FlatListRef first;
-    root.file->GetOffsetFirstRefAt(&first, nodeOffset);
+    Gff4::FlatListRef first = root.file->GetOffsetFirstRefAt(nodeOffset);
     unsigned int i = 0;
     NodeMap::Cursor cursor = nodes.First();
     while (cursor.second)

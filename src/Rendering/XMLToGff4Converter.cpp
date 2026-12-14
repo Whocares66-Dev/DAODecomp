@@ -2172,8 +2172,7 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
     Gff4::FlatFile *vertexFile = out->file;
     unsigned int offset = vertexFile->AllocStructArray(tmplVertexDecl, count, 0);
     out->SetOffsetField(FindField(*out, Gff4::FieldId::MeshChunkVertexDeclarator), offset);
-    Gff4::FlatListRef list;
-    out->file->GetOffsetFirstRefAt(&list, offset);
+    Gff4::FlatListRef list = out->file->GetOffsetFirstRefAt(offset);
     for (unsigned int i = 0; i < count; ++i)
     {
         Gff4::TemplateView view;

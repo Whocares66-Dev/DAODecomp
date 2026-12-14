@@ -365,10 +365,9 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteVertexDeclarators(const Verte
         ViewCount
     };
     Gff4::TemplateView views[ViewCount];
-    Gff4::FlatListRef list;
     Gff4::FlatFile *file = flatRef.file;
     const unsigned int offset = file->AllocStructArray(g_meshVertexDeclaratorTemplate, count, 0);
-    flatRef.file->GetOffsetFirstRefAt(&list, offset);
+    Gff4::FlatListRef list = flatRef.file->GetOffsetFirstRefAt(offset);
     for (unsigned int i = 0; i < list.GetCount(); ++i)
     {
         unsigned int value;

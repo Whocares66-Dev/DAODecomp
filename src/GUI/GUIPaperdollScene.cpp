@@ -1892,12 +1892,10 @@ static inline void SetFloat(Gff4::FlatRef &ref, unsigned id, const float &value)
     ref.SetFloatField(FindField(ref, id), &value);
 }
 
-static inline void ListElement(Gff4::FlatFile &file, unsigned offset, unsigned index, Gff4::FlatListRef &storage,
-                               Gff4::FlatRef &out)
+static inline void ListElement(Gff4::FlatFile &file, unsigned offset, unsigned index, Gff4::FlatRef &out)
 {
-    Gff4::FlatListRef *list = file.GetOffsetFirstRefAt(&storage, offset);
     Gff4::TemplateView view;
-    list->GetElement(out, index, view);
+    file.GetOffsetFirstRefAt(offset).GetElement(out, index, view);
 }
 
 static inline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset, const AttributeMap::Tree &entries,
@@ -1905,9 +1903,8 @@ static inline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset,
 {
     if (index >= entries.size())
         return false;
-    Gff4::FlatListRef listStorage;
     Gff4::TemplateView strideView;
-    file.GetOffsetFirstRefAt(&listStorage, offset)->GetElement(element, index, strideView);
+    file.GetOffsetFirstRefAt(offset).GetElement(element, index, strideView);
     return true;
 }
 
@@ -2466,9 +2463,10 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
 
     FlatRef morphRef;
     {
-        FlatRef fields;
-        Gff4::FlatListRef listStorage;
-        file.GetRootRef(&fields)->GetFieldRefById(&morphRef, Gff4::FieldId::CharMOP);
+        {
+            FlatRef fields;
+            file.GetRootRef(&fields)->GetFieldRefById(&morphRef, Gff4::FieldId::CharMOP);
+        }
         SetString(morphRef, Gff4::FieldId::MorphName, ECString(L"Head_Morph"));
         morphRef.SetOffsetFieldById(Gff4::FieldId::MorphParts,
                                     file.CreateStringList(morphRecipe->names.size(), morphRecipe->names.At(0)));
@@ -2482,8 +2480,8 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
             morphRef.SetOffsetFieldById(Gff4::FieldId::MorphModelParams, offset);
             for (unsigned i = 0; i < morphRecipe->weights.InlineSize(); ++i)
             {
-                FlatRef &element = fields;
-                file.GetOffsetFirstRefAt(&listStorage, offset)->GetStructListElement(&element, i);
+                FlatRef element;
+                file.GetOffsetFirstRefAt(offset).GetStructListElement(&element, i);
                 HeadPreset::ModelWeight *weight = morphRecipe->weights.At(i);
                 GraphicsStructures::ObjectBlueprint *blueprint = weight->handle.Get();
                 SetString(element, Gff4::FieldId::MorphModelName, blueprint->name);
@@ -2491,16 +2489,14 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
             }
         }
 
-        // The material and texture loops reuse the two slots with the list and element reversed.
-        Gff4::FlatListRef &list = *::new (&fields) Gff4::FlatListRef;
-        FlatRef &element = *::new (&listStorage) FlatRef;
         if (morphRecipe->values.size())
         {
             unsigned offset = file.AllocStructArray(materialId, morphRecipe->values.size(), 0);
             morphRef.SetOffsetFieldById(Gff4::FieldId::MorphMatParams, offset);
             for (unsigned i = 0; i < morphRecipe->values.size(); ++i)
             {
-                ListElement(file, offset, i, list, element);
+                FlatRef element;
+                ListElement(file, offset, i, element);
                 SetString(element, Gff4::FieldId::MorphMatNodeName, morphRecipe->values[i].name);
                 SetString(element, Gff4::FieldId::MorphMatParamName, morphRecipe->values[i].value);
                 element.SetDwordField(FindField(element, Gff4::FieldId::MorphMatParamIndex),
@@ -2514,7 +2510,8 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
             SetOffset(morphRef, Gff4::FieldId::MorphMatVecParams, offset);
             for (unsigned i = 0; i < morphRecipe->materials.size(); ++i)
             {
-                ListElement(file, offset, i, list, element);
+                FlatRef element;
+                ListElement(file, offset, i, element);
                 WriteString(element, Gff4::FieldId::MorphMatNodeName, morphRecipe->materials[i].material);
                 WriteString(element, Gff4::FieldId::MorphMatParamName, morphRecipe->materials[i].parameter);
                 SetDword(element, Gff4::FieldId::MorphMatParamIndex, morphRecipe->materials[i].component);
@@ -2535,7 +2532,8 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
             SetOffset(morphRef, Gff4::FieldId::MorphTextures, offset);
             for (unsigned i = 0; i < morphRecipe->textures.size(); ++i)
             {
-                ListElement(file, offset, i, list, element);
+                FlatRef element;
+                ListElement(file, offset, i, element);
                 WriteString(element, Gff4::FieldId::MorphTexNodeName, morphRecipe->textures[i].part);
                 WriteString(element, Gff4::FieldId::MorphTexParamName, morphRecipe->textures[i].parameter);
                 WriteString(element, Gff4::FieldId::MorphTexName, morphRecipe->textures[i].texture);
