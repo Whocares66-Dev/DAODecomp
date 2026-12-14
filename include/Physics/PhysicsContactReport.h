@@ -9,9 +9,6 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#pragma include_alias(                                                                                                 \
-    "NxMat34.h",                                                                                                       \
-    "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 // PhysX's NxMath.h refuses windows.h's min/max macros (Multithreading/Mutex.h
 // brings windows.h): set them aside
 #pragma push_macro("min")

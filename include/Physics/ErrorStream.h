@@ -7,13 +7,7 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#pragma push_macro("min")
-#pragma push_macro("max")
-#undef min
-#undef max
 #include <NxUserOutputStream.h>
-#pragma pop_macro("max")
-#pragma pop_macro("min")
 #include <stddef.h>
 
 namespace Physics
