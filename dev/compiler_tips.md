@@ -1001,10 +1001,14 @@ Each was a trick that steered one instruction; the plain source was a different 
   (`Array` and `Size` of the destination inside `push_back`) follows the number of named locals ahead of it with
   period 8; the body that matches names the chunk size and the remainder (`int bufSize = buf.capacity();`,
   `int remaining = dataSize - total; int count = remaining > bufSize ? bufSize : remaining;`).
-- Kept after new measurements (rows in dev/hack-matches.tsv): Fesl's base64 append 0x00420510 (a one-pointer class
-  passed by value and a `const unsigned char *` parameter do not reproduce the unused argument slot either) and
-  SpawnSplat 0x005405E0 (without its phantom branch only the slots of `sine` and `cosine` swap, 4 bytes; reading the
-  row axis back from the column axis changes the float staging).
+- **Fesl base64 append, 0x00420510.** The helper has one caller, `TxnPacket::FormatDebugString`, in the same file.
+  With file-local linkage, VC8 loads the input before `strlen` and gives the two decoded bytes the original output
+  argument slot. In the three-byte loop, name the second input byte just before encoding the second character and
+  the third byte just before encoding the third character. Read the other operand from the input at each step.
+  In the tested loop, spelling out both subscripts in each call changes 11 bytes from +0x16e. With the named
+  bytes the helper matches all 610 bytes and all 18 references without a volatile input read or a dummy test.
+- SpawnSplat 0x005405E0 still has a registered workaround. In this round, removing the phantom branch exchanged
+  the slots for `sine` and `cosine`. Reading the row axis back from the column axis changed float staging.
 
 ## Callee bodies the unit really saw, overlays that pinned an order, bool tests (round tc17, 2026-12-08)
 
@@ -1134,8 +1138,12 @@ temporary of the array's own storage type, not through separate locals:
   its dead locals move index and temporary across each other with a margin of 3 symbols. No rewrite of the read
   itself decides it; the natural locals the function could still gain (a dead `int i = pc; i += 2;` in one case, a
   named copy of `curpc`) do not reach the window. Kept.
-- **Three things read off CCModule::ReadCifAreaLists 0x006048B0** (kept NONMATCHING with its hacks; the plain form
-  below is one allocator decision from the exe, measured with a diagnostic compile).
+- **CCModule::ReadCifAreaLists, 0x006048B0.** In the outer `ReadAreaList`, load the low 16 bits of the field type
+  into an unsigned int, then load `reader.image->dataOffset` into a separate unsigned int. Set `out.base` to
+  `reader.image->Bytes() + dataOffset + offset` before assigning the image, size and type. Keep the inner read
+  through `Gff4::ReadListField`. With the outer helper forced inline, the ordinary `k < ListCount(names)` loop
+  matches all 1,397 bytes and all 49 references. Both the identical-arm comparison and the dead loop exit can go.
+  The following observations explain why the earlier versions differed.
   (1) *One more scratch-register pick.* `*(int *)(reader.dataPtr + field->offset)` reads the offset inside the address
   expression; `reader.dataPtr + Gff4::GetFieldOffset(field)` (or a named local for the offset) makes the offset a value
   of its own, which takes one turn of the eax, ecx, edx rotation. The exe's second list read has that extra turn
