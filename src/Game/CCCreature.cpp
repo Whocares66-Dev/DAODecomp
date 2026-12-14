@@ -225,7 +225,7 @@ extern const bool DAT_00AF1110; // false (0): male gender argument for CTlkTable
 
 extern CClientOptions *g_ClientOptions;
 
-template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 template __declspec(noinline) std::pair<std::multiset<unsigned long>::iterator, bool>::pair();
@@ -415,14 +415,6 @@ static inline void AddActionProgressMember(SmartData::IAttribute *self, const EC
     unsigned int key = Crc32Wide(name.c_str(), name.size());
     self->AddMember(key, &value->progress);
     self->SetMemberName(&name, key);
-}
-
-static inline void AddClassRank(ECBase::ECDynArray<ClassRank *> *arr, ClassRank *__restrict created, ClassRank *added,
-                                unsigned int classId, unsigned int value)
-{
-    created->classId.Set(classId);
-    created->rank.Set(value);
-    arr->push_back(added);
 }
 
 static inline int GetLocalIntByMode(ScriptVariableTable *table, unsigned mode)
@@ -9139,39 +9131,33 @@ void CCCreature::OnPositionChanged(const Math::Vector4f *oldPos, int flag)
 // FUNCTION: 0x006B6120
 void CCCreature::ForScript_SetClassRank(int classId, unsigned int rank)
 {
-    ECBase::ECDynArray<ClassRank *> *arr = classRanks.GetValueAddress();
-    unsigned int count = arr->InlineSize();
-    unsigned int index = 0;
-    while (index < count)
+    ECBase::ECDynArray<ClassRank *> &ranks = *classRanks.GetValueAddress();
+    const unsigned int count = ranks.InlineSize();
+    for (unsigned int i = 0; i < count; ++i)
     {
-        ClassRank *cur = (*arr)[index];
-        if (cur != 0)
+        ClassRank *entry = ranks[i];
+        if (!entry || entry->classId.Get() != classId)
+            continue;
+
+        if (rank != 0)
+            entry->rank.Set(rank);
+        else
         {
-            if (cur->classId.Get() == classId)
-            {
-                if (rank != 0)
-                    cur->rank.Set(rank);
-                else
-                {
-                    delete (*arr)[index];
-                    arr->RemoveAt(index);
-                }
-                goto done;
-            }
+            delete ranks[i];
+            ranks.RemoveAt(i);
         }
-        index = index + 1;
+        goto notify;
     }
 
+    if (rank != 0)
     {
-        unsigned int value = rank;
-        ClassRank *__restrict created;
-        if (value != 0)
-        {
-            created = new ClassRank();
-            AddClassRank(arr, created, created, classId, value);
-        }
+        ClassRank *created = new ClassRank();
+        created->classId.Set(classId);
+        created->rank.Set(rank);
+        ranks.push_back(created);
     }
-done:
+
+notify:
     classRanks.NotifyObservers();
 }
 
