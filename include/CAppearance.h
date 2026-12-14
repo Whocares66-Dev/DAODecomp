@@ -161,7 +161,7 @@ class CAppearance
     Vector3f f40;                          // +0x40 (the constructor zeroes x, y, z; the copy
                                            // constructor 0x007F41D0 copies x, y, z)
     unsigned char gender;                  // +0x50
-    unsigned int dw54;                     // +0x54
+    unsigned int racialType;               // +0x54
     unsigned short appearanceType;         // +0x58
     unsigned short originalAppearanceType; // +0x5A
     bool loaded;                           // +0x5C

@@ -2113,7 +2113,7 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
             {
                 if (PaperdollCreatureAt(i)->appearance->gender != source->appearance->gender)
                     continue;
-                if (PaperdollCreatureAt(i)->appearance->dw54 != source->appearance->dw54)
+                if (PaperdollCreatureAt(i)->appearance->racialType != source->appearance->racialType)
                     continue;
                 if (arg >= 3)
                 {

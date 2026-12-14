@@ -88,7 +88,7 @@ using ECBase::ECString;
 // FUNCTION: 0x00424090
 void CAppearance::SetUnk54(unsigned int value)
 {
-    dw54 = value;
+    racialType = value;
 }
 
 // FUNCTION: 0x00747B40
@@ -1137,7 +1137,7 @@ AppearanceCache g_appearanceCache;
 // FUNCTION: 0x0074A440
 CAppearance::CAppearance()
     : bodyTintMask(0), originalBodyTintMask(0), skinTint(0), bodyTint(0), originalBodyTint(0), tattooTint(0),
-      hairColor(0), eyesColor(0), f40(), gender(0), dw54(0), appearanceType(0), originalAppearanceType(0),
+      hairColor(0), eyesColor(0), f40(), gender(0), racialType(0), appearanceType(0), originalAppearanceType(0),
       loaded(false), decapitated(0), helmetFullFace(false), radius(0.0f), height(0.0f), sizeExtent(0.0f),
       hasEyeTint(false)
 {
@@ -1159,7 +1159,7 @@ void CAppearance::CopyFrom(CAppearance *src)
     SizeFromAprBase(src->appearanceType);
     SetOriginalType(src->originalAppearanceType);
     SetGender(src->gender);
-    SetUnk54(src->dw54);
+    SetUnk54(src->racialType);
     SetGore(src->ForScript_GetCreatureGoreLevel());
     SetBodyTintMask(src->bodyTintMask);
     SetBodyTint(src->bodyTint);
@@ -1220,7 +1220,7 @@ int CAppearance::LoadFromStruct(Gff4::BlockRef *saveStruct)
     {
         unsigned short fallback = appearanceType;
         SizeFromAprBase(block->GetUInt16(Gff4::FieldId::SavegameAppearanceType, fallback));
-        const unsigned int appearanceRow = dw54;
+        const unsigned int appearanceRow = racialType;
         int original = 0;
         g_rules->GetInt(5, appearanceRow, 0x52bea01, &original);
         SetOriginalType(original ? original : GetAppearanceType());

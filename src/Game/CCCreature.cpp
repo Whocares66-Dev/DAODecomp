@@ -4827,7 +4827,7 @@ int CCCreature::GetRacialType()
     }
     if (appearance != 0)
     {
-        return appearance->dw54;
+        return appearance->racialType;
     }
     return -1;
 }
