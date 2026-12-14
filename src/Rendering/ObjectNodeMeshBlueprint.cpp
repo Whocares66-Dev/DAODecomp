@@ -6,6 +6,7 @@
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "GraphicsStructures/Object.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/IRenderableNode.h"
@@ -459,7 +460,8 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
         return;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     unsigned sourceOffset = boundingShape->vertexByteOffset;
-    void *source = driver->LockBuffer(vertexBuffer, sourceOffset, boundingShape->GetVertexDataSize(), 2);
+    void *source =
+        driver->LockBuffer(vertexBuffer, sourceOffset, boundingShape->GetVertexDataSize(), Graphics::LockReadOnly);
     if (!source)
         return;
     ECBase::ECString *name = GetName();
@@ -572,7 +574,8 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
         unsigned offset = mesh->boundingShape->vertexByteOffset;
         Mesh *firstMesh = blueprint.Get()->GetMesh(0)->Get();
         Graphics::RenderStream *buffer = firstMesh->deviceBuffer0;
-        void *morphSource = driver->LockBuffer(buffer, offset, mesh->boundingShape->GetVertexDataSize(), 2);
+        void *morphSource =
+            driver->LockBuffer(buffer, offset, mesh->boundingShape->GetVertexDataSize(), Graphics::LockReadOnly);
         if (!morphSource)
             continue;
         unsigned morphStride = mesh->boundingShape->vertexSize;
@@ -667,13 +670,13 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
     else
     {
         Graphics::VertexRenderStream *targetStream = info->vertexStream;
-        void *destination = driver->LockBuffer(targetStream, 0, 0, 1);
+        void *destination = driver->LockBuffer(targetStream, 0, 0, Graphics::LockDiscard);
         memcpy(destination, blendedVertices, bytes);
         driver->UnlockBuffer(info->vertexStream);
         Graphics::VertexRenderStream *stream = info->vertexStream;
         stream->lockState.offset = 0;
         stream->lockState.size = 0;
-        stream->lockState.flags = 1;
+        stream->lockState.flags = Graphics::LockDiscard;
         void *copied = stream->GetShadowCopy();
         memcpy(copied, blendedVertices, bytes);
         info->hasVertexDeltas = hasWeightedDelta;

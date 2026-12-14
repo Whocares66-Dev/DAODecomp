@@ -9,6 +9,7 @@
 #include "Graphics.h"
 #include "Graphics/Batch.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
 #include <d3d9.h>
 #include <stddef.h>
@@ -29,13 +30,6 @@ struct BitmapVertex
 
 const int VertexBufferBytes = 768 * 1024;
 const int IndexBufferBytes = 192 * 1024;
-
-// GraphicsDriver flags, translated by D3DDriver::ToLockFlags.
-enum BufferLockMode
-{
-    LockDiscard = 1,
-    LockNoOverwrite = 0x10
-};
 
 enum DrawMode
 {
@@ -143,17 +137,17 @@ void *Renderer::GDynamicVertexStream::LockVertices(int count, int stride)
 
     unsigned offset = vertexWriteOffset;
     verticesUploaded = 0;
-    BufferLockMode mode;
+    Graphics::LockFlags mode;
     if (offset + bytes + stride < capacity)
     {
         vertexWriteOffset += bytes;
-        mode = LockNoOverwrite;
+        mode = Graphics::LockNoOverwrite;
     }
     else
     {
         offset = 0;
         vertexWriteOffset = bytes;
-        mode = LockDiscard;
+        mode = Graphics::LockDiscard;
     }
     void *vertices = Graphics::GetCurrentDriver()->LockBuffer(vertexStream, offset, bytes, mode);
     vertexLockOffset = offset;
@@ -182,18 +176,18 @@ void *Renderer::GDynamicVertexStream::LockIndices(int count)
 
     unsigned offset;
     indicesUploaded = 0;
-    BufferLockMode mode;
+    Graphics::LockFlags mode;
     if (capacity - indexWriteOffset > bytes)
     {
         offset = indexWriteOffset;
         indexWriteOffset = offset + bytes;
-        mode = LockNoOverwrite;
+        mode = Graphics::LockNoOverwrite;
     }
     else
     {
         offset = 0;
         indexWriteOffset = bytes;
-        mode = LockDiscard;
+        mode = Graphics::LockDiscard;
     }
     void *indices = Graphics::GetCurrentDriver()->LockBuffer(indexStream, offset, bytes, mode);
     indexLockOffset = offset;
