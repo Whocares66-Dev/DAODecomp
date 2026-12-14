@@ -21,7 +21,7 @@ class EC::Cutscene::Actor::ActionLinkToActor : public EC::Cutscene::Actor::Actio
   private:
     int actorId;
     ECBase::ECString name;
-    bool flag48;
-    bool flag49;
-    int field4C;
+    bool useOffset;
+    bool targetIsCrust;
+    int nodeId;
 };

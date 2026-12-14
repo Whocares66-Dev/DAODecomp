@@ -3306,9 +3306,9 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
     Actor *target = actor->player->FindActorById(actorId);
     if (target == 0)
         return;
-    if (name.empty() && field4C != -1)
+    if (name.empty() && nodeId != -1)
     {
-        if (flag49)
+        if (targetIsCrust)
         {
             Graphics::IBaseObject *m = target->GetModelHandle();
             if (m != 0)
@@ -3316,7 +3316,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 GraphicsStructures::CrustHookMap *map = m->GetCrustMap();
                 if (map != 0)
                 {
-                    GraphicsStructures::CrustHookMap::NodeList **slot = map->FindSlot(field4C);
+                    GraphicsStructures::CrustHookMap::NodeList **slot = map->FindSlot(nodeId);
                     if (*slot != 0)
                     {
                         const GraphicsStructures::CrustHookMap::NodeList *hooks = *slot;
@@ -3330,7 +3330,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
         {
             C2DASource *t = g_rules->gdaStore->FindTable(0x5b);
             if (t != 0)
-                t->GetStringByRowId(field4C, 0x90028895, &name);
+                t->GetStringByRowId(nodeId, 0x90028895, &name);
         }
     }
     Graphics::IBaseObject *self = actor->GetModelHandle();
@@ -3347,7 +3347,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
     }
     if (self != 0 && targetNode != 0)
     {
-        if (flag48)
+        if (useOffset)
         {
             Quaternion relativeOrientation;
             Math::VectorUA4f relativePosition;
@@ -5057,17 +5057,17 @@ EC::Cutscene::Actor::ActionLinkToActor::ActionLinkToActor(Gff4::StructReader *gf
     {
         unsigned int defaultValue = 0;
         field = FindField(*reader, Gff4::FieldId::CutsceneActionLinkActorNodeID);
-        field4C = reader->ReadDword(field, &defaultValue);
+        nodeId = reader->ReadDword(field, &defaultValue);
     }
     {
         unsigned char defaultValue = 0;
         field = FindField(*reader, Gff4::FieldId::CutsceneActionLinkActorIsTargetCrust);
-        flag49 = reader->ReadByte(field, &defaultValue) != 0;
+        targetIsCrust = reader->ReadByte(field, &defaultValue) != 0;
     }
     {
         unsigned char defaultValue = 0;
         field = FindField(*reader, Gff4::FieldId::CutsceneActionLinkActorUseOffset);
-        flag48 = reader->ReadByte(field, &defaultValue) != 0;
+        useOffset = reader->ReadByte(field, &defaultValue) != 0;
     }
 }
 
