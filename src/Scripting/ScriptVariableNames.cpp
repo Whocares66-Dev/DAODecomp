@@ -141,21 +141,20 @@ void ScriptVariableNames::RegisterWellKnown()
 // FUNCTION: 0x004E8750
 void ScriptVariableKey::Init(ScriptVariableNames *tableArg, const wchar_t *name, int modeArg)
 {
-    ScriptVariableKey *key = this;
     int length = wcslen(name);
     if (!g_scriptVarNamePoolInit)
         ScriptVariableNames::RegisterWellKnown();
 
     if (!*name)
     {
-        key->mode = 0;
-        key->table = 0;
+        mode = 0;
+        table = 0;
         return;
     }
 
-    key->table = tableArg;
+    table = tableArg;
     unsigned bucket = Crc32Wide(name, length);
-    ScriptVariableNames *inst = key->table;
+    ScriptVariableNames *inst = table;
     if (!inst)
         inst = &ScriptVariableNames::s_instance;
     bucket &= 0xfff;
@@ -165,7 +164,7 @@ void ScriptVariableKey::Init(ScriptVariableNames *tableArg, const wchar_t *name,
     {
         if (e->NameEquals_wcharptr(name))
         {
-            key->mode = e->id;
+            mode = e->id;
             if (modeArg == 2)
             {
                 ::ECBase::ECString *str = &e->name;
@@ -179,15 +178,15 @@ void ScriptVariableKey::Init(ScriptVariableNames *tableArg, const wchar_t *name,
 
     if (!modeArg)
     {
-        key->mode = 0;
+        mode = 0;
         return;
     }
 
     inst->entries.push_back(0);
-    key->mode = inst->entries.size() - 1;
-    e = ScriptVariableNames::CreateEntry(key->table, name, key->mode, inst->buckets[bucket]);
+    mode = inst->entries.size() - 1;
+    e = ScriptVariableNames::CreateEntry(table, name, mode, inst->buckets[bucket]);
     inst->buckets[bucket] = e;
-    inst->entries[key->mode] = e;
+    inst->entries[mode] = e;
 }
 
 // FUNCTION: 0x004E8960
