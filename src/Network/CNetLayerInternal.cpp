@@ -17,10 +17,9 @@
 #include "CNetLayer.h"
 #include "dao_x87.h"
 #include "INetLayer.h"
+#include "TickCount.h"
 
 extern const unsigned short DAT_00B58EA8;
-
-extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 
 extern int g_udpNetworkHandle;
 

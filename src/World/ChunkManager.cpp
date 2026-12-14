@@ -55,6 +55,7 @@
 #include <new>
 #include "EC/RoomBoundsMap.h"
 #include "Diagnostics.h"
+#include "TickCount.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -762,8 +763,6 @@ inline EC::ChunkManager::~ChunkManager()
         Unload();
     }
 }
-
-extern "C" unsigned long __stdcall GetTickCount();
 
 extern LodManager g_lodManager;
 

@@ -23,6 +23,7 @@
 #include <sstream>
 #include <vector>
 #include "Diagnostics.h"
+#include "TickCount.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -31,8 +32,6 @@ extern const unsigned int DAT_00AF0440;
 extern const unsigned int DAT_00AF045C;
 
 extern const unsigned char DAT_00AF0462;
-
-extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 
 // The CRT's inline swprintf (<swprintf.inl>), first used in link order by this unit.
 // FUNCTION: 0x004BF090 swprintf

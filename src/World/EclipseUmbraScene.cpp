@@ -28,6 +28,7 @@
 #include "Renderer/OrthogonalCamera.h"
 #include "Renderer/ShadowMaps.h"
 #include "SpeedTree.h"
+#include "TickCount.h"
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
 
@@ -50,9 +51,6 @@ unsigned char g_rendererSceneEnabled = 1;
 extern float g_cutoffFade;
 extern float g_emitterLodDistance0[3];
 extern const float kMinimumEmitterExtent;
-
-// UpdateEmitters calls the executable's import thunk at 0x0041E870.
-extern "C" unsigned long __stdcall GetTickCount();
 
 namespace Renderer
 {

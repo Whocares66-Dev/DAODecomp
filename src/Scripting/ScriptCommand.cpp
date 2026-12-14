@@ -260,6 +260,7 @@
 #include "EffectsManager.h"
 #include "KDCreatureNode.h"
 #include "Core/ListQueue.h"
+#include "TickCount.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 extern template void std::vector<unsigned int>::resize(size_type);
@@ -1131,9 +1132,6 @@ static inline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
     table->tlkFlag = DAT_00AF1110;
     table->GetString(id, out, 0);
 }
-
-// GETLOWRESTIMER calls the import thunk at 0x0041E870.
-extern "C" unsigned long __stdcall GetTickCount();
 
 #undef GetObject
 #undef FindResource

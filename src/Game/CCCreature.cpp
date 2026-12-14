@@ -172,11 +172,9 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "TickCount.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
-
-// PlayAnimationEventSound calls the import thunk at 0x0041E870 directly.
-extern "C" unsigned long __stdcall GetTickCount();
 
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;

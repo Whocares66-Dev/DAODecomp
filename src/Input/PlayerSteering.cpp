@@ -8,8 +8,8 @@
 #include "GameModeExplore.h"
 #include "Input.h"
 #include "MovementPath.h"
+#include "TickCount.h"
 
-extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 inline bool KeyDown(const int &key)
 {
     return Input::Get()->IsDown(&key);

@@ -103,6 +103,7 @@
 #include "Graphics/Batch.h"
 #include "CRoom.h"
 #include "GUIPaperdollScene.h"
+#include "TickCount.h"
 
 // Worker copies the slot folder through the string copy at 0x004C2510 (call at 0x006C6A24).
 template __declspec(noinline) std::basic_string<
@@ -226,9 +227,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 CClientExoApp *g_clientExoApp;
 
 extern ECBase::ECString g_emptyString;
-
-// The executable uses a direct call to the GetTickCount thunk.
-extern "C" DWORD __stdcall GetTickCount();
 
 extern CTlkTable *g_tlkTable;
 

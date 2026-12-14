@@ -20,6 +20,7 @@
 #include "INetLayer.h"
 #include <zlib.h>
 #include "VC8StringOperations.h"
+#include "TickCount.h"
 struct hostent;
 
 extern const unsigned int DAT_00B58DF4;
@@ -39,8 +40,6 @@ extern const int DAT_00B58E2C;
 extern const unsigned short DAT_00B58EA8;
 
 extern ECBase::ECString g_emptyString;
-
-extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 
 // FUNCTION: 0x00A32B20
 inline INetLayer::~INetLayer()

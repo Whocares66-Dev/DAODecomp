@@ -82,6 +82,7 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "TexManager/TextureManager.h"
+#include "TickCount.h"
 
 template <> TagIndexEntry ECBase::ECDynArray<TagIndexEntry>::s_default = TagIndexEntry();
 template <> WStringMap<int> ECBase::ECDynArray<WStringMap<int> >::s_default(0);
@@ -1176,9 +1177,6 @@ void __cdecl ECResMan::ReloadChangedResources(bool flag)
 }
 
 // FUNCTION: 0x00603990 ECBase::ECDynArray<WStringMap<int> >::~ECDynArray
-
-// The game calls the GetTickCount import thunk directly.
-extern "C" unsigned long __stdcall GetTickCount();
 
 // FUNCTION: 0x00603E70
 CCModule::~CCModule()

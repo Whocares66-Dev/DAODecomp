@@ -116,15 +116,13 @@
 #include "VfxManager.h"
 #include "CVirtualMachineCommands.h"
 #include "CVirtualMachineCmdImplementer.h"
+#include "TickCount.h"
 
 extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
 extern template std::list<Command *>::size_type std::list<Command *>::size() const;
 
 // ScriptCommand.cpp owns the command pool allocation (0x00674A90).
 extern template Command *ChunkPool<Command>::AcquireAndInit();
-
-// GETTIME calls the import thunk directly.
-extern "C" unsigned long __stdcall GetTickCount();
 
 namespace ScriptType = Scripting::ScriptType;
 

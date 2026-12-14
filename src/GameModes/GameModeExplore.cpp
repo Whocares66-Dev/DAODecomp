@@ -219,9 +219,6 @@ struct DragPoint : Input::AxisPoint
 
 extern LodManager g_lodManager;
 
-// the exe calls the import thunk 0x0041E870 directly (no dllimport)
-extern "C" DWORD __stdcall GetTickCount();
-
 extern const unsigned char DAT_00B593FC;
 
 static __forceinline unsigned char IsInsideAimedArea(CCObject *object, CursorTarget &target)

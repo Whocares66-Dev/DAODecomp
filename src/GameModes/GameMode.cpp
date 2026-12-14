@@ -29,6 +29,7 @@
 #include "IGUISystem.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "TutorialControl.h"
+#include "TickCount.h"
 
 Messages::ClassInfo GameMode::s_classInfo = {-1, 0};
 
@@ -43,9 +44,6 @@ static inline int GetLastAxisY(const GameMode *mode)
 {
     return mode->lastAxis.y;
 }
-
-// the exe calls the import thunk 0x0041E870 directly (no dllimport)
-extern "C" DWORD __stdcall GetTickCount();
 
 unsigned int GameMode::s_timeInModes[13];
 

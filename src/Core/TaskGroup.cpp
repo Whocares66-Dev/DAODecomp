@@ -5,8 +5,7 @@
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/TaskQueue.h"
 #include "Multithreading/Thread.h"
-
-extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
+#include "TickCount.h"
 
 extern Multithreading::ThreadManager *g_threadManager;
 

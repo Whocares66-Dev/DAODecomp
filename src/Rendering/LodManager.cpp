@@ -25,6 +25,7 @@
 #include "Renderer/LodConstants.h"
 #include "Math/MathEpsilon.h"
 #include "Math/Vector3f.h"
+#include "TickCount.h"
 
 const int g_modelLodOrder[4][4] = {
     {0, 1, 2, 3},
@@ -43,8 +44,6 @@ static float s_sizeDivisor = sqrtf(s_humanRadius * s_humanRadius + s_humanHeight
 // FUNCTION: 0x00AD0700 `dynamic initializer for 'g_lodManager''
 // FUNCTION: 0x00AD68A0 `dynamic atexit destructor for 'g_lodManager''
 LodManager g_lodManager;
-
-extern "C" unsigned long __stdcall GetTickCount();
 
 // FUNCTION: 0x00616F50 ILodRecycler::~ILodRecycler
 

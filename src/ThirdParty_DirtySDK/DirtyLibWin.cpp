@@ -2,6 +2,7 @@
 #include "DirtySDK/NetCrit.h"
 #include "DirtySDK/Net.h"
 #include <windows.h>
+#include "TickCount.h"
 
 namespace DirtySDK
 {
@@ -21,8 +22,6 @@ int(__cdecl *g_netLibDebugHook)(void *parm, const char *text) = 0;
 
 NetCrit *g_netIdleCritPtr = &g_netIdleCrit;
 volatile int g_netIdleThreadBusy = -1;
-
-extern "C" DWORD __stdcall GetTickCount(); // the exe calls the import thunk directly (no dllimport)
 
 // FUNCTION: 0x00444980
 void NetLibIdleThread()
@@ -146,7 +145,7 @@ void NetLibCreate(int priority)
         g_netTickQpcPerMs.QuadPart /= 1000;
         return;
     }
-    g_netTickClock = (NetTickClockFn)DirtySDK::GetTickCount;
+    g_netTickClock = (NetTickClockFn)GetTickCount;
 }
 
 // FUNCTION: 0x00444C60

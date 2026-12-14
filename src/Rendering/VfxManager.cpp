@@ -16,6 +16,7 @@
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/CrustHookMap.h"
 #include "LoadVFXTask.h"
+#include "TickCount.h"
 
 // DispatchAnimationEvents calls the 269-byte specialization in CCObject.cpp
 // (0x0079EBF5 calls 0x00699560). The primary template emits a different body.
@@ -27,8 +28,6 @@ extern template void ECBase::ECDynArray<AnimationEvent *>::DeleteAll(bool);
 extern VisualEffectCache g_visualEffectCache;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern "C" unsigned long __stdcall GetTickCount();
 
 static inline unsigned int EffectOwner(CCVisualEffect *effect)
 {

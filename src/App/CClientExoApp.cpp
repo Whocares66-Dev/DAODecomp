@@ -79,6 +79,7 @@
 #include "GraphicsDriver.h"
 #include "Diagnostics.h"
 #include <time.h>
+#include "TickCount.h"
 
 // File-scope constants in .rdata (0x00B00080..0x00B00093) immediately preceding SaveGameMessage's vftable.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -131,9 +132,6 @@ extern int g_udpNetworkHandle;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern CTlkTable *g_tlkTable;
 extern CRules *g_rules;
-
-// the exe calls the import thunk 0x0041E870 directly (no dllimport)
-extern "C" unsigned long __stdcall GetTickCount();
 
 static inline void PlayPauseDucking(const ECBase::ECString &path)
 {

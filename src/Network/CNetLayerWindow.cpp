@@ -10,8 +10,7 @@
 #include <list>
 #include <string.h>
 #include "CNetLayerIdQueue.h"
-
-extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk 0x0041E870, not dllimport
+#include "TickCount.h"
 
 extern const int DAT_00B588F0;
 
