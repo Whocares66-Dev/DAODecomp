@@ -18,7 +18,7 @@ class CNetLayerBufferPool
                 unsigned short *outNextId, int locked);
     void *GetBuffer(unsigned short id, int noLock);
     unsigned int ChangeRefCount(unsigned short id, int delta, int noLock);
-    ~CNetLayerBufferPool() throw();
+    ~CNetLayerBufferPool();
     unsigned short firstUsedId;      // +0x0
     unsigned short unk2;             // +0x2
     unsigned int currentPage;        // +0x4

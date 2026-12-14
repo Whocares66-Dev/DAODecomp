@@ -3457,7 +3457,7 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
 // DADM's destructor, inline in ~OnlineFeatures after this file's out-of-line container members;
 // its out-of-line copy is for the constructors' unwinding.
 // FUNCTION: 0x00481CF0 DADM::~DADM
-inline DADM::~DADM() throw()
+inline DADM::~DADM()
 {
 }
 

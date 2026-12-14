@@ -56,7 +56,7 @@ extern CClientExoApp *g_clientExoApp;
 
 // From src/Online/0x004A49B0_DADM_PacketBuffer_PacketBuffer.cpp
 // FUNCTION: 0x004A49B0
-DADM::PacketBuffer::PacketBuffer() throw()
+DADM::PacketBuffer::PacketBuffer()
 {
     data = 0;
     size = 0;
@@ -485,7 +485,7 @@ DADM::MessageEntry::MessageEntry()
 }
 
 // FUNCTION: 0x004A5590
-DADM::PacketBuffer::~PacketBuffer() throw()
+DADM::PacketBuffer::~PacketBuffer()
 {
     Free();
 }

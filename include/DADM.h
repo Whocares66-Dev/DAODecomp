@@ -34,8 +34,8 @@ class DADM
     class PacketBuffer
     {
       public:
-        PacketBuffer() throw();
-        ~PacketBuffer() throw();
+        PacketBuffer();
+        ~PacketBuffer();
         unsigned int Size() const
         {
             return size - static_cast<unsigned int>(cursor - data);
@@ -109,7 +109,7 @@ class DADM
     // Inline, defined in OnlineFeatures' file after its out-of-line container members:
     // ~OnlineFeatures 0x0048CE60 destroys the members itself; the out-of-line copy
     // 0x00481CF0 is for OnlineFeatures' constructor unwinding.
-    ~DADM() throw();
+    ~DADM();
 
     // Only methods whose signatures the exe settles with plain types are declared
     // (ret N and the argument reads, see the address library's signature rows);

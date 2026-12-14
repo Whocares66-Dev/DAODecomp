@@ -431,7 +431,7 @@ unsigned int CNetLayerBufferPool::ChangeRefCount(unsigned short id, int delta, i
 }
 
 // FUNCTION: 0x00A43720
-CNetLayerBufferPool::~CNetLayerBufferPool() throw()
+CNetLayerBufferPool::~CNetLayerBufferPool()
 {
     for (int i = 0; i < kMaxPages; ++i)
         delete pages[i];
