@@ -330,7 +330,7 @@ void GASFunctionProto::Apply(const GASFnCall &fn)
         GASObject *pobj = fn.Arg(1).ToObject(fn.Env);
         if (pobj && pobj->GetObjectType() == GASObjectInterface::Object_Array)
         {
-            pargs = (GASArrayObject *)pobj;
+            pargs = static_cast<GASArrayObject *>(pobj);
             nargs = pargs->GetSize();
             if (nargs > 0)
             {
@@ -475,13 +475,8 @@ inline void GASAsFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *loca
             penv->AddLocal(penv->GetBuiltin(GASBuiltin_this), thisVal);
         }
 
-        if (version >= 6)
-        {
-            if (curLocalFrame)
-                curLocalFrame->SuperThis = origThis;
-            else
-                goto skipFrame;
-        }
+        if (version >= 6 && curLocalFrame)
+            curLocalFrame->SuperThis = origThis;
         if (curLocalFrame && fn.Env && version >= 5)
         {
             if (penv != fn.Env)
@@ -492,7 +487,6 @@ inline void GASAsFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *loca
             curLocalFrame->CallValue0 = penv->CallTop(0);
             curLocalFrame->CallValue1 = penv->CallTop(1);
         }
-    skipFrame:
         int n = MinInt(fn.NArgs, (int)Args.size());
         int i = 0;
         for (; i < n; ++i)
