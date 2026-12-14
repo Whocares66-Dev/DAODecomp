@@ -262,9 +262,9 @@ void Graphics::MaterialStateManager::PurgeExpired()
 
 // From src/Rendering/0x004FC6B0_Graphics_MaterialStateManager_Register.cpp
 // FUNCTION: 0x004FC6B0
-void Graphics::MaterialStateManager::Register(Multithreading::SynchSafePointer<Graphics::MaterialState> v0)
+void Graphics::MaterialStateManager::Register(Multithreading::SynchSafePointer<Graphics::MaterialState> state)
 {
-    registeredStates.push_back(v0);
+    registeredStates.push_back(state);
     registeredStates.Back().MakeWeak();
 }
 

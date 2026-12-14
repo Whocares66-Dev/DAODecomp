@@ -231,16 +231,14 @@ bool Graphics::MaterialSemantic::Validate()
 // FUNCTION: 0x004F6D10
 void Graphics::MaterialSemantic::GetMemoryFootprint(int *first, int *second)
 {
-    int *p1 = first;
-    *p1 = 0;
-    int *p2 = second;
-    *p2 = 0;
-    *p1 = *p1 + 0x40;
-    *p1 = *p1 + name.size() * 2;
+    *first = 0;
+    *second = 0;
+    *first += 0x40;
+    *first += name.size() * 2;
     int treeFirst, treeSecond;
     techniqueTree->GetMemoryFootprint(&treeFirst, &treeSecond);
-    *p1 = *p1 + treeFirst;
-    *p2 = *p2 + treeSecond;
+    *first += treeFirst;
+    *second += treeSecond;
 }
 
 // From src/Rendering/0x004F6D60_Graphics_MaterialSemantic_SetCategories.cpp
