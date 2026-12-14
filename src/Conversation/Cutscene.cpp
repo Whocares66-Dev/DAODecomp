@@ -5787,7 +5787,7 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
         float targetGround = GetGroundDelta(&placeB);
 
         Math::Vector4f sourceWorld;
-        __m128 targetWorld;
+        Math::Vector4f targetWorld;
         Math::Vector4f targetPlace;
         Math::Vector4f sourcePlace;
         actor->GetStagePlacePosition(&targetPlace, &placeB);
@@ -5795,13 +5795,12 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
 
         CutscenePlayer *p = actor->player;
         {
-            Math::Vector4f sum;
-            F32vec4 rotated(Quaternion::RotateVector(&Math::Vector4f(), &p->stageOrientation, &targetPlace)->v);
-            __m128 offset = p->stagePosition.v;
+            const Math::Vector4f rotated(
+                Quaternion::RotateVector(&Math::Vector4f(), &p->stageOrientation, &targetPlace)->v);
+            const Math::Vector4f offset(p->stagePosition.v);
             _ReadBarrier();
             p = actor->player;
-            _mm_store_ps(&sum.x, _mm_add_ps(rotated, offset));
-            targetWorld = sum.v;
+            _mm_store_ps(targetWorld.v.m128_f32, _mm_add_ps(rotated.v, offset.v));
         }
         sourceWorld.v = _mm_add_ps(p->stagePosition.v,
                                    Quaternion::RotateVector(&sourceWorld, &p->stageOrientation, &sourcePlace)->v);
@@ -5809,7 +5808,7 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
         float dz = position.z - sourceWorld.z;
         {
             Math::Vector4f toTarget;
-            toTarget.v = _mm_sub_ps(targetWorld, _mm_load_ps(&position.x));
+            toTarget.v = _mm_sub_ps(targetWorld.v, _mm_load_ps(position.v.m128_f32));
             float ratio = sourceHeight / 1.75;
             float product = dz * ratio;
             float diff = product - dz;
@@ -5819,15 +5818,14 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
         }
         const float targetOffset = targetHeight - 1.75f + targetGround;
         const double delta = targetOffset - dz;
-        float zero = 0;
-        float sum = sourceWorld.x * sourceWorld.x + sourceWorld.y * sourceWorld.y + zero * zero;
-        float distance = sqrtf(sum);
+        const Vector3 horizontal(sourceWorld.x, sourceWorld.y, 0.0f);
+        const float distance = sqrtf(horizontal.Dot(horizontal));
         const float slope = delta / distance;
         const double angle = atan(static_cast<double>(slope));
         Quaternion pitch;
         {
             Math::Vector4f xAxis;
-            pitch.FromAxisAngle(&orientation.GetXAxis(&xAxis)->x, angle);
+            pitch.FromAxisAngle(orientation.GetXAxis(&xAxis)->v.m128_f32, angle);
         }
         position.z += dz;
         {
