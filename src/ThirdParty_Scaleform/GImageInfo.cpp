@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "GImageInfo.h"
 #include "gfx/GImage.h"
 
@@ -35,14 +36,14 @@ bool GImageInfo::Recreate(GRenderer *prenderer)
 // FUNCTION: 0x0090D0A0 [thunk]:GImageInfoBaseImpl::`vector deleting destructor'
 
 // FUNCTION: 0x0090D0B0
-GImageInfoBaseImpl::GImageInfoBaseImpl(GTexture *ptexture) throw() : pTexture(ptexture)
+GImageInfoBaseImpl::GImageInfoBaseImpl(GTexture *ptexture) : pTexture(ptexture)
 {
     if (ptexture)
         ptexture->AddChangeHandler(this);
 }
 
 // FUNCTION: 0x0090D100
-GImageInfoBaseImpl::~GImageInfoBaseImpl() throw()
+GImageInfoBaseImpl::~GImageInfoBaseImpl()
 {
     if (pTexture)
         pTexture->RemoveChangeHandler(this);
@@ -75,7 +76,7 @@ void GImageInfoBaseImpl::OnChange(GRenderer *prenderer, EventType changeType)
 }
 
 // FUNCTION: 0x0090D270
-GImageInfo::GImageInfo(GImage *pimage, bool releaseImage) throw() : pImage(pimage)
+GImageInfo::GImageInfo(GImage *pimage, bool releaseImage) : pImage(pimage)
 {
     ReleaseImage = releaseImage;
     TargetWidth = 0;
@@ -85,7 +86,7 @@ GImageInfo::GImageInfo(GImage *pimage, bool releaseImage) throw() : pImage(pimag
 // FUNCTION: 0x0090D2D0 [thunk]:GImageInfo::`vector deleting destructor'
 
 // FUNCTION: 0x0090D2E0
-GImageInfo::GImageInfo(GImage *pimage, UInt targetWidth, UInt targetHeight, bool releaseImage) throw() : pImage(pimage)
+GImageInfo::GImageInfo(GImage *pimage, UInt targetWidth, UInt targetHeight, bool releaseImage) : pImage(pimage)
 {
     TargetWidth = targetWidth;
     TargetHeight = targetHeight;
@@ -99,7 +100,7 @@ GImageInfo::GImageInfo(GTexture *ptexture, UInt targetWidth, UInt targetHeight)
 }
 
 // FUNCTION: 0x0090D380
-GImageInfo::~GImageInfo() throw()
+GImageInfo::~GImageInfo()
 {
 }
 

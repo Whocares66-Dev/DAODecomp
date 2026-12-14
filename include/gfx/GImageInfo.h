@@ -56,8 +56,8 @@ class GImageInfo : public GImageInfoBaseImpl
     bool ReleaseImage;
 
   public:
-    GImageInfo(GImage *pimage = 0, bool releaseImage = false) throw();
-    GImageInfo(GImage *pimage, UInt targetWidth, UInt targetHeight, bool releaseImage = false) throw();
+    GImageInfo(GImage *pimage = 0, bool releaseImage = false);
+    GImageInfo(GImage *pimage, UInt targetWidth, UInt targetHeight, bool releaseImage = false);
 
     GImageInfo(GTexture *ptexture, UInt targetWidth, UInt targetHeight);
 
