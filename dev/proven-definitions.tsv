@@ -19803,7 +19803,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x00918260		member	__thiscall	?vfunction12@GFxMovieDataDef@@QAEXPAXI@Z	void GFxMovieDataDef::vfunction12(void* a, unsigned b)	src/ThirdParty_Scaleform/0x00918260_FUN_00918260.cpp
 0x00918270		member	__thiscall	?FUN_00918270@Object@@QAEXPAPAURef@@PAH@Z	void Object::FUN_00918270(Ref** ref, int* values)	src/ThirdParty_Scaleform/0x00918270_FUN_00918270.cpp
 0x00918300		member	__thiscall	?vfunction1@GFxMovieDataDef@@QAEPAV1@E@Z	GFxMovieDataDef* GFxMovieDataDef::vfunction1(unsigned char flags)	src/ThirdParty_Scaleform/0x00918300_FUN_00918300.cpp
-0x00918320		member	__thiscall	?FUN_00918320@Holder@@QAEPAXPAX@Z	void* Holder::FUN_00918320(void* p)	src/ThirdParty_Scaleform/0x00918320_FUN_00918320.cpp
+0x00918320		virtual	__thiscall	?GetRectBoundsLocal@GFxShapeCharacterDef@@UBE?AV?$GRect@M@@XZ	GRectF GFxShapeCharacterDef::GetRectBoundsLocal() const	src/ThirdParty_Scaleform/GFxMovieDefImpl.cpp
 0x00918370		member	__thiscall	?GetPlace@Object@GraphicsStructures@@QAE?AUVector4f@Math@@XZ	Math::Vector4f GraphicsStructures::Object::GetPlace()	src/ThirdParty_Scaleform/0x00918370_FUN_00918370.cpp
 0x00918390		member	__thiscall	??4FUN_00918390_Type@@QAEAAU0@ABU0@@Z	FUN_00918390_Type& FUN_00918390_Type::operator=(const FUN_00918390_Type& other)	src/ThirdParty_Scaleform/0x00918390_FUN_00918390.cpp
 0x00918430		virtual	__thiscall	??1GFxMovieDefImpl@@UAE@XZ	GFxMovieDefImpl::~GFxMovieDefImpl() throw()	src/ThirdParty_Scaleform/0x00918430_FUN_00918430.cpp
@@ -20617,7 +20617,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x00947F50		member	__thiscall	?FUN_00947F50@GFxShapeNoStyles@@QAE_NPAU1@@Z	bool GFxShapeNoStyles::FUN_00947F50(GFxShapeNoStyles* other)	src/ThirdParty_Scaleform/0x00947F50_FUN_00947F50.cpp
 0x009482B0		member	__thiscall	?FUN_009482B0@GFxShapeNoStyles@@QAEXPAM@Z	void GFxShapeNoStyles::FUN_009482B0(float* bounds)	src/ThirdParty_Scaleform/0x009482B0_FUN_009482B0.cpp
 0x00948940		virtual	__thiscall	??1GFxShapeBase@@UAE@XZ	GFxShapeBase::~GFxShapeBase()	src/ThirdParty_Scaleform/GFxShape.cpp
-0x00948970		member	__thiscall	?GetPlace@Object@GraphicsStructures@@QAE?AUVector4f@Math@@XZ	Math::Vector4f GraphicsStructures::Object::GetPlace()	src/ThirdParty_Scaleform/0x00948970_FUN_00948970.cpp
+0x00948970		virtual	__thiscall	?vf01_00948970@GFxShapeBase@@UBE?AV?$GRect@M@@XZ	GRectF GFxShapeBase::vf01_00948970() const	src/ThirdParty_Scaleform/GFxShape.cpp
 0x00948990		free	__fastcall	?FUN_00948990@@YIXPAURefCountedObject@@@Z	void __fastcall FUN_00948990(RefCountedObject* p)	src/ThirdParty_Scaleform/0x00948990_FUN_00948990.cpp
 0x009489C0		member	__thiscall	?TessellateImpl@GFxShapeBase@@QBEXPAVGFxMeshSet@@PAVGCompoundShape@@AAVGFxDisplayContext@@PAUGFxScale9GridInfo@@@Z	void GFxShapeBase::TessellateImpl(GFxMeshSet *mesh, GCompoundShape *cs, GFxDisplayContext &context, GFxScale9GridInfo *s9g) const	src/ThirdParty_Scaleform/GFxShape.cpp
 0x00948B90		member	__thiscall	?FUN_00948B90@GFxConstShapeNoStyles@@QAEEPAV1@@Z	unsigned char GFxConstShapeNoStyles::FUN_00948B90(GFxConstShapeNoStyles* other)	src/ThirdParty_Scaleform/0x00948B90_FUN_00948B90.cpp
@@ -20669,7 +20669,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0094CB10		member	__thiscall	?vfunction14@GFxConstShapeWithStyles@@QAEXPAH000@Z	void GFxConstShapeWithStyles::vfunction14(int* param1, int* param2, int* param3, int* param4)	src/ThirdParty_Scaleform/0x0094CB10_FUN_0094CB10.cpp
 0x0094CB40		member	__thiscall	?vfunction13@GFxConstShapeWithStyles@@QAEXPAX@Z	void GFxConstShapeWithStyles::vfunction13(void* param)	src/ThirdParty_Scaleform/0x0094CB40_FUN_0094CB40.cpp
 0x0094CB60		member	__thiscall	?vfunction15@GFxConstShapeWithStyles@@QAEXM@Z	void GFxConstShapeWithStyles::vfunction15(float value)	src/ThirdParty_Scaleform/0x0094CB60_FUN_0094CB60.cpp
-0x0094CB70		member	__thiscall	?GetPlace@Object@GraphicsStructures@@QAE?AUVector4f@Math@@XZ	Math::Vector4f GraphicsStructures::Object::GetPlace()	src/ThirdParty_Scaleform/0x0094CB70_FUN_0094CB70.cpp
+0x0094CB70		virtual	__thiscall	?vf01_00948970@GFxConstShapeWithStyles@@UBE?AV?$GRect@M@@XZ	GRectF GFxConstShapeWithStyles::vf01_00948970() const	src/ThirdParty_Scaleform/GFxShape.cpp
 0x0094CB90		member	__thiscall	?vfunction3@GFxConstShapeWithStyles@@QAEXPBM@Z	void GFxConstShapeWithStyles::vfunction3(const float* param_1)	src/ThirdParty_Scaleform/0x0094CB90_FUN_0094CB90.cpp
 0x0094CBD0		virtual	__thiscall	?vf09_004137B0@GFxConstShapeWithStyles@@UAEPAV?$garray@PAVGFxMeshSet@@@std@@XZ	inline GTL::garray<GFxMeshSet *> *GFxConstShapeWithStyles::vf09_004137B0()	src/ThirdParty_Scaleform/GFxShape.cpp
 0x0094CC10		member	__thiscall	?FUN_0094CC10@GFxConstShapeWithStyles@@QAEXHHHH@Z	void GFxConstShapeWithStyles::FUN_0094CC10(int a,int b,int c,int d)	src/ThirdParty_Scaleform/0x0094CC10_FUN_0094CC10.cpp
@@ -20679,7 +20679,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0094CDD0		member	__thiscall	?vfunction12@GFxShapeWithStyles@@QAEHPAI@Z	int GFxShapeWithStyles::vfunction12(unsigned* out)	src/ThirdParty_Scaleform/0x0094CDD0_FUN_0094CDD0.cpp
 0x0094CDF0		member	__thiscall	?vfunction14@GFxShapeWithStyles@@QAEXPAH000@Z	void GFxShapeWithStyles::vfunction14(int* param1, int* param2, int* param3, int* param4)	src/ThirdParty_Scaleform/0x0094CDF0_FUN_0094CDF0.cpp
 0x0094CE40		virtual	__thiscall	?vfunction13@GFxShapeWithStyles@@UAEXPAH@Z	void GFxShapeWithStyles::vfunction13(int* out)	src/ThirdParty_Scaleform/0x0094CE40_FUN_0094CE40.cpp
-0x0094CE80		member	__thiscall	?GetPlace@Object@GraphicsStructures@@QAE?AUVector4f@Math@@XZ	Math::Vector4f GraphicsStructures::Object::GetPlace()	src/ThirdParty_Scaleform/0x0094CE80_FUN_0094CE80.cpp
+0x0094CE80		virtual	__thiscall	?vf01_00948970@GFxShapeWithStyles@@UBE?AV?$GRect@M@@XZ	GRectF GFxShapeWithStyles::vf01_00948970() const	src/ThirdParty_Scaleform/GFxShape.cpp
 0x0094CEB0		member	__thiscall	?vfunction3@GFxShapeWithStyles@@QAEXPBM@Z	void GFxShapeWithStyles::vfunction3(const float* param_1)	src/ThirdParty_Scaleform/0x0094CEB0_FUN_0094CEB0.cpp
 0x0094CEF0		virtual	__thiscall	?vf09_004137B0@GFxShapeWithStyles@@UAEPAV?$garray@PAVGFxMeshSet@@@std@@XZ	inline GTL::garray<GFxMeshSet *> *GFxShapeWithStyles::vf09_004137B0()	src/ThirdParty_Scaleform/GFxShape.cpp
 0x0094CF30		member	__thiscall	?FUN_0094CF30@<unnamed-tag>@@QAEXPAVGFxResource@@_N@Z	__declspec(noinline) void FUN_0094CF30(GFxResource* resource, bool mode)	src/ThirdParty_Scaleform/0x0094CF30_FUN_0094CF30.cpp

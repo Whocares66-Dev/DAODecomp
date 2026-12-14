@@ -1833,12 +1833,9 @@ Float GFxShapeBase::vf15_00948960() const
 }
 
 // FUNCTION: 0x00948970
-void GFxShapeBase::vf01_00948970(GRectF *__restrict out) const
+GRectF GFxShapeBase::vf01_00948970() const
 {
-    out->Left = Bound.Left;
-    out->Top = Bound.Top;
-    out->Right = Bound.Right;
-    out->Bottom = Bound.Bottom;
+    return Bound;
 }
 
 // FUNCTION: 0x00948990
@@ -2927,9 +2924,7 @@ void GFxPathPacker::AddCurve(SInt cx, SInt cy, SInt ax, SInt ay, UInt n)
 // Shared with GFxShapeCharacterDef's slot 6 (0x00918320).
 GRectF GFxConstShapeCharacterDef::GetRectBoundsLocal() const
 {
-    GRectF bounds;
-    shape.vf01_00948970(&bounds);
-    return bounds;
+    return shape.vf01_00948970();
 }
 
 // Shared with every constant-zero virtual (0x004137B0).
@@ -3205,12 +3200,9 @@ inline void GFxConstShapeWithStyles::vf14_00455850(Float value)
 }
 
 // FUNCTION: 0x0094CB70
-inline void GFxConstShapeWithStyles::vf01_00948970(GRectF *__restrict out) const
+inline GRectF GFxConstShapeWithStyles::vf01_00948970() const
 {
-    out->Left = RectBound.Left;
-    out->Top = RectBound.Top;
-    out->Right = RectBound.Right;
-    out->Bottom = RectBound.Bottom;
+    return RectBound;
 }
 
 // FUNCTION: 0x0094CB90
@@ -3312,12 +3304,9 @@ inline void GFxShapeWithStyles::vf12_009445C0(GFxDisplayParams *params) const
 }
 
 // FUNCTION: 0x0094CE80
-inline void GFxShapeWithStyles::vf01_00948970(GRectF *__restrict out) const
+inline GRectF GFxShapeWithStyles::vf01_00948970() const
 {
-    out->Left = RectBound.Left;
-    out->Top = RectBound.Top;
-    out->Right = RectBound.Right;
-    out->Bottom = RectBound.Bottom;
+    return RectBound;
 }
 
 // FUNCTION: 0x0094CEB0

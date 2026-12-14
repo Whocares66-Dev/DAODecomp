@@ -665,9 +665,7 @@ void GFxMovieDataDef::LoadTaskData::Read(GFxLoadProcess *lpArg, GFxMovieBindProc
 // FUNCTION: 0x00918320
 GRectF GFxShapeCharacterDef::GetRectBoundsLocal() const
 {
-    GRectF bounds;
-    shape.vf01_00948970(&bounds);
-    return bounds;
+    return shape.vf01_00948970();
 }
 
 void GFxMovieDefImpl::BindTaskData::AddResourceImportMovie(GFxMovieDefImpl *defImplArg)

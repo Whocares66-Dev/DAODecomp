@@ -21,8 +21,8 @@ class GFxShapeWithStyles : public GFxShapeNoStyles
     explicit GFxShapeWithStyles(UInt pageSize); // 0x0094CD30
     virtual ~GFxShapeWithStyles();              // slot 0, 0x0094D280
 
-    virtual void vf01_00948970(GRectF *out) const; // 0x0094CE80: copies the floats at +0x78
-    virtual void vf02_00455850(const GRectF *in);  // 0x0094CEB0: stores them at +0x78
+    virtual GRectF vf01_00948970() const;         // 0x0094CE80: copies the floats at +0x78
+    virtual void vf02_00455850(const GRectF *in); // 0x0094CEB0: stores them at +0x78
     virtual void Tessellate(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
                             GFxScale9GridInfo *s9g) const;      // 0x0094C470
     virtual GTL::garray<GFxMeshSet *> *vf09_004137B0();         // 0x0094CEF0

@@ -25,8 +25,8 @@ class GFxShapeBase : public GNewOverrideBase
     GFxShapeBase();          // 0x0094B950
     virtual ~GFxShapeBase(); // slot 0, 0x00949710 (deleting; body 0x00948940)
 
-    // slot 1, 0x00948970: copies the four floats at +4 out (ret 4).
-    virtual void vf01_00948970(GRectF *out) const;
+    // slot 1, 0x00948970: returns Bound at +4 through the hidden result pointer.
+    virtual GRectF vf01_00948970() const;
     // slot 2, 0x00455850 (Stub::NoOp_4): ret 4, does nothing; the styled classes
     // override it to store the four floats.
     virtual void vf02_00455850(const GRectF *in);
@@ -161,8 +161,7 @@ class GFxShapeBase : public GNewOverrideBase
     int SelectSingleTexturedFill(const GCompoundShape *cs) const; // 0x009461D0
 
   public:
-    GRectF Bound;               // +0x04..+0x10, ctor 0x0094B950 stores 0.0f; slot 1 copies them
-                                // out
+    GRectF Bound;               // +0x04..+0x10, ctor 0x0094B950 stores 0.0f
     int PreTessellatedScaleKey; // +0x14, ctor stores 0x7FFFFFFF
     GAtomicInt<SInt> RefCount;  // +0x18, the ctor's RefCount(1) stores through InterlockedExchange; Release
                                 // 0x00948990 does InterlockedExchangeAdd(-1) and, at zero, the
