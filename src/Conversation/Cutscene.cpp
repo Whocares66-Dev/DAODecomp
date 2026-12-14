@@ -4889,21 +4889,15 @@ EC::Cutscene::Actor::ActionShake::ActionShake(Gff4::StructReader *reader, EC::Cu
     rampIn = Gff4::FloatById(*reader, Gff4::FieldId::CutsceneActionShakeNoiseRampIn, 0.0f);
     rampOut = Gff4::FloatById(*reader, Gff4::FieldId::CutsceneActionShakeNoiseRampOut, 0.0f);
     noiseTables.Resize(curves.size());
-    unsigned int i = 0;
-    for (;;)
+    for (unsigned int i = 0; i < curves.size(); ++i)
     {
-        unsigned int n = curves.size();
-        if (i >= n)
-            break;
         int count;
         CutsceneShake_MakeNoise(start, stop, noiseSeed, noiseFrequency, noiseType, noiseCorrelated, noiseRoughness,
-                                rampIn, rampOut, CurveTable(i), &count);
+                                rampIn, rampOut, &noiseTables[i], &count);
         for (int j = 0; j < count; ++j)
         {
-            float *p = *CurveTable(i) + j;
-            *p = EvalCurve(i, j * 0.01f) * *p;
+            noiseTables[i][j] *= EvalCurve(i, j * 0.01f);
         }
-        ++i;
     }
 }
 
