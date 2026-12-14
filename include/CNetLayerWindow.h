@@ -40,53 +40,53 @@ class CNetLayerWindow
     void StartSendTimer();                              // 0x00A419C0
     void StartSlotTimer(unsigned int slot);             // 0x00A419F0
     ~CNetLayerWindow();                                 // 0x00A428F0
-    int unk0;                                           // +0x0
+    int initialized;                                    // +0x0: 1 from construction to destruction
     CNetLayer *layer;                                   // +0x4
     int inUse;                                          // +0x8
     int connectionId;                                   // +0xC
     int endpointId;                                     // +0x10
     int endpointAddress;                                // +0x14
     int averagePingMs;                                  // +0x18
-    unsigned int unk1C;                                 // +0x1C
-    unsigned int unk20;                                 // +0x20
+    unsigned int sendBase;                              // +0x1C: oldest unacknowledged sequence
+    unsigned int nextSendSeq;                           // +0x20
     int expectedRecvSeq;                                // +0x24
-    int unk28;                                          // +0x28
-    unsigned int unk2C;                                 // +0x2C
-    int unk30;                                          // +0x30
-    int resendTimeout;                                  // +0x34
-    unsigned int ackInterval;                           // +0x38
-    int idleTimeout;                                    // +0x3C
-    unsigned int sendInterval;                          // +0x40
-    unsigned int ackDeadline;                           // +0x44
-    int ackTimerActive;                                 // +0x48
-    unsigned int flushCount;                            // +0x4C
-    unsigned int sendDeadline;                          // +0x50
-    int sendTimerActive;                                // +0x54
-    unsigned int idleTimerStart;                        // +0x58
-    unsigned int idleDeadline;                          // +0x5C
-    int idleTimerActive;                                // +0x60
-    unsigned short slotFrameIds[16];                    // +0x64
-    unsigned int slotTimerActive[16];                   // +0x84
-    unsigned int slotDeadlines[16];                     // +0xC4
-    unsigned short d104[16];                            // +0x104
-    unsigned int e124[16];                              // +0x124
-    CNetLayerIdQueue primaryQueue;                      // +0x164
-    CNetLayerIdQueue secondaryQueue;                    // +0x174
-    CNetLayerIdQueue unk184;                            // +0x184
-    CNetLayerIdQueue unk194;                            // +0x194
-    unsigned char frame0[960];                          // +0x1A4
-    unsigned char frame1[960];                          // +0x564
-    unsigned int frame0Length;                          // +0x924
-    unsigned int frame1Length;                          // +0x928
-    unsigned int windowSize;                            // +0x92C
-    unsigned int recvWindowSize;                        // +0x930
-    unsigned int unk934;                                // +0x934
-    unsigned int resendCount;                           // +0x938
-    unsigned int shrinkPending;                         // +0x93C
-    unsigned int hasIncomingFrames;                     // +0x940
-    unsigned int ackPending;                            // +0x944
-    z_stream_s *deflStream;                             // +0x948
-    z_stream_s *inflStream;                             // +0x94C
+    int recvWindowEnd;                                  // +0x28: first sequence past the receive window
+    unsigned int framesInFlight;                        // +0x2C: sent and not yet acknowledged
+    int nakAllowed;                    // +0x30: cleared by sending a NAK, set again by in-order delivery
+    int resendTimeout;                 // +0x34
+    unsigned int ackInterval;          // +0x38
+    int idleTimeout;                   // +0x3C
+    unsigned int sendInterval;         // +0x40
+    unsigned int ackDeadline;          // +0x44
+    int ackTimerActive;                // +0x48
+    unsigned int flushCount;           // +0x4C
+    unsigned int sendDeadline;         // +0x50
+    int sendTimerActive;               // +0x54
+    unsigned int idleTimerStart;       // +0x58
+    unsigned int idleDeadline;         // +0x5C
+    int idleTimerActive;               // +0x60
+    unsigned short slotFrameIds[16];   // +0x64
+    unsigned int slotTimerActive[16];  // +0x84
+    unsigned int slotDeadlines[16];    // +0xC4
+    unsigned short recvFrameIds[16];   // +0x104: buffered out-of-order frames per receive slot
+    unsigned int recvSlotFilled[16];   // +0x124
+    CNetLayerIdQueue primaryQueue;     // +0x164
+    CNetLayerIdQueue secondaryQueue;   // +0x174
+    CNetLayerIdQueue receivedChannel1; // +0x184: in-order frames with message flag 8
+    CNetLayerIdQueue receivedChannel0; // +0x194
+    unsigned char frame0[960];         // +0x1A4
+    unsigned char frame1[960];         // +0x564
+    unsigned int frame0Length;         // +0x924
+    unsigned int frame1Length;         // +0x928
+    unsigned int windowSize;           // +0x92C
+    unsigned int recvWindowSize;       // +0x930
+    unsigned int acksSinceResend;      // +0x934: the window grows after 100
+    unsigned int resendCount;          // +0x938
+    unsigned int shrinkPending;        // +0x93C
+    unsigned int hasIncomingFrames;    // +0x940
+    unsigned int ackPending;           // +0x944
+    z_stream_s *deflStream;            // +0x948
+    z_stream_s *inflStream;            // +0x94C
 
     struct FrameHeader
     {

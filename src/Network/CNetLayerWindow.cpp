@@ -184,10 +184,10 @@ void CNetLayerWindow::ShrinkWindow()
     }
     if (shrinkPending == 1)
     {
-        unsigned int start = unk1C;
+        unsigned int start = sendBase;
         unsigned int cur = start;
         unsigned int count = 0;
-        while (cur != unk20)
+        while (cur != nextSendSeq)
         {
             cur++;
             count++;
@@ -198,8 +198,8 @@ void CNetLayerWindow::ShrinkWindow()
         }
         if (count <= (size >> 1))
         {
-            unsigned int i = unk1C;
-            if (i != unk20)
+            unsigned int i = sendBase;
+            if (i != nextSendSeq)
             {
                 do
                 {
@@ -218,7 +218,7 @@ void CNetLayerWindow::ShrinkWindow()
                     {
                         i = 0;
                     }
-                } while (i != unk20);
+                } while (i != nextSendSeq);
             }
             windowSize = windowSize >> 1;
             shrinkPending = 0;
@@ -242,12 +242,12 @@ void CNetLayerWindow::Reset(CNetLayer *netLayer)
     connectionId = DAT_00B588B4;
     endpointId = DAT_00B58DF4;
     endpointAddress = DAT_00B58DF4;
-    unk20 = 0;
-    unk28 = 0x10;
-    unk1C = 0;
-    unk2C = 0;
+    nextSendSeq = 0;
+    recvWindowEnd = 0x10;
+    sendBase = 0;
+    framesInFlight = 0;
     expectedRecvSeq = 0;
-    unk30 = 1;
+    nakAllowed = 1;
     resendTimeout = 0xdac;
     ackInterval = 0x7d0;
     sendInterval = 0x1f4;
@@ -259,8 +259,8 @@ void CNetLayerWindow::Reset(CNetLayer *netLayer)
         slotFrameIds[i] = 0;
         slotTimerActive[i] = 0;
         slotDeadlines[i] = 0;
-        d104[i] = 0;
-        e124[i] = 0;
+        recvFrameIds[i] = 0;
+        recvSlotFilled[i] = 0;
     }
     frame0Length = 0;
     frame1Length = 0;
@@ -268,12 +268,12 @@ void CNetLayerWindow::Reset(CNetLayer *netLayer)
     StartSendTimer();
     StartAckTimer();
     StartIdleTimer();
-    unk934 = 0;
+    acksSinceResend = 0;
     resendCount = 0;
     shrinkPending = 0;
     windowSize = 0x10;
     recvWindowSize = 0x10;
-    unk0 = 1;
+    initialized = 1;
 }
 
 // FUNCTION: 0x00A41C90
@@ -329,7 +329,7 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, uns
         GetFrameHeader(payload)->marker = 'R';
         if (kind == DAT_00B58E20)
         {
-            unk30 = 0;
+            nakAllowed = 0;
         }
         layer->SendToEndpoint(endpointAddress, payload, size, 0, 0);
         StartAckTimer();
@@ -345,7 +345,7 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, uns
 // FUNCTION: 0x00A41E60
 int CNetLayerWindow::CanSendNow(unsigned int now)
 {
-    if (primaryQueue.ids.empty() && unk2C < windowSize && shrinkPending == 0)
+    if (primaryQueue.ids.empty() && framesInFlight < windowSize && shrinkPending == 0)
     {
         return 1;
     }
@@ -384,12 +384,12 @@ int CNetLayerWindow::HasQueuedOutgoing()
 // FUNCTION: 0x00A41F30
 void CNetLayerWindow::SendQueuedFrame(unsigned short frameBufferId)
 {
-    unk2C = unk2C + 1;
-    slotFrameIds[unk20 % windowSize] = frameBufferId;
-    SendFrame(DAT_00B58E18, unk20, frameBufferId);
-    unk20 = unk20 + 1;
-    if (unk20 > 0xffffu)
-        unk20 = 0;
+    framesInFlight = framesInFlight + 1;
+    slotFrameIds[nextSendSeq % windowSize] = frameBufferId;
+    SendFrame(DAT_00B58E18, nextSendSeq, frameBufferId);
+    nextSendSeq = nextSendSeq + 1;
+    if (nextSendSeq > 0xffffu)
+        nextSendSeq = 0;
 }
 
 // FUNCTION: 0x00A41FE0
@@ -411,25 +411,25 @@ unsigned short CNetLayerIdQueue::PopFront()
 }
 
 // FUNCTION: 0x00A42060
-CNetLayerWindow::CNetLayerWindow() : primaryQueue(0), secondaryQueue(0), unk184(0), unk194(0)
+CNetLayerWindow::CNetLayerWindow() : primaryQueue(0), secondaryQueue(0), receivedChannel1(0), receivedChannel0(0)
 {
     deflStream = 0;
     inflStream = 0;
-    unk0 = 1;
+    initialized = 1;
     Reset(0);
 }
 
 // FUNCTION: 0x00A42110
 void CNetLayerWindow::ReleaseAllFrames()
 {
-    while (unk184.ids.size() != 0)
+    while (receivedChannel1.ids.size() != 0)
     {
-        unsigned short id = unk184.PopFront();
+        unsigned short id = receivedChannel1.PopFront();
         layer->bufferPool->ChangeRefCount(id, -1, 1);
     }
-    while (unk194.ids.size() != 0)
+    while (receivedChannel0.ids.size() != 0)
     {
-        unsigned short id = unk194.PopFront();
+        unsigned short id = receivedChannel0.PopFront();
         layer->bufferPool->ChangeRefCount(id, -1, 1);
     }
     while (primaryQueue.ids.size() != 0)
@@ -444,9 +444,9 @@ void CNetLayerWindow::ReleaseAllFrames()
     }
     for (unsigned int slot = 0; slot < 16; ++slot)
     {
-        if (e124[slot] == 1)
+        if (recvSlotFilled[slot] == 1)
         {
-            layer->bufferPool->ChangeRefCount(d104[slot], -1, 1);
+            layer->bufferPool->ChangeRefCount(recvFrameIds[slot], -1, 1);
         }
         if (slotTimerActive[slot] == 1)
         {
@@ -471,19 +471,19 @@ void CNetLayerWindow::ReleaseAllFrames()
 // FUNCTION: 0x00A422B0
 void CNetLayerWindow::SendPendingFrames()
 {
-    if (unk2C < windowSize && shrinkPending == 0)
+    if (framesInFlight < windowSize && shrinkPending == 0)
     {
-        if (unk20 % windowSize == 0 && secondaryQueue.ids.size() != 0)
+        if (nextSendSeq % windowSize == 0 && secondaryQueue.ids.size() != 0)
         {
             unsigned short id = secondaryQueue.PopFront();
             SendQueuedFrame(id);
         }
-        while (primaryQueue.ids.size() != 0 && unk2C < windowSize && shrinkPending == 0)
+        while (primaryQueue.ids.size() != 0 && framesInFlight < windowSize && shrinkPending == 0)
         {
             unsigned short id = primaryQueue.PopFront();
             SendQueuedFrame(id);
         }
-        while (secondaryQueue.ids.size() != 0 && unk2C < windowSize && shrinkPending == 0)
+        while (secondaryQueue.ids.size() != 0 && framesInFlight < windowSize && shrinkPending == 0)
         {
             unsigned short id = secondaryQueue.PopFront();
             SendQueuedFrame(id);
@@ -526,7 +526,7 @@ int CNetLayerWindow::Service(unsigned int code)
         if (state == 1)
         {
             resendCount = resendCount + 1;
-            unk934 = 0;
+            acksSinceResend = 0;
             if (resendCount > 2 && windowSize > 1)
             {
                 shrinkPending = 1;
@@ -559,10 +559,10 @@ int CNetLayerWindow::Service(unsigned int code)
     {
         ShrinkWindow();
     }
-    if (unk934 >= 0x64 && windowSize < 0x10)
+    if (acksSinceResend >= 0x64 && windowSize < 0x10)
     {
         GrowWindow();
-        unk934 = 0;
+        acksSinceResend = 0;
     }
     return 1;
 }
@@ -580,10 +580,10 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
 
     {
         ReceiveCursor cursor;
-        if (channel == 1 && !unk184.ids.empty())
-            id = *unk184.ids.GetFirst(&cursor);
-        else if (channel == 0 && !unk194.ids.empty())
-            id = *unk194.ids.GetFirst(&cursor);
+        if (channel == 1 && !receivedChannel1.ids.empty())
+            id = *receivedChannel1.ids.GetFirst(&cursor);
+        else if (channel == 0 && !receivedChannel0.ids.empty())
+            id = *receivedChannel0.ids.GetFirst(&cursor);
         else
             return 0;
     }
@@ -601,16 +601,16 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
         // Every fragment must already be queued.
         ReceiveCursor cursor;
         if (channel == 1)
-            unk184.ids.GetFirst(&cursor);
+            receivedChannel1.ids.GetFirst(&cursor);
         else
-            unk194.ids.GetFirst(&cursor);
+            receivedChannel0.ids.GetFirst(&cursor);
         unsigned short available = 1;
         while (cursor.second && available < count)
         {
             if (channel == 1)
-                unk184.ids.GetNext_0xC(&cursor);
+                receivedChannel1.ids.GetNext_0xC(&cursor);
             else
-                unk194.ids.GetNext_0xC(&cursor);
+                receivedChannel0.ids.GetNext_0xC(&cursor);
             if (cursor.second)
                 ++available;
         }
@@ -637,9 +637,9 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
             layer->DecodeAndDeliverFrame(connectionId, block, length);
         }
         if (channel == 1)
-            id = unk184.PopFront();
+            id = receivedChannel1.PopFront();
         else
-            id = unk194.PopFront();
+            id = receivedChannel0.PopFront();
         layer->bufferPool->ChangeRefCount(id, -1, 1);
         return 1;
     }
@@ -653,9 +653,9 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
             memcpy(block, data, dataSize);
             length += dataSize;
             if (channel == 1)
-                id = unk184.PopFront();
+                id = receivedChannel1.PopFront();
             else
-                id = unk194.PopFront();
+                id = receivedChannel0.PopFront();
             layer->bufferPool->ChangeRefCount(id, -1, 1);
         }
         else
@@ -663,12 +663,12 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
             id = DAT_00B58EA8;
             if (channel == 1)
             {
-                if (unk184.ids.size() != 0)
-                    id = unk184.PopFront();
+                if (receivedChannel1.ids.size() != 0)
+                    id = receivedChannel1.PopFront();
             }
-            else if (channel == 0 && unk194.ids.size() != 0)
+            else if (channel == 0 && receivedChannel0.ids.size() != 0)
             {
-                id = unk194.PopFront();
+                id = receivedChannel0.PopFront();
             }
             data = 0;
             layer->bufferPool->GetData(id, &data, &dataSize, &endpointId, &nextId, true);
@@ -689,13 +689,13 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
 CNetLayerWindow::~CNetLayerWindow()
 {
     ReleaseAllFrames();
-    unk0 = 0;
+    initialized = 0;
 }
 
 // FUNCTION: 0x00A42A50
 int CNetLayerWindow::QueueFramePrimary(unsigned short frameBufferId)
 {
-    if (primaryQueue.ids.size() == 0 && unk2C < windowSize && shrinkPending == 0)
+    if (primaryQueue.ids.size() == 0 && framesInFlight < windowSize && shrinkPending == 0)
     {
         SendQueuedFrame(frameBufferId);
         return 1;
@@ -708,7 +708,8 @@ int CNetLayerWindow::QueueFramePrimary(unsigned short frameBufferId)
 // FUNCTION: 0x00A42AB0
 int CNetLayerWindow::QueueFrameSecondary(unsigned short frameBufferId)
 {
-    if (secondaryQueue.ids.size() == 0 && primaryQueue.ids.size() == 0 && unk2C < windowSize && shrinkPending == 0)
+    if (secondaryQueue.ids.size() == 0 && primaryQueue.ids.size() == 0 && framesInFlight < windowSize &&
+        shrinkPending == 0)
     {
         SendQueuedFrame(frameBufferId);
     }
@@ -720,11 +721,6 @@ int CNetLayerWindow::QueueFrameSecondary(unsigned short frameBufferId)
 static inline CNetLayerBufferPool *GetBufferPool(CNetLayer *layer)
 {
     return layer->bufferPool;
-}
-
-static inline bool IsNextFrameReady(const CNetLayerWindow &window)
-{
-    return window.e124[window.expectedRecvSeq % window.recvWindowSize] == 1;
 }
 
 // FUNCTION: 0x00A42B10
@@ -741,13 +737,13 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
     if (frameType == dataType)
     {
         unsigned int expected = expectedRecvSeq;
-        if (IsInWrappedRange(expected, sequence, unk28) == 1 && sequence != expected && unk30 == 1)
+        if (IsInWrappedRange(expected, sequence, recvWindowEnd) == 1 && sequence != expected && nakAllowed == 1)
         {
             SendFrame(DAT_00B58E20, 0, 0);
         }
-        if (IsInWrappedRange(expectedRecvSeq, sequence, unk28) == 1)
+        if (IsInWrappedRange(expectedRecvSeq, sequence, recvWindowEnd) == 1)
         {
-            unsigned int *received = &e124[sequence % recvWindowSize];
+            unsigned int *received = &recvSlotFilled[sequence % recvWindowSize];
             if (*received == 0)
             {
                 *received = 1;
@@ -760,37 +756,37 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
                 {
                     GetBufferPool(layer)->ChangeRefCount(id, 1, 1);
                 }
-                d104[sequence % recvWindowSize] = id;
-                if (moreQueued != 1 || e124[expectedRecvSeq % recvWindowSize] != 0)
+                recvFrameIds[sequence % recvWindowSize] = id;
+                if (moreQueued != 1 || recvSlotFilled[expectedRecvSeq % recvWindowSize] != 0)
                 {
                     ackPending = 1;
                 }
-                while (IsNextFrameReady(*this))
+                while (recvSlotFilled[expectedRecvSeq % recvWindowSize] == 1)
                 {
-                    unsigned short queued = d104[expectedRecvSeq % recvWindowSize];
+                    unsigned short queued = recvFrameIds[expectedRecvSeq % recvWindowSize];
                     CNetLayerBufferPool *pool = GetBufferPool(layer);
                     const FrameHeader *ready = GetFrameHeader(pool->GetBuffer(queued, 1));
                     if (ready != 0 && (ready->messageFlags & 8) != 0)
                     {
-                        unk184.ids.push_back(queued);
+                        receivedChannel1.ids.push_back(queued);
                     }
                     else
                     {
-                        unk194.ids.push_back(queued);
+                        receivedChannel0.ids.push_back(queued);
                     }
                     hasIncomingFrames = 1;
-                    unk30 = 1;
-                    e124[expectedRecvSeq % recvWindowSize] = 0;
-                    d104[expectedRecvSeq % recvWindowSize] = 0;
+                    nakAllowed = 1;
+                    recvSlotFilled[expectedRecvSeq % recvWindowSize] = 0;
+                    recvFrameIds[expectedRecvSeq % recvWindowSize] = 0;
                     ++expectedRecvSeq;
                     if (expectedRecvSeq > 0xffffU)
                     {
                         expectedRecvSeq = 0;
                     }
-                    ++unk28;
-                    if (unk28 > 0xffffU)
+                    ++recvWindowEnd;
+                    if (recvWindowEnd > 0xffffU)
                     {
-                        unk28 = 0;
+                        recvWindowEnd = 0;
                     }
                 }
             }
@@ -799,7 +795,7 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
     else if (frameType == DAT_00B58E20)
     {
         sequence = (ack + 1) & 0xffff;
-        if (IsInWrappedRange(unk1C, sequence, unk20) != 0)
+        if (IsInWrappedRange(sendBase, sequence, nextSendSeq) != 0)
         {
             unsigned short frameId = slotFrameIds[sequence % windowSize];
             SendFrame(dataType, sequence, frameId);
@@ -809,12 +805,12 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
     unsigned long now = GetTickCount() + resendTimeout;
     unsigned int totalElapsed = 0;
     unsigned int count = 0;
-    int inRange = IsInWrappedRange(unk1C, ack, unk20);
+    int inRange = IsInWrappedRange(sendBase, ack, nextSendSeq);
     while (inRange != 0)
     {
-        unsigned int slot = unk1C % windowSize;
-        ++unk934;
-        --unk2C;
+        unsigned int slot = sendBase % windowSize;
+        ++acksSinceResend;
+        --framesInFlight;
         resendCount = 0;
         ++count;
         unsigned int elapsed = now - slotDeadlines[slot];
@@ -824,14 +820,14 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
         const unsigned short &idRef = releasedId;
         totalElapsed += elapsed;
         GetBufferPool(layer)->ChangeRefCount(idRef, -1, 1);
-        ++unk1C;
-        if (unk1C > 0xffffU)
+        ++sendBase;
+        if (sendBase > 0xffffU)
         {
-            unk1C = 0;
+            sendBase = 0;
         }
-        inRange = IsInWrappedRange(unk1C, ack, unk20);
+        inRange = IsInWrappedRange(sendBase, ack, nextSendSeq);
     }
-    if (unk2C < windowSize && shrinkPending == 0)
+    if (framesInFlight < windowSize && shrinkPending == 0)
     {
         SendPendingFrames();
     }
