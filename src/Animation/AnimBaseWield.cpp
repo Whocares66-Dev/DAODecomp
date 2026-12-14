@@ -176,12 +176,6 @@ Graphics::IBaseObject *AnimBaseWield::GetWeapon(int slot)
 
 struct WeaponAttachVectors
 {
-    WeaponAttachVectors()
-    {
-    }
-    ~WeaponAttachVectors()
-    {
-    }
     Quaternion rotation;
     Quaternion inverse;
     __declspec(align(16)) Vector3 rotated;
@@ -201,8 +195,8 @@ struct WeaponAttachment
 bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmentRow, unsigned short appearance,
                                        char gender, unsigned int baseItem, unsigned int weaponItem)
 {
-    static float s_defaultWeaponOffset = 0.019999999552965164f;
-    static float s_femaleWeaponOffsetScale = 0.20000000298023224f;
+    static float s_defaultWeaponOffset = 0.02f;
+    static float s_femaleWeaponOffsetScale = 0.2f;
     if (IsWeaponSlot(slot))
     {
         Graphics::IBaseObject *weapon = GetWeapon(slot);
