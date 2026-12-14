@@ -1472,25 +1472,6 @@ void Journal::SetActivePlot(const ECBase::ECString &plotResRef)
     attr->NotifyObservers();
 }
 
-static __forceinline void AppendCodexEntry(
-    SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>, SmartData::IndexedPointerMemberLookup> &attr,
-    CodexEntry *entry)
-{
-    CodexEntry *saved = entry;
-    ECBase::ECDynArray<CodexEntry *> *array = attr.GetValueAddress();
-    if (array->InlineSize() < array->capacity())
-    {
-        CodexEntry **dest = array->RawLast();
-        *dest = saved;
-        array->RawLastRef() = dest + 1;
-    }
-    else
-    {
-        array->insert(array->end(), entry);
-    }
-    attr.NotifyObservers();
-}
-
 // FUNCTION: 0x006F4150
 void Journal::AddCodexEntry(int groupId, const ECBase::ECString &entryName, const LocString &text)
 {
@@ -1503,7 +1484,18 @@ void Journal::AddCodexEntry(int groupId, const ECBase::ECString &entryName, cons
             if (g)
             {
                 CodexEntry *entry = new CodexEntry(entryName, text);
-                AppendCodexEntry(g->codexList, entry);
+                ECBase::ECDynArray<CodexEntry *> *array = g->codexList.GetValueAddress();
+                if (array->InlineSize() < array->capacity())
+                {
+                    CodexEntry **dest = array->RawLast();
+                    *dest = entry;
+                    array->RawLastRef() = dest + 1;
+                }
+                else
+                {
+                    array->insert(array->end(), entry);
+                }
+                g->codexList.NotifyObservers();
             }
             break;
         }
