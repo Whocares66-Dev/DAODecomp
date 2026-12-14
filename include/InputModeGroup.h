@@ -17,8 +17,8 @@ class InputModeGroup
 
     unsigned char barUnlistedText;   // +0x00
     unsigned char barUnlistedInputs; // +0x01
-    InputSet p1;                     // +0x04
-    InputSet p2;                     // +0x18
+    InputSet allowedInputs;          // +0x04
+    InputSet barredInputs;           // +0x18
     bool allowAllText;               // +0x2c
     TextSet allowedText;             // +0x30
     TextSet barredText;              // +0x5c; total size 0x88

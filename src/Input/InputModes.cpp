@@ -24,7 +24,7 @@ void InputModeGroup::SetAllowAllText(bool value)
 // FUNCTION: 0x0088EC00
 bool InputModeGroup::AllowsInput(const int *key)
 {
-    return p1.entries.find(*key) != p1.entries.end();
+    return allowedInputs.entries.find(*key) != allowedInputs.entries.end();
 }
 
 // FUNCTION: 0x0088EC40
@@ -32,7 +32,7 @@ int InputModeGroup::BarsInput(const int *key)
 {
     if (!barUnlistedInputs || AllowsInput(key))
     {
-        if (p2.entries.find(*key) == p2.entries.end())
+        if (barredInputs.entries.find(*key) == barredInputs.entries.end())
         {
             return 0;
         }
@@ -130,18 +130,18 @@ bool InputModes::AllowsText(const ECBase::ECString &text)
 // FUNCTION: 0x0088F750
 void InputModeGroup::AllowInput(const int &input)
 {
-    if (p1.entries.find(input) == p1.entries.end())
+    if (allowedInputs.entries.find(input) == allowedInputs.entries.end())
     {
-        p1.entries.insert(std::pair<const int, bool>(input, true));
+        allowedInputs.entries.insert(std::pair<const int, bool>(input, true));
     }
 }
 
 // FUNCTION: 0x0088F7B0
 void InputModeGroup::BarInput(const int &input)
 {
-    if (p2.entries.find(input) == p2.entries.end())
+    if (barredInputs.entries.find(input) == barredInputs.entries.end())
     {
-        p2.entries.insert(std::pair<const int, bool>(input, true));
+        barredInputs.entries.insert(std::pair<const int, bool>(input, true));
     }
 }
 
@@ -191,8 +191,8 @@ InputModeGroup &InputModeGroup::operator=(const InputModeGroup &other)
 {
     barUnlistedText = other.barUnlistedText;
     barUnlistedInputs = other.barUnlistedInputs;
-    p1 = other.p1;
-    p2 = other.p2;
+    allowedInputs = other.allowedInputs;
+    barredInputs = other.barredInputs;
     allowAllText = other.allowAllText;
     allowedText = other.allowedText;
     barredText = other.barredText;
@@ -201,14 +201,16 @@ InputModeGroup &InputModeGroup::operator=(const InputModeGroup &other)
 
 // FUNCTION: 0x0088FB30
 InputModeGroup::InputModeGroup(const InputModeGroup &other)
-    : barUnlistedText(other.barUnlistedText), barUnlistedInputs(other.barUnlistedInputs), p1(other.p1), p2(other.p2),
-      allowAllText(other.allowAllText), allowedText(other.allowedText), barredText(other.barredText)
+    : barUnlistedText(other.barUnlistedText), barUnlistedInputs(other.barUnlistedInputs),
+      allowedInputs(other.allowedInputs), barredInputs(other.barredInputs), allowAllText(other.allowAllText),
+      allowedText(other.allowedText), barredText(other.barredText)
 {
 }
 
 // FUNCTION: 0x0088FBF0
 InputModeGroup::InputModeGroup()
-    : barUnlistedText(0), barUnlistedInputs(0), p1(), p2(), allowAllText(0), allowedText(false), barredText(false)
+    : barUnlistedText(0), barUnlistedInputs(0), allowedInputs(), barredInputs(), allowAllText(0), allowedText(false),
+      barredText(false)
 {
 }
 
