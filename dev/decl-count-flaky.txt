@@ -159,3 +159,9 @@
 # Vector3f::ScaledDirection with scalar-left multiplication also swapped
 # two loads in TreeInstanceArray::Resize (0x00A289C0 +0x106). Keep IRoomLayout.h
 # immediately after WorldPCH.h and group ListReader.h with the Gff4 headers.
+# 2026-12-13. Removing the 64-bit ItemLocationKey overload changed the
+# reload order in FloatyLayer::Update (0x0063E5B0 +0x190). Use the same
+# MessageCounts type for the local and helper and look up the target's ID
+# through a const object. Store::Store (0x007ED830) grew back from 796 to
+# 803 bytes after sorting the existing includes after GamePCH.h without
+# regard to case. Keeping Store.h first also produced the shorter function.
