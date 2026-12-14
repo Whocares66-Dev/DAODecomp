@@ -100,8 +100,7 @@ class CGameObject
     virtual void vf70(const wchar_t *value);                  /* new slot 28, not yet matched */
     bool IsOfTypeMask(unsigned int mask);
     CGameObject(unsigned char objectType, unsigned int objectId);
-    __forceinline CGameObject(const CGameObject &source)
-        : CGameObject_data(source.CGameObject_data), objectType(source.objectType)
+    CGameObject(const CGameObject &source) : CGameObject_data(source.CGameObject_data), objectType(source.objectType)
     {
     }
     static void DefineObjectIdField(Gff4::Template *saveTemplate, Gff4::RootedFile *registry);

@@ -273,7 +273,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
                                  // AddApprovalChange on party+0x330
     struct Survival
     {
-        __forceinline Survival() : survivalSet(0)
+        Survival() : survivalSet(0)
         {
         }
         int survivalLevel;

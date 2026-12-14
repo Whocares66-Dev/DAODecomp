@@ -32,21 +32,21 @@ class CCPlayer : public SmartData::SmartObject
     CCCreature *CreateHero(unsigned int arg, Gff4::BlockRef *record,
                            bool async);                                 // 0x0069D910
     int CreateHeroFromChargen(SaveGame *saveGame, bool appearanceOnly); // 0x0069DF10
-    CCParty *CreateParty(unsigned int arg);                         // 0x0069D200
-    void DestroyParty();                                            // 0x0069DDA0
-    int ForScript_GetPlayTime();                                    // 0x0069D340
-    CCCreature *GetControlledCreature();                            // 0x0069D2E0
-    unsigned int GetControlledCreatureAreaId();                     // 0x0069D320
+    CCParty *CreateParty(unsigned int arg);                             // 0x0069D200
+    void DestroyParty();                                                // 0x0069DDA0
+    int ForScript_GetPlayTime();                                        // 0x0069D340
+    CCCreature *GetControlledCreature();                                // 0x0069D2E0
+    unsigned int GetControlledCreatureAreaId();                         // 0x0069D320
     unsigned int LoadCreatureFromTemplate(const ResRef *templateName, CCCreature *cr, Gff4::BlockRef *gffStruct,
-                                          bool async);   // 0x0069D790
-    int LoadFromSavegame(bool async);                    // 0x0069DBB0
-    void RaiseEntryEvents(CCObject *creature);           // 0x0069DA70
-    void ResetForCharGen();                          // 0x0069E120
-    void ResetPlayTime();                            // 0x0069D2B0
-    void SetControlled(CCObject *creature);              // 0x0069D540
-    void WriteToSave();                              // 0x0069D450
+                                          bool async); // 0x0069D790
+    int LoadFromSavegame(bool async);                  // 0x0069DBB0
+    void RaiseEntryEvents(CCObject *creature);         // 0x0069DA70
+    void ResetForCharGen();                            // 0x0069E120
+    void ResetPlayTime();                              // 0x0069D2B0
+    void SetControlled(CCObject *creature);            // 0x0069D540
+    void WriteToSave();                                // 0x0069D450
 
-    __forceinline int GetPlayerId() const
+    int GetPlayerId() const
     {
         return playerId;
     }

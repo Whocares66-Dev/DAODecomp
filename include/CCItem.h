@@ -77,7 +77,7 @@ class CCItem : public CCObject, public CItem
                                 unsigned int *structHandle); // slot 116, 0x00753710
 
     static Messages::ClassInfo s_classInfo;
-    __declspec(noinline) static Messages::ClassInfo *StaticClassInfo()
+    static Messages::ClassInfo *StaticClassInfo()
     {
         DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
     } // 0x00752DC0

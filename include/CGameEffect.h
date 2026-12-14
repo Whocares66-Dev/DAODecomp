@@ -33,18 +33,18 @@ class CGameEffect : public CDataArrays
     int GetIgnoreDeath();                     // 0x00A653A0
     bool ConsidersHostile();                  // 0x00A653B0
     bool IsSync();                            // 0x00A653D0
-    void WriteToSave(CResGFF *resGff, unsigned int * parentStruct,
+    void WriteToSave(CResGFF *resGff, unsigned int *parentStruct,
                      Gff4::BlockRef *blockRef); // 0x00A65490
-    void ReadFromSave(CResGFF *resGff, unsigned int * parentStruct,
-                      Gff4::BlockRef *blockRef);                     // 0x00A656F0
-    void AddElapsed(int delta);                                      // 0x0079F2A0
-    void SetInvalidWord(int word);                                   // 0x00424030
+    void ReadFromSave(CResGFF *resGff, unsigned int *parentStruct,
+                      Gff4::BlockRef *blockRef);                                 // 0x00A656F0
+    void AddElapsed(int delta);                                                  // 0x0079F2A0
+    void SetInvalidWord(int word);                                               // 0x00424030
     static unsigned int __cdecl DefineSaveStruct(Gff4::RootedFile *templateSet); // 0x00A659C0
     static void __cdecl SetCreatorFromObjectId(CGameEffect *effect,
                                                int creatorId); // 0x0079F410
 
     static int s_nextEffectId; // 0x00C1CF10
-    static __forceinline int NextEffectId()
+    static int NextEffectId()
     {
         if (s_nextEffectId == -1)
             s_nextEffectId = 1;

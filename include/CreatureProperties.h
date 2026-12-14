@@ -17,7 +17,7 @@ class CreatureProperties : public ECBase::ECDynArray<CreatureProperty *>
   public:
     CreatureProperties();  // 0x00796AD0
     ~CreatureProperties(); // 0x00796A50
-    __forceinline CreatureProperty **GetProperty(unsigned int index)
+    CreatureProperty **GetProperty(unsigned int index)
     {
         return At(index);
     }
