@@ -207,6 +207,7 @@
 # just that field reproduced the original order. VC8 supplies all six gaps
 # in Object, preserving its 0x310 size and the offsets of every member.
 # With natural alignment, include PortraitRenderer.h first after GUIPCH.h
-# and keep the physics includes with their users in GraphicsStructures.cpp.
-# IAreaLayout::Load (0x005D1290) also depends on these declarations. Only
-# RoomAt needs ISceneInstance.h and IPhysicsScene.h in that file.
+# and use the shared UsageWriteOnly flag with the external declarations
+# at the top of GraphicsStructures.cpp. IAreaLayout::Load (0x005D1290)
+# depends on the same header change. ReadLightSubsets uses DwordById
+# and Resources.h supplies the resource type declaration.
