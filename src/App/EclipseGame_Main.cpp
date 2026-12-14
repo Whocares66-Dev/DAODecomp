@@ -2212,7 +2212,7 @@ int Eclipse::UpdateTask::Execute(float step)
         return 4;
     }
     int result;
-    if (this->flag18 == 1)
+    if (this->finished == 1)
     {
         result = 4;
         delete this;
@@ -2221,7 +2221,7 @@ int Eclipse::UpdateTask::Execute(float step)
     {
         result = 2;
         bool updated = EclipseGame::Get()->Update();
-        this->flag18 = updated ? 0 : 1;
+        this->finished = updated ? 0 : 1;
     }
     return result;
 }
