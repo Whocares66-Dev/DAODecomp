@@ -62,7 +62,7 @@ class IAttribute
     // A member by name: GetMemberId (slot 6), then FindMember through the slot-0
     // thunk 0x006796E0 (inline in CClientOptions::ApplyChangedOptions
     // 0x005E1370, +0xD3..+0xEA, on a tab's IAttribute base).
-    __forceinline IAttribute *FindMemberByName(const ECBase::ECString &name)
+    IAttribute *FindMemberByName(const ECBase::ECString &name)
     {
         return static_cast<IAttribute *>(CallVirtualSlot0(GetMemberId(&name)));
     }
@@ -76,7 +76,7 @@ inline const int *IAttribute::GetTypeTag()
 } // namespace SmartData
 
 // Removes the member registered under a name.
-__forceinline void RemoveNamedMember(SmartData::IAttribute *owner, const ECBase::ECString &name)
+inline void RemoveNamedMember(SmartData::IAttribute *owner, const ECBase::ECString &name)
 {
     owner->RemoveMember(owner->GetMemberId(&name));
 }

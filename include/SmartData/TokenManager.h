@@ -47,11 +47,11 @@ class TokenManager
     void SetRoot(unsigned int key, IAttribute *attribute);
     void RemoveRoot(unsigned int key);
     IAttribute *FindRoot(unsigned int key);
-    SmartObject *GetObject(unsigned int key);       // 0x005C6230: FindRoot(key), then its Get
+    SmartObject *GetObject(unsigned int key);             // 0x005C6230: FindRoot(key), then its Get
     SmartObject *GetObjectByName(ECBase::ECString *name); // 0x00650F70: tokens.GetMemberId(key), then GetObject
-    unsigned int FindKeyOfObject(void *object);     // 0x005C6550: 0xFFFFFFFF when absent
-                                                    // (~SmartObject 0x005C5B30)
-    void SetPlaceholderObject(unsigned int key);    // 0x005C6750: SetObject(key, &placeholder)
+    unsigned int FindKeyOfObject(void *object);           // 0x005C6550: 0xFFFFFFFF when absent
+                                                          // (~SmartObject 0x005C5B30)
+    void SetPlaceholderObject(unsigned int key);          // 0x005C6750: SetObject(key, &placeholder)
     // 0x005C6F20: the member names of every lookup (push_back 0x0040AB40,
     // std::vector<ECBase::ECString>)
     void ListRootMemberNames(ECBase::ECDynArray<ECBase::ECString> &names);
@@ -95,14 +95,14 @@ inline void ClearToken(const ECBase::ECString &name)
 }
 
 // Removes the root registered under a token name.
-__forceinline void RemoveTokenRoot(const ECBase::ECString &name)
+inline void RemoveTokenRoot(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     manager->RemoveRoot(manager->tokens.GetMemberId(&name));
 }
 
 // The object registered under a token name.
-__forceinline SmartData::SmartObject *GetTokenObject(const ECBase::ECString &name)
+inline SmartData::SmartObject *GetTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     return manager->GetObject(manager->tokens.GetMemberId(&name));
