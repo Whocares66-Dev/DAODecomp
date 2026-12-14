@@ -22069,7 +22069,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x009A5DC0		free	__cdecl	?FUN_009A5DC0@@YAPAUUnknown980BD0@@PAU1@PAUContext@@@Z	Unknown980BD0* FUN_009A5DC0(Unknown980BD0* result, Context* context)	src/ThirdParty_Scaleform/0x009A5DC0_FUN_009A5DC0.cpp
 0x009A5FE0		member	__thiscall	?SetProperties@ScaleformWrapper@@QAEXHPAH@Z	void ScaleformWrapper::SetProperties(int object, int* values)	src/ThirdParty_Scaleform/0x009A5FE0_FUN_009A5FE0.cpp
 0x009A6040		member	__thiscall	?SetProperties@ScaleformWrapper@@QAEXHPAH@Z	void ScaleformWrapper::SetProperties(int object, int* values)	src/ThirdParty_Scaleform/0x009A6040_FUN_009A6040.cpp
-0x009A60A0		free	__fastcall	?FUN_009A60A0@@YIXPADPAX0PAN@Z	void __fastcall FUN_009A60A0(char* self, void*, char* context, double* rect)	src/ThirdParty_Scaleform/0x009A60A0_FUN_009A60A0.cpp
+0x009A60A0	GASRectangleObject::SetProperties	member	__thiscall	?SetProperties@GASRectangleObject@@QAEXPBVGASEnvironment@@ABV?$GRect@N@@@Z	void GASRectangleObject::SetProperties(const GASEnvironment *penv, const GASRect &rect)	src/ThirdParty_Scaleform/GASRectangleObject.cpp
 0x009A6180	GASRectangleProto::offset	static	__cdecl	?offset@GASRectangleProto@@SAXPAX@Z	void GASRectangleProto::offset(void* param)	src/ThirdParty_Scaleform/0x009A6180_GASRectangleProto_offset.cpp
 0x009A6310	GASRectangleProto::offsetPoint	static	__cdecl	?offsetPoint@GASRectangleProto@@SAXPAX@Z	void GASRectangleProto::offsetPoint(void* param)	src/ThirdParty_Scaleform/0x009A6310_GASRectangleProto_offsetPoint.cpp
 0x009A65D0	GASRectangleProto::toString	static	__cdecl	?toString@GASRectangleProto@@SAXPAX@Z	void GASRectangleProto::toString(void* param)	src/ThirdParty_Scaleform/0x009A65D0_GASRectangleProto_toString.cpp
@@ -22080,7 +22080,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x009A6FE0	GASRectangleProto::inflatePoint	static	__cdecl	?inflatePoint@GASRectangleProto@@SAXPAX@Z	void GASRectangleProto::inflatePoint(void* param)	src/ThirdParty_Scaleform/0x009A6FE0_GASRectangleProto_inflatePoint.cpp
 0x009A72F0	GASRectangleProto::isEmpty	static	__cdecl	?isEmpty@GASRectangleProto@@SAXPAX@Z	void GASRectangleProto::isEmpty(void* param)	src/ThirdParty_Scaleform/0x009A72F0_GASRectangleProto_isEmpty.cpp
 0x009A7450	GASRectangleProto::setEmpty	static	__cdecl	?setEmpty@GASRectangleProto@@SAXPAX@Z	void GASRectangleProto::setEmpty(void* param_1)	src/ThirdParty_Scaleform/0x009A7450_GASRectangleProto_setEmpty.cpp
-0x009A7A00		member	__thiscall	??0GASRectangleObject@@QAE@PAUInput@@@Z	GASRectangleObject::GASRectangleObject(Input* input) throw() : GASObject(0)	src/ThirdParty_Scaleform/0x009A7A00_FUN_009A7A00.cpp
+0x009A7A00	GASRectangleObject::GASRectangleObject	member	__thiscall	??0GASRectangleObject@@QAE@PBVGASEnvironment@@@Z	GASRectangleObject::GASRectangleObject(const GASEnvironment *penv)	src/ThirdParty_Scaleform/GASRectangleObject.cpp
 0x009A7A70	GASRectangleProto::clone	static	__cdecl	?clone@GASRectangleProto@@SAXPAX@Z	void GASRectangleProto::clone(void* param)	src/ThirdParty_Scaleform/0x009A7A70_GASRectangleProto_clone.cpp
 0x009A8030		free	__cdecl	?FUN_009A8030@@YAXPAUState@@@Z	void FUN_009A8030(State* p)	src/ThirdParty_Scaleform/0x009A8030_FUN_009A8030.cpp
 0x009A8180		virtual	__cdecl	??0?$GASPrototype@VGASRectangleObject@@UGASEnvironment@@@@QAE@PAPAHHPAH@Z	template<> GASPrototype<GASRectangleObject,GASEnvironment>::GASPrototype(int** context, int arg, int* value) throw() : GASRectangleObject(context,arg)	src/ThirdParty_Scaleform/0x009A8180_FUN_009A8180.cpp

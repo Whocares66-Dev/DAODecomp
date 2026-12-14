@@ -1849,7 +1849,7 @@ bool GFxSprite::GetStandardMember(StandardMember memberArg, GASValue *valArg, bo
         {
             if (pScale9Grid)
             {
-                GASEnvironment *envVar = const_cast<GASEnvironment *>(GetASEnvironment());
+                const GASEnvironment *envVar = GetASEnvironment();
                 GPtr<GASRectangleObject> rectObjVar(new GASRectangleObject(envVar), GPtr<GASRectangleObject>::Adopt);
                 GASRect grVar(TwipsToPixels(pScale9Grid->x), TwipsToPixels(pScale9Grid->y),
                               TwipsToPixels(pScale9Grid->x + pScale9Grid->w),

@@ -75,7 +75,7 @@ void GASRectangleObject::SetProperties(GASStringContext *context, const GASValue
 }
 
 // FUNCTION: 0x009A60A0
-void GASRectangleObject::SetProperties(GASEnvironment *penv, const GASRect &rect)
+void GASRectangleObject::SetProperties(const GASEnvironment *penv, const GASRect &rect)
 {
     GASStringContext *psc = penv->GetSC();
     SetConstMemberRaw(psc, "x", GASValue(rect.Left));
@@ -580,7 +580,7 @@ GASObject *GASRectangleCtorFunction::CreateNewObject(GASEnvironment *penv) const
 }
 
 // FUNCTION: 0x009A7A00
-GASRectangleObject::GASRectangleObject(GASEnvironment *penv)
+GASRectangleObject::GASRectangleObject(const GASEnvironment *penv)
 {
     Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Rectangle));
     SetProperties(penv->GetSC(), GFxRectangle_DefaultParams);

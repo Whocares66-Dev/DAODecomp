@@ -840,7 +840,7 @@ inline bool GFxButtonCharacter::GetStandardMember(StandardMember member, GASValu
         {
             if (pScale9Grid)
             {
-                GASEnvironment *env = const_cast<GASEnvironment *>(GetASEnvironment());
+                const GASEnvironment *env = GetASEnvironment();
                 GPtr<GASRectangleObject> rect(new GASRectangleObject(env), GPtr<GASRectangleObject>::Adopt);
                 GASRect r(TwipsToPixels(pScale9Grid->x), TwipsToPixels(pScale9Grid->y),
                           TwipsToPixels(pScale9Grid->x + pScale9Grid->w),

@@ -37,7 +37,7 @@ class GASRectangleObject : public GASObject
     }
 
   public:
-    GASRectangleObject(GASEnvironment *penv); // 0x009A7A00
+    GASRectangleObject(const GASEnvironment *penv); // 0x009A7A00
 
     virtual ObjectType GetObjectType() const
     {
@@ -47,7 +47,7 @@ class GASRectangleObject : public GASObject
     void GetProperties(GASStringContext *psc, GASValue params[GFxRectangle_NumProperties]);
     void SetProperties(GASStringContext *psc, const GASValue params[GFxRectangle_NumProperties]);
     void GetProperties(GASEnvironment *penv, GASRect &r);
-    void SetProperties(GASEnvironment *penv, const GASRect &r);
+    void SetProperties(const GASEnvironment *penv, const GASRect &r);
 
     virtual bool GetMember(GASEnvironment *penv, const GASString &name,
                            GASValue *val); // 0x009A7590
