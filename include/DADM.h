@@ -198,8 +198,8 @@ class DADM
     sockaddr address;                   // +0x28: four dwords copied (0x0048E88F..0x0048E8A4); the
                                         // 16 bytes bind() takes
     int addressLen;                     // +0x38: 0x10 in the constructor (0x004A6ADA)
-    char heartbeat[12];                 // +0x3C: dwords at +0x3C/+0x40 and a word at +0x44 copied
-                                        // (0x0048E8AD..0x0048E8BD); 12 up to the next member
+    char heartbeat[10];                 // +0x3C: the "DADMALIVE" datagram recvfrom reads (10 bytes); copied
+                                        // as two dwords and a word (0x0048E8AD..0x0048E8BD)
     SOCKET controlSocket;               // +0x48: one dword copied
     char recvBuffer[256];               // +0x4C: `rep movsd` of 0x40 dwords (0x0048E8CD)
     unsigned int pendingPacketSize;     // +0x14C: 0 in the constructor; ProcessReceivedData

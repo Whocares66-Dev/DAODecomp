@@ -1951,7 +1951,7 @@ void DADM::Update()
 
     if (state == 2)
     {
-        int n = recvfrom(heartBeatSocket, heartbeat, 10, 0, (&address), &addressLen);
+        int n = recvfrom(heartBeatSocket, heartbeat, sizeof(heartbeat), 0, (&address), &addressLen);
         if (n < 0)
         {
             if (WSAGetLastError() != 0x2733)

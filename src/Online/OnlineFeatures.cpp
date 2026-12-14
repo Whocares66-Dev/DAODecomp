@@ -5484,7 +5484,8 @@ Online::TextTable::TextTable(const TextTable &other)
 DADM::DADM(const DADM &other)
     : documentsPath(other.documentsPath), state(other.state), offerResetRequested(other.offerResetRequested),
       isBusy(other.isBusy), heartBeatSocket(other.heartBeatSocket), address(other.address),
-      addressLen(other.addressLen), controlSocket((memcpy(heartbeat, other.heartbeat, 10), other.controlSocket)),
+      addressLen(other.addressLen),
+      controlSocket((memcpy(heartbeat, other.heartbeat, sizeof(heartbeat)), other.controlSocket)),
       pendingPacketSize((memcpy(recvBuffer, other.recvBuffer, sizeof(recvBuffer)), other.pendingPacketSize)),
       hasPendingPacketSize(other.hasPendingPacketSize), packet(other.packet),
       offerXmlRequestPending(other.offerXmlRequestPending), entitlementRefreshPending(other.entitlementRefreshPending),
