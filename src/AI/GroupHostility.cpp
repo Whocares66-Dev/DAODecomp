@@ -24,7 +24,7 @@ template __declspec(noinline) void std::vector<HostilityRow *>::resize(size_type
 // FUNCTION: 0x0064B570
 HostilityRow::HostilityRow()
 {
-    groupId = -1;
+    groupId = ~0ul;
     groups = 0;
 }
 
@@ -154,7 +154,7 @@ int HostilityRow::IsHostileTo(unsigned int group)
 
 // From src/AI/0x0064B830_GroupHostility_FindHostilityRow.cpp
 
-static inline HostilityRow *&GetRow(ECBase::ECDynArray<HostilityRow *> *v, int pos)
+static inline HostilityRow *&GetRow(ECBase::ECDynArray<HostilityRow *> *v, unsigned int pos)
 {
     return pos < v->InlineSize() ? (*v)[pos] : ECBase::ECDynArray<HostilityRow *>::s_default;
 }
