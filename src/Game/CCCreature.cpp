@@ -213,23 +213,6 @@ extern const float kCreatureMapIconMinSpeed = 5.0f;  // 0x00B0F2A0 (UpdateMapIco
 extern const float kCreatureTuningSixty = 60.0f;     // 0x00B0F2A8
 extern const float kCreatureTuningHalf = 0.5f;       // 0x00B0F2AC
 
-static __forceinline void UpdateSurfaceRow(CClientExoApp *app, CCArea *area, Math::Vector4f &local,
-                                           unsigned char &surfaceRow)
-{
-    Location location;
-    Pathfinding::World *world = app->pathfindingWorld;
-    location.orientation.x = 0.0f;
-    location.orientation.y = 0.0f;
-    location.orientation.z = 0.0f;
-    location.areaId = area->CGameObject_data.Get();
-    location.position.v = local.v;
-    unsigned char cell = 0;
-    if (world->GetCellData(location, &cell, 0))
-    {
-        surfaceRow = cell;
-    }
-}
-
 extern const float DAT_00B58750;
 
 CRules *g_rules;
@@ -5771,7 +5754,18 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
                 CCArea *area = GetArea();
                 if (area != 0)
                 {
-                    UpdateSurfaceRow(g_clientExoApp, area, local, surfaceSoundRow);
+                    Location location;
+                    Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
+                    location.orientation.x = 0.0f;
+                    location.orientation.y = 0.0f;
+                    location.orientation.z = 0.0f;
+                    location.areaId = area->CGameObject_data.Get();
+                    location.position.v = local.v;
+                    unsigned char cell = 0;
+                    if (world->GetCellData(location, &cell, 0))
+                    {
+                        surfaceSoundRow = cell;
+                    }
                     UpdateVegetationSound(&local.x);
                 }
             }
