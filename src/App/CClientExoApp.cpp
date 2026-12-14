@@ -25,6 +25,7 @@
 #include "AddInsManager.h"
 #include "ECResMan/ResMan.h"
 #include "ECFileAccess/FileAccess.h"
+#include "ECBase/ECListFront.h"
 #include "PopupData.h"
 #include "GroupHostility.h"
 #include "ModuleResourceManager.h"
@@ -2319,12 +2320,6 @@ CClientExoApp::CClientExoApp(const CClientExoApp &o)
 
 // FUNCTION: 0x005DB540 MessageRegistry::RegisterHandler<CClientExoApp,GUIDialogResultMessage,{CClientExoApp::HandleMessage,0}>
 
-static inline ECFileAccess::DirectoryEntry &CurrentDirEntry(AppDirectoryList &files,
-                                                            const AppDirectoryList::Cursor &cursor)
-{
-    return cursor.second ? *cursor.first : files.defaultValue;
-}
-
 // FUNCTION: 0x005DB5A0 MessageRegistry::RegisterHandler<CClientExoApp,LoadModuleSkipUnauthorizedMessage,{CClientExoApp::HandleMessage,0}>
 
 // FUNCTION: 0x005DB6E0
@@ -2508,9 +2503,9 @@ void CClientExoApp::RefreshModuleInfoList(ECBase::ECDynArray<ModuleInfo *> *modu
         files.front(&cursor);
         while (cursor.second)
         {
-            if (!CurrentDirEntry(files, cursor).name.EqualsNoCase(L"single player"))
+            if (!ECBase::CurrentListValue(files, cursor).name.EqualsNoCase(L"single player"))
             {
-                ModuleInfo *module = LoadModuleInfoFromCif(path, CurrentDirEntry(files, cursor).name);
+                ModuleInfo *module = LoadModuleInfoFromCif(path, ECBase::CurrentListValue(files, cursor).name);
                 if (module)
                     modules->push_back(module);
             }
