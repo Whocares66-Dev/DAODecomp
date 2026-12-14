@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0057BD40..0x0057CB20 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "GraphicsStructures/ParticleRandom.h"
 #include "GraphicsStructures/SpriteParticle.h"
 #include "Math/MathEpsilon.h"
 #include "GraphicsStructures/EmitterParameters.h"
@@ -18,7 +19,7 @@ extern const float DAT_00AFA650;
 
 namespace GraphicsStructures
 {
-unsigned int ParticleRandomSeedSpread;
+static unsigned int ParticleRandomSeedSpread; // 0x00C31FC4
 } // namespace GraphicsStructures
 
 // The XYZ routines return the address of the xyz member of an aligned Vector3f.
@@ -240,16 +241,11 @@ static inline float SignedSpread(unsigned seed)
     return sample * g_randomScale15 - 1.0;
 }
 
-static inline unsigned NextSpreadSeed(unsigned seed)
-{
-    return seed * 0x343fd + 0x269ec3;
-}
-
 // FUNCTION: 0x0057C340
 void GraphicsStructures::SpriteParticle::ApplyMovementSpread(EmitterParameters *params, EmitterUpdateContext *,
                                                              float dt)
 {
-    unsigned int seed = NextSpreadSeed(ParticleRandomSeedSpread);
+    unsigned int seed = NextParticleSeed(ParticleRandomSeedSpread);
     int draw = SpreadSample(seed);
     ParticleRandomSeedSpread = seed;
     const double unitScale = 1.0f / 32767.0f;
@@ -275,7 +271,7 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(EmitterParameters *
         }
         if (params->movementSpreadX != 0.0f)
         {
-            seed = NextSpreadSeed(seed);
+            seed = NextParticleSeed(seed);
             ParticleRandomSeedSpread = seed;
             float angle = SignedSpread(seed) * params->movementSpreadX;
             Math::Vector4f out;
@@ -283,7 +279,7 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(EmitterParameters *
         }
         if (params->movementSpreadY != 0.0f)
         {
-            seed = NextSpreadSeed(ParticleRandomSeedSpread);
+            seed = NextParticleSeed(ParticleRandomSeedSpread);
             ParticleRandomSeedSpread = seed;
             float angle = SignedSpread(seed) * params->movementSpreadY;
             Math::Vector4f out;
@@ -309,7 +305,7 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
     Vector3f originAxis(Vector3f::Uninitialized);
     Vector3f velocityAxis(Vector3f::Uninitialized);
 
-    ParticleRandomSeedSpread = NextSpreadSeed(ParticleRandomSeedSpread);
+    ParticleRandomSeedSpread = NextParticleSeed(ParticleRandomSeedSpread);
     roll = SignedSpread(ParticleRandomSeedSpread) * range + base;
 
     switch (params->orientationMode)

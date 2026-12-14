@@ -51,7 +51,7 @@ class SpriteParticle
     }
     void Update(EmitterUpdateContext *updateContext, EmitterParameters *params, float dt); // 0x0057BF30
     void ApplyMovementSpread(EmitterParameters *params, EmitterUpdateContext *unused,
-                             float dt) __restrict; // 0x0057C340
+                             float dt); // 0x0057C340
     void InitOrientation(EmitterUpdateContext *updateContext, EmitterParameters *params, float base, float range,
                          Quaternion *frame); // 0x0057C520
     void UpdateOrientation(EmitterUpdateContext *updateContext, EmitterParameters *params,

@@ -1,5 +1,6 @@
 #include "PCH/GraphicsPCH.h"
 #include "Physics/PhysicsScene.h"
+#include "GraphicsStructures/ParticleRandom.h"
 #include "GraphicsStructures/SpriteParticle.h"
 #include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 #include "GraphicsStructures/Object.h"
@@ -58,7 +59,7 @@ extern const double g_particleSubstepDivisor = 0.0666f; // 0x00AF8A40
 
 namespace GraphicsStructures
 {
-unsigned ParticleRandomSeedSpawn;
+static unsigned ParticleRandomSeedSpawn; // 0x00C31A6C
 
 // FUNCTION: 0x0054FEE0
 void __cdecl CreateParticleVertexPools(void)
@@ -883,11 +884,6 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Clear()
     }
 }
 
-static inline unsigned NextParticleSeed(unsigned seed)
-{
-    return seed * 0x343fd + 0x269ec3;
-}
-
 static inline int ParticleSample(unsigned seed)
 {
     return (seed >> 16) & 0x7fff;
@@ -903,7 +899,6 @@ void GraphicsStructures::ObjectNodeEmitterSprite<T>::SpawnParticle(float *positi
     {
         particles.SetSize(GetParticleCount() + 1);
         T *p = &particles[GetParticleCount() - 1];
-        ObjectNodeEmitterSprite<T> *__restrict self = this;
         unsigned seed = NextParticleSeed(ParticleRandomSeedSpawn);
         const double signedScale = 2.0f / 32767.0f;
         const int lifeSample = ParticleSample(seed);
@@ -916,12 +911,11 @@ void GraphicsStructures::ObjectNodeEmitterSprite<T>::SpawnParticle(float *positi
         seed = NextParticleSeed(seed);
         p->inverseLife = 1.0f / life;
         p->age = 0.0f;
-        float *__restrict spin = &p->rotationSpeed;
         const int spinSample = ParticleSample(seed);
         seed = NextParticleSeed(seed);
         ParticleRandomSeedSpawn = seed;
         float spinVariation = spinSample * signedScale - 1.0;
-        *spin = spinVariation * self->params.initialRotationSpeedRange + self->params.initialRotationSpeed;
+        p->rotationSpeed = spinVariation * params.initialRotationSpeedRange + params.initialRotationSpeed;
         const int scaleSample = ParticleSample(seed);
         float scaleVariation = scaleSample * signedScale - 1.0;
         p->scale = scaleVariation * params.scaleRange + 1.0f;

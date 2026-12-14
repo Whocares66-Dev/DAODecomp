@@ -1,4 +1,5 @@
 #include "PCH/GraphicsPCH.h"
+#include "GraphicsStructures/ParticleRandom.h"
 #include "GraphicsStructures/ObjectNodeEmitterMesh.h"
 #include "GraphicsStructures/Array.h"
 #include "ECBase/ECDynArray.h"
@@ -222,13 +223,8 @@ GraphicsStructures::ObjectNodeEmitterMesh<T>::ObjectNodeEmitterMesh(Object *owne
 
 namespace GraphicsStructures
 {
-unsigned ParticleRandomSeedMesh;
+static unsigned ParticleRandomSeedMesh; // 0x00C32230
 } // namespace GraphicsStructures
-
-static inline void AdvanceParticleSeed(unsigned &seed)
-{
-    seed = seed * 0x343fd + 0x269ec3;
-}
 
 static inline float UnitSample(unsigned seed)
 {
@@ -252,29 +248,23 @@ void GraphicsStructures::ObjectNodeEmitterMesh<T>::SpawnParticle(float *position
     {
         particles.SetSize(particles.size + 1);
         T *p = &particles[particles.size - 1];
-        unsigned seed = ParticleRandomSeedMesh;
-        AdvanceParticleSeed(seed);
+        unsigned seed = NextParticleSeed(ParticleRandomSeedMesh);
         const float lifeFactor = SignedSample(seed);
         float life = lifeFactor * params.lifeRange + params.life;
         if (life <= 0.0f)
             life = params.life;
-        AdvanceParticleSeed(seed);
+        seed = NextParticleSeed(seed);
         p->inverseLife = 1.0f / life;
         p->age = 0.0f;
         const float spinFactor = SignedSample(seed);
-        AdvanceParticleSeed(seed);
+        seed = NextParticleSeed(seed);
         ParticleRandomSeedMesh = seed;
-        {
-            const ObjectNodeEmitterMesh *__restrict emitter = this;
-            T *__restrict particle = p;
-            particle->rotationSpeed =
-                spinFactor * emitter->params.initialRotationSpeedRange + emitter->params.initialRotationSpeed;
-        }
+        p->rotationSpeed = spinFactor * params.initialRotationSpeedRange + params.initialRotationSpeed;
         const float scaleFactor = SignedSample(seed);
         p->scale = scaleFactor * params.scaleRange + 1.0f;
         if (emitterBlueprint->flip.flag3 != 0)
         {
-            AdvanceParticleSeed(seed);
+            seed = NextParticleSeed(seed);
             ParticleRandomSeedMesh = seed;
             p->flipbookPosition = UnitSample(seed);
         }
@@ -293,7 +283,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern const double g_particleSubstepDivisor;
 extern const float g_particleSubstepSeconds;
 
-// NONMATCHING: 47 bytes differ; register allocation and instruction order in the particle and spawn loops
+// NONMATCHING: 43 bytes differ; age addition order, scratch registers and scheduling in the particle and spawn loops
 // FUNCTION: 0x00583F80
 template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(bool presimulate, float presimulateTime)
 {
@@ -351,12 +341,12 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
         for (unsigned int i = 0; i < count; ++i)
         {
             T &particle = activeParticles[i];
-            if (particle.age >= 0.0f)
+            float &age = particle.age;
+            if (age >= 0.0f)
             {
-                const float previousAge = particle.age;
-                particle.age = previousAge + dt;
+                age += dt;
             }
-            const bool dead = particle.age < 0.0f || 1.0 <= particle.inverseLife * particle.age;
+            const bool dead = age < 0.0f || 1.0 <= particle.inverseLife * age;
             if (dead)
             {
                 const unsigned int last = activeParticles.size - 1;
@@ -413,7 +403,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
         {
             for (unsigned int i = 0; i < spawnCount; ++i)
             {
-                AdvanceParticleSeed(ParticleRandomSeedMesh);
+                ParticleRandomSeedMesh = NextParticleSeed(ParticleRandomSeedMesh);
                 float fraction = UnitSample(ParticleRandomSeedMesh);
                 Vector3f offset;
                 Vector3::Scale3(&offset, &movement, fraction);

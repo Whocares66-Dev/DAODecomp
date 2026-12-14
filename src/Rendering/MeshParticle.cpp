@@ -2,6 +2,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "Math/Vector3f.h"
+#include "GraphicsStructures/ParticleRandom.h"
 #include "GraphicsStructures/MeshParticle.h"
 #include "GraphicsStructures/EmitterParameters.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"
@@ -11,7 +12,7 @@ extern const float DAT_00AFDD34;
 
 namespace GraphicsStructures
 {
-unsigned int MeshParticleRandomSeed;
+static unsigned int MeshParticleRandomSeed; // 0x00C323A4
 } // namespace GraphicsStructures
 
 inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
@@ -45,11 +46,6 @@ static inline Math::Vector4f ScaleXYZVal(const Math::Vector4f &v, float scale)
     Math::Vector4f out;
     ScaleXYZInto(out, v, scale);
     return out;
-}
-
-static inline unsigned NextParticleSeed(unsigned seed)
-{
-    return seed * 0x343fd + 0x269ec3;
 }
 
 static inline float SignedSpread(unsigned seed)
@@ -204,7 +200,7 @@ static inline Math::Vector4f CrossSpreadAxis(const Math::Vector4f &velocity, con
 
 // FUNCTION: 0x005ACB00
 void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParameters *parameters,
-                                                           const EmitterUpdateContext *__restrict emitter, float dt)
+                                                           const EmitterUpdateContext *emitter, float dt)
 {
     unsigned int seed = NextParticleSeed(MeshParticleRandomSeed);
     MeshParticleRandomSeed = seed;
