@@ -48,7 +48,7 @@ int __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdL
                 EclipseGame *game = EclipseGame::Create(platform);
                 if (game != 0)
                 {
-                    result = game->Run(&ECBase::ECString(lpCmdLine));
+                    result = game->Run(ECBase::ECString(lpCmdLine));
                     hasUpdate = game->hasPendingUpdate;
                     restart = game->restartRequested;
                     if (hasUpdate != 0)

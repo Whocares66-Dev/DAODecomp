@@ -193,10 +193,10 @@ void *__cdecl CreateGraphics();
 
 } // namespace Eclipse
 
-static inline wchar_t CommandLineCharAt(const ECBase::ECString *s, unsigned p)
+static inline wchar_t CommandLineCharAt(const ECBase::ECString &s, unsigned p)
 {
-    if (p <= s->GetLength())
-        return (*s)[p];
+    if (p <= s.GetLength())
+        return s[p];
     return 0;
 }
 
@@ -1464,13 +1464,13 @@ void __cdecl EclipseGame::Destroy(void)
 }
 
 // FUNCTION: 0x00407E30
-void EclipseGame::ProcessCommandLine(ECBase::ECString *commandLine, bool applyDirs)
+void EclipseGame::ProcessCommandLine(const ECBase::ECString &commandLine, bool applyDirs)
 {
-    const unsigned end = commandLine->size();
+    const unsigned end = commandLine.size();
     unsigned p = 0;
     do
     {
-        p = commandLine->find(L'-', p);
+        p = commandLine.find(L'-', p);
         if (p == ECString::npos)
             return;
         ECString key;
@@ -2054,7 +2054,7 @@ int Eclipse::InitializeTask::Execute(float dt)
 }
 
 // FUNCTION: 0x00410D30
-int EclipseGame::Run(ECBase::ECString *commandLine)
+int EclipseGame::Run(const ECBase::ECString &commandLine)
 {
     ProcessCommandLine(commandLine, true);
     CClientOptions::CreateGlobals();

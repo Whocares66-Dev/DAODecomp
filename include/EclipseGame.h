@@ -51,11 +51,11 @@ class EclipseGame
     void DispatchInput();                // 0x004025B0
     bool LaunchDebugServer();            // 0x004027F0
 
-    int Run(ECBase::ECString *commandLine); // 0x00410D30
-    bool Update();                          // 0x00412EB0
-    void FrameStep();                       // 0x004025C0
-    bool UpdateRenderTimer();               // 0x00402690
-    void RequestExit(int exitCode)          // 0x00401BD0
+    int Run(const ECBase::ECString &commandLine); // 0x00410D30
+    bool Update();                                // 0x00412EB0
+    void FrameStep();                             // 0x004025C0
+    bool UpdateRenderTimer();                     // 0x00402690
+    void RequestExit(int exitCode)                // 0x00401BD0
     {
         Multithreading::ScopedLock lock(&mutex90, false);
         lock.Lock(-1);
@@ -77,7 +77,7 @@ class EclipseGame
     void DestroyScene(Graphics::ISceneInstance *scene);                            // 0x004068C0
     void RemoveQueuedSceneObjects();                                               // 0x00410F00
     bool CreateGUISystem();                                                        // 0x004063B0
-    void ProcessCommandLine(ECBase::ECString *commandLine,
+    void ProcessCommandLine(const ECBase::ECString &commandLine,
                             bool applyDirs); // 0x00407E30
     void ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECString *value,
                                   bool applyDirs); // 0x00404B10
