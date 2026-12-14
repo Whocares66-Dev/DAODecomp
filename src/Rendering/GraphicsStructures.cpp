@@ -11,14 +11,28 @@
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/MaterialObjectManager.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/VertexRenderStream.h"
 #include "Math/MathPi.h"
+#include "Physics/MemoryStream.h"
+#include "Physics/MeshShapePrototype.h"
+#include "Physics/PhysicsManager.h"
+#include "Physics/RigidBodyPrototype.h"
+#include "Physics/ShapePrototype.h"
 #include "Quaternion.h"
 #include "Renderer/VertexStreamList.h"
 #include <dao_x87.h>
 #include <limits.h>
 #include <stddef.h>
 #include <string.h>
+
+extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
+
+namespace Physics
+{
+RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
+                                                 const Quaternion *rotation);
+} // namespace Physics
 
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
@@ -303,10 +317,9 @@ void __cdecl SetPrimitiveMaterial(Graphics::IBaseObject *object, bool wireframe,
     AddNodeTreeRenderFlags(RootNodeOf(object), flags);
 }
 
-// Engine index formats and the write-only stream flag map to D3D9 values in D3DGraphicsDriver.cpp.
+// Engine index formats map to D3D9 values in D3DGraphicsDriver.cpp.
 const unsigned Index16 = 0;
 const unsigned Index32 = 1;
-const unsigned StreamWriteOnly = 2;
 
 // FUNCTION: 0x005568C0
 Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments)
@@ -325,7 +338,7 @@ Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, fl
     elements[0].offset = 0;
     elements[0].usageIndex = 0;
     Graphics::RenderStream *vertexStream = g_primitiveGraphicsDriver->CreateVertexStream(
-        vertices, vertexCount * sizeof(Vector3), StreamWriteOnly, 1, false, false);
+        vertices, vertexCount * sizeof(Vector3), Graphics::UsageWriteOnly, 1, false, false);
     g_primitiveSphereVertexBuffer = vertexStream;
     Renderer::VertexStreamEntry entry;
     entry.byteOffset = 0;
@@ -334,8 +347,8 @@ Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, fl
     entry.stream = vertexStream;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.push_back(entry);
-    g_primitiveSphereIndexBuffer =
-        g_primitiveGraphicsDriver->CreateIndexStream(indices, indexCount * sizeof(*indices), StreamWriteOnly, Index16);
+    g_primitiveSphereIndexBuffer = g_primitiveGraphicsDriver->CreateIndexStream(indices, indexCount * sizeof(*indices),
+                                                                                Graphics::UsageWriteOnly, Index16);
     Graphics::Batch *mesh = g_primitiveGraphicsDriver->CreateIndexedBatch(
         g_primitiveSphereIndexBuffer, &streams, indexCount, 0, 0, 0, 0, elements, vertexCount, 0, false);
     delete[] vertices;
@@ -362,8 +375,8 @@ Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1)
     elements[0].offset = 0;
     elements[0].usageIndex = 0;
     elements[1].stream = -1;
-    Graphics::RenderStream *vertexStream =
-        g_primitiveGraphicsDriver->CreateVertexStream(s_corners, sizeof(s_corners), StreamWriteOnly, 1, false, false);
+    Graphics::RenderStream *vertexStream = g_primitiveGraphicsDriver->CreateVertexStream(
+        s_corners, sizeof(s_corners), Graphics::UsageWriteOnly, 1, false, false);
     g_primitiveBoxVertexBuffer = vertexStream;
     Renderer::VertexStreamEntry entry;
     entry.byteOffset = 0;
@@ -372,8 +385,8 @@ Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1)
     entry.stream = vertexStream;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.push_back(entry);
-    Graphics::RenderStream *indexStream =
-        g_primitiveGraphicsDriver->CreateIndexStream(s_boxIndices, sizeof(s_boxIndices), StreamWriteOnly, Index16);
+    Graphics::RenderStream *indexStream = g_primitiveGraphicsDriver->CreateIndexStream(
+        s_boxIndices, sizeof(s_boxIndices), Graphics::UsageWriteOnly, Index16);
     g_primitiveBoxIndexBuffer = indexStream;
     Graphics::Batch *result = g_primitiveGraphicsDriver->CreateIndexedBatch(
         indexStream, &streams, sizeof(s_boxIndices) / sizeof(s_boxIndices[0]), 0, 0, 0, 0, elements,
@@ -517,8 +530,9 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     indices[triCount * 3 + lineVertCount] = triVertCount;
 
     mesh.Get()->deviceBuffer0 =
-        g_primitiveGraphicsDriver->CreateVertexStream(verts, vbSize, StreamWriteOnly, 1, false, false);
-    mesh.Get()->deviceBuffer1 = g_primitiveGraphicsDriver->CreateIndexStream(indices, ibSize, StreamWriteOnly, Index32);
+        g_primitiveGraphicsDriver->CreateVertexStream(verts, vbSize, Graphics::UsageWriteOnly, 1, false, false);
+    mesh.Get()->deviceBuffer1 =
+        g_primitiveGraphicsDriver->CreateIndexStream(indices, ibSize, Graphics::UsageWriteOnly, Index32);
     mesh.Get()->name = "Primitive";
     mesh.Get()->version = 1;
     mesh.Get()->driver = g_primitiveGraphicsDriver;
@@ -693,9 +707,9 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     Multithreading::SynchSafePointer<Mesh> mesh(new Mesh(g_primitiveGraphicsDriver));
     mesh.Get()->indexFormat = Index16;
     mesh.Get()->deviceBuffer0 = g_primitiveGraphicsDriver->CreateVertexStream(
-        packed, vertexCount * sizeof(PrimitiveVertex), StreamWriteOnly, 1, false, false);
+        packed, vertexCount * sizeof(PrimitiveVertex), Graphics::UsageWriteOnly, 1, false, false);
     mesh.Get()->deviceBuffer1 = g_primitiveGraphicsDriver->CreateIndexStream(
-        indices, triangleCount * 3 * sizeof(*indices), StreamWriteOnly, mesh.Get()->indexFormat);
+        indices, triangleCount * 3 * sizeof(*indices), Graphics::UsageWriteOnly, mesh.Get()->indexFormat);
     delete[] vertices;
     delete[] indices;
     delete[] packed;
@@ -820,11 +834,11 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     }
     Multithreading::SynchSafePointer<Mesh> mesh(new Mesh(g_primitiveGraphicsDriver));
     mesh.Get()->indexFormat = Index16;
-    mesh.Get()->deviceBuffer0 = g_primitiveGraphicsDriver->CreateVertexStream(vertices, count * sizeof(PrimitiveVertex),
-                                                                              StreamWriteOnly, 1, false, false);
+    mesh.Get()->deviceBuffer0 = g_primitiveGraphicsDriver->CreateVertexStream(
+        vertices, count * sizeof(PrimitiveVertex), Graphics::UsageWriteOnly, 1, false, false);
     if (indices && indexCount > 0)
         mesh.Get()->deviceBuffer1 = g_primitiveGraphicsDriver->CreateIndexStream(
-            indices, indexCount * sizeof(*indices), StreamWriteOnly, mesh.Get()->indexFormat);
+            indices, indexCount * sizeof(*indices), Graphics::UsageWriteOnly, mesh.Get()->indexFormat);
     else
         mesh.Get()->deviceBuffer1 = 0;
     delete[] vertices;
@@ -1003,24 +1017,6 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *font, 
     g_primitiveDebugScene = font;
 }
 
-} // namespace GraphicsStructures
-
-#include "Physics/MemoryStream.h"
-#include "Physics/MeshShapePrototype.h"
-#include "Physics/PhysicsManager.h"
-#include "Physics/RigidBodyPrototype.h"
-#include "Physics/ShapePrototype.h"
-
-extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
-
-namespace Physics
-{
-RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
-                                                 const Quaternion *rotation);
-} // namespace Physics
-
-namespace GraphicsStructures
-{
 unsigned short s_frameStamp = 1; // 0x00BF8510
 int s_primitiveTopologies[7] = {TriangleList, TriangleStrip, TriangleFan, LineList, LineStrip, LineStrip, PointList};
 float s_primitivePointSize = 100.0f;
