@@ -58,8 +58,6 @@ extern FxClass *g_fxNamedObjectClass;
 
 FxClass *g_fxLinkFnClass;
 
-template <> __declspec(noalias) void FxArray<FxLinkFn *>::PushBack(FxLinkFn *const &);
-
 FxClass *g_fxNullLinkFnClass;
 FxClass *g_fxLinearLinkFnClass;
 FxClass *g_fxQuadraticLinkFnClass;
@@ -84,6 +82,11 @@ FxClass *CreateFxOneClampLinkFnClass();
 FxClass *CreateFxConstantLinkFnClass();
 FxClass *CreateFxCorrectiveLinkFnClass();
 FxClass *CreateFxClampedLinearLinkFnClass();
+
+template <> void FxArray<FxLinkFn *>::PushBack(FxLinkFn *const &value)
+{
+    FxPushBackPointer(*this, value);
+}
 
 static inline void RegisterLinkFunction(FxLinkFn *p)
 {
@@ -114,11 +117,6 @@ template FxArchive &FxArray<float>::Serialize(FxArchive &);
 template void FxArray<FxLinkFn *>::Reserve(unsigned);
 template void FxArray<FxClass *>::Reserve(unsigned);
 template void FxArray<FxObject *>::Reserve(unsigned);
-
-template <> __declspec(noalias) void FxArray<FxLinkFn *>::PushBack(FxLinkFn *const &value)
-{
-    FxPushBackPointer(*this, value);
-}
 
 // Folded with the animation bone-weight array cleanup at 0x00A0CCF0.
 template <> FxArray<FxLinkFn::Param>::~FxArray()
