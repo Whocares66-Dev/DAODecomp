@@ -59,12 +59,9 @@ GraphicsStructures::SpriteParticle::SpriteParticle()
     scale = 0.0f;
     rotationSpeed = 0.0f;
     flipbookPosition = 0.0f;
-    for (int i = 0; i < 3; ++i)
-    {
-        axes[i].m128_f32[0] = 0.0f;
-        axes[i].m128_f32[1] = 0.0f;
-        axes[i].m128_f32[2] = 0.0f;
-    }
+    SetVector3(axisAVector.xyz, 0.0f, 0.0f, 0.0f);
+    SetVector3(axisBVector.xyz, 0.0f, 0.0f, 0.0f);
+    SetVector3(normalVector.xyz, 0.0f, 0.0f, 0.0f);
     roll = 0.0f;
     movementSpreadDisabled = false;
     touchedWorld = 0;
@@ -121,11 +118,7 @@ inline Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 &in)
 {
     float len2 = in.Dot(in);
     float r = FastInvSqrt(len2);
-    float ty = in.y * r;
-    float tz = in.z * r;
-    out->x = in.x * r;
-    out->y = ty;
-    out->z = tz;
+    SetVector3(*out, in.x * r, in.y * r, in.z * r);
     return out;
 }
 
