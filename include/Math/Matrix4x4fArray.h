@@ -8,7 +8,7 @@ class Matrix4x4fArray
 {
   public:
     Matrix4x4fArray(unsigned int count);
-    void Free() throw();
+    void Free();
     ~Matrix4x4fArray();
     void Clear();
     void Resize(unsigned int count);

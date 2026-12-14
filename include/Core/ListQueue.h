@@ -15,8 +15,8 @@ template <class T> class ListQueue : public ECBase::ECList<T>
     // 0x007D9FF0 (<unsigned int>): out of line in both its callers, the Map<?, ListQueue<unsigned int>>
     // constructors 0x007DF5D0 and 0x0087CFB0 (the list's assignment, then the fallback)
     ListQueue &operator=(const ListQueue &other);
-    ~ListQueue() throw(); // out of line, folded with the list's own destructor
-                          // (e.g. 0x005744E0)
+    ~ListQueue(); // out of line, folded with the list's own destructor
+                  // (e.g. 0x005744E0)
     T PopFront();
     // 0x004729A0 for the XML builders' state queues.
     T PopBack()
@@ -44,7 +44,7 @@ template <class T> class ListQueue : public ECBase::ECList<T>
     // after a valid position, else appends; returns the new element's position
     Cursor InsertListElementAfter(const T &value, const Cursor &position);
     // 0x0080E2F0 (AnimationEvent *): AnimationManager::ClearEvents frees the events in one queue.
-    void DeleteAll() throw();
+    void DeleteAll();
     // 0x00749590 (<TwoDimArrayCache::Entry*>): destroys every entry through its virtual destructor, then clears the
     // list; ecx is TwoDimArrayCache::entryList (~TwoDimArrayCache 0x00749D10).
     void DeleteEntries();
@@ -55,7 +55,7 @@ template <class T> class ListQueue : public ECBase::ECList<T>
 // 0x00698460: the front of a projectile queue (0xFFFFFFFF when empty), popped
 template <> unsigned int ListQueue<unsigned int>::PopFront();
 
-template <> void ListQueue<void *>::DeleteAll() throw();
+template <> void ListQueue<void *>::DeleteAll();
 
 // The constructor stores the fallback (0x004C5C60, one body for every pointer queue: the linker folds them).
 template <class T>
@@ -67,7 +67,7 @@ template <class T> ListQueue<T>::ListQueue(const ListQueue &other) : ECBase::ECL
 {
 }
 
-template <class T> ListQueue<T>::~ListQueue() throw()
+template <class T> ListQueue<T>::~ListQueue()
 {
 }
 
@@ -77,7 +77,7 @@ template <class T> ListQueue<T> &ListQueue<T>::operator=(const ListQueue &other)
     return *this;
 }
 
-template <class T> void ListQueue<T>::DeleteAll() throw()
+template <class T> void ListQueue<T>::DeleteAll()
 {
     for (iterator it = begin(); it != end(); ++it)
     {

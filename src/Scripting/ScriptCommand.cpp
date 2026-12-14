@@ -263,7 +263,7 @@
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 extern template CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 
-template Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get() const throw();
+template Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get() const;
 template float *FixedArray<float>::At(unsigned int index) const;
 
 #ifdef GetObject
@@ -3169,7 +3169,7 @@ ECBase::ECString *OpenStoreMessage::GetName()
 // From
 // src/Scripting/0x00652860_CVirtualMachineCommands_CVirtualMachineCommands.cpp
 // FUNCTION: 0x00652860
-CVirtualMachineCommands::~CVirtualMachineCommands() throw()
+CVirtualMachineCommands::~CVirtualMachineCommands()
 {
     if (commandTable != 0)
     {
