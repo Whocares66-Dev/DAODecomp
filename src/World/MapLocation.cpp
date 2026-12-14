@@ -10,7 +10,7 @@
 #include "Gff4/FieldIds.h"
 #include "Gff4/FieldTypeCode.h"
 #include "Gff4/RootedFile.h"
-#include "Gff4/StructReader.h"
+#include "Gff4/ReadByte.h"
 #include "Gff4/Template.h"
 
 // File-scope constants in .rdata (0x00B24758..0x00B24767) immediately preceding MapLocationConnection's vftable.
@@ -107,15 +107,13 @@ void MapLocation::LoadFromResource(Gff4::StructReader *reader)
 
     lastState = state;
 
-    unsigned int coordinate = 0;
+    unsigned int defaultCoordinate = 0;
     field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinPosX);
-    coordinate = reader->ReadDword(field, &coordinate);
-    int positionX = coordinate;
+    const int positionX = reader->ReadDword(field, &defaultCoordinate);
     x.Set(positionX);
-    coordinate = 0;
+    defaultCoordinate = 0;
     field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinPosY);
-    coordinate = reader->ReadDword(field, &coordinate);
-    int positionY = coordinate;
+    const int positionY = reader->ReadDword(field, &defaultCoordinate);
     y.Set(positionY);
 
     name.Set(reader->GetLocalisedString(Gff4::FieldId::MapPinName, LocString()));
@@ -125,14 +123,12 @@ void MapLocation::LoadFromResource(Gff4::StructReader *reader)
     areaTag.Set(reader->ReadWStringById(Gff4::FieldId::MapPinAreatag, ECBase::ECString()));
     waypointOverride.Set(reader->ReadWStringById(Gff4::FieldId::MapPinWaypointOverride, ECBase::ECString()));
 
-    // Both byte defaults reuse the low byte of the coordinate word.
-    unsigned char *defaultByte = reinterpret_cast<unsigned char *>(&coordinate);
-    *defaultByte = 0;
+    unsigned char defaultByte = 0;
     field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinTerraintype);
-    terrain = reader->ReadByte(field, defaultByte);
-    *defaultByte = 0;
+    terrain = reader->ReadByte(field, &defaultByte);
+    defaultByte = 0;
     field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinType);
-    unsigned char locationType = reader->ReadByte(field, defaultByte);
+    unsigned char locationType = reader->ReadByte(field, &defaultByte);
     type.Set(locationType);
 }
 

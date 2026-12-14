@@ -11,7 +11,7 @@
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
+#include "Gff4/ReadByte.h"
 #include "Gff4/TemplateView.h"
 #include <list>
 #include <string.h>
@@ -132,17 +132,13 @@ ECBase::ECString __cdecl ReadWString(const char *base, int fieldOffset)
 }
 
 // FUNCTION: 0x004EBD30
-__declspec(noinline) float ReadFloat(const char *base, int fieldOffset)
+float ReadFloat(const char *base, int fieldOffset)
 {
     const void *field = base + fieldOffset;
     return *static_cast<const float *>(field);
 }
 
-// FUNCTION: 0x004EBD40
-unsigned char ReadByte(const char *base, int fieldOffset)
-{
-    return base[fieldOffset];
-}
+// FUNCTION: 0x004EBD40 Gff4::ReadByte
 
 } // namespace Gff4
 
@@ -219,18 +215,7 @@ float Gff4::StructReader::ReadFloat(Field *field, float *defaultValue)
     return *defaultValue;
 }
 
-// FUNCTION: 0x004EBFC0
-unsigned char Gff4::StructReader::ReadByte(Field *field, unsigned char *defaultValue)
-{
-    if (field)
-    {
-        ImageView view;
-        char *base = GetQword_0x0(&view)->data->Data();
-        int offset = dataPtr + field->offset - base;
-        return Gff4::ReadByte(base, offset);
-    }
-    return *defaultValue;
-}
+// FUNCTION: 0x004EBFC0 Gff4::StructReader::ReadByte
 
 // FUNCTION: 0x004EC010
 ECBase::ECString Gff4::StructReader::ReadWStringById(unsigned int fieldId, const ECBase::ECString &fallback)

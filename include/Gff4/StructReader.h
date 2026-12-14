@@ -34,7 +34,7 @@ __declspec(noinline) const wchar_t *ReadStringPtrAt(const char *base, int offset
 unsigned int ReadDwordAt(const char *base, unsigned int offset);
 ECBase::ECString __cdecl ReadStringAt(const char *base, unsigned int offset);
 ECBase::ECString __cdecl ReadWString(const char *base, int fieldOffset);
-__declspec(noinline) float ReadFloat(const char *base, int fieldOffset);
+float ReadFloat(const char *base, int fieldOffset);
 unsigned char ReadByte(const char *base, int fieldOffset);
 template <class V> V *__cdecl CopyFloatVector4At(V *__restrict dst, const char *data, int offset);
 float *CopyFloatVector3(float *__restrict dst, const char *base, int offset);
