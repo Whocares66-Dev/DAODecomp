@@ -23,8 +23,7 @@
 #include <deque>
 
 // Preserve the calls made by the executable's VC8 hash_map subscript.
-template MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
-    const unsigned int &);
+template MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(const unsigned int &);
 
 template std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
     const MessageFactoryEntries::value_type &);
@@ -117,7 +116,7 @@ GuiExternal::SendMessageResult GuiExternal::BuildSendMessage(const GFxValue *arg
         SmartData::IAttribute *token = SmartData::TokenManager::Get()->Find(head, 0);
         if (token != 0)
         {
-            Messages::MessageReceiver *receiver = (Messages::MessageReceiver *)token->GetOwner();
+            Messages::MessageReceiver *receiver = static_cast<Messages::MessageReceiver *>(token->GetOwner());
             if (receiver != 0)
             {
                 Messages::Message *message = Messages::FromGFxValues(tail, args + 1, count - 1);

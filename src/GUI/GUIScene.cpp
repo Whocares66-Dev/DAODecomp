@@ -106,5 +106,5 @@ GUI::GUIScene::GUIScene(const ECBase::ECString &name, const ECBase::ECString &fi
     field_0xBF = 0;
     AddNamedMember(L"Filename", &filename);
     AddNamedMember(L"Cached", &cached);
-    Observe((&cached));
+    Observe(&cached);
 }

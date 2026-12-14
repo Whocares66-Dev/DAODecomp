@@ -173,19 +173,19 @@ ECBase::PoolCharString GUI::ScaleformResourceFile::s_path;
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
 bool GUI::ScaleformResourceFile::Flush()
 {
-    return 1;
+    return true;
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool GUI::ScaleformResourceFile::IsWritable()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
 bool GUI::ScaleformResourceFile::ChangeSize(int)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this body with GZLibFile::LTell (0x00916B00)

@@ -5,6 +5,7 @@
 #include "CancelPurchaseMessage.h"
 #include "ContentManager.h"
 #include "EclipseGame.h"
+#include "Game/ScriptConstants.h"
 #include "IGUISystem.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
@@ -135,7 +136,7 @@ bool GUI::GUIPurchaseConfirm::HandleMessage(const ::ConfirmPurchaseMessage &)
         IGUISystem *system = g_clientExoApp->GetGUISystem();
         if (system)
         {
-            system->CloseScene(0x32);
+            system->CloseScene(ScriptConst::GUI_LOGIN_CONNECTED);
         }
     }
     return result;
@@ -149,7 +150,7 @@ bool GUI::GUIPurchaseConfirm::HandleMessage(const ::CancelPurchaseMessage &)
         IGUISystem *system = g_clientExoApp->GetGUISystem();
         if (system)
         {
-            system->CloseScene(0x32);
+            system->CloseScene(ScriptConst::GUI_LOGIN_CONNECTED);
         }
     }
     if (EclipseGame::Get())
@@ -197,18 +198,13 @@ void GUI::GUIPurchaseConfirm::RegisterClass()
     }
 }
 
-static inline void RegisterPurchaseConfirmToken(const ECBase::ECString &name, GUI::GUIPurchaseConfirm *scene)
-{
-    SmartData::TokenManager::Get()->RegisterToken(name, scene);
-}
-
 // FUNCTION: 0x00724CE0 MessageFactoryRegistry::RegisterText<ConfirmPurchaseMessage>
 // FUNCTION: 0x00724DA0 MessageFactoryRegistry::RegisterText<CancelPurchaseMessage>
 
 // FUNCTION: 0x00724E60
 GUI::GUIPurchaseConfirm::GUIPurchaseConfirm() : GUIScene(L"PurchaseConfirm", L"PurchaseConfirm", 6, 0, 0x20)
 {
-    RegisterPurchaseConfirmToken(L"PurchaseConfirm", this);
+    SmartData::TokenManager::Get()->RegisterToken(L"PurchaseConfirm", this);
     MessageFactoryRegistry::Get()->RegisterText<ConfirmPurchaseMessage>(L"ConfirmPurchaseMessage");
     MessageFactoryRegistry::Get()->RegisterText<CancelPurchaseMessage>(L"CancelPurchaseMessage");
 }
