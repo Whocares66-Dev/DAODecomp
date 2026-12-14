@@ -101,8 +101,8 @@ static inline GuiMovie *const &CurrentMovie(const DefaultSet<GuiMovie *, LayerLe
 // FUNCTION: 0x00510850
 Input::AxisPoint *GUI::ScaleformManager::MouseToViewport(Input::AxisPoint *p)
 {
-    int local = 0x2b;
-    Input::Get()->AxisPair(p, &local);
+    int cursorAxis = 0x2b;
+    Input::Get()->AxisPair(p, &cursorAxis);
     Renderer::ScaleformRenderer *r = g_graphics->GetScaleformRenderer();
     if (r == 0 || !r->useFixedViewport)
     {
@@ -515,7 +515,7 @@ void GUI::ScaleformManager::HideMovie(const ECBase::ECString &name)
         Input::AxisPoint pos;
         pos.x = 0;
         pos.y = 0;
-        movie->SendMouseMove(&pos, 0);
+        movie->SendMouseMove(&pos, false);
         movie->Step(0.0f, 0.0f, false);
         movie->SetActive(false);
     }
@@ -599,17 +599,17 @@ void GUI::ScaleformManager::DeliverAllTokens(bool paused)
 // FUNCTION: 0x00511D20
 void GUI::ScaleformManager::UpdateAllLayouts()
 {
-    DefaultSet<GuiMovie *, LayerLess>::Iterator r;
-    movies.Begin(r);
-    if (r.second)
+    DefaultSet<GuiMovie *, LayerLess>::Iterator it;
+    movies.Begin(it);
+    if (it.second)
     {
         do
         {
-            GuiMovie *m = CurrentMovie(movies, r);
-            ResizeView(m->GetMovieView().GetPtr());
-            m->Invoke("MovieUtils.UpdateAllLayouts", 0, 0, 0);
-            movies.Next(r);
-        } while (r.second);
+            GuiMovie *movie = CurrentMovie(movies, it);
+            ResizeView(movie->GetMovieView().GetPtr());
+            movie->Invoke("MovieUtils.UpdateAllLayouts", 0, 0, 0);
+            movies.Next(it);
+        } while (it.second);
     }
 }
 
@@ -680,10 +680,10 @@ void GUI::ScaleformManager::DispatchMouseDown(int button, bool dblclick)
                 draggedMovies[i]->MouseDown(button, &pos, dblclick);
             }
         }
-        GuiMovie *pm = pressedMovie;
-        if (pm != 0 && pm != hovered)
+        GuiMovie *pressed = pressedMovie;
+        if (pressed != 0 && pressed != hovered)
         {
-            pm->MouseDown(button, &pos, dblclick);
+            pressed->MouseDown(button, &pos, dblclick);
         }
         if (hovered != 0)
         {

@@ -25,6 +25,15 @@ Functions that stay out of line (exe evidence: a `call` to the member where defa
 - InputBinding.cpp InputBinding::FirstKey / SecondKey (0x008910E0 / 0x008910F0): defined in the same unit as their
   callers; without noinline `Input::AxisPair` 0x00892670 inlines them and is 276 bytes against 278.
 - Console.cpp `std::vector<ECString>::empty()` noinline instantiation (Update calls it out of line).
+- src/GUI: GuiMovie.cpp (`_Erase` of the observer map for `DeleteValues` 0x00519230, `vector<GFxValue>::resize`
+  for `ProcessAddTokenObserverBatch` 0x0051A8B0), GUIPaperdoll.cpp (`vector<TattooEntry>::resize`,
+  `BuildTattooList` 0x00804390), GUIPaperdollScene.cpp (`pair<list<DirectoryEntry>::iterator,bool>` for
+  `HandleMessage` 0x007BB090; the three `HeadPreset` vector destructors for `~HeadPreset` 0x007BC080),
+  GUIScreenshots.cpp (the same pair, `RefreshData` 0x00721C30), ScaleformManager.cpp (the set-insert pair for seven
+  functions from `SetRunning` 0x005118C0, `MovieTree::_Erase` for `DeleteAll` 0x00512000, the string-list pair for
+  `LoadAtlasDescriptors` 0x00515A70), ScaleformRenderer.cpp (`PoolCharString::assign` for `LoadShaders` 0x00A21860)
+  and GUISystem.cpp (`SceneTree::_Erase`: no annotated function changes, but the unannotated
+  `DeletingMap<int, GUIScene *>::DeleteAll` inlines the first `_Erase` level without it).
 
 ## Helpers that must stay `__forceinline` (a by-value argument temporary is visible in the exe)
 
@@ -40,6 +49,11 @@ Functions that stay out of line (exe evidence: a `call` to the member where defa
 - Pool.cpp / StringPool.cpp GetBlockFlags / SetBlockFlags: hand-inlined `block->flags |= 2` changes
   `Pool::DebugReport` 0x004BA270 (cases 6/7: the exe loads the flags into a register and stores it back after
   `or`, 3 bytes longer than `or byte ptr`) and `StringPool::DebugReport` 0x004BB100. They are plain `inline` now.
+- GUIPaperdollScene.cpp: GetPropTotal, WriteAbilityList, WriteHeroicStats and WriteHeroStats stay out of line as plain
+  `inline` (`WriteHeroStatsXml` 0x007B8ED0 shrinks from 6425 bytes to 120-6377). WriteHeroStats written into its only
+  caller (also inside an extra block) swaps the stack slots of `filePath` and a string temporary (13 bytes differ).
+  The CameraWorkspace accessors (`UpdateCamera` 0x007B38A0) and ReadUniqueValues (`ReadCharFile` 0x007BA7F0) also
+  change their callers as plain `inline`.
 
 ## Volatile and barrier sites
 
@@ -48,6 +62,14 @@ Functions that stay out of line (exe evidence: a `call` to the member where defa
   moves by 0x11. The exe keeps three separate tails (+0x62, +0x73 and the shared fall-through target).
 - Cutscene.cpp ActionPlayAnimation::ApplyGadStep 0x007D92E0: the rotation-key address is built from two volatile
   loads (`gadRotation.data`, `gadRotation.offset`); `ListPointer::EntriesAt` there changes the register scheduling.
+- GUIPaperdoll.cpp GUIPaperdoll::LoadHeadPresetFile 0x00809F50: one `_ReadWriteBarrier()` before each of the two
+  string-list loops. The exe loop reloads `data`/`offset` at its top (0x00809FE0, `cmp ebx,[edx+eax]`). Without the
+  barriers 687 / 2735 bytes differ; a loop condition of `ReadCount(data, offset)`, `ListPointer::Count()` or
+  `*HeaderAt(data, offset)` gives 3049 bytes against 3033.
+- PortraitRenderer.cpp PortraitRenderer::Setup 0x007F3E20: `_ReadWriteBarrier()` before `s_counter++`. The exe loads
+  `s_namePrefix` (0x007F3F14) after the `scene` store at 0x007F3F0C; without the barrier the load of the local static
+  moves above the store (13 bytes differ). Folding the counter into the expression (`+ s_counter++` with an
+  `unsigned long` counter) keeps the counter load in place but not the prefix load.
 
 ## Removed this way (for reference)
 
@@ -79,14 +101,6 @@ call `key.ScriptVariableKey::ScriptVariableKey(table, &name, 1)` (3 sites; the s
 
 `sky[5..8] = atmosphere->v120..v150` is a 64-byte struct copy. Assigning `Math::Matrix4x4f` instead compiles 8 bytes longer;
 no ordinary 64-byte engine type copies the same way, so the local `SkyMatrix { int data[16]; }` stays.
-
-## Scaleform renderer (unmarked, tracked here until removed)
-
-- `src/GUI/ScaleformRenderer.cpp`, `Renderer::ScaleformRenderer::ApplyFillTexture` (0x00A20020): the
-  `texgenX[stage]` argument of the first `SetShaderParameterData` call is read through a
-  `static_cast<D3DDriver::ShaderParameter *const volatile &>`. Without the volatile reference the compiler
-  hoists the argument loads above the float stores (60 bytes differ). Remove it once the function matches
-  without it.
 
 Each entry: where, why it is needed, what removes it.
 
