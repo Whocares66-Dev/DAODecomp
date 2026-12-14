@@ -3968,27 +3968,38 @@ int CCArea::SpatialQueryNode(IKDNode *node, ECBase::ECDynArray<CreatureTreeEntry
             distanceToSplit = split - center->y;
         queryBranchesVisited++;
         float distanceToSplitSquared = distanceToSplit * distanceToSplit;
+        struct Query
+        {
+            CCArea *area;
+            ECBase::ECDynArray<CreatureTreeEntry> *result;
+            RoomMask *roomMask;
+            const Math::Vector4f *center;
+            float radius2;
+
+            __forceinline int Visit(IKDNode *child) const
+            {
+                return area->SpatialQueryNode(child, result, roomMask, center, radius2);
+            }
+        };
+        const Query query = {this, result, roomMask, center, radius2};
+
         int matches;
         if (distanceToSplit >= 0.0f)
         {
-            matches = SpatialQueryNode(branch->left, result, roomMask, center, radius2);
+            matches = query.Visit(branch->left);
             if (distanceToSplitSquared <= radius2)
             {
                 queryBranchesVisited++;
-                IKDNode *farChild = branch->right;
-                RoomMask *farMask = static_cast<RoomMask *volatile &>(roomMask);
-                matches += SpatialQueryNode(farChild, result, farMask, center, radius2);
+                matches += query.Visit(branch->right);
             }
         }
         else
         {
-            matches = SpatialQueryNode(branch->right, result, roomMask, center, radius2);
+            matches = query.Visit(branch->right);
             if (distanceToSplitSquared <= radius2)
             {
                 queryBranchesVisited++;
-                IKDNode *farChild = branch->left;
-                RoomMask *farMask = static_cast<RoomMask *volatile &>(roomMask);
-                matches += SpatialQueryNode(farChild, result, farMask, center, radius2);
+                matches += query.Visit(branch->left);
             }
         }
         return matches;
