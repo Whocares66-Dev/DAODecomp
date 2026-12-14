@@ -3165,7 +3165,7 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(Gff4::StructReader *file, bool applyR
             Gff4::StructReader element = vectors.GetStructElement(i);
             if (element.dataPtr != 0)
             {
-                HeadPreset::MaterialVector vector(Math::VectorUA4f::Uninitialized);
+                HeadPreset::MaterialVector vector;
                 vector.material = element.ReadWStringById(Gff4::FieldId::MorphMatNodeName, ECBase::ECString());
                 vector.parameter = element.ReadWStringById(Gff4::FieldId::MorphMatParamName, ECBase::ECString());
                 vector.component = ReadDwordField(element, Gff4::FieldId::MorphMatParamIndex, 0);

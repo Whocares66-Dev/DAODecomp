@@ -44,9 +44,6 @@ class HeadPreset
         MaterialVector() : vector(Math::VectorUA4f::Uninitialized)
         {
         }
-        explicit MaterialVector(Math::VectorUA4f::Initialization init) : vector(init)
-        {
-        }
         ECBase::ECString material;  // +0x0
         ECBase::ECString parameter; // +0x1C
         int component;              // +0x38
