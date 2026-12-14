@@ -43,7 +43,7 @@ class GFxTask : public GRefCountBase<GFxTask>
     volatile TaskState CurrentState;
 
   public:
-    __forceinline GFxTask(TaskId idArg = Id_Unknown) : ThisTaskId(idArg), CurrentState(State_Idle)
+    GFxTask(TaskId idArg = Id_Unknown) : ThisTaskId(idArg), CurrentState(State_Idle)
     {
         SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
     }
