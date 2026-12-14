@@ -866,18 +866,20 @@ void CCModule::RegisterEventListener(unsigned int listener, int eventType)
     {
         entry = new EventListener();
         entry->eventType = eventType;
+        bool inserted = false;
         for (unsigned int i = 0; i < eventListeners.size(); ++i)
         {
             EventListener *cur = eventListeners[i];
             if (cur != 0 && eventType < cur->eventType)
             {
                 eventListeners.InsertAt(entry, i);
-                goto done;
+                inserted = true;
+                break;
             }
         }
-        eventListeners.push_back(entry);
+        if (!inserted)
+            eventListeners.push_back(entry);
     }
-done:
     unsigned int id = listener;
     entry->objects.push_back(id);
 }

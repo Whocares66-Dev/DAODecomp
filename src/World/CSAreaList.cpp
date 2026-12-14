@@ -364,8 +364,7 @@ int CSAreaList::CollectPRCScripts()
     }
 
     int added = parts.AddMatchingParts(&names, false);
-    if (added == 0)
-        goto finished;
+    if (added != 0)
     {
         int count = parts.rowCount;
         int col1 = parts.M2DA::FindColumn(0xf41e4134);
@@ -387,7 +386,6 @@ int CSAreaList::CollectPRCScripts()
             }
         }
     }
-finished:
     return prcScripts.size();
 }
 
