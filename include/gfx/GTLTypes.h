@@ -252,7 +252,7 @@ template <class C, class Base> class garray_base
         }
     }
 
-    GINLINE void insert(UPInt index, const C &val = C())
+    void insert(UPInt index, const C &val = C())
     {
         GASSERT(index <= Size_);
 

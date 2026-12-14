@@ -29,15 +29,6 @@
 #include <string.h>
 #include <wchar.h>
 
-template __declspec(noinline) void GTL::garray_base<
-    GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(UPInt,
-                                                                                  const GFxTextKeyMap::KeyMapEntry &);
-
-template __declspec(noinline) void GTL::garray_base<
-    GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>,
-    GTL::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> > >::
-    insert(UPInt, const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
-
 const GASNameFunction g_gasTextFieldFunctionTable[] = {
     {"appendText", &GASTextFieldProto::appendText},
     {"appendHtml", &GASTextFieldProto::appendHtml},

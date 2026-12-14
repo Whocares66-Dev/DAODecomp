@@ -7,11 +7,6 @@
 // The paragraph array is resized by GFxStyledText.cpp (0x0098C1B0).
 extern template void GFxStyledText::ParagraphArrayType::resize_impl(UPInt);
 
-template __declspec(noinline) void GTL::garray_base<
-    GFxTextDocView::ImageSubstitutor::Element,
-    GTL::garray<GFxTextDocView::ImageSubstitutor::Element> >::insert(UPInt,
-                                                                     const GFxTextDocView::ImageSubstitutor::Element &);
-
 #define GFX_BULLET_CHAR_CODE 0x25CF
 #define GFX_BULLET_CHAR_ADVANCE 15
 #define GFX_BULLET_PARA_INDENT 20

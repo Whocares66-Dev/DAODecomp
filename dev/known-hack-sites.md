@@ -303,12 +303,13 @@ Each was tried by removing the construct and comparing per function with daochec
   instantiation inlines the double and int pushes (1051 bytes against 919); the GASString and NULLTYPE pushes stay
   out of line on their own. `GAS_InvokeParsed` 0x009376C0 in GFxAction.cpp inlines the
   first three pushes and call the rest, so Push itself is inline and the difference is the caller's inline budget.
-- GFxDisplayList.cpp `noinline` `garray_base<DisplayEntry>::insert`: SwapDepths 0x009DB280 and AddDisplayObject
-  0x009DB470 call insert (0x009DB200). `insert` is `GINLINE` (`__forceinline`) in GTLTypes.h. As plain `inline`
-  DisplayList, MovieRoot, StyledText, TextDocView, TextField, TextHighlighter and TextLineBuffer match without the
-  noinline instantiations, but `GFxButtonCharacterDef::Read` 0x0096FAC0 inlines both of its inserts in the exe and
-  calls them out of line (890 bytes against 1216; with an implicit GFxButtonRecord copy constructor only the
-  second stays out of line, 1056 bytes).
+- Removed: the seven `noinline` `garray_base<T>::insert` instantiations (DisplayList, StyledText x2, TextDocView,
+  TextField x2, TextHighlighter, TextLineBuffer). `insert` is a plain member of `garray_base` and `GFxButtonRecord`
+  has the implicit copy constructor (the forced one made `insert<GFxButtonRecord>` too large to expand at any
+  weight). That `insert` expands from weight 2 and is called at 1. `GFxButtonCharacterDef::Read` 0x0096FAC0 finds the
+  insertion point with `for (i = 0; i < size(); i++) if (layer > r.layer) break;`: the `for` keeps its weight for
+  the `insert` after it, so both inserts expand as in the exe; the `while (i < size() && ...)` form left the second
+  one called.
 - GFxFontCompactor.cpp `noinline` `GPodBVector<UByte, 12>::push_back`: without it
   `GFxPathDataEncoder::WriteLine` 0x009D8F50 inlines the pushes (827 bytes against 649).
 - GFxMovieRoot.cpp `ProcessLoadVars` 0x00956640: `#pragma inline_depth(1)` and the LocationInfo built by placement

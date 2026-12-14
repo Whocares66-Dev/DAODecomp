@@ -280,9 +280,12 @@ void GFxButtonCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
             GFxButtonRecord r;
             if (!r.Read(p, tagType))
                 break;
-            UInt i = 0;
-            while (i < ButtonRecords.size() && ButtonRecords[i].ButtonLayer <= r.ButtonLayer)
-                i++;
+            UInt i;
+            for (i = 0; i < ButtonRecords.size(); i++)
+            {
+                if (ButtonRecords[i].ButtonLayer > r.ButtonLayer)
+                    break;
+            }
             ButtonRecords.insert(i, r);
         }
 
@@ -317,9 +320,12 @@ void GFxButtonCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
             GFxButtonRecord r;
             if (!r.Read(p, tagType))
                 break;
-            UInt i = 0;
-            while (i < ButtonRecords.size() && ButtonRecords[i].ButtonLayer <= r.ButtonLayer)
-                i++;
+            UInt i;
+            for (i = 0; i < ButtonRecords.size(); i++)
+            {
+                if (ButtonRecords[i].ButtonLayer > r.ButtonLayer)
+                    break;
+            }
             ButtonRecords.insert(i, r);
         }
 

@@ -8,10 +8,6 @@
 #include "gfx/GMath2D.h"
 #include "gfx/GRenderer.h"
 
-template __declspec(noinline) void GTL::garray_base<
-    GFxTextLineBuffer::Line *, GTL::garray<GFxTextLineBuffer::Line *> >::insert(UPInt,
-                                                                                GFxTextLineBuffer::Line *const &);
-
 static const GRenderer::VertexXY16i s_emptyCharBox[] = {{32, 32}, {480, 32}, {480, -656}, {32, -656}, {32, 32}};
 
 const GFxTextLineBuffer::Line *GFxTextLineBuffer::GetLine(UInt lineIdxArg) const

@@ -100,11 +100,6 @@ class GFxButtonRecord
     GFxButtonRecord() : Flags(0)
     {
     }
-    GINLINE GFxButtonRecord(const GFxButtonRecord &src)
-        : ButtonMatrix(src.ButtonMatrix), ButtonCxform(src.ButtonCxform), CharacterId(src.CharacterId),
-          ButtonLayer(src.ButtonLayer), BlendMode(src.BlendMode), Flags(src.Flags)
-    {
-    }
 
     enum MouseState
     {
