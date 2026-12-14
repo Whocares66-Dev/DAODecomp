@@ -3226,9 +3226,8 @@ bool CCCreature::CanBleed()
 int CCCreature::GetDecayBehaviour()
 {
     C2DASource *table = g_rules->gdaStore->FindTable(2);
-    unsigned short row = appearance->appearanceType;
-    int result;
-    result = 0;
+    const unsigned short row = appearance->appearanceType;
+    int result = 0;
     table->GetIntByRowId(row, 0x98BFB469, &result);
     return result;
 }
@@ -3271,30 +3270,17 @@ void CCCreature::FillCastRecordFromEffect(CDataArrays *effect)
 // FUNCTION: 0x006A3BC0
 void CCCreature::PlaceObstacle()
 {
-    if (!IsDead() && active != 0)
+    if (!IsDead() && active)
     {
-        unsigned char flagB;
-        if (movementController.state == 2)
-            flagB = 1;
-        else
-        {
-            flagB = 0;
-            if (movementController.state == 1)
-                flagB = 1;
-        }
-        Movement()->SetObstacle(&position, areaId, ghost != 0, flagB);
+        const bool moving = movementController.state == 2 || movementController.state == 1;
+        Movement()->SetObstacle(&position, areaId, ghost != 0, moving);
     }
 }
 
 // FUNCTION: 0x006A3C30
 int CCCreature::GetWeaponStyle()
 {
-    CCCombatData *pCVar1 = combatData;
-    if (pCVar1 != 0)
-    {
-        return pCVar1->weaponStyle;
-    }
-    return 0;
+    return combatData ? combatData->weaponStyle : 0;
 }
 
 // FUNCTION: 0x006A3C50
