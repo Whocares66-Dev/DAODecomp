@@ -763,8 +763,8 @@ PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
     for (unsigned int i = 0; i < record.v294.size(); ++i)
     {
         preRequisites.GetValueAddress()->push_back(record.v294[i].productId);
-        preRequisiteMicroContentIds.GetValueAddress()->push_back(record.v294[i].w00);
-        preRequisiteTitles.GetValueAddress()->push_back(record.v294[i].w24);
+        preRequisiteMicroContentIds.GetValueAddress()->push_back(record.v294[i].microContentId);
+        preRequisiteTitles.GetValueAddress()->push_back(record.v294[i].title);
     }
     name.NotifyObservers();
     microContentId.NotifyObservers();
@@ -851,8 +851,8 @@ PRCOffer::PRCOffer(AddInItem *record)
     for (unsigned int i = 0; i < record->v1b0.size(); ++i)
     {
         prerequisites.GetValueAddress()->push_back(record->v1b0[i].productId);
-        prerequisiteMicroContentIds.GetValueAddress()->push_back(record->v1b0[i].w00);
-        prerequisiteTitles.GetValueAddress()->push_back(record->v1b0[i].w24);
+        prerequisiteMicroContentIds.GetValueAddress()->push_back(record->v1b0[i].microContentId);
+        prerequisiteTitles.GetValueAddress()->push_back(record->v1b0[i].title);
     }
 
     title.NotifyObservers();
@@ -1452,7 +1452,7 @@ int ContentManager::ValidatePurchase()
         bool installed = false;
         for (unsigned j = 0; j < addIns->GetCount(); ++j)
         {
-            if (prerequisites[itemIndex].w00 == (*addIns)[j].uid)
+            if (prerequisites[itemIndex].microContentId == (*addIns)[j].uid)
             {
                 installed = true;
                 break;
@@ -1462,7 +1462,7 @@ int ContentManager::ValidatePurchase()
         {
             OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
             DADM *downloadManager = &features->dadm;
-            if (downloadManager && downloadManager->HasOffer(L"dragonage_na", prerequisites[itemIndex].w00))
+            if (downloadManager && downloadManager->HasOffer(L"dragonage_na", prerequisites[itemIndex].microContentId))
                 installed = true;
         }
         if (!installed)

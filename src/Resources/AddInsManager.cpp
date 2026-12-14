@@ -944,16 +944,16 @@ void AddInsManager::ParsePrereqItem(const TiXmlAttribute *first_attribute, const
             }
             else if (strcmp(name, "microContentID") == 0)
             {
-                item.w00 = text;
+                item.microContentId = text;
                 flags |= 2;
             }
             else if (strcmp(name, "Title") == 0)
             {
-                item.w24 = text;
+                item.title = text;
                 const ECBase::ECString &loc = ReadLocalizedText(element);
                 if (!loc.empty())
                 {
-                    item.w24 = loc;
+                    item.title = loc;
                 }
                 flags |= 4;
             }
@@ -990,7 +990,7 @@ void AddInsManager::ParsePrereqItemWithStrref(const TiXmlAttribute *first_attrib
             }
             else if (strcmp(name, "microContentID") == 0)
             {
-                item.w00 = text;
+                item.microContentId = text;
                 flags |= 2;
             }
             else if (strcmp(name, "strref") == 0)
@@ -1000,7 +1000,7 @@ void AddInsManager::ParsePrereqItemWithStrref(const TiXmlAttribute *first_attrib
             }
             else if (strcmp(name, "Title") == 0)
             {
-                item.w24 = text;
+                item.title = text;
                 flags |= 8;
             }
             else
@@ -1322,7 +1322,7 @@ void AddInsManager::EnableAddIn(const ECBase::ECString &name, unsigned char recu
             {
                 for (unsigned j = 0; j < record.v294.size(); ++j)
                 {
-                    EnableAddIn(record.v294[j].w00, 1, 1);
+                    EnableAddIn(record.v294[j].microContentId, 1, 1);
                 }
             }
         }
@@ -1362,7 +1362,7 @@ void AddInsManager::Disable(const ECBase::ECString &name, unsigned char recurse,
                 {
                     for (unsigned k = 0; k < (*this)[j].v294.size(); ++k)
                     {
-                        if ((*this)[j].v294[k].w00.ToLowerAscii() == name.ToLowerAscii())
+                        if ((*this)[j].v294[k].microContentId.ToLowerAscii() == name.ToLowerAscii())
                             Disable((*this)[j].uid, 1, 1);
                     }
                 }

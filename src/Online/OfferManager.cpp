@@ -876,18 +876,18 @@ void AddInItem::ParsePrereqItem(const TiXmlAttribute *element, const TiXmlElemen
             }
             else if (!strcmp(name, "microContentID"))
             {
-                info.w00 = text;
+                info.microContentId = text;
                 state |= 2;
             }
             else if (!strcmp(name, "Title"))
             {
                 {
                     ECBase::ECString title(text);
-                    info.w24 = title;
+                    info.title = title;
                 }
                 ECBase::ECString b = OfferManager::GetOfferXmlText(context);
                 if (b.size())
-                    info.w24 = b;
+                    info.title = b;
                 state |= 4;
             }
             else
