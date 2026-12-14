@@ -937,7 +937,7 @@ inline Vector3f Negated(const Vector3f &a)
 
 inline Vector3f Scaled(const Vector3f &axis, float factor)
 {
-    return Vector3f(axis.x * factor, axis.y * factor, axis.z * factor);
+    return axis * factor;
 }
 
 inline const float *Coordinates(const Vector3f &point)

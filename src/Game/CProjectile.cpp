@@ -103,7 +103,7 @@ static inline const float *Coordinates(const Vector3f &v)
 
 static inline Vector3f ScaleDirection(const Vector3f &v, float width)
 {
-    return Vector3f(v.x * width, v.y * width, v.z * width);
+    return v * width;
 }
 
 // From src/Game/0x007E67F0_CProjectile_PlaySurfaceHitSound.cpp
