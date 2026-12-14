@@ -69,7 +69,7 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
         {
         }
         // 0x005693A0: copies translation x/y/z as floats (fld/fstp), then remaining fields.
-        inline __declspec(noinline) NodeInfo &operator=(const NodeInfo &other)
+        NodeInfo &operator=(const NodeInfo &other)
         {
             translation.x = other.translation.x;
             translation.y = other.translation.y;
@@ -81,15 +81,15 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
             material = other.material;
             return *this;
         }
-        virtual void GetMemoryFootprint(int *main, int *other); // 0x005690B0
-        void VisitResources(Graphics::MemoryFootprintTally *visitor);                     // 0x00569110
-        void ApplyMaterialParams(Graphics::MaterialObjectInstance *instance, bool flag);    // 0x005696E0
-        void Release(Graphics::GraphicsDriver *manager);                            // 0x00569500 (~Morph passes its manager)
+        virtual void GetMemoryFootprint(int *main, int *other);                          // 0x005690B0
+        void VisitResources(Graphics::MemoryFootprintTally *visitor);                    // 0x00569110
+        void ApplyMaterialParams(Graphics::MaterialObjectInstance *instance, bool flag); // 0x005696E0
+        void Release(Graphics::GraphicsDriver *manager); // 0x00569500 (~Morph passes its manager)
         void Write(Gff4::FlatRef *ref, const ECBase::ECString &name, const NodeTemplates &templates); // 0x0056CEF0
         void WriteXML(WideStringStream *stream,
-                      const ECBase::ECString &name);                                 // 0x0056B500
+                      const ECBase::ECString &name);                                                   // 0x0056B500
         ECBase::ECDynArray<Math::VectorUA4f> *FindVector4ArrayParameter(const ECBase::ECString *name); // 0x00569090
-        Vector3 translation;                                                         // +0x04
+        Vector3 translation;                                                                           // +0x04
         Graphics::VertexRenderStream *vertexStream; // +0x10 (MorphNodeXMLBuilder stores CreateVertexStream's result)
         VertexElement *vertexDeclaration;           // +0x14
         unsigned int vertexCount;                   // +0x18
@@ -97,13 +97,13 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
         Graphics::MaterialObject *material;         // +0x20 (FindVector4ArrayParameter 0x00569090)
     };
 
-    explicit Morph(Graphics::GraphicsDriver *manager);                          // 0x0056EB00
-    virtual ~Morph();                                       // 0x0056EC40
-    virtual void GetMemoryFootprint(int *main, int *other); // 0x00569CD0
-    void VisitResources(Graphics::MemoryFootprintTally *visitor);                     // 0x00569680
-    void AddTargets(const GUI::HeadPreset *preset);                    // 0x005701A0
-    void ApplyMaterialParameters(const GUI::HeadPreset *preset);       // 0x00570B30
-    bool HasNode(const ECBase::ECString *name);             // 0x00571B30
+    explicit Morph(Graphics::GraphicsDriver *manager);            // 0x0056EB00
+    virtual ~Morph();                                             // 0x0056EC40
+    virtual void GetMemoryFootprint(int *main, int *other);       // 0x00569CD0
+    void VisitResources(Graphics::MemoryFootprintTally *visitor); // 0x00569680
+    void AddTargets(const GUI::HeadPreset *preset);               // 0x005701A0
+    void ApplyMaterialParameters(const GUI::HeadPreset *preset);  // 0x00570B30
+    bool HasNode(const ECBase::ECString *name);                   // 0x00571B30
     ObjectNodeBlueprint *FindBlueprintNode(const Multithreading::SynchSafePointer<ObjectBlueprint> &blueprintHandle,
                                            const ECBase::ECString &name); // 0x0056B400
     bool WriteXML(WideStringStream &stream);                              // 0x0056C6F0
@@ -118,8 +118,8 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
     ECBase::ECString name; // +0x08 (AddMorphTargets assigns it with
                            // ECString::operator= 0x004C2AB0)
     typedef ECBase::ECHashMap<ECBase::ECString, NodeInfo> NodeMap;
-    NodeMap nodes;                                                          // +0x24 (ApplyMorph's Find on +0x24)
-    Graphics::GraphicsDriver *manager;                                      // +0x8C (the constructor's argument)
+    NodeMap nodes;                                      // +0x24 (ApplyMorph's Find on +0x24)
+    Graphics::GraphicsDriver *manager;                  // +0x8C (the constructor's argument)
     ECBase::ECDynArray<ECBase::ECString> partNames;     // +0x90 (count constructor 0x0040D670)
     ECBase::ECDynArray<ECBase::ECString> tintFileNames; // +0xA0
     struct TargetNode
