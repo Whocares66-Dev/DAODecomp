@@ -89,20 +89,13 @@ int GdaStore::DeleteNamedTables()
 // FUNCTION: 0x004DF940
 void GdaStore::DeleteIndexedTables()
 {
-    int i = 0;
-    if (tableSlotCount > 0)
+    for (int i = 0; i < tableSlotCount; ++i)
     {
-        do
+        if (tableSlots[i])
         {
-            if (tableSlots[i] != 0)
-            {
-                C2DASource *table = tableSlots[i];
-                if (table != 0)
-                    delete table;
-                tableSlots[i] = 0;
-            }
-            ++i;
-        } while (i < tableSlotCount);
+            delete tableSlots[i];
+            tableSlots[i] = 0;
+        }
     }
     nameMap.entries.clear();
 }
@@ -123,7 +116,7 @@ ECResMan::NameList::~NameList()
 // FUNCTION: 0x004DFE00 std::list<ECBase::ECString>::push_front
 
 // FUNCTION: 0x004DFEC0
-template <> inline __declspec(noinline) void std::list<ECBase::ECString>::merge(std::list<ECBase::ECString> &_Right)
+template <> inline void std::list<ECBase::ECString>::merge(std::list<ECBase::ECString> &_Right)
 {
     if (&_Right != this)
     {
@@ -172,11 +165,7 @@ void GdaStore::BuildTable(int slot, ECBase::ECString &worksheetName, ECResMan::N
     M2DA *table = new M2DA(worksheetName);
     if (table->AddMatchingParts(&fileList, false) < 0)
     {
-        if (table != 0)
-        {
-            delete table;
-            return;
-        }
+        delete table;
     }
     else
     {
@@ -229,7 +218,7 @@ void GdaStore::Load()
             int id;
             if (GetRowWorksheet(i, &worksheet) == true && worksheet.length() > 0 && GetRowId(i, &id) == true)
             {
-                if ((unsigned int)(id - 0x2711) <= 0x3e6)
+                if (id >= 10001 && id <= 10999)
                 {
                     one.Clear();
                     one.push_front(worksheet + L".gda");
@@ -255,13 +244,13 @@ int GdaStore::LoadEnvironmentTables()
     names.GetFirst(&position);
     while (position.second)
     {
-        ECBase::ECString *name = position.second ? &*position.first : &names.defaultValue;
-        unsigned int length = name->GetLength();
+        const ECBase::ECString &name = position.second ? *position.first : names.defaultValue;
+        unsigned int length = name.GetLength();
         if (length != 0)
         {
-            ECBase::ECString stem = name->CheckedSubstring(0, length - 4);
+            ECBase::ECString stem = name.CheckedSubstring(0, length - 4);
             unsigned int key = stem.Trim(L" \t").ToLowerAscii().Crc32();
-            G2DA *table = new G2DA(*name);
+            G2DA *table = new G2DA(name);
             if (table->Load())
             {
                 environmentTables.entries[key] = table;
