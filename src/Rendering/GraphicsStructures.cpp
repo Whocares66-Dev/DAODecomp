@@ -1037,7 +1037,6 @@ namespace GraphicsStructures
 unsigned short s_frameStamp = 1; // 0x00BF8510
 int s_primitiveTopologies[7] = {TriangleList, TriangleStrip, TriangleFan, LineList, LineStrip, LineStrip, PointList};
 float s_primitivePointSize = 100.0f;
-unsigned int ClothWindRandomSeed;
 
 // FUNCTION: 0x00559260
 Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size,
