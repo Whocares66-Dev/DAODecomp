@@ -262,14 +262,12 @@ void LodBand::EvictOverBudget()
             return;
         LodEntry best;
         best.weight = -1.0f;
-        Map<unsigned int, LodEntry>::Iterator it((Map<unsigned int, LodEntry>::Iterator::UninitTag()));
-        entries.Begin(it);
-        while (it.valid)
+        Map<unsigned int, LodEntry>::Iterator it;
+        for (entries.Begin(it); it.valid; entries.Next(it))
         {
             const LodEntry cur = entries.Value(it);
             if (cur.weight > best.weight)
                 best = cur;
-            entries.Next(it);
         }
         if (best.IsIdSet())
             RemoveObject(best.id, 1);

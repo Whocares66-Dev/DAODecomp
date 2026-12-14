@@ -52,12 +52,6 @@ template <class K, class V> class Map
         Iterator() : valid(false)
         {
         }
-        struct UninitTag
-        {
-        };
-        explicit Iterator(UninitTag)
-        {
-        }
     };
     Iterator TryFind(const K &key); // 0x004F2F00
     Iterator Find(const K &key);    // 0x004FF0E0 (the same body as TryFind)
@@ -102,7 +96,7 @@ template <class K, class V> class Map
     Iterator Begin()
     {
         bool nonempty = entries.size() != 0;
-        Iterator first((typename Iterator::UninitTag()));
+        Iterator first;
         if (nonempty)
         {
             first.it = entries.begin();

@@ -1903,7 +1903,7 @@ typedef Map<unsigned, unsigned> AbilityMap;
 
 static inline AbilityMap::Iterator BeginAttributes(AbilityMap &map)
 {
-    AbilityMap::Iterator first((AbilityMap::Iterator::UninitTag()));
+    AbilityMap::Iterator first;
     if (map.entries.size() == 0)
         first.valid = false;
     else

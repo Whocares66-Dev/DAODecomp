@@ -757,7 +757,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
     {
         typedef PlotDestinations::Iterator Iterator;
         PlotDestinations *destinations = &plotDestinationMap;
-        Iterator cursor((Iterator::UninitTag()));
+        Iterator cursor;
         destList.ResizeList(destinations->entries.size());
         if (destinations->entries.size() == 0)
         {
@@ -1183,17 +1183,9 @@ void Journal::RebuildPlotDestinations()
         {
             unsigned area = player->GetControlledCreatureAreaId();
             typedef PlotDestinations::Iterator Iterator;
-            Iterator cursor((Iterator::UninitTag()));
+            Iterator cursor;
             const PlotDestinations::Tree &tree = plotDestinationMap.entries;
-            if (!tree.empty())
-            {
-                cursor.it = plotDestinationMap.entries.begin();
-                cursor.valid = true;
-            }
-            else
-            {
-                cursor.valid = false;
-            }
+            plotDestinationMap.Begin(cursor);
             while (cursor.valid)
             {
                 PlotDestinations::Tree::iterator it = cursor.it;

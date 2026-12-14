@@ -127,9 +127,8 @@ void TexManager::TexturePool::DestroyFreeTextures(int limit)
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     int destroyed = 0;
-    ShapeTable::Iterator cursor((ShapeTable::Iterator::UninitTag()));
-    shapes.Begin(cursor);
-    while (cursor.valid)
+    ShapeTable::Iterator cursor;
+    for (shapes.Begin(cursor); cursor.valid; shapes.Next(cursor))
     {
         PoolEntries &entries = cursor.valid ? *shapes.ValuePtr(cursor) : shapes.defaultValue;
         for (unsigned index = 0; index < entries.size(); ++index)
@@ -151,7 +150,6 @@ void TexManager::TexturePool::DestroyFreeTextures(int limit)
                 }
             }
         }
-        shapes.Next(cursor);
     }
 }
 
@@ -181,7 +179,7 @@ void TexManager::TexturePool::ReleaseTexture(Graphics::TextureInternal *ptr)
 
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    ShapeTable::Iterator found((ShapeTable::Iterator::UninitTag()));
+    ShapeTable::Iterator found;
     found = shapes.TryFind(shape);
     if (found.valid)
     {
@@ -317,7 +315,7 @@ Graphics::TextureInternal *TexManager::TexturePool::AcquireTexture(int width, in
         return CreatePooledDeviceTexture(&shape, renderer);
     }
 
-    ShapeTable::Iterator r((ShapeTable::Iterator::UninitTag()));
+    ShapeTable::Iterator r;
     r = shapes.TryFind(shape);
     if (r.valid)
     {

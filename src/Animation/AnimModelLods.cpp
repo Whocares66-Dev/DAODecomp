@@ -231,64 +231,6 @@ static inline void QueueModel(AnimModelLods &owner, Graphics::IBaseObject *&mode
     model = 0;
 }
 
-static inline bool FirstModel(ModelCollection &models, ModelCollection::Iterator &position)
-{
-    if (!models.entries.empty())
-    {
-        position.it = models.entries.begin();
-        position.valid = true;
-        return true;
-    }
-    return false;
-}
-
-static inline bool NextModel(ModelCollection &models, ModelCollection::Iterator &position)
-{
-    if (!position.valid)
-        return false;
-    ++position.it;
-    if (position.it == models.entries.end())
-        return false;
-    return position.valid;
-}
-
-static __forceinline void DiscardCurrentModel(AnimModelLods &owner, ModelCollection::Iterator &position)
-{
-    if (FirstModel(owner.mapA, position))
-    {
-        do
-        {
-            if (owner.mapA.Value(position) == owner.currentModel)
-            {
-                owner.mapA.Erase(position);
-                break;
-            }
-        } while (NextModel(owner.mapA, position));
-    }
-    QueueModel(owner, owner.currentModel);
-}
-
-static __forceinline void RecycleCurrentModel(AnimModelLods &owner, ModelCollection::Iterator &position)
-{
-    if (FirstModel(owner.mapA, position))
-    {
-        do
-        {
-            if (owner.mapA.Value(position) == owner.currentModel)
-                return;
-        } while (NextModel(owner.mapA, position));
-    }
-    ILodRecycler *recycler = ILodRecycler::s_instance;
-    bool canRecycle = recycler && recycler->AcquireObject(owner.ownerLodLevel, owner.currentModel->slot15());
-    if (!canRecycle)
-    {
-        QueueModel(owner, owner.currentModel);
-        return;
-    }
-    if (!owner.mapB.Insert(owner.ownerLodLevel, owner.currentModel))
-        QueueModel(owner, owner.currentModel);
-}
-
 // FUNCTION: 0x00A67CF0
 void AnimModelLods::ReleaseModelLod(int level)
 {
@@ -312,11 +254,43 @@ void AnimModelLods::ReleaseCurrentModel(bool recycle)
         if (scene)
             scene->RemoveObject(currentModel, false);
 
-        ModelCollection::Iterator position((ModelCollection::Iterator::UninitTag()));
+        ModelCollection::Iterator position;
         if (!recycle)
-            DiscardCurrentModel(*this, position);
+        {
+            for (mapA.Begin(position); position.valid; mapA.Next(position))
+            {
+                if (mapA.Value(position) == currentModel)
+                {
+                    mapA.Erase(position);
+                    break;
+                }
+            }
+            QueueModel(*this, currentModel);
+        }
         else
-            RecycleCurrentModel(*this, position);
+        {
+            bool retained = false;
+
+            for (mapA.Begin(position); position.valid; mapA.Next(position))
+            {
+                if (mapA.Value(position) == currentModel)
+                {
+                    retained = true;
+                    break;
+                }
+            }
+            if (!retained)
+            {
+                ILodRecycler *recycler = ILodRecycler::s_instance;
+                bool canRecycle = recycler && recycler->AcquireObject(ownerLodLevel, currentModel->slot15());
+                if (!canRecycle)
+                {
+                    QueueModel(*this, currentModel);
+                }
+                else if (!mapB.Insert(ownerLodLevel, currentModel))
+                    QueueModel(*this, currentModel);
+            }
+        }
     }
     currentModel = 0;
 }

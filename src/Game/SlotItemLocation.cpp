@@ -98,30 +98,11 @@ unsigned int SlotItemLocation::GetItemIdAt(int slot)
 // FUNCTION: 0x007F4FD0
 unsigned char SlotItemLocation::ContainsItem(CCItem *item)
 {
-    SlotMap::Iterator current((SlotMap::Iterator::UninitTag()));
-    SlotEntries::const_iterator &it = current.it;
-    const SlotEntries *entries = &slots.entries;
-    if (!entries->empty())
+    SlotMap::ConstIterator current;
+    for (slots.Begin(current); current.valid; slots.Next(current))
     {
-        it = entries->begin();
-        current.valid = true;
-        while (current.valid)
-        {
-            CCItem *const &value = current.valid ? it->second : slots.defaultValue;
-            if (value == item)
-            {
-                return true;
-            }
-            if (!current.valid)
-            {
-                break;
-            }
-            ++it;
-            if (it == entries->end())
-            {
-                return false;
-            }
-        }
+        if (slots.Value(current) == item)
+            return true;
     }
     return false;
 }
