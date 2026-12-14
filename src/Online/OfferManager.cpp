@@ -22,7 +22,6 @@
 #include "IGUISystem.h"
 #include "CClientExoApp.h"
 #include "CCParty.h"
-#include "dao_vc8_intrin.h"
 #include "ECResMan/ResMan.h"
 #include "OnlineFeatures.h"
 #include "PRCGUIShared.h"
@@ -40,8 +39,6 @@
 #include <algorithm>
 #include <stdlib.h>
 #include <string.h>
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 // File-scope constants in .rdata (0x00AEC328..0x00AEC33B).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -135,16 +132,19 @@ bool OfferManager::AddOfferSource(const ECBase::ECString *a, const ECBase::ECStr
 // FUNCTION: 0x00497A30
 bool OfferManager::ReleaseOfferSource(const ECBase::ECString &name)
 {
+    bool result = true;
     if (!ECResMan::Manager()->ReleaseSource(ECBase::ECString(L"OFFERS:") + name))
     {
-        return false;
+        result = false;
     }
-    if (!ECResMan::Manager()->ReleaseSource(ECBase::ECString(L"BUILD_OFFERS:") + name))
+    if (result)
     {
-        return false;
+        if (!ECResMan::Manager()->ReleaseSource(ECBase::ECString(L"BUILD_OFFERS:") + name))
+        {
+            result = false;
+        }
     }
-    _ReadWriteBarrier();
-    return true;
+    return result;
 }
 
 // FUNCTION: 0x00497B60
