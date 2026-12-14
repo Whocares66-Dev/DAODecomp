@@ -16824,14 +16824,16 @@ static inline float PerceptionRange(CCCreature &creature)
     return creature.stats.Get()->perceptionRange;
 }
 
-static __forceinline float ClusterDistance(const Math::Vector4f &center, const CCCreature &other)
+static inline void GetClusterPosition(Math::Vector4f &point, const CCCreature &creature)
 {
-    Math::Vector4f point;
-    point.x = other.position.x;
-    point.y = other.position.y;
-    point.z = other.position.z;
-    Math::Vector4f difference(_mm_sub_ps(center.v, point.v));
-    return Vector3::Magnitude(difference);
+    point.x = creature.position.x;
+    point.y = creature.position.y;
+    point.z = creature.position.z;
+}
+
+static inline Math::Vector4f OffsetToClusterCenter(const Math::Vector4f &center, const Math::Vector4f &point)
+{
+    return Math::Vector4f(_mm_sub_ps(center.v, point.v));
 }
 
 // FUNCTION: 0x00671980
@@ -16906,9 +16908,7 @@ int CVirtualMachineCommands::GETCLUSTERCENTER(int, int)
             if (!hostility->IsCreatureHostile(source->GetCreature(), seed) || seed->IsDead() == 1)
                 continue;
             Math::Vector4f center;
-            center.x = seed->position.x;
-            center.y = seed->position.y;
-            center.z = seed->position.z;
+            GetClusterPosition(center, *seed);
             for (unsigned int j = 0; j < count; ++j)
             {
                 float distance;
@@ -16928,7 +16928,9 @@ int CVirtualMachineCommands::GETCLUSTERCENTER(int, int)
                         distance = *clusters[j].arr18.At(i);
                     if (distance == 0.0f)
                     {
-                        distance = ClusterDistance(center, *other);
+                        Math::Vector4f point;
+                        GetClusterPosition(point, *other);
+                        distance = Vector3::Magnitude(OffsetToClusterCenter(center, point));
                         *distances.At(j) = distance;
                     }
                 }
@@ -16944,7 +16946,12 @@ int CVirtualMachineCommands::GETCLUSTERCENTER(int, int)
                         if (member <= i)
                             separation = clusters[member].arr18[j];
                         else
-                            separation = ClusterDistance(center, *creatures[member]);
+                        {
+                            const CCCreature *other = creatures[member];
+                            Math::Vector4f point;
+                            GetClusterPosition(point, *other);
+                            separation = Vector3::Magnitude(OffsetToClusterCenter(center, point));
+                        }
                         if (separation > radius)
                         {
                             fits = false;
