@@ -504,13 +504,13 @@ class GASCFunctionObject : public GASFunctionObject
   public:
     GASCFunctionObject(GASStringContext *psc = 0); // 0x00981860
     GASCFunctionObject(GASEnvironment *penv);      // the same code as the GASStringContext one (0x00981860)
-    GASCFunctionObject(GASStringContext *psc, GASObject *pprototype, GASCFunctionPtr func) throw(); // 0x00981890
-    GASCFunctionObject(GASCFunctionPtr func);                                                       // 0x00981920
+    GASCFunctionObject(GASStringContext *psc, GASObject *pprototype, GASCFunctionPtr func); // 0x00981890
+    GASCFunctionObject(GASCFunctionPtr func);                                               // 0x00981920
     virtual ~GASCFunctionObject();
 
     virtual GASEnvironment *GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh); // 0x00980B60
     virtual void Invoke(const GASFnCall &fn, GASLocalFrame *localFrame,
-                        const char *pmethodName = 0) throw();  // 0x00981090
+                        const char *pmethodName = 0);          // 0x00981090
     virtual bool IsNull() const;                               // 0x009206B0
     virtual bool operator==(const GASFunctionObject &f) const; // 0x00980B70
     virtual bool IsCFunction() const
@@ -553,11 +553,11 @@ class GASAsFunctionObject : public GASFunctionObject
 
   public:
     GASAsFunctionObject(GASEnvironment *penv, GASActionBuffer *ab, int start, int length,
-                        const GTL::garray<GASWithStackEntry> &withStack, int execType) throw(); // 0x00981970
+                        const GTL::garray<GASWithStackEntry> &withStack, int execType); // 0x00981970
 
-    virtual GASEnvironment *GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh) throw(); // 0x009811A0
+    virtual GASEnvironment *GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh); // 0x009811A0
     virtual void Invoke(const GASFnCall &fn, GASLocalFrame *localFrame,
-                        const char *pmethodName = 0) throw(); // 0x00981B70
+                        const char *pmethodName = 0); // 0x00981B70
     virtual bool IsNull() const
     {
         return false;
@@ -570,8 +570,8 @@ class GASAsFunctionObject : public GASFunctionObject
     {
         return true;
     }
-    virtual GASObject *CreateNewObject(GASEnvironment *penv) const throw(); // 0x00981AA0
-    GFxASCharacter *GetTargetCharacter() throw();
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // 0x00981AA0
+    GFxASCharacter *GetTargetCharacter();
     virtual int GetNumArgs() const
     {
         return (int)Args.size();

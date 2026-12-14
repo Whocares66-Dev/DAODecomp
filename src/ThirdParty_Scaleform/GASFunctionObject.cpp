@@ -196,7 +196,7 @@ bool GASFunctionRefBase::operator==(const GASFunctionRefBase &other) const
 }
 
 // FUNCTION: 0x00981090
-void GASCFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, const char *pmethodName) throw()
+void GASCFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, const char *pmethodName)
 {
     if (pFunction)
     {
@@ -214,7 +214,7 @@ void GASCFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, 
 }
 
 // FUNCTION: 0x00981120
-GFxASCharacter *GASAsFunctionObject::GetTargetCharacter() throw()
+GFxASCharacter *GASAsFunctionObject::GetTargetCharacter()
 {
     GPtr<GFxMovieRoot> proot = pRoot;
     if (proot)
@@ -223,7 +223,7 @@ GFxASCharacter *GASAsFunctionObject::GetTargetCharacter() throw()
 }
 
 // FUNCTION: 0x009811A0
-GASEnvironment *GASAsFunctionObject::GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh) throw()
+GASEnvironment *GASAsFunctionObject::GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh)
 {
     GPtr<GFxASCharacter> ptarget = GetTargetCharacter();
     GASEnvironment *penv = 0;
@@ -358,7 +358,7 @@ extern const GASNameFunction g_gasFunctionProtoFunctionTable[] = {
     {"apply", &GASFunctionProto::Apply}, {"call", &GASFunctionProto::Call}, {0, 0}};
 
 // FUNCTION: 0x00981890
-GASCFunctionObject::GASCFunctionObject(GASStringContext *psc, GASObject *pprototype, GASCFunctionPtr func) throw()
+GASCFunctionObject::GASCFunctionObject(GASStringContext *psc, GASObject *pprototype, GASCFunctionPtr func)
     : GASFunctionObject(0), pFunction(func)
 {
     GASObject::Set__proto__(psc, 0);
@@ -376,7 +376,7 @@ GASCFunctionObject::~GASCFunctionObject()
 
 // FUNCTION: 0x00981970
 GASAsFunctionObject::GASAsFunctionObject(GASEnvironment *penv, GASActionBuffer *ab, int start, int length,
-                                         const GTL::garray<GASWithStackEntry> &withStack, int execType) throw()
+                                         const GTL::garray<GASWithStackEntry> &withStack, int execType)
     : GASFunctionObject(0), pActionBuffer(ab), WithStack(withStack), StartPc(start), Length(length),
       Args(GASAsFunctionObject::ArgSpec(0, penv->GetBuiltin(GASBuiltin_empty_))), Function2Flags(0),
       ExecType((UByte)execType), LocalRegisterCount(0)
@@ -390,7 +390,7 @@ GASAsFunctionObject::GASAsFunctionObject(GASEnvironment *penv, GASActionBuffer *
 }
 
 // FUNCTION: 0x00981AA0
-inline GASObject *GASAsFunctionObject::CreateNewObject(GASEnvironment *penv) const throw()
+inline GASObject *GASAsFunctionObject::CreateNewObject(GASEnvironment *penv) const
 {
     return new GASObject(penv);
 }
@@ -406,7 +406,7 @@ static inline int MinInt(int a, int b)
 }
 
 // FUNCTION: 0x00981B70
-inline void GASAsFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, const char *pmethodName) throw()
+inline void GASAsFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *localFrame, const char *pmethodName)
 {
     GPtr<GFxASCharacter> targetCh;
     GPtr<GFxASCharacter> prevTarget;
