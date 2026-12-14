@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for Graphics::MaterialStateEntry: verify and
-// fix; every line is from what matched files prove. sizeof 0x44 (structs.csv /
-// matched files), 0 virtual slots own, 0 overrides.
+// sizeof 0x44; 0 virtual slots of its own, 0 overrides.
 #include "ECBase/ECString.h"
 #include <map>
 #include <stddef.h>

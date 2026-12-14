@@ -3,8 +3,7 @@
 // Graphics::MaterialObject, from the exe (dev/2026-11-24-cluster-SP.md, SP5):
 // 0x158 bytes, RTTI: the SynchSafePointerList base (virtual, its base at
 // +0x120, vftable 0x00AF41C4) and IMemoryFootprint (vftable 0x00AF41D0). Fields
-// and the instruction behind each are in the address library's structs.csv
-// (handle +8 ... declaredTextures +0x10C).
+// run from handle +8 to declaredTextures +0x10C.
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/MaterialTextureDeclaration.h"
 #include "Multithreading/SynchSafePointer.h"

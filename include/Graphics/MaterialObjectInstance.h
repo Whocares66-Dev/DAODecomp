@@ -2,8 +2,8 @@
 // Graphics::MaterialObjectInstance, from the exe: 0xE0 bytes (0x004F7A45 push
 // 0xE0 before the constructor 0x004F5080), vftable 0x00AF2800 (slots: scalar
 // deleting destructor 0x004F5700, GetMemoryFootprint 0x004F2D80, Render
-// 0x004F5840, VisitResources 0x004F2C50). Fields: the address library's
-// structs.csv and the constructor 0x004F5080.
+// 0x004F5840, VisitResources 0x004F2C50). Fields: see the constructor
+// 0x004F5080.
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/MaterialStateOverride.h"
 #include "Multithreading/SynchSafePointer.h"
