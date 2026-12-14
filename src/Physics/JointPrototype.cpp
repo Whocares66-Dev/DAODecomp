@@ -4,9 +4,6 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#define NX_DISABLE_FLUIDS
-#define NX_DISABLE_CLOTH
-#define NX_DISABLE_SOFTBODY
 #include <string.h>
 #include <NxPhysics.h>
 #include "VC8StringOperations.h"

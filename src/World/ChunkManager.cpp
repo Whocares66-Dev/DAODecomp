@@ -2,10 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
-#define FBICopyBackbufferToTarget(target) FBICopyBackbufferToTarget(target) throw()
-#define FBICopyTargetToTarget(...) FBICopyTargetToTarget(__VA_ARGS__) throw()
-#define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()
-
 #include "Math/CollisionOutputParameter.h"
 #include "EC/ChunkManager.h"
 #include "GameModeLoadingState.h"
