@@ -60,11 +60,11 @@ class GFxFontGlyphPacker
     GFxFontGlyphPacker(const GFxFontGlyphPacker &);
     const GFxFontGlyphPacker &operator=(const GFxFontGlyphPacker &);
 
-    __declspec(noalias) void CreateTextureGlyphData(GTL::garray<GlyphInfo> *glyphs, GFxFontResource *f);
+    void CreateTextureGlyphData(GTL::garray<GlyphInfo> *glyphs, GFxFontResource *f);
     UInt packGlyphRects(GTL::garray<GlyphInfo> *glyphs, UInt start, UInt end, UInt texIdx);
-    __declspec(noalias) UInt packGlyphRects(GTL::garray<GlyphInfo> *glyphs);
+    UInt packGlyphRects(GTL::garray<GlyphInfo> *glyphs);
     void rasterizeGlyph(GImage *texImage, GlyphInfo *gi);
-    __declspec(noalias) void generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt numTextures);
+    void generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt numTextures);
 
     typedef GTL::ghash<GlyphGeometryKey, UInt, GlyphGeometryKey> GlyphGeometryHashType;
 

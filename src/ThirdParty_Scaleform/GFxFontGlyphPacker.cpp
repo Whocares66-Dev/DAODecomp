@@ -8,8 +8,6 @@
 
 const Float GFxFontPackParams::GlyphBoundBox = 1536.0f;
 
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-
 // Generates packed alpha font texture images and populates texture glyphs.
 
 // FUNCTION: 0x009793E0
@@ -18,10 +16,10 @@ void GFxFontGlyphPacker::rasterizeGlyph(GImage *texImage, GlyphInfo *gi)
     GFxShapeBase *pshape = gi->pFont->GetGlyphShape(gi->GlyphIndex, 0);
     if (pshape)
     {
-        Float scale = (Float)((1536.0 / PackTextureConfig.NominalSize) * 0.5);
+        Float scale = (GFxFontPackParams::GlyphBoundBox / PackTextureConfig.NominalSize) * 0.5f;
         pshape->MakeCompoundShape(&CompoundShape, scale);
         Rasterizer.Reset();
-        Float factor = (Float)(PackTextureConfig.NominalSize / 1536.0);
+        Float factor = PackTextureConfig.NominalSize / GFxFontPackParams::GlyphBoundBox;
         Rasterizer.AddShape(CompoundShape, factor);
         if (Rasterizer.SortCells())
         {
@@ -31,7 +29,7 @@ void GFxFontGlyphPacker::rasterizeGlyph(GImage *texImage, GlyphInfo *gi)
             int y = int(floorf(gi->PixBounds.Top)) + offset;
             for (UInt i = 0; i < numScanlines; ++i)
             {
-                Rasterizer.SweepScanline(i, texImage->pData + (i + y) * texImage->Pitch + x);
+                Rasterizer.SweepScanline(i, texImage->GetScanline(i + y) + x);
             }
         }
         pshape->Release();
@@ -253,7 +251,7 @@ void GFxFontGlyphPacker::CreateTextureGlyphData(GTL::garray<GlyphInfo> *glyphs, 
         tgd->SetTextureConfig(PackTextureConfig);
         f->SetTextureGlyphData(tgd);
 
-        Float scale = Float(PackTextureConfig.NominalSize / 1536.0);
+        Float scale = PackTextureConfig.NominalSize / GFxFontPackParams::GlyphBoundBox;
         UInt n = f->GetGlyphShapeCount();
         for (UInt i = 0; i < n; i++)
         {
