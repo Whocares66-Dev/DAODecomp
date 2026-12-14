@@ -536,18 +536,19 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
             const MeshChunk &base = *boundingShape;
             const unsigned inputStride = base.vertexSize;
             const float *input = PositionAt(source, vertexIndex * inputStride + position->offset);
-            duplicates[vertexIndex] = 1;
+            const unsigned flagIndex = vertexIndex;
+            duplicates[flagIndex] = 1;
             for (int axis = 0; axis < 3; ++axis)
             {
-                unsigned char &duplicate = duplicates[vertexIndex];
+                unsigned char &duplicate = duplicates[flagIndex];
                 duplicate &= previous[axis] == input[axis];
                 output[axis] = previous[axis] = input[axis];
             }
             const unsigned flagCount = duplicates.Size();
             output[3] = input[3];
             const unsigned char *last = &FixedArray<unsigned char>::s_default;
-            if (static_cast<unsigned>(vertexIndex) < flagCount)
-                last = duplicates.Data() + vertexIndex;
+            if (flagIndex < flagCount)
+                last = duplicates.Data() + flagIndex;
             const unsigned char duplicate = *last;
             if (duplicate)
                 --uniqueCount;
