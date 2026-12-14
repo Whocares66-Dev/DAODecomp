@@ -2649,51 +2649,47 @@ bool SoundManager::PlayOneShot(const ECBase::ECString *path, Math::Vector4f *pos
                                SoundPlayParams *params)
 {
     bool result = false;
-    SoundEventInstance *inst = 0;
     if (path->size() == 0)
     {
         return false;
     }
-    else
+    SoundEventInstance *inst = new SoundEventInstance();
+    if (inst->Resolve(*path, loadProject, false, false))
     {
-        inst = new SoundEventInstance();
-        if (inst->Resolve(*path, loadProject, false, false))
+        inst->PinProject(false);
+        if (pos != 0)
         {
-            inst->PinProject(false);
-            if (pos != 0)
+            inst->Set3DPosition(pos);
+        }
+        bool cutscene = false;
+        if (params != 0)
+        {
+            if (params->flags & 1)
             {
-                inst->Set3DPosition(pos);
+                inst->SetVolume(params->volume);
             }
-            bool cutscene = false;
-            if (params != 0)
+            if (params->flags & 2)
             {
-                if (params->flags & 1)
-                {
-                    inst->SetVolume(params->volume);
-                }
-                if (params->flags & 2)
-                {
-                    inst->SetPitchOffset(params->pitch);
-                }
-                cutscene = (params->flags & 4) > 0;
-                if (params->flags & 8)
-                {
-                    inst->occludable = params->occludable;
-                }
-                if (params->flags & 0x10)
-                {
-                    inst->SetParameter(params->text, params->paramValue, 0);
-                }
+                inst->SetPitchOffset(params->pitch);
             }
-            if (inst->Start(0, cutscene))
+            cutscene = (params->flags & 4) > 0;
+            if (params->flags & 8)
             {
-                result = true;
+                inst->occludable = params->occludable;
+            }
+            if (params->flags & 0x10)
+            {
+                inst->SetParameter(params->text, params->paramValue, 0);
             }
         }
-        if (!result && inst != 0)
+        if (inst->Start(0, cutscene))
         {
-            delete inst;
+            result = true;
         }
+    }
+    if (!result && inst != 0)
+    {
+        delete inst;
     }
     return result;
 }
@@ -2701,38 +2697,35 @@ bool SoundManager::PlayOneShot(const ECBase::ECString *path, Math::Vector4f *pos
 // FUNCTION: 0x005BC940
 bool SoundManager::PlayOnEmitter(ECBase::ECString *path, SoundEmitter *emitter, SoundPlayParams *params)
 {
-    ECBase::ECString *name = path;
-    if (name->empty())
+    if (path->empty())
     {
         return false;
     }
     bool result = false;
     SoundEventInstance *inst = new SoundEventInstance();
-    if (inst->Resolve(*name, false, false, false))
+    if (inst->Resolve(*path, false, false, false))
     {
         inst->PinProject(false);
-        SoundEmitter *owner = emitter;
-        owner->AttachInstance(inst);
-        SoundPlayParams *p = params;
+        emitter->AttachInstance(inst);
         bool cutsceneScale = false;
-        if (p != 0)
+        if (params != 0)
         {
-            if (p->flags & 1)
+            if (params->flags & 1)
             {
-                inst->SetVolume(p->volume);
+                inst->SetVolume(params->volume);
             }
-            if (p->flags & 2)
+            if (params->flags & 2)
             {
-                inst->SetPitchOffset(p->pitch);
+                inst->SetPitchOffset(params->pitch);
             }
-            cutsceneScale = (p->flags & 4) > 0;
-            if (p->flags & 8)
+            cutsceneScale = (params->flags & 4) > 0;
+            if (params->flags & 8)
             {
-                inst->occludable = p->occludable;
+                inst->occludable = params->occludable;
             }
-            if (p->flags & 0x10)
+            if (params->flags & 0x10)
             {
-                inst->SetParameter(p->text, p->paramValue, 0);
+                inst->SetParameter(params->text, params->paramValue, 0);
             }
         }
         if (inst->Start(0, cutsceneScale))
@@ -2741,7 +2734,7 @@ bool SoundManager::PlayOnEmitter(ECBase::ECString *path, SoundEmitter *emitter, 
             goto done;
         }
         SoundEventInstance *failed = inst;
-        owner->instances.RemoveValue(failed);
+        emitter->instances.RemoveValue(failed);
     }
     if (inst != 0)
     {
@@ -2858,16 +2851,13 @@ void SoundManager::LoadCategoryDuckingEvents()
         if (pos > 0)
         {
             unsigned prefixLength = prefix.size();
-            ECBase::ECString *sourcePtr = &categories[i];
-            ECBase::ECString sub = sourcePtr->CheckedSubstring(prefixLength + pos, 0xffffffff);
+            ECBase::ECString sub = categories[i].CheckedSubstring(prefixLength + pos, 0xffffffff);
             CategoryDuckingEvent *entry = new CategoryDuckingEvent();
-            CategoryDuckingEvent *const value = entry;
-            SoundEventInstance *inst = new SoundEventInstance();
-            entry->instance = inst;
-            inst->CreateContent();
+            entry->instance = new SoundEventInstance();
+            entry->instance->CreateContent();
             if (entry->instance->Resolve(name, false, false, false))
             {
-                categoryDuckingEvents.Insert(sub, value);
+                categoryDuckingEvents.Insert(sub, entry);
             }
             else
             {
