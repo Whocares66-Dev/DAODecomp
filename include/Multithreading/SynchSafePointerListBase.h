@@ -23,11 +23,11 @@ class SynchSafePointerListBase
     virtual ~SynchSafePointerListBase();
     virtual bool IsUnreferenced() const;
     void RemoveHolder(const void *holder, bool weak); // 0x004D7220
-    // the holder's address goes into the list as its id (0x004D7360; 0x004F45B0
+    // Registration stores the writable holder address (0x004D7360; 0x004F45B0
     // is the const copy): the exe converts it into a temporary in the argument's
     // slot before the push
-    void AddHolder(const void *holder, bool weak);
-    void AddHolder(const void *holder, bool weak) const;
+    void AddHolder(void *holder, bool weak);
+    void AddHolder(void *holder, bool weak) const;
     unsigned int ReleaseStrong();
     unsigned int AcquireStrong();
     SynchSafePointerListBase();

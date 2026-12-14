@@ -786,23 +786,15 @@ void Graphics::MaterialStateOverride::Reset(int m)
 // From
 // src/Core/0x004F45B0_Multithreading_SynchSafePointerListBase_AddHolder.cpp
 // FUNCTION: 0x004F45B0
-void Multithreading::SynchSafePointerListBase::AddHolder(const void *id, bool flag) const
+void Multithreading::SynchSafePointerListBase::AddHolder(void *holder, bool weak) const
 {
     ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    holders.push_back((Multithreading::SynchSafePointer<void> *)id);
-    if (strongCount == 0)
-    {
-        if (flag)
-            goto done;
+    holders.push_back(static_cast<SynchSafePointer<void> *>(holder));
+    if (!strongCount && !weak)
         SynchSafeDeleteQueue::Get()->Remove(this);
-    }
-    else if (flag)
-    {
-        goto done;
-    }
-    ++strongCount;
-done:
+    if (!weak)
+        ++strongCount;
     lock.Unlock();
 }
 

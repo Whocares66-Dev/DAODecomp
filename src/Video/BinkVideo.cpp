@@ -291,27 +291,25 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, in
 }
 
 // FUNCTION: 0x004D7220
-void Multithreading::SynchSafePointerListBase::RemoveHolder(const void *id, bool flag)
+void Multithreading::SynchSafePointerListBase::RemoveHolder(const void *holder, bool weak)
 {
     ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    Multithreading::SynchSafePointer<void> **begin;
-    Multithreading::SynchSafePointer<void> **end;
+    SynchSafePointer<void> **begin;
+    SynchSafePointer<void> **end;
     holders.GetRange(&begin, &end);
-    for (Multithreading::SynchSafePointer<void> **p = begin; p < end; ++p)
+    for (SynchSafePointer<void> **p = begin; p < end; ++p)
     {
-        if (*p == id)
+        if (*p == holder)
         {
-            holders.RemoveAt((unsigned int)(p - begin));
+            holders.RemoveAt(p - begin);
             break;
         }
     }
     if (strongCount != 0)
     {
-        if (!flag)
-        {
+        if (!weak)
             --strongCount;
-        }
         if (strongCount == 0)
         {
             lock.Unlock();

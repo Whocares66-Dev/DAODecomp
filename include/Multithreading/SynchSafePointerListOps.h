@@ -6,22 +6,14 @@
 
 // 0x004D7360. The shader loaders see this body through the holder assignment.
 // VC8 then reads the optional shader from its argument slot, at 0x004FE30B and 0x004FE4B8.
-inline __declspec(noinline) void Multithreading::SynchSafePointerListBase::AddHolder(const void *id, bool flag)
+inline void Multithreading::SynchSafePointerListBase::AddHolder(void *holder, bool weak)
 {
     ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    holders.push_back((Multithreading::SynchSafePointer<void> *)id);
-    if (strongCount == 0)
-    {
-        if (flag)
-            goto done;
+    holders.push_back(static_cast<SynchSafePointer<void> *>(holder));
+    if (!strongCount && !weak)
         SynchSafeDeleteQueue::Get()->Remove(this);
-    }
-    else if (flag)
-    {
-        goto done;
-    }
-    ++strongCount;
-done:
+    if (!weak)
+        ++strongCount;
     lock.Unlock();
 }
