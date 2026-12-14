@@ -843,11 +843,11 @@ GUI::GUICommunityFeatures::tagFilterData::tagFilterData(ECBase::ECString name, S
 bool GUI::GUICommunityFeatures::HandleMessage(const ::SelectScreenshotMessage &message)
 {
     if (message.screenshotIndex >= 0 &&
-        message.screenshotIndex < static_cast<int>(attr128.GetValueAddress()->InlineSize()) &&
-        (*attr128.GetValueAddress())[message.screenshotIndex] != 0 &&
-        (*attr128.GetValueAddress()->At(message.screenshotIndex))->selected.Get() != message.isSelected)
+        message.screenshotIndex < static_cast<int>(screenshotInfo.GetValueAddress()->InlineSize()) &&
+        (*screenshotInfo.GetValueAddress())[message.screenshotIndex] != 0 &&
+        (*screenshotInfo.GetValueAddress()->At(message.screenshotIndex))->selected.Get() != message.isSelected)
     {
-        (*attr128.GetValueAddressForChange()->At(message.screenshotIndex))->selected.Set(message.isSelected);
+        (*screenshotInfo.GetValueAddressForChange()->At(message.screenshotIndex))->selected.Set(message.isSelected);
         selectedScreenshotCount += (message.isSelected == 1) ? 1 : -1;
         return true;
     }
@@ -860,13 +860,13 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::SelectScreenshotMessage &m
 bool GUI::GUICommunityFeatures::HandleMessage(const ::UnselectAllScreenshotsMessage &message)
 {
     unsigned int i = 0;
-    ECBase::ECDynArray<GUIScreenshotInfo *> *screenshots = attr128.GetValueAddressForChange();
+    ECBase::ECDynArray<GUIScreenshotInfo *> *screenshots = screenshotInfo.GetValueAddressForChange();
     for (; i < screenshots->InlineSize(); ++i)
     {
-        GUIScreenshotInfo *info = (*attr128.GetValueAddressForChange())[i];
+        GUIScreenshotInfo *info = (*screenshotInfo.GetValueAddressForChange())[i];
         info->selected.Set(false);
     }
-    attr128.NotifyObservers();
+    screenshotInfo.NotifyObservers();
     selectedScreenshotCount = 0;
     return true;
 }
@@ -885,7 +885,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::UploadSelectedScreenshotsM
     else
     {
         LockerUploadRequest req;
-        ECBase::ECDynArray<GUIScreenshotInfo *> *v = attr128.GetValueAddress();
+        ECBase::ECDynArray<GUIScreenshotInfo *> *v = screenshotInfo.GetValueAddress();
         if (EclipseGame::Get())
         {
             LockerManager *lm = EclipseGame::Get()->GetOnlineFeatures()->lockerManager;
@@ -944,9 +944,9 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::GUICanDeleteSSMessage &mes
     }
     if (message.flag4 == 1)
     {
-        for (unsigned int i = 0; i < attr128.GetValueAddress()->InlineSize(); ++i)
+        for (unsigned int i = 0; i < screenshotInfo.GetValueAddress()->InlineSize(); ++i)
         {
-            GUIScreenshotInfo *info = (*attr128.GetValueAddress())[i];
+            GUIScreenshotInfo *info = (*screenshotInfo.GetValueAddress())[i];
             if (info && info->selected.Get() == true)
             {
                 ECFileAccess::DeleteFile(*info->filename.GetValueAddress());
@@ -963,7 +963,7 @@ void GUI::GUICommunityFeatures::ApplyFilter(int filter)
 {
     if (filter < 0)
         return;
-    ECBase::ECDynArray<tagFilterData *> *filters = attr154.GetValueAddress();
+    ECBase::ECDynArray<tagFilterData *> *filters = screenshotFilters.GetValueAddress();
     if (filter >= static_cast<int>(filters->InlineSize()))
         return;
     ShotFilter predicate = (*filters)[filter]->filter;
@@ -971,11 +971,11 @@ void GUI::GUICommunityFeatures::ApplyFilter(int filter)
     if (!predicate)
         return;
     unsigned int i = 0;
-    ECBase::ECDynArray<GUIScreenshotInfo *> *screenshots = attr128.GetValueAddressForChange();
+    ECBase::ECDynArray<GUIScreenshotInfo *> *screenshots = screenshotInfo.GetValueAddressForChange();
     ECBase::ECDynArray<GUIScreenshotInfo *> *const savedScreenshots = screenshots;
     for (; i < screenshots->InlineSize(); ++i)
     {
-        GUIScreenshotInfo *shot = (*attr128.GetValueAddressForChange())[i];
+        GUIScreenshotInfo *shot = (*screenshotInfo.GetValueAddressForChange())[i];
         if (shot)
         {
             ShotFilter fn = predicate;
@@ -1109,8 +1109,8 @@ GUI::GUICommunityFeatures::~GUICommunityFeatures()
         }
         attr0e8.Set(0);
     }
-    attr128.GetValueAddress()->DestroyAll(false);
-    attr154.GetValueAddress()->DestroyAll(false);
+    screenshotInfo.GetValueAddress()->DestroyAll(false);
+    screenshotFilters.GetValueAddress()->DestroyAll(false);
 }
 
 // FUNCTION: 0x00624F70 [thunk]:GUI::GUICommunityFeatures::`vector deleting destructor'
@@ -1134,10 +1134,10 @@ inline Messages::ClassInfo *GUI::GUICommunityFeatures::GetClassInfo()
 // FUNCTION: 0x00625100
 GUI::GUICommunityFeatures::GUICommunityFeatures(const GUICommunityFeatures &other)
     : GUI::GUIScene(other), attr0c0(other.attr0c0), attr0e8(other.attr0e8), attr0f8(other.attr0f8),
-      attr108(other.attr108), attr118(other.attr118), attr128(other.attr128), attr144(other.attr144),
-      attr154(other.attr154), selectedFilterIndex(other.selectedFilterIndex),
-      selectedScreenshotCount(other.selectedScreenshotCount), pendingUploadFileName(other.pendingUploadFileName),
-      attr194(other.attr194), achievementIds(other.achievementIds)
+      attr108(other.attr108), screenshotCount(other.screenshotCount), screenshotInfo(other.screenshotInfo),
+      attr144(other.attr144), screenshotFilters(other.screenshotFilters),
+      selectedFilterIndex(other.selectedFilterIndex), selectedScreenshotCount(other.selectedScreenshotCount),
+      pendingUploadFileName(other.pendingUploadFileName), attr194(other.attr194), achievementIds(other.achievementIds)
 {
 }
 
@@ -1184,12 +1184,13 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::RetrieveAchievementListMes
 // FUNCTION: 0x00625390
 void GUI::GUICommunityFeatures::OnShow()
 {
-    AddFilterIfMissing(attr154.GetValueAddress(), new tagFilterData(LocString(0x61399).GetText()->c_str(), IsAnyShot));
-    AddFilterIfMissing(attr154.GetValueAddress(),
+    AddFilterIfMissing(screenshotFilters.GetValueAddress(),
+                       new tagFilterData(LocString(0x61399).GetText()->c_str(), IsAnyShot));
+    AddFilterIfMissing(screenshotFilters.GetValueAddress(),
                        new tagFilterData(LocString(0x6139a).GetText()->c_str(), IsAchievementShot));
-    AddFilterIfMissing(attr154.GetValueAddress(),
+    AddFilterIfMissing(screenshotFilters.GetValueAddress(),
                        new tagFilterData(LocString(0x6139b).GetText()->c_str(), IsPlayerShot));
-    AddFilterIfMissing(attr154.GetValueAddress(),
+    AddFilterIfMissing(screenshotFilters.GetValueAddress(),
                        new tagFilterData(LocString(0x6139c).GetText()->c_str(), IsStoryShot));
     RefreshData();
     UpdateAchievementText();
@@ -1200,9 +1201,9 @@ void GUI::GUICommunityFeatures::OnShow()
 // FUNCTION: 0x006256E0
 void GUI::GUICommunityFeatures::ClearScreenshots()
 {
-    attr128.GetValueAddress()->DestroyAll(0);
+    screenshotInfo.GetValueAddress()->DestroyAll(0);
     selectedScreenshotCount = 0;
-    attr118.Set(0);
+    screenshotCount.Set(0);
 }
 
 // From src/GUI/0x006257A0_GUI_GUICommunityFeatures_Clone.cpp
@@ -1219,22 +1220,22 @@ void GUI::GUICommunityFeatures::RefreshData()
 {
     ClearScreenshots();
     ECBase::ECList<ECFileAccess::DirectoryEntry> lists[3];
-    for (unsigned int i = 0; i < _countof(lists); ++i)
+    for (unsigned int category = 0; category < _countof(lists); ++category)
     {
-        const wchar_t *folder = ScreenshotFolderOf(i);
-        ECFileAccess::FindFiles(ECFileAccess::Aliases::Get()->Find(folder), L"*.jpg", lists[i], true);
-        attr118 += (int)lists[i].size();
+        const wchar_t *folder = ScreenshotFolderOf(category);
+        ECFileAccess::FindFiles(ECFileAccess::Aliases::Get()->Find(folder), L"*.jpg", lists[category], true);
+        screenshotCount += lists[category].size();
     }
-    ECBase::ECDynArray<GUIScreenshotInfo *> *screenshots = attr128.GetValueAddress();
-    screenshots->ReserveIfAboveSize(attr118.Get());
+    ECBase::ECDynArray<GUIScreenshotInfo *> *screenshots = screenshotInfo.GetValueAddress();
+    screenshots->ReserveIfAboveSize(screenshotCount.Get());
     ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor cursor;
-    for (unsigned int i = 0; i < _countof(lists); ++i)
+    for (unsigned int category = 0; category < _countof(lists); ++category)
     {
-        ECBase::ECString folder = ECFileAccess::Aliases::Get()->Find(ScreenshotFolderOf(i));
-        lists[i].front(&cursor);
+        ECBase::ECString folder = ECFileAccess::Aliases::Get()->Find(ScreenshotFolderOf(category));
+        lists[category].front(&cursor);
         while (cursor.second)
         {
-            ECFileAccess::DirectoryEntry &entry = cursor.second ? *cursor.first : lists[i].defaultValue;
+            ECFileAccess::DirectoryEntry &entry = cursor.second ? *cursor.first : lists[category].defaultValue;
             GUIScreenshotInfo *info = new GUIScreenshotInfo();
             if (info != 0)
             {
@@ -1242,10 +1243,10 @@ void GUI::GUICommunityFeatures::RefreshData()
                 info->selected.Set(false);
                 info->infoChanged.Set(false);
                 info->display.Set(true);
-                info->category = (int)i;
+                info->category = category;
                 screenshots->push_back(info);
             }
-            lists[i].GetNext(&cursor);
+            lists[category].GetNext(&cursor);
         }
     }
     ApplyFilter(g_ClientOptions->screenshotFilterOption.Get());
@@ -1272,7 +1273,7 @@ void GUI::GUICommunityFeatures::ReadScreenshotInfoAt(int index)
     {
         return;
     }
-    ECBase::ECDynArray<GUIScreenshotInfo *> *arr = attr128.GetValueAddress();
+    ECBase::ECDynArray<GUIScreenshotInfo *> *arr = screenshotInfo.GetValueAddress();
     if (index >= static_cast<int>(arr->InlineSize()))
     {
         return;
@@ -1304,7 +1305,7 @@ void GUI::GUICommunityFeatures::ReadScreenshotInfoAt(int index)
 void GUI::GUICommunityFeatures::SaveChangedScreenshotInfo()
 {
     unsigned int index = 0;
-    ECBase::ECDynArray<GUIScreenshotInfo *> *list = attr128.GetValueAddressForChange();
+    ECBase::ECDynArray<GUIScreenshotInfo *> *list = screenshotInfo.GetValueAddressForChange();
     while (index < list->InlineSize())
     {
         ReadScreenshotInfoAt(index);
@@ -1327,7 +1328,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::ScreenshotInfoChangedMessa
 bool GUI::GUICommunityFeatures::HandleMessage(const ::LoadScreenshotInfoMessage &message)
 {
     int idx = message.screenshotIndex;
-    ECBase::ECDynArray<GUIScreenshotInfo *> *arr = attr128.GetValueAddress();
+    ECBase::ECDynArray<GUIScreenshotInfo *> *arr = screenshotInfo.GetValueAddress();
     if (idx >= 0)
     {
         if (idx < static_cast<int>(arr->InlineSize()))
@@ -1364,9 +1365,9 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::LoadScreenshotInfoMessage 
 void GUI::GUICommunityFeatures::ReadPendingScreenshot()
 {
     GUIScreenshotInfo *found = 0;
-    for (unsigned int i = 0; i < attr128.GetValueAddress()->size(); ++i)
+    for (unsigned int i = 0; i < screenshotInfo.GetValueAddress()->size(); ++i)
     {
-        GUIScreenshotInfo *element = (*attr128.GetValueAddress())[i];
+        GUIScreenshotInfo *element = (*screenshotInfo.GetValueAddress())[i];
         if (element && element->filename.GetValueAddress()->EqualsNoCase(pendingUploadFileName))
         {
             found = element;
@@ -1394,7 +1395,7 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
             found->online.Set(true);
             found->loaded = true;
             found->infoChanged.Set(true);
-            attr128.NotifyObservers();
+            screenshotInfo.NotifyObservers();
         }
         else
         {
@@ -1412,26 +1413,26 @@ void GUI::GUICommunityFeatures::Close()
     SaveChangedScreenshotInfo();
     ClearScreenshots();
     GUIScene::Close();
-    attr154.GetValueAddress()->DestroyAll(0);
+    screenshotFilters.GetValueAddress()->DestroyAll(0);
 }
 
 // From src/GUI/0x006273A0_GUI_GUICommunityFeatures_GUICommunityFeatures.cpp
 // FUNCTION: 0x006273A0
 GUI::GUICommunityFeatures::GUICommunityFeatures()
     : GUIScene(L"GUICommunityFeatures", L"GUICommunityFeatures", 6, 0, 0x22), attr0c0(L""), attr0e8(0), attr0f8(0),
-      attr108(0), attr118(0), attr128(ECBase::ECDynArray<GUIScreenshotInfo *>(0)), attr144(0.0f),
-      attr154(ECBase::ECDynArray<tagFilterData *>(0)), selectedFilterIndex(-1), selectedScreenshotCount(0),
+      attr108(0), screenshotCount(0), screenshotInfo(ECBase::ECDynArray<GUIScreenshotInfo *>(0)), attr144(0.0f),
+      screenshotFilters(ECBase::ECDynArray<tagFilterData *>(0)), selectedFilterIndex(-1), selectedScreenshotCount(0),
       pendingUploadFileName(L""), attr194(ECBase::ECString()), achievementIds(0)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUICommunityFeatures", this);
     AddNamedMember(L"AchievementCount", &attr0f8);
     AddNamedMember(L"AchievementInfo", &attr0e8);
     AddNamedMember(L"AchievementRefresh", &attr108);
-    AddNamedMember(L"ScreenshotCount", &attr118);
-    AddNamedMember(L"ScreenshotInfo", &attr128);
+    AddNamedMember(L"ScreenshotCount", &screenshotCount);
+    AddNamedMember(L"ScreenshotInfo", &screenshotInfo);
     AddNamedMember(L"UploadProgressPercentage", &attr144);
     AddNamedMember(L"OnlineDetails", &attr0c0);
-    AddNamedMember(L"ScreenshotFilters", &attr154);
+    AddNamedMember(L"ScreenshotFilters", &screenshotFilters);
     AddNamedMember(L"SecretIcon", &attr194);
     MessageFactoryRegistry::Get()->RegisterText<RetrieveAchievementListMessage>(L"RetrieveAchievementListMessage");
     MessageFactoryRegistry::Get()->RegisterText<RetrieveAchievementInfoMessage>(L"RetrieveAchievementInfoMessage");

@@ -108,16 +108,17 @@ class GUICommunityFeatures : public GUI::GUIScene
     SmartData::Attribute<GUIAchievementInfo *, SmartData::PointerMemberLookup> attr0e8; // +0xE8
     SmartData::Attribute<int> attr0f8;                                                  // +0xF8
     SmartData::Attribute<int> attr108;                                                  // +0x108
-    SmartData::Attribute<int> attr118;                                                  // +0x118
+    SmartData::Attribute<int> screenshotCount;                                          // +0x118
     SmartData::Attribute<ECBase::ECDynArray<GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup>
-        attr128;                                                                                              // +0x128
-    SmartData::Attribute<float> attr144;                                                                      // +0x144
-    SmartData::Attribute<ECBase::ECDynArray<tagFilterData *>, SmartData::IndexedPointerMemberLookup> attr154; // +0x154
-    int selectedFilterIndex;                                                                                  // +0x170
-    int selectedScreenshotCount;                                                                              // +0x174
-    ECBase::ECString pendingUploadFileName;                                                                   // +0x178
-    SmartData::Attribute<ECBase::ECString> attr194;                                                           // +0x194
-    ECBase::ECDynArray<int> achievementIds;                                                                   // +0x1BC
+        screenshotInfo;                  // +0x128
+    SmartData::Attribute<float> attr144; // +0x144
+    SmartData::Attribute<ECBase::ECDynArray<tagFilterData *>, SmartData::IndexedPointerMemberLookup>
+        screenshotFilters;                          // +0x154
+    int selectedFilterIndex;                        // +0x170
+    int selectedScreenshotCount;                    // +0x174
+    ECBase::ECString pendingUploadFileName;         // +0x178
+    SmartData::Attribute<ECBase::ECString> attr194; // +0x194
+    ECBase::ECDynArray<int> achievementIds;         // +0x1BC
 
     bool HandleMessage(const ::ClearAchievementStatusMessage &message);
     bool HandleMessage(const ::DeleteSelectedScreenshotsMessage &message);
