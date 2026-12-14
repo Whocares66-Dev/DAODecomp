@@ -147,7 +147,7 @@ OC3Ent::Face::FxString::FxString(unsigned reserve) : buf(reserve == 0 ? 0 : rese
 }
 
 // FUNCTION: 0x0084C930
-OC3Ent::Face::FxString::FxString(const char *__restrict str, unsigned int len)
+OC3Ent::Face::FxString::FxString(const char *str, unsigned int len)
 {
     if (str)
     {

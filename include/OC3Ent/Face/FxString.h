@@ -106,7 +106,7 @@ class FxString
         memcpy(dst, src, n);
         return other.buf.length;
     }
-    FxString(const char *__restrict str, unsigned int len);
+    FxString(const char *str, unsigned int len);
     // Value returns and temporary layouts are proven by 0x0084D4F0.
     FxString Substring(unsigned int pos, unsigned int count);
     FxWString ToWide();
