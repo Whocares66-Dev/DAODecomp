@@ -21,9 +21,9 @@ struct GFxTagInfo
 class GFxStream : public GFxLogBase<GFxStream>
 {
   public:
-    GFxStream(GFile *pinput, GFxLog *plog, GFxParseControl *pparseControl) throw();
-    GFxStream(const UByte *pbuffer, UInt bufSize, GFxLog *plog, GFxParseControl *pparseControl) throw();
-    ~GFxStream() throw();
+    GFxStream(GFile *pinput, GFxLog *plog, GFxParseControl *pparseControl);
+    GFxStream(const UByte *pbuffer, UInt bufSize, GFxLog *plog, GFxParseControl *pparseControl);
+    ~GFxStream();
 
     void Initialize(GFile *pinput, GFxLog *plog, GFxParseControl *pparseControl);
 

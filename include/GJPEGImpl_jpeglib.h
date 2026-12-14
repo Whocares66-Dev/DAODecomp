@@ -29,9 +29,9 @@ class GJPEGInputImpl_jpeglib : public GJPEGInput
     bool CompressorOpened;        // +0x308
     bool ErrorOccurred;           // +0x309
 
-    GJPEGInputImpl_jpeglib(int, const UByte *pbuffer, UPInt bufSize) throw(); // 0x0090A850
-    GJPEGInputImpl_jpeglib(GFile *) throw();                                  // 0x0090AC20
-    GJPEGInputImpl_jpeglib(int, GFile *) throw();                             // 0x0090AC90
+    GJPEGInputImpl_jpeglib(int, const UByte *pbuffer, UPInt bufSize); // 0x0090A850
+    GJPEGInputImpl_jpeglib(GFile *);                                  // 0x0090AC20
+    GJPEGInputImpl_jpeglib(int, GFile *);                             // 0x0090AC90
 
     using GNewOverrideBase::operator new;
     inline void *operator new(size_t, void *p)
@@ -58,8 +58,8 @@ class GJPEGOutputImpl_jpeglib : public GJPEGOutput
     jpeg_compress_struct CInfo; // +0x08 (0x168)
     jpeg_error_mgr JErr;        // +0x170 (0x84)
 
-    GJPEGOutputImpl_jpeglib(GFile *pout, int width, int height, int quality) throw(); // 0x0090AEE0
-    GJPEGOutputImpl_jpeglib(GFile *pout) throw();                                     // 0x0090B000
+    GJPEGOutputImpl_jpeglib(GFile *pout, int width, int height, int quality); // 0x0090AEE0
+    GJPEGOutputImpl_jpeglib(GFile *pout);                                     // 0x0090B000
 
     void *operator new(unsigned int size)
     {

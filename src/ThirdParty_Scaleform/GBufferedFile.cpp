@@ -36,12 +36,12 @@ SInt GBufferedFile::CopyFromStream(GFile *stream, SInt count)
 }
 
 // FUNCTION: 0x0041BDD0
-GBufferedFile::GBufferedFile() throw() : pBuffer(AllocateFileBuffer()), BufferMode(NoBuffer), FilePos(0)
+GBufferedFile::GBufferedFile() : pBuffer(AllocateFileBuffer()), BufferMode(NoBuffer), FilePos(0)
 {
 }
 
 // FUNCTION: 0x0041BE20
-GBufferedFile::GBufferedFile(GFile *pfile) throw()
+GBufferedFile::GBufferedFile(GFile *pfile)
     : GDelegatedFile(pfile), pBuffer(AllocateFileBuffer()), BufferMode(NoBuffer), FilePos(pfile->LTell())
 {
 }
@@ -281,7 +281,7 @@ bool GBufferedFile::Close()
 }
 
 // FUNCTION: 0x0041C2F0
-GBufferedFile::~GBufferedFile() throw()
+GBufferedFile::~GBufferedFile()
 {
     if (pFile)
         FlushBuffer();

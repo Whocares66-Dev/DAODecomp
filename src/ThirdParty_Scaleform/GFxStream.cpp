@@ -46,7 +46,7 @@ bool GFxStream::IsVerboseParseAction() const
 // FUNCTION: 0x00915B40 GFxLogBase<GFxStream>::`scalar deleting destructor'
 
 // FUNCTION: 0x00915B60
-GFxStream::~GFxStream() throw()
+GFxStream::~GFxStream()
 {
 }
 
@@ -212,7 +212,7 @@ void GFxStream::CloseTag()
 }
 
 // FUNCTION: 0x00915EA0
-GFxStream::GFxStream(GFile *pinput, GFxLog *plog, GFxParseControl *pparseControl) throw()
+GFxStream::GFxStream(GFile *pinput, GFxLog *plog, GFxParseControl *pparseControl)
 {
     BufferSize = sizeof(BuiltinBuffer);
     pBuffer = BuiltinBuffer;
@@ -223,7 +223,7 @@ GFxStream::GFxStream(GFile *pinput, GFxLog *plog, GFxParseControl *pparseControl
 // FUNCTION: 0x00915EF0 GFxStream::`scalar deleting destructor'
 
 // FUNCTION: 0x00915F10
-GFxStream::GFxStream(const UByte *pbuffer, UInt bufSize, GFxLog *plog, GFxParseControl *pparseControl) throw()
+GFxStream::GFxStream(const UByte *pbuffer, UInt bufSize, GFxLog *plog, GFxParseControl *pparseControl)
 {
     pBuffer = const_cast<UByte *>(pbuffer);
     if (pBuffer)

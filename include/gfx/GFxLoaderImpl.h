@@ -35,7 +35,7 @@ class GFxExporterInfoImpl
     GFxString SWFName;
 
   public:
-    GFxExporterInfoImpl() throw()
+    GFxExporterInfoImpl()
     {
         SI.Format = GFxLoader::File_Unopened;
         SI.pSWFName = 0;
@@ -114,7 +114,7 @@ struct GFxSWFProcessInfo
     UInt32 FileEndPos;
     GFxMovieHeaderData Header;
 
-    GFxSWFProcessInfo() throw();
+    GFxSWFProcessInfo();
 
     bool Initialize(GFile *pfile, GFxLog *plog, GFxZlibSupportBase *pzlib, GFxParseControl *pparseControl,
                     bool parseMsg = 0); // 0x00913F80

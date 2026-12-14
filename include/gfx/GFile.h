@@ -335,7 +335,7 @@ class GDelegatedFile : public GFile
   protected:
     GPtr<GFile> pFile;
 
-    GDelegatedFile() throw() : pFile(0)
+    GDelegatedFile() : pFile(0)
     {
     }
     GDelegatedFile(const GDelegatedFile &sourceArg) : GFile()
@@ -466,7 +466,7 @@ class GBufferedFile : public GDelegatedFile
 
   public:
     GEXPORT GBufferedFile(GFile *pfile);
-    GEXPORT ~GBufferedFile() throw();
+    GEXPORT ~GBufferedFile();
 
     GEXPORT virtual SInt Tell();
     GEXPORT virtual SInt64 LTell();

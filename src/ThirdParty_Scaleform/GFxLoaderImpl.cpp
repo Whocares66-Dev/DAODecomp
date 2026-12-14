@@ -275,7 +275,7 @@ GFxMovieDef *GFxLoaderImpl::CreateMovie(const char *filename, UInt loadConstants
 }
 
 // FUNCTION: 0x00913D00
-GFxSWFProcessInfo::GFxSWFProcessInfo() throw() : Stream(0, 0, 0)
+GFxSWFProcessInfo::GFxSWFProcessInfo() : Stream(0, 0, 0)
 {
 }
 

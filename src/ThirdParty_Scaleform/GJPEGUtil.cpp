@@ -15,7 +15,7 @@ struct GJPEGRwSource : public GNewOverrideBase, public jpeg_source_mgr
     bool StartOfFile;
     UByte Buffer[JPEG_BufferSize];
 
-    GJPEGRwSource(GFile *pin) throw(); // 0x0090AB80
+    GJPEGRwSource(GFile *pin); // 0x0090AB80
     GJPEGRwSource(const jpeg_source_mgr &src)
     {
         pInStream = 0;
@@ -30,7 +30,7 @@ struct GJPEGRwDest : public GNewOverrideBase, public jpeg_destination_mgr
     GPtr<GFile> pOutStream;
     UByte Buffer[JPEG_BufferSize];
 
-    GJPEGRwDest(GFile *pout) throw(); // 0x0090AE50
+    GJPEGRwDest(GFile *pout); // 0x0090AE50
 };
 
 void error_exit(j_common_ptr cinfo);
@@ -178,7 +178,7 @@ boolean empty_output_buffer(j_compress_ptr cinfo)
 }
 
 // FUNCTION: 0x0090A850
-GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(int, const UByte *pbuffer, UPInt bufSize) throw()
+GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(int, const UByte *pbuffer, UPInt bufSize)
 {
     jpeg_source_mgr src;
     memset(&src, 0, sizeof(src));
@@ -317,7 +317,7 @@ GJPEGInput *GJPEGSystem_jpeglib::CreateSwfJpeg2HeaderOnly(const UByte *pbuffer, 
 }
 
 // FUNCTION: 0x0090AB80
-GJPEGRwSource::GJPEGRwSource(GFile *pin) throw()
+GJPEGRwSource::GJPEGRwSource(GFile *pin)
 {
     pInStream = pin;
     StartOfFile = true;
@@ -337,7 +337,7 @@ void setup_rw_source(j_decompress_ptr cinfo, GFile *pin)
 }
 
 // FUNCTION: 0x0090AC20
-GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(GFile *pin) throw()
+GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(GFile *pin)
 {
     ErrorOccurred = false;
     CompressorOpened = false;
@@ -351,7 +351,7 @@ GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(GFile *pin) throw()
 }
 
 // FUNCTION: 0x0090AC90
-GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(int, GFile *pin) throw()
+GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(int, GFile *pin)
 {
     ErrorOccurred = false;
     CompressorOpened = false;
@@ -412,7 +412,7 @@ GJPEGInputImpl_jpeglib::~GJPEGInputImpl_jpeglib()
 // FUNCTION: 0x0090AE30 GJPEGInputImpl_jpeglib::`scalar deleting destructor'
 
 // FUNCTION: 0x0090AE50
-GJPEGRwDest::GJPEGRwDest(GFile *pout) throw()
+GJPEGRwDest::GJPEGRwDest(GFile *pout)
 {
     pOutStream = pout;
     init_destination = ::init_destination;
@@ -429,7 +429,7 @@ void setup_rw_dest(j_compress_ptr cinfo, GFile *pout)
 }
 
 // FUNCTION: 0x0090AEE0
-GJPEGOutputImpl_jpeglib::GJPEGOutputImpl_jpeglib(GFile *pout, int width, int height, int quality) throw()
+GJPEGOutputImpl_jpeglib::GJPEGOutputImpl_jpeglib(GFile *pout, int width, int height, int quality)
 {
     CInfo.err = jpeg_std_error(&JErr);
     jpeg_create_compress(&CInfo);
@@ -476,7 +476,7 @@ void GJPEGOutputImpl_jpeglib::CopyCriticalParams(void *pSrcDecompressInfo)
 
 // A compressor for raw (coefficient) output: no image parameters.
 // FUNCTION: 0x0090B000
-GJPEGOutputImpl_jpeglib::GJPEGOutputImpl_jpeglib(GFile *pout) throw()
+GJPEGOutputImpl_jpeglib::GJPEGOutputImpl_jpeglib(GFile *pout)
 {
     CInfo.err = jpeg_std_error(&JErr);
     jpeg_create_compress(&CInfo);
