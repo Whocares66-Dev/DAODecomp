@@ -1379,27 +1379,16 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const ResRef &resource, ChunkM
 
 int EC::TileFade::s_activeCount;
 
-// Convert the name before VC8 evaluates the LoadTileLevel arguments.
-static inline bool LoadLevelWithRef(EC::CExteriorChunk *chunk, int level, const ECBase::ECString &name,
-                                    EC::ChunkManager *&layout)
-{
-    return chunk->LoadTileLevel(level, name, layout);
-}
-
 // FUNCTION: 0x005CF4D0
 bool EC::CExteriorChunk::LoadTiles(ChunkManager *layout)
 {
     if (chunks.IsEmpty())
     {
-        int level = 0;
-        ECBase::ECString *name = &detailNames[0];
-        do
+        for (int level = 0; level < 2; ++level)
         {
-            if (!LoadLevelWithRef(this, level, *name + L".rml", layout))
+            if (!LoadTileLevel(level, detailNames[level] + L".rml", layout))
                 return false;
-            ++level;
-            ++name;
-        } while (level < 2);
+        }
     }
     rmlLoaded = true;
     return true;
