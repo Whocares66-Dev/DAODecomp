@@ -48,31 +48,31 @@ static const float s_maxTimeStep = 0.05f;
 // FUNCTION: 0x00586270
 void GraphicsStructures::ClothWindChannel::Advance(float dt, float response, float limit)
 {
-    if (dt > 0.05000000074505806)
+    if (dt > s_maxTimeStep)
     {
         dt = s_maxTimeStep;
     }
-    float fVar2 = (this->target - this->value) * (dt * response);
+    float step = (target - value) * (dt * response);
     if (limit != 0.0f)
     {
-        if (fabsf(fVar2) > fabsf(this->lastStep))
+        if (fabsf(step) > fabsf(lastStep))
         {
-            if (dt > 0.0f && this->lastDt > 0.0f)
+            if (dt > 0.0f && lastDt > 0.0f)
             {
-                float q = fVar2 / dt;
-                if (q < -limit)
+                float rate = step / dt;
+                if (rate < -limit)
                 {
-                    q = -limit;
+                    rate = -limit;
                 }
-                if (q > limit)
-                    q = limit;
-                fVar2 = q * dt;
+                if (rate > limit)
+                    rate = limit;
+                step = rate * dt;
             }
         }
-        this->lastStep = fVar2;
-        this->lastDt = dt;
+        lastStep = step;
+        lastDt = dt;
     }
-    this->value = fVar2 + this->value;
+    value += step;
 }
 
 // From src/Rendering/0x005863E0_GraphicsStructures_ClothWindChannel_Reset.cpp
