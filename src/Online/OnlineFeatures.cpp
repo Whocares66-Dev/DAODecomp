@@ -7,9 +7,7 @@
 #include "FeslCore.h"
 #include "Diagnostics.h"
 #include "ATL/statreg.h"
-#define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include "OnlineFeatures.h"
-#undef DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include "OfferManager.h"
 #include "ContentManager.h"
 #include "LockerManager.h"
@@ -142,7 +140,6 @@ void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
 extern Fesl::LegacyCommand DAT_00BF19E4;
 
 OnlineFeatures g_onlineFeatures;
-OnlineFeatures::Achievement ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
 
 Messages::ClassInfo ReConnectMessage::s_classInfo = {-1, 0};
 

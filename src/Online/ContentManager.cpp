@@ -1,7 +1,6 @@
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
-#define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>
 #include "MessageRegistry.h"
 #include "ECResMan.h"

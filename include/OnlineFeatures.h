@@ -368,8 +368,3 @@ class OnlineFeatures : public Fesl::ConnectionListener,
 };
 
 extern OnlineFeatures g_onlineFeatures; // 0x00C23998 (EclipseGame.cpp)
-// The achievement array's out-of-range element is constructed by Achievement() (0x00474290, initializer 0x00ACE860),
-// not decompiled yet: only the unit whose matched code calls that constructor instantiates the element.
-#ifndef DAO_DEFINE_ACHIEVEMENT_DEFAULT
-extern template OnlineFeatures::Achievement ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
-#endif
