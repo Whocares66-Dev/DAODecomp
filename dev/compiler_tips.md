@@ -731,7 +731,7 @@ register, as in ParseForce's NONMATCHING), Grid::Grid 0x00A48F00 (78: an aligned
 reloaded for six zero stores), SETCAMERAZOOM 0x00666790 (37..73 for clamps and ternaries), ReadLightmapAtlases
 0x00A29690 (59: the count lives in memory; overlays), Morph::NodeInfo::Release 0x00569500 (15), MapAbstraction-
 SearchEnvironment::Cost 0x00A457E0 (2, dead-slot tie), UnprojectScreenPoint 0x00A262D0 (4, slot tie),
-PrepareIndexedPrimitive 0x00A26A70 (2, `imul` order), FillLeafMeshVertices 0x0052C8E0 (SIB), and the x87 operand-order
+PrepareIndexedPrimitive 0x00A26A70 (2, `imul` order), FillLeafMeshVertices 0x0052C8E0 (tangent frame addressing), and the x87 operand-order
 list above. Reduced: FacialAnimationPlayer::GetAnimDuration 0x0084E8B0 (FxAnim's `GetEndTime()`/`GetDuration()`
 inline accessors; one volatile left for the else arm's second rounding, 6 without it), UpdateSky (the
 `g_fogOverrideCap` load before the `atmosphere` load, 8).
@@ -820,6 +820,10 @@ Also measured this round, not committed:
   latter (inferred name Geometry::SamePoint, address library fold 4985) matches all
   376 bytes of the caller. Subtracting b->v and a->v directly keeps the two movaps
   loads in GOG order. Two named __m128 temporaries reverse them.
+- The seven original calls to `Geometry::FootOnSegment`, `PointWithinRadius2D` and `WithinRadius2D` all
+  inspect AL even though the predicates set all of EAX. Returning `bool` preserves those instructions and
+  removes the byte casts at the callers. The explicit `== true` in `SegmentMeetsCircle` keeps the
+  `cmp al, 1` after the call at 0x004EB2FA. The other six sites use `test al, al`.
 - At 0x004EB3B0, `Geometry::InCone2D` loads `facing` at entry and loads `origin` and `point` after the angle
   checks. VC8 can produce both late loads with the existing `const Math::Vector4f *` parameters. Test the whole
   translation unit before changing the signature. The choice of SIMD store in two callees affects the caller.
@@ -827,6 +831,10 @@ Also measured this round, not committed:
     `diff.v`. Either change alone leaves the 39-byte difference in `InCone2D`. Together they match all 441 bytes.
   - This diagnostic shortens `FootOnSegment` from 245 to 242 bytes, changes 38 bytes in `SegmentMeetsCircle`
     and exchanges XMM0 and XMM1 in `WithinRadius2D` (four bytes). Keep the aligned stores until all four match.
+
+- `FillLeafMeshVertices` (0x0052C8E0) can read both wind arrays directly if the LOD loop computes
+  `leaves = geometry + lod` each iteration. Advancing a second pointer beside `lod` changes which
+  register VC8 uses for the index. The four tangent frame reads still need their volatile qualifiers.
 
 ## Member objects with their own inline methods (round tc16, second pass, 2026-12-08)
 
@@ -1067,6 +1075,10 @@ or the recorded explanation was standing in for something simpler.
   `if (!a || !f()) { cleanup; return false; }`, the same test in an empty-then `if/else` and a `do { if (ok) break;
   ... } while (false)` move the block out of line to the next break in the code (259 bytes in ListTreeClips, measured
   with the callee's body visible); reusing the function's `result` for the flag is the same as the named bool.
+- Reusing one vertex index across all three passes in `ObjectNodeMeshBlueprint::ApplyMorph` restores
+  the merge cursors at 0x50 and 0x5c. Each mesh needs its own previous-position array. Sharing that
+  array shortens the 2,717-byte body to 2,688 bytes. The 65 remaining differing bytes are recorded
+  in `dev/nonmatching.tsv`.
 - Measured, not solved: ObjectNodeMeshBlueprint::ApplyMorph 0x0057D940's first duplicate-flag loop written plainly
   in the function is the exe's size only when the last flag read comes before the w copy, and 16 bytes shorter in
   the exe's statement order, because VC8 then carries the array's count and data in ecx/edx over the back edge;
