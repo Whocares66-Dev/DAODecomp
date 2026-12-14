@@ -632,7 +632,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateBonePalette()
     if (instanceCount > 0)
     {
         const unsigned int stamp = s_frameStamp;
-        if (word1B6 != static_cast<unsigned short>(stamp))
+        if (bonePaletteStamp != static_cast<unsigned short>(stamp))
         {
             ECBase::ECDynArray<unsigned int> &boneIndices = MeshBlueprint(blueprint)->boneIndices;
             unsigned int boneCount = boneIndices.InlineSize();
@@ -665,7 +665,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateBonePalette()
                 }
                 palette += 3;
             }
-            word1B6 = static_cast<unsigned short>(stamp);
+            bonePaletteStamp = static_cast<unsigned short>(stamp);
         }
     }
 }
@@ -857,8 +857,8 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
 } // namespace GraphicsStructures
 // FUNCTION: 0x0055B860
 GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(Object *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
-    : ObjectNode(owner, blueprint), bonePalette(0), bonePaletteRowCount(0), word1B6(0), ptr1B8(0), lightState1BC(0),
-      sp1C0(0)
+    : ObjectNode(owner, blueprint), bonePalette(0), bonePaletteRowCount(0), bonePaletteStamp(0), ptr1B8(0),
+      lightState1BC(0), sp1C0(0)
 {
     ObjectNodeMeshBlueprint *meshBlueprint = MeshBlueprint(blueprint);
     castRuntimeShadow = meshBlueprint->GetByte_0x1A4();

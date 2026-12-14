@@ -125,7 +125,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     // UpdateBonePalette (0x0055B180) copies three 16-byte rows from each bone's skin matrix.
     Math::Float4 *bonePalette;                    // +0x1B0, three skin matrix rows per bone
     unsigned short bonePaletteRowCount;           // +0x1B4
-    unsigned short word1B6;                       // +0x1B6 (frame stamp in UpdateBonePalette
+    unsigned short bonePaletteStamp;              // +0x1B6 (frame stamp in UpdateBonePalette
                                                   // 0x0055B180; zeroed in ctor 0x0055B860)
     Graphics::VertexRenderStream *ptr1B8;         // +0x1B8 (RebuildRenderMesh 0x0055B680 creates it;
                                                   // CollectResourceFootprint 0x0055A900 calls its slot 5)
