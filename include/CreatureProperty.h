@@ -45,12 +45,12 @@ class CreatureProperty
     virtual void WriteToSave(Gff4::BlockRef *);
     virtual void ReadFromSave(Gff4::BlockRef *);
     virtual void ClearModified();
-    static CreatureProperty *Create(ECBase::ECString *, ECBase::ECString *, std::vector<CreatureProperty *> *, CreatureProperties *,
-                                    int);
+    static CreatureProperty *Create(ECBase::ECString *, ECBase::ECString *, std::vector<CreatureProperty *> *,
+                                    CreatureProperties *, int);
     CreatureProperty(CreatureProperty *source);
     // inline in the constructors of the subclasses (CreaturePropertySimple
     // 0x0079C660): the limits and the name zeroed
-    __forceinline CreatureProperty()
+    CreatureProperty()
     {
         minimum = 0.0f;
         minimumAsCleared = 0.0f;
