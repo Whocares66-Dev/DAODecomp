@@ -2795,47 +2795,26 @@ bool GraphicsStructures::Object::HasAnimationTrees()
 
 // From src/Rendering/0x00547940_GraphicsStructures_Object_SetPlaceTeleport.cpp
 // FUNCTION: 0x00547940
-void GraphicsStructures::Object::SetPlaceTeleport(const Math::Vector4f *place)
+void GraphicsStructures::Object::SetPlaceTeleport(const Math::Vector4f *src)
 {
-    Math::Vector4f *currentPlace = &this->place;
-    if (currentPlace != place)
-    {
-        *currentPlace = *place;
-    }
+    place = *src;
     placeChanged = true;
     transformsPending = true;
     if (physicsObject != 0)
     {
-        Math::Vector4f &last = lastPlace;
-        float fVar3 = last.w != 0.0f ? 1.0f / last.w : 1.0f;
-        Math::Vector4f B;
-        B.x = last.x * fVar3;
-        B.y = last.y * fVar3;
-        B.z = last.z * fVar3;
-        float inv = place->w != 0.0f ? 1.0f / place->w : 1.0f;
-        Math::Vector4f A;
-        A.x = place->x * inv;
-        A.y = place->y * inv;
-        A.z = place->z * inv;
-        B.v = _mm_sub_ps(A.v, B.v);
-        Physics::PhysicsObject *phys = physicsObject;
-        phys->SetPosition(&B.x);
+        Math::Vector4f delta = Math::FromHomogeneous(lastPlace);
+        Math::Vector4f position = Math::FromHomogeneous(*src);
+        delta.v = _mm_sub_ps(position.v, delta.v);
+        physicsObject->SetPosition(&delta.x);
     }
     if (emitters.InlineSize() != 0)
     {
         transformsPending = true;
         EnsureTransformsUpdated();
-        unsigned int uVar4 = 0;
-        while (uVar4 < emitters.InlineSize())
-        {
-            emitters[uVar4]->UpdateMotionFrames(true);
-            uVar4 = uVar4 + 1;
-        }
+        for (unsigned int i = 0; i < emitters.InlineSize(); ++i)
+            emitters[i]->UpdateMotionFrames(true);
     }
-    if (&lastPlace != currentPlace)
-    {
-        memcpy(&lastPlace, currentPlace, sizeof(lastPlace));
-    }
+    lastPlace = place;
 }
 
 // From
@@ -3589,20 +3568,16 @@ void GraphicsStructures::Object::vfunction1(void *array)
 // FUNCTION: 0x00549580
 void GraphicsStructures::Object::ResetClipKeyCursors(Animation::ModelAnimationTree::Entry *clipEntry)
 {
-    unsigned short uVar2 = clipEntry->clipId;
-    if (uVar2 != 0xffff)
-    {
-        int iVar5 = exportValues.InlineSize();
-        Animation::TrackCursor *begin;
-        Animation::TrackCursor *rangeEnd;
-        clipKeyCursors.GetRange(&begin, &rangeEnd);
-        Animation::TrackCursor *p = begin + uVar2;
-        Animation::TrackCursor *end = p + iVar5;
-        for (; p < end; ++p)
-        {
-            p->key = 0;
-        }
-    }
+    const unsigned short clipId = clipEntry->clipId;
+    if (clipId == 0xffff)
+        return;
+    const unsigned int count = exportValues.InlineSize();
+    Animation::TrackCursor *begin, *end;
+    clipKeyCursors.GetRange(&begin, &end);
+    Animation::TrackCursor *cursor = begin + clipId;
+    const Animation::TrackCursor *clipEnd = cursor + count;
+    for (; cursor < clipEnd; ++cursor)
+        cursor->key = 0;
 }
 
 // From
@@ -3740,16 +3715,8 @@ void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool to
     }
     else
     {
-        float fVar2 = boundsMin.y;
-        float fVar1 = boundsMin.z;
-        minOut[0] = boundsMin.x;
-        minOut[1] = fVar2;
-        minOut[2] = fVar1;
-        fVar1 = boundsMax.y;
-        fVar2 = boundsMax.z;
-        maxOut[0] = boundsMax.x;
-        maxOut[1] = fVar1;
-        maxOut[2] = fVar2;
+        SetVec3(minOut, boundsMin.x, boundsMin.y, boundsMin.z);
+        SetVec3(maxOut, boundsMax.x, boundsMax.y, boundsMax.z);
     }
     if (toWorld)
     {
