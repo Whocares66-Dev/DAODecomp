@@ -438,8 +438,6 @@ Each was removed in a copy and the unit byte-checked; the result is given.
 - PRCGUIShared.cpp `inline __declspec(noinline) StaticClassInfo` 0x004B2890, MessageRegistry.h
   `inline __declspec(noinline) GetRow` 0x004D7F40: as plain out-of-line members the callers defined after them in the
   unit get custom register conventions (RegisterClass 0x004B4E30 28 vs 30, HasHandler 0x004D8230 118 vs 111).
-- MessageRegistry.cpp `std::vector<RegistryHandler *>::resize` specialization: without `inline __declspec(noinline)`
-  Register 0x004D9190 is 292 vs 290.
 - CNetLayerWindow.cpp: the two noinline instantiations (cursor `pair()`, `list<unsigned short>::push_back`) are the
   per-unit inlining pattern above; `__assume(index > count)` in DeliverNextMessage 0x00A42570 (without it ebx/ebp
   swap); `int &out = result` in IsInWrappedRange 0x00A418C0 (a plain body matches itself but its callers get its
