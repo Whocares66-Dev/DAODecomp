@@ -69,6 +69,25 @@ enum Enum
 };
 } // namespace VMOpcode
 
+// Operand types of the arithmetic, logical and comparison opcodes (the byte after the opcode).
+namespace VMAuxCode
+{
+enum Enum
+{
+    IntInt = 0x20,          // II
+    FloatFloat = 0x21,      // FF
+    ObjectObject = 0x22,    // OO
+    StringString = 0x23,    // SS
+    StructStruct = 0x24,    // TT (the structure size follows)
+    IntFloat = 0x25,        // IF
+    FloatInt = 0x26,        // FI
+    EngineStructure = 0x30, // + n, 0x30..0x39
+    VectorVector = 0x3A,    // VV
+    VectorFloat = 0x3B,     // VF
+    FloatVector = 0x3C,     // FV
+};
+} // namespace VMAuxCode
+
 namespace VMError
 {
 enum Enum

@@ -1739,12 +1739,15 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 if (!StackPushObject(-1))
                     return Scripting::VMError::StackOverflow;
             }
-            else if (subtype >= 0x10 && subtype <= 0x19)
+            else if (subtype >= Scripting::ScriptType::EngineStructure &&
+                     subtype <= Scripting::ScriptType::EngineStructure + 9)
             {
-                if (!StackPushEngineStructure(subtype - 0x10, 0))
+                if (!StackPushEngineStructure(subtype - Scripting::ScriptType::EngineStructure, 0))
                     return Scripting::VMError::StackOverflow;
             }
-            else if ((subtype >= 0x40 && subtype <= 0x59) || subtype == 0x44)
+            else if ((subtype >= Scripting::ScriptType::IntArray &&
+                      subtype <= Scripting::ScriptType::EngineStructureArray + 9) ||
+                     subtype == Scripting::ScriptType::ResourceArray)
             {
                 if (!StackPushNewArray(subtype))
                     return Scripting::VMError::StackOverflow;
@@ -1889,13 +1892,16 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         // Compare the two top values, including multi-cell structures.
         case Scripting::VMOpcode::Equal:
         case Scripting::VMOpcode::NotEqual: {
-            if (subtype != 0x20 && subtype != 0x21 && subtype != 0x22 && subtype != 0x23 && subtype != 0x24 &&
-                (subtype < 0x30 || subtype > 0x39))
+            if (subtype != Scripting::VMAuxCode::IntInt && subtype != Scripting::VMAuxCode::FloatFloat &&
+                subtype != Scripting::VMAuxCode::ObjectObject && subtype != Scripting::VMAuxCode::StringString &&
+                subtype != Scripting::VMAuxCode::StructStruct &&
+                (subtype < Scripting::VMAuxCode::EngineStructure ||
+                 subtype > Scripting::VMAuxCode::EngineStructure + 9))
             {
                 return Scripting::VMError::InvalidAuxCode;
             }
             short byteSize = 4;
-            if (subtype == 0x24)
+            if (subtype == Scripting::VMAuxCode::StructStruct)
             {
                 byteSize = ReadBE16(codeBytes, *pc, 2);
             }
@@ -1953,7 +1959,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             }
             stack.Truncate(stack.GetDword_0x0() - byteSize * 2);
             StackPushInteger(opcode == Scripting::VMOpcode::Equal ? equal : !equal);
-            if (subtype == 0x24)
+            if (subtype == Scripting::VMAuxCode::StructStruct)
             {
                 *pc += 4;
             }
@@ -1966,7 +1972,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
 
         // Add scalar or vector operands, or concatenate strings.
         case Scripting::VMOpcode::Add: {
-            if (subtype == 0x20)
+            if (subtype == Scripting::VMAuxCode::IntInt)
             {
                 int b, a;
                 if (!StackPopInteger(&b) || !StackPopInteger(&a))
@@ -1976,7 +1982,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 StackPushInteger(a + b);
                 *pc += 2;
             }
-            else if (subtype == 0x23)
+            else if (subtype == Scripting::VMAuxCode::StringString)
             {
                 ECBase::ECString *s2;
                 ECBase::ECString *s1;
@@ -1989,7 +1995,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 StackPushString(&res);
                 *pc += 2;
             }
-            else if (subtype == 0x3a)
+            else if (subtype == Scripting::VMAuxCode::VectorVector)
             {
                 Math::Vector4f v2(0.0f, 0.0f, 0.0f);
                 if (!StackPopVector(&v2.x))
@@ -2006,10 +2012,11 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 StackPushVector(&res.x);
                 *pc += 2;
             }
-            else if (subtype == 0x25 || subtype == 0x26 || subtype == 0x21)
+            else if (subtype == Scripting::VMAuxCode::IntFloat || subtype == Scripting::VMAuxCode::FloatInt ||
+                     subtype == Scripting::VMAuxCode::FloatFloat)
             {
                 float b, a;
-                if (subtype == 0x26)
+                if (subtype == Scripting::VMAuxCode::FloatInt)
                 {
                     int ib;
                     if (!StackPopInteger(&ib))
@@ -2025,7 +2032,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                         return Scripting::VMError::StackUnderflow;
                     }
                 }
-                if (subtype == 0x25)
+                if (subtype == Scripting::VMAuxCode::IntFloat)
                 {
                     int ia;
                     if (!StackPopInteger(&ia))
@@ -2053,7 +2060,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         }
 
         case Scripting::VMOpcode::LogAnd: {
-            if (subtype != 0x20)
+            if (subtype != Scripting::VMAuxCode::IntInt)
             {
                 return Scripting::VMError::InvalidAuxCode;
             }
@@ -2075,7 +2082,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         }
 
         case Scripting::VMOpcode::LogOr: {
-            if (subtype != 0x20)
+            if (subtype != Scripting::VMAuxCode::IntInt)
             {
                 return Scripting::VMError::InvalidAuxCode;
             }
@@ -2117,7 +2124,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         }
 
         case Scripting::VMOpcode::BitOr: {
-            if (subtype != 0x20)
+            if (subtype != Scripting::VMAuxCode::IntInt)
             {
                 return Scripting::VMError::InvalidAuxCode;
             }
@@ -2132,7 +2139,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         }
 
         case Scripting::VMOpcode::BitXor: {
-            if (subtype != 0x20)
+            if (subtype != Scripting::VMAuxCode::IntInt)
             {
                 return Scripting::VMError::InvalidAuxCode;
             }
@@ -2147,7 +2154,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         }
 
         case Scripting::VMOpcode::BitAnd: {
-            if (subtype != 0x20)
+            if (subtype != Scripting::VMAuxCode::IntInt)
             {
                 return Scripting::VMError::InvalidAuxCode;
             }
@@ -2165,7 +2172,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         case Scripting::VMOpcode::Greater:
         case Scripting::VMOpcode::Less:
         case Scripting::VMOpcode::LessEqual: {
-            if (subtype == 0x20)
+            if (subtype == Scripting::VMAuxCode::IntInt)
             {
                 int b, a;
                 if (!StackPopInteger(&b) || !StackPopInteger(&a))
@@ -2204,7 +2211,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 *pc += 2;
                 break;
             }
-            if (subtype == 0x21)
+            if (subtype == Scripting::VMAuxCode::FloatFloat)
             {
                 float b, a;
                 if (!StackPopFloat(&b) || !StackPopFloat(&a))
@@ -2236,7 +2243,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         }
 
         case Scripting::VMOpcode::ShiftLeft: {
-            if (subtype != 0x20)
+            if (subtype != Scripting::VMAuxCode::IntInt)
             {
                 return Scripting::VMError::InvalidAuxCode;
             }
@@ -2251,7 +2258,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         }
 
         case Scripting::VMOpcode::ShiftRight: {
-            if (subtype != 0x20)
+            if (subtype != Scripting::VMAuxCode::IntInt)
             {
                 return Scripting::VMError::InvalidAuxCode;
             }
@@ -2273,7 +2280,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         }
 
         case Scripting::VMOpcode::UShiftRight: {
-            if (subtype != 0x20)
+            if (subtype != Scripting::VMAuxCode::IntInt)
             {
                 return Scripting::VMError::InvalidAuxCode;
             }
@@ -2290,7 +2297,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         case Scripting::VMOpcode::Sub:
         case Scripting::VMOpcode::Mul:
         case Scripting::VMOpcode::Div: {
-            if (subtype == 0x20)
+            if (subtype == Scripting::VMAuxCode::IntInt)
             {
                 int b, a;
                 if (!StackPopInteger(&b) || !StackPopInteger(&a))
@@ -2315,10 +2322,11 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 }
                 *pc += 2;
             }
-            else if (subtype == 0x25 || subtype == 0x26 || subtype == 0x21)
+            else if (subtype == Scripting::VMAuxCode::IntFloat || subtype == Scripting::VMAuxCode::FloatInt ||
+                     subtype == Scripting::VMAuxCode::FloatFloat)
             {
                 float b, a;
-                if (subtype == 0x26)
+                if (subtype == Scripting::VMAuxCode::FloatInt)
                 {
                     int ib;
                     if (!StackPopInteger(&ib))
@@ -2334,7 +2342,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                         return Scripting::VMError::StackUnderflow;
                     }
                 }
-                if (subtype == 0x25)
+                if (subtype == Scripting::VMAuxCode::IntFloat)
                 {
                     int ia;
                     if (!StackPopInteger(&ia))
@@ -2371,7 +2379,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 }
                 *pc += 2;
             }
-            else if (subtype == 0x3a)
+            else if (subtype == Scripting::VMAuxCode::VectorVector)
             {
                 Math::Vector4f v2(0.0f, 0.0f, 0.0f);
                 if (!StackPopVector(&v2.x))
@@ -2392,18 +2400,18 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 *pc += 2;
                 break;
             }
-            else if (subtype == 0x3b || subtype == 0x3c)
+            else if (subtype == Scripting::VMAuxCode::VectorFloat || subtype == Scripting::VMAuxCode::FloatVector)
             {
                 float s = 0.0f;
                 Math::Vector4f v(0.0f, 0.0f, 0.0f);
-                if (subtype == 0x3b)
+                if (subtype == Scripting::VMAuxCode::VectorFloat)
                 {
                     if (!StackPopFloat(&s) || !StackPopVector(&v.x))
                     {
                         return Scripting::VMError::StackUnderflow;
                     }
                 }
-                else if (subtype == 0x3c)
+                else if (subtype == Scripting::VMAuxCode::FloatVector)
                 {
                     if (!StackPopVector(&v.x) || !StackPopFloat(&s))
                     {
@@ -2435,7 +2443,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         }
 
         case Scripting::VMOpcode::Mod: {
-            if (subtype != 0x20)
+            if (subtype != Scripting::VMAuxCode::IntInt)
             {
                 return Scripting::VMError::InvalidAuxCode;
             }
