@@ -1423,8 +1423,7 @@ void SaveGame::RecordStorySoFarLevelUp()
     {
         SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &moneyAttribute = hero->inventory.Get()->money;
         Money *money = moneyAttribute.Get();
-        int total = money->total.Get();
-        entry.SetInt32(Gff4::FieldId::SavegameStorySoFarMoney, total);
+        entry.SetInt32(Gff4::FieldId::SavegameStorySoFarMoney, money->total.Get());
     }
     CreatureProperties &properties = stats->properties;
     entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentHealth,
@@ -1465,7 +1464,7 @@ void SaveGame::RecordStorySoFarLevelUp()
             skills.SetListElementDword(i, (*abilities)[i]);
     }
 
-    unsigned attributeIds[] = {
+    const ScriptConst::Enum attributeIds[] = {
         ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH,     ScriptConst::PROPERTY_ATTRIBUTE_DEXTERITY,
         ScriptConst::PROPERTY_ATTRIBUTE_WILLPOWER,    ScriptConst::PROPERTY_ATTRIBUTE_MAGIC,
         ScriptConst::PROPERTY_ATTRIBUTE_INTELLIGENCE, ScriptConst::PROPERTY_ATTRIBUTE_CONSTITUTION};
@@ -1497,7 +1496,7 @@ void SaveGame::RecordStorySoFarLevelUp()
     {
         if (!it.handle->Current())
             continue;
-        CCItem *item = it.handle ? it.handle->Current() : 0;
+        CCItem *item = IteratorCurrent(it);
         unsigned slot = it.GetLocation().slot;
         if ((slot == ScriptConst::INVENTORY_SLOT_MAIN || slot == ScriptConst::INVENTORY_SLOT_OFFHAND ||
              slot == ScriptConst::INVENTORY_SLOT_RANGEDAMMO) &&
