@@ -6,7 +6,6 @@
 #include <deque>
 #include "PartyBackpackChangedMessage.h"
 #include "MessageRegistry.h"
-#include "dao_vc8_intrin.h"
 
 template <> void std::vector<RegistryHandler *>::resize(size_type);
 

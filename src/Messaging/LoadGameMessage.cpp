@@ -21,10 +21,6 @@
 
 Messages::ClassInfo LoadGameMessage::s_classInfo = {-1, 0};
 
-namespace ECResMan
-{
-}
-
 extern template ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
 extern template ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
 extern template __declspec(nothrow) ECBase::ECDynArray<void *>::~ECDynArray();
@@ -113,10 +109,6 @@ CombatTreeSetRecord CCCombatData::GetCombatTreeSetRecord()
 {
     return weaponSetRecord;
 }
-
-// The weapon styles' tree and overlay names (the exe builds each with CombatTreeSetRecord's constructor 0x007C3410).
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 namespace Console
 {
