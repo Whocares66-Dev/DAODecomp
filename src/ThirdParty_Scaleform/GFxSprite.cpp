@@ -2435,6 +2435,11 @@ static inline Float SpriteAlphaFromPercent(Float percent)
     return percent * 255.0f / 100.0f;
 }
 
+static GINLINE UInt SpriteAlphaBits(Float alpha)
+{
+    return UInt(GTL::gclamp(alpha, 0.0f, 255.0f)) << 24;
+}
+
 static inline UInt OpaqueSpriteColor(GASNumber rgb)
 {
     return UInt(rgb) | 0xff000000;
@@ -2454,7 +2459,7 @@ void GFx_SpriteBeginFill(const GASFnCall &fnArg)
         {
             const Float alpha = SpriteAlphaFromPercent(fnArg.Arg(1).ToNumber(fnArg.Env));
             rgbaVar &= 0xFFFFFF;
-            rgbaVar |= UInt(GTL::gclamp(alpha, 0.0f, 255.0f)) << 24;
+            rgbaVar |= SpriteAlphaBits(alpha);
         }
         spriteVar->BeginFill(rgbaVar);
     }
@@ -2604,7 +2609,7 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
                                 const Float alpha =
                                     SpriteAlphaFromPercent(alphas->GetElementPtr(i)->ToNumber(fnArg.Env));
                                 rgba &= 0xFFFFFF;
-                                rgba |= UInt(GTL::gclamp(alpha, 0.0f, 255.0f)) << 24;
+                                rgba |= SpriteAlphaBits(alpha);
 
                                 Float ratio = ratios->GetElementPtr(i)->ToNumber(fnArg.Env);
                                 ratio = GTL::gclamp(ratio, 0.0f, 255.0f);
@@ -2756,7 +2761,7 @@ void GFx_SpriteLineStyle(const GASFnCall &fnArg)
                 const Float alpha = SpriteAlphaFromPercent(fnArg.Arg(2).ToNumber(fnArg.Env));
 
                 rgbaVar &= 0xFFFFFF;
-                rgbaVar |= UInt(GTL::gclamp(alpha, 0.0f, 255.0f)) << 24;
+                rgbaVar |= SpriteAlphaBits(alpha);
 
                 if (fnArg.NArgs > 3)
                 {
