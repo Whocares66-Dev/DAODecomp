@@ -42,7 +42,7 @@ class ModelAnimation;
 template <class T> struct HandleArgument
 {
     const Multithreading::SynchSafePointer<T> *handle;
-    __forceinline void AssignTo(Multithreading::SynchSafePointer<T> &destination) const
+    void AssignTo(Multithreading::SynchSafePointer<T> &destination) const
     {
         destination = *handle;
     }
