@@ -353,7 +353,6 @@ helper written in place); the listed function changed each time.
 | src/Animation/AnimModelLods.cpp | forceinline | `ClearLodMap` | Reset 0x00A67FC0 |
 | src/Animation/AnimWeightRequests.cpp | noinline | `std::vector<Request>::resize` | SetRequest 0x007F4D10 |
 | src/Animation/AnimationManager.cpp | noinline | list push_back / pair / size | AddEvent 0x0080EFF0, TakeEventsFor, GetMemoryFootprint |
-| src/Animation/FacialAnimationManager.cpp | noinline | list clear, `_Assign_n`, hash insert | ECHashMap::ClearAndDeleteValues 0x0084DD20 |
 | src/Animation/FacialAnimationPlayer.cpp | forceinline | `MakeClosest`, `Slerp`, `BlendBonePoses`, `EvaluateBone` | NONMATCHING ApplyPose 0x0084F550 (each one alone: 1920-3054 bytes differ against the registered 416) |
 | src/Animation/ModelAnimation.cpp | forceinline | `SampledEvent::Read` / `Emit` (and the `EventLookup` placement new) | SweepEvents 0x00815990 (plain locals for the reader: 1427-1430 vs 1360 bytes) |
 | src/Animation/ModelAnimationTree.cpp | noinline / forceinline | `vector<unsigned>::resize`/`push_back`; `AppendContribution` | CollectActiveClips 0x008149D0 (plain `inline` helper: 1306 vs 1473 bytes) |

@@ -30,16 +30,6 @@ typedef ECBase::ECHashMap<ECBase::ECString, FacialAnimation::FacialAnimationBlue
 
 unsigned int FacialAnimation::FacialAnimationManager::s_allocatedBytes;
 
-typedef FacialBlueprintMap::Base FacialAnimationBlueprintMap;
-
-template __declspec(noinline) void std::list<FacialAnimationBlueprintMap::value_type>::clear();
-
-template __declspec(noinline) void std::vector<FacialAnimationBlueprintMap::_Myvec_value_type>::_Assign_n(
-    size_type, const FacialAnimationBlueprintMap::_Myvec_value_type &);
-
-template __declspec(noinline) std::pair<FacialAnimationBlueprintMap::iterator, bool> FacialAnimationBlueprintMap::
-    _Mybase::insert(const FacialAnimationBlueprintMap::value_type &);
-
 // From
 // src/Animation/0x0084C600_FacialAnimation_FacialAnimationManager_Allocate.cpp
 // FUNCTION: 0x0084C600
@@ -540,10 +530,14 @@ FacialAnimation::FacialAnimationManager *FacialAnimation::FacialAnimationManager
 // FUNCTION: 0x0084DD20
 template <> void FacialBlueprintMap::ClearAndDeleteValues()
 {
+    // a while loop: after a for loop the clear() below would expand the list's clear and the bucket vector's
+    // assign, which the exe calls (0x0084DD77, 0x0084DD91)
     iterator it;
-    for (it = begin(); it != end(); ++it)
+    it = begin();
+    while (it != end())
     {
         delete (*it).second;
+        ++it;
     }
     clear();
 }
