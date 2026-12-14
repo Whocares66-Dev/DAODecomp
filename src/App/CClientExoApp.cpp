@@ -299,26 +299,21 @@ ECBase::ECString __stdcall Resources::BuildPackagePath(const ECBase::ECString &n
 // FUNCTION: 0x005D4770
 void CClientExoApp::NewSaveGame()
 {
-    SaveGame *old = saveGame;
-    if (old != 0)
+    if (saveGame != 0)
     {
-        old->SaveGame::~SaveGame();
-        ::operator delete(old);
+        delete saveGame;
         saveGame = 0;
     }
-    SaveGame *sg = new SaveGame();
-    saveGame = sg;
-    sg->CreateFile();
+    saveGame = new SaveGame();
+    saveGame->CreateFile();
 }
 
 // FUNCTION: 0x005D4810
 void CClientExoApp::DeleteSaveGame()
 {
-    SaveGame *sg = saveGame;
-    if (sg != 0)
+    if (saveGame != 0)
     {
-        sg->SaveGame::~SaveGame();
-        ::operator delete(sg);
+        delete saveGame;
         saveGame = 0;
     }
 }
@@ -516,17 +511,15 @@ int CClientExoApp::LoadModuleResources(const ECBase::ECString & /*moduleName*/)
 // FUNCTION: 0x005D5290
 int CClientExoApp::UnloadModuleResources()
 {
-    GraphicsDriver *gd = this->graphicsDriver;
-    if (gd != 0)
+    if (graphicsDriver != 0)
     {
-        delete gd;
-        this->graphicsDriver = 0;
+        delete graphicsDriver;
+        graphicsDriver = 0;
     }
-    CProjectileManager *pm = this->projectileManager;
-    if (pm != 0)
+    if (projectileManager != 0)
     {
-        delete pm;
-        this->projectileManager = 0;
+        delete projectileManager;
+        projectileManager = 0;
     }
     // 0x005D5312 calls slot 3 with 1, consistent with a deleting destructor. Neither the null store
     // at 0x005DC638 nor the pointer copy at 0x005DB0A1 identifies the class.
@@ -538,8 +531,8 @@ int CClientExoApp::UnloadModuleResources()
     }
     ReleaseRimByName(L"moduleglobal.rim");
     ReleaseRimByName(L"extradesignerscripts.rim");
-    ModuleResourceManager *mgr = moduleResourceManager;
-    ECBase::ECString name(mgr->loadedModuleName);
+    ModuleResourceManager *manager = moduleResourceManager;
+    ECBase::ECString name(manager->loadedModuleName);
     name.ReplaceAll(L" ", L"");
     g_tlkTable->UnloadFile(name);
     return 1;
@@ -1219,29 +1212,19 @@ void CClientExoApp::UnloadModule()
         moduleResourceManager->Clear();
     }
     UnloadModuleResources();
-    GroupHostility *gh = groupHostility;
-    if (gh != 0)
+    if (groupHostility != 0)
     {
-        delete gh;
+        delete groupHostility;
         groupHostility = 0;
     }
-    if (GetLoadingData() != 0)
+    if (!GetLoadingData() || !GetLoadingData()->loadedFromSave)
     {
-        if (GetLoadingData()->loadedFromSave != 0)
+        if (saveGame != 0)
         {
-            goto skip;
-        }
-    }
-    {
-        SaveGame *sg = saveGame;
-        if (sg != 0)
-        {
-            sg->~SaveGame();
-            ::operator delete(sg);
+            delete saveGame;
             saveGame = 0;
         }
     }
-skip:
     AbilityChains::Clear();
     Animation::AnimationManager *am = Animation::AnimationManager::Get();
     am->FlushCache();
@@ -1469,30 +1452,22 @@ void CClientExoApp::ShutdownGame()
     }
     if (nameRegistry != 0)
     {
-        NameRegistry *n = nameRegistry;
-        n->~NameRegistry();
-        ::operator delete(n);
+        delete nameRegistry;
         nameRegistry = 0;
     }
     if (clientAIMaster != 0)
     {
-        ClientAIMaster *c = clientAIMaster;
-        c->~ClientAIMaster();
-        ::operator delete(c);
+        delete clientAIMaster;
         clientAIMaster = 0;
     }
     if (aiMaster != 0)
     {
-        AIMaster *a = aiMaster;
-        a->~AIMaster();
-        ::operator delete(a);
+        delete aiMaster;
         aiMaster = 0;
     }
     if (groupHostility != 0)
     {
-        GroupHostility *g = groupHostility;
-        g->~GroupHostility();
-        ::operator delete(g);
+        delete groupHostility;
         groupHostility = 0;
     }
     if (saveLoadProxy != 0)
@@ -1795,11 +1770,9 @@ CClientExoApp::~CClientExoApp()
 {
     moduleInfos.GetValueAddress()->DeleteAll(false);
     moduleInfos.NotifyObservers();
-    SaveGame *sg = saveGame;
-    if (sg != 0)
+    if (saveGame != 0)
     {
-        sg->~SaveGame();
-        ::operator delete(sg);
+        delete saveGame;
         saveGame = 0;
     }
 }
