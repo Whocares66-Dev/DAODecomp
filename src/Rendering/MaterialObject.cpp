@@ -50,7 +50,7 @@ void Graphics::MaterialObject::SetName(const ECBase::ECString &value)
     name1C = value;
 }
 
-template <> inline __declspec(noinline) Map<unsigned int, VectorParameterArray>::Map(VectorParameterArray value)
+template <> inline Map<unsigned int, VectorParameterArray>::Map(VectorParameterArray value)
 {
     defaultValue = value;
 }
@@ -75,19 +75,6 @@ template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::Find(const K
     typename Tree::iterator found(entries.find(key));
     const typename Tree::iterator end(entries.end());
     if (found != end)
-    {
-        result.valid = true;
-        result.it = found;
-    }
-    return result;
-}
-
-template <>
-inline __declspec(noinline) __declspec(noalias) TextureMap::Iterator TextureMap::Find(const unsigned int &key)
-{
-    Iterator result;
-    Tree::iterator found = entries.find(key);
-    if (found != entries.end())
     {
         result.valid = true;
         result.it = found;
@@ -447,7 +434,7 @@ void Graphics::MaterialObject::SetMatrixParameter(const ECBase::ECString *name, 
 }
 
 // FUNCTION: 0x005010F0 Map<unsigned int,Math::VectorUA4f>::Map
-template <> __declspec(noinline) Map<unsigned int, Math::VectorUA4f>::Map(Math::VectorUA4f value) : defaultValue(value)
+template <> Map<unsigned int, Math::VectorUA4f>::Map(Math::VectorUA4f value) : defaultValue(value)
 {
 }
 
