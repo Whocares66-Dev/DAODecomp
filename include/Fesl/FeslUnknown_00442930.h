@@ -10,11 +10,11 @@ namespace Fesl
 class PointerPoolNode : public PoolNode
 {
   public:
-    virtual __forceinline void *GetValue()
+    virtual void *GetValue()
     {
         return value;
     }
-    virtual __forceinline void SetValue(const void *input)
+    virtual void SetValue(const void *input)
     {
         value = const_cast<void *>(input);
     }

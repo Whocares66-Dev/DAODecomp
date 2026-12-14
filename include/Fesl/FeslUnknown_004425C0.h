@@ -13,7 +13,7 @@ namespace Fesl
 class PoolNodeList
 {
   public:
-    __forceinline PoolNodeList()
+    PoolNodeList()
     {
         growth = 0;
         count = 0;
@@ -23,7 +23,7 @@ class PoolNodeList
         freeCount = 0;
     }
     // Scalar deleting destructor 0x00442A50.
-    virtual __forceinline ~PoolNodeList() throw()
+    virtual ~PoolNodeList() throw()
     {
         Clear();
         pool.ReleaseAll();
