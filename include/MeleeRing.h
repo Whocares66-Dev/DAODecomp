@@ -70,6 +70,17 @@ class MeleeRing
                     bool nearOK);
     struct Place
     {
+        Place(unsigned int low, unsigned int high)
+        {
+            lowCorner = low;
+            highCorner = high;
+            disabled = false;
+            nearOnly = false;
+            bodyMarginId = 0xffffffff;
+            claimId = 0xffffffff;
+            claimMarginId = 0xffffffff;
+        }
+
         unsigned lowCorner;
         unsigned highCorner;
         bool disabled;

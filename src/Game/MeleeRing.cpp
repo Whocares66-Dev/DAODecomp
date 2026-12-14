@@ -348,46 +348,12 @@ void MeleeRing::BuildPlaces()
     places.DeleteAllRaw();
     places.Resize(count);
     unsigned int j = 0;
-    const unsigned int last = count - 1;
-    for (; j < last; ++j)
+    const int last = count - 1;
+    for (; j < static_cast<unsigned int>(last); ++j)
     {
-        Place *pl;
-        void *memory = ::operator new(sizeof(Place));
-        if (memory != 0)
-        {
-            pl = new (memory) Place;
-            pl->lowCorner = j;
-            pl->highCorner = j + 1;
-            pl->disabled = false;
-            pl->nearOnly = false;
-            pl->bodyMarginId = 0xffffffff;
-            pl->claimId = 0xffffffff;
-            pl->claimMarginId = 0xffffffff;
-        }
-        else
-        {
-            pl = 0;
-        }
-        places[j] = pl;
+        places[j] = new Place(j, j + 1);
     }
-    Place *pl;
-    void *__restrict memory = ::operator new(sizeof(Place));
-    if (memory != 0)
-    {
-        pl = new (memory) Place;
-        pl->lowCorner = (volatile unsigned int &)count + pl->slot.id;
-        pl->highCorner = 0;
-        pl->disabled = false;
-        pl->nearOnly = false;
-        pl->bodyMarginId = 0xffffffff;
-        pl->claimId = 0xffffffff;
-        pl->claimMarginId = 0xffffffff;
-    }
-    else
-    {
-        pl = 0;
-    }
-    places[last] = pl;
+    places[last] = new Place(count - 1, 0);
 }
 
 // From src/Game/0x007CB620_MeleeRing_PlaceMiddle.cpp
