@@ -114,18 +114,6 @@ extern const bool DAT_00AF1110;
 
 extern const bool DAT_00AF1111;
 
-struct FocusMessageScope
-{
-    FocusCameraOnObject msg;
-    FocusMessageScope(unsigned int id)
-    {
-        msg.targetObjectId = id;
-    }
-    ~FocusMessageScope()
-    {
-    }
-};
-
 static inline FollowerInfo &LookupFollower(ECBase::ECHashMap<unsigned int, FollowerInfo> &m, const unsigned int &key)
 {
     if (!m.empty())
@@ -450,8 +438,7 @@ void CCParty::SetControlled(unsigned int id)
         player->SetControlled(creature);
         if (g_clientExoApp != 0)
         {
-            FocusMessageScope scope(id);
-            FocusCameraOnObject &msg = scope.msg;
+            FocusCameraOnObject msg(id);
             Messages::MessageReceiver *controller = g_clientExoApp->gameModeController;
             Messages::Send(&msg, controller);
         }

@@ -1,10 +1,16 @@
 #pragma once
 #include "Messages/GameMessage.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class FocusCameraOnObject : public Messages::GameMessage
 {
   public:
     FocusCameraOnObject() : targetObjectId(0)
+    {
+    }
+    explicit FocusCameraOnObject(unsigned int id) : targetObjectId(id)
     {
     }
     FocusCameraOnObject(const FocusCameraOnObject &other) : Messages::GameMessage(other)
