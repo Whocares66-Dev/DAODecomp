@@ -132,55 +132,44 @@ inline Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 &in)
 // FUNCTION: 0x0057BF30
 void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, EmitterParameters *settings, float dt)
 {
-    struct
-    {
-        Vector3f delta;
-        Math::Vector4f intermediateVelocity;
-    } motion;
-
     if (frame->inheritsMotion && dt > Math::EPSILON)
     {
         Vector3f rotatedPosition;
         Vector3f rotatedVelocity;
-        Vector3f relativePosition(_mm_sub_ps(position.simd, frame->previousInheritPosition.v));
+        const Vector3f relativePosition = position - Vector3f(frame->previousInheritPosition.v);
         frame->previousInheritRotationConjugate.RotateTwoVectors(relativePosition.xyz, velocity.xyz,
                                                                  rotatedPosition.xyz, rotatedVelocity.xyz);
         frame->inheritRotation.RotateTwoVectors(rotatedPosition.xyz, rotatedVelocity.xyz, position.xyz, velocity.xyz);
-        position.simd = _mm_add_ps(frame->inheritPosition.v, position.simd);
+        position = Vector3f(frame->inheritPosition.v) + position;
     }
 
     {
-        const Math::Vector4f initialVelocity(velocity.simd);
-        float accelerationStep = settings->acceleration * dt;
-        float halfAccelerationStep = accelerationStep * 0.5;
-        Math::Vector4f forceStep;
-        Vector3::Scale3(&forceStep, &settings->worldAcceleration, dt);
-        Vector3::Scale3(&motion.intermediateVelocity, &forceStep, 0.5f);
+        const Vector3f initialVelocity(velocity.simd);
+        const float accelerationStep = settings->acceleration * dt;
+        const float halfAccelerationStep = accelerationStep * 0.5f;
+        Vector3f forceStep(Vector3f::Uninitialized);
+        Vector3::Scale3(&forceStep.xyzw, &settings->worldAcceleration, dt);
+        const Vector3f halfForce = forceStep * 0.5f;
         const Vector3f initialPosition(position);
-        Vector3::Scale3(&motion.delta.xyzw, &initialVelocity, accelerationStep);
 
-        __m128 halfAcceleration = motion.intermediateVelocity.v;
-        velocity.simd = _mm_add_ps(_mm_add_ps(velocity.simd, motion.delta.simd), forceStep.v);
-        Vector3::Scale3(&motion.delta.xyzw, &initialVelocity, halfAccelerationStep);
-        motion.intermediateVelocity.v = _mm_add_ps(motion.delta.simd, halfAcceleration);
+        velocity = velocity + initialVelocity * accelerationStep + forceStep;
+        const Vector3f acceleration = initialVelocity * halfAccelerationStep + halfForce;
+        const Vector3f intermediateVelocity = velocity + acceleration * dt;
+        const Vector3f deltaPosition = intermediateVelocity * dt;
+        const float currentAge = age;
+        position = initialPosition + deltaPosition;
 
-        Vector3::Scale3(&motion.delta.xyzw, &motion.intermediateVelocity, dt);
-        motion.intermediateVelocity.v = _mm_add_ps(velocity.simd, motion.delta.simd);
-        Vector3::Scale3(&motion.delta.xyzw, &motion.intermediateVelocity, dt);
-        float currentAge = age;
-        position.simd = _mm_add_ps(initialPosition.simd, motion.delta.simd);
-
-        float previousAge = currentAge - dt;
-        const Math::Vector4f gravityStep(0.0f, 0.0f,
-                                         (currentAge * currentAge - previousAge * previousAge) * 0.5 *
-                                             kParticleGravity * settings->gravityMultiplier);
-        position.simd = _mm_add_ps(position.simd, gravityStep.v);
+        const float previousAge = currentAge - dt;
+        const Vector3f gravityStep(0.0f, 0.0f,
+                                   (currentAge * currentAge - previousAge * previousAge) * 0.5 * kParticleGravity *
+                                       settings->gravityMultiplier);
+        position = position + gravityStep;
     }
 
     if (!settings->options.hasTarget)
         return;
 
-    Vector3f direction(_mm_sub_ps(settings->targetPosition.v, position.simd));
+    Vector3f direction = Vector3f(settings->targetPosition.v) - position;
     const Vector3f &offset = direction;
     double y = offset.y, x = offset.x, z = offset.z;
     float lengthSquared = x * x + y * y + z * z;
@@ -201,8 +190,8 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
     if (settings->targetRadius == -1.0f)
     {
         Vector3f delta(Vector3f::Uninitialized);
-        Vector3::Scale3(&delta.xyzw, &direction.xyzw, settings->targetAttraction * dt);
-        position.simd = (delta + position).simd;
+        Vector3::Scale3(&delta, &direction, settings->targetAttraction * dt);
+        position = delta + position;
     }
     else
     {
@@ -215,9 +204,8 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
             double distance = Math::FastSqrtNoRefine(lengthSquared);
             float inverseRadius = (2.0 - reciprocal * radius) * reciprocal;
             Vector3f delta(Vector3f::Uninitialized);
-            Vector3::Scale3(&delta.xyzw, &direction.xyzw,
-                            dt * ((1.0f - distance * inverseRadius) * settings->targetAttraction));
-            position.simd = (delta + position).simd;
+            Vector3::Scale3(&delta, &direction, dt * ((1.0f - distance * inverseRadius) * settings->targetAttraction));
+            position = delta + position;
         }
     }
 
