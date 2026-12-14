@@ -4,7 +4,10 @@
 // 0, 2, 3, 7, 17, 20, 21, 26, 29, 30, 33 and 40 overridden, SetProjectionParameters new at 41.
 #include <stddef.h>
 #include "Renderer/ICameraInternal.h"
-namespace Math { class Plane; }
+namespace Math
+{
+class Plane;
+}
 
 namespace Renderer
 {
@@ -33,7 +36,7 @@ class PerspectiveCamera : public ICameraInternal
     virtual void UnprojectScreenPoint(int x, int y, Math::Vector4f *nearPoint,
                                       Math::Vector4f *farPoint); // slot 17, 0x00A262D0
     virtual void GetFrustumCorners(Vector3f *outCorners);        // slot 20, 0x00A25C00
-    virtual void GetFrustumPlanes(Math::Plane *planesOut);              // slot 21, 0x00A25FF0
+    virtual void GetFrustumPlanes(Math::Plane *planesOut);       // slot 21, 0x00A25FF0
     virtual float GetFieldOfView();                              // slot 33, 0x00A259F0
     virtual void BuildProjection();                              // slot 40, 0x00A25AD0
     virtual void SetProjectionParameters(float fieldOfView, float aspect, float nearDistance,
@@ -43,6 +46,5 @@ class PerspectiveCamera : public ICameraInternal
     float fieldOfView;             // +0x140
     float aspectRatio;             // +0x144
     unsigned char useDriverAspect; // +0x148
-    char pad_0149[0x7];            // +0x149
 };
 } // namespace Renderer

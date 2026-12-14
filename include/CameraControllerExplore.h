@@ -118,9 +118,7 @@ class CameraControllerExplore : public CameraControllerBase
     unsigned char roofFadeOn;          // +0x9C structs.csv
     unsigned char roomLevel;           // +0x9D structs.csv
     unsigned char tacticalBlocked;     // +0x9E structs.csv
-    char pad_009F[0x1];                // +0x9F nothing proves a field here
     float roofCutoffHeight;            // +0xA0
-    char pad_00A4[0xC];                // +0xA4 nothing proves a field here
     EC::ChunkViewer viewer;            // +0xB0
     Point2i panDragAnchor;             // +0xE0
     float partyHeight;                 // +0xE8
@@ -137,5 +135,4 @@ class CameraControllerExplore : public CameraControllerBase
     unsigned usageTacticalSeconds;     // +0x1BC
     char pad_01C0[0x4];                // +0x1C0 nothing proves a field here
     unsigned usageSeconds;             // +0x1C4
-    char pad_01C8[0x8];                // +0x1C8 to the end, nothing proves a field
 };

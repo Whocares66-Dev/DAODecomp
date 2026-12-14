@@ -66,16 +66,13 @@ class ICameraInternal : public Graphics::ICamera
     void LoadSubmissionProgram();
     ICameraInternal(const ECBase::ECString &nm, int queueType);
     Graphics::IViewport *viewport;
-    SubmissionQueue *queue; // +0x8: SubmissionQueue::Create(queueType); GetSubmissionQueue, SetSubmissionQueue
-    int pad0c;
-    Math::Vector4f cachedPosition;    // +0x10 (w not set by the constructor)
+    SubmissionQueue *queue;        // +0x8: SubmissionQueue::Create(queueType); GetSubmissionQueue, SetSubmissionQueue
+    Math::Vector4f cachedPosition; // +0x10 (w not set by the constructor)
     Math::Vector4f cachedOrientation; // +0x20
     bool projectionDirty;
-    char pad31[15];
     Math::Matrix4x4f projection, view;
     Math::Matrix4x4f cameraToWorld;
     ECBase::ECString name;
-    int pad11c;
     Vector3f shakeOffset; // +0x120
     float nearDistance;   // +0x130
     float farDistance;    // +0x134
