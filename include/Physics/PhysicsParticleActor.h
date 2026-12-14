@@ -50,18 +50,18 @@ class PhysicsParticleActor : public IPhysicsActor
     virtual void SetSimulatableNode(ISimulatableNode *arg);     // 19 0x00455850 (Stub::NoOp_4)
     virtual ISimulatableNode *GetSimulatableNode();             // 20 0x004137B0 (Stub::ReturnZero)
     virtual void GetJointsWithActor(IPhysicsActor *otherActor,
-                                    std::vector<IPhysicsJoint *> &outVector); // 21 0x0081AC40
-    virtual void SetGroupsMaskBits(unsigned int mask, bool on);               // 22 0x00819A40
-    virtual bool HasGroupsMaskBits(unsigned int mask);                        // 23 0x00819AC0
-    virtual void SetGroupsMask(unsigned int mask);                            // 24 0x00819AF0
-    virtual unsigned int GetGroupsMask();                                     // 25 0x00819B30
-    virtual int GetUnk48();                                                   // 26 0x0041F050 (Stub::GetDword_0x10)
-    virtual Vector3f *GetRandomPointInside(Vector3f *out);                    // 27 0x0081A850
-    virtual NxActor *GetNxActor(unsigned int index);                          // 28 0x008197B0
-    virtual void ReleaseOwner();                                              // 29 0x005BDCF0 (Stub::NoOp)
-    virtual void RemoveFromScene();                                           // 30 0x005BDCF0 (Stub::NoOp)
-    virtual void SetRoomId(int roomId);                                       // 31 0x008197E0
-    virtual void Slot32(void *arg);                                           // 32 0x00455850 (Stub::NoOp_4)
+                                    ECBase::ECDynArray<IPhysicsJoint *> &outVector); // 21 0x0081AC40
+    virtual void SetGroupsMaskBits(unsigned int mask, bool on);                      // 22 0x00819A40
+    virtual bool HasGroupsMaskBits(unsigned int mask);                               // 23 0x00819AC0
+    virtual void SetGroupsMask(unsigned int mask);                                   // 24 0x00819AF0
+    virtual unsigned int GetGroupsMask();                                            // 25 0x00819B30
+    virtual int GetUnk48();                                // 26 0x0041F050 (Stub::GetDword_0x10)
+    virtual Vector3f *GetRandomPointInside(Vector3f *out); // 27 0x0081A850
+    virtual NxActor *GetNxActor(unsigned int index);       // 28 0x008197B0
+    virtual void ReleaseOwner();                           // 29 0x005BDCF0 (Stub::NoOp)
+    virtual void RemoveFromScene();                        // 30 0x005BDCF0 (Stub::NoOp)
+    virtual void SetRoomId(int roomId);                    // 31 0x008197E0
+    virtual void Slot32(void *arg);                        // 32 0x00455850 (Stub::NoOp_4)
 
     explicit PhysicsParticleActor(PhysicsScene *scene); // 0x00819950
     bool Create(const float *position, const float *velocity, float gravity, RigidBodyPrototype *prototype,

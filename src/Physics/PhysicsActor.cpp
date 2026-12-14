@@ -976,7 +976,7 @@ void Physics::PhysicsActor::CreateLinkedObjects()
 }
 
 // FUNCTION: 0x00820010
-void Physics::PhysicsActor::GetJointsWithActor(IPhysicsActor *actor, std::vector<IPhysicsJoint *> &out)
+void Physics::PhysicsActor::GetJointsWithActor(IPhysicsActor *actor, ECBase::ECDynArray<IPhysicsJoint *> &out)
 {
     for (unsigned i = 0; i < joints.size(); ++i)
     {

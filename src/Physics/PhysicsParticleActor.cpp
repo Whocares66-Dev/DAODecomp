@@ -25,8 +25,6 @@
 #include "Physics/PhysicsUserRecord.h"
 #include "Physics/DescriptorName.h"
 
-template __declspec(noinline) void std::vector<Physics::IPhysicsJoint *>::resize(size_type);
-
 float RandomUnitFloat();
 
 namespace Physics
@@ -465,9 +463,9 @@ bool Physics::PhysicsParticleActor::MakeSphereShapeDesc(NxShapeDesc **out, Shape
 
 // FUNCTION: 0x0081AC40
 void Physics::PhysicsParticleActor::GetJointsWithActor(IPhysicsActor *otherActor,
-                                                       std::vector<IPhysicsJoint *> &outVector)
+                                                       ECBase::ECDynArray<IPhysicsJoint *> &outVector)
 {
-    outVector.resize(0);
+    outVector.Resize(0);
 }
 
 // FUNCTION: 0x0081AC50

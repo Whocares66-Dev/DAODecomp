@@ -71,19 +71,19 @@ class PhysicsActor : public IPhysicsActor
     virtual void SetSimulatableNode(ISimulatableNode *value); // 19 folded setter of +0x1C (0x0081CDD0)
     virtual ISimulatableNode *GetSimulatableNode();           // 20 folded getter of +0x1C (0x0086A210)
     virtual void GetJointsWithActor(IPhysicsActor *actor,
-                                    std::vector<IPhysicsJoint *> &out); // 21 0x00820010
-    virtual void SetGroupsMaskBits(unsigned int mask, bool on);         // 22 0x0081E420
-    virtual bool HasGroupsMaskBits(unsigned int mask);                  // 23 0x0081E520
-    virtual void SetGroupsMask(unsigned int mask);                      // 24 0x0081E5F0
-    virtual unsigned int GetGroupsMask();                               // 25 0x0081E6C0
-    virtual int GetUnk48();                                             // 26 folded getter of +0x48 (0x0081F0F0)
-    virtual Vector3f *GetRandomPointInside(Vector3f *out);              // 27 0x0081E970
-    virtual NxActor *GetNxActor(unsigned int index);                    // 28 0x0081E920
-    virtual void ReleaseOwner();                                        // 29 0x0081CD70
-    virtual void RemoveFromScene();                                     // 30 0x0081CD90
-    virtual void SetRoomId(int roomId);                                 // 31 0x0081EA30
-    virtual int Slot32();                                               // 32 0x00424040, unnamed
-    virtual ECBase::ECString *GetName();                                // 33 0x00A11390, unnamed
+                                    ECBase::ECDynArray<IPhysicsJoint *> &out); // 21 0x00820010
+    virtual void SetGroupsMaskBits(unsigned int mask, bool on);                // 22 0x0081E420
+    virtual bool HasGroupsMaskBits(unsigned int mask);                         // 23 0x0081E520
+    virtual void SetGroupsMask(unsigned int mask);                             // 24 0x0081E5F0
+    virtual unsigned int GetGroupsMask();                                      // 25 0x0081E6C0
+    virtual int GetUnk48();                                                    // 26 folded getter of +0x48 (0x0081F0F0)
+    virtual Vector3f *GetRandomPointInside(Vector3f *out);                     // 27 0x0081E970
+    virtual NxActor *GetNxActor(unsigned int index);                           // 28 0x0081E920
+    virtual void ReleaseOwner();                                               // 29 0x0081CD70
+    virtual void RemoveFromScene();                                            // 30 0x0081CD90
+    virtual void SetRoomId(int roomId);                                        // 31 0x0081EA30
+    virtual int Slot32();                                                      // 32 0x00424040, unnamed
+    virtual ECBase::ECString *GetName();                                       // 33 0x00A11390, unnamed
 
     PhysicsActor(PhysicsObject *object, PhysicsScene *scene); // 0x0081EFC0
     bool Create(RigidBodyPrototype *prototype, ISimulatableNode *owner, int group,

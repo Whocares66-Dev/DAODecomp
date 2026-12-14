@@ -321,8 +321,6 @@ helper written in place); the listed function changed each time.
 | src/Physics/PhysicsActor.cpp | noinline | `std::vector<ShapeRef>::resize` | CreateTriggerShapes 0x00820120 |
 | src/Physics/PhysicsActor.cpp | forceinline | `AddDescShape` | Create 0x00820470 (also with `desc.shapes.pushBack` in place) |
 | src/Physics/PhysicsActor.cpp | forceinline | `Normal` / `NegatedNormal` | GetRandomPointAndNormalInShape 0x0081D190 (in place: 2336 vs 2292 bytes) |
-| src/Physics/PhysicsParticleActor.cpp | noinline | `std::vector<IPhysicsJoint *>::resize` | GetJointsWithActor 0x0081AC40 |
-| src/Physics/PhysicsRigidBodyPrototype.cpp | noinline | `std::vector<RigidBodyPrototype *>::resize` | SplitByShape 0x0081C300 |
 | src/Physics/PhysicsScene.cpp | noinline | five `std::vector<...VariableSet *>::resize` | ChunkPool<...>::Grow 0x00827C50..0x00828200 |
 | src/Physics/PhysicsScene.cpp | noinline | `pair<multiset<PhysicsActor *>::const_iterator, bool>::pair`, `vector<NxShapeDesc *>::push_back` | FetchResults 0x00822E20, DefaultSet::Find/Erase |
 | src/Physics/PhysicsScene.cpp | cast | `*(const __m128 *)end` in RaycastAllSegment 0x0082E420 | `_mm_load_ps(end)`: 4 bytes |

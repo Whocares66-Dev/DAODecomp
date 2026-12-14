@@ -71,6 +71,6 @@ class RigidBodyPrototype : public Graphics::IMemoryFootprint
     // PhysicsSpriteParticle::CreatePhysicsActor 0x00554170 calls it on its local
     // prototype
     void AddShape(ShapePrototype *shape);
-    bool SplitByShape(std::vector<RigidBodyPrototype *> &out);
+    bool SplitByShape(ECBase::ECDynArray<RigidBodyPrototype *> &out);
 };
 } // namespace Physics

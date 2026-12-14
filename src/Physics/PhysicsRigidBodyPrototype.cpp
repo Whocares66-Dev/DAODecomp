@@ -19,8 +19,6 @@
 #include "ECBase/ECString.h"
 #include <string.h>
 
-template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
-
 // Folded in the exe with Stub::GetAddress_0x64 (0x00439020).
 // FUNCTION: 0x00439020
 const ECBase::ECString &Physics::RigidBodyPrototype::GetName() const
@@ -441,9 +439,9 @@ RigidBodyPrototype *MakeCapsuleBody(float radius, float height, const Vector3f &
 
 // From src/Physics/0x0081C300_Physics_RigidBodyPrototype_SplitByShape.cpp
 // FUNCTION: 0x0081C300
-bool Physics::RigidBodyPrototype::SplitByShape(std::vector<RigidBodyPrototype *> &outVector)
+bool Physics::RigidBodyPrototype::SplitByShape(ECBase::ECDynArray<RigidBodyPrototype *> &outVector)
 {
-    outVector.resize(0);
+    outVector.Resize(0);
     if (joints.size())
         return false;
     if (linked.size())
