@@ -10,11 +10,10 @@ void *__cdecl ReallocateOrAllocate(void *ptr, unsigned int size); // 0x004136A0
 void *__cdecl AllocateSwapped(int poolId, unsigned int size);     // 0x004136D0
 void *__cdecl AllocateInPool(unsigned int size, int poolId, const wchar_t *file,
                              int line); // 0x00413700
-// The pool ID stack uses thread-local storage. The push and pop operations
-// cannot throw.
+// The pool ID stack uses thread-local storage.
 unsigned int __cdecl GetCurrentPoolId();                     // 0x004B8AF0
-void __cdecl PushPoolId(unsigned int id) throw();            // 0x004B8B20
-void __cdecl PopPoolId(unsigned int id) throw();             // 0x004B8B60
+void __cdecl PushPoolId(unsigned int id);                    // 0x004B8B20
+void __cdecl PopPoolId(unsigned int id);                     // 0x004B8B60
 void SetPoolFallback(bool enabled);                          // 0x004B8BE0
 bool __cdecl EnsureInitialized();                            // 0x004B8DA0
 unsigned int __cdecl GetBlockSize(void *ptr);                // 0x004B90C0

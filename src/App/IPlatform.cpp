@@ -39,7 +39,7 @@ void __cdecl PoolIdPush(unsigned int id)
 }
 
 // FUNCTION: 0x00413690 PoolIdPop
-void __cdecl PoolIdPop(unsigned int id) throw()
+void __cdecl PoolIdPop(unsigned int id)
 {
     ECMemory::PopPoolId(id);
 }

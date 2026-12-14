@@ -72,7 +72,7 @@ unsigned int __cdecl ECMemory::GetCurrentPoolId()
 }
 
 // FUNCTION: 0x004B8B20
-void __cdecl ECMemory::PushPoolId(unsigned int id) throw()
+void __cdecl ECMemory::PushPoolId(unsigned int id)
 {
     if (id != 0xffffffff)
     {
@@ -86,7 +86,7 @@ void __cdecl ECMemory::PushPoolId(unsigned int id) throw()
 }
 
 // FUNCTION: 0x004B8B60
-void __cdecl ECMemory::PopPoolId(unsigned int id) throw()
+void __cdecl ECMemory::PopPoolId(unsigned int id)
 {
     if (id != 0xffffffff)
     {

@@ -1724,8 +1724,9 @@ How the exe tells where that place was, and what each copy had been standing in 
 - **What the callee is decides an EH layout.** The exe's expanded `~PoolScope` calls `PoolIdPop` 0x00413690 with no
   unwind state around it; with `PoolIdPop` declared without `throw()` the callers grow (Pool::Reallocate 0x004BA9D0
   +10 bytes, ReadRequestTask::Execute 0x004E9E20 +16). The unit copies had called `ECMemory::PopPoolId` (another
-  address, declared `throw()`) to get that layout; the header now declares `void __cdecl PoolIdPop(unsigned int)
-  throw();`.
+  address, declared `throw()`) to get that layout. `PoolIdTop`, `PoolIdPush` and `PoolIdPop` are C functions
+  (`extern "C"` in `ECMemory/PoolScope.h`, which /EHsc assumes cannot throw): every caller of all three keeps its
+  bytes, and no exception specification is needed.
 - **A register kept across a test call: the test's body is seen.** The SynchSafePointerList destructor keeps
   `&holders` in edi across the call to 0x0086BEE0 and passes it to `Back` (0x004FA180). That is `holders.IsEmpty()`,
   the out-of-line ECDynArray template member whose body the caller sees (it writes nothing), not `vector::empty`

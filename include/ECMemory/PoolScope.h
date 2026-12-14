@@ -2,9 +2,14 @@
 
 #include "ECMemory/Pools.h"
 
-unsigned int __cdecl PoolIdTop(); // 0x00413670
-void __cdecl PoolIdPush(unsigned int id);
-void __cdecl PoolIdPop(unsigned int id) throw();
+// The pool-ID stack's C entry points (IPlatform): callers keep no unwind state
+// around them (every expanded ~PoolScope calls PoolIdPop 0x00413690 with none).
+extern "C"
+{
+    unsigned int __cdecl PoolIdTop(); // 0x00413670
+    void __cdecl PoolIdPush(unsigned int id);
+    void __cdecl PoolIdPop(unsigned int id);
+}
 
 namespace ECMemory
 {
