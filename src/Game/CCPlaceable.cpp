@@ -1190,11 +1190,6 @@ static inline __m128 TranslatePatchCenter(const Vector4f &pos, const Vector4f *r
     return _mm_add_ps(left, right);
 }
 
-struct PatchOtherCorners
-{
-    Vector4f lowerRight, upperLeft;
-};
-
 // FUNCTION: 0x0074DFB0
 int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float radius, Vector4f *first, Vector4f *second,
                                  float *squaredRadius)
@@ -1202,7 +1197,12 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
     Vector4f center;
     Vector4f lowerLeft, upperRight;
     Vector4f direction;
-    PatchOtherCorners otherCorners;
+    enum
+    {
+        LowerRight,
+        UpperLeft
+    };
+    Vector4f otherCorners[2];
     Vector4f temp;
     if (state >= walkPatches.count)
         return 0;
@@ -1221,15 +1221,15 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
     grid->CellPosition(&lowerLeft, 0, 0, false, 0);
     lowerLeft.x -= 0.5;
     lowerLeft.y -= 0.5;
-    grid->CellPosition(&otherCorners.upperLeft, LastRow(*grid), 0, false, 0);
-    otherCorners.upperLeft.x -= 0.5;
-    otherCorners.upperLeft.y += 0.5;
+    grid->CellPosition(&otherCorners[UpperLeft], LastRow(*grid), 0, false, 0);
+    otherCorners[UpperLeft].x -= 0.5;
+    otherCorners[UpperLeft].y += 0.5;
     grid->CellPosition(&upperRight, LastRow(*grid), LastColumn(*grid), false, 0);
     upperRight.x += 0.5;
     upperRight.y += 0.5;
-    grid->CellPosition(&otherCorners.lowerRight, 0, LastColumn(*grid), false, 0);
-    otherCorners.lowerRight.x += 0.5;
-    otherCorners.lowerRight.y -= 0.5;
+    grid->CellPosition(&otherCorners[LowerRight], 0, LastColumn(*grid), false, 0);
+    otherCorners[LowerRight].x += 0.5;
+    otherCorners[LowerRight].y -= 0.5;
 
     center.v = _mm_sub_ps(upperRight.v, lowerLeft.v);
     center.DivideInPlace(2.0f);
@@ -1237,17 +1237,18 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
 
     center.v = TranslatePatchCenter(pos, RotatePatchPoint(temp, q, center));
     lowerLeft.v = _mm_add_ps(RotatePatchPoint(temp, q, lowerLeft)->v, pos.v);
-    otherCorners.upperLeft.v = _mm_add_ps(RotatePatchPoint(temp, q, otherCorners.upperLeft)->v, pos.v);
+    otherCorners[UpperLeft].v = _mm_add_ps(RotatePatchPoint(temp, q, otherCorners[UpperLeft])->v, pos.v);
     upperRight.v = _mm_add_ps(RotatePatchPoint(temp, q, upperRight)->v, pos.v);
-    otherCorners.lowerRight.v = _mm_add_ps(RotatePatchPoint(temp, q, otherCorners.lowerRight)->v, pos.v);
+    otherCorners[LowerRight].v = _mm_add_ps(RotatePatchPoint(temp, q, otherCorners[LowerRight])->v, pos.v);
 
-    bool hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &lowerLeft.x, &otherCorners.upperLeft.x, &out->x);
+    bool hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &lowerLeft.x, &otherCorners[UpperLeft].x, &out->x);
     if (!hit)
-        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &otherCorners.upperLeft.x, &upperRight.x, &out->x);
+        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &otherCorners[UpperLeft].x, &upperRight.x, &out->x);
     if (!hit)
-        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &upperRight.x, &otherCorners.lowerRight.x, &out->x);
+        hit =
+            Geometry::SegmentIntersection2D(&center.x, &input->x, &upperRight.x, &otherCorners[LowerRight].x, &out->x);
     if (!hit)
-        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &otherCorners.lowerRight.x, &lowerLeft.x, &out->x);
+        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &otherCorners[LowerRight].x, &lowerLeft.x, &out->x);
 
     center.z = input->z;
     out->z = input->z;
