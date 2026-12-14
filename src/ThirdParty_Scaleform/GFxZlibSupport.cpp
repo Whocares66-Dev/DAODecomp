@@ -1,26 +1,16 @@
 #include "gfx/GRefCount.h"
 #include "GFxZlibSupport.h"
 #include "gfx/GFxStream.h"
-// The two verified headers publish different reference-count base declarations.
-// Keep the support class's original bases and isolate the file header's bases.
 #include "GZLibFile.h"
 
-// From src/ThirdParty_Scaleform/0x0090CD80_FUN_0090CD80.cpp
 // FUNCTION: 0x0090CD80
 GFile *GFxZlibSupport::CreateZlibFile(GFile *in)
 {
-    GZLibFile *p = (GZLibFile *)GMemory::Alloc(0x14);
-    if (p)
-    {
-        GRefCountBaseImpl::InitNewRefCountMem(p);
-        return ::new (p) GZLibFile(in);
-    }
-    return 0;
+    return new GZLibFile(in);
 }
 
 // FUNCTION: 0x0090CDB0 GFxLogBase<GFxStream>::LogError
 
-// From src/ThirdParty_Scaleform/0x0090CDE0_FUN_0090CDE0.cpp
 // FUNCTION: 0x0090CDE0
 void GFxZlibSupport::InflateWrapper(GFxStream *pin, unsigned char *pbuffer, unsigned bufferSize)
 {
