@@ -38,12 +38,6 @@ static inline bool EqualsPoolStr(const ECBase::PoolString *element, const ECBase
     return String::EqualsNoCase(element, &name) == 0;
 }
 
-// The two attribute checks below destroy the temporary inline, before applying the value.
-static __forceinline bool EqualsPoolStr(const ECBase::PoolString *element, const wchar_t *name)
-{
-    return EqualsPoolStr(element, ECBase::PoolString(name));
-}
-
 // FUNCTION: 0x0050DDE0
 void Graphics::MaterialStateBuilderXML2::ReadAttributes(const wchar_t **attrs)
 {
@@ -51,7 +45,8 @@ void Graphics::MaterialStateBuilderXML2::ReadAttributes(const wchar_t **attrs)
         return;
 
     const ECBase::PoolString &element = elementStack.Back();
-    for (int i = 0; attrs[i]; i += 2)
+    int i = 0;
+    while (attrs[i])
     {
         if (_wcsicmp(attrs[i], L"Name") == 0 || _wcsicmp(attrs[i], L"ID") == 0)
         {
@@ -77,14 +72,14 @@ void Graphics::MaterialStateBuilderXML2::ReadAttributes(const wchar_t **attrs)
             {
                 deviceStateValue = ECBase::ECString(attrs[i + 1]);
             }
-            else if (EqualsPoolStr(&element, L"SamplerState"))
+            else if (EqualsPoolStr(&element, ECBase::PoolString(L"SamplerState")))
             {
                 samplerStateValue = ECBase::ECString(attrs[i + 1]);
             }
         }
         else if (_wcsicmp(attrs[i], L"Stage") == 0)
         {
-            if (EqualsPoolStr(&element, L"SamplerState"))
+            if (EqualsPoolStr(&element, ECBase::PoolString(L"SamplerState")))
             {
                 samplerStage = _wtoi(attrs[i + 1]);
             }
@@ -96,6 +91,7 @@ void Graphics::MaterialStateBuilderXML2::ReadAttributes(const wchar_t **attrs)
                 samplerName = ECBase::ECString(attrs[i + 1]);
             }
         }
+        i += 2;
     }
 }
 
