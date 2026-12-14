@@ -31,7 +31,7 @@ inline void SetValue(Online::NameValueMap &map, const ECBase::ECString &key, con
 
 inline bool HasToken(OnlineFeatures *online)
 {
-    return !online->str6BE8.empty();
+    return !online->loginToken.empty();
 }
 
 } // namespace
@@ -39,7 +39,7 @@ inline bool HasToken(OnlineFeatures *online)
 // FUNCTION: 0x004B1C80
 ECBase::ECString OnlineFeatures::GetSku()
 {
-    return str6C74;
+    return gameSku;
 }
 
 // FUNCTION: 0x004B1CB0
@@ -110,7 +110,7 @@ void Online::HttpRequest::AddDefaultParameters()
     if (game)
     {
         if (HasToken(game->GetOnlineFeatures()))
-            SetValue(parameters, L"token", game->GetOnlineFeatures()->str6BE8);
+            SetValue(parameters, L"token", game->GetOnlineFeatures()->loginToken);
         AddInsManager *records = game->GetAddInManager();
         wchar_t buffer[64];
         for (unsigned i = 0; i < records->GetCount(); ++i)

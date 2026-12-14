@@ -92,8 +92,8 @@ class OnlineFeatures : public Fesl::ConnectionListener,
         Achievement(const Achievement &src);            // 0x00474A90
         Achievement &operator=(const Achievement &src); // 0x00475410
 
-        ECBase::ECString str00;       // +0x00
-        ECBase::ECString str1C;       // +0x1C
+        ECBase::ECString name;        // +0x00
+        ECBase::ECString group;       // +0x1C
         unsigned char isDefaultGroup; // +0x38
         char pad39[3];
         int id;                    // +0x3C
@@ -313,58 +313,58 @@ class OnlineFeatures : public Fesl::ConnectionListener,
         accountName; // +0x00A4
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        hasLoggedIn;                                   // +0x00CC
-    unsigned char isConnected;                         // +0x00DC
-    unsigned char isLoggedIn;                          // +0x00DD
-    unsigned char storeAvailable;                      // +0x00DE
-    unsigned char reservedFlagDF;                      // +0x00DF
-    unsigned char achievementsEnabled;                 // +0x00E0
-    unsigned char gameRecordsEnabled;                  // +0x00E1
-    unsigned char telemetryEnabled;                    // +0x00E2
-    unsigned char loginOnConnect;                      // +0x00E3
-    unsigned char connectPending;                      // +0x00E4
-    unsigned char createAccountOnConnect;              // +0x00E5
-    unsigned char accountCreationAvailable;            // +0x00E6
-    int connectAttempts;                               // +0x00E8
-    unsigned char serverClosed;                        // +0x00EC
-    unsigned char prcRebootFlag;                       // +0x00ED
-    Online::TextTable textTable;                       // +0x00F0
-    ECBase::ECDynArray<int> queuedSceneIds;            // +0x011C
-    ECBase::ECDynArray<int> vec12C;                    // +0x012C
-    unsigned char awardsReceived;                      // +0x013C
-    OnlineAchievementDefTable definitions;             // +0x0140..+0x6B80
-    ECBase::ECDynArray<int> vec6B80;                   // +0x6B80
-    unsigned char profileLoaded;                       // +0x6B90
-    ECBase::ECString strA;                             // +0x6B94
-    ECBase::ECString str6BB0;                          // +0x6BB0
-    ECBase::ECString str6BCC;                          // +0x6BCC
-    ECBase::ECString str6BE8;                          // +0x6BE8
-    ECBase::ECString accountName2;                     // +0x6C04
-    ECBase::ECString str6C20;                          // +0x6C20
-    ECBase::ECString strB;                             // +0x6C3C
-    ECBase::ECString str6C58;                          // +0x6C58
-    ECBase::ECString str6C74;                          // +0x6C74
-    ECBase::ECDynArray<ECResMan::ErfSource *> vec6C90; // +0x6C90
-    FeslText gameRecordBuffer;                         // +0x6CA0..+0x6CE0
-    Fesl::TxnPacket *p6CE0;                            // +0x6CE0
-    Fesl::TxnPacket *p6CE4;                            // +0x6CE4
-    ECBase::ECDynArray<OnlineRec84> vec6CE8;           // +0x6CE8
-    ECBase::ECDynArray<Online::DatedRecord> vec6CF8;   // +0x6CF8
-    unsigned char statsEnabled;                        // +0x6D08
-    Fesl::TxnPacket *p6D0C;                            // +0x6D0C
-    Fesl::TxnPacket *p6D10;                            // +0x6D10
-    Fesl::TxnPacket *p6D14;                            // +0x6D14
-    LockerManager *lockerManager;                      // +0x6D18
-    OfferManager *offerMgr;                            // +0x6D1C
-    ContentManager *contentManager;                    // +0x6D20
-    PRCGUIShared *prcGuiShared;                        // +0x6D24
-    HttpManager *httpManager;                          // +0x6D28
-    DADM dadm;                                         // +0x6D2C..+0x6EE8
-    Fesl::SessionSettings *p6EE8;                      // +0x6EE8
-    unsigned char offlineAchievementsInitialized;      // +0x6EEC
-    ECBase::ECDynArray<Achievement> vec6EF0;           // +0x6EF0
-    ECBase::ECDynArray<Achievement *> vec6F00;         // +0x6F00
-    Gff4::RootedFile *file6F10;                        // +0x6F10
+        hasLoggedIn;                                             // +0x00CC
+    unsigned char isConnected;                                   // +0x00DC
+    unsigned char isLoggedIn;                                    // +0x00DD
+    unsigned char storeAvailable;                                // +0x00DE
+    unsigned char reservedFlagDF;                                // +0x00DF
+    unsigned char achievementsEnabled;                           // +0x00E0
+    unsigned char gameRecordsEnabled;                            // +0x00E1
+    unsigned char telemetryEnabled;                              // +0x00E2
+    unsigned char loginOnConnect;                                // +0x00E3
+    unsigned char connectPending;                                // +0x00E4
+    unsigned char createAccountOnConnect;                        // +0x00E5
+    unsigned char accountCreationAvailable;                      // +0x00E6
+    int connectAttempts;                                         // +0x00E8
+    unsigned char serverClosed;                                  // +0x00EC
+    unsigned char prcRebootFlag;                                 // +0x00ED
+    Online::TextTable textTable;                                 // +0x00F0
+    ECBase::ECDynArray<int> queuedSceneIds;                      // +0x011C
+    ECBase::ECDynArray<int> vec12C;                              // +0x012C
+    unsigned char awardsReceived;                                // +0x013C
+    OnlineAchievementDefTable definitions;                       // +0x0140..+0x6B80
+    ECBase::ECDynArray<int> unlockedAchievementQueue;            // +0x6B80
+    unsigned char profileLoaded;                                 // +0x6B90
+    ECBase::ECString strA;                                       // +0x6B94
+    ECBase::ECString str6BB0;                                    // +0x6BB0
+    ECBase::ECString str6BCC;                                    // +0x6BCC
+    ECBase::ECString loginToken;                                 // +0x6BE8
+    ECBase::ECString accountName2;                               // +0x6C04
+    ECBase::ECString str6C20;                                    // +0x6C20
+    ECBase::ECString strB;                                       // +0x6C3C
+    ECBase::ECString currentAccountName;                         // +0x6C58
+    ECBase::ECString gameSku;                                    // +0x6C74
+    ECBase::ECDynArray<ECResMan::ErfSource *> pendingErfSources; // +0x6C90
+    FeslText gameRecordBuffer;                                   // +0x6CA0..+0x6CE0
+    Fesl::TxnPacket *p6CE0;                                      // +0x6CE0
+    Fesl::TxnPacket *p6CE4;                                      // +0x6CE4
+    ECBase::ECDynArray<OnlineRec84> vec6CE8;                     // +0x6CE8
+    ECBase::ECDynArray<Online::DatedRecord> vec6CF8;             // +0x6CF8
+    unsigned char statsEnabled;                                  // +0x6D08
+    Fesl::TxnPacket *statsPacket;                                // +0x6D0C
+    Fesl::TxnPacket *p6D10;                                      // +0x6D10
+    Fesl::TxnPacket *termsOfServicePacket;                       // +0x6D14
+    LockerManager *lockerManager;                                // +0x6D18
+    OfferManager *offerMgr;                                      // +0x6D1C
+    ContentManager *contentManager;                              // +0x6D20
+    PRCGUIShared *prcGuiShared;                                  // +0x6D24
+    HttpManager *httpManager;                                    // +0x6D28
+    DADM dadm;                                                   // +0x6D2C..+0x6EE8
+    Fesl::SessionSettings *sessionSettings;                      // +0x6EE8
+    unsigned char offlineAchievementsInitialized;                // +0x6EEC
+    ECBase::ECDynArray<Achievement> achievementRecords;          // +0x6EF0
+    ECBase::ECDynArray<Achievement *> achievementList;           // +0x6F00
+    Gff4::RootedFile *profileFile;                               // +0x6F10
 };
 
 extern OnlineFeatures g_onlineFeatures; // 0x00C23998 (EclipseGame.cpp)
