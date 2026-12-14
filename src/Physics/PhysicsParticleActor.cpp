@@ -443,7 +443,7 @@ bool Physics::PhysicsParticleActor::MakeBoxShapeDesc(NxShapeDesc **out, ShapePro
     {
         NxBoxShapeDesc *p = new NxBoxShapeDesc;
         if (AllocateDescriptorName(p->name, proto->name8))
-            strcpy(WritableDescriptorName(p->name), proto->name8.ToNarrow().c_str());
+            CopyDescriptorName(*p, proto->name8.ToNarrow());
         p->dimensions = ToNxVec3(&dims.x);
         p->localPose = ToNxMat34(proto->GetLocalPose().m);
         *out = p;
@@ -462,7 +462,7 @@ bool Physics::PhysicsParticleActor::MakeSphereShapeDesc(NxShapeDesc **out, Shape
     }
     NxSphereShapeDesc *p = new NxSphereShapeDesc;
     if (AllocateDescriptorName(p->name, proto->name8))
-        strcpy(WritableDescriptorName(p->name), proto->name8.ToNarrow().c_str());
+        CopyDescriptorName(*p, proto->name8.ToNarrow());
     p->radius = sphereProto->radius;
     p->localPose = ToNxMat34(proto->GetLocalPose().m);
     *out = p;
@@ -548,7 +548,7 @@ bool Physics::PhysicsParticleActor::Create(const float *position, const float *v
     desc.group = static_cast<NxActorGroup>(group);
     actorGroup = group;
     if (AllocateDescriptorName(desc.name, prototype->GetName()))
-        strcpy(WritableDescriptorName(desc.name), prototype->GetName().ToNarrow().c_str());
+        CopyDescriptorName(desc, prototype->GetName().ToNarrow());
     PhysicsScene *s0 = scene;
     s0->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(1);

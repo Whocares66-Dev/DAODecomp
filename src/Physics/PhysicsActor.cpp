@@ -812,7 +812,7 @@ bool Physics::PhysicsActor::MakeBoxShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *
         {
             p->name = new char[length + 1];
             if (p->name)
-                strcpy(WritableDescriptorName(p->name), proto->name8.ToNarrow().c_str());
+                CopyDescriptorName(*p, proto->name8.ToNarrow());
         }
         p->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
         p->dimensions = ToNxVec3(&box->dimensions.x);
@@ -837,7 +837,7 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(ECBase::ECDynArray<NxShapeDesc 
             {
                 desc->name = new char[length + 1];
                 if (desc->name)
-                    strcpy(WritableDescriptorName(desc->name), proto->name8.ToNarrow().c_str());
+                    CopyDescriptorName(*desc, proto->name8.ToNarrow());
             }
             desc->radius = capsule->radius;
             desc->height = capsule->height;
@@ -862,7 +862,7 @@ bool Physics::PhysicsActor::MakeSphereShapeDesc(ECBase::ECDynArray<NxShapeDesc *
     {
         p->name = new char[length + 1];
         if (p->name)
-            strcpy(WritableDescriptorName(p->name), proto->name8.ToNarrow().c_str());
+            CopyDescriptorName(*p, proto->name8.ToNarrow());
     }
     p->radius = sphere->radius;
     p->localPose = ToNxMat34(proto->GetLocalPose().m);
@@ -883,7 +883,7 @@ void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(ECBase::ECDynArray<NxShape
     {
         desc->name = new char[length + 1];
         if (desc->name)
-            strcpy(WritableDescriptorName(desc->name), proto->name8.ToNarrow().c_str());
+            CopyDescriptorName(*desc, proto->name8.ToNarrow());
     }
     desc->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
     MeshShapePrototype *meshProto = static_cast<MeshShapePrototype *>(proto);
@@ -910,7 +910,7 @@ void Physics::PhysicsActor::MakeConvexShapeDesc(ECBase::ECDynArray<NxShapeDesc *
     {
         desc->name = new char[length + 1];
         if (desc->name)
-            strcpy(WritableDescriptorName(desc->name), proto->name8.ToNarrow().c_str());
+            CopyDescriptorName(*desc, proto->name8.ToNarrow());
     }
     desc->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
     ConvexShapePrototype *convexProto = static_cast<ConvexShapePrototype *>(proto);
@@ -1185,7 +1185,7 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, ISimulatableNode *
             desc.name = new char[len + 1];
             if (desc.name)
             {
-                strcpy(WritableDescriptorName(desc.name), body->GetName().ToNarrow().c_str());
+                CopyDescriptorName(desc, body->GetName().ToNarrow());
             }
         }
 
