@@ -481,8 +481,8 @@ bool ECResMan::RIMSource::ReadBlock()
     {
         return false;
     }
-    ResourceMap *__restrict blocks = &this->map;
-    unsigned int count = blocks->size();
+    ResourceMap &blocks = map;
+    unsigned int count = blocks.size();
     bool ok = true;
     ECBase::ECString *key;
     if (blockOffset == 0)
@@ -491,7 +491,7 @@ bool ECResMan::RIMSource::ReadBlock()
         if (count > 0 && wstrArr != 0)
         {
             key = wstrArr;
-            Resource *first = (*blocks)[key];
+            Resource *first = blocks[key];
             if (first)
                 blockOffset = first->offset;
         }
