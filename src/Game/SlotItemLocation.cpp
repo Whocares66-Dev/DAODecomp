@@ -122,8 +122,7 @@ CCItem *SlotItemLocation::GetItemAtLocation(const ItemLocationKey &location)
 void SlotItemLocation::AddSlot(unsigned int slot)
 {
     SlotEntries &entries = slots.entries;
-    SlotEntries::iterator end = entries.end();
-    if (entries.find(slot) == end)
+    if (entries.find(slot) == entries.end())
     {
         entries.insert(SlotEntries::value_type(slot, 0));
     }
@@ -133,11 +132,9 @@ void SlotItemLocation::AddSlot(unsigned int slot)
 void SlotItemLocation::AddAt(CCItem *item, const ItemLocationKey &location)
 {
     SlotEntries &entries = slots.entries;
-    SlotEntries::iterator end = entries.end();
-    const unsigned int &slot = location.slot;
-    if (entries.find(slot) != end)
+    if (entries.find(location.slot) != entries.end())
     {
-        entries[slot] = item;
+        entries[location.slot] = item;
     }
 }
 
