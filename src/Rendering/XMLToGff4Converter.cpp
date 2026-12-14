@@ -125,21 +125,6 @@ static inline JointDrive DefaultJointDrive()
     return JointDrive(0, Vector3(0.0f, 0.0f, g_jointLimitInfinity));
 }
 
-typedef Math::Vector4f Vec4;
-
-static __forceinline void WriteJointDrive(Gff4::FlatRef *ref, unsigned int firstField, const JointDrive &drive)
-{
-    SetDwordFieldById(ref, firstField, drive.first);
-    SetFloatFieldById(ref, firstField + 1, drive.second.x);
-    SetFloatFieldById(ref, firstField + 2, drive.second.y);
-    SetFloatFieldById(ref, firstField + 3, drive.second.z);
-}
-
-static inline void WriteJointLimit(Gff4::FlatRef *ref, unsigned int id, const Vec4 &limit)
-{
-    ref->SetVector4Field(FindField(*ref, id), limit);
-}
-
 namespace GraphicsStructures
 {
 static inline Gff4::FlatRef NullRef()
@@ -840,7 +825,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
         ParseVector3Text(text, &driveLinVel.x);
 
     text = xmlNode->GetAttribute(L"DriveOrientation", g_emptyString);
-    Vec4 driveOrientation(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f driveOrientation(0.0f, 0.0f, 0.0f, 1.0f);
     if (text.empty())
     {
         SetXYZ(driveOrientation, 0.0f, 0.0f, 0.0f);
@@ -862,7 +847,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     float gearRatio = text.empty() ? 1.0f : text.WideToFloat();
 
     text = xmlNode->GetAttribute(L"LinearLimit", g_emptyString);
-    Vec4 linearLimit(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f linearLimit(0.0f, 0.0f, 0.0f, 1.0f);
     if (text.empty())
         memcpy(&linearLimit, GetZeroVector4(), sizeof(linearLimit));
     else
@@ -882,7 +867,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
         ParseIntAndVector3Text(text, &slerpDrive);
 
     text = xmlNode->GetAttribute(L"Swing1Limit", g_emptyString);
-    Vec4 swing1Limit(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f swing1Limit(0.0f, 0.0f, 0.0f, 1.0f);
     if (text.empty())
         memcpy(&swing1Limit, GetZeroVector4(), sizeof(swing1Limit));
     else
@@ -892,7 +877,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     unsigned int swing1Motion = text.empty() ? 2 : text.WideToLong();
 
     text = xmlNode->GetAttribute(L"Swing2Limit", g_emptyString);
-    Vec4 swing2Limit(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f swing2Limit(0.0f, 0.0f, 0.0f, 1.0f);
     if (text.empty())
         memcpy(&swing2Limit, GetZeroVector4(), sizeof(swing2Limit));
     else
@@ -948,8 +933,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     else
         ParseIntAndVector3Text(text, &zDrive);
 
-    Vec4 twistLow(0.0f, 0.0f, 0.0f, 1.0f);
-    Vec4 twistHigh(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f twistLow(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f twistHigh(0.0f, 0.0f, 0.0f, 1.0f);
     WideStringStream stream;
     stream.ResetWideStringStream(xmlNode->GetAttribute(L"TwistLimit", g_emptyString));
     ReadVector4FromStream(&stream, &twistLow.x);
@@ -988,18 +973,41 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
                        &swing2Motion);
     SetDwordFieldById(ref, Gff4::FieldId::MMHJoint6dofTwistMotion, twistMotion);
 
-    WriteJointLimit(ref, Gff4::FieldId::MMHJoint6dofLinearLimit, linearLimit);
-    WriteJointLimit(ref, Gff4::FieldId::MMHJoint6dofSwing1Limit, swing1Limit);
-    WriteJointLimit(ref, Gff4::FieldId::MMHJoint6dofSwing2Limit, swing2Limit);
-    WriteJointLimit(ref, Gff4::FieldId::MMHJoint6dofTwistLimitLow, twistLow);
-    WriteJointLimit(ref, Gff4::FieldId::MMHJoint6dofTwistLimitHigh, twistHigh);
+    ref->SetVector4Field(FindField(*ref, Gff4::FieldId::MMHJoint6dofLinearLimit), linearLimit);
+    ref->SetVector4Field(FindField(*ref, Gff4::FieldId::MMHJoint6dofSwing1Limit), swing1Limit);
+    ref->SetVector4Field(FindField(*ref, Gff4::FieldId::MMHJoint6dofSwing2Limit), swing2Limit);
+    ref->SetVector4Field(FindField(*ref, Gff4::FieldId::MMHJoint6dofTwistLimitLow), twistLow);
+    ref->SetVector4Field(FindField(*ref, Gff4::FieldId::MMHJoint6dofTwistLimitHigh), twistHigh);
     ref->SetFloat4Field(FindField(*ref, Gff4::FieldId::MMHJoint6dofDriveOrientation), &driveOrientation.x);
-    WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveXDriveType, xDrive);
-    WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveYDriveType, yDrive);
-    WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveZDriveType, zDrive);
-    WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveSwingDriveType, swingDrive);
-    WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveTwistDriveType, twistDrive);
-    WriteJointDrive(ref, Gff4::FieldId::MMHJoint6dofDriveSlerpDriveType, slerpDrive);
+    SetDwordFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveXDriveType, xDrive.first);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveXDriveSpring, xDrive.second.x);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveXDriveDamping, xDrive.second.y);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveXDriveForceLimit, xDrive.second.z);
+
+    SetDwordFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveYDriveType, yDrive.first);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveYDriveSpring, yDrive.second.x);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveYDriveDamping, yDrive.second.y);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveYDriveForceLimit, yDrive.second.z);
+
+    SetDwordFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveZDriveType, zDrive.first);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveZDriveSpring, zDrive.second.x);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveZDriveDamping, zDrive.second.y);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveZDriveForceLimit, zDrive.second.z);
+
+    SetDwordFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveSwingDriveType, swingDrive.first);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveSwingDriveSpring, swingDrive.second.x);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveSwingDriveDamping, swingDrive.second.y);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveSwingDriveForceLimit, swingDrive.second.z);
+
+    SetDwordFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveTwistDriveType, twistDrive.first);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveTwistDriveSpring, twistDrive.second.x);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveTwistDriveDamping, twistDrive.second.y);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveTwistDriveForceLimit, twistDrive.second.z);
+
+    SetDwordFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveSlerpDriveType, slerpDrive.first);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveSlerpDriveSpring, slerpDrive.second.x);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveSlerpDriveDamping, slerpDrive.second.y);
+    SetFloatFieldById(ref, Gff4::FieldId::MMHJoint6dofDriveSlerpDriveForceLimit, slerpDrive.second.z);
 
     ref->SetVector4Field(FindField(*ref, Gff4::FieldId::MMHJoint6dofDrivePosition), &drivePos.x);
     ref->SetVector4Field(FindField(*ref, Gff4::FieldId::MMHJoint6dofDriveLinearVelocity), &driveLinVel.x);
