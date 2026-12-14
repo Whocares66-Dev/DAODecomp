@@ -651,8 +651,7 @@ void GameModeLoading::SwitchToArrivalArea()
                         IRoomLayout *room = cm->GetRoomAtIndex(0);
                         if (room != 0)
                         {
-                            Math::Vector4f center;
-                            arrivalPosition.v = _mm_load_ps(room->GetLayoutBoundsCenter(&center.x));
+                            arrivalPosition.v = room->GetLayoutBoundsCenter().simd;
                         }
                     }
                     arrivalPoint.position = arrivalPosition;

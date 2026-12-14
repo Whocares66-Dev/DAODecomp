@@ -11556,7 +11556,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x006C5170	GameModeLoadingState::~GameModeLoadingState	member	__thiscall	??1GameModeLoadingState@@QAE@XZ	GameModeLoadingState::~GameModeLoadingState()	src/GameModes/GameModeLoadingState.cpp
 0x006C51E0	GameModeLoading::IsFinished	member	__thiscall	?IsFinished@GameModeLoading@@QAE_NXZ	bool GameModeLoading::IsFinished()	src/GameModes/0x006C51E0_GameModeLoading_IsFinished.cpp
 0x006C5200	GameModeLoading::ReleaseGraphicsCaches	static	__cdecl	?ReleaseGraphicsCaches@GameModeLoading@@SAXXZ	void GameModeLoading::ReleaseGraphicsCaches()	src/GameModes/0x006C5200_GameModeLoading_ReleaseGraphicsCaches.cpp
-0x006C5280	Stub::GetVector3_0xF0	member	__thiscall	?GetLayoutBoundsCenter@IRoomLayout@@QAEPAMPAM@Z	float *IRoomLayout::GetLayoutBoundsCenter(float *out)	src/World/IRoomLayout.cpp
+0x006C5280	Stub::GetVector3_0xF0	member	__thiscall	?GetLayoutBoundsCenter@IRoomLayout@@QAE?AUVector3f@@XZ	Vector3f IRoomLayout::GetLayoutBoundsCenter()	src/World/IRoomLayout.cpp
 0x006C52B0	ArrivalPoint::operator=	member	__thiscall	??4ArrivalPoint@@QAEPAXPAX@Z	void* ArrivalPoint::operator=(void* src)	src/World/ArrivalPoint.cpp
 0x006C5310	EclipseGame::SetStartupScript	member	__thiscall	?SetStartupScript@EclipseGame@@QAEXVwstring@std@@@Z	void EclipseGame::SetStartupScript(std::wstring script)	src/App/0x006C5310_EclipseGame_SetStartupScript.cpp
 0x006C5370	EclipseGame::GetStartupScript	member	__thiscall	?GetStartupScript@EclipseGame@@QAE?AVwstring@std@@XZ	std::wstring EclipseGame::GetStartupScript()	src/App/0x006C5370_EclipseGame_GetStartupScript.cpp

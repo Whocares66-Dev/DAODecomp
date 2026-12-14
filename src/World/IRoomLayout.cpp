@@ -22,13 +22,9 @@
 #include "Quaternion.h"
 
 // FUNCTION: 0x006C5280
-float *IRoomLayout::GetLayoutBoundsCenter(float *out)
+Vector3f IRoomLayout::GetLayoutBoundsCenter()
 {
-    float *__restrict dst = out;
-    dst[0] = layoutBoundsCenter.x;
-    dst[1] = layoutBoundsCenter.y;
-    dst[2] = layoutBoundsCenter.z;
-    return dst;
+    return layoutBoundsCenter;
 }
 
 // FUNCTION: 0x00423E70
