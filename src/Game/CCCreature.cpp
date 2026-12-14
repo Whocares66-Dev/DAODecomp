@@ -2923,7 +2923,6 @@ void CCCreature::ApplyRootMotion(float dt)
         return;
     }
     RootMotionModelPose model;
-    __declspec(align(16)) Quaternion angles;
     Graphics::IBaseObject *currentModel = CCObject::GetCurrentModel();
     model.position.Math::Vector4f::Vector4f(currentModel->GetPlace());
     currentModel = CCObject::GetCurrentModel();
@@ -2943,7 +2942,7 @@ void CCCreature::ApplyRootMotion(float dt)
     vectors.source.y = position.y;
     vectors.source.z = position.z;
     Math::Vector4f destination(vectors.source.x, vectors.source.y, vectors.source.z);
-    Math::Vector4f direction(orientation.x, orientation.y, orientation.z);
+    Vector3f direction(orientation.x, orientation.y, orientation.z);
     Math::Vector4f motionPosition(vectors.source.x, vectors.source.y, vectors.source.z);
     vectors.orientation.x = orientation.x;
     vectors.orientation.y = orientation.y;
@@ -2973,23 +2972,24 @@ void CCCreature::ApplyRootMotion(float dt)
             stepPosition.y = motionPosition.y;
             stepPosition.z = motionPosition.z;
             stepPosition.w = 1.0f;
+            __declspec(align(16)) Quaternion angles;
             alignment->StepToGoal(dt, &model.position, &model.rotation, &stepPosition,
                                   &angles.Quaternion::Quaternion(
                                       Quaternion::FromYawPitchRoll(Vector3::ToAngle(vectors.orientation), 0.0f, 0.0f)),
                                   -1.0f, &goalPos, &goalRot);
-            direction.v = _mm_load_ps(&Vector3::FromAngle(&angles, Quaternion::Yaw(&goalRot))->x);
+            direction.simd = _mm_load_ps(&Vector3::FromAngle(&angles, Quaternion::Yaw(&goalRot))->x);
             destination.NormalizedW(goalPos);
         }
         else
         {
             destination.v = motionPosition.v;
-            direction.v = vectors.orientation.v;
+            direction.simd = vectors.orientation.v;
         }
     }
     else
     {
         alignment->AdjustRootMotion(dt, &model.position, &model.rotation, &vectors.adjusted, &adjustedRotation);
-        direction.v = Vector3::FromAngle(&stepPosition, Quaternion::Yaw(&adjustedRotation))->v;
+        direction.simd = Vector3::FromAngle(&stepPosition, Quaternion::Yaw(&adjustedRotation))->v;
         destination.NormalizedW(vectors.adjusted);
     }
     RefreshGroundCache();
@@ -2999,9 +2999,8 @@ void CCCreature::ApplyRootMotion(float dt)
     else
         SetPosition(&destination, false);
     direction.z = 0.0f;
-    Vector3 *nv = Vector3::Normalized((Vector3 *)&angles, (const Vector3 *)&direction);
-    direction.v = _mm_load_ps(&nv->x);
-    SetOrientation(&direction);
+    direction = Vector3::Normalized(direction);
+    SetOrientation(&direction.xyzw);
     record = alignment->record;
     if (record != 0 && record->rate < -Math::EPSILON)
     {
@@ -3011,6 +3010,7 @@ void CCCreature::ApplyRootMotion(float dt)
         stepPosition.y = motionPosition.y;
         stepPosition.z = motionPosition.z;
         stepPosition.w = 1.0f;
+        Quaternion angles;
         reachedGoal = alignment->StepToGoal(dt, &model.position, &model.rotation, &stepPosition,
                                             &angles.Quaternion::Quaternion(Quaternion::FromYawPitchRoll(
                                                 Vector3::ToAngle(vectors.orientation), 0.0f, 0.0f)),

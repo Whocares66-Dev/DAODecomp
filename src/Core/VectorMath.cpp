@@ -228,12 +228,12 @@ float Vector3::AngleBetweenUnitDegrees(const float *a, const float *b)
 // FUNCTION: 0x004D4C20
 template <class V> float __cdecl Vector3::AngleBetweenRadians(const V *a, const V *b)
 {
-    const Vector3f va(a->x, a->y, 0.0f);
-    Vector3f vb(b->x, b->y, 0.0f);
-    Vector3f normalizedB(Vector3f::Uninitialized);
+    const Math::Vector4f va(a->x, a->y, 0.0f);
+    Math::Vector4f vb(b->x, b->y, 0.0f);
+    Math::Vector4f normalizedB;
     // The second normalization reuses vb after its components have been read.
-    const Vector3 *unitB = Normalized(&normalizedB.xyz, &vb.xyz);
-    return AngleBetweenUnit(&Normalized(&vb.xyz, &va.xyz)->x, &unitB->x);
+    const Math::Vector4f *unitB = Normalized(&normalizedB, &vb);
+    return AngleBetweenUnit(&Normalized(&vb, &va)->x, &unitB->x);
 }
 
 template float __cdecl Vector3::AngleBetweenRadians(const Vector3 *, const Vector3 *);

@@ -2047,17 +2047,15 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
         cameraAzimuth = fmod(scale, 6.2831855f);
     }
     Vector3f lightXY(Vector3f::Uninitialized);
-    Vector3f cameraXY(Vector3f::Uninitialized);
-    Vector3f normalized(Vector3f::Uninitialized);
-    Vector3::Normalized(&cameraXY.xyz, &cameraVector.xyz);
+    Vector3f cameraXY = Vector3::Normalized(cameraVector);
     lightXY.x = lightDirection.x;
     lightXY.y = lightDirection.y;
     lightXY.z = 0.0f;
     cameraXY.x = cameraVector.x;
     cameraXY.y = cameraVector.y;
     cameraXY.z = 0.0f;
-    Vector3::Normalized(&normalized.xyz, &lightXY.xyz);
-    Vector3::Normalized(&normalized.xyz, &cameraXY.xyz);
+    Vector3::Normalized(lightXY);
+    Vector3::Normalized(cameraXY);
     float zero = 0.0f;
     float dot = lightXY.x * cameraVector.x + lightXY.y * cameraVector.y + zero * zero;
     float half = (dot + 1.0f) * 0.5;

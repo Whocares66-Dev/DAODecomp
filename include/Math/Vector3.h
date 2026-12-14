@@ -46,8 +46,6 @@ struct Vector3
     static const Vector3 &Zero();    // 0x004D4F10
     static inline Vector3f *UnitY(); // 0x004EDE20, movaps consumers use the full aligned vector
 
-    static Vector3 *Normalized(Vector3 *__restrict out,
-                               const Vector3 *v); // 0x00451A30
     static Vector3 *__cdecl Normalized(Vector3 *out,
                                        const Vector3 &v); // 0x0057BEC0 (rsqrtss, SpriteParticle)
     static Vector3f Normalized(const Vector3f &v);        // 0x00451A30, aligned input and result

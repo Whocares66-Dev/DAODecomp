@@ -24,11 +24,6 @@ template <class V> static __forceinline V *NormalizeXYZ(V *__restrict out, const
     return out;
 }
 
-inline Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
-{
-    return NormalizeXYZ(out, v);
-}
-
 inline Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
 {
     return NormalizeXYZ(out, v);

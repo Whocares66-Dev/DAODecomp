@@ -583,8 +583,7 @@ bool CameraRig::UpdateLookAt(float dt, CameraRigBehaviour *record)
             base = record->startOrFocus.v;
     }
     const Vector3f diff(_mm_sub_ps(_mm_add_ps(record->targetOrOffset.v, base), rawPosition.v));
-    Vector3f dir(Vector3f::Uninitialized);
-    Vector3::Normalized(&dir.xyz, &diff.xyz);
+    const Vector3f dir = Vector3::Normalized(diff);
     Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(dir.xyz), Vector3::Elevation(&dir.xyz), 0.0f);
     q.Normalize();
     orientation = q;
