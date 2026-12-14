@@ -13,9 +13,7 @@ class XMLBuilder
     virtual void Finish() = 0;
     int builderKind;
 };
-#ifndef XMLBUILDER_OUT_OF_LINE
 inline XMLBuilder::~XMLBuilder()
 {
 }
-#endif
 } // namespace GraphicsStructures
