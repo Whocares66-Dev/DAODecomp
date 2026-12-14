@@ -698,7 +698,7 @@ static __forceinline void CopyRoomList(const Gff4::StructReader::ListPointer &li
     }
 }
 
-static __forceinline Gff4::StructReader::ListPointer ReadRoomList(Gff4::StructReader &root, unsigned int id)
+static inline Gff4::StructReader::ListPointer ReadRoomList(Gff4::StructReader &root, unsigned int id)
 {
     Gff4::StructReader::ListPointer list;
     root.MakeListReader(&list, root.GetTemplateView().FindFieldById(id));
