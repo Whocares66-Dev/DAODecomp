@@ -235,13 +235,9 @@ A site is listed when removing it changes at least one function. Sites whose rem
 | src/Conversation/Cutscene.cpp | volatile | `rotation.x = Gff4::ReadFloat((void *volatile &)gadRotationData, gadRotationListOffset + 4 + rotationStart * 4)` |
 | src/Conversation/Cutscene.cpp | volatile | `unsigned offset = *(volatile unsigned *)(entry + 4);` |
 | src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(EC::Cutscene::Actor *const &);` |
-| src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void NoiseVector::resize(size_type);` |
-| src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void CurveVector::resize(size_type);` |
 | src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void std::list<void *>::push_back(void *const &);` |
 | src/Conversation/CConversation.cpp | forceinline | `static __forceinline bool SkipLine(const Gff4::ImageView &image, unsigned line)` |
 | src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(EC::Cutscene::Actor *const &);` |
-| src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void NoiseVector::resize(size_type);` |
-| src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void CurveVector::resize(size_type);` |
 | src/Conversation/Cutscene.cpp | volatile | `static inline float RoundFloat(volatile float x)` |
 | src/Conversation/Cutscene.cpp | volatile | `inline double TimeValue(const volatile float &x)` |
 | src/Conversation/Cutscene.cpp | barrier | `_ReadBarrier();` (ActionJumpToPlace::Update) |
@@ -271,9 +267,9 @@ Measured for the Conversation rows (each site removed alone, the rest of the fil
   never expanded) matches; the `inline __declspec(noinline)` it had is gone.
 - SkipLine: as plain `inline` it stays out of line and OfferReplies 0x007F1A40 is 933 bytes against 1100;
   ConversationFile::IsLineSkip is a call in the exe, so it is not that member.
-- Cutscene noinline instantiations: without them CollectDependencies 0x007D7180 / 0x007D7210 (push_back),
-  ActionShake::ActionShake 0x007DA990 (NoiseVector::resize), LoadCurves 0x007D90A0 and CutscenePlayer::Load
-  0x007E1910 (CurveVector::resize) inline the members the exe calls.
+- Cutscene list instantiation: without it CollectDependencies 0x007D7180 / 0x007D7210 expand the `push_back` the exe
+  calls (the list's append, see the top of this file). ActionShake::ActionShake 0x007DA990, LoadCurves 0x007D90A0 and
+  CutscenePlayer::Load 0x007E1910 call `ECDynArray::Resize` (0x0063D330) and need no instantiation.
 - RoundFloat, RealignOrientation 0x007D0850: the exe rounds |dot| to float twice through one slot
   (`fstp [s]; fld [s]; fstp [s]; fld [s]`) before keeping it as a double. `fabs(d)`, `fabsf(d)`, casts, a float
   local, `cos(half)` with a float `absd`, and inline Abs helpers returning `(float)fabs((double)x)` or `fabs(x)` all

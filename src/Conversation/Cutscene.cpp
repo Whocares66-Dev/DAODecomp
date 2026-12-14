@@ -116,10 +116,6 @@ template <> inline ECBase::ECDynArray<ClipRecord>::~ECDynArray()
 
 template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(EC::Cutscene::Actor *const &);
 
-typedef std::vector<float *> NoiseVector;
-template __declspec(noinline) void NoiseVector::resize(size_type);
-template __declspec(noinline) void CurveVector::resize(size_type);
-
 namespace
 {
 static inline float RoundFloat(volatile float x)
@@ -4463,7 +4459,7 @@ void EC::Cutscene::Actor::Action::LoadCurves(Gff4::StructReader *gffStruct)
     Gff4::StructReader *reader = gffStruct;
     Gff4::ListReader list;
     reader->ReadList(&list, FindField(*reader, Gff4::FieldId::CutsceneActionCurves));
-    curves.resize(Gff4::ListCount(list));
+    curves.Resize(Gff4::ListCount(list));
     for (unsigned int i = 0; i < Gff4::ListCount(list); ++i)
     {
         CurveAt(i) = new Curve(&list.GetStructElement(i));
@@ -4866,7 +4862,7 @@ EC::Cutscene::Actor::ActionShake::ActionShake(Gff4::StructReader *reader, EC::Cu
     noiseRoughness = Gff4::FloatById(*reader, Gff4::FieldId::CutsceneActionShakeNoiseRoughness, 0.0f);
     rampIn = Gff4::FloatById(*reader, Gff4::FieldId::CutsceneActionShakeNoiseRampIn, 0.0f);
     rampOut = Gff4::FloatById(*reader, Gff4::FieldId::CutsceneActionShakeNoiseRampOut, 0.0f);
-    noiseTables.resize(curves.size());
+    noiseTables.Resize(curves.size());
     unsigned int i = 0;
     for (;;)
     {
@@ -5957,7 +5953,7 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
     }
     {
         Gff4::ListReader curves = ReadList<true>(reader, Gff4::FieldId::CutsceneLodCurves);
-        lodCurves.resize(Gff4::ListCount(curves));
+        lodCurves.Resize(Gff4::ListCount(curves));
         for (unsigned i = 0; i < Gff4::ListCount(curves); ++i)
             lodCurves[i] = new EC::Cutscene::Curve(&curves.GetStructElement(i));
     }
