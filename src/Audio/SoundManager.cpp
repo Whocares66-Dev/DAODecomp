@@ -2772,16 +2772,11 @@ void MusicController::UpdateDucks()
     ECBase::ECString track;
     if (theme != 0)
         theme->GetCurrentTrackName(&track);
-    if (themePlayingSeen == playing)
+    if (themePlayingSeen != playing || seenTrack != &track)
     {
-        if (!(seenTrack != &track))
-            goto store;
-    }
-    if (track == L"main")
-    {
-        if (playing)
+        if (track == L"main")
         {
-            if (optionsVolume > 0.0f)
+            if (playing && optionsVolume > 0.0f)
             {
                 {
                     ECBase::ECString name(L"audio_categories/ducking/OnExploreMusic");
@@ -2792,46 +2787,44 @@ void MusicController::UpdateDucks()
                     SoundManager::Get()->StopByPath(&name);
                 }
             }
-            goto checkplaying;
         }
-        goto both;
-    }
-    if (track == L"combat")
-    {
+        else if (track == L"combat")
+        {
+            if (playing && optionsVolume > 0.0f)
+            {
+                {
+                    ECBase::ECString name(L"audio_categories/ducking/OnCombatMusic");
+                    SoundManager::Get()->PlayOneShot(&name, 0, false, 0);
+                }
+                {
+                    ECBase::ECString name(L"audio_categories/ducking/OnExploreMusic");
+                    SoundManager::Get()->StopByPath(&name);
+                }
+            }
+        }
+        else
+        {
+            {
+                ECBase::ECString name(L"audio_categories/ducking/OnCombatMusic");
+                SoundManager::Get()->StopByPath(&name);
+            }
+            {
+                ECBase::ECString name(L"audio_categories/ducking/OnExploreMusic");
+                SoundManager::Get()->StopByPath(&name);
+            }
+        }
         if (!playing)
-            goto both;
-        if (!(optionsVolume > 0.0f))
-            goto checkplaying;
         {
-            ECBase::ECString name(L"audio_categories/ducking/OnCombatMusic");
-            SoundManager::Get()->PlayOneShot(&name, 0, false, 0);
+            {
+                ECBase::ECString name(L"audio_categories/ducking/OnCombatMusic");
+                SoundManager::Get()->StopByPath(&name);
+            }
+            {
+                ECBase::ECString name(L"audio_categories/ducking/OnExploreMusic");
+                SoundManager::Get()->StopByPath(&name);
+            }
         }
-        {
-            ECBase::ECString name(L"audio_categories/ducking/OnExploreMusic");
-            SoundManager::Get()->StopByPath(&name);
-        }
-        goto checkplaying;
     }
-    {
-        ECBase::ECString name(L"audio_categories/ducking/OnCombatMusic");
-        SoundManager::Get()->StopByPath(&name);
-    }
-    {
-        ECBase::ECString name(L"audio_categories/ducking/OnExploreMusic");
-        SoundManager::Get()->StopByPath(&name);
-    }
-checkplaying:
-    if (playing)
-        goto store;
-both: {
-    ECBase::ECString name(L"audio_categories/ducking/OnCombatMusic");
-    SoundManager::Get()->StopByPath(&name);
-}
-    {
-        ECBase::ECString name(L"audio_categories/ducking/OnExploreMusic");
-        SoundManager::Get()->StopByPath(&name);
-    }
-store:
     seenTrack = track;
     themePlayingSeen = playing;
 }
