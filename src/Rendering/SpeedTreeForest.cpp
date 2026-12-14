@@ -718,31 +718,31 @@ void GraphicsStructures::SpeedTreeInstance::SetLod(float lod)
     }
     CSpeedTreeRT::SLodValues s;
     model->GetLodValues(s, lod);
-    branchAlpha = s.kindAlpha0;
-    frondAlpha = s.kindAlpha1;
+    branchAlpha = s.branchAlpha;
+    frondAlpha = s.frondAlpha;
     branchLod = s.branchLod;
     int f = s.frondLod - 1;
     int zero = 0;
     frondLod = f < zero ? zero : f;
-    if (s.leaf0 > -1)
+    if (s.leafLod0 > -1)
     {
-        leafLod[0] = s.leaf0;
-        leafAlpha[0] = s.kindAlpha2;
+        leafLod[0] = s.leafLod0;
+        leafAlpha[0] = s.leafAlpha0;
     }
     else
     {
         leafLod[0] = -1;
     }
-    if (s.leaf1 > -1)
+    if (s.leafLod1 > -1)
     {
-        leafLod[1] = s.leaf1;
-        leafAlpha[1] = s.kindAlpha3;
+        leafLod[1] = s.leafLod1;
+        leafAlpha[1] = s.leafAlpha1;
     }
     else
     {
         leafLod[1] = -1;
     }
-    float fade = s.fade;
+    float fade = s.billboardFade;
     billboardFade = fade;
     bool on;
     if (fade > 0.0f)
@@ -896,8 +896,8 @@ template Graphics::Batch **FixedArray<Graphics::Batch *>::At(unsigned int index)
 
 // FUNCTION: 0x0052D160
 Physics::ShapePrototype::ShapePrototype(int kind, const Math::Vector4f &position, const Quaternion &rotation)
-    : kind(kind), position(position), rotation(rotation), posePosition(0.0f, 0.0f, 0.0f, 1.0f), poseRotation(0.0f, 0.0f, 0.0f, 1.0f), b70(true),
-      b71(false)
+    : kind(kind), position(position), rotation(rotation), posePosition(0.0f, 0.0f, 0.0f, 1.0f),
+      poseRotation(0.0f, 0.0f, 0.0f, 1.0f), b70(true), b71(false)
 {
     volume = 0.0f;
     collisionMask = ~0u;

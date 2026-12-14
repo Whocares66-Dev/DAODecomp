@@ -112,11 +112,11 @@ class CSpeedTreeRT
     struct SLodValues
     {
         int branchLod;
-        float kindAlpha0;
+        float branchAlpha;
         int frondLod;
-        float kindAlpha1;
-        int leaf0, leaf1;
-        float kindAlpha2, kindAlpha3, fade;
+        float frondAlpha;
+        int leafLod0, leafLod1;
+        float leafAlpha0, leafAlpha1, billboardFade;
         SLodValues();
     };
     void GetGeometry(SGeometry &geometry, unsigned int kind); // 0x0090A3FE
