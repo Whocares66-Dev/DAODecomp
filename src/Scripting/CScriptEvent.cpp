@@ -10,6 +10,8 @@
 #include "ECBase/ECString.h"
 #include "Gff4/Block.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Gff4/File.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
@@ -144,34 +146,30 @@ void Gff4::BlockRef::SetListElementString(int index, const ECBase::ECString *str
     }
 }
 
-// FUNCTION: 0x0069BF70
-void CScriptEvent::WriteToSave(Gff4::BlockRef *handle)
+static inline void WriteResourceName(Gff4::BlockRef &list, int index, const ECBase::ECString &name)
 {
-    Gff4::BlockRef *block = handle;
+    list.SetListElementString(index, &name);
+}
+
+// FUNCTION: 0x0069BF70
+void CScriptEvent::WriteToSave(Gff4::BlockRef *block)
+{
     Gff4::BlockRef names;
-    block->SetInt32(0x411e, type);
-    block->SetUInt32(0x411f, creator);
-    block->SetUInt32(0x4120, target);
-    block->SetStringById(0x4122, &ownScript);
-    block->GetStructFieldRef(&names, 0x4123);
+    block->SetInt32(Gff4::FieldId::SavegameScriptEventType, type);
+    block->SetUInt32(Gff4::FieldId::SavegameScriptEventCreator, creator);
+    block->SetUInt32(Gff4::FieldId::SavegameScriptEventTarget, target);
+    block->SetStringById(Gff4::FieldId::SavegameScriptEventScriptName, &ownScript);
+    block->GetStructFieldRef(&names, Gff4::FieldId::SavegameScriptEventResourceList);
     if (names.block != 0 && resourceNames != 0)
     {
-        ECBase::ECDynArray<ResourceName> *values = resourceNames;
-        unsigned int count = values->InlineSize();
+        unsigned int count = resourceNames->InlineSize();
         names.ResizeList(count);
-        unsigned int index = 0;
-        if (count > 0)
+        for (unsigned int index = 0; index < count; ++index)
         {
-            do
-            {
-                ECBase::ECDynArray<ResourceName> *values = resourceNames;
-                ResourceName *source = &(*values)[index];
-                names.SetListElementString(index, &ECBase::ECString(*source));
-                ++index;
-            } while (index < count);
+            WriteResourceName(names, index, ECBase::ECString((*resourceNames)[index]));
         }
     }
-    Gff4::BlockRef values = block->GetStructField(0x4121);
+    Gff4::BlockRef values = block->GetStructField(Gff4::FieldId::SavegameScriptEventData);
     CDataArrays::WriteToSave(0, 0, &values);
 }
 
@@ -179,7 +177,7 @@ void CScriptEvent::WriteToSave(Gff4::BlockRef *handle)
 ECBase::ECString *CScriptEvent::GetResource(unsigned int index)
 {
     ECBase::ECDynArray<ResourceName> *names = resourceNames;
-    if (names && names->RawFirst() && index < names->Count())
+    if (names && index < names->size())
         return names->GetOrDefault(index);
     static ECBase::ECString s_emptyString;
     return &s_emptyString;
@@ -229,29 +227,26 @@ unsigned int CScriptEvent::DefineSaveStruct(Gff4::RootedFile *context)
 {
     unsigned int r = CDataArrays::DefineSaveStruct(context);
     Gff4::Template local(0x31454353);
-    AddField(local, 0x411e, 5);
-    AddField(local, 0x411f, 4);
-    AddField(local, 0x4120, 4);
-    AddField(local, 0x4122, 0xe);
-    AddField(local, 0x4123, 0x8000000e);
-    AddField(local, 0x4121, r | 0x40000000);
+    AddField(local, Gff4::FieldId::SavegameScriptEventType, Gff4::kFieldTypeSint32);
+    AddField(local, Gff4::FieldId::SavegameScriptEventCreator, Gff4::kFieldTypeUint32);
+    AddField(local, Gff4::FieldId::SavegameScriptEventTarget, Gff4::kFieldTypeUint32);
+    AddField(local, Gff4::FieldId::SavegameScriptEventScriptName, Gff4::kFieldTypeString);
+    AddField(local, Gff4::FieldId::SavegameScriptEventResourceList, 0x80000000u | Gff4::kFieldTypeString);
+    AddField(local, Gff4::FieldId::SavegameScriptEventData, r | 0x40000000);
     return context->AddTemplate(&local);
 }
 
 // FUNCTION: 0x0069CDC0
-int CScriptEvent::ReadFromSave(Gff4::BlockRef *readerPtr)
+int CScriptEvent::ReadFromSave(Gff4::BlockRef *reader)
 {
-    Gff4::BlockRef *reader = readerPtr;
-    {
-        unsigned int fallback = type;
-        type = reader->GetRawDword(0x411e, fallback);
-    }
-    creator = reader->GetRawDword(0x411f, creator);
-    target = reader->GetRawDword(0x4120, target);
-    ownScript = reader->GetStringById(0x4122, ownScript);
+    const int defaultType = type;
+    type = reader->GetInt32(Gff4::FieldId::SavegameScriptEventType, defaultType);
+    creator = reader->GetRawDword(Gff4::FieldId::SavegameScriptEventCreator, creator);
+    target = reader->GetRawDword(Gff4::FieldId::SavegameScriptEventTarget, target);
+    ownScript = reader->GetStringById(Gff4::FieldId::SavegameScriptEventScriptName, ownScript);
 
     Gff4::BlockRef list;
-    reader->GetStructFieldRef(&list, 0x4123);
+    reader->GetStructFieldRef(&list, Gff4::FieldId::SavegameScriptEventResourceList);
     if (list.block)
     {
         unsigned int count = list.GetListCount();
@@ -263,7 +258,7 @@ int CScriptEvent::ReadFromSave(Gff4::BlockRef *readerPtr)
                 (*resourceNames)[index] = list.GetListElementString(index);
         }
     }
-    Gff4::BlockRef data = reader->GetStructField(0x4121);
+    Gff4::BlockRef data = reader->GetStructField(Gff4::FieldId::SavegameScriptEventData);
     CDataArrays::ReadFromSave(0, 0, &data);
     return 1;
 }
