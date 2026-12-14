@@ -203,21 +203,26 @@ static inline Math::Vector4f NormalizedW(const Math::Vector4f &value)
     return copy;
 }
 
+static __forceinline void SetDefaultObjectName(GraphicsStructures::ObjectBlueprint &blueprint, ECBase::ECString &name)
+{
+    if (name.empty())
+    {
+        ++blueprint.instanceCount;
+        name = blueprint.name;
+        const unsigned int dot = name.find_first_of(L".", 0);
+        if (dot != ECBase::ECString::npos)
+            name = name.CheckedSubstring(0, dot);
+        if (blueprint.instanceCount > 1)
+            name = name + blueprint.instanceCount;
+    }
+}
+
 // FUNCTION: 0x00567F80
 GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::InstantiateAsCrust(
     const ECBase::ECString &requestedName, Object *crustTarget, unsigned a, unsigned b, unsigned c)
 {
     ECBase::ECString objectName(requestedName);
-    if (objectName.empty())
-    {
-        ++instanceCount;
-        objectName = name;
-        const unsigned int dot = objectName.find_first_of(L".", 0);
-        if (dot != ECBase::ECString::npos)
-            objectName = objectName.CheckedSubstring(0, dot);
-        if (instanceCount > 1)
-            objectName = objectName + instanceCount;
-    }
+    SetDefaultObjectName(*this, objectName);
     Object *object = new Object(objectName, a, b, c, false);
     object->blueprint = BlueprintPointer(this);
     object->isCrustEffect = true;
@@ -279,16 +284,7 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::Instantiate(con
     Object *object;
     {
         ECBase::ECString objectName(requestedName);
-        if (objectName.empty())
-        {
-            ++instanceCount;
-            objectName = name;
-            const unsigned int dot = objectName.find_first_of(L".", 0);
-            if (dot != ECBase::ECString::npos)
-                objectName = objectName.CheckedSubstring(0, dot);
-            if (instanceCount > 1)
-                objectName = objectName + instanceCount;
-        }
+        SetDefaultObjectName(*this, objectName);
         object = new Object(objectName, a, b, c, false);
     }
     object->boundsMin.v = NormalizedW(boxMin).v;
