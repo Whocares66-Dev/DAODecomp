@@ -362,7 +362,7 @@ int Graphics::TextureInternal::GetKind()
 }
 
 // folded in the exe with Stub::ZeroDwords_0_4_8 (0x0041CAF0)
-__declspec(noinline) Graphics::LockedBox::LockedBox()
+Graphics::LockedBox::LockedBox()
 {
     RowPitch = 0;
     SlicePitch = 0;

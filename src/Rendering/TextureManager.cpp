@@ -87,12 +87,12 @@ ECBase::ECString g_ddsExtension(L"dds");
 template <>
 TexManager::TextureManager::TexturePtr ECBase::ECDynArray<TexManager::TextureManager::TexturePtr>::s_default(0);
 
-__declspec(noinline) inline Graphics::TextureInternal *Graphics::Texture::GetNativeTexture()
+Graphics::TextureInternal *Graphics::Texture::GetNativeTexture()
 {
     return nativeTexture;
 }
 
-__declspec(noinline) inline unsigned int Graphics::TextureInternal::GetLevels()
+unsigned int Graphics::TextureInternal::GetLevels()
 {
     return levels;
 }
