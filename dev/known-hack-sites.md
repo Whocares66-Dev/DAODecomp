@@ -284,3 +284,28 @@ Each site was removed on its own and every annotated function of the unit compar
 | noinline `pair()` / `std::list::push_back` instantiations | CCCreatureStats RemoveQueuedAbilityCommands, RefreshQueuedAbilities, CooldownManager::Find/Tick/~, FindOrCreate | 41-328 bytes | - |
 | noinline `vector<ECString>::resize` | CAppearance::HeadModels 0x0074B010 | 1807 bytes | dropping the instantiation |
 | `do`/`while` pointer loop over `unk480`/`unk44C` | CCAreaOfEffectObject ctor 0x007E5F10 | 255 bytes with an indexed `for` | signed and unsigned index |
+## Kept in src/World
+
+Each site was tried on its own (token removed, or `__forceinline` made plain `inline`) and every function of the unit
+compared with daocheck and with the compiler's listing; each change below moves at least one annotated function.
+
+| file | site | result without it |
+| --- | --- | --- |
+| CCArea.cpp | `template __declspec(noinline) std::vector<unsigned int>::~vector()` | annotated code unchanged, but `ECDynArray<unsigned int>::~ECDynArray` inlines the vector destructor; the exe tail-calls it |
+| CCArea.cpp | `template __declspec(noinline) std::vector<CCArea::StageEntry>::~vector()` | ~CCArea 0x0068A7E0 1911 bytes vs 1869 (the exe calls 0x00680070, in this unit) |
+| CCArea.cpp | `template __declspec(noinline) ... Map<int, TeamMap *>::Tree::_Mybase::_Erase` | 0x00686FE0 222 vs 190 bytes (the `_Erase` it calls is in this unit) |
+| CCArea.cpp | `inline __declspec(noinline) Vector3::Dot3` definition | without the definition GetNearestObjects 0x006849C0 is 1041 vs 1039; non-inline definition 1040 |
+| CCArea.cpp | `_ReadWriteBarrier()` in `CCArea::GetObjectType` 0x006898D0 | `mov al` (7 bytes) instead of the exe's `movzx eax, byte ptr [ecx-0xb8]` (8) |
+| CCArea.cpp | `static_cast<volatile float &>(height)` in WalkSegment 0x00685790 | 392-394 bytes vs 396 for five rewrites of the height additions; `continue`/`while` for the `goto retry` give 377 |
+| CCArea.cpp | `__forceinline` LoadPathfindGrid, MakeSideVector, CopyHitPoint, CopyHitNormal, WriteObjectList, LoadTrigger, Query::Visit | plain `inline` is not expanded (the callers shrink by 25-930 bytes); calling SpatialQueryNode directly instead of Query::Visit gives 507 vs 461 |
+| CCModule.cpp | `inline __declspec(noinline) Gff4::CopyVector3` (annotated 0x005FE6A0) | non-inline: ReadVector3Checked 49 vs 51 (register convention); plain inline: 58 |
+| CCModule.cpp | `__forceinline` SavePlacementString constructors, ReadAreaList | WriteToSave 458 vs 1029, ReadCifAreaLists 1292 vs 1397 |
+| CRoom.cpp | `inline __declspec(noinline) EC::ModelPlacementArray::Data` (annotated 0x005D2120) | plain inline or non-inline moves TakeInObjects, QueueObjectTasks, CountModelUses |
+| CRoom.cpp | `__forceinline` TakeObject, CopyRoomList | TakeInObjects 237 vs 430, LoadRml 1603 vs 1887 |
+| CSAreaList.cpp | `template __declspec(noinline) std::vector<CSAreaList::Entry>::resize` | ~CSAreaList and ReadAreas change (the exe calls 0x006FBE10, in this unit) |
+| ChunkTile.cpp | `__forceinline` ReadScatterList | LoadRml 0x005CEA80 641 vs 737 |
+| D3DUmbraRenderer.cpp | `template __declspec(noinline) ... DebugLine>::empty() const` | FlushLines 0x008784E0 623 vs 595 |
+| IAreaLayout.cpp | `__forceinline` ReadByteField | IAreaLayout::Load 0x005D1290 2743 vs 2734 |
+| IndoorStreamPolicy.cpp | `inline __declspec(noinline) LocString::LocString(const LocString &)` and its emitter | the copy constructor is only emitted through the emitter; its own caller in this unit is not identified |
+| World.cpp | `template __declspec(noinline) ... CollisionOutputParameter>::empty() const` | RaycastObjectIds 0x00648FC0 240 vs 234 |
+| WorldDatabase.cpp | `template __forceinline ... std::vector<unsigned int>::push_back` | GetObjectIds 0x004D5F00 108 vs 198 |
