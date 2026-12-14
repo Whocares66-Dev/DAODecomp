@@ -112,12 +112,6 @@ __forceinline void PushBackInt(ECBase::ECDynArray<int> &v, const int &val)
 
 typedef ECBase::ECDynArray<SmartData::Attribute<int> > PropertyArray;
 
-inline unsigned ReadDword(Gff4::BlockRef *source, unsigned id, unsigned initial, unsigned &storage)
-{
-    storage = initial;
-    return source->GetRawDword(id, storage);
-}
-
 using ECBase::ECString;
 
 // FUNCTION: 0x00610060 ECBase::ECDynArray<unsigned int>::Resize
@@ -1653,26 +1647,15 @@ static inline bool HasItemValue(Gff4::BlockRef *source, unsigned int fieldId)
 // FUNCTION: 0x00758340
 int CCItem::LoadFromStruct(Gff4::BlockRef *source)
 {
-    struct
-    {
-        union {
-            unsigned word;
-            bool flag;
-        } low;
-        unsigned short pad4; // Spacing between the two address-taken defaults in the frame.
-        unsigned char pad6;
-        unsigned char byte;
-    } defaults;
-
     if (source->block)
     {
         CCObject::LoadFromStruct(source);
-        defaults.byte = droppable;
-        droppable = source->GetUInt8(Gff4::FieldId::SavegameItemDroppable, defaults.byte) != 0;
+        const unsigned char droppableValue = droppable;
+        droppable = source->GetUInt8(Gff4::FieldId::SavegameItemDroppable, droppableValue) != 0;
         if (source->HasField(Gff4::FieldId::SavegameItemStealable))
         {
-            defaults.byte = stealable;
-            stealable = source->GetUInt8(Gff4::FieldId::SavegameItemStealable, defaults.byte) != 0;
+            const unsigned char stealableValue = stealable;
+            stealable = source->GetUInt8(Gff4::FieldId::SavegameItemStealable, stealableValue) != 0;
         }
         {
             const unsigned oldSize = stackSize.Get();
@@ -1680,8 +1663,8 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
         }
         if (source->HasField(Gff4::FieldId::SavegameItemDamaged))
         {
-            defaults.byte = damaged.Get();
-            SetDamaged(source->GetUInt8(Gff4::FieldId::SavegameItemDamaged, defaults.byte));
+            const unsigned char damagedValue = damaged.Get();
+            SetDamaged(source->GetUInt8(Gff4::FieldId::SavegameItemDamaged, damagedValue));
         }
 
         if (source->HasField(Gff4::FieldId::ItemAbilityID))
@@ -1714,10 +1697,10 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
                 for (unsigned i = 0; i < propertyList.GetListCount(); ++i)
                 {
                     const int property = propertyList.GetListElementDword(i);
-                    defaults.low.word = powerList.GetListElementDword(i);
+                    const int power = powerList.GetListElementDword(i);
                     const int effect = effectList.GetListElementDword(i);
                     const int vfx = vfxList.GetListElementDword(i);
-                    AddProperty(property, defaults.low.word, effect, vfx);
+                    AddProperty(property, power, effect, vfx);
                 }
             }
         }
@@ -1731,39 +1714,39 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
         {
             currentVfxPower = source->GetRawDword(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower, currentVfxPower);
         }
-        recipeId.Set(ReadDword(source, Gff4::FieldId::ItemCraftingRecipeID, recipeId.Get(), defaults.low.word));
+        recipeId.Set(source->GetUInt32(Gff4::FieldId::ItemCraftingRecipeID, recipeId.Get()));
         if (source->HasField(Gff4::FieldId::ItemBaseCost))
         {
-            baseCost = ReadDword(source, Gff4::FieldId::ItemBaseCost, baseCost, defaults.low.word);
+            baseCost = source->GetUInt32(Gff4::FieldId::ItemBaseCost, baseCost);
         }
-        cost.Set(ReadDword(source, Gff4::FieldId::ItemCost, cost.Get(), defaults.low.word));
+        cost.Set(source->GetUInt32(Gff4::FieldId::ItemCost, cost.Get()));
 
         if (source->HasField(Gff4::FieldId::SavegameItemIrremovable))
         {
-            defaults.low.word = 0;
-            defaults.low.flag = source->GetUInt8(Gff4::FieldId::SavegameItemIrremovable, defaults.low.word) != 0;
-            SetIrremovable(defaults.low.flag);
+            unsigned defaultValue = 0;
+            const bool enabled = source->GetUInt8(Gff4::FieldId::SavegameItemIrremovable, defaultValue) != 0;
+            SetIrremovable(enabled);
         }
         if (source->HasField(Gff4::FieldId::SavegameItemIndestructible))
         {
-            defaults.low.word = 0;
-            defaults.low.flag = source->GetUInt8(Gff4::FieldId::SavegameItemIndestructible, defaults.low.word) != 0;
-            SetIndestructible(defaults.low.flag);
+            unsigned defaultValue = 0;
+            const bool enabled = source->GetUInt8(Gff4::FieldId::SavegameItemIndestructible, defaultValue) != 0;
+            SetIndestructible(enabled);
         }
         if (source->HasField(Gff4::FieldId::SavegameItemMaterialType))
         {
-            SetMaterialType(ReadDword(source, Gff4::FieldId::SavegameItemMaterialType, 0, defaults.low.word));
+            SetMaterialType(source->GetUInt32(Gff4::FieldId::SavegameItemMaterialType, 0));
         }
         if (HasItemValue(source, Gff4::FieldId::SavegameItemInfinite))
         {
-            defaults.low.word = 0;
-            defaults.low.flag = source->GetUInt8(Gff4::FieldId::SavegameItemInfinite, defaults.low.word) != 0;
-            infiniteStock.Set(defaults.low.flag);
+            unsigned defaultValue = 0;
+            const bool enabled = source->GetUInt8(Gff4::FieldId::SavegameItemInfinite, defaultValue) != 0;
+            infiniteStock.Set(enabled);
         }
         if (HasItemValue(source, Gff4::FieldId::SavegameItemHeraldry))
         {
-            defaults.low.word = 0;
-            heraldry = source->GetUInt8(Gff4::FieldId::SavegameItemHeraldry, defaults.low.word);
+            unsigned defaultValue = 0;
+            heraldry = source->GetUInt8(Gff4::FieldId::SavegameItemHeraldry, defaultValue);
         }
 
         Gff4::Field *field = source->GetField(Gff4::FieldId::ItemSubitemsResRefs);
