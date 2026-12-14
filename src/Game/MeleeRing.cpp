@@ -447,7 +447,9 @@ bool MeleeRing::PlaceCoveredByCircle(unsigned int *idx, Math::Vector4f *circle, 
         return true;
     if (Geometry::SegmentMeetsCircle(&b, &centre, circle, radius))
         return true;
-    return Geometry::PointInTriangle(circle, &centre, &a, &b) ? true : false;
+    if (Geometry::PointInTriangle(circle, &centre, &a, &b))
+        return true;
+    return false;
 }
 
 // From src/Game/0x007CB870_MeleeRing_MarkClaimMargin.cpp
@@ -922,7 +924,7 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
         float sx = np->x * r;
         struct
         {
-            volatile float z, y;
+            float z, y;
         } scaled;
         scaled.y = np->y * r;
         scaled.z = np->z * r;
