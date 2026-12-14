@@ -27,6 +27,7 @@
 #include "Graphics/VertexRenderStream.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"
+#include "GraphicsStructures/ParticleColor.h"
 
 // FrameBufferEffects.cpp instantiates the stream-list append (0x0087EBD0).
 extern template void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
@@ -307,15 +308,6 @@ namespace GraphicsStructures
 {
 // FUNCTION: 0x00584E10 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::SpawnParticle
 
-static __forceinline unsigned PackLinkedColor(const Math::PointUA4f &color)
-{
-    unsigned alpha = DAO_FloatToInt(color.w);
-    unsigned red = DAO_FloatToInt(color.x);
-    unsigned green = DAO_FloatToInt(color.y);
-    unsigned blue = DAO_FloatToInt(color.z);
-    return D3DCOLOR_ARGB(alpha, red, green, blue);
-}
-
 static __forceinline __m128 ScaleAxis(const __m128 &axis, float scale)
 {
     const float *components = axis.m128_f32;
@@ -384,7 +376,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 colour.w = colour.w * alpha;
                 colour.Saturate();
                 colour = colour.Scaled(255.0f);
-                unsigned int packed = PackLinkedColor(colour);
+                unsigned int packed = PackScaledColor(colour);
                 drawBatch->SetStartIndex(0);
                 drawBatch->SetFirstVertex(base);
                 drawBatch->SetMinVertexIndex(0);
@@ -433,7 +425,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                                 params.ageMapColorMultiplier, params.ageMapScaleXMultiplier,
                                 params.ageMapScaleYMultiplier, next->scale);
                             colour = colour.Scaled(255.0f);
-                            packed = PackLinkedColor(colour);
+                            packed = PackScaledColor(colour);
                         }
                         else
                         {

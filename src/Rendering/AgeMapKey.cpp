@@ -67,6 +67,7 @@
 #include "GraphicsStructures/SpawnVolumeSphere.h"
 #include "GraphicsStructures/SpawnVolumeCylinder.h"
 #include "GraphicsStructures/SpawnVolumeBox.h"
+#include "GraphicsStructures/ParticleColor.h"
 
 namespace GraphicsStructures
 {
@@ -827,15 +828,6 @@ expired:
     return 1.0f;
 }
 
-static __forceinline unsigned PackSplatColor(const Math::PointUA4f &color)
-{
-    unsigned alpha = DAO_FloatToInt(color.w);
-    unsigned red = DAO_FloatToInt(color.x);
-    unsigned green = DAO_FloatToInt(color.y);
-    unsigned blue = DAO_FloatToInt(color.z);
-    return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
-}
-
 // FUNCTION: 0x00540090
 void GraphicsStructures::ObjectNodeEmitter::FillSplats()
 {
@@ -863,7 +855,7 @@ void GraphicsStructures::ObjectNodeEmitter::FillSplats()
                                          object->colourMultiplier, 1.0f, 1.0f, 1.0f);
         color.Saturate();
         color = color.Scaled(255.0f);
-        unsigned argb = PackSplatColor(color);
+        unsigned argb = PackScaledColor(color);
         splatObject->vertexPool->SetSlotColor(particle.poolSlot, argb, particle.flipbookPosition);
     }
 }

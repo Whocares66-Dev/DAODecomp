@@ -40,6 +40,7 @@
 #include "Math/PointUA4f.h"
 #include "Graphics/Batch.h"
 #include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/ParticleColor.h"
 
 // FrameBufferEffects.cpp instantiates the stream-list append (0x0087EBD0).
 extern template void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
@@ -375,15 +376,6 @@ static __forceinline unsigned PackParticleColor(const Math::PointUA4f &color)
     unsigned red = DAO_FloatToInt(color.x * 255.0);
     unsigned green = DAO_FloatToInt(color.y * 255.0);
     unsigned blue = DAO_FloatToInt(color.z * 255.0);
-    return D3DCOLOR_ARGB(alpha, red, green, blue);
-}
-
-static __forceinline unsigned PackScaledColor(const Math::PointUA4f &color)
-{
-    unsigned alpha = DAO_FloatToInt(color.w);
-    unsigned red = DAO_FloatToInt(color.x);
-    unsigned green = DAO_FloatToInt(color.y);
-    unsigned blue = DAO_FloatToInt(color.z);
     return D3DCOLOR_ARGB(alpha, red, green, blue);
 }
 
