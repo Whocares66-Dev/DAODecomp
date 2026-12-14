@@ -1053,9 +1053,13 @@ Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, 
     Object *obj;
     if (physics)
     {
-        const Math::Vector4f diff(_mm_sub_ps(size->v, corner->v));
-        Physics::RigidBodyPrototype *rb =
-            Physics::MakeBoxBodyPrototype(&HalfOf(diff.v), &HalfOf(diff.v), &Quaternion(true));
+        Physics::RigidBodyPrototype *rb;
+        {
+            const Math::Vector4f diff(_mm_sub_ps(size->v, corner->v));
+            const Vector3f position = HalfOf(diff.v);
+            const Vector3f halfExtents = HalfOf(diff.v);
+            rb = Physics::MakeBoxBodyPrototype(&halfExtents, &position, &Quaternion(true));
+        }
         rb->density = density;
         rb->bodyType = !isDynamic;
         rb->collisionResponseEnabled = collisionResponse;
