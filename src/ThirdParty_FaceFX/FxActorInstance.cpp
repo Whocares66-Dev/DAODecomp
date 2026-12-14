@@ -1,3 +1,4 @@
+#include <float.h>
 #include <math.h>
 #include <new>
 #include "OC3Ent/Face/FxActorInstance.h"
@@ -5,6 +6,7 @@
 #include "OC3Ent/Face/FxAnim.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
+#include "OC3Ent/Face/FxPlatform.h"
 
 namespace OC3Ent
 {
@@ -130,14 +132,14 @@ int FxActorInstance::Tick(double time, float position)
             }
             if (playback.state == 1)
             {
-                double diff = playback.startTime - -2147483648.0;
-                if (diff < 1.1920928955078125e-07 && diff > -1.1920928955078125e-07)
+                const double diff = playback.startTime - FxInvalidValue;
+                if (diff < FLT_EPSILON && diff > -FLT_EPSILON)
                 {
-                    float start = playback.anim->startTime;
+                    const float start = playback.anim->startTime;
                     if (!(start < 0.0f) || playback.ignoreNegativeTime)
                         playback.startOffset = 0.0f;
                     else
-                        playback.startOffset = (float)fabs(start);
+                        playback.startOffset = fabs(start);
                     playback.startTime = time;
                 }
                 if (position < 0.0f)
