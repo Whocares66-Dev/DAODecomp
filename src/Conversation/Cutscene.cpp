@@ -2947,7 +2947,7 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
     {
         CCParty *party = g_clientExoApp->GetParty();
         unsigned int leaderId = party->leader.Get();
-        CCCreature *__restrict creature = g_clientExoApp->GetCreatureById(leaderId);
+        CCCreature *creature = g_clientExoApp->GetCreatureById(leaderId);
         CCArea *area = creature->Area();
         Math::Vector4f direction(0.0f, 0.0f, 0.0f);
         Math::Vector4f position;
