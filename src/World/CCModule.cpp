@@ -355,60 +355,58 @@ namespace
 // Both placement paths use the same two string addresses in opposite order.
 // Keeping the writes inside construction gives each string its own unwind
 // state.
-struct SavePlacementString : private ECBase::ECString
+struct SavePlacementString
 {
+    ECBase::ECString text;
+
     static SavePlacementString *At(void *storage)
     {
         return static_cast<SavePlacementString *>(storage);
     }
 
-    __forceinline SavePlacementString(const ECBase::ECString &tag, ECBase::ECString &areaName, Gff4::BlockRef &campaign,
-                                      CCObject *obj)
-        : ECBase::ECString(tag)
+    __forceinline SavePlacementString(Gff4::BlockRef &campaign, const ECBase::ECString &tag, Math::Vector4f &position,
+                                      Math::Vector4f &orientation, ECBase::ECString *areaName = 0)
+        : text(tag)
     {
-        GameModeController *controller = g_clientExoApp->gameModeController;
-        if (controller != 0 && controller->IsLoading() == 1)
+        if (areaName)
         {
-            controller = g_clientExoApp->gameModeController;
-            GameModeLoading *mode = GameModeLoading::FromController(*controller);
-            if (mode && mode->state && mode->state->saveKind == 3)
+            GameModeController *controller = g_clientExoApp->gameModeController;
+            if (controller != 0 && controller->IsLoading() == 1)
             {
-                C2DASource *table = g_rules->gdaStore->FindTable(0x120);
-                if (table != 0)
+                controller = g_clientExoApp->gameModeController;
+                GameModeLoading *mode = GameModeLoading::FromController(*controller);
+                if (mode && mode->state && mode->state->saveKind == 3)
                 {
-                    table->GetStringByRowId(1, 0x64210c1b, &areaName);
-                    table->GetStringByRowId(1, 0x4f978e51, this);
+                    C2DASource *table = g_rules->gdaStore->FindTable(0x120);
+                    if (table != 0)
+                    {
+                        table->GetStringByRowId(1, 0x64210c1b, areaName);
+                        table->GetStringByRowId(1, 0x4f978e51, &text);
+                    }
                 }
             }
+            campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, areaName);
         }
-        campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, &areaName);
-        campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryArea, this);
-        campaign.SetVector3(Gff4::FieldId::CampaignCIFEntryPosition, &obj->position);
-        campaign.SetVector3(Gff4::FieldId::CampaignCIFEntryOrientation, &obj->orientation);
+        campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryArea, &text);
+        campaign.SetVector3(Gff4::FieldId::CampaignCIFEntryPosition, &position);
+        campaign.SetVector3(Gff4::FieldId::CampaignCIFEntryOrientation, &orientation);
     }
 
-    __forceinline SavePlacementString(CCModule &module, Gff4::BlockRef &campaign)
-        : ECBase::ECString(module.arrival.areaTag)
-    {
-        campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryArea, this);
-        campaign.SetVector3(Gff4::FieldId::CampaignCIFEntryPosition, &module.arrival.position);
-        campaign.SetVector3(Gff4::FieldId::CampaignCIFEntryOrientation, &module.arrival.facing);
-    }
-
-    __forceinline SavePlacementString(CCModule &module, Gff4::BlockRef &campaign, CCObject *obj,
+    __forceinline SavePlacementString(CSAreaList &areas, Gff4::BlockRef &campaign, CCObject *obj,
                                       SavePlacementString *tag)
-        : ECBase::ECString(module.areaList->GetResRef().ToCString())
+        : text(areas.GetResRef().ToCString())
     {
         CCArea *area = obj->GetArea()->AsArea();
-        tag->SavePlacementString::SavePlacementString(area->tag, *this, campaign, obj);
+        tag->SavePlacementString::SavePlacementString(campaign, area->tag, obj->position, obj->orientation, &text);
         tag->~SavePlacementString();
     }
 
     __forceinline SavePlacementString(CCModule &module, Gff4::BlockRef &campaign, SavePlacementString *tag)
-        : ECBase::ECString(module.arrival.areaResRef.ToCString())
+        : text(module.arrival.areaResRef.ToCString())
     {
-        campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, this);
-        tag->SavePlacementString::SavePlacementString(module, campaign);
+        campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, &text);
+        tag->SavePlacementString::SavePlacementString(campaign, module.arrival.areaTag, module.arrival.position,
+                                                      module.arrival.facing);
         tag->~SavePlacementString();
     }
 };
@@ -440,7 +438,7 @@ void CCModule::WriteToSave()
         if (obj != 0 && obj->GetArea() != 0)
         {
             SavePlacementString::At(areaStorage)
-                ->SavePlacementString::SavePlacementString(*this, campaign, obj,
+                ->SavePlacementString::SavePlacementString(*areaList, campaign, obj,
                                                            SavePlacementString::At(tagStorage.bytes));
             SavePlacementString::At(areaStorage)->~SavePlacementString();
         }
