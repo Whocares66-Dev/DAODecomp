@@ -27,7 +27,7 @@ class MoviePlayerInternal : public Graphics::IMoviePlayer
 {
   public:
     MoviePlayerInternal(Graphics::GraphicsDriver *renderer); // 0x00468D00
-    virtual bool Preload(ECBase::ECString *name);    // slot 0, 0x00468E20
+    virtual bool Preload(ECBase::ECString *name);            // slot 0, 0x00468E20
     virtual bool Play(const ECBase::ECString &name,
                       bool loop);                            // slot 1, 0x00469390
     virtual void Pause(bool pause);                          // slot 2, 0x004684E0
@@ -56,27 +56,27 @@ class MoviePlayerInternal : public Graphics::IMoviePlayer
                    bool loop); // 0x00469120: Play passes the Aliases::Path result
     bool Update(bool noWait);  // 0x004685A0
 
-    Graphics::GraphicsDriver *field4;                    // +0x4: OnDeviceReset 0x004688A0 calls its
-                                                         // GetDisplaySettings (vftable +0x18)
-    Multithreading::Mutex mutex;                         // +0x8 (ScopedLock'ed by CreateFrameBuffers,
-                                                         // OnDeviceReset, GetDuration, Play)
-    BINK *binkHandle;                                    // +0x28 (binkw32 handle)
-    BinkVideo::FrameBuffers *frameBuffers;               // +0x2C: the plane set allocated by CreateFrameBuffers
-    float field30;                                       // +0x30
-    float field34;                                       // +0x34
-    float field38;                                       // +0x38
-    float field3C;                                       // +0x3C
-    float field40;                                       // +0x40
-    bool cropToFill;                                     // +0x44
-    bool playing;                                        // +0x45 (IsPlaying 0x00468480)
-    bool flag46;                                         // +0x46
-    bool hidden;                                         // +0x47
-    float field48;                                       // +0x48
-    int field4C;                                         // +0x4C (Update 0x004685A0 compares it with -1 and adds it to
-                                                         // the current frame)
-    int volume;                                          // +0x50
-    bool hasVolume;                                      // +0x54
-    char pad_0055[0x3];                                  // +0x55
+    Graphics::GraphicsDriver *driver;      // +0x4: OnDeviceReset 0x004688A0 calls its
+                                           // GetDisplaySettings (vftable +0x18)
+    Multithreading::Mutex mutex;           // +0x8 (ScopedLock'ed by CreateFrameBuffers,
+                                           // OnDeviceReset, GetDuration, Play)
+    BINK *binkHandle;                      // +0x28 (binkw32 handle)
+    BinkVideo::FrameBuffers *frameBuffers; // +0x2C: the plane set allocated by CreateFrameBuffers
+    float scaleX;                          // +0x30
+    float scaleY;                          // +0x34
+    float offsetX;                         // +0x38
+    float offsetY;                         // +0x3C
+    float aspectRatio;                     // +0x40
+    bool cropToFill;                       // +0x44
+    bool playing;                          // +0x45 (IsPlaying 0x00468480)
+    bool looping;                          // +0x46
+    bool hidden;                           // +0x47
+    float elapsedTime;                     // +0x48
+    int keyFrameInterval;                  // +0x4C (Update 0x004685A0 compares it with -1 and adds it to
+                                           // the current frame)
+    int volume;                            // +0x50
+    bool hasVolume;                        // +0x54
+    char pad_0055[0x3];                    // +0x55
     ECBase::ECHashMap<ECBase::ECString, BINK *> preloaded; // +0x58: name -> BINK* (constructor 0x00468D00 passes
                                                            // 0; Preload 0x00468E20 inserts, ClearPreloaded
                                                            // 0x00468F20 closes and clears)
