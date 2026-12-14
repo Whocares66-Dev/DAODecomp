@@ -769,13 +769,13 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
             pitchRotation.FromAxisAngle(&Vector3::Normalized(&normalizedAxis, cameraOrientation.GetXAxis(&axis))->x,
                                         pitchDelta);
         }
-        _mm_store_ps(&cameraPosition.x, _mm_sub_ps(_mm_load_ps(&cameraPosition.x), _mm_load_ps(&cameraPivot.x)));
+        _mm_store_ps(&cameraPosition.x, _mm_sub_ps(cameraPosition.v, cameraPivot.v));
         {
             Math::Vector4f rotatedPosition;
             Math::Vector4f *rotated = Quaternion::RotateVector(&rotatedPosition, &pitchRotation, &cameraPosition);
-            _mm_store_ps(&cameraPosition.x, _mm_load_ps(&rotated->x));
+            _mm_store_ps(&cameraPosition.x, rotated->v);
         }
-        _mm_store_ps(&cameraPosition.x, _mm_add_ps(_mm_load_ps(&cameraPivot.x), _mm_load_ps(&cameraPosition.x)));
+        _mm_store_ps(&cameraPosition.x, _mm_add_ps(cameraPivot.v, cameraPosition.v));
         {
             Quaternion rotationResult;
             cameraOrientation = *Quaternion::Multiply(&rotationResult, pitchRotation, cameraOrientation);
