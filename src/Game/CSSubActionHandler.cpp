@@ -2083,8 +2083,8 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, Deathblow
 }
 
 // FUNCTION: 0x007A5E80
-int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, int value, int p4, unsigned char p5,
-                                     unsigned char p6, unsigned char p7)
+int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, int value, int partnerId,
+                                     unsigned char isInitiator, unsigned char snapToGround, unsigned char resetSyncRate)
 {
     CDataArrays *arrays = subAction->data;
     int result = 0;
@@ -2093,11 +2093,11 @@ int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, i
         if (arrays->GetFlag(0) == 0)
         {
             arrays->SetFlag(0, 1);
-            DeathblowParams req(p4, p5);
-            req.reserved10 = p6;
+            DeathblowParams req(partnerId, isInitiator);
+            req.reserved10 = snapToGround;
             AnimationPlacement placement;
             CSSubActionHandler::ComputeClipPlacement(creature, &req, &placement);
-            placement.resetSyncRate = p7;
+            placement.resetSyncRate = resetSyncRate;
             CSSubActionHandler::PlayClipTimed(creature, subAction, value, &placement);
         }
         if (subAction->durationMs - subAction->elapsedMs <= 0)
@@ -2994,12 +2994,13 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
                 }
                 if (swing != 0)
                 {
-                    ECBase::ECDynArray<int> v1(0);
-                    ECBase::ECDynArray<int> v2(0);
-                    ECBase::ECDynArray<int> v3(0);
-                    v2.push_back(swing);
-                    v1.push_back(wield);
-                    unsigned int animationId = combatAnimPicker.PickAnimation(&v1, &v2, &v3, attackerId);
+                    ECBase::ECDynArray<int> wieldValues(0);
+                    ECBase::ECDynArray<int> swingValues(0);
+                    ECBase::ECDynArray<int> otherValues(0);
+                    swingValues.push_back(swing);
+                    wieldValues.push_back(wield);
+                    unsigned int animationId =
+                        combatAnimPicker.PickAnimation(&wieldValues, &swingValues, &otherValues, attackerId);
                     int row = 0;
                     C2DASource *table = g_rules->gdaStore->FindTable(0x68);
                     if (table != 0)

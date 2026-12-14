@@ -39,9 +39,9 @@ class CSSubActionHandler : public CSubActionController
         ProgressType_Conjure = 7
     };
 
-    CSSubActionHandler();                                   // 0x007AB830
-    virtual ~CSSubActionHandler();                          // slot 0, 0x007AB8B0 (body 0x007AAB60)
-    virtual void Initialize();                              // slot 1, 0x007AB8D0
+    CSSubActionHandler();                                       // 0x007AB830
+    virtual ~CSSubActionHandler();                              // slot 0, 0x007AB8B0 (body 0x007AAB60)
+    virtual void Initialize();                                  // slot 1, 0x007AB8D0
     virtual int Execute(CCObject *owner, SubAction *subAction); // slot 2, 0x007A7300
 
     // sub-action builders and the remaining time: thiscalls that never read this
@@ -49,8 +49,8 @@ class CSSubActionHandler : public CSubActionController
     int AddMoveToLocationSubAction(CCObject *object, Math::Vector4f *position, int flag, float value, int a,
                                    int b); // 0x007A1B00
     int AddApproachRangedSubAction(CGameObject *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
-                                   int front); // 0x007A1BD0
-    int AddWaitSubAction(CCObject *owner, int delayMs, int front); // 0x007A1CC0
+                                   int front);                                                        // 0x007A1BD0
+    int AddWaitSubAction(CCObject *owner, int delayMs, int front);                                    // 0x007A1CC0
     int AddSubAction41(CCObject *owner, unsigned int targetId, float distance, int value, int front); // 0x007A1D70
 
     // sub-action type handlers
@@ -119,7 +119,7 @@ class CSSubActionHandler : public CSubActionController
     bool ApproachTargetValid(CCObject *target, CCCreature *creature, float distance, int allowDead); // 0x007A59C0
     bool ApproachTimedOut(CCCreature *creature, CDataArrays *data);                                  // 0x007A2210
     void ClampRangeFloats(CDataArrays *data);                                                        // 0x007A2270
-    int FilterMoveResult(CCCreature *creature, int result);                                                // 0x007A3190
+    int FilterMoveResult(CCCreature *creature, int result);                                          // 0x007A3190
     static int __cdecl GetInteractionAnimation(unsigned int param1, char param2, int param3, int param4,
                                                int param5); // 0x007A4BC0
     bool HasCreatureAndSubAction(CCCreature *creature,
@@ -127,18 +127,18 @@ class CSSubActionHandler : public CSubActionController
     bool HasData(CDataArrays *data, CCCreature *creature); // 0x007A2260
     static void __cdecl KeepWalkerOutOfConversation(CCCreature *creature,
                                                     const Math::Vector4f &direction); // 0x007A3B90
-    bool MoveBlockedByHoldPosition(CCCreature *creature);                // 0x007A2AE0
+    bool MoveBlockedByHoldPosition(CCCreature *creature);                             // 0x007A2AE0
     Math::Vector4f *PlainApproachGoal(Math::Vector4f *out, CCArea *area, CCCreature *creature,
                                       const Math::Vector4f *place, float distance,
                                       float minimum); // 0x007A31C0
-    int PlayClipOnce(SubAction *subAction, CCObject *creature, int value, int p4, unsigned char p5, unsigned char p6,
-                     unsigned char p7); // 0x007A5E80
+    int PlayClipOnce(SubAction *subAction, CCObject *creature, int value, int partnerId, unsigned char isInitiator,
+                     unsigned char snapToGround, unsigned char resetSyncRate); // 0x007A5E80
     static void __cdecl PlayClipTimed(CCObject *owner, SubAction *subAction, unsigned int value,
                                       AnimationPlacement *out); // 0x007A4D50
     static void __cdecl PlayClipWithPlacement(CCObject *self, int value, bool flag,
                                               DeathblowParams *clipRequest); // 0x007A6C10
     static void __cdecl PlayEffectOneShotPlaced(CCObject *self, SubAction *subAction,
-                                                CGameEffect *effect); // 0x007A7290
+                                                CGameEffect *effect);                     // 0x007A7290
     void QueueAimFireIfSeen(CCCreature *creature, CCObject *target, Math::Vector4f *aim); // 0x007A4DD0
     static void __cdecl ReactToCreatureInTheWay(CCCreature *creature,
                                                 ECBase::ECDynArray<CCCreature *> *list); // 0x007A3A20
