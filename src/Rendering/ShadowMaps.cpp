@@ -407,15 +407,16 @@ void Renderer::ShadowMaps::Partition::BuildFrustum(ICameraInternal *camera, floa
 // FUNCTION: 0x004523B0
 void Renderer::ShadowMaps::Partition::BuildShadowMatrices()
 {
-    Math::Matrix4x4f m;
-    projectionView = *Math::Matrix4x4f::Multiply(&m, &projection, &s_lightViewMatrix);
+    Math::Matrix4x4f transform;
+    projectionView = *Math::Matrix4x4f::Multiply(&transform, &projection, &s_lightViewMatrix);
 
-    float f = static_cast<unsigned int>(shadowTarget->width);
-    float a = 0.5f / f + 0.5f;
-    float d[16] = {0.5f, 0.0f, 0.0f, a, 0.0f, -0.5f, 0.0f, a, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+    const unsigned width = shadowTarget->width;
+    const float uvOffset = 0.5f / width + 0.5f;
+    const float clipToTexture[16] = {0.5f, 0.0f, 0.0f, uvOffset, 0.0f, -0.5f, 0.0f, uvOffset,
+                                     0.0f, 0.0f, 1.0f, 0.0f,     0.0f, 0.0f,  0.0f, 1.0f};
 
-    Math::Matrix4x4f r;
-    textureMatrix = *Math::Matrix4x4f::Multiply(&r, &(m = d), &projectionView);
+    Math::Matrix4x4f result;
+    textureMatrix = *Math::Matrix4x4f::Multiply(&result, &(transform = clipToTexture), &projectionView);
 }
 
 // FUNCTION: 0x004524D0
@@ -1324,13 +1325,13 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
     }
     case 0x60: {
         const char *src = getTextMessage();
-        wchar_t buf[254];
-        mbstowcs(buf, src, 0xff);
+        wchar_t buf[255];
+        mbstowcs(buf, src, _countof(buf));
         return;
     }
     case 0x62: {
         Vector3f points[2];
-        __declspec(align(16)) Umbra::Vector4 color(0.0f, 0.0f, 0.0f, 0.0f);
+        Umbra::Vector4 color(0.0f, 0.0f, 0.0f, 0.0f);
         getLine3D(UmbraLinePoint(points[0]), UmbraLinePoint(points[1]), color);
         g_pUmbraRenderer->DrawLine(&points[0], &points[1], &color);
         return;
