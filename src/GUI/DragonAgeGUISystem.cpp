@@ -2231,18 +2231,8 @@ static inline bool IsContainerInventory(GUI::GUIScene *scene)
     return static_cast<GUI::GUIInventory *>(scene)->isContainer.Get();
 }
 
-static __forceinline void SendSceneTutorial(int eventType)
-{
-    if (g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->tutorialControl)
-    {
-        CCModule *module = g_clientExoApp->GetModule();
-        module->tutorialControl->SendEvent(eventType, 0);
-    }
-}
-
 static __forceinline bool ShowRequestedScene(GUI::DragonAgeGUISystem *gui, int sceneId)
 {
-
     if (sceneId != InvalidSceneId)
     {
         if (sceneId == ScriptConst::GUI_LOGIN && EclipseGame::Get()->GetOnlineFeatures()->serverClosed == 1)
@@ -2281,16 +2271,28 @@ static __forceinline bool ShowRequestedScene(GUI::DragonAgeGUISystem *gui, int s
 
                 if (sceneId == ScriptConst::GUI_INVENTORY)
                 {
-                    if (!IsContainerInventory(scene))
-                        SendSceneTutorial(ScriptConst::EVENT_TYPE_TRAINING_GUI_INVENTORY_OPENED);
+                    if (!IsContainerInventory(scene) && g_clientExoApp->GetModule() &&
+                        g_clientExoApp->GetModule()->tutorialControl)
+                    {
+                        CCModule *module = g_clientExoApp->GetModule();
+                        module->tutorialControl->SendEvent(ScriptConst::EVENT_TYPE_TRAINING_GUI_INVENTORY_OPENED, 0);
+                    }
                 }
                 else if (sceneId == ScriptConst::GUI_LEVEL_UP)
                 {
-                    SendSceneTutorial(ScriptConst::EVENT_TYPE_TRAINING_GUI_LEVLUP_OPENED);
+                    if (g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->tutorialControl)
+                    {
+                        CCModule *module = g_clientExoApp->GetModule();
+                        module->tutorialControl->SendEvent(ScriptConst::EVENT_TYPE_TRAINING_GUI_LEVLUP_OPENED, 0);
+                    }
                 }
                 else if (sceneId == ScriptConst::GUI_TACTICS)
                 {
-                    SendSceneTutorial(ScriptConst::EVENT_TYPE_TRAINING_GUI_TACTICS_OPENED);
+                    if (g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->tutorialControl)
+                    {
+                        CCModule *module = g_clientExoApp->GetModule();
+                        module->tutorialControl->SendEvent(ScriptConst::EVENT_TYPE_TRAINING_GUI_TACTICS_OPENED, 0);
+                    }
                 }
             }
             return true;
@@ -3025,14 +3027,9 @@ void GUI::DragonAgeGUISystem::SetAllGuiHighlights(bool on)
 {
     ECBase::ECDynArray<HighlightInfo *> *arr = guiHighlights.GetValueAddress();
     unsigned int count = arr->size();
-    unsigned int index = 0;
-    if (count > 0)
+    for (unsigned int index = 0; index < count; ++index)
     {
-        do
-        {
-            SetGuiHighlight(index, on, 0);
-            index = index + 1;
-        } while (index < count);
+        SetGuiHighlight(index, on, 0);
     }
 }
 
@@ -3171,12 +3168,9 @@ void GUI::DragonAgeGUISystem::PopFullScreen()
 // FUNCTION: 0x0060F240
 void GUI::DragonAgeGUISystem::PopAllFullScreens()
 {
-    if (!fullScreens.IsEmpty())
+    while (!fullScreens.IsEmpty())
     {
-        do
-        {
-            PopFullScreen();
-        } while (!fullScreens.IsEmpty());
+        PopFullScreen();
     }
 }
 
@@ -3571,7 +3565,7 @@ inline void GUI::DragonAgeGUISystem::ShowFadeMap()
 
 // From src/GUI/0x006109F0_GUI_DragonAgeGUISystem_CloseFadeMap.cpp
 // FUNCTION: 0x006109F0
-inline void __thiscall GUI::DragonAgeGUISystem::CloseFadeMap()
+inline void GUI::DragonAgeGUISystem::CloseFadeMap()
 {
     CloseScene(ScriptConst::GUI_FADE_MAP);
 }
