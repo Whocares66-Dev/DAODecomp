@@ -35,7 +35,7 @@ extern const unsigned int DAT_00AF0458;
 namespace ECResMan
 {
 
-static __forceinline ECBase::ECString *const &NextKey(ResourceMap &map, ResourceMap::Cursor &pos)
+static inline ECBase::ECString *const &NextKey(ResourceMap &map, ResourceMap::Cursor &pos)
 {
     ResourceMap::Cursor old(pos.first, pos.second);
     if (pos.second)
@@ -313,15 +313,12 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
 void DirectorySource::Rescan()
 {
     ReleaseChildren();
-    if (!map.empty())
+    ResourceMap::Cursor pos = map.First();
+    while (pos.second)
     {
-        ResourceMap::Cursor pos(map.begin(), true);
-        do
-        {
-            ECBase::ECString *name = NextKey(map, pos);
-            Manager()->NotifyResourceChanged(name);
-            Remove(name);
-        } while (pos.second);
+        ECBase::ECString *name = NextKey(map, pos);
+        Manager()->NotifyResourceChanged(name);
+        Remove(name);
     }
     Scan(0);
 }
