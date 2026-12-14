@@ -1,7 +1,6 @@
 #pragma once
-// Gff4::Block: one block of a GFF4 file's data, 0x18 bytes (structs.csv;
-// Gff4::File::NewBlock 0x004DAA30 pushes 0x18 before operator new, then
-// Gff4::Block::Block 0x004D9450 stores all six words).
+// Gff4::Block: one block of a GFF4 file's data, 0x18 bytes (Gff4::File::NewBlock 0x004DAA30 pushes 0x18 before operator
+// new, then Gff4::Block::Block 0x004D9450 stores all six words).
 //   +0x00 file      the owning file (the constructor's first argument)
 //   +0x04 typeWord  the block's type word
 //   +0x08 data      the block's bytes (points into buffer)

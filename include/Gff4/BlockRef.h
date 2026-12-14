@@ -1,8 +1,7 @@
 #pragma once
-// Gff4::BlockRef: a reference to one struct (or list) inside a GFF4 block, 12
-// bytes. Layout from the exe (structs.csv; Gff4::BlockRef::SetListUInt8
-// 0x004782F0 reads +0 and +8, GetStructField 0x004D9FC0 builds +4 as the field
-// offset plus the parent's +4):
+// Gff4::BlockRef: a reference to one struct (or list) inside a GFF4 block, 12 bytes. Layout from the exe
+// (Gff4::BlockRef::SetListUInt8 0x004782F0 reads +0 and +8, GetStructField 0x004D9FC0 builds +4 as the field offset
+// plus the parent's +4):
 //   +0x0 block        the Gff4::Block holding the data
 //   +0x4 blockOffset  the byte offset of the referenced data inside the block
 //   +0x8 offset       the referenced struct's type word (bit 30: struct reference,

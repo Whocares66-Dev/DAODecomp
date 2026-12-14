@@ -1,7 +1,6 @@
 #pragma once
-// Gff4::File: a GFF4 file's header and templates, 0x2C bytes (structs.csv;
-// RootedFile::AddTemplate 0x004DF2F0 pushes 0x2C before operator new and copies
-// a File as 7 dwords plus the template array).
+// Gff4::File: a GFF4 file's header and templates, 0x2C bytes (RootedFile::AddTemplate 0x004DF2F0 pushes 0x2C before
+// operator new and copies a File as 7 dwords plus the template array).
 //   +0x00 head       seven header words; File::File 0x004DEE40 zeroes them and
 //   sets 'GFF ', 'V4.0', 'PC  ' +0x1C templates  ECDynArray<Template>, built by
 //   its count constructor 0x004DECD0 and given a default template
