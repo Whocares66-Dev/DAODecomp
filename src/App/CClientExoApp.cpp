@@ -143,20 +143,17 @@ static inline void StopPauseDucking(const ECBase::ECString &path)
     SoundManager::Get()->StopByPath(&path);
 }
 
-// From src/Messaging/0x005D4110_SaveGameMessage_SaveGameMessage.cpp
 // FUNCTION: 0x005D4110
 SaveGameMessage::SaveGameMessage() : Messages::GameMessage(), slot(0), kind(0), name()
 {
 }
 
-// From src/Messaging/0x005D4170_SaveGameMessage_GetType.cpp
 // FUNCTION: 0x005D4170
 Messages::ClassInfo *SaveGameMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x005D41B0_SaveGameMessage_InitType.cpp
 // FUNCTION: 0x005D41B0
 void SaveGameMessage::InitType()
 {
@@ -166,7 +163,6 @@ void SaveGameMessage::InitType()
     }
 }
 
-// From src/Messaging/0x005D4210_SaveGameMessage_Read.cpp
 // FUNCTION: 0x005D4210
 void SaveGameMessage::Read(Messages::DataStream *ar)
 {
@@ -175,7 +171,6 @@ void SaveGameMessage::Read(Messages::DataStream *ar)
     ar->ReadString(&this->name);
 }
 
-// From src/Messaging/0x005D4250_SaveGameMessage_SaveGameMessage_constSaveGameMessage.cpp
 // FUNCTION: 0x005D4250
 SaveGameMessage::SaveGameMessage(const SaveGameMessage &other)
     : Messages::GameMessage(other), slot(other.slot), kind(other.kind), name(other.name)
@@ -192,14 +187,12 @@ void CClientExoApp::DestroyInstance()
     }
 }
 
-// From src/Messaging/0x005D42E0_ResumeGameMessage_GetType.cpp
 // FUNCTION: 0x005D42E0
 Messages::ClassInfo *ResumeGameMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x005D4320_ResumeGameMessage_InitType.cpp
 // FUNCTION: 0x005D4320
 void ResumeGameMessage::InitType()
 {
@@ -209,20 +202,17 @@ void ResumeGameMessage::InitType()
     }
 }
 
-// From src/Messaging/0x005D4380_LoadExternalSaveMessage_LoadExternalSaveMessage.cpp
 // FUNCTION: 0x005D4380
 LoadExternalSaveMessage::LoadExternalSaveMessage() : Messages::GameMessage()
 {
 }
 
-// From src/Messaging/0x005D43E0_LoadExternalSaveMessage_GetType.cpp
 // FUNCTION: 0x005D43E0
 Messages::ClassInfo *LoadExternalSaveMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x005D4420_LoadExternalSaveMessage_InitType.cpp
 // FUNCTION: 0x005D4420
 void LoadExternalSaveMessage::InitType()
 {
@@ -232,7 +222,6 @@ void LoadExternalSaveMessage::InitType()
     }
 }
 
-// From src/Messaging/0x005D4480_LoadExternalSaveMessage_LoadExternalSaveMessage_constLoadExternalSaveMessage.cpp
 // FUNCTION: 0x005D4480
 LoadExternalSaveMessage::LoadExternalSaveMessage(const LoadExternalSaveMessage &other)
     : Messages::GameMessage(other), name(other.name)
@@ -352,14 +341,12 @@ GUIDialogResultMessage::GUIDialogResultMessage(const GUIDialogResultMessage &oth
 {
 }
 
-// From src/Messaging/0x005D4A00_LoadModuleSkipUnauthorizedMessage_GetType.cpp
 // FUNCTION: 0x005D4A00
 Messages::ClassInfo *LoadModuleSkipUnauthorizedMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x005D4A30_LoadModuleSkipUnauthorizedMessage_InitType.cpp
 // FUNCTION: 0x005D4A30
 void LoadModuleSkipUnauthorizedMessage::InitType()
 {
@@ -384,14 +371,12 @@ Messages::Message *LoadModuleSkipUnauthorizedMessage::Create()
     return new LoadModuleSkipUnauthorizedMessage();
 }
 
-// From src/Messaging/0x005D4CF0_SaveGameMessage_Clone.cpp
 // FUNCTION: 0x005D4CF0
 Messages::Message *SaveGameMessage::Clone()
 {
     return new SaveGameMessage(*this);
 }
 
-// From src/Messaging/0x005D4D60_SaveGameMessage_GetName.cpp
 // FUNCTION: 0x005D4D60
 ECBase::ECString *SaveGameMessage::GetName()
 {
@@ -399,14 +384,12 @@ ECBase::ECString *SaveGameMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x005D4DD0_ResumeGameMessage_Clone.cpp
 // FUNCTION: 0x005D4DD0
 Messages::Message *ResumeGameMessage::Clone()
 {
     return new ResumeGameMessage(*this);
 }
 
-// From src/Messaging/0x005D4E40_ResumeGameMessage_GetName.cpp
 // FUNCTION: 0x005D4E40
 ECBase::ECString *ResumeGameMessage::GetName()
 {
@@ -414,14 +397,12 @@ ECBase::ECString *ResumeGameMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x005D4EB0_LoadExternalSaveMessage_Clone.cpp
 // FUNCTION: 0x005D4EB0
 Messages::Message *LoadExternalSaveMessage::Clone()
 {
     return new LoadExternalSaveMessage(*this);
 }
 
-// From src/App/0x005D4F20_CClientExoApp_SetGUISystem.cpp
 // FUNCTION: 0x005D4F20
 bool CClientExoApp::SetGUISystem(IGUISystem *sys)
 {
@@ -429,7 +410,6 @@ bool CClientExoApp::SetGUISystem(IGUISystem *sys)
     return sys->Initialize(g_ClientOptions->locale.GetValueAddress());
 }
 
-// From src/Messaging/0x005D4F50_LoadExternalSaveMessage_GetName.cpp
 // FUNCTION: 0x005D4F50
 ECBase::ECString *LoadExternalSaveMessage::GetName()
 {
@@ -437,7 +417,6 @@ ECBase::ECString *LoadExternalSaveMessage::GetName()
     return &s_name;
 }
 
-// From src/App/0x005D4FC0_CClientExoApp_GetModule.cpp
 // FUNCTION: 0x005D4FC0
 CCModule *CClientExoApp::GetModule()
 {
@@ -453,7 +432,6 @@ CCModule *CClientExoApp::GetModule()
     return 0;
 }
 
-// From src/App/0x005D5000_CClientExoApp_GetCamera.cpp
 // FUNCTION: 0x005D5000
 CameraRig *CClientExoApp::GetCamera()
 {
@@ -469,7 +447,6 @@ CameraRig *CClientExoApp::GetCamera()
     return 0;
 }
 
-// From src/App/0x005D5020_CClientExoApp_GetCameraPosition.cpp
 // FUNCTION: 0x005D5020
 Math::Vector4f CClientExoApp::GetCameraPosition()
 {
@@ -506,7 +483,6 @@ int CClientExoApp::LoadModuleResources(const ECBase::ECString & /*moduleName*/)
     return 1;
 }
 
-// From src/App/0x005D5290_CClientExoApp_UnloadModuleResources.cpp
 // FUNCTION: 0x005D5290
 int CClientExoApp::UnloadModuleResources()
 {
@@ -537,7 +513,6 @@ int CClientExoApp::UnloadModuleResources()
     return 1;
 }
 
-// From src/App/0x005D5460_CClientExoApp_UpdateGUI.cpp
 // FUNCTION: 0x005D5460
 void CClientExoApp::UpdateGUI(float delta, float time)
 {
@@ -550,7 +525,6 @@ void CClientExoApp::UpdateGUI(float delta, float time)
     }
 }
 
-// From src/App/0x005D54B0_CClientExoApp_UpdateSound.cpp
 // FUNCTION: 0x005D54B0
 void CClientExoApp::UpdateSound(float dt)
 {
@@ -582,7 +556,6 @@ void CClientExoApp::UpdateSound(float dt)
     SoundManager::Get()->Update(gmc->GetGameMode(), dt);
 }
 
-// From src/App/0x005D5540_CClientExoApp_SetWorldClocksStopped.cpp
 // FUNCTION: 0x005D5540
 void CClientExoApp::SetWorldClocksStopped(bool paused)
 {
@@ -625,7 +598,6 @@ void CClientExoApp::SetWorldClocksStopped(bool paused)
     }
 }
 
-// From src/App/0x005D5600_CClientExoApp_IsObjectInDialogOrCutscene.cpp
 // FUNCTION: 0x005D5600
 bool CClientExoApp::IsObjectInDialogOrCutscene(unsigned int objectId)
 {
@@ -643,7 +615,6 @@ bool CClientExoApp::IsObjectInDialogOrCutscene(unsigned int objectId)
     return false;
 }
 
-// From src/App/0x005D5640_CClientExoApp_SendShutdownTelemetry.cpp
 // FUNCTION: 0x005D5640
 void CClientExoApp::SendShutdownTelemetry()
 {
@@ -669,7 +640,6 @@ void CClientExoApp::SendShutdownTelemetry()
     }
 }
 
-// From src/App/0x005D57C0_CClientExoApp_GetParty.cpp
 // FUNCTION: 0x005D57C0
 CCParty *CClientExoApp::GetParty()
 {
@@ -680,7 +650,6 @@ CCParty *CClientExoApp::GetParty()
     return 0;
 }
 
-// From src/App/0x005D57E0_CClientExoApp_GetWorldMap.cpp
 // FUNCTION: 0x005D57E0
 WorldMap *CClientExoApp::GetWorldMap()
 {
@@ -692,7 +661,6 @@ WorldMap *CClientExoApp::GetWorldMap()
     return result;
 }
 
-// From src/App/0x005D5810_CClientExoApp_GetJournal.cpp
 // FUNCTION: 0x005D5810
 Journal *CClientExoApp::GetJournal()
 {
@@ -704,7 +672,6 @@ Journal *CClientExoApp::GetJournal()
     return result;
 }
 
-// From src/App/0x005D5840_CClientExoApp_GetGameObjectById.cpp
 // FUNCTION: 0x005D5840
 CGameObject *CClientExoApp::GetGameObjectById(unsigned int id)
 {
@@ -712,7 +679,6 @@ CGameObject *CClientExoApp::GetGameObjectById(unsigned int id)
     return objectArray->GetGameObject(id, &obj) == DAT_00B59409 ? obj : 0;
 }
 
-// From src/App/0x005D5870_CClientExoApp_GetItemById.cpp
 // FUNCTION: 0x005D5870
 CCItem *CClientExoApp::GetItemById(unsigned int id)
 {
@@ -724,7 +690,6 @@ CCItem *CClientExoApp::GetItemById(unsigned int id)
     return 0;
 }
 
-// From src/App/0x005D58C0_CClientExoApp_GetCreatureById.cpp
 // FUNCTION: 0x005D58C0
 CCCreature *CClientExoApp::GetCreatureById(unsigned int id)
 {
@@ -736,7 +701,6 @@ CCCreature *CClientExoApp::GetCreatureById(unsigned int id)
     return 0;
 }
 
-// From src/App/0x005D5910_CClientExoApp_GetModuleById.cpp
 // FUNCTION: 0x005D5910
 CCModule *CClientExoApp::GetModuleById(unsigned int id)
 {
@@ -748,7 +712,6 @@ CCModule *CClientExoApp::GetModuleById(unsigned int id)
     return 0;
 }
 
-// From src/App/0x005D5960_CClientExoApp_GetAreaById.cpp
 // FUNCTION: 0x005D5960
 CCArea *CClientExoApp::GetAreaById(unsigned int id)
 {
@@ -760,7 +723,6 @@ CCArea *CClientExoApp::GetAreaById(unsigned int id)
     return 0;
 }
 
-// From src/App/0x005D59B0_CClientExoApp_GetSoundObjectById.cpp
 // FUNCTION: 0x005D59B0
 CCSoundObject *CClientExoApp::GetSoundObjectById(unsigned int id)
 {
@@ -772,7 +734,6 @@ CCSoundObject *CClientExoApp::GetSoundObjectById(unsigned int id)
     return 0;
 }
 
-// From src/App/0x005D5A00_CClientExoApp_GetMapObjectById.cpp
 // FUNCTION: 0x005D5A00
 MapObject *CClientExoApp::GetMapObjectById(unsigned int id)
 {
@@ -784,7 +745,6 @@ MapObject *CClientExoApp::GetMapObjectById(unsigned int id)
     return 0;
 }
 
-// From src/App/0x005D5A50_CClientExoApp_GetMapLocationById.cpp
 // FUNCTION: 0x005D5A50
 MapLocation *CClientExoApp::GetMapLocationById(unsigned int id)
 {
@@ -796,7 +756,6 @@ MapLocation *CClientExoApp::GetMapLocationById(unsigned int id)
     return 0;
 }
 
-// From src/App/0x005D5AA0_CClientExoApp_GetTriggerById.cpp
 // FUNCTION: 0x005D5AA0
 CCTrigger *CClientExoApp::GetTriggerById(unsigned int id)
 {
@@ -808,7 +767,6 @@ CCTrigger *CClientExoApp::GetTriggerById(unsigned int id)
     return 0;
 }
 
-// From src/App/0x005D5AF0_CClientExoApp_GetProjectileById.cpp
 // FUNCTION: 0x005D5AF0
 CProjectile *CClientExoApp::GetProjectileById(unsigned int id)
 {
@@ -820,7 +778,6 @@ CProjectile *CClientExoApp::GetProjectileById(unsigned int id)
     return 0;
 }
 
-// From src/App/0x005D5B40_CClientExoApp_GetPlaceableById.cpp
 // FUNCTION: 0x005D5B40
 CCPlaceable *CClientExoApp::GetPlaceableById(unsigned int id)
 {
@@ -832,7 +789,6 @@ CCPlaceable *CClientExoApp::GetPlaceableById(unsigned int id)
     return 0;
 }
 
-// From src/App/0x005D5B90_CClientExoApp_GetAreaOfEffectObjectById.cpp
 // FUNCTION: 0x005D5B90
 CCAreaOfEffectObject *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
 {
@@ -844,7 +800,6 @@ CCAreaOfEffectObject *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
     return 0;
 }
 
-// From src/App/0x005D5BE0_CClientExoApp_GetObjectById.cpp
 // FUNCTION: 0x005D5BE0
 CCObject *CClientExoApp::GetObjectById(unsigned int id)
 {
@@ -856,7 +811,6 @@ CCObject *CClientExoApp::GetObjectById(unsigned int id)
     return 0;
 }
 
-// From src/App/0x005D5C20_CClientExoApp_GetItemPossessorById.cpp
 // FUNCTION: 0x005D5C20
 ItemPossessor *CClientExoApp::GetItemPossessorById(unsigned int id)
 {
@@ -868,7 +822,6 @@ ItemPossessor *CClientExoApp::GetItemPossessorById(unsigned int id)
     return 0;
 }
 
-// From src/App/0x005D5C60_CClientExoApp_GetWayPointById.cpp
 // FUNCTION: 0x005D5C60
 CCWayPoint *CClientExoApp::GetWayPointById(unsigned int id)
 {
@@ -880,7 +833,6 @@ CCWayPoint *CClientExoApp::GetWayPointById(unsigned int id)
     return 0;
 }
 
-// From src/App/0x005D5CA0_CClientExoApp_GetControlledCreatureId.cpp
 // FUNCTION: 0x005D5CA0
 int CClientExoApp::GetControlledCreatureId()
 {
@@ -891,14 +843,12 @@ int CClientExoApp::GetControlledCreatureId()
     return -1;
 }
 
-// From src/App/0x005D5CC0_CClientExoApp_GetControlledCreature.cpp
 // FUNCTION: 0x005D5CC0
 CCCreature *CClientExoApp::GetControlledCreature()
 {
     return GetCreatureById(GetControlledCreatureId());
 }
 
-// From src/App/0x005D5CD0_CClientExoApp_GetControlledCreatureAreaId.cpp
 // FUNCTION: 0x005D5CD0
 unsigned int CClientExoApp::GetControlledCreatureAreaId()
 {
@@ -911,9 +861,6 @@ unsigned int CClientExoApp::GetControlledCreatureAreaId()
     return r;
 }
 
-// From src/World/0x005D6D90_ModuleInfo_ModuleInfo.cpp
-
-// From src/App/0x005D5CF0_CClientExoApp_BuildModuleFolder.cpp
 // FUNCTION: 0x005D5CF0
 ECBase::ECString CClientExoApp::BuildModuleFolder(const ECBase::ECString &alias, int module)
 {
@@ -945,7 +892,6 @@ ECBase::ECString CClientExoApp::BuildPackageFolder(const ECBase::ECString &packa
     return path;
 }
 
-// From src/App/0x005D5E70_CClientExoApp_GetGameMode.cpp
 // FUNCTION: 0x005D5E70
 int CClientExoApp::GetGameMode()
 {
@@ -956,14 +902,12 @@ int CClientExoApp::GetGameMode()
     return ScriptConst::GM_INVALID;
 }
 
-// From src/App/0x005D5E90_CClientExoApp_SetGameMode.cpp
 // FUNCTION: 0x005D5E90
 void CClientExoApp::SetGameMode(int mode, int force, GameModeData *data)
 {
     gameModeController->SetGameMode(mode, force, data);
 }
 
-// From src/App/0x005D5EA0_CClientExoApp_GetLoadingData.cpp
 // FUNCTION: 0x005D5EA0
 GameModeLoadingState *CClientExoApp::GetLoadingData()
 {
@@ -975,7 +919,6 @@ GameModeLoadingState *CClientExoApp::GetLoadingData()
     return 0;
 }
 
-// From src/App/0x005D5EC0_CClientExoApp_AutosaveAndWaitForLoading.cpp
 // FUNCTION: 0x005D5EC0
 void CClientExoApp::AutosaveAndWaitForLoading()
 {
@@ -1005,7 +948,6 @@ void CClientExoApp::SendResumeGame()
     Messages::Send(&msg, proxy);
 }
 
-// From src/App/0x005D6060_CClientExoApp_SendLoadExternalSave.cpp
 // FUNCTION: 0x005D6060
 void CClientExoApp::SendLoadExternalSave(ECBase::ECString *path)
 {
@@ -1030,14 +972,12 @@ ECBase::ECString *GUIDialogResultMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x005D6210_LoadModuleSkipUnauthorizedMessage_Clone.cpp
 // FUNCTION: 0x005D6210
 Messages::Message *LoadModuleSkipUnauthorizedMessage::Clone()
 {
     return new LoadModuleSkipUnauthorizedMessage(*this);
 }
 
-// From src/Messaging/0x005D6280_LoadModuleSkipUnauthorizedMessage_GetName.cpp
 // FUNCTION: 0x005D6280
 ECBase::ECString *LoadModuleSkipUnauthorizedMessage::GetName()
 {
@@ -1128,7 +1068,6 @@ void CClientExoApp::UpdateSoundListener()
     SoundManager::Get()->FlushListenerPosition();
 }
 
-// From src/App/0x005D6740_CClientExoApp_SetPaused.cpp
 // FUNCTION: 0x005D6740
 void CClientExoApp::SetPaused(bool paused, bool userInitiated)
 {
@@ -1193,7 +1132,6 @@ void CClientExoApp::SetPaused(bool paused, bool userInitiated)
     }
 }
 
-// From src/App/0x005D6A50_CClientExoApp_UnloadModule.cpp
 // FUNCTION: 0x005D6A50
 void CClientExoApp::UnloadModule()
 {
@@ -1230,14 +1168,12 @@ void CClientExoApp::UnloadModule()
     GameMode::SendTimeInModesTelemetry();
 }
 
-// From src/App/0x005D6B30_CClientExoApp_GetControlledCreatureArea.cpp
 // FUNCTION: 0x005D6B30
 CCArea *CClientExoApp::GetControlledCreatureArea()
 {
     return GetAreaById(GetControlledCreatureAreaId());
 }
 
-// From src/App/0x005D6B50_CClientExoApp_RunScriptOnControlledCreature.cpp
 // FUNCTION: 0x005D6B50
 bool CClientExoApp::RunScriptOnControlledCreature(ECBase::ECString *scriptName)
 {
@@ -1268,7 +1204,6 @@ bool CClientExoApp::RunScriptOnControlledCreature(ECBase::ECString *scriptName)
     return result;
 }
 
-// From src/App/0x005D6C20_CClientExoApp_RemakeTreeBounds.cpp
 // FUNCTION: 0x005D6C20
 void CClientExoApp::RemakeTreeBounds()
 {
@@ -1283,7 +1218,6 @@ void CClientExoApp::RemakeTreeBounds()
     }
 }
 
-// From src/App/0x005D6C40_CClientExoApp_RaiseModulePresave.cpp
 // FUNCTION: 0x005D6C40
 void CClientExoApp::RaiseModulePresave()
 {
@@ -1304,7 +1238,6 @@ void CClientExoApp::RaiseModulePresave()
     }
 }
 
-// From src/App/0x005D6610_CClientExoApp_UpdateSoundListener.cpp
 // FUNCTION: 0x005D6D10
 void CClientExoApp::RefreshAreaCreatureLightSubsets(CCArea *area)
 {
@@ -1322,7 +1255,6 @@ void CClientExoApp::RefreshAreaCreatureLightSubsets(CCArea *area)
     }
 }
 
-// From src/App/0x005D6D10_CClientExoApp_RefreshAreaCreatureLightSubsets.cpp
 // FUNCTION: 0x005D6D90
 ModuleInfo::ModuleInfo(const ECBase::ECString &name, const ECBase::ECString &displayName,
                        const ECBase::ECString &description)
@@ -1333,7 +1265,6 @@ ModuleInfo::ModuleInfo(const ECBase::ECString &name, const ECBase::ECString &dis
     AddNamedMember(L"Description", &this->description);
 }
 
-// From src/World/0x005D6F90_ModuleInfo_ModuleInfo.cpp
 // FUNCTION: 0x005D6F90 ModuleInfo::~ModuleInfo
 
 template <class T> inline void *ExplicitObjectIDMemberLookup<T>::FindMemberPolicy(T *, unsigned int id)
@@ -1551,7 +1482,6 @@ bool CClientExoApp::FrameUpdate()
     return false;
 }
 
-// From src/App/0x005D7180_CClientExoApp_ShutdownGame.cpp
 // FUNCTION: 0x005D7840
 ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, ECBase::ECString name)
 {
@@ -1656,7 +1586,6 @@ ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, E
     return result;
 }
 
-// From src/App/0x005D7FC0_CClientExoApp_BeginSave.cpp
 // FUNCTION: 0x005D7FC0
 bool CClientExoApp::BeginSave(int slot, int kind, const ECBase::ECString &path, const ECBase::ECString &name)
 {
@@ -1671,7 +1600,6 @@ bool CClientExoApp::BeginSave(int slot, int kind, const ECBase::ECString &path, 
     return true;
 }
 
-// From src/App/0x005D81C0_CClientExoApp_SetTimeScale.cpp
 // FUNCTION: 0x005D81C0
 void CClientExoApp::SetTimeScale(float target, float duration, unsigned int id)
 {
@@ -1696,7 +1624,6 @@ void CClientExoApp::SetTimeScale(float target, float duration, unsigned int id)
     }
 }
 
-// From src/App/0x005D8240_CClientExoApp_ReleaseTimeScale.cpp
 // FUNCTION: 0x005D8240
 void CClientExoApp::ReleaseTimeScale(unsigned int id)
 {
@@ -1710,7 +1637,6 @@ void CClientExoApp::ReleaseTimeScale(unsigned int id)
     }
 }
 
-// From src/Resources/0x005D8290_RIMTreeManager_RIMTreeManager.cpp
 // FUNCTION: 0x005D8290
 RIMTreeManager::~RIMTreeManager()
 {
@@ -1749,7 +1675,6 @@ static inline void RegisterTokenRoot(const ECBase::ECString &name, SmartData::IA
 
 // FUNCTION: 0x005D8BB0 AddInRecord::operator=
 
-// From src/App/0x005D8E50_CClientExoApp_ResetTimeScale.cpp
 // FUNCTION: 0x005D8E50
 void CClientExoApp::ResetTimeScale()
 {
@@ -1763,7 +1688,6 @@ void CClientExoApp::ResetTimeScale()
 
 // FUNCTION: 0x005D8FD0 AddInRecord::AddInRecord
 
-// From src/App/0x005D9340_CClientExoApp_CClientExoApp.cpp
 // FUNCTION: 0x005D9340
 CClientExoApp::~CClientExoApp()
 {
@@ -1901,7 +1825,6 @@ Resources::Resources(Resource *raw)
     resource = raw;
 }
 
-// From src/App/0x005D94E0_CClientExoApp_GetClassInfo.cpp
 // FUNCTION: 0x005D94E0
 Messages::ClassInfo *CClientExoApp::GetClassInfo()
 {
@@ -1916,7 +1839,6 @@ static inline void ShowModulePopup(CClientExoApp &app, PopupData &popup)
 
 // FUNCTION: 0x005D9540 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// From src/App/0x005D95C0_CClientExoApp_LoadModule.cpp
 // FUNCTION: 0x005D95C0
 int CClientExoApp::LoadModule(ECBase::ECString name, bool fromSave)
 {
@@ -2116,7 +2038,6 @@ static inline void ShowLoadGameError(PopupData &popup)
     ShowModulePopup(*g_clientExoApp, popup);
 }
 
-// From src/App/0x005DA500_CClientExoApp_LoadGameFromSlot.cpp
 // FUNCTION: 0x005DA500
 bool CClientExoApp::LoadGameFromSlot(ECBase::ECString *character, unsigned int slot, unsigned int kind)
 {
@@ -2282,7 +2203,6 @@ bool CClientExoApp::HandleMessage(const ::LoadModuleSkipUnauthorizedMessage &mes
 
 // FUNCTION: 0x005DAE50 SmartData::ArrayFromText<?>
 
-// From src/Resources/0x005DAEB0_RIMTreeManager_RIMTreeManager.cpp
 // FUNCTION: 0x005DAEB0
 RIMTreeManager::RIMTreeManager() : Messages::Observable(), rootTree(0), unloadTimer(0.0)
 {
@@ -2418,7 +2338,6 @@ bool CClientExoApp::Initialize()
     return true;
 }
 
-// From src/App/0x005DC190_CClientExoApp_Clone.cpp
 // FUNCTION: 0x005DC190
 SmartData::SmartObject *CClientExoApp::Clone()
 {
@@ -2429,7 +2348,6 @@ SmartData::SmartObject *CClientExoApp::Clone()
 
 // FUNCTION: 0x005DC2C0 MessageFactoryRegistry::RegisterText<LoadModuleSkipUnauthorizedMessage>
 
-// From src/App/0x005DC380_CClientExoApp_RegisterMessageHandlers.cpp
 // FUNCTION: 0x005DC380
 void CClientExoApp::RegisterMessageHandlers()
 {
@@ -2449,7 +2367,6 @@ void CClientExoApp::RegisterClass()
     }
 }
 
-// From src/App/0x005DC510_CClientExoApp_CClientExoApp.cpp
 // FUNCTION: 0x005DC510
 CClientExoApp::CClientExoApp()
     : moduleInfos(ECBase::ECDynArray<ModuleInfo *>(0)), attr74(ECBase::ECString()), reserved9C(0), reservedA0(0),
@@ -2481,7 +2398,6 @@ CClientExoApp::CClientExoApp()
         L"LoadModuleSkipUnauthorizedMessage");
 }
 
-// From src/App/0x005DCC20_CClientExoApp_CreateInstance.cpp
 // FUNCTION: 0x005DCC20
 void *CClientExoApp::CreateInstance()
 {

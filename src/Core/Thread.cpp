@@ -14,7 +14,6 @@ void Yield()
 }
 } // namespace Multithreading
 
-// From src/Core/0x004E6170_Multithreading_Sleep.cpp
 namespace Multithreading
 {
 void Sleep(unsigned int ms);
@@ -26,7 +25,6 @@ void Multithreading::Sleep(unsigned int ms)
     ::Sleep(ms);
 }
 
-// From src/Core/0x004E6180_Multithreading_Thread_ThreadProc.cpp
 // FUNCTION: 0x004E6180
 unsigned int __stdcall Multithreading::Thread::ThreadProc(Multithreading::Thread *thread)
 {
@@ -34,7 +32,6 @@ unsigned int __stdcall Multithreading::Thread::ThreadProc(Multithreading::Thread
     return t->Run();
 }
 
-// From src/Core/0x004E6190_Multithreading_Thread_Thread.cpp
 // FUNCTION: 0x004E6190
 Multithreading::Thread::Thread(unsigned int index, const ECBase::ECString &n, bool firstThread, bool b, bool suspended)
     : name(n), mutex(true, 0)
@@ -51,7 +48,6 @@ Multithreading::Thread::Thread(unsigned int index, const ECBase::ECString &n, bo
         CreateThread(0, 0, (LPTHREAD_START_ROUTINE)ThreadProc, this, suspended == 1 ? CREATE_SUSPENDED : 0, &threadId);
 }
 
-// From src/Core/0x004E6240_Multithreading_Thread_Resume.cpp
 // FUNCTION: 0x004E6240
 bool Multithreading::Thread::Resume()
 {
@@ -60,7 +56,6 @@ bool Multithreading::Thread::Resume()
     return false;
 }
 
-// From src/Core/0x004E6260_Multithreading_Thread_Finish.cpp
 // FUNCTION: 0x004E6260
 bool Multithreading::Thread::Finish()
 {
@@ -72,7 +67,6 @@ bool Multithreading::Thread::Finish()
     return true;
 }
 
-// From src/Core/0x004E62E0_Multithreading_Thread_WaitForExit.cpp
 // FUNCTION: 0x004E62E0
 bool Multithreading::Thread::WaitForExit()
 {
@@ -82,7 +76,6 @@ bool Multithreading::Thread::WaitForExit()
     return false;
 }
 
-// From src/Core/0x004E6300_Multithreading_Thread_Thread.cpp
 // FUNCTION: 0x004E6300
 Multithreading::Thread::~Thread()
 {
@@ -91,7 +84,6 @@ Multithreading::Thread::~Thread()
         CloseHandle(threadHandle);
 }
 
-// From src/Core/0x004E63A0_Multithreading_Thread_Run.cpp
 // FUNCTION: 0x004E63A0
 int Multithreading::Thread::Run()
 {

@@ -1,7 +1,6 @@
 #include "PCH/AnimationPCH.h"
 #include "Animation/WeightTween.h"
 
-// From src/Animation/0x008150F0_Animation_WeightTween_WeightTween.cpp
 // FUNCTION: 0x008150F0
 Animation::WeightTween::WeightTween()
 {
@@ -14,7 +13,6 @@ Animation::WeightTween::~WeightTween()
 {
 }
 
-// From src/Animation/0x00815100_Animation_WeightTween_SetImmediate.cpp
 // FUNCTION: 0x00815100
 void Animation::WeightTween::SetImmediate(float value)
 {
@@ -22,7 +20,6 @@ void Animation::WeightTween::SetImmediate(float value)
     currentWeight = value;
 }
 
-// From src/Animation/0x00815110_Animation_WeightTween_SetCurve.cpp
 // FUNCTION: 0x00815110
 void Animation::WeightTween::SetCurve(float *c, unsigned char fade)
 {
@@ -33,7 +30,6 @@ void Animation::WeightTween::SetCurve(float *c, unsigned char fade)
     fadeIn = fade;
 }
 
-// From src/Animation/0x00815130_Animation_WeightTween_SetLinear.cpp
 // FUNCTION: 0x00815130
 void Animation::WeightTween::SetLinear(float target, float blend)
 {
@@ -50,7 +46,6 @@ void Animation::WeightTween::SetLinear(float target, float blend)
     fractionPerSecond = blend / fabsf(target - old);
 }
 
-// From src/Animation/0x00815190_Animation_WeightTween_SetEased.cpp
 // FUNCTION: 0x00815190
 void Animation::WeightTween::SetEased(float target, float blend)
 {
@@ -65,7 +60,6 @@ void Animation::WeightTween::SetEased(float target, float blend)
     }
 }
 
-// From src/Animation/0x008151F0_Animation_WeightTween_Update.cpp
 // FUNCTION: 0x008151F0
 float Animation::WeightTween::Update(float dt)
 {

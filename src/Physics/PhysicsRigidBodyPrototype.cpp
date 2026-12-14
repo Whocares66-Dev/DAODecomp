@@ -26,7 +26,6 @@ const ECBase::ECString &Physics::RigidBodyPrototype::GetName() const
     return name;
 }
 
-// From src/Physics/0x0081B280_Physics_MeshShapePrototype_SetMesh.cpp
 // FUNCTION: 0x0081B280
 void Physics::MeshShapePrototype::SetMesh(MemoryStream *mesh)
 {
@@ -51,7 +50,6 @@ void Physics::ConvexShapePrototype::SetMesh(MemoryStream *mesh)
     cookedMesh = mesh;
 }
 
-// From src/Physics/0x0081B2C0_Physics_MeshShapePrototype_GetMesh.cpp
 // FUNCTION: 0x0081B2C0
 Physics::MemoryStream *Physics::MeshShapePrototype::GetMesh()
 {
@@ -64,14 +62,12 @@ Physics::MemoryStream *Physics::ConvexShapePrototype::GetMesh()
     return cookedMesh;
 }
 
-// From src/Physics/0x0081B2D0_Physics_RigidBodyPrototype_SetName.cpp
 // FUNCTION: 0x0081B2D0
 void Physics::RigidBodyPrototype::SetName(const ECBase::ECString &n)
 {
     name = n;
 }
 
-// From src/Physics/0x0081B2E0_Physics_MeshShapePrototype_GetMemoryFootprint.cpp
 // FUNCTION: 0x0081B2E0
 void Physics::MeshShapePrototype::GetMemoryFootprint(int *sizeOut, int *extraOut)
 {
@@ -82,7 +78,6 @@ void Physics::MeshShapePrototype::GetMemoryFootprint(int *sizeOut, int *extraOut
     *sizeOut = *sizeOut + indexSizeBytes * triangleCount * 3;
 }
 
-// From src/Physics/0x0081B330_Physics_ShapePrototype_ShapePrototype.cpp
 // FUNCTION: 0x0081B330
 Physics::ShapePrototype::ShapePrototype()
     : position(0.0f, 0.0f, 0.0f, 1.0f), rotation(0.0f, 0.0f, 0.0f, 1.0f), posePosition(0.0f, 0.0f, 0.0f, 1.0f),
@@ -90,7 +85,6 @@ Physics::ShapePrototype::ShapePrototype()
 {
 }
 
-// From src/Physics/0x0081B3D0_Physics_ShapePrototype_SetPose.cpp
 // FUNCTION: 0x0081B3D0
 void Physics::ShapePrototype::SetPose(const Math::Vector4f &position, const Quaternion &rotation)
 {
@@ -99,7 +93,6 @@ void Physics::ShapePrototype::SetPose(const Math::Vector4f &position, const Quat
     b70 = true;
 }
 
-// From src/Physics/0x0081B420_Physics_ShapePrototype_GetLocalPose.cpp
 // FUNCTION: 0x0081B420
 Math::Matrix4x4f Physics::ShapePrototype::GetLocalPose()
 {
@@ -141,7 +134,6 @@ Math::Matrix4x4f Physics::ShapePrototype::GetLocalPose()
     return out;
 }
 
-// From src/Physics/0x0081B560_Physics_MeshShapePrototype_MeshShapePrototype.cpp
 // FUNCTION: 0x0081B560
 Physics::MeshShapePrototype::MeshShapePrototype()
     : ShapePrototype(5, Math::Vector4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f))
@@ -185,7 +177,6 @@ void Physics::ConvexShapePrototype::GetMemoryFootprint(int *sizeOut, int *extraO
     *sizeOut = *sizeOut + triangleIndexStride * numTriangles * 3;
 }
 
-// From src/Physics/0x0081B690_Physics_MeshShapePrototype_MeshShapePrototype.cpp
 // FUNCTION: 0x0081B690
 Physics::MeshShapePrototype::~MeshShapePrototype()
 {
@@ -211,7 +202,6 @@ Physics::ConvexShapePrototype::~ConvexShapePrototype()
     delete cookedMesh;
 }
 
-// From src/Physics/0x0081B7B0_Physics_ShapePrototype_CopyCommonFieldsTo.cpp
 // FUNCTION: 0x0081B7B0
 void Physics::ShapePrototype::CopyCommonFieldsTo(ShapePrototype *dest)
 {
@@ -235,7 +225,6 @@ void Physics::ShapePrototype::CopyCommonFieldsTo(ShapePrototype *dest)
     dest->collisionGroup = collisionGroup;
 }
 
-// From src/Physics/0x0081B8C0_Physics_ShapePrototype_Clone.cpp
 // FUNCTION: 0x0081B8C0
 Physics::ShapePrototype *Physics::ShapePrototype::Clone()
 {
@@ -244,7 +233,6 @@ Physics::ShapePrototype *Physics::ShapePrototype::Clone()
     return dest;
 }
 
-// From src/Physics/0x0081B930_Physics_BoxShapePrototype_Clone.cpp
 // FUNCTION: 0x0081B930
 Physics::BoxShapePrototype *Physics::BoxShapePrototype::Clone()
 {
@@ -254,7 +242,6 @@ Physics::BoxShapePrototype *Physics::BoxShapePrototype::Clone()
     return dest;
 }
 
-// From src/Physics/0x0081B9D0_Physics_CapsuleShapePrototype_Clone.cpp
 // FUNCTION: 0x0081B9D0
 Physics::CapsuleShapePrototype *Physics::CapsuleShapePrototype::Clone()
 {
@@ -265,7 +252,6 @@ Physics::CapsuleShapePrototype *Physics::CapsuleShapePrototype::Clone()
     return dest;
 }
 
-// From src/Physics/0x0081BA70_Physics_SphereShapePrototype_Clone.cpp
 // FUNCTION: 0x0081BA70
 Physics::ShapePrototype *Physics::SphereShapePrototype::Clone()
 {
@@ -275,7 +261,6 @@ Physics::ShapePrototype *Physics::SphereShapePrototype::Clone()
     return dest;
 }
 
-// From src/Physics/0x0081BAF0_Physics_MeshShapePrototype_Clone.cpp
 // FUNCTION: 0x0081BAF0
 Physics::MeshShapePrototype *Physics::MeshShapePrototype::Clone()
 {
@@ -307,7 +292,6 @@ Physics::MeshShapePrototype *Physics::MeshShapePrototype::Clone()
     return p;
 }
 
-// From src/Physics/0x0081BC80_Physics_ConvexShapePrototype_Clone.cpp
 // FUNCTION: 0x0081BC80
 Physics::ConvexShapePrototype *Physics::ConvexShapePrototype::Clone()
 {
@@ -338,7 +322,6 @@ Physics::ConvexShapePrototype *Physics::ConvexShapePrototype::Clone()
 
 // FUNCTION: 0x0081BDE0 Physics::MeshShapePrototype::`scalar deleting destructor'
 
-// From src/Physics/0x0081BE20_Physics_RigidBodyPrototype_GetMemoryFootprint.cpp
 // FUNCTION: 0x0081BE20
 void Physics::RigidBodyPrototype::GetMemoryFootprint(int *sizeOut, int *extraOut)
 {
@@ -372,7 +355,6 @@ void Physics::RigidBodyPrototype::GetMemoryFootprint(int *sizeOut, int *extraOut
     }
 }
 
-// From src/Physics/0x0081BFA0_Physics_RigidBodyPrototype_RigidBodyPrototype.cpp
 // FUNCTION: 0x0081BFA0
 Physics::RigidBodyPrototype::RigidBodyPrototype()
     : position(Vector3f::Zero()), bodyType(-1), collisionResponseEnabled(true), density(10.0f), volume(0.0f),
@@ -380,7 +362,6 @@ Physics::RigidBodyPrototype::RigidBodyPrototype()
 {
 }
 
-// From src/Physics/0x0081C080_Physics_RigidBodyPrototype_RigidBodyPrototype.cpp
 // FUNCTION: 0x0081C080
 Physics::RigidBodyPrototype::~RigidBodyPrototype()
 {
@@ -389,7 +370,6 @@ Physics::RigidBodyPrototype::~RigidBodyPrototype()
     shapes.DeleteAll(false);
 }
 
-// From src/Physics/0x0081C120_Physics_RigidBodyPrototype_AddJoint.cpp
 // FUNCTION: 0x0081C120
 void Physics::RigidBodyPrototype::AddJoint(JointPrototype *joint)
 {
@@ -437,7 +417,6 @@ RigidBodyPrototype *MakeCapsuleBody(float radius, float height, const Vector3f &
 }
 } // namespace Physics
 
-// From src/Physics/0x0081C300_Physics_RigidBodyPrototype_SplitByShape.cpp
 // FUNCTION: 0x0081C300
 bool Physics::RigidBodyPrototype::SplitByShape(ECBase::ECDynArray<RigidBodyPrototype *> &outVector)
 {

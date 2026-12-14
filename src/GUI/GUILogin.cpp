@@ -76,7 +76,6 @@ Messages::ClassInfo HandleOptionChangesMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo SetForwardingIdMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x006191A0_ErrorResultMessage_ErrorResultMessage.cpp
 // FUNCTION: 0x006191A0
 ErrorResultMessage::ErrorResultMessage() : errorCode(0)
 {
@@ -151,98 +150,84 @@ void GUI::GUILogin::ResetAccountCreationChoices()
     languageIndex.Set(0);
 }
 
-// From src/Messaging/0x00619550_DoLoginMessage_Create.cpp
 // FUNCTION: 0x00619550
 Messages::Message *__cdecl DoLoginMessage::Create()
 {
     return new DoLoginMessage();
 }
 
-// From src/Messaging/0x006195B0_DoLogoutMessage_Create.cpp
 // FUNCTION: 0x006195B0
 Messages::Message *DoLogoutMessage::Create()
 {
     return new DoLogoutMessage;
 }
 
-// From src/Messaging/0x00619610_DoCancelLoginMessage_Create.cpp
 // FUNCTION: 0x00619610
 Messages::Message *__cdecl DoCancelLoginMessage::Create()
 {
     return new DoCancelLoginMessage();
 }
 
-// From src/Messaging/0x00619670_ErrorResultMessage_Create.cpp
 // FUNCTION: 0x00619670
 Messages::Message *ErrorResultMessage::Create()
 {
     return new ErrorResultMessage();
 }
 
-// From src/Messaging/0x006196E0_BeginAccountCreationFlowMessage_Create.cpp
 // FUNCTION: 0x006196E0
 Messages::Message *__cdecl BeginAccountCreationFlowMessage::Create()
 {
     return new BeginAccountCreationFlowMessage();
 }
 
-// From src/Messaging/0x00619740_UpdateCountrySelectionMessage_Create.cpp
 // FUNCTION: 0x00619740
 Messages::Message *UpdateCountrySelectionMessage::Create()
 {
     return new UpdateCountrySelectionMessage();
 }
 
-// From src/Messaging/0x006197C0_UpdateLanguageSelectionMessage_Create.cpp
 // FUNCTION: 0x006197C0
 Messages::Message *UpdateLanguageSelectionMessage::Create()
 {
     return new UpdateLanguageSelectionMessage();
 }
 
-// From src/Messaging/0x00619840_DoCreateAccountMessage_Create.cpp
 // FUNCTION: 0x00619840
 Messages::Message *DoCreateAccountMessage::Create()
 {
     return new DoCreateAccountMessage();
 }
 
-// From src/Messaging/0x006198A0_CancelAccountCreationMessage_Create.cpp
 // FUNCTION: 0x006198A0
 Messages::Message *CancelAccountCreationMessage::Create()
 {
     return new CancelAccountCreationMessage();
 }
 
-// From src/Messaging/0x00619900_ViewTOSMessage_Create.cpp
 // FUNCTION: 0x00619900
 Messages::Message *__cdecl ViewTOSMessage::Create()
 {
     return new ViewTOSMessage();
 }
 
-// From src/Messaging/0x00619960_CancelTOSMessage_Create.cpp
 // FUNCTION: 0x00619960
 Messages::Message *CancelTOSMessage::Create()
 {
     return new CancelTOSMessage();
 }
 
-// From src/Messaging/0x006199C0_AcceptTOSMessage_Create.cpp
 // FUNCTION: 0x006199C0
 Messages::Message *AcceptTOSMessage::Create()
 {
     return new AcceptTOSMessage();
 }
 
-// From src/Messaging/0x00619A20_HandleOptionChangesMessage_Create.cpp
 // FUNCTION: 0x00619A20
 Messages::Message *HandleOptionChangesMessage::Create()
 {
     return new HandleOptionChangesMessage();
 }
 
-// From src/Messaging/0x00619A80_SetForwardingIdMessage_Create.cpp
 // FUNCTION: 0x00619A80
 Messages::Message *SetForwardingIdMessage::Create()
 {
@@ -251,28 +236,24 @@ Messages::Message *SetForwardingIdMessage::Create()
 
 // FUNCTION: 0x00619AF0 GUI::GUIScene::StaticClassInfo
 
-// From src/Messaging/0x00619B50_DoLoginMessage_GetType.cpp
 // FUNCTION: 0x00619B50
 Messages::ClassInfo *DoLoginMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00619B80_DoLoginMessage_Clone.cpp
 // FUNCTION: 0x00619B80
 Messages::Message *DoLoginMessage::Clone()
 {
     return new DoLoginMessage(*this);
 }
 
-// From src/Messaging/0x00619BF0_DoLoginMessage_InitType.cpp
 // FUNCTION: 0x00619BF0
 void DoLoginMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00619C10_DoLoginMessage_GetName.cpp
 // FUNCTION: 0x00619C10
 ECBase::ECString *DoLoginMessage::GetName()
 {
@@ -280,14 +261,12 @@ ECBase::ECString *DoLoginMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00619C80_DoLogoutMessage_GetType.cpp
 // FUNCTION: 0x00619C80
 Messages::ClassInfo *DoLogoutMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00619CB0_DoLogoutMessage_Clone.cpp
 // FUNCTION: 0x00619CB0
 Messages::Message *DoLogoutMessage::Clone()
 {
@@ -295,14 +274,12 @@ Messages::Message *DoLogoutMessage::Clone()
     return p;
 }
 
-// From src/Messaging/0x00619D20_DoLogoutMessage_InitType.cpp
 // FUNCTION: 0x00619D20
 void DoLogoutMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00619D40_DoLogoutMessage_GetName.cpp
 // FUNCTION: 0x00619D40
 ECBase::ECString *DoLogoutMessage::GetName()
 {
@@ -310,28 +287,24 @@ ECBase::ECString *DoLogoutMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00619DB0_DoCancelLoginMessage_GetType.cpp
 // FUNCTION: 0x00619DB0
 Messages::ClassInfo *DoCancelLoginMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00619DE0_DoCancelLoginMessage_Clone.cpp
 // FUNCTION: 0x00619DE0
 Messages::Message *DoCancelLoginMessage::Clone()
 {
     return new DoCancelLoginMessage(*this);
 }
 
-// From src/Messaging/0x00619E50_DoCancelLoginMessage_InitType.cpp
 // FUNCTION: 0x00619E50
 void DoCancelLoginMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00619E70_DoCancelLoginMessage_GetName.cpp
 // FUNCTION: 0x00619E70
 ECBase::ECString *DoCancelLoginMessage::GetName()
 {
@@ -339,28 +312,24 @@ ECBase::ECString *DoCancelLoginMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00619EE0_BeginAccountCreationFlowMessage_GetType.cpp
 // FUNCTION: 0x00619EE0
 Messages::ClassInfo *BeginAccountCreationFlowMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00619F10_BeginAccountCreationFlowMessage_Clone.cpp
 // FUNCTION: 0x00619F10
 Messages::Message *BeginAccountCreationFlowMessage::Clone()
 {
     return new BeginAccountCreationFlowMessage(*this);
 }
 
-// From src/Messaging/0x00619F80_BeginAccountCreationFlowMessage_InitType.cpp
 // FUNCTION: 0x00619F80
 void BeginAccountCreationFlowMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00619FA0_BeginAccountCreationFlowMessage_GetName.cpp
 // FUNCTION: 0x00619FA0
 ECBase::ECString *BeginAccountCreationFlowMessage::GetName()
 {
@@ -368,28 +337,24 @@ ECBase::ECString *BeginAccountCreationFlowMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x0061A010_DoCreateAccountMessage_GetType.cpp
 // FUNCTION: 0x0061A010
 Messages::ClassInfo *DoCreateAccountMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A040_DoCreateAccountMessage_Clone.cpp
 // FUNCTION: 0x0061A040
 Messages::Message *DoCreateAccountMessage::Clone()
 {
     return new DoCreateAccountMessage(*this);
 }
 
-// From src/Messaging/0x0061A0B0_DoCreateAccountMessage_InitType.cpp
 // FUNCTION: 0x0061A0B0
 void DoCreateAccountMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A0D0_DoCreateAccountMessage_GetName.cpp
 // FUNCTION: 0x0061A0D0
 ECBase::ECString *DoCreateAccountMessage::GetName()
 {
@@ -397,28 +362,24 @@ ECBase::ECString *DoCreateAccountMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x0061A140_CancelAccountCreationMessage_GetType.cpp
 // FUNCTION: 0x0061A140
 Messages::ClassInfo *CancelAccountCreationMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A170_CancelAccountCreationMessage_Clone.cpp
 // FUNCTION: 0x0061A170
 Messages::Message *CancelAccountCreationMessage::Clone()
 {
     return new CancelAccountCreationMessage(*this);
 }
 
-// From src/Messaging/0x0061A1E0_CancelAccountCreationMessage_InitType.cpp
 // FUNCTION: 0x0061A1E0
 void CancelAccountCreationMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A200_CancelAccountCreationMessage_GetName.cpp
 // FUNCTION: 0x0061A200
 ECBase::ECString *CancelAccountCreationMessage::GetName()
 {
@@ -426,28 +387,24 @@ ECBase::ECString *CancelAccountCreationMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x0061A270_ViewTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A270
 Messages::ClassInfo *ViewTOSMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A2A0_ViewTOSMessage_Clone.cpp
 // FUNCTION: 0x0061A2A0
 Messages::Message *ViewTOSMessage::Clone()
 {
     return new ViewTOSMessage(*this);
 }
 
-// From src/Messaging/0x0061A310_ViewTOSMessage_InitType.cpp
 // FUNCTION: 0x0061A310
 void ViewTOSMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A330_ViewTOSMessage_GetName.cpp
 // FUNCTION: 0x0061A330
 ECBase::ECString *ViewTOSMessage::GetName()
 {
@@ -455,28 +412,24 @@ ECBase::ECString *ViewTOSMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x0061A3A0_CancelTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A3A0
 Messages::ClassInfo *CancelTOSMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A3D0_CancelTOSMessage_Clone.cpp
 // FUNCTION: 0x0061A3D0
 Messages::Message *CancelTOSMessage::Clone()
 {
     return new CancelTOSMessage(*this);
 }
 
-// From src/Messaging/0x0061A440_CancelTOSMessage_InitType.cpp
 // FUNCTION: 0x0061A440
 void CancelTOSMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A460_CancelTOSMessage_GetName.cpp
 // FUNCTION: 0x0061A460
 ECBase::ECString *CancelTOSMessage::GetName()
 {
@@ -484,28 +437,24 @@ ECBase::ECString *CancelTOSMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x0061A4D0_AcceptTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A4D0
 Messages::ClassInfo *AcceptTOSMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A500_AcceptTOSMessage_Clone.cpp
 // FUNCTION: 0x0061A500
 Messages::Message *AcceptTOSMessage::Clone()
 {
     return new AcceptTOSMessage(*this);
 }
 
-// From src/Messaging/0x0061A570_AcceptTOSMessage_InitType.cpp
 // FUNCTION: 0x0061A570
 void AcceptTOSMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A590_AcceptTOSMessage_GetName.cpp
 // FUNCTION: 0x0061A590
 ECBase::ECString *AcceptTOSMessage::GetName()
 {
@@ -513,28 +462,24 @@ ECBase::ECString *AcceptTOSMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x0061A600_UpdateCountrySelectionMessage_GetType.cpp
 // FUNCTION: 0x0061A600
 Messages::ClassInfo *UpdateCountrySelectionMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A630_UpdateCountrySelectionMessage_Clone.cpp
 // FUNCTION: 0x0061A630
 Messages::Message *UpdateCountrySelectionMessage::Clone()
 {
     return new UpdateCountrySelectionMessage(*this);
 }
 
-// From src/Messaging/0x0061A6A0_UpdateCountrySelectionMessage_InitType.cpp
 // FUNCTION: 0x0061A6A0
 void UpdateCountrySelectionMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A6C0_UpdateCountrySelectionMessage_GetName.cpp
 // FUNCTION: 0x0061A6C0
 ECBase::ECString *UpdateCountrySelectionMessage::GetName()
 {
@@ -548,28 +493,24 @@ void UpdateCountrySelectionMessage::Read(Messages::DataStream *stream)
     stream->ReadInt32(&countryIndex);
 }
 
-// From src/Messaging/0x0061A730_UpdateLanguageSelectionMessage_GetType.cpp
 // FUNCTION: 0x0061A730
 Messages::ClassInfo *UpdateLanguageSelectionMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A760_UpdateLanguageSelectionMessage_Clone.cpp
 // FUNCTION: 0x0061A760
 Messages::Message *UpdateLanguageSelectionMessage::Clone()
 {
     return new UpdateLanguageSelectionMessage(*this);
 }
 
-// From src/Messaging/0x0061A7D0_UpdateLanguageSelectionMessage_InitType.cpp
 // FUNCTION: 0x0061A7D0
 void UpdateLanguageSelectionMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A7F0_UpdateLanguageSelectionMessage_GetName.cpp
 // FUNCTION: 0x0061A7F0
 ECBase::ECString *UpdateLanguageSelectionMessage::GetName()
 {
@@ -583,21 +524,18 @@ void UpdateLanguageSelectionMessage::Read(Messages::DataStream *stream)
     stream->ReadInt32(&languageIndex);
 }
 
-// From src/Messaging/0x0061A860_ErrorResultMessage_GetType.cpp
 // FUNCTION: 0x0061A860
 Messages::ClassInfo *ErrorResultMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A890_ErrorResultMessage_Clone.cpp
 // FUNCTION: 0x0061A890
 Messages::Message *ErrorResultMessage::Clone()
 {
     return new ErrorResultMessage(*this);
 }
 
-// From src/Messaging/0x0061A900_ErrorResultMessage_InitType.cpp
 // FUNCTION: 0x0061A900
 void ErrorResultMessage::InitType()
 {
@@ -611,7 +549,6 @@ void ErrorResultMessage::Read(Messages::DataStream *input)
     input->ReadString(&text);
 }
 
-// From src/Messaging/0x0061A950_ErrorResultMessage_GetName.cpp
 // FUNCTION: 0x0061A950
 ECBase::ECString *ErrorResultMessage::GetName()
 {
@@ -619,28 +556,24 @@ ECBase::ECString *ErrorResultMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x0061A9C0_HandleOptionChangesMessage_GetType.cpp
 // FUNCTION: 0x0061A9C0
 Messages::ClassInfo *HandleOptionChangesMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0061A9F0_HandleOptionChangesMessage_Clone.cpp
 // FUNCTION: 0x0061A9F0
 Messages::Message *HandleOptionChangesMessage::Clone()
 {
     return new HandleOptionChangesMessage(*this);
 }
 
-// From src/Messaging/0x0061AA60_HandleOptionChangesMessage_InitType.cpp
 // FUNCTION: 0x0061AA60
 void HandleOptionChangesMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x0061AA80_HandleOptionChangesMessage_GetName.cpp
 // FUNCTION: 0x0061AA80
 ECBase::ECString *HandleOptionChangesMessage::GetName()
 {
@@ -648,28 +581,24 @@ ECBase::ECString *HandleOptionChangesMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x0061AAF0_SetForwardingIdMessage_GetType.cpp
 // FUNCTION: 0x0061AAF0
 Messages::ClassInfo *SetForwardingIdMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0061AB20_SetForwardingIdMessage_Clone.cpp
 // FUNCTION: 0x0061AB20
 Messages::Message *SetForwardingIdMessage::Clone()
 {
     return new SetForwardingIdMessage(*this);
 }
 
-// From src/Messaging/0x0061AB90_SetForwardingIdMessage_InitType.cpp
 // FUNCTION: 0x0061AB90
 void SetForwardingIdMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x0061ABB0_SetForwardingIdMessage_GetName.cpp
 // FUNCTION: 0x0061ABB0
 ECBase::ECString *SetForwardingIdMessage::GetName()
 {
@@ -771,7 +700,6 @@ bool GUI::GUILogin::HandleMessage(const HandleOptionChangesMessage &message)
     return true;
 }
 
-// From src/GUI/0x0061B050_GUI_GUILogin_HandleMessage_DoCancelLoginMessage.cpp
 // FUNCTION: 0x0061B050
 bool GUI::GUILogin::HandleMessage(const DoCancelLoginMessage &message)
 {

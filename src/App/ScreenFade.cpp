@@ -11,7 +11,6 @@
 
 #undef FindResource
 
-// From src/App/0x0064C3F0_ScreenFade_ScreenFade.cpp
 // FUNCTION: 0x0064C3F0
 ScreenFade::ScreenFade()
 {
@@ -64,7 +63,6 @@ static inline void SetFadeColour(Renderer::FrameBufferResource *resource, const 
 }
 } // namespace
 
-// From src/GUI/0x0064C420_ScreenFade_SetBlurState.cpp
 // FUNCTION: 0x0064C420
 void ScreenFade::SetBlurState(int mode)
 {
@@ -152,7 +150,6 @@ void ScreenFade::Release()
     blurEffect = 0;
 }
 
-// From src/GameModes/0x0064C5A0_ScreenFade_SetColorFade.cpp
 // FUNCTION: 0x0064C5A0
 void ScreenFade::SetColorFade(float value)
 {

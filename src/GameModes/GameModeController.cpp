@@ -122,28 +122,24 @@ extern const unsigned short DAT_00AF02C0;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// From src/GameModes/0x0063FE70_GameModeController_HandleMessage_RawInputMessage.cpp
 // FUNCTION: 0x0063FE70
 bool GameModeController::HandleMessage(const RawInputMessage &msg)
 {
     return Messages::Send(&msg, Eclipse::GroupedInputMappings::Get());
 }
 
-// From src/Messaging/0x0063FE90_UserTogglePauseMessage_GetType.cpp
 // FUNCTION: 0x0063FE90
 Messages::ClassInfo *UserTogglePauseMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0063FED0_ShutDownToStartMenuMessage_GetType.cpp
 // FUNCTION: 0x0063FED0
 Messages::ClassInfo *ShutDownToStartMenuMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/GameModes/0x0063FF10_GameModeRequest_FreeData.cpp
 // FUNCTION: 0x0063FF10
 inline void GameModeRequest::FreeData()
 {
@@ -166,7 +162,6 @@ inline Messages::ClassInfo *GameModeController::StaticClassInfo()
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
 
-// From src/GameModes/0x0063FFA0_GameModeController_DestroyModes.cpp
 // FUNCTION: 0x0063FFA0
 void GameModeController::DestroyModes()
 {
@@ -180,8 +175,6 @@ void GameModeController::DestroyModes()
     modes = 0;
 }
 
-// From src/GameModes/0x00640060_GameModeController_GetGameMode.cpp
-
 // FUNCTION: 0x00640060
 int GameModeController::GetGameMode()
 {
@@ -192,7 +185,6 @@ int GameModeController::GetGameMode()
     return ScriptConst::GM_INVALID;
 }
 
-// From src/GameModes/0x00640070_GameModeController_IsLoading.cpp
 // FUNCTION: 0x00640070
 bool GameModeController::IsLoading()
 {
@@ -222,7 +214,6 @@ bool GameModeController::HandleMessage(const ::ShutDownToStartMenuMessage &)
     return true;
 }
 
-// From src/GameModes/0x006400E0_GameModeController_HandleMessage_GUIMessage.cpp
 // FUNCTION: 0x006400E0
 bool GameModeController::HandleMessage(const ::GUI::GUIMessage &message)
 {
@@ -308,7 +299,6 @@ bool GameModeController::HandleMessage(const OpenConsoleMessage &message)
     return true;
 }
 
-// From src/GameModes/0x00640250_GameModeController_SetRoofFade.cpp
 // Starts the roof fade from a value towards target (inlined start of the eased
 // value).
 static inline void StartRoofFade(Math::SineFade &fade, const float &from, float target, float length)
@@ -339,7 +329,6 @@ void GameModeController::SetRoofFade(bool fadeOut, float length, bool flag)
     roofCutoff.flag = flag;
 }
 
-// From src/GameModes/0x006402F0_GameModeController_OnPausedChanged.cpp
 // FUNCTION: 0x006402F0
 void GameModeController::OnPausedChanged(bool paused)
 {
@@ -347,7 +336,6 @@ void GameModeController::OnPausedChanged(bool paused)
         mode->OnPausedChanged(paused);
 }
 
-// From src/Game/0x00640310_CCObject_GetNameText.cpp
 // FUNCTION: 0x00640310
 ECBase::ECString *CCObject::GetNameText()
 {
@@ -356,7 +344,6 @@ ECBase::ECString *CCObject::GetNameText()
 
 // FUNCTION: 0x00640330 ECBase::ECDynArray<GameModeRequest>::IsEmpty
 
-// From src/GameModes/0x00640360_GameModeController_HasLoadingRequest.cpp
 // FUNCTION: 0x00640360
 bool GameModeController::HasLoadingRequest()
 {
@@ -378,7 +365,6 @@ bool GameModeController::HandleMessage(const UserTogglePauseMessage &msg)
     return true;
 }
 
-// From src/GameModes/0x006403F0_GameModeController_ShowRoofsForScene.cpp
 // Sets the roof fade to a value at once (a zero-length start).
 static inline void SetRoofFadeNow(Math::SineFade &fade, float value)
 {
@@ -437,7 +423,6 @@ void GameModeController::ShowRoofsForScene(bool restore)
     }
 }
 
-// From src/GameModes/0x00640B50_GameModeController_GameModeController.cpp
 // FUNCTION: 0x00640B50
 GameModeController::~GameModeController()
 {
@@ -458,7 +443,6 @@ GameModeController::~GameModeController()
     }
 }
 
-// From src/GameModes/0x00640C20_GameModeController_GetClassInfo.cpp
 // FUNCTION: 0x00640C20
 Messages::ClassInfo *GameModeController::GetClassInfo()
 {
@@ -471,7 +455,6 @@ Messages::ClassInfo *GameModeController::GetClassInfo()
 
 // FUNCTION: 0x00640C50 [thunk]:GameModeController::`vector deleting destructor'
 
-// From src/GameModes/0x00640C60_GameModeController_TakeRequest.cpp
 // FUNCTION: 0x00640C60
 bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fromQueue)
 {
@@ -618,7 +601,6 @@ void GameModeController::ClearRequests()
     requestQueue.Clear(false);
 }
 
-// From src/GameModes/0x00641780_GameModeController_Clone.cpp
 // FUNCTION: 0x00641780
 SmartData::SmartObject *GameModeController::Clone()
 {
@@ -780,7 +762,6 @@ void GameModeController::SwitchMode()
     IsLogSuppressed();
 }
 
-// From src/GameModes/0x00641F90_GameModeController_Update.cpp
 // FUNCTION: 0x00641F90
 void GameModeController::Update(float dt)
 {
@@ -801,7 +782,6 @@ void GameModeController::Update(float dt)
     roofCutoff.value = roofFade.current;
 }
 
-// From src/GameModes/0x00642010_GameModeController_Shutdown.cpp
 // FUNCTION: 0x00642010
 void GameModeController::Shutdown()
 {
@@ -910,7 +890,6 @@ bool GameModeController::HandleMessage(const TakeScreenshotMessage &msg)
     return true;
 }
 
-// From src/GameModes/0x00642AD0_GameModeController_RegisterMessageHandlers.cpp
 // FUNCTION: 0x006404F0 MessageRegistry::RegisterHandler<GameModeController,Messages::GameMessage,{GameModeController::HandleMessage,0}>
 
 // FUNCTION: 0x00640550 MessageRegistry::RegisterHandler<GameModeController,ShutDownToStartMenuMessage,{GameModeController::HandleMessage,0}>
@@ -966,7 +945,6 @@ void GameModeController::RegisterMessageHandlers()
     MessageRegistry::Get()->RegisterHandler<GameModeController, RawInputMessage, &GameModeController::HandleMessage>();
 }
 
-// From src/GameModes/0x00642B80_GameModeController_RegisterClass.cpp
 // FUNCTION: 0x00642B80
 void GameModeController::RegisterClass()
 {

@@ -28,7 +28,6 @@ void CollisionObject::SetMatrixB(const Matrix4x4f *src)
 
 } // namespace Math
 
-// From src/Core/0x004D2B40_Math_AABB_UpdateCenter.cpp
 // FUNCTION: 0x004D2B40
 void Math::AABB::UpdateCenter()
 {
@@ -37,7 +36,6 @@ void Math::AABB::UpdateCenter()
     center.z = (max.z + min.z) * 0.5;
 }
 
-// From src/Core/0x004D2B90_Math_AABB_AABB.cpp
 // FUNCTION: 0x004D2B90
 Math::AABB::AABB(const ::Vector3f *points, unsigned int count)
     : min(0.0f, 0.0f, 0.0f), max(0.0f, 0.0f, 0.0f), center(0.0f, 0.0f, 0.0f)
@@ -60,7 +58,6 @@ Math::AABB::AABB(const ::Vector3f *points, unsigned int count)
     UpdateCenter();
 }
 
-// From src/Core/0x004D2D30_Math_AABB_DistanceSquared.cpp
 // FUNCTION: 0x004D2D30
 float Math::AABB::DistanceSquared(const Vector4f *p)
 {
@@ -108,7 +105,6 @@ float Math::AABB::DistanceSquared(const Vector4f *p)
     return distanceSquared;
 }
 
-// From src/Core/0x004D2EB0_Math_AABB_Merge.cpp
 // FUNCTION: 0x004D2EB0
 void Math::AABB::Merge(const Vector4f *min3, const Vector4f *max3)
 {
@@ -121,14 +117,12 @@ void Math::AABB::Merge(const Vector4f *min3, const Vector4f *max3)
     UpdateCenter();
 }
 
-// From src/Core/0x004D2FE0_Math_AABB_GetCenter.cpp
 // FUNCTION: 0x004D2FE0
 void Math::AABB::GetCenter(Vector4f *out)
 {
     out->v = center.v;
 }
 
-// From src/Core/0x004D3000_Math_AABB_SetFromPoints.cpp
 // FUNCTION: 0x004D3000
 void Math::AABB::SetFromPoints(const void *points, unsigned int stride, unsigned int count)
 {

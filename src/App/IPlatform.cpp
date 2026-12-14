@@ -66,7 +66,6 @@ void __cdecl operator delete[](void *memory) throw()
     ECMemory::Free(memory);
 }
 
-// From src/Core/0x004136D0_ECMemory_AllocateSwapped.cpp
 // FUNCTION: 0x004136D0
 void *__cdecl ECMemory::AllocateSwapped(int poolId, unsigned int size)
 {
@@ -99,14 +98,12 @@ int __cdecl GetMaxInt()
     return 0x7FFFFFFF;
 }
 
-// From src/App/0x00413780_Eclipse_IPlatform_IPlatform.cpp
 // FUNCTION: 0x00413780
 Eclipse::IPlatform::IPlatform()
 {
     g_platform = this;
 }
 
-// From src/App/0x00413790_Eclipse_IPlatform_IPlatform.cpp
 // FUNCTION: 0x00413790
 Eclipse::IPlatform::~IPlatform()
 {

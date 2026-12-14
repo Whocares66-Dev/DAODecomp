@@ -49,7 +49,6 @@ typedef char StdOffset0_unk334[offsetof(StdLayoutClass0, unk334) == 0x334 ? 1 : 
 typedef char StdOffset0_unk338[offsetof(StdLayoutClass0, unk338) == 0x338 ? 1 : -1];
 } // namespace
 
-// From src/ThirdParty_LogitechLCD/0x00897440_CEzLcd_SetText.cpp
 // FUNCTION: 0x00897440
 int CEzLcd::SetText(int visible, const wchar_t *flags)
 {
@@ -58,7 +57,6 @@ int CEzLcd::SetText(int visible, const wchar_t *flags)
     return page->SetText(visible, flags);
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897460_CEzLcd_SetBitmap.cpp
 // FUNCTION: 0x00897460
 int CEzLcd::SetBitmap(int visible, HBITMAP__ *flags)
 {
@@ -67,7 +65,6 @@ int CEzLcd::SetBitmap(int visible, HBITMAP__ *flags)
     return page->SetBitmap(visible, flags);
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897480_CEzLcd_SetOrigin.cpp
 // FUNCTION: 0x00897480
 int CEzLcd::SetOrigin(int x, int y, int flags)
 {
@@ -76,7 +73,6 @@ int CEzLcd::SetOrigin(int x, int y, int flags)
     return page->SetOrigin(x, y, flags);
 }
 
-// From src/ThirdParty_LogitechLCD/0x008974A0_CEzLcd_SetVisible.cpp
 // FUNCTION: 0x008974A0
 int CEzLcd::SetVisible(int visible, int flags)
 {
@@ -85,14 +81,12 @@ int CEzLcd::SetVisible(int visible, int flags)
     return page->SetVisible(visible, flags);
 }
 
-// From src/ThirdParty_LogitechLCD/0x008974C0_CEzLcd_ButtonIsPressed.cpp
 // FUNCTION: 0x008974C0
 int CEzLcd::ButtonIsPressed(int button)
 {
     return buttonState[button];
 }
 
-// From src/ThirdParty_LogitechLCD/0x008974D0_CEzLcd_SetAsLCDForegroundApp.cpp
 // FUNCTION: 0x008974D0
 int CEzLcd::SetAsLCDForegroundApp(int flag)
 {
@@ -101,7 +95,6 @@ int CEzLcd::SetAsLCDForegroundApp(int flag)
 }
 
 // Updates the embedded object and returns its status as an HRESULT.
-// From src/ThirdParty_LogitechLCD/0x008974F0_FUN_008974F0.cpp
 // FUNCTION: 0x008974F0
 int CEzLcd::SelectDeviceFamily(int arg)
 {
@@ -113,7 +106,6 @@ int CEzLcd::SelectDeviceFamily(int arg)
 
 // Tries the requested LCD mode, then tries the fallback modes in priority
 // order.
-// From src/ThirdParty_LogitechLCD/0x00897530_FUN_00897530.cpp
 // FUNCTION: 0x00897530
 int CEzLcd::FUN_00897530(int mode)
 {
@@ -157,7 +149,6 @@ int CEzLcd::FUN_00897530(int mode)
     return 0x80004005;
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897610_FUN_00897610.cpp
 // FUNCTION: 0x00897610
 void CEzLcd::vfunction1(unsigned int param)
 {
@@ -178,7 +169,6 @@ void CEzLcd::vfunction1(unsigned int param)
     }
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897680_FUN_00897680.cpp
 // FUNCTION: 0x00897680
 void CEzLcd::vfunction2(unsigned value)
 {
@@ -199,7 +189,6 @@ void CEzLcd::vfunction2(unsigned value)
     }
 }
 
-// From src/ThirdParty_LogitechLCD/0x008976F0_CEzLcd_AddText.cpp
 // FUNCTION: 0x008976F0
 int CEzLcd::AddText(int p1, int p2, int p3, int p4)
 {
@@ -208,7 +197,6 @@ int CEzLcd::AddText(int p1, int p2, int p3, int p4)
     return reinterpret_cast<int>(page->AddText(p1, p2, p3, p4, 1));
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897720_CEzLcd_AddBitmap.cpp
 // FUNCTION: 0x00897720
 int CEzLcd::AddBitmap()
 {
@@ -218,7 +206,6 @@ int CEzLcd::AddBitmap()
 }
 
 // Moves a range of 4-byte elements to the tail of a buffer.
-// From src/ThirdParty_LogitechLCD/0x00897740_FUN_00897740.cpp
 // FUNCTION: 0x00897740
 void *FUN_00897740(const int *first, const int *last, int *end)
 {
@@ -229,7 +216,6 @@ void *FUN_00897740(const int *first, const int *last, int *end)
     return dst;
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897770_CEzLcd_CEzLcd.cpp
 // FUNCTION: 0x00897770
 CEzLcd::~CEzLcd()
 {
@@ -243,7 +229,6 @@ CEzLcd::~CEzLcd()
     lcdOutput.Shutdown();
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897860_CEzLcd_ModifyControlsOnPage.cpp
 // FUNCTION: 0x00897860
 int CEzLcd::ModifyControlsOnPage(int index)
 {
@@ -254,7 +239,6 @@ int CEzLcd::ModifyControlsOnPage(int index)
 }
 
 // Selects a page by index and locks it on the LCD.
-// From src/ThirdParty_LogitechLCD/0x008978D0_FUN_008978D0.cpp
 // FUNCTION: 0x008978D0
 int CEzLcd::ShowPage(int index)
 {
@@ -267,7 +251,6 @@ int CEzLcd::ShowPage(int index)
     return 1;
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897960_CEzLcd_Update.cpp
 // FUNCTION: 0x00897960
 void CEzLcd::Update()
 {
@@ -317,14 +300,12 @@ void CEzLcd::Update()
     }
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897B40_CEzLcd_CEzLcd.cpp
 // FUNCTION: 0x00897B40
 CEzLcd::CEzLcd()
 {
     pageCount = 0;
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897BC0_CEzLcd_AddNewPage.cpp
 // FUNCTION: 0x00897BC0
 int CEzLcd::AddNewPage()
 {
@@ -338,7 +319,6 @@ int CEzLcd::AddNewPage()
     return n;
 }
 
-// From src/ThirdParty_LogitechLCD/0x00897C80_CEzLcd_Initialize.cpp
 // FUNCTION: 0x00897C80
 int CEzLcd::Initialize(const wchar_t *nameIn, int p2, int p3, Pair *p4, int p5, int p6)
 {

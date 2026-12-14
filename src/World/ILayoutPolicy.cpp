@@ -13,14 +13,12 @@ extern const float kLayoutPolicyEpsilon = 0.000001f; // 0x00AFFE44
 extern const float kLayoutPolicyZero = 0.0f;         // 0x00AFFE48
 extern const float kLayoutPolicyPi = 3.1415927f;     // 0x00AFFE4C
 
-// From src/World/0x005CB850_CFixedPolicy_Decide.cpp
 // FUNCTION: 0x005CB850
 void CFixedPolicy::Decide(EC::ChunkManager *layout, EC::ChunkViewer *viewer, IRoomLayout *chunk, int *outState)
 {
     *outState = fixedState;
 }
 
-// From src/Camera/0x005CB860_CCameraFixedPolicy_Decide.cpp
 // FUNCTION: 0x005CB860
 void CCameraFixedPolicy::Decide(EC::ChunkManager *layout, EC::ChunkViewer *viewer, IRoomLayout *chunk, int *outState)
 {
@@ -68,7 +66,6 @@ CCameraFixedPolicy::CCameraFixedPolicy() : ILayoutPolicy(2), thresholds(0)
 {
 }
 
-// From src/Camera/0x005CBA40_CCameraFixedPolicy_AddThreshold.cpp
 // FUNCTION: 0x005CBA40
 void CCameraFixedPolicy::AddThreshold(int value, float distance)
 {
@@ -78,7 +75,6 @@ void CCameraFixedPolicy::AddThreshold(int value, float distance)
     thresholds.push_back(t);
 }
 
-// From src/World/0x005CBA70_ILayoutPolicy_Create.cpp
 // FUNCTION: 0x005CBA70
 ILayoutPolicy *__cdecl ILayoutPolicy::Create(int kind, ...)
 {

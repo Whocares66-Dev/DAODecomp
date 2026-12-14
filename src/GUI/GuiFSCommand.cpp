@@ -99,7 +99,6 @@ static void __cdecl GetGameStateValue_NoOp(GuiMovie *, const char *)
 
 // FUNCTION: 0x004F6EB0 WStringMap<unsigned int>::WStringMap<unsigned int>
 
-// From src/Messaging/0x0051B000_PlayMovieMessage_PlayMovieMessage.cpp
 // FUNCTION: 0x0051B000
 PlayMovieMessage::PlayMovieMessage(const ECBase::ECString &text) : Messages::Message(), movieName(text)
 {
@@ -112,7 +111,6 @@ PlayMovieMessage::PlayMovieMessage(const PlayMovieMessage &other) : Messages::Me
 {
 }
 
-// From src/Messaging/0x0051B130_StopMovieMessage_StopMovieMessage.cpp
 // FUNCTION: 0x0051B130
 StopMovieMessage::StopMovieMessage(const ECBase::ECString &source) : Messages::Message(), text(source)
 {
@@ -132,14 +130,12 @@ PushGUIScreenMessage::PushGUIScreenMessage(const ECBase::ECString &text) : name(
 {
 }
 
-// From src/Messaging/0x0051B260_PushGUIScreenMessage_GetType.cpp
 // FUNCTION: 0x0051B260
 Messages::ClassInfo *PushGUIScreenMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0051B2A0_PushGUIScreenMessage_InitType.cpp
 // FUNCTION: 0x0051B2A0
 void PushGUIScreenMessage::InitType()
 {
@@ -385,8 +381,6 @@ void GuiFSCommand::GetNum2DARows(GuiMovie *movie, const char *name)
     movie->SetFSCommandReturnValue(GFxValue(count));
 }
 
-// From src/GUI/0x0051C580_Gui_Get2DACellAsString.cpp
-
 // FUNCTION: 0x0051C580
 void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, int column)
 {
@@ -466,28 +460,24 @@ void GuiExternal::SendMessage(GuiMovie *movie, const GFxValue *args, unsigned co
     }
 }
 
-// From src/Messaging/0x0051C890_PlayMovieMessage_GetType.cpp
 // FUNCTION: 0x0051C890
 Messages::ClassInfo *PlayMovieMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0051C8C0_PlayMovieMessage_Clone.cpp
 // FUNCTION: 0x0051C8C0
 Messages::Message *PlayMovieMessage::Clone()
 {
     return new PlayMovieMessage(*this);
 }
 
-// From src/Messaging/0x0051C930_PlayMovieMessage_InitType.cpp
 // FUNCTION: 0x0051C930
 void PlayMovieMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x0051C950_PlayMovieMessage_GetName.cpp
 // FUNCTION: 0x0051C950
 ECBase::ECString *PlayMovieMessage::GetName()
 {
@@ -501,28 +491,24 @@ void PlayMovieMessage::Read(Messages::DataStream *stream)
     stream->ReadString(&movieName);
 }
 
-// From src/Messaging/0x0051C9E0_StopMovieMessage_GetType.cpp
 // FUNCTION: 0x0051C9E0
 Messages::ClassInfo *StopMovieMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0051CA10_StopMovieMessage_Clone.cpp
 // FUNCTION: 0x0051CA10
 Messages::Message *StopMovieMessage::Clone()
 {
     return new StopMovieMessage(*this);
 }
 
-// From src/Messaging/0x0051CA80_StopMovieMessage_InitType.cpp
 // FUNCTION: 0x0051CA80
 void StopMovieMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x0051CAA0_StopMovieMessage_GetName.cpp
 // FUNCTION: 0x0051CAA0
 ECBase::ECString *StopMovieMessage::GetName()
 {
@@ -536,14 +522,12 @@ void StopMovieMessage::Read(Messages::DataStream *stream)
     stream->ReadString(&text);
 }
 
-// From src/Messaging/0x0051CB10_PushGUIScreenMessage_Clone.cpp
 // FUNCTION: 0x0051CB10
 Messages::Message *PushGUIScreenMessage::Clone()
 {
     return new PushGUIScreenMessage(*this);
 }
 
-// From src/Messaging/0x0051CB80_PushGUIScreenMessage_GetName.cpp
 // FUNCTION: 0x0051CB80
 ECBase::ECString *PushGUIScreenMessage::GetName()
 {
@@ -572,7 +556,6 @@ void GuiFSCommand::AdvanceFrame(GuiMovie *movie, const char *)
     }
 }
 
-// From src/GUI/0x0051CD50_GuiExternal_AddTokenObserver.cpp
 // FUNCTION: 0x0051CD50
 void GuiExternal::AddTokenObserver(GuiMovie *movie, const GFxValue *args, unsigned int)
 {
@@ -963,7 +946,6 @@ void GuiFSCommand::ReplaceDesignerTags(GuiMovie *movie, const char *text)
 
 // FUNCTION: 0x0051F550 ECBase::ECDynArray<ECBase::ECString>::IndexOf
 
-// From src/GUI/0x0051F5F0_GuiCommands_DispatchFSCommand.cpp
 // FUNCTION: 0x0051F5F0
 void GuiCommands::DispatchFSCommand(GuiMovie *movie, const char *name, const char *arg)
 {
@@ -973,7 +955,6 @@ void GuiCommands::DispatchFSCommand(GuiMovie *movie, const char *name, const cha
         handler(movie, arg);
 }
 
-// From src/GUI/0x0051F640_GuiCommands_DispatchExternalInterface.cpp
 // FUNCTION: 0x0051F640
 void GuiCommands::DispatchExternalInterface(GuiMovie *movie, const char *name, const GFxValue *args, unsigned int count)
 {
@@ -1039,7 +1020,6 @@ void GuiFSCommand::PopContext(GuiMovie *, const char *text)
 
 // FUNCTION: 0x0051FEF0 std::operator<<<wchar_t,std::char_traits<wchar_t> >
 
-// From src/GUI/0x005201C0_GuiCommands_RegisterFSCommand.cpp
 // FUNCTION: 0x005201C0
 void GuiCommands::RegisterFSCommand(const ECBase::ECString &name, FSCommandFn handler)
 {
@@ -1047,7 +1027,6 @@ void GuiCommands::RegisterFSCommand(const ECBase::ECString &name, FSCommandFn ha
     fsCommands.entries[key] = handler;
 }
 
-// From src/GUI/0x00520280_GuiCommands_RegisterExternalInterface.cpp
 // FUNCTION: 0x00520280
 void GuiCommands::RegisterExternalInterface(const ECBase::ECString &name, ExternalInterfaceFn handler)
 {
@@ -1112,7 +1091,6 @@ int Input::InputNameTable::GetId(const ECBase::ECString &name)
     return map.map[name];
 }
 
-// From src/GUI/0x00520700_GuiCommands_GuiCommands.cpp
 // FUNCTION: 0x00520700
 GuiCommands::~GuiCommands()
 {
@@ -1445,7 +1423,6 @@ void PushGUIScreenMessage::vf28(int)
 {
 }
 
-// From src/GUI/0x00521AF0_GuiCommands_GuiCommands.cpp
 // FUNCTION: 0x00521AF0
 GuiCommands::GuiCommands()
 {

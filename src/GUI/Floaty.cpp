@@ -83,19 +83,16 @@ bool Vector3::NotEquals3(const Vector3 *other) const
     return !static_cast<unsigned char>(equal);
 }
 
-// From src/GUI/0x00764550_Floaty_Floaty.cpp
 // FUNCTION: 0x00764550
 Floaty::Floaty() : poolKind(0)
 {
 }
 
-// From src/GUI/0x00764570_Floaty_Floaty.cpp
 // FUNCTION: 0x00764570
 Floaty::~Floaty()
 {
 }
 
-// From src/GUI/0x00764580_Floaty_Init.cpp
 // FUNCTION: 0x00764580
 void Floaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
@@ -115,72 +112,61 @@ void Floaty::SetMessage(const ECBase::ECString *text, int style, unsigned int co
 {
 }
 
-// From src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp
 // FUNCTION: 0x007645C0
 StatsFloaty::StatsFloaty()
 {
 }
 
-// From src/GUI/0x007645D0_StatsFloaty_IsKind.cpp
 // FUNCTION: 0x007645D0
 bool StatsFloaty::IsKind(int kind)
 {
     return kind == 1;
 }
 
-// From src/GUI/0x007645E0_MessageFloaty_MessageFloaty.cpp
 // FUNCTION: 0x007645E0
 MessageFloaty::MessageFloaty()
 {
 }
 
-// From src/GUI/0x007645F0_MessageFloaty_IsKind.cpp
 // FUNCTION: 0x007645F0
 bool MessageFloaty::IsKind(int kind)
 {
     return kind == 2;
 }
 
-// From src/GUI/0x00764600_MessageFloaty_HasStyle.cpp
 // FUNCTION: 0x00764600
 bool MessageFloaty::HasStyle(int style)
 {
     return style == messageStyle;
 }
 
-// From src/GUI/0x00764610_IconFloaty_IconFloaty.cpp
 // FUNCTION: 0x00764610
 IconFloaty::IconFloaty()
 {
 }
 
-// From src/GUI/0x00764620_IconFloaty_IsKind.cpp
 // FUNCTION: 0x00764620
 bool IconFloaty::IsKind(int kind)
 {
     return kind == 3;
 }
 
-// From src/GUI/0x00764630_ActionBarFloaty_ActionBarFloaty.cpp
 // FUNCTION: 0x00764630
 ActionBarFloaty::ActionBarFloaty() : Floaty()
 {
 }
 
-// From src/GUI/0x00764640_ActionBarFloaty_IsKind.cpp
 // FUNCTION: 0x00764640
 bool ActionBarFloaty::IsKind(int kind)
 {
     return kind == 4;
 }
 
-// From src/GUI/0x00764650_OffscreenIndicatorFloaty_OffscreenIndicatorFloaty.cpp
 // FUNCTION: 0x00764650
 OffscreenIndicatorFloaty::OffscreenIndicatorFloaty() : Floaty()
 {
 }
 
-// From src/GUI/0x00764660_OffscreenIndicatorFloaty_IsKind.cpp
 // FUNCTION: 0x00764660
 bool OffscreenIndicatorFloaty::IsKind(int kind)
 {
@@ -200,7 +186,6 @@ bool DebugWorldSpaceTextFloaty::IsKind(int kind)
 
 // FUNCTION: 0x007646F0 DebugWorldSpaceTextFloaty::~DebugWorldSpaceTextFloaty
 
-// From src/GUI/0x00764760_OffscreenIndicatorFloaty_OnSignalDamage.cpp
 // FUNCTION: 0x00764760
 void OffscreenIndicatorFloaty::OnSignalDamage(CCCreature *creature)
 {
@@ -211,7 +196,6 @@ void OffscreenIndicatorFloaty::OnSignalDamage(CCCreature *creature)
     }
 }
 
-// From src/GUI/0x007647B0_Floaty_QueueCreate.cpp
 // FUNCTION: 0x007647B0
 void Floaty::QueueCreate(int symbolId)
 {
@@ -219,14 +203,12 @@ void Floaty::QueueCreate(int symbolId)
     g_floatyBatchCreateSymbolIDs.push_back(symbolId);
 }
 
-// From src/GUI/0x007647D0_Floaty_QueueDestroy.cpp
 // FUNCTION: 0x007647D0
 void Floaty::QueueDestroy()
 {
     g_floatyBatchDestroyIDs.push_back(floatyId);
 }
 
-// From src/GUI/0x007647E0_Floaty_Show.cpp
 // FUNCTION: 0x007647E0
 void Floaty::Show()
 {
@@ -234,7 +216,6 @@ void Floaty::Show()
     g_floatyBatchShowIDs.push_back(floatyId);
 }
 
-// From src/GUI/0x00764800_Floaty_Hide.cpp
 // FUNCTION: 0x00764800
 void Floaty::Hide()
 {
@@ -242,7 +223,6 @@ void Floaty::Hide()
     g_floatyBatchHideIDs.push_back(floatyId);
 }
 
-// From src/GUI/0x00764820_Floaty_Update.cpp
 // FUNCTION: 0x00764820
 void Floaty::Update(float dt)
 {
@@ -325,7 +305,6 @@ void Floaty::Update(float dt)
     }
 }
 
-// From src/GUI/0x00764A40_StatsFloaty_Init.cpp
 // FUNCTION: 0x00764A40
 void StatsFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
@@ -337,7 +316,6 @@ void StatsFloaty::Init(bool announce, CCObject *obj, unsigned int id)
     }
 }
 
-// From src/GUI/0x00764A80_MessageFloaty_Init.cpp
 // FUNCTION: 0x00764A80
 void MessageFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
@@ -349,7 +327,6 @@ void MessageFloaty::Init(bool announce, CCObject *obj, unsigned int id)
     }
 }
 
-// From src/GUI/0x00764AB0_IconFloaty_Init.cpp
 // FUNCTION: 0x00764AB0
 void IconFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
@@ -360,7 +337,6 @@ void IconFloaty::Init(bool announce, CCObject *obj, unsigned int id)
     }
 }
 
-// From src/GUI/0x00764AE0_ActionBarFloaty_Init.cpp
 // FUNCTION: 0x00764AE0
 void ActionBarFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
@@ -373,7 +349,6 @@ void ActionBarFloaty::Init(bool announce, CCObject *obj, unsigned int id)
     }
 }
 
-// From src/GUI/0x00764B20_ActionBarFloaty_Update.cpp
 // FUNCTION: 0x00764B20
 void ActionBarFloaty::Update(float dt)
 {
@@ -399,7 +374,6 @@ void ActionBarFloaty::Update(float dt)
     lastProgress = progress;
 }
 
-// From src/GUI/0x00764C30_OffscreenIndicatorFloaty_Init.cpp
 // FUNCTION: 0x00764C30
 void OffscreenIndicatorFloaty::Init(bool announce, CCObject *obj, unsigned int id)
 {
@@ -538,7 +512,6 @@ void StatsFloaty::Update(float dt)
     }
 }
 
-// From src/GUI/0x00765120_MessageFloaty_SetMessage.cpp
 // FUNCTION: 0x00765120
 void MessageFloaty::SetMessage(const ECBase::ECString *text, int style, unsigned int colour, float duration)
 {
@@ -581,7 +554,6 @@ void MessageFloaty::SetMessage(const ECBase::ECString *text, int style, unsigned
     g_floatyBatchUpdateMessageDurations.push_back(duration);
 }
 
-// From src/GUI/0x007651F0_IconFloaty_SetIcon.cpp
 // FUNCTION: 0x007651F0
 void IconFloaty::SetIcon(const ECBase::ECString *name)
 {
@@ -589,7 +561,6 @@ void IconFloaty::SetIcon(const ECBase::ECString *name)
     g_floatyBatchUpdateIconNames.push_back(*name);
 }
 
-// From src/GUI/0x00765210_OffscreenIndicatorFloaty_Update.cpp
 // FUNCTION: 0x00765210
 void OffscreenIndicatorFloaty::Update(float dt)
 {

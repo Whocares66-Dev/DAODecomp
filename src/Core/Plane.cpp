@@ -19,7 +19,6 @@ template <class T> static inline float Dot(const Math::Vector4f &a, const T &b)
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-// From src/Core/0x004D4210_Math_Vector4f_DivideInPlace.cpp
 // FUNCTION: 0x004D4210
 void Math::Vector4f::DivideInPlace(float s)
 {
@@ -29,14 +28,12 @@ void Math::Vector4f::DivideInPlace(float s)
     v = _mm_mul_ps(value, scale.v);
 }
 
-// From src/Core/0x004D4250_Math_Plane_Plane.cpp
 // FUNCTION: 0x004D4250
 Math::Plane::Plane() : normal(0.0f, 0.0f, 1.0f)
 {
     normal.w = 0;
 }
 
-// From src/Core/0x004D4270_Math_Plane_PlaneFromPointNormal.cpp
 // FUNCTION: 0x004D4270
 Plane::Plane(const Math::Vector4f *point, const Vector3f *normal) : normal(0.0f, 0.0f, 0.0f)
 {
@@ -44,14 +41,12 @@ Plane::Plane(const Math::Vector4f *point, const Vector3f *normal) : normal(0.0f,
     this->normal.w = Dot(*point, this->normal);
 }
 
-// From src/Core/0x004D42D0_Math_Plane_SignedDistance.cpp
 // FUNCTION: 0x004D42D0
 float Plane::SignedDistance(const Math::Vector4f *p) const
 {
     return Dot(normal, *p) - normal.w;
 }
 
-// From src/Core/0x004D4300_Math_Plane_IntersectSegment.cpp
 // FUNCTION: 0x004D4300
 bool Plane::IntersectSegment(const Math::Vector4f *start, const Math::Vector4f *end, Math::Vector4f *out,
                              bool clamp) const
@@ -91,7 +86,6 @@ bool Plane::IntersectSegment(const Math::Vector4f *start, const Math::Vector4f *
     return false;
 }
 
-// From src/Core/0x004D4450_Math_Plane_SetFromPointNormal.cpp
 // FUNCTION: 0x004D4450
 void Plane::SetFromPointNormal(const Vector3f *point, const Vector3f *src)
 {
@@ -99,7 +93,6 @@ void Plane::SetFromPointNormal(const Vector3f *point, const Vector3f *src)
     normal.w = Dot(normal, *point);
 }
 
-// From src/Core/0x004D44A0_Math_Plane_SetFromNormalDistance.cpp
 // FUNCTION: 0x004D44A0
 void Math::Plane::SetFromNormalDistance(const __m128 *normal, float d, bool normalise)
 {

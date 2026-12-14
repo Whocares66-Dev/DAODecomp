@@ -243,7 +243,6 @@ char __cdecl ReadAreaTagAndLodPosition(ECBase::ECString *resourceName, ECBase::E
 
 Messages::ClassInfo GameModeLoading::s_classInfo = {-1, 0};
 
-// From src/GameModes/0x006C50B0_GameModeLoadingState_Begin.cpp
 // FUNCTION: 0x006C50B0
 void GameModeLoadingState::Begin()
 {
@@ -280,7 +279,6 @@ void Graphics::Batch::SetStartIndex(unsigned int)
 {
 }
 
-// From src/GameModes/0x006C5110_GameModeLoadingData_InitDefaults.cpp
 // FUNCTION: 0x006C5110
 void GameModeLoadingData::InitDefaults()
 {
@@ -293,20 +291,17 @@ void GameModeLoadingData::InitDefaults()
     saveName.Assign(L"");
 }
 
-// From src/GameModes/0x006C5170_GameModeLoadingState_GameModeLoadingState.cpp
 // FUNCTION: 0x006C5170
 GameModeLoadingState::~GameModeLoadingState()
 {
 }
 
-// From src/GameModes/0x006C51E0_GameModeLoading_IsFinished.cpp
 // FUNCTION: 0x006C51E0
 bool GameModeLoading::IsFinished()
 {
     return state->begun == false;
 }
 
-// From src/GameModes/0x006C5200_GameModeLoading_ReleaseGraphicsCaches.cpp
 // FUNCTION: 0x006C5200
 void GameModeLoading::ReleaseGraphicsCaches()
 {
@@ -362,7 +357,6 @@ ArrivalPoint::ArrivalPoint(const ArrivalPoint &src)
     facing.z = src.facing.z;
 }
 
-// From src/GameModes/0x006C5470_GameModeLoadingState_GameModeLoadingState.cpp
 // FUNCTION: 0x006C5470
 GameModeLoadingState::GameModeLoadingState() : begun(0)
 {
@@ -426,7 +420,6 @@ void GameModeLoadingState::SetSaveStep(int value)
     saveStep = value;
 }
 
-// From src/GameModes/0x006C57C0_GameModeLoading_GameModeLoading.cpp
 // FUNCTION: 0x006C57C0
 GameModeLoading::GameModeLoading(GameModeController *a, CameraRig *b)
     : GameMode(a, b), loadKind(LoadIdle), loadingResources()
@@ -443,7 +436,6 @@ GameModeLoading::GameModeLoading(GameModeController *a, CameraRig *b)
     state = new GameModeLoadingState();
 }
 
-// From src/GameModes/0x006C58C0_GameModeLoading_IsInterruptible.cpp
 // FUNCTION: 0x006C58C0
 bool GameModeLoading::IsInterruptible()
 {
@@ -456,28 +448,24 @@ GameModeLoadingData *GameModeLoadingData::vf14()
     return this;
 }
 
-// From src/GameModes/0x006C58D0_GameModeLoading_GetLoadKind.cpp
 // FUNCTION: 0x006C58D0
 unsigned short GameModeLoading::GetLoadKind()
 {
     return loadKind;
 }
 
-// From src/GameModes/0x006C58E0_GameModeLoading_ShouldUpdateLod.cpp
 // FUNCTION: 0x006C58E0
 bool GameModeLoading::ShouldUpdateLod()
 {
     return updateLod;
 }
 
-// From src/GameModes/0x006C5920_GameModeLoading_GetClassInfo.cpp
 // FUNCTION: 0x006C5920
 Messages::ClassInfo *GameModeLoading::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
-// From src/GameModes/0x006C5950_GameModeLoading_Enter.cpp
 // FUNCTION: 0x006C5950
 void GameModeLoading::Enter()
 {
@@ -521,8 +509,6 @@ void GameModeLoading::Leave(int arg)
     }
     GameMode::Leave(arg);
 }
-
-// From src/GameModes/0x006C5A60_GameModeLoading_FailLoad.cpp
 
 // FUNCTION: 0x006C5A60
 void GameModeLoading::FailLoad(int code)
@@ -664,7 +650,6 @@ void GameModeLoading::SwitchToArrivalArea()
     }
 }
 
-// From src/GameModes/0x006C5E40_GameModeLoading_ResetWorldForLoad.cpp
 // FUNCTION: 0x006C5E40
 void GameModeLoading::ResetWorldForLoad()
 {
@@ -684,7 +669,6 @@ void GameModeLoading::ResetWorldForLoad()
     g_clientExoApp->guiSystem->vf12C();
 }
 
-// From src/GameModes/0x006C5EC0_GameModeLoading_NotifyGuiLoadStarted.cpp
 // FUNCTION: 0x006C5EC0
 void GameModeLoading::NotifyGuiLoadStarted()
 {
@@ -696,7 +680,6 @@ static inline double SecondsFromMilliseconds(float milliseconds)
     return milliseconds / 1000.0;
 }
 
-// From src/GameModes/0x006C5EE0_GameModeLoading_SendLoadFrameRateTelemetry.cpp
 // FUNCTION: 0x006C5EE0
 void GameModeLoading::SendLoadFrameRateTelemetry()
 {
@@ -713,7 +696,6 @@ void GameModeLoading::SendLoadFrameRateTelemetry()
     }
 }
 
-// From src/GameModes/0x006C5FE0_GameModeLoading_SetScreen.cpp
 // FUNCTION: 0x006C5FE0
 void GameModeLoading::SetScreen(int newScreen)
 {
@@ -756,7 +738,6 @@ bool GameModeLoading::UseWorldMapAsScreen()
     return false;
 }
 
-// From src/GameModes/0x006C6190_GameModeLoading_RegisterClass.cpp
 // FUNCTION: 0x006C6190
 void GameModeLoading::RegisterClass()
 {
@@ -790,7 +771,6 @@ GameModeLoading::GameModeLoading(const GameModeLoading &other)
     loadStartTick = other.loadStartTick;
 }
 
-// From src/GameModes/0x006C6330_GameModeLoading_GameModeLoading.cpp
 // FUNCTION: 0x006C6330
 GameModeLoading::~GameModeLoading()
 {
@@ -801,7 +781,6 @@ GameModeLoading::~GameModeLoading()
     }
 }
 
-// From src/GameModes/0x006C63F0_GameModeLoading_SetLoadKind.cpp
 // FUNCTION: 0x006C63F0
 bool GameModeLoading::SetLoadKind(unsigned short kind)
 {
@@ -852,7 +831,6 @@ bool GameModeLoading::SetLoadKind(unsigned short kind)
     return true;
 }
 
-// From src/GameModes/0x006C60F0_GameModeLoading_BeginFade.cpp
 // FUNCTION: 0x006C60F0
 void GameModeLoading::BeginFade()
 {
@@ -875,8 +853,6 @@ void GameModeLoading::BeginFade()
     }
     g_clientExoApp->guiSystem->vf130();
 }
-
-// From src/GameModes/0x006C6520_GameModeLoading_Worker.cpp
 
 extern CRules *g_rules;
 
@@ -1068,7 +1044,6 @@ void GameModeLoading::Worker(float dt)
     }
 }
 
-// From src/GameModes/0x006C6D00_GameModeLoading_Clone.cpp
 // FUNCTION: 0x006C6D00
 SmartData::SmartObject *GameModeLoading::Clone()
 {
@@ -1125,7 +1100,6 @@ bool GameModeLoading::AcceptData(GameModeData *data)
     return true;
 }
 
-// From src/GameModes/0x006C6EE0_GameModeLoading_IsAnyObjectLoading.cpp
 // FUNCTION: 0x006C6EE0
 bool GameModeLoading::IsAnyObjectLoading()
 {
@@ -1153,7 +1127,6 @@ bool GameModeLoading::IsAnyObjectLoading()
     return any;
 }
 
-// From src/GameModes/0x006C6FD0_GameModeLoading_RegisterAreaToken.cpp
 // FUNCTION: 0x006C6FD0
 void GameModeLoading::RegisterAreaToken()
 {
@@ -1174,7 +1147,6 @@ void GameModeLoading::RegisterAreaToken()
     }
 }
 
-// From src/GameModes/0x006C7080_GameModeLoading_ReadArrivalPoint.cpp
 // FUNCTION: 0x006C7080
 bool GameModeLoading::ReadArrivalPoint(ArrivalPoint *ap)
 {
@@ -1236,7 +1208,6 @@ bool GameModeLoading::ReadArrivalPoint(ArrivalPoint *ap)
     return result;
 }
 
-// From src/GameModes/0x006C7380_GameModeLoading_UpdateAreaTransition.cpp
 // FUNCTION: 0x006C7380
 void GameModeLoading::UpdateAreaTransition()
 {
@@ -1353,7 +1324,6 @@ static inline unsigned char IsLoadedFromSave(const GameModeLoadingState *s)
     return s->loadedFromSave;
 }
 
-// From src/GameModes/0x006C76F0_GameModeLoading_UpdateGameLoad.cpp
 // FUNCTION: 0x006C76F0
 void GameModeLoading::UpdateGameLoad()
 {
@@ -1741,7 +1711,6 @@ void GameModeLoading::UpdateGameLoad()
     }
 }
 
-// From src/GameModes/0x006C8420_GameModeLoading_UpdateLightLoading.cpp
 // FUNCTION: 0x006C8420
 void GameModeLoading::UpdateLightLoading()
 {
@@ -1834,7 +1803,6 @@ void GameModeLoading::UpdateLightLoading()
     }
 }
 
-// From src/GameModes/0x006C8720_GameModeLoading_RemovePartyFromArea.cpp
 // FUNCTION: 0x006C8720
 void GameModeLoading::RemovePartyFromArea()
 {
@@ -1852,7 +1820,6 @@ void GameModeLoading::RemovePartyFromArea()
     }
 }
 
-// From src/GameModes/0x006C8800_GameModeLoading_UpdateAreaListSwap.cpp
 // FUNCTION: 0x006C8800
 void GameModeLoading::UpdateAreaListSwap()
 {
@@ -2233,7 +2200,6 @@ void GameModeLoading::AreaLoadSteps()
     }
 }
 
-// From src/GameModes/0x006C9680_GameModeLoading_Update.cpp
 // FUNCTION: 0x006C9680
 void GameModeLoading::Update(float dt)
 {

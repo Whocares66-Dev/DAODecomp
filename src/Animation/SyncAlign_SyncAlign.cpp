@@ -22,7 +22,6 @@ static inline RootMotion *GetRootMotion(AnimBase *anim)
     return &anim->rootMotion;
 }
 
-// From src/Animation/0x007C1550_SyncAlign_SyncAlign.cpp
 // FUNCTION: 0x007C1550
 SyncAlign::SyncAlign(CCCreature *owner)
 {
@@ -32,7 +31,6 @@ SyncAlign::SyncAlign(CCCreature *owner)
     record = 0;
 }
 
-// From src/Animation/0x007C1570_SyncAlign_GetRecord.cpp
 // FUNCTION: 0x007C1570
 SyncRecord *SyncAlign::GetRecord()
 {
@@ -43,7 +41,6 @@ SyncRecord *SyncAlign::GetRecord()
     return record;
 }
 
-// From src/Animation/0x007C15C0_SyncAlign_SetDwarfOffset.cpp
 // FUNCTION: 0x007C15C0
 void SyncAlign::SetDwarfOffset(float value)
 {
@@ -60,7 +57,6 @@ void SyncAlign::SetDwarfOffset(float value)
     }
 }
 
-// From src/Animation/0x007C1600_SyncAlign_SetDwarfOffsetFromTable.cpp
 // FUNCTION: 0x007C1600
 void SyncAlign::SetDwarfOffsetFromTable(unsigned int tableId, int rowId, unsigned int creatureId)
 {
@@ -81,7 +77,6 @@ void SyncAlign::SetDwarfOffsetFromTable(unsigned int tableId, int rowId, unsigne
     }
 }
 
-// From src/Animation/0x007C1690_SyncAlign_SetRate.cpp
 // FUNCTION: 0x007C1690
 void SyncAlign::SetRate(float rate)
 {
@@ -136,7 +131,6 @@ void SyncAlign::SetRate(float rate)
     }
 }
 
-// From src/Animation/0x007C17C0_SyncAlign_UpdateRecord.cpp
 // FUNCTION: 0x007C17C0
 void SyncAlign::UpdateRecord()
 {
@@ -148,7 +142,6 @@ void SyncAlign::UpdateRecord()
     }
 }
 
-// From src/Animation/0x007C1880_SyncAlign_StepToGoal.cpp
 // FUNCTION: 0x007C1880
 unsigned char SyncAlign::StepToGoal(float dt, Math::Vector4f *pos, Quaternion *rot, Math::Vector4f *goalPos,
                                     Quaternion *goalRot, float rateScale, Math::Vector4f *outPos, Quaternion *outRot)
@@ -177,7 +170,6 @@ unsigned char SyncAlign::StepToGoal(float dt, Math::Vector4f *pos, Quaternion *r
     return done;
 }
 
-// From src/Animation/0x007C1A30_SyncAlign_ReverseIfPositive.cpp
 // FUNCTION: 0x007C1A30
 void SyncAlign::ReverseIfPositive()
 {
@@ -189,7 +181,6 @@ void SyncAlign::ReverseIfPositive()
     }
 }
 
-// From src/Animation/0x007C1A60_SyncAlign_RefreshWithPartner.cpp
 // FUNCTION: 0x007C1A60
 void SyncAlign::RefreshWithPartner()
 {
@@ -204,7 +195,6 @@ void SyncAlign::RefreshWithPartner()
     UpdateRecord();
 }
 
-// From src/Animation/0x007C1AA0_SyncAlign_AreBothRatesStopped.cpp
 // FUNCTION: 0x007C1AA0
 bool SyncAlign::AreBothRatesStopped()
 {
@@ -226,7 +216,6 @@ bool SyncAlign::AreBothRatesStopped()
     return recordStopped && partnerStopped;
 }
 
-// From src/Animation/0x007C1B20_SyncAlign_AttachRecord.cpp
 // FUNCTION: 0x007C1B20
 void SyncAlign::AttachRecord(unsigned char useNodes)
 {
@@ -243,7 +232,6 @@ void SyncAlign::AttachRecord(unsigned char useNodes)
     }
 }
 
-// From src/Animation/0x007C1B70_SyncAlign_AdjustRootMotion.cpp
 // FUNCTION: 0x007C1B70
 void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f *position, Quaternion *rotation, Math::Vector4f *outPosition,
                                  Quaternion *outRotation)
@@ -300,7 +288,6 @@ void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f *position, Quaternion 
     record->atGoal = StepToGoal(dt, position, rotation, &goalPos, &goalRot, 1.0f, outPosition, outRotation);
 }
 
-// From src/Animation/0x007C1EA0_SyncAlign_StopPartnerRate.cpp
 // FUNCTION: 0x007C1EA0
 void SyncAlign::StopPartnerRate()
 {
@@ -318,7 +305,6 @@ void SyncAlign::StopPartnerRate()
     }
 }
 
-// From src/Animation/0x007C1EE0_SyncAlign_SyncAlign.cpp
 // FUNCTION: 0x007C1EE0
 SyncAlign::~SyncAlign()
 {

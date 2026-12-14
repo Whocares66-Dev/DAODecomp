@@ -7,7 +7,6 @@
 #include <string.h>
 #include "FreeFunctions.h"
 
-// From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
 // FUNCTION: 0x00A3C030
 void __cdecl CutsceneShake_FillRandom(float *out, int count)
 {
@@ -15,7 +14,6 @@ void __cdecl CutsceneShake_FillRandom(float *out, int count)
         out[i] = static_cast<float>(rand() / (RAND_MAX * 0.5) - 1.0);
 }
 
-// From src/Conversation/0x00A3C0C0_CutsceneShake_CosineInterpolate.cpp
 // FUNCTION: 0x00A3C0C0
 float __cdecl CutsceneShake_CosineInterpolate(float a, float b, float x)
 {
@@ -24,7 +22,6 @@ float __cdecl CutsceneShake_CosineInterpolate(float a, float b, float x)
     return static_cast<float>(f * b + a * (1.0 - f));
 }
 
-// From src/Conversation/0x00A3C110_CutsceneShake_GaussianSmooth.cpp
 // FUNCTION: 0x00A3C110
 void __cdecl CutsceneShake_GaussianSmooth(int count, int width, float *noise, float *out)
 {

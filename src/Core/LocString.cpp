@@ -18,7 +18,6 @@ static inline bool LookupText(CTlkTable *table, unsigned id, unsigned char flag,
     return table->GetString(id, text, 0);
 }
 
-// From src/Core/0x004D1B80_LocString_Reset.cpp
 // FUNCTION: 0x004D1B80
 void LocString::Reset()
 {
@@ -30,7 +29,6 @@ void LocString::Reset()
     isLiteral = 0;
 }
 
-// From src/Core/0x004D1BB0_LocString_SetText.cpp
 // FUNCTION: 0x004D1BB0
 void LocString::SetText(const ECBase::ECString &text)
 {
@@ -40,14 +38,12 @@ void LocString::SetText(const ECBase::ECString &text)
     isLiteral = 1;
 }
 
-// From src/Core/0x004D1BD0_LocString_LocString.cpp
 // FUNCTION: 0x004D1BD0
 LocString::LocString()
 {
     Reset();
 }
 
-// From src/Core/0x004D1C30_LocString_AssignText.cpp
 // FUNCTION: 0x004D1C30
 LocString &LocString::AssignText(const ECBase::ECString &text)
 {
@@ -56,7 +52,6 @@ LocString &LocString::AssignText(const ECBase::ECString &text)
     return *this;
 }
 
-// From src/Core/0x004D1C50_LocString_SetStringId.cpp
 // FUNCTION: 0x004D1C50
 void *LocString::SetStringId(unsigned int stringId)
 {
@@ -65,21 +60,18 @@ void *LocString::SetStringId(unsigned int stringId)
     return this;
 }
 
-// From src/Core/0x004D1C70_LocString_LocString.cpp
 // FUNCTION: 0x004D1C70
 LocString::LocString(unsigned int stringId)
 {
     SetStringId(stringId);
 }
 
-// From src/Core/0x004D1CD0_LocString_LocString.cpp
 // FUNCTION: 0x004D1CD0
 LocString::LocString(const wchar_t *s)
 {
     AssignText(ECBase::ECString(s));
 }
 
-// From src/Core/0x004D1D50_LocString_Resolve.cpp
 // FUNCTION: 0x004D1D50
 void LocString::Resolve() const
 {
@@ -107,7 +99,6 @@ void LocString::Resolve() const
     hasText = 0;
 }
 
-// From src/Core/0x004D1E90_LocString_EnsureResolved.cpp
 // FUNCTION: 0x004D1E90
 unsigned char LocString::EnsureResolved() const
 {
@@ -128,7 +119,6 @@ ECBase::ECString *LocString::GetText() const
     return &text;
 }
 
-// From src/Core/0x004D1ED0_LocString_HasText.cpp
 // FUNCTION: 0x004D1ED0
 int LocString::HasText() const
 {
@@ -142,7 +132,6 @@ int LocString::HasText() const
     return 0;
 }
 
-// From src/Core/0x004D1F00_LocString_operator.cpp
 // FUNCTION: 0x004D1F00
 bool LocString::operator==(const LocString &other) const
 {
@@ -161,7 +150,6 @@ bool LocString::operator==(const LocString &other) const
     return false;
 }
 
-// From src/Core/0x004D1F60_LocString_operator.cpp
 // FUNCTION: 0x004D1F60
 bool LocString::operator!=(const LocString &other) const
 {

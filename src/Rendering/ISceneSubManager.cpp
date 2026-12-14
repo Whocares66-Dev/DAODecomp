@@ -6,13 +6,11 @@
 #include "Renderer/LightManagerDefault.h"
 #include "Renderer/EmitterManager.h"
 
-// From src/Rendering/0x0046C4F0_Graphics_ISceneSubManager_ISceneSubManager.cpp
 // FUNCTION: 0x0046C4F0
 Graphics::ISceneSubManager::ISceneSubManager(int type, ISceneInstance *scene) : kind(type), scene(scene)
 {
 }
 
-// From src/Rendering/0x0046C510_Graphics_ISceneSubManager_ISceneSubManager.cpp
 // FUNCTION: 0x0046C510
 Graphics::ISceneSubManager::~ISceneSubManager()
 {
@@ -33,7 +31,6 @@ Animation::AnimSceneManagerDefault::~AnimSceneManagerDefault()
 {
 }
 
-// From src/Rendering/0x0046C620_Graphics_ISceneSubManager_Create.cpp
 // FUNCTION: 0x0046C620
 Graphics::ISceneSubManager *Graphics::ISceneSubManager::Create(int kind, ISceneInstance *scene)
 {

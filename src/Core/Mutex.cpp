@@ -1,7 +1,6 @@
 #include "PCH/CorePCH.h"
 #include "Multithreading/Mutex.h"
 
-// From src/Core/0x004CB280_Multithreading_Mutex_Mutex.cpp
 // FUNCTION: 0x004CB280
 Multithreading::Mutex::Mutex(bool recursive, int unused)
 {
@@ -12,7 +11,6 @@ Multithreading::Mutex::Mutex(bool recursive, int unused)
     }
 }
 
-// From src/Core/0x004CB2B0_Multithreading_Mutex_Lock.cpp
 // FUNCTION: 0x004CB2B0
 bool Multithreading::Mutex::Lock(int timeout)
 {
@@ -33,7 +31,6 @@ bool Multithreading::Mutex::Lock(int timeout)
     return true;
 }
 
-// From src/Core/0x004CB300_Multithreading_Mutex_Unlock.cpp
 // FUNCTION: 0x004CB300
 bool Multithreading::Mutex::Unlock()
 {
@@ -42,7 +39,6 @@ bool Multithreading::Mutex::Unlock()
     return true;
 }
 
-// From src/Core/0x004CB310_Multithreading_Mutex_Mutex.cpp
 // FUNCTION: 0x004CB310
 Multithreading::Mutex::~Mutex()
 {

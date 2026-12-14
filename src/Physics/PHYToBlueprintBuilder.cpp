@@ -413,7 +413,6 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalFlags(unsigned flags
 
 namespace Physics
 {
-// From src/Physics/0x005AF1F0_Physics_JointPrototype_JointPrototype.cpp
 // FUNCTION: 0x005AF1F0
 JointPrototype::~JointPrototype()
 {
@@ -482,7 +481,6 @@ Physics::PrismaticJointPrototype::PrismaticJointPrototype() : JointPrototype()
 {
 }
 
-// From src/Physics/0x005AF3D0_Physics_BoxShapePrototype_BoxShapePrototype.cpp
 // FUNCTION: 0x005AF3D0
 Physics::BoxShapePrototype::BoxShapePrototype()
     : Physics::ShapePrototype(GraphicsStructures::kBoxShape, Math::Vector4f(0.0f, 0.0f, 0.0f, 1.0f),

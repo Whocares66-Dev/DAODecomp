@@ -86,7 +86,6 @@ static inline void FormatLineId(unsigned int id, ECBase::ECString &name)
     ECBase::ECString::Format(&name, L"StringID_%d.___", id);
 }
 
-// From src/Conversation/0x007EED30_Conversation_BeginOnce.cpp
 // FUNCTION: 0x007EED30
 bool Conversation::BeginOnce()
 {
@@ -100,7 +99,6 @@ bool Conversation::BeginOnce()
     return result;
 }
 
-// From src/Conversation/0x007EED70_Conversation_LeaveDialogueMode.cpp
 // FUNCTION: 0x007EED70
 bool Conversation::LeaveDialogueMode(bool endConversation)
 {
@@ -119,7 +117,6 @@ bool Conversation::LeaveDialogueMode(bool endConversation)
     return true;
 }
 
-// From src/Conversation/0x007EEDC0_Conversation_RunAction.cpp
 // FUNCTION: 0x007EEDC0
 bool Conversation::RunAction(const wchar_t *script, int scriptParameter, const wchar_t *plotGuid, int plotFlag,
                              unsigned char plotValue)
@@ -157,7 +154,6 @@ bool Conversation::RunAction(const wchar_t *script, int scriptParameter, const w
 
 // FUNCTION: 0x007EEF50 std::_Uninit_copy<Conversation::Participant*,Conversation::Participant*,std::allocator<Conversation::Participant>>
 
-// From src/Conversation/0x007EEF90_ConversationFile_EndPlotGuid.cpp
 // FUNCTION: 0x007EEF90
 const wchar_t *ConversationFile::EndPlotGuid()
 {
@@ -174,7 +170,6 @@ const wchar_t *ConversationFile::EndPlotGuid()
     return L"";
 }
 
-// From src/Conversation/0x007EF010_ConversationFile_EndScript.cpp
 // FUNCTION: 0x007EF010
 const wchar_t *ConversationFile::EndScript()
 {
@@ -193,7 +188,6 @@ const wchar_t *ConversationFile::EndScript()
     return L"";
 }
 
-// From src/Conversation/0x007EF090_Conversation_PlotConditionHolds.cpp
 // FUNCTION: 0x007EF090
 bool Conversation::PlotConditionHolds(const ECBase::ECString &plotGuid, int flag, bool expected)
 {
@@ -218,7 +212,6 @@ static inline bool IsConversation(const ConversationFile &file)
     return file.IsValid() && file.data->fileType == 0x564e4f43 && file.data->fileVersion == 0x312e3056;
 }
 
-// From src/Conversation/0x007EF150_Conversation_HasConvHeader.cpp
 // FUNCTION: 0x007EF150
 int ConversationFile::HasConvHeader()
 {
@@ -227,7 +220,6 @@ int ConversationFile::HasConvHeader()
     return 0;
 }
 
-// From src/Conversation/0x007EF190_ConversationFile_EndPlotFlag.cpp
 // FUNCTION: 0x007EF190
 int ConversationFile::EndPlotFlag()
 {
@@ -244,7 +236,6 @@ int ConversationFile::EndPlotFlag()
     return 0;
 }
 
-// From src/Conversation/0x007EF210_ConversationFile_EndPlotTest.cpp
 // FUNCTION: 0x007EF210
 unsigned char ConversationFile::EndPlotTest()
 {
@@ -263,7 +254,6 @@ unsigned char ConversationFile::EndPlotTest()
     return 1;
 }
 
-// From src/Conversation/0x007EF290_ConversationFile_EndScriptParameter.cpp
 // FUNCTION: 0x007EF290
 int ConversationFile::EndScriptParameter()
 {
@@ -282,7 +272,6 @@ int ConversationFile::EndScriptParameter()
     return 0;
 }
 
-// From src/Conversation/0x007EF310_Conversation_Open.cpp
 // FUNCTION: 0x007EF310
 unsigned char Conversation::Open(unsigned int ownerId, unsigned int otherId, const ECBase::ECString *dlgName)
 {
@@ -305,7 +294,6 @@ unsigned char Conversation::Open(unsigned int ownerId, unsigned int otherId, con
     return false;
 }
 
-// From src/Conversation/0x007EF400_Conversation_FindParticipant.cpp
 // FUNCTION: 0x007EF400
 Conversation::Participant *Conversation::FindParticipant(unsigned int participantId)
 {
@@ -317,7 +305,6 @@ Conversation::Participant *Conversation::FindParticipant(unsigned int participan
     return 0;
 }
 
-// From src/Conversation/0x007EF4C0_Conversation_GetStartingListCount.cpp
 // FUNCTION: 0x007EF4C0
 unsigned int ConversationFile::GetStartingListCount()
 {
@@ -333,7 +320,6 @@ unsigned int ConversationFile::GetStartingListCount()
     return 0;
 }
 
-// From src/Conversation/0x007EF520_Conversation_GetLineText.cpp
 // FUNCTION: 0x007EF520
 LocString ConversationFile::GetLineText(unsigned int line)
 {
@@ -357,7 +343,6 @@ const unsigned int *ConversationFile::LineChildren(unsigned int line)
     return Gff4::StructReader::ListPointer::EntriesAt<unsigned int>(list.data, list.offset);
 }
 
-// From src/Conversation/0x007EF660_Conversation_IsLineAmbient.cpp
 // FUNCTION: 0x007EF660
 bool ConversationFile::IsLineAmbient(unsigned int line)
 {
@@ -405,7 +390,6 @@ unsigned char ConversationFile::LineCondPlotTest(unsigned int line)
     return true;
 }
 
-// From src/Conversation/0x007EF850_Conversation_GetLineConditionScript.cpp
 // FUNCTION: 0x007EF850
 const wchar_t *ConversationFile::GetLineConditionScript(unsigned int line)
 {
@@ -434,7 +418,6 @@ int ConversationFile::GetLineConditionScriptParameter(unsigned int line)
     return 0;
 }
 
-// From src/Conversation/0x007EF970_Conversation_GetLineActionPlotGuid.cpp
 // FUNCTION: 0x007EF970
 const wchar_t *ConversationFile::GetLineActionPlotGuid(unsigned int line)
 {
@@ -448,7 +431,6 @@ const wchar_t *ConversationFile::GetLineActionPlotGuid(unsigned int line)
     return L"";
 }
 
-// From src/Conversation/0x007EFA00_Conversation_GetLineActionPlotFlag.cpp
 // FUNCTION: 0x007EFA00
 int ConversationFile::GetLineActionPlotFlag(unsigned int line)
 {
@@ -462,7 +444,6 @@ int ConversationFile::GetLineActionPlotFlag(unsigned int line)
     return 0;
 }
 
-// From src/Conversation/0x007EFA90_Conversation_GetLineActionPlotTest.cpp
 // FUNCTION: 0x007EFA90
 unsigned char ConversationFile::GetLineActionPlotTest(unsigned int line)
 {
@@ -476,7 +457,6 @@ unsigned char ConversationFile::GetLineActionPlotTest(unsigned int line)
     return 1;
 }
 
-// From src/Conversation/0x007EFB10_Conversation_GetLineActionScript.cpp
 // FUNCTION: 0x007EFB10
 const wchar_t *ConversationFile::GetLineActionScript(unsigned int line)
 {
@@ -505,7 +485,6 @@ int ConversationFile::GetLineActionScriptParameter(unsigned int line)
     return 0;
 }
 
-// From src/Conversation/0x007EFC30_Conversation_LineHasCut.cpp
 // FUNCTION: 0x007EFC30
 bool ConversationFile::LineHasCut(int line)
 {
@@ -514,7 +493,6 @@ bool ConversationFile::LineHasCut(int line)
     return v->offset != 0xFFFFFFFF;
 }
 
-// From src/Conversation/0x007EFC70_Conversation_IsLineSkip.cpp
 // FUNCTION: 0x007EFC70
 bool ConversationFile::IsLineSkip(int line)
 {
@@ -573,7 +551,6 @@ bool ConversationFile::GetLineStageAtCurrentLocation(unsigned int line)
     return v != 0;
 }
 
-// From src/Conversation/0x007EFE90_Conversation_GetLineActiveCount.cpp
 // FUNCTION: 0x007EFE90
 unsigned int ConversationFile::GetLineActiveCount(unsigned int line)
 {
@@ -592,7 +569,6 @@ static inline unsigned int ReadActiveValue(const Gff4::StructReader &entry, unsi
     return entry.ReadDword(field, defaultValue);
 }
 
-// From src/Conversation/0x007EFEF0_Conversation_GetLineActiveKeyTag.cpp
 // FUNCTION: 0x007EFEF0
 const wchar_t *ConversationFile::GetLineActiveKeyTag(unsigned int line, unsigned int index)
 {
@@ -600,7 +576,6 @@ const wchar_t *ConversationFile::GetLineActiveKeyTag(unsigned int line, unsigned
     return ReadActiveKey(ReadLineActiveList(GetLine(line)).GetStructElement(index), &defaultValue);
 }
 
-// From src/Conversation/0x007EFF80_Conversation_GetLineActiveValueTag.cpp
 // FUNCTION: 0x007EFF80
 int ConversationFile::GetLineActiveValueTag(unsigned int line, unsigned int index)
 {
@@ -615,7 +590,6 @@ static inline unsigned int LineCount(const ConversationFile &image)
     return root.GetListPtrById(Gff4::FieldId::ConversationLineList).Count();
 }
 
-// From src/Conversation/0x007F0010_Conversation_GetLineCount.cpp
 // FUNCTION: 0x007F0010
 int Conversation::GetLineCount()
 {
@@ -639,14 +613,12 @@ bool Conversation::GetRevertAnim(unsigned int index)
     return v != 0;
 }
 
-// From src/Conversation/0x007F00F0_Conversation_GetLineLocString.cpp
 // FUNCTION: 0x007F00F0
 LocString Conversation::GetLineLocString(unsigned int line)
 {
     return dlgImage.GetLineText(line);
 }
 
-// From src/Conversation/0x007F0120_Conversation_GetLineIcon.cpp
 // FUNCTION: 0x007F0120
 int Conversation::GetLineIcon(int lineIndex)
 {
@@ -654,7 +626,6 @@ int Conversation::GetLineIcon(int lineIndex)
     return Gff4::DwordById(dlgImage.GetLine(lineIndex), Gff4::FieldId::ConversationLineIcon, value);
 }
 
-// From src/Conversation/0x007F0170_Conversation_GetLineStageName.cpp
 // FUNCTION: 0x007F0170
 const wchar_t *Conversation::GetLineStageName(int lineIndex)
 {
@@ -662,7 +633,6 @@ const wchar_t *Conversation::GetLineStageName(int lineIndex)
     return Gff4::StringPtrById(dlgImage.GetLine(lineIndex), Gff4::FieldId::ConversationStageName, &defaultValue);
 }
 
-// From src/Conversation/0x007F01C0_Conversation_GetLineSlideShowTexture.cpp
 // FUNCTION: 0x007F01C0
 const wchar_t *Conversation::GetLineSlideShowTexture(int lineIndex)
 {
@@ -671,7 +641,6 @@ const wchar_t *Conversation::GetLineSlideShowTexture(int lineIndex)
                                &defaultValue);
 }
 
-// From src/Conversation/0x007F0210_Conversation_LineSpeaker.cpp
 // FUNCTION: 0x007F0210
 unsigned int Conversation::LineSpeaker(unsigned int lineIndex)
 {
@@ -684,7 +653,6 @@ unsigned int Conversation::LineSpeaker(unsigned int lineIndex)
     return result;
 }
 
-// From src/Conversation/0x007F02F0_Conversation_LineListener.cpp
 // FUNCTION: 0x007F02F0
 unsigned int Conversation::LineListener(unsigned int index)
 {
@@ -697,7 +665,6 @@ unsigned int Conversation::LineListener(unsigned int index)
     return result;
 }
 
-// From src/Conversation/0x007F03D0_Conversation_GetLineSpeakerTag.cpp
 // FUNCTION: 0x007F03D0
 const wchar_t *Conversation::GetLineSpeakerTag(int lineIndex)
 {
@@ -705,7 +672,6 @@ const wchar_t *Conversation::GetLineSpeakerTag(int lineIndex)
     return Gff4::StringPtrById(dlgImage.GetLine(lineIndex), Gff4::FieldId::ConversationLineSpeaker, &defaultValue);
 }
 
-// From src/Conversation/0x007F0420_Conversation_RunLineConditionScript.cpp
 // FUNCTION: 0x007F0420
 bool Conversation::RunLineConditionScript(int line)
 {
@@ -732,7 +698,6 @@ bool Conversation::RunLineConditionScript(int line)
     return result;
 }
 
-// From src/Conversation/0x007F0560_Conversation_RunLineAction.cpp
 // FUNCTION: 0x007F0560
 bool Conversation::RunLineAction(int line)
 {
@@ -741,7 +706,6 @@ bool Conversation::RunLineAction(int line)
                      d->GetLineActionPlotGuid(line), d->GetLineActionPlotFlag(line), d->GetLineActionPlotTest(line));
 }
 
-// From src/Conversation/0x007F05B0_Conversation_WasLineUsedThisConversation.cpp
 // FUNCTION: 0x007F05B0
 bool Conversation::WasLineUsedThisConversation(unsigned int line)
 {
@@ -753,7 +717,6 @@ bool Conversation::WasLineUsedThisConversation(unsigned int line)
     return false;
 }
 
-// From src/Conversation/0x007F0620_Conversation_ApplyLineActiveSwitches.cpp
 // FUNCTION: 0x007F0620
 void Conversation::ApplyLineActiveSwitches(int line, int phase)
 {
@@ -805,7 +768,6 @@ void Conversation::ApplyLineActiveSwitches(int line, int phase)
     }
 }
 
-// From src/Conversation/0x007F0770_Conversation_MarkParticipantForRemoval.cpp
 // FUNCTION: 0x007F0770
 void Conversation::MarkParticipantForRemoval(unsigned int objectId)
 {
@@ -816,7 +778,6 @@ void Conversation::MarkParticipantForRemoval(unsigned int objectId)
     }
 }
 
-// From src/Conversation/0x007F0790_Conversation_ReleaseParticipant.cpp
 // FUNCTION: 0x007F0790
 bool Conversation::ReleaseParticipant(unsigned int objectId)
 {
@@ -856,7 +817,6 @@ bool Conversation::ReleaseParticipant(unsigned int objectId)
     return false;
 }
 
-// From src/Conversation/0x007F0870_Conversation_ReleaseAllParticipants.cpp
 // FUNCTION: 0x007F0870
 bool Conversation::ReleaseAllParticipants(bool onlyMarked)
 {
@@ -872,7 +832,6 @@ bool Conversation::ReleaseAllParticipants(bool onlyMarked)
     return result;
 }
 
-// From src/Conversation/0x007F0930_Conversation_HasParticipant.cpp
 // FUNCTION: 0x007F0930
 bool Conversation::HasParticipant(unsigned int objectId)
 {
@@ -933,7 +892,6 @@ CutscenePlayer *Conversation::MakeLineCutscene(int lineId)
     return player;
 }
 
-// From src/Conversation/0x007F0C80_Conversation_WasLineSeenInGame.cpp
 // FUNCTION: 0x007F0C80
 bool Conversation::WasLineSeenInGame(int line)
 {
@@ -952,7 +910,6 @@ bool Conversation::WasLineSeenInGame(int line)
     return false;
 }
 
-// From src/Conversation/0x007F0D30_Conversation_IsLineAvailable.cpp
 // FUNCTION: 0x007F0D30
 bool Conversation::IsLineAvailable(unsigned int line)
 {
@@ -976,7 +933,6 @@ bool Conversation::IsLineAvailable(unsigned int line)
 
 // FUNCTION: 0x007F0E80 ECBase::ECDynArray<Conversation::Participant>::RemoveAt
 
-// From src/Conversation/0x007F0F50_Conversation_Conversation.cpp
 // FUNCTION: 0x007F0F50
 Conversation::~Conversation()
 {
@@ -1037,7 +993,6 @@ static inline unsigned int LineLabel(const Gff4::ListPtr &list, unsigned int lin
 static const unsigned int EntryLabel = 0x5952544e; // NTRY
 static const unsigned int ReplyLabel = 0x594c5052; // RPLY
 
-// From src/Conversation/0x007F1100_Conversation_FirstAvailable.cpp
 // FUNCTION: 0x007F1100
 int Conversation::FirstAvailable(unsigned int count, const unsigned int *lines)
 {
@@ -1052,7 +1007,6 @@ int Conversation::FirstAvailable(unsigned int count, const unsigned int *lines)
     return -1;
 }
 
-// From src/Conversation/0x007F11F0_Conversation_FirstAvailableReply.cpp
 // FUNCTION: 0x007F11F0
 int Conversation::FirstAvailableReply(unsigned int count, const unsigned int *lines)
 {
@@ -1067,7 +1021,6 @@ int Conversation::FirstAvailableReply(unsigned int count, const unsigned int *li
     return -1;
 }
 
-// From src/Conversation/0x007F12E0_Conversation_RemoveMarkedParticipants.cpp
 // FUNCTION: 0x007F12E0
 void Conversation::RemoveMarkedParticipants()
 {
@@ -1084,7 +1037,6 @@ void Conversation::RemoveMarkedParticipants()
     }
 }
 
-// From src/Conversation/0x007F1370_Conversation_RemoveParticipant.cpp
 // FUNCTION: 0x007F1370
 void Conversation::RemoveParticipant(unsigned int creatureId)
 {
@@ -1098,7 +1050,6 @@ void Conversation::RemoveParticipant(unsigned int creatureId)
 
 // FUNCTION: 0x007F13F0 std::vector<Conversation::Participant>::resize
 
-// From src/Conversation/0x007F14D0_Conversation_FirstAvailableStart.cpp
 // FUNCTION: 0x007F14D0
 int Conversation::FirstAvailableStart()
 {
@@ -1132,7 +1083,6 @@ void Conversation::MarkLineUsedThisConversation(unsigned int line)
 
 // FUNCTION: 0x007F16B0 std::vector<Conversation::Participant>::resize
 
-// From src/Conversation/0x007F1700_Conversation_MarkLineSeenInGame.cpp
 // FUNCTION: 0x007F1700
 void Conversation::MarkLineSeenInGame(int line)
 {
@@ -1155,7 +1105,6 @@ template <> ECBase::ECDynArray<Conversation::Participant>::ECDynArray(unsigned i
         resize(count);
 }
 
-// From src/Conversation/0x007F1850_Conversation_Conversation.cpp
 // FUNCTION: 0x007F1850
 Conversation::Conversation()
     : dlgImage(0, 0), ownerId(0xffffffff), otherId(0xffffffff), playerId(0xffffffff), dialogueModeEntered(false),
@@ -1164,7 +1113,6 @@ Conversation::Conversation()
 {
 }
 
-// From src/Conversation/0x007F1910_Conversation_Advance.cpp
 // FUNCTION: 0x007F1910
 bool Conversation::Advance(int reply)
 {
@@ -1214,7 +1162,6 @@ bool Conversation::Advance(int reply)
     return PlayLine(avail);
 }
 
-// From src/Conversation/0x007F19E0_Conversation_AddParticipant.cpp
 // FUNCTION: 0x007F19E0
 void Conversation::AddParticipant(unsigned int objectId)
 {
@@ -1305,7 +1252,6 @@ bool Conversation::OfferReplies(int line)
     return true;
 }
 
-// From src/Conversation/0x007F1E90_Conversation_BindParticipant.cpp
 // FUNCTION: 0x007F1E90
 bool Conversation::BindParticipant(unsigned int objectId)
 {
@@ -1437,7 +1383,6 @@ bool Conversation::PlayLine(int line)
     return true;
 }
 
-// From src/Conversation/0x007F2210_Conversation_Start.cpp
 // FUNCTION: 0x007F2210
 bool Conversation::Start()
 {
@@ -1479,7 +1424,6 @@ bool Conversation::Start()
 // 0x005C5E80 (xor al,al; ret) is an ICF-folded stub standing for both "logging enabled" and "logging suppressed" in
 // different callers.
 
-// From src/Conversation/0x007F2370_Conversation_PlayStartLine.cpp
 // FUNCTION: 0x007F2370
 bool Conversation::PlayStartLine()
 {
@@ -1518,7 +1462,6 @@ static inline SmartData::Attribute<unsigned int, ObjectIDMemberLookup> *GetParty
     return &party->leader;
 }
 
-// From src/Conversation/0x007F2460_Conversation_BindObjectForScene.cpp
 // FUNCTION: 0x007F2460
 void Conversation::BindObjectForScene(CCObject *object)
 {
@@ -1591,7 +1534,6 @@ void Conversation::BindObjectForScene(CCObject *object)
     }
 }
 
-// From src/Conversation/0x007F26F0_Conversation_SendAmbientContinue.cpp
 // FUNCTION: 0x007F26F0
 void __cdecl Conversation::SendAmbientContinue(CCCreature *creature)
 {
@@ -1633,7 +1575,6 @@ void Conversation::BindObjectForSceneByObjectId(unsigned int objectId)
     }
 }
 
-// From src/Conversation/0x007F2800_Conversation_ReleaseObjectFromScene.cpp
 // FUNCTION: 0x007F2800
 void __cdecl Conversation::ReleaseObjectFromScene(CCObject *object)
 {
@@ -1728,7 +1669,6 @@ void __cdecl Conversation::ReleaseObjectFromScene(CCObject *object)
     }
 }
 
-// From src/Conversation/0x007F2B70_Conversation_BuildVoiceOverName.cpp
 // FUNCTION: 0x007F2B70
 void Conversation::BuildVoiceOverName(int lineStrref, const ECBase::ECString &bankName, ECBase::ECString *outEventPath,
                                       ECBase::ECString *outLineName)
@@ -1765,7 +1705,6 @@ void Conversation::ReleaseObjectFromSceneByObjectId(unsigned int objectId)
     }
 }
 
-// From src/Conversation/0x007F2D80_Conversation_ResolveObjectTag.cpp
 // FUNCTION: 0x007F2D80
 int __cdecl Conversation::ResolveObjectTag(const ECBase::ECString &tag, int ownerId, int includeInactive, int index,
                                            unsigned char *foundFlag)

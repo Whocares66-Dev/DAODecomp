@@ -19,7 +19,6 @@ void GlobalContext::Invoke()
     data = 0;
 }
 
-// From src/ThirdParty_PhysX/0x00AD8FB0_FUN_00AD8FB0.cpp
 // FUNCTION: 0x00AD8FB0
 void FUN_00AD8FB0()
 {
@@ -32,7 +31,6 @@ namespace ECMemory
 void *DAT_00C3EC64 = 0;
 int DAT_00C3EC58 = 0;
 
-// From src/ThirdParty_PhysX/0x00AD8FE0_FUN_00AD8FE0.cpp
 // FUNCTION: 0x00AD8FE0
 void FUN_00AD8FE0()
 {

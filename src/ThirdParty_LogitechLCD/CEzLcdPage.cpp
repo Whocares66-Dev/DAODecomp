@@ -97,7 +97,6 @@ CLCDBase *CLCDCollection::AddText(int kind, int size, unsigned align, int width,
 
 // Creates a CLCDBitmap of the given size at origin 0,0 and adds it to the
 // collection.
-// From src/ThirdParty_LogitechLCD/0x008980A0_FUN_008980A0.cpp
 // FUNCTION: 0x008980A0
 CLCDBitmap *CLCDCollection::AddBitmap(int w, int h)
 {
@@ -110,7 +109,6 @@ CLCDBitmap *CLCDCollection::AddBitmap(int w, int h)
 }
 
 // Initializes an LCD page and clears its current and previous button states.
-// From src/ThirdParty_LogitechLCD/0x00898220_FUN_00898220.cpp
 // FUNCTION: 0x00898220
 CEzLcdPage::CEzLcdPage(CEzLcd *parent, int width, int height)
 {
@@ -125,7 +123,6 @@ CEzLcdPage::CEzLcdPage(CEzLcd *parent, int width, int height)
 }
 
 // Deletes each display object owned by the page.
-// From src/ThirdParty_LogitechLCD/0x008982C0_FUN_008982C0.cpp
 // FUNCTION: 0x008982C0
 CEzLcdPage::~CEzLcdPage()
 {
@@ -213,7 +210,6 @@ int CEzLcdPage::SetVisible(int handle, int visible)
     return 0x80004005;
 }
 
-// From src/ThirdParty_LogitechLCD/0x00898550_FUN_00898550.cpp
 // FUNCTION: 0x00898550
 int CEzLcdPage::SetText(int handle, const wchar_t *text)
 {

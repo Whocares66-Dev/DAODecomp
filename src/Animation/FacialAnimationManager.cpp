@@ -51,7 +51,6 @@ void *__cdecl FacialAnimation::FacialAnimationManager::AllocateDebug(unsigned in
     return Allocate(size);
 }
 
-// From src/Animation/0x0084C630_FacialAnimation_FacialAnimationManager_Free.cpp
 // FUNCTION: 0x0084C630
 void __cdecl FacialAnimation::FacialAnimationManager::Free(void *p, unsigned int size)
 {
@@ -519,7 +518,6 @@ bool FacialAnimation::FacialAnimationManager::LoadAnimSetFromResource(ECBase::EC
     return true;
 }
 
-// From src/Animation/0x0084DCB0_FacialAnimation_FacialAnimationManager_Get.cpp
 // FUNCTION: 0x0084DCB0
 FacialAnimation::FacialAnimationManager *FacialAnimation::FacialAnimationManager::Get()
 {

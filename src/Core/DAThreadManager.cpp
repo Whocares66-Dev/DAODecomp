@@ -31,21 +31,18 @@ Multithreading::ThreadManager *Multithreading::ThreadManager::Create()
     return local;
 }
 
-// From src/Core/0x00401000_Eclipse_DAThreadManager_DAThreadManager.cpp
 // FUNCTION: 0x00401000
 Eclipse::DAThreadManager::DAThreadManager()
 {
     multithreaded = 1;
 }
 
-// From src/Core/0x00401020_Eclipse_DAThreadManager_IsMultithreaded.cpp
 // FUNCTION: 0x00401020
 bool Eclipse::DAThreadManager::IsMultithreaded()
 {
     return multithreaded;
 }
 
-// From src/Core/0x00401030_Eclipse_DAThreadManager_DAThreadManager.cpp
 // FUNCTION: 0x00401030
 Eclipse::DAThreadManager::~DAThreadManager()
 {

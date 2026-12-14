@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x00586270..0x00586B20 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// From src/Rendering/0x00458EB0_SetGraphicsDetailLevel.cpp
 // Candidate for 0x00458EB0 SetGraphicsDetailLevel.
 
 #include "PCH/GraphicsPCH.h"
@@ -44,7 +43,6 @@ extern float g_creatureShowDistance;
 
 static const float s_maxTimeStep = 0.05f;
 
-// From src/Rendering/0x00586270_GraphicsStructures_ClothWindChannel_Advance.cpp
 // FUNCTION: 0x00586270
 void GraphicsStructures::ClothWindChannel::Advance(float dt, float response, float limit)
 {
@@ -75,7 +73,6 @@ void GraphicsStructures::ClothWindChannel::Advance(float dt, float response, flo
     value += step;
 }
 
-// From src/Rendering/0x005863E0_GraphicsStructures_ClothWindChannel_Reset.cpp
 // FUNCTION: 0x005863E0
 void GraphicsStructures::ClothWindChannel::Reset(float value)
 {
@@ -85,7 +82,6 @@ void GraphicsStructures::ClothWindChannel::Reset(float value)
     this->lastDt = 0.0f;
 }
 
-// From src/Rendering/0x00586400_GraphicsStructures_ClothWind_SetStrength.cpp
 // FUNCTION: 0x00586400
 void GraphicsStructures::ClothWind::SetStrength(float strength)
 {
@@ -137,7 +133,6 @@ void GraphicsStructures::ClothWind::SetUseWorldWindParameters(bool enabled)
     this->useWorldWindParameters = enabled;
 }
 
-// From src/Rendering/0x00586490_GraphicsStructures_ClothWind_ReleaseSampler.cpp
 // FUNCTION: 0x00586490
 void GraphicsStructures::ClothWind::ReleaseSampler()
 {
@@ -156,7 +151,6 @@ void GraphicsStructures::ClothWind::ReleaseSampler()
     }
 }
 
-// From src/Rendering/0x005864E0_GraphicsStructures_ClothWind_Reset.cpp
 // FUNCTION: 0x005864E0
 void GraphicsStructures::ClothWind::Reset()
 {
@@ -195,7 +189,6 @@ float *GraphicsStructures::ClothWind::GetWindVector(float *out)
     return out;
 }
 
-// From src/Rendering/0x004D4FF0_TransformPositionInPlace.cpp
 // Candidate for 0x004D4FF0 TransformPositionInPlace.
 
 namespace Homogeneous

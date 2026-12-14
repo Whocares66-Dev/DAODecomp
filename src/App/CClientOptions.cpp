@@ -141,14 +141,12 @@ bool __cdecl CClientOptions::CompareResolutions(const std::pair<int, int> &a, co
     return !result;
 }
 
-// From src/Messaging/0x005DD6D0_SetClientOptionMessage_GetType.cpp
 // FUNCTION: 0x005DD6D0
 Messages::ClassInfo *SetClientOptionMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x005DD710_RestoreDefaultsMessage_GetType.cpp
 // FUNCTION: 0x005DD710
 Messages::ClassInfo *RestoreDefaultsMessage::GetType() const
 {
@@ -563,8 +561,6 @@ void CClientOptions::ApplyChangedOptions()
         }
     }
 }
-
-// From src/App/0x005E3980_CClientOptions_BuildRefreshRateChoices.cpp
 
 // FUNCTION: 0x005E34E0 ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
 

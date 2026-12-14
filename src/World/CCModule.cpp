@@ -133,7 +133,6 @@ ArrivalPoint::ArrivalPoint()
     facing.z = 0.0f;
 }
 
-// From src/World/0x005FE140_CCModule_DropAreaList.cpp
 // FUNCTION: 0x005FE140
 void CCModule::DropAreaList()
 {
@@ -144,7 +143,6 @@ void CCModule::DropAreaList()
     }
 }
 
-// From src/World/0x005FE170_CCModule_CreateAreaList.cpp
 // FUNCTION: 0x005FE170
 void CCModule::CreateAreaList(const ResRef *name)
 {
@@ -154,7 +152,6 @@ void CCModule::CreateAreaList(const ResRef *name)
     }
 }
 
-// From src/World/0x005FE200_CCModule_UpdateAreaList.cpp
 // FUNCTION: 0x005FE200
 void CCModule::UpdateAreaList()
 {
@@ -168,14 +165,12 @@ void CCModule::UpdateAreaList()
     }
 }
 
-// From src/World/0x005FE230_CCModule_LoadAreas.cpp
 // FUNCTION: 0x005FE230
 int CCModule::LoadAreas()
 {
     return areaList->LoadAreas();
 }
 
-// From src/World/0x005FE240_CCModule_GetDebugString.cpp
 // FUNCTION: 0x005FE240
 void CCModule::GetDebugString(ECBase::ECString *out)
 {
@@ -183,7 +178,6 @@ void CCModule::GetDebugString(ECBase::ECString *out)
     *out = out->operator+(L" ResRef:") + name;
 }
 
-// From src/Resources/0x005FE2E0_CResIFO_CResIFO.cpp
 // FUNCTION: 0x005FE2E0
 CResIFO::CResIFO(const ResRef *arg) : CResGFF(0x7de, L"IFO ", arg)
 {
@@ -196,14 +190,12 @@ void Gff4::Block::WriteVector4AlignedAt(unsigned int offset, const __m128 *sourc
     *(__m128 *)(data + offset) = *source;
 }
 
-// From src/World/0x005FE460_CCModule_RestoreStateOnAreas.cpp
 // FUNCTION: 0x005FE460
 void CCModule::RestoreStateOnAreas()
 {
     areaList->RestoreStateOnAreas();
 }
 
-// From src/World/0x005FE470_CCModule_CurrentArea.cpp
 // FUNCTION: 0x005FE470
 CCArea *CCModule::CurrentArea()
 {
@@ -226,7 +218,6 @@ CCArea *CCModule::CurrentArea()
 
 // FUNCTION: 0x005FE5E0 ECBase::ECDynArray<TagIndexEntry>::At
 
-// From src/Resources/0x005FE630_Gff4_BlockRef_SetVector3.cpp
 // FUNCTION: 0x005FE630
 void Gff4::BlockRef::SetVector3(unsigned int label, Math::Vector4f *value)
 {
@@ -256,7 +247,6 @@ inline __declspec(noinline) float *CopyVector3(float *out, Block *file, unsigned
 
 } // namespace Gff4
 
-// From src/World/0x005FE800_CCModule_Update.cpp
 // FUNCTION: 0x005FE800
 int CCModule::Update(float dt)
 {
@@ -272,7 +262,6 @@ int CCModule::Update(float dt)
     return 1;
 }
 
-// From src/World/0x005FE840_CCModule_RunEventScript.cpp
 // FUNCTION: 0x005FE840
 void CCModule::RunEventScript(CScriptEvent *ev, ECBase::ECString *script, bool fire)
 {
@@ -286,7 +275,6 @@ void CCModule::RunEventScript(CScriptEvent *ev, ECBase::ECString *script, bool f
     currentEvent = prev;
 }
 
-// From src/World/0x005FE8A0_CCModule_FindEventListener.cpp
 // FUNCTION: 0x005FE8A0
 EventListener *CCModule::FindEventListener(unsigned int eventId)
 {
@@ -322,14 +310,12 @@ float *Gff4::Block::ReadVector3Checked(float *out, unsigned int offset, TypeWord
     return out;
 }
 
-// From src/Core/0x005FEAD0_ECBase_ECDynArray_GetCount.cpp
 // FUNCTION: 0x005FEAD0
 unsigned CSAreaList::GetEntryCount()
 {
     return entries.InlineSize();
 }
 
-// From src/World/0x005FEB00_CCModule_RunEventScripts.cpp
 // FUNCTION: 0x005FEB00
 void CCModule::RunEventScripts(CScriptEvent *event)
 {
@@ -466,7 +452,6 @@ void CCModule::WriteToSave()
     }
 }
 
-// From src/World/0x005FF010_CCModule_ReadScriptVariablesFromCifs.cpp
 // FUNCTION: 0x005FF010
 void CCModule::ReadScriptVariablesFromCifs()
 {
@@ -486,7 +471,6 @@ void CCModule::ReadScriptVariablesFromCifs()
     }
 }
 
-// From src/World/0x005FF100_CCModule_ReadRimTreesFromCifs.cpp
 // FUNCTION: 0x005FF100
 void CCModule::ReadRimTreesFromCifs(Gff4::StructReader *reader)
 {
@@ -517,7 +501,6 @@ void CCModule::ReadRimTreesFromCifs(Gff4::StructReader *reader)
 
 static const unsigned int MaxTagLength = 64;
 
-// From src/World/0x005FF370_CCModule_FindTagIndex.cpp
 // FUNCTION: 0x005FF370
 unsigned int CCModule::FindTagIndex(const wchar_t *tag)
 {
@@ -542,7 +525,6 @@ unsigned int CCModule::FindTagIndex(const wchar_t *tag)
     return lo;
 }
 
-// From src/World/0x005FF450_CCModule_ForScript_GetObjectByTag.cpp
 // FUNCTION: 0x005FF450
 int CCModule::ForScript_GetObjectByTag(const ECBase::ECString *tag, int offset)
 {
@@ -559,7 +541,6 @@ int CCModule::ForScript_GetObjectByTag(const ECBase::ECString *tag, int offset)
     return -1;
 }
 
-// From src/World/0x005FF580_CCModule_GetObjectIdByTag.cpp
 // FUNCTION: 0x005FF580
 int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType, unsigned skip)
 {
@@ -595,7 +576,6 @@ void CCModule::ReleaseResources()
     }
 }
 
-// From src/Resources/0x005FF7A0_Gff4_BlockRef_ReadVector3ById.cpp
 // FUNCTION: 0x005FF7A0
 Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned int label,
                                                 const Math::Vector4f &defaultValue)
@@ -614,7 +594,6 @@ Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned in
     return out;
 }
 
-// From src/World/0x005FF850_CCModule_EventHandler.cpp
 // FUNCTION: 0x005FF850
 void CCModule::EventHandler(int type, int caller, AIEventPayload payload, int dueDay, int dueMs)
 {
@@ -708,7 +687,6 @@ void CCModule::UnregisterEventListener(unsigned int listener, int eventId)
     }
 }
 
-// From src/World/0x005FFE90_CCModule_IsEventEnabled.cpp
 // FUNCTION: 0x005FFE90
 int CCModule::IsEventEnabled(int eventType)
 {
@@ -717,7 +695,6 @@ int CCModule::IsEventEnabled(int eventType)
 
 // FUNCTION: 0x005FFEF0 ECBase::ECDynArray<TagIndexEntry>::RemoveAt
 
-// From src/World/0x00600270_CCModule_RemoveNamedSlot.cpp
 // FUNCTION: 0x00600270
 int CCModule::RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId)
 {
@@ -750,7 +727,6 @@ int CCModule::RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId)
 
 // FUNCTION: 0x006003E0 WStringMap<int>::GetOrDefault
 
-// From src/World/0x00600A40_CCModule_ForScript_DoAreaTransition.cpp
 // FUNCTION: 0x00600A40
 bool CCModule::ForScript_DoAreaTransition(ArrivalPoint *arrival)
 {
@@ -775,7 +751,6 @@ bool CCModule::ForScript_DoAreaTransition(ArrivalPoint *arrival)
     return true;
 }
 
-// From src/World/0x00600BD0_CCModule_GetAreaRowByTag.cpp
 // FUNCTION: 0x00600BD0
 Gff4::StructReader CCModule::GetAreaRowByTag(ECBase::ECString tag)
 {
@@ -809,7 +784,6 @@ Gff4::StructReader CCModule::GetAreaRowByTag(ECBase::ECString tag)
     return result;
 }
 
-// From src/World/0x00601610_CCModule_SetEventEnabled.cpp
 // FUNCTION: 0x00601610
 void CCModule::SetEventEnabled(int eventId, int bEnable)
 {
@@ -823,7 +797,6 @@ void CCModule::SetEventEnabled(int eventId, int bEnable)
 
 // FUNCTION: 0x006017D0 std::_Tree<std::_Tmap_traits<ECBase::ECString,int> >::_Tree
 
-// From src/World/0x00601860_CCModule_GetObjectsInAreaByTag.cpp
 // FUNCTION: 0x00601860
 void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, CCArea *area, std::vector<unsigned int> *out)
 {
@@ -885,7 +858,6 @@ void CCModule::RegisterEventListener(unsigned int listener, int eventType)
     entry->objects.push_back(id);
 }
 
-// From src/World/0x00601E40_CCModule_LoadModuleIFO.cpp
 // FUNCTION: 0x00601E40
 int CCModule::LoadModuleIFO()
 {
@@ -1017,7 +989,6 @@ void CCModule::PreloadCifResources(const ECBase::ECString *name)
     }
 }
 
-// From src/World/0x00602AF0_CCModule_ForScript_LinkAreaMiniMaps.cpp
 // FUNCTION: 0x00602AF0
 bool CCModule::ForScript_LinkAreaMiniMaps(const ECBase::ECString &a, const ECBase::ECString &b)
 {
@@ -1025,7 +996,6 @@ bool CCModule::ForScript_LinkAreaMiniMaps(const ECBase::ECString &a, const ECBas
     return true;
 }
 
-// From src/Resources/0x00602B70_ECResMan_ReloadModelInstances.cpp
 // FUNCTION: 0x00602B70
 unsigned char CCModule::ReloadModelInstances(ECBase::ECString *resource)
 {
@@ -1088,7 +1058,6 @@ unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)
     return file->AddTemplate(&t);
 }
 
-// From src/World/0x00603090_CCModule_OpenCampaignCif.cpp
 // FUNCTION: 0x00603090
 void CCModule::OpenCampaignCif(const ECBase::ECString &name)
 {
@@ -1256,7 +1225,6 @@ CCModule::~CCModule()
     }
 }
 
-// From src/Game/0x006042C0_CGameObject_ReadFields.cpp
 // FUNCTION: 0x006042C0
 inline int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags)
 {
@@ -1265,7 +1233,6 @@ inline int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsign
 
 // FUNCTION: 0x006043A0 ECBase::ECDynArray<WStringMap<int> >::ECDynArray
 
-// From src/World/0x00604410_CCModule_CCModule.cpp
 // FUNCTION: 0x00604410
 CCModule::CCModule(ECBase::ECString n)
     : CGameObject(DAT_00B593FA, -1), CResIFO(&ResRef("CAMPAIGN")), hasCampaignCif(false), eventListeners(0),

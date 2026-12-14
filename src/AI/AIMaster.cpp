@@ -44,7 +44,6 @@ int AIMaster::EndCommand(CCObject *object, Command *command, int result, int ext
     return commandHandler->End(object, command, result, extra);
 }
 
-// From src/AI/0x0064A520_AIMaster_DeleteEventData.cpp
 // FUNCTION: 0x0064A520
 void AIMaster::DeleteEventData(int type, void *data)
 {
@@ -187,7 +186,6 @@ int AIMaster::AddEventLater(int day, int ms, int caller, int target, int kind, v
     return 1;
 }
 
-// From src/AI/0x0064A850_AIMaster_EventPending.cpp
 // FUNCTION: 0x0064A850
 int AIMaster::EventPending(int day, int ms)
 {
@@ -196,7 +194,6 @@ int AIMaster::EventPending(int day, int ms)
         return 0;
     }
     CAIEvent *queued = static_cast<CAIEvent *>(eventQueue.GetFrontValue());
-    // From src/AI/0x0064A8A0_AIMaster_PopEvent.cpp
     return AIEventQueue::CompareTime(queued, day, ms) <= 0;
 }
 
@@ -210,7 +207,6 @@ CAIEvent *AIMaster::PopEvent()
     return static_cast<CAIEvent *>(eventQueue.PopFront());
 }
 
-// From src/AI/0x0064A8C0_AIMaster_ProcessEvent.cpp
 // FUNCTION: 0x0064A8C0
 void AIMaster::ProcessEvent(CAIEvent **ev)
 {
@@ -297,7 +293,6 @@ void AIMaster::WriteEventQueue(Gff4::BlockRef *saveRef)
     }
 }
 
-// From src/AI/0x0064AAD0_AIMaster_Load.cpp
 // FUNCTION: 0x0064AAD0
 int AIMaster::Load(Gff4::BlockRef *save)
 {
@@ -340,7 +335,6 @@ int AIMaster::Load(Gff4::BlockRef *save)
     return 1;
 }
 
-// From src/AI/0x0064AC10_AIMaster_LevelList_NextObject.cpp
 // FUNCTION: 0x0064AC10 AIMaster::LevelList::NextObject
 CCObject *AIMaster::LevelList::NextObject()
 {
@@ -364,7 +358,6 @@ CCObject *AIMaster::LevelList::NextObject()
     return 0;
 }
 
-// From src/AI/0x0064AC80_AIMaster_ClearEvents.cpp
 // FUNCTION: 0x0064AC80
 void AIMaster::ClearEvents()
 {
@@ -386,7 +379,6 @@ void AIMaster::ClearEvents()
     }
 }
 
-// From src/AI/0x0064ACE0_AIMaster_AddEventDeltaTime.cpp
 // FUNCTION: 0x0064ACE0
 int AIMaster::AddEventDeltaTime(int days, int ms, int caller, int target, int kind, void *data)
 {
@@ -421,7 +413,6 @@ int AIMaster::DeliverNow(ObjectId callerId, ObjectId targetId, int kind, void *d
     return 1;
 }
 
-// From src/AI/0x0064AE30_AIMaster_UpdateState.cpp
 // FUNCTION: 0x0064AE30
 void AIMaster::UpdateState(int day, int ms, unsigned char limitTime)
 {
@@ -448,7 +439,6 @@ void AIMaster::UpdateState(int day, int ms, unsigned char limitTime)
     }
 }
 
-// From src/AI/0x0064AF00_AIMaster_Update.cpp
 // FUNCTION: 0x0064AF00
 void AIMaster::Update(unsigned char limitTime)
 {
@@ -458,7 +448,6 @@ void AIMaster::Update(unsigned char limitTime)
     UpdateState(day, ms, limitTime);
 }
 
-// From src/AI/0x0064AF50_AIMaster_AIMaster.cpp
 // FUNCTION: 0x0064AF50
 AIMaster::~AIMaster()
 {
@@ -479,7 +468,6 @@ AIMaster::~AIMaster()
     }
 }
 
-// From src/AI/0x0064B010_AIMaster_UpdateObjects.cpp
 // FUNCTION: 0x0064B010
 void AIMaster::UpdateObjects()
 {
@@ -548,7 +536,6 @@ void AIMaster::UpdateObjects()
     }
 }
 
-// From src/AI/0x0064B210_AIMaster_LevelList_Remove.cpp
 // FUNCTION: 0x0064B210
 int AIMaster::LevelList::Remove(unsigned int objectId)
 {
@@ -577,13 +564,11 @@ int AIMaster::ClearAILevel(CCObject *object)
     return 0;
 }
 
-// From src/AI/0x0064B290_AIMaster_LevelList_LevelList.cpp
 // FUNCTION: 0x0064B290
 AIMaster::LevelList::LevelList() : objectIds(0), cursor(0)
 {
 }
 
-// From src/AI/0x0064B2B0_AIMaster_LevelList_AddUnique.cpp
 // FUNCTION: 0x0064B2B0
 int AIMaster::LevelList::AddUnique(unsigned int objectId)
 {
@@ -594,7 +579,6 @@ int AIMaster::LevelList::AddUnique(unsigned int objectId)
     return 1;
 }
 
-// From src/AI/0x0064B2E0_AIMaster_AIMaster.cpp
 // FUNCTION: 0x0064B2E0
 AIMaster::AIMaster() : recordScriptNames(0)
 {

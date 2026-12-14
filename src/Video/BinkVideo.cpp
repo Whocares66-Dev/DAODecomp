@@ -74,7 +74,6 @@ int s_noAlphaPsCbplane;
 
 } // namespace BinkVideo
 
-// From src/Video/0x004D68D0_BinkVideo_DestroyPlaneTextures.cpp
 // FUNCTION: 0x004D68D0
 void BinkVideo::DestroyPlaneTextures(Graphics::GraphicsDriver *driver, FrameBuffers *frameBuffers)
 {
@@ -101,7 +100,6 @@ void BinkVideo::DestroyPlaneTextures(Graphics::GraphicsDriver *driver, FrameBuff
     }
 }
 
-// From src/Video/0x004D6960_BinkVideo_CreatePlaneTextures.cpp
 // FUNCTION: 0x004D6960
 int BinkVideo::CreatePlaneTextures(Graphics::GraphicsDriver *device, FrameBuffers *frameBuffers)
 {
@@ -137,7 +135,6 @@ int BinkVideo::CreatePlaneTextures(Graphics::GraphicsDriver *device, FrameBuffer
     return true;
 }
 
-// From src/Video/0x004D6A50_BinkVideo_LockPlaneTextures.cpp
 // FUNCTION: 0x004D6A50
 void BinkVideo::LockPlaneTextures(FrameBuffers *frameBuffers)
 {
@@ -178,7 +175,6 @@ void BinkVideo::LockPlaneTextures(FrameBuffers *frameBuffers)
     }
 }
 
-// From src/Video/0x004D6BD0_BinkVideo_UnlockPlaneTextures.cpp
 // FUNCTION: 0x004D6BD0
 void BinkVideo::UnlockPlaneTextures(FrameBuffers *frameBuffers, BINK *bink)
 {
@@ -200,7 +196,6 @@ void BinkVideo::UnlockPlaneTextures(FrameBuffers *frameBuffers, BINK *bink)
     }
 }
 
-// From src/Video/0x004D6C50_BinkVideo_DrawFrame.cpp
 // FUNCTION: 0x004D6C50
 void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, int width, int height, float x, float y,
                           float scaleX, float scaleY, float alpha)
@@ -356,7 +351,6 @@ void BinkVideo::ReleaseDrawResources(Graphics::GraphicsDriver *driver)
     Graphics::GetSubmitDriver()->DestroyStream(g_binkQuadVertexBuffer);
 }
 
-// From src/Video/0x004D7540_BinkVideo_CreateDrawResources.cpp
 // FUNCTION: 0x004D7540
 void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned int width, unsigned int height) throw()
 {

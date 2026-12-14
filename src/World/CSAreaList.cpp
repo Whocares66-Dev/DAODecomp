@@ -27,7 +27,6 @@ CResLST::CResLST(const ResRef *arg) : CResGFF(0x814, L"LST ", arg)
     strncpy(fileTypeTag, "LST ", 4);
 }
 
-// From src/World/0x006FA480_CSAreaList_RunPRCScripts.cpp
 // FUNCTION: 0x006FA480
 void CSAreaList::RunPRCScripts()
 {
@@ -45,7 +44,6 @@ void CSAreaList::RunPRCScripts()
     }
 }
 
-// From src/World/0x006FA5C0_CSAreaList_WriteNextAreaToSave.cpp
 // FUNCTION: 0x006FA5C0
 int CSAreaList::WriteNextAreaToSave()
 {
@@ -65,7 +63,6 @@ int CSAreaList::WriteNextAreaToSave()
     return 0;
 }
 
-// From src/World/0x006FA660_CSAreaList_RestoreStateOnAreas.cpp
 // FUNCTION: 0x006FA660
 void CSAreaList::RestoreStateOnAreas()
 {
@@ -81,7 +78,6 @@ void CSAreaList::RestoreStateOnAreas()
     }
 }
 
-// From src/World/0x006FA700_CSAreaList_UpdateStep.cpp
 // FUNCTION: 0x006FA700
 int CSAreaList::UpdateStep()
 {
@@ -108,7 +104,6 @@ int CSAreaList::UpdateStep()
     return 0;
 }
 
-// From src/World/0x006FA790_CSAreaList_GetAreaById.cpp
 // FUNCTION: 0x006FA790
 CCArea *CSAreaList::GetAreaById(unsigned areaId)
 {
@@ -133,7 +128,6 @@ CCArea *CSAreaList::GetAreaById(unsigned areaId)
     return 0;
 }
 
-// From src/World/0x006FA8B0_CSAreaList_GetAreaByIndex.cpp
 // FUNCTION: 0x006FA8B0
 CCArea *CSAreaList::GetAreaByIndex(int index)
 {
@@ -149,7 +143,6 @@ CCArea *CSAreaList::GetAreaByIndex(int index)
     return 0;
 }
 
-// From src/World/0x006FA910_CSAreaList_FindArea.cpp
 // FUNCTION: 0x006FA910
 CCArea *CSAreaList::FindArea(ECBase::ECString *param)
 {
@@ -170,7 +163,6 @@ CCArea *CSAreaList::FindArea(ECBase::ECString *param)
     return 0;
 }
 
-// From src/World/0x006FAAF0_CSAreaList_FindAreaIndexById.cpp
 // FUNCTION: 0x006FAAF0
 int CSAreaList::FindAreaIndexById(unsigned areaId)
 {
@@ -182,7 +174,6 @@ int CSAreaList::FindAreaIndexById(unsigned areaId)
     return -1;
 }
 
-// From src/World/0x006FABB0_CSAreaList_LoadAreas.cpp
 // FUNCTION: 0x006FABB0
 int CSAreaList::LoadAreas()
 {
@@ -217,7 +208,6 @@ int CSAreaList::LoadAreas()
     return 0;
 }
 
-// From src/World/0x006FB3A0_CSAreaList_PrepareSaveStructs.cpp
 // A generic list element resolved to the struct it references, as
 // GenericBlockRef::ResolveStruct (0x00642D10) does; inline at its first use below.
 static inline void ResolveListElement(Gff4::GenericBlockRef &element, Gff4::BlockRef &result)
@@ -351,7 +341,6 @@ void CSAreaList::PrepareSaveStructs()
     }
 }
 
-// From src/World/0x006FBA00_CSAreaList_CollectPRCScripts.cpp
 // FUNCTION: 0x006FBA00
 int CSAreaList::CollectPRCScripts()
 {
@@ -389,14 +378,12 @@ int CSAreaList::CollectPRCScripts()
     return prcScripts.size();
 }
 
-// From src/World/0x006FBE50_CSAreaList_CSAreaList.cpp
 // FUNCTION: 0x006FBE50
 CSAreaList::CSAreaList(ResRef name)
     : CResLST(&name), entries(0), updateCursor(0), buildCursor(0), prcScripts(0), prcScriptsRan(false)
 {
 }
 
-// From src/World/0x006FBEE0_CSAreaList_CSAreaList.cpp
 // FUNCTION: 0x006FBEE0
 CSAreaList::~CSAreaList()
 {
@@ -413,7 +400,6 @@ CSAreaList::~CSAreaList()
     entries.resize(0);
 }
 
-// From src/World/0x006FBFF0_CSAreaList_ReadAreas.cpp
 // FUNCTION: 0x006FBFF0
 int CSAreaList::ReadAreas(int)
 {

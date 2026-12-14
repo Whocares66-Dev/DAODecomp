@@ -42,14 +42,12 @@ unsigned int g_scriptVarTemplateSVS1;
 unsigned int g_scriptVarTemplateSVO1;
 unsigned int g_scriptVarTemplateSVR1;
 
-// From src/Scripting/ScriptVariableTable.cpp
 // FUNCTION: 0x00702490
 bool ScriptVariableTable::SaveStructHasList(Gff4::BlockRef *saveStruct)
 {
     return saveStruct->HasField(Gff4::FieldId::ScriptVarTable);
 }
 
-// From src/Scripting/0x007024A0_ScriptVariableTable_GetSaveLabelForType.cpp
 // FUNCTION: 0x007024A0
 unsigned int ScriptVariableTable::GetSaveLabelForType(unsigned char variableType)
 {
@@ -70,7 +68,6 @@ unsigned int ScriptVariableTable::GetSaveLabelForType(unsigned char variableType
     }
 }
 
-// From src/Scripting/0x00702510_ScriptVariableTable_GetTypeForSaveLabel.cpp
 // FUNCTION: 0x00702510
 unsigned char ScriptVariableTable::GetTypeForSaveLabel(unsigned int label)
 {
@@ -170,7 +167,6 @@ void __cdecl ScriptVariable::FreeValue(ScriptVariable *record)
     }
 }
 
-// From src/Scripting/0x00702760_ScriptVariableKey_GetName.cpp
 // FUNCTION: 0x00702760
 ECBase::ECString ScriptVariableKey::GetName() const
 {
@@ -294,7 +290,6 @@ void Gff4::GenericBlockRef::SetUInt32(unsigned int value)
     block->WriteUint32(offset, &type);
 }
 
-// From src/Scripting/0x00702BC0_ScriptVariableTable_WriteValueField.cpp
 // FUNCTION: 0x00702BC0
 void ScriptVariableTable::WriteValueField(ScriptVariable *record, Gff4::BlockRef *saveStruct)
 {
@@ -346,7 +341,6 @@ void ScriptVariableTable::AddValueField(ScriptVariable *record, Gff4::BlockRef *
     }
 }
 
-// From src/Scripting/0x00702D50_ScriptVariableTable_FindVariable.cpp
 // FUNCTION: 0x00702D50
 ScriptVariable *ScriptVariableTable::FindVariable(const ScriptVariableKey *key, unsigned char variableType)
 {
@@ -363,7 +357,6 @@ ScriptVariable *ScriptVariableTable::FindVariable(const ScriptVariableKey *key, 
 
 namespace Gff4
 {
-// From src/Resources/0x00702E20_Gff4_ValueRef_ReadDword.cpp
 // FUNCTION: 0x00702E20
 unsigned int ValueRef::ReadDword()
 {
@@ -372,7 +365,6 @@ unsigned int ValueRef::ReadDword()
     return value;
 }
 
-// From src/Resources/0x00702E30_Gff4_ValueRef_ReadString.cpp
 // FUNCTION: 0x00702E30
 ECBase::ECString ValueRef::ReadString()
 {
@@ -516,7 +508,6 @@ CScriptEvent::ResourceName ScriptVariableTable::ForScript_GetLocalResource(const
 
 // FUNCTION: 0x00703410 ECBase::ECDynArray<ScriptVariable>::Back
 
-// From src/Scripting/0x00703480_ScriptVariableTable_ScriptVariableTable.cpp
 // FUNCTION: 0x00703480
 ScriptVariableTable::~ScriptVariableTable()
 {
@@ -570,7 +561,6 @@ ScriptVariable *ScriptVariableTable::CreateVariable(const ScriptVariableKey *nam
     return &byType[type].Back();
 }
 
-// From src/Scripting/0x00703BF0_ScriptVariableTable_FindOrCreateVariable.cpp
 // FUNCTION: 0x00703BF0
 ScriptVariable *ScriptVariableTable::FindOrCreateVariable(const ScriptVariableKey *name, int type, int create)
 {
@@ -584,7 +574,6 @@ ScriptVariable *ScriptVariableTable::FindOrCreateVariable(const ScriptVariableKe
     return found;
 }
 
-// From src/Scripting/0x00703D80_ScriptVariableTable_ScriptVariableTable.cpp
 // FUNCTION: 0x00703D80
 ScriptVariableTable::ScriptVariableTable()
 {
@@ -874,7 +863,6 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int *structRef, in
     }
 }
 
-// From src/Scripting/0x007048D0_ScriptVariableTable_DefineSaveStruct.cpp
 // FUNCTION: 0x007048D0
 void ScriptVariableTable::DefineSaveStruct(Gff4::Template *builder, Gff4::RootedFile *registry)
 {
@@ -908,7 +896,6 @@ void ScriptVariableTable::DefineSaveStruct(Gff4::Template *builder, Gff4::Rooted
 
 typedef std::pair<unsigned int, unsigned int> IndexPair;
 
-// From src/Scripting/0x00704BA0_ScriptVariableTable_WriteToSaveFixedList.cpp
 // FUNCTION: 0x00704BA0
 void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
 {
@@ -991,7 +978,6 @@ ScriptVariableNames *ScriptVariableTable::GetVariableNames()
     return variableNames;
 }
 
-// From src/Scripting/0x00704F60_ScriptVariableTable_ReadFromListField17000.cpp
 // FUNCTION: 0x00704F60
 void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int create, bool flag)
 {
@@ -1068,7 +1054,6 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int crea
     }
 }
 
-// From src/Scripting/0x007053D0_ScriptVariableTable_ReadFromSaveFixedList.cpp
 // FUNCTION: 0x007053D0
 void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef *save, int create, bool flag)
 {
@@ -1267,7 +1252,6 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
     }
 }
 
-// From src/Scripting/0x00705E90_ScriptVariableTable_ReadFromSave.cpp
 // FUNCTION: 0x00705E90
 void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool flag)
 {

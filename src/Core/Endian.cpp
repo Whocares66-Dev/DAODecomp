@@ -8,7 +8,6 @@
 extern const float DAT_00c301f0 = std::numeric_limits<float>::infinity();
 extern const double DAT_00c301e8 = std::numeric_limits<double>::infinity();
 
-// From src/Core/0x004E9930_Endian_SwapUInt64.cpp
 // FUNCTION: 0x004E9930
 void Endian::SwapUInt64(void *p)
 {
@@ -23,7 +22,6 @@ void Endian::SwapUInt64(void *p)
     memcpy(p, &swapped, sizeof(swapped));
 }
 
-// From src/Core/0x004E99E0_Endian_SwapUInt32.cpp
 // FUNCTION: 0x004E99E0
 void Endian::SwapUInt32(void *p)
 {
@@ -56,7 +54,6 @@ static inline void SwapArray(void *p, int count, unsigned stride, void (*swap)(v
     } while (--count);
 }
 
-// From src/Core/0x004E9A20_Endian_SwapUInt64Array.cpp
 // FUNCTION: 0x004E9A20
 void Endian::SwapUInt64Array(void *p, int count)
 {
@@ -75,7 +72,6 @@ void Endian::SwapDoubleArray(void *p, int count)
     SwapUInt64Array(p, count);
 }
 
-// From src/Core/0x004E9A60_Endian_SwapUInt32Array.cpp
 // FUNCTION: 0x004E9A60
 void Endian::SwapUInt32Array(void *p, int count)
 {
@@ -94,7 +90,6 @@ void Endian::SwapFloatArray(void *p, int count)
     SwapUInt32Array(p, count);
 }
 
-// From src/Core/0x004E9AA0_Endian_SwapUInt16Array.cpp
 // FUNCTION: 0x004E9AA0
 void Endian::SwapUInt16Array(void *p, int count)
 {

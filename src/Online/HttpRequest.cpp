@@ -55,7 +55,6 @@ void Online::HttpRequest::BuildHeaders(ECBase::ECString &out)
     }
 }
 
-// From src/Online/0x004B1D60_Online_HttpRequest_BuildQueryString.cpp
 // FUNCTION: 0x004B1D60
 void Online::HttpRequest::BuildQueryString(ECBase::ECString &out)
 {

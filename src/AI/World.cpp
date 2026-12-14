@@ -12,7 +12,6 @@ struct Pathfinding::World::SingletonStorage
     World world;
 };
 
-// From src/AI/0x00A454D0_Pathfinding_World_CreateInstance.cpp
 // FUNCTION: 0x00A454D0
 Pathfinding::World *Pathfinding::World::CreateInstance()
 {
@@ -21,7 +20,6 @@ Pathfinding::World *Pathfinding::World::CreateInstance()
     return s_instance ? &s_instance->world : 0;
 }
 
-// From src/AI/0x00A45540_Pathfinding_World_DestroyInstance.cpp
 // FUNCTION: 0x00A45540
 void Pathfinding::World::DestroyInstance()
 {

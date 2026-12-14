@@ -373,7 +373,6 @@ int UpdateSplashScreenTask::Execute(float dt)
 
 // Placed before Pass 1 bodies so VC8 emits 0x00402C30..0x00403220 in Pass 2
 // and 0x00403DD0..0x00403E30 in Pass 3, matching GOG COFF order.
-// From src/Input/0x00402C30_Input_DeviceStates_Get.cpp
 // FUNCTION: 0x00402C30
 Input::DeviceStates *Input::DeviceStates::Get()
 {
@@ -398,7 +397,6 @@ bool EclipseGame::ShutdownUtilities()
     return true;
 }
 
-// From src/App/0x00402E10_EclipseGame_InitializeInput.cpp
 // FUNCTION: 0x00402CE0
 void EclipseGame::LoadAddInsXml(bool skipRescan)
 {
@@ -522,7 +520,6 @@ EclipseGame *EclipseGame::Get()
     return g_eclipseGame;
 }
 
-// From src/App/0x00401F40_EngineServices_CreateServices.cpp
 // FUNCTION: 0x00401F40
 bool __fastcall EngineServices::CreateServices(EclipseGame *)
 {
@@ -530,7 +527,6 @@ bool __fastcall EngineServices::CreateServices(EclipseGame *)
     return true;
 }
 
-// From src/App/0x00401FA0_EclipseGame_ShutdownStart.cpp
 // FUNCTION: 0x00401FA0
 bool EclipseGame::ShutdownStart()
 {
@@ -569,14 +565,12 @@ bool EclipseGame::InitializeFacialAnimation()
     return FacialAnimation::FacialAnimationManager::Get()->Initialize();
 }
 
-// From src/App/0x00402000_EclipseGame_ShutdownFacialAnimation.cpp
 // FUNCTION: 0x00402000
 bool EclipseGame::ShutdownFacialAnimation()
 {
     return FacialAnimation::FacialAnimationManager::Get()->Shutdown();
 }
 
-// From src/App/0x00402010_EclipseGame_ShutdownGraphics.cpp
 // FUNCTION: 0x00402010
 bool EclipseGame::ShutdownGraphics()
 {
@@ -648,7 +642,6 @@ void EclipseGame::LoadCoreRimFiles()
     }
 }
 
-// From src/Resources/0x004021C0_Resources_AreCoreRimFilesLoaded.cpp
 // FUNCTION: 0x004021C0
 bool EclipseGame::AreCoreRimFilesLoaded()
 {
@@ -767,21 +760,18 @@ bool EclipseGame::UpdateRenderTimer()
     return false;
 }
 
-// From src/App/0x00402790_Eclipse_UpdateTask_GetName.cpp
 // FUNCTION: 0x00402790
 const wchar_t *Eclipse::UpdateTask::GetName()
 {
     return L"RenderTask";
 }
 
-// From src/App/0x004027A0_Eclipse_InitializeTask_GetName.cpp
 // FUNCTION: 0x004027A0
 const wchar_t *Eclipse::InitializeTask::GetName()
 {
     return L"InitializeTask";
 }
 
-// From src/App/0x004027B0_Eclipse_ShutdownTask_GetName.cpp
 // FUNCTION: 0x004027B0
 const wchar_t *Eclipse::ShutdownTask::GetName()
 {
@@ -810,7 +800,6 @@ bool EclipseGame::LaunchDebugServer()
     return true;
 }
 
-// From src/App/0x004028A0_EclipseGame_IsInputSuspended.cpp
 // FUNCTION: 0x004028A0
 bool EclipseGame::IsInputSuspended()
 {
@@ -844,12 +833,10 @@ OnlineFeatures *EclipseGame::GetOnlineFeatures()
     return &g_onlineFeatures;
 }
 
-// From src/Messaging/0x00402A90_Messages_MessageObserver_RegisterClass.cpp
 // FUNCTION: 0x00402A90 Messages::MessageObserver::RegisterClass
 
 // FUNCTION: 0x00402AB0 GMatrix2D::Swap
 
-// From src/Data/0x00402B30_SmartData_SmartObject_RegisterClass.cpp
 // Inlines StaticClassInfo() and the guarded link in
 // MessageObserver::RegisterClass (0x00402A90).
 // FUNCTION: 0x00402B30 SmartData::SmartObject::RegisterClass
@@ -943,7 +930,6 @@ bool EclipseGame::InitializeSound()
     return true;
 }
 
-// From src/App/0x00404350_EclipseGame_InitializeGame.cpp
 // FUNCTION: 0x00404350
 bool EclipseGame::InitializeGame()
 {
@@ -1164,7 +1150,6 @@ void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECStri
     }
 }
 
-// From src/App/0x00404F90_Eclipse_ShutdownTask_Execute.cpp
 // FUNCTION: 0x00404F90
 int Eclipse::ShutdownTask::Execute(float dt)
 {
@@ -1215,7 +1200,6 @@ void EclipseGame::PauseWhileChunksPending()
     }
 }
 
-// From src/App/0x00405A40_EclipseGame_ProcessCommandIni.cpp
 // FUNCTION: 0x00405A40
 void EclipseGame::ProcessCommandIni()
 {
@@ -1437,7 +1421,6 @@ GImage::GImage(const GImageBase &other) : GImageBase(other)
 
 // FUNCTION: 0x00407D40 GImage::`vector deleting destructor'
 
-// From src/App/0x00407E00_EclipseGame_Destroy.cpp
 // FUNCTION: 0x00407E00
 void __cdecl EclipseGame::Destroy(void)
 {
@@ -1578,7 +1561,6 @@ Graphics::ISceneInstance *EclipseGame::CreateScene(bool createCamera, bool creat
     return scene;
 }
 
-// From src/App/0x0040DF70_EclipseGame_Create.cpp
 // FUNCTION: 0x0040DF70
 EclipseGame *EclipseGame::Create(Eclipse::PlatformWin32 *platform)
 {
@@ -2009,7 +1991,6 @@ void EclipseGame::SetUpFileAliases()
     ECFileAccess::Aliases::Get()->Add(L"ADDINS_ENV", L"\\core\\env\\");
 }
 
-// From src/App/0x00410BF0_Eclipse_InitializeTask_Execute.cpp
 // FUNCTION: 0x00410BF0
 int Eclipse::InitializeTask::Execute(float dt)
 {

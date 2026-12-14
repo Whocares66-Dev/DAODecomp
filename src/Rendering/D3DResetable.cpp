@@ -2,7 +2,6 @@
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DResetable.h"
 
-// From src/Rendering/0x0086DFD0_D3DDriver_D3DResetable_D3DResetable.cpp
 // FUNCTION: 0x0086DFD0
 D3DDriver::D3DResetable::D3DResetable(D3DGraphicsDriver *driver)
 {
@@ -12,7 +11,6 @@ D3DDriver::D3DResetable::D3DResetable(D3DGraphicsDriver *driver)
     driver->RegisterResetable(this);
 }
 
-// From src/Rendering/0x0086E000_D3DDriver_D3DResetable_D3DResetable.cpp
 // FUNCTION: 0x0086E000
 D3DDriver::D3DResetable::~D3DResetable()
 {

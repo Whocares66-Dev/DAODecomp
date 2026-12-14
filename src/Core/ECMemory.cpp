@@ -146,7 +146,6 @@ void LogPrintf(const wchar_t *fmt, ...)
 }
 
 } // namespace ECPrivate
-// From src/Core/0x004B8D00_ECPrivate_MemoryManager_MemoryManager.cpp
 // FUNCTION: 0x004B8D00
 ECPrivate::MemoryManager::MemoryManager() : mutex(true, 0)
 {

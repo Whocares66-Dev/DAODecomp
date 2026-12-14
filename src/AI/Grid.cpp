@@ -70,7 +70,6 @@ bool Pathfinding::Grid::FindSubsetShift(unsigned int count, int rows, int column
     return false;
 }
 
-// From src/AI/0x00A49010_Pathfinding_Grid_GetLightSubset.cpp
 // FUNCTION: 0x00A49010
 int Pathfinding::Grid::GetLightSubset(int row, int column)
 {
@@ -109,7 +108,6 @@ static inline bool TryGetCellIndex(const Grid &grid, int row, int column, int &i
     return true;
 }
 
-// From src/AI/0x00A49070_Pathfinding_Grid_CellKind.cpp
 // FUNCTION: 0x00A49070
 unsigned char Pathfinding::Grid::CellKind(int row, int column)
 {
@@ -121,7 +119,6 @@ unsigned char Pathfinding::Grid::CellKind(int row, int column)
     return result;
 }
 
-// From src/AI/0x00A490B0_Pathfinding_Grid_AddPlaceableCounter.cpp
 // FUNCTION: 0x00A490B0
 void Pathfinding::Grid::AddPlaceableCounter(int row, int column)
 {
@@ -135,7 +132,6 @@ void Pathfinding::Grid::AddPlaceableCounter(int row, int column)
     }
 }
 
-// From src/AI/0x00A49110_Pathfinding_Grid_RemovePlaceableCounter.cpp
 // FUNCTION: 0x00A49110
 void Pathfinding::Grid::RemovePlaceableCounter(int row, int column)
 {
@@ -149,7 +145,6 @@ void Pathfinding::Grid::RemovePlaceableCounter(int row, int column)
     }
 }
 
-// From src/AI/0x00A49160_Pathfinding_Grid_CellCounter.cpp
 // FUNCTION: 0x00A49160
 int Pathfinding::Grid::CellCounter(int row, int column)
 {
@@ -161,7 +156,6 @@ int Pathfinding::Grid::CellCounter(int row, int column)
     return result;
 }
 
-// From src/AI/0x00A491A0_Pathfinding_Grid_AddRingCounter.cpp
 // FUNCTION: 0x00A491A0
 void Pathfinding::Grid::AddRingCounter(int row, int column)
 {
@@ -175,7 +169,6 @@ void Pathfinding::Grid::AddRingCounter(int row, int column)
     }
 }
 
-// From src/AI/0x00A491F0_Pathfinding_Grid_RemoveRingCounter.cpp
 // FUNCTION: 0x00A491F0
 void Pathfinding::Grid::RemoveRingCounter(int row, int column)
 {
@@ -189,7 +182,6 @@ void Pathfinding::Grid::RemoveRingCounter(int row, int column)
     }
 }
 
-// From src/AI/0x00A49240_Pathfinding_Grid_CellRingCounter.cpp
 // FUNCTION: 0x00A49240
 int Pathfinding::Grid::CellRingCounter(int row, int col)
 {
@@ -203,7 +195,6 @@ int Pathfinding::Grid::CellRingCounter(int row, int col)
     return result;
 }
 
-// From src/AI/0x00A49290_Pathfinding_Grid_CellSoundData.cpp
 // FUNCTION: 0x00A49290
 unsigned char Pathfinding::Grid::CellSoundData(int row, int column)
 {
@@ -213,7 +204,6 @@ unsigned char Pathfinding::Grid::CellSoundData(int row, int column)
     return result;
 }
 
-// From src/AI/0x00A492D0_Pathfinding_Grid_CellHeight.cpp
 // FUNCTION: 0x00A492D0
 float Pathfinding::Grid::CellHeight(int row, int column)
 {
@@ -226,7 +216,6 @@ float Pathfinding::Grid::CellHeight(int row, int column)
 // FUNCTION: 0x00AD48B0 `dynamic initializer for 's_infinityCellHeight''
 static float s_infinityCellHeight = std::numeric_limits<float>::infinity();
 
-// From src/AI/0x00A49320_Pathfinding_Grid_CellHeightDifference.cpp
 // FUNCTION: 0x00A49320
 float Pathfinding::Grid::CellHeightDifference(int row1, int column1, int row2, int column2)
 {
@@ -258,7 +247,6 @@ Math::Vector4f *Pathfinding::Grid::CellCentreXY(Math::Vector4f *out, int row, in
     return out;
 }
 
-// From src/AI/0x00A49410_Pathfinding_Grid_RowOfPoint.cpp
 // FUNCTION: 0x00A49410
 int Pathfinding::Grid::RowOfPoint(const Math::Vector4f &point)
 {
@@ -266,7 +254,6 @@ int Pathfinding::Grid::RowOfPoint(const Math::Vector4f &point)
     return row < 0 ? 0 : row;
 }
 
-// From src/AI/0x00A49440_Pathfinding_Grid_ColumnOfPoint.cpp
 // FUNCTION: 0x00A49440
 int Pathfinding::Grid::ColumnOfPoint(const Math::Vector4f &point)
 {
@@ -322,7 +309,6 @@ void Pathfinding::Grid::SetArrays(unsigned char *cells, short *heights, unsigned
     lightSubsetColumns = columns >> lightSubsetShift;
 }
 
-// From src/AI/0x00A49550_Pathfinding_Grid_SetCellKind.cpp
 // FUNCTION: 0x00A49550
 void Pathfinding::Grid::SetCellKind(int row, int column, unsigned char kind)
 {
@@ -334,7 +320,6 @@ void Pathfinding::Grid::SetCellKind(int row, int column, unsigned char kind)
     }
 }
 
-// From src/AI/0x00A49590_Pathfinding_Grid_HasOpenCellInBox.cpp
 // FUNCTION: 0x00A49590
 bool Pathfinding::Grid::HasOpenCellInBox(Math::Vector4f *boxMin, Math::Vector4f *boxMax, float margin,
                                          float heightTolerance)
@@ -388,13 +373,11 @@ bool Pathfinding::Grid::HasOpenCellInBox(Math::Vector4f *boxMin, Math::Vector4f 
     return false;
 }
 
-// From src/AI/0x00A49730_Pathfinding_MapAbstraction_Free.cpp
 // FUNCTION: 0x00A49730
 Pathfinding::MapAbstraction::~MapAbstraction() throw()
 {
 }
 
-// From src/AI/0x00A497C0_Pathfinding_Grid_SetAbstraction.cpp
 // FUNCTION: 0x00A497C0
 void Pathfinding::Grid::SetAbstraction(MapAbstraction *mapAbstraction)
 {
@@ -407,7 +390,6 @@ void Pathfinding::Grid::SetAbstraction(MapAbstraction *mapAbstraction)
     this->abstraction = mapAbstraction;
 }
 
-// From src/AI/0x00A49800_Pathfinding_Grid_Grid.cpp
 // FUNCTION: 0x00A49800
 Pathfinding::Grid::~Grid()
 {
@@ -525,7 +507,6 @@ Math::Vector4f *Pathfinding::Grid::CellPosition(Math::Vector4f *out, int row, in
     return out;
 }
 
-// From src/AI/0x00A49BF0_Pathfinding_Grid_CanStepCoarse.cpp
 // FUNCTION: 0x00A49BF0
 int Pathfinding::Grid::CanStepCoarse(int row1, int column1, int row2, int column2)
 {
@@ -535,7 +516,6 @@ int Pathfinding::Grid::CanStepCoarse(int row1, int column1, int row2, int column
     return 0;
 }
 
-// From src/AI/0x00A49C50_Pathfinding_Grid_IsWalkableCell.cpp
 // FUNCTION: 0x00A49C50
 bool Pathfinding::Grid::IsWalkableCell(int row, int column)
 {

@@ -240,7 +240,6 @@ int Geometry::SegmentIntersectsPolygon(const Vector3f *verts, int count, const M
     return false;
 }
 
-// From src/Core/0x004EED50_Geometry_NearestPointOnSegment.cpp
 // FUNCTION: 0x004EED50
 Math::Vector4f *Geometry::NearestPointOnSegment(Math::Vector4f *out, const Math::Vector4f *a, const Math::Vector4f *b,
                                                 const Math::Vector4f *p)

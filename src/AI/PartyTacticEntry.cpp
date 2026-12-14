@@ -110,14 +110,12 @@ unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)
 
 Messages::ClassInfo DirtyPresetMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007AC020_DirtyPresetMessage_GetType.cpp
 // FUNCTION: 0x007AC020
 Messages::ClassInfo *DirtyPresetMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007AC060_DirtyPresetMessage_InitType.cpp
 // FUNCTION: 0x007AC060
 void DirtyPresetMessage::InitType()
 {
@@ -129,14 +127,12 @@ void DirtyPresetMessage::InitType()
 
 Messages::ClassInfo LoadPresetMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007AC0C0_LoadPresetMessage_GetType.cpp
 // FUNCTION: 0x007AC0C0
 Messages::ClassInfo *LoadPresetMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007AC100_LoadPresetMessage_InitType.cpp
 // FUNCTION: 0x007AC100
 void LoadPresetMessage::InitType()
 {
@@ -148,14 +144,12 @@ void LoadPresetMessage::InitType()
 
 Messages::ClassInfo SavePresetMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007AC160_SavePresetMessage_GetType.cpp
 // FUNCTION: 0x007AC160
 Messages::ClassInfo *SavePresetMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007AC1A0_SavePresetMessage_InitType.cpp
 // FUNCTION: 0x007AC1A0
 void SavePresetMessage::InitType()
 {
@@ -167,14 +161,12 @@ void SavePresetMessage::InitType()
 
 Messages::ClassInfo SetBehaviourMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007AC200_SetBehaviourMessage_GetType.cpp
 // FUNCTION: 0x007AC200
 Messages::ClassInfo *SetBehaviourMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007AC240_SetBehaviourMessage_InitType.cpp
 // FUNCTION: 0x007AC240
 void SetBehaviourMessage::InitType()
 {
@@ -186,14 +178,12 @@ void SetBehaviourMessage::InitType()
 
 Messages::ClassInfo RefreshTacticsDataMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007AC2A0_RefreshTacticsDataMessage_GetType.cpp
 // FUNCTION: 0x007AC2A0
 Messages::ClassInfo *RefreshTacticsDataMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007AC2E0_RefreshTacticsDataMessage_InitType.cpp
 // FUNCTION: 0x007AC2E0
 void RefreshTacticsDataMessage::InitType()
 {
@@ -230,14 +220,12 @@ void DirtyPresetMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo ValidateActionMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007AC340_ValidateActionMessage_GetType.cpp
 // FUNCTION: 0x007AC340
 Messages::ClassInfo *ValidateActionMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007AC380_ValidateActionMessage_InitType.cpp
 // FUNCTION: 0x007AC380
 void ValidateActionMessage::InitType()
 {
@@ -253,7 +241,6 @@ inline Messages::ClassInfo *PartyTactics::StaticClassInfo(){
 
 // FUNCTION: 0x007AC440 ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry *> >::At
 
-// From src/Messaging/0x007AC480_DirtyPresetMessage_Create.cpp
 // FUNCTION: 0x007AC480
 Messages::Message *DirtyPresetMessage::Create()
 {
@@ -261,7 +248,6 @@ Messages::Message *DirtyPresetMessage::Create()
     return p;
 }
 
-// From src/Messaging/0x007AC4E0_LoadPresetMessage_Create.cpp
 // FUNCTION: 0x007AC4E0
 Messages::Message *LoadPresetMessage::Create()
 {
@@ -295,28 +281,24 @@ void LoadPresetMessage::Read(Messages::DataStream *input)
     input->ReadInt32(&presetType);
 }
 
-// From src/Messaging/0x007AC560_SavePresetMessage_Create.cpp
 // FUNCTION: 0x007AC560
 Messages::Message *SavePresetMessage::Create()
 {
     return new SavePresetMessage();
 }
 
-// From src/Messaging/0x007AC5E0_SetBehaviourMessage_Create.cpp
 // FUNCTION: 0x007AC5E0
 Messages::Message *SetBehaviourMessage::Create()
 {
     return new SetBehaviourMessage();
 }
 
-// From src/Messaging/0x007AC660_RefreshTacticsDataMessage_Create.cpp
 // FUNCTION: 0x007AC660
 Messages::Message *RefreshTacticsDataMessage::Create()
 {
     return new RefreshTacticsDataMessage();
 }
 
-// From src/Messaging/0x007AC6E0_ValidateActionMessage_Create.cpp
 // FUNCTION: 0x007AC6E0
 Messages::Message *ValidateActionMessage::Create()
 {
@@ -349,7 +331,6 @@ void SavePresetMessage::Read(Messages::DataStream *stream)
     stream->ReadInt32(&presetIndex);
 }
 
-// From src/Messaging/0x007AC760_DirtyPresetMessage_Clone.cpp
 // FUNCTION: 0x007AC760
 Messages::Message *DirtyPresetMessage::Clone()
 {
@@ -357,7 +338,6 @@ Messages::Message *DirtyPresetMessage::Clone()
     return p;
 }
 
-// From src/Messaging/0x007AC7D0_DirtyPresetMessage_GetName.cpp
 // FUNCTION: 0x007AC7D0
 ECBase::ECString *DirtyPresetMessage::GetName()
 {
@@ -365,14 +345,12 @@ ECBase::ECString *DirtyPresetMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007AC840_LoadPresetMessage_Clone.cpp
 // FUNCTION: 0x007AC840
 Messages::Message *LoadPresetMessage::Clone()
 {
     return new LoadPresetMessage(*this);
 }
 
-// From src/Messaging/0x007AC8B0_LoadPresetMessage_GetName.cpp
 // FUNCTION: 0x007AC8B0
 ECBase::ECString *LoadPresetMessage::GetName()
 {
@@ -411,14 +389,12 @@ void SetBehaviourMessage::Read(Messages::DataStream *stream)
     stream->ReadInt32(&behaviour);
 }
 
-// From src/Messaging/0x007AC920_SavePresetMessage_Clone.cpp
 // FUNCTION: 0x007AC920
 Messages::Message *SavePresetMessage::Clone()
 {
     return new SavePresetMessage(*this);
 }
 
-// From src/Messaging/0x007AC990_SavePresetMessage_GetName.cpp
 // FUNCTION: 0x007AC990
 ECBase::ECString *SavePresetMessage::GetName()
 {
@@ -426,14 +402,12 @@ ECBase::ECString *SavePresetMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007ACA00_SetBehaviourMessage_Clone.cpp
 // FUNCTION: 0x007ACA00
 Messages::Message *SetBehaviourMessage::Clone()
 {
     return new SetBehaviourMessage(*this);
 }
 
-// From src/Messaging/0x007ACA70_SetBehaviourMessage_GetName.cpp
 // FUNCTION: 0x007ACA70
 ECBase::ECString *SetBehaviourMessage::GetName()
 {
@@ -467,14 +441,12 @@ void RefreshTacticsDataMessage::Read(Messages::DataStream *stream)
     stream->ReadInt32(&readItemTemplateFallback);
 }
 
-// From src/Messaging/0x007ACAE0_RefreshTacticsDataMessage_Clone.cpp
 // FUNCTION: 0x007ACAE0
 Messages::Message *RefreshTacticsDataMessage::Clone()
 {
     return new RefreshTacticsDataMessage(*this);
 }
 
-// From src/Messaging/0x007ACB50_RefreshTacticsDataMessage_GetName.cpp
 // FUNCTION: 0x007ACB50
 ECBase::ECString *RefreshTacticsDataMessage::GetName()
 {
@@ -482,14 +454,12 @@ ECBase::ECString *RefreshTacticsDataMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007ACBC0_ValidateActionMessage_Clone.cpp
 // FUNCTION: 0x007ACBC0
 Messages::Message *ValidateActionMessage::Clone()
 {
     return new ValidateActionMessage(*this);
 }
 
-// From src/Messaging/0x007ACC30_ValidateActionMessage_GetName.cpp
 // FUNCTION: 0x007ACC30
 ECBase::ECString *ValidateActionMessage::GetName()
 {
@@ -523,7 +493,6 @@ void ValidateActionMessage::Read(Messages::DataStream *stream)
     stream->ReadInt32(&data4);
 }
 
-// From src/AI/0x007ACCA0_PartyTacticEntry_PartyTacticEntry.cpp
 // FUNCTION: 0x007ACCA0
 PartyTacticEntry::~PartyTacticEntry()
 {
@@ -621,7 +590,6 @@ bool PartyTactics::HandleMessage(const RefreshTacticsDataMessage &message)
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
-// From src/AI/0x007AD310_PartyTacticEntry_PartyTacticEntry.cpp
 // FUNCTION: 0x007AD310
 PartyTacticEntry::PartyTacticEntry()
     : SmartData::SmartObject(), enabled(false), target(0), targetId(0u), condition(0), conditionId(0u), command(0),
@@ -640,7 +608,6 @@ PartyTacticEntry::PartyTacticEntry()
     enabled.Set(true);
 }
 
-// From src/AI/0x007AD880_PartyTacticEntry_WriteToSave.cpp
 // FUNCTION: 0x007AD880
 void PartyTacticEntry::WriteToSave(Gff4::BlockRef *blk)
 {
@@ -1149,7 +1116,6 @@ bool PartyTactics::ListModalAbilities(unsigned int creature, std::vector<unsigne
 
 // FUNCTION: 0x007AF0E0 SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// From src/AI/0x007AF190_PartyTacticEntry_DefineSaveStruct.cpp
 // FUNCTION: 0x007AF190
 unsigned int PartyTacticEntry::DefineSaveStruct(Gff4::RootedFile *file)
 {

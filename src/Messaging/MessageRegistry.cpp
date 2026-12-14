@@ -11,7 +11,6 @@ template <> void std::vector<RegistryHandler *>::resize(size_type);
 
 MessageRegistry *g_messageRegistry;
 
-// From src/Messaging/0x004D7F20_MessageRegistry_AssignClassId.cpp
 // FUNCTION: 0x004D7F20
 void MessageRegistry::AssignClassId(int *classId)
 {
@@ -21,8 +20,6 @@ void MessageRegistry::AssignClassId(int *classId)
         nextClassId = nextClassId + 1;
     }
 }
-
-// From src/Messaging/0x004D7F40_MessageRegistry_GetRow.cpp
 
 // FUNCTION: 0x004D7F40
 MessageRegistry::SlotVectorBase &MessageRegistry::GetRow(unsigned int index)
@@ -41,8 +38,6 @@ Messages::Private::MessageHandler **__thiscall MessageRegistry::Row::GetSlot(Reg
 // The deque's push_back (Post 0x004D8C60) constructs its element through std::_Construct, out of line.
 // FUNCTION: 0x004D7FB0 std::_Construct<Messages::PostedMessage,Messages::PostedMessage>
 
-// From src/Messaging/0x004D8230_MessageRegistry_HasHandler.cpp
-
 // FUNCTION: 0x004D8230
 bool MessageRegistry::HasHandler(Messages::ClassInfo *receiverType, Messages::ClassInfo *messageType)
 {
@@ -59,7 +54,6 @@ bool MessageRegistry::HasHandler(Messages::ClassInfo *receiverType, Messages::Cl
     return false;
 }
 
-// From src/Messaging/0x004D82A0_MessageRegistry_Find.cpp
 // FUNCTION: 0x004D82A0
 RegistryHandler *MessageRegistry::Find(Messages::ClassInfo *receiverType, Messages::ClassInfo *messageType)
 {
@@ -74,7 +68,6 @@ RegistryHandler *MessageRegistry::Find(Messages::ClassInfo *receiverType, Messag
     return 0;
 }
 
-// From src/Messaging/0x004D8330_MessageRegistry_Dispatch.cpp
 // FUNCTION: 0x004D8330
 bool MessageRegistry::Dispatch(Messages::MessageReceiver *receiver, const Messages::Message *message)
 {
@@ -89,7 +82,6 @@ bool MessageRegistry::Dispatch(Messages::MessageReceiver *receiver, const Messag
     return false;
 }
 
-// From src/Messaging/0x004D8380_MessageRegistry_DeliverPosted.cpp
 // FUNCTION: 0x004D8380
 void MessageRegistry::DeliverPosted()
 {
@@ -134,7 +126,6 @@ MessageRegistry::MessageRegistry() : rowVector(0), nextClassId(0)
 {
 }
 
-// From src/Messaging/0x004D9190_MessageRegistry_Register.cpp
 // FUNCTION: 0x004D9190
 void MessageRegistry::Register(Messages::ClassInfo *receiverClass, Messages::ClassInfo *messageClass,
                                RegistryHandler *handler)

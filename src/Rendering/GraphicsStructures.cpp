@@ -244,7 +244,6 @@ void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *node, const ECBase::EC
         SetNodeTreeMaterialName(node->children[i], name);
 }
 
-// From src/Rendering/0x00555FC0_GraphicsStructures_AddNodeTreeRenderFlags.cpp
 // FUNCTION: 0x00555FC0
 void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags)
 {

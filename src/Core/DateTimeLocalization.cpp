@@ -194,7 +194,6 @@ bool __cdecl DateTimeLocalization::FormatNumber(ECString *number, ECString *out,
     return ok;
 }
 
-// From src/Core/0x006208A0_DateTimeLocalization_FormatDate.cpp
 // FUNCTION: 0x006208A0
 void __cdecl DateTimeLocalization::FormatDate(__time64_t time, ECBase::ECString *outString)
 {

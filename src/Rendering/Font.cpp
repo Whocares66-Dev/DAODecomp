@@ -37,14 +37,12 @@ void GraphicsStructures::Font::CreateMaterialInstance(const ECBase::ECString &ma
     }
 }
 
-// From src/Rendering/0x0053C3D0_GraphicsStructures_Font_LockVertexBuffer.cpp
 // FUNCTION: 0x0053C3D0
 void GraphicsStructures::Font::LockVertexBuffer()
 {
     glyphBatch->LockVertexBuffer();
 }
 
-// From src/Rendering/0x0053C3E0_GraphicsStructures_Font_SetSizeA.cpp
 // FUNCTION: 0x0053C3E0
 bool GraphicsStructures::Font::SetSizeA(int value)
 {
@@ -56,14 +54,12 @@ bool GraphicsStructures::Font::SetSizeA(int value)
     return false;
 }
 
-// From src/Rendering/0x0053C400_GraphicsStructures_Font_SetGlyphRects.cpp
 // FUNCTION: 0x0053C400
 void GraphicsStructures::Font::SetGlyphRects(float *rects)
 {
     glyphBatch->SetGlyphRects(rects);
 }
 
-// From src/Rendering/0x0053C410_GraphicsStructures_Font_SetLeftOffset.cpp
 // FUNCTION: 0x0053C410
 void GraphicsStructures::Font::SetLeftOffset(int offset)
 {
@@ -72,7 +68,6 @@ void GraphicsStructures::Font::SetLeftOffset(int offset)
 
 // FUNCTION: 0x0053C420 Graphics::IFont::~IFont
 
-// From src/Rendering/0x0053C450_GraphicsStructures_Font_Font.cpp
 // FUNCTION: 0x0053C450
 GraphicsStructures::Font::~Font()
 {
@@ -87,7 +82,6 @@ GraphicsStructures::Font::~Font()
     material = 0;
 }
 
-// From src/Rendering/0x0053C4D0_GraphicsStructures_Font_Flush.cpp
 // FUNCTION: 0x00AD5DC0 `GraphicsStructures::Font::Flush'::`5'::`dynamic atexit destructor for 's_defaultSemantic''
 
 // FUNCTION: 0x0053C4D0
@@ -103,7 +97,6 @@ void GraphicsStructures::Font::Flush(Renderer::RenderContext *context)
     }
 }
 
-// From src/Rendering/0x0053C5B0_GraphicsStructures_Font_LoadDefinition.cpp
 // FUNCTION: 0x0053C5B0
 void GraphicsStructures::Font::LoadDefinition()
 {
@@ -128,7 +121,6 @@ static inline GraphicsStructures::FontGlyphBatch *CreateGlyphBatch(Graphics::Gra
     return owner->CreateFontGlyphBatch(&name, a, b, 0);
 }
 
-// From src/Rendering/0x0053C710_GraphicsStructures_Font_DrawText.cpp
 // FUNCTION: 0x0053C710
 void GraphicsStructures::Font::DrawText(const ECBase::ECString *text, int x, int y, const float *colour)
 {
@@ -158,7 +150,6 @@ ECBase::ECString GraphicsStructures::Font::s_defaultDefinitionName(L"Arial12.fnt
 // FUNCTION: 0x00AD5DB0 `dynamic atexit destructor for 'GraphicsStructures::Font::s_defaultSemanticName''
 ECBase::ECString GraphicsStructures::Font::s_defaultSemanticName(L"Default");
 
-// From src/Rendering/0x0053C770_GraphicsStructures_Font_Font.cpp
 // FUNCTION: 0x0053C770
 GraphicsStructures::Font::Font(Graphics::GraphicsDriver *device, int sizeA_, int sizeB_)
 {

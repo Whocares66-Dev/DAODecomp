@@ -837,7 +837,6 @@ float D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceCombo *a, const
     }
     return score;
 }
-// From src/Rendering/0x008667D0_D3DDriver_D3DGraphicsDriverManager_ModeSatisfiesRequest.cpp
 // FUNCTION: 0x008667D0
 bool D3DGraphicsDriverManager::ModeSatisfiesRequest(D3DDeviceCombo *combo, const CreationParameters *request,
                                                     int *options)
@@ -1344,7 +1343,6 @@ Graphics::ExternalDeviceCaps *D3DGraphicsDriverManager::BuildExternalDeviceCaps(
     return c;
 }
 
-// From src/Rendering/0x00867E30_D3DDriver_D3DGraphicsDriverManager_Get.cpp
 // FUNCTION: 0x00867E30
 D3DGraphicsDriverManager *D3DGraphicsDriverManager::Get()
 {

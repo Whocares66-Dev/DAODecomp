@@ -20,7 +20,6 @@ bool Multithreading::SynchSafeDeleteQueue::IsStillReferenced(SynchSafePointerLis
     return false;
 }
 
-// From src/Core/0x004CAAE0_Multithreading_SynchSafeDeleteQueue_Remove.cpp
 // FUNCTION: 0x004CAAE0
 void Multithreading::SynchSafeDeleteQueue::Remove(const SynchSafePointerListBase *p)
 {
@@ -102,7 +101,6 @@ Multithreading::SynchSafeDeleteQueue::SynchSafeDeleteQueue() : drainMutex(true, 
     flag = 0;
 }
 
-// From src/Core/0x004CAFD0_Multithreading_SynchSafeDeleteQueue_Get.cpp
 // FUNCTION: 0x004CAFD0
 Multithreading::SynchSafeDeleteQueue *Multithreading::SynchSafeDeleteQueue::Get()
 {
@@ -110,7 +108,6 @@ Multithreading::SynchSafeDeleteQueue *Multithreading::SynchSafeDeleteQueue::Get(
     return &s_instance;
 }
 
-// From src/Core/0x004CB040_Multithreading_SynchSafeDeleteQueue_Add.cpp
 // FUNCTION: 0x004CB040
 void Multithreading::SynchSafeDeleteQueue::Add(SynchSafePointerListBase *p)
 {

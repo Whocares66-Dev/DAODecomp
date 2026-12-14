@@ -27,7 +27,6 @@ namespace D3DDriver
 D3DXIMAGE_FILEFORMAT ToD3DXImageFileFormat(int format);
 } // namespace D3DDriver
 
-// From src/Rendering/0x00879150_D3DDriver_D3DSaveSurfaceTask_Initialize.cpp
 // FUNCTION: 0x00879150
 void D3DDriver::D3DSaveSurfaceTask::Initialize(const wchar_t *fileName, int imageFormat, IDirect3DTexture9 *texture)
 {
@@ -37,7 +36,6 @@ void D3DDriver::D3DSaveSurfaceTask::Initialize(const wchar_t *fileName, int imag
     this->texture = texture;
 }
 
-// From src/Rendering/0x00879180_D3DDriver_D3DSwapChain_Present.cpp
 // FUNCTION: 0x00879180
 bool D3DDriver::D3DSwapChain::Present()
 {
@@ -47,7 +45,6 @@ bool D3DDriver::D3DSwapChain::Present()
     return true;
 }
 
-// From src/Rendering/0x008791A0_D3DDriver_D3DSwapChain_PresentSurfaceRect.cpp
 // FUNCTION: 0x008791A0
 bool D3DDriver::D3DSwapChain::PresentSurfaceRect(int left, int right, int top, int bottom, HWND hwndOverride)
 {

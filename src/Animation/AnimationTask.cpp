@@ -7,21 +7,18 @@
 #include "Animation/RandomWaveController.h"
 #include "GraphicsStructures/Object.h"
 
-// From src/Animation/0x008154A0_Animation_AnimationTask_AnimationTask.cpp
 // FUNCTION: 0x008154A0
 Animation::AnimationTask::AnimationTask(GraphicsStructures::Object *object) : Multithreading::Task(0)
 {
     this->object = object;
 }
 
-// From src/Animation/0x008154C0_Animation_AnimationTask_GetName.cpp
 // FUNCTION: 0x008154C0
 const wchar_t *Animation::AnimationTask::GetName()
 {
     return L"AnimationTask";
 }
 
-// From src/Animation/0x008154D0_Animation_AnimationTask_Execute.cpp
 // FUNCTION: 0x008154D0
 int Animation::AnimationTask::Execute(float unused)
 {
@@ -70,7 +67,6 @@ RandomWaveController<T>::RandomWaveController(T *target, T *base, T variation, T
     this->toValue = RandomWaveSample() * amplitude + this->base;
 }
 
-// From src/Animation/0x008156E0_Animation_RandomWaveController_Update.cpp
 // FUNCTION: 0x008156E0
 template <class T> void RandomWaveController<T>::Update(double delta)
 {

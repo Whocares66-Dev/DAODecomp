@@ -6,7 +6,6 @@
 #include "ECMemory/Pools.h"
 #include <stdlib.h>
 
-// From src/World/0x00469470_Renderer_EclipseUmbraServices_error.cpp
 // FUNCTION: 0x00469470
 void Renderer::EclipseUmbraServices::error(char *message)
 {
@@ -14,14 +13,12 @@ void Renderer::EclipseUmbraServices::error(char *message)
     mbstowcs(buf, message, 0xff);
 }
 
-// From src/World/0x004694C0_Renderer_EclipseUmbraServices_allocateMemory.cpp
 // FUNCTION: 0x004694C0
 void *Renderer::EclipseUmbraServices::allocateMemory(unsigned int size)
 {
     return ECMemory::Allocate(size, 8);
 }
 
-// From src/World/0x004694E0_Renderer_EclipseUmbraServices_deallocateMemory.cpp
 // FUNCTION: 0x004694E0
 void Renderer::EclipseUmbraServices::deallocateMemory(void *block)
 {

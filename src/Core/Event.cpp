@@ -2,14 +2,12 @@
 #include "Multithreading/Event.h"
 #include <windows.h>
 
-// From src/Core/0x004E60D0_Multithreading_Event_Event.cpp
 // FUNCTION: 0x004E60D0
 Multithreading::Event::Event(unsigned char manualReset, unsigned char initialState)
 {
     handle = CreateEventW(NULL, initialState, manualReset, NULL);
 }
 
-// From src/Core/0x004E6100_Multithreading_Event_Set.cpp
 // FUNCTION: 0x004E6100
 bool Multithreading::Event::Set()
 {
@@ -18,7 +16,6 @@ bool Multithreading::Event::Set()
     return false;
 }
 
-// From src/Core/0x004E6110_Multithreading_Event_Reset.cpp
 // FUNCTION: 0x004E6110
 bool Multithreading::Event::Reset()
 {
@@ -27,7 +24,6 @@ bool Multithreading::Event::Reset()
     return false;
 }
 
-// From src/Core/0x004E6120_Multithreading_Event_Wait.cpp
 // FUNCTION: 0x004E6120
 bool Multithreading::Event::Wait(unsigned int timeoutMs)
 {

@@ -21,7 +21,6 @@ template <> ECBase::ECString *TemplateConsoleFunc<WideCommand>::ExecuteNoArgumen
 
 } // namespace Console
 
-// From src/App/0x00844C10_Console_ConsoleFunc_ConsoleFunc.cpp
 // FUNCTION: 0x00844C10
 Console::ConsoleFunc::ConsoleFunc(const ECBase::ECString &name)
 {

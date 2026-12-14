@@ -393,14 +393,12 @@ void Eclipse::IGraphicsInternal::SetLoadingScreenRendering(bool on)
     }
 }
 
-// From src/Rendering/0x005278B0_Graphics_GetDirectDriver.cpp
 // FUNCTION: 0x005278B0
 Graphics::GraphicsDriver *Graphics::GetDirectDriver(void)
 {
     return g_graphics->directDriver;
 }
 
-// From src/Rendering/0x005278C0_Graphics_GetCurrentDriver.cpp
 // FUNCTION: 0x005278C0
 Graphics::GraphicsDriver *__cdecl Graphics::GetCurrentDriver()
 {
@@ -410,14 +408,12 @@ Graphics::GraphicsDriver *__cdecl Graphics::GetCurrentDriver()
     return g_graphics->directDriver;
 }
 
-// From src/Rendering/0x005278F0_Graphics_GetSubmitDriver.cpp
 // FUNCTION: 0x005278F0
 Graphics::GraphicsDriver *Graphics::GetSubmitDriver()
 {
     return g_graphics->submitDriver;
 }
 
-// From src/Rendering/0x00527900_Graphics_SetMultiProcessorMode.cpp
 // FUNCTION: 0x00527900
 void Graphics::SetMultiProcessorMode(bool multiProcessor)
 {
@@ -432,7 +428,6 @@ void Graphics::SetMultiProcessorMode(bool multiProcessor)
     g->submitDriver = g->directDriver;
 }
 
-// From src/Rendering/0x00527930_Graphics_SelectRenderThreadDriver.cpp
 // FUNCTION: 0x00527930
 void __cdecl Graphics::SelectRenderThreadDriver(bool threaded)
 {
@@ -888,7 +883,6 @@ bool Eclipse::IGraphicsInternal::DrawGuiMovies()
 
 // FUNCTION: 0x00528890 std::find_if<std::_Tree::iterator,Eclipse::SameMovie>
 
-// From src/GUI/0x00528940_Eclipse_UpdateAndRenderLoadingGUITask_Execute.cpp
 // FUNCTION: 0x00528940
 int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
 {
@@ -924,7 +918,6 @@ int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
     return 3;
 }
 
-// From src/GUI/0x00528A30_GuiMovieSet_Find.cpp
 // FUNCTION: 0x00528A30
 template <> template <> DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Find(GPtr<GFxMovieView> movie)
 {

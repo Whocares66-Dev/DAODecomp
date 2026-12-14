@@ -208,7 +208,6 @@ float __stdcall Math::InverseLerp(float value, float from, float to)
     return (value - from) / (to - from);
 }
 
-// From src/GUI/0x0063BFA0_GUI_GUIFloatyLayer_CalcDistanceScale.cpp
 // FUNCTION: 0x0063BFA0
 float FloatyLayer::CalcDistanceScale(float distance)
 {
@@ -222,7 +221,6 @@ float FloatyLayer::CalcDistanceScale(float distance)
     return Math::Lerp(d, s_scaleNear, s_scaleFar);
 }
 
-// From src/GUI/0x0063C020_GUI_GUIFloatyLayer_CalcNearScale.cpp
 // FUNCTION: 0x0063C020
 float FloatyLayer::CalcNearScale(float distance)
 {
@@ -326,7 +324,6 @@ unsigned int FloatyLayer::CountFloatiesOfKind(CCObject *objectId, int type)
 // FUNCTION: 0x0063CD40 GUI::FloatyPool<OffscreenIndicatorFloaty>::ReleaseAll
 // FUNCTION: 0x0063CD90 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::ReleaseAll
 
-// From src/GUI/0x0063CDE0_GUI_GUIFloatyLayer_ReleaseFloaty.cpp
 // FUNCTION: 0x0063CDE0
 void FloatyLayer::ReleaseFloaty(Floaty **slot)
 {
@@ -425,8 +422,6 @@ void FloatyLayer::RemoveFloatiesOfOwner(CCObject *owner)
 // FUNCTION: 0x0063E2B0 GUI::FloatyPool<OffscreenIndicatorFloaty>::AcquireAndConstruct
 // FUNCTION: 0x0063E310 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::FloatyPool
 // FUNCTION: 0x0063E3A0 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::AcquireAndConstruct
-
-// From src/GUI/0x0063E400_GUI_GUIFloatyLayer_GUIFloatyLayer.cpp
 
 // FUNCTION: 0x0063E400
 FloatyLayer::FloatyLayer() : enabled(1), hideAllFloaties(0), stageSize(0, 0)

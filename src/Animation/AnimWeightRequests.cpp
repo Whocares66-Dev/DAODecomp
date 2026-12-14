@@ -1,7 +1,6 @@
 #include "PCH/AnimationPCH.h"
 #include "AnimBase.h"
 
-// From src/Animation/0x007F4A50_AnimWeightRequests_Apply.cpp
 // FUNCTION: 0x007F4A50
 void AnimWeightRequests::Apply(float blendTime)
 {
@@ -34,7 +33,6 @@ void AnimWeightRequests::Apply(float blendTime)
         started = owner->PlayAnimationById(animId, 1.0f, 0.0f, prod, blendTime, 0, false);
 }
 
-// From src/Animation/0x007F4C40_AnimWeightRequests_AnimWeightRequests.cpp
 // FUNCTION: 0x007F4C40
 AnimWeightRequests::~AnimWeightRequests()
 {
@@ -45,14 +43,12 @@ AnimWeightRequests::~AnimWeightRequests()
 // FUNCTION: 0x007F4CC0 std::vector<AnimWeightRequests::Request>::resize(unsigned int)
 template __declspec(noinline) void std::vector<AnimWeightRequests::Request>::resize(size_type);
 
-// From src/Animation/0x007F4CE0_AnimWeightRequests_AnimWeightRequests.cpp
 // FUNCTION: 0x007F4CE0
 AnimWeightRequests::AnimWeightRequests(AnimBase *owner, unsigned int animId)
     : owner(owner), animId(animId), requests(0), started(false)
 {
 }
 
-// From src/Animation/0x007F4D10_AnimWeightRequests_SetRequest.cpp
 // FUNCTION: 0x007F4D10
 void AnimWeightRequests::SetRequest(unsigned int slot, int mode, float weight, float blendTime)
 {

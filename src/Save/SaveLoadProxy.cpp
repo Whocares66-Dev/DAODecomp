@@ -90,7 +90,6 @@ unsigned char SaveLoadProxy::KeyFrameTimer(float dt)
     return elapsed;
 }
 
-// From src/Save/0x006CB370_SaveLoadProxy_HandleMessage_SaveKeyFrameMessage.cpp
 // FUNCTION: 0x006CB370
 bool SaveLoadProxy::HandleMessage(const SaveKeyFrameMessage &)
 {
@@ -98,13 +97,11 @@ bool SaveLoadProxy::HandleMessage(const SaveKeyFrameMessage &)
     return true;
 }
 
-// From src/Save/0x006CB380_SaveLoadProxy_SaveEntry_SaveEntry.cpp
 // FUNCTION: 0x006CB380
 inline SaveLoadProxy::SaveEntry::SaveEntry()
 {
 }
 
-// From src/Save/0x006CB3D0_SaveLoadProxy_SaveEntry_SaveEntry.cpp
 // FUNCTION: 0x006CB3D0
 inline SaveLoadProxy::SaveEntry::~SaveEntry()
 {
@@ -137,14 +134,12 @@ SaveLoadProxy::SaveEntry::SaveEntry(const SaveEntry &other)
 {
 }
 
-// From src/Save/0x006CB690_SaveLoadProxy_StaticClassInfo.cpp
 // FUNCTION: 0x006CB690
 inline Messages::ClassInfo *SaveLoadProxy::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
 
-// From src/Save/0x006CB6F0_SaveLoadProxy_PublishSavingEnabled.cpp
 // FUNCTION: 0x006CB6F0
 void SaveLoadProxy::PublishSavingEnabled()
 {
@@ -160,7 +155,6 @@ void SaveLoadProxy::PublishSavingEnabled()
     }
 }
 
-// From src/Save/0x006CB740_SaveLoadProxy_CanSaveOrLoad.cpp
 // FUNCTION: 0x006CB740
 bool SaveLoadProxy::CanSaveOrLoad()
 {
@@ -191,7 +185,6 @@ bool SaveLoadProxy::CanSaveOrLoad()
     return result;
 }
 
-// From src/Save/0x006CB7A0_SaveLoadProxy_ScreenshotPath.cpp
 // FUNCTION: 0x006CB7A0
 ECBase::ECString SaveLoadProxy::ScreenshotPath(const ECBase::ECString &character, int slot, int kind, bool checkExists)
 {
@@ -219,7 +212,6 @@ void SaveLoadProxy::SetLastPlayedGame(const ECBase::ECString &path)
     }
 }
 
-// From src/Save/0x006CB910_SaveLoadProxy_CanOpenForRead.cpp
 // FUNCTION: 0x006CB910
 bool SaveLoadProxy::CanOpenForRead(ECBase::ECString *path)
 {
@@ -229,7 +221,6 @@ bool SaveLoadProxy::CanOpenForRead(ECBase::ECString *path)
 
 // FUNCTION: 0x006CB950 ECBase::ECDynArray<SaveFileInfo*>::At
 
-// From src/Save/0x006CBA90_SaveLoadProxy_SetFlag_0x170.cpp
 // FUNCTION: 0x006CBA90
 void SaveLoadProxy::SetFlag_0x170(bool value)
 {
@@ -270,7 +261,6 @@ HeroInfo::~HeroInfo()
 // FUNCTION: 0x006CBD50 [thunk]:HeroInfo::`vector deleting destructor'
 // FUNCTION: 0x006CBD60 [thunk]:HeroInfo::`vector deleting destructor'
 
-// From src/Save/0x006CBF10_SaveLoadProxy_ChooseHero.cpp
 // FUNCTION: 0x006CBF10
 void SaveLoadProxy::ChooseHero()
 {
@@ -293,7 +283,6 @@ void SaveLoadProxy::ChooseHero()
     }
 }
 
-// From src/Save/0x006CC040_SaveLoadProxy_ReadMetaTimePlayed.cpp
 // FUNCTION: 0x006CC040
 void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, ECBase::ECString *dest)
 {
@@ -303,7 +292,6 @@ void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, ECBase::ECStri
     DateTimeLocalization::FormatElapsedTime(seconds, dest);
 }
 
-// From src/Save/0x006CC130_SaveLoadProxy_ReadMetaAreaName.cpp
 // FUNCTION: 0x006CC090
 void SaveLoadProxy::ReadMetaName(Gff4::StructReader reader, ECBase::ECString *dest)
 {
@@ -316,21 +304,18 @@ void SaveLoadProxy::ReadMetaAreaName(Gff4::StructReader reader, ECBase::ECString
     *dest = reader.ReadWStringById(Gff4::FieldId::SavegameMetaAreaName, L"");
 }
 
-// From src/Save/0x006CC1D0_SaveLoadProxy_ReadMetaSaveName.cpp
 // FUNCTION: 0x006CC1D0
 void SaveLoadProxy::ReadMetaSaveName(Gff4::StructReader reader, ECBase::ECString *dest)
 {
     *dest = reader.ReadWStringById(Gff4::FieldId::SavegameMetaSaveName, L"");
 }
 
-// From src/Save/0x006CC270_SaveLoadProxy_ReadMetaStoryText.cpp
 // FUNCTION: 0x006CC270
 void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, ECBase::ECString *dest)
 {
     *dest = reader.ReadWStringById(Gff4::FieldId::SavegameJournalStoryText, ECBase::ECString());
 }
 
-// From src/Save/0x006CC300_SaveLoadProxy_ReadMetaClass.cpp
 // FUNCTION: 0x006CC300
 void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocString, int *outClassId)
 {
@@ -351,7 +336,6 @@ void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocS
     }
 }
 
-// From src/Save/0x006CC8C0_SaveLoadProxy_FindResumePath.cpp
 // FUNCTION: 0x006CC440
 void SaveLoadProxy::ReadMetaRace(Gff4::StructReader reader, LocString *dest)
 {
@@ -660,7 +644,6 @@ void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &out)
 
 // FUNCTION: 0x006CF4A0 DefaultSet<int>::~DefaultSet
 
-// From src/Save/0x006CF4E0_SaveLoadProxy_ClearSaves.cpp
 // FUNCTION: 0x006CF4E0
 void SaveLoadProxy::ClearSaves()
 {
@@ -672,7 +655,6 @@ void SaveLoadProxy::ClearSaves()
     saveFileList.NotifyObservers();
 }
 
-// From src/Save/0x006CF550_SaveLoadProxy_AddSaveFileInfo.cpp
 // FUNCTION: 0x006CF550
 void SaveLoadProxy::AddSaveFileInfo(int number, SaveKind kind, const ECBase::ECString &fileName,
                                     unsigned __int64 timeVal, Gff4::StructReader meta,
@@ -853,7 +835,6 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
     }
 }
 
-// From src/Save/0x006D02C0_SaveLoadProxy_SaveLoadProxy.cpp
 // FUNCTION: 0x006D02C0
 SaveLoadProxy::~SaveLoadProxy()
 {
@@ -865,7 +846,6 @@ SaveLoadProxy::~SaveLoadProxy()
 // FUNCTION: 0x006D0400 [thunk]:SaveLoadProxy::`vector deleting destructor'
 // FUNCTION: 0x006D0410 [thunk]:SaveLoadProxy::`vector deleting destructor'
 
-// From src/Save/0x006D0420_SaveLoadProxy_GetClassInfo.cpp
 // FUNCTION: 0x006D0420
 inline Messages::ClassInfo *SaveLoadProxy::GetClassInfo()
 {
@@ -876,7 +856,6 @@ inline Messages::ClassInfo *SaveLoadProxy::GetClassInfo()
 
 // FUNCTION: 0x006D04B0 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// From src/Save/0x006D0530_SaveLoadProxy_SaveLoadProxy_constSaveLoadProxy.cpp
 // FUNCTION: 0x006D0530
 inline SaveLoadProxy::SaveLoadProxy(const SaveLoadProxy &other)
     : SmartData::SmartObject(other), savingAllowed(other.savingAllowed), savingEnabled(other.savingEnabled),
@@ -888,14 +867,12 @@ inline SaveLoadProxy::SaveLoadProxy(const SaveLoadProxy &other)
 {
 }
 
-// From src/Save/0x006D06B0_SaveLoadProxy_Clone.cpp
 // FUNCTION: 0x006D06B0
 inline SmartData::SmartObject *SaveLoadProxy::Clone()
 {
     return new SaveLoadProxy(*this);
 }
 
-// From src/Save/0x006D0720_SaveLoadProxy_ResetForPregame.cpp
 // FUNCTION: 0x006D0720
 void SaveLoadProxy::ResetForPregame()
 {
@@ -910,7 +887,6 @@ void SaveLoadProxy::ResetForPregame()
     }
 }
 
-// From src/Save/0x006D0890_SaveLoadProxy_HandleMessage_RefreshHeroesMessage.cpp
 // FUNCTION: 0x006D0890
 bool SaveLoadProxy::HandleMessage(const RefreshHeroesMessage &)
 {
@@ -937,7 +913,6 @@ bool SaveLoadProxy::HandleMessage(const RefreshHeroesForImportMessage &message)
     return true;
 }
 
-// From src/Save/0x006D0900_SaveLoadProxy_HandleMessage_DeleteHeroMessage.cpp
 // FUNCTION: 0x006D0900
 bool SaveLoadProxy::HandleMessage(const DeleteHeroMessage &message)
 {
@@ -1052,7 +1027,6 @@ void SaveLoadProxy::GatherSaves(SaveKind kind, int *outSlot)
     }
 }
 
-// From src/Save/0x006D1160_SaveLoadProxy_RefreshSaves.cpp
 // FUNCTION: 0x006D1160
 void SaveLoadProxy::RefreshSaves()
 {
@@ -1110,7 +1084,6 @@ void SaveLoadProxy::RefreshSaves()
 
 // FUNCTION: 0x006D15B0 SaveLoadProxy::`scalar deleting destructor'
 
-// From src/Save/0x006D15D0_SaveLoadProxy_ChooseHeroAndRefreshSaves.cpp
 // FUNCTION: 0x006D15D0
 void SaveLoadProxy::ChooseHeroAndRefreshSaves()
 {
@@ -1118,7 +1091,6 @@ void SaveLoadProxy::ChooseHeroAndRefreshSaves()
     RefreshSaves();
 }
 
-// From src/Save/0x006D15E0_SaveLoadProxy_HandleMessage_ResumeGameMessage.cpp
 // FUNCTION: 0x006D15E0
 bool SaveLoadProxy::HandleMessage(const ResumeGameMessage &message)
 {
@@ -1160,7 +1132,6 @@ bool SaveLoadProxy::HandleMessage(const DeleteSaveGameMessage &message)
     return true;
 }
 
-// From src/Save/0x006D1790_SaveLoadProxy_HandleMessage_SelectHeroMessage.cpp
 // FUNCTION: 0x006D1790
 bool SaveLoadProxy::HandleMessage(const SelectHeroMessage &msg)
 {
@@ -1243,7 +1214,6 @@ bool SaveLoadProxy::ImportHeroFromSave(unsigned int heroIndex, unsigned int save
     return imported;
 }
 
-// From src/Save/0x006D1A50_SaveLoadProxy_SetMode.cpp
 // FUNCTION: 0x006D1A50
 void SaveLoadProxy::SetMode(int value)
 {
@@ -1274,7 +1244,6 @@ bool SaveLoadProxy::HandleMessage(const SetSaveLoadModeMessage &message)
     return true;
 }
 
-// From src/Save/0x006D1C60_SaveLoadProxy_HandleMessage_SaveGameMessage.cpp
 // FUNCTION: 0x006D1C60
 bool SaveLoadProxy::HandleMessage(const SaveGameMessage &message)
 {
@@ -1330,7 +1299,6 @@ bool SaveLoadProxy::HandleMessage(const SaveGameMessage &message)
     return done;
 }
 
-// From src/Save/0x006D1E60_SaveLoadProxy_HandleMessage_LoadGameMessage.cpp
 // FUNCTION: 0x006D1E60
 bool SaveLoadProxy::HandleMessage(const LoadGameMessage &message)
 {
@@ -1408,7 +1376,6 @@ bool SaveLoadProxy::HandleMessage(const LoadGameMessage &message)
 
 // FUNCTION: 0x006D2100 MessageRegistry::RegisterHandler<SaveLoadProxy,LoadGameMessage,&SaveLoadProxy::HandleMessage>
 
-// From src/Save/0x006D2180_SaveLoadProxy_RegisterMessageHandlers.cpp
 // FUNCTION: 0x006D2180
 void SaveLoadProxy::RegisterMessageHandlers()
 {

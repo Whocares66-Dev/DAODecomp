@@ -85,7 +85,6 @@ ECBase::ECString CutscenePlayer::GetEndScript()
     return endScript;
 }
 
-// From src/GameModes/0x00691D20_GameModeCutscene_AcceptData.cpp
 // FUNCTION: 0x00691D20
 bool GameModeCutscene::AcceptData(GameModeData *data)
 {
@@ -123,7 +122,6 @@ bool GameModeCutscene::HandleMessage(const SkipCutsceneMessage &m)
     return true;
 }
 
-// From src/GameModes/0x00691E70_GameModeCutscene_SetLodBandEdges.cpp
 // FUNCTION: 0x00691E70
 void GameModeCutscene::SetLodBandEdges()
 {
@@ -133,14 +131,12 @@ void GameModeCutscene::SetLodBandEdges()
     g_lodManager.skipDistanceScale = false;
 }
 
-// From src/GameModes/0x00691EE0_GameModeCutscene_HasActor.cpp
 // FUNCTION: 0x00691EE0
 bool GameModeCutscene::HasActor(unsigned int objectId)
 {
     return player != 0 && player->IsObjectBound(objectId);
 }
 
-// From src/GameModes/0x00691F10_GameModeCutsceneData_FreeContents.cpp
 // FUNCTION: 0x00691F10
 void GameModeCutsceneData::FreeContents()
 {
@@ -187,7 +183,6 @@ void GameModeCutscene::ClearSubtitle(const ECBase::ECString &text)
     subtitleText.Set(L"");
 }
 
-// From src/GameModes/0x00692150_GameModeCutsceneData_Create.cpp
 // FUNCTION: 0x00692150
 GameModeCutsceneData *GameModeCutsceneData::Create(const ECBase::ECString *name)
 {
@@ -220,7 +215,6 @@ bool GameModeCutscene::ShouldUpdateLod()
 
 // FUNCTION: 0x00692230 GameModeData::`scalar deleting destructor'
 
-// From src/GameModes/0x00692250_GameModeCutscene_GameModeCutscene.cpp
 // FUNCTION: 0x00692250
 GameModeCutscene::~GameModeCutscene()
 {
@@ -238,7 +232,6 @@ bool GameModeCutscene::IsFinished()
 
 // FUNCTION: 0x00692300 [thunk]:GameModeCutscene::`vector deleting destructor'
 
-// From src/GameModes/0x00692310_GameModeCutscene_GetClassInfo.cpp
 // FUNCTION: 0x00692310
 Messages::ClassInfo *GameModeCutscene::GetClassInfo()
 {
@@ -408,7 +401,6 @@ void GameModeCutscene::Update(float dt)
     GameMode::Update(dt);
 }
 
-// From src/GameModes/0x00692D90_GameModeCutscene_RegisterMessageHandlers.cpp
 // FUNCTION: 0x00692720 MessageRegistry::RegisterHandler<GameModeCutscene,SkipCutsceneMessage,{GameModeCutscene::HandleMessage,0}>
 
 // FUNCTION: 0x00692D90

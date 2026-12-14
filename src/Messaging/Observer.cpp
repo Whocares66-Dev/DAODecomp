@@ -15,7 +15,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 // FUNCTION: 0x004E9640 ECBase::ECDynArray<Messages::Observable *>::RemoveValue
 
-// From src/Messaging/0x004E96B0_Messages_Observer_StopObserving.cpp
 // FUNCTION: 0x004E96B0
 void Messages::Observer::StopObserving(Observable *observable)
 {
@@ -27,7 +26,6 @@ void Messages::Observer::StopObserving(Observable *observable)
     }
 }
 
-// From src/Messaging/0x004E96E0_Messages_Observer_ObservableDestroyed.cpp
 // FUNCTION: 0x004E96E0
 void Messages::Observer::ObservableDestroyed(Observable *observable)
 {
@@ -35,13 +33,11 @@ void Messages::Observer::ObservableDestroyed(Observable *observable)
     OnNotifierDestroyed(observable);
 }
 
-// From src/Messaging/0x004E9710_Messages_Observer_Observer.cpp
 // FUNCTION: 0x004E9710
 Messages::Observer::Observer() : observed(0)
 {
 }
 
-// From src/Messaging/0x004E9730_Messages_Observer_Observe.cpp
 // FUNCTION: 0x004E9730
 void Messages::Observer::Observe(Observable *observable)
 {
@@ -55,7 +51,6 @@ void Messages::Observer::Observe(Observable *observable)
     }
 }
 
-// From src/Messaging/0x004E9770_Messages_Observer_StopObservingAll.cpp
 // FUNCTION: 0x004E9770
 void Messages::Observer::StopObservingAll()
 {
@@ -77,7 +72,6 @@ void Messages::Observer::StopObservingAll()
     observed.Clear(false);
 }
 
-// From src/Messaging/0x004E9860_Messages_Observer_Observer.cpp
 // FUNCTION: 0x004E9860
 Messages::Observer::~Observer()
 {

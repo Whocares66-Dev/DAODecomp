@@ -483,7 +483,6 @@ void GuiFSCommand::HasAchievement(GuiMovie *movie, const char *name)
     movie->SetFSCommandReturnValue(ret);
 }
 
-// From src/GUI/0x00716540_GuiCommands_RegisterDragonAgeCommands.cpp
 // FUNCTION: 0x00716540
 void GuiCommands::RegisterDragonAgeCommands(GuiCommands *commandTable)
 {

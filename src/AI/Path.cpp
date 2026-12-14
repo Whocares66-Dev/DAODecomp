@@ -24,7 +24,6 @@ void PathFollower::Reset()
 // FUNCTION: 0x00A47560 std::_Copy_opt<Pathfinding::Waypoint *,Pathfinding::Waypoint *>
 // FUNCTION: 0x00A475C0 std::_Copy_backward_opt<Pathfinding::Waypoint *,Pathfinding::Waypoint *>
 
-// From src/AI/0x00A47620_Pathfinding_Path_GetWaypoint.cpp
 // FUNCTION: 0x00A47620
 const Vector3 *Pathfinding::Path::GetWaypoint(int index)
 {
@@ -33,7 +32,6 @@ const Vector3 *Pathfinding::Path::GetWaypoint(int index)
     return &Vector3::Zero();
 }
 
-// From src/AI/0x00A47660_Pathfinding_Path_SetWaypoint.cpp
 // FUNCTION: 0x00A47660
 void Pathfinding::Path::SetWaypoint(const Waypoint &point, int index)
 {
@@ -43,7 +41,6 @@ void Pathfinding::Path::SetWaypoint(const Waypoint &point, int index)
     }
 }
 
-// From src/AI/0x00A476B0_Pathfinding_Path_GetBarredPosition.cpp
 // FUNCTION: 0x00A476B0
 Math::Vector4f *Pathfinding::Path::GetBarredPosition()
 {
@@ -69,14 +66,12 @@ Pathfinding::PathFollower::~PathFollower()
 // FUNCTION: 0x00A478E0 ECBase::ECDynArray<Pathfinding::Waypoint>::RemoveAt
 // FUNCTION: 0x00A479A0 ECBase::ECDynArray<Pathfinding::Waypoint>::RemoveRange
 
-// From src/AI/0x00A47AC0_Pathfinding_Path_RemoveWaypoint.cpp
 // FUNCTION: 0x00A47AC0
 void Pathfinding::Path::RemoveWaypoint(int index)
 {
     waypoints.RemoveAt(index);
 }
 
-// From src/AI/0x00A47AD0_Pathfinding_Path_RemoveWaypoints.cpp
 // FUNCTION: 0x00A47AD0
 void Pathfinding::Path::RemoveWaypoints(int index, int count)
 {
@@ -98,14 +93,12 @@ Pathfinding::PathFollower::PathFollower()
 // FUNCTION: 0x00A480A0 ECBase::ECDynArray<Pathfinding::Waypoint>::InsertAt
 // FUNCTION: 0x00A48130 ECBase::ECDynArray<Pathfinding::Waypoint>::Clear
 
-// From src/AI/0x00A48220_Pathfinding_PathBase_PathBase.cpp
 // FUNCTION: 0x00A48220
 Pathfinding::PathBase::PathBase() : startPosition(0.0f, 0.0f, 0.0f), goalPosition(0.0f, 0.0f, 0.0f)
 {
     Reset();
 }
 
-// From src/AI/0x00A482D0_Pathfinding_Path_Path.cpp
 // FUNCTION: 0x00A482D0
 Pathfinding::Path::Path() : waypoints(0)
 {
@@ -116,21 +109,18 @@ Pathfinding::Path::Path() : waypoints(0)
     waypointExtra = new PathFollower();
 }
 
-// From src/AI/0x00A48380_Pathfinding_Path_AddWaypoint.cpp
 // FUNCTION: 0x00A48380
 void Pathfinding::Path::AddWaypoint(const Waypoint &point)
 {
     waypoints.push_back(point);
 }
 
-// From src/AI/0x00A48390_Pathfinding_Path_InsertWaypoint.cpp
 // FUNCTION: 0x00A48390
 void Pathfinding::Path::InsertWaypoint(const Waypoint &point, int index)
 {
     waypoints.InsertAt(point, index);
 }
 
-// From src/AI/0x00A483A0_Pathfinding_Path_SetWaypointAndTruncate.cpp
 // FUNCTION: 0x00A483A0
 void Pathfinding::Path::SetWaypointAndTruncate(const Waypoint &point, int index)
 {
@@ -143,7 +133,6 @@ void Pathfinding::Path::SetWaypointAndTruncate(const Waypoint &point, int index)
     waypoints.push_back(point);
 }
 
-// From src/AI/0x00A48440_Pathfinding_Path_ClearWaypoints.cpp
 // FUNCTION: 0x00A48440
 void Pathfinding::Path::ClearWaypoints()
 {
@@ -151,7 +140,6 @@ void Pathfinding::Path::ClearWaypoints()
     waypoints.Clear(false);
 }
 
-// From src/AI/0x00A48460_Pathfinding_Path_Free.cpp
 // FUNCTION: 0x00A48460
 void Pathfinding::Path::Free()
 {
@@ -169,7 +157,6 @@ void Pathfinding::Path::Free()
     }
 }
 
-// From src/AI/0x00A484C0_Pathfinding_Path_Path.cpp
 // FUNCTION: 0x00A484C0
 Pathfinding::Path::~Path()
 {

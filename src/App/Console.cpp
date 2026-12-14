@@ -45,7 +45,6 @@ static inline void BeginConsoleLines(Map<int, Console::ConsoleString *> &lines,
     }
 }
 
-// From src/App/0x00843F90_Console_Console_Console.cpp
 // FUNCTION: 0x00840B00 Console::IConsole::~IConsole
 
 // FUNCTION: 0x00840B30
@@ -89,14 +88,12 @@ void Console::Console::GetLineScreenPosition(int *outX, int *outY, int mode, int
     *outY = (unsigned)y;
 }
 
-// From src/App/0x00840D20_Console_Console_SetField_0x7C.cpp
 // FUNCTION: 0x00840D20
 void Console::Console::SetField_0x7C(Renderer::RenderContext *value)
 {
     renderContext = value;
 }
 
-// From src/App/0x00840D30_Console_Console_SetFont.cpp
 // FUNCTION: 0x00840D30
 void Console::Console::SetFont(Graphics::IFont *font)
 {
@@ -119,7 +116,6 @@ void Console::Console::SetViewportHeight(int height)
     static_cast<GraphicsStructures::Font *>(font)->SetSizeA(height);
 }
 
-// From src/App/0x00840D70_Console_Console_SetDisabled.cpp
 // FUNCTION: 0x00840D70
 void Console::Console::SetDisabled(bool disabled)
 {
@@ -145,7 +141,6 @@ const ECBase::ECString &Console::Console::ExecuteStream(WideStringStream *stream
     return s_result;
 }
 
-// From src/App/0x00841160_Console_Console_PrintQueuedLines.cpp
 // FUNCTION: 0x00841160
 void Console::Console::PrintQueuedLines()
 {
@@ -192,7 +187,6 @@ void Console::Console::PrintCompletions()
     } while (i < n);
 }
 
-// From src/App/0x00841480_Console_Console_ExtendToCommonPrefix.cpp
 // FUNCTION: 0x00841480
 void Console::Console::ExtendToCommonPrefix()
 {
@@ -338,7 +332,6 @@ bool Console::Console::IsNotTraceCommand(const ECBase::ECString &text)
     return true;
 }
 
-// From src/App/0x00841B20_Console_Console_NavigateHistory.cpp
 // FUNCTION: 0x00841B20
 void Console::Console::NavigateHistory(bool previous)
 {
@@ -369,7 +362,6 @@ void Console::Console::NavigateHistory(bool previous)
         inputLine.Assign(L"");
 }
 
-// From src/App/0x00841BF0_Console_Console_RemoveMessage.cpp
 // FUNCTION: 0x00841BF0
 void Console::Console::RemoveMessage(int id)
 {
@@ -606,7 +598,6 @@ int Console::Console::PrintAt(const ECBase::ECString &text, int row, int fromBot
     return ConsoleLineCount(lines);
 }
 
-// From src/App/0x008434C0_Console_Console_AddMessage.cpp
 // FUNCTION: 0x008434C0
 int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, float seconds)
 {
@@ -715,7 +706,6 @@ Console::Console::Console()
     printingQueuedLines = 0;
 }
 
-// From src/App/0x00844120_Console_Console_vfunction14.cpp
 // FUNCTION: 0x00844120
 inline void Console::Console::vfunction14(int value)
 {
@@ -737,7 +727,6 @@ Console::Console::~Console()
     }
 }
 
-// From src/App/0x00844420_Console_Console_OnCharacter.cpp
 // FUNCTION: 0x00844420
 ECBase::ECString *Console::Console::OnCharacter(unsigned short ch)
 {
@@ -888,7 +877,6 @@ void Console::Console::SetOpen(unsigned char open)
     }
 }
 
-// From src/App/0x00843E70_Console_Console_BindKey.cpp
 // FUNCTION: 0x00843E70
 bool Console::Console::BindKey(unsigned short key, const ECBase::ECString &command)
 {
@@ -900,7 +888,6 @@ bool Console::Console::BindKey(unsigned short key, const ECBase::ECString &comma
     return true;
 }
 
-// From src/App/0x00843EC0_Console_Console_UnbindKey.cpp
 // FUNCTION: 0x00843EC0
 bool Console::Console::UnbindKey(unsigned short key)
 {
@@ -916,7 +903,6 @@ Online::TextTable::~TextTable()
 {
 }
 
-// From src/App/0x008445D0_Console_Console_Get.cpp
 // FUNCTION: 0x008445D0
 Console::Console *Console::Console::Get()
 {
@@ -976,7 +962,6 @@ bool AddTemplateFunction(const wchar_t *(*func)(const wchar_t *), const ECBase::
 }
 
 } // namespace Console
-// From src/Physics/0x00844970_Console_Print.cpp
 // FUNCTION: 0x00844970
 void Console::Print(const ECBase::ECString &text, int channel, float seconds)
 {

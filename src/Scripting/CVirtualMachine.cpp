@@ -52,7 +52,6 @@ ScriptStackValue::ScriptStackValue()
     owner = 0;
 }
 
-// From src/Scripting/0x00A2CE80_CVirtualMachineScript_CVirtualMachineScript.cpp
 // FUNCTION: 0x00A2CE80
 CVirtualMachineScript::CVirtualMachineScript()
 {
@@ -69,7 +68,6 @@ CVirtualMachineScript::CVirtualMachineScript()
     codeSize = 0;
 }
 
-// From src/Scripting/0x00A2CF10_CVirtualMachineScript_ParseHeader.cpp
 // FUNCTION: 0x00A2CF10
 bool CVirtualMachineScript::ParseHeader(Resources *resource)
 {
@@ -143,7 +141,6 @@ int ScriptArray::ElementType(int type)
     }
 }
 
-// From src/Scripting/0x00A2D090_CVirtualMachineStack_SetCellType.cpp
 // FUNCTION: 0x00A2D090
 void CVirtualMachineStack::SetCellType(int type, int index)
 {
@@ -162,7 +159,6 @@ void CVirtualMachineStack::SetCellType(int type, int index)
         values[index].i = -1;
 }
 
-// From src/Scripting/0x00A2D110_CVirtualMachineStack_AddToInteger.cpp
 // FUNCTION: 0x00A2D110
 void CVirtualMachineStack::AddToInteger(int index, int delta)
 {
@@ -185,7 +181,6 @@ int CVirtualMachine::PopReturnAddress(int *outValue)
     return 1;
 }
 
-// From src/Scripting/0x00A2D180_CVirtualMachine_PushReturnAddress.cpp
 // FUNCTION: 0x00A2D180
 int CVirtualMachine::PushReturnAddress(int value)
 {
@@ -194,7 +189,6 @@ int CVirtualMachine::PushReturnAddress(int value)
     return returnDepth < 0x80;
 }
 
-// From src/Scripting/0x00A2D1B0_CVirtualMachine_GetReturnInteger.cpp
 // FUNCTION: 0x00A2D1B0
 int CVirtualMachine::GetReturnInteger(int *outType, int *outValue)
 {
@@ -226,14 +220,12 @@ int CVirtualMachine::StackPeekString(ECBase::ECString **outString, int depth)
     return 0;
 }
 
-// From src/Scripting/0x00A2D230_CVirtualMachine_RequestDebuggerBreak.cpp
 // FUNCTION: 0x00A2D230
 void CVirtualMachine::RequestDebuggerBreak(int value)
 {
     debuggerBreakRequested = value;
 }
 
-// From src/Scripting/0x00A2D240_CVirtualMachine_SetCommandImplementer.cpp
 // FUNCTION: 0x00A2D240
 void CVirtualMachine::SetCommandImplementer(CVirtualMachineCmdImplementer *implementer)
 {
@@ -355,7 +347,6 @@ ScriptArray::StructureArray *ScriptArray::GetStructureVector()
     return 0;
 }
 
-// From src/Scripting/0x00A2D420_CVirtualMachineStack_PushCell.cpp
 // FUNCTION: 0x00A2D420
 void CVirtualMachineStack::PushCell(int tag)
 {
@@ -387,7 +378,6 @@ void CVirtualMachineStack::PushCell(int tag)
     }
 }
 
-// From src/Scripting/0x00A2D4E0_CVirtualMachineStack_CopyValue.cpp
 // FUNCTION: 0x00A2D4E0
 void CVirtualMachineStack::CopyValue(int tag, const Cell *source, Cell *destination)
 {
@@ -413,7 +403,6 @@ void CVirtualMachineStack::CopyValue(int tag, const Cell *source, Cell *destinat
     }
 }
 
-// From src/Scripting/0x00A2D610_CVirtualMachineStack_CopyCellValue.cpp
 // FUNCTION: 0x00A2D610
 void CVirtualMachineStack::CopyCellValue(int sourceIndex, int destIndex, const CVirtualMachineStack *sourceStack)
 {
@@ -424,7 +413,6 @@ void CVirtualMachineStack::CopyCellValue(int sourceIndex, int destIndex, const C
     CopyValue(sourceStack->tags[sourceIndex], sourceStack->values + sourceIndex, values + destIndex);
 }
 
-// From src/Scripting/0x00A2D650_CVirtualMachine_StackPushInteger.cpp
 // FUNCTION: 0x00A2D650
 int CVirtualMachine::StackPushInteger(int value)
 {
@@ -434,7 +422,6 @@ int CVirtualMachine::StackPushInteger(int value)
     return 1;
 }
 
-// From src/Scripting/0x00A2D690_CVirtualMachine_StackPushFloat.cpp
 // FUNCTION: 0x00A2D690
 int CVirtualMachine::StackPushFloat(float value)
 {
@@ -444,7 +431,6 @@ int CVirtualMachine::StackPushFloat(float value)
     return 1;
 }
 
-// From src/Scripting/0x00A2D6D0_CVirtualMachine_StackPushVector.cpp
 // FUNCTION: 0x00A2D6D0
 int CVirtualMachine::StackPushVector(const float *v)
 {
@@ -463,7 +449,6 @@ int CVirtualMachine::StackPushVector(const float *v)
     return r;
 }
 
-// From src/Scripting/0x00A2D730_CVirtualMachine_StackPushString.cpp
 // FUNCTION: 0x00A2D730
 int CVirtualMachine::StackPushString(const ECBase::ECString *s)
 {
@@ -473,7 +458,6 @@ int CVirtualMachine::StackPushString(const ECBase::ECString *s)
     return 1;
 }
 
-// From src/Scripting/0x00A2D7C0_CVirtualMachine_StackPushArray.cpp
 // FUNCTION: 0x00A2D7C0
 int CVirtualMachine::StackPushArray(const ScriptArray *array)
 {
@@ -487,7 +471,6 @@ int CVirtualMachine::StackPushArray(const ScriptArray *array)
     return 0;
 }
 
-// From src/Scripting/0x00A2D890_CVirtualMachine_StackPushResource.cpp
 // FUNCTION: 0x00A2D890
 int CVirtualMachine::StackPushResource(const ECBase::ECString *s)
 {
@@ -497,7 +480,6 @@ int CVirtualMachine::StackPushResource(const ECBase::ECString *s)
     return 1;
 }
 
-// From src/Scripting/0x00A2D920_CVirtualMachine_StackPushEngineStructure.cpp
 // FUNCTION: 0x00A2D920
 int CVirtualMachine::StackPushEngineStructure(int type, void *structure)
 {
@@ -512,7 +494,6 @@ int CVirtualMachine::StackPushEngineStructure(int type, void *structure)
     return 1;
 }
 
-// From src/Scripting/0x00A2D980_CVirtualMachine_StackPushObject.cpp
 // FUNCTION: 0x00A2D980
 int CVirtualMachine::StackPushObject(int value)
 {
@@ -522,7 +503,6 @@ int CVirtualMachine::StackPushObject(int value)
     return 1;
 }
 
-// From src/Scripting/0x00A2D9C0_CVirtualMachine_RunDebugSession.cpp
 // FUNCTION: 0x00A2D9C0
 void CVirtualMachine::RunDebugSession(int *programCounter)
 {
@@ -541,7 +521,6 @@ void CVirtualMachine::RunDebugSession(int *programCounter)
     delete dbg;
 }
 
-// From src/Scripting/0x00A2DB10_ScriptStackValue_ScriptStackValue.cpp
 // FUNCTION: 0x00A2DA80 ECBase::ECDynArray<char>::At
 // FUNCTION: 0x00A2DAB0 ECBase::ECDynArray<ECBase::ECString *>::At
 // FUNCTION: 0x00A2DAE0 ECBase::ECDynArray<CScriptEvent::ResourceName *>::At
@@ -584,7 +563,6 @@ int ScriptArray::Size()
     return 0;
 }
 
-// From src/Scripting/0x00A2DC10_CVirtualMachine_LoadScript.cpp
 // FUNCTION: 0x00A2DC10
 int CVirtualMachine::LoadScript(const ECBase::ECString *scriptName)
 {
@@ -616,7 +594,6 @@ int CVirtualMachine::LoadScript(const ECBase::ECString *scriptName)
     return 0;
 }
 
-// From src/Scripting/0x00A2DE20_CVirtualMachine_PushScript.cpp
 // FUNCTION: 0x00A2DE20
 int CVirtualMachine::PushScript(CVirtualMachineScript *scriptState)
 {
@@ -899,7 +876,6 @@ void ScriptCache::Preload(ECBase::ECString *name)
     }
 }
 
-// From src/Scripting/0x00A2F140_CVirtualMachine_StackPushNewArray.cpp
 // FUNCTION: 0x00A2F130 ECBase::ECDynArray<Resources>::Clear
 
 // FUNCTION: 0x00A2F140
@@ -926,7 +902,6 @@ ScriptCache::~ScriptCache()
     preloaded.Clear();
 }
 
-// From src/Scripting/0x00A2F260_CVirtualMachineStack_FreeCellValue.cpp
 // FUNCTION: 0x00A2F260
 void CVirtualMachineStack::FreeCellValue(int type, Cell *cell)
 {
@@ -963,7 +938,6 @@ void CVirtualMachineStack::FreeCellValue(int type, Cell *cell)
     }
 }
 
-// From src/Scripting/0x00A2F300_CVirtualMachineStack_ClearCell.cpp
 // FUNCTION: 0x00A2F300
 void CVirtualMachineStack::ClearCell(int index)
 {
@@ -971,7 +945,6 @@ void CVirtualMachineStack::ClearCell(int index)
     this->tags[index] = 0;
 }
 
-// From src/Scripting/0x00A2F330_CVirtualMachineStack_Clear.cpp
 // FUNCTION: 0x00A2F330
 void CVirtualMachineStack::Clear()
 {
@@ -998,7 +971,6 @@ void CVirtualMachineStack::Clear()
     }
 }
 
-// From src/Scripting/0x00A2F390_CVirtualMachineStack_Truncate.cpp
 // FUNCTION: 0x00A2F390
 void CVirtualMachineStack::Truncate(int count)
 {
@@ -1015,7 +987,6 @@ void CVirtualMachineStack::Truncate(int count)
     }
 }
 
-// From src/Scripting/0x00A2F3C0_CVirtualMachine_StackPopInteger.cpp
 // FUNCTION: 0x00A2F3C0
 int CVirtualMachine::StackPopInteger(int *out)
 {
@@ -1034,7 +1005,6 @@ int CVirtualMachine::StackPopInteger(int *out)
     return 1;
 }
 
-// From src/Scripting/0x00A2F410_CVirtualMachine_StackPopFloat.cpp
 // FUNCTION: 0x00A2F410
 int CVirtualMachine::StackPopFloat(float *out)
 {
@@ -1049,7 +1019,6 @@ int CVirtualMachine::StackPopFloat(float *out)
     return 1;
 }
 
-// From src/Scripting/0x00A2F460_CVirtualMachine_StackPopVector.cpp
 // FUNCTION: 0x00A2F460
 int CVirtualMachine::StackPopVector(float *v)
 {
@@ -1072,7 +1041,6 @@ int CVirtualMachine::StackPopVector(float *v)
     return ok;
 }
 
-// From src/Scripting/0x00A2F4C0_CVirtualMachine_StackPopString.cpp
 // FUNCTION: 0x00A2F4C0
 int CVirtualMachine::StackPopString(ECBase::ECString *out)
 {
@@ -1091,7 +1059,6 @@ int CVirtualMachine::StackPopString(ECBase::ECString *out)
     return 1;
 }
 
-// From src/Scripting/0x00A2F520_CVirtualMachine_StackPopArray.cpp
 // FUNCTION: 0x00A2F520
 int CVirtualMachine::StackPopArray(ScriptArray **out)
 {
@@ -1109,7 +1076,6 @@ int CVirtualMachine::StackPopArray(ScriptArray **out)
     return 1;
 }
 
-// From src/Scripting/0x00A2F5F0_CVirtualMachine_StackPopResource.cpp
 // FUNCTION: 0x00A2F5F0
 int CVirtualMachine::StackPopResource(ECBase::ECString *out)
 {
@@ -1128,7 +1094,6 @@ int CVirtualMachine::StackPopResource(ECBase::ECString *out)
     return 1;
 }
 
-// From src/Scripting/0x00A2F650_CVirtualMachine_StackPopEngineStructure.cpp
 // FUNCTION: 0x00A2F650
 int CVirtualMachine::StackPopEngineStructure(int type, void *out)
 {
@@ -1153,7 +1118,6 @@ int CVirtualMachine::StackPopEngineStructure(int type, void *out)
     return 1;
 }
 
-// From src/Scripting/0x00A2F6D0_CVirtualMachine_StackPopObject.cpp
 // FUNCTION: 0x00A2F6D0
 int CVirtualMachine::StackPopObject(int *out)
 {
@@ -1171,7 +1135,6 @@ int CVirtualMachine::StackPopObject(int *out)
     return 1;
 }
 
-// From src/Scripting/0x00A2F720_CVirtualMachine_StackPopValue.cpp
 // FUNCTION: 0x00A2F720
 int CVirtualMachine::StackPopValue(ScriptStackValue *value)
 {
@@ -1189,7 +1152,6 @@ int CVirtualMachine::StackPopValue(ScriptStackValue *value)
     }
 }
 
-// From src/Scripting/0x00A2F780_CVirtualMachine_StackPopCells.cpp
 // FUNCTION: 0x00A2F780
 int CVirtualMachine::StackPopCells(int count)
 {
@@ -1204,7 +1166,6 @@ int CVirtualMachine::StackPopCells(int count)
     return 0;
 }
 
-// From src/Scripting/0x00A2F7C0_ScriptStackValue_ScriptStackValue.cpp
 // FUNCTION: 0x00A2F7C0
 ScriptStackValue::~ScriptStackValue()
 {
@@ -1227,7 +1188,6 @@ CVirtualMachineStack::~CVirtualMachineStack()
     Clear();
 }
 
-// From src/Scripting/0x00A2F7F0_CVirtualMachineStack_CopyCell.cpp
 // FUNCTION: 0x00A2F7F0
 void CVirtualMachineStack::CopyCell(int sourceCell, int destinationCell)
 {
@@ -1243,7 +1203,6 @@ void CVirtualMachineStack::CopyCell(int sourceCell, int destinationCell)
     }
 }
 
-// From src/Scripting/0x00A2F840_CVirtualMachineStack_ReadArrayElement.cpp
 // FUNCTION: 0x00A2F840
 int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, unsigned int elementIndex,
                                            int sizeInCells)
@@ -1334,7 +1293,6 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
     return 1;
 }
 
-// From src/Scripting/0x00A2FB90_CVirtualMachineStack_SaveStack.cpp
 // FUNCTION: 0x00A2FB90
 void CVirtualMachineStack::SaveStack(const CVirtualMachineStack *source, int locals, int globals)
 {
@@ -1396,7 +1354,6 @@ void CVirtualMachineStack::SaveStack(const CVirtualMachineStack *source, int loc
     }
 }
 
-// From src/Scripting/0x00A2FD10_CVirtualMachine_StackPopCommand.cpp
 // FUNCTION: 0x00A2FD10
 int CVirtualMachine::StackPopCommand(CVirtualMachineScript **out)
 {
@@ -1416,7 +1373,6 @@ int CVirtualMachine::StackPopCommand(CVirtualMachineScript **out)
     return 1;
 }
 
-// From src/Scripting/0x00A2FE90_CVirtualMachineScript_Clear.cpp
 // FUNCTION: 0x00A2FE90
 void CVirtualMachineScript::Clear()
 {
@@ -1437,14 +1393,12 @@ void CVirtualMachineScript::Clear()
     startAddress = 0xd;
 }
 
-// From src/Scripting/0x00A2FEF0_CVirtualMachineScript_CVirtualMachineScript.cpp
 // FUNCTION: 0x00A2FEF0
 CVirtualMachineScript::~CVirtualMachineScript()
 {
     Clear();
 }
 
-// From src/Scripting/0x00A2FF60_CVirtualMachine_CVirtualMachine.cpp
 // FUNCTION: 0x00A2FF60
 CVirtualMachine::CVirtualMachine(const ECBase::ECString &compiled, const ECBase::ECString &source,
                                  const ECBase::ECString &debug)
@@ -1463,7 +1417,6 @@ CVirtualMachine::CVirtualMachine(const ECBase::ECString &compiled, const ECBase:
     scriptCache = new ScriptCache(compiled);
 }
 
-// From src/Scripting/0x00A300A0_CVirtualMachine_CVirtualMachine.cpp
 // FUNCTION: 0x00A300A0
 CVirtualMachine::~CVirtualMachine()
 {
@@ -1483,7 +1436,6 @@ CVirtualMachine::~CVirtualMachine()
     }
 }
 
-// From src/Scripting/0x00A30190_CVirtualMachine_DeleteScript.cpp
 // FUNCTION: 0x00A30190
 void CVirtualMachine::DeleteScript(CVirtualMachineScript *script)
 {
@@ -2710,7 +2662,6 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
     return Scripting::VMError::Success;
 }
 
-// From src/Scripting/0x00A31D00_CVirtualMachine_RunLoadedScript.cpp
 // FUNCTION: 0x00A31D00
 int CVirtualMachine::RunLoadedScript(int param, char keep)
 {
@@ -2756,7 +2707,6 @@ int CVirtualMachine::RunLoadedScript(int param, char keep)
     return chunk;
 }
 
-// From src/Scripting/0x00A31E70_CVirtualMachine_RunScript.cpp
 // FUNCTION: 0x00A31E70
 int CVirtualMachine::RunScript(const ECBase::ECString &script, int id, int valid, int eventType)
 {
@@ -2850,7 +2800,6 @@ int CVirtualMachine::RunScript(const ECBase::ECString &script, int id, int valid
     return 0;
 }
 
-// From src/Scripting/0x00A320B0_CVirtualMachine_RunScriptSituation.cpp
 // FUNCTION: 0x00A320B0
 int CVirtualMachine::RunScriptSituation(CVirtualMachineScript *savedScript, int a, int b)
 {

@@ -26,7 +26,6 @@ void D3DDriver::D3DUmbraRenderer::CreatePositionVertexDeclaration()
     device->CreateVertexDeclaration(elems, &vertexDeclaration);
 }
 
-// From src/World/0x00877300_D3DDriver_D3DUmbraRenderer_BeginBatch.cpp
 // FUNCTION: 0x00877300
 void D3DDriver::D3DUmbraRenderer::BeginBatch()
 {
@@ -53,7 +52,6 @@ void D3DDriver::D3DUmbraRenderer::BeginBatch()
     driver->stateCache.SetVertexDeclaration(vertexDeclaration, false);
 }
 
-// From src/World/0x008774A0_D3DDriver_D3DUmbraRenderer_EndBatch.cpp
 // FUNCTION: 0x008774A0
 void D3DDriver::D3DUmbraRenderer::EndBatch()
 {
@@ -77,7 +75,6 @@ void D3DDriver::D3DUmbraRenderer::EndBatch()
     }
 }
 
-// From src/World/0x008775A0_D3DDriver_D3DUmbraRenderer_SetCamera.cpp
 // FUNCTION: 0x008775A0
 void D3DDriver::D3DUmbraRenderer::SetCamera(const Umbra::Matrix4x4 *cellToCamera, const Umbra::Matrix4x4 *projection,
                                             D3DXVECTOR3 *eye, D3DXVECTOR3 *target, D3DXVECTOR3 *up)
@@ -95,7 +92,6 @@ void D3DDriver::D3DUmbraRenderer::SetCamera(const Umbra::Matrix4x4 *cellToCamera
     device->SetTransform(D3DTS_VIEW, &m);
 }
 
-// From src/World/0x00877640_D3DDriver_D3DUmbraRenderer_DrawQuery.cpp
 // FUNCTION: 0x00877640
 void D3DDriver::D3DUmbraRenderer::DrawQuery(Umbra::Commander::OcclusionQuery *query)
 {
@@ -105,7 +101,6 @@ void D3DDriver::D3DUmbraRenderer::DrawQuery(Umbra::Commander::OcclusionQuery *qu
                                       sizeof(Umbra::Vector3));
 }
 
-// From src/World/0x00877C30_D3DDriver_D3DUmbraRenderer_ReleaseResources.cpp
 // FUNCTION: 0x00877C30
 void D3DDriver::D3DUmbraRenderer::ReleaseResources(IDirect3DDevice9 *)
 {
@@ -117,14 +112,12 @@ void D3DDriver::D3DUmbraRenderer::ReleaseResources(IDirect3DDevice9 *)
     vertexDeclaration = 0;
 }
 
-// From src/World/0x008782B0_D3DDriver_D3DUmbraRenderer_D3DUmbraRenderer.cpp
 // FUNCTION: 0x008782B0
 D3DDriver::D3DUmbraRenderer::~D3DUmbraRenderer()
 {
     ReleaseResources(device);
 }
 
-// From src/World/0x008784E0_D3DDriver_D3DUmbraRenderer_FlushLines.cpp
 // FUNCTION: 0x008784E0
 void D3DDriver::D3DUmbraRenderer::FlushLines()
 {
@@ -174,7 +167,6 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
     }
 }
 
-// From src/World/0x00878740_D3DDriver_D3DUmbraRenderer_DrawLine.cpp
 // FUNCTION: 0x00878740
 void D3DDriver::D3DUmbraRenderer::DrawLine(const Vector3f *from, const Vector3f *to, const Umbra::Vector4 *color)
 {
@@ -194,7 +186,6 @@ void D3DDriver::D3DUmbraRenderer::DrawLine(const Vector3f *from, const Vector3f 
     debugLines.push_back(line);
 }
 
-// From src/World/0x008787F0_D3DDriver_D3DUmbraRenderer_RecreateQueries.cpp
 // FUNCTION: 0x008787F0
 void D3DDriver::D3DUmbraRenderer::RecreateQueries(IDirect3DDevice9 *)
 {
@@ -213,7 +204,6 @@ void D3DDriver::D3DUmbraRenderer::RecreateQueries(IDirect3DDevice9 *)
 // FUNCTION: 0x00AD3C90 `dynamic initializer for 'ECBase::ECDynArray<D3DDriver::D3DUmbraRenderer::DebugLine>::s_default''
 // FUNCTION: 0x00AD8C70 `dynamic atexit destructor for 'ECBase::ECDynArray<D3DDriver::D3DUmbraRenderer::DebugLine>::s_default''
 
-// From src/World/0x00878F90_D3DDriver_D3DUmbraRenderer_D3DUmbraRenderer.cpp
 // FUNCTION: 0x00878F90
 D3DDriver::D3DUmbraRenderer::D3DUmbraRenderer(IDirect3DDevice9 *device, D3DGraphicsDriver *driver)
     : device(device), vertexDeclaration(0), debugLines(0)
@@ -223,7 +213,6 @@ D3DDriver::D3DUmbraRenderer::D3DUmbraRenderer(IDirect3DDevice9 *device, D3DGraph
     CreatePositionVertexDeclaration();
 }
 
-// From src/World/0x00879040_D3DDriver_D3DUmbraRenderer_CreateQuery.cpp
 // FUNCTION: 0x00879040
 bool D3DDriver::D3DUmbraRenderer::CreateQuery(int key)
 {
@@ -236,21 +225,18 @@ bool D3DDriver::D3DUmbraRenderer::CreateQuery(int key)
     return false;
 }
 
-// From src/World/0x00879090_D3DDriver_D3DUmbraRenderer_BeginQuery.cpp
 // FUNCTION: 0x00879090
 void D3DDriver::D3DUmbraRenderer::BeginQuery(int key)
 {
     queries[key]->Issue(D3DISSUE_BEGIN);
 }
 
-// From src/World/0x008790B0_D3DDriver_D3DUmbraRenderer_EndQuery.cpp
 // FUNCTION: 0x008790B0
 int D3DDriver::D3DUmbraRenderer::EndQuery(int key)
 {
     return queries[key]->Issue(D3DISSUE_END);
 }
 
-// From src/World/0x008790D0_D3DDriver_D3DUmbraRenderer_GetQueryResult.cpp
 // FUNCTION: 0x008790D0
 bool D3DDriver::D3DUmbraRenderer::GetQueryResult(int key, int *data, bool flush)
 {
@@ -266,7 +252,6 @@ bool D3DDriver::D3DUmbraRenderer::GetQueryResult(int key, int *data, bool flush)
     return result == S_OK;
 }
 
-// From src/World/0x00879120_D3DDriver_D3DUmbraRenderer_DestroyQuery.cpp
 // FUNCTION: 0x00879120
 void D3DDriver::D3DUmbraRenderer::DestroyQuery(int key)
 {

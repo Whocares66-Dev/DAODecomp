@@ -1,6 +1,5 @@
 #include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
 
-// From src/ThirdParty_FaceFX/0x00A1C3F0_FUN_00A1C3F0.cpp
 // FUNCTION: 0x00A1C3F0
 bool OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vfunction1()
 {
@@ -9,14 +8,12 @@ bool OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vfunction1()
     return false;
 }
 
-// From src/ThirdParty_FaceFX/0x00A1C410_FUN_00A1C410.cpp
 // FUNCTION: 0x00A1C410
 unsigned char OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vfunction2()
 {
     return buffer != 0 && size != 0;
 }
 
-// From src/ThirdParty_FaceFX/0x00A1C430_FUN_00A1C430.cpp
 // FUNCTION: 0x00A1C430
 bool OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vfunction5(void *dest, unsigned int count)
 {
@@ -65,14 +62,12 @@ unsigned OC3Ent::Face::FxArchiveStoreMemoryNoCopy::GetKind()
     return 0x14;
 }
 
-// From src/ThirdParty_FaceFX/0x00A1C480_FUN_00A1C480.cpp
 // FUNCTION: 0x00A1C480
 void OC3Ent::Face::FxArchiveStoreMemoryNoCopy::Destroy()
 {
     this->~FxArchiveStoreMemoryNoCopy();
 }
 
-// From src/ThirdParty_FaceFX/0x00A1C490_FUN_00A1C490.cpp
 // FUNCTION: 0x00A1C490
 OC3Ent::Face::FxArchiveStoreMemoryNoCopy *OC3Ent::Face::FxArchiveStoreMemoryNoCopy::Create(const void *memory,
                                                                                            unsigned int size)

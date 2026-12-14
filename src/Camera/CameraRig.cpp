@@ -53,7 +53,6 @@ bool CameraRig::IsTrailCountdownRunning()
     return trailCountdown >= 0.0f;
 }
 
-// From src/Camera/0x006C21C0_CameraRig_GetYawDegrees.cpp
 // FUNCTION: 0x006C21C0
 float CameraRig::GetYawDegrees()
 {
@@ -62,7 +61,6 @@ float CameraRig::GetYawDegrees()
     return Angle::Wrap(yaw * 57.29582595825195f - 270.0f, -180.0f, 180.0f);
 }
 
-// From src/Camera/0x006C2220_CameraRig_UpdateScalarBlend.cpp
 // FUNCTION: 0x006C2220
 bool CameraRig::UpdateScalarBlend(float dt, CameraRigBehaviour *b)
 {
@@ -98,7 +96,6 @@ bool CameraRig::UpdateScalarBlend(float dt, CameraRigBehaviour *b)
     return true;
 }
 
-// From src/Camera/0x006C2320_CameraRig_GetCutsceneCameraView.cpp
 // FUNCTION: 0x006C2320
 bool CameraRig::GetCutsceneCameraView(Math::Vector4f *outPosition, Quaternion *outOrientation, float *outFov)
 {
@@ -110,7 +107,6 @@ bool CameraRig::GetCutsceneCameraView(Math::Vector4f *outPosition, Quaternion *o
     return false;
 }
 
-// From src/Camera/0x006C2350_CameraRig_ClearPullIn.cpp
 // FUNCTION: 0x006C2350
 void CameraRig::ClearPullIn()
 {
@@ -118,14 +114,12 @@ void CameraRig::ClearPullIn()
     pullInReleaseSpeed = 0.0f;
 }
 
-// From src/Camera/0x006C2360_CameraRig_GetOrbitRadius.cpp
 // FUNCTION: 0x006C2360
 float CameraRig::GetOrbitRadius(CameraRigBehaviour *orbitRecord)
 {
     return orbitRecord->closeSpherical.x * zoom + (1.0f - zoom) * orbitRecord->farSpherical.x;
 }
 
-// From src/Camera/0x006C2390_CameraRig_StartShake.cpp
 // FUNCTION: 0x006C2390
 bool CameraRig::StartShake(float frequencyX, float frequencyY, float amplitudeX, float amplitudeY, float seconds)
 {
@@ -143,14 +137,12 @@ bool CameraRig::StartShake(float frequencyX, float frequencyY, float amplitudeX,
     return true;
 }
 
-// From src/Camera/0x006C23E0_CameraRig_GetShakeOffset.cpp
 // FUNCTION: 0x006C23E0
 Math::Vector4f *CameraRig::GetShakeOffset()
 {
     return &shake->offset;
 }
 
-// From src/Camera/0x006C23F0_CameraRigBehaviour_CameraRigBehaviour.cpp
 // FUNCTION: 0x006C23F0
 inline CameraRigBehaviour::CameraRigBehaviour()
     : targetOrOffset(0.0f, 0.0f, 0.0f), startOrFocus(0.0f, 0.0f, 0.0f), farSpherical(0.0f, 0.0f, 0.0f),
@@ -159,7 +151,6 @@ inline CameraRigBehaviour::CameraRigBehaviour()
 {
 }
 
-// From src/Camera/0x006C2440_CameraRigShake_Update.cpp
 // FUNCTION: 0x006C2440
 void CameraRigShake::Update(float dt)
 {
@@ -188,7 +179,6 @@ void CameraRigShake::Update(float dt)
     }
 }
 
-// From src/Camera/0x006C2520_CameraRig_SetObjectFade.cpp
 // FUNCTION: 0x006C2520
 void CameraRig::SetObjectFade(float alpha, unsigned int objectId)
 {
@@ -199,7 +189,6 @@ void CameraRig::SetObjectFade(float alpha, unsigned int objectId)
     }
 }
 
-// From src/Camera/0x006C2550_CameraRig_GetObjectFade.cpp
 // FUNCTION: 0x006C2550
 float CameraRig::GetObjectFade(unsigned int objectId)
 {
@@ -212,7 +201,6 @@ float CameraRig::GetObjectFade(unsigned int objectId)
     return fade;
 }
 
-// From src/Camera/0x006C2580_CameraRig_UpdatePositionBlend.cpp
 // FUNCTION: 0x006C2580
 bool CameraRig::UpdatePositionBlend(float dt, CameraRigBehaviour *b)
 {
@@ -281,7 +269,6 @@ bool CameraRig::UpdateRotationBlend(float dt, CameraRigBehaviour *src)
     return false;
 }
 
-// From src/Camera/0x006C27B0_CameraRig_UpdateCutsceneCamera.cpp
 // FUNCTION: 0x006C27B0
 bool CameraRig::UpdateCutsceneCamera(float dt, CameraRigBehaviour *record)
 {
@@ -298,7 +285,6 @@ bool CameraRig::UpdateCutsceneCamera(float dt, CameraRigBehaviour *record)
     return false;
 }
 
-// From src/Camera/0x006C2850_CameraRig_FindObject.cpp
 // FUNCTION: 0x006C2850
 CCObject *CameraRig::FindObject(unsigned int objectId)
 {
@@ -313,7 +299,6 @@ CCObject *CameraRig::FindObject(unsigned int objectId)
     return 0;
 }
 
-// From src/Camera/0x006C2890_CameraRig_SetCollisionMode.cpp
 // FUNCTION: 0x006C2890
 void CameraRig::SetCollisionMode(int mode, bool clearPullIn)
 {
@@ -324,7 +309,6 @@ void CameraRig::SetCollisionMode(int mode, bool clearPullIn)
     }
 }
 
-// From src/Camera/0x006C28B0_CameraRig_IsSphereClear.cpp
 // FUNCTION: 0x006C28B0
 bool CameraRig::IsSphereClear(Math::Vector4f *position, bool wide)
 {
@@ -344,7 +328,6 @@ bool CameraRig::IsSphereClear(Math::Vector4f *position, bool wide)
     return result == false;
 }
 
-// From src/Camera/0x006C2930_CameraRig_FlagControllerBlocked.cpp
 // FUNCTION: 0x006C2930
 void CameraRig::FlagControllerBlocked()
 {
@@ -355,7 +338,6 @@ void CameraRig::FlagControllerBlocked()
     }
 }
 
-// From src/Camera/0x006C2950_CameraRig_GetBehaviourCentre.cpp
 // FUNCTION: 0x006C2950
 Math::Vector4f *CameraRig::GetBehaviourCentre(Math::Vector4f *out, CameraRigBehaviour *record)
 {
@@ -376,7 +358,6 @@ Math::Vector4f *CameraRig::GetBehaviourCentre(Math::Vector4f *out, CameraRigBeha
     return out;
 }
 
-// From src/Camera/0x006C29B0_CameraRig_OrbitCloseOffset.cpp
 // FUNCTION: 0x006C29B0
 Vector3 CameraRig::OrbitCloseOffset(const CameraRigBehaviour *src)
 {
@@ -387,14 +368,12 @@ Vector3 CameraRig::OrbitCloseOffset(const CameraRigBehaviour *src)
     return r;
 }
 
-// From src/Camera/0x006C29D0_CameraRig_OrbitFarOffset.cpp
 // FUNCTION: 0x006C29D0
 Math::Vector4f CameraRig::OrbitFarOffset()
 {
     return Math::Vector4f(orbitFarRadius, measuredYaw, pitchKept);
 }
 
-// From src/Camera/0x006C29F0_CameraRig_HasBehaviour.cpp
 // FUNCTION: 0x006C29F0
 bool CameraRig::HasBehaviour(int kind, int key)
 {
@@ -406,7 +385,6 @@ bool CameraRig::HasBehaviour(int kind, int key)
     return false;
 }
 
-// From src/Camera/0x006C2A90_CameraRig_FindBehaviour.cpp
 // FUNCTION: 0x006C2A90
 CameraRigBehaviour *CameraRig::FindBehaviour(int kind, int key)
 {
@@ -418,7 +396,6 @@ CameraRigBehaviour *CameraRig::FindBehaviour(int kind, int key)
     return 0;
 }
 
-// From src/Camera/0x006C2B60_CameraRig_SetPositionTarget.cpp
 // FUNCTION: 0x006C2B60
 bool CameraRig::SetPositionTarget(const Math::Vector4f *position)
 {
@@ -431,7 +408,6 @@ bool CameraRig::SetPositionTarget(const Math::Vector4f *position)
     return false;
 }
 
-// From src/Camera/0x006C2B90_CameraRig_SetYaw.cpp
 // FUNCTION: 0x006C2B90
 void CameraRig::SetYaw(float value)
 {
@@ -444,7 +420,6 @@ void CameraRig::SetYaw(float value)
     yaw = value;
 }
 
-// From src/Camera/0x006C2BC0_CameraRig_SetPitch.cpp
 // FUNCTION: 0x006C2BC0
 void CameraRig::SetPitch(float pitch)
 {
@@ -457,7 +432,6 @@ void CameraRig::SetPitch(float pitch)
     pitchKept = pitch;
 }
 
-// From src/Camera/0x006C2BF0_CameraRig_SetZoom.cpp
 // FUNCTION: 0x006C2BF0
 void CameraRig::SetZoom(float value)
 {
@@ -568,7 +542,6 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     return false;
 }
 
-// From src/Camera/0x006C3010_CameraRig_UpdateLookAt.cpp
 // FUNCTION: 0x006C3010
 bool CameraRig::UpdateLookAt(float dt, CameraRigBehaviour *record)
 {
@@ -589,7 +562,6 @@ bool CameraRig::UpdateLookAt(float dt, CameraRigBehaviour *record)
     return false;
 }
 
-// From src/Camera/0x006C30D0_CameraRig_SetOrbit.cpp
 // FUNCTION: 0x006C30D0
 bool CameraRig::SetOrbit(const Math::Vector4f &offset, float closeRadius, float farRadius, float closePitch,
                          const Math::Vector4f *focus)
@@ -629,7 +601,6 @@ bool CameraRig::SetLookAt(const Math::Vector4f &position, const Math::Vector4f *
     return ok;
 }
 
-// From src/Camera/0x006C3180_CameraRig_UpdateTacticalCollision.cpp
 // FUNCTION: 0x006C3180
 void CameraRig::UpdateTacticalCollision()
 {
@@ -639,7 +610,6 @@ void CameraRig::UpdateTacticalCollision()
     }
 }
 
-// From src/Camera/0x006C31A0_CameraRig_GetOrbitCentre.cpp
 // FUNCTION: 0x006C31A0
 Math::Vector4f *CameraRig::GetOrbitCentre(Math::Vector4f *out)
 {
@@ -665,28 +635,24 @@ Math::Vector4f *CameraRig::GetOrbitDirection(Math::Vector4f *out)
     return out;
 }
 
-// From src/Camera/0x006C3240_CameraRig_IsPositionBlending.cpp
 // FUNCTION: 0x006C3240
 bool CameraRig::IsPositionBlending()
 {
     return HasBehaviour(BehaviourPositionBlend, 0);
 }
 
-// From src/Camera/0x006C3250_CameraRig_HasLookAt.cpp
 // FUNCTION: 0x006C3250
 bool CameraRig::HasLookAt()
 {
     return HasBehaviour(BehaviourLookAt, 1);
 }
 
-// From src/Camera/0x006C3260_CameraRig_HasOrbit.cpp
 // FUNCTION: 0x006C3260
 bool CameraRig::HasOrbit()
 {
     return HasBehaviour(BehaviourOrbit, 0);
 }
 
-// From src/Camera/0x006C3270_CameraRig_GetOrbitPlace.cpp
 // FUNCTION: 0x006C3270
 Math::Vector4f *CameraRig::GetOrbitPlace(Math::Vector4f *out)
 {
@@ -715,7 +681,6 @@ static inline void ScaleYZ(Math::Vector4f &dst, const Math::Vector4f &src, float
     dst.z = s * src.z;
 }
 
-// From src/Camera/0x006C32C0_CameraRig_ApplyPullInHit.cpp
 // FUNCTION: 0x006C32C0
 void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
 {
@@ -767,7 +732,6 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
     pullInReleaseSpeed = 0.0f;
 }
 
-// From src/Camera/0x006C35A0_CameraRig_ReleasePullIn.cpp
 // FUNCTION: 0x006C35A0
 void CameraRig::ReleasePullIn(float dt)
 {
@@ -816,7 +780,6 @@ void CameraRig::ReleasePullIn(float dt)
     ClearPullIn();
 }
 
-// From src/Camera/0x006C3710_CameraRig_UpdatePullIn.cpp
 // FUNCTION: 0x006C3710
 void CameraRig::UpdatePullIn(float dt)
 {
@@ -850,7 +813,6 @@ bool CameraRig::IsFadedObject(const unsigned int &id)
 
 // FUNCTION: 0x006C3910 ChunkPool<CameraRigBehaviour>::ReleaseAll
 
-// From src/Camera/0x006C3960_CameraRig_RemoveBehaviour.cpp
 // FUNCTION: 0x006C3960
 void CameraRig::RemoveBehaviour(int kind, int key)
 {
@@ -874,7 +836,6 @@ void CameraRig::RemoveBehaviour(int kind, int key)
 
 // FUNCTION: 0x006C3B90 ChunkPool<CameraRigBehaviour>::Acquire
 
-// From src/Camera/0x006C3C80_CameraRig_SetNearFadeTarget.cpp
 // FUNCTION: 0x006C3C80
 void CameraRig::SetNearFadeTarget(float target, unsigned int objectId)
 {
@@ -891,7 +852,6 @@ void CameraRig::SetNearFadeTarget(float target, unsigned int objectId)
     }
 }
 
-// From src/Camera/0x006C3D60_CameraRig_ReleaseAllBehaviours.cpp
 // FUNCTION: 0x006C3D60
 void CameraRig::ReleaseAllBehaviours()
 {
@@ -960,7 +920,6 @@ CameraRig::CameraRig()
     pitchKept = 0.0f;
 }
 
-// From src/Camera/0x006C4070_CameraRig_CameraRig.cpp
 // FUNCTION: 0x006C4070
 CameraRig::~CameraRig()
 {
@@ -1012,7 +971,6 @@ void CameraRig::FadeNearbyObjects(float dt)
     }
 }
 
-// From src/Camera/0x006C4410_CameraRig_ClearBehaviours.cpp
 // FUNCTION: 0x006C4410
 void CameraRig::ClearBehaviours()
 {
@@ -1125,7 +1083,6 @@ void CameraRig::StartLookAt(unsigned int objectId, const Math::Vector4f &offset,
     }
 }
 
-// From src/Camera/0x006C4AF0_CameraRig_SetCutscenePlayer.cpp
 // FUNCTION: 0x006C4AF0
 void CameraRig::SetCutscenePlayer(CutscenePlayer *player)
 {

@@ -245,7 +245,6 @@ void LockerManager::UpdateDirectoryStats(LockerTransfer *event)
     }
 }
 
-// From src/Online/0x00491900_LockerUploadRequest_operator.cpp
 // FUNCTION: 0x00491900
 inline LockerUploadRequest &LockerUploadRequest::operator=(const LockerUploadRequest &other)
 {
@@ -459,7 +458,6 @@ bool LockerManager::StartDownload()
     return true;
 }
 
-// From src/Online/0x004940A0_LockerManager_LockerManager.cpp
 LockerManager *g_lockerManager;
 
 // FUNCTION: 0x00493850
@@ -1264,7 +1262,6 @@ double DAT_00c2afc0 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00AD55F0 `dynamic atexit destructor for 'ECBase::ECDynArray<LockerUploadRequest>::s_default''
 
-// From src/Online/0x00496FB0_LockerManager_LockerManager.cpp
 // FUNCTION: 0x00496FB0
 LockerManager::~LockerManager()
 {

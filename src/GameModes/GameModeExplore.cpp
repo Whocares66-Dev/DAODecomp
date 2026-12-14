@@ -253,14 +253,12 @@ int Rect::ContainsPointWithMargin(int *point, int marginX, int marginY)
     return 0;
 }
 
-// From src/Messaging/0x0070AA00_SelectPartyMemberIndexMessage_GetType.cpp
 // FUNCTION: 0x0070AA00
 Messages::ClassInfo *SelectPartyMemberIndexMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0070AA40_SelectPartyMemberIndexMessage_InitType.cpp
 // FUNCTION: 0x0070AA40
 void SelectPartyMemberIndexMessage::InitType()
 {
@@ -270,7 +268,6 @@ void SelectPartyMemberIndexMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0070AAA0_SelectPartyMemberIndexMessage_Read.cpp
 // FUNCTION: 0x0070AAA0
 void SelectPartyMemberIndexMessage::Read(Messages::DataStream *input)
 {
@@ -306,7 +303,6 @@ void GameModeExplore::FlagSteeringReset()
     s_steeringReset = true;
 }
 
-// From src/GameModes/0x0070AB10_GameModeExplore_SetLodBandEdges.cpp
 // FUNCTION: 0x0070AB10
 void GameModeExplore::SetLodBandEdges()
 {
@@ -357,14 +353,12 @@ int CursorTarget::GetAimTargetType()
     return scriptRequest;
 }
 
-// From src/Messaging/0x0070ABF0_CameraZoomInMessage_GetType.cpp
 // FUNCTION: 0x0070ABF0
 Messages::ClassInfo *CameraZoomInMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0070AC30_CameraZoomOutMessage_GetType.cpp
 // FUNCTION: 0x0070AC30
 Messages::ClassInfo *CameraZoomOutMessage::GetType() const
 {
@@ -398,27 +392,23 @@ void PerformPrimaryActionOnTargetUnderCursorMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0070AD50_HideAllFloatiesMessage_GetType.cpp
 // FUNCTION: 0x0070AD50
 Messages::ClassInfo *HideAllFloatiesMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0070AD90_SetQuickslotMessage_SetQuickslotMessage.cpp
 // FUNCTION: 0x0070AD90
 SetQuickslotMessage::SetQuickslotMessage() : creatureId(0), slotIndex(0), abilityId(0)
 {
 }
 
-// From src/Messaging/0x0070AE00_SetQuickslotMessage_GetType.cpp
 // FUNCTION: 0x0070AE00
 Messages::ClassInfo *SetQuickslotMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0070AE40_SetQuickslotMessage_InitType.cpp
 // FUNCTION: 0x0070AE40
 void SetQuickslotMessage::InitType()
 {
@@ -428,7 +418,6 @@ void SetQuickslotMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0070AEA0_SetQuickslotMessage_Read.cpp
 // FUNCTION: 0x0070AEA0
 void SetQuickslotMessage::Read(Messages::DataStream *s)
 {
@@ -450,14 +439,12 @@ SetQuickslotMessage::SetQuickslotMessage(const SetQuickslotMessage &other)
 
 // FUNCTION: 0x0070AF80 SetQuickslotMessage::~SetQuickslotMessage
 
-// From src/Messaging/0x0070AFF0_EnableObjectGlowMessage_GetType.cpp
 // FUNCTION: 0x0070AFF0
 Messages::ClassInfo *EnableObjectGlowMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0070B030_EnableObjectGlowMessage_InitType.cpp
 // FUNCTION: 0x0070B030
 void EnableObjectGlowMessage::InitType()
 {
@@ -467,14 +454,12 @@ void EnableObjectGlowMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0070B090_DisableObjectGlowMessage_GetType.cpp
 // FUNCTION: 0x0070B090
 Messages::ClassInfo *DisableObjectGlowMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0070B0D0_DisableObjectGlowMessage_InitType.cpp
 // FUNCTION: 0x0070B0D0
 void DisableObjectGlowMessage::InitType()
 {
@@ -484,7 +469,6 @@ void DisableObjectGlowMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0070B130_SetQuickslotMessage_Create.cpp
 // FUNCTION: 0x0070B130
 Messages::Message *SetQuickslotMessage::Create()
 {
@@ -689,7 +673,6 @@ void GameModeExplore::UpdateLookAtOffset()
     }
 }
 
-// From src/GameModes/0x0070B950_GameModeExplore_OnPausedChanged.cpp
 // FUNCTION: 0x0070B950
 void GameModeExplore::OnPausedChanged(bool paused)
 {
@@ -842,14 +825,12 @@ bool GameModeExplore::HandleMessage(const ::PerformUseObjectMessage &messageRef)
     return true;
 }
 
-// From src/Messaging/0x0070BC90_SelectPartyMemberIndexMessage_Clone.cpp
 // FUNCTION: 0x0070BC90
 Messages::Message *SelectPartyMemberIndexMessage::Clone()
 {
     return new SelectPartyMemberIndexMessage(*this);
 }
 
-// From src/Messaging/0x0070BD00_SelectPartyMemberIndexMessage_GetName.cpp
 // FUNCTION: 0x0070BD00
 ECBase::ECString *SelectPartyMemberIndexMessage::GetName()
 {
@@ -1048,14 +1029,12 @@ ECBase::ECString *PerformPrimaryActionOnTargetUnderCursorMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x0070C260_SetQuickslotMessage_Clone.cpp
 // FUNCTION: 0x0070C260
 Messages::Message *SetQuickslotMessage::Clone()
 {
     return new SetQuickslotMessage(*this);
 }
 
-// From src/Messaging/0x0070C2D0_SetQuickslotMessage_GetName.cpp
 // FUNCTION: 0x0070C2D0
 ECBase::ECString *SetQuickslotMessage::GetName()
 {
@@ -1088,14 +1067,12 @@ void SetQuickslotMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x0070C360_EnableObjectGlowMessage_Clone.cpp
 // FUNCTION: 0x0070C360
 Messages::Message *EnableObjectGlowMessage::Clone()
 {
     return new EnableObjectGlowMessage(*this);
 }
 
-// From src/Messaging/0x0070C3D0_EnableObjectGlowMessage_GetName.cpp
 // FUNCTION: 0x0070C3D0
 ECBase::ECString *EnableObjectGlowMessage::GetName()
 {
@@ -1103,14 +1080,12 @@ ECBase::ECString *EnableObjectGlowMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x0070C440_DisableObjectGlowMessage_Clone.cpp
 // FUNCTION: 0x0070C440
 Messages::Message *DisableObjectGlowMessage::Clone()
 {
     return new DisableObjectGlowMessage(*this);
 }
 
-// From src/Messaging/0x0070C4B0_DisableObjectGlowMessage_GetName.cpp
 // FUNCTION: 0x0070C4B0
 ECBase::ECString *DisableObjectGlowMessage::GetName()
 {
@@ -1118,7 +1093,6 @@ ECBase::ECString *DisableObjectGlowMessage::GetName()
     return &s_name;
 }
 
-// From src/GameModes/0x0070C520_CursorTarget_CursorTarget.cpp
 // FUNCTION: 0x0070C520
 CursorTarget::CursorTarget() : attr(0), center(0, 0, 0), direction(0, 0, 0)
 {
@@ -1127,7 +1101,6 @@ CursorTarget::CursorTarget() : attr(0), center(0, 0, 0), direction(0, 0, 0)
 
 // FUNCTION: 0x0070C5A0 GameModeExplore::GameModeExplore
 
-// From src/GameModes/0x0070C770_CursorTarget_CursorTarget.cpp
 // FUNCTION: 0x0070C770
 CursorTarget::~CursorTarget()
 {

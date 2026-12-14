@@ -62,13 +62,11 @@ extern CTlkTable *g_tlkTable;
 // out of line in the exe (0x004C3F90)
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
-// From src/Online/0x00497360_Offer_Offer.cpp
 // FUNCTION: 0x00497360
 Offer::Offer()
 {
 }
 
-// From src/Online/0x00497460_Offer_Offer.cpp
 // FUNCTION: 0x00497460
 Offer::~Offer()
 {
@@ -156,7 +154,6 @@ ECBase::ECDynArray<Offer> *OfferManager::GetOfferList()
 
 // FUNCTION: 0x00497B70 std::vector<Offer>::size
 
-// From src/Online/0x00497B90_Offer_Offer_constOffer.cpp
 // FUNCTION: 0x00497B90
 Offer::Offer(const Offer &other)
     : contentId(other.contentId), version(other.version), downloadUrl(other.downloadUrl), moduleId(other.moduleId),
@@ -170,7 +167,6 @@ Offer::Offer(const Offer &other)
     isOlderThanADay = other.isOlderThanADay;
 }
 
-// From src/Online/0x00497DD0_Offer_operator.cpp
 // FUNCTION: 0x00497DD0
 Offer &Offer::operator=(const Offer &other)
 {
@@ -353,7 +349,6 @@ bool AddInItem::IsComplete()
     return false;
 }
 
-// From src/Online/0x00498DC0_OfferManager_ApplyTextureQuality.cpp
 // FUNCTION: 0x00498DC0
 void OfferManager::ApplyTextureQuality(int quality)
 {
@@ -512,7 +507,6 @@ void OfferManager::SetOfferSeen(int offerId, bool seen)
     }
 }
 
-// From src/Online/0x0049A7C0_OfferManager_ResolveAddInImage.cpp
 // FUNCTION: 0x0049A7C0
 void OfferManager::ResolveAddInImage(unsigned int index)
 {
@@ -907,7 +901,6 @@ void AddInItem::ParsePrereqItem(const TiXmlAttribute *element, const TiXmlElemen
     }
 }
 
-// From src/Online/0x0049E4C0_OfferManager_BuildPresentationLists.cpp
 // FUNCTION: 0x0049E4C0
 void OfferManager::BuildPresentationLists()
 {
@@ -1124,7 +1117,6 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
                    list.c_str());
 }
 
-// From src/Online/0x0049F830_OfferManager_GetAddInUidsForModule.cpp
 // FUNCTION: 0x0049F830
 void OfferManager::GetAddInUidsForModule(const ECBase::ECString *moduleName, bool stripSpaces,
                                          std::vector<ECBase::ECString> *outNames)
@@ -1515,7 +1507,6 @@ void OfferManager::ProcessResponses(ECBase::ECDynArray<OnlineRec24> *r)
 
 // FUNCTION: 0x004A25B0 ECBase::ECDynArray<AddInItem>::RemoveAt
 
-// From src/Online/0x004A2850_OfferManager_ClearAddInItems.cpp
 // FUNCTION: 0x004A2850
 void OfferManager::ClearAddInItems()
 {
@@ -1651,7 +1642,6 @@ template <> PRCItem ECBase::ECDynArray<PRCItem>::s_default = PRCItem();
 // FUNCTION: 0x00AD5660 `dynamic atexit destructor for 'ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::s_default''
 // FUNCTION: 0x00AD5670 `dynamic atexit destructor for 'ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::s_default''
 
-// From src/Online/0x004A3CC0_OfferManager_SnapshotAddInItems.cpp
 // FUNCTION: 0x004A3CC0
 void OfferManager::SnapshotAddInItems()
 {
@@ -1770,7 +1760,6 @@ bool OfferManager::LoadOffers()
     return loaded;
 }
 
-// From src/Online/0x004A48A0_OfferManager_ReloadOffers.cpp
 // FUNCTION: 0x004A48A0
 void OfferManager::ReloadOffers()
 {

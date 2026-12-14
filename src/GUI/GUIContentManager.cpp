@@ -132,35 +132,30 @@ Messages::Message *AddInEnableMessage::Create()
     return new AddInEnableMessage();
 }
 
-// From src/Messaging/0x00722B90_AddInDisableMessage_Create.cpp
 // FUNCTION: 0x00722B90
 Messages::Message *AddInDisableMessage::Create()
 {
     return new AddInDisableMessage();
 }
 
-// From src/Messaging/0x00722C10_AddInDetailsMessage_Create.cpp
 // FUNCTION: 0x00722C10
 Messages::Message *AddInDetailsMessage::Create()
 {
     return new AddInDetailsMessage();
 }
 
-// From src/Messaging/0x00722C80_AddInStatusMessage_Create.cpp
 // FUNCTION: 0x00722C80
 Messages::Message *AddInStatusMessage::Create()
 {
     return new AddInStatusMessage();
 }
 
-// From src/Messaging/0x00722CF0_GoToRedeemCodeMessage_Create.cpp
 // FUNCTION: 0x00722CF0
 Messages::Message *GoToRedeemCodeMessage::Create()
 {
     return new GoToRedeemCodeMessage();
 }
 
-// From src/Messaging/0x00722D50_GUIPRCDialogResultMessage_Create.cpp
 // FUNCTION: 0x00722D50
 Messages::Message *GUIPRCDialogResultMessage::Create()
 {
@@ -177,21 +172,18 @@ Messages::ClassInfo *GoToRedeemCodeMessage::GetType() const
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00722E30_GoToRedeemCodeMessage_Clone.cpp
 // FUNCTION: 0x00722E30
 Messages::Message *GoToRedeemCodeMessage::Clone()
 {
     return new GoToRedeemCodeMessage(*this);
 }
 
-// From src/Messaging/0x00722EA0_GoToRedeemCodeMessage_InitType.cpp
 // FUNCTION: 0x00722EA0
 void GoToRedeemCodeMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00722EC0_GoToRedeemCodeMessage_GetName.cpp
 // FUNCTION: 0x00722EC0
 ECBase::ECString *GoToRedeemCodeMessage::GetName()
 {
@@ -205,21 +197,18 @@ Messages::ClassInfo *AddInEnableMessage::GetType() const
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00722F60_AddInEnableMessage_Clone.cpp
 // FUNCTION: 0x00722F60
 Messages::Message *AddInEnableMessage::Clone()
 {
     return new AddInEnableMessage(*this);
 }
 
-// From src/Messaging/0x00722FD0_AddInEnableMessage_InitType.cpp
 // FUNCTION: 0x00722FD0
 void AddInEnableMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00722FF0_AddInEnableMessage_GetName.cpp
 // FUNCTION: 0x00722FF0
 ECBase::ECString *AddInEnableMessage::GetName()
 {
@@ -233,21 +222,18 @@ Messages::ClassInfo *AddInDisableMessage::GetType() const
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00723090_AddInDisableMessage_Clone.cpp
 // FUNCTION: 0x00723090
 Messages::Message *AddInDisableMessage::Clone()
 {
     return new AddInDisableMessage(*this);
 }
 
-// From src/Messaging/0x00723100_AddInDisableMessage_InitType.cpp
 // FUNCTION: 0x00723100
 void AddInDisableMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00723120_AddInDisableMessage_GetName.cpp
 // FUNCTION: 0x00723120
 ECBase::ECString *AddInDisableMessage::GetName()
 {
@@ -261,21 +247,18 @@ Messages::ClassInfo *AddInDetailsMessage::GetType() const
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007231C0_AddInDetailsMessage_Clone.cpp
 // FUNCTION: 0x007231C0
 Messages::Message *AddInDetailsMessage::Clone()
 {
     return new AddInDetailsMessage(*this);
 }
 
-// From src/Messaging/0x00723230_AddInDetailsMessage_InitType.cpp
 // FUNCTION: 0x00723230
 void AddInDetailsMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00723250_AddInDetailsMessage_GetName.cpp
 // FUNCTION: 0x00723250
 ECBase::ECString *AddInDetailsMessage::GetName()
 {
@@ -289,21 +272,18 @@ Messages::ClassInfo *AddInStatusMessage::GetType() const
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00723310_AddInStatusMessage_Clone.cpp
 // FUNCTION: 0x00723310
 Messages::Message *AddInStatusMessage::Clone()
 {
     return new AddInStatusMessage(*this);
 }
 
-// From src/Messaging/0x00723380_AddInStatusMessage_InitType.cpp
 // FUNCTION: 0x00723380
 void AddInStatusMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x007233A0_AddInStatusMessage_GetName.cpp
 // FUNCTION: 0x007233A0
 ECBase::ECString *AddInStatusMessage::GetName()
 {
@@ -317,21 +297,18 @@ Messages::ClassInfo *GUIPRCDialogResultMessage::GetType() const
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00723440_GUIPRCDialogResultMessage_Clone.cpp
 // FUNCTION: 0x00723440
 Messages::Message *GUIPRCDialogResultMessage::Clone()
 {
     return new GUIPRCDialogResultMessage(*this);
 }
 
-// From src/Messaging/0x007234B0_GUIPRCDialogResultMessage_InitType.cpp
 // FUNCTION: 0x007234B0
 void GUIPRCDialogResultMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x007234D0_GUIPRCDialogResultMessage_GetName.cpp
 // FUNCTION: 0x007234D0
 ECBase::ECString *GUIPRCDialogResultMessage::GetName()
 {

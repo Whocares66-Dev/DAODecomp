@@ -15,7 +15,6 @@
 #include <new>
 #include "Game/ScriptConstants.h"
 
-// From src/World/0x005D3F20_EC_IndoorStreamPolicy_IndoorStreamPolicy.cpp
 // FUNCTION: 0x005D3F20
 EC::IndoorStreamPolicy::IndoorStreamPolicy(float nearDistance, float farDistance) : ILayoutPolicy(4)
 {
@@ -28,7 +27,6 @@ EC::IndoorStreamPolicy::IndoorStreamPolicy(float nearDistance, float farDistance
 
 // FUNCTION: 0x005D3F70 ILayoutPolicy::~ILayoutPolicy
 
-// From src/World/0x005D3FA0_EC_IndoorStreamPolicy_Decide.cpp
 // FUNCTION: 0x005D3FA0
 void EC::IndoorStreamPolicy::Decide(ChunkManager *a, ChunkViewer *b, IRoomLayout *c, int *out)
 {

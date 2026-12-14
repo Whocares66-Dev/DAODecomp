@@ -71,7 +71,6 @@ void Renderer::MoviePlayerInternal::DestroyFrameBuffers()
     }
 }
 
-// From src/Video/0x00468450_Graphics_IMoviePlayer_IMoviePlayer.cpp
 // FUNCTION: 0x00468450
 inline Graphics::IMoviePlayer::~IMoviePlayer()
 {
@@ -334,7 +333,6 @@ bool Renderer::MoviePlayerInternal::Preload(ECBase::ECString *name)
     return true;
 }
 
-// From src/Video/0x00468F20_Renderer_MoviePlayerInternal_ClearPreloaded.cpp
 // FUNCTION: 0x00468F20
 void Renderer::MoviePlayerInternal::ClearPreloaded()
 {

@@ -794,7 +794,6 @@ int CClientVirtualMachineCommands::WaitFor(CVirtualMachineScript *state, float s
     return 1;
 }
 
-// From src/Scripting/0x006D3BD0_CClientVirtualMachineCommands_WaitUntil.cpp
 // FUNCTION: 0x006D3BD0
 int CClientVirtualMachineCommands::WaitUntil(CVirtualMachineScript *state, int delay)
 {
@@ -2733,7 +2732,6 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
 
 } // namespace Console
 
-// From src/Scripting/0x006D84B0_CClientVirtualMachineCommands_ReportMessage.cpp
 // FUNCTION: 0x006D84B0
 void CClientVirtualMachineCommands::ReportMessage(const ECBase::ECString *text)
 {
@@ -3529,7 +3527,6 @@ int CClientVirtualMachineCommands::ISPERCEIVING(int commandId, int argumentCount
     return g_VirtualMachine->StackPushInteger(value) != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006DA1F0_CClientVirtualMachineCommands_AddCommand.cpp
 // FUNCTION: 0x006DA1F0
 int CClientVirtualMachineCommands::AddCommand(int commandId, int paramCount)
 {

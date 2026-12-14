@@ -29,8 +29,6 @@ struct ThreadNameInfo
     unsigned int dwFlags;
 };
 
-// From src/Core/0x004BBD40_Multithreading_GetCurrentThreadId.cpp
-
 namespace Multithreading
 {
 unsigned int GetCurrentThreadId();
@@ -42,21 +40,18 @@ unsigned int Multithreading::GetCurrentThreadId()
     return ::GetCurrentThreadId();
 }
 
-// From src/Core/0x004BBD50_Multithreading_ThreadManager_ResetEvent.cpp
 // FUNCTION: 0x004BBD50
 bool Multithreading::ThreadManager::ResetEvent()
 {
     return event.Reset();
 }
 
-// From src/Core/0x004BBD60_Multithreading_ThreadManager_WaitEvent.cpp
 // FUNCTION: 0x004BBD60
 bool Multithreading::ThreadManager::WaitEvent()
 {
     return event.Wait(0xffffffff);
 }
 
-// From src/Core/0x004BBD70_Multithreading_ThreadManager_SetThreadName.cpp
 // FUNCTION: 0x004BBD70
 void Multithreading::ThreadManager::SetThreadName(unsigned int threadId, const char *name)
 {
@@ -75,14 +70,12 @@ void Multithreading::ThreadManager::SetThreadName(unsigned int threadId, const c
     }
 }
 
-// From src/Core/0x004BBE00_Multithreading_ThreadManager_Get.cpp
 // FUNCTION: 0x004BBE00
 Multithreading::ThreadManager *Multithreading::ThreadManager::Get()
 {
     return g_threadManager;
 }
 
-// From src/Core/0x004BBE10_Multithreading_ThreadManager_Destroy.cpp
 // FUNCTION: 0x004BBE10
 void __cdecl Multithreading::ThreadManager::Destroy(void)
 {
@@ -93,7 +86,6 @@ void __cdecl Multithreading::ThreadManager::Destroy(void)
     }
 }
 
-// From src/Core/0x004BBE30_Multithreading_ThreadManager_IsShuttingDown.cpp
 // FUNCTION: 0x004BBE30
 bool Multithreading::ThreadManager::IsShuttingDown()
 {
@@ -146,7 +138,6 @@ Multithreading::Task *Multithreading::TaskDeque::PopFront()
     return task;
 }
 
-// From src/Core/0x004BC2F0_Multithreading_ThreadManager_StartAndWait.cpp
 // FUNCTION: 0x004BC2F0
 void Multithreading::ThreadManager::StartAndWait()
 {
@@ -158,7 +149,6 @@ void Multithreading::ThreadManager::StartAndWait()
     event.Wait(0xffffffff);
 }
 
-// From src/Core/0x004BC3A0_Multithreading_ThreadManager_RequestShutdown.cpp
 // FUNCTION: 0x004BC3A0
 void Multithreading::ThreadManager::RequestShutdown()
 {
@@ -200,7 +190,6 @@ Multithreading::Task *Multithreading::TaskPriorityMap::PopFront()
     return s_nullTask;
 }
 
-// From src/Core/0x004BC6A0_Multithreading_ThreadManager_ClearAllQueues.cpp
 // FUNCTION: 0x004BC6A0
 bool Multithreading::ThreadManager::ClearAllQueues()
 {
@@ -231,7 +220,6 @@ bool Multithreading::TaskDeque::Remove(Task *&task)
 
 Multithreading::Task *Multithreading::TaskDeque::s_nullTask;
 
-// From src/Core/0x004BCC80_Multithreading_TaskPriorityMap_Remove.cpp
 // FUNCTION: 0x004BCC80
 bool Multithreading::TaskPriorityMap::Remove(Task *&task)
 {
@@ -248,7 +236,6 @@ bool Multithreading::TaskPriorityMap::Remove(Task *&task)
 
 // FUNCTION: 0x004BCD10 std::deque<Multithreading::Task *>::push_back
 
-// From src/Core/0x004BD4B0_Multithreading_ThreadManager_RemoveTask.cpp
 // FUNCTION: 0x004BD4B0
 bool Multithreading::ThreadManager::RemoveTask(Task *task)
 {
@@ -277,7 +264,6 @@ Multithreading::TaskQueue::TaskQueue() : mutex(true, 8), sem(0, 0x7fffffff)
 {
 }
 
-// From src/Core/0x004BE090_Multithreading_ThreadManager_ThreadManager.cpp
 // FUNCTION: 0x004BE090
 Multithreading::ThreadManager::ThreadManager() : threads(0), taskQueues(0), workerQueues(0), event(0, 1)
 {
@@ -289,7 +275,6 @@ Multithreading::ThreadManager::ThreadManager() : threads(0), taskQueues(0), work
     queueByKind[0] = taskQueues[0];
 }
 
-// From src/Core/0x004BE1A0_Multithreading_ThreadManager_CreateThread.cpp
 // FUNCTION: 0x004BE1A0
 void *Multithreading::ThreadManager::CreateThread(const wchar_t *name, int pooled, int kind, bool unknown)
 {
@@ -318,7 +303,6 @@ Multithreading::Task *Multithreading::TaskPriorityMap::s_nullTask;
 // FUNCTION: 0x004BE470 std::map<unsigned int,Multithreading::TaskDeque>::operator[]
 
 // The executable calls the vectors' teardown out of line.
-// From src/Core/0x004BE560_Multithreading_ThreadManager_ThreadManager.cpp
 // FUNCTION: 0x004BE560
 Multithreading::ThreadManager::~ThreadManager()
 {
@@ -326,7 +310,6 @@ Multithreading::ThreadManager::~ThreadManager()
     taskQueues.DeleteAll(false);
 }
 
-// From src/Core/0x004BE610_Multithreading_ThreadManager_QueueTask.cpp
 // FUNCTION: 0x004BE610
 bool Multithreading::ThreadManager::QueueTask(Task *waiter, ECResMan::ReadRequest *status)
 {
@@ -354,7 +337,6 @@ bool Multithreading::ThreadManager::QueueTask(Task *waiter, ECResMan::ReadReques
     return true;
 }
 
-// From src/Core/0x004BE6A0_Multithreading_ThreadManager_DrainWorkerQueues.cpp
 // FUNCTION: 0x004BE6A0
 bool Multithreading::ThreadManager::DrainWorkerQueues()
 {
@@ -393,7 +375,6 @@ bool Multithreading::ThreadManager::DrainWorkerQueues()
     return true;
 }
 
-// From src/Core/0x004BE860_Multithreading_ThreadManager_StopWorkerThreads.cpp
 // FUNCTION: 0x004BE860
 bool Multithreading::ThreadManager::StopWorkerThreads()
 {

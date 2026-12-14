@@ -62,7 +62,6 @@ inline GraphicsStructures::Object *AnimatableObject(Physics::ISimulatable *simul
 }
 } // namespace
 
-// From src/Physics/0x0081C470_Physics_ActorUserRecord_ActorUserRecord.cpp
 // FUNCTION: 0x0081C470
 Physics::ActorUserRecord::ActorUserRecord()
 {
@@ -219,7 +218,6 @@ void __cdecl Physics::SetActorRoomId(NxActor *actor, int roomId)
     }
 }
 
-// From src/Physics/0x0081C740_Physics_ActorUserRecord_ResetObjectAndOwner.cpp
 // FUNCTION: 0x0081C740
 void Physics::ActorUserRecord::ResetObjectAndOwner()
 {

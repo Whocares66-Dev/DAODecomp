@@ -3,7 +3,6 @@
 #include "GraphicsStructures/Dependency.h"
 #include "GraphicsStructures/Object.h"
 
-// From src/Rendering/0x00568BB0_GraphicsStructures_Dependency_Initialize.cpp
 // FUNCTION: 0x00568BB0
 void GraphicsStructures::Dependency::Initialize(Object *target, ObjectNode *node, const ECBase::ECString *nodeName)
 {
@@ -16,7 +15,6 @@ void GraphicsStructures::Dependency::Initialize(Object *target, ObjectNode *node
     this->targetNodeName = *nodeName;
 }
 
-// From src/Rendering/0x00568C00_GraphicsStructures_Dependency_Clear.cpp
 // FUNCTION: 0x00568C00
 void GraphicsStructures::Dependency::Clear()
 {
@@ -25,14 +23,12 @@ void GraphicsStructures::Dependency::Clear()
     this->targetNodeName.Assign(L"");
 }
 
-// From src/Rendering/0x00568C20_GraphicsStructures_Dependency_IsBoundToNode.cpp
 // FUNCTION: 0x00568C20
 bool GraphicsStructures::Dependency::IsBoundToNode(ObjectNode *node)
 {
     return this->targetNode == node;
 }
 
-// From src/Rendering/0x00568C30_GraphicsStructures_Dependency_Forget.cpp
 // FUNCTION: 0x00568C30
 void GraphicsStructures::Dependency::Forget()
 {
@@ -40,7 +36,6 @@ void GraphicsStructures::Dependency::Forget()
     this->target = 0;
 }
 
-// From src/Rendering/0x00568C40_GraphicsStructures_Dependency_SetTarget.cpp
 // FUNCTION: 0x00568C40
 void GraphicsStructures::Dependency::SetTarget(Object *target)
 {

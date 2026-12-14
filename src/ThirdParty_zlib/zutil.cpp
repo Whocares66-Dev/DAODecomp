@@ -3,7 +3,6 @@
 // file> Put the declarations it needs above (classes, callees, globals), then
 // the function.
 
-// From src/ThirdParty_zlib/0x00A6E230_FUN_00A6E230.cpp
 // FUNCTION: 0x00A6E230
 void *FUN_00A6E230(int unused, int count, int width)
 {
@@ -15,7 +14,6 @@ namespace ECMemory
 void __cdecl Free(void *p);
 }
 
-// From src/ThirdParty_zlib/0x00A6E250_FUN_00A6E250.cpp
 // FUNCTION: 0x00A6E250
 void __cdecl FUN_00A6E250(void *unknown, void *p)
 {

@@ -2,7 +2,6 @@
 #include "CLCDManager.h"
 #pragma inline_depth(0)
 
-// From src/ThirdParty_LogitechLCD/0x00899470_FUN_00899470.cpp
 // FUNCTION: 0x00899470
 CLCDManager::CLCDManager(void)
 {
@@ -17,7 +16,6 @@ __forceinline void CLCDManager::Shutdown()
     m_Gfx.Shutdown();
 }
 
-// From src/ThirdParty_LogitechLCD/0x00899620_FUN_00899620.cpp
 // FUNCTION: 0x00899620
 CLCDManager::~CLCDManager()
 {

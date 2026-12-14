@@ -71,11 +71,9 @@ static inline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &model
     return manager->CreateObjectFromArgs(&modelName, &objectName, -1, -1, 0, &g_emptyString, &g_emptyString);
 }
 
-// From src/World/0x005C89B0_EC_ChunkManager_LoadTrees.cpp
 // (not in ChunkManager.cpp: there the compiler sees GetTreeController's body,
 // which the original's unit did not)
 
-// From src/World/0x005C81D0_IAreaLayout_UnloadRooms.cpp
 // FUNCTION: 0x005C81D0
 void IAreaLayout::UnloadRooms()
 {
@@ -107,7 +105,6 @@ EC::CExteriorChunk *EC::ChunkManager::NewExteriorChunk(int id, int cellIndex, co
     return 0;
 }
 
-// From src/World/0x005C82C0_EC_ChunkManager_LoadLayoutChunk.cpp
 // FUNCTION: 0x005C82C0
 void EC::ChunkManager::LoadLayoutChunk()
 {
@@ -179,7 +176,6 @@ void EC::ChunkManager::UpdateRoomState(IRoomLayout *room, ChunkViewer **, int)
     room->SetState(state, this, 0);
 }
 
-// From src/Camera/0x005C8480_CCameraFixedPolicy_DistanceXY.cpp
 // FUNCTION: 0x005C8480
 float EC::ChunkManager::DistanceXY(const Math::Vector4f *pos, IRoomLayout *chunk)
 {
@@ -187,7 +183,6 @@ float EC::ChunkManager::DistanceXY(const Math::Vector4f *pos, IRoomLayout *chunk
     return sqrt(chunk->bounds.DistanceSquared(&p));
 }
 
-// From src/World/0x005C84D0_IAreaLayout_CountPendingRooms.cpp
 // FUNCTION: 0x005C84D0
 int IAreaLayout::CountPendingRooms()
 {
@@ -302,7 +297,6 @@ void EC::ChunkManager::Unload()
     }
 }
 
-// From src/World/0x005C87F0_EC_ChunkManager_BuildRoomMasks.cpp
 // FUNCTION: 0x005C87F0
 void EC::ChunkManager::BuildRoomMasks()
 {
@@ -315,7 +309,6 @@ void EC::ChunkManager::BuildRoomMasks()
     }
 }
 
-// From src/World/0x005C8830_EC_ChunkManager_LoadWind.cpp
 // FUNCTION: 0x005C8830
 void EC::ChunkManager::LoadWind()
 {
@@ -433,7 +426,6 @@ void EC::ChunkManager::LoadTrees()
     SpeedTree::LightDiffuse = diffuse;
 }
 
-// From src/World/0x005C8C50_IAreaLayout_FindRoomById.cpp
 // FUNCTION: 0x005C8C50
 IRoomLayout *IAreaLayout::FindRoomById(int id)
 {
@@ -454,7 +446,6 @@ IRoomLayout *IAreaLayout::FindRoomById(int id)
 // FUNCTION: 0x005C8CB0 ECBase::ECDynArray<EC::ChunkViewer *>::At
 template FixedArray<IRoomLayout *>::~FixedArray();
 
-// From src/World/0x005C8CE0_EC_RoomBounds_RoomBounds.cpp
 // FUNCTION: 0x005C8CE0 EC::RoomBounds::RoomBounds
 
 // FUNCTION: 0x005C8D10
@@ -482,7 +473,6 @@ IRoomLayout *EC::ChunkManager::NewRoom(int index, int roomId)
     return room;
 }
 
-// From src/World/0x005C8E50_EC_ChunkManager_LoadExteriorChunks.cpp
 // FUNCTION: 0x005C8E50
 void EC::ChunkManager::LoadExteriorChunks()
 {
@@ -521,7 +511,6 @@ void EC::ChunkManager::LoadExteriorChunks()
     }
 }
 
-// From src/World/0x005C8F90_EC_ChunkManager_LoadInteriorRooms.cpp
 // FUNCTION: 0x005C8F90
 void EC::ChunkManager::LoadInteriorRooms()
 {
@@ -709,7 +698,6 @@ EC::RoomBoundsMap::~RoomBoundsMap()
 {
 }
 
-// From src/World/0x005C9C10_IAreaLayout_IAreaLayout.cpp
 // FUNCTION: 0x005C9C10
 IAreaLayout::IAreaLayout()
     : minimapLowerLeft(0, 0, 0), minimapUpperRight(0, 0, 0), cutoffSystemEnabled(1), cutoffHeight(0), layoutType(0),
@@ -721,21 +709,18 @@ IAreaLayout::IAreaLayout()
 {
 }
 
-// From src/World/0x005C9EB0_IAreaLayout_GetRoomCount.cpp
 // FUNCTION: 0x005C9EB0
 inline int IAreaLayout::GetRoomCount()
 {
     return rooms.count;
 }
 
-// From src/World/0x005C9EC0_IAreaLayout_IAreaLayout.cpp
 // FUNCTION: 0x005C9EC0
 inline IAreaLayout::~IAreaLayout()
 {
     Clear();
 }
 
-// From src/World/0x005C9FD0_EC_ChunkManager_ChunkManager.cpp
 // FUNCTION: 0x005C9FD0
 EC::ChunkManager::ChunkManager()
     : pendingRoomsMutex(true, 0), pendingRoomIds(0), scene(0), layoutPolicy(0), viewers(0), activeViewers(0), f508(0),
@@ -752,7 +737,6 @@ inline IRoomLayout *EC::ChunkManager::GetLayoutChunk()
     return layoutChunk;
 }
 
-// From src/World/0x005CA110_EC_ChunkManager_ChunkManager.cpp
 // FUNCTION: 0x005CA110
 inline EC::ChunkManager::~ChunkManager()
 {

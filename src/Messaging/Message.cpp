@@ -17,7 +17,6 @@ template MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_b
 template std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
     const MessageFactoryEntries::value_type &);
 
-// From src/Messaging/0x004D1FC0_Messages_EnsureMessageSuffix.cpp
 namespace Messages
 {
 // FUNCTION: 0x004D1FC0
@@ -32,21 +31,18 @@ ECBase::ECString EnsureMessageSuffix(const ECBase::ECString &name)
 }
 } // namespace Messages
 
-// From src/Messaging/0x004D2070_Messages_Message_Message.cpp
 // FUNCTION: 0x004D2070
 Messages::Message::Message()
 {
     ++s_instanceCount;
 }
 
-// From src/Messaging/0x004D2080_Messages_Message_Message_copy.cpp
 // FUNCTION: 0x004D2080
 Messages::Message::Message(const Message &other)
 {
     ++s_instanceCount;
 }
 
-// From src/Messaging/0x004D20A0_Messages_Message_Message.cpp
 // FUNCTION: 0x004D20A0
 Messages::Message::~Message()
 {
@@ -73,7 +69,6 @@ void Messages::Message::Read(Messages::DataStream *stream)
 
 int Messages::Message::s_instanceCount;
 
-// From src/Messaging/0x004D20C0_Messages_Send.cpp
 // FUNCTION: 0x004D20C0
 bool Messages::Send(const Message *message, MessageReceiver *receiver)
 {

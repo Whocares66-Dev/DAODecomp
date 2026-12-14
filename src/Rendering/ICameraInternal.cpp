@@ -28,7 +28,6 @@ const ECBase::ECString *Renderer::ICameraInternal::GetName()
     return &name;
 }
 
-// From src/Rendering/0x004655B0_Renderer_ICameraInternal_SetViewport.cpp
 // FUNCTION: 0x004655B0
 void Renderer::ICameraInternal::SetViewport(int x, int y, int width, int height)
 {
@@ -43,7 +42,6 @@ void Renderer::ICameraInternal::SetViewport(int x, int y, int width, int height)
     viewport->Set(x, y, width, height, 0.0f, 1.0f);
 }
 
-// From src/Rendering/0x00465600_Renderer_ICameraInternal_ApplyViewport.cpp
 // FUNCTION: 0x00465600
 void Renderer::ICameraInternal::ApplyViewport()
 {
@@ -53,7 +51,6 @@ void Renderer::ICameraInternal::ApplyViewport()
     mgr->GetCurrentDriver()->ApplyViewport(viewport);
 }
 
-// From src/Rendering/0x00465670_Renderer_ICameraInternal_SetNearFar.cpp
 // FUNCTION: 0x00465670
 void Renderer::ICameraInternal::SetNearFar(float nearValue, float farValue)
 {
@@ -62,49 +59,42 @@ void Renderer::ICameraInternal::SetNearFar(float nearValue, float farValue)
     farDistance = farValue;
 }
 
-// From src/Rendering/0x00465690_Renderer_ICameraInternal_SetFloat138.cpp
 // FUNCTION: 0x00465690
 void Renderer::ICameraInternal::SetFloat138(float value)
 {
     zoomBlend = value;
 }
 
-// From src/Rendering/0x004656A0_Renderer_ICameraInternal_GetFloat138.cpp
 // FUNCTION: 0x004656A0
 float Renderer::ICameraInternal::GetFloat138()
 {
     return zoomBlend;
 }
 
-// From src/Rendering/0x004656B0_Renderer_ICameraInternal_GetFloat13C.cpp
 // FUNCTION: 0x004656B0
 float Renderer::ICameraInternal::GetFloat13C()
 {
     return cutoff;
 }
 
-// From src/Rendering/0x004656C0_Renderer_ICameraInternal_SetFloat13C.cpp
 // FUNCTION: 0x004656C0
 void Renderer::ICameraInternal::SetFloat13C(float value)
 {
     cutoff = value;
 }
 
-// From src/Rendering/0x004656D0_Renderer_ICameraInternal_GetOrientation.cpp
 // FUNCTION: 0x004656D0
 Quaternion *Renderer::ICameraInternal::GetOrientation(Quaternion *outQuat)
 {
     return view.ToQuaternion(outQuat, 1.0f);
 }
 
-// From src/Rendering/0x004656F0_Renderer_ICameraInternal_GetSubmissionQueue.cpp
 // FUNCTION: 0x004656F0
 Renderer::SubmissionQueue *Renderer::ICameraInternal::GetSubmissionQueue(int a0)
 {
     return queue;
 }
 
-// From src/Rendering/0x00465700_Renderer_ICameraInternal_ProjectToScreenInt.cpp
 // FUNCTION: 0x00465700
 void Renderer::ICameraInternal::ProjectToScreenInt(const Math::Vector4f &world, long *x, long *y, char *inFront)
 {
@@ -118,14 +108,12 @@ void Renderer::ICameraInternal::ProjectToScreenInt(const Math::Vector4f &world, 
     g_lastProjectedScreenY = *y;
 }
 
-// From src/Rendering/0x00465750_Renderer_ICameraInternal_GetNear.cpp
 // FUNCTION: 0x00465750
 float Renderer::ICameraInternal::GetNear()
 {
     return nearDistance;
 }
 
-// From src/Rendering/0x00465760_Renderer_ICameraInternal_GetFar.cpp
 // FUNCTION: 0x00465760
 float Renderer::ICameraInternal::GetFar()
 {
@@ -135,12 +123,10 @@ float Renderer::ICameraInternal::GetFar()
 // Take the address of the inline accessor to emit its COMDAT.
 // FUNCTION: 0x00465770 Vector3f::Zero
 
-// From src/Rendering/0x004655A0_Renderer_ICameraInternal_GetName.cpp
 // The inline destructor of the camera base: its out-of-line copy is emitted
 // with the ICamera vftable that the constructor builds.
 // FUNCTION: 0x004657A0 Graphics::ICamera::~ICamera
 
-// From src/Rendering/0x004657D0_Renderer_ICameraInternal_ICameraInternal.cpp
 // FUNCTION: 0x004657D0
 Renderer::ICameraInternal::~ICameraInternal()
 {
@@ -151,14 +137,12 @@ Renderer::ICameraInternal::~ICameraInternal()
     Graphics::GetSubmitDriver()->DestroyViewport(viewport);
 }
 
-// From src/Rendering/0x00465850_Renderer_ICameraInternal_SetVec120.cpp
 // FUNCTION: 0x00465850
 void Renderer::ICameraInternal::SetVec120(float *value)
 {
     shakeOffset.simd = _mm_load_ps(value);
 }
 
-// From src/Rendering/0x00465870_Renderer_ICameraInternal_GetVec120.cpp
 // FUNCTION: 0x00465870
 float *Renderer::ICameraInternal::GetVec120()
 {
@@ -186,7 +170,6 @@ void Renderer::ICameraInternal::SetPositionOrientation(const float *position, co
     GetPosition(&cachedPosition.x);
 }
 
-// From src/Rendering/0x00465960_Renderer_ICameraInternal_SetViewMatrix.cpp
 // FUNCTION: 0x00465960
 void Renderer::ICameraInternal::SetViewMatrix(float *matrix)
 {
@@ -217,7 +200,6 @@ void Renderer::ICameraInternal::SetProjectionMatrix(const Math::Matrix4x4f *matr
     projectionDirty = false;
 }
 
-// From src/Rendering/0x00465A20_Renderer_ICameraInternal_GetPosition.cpp
 // FUNCTION: 0x00465A20
 float *Renderer::ICameraInternal::GetPosition(float *out)
 {
@@ -229,7 +211,6 @@ float *Renderer::ICameraInternal::GetPosition(float *out)
     return out;
 }
 
-// From src/Rendering/0x00465A60_Renderer_ICameraInternal_GetForward.cpp
 // FUNCTION: 0x00465A60
 float *Renderer::ICameraInternal::GetForward(float *out)
 {
@@ -256,7 +237,6 @@ Math::Matrix4x4f Renderer::ICameraInternal::GetProjectionMatrix()
     return result;
 }
 
-// From src/Rendering/0x00465AF0_Renderer_ICameraInternal_GetViewMatrix.cpp
 // FUNCTION: 0x00465AF0
 Math::Matrix4x4f Renderer::ICameraInternal::GetViewMatrix()
 {
@@ -265,7 +245,6 @@ Math::Matrix4x4f Renderer::ICameraInternal::GetViewMatrix()
     return result;
 }
 
-// From src/Rendering/0x00465B30_Renderer_ICameraInternal_GetUp.cpp
 // FUNCTION: 0x00465B30
 float *Renderer::ICameraInternal::GetUp(float *out)
 {
@@ -277,7 +256,6 @@ float *Renderer::ICameraInternal::GetUp(float *out)
     return out;
 }
 
-// From src/Rendering/0x00465B70_Renderer_ICameraInternal_GetRight.cpp
 // FUNCTION: 0x00465B70
 float *Renderer::ICameraInternal::GetRight(float *out)
 {
@@ -289,7 +267,6 @@ float *Renderer::ICameraInternal::GetRight(float *out)
     return out;
 }
 
-// From src/Rendering/0x00465BB0_Renderer_ICameraInternal_ProjectToScreen.cpp
 // FUNCTION: 0x00465BB0
 void Renderer::ICameraInternal::ProjectToScreen(const Math::Vector4f &world, float *x, float *y, char *inFront)
 {
@@ -337,7 +314,6 @@ void Renderer::ICameraInternal::LoadSubmissionProgram()
     }
 }
 
-// From src/Rendering/0x00465DA0_Renderer_ICameraInternal_ICameraInternal.cpp
 // FUNCTION: 0x00465DA0
 Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queueType)
     : cachedPosition(0.0f, 0.0f, 0.0f), cachedOrientation(0.0f, 0.0f, 0.0f, 1.0f), projectionDirty(true), name(nm),

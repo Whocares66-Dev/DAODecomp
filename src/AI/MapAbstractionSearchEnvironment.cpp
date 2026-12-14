@@ -12,7 +12,6 @@
 // FUNCTION: 0x00AD48A0 `dynamic initializer for 'Pathfinding::Grid::s_infinityClear''
 float Pathfinding::Grid::s_infinityClear = std::numeric_limits<float>::infinity();
 
-// From src/AI/0x00A46590_Pathfinding_World_World.cpp
 // FUNCTION: 0x00A46590
 Pathfinding::World::World()
 {
@@ -30,14 +29,12 @@ bool World::AddAreaGrid(unsigned int areaId, unsigned int gridFlags, Gff4::Struc
 
 } // namespace Pathfinding
 
-// From src/AI/0x00A46670_Pathfinding_World_RemoveAreaGrid.cpp
 // FUNCTION: 0x00A46670
 bool Pathfinding::World::RemoveAreaGrid(int areaId)
 {
     return areaGrids->RemoveAreaGrid(areaId);
 }
 
-// From src/AI/0x00A46680_Pathfinding_World_World.cpp
 // FUNCTION: 0x00A46680
 Pathfinding::World::~World()
 {
@@ -59,7 +56,6 @@ static inline bool WalkStraight(Pathfinding::Pathfinder &pathfinder, const Math:
     return pathfinder.CanWalkStraight(from, to, static_cast<char>(flagA), static_cast<char>(flagB));
 }
 
-// From src/AI/0x00A46710_Pathfinding_World_CanWalkStraight.cpp
 // FUNCTION: 0x00A46710
 bool Pathfinding::World::CanWalkStraight(const PathEnd &start, const PathEnd &goal, int flagA, int flagB)
 {
@@ -76,7 +72,6 @@ bool Pathfinding::World::CanWalkStraight(const PathEnd &start, const PathEnd &go
     return result;
 }
 
-// From src/AI/0x00A46760_Pathfinding_World_CanWalkStraightInArea.cpp
 // FUNCTION: 0x00A46760
 bool Pathfinding::World::CanWalkStraightInArea(int areaId, const Math::Vector4f &from, const Math::Vector4f &to,
                                                int flagA, int flagB)
@@ -95,7 +90,6 @@ static inline bool HasGridCells(const Pathfinding::Grid *grid)
     return grid != 0 && grid->columns > 0 && grid->rows > 0;
 }
 
-// From src/AI/0x00A467A0_Pathfinding_World_StepPath.cpp
 // FUNCTION: 0x00A467A0
 int Pathfinding::World::StepPath(const PathEnd &start, const PathEnd &goal, unsigned int params, Path **pathPtr,
                                  float timeLimit)
@@ -139,7 +133,6 @@ float World::GetClearance(int *areaId)
 
 } // namespace Pathfinding
 
-// From src/AI/0x00A46870_Pathfinding_World_GetCellData.cpp
 // FUNCTION: 0x00A46870
 bool Pathfinding::World::GetCellData(const ::Location &location, unsigned char *soundOut, int *lightSubsetOut)
 {
@@ -175,7 +168,6 @@ static inline float RoundStampSizeUp(double value)
     return static_cast<float>(ceil(value));
 }
 
-// From src/AI/0x00A468F0_Pathfinding_World_GetStampRecordSize.cpp
 // FUNCTION: 0x00A468F0
 int Pathfinding::World::GetStampRecordSize(int areaId, float radius)
 {
@@ -198,7 +190,6 @@ int Pathfinding::World::GetStampRecordSize(int areaId, float radius)
     return -1;
 }
 
-// From src/AI/0x00A46980_Pathfinding_World_GetCellSize.cpp
 // FUNCTION: 0x00A46980
 float Pathfinding::World::GetCellSize(int areaId)
 {
@@ -214,7 +205,6 @@ float Pathfinding::World::GetCellSize(int areaId)
     return 0.5f;
 }
 
-// From src/AI/0x00A469C0_Pathfinding_World_StampCreature.cpp
 // FUNCTION: 0x00A469C0
 void Pathfinding::World::StampCreature(bool lift, const PathEnd &stamp, float radius, unsigned char ghost,
                                        unsigned char soft, unsigned char *record)
@@ -315,7 +305,6 @@ void Pathfinding::World::StampCreature(bool lift, const PathEnd &stamp, float ra
     }
 }
 
-// From src/AI/0x00A46CC0_Pathfinding_World_StampPatch.cpp
 // FUNCTION: 0x00A46CC0
 void Pathfinding::World::StampPatch(int objectId, unsigned int areaId, Math::Vector4f *position,
                                     const Math::Vector4f *orientation, Pathfinding::Grid *patch, int mode)
@@ -361,7 +350,6 @@ void Pathfinding::World::StampPatch(int objectId, unsigned int areaId, Math::Vec
     }
 }
 
-// From src/AI/0x00A46E60_Pathfinding_World_StampPlaceablePatch.cpp
 // FUNCTION: 0x00A46E60
 void Pathfinding::World::StampPlaceablePatch(int objectId, int areaId, Math::Vector4f *position,
                                              const Math::Vector4f *orientation, Pathfinding::Grid *patch, int mode)
@@ -400,7 +388,6 @@ void Pathfinding::World::StampPlaceablePatch(int objectId, int areaId, Math::Vec
     }
 }
 
-// From src/AI/0x00A46FC0_Pathfinding_World_CircleClear.cpp
 // FUNCTION: 0x00A46FC0
 bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position, float radius, unsigned char flagA,
                                      unsigned char flagB)
@@ -470,7 +457,6 @@ bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position,
     return true;
 }
 
-// From src/AI/0x00A471E0_Pathfinding_World_TriangleClear.cpp
 // FUNCTION: 0x00A471E0
 bool Pathfinding::World::TriangleClear(int areaId, Math::Vector4f *p0, Math::Vector4f *p1, Math::Vector4f *p2)
 {
@@ -548,7 +534,6 @@ float World::GetCellHeight(int areaId, const Math::Vector4f &position)
 
 } // namespace Pathfinding
 
-// From src/AI/0x00A473F0_Pathfinding_World_Step.cpp
 // FUNCTION: 0x00A473F0
 int Pathfinding::World::Step(const PathEnd &start, const PathEnd &goal, unsigned int params, Path **pathPtr,
                              float timeLimit)

@@ -9,7 +9,6 @@
 #include "Gff4/Template.h"
 #include "Math/Math.h"
 
-// From src/AI/0x0079BDA0_CAIEvent_CAIEvent.cpp
 // FUNCTION: 0x0079BDA0
 CAIEvent::CAIEvent()
 {
@@ -21,13 +20,11 @@ CAIEvent::CAIEvent()
     payload.data = 0;
 }
 
-// From src/AI/0x0079BDC0_CAIEvent_CAIEvent.cpp
 // FUNCTION: 0x0079BDC0
 CAIEvent::~CAIEvent()
 {
 }
 
-// From src/AI/0x0079BDF0_CAIEvent_GetSaveStructType.cpp
 // FUNCTION: 0x0079BDF0
 unsigned int CAIEvent::GetSaveStructType()
 {
@@ -49,7 +46,6 @@ unsigned int CAIEvent::GetSaveStructType()
     }
 }
 
-// From src/AI/0x0079BE40_CAIEvent_WriteBaseToSave.cpp
 // FUNCTION: 0x0079BE40
 void CAIEvent::WriteBaseToSave(Gff4::BlockRef *saveStruct)
 {
@@ -62,7 +58,6 @@ void CAIEvent::WriteBaseToSave(Gff4::BlockRef *saveStruct)
     saveStruct->SetUInt32(Gff4::FieldId::SavegameEventID, kind);
 }
 
-// From src/AI/0x0079BED0_CAIEvent_WriteToSaveWithData.cpp
 // FUNCTION: 0x0079BED0
 void CAIEvent::WriteToSaveWithData(Gff4::BlockRef *saveStruct)
 {
@@ -74,7 +69,6 @@ void CAIEvent::WriteToSaveWithData(Gff4::BlockRef *saveStruct)
     }
 }
 
-// From src/AI/0x0079BF10_CAIEvent_WriteToSave.cpp
 // FUNCTION: 0x0079BF10
 void CAIEvent::WriteToSave(Gff4::BlockRef *saveStruct)
 {
@@ -99,7 +93,6 @@ void CAIEvent::WriteToSave(Gff4::BlockRef *saveStruct)
     }
 }
 
-// From src/AI/0x0079BF60_CAIEvent_ReadBaseFromSave.cpp
 // FUNCTION: 0x0079BF60
 int CAIEvent::ReadBaseFromSave(Gff4::BlockRef *saveStruct)
 {
@@ -112,7 +105,6 @@ int CAIEvent::ReadBaseFromSave(Gff4::BlockRef *saveStruct)
     return true;
 }
 
-// From src/AI/0x0079C000_CAIEvent_ReadFromSaveWithData.cpp
 // FUNCTION: 0x0079C000
 int CAIEvent::ReadFromSaveWithData(Gff4::BlockRef *saveStruct)
 {
@@ -132,7 +124,6 @@ int CAIEvent::ReadFromSaveWithData(Gff4::BlockRef *saveStruct)
     return ok;
 }
 
-// From src/AI/0x0079C0C0_CAIEvent_ReadFromSave.cpp
 // FUNCTION: 0x0079C0C0
 int CAIEvent::ReadFromSave(Gff4::BlockRef *saveStruct)
 {
@@ -160,7 +151,6 @@ int CAIEvent::ReadFromSave(Gff4::BlockRef *saveStruct)
     return result;
 }
 
-// From src/AI/0x0079C140_CAIEvent_DefineSaveStruct.cpp
 // FUNCTION: 0x0079C140
 void CAIEvent::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
@@ -171,7 +161,6 @@ void CAIEvent::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registr
     templ->AddField(Gff4::FieldId::SavegameEventID, Gff4::FieldType(Gff4::kFieldTypeUint32));
 }
 
-// From src/AI/0x0079C1B0_CAIEvent_DefineScriptEventSaveStruct.cpp
 // FUNCTION: 0x0079C1B0
 void __cdecl CAIEvent::DefineScriptEventSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
@@ -180,7 +169,6 @@ void __cdecl CAIEvent::DefineScriptEventSaveStruct(Gff4::Template *templ, Gff4::
                     Gff4::FieldType(CScriptEvent::DefineSaveStruct(registry) | 0x40000000));
 }
 
-// From src/AI/0x0079C1F0_CAIEvent_RegisterSaveStructs.cpp
 // FUNCTION: 0x0079C1F0
 void CAIEvent::RegisterSaveStructs(Gff4::RootedFile *registry)
 {

@@ -185,14 +185,12 @@ void Pathfinding::AStarSearch::HeapUpdate(const Quad &input)
     HeapSiftUp(stored->heapIndex);
 }
 
-// From src/AI/0x00A532E0_Pathfinding_AbstractSearch_AbstractSearch.cpp
 // FUNCTION: 0x00A532E0
 Pathfinding::AbstractSearch::AbstractSearch() : AStarSearch()
 {
     neighbours.reserve(0x10);
 }
 
-// From src/AI/0x00A53340_Pathfinding_AbstractSearch_PushOpenNode.cpp
 // FUNCTION: 0x00A53340
 void Pathfinding::AbstractSearch::PushOpenNode(Quad *cur, Quad *node, SearchEnvironment *env, unsigned int goal)
 {
@@ -207,7 +205,6 @@ void Pathfinding::AbstractSearch::PushOpenNode(Quad *cur, Quad *node, SearchEnvi
     HeapPush(*node);
 }
 
-// From src/AI/0x00A533C0_Pathfinding_AbstractSearch_RelaxOpenNode.cpp
 // FUNCTION: 0x00A533C0
 void Pathfinding::AbstractSearch::RelaxOpenNode(Quad *cur, Quad *node, SearchEnvironment *env, unsigned int goal)
 {
@@ -224,7 +221,6 @@ void Pathfinding::AbstractSearch::RelaxOpenNode(Quad *cur, Quad *node, SearchEnv
     }
 }
 
-// From src/AI/0x00A53440_Pathfinding_AbstractSearch_Search.cpp
 // FUNCTION: 0x00A53440
 void Pathfinding::AbstractSearch::Search(SearchEnvironment *env, unsigned start, unsigned goal,
                                          std::vector<unsigned> *route, EC::ITimer *timer, float timeLimit)

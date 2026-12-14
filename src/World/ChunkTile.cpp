@@ -162,7 +162,6 @@ void EC::CExteriorChunk::AddDetailRef(int detail)
     }
 }
 
-// From src/Core/0x005CBC90_Math_SineEase.cpp
 // FUNCTION: 0x005CBC90
 float Math::SineEase::operator()(const float &from, const float &to, float t)
 {
@@ -404,7 +403,6 @@ void Math::SineFade::Advance(float dt)
 
 // FUNCTION: 0x005CC560 std::_Construct<std::pair<RoomModelUse const, int>, std::pair<RoomModelUse const, int>>
 
-// From src/World/0x005CC5D0_EC_ModelPlacement_CreateObject.cpp
 // FUNCTION: 0x005CC5D0
 Graphics::IBaseObject *EC::ModelPlacement::CreateObject(ModelPlacement *self)
 {
@@ -813,7 +811,6 @@ bool EC::CExteriorChunk::IsLoadPending()
 // FUNCTION: 0x005CD320 stdext::_Hash<stdext::_Hmap_traits<RoomModelUse, int, RoomModelUseCompare>>::lower_bound
 // FUNCTION: 0x005CD4F0 std::list<std::pair<ECBase::ECString const, Math::VectorUA4f>>::_Insert
 
-// From src/World/0x005CD610_EC_ModelPlacement_ModelPlacement.cpp
 // FUNCTION: 0x005CD610
 EC::ModelPlacement::~ModelPlacement()
 {
@@ -930,7 +927,6 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
 // FUNCTION: 0x005CDC80 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, Math::VectorUA4f>>::_Hash
 // FUNCTION: 0x005CDCF0 stdext::_Hash<stdext::_Hmap_traits<RoomModelUse, int, RoomModelUseCompare>>::insert
 
-// From src/World/0x005CE1B0_EC_ModelPlacementArray_ModelPlacementArray.cpp
 // FUNCTION: 0x005CE1B0
 EC::ModelPlacementArray::~ModelPlacementArray()
 {
@@ -1039,7 +1035,6 @@ inline int EC::CExteriorChunk::GetModelPlacementCount()
     return placements.count;
 }
 
-// From src/World/0x005CE3D0_EC_CExteriorChunk_GetSceneObject.cpp
 // FUNCTION: 0x005CE3D0
 inline Graphics::IBaseObject *EC::CExteriorChunk::GetSceneObject(unsigned int index)
 {
@@ -1133,7 +1128,6 @@ inline void EC::CExteriorChunk::Unload(IAreaLayout *layout, int coarseOnly)
 
 // FUNCTION: 0x005CE7C0 stdext::hash_map<RoomModelUse, int, RoomModelUseCompare>::operator[]
 
-// From src/World/0x005CE8A0_EC_ModelPlacement_ModelPlacement.cpp
 // FUNCTION: 0x005CE8A0
 EC::ModelPlacement::ModelPlacement() : orientation(0.0f, 0.0f, 0.0f, 1.0f), scale(1.0f), overrides(Math::VectorUA4f())
 {
@@ -1141,7 +1135,6 @@ EC::ModelPlacement::ModelPlacement() : orientation(0.0f, 0.0f, 0.0f, 1.0f), scal
     isProp = 0;
 }
 
-// From src/World/0x005CE950_EC_ChunkTile_ChunkTile.cpp
 // FUNCTION: 0x005CE950
 EC::ChunkTile::ChunkTile(EC::CExteriorChunk *owner)
     : ownerChunk(owner), boundsRadius(1.0f), radiusSq(1.0f), detailSwitchDistance(0.0f), blockingDetailDistanceSq(0.0f),
@@ -1248,7 +1241,6 @@ ModelPlacementOverrides::ModelPlacementOverrides(const ModelPlacementOverrides &
 
 } // namespace EC
 
-// From src/World/0x005CEDD0_EC_ModelPlacement_operator.cpp
 // FUNCTION: 0x005CEDD0
 EC::ModelPlacement &EC::ModelPlacement::operator=(const EC::ModelPlacement &other)
 {
@@ -1275,7 +1267,6 @@ EC::ModelPlacement::ModelPlacement(const ModelPlacement &src)
     isProp = src.isProp;
 }
 
-// From src/World/0x005CEF40_EC_ModelPlacementArray_SetCapacity.cpp
 // FUNCTION: 0x005CEF40
 void EC::ModelPlacementArray::SetCapacity(unsigned int newCapacity)
 {
@@ -1416,7 +1407,6 @@ void EC::CExteriorChunk::CountModelUses(RoomModelCounts &counts)
     }
 }
 
-// From src/World/0x005CF760_EC_ModelPlacementArray_ModelPlacementArray.cpp
 // FUNCTION: 0x005CF760
 EC::ModelPlacementArray::ModelPlacementArray(int initialCapacity)
 {

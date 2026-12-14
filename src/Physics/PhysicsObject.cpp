@@ -22,14 +22,12 @@
 
 #include <ctype.h>
 
-// From src/Physics/0x00838FF0_Physics_PhysicsObject_HasActorsOrCloths.cpp
 // FUNCTION: 0x00838FF0
 int Physics::PhysicsObject::HasActorsOrCloths()
 {
     return actors.InlineSize() != 0 || cloths.InlineSize() != 0;
 }
 
-// From src/Physics/0x00839020_Physics_PhysicsObject_CreateJoints.cpp
 // FUNCTION: 0x00839020
 void Physics::PhysicsObject::CreateJoints()
 {
@@ -38,7 +36,6 @@ void Physics::PhysicsObject::CreateJoints()
         actors[i]->CreateJoints();
 }
 
-// From src/Physics/0x00839080_Physics_PhysicsObject_GetGroupsMask.cpp
 // FUNCTION: 0x00839080
 int Physics::PhysicsObject::GetGroupsMask()
 {
@@ -55,7 +52,6 @@ int Physics::PhysicsObject::GetGroupsMask()
     return r;
 }
 
-// From src/Physics/0x008390E0_Physics_PhysicsObject_GetCombinedGroupsMask.cpp
 // FUNCTION: 0x008390E0
 unsigned int Physics::PhysicsObject::GetCombinedGroupsMask()
 {
@@ -68,7 +64,6 @@ unsigned int Physics::PhysicsObject::GetCombinedGroupsMask()
     return mask;
 }
 
-// From src/Physics/0x00839140_Physics_PhysicsObject_CreateTriggerShapes.cpp
 // FUNCTION: 0x00839140
 void Physics::PhysicsObject::CreateTriggerShapes(float radius)
 {
@@ -77,7 +72,6 @@ void Physics::PhysicsObject::CreateTriggerShapes(float radius)
         actors[i]->CreateTriggerShapes(radius);
 }
 
-// From src/Physics/0x008391A0_Physics_PhysicsObject_FindShapeByName.cpp
 // FUNCTION: 0x008391A0
 Physics::ShapeRef Physics::PhysicsObject::FindShapeByName(ECBase::ECString *name)
 {
@@ -93,7 +87,6 @@ Physics::ShapeRef Physics::PhysicsObject::FindShapeByName(ECBase::ECString *name
     return result;
 }
 
-// From src/Physics/0x00839220_Physics_PhysicsObject_GetMemoryFootprint.cpp
 // FUNCTION: 0x00839220
 void Physics::PhysicsObject::GetMemoryFootprint(int *bytes, int *other)
 {
@@ -111,7 +104,6 @@ void Physics::PhysicsObject::GetMemoryFootprint(int *bytes, int *other)
     }
 }
 
-// From src/Physics/0x008392B0_Physics_PhysicsObject_FindActorByName.cpp
 // FUNCTION: 0x008392B0
 Physics::PhysicsActor *Physics::PhysicsObject::FindActorByName(const ECBase::ECString &name)
 {
@@ -123,7 +115,6 @@ Physics::PhysicsActor *Physics::PhysicsObject::FindActorByName(const ECBase::ECS
     return 0;
 }
 
-// From src/Physics/0x00839340_Physics_PhysicsObject_SetRoomId.cpp
 // FUNCTION: 0x00839340
 void Physics::PhysicsObject::SetRoomId(int roomId)
 {
@@ -135,7 +126,6 @@ void Physics::PhysicsObject::SetRoomId(int roomId)
     }
 }
 
-// From src/Physics/0x008393B0_Physics_PhysicsObject_SetPosition.cpp
 // FUNCTION: 0x008393B0
 void Physics::PhysicsObject::SetPosition(float *pos)
 {
@@ -151,7 +141,6 @@ void Physics::PhysicsObject::SetPosition(float *pos)
     }
 }
 
-// From src/Physics/0x00839470_Physics_PhysicsObject_SetOrientation.cpp
 // FUNCTION: 0x00839470
 void Physics::PhysicsObject::SetOrientation(const Quaternion *q, Quaternion *other)
 {
@@ -175,7 +164,6 @@ void Physics::PhysicsObject::SetOrientation(const Quaternion *q, Quaternion *oth
     }
 }
 
-// From src/Physics/0x00839560_Physics_PhysicsObject_CreateLinkedObjects.cpp
 // FUNCTION: 0x00839560
 void Physics::PhysicsObject::CreateLinkedObjects()
 {
@@ -187,7 +175,6 @@ void Physics::PhysicsObject::CreateLinkedObjects()
     }
 }
 
-// From src/Physics/0x00839600_Physics_PhysicsObject_AttachCloths.cpp
 // FUNCTION: 0x00839600
 void Physics::PhysicsObject::AttachCloths()
 {
@@ -199,7 +186,6 @@ void Physics::PhysicsObject::AttachCloths()
     }
 }
 
-// From src/Physics/0x008396A0_Physics_PhysicsObject_SetKinematic.cpp
 // FUNCTION: 0x008396A0
 void Physics::PhysicsObject::SetKinematic()
 {
@@ -211,7 +197,6 @@ void Physics::PhysicsObject::SetKinematic()
     }
 }
 
-// From src/Physics/0x00839740_Physics_PhysicsObject_SetDynamic.cpp
 // FUNCTION: 0x00839740
 void Physics::PhysicsObject::SetDynamic()
 {
@@ -224,7 +209,6 @@ void Physics::PhysicsObject::SetDynamic()
     }
 }
 
-// From src/Physics/0x008397F0_Physics_PhysicsObject_AddGroupsMaskBits.cpp
 // FUNCTION: 0x008397F0
 void Physics::PhysicsObject::AddGroupsMaskBits(unsigned int bits)
 {
@@ -236,7 +220,6 @@ void Physics::PhysicsObject::AddGroupsMaskBits(unsigned int bits)
     }
 }
 
-// From src/Physics/0x008398A0_Physics_PhysicsObject_SetGroupsMask.cpp
 // FUNCTION: 0x008398A0
 void Physics::PhysicsObject::SetGroupsMask(unsigned int mask)
 {
@@ -258,7 +241,6 @@ static inline wchar_t CharAt(const ECBase::ECString &s, unsigned i)
     return 0;
 }
 
-// From src/Physics/0x008398F0_Physics_PhysicsObject_FindActorByLooseName.cpp
 // FUNCTION: 0x008398F0
 Physics::PhysicsActor *Physics::PhysicsObject::FindActorByLooseName(const ECBase::ECString &name)
 {
@@ -312,7 +294,6 @@ void Physics::PhysicsObject::DisableCollisionsBetweenActors()
     }
 }
 
-// From src/Physics/0x00839BD0_Physics_PhysicsObject_ReleaseActor.cpp
 // FUNCTION: 0x00839BD0
 void Physics::PhysicsObject::ReleaseActor(PhysicsActor *actor)
 {
@@ -321,7 +302,6 @@ void Physics::PhysicsObject::ReleaseActor(PhysicsActor *actor)
     scene->QueueObjectRelease(actor);
 }
 
-// From src/Physics/0x00839C00_Physics_PhysicsObject_RemoveActor.cpp
 // FUNCTION: 0x00839C00
 void Physics::PhysicsObject::RemoveActor(PhysicsActor *actor)
 {
@@ -338,7 +318,6 @@ void Physics::PhysicsObject::ReleaseCloth(PhysicsCloth *cloth)
         delete cloth;
 }
 
-// From src/Physics/0x00839C50_Physics_PhysicsObject_PhysicsObject.cpp
 // FUNCTION: 0x00839C50
 Physics::PhysicsObject::~PhysicsObject()
 {
@@ -349,7 +328,6 @@ Physics::PhysicsObject::~PhysicsObject()
     cloths.Clear(false);
 }
 
-// From src/Physics/0x00839DA0_Physics_PhysicsObject_CreateActor.cpp
 // FUNCTION: 0x00839DA0
 Physics::PhysicsActor *Physics::PhysicsObject::CreateActor(Physics::RigidBodyPrototype *desc,
                                                            const ECBase::ECString &name, bool flag)
@@ -410,7 +388,6 @@ Physics::PhysicsActor *Physics::PhysicsObject::CreateActor(Physics::RigidBodyPro
     return actor;
 }
 
-// From src/Physics/0x00839F10_Physics_PhysicsObject_CreateCloth.cpp
 // FUNCTION: 0x00839F10
 Physics::PhysicsCloth *Physics::PhysicsObject::CreateCloth(GraphicsStructures::ClothDescription *desc,
                                                            const ECBase::ECString *nodeName,
@@ -423,7 +400,6 @@ Physics::PhysicsCloth *Physics::PhysicsObject::CreateCloth(GraphicsStructures::C
     return c;
 }
 
-// From src/Physics/0x00839FC0_Physics_PhysicsObject_GetActorNames.cpp
 // FUNCTION: 0x00839FC0
 unsigned int Physics::PhysicsObject::GetActorNames(ECBase::ECDynArray<ECBase::ECString> *names)
 {

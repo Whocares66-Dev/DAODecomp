@@ -46,7 +46,6 @@ EclipsePrivate::CContentRenderer *EclipsePrivate::CreateContentRenderer_FMOD()
     return new CContentRenderer_FMOD();
 }
 
-// From src/Audio/0x005BDDB0_EclipsePrivate_CContent_CContent.cpp
 // FUNCTION: 0x005BDDB0
 EclipsePrivate::CContent::CContent()
     : position(0.0f, 0.0f, 0.0f), orientation(0.0f, 0.0f, 0.0f), velocity(0.0f, 0.0f, 0.0f)
@@ -57,7 +56,6 @@ EclipsePrivate::CContent::CContent()
     orientation.v = Math::Vector4f(0.0f, -1.0f, 0.0f).v;
 }
 
-// From src/Audio/0x005BDE20_EclipsePrivate_CContent_LoadEvent.cpp
 // FUNCTION: 0x005BDE20
 bool EclipsePrivate::CContent::LoadEvent(const ECBase::ECString *name, bool nonblocking, unsigned char wantsCallback)
 {
@@ -65,7 +63,6 @@ bool EclipsePrivate::CContent::LoadEvent(const ECBase::ECString *name, bool nonb
     return false;
 }
 
-// From src/Audio/0x005BDE40_EclipsePrivate_CContent_GetOcclusion.cpp
 // FUNCTION: 0x005BDE40
 void EclipsePrivate::CContent::GetOcclusion(float *direct, float *reverb)
 {
@@ -80,28 +77,24 @@ void EclipsePrivate::CContent::SetOcclusion(float directOcclusion, float reverbO
     this->reverbOcclusion = reverbOcclusion;
 }
 
-// From src/Audio/0x005BDE80_EclipsePrivate_CContent_GetPanLevel.cpp
 // FUNCTION: 0x005BDE80
 void EclipsePrivate::CContent::GetPanLevel(float *panLevel)
 {
     *panLevel = this->panLevel;
 }
 
-// From src/Audio/0x005BDE90_EclipsePrivate_CContent_Set3DPanLevel.cpp
 // FUNCTION: 0x005BDE90
 void EclipsePrivate::CContent::Set3DPanLevel(float panLevel)
 {
     this->panLevel = panLevel;
 }
 
-// From src/Audio/0x005BDEA0_EclipsePrivate_CContent_Set3DVelocity.cpp
 // FUNCTION: 0x005BDEA0
 void EclipsePrivate::CContent::Set3DVelocity(const Math::Vector4f *v)
 {
     velocity.v = v->v;
 }
 
-// From src/Audio/0x005BDEC0_EclipsePrivate_CContent_Set3DPosition.cpp
 // FUNCTION: 0x005BDEC0
 void EclipsePrivate::CContent::Set3DPosition(const Math::Vector4f *pos)
 {
@@ -115,7 +108,6 @@ void EclipsePrivate::CContent::Set3DOrientation(const Math::Vector4f *forward)
     orientation.v = forward->v;
 }
 
-// From src/Audio/0x005BDEE0_EclipsePrivate_CContent_CContent.cpp
 // FUNCTION: 0x005BDEE0
 EclipsePrivate::CContent::~CContent()
 {

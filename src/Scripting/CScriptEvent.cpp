@@ -29,7 +29,6 @@ template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CSc
 // FUNCTION: 0x0069CC70 std::vector<CScriptEvent::ResourceName>::resize(unsigned int)
 template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type count);
 
-// From src/Scripting/0x0069BAA0_CScriptEvent_InitStaticOnce.cpp
 // FUNCTION: 0x0069BAA0
 void CScriptEvent::InitStaticOnce()
 {
@@ -40,7 +39,6 @@ void CScriptEvent::InitStaticOnce()
     }
 }
 
-// From src/Scripting/0x0069BAC0_CScriptEvent_CScriptEvent.cpp
 // FUNCTION: 0x0069BAC0
 CScriptEvent::CScriptEvent() : type(0), creator(0xffffffff), target(0xffffffff)
 {
@@ -49,7 +47,6 @@ CScriptEvent::CScriptEvent() : type(0), creator(0xffffffff), target(0xffffffff)
     InitStaticOnce();
 }
 
-// From src/Scripting/0x0069BB30_CScriptEvent_CScriptEvent.cpp
 // FUNCTION: 0x0069BB30
 CScriptEvent::CScriptEvent(const CDataArrays &dataArrays)
     : CDataArrays(dataArrays), type(0), creator(0xffffffff), target(0xffffffff)
@@ -72,7 +69,6 @@ int CScriptEvent::Equals(const CScriptEvent *other)
 
 // FUNCTION: 0x0069BBD0 CScriptEvent::ResourceName::ResourceName(const CScriptEvent::ResourceName &)
 
-// From src/Scripting/0x0069BC60_CScriptEvent_WriteToResGFF.cpp
 // FUNCTION: 0x0069BC60
 int CScriptEvent::WriteToResGFF(CResGFF *r, unsigned int *structId)
 {
@@ -112,7 +108,6 @@ static inline unsigned int GetElementOffset(const Gff4::BlockRef &list, int inde
     return size * index + 4;
 }
 
-// From src/Resources/0x0069BDE0_Gff4_BlockRef_GetListElementString.cpp
 // FUNCTION: 0x0069BDE0
 ECBase::ECString Gff4::BlockRef::GetListElementString(int index)
 {
@@ -171,7 +166,6 @@ ECBase::ECString *CScriptEvent::GetResource(unsigned int index)
     return &s_emptyString;
 }
 
-// From src/Scripting/0x0069C720_CScriptEvent_CScriptEvent.cpp
 // FUNCTION: 0x0069C720
 CScriptEvent::~CScriptEvent()
 {
@@ -209,7 +203,6 @@ CScriptEvent::CScriptEvent(const CScriptEvent &other)
 
 // FUNCTION: 0x0069CC00 ECBase::ECDynArray<CScriptEvent::ResourceName>::ECDynArray(unsigned int)
 
-// From src/Scripting/0x0069CCA0_CScriptEvent_DefineSaveStruct.cpp
 // FUNCTION: 0x0069CCA0
 unsigned int CScriptEvent::DefineSaveStruct(Gff4::RootedFile *context)
 {
@@ -280,7 +273,6 @@ void CScriptEvent::GrowEffectList(unsigned int count)
     }
 }
 
-// From src/Scripting/0x0069D120_CScriptEvent_SetEffect.cpp
 // FUNCTION: 0x0069D120
 void CScriptEvent::SetEffect(unsigned int index, CGameEffect *effect)
 {

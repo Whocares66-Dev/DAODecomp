@@ -52,7 +52,6 @@ CNetLayerInternal::~CNetLayerInternal()
     }
 }
 
-// From src/Network/0x00A43810_CNetLayerInternal_CloseUdpSockets.cpp
 // FUNCTION: 0x00A43810
 int CNetLayerInternal::CloseUdpSockets(int kind)
 {
@@ -73,7 +72,6 @@ int CNetLayerInternal::CloseUdpSockets(int kind)
     return 0;
 }
 
-// From src/Network/0x00A43880_CNetLayerInternal_StartWinSock.cpp
 // FUNCTION: 0x00A43880
 void CNetLayerInternal::StartWinSock()
 {
@@ -90,7 +88,6 @@ void CNetLayerInternal::StartWinSock()
     winsockStarted = 0;
 }
 
-// From src/Network/0x00A43900_CNetLayerInternal_ReceiveDatagram.cpp
 // FUNCTION: 0x00A43900
 int CNetLayerInternal::ReceiveDatagram(int kind, SOCKET socket, int unused, int consume)
 {
@@ -115,7 +112,6 @@ int CNetLayerInternal::ReceiveDatagram(int kind, SOCKET socket, int unused, int 
     return 0;
 }
 
-// From src/Network/0x00A439E0_CNetLayerInternal_FillLocalAddressList.cpp
 // FUNCTION: 0x00A439E0
 int CNetLayerInternal::FillLocalAddressList(int kind)
 {
@@ -139,7 +135,6 @@ int CNetLayerInternal::FillLocalAddressList(int kind)
     return 1;
 }
 
-// From src/Network/0x00A43AB0_CNetLayerInternal_PollResolveHost.cpp
 // FUNCTION: 0x00A43AB0
 int CNetLayerInternal::PollResolveHost()
 {
@@ -155,7 +150,6 @@ int CNetLayerInternal::PollResolveHost()
     return result;
 }
 
-// From src/Network/0x00A43B10_CNetLayerInternal_GetResolvedAddress.cpp
 // FUNCTION: 0x00A43B10
 void CNetLayerInternal::GetResolvedAddress(unsigned int *outAddress)
 {
@@ -167,7 +161,6 @@ void CNetLayerInternal::GetResolvedAddress(unsigned int *outAddress)
     resolveMutex.Unlock();
 }
 
-// From src/Network/0x00A43B50_CNetLayerInternal_EndResolveHost.cpp
 // FUNCTION: 0x00A43B50
 void CNetLayerInternal::EndResolveHost()
 {
@@ -182,7 +175,6 @@ void CNetLayerInternal::EndResolveHost()
     resolveMutex.Unlock();
 }
 
-// From src/Network/0x00A43BA0_CNetLayerInternal_ReceiveTcpSocket.cpp
 // FUNCTION: 0x00A43BA0
 int CNetLayerInternal::ReceiveTcpSocket(int *socketIndex, char **buffer, int *size)
 {
@@ -214,7 +206,6 @@ int CNetLayerInternal::ReceiveTcpSocket(int *socketIndex, char **buffer, int *si
     return 0;
 }
 
-// From src/Network/0x00A43C80_CNetLayerInternal_SendTcpSocket.cpp
 // FUNCTION: 0x00A43C80
 int CNetLayerInternal::SendTcpSocket(unsigned int index, const char *data, int size)
 {
@@ -225,7 +216,6 @@ int CNetLayerInternal::SendTcpSocket(unsigned int index, const char *data, int s
     return 0;
 }
 
-// From src/Network/0x00A43CC0_CNetLayerInternal_CloseTcpSocket.cpp
 // FUNCTION: 0x00A43CC0
 int CNetLayerInternal::CloseTcpSocket(unsigned int index)
 {
@@ -238,7 +228,6 @@ int CNetLayerInternal::CloseTcpSocket(unsigned int index)
     return 1;
 }
 
-// From src/Network/0x00A43D10_CNetLayerInternal_OpenUdpSockets.cpp
 // FUNCTION: 0x00A43D10
 int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigned int port, int flag)
 {
@@ -301,7 +290,6 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
     return 0;
 }
 
-// From src/Network/0x00A43F60_CNetLayerInternal_GetEndpointAddressString.cpp
 // FUNCTION: 0x00A43F60
 ECBase::ECString *CNetLayerInternal::GetEndpointAddressString(unsigned int endpointId)
 {
@@ -314,7 +302,6 @@ ECBase::ECString *CNetLayerInternal::GetEndpointAddressString(unsigned int endpo
     return &g_emptyString;
 }
 
-// From src/Network/0x00A44020_CNetLayerInternal_GetLocalHostAddressString.cpp
 // FUNCTION: 0x00A44020
 ECBase::ECString *CNetLayerInternal::GetLocalHostAddressString()
 {
@@ -342,7 +329,6 @@ ECBase::ECString *CNetLayerInternal::GetLocalHostAddressString()
     return &s_text;
 }
 
-// From src/Network/0x00A44180_CNetLayerInternal_GetLocalAddressString.cpp
 // FUNCTION: 0x00A44180
 ECBase::ECString *CNetLayerInternal::GetLocalAddressString(int kind, unsigned int index)
 {
@@ -358,7 +344,6 @@ ECBase::ECString *CNetLayerInternal::GetLocalAddressString(int kind, unsigned in
     return &g_emptyString;
 }
 
-// From src/Network/0x00A44270_CNetLayerInternal_BeginResolveHost.cpp
 // FUNCTION: 0x00A44270
 void CNetLayerInternal::BeginResolveHost(const ECBase::ECString &host)
 {
@@ -575,7 +560,6 @@ void __cdecl FormatLastWinSockError()
 
 } // namespace Network
 
-// From src/Network/0x00A45320_CNetLayerInternal_ConnectTcpSocket.cpp
 // FUNCTION: 0x00A45320
 int CNetLayerInternal::ConnectTcpSocket(unsigned int index, const ECBase::ECString *host, int port)
 {
@@ -607,7 +591,6 @@ int CNetLayerInternal::ConnectTcpSocket(unsigned int index, const ECBase::ECStri
     return 1;
 }
 
-// From src/Network/0x00A45440_CNetLayerInternal_SetResolvedHost.cpp
 // FUNCTION: 0x00A45440
 void CNetLayerInternal::SetResolvedHost(hostent *hostent)
 {

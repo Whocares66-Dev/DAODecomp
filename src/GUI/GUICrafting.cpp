@@ -51,42 +51,36 @@ Messages::ClassInfo GUI::GUICrafting::s_classInfo = {-1, 0};
 
 extern CRules *g_rules;
 
-// From src/Messaging/0x00725B30_CountIngredientsMessage_Create.cpp
 // FUNCTION: 0x00725B30
 Messages::Message *CountIngredientsMessage::Create()
 {
     return new CountIngredientsMessage();
 }
 
-// From src/Messaging/0x00725B90_CraftItemMessage_Create.cpp
 // FUNCTION: 0x00725B90
 Messages::Message *CraftItemMessage::Create()
 {
     return new CraftItemMessage();
 }
 
-// From src/Messaging/0x00725C10_CountIngredientsMessage_GetType.cpp
 // FUNCTION: 0x00725C10
 Messages::ClassInfo *CountIngredientsMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00725C40_CountIngredientsMessage_Clone.cpp
 // FUNCTION: 0x00725C40
 Messages::Message *CountIngredientsMessage::Clone()
 {
     return new CountIngredientsMessage(*this);
 }
 
-// From src/Messaging/0x00725CB0_CountIngredientsMessage_InitType.cpp
 // FUNCTION: 0x00725CB0
 void CountIngredientsMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00725CD0_CountIngredientsMessage_GetName.cpp
 // FUNCTION: 0x00725CD0
 ECBase::ECString *CountIngredientsMessage::GetName()
 {
@@ -94,28 +88,24 @@ ECBase::ECString *CountIngredientsMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00725D40_CraftItemMessage_GetType.cpp
 // FUNCTION: 0x00725D40
 Messages::ClassInfo *CraftItemMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00725D70_CraftItemMessage_Clone.cpp
 // FUNCTION: 0x00725D70
 Messages::Message *CraftItemMessage::Clone()
 {
     return new CraftItemMessage(*this);
 }
 
-// From src/Messaging/0x00725DE0_CraftItemMessage_InitType.cpp
 // FUNCTION: 0x00725DE0
 void CraftItemMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00725E00_CraftItemMessage_GetName.cpp
 // FUNCTION: 0x00725E00
 ECBase::ECString *CraftItemMessage::GetName()
 {

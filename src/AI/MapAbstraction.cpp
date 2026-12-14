@@ -12,7 +12,6 @@
 
 using namespace Pathfinding;
 
-// From src/AI/0x00A49C70_Pathfinding_MapAbstraction_BlockOfCell.cpp
 // FUNCTION: 0x00A49C70
 int Pathfinding::MapAbstraction::BlockOfCell(int column, int row)
 {
@@ -23,14 +22,12 @@ int Pathfinding::MapAbstraction::BlockOfCell(int column, int row)
     return -1;
 }
 
-// From src/AI/0x00A49CB0_Pathfinding_MapAbstraction_SuperBlockCells.cpp
 // FUNCTION: 0x00A49CB0
 int Pathfinding::MapAbstraction::SuperBlockCells()
 {
     return blockSize + blockSize;
 }
 
-// From src/AI/0x00A49CC0_Pathfinding_MapAbstraction_EntranceCount.cpp
 // FUNCTION: 0x00A49CC0
 int Pathfinding::MapAbstraction::EntranceCount(int block)
 {
@@ -41,7 +38,6 @@ int Pathfinding::MapAbstraction::EntranceCount(int block)
     return -1;
 }
 
-// From src/AI/0x00A49D10_Pathfinding_MapAbstraction_ParentBlock.cpp
 // FUNCTION: 0x00A49D10
 int MapAbstraction::ParentBlock(int block)
 {
@@ -54,7 +50,6 @@ int MapAbstraction::ParentBlock(int block)
     return col / 2 + ((blockColumns + 1) / 2) * (row / 2);
 }
 
-// From src/AI/0x00A49D70_Pathfinding_MapAbstraction_GetMaskWordCount.cpp
 // FUNCTION: 0x00A49D70
 unsigned int Pathfinding::MapAbstraction::GetMaskWordCount()
 {
@@ -65,7 +60,6 @@ unsigned int Pathfinding::MapAbstraction::GetMaskWordCount()
     return ((blockColumns + 1) / 2) * ((blockRows - 1) / 2) + 1 + (blockColumns - 1) / 2;
 }
 
-// From src/AI/0x00A49DC0_Pathfinding_MapAbstraction_BlockOffset.cpp
 // FUNCTION: 0x00A49DC0
 unsigned int Pathfinding::MapAbstraction::BlockOffset(unsigned int index)
 {
@@ -77,7 +71,6 @@ unsigned int Pathfinding::MapAbstraction::BlockOffset(unsigned int index)
     return result;
 }
 
-// From src/AI/0x00A49E30_Pathfinding_MapAbstraction_EntranceCell.cpp
 // FUNCTION: 0x00A49E30
 void Pathfinding::MapAbstraction::EntranceCell(int block, int entrance, int *outColumn, int *outRow)
 {
@@ -96,7 +89,6 @@ void Pathfinding::MapAbstraction::EntranceCell(int block, int entrance, int *out
     *outRow = -1;
 }
 
-// From src/AI/0x00A49F00_Pathfinding_MapAbstraction_ParentEntrance.cpp
 // FUNCTION: 0x00A49F00
 int Pathfinding::MapAbstraction::ParentEntrance(int block, int k)
 {
@@ -111,7 +103,6 @@ int Pathfinding::MapAbstraction::ParentEntrance(int block, int k)
     return -1;
 }
 
-// From src/AI/0x00A49F70_Pathfinding_MapAbstraction_SuperEntranceCell.cpp
 // FUNCTION: 0x00A49F70
 void Pathfinding::MapAbstraction::SuperEntranceCell(int block, int entrance, int *outColumn, int *outRow)
 {
@@ -137,7 +128,6 @@ void Pathfinding::MapAbstraction::SuperEntranceCell(int block, int entrance, int
     *outRow = localRow + SuperBlockCells() * blockRow;
 }
 
-// From src/AI/0x00A4A080_Pathfinding_MapAbstraction_FindChildEntrance.cpp
 // FUNCTION: 0x00A4A080
 void Pathfinding::MapAbstraction::FindChildEntrance(int superBlock, int superEntrance, int *outBlock, int *outEntrance)
 {
@@ -164,14 +154,12 @@ void Pathfinding::MapAbstraction::FindChildEntrance(int superBlock, int superEnt
     *outEntrance = -1;
 }
 
-// From src/AI/0x00A4A190_Pathfinding_MapAbstraction_EdgesEnd.cpp
 // FUNCTION: 0x00A4A190
 int MapAbstraction::EdgesEnd(int block, int offset)
 {
     return memory[BlockOffset(block) + 1 + offset * 2];
 }
 
-// From src/AI/0x00A4A1D0_Pathfinding_MapAbstraction_EdgesBegin.cpp
 // FUNCTION: 0x00A4A1D0
 int MapAbstraction::EdgesBegin(unsigned int index, unsigned int count)
 {
@@ -183,7 +171,6 @@ int MapAbstraction::EdgesBegin(unsigned int index, unsigned int count)
     return memory[pos];
 }
 
-// From src/AI/0x00A4A260_Pathfinding_MapAbstraction_RestoreEntrancePlaces.cpp
 // FUNCTION: 0x00A4A260
 void Pathfinding::MapAbstraction::RestoreEntrancePlaces()
 {
@@ -209,7 +196,6 @@ void Pathfinding::MapAbstraction::RestoreSuperEntrancePlaces()
     }
 }
 
-// From src/AI/0x00A4A540_Pathfinding_MapAbstraction_MapAbstraction.cpp
 // FUNCTION: 0x00A4A540
 Pathfinding::MapAbstraction::MapAbstraction(Grid *g, int sectorSize, const std::vector<Block> &sectors,
                                             const std::vector<unsigned char> &mem)
@@ -230,7 +216,6 @@ Pathfinding::MapAbstraction::MapAbstraction(Grid *g, int sectorSize, const std::
     }
 }
 
-// From src/AI/0x00A4A690_Pathfinding_MapAbstraction_MapAbstraction.cpp
 // FUNCTION: 0x00A4A690
 Pathfinding::MapAbstraction::MapAbstraction(Grid *g, int sectorSize, const Block *sectors, unsigned int sectorCount,
                                             const unsigned char *bytes, unsigned int byteCount)
@@ -253,7 +238,6 @@ Pathfinding::MapAbstraction::MapAbstraction(Grid *g, int sectorSize, const Block
     }
 }
 
-// From src/AI/0x00A4A840_Pathfinding_MapAbstraction_OverrideEntrancePlace.cpp
 // FUNCTION: 0x00A4A840
 void Pathfinding::MapAbstraction::OverrideEntrancePlace(int block, int entrance, int column, int row)
 {
@@ -290,7 +274,6 @@ void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int
     memory[BlockOffset(index) + entranceOffset] = static_cast<unsigned char>((row & 0xf) | (column << 4));
 }
 
-// From src/AI/0x00A4A9F0_Pathfinding_MapAbstraction_Load.cpp
 // FUNCTION: 0x00A4A9F0
 Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReader *sr, Grid *grid)
 {
@@ -332,7 +315,6 @@ static inline void AppendNeighbour(std::vector<EdgeRef> *out, EdgeRef &entry, in
     out->push_back(entry);
 }
 
-// From src/AI/0x00A4AB80_Pathfinding_MapAbstraction_Neighbours.cpp
 // FUNCTION: 0x00A4AB80
 void Pathfinding::MapAbstraction::Neighbours(int block, int k, std::vector<EdgeRef> *out)
 {
@@ -386,7 +368,6 @@ void Pathfinding::MapAbstraction::Neighbours(int block, int k, std::vector<EdgeR
     }
 }
 
-// From src/AI/0x00A4AD70_Pathfinding_MapAbstraction_SuperNeighbours.cpp
 // FUNCTION: 0x00A4AD70
 void Pathfinding::MapAbstraction::SuperNeighbours(int block, int entrance, std::vector<EdgeRef> *out)
 {
@@ -526,7 +507,6 @@ int Pathfinding::MapAbstraction::FloodFindRegion(int column, int row, int block)
     return -1;
 }
 
-// From src/AI/0x00A4BA20_Pathfinding_MapAbstraction_RegionOfCell.cpp
 // FUNCTION: 0x00A4BA20
 int MapAbstraction::RegionOfCell(int column, int row)
 {

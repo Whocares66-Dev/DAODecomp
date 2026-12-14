@@ -94,7 +94,6 @@ static inline GuiMovie *const &CurrentMovie(const DefaultSet<GuiMovie *, LayerLe
     return *s.defaultValue;
 }
 
-// From src/GUI/0x00510850_GUI_ScaleformManager_MouseToViewport.cpp
 // FUNCTION: 0x00510850
 Input::AxisPoint *GUI::ScaleformManager::MouseToViewport(Input::AxisPoint *p)
 {
@@ -128,14 +127,12 @@ void __cdecl InstallScaleformAllocators()
 }
 
 } // namespace GUI
-// From src/GUI/0x00510900_GuiMovieSet_LayerLess.cpp
 // FUNCTION: 0x00510900
 bool LayerLess::operator()(GuiMovie *a, GuiMovie *b) const
 {
     return a->layer < b->layer;
 }
 
-// From src/GUI/0x00510930_GUI_ScaleformManager_MapKeyCode.cpp
 // FUNCTION: 0x00510930
 int GUI::ScaleformManager::MapKeyCode(int key)
 {
@@ -166,7 +163,6 @@ static inline GuiMovie *MovieFromView(const GFxMovieView *view)
     return static_cast<GuiMovie *>(view->GetUserData());
 }
 
-// From src/GUI/0x00510980_GUI_ScaleformManager_DispatchFSCommand.cpp
 // FUNCTION: 0x00510980
 void GUI::ScaleformManager::DispatchFSCommand(GFxMovieView *source, const char *name, const char *arg)
 {
@@ -174,7 +170,6 @@ void GUI::ScaleformManager::DispatchFSCommand(GFxMovieView *source, const char *
     commands.DispatchFSCommand(movie, name, arg);
 }
 
-// From src/GUI/0x005109B0_GUI_ScaleformManager_DispatchExternalInterface.cpp
 // FUNCTION: 0x005109B0
 void GUI::ScaleformManager::DispatchExternalInterface(GFxMovieView *obj, const char *name, const GFxValue *args,
                                                       unsigned int count)
@@ -219,21 +214,18 @@ GFxJpegSupport::GFxJpegSupport()
 
 // FUNCTION: 0x00510EE0 GFxSharedState::GetRenderConfig
 
-// From src/GUI/0x00510F00_GUI_ScaleformMemoryAllocator_Free.cpp
 // FUNCTION: 0x00510F00
 void GUI::ScaleformMemoryAllocator::Free(void *block)
 {
     ::operator delete(block);
 }
 
-// From src/GUI/0x00510F10_GUI_ScaleformMemoryAllocator_Alloc.cpp
 // FUNCTION: 0x00510F10
 void *GUI::ScaleformMemoryAllocator::Alloc(unsigned int size)
 {
     return ::operator new(size);
 }
 
-// From src/GUI/0x00510F20_GUI_ScaleformMemoryAllocator_AllocAligned.cpp
 // FUNCTION: 0x00510F20
 void *GUI::ScaleformMemoryAllocator::AllocAligned(unsigned int size, unsigned int align, unsigned int extra)
 {
@@ -251,7 +243,6 @@ void *GUI::ScaleformMemoryAllocator::Realloc(void *memory, unsigned int size)
     return ECMemory::ReallocateOrAllocate(memory, size);
 }
 
-// From src/GUI/0x00510F40_GUI_ScaleformDebugMemoryAllocator_Free.cpp
 // FUNCTION: 0x00510F40
 void GUI::ScaleformDebugMemoryAllocator::Free(char *p, int blocktype, const char *pfilename, int line,
                                               const char *pclassname)
@@ -259,7 +250,6 @@ void GUI::ScaleformDebugMemoryAllocator::Free(char *p, int blocktype, const char
     ::operator delete(p);
 }
 
-// From src/GUI/0x00510F50_GUI_ScaleformDebugMemoryAllocator_Alloc.cpp
 // FUNCTION: 0x00510F50
 void *GUI::ScaleformDebugMemoryAllocator::Alloc(unsigned int size, int blocktype, const char *pfilename, int line,
                                                 const char *pclassname)
@@ -267,7 +257,6 @@ void *GUI::ScaleformDebugMemoryAllocator::Alloc(unsigned int size, int blocktype
     return ::operator new(size);
 }
 
-// From src/GUI/0x00510F60_GUI_ScaleformDebugMemoryAllocator_Realloc.cpp
 // FUNCTION: 0x00510F60
 void *GUI::ScaleformDebugMemoryAllocator::Realloc(void *p, unsigned int size, int blocktype, const char *pfilename,
                                                   int line, const char *pclassname)
@@ -281,7 +270,6 @@ void GUI::ScaleformDebugMemoryAllocator::FreeAligned(char *p, int blocktype, con
     ::operator delete(p);
 }
 
-// From src/GUI/0x00510F80_GUI_ScaleformDebugMemoryAllocator_AllocAligned.cpp
 // FUNCTION: 0x00510F80
 void *GUI::ScaleformDebugMemoryAllocator::AllocAligned(unsigned int size, unsigned int align, unsigned int extra,
                                                        int blocktype, const char *pfilename, int line,
@@ -333,7 +321,6 @@ void EclipseGFxImageInitializationVisitor::Visit(GFxMovieDef *, GFxResource *res
     }
 }
 
-// From src/GUI/0x005110F0_GUI_ScaleformManager_SetKeyboardFilter.cpp
 // FUNCTION: 0x005110F0
 void GUI::ScaleformManager::SetKeyboardFilter(const ECBase::ECString &filter)
 {
@@ -348,7 +335,6 @@ void GUI::ScaleformManager::SetKeyboardFilter(const ECBase::ECString &filter)
     keyboardFilter = filter;
 }
 
-// From src/GUI/0x005111B0_GUI_ScaleformManager_ResizeView.cpp
 // FUNCTION: 0x005111B0
 void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
 {
@@ -414,14 +400,12 @@ void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
 
 // FUNCTION: 0x00511370 GFxState::`scalar deleting destructor'
 
-// From src/GUI/0x005113A0_EclipseGFxFileOpener_OpenFile.cpp
 // FUNCTION: 0x005113A0
 GFile *EclipseGFxFileOpener::OpenFile(const char *file)
 {
     return new GUI::ScaleformResourceFile(file);
 }
 
-// From src/GUI/0x00511420_GUI_ScaleformManager_MouseOverInterface.cpp
 // FUNCTION: 0x00511420
 bool GUI::ScaleformManager::MouseOverInterface()
 {
@@ -442,7 +426,6 @@ bool GUI::ScaleformManager::MouseOverInterface()
 
 // FUNCTION: 0x00511640 std::_Find_if<std::_Tree::iterator,GUI::MovieViewEquals>
 
-// From src/GUI/0x00511730_GUI_ScaleformManager_FindMovie.cpp
 // FUNCTION: 0x00511730
 GuiMovie *GUI::ScaleformManager::FindMovie(const ECBase::ECString &name)
 {
@@ -460,7 +443,6 @@ GuiMovie *GUI::ScaleformManager::FindMovie(const ECBase::ECString &name)
     return 0;
 }
 
-// From src/GUI/0x005117C0_GUI_ScaleformManager_HasMovie.cpp
 // FUNCTION: 0x005117C0
 bool GUI::ScaleformManager::HasMovie(const ECBase::ECString &name)
 {
@@ -471,7 +453,6 @@ bool GUI::ScaleformManager::HasMovie(const ECBase::ECString &name)
 
 // FUNCTION: 0x00511810 std::find_if<std::_Tree::iterator,GUI::MovieViewEquals>
 
-// From src/GUI/0x005118C0_GUI_ScaleformManager_SetRunning.cpp
 // FUNCTION: 0x005118C0
 void GUI::ScaleformManager::SetRunning(bool on)
 {
@@ -490,7 +471,6 @@ void GUI::ScaleformManager::SetRunning(bool on)
     }
 }
 
-// From src/GUI/0x00511940_GUI_ScaleformManager_StopMovie.cpp
 // FUNCTION: 0x00511940
 void GUI::ScaleformManager::StopMovie(const ECBase::ECString &name)
 {
@@ -504,7 +484,6 @@ void GUI::ScaleformManager::StopMovie(const ECBase::ECString &name)
     }
 }
 
-// From src/GUI/0x00511990_GUI_ScaleformManager_HideMovie.cpp
 // FUNCTION: 0x00511990
 void GUI::ScaleformManager::HideMovie(const ECBase::ECString &name)
 {
@@ -520,7 +499,6 @@ void GUI::ScaleformManager::HideMovie(const ECBase::ECString &name)
     }
 }
 
-// From src/GUI/0x005119F0_GUI_ScaleformManager_PlayOutro.cpp
 // FUNCTION: 0x005119F0
 void GUI::ScaleformManager::PlayOutro(const ECBase::ECString &name)
 {
@@ -576,7 +554,6 @@ GImageInfoBase *GUI::ScaleformManager::CreateAtlasImage(const GFxImageCreateInfo
     return 0;
 }
 
-// From src/GUI/0x00511CA0_GUI_ScaleformManager_DeliverAllTokens.cpp
 // FUNCTION: 0x00511CA0
 void GUI::ScaleformManager::DeliverAllTokens(bool paused)
 {
@@ -594,7 +571,6 @@ void GUI::ScaleformManager::DeliverAllTokens(bool paused)
     }
 }
 
-// From src/GUI/0x00511D20_GUI_ScaleformManager_UpdateAllLayouts.cpp
 // FUNCTION: 0x00511D20
 void GUI::ScaleformManager::UpdateAllLayouts()
 {
@@ -627,7 +603,6 @@ void GUI::ScaleformManager::UpdateAllLayouts()
 
 // FUNCTION: 0x005122A0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,StopMovieMessage,{ScaleformManager::HandleMessage,0}>
 
-// From src/GUI/0x00512310_EclipseGFxImageCreator_CreateImage.cpp
 // FUNCTION: 0x00512310
 GImageInfoBase *EclipseGFxImageCreator::CreateImage(const GFxImageCreateInfo &createInfo)
 {
@@ -640,7 +615,6 @@ GImageInfoBase *EclipseGFxImageCreator::CreateImage(const GFxImageCreateInfo &cr
     }
 }
 
-// From src/GUI/0x00512340_GUI_ScaleformManager_DispatchMouseDown.cpp
 // FUNCTION: 0x00512340
 void GUI::ScaleformManager::DispatchMouseDown(int button, bool dblclick)
 {
@@ -691,7 +665,6 @@ void GUI::ScaleformManager::DispatchMouseDown(int button, bool dblclick)
     }
 }
 
-// From src/GUI/0x00512480_GUI_ScaleformManager_DispatchMouseUp.cpp
 // FUNCTION: 0x00512480
 void GUI::ScaleformManager::DispatchMouseUp(int button)
 {
@@ -886,7 +859,6 @@ bool GUI::ScaleformManager::HandleMessage(const ::GUICursorMiddleButtonDblClickM
     return true;
 }
 
-// From src/GUI/0x005129F0_GUI_ScaleformManager_StopDragging.cpp
 // FUNCTION: 0x005129F0
 void GUI::ScaleformManager::StopDragging(GuiMovie *movie)
 {
@@ -1008,14 +980,12 @@ GPtr<GFxMovieView> GUI::ScaleformManager::CreateMovieView(const ECBase::ECString
     return result;
 }
 
-// From src/GUI/0x00514AF0_GUI_ScaleformManager_PreloadMovieDef.cpp
 // FUNCTION: 0x00514AF0
 void GUI::ScaleformManager::PreloadMovieDef(const ECBase::ECString &name)
 {
     GetMovieDef(name);
 }
 
-// From src/GUI/0x00514B10_GUI_ScaleformManager_OpenMovie.cpp
 // FUNCTION: 0x00514B10
 void GUI::ScaleformManager::OpenMovie(int sceneId, const ECBase::ECString &name, int layer, unsigned int flags)
 {
@@ -1121,7 +1091,6 @@ static inline int ReadPointY(const Input::AxisPoint *p)
 
 // FUNCTION: 0x00515150 MessageRegistry::RegisterHandler<GUI::ScaleformManager,PlayMovieMessage,{ScaleformManager::HandleMessage,0}>
 
-// From src/GUI/0x005151C0_GUI_ScaleformManager_RemoveMovie.cpp
 // FUNCTION: 0x005151C0
 void GUI::ScaleformManager::RemoveMovie(const ECBase::ECString &name, bool alsoUnload)
 {
@@ -1132,7 +1101,6 @@ void GUI::ScaleformManager::RemoveMovie(const ECBase::ECString &name, bool alsoU
     }
 }
 
-// From src/GUI/0x005151F0_GUI_ScaleformManager_StopAllMovies.cpp
 // FUNCTION: 0x005151F0
 void GUI::ScaleformManager::StopAllMovies()
 {
@@ -1152,7 +1120,6 @@ void GUI::ScaleformManager::StopAllMovies()
     pressedMovie = 0;
 }
 
-// From src/GUI/0x00515290_GUI_ScaleformManager_CollectUnshownMovies.cpp
 // FUNCTION: 0x00515290
 void GUI::ScaleformManager::CollectUnshownMovies(std::vector<GuiMovie *> *outVector)
 {
@@ -1174,7 +1141,6 @@ void GUI::ScaleformManager::CollectUnshownMovies(std::vector<GuiMovie *> *outVec
     }
 }
 
-// From src/GUI/0x00515320_GUI_ScaleformManager_RemoveUnshownMovies.cpp
 // FUNCTION: 0x00515320
 void GUI::ScaleformManager::RemoveUnshownMovies()
 {
@@ -1225,7 +1191,6 @@ void GUI::ScaleformManager::MoviesUnderPoint(const Input::AxisPoint *point, std:
     }
 }
 
-// From src/GUI/0x00515680_GUI_ScaleformManager_SendMouseMoves.cpp
 // FUNCTION: 0x00515680
 void GUI::ScaleformManager::SendMouseMoves()
 {
@@ -1277,7 +1242,6 @@ void GUI::ScaleformManager::SendMouseMoves()
     }
 }
 
-// From src/GUI/0x005159A0_GUI_ScaleformManager_StartDragging.cpp
 // FUNCTION: 0x005159A0
 void GUI::ScaleformManager::StartDragging(GuiMovie *movie)
 {
@@ -1300,7 +1264,6 @@ void GUI::ScaleformManager::StartDragging(GuiMovie *movie)
     }
 }
 
-// From src/GUI/0x00515A70_GUI_ScaleformManager_LoadAtlasDescriptors.cpp
 // FUNCTION: 0x00515A70
 void GUI::ScaleformManager::LoadAtlasDescriptors()
 {
@@ -1394,7 +1357,6 @@ void GUI::ScaleformManager::Initialize(const ECBase::ECString &language)
     LoadAtlasDescriptors();
 }
 
-// From src/GUI/0x005166C0_GUI_ScaleformManager_RegisterMessageHandlers.cpp
 // FUNCTION: 0x005166C0
 void GUI::ScaleformManager::RegisterMessageHandlers()
 {
@@ -1434,7 +1396,6 @@ void GUI::ScaleformManager::RegisterMessageHandlers()
                           &GUI::ScaleformManager::HandleMessage>();
 }
 
-// From src/GUI/0x00516760_GUI_ScaleformManager_Update.cpp
 // FUNCTION: 0x00516760
 void GUI::ScaleformManager::Update(float param_1, float param_2, bool param_3)
 {
@@ -1598,7 +1559,6 @@ GImageInfoBase *GUI::ScaleformManager::LoadImage(const char *purl)
     return 0;
 }
 
-// From src/GUI/0x00517390_EclipseGFxImageLoader_LoadImage.cpp
 // FUNCTION: 0x00517390
 GImageInfoBase *EclipseGFxImageLoader::LoadImage(const char *purl)
 {
@@ -1627,10 +1587,8 @@ GUI::ScaleformManager::ScaleformManager()
     platform.Set(L"PC");
 }
 
-// From src/GUI/0x00517BF0_GUI_ScaleformManager_GetClassInfo.cpp
 // FUNCTION: 0x00517BF0 GUI::ScaleformManager::GetClassInfo
 
-// From src/GUI/0x00517C20_GUI_ScaleformManager_RegisterClass.cpp
 // FUNCTION: 0x00517C20 GUI::ScaleformManager::RegisterClass
 
 // FUNCTION: 0x00517C50
@@ -1651,7 +1609,6 @@ GUI::ScaleformManager::~ScaleformManager()
     sharedAtlasTextures.Clear(false);
 }
 
-// From src/GUI/0x00518060_GUI_ScaleformManager_PreloadSharedAtlases.cpp
 // FUNCTION: 0x00518060
 void GUI::ScaleformManager::PreloadSharedAtlases()
 {
@@ -1665,7 +1622,6 @@ void GUI::ScaleformManager::PreloadSharedAtlases()
     }
 }
 
-// From src/GUI/0x00518190_GUI_ScaleformManager_LoadIconAtlases.cpp
 // FUNCTION: 0x00518190
 void GUI::ScaleformManager::LoadIconAtlases()
 {
@@ -1680,7 +1636,6 @@ void GUI::ScaleformManager::LoadIconAtlases()
     }
 }
 
-// From src/GUI/0x005182C0_GUI_ScaleformManager_ClearTextureList1F4.cpp
 // FUNCTION: 0x005182C0
 void GUI::ScaleformManager::ClearTextureList1F4()
 {
@@ -1689,7 +1644,6 @@ void GUI::ScaleformManager::ClearTextureList1F4()
 
 Messages::ClassInfo GUI::ScaleformManager::s_classInfo = {-1, 0};
 
-// From src/GUI/0x005182D0_GUI_ScaleformManager_Clone.cpp
 // FUNCTION: 0x005182D0
 Messages::MessageReceiver *GUI::ScaleformManager::Clone()
 {

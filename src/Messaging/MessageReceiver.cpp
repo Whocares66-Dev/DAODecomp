@@ -2,7 +2,6 @@
 #include "Messages/ClassInfo.h"
 #include "MessageRegistry.h"
 
-// From src/Messaging/0x004E98C0_Messages_MessageReceiver_MessageReceiver.cpp
 // FUNCTION: 0x004E98C0
 Messages::MessageReceiver::MessageReceiver()
 {
@@ -16,14 +15,12 @@ Messages::MessageReceiver::MessageReceiver(const Messages::MessageReceiver &sour
 {
 }
 
-// From src/Messaging/0x004E98E0_Messages_MessageReceiver_GetClassInfo.cpp
 // FUNCTION: 0x004E98E0
 Messages::ClassInfo *Messages::MessageReceiver::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x004E98F0_Messages_MessageReceiver_MessageReceiver.cpp
 // FUNCTION: 0x004E98F0
 Messages::MessageReceiver::~MessageReceiver()
 {

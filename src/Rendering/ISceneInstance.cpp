@@ -325,7 +325,6 @@ void Graphics::ISceneInstance::GetWaterFogParameters(void **outData, unsigned in
     *outBytes = sizeof(waterFogParameters);
 }
 
-// From src/World/0x005380D0_EC_ModelPlacementArray_GetAt.cpp
 // FUNCTION: 0x005380D0
 EC::ModelPlacement *EC::ModelPlacementArray::GetAt(int index)
 {
@@ -340,14 +339,12 @@ static inline bool HasLowerZ(const Math::Vector4f &first, const Math::Vector4f &
     return false;
 }
 
-// From src/Rendering/0x005382E0_Graphics_CompareRenderablesByZDescending.cpp
 // FUNCTION: 0x005382E0
 bool __cdecl Graphics::CompareRenderablesByZDescending(IRenderable *a, IRenderable *b)
 {
     return HasLowerZ(b->GetPlace(), a->GetPlace());
 }
 
-// From src/Core/0x00538330_Math_CollisionOutputParameter_Reset.cpp
 // FUNCTION: 0x00538330
 void Math::CollisionOutputParameter::Reset()
 {
@@ -365,7 +362,6 @@ void Math::CollisionOutputParameter::Reset()
     soundMaterial = -1;
 }
 
-// From src/Rendering/0x00538370_AtmosphereConstants_AtmosphereConstants.cpp
 // FUNCTION: 0x00538370
 AtmosphereSky::AtmosphereSky(Graphics::ISceneInstance *owner)
 {
@@ -373,7 +369,6 @@ AtmosphereSky::AtmosphereSky(Graphics::ISceneInstance *owner)
     SetDefaults(2);
 }
 
-// From src/Rendering/0x00538490_AtmosphereConstants_operator.cpp
 // FUNCTION: 0x00538490
 AtmosphereSky &AtmosphereSky::operator=(const AtmosphereSky &source)
 {
@@ -472,7 +467,6 @@ void Graphics::ISceneInstance::UpdatePhysics()
 
 // FUNCTION: 0x00538910 std::_Adjust_heap<Graphics::IRenderable * *,int,Graphics::IRenderable *,bool (__cdecl*)(Graphics::IRenderable *,Graphics::IRenderable *)>
 
-// From src/Rendering/0x005389B0_Graphics_SetFogOverride.cpp
 // FUNCTION: 0x005389B0
 void Graphics::SetFogOverride(const FogOverride *fog_or_null)
 {

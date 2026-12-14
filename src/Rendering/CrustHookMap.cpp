@@ -20,7 +20,6 @@ template <class K, class V> inline const V &FindOrDefault(const Map<K, V> &map, 
 }
 
 } // namespace
-// From src/Rendering/0x00562E00_GraphicsStructures_CrustHookMap_FindSlot.cpp
 // FUNCTION: 0x00562E00
 GraphicsStructures::CrustHookMap::NodeList **GraphicsStructures::CrustHookMap::FindSlot(unsigned int hookId)
 {
@@ -126,7 +125,6 @@ void GraphicsStructures::CrustHookMap::DetachObject(Object *childObject)
     }
 }
 
-// From src/Rendering/0x005633C0_GraphicsStructures_CrustHookMap_Tidy.cpp
 // FUNCTION: 0x005633C0
 GraphicsStructures::CrustHookMap::~CrustHookMap()
 {
@@ -135,7 +133,6 @@ GraphicsStructures::CrustHookMap::~CrustHookMap()
     hooks.ClearMapOfOwnedVectors();
 }
 
-// From src/Rendering/0x00563450_GraphicsStructures_CrustHookMap_AddNode.cpp
 // FUNCTION: 0x00563450
 void GraphicsStructures::CrustHookMap::AddNode(ObjectNodeCrust *node)
 {

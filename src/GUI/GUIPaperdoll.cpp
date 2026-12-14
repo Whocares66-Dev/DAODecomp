@@ -1784,7 +1784,6 @@ GUI::CharGenMorphConfig::CharGenMorphConfig()
 {
 }
 
-// From src/GUI/0x00802E60_GUI_ComposeMorphTask_Execute.cpp
 // FUNCTION: 0x00802E60
 int GUI::ComposeMorphTask::Execute(float unused)
 {

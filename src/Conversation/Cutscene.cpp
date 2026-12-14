@@ -385,7 +385,6 @@ template <> FrameBufferParameter ECBase::ECDynArray<FrameBufferParameter>::s_def
 // FUNCTION: 0x00AD3350 `dynamic initializer for 'ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::s_default''
 // FUNCTION: 0x00AD87A0 `dynamic atexit destructor for 'ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::s_default''
 
-// From src/Conversation/0x007CCD70_EC_Cutscene_Actor_ClipRecord_ClipRecord.cpp
 // FUNCTION: 0x007CCD70
 EC::Cutscene::Actor::ClipRecord::ClipRecord(const ECBase::ECString &n, const ECBase::ECString &clipName, float start,
                                             float stop, ActionPlayAnimation *action)
@@ -518,7 +517,6 @@ void EC::Cutscene::Actor::SetMappedObject(unsigned int objectId)
     modelNotOwned = true;
 }
 
-// From src/Conversation/0x007CD160_EC_Cutscene_Actor_ForceModelLevel.cpp
 // FUNCTION: 0x007CD160
 void EC::Cutscene::Actor::ForceModelLevel(AnimBase *modelHolder)
 {
@@ -583,7 +581,6 @@ bool CutscenePlayer::IsFinished()
     return ended;
 }
 
-// From src/Conversation/0x007CD2D0_EC_Cutscene_Actor_ActionSound_Stop.cpp
 // FUNCTION: 0x007CD2D0
 void EC::Cutscene::Actor::ActionSound::Stop()
 {
@@ -594,7 +591,6 @@ void EC::Cutscene::Actor::ActionSound::Stop()
     }
 }
 
-// From src/Conversation/0x007CD2F0_EC_Cutscene_Actor_ActionSound_SetPaused.cpp
 // FUNCTION: 0x007CD2F0
 void EC::Cutscene::Actor::ActionSound::SetPaused(bool paused)
 {
@@ -660,7 +656,6 @@ void EC::Cutscene::Actor::ActionJumpToPlace::OnBind()
     }
 }
 
-// From src/Conversation/0x007CD3F0_EC_Cutscene_Actor_ActionSetFog_Reset.cpp
 // FUNCTION: 0x007CD3F0
 void EC::Cutscene::Actor::ActionSetFog::Reset()
 {
@@ -709,7 +704,6 @@ FixedArray<ECBase::ECString>::FixedArray(unsigned int count)
         items = new ECBase::ECString[count];
 }
 
-// From src/Conversation/0x007CD7F0_EC_Cutscene_Actor_ClipRecord_ClipRecord.cpp
 // FUNCTION: 0x007CD7F0
 EC::Cutscene::Actor::ClipRecord::ClipRecord(const ClipRecord &src) : name(src.name), desc(src.desc)
 {
@@ -1262,7 +1256,6 @@ void EC::Cutscene::Actor::ActionSetFog::Update(float dt, float tLocal)
     Graphics::SetFogOverride(this->enabled ? &local : 0);
 }
 
-// From src/Conversation/0x007CE740_EC_Cutscene_Actor_ActionPlayMovie_Update.cpp
 // FUNCTION: 0x007CE740
 void EC::Cutscene::Actor::ActionPlayMovie::Update(float dt, float tLocal)
 {
@@ -1294,7 +1287,6 @@ void EC::Cutscene::Actor::ActionPlayMovie::Update(float dt, float tLocal)
     }
 }
 
-// From src/Conversation/0x007CE880_EC_Cutscene_Actor_ActionPlayMovie_Stop.cpp
 // FUNCTION: 0x007CE880
 void EC::Cutscene::Actor::ActionPlayMovie::Stop()
 {
@@ -1307,7 +1299,6 @@ void EC::Cutscene::Actor::ActionPlayMovie::Stop()
     }
 }
 
-// From src/Conversation/0x007CE920_EC_Cutscene_Actor_ActionPlayMovie_Reset.cpp
 // FUNCTION: 0x007CE920
 void EC::Cutscene::Actor::ActionPlayMovie::Reset()
 {
@@ -1319,7 +1310,6 @@ void EC::Cutscene::Actor::ActionPlayMovie::Reset()
     }
 }
 
-// From src/Conversation/0x007CE960_EC_Cutscene_Actor_ActionAnimateFace_Stop.cpp
 // FUNCTION: 0x007CE960
 void EC::Cutscene::Actor::ActionAnimateFace::Stop()
 {
@@ -1391,7 +1381,6 @@ void EC::Cutscene::Actor::ActionAnimateFace::Update(float dt, float tLocal)
 
 // FUNCTION: 0x007CEC20 std::_Tree_nod<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::_Node::_Node
 
-// From src/Resources/0x007CEC90_Gff4_StructReader_ReadDouble.cpp
 // FUNCTION: 0x007CEC90
 double Gff4::StructReader::ReadDouble(Gff4::Field *field, double *default_)
 {
@@ -1471,7 +1460,6 @@ FixedArray<ECBase::ECString>::~FixedArray()
 
 // FUNCTION: 0x007CF260 std::_Adjust_heap<float*,int,float,std::less<float> >
 
-// From src/Conversation/0x007CF2D0_EC_Cutscene_Curve_GetVertexCount.cpp
 // FUNCTION: 0x007CF2D0
 int EC::Cutscene::Curve::GetVertexCount()
 {
@@ -1814,7 +1802,6 @@ void EC::Cutscene::Actor::ActionTogglePhysics::Update(float dt, float tLocal)
     this->actor->SetClothPhysics(this->clothPhysics);
 }
 
-// From src/Conversation/0x007CFCA0_EC_Cutscene_Actor_ActionSetGore_Update.cpp
 // FUNCTION: 0x007CFCA0
 void EC::Cutscene::Actor::ActionSetGore::Update(float dt, float tLocal)
 {
@@ -1832,7 +1819,6 @@ void EC::Cutscene::Actor::ActionSetGore::Update(float dt, float tLocal)
     }
 }
 
-// From src/Conversation/0x007CFD00_EC_Cutscene_Actor_ActionSetGore_Reset.cpp
 // FUNCTION: 0x007CFD00
 void EC::Cutscene::Actor::ActionSetGore::Reset()
 {
@@ -1917,14 +1903,12 @@ const wchar_t *Clip::EventKey::GetString()
 
 // FUNCTION: 0x007D0270 std::_Make_heap<float*,int,float,std::less<float> >
 
-// From src/Conversation/0x007D02C0_EC_Cutscene_Curve_GetVertexTime.cpp
 // FUNCTION: 0x007D02C0
 float EC::Cutscene::Curve::GetVertexTime(unsigned int index)
 {
     return Gff4::FloatById(vertices.GetStructElement(index), Gff4::FieldId::CutsceneActionCurveVertexTime, 0.0f);
 }
 
-// From src/Conversation/0x007D0310_EC_Cutscene_Curve_GetVertexValue.cpp
 // FUNCTION: 0x007D0310
 float EC::Cutscene::Curve::GetVertexValue(unsigned int index)
 {
@@ -2162,7 +2146,6 @@ void EC::Cutscene::Actor::RealignOrientation(float time)
     lk->SetEyePlacement(&pos, &rot, third);
 }
 
-// From src/Conversation/0x007D09C0_EC_Cutscene_Actor_HasHeadtrackingAction.cpp
 // FUNCTION: 0x007D09C0
 bool EC::Cutscene::Actor::HasHeadtrackingAction()
 {
@@ -2180,7 +2163,6 @@ bool EC::Cutscene::Actor::HasHeadtrackingAction()
     return hasHeadtrackingAction;
 }
 
-// From src/Conversation/0x007D0A50_EC_Cutscene_Actor_HasRealignContAt.cpp
 // FUNCTION: 0x007D0A50
 bool EC::Cutscene::Actor::HasRealignContAt(float time)
 {
@@ -2200,7 +2182,6 @@ bool EC::Cutscene::Actor::HasRealignContAt(float time)
     return false;
 }
 
-// From src/Conversation/0x007D0B20_EC_Cutscene_Actor_StopActions.cpp
 // FUNCTION: 0x007D0B20
 void EC::Cutscene::Actor::StopActions()
 {
@@ -2438,7 +2419,6 @@ void EC::Cutscene::Actor::ActionDrawWeapon::Update(float dt, float tLocal)
     }
 }
 
-// From src/Conversation/0x007D1260_EC_Cutscene_Actor_ActionDrawWeapon_Reset.cpp
 // FUNCTION: 0x007D1260
 void EC::Cutscene::Actor::ActionDrawWeapon::Reset()
 {
@@ -2462,7 +2442,6 @@ void EC::Cutscene::Actor::ActionDrawWeapon::Reset()
 
 // FUNCTION: 0x007D1820 std::_Insertion_sort<float*,std::less<float> >
 
-// From src/Conversation/0x007D18A0_Stage_GetPlaceCount.cpp
 // FUNCTION: 0x007D18A0
 unsigned int Stage::GetPlaceCount()
 {
@@ -2474,7 +2453,6 @@ unsigned int Stage::GetPlaceCount()
     return Gff4::ListCount(list);
 }
 
-// From src/Conversation/0x007D1900_Stage_GetPlaceAt.cpp
 // FUNCTION: 0x007D1900
 Gff4::StructReader Stage::GetPlaceAt(unsigned int index)
 {
@@ -2486,7 +2464,6 @@ Gff4::StructReader Stage::GetPlaceAt(unsigned int index)
     return list.GetStructElement(index);
 }
 
-// From src/Conversation/0x007D19A0_Stage_FindPlaceByTag.cpp
 // FUNCTION: 0x007D19A0
 void Stage::FindPlaceByTag(Gff4::StructReader *out, const wchar_t *tag)
 {
@@ -2522,7 +2499,6 @@ void Stage::FindPlaceByTag(Gff4::StructReader *out, const wchar_t *tag)
     result->dataPtr = 0;
 }
 
-// From src/Conversation/0x007D1AF0_Stage_GetCameraCount.cpp
 // FUNCTION: 0x007D1AF0
 unsigned int Stage::GetCameraCount()
 {
@@ -2534,7 +2510,6 @@ unsigned int Stage::GetCameraCount()
     return Gff4::ListCount(list);
 }
 
-// From src/Conversation/0x007D1B50_Stage_GetCameraAt.cpp
 // FUNCTION: 0x007D1B50
 Gff4::StructReader Stage::GetCameraAt(unsigned int index)
 {
@@ -2546,7 +2521,6 @@ Gff4::StructReader Stage::GetCameraAt(unsigned int index)
     return list.GetStructElement(index);
 }
 
-// From src/Conversation/0x007D1BF0_Stage_FindCameraByTag.cpp
 // FUNCTION: 0x007D1BF0
 void Stage::FindCameraByTag(Gff4::StructReader *out, const wchar_t *tag)
 {
@@ -2583,7 +2557,6 @@ void Stage::FindCameraByTag(Gff4::StructReader *out, const wchar_t *tag)
     out->dataPtr = 0;
 }
 
-// From src/Conversation/0x007D1D40_Stage_GetPlacePose.cpp
 // FUNCTION: 0x007D1D40
 char Stage::GetPlacePose(ECBase::ECString *tag, Math::Vector4f *position, Quaternion *orientation)
 {
@@ -2733,14 +2706,12 @@ bool Stage::GetBounds(const Math::Vector4f *stagePosition, const Quaternion *sta
     return 1;
 }
 
-// From src/Conversation/0x00A3C530_CutsceneShake_MakeNoise.cpp
 void CutsceneShake_FillRandom(float *, int);
 
 void CutsceneShake_GaussianSmooth(int, int, float *, float *);
 
 void CutsceneShake_MakeOctaveNoise(unsigned int, float, bool, float, int, float, float *, int);
 
-// From src/Conversation/0x007D2350_EC_Cutscene_Curve_Curve.cpp
 // FUNCTION: 0x007D2350
 EC::Cutscene::Curve::Curve(Gff4::StructReader *gff4Struct)
 {
@@ -2761,7 +2732,6 @@ EC::Cutscene::Curve::Curve(Gff4::StructReader *gff4Struct)
     }
 }
 
-// From src/Conversation/0x007D2440_EC_Cutscene_Curve_ValueAt.cpp
 // FUNCTION: 0x007D2440
 float EC::Cutscene::Curve::ValueAt(float time)
 {
@@ -2845,7 +2815,6 @@ float EC::Cutscene::Curve::ValueAt(float time)
     return baseValue;
 }
 
-// From src/Conversation/0x007D2760_EC_Cutscene_Curve_SlopeAt.cpp
 // FUNCTION: 0x007D2760
 float EC::Cutscene::Curve::SlopeAt(float t)
 {
@@ -3066,7 +3035,6 @@ char __cdecl EC::Cutscene::ReadAreaTagAndLodPosition(ECBase::ECString *resourceN
     return 0;
 }
 
-// From src/Conversation/0x007D30B0_EC_Cutscene_Actor_Action_EvalCurve.cpp
 // FUNCTION: 0x007D30B0
 float EC::Cutscene::Actor::Action::EvalCurve(int curveIndex, float tLocal)
 {
@@ -3075,7 +3043,6 @@ float EC::Cutscene::Actor::Action::EvalCurve(int curveIndex, float tLocal)
     return c->ValueAt(time);
 }
 
-// From src/Conversation/0x007D3100_EC_Cutscene_Actor_ActionSound_Update.cpp
 // FUNCTION: 0x007D3100
 void EC::Cutscene::Actor::ActionSound::Update(float dt, float tLocal)
 {
@@ -3160,7 +3127,6 @@ void EC::Cutscene::Actor::ActionMoveSpline::Update(float dt, float tLocal)
     this->actor->travelSlope.v = rot.v;
 }
 
-// From src/Conversation/0x007D3460_EC_Cutscene_Actor_ActionRotate_Update.cpp
 // FUNCTION: 0x007D3460
 void EC::Cutscene::Actor::ActionRotate::Update(float dt, float tLocal)
 {
@@ -3172,7 +3138,6 @@ void EC::Cutscene::Actor::ActionRotate::Update(float dt, float tLocal)
         *Quaternion::Multiply(&r, actor->originOri, Quaternion::FromYawPitchRoll(yaw, pitch, roll)), 1);
 }
 
-// From src/Conversation/0x007D3500_EC_Cutscene_Actor_ActionCameraFOV_Update.cpp
 // FUNCTION: 0x007D3500
 void EC::Cutscene::Actor::ActionCameraFOV::Update(float dt, float tLocal)
 {
@@ -3800,7 +3765,6 @@ void EC::Cutscene::Actor::UpdatePose(float t)
 
 // FUNCTION: 0x007D7080 CutscenePlayer::BindRecord::BindRecord
 
-// From src/Conversation/0x007D7100_CutscenePlayer_BindRecord_operator.cpp
 // FUNCTION: 0x007D7100
 CutscenePlayer::BindRecord &CutscenePlayer::BindRecord::operator=(const BindRecord &src)
 {
@@ -3823,7 +3787,6 @@ CutscenePlayer::BindRecord &CutscenePlayer::BindRecord::operator=(const BindReco
     return *this;
 }
 
-// From src/Conversation/0x007D7180_EC_Cutscene_Actor_CollectDependencies.cpp
 // FUNCTION: 0x007D7180
 void EC::Cutscene::Actor::CollectDependencies(Core::ListQueue<Actor *> &list)
 {
@@ -4308,7 +4271,6 @@ void EC::Cutscene::Actor::UpdateBetweenCategories(int fromCategory, int toCatego
     }
 }
 
-// From src/Conversation/0x007D8920_EC_Cutscene_Actor_Reset.cpp
 // FUNCTION: 0x007D8920
 void EC::Cutscene::Actor::Reset()
 {
@@ -4344,7 +4306,6 @@ void EC::Cutscene::Actor::Reset()
     ResetModelAnimation();
 }
 
-// From src/Conversation/0x007D8B00_EC_Cutscene_Actor_CollectStepTimes.cpp
 // FUNCTION: 0x007D8B00
 void EC::Cutscene::Actor::CollectStepTimes(float prev, float time, ECBase::ECDynArray<float> &outTimes)
 {
@@ -4378,7 +4339,6 @@ void EC::Cutscene::Actor::CollectStepTimes(float prev, float time, ECBase::ECDyn
     }
 }
 
-// From src/Conversation/0x007DA1E0_EC_Cutscene_Actor_Advance.cpp
 // FUNCTION: 0x007D8EB0
 bool EC::Cutscene::Actor::TraceGroundHeight(float *position, float range)
 {
@@ -4442,14 +4402,12 @@ EC::Cutscene::Actor::ActionAutoAdjustHeight::ActionAutoAdjustHeight(Gff4::Struct
     }
 }
 
-// From src/Conversation/0x007D9040_EC_Cutscene_Actor_Action_Action.cpp
 // FUNCTION: 0x007D9040
 EC::Cutscene::Actor::Action::~Action()
 {
     curves.DeleteAll(false);
 }
 
-// From src/Conversation/0x007DA530_EC_Cutscene_Actor_Action_Action.cpp
 // FUNCTION: 0x007DA530
 EC::Cutscene::Actor::Action::Action(Gff4::StructReader *reader, EC::Cutscene::Actor *actor)
     : start(0.0f), stop(0.0f), type(0xff), curves(0)
@@ -4478,7 +4436,6 @@ EC::Cutscene::Actor::Action::Action(Gff4::StructReader *reader, EC::Cutscene::Ac
     this->actor = actor;
 }
 
-// From src/Conversation/0x007D90A0_EC_Cutscene_Actor_Action_LoadCurves.cpp
 // FUNCTION: 0x007D90A0
 void EC::Cutscene::Actor::Action::LoadCurves(Gff4::StructReader *gffStruct)
 {
@@ -5359,7 +5316,6 @@ void EC::Cutscene::Actor::ActionJumpToPlace::Update(float dt, float tLocal)
     actor->SetStageLocalOrientation(placedOrientation, true);
 }
 
-// From src/Conversation/0x007DC890_EC_Cutscene_Actor_Action_GetGroundDelta.cpp
 // FUNCTION: 0x007DC890
 float EC::Cutscene::Actor::Action::GetGroundDelta(ECBase::ECString *placePosition)
 {
@@ -5833,7 +5789,6 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
 }
 
 // FUNCTION: 0x007DE460 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::_Hash
-// From src/Conversation/0x007DE970_EC_Cutscene_Actor_SetModel.cpp
 // FUNCTION: 0x007DE4E0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::erase
 
 // FUNCTION: 0x007DE5B0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::_Insert

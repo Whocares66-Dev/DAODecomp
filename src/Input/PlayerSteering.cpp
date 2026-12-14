@@ -18,7 +18,6 @@ inline int KeyIntValue(const int &key)
 {
     return Input::Get()->IntValue(&key);
 }
-// From src/Input/0x00763650_PlayerSteering_PlayerSteering.cpp
 // FUNCTION: 0x00763650
 PlayerSteering::PlayerSteering(CCCreature *c)
     : creature(c), direction(0.0f, 0.0f, 0.0f), magnitude(0.0f), reverse(0), changed(0), unk28(0.0f), unk3C(0),
@@ -27,7 +26,6 @@ PlayerSteering::PlayerSteering(CCCreature *c)
 {
 }
 
-// From src/Input/0x007636A0_PlayerSteering_ApplySteering.cpp
 // FUNCTION: 0x007636A0
 void PlayerSteering::ApplySteering()
 {
@@ -69,7 +67,6 @@ void PlayerSteering::ApplySteering()
     }
 }
 
-// From src/Input/0x00763810_PlayerSteering_StopMoving.cpp
 // FUNCTION: 0x00763810
 void PlayerSteering::StopMoving()
 {
@@ -81,7 +78,6 @@ void PlayerSteering::StopMoving()
     }
 }
 
-// From src/Input/0x00763830_PlayerSteering_Reset.cpp
 // FUNCTION: 0x00763830
 void PlayerSteering::Reset()
 {
@@ -93,7 +89,6 @@ void PlayerSteering::Reset()
     }
 }
 
-// From src/Input/0x00763850_PlayerSteering_LimitTurnRate.cpp
 // FUNCTION: 0x00763850
 void PlayerSteering::LimitTurnRate(Math::Vector4f *direction, float dt)
 {
@@ -141,7 +136,6 @@ void PlayerSteering::LimitTurnRate(Math::Vector4f *direction, float dt)
     direction->v = Vector3::FromAngle(&tmp, angle)->v;
 }
 
-// From src/Input/0x00763A00_PlayerSteering_ReadInput.cpp
 // FUNCTION: 0x00763A00
 void PlayerSteering::ReadInput(Math::Vector4f *out, unsigned char *unused)
 {
@@ -172,7 +166,6 @@ void PlayerSteering::ReadInput(Math::Vector4f *out, unsigned char *unused)
     out->x = positiveXAmount - negativeXAmount;
 }
 
-// From src/Input/0x00763C10_PlayerSteering_ReadAnalogAxes.cpp
 // FUNCTION: 0x00763C10
 Math::Vector4f *PlayerSteering::ReadAnalogAxes(Math::Vector4f *out)
 {
@@ -191,7 +184,6 @@ Math::Vector4f *PlayerSteering::ReadAnalogAxes(Math::Vector4f *out)
     return out;
 }
 
-// From src/Input/0x00763C90_PlayerSteering_StopIfNoInput.cpp
 // FUNCTION: 0x00763C90
 void PlayerSteering::StopIfNoInput()
 {
@@ -203,7 +195,6 @@ void PlayerSteering::StopIfNoInput()
     }
 }
 
-// From src/Input/0x00763CD0_PlayerSteering_UpdateDirection.cpp
 // FUNCTION: 0x00763CD0
 void PlayerSteering::UpdateDirection(float dt)
 {
@@ -291,7 +282,6 @@ void PlayerSteering::UpdateDirection(float dt)
     cameraTurning = 1;
 }
 
-// From src/Input/0x00764020_PlayerSteering_MoveToPoint.cpp
 // FUNCTION: 0x00764020
 bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
 {
@@ -326,7 +316,6 @@ bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
     return true;
 }
 
-// From src/Input/0x00764150_PlayerSteering_Update.cpp
 // FUNCTION: 0x00764150
 void PlayerSteering::Update(float dt)
 {

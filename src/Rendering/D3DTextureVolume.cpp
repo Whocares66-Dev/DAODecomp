@@ -41,7 +41,6 @@ void D3DDriver::D3DTextureVolume::BindToStage(int stage)
     stateCache->SetTexture(stage, GetBaseTexture(), false);
 }
 
-// From src/Rendering/0x008749D0_D3DDriver_D3DTexture2D_BindToStage.cpp
 // FUNCTION: 0x008749D0
 void D3DDriver::D3DTexture2D::BindToStage(int stage)
 {
@@ -56,7 +55,6 @@ void D3DDriver::D3DTextureCubeMap::BindToStage(int stage)
     stateCache->SetTexture(stage, GetBaseTexture(), false);
 }
 
-// From src/Rendering/0x00874A30_D3DDriver_D3DTexture2D_BindToStageIfValid.cpp
 // FUNCTION: 0x00874A30
 void D3DDriver::D3DTexture2D::BindToStageIfValid(int stage)
 {
@@ -75,21 +73,18 @@ void D3DDriver::D3DTextureCubeMap::BindToStageIfValid(int stage)
     }
 }
 
-// From src/Rendering/0x00874A90_D3DDriver_D3DTextureVolume_Lock.cpp
 // FUNCTION: 0x00874A90
 void D3DDriver::D3DTextureVolume::Lock(int level, const D3DBOX *box, Graphics::LockedBox *lockedBox, unsigned int flags)
 {
     d3dTexture->LockBox(level, lockedBox, box, ToLockFlags(flags));
 }
 
-// From src/Rendering/0x00874AF0_D3DDriver_D3DTextureVolume_Unlock.cpp
 // FUNCTION: 0x00874AF0
 void D3DDriver::D3DTextureVolume::Unlock(int level)
 {
     d3dTexture->UnlockBox(level);
 }
 
-// From src/Rendering/0x00874B10_D3DDriver_D3DTexture2D_OnDeviceLost.cpp
 // FUNCTION: 0x00874B10
 void D3DDriver::D3DTexture2D::OnDeviceLost(IDirect3DDevice9 *)
 {
@@ -100,7 +95,6 @@ void D3DDriver::D3DTexture2D::OnDeviceLost(IDirect3DDevice9 *)
     deviceTexture = 0;
 }
 
-// From src/Rendering/0x00874B30_D3DDriver_D3DTexture2D_ReleaseForReset.cpp
 // FUNCTION: 0x00874B30
 void D3DDriver::D3DTexture2D::ReleaseForReset(IDirect3DDevice9 *device)
 {
@@ -110,7 +104,6 @@ void D3DDriver::D3DTexture2D::ReleaseForReset(IDirect3DDevice9 *device)
     }
 }
 
-// From src/Rendering/0x00874B40_D3DDriver_D3DTexture2D_CreateDeviceTexture.cpp
 // FUNCTION: 0x00874B40
 void D3DDriver::D3DTexture2D::CreateDeviceTexture(IDirect3DDevice9 *device, int w, int h)
 {
@@ -161,7 +154,6 @@ D3DDriver::D3DTextureCubeMap::~D3DTextureCubeMap()
         deviceTexture->Release();
 }
 
-// From src/Rendering/0x00874D40_D3DDriver_D3DTextureCubeMap_OnDeviceLost.cpp
 // FUNCTION: 0x00874D40
 void D3DDriver::D3DTextureCubeMap::OnDeviceLost(IDirect3DDevice9 *)
 {
@@ -172,7 +164,6 @@ void D3DDriver::D3DTextureCubeMap::OnDeviceLost(IDirect3DDevice9 *)
     deviceTexture = 0;
 }
 
-// From src/Rendering/0x00874D60_D3DDriver_D3DTexture2D_D3DTexture2D.cpp
 // FUNCTION: 0x00874D60
 D3DDriver::D3DTexture2D::D3DTexture2D(IDirect3DTexture9 *texture, int width, int height, int levels, unsigned usage,
                                       D3DFORMAT format, unsigned bytesPerPixel, int pool, D3DGraphicsDriver *driver)
@@ -197,14 +188,12 @@ int D3DDriver::D3DTexture2D::GetPool()
     return pool;
 }
 
-// From src/Rendering/0x00874E50_D3DDriver_D3DTexture2D_HasDeviceTexture.cpp
 // FUNCTION: 0x00874E50
 bool D3DDriver::D3DTexture2D::HasDeviceTexture()
 {
     return deviceTexture ? true : false;
 }
 
-// From src/Rendering/0x00874E60_D3DDriver_D3DTexture2D_D3DTexture2D.cpp
 // FUNCTION: 0x00874E60
 D3DDriver::D3DTexture2D::~D3DTexture2D()
 {
@@ -221,7 +210,6 @@ static inline bool IsBlockCompressed(const D3DFORMAT &format)
            format == D3DFMT_DXT5 || format == MAKEFOURCC('A', 'T', 'I', '2');
 }
 
-// From src/Rendering/0x00874F00_D3DDriver_D3DTexture2D_GetMemoryFootprint.cpp
 // FUNCTION: 0x00874F00
 void D3DDriver::D3DTexture2D::GetMemoryFootprint(int *size, int *footprint)
 {
@@ -306,7 +294,6 @@ void D3DDriver::D3DTextureVolume::GetMemoryFootprint(int *size, int *footprint)
     }
 }
 
-// From src/Rendering/0x00875140_D3DDriver_D3DTextureVolume_D3DTextureVolume.cpp
 // FUNCTION: 0x00875140
 D3DDriver::D3DTextureVolume::D3DTextureVolume(IDirect3DVolumeTexture9 *tex, unsigned width, unsigned height,
                                               unsigned depth, unsigned levels, D3DFORMAT format, unsigned elemSize,
@@ -330,14 +317,12 @@ int D3DDriver::D3DTextureVolume::GetBytesPerPixel()
     return bytesPerPixel;
 }
 
-// From src/Rendering/0x00875230_D3DDriver_D3DTextureVolume_HasDeviceTexture.cpp
 // FUNCTION: 0x00875230
 bool D3DDriver::D3DTextureVolume::HasDeviceTexture()
 {
     return d3dTexture ? true : false;
 }
 
-// From src/Rendering/0x00875240_D3DDriver_D3DTextureVolume_D3DTextureVolume.cpp
 // FUNCTION: 0x00875240
 D3DDriver::D3DTextureVolume::~D3DTextureVolume()
 {
@@ -345,7 +330,6 @@ D3DDriver::D3DTextureVolume::~D3DTextureVolume()
         d3dTexture->Release();
 }
 
-// From src/Rendering/0x008752E0_D3DDriver_D3DTextureVolume_OnDeviceLost.cpp
 // FUNCTION: 0x008752E0
 void D3DDriver::D3DTextureVolume::OnDeviceLost(IDirect3DDevice9 *)
 {
@@ -356,7 +340,6 @@ void D3DDriver::D3DTextureVolume::OnDeviceLost(IDirect3DDevice9 *)
     d3dTexture = 0;
 }
 
-// From src/Rendering/0x00875300_D3DDriver_ScratchTextureKey_operator.cpp
 // FUNCTION: 0x00875300
 bool D3DDriver::ScratchTextureKey::operator<(const ScratchTextureKey &o) const
 {
@@ -505,7 +488,6 @@ static inline void ClampMipDimension(unsigned &size)
         size = 1;
 }
 
-// From src/Rendering/0x00876250_D3DDriver_D3DTexture2D_LockLevel.cpp
 // FUNCTION: 0x00876250
 void D3DDriver::D3DTexture2D::LockLevel(int level, const tagRECT *rect, Graphics::LockedRect *out, unsigned mask)
 {
@@ -523,7 +505,6 @@ void D3DDriver::D3DTexture2D::LockLevel(int level, const tagRECT *rect, Graphics
     deviceTexture->LockRect(level, out, rect, ToLockFlags(mask));
 }
 
-// From src/Rendering/0x00876350_D3DDriver_D3DTextureCubeMap_LockFace.cpp
 // FUNCTION: 0x00876350
 void D3DDriver::D3DTextureCubeMap::LockFace(unsigned face, unsigned level, const tagRECT *rect,
                                             Graphics::LockedRect *locked, unsigned mask)
@@ -540,7 +521,6 @@ void D3DDriver::D3DTextureCubeMap::LockFace(unsigned face, unsigned level, const
     deviceTexture->LockRect(static_cast<D3DCUBEMAP_FACES>(face), level, locked, rect, ToLockFlags(mask));
 }
 
-// From src/Rendering/0x00876450_D3DDriver_D3DTexture2D_UnlockLevel.cpp
 // FUNCTION: 0x00876450
 void D3DDriver::D3DTexture2D::UnlockLevel(int level)
 {
@@ -567,7 +547,6 @@ void D3DDriver::D3DTexture2D::UnlockLevel(int level)
     }
 }
 
-// From src/Rendering/0x00876530_D3DDriver_D3DTextureCubeMap_UnlockFace.cpp
 // FUNCTION: 0x00876530
 void D3DDriver::D3DTextureCubeMap::UnlockFace(int face, unsigned level)
 {

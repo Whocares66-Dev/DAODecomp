@@ -50,7 +50,6 @@ Messages::ClassInfo CommitOptionsMessage::s_classInfo = {-1, 0};
 // OnWindowMessage's calls.
 // FUNCTION: 0x00413840 ECInput::RawInputWin32::SetPendingEvent
 
-// From src/App/0x00413870_Eclipse_SplashScreen_Destroy.cpp
 // FUNCTION: 0x00413870
 void Eclipse::SplashScreen::Destroy()
 {
@@ -212,7 +211,6 @@ HWND Eclipse::PlatformWin32::MakeWindow(int width, int height)
                            NULL);
 }
 
-// From src/App/0x00413BD0_Eclipse_SplashScreen_WindowProc.cpp
 // FUNCTION: 0x00413BD0
 LRESULT CALLBACK Eclipse::SplashScreen::WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
@@ -322,14 +320,12 @@ bool Eclipse::PlatformWin32::InitializePhysics()
     return Physics::PhysicsManager::Get()->Initialize(1, 1);
 }
 
-// From src/Messaging/0x00413E50_CommitOptionsMessage_GetType.cpp
 // FUNCTION: 0x00413E50
 Messages::ClassInfo *CommitOptionsMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00413E90_CommitOptionsMessage_InitType.cpp
 // FUNCTION: 0x00413E90
 void CommitOptionsMessage::InitType()
 {
@@ -411,14 +407,12 @@ void Eclipse::PlatformWin32::CreateSplashScreen()
     }
 }
 
-// From src/Messaging/0x004141E0_CommitOptionsMessage_Clone.cpp
 // FUNCTION: 0x004141E0
 Messages::Message *CommitOptionsMessage::Clone()
 {
     return new CommitOptionsMessage(*this);
 }
 
-// From src/Messaging/0x00414250_CommitOptionsMessage_GetName.cpp
 // FUNCTION: 0x00414250
 ECBase::ECString *CommitOptionsMessage::GetName()
 {
@@ -531,7 +525,6 @@ MapWithDescriptor DAT_00c1d360((LocString()));
 
 Eclipse::SplashScreen g_splashScreen;
 
-// From src/Input/0x004145A0_Input_DeviceStates_GetRawInputDevice.cpp
 // FUNCTION: 0x004145A0 Input::DeviceStates::GetRawInputDevice
 ECInput::RawInputWin32 *Input::DeviceStates::GetRawInputDevice()
 {

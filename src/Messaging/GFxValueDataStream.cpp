@@ -3,7 +3,6 @@
 #include "ECBase/ECString.h"
 #include "gfx/GFxPlayer.h"
 
-// From src/Messaging/0x00527080_Messages_GFxValueDataStream_SetValues.cpp
 // FUNCTION: 0x00527080
 void Messages::GFxValueDataStream::SetValues(const GFxValue *values, unsigned int count)
 {
@@ -12,7 +11,6 @@ void Messages::GFxValueDataStream::SetValues(const GFxValue *values, unsigned in
     index = 0;
 }
 
-// From src/Messaging/0x005270A0_Messages_GFxValueDataStream_ReadWString.cpp
 // FUNCTION: 0x005270A0
 void Messages::GFxValueDataStream::ReadString(ECBase::ECString *out)
 {
@@ -36,7 +34,6 @@ Messages::GFxValueDataStream::GFxValueDataStream()
 
 namespace Messages
 {
-// From src/Messaging/0x005270F0_Messages_GFxValueDataStream_ReadBool.cpp
 // FUNCTION: 0x005270F0
 void GFxValueDataStream::ReadBool(bool *out)
 {
@@ -48,7 +45,6 @@ void GFxValueDataStream::ReadBool(bool *out)
 }
 } // namespace Messages
 
-// From src/Messaging/0x00527110_Messages_GFxValueDataStream_ReadUInt8.cpp
 // FUNCTION: 0x00527110
 void Messages::GFxValueDataStream::ReadUInt8(unsigned char *out)
 {
@@ -61,7 +57,6 @@ void Messages::GFxValueDataStream::ReadUInt8(unsigned char *out)
     }
 }
 
-// From src/Messaging/0x00527160_Messages_GFxValueDataStream_ReadInt16.cpp
 // FUNCTION: 0x00527160
 void Messages::GFxValueDataStream::ReadInt16(short *out)
 {
@@ -72,7 +67,6 @@ void Messages::GFxValueDataStream::ReadInt16(short *out)
     }
 }
 
-// From src/Messaging/0x00527190_Messages_GFxValueDataStream_ReadUInt16.cpp
 // FUNCTION: 0x00527190
 void Messages::GFxValueDataStream::ReadUInt16(unsigned short *out)
 {
@@ -83,7 +77,6 @@ void Messages::GFxValueDataStream::ReadUInt16(unsigned short *out)
     }
 }
 
-// From src/Messaging/0x005271E0_Messages_GFxValueDataStream_ReadInt32.cpp
 // FUNCTION: 0x005271E0
 void Messages::GFxValueDataStream::ReadInt32(int *out)
 {
@@ -95,7 +88,6 @@ void Messages::GFxValueDataStream::ReadInt32(int *out)
     }
 }
 
-// From src/Messaging/0x00527210_Messages_GFxValueDataStream_ReadUInt32.cpp
 // FUNCTION: 0x00527210
 void Messages::GFxValueDataStream::ReadUInt32(unsigned int *out)
 {
@@ -109,7 +101,6 @@ void Messages::GFxValueDataStream::ReadUInt32(unsigned int *out)
 
 namespace Messages
 {
-// From src/Messaging/0x00527260_Messages_GFxValueDataStream_ReadFloat.cpp
 // FUNCTION: 0x00527260
 void GFxValueDataStream::ReadFloat(float *out)
 {

@@ -373,14 +373,12 @@ int Physics::PhysicsManager::GetSceneIndex(PhysicsScene *scene)
     return -1;
 }
 
-// From src/Physics/0x008192B0_Physics_PhysicsAllocator_mallocDEBUG.cpp
 // FUNCTION: 0x008192B0
 void *Physics::PhysicsAllocator::mallocDEBUG(size_t size, const char *file, int line)
 {
     return ::operator new(size);
 }
 
-// From src/Physics/0x008192C0_Physics_PhysicsAllocator_realloc.cpp
 // FUNCTION: 0x008192C0
 void *Physics::PhysicsAllocator::realloc(void *memory, unsigned int size)
 {

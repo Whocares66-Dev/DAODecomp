@@ -6,7 +6,6 @@
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
 
-// From src/Input/0x0087D9E0_Input_DeviceStates_Poll.cpp
 // FUNCTION: 0x0087D9E0
 void Input::DeviceStates::Poll(ECBase::ECDynArray<ECInput::Event> *events)
 {
@@ -14,7 +13,6 @@ void Input::DeviceStates::Poll(ECBase::ECDynArray<ECInput::Event> *events)
         rawInputs[i]->Poll(events);
 }
 
-// From src/Input/0x0087DA50_Input_DeviceStates_GetInputState.cpp
 // FUNCTION: 0x0087DA50
 void Input::DeviceStates::GetInputState(InputWord *word, Input::StateAnswer *out)
 {
@@ -45,7 +43,6 @@ Input::DeviceStates::~DeviceStates()
 
 // FUNCTION: 0x0087DBD0 ECBase::ECDynArray<ECInput::IRawInput *>::InsertAt
 
-// From src/Input/0x0087DC50_Input_DeviceStates_AddRawInputDevice.cpp
 // FUNCTION: 0x0087DC50
 void Input::DeviceStates::AddRawInputDevice()
 {
@@ -53,7 +50,6 @@ void Input::DeviceStates::AddRawInputDevice()
     rawInputs.InsertAt(new ECInput::RawInputWin32(), index);
 }
 
-// From src/Input/0x0087DD00_Input_DeviceStates_DeviceStates.cpp
 // FUNCTION: 0x0087DD00
 Input::DeviceStates::DeviceStates() : ECBase::ECList<ECInput::Event>(ECInput::Event()), rawInputs(0)
 {

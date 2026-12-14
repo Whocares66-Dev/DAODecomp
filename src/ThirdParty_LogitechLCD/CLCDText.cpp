@@ -18,14 +18,12 @@ void CLCDText::SetFontFaceName(const wchar_t *name)
     }
 }
 
-// From src/ThirdParty_LogitechLCD/0x0089AFB0_CLCDText_GetVExtent.cpp
 // FUNCTION: 0x0089AFB0
 SIZE &CLCDText::GetVExtent()
 {
     return m_sizeVExtent;
 }
 
-// From src/ThirdParty_LogitechLCD/0x0089AFC0_CLCDText_GetHExtent.cpp
 // FUNCTION: 0x0089AFC0
 SIZE &CLCDText::GetHExtent()
 {
@@ -38,7 +36,6 @@ const wchar_t *CLCDText::GetText()
     return m_sText.c_str();
 }
 
-// From src/ThirdParty_LogitechLCD/0x0089B2C0_FUN_0089B2C0.cpp
 // FUNCTION: 0x0089B2C0
 CLCDText::~CLCDText()
 {
@@ -49,7 +46,6 @@ CLCDText::~CLCDText()
     }
 }
 
-// From src/ThirdParty_LogitechLCD/0x0089B350_FUN_0089B350.cpp
 // FUNCTION: 0x0089B350
 CLCDText::CLCDText()
 {

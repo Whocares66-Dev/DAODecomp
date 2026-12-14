@@ -48,7 +48,6 @@ extern CRules *g_rules;
 
 extern const unsigned int DAT_00AF046C;
 
-// From src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp
 // FUNCTION: 0x00A5C7F0
 void AnimBase::AddModelToScene(Graphics::IBaseObject *model)
 {
@@ -62,14 +61,12 @@ void AnimBase::AddModelToScene(Graphics::IBaseObject *model)
     }
 }
 
-// From src/Animation/0x00A5C830_AnimBase_HasSceneInstance.cpp
 // FUNCTION: 0x00A5C830
 bool AnimBase::HasSceneInstance()
 {
     return sceneInstance != 0;
 }
 
-// From src/Animation/0x00A5C840_AnimBase_SetWeightById.cpp
 // blendRate is a rate in weight units per second (WeightTween::SetLinear), not a duration.
 // FUNCTION: 0x00A5C840
 bool AnimBase::SetWeightById(unsigned int animId, float weight, float blendRate, ECBase::ECString *extra)
@@ -87,7 +84,6 @@ bool AnimBase::SetWeightById(unsigned int animId, float weight, float blendRate,
     return found;
 }
 
-// From src/Animation/0x00A5C8A0_AnimBase_SetBlendCurveById.cpp
 // FUNCTION: 0x00A5C8A0
 bool AnimBase::SetBlendCurveById(unsigned int animId, float *curve, bool fadeIn, ECBase::ECString *extra)
 {
@@ -104,7 +100,6 @@ bool AnimBase::SetBlendCurveById(unsigned int animId, float *curve, bool fadeIn,
     return found;
 }
 
-// From src/Animation/0x00A5C900_AnimBase_StopAll.cpp
 // FUNCTION: 0x00A5C900
 void AnimBase::StopAll()
 {
@@ -120,7 +115,6 @@ void AnimBase::StopAll()
     currentRootTree.Assign(L"");
 }
 
-// From src/Animation/0x00A5C980_AnimBase_SetAnimationTimeById.cpp
 // FUNCTION: 0x00A5C980
 bool AnimBase::SetAnimationTimeById(int animId, float time)
 {
@@ -134,14 +128,12 @@ bool AnimBase::SetAnimationTimeById(int animId, float time)
     return result;
 }
 
-// From src/Animation/0x00A5C9D0_AnimBase_HasVoice.cpp
 // FUNCTION: 0x00A5C9D0
 bool AnimBase::HasVoice()
 {
     return voiceEvent != 0;
 }
 
-// From src/Animation/0x00A5C9E0_AnimBase_IsVoicePlaying.cpp
 // FUNCTION: 0x00A5C9E0
 bool AnimBase::IsVoicePlaying()
 {
@@ -155,7 +147,6 @@ bool AnimBase::IsVoicePlaying()
     return false;
 }
 
-// From src/Animation/0x00A5CA00_AnimBase_ReleaseTransitionMap.cpp
 // FUNCTION: 0x00A5CA00
 void AnimBase::ReleaseTransitionMap()
 {
@@ -166,28 +157,24 @@ void AnimBase::ReleaseTransitionMap()
     }
 }
 
-// From src/Animation/0x00A5CA20_AnimBase_FormatModelKey.cpp
 // FUNCTION: 0x00A5CA20
 void AnimBase::FormatModelKey(unsigned int value, ECBase::ECString *dest)
 {
     ECBase::ECString::Format(dest, L"%u", value & 0x7fffffff);
 }
 
-// From src/Animation/0x00A5CA40_AnimBase_UpdateModelLoads.cpp
 // FUNCTION: 0x00A5CA40
 void AnimBase::UpdateModelLoads()
 {
     modelLods->PollLoads();
 }
 
-// From src/Animation/0x00A5CA50_AnimBase_ReleaseModelLod.cpp
 // FUNCTION: 0x00A5CA50
 void AnimBase::ReleaseModelLod(int lod)
 {
     modelLods->ReleaseModelLod(lod);
 }
 
-// From src/Animation/0x00A5CA60_AnimBase_SetRequestedLods.cpp
 // FUNCTION: 0x00A5CA60
 void AnimBase::SetRequestedLods(unsigned int mask, bool arg)
 {
@@ -199,21 +186,18 @@ void AnimBase::SetRequestedLods(unsigned int mask, bool arg)
     }
 }
 
-// From src/Animation/0x00A5CAB0_AnimBase_IsLodRequested.cpp
 // FUNCTION: 0x00A5CAB0
 bool AnimBase::IsLodRequested(unsigned int level)
 {
     return (requestedLodMask & (1u << level)) != 0;
 }
 
-// From src/Animation/0x00A5CAD0_AnimBase_RequestModelLod.cpp
 // FUNCTION: 0x00A5CAD0
 void AnimBase::RequestModelLod(int lod, bool keep, bool async)
 {
     modelLods->RequestModelLod(lod, keep, async);
 }
 
-// From src/Animation/0x00A5CAE0_AnimBase_SetUnavailableLevels.cpp
 // FUNCTION: 0x00A5CAE0
 void AnimBase::SetUnavailableLevels(unsigned int levels)
 {
@@ -227,14 +211,12 @@ void AnimBase::SetUnavailableLevels(unsigned int levels)
     }
 }
 
-// From src/Animation/0x00A5CB10_AnimBase_UnavailableLevels.cpp
 // FUNCTION: 0x00A5CB10
 unsigned int AnimBase::UnavailableLevels()
 {
     return unavailableLevels | 2;
 }
 
-// From src/Animation/0x00A5CB20_AnimBase_HasAnyLodSlot.cpp
 // FUNCTION: 0x00A5CB20
 bool AnimBase::HasAnyLodSlot()
 {
@@ -244,7 +226,6 @@ bool AnimBase::HasAnyLodSlot()
     return r;
 }
 
-// From src/Animation/0x00A5CB30_AnimBase_CallModelSlot37.cpp
 // FUNCTION: 0x00A5CB30
 void AnimBase::CallModelSlot37(Graphics::IBaseObject *model, IRoomLayout *arg)
 {
@@ -260,7 +241,6 @@ bool AnimBase::IsAnimationLoaded(const ECBase::ECString &name, const ECBase::ECS
     return modelLods->currentModel->AsAnimatable()->HasAnimationNode(name, treeName);
 }
 
-// From src/Animation/0x00A5CB70_AnimBase_AddToScene.cpp
 // FUNCTION: 0x00A5CB70
 void AnimBase::AddToScene(Graphics::ISceneInstance *scene)
 {
@@ -275,7 +255,6 @@ void AnimBase::AddToScene(Graphics::ISceneInstance *scene)
     }
 }
 
-// From src/Animation/0x00A5CBA0_AnimBase_GetSceneInstance.cpp
 // FUNCTION: 0x00A5CBA0
 Graphics::ISceneInstance *AnimBase::GetSceneInstance()
 {
@@ -292,7 +271,6 @@ Graphics::ISceneInstance *AnimBase::GetSceneInstance()
     return result;
 }
 
-// From src/Animation/0x00A5CBE0_AnimBase_SetFacingFromDirection.cpp
 // FUNCTION: 0x00A5CBE0
 bool AnimBase::SetFacingFromDirection(const Math::Vector4f *direction, bool useElevation)
 {
@@ -315,7 +293,6 @@ bool AnimBase::SetFacingFromDirection(const Math::Vector4f *direction, bool useE
     return false;
 }
 
-// From src/Animation/0x00A5CCC0_AnimBase_SetOrientation.cpp
 // FUNCTION: 0x00A5CCC0
 bool AnimBase::SetOrientation(const Quaternion *orientation)
 {
@@ -334,7 +311,6 @@ bool AnimBase::SetOrientation(const Quaternion *orientation)
     return result;
 }
 
-// From src/Animation/0x00A5CD00_AnimBase_GetOrientation.cpp
 // FUNCTION: 0x00A5CD00
 Quaternion *AnimBase::GetOrientation(Quaternion *outQuat)
 {
@@ -351,7 +327,6 @@ Quaternion *AnimBase::GetOrientation(Quaternion *outQuat)
     return outQuat;
 }
 
-// From src/Animation/0x00A5CD50_AnimBase_SetPosition_Math_Vector4f.cpp
 // FUNCTION: 0x00A5CD50
 bool AnimBase::SetPosition(Math::Vector4f *position)
 {
@@ -398,7 +373,6 @@ bool AnimBase::SetPosition(const Math::Vector4f &position)
     }
     return result;
 }
-// From src/Animation/0x00A5CEB0_AnimBase_LoadModel.cpp
 // FUNCTION: 0x00A5CEB0
 bool AnimBase::LoadModel(const ECBase::ECString *modelName, unsigned int name, int b, int c, Math::Vector4f *d,
                          const Quaternion *e, int f)
@@ -414,7 +388,6 @@ bool AnimBase::LoadModel(const ECBase::ECString *modelName, unsigned int name, i
     return ok;
 }
 
-// From src/Animation/0x00A5CF90_AnimBase_LoadModels.cpp
 // FUNCTION: 0x00A5CF90
 bool AnimBase::LoadModels(const ECBase::ECDynArray<ECBase::ECString> *a, unsigned int b, int name, int c,
                           Math::Vector4f *d, const Quaternion *e, bool async, Graphics::IBaseObject *g)
@@ -470,7 +443,6 @@ bool AnimBase::AddModelByName(ECBase::ECString *name, TintBlock *tintBlock)
     return false;
 }
 
-// From src/Animation/0x00A5D210_AnimBase_SetTintMask.cpp
 // FUNCTION: 0x00A5D210
 bool AnimBase::SetTintMask(ECBase::ECString *meshName, ECBase::ECString *texture)
 {
@@ -486,7 +458,6 @@ bool AnimBase::SetTintMask(ECBase::ECString *meshName, ECBase::ECString *texture
     return true;
 }
 
-// From src/Animation/0x00A5D2B0_AnimBase_ForwardAnimatable9C.cpp
 // FUNCTION: 0x00A5D2B0
 void AnimBase::ForwardAnimatable9C()
 {
@@ -501,7 +472,6 @@ void AnimBase::ForwardAnimatable9C()
     }
 }
 
-// From src/Animation/0x00A5D2E0_AnimBase_StopAnimationById.cpp
 // FUNCTION: 0x00A5D2E0
 bool AnimBase::StopAnimationById(int id)
 {
@@ -520,7 +490,6 @@ bool AnimBase::StopAnimationById(int id)
     return result;
 }
 
-// From src/Animation/0x00A5D330_AnimBase_ForwardAnimatable30.cpp
 // FUNCTION: 0x00A5D330
 void AnimBase::ForwardAnimatable30(Math::Vector4f *arg)
 {
@@ -580,7 +549,6 @@ bool AnimBase::StopVoice(bool deleteEmitter, bool cancelFade)
     return result;
 }
 
-// From src/Animation/0x00A5D440_AnimBase_IsVoiceFinished.cpp
 // FUNCTION: 0x00A5D440
 bool AnimBase::IsVoiceFinished()
 {
@@ -604,7 +572,6 @@ bool AnimBase::IsVoiceFinished()
     return true;
 }
 
-// From src/Animation/0x00A5D4A0_AnimBase_SetModelVisibleFlag.cpp
 // FUNCTION: 0x00A5D4A0
 void AnimBase::SetModelVisibleFlag()
 {
@@ -616,7 +583,6 @@ void AnimBase::SetModelVisibleFlag()
     }
 }
 
-// From src/Animation/0x00A5D4D0_AnimBase_GetVoiceLength.cpp
 // FUNCTION: 0x00A5D4D0
 float AnimBase::GetVoiceLength()
 {
@@ -647,7 +613,6 @@ float AnimBase::GetVoiceLength()
     return 0.0f;
 }
 
-// From src/Animation/0x00A5D5A0_AnimBase_LoadTransitionMap.cpp
 // FUNCTION: 0x00A5D5A0
 void AnimBase::LoadTransitionMap(ECBase::ECString *name)
 {
@@ -684,7 +649,6 @@ char AnimBase::LodLevelFromBand(int level, bool band)
     return changed;
 }
 
-// From src/Animation/0x00A5D640_AnimBase_SetOwnerLodLevel.cpp
 // FUNCTION: 0x00A5D640
 void AnimBase::SetOwnerLodLevel(int level)
 {
@@ -695,7 +659,6 @@ void AnimBase::SetOwnerLodLevel(int level)
     }
 }
 
-// From src/Animation/0x00A5D660_AnimBase_OnModelActivated.cpp
 // FUNCTION: 0x00A5D660
 void AnimBase::OnModelActivated(int state)
 {
@@ -719,21 +682,18 @@ void AnimBase::OnModelActivated(int state)
     }
 }
 
-// From src/Animation/0x00A5D710_AnimBase_SetModelFlags.cpp
 // FUNCTION: 0x00A5D710
 void AnimBase::SetModelFlags(unsigned int bits)
 {
     modelLods->currentModel->SetFlagBits(bits);
 }
 
-// From src/Animation/0x00A5D720_AnimBase_ClearModelFlags.cpp
 // FUNCTION: 0x00A5D720
 void AnimBase::ClearModelFlags(unsigned bits)
 {
     modelLods->currentModel->ClearFlagBits(bits);
 }
 
-// From src/Animation/0x00A5D730_AnimBase_SetTintColor.cpp
 // FUNCTION: 0x00A5D730
 void AnimBase::SetTintColor(const Vector3 *color, bool skipCompare)
 {
@@ -752,7 +712,6 @@ void AnimBase::SetTintColor(const Vector3 *color, bool skipCompare)
     }
 }
 
-// From src/Animation/0x00A5D780_AnimBase_SetColorAlpha.cpp
 // FUNCTION: 0x00A5D780
 void AnimBase::SetColorAlpha(float a)
 {
@@ -763,7 +722,6 @@ void AnimBase::SetColorAlpha(float a)
     }
 }
 
-// From src/Animation/0x00A5D7A0_AnimBase_SetColor.cpp
 // FUNCTION: 0x00A5D7A0
 void AnimBase::SetColor(float *vec4)
 {
@@ -804,7 +762,6 @@ unsigned int AnimBase::GetModelStateBits()
     return r;
 }
 
-// From src/Animation/0x00A5D820_AnimBase_SetAnimationPaused.cpp
 // FUNCTION: 0x00A5D820
 void AnimBase::SetAnimationPaused(unsigned char paused)
 {
@@ -821,7 +778,6 @@ void AnimBase::SetAnimationPaused(unsigned char paused)
     rootMotion.pauseFactor = speed;
 }
 
-// From src/Animation/0x00A5D870_AnimBase_ForwardModel37.cpp
 // FUNCTION: 0x00A5D870
 void AnimBase::ForwardModel37(IRoomLayout *arg)
 {
@@ -852,7 +808,6 @@ bool AnimBase::HasAnimationById(unsigned int id, const ECBase::ECString &treeNam
     return result;
 }
 
-// From src/Animation/0x00A5D980_AnimBase_RemoveFromScene.cpp
 // FUNCTION: 0x00A5D980
 void AnimBase::RemoveFromScene()
 {
@@ -871,7 +826,6 @@ static inline void CopyNormalizedVector4f(Math::Vector4f *out, const Math::Vecto
     out->v = v.v;
 }
 
-// From src/Animation/0x00A5D9B0_AnimBase_GetPosition.cpp
 // FUNCTION: 0x00A5D9B0
 Math::Vector4f AnimBase::GetPosition()
 {
@@ -884,7 +838,6 @@ Math::Vector4f AnimBase::GetPosition()
     return pos;
 }
 
-// From src/Animation/0x00A5DA20_AnimBase_Unload.cpp
 // FUNCTION: 0x00A5DA20
 void AnimBase::Unload()
 {
@@ -1053,7 +1006,6 @@ int AnimBase::FindTreeIndex(const ECBase::ECString &name)
 
 // FUNCTION: 0x00A5E2F0 Map<int, AnimBase::ClipEventsEntry *>::DeleteValues
 
-// From src/Animation/0x00A5E390_AnimBase_GetNodeById.cpp
 // FUNCTION: 0x00A5E390
 AnimClip *AnimBase::GetNodeById(unsigned int animId)
 {
@@ -1081,7 +1033,6 @@ AnimClip *AnimBase::GetNodeById(unsigned int animId)
     return node;
 }
 
-// From src/Animation/0x00A5E500_AnimBase_FindNodeByAnimationId.cpp
 // FUNCTION: 0x00A5E500
 AnimBase::ClipEventsEntry *AnimBase::FindNodeByAnimationId(unsigned int animId)
 {
@@ -1111,7 +1062,6 @@ AnimBase::ClipEventsEntry *AnimBase::FindNodeByAnimationId(unsigned int animId)
     return entry;
 }
 
-// From src/Animation/0x00A5E670_AnimBase_PlayAnimationById.cpp
 // blendRate is a rate in weight units per second (WeightTween::SetLinear), not a duration.
 // FUNCTION: 0x00A5E670
 bool AnimBase::PlayAnimationById(unsigned int animId, float speed, float startOffset, float weight, float blendRate,
@@ -1193,7 +1143,6 @@ int AnimBase::GetAnimationState(unsigned int animId)
     return result;
 }
 
-// From src/Animation/0x00A5E940_AnimBase_IsAnimationLooping.cpp
 // FUNCTION: 0x00A5E940
 bool AnimBase::IsAnimationLooping(unsigned int animId)
 {
@@ -1238,7 +1187,6 @@ bool AnimBase::IsAnimationLooping(unsigned int animId)
 
 // FUNCTION: 0x00A5EC50 std::_Tree<std::_Tmap_traits<ECBase::ECString,AnimBase::TreeClipCache*> >::_Insert
 
-// From src/Animation/0x00A5EE50_AnimBase_GetNodeLengthByName.cpp
 // FUNCTION: 0x00A5EE50
 int AnimBase::GetNodeLengthByName(const ECBase::ECString *name)
 {
@@ -1333,7 +1281,6 @@ bool AnimBase::SetSpeed(const ECBase::ECString *name, float rate, const ECBase::
     return result;
 }
 
-// From src/Animation/0x00A5F100_AnimBase_SetAnimationTime.cpp
 // FUNCTION: 0x00A5F100
 bool AnimBase::SetAnimationTime(ECBase::ECString *clip, float t, ECBase::ECString *tree, bool flag)
 {
@@ -1381,7 +1328,6 @@ int AnimBase::GetAnimationTime(ECBase::ECString *name)
     return result;
 }
 
-// From src/Animation/0x00A5F250_AnimBase_FadeInTreeIfSilent.cpp
 // FUNCTION: 0x00A5F250
 void AnimBase::FadeInTreeIfSilent(ECBase::ECString *tree, float blend)
 {
@@ -1392,7 +1338,6 @@ void AnimBase::FadeInTreeIfSilent(ECBase::ECString *tree, float blend)
     }
 }
 
-// From src/Animation/0x00A5F2A0_AnimBase_SetRootWeightById.cpp
 // FUNCTION: 0x00A5F2A0
 void AnimBase::SetRootWeightById(int animId, float weight, float blend)
 {
@@ -1411,7 +1356,6 @@ void AnimBase::SetRootWeightById(int animId, float weight, float blend)
     }
 }
 
-// From src/Animation/0x00A5F300_AnimBase_SetRootBlendCurveById.cpp
 // FUNCTION: 0x00A5F300
 void AnimBase::SetRootBlendCurveById(int animId, float *curve, bool fadeIn)
 {
@@ -1469,7 +1413,6 @@ float *AnimBase::FindBlendCurve(int idA, int idB, ECBase::ECString *treeA, ECBas
     return result;
 }
 
-// From src/Animation/0x00A5F440_AnimBase_GetClipRootTreeName.cpp
 // FUNCTION: 0x00A5F440
 ECBase::ECString *AnimBase::GetClipRootTreeName(int clipId)
 {
@@ -1483,7 +1426,6 @@ ECBase::ECString *AnimBase::GetClipRootTreeName(int clipId)
     return result;
 }
 
-// From src/Animation/0x00A5F480_AnimBase_SetNextAnimationIfNotLooping.cpp
 // FUNCTION: 0x00A5F480
 void AnimBase::SetNextAnimationIfNotLooping(unsigned int animId)
 {
@@ -1503,7 +1445,6 @@ void AnimBase::SetNextAnimationIfNotLooping(unsigned int animId)
 
 // FUNCTION: 0x00A5F690 std::vector<Math::VectorUA4f>::reserve
 
-// From src/Animation/0x00A5F7A0_AnimBase_GetNodeLengthById.cpp
 // FUNCTION: 0x00A5F7A0
 int AnimBase::GetNodeLengthById(unsigned int id)
 {
@@ -1529,7 +1470,6 @@ int AnimBase::GetNodeLengthById(unsigned int id)
     return result;
 }
 
-// From src/Animation/0x00A5F810_AnimBase_GetWeightById.cpp
 // FUNCTION: 0x00A5F810
 float AnimBase::GetWeightById(int animId, ECBase::ECString *treeName)
 {
@@ -1547,7 +1487,6 @@ float AnimBase::GetWeightById(int animId, ECBase::ECString *treeName)
     return result;
 }
 
-// From src/Animation/0x00A5F860_AnimBase_PlayAnimationByName.cpp
 // FUNCTION: 0x00A5F860
 bool AnimBase::PlayAnimationByName(ECBase::ECString *name, ECBase::ECString *treeName, float speed, float startOffset,
                                    float weight, float blend)
@@ -1582,7 +1521,6 @@ bool AnimBase::PlayAnimationByName(ECBase::ECString *name, ECBase::ECString *tre
     return result;
 }
 
-// From src/Animation/0x00A5F980_AnimBase_GetAnimationTimeById.cpp
 // FUNCTION: 0x00A5F980
 int AnimBase::GetAnimationTimeById(int animId)
 {
@@ -1599,7 +1537,6 @@ int AnimBase::GetAnimationTimeById(int animId)
     return result;
 }
 
-// From src/Animation/0x00A5F9C0_AnimBase_PlayCurrentAnimation.cpp
 // FUNCTION: 0x00A5F9C0
 void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
 {
@@ -1683,7 +1620,6 @@ void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
     }
 }
 
-// From src/Animation/0x00A5FCC0_AnimBase_SetCurrentAnimation.cpp
 // FUNCTION: 0x00A5FCC0
 void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float startOffset,
                                    const ECBase::ECString &name, const ECBase::ECString &treeName, bool startRootMotion)
@@ -1723,7 +1659,6 @@ void AnimBase::SetCurrentAnimation(int animId, float speed, float blend, float s
     PlayCurrentAnimation(startOffset, startRootMotion);
 }
 
-// From src/Animation/0x00A5FDA0_AnimBase_ReapplyCurrentAnimation.cpp
 // FUNCTION: 0x00A5FDA0
 void AnimBase::ReapplyCurrentAnimation()
 {
@@ -1769,7 +1704,6 @@ bool AnimBase::CacheClipGad(Map<int, AnimClip *> *cache, const ECBase::ECString 
     return ok;
 }
 
-// From src/Animation/0x00A60150_AnimBase_CacheClipEvents.cpp
 // FUNCTION: 0x00A60150
 bool AnimBase::CacheClipEvents(Map<int, ClipEventsEntry *> *cache, const ECBase::ECString &clip, unsigned int hash)
 {
@@ -1795,7 +1729,6 @@ bool AnimBase::CacheClipEvents(Map<int, ClipEventsEntry *> *cache, const ECBase:
     return ok;
 }
 
-// From src/Animation/0x00A60220_AnimBase_SetCurrentAnimationByName.cpp
 // FUNCTION: 0x00A60220
 void AnimBase::SetCurrentAnimationByName(const ECBase::ECString *name, float speed, float blend, float startOffset,
                                          const ECBase::ECString *treeName, bool startRootMotion)
@@ -1803,7 +1736,6 @@ void AnimBase::SetCurrentAnimationByName(const ECBase::ECString *name, float spe
     SetCurrentAnimation(0, speed, blend, startOffset, *name, *treeName, startRootMotion);
 }
 
-// From src/Animation/0x00A60260_AnimBase_KeepClipEventHandle.cpp
 // FUNCTION: 0x00A60260
 void AnimBase::KeepClipEventHandle(const ECBase::ECString &clipName, FMOD::Event *handle)
 {
@@ -1824,7 +1756,6 @@ void AnimBase::KeepClipEventHandle(const ECBase::ECString &clipName, FMOD::Event
     }
 }
 
-// From src/Animation/0x00A603C0_AnimBase_ReleaseClipAttachments.cpp
 // FUNCTION: 0x00A603C0
 void AnimBase::ReleaseClipAttachments(const ECBase::ECString &clip)
 {
@@ -1845,7 +1776,6 @@ void AnimBase::ReleaseClipAttachments(const ECBase::ECString &clip)
     }
 }
 
-// From src/Animation/0x00A604A0_AnimBase_SetTintMaskColors.cpp
 // FUNCTION: 0x00A604A0
 bool AnimBase::SetTintMaskColors(Graphics::IRenderableNode *node, TintBlock *tintBlock)
 {
@@ -1868,7 +1798,6 @@ bool AnimBase::SetTintMaskColors(Graphics::IRenderableNode *node, TintBlock *tin
     return true;
 }
 
-// From src/Animation/0x00A605E0_AnimBase_SetWeight.cpp
 // FUNCTION: 0x00A605E0
 bool AnimBase::SetWeight(ECBase::ECString *name, float weight, float blend, ECBase::ECString *treeName)
 {
@@ -1900,7 +1829,6 @@ bool AnimBase::SetWeight(ECBase::ECString *name, float weight, float blend, ECBa
     return result;
 }
 
-// From src/Animation/0x00A606B0_AnimBase_StopAnimation.cpp
 // FUNCTION: 0x00A606B0
 bool AnimBase::StopAnimation(const ECBase::ECString &clip, const ECBase::ECString *tree)
 {
@@ -2015,7 +1943,6 @@ void AnimBase::MoveTreeBefore(ECBase::ECString *treeName, ECBase::ECString *befo
     }
 }
 
-// From src/Animation/0x00A60B30_AnimBase_AddLodModelName.cpp
 // FUNCTION: 0x00A60B30
 void AnimBase::AddLodModelName(ECBase::ECString *name, unsigned int level)
 {
@@ -2167,7 +2094,6 @@ bool AnimBase::ApplyModelOpacity(Graphics::IBaseObject *model, float opacity, bo
     return false;
 }
 
-// From src/Animation/0x00A61500_AnimBase_SetMeshes28.cpp
 // FUNCTION: 0x00A61500
 bool AnimBase::SetMeshes28(Graphics::IBaseObject *model, int value)
 {
@@ -2218,14 +2144,12 @@ bool AnimBase::SetMeshes28(Graphics::IBaseObject *model, int value)
     return found;
 }
 
-// From src/Animation/0x00A61610_AnimBase_TreeClipCache_TreeClipCache.cpp
 // FUNCTION: 0x00A61610
 AnimBase::TreeClipCache::TreeClipCache()
 {
     refCount = 0;
 }
 
-// From src/Animation/0x00A616B0_AnimBase_TreeClipCache_TreeClipCache.cpp
 // FUNCTION: 0x00A616B0
 AnimBase::TreeClipCache::~TreeClipCache()
 {
@@ -2233,7 +2157,6 @@ AnimBase::TreeClipCache::~TreeClipCache()
     eventsByRow.DeleteValues();
 }
 
-// From src/Animation/0x00A61770_AnimBase_Create.cpp
 // FUNCTION: 0x00A61770
 AnimBase *AnimBase::Create(int type)
 {
@@ -2259,7 +2182,6 @@ AnimBase *AnimBase::Create(int type)
     return result;
 }
 
-// From src/Animation/0x00A61900_AnimBase_SetOpacity.cpp
 // FUNCTION: 0x00A61900
 bool AnimBase::SetOpacity(float a, bool b)
 {
@@ -2267,7 +2189,6 @@ bool AnimBase::SetOpacity(float a, bool b)
     return ApplyModelOpacity(m, a, b);
 }
 
-// From src/Animation/0x00A61920_AnimBase_SetFlaggedMeshValue.cpp
 // FUNCTION: 0x00A61920
 bool AnimBase::SetFlaggedMeshValue(int value)
 {

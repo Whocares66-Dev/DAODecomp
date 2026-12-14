@@ -23,7 +23,6 @@ extern const unsigned short DAT_00B58EA8;
 
 extern int g_udpNetworkHandle;
 
-// From src/Network/0x00A40740_CNetLayerInternal_CNetLayerInternal.cpp
 // FUNCTION: 0x00A40740
 CNetLayerInternal::CNetLayerInternal(CClientExoApp *owner) : endpointMutex(true, 0), resolveMutex(true, 0)
 {
@@ -63,7 +62,6 @@ CNetLayerInternal::CNetLayerInternal(CClientExoApp *owner) : endpointMutex(true,
     openUdpFlag = -1;
 }
 
-// From src/Network/0x00A408E0_CNetLayerInternal_IsSocketOpen.cpp
 // FUNCTION: 0x00A408E0
 int CNetLayerInternal::IsSocketOpen(int kind)
 {
@@ -72,7 +70,6 @@ int CNetLayerInternal::IsSocketOpen(int kind)
     return 1;
 }
 
-// From src/Network/0x00A40900_CNetLayerInternal_GetBoundPort.cpp
 // FUNCTION: 0x00A40900
 unsigned int CNetLayerInternal::GetBoundPort(int kind)
 {
@@ -84,7 +81,6 @@ unsigned int CNetLayerInternal::GetBoundPort(int kind)
     return result;
 }
 
-// From src/Network/0x00A40920_CNetLayerInternal_SendDatagram.cpp
 // FUNCTION: 0x00A40920
 int CNetLayerInternal::SendDatagram(int endpointId, const void *data, unsigned int size, int kind, unsigned short port)
 {
@@ -109,7 +105,6 @@ int CNetLayerInternal::SendDatagram(int endpointId, const void *data, unsigned i
     return 0;
 }
 
-// From src/Network/0x00A40A30_CNetLayerInternal_BeginReadDatagrams.cpp
 // FUNCTION: 0x00A40A30
 int CNetLayerInternal::BeginReadDatagrams()
 {
@@ -120,7 +115,6 @@ int CNetLayerInternal::BeginReadDatagrams()
     return 1;
 }
 
-// From src/Network/0x00A40A70_CNetLayerInternal_ReadNextDatagram.cpp
 // FUNCTION: 0x00A40A70
 int CNetLayerInternal::ReadNextDatagram(unsigned int *outSender, void **outData, unsigned int *outSize)
 {
@@ -132,7 +126,6 @@ int CNetLayerInternal::ReadNextDatagram(unsigned int *outSender, void **outData,
     return result;
 }
 
-// From src/Network/0x00A40AC0_CNetLayerInternal_AdvanceDatagramRead.cpp
 // FUNCTION: 0x00A40AC0
 int CNetLayerInternal::AdvanceDatagramRead()
 {
@@ -142,7 +135,6 @@ int CNetLayerInternal::AdvanceDatagramRead()
     return 1;
 }
 
-// From src/Network/0x00A40B00_CNetLayerInternal_EndReadDatagrams.cpp
 // FUNCTION: 0x00A40B00
 int CNetLayerInternal::EndReadDatagrams()
 {
@@ -153,7 +145,6 @@ int CNetLayerInternal::EndReadDatagrams()
     return 1;
 }
 
-// From src/Network/0x00A40B40_CNetLayerInternal_ParseAddressString.cpp
 // FUNCTION: 0x00A40B40
 int CNetLayerInternal::ParseAddressString(const char *text, int *outKind, unsigned int *outAddress, void *unused,
                                           unsigned long *outPort)
@@ -172,7 +163,6 @@ int CNetLayerInternal::ParseAddressString(const char *text, int *outKind, unsign
     return 0;
 }
 
-// From src/Network/0x00A40C00_CNetLayerInternal_FindOrAddEndpoint.cpp
 // FUNCTION: 0x00A40C00
 int CNetLayerInternal::FindOrAddEndpoint(int kind, const void *address, void *unused, unsigned int port)
 {
@@ -263,7 +253,6 @@ int CNetLayerInternal::FindOrAddEndpoint(int kind, const void *address, void *un
     return -3;
 }
 
-// From src/Network/0x00A40F10_CNetLayerInternal_GetEndpointPort.cpp
 // FUNCTION: 0x00A40F10
 int CNetLayerInternal::GetEndpointPort(unsigned int endpointId)
 {
@@ -274,7 +263,6 @@ int CNetLayerInternal::GetEndpointPort(unsigned int endpointId)
     return -1;
 }
 
-// From src/Network/0x00A40F30_CNetLayerInternal_GetEndpointAddress.cpp
 // FUNCTION: 0x00A40F30
 int CNetLayerInternal::GetEndpointAddress(unsigned int endpointId, int *outKind, unsigned int **outAddress, int unused,
                                           unsigned int *outPort)
@@ -289,7 +277,6 @@ int CNetLayerInternal::GetEndpointAddress(unsigned int endpointId, int *outKind,
     return 0;
 }
 
-// From src/Network/0x00A40F90_CNetLayerInternal_IsLocalAddress.cpp
 // FUNCTION: 0x00A40F90
 int CNetLayerInternal::IsLocalAddress(int kind, const in_addr &address, int unused)
 {
@@ -310,7 +297,6 @@ int CNetLayerInternal::IsLocalAddress(int kind, const in_addr &address, int unus
     return 0;
 }
 
-// From src/Network/0x00A41080_CNetLayerInternal_GetLocalAddressCount.cpp
 // FUNCTION: 0x00A41080
 int CNetLayerInternal::GetLocalAddressCount(int kind)
 {
@@ -327,7 +313,6 @@ int CNetLayerInternal::GetLocalAddressCount(int kind)
     return 0;
 }
 
-// From src/Network/0x00A410B0_CNetLayerInternal_TouchEndpoint.cpp
 // FUNCTION: 0x00A410B0
 int CNetLayerInternal::TouchEndpoint(unsigned int endpointId)
 {
@@ -339,7 +324,6 @@ int CNetLayerInternal::TouchEndpoint(unsigned int endpointId)
     return 0;
 }
 
-// From src/Network/0x00A410F0_CNetLayerInternal_ClearEndpointPins.cpp
 // FUNCTION: 0x00A410F0
 void CNetLayerInternal::ClearEndpointPins()
 {
@@ -347,7 +331,6 @@ void CNetLayerInternal::ClearEndpointPins()
         endpointPins[i] = 0;
 }
 
-// From src/Network/0x00A41120_CNetLayerInternal_SetEndpointPin.cpp
 // FUNCTION: 0x00A41120
 int CNetLayerInternal::SetEndpointPin(unsigned int endpointId, int pinned)
 {
@@ -367,7 +350,6 @@ int CNetLayerInternal::SetEndpointPin(unsigned int endpointId, int pinned)
     return 0;
 }
 
-// From src/Network/0x00A41170_CNetLayerInternal_PurgeIdleEndpoints.cpp
 // FUNCTION: 0x00A41170
 void CNetLayerInternal::PurgeIdleEndpoints(unsigned int idleSeconds)
 {
@@ -388,7 +370,6 @@ void CNetLayerInternal::PurgeIdleEndpoints(unsigned int idleSeconds)
     }
 }
 
-// From src/Network/0x00A411F0_ReceiveUDPTask_ReceiveUDPTask.cpp
 // FUNCTION: 0x00A411F0
 ReceiveUDPTask::ReceiveUDPTask(SOCKET udpSocket, CClientExoApp *owner) : Multithreading::Task(4)
 {
@@ -397,7 +378,6 @@ ReceiveUDPTask::ReceiveUDPTask(SOCKET udpSocket, CClientExoApp *owner) : Multith
     this->owner = owner;
 }
 
-// From src/Network/0x00A41280_ReceiveUDPTask_ReceiveUDPTask.cpp
 // FUNCTION: 0x00A41280
 ReceiveUDPTask::~ReceiveUDPTask()
 {
@@ -460,7 +440,6 @@ int ReceiveUDPTask::Execute(float timeBudget)
     return result;
 }
 
-// From src/Network/0x00A41410_CNetLayerInternal_ReleaseTables.cpp
 // FUNCTION: 0x00A41410
 void CNetLayerInternal::ReleaseTables()
 {
@@ -487,7 +466,6 @@ void CNetLayerInternal::ReleaseTables()
     endpointHighWater = 0;
 }
 
-// From src/Network/0x00A41480_CNetLayerInternal_QueueReceivedDatagram.cpp
 // FUNCTION: 0x00A41480
 void CNetLayerInternal::QueueReceivedDatagram(const void *data, int size, unsigned int endpointId)
 {
@@ -505,7 +483,6 @@ void CNetLayerInternal::QueueReceivedDatagram(const void *data, int size, unsign
     bufferPool->Unlock();
 }
 
-// From src/Network/0x00A41500_CNetLayerInternal_IsEndpointAddressLocal.cpp
 // FUNCTION: 0x00A41500
 int CNetLayerInternal::IsEndpointAddressLocal(unsigned int endpointId)
 {
@@ -516,7 +493,6 @@ int CNetLayerInternal::IsEndpointAddressLocal(unsigned int endpointId)
     return 0;
 }
 
-// From src/Network/0x00A41560_AddressTranslationTask_Execute.cpp
 // FUNCTION: 0x00A41560
 int AddressTranslationTask::Execute(float unused)
 {
@@ -536,7 +512,6 @@ int AddressTranslationTask::Execute(float unused)
     return result;
 }
 
-// From src/Network/0x00A415C0_AddressTranslationTask_AddressTranslationTask.cpp
 // FUNCTION: 0x00A415C0
 AddressTranslationTask::AddressTranslationTask(CClientExoApp *owner, const ECBase::PoolCharString &name)
     : Multithreading::Task(4)

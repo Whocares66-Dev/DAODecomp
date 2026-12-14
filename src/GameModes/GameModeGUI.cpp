@@ -57,21 +57,18 @@ void GameModeGUI::SetFinished()
     closeSceneCompletely.Set(true);
 }
 
-// From src/Messaging/0x00717BC0_ExitToStartMenuMessage_GetType.cpp
 // FUNCTION: 0x00717BC0
 Messages::ClassInfo *ExitToStartMenuMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00717C00_FindAbilityChainsMessage_GetType.cpp
 // FUNCTION: 0x00717C00
 Messages::ClassInfo *FindAbilityChainsMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00717C40_FindAbilityChainsMessage_InitType.cpp
 // FUNCTION: 0x00717C40
 void FindAbilityChainsMessage::InitType()
 {
@@ -81,7 +78,6 @@ void FindAbilityChainsMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00717CA0_FindAbilityChainsMessage_Read.cpp
 // FUNCTION: 0x00717CA0
 void FindAbilityChainsMessage::Read(Messages::DataStream *ar)
 {
@@ -90,28 +86,24 @@ void FindAbilityChainsMessage::Read(Messages::DataStream *ar)
     ar->ReadUInt32(&this->showInCharGenMask);
 }
 
-// From src/Messaging/0x00717CE0_FindAbilityChainsMessage_Create.cpp
 // FUNCTION: 0x00717CE0
 Messages::Message *FindAbilityChainsMessage::Create()
 {
     return new FindAbilityChainsMessage();
 }
 
-// From src/Messaging/0x00717D60_AreaTransitionMessage_AreaTransitionMessage.cpp
 // FUNCTION: 0x00717D60
 AreaTransitionMessage::AreaTransitionMessage()
 {
     toPinIndex = 0;
 }
 
-// From src/Messaging/0x00717DC0_AreaTransitionMessage_GetType.cpp
 // FUNCTION: 0x00717DC0
 Messages::ClassInfo *AreaTransitionMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00717E00_AreaTransitionMessage_InitType.cpp
 // FUNCTION: 0x00717E00
 void AreaTransitionMessage::InitType()
 {
@@ -121,7 +113,6 @@ void AreaTransitionMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00717E60_AreaTransitionMessage_GetName.cpp
 // FUNCTION: 0x00717E60
 ECBase::ECString *AreaTransitionMessage::GetName()
 {
@@ -276,14 +267,12 @@ void GameModeGUI::SetScreen(int screenId)
     }
 }
 
-// From src/Messaging/0x00718400_FindAbilityChainsMessage_Clone.cpp
 // FUNCTION: 0x00718400
 Messages::Message *FindAbilityChainsMessage::Clone()
 {
     return new FindAbilityChainsMessage(*this);
 }
 
-// From src/Messaging/0x00718480_FindAbilityChainsMessage_GetName.cpp
 // FUNCTION: 0x00718480
 ECBase::ECString *FindAbilityChainsMessage::GetName()
 {
@@ -316,14 +305,12 @@ void FindAbilityChainsMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x007184F0_AreaTransitionMessage_Create.cpp
 // FUNCTION: 0x007184F0
 Messages::Message *AreaTransitionMessage::Create()
 {
     return new AreaTransitionMessage();
 }
 
-// From src/Messaging/0x00718560_AreaTransitionMessage_Clone.cpp
 // FUNCTION: 0x00718560
 Messages::Message *AreaTransitionMessage::Clone()
 {

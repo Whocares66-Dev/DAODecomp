@@ -467,7 +467,6 @@ void KDCreatureNode::LinkSorted(IKDNode **nodes, unsigned int count, int axis)
         LinkCreatureLeaves<&KDCreatureNode::nextByX>(nodes, last);
 }
 
-// From src/AI/0x0067A2D0_KDCreatureBranch_GetSplit.cpp
 // FUNCTION: 0x0067A2D0
 void KDCreatureBranch::GetSplit(int *outAxis, float *outSplit) const
 {
@@ -475,7 +474,6 @@ void KDCreatureBranch::GetSplit(int *outAxis, float *outSplit) const
     *outSplit = split;
 }
 
-// From src/AI/0x0067A2F0_KDCreatureNode_SetCreature.cpp
 // FUNCTION: 0x0067A2F0
 void KDCreatureNode::SetCreature(CCCreature *creature, CCParty *)
 {
@@ -491,7 +489,6 @@ void KDCreatureNode::SetCreature(CCCreature *creature, CCParty *)
         flags |= 2;
 }
 
-// From src/AI/0x0067A350_KDCreatureNode_GetEntry.cpp
 // FUNCTION: 0x0067A350
 void KDCreatureNode::GetEntry(CreatureTreeEntry *out)
 {
@@ -510,7 +507,6 @@ bool CCArea::HandleMessage(const OnMinimapScaleChangedMessage &msg)
 
 // FUNCTION: 0x0067A3B0 SEffectsHolder::~SEffectsHolder
 
-// From src/World/0x0067A3C0_RoomMask_Intersects.cpp
 // FUNCTION: 0x0067A3C0
 bool RoomMask::Intersects(unsigned __int64 *other)
 {
@@ -526,7 +522,6 @@ bool RoomMask::Intersects(unsigned __int64 *other)
     return false;
 }
 
-// From src/World/0x0067A400_RoomMask_IntersectsRoomMask.cpp
 // FUNCTION: 0x0067A400
 bool RoomMask::IntersectsRoomMask(RoomMask *other)
 {
@@ -538,7 +533,6 @@ bool RoomMask::IntersectsRoomMask(RoomMask *other)
     return false;
 }
 
-// From src/World/0x0067A440_RoomMask_FromIndex.cpp
 // FUNCTION: 0x0067A440
 Bits4 RoomMask::FromIndex(int index)
 {
@@ -559,7 +553,6 @@ Bits4 RoomMask::FromIndex(int index)
     return out;
 }
 
-// From src/Resources/0x0067A4C0_CResARE_CResARE.cpp
 // FUNCTION: 0x0067A4C0
 CResARE::CResARE(const ResRef *arg) : CResGFF(0x7dc, L"ARE ", arg)
 {
@@ -570,14 +563,12 @@ CResARE::CResARE(const ResRef *arg) : CResGFF(0x7dc, L"ARE ", arg)
 // one.
 // FUNCTION: 0x0067A560 CResARE::~CResARE
 
-// From src/Messaging/0x0067A570_OnMinimapScaleChangedMessage_GetType.cpp
 // FUNCTION: 0x0067A570
 Messages::ClassInfo *OnMinimapScaleChangedMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0067A5A0_OnMinimapScaleChangedMessage_InitType.cpp
 // FUNCTION: 0x0067A5A0
 void OnMinimapScaleChangedMessage::InitType()
 {
@@ -624,14 +615,12 @@ CCTrigger *CCTrigger::Create(int type)
     }
 }
 
-// From src/Core/0x0067A850_Container12_Container12.cpp
 // FUNCTION: 0x0067A850
 Container12::Container12()
 {
     data = new PooledList();
 }
 
-// From src/Messaging/0x0067A880_OnMinimapScaleChangedMessage_Create.cpp
 // FUNCTION: 0x0067A880
 Messages::Message *OnMinimapScaleChangedMessage::Create()
 {
@@ -990,7 +979,6 @@ static inline void AppendCreatureLeaf(KDCreatureList *list, KDCreatureNode *leaf
     list->node = leaf;
 }
 
-// From src/World/0x0067B580_KDCreatureList_PartitionAt.cpp
 // FUNCTION: 0x0067B580
 void KDCreatureList::PartitionAt(KDCreatureList *list, int axis, float split, unsigned int count, KDCreatureList *lo,
                                  KDCreatureList *hi)
@@ -1073,7 +1061,6 @@ static inline KDCreatureNode *SplitCreatureListAt(KDCreatureList *left, KDCreatu
     return n;
 }
 
-// From src/World/0x0067B6F0_KDCreatureList_SplitAtMiddle.cpp
 // FUNCTION: 0x0067B6F0
 void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int axis, KDCreatureList *left, KDCreatureList *right)
 {
@@ -1112,7 +1099,6 @@ void KDCreatureList::SplitAtMiddle(KDCreatureList *list, int axis, KDCreatureLis
     }
 }
 
-// From src/AI/0x0067B810_KDCreatureNode_KDCreatureNode.cpp
 // FUNCTION: 0x0067B810
 KDCreatureNode::KDCreatureNode()
 {
@@ -1135,7 +1121,6 @@ bool CCArea::IsCurrentAreaRoomLevel()
     return false;
 }
 
-// From src/World/0x0067B890_RoomMask_SetOwn.cpp
 // FUNCTION: 0x0067B890
 void RoomMask::SetOwn(int index)
 {
@@ -1153,7 +1138,6 @@ void RoomMask::SetOwn(int index)
 // The CResARE and CResGFF vftables share this destructor, which calls CResGFF::~CResGFF.
 // FUNCTION: 0x0067B900 CResGFF::`scalar deleting destructor'
 
-// From src/Messaging/0x0067B920_OnMinimapScaleChangedMessage_Clone.cpp
 // FUNCTION: 0x0067B920
 Messages::Message *OnMinimapScaleChangedMessage::Clone()
 {
@@ -1161,7 +1145,6 @@ Messages::Message *OnMinimapScaleChangedMessage::Clone()
     return p;
 }
 
-// From src/Messaging/0x0067B990_OnMinimapScaleChangedMessage_GetName.cpp
 // FUNCTION: 0x0067B990
 ECBase::ECString *OnMinimapScaleChangedMessage::GetName()
 {
@@ -1173,7 +1156,6 @@ ECBase::ECString *OnMinimapScaleChangedMessage::GetName()
 
 // FUNCTION: 0x0067BA40 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::const_iterator::_Dec
 
-// From src/Resources/0x0067BAD0_Gff4_BlockRef_SetListElementDword.cpp
 // FUNCTION: 0x0067BAD0
 void Gff4::BlockRef::SetListElementDword(unsigned int index, const unsigned int &value)
 {
@@ -1468,7 +1450,6 @@ bool __cdecl Combat::LineOfSightToPoint(CCObject *obj, const Math::Vector4f *poi
     return false;
 }
 
-// From src/Game/0x0067C750_Combat_LineOfSight.cpp
 // FUNCTION: 0x0067C750
 bool Combat::LineOfSight(CCObject *source, CCObject *target, unsigned int ignoreId, const Math::Vector4f *from)
 {
@@ -1785,7 +1766,6 @@ void CCArea::StopVfxByKey(int key)
 
 // FUNCTION: 0x0067D280 std::_Tree<std::_Tmap_traits<ECBase::ECString,float> >::_Buynode
 
-// From src/Resources/0x0067D330_Gff4_BlockRef_GetListElementDword.cpp
 // FUNCTION: 0x0067D330
 unsigned int Gff4::BlockRef::GetListElementDword(int n)
 {
@@ -2161,7 +2141,6 @@ void CCArea::SelectFrameBufferEffects(IRoomLayout *source)
     g_currentFrameBufferEffects = effects;
 }
 
-// From src/AI/0x0067E3B0_KDCreatureBranch_KDCreatureBranch.cpp
 // FUNCTION: 0x0067E3B0
 KDCreatureBranch::KDCreatureBranch()
 {
@@ -2187,7 +2166,6 @@ static inline CCCreature *ReadCreatureEntry(IKDNode *node, CreatureTreeEntry &en
     return entry.creature;
 }
 
-// From src/AI/0x0067E420_KDCreatureBranch_GetNodeMasks.cpp
 // FUNCTION: 0x0067E420
 RoomMask *KDCreatureBranch::GetNodeMasks(RoomMask *out, IKDNode *node)
 {
@@ -2414,7 +2392,6 @@ int CCArea::ResortObjectByX(CGameObject *object)
     return 1;
 }
 
-// From src/AI/0x0067F960_KDCreatureBranch_Set.cpp
 // FUNCTION: 0x0067F960
 void KDCreatureBranch::Set(IKDNode *leftChild, IKDNode *rightChild, int splitAxis, float splitPosition)
 {
@@ -2503,7 +2480,6 @@ void CCArea::DestroyAllMobileObjects()
     }
 }
 
-// From src/World/0x0067FBF0_CCArea_RemoveFromMobileObjectList.cpp
 // FUNCTION: 0x0067FBF0
 void CCArea::RemoveFromMobileObjectList(unsigned int id)
 {
@@ -2812,7 +2788,6 @@ void CCArea::AddToObjectLists(unsigned int objectId)
 
 // FUNCTION: 0x00682500 std::map<ECBase::ECString,float >::operator[]
 
-// From src/World/0x006825E0_CCModule_GetLinkAreaMiniMaps.cpp
 // FUNCTION: 0x006825E0
 ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > CCModule::GetLinkAreaMiniMaps()
 {
@@ -4312,7 +4287,6 @@ void CCArea::RebuildCreatureTree()
     }
 }
 
-// From src/World/0x00686F70_CCArea_SpatialQuerySphere.cpp
 // FUNCTION: 0x00686F70
 ECBase::ECDynArray<CreatureTreeEntry> *CCArea::SpatialQuerySphere(RoomMask *roomMask, Math::Sphere *sphere)
 {

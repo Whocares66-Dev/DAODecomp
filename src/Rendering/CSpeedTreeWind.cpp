@@ -215,7 +215,6 @@ GraphicsStructures::CSpeedTreeWind::ClothParameters::ClothParameters()
     gustAxisRatio.z = z.z;
 }
 
-// From src/Rendering/0x00A55EA0_Graphics_IWindInstance_IWindInstance.cpp
 // FUNCTION: 0x00A55EA0 Graphics::IWindInstance::~IWindInstance
 
 // Emit the inline destructor so this translation unit can check its original
@@ -248,14 +247,12 @@ static inline void ResetWindMatrix(Math::Matrix4x4fUA &m)
     m.row3.w = 1.0f;
 }
 
-// From src/Core/0x00A55F00_Math_Matrix4x4f_Matrix4x4f.cpp
 // FUNCTION: 0x00A55F00
 Math::Matrix4x4fUA::Matrix4x4fUA()
 {
     ResetWindMatrix(*this);
 }
 
-// From src/Core/0x00A55F40_Math_Matrix4x4f_RotateAxis.cpp
 // FUNCTION: 0x00A55F40
 void Math::Matrix4x4fUA::RotateAxis(float angleDegrees, float x, float y, float z)
 {
@@ -281,7 +278,6 @@ void Math::Matrix4x4fUA::RotateAxis(float angleDegrees, float x, float y, float 
     row3.w = 1.0f;
 }
 
-// From src/Core/0x00A56050_Math_Matrix4x4f_Multiply3x3.cpp
 // FUNCTION: 0x00A56050
 Math::Matrix4x4fUA Math::Matrix4x4fUA::Multiply3x3(const Matrix4x4fUA &right) const
 {
@@ -455,7 +451,6 @@ void GraphicsStructures::CSpeedTreeWind::GetStrengthAndDirection(float *outStren
     outDirection->v = direction.v;
 }
 
-// From src/Core/0x00A56710_Math_Matrix4x4fArray_Matrix4x4fArray.cpp
 // FUNCTION: 0x00A56710
 Math::Matrix4x4fArray::Matrix4x4fArray(unsigned int n)
 {
@@ -467,7 +462,6 @@ Math::Matrix4x4fArray::Matrix4x4fArray(unsigned int n)
     }
 }
 
-// From src/Core/0x00A567B0_Math_Matrix4x4fArray_Clear.cpp
 // FUNCTION: 0x00A567B0
 void Math::Matrix4x4fArray::Clear()
 {
@@ -476,7 +470,6 @@ void Math::Matrix4x4fArray::Clear()
     this->count = 0;
 }
 
-// From src/Core/0x00A567F0_Math_Matrix4x4fArray_Resize.cpp
 // FUNCTION: 0x00A567F0
 void Math::Matrix4x4fArray::Resize(unsigned int count)
 {
@@ -502,7 +495,6 @@ void Math::Matrix4x4fArray::Resize(unsigned int count)
     }
 }
 
-// From src/Core/0x00A56900_Math_Matrix4x4f_RotateX.cpp
 // FUNCTION: 0x00A56900
 void Math::Matrix4x4fUA::RotateX(float degrees)
 {
@@ -521,7 +513,6 @@ void Math::Matrix4x4fUA::RotateX(float degrees)
     *this = m.Multiply3x3(*this);
 }
 
-// From src/Core/0x00A569B0_Math_Matrix4x4f_RotateY.cpp
 // FUNCTION: 0x00A569B0
 void Math::Matrix4x4fUA::RotateY(float degrees)
 {
@@ -540,7 +531,6 @@ void Math::Matrix4x4fUA::RotateY(float degrees)
     *this = m.Multiply3x3(*this);
 }
 
-// From src/Core/0x00A56A60_Math_Matrix4x4f_RotateZ.cpp
 // FUNCTION: 0x00A56A60
 void Math::Matrix4x4fUA::RotateZ(float degrees)
 {
@@ -701,7 +691,6 @@ void GraphicsStructures::CSpeedTreeWind::SetNumWindMatricesAndLeafAngles(int mat
     }
 }
 
-// From src/Rendering/0x00A57270_GraphicsStructures_CSpeedTreeWind_Advance.cpp
 // FUNCTION: 0x00A57270
 void GraphicsStructures::CSpeedTreeWind::Advance(float time, float *cameraDirection, bool updateWindMatrices,
                                                  bool updateLeafMatrices)
@@ -764,7 +753,6 @@ GraphicsStructures::CSpeedTreeWind::CSpeedTreeWind(int count)
         windInstances[i] = new WindInstance(this);
 }
 
-// From src/Rendering/0x00A57610_GraphicsStructures_CSpeedTreeWind_Create.cpp
 // FUNCTION: 0x00A57610
 GraphicsStructures::CSpeedTreeWind *GraphicsStructures::CSpeedTreeWind::Create(int arg)
 {
@@ -779,7 +767,6 @@ static inline Math::Vector4f ReadOscillation(Gff4::StructReader &reader, Gff4::F
     return reader.ReadFloatVector4(reader.GetTemplateView().FindFieldById(id), fallback);
 }
 
-// From src/Rendering/0x00A57680_GraphicsStructures_CSpeedTreeWind_LoadWnd.cpp
 // FUNCTION: 0x00A57680
 bool GraphicsStructures::CSpeedTreeWind::LoadWnd(ECBase::ECString *name)
 {

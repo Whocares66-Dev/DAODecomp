@@ -48,7 +48,6 @@ ECBase::ECString ECLog::GetChannelName(unsigned int id)
     return ECBase::ECString(name);
 }
 
-// From src/App/0x004BF180_ECLog_CloseLogFile.cpp
 // FUNCTION: 0x004BF180
 void ECLog::CloseLogFile()
 {
@@ -61,7 +60,6 @@ void ECLog::CloseLogFile()
     lock->Unlock();
 }
 
-// From src/App/0x004BF1C0_ECLog_SetChannelEnabled.cpp
 // FUNCTION: 0x004BF1C0
 void ECLog::SetChannelEnabled(unsigned short channel, bool enabled)
 {
@@ -78,7 +76,6 @@ void ECLog::SetChannelEnabled(unsigned short channel, bool enabled)
     lock->Unlock();
 }
 
-// From src/Resources/0x004BF220_ECLog_DisableChannel.cpp
 // FUNCTION: 0x004BF220
 void ECLog::DisableChannel(unsigned short channel)
 {
@@ -87,7 +84,6 @@ void ECLog::DisableChannel(unsigned short channel)
     lock->Unlock();
 }
 
-// From src/App/0x004BF250_ECLog_ECLog.cpp
 // FUNCTION: 0x004BF250
 ECLog::~ECLog()
 {
@@ -115,7 +111,6 @@ void ECLog::SetIniPath(const ECBase::ECString &path)
     wcsncpy(s_iniPath, path.c_str(), count);
 }
 
-// From src/Core/0x004BF350_ECBase_ECString_operator_wchar_t_const.cpp
 // FUNCTION: 0x004BF350
 ECBase::ECString ECBase::ECString::operator+(wchar_t ch) const
 {
@@ -190,7 +185,6 @@ void ECLog::OpenLogFile()
     lock->Unlock();
 }
 
-// From src/App/0x004BF790_ECLog_WriteEntry.cpp
 // FUNCTION: 0x004BF790
 void ECLog::WriteEntry(const wchar_t *srcFile, int line, short level, wchar_t *msg, bool flush)
 {
@@ -226,7 +220,6 @@ void ECLog::WriteEntry(const wchar_t *srcFile, int line, short level, wchar_t *m
     }
 }
 
-// From src/App/0x004BF960_ECLog_SetLogFile.cpp
 // FUNCTION: 0x004BF960
 void ECLog::SetLogFile(const ECBase::ECString *name, unsigned char mode, unsigned int codePage)
 {
@@ -243,7 +236,6 @@ void ECLog::SetLogFile(const ECBase::ECString *name, unsigned char mode, unsigne
     }
 }
 
-// From src/App/0x004BF9A0_ECLog_Log.cpp
 // FUNCTION: 0x004BF9A0
 void ECLog::Log(ECLog *log, const wchar_t *file, int line, unsigned short level, const wchar_t *fmt, ...)
 {
@@ -263,7 +255,6 @@ void ECLog::Log(ECLog *log, const wchar_t *file, int line, unsigned short level,
     }
 }
 
-// From src/App/0x004BFA20_ECLog_LogNoFlush.cpp
 // FUNCTION: 0x004BFA20
 void ECLog::LogNoFlush(ECLog *log, const wchar_t *file, int line, int level, const wchar_t *fmt, ...)
 {

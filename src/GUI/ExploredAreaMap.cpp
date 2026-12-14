@@ -120,7 +120,6 @@ void ExploredAreaMap::CellToWorld(const int *cell, Vector3f &out)
     out.y = (top - bottom) * y + bottom;
 }
 
-// From src/GUI/0x007C9840_MinimapRenderOperation_Execute.cpp
 // FUNCTION: 0x007C9840
 void MinimapRenderOperation::Execute()
 {
@@ -329,7 +328,6 @@ void ExploredAreaMap::RequestMaskRepaint()
     }
 }
 
-// From src/GUI/0x007C9DD0_MinimapRefreshOperation_Restore.cpp
 // FUNCTION: 0x007C9DD0
 void MinimapRefreshOperation::Restore()
 {

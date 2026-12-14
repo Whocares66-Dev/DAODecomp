@@ -26,14 +26,12 @@ static inline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
     return game->platform;
 }
 
-// From src/GameModes/0x0076D3C0_GameModeFlyCam_GameModeFlyCam.cpp
 // FUNCTION: 0x0076D3C0
 GameModeFlyCam::GameModeFlyCam(GameModeController *controller, CameraRig *rig) : GameMode(controller, rig)
 {
     modeNumber = ScriptConst::GM_FLYCAM;
 }
 
-// From src/GameModes/0x0076D400_GameModeFlyCam_GameModeFlyCam.cpp
 // FUNCTION: 0x0076D400
 GameModeFlyCam::~GameModeFlyCam()
 {
@@ -57,7 +55,6 @@ void GameModeFlyCam::Enter()
     camera->SetNearFar(0.01f, 4000.0f);
 }
 
-// From src/GameModes/0x0076D560_GameModeFlyCam_Leave.cpp
 // FUNCTION: 0x0076D560
 void GameModeFlyCam::Leave(int arg)
 {
@@ -222,7 +219,6 @@ bool GameModeFlyCam::UpdateAnalogInput(float dt)
     return true;
 }
 
-// From src/GameModes/0x0076DD20_GameModeFlyCam_Clone.cpp
 // FUNCTION: 0x0076DD20
 SmartData::SmartObject *GameModeFlyCam::Clone()
 {

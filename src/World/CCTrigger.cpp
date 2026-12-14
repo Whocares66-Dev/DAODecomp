@@ -259,7 +259,6 @@ int CCTrigger::ContainsPoint(const float *point)
     return crossings % 2 == 1;
 }
 
-// From src/Audio/0x00799350_CCTriggerAudioMusicVolume_SetEnterState.cpp
 // FUNCTION: 0x00799350
 void CCTriggerAudioMusicVolume::SetEnterState(int enterState)
 {
@@ -270,7 +269,6 @@ void CCTriggerAudioMusicVolume::SetEnterState(int enterState)
     }
 }
 
-// From src/Audio/0x00799380_CCTriggerAudioMusicVolume_OnEnter.cpp
 // FUNCTION: 0x00799380
 void CCTriggerAudioMusicVolume::OnEnter(bool controlled)
 {
@@ -378,7 +376,6 @@ void CCTrigger::RaiseEnterOrExitEvent(unsigned char enter, int creatorId, int ta
     this->OnExit(controlled);
 }
 
-// From src/World/0x007998C0_CCTriggerTrap_ReadFields.cpp
 // FUNCTION: 0x007998C0
 int CCTriggerTrap::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int flags)
 {
@@ -393,7 +390,6 @@ int CCTriggerTrap::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned
     return true;
 }
 
-// From src/World/0x00799970_CCTriggerAreaTransition_ReadFields.cpp
 // FUNCTION: 0x00799970
 int CCTriggerAreaTransition::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int flags)
 {
@@ -403,7 +399,6 @@ int CCTriggerAreaTransition::ReadFields(CResGFF *gff, unsigned int *structHandle
     return 1;
 }
 
-// From src/Audio/0x007999B0_CCTriggerAudioReverb_ReadFields.cpp
 // FUNCTION: 0x007999B0
 int CCTriggerAudioReverb::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int mode)
 {
@@ -415,7 +410,6 @@ int CCTriggerAudioReverb::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsi
     return CCTrigger::ReadFields(gff, gffStruct, mode);
 }
 
-// From src/Audio/0x00799A80_CCTriggerAudioMusicVolume_OnExit.cpp
 // FUNCTION: 0x00799A80
 void CCTriggerAudioMusicVolume::OnExit(bool controlled)
 {
@@ -430,7 +424,6 @@ void CCTriggerAudioMusicVolume::OnExit(bool controlled)
     }
 }
 
-// From src/Audio/0x00799AD0_CCTriggerAudioMusicVolume_ReadFields.cpp
 // FUNCTION: 0x00799AD0
 int CCTriggerAudioMusicVolume::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int mode)
 {
@@ -528,7 +521,6 @@ void CCTrigger::SaveToStruct(Gff4::BlockRef *saveStruct)
     }
 }
 
-// From src/World/0x00799EE0_CCTriggerTrap_SaveToStruct.cpp
 // FUNCTION: 0x00799EE0
 void CCTriggerTrap::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
@@ -543,7 +535,6 @@ void CCTriggerTrap::SaveToStruct(Gff4::BlockRef *saveStruct)
     }
 }
 
-// From src/World/0x00799F70_CCTriggerAreaTransition_SaveToStruct.cpp
 // FUNCTION: 0x00799F70
 void CCTriggerAreaTransition::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
@@ -551,7 +542,6 @@ void CCTriggerAreaTransition::SaveToStruct(Gff4::BlockRef *saveStruct)
     saveStruct->SetInt32(Gff4::FieldId::SavegameAreaTriggerLoadScreen, loadScreenId);
 }
 
-// From src/Audio/0x00799FA0_CCTriggerAudioMusicVolume_SaveToStruct.cpp
 // FUNCTION: 0x00799FA0
 void CCTriggerAudioMusicVolume::SaveToStruct(Gff4::BlockRef *blockRef)
 {
@@ -733,7 +723,6 @@ int CCTriggerAudioVolume::LoadSoundListFromSave(Gff4::BlockRef *blockRef)
     return 0;
 }
 
-// From src/Resources/0x0079A770_Gff4_BlockRef_GetListElementVector3.cpp
 // FUNCTION: 0x0079A770
 Vector3f *Gff4::BlockRef::GetListElementVector3(Vector3f *out, unsigned int index)
 {
@@ -799,7 +788,6 @@ int CCTrigger::LoadFromStruct(Gff4::BlockRef *saveStruct)
     return 0;
 }
 
-// From src/World/0x0079A9B0_CCTrigger_LoadFromStruct.cpp
 // FUNCTION: 0x0079A9B0
 int CCTriggerTrap::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
@@ -811,7 +799,6 @@ int CCTriggerTrap::LoadFromStruct(Gff4::BlockRef *saveStruct)
     return 0;
 }
 
-// From src/Audio/0x0079A9D0_CCTriggerAudioReverb_LoadFromStruct.cpp
 // FUNCTION: 0x0079A9D0
 int CCTriggerAudioReverb::LoadFromStruct(Gff4::BlockRef *blockRef)
 {
@@ -824,7 +811,6 @@ int CCTriggerAudioReverb::LoadFromStruct(Gff4::BlockRef *blockRef)
     return 0;
 }
 
-// From src/Audio/0x0079AAA0_CCTriggerAudioMusicVolume_LoadFromStruct.cpp
 // FUNCTION: 0x0079AAA0
 int CCTriggerAudioMusicVolume::LoadFromStruct(Gff4::BlockRef *blockRef)
 {
@@ -958,7 +944,6 @@ void CCTrigger::RemoveFromArea()
     CCObject::RemoveFromArea();
 }
 
-// From src/Audio/0x0079AD70_CCTriggerAudioVolume_RemoveFromArea.cpp
 // FUNCTION: 0x0079AD70
 void CCTriggerAudioVolume::RemoveFromArea()
 {
@@ -1037,7 +1022,6 @@ CCTrigger::CCTrigger()
     g_clientExoApp->aiMaster->SetAILevel(this, 0);
 }
 
-// From src/World/0x0079B230_CCTriggerTrap_CCTriggerTrap.cpp
 // FUNCTION: 0x0079B230
 CCTriggerTrap::CCTriggerTrap()
 {
@@ -1048,21 +1032,18 @@ CCTriggerTrap::CCTriggerTrap()
     trapOwnerId = -1;
 }
 
-// From src/World/0x0079B290_CCTriggerTrap_GetDataClass.cpp
 // FUNCTION: 0x0079B290
 inline int CCTriggerTrap::GetDataClass()
 {
     return s_saveTemplate;
 }
 
-// From src/World/0x0079B2C0_CCTriggerAreaTransition_CCTriggerAreaTransition.cpp
 // FUNCTION: 0x0079B2C0
 CCTriggerAreaTransition::CCTriggerAreaTransition()
 {
     this->loadScreenId = 0;
 }
 
-// From src/World/0x0079B300_CCTriggerAreaTransition_GetDataClass.cpp
 // FUNCTION: 0x0079B300
 inline int CCTriggerAreaTransition::GetDataClass()
 {
@@ -1100,7 +1081,6 @@ CCTriggerAudioMusicVolume::CCTriggerAudioMusicVolume()
     controlledCreatureInside = 0;
 }
 
-// From src/Audio/0x0079B4A0_CCTriggerAudioMusicVolume_GetDataClass.cpp
 // FUNCTION: 0x0079B4A0
 inline int CCTriggerAudioMusicVolume::GetDataClass()
 {
@@ -1147,7 +1127,6 @@ void CCTrigger::SetLocation(CCArea *area, const Math::Vector4f *position, int fl
     }
 }
 
-// From src/Audio/0x0079B7D0_CCTriggerAudioVolume_SetLocation.cpp
 // FUNCTION: 0x0079B7D0
 void CCTriggerAudioVolume::SetLocation(CCArea *area, const Math::Vector4f *position, int flag)
 {
@@ -1200,7 +1179,6 @@ void CCTrigger::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *regist
     templ->AddField(Gff4::FieldId::SavegameAreaTriggerGeometry, Gff4::FieldType(0x8000000a));
 }
 
-// From src/World/0x0079B8B0_CCTriggerTrap_DefineSaveStruct.cpp
 // FUNCTION: 0x0079B8B0
 void CCTriggerTrap::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
@@ -1212,7 +1190,6 @@ void CCTriggerTrap::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *re
     templ->AddField(Gff4::FieldId::SavegameAreaTriggerLastDisarmed, Gff4::FieldType(Gff4::kFieldTypeSint32));
 }
 
-// From src/World/0x0079B930_CCTriggerAreaTransition_DefineSaveStruct.cpp
 // FUNCTION: 0x0079B930
 void __cdecl CCTriggerAreaTransition::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
@@ -1220,7 +1197,6 @@ void __cdecl CCTriggerAreaTransition::DefineSaveStruct(Gff4::Template *templ, Gf
     templ->AddField(Gff4::FieldId::SavegameAreaTriggerLoadScreen, Gff4::FieldType(Gff4::kFieldTypeSint32));
 }
 
-// From src/Audio/0x0079B960_CCTriggerAudioReverb_DefineSaveStruct.cpp
 // FUNCTION: 0x0079B960
 void CCTriggerAudioReverb::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
@@ -1228,7 +1204,6 @@ void CCTriggerAudioReverb::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedF
     templ->AddField(Gff4::FieldId::SavegameAreaTriggerReverbPreset, Gff4::FieldType(Gff4::kFieldTypeString));
 }
 
-// From src/Audio/0x0079B990_CCTriggerAudioMusicVolume_DefineSaveStruct.cpp
 // FUNCTION: 0x0079B990
 void __cdecl CCTriggerAudioMusicVolume::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
@@ -1257,7 +1232,6 @@ void CCTrigger::RegisterSaveStruct(Gff4::RootedFile *registry)
     s_saveTemplate = registry->AddTemplate(&b);
 }
 
-// From src/World/0x0079BAD0_CCTriggerTrap_RegisterSaveStruct.cpp
 // FUNCTION: 0x0079BAD0
 void CCTriggerTrap::RegisterSaveStruct(Gff4::RootedFile *registry)
 {
@@ -1266,7 +1240,6 @@ void CCTriggerTrap::RegisterSaveStruct(Gff4::RootedFile *registry)
     s_saveTemplate = registry->AddTemplate(&t);
 }
 
-// From src/World/0x0079BB60_CCTriggerAreaTransition_RegisterSaveStruct.cpp
 // FUNCTION: 0x0079BB60
 void __cdecl CCTriggerAreaTransition::RegisterSaveStruct(Gff4::RootedFile *registry)
 {
@@ -1283,7 +1256,6 @@ void __cdecl CCTriggerAudioReverb::RegisterSaveStruct(Gff4::RootedFile *registry
     CCTriggerAudioReverb::s_dataClass = registry->AddTemplate(&buf);
 }
 
-// From src/Audio/0x0079BC80_CCTriggerAudioMusicVolume_RegisterSaveStruct.cpp
 // FUNCTION: 0x0079BC80
 void __cdecl CCTriggerAudioMusicVolume::RegisterSaveStruct(Gff4::RootedFile *registry)
 {

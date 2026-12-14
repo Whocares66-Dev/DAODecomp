@@ -16,7 +16,6 @@
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kHttpManagerZero = 0.0f; // 0x00AEBA24
 
-// From src/Online/0x0048F720_HttpManager_Abort.cpp
 // FUNCTION: 0x0048F720
 void HttpManager::Abort()
 {
@@ -26,7 +25,6 @@ void HttpManager::Abort()
     }
 }
 
-// From src/Online/0x0048F730_HttpManager_CreateSession.cpp
 // FUNCTION: 0x0048F730
 void HttpManager::CreateSession()
 {
@@ -49,7 +47,6 @@ template <> __declspec(noinline) Online::HttpRecord &ECBase::ECDynArray<Online::
     return s_default;
 }
 
-// From src/Online/0x0048F7C0_HttpManager_GetResponseStatusCode.cpp
 // FUNCTION: 0x0048F7C0
 int HttpManager::GetResponseStatusCode()
 {
@@ -75,7 +72,6 @@ int HttpManager::GetResponseStatusCode()
     return result;
 }
 
-// From src/Online/0x0048F980_HttpManager_IsQueued.cpp
 // FUNCTION: 0x0048F980
 bool HttpManager::IsQueued(Online::HttpRecord *record)
 {
@@ -93,7 +89,6 @@ bool HttpManager::IsQueued(Online::HttpRecord *record)
     return result;
 }
 
-// From src/Online/0x0048FA90_HttpManager_InitiateRequest.cpp
 // FUNCTION: 0x0048FA90
 int HttpManager::InitiateRequest(Online::HttpRecord *request)
 {
@@ -149,7 +144,6 @@ int HttpManager::InitiateRequest(Online::HttpRecord *request)
     return result;
 }
 
-// From src/Online/0x0048FF50_HttpManager_CheckDone.cpp
 // FUNCTION: 0x0048FF50
 int HttpManager::CheckDone(DirtySDK::ProtoHttpRef *&ref, const char *label)
 {
@@ -182,7 +176,6 @@ int HttpManager::CheckDone(DirtySDK::ProtoHttpRef *&ref, const char *label)
     return result;
 }
 
-// From src/Online/0x00490220_HttpManager_UpdateUpload.cpp
 // FUNCTION: 0x00490220
 void HttpManager::UpdateUpload()
 {
@@ -250,7 +243,6 @@ void HttpManager::UpdateUpload()
 
 // FUNCTION: 0x004907F0 std::vector<OnlineRec24>::insert
 
-// From src/Online/0x004908A0_HttpManager_HttpManager.cpp
 // FUNCTION: 0x004908A0
 HttpManager::~HttpManager()
 {
@@ -269,7 +261,6 @@ HttpManager::~HttpManager()
 
 // FUNCTION: 0x00490AB0 ECBase::ECDynArray<OnlineRec24>::ECDynArray(unsigned int)
 
-// From src/Online/0x00490B20_HttpManager_HttpManager.cpp
 // FUNCTION: 0x00490B20
 HttpManager::HttpManager() : queue(0), records(0)
 {
@@ -290,7 +281,6 @@ HttpManager::HttpManager() : queue(0), records(0)
     strncpy(name, key.ToNarrow().c_str(), 0x20);
 }
 
-// From src/Online/0x00490C20_HttpManager_Shutdown.cpp
 // FUNCTION: 0x00490C20
 void HttpManager::Shutdown()
 {
@@ -302,7 +292,6 @@ void HttpManager::Shutdown()
     }
 }
 
-// From src/Online/0x00490C50_HttpManager_QueueRequest.cpp
 // FUNCTION: 0x00490C50
 void HttpManager::QueueRequest(Online::HttpRequest *request)
 {
@@ -317,7 +306,6 @@ void HttpManager::QueueRequest(Online::HttpRequest *request)
     }
 }
 
-// From src/Online/0x00490D10_HttpManager_QueueResponse.cpp
 // FUNCTION: 0x00490D10
 void HttpManager::QueueResponse(char *body, int length)
 {
@@ -329,7 +317,6 @@ void HttpManager::QueueResponse(char *body, int length)
     records.push_back(rec);
 }
 
-// From src/Online/0x00490DE0_HttpManager_UpdateDownload.cpp
 // FUNCTION: 0x00490DE0
 void HttpManager::UpdateDownload()
 {
@@ -402,7 +389,6 @@ void HttpManager::UpdateDownload()
     }
 }
 
-// From src/Online/0x00491180_HttpManager_Update.cpp
 // FUNCTION: 0x00491180
 void HttpManager::Update()
 {

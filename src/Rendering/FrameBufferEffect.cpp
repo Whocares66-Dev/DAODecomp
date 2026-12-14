@@ -196,7 +196,6 @@ Multithreading::SynchSafePointer<Graphics::Texture> *Renderer::FrameBufferFilter
     return 0;
 }
 
-// From src/Rendering/0x0045D230_Renderer_FrameBufferFilter_FindSemantic.cpp
 // FUNCTION: 0x0045D230
 Graphics::MaterialSemantic *Renderer::FrameBufferFilter::FindSemantic(wchar_t *name)
 {
@@ -249,7 +248,6 @@ Renderer::FBIAssignFloat32ToResource::FBIAssignFloat32ToResource(FBFloat32Resour
     this->enabled = 1;
 }
 
-// From src/Rendering/0x0045D400_Renderer_FBIAssignFloat32_FBIAssignFloat32.cpp
 // FUNCTION: 0x0045D400
 Renderer::FBIAssignFloat32::FBIAssignFloat32(::Renderer::FrameBufferFilter *filter, const wchar_t *param, float v)
     : FrameBufferInstruction(AssignFloat32)
@@ -270,7 +268,6 @@ Renderer::FBIAssignFloat32::FBIAssignFloat32(::Renderer::FrameBufferFilter *filt
     }
 }
 
-// From src/Rendering/0x0045D4D0_Renderer_FBIAssignFloat32_Execute.cpp
 // FUNCTION: 0x0045D4D0
 void Renderer::FBIAssignFloat32::Execute()
 {
@@ -303,7 +300,6 @@ Renderer::FBIAssignEclipseParameter::FBIAssignEclipseParameter(FBEclipseResource
     }
 }
 
-// From src/Rendering/0x0045D5D0_Renderer_FBIAssignEclipseParameter_Execute.cpp
 // FUNCTION: 0x0045D5D0
 void Renderer::FBIAssignEclipseParameter::Execute()
 {
@@ -364,7 +360,6 @@ Renderer::FBICopyTargetToTarget::FBICopyTargetToTarget(FBRenderTargetResource *s
     }
 }
 
-// From src/Rendering/0x0045D740_Renderer_FBICopyTargetToTarget_Execute.cpp
 // FUNCTION: 0x0045D740
 void Renderer::FBICopyTargetToTarget::Execute()
 {
@@ -388,7 +383,6 @@ Renderer::FBICopyBackbufferToTarget::FBICopyBackbufferToTarget(FBRenderTargetRes
     }
 }
 
-// From src/Rendering/0x0045D7B0_Renderer_FBICopyBackbufferToTarget_Execute.cpp
 // FUNCTION: 0x0045D7B0
 void Renderer::FBICopyBackbufferToTarget::Execute()
 {
@@ -404,7 +398,6 @@ void Renderer::FBICopyTargetToTarget::Refresh()
 {
 }
 
-// From src/Rendering/0x0045D7E0_Renderer_FBIBindTarget_FBIBindTarget.cpp
 // FUNCTION: 0x0045D7E0
 ::Renderer::FBIBindTarget::~FBIBindTarget()
 {
@@ -415,7 +408,6 @@ void Renderer::FBICopyTargetToTarget::Refresh()
     }
 }
 
-// From src/Rendering/0x0045D850_Renderer_FBIRunSemantic_FBIRunSemantic.cpp
 // FUNCTION: 0x0045D850
 ::Renderer::FBIRunSemantic::FBIRunSemantic(FrameBufferFilter *filter, Graphics::MaterialSemantic *semantic,
                                            FBRenderTargetResource *target)
@@ -430,7 +422,6 @@ void Renderer::FBICopyTargetToTarget::Refresh()
     }
 }
 
-// From src/Rendering/0x0045D890_Renderer_FBIRunSemantic_Execute.cpp
 // FUNCTION: 0x0045D890
 void ::Renderer::FBIRunSemantic::Execute()
 {
@@ -580,7 +571,6 @@ void Renderer::IFBGenericSurfaceResource::SetAttribute(const wchar_t *name, cons
     }
 }
 
-// From src/Rendering/0x0045DD80_Renderer_FBRenderTargetResource_InitFields.cpp
 // FUNCTION: 0x0045DD80
 void Renderer::FBRenderTargetResource::InitFields()
 {
@@ -589,7 +579,6 @@ void Renderer::FBRenderTargetResource::InitFields()
     renderTarget = 0;
 }
 
-// From src/Rendering/0x0045DD90_Renderer_FBRenderTargetResource_SetFormat.cpp
 // FUNCTION: 0x0045DD90
 void Renderer::FBRenderTargetResource::SetFormat(int format)
 {
@@ -597,7 +586,6 @@ void Renderer::FBRenderTargetResource::SetFormat(int format)
     surfaceFormat = format;
 }
 
-// From src/Rendering/0x0045DDA0_Renderer_FBRenderTargetResource_SetDepthFormat.cpp
 // FUNCTION: 0x0045DDA0
 void Renderer::FBRenderTargetResource::SetDepthFormat(int format)
 {
@@ -605,7 +593,6 @@ void Renderer::FBRenderTargetResource::SetDepthFormat(int format)
     depthFormat = format;
 }
 
-// From src/Rendering/0x0045DDB0_Renderer_FBRenderTargetResource_ReleaseTexture.cpp
 // FUNCTION: 0x0045DDB0
 void Renderer::FBRenderTargetResource::ReleaseTexture()
 {
@@ -617,7 +604,6 @@ void Renderer::FBRenderTargetResource::ReleaseTexture()
     ownsRenderTarget = 0;
 }
 
-// From src/Rendering/0x0045DDE0_Renderer_FBFloat32Resource_SetAttribute.cpp
 // FUNCTION: 0x0045DDE0
 void Renderer::FBFloat32Resource::SetAttribute(const wchar_t *name, const wchar_t *value)
 {
@@ -682,7 +668,6 @@ void Renderer::FBFloat32Resource::SetAttribute(const wchar_t *name, const wchar_
     }
 }
 
-// From src/Rendering/0x0045DF70_Renderer_FBEclipseResource_SetAttribute.cpp
 // FUNCTION: 0x0045DF70
 void Renderer::FBEclipseResource::SetAttribute(const wchar_t *name, const wchar_t *value)
 {
@@ -721,7 +706,6 @@ void Renderer::FBEclipseResource::SetAttribute(const wchar_t *name, const wchar_
     }
 }
 
-// From src/Rendering/0x0045E080_Renderer_FBBackbufferResource_SetAttribute.cpp
 // FUNCTION: 0x0045E080
 void Renderer::FBBackbufferResource::SetAttribute(const wchar_t *name, const wchar_t *value)
 {
@@ -732,7 +716,6 @@ void Renderer::FBBackbufferResource::SetAttribute(const wchar_t *name, const wch
     }
 }
 
-// From src/Rendering/0x0045E0C0_FloatRamp_Begin.cpp
 // FUNCTION: 0x0045E0C0
 void FloatRamp::Begin(float *from, float *to, float duration)
 {
@@ -770,7 +753,6 @@ static inline unsigned ScaledViewportSize(float size, float scale)
     return size * scale;
 }
 
-// From src/Rendering/0x0045E190_Renderer_FBIBindTarget_FBIBindTarget.cpp
 // FUNCTION: 0x0045E190
 ::Renderer::FBIBindTarget::FBIBindTarget(FBRenderTargetResource *target, int slot, int viewportMode)
     : FrameBufferInstruction(BindTarget)
@@ -807,7 +789,6 @@ static inline unsigned ScaledViewportSize(float size, float scale)
 
 // FUNCTION: 0x0045E3F0 Renderer::FBIBindTarget::`scalar deleting destructor'
 
-// From src/Rendering/0x0045E410_Renderer_FBIBindTarget_Execute.cpp
 // FUNCTION: 0x0045E410
 void ::Renderer::FBIBindTarget::Execute()
 {
@@ -850,7 +831,6 @@ void ::Renderer::FBIBindTarget::Execute()
     SetRenderTarget(0, slot);
 }
 
-// From src/Rendering/0x0045E650_Renderer_FBIBindTarget_Refresh.cpp
 // FUNCTION: 0x0045E650
 void ::Renderer::FBIBindTarget::Refresh()
 {
@@ -898,7 +878,6 @@ Renderer::FBIBindBackBuffer::FBIBindBackBuffer(int viewportMode) : FrameBufferIn
     enabled = 1;
 }
 
-// From src/Rendering/0x0045E9D0_Renderer_FBIBindBackBuffer_Execute.cpp
 // FUNCTION: 0x0045E9D0
 void Renderer::FBIBindBackBuffer::Execute()
 {
@@ -925,7 +904,6 @@ void Renderer::FBIBindBackBuffer::Execute()
     }
 }
 
-// From src/Rendering/0x0045EB20_Renderer_FBIBindBackBuffer_Refresh.cpp
 // FUNCTION: 0x0045EB20
 void Renderer::FBIBindBackBuffer::Refresh()
 {
@@ -947,7 +925,6 @@ void Renderer::FrameBufferInstruction::Refresh()
 {
 }
 
-// From src/Rendering/0x0045EC30_Renderer_FBRenderTargetResource_ApplyProperties.cpp
 // FUNCTION: 0x0045EC30
 bool Renderer::FBRenderTargetResource::ApplyProperties(const wchar_t *name)
 {
@@ -965,7 +942,6 @@ bool Renderer::FBRenderTargetResource::ApplyProperties(const wchar_t *name)
     return false;
 }
 
-// From src/Rendering/0x0045ED20_Renderer_FBRenderTargetResource_SetTextureParam8.cpp
 // FUNCTION: 0x0045ED20
 void Renderer::FBRenderTargetResource::SetTextureParam8(float value)
 {
@@ -975,7 +951,6 @@ void Renderer::FBRenderTargetResource::SetTextureParam8(float value)
     }
 }
 
-// From src/Rendering/0x0045ED40_Renderer_FBRenderTargetResource_SetTextureParamC.cpp
 // FUNCTION: 0x0045ED40
 void Renderer::FBRenderTargetResource::SetTextureParamC(float value)
 {
@@ -985,7 +960,6 @@ void Renderer::FBRenderTargetResource::SetTextureParamC(float value)
     }
 }
 
-// From src/Rendering/0x0045ED60_Renderer_FBRenderTargetResource_SetAutoClear.cpp
 // FUNCTION: 0x0045ED60
 void Renderer::FBRenderTargetResource::SetAutoClear(float *color)
 {
@@ -993,7 +967,6 @@ void Renderer::FBRenderTargetResource::SetAutoClear(float *color)
     autoClearColor = color;
 }
 
-// From src/Rendering/0x0045ED90_Renderer_FBFloat32Resource_SetValue.cpp
 // FUNCTION: 0x0045ED90
 void Renderer::FBFloat32Resource::SetValue(float v)
 {
@@ -1002,7 +975,6 @@ void Renderer::FBFloat32Resource::SetValue(float v)
     dirty = true;
 }
 
-// From src/Rendering/0x0045EDB0_Renderer_FBFloat32Resource_GetValue.cpp
 // FUNCTION: 0x0045EDB0
 float Renderer::FBFloat32Resource::GetValue()
 {
@@ -1011,7 +983,6 @@ float Renderer::FBFloat32Resource::GetValue()
     return value;
 }
 
-// From src/Rendering/0x0045EDC0_Renderer_FBFloat32Resource_BlendFrom.cpp
 // FUNCTION: 0x0045EDC0
 void Renderer::FBFloat32Resource::BlendFrom(FrameBufferResource *other, float duration)
 {
@@ -1024,7 +995,6 @@ void Renderer::FBFloat32Resource::BlendFrom(FrameBufferResource *other, float du
     }
 }
 
-// From src/Rendering/0x0045EE20_Renderer_FBVector4fResource_SetAttribute.cpp
 // FUNCTION: 0x0045EE20
 void Renderer::FBVector4fResource::SetAttribute(const wchar_t *name, const wchar_t *value)
 {
@@ -1051,7 +1021,6 @@ void Renderer::FBVector4fResource::SetAttribute(const wchar_t *name, const wchar
     }
 }
 
-// From src/Rendering/0x0045EEE0_Renderer_FBEclipseResource_OnEvent.cpp
 // FUNCTION: 0x0045EEE0
 void Renderer::FBEclipseResource::OnEvent(int event)
 {
@@ -1128,7 +1097,6 @@ void Renderer::FBEclipseResource::OnEvent(int event)
     }
 }
 
-// From src/Rendering/0x0045F080_FloatRamp_Advance.cpp
 // FUNCTION: 0x0045F080
 void FloatRamp::Advance(float dt)
 {
@@ -1160,7 +1128,6 @@ Renderer::FBFloat32Resource::FBFloat32Resource(const ECBase::ECString &name)
     dirty = false;
 }
 
-// From src/Rendering/0x0045F1C0_Renderer_FrameBufferResource_IsValid.cpp
 // FUNCTION: 0x0045F1C0
 bool Renderer::FrameBufferResource::IsValid()
 {
@@ -1202,7 +1169,6 @@ void Renderer::FrameBufferEffect::EnableDependencies()
     }
 }
 
-// From src/Rendering/0x0045F380_Renderer_FBIAssignFloat32ToResource_Execute.cpp
 // FUNCTION: 0x0045F380
 void Renderer::FBIAssignFloat32ToResource::Execute()
 {
@@ -1247,7 +1213,6 @@ void Renderer::FBIAssignFloat32FromResource::Execute()
     }
 }
 
-// From src/Rendering/0x0045F4B0_Renderer_FBFloat32Resource_OnEvent.cpp
 // FUNCTION: 0x0045F4B0
 void Renderer::FBFloat32Resource::OnEvent(int event)
 {
@@ -1279,7 +1244,6 @@ Renderer::FrameBufferStage *Renderer::FrameBufferEffect::GetStage(unsigned int i
     return 0;
 }
 
-// From src/Rendering/0x0045F550_Renderer_FrameBufferFilter_Refresh.cpp
 // FUNCTION: 0x0045F550
 void Renderer::FrameBufferFilter::Refresh()
 {
@@ -1291,7 +1255,6 @@ void Renderer::FrameBufferFilter::Refresh()
     }
 }
 
-// From src/Rendering/0x0045F5B0_Renderer_FBIDumpRenderTarget_Execute.cpp
 // FUNCTION: 0x0045F5B0
 void Renderer::FBIDumpRenderTarget::Execute()
 {
@@ -1410,7 +1373,6 @@ static inline void BeginE(RMap &m, RMap::Iterator &it)
     }
 }
 
-// From src/Rendering/0x0045F8A0_Renderer_FrameBufferEffect_BlendFrom.cpp
 // FUNCTION: 0x0045F8A0
 void Renderer::FrameBufferEffect::BlendFrom(FrameBufferEffect *other, float duration)
 {
@@ -1498,7 +1460,6 @@ void Renderer::FrameBufferEffect::ReleaseRequirements()
     }
 }
 
-// From src/Rendering/0x0045FBD0_Renderer_FrameBufferFilter_Execute.cpp
 // FUNCTION: 0x0045FBD0
 void Renderer::FrameBufferFilter::Execute()
 {
@@ -1521,7 +1482,6 @@ Renderer::FBRenderTargetResource::~FBRenderTargetResource()
     ReleaseTexture();
 }
 
-// From src/Rendering/0x0045FCD0_Renderer_FrameBufferStage_Run.cpp
 // FUNCTION: 0x0045FCD0
 void Renderer::FrameBufferStage::Run(int ev)
 {
@@ -1536,7 +1496,6 @@ void Renderer::FrameBufferStage::Run(int ev)
     }
 }
 
-// From src/Rendering/0x0045FD40_Renderer_FrameBufferStage_RunOwnEvent.cpp
 // FUNCTION: 0x0045FD40
 void Renderer::FrameBufferStage::RunOwnEvent()
 {
@@ -1595,14 +1554,12 @@ void Renderer::FrameBufferEffect::AddStage(FrameBufferStage *stage)
     }
 }
 
-// From src/Rendering/0x00460390_Renderer_FrameBufferStage_FrameBufferStage.cpp
 // FUNCTION: 0x00460390
 Renderer::FrameBufferStage::~FrameBufferStage()
 {
     filters.DeleteAll(true);
 }
 
-// From src/Rendering/0x00460400_Renderer_FrameBufferStage_AddFilter.cpp
 // FUNCTION: 0x00460400
 void Renderer::FrameBufferStage::AddFilter(FrameBufferFilter *filter)
 {
@@ -1653,7 +1610,6 @@ Renderer::FrameBufferFilter::~FrameBufferFilter()
     }
 }
 
-// From src/Rendering/0x00460570_Renderer_FrameBufferFilter_AddInstruction.cpp
 // FUNCTION: 0x00460570
 void Renderer::FrameBufferFilter::AddInstruction(FrameBufferInstruction *instruction)
 {
@@ -1668,7 +1624,6 @@ namespace Renderer
 {
 bool __cdecl BindTargetToFilter(FrameBufferFilter *, FBRenderTargetResource *, wchar_t *);
 
-// From src/Rendering/0x00460590_Renderer_FBParseAssignment.cpp
 // FUNCTION: 0x00460590
 bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBufferEffect *effect)
 {
@@ -1778,7 +1733,6 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
     return false;
 }
 
-// From src/Rendering/0x00460A40_Renderer_FBParseCopy.cpp
 // FUNCTION: 0x00460A40
 bool __cdecl FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect *effect)
 {
@@ -2260,7 +2214,6 @@ Renderer::FrameBufferResource *__cdecl Renderer::CreateFrameBufferResource(const
     return resource;
 }
 
-// From src/Rendering/0x00461B30_Renderer_FBRenderTargetResource_AdoptShared.cpp
 // FUNCTION: 0x00461B30
 void Renderer::FBRenderTargetResource::AdoptShared(Multithreading::SynchSafePointer<Graphics::Texture> *shared)
 {
@@ -2298,7 +2251,6 @@ static __forceinline void CreateTargetTexture(Renderer::FBRenderTargetResource *
     target->textureHandle = textures->CreateRenderTarget(name, width, height, 1, format, clear, flagA, 0);
 }
 
-// From src/Rendering/0x00461C00_Renderer_FBRenderTargetResource_Create.cpp
 // FUNCTION: 0x00461C00
 bool Renderer::FBRenderTargetResource::Create()
 {
@@ -2350,7 +2302,6 @@ bool Renderer::FBRenderTargetResource::Create()
     return dirty;
 }
 
-// From src/Rendering/0x00461E10_Renderer_FBTextureResource_Create.cpp
 // FUNCTION: 0x00461E10
 bool Renderer::FBTextureResource::Create()
 {

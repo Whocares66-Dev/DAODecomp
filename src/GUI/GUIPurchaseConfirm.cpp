@@ -25,14 +25,12 @@ GUI::GUIPurchaseConfirm::~GUIPurchaseConfirm()
 {
 }
 
-// From src/Messaging/0x00724630_ConfirmPurchaseMessage_Create.cpp
 // FUNCTION: 0x00724630
 Messages::Message *ConfirmPurchaseMessage::Create()
 {
     return new ConfirmPurchaseMessage();
 }
 
-// From src/Messaging/0x00724690_CancelPurchaseMessage_Create.cpp
 // FUNCTION: 0x00724690
 Messages::Message *CancelPurchaseMessage::Create()
 {
@@ -49,21 +47,18 @@ Messages::ClassInfo *ConfirmPurchaseMessage::GetType() const
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00724750_ConfirmPurchaseMessage_Clone.cpp
 // FUNCTION: 0x00724750
 Messages::Message *ConfirmPurchaseMessage::Clone()
 {
     return new ConfirmPurchaseMessage(*this);
 }
 
-// From src/Messaging/0x007247C0_ConfirmPurchaseMessage_InitType.cpp
 // FUNCTION: 0x007247C0
 void ConfirmPurchaseMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x007247E0_ConfirmPurchaseMessage_GetName.cpp
 // FUNCTION: 0x007247E0
 ECBase::ECString *ConfirmPurchaseMessage::GetName()
 {
@@ -77,21 +72,18 @@ Messages::ClassInfo *CancelPurchaseMessage::GetType() const
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00724880_CancelPurchaseMessage_Clone.cpp
 // FUNCTION: 0x00724880
 Messages::Message *CancelPurchaseMessage::Clone()
 {
     return new CancelPurchaseMessage(*this);
 }
 
-// From src/Messaging/0x007248F0_CancelPurchaseMessage_InitType.cpp
 // FUNCTION: 0x007248F0
 void CancelPurchaseMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00724910_CancelPurchaseMessage_GetName.cpp
 // FUNCTION: 0x00724910
 ECBase::ECString *CancelPurchaseMessage::GetName()
 {

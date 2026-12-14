@@ -7,20 +7,17 @@
 #include "Math/Vector4f.h"
 #include "Quaternion.h"
 
-// From src/GameModes/0x0076D190_GameModeFixed_GameModeFixed.cpp
 // FUNCTION: 0x0076D190
 GameModeFixed::GameModeFixed(GameModeController *a, CameraRig *b) : GameMode(a, b)
 {
     modeNumber = ScriptConst::GM_FIXED;
 }
 
-// From src/GameModes/0x0076D1D0_GameModeFixed_GameModeFixed.cpp
 // FUNCTION: 0x0076D1D0
 GameModeFixed::~GameModeFixed()
 {
 }
 
-// From src/GameModes/0x0076D1F0_GameModeFixed_Enter.cpp
 // FUNCTION: 0x0076D1F0
 void GameModeFixed::Enter()
 {
@@ -28,7 +25,6 @@ void GameModeFixed::Enter()
     ActivateInputMode(0, L"GameModeFixed");
 }
 
-// From src/GameModes/0x0076D270_GameModeFixed_Leave.cpp
 // FUNCTION: 0x0076D270
 void GameModeFixed::Leave(int arg)
 {
@@ -44,7 +40,6 @@ void GameModeFixed::Leave(int arg)
 
 // FUNCTION: 0x0076D330 GameModeFixed::`scalar deleting destructor'
 
-// From src/GameModes/0x0076D350_GameModeFixed_GetCameraPose.cpp
 // FUNCTION: 0x0076D350
 void GameModeFixed::GetCameraPose(Math::Vector4f *outPosition, Quaternion *outOrientation)
 {

@@ -10,13 +10,11 @@
 // Allocates a list node and constructs its links and its LCD object pointer.
 // FUNCTION: 0x008998E0 std::list<CLCDBase*>::_Buynode
 
-// From src/ThirdParty_LogitechLCD/0x00899990_FUN_00899990.cpp
 // FUNCTION: 0x00899990
 CLCDCollection::~CLCDCollection()
 {
 }
 
-// From src/ThirdParty_LogitechLCD/0x00899CA0_FUN_00899CA0.cpp
 // FUNCTION: 0x00899CA0 CLCDCollection::CLCDCollection
 CLCDCollection::CLCDCollection()
 {

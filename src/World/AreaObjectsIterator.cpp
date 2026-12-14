@@ -45,26 +45,22 @@ TargetIterator::TargetIterator(int referenceId)
     targetId = referenceId;
 }
 
-// From src/Game/0x007C4C50_TargetIterator_TargetIterator.cpp
 // FUNCTION: 0x007C4C50
 TargetIterator::~TargetIterator()
 {
 }
 
-// From src/World/0x007C4C60_AreaObjectsIterator_AreaObjectsIterator.cpp
 // FUNCTION: 0x007C4C60
 AreaObjectsIterator::AreaObjectsIterator(unsigned int referenceId, CandidateFilter filter)
     : TargetIterator(referenceId), filter(filter)
 {
 }
 
-// From src/World/0x007C4C80_AreaObjectsIterator_AreaObjectsIterator.cpp
 // FUNCTION: 0x007C4C80
 AreaObjectsIterator::~AreaObjectsIterator()
 {
 }
 
-// From src/World/0x007C4C90_AreaObjectsIterator_IsCandidate.cpp
 // FUNCTION: 0x007C4C90
 unsigned char AreaObjectsIterator::IsCandidate(CCObject *object)
 {
@@ -138,7 +134,6 @@ int __cdecl World::ObjectScreenX(CCObject *object)
     return x;
 }
 
-// From src/World/0x007C4F50_AreaObjectsIterator_LessByScreenX.cpp
 // FUNCTION: 0x007C4F50
 bool __cdecl AreaObjectsIterator::LessByScreenX(CCObject *a, CCObject *b)
 {
@@ -151,7 +146,6 @@ bool __cdecl AreaObjectsIterator::LessByScreenX(CCObject *a, CCObject *b)
 // FUNCTION: 0x007C5030 std::_Unguarded_partition<CCObject * *,bool (__cdecl*)(CCObject *,CCObject *)>
 // FUNCTION: 0x007C51D0 std::_Sort<CCObject * *,int,bool (__cdecl*)(CCObject *,CCObject *)>
 
-// From src/Game/0x007C52C0_TargetIterator_StepSortedTarget.cpp
 // FUNCTION: 0x007C52C0
 int TargetIterator::StepSortedTarget(int step)
 {
@@ -180,7 +174,6 @@ int TargetIterator::StepSortedTarget(int step)
     return targetId;
 }
 
-// From src/World/0x007C5430_AreaObjectsIterator_CollectCandidates.cpp
 // FUNCTION: 0x007C5430
 void AreaObjectsIterator::CollectCandidates(ECBase::ECDynArray<CCObject *> *outObjects)
 {

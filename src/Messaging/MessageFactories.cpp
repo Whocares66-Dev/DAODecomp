@@ -161,21 +161,18 @@
 
 Messages::ClassInfo SetGameModeMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00779A10_OpenConsoleMessage_Create.cpp
 // FUNCTION: 0x00779A10
 Messages::Message *OpenConsoleMessage::Create()
 {
     return new OpenConsoleMessage();
 }
 
-// From src/Messaging/0x00771540_SetGameModeMessage_GetType.cpp
 // FUNCTION: 0x00771540
 Messages::ClassInfo *SetGameModeMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00771580_SetGameModeMessage_InitType.cpp
 // FUNCTION: 0x00771580
 void SetGameModeMessage::InitType()
 {
@@ -185,14 +182,12 @@ void SetGameModeMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00779A70_SetGameModeMessage_Clone.cpp
 // FUNCTION: 0x00779A70
 Messages::Message *SetGameModeMessage::Clone()
 {
     return new SetGameModeMessage(*this);
 }
 
-// From src/Messaging/0x00779AE0_SetGameModeMessage_GetName.cpp
 // FUNCTION: 0x00779AE0
 ECBase::ECString *SetGameModeMessage::GetName()
 {
@@ -202,7 +197,6 @@ ECBase::ECString *SetGameModeMessage::GetName()
 
 Messages::ClassInfo PerformDefaultActionOnTargetMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007715E0_PerformDefaultActionOnTargetMessage_GetType.cpp
 // FUNCTION: 0x007715E0
 Messages::ClassInfo *PerformDefaultActionOnTargetMessage::GetType() const
 {
@@ -220,14 +214,12 @@ void PerformDefaultActionOnTargetMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00779B50_PerformDefaultActionOnTargetMessage_Clone.cpp
 // FUNCTION: 0x00779B50
 Messages::Message *PerformDefaultActionOnTargetMessage::Clone()
 {
     return new PerformDefaultActionOnTargetMessage(*this);
 }
 
-// From src/Messaging/0x00779BC0_PerformDefaultActionOnTargetMessage_GetName.cpp
 // FUNCTION: 0x00779BC0
 ECBase::ECString *PerformDefaultActionOnTargetMessage::GetName()
 {
@@ -287,7 +279,6 @@ void PerformSecondaryActionOnTargetMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00779C30_PerformSecondaryActionOnTargetMessage_Clone.cpp
 // FUNCTION: 0x00779C30
 Messages::Message *PerformSecondaryActionOnTargetMessage::Clone()
 {
@@ -305,14 +296,12 @@ ECBase::ECString *PerformSecondaryActionOnTargetMessage::GetName()
 
 Messages::ClassInfo PreMoveCharacterToLocationMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00771720_PreMoveCharacterToLocationMessage_GetType.cpp
 // FUNCTION: 0x00771720
 Messages::ClassInfo *PreMoveCharacterToLocationMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00771760_PreMoveCharacterToLocationMessage_InitType.cpp
 // FUNCTION: 0x00771760
 void PreMoveCharacterToLocationMessage::InitType()
 {
@@ -322,14 +311,12 @@ void PreMoveCharacterToLocationMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00779D10_PreMoveCharacterToLocationMessage_Clone.cpp
 // FUNCTION: 0x00779D10
 Messages::Message *PreMoveCharacterToLocationMessage::Clone()
 {
     return new PreMoveCharacterToLocationMessage(*this);
 }
 
-// From src/Messaging/0x00779D80_PreMoveCharacterToLocationMessage_GetName.cpp
 // FUNCTION: 0x00779D80
 ECBase::ECString *PreMoveCharacterToLocationMessage::GetName()
 {
@@ -359,14 +346,12 @@ void PerformDefaultActionOnTargetMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo MoveCharacterToLocationMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007717C0_MoveCharacterToLocationMessage_GetType.cpp
 // FUNCTION: 0x007717C0
 Messages::ClassInfo *MoveCharacterToLocationMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00771800_MoveCharacterToLocationMessage_InitType.cpp
 // FUNCTION: 0x00771800
 void MoveCharacterToLocationMessage::InitType()
 {
@@ -376,14 +361,12 @@ void MoveCharacterToLocationMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00779DF0_MoveCharacterToLocationMessage_Clone.cpp
 // FUNCTION: 0x00779DF0
 Messages::Message *MoveCharacterToLocationMessage::Clone()
 {
     return new MoveCharacterToLocationMessage(*this);
 }
 
-// From src/Messaging/0x00779E60_MoveCharacterToLocationMessage_GetName.cpp
 // FUNCTION: 0x00779E60
 ECBase::ECString *MoveCharacterToLocationMessage::GetName()
 {
@@ -393,14 +376,12 @@ ECBase::ECString *MoveCharacterToLocationMessage::GetName()
 
 Messages::ClassInfo ToggleRunWalkMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00771860_ToggleRunWalkMessage_GetType.cpp
 // FUNCTION: 0x00771860
 Messages::ClassInfo *ToggleRunWalkMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007718A0_ToggleRunWalkMessage_InitType.cpp
 // FUNCTION: 0x007718A0
 void ToggleRunWalkMessage::InitType()
 {
@@ -410,14 +391,12 @@ void ToggleRunWalkMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00779ED0_ToggleRunWalkMessage_Clone.cpp
 // FUNCTION: 0x00779ED0
 Messages::Message *ToggleRunWalkMessage::Clone()
 {
     return new ToggleRunWalkMessage(*this);
 }
 
-// From src/Messaging/0x00779F40_ToggleRunWalkMessage_GetName.cpp
 // FUNCTION: 0x00779F40
 ECBase::ECString *ToggleRunWalkMessage::GetName()
 {
@@ -452,14 +431,12 @@ void PerformSecondaryActionOnTargetMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo ToggleTacticalCameraMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00771900_ToggleTacticalCameraMessage_GetType.cpp
 // FUNCTION: 0x00771900
 Messages::ClassInfo *ToggleTacticalCameraMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00771940_ToggleTacticalCameraMessage_InitType.cpp
 // FUNCTION: 0x00771940
 void ToggleTacticalCameraMessage::InitType()
 {
@@ -469,14 +446,12 @@ void ToggleTacticalCameraMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00779FB0_ToggleTacticalCameraMessage_Clone.cpp
 // FUNCTION: 0x00779FB0
 Messages::Message *ToggleTacticalCameraMessage::Clone()
 {
     return new ToggleTacticalCameraMessage(*this);
 }
 
-// From src/Messaging/0x0077A020_ToggleTacticalCameraMessage_GetName.cpp
 // FUNCTION: 0x0077A020
 ECBase::ECString *ToggleTacticalCameraMessage::GetName()
 {
@@ -486,14 +461,12 @@ ECBase::ECString *ToggleTacticalCameraMessage::GetName()
 
 Messages::ClassInfo CursorMovedMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007719A0_CursorMovedMessage_GetType.cpp
 // FUNCTION: 0x007719A0
 Messages::ClassInfo *CursorMovedMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007719E0_CursorMovedMessage_InitType.cpp
 // FUNCTION: 0x007719E0
 void CursorMovedMessage::InitType()
 {
@@ -503,14 +476,12 @@ void CursorMovedMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077A090_CursorMovedMessage_Clone.cpp
 // FUNCTION: 0x0077A090
 Messages::Message *CursorMovedMessage::Clone()
 {
     return new CursorMovedMessage(*this);
 }
 
-// From src/Messaging/0x0077A100_CursorMovedMessage_GetName.cpp
 // FUNCTION: 0x0077A100
 ECBase::ECString *CursorMovedMessage::GetName()
 {
@@ -540,14 +511,12 @@ void PreMoveCharacterToLocationMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo NextPageMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00771A40_NextPageMessage_GetType.cpp
 // FUNCTION: 0x00771A40
 Messages::ClassInfo *NextPageMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00771A80_NextPageMessage_InitType.cpp
 // FUNCTION: 0x00771A80
 void NextPageMessage::InitType()
 {
@@ -557,14 +526,12 @@ void NextPageMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077A170_NextPageMessage_Clone.cpp
 // FUNCTION: 0x0077A170
 Messages::Message *NextPageMessage::Clone()
 {
     return new NextPageMessage(*this);
 }
 
-// From src/Messaging/0x0077A1E0_NextPageMessage_GetName.cpp
 // FUNCTION: 0x0077A1E0
 ECBase::ECString *NextPageMessage::GetName()
 {
@@ -574,14 +541,12 @@ ECBase::ECString *NextPageMessage::GetName()
 
 Messages::ClassInfo PrevPageMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00771AE0_PrevPageMessage_GetType.cpp
 // FUNCTION: 0x00771AE0
 Messages::ClassInfo *PrevPageMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00771B20_PrevPageMessage_InitType.cpp
 // FUNCTION: 0x00771B20
 void PrevPageMessage::InitType()
 {
@@ -591,14 +556,12 @@ void PrevPageMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077A250_PrevPageMessage_Clone.cpp
 // FUNCTION: 0x0077A250
 Messages::Message *PrevPageMessage::Clone()
 {
     return new PrevPageMessage(*this);
 }
 
-// From src/Messaging/0x0077A2C0_PrevPageMessage_GetName.cpp
 // FUNCTION: 0x0077A2C0
 ECBase::ECString *PrevPageMessage::GetName()
 {
@@ -628,14 +591,12 @@ void MoveCharacterToLocationMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo GUICursorLeftButtonDownMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00771B80_GUICursorLeftButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771B80
 Messages::ClassInfo *GUICursorLeftButtonDownMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00771BC0_GUICursorLeftButtonDownMessage_InitType.cpp
 // FUNCTION: 0x00771BC0
 void GUICursorLeftButtonDownMessage::InitType()
 {
@@ -645,14 +606,12 @@ void GUICursorLeftButtonDownMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077A330_GUICursorLeftButtonDownMessage_Clone.cpp
 // FUNCTION: 0x0077A330
 Messages::Message *GUICursorLeftButtonDownMessage::Clone()
 {
     return new GUICursorLeftButtonDownMessage(*this);
 }
 
-// From src/Messaging/0x0077A3A0_GUICursorLeftButtonDownMessage_GetName.cpp
 // FUNCTION: 0x0077A3A0
 ECBase::ECString *GUICursorLeftButtonDownMessage::GetName()
 {
@@ -662,14 +621,12 @@ ECBase::ECString *GUICursorLeftButtonDownMessage::GetName()
 
 Messages::ClassInfo GUICursorLeftButtonUpMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00771C20_GUICursorLeftButtonUpMessage_GetType.cpp
 // FUNCTION: 0x00771C20
 Messages::ClassInfo *GUICursorLeftButtonUpMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00771C60_GUICursorLeftButtonUpMessage_InitType.cpp
 // FUNCTION: 0x00771C60
 void GUICursorLeftButtonUpMessage::InitType()
 {
@@ -679,14 +636,12 @@ void GUICursorLeftButtonUpMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077A410_GUICursorLeftButtonUpMessage_Clone.cpp
 // FUNCTION: 0x0077A410
 Messages::Message *GUICursorLeftButtonUpMessage::Clone()
 {
     return new GUICursorLeftButtonUpMessage(*this);
 }
 
-// From src/Messaging/0x0077A480_GUICursorLeftButtonUpMessage_GetName.cpp
 // FUNCTION: 0x0077A480
 ECBase::ECString *GUICursorLeftButtonUpMessage::GetName()
 {
@@ -716,14 +671,12 @@ void ToggleRunWalkMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo GUICursorLeftButtonDblClickMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00771CC0_GUICursorLeftButtonDblClickMessage_GetType.cpp
 // FUNCTION: 0x00771CC0
 Messages::ClassInfo *GUICursorLeftButtonDblClickMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00771D00_GUICursorLeftButtonDblClickMessage_InitType.cpp
 // FUNCTION: 0x00771D00
 void GUICursorLeftButtonDblClickMessage::InitType()
 {
@@ -733,14 +686,12 @@ void GUICursorLeftButtonDblClickMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077A4F0_GUICursorLeftButtonDblClickMessage_Clone.cpp
 // FUNCTION: 0x0077A4F0
 Messages::Message *GUICursorLeftButtonDblClickMessage::Clone()
 {
     return new GUICursorLeftButtonDblClickMessage(*this);
 }
 
-// From src/Messaging/0x0077A560_GUICursorLeftButtonDblClickMessage_GetName.cpp
 // FUNCTION: 0x0077A560
 ECBase::ECString *GUICursorLeftButtonDblClickMessage::GetName()
 {
@@ -750,14 +701,12 @@ ECBase::ECString *GUICursorLeftButtonDblClickMessage::GetName()
 
 Messages::ClassInfo GUICursorMiddleButtonDownMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00771D60_GUICursorMiddleButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771D60
 Messages::ClassInfo *GUICursorMiddleButtonDownMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00771DA0_GUICursorMiddleButtonDownMessage_InitType.cpp
 // FUNCTION: 0x00771DA0
 void GUICursorMiddleButtonDownMessage::InitType()
 {
@@ -767,14 +716,12 @@ void GUICursorMiddleButtonDownMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077A5D0_GUICursorMiddleButtonDownMessage_Clone.cpp
 // FUNCTION: 0x0077A5D0
 Messages::Message *GUICursorMiddleButtonDownMessage::Clone()
 {
     return new GUICursorMiddleButtonDownMessage(*this);
 }
 
-// From src/Messaging/0x0077A640_GUICursorMiddleButtonDownMessage_GetName.cpp
 // FUNCTION: 0x0077A640
 ECBase::ECString *GUICursorMiddleButtonDownMessage::GetName()
 {
@@ -809,14 +756,12 @@ void ToggleTacticalCameraMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo GUICursorMiddleButtonUpMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00771E00_GUICursorMiddleButtonUpMessage_GetType.cpp
 // FUNCTION: 0x00771E00
 Messages::ClassInfo *GUICursorMiddleButtonUpMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00771E40_GUICursorMiddleButtonUpMessage_InitType.cpp
 // FUNCTION: 0x00771E40
 void GUICursorMiddleButtonUpMessage::InitType()
 {
@@ -826,7 +771,6 @@ void GUICursorMiddleButtonUpMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077A6B0_GUICursorMiddleButtonUpMessage_Clone.cpp
 // FUNCTION: 0x0077A6B0
 Messages::Message *GUICursorMiddleButtonUpMessage::Clone()
 {
@@ -835,7 +779,6 @@ Messages::Message *GUICursorMiddleButtonUpMessage::Clone()
 
 // From
 // src/Messaging/0x00775850_SetClientOptionMessage_SetClientOptionMessage.cpp
-// From src/Messaging/0x0077A720_GUICursorMiddleButtonUpMessage_GetName.cpp
 // FUNCTION: 0x0077A720
 ECBase::ECString *GUICursorMiddleButtonUpMessage::GetName()
 {
@@ -864,7 +807,6 @@ void GUICursorMiddleButtonDblClickMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077A790_GUICursorMiddleButtonDblClickMessage_Clone.cpp
 // FUNCTION: 0x0077A790
 Messages::Message *GUICursorMiddleButtonDblClickMessage::Clone()
 {
@@ -902,14 +844,12 @@ void CursorMovedMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo GUICursorRightButtonDownMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00771F40_GUICursorRightButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771F40
 Messages::ClassInfo *GUICursorRightButtonDownMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00771F80_GUICursorRightButtonDownMessage_InitType.cpp
 // FUNCTION: 0x00771F80
 void GUICursorRightButtonDownMessage::InitType()
 {
@@ -919,14 +859,12 @@ void GUICursorRightButtonDownMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077A870_GUICursorRightButtonDownMessage_Clone.cpp
 // FUNCTION: 0x0077A870
 Messages::Message *GUICursorRightButtonDownMessage::Clone()
 {
     return new GUICursorRightButtonDownMessage(*this);
 }
 
-// From src/Messaging/0x0077A8E0_GUICursorRightButtonDownMessage_GetName.cpp
 // FUNCTION: 0x0077A8E0
 ECBase::ECString *GUICursorRightButtonDownMessage::GetName()
 {
@@ -936,14 +874,12 @@ ECBase::ECString *GUICursorRightButtonDownMessage::GetName()
 
 Messages::ClassInfo GUICursorRightButtonUpMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00771FE0_GUICursorRightButtonUpMessage_GetType.cpp
 // FUNCTION: 0x00771FE0
 Messages::ClassInfo *GUICursorRightButtonUpMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00772020_GUICursorRightButtonUpMessage_InitType.cpp
 // FUNCTION: 0x00772020
 void GUICursorRightButtonUpMessage::InitType()
 {
@@ -953,14 +889,12 @@ void GUICursorRightButtonUpMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077A950_GUICursorRightButtonUpMessage_Clone.cpp
 // FUNCTION: 0x0077A950
 Messages::Message *GUICursorRightButtonUpMessage::Clone()
 {
     return new GUICursorRightButtonUpMessage(*this);
 }
 
-// From src/Messaging/0x0077A9C0_GUICursorRightButtonUpMessage_GetName.cpp
 // FUNCTION: 0x0077A9C0
 ECBase::ECString *GUICursorRightButtonUpMessage::GetName()
 {
@@ -990,7 +924,6 @@ void NextPageMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo GUICursorRightButtonDblClickMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00772080_GUICursorRightButtonDblClickMessage_GetType.cpp
 // FUNCTION: 0x00772080
 Messages::ClassInfo *GUICursorRightButtonDblClickMessage::GetType() const
 {
@@ -1008,14 +941,12 @@ void GUICursorRightButtonDblClickMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077AA30_GUICursorRightButtonDblClickMessage_Clone.cpp
 // FUNCTION: 0x0077AA30
 Messages::Message *GUICursorRightButtonDblClickMessage::Clone()
 {
     return new GUICursorRightButtonDblClickMessage(*this);
 }
 
-// From src/Messaging/0x0077AAA0_GUICursorRightButtonDblClickMessage_GetName.cpp
 // FUNCTION: 0x0077AAA0
 ECBase::ECString *GUICursorRightButtonDblClickMessage::GetName()
 {
@@ -1025,14 +956,12 @@ ECBase::ECString *GUICursorRightButtonDblClickMessage::GetName()
 
 Messages::ClassInfo GUICursorMovedMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00772120_GUICursorMovedMessage_GetType.cpp
 // FUNCTION: 0x00772120
 Messages::ClassInfo *GUICursorMovedMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00772160_GUICursorMovedMessage_InitType.cpp
 // FUNCTION: 0x00772160
 void GUICursorMovedMessage::InitType()
 {
@@ -1042,14 +971,12 @@ void GUICursorMovedMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077AB10_GUICursorMovedMessage_Clone.cpp
 // FUNCTION: 0x0077AB10
 Messages::Message *GUICursorMovedMessage::Clone()
 {
     return new GUICursorMovedMessage(*this);
 }
 
-// From src/Messaging/0x0077AB80_GUICursorMovedMessage_GetName.cpp
 // FUNCTION: 0x0077AB80
 ECBase::ECString *GUICursorMovedMessage::GetName()
 {
@@ -1079,14 +1006,12 @@ void PrevPageMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo GUICursorScrollUpMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007721C0_GUICursorScrollUpMessage_GetType.cpp
 // FUNCTION: 0x007721C0
 Messages::ClassInfo *GUICursorScrollUpMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00772200_GUICursorScrollUpMessage_InitType.cpp
 // FUNCTION: 0x00772200
 void GUICursorScrollUpMessage::InitType()
 {
@@ -1096,14 +1021,12 @@ void GUICursorScrollUpMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077ABF0_GUICursorScrollUpMessage_Clone.cpp
 // FUNCTION: 0x0077ABF0
 Messages::Message *GUICursorScrollUpMessage::Clone()
 {
     return new GUICursorScrollUpMessage(*this);
 }
 
-// From src/Messaging/0x0077AC60_GUICursorScrollUpMessage_GetName.cpp
 // FUNCTION: 0x0077AC60
 ECBase::ECString *GUICursorScrollUpMessage::GetName()
 {
@@ -1113,14 +1036,12 @@ ECBase::ECString *GUICursorScrollUpMessage::GetName()
 
 Messages::ClassInfo GUICursorScrollDownMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00772260_GUICursorScrollDownMessage_GetType.cpp
 // FUNCTION: 0x00772260
 Messages::ClassInfo *GUICursorScrollDownMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007722A0_GUICursorScrollDownMessage_InitType.cpp
 // FUNCTION: 0x007722A0
 void GUICursorScrollDownMessage::InitType()
 {
@@ -1130,14 +1051,12 @@ void GUICursorScrollDownMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077ACD0_GUICursorScrollDownMessage_Clone.cpp
 // FUNCTION: 0x0077ACD0
 Messages::Message *GUICursorScrollDownMessage::Clone()
 {
     return new GUICursorScrollDownMessage(*this);
 }
 
-// From src/Messaging/0x0077AD40_GUICursorScrollDownMessage_GetName.cpp
 // FUNCTION: 0x0077AD40
 ECBase::ECString *GUICursorScrollDownMessage::GetName()
 {
@@ -1167,14 +1086,12 @@ void GUICursorLeftButtonDownMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo ActivateLinearTargetModeMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00772300_ActivateLinearTargetModeMessage_GetType.cpp
 // FUNCTION: 0x00772300
 Messages::ClassInfo *ActivateLinearTargetModeMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00772340_ActivateLinearTargetModeMessage_InitType.cpp
 // FUNCTION: 0x00772340
 void ActivateLinearTargetModeMessage::InitType()
 {
@@ -1184,14 +1101,12 @@ void ActivateLinearTargetModeMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077ADB0_ActivateLinearTargetModeMessage_Clone.cpp
 // FUNCTION: 0x0077ADB0
 Messages::Message *ActivateLinearTargetModeMessage::Clone()
 {
     return new ActivateLinearTargetModeMessage(*this);
 }
 
-// From src/Messaging/0x0077AE20_ActivateLinearTargetModeMessage_GetName.cpp
 // FUNCTION: 0x0077AE20
 ECBase::ECString *ActivateLinearTargetModeMessage::GetName()
 {
@@ -1201,14 +1116,12 @@ ECBase::ECString *ActivateLinearTargetModeMessage::GetName()
 
 Messages::ClassInfo ActivateAnalogTargetModeMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007723A0_ActivateAnalogTargetModeMessage_GetType.cpp
 // FUNCTION: 0x007723A0
 Messages::ClassInfo *ActivateAnalogTargetModeMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007723E0_ActivateAnalogTargetModeMessage_InitType.cpp
 // FUNCTION: 0x007723E0
 void ActivateAnalogTargetModeMessage::InitType()
 {
@@ -1218,14 +1131,12 @@ void ActivateAnalogTargetModeMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077AE90_ActivateAnalogTargetModeMessage_Clone.cpp
 // FUNCTION: 0x0077AE90
 Messages::Message *ActivateAnalogTargetModeMessage::Clone()
 {
     return new ActivateAnalogTargetModeMessage(*this);
 }
 
-// From src/Messaging/0x0077AF00_ActivateAnalogTargetModeMessage_GetName.cpp
 // FUNCTION: 0x0077AF00
 ECBase::ECString *ActivateAnalogTargetModeMessage::GetName()
 {
@@ -1255,14 +1166,12 @@ void GUICursorLeftButtonUpMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SkipDialogMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00772440_SkipDialogMessage_GetType.cpp
 // FUNCTION: 0x00772440
 Messages::ClassInfo *SkipDialogMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00772480_SkipDialogMessage_InitType.cpp
 // FUNCTION: 0x00772480
 void SkipDialogMessage::InitType()
 {
@@ -1272,14 +1181,12 @@ void SkipDialogMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077AF70_SkipDialogMessage_Clone.cpp
 // FUNCTION: 0x0077AF70
 Messages::Message *SkipDialogMessage::Clone()
 {
     return new SkipDialogMessage(*this);
 }
 
-// From src/Messaging/0x0077AFE0_SkipDialogMessage_GetName.cpp
 // FUNCTION: 0x0077AFE0
 ECBase::ECString *SkipDialogMessage::GetName()
 {
@@ -1287,14 +1194,12 @@ ECBase::ECString *SkipDialogMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007724E0_SelectResponseMessage_GetType.cpp
 // FUNCTION: 0x007724E0
 Messages::ClassInfo *SelectResponseMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00772520_SelectResponseMessage_InitType.cpp
 // FUNCTION: 0x00772520
 void SelectResponseMessage::InitType()
 {
@@ -1304,7 +1209,6 @@ void SelectResponseMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077B050_SelectResponseMessage_Clone.cpp
 // FUNCTION: 0x0077B050
 Messages::Message *SelectResponseMessage::Clone()
 {
@@ -1312,7 +1216,6 @@ Messages::Message *SelectResponseMessage::Clone()
     return p;
 }
 
-// From src/Messaging/0x0077B0C0_SelectResponseMessage_GetName.cpp
 // FUNCTION: 0x0077B0C0
 ECBase::ECString *SelectResponseMessage::GetName()
 {
@@ -1340,14 +1243,12 @@ void GUICursorLeftButtonDblClickMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00772580_RequestTargetMessage_GetType.cpp
 // FUNCTION: 0x00772580
 Messages::ClassInfo *RequestTargetMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007725C0_RequestTargetMessage_InitType.cpp
 // FUNCTION: 0x007725C0
 void RequestTargetMessage::InitType()
 {
@@ -1357,14 +1258,12 @@ void RequestTargetMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077B130_RequestTargetMessage_Clone.cpp
 // FUNCTION: 0x0077B130
 Messages::Message *RequestTargetMessage::Clone()
 {
     return new RequestTargetMessage(*this);
 }
 
-// From src/Messaging/0x0077B1A0_RequestTargetMessage_GetName.cpp
 // FUNCTION: 0x0077B1A0
 ECBase::ECString *RequestTargetMessage::GetName()
 {
@@ -1372,14 +1271,12 @@ ECBase::ECString *RequestTargetMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00772620_PerformAbilityMessage_GetType.cpp
 // FUNCTION: 0x00772620
 Messages::ClassInfo *PerformAbilityMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00772660_PerformAbilityMessage_InitType.cpp
 // FUNCTION: 0x00772660
 void PerformAbilityMessage::InitType()
 {
@@ -1389,14 +1286,12 @@ void PerformAbilityMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077B210_PerformAbilityMessage_Clone.cpp
 // FUNCTION: 0x0077B210
 Messages::Message *PerformAbilityMessage::Clone()
 {
     return new PerformAbilityMessage(*this);
 }
 
-// From src/Messaging/0x0077B290_PerformAbilityMessage_GetName.cpp
 // FUNCTION: 0x0077B290
 ECBase::ECString *PerformAbilityMessage::GetName()
 {
@@ -1429,14 +1324,12 @@ void GUICursorMiddleButtonDownMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x007726C0_GiftItemMessage_GetType.cpp
 // FUNCTION: 0x007726C0
 Messages::ClassInfo *GiftItemMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00772700_GiftItemMessage_InitType.cpp
 // FUNCTION: 0x00772700
 void GiftItemMessage::InitType()
 {
@@ -1446,14 +1339,12 @@ void GiftItemMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077B300_GiftItemMessage_Clone.cpp
 // FUNCTION: 0x0077B300
 Messages::Message *GiftItemMessage::Clone()
 {
     return new GiftItemMessage(*this);
 }
 
-// From src/Messaging/0x0077B370_GiftItemMessage_GetName.cpp
 // FUNCTION: 0x0077B370
 ECBase::ECString *GiftItemMessage::GetName()
 {
@@ -1461,14 +1352,12 @@ ECBase::ECString *GiftItemMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00772760_IsValidTargetMessage_GetType.cpp
 // FUNCTION: 0x00772760
 Messages::ClassInfo *IsValidTargetMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007727A0_IsValidTargetMessage_InitType.cpp
 // FUNCTION: 0x007727A0
 void IsValidTargetMessage::InitType()
 {
@@ -1478,14 +1367,12 @@ void IsValidTargetMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077B3E0_IsValidTargetMessage_Clone.cpp
 // FUNCTION: 0x0077B3E0
 Messages::Message *IsValidTargetMessage::Clone()
 {
     return new IsValidTargetMessage(*this);
 }
 
-// From src/Messaging/0x0077B450_IsValidTargetMessage_GetName.cpp
 // FUNCTION: 0x0077B450
 ECBase::ECString *IsValidTargetMessage::GetName()
 {
@@ -1513,14 +1400,12 @@ void GUICursorMiddleButtonUpMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00772800_SelectNextHostileTargetMessage_GetType.cpp
 // FUNCTION: 0x00772800
 Messages::ClassInfo *SelectNextHostileTargetMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00772840_SelectNextHostileTargetMessage_InitType.cpp
 // FUNCTION: 0x00772840
 void SelectNextHostileTargetMessage::InitType()
 {
@@ -1530,14 +1415,12 @@ void SelectNextHostileTargetMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077B4C0_SelectNextHostileTargetMessage_Clone.cpp
 // FUNCTION: 0x0077B4C0
 Messages::Message *SelectNextHostileTargetMessage::Clone()
 {
     return new SelectNextHostileTargetMessage(*this);
 }
 
-// From src/Messaging/0x0077B530_SelectNextHostileTargetMessage_GetName.cpp
 // FUNCTION: 0x0077B530
 ECBase::ECString *SelectNextHostileTargetMessage::GetName()
 {
@@ -1545,14 +1428,12 @@ ECBase::ECString *SelectNextHostileTargetMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007728A0_SelectPreviousHostileTargetMessage_GetType.cpp
 // FUNCTION: 0x007728A0
 Messages::ClassInfo *SelectPreviousHostileTargetMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007728E0_SelectPreviousHostileTargetMessage_InitType.cpp
 // FUNCTION: 0x007728E0
 void SelectPreviousHostileTargetMessage::InitType()
 {
@@ -1562,14 +1443,12 @@ void SelectPreviousHostileTargetMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077B5A0_SelectPreviousHostileTargetMessage_Clone.cpp
 // FUNCTION: 0x0077B5A0
 Messages::Message *SelectPreviousHostileTargetMessage::Clone()
 {
     return new SelectPreviousHostileTargetMessage(*this);
 }
 
-// From src/Messaging/0x0077B610_SelectPreviousHostileTargetMessage_GetName.cpp
 // FUNCTION: 0x0077B610
 ECBase::ECString *SelectPreviousHostileTargetMessage::GetName()
 {
@@ -1597,14 +1476,12 @@ void GUICursorMiddleButtonDblClickMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00772940_SelectNextUsableObjectMessage_GetType.cpp
 // FUNCTION: 0x00772940
 Messages::ClassInfo *SelectNextUsableObjectMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00772980_SelectNextUsableObjectMessage_InitType.cpp
 // FUNCTION: 0x00772980
 void SelectNextUsableObjectMessage::InitType()
 {
@@ -1614,14 +1491,12 @@ void SelectNextUsableObjectMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077B680_SelectNextUsableObjectMessage_Clone.cpp
 // FUNCTION: 0x0077B680
 Messages::Message *SelectNextUsableObjectMessage::Clone()
 {
     return new SelectNextUsableObjectMessage(*this);
 }
 
-// From src/Messaging/0x0077B6F0_SelectNextUsableObjectMessage_GetName.cpp
 // FUNCTION: 0x0077B6F0
 ECBase::ECString *SelectNextUsableObjectMessage::GetName()
 {
@@ -1629,14 +1504,12 @@ ECBase::ECString *SelectNextUsableObjectMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007729E0_SelectPreviousUsableObjectMessage_GetType.cpp
 // FUNCTION: 0x007729E0
 Messages::ClassInfo *SelectPreviousUsableObjectMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00772A20_SelectPreviousUsableObjectMessage_InitType.cpp
 // FUNCTION: 0x00772A20
 void SelectPreviousUsableObjectMessage::InitType()
 {
@@ -1646,14 +1519,12 @@ void SelectPreviousUsableObjectMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077B760_SelectPreviousUsableObjectMessage_Clone.cpp
 // FUNCTION: 0x0077B760
 Messages::Message *SelectPreviousUsableObjectMessage::Clone()
 {
     return new SelectPreviousUsableObjectMessage(*this);
 }
 
-// From src/Messaging/0x0077B7D0_SelectPreviousUsableObjectMessage_GetName.cpp
 // FUNCTION: 0x0077B7D0
 ECBase::ECString *SelectPreviousUsableObjectMessage::GetName()
 {
@@ -1681,14 +1552,12 @@ void GUICursorRightButtonDownMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00772A80_SelectNextCreatureTargetMessage_GetType.cpp
 // FUNCTION: 0x00772A80
 Messages::ClassInfo *SelectNextCreatureTargetMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00772AC0_SelectNextCreatureTargetMessage_InitType.cpp
 // FUNCTION: 0x00772AC0
 void SelectNextCreatureTargetMessage::InitType()
 {
@@ -1698,14 +1567,12 @@ void SelectNextCreatureTargetMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077B840_SelectNextCreatureTargetMessage_Clone.cpp
 // FUNCTION: 0x0077B840
 Messages::Message *SelectNextCreatureTargetMessage::Clone()
 {
     return new SelectNextCreatureTargetMessage(*this);
 }
 
-// From src/Messaging/0x0077B8B0_SelectNextCreatureTargetMessage_GetName.cpp
 // FUNCTION: 0x0077B8B0
 ECBase::ECString *SelectNextCreatureTargetMessage::GetName()
 {
@@ -1713,7 +1580,6 @@ ECBase::ECString *SelectNextCreatureTargetMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00772B20_SelectPreviousCreatureTargetMessage_GetType.cpp
 // FUNCTION: 0x00772B20
 Messages::ClassInfo *SelectPreviousCreatureTargetMessage::GetType() const
 {
@@ -1731,14 +1597,12 @@ void SelectPreviousCreatureTargetMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077B920_SelectPreviousCreatureTargetMessage_Clone.cpp
 // FUNCTION: 0x0077B920
 Messages::Message *SelectPreviousCreatureTargetMessage::Clone()
 {
     return new SelectPreviousCreatureTargetMessage(*this);
 }
 
-// From src/Messaging/0x0077B990_SelectPreviousCreatureTargetMessage_GetName.cpp
 // FUNCTION: 0x0077B990
 ECBase::ECString *SelectPreviousCreatureTargetMessage::GetName()
 {
@@ -1780,7 +1644,6 @@ ToggleFullScreenGUIMessage::ToggleFullScreenGUIMessage() : Messages::GameMessage
 {
 }
 
-// From src/Messaging/0x00772C80_ToggleFullScreenGUIMessage_InitType.cpp
 // FUNCTION: 0x00772C80
 void ToggleFullScreenGUIMessage::InitType()
 {
@@ -1790,14 +1653,12 @@ void ToggleFullScreenGUIMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077BA00_ToggleFullScreenGUIMessage_Clone.cpp
 // FUNCTION: 0x0077BA00
 Messages::Message *ToggleFullScreenGUIMessage::Clone()
 {
     return new ToggleFullScreenGUIMessage(*this);
 }
 
-// From src/Messaging/0x0077BA70_ToggleFullScreenGUIMessage_GetName.cpp
 // FUNCTION: 0x0077BA70
 ECBase::ECString *ToggleFullScreenGUIMessage::GetName()
 {
@@ -1827,14 +1688,12 @@ void GUICursorRightButtonDblClickMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00772D50_DisplayLastFullScreenGUIMessage_GetType.cpp
 // FUNCTION: 0x00772D50
 Messages::ClassInfo *DisplayLastFullScreenGUIMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00772D90_DisplayLastFullScreenGUIMessage_InitType.cpp
 // FUNCTION: 0x00772D90
 void DisplayLastFullScreenGUIMessage::InitType()
 {
@@ -1844,14 +1703,12 @@ void DisplayLastFullScreenGUIMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077BAE0_DisplayLastFullScreenGUIMessage_Clone.cpp
 // FUNCTION: 0x0077BAE0
 Messages::Message *DisplayLastFullScreenGUIMessage::Clone()
 {
     return new DisplayLastFullScreenGUIMessage(*this);
 }
 
-// From src/Messaging/0x0077BB50_DisplayLastFullScreenGUIMessage_GetName.cpp
 // FUNCTION: 0x0077BB50
 ECBase::ECString *DisplayLastFullScreenGUIMessage::GetName()
 {
@@ -1859,14 +1716,12 @@ ECBase::ECString *DisplayLastFullScreenGUIMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00772DF0_ToggleMainInterfaceMessage_GetType.cpp
 // FUNCTION: 0x00772DF0
 Messages::ClassInfo *ToggleMainInterfaceMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00772E30_ToggleMainInterfaceMessage_InitType.cpp
 // FUNCTION: 0x00772E30
 void ToggleMainInterfaceMessage::InitType()
 {
@@ -1876,14 +1731,12 @@ void ToggleMainInterfaceMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077BBC0_ToggleMainInterfaceMessage_Clone.cpp
 // FUNCTION: 0x0077BBC0
 Messages::Message *ToggleMainInterfaceMessage::Clone()
 {
     return new ToggleMainInterfaceMessage(*this);
 }
 
-// From src/Messaging/0x0077BC30_ToggleMainInterfaceMessage_GetName.cpp
 // FUNCTION: 0x0077BC30
 ECBase::ECString *ToggleMainInterfaceMessage::GetName()
 {
@@ -1916,19 +1769,16 @@ void GUICursorMovedMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00772E90_HideGUIScreenMessage_HideGUIScreenMessage.cpp
 // FUNCTION: 0x00772E90
 HideGUIScreenMessage::HideGUIScreenMessage()
 {
 }
 
-// From src/Messaging/0x00772EF0_PushGUIScreenMessage_PushGUIScreenMessage.cpp
 // FUNCTION: 0x00772EF0
 PushGUIScreenMessage::PushGUIScreenMessage()
 {
 }
 
-// From src/Messaging/0x00772F50_PopGUIScreenMessage_InitType.cpp
 // FUNCTION: 0x00772F50
 void PopGUIScreenMessage::InitType()
 {
@@ -1938,14 +1788,12 @@ void PopGUIScreenMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077BCA0_PopGUIScreenMessage_Clone.cpp
 // FUNCTION: 0x0077BCA0
 Messages::Message *PopGUIScreenMessage::Clone()
 {
     return new PopGUIScreenMessage(*this);
 }
 
-// From src/Messaging/0x0077BD10_PopGUIScreenMessage_GetName.cpp
 // FUNCTION: 0x0077BD10
 ECBase::ECString *PopGUIScreenMessage::GetName()
 {
@@ -1953,7 +1801,6 @@ ECBase::ECString *PopGUIScreenMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00772FB0_ConsumeTutorialMessage_GetType.cpp
 // FUNCTION: 0x00772FB0
 Messages::ClassInfo *ConsumeTutorialMessage::GetType() const
 {
@@ -1980,7 +1827,6 @@ void GUICursorScrollUpMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00772FF0_ConsumeTutorialMessage_InitType.cpp
 // FUNCTION: 0x00772FF0
 void ConsumeTutorialMessage::InitType()
 {
@@ -1990,14 +1836,12 @@ void ConsumeTutorialMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077BD80_ConsumeTutorialMessage_Clone.cpp
 // FUNCTION: 0x0077BD80
 Messages::Message *ConsumeTutorialMessage::Clone()
 {
     return new ConsumeTutorialMessage(*this);
 }
 
-// From src/Messaging/0x0077BDF0_ConsumeTutorialMessage_GetName.cpp
 // FUNCTION: 0x0077BDF0
 ECBase::ECString *ConsumeTutorialMessage::GetName()
 {
@@ -2005,7 +1849,6 @@ ECBase::ECString *ConsumeTutorialMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00773050_CycleFullScreenGUILeftMessage_InitType.cpp
 // FUNCTION: 0x00773050
 void CycleFullScreenGUILeftMessage::InitType()
 {
@@ -2015,14 +1858,12 @@ void CycleFullScreenGUILeftMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077BE60_CycleFullScreenGUILeftMessage_Clone.cpp
 // FUNCTION: 0x0077BE60
 Messages::Message *CycleFullScreenGUILeftMessage::Clone()
 {
     return new CycleFullScreenGUILeftMessage(*this);
 }
 
-// From src/Messaging/0x0077BED0_CycleFullScreenGUILeftMessage_GetName.cpp
 // FUNCTION: 0x0077BED0
 ECBase::ECString *CycleFullScreenGUILeftMessage::GetName()
 {
@@ -2030,14 +1871,12 @@ ECBase::ECString *CycleFullScreenGUILeftMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007730B0_CycleFullScreenGUIRightMessage_GetType.cpp
 // FUNCTION: 0x007730B0
 Messages::ClassInfo *CycleFullScreenGUIRightMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007730F0_CycleFullScreenGUIRightMessage_InitType.cpp
 // FUNCTION: 0x007730F0
 void CycleFullScreenGUIRightMessage::InitType()
 {
@@ -2047,14 +1886,12 @@ void CycleFullScreenGUIRightMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077BF40_CycleFullScreenGUIRightMessage_Clone.cpp
 // FUNCTION: 0x0077BF40
 Messages::Message *CycleFullScreenGUIRightMessage::Clone()
 {
     return new CycleFullScreenGUIRightMessage(*this);
 }
 
-// From src/Messaging/0x0077BFB0_CycleFullScreenGUIRightMessage_GetName.cpp
 // FUNCTION: 0x0077BFB0
 ECBase::ECString *CycleFullScreenGUIRightMessage::GetName()
 {
@@ -2082,14 +1919,12 @@ void GUICursorScrollDownMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00773150_SetSaveLoadModeMessage_GetType.cpp
 // FUNCTION: 0x00773150
 Messages::ClassInfo *SetSaveLoadModeMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00773190_SetSaveLoadModeMessage_InitType.cpp
 // FUNCTION: 0x00773190
 void SetSaveLoadModeMessage::InitType()
 {
@@ -2099,14 +1934,12 @@ void SetSaveLoadModeMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077C020_SetSaveLoadModeMessage_Clone.cpp
 // FUNCTION: 0x0077C020
 Messages::Message *SetSaveLoadModeMessage::Clone()
 {
     return new SetSaveLoadModeMessage(*this);
 }
 
-// From src/Messaging/0x0077C090_SetSaveLoadModeMessage_GetName.cpp
 // FUNCTION: 0x0077C090
 ECBase::ECString *SetSaveLoadModeMessage::GetName()
 {
@@ -2114,14 +1947,12 @@ ECBase::ECString *SetSaveLoadModeMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007731F0_DeleteSaveGameMessage_GetType.cpp
 // FUNCTION: 0x007731F0
 Messages::ClassInfo *DeleteSaveGameMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00773230_DeleteSaveGameMessage_InitType.cpp
 // FUNCTION: 0x00773230
 void DeleteSaveGameMessage::InitType()
 {
@@ -2131,14 +1962,12 @@ void DeleteSaveGameMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077C100_DeleteSaveGameMessage_Clone.cpp
 // FUNCTION: 0x0077C100
 Messages::Message *DeleteSaveGameMessage::Clone()
 {
     return new DeleteSaveGameMessage(*this);
 }
 
-// From src/Messaging/0x0077C170_DeleteSaveGameMessage_GetName.cpp
 // FUNCTION: 0x0077C170
 ECBase::ECString *DeleteSaveGameMessage::GetName()
 {
@@ -2166,14 +1995,12 @@ void ActivateLinearTargetModeMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00773290_SaveKeyFrameMessage_GetType.cpp
 // FUNCTION: 0x00773290
 Messages::ClassInfo *SaveKeyFrameMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007732D0_SaveKeyFrameMessage_InitType.cpp
 // FUNCTION: 0x007732D0
 void SaveKeyFrameMessage::InitType()
 {
@@ -2183,14 +2010,12 @@ void SaveKeyFrameMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077C1E0_SaveKeyFrameMessage_Clone.cpp
 // FUNCTION: 0x0077C1E0
 Messages::Message *SaveKeyFrameMessage::Clone()
 {
     return new SaveKeyFrameMessage(*this);
 }
 
-// From src/Messaging/0x0077C250_SaveKeyFrameMessage_GetName.cpp
 // FUNCTION: 0x0077C250
 ECBase::ECString *SaveKeyFrameMessage::GetName()
 {
@@ -2198,7 +2023,6 @@ ECBase::ECString *SaveKeyFrameMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00773330_RefreshHeroesMessage_InitType.cpp
 // FUNCTION: 0x00773330
 void RefreshHeroesMessage::InitType()
 {
@@ -2221,7 +2045,6 @@ ECBase::ECString *RefreshHeroesMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00773390_RefreshHeroesForImportMessage_InitType.cpp
 // FUNCTION: 0x00773390
 void RefreshHeroesForImportMessage::InitType()
 {
@@ -2231,14 +2054,12 @@ void RefreshHeroesForImportMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077C3A0_RefreshHeroesForImportMessage_Clone.cpp
 // FUNCTION: 0x0077C3A0
 Messages::Message *RefreshHeroesForImportMessage::Clone()
 {
     return new RefreshHeroesForImportMessage(*this);
 }
 
-// From src/Messaging/0x0077C410_RefreshHeroesForImportMessage_GetName.cpp
 // FUNCTION: 0x0077C410
 ECBase::ECString *RefreshHeroesForImportMessage::GetName()
 {
@@ -2266,7 +2087,6 @@ void ActivateAnalogTargetModeMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x007733F0_SelectHeroMessage_InitType.cpp
 // FUNCTION: 0x007733F0
 void SelectHeroMessage::InitType()
 {
@@ -2276,14 +2096,12 @@ void SelectHeroMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077C480_SelectHeroMessage_Clone.cpp
 // FUNCTION: 0x0077C480
 Messages::Message *SelectHeroMessage::Clone()
 {
     return new SelectHeroMessage(*this);
 }
 
-// From src/Messaging/0x0077C4F0_SelectHeroMessage_GetName.cpp
 // FUNCTION: 0x0077C4F0
 ECBase::ECString *SelectHeroMessage::GetName()
 {
@@ -2291,14 +2109,12 @@ ECBase::ECString *SelectHeroMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00773450_DeleteHeroMessage_GetType.cpp
 // FUNCTION: 0x00773450
 Messages::ClassInfo *DeleteHeroMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00773490_DeleteHeroMessage_InitType.cpp
 // FUNCTION: 0x00773490
 void DeleteHeroMessage::InitType()
 {
@@ -2308,14 +2124,12 @@ void DeleteHeroMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077C560_DeleteHeroMessage_Clone.cpp
 // FUNCTION: 0x0077C560
 Messages::Message *DeleteHeroMessage::Clone()
 {
     return new DeleteHeroMessage(*this);
 }
 
-// From src/Messaging/0x0077C5D0_DeleteHeroMessage_GetName.cpp
 // FUNCTION: 0x0077C5D0
 ECBase::ECString *DeleteHeroMessage::GetName()
 {
@@ -2323,7 +2137,6 @@ ECBase::ECString *DeleteHeroMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007734F0_UpdateHeroAppearanceMessage_InitType.cpp
 // FUNCTION: 0x007734F0
 void UpdateHeroAppearanceMessage::InitType()
 {
@@ -2333,14 +2146,12 @@ void UpdateHeroAppearanceMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077C640_UpdateHeroAppearanceMessage_Clone.cpp
 // FUNCTION: 0x0077C640
 Messages::Message *UpdateHeroAppearanceMessage::Clone()
 {
     return new UpdateHeroAppearanceMessage(*this);
 }
 
-// From src/Messaging/0x0077C6C0_UpdateHeroAppearanceMessage_GetName.cpp
 // FUNCTION: 0x0077C6C0
 ECBase::ECString *UpdateHeroAppearanceMessage::GetName()
 {
@@ -2370,7 +2181,6 @@ void SkipDialogMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SelectResponseMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00773550_UpdateHeroAppearanceMessage_Read.cpp
 // FUNCTION: 0x00773550
 void UpdateHeroAppearanceMessage::Read(Messages::DataStream *stream)
 {
@@ -2379,7 +2189,6 @@ void UpdateHeroAppearanceMessage::Read(Messages::DataStream *stream)
     stream->ReadUInt32(&this->refreshSaveList);
 }
 
-// From src/Messaging/0x00773590_ImportHeroMessage_InitType.cpp
 // FUNCTION: 0x00773590
 void ImportHeroMessage::InitType()
 {
@@ -2389,14 +2198,12 @@ void ImportHeroMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077C730_ImportHeroMessage_Clone.cpp
 // FUNCTION: 0x0077C730
 Messages::Message *ImportHeroMessage::Clone()
 {
     return new ImportHeroMessage(*this);
 }
 
-// From src/Messaging/0x0077C7A0_ImportHeroMessage_GetName.cpp
 // FUNCTION: 0x0077C7A0
 ECBase::ECString *ImportHeroMessage::GetName()
 {
@@ -2411,7 +2218,6 @@ void CraftItemMessage::Read(Messages::DataStream *input)
     input->ReadUInt32(&objectId);
 }
 
-// From src/Messaging/0x00773620_UsePlotActionMessage_GetType.cpp
 // FUNCTION: 0x00773620
 Messages::ClassInfo *UsePlotActionMessage::GetType() const
 {
@@ -2451,7 +2257,6 @@ void SelectResponseMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo RequestTargetMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00773660_UsePlotActionMessage_InitType.cpp
 // FUNCTION: 0x00773660
 void UsePlotActionMessage::InitType()
 {
@@ -2461,14 +2266,12 @@ void UsePlotActionMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077C810_UsePlotActionMessage_Clone.cpp
 // FUNCTION: 0x0077C810
 Messages::Message *UsePlotActionMessage::Clone()
 {
     return new UsePlotActionMessage(*this);
 }
 
-// From src/Messaging/0x0077C880_UsePlotActionMessage_GetName.cpp
 // FUNCTION: 0x0077C880
 ECBase::ECString *UsePlotActionMessage::GetName()
 {
@@ -2476,7 +2279,6 @@ ECBase::ECString *UsePlotActionMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007736C0_AcquireItemMessage_InitType.cpp
 // FUNCTION: 0x007736C0
 void AcquireItemMessage::InitType()
 {
@@ -2486,14 +2288,12 @@ void AcquireItemMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077C8F0_AcquireItemMessage_Clone.cpp
 // FUNCTION: 0x0077C8F0
 Messages::Message *AcquireItemMessage::Clone()
 {
     return new AcquireItemMessage(*this);
 }
 
-// From src/Messaging/0x0077C960_AcquireItemMessage_GetName.cpp
 // FUNCTION: 0x0077C960
 ECBase::ECString *AcquireItemMessage::GetName()
 {
@@ -2501,14 +2301,12 @@ ECBase::ECString *AcquireItemMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00773720_AcquireAllItemsMessage_GetType.cpp
 // FUNCTION: 0x00773720
 Messages::ClassInfo *AcquireAllItemsMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00773760_AcquireAllItemsMessage_InitType.cpp
 // FUNCTION: 0x00773760
 void AcquireAllItemsMessage::InitType()
 {
@@ -2518,7 +2316,6 @@ void AcquireAllItemsMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077C9D0_AcquireAllItemsMessage_Clone.cpp
 // FUNCTION: 0x0077C9D0
 Messages::Message *AcquireAllItemsMessage::Clone()
 {
@@ -2526,7 +2323,6 @@ Messages::Message *AcquireAllItemsMessage::Clone()
     return p;
 }
 
-// From src/Messaging/0x0077CA40_AcquireAllItemsMessage_GetName.cpp
 // FUNCTION: 0x0077CA40
 ECBase::ECString *AcquireAllItemsMessage::GetName()
 {
@@ -2563,7 +2359,6 @@ void RequestTargetMessage::Read(Messages::DataStream *input)
 
 Messages::ClassInfo PerformAbilityMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007737C0_DropItemMessage_InitType.cpp
 // FUNCTION: 0x007737C0
 void DropItemMessage::InitType()
 {
@@ -2573,7 +2368,6 @@ void DropItemMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077CAB0_DropItemMessage_Clone.cpp
 // FUNCTION: 0x0077CAB0
 Messages::Message *DropItemMessage::Clone()
 {
@@ -2581,7 +2375,6 @@ Messages::Message *DropItemMessage::Clone()
     return p;
 }
 
-// From src/Messaging/0x0077CB20_DropItemMessage_GetName.cpp
 // FUNCTION: 0x0077CB20
 ECBase::ECString *DropItemMessage::GetName()
 {
@@ -2589,14 +2382,12 @@ ECBase::ECString *DropItemMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00773820_EquipItemMessage_GetType.cpp
 // FUNCTION: 0x00773820
 Messages::ClassInfo *EquipItemMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00773860_EquipItemMessage_InitType.cpp
 // FUNCTION: 0x00773860
 void EquipItemMessage::InitType()
 {
@@ -2606,14 +2397,12 @@ void EquipItemMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077CB90_EquipItemMessage_Clone.cpp
 // FUNCTION: 0x0077CB90
 Messages::Message *EquipItemMessage::Clone()
 {
     return new EquipItemMessage(*this);
 }
 
-// From src/Messaging/0x0077CC00_EquipItemMessage_GetName.cpp
 // FUNCTION: 0x0077CC00
 ECBase::ECString *EquipItemMessage::GetName()
 {
@@ -2650,7 +2439,6 @@ void PerformAbilityMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo GiftItemMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007738F0_UnequipItemMessage_InitType.cpp
 // FUNCTION: 0x007738F0
 void UnequipItemMessage::InitType()
 {
@@ -2660,14 +2448,12 @@ void UnequipItemMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077CC70_UnequipItemMessage_Clone.cpp
 // FUNCTION: 0x0077CC70
 Messages::Message *UnequipItemMessage::Clone()
 {
     return new UnequipItemMessage(*this);
 }
 
-// From src/Messaging/0x0077CCE0_UnequipItemMessage_GetName.cpp
 // FUNCTION: 0x0077CCE0
 ECBase::ECString *UnequipItemMessage::GetName()
 {
@@ -2675,14 +2461,12 @@ ECBase::ECString *UnequipItemMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00773950_SwitchWeaponSetNowMessage_GetType.cpp
 // FUNCTION: 0x00773950
 Messages::ClassInfo *SwitchWeaponSetNowMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00773990_SwitchWeaponSetNowMessage_InitType.cpp
 // FUNCTION: 0x00773990
 void SwitchWeaponSetNowMessage::InitType()
 {
@@ -2692,14 +2476,12 @@ void SwitchWeaponSetNowMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077CD50_SwitchWeaponSetNowMessage_Clone.cpp
 // FUNCTION: 0x0077CD50
 Messages::Message *SwitchWeaponSetNowMessage::Clone()
 {
     return new SwitchWeaponSetNowMessage(*this);
 }
 
-// From src/Messaging/0x0077CDC0_SwitchWeaponSetNowMessage_GetName.cpp
 // FUNCTION: 0x0077CDC0
 ECBase::ECString *SwitchWeaponSetNowMessage::GetName()
 {
@@ -2707,14 +2489,12 @@ ECBase::ECString *SwitchWeaponSetNowMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007739F0_DisplayContextMenuMessage_GetType.cpp
 // FUNCTION: 0x007739F0
 Messages::ClassInfo *DisplayContextMenuMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00773A30_DisplayContextMenuMessage_InitType.cpp
 // FUNCTION: 0x00773A30
 void DisplayContextMenuMessage::InitType()
 {
@@ -2724,14 +2504,12 @@ void DisplayContextMenuMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077CE30_DisplayContextMenuMessage_Clone.cpp
 // FUNCTION: 0x0077CE30
 Messages::Message *DisplayContextMenuMessage::Clone()
 {
     return new DisplayContextMenuMessage(*this);
 }
 
-// From src/Messaging/0x0077CEA0_DisplayContextMenuMessage_GetName.cpp
 // FUNCTION: 0x0077CEA0
 ECBase::ECString *DisplayContextMenuMessage::GetName()
 {
@@ -2761,14 +2539,12 @@ void GiftItemMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo IsValidTargetMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00773A90_HideContextMenuMessage_GetType.cpp
 // FUNCTION: 0x00773A90
 Messages::ClassInfo *HideContextMenuMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00773AD0_HideContextMenuMessage_InitType.cpp
 // FUNCTION: 0x00773AD0
 void HideContextMenuMessage::InitType()
 {
@@ -2778,14 +2554,12 @@ void HideContextMenuMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077CF10_HideContextMenuMessage_Clone.cpp
 // FUNCTION: 0x0077CF10
 Messages::Message *HideContextMenuMessage::Clone()
 {
     return new HideContextMenuMessage(*this);
 }
 
-// From src/Messaging/0x0077CF80_HideContextMenuMessage_GetName.cpp
 // FUNCTION: 0x0077CF80
 ECBase::ECString *HideContextMenuMessage::GetName()
 {
@@ -2793,14 +2567,12 @@ ECBase::ECString *HideContextMenuMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00773B30_PerformUseObjectMessage_GetType.cpp
 // FUNCTION: 0x00773B30
 Messages::ClassInfo *PerformUseObjectMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00773B70_PerformUseObjectMessage_InitType.cpp
 // FUNCTION: 0x00773B70
 void PerformUseObjectMessage::InitType()
 {
@@ -2810,14 +2582,12 @@ void PerformUseObjectMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077CFF0_PerformUseObjectMessage_Clone.cpp
 // FUNCTION: 0x0077CFF0
 Messages::Message *PerformUseObjectMessage::Clone()
 {
     return new PerformUseObjectMessage(*this);
 }
 
-// From src/Messaging/0x0077D070_PerformUseObjectMessage_GetName.cpp
 // FUNCTION: 0x0077D070
 ECBase::ECString *PerformUseObjectMessage::GetName()
 {
@@ -2855,7 +2625,6 @@ void IsValidTargetMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SelectNextHostileTargetMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00773C10_InventoryClosedMessage_InitType.cpp
 // FUNCTION: 0x00773C10
 void InventoryClosedMessage::InitType()
 {
@@ -2865,14 +2634,12 @@ void InventoryClosedMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077D0E0_InventoryClosedMessage_Clone.cpp
 // FUNCTION: 0x0077D0E0
 Messages::Message *InventoryClosedMessage::Clone()
 {
     return new InventoryClosedMessage(*this);
 }
 
-// From src/Messaging/0x0077D150_InventoryClosedMessage_GetName.cpp
 // FUNCTION: 0x0077D150
 ECBase::ECString *InventoryClosedMessage::GetName()
 {
@@ -2880,14 +2647,12 @@ ECBase::ECString *InventoryClosedMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00773C70_SelectCharacterMessage_GetType.cpp
 // FUNCTION: 0x00773C70
 Messages::ClassInfo *SelectCharacterMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00773CB0_SelectCharacterMessage_InitType.cpp
 // FUNCTION: 0x00773CB0
 void SelectCharacterMessage::InitType()
 {
@@ -2897,14 +2662,12 @@ void SelectCharacterMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077D1C0_SelectCharacterMessage_Clone.cpp
 // FUNCTION: 0x0077D1C0
 Messages::Message *SelectCharacterMessage::Clone()
 {
     return new SelectCharacterMessage(*this);
 }
 
-// From src/Messaging/0x0077D230_SelectCharacterMessage_GetName.cpp
 // FUNCTION: 0x0077D230
 ECBase::ECString *SelectCharacterMessage::GetName()
 {
@@ -2912,7 +2675,6 @@ ECBase::ECString *SelectCharacterMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00773D10_SelectNextCharacterMessage_GetType.cpp
 // FUNCTION: 0x00773D10
 Messages::ClassInfo *SelectNextCharacterMessage::GetType() const
 {
@@ -2941,7 +2703,6 @@ void SelectNextHostileTargetMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SelectPreviousHostileTargetMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00773D50_SelectNextCharacterMessage_InitType.cpp
 // FUNCTION: 0x00773D50
 void SelectNextCharacterMessage::InitType()
 {
@@ -2951,14 +2712,12 @@ void SelectNextCharacterMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077D2A0_SelectNextCharacterMessage_Clone.cpp
 // FUNCTION: 0x0077D2A0
 Messages::Message *SelectNextCharacterMessage::Clone()
 {
     return new SelectNextCharacterMessage(*this);
 }
 
-// From src/Messaging/0x0077D310_SelectNextCharacterMessage_GetName.cpp
 // FUNCTION: 0x0077D310
 ECBase::ECString *SelectNextCharacterMessage::GetName()
 {
@@ -2966,14 +2725,12 @@ ECBase::ECString *SelectNextCharacterMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00773DB0_SelectPreviousCharacterMessage_GetType.cpp
 // FUNCTION: 0x00773DB0
 Messages::ClassInfo *SelectPreviousCharacterMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00773DF0_SelectPreviousCharacterMessage_InitType.cpp
 // FUNCTION: 0x00773DF0
 void SelectPreviousCharacterMessage::InitType()
 {
@@ -2983,7 +2740,6 @@ void SelectPreviousCharacterMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077D380_SelectPreviousCharacterMessage_Clone.cpp
 // FUNCTION: 0x0077D380
 Messages::Message *SelectPreviousCharacterMessage::Clone()
 {
@@ -2991,7 +2747,6 @@ Messages::Message *SelectPreviousCharacterMessage::Clone()
     return p;
 }
 
-// From src/Messaging/0x0077D3F0_SelectPreviousCharacterMessage_GetName.cpp
 // FUNCTION: 0x0077D3F0
 ECBase::ECString *SelectPreviousCharacterMessage::GetName()
 {
@@ -2999,7 +2754,6 @@ ECBase::ECString *SelectPreviousCharacterMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00773E50_ToggleFullPartySelectMessage_GetType.cpp
 // FUNCTION: 0x00773E50
 Messages::ClassInfo *ToggleFullPartySelectMessage::GetType() const
 {
@@ -3028,7 +2782,6 @@ void SelectPreviousHostileTargetMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SelectNextUsableObjectMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00773E90_ToggleFullPartySelectMessage_InitType.cpp
 // FUNCTION: 0x00773E90
 void ToggleFullPartySelectMessage::InitType()
 {
@@ -3038,14 +2791,12 @@ void ToggleFullPartySelectMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077D460_ToggleFullPartySelectMessage_Clone.cpp
 // FUNCTION: 0x0077D460
 Messages::Message *ToggleFullPartySelectMessage::Clone()
 {
     return new ToggleFullPartySelectMessage(*this);
 }
 
-// From src/Messaging/0x0077D4D0_ToggleFullPartySelectMessage_GetName.cpp
 // FUNCTION: 0x0077D4D0
 ECBase::ECString *ToggleFullPartySelectMessage::GetName()
 {
@@ -3053,14 +2804,12 @@ ECBase::ECString *ToggleFullPartySelectMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00773EF0_ToggleHoldPartyMessage_GetType.cpp
 // FUNCTION: 0x00773EF0
 Messages::ClassInfo *ToggleHoldPartyMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00773F30_ToggleHoldPartyMessage_InitType.cpp
 // FUNCTION: 0x00773F30
 void ToggleHoldPartyMessage::InitType()
 {
@@ -3070,14 +2819,12 @@ void ToggleHoldPartyMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077D540_ToggleHoldPartyMessage_Clone.cpp
 // FUNCTION: 0x0077D540
 Messages::Message *ToggleHoldPartyMessage::Clone()
 {
     return new ToggleHoldPartyMessage(*this);
 }
 
-// From src/Messaging/0x0077D5B0_ToggleHoldPartyMessage_GetName.cpp
 // FUNCTION: 0x0077D5B0
 ECBase::ECString *ToggleHoldPartyMessage::GetName()
 {
@@ -3085,7 +2832,6 @@ ECBase::ECString *ToggleHoldPartyMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00773F90_SelectPartyMemberUnderCursorMessage_GetType.cpp
 // FUNCTION: 0x00773F90
 Messages::ClassInfo *SelectPartyMemberUnderCursorMessage::GetType() const
 {
@@ -3125,14 +2871,12 @@ void SelectPartyMemberUnderCursorMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077D620_SelectPartyMemberUnderCursorMessage_Clone.cpp
 // FUNCTION: 0x0077D620
 Messages::Message *SelectPartyMemberUnderCursorMessage::Clone()
 {
     return new SelectPartyMemberUnderCursorMessage(*this);
 }
 
-// From src/Messaging/0x0077D690_SelectPartyMemberUnderCursorMessage_GetName.cpp
 // FUNCTION: 0x0077D690
 ECBase::ECString *SelectPartyMemberUnderCursorMessage::GetName()
 {
@@ -3146,14 +2890,12 @@ void IsValidTargetMessage::Read(Messages::DataStream *stream)
     stream->ReadBool(&isValidTarget);
 }
 
-// From src/Messaging/0x00774050_SelectHostileUnderCursorMessage_GetType.cpp
 // FUNCTION: 0x00774050
 Messages::ClassInfo *SelectHostileUnderCursorMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00774090_SelectHostileUnderCursorMessage_InitType.cpp
 // FUNCTION: 0x00774090
 void SelectHostileUnderCursorMessage::InitType()
 {
@@ -3163,14 +2905,12 @@ void SelectHostileUnderCursorMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077D700_SelectHostileUnderCursorMessage_Clone.cpp
 // FUNCTION: 0x0077D700
 Messages::Message *SelectHostileUnderCursorMessage::Clone()
 {
     return new SelectHostileUnderCursorMessage(*this);
 }
 
-// From src/Messaging/0x0077D770_SelectHostileUnderCursorMessage_GetName.cpp
 // FUNCTION: 0x0077D770
 ECBase::ECString *SelectHostileUnderCursorMessage::GetName()
 {
@@ -3205,14 +2945,12 @@ void SelectPreviousUsableObjectMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SelectNextCreatureTargetMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007740F0_CenterOnObjectUnderCursorMessage_GetType.cpp
 // FUNCTION: 0x007740F0
 Messages::ClassInfo *CenterOnObjectUnderCursorMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00774130_CenterOnObjectUnderCursorMessage_InitType.cpp
 // FUNCTION: 0x00774130
 void CenterOnObjectUnderCursorMessage::InitType()
 {
@@ -3222,14 +2960,12 @@ void CenterOnObjectUnderCursorMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077D7E0_CenterOnObjectUnderCursorMessage_Clone.cpp
 // FUNCTION: 0x0077D7E0
 Messages::Message *CenterOnObjectUnderCursorMessage::Clone()
 {
     return new CenterOnObjectUnderCursorMessage(*this);
 }
 
-// From src/Messaging/0x0077D850_CenterOnObjectUnderCursorMessage_GetName.cpp
 // FUNCTION: 0x0077D850
 ECBase::ECString *CenterOnObjectUnderCursorMessage::GetName()
 {
@@ -3237,14 +2973,12 @@ ECBase::ECString *CenterOnObjectUnderCursorMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00774190_CenterOnMainPartyMemberMessage_GetType.cpp
 // FUNCTION: 0x00774190
 Messages::ClassInfo *CenterOnMainPartyMemberMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007741D0_CenterOnMainPartyMemberMessage_InitType.cpp
 // FUNCTION: 0x007741D0
 void CenterOnMainPartyMemberMessage::InitType()
 {
@@ -3254,14 +2988,12 @@ void CenterOnMainPartyMemberMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077D8C0_CenterOnMainPartyMemberMessage_Clone.cpp
 // FUNCTION: 0x0077D8C0
 Messages::Message *CenterOnMainPartyMemberMessage::Clone()
 {
     return new CenterOnMainPartyMemberMessage(*this);
 }
 
-// From src/Messaging/0x0077D930_CenterOnMainPartyMemberMessage_GetName.cpp
 // FUNCTION: 0x0077D930
 ECBase::ECString *CenterOnMainPartyMemberMessage::GetName()
 {
@@ -3291,14 +3023,12 @@ void SelectNextCreatureTargetMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SelectPreviousCreatureTargetMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00774230_CenterOnObjectMessage_GetType.cpp
 // FUNCTION: 0x00774230
 Messages::ClassInfo *CenterOnObjectMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00774270_CenterOnObjectMessage_InitType.cpp
 // FUNCTION: 0x00774270
 void CenterOnObjectMessage::InitType()
 {
@@ -3308,14 +3038,12 @@ void CenterOnObjectMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077D9A0_CenterOnObjectMessage_Clone.cpp
 // FUNCTION: 0x0077D9A0
 Messages::Message *CenterOnObjectMessage::Clone()
 {
     return new CenterOnObjectMessage(*this);
 }
 
-// From src/Messaging/0x0077DA10_CenterOnObjectMessage_GetName.cpp
 // FUNCTION: 0x0077DA10
 ECBase::ECString *CenterOnObjectMessage::GetName()
 {
@@ -3323,14 +3051,12 @@ ECBase::ECString *CenterOnObjectMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007742D0_AcceptChantersQuestMessage_GetType.cpp
 // FUNCTION: 0x007742D0
 Messages::ClassInfo *AcceptChantersQuestMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00774310_AcceptChantersQuestMessage_InitType.cpp
 // FUNCTION: 0x00774310
 void AcceptChantersQuestMessage::InitType()
 {
@@ -3340,14 +3066,12 @@ void AcceptChantersQuestMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077DA80_AcceptChantersQuestMessage_Clone.cpp
 // FUNCTION: 0x0077DA80
 Messages::Message *AcceptChantersQuestMessage::Clone()
 {
     return new AcceptChantersQuestMessage(*this);
 }
 
-// From src/Messaging/0x0077DAF0_AcceptChantersQuestMessage_GetName.cpp
 // FUNCTION: 0x0077DAF0
 ECBase::ECString *AcceptChantersQuestMessage::GetName()
 {
@@ -3375,14 +3099,12 @@ void SelectPreviousCreatureTargetMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00774370_ClearChanterBoardMessage_GetType.cpp
 // FUNCTION: 0x00774370
 Messages::ClassInfo *ClearChanterBoardMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007743B0_ClearChanterBoardMessage_InitType.cpp
 // FUNCTION: 0x007743B0
 void ClearChanterBoardMessage::InitType()
 {
@@ -3392,14 +3114,12 @@ void ClearChanterBoardMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077DB60_ClearChanterBoardMessage_Clone.cpp
 // FUNCTION: 0x0077DB60
 Messages::Message *ClearChanterBoardMessage::Clone()
 {
     return new ClearChanterBoardMessage(*this);
 }
 
-// From src/Messaging/0x0077DBD0_ClearChanterBoardMessage_GetName.cpp
 // FUNCTION: 0x0077DBD0
 ECBase::ECString *ClearChanterBoardMessage::GetName()
 {
@@ -3407,7 +3127,6 @@ ECBase::ECString *ClearChanterBoardMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00774410_ApplyPartyPickerChangesMessage_GetType.cpp
 // FUNCTION: 0x00774410
 Messages::ClassInfo *ApplyPartyPickerChangesMessage::GetType() const
 {
@@ -3416,7 +3135,6 @@ Messages::ClassInfo *ApplyPartyPickerChangesMessage::GetType() const
 
 Messages::ClassInfo ToggleFullScreenGUIMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00774450_ApplyPartyPickerChangesMessage_InitType.cpp
 // FUNCTION: 0x00774450
 void ApplyPartyPickerChangesMessage::InitType()
 {
@@ -3426,14 +3144,12 @@ void ApplyPartyPickerChangesMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077DC40_ApplyPartyPickerChangesMessage_Clone.cpp
 // FUNCTION: 0x0077DC40
 Messages::Message *ApplyPartyPickerChangesMessage::Clone()
 {
     return new ApplyPartyPickerChangesMessage(*this);
 }
 
-// From src/Messaging/0x0077DCB0_ApplyPartyPickerChangesMessage_GetName.cpp
 // FUNCTION: 0x0077DCB0
 ECBase::ECString *ApplyPartyPickerChangesMessage::GetName()
 {
@@ -3441,14 +3157,12 @@ ECBase::ECString *ApplyPartyPickerChangesMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007744B0_MakeDonationMessage_GetType.cpp
 // FUNCTION: 0x007744B0
 Messages::ClassInfo *MakeDonationMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007744F0_MakeDonationMessage_InitType.cpp
 // FUNCTION: 0x007744F0
 void MakeDonationMessage::InitType()
 {
@@ -3458,14 +3172,12 @@ void MakeDonationMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077DD20_MakeDonationMessage_Clone.cpp
 // FUNCTION: 0x0077DD20
 Messages::Message *MakeDonationMessage::Clone()
 {
     return new MakeDonationMessage(*this);
 }
 
-// From src/Messaging/0x0077DD90_MakeDonationMessage_GetName.cpp
 // FUNCTION: 0x0077DD90
 ECBase::ECString *MakeDonationMessage::GetName()
 {
@@ -3480,7 +3192,6 @@ MarkCodexAsReadMessage::MarkCodexAsReadMessage()
 {
 }
 
-// From src/Messaging/0x007745B0_MarkCodexAsReadMessage_GetType.cpp
 // FUNCTION: 0x007745B0
 Messages::ClassInfo *MarkCodexAsReadMessage::GetType() const
 {
@@ -3520,7 +3231,6 @@ void ToggleFullScreenGUIMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo DisplayLastFullScreenGUIMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007745F0_MarkCodexAsReadMessage_InitType.cpp
 // FUNCTION: 0x007745F0
 void MarkCodexAsReadMessage::InitType()
 {
@@ -3530,14 +3240,12 @@ void MarkCodexAsReadMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077DE00_MarkCodexAsReadMessage_Clone.cpp
 // FUNCTION: 0x0077DE00
 Messages::Message *MarkCodexAsReadMessage::Clone()
 {
     return new MarkCodexAsReadMessage(*this);
 }
 
-// From src/Messaging/0x0077DE70_MarkCodexAsReadMessage_GetName.cpp
 // FUNCTION: 0x0077DE70
 ECBase::ECString *MarkCodexAsReadMessage::GetName()
 {
@@ -3547,14 +3255,12 @@ ECBase::ECString *MarkCodexAsReadMessage::GetName()
 
 // FUNCTION: 0x00774650 MarkCodexAsReadMessage::MarkCodexAsReadMessage
 
-// From src/Messaging/0x007746C0_MarkAllCodexAsReadMessage_GetType.cpp
 // FUNCTION: 0x007746C0
 Messages::ClassInfo *MarkAllCodexAsReadMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00774700_MarkAllCodexAsReadMessage_InitType.cpp
 // FUNCTION: 0x00774700
 void MarkAllCodexAsReadMessage::InitType()
 {
@@ -3564,14 +3270,12 @@ void MarkAllCodexAsReadMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077DEE0_MarkAllCodexAsReadMessage_Clone.cpp
 // FUNCTION: 0x0077DEE0
 Messages::Message *MarkAllCodexAsReadMessage::Clone()
 {
     return new MarkAllCodexAsReadMessage(*this);
 }
 
-// From src/Messaging/0x0077DF50_MarkAllCodexAsReadMessage_GetName.cpp
 // FUNCTION: 0x0077DF50
 ECBase::ECString *MarkAllCodexAsReadMessage::GetName()
 {
@@ -3606,14 +3310,12 @@ void DisplayLastFullScreenGUIMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo ToggleMainInterfaceMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00774760_PauseMessage_GetType.cpp
 // FUNCTION: 0x00774760
 Messages::ClassInfo *PauseMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007747A0_PauseMessage_InitType.cpp
 // FUNCTION: 0x007747A0
 void PauseMessage::InitType()
 {
@@ -3623,14 +3325,12 @@ void PauseMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077DFC0_PauseMessage_Clone.cpp
 // FUNCTION: 0x0077DFC0
 Messages::Message *PauseMessage::Clone()
 {
     return new PauseMessage(*this);
 }
 
-// From src/Messaging/0x0077E030_PauseMessage_GetName.cpp
 // FUNCTION: 0x0077E030
 ECBase::ECString *PauseMessage::GetName()
 {
@@ -3638,14 +3338,12 @@ ECBase::ECString *PauseMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00774800_UnpauseMessage_GetType.cpp
 // FUNCTION: 0x00774800
 Messages::ClassInfo *UnpauseMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00774840_UnpauseMessage_InitType.cpp
 // FUNCTION: 0x00774840
 void UnpauseMessage::InitType()
 {
@@ -3655,14 +3353,12 @@ void UnpauseMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077E0A0_UnpauseMessage_Clone.cpp
 // FUNCTION: 0x0077E0A0
 Messages::Message *UnpauseMessage::Clone()
 {
     return new UnpauseMessage(*this);
 }
 
-// From src/Messaging/0x0077E110_UnpauseMessage_GetName.cpp
 // FUNCTION: 0x0077E110
 ECBase::ECString *UnpauseMessage::GetName()
 {
@@ -3697,7 +3393,6 @@ void ToggleMainInterfaceMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo HideGUIScreenMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007748A0_UserTogglePauseMessage_InitType.cpp
 // FUNCTION: 0x007748A0
 void UserTogglePauseMessage::InitType()
 {
@@ -3707,14 +3402,12 @@ void UserTogglePauseMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077E180_UserTogglePauseMessage_Clone.cpp
 // FUNCTION: 0x0077E180
 Messages::Message *UserTogglePauseMessage::Clone()
 {
     return new UserTogglePauseMessage(*this);
 }
 
-// From src/Messaging/0x0077E1F0_UserTogglePauseMessage_GetName.cpp
 // FUNCTION: 0x0077E1F0
 ECBase::ECString *UserTogglePauseMessage::GetName()
 {
@@ -3729,7 +3422,6 @@ void HideGUIScreenMessage::Read(Messages::DataStream *stream)
     stream->ReadString(&screenNameStr);
 }
 
-// From src/Messaging/0x00774900_RefreshCreditEntriesMessage_InitType.cpp
 // FUNCTION: 0x00774900
 void RefreshCreditEntriesMessage::InitType()
 {
@@ -3739,14 +3431,12 @@ void RefreshCreditEntriesMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077E260_RefreshCreditEntriesMessage_Clone.cpp
 // FUNCTION: 0x0077E260
 Messages::Message *RefreshCreditEntriesMessage::Clone()
 {
     return new RefreshCreditEntriesMessage(*this);
 }
 
-// From src/Messaging/0x0077E2D0_RefreshCreditEntriesMessage_GetName.cpp
 // FUNCTION: 0x0077E2D0
 ECBase::ECString *RefreshCreditEntriesMessage::GetName()
 {
@@ -3763,7 +3453,6 @@ void PushGUIScreenMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo PopGUIScreenMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00774960_ShowCreditsMessage_InitType.cpp
 // FUNCTION: 0x00774960
 void ShowCreditsMessage::InitType()
 {
@@ -3773,14 +3462,12 @@ void ShowCreditsMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077E340_ShowCreditsMessage_Clone.cpp
 // FUNCTION: 0x0077E340
 Messages::Message *ShowCreditsMessage::Clone()
 {
     return new ShowCreditsMessage(*this);
 }
 
-// From src/Messaging/0x0077E3B0_ShowCreditsMessage_GetName.cpp
 // FUNCTION: 0x0077E3B0
 ECBase::ECString *ShowCreditsMessage::GetName()
 {
@@ -3794,7 +3481,6 @@ void AcquireItemMessage::Read(Messages::DataStream *stream)
     stream->ReadUInt32(&itemId);
 }
 
-// From src/Messaging/0x007749E0_RimLoadedMessage_RimLoadedMessage.cpp
 // FUNCTION: 0x007749E0
 RimLoadedMessage::RimLoadedMessage()
 {
@@ -3822,7 +3508,6 @@ void PopGUIScreenMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo ConsumeTutorialMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00774A40_RimLoadedMessage_InitType.cpp
 // FUNCTION: 0x00774A40
 void RimLoadedMessage::InitType()
 {
@@ -3832,14 +3517,12 @@ void RimLoadedMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077E420_RimLoadedMessage_Clone.cpp
 // FUNCTION: 0x0077E420
 Messages::Message *RimLoadedMessage::Clone()
 {
     return new RimLoadedMessage(*this);
 }
 
-// From src/Messaging/0x0077E490_RimLoadedMessage_GetName.cpp
 // FUNCTION: 0x0077E490
 ECBase::ECString *RimLoadedMessage::GetName()
 {
@@ -3849,13 +3532,11 @@ ECBase::ECString *RimLoadedMessage::GetName()
 
 // FUNCTION: 0x00774AA0 RimLoadedMessage::RimLoadedMessage
 
-// From src/Messaging/0x00774B10_RimUnloadedMessage_RimUnloadedMessage.cpp
 // FUNCTION: 0x00774B10
 RimUnloadedMessage::RimUnloadedMessage()
 {
 }
 
-// From src/Messaging/0x00774B70_RimUnloadedMessage_InitType.cpp
 // FUNCTION: 0x00774B70
 void RimUnloadedMessage::InitType()
 {
@@ -3893,14 +3574,12 @@ void ConsumeTutorialMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo CycleFullScreenGUILeftMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x0077E500_RimUnloadedMessage_Clone.cpp
 // FUNCTION: 0x0077E500
 Messages::Message *RimUnloadedMessage::Clone()
 {
     return new RimUnloadedMessage(*this);
 }
 
-// From src/Messaging/0x0077E570_RimUnloadedMessage_GetName.cpp
 // FUNCTION: 0x0077E570
 ECBase::ECString *RimUnloadedMessage::GetName()
 {
@@ -3910,7 +3589,6 @@ ECBase::ECString *RimUnloadedMessage::GetName()
 
 // FUNCTION: 0x00774BD0 RimUnloadedMessage::RimUnloadedMessage
 
-// From src/Messaging/0x00774C40_CameraZoomInMessage_InitType.cpp
 // FUNCTION: 0x00774C40
 void CameraZoomInMessage::InitType()
 {
@@ -3920,14 +3598,12 @@ void CameraZoomInMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077E5E0_CameraZoomInMessage_Clone.cpp
 // FUNCTION: 0x0077E5E0
 Messages::Message *CameraZoomInMessage::Clone()
 {
     return new CameraZoomInMessage(*this);
 }
 
-// From src/Messaging/0x0077E650_CameraZoomInMessage_GetName.cpp
 // FUNCTION: 0x0077E650
 ECBase::ECString *CameraZoomInMessage::GetName()
 {
@@ -3935,7 +3611,6 @@ ECBase::ECString *CameraZoomInMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00774CA0_CameraZoomOutMessage_InitType.cpp
 // FUNCTION: 0x00774CA0
 void CameraZoomOutMessage::InitType()
 {
@@ -3945,14 +3620,12 @@ void CameraZoomOutMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077E6C0_CameraZoomOutMessage_Clone.cpp
 // FUNCTION: 0x0077E6C0
 Messages::Message *CameraZoomOutMessage::Clone()
 {
     return new CameraZoomOutMessage(*this);
 }
 
-// From src/Messaging/0x0077E730_CameraZoomOutMessage_GetName.cpp
 // FUNCTION: 0x0077E730
 ECBase::ECString *CameraZoomOutMessage::GetName()
 {
@@ -4015,14 +3688,12 @@ ECBase::ECString *PerformAbilityOnTargetUnderCursorMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00774D60_CancelAbilityTargetingMessage_GetType.cpp
 // FUNCTION: 0x00774D60
 Messages::ClassInfo *CancelAbilityTargetingMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00774DA0_CancelAbilityTargetingMessage_InitType.cpp
 // FUNCTION: 0x00774DA0
 void CancelAbilityTargetingMessage::InitType()
 {
@@ -4032,14 +3703,12 @@ void CancelAbilityTargetingMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077E880_CancelAbilityTargetingMessage_Clone.cpp
 // FUNCTION: 0x0077E880
 Messages::Message *CancelAbilityTargetingMessage::Clone()
 {
     return new CancelAbilityTargetingMessage(*this);
 }
 
-// From src/Messaging/0x0077E8F0_CancelAbilityTargetingMessage_GetName.cpp
 // FUNCTION: 0x0077E8F0
 ECBase::ECString *CancelAbilityTargetingMessage::GetName()
 {
@@ -4124,7 +3793,6 @@ void PerformAbilityOnSelectedTargetMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077EA40_PerformAbilityOnSelectedTargetMessage_Clone.cpp
 // FUNCTION: 0x0077EA40
 Messages::Message *PerformAbilityOnSelectedTargetMessage::Clone()
 {
@@ -4140,7 +3808,6 @@ ECBase::ECString *PerformAbilityOnSelectedTargetMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00774F40_PerformAbilityOnPlayerMessage_GetType.cpp
 // FUNCTION: 0x00774F40
 Messages::ClassInfo *PerformAbilityOnPlayerMessage::GetType() const
 {
@@ -4175,7 +3842,6 @@ void SetSaveLoadModeMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo DeleteSaveGameMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00774F80_PerformAbilityOnPlayerMessage_InitType.cpp
 // FUNCTION: 0x00774F80
 void PerformAbilityOnPlayerMessage::InitType()
 {
@@ -4185,14 +3851,12 @@ void PerformAbilityOnPlayerMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077EB20_PerformAbilityOnPlayerMessage_Clone.cpp
 // FUNCTION: 0x0077EB20
 Messages::Message *PerformAbilityOnPlayerMessage::Clone()
 {
     return new PerformAbilityOnPlayerMessage(*this);
 }
 
-// From src/Messaging/0x0077EB90_PerformAbilityOnPlayerMessage_GetName.cpp
 // FUNCTION: 0x0077EB90
 ECBase::ECString *PerformAbilityOnPlayerMessage::GetName()
 {
@@ -4200,7 +3864,6 @@ ECBase::ECString *PerformAbilityOnPlayerMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00774FE0_DisplayFloatyMessage_DisplayFloatyMessage.cpp
 // FUNCTION: 0x00774FE0
 DisplayFloatyMessage::DisplayFloatyMessage() : objectId(0)
 {
@@ -4209,14 +3872,12 @@ DisplayFloatyMessage::DisplayFloatyMessage() : objectId(0)
     duration = 0.0f;
 }
 
-// From src/Messaging/0x00775050_ShowFloatyMessage_GetType.cpp
 // FUNCTION: 0x00775050
 Messages::ClassInfo *ShowFloatyMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00775090_ShowFloatyMessage_InitType.cpp
 // FUNCTION: 0x00775090
 void ShowFloatyMessage::InitType()
 {
@@ -4226,7 +3887,6 @@ void ShowFloatyMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077EC00_ShowFloatyMessage_Clone.cpp
 // FUNCTION: 0x0077EC00
 Messages::Message *ShowFloatyMessage::Clone()
 {
@@ -4234,7 +3894,6 @@ Messages::Message *ShowFloatyMessage::Clone()
     return p;
 }
 
-// From src/Messaging/0x0077EC70_ShowFloatyMessage_GetName.cpp
 // FUNCTION: 0x0077EC70
 ECBase::ECString *ShowFloatyMessage::GetName()
 {
@@ -4271,14 +3930,12 @@ void DeleteSaveGameMessage::Read(Messages::DataStream *input)
 
 Messages::ClassInfo SaveKeyFrameMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007750F0_HideFloatyMessage_GetType.cpp
 // FUNCTION: 0x007750F0
 Messages::ClassInfo *HideFloatyMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00775130_HideFloatyMessage_InitType.cpp
 // FUNCTION: 0x00775130
 void HideFloatyMessage::InitType()
 {
@@ -4288,14 +3945,12 @@ void HideFloatyMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077ECE0_HideFloatyMessage_Clone.cpp
 // FUNCTION: 0x0077ECE0
 Messages::Message *HideFloatyMessage::Clone()
 {
     return new HideFloatyMessage(*this);
 }
 
-// From src/Messaging/0x0077ED50_HideFloatyMessage_GetName.cpp
 // FUNCTION: 0x0077ED50
 ECBase::ECString *HideFloatyMessage::GetName()
 {
@@ -4303,14 +3958,12 @@ ECBase::ECString *HideFloatyMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00775190_ShowAllFloatiesMessage_GetType.cpp
 // FUNCTION: 0x00775190
 Messages::ClassInfo *ShowAllFloatiesMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007751D0_ShowAllFloatiesMessage_InitType.cpp
 // FUNCTION: 0x007751D0
 void ShowAllFloatiesMessage::InitType()
 {
@@ -4320,14 +3973,12 @@ void ShowAllFloatiesMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077EDC0_ShowAllFloatiesMessage_Clone.cpp
 // FUNCTION: 0x0077EDC0
 Messages::Message *ShowAllFloatiesMessage::Clone()
 {
     return new ShowAllFloatiesMessage(*this);
 }
 
-// From src/Messaging/0x0077EE30_ShowAllFloatiesMessage_GetName.cpp
 // FUNCTION: 0x0077EE30
 ECBase::ECString *ShowAllFloatiesMessage::GetName()
 {
@@ -4355,7 +4006,6 @@ void SaveKeyFrameMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00775230_HideAllFloatiesMessage_InitType.cpp
 // FUNCTION: 0x00775230
 void HideAllFloatiesMessage::InitType()
 {
@@ -4365,14 +4015,12 @@ void HideAllFloatiesMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077EEA0_HideAllFloatiesMessage_Clone.cpp
 // FUNCTION: 0x0077EEA0
 Messages::Message *HideAllFloatiesMessage::Clone()
 {
     return new HideAllFloatiesMessage(*this);
 }
 
-// From src/Messaging/0x0077EF10_HideAllFloatiesMessage_GetName.cpp
 // FUNCTION: 0x0077EF10
 ECBase::ECString *HideAllFloatiesMessage::GetName()
 {
@@ -4380,14 +4028,12 @@ ECBase::ECString *HideAllFloatiesMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00775290_SkipCutsceneMessage_GetType.cpp
 // FUNCTION: 0x00775290
 Messages::ClassInfo *SkipCutsceneMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007752D0_SkipCutsceneMessage_InitType.cpp
 // FUNCTION: 0x007752D0
 void SkipCutsceneMessage::InitType()
 {
@@ -4397,14 +4043,12 @@ void SkipCutsceneMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077EF80_SkipCutsceneMessage_Clone.cpp
 // FUNCTION: 0x0077EF80
 Messages::Message *SkipCutsceneMessage::Clone()
 {
     return new SkipCutsceneMessage(*this);
 }
 
-// From src/Messaging/0x0077EFF0_SkipCutsceneMessage_GetName.cpp
 // FUNCTION: 0x0077EFF0
 ECBase::ECString *SkipCutsceneMessage::GetName()
 {
@@ -4437,7 +4081,6 @@ void RefreshHeroesMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00775330_SkipMovieMessage_InitType.cpp
 // FUNCTION: 0x00775330
 void SkipMovieMessage::InitType()
 {
@@ -4447,14 +4090,12 @@ void SkipMovieMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077F060_SkipMovieMessage_Clone.cpp
 // FUNCTION: 0x0077F060
 Messages::Message *SkipMovieMessage::Clone()
 {
     return new SkipMovieMessage(*this);
 }
 
-// From src/Messaging/0x0077F0D0_SkipMovieMessage_GetName.cpp
 // FUNCTION: 0x0077F0D0
 ECBase::ECString *SkipMovieMessage::GetName()
 {
@@ -4462,7 +4103,6 @@ ECBase::ECString *SkipMovieMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00775390_ShutDownToStartMenuMessage_InitType.cpp
 // FUNCTION: 0x00775390
 void ShutDownToStartMenuMessage::InitType()
 {
@@ -4472,14 +4112,12 @@ void ShutDownToStartMenuMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077F140_ShutDownToStartMenuMessage_Clone.cpp
 // FUNCTION: 0x0077F140
 Messages::Message *ShutDownToStartMenuMessage::Clone()
 {
     return new ShutDownToStartMenuMessage(*this);
 }
 
-// From src/Messaging/0x0077F1B0_ShutDownToStartMenuMessage_GetName.cpp
 // FUNCTION: 0x0077F1B0
 ECBase::ECString *ShutDownToStartMenuMessage::GetName()
 {
@@ -4489,14 +4127,12 @@ ECBase::ECString *ShutDownToStartMenuMessage::GetName()
 
 Messages::ClassInfo DeleteHeroMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007753F0_LeftThumbstickMessage_GetType.cpp
 // FUNCTION: 0x007753F0
 Messages::ClassInfo *LeftThumbstickMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00775430_LeftThumbstickMessage_InitType.cpp
 // FUNCTION: 0x00775430
 void LeftThumbstickMessage::InitType()
 {
@@ -4506,14 +4142,12 @@ void LeftThumbstickMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077F220_LeftThumbstickMessage_Clone.cpp
 // FUNCTION: 0x0077F220
 Messages::Message *LeftThumbstickMessage::Clone()
 {
     return new LeftThumbstickMessage(*this);
 }
 
-// From src/Messaging/0x0077F290_LeftThumbstickMessage_GetName.cpp
 // FUNCTION: 0x0077F290
 ECBase::ECString *LeftThumbstickMessage::GetName()
 {
@@ -4521,14 +4155,12 @@ ECBase::ECString *LeftThumbstickMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00775490_RightThumbstickMessage_GetType.cpp
 // FUNCTION: 0x00775490
 Messages::ClassInfo *RightThumbstickMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007754D0_RightThumbstickMessage_InitType.cpp
 // FUNCTION: 0x007754D0
 void RightThumbstickMessage::InitType()
 {
@@ -4538,14 +4170,12 @@ void RightThumbstickMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077F300_RightThumbstickMessage_Clone.cpp
 // FUNCTION: 0x0077F300
 Messages::Message *RightThumbstickMessage::Clone()
 {
     return new RightThumbstickMessage(*this);
 }
 
-// From src/Messaging/0x0077F370_RightThumbstickMessage_GetName.cpp
 // FUNCTION: 0x0077F370
 ECBase::ECString *RightThumbstickMessage::GetName()
 {
@@ -4553,7 +4183,6 @@ ECBase::ECString *RightThumbstickMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00775530_TeleportPlayerMessage_GetType.cpp
 // FUNCTION: 0x00775530
 Messages::ClassInfo *TeleportPlayerMessage::GetType() const
 {
@@ -4582,7 +4211,6 @@ void DeleteHeroMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo UpdateHeroAppearanceMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00775570_TeleportPlayerMessage_InitType.cpp
 // FUNCTION: 0x00775570
 void TeleportPlayerMessage::InitType()
 {
@@ -4592,14 +4220,12 @@ void TeleportPlayerMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077F3E0_TeleportPlayerMessage_Clone.cpp
 // FUNCTION: 0x0077F3E0
 Messages::Message *TeleportPlayerMessage::Clone()
 {
     return new TeleportPlayerMessage(*this);
 }
 
-// From src/Messaging/0x0077F450_TeleportPlayerMessage_GetName.cpp
 // FUNCTION: 0x0077F450
 ECBase::ECString *TeleportPlayerMessage::GetName()
 {
@@ -4607,14 +4233,12 @@ ECBase::ECString *TeleportPlayerMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007755D0_DeathResurrectPartyMessage_GetType.cpp
 // FUNCTION: 0x007755D0
 Messages::ClassInfo *DeathResurrectPartyMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00775610_DeathResurrectPartyMessage_InitType.cpp
 // FUNCTION: 0x00775610
 void DeathResurrectPartyMessage::InitType()
 {
@@ -4624,14 +4248,12 @@ void DeathResurrectPartyMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077F4C0_DeathResurrectPartyMessage_Clone.cpp
 // FUNCTION: 0x0077F4C0
 Messages::Message *DeathResurrectPartyMessage::Clone()
 {
     return new DeathResurrectPartyMessage(*this);
 }
 
-// From src/Messaging/0x0077F530_DeathResurrectPartyMessage_GetName.cpp
 // FUNCTION: 0x0077F530
 ECBase::ECString *DeathResurrectPartyMessage::GetName()
 {
@@ -4639,7 +4261,6 @@ ECBase::ECString *DeathResurrectPartyMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00775670_ExitToStartMenuMessage_InitType.cpp
 // FUNCTION: 0x00775670
 void ExitToStartMenuMessage::InitType()
 {
@@ -4649,14 +4270,12 @@ void ExitToStartMenuMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077F5A0_ExitToStartMenuMessage_Clone.cpp
 // FUNCTION: 0x0077F5A0
 Messages::Message *ExitToStartMenuMessage::Clone()
 {
     return new ExitToStartMenuMessage(*this);
 }
 
-// From src/Messaging/0x0077F610_ExitToStartMenuMessage_GetName.cpp
 // FUNCTION: 0x0077F610
 ECBase::ECString *ExitToStartMenuMessage::GetName()
 {
@@ -4693,7 +4312,6 @@ SetClientOptionMessage::SetClientOptionMessage()
 {
 }
 
-// From src/Messaging/0x00775740_SetClientOptionMessage_InitType.cpp
 // FUNCTION: 0x00775740
 void SetClientOptionMessage::InitType()
 {
@@ -4703,7 +4321,6 @@ void SetClientOptionMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007757A0_SetClientOptionMessage_Read.cpp
 // FUNCTION: 0x007757A0
 void SetClientOptionMessage::Read(Messages::DataStream *stream)
 {
@@ -4740,14 +4357,12 @@ void ImportHeroMessage::Read(Messages::DataStream *input)
 
 Messages::ClassInfo UsePlotActionMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x0077F680_SetClientOptionMessage_Clone.cpp
 // FUNCTION: 0x0077F680
 Messages::Message *SetClientOptionMessage::Clone()
 {
     return new SetClientOptionMessage(*this);
 }
 
-// From src/Messaging/0x0077F6F0_SetClientOptionMessage_GetName.cpp
 // FUNCTION: 0x0077F6F0
 ECBase::ECString *SetClientOptionMessage::GetName()
 {
@@ -4759,7 +4374,6 @@ ECBase::ECString *SetClientOptionMessage::GetName()
 
 // FUNCTION: 0x00775850 SetClientOptionMessage::~SetClientOptionMessage
 
-// From src/Messaging/0x007758C0_RestoreDefaultsMessage_InitType.cpp
 // FUNCTION: 0x007758C0
 void RestoreDefaultsMessage::InitType()
 {
@@ -4769,14 +4383,12 @@ void RestoreDefaultsMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077F780_RestoreDefaultsMessage_Clone.cpp
 // FUNCTION: 0x0077F780
 Messages::Message *RestoreDefaultsMessage::Clone()
 {
     return new RestoreDefaultsMessage(*this);
 }
 
-// From src/Messaging/0x0077F7F0_RestoreDefaultsMessage_GetName.cpp
 // FUNCTION: 0x0077F7F0
 ECBase::ECString *RestoreDefaultsMessage::GetName()
 {
@@ -4784,7 +4396,6 @@ ECBase::ECString *RestoreDefaultsMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00775920_CharGenGoBackMessage_GetType.cpp
 // FUNCTION: 0x00775920
 Messages::ClassInfo *CharGenGoBackMessage::GetType() const
 {
@@ -4819,7 +4430,6 @@ void UsePlotActionMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo AcquireItemMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00775960_CharGenGoBackMessage_InitType.cpp
 // FUNCTION: 0x00775960
 void CharGenGoBackMessage::InitType()
 {
@@ -4829,7 +4439,6 @@ void CharGenGoBackMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077F860_CharGenGoBackMessage_Clone.cpp
 // FUNCTION: 0x0077F860
 Messages::Message *CharGenGoBackMessage::Clone()
 {
@@ -4838,7 +4447,6 @@ Messages::Message *CharGenGoBackMessage::Clone()
 
 // From
 // src/Messaging/0x00775850_SetClientOptionMessage_SetClientOptionMessage.cpp
-// From src/Messaging/0x0077F8D0_CharGenGoBackMessage_GetName.cpp
 // FUNCTION: 0x0077F8D0
 ECBase::ECString *CharGenGoBackMessage::GetName()
 {
@@ -4846,7 +4454,6 @@ ECBase::ECString *CharGenGoBackMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007759C0_HideAbilityHeaderMessage_InitType.cpp
 // FUNCTION: 0x007759C0
 void HideAbilityHeaderMessage::InitType()
 {
@@ -4856,14 +4463,12 @@ void HideAbilityHeaderMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077F940_HideAbilityHeaderMessage_Clone.cpp
 // FUNCTION: 0x0077F940
 Messages::Message *HideAbilityHeaderMessage::Clone()
 {
     return new HideAbilityHeaderMessage(*this);
 }
 
-// From src/Messaging/0x0077F9B0_HideAbilityHeaderMessage_GetName.cpp
 // FUNCTION: 0x0077F9B0
 ECBase::ECString *HideAbilityHeaderMessage::GetName()
 {
@@ -4878,7 +4483,6 @@ void HideAbilityHeaderMessage::Read(Messages::DataStream *input)
     input->ReadUInt8(&abilityType);
 }
 
-// From src/Messaging/0x00775A50_ShowAbilityHeaderMessage_GetType.cpp
 // FUNCTION: 0x00775A50
 Messages::ClassInfo *ShowAbilityHeaderMessage::GetType() const
 {
@@ -4907,7 +4511,6 @@ void AcquireItemMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo AcquireAllItemsMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00775A90_ShowAbilityHeaderMessage_InitType.cpp
 // FUNCTION: 0x00775A90
 void ShowAbilityHeaderMessage::InitType()
 {
@@ -4917,14 +4520,12 @@ void ShowAbilityHeaderMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077FA20_ShowAbilityHeaderMessage_Clone.cpp
 // FUNCTION: 0x0077FA20
 Messages::Message *ShowAbilityHeaderMessage::Clone()
 {
     return new ShowAbilityHeaderMessage(*this);
 }
 
-// From src/Messaging/0x0077FA90_ShowAbilityHeaderMessage_GetName.cpp
 // FUNCTION: 0x0077FA90
 ECBase::ECString *ShowAbilityHeaderMessage::GetName()
 {
@@ -4932,14 +4533,12 @@ ECBase::ECString *ShowAbilityHeaderMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00775AF0_ShowAllGuiLabelsMessage_GetType.cpp
 // FUNCTION: 0x00775AF0
 Messages::ClassInfo *ShowAllGuiLabelsMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00775B30_ShowAllGuiLabelsMessage_InitType.cpp
 // FUNCTION: 0x00775B30
 void ShowAllGuiLabelsMessage::InitType()
 {
@@ -4949,14 +4548,12 @@ void ShowAllGuiLabelsMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077FB00_ShowAllGuiLabelsMessage_Clone.cpp
 // FUNCTION: 0x0077FB00
 Messages::Message *ShowAllGuiLabelsMessage::Clone()
 {
     return new ShowAllGuiLabelsMessage(*this);
 }
 
-// From src/Messaging/0x0077FB70_ShowAllGuiLabelsMessage_GetName.cpp
 // FUNCTION: 0x0077FB70
 ECBase::ECString *ShowAllGuiLabelsMessage::GetName()
 {
@@ -4998,14 +4595,12 @@ void AcquireAllItemsMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo DropItemMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00775BB0_RawInputMessage_GetType.cpp
 // FUNCTION: 0x00775BB0
 Messages::ClassInfo *RawInputMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00775BF0_RawInputMessage_InitType.cpp
 // FUNCTION: 0x00775BF0
 void RawInputMessage::InitType()
 {
@@ -5015,14 +4610,12 @@ void RawInputMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077FBE0_RawInputMessage_Clone.cpp
 // FUNCTION: 0x0077FBE0
 Messages::Message *RawInputMessage::Clone()
 {
     return new RawInputMessage(*this);
 }
 
-// From src/Messaging/0x0077FC50_RawInputMessage_GetName.cpp
 // FUNCTION: 0x0077FC50
 ECBase::ECString *RawInputMessage::GetName()
 {
@@ -5066,14 +4659,12 @@ void DropItemMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo EquipItemMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00775CB0_EnableKeyRemappingMessage_GetType.cpp
 // FUNCTION: 0x00775CB0
 Messages::ClassInfo *EnableKeyRemappingMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00775CF0_EnableKeyRemappingMessage_InitType.cpp
 // FUNCTION: 0x00775CF0
 void EnableKeyRemappingMessage::InitType()
 {
@@ -5090,14 +4681,12 @@ void AreaTransitionMessage::Read(Messages::DataStream *input)
     input->ReadUInt32(&toPinIndex);
 }
 
-// From src/Messaging/0x0077FCC0_EnableKeyRemappingMessage_Clone.cpp
 // FUNCTION: 0x0077FCC0
 Messages::Message *EnableKeyRemappingMessage::Clone()
 {
     return new EnableKeyRemappingMessage(*this);
 }
 
-// From src/Messaging/0x0077FD30_EnableKeyRemappingMessage_GetName.cpp
 // FUNCTION: 0x0077FD30
 ECBase::ECString *EnableKeyRemappingMessage::GetName()
 {
@@ -5141,14 +4730,12 @@ void EquipItemMessage::Read(Messages::DataStream *input)
 
 Messages::ClassInfo UnequipItemMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00775DF0_DisableKeyRemappingMessage_GetType.cpp
 // FUNCTION: 0x00775DF0
 Messages::ClassInfo *DisableKeyRemappingMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00775E30_DisableKeyRemappingMessage_InitType.cpp
 // FUNCTION: 0x00775E30
 void DisableKeyRemappingMessage::InitType()
 {
@@ -5158,14 +4745,12 @@ void DisableKeyRemappingMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077FDA0_DisableKeyRemappingMessage_Clone.cpp
 // FUNCTION: 0x0077FDA0
 Messages::Message *DisableKeyRemappingMessage::Clone()
 {
     return new DisableKeyRemappingMessage(*this);
 }
 
-// From src/Messaging/0x0077FE10_DisableKeyRemappingMessage_GetName.cpp
 // FUNCTION: 0x0077FE10
 ECBase::ECString *DisableKeyRemappingMessage::GetName()
 {
@@ -5173,7 +4758,6 @@ ECBase::ECString *DisableKeyRemappingMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00775E90_SubmitPartyChangesMessage_InitType.cpp
 // FUNCTION: 0x00775E90
 void SubmitPartyChangesMessage::InitType()
 {
@@ -5183,14 +4767,12 @@ void SubmitPartyChangesMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077FE80_SubmitPartyChangesMessage_Clone.cpp
 // FUNCTION: 0x0077FE80
 Messages::Message *SubmitPartyChangesMessage::Clone()
 {
     return new SubmitPartyChangesMessage(*this);
 }
 
-// From src/Messaging/0x0077FEF0_SubmitPartyChangesMessage_GetName.cpp
 // FUNCTION: 0x0077FEF0
 ECBase::ECString *SubmitPartyChangesMessage::GetName()
 {
@@ -5231,7 +4813,6 @@ void UnequipItemMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo SwitchWeaponSetNowMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00775EF0_ClearPartyPickerMessage_InitType.cpp
 // FUNCTION: 0x00775EF0
 void ClearPartyPickerMessage::InitType()
 {
@@ -5241,14 +4822,12 @@ void ClearPartyPickerMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0077FF60_ClearPartyPickerMessage_Clone.cpp
 // FUNCTION: 0x0077FF60
 Messages::Message *ClearPartyPickerMessage::Clone()
 {
     return new ClearPartyPickerMessage(*this);
 }
 
-// From src/Messaging/0x0077FFD0_ClearPartyPickerMessage_GetName.cpp
 // FUNCTION: 0x0077FFD0
 ECBase::ECString *ClearPartyPickerMessage::GetName()
 {
@@ -5256,14 +4835,12 @@ ECBase::ECString *ClearPartyPickerMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00775F50_OpenConsoleMessage_GetType.cpp
 // FUNCTION: 0x00775F50
 Messages::ClassInfo *OpenConsoleMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00775F90_OpenConsoleMessage_InitType.cpp
 // FUNCTION: 0x00775F90
 void OpenConsoleMessage::InitType()
 {
@@ -5273,14 +4850,12 @@ void OpenConsoleMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00780040_OpenConsoleMessage_Clone.cpp
 // FUNCTION: 0x00780040
 Messages::Message *OpenConsoleMessage::Clone()
 {
     return new OpenConsoleMessage(*this);
 }
 
-// From src/Messaging/0x007800B0_OpenConsoleMessage_GetName.cpp
 // FUNCTION: 0x007800B0
 ECBase::ECString *OpenConsoleMessage::GetName()
 {
@@ -5288,7 +4863,6 @@ ECBase::ECString *OpenConsoleMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00775FF0_PerformAbilityMessage_Create.cpp
 // FUNCTION: 0x00775FF0
 Messages::Message *PerformAbilityMessage::Create()
 {
@@ -5328,28 +4902,24 @@ void SwitchWeaponSetNowMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo DisplayContextMenuMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00776070_GiftItemMessage_Create.cpp
 // FUNCTION: 0x00776070
 Messages::Message *GiftItemMessage::Create()
 {
     return new GiftItemMessage();
 }
 
-// From src/Messaging/0x007760F0_RequestTargetMessage_Create.cpp
 // FUNCTION: 0x007760F0
 Messages::Message *RequestTargetMessage::Create()
 {
     return new RequestTargetMessage();
 }
 
-// From src/Messaging/0x00776170_SkipDialogMessage_Create.cpp
 // FUNCTION: 0x00776170
 Messages::Message *SkipDialogMessage::Create()
 {
     return new SkipDialogMessage();
 }
 
-// From src/Messaging/0x007761D0_SelectResponseMessage_Create.cpp
 // FUNCTION: 0x007761D0
 Messages::Message *SelectResponseMessage::Create()
 {
@@ -5384,28 +4954,24 @@ void DisplayContextMenuMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo HideContextMenuMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00776250_SelectCharacterMessage_Create.cpp
 // FUNCTION: 0x00776250
 Messages::Message *SelectCharacterMessage::Create(void)
 {
     return new SelectCharacterMessage();
 }
 
-// From src/Messaging/0x007762D0_SelectNextCharacterMessage_Create.cpp
 // FUNCTION: 0x007762D0
 Messages::Message *SelectNextCharacterMessage::Create()
 {
     return new SelectNextCharacterMessage();
 }
 
-// From src/Messaging/0x00776330_SelectPreviousCharacterMessage_Create.cpp
 // FUNCTION: 0x00776330
 Messages::Message *SelectPreviousCharacterMessage::Create()
 {
     return new SelectPreviousCharacterMessage();
 }
 
-// From src/Messaging/0x00776390_SelectPartyMemberIndexMessage_Create.cpp
 // FUNCTION: 0x00776390
 Messages::Message *SelectPartyMemberIndexMessage::Create()
 {
@@ -5440,28 +5006,24 @@ void HideContextMenuMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo PerformUseObjectMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00776410_ToggleFullPartySelectMessage_Create.cpp
 // FUNCTION: 0x00776410
 Messages::Message *ToggleFullPartySelectMessage::Create()
 {
     return new ToggleFullPartySelectMessage();
 }
 
-// From src/Messaging/0x00776470_ToggleHoldPartyMessage_Create.cpp
 // FUNCTION: 0x00776470
 Messages::Message *ToggleHoldPartyMessage::Create()
 {
     return new ToggleHoldPartyMessage();
 }
 
-// From src/Messaging/0x007764D0_SelectPartyMemberUnderCursorMessage_Create.cpp
 // FUNCTION: 0x007764D0
 Messages::Message *SelectPartyMemberUnderCursorMessage::Create()
 {
     return new SelectPartyMemberUnderCursorMessage();
 }
 
-// From src/Messaging/0x00776550_SelectHostileUnderCursorMessage_Create.cpp
 // FUNCTION: 0x00776550
 Messages::Message *SelectHostileUnderCursorMessage::Create()
 {
@@ -5490,21 +5052,18 @@ void PerformUseObjectMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo InventoryClosedMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007765B0_ShowPartyPickerMessage_Create.cpp
 // FUNCTION: 0x007765B0
 Messages::Message *ShowPartyPickerMessage::Create()
 {
     return new ShowPartyPickerMessage();
 }
 
-// From src/Messaging/0x00776610_CenterOnMainPartyMemberMessage_Create.cpp
 // FUNCTION: 0x00776610
 Messages::Message *CenterOnMainPartyMemberMessage::Create()
 {
     return new CenterOnMainPartyMemberMessage();
 }
 
-// From src/Messaging/0x00776670_CenterOnObjectUnderCursorMessage_Create.cpp
 // FUNCTION: 0x00776670
 Messages::Message *CenterOnObjectUnderCursorMessage::Create()
 {
@@ -5538,28 +5097,24 @@ void InventoryClosedMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SelectCharacterMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007766D0_CenterOnObjectMessage_Create.cpp
 // FUNCTION: 0x007766D0
 Messages::Message *CenterOnObjectMessage::Create()
 {
     return new CenterOnObjectMessage();
 }
 
-// From src/Messaging/0x00776750_SetGameModeMessage_Create.cpp
 // FUNCTION: 0x00776750
 Messages::Message *SetGameModeMessage::Create()
 {
     return new SetGameModeMessage();
 }
 
-// From src/Messaging/0x007767D0_AcceptChantersQuestMessage_Create.cpp
 // FUNCTION: 0x007767D0
 Messages::Message *AcceptChantersQuestMessage::Create()
 {
     return new AcceptChantersQuestMessage();
 }
 
-// From src/Messaging/0x00776850_ClearChanterBoardMessage_Create.cpp
 // FUNCTION: 0x00776850
 Messages::Message *ClearChanterBoardMessage::Create()
 {
@@ -5599,28 +5154,24 @@ void SelectCharacterMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo SelectNextCharacterMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007768B0_ApplyPartyPickerChangesMessage_Create.cpp
 // FUNCTION: 0x007768B0
 Messages::Message *ApplyPartyPickerChangesMessage::Create()
 {
     return new ApplyPartyPickerChangesMessage();
 }
 
-// From src/Messaging/0x00776910_WorldMapClosedMessage_Create.cpp
 // FUNCTION: 0x00776910
 Messages::Message *WorldMapClosedMessage::Create()
 {
     return new WorldMapClosedMessage();
 }
 
-// From src/Messaging/0x00776990_WorldMapSwapMapsMessage_Create.cpp
 // FUNCTION: 0x00776990
 Messages::Message *WorldMapSwapMapsMessage::Create()
 {
     return new WorldMapSwapMapsMessage();
 }
 
-// From src/Messaging/0x007769F0_MakeDonationMessage_Create.cpp
 // FUNCTION: 0x007769F0
 Messages::Message *MakeDonationMessage::Create()
 {
@@ -5654,21 +5205,18 @@ void SelectNextCharacterMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SelectPreviousCharacterMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00776A70_MarkCodexAsReadMessage_Create.cpp
 // FUNCTION: 0x00776A70
 Messages::Message *MarkCodexAsReadMessage::Create()
 {
     return new MarkCodexAsReadMessage();
 }
 
-// From src/Messaging/0x00776AE0_MarkAllCodexAsReadMessage_Create.cpp
 // FUNCTION: 0x00776AE0
 Messages::Message *MarkAllCodexAsReadMessage::Create()
 {
     return new MarkAllCodexAsReadMessage();
 }
 
-// From src/Messaging/0x00776B40_PerformDefaultActionOnTargetMessage_Create.cpp
 // FUNCTION: 0x00776B40
 Messages::Message *PerformDefaultActionOnTargetMessage::Create()
 {
@@ -5705,28 +5253,24 @@ void SelectPreviousCharacterMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo ToggleFullPartySelectMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00776C00_PreMoveCharacterToLocationMessage_Create.cpp
 // FUNCTION: 0x00776C00
 Messages::Message *PreMoveCharacterToLocationMessage::Create()
 {
     return new PreMoveCharacterToLocationMessage();
 }
 
-// From src/Messaging/0x00776C60_MoveCharacterToLocationMessage_Create.cpp
 // FUNCTION: 0x00776C60
 Messages::Message *MoveCharacterToLocationMessage::Create()
 {
     return new MoveCharacterToLocationMessage();
 }
 
-// From src/Messaging/0x00776CC0_ToggleRunWalkMessage_Create.cpp
 // FUNCTION: 0x00776CC0
 Messages::Message *ToggleRunWalkMessage::Create()
 {
     return new ToggleRunWalkMessage();
 }
 
-// From src/Messaging/0x00776D20_ToggleTacticalCameraMessage_Create.cpp
 // FUNCTION: 0x00776D20
 Messages::Message *ToggleTacticalCameraMessage::Create()
 {
@@ -5755,28 +5299,24 @@ void ToggleFullPartySelectMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo ToggleHoldPartyMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00776D80_FocusCameraOnObject_Create.cpp
 // FUNCTION: 0x00776D80
 Messages::Message *FocusCameraOnObject::Create()
 {
     return new FocusCameraOnObject();
 }
 
-// From src/Messaging/0x00776E00_CursorMovedMessage_Create.cpp
 // FUNCTION: 0x00776E00
 Messages::Message *CursorMovedMessage::Create()
 {
     return new CursorMovedMessage();
 }
 
-// From src/Messaging/0x00776E60_GUICursorLeftButtonDownMessage_Create.cpp
 // FUNCTION: 0x00776E60
 Messages::Message *GUICursorLeftButtonDownMessage::Create()
 {
     return new GUICursorLeftButtonDownMessage();
 }
 
-// From src/Messaging/0x00776EC0_GUICursorLeftButtonUpMessage_Create.cpp
 // FUNCTION: 0x00776EC0
 Messages::Message *GUICursorLeftButtonUpMessage::Create()
 {
@@ -5805,28 +5345,24 @@ void ToggleHoldPartyMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SelectPartyMemberUnderCursorMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00776F20_GUICursorLeftButtonDblClickMessage_Create.cpp
 // FUNCTION: 0x00776F20
 Messages::Message *GUICursorLeftButtonDblClickMessage::Create()
 {
     return new GUICursorLeftButtonDblClickMessage();
 }
 
-// From src/Messaging/0x00776F80_GUICursorMiddleButtonDownMessage_Create.cpp
 // FUNCTION: 0x00776F80
 Messages::Message *GUICursorMiddleButtonDownMessage::Create()
 {
     return new GUICursorMiddleButtonDownMessage();
 }
 
-// From src/Messaging/0x00776FE0_GUICursorMiddleButtonUpMessage_Create.cpp
 // FUNCTION: 0x00776FE0
 Messages::Message *GUICursorMiddleButtonUpMessage::Create()
 {
     return new GUICursorMiddleButtonUpMessage();
 }
 
-// From src/Messaging/0x00777040_GUICursorMiddleButtonDblClickMessage_Create.cpp
 // FUNCTION: 0x00777040
 Messages::Message *GUICursorMiddleButtonDblClickMessage::Create()
 {
@@ -5861,28 +5397,24 @@ void SelectPartyMemberUnderCursorMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo SelectHostileUnderCursorMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007770A0_GUICursorRightButtonDownMessage_Create.cpp
 // FUNCTION: 0x007770A0
 Messages::Message *GUICursorRightButtonDownMessage::Create()
 {
     return new GUICursorRightButtonDownMessage();
 }
 
-// From src/Messaging/0x00777100_GUICursorRightButtonUpMessage_Create.cpp
 // FUNCTION: 0x00777100
 Messages::Message *GUICursorRightButtonUpMessage::Create()
 {
     return new GUICursorRightButtonUpMessage();
 }
 
-// From src/Messaging/0x00777160_GUICursorRightButtonDblClickMessage_Create.cpp
 // FUNCTION: 0x00777160
 Messages::Message *GUICursorRightButtonDblClickMessage::Create()
 {
     return new GUICursorRightButtonDblClickMessage();
 }
 
-// From src/Messaging/0x007771C0_GUICursorMovedMessage_Create.cpp
 // FUNCTION: 0x007771C0
 Messages::Message *GUICursorMovedMessage::Create()
 {
@@ -5911,28 +5443,24 @@ void SelectHostileUnderCursorMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo CenterOnObjectUnderCursorMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00777220_GUICursorScrollUpMessage_Create.cpp
 // FUNCTION: 0x00777220
 Messages::Message *GUICursorScrollUpMessage::Create()
 {
     return new GUICursorScrollUpMessage();
 }
 
-// From src/Messaging/0x00777280_GUICursorScrollDownMessage_Create.cpp
 // FUNCTION: 0x00777280
 Messages::Message *GUICursorScrollDownMessage::Create()
 {
     return new GUICursorScrollDownMessage();
 }
 
-// From src/Messaging/0x007772E0_ActivateLinearTargetModeMessage_Create.cpp
 // FUNCTION: 0x007772E0
 Messages::Message *ActivateLinearTargetModeMessage::Create()
 {
     return new ActivateLinearTargetModeMessage();
 }
 
-// From src/Messaging/0x00777340_ActivateAnalogTargetModeMessage_Create.cpp
 // FUNCTION: 0x00777340
 Messages::Message *ActivateAnalogTargetModeMessage::Create()
 {
@@ -5961,28 +5489,24 @@ void CenterOnObjectUnderCursorMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo CenterOnMainPartyMemberMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007773A0_SelectNextHostileTargetMessage_Create.cpp
 // FUNCTION: 0x007773A0
 Messages::Message *SelectNextHostileTargetMessage::Create()
 {
     return new SelectNextHostileTargetMessage();
 }
 
-// From src/Messaging/0x00777400_SelectPreviousHostileTargetMessage_Create.cpp
 // FUNCTION: 0x00777400
 Messages::Message *SelectPreviousHostileTargetMessage::Create()
 {
     return new SelectPreviousHostileTargetMessage();
 }
 
-// From src/Messaging/0x00777460_SelectNextUsableObjectMessage_Create.cpp
 // FUNCTION: 0x00777460
 Messages::Message *SelectNextUsableObjectMessage::Create()
 {
     return new SelectNextUsableObjectMessage();
 }
 
-// From src/Messaging/0x007774C0_SelectPreviousUsableObjectMessage_Create.cpp
 // FUNCTION: 0x007774C0
 Messages::Message *SelectPreviousUsableObjectMessage::Create()
 {
@@ -6011,28 +5535,24 @@ void CenterOnMainPartyMemberMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo CenterOnObjectMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00777520_SelectNextCreatureTargetMessage_Create.cpp
 // FUNCTION: 0x00777520
 Messages::Message *SelectNextCreatureTargetMessage::Create()
 {
     return new SelectNextCreatureTargetMessage();
 }
 
-// From src/Messaging/0x00777580_SelectPreviousCreatureTargetMessage_Create.cpp
 // FUNCTION: 0x00777580
 Messages::Message *SelectPreviousCreatureTargetMessage::Create()
 {
     return new SelectPreviousCreatureTargetMessage();
 }
 
-// From src/Messaging/0x007775E0_IsValidTargetMessage_Create.cpp
 // FUNCTION: 0x007775E0
 Messages::Message *IsValidTargetMessage::Create()
 {
     return new IsValidTargetMessage();
 }
 
-// From src/Messaging/0x00777660_SetFullScreenGUIMessage_Create.cpp
 // FUNCTION: 0x00777660
 Messages::Message *SetFullScreenGUIMessage::Create()
 {
@@ -6072,28 +5592,24 @@ void CenterOnObjectMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo AcceptChantersQuestMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007776D0_ToggleFullScreenGUIMessage_Create.cpp
 // FUNCTION: 0x007776D0
 Messages::Message *ToggleFullScreenGUIMessage::Create()
 {
     return new ToggleFullScreenGUIMessage();
 }
 
-// From src/Messaging/0x00777740_DisplayLastFullScreenGUIMessage_Create.cpp
 // FUNCTION: 0x00777740
 Messages::Message *DisplayLastFullScreenGUIMessage::Create()
 {
     return new DisplayLastFullScreenGUIMessage();
 }
 
-// From src/Messaging/0x007777A0_HideFullScreenGUIMessage_Create.cpp
 // FUNCTION: 0x007777A0
 Messages::Message *HideFullScreenGUIMessage::Create()
 {
     return new HideFullScreenGUIMessage();
 }
 
-// From src/Messaging/0x00777800_ToggleMainInterfaceMessage_Create.cpp
 // FUNCTION: 0x00777800
 Messages::Message *ToggleMainInterfaceMessage::Create()
 {
@@ -6128,28 +5644,24 @@ void AcceptChantersQuestMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo ClearChanterBoardMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00777860_HideGUIScreenMessage_Create.cpp
 // FUNCTION: 0x00777860
 Messages::Message *HideGUIScreenMessage::Create()
 {
     return new HideGUIScreenMessage();
 }
 
-// From src/Messaging/0x007778D0_PushGUIScreenMessage_Create.cpp
 // FUNCTION: 0x007778D0
 Messages::Message *PushGUIScreenMessage::Create()
 {
     return new PushGUIScreenMessage();
 }
 
-// From src/Messaging/0x00777940_PopGUIScreenMessage_Create.cpp
 // FUNCTION: 0x00777940
 Messages::Message *PopGUIScreenMessage::Create()
 {
     return new PopGUIScreenMessage();
 }
 
-// From src/Messaging/0x007779A0_ConsumeTutorialMessage_Create.cpp
 // FUNCTION: 0x007779A0
 Messages::Message *ConsumeTutorialMessage::Create()
 {
@@ -6183,28 +5695,24 @@ void ClearChanterBoardMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo ApplyPartyPickerChangesMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00777A20_CycleFullScreenGUILeftMessage_Create.cpp
 // FUNCTION: 0x00777A20
 Messages::Message *CycleFullScreenGUILeftMessage::Create()
 {
     return new CycleFullScreenGUILeftMessage();
 }
 
-// From src/Messaging/0x00777A80_CycleFullScreenGUIRightMessage_Create.cpp
 // FUNCTION: 0x00777A80
 Messages::Message *CycleFullScreenGUIRightMessage::Create()
 {
     return new CycleFullScreenGUIRightMessage();
 }
 
-// From src/Messaging/0x00777AE0_SetSaveLoadModeMessage_Create.cpp
 // FUNCTION: 0x00777AE0
 Messages::Message *SetSaveLoadModeMessage::Create()
 {
     return new SetSaveLoadModeMessage();
 }
 
-// From src/Messaging/0x00777B60_SaveGameMessage_Create.cpp
 // FUNCTION: 0x00777B60
 Messages::Message *SaveGameMessage::Create()
 {
@@ -6238,28 +5746,24 @@ void ApplyPartyPickerChangesMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo MakeDonationMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00777BD0_LoadGameMessage_Create.cpp
 // FUNCTION: 0x00777BD0
 Messages::Message *LoadGameMessage::Create()
 {
     return new LoadGameMessage();
 }
 
-// From src/Messaging/0x00777C50_ResumeGameMessage_Create.cpp
 // FUNCTION: 0x00777C50
 Messages::Message *ResumeGameMessage::Create()
 {
     return new ResumeGameMessage();
 }
 
-// From src/Messaging/0x00777CB0_LoadExternalSaveMessage_Create.cpp
 // FUNCTION: 0x00777CB0
 Messages::Message *LoadExternalSaveMessage::Create()
 {
     return new LoadExternalSaveMessage();
 }
 
-// From src/Messaging/0x00777D20_DeleteSaveGameMessage_Create.cpp
 // FUNCTION: 0x00777D20
 Messages::Message *DeleteSaveGameMessage::Create()
 {
@@ -6299,42 +5803,36 @@ void MakeDonationMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo MarkCodexAsReadMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00777DA0_SaveKeyFrameMessage_Create.cpp
 // FUNCTION: 0x00777DA0
 Messages::Message *SaveKeyFrameMessage::Create()
 {
     return new SaveKeyFrameMessage();
 }
 
-// From src/Messaging/0x00777E00_RefreshHeroesMessage_Create.cpp
 // FUNCTION: 0x00777E00
 Messages::Message *RefreshHeroesMessage::Create()
 {
     return new RefreshHeroesMessage();
 }
 
-// From src/Messaging/0x00777E60_RefreshHeroesForImportMessage_Create.cpp
 // FUNCTION: 0x00777E60
 Messages::Message *RefreshHeroesForImportMessage::Create()
 {
     return new RefreshHeroesForImportMessage();
 }
 
-// From src/Messaging/0x00777EC0_SelectHeroMessage_Create.cpp
 // FUNCTION: 0x00777EC0
 Messages::Message *SelectHeroMessage::Create(void)
 {
     return new SelectHeroMessage();
 }
 
-// From src/Messaging/0x00777F40_DeleteHeroMessage_Create.cpp
 // FUNCTION: 0x00777F40
 Messages::Message *DeleteHeroMessage::Create(void)
 {
     return new DeleteHeroMessage();
 }
 
-// From src/Messaging/0x00777FC0_UpdateHeroAppearanceMessage_Create.cpp
 // FUNCTION: 0x00777FC0
 Messages::Message *UpdateHeroAppearanceMessage::Create()
 {
@@ -6374,28 +5872,24 @@ void MarkCodexAsReadMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo MarkAllCodexAsReadMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00778040_ImportHeroMessage_Create.cpp
 // FUNCTION: 0x00778040
 Messages::Message *ImportHeroMessage::Create()
 {
     return new ImportHeroMessage();
 }
 
-// From src/Messaging/0x007780C0_CharGenUpdateBeardMessage_Create.cpp
 // FUNCTION: 0x007780C0
 Messages::Message *CharGenUpdateBeardMessage::Create()
 {
     return new CharGenUpdateBeardMessage();
 }
 
-// From src/Messaging/0x00778130_UsePlotActionMessage_Create.cpp
 // FUNCTION: 0x00778130
 Messages::Message *UsePlotActionMessage::Create()
 {
     return new UsePlotActionMessage();
 }
 
-// From src/Messaging/0x007781B0_CameraZoomInMessage_Create.cpp
 // FUNCTION: 0x007781B0
 Messages::Message *CameraZoomInMessage::Create()
 {
@@ -6424,7 +5918,6 @@ void MarkAllCodexAsReadMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo PauseMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00778210_CameraZoomOutMessage_Create.cpp
 // FUNCTION: 0x00778210
 Messages::Message *CameraZoomOutMessage::Create()
 {
@@ -6439,7 +5932,6 @@ Messages::Message *PerformAbilityOnTargetUnderCursorMessage::Create()
     return new PerformAbilityOnTargetUnderCursorMessage();
 }
 
-// From src/Messaging/0x007782D0_CancelAbilityTargetingMessage_Create.cpp
 // FUNCTION: 0x007782D0
 Messages::Message *CancelAbilityTargetingMessage::Create()
 {
@@ -6476,7 +5968,6 @@ void PauseMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo UnpauseMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00778390_PerformAbilityOnPlayerMessage_Create.cpp
 // FUNCTION: 0x00778390
 Messages::Message *PerformAbilityOnPlayerMessage::Create()
 {
@@ -6499,7 +5990,6 @@ Messages::Message *PerformSecondaryActionOnTargetUnderCursorMessage::Create()
     return new PerformSecondaryActionOnTargetUnderCursorMessage();
 }
 
-// From src/Messaging/0x007784D0_DisplayContextMenuMessage_Create.cpp
 // FUNCTION: 0x007784D0
 Messages::Message *DisplayContextMenuMessage::Create()
 {
@@ -6528,35 +6018,30 @@ void UnpauseMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo UserTogglePauseMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00778530_HideContextMenuMessage_Create.cpp
 // FUNCTION: 0x00778530
 Messages::Message *HideContextMenuMessage::Create()
 {
     return new HideContextMenuMessage();
 }
 
-// From src/Messaging/0x00778590_PerformUseObjectMessage_Create.cpp
 // FUNCTION: 0x00778590
 Messages::Message *PerformUseObjectMessage::Create()
 {
     return new PerformUseObjectMessage();
 }
 
-// From src/Messaging/0x00778610_InventoryClosedMessage_Create.cpp
 // FUNCTION: 0x00778610
 Messages::Message *InventoryClosedMessage::Create()
 {
     return new InventoryClosedMessage();
 }
 
-// From src/Messaging/0x00778670_PauseMessage_Create.cpp
 // FUNCTION: 0x00778670
 Messages::Message *PauseMessage::Create()
 {
     return new PauseMessage();
 }
 
-// From src/Messaging/0x007786D0_UnpauseMessage_Create.cpp
 // FUNCTION: 0x007786D0
 Messages::Message *UnpauseMessage::Create()
 {
@@ -6604,35 +6089,30 @@ void RimUnloadedMessage::Read(Messages::DataStream *stream)
     stream->ReadString(&name);
 }
 
-// From src/Messaging/0x00778730_UserTogglePauseMessage_Create.cpp
 // FUNCTION: 0x00778730
 Messages::Message *UserTogglePauseMessage::Create()
 {
     return new UserTogglePauseMessage();
 }
 
-// From src/Messaging/0x00778790_RefreshCreditEntriesMessage_Create.cpp
 // FUNCTION: 0x00778790
 Messages::Message *RefreshCreditEntriesMessage::Create()
 {
     return new RefreshCreditEntriesMessage();
 }
 
-// From src/Messaging/0x007787F0_ShowCreditsMessage_Create.cpp
 // FUNCTION: 0x007787F0
 Messages::Message *ShowCreditsMessage::Create(void)
 {
     return new ShowCreditsMessage();
 }
 
-// From src/Messaging/0x00778870_AcquireItemMessage_Create.cpp
 // FUNCTION: 0x00778870
 Messages::Message *AcquireItemMessage::Create()
 {
     return new AcquireItemMessage();
 }
 
-// From src/Messaging/0x007788F0_AcquireAllItemsMessage_Create.cpp
 // FUNCTION: 0x007788F0
 Messages::Message *AcquireAllItemsMessage::Create()
 {
@@ -6641,7 +6121,6 @@ Messages::Message *AcquireAllItemsMessage::Create()
 
 Messages::ClassInfo RimUnloadedMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00778970_DropItemMessage_Create.cpp
 // FUNCTION: 0x00778970
 Messages::Message *DropItemMessage::Create()
 {
@@ -6649,28 +6128,24 @@ Messages::Message *DropItemMessage::Create()
     return p;
 }
 
-// From src/Messaging/0x007789F0_EquipItemMessage_Create.cpp
 // FUNCTION: 0x007789F0
 Messages::Message *EquipItemMessage::Create()
 {
     return new EquipItemMessage();
 }
 
-// From src/Messaging/0x00778A70_UnequipItemMessage_Create.cpp
 // FUNCTION: 0x00778A70
 Messages::Message *UnequipItemMessage::Create()
 {
     return new UnequipItemMessage();
 }
 
-// From src/Messaging/0x00778AF0_SwitchWeaponSetMessage_Create.cpp
 // FUNCTION: 0x00778AF0
 Messages::Message *SwitchWeaponSetMessage::Create()
 {
     return new SwitchWeaponSetMessage();
 }
 
-// From src/Messaging/0x00778B70_SwitchWeaponSetNowMessage_Create.cpp
 // FUNCTION: 0x00778B70
 Messages::Message *__cdecl SwitchWeaponSetNowMessage::Create()
 {
@@ -6679,35 +6154,30 @@ Messages::Message *__cdecl SwitchWeaponSetNowMessage::Create()
 
 Messages::ClassInfo CameraZoomInMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00778BF0_DisplayFloatyMessage_Create.cpp
 // FUNCTION: 0x00778BF0
 Messages::Message *DisplayFloatyMessage::Create()
 {
     return new DisplayFloatyMessage();
 }
 
-// From src/Messaging/0x00778C60_ShowFloatyMessage_Create.cpp
 // FUNCTION: 0x00778C60
 Messages::Message *ShowFloatyMessage::Create()
 {
     return new ShowFloatyMessage();
 }
 
-// From src/Messaging/0x00778CE0_HideFloatyMessage_Create.cpp
 // FUNCTION: 0x00778CE0
 Messages::Message *HideFloatyMessage::Create()
 {
     return new HideFloatyMessage();
 }
 
-// From src/Messaging/0x00778D40_ShowAllFloatiesMessage_Create.cpp
 // FUNCTION: 0x00778D40
 Messages::Message *ShowAllFloatiesMessage::Create()
 {
     return new ShowAllFloatiesMessage();
 }
 
-// From src/Messaging/0x00778DC0_HideAllFloatiesMessage_Create.cpp
 // FUNCTION: 0x00778DC0
 Messages::Message *HideAllFloatiesMessage::Create()
 {
@@ -6741,28 +6211,24 @@ void CameraZoomInMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo CancelAbilityTargetingMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00778E20_SkipCutsceneMessage_Create.cpp
 // FUNCTION: 0x00778E20
 Messages::Message *SkipCutsceneMessage::Create()
 {
     return new SkipCutsceneMessage();
 }
 
-// From src/Messaging/0x00778E80_SkipMovieMessage_Create.cpp
 // FUNCTION: 0x00778E80
 Messages::Message *SkipMovieMessage::Create()
 {
     return new SkipMovieMessage();
 }
 
-// From src/Messaging/0x00778EE0_RimLoadedMessage_Create.cpp
 // FUNCTION: 0x00778EE0
 Messages::Message *RimLoadedMessage::Create()
 {
     return new RimLoadedMessage();
 }
 
-// From src/Messaging/0x00778F50_RimUnloadedMessage_Create.cpp
 // FUNCTION: 0x00778F50
 Messages::Message *RimUnloadedMessage::Create()
 {
@@ -6791,28 +6257,24 @@ void CancelAbilityTargetingMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo PerformSecondaryActionOnTargetUnderCursorMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00778FC0_ShutDownToStartMenuMessage_Create.cpp
 // FUNCTION: 0x00778FC0
 Messages::Message *ShutDownToStartMenuMessage::Create()
 {
     return new ShutDownToStartMenuMessage();
 }
 
-// From src/Messaging/0x00779020_LeftThumbstickMessage_Create.cpp
 // FUNCTION: 0x00779020
 Messages::Message *LeftThumbstickMessage::Create()
 {
     return new LeftThumbstickMessage();
 }
 
-// From src/Messaging/0x00779080_RightThumbstickMessage_Create.cpp
 // FUNCTION: 0x00779080
 Messages::Message *RightThumbstickMessage::Create()
 {
     return new RightThumbstickMessage();
 }
 
-// From src/Messaging/0x007790E0_TeleportPlayerMessage_Create.cpp
 // FUNCTION: 0x007790E0
 Messages::Message *TeleportPlayerMessage::Create()
 {
@@ -6841,28 +6303,24 @@ void PerformSecondaryActionOnTargetUnderCursorMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo PerformAbilityOnSelectedTargetMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00779140_DeathResurrectPartyMessage_Create.cpp
 // FUNCTION: 0x00779140
 Messages::Message *DeathResurrectPartyMessage::Create()
 {
     return new DeathResurrectPartyMessage();
 }
 
-// From src/Messaging/0x007791A0_ExitToStartMenuMessage_Create.cpp
 // FUNCTION: 0x007791A0
 Messages::Message *ExitToStartMenuMessage::Create()
 {
     return new ExitToStartMenuMessage();
 }
 
-// From src/Messaging/0x00779200_CharGenGoBackMessage_Create.cpp
 // FUNCTION: 0x00779200
 Messages::Message *CharGenGoBackMessage::Create()
 {
     return new CharGenGoBackMessage();
 }
 
-// From src/Messaging/0x00779260_SetClientOptionMessage_Create.cpp
 // FUNCTION: 0x00779260
 Messages::Message *SetClientOptionMessage::Create()
 {
@@ -6891,28 +6349,24 @@ void PerformAbilityOnSelectedTargetMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo PerformAbilityOnPlayerMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007792D0_CommitOptionsMessage_Create.cpp
 // FUNCTION: 0x007792D0
 Messages::Message *CommitOptionsMessage::Create()
 {
     return new CommitOptionsMessage();
 }
 
-// From src/Messaging/0x00779330_RestoreDefaultsMessage_Create.cpp
 // FUNCTION: 0x00779330
 Messages::Message *RestoreDefaultsMessage::Create()
 {
     return new RestoreDefaultsMessage();
 }
 
-// From src/Messaging/0x007793B0_NextPageMessage_Create.cpp
 // FUNCTION: 0x007793B0
 Messages::Message *NextPageMessage::Create()
 {
     return new NextPageMessage();
 }
 
-// From src/Messaging/0x00779410_PrevPageMessage_Create.cpp
 // FUNCTION: 0x00779410
 Messages::Message *PrevPageMessage::Create()
 {
@@ -6947,7 +6401,6 @@ void PerformAbilityOnPlayerMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo DisplayFloatyMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00779470_TakeScreenshotMessage_Create.cpp
 // FUNCTION: 0x00779470
 Messages::Message *TakeScreenshotMessage::Create()
 {
@@ -6956,42 +6409,36 @@ Messages::Message *TakeScreenshotMessage::Create()
 
 Messages::ClassInfo ShowFloatyMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007794E0_EnableObjectGlowMessage_Create.cpp
 // FUNCTION: 0x007794E0
 Messages::Message *EnableObjectGlowMessage::Create()
 {
     return new EnableObjectGlowMessage();
 }
 
-// From src/Messaging/0x00779540_DisableObjectGlowMessage_Create.cpp
 // FUNCTION: 0x00779540
 Messages::Message *DisableObjectGlowMessage::Create()
 {
     return new DisableObjectGlowMessage();
 }
 
-// From src/Messaging/0x007795A0_ShowAllGuiLabelsMessage_Create.cpp
 // FUNCTION: 0x007795A0
 Messages::Message *ShowAllGuiLabelsMessage::Create()
 {
     return new ShowAllGuiLabelsMessage();
 }
 
-// From src/Messaging/0x00779620_RawInputMessage_Create.cpp
 // FUNCTION: 0x00779620
 Messages::Message *RawInputMessage::Create()
 {
     return new RawInputMessage();
 }
 
-// From src/Messaging/0x007796A0_EnableKeyRemappingMessage_Create.cpp
 // FUNCTION: 0x007796A0
 Messages::Message *EnableKeyRemappingMessage::Create()
 {
     return new EnableKeyRemappingMessage();
 }
 
-// From src/Messaging/0x00779710_DisableKeyRemappingMessage_Create.cpp
 // FUNCTION: 0x00779710
 Messages::Message *DisableKeyRemappingMessage::Create()
 {
@@ -7026,28 +6473,24 @@ void ShowFloatyMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo ShowAllFloatiesMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00779770_SubmitPartyChangesMessage_Create.cpp
 // FUNCTION: 0x00779770
 Messages::Message *SubmitPartyChangesMessage::Create()
 {
     return new SubmitPartyChangesMessage();
 }
 
-// From src/Messaging/0x007797D0_ExitPartyPickerMessage_Create.cpp
 // FUNCTION: 0x007797D0
 Messages::Message *ExitPartyPickerMessage::Create()
 {
     return new ExitPartyPickerMessage();
 }
 
-// From src/Messaging/0x00779830_UnselectPartyMemberMessage_Create.cpp
 // FUNCTION: 0x00779830
 Messages::Message *UnselectPartyMemberMessage::Create()
 {
     return new UnselectPartyMemberMessage();
 }
 
-// From src/Messaging/0x007798B0_ClearPartyPickerMessage_Create.cpp
 // FUNCTION: 0x007798B0
 Messages::Message *ClearPartyPickerMessage::Create()
 {
@@ -7087,14 +6530,12 @@ void ShowAllFloatiesMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo HideAllFloatiesMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00779910_HideAbilityHeaderMessage_Create.cpp
 // FUNCTION: 0x00779910
 Messages::Message *HideAbilityHeaderMessage::Create()
 {
     return new HideAbilityHeaderMessage();
 }
 
-// From src/Messaging/0x00779990_ShowAbilityHeaderMessage_Create.cpp
 // FUNCTION: 0x00779990
 Messages::Message *ShowAbilityHeaderMessage::Create()
 {

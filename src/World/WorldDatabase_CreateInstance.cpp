@@ -14,7 +14,6 @@ WorldDatabase *WorldDatabase::CreateInstance()
     return g_worldDatabase = new WorldDatabase();
 }
 
-// From src/World/0x004C5360_WorldDatabase_DestroyInstance.cpp
 // FUNCTION: 0x004C5360
 void WorldDatabase::DestroyInstance()
 {
@@ -25,7 +24,6 @@ void WorldDatabase::DestroyInstance()
     }
 }
 
-// From src/World/0x004C5380_WorldDatabase_Get.cpp
 // FUNCTION: 0x004C5380
 WorldDatabase *WorldDatabase::Get()
 {

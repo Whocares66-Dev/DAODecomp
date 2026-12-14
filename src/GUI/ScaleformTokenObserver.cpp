@@ -28,7 +28,6 @@ template MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_b
 template std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
     const MessageFactoryEntries::value_type &);
 
-// From src/GUI/0x00524A80_GUI_ScaleformTokenObserver_ScaleformTokenObserver.cpp
 // FUNCTION: 0x00524A80
 GUI::ScaleformTokenObserver::ScaleformTokenObserver(GuiMovie *movieArg, ECBase::ECString *labelArg, unsigned int idArg,
                                                     ECBase::ECString *tokenPath, ECBase::ECString *extra, float delay)
@@ -36,13 +35,11 @@ GUI::ScaleformTokenObserver::ScaleformTokenObserver(GuiMovie *movieArg, ECBase::
 {
 }
 
-// From src/GUI/0x00524B10_GUI_ScaleformTokenObserver_ScaleformTokenObserver.cpp
 // FUNCTION: 0x00524B10
 GUI::ScaleformTokenObserver::~ScaleformTokenObserver()
 {
 }
 
-// From src/GUI/0x00524B80_GUI_ScaleformTokenObserver_Rebind.cpp
 // FUNCTION: 0x00524B80
 void GUI::ScaleformTokenObserver::Rebind(const ECBase::ECString &label)
 {
@@ -50,7 +47,6 @@ void GUI::ScaleformTokenObserver::Rebind(const ECBase::ECString &label)
     this->label = label;
 }
 
-// From src/GUI/0x00524BA0_GUI_ScaleformTokenObserver_OnTokenChanged.cpp
 // FUNCTION: 0x00524BA0
 void GUI::ScaleformTokenObserver::OnTokenChanged(const ECBase::ECString &value)
 {
@@ -62,8 +58,6 @@ void GUI::ScaleformTokenObserver::OnTokenChanged(const ECBase::ECString &value)
 }
 
 // FUNCTION: 0x00524BC0 GUI::ScaleformTokenObserver::`scalar deleting destructor'
-
-// From src/Messaging/0x00524BE0_Messages_FromCallbackText.cpp
 
 // FUNCTION: 0x00524BE0
 Messages::PostedMessage Messages::FromCallbackText(const ECBase::ECString &text)

@@ -186,7 +186,6 @@ void __cdecl Renderer::ResolveUmbraDepthPassIds(bool flag)
 // FUNCTION: 0x0045B2E0 std::_Med3<Graphics::IRenderableNode * *,Renderer::NodePositionDistanceLess>
 // FUNCTION: 0x0045B350 std::_Push_heap<Graphics::IRenderableNode * *,int,Graphics::IRenderableNode *,Renderer::NodePositionDistanceLess>
 
-// From src/Rendering/0x0045B3B0_Renderer_TransformDistanceLess_operator.cpp
 // FUNCTION: 0x0045B3B0
 bool Renderer::TransformDistanceLess::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b)
 {
@@ -278,7 +277,6 @@ void Renderer::EclipseUmbraCommander::DrawVisibleOnDirectDriver()
     DrawVisible();
 }
 
-// From src/Rendering/0x0045C190_Renderer_SetDepthPassColorWrite.cpp
 bool g_depthPassColorWrite = true;
 
 // FUNCTION: 0x0045BF00 std::_Unguarded_partition<Graphics::IRenderableNode * *,Renderer::TransformDistanceLess>
@@ -337,7 +335,6 @@ Renderer::EclipseUmbraCommander::EclipseUmbraCommander(EclipseUmbraScene *owner)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// From src/World/0x0045C7C0_Renderer_EclipseUmbraCommander_FlushQueries.cpp
 // FUNCTION: 0x0045C7C0
 void Renderer::EclipseUmbraCommander::FlushQueries()
 {

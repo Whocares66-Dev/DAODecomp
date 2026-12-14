@@ -27,14 +27,12 @@ extern template __declspec(nothrow) ECBase::ECDynArray<void *>::~ECDynArray();
 extern template __declspec(nothrow) ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 extern CClientExoApp *g_clientExoApp;
 
-// From src/Messaging/0x006169F0_LoadGameMessage_GetType.cpp
 // FUNCTION: 0x006169F0
 Messages::ClassInfo *LoadGameMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00616A30_LoadGameMessage_InitType.cpp
 // FUNCTION: 0x00616A30
 void LoadGameMessage::InitType()
 {
@@ -55,14 +53,12 @@ const wchar_t *__cdecl Command_RefreshModuleResources(const wchar_t *)
 
 } // namespace Console
 
-// From src/Messaging/0x00616B10_LoadGameMessage_Clone.cpp
 // FUNCTION: 0x00616B10
 Messages::Message *LoadGameMessage::Clone()
 {
     return new LoadGameMessage(*this);
 }
 
-// From src/Messaging/0x00616B80_LoadGameMessage_GetName.cpp
 // FUNCTION: 0x00616B80
 ECBase::ECString *LoadGameMessage::GetName()
 {

@@ -8,7 +8,6 @@
 #include "CClientExoApp.h"
 #include "Physics/PhysicsUserRecord.h"
 
-// From src/Physics/0x007E96B0_CPhysicsTriggerReport_OnTrigger.cpp
 // FUNCTION: 0x007E96B0
 void CPhysicsTriggerReport::OnTrigger(Physics::TriggerEventObjImp *a, unsigned int flags,
                                       Physics::TriggerEventObjImp *b, unsigned int c, unsigned int d)

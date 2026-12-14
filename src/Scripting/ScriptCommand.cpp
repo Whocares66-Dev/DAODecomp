@@ -1253,14 +1253,12 @@ GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, bo
 
 // FUNCTION: 0x0064DC30 AutoLevelUpMessage::AutoLevelUpMessage(int)
 
-// From src/Messaging/0x0064DC50_AutoLevelUpMessage_GetType.cpp
 // FUNCTION: 0x0064DC50
 Messages::ClassInfo *AutoLevelUpMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0064DC90_AutoLevelUpMessage_InitType.cpp
 // FUNCTION: 0x0064DC90
 void AutoLevelUpMessage::InitType()
 {
@@ -1270,35 +1268,30 @@ void AutoLevelUpMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00652650_AutoLevelUpMessage_Clone.cpp
 // FUNCTION: 0x00652650
 Messages::Message *AutoLevelUpMessage::Clone()
 {
     return new AutoLevelUpMessage(*this);
 }
 
-// From src/Messaging/0x0064DCF0_OpenStoreMessage_GetType.cpp
 // FUNCTION: 0x0064DCF0
 Messages::ClassInfo *OpenStoreMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0064DD20_OpenStoreMessage_InitType.cpp
 // FUNCTION: 0x0064DD20
 void OpenStoreMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Scripting/0x0064DD40_CVirtualMachineCommands_Register.cpp
 // FUNCTION: 0x0064DD40
 void CVirtualMachineCommands::Register(int index, CommandHandler handler, const char *name)
 {
     commandTable[index] = handler;
 }
 
-// From src/Scripting/0x0064DD60_CVirtualMachineCommands_ExecuteCommand.cpp
 // FUNCTION: 0x0064DD60
 int CVirtualMachineCommands::ExecuteCommand(int index, int arg)
 {
@@ -1342,14 +1335,12 @@ ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureName(int type)
     return "";
 }
 
-// From src/Messaging/0x0064DEA0_ShowPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x0064DEA0
 Messages::ClassInfo *ShowPartyPickerMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0064DEE0_ShowPartyPickerMessage_InitType.cpp
 // FUNCTION: 0x0064DEE0
 void ShowPartyPickerMessage::InitType()
 {
@@ -1362,7 +1353,6 @@ void ShowPartyPickerMessage::InitType()
 // The implicit destructor (a jump to Message's); the linker folds every message class's copy into this one.
 // FUNCTION: 0x0064DF40 ShowPartyPickerMessage::~ShowPartyPickerMessage
 
-// From src/Scripting/0x0064DF50_ScriptCommand_PRINTINTEGER.cpp
 // FUNCTION: 0x0064DF50
 int CVirtualMachineCommands::PRINTINTEGER(int, int)
 {
@@ -1375,7 +1365,6 @@ int CVirtualMachineCommands::PRINTINTEGER(int, int)
     return VMError::StackUnderflow;
 }
 
-// From src/Scripting/0x0064DFA0_ScriptCommand_PRINTFLOAT.cpp
 // FUNCTION: 0x0064DFA0
 int CVirtualMachineCommands::PRINTFLOAT(int, int)
 {
@@ -1427,7 +1416,6 @@ int CVirtualMachineCommands::PRINTFLOAT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064E0F0_ScriptCommand_PRINTSTRING.cpp
 // FUNCTION: 0x0064E0F0
 int CVirtualMachineCommands::PRINTSTRING(int, int)
 {
@@ -1440,7 +1428,6 @@ int CVirtualMachineCommands::PRINTSTRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064E1A0_ScriptCommand_PRINTOBJECT.cpp
 // FUNCTION: 0x0064E1A0
 int CVirtualMachineCommands::PRINTOBJECT(int, int)
 {
@@ -1453,7 +1440,6 @@ int CVirtualMachineCommands::PRINTOBJECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064E1F0_ScriptCommand_PRINTVECTOR.cpp
 // FUNCTION: 0x0064E1F0
 int CVirtualMachineCommands::PRINTVECTOR(int, int)
 {
@@ -1469,7 +1455,6 @@ int CVirtualMachineCommands::PRINTVECTOR(int, int)
     return VMError::StackUnderflow;
 }
 
-// From src/Scripting/0x0064E250_ScriptCommand_PRINTTOLOGANDFLUSH.cpp
 // FUNCTION: 0x0064E250
 int CVirtualMachineCommands::PRINTTOLOGANDFLUSH(int, int)
 {
@@ -1480,7 +1465,6 @@ int CVirtualMachineCommands::PRINTTOLOGANDFLUSH(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064E290_ScriptCommand_PRINTTOSCREEN.cpp
 // FUNCTION: 0x0064E290
 int CVirtualMachineCommands::PRINTTOSCREEN(int, int)
 {
@@ -1496,7 +1480,6 @@ int CVirtualMachineCommands::PRINTTOSCREEN(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064E370_ScriptCommand_PRINTTOLOGWINDOW.cpp
 // FUNCTION: 0x0064E370
 int CVirtualMachineCommands::PRINTTOLOGWINDOW(int, int argc)
 {
@@ -1513,7 +1496,6 @@ int CVirtualMachineCommands::PRINTTOLOGWINDOW(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x0064E450_ScriptCommand_IgnoreString.cpp
 // FUNCTION: 0x0064E450
 int CVirtualMachineCommands::IgnoreString(int, int)
 {
@@ -1523,7 +1505,6 @@ int CVirtualMachineCommands::IgnoreString(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064E4E0_ScriptCommand_SENDGAMEEVENTTORUNDB.cpp
 // FUNCTION: 0x0064E4E0
 int CVirtualMachineCommands::SENDGAMEEVENTTORUNDB(int, int argc)
 {
@@ -1566,7 +1547,6 @@ int CVirtualMachineCommands::SENDGAMEEVENTTORUNDB(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x0064E7B0_ScriptCommand_SCREENSHOT.cpp
 // FUNCTION: 0x0064E7B0
 int CVirtualMachineCommands::SCREENSHOT(int, int argc)
 {
@@ -1582,7 +1562,6 @@ int CVirtualMachineCommands::SCREENSHOT(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x0064E8B0_ScriptCommand_PROBE.cpp
 // FUNCTION: 0x0064E8B0
 int CVirtualMachineCommands::PROBE(int, int)
 {
@@ -1595,7 +1574,6 @@ int CVirtualMachineCommands::PROBE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064E960_ScriptCommand_GETLOWRESTIMER.cpp
 // FUNCTION: 0x0064E960
 int CVirtualMachineCommands::GETLOWRESTIMER(int, int)
 {
@@ -1604,7 +1582,6 @@ int CVirtualMachineCommands::GETLOWRESTIMER(int, int)
     return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064E990_ScriptCommand_CONSOLECOMMAND.cpp
 // FUNCTION: 0x0064E990
 int CVirtualMachineCommands::CONSOLECOMMAND(int, int)
 {
@@ -1619,7 +1596,6 @@ int CVirtualMachineCommands::CONSOLECOMMAND(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064EAB0_ScriptCommand_RANDOM.cpp
 // FUNCTION: 0x0064EAB0
 int CVirtualMachineCommands::RANDOM(int, int)
 {
@@ -1638,7 +1614,6 @@ int CVirtualMachineCommands::RANDOM(int, int)
     return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064EB20_ScriptCommand_RANDOMFLOAT.cpp
 // FUNCTION: 0x0064EB20
 int CVirtualMachineCommands::RANDOMFLOAT(int, int)
 {
@@ -1651,7 +1626,6 @@ int CVirtualMachineCommands::RANDOMFLOAT(int, int)
     return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064EB80_ScriptCommand_ABS.cpp
 // FUNCTION: 0x0064EB80
 int CVirtualMachineCommands::ABS(int, int)
 {
@@ -1662,7 +1636,6 @@ int CVirtualMachineCommands::ABS(int, int)
     return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064EBD0_ScriptCommand_FABS.cpp
 // FUNCTION: 0x0064EBD0
 int CVirtualMachineCommands::FABS(int, int)
 {
@@ -1673,7 +1646,6 @@ int CVirtualMachineCommands::FABS(int, int)
     return g_pVirtualMachine->StackPushFloat(r) != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064EC30_ScriptCommand_COS.cpp
 // FUNCTION: 0x0064EC30
 int CVirtualMachineCommands::COS(int, int)
 {
@@ -1686,7 +1658,6 @@ int CVirtualMachineCommands::COS(int, int)
     return r != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064EC90_ScriptCommand_SIN.cpp
 // FUNCTION: 0x0064EC90
 int CVirtualMachineCommands::SIN(int, int)
 {
@@ -1699,7 +1670,6 @@ int CVirtualMachineCommands::SIN(int, int)
     return VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064ECF0_ScriptCommand_TAN.cpp
 // FUNCTION: 0x0064ECF0
 int CVirtualMachineCommands::TAN(int, int)
 {
@@ -1713,7 +1683,6 @@ int CVirtualMachineCommands::TAN(int, int)
     return VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064ED50_ScriptCommand_ACOS.cpp
 // FUNCTION: 0x0064ED50
 int CVirtualMachineCommands::ACOS(int, int)
 {
@@ -1724,7 +1693,6 @@ int CVirtualMachineCommands::ACOS(int, int)
     return g_pVirtualMachine->StackPushFloat(result) != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064EDB0_ScriptCommand_ASIN.cpp
 // FUNCTION: 0x0064EDB0
 int CVirtualMachineCommands::ASIN(int, int)
 {
@@ -1735,7 +1703,6 @@ int CVirtualMachineCommands::ASIN(int, int)
     return g_pVirtualMachine->StackPushFloat(result) != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064EE20_ScriptCommand_ATAN.cpp
 // FUNCTION: 0x0064EE20
 int CVirtualMachineCommands::ATAN(int, int)
 {
@@ -1750,7 +1717,6 @@ int CVirtualMachineCommands::ATAN(int, int)
     return VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064EE90_ScriptCommand_LOG.cpp
 // FUNCTION: 0x0064EE90
 int CVirtualMachineCommands::LOG(int, int)
 {
@@ -1766,7 +1732,6 @@ int CVirtualMachineCommands::LOG(int, int)
     return g_pVirtualMachine->StackPushFloat(r) != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064EF00_ScriptCommand_POW.cpp
 // FUNCTION: 0x0064EF00
 int CVirtualMachineCommands::POW(int, int)
 {
@@ -1786,7 +1751,6 @@ int CVirtualMachineCommands::POW(int, int)
     return VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064EFA0_ScriptCommand_SQRT.cpp
 // FUNCTION: 0x0064EFA0
 int CVirtualMachineCommands::SQRT(int, int)
 {
@@ -1805,7 +1769,6 @@ int CVirtualMachineCommands::SQRT(int, int)
     return VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064F010_ScriptCommand_ISVECTOREMPTY.cpp
 // FUNCTION: 0x0064F010
 int CVirtualMachineCommands::ISVECTOREMPTY(int, int)
 {
@@ -1823,7 +1786,6 @@ int CVirtualMachineCommands::ISVECTOREMPTY(int, int)
     return VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064F0A0_ScriptCommand_VECTOR.cpp
 // FUNCTION: 0x0064F0A0
 int CVirtualMachineCommands::VECTOR(int, int)
 {
@@ -1842,7 +1804,6 @@ int CVirtualMachineCommands::VECTOR(int, int)
     return VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064F120_ScriptCommand_GETVECTORMAGNITUDE.cpp
 // FUNCTION: 0x0064F120
 int CVirtualMachineCommands::GETVECTORMAGNITUDE(int, int)
 {
@@ -1859,7 +1820,6 @@ int CVirtualMachineCommands::GETVECTORMAGNITUDE(int, int)
     return g_pVirtualMachine->StackPushFloat(magnitude) != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064F1B0_ScriptCommand_GETVECTORNORMALIZE.cpp
 // FUNCTION: 0x0064F1B0
 int CVirtualMachineCommands::GETVECTORNORMALIZE(int, int)
 {
@@ -1881,7 +1841,6 @@ int CVirtualMachineCommands::GETVECTORNORMALIZE(int, int)
     return g_pVirtualMachine->StackPushVector(&out.x) != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064F260_ScriptCommand_ANGLETOVECTOR.cpp
 // FUNCTION: 0x0064F260
 int CVirtualMachineCommands::ANGLETOVECTOR(int, int)
 {
@@ -1907,7 +1866,6 @@ int CVirtualMachineCommands::ANGLETOVECTOR(int, int)
     return VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064F310_ScriptCommand_VECTORTOANGLE.cpp
 // FUNCTION: 0x0064F310
 int CVirtualMachineCommands::VECTORTOANGLE(int, int)
 {
@@ -1926,7 +1884,6 @@ int CVirtualMachineCommands::VECTORTOANGLE(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064F3A0_ScriptCommand_INTTOFLOAT.cpp
 // FUNCTION: 0x0064F3A0
 int CVirtualMachineCommands::INTTOFLOAT(int, int)
 {
@@ -1938,7 +1895,6 @@ int CVirtualMachineCommands::INTTOFLOAT(int, int)
     return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064F3F0_ScriptCommand_FLOATTOINT.cpp
 // FUNCTION: 0x0064F3F0
 int CVirtualMachineCommands::FLOATTOINT(int, int)
 {
@@ -1950,7 +1906,6 @@ int CVirtualMachineCommands::FLOATTOINT(int, int)
     return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064F440_ScriptCommand_INTTOSTRING.cpp
 // FUNCTION: 0x0064F440
 int CVirtualMachineCommands::INTTOSTRING(int, int)
 {
@@ -1964,7 +1919,6 @@ int CVirtualMachineCommands::INTTOSTRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064F510_ScriptCommand_StringToInt.cpp
 // FUNCTION: 0x0064F510
 int CVirtualMachineCommands::StringToInt(int, int)
 {
@@ -1988,14 +1942,12 @@ DisplayFloatyMessage::DisplayFloatyMessage(int object, const ECBase::ECString &t
     this->duration = duration;
 }
 
-// From src/Messaging/0x0064F650_DisplayFloatyMessage_GetType.cpp
 // FUNCTION: 0x0064F650
 Messages::ClassInfo *DisplayFloatyMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0064F690_DisplayFloatyMessage_InitType.cpp
 // FUNCTION: 0x0064F690
 void DisplayFloatyMessage::InitType()
 {
@@ -2005,7 +1957,6 @@ void DisplayFloatyMessage::InitType()
     }
 }
 
-// From src/Messaging/0x0064F6F0_DisplayFloatyMessage_Read.cpp
 // FUNCTION: 0x0064F6F0
 void DisplayFloatyMessage::Read(Messages::DataStream *s)
 {
@@ -2027,7 +1978,6 @@ DisplayFloatyMessage::DisplayFloatyMessage(const DisplayFloatyMessage &other)
     duration = other.duration;
 }
 
-// From src/Scripting/0x0064F7C0_ScriptCommand_STRINGTOFLOAT.cpp
 // FUNCTION: 0x0064F7C0
 int CVirtualMachineCommands::STRINGTOFLOAT(int, int)
 {
@@ -2040,7 +1990,6 @@ int CVirtualMachineCommands::STRINGTOFLOAT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064F890_ScriptCommand_OBJECTTOSTRING.cpp
 // FUNCTION: 0x0064F890
 int CVirtualMachineCommands::OBJECTTOSTRING(int, int)
 {
@@ -2054,7 +2003,6 @@ int CVirtualMachineCommands::OBJECTTOSTRING(int, int)
     return 0;
 }
 
-// From src/Messaging/0x0064F970_DisplayFloatyMessage_DisplayFloatyMessage.cpp
 // FUNCTION: 0x0064F970 DisplayFloatyMessage::~DisplayFloatyMessage
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -2077,7 +2025,6 @@ void DisplayFloatyMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Scripting/0x0064F9D0_ScriptCommand_VECTORTOSTRING.cpp
 // FUNCTION: 0x0064F9D0
 int CVirtualMachineCommands::VECTORTOSTRING(int, int)
 {
@@ -2094,7 +2041,6 @@ int CVirtualMachineCommands::VECTORTOSTRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064FAD0_ScriptCommand_STRINGTOVECTOR.cpp
 // FUNCTION: 0x0064FAD0
 int CVirtualMachineCommands::STRINGTOVECTOR(int, int)
 {
@@ -2111,7 +2057,6 @@ int CVirtualMachineCommands::STRINGTOVECTOR(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064FBC0_ScriptCommand_INTTOHEXSTRING.cpp
 // FUNCTION: 0x0064FBC0
 int CVirtualMachineCommands::INTTOHEXSTRING(int, int)
 {
@@ -2125,7 +2070,6 @@ int CVirtualMachineCommands::INTTOHEXSTRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064FCA0_ScriptCommand_INTTOCHAR.cpp
 // FUNCTION: 0x0064FCA0
 int CVirtualMachineCommands::INTTOCHAR(int, int)
 {
@@ -2139,7 +2083,6 @@ int CVirtualMachineCommands::INTTOCHAR(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064FD70_ScriptCommand_FEETTOMETERS.cpp
 // FUNCTION: 0x0064FD70
 int CVirtualMachineCommands::FEETTOMETERS(int, int)
 {
@@ -2150,7 +2093,6 @@ int CVirtualMachineCommands::FEETTOMETERS(int, int)
     return g_pVirtualMachine->StackPushFloat(meters) != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064FDD0_ScriptCommand_YARDSTOMETERS.cpp
 // FUNCTION: 0x0064FDD0
 int CVirtualMachineCommands::YARDSTOMETERS(int, int)
 {
@@ -2163,7 +2105,6 @@ int CVirtualMachineCommands::YARDSTOMETERS(int, int)
     return VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0064FE30_ScriptCommand_STRINGUPPERCASE.cpp
 // FUNCTION: 0x0064FE30
 int CVirtualMachineCommands::STRINGUPPERCASE(int, int)
 {
@@ -2177,7 +2118,6 @@ int CVirtualMachineCommands::STRINGUPPERCASE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0064FF30_ScriptCommand_STRINGLOWERCASE.cpp
 // FUNCTION: 0x0064FF30
 int CVirtualMachineCommands::STRINGLOWERCASE(int, int)
 {
@@ -2191,7 +2131,6 @@ int CVirtualMachineCommands::STRINGLOWERCASE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00650030_ScriptCommand_STRINGRIGHT.cpp
 // FUNCTION: 0x00650030
 int CVirtualMachineCommands::STRINGRIGHT(int, int)
 {
@@ -2208,7 +2147,6 @@ int CVirtualMachineCommands::STRINGRIGHT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00650170_ScriptCommand_STRINGLEFT.cpp
 // FUNCTION: 0x00650170
 int CVirtualMachineCommands::STRINGLEFT(int, int)
 {
@@ -2262,7 +2200,6 @@ int CVirtualMachineCommands::SUBSTRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00650550_ScriptCommand_FINDSUBSTRING.cpp
 // FUNCTION: 0x00650550
 int CVirtualMachineCommands::FINDSUBSTRING(int, int)
 {
@@ -2281,7 +2218,6 @@ int CVirtualMachineCommands::FINDSUBSTRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00650680_ScriptCommand_GETSTRINGBYSTRID.cpp
 // FUNCTION: 0x00650680
 int CVirtualMachineCommands::GETSTRINGBYSTRID(int, int)
 {
@@ -2295,7 +2231,6 @@ int CVirtualMachineCommands::GETSTRINGBYSTRID(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00650740_ScriptCommand_GETEVENTINTEGER.cpp
 // FUNCTION: 0x00650740
 int CVirtualMachineCommands::GETEVENTINTEGER(int, int)
 {
@@ -2315,7 +2250,6 @@ int CVirtualMachineCommands::GETEVENTINTEGER(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006507C0_ScriptCommand_SETEVENTINTEGER.cpp
 // FUNCTION: 0x006507C0
 int CVirtualMachineCommands::SETEVENTINTEGER(int, int)
 {
@@ -2336,7 +2270,6 @@ int CVirtualMachineCommands::SETEVENTINTEGER(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00650860_ScriptCommand_GETEVENTFLOAT.cpp
 // FUNCTION: 0x00650860
 int CVirtualMachineCommands::GETEVENTFLOAT(int, int)
 {
@@ -2354,7 +2287,6 @@ int CVirtualMachineCommands::GETEVENTFLOAT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006508F0_ScriptCommand_SETEVENTFLOAT.cpp
 // FUNCTION: 0x006508F0
 int CVirtualMachineCommands::SETEVENTFLOAT(int, int)
 {
@@ -2374,7 +2306,6 @@ int CVirtualMachineCommands::SETEVENTFLOAT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00650990_ScriptCommand_GETEVENTOBJECT.cpp
 // FUNCTION: 0x00650990
 int CVirtualMachineCommands::GETEVENTOBJECT(int, int)
 {
@@ -2391,7 +2322,6 @@ int CVirtualMachineCommands::GETEVENTOBJECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00650A10_ScriptCommand_SETEVENTOBJECT.cpp
 // FUNCTION: 0x00650A10
 int CVirtualMachineCommands::SETEVENTOBJECT(int, int)
 {
@@ -2411,7 +2341,6 @@ int CVirtualMachineCommands::SETEVENTOBJECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00650AB0_ScriptCommand_GETEVENTSTRING.cpp
 // FUNCTION: 0x00650AB0
 int CVirtualMachineCommands::GETEVENTSTRING(int, int)
 {
@@ -2429,7 +2358,6 @@ int CVirtualMachineCommands::GETEVENTSTRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00650BC0_ScriptCommand_SETEVENTSTRING.cpp
 // FUNCTION: 0x00650BC0
 int CVirtualMachineCommands::SETEVENTSTRING(int, int)
 {
@@ -2449,20 +2377,17 @@ int CVirtualMachineCommands::SETEVENTSTRING(int, int)
     return 0;
 }
 
-// From src/Messaging/0x00650CE0_TakeScreenshotMessage_TakeScreenshotMessage.cpp
 // FUNCTION: 0x00650CE0
 TakeScreenshotMessage::TakeScreenshotMessage() : Messages::GameMessage(), hideInterface(false)
 {
 }
 
-// From src/Messaging/0x00650D60_TakeScreenshotMessage_GetType.cpp
 // FUNCTION: 0x00650D60
 Messages::ClassInfo *TakeScreenshotMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00650DA0_TakeScreenshotMessage_InitType.cpp
 // FUNCTION: 0x00650DA0
 void TakeScreenshotMessage::InitType()
 {
@@ -2472,7 +2397,6 @@ void TakeScreenshotMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00650E00_TakeScreenshotMessage_Read.cpp
 // FUNCTION: 0x00650E00
 void TakeScreenshotMessage::Read(Messages::DataStream *stream)
 {
@@ -2492,7 +2416,6 @@ TakeScreenshotMessage::TakeScreenshotMessage(const TakeScreenshotMessage &other)
 {
 }
 
-// From src/Messaging/0x00650EF0_TakeScreenshotMessage_TakeScreenshotMessage.cpp
 // FUNCTION: 0x00650EF0 TakeScreenshotMessage::~TakeScreenshotMessage
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -2515,7 +2438,6 @@ void TakeScreenshotMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Core/0x00650F70_General_Token_GetValue.cpp
 // FUNCTION: 0x00650F70
 // The token is the manager: GetObject 0x005C6230 is TokenManager's, called with
 // this; the key's id comes from the member table at +4 (slot 6, GetMemberId).
@@ -2525,7 +2447,6 @@ SmartData::SmartObject *SmartData::TokenManager::GetObjectByName(ECBase::ECStrin
     return GetObject(tokensAttr->GetMemberId(name));
 }
 
-// From src/Scripting/0x00650F90_ScriptCommand_GETAREAFROMLOCATION.cpp
 // FUNCTION: 0x00650F90
 int CVirtualMachineCommands::GETAREAFROMLOCATION(int, int)
 {
@@ -2541,7 +2462,6 @@ int CVirtualMachineCommands::GETAREAFROMLOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00651000_ScriptCommand_SETLOCATIONAREA.cpp
 // FUNCTION: 0x00651000
 int CVirtualMachineCommands::SETLOCATIONAREA(int, int)
 {
@@ -2559,7 +2479,6 @@ int CVirtualMachineCommands::SETLOCATIONAREA(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00651090_ScriptCommand_ISCOMMANDPLAYERISSUED.cpp
 // FUNCTION: 0x00651090
 int CVirtualMachineCommands::ISCOMMANDPLAYERISSUED(int, int)
 {
@@ -2573,7 +2492,6 @@ int CVirtualMachineCommands::ISCOMMANDPLAYERISSUED(int, int)
     return ok ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006510F0_ScriptCommand_CLEARAMBIENTDIALOGS.cpp
 // FUNCTION: 0x006510F0
 int CVirtualMachineCommands::CLEARAMBIENTDIALOGS(int, int)
 {
@@ -2586,7 +2504,6 @@ int CVirtualMachineCommands::CLEARAMBIENTDIALOGS(int, int)
     return VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00651150_ScriptCommand_PopEquipSlotAndWeaponSet.cpp
 // FUNCTION: 0x00651150
 bool CVirtualMachineCommands::PopEquipSlotAndWeaponSet(int *a, int *b)
 {
@@ -2597,7 +2514,6 @@ bool CVirtualMachineCommands::PopEquipSlotAndWeaponSet(int *a, int *b)
     return false;
 }
 
-// From src/Scripting/0x00651190_ScriptCommand_STOPSOUND.cpp
 // FUNCTION: 0x00651190
 int CVirtualMachineCommands::STOPSOUND(int, int)
 {
@@ -2608,7 +2524,6 @@ int CVirtualMachineCommands::STOPSOUND(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00651240_ScriptCommand_PLAYCUTSCENE.cpp
 // FUNCTION: 0x00651240
 int CVirtualMachineCommands::PLAYCUTSCENE(int, int)
 {
@@ -2617,7 +2532,6 @@ int CVirtualMachineCommands::PLAYCUTSCENE(int, int)
     return (r != 0) ? 0 : VMError::StackUnderflow;
 }
 
-// From src/Scripting/0x00651270_ScriptCommand_GetEffectValue.cpp
 // FUNCTION: 0x00651270
 int CVirtualMachineCommands::GetEffectValue(int commandId, int)
 {
@@ -2663,7 +2577,6 @@ int CVirtualMachineCommands::GetEffectValue(int commandId, int)
     return 0;
 }
 
-// From src/Scripting/0x00651430_ScriptCommand_SetEffectValue.cpp
 // FUNCTION: 0x00651430
 int CVirtualMachineCommands::SetEffectValue(int commandId, int)
 {
@@ -2711,7 +2624,6 @@ int CVirtualMachineCommands::SetEffectValue(int commandId, int)
     return 0;
 }
 
-// From src/Scripting/0x00651610_ScriptCommand_GETPARTY.cpp
 // FUNCTION: 0x00651610
 int CVirtualMachineCommands::GETPARTY(int, int)
 {
@@ -2722,7 +2634,6 @@ int CVirtualMachineCommands::GETPARTY(int, int)
     return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00651650_ScriptCommand_GETTACTICPRESETID.cpp
 // FUNCTION: 0x00651650
 int CVirtualMachineCommands::GETTACTICPRESETID(int, int)
 {
@@ -2736,7 +2647,6 @@ int CVirtualMachineCommands::GETTACTICPRESETID(int, int)
     return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006516B0_ScriptCommand_SETTACTICPRESETID.cpp
 // FUNCTION: 0x006516B0
 int CVirtualMachineCommands::SETTACTICPRESETID(int, int)
 {
@@ -2752,7 +2662,6 @@ int CVirtualMachineCommands::SETTACTICPRESETID(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00651710_ScriptCommand_ADDTACTICPRESETID.cpp
 // FUNCTION: 0x00651710
 int CVirtualMachineCommands::ADDTACTICPRESETID(int, int)
 {
@@ -2768,7 +2677,6 @@ int CVirtualMachineCommands::ADDTACTICPRESETID(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00651770_ScriptCommand_PRELOADCHARGEN.cpp
 // FUNCTION: 0x00651770
 int CVirtualMachineCommands::PRELOADCHARGEN(int, int)
 {
@@ -2776,7 +2684,6 @@ int CVirtualMachineCommands::PRELOADCHARGEN(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00651780_ScriptCommand_SHOWTUTORIAL.cpp
 // FUNCTION: 0x00651780
 int CVirtualMachineCommands::SHOWTUTORIAL(int, int)
 {
@@ -2821,7 +2728,6 @@ bool EffectMatcherVector::AbilityIsInjury(CGameEffect *effect, int)
     return effect->abilityId > 500000 && effect->abilityId < 500100;
 }
 
-// From src/Scripting/0x00651880_ScriptCommand_FB_SETEFFECTRESOURCE.cpp
 // FUNCTION: 0x00651880
 int CVirtualMachineCommands::FB_SETEFFECTRESOURCE(int, int)
 {
@@ -2849,7 +2755,6 @@ int CVirtualMachineCommands::FB_SETEFFECTRESOURCE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006519B0_ScriptCommand_FB_SETEFFECTENABLED.cpp
 // FUNCTION: 0x006519B0
 int CVirtualMachineCommands::FB_SETEFFECTENABLED(int, int)
 {
@@ -2868,7 +2773,6 @@ int CVirtualMachineCommands::FB_SETEFFECTENABLED(int, int)
     return 0;
 }
 
-// From src/Game/0x00651A90_CCObject_SetEventScript.cpp
 // FUNCTION: 0x00651A90
 void CCObject::SetEventScript(ECBase::ECString *name)
 {
@@ -2876,7 +2780,6 @@ void CCObject::SetEventScript(ECBase::ECString *name)
     eventScriptSet = 1;
 }
 
-// From src/Scripting/0x00651AB0_ScriptCommand_GETPLATFORM.cpp
 // FUNCTION: 0x00651AB0
 int CVirtualMachineCommands::GETPLATFORM(int, int)
 {
@@ -2884,7 +2787,6 @@ int CVirtualMachineCommands::GETPLATFORM(int, int)
     return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00651AD0_ScriptCommand_DEBUGSENDRAWINPUTEVENT.cpp
 // FUNCTION: 0x00651AD0
 int CVirtualMachineCommands::DEBUGSENDRAWINPUTEVENT(int, int)
 {
@@ -2897,7 +2799,6 @@ int CVirtualMachineCommands::DEBUGSENDRAWINPUTEVENT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00651B90_ScriptCommand_DEBUGSETCURSORPOSITION.cpp
 // FUNCTION: 0x00651B90
 int CVirtualMachineCommands::DEBUGSETCURSORPOSITION(int, int)
 {
@@ -2910,7 +2811,6 @@ int CVirtualMachineCommands::DEBUGSETCURSORPOSITION(int, int)
     return VMError::StackUnderflow;
 }
 
-// From src/Scripting/0x00651BE0_ScriptCommand_UnlockAchievement.cpp
 // FUNCTION: 0x00651BE0
 int CVirtualMachineCommands::UnlockAchievement(int id, int)
 {
@@ -2933,7 +2833,6 @@ int CVirtualMachineCommands::UnlockAchievement(int id, int)
     return 0;
 }
 
-// From src/Scripting/0x00651CF0_ScriptCommand_GetHasAchievement.cpp
 // FUNCTION: 0x00651CF0
 int CVirtualMachineCommands::GetHasAchievement(int cmd, int argc)
 {
@@ -2965,7 +2864,6 @@ int CVirtualMachineCommands::GetHasAchievement(int cmd, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00651E20_ScriptCommand_INCREMENTACHIEVEMENTCOUNT.cpp
 // FUNCTION: 0x00651E20
 int CVirtualMachineCommands::INCREMENTACHIEVEMENTCOUNT(int, int)
 {
@@ -2986,7 +2884,6 @@ int CVirtualMachineCommands::INCREMENTACHIEVEMENTCOUNT(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00651EC0_ScriptCommand_UPDATESTAT.cpp
 // FUNCTION: 0x00651EC0
 int CVirtualMachineCommands::UPDATESTAT(int, int)
 {
@@ -3012,7 +2909,6 @@ int CVirtualMachineCommands::UPDATESTAT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00652050_ScriptCommand_GETSTAT.cpp
 // FUNCTION: 0x00652050
 int CVirtualMachineCommands::GETSTAT(int, int)
 {
@@ -3035,7 +2931,6 @@ int CVirtualMachineCommands::GETSTAT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00652170_ScriptCommand_SENDTELEMTRY.cpp
 // FUNCTION: 0x00652170
 int CVirtualMachineCommands::SENDTELEMTRY(int, int)
 {
@@ -3053,7 +2948,6 @@ int CVirtualMachineCommands::SENDTELEMTRY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00652260_ScriptCommand_ISPRC.cpp
 // FUNCTION: 0x00652260
 int CVirtualMachineCommands::ISPRC(int, int)
 {
@@ -3068,7 +2962,6 @@ int CVirtualMachineCommands::ISPRC(int, int)
     return 0;
 }
 
-// From src/Game/0x00652340_EquipSlotKey_EquipSlotKey.cpp
 // FUNCTION: 0x00652340
 ItemLocationKey::ItemLocationKey(int *slotAndSet) : ItemLocationKeyTail(UninitializedItemLocationKey())
 {
@@ -3095,7 +2988,6 @@ void CCModule::SetSharedChar2DAName(ECBase::ECString name)
 // The executor calls this checked float lookup at 0x00671E0D and 0x00671E82.
 // Its out-of-range result is the float array default at 0x00C34AA4.
 // FUNCTION: 0x00652550 FixedArray<float>::At
-// From src/GUI/0x00652570_GUI_InvokeCallbackMessage_InvokeCallbackMessage.cpp
 // FUNCTION: 0x00652570
 GUI::InvokeCallbackMessage::InvokeCallbackMessage(const ECBase::ECString &movie, const ECBase::ECString &function,
                                                   const ECBase::ECString &argument)
@@ -3110,7 +3002,6 @@ void MapLocation::SetLocName(LocString *update)
     name.NotifyObservers();
 }
 
-// From src/Messaging/0x006526C0_AutoLevelUpMessage_GetName.cpp
 // FUNCTION: 0x006526C0
 ECBase::ECString *AutoLevelUpMessage::GetName()
 {
@@ -3151,14 +3042,12 @@ void GUI::GUILoading::ForScript_SetLoadHint(LocString *hint)
     loadingText.NotifyObservers();
 }
 
-// From src/Messaging/0x00652780_OpenStoreMessage_Clone.cpp
 // FUNCTION: 0x00652780
 Messages::Message *OpenStoreMessage::Clone()
 {
     return new OpenStoreMessage(*this);
 }
 
-// From src/Messaging/0x006527F0_OpenStoreMessage_GetName.cpp
 // FUNCTION: 0x006527F0
 ECBase::ECString *OpenStoreMessage::GetName()
 {
@@ -3490,7 +3379,6 @@ void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status,
     }
 }
 
-// From src/Messaging/0x006533D0_ShowPartyPickerMessage_Clone.cpp
 // FUNCTION: 0x006533D0
 Messages::Message *ShowPartyPickerMessage::Clone()
 {
@@ -3516,7 +3404,6 @@ int CVirtualMachineCommands::ConnectDebugger()
     return result;
 }
 
-// From src/Messaging/0x00653520_ShowPartyPickerMessage_GetName.cpp
 // FUNCTION: 0x00653520
 ECBase::ECString *ShowPartyPickerMessage::GetName()
 {
@@ -3549,7 +3436,6 @@ void ShowPartyPickerMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Scripting/0x00653590_CVirtualMachineCommands_DisconnectDebugger.cpp
 // FUNCTION: 0x00653590
 void CVirtualMachineCommands::DisconnectDebugger()
 {
@@ -3557,14 +3443,12 @@ void CVirtualMachineCommands::DisconnectDebugger()
     GetEclipseGame()->InitDebugHooks();
 }
 
-// From src/Scripting/0x006535C0_CVirtualMachineCommands_SendToDebugger.cpp
 // FUNCTION: 0x006535C0
 void CVirtualMachineCommands::SendToDebugger(char *buffer, int length)
 {
     g_clientExoApp->netLayer->SendTcpSocket(0, buffer, length);
 }
 
-// From src/Scripting/0x006535F0_CVirtualMachineCommands_ReceiveFromDebugger.cpp
 // FUNCTION: 0x006535F0
 int CVirtualMachineCommands::ReceiveFromDebugger(char **buffer, int *length)
 {
@@ -3583,7 +3467,6 @@ int CVirtualMachineCommands::ReceiveFromDebugger(char **buffer, int *length)
     return result;
 }
 
-// From src/Scripting/0x00653650_ScriptCommand_PRINTRESOURCE.cpp
 // FUNCTION: 0x00653650
 int CVirtualMachineCommands::PRINTRESOURCE(int, int)
 {
@@ -3659,14 +3542,12 @@ int CVirtualMachineCommands::TAKESCREENSHOT(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00653C30_ScriptCommand_GETDEBUGHELPERSENABLED.cpp
 // FUNCTION: 0x00653C30
 int CVirtualMachineCommands::GETDEBUGHELPERSENABLED(int, int)
 {
     return g_pVirtualMachine->StackPushInteger(0) ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00653C50_ScriptCommand_GETTIME.cpp
 // FUNCTION: 0x00653C50
 int CVirtualMachineCommands::GETTIME(int, int)
 {
@@ -3681,7 +3562,6 @@ int CVirtualMachineCommands::GETTIME(int, int)
     return r != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00653C90_ScriptCommand_ASSIGNFUNCTION.cpp
 // FUNCTION: 0x00653C90
 int CVirtualMachineCommands::ASSIGNFUNCTION(int, int)
 {
@@ -3696,7 +3576,6 @@ int CVirtualMachineCommands::ASSIGNFUNCTION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00653D20_ScriptCommand_DELAYFUNCTION.cpp
 // FUNCTION: 0x00653D20
 int CVirtualMachineCommands::DELAYFUNCTION(int, int)
 {
@@ -3717,7 +3596,6 @@ int CVirtualMachineCommands::DELAYFUNCTION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00653DE0_ScriptCommand_EXECUTESCRIPT.cpp
 // FUNCTION: 0x00653DE0
 int CVirtualMachineCommands::EXECUTESCRIPT(int, int)
 {
@@ -3736,7 +3614,6 @@ int CVirtualMachineCommands::EXECUTESCRIPT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00653EF0_ScriptCommand_GETM2DASTRING.cpp
 // FUNCTION: 0x00653EF0
 int CVirtualMachineCommands::GETM2DASTRING(int, int argc)
 {
@@ -3779,7 +3656,6 @@ int CVirtualMachineCommands::GETM2DASTRING(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00654150_ScriptCommand_GETM2DARESOURCE.cpp
 // FUNCTION: 0x00654150
 int CVirtualMachineCommands::GETM2DARESOURCE(int, int argc)
 {
@@ -3820,7 +3696,6 @@ int CVirtualMachineCommands::GETM2DARESOURCE(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x006543B0_ScriptCommand_GETM2DAROWIDFROMROWINDEX.cpp
 // FUNCTION: 0x006543B0
 int CVirtualMachineCommands::GETM2DAROWIDFROMROWINDEX(int, int argc)
 {
@@ -3855,7 +3730,6 @@ int CVirtualMachineCommands::GETM2DAROWIDFROMROWINDEX(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x006544F0_ScriptCommand_GETM2DAINT.cpp
 // FUNCTION: 0x006544F0
 int CVirtualMachineCommands::GETM2DAINT(int, int argc)
 {
@@ -3894,7 +3768,6 @@ int CVirtualMachineCommands::GETM2DAINT(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00654700_ScriptCommand_GETHASHEDM2DAINT.cpp
 // FUNCTION: 0x00654700
 int CVirtualMachineCommands::GETHASHEDM2DAINT(int, int)
 {
@@ -3924,7 +3797,6 @@ int CVirtualMachineCommands::GETHASHEDM2DAINT(int, int)
     return VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006547C0_ScriptCommand_GETM2DAFLOAT.cpp
 // FUNCTION: 0x006547C0
 int CVirtualMachineCommands::GETM2DAFLOAT(int, int argc)
 {
@@ -3956,7 +3828,6 @@ int CVirtualMachineCommands::GETM2DAFLOAT(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x006549D0_ScriptCommand_GETM2DAROWS.cpp
 // FUNCTION: 0x006549D0
 int CVirtualMachineCommands::GETM2DAROWS(int, int argc)
 {
@@ -3987,7 +3858,6 @@ int CVirtualMachineCommands::GETM2DAROWS(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00654AE0_ScriptCommand_GETM2DACOLUMNS.cpp
 // FUNCTION: 0x00654AE0
 int CVirtualMachineCommands::GETM2DACOLUMNS(int, int)
 {
@@ -4002,7 +3872,6 @@ int CVirtualMachineCommands::GETM2DACOLUMNS(int, int)
     return g_pVirtualMachine->StackPushInteger(count) != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00654B50_ScriptCommand_GETTLKTABLESTRING.cpp
 // FUNCTION: 0x00654B50
 int CVirtualMachineCommands::GETTLKTABLESTRING(int, int)
 {
@@ -4023,7 +3892,6 @@ int CVirtualMachineCommands::GETTLKTABLESTRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00654CB0_ScriptCommand_GETGAMEDIFFICULTY.cpp
 // FUNCTION: 0x00654CB0
 int CVirtualMachineCommands::GETGAMEDIFFICULTY(int, int)
 {
@@ -4032,7 +3900,6 @@ int CVirtualMachineCommands::GETGAMEDIFFICULTY(int, int)
     return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00654CE0_ScriptCommand_GETGRAPHICSDETAILLEVEL.cpp
 // FUNCTION: 0x00654CE0
 int CVirtualMachineCommands::GETGRAPHICSDETAILLEVEL(int, int)
 {
@@ -4041,7 +3908,6 @@ int CVirtualMachineCommands::GETGRAPHICSDETAILLEVEL(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00654D10_ScriptCommand_DEBUGSPAWNDEBUGGER.cpp
 // FUNCTION: 0x00654D10
 int CVirtualMachineCommands::DEBUGSPAWNDEBUGGER(int, int)
 {
@@ -4051,7 +3917,6 @@ int CVirtualMachineCommands::DEBUGSPAWNDEBUGGER(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00654D40_ScriptCommand_GETCURRENTSCRIPTNAME.cpp
 // FUNCTION: 0x00654D40
 int CVirtualMachineCommands::GETCURRENTSCRIPTNAME(int, int)
 {
@@ -4060,7 +3925,6 @@ int CVirtualMachineCommands::GETCURRENTSCRIPTNAME(int, int)
     return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00654D70_ScriptCommand_GETCURRENTSCRIPTRESOURCE.cpp
 // FUNCTION: 0x00654D70
 int CVirtualMachineCommands::GETCURRENTSCRIPTRESOURCE(int, int)
 {
@@ -4094,7 +3958,6 @@ int CVirtualMachineCommands::ADDITEMSUBITEM(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00654F30_ScriptCommand_REMOVEITEMSUBITEM.cpp
 // FUNCTION: 0x00654F30
 int CVirtualMachineCommands::REMOVEITEMSUBITEM(int, int)
 {
@@ -4114,7 +3977,6 @@ int CVirtualMachineCommands::REMOVEITEMSUBITEM(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00655000_ScriptCommand_GetAreaOrAttackTarget.cpp
 // FUNCTION: 0x00655000
 int CVirtualMachineCommands::GetAreaOrAttackTarget(int commandId, int)
 {
@@ -4134,7 +3996,6 @@ int CVirtualMachineCommands::GetAreaOrAttackTarget(int commandId, int)
     return g_pVirtualMachine->StackPushObject(value) ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00655090_ScriptCommand_GETFACING.cpp
 // FUNCTION: 0x00655090
 int CVirtualMachineCommands::GETFACING(int, int argc)
 {
@@ -4176,7 +4037,6 @@ void __cdecl SetFacing(CCObject *object, Math::Vector4f *facing)
     object->SetFacingAngle(Vector3::ToAngle(*facing));
 }
 
-// From src/Scripting/0x006551D0_ScriptCommand_SETFACING.cpp
 // FUNCTION: 0x006551D0
 int CVirtualMachineCommands::SETFACING(int, int argc)
 {
@@ -4200,7 +4060,6 @@ int CVirtualMachineCommands::SETFACING(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00655290_ScriptCommand_GETORIENTATION.cpp
 // FUNCTION: 0x00655290
 int CVirtualMachineCommands::GETORIENTATION(int, int)
 {
@@ -4229,7 +4088,6 @@ int CVirtualMachineCommands::GETORIENTATION(int, int)
     return g_pVirtualMachine->StackPushVector(&v.x) != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00655340_ScriptCommand_SETORIENTATION.cpp
 // FUNCTION: 0x00655340
 int CVirtualMachineCommands::SETORIENTATION(int, int)
 {
@@ -4263,7 +4121,6 @@ int CVirtualMachineCommands::SETORIENTATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00655400_ScriptCommand_GETPOSITION.cpp
 // FUNCTION: 0x00655400
 int CVirtualMachineCommands::GETPOSITION(int, int)
 {
@@ -4292,7 +4149,6 @@ int CVirtualMachineCommands::GETPOSITION(int, int)
     return g_pVirtualMachine->StackPushVector(&v.x) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006554B0_ScriptCommand_SETPOSITION.cpp
 // FUNCTION: 0x006554B0
 int CVirtualMachineCommands::SETPOSITION(int, int)
 {
@@ -4360,7 +4216,6 @@ int CVirtualMachineCommands::SETPOSITION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006556B0_ScriptCommand_SETFACINGPOSITION.cpp
 // FUNCTION: 0x006556B0
 int CVirtualMachineCommands::SETFACINGPOSITION(int, int)
 {
@@ -4398,7 +4253,6 @@ int CVirtualMachineCommands::SETFACINGPOSITION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00655790_ScriptCommand_SETFACINGOBJECT.cpp
 // FUNCTION: 0x00655790
 int CVirtualMachineCommands::SETFACINGOBJECT(int, int argc)
 {
@@ -4446,7 +4300,6 @@ int CVirtualMachineCommands::SETFACINGOBJECT(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00655910_ScriptCommand_GETANGLEBETWEENOBJECTS.cpp
 // FUNCTION: 0x00655910
 int CVirtualMachineCommands::GETANGLEBETWEENOBJECTS(int, int)
 {
@@ -4471,7 +4324,6 @@ int CVirtualMachineCommands::GETANGLEBETWEENOBJECTS(int, int)
     return g_pVirtualMachine->StackPushFloat(angle) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00655A50_ScriptCommand_GETDISTANCEBETWEENOBJECTS.cpp
 // FUNCTION: 0x00655A50
 int CVirtualMachineCommands::GETDISTANCEBETWEENOBJECTS(int, int)
 {
@@ -4498,7 +4350,6 @@ int CVirtualMachineCommands::GETDISTANCEBETWEENOBJECTS(int, int)
     return g_pVirtualMachine->StackPushFloat(dist) ? 0 : -0x27e;
 }
 
-// From src/Scripting/0x00655B70_ScriptCommand_GETDISTANCEBETWEENLOCATIONS.cpp
 // FUNCTION: 0x00655B70
 int CVirtualMachineCommands::GETDISTANCEBETWEENLOCATIONS(int, int)
 {
@@ -4524,7 +4375,6 @@ int CVirtualMachineCommands::GETDISTANCEBETWEENLOCATIONS(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00655CA0_ScriptCommand_CHECKLINEOFSIGHTPOSITION.cpp
 // FUNCTION: 0x00655CA0
 int CVirtualMachineCommands::CHECKLINEOFSIGHTPOSITION(int, int)
 {
@@ -4560,14 +4410,12 @@ int CVirtualMachineCommands::CHECKLINEOFSIGHTPOSITION(int, int)
     return r != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Messaging/0x00655D90_DisplayFloatyMessage_Clone.cpp
 // FUNCTION: 0x00655D90
 Messages::Message *DisplayFloatyMessage::Clone()
 {
     return new DisplayFloatyMessage(*this);
 }
 
-// From src/Messaging/0x00655E00_DisplayFloatyMessage_GetName.cpp
 // FUNCTION: 0x00655E00
 ECBase::ECString *DisplayFloatyMessage::GetName()
 {
@@ -4577,7 +4425,6 @@ ECBase::ECString *DisplayFloatyMessage::GetName()
 
 // FUNCTION: 0x00655E70 DisplayFloatyMessage::`scalar deleting destructor'
 
-// From src/Scripting/0x00655E90_ScriptCommand_RESOURCETOSTRING.cpp
 // FUNCTION: 0x00655E90
 int CVirtualMachineCommands::RESOURCETOSTRING(int, int)
 {
@@ -4591,7 +4438,6 @@ int CVirtualMachineCommands::RESOURCETOSTRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00655FA0_ScriptCommand_GETLOCALINT.cpp
 // FUNCTION: 0x00655FA0
 int CVirtualMachineCommands::GETLOCALINT(int, int)
 {
@@ -4636,7 +4482,6 @@ int CVirtualMachineCommands::GETLOCALINT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00656120_ScriptCommand_SETLOCALINT.cpp
 // FUNCTION: 0x00656120
 int CVirtualMachineCommands::SETLOCALINT(int, int)
 {
@@ -4680,7 +4525,6 @@ int CVirtualMachineCommands::SETLOCALINT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00656290_ScriptCommand_GETLOCALFLOAT.cpp
 // FUNCTION: 0x00656290
 int CVirtualMachineCommands::GETLOCALFLOAT(int, int)
 {
@@ -4726,7 +4570,6 @@ int CVirtualMachineCommands::GETLOCALFLOAT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00656420_ScriptCommand_SETLOCALFLOAT.cpp
 // FUNCTION: 0x00656420
 int CVirtualMachineCommands::SETLOCALFLOAT(int, int)
 {
@@ -4775,7 +4618,6 @@ int CVirtualMachineCommands::SETLOCALFLOAT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00656590_ScriptCommand_GETLOCALSTRING.cpp
 // FUNCTION: 0x00656590
 int CVirtualMachineCommands::GETLOCALSTRING(int, int)
 {
@@ -4820,7 +4662,6 @@ int CVirtualMachineCommands::GETLOCALSTRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00656750_ScriptCommand_SETLOCALSTRING.cpp
 // FUNCTION: 0x00656750
 int CVirtualMachineCommands::SETLOCALSTRING(int, int)
 {
@@ -4860,7 +4701,6 @@ int CVirtualMachineCommands::SETLOCALSTRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006568D0_ScriptCommand_GETLOCALOBJECT.cpp
 // FUNCTION: 0x006568D0
 int CVirtualMachineCommands::GETLOCALOBJECT(int, int)
 {
@@ -4906,7 +4746,6 @@ int CVirtualMachineCommands::GETLOCALOBJECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00656A50_ScriptCommand_SETLOCALOBJECT.cpp
 // FUNCTION: 0x00656A50
 int CVirtualMachineCommands::SETLOCALOBJECT(int, int)
 {
@@ -4949,7 +4788,6 @@ int CVirtualMachineCommands::SETLOCALOBJECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00656BC0_ScriptCommand_GETLOCALLOCATION.cpp
 // FUNCTION: 0x00656BC0
 int CVirtualMachineCommands::GETLOCALLOCATION(int, int)
 {
@@ -4991,7 +4829,6 @@ int CVirtualMachineCommands::GETLOCALLOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00656D60_ScriptCommand_SETLOCALLOCATION.cpp
 // FUNCTION: 0x00656D60
 int CVirtualMachineCommands::SETLOCALLOCATION(int, int)
 {
@@ -5040,7 +4877,6 @@ int CVirtualMachineCommands::SETLOCALLOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00656EF0_ScriptCommand_GETLOCALPLAYER.cpp
 // FUNCTION: 0x00656EF0
 int CVirtualMachineCommands::GETLOCALPLAYER(int, int)
 {
@@ -5075,7 +4911,6 @@ int CVirtualMachineCommands::GETLOCALPLAYER(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00657070_ScriptCommand_SETLOCALPLAYER.cpp
 // FUNCTION: 0x00657070
 int CVirtualMachineCommands::SETLOCALPLAYER(int, int)
 {
@@ -5122,7 +4957,6 @@ int CVirtualMachineCommands::SETLOCALPLAYER(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006571F0_ScriptCommand_GETLOCALEVENT.cpp
 // FUNCTION: 0x006571F0
 int CVirtualMachineCommands::GETLOCALEVENT(int, int)
 {
@@ -5165,7 +4999,6 @@ int CVirtualMachineCommands::GETLOCALEVENT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00657380_ScriptCommand_SETLOCALEVENT.cpp
 // FUNCTION: 0x00657380
 int CVirtualMachineCommands::SETLOCALEVENT(int, int)
 {
@@ -5214,7 +5047,6 @@ int CVirtualMachineCommands::SETLOCALEVENT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00657500_ScriptCommand_GETLOCALCOMMAND.cpp
 // FUNCTION: 0x00657500
 int CVirtualMachineCommands::GETLOCALCOMMAND(int, int)
 {
@@ -5255,7 +5087,6 @@ int CVirtualMachineCommands::GETLOCALCOMMAND(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00657670_ScriptCommand_GETLOCALEFFECT.cpp
 // FUNCTION: 0x00657670
 int CVirtualMachineCommands::GETLOCALEFFECT(int, int)
 {
@@ -5298,7 +5129,6 @@ int CVirtualMachineCommands::GETLOCALEFFECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00657800_ScriptCommand_SETLOCALEFFECT.cpp
 // FUNCTION: 0x00657800
 int CVirtualMachineCommands::SETLOCALEFFECT(int, int)
 {
@@ -5347,7 +5177,6 @@ int CVirtualMachineCommands::SETLOCALEFFECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00657980_ScriptCommand_GETLOCALRESOURCE.cpp
 // FUNCTION: 0x00657980
 int CVirtualMachineCommands::GETLOCALRESOURCE(int, int)
 {
@@ -5390,7 +5219,6 @@ int CVirtualMachineCommands::GETLOCALRESOURCE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00657B40_ScriptCommand_SETLOCALRESOURCE.cpp
 // FUNCTION: 0x00657B40
 int CVirtualMachineCommands::SETLOCALRESOURCE(int, int)
 {
@@ -5432,7 +5260,6 @@ int CVirtualMachineCommands::SETLOCALRESOURCE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00657CC0_ScriptCommand_GETSTRINGLENGTH.cpp
 // FUNCTION: 0x00657CC0
 int CVirtualMachineCommands::GETSTRINGLENGTH(int commandId, int argumentCount)
 {
@@ -5444,7 +5271,6 @@ int CVirtualMachineCommands::GETSTRINGLENGTH(int commandId, int argumentCount)
     return 0;
 }
 
-// From src/Scripting/0x00657D80_ScriptCommand_ISSTRINGEMPTY.cpp
 // FUNCTION: 0x00657D80
 int CVirtualMachineCommands::ISSTRINGEMPTY(int commandId, int argumentCount)
 {
@@ -5458,7 +5284,6 @@ int CVirtualMachineCommands::ISSTRINGEMPTY(int commandId, int argumentCount)
     return 0;
 }
 
-// From src/Scripting/0x00657E40_ScriptCommand_SIGNALEVENT.cpp
 // FUNCTION: 0x00657E40
 int CVirtualMachineCommands::SIGNALEVENT(int, int argc)
 {
@@ -5490,7 +5315,6 @@ int CVirtualMachineCommands::SIGNALEVENT(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00657F30_ScriptCommand_DELAYEVENT.cpp
 // FUNCTION: 0x00657F30
 int CVirtualMachineCommands::DELAYEVENT(int, int argc)
 {
@@ -5535,7 +5359,6 @@ int CVirtualMachineCommands::DELAYEVENT(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x006580D0_ScriptCommand_EVENT.cpp
 // FUNCTION: 0x006580D0
 int CVirtualMachineCommands::EVENT(int, int)
 {
@@ -5551,7 +5374,6 @@ int CVirtualMachineCommands::EVENT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006581B0_ScriptCommand_ISEVENTVALID.cpp
 // FUNCTION: 0x006581B0
 int CVirtualMachineCommands::ISEVENTVALID(int, int)
 {
@@ -5568,7 +5390,6 @@ int CVirtualMachineCommands::ISEVENTVALID(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00658210_ScriptCommand_GETCURRENTEVENT.cpp
 // FUNCTION: 0x00658210
 int CVirtualMachineCommands::GETCURRENTEVENT(int, int)
 {
@@ -5600,7 +5421,6 @@ int CVirtualMachineCommands::GETCURRENTEVENT(int, int)
                : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006582A0_ScriptCommand_GETEVENTCREATOR.cpp
 // FUNCTION: 0x006582A0
 int CVirtualMachineCommands::GETEVENTCREATOR(int, int)
 {
@@ -5617,7 +5437,6 @@ int CVirtualMachineCommands::GETEVENTCREATOR(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00658310_ScriptCommand_SETEVENTCREATOR.cpp
 // FUNCTION: 0x00658310
 int CVirtualMachineCommands::SETEVENTCREATOR(int, int)
 {
@@ -5636,7 +5455,6 @@ int CVirtualMachineCommands::SETEVENTCREATOR(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00658390_ScriptCommand_GETEVENTTYPE.cpp
 // FUNCTION: 0x00658390
 int CVirtualMachineCommands::GETEVENTTYPE(int, int)
 {
@@ -5653,7 +5471,6 @@ int CVirtualMachineCommands::GETEVENTTYPE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006583F0_ScriptCommand_SETEVENTTYPE.cpp
 // FUNCTION: 0x006583F0
 int CVirtualMachineCommands::SETEVENTTYPE(int, int)
 {
@@ -5672,7 +5489,6 @@ int CVirtualMachineCommands::SETEVENTTYPE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00658470_ScriptCommand_GETEVENTLOCATION.cpp
 // FUNCTION: 0x00658470
 int CVirtualMachineCommands::GETEVENTLOCATION(int, int)
 {
@@ -5708,7 +5524,6 @@ int CVirtualMachineCommands::GETEVENTLOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006585F0_ScriptCommand_SETEVENTLOCATION.cpp
 // FUNCTION: 0x006585F0
 int CVirtualMachineCommands::SETEVENTLOCATION(int, int)
 {
@@ -5738,7 +5553,6 @@ int CVirtualMachineCommands::SETEVENTLOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006586D0_ScriptCommand_HANDLEEVENT.cpp
 // FUNCTION: 0x006586D0
 int CVirtualMachineCommands::HANDLEEVENT(int, int)
 {
@@ -5790,7 +5604,6 @@ int CVirtualMachineCommands::HANDLEEVENT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006588E0_ScriptCommand_HANDLEEVENT_STRING.cpp
 // FUNCTION: 0x006588E0
 int CVirtualMachineCommands::HANDLEEVENT_STRING(int, int)
 {
@@ -5848,7 +5661,6 @@ int CVirtualMachineCommands::HANDLEEVENT_STRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00658AA0_ScriptCommand_SETEVENTSCRIPT.cpp
 // FUNCTION: 0x00658AA0
 int CVirtualMachineCommands::SETEVENTSCRIPT(int, int)
 {
@@ -5886,14 +5698,12 @@ int CVirtualMachineCommands::SETEVENTSCRIPT(int, int)
     return 0;
 }
 
-// From src/Messaging/0x00658C50_TakeScreenshotMessage_Clone.cpp
 // FUNCTION: 0x00658C50
 Messages::Message *TakeScreenshotMessage::Clone()
 {
     return new TakeScreenshotMessage(*this);
 }
 
-// From src/Scripting/0x00658CC0_ScriptCommand_ENABLEEVENT.cpp
 // FUNCTION: 0x00658CC0
 int CVirtualMachineCommands::ENABLEEVENT(int, int)
 {
@@ -5930,7 +5740,6 @@ int CVirtualMachineCommands::ENABLEEVENT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00658DB0_ScriptCommand_REGISTEREVENTLISTENER.cpp
 // FUNCTION: 0x00658DB0
 int CVirtualMachineCommands::REGISTEREVENTLISTENER(int, int)
 {
@@ -5970,7 +5779,6 @@ int CVirtualMachineCommands::REGISTEREVENTLISTENER(int, int)
     return 0;
 }
 
-// From src/Messaging/0x00658EB0_TakeScreenshotMessage_GetName.cpp
 // FUNCTION: 0x00658EB0
 ECBase::ECString *TakeScreenshotMessage::GetName()
 {
@@ -5978,7 +5786,6 @@ ECBase::ECString *TakeScreenshotMessage::GetName()
     return &s_name;
 }
 
-// From src/Scripting/0x00658F20_ScriptCommand_UNREGISTEREVENTLISTENER.cpp
 // FUNCTION: 0x00658F20
 int CVirtualMachineCommands::UNREGISTEREVENTLISTENER(int, int)
 {
@@ -6017,7 +5824,6 @@ int CVirtualMachineCommands::UNREGISTEREVENTLISTENER(int, int)
 
 // FUNCTION: 0x00659010 TakeScreenshotMessage::`scalar deleting destructor'
 
-// From src/Scripting/0x00659030_ScriptCommand_GETEVENTTARGET.cpp
 // FUNCTION: 0x00659030
 int CVirtualMachineCommands::GETEVENTTARGET(int, int)
 {
@@ -6032,7 +5838,6 @@ int CVirtualMachineCommands::GETEVENTTARGET(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00659090_ScriptCommand_GETEVENTRESOURCE.cpp
 // FUNCTION: 0x00659090
 int CVirtualMachineCommands::GETEVENTRESOURCE(int, int)
 {
@@ -6059,7 +5864,6 @@ int CVirtualMachineCommands::GETEVENTRESOURCE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006591D0_ScriptCommand_SETEVENTRESOURCE.cpp
 // FUNCTION: 0x006591D0
 int CVirtualMachineCommands::SETEVENTRESOURCE(int, int)
 {
@@ -6083,7 +5887,6 @@ int CVirtualMachineCommands::SETEVENTRESOURCE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00659300_ScriptCommand_PLAYOVERLAYANIMATION.cpp
 // FUNCTION: 0x00659300
 int CVirtualMachineCommands::PLAYOVERLAYANIMATION(int, int)
 {
@@ -6106,7 +5909,6 @@ int CVirtualMachineCommands::PLAYOVERLAYANIMATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006593C0_ScriptCommand_ISOBJECTVALID.cpp
 // FUNCTION: 0x006593C0
 int CVirtualMachineCommands::ISOBJECTVALID(int, int)
 {
@@ -6131,7 +5933,6 @@ int CVirtualMachineCommands::ISOBJECTVALID(int, int)
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00659470_ScriptCommand_GETOBJECTTYPE.cpp
 // FUNCTION: 0x00659470
 int CVirtualMachineCommands::GETOBJECTTYPE(int, int)
 {
@@ -6181,7 +5982,6 @@ int CVirtualMachineCommands::GETRESREF(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006596A0_ScriptCommand_GETTAG.cpp
 // FUNCTION: 0x006596A0
 int CVirtualMachineCommands::GETTAG(int, int)
 {
@@ -6215,7 +6015,6 @@ int CVirtualMachineCommands::GETTAG(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006597E0_ScriptCommand_GETOBJECTBYTAG.cpp
 // FUNCTION: 0x006597E0
 int CVirtualMachineCommands::GETOBJECTBYTAG(int, int)
 {
@@ -6234,7 +6033,6 @@ int CVirtualMachineCommands::GETOBJECTBYTAG(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006598D0_ScriptCommand_CREATEPOOL.cpp
 // FUNCTION: 0x006598D0
 int CVirtualMachineCommands::CREATEPOOL(int, int)
 {
@@ -6255,7 +6053,6 @@ int CVirtualMachineCommands::CREATEPOOL(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006599E0_ScriptCommand_DESTROYOBJECT.cpp
 // FUNCTION: 0x006599E0
 int CVirtualMachineCommands::DESTROYOBJECT(int, int)
 {
@@ -6271,7 +6068,6 @@ int CVirtualMachineCommands::DESTROYOBJECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00659A50_ScriptCommand_ISDESTROYABLE.cpp
 // FUNCTION: 0x00659A50
 int CVirtualMachineCommands::ISDESTROYABLE(int, int)
 {
@@ -6285,7 +6081,6 @@ int CVirtualMachineCommands::ISDESTROYABLE(int, int)
     return g_pVirtualMachine->StackPushInteger(flag) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00659AB0_ScriptCommand_SETDESTROYABLE.cpp
 // FUNCTION: 0x00659AB0
 int CVirtualMachineCommands::SETDESTROYABLE(int, int)
 {
@@ -6301,7 +6096,6 @@ int CVirtualMachineCommands::SETDESTROYABLE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00659B10_ScriptCommand_ISPLOT.cpp
 // FUNCTION: 0x00659B10
 int CVirtualMachineCommands::ISPLOT(int, int)
 {
@@ -6315,7 +6109,6 @@ int CVirtualMachineCommands::ISPLOT(int, int)
     return g_pVirtualMachine->StackPushInteger(b) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00659B70_ScriptCommand_SETPLOT.cpp
 // FUNCTION: 0x00659B70
 int CVirtualMachineCommands::SETPLOT(int, int)
 {
@@ -6333,7 +6126,6 @@ int CVirtualMachineCommands::SETPLOT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00659BE0_ScriptCommand_ISIMMORTAL.cpp
 // FUNCTION: 0x00659BE0
 int CVirtualMachineCommands::ISIMMORTAL(int, int)
 {
@@ -6349,7 +6141,6 @@ int CVirtualMachineCommands::ISIMMORTAL(int, int)
     return (g_pVirtualMachine->StackPushInteger(result) != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00659C50_ScriptCommand_SETIMMORTAL.cpp
 // FUNCTION: 0x00659C50
 int CVirtualMachineCommands::SETIMMORTAL(int, int)
 {
@@ -6367,7 +6158,6 @@ int CVirtualMachineCommands::SETIMMORTAL(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00659CC0_ScriptCommand_ISCONJURING.cpp
 // FUNCTION: 0x00659CC0
 int CVirtualMachineCommands::ISCONJURING(int, int)
 {
@@ -6384,7 +6174,6 @@ int CVirtualMachineCommands::ISCONJURING(int, int)
     return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00659D30_ScriptCommand_SetAttackOrAimLoopDuration.cpp
 // FUNCTION: 0x00659D30
 int CVirtualMachineCommands::SetAttackOrAimLoopDuration(int a, int)
 {
@@ -6411,7 +6200,6 @@ int CVirtualMachineCommands::SetAttackOrAimLoopDuration(int a, int)
     return 0;
 }
 
-// From src/Scripting/0x00659DE0_ScriptCommand_GETAILEVEL.cpp
 // FUNCTION: 0x00659DE0
 int CVirtualMachineCommands::GETAILEVEL(int, int)
 {
@@ -6425,7 +6213,6 @@ int CVirtualMachineCommands::GETAILEVEL(int, int)
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00659E40_ScriptCommand_SETAILEVEL.cpp
 // FUNCTION: 0x00659E40
 int CVirtualMachineCommands::SETAILEVEL(int, int)
 {
@@ -6451,7 +6238,6 @@ int CVirtualMachineCommands::SETAILEVEL(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00659EE0_ScriptCommand_UPDATETHREATTABLE.cpp
 // FUNCTION: 0x00659EE0
 int CVirtualMachineCommands::UPDATETHREATTABLE(int, int)
 {
@@ -6472,7 +6258,6 @@ int CVirtualMachineCommands::UPDATETHREATTABLE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00659F80_ScriptCommand_CLEARENEMYTHREAT.cpp
 // FUNCTION: 0x00659F80
 int CVirtualMachineCommands::CLEARENEMYTHREAT(int, int)
 {
@@ -6488,7 +6273,6 @@ int CVirtualMachineCommands::CLEARENEMYTHREAT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065A000_ScriptCommand_GETTHREATENEMY.cpp
 // FUNCTION: 0x0065A000
 int CVirtualMachineCommands::GETTHREATENEMY(int, int)
 {
@@ -6510,7 +6294,6 @@ int CVirtualMachineCommands::GETTHREATENEMY(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065A0A0_ScriptCommand_GETTHREATVALUEBYINDEX.cpp
 // FUNCTION: 0x0065A0A0
 int CVirtualMachineCommands::GETTHREATVALUEBYINDEX(int, int)
 {
@@ -6530,7 +6313,6 @@ int CVirtualMachineCommands::GETTHREATVALUEBYINDEX(int, int)
     return g_pVirtualMachine->StackPushFloat(result) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065A140_ScriptCommand_GETTHREATVALUEBYOBJECTID.cpp
 // FUNCTION: 0x0065A140
 int CVirtualMachineCommands::GETTHREATVALUEBYOBJECTID(int, int)
 {
@@ -6554,7 +6336,6 @@ int CVirtualMachineCommands::GETTHREATVALUEBYOBJECTID(int, int)
     return ok != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065A1E0_ScriptCommand_GETHEALTH.cpp
 // FUNCTION: 0x0065A1E0
 int CVirtualMachineCommands::GETHEALTH(int, int)
 {
@@ -6568,7 +6349,6 @@ int CVirtualMachineCommands::GETHEALTH(int, int)
     return g_pVirtualMachine->StackPushInteger(health) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065A250_ScriptCommand_SETHEALTH.cpp
 // FUNCTION: 0x0065A250
 int CVirtualMachineCommands::SETHEALTH(int, int)
 {
@@ -6586,7 +6366,6 @@ int CVirtualMachineCommands::SETHEALTH(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065A2C0_ScriptCommand_GETMAXHEALTH.cpp
 // FUNCTION: 0x0065A2C0
 int CVirtualMachineCommands::GETMAXHEALTH(int, int)
 {
@@ -6604,7 +6383,6 @@ int CVirtualMachineCommands::GETMAXHEALTH(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065A330_ScriptCommand_SETMAXHEALTH.cpp
 // FUNCTION: 0x0065A330
 int CVirtualMachineCommands::SETMAXHEALTH(int, int)
 {
@@ -6622,7 +6400,6 @@ int CVirtualMachineCommands::SETMAXHEALTH(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065A3A0_ScriptCommand_ISDEAD.cpp
 // FUNCTION: 0x0065A3A0
 int CVirtualMachineCommands::ISDEAD(int, int)
 {
@@ -6636,7 +6413,6 @@ int CVirtualMachineCommands::ISDEAD(int, int)
     return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065A400_ScriptCommand_GETCREATUREGENDER.cpp
 // FUNCTION: 0x0065A400
 int CVirtualMachineCommands::GETCREATUREGENDER(int, int)
 {
@@ -6656,7 +6432,6 @@ int CVirtualMachineCommands::GETCREATUREGENDER(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065A470_ScriptCommand_SETCREATUREGENDER.cpp
 // FUNCTION: 0x0065A470
 int CVirtualMachineCommands::SETCREATUREGENDER(int, int)
 {
@@ -6682,7 +6457,6 @@ int CVirtualMachineCommands::SETCREATUREGENDER(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065A590_ScriptCommand_GETCREATURERACIALTYPE.cpp
 // FUNCTION: 0x0065A590
 int CVirtualMachineCommands::GETCREATURERACIALTYPE(int, int)
 {
@@ -6700,7 +6474,6 @@ int CVirtualMachineCommands::GETCREATURERACIALTYPE(int, int)
     return g_pVirtualMachine->StackPushInteger(racial) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065A600_ScriptCommand_SETCREATURERACIALTYPE.cpp
 // FUNCTION: 0x0065A600
 int CVirtualMachineCommands::SETCREATURERACIALTYPE(int, int)
 {
@@ -6726,7 +6499,6 @@ int CVirtualMachineCommands::SETCREATURERACIALTYPE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065A690_ScriptCommand_ISABILITYAVAILABLE.cpp
 // FUNCTION: 0x0065A690
 int CVirtualMachineCommands::ISABILITYAVAILABLE(int, int)
 {
@@ -6753,7 +6525,6 @@ int CVirtualMachineCommands::ISABILITYAVAILABLE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065A740_ScriptCommand_SETTRAPDETECTED.cpp
 // FUNCTION: 0x0065A740
 int CVirtualMachineCommands::SETTRAPDETECTED(int, int)
 {
@@ -6769,7 +6540,6 @@ int CVirtualMachineCommands::SETTRAPDETECTED(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065A7B0_ScriptCommand_TRIGGERPERCEPTION.cpp
 // FUNCTION: 0x0065A7B0
 int CVirtualMachineCommands::TRIGGERPERCEPTION(int, int)
 {
@@ -6797,7 +6567,6 @@ int CVirtualMachineCommands::TRIGGERPERCEPTION(int, int)
     return result != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065A870_ScriptCommand_CLEARPERCEPTIONLIST.cpp
 // FUNCTION: 0x0065A870
 int CVirtualMachineCommands::CLEARPERCEPTIONLIST(int, int)
 {
@@ -6810,7 +6579,6 @@ int CVirtualMachineCommands::CLEARPERCEPTIONLIST(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065A8B0_ScriptCommand_OPENSTORE.cpp
 // FUNCTION: 0x0065A8B0
 int CVirtualMachineCommands::OPENSTORE(int, int)
 {
@@ -6830,7 +6598,6 @@ int CVirtualMachineCommands::OPENSTORE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065A980_ScriptCommand_STOREGETMONEY_STORESETMONEY.cpp
 // Exe quirk: registered for both COMMAND_STOREGETMONEY (0x1c0) and
 // COMMAND_STORESETMONEY (0x1c1), so STORESETMONEY never pops a value to set
 // and instead reads Store::money.
@@ -6851,7 +6618,6 @@ int CVirtualMachineCommands::STOREGETMONEY_STORESETMONEY(int, int)
     return g_pVirtualMachine->StackPushInteger(money) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065A9F0_ScriptCommand_STOREGETMAXBUYPRICE.cpp
 // FUNCTION: 0x0065A9F0
 int CVirtualMachineCommands::STOREGETMAXBUYPRICE(int, int)
 {
@@ -6869,7 +6635,6 @@ int CVirtualMachineCommands::STOREGETMAXBUYPRICE(int, int)
     return (g_pVirtualMachine->StackPushInteger(value) != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065AA60_ScriptCommand_STORESETMAXBUYPRICE.cpp
 // FUNCTION: 0x0065AA60
 int CVirtualMachineCommands::STORESETMAXBUYPRICE(int, int)
 {
@@ -6892,7 +6657,6 @@ int CVirtualMachineCommands::STORESETMAXBUYPRICE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065AAD0_ScriptCommand_STORESETMARKUP.cpp
 // FUNCTION: 0x0065AAD0
 int CVirtualMachineCommands::STORESETMARKUP(int, int)
 {
@@ -6935,7 +6699,6 @@ int CVirtualMachineCommands::STOREGETMARKUP_STOREGETMARKDOWN(int, int)
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065ABC0_ScriptCommand_STORESETMARKDOWN.cpp
 // FUNCTION: 0x0065ABC0
 int CVirtualMachineCommands::STORESETMARKDOWN(int, int)
 {
@@ -6962,7 +6725,6 @@ int CVirtualMachineCmdImplementer::OPENITEMUPGRADEGUI(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065ACE0_ScriptCommand_LOCATION.cpp
 // FUNCTION: 0x0065ACE0
 int CVirtualMachineCommands::LOCATION(int, int)
 {
@@ -6992,7 +6754,6 @@ int CVirtualMachineCommands::LOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065AE20_ScriptCommand_ISLOCATIONVALID.cpp
 // FUNCTION: 0x0065AE20
 int CVirtualMachineCommands::ISLOCATIONVALID(int, int)
 {
@@ -7025,7 +6786,6 @@ int CVirtualMachineCommands::ISLOCATIONVALID(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065AF40_ScriptCommand_ISLOCATIONSAFE.cpp
 // FUNCTION: 0x0065AF40
 int CVirtualMachineCommands::ISLOCATIONSAFE(int, int)
 {
@@ -7056,7 +6816,6 @@ int CVirtualMachineCommands::ISLOCATIONSAFE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065B0D0_ScriptCommand_GETSAFELOCATION.cpp
 // FUNCTION: 0x0065B0D0
 int CVirtualMachineCommands::GETSAFELOCATION(int, int)
 {
@@ -7089,7 +6848,6 @@ int CVirtualMachineCommands::GETSAFELOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065B2A0_ScriptCommand_GETLOCATION.cpp
 // FUNCTION: 0x0065B2A0
 int CVirtualMachineCommands::GETLOCATION(int, int)
 {
@@ -7113,7 +6871,6 @@ int CVirtualMachineCommands::GETLOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065B3B0_ScriptCommand_SETLOCATION.cpp
 // FUNCTION: 0x0065B3B0
 int CVirtualMachineCommands::SETLOCATION(int, int)
 {
@@ -7154,7 +6911,6 @@ int CVirtualMachineCommands::SETLOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065B4D0_ScriptCommand_GETPOSITIONFROMLOCATION.cpp
 // FUNCTION: 0x0065B4D0
 int CVirtualMachineCommands::GETPOSITIONFROMLOCATION(int, int)
 {
@@ -7179,7 +6935,6 @@ int CVirtualMachineCommands::GETPOSITIONFROMLOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065B580_ScriptCommand_SETLOCATIONPOSITION.cpp
 // FUNCTION: 0x0065B580
 int CVirtualMachineCommands::SETLOCATIONPOSITION(int, int)
 {
@@ -7202,7 +6957,6 @@ int CVirtualMachineCommands::SETLOCATIONPOSITION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065B630_ScriptCommand_GETFACINGFROMLOCATION.cpp
 // FUNCTION: 0x0065B630
 int CVirtualMachineCommands::GETFACINGFROMLOCATION(int, int)
 {
@@ -7226,7 +6980,6 @@ int CVirtualMachineCommands::GETFACINGFROMLOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065B6F0_ScriptCommand_SETLOCATIONFACING.cpp
 // FUNCTION: 0x0065B6F0
 int CVirtualMachineCommands::SETLOCATIONFACING(int, int)
 {
@@ -7247,7 +7000,6 @@ int CVirtualMachineCommands::SETLOCATIONFACING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065B7B0_ScriptCommand_GETORIENTATIONFROMLOCATION.cpp
 // FUNCTION: 0x0065B7B0
 int CVirtualMachineCommands::GETORIENTATIONFROMLOCATION(int, int)
 {
@@ -7270,7 +7022,6 @@ int CVirtualMachineCommands::GETORIENTATIONFROMLOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065B860_ScriptCommand_SETLOCATIONORIENTATION.cpp
 // FUNCTION: 0x0065B860
 int CVirtualMachineCommands::SETLOCATIONORIENTATION(int, int)
 {
@@ -7295,7 +7046,6 @@ int CVirtualMachineCommands::SETLOCATIONORIENTATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065B920_ScriptCommand_GETGROUPHOSTILITY.cpp
 // FUNCTION: 0x0065B920
 int CVirtualMachineCommands::GETGROUPHOSTILITY(int, int)
 {
@@ -7312,7 +7062,6 @@ int CVirtualMachineCommands::GETGROUPHOSTILITY(int, int)
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065B9A0_ScriptCommand_SETGROUPHOSTILITY.cpp
 // FUNCTION: 0x0065B9A0
 int CVirtualMachineCommands::SETGROUPHOSTILITY(int, int)
 {
@@ -7331,7 +7080,6 @@ int CVirtualMachineCommands::SETGROUPHOSTILITY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065BA20_ScriptCommand_ISHOSTILE.cpp
 // FUNCTION: 0x0065BA20
 int CVirtualMachineCommands::ISHOSTILE(int, int)
 {
@@ -7348,7 +7096,6 @@ int CVirtualMachineCommands::ISHOSTILE(int, int)
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065BAA0_ScriptCommand_GETGROUPID.cpp
 // FUNCTION: 0x0065BAA0
 int CVirtualMachineCommands::GETGROUPID(int, int)
 {
@@ -7362,7 +7109,6 @@ int CVirtualMachineCommands::GETGROUPID(int, int)
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065BB00_ScriptCommand_SETGROUPID.cpp
 // FUNCTION: 0x0065BB00
 int CVirtualMachineCommands::SETGROUPID(int, int)
 {
@@ -7380,7 +7126,6 @@ int CVirtualMachineCommands::SETGROUPID(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065BB70_ScriptCommand_SETREACTIONOVERRIDE.cpp
 // FUNCTION: 0x0065BB70
 int CVirtualMachineCommands::SETREACTIONOVERRIDE(int, int)
 {
@@ -7399,7 +7144,6 @@ int CVirtualMachineCommands::SETREACTIONOVERRIDE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065BBE0_ScriptCommand_RESETREACTION.cpp
 // FUNCTION: 0x0065BBE0
 int CVirtualMachineCommands::RESETREACTION(int, int)
 {
@@ -7415,7 +7159,6 @@ int CVirtualMachineCommands::RESETREACTION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065BC30_ScriptCommand_SETTEAMID.cpp
 // FUNCTION: 0x0065BC30
 int CVirtualMachineCommands::SETTEAMID(int, int)
 {
@@ -7439,7 +7182,6 @@ int CVirtualMachineCommands::SETTEAMID(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065BCD0_ScriptCommand_GETTEAMID.cpp
 // FUNCTION: 0x0065BCD0
 int CVirtualMachineCommands::GETTEAMID(int, int)
 {
@@ -7453,7 +7195,6 @@ int CVirtualMachineCommands::GETTEAMID(int, int)
     return g_pVirtualMachine->StackPushInteger(team) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065BD40_ScriptCommand_SOUNDOBJECTPLAY.cpp
 // FUNCTION: 0x0065BD40
 int CVirtualMachineCommands::SOUNDOBJECTPLAY(int, int)
 {
@@ -7470,7 +7211,6 @@ int CVirtualMachineCommands::SOUNDOBJECTPLAY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065BD90_ScriptCommand_SOUNDOBJECTSTOP.cpp
 // FUNCTION: 0x0065BD90
 int CVirtualMachineCommands::SOUNDOBJECTSTOP(int, int)
 {
@@ -7489,7 +7229,6 @@ int CVirtualMachineCommands::SOUNDOBJECTSTOP(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065BDE0_ScriptCommand_CLEARALLCOMMANDS.cpp
 // FUNCTION: 0x0065BDE0
 int CVirtualMachineCommands::CLEARALLCOMMANDS(int, int)
 {
@@ -7509,7 +7248,6 @@ int CVirtualMachineCommands::CLEARALLCOMMANDS(int, int)
     return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065BE80_ScriptCommand_GETPREVIOUSCOMMAND.cpp
 // FUNCTION: 0x0065BE80
 int CVirtualMachineCommands::GETPREVIOUSCOMMAND(int, int)
 {
@@ -7524,7 +7262,6 @@ int CVirtualMachineCommands::GETPREVIOUSCOMMAND(int, int)
     return r != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065BEF0_ScriptCommand_GETCURRENTCOMMAND.cpp
 // FUNCTION: 0x0065BEF0
 int CVirtualMachineCommands::GETCURRENTCOMMAND(int, int)
 {
@@ -7540,7 +7277,6 @@ int CVirtualMachineCommands::GETCURRENTCOMMAND(int, int)
                : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065BF50_ScriptCommand_CLEARCURRENTCOMMAND.cpp
 // FUNCTION: 0x0065BF50
 int CVirtualMachineCommands::CLEARCURRENTCOMMAND(int, int)
 {
@@ -7554,7 +7290,6 @@ int CVirtualMachineCommands::CLEARCURRENTCOMMAND(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065BFA0_ScriptCommand_GETCOMMANDBYINDEX.cpp
 // FUNCTION: 0x0065BFA0
 int CVirtualMachineCommands::GETCOMMANDBYINDEX(int, int)
 {
@@ -7574,7 +7309,6 @@ int CVirtualMachineCommands::GETCOMMANDBYINDEX(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065C040_ScriptCommand_REMOVECOMMANDBYINDEX.cpp
 // Exe quirk: returns StackOverflow (-638) instead of StackUnderflow (-639)
 // when popping the command index fails.
 // FUNCTION: 0x0065C040
@@ -7593,7 +7327,6 @@ int CVirtualMachineCommands::REMOVECOMMANDBYINDEX(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065C0B0_ScriptCommand_SETCOMMANDRESULT.cpp
 // FUNCTION: 0x0065C0B0
 int CVirtualMachineCommands::SETCOMMANDRESULT(int, int)
 {
@@ -7609,7 +7342,6 @@ int CVirtualMachineCommands::SETCOMMANDRESULT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065C110_ScriptCommand_INTERACTWITHOBJECT.cpp
 // FUNCTION: 0x0065C110
 int CVirtualMachineCommands::INTERACTWITHOBJECT(int, int)
 {
@@ -7654,7 +7386,6 @@ int CVirtualMachineCommands::INTERACTWITHOBJECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065C270_ScriptCommand_GetEffectProperty.cpp
 // FUNCTION: 0x0065C270
 int CVirtualMachineCommands::GetEffectProperty(int prop, int)
 {
@@ -7704,7 +7435,6 @@ int CVirtualMachineCommands::GetEffectProperty(int prop, int)
     return 0;
 }
 
-// From src/Scripting/0x0065C360_ScriptCommand_SetEffectProperty.cpp
 // FUNCTION: 0x0065C360
 int CVirtualMachineCommands::SetEffectProperty(int prop, int)
 {
@@ -7749,7 +7479,6 @@ int CVirtualMachineCommands::SetEffectProperty(int prop, int)
     return 0;
 }
 
-// From src/Scripting/0x0065C460_ScriptCommand_EFFECT.cpp
 // FUNCTION: 0x0065C460
 int CVirtualMachineCommands::EFFECT(int, int)
 {
@@ -7774,7 +7503,6 @@ static inline Vector3f GetPosition(const CScriptLocation &location)
     return location.position;
 }
 
-// From src/Scripting/0x0065C580_ScriptCommand_SETINDIVIDUALIMPACTAOEEVENT.cpp
 // FUNCTION: 0x0065C580
 int CVirtualMachineCommands::SETINDIVIDUALIMPACTAOEEVENT(int, int argc)
 {
@@ -7838,7 +7566,6 @@ void CVirtualMachineCommands::Prepare(CGameEffect *self, int type, float f, unsi
     self->abilityId = ability;
 }
 
-// From src/World/0x0065C7D0_IsObjectInArea.cpp
 // FUNCTION: 0x0065C7D0
 bool CVirtualMachineCommands::IsObjectInArea(unsigned int objectId, CCArea *area)
 {
@@ -7921,7 +7648,6 @@ int CVirtualMachineCommands::APPLYEFFECTATLOCATION(int, int argumentCount)
     return 0;
 }
 
-// From src/Scripting/0x0065CA20_ScriptCommand_APPLYEFFECTONOBJECT.cpp
 // FUNCTION: 0x0065CA20
 int CVirtualMachineCommands::APPLYEFFECTONOBJECT(int, int argumentCount)
 {
@@ -7969,7 +7695,6 @@ int CVirtualMachineCommands::APPLYEFFECTONOBJECT(int, int argumentCount)
     return 0;
 }
 
-// From src/Scripting/0x0065CBA0_ScriptCommand_GETITEMPOSSESSEDBY.cpp
 // FUNCTION: 0x0065CBA0
 int CVirtualMachineCommands::GETITEMPOSSESSEDBY(int, int)
 {
@@ -7997,7 +7722,6 @@ int CVirtualMachineCommands::GETITEMPOSSESSEDBY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065CCC0_ScriptCommand_SWITCHWEAPONSET.cpp
 // FUNCTION: 0x0065CCC0
 int CVirtualMachineCommands::SWITCHWEAPONSET(int, int)
 {
@@ -8013,7 +7737,6 @@ int CVirtualMachineCommands::SWITCHWEAPONSET(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065CD20_ScriptCommand_GETACTIVEWEAPONSET.cpp
 // FUNCTION: 0x0065CD20
 int CVirtualMachineCommands::GETACTIVEWEAPONSET(int, int)
 {
@@ -8034,7 +7757,6 @@ int CVirtualMachineCommands::GETACTIVEWEAPONSET(int, int)
     return r != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065CDA0_ScriptCommand_EquipOrUnequipItem.cpp
 // FUNCTION: 0x0065CDA0
 int CVirtualMachineCommands::EquipOrUnequipItem(int commandId, int)
 {
@@ -8074,7 +7796,6 @@ int CVirtualMachineCommands::EquipOrUnequipItem(int commandId, int)
     return pushed != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065CEB0_ScriptCommand_PLAYSOUND.cpp
 // FUNCTION: 0x0065CEB0
 int CVirtualMachineCommands::PLAYSOUND(int, int)
 {
@@ -8096,7 +7817,6 @@ int CVirtualMachineCommands::PLAYSOUND(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065CFD0_ScriptCommand_PlayOrStopMusic.cpp
 // FUNCTION: 0x0065CFD0
 int CVirtualMachineCommands::PlayOrStopMusic(int, int)
 {
@@ -8107,7 +7827,6 @@ int CVirtualMachineCommands::PlayOrStopMusic(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065D070_ScriptCommand_MUSIC_SETINTENSITY.cpp
 // FUNCTION: 0x0065D070
 int CVirtualMachineCommands::MUSIC_SETINTENSITY(int, int)
 {
@@ -8121,7 +7840,6 @@ int CVirtualMachineCommands::MUSIC_SETINTENSITY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065D0C0_ScriptCommand_ACTIVATE_SOUND_BY_TAG.cpp
 // FUNCTION: 0x0065D0C0
 int CVirtualMachineCommands::ACTIVATE_SOUND_BY_TAG(int, int)
 {
@@ -8141,7 +7859,6 @@ int CVirtualMachineCommands::ACTIVATE_SOUND_BY_TAG(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065D1B0_ScriptCommand_SET_MUSIC_VOLUME_STATE_BY_TAG.cpp
 // FUNCTION: 0x0065D1B0
 int CVirtualMachineCommands::SET_MUSIC_VOLUME_STATE_BY_TAG(int, int)
 {
@@ -8161,7 +7878,6 @@ int CVirtualMachineCommands::SET_MUSIC_VOLUME_STATE_BY_TAG(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065D290_ScriptCommand_GETEFFECTVALID.cpp
 // FUNCTION: 0x0065D290
 int CVirtualMachineCommands::GETEFFECTVALID(int, int)
 {
@@ -8178,7 +7894,6 @@ int CVirtualMachineCommands::GETEFFECTVALID(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065D300_ScriptCommand_EFFECTVISUALEFFECT.cpp
 // FUNCTION: 0x0065D300
 int CVirtualMachineCommands::EFFECTVISUALEFFECT(int, int)
 {
@@ -8219,7 +7934,6 @@ int CVirtualMachineCommands::EFFECTVISUALEFFECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065D4A0_ScriptCommand_ADDITEMVFX.cpp
 // FUNCTION: 0x0065D4A0
 int CVirtualMachineCommands::ADDITEMVFX(int, int)
 {
@@ -8262,7 +7976,6 @@ int CVirtualMachineCommands::ADDITEMVFX(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065D5D0_ScriptCommand_GETCREATUREGORELEVEL.cpp
 // FUNCTION: 0x0065D5D0
 int CVirtualMachineCommands::GETCREATUREGORELEVEL(int, int)
 {
@@ -8277,7 +7990,6 @@ int CVirtualMachineCommands::GETCREATUREGORELEVEL(int, int)
     return g_pVirtualMachine->StackPushFloat(gore) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065D650_ScriptCommand_SETCREATUREGORELEVEL.cpp
 // FUNCTION: 0x0065D650
 int CVirtualMachineCommands::SETCREATUREGORELEVEL(int, int)
 {
@@ -8296,7 +8008,6 @@ int CVirtualMachineCommands::SETCREATUREGORELEVEL(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065D6D0_ScriptCommand_GETAPPEARANCETYPE.cpp
 // FUNCTION: 0x0065D6D0
 int CVirtualMachineCommands::GETAPPEARANCETYPE(int, int)
 {
@@ -8329,7 +8040,6 @@ int CVirtualMachineCommands::GETAPPEARANCETYPE(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065D770_ScriptCommand_GETITEMHERALDRY.cpp
 // FUNCTION: 0x0065D770
 int CVirtualMachineCommands::GETITEMHERALDRY(int, int)
 {
@@ -8345,7 +8055,6 @@ int CVirtualMachineCommands::GETITEMHERALDRY(int, int)
     return ok ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065D7D0_ScriptCommand_SETITEMHERALDRY.cpp
 // FUNCTION: 0x0065D7D0
 int CVirtualMachineCommands::SETITEMHERALDRY(int, int)
 {
@@ -8370,7 +8079,6 @@ int CVirtualMachineCommands::SETITEMHERALDRY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065D8A0_ScriptCommand_LOADITEMSFROMTEMPLATE.cpp
 // FUNCTION: 0x0065D8A0
 int CVirtualMachineCommands::LOADITEMSFROMTEMPLATE(int, int)
 {
@@ -8389,7 +8097,6 @@ int CVirtualMachineCommands::LOADITEMSFROMTEMPLATE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065D9A0_ScriptCommand_BEGINCONVERSATION.cpp
 // FUNCTION: 0x0065D9A0
 int CVirtualMachineCommands::BEGINCONVERSATION(int, int argc)
 {
@@ -8426,7 +8133,6 @@ int CVirtualMachineCommands::BEGINCONVERSATION(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x0065DB60_ScriptCommand_HASCONVERSATION.cpp
 // FUNCTION: 0x0065DB60
 int CVirtualMachineCommands::HASCONVERSATION(int, int)
 {
@@ -8444,7 +8150,6 @@ int CVirtualMachineCommands::HASCONVERSATION(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065DBD0_ScriptCommand_GETCONVERSATIONENTRYPARAMETER.cpp
 // FUNCTION: 0x0065DBD0
 int CVirtualMachineCommands::GETCONVERSATIONENTRYPARAMETER(int, int)
 {
@@ -8453,7 +8158,6 @@ int CVirtualMachineCommands::GETCONVERSATIONENTRYPARAMETER(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065DC00_ScriptCommand_DIALOGISAMBIENT.cpp
 // FUNCTION: 0x0065DC00
 int CVirtualMachineCommands::DIALOGISAMBIENT(int, int)
 {
@@ -8462,7 +8166,6 @@ int CVirtualMachineCommands::DIALOGISAMBIENT(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065DC30_ScriptCommand_BEGINSLIDESHOW.cpp
 // FUNCTION: 0x0065DC30
 int CVirtualMachineCommands::BEGINSLIDESHOW(int, int)
 {
@@ -8477,7 +8180,6 @@ int CVirtualMachineCommands::BEGINSLIDESHOW(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065DD60_ScriptCommand_SETCOMBATSTATE.cpp
 // FUNCTION: 0x0065DD60
 int CVirtualMachineCommands::SETCOMBATSTATE(int, int)
 {
@@ -8493,7 +8195,6 @@ int CVirtualMachineCommands::SETCOMBATSTATE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065DDD0_ScriptCommand_GETCOMBATSTATE.cpp
 // FUNCTION: 0x0065DDD0
 int CVirtualMachineCommands::GETCOMBATSTATE(int, int)
 {
@@ -8509,7 +8210,6 @@ int CVirtualMachineCommands::GETCOMBATSTATE(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065DE40_ScriptCommand_SETATTACKRESULT.cpp
 // FUNCTION: 0x0065DE40
 int CVirtualMachineCommands::SETATTACKRESULT(int, int)
 {
@@ -8568,7 +8268,6 @@ int CVirtualMachineCommands::SETATTACKRESULT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065E050_ScriptCommand_SETABILITYRESULT.cpp
 // FUNCTION: 0x0065E050
 int CVirtualMachineCommands::SETABILITYRESULT(int, int argc)
 {
@@ -8637,7 +8336,6 @@ int CVirtualMachineCommands::RETRIEVEATTACKIMPACTDAMAGEEFFECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065E230_ScriptCommand_GETITEMATTACKRATING.cpp
 // FUNCTION: 0x0065E230
 int CVirtualMachineCommands::GETITEMATTACKRATING(int, int)
 {
@@ -8652,7 +8350,6 @@ int CVirtualMachineCommands::GETITEMATTACKRATING(int, int)
     return r != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065E2C0_ScriptCommand_GETBASEITEMTYPE.cpp
 // FUNCTION: 0x0065E2C0
 int CVirtualMachineCommands::GETBASEITEMTYPE(int, int)
 {
@@ -8667,7 +8364,6 @@ int CVirtualMachineCommands::GETBASEITEMTYPE(int, int)
     return ok ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065E330_ScriptCommand_SETITEMABILITYID.cpp
 // FUNCTION: 0x0065E330
 int CVirtualMachineCommands::SETITEMABILITYID(int, int)
 {
@@ -8683,7 +8379,6 @@ int CVirtualMachineCommands::SETITEMABILITYID(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065E3A0_ScriptCommand_SPAWNBODYBAG.cpp
 // FUNCTION: 0x0065E3A0
 int CVirtualMachineCommands::SPAWNBODYBAG(int, int argc)
 {
@@ -8699,7 +8394,6 @@ int CVirtualMachineCommands::SPAWNBODYBAG(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x0065E420_ScriptCommand_ENABLEWEAPONTRAIL.cpp
 // FUNCTION: 0x0065E420
 int CVirtualMachineCommands::ENABLEWEAPONTRAIL(int, int)
 {
@@ -8715,7 +8409,6 @@ int CVirtualMachineCommands::ENABLEWEAPONTRAIL(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065E490_ScriptCommand_GETGAMEMODE.cpp
 // FUNCTION: 0x0065E490
 int CVirtualMachineCommands::GETGAMEMODE(int, int)
 {
@@ -8726,7 +8419,6 @@ int CVirtualMachineCommands::GETGAMEMODE(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065E4E0_ScriptCommand_SETGAMEMODE.cpp
 // FUNCTION: 0x0065E4E0
 int CVirtualMachineCommands::SETGAMEMODE(int, int)
 {
@@ -8737,7 +8429,6 @@ int CVirtualMachineCommands::SETGAMEMODE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065E520_ScriptCommand_GETAUTOPAUSECOMBATSTATUS.cpp
 // FUNCTION: 0x0065E520
 int CVirtualMachineCommands::GETAUTOPAUSECOMBATSTATUS(int, int)
 {
@@ -8746,7 +8437,6 @@ int CVirtualMachineCommands::GETAUTOPAUSECOMBATSTATUS(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065E560_ScriptCommand_ADDTOPARTY.cpp
 // FUNCTION: 0x0065E560
 int CVirtualMachineCommands::ADDTOPARTY(int, int)
 {
@@ -8766,7 +8456,6 @@ int CVirtualMachineCommands::ADDTOPARTY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065E5C0_ScriptCommand_REMOVEFROMPARTY.cpp
 // FUNCTION: 0x0065E5C0
 int CVirtualMachineCommands::REMOVEFROMPARTY(int, int)
 {
@@ -8783,7 +8472,6 @@ int CVirtualMachineCommands::REMOVEFROMPARTY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065E610_ScriptCommand_GETPARTYSIZE.cpp
 // FUNCTION: 0x0065E610
 int CVirtualMachineCommands::GETPARTYSIZE(int, int)
 {
@@ -8798,7 +8486,6 @@ int CVirtualMachineCommands::GETPARTYSIZE(int, int)
     return r != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065E670_ScriptCommand_GETFOLLOWERSTATE.cpp
 // FUNCTION: 0x0065E670
 int CVirtualMachineCommands::GETFOLLOWERSTATE(int, int)
 {
@@ -8814,7 +8501,6 @@ int CVirtualMachineCommands::GETFOLLOWERSTATE(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065E6E0_ScriptCommand_SETFOLLOWERSTATE.cpp
 // FUNCTION: 0x0065E6E0
 int CVirtualMachineCommands::SETFOLLOWERSTATE(int, int)
 {
@@ -8868,7 +8554,6 @@ int CVirtualMachineCommands::SETFOLLOWERSTATE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065E9E0_ScriptCommand_GETFOLLOWERSUBSTATE.cpp
 // FUNCTION: 0x0065E9E0
 int CVirtualMachineCommands::GETFOLLOWERSUBSTATE(int, int)
 {
@@ -8884,7 +8569,6 @@ int CVirtualMachineCommands::GETFOLLOWERSUBSTATE(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065EA50_ScriptCommand_SETFOLLOWERSUBSTATE.cpp
 // FUNCTION: 0x0065EA50
 int CVirtualMachineCommands::SETFOLLOWERSUBSTATE(int, int)
 {
@@ -8904,7 +8588,6 @@ int CVirtualMachineCommands::SETFOLLOWERSUBSTATE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065EAD0_ScriptCommand_ISFOLLOWERLOCKED.cpp
 // FUNCTION: 0x0065EAD0
 int CVirtualMachineCommands::ISFOLLOWERLOCKED(int, int)
 {
@@ -8920,7 +8603,6 @@ int CVirtualMachineCommands::ISFOLLOWERLOCKED(int, int)
     return g_pVirtualMachine->StackPushInteger(result) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065EB40_ScriptCommand_SETFOLLOWERLOCKED.cpp
 // FUNCTION: 0x0065EB40
 int CVirtualMachineCommands::SETFOLLOWERLOCKED(int, int)
 {
@@ -8942,7 +8624,6 @@ int CVirtualMachineCommands::SETFOLLOWERLOCKED(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065EBC0_ScriptCommand_GETFOLLOWPARTYLEADER.cpp
 // FUNCTION: 0x0065EBC0
 int CVirtualMachineCommands::GETFOLLOWPARTYLEADER(int, int)
 {
@@ -8958,7 +8639,6 @@ int CVirtualMachineCommands::GETFOLLOWPARTYLEADER(int, int)
     return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065EC30_ScriptCommand_SETFOLLOWPARTYLEADER.cpp
 // FUNCTION: 0x0065EC30
 int CVirtualMachineCommands::SETFOLLOWPARTYLEADER(int, int)
 {
@@ -8978,7 +8658,6 @@ int CVirtualMachineCommands::SETFOLLOWPARTYLEADER(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065ECB0_ScriptCommand_PLAYMOVIE.cpp
 // FUNCTION: 0x0065ECB0
 int CVirtualMachineCommands::PLAYMOVIE(int, int)
 {
@@ -8991,7 +8670,6 @@ int CVirtualMachineCommands::PLAYMOVIE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065ED90_ScriptCommand_SETMAPPINSTATE.cpp
 // FUNCTION: 0x0065ED90
 int CVirtualMachineCommands::SETMAPPINSTATE(int, int)
 {
@@ -9007,7 +8685,6 @@ int CVirtualMachineCommands::SETMAPPINSTATE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065EE00_ScriptCommand_GETMAPPINSTATE.cpp
 // FUNCTION: 0x0065EE00
 int CVirtualMachineCommands::GETMAPPINSTATE(int, int)
 {
@@ -9021,7 +8698,6 @@ int CVirtualMachineCommands::GETMAPPINSTATE(int, int)
     return g_pVirtualMachine->StackPushInteger(state) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065EE60_ScriptCommand_SETPLACEABLESTATE.cpp
 // FUNCTION: 0x0065EE60
 int CVirtualMachineCommands::SETPLACEABLESTATE(int, int)
 {
@@ -9037,7 +8713,6 @@ int CVirtualMachineCommands::SETPLACEABLESTATE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065EEC0_ScriptCommand_SETPLACEABLEACTIONRESULT.cpp
 // FUNCTION: 0x0065EEC0
 int CVirtualMachineCommands::SETPLACEABLEACTIONRESULT(int, int)
 {
@@ -9059,7 +8734,6 @@ int CVirtualMachineCommands::SETPLACEABLEACTIONRESULT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065EF60_ScriptCommand_GETPLACEABLEACTION.cpp
 // FUNCTION: 0x0065EF60
 int CVirtualMachineCommands::GETPLACEABLEACTION(int, int)
 {
@@ -9073,7 +8747,6 @@ int CVirtualMachineCommands::GETPLACEABLEACTION(int, int)
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065EFC0_ScriptCommand_GETPLACEABLEBASETYPE.cpp
 // FUNCTION: 0x0065EFC0
 int CVirtualMachineCommands::GETPLACEABLEBASETYPE(int, int)
 {
@@ -9087,7 +8760,6 @@ int CVirtualMachineCommands::GETPLACEABLEBASETYPE(int, int)
     return g_pVirtualMachine->StackPushInteger(base) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065F020_ScriptCommand_GETPLACEABLEAUTOREMOVEKEY.cpp
 // FUNCTION: 0x0065F020
 int CVirtualMachineCommands::GETPLACEABLEAUTOREMOVEKEY(int, int)
 {
@@ -9101,7 +8773,6 @@ int CVirtualMachineCommands::GETPLACEABLEAUTOREMOVEKEY(int, int)
     return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065F080_ScriptCommand_GETPLACEABLEKEYREQUIRED.cpp
 // FUNCTION: 0x0065F080
 int CVirtualMachineCommands::GETPLACEABLEKEYREQUIRED(int, int)
 {
@@ -9115,7 +8786,6 @@ int CVirtualMachineCommands::GETPLACEABLEKEYREQUIRED(int, int)
     return g_pVirtualMachine->StackPushInteger(result) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065F0E0_ScriptCommand_GETPLACEABLEKEYTAG.cpp
 // FUNCTION: 0x0065F0E0
 int CVirtualMachineCommands::GETPLACEABLEKEYTAG(int, int)
 {
@@ -9131,7 +8801,6 @@ int CVirtualMachineCommands::GETPLACEABLEKEYTAG(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065F1C0_ScriptCommand_GETPLACEABLEPICKLOCKLEVEL.cpp
 // FUNCTION: 0x0065F1C0
 int CVirtualMachineCommands::GETPLACEABLEPICKLOCKLEVEL(int, int)
 {
@@ -9145,7 +8814,6 @@ int CVirtualMachineCommands::GETPLACEABLEPICKLOCKLEVEL(int, int)
     return g_pVirtualMachine->StackPushInteger(level) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065F220_ScriptCommand_GETPLACEABLETREASURERANK.cpp
 // FUNCTION: 0x0065F220
 int CVirtualMachineCommands::GETPLACEABLETREASURERANK(int, int)
 {
@@ -9159,7 +8827,6 @@ int CVirtualMachineCommands::GETPLACEABLETREASURERANK(int, int)
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065F280_ScriptCommand_GETPLACEABLETREASURECATEGORY.cpp
 // FUNCTION: 0x0065F280
 int CVirtualMachineCommands::GETPLACEABLETREASURECATEGORY(int, int)
 {
@@ -9173,7 +8840,6 @@ int CVirtualMachineCommands::GETPLACEABLETREASURECATEGORY(int, int)
     return g_pVirtualMachine->StackPushInteger(category) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065F2E0_ScriptCommand_GETPLACEABLEPOPUPTEXT.cpp
 // FUNCTION: 0x0065F2E0
 int CVirtualMachineCommands::GETPLACEABLEPOPUPTEXT(int, int)
 {
@@ -9189,7 +8855,6 @@ int CVirtualMachineCommands::GETPLACEABLEPOPUPTEXT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065F3D0_ScriptCommand_GETCREATUREBODYBAG.cpp
 // FUNCTION: 0x0065F3D0
 int CVirtualMachineCommands::GETCREATUREBODYBAG(int, int)
 {
@@ -9205,7 +8870,6 @@ int CVirtualMachineCommands::GETCREATUREBODYBAG(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065F430_ScriptCommand_GETCREATURETREASURECATEGORY.cpp
 // FUNCTION: 0x0065F430
 int CVirtualMachineCommands::GETCREATURETREASURECATEGORY(int, int)
 {
@@ -9221,7 +8885,6 @@ int CVirtualMachineCommands::GETCREATURETREASURECATEGORY(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065F490_ScriptCommand_SETCLASSRANK.cpp
 // Exe quirk: returns StackOverflow (-638) on failed stack pops instead of
 // StackUnderflow (-639).
 // FUNCTION: 0x0065F490
@@ -9242,7 +8905,6 @@ int CVirtualMachineCommands::SETCLASSRANK(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065F510_ScriptCommand_GETCLASSRANK.cpp
 // Exe quirk: swapped VM error codes — returns StackOverflow (-638) on failed
 // pops and StackUnderflow (-639) on rank failed push.
 // FUNCTION: 0x0065F510
@@ -9263,7 +8925,6 @@ int CVirtualMachineCommands::GETCLASSRANK(int, int)
     return Scripting::VMError::StackUnderflow;
 }
 
-// From src/Scripting/0x0065F590_ScriptCommand_GETPLACEABLESTATE.cpp
 // FUNCTION: 0x0065F590
 int CVirtualMachineCommands::GETPLACEABLESTATE(int, int)
 {
@@ -9279,7 +8940,6 @@ int CVirtualMachineCommands::GETPLACEABLESTATE(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0065F5F0_ScriptCommand_DOAREATRANSITION.cpp
 // FUNCTION: 0x0065F5F0
 int CVirtualMachineCommands::DOAREATRANSITION(int, int)
 {
@@ -9302,7 +8962,6 @@ int CVirtualMachineCommands::DOAREATRANSITION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065F7C0_ScriptCommand_LINKAREAMINIMAPS.cpp
 // FUNCTION: 0x0065F7C0
 int CVirtualMachineCommands::LINKAREAMINIMAPS(int, int)
 {
@@ -9319,7 +8978,6 @@ int CVirtualMachineCommands::LINKAREAMINIMAPS(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065F8F0_ScriptCommand_SETSHAREDCHARAREANAME.cpp
 // FUNCTION: 0x0065F8F0
 int CVirtualMachineCommands::SETSHAREDCHARAREANAME(int, int)
 {
@@ -9337,7 +8995,6 @@ int CVirtualMachineCommands::SETSHAREDCHARAREANAME(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065FA40_ScriptCommand_OPENINVENTORY.cpp
 // FUNCTION: 0x0065FA40
 int CVirtualMachineCommands::OPENINVENTORY(int, int argc)
 {
@@ -9364,7 +9021,6 @@ int CVirtualMachineCommands::OPENINVENTORY(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x0065FB90_ScriptCommand_SetPartyPlotFlag.cpp
 // FUNCTION: 0x0065FB90
 int CVirtualMachineCommands::SetPartyPlotFlag(int commandId, int argumentCount)
 {
@@ -9401,7 +9057,6 @@ int CVirtualMachineCommands::SetPartyPlotFlag(int commandId, int argumentCount)
     return 0;
 }
 
-// From src/Scripting/0x0065FD30_ScriptCommand_GETPLOTRESREF.cpp
 // FUNCTION: 0x0065FD30
 int CVirtualMachineCommands::GETPLOTRESREF(int, int)
 {
@@ -9419,7 +9074,6 @@ int CVirtualMachineCommands::GETPLOTRESREF(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065FE60_ScriptCommand_GETPLOTGUID.cpp
 // FUNCTION: 0x0065FE60
 int CVirtualMachineCommands::GETPLOTGUID(int, int)
 {
@@ -9440,7 +9094,6 @@ int CVirtualMachineCommands::GETPLOTGUID(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065FFB0_ScriptCommand_GETPLOTFLAGNAME.cpp
 // FUNCTION: 0x0065FFB0
 int CVirtualMachineCommands::GETPLOTFLAGNAME(int, int)
 {
@@ -9459,7 +9112,6 @@ int CVirtualMachineCommands::GETPLOTFLAGNAME(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00660100_ScriptCommand_GETPLOTREWARDID.cpp
 // FUNCTION: 0x00660100
 int CVirtualMachineCommands::GETPLOTREWARDID(int, int)
 {
@@ -9478,7 +9130,6 @@ int CVirtualMachineCommands::GETPLOTREWARDID(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00660200_ScriptCommand_GetPartyPlotFlag.cpp
 // FUNCTION: 0x00660200
 int CVirtualMachineCommands::GetPartyPlotFlag(int commandId, int argumentCount)
 {
@@ -9520,7 +9171,6 @@ int CVirtualMachineCommands::GetPartyPlotFlag(int commandId, int argumentCount)
     return 0;
 }
 
-// From src/Scripting/0x00660390_ScriptCommand_GETPLOTNAME.cpp
 // FUNCTION: 0x00660390
 int CVirtualMachineCommands::GETPLOTNAME(int, int)
 {
@@ -9536,7 +9186,6 @@ int CVirtualMachineCommands::GETPLOTNAME(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006604D0_ScriptCommand_GETCURRENTEFFECT.cpp
 // FUNCTION: 0x006604D0
 int CVirtualMachineCommands::GETCURRENTEFFECT(int, int)
 {
@@ -9574,7 +9223,6 @@ int CVirtualMachineCommands::GETCURRENTEFFECT(int, int)
     return r ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00660580_ScriptCommand_SETISCURRENTEFFECTVALID.cpp
 // FUNCTION: 0x00660580
 int CVirtualMachineCommands::SETISCURRENTEFFECTVALID(int, int)
 {
@@ -9621,7 +9269,6 @@ int CVirtualMachineCommands::SETISCURRENTEFFECTVALID(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00660650_ScriptCommand_SetEffectEngineValue.cpp
 // FUNCTION: 0x00660650
 int CVirtualMachineCommands::SetEffectEngineValue(int commandId, int)
 {
@@ -9687,7 +9334,6 @@ int CVirtualMachineCommands::SetEffectEngineValue(int commandId, int)
     return 0;
 }
 
-// From src/Scripting/0x006608F0_ScriptCommand_GETARRAYSIZE.cpp
 // FUNCTION: 0x006608F0
 int CVirtualMachineCommands::GETARRAYSIZE(int, int)
 {
@@ -9707,7 +9353,6 @@ int CVirtualMachineCommands::GETARRAYSIZE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00660A20_ScriptCommand_ISHERO.cpp
 // FUNCTION: 0x00660A20
 int CVirtualMachineCommands::ISHERO(int, int)
 {
@@ -9728,7 +9373,6 @@ int CVirtualMachineCommands::ISHERO(int, int)
     return g_pVirtualMachine->StackPushInteger(r) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00660AA0_ScriptCommand_GETHERO.cpp
 // FUNCTION: 0x00660AA0
 int CVirtualMachineCommands::GETHERO(int, int)
 {
@@ -9740,7 +9384,6 @@ int CVirtualMachineCommands::GETHERO(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00660AE0_ScriptCommand_GETCONTROLLED.cpp
 // FUNCTION: 0x00660AE0
 int CVirtualMachineCommands::GETCONTROLLED(int, int)
 {
@@ -9753,7 +9396,6 @@ int CVirtualMachineCommands::GETCONTROLLED(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00660B20_ScriptCommand_AUTOSAVE.cpp
 // FUNCTION: 0x00660B20
 int CVirtualMachineCommands::AUTOSAVE(int, int)
 {
@@ -9769,7 +9411,6 @@ int CVirtualMachineCommands::AUTOSAVE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00660BE0_ScriptCommand_SAVEGAMEPOSTCAMPAIGN.cpp
 // FUNCTION: 0x00660BE0
 int CVirtualMachineCommands::SAVEGAMEPOSTCAMPAIGN(int, int)
 {
@@ -9782,7 +9423,6 @@ int CVirtualMachineCommands::SAVEGAMEPOSTCAMPAIGN(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00660C90_ScriptCommand_ISCONTROLLED.cpp
 // FUNCTION: 0x00660C90
 int CVirtualMachineCommands::ISCONTROLLED(int, int)
 {
@@ -9796,7 +9436,6 @@ int CVirtualMachineCommands::ISCONTROLLED(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00660CF0_ScriptCommand_ISFOLLOWER.cpp
 // FUNCTION: 0x00660CF0
 int CVirtualMachineCommands::ISFOLLOWER(int, int)
 {
@@ -9810,7 +9449,6 @@ int CVirtualMachineCommands::ISFOLLOWER(int, int)
     return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00660D60_ScriptCommand_SHOWDEATHSCREEN.cpp
 // FUNCTION: 0x00660D60
 int CVirtualMachineCommands::SHOWDEATHSCREEN(int, int)
 {
@@ -9822,7 +9460,6 @@ int CVirtualMachineCommands::SHOWDEATHSCREEN(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00660DC0_ScriptCommand_SETDEATHHINT.cpp
 // FUNCTION: 0x00660DC0
 int CVirtualMachineCommands::SETDEATHHINT(int, int argc)
 {
@@ -9850,7 +9487,6 @@ int CVirtualMachineCommands::SETDEATHHINT(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00660EE0_ScriptCommand_SETLOADHINT.cpp
 // FUNCTION: 0x00660EE0
 int CVirtualMachineCommands::SETLOADHINT(int, int argc)
 {
@@ -9878,7 +9514,6 @@ int CVirtualMachineCommands::SETLOADHINT(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00660FF0_ScriptCommand_SETCONTROLLABLE.cpp
 // FUNCTION: 0x00660FF0
 int CVirtualMachineCommands::SETCONTROLLABLE(int, int)
 {
@@ -9894,7 +9529,6 @@ int CVirtualMachineCommands::SETCONTROLLABLE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00661050_ScriptCommand_SETPRIMARYCONTROLLED.cpp
 // FUNCTION: 0x00661050
 int CVirtualMachineCommands::SETPRIMARYCONTROLLED(int, int)
 {
@@ -9916,7 +9550,6 @@ int CVirtualMachineCommands::SETPRIMARYCONTROLLED(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006610D0_ScriptCommand_ADJUSTFOLLOWERAPPROVAL.cpp
 // FUNCTION: 0x006610D0
 int CVirtualMachineCommands::ADJUSTFOLLOWERAPPROVAL(int, int argc)
 {
@@ -9946,7 +9579,6 @@ int CVirtualMachineCommands::ADJUSTFOLLOWERAPPROVAL(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00661190_ScriptCommand_GETFOLLOWERAPPROVAL.cpp
 // FUNCTION: 0x00661190
 int CVirtualMachineCommands::GETFOLLOWERAPPROVAL(int, int)
 {
@@ -9960,7 +9592,6 @@ int CVirtualMachineCommands::GETFOLLOWERAPPROVAL(int, int)
     return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006611F0_ScriptCommand_SETFOLLOWERAPPROVALENABLED.cpp
 // FUNCTION: 0x006611F0
 int CVirtualMachineCommands::SETFOLLOWERAPPROVALENABLED(int, int)
 {
@@ -9993,7 +9624,6 @@ int CVirtualMachineCommands::SETFOLLOWERAPPROVALDESCRIPTION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00661320_ScriptCommand_SETPARTYLEADER.cpp
 // FUNCTION: 0x00661320
 int CVirtualMachineCommands::SETPARTYLEADER(int, int)
 {
@@ -10006,7 +9636,6 @@ int CVirtualMachineCommands::SETPARTYLEADER(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00661370_ScriptCommand_ADDNONPARTYFOLLOWER.cpp
 // FUNCTION: 0x00661370
 int CVirtualMachineCommands::ADDNONPARTYFOLLOWER(int, int)
 {
@@ -10020,7 +9649,6 @@ int CVirtualMachineCommands::ADDNONPARTYFOLLOWER(int, int)
     return g_pVirtualMachine->StackPushInteger(result) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006613E0_ScriptCommand_REMOVENONPARTYFOLLOWER.cpp
 // FUNCTION: 0x006613E0
 int CVirtualMachineCommands::REMOVENONPARTYFOLLOWER(int, int)
 {
@@ -10033,7 +9661,6 @@ int CVirtualMachineCommands::REMOVENONPARTYFOLLOWER(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00661430_ScriptCommand_GETPACKAGE.cpp
 // FUNCTION: 0x00661430
 int CVirtualMachineCommands::GETPACKAGE(int, int)
 {
@@ -10049,7 +9676,6 @@ int CVirtualMachineCommands::GETPACKAGE(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00661490_ScriptCommand_GETPACKAGEAI.cpp
 // FUNCTION: 0x00661490
 int CVirtualMachineCommands::GETPACKAGEAI(int, int)
 {
@@ -10063,7 +9689,6 @@ int CVirtualMachineCommands::GETPACKAGEAI(int, int)
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006614F0_ScriptCommand_GETTACTICCOMMANDITEM.cpp
 // FUNCTION: 0x006614F0
 int CVirtualMachineCommands::GETTACTICCOMMANDITEM(int, int)
 {
@@ -10083,7 +9708,6 @@ int CVirtualMachineCommands::GETTACTICCOMMANDITEM(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006615F0_ScriptCommand_SETTACTICENTRY.cpp
 // FUNCTION: 0x006615F0
 int CVirtualMachineCommands::SETTACTICENTRY(int, int)
 {
@@ -10145,7 +9769,6 @@ int CVirtualMachineCommands::SETTACTICENTRY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00661870_ScriptCommand_GETPCSPEAKER.cpp
 // FUNCTION: 0x00661870
 int CVirtualMachineCommands::GETPCSPEAKER(int, int)
 {
@@ -10156,7 +9779,6 @@ int CVirtualMachineCommands::GETPCSPEAKER(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006618B0_ScriptCommand_SETACTIVE.cpp
 // FUNCTION: 0x006618B0
 int CVirtualMachineCommands::SETACTIVE(int, int argc)
 {
@@ -10255,7 +9877,6 @@ int CVirtualMachineCommands::SETACTIVE(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00661C00_ScriptCommand_SETFORCEVISIBLE.cpp
 // FUNCTION: 0x00661C00
 int CVirtualMachineCommands::SETFORCEVISIBLE(int, int)
 {
@@ -10271,7 +9892,6 @@ int CVirtualMachineCommands::SETFORCEVISIBLE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00661C70_ScriptCommand_FireProjectile.cpp
 // FUNCTION: 0x00661C70
 int CVirtualMachineCommands::FireProjectile(int cmd, int argc)
 {
@@ -10334,7 +9954,6 @@ int CVirtualMachineCommands::FireProjectile(int cmd, int argc)
     return g_pVirtualMachine->StackPushObject(ret) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00661E50_ScriptCommand_SETPROJECTILEIMPACTEVENT.cpp
 // FUNCTION: 0x00661E50
 int CVirtualMachineCommands::SETPROJECTILEIMPACTEVENT(int, int)
 {
@@ -10356,7 +9975,6 @@ int CVirtualMachineCommands::SETPROJECTILEIMPACTEVENT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00661F40_ScriptCommand_DISPLAYPORTRAITMESSAGE.cpp
 // FUNCTION: 0x00661F40
 int CVirtualMachineCommands::DISPLAYPORTRAITMESSAGE(int, int)
 {
@@ -10385,7 +10003,6 @@ int CVirtualMachineCommands::DISPLAYPORTRAITMESSAGE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00662180_ScriptCommand_DISPLAYFLOATYMESSAGE.cpp
 // FUNCTION: 0x00662180
 int CVirtualMachineCommands::DISPLAYFLOATYMESSAGE(int, int argc)
 {
@@ -10420,7 +10037,6 @@ int CVirtualMachineCommands::DISPLAYFLOATYMESSAGE(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00662310_ScriptCommand_SIGNALDAMAGE.cpp
 // FUNCTION: 0x00662310
 int CVirtualMachineCommands::SIGNALDAMAGE(int, int)
 {
@@ -10451,7 +10067,6 @@ int CVirtualMachineCommands::SIGNALDAMAGE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006623E0_ScriptCommand_DISPLAYSTATUSMESSAGE.cpp
 // FUNCTION: 0x006623E0
 int CVirtualMachineCommands::DISPLAYSTATUSMESSAGE(int, int)
 {
@@ -10465,7 +10080,6 @@ int CVirtualMachineCommands::DISPLAYSTATUSMESSAGE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006624C0_ScriptCommand_PLAYSOUNDSET.cpp
 // FUNCTION: 0x006624C0
 int CVirtualMachineCommands::PLAYSOUNDSET(int, int argc)
 {
@@ -10501,7 +10115,6 @@ int CVirtualMachineCommands::PLAYSOUNDSET(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00662610_ScriptCommand_EFFECTAREAOFEFFECT.cpp
 // FUNCTION: 0x00662610
 int CVirtualMachineCommands::EFFECTAREAOFEFFECT(int, int argc)
 {
@@ -10533,7 +10146,6 @@ int CVirtualMachineCommands::EFFECTAREAOFEFFECT(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00662870_ScriptCommand_EFFECTDAMAGE.cpp
 // FUNCTION: 0x00662870
 int CVirtualMachineCommands::EFFECTDAMAGE(int, int)
 {
@@ -10569,7 +10181,6 @@ int CVirtualMachineCommands::EFFECTDAMAGE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00662A00_ScriptCommand_EFFECTIMPACT.cpp
 // FUNCTION: 0x00662A00
 int CVirtualMachineCommands::EFFECTIMPACT(int, int)
 {
@@ -10606,7 +10217,6 @@ int CVirtualMachineCommands::EFFECTIMPACT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00662BB0_ScriptCommand_EffectModifyProperty.cpp
 // FUNCTION: 0x00662BB0
 int CVirtualMachineCommands::EffectModifyProperty(int kind, int unused)
 {
@@ -10660,7 +10270,6 @@ int CVirtualMachineCommands::EffectModifyProperty(int kind, int unused)
     return 0;
 }
 
-// From src/Scripting/0x00662DB0_ScriptCommand_SHOWFLOATYICON.cpp
 // FUNCTION: 0x00662DB0
 int CVirtualMachineCommands::SHOWFLOATYICON(int, int)
 {
@@ -10676,7 +10285,6 @@ int CVirtualMachineCommands::SHOWFLOATYICON(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00662EA0_ScriptCommand_SETCANLEVELUP.cpp
 // FUNCTION: 0x00662EA0
 int CVirtualMachineCommands::SETCANLEVELUP(int, int count)
 {
@@ -10691,7 +10299,6 @@ int CVirtualMachineCommands::SETCANLEVELUP(int, int count)
     return 0;
 }
 
-// From src/Scripting/0x00662F00_ScriptCommand_GETMAXLEVEL.cpp
 // FUNCTION: 0x00662F00
 int CVirtualMachineCommands::GETMAXLEVEL(int, int)
 {
@@ -10703,7 +10310,6 @@ int CVirtualMachineCommands::GETMAXLEVEL(int, int)
     return g_pVirtualMachine->StackPushInteger(level) != 0 ? 0 : VMError::StackUnderflow;
 }
 
-// From src/Scripting/0x00662F40_ScriptCommand_OPENCHANTERSGUI.cpp
 // FUNCTION: 0x00662F40
 int CVirtualMachineCommands::OPENCHANTERSGUI(int, int)
 {
@@ -10719,7 +10325,6 @@ int CVirtualMachineCommands::OPENCHANTERSGUI(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00663030_ScriptCommand_SHOWGENERALSCOREBOARDGUI.cpp
 // FUNCTION: 0x00663030
 int CVirtualMachineCommands::SHOWGENERALSCOREBOARDGUI(int, int)
 {
@@ -10727,7 +10332,6 @@ int CVirtualMachineCommands::SHOWGENERALSCOREBOARDGUI(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006630D0_ScriptCommand_SHOWCHAMPIONSHIPSCOREBOARDGUI.cpp
 // FUNCTION: 0x006630D0
 int CVirtualMachineCommands::SHOWCHAMPIONSHIPSCOREBOARDGUI(int, int)
 {
@@ -10735,7 +10339,6 @@ int CVirtualMachineCommands::SHOWCHAMPIONSHIPSCOREBOARDGUI(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00663170_ScriptCommand_SHOWTOURNAMENTSCOREBOARDGUI.cpp
 // FUNCTION: 0x00663170
 int CVirtualMachineCommands::SHOWTOURNAMENTSCOREBOARDGUI(int, int)
 {
@@ -10832,7 +10435,6 @@ int CVirtualMachineCommands::SETTOURNAMENTSCOREBOARDENTRY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006635E0_ScriptCommand_SHOWPARTYPICKERGUI.cpp
 // FUNCTION: 0x006635E0
 int CVirtualMachineCommands::SHOWPARTYPICKERGUI(int, int)
 {
@@ -10843,7 +10445,6 @@ int CVirtualMachineCommands::SHOWPARTYPICKERGUI(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00663660_ScriptCommand_SETPARTYPICKERGUISTATUS.cpp
 // FUNCTION: 0x00663660
 int CVirtualMachineCommands::SETPARTYPICKERGUISTATUS(int, int)
 {
@@ -10855,7 +10456,6 @@ int CVirtualMachineCommands::SETPARTYPICKERGUISTATUS(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006636B0_ScriptCommand_GETPARTYPICKERGUISTATUS.cpp
 // FUNCTION: 0x006636B0
 int CVirtualMachineCommands::GETPARTYPICKERGUISTATUS(int, int)
 {
@@ -10864,7 +10464,6 @@ int CVirtualMachineCommands::GETPARTYPICKERGUISTATUS(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006636F0_ScriptCommand_SETTRAININGMODE.cpp
 // FUNCTION: 0x006636F0
 int CVirtualMachineCommands::SETTRAININGMODE(int, int)
 {
@@ -10885,7 +10484,6 @@ int CVirtualMachineCommands::SETTRAININGMODE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00663760_ScriptCommand_BEGINTRAININGSTEP.cpp
 // FUNCTION: 0x00663760
 int CVirtualMachineCommands::BEGINTRAININGSTEP(int, int argc)
 {
@@ -10907,7 +10505,6 @@ int CVirtualMachineCommands::BEGINTRAININGSTEP(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00663810_ScriptCommand_SHOWPOPUP.cpp
 // FUNCTION: 0x00663810
 int CVirtualMachineCommands::SHOWPOPUP(int, int argc)
 {
@@ -10967,7 +10564,6 @@ int CVirtualMachineCommands::SHOWPOPUP(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00663AB0_ScriptCommand_SHOWCRAFTINGGUI.cpp
 // FUNCTION: 0x00663AB0
 int CVirtualMachineCommands::SHOWCRAFTINGGUI(int commandId, int)
 {
@@ -10987,7 +10583,6 @@ int CVirtualMachineCommands::SHOWCRAFTINGGUI(int commandId, int)
     return 0;
 }
 
-// From src/Scripting/0x00663B80_ScriptCommand_SHOWSPECUNLOCKEDNOTIFICATION.cpp
 // FUNCTION: 0x00663B80
 int CVirtualMachineCommands::SHOWSPECUNLOCKEDNOTIFICATION(int, int)
 {
@@ -10999,7 +10594,6 @@ int CVirtualMachineCommands::SHOWSPECUNLOCKEDNOTIFICATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00663BD0_ScriptCommand_SHOWAREAUNLOCKEDNOTIFICATION.cpp
 // FUNCTION: 0x00663BD0
 int CVirtualMachineCommands::SHOWAREAUNLOCKEDNOTIFICATION(int, int argc)
 {
@@ -11017,7 +10611,6 @@ int CVirtualMachineCommands::SHOWAREAUNLOCKEDNOTIFICATION(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00663CD0_ScriptCommand_SETGAMECOMPLETIONPERCENTAGE.cpp
 // FUNCTION: 0x00663CD0
 int CVirtualMachineCommands::SETGAMECOMPLETIONPERCENTAGE(int, int)
 {
@@ -11034,7 +10627,6 @@ int CVirtualMachineCommands::SETGAMECOMPLETIONPERCENTAGE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00663D30_ScriptCommand_HIGHLIGHTGUIELEMENT.cpp
 // FUNCTION: 0x00663D30
 int CVirtualMachineCommands::HIGHLIGHTGUIELEMENT(int, int argumentCount)
 {
@@ -11054,7 +10646,6 @@ int CVirtualMachineCommands::HIGHLIGHTGUIELEMENT(int, int argumentCount)
     return 0;
 }
 
-// From src/Scripting/0x00663DA0_ScriptCommand_SETSTORYPLOT.cpp
 // FUNCTION: 0x00663DA0
 int CVirtualMachineCommands::SETSTORYPLOT(int, int)
 {
@@ -11074,7 +10665,6 @@ int CVirtualMachineCommands::SETSTORYPLOT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00663E90_ScriptCommand_SETPLOTGIVER.cpp
 // FUNCTION: 0x00663E90
 int CVirtualMachineCommands::SETPLOTGIVER(int, int)
 {
@@ -11092,7 +10682,6 @@ int CVirtualMachineCommands::SETPLOTGIVER(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00663F00_ScriptCommand_CLOSEQUESTGROUP.cpp
 // FUNCTION: 0x00663F00
 int CVirtualMachineCommands::CLOSEQUESTGROUP(int, int)
 {
@@ -11110,7 +10699,6 @@ int CVirtualMachineCommands::CLOSEQUESTGROUP(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00663FE0_ScriptCommand_REMOVEQUEST.cpp
 // FUNCTION: 0x00663FE0
 int CVirtualMachineCommands::REMOVEQUEST(int, int)
 {
@@ -11126,7 +10714,6 @@ int CVirtualMachineCommands::REMOVEQUEST(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006640B0_ScriptCommand_GETPLOTSUMMARY.cpp
 // FUNCTION: 0x006640B0
 int CVirtualMachineCommands::GETPLOTSUMMARY(int commandId, int argumentCount)
 {
@@ -11165,7 +10752,6 @@ int CVirtualMachineCommands::GETPLOTSUMMARY(int commandId, int argumentCount)
     }
 }
 
-// From src/Scripting/0x00664350_ScriptCommand_SETSOUNDSET.cpp
 // FUNCTION: 0x00664350
 int CVirtualMachineCommands::SETSOUNDSET(int, int)
 {
@@ -11181,7 +10767,6 @@ int CVirtualMachineCommands::SETSOUNDSET(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00664440_ScriptCommand_SETLOCNAME.cpp
 // FUNCTION: 0x00664440
 int CVirtualMachineCommands::SETLOCNAME(int, int)
 {
@@ -11199,7 +10784,6 @@ int CVirtualMachineCommands::SETLOCNAME(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00664520_ScriptCommand_SETCREATURERANK.cpp
 // FUNCTION: 0x00664520
 int CVirtualMachineCommands::SETCREATURERANK(int, int)
 {
@@ -11215,7 +10799,6 @@ int CVirtualMachineCommands::SETCREATURERANK(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006645A0_ScriptCommand_GETCANDIEPERMANENTLY.cpp
 // FUNCTION: 0x006645A0
 int CVirtualMachineCommands::GETCANDIEPERMANENTLY(int, int)
 {
@@ -11242,7 +10825,6 @@ int CVirtualMachineCommands::GETCANDIEPERMANENTLY(int, int)
     return r ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00664640_ScriptCommand_GETCOMBATANTTYPE.cpp
 // FUNCTION: 0x00664640
 int CVirtualMachineCommands::GETCOMBATANTTYPE(int, int)
 {
@@ -11256,7 +10838,6 @@ int CVirtualMachineCommands::GETCOMBATANTTYPE(int, int)
     return g_pVirtualMachine->StackPushInteger(type) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006646B0_ScriptCommand_GETVISUALEFFECTLOCATION.cpp
 // FUNCTION: 0x006646B0
 int CVirtualMachineCommands::GETVISUALEFFECTLOCATION(int, int)
 {
@@ -11309,7 +10890,6 @@ int CVirtualMachineCommands::GETVISUALEFFECTLOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00664840_ScriptCommand_REQUESTTARGET.cpp
 // FUNCTION: 0x00664840
 int CVirtualMachineCommands::REQUESTTARGET(int, int argc)
 {
@@ -11351,7 +10931,6 @@ int CVirtualMachineCommands::REQUESTTARGET(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00664A10_ScriptCommand_SETATMOSPHERE.cpp
 // FUNCTION: 0x00664A10
 int CVirtualMachineCommands::SETATMOSPHERE(int, int)
 {
@@ -11460,7 +11039,6 @@ inline void SetAtmosphereColor(AtmosphereSky::Rgb &target, const Vector3 &color)
     blue = color.z;
 }
 
-// From src/Scripting/0x00664D60_ScriptCommand_SETATMOSPHERE_RGB.cpp
 // FUNCTION: 0x00664D60
 int CVirtualMachineCommands::SETATMOSPHERE_RGB(int, int)
 {
@@ -11497,7 +11075,6 @@ int CVirtualMachineCommands::SETATMOSPHERE_RGB(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00664E80_ScriptCommand_RESETATMOSPHERE.cpp
 // FUNCTION: 0x00664E80
 int CVirtualMachineCommands::RESETATMOSPHERE(int, int)
 {
@@ -11510,7 +11087,6 @@ int CVirtualMachineCommands::RESETATMOSPHERE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00664EB0_ScriptCommand_SETWORLDMAPGUISTATUS.cpp
 // FUNCTION: 0x00664EB0
 int CVirtualMachineCommands::SETWORLDMAPGUISTATUS(int, int)
 {
@@ -11523,7 +11099,6 @@ int CVirtualMachineCommands::SETWORLDMAPGUISTATUS(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00664EF0_ScriptCommand_SETWORLDMAPPLAYERLOCATION.cpp
 // FUNCTION: 0x00664EF0
 int CVirtualMachineCommands::SETWORLDMAPPLAYERLOCATION(int, int)
 {
@@ -11539,7 +11114,6 @@ int CVirtualMachineCommands::SETWORLDMAPPLAYERLOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00664F50_ScriptCommand_SETWORLDMAPPRIMARY.cpp
 // FUNCTION: 0x00664F50
 int CVirtualMachineCommands::SETWORLDMAPPRIMARY(int, int)
 {
@@ -11552,7 +11126,6 @@ int CVirtualMachineCommands::SETWORLDMAPPRIMARY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00664F90_ScriptCommand_SETWORLDMAPSECONDARY.cpp
 // FUNCTION: 0x00664F90
 int CVirtualMachineCommands::SETWORLDMAPSECONDARY(int, int)
 {
@@ -11567,7 +11140,6 @@ int CVirtualMachineCommands::SETWORLDMAPSECONDARY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00664FD0_ScriptCommand_OPENPRIMARYWORLDMAP.cpp
 // FUNCTION: 0x00664FD0
 int CVirtualMachineCommands::OPENPRIMARYWORLDMAP(int, int)
 {
@@ -11579,7 +11151,6 @@ int CVirtualMachineCommands::OPENPRIMARYWORLDMAP(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00664FF0_ScriptCommand_CLOSEPRIMARYWORLDMAP.cpp
 // FUNCTION: 0x00664FF0
 int CVirtualMachineCommands::CLOSEPRIMARYWORLDMAP(int, int)
 {
@@ -11591,7 +11162,6 @@ int CVirtualMachineCommands::CLOSEPRIMARYWORLDMAP(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665010_ScriptCommand_OPENFADEMAP.cpp
 // FUNCTION: 0x00665010
 int CVirtualMachineCommands::OPENFADEMAP(int, int)
 {
@@ -11603,7 +11173,6 @@ int CVirtualMachineCommands::OPENFADEMAP(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665030_ScriptCommand_REVEALCURRENTMAP.cpp
 // FUNCTION: 0x00665030
 int CVirtualMachineCommands::REVEALCURRENTMAP(int, int)
 {
@@ -11617,7 +11186,6 @@ int CVirtualMachineCommands::REVEALCURRENTMAP(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665060_ScriptCommand_WORLDMAPSTARTTRAVELLING.cpp
 // FUNCTION: 0x00665060
 int CVirtualMachineCommands::WORLDMAPSTARTTRAVELLING(int, int argc)
 {
@@ -11651,7 +11219,6 @@ int CVirtualMachineCommands::WORLDMAPCOMPLETERANDOMENCOUNTER(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006651C0_ScriptCommand_SETWORLDMAPLOCATIONLOCNAME.cpp
 // FUNCTION: 0x006651C0
 int CVirtualMachineCommands::SETWORLDMAPLOCATIONLOCNAME(int, int)
 {
@@ -11670,7 +11237,6 @@ int CVirtualMachineCommands::SETWORLDMAPLOCATIONLOCNAME(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665290_ScriptCommand_ADDITEMPROPERTY.cpp
 // FUNCTION: 0x00665290
 int CVirtualMachineCommands::ADDITEMPROPERTY(int, int)
 {
@@ -11698,7 +11264,6 @@ int CVirtualMachineCommands::ADDITEMPROPERTY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665370_ScriptCommand_REMOVEITEMPROPERTY.cpp
 // FUNCTION: 0x00665370
 int CVirtualMachineCommands::REMOVEITEMPROPERTY(int, int)
 {
@@ -11722,7 +11287,6 @@ int CVirtualMachineCommands::REMOVEITEMPROPERTY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665410_ScriptCommand_GETITEMEQUIPSLOT.cpp
 // FUNCTION: 0x00665410
 int CVirtualMachineCommands::GETITEMEQUIPSLOT(int, int)
 {
@@ -11742,7 +11306,6 @@ int CVirtualMachineCommands::GETITEMEQUIPSLOT(int, int)
     return g_pVirtualMachine->StackPushInteger(slot) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006654B0_ScriptCommand_SETITEMIRREMOVABLE.cpp
 // FUNCTION: 0x006654B0
 int CVirtualMachineCommands::SETITEMIRREMOVABLE(int, int)
 {
@@ -11758,7 +11321,6 @@ int CVirtualMachineCommands::SETITEMIRREMOVABLE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665510_ScriptCommand_SETITEMINDESTRUCTIBLE.cpp
 // FUNCTION: 0x00665510
 int CVirtualMachineCommands::SETITEMINDESTRUCTIBLE(int, int)
 {
@@ -11775,7 +11337,6 @@ int CVirtualMachineCommands::SETITEMINDESTRUCTIBLE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665570_ScriptCommand_GETITEMPROPERTYPOWER.cpp
 // FUNCTION: 0x00665570
 int CVirtualMachineCommands::GETITEMPROPERTYPOWER(int, int)
 {
@@ -11811,7 +11372,6 @@ int CVirtualMachineCommands::SETCREATURES_TIME_BEFORE_DECAY(int param, int)
     return 0;
 }
 
-// From src/Scripting/0x00665670_ScriptCommand_GETITEMSTAT.cpp
 // FUNCTION: 0x00665670
 int CVirtualMachineCommands::GETITEMSTAT(int, int)
 {
@@ -11828,7 +11388,6 @@ int CVirtualMachineCommands::GETITEMSTAT(int, int)
     return g_pVirtualMachine->StackPushFloat(result) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00665710_ScriptCommand_CANUSEITEM.cpp
 // FUNCTION: 0x00665710
 int CVirtualMachineCommands::CANUSEITEM(int, int)
 {
@@ -11847,7 +11406,6 @@ int CVirtualMachineCommands::CANUSEITEM(int, int)
     return pushed != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006657B0_ScriptCommand_ISPACKAGELOADED.cpp
 // FUNCTION: 0x006657B0
 int CVirtualMachineCommands::ISPACKAGELOADED(int, int)
 {
@@ -11867,7 +11425,6 @@ int CVirtualMachineCommands::ISPACKAGELOADED(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665890_ScriptCommand_SETCHEATUSEDFLAG.cpp
 // FUNCTION: 0x00665890
 int CVirtualMachineCommands::SETCHEATUSEDFLAG(int, int)
 {
@@ -11879,7 +11436,6 @@ int CVirtualMachineCommands::SETCHEATUSEDFLAG(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006658B0_ScriptCommand_SHOWALLCODEXENTRIES.cpp
 // FUNCTION: 0x006658B0
 int CVirtualMachineCommands::SHOWALLCODEXENTRIES(int, int)
 {
@@ -11891,7 +11447,6 @@ int CVirtualMachineCommands::SHOWALLCODEXENTRIES(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006658E0_ScriptCommand_SETPLOTACTIONSET.cpp
 // FUNCTION: 0x006658E0
 int CVirtualMachineCommands::SETPLOTACTIONSET(int, int)
 {
@@ -11904,7 +11459,6 @@ int CVirtualMachineCommands::SETPLOTACTIONSET(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665930_ScriptCommand_SETPLOTACTIONSENABLED.cpp
 // FUNCTION: 0x00665930
 int CVirtualMachineCommands::SETPLOTACTIONSENABLED(int, int)
 {
@@ -11917,7 +11471,6 @@ int CVirtualMachineCommands::SETPLOTACTIONSENABLED(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665980_ScriptCommand_SETPLOTACTIONSTATE.cpp
 // FUNCTION: 0x00665980
 int CVirtualMachineCommands::SETPLOTACTIONSTATE(int, int)
 {
@@ -11933,7 +11486,6 @@ int CVirtualMachineCommands::SETPLOTACTIONSTATE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006659E0_ScriptCommand_GETPLOTACTIONSTATE.cpp
 // FUNCTION: 0x006659E0
 int CVirtualMachineCommands::GETPLOTACTIONSTATE(int, int)
 {
@@ -11947,7 +11499,6 @@ int CVirtualMachineCommands::GETPLOTACTIONSTATE(int, int)
     return g_pVirtualMachine->StackPushInteger(result) ? 0 : VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00665A50_ScriptCommand_SETPLOTACTIONCOUNT.cpp
 // FUNCTION: 0x00665A50
 int CVirtualMachineCommands::SETPLOTACTIONCOUNT(int, int)
 {
@@ -12010,7 +11561,6 @@ int CVirtualMachineCommands::SETPLOTACTIONCOOLDOWN(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00665C80_ScriptCommand_SETCANCHANGEEQUIPMENT.cpp
 // FUNCTION: 0x00665C80
 int CVirtualMachineCommands::SETCANCHANGEEQUIPMENT(int, int)
 {
@@ -12027,7 +11577,6 @@ int CVirtualMachineCommands::SETCANCHANGEEQUIPMENT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665CF0_ScriptCommand_STOREPARTYINVENTORY.cpp
 // FUNCTION: 0x00665CF0
 int CVirtualMachineCommands::STOREPARTYINVENTORY(int, int)
 {
@@ -12041,7 +11590,6 @@ int CVirtualMachineCommands::STOREPARTYINVENTORY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665D50_ScriptCommand_STOREFOLLOWERINVENTORY.cpp
 // FUNCTION: 0x00665D50
 int CVirtualMachineCommands::STOREFOLLOWERINVENTORY(int, int)
 {
@@ -12061,7 +11609,6 @@ int CVirtualMachineCommands::STOREFOLLOWERINVENTORY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665DF0_ScriptCommand_RESTOREPARTYINVENTORY.cpp
 // FUNCTION: 0x00665DF0
 int CVirtualMachineCommands::RESTOREPARTYINVENTORY(int, int)
 {
@@ -12075,7 +11622,6 @@ int CVirtualMachineCommands::RESTOREPARTYINVENTORY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665E50_ScriptCommand_RESTOREFOLLOWERINVENTORY.cpp
 // FUNCTION: 0x00665E50
 int CVirtualMachineCommands::RESTOREFOLLOWERINVENTORY(int, int)
 {
@@ -12095,7 +11641,6 @@ int CVirtualMachineCommands::RESTOREFOLLOWERINVENTORY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00665EF0_ScriptCommand_MOVEITEM.cpp
 // FUNCTION: 0x00665EF0
 int CVirtualMachineCommands::MOVEITEM(int, int)
 {
@@ -12119,7 +11664,6 @@ int CVirtualMachineCommands::MOVEITEM(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00666020_ScriptCommand_MOVEALLITEMS.cpp
 // FUNCTION: 0x00666020
 int CVirtualMachineCommands::MOVEALLITEMS(int, int)
 {
@@ -12138,7 +11682,6 @@ int CVirtualMachineCommands::MOVEALLITEMS(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006660C0_ScriptCommand_REMOVEITEMSBYTAG.cpp
 // FUNCTION: 0x006660C0
 int CVirtualMachineCommands::REMOVEITEMSBYTAG(int, int argc)
 {
@@ -12164,7 +11707,6 @@ int CVirtualMachineCommands::REMOVEITEMSBYTAG(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00666210_ScriptCommand_COUNTITEMSBYTAG.cpp
 // FUNCTION: 0x00666210
 int CVirtualMachineCommands::COUNTITEMSBYTAG(int, int)
 {
@@ -12184,7 +11726,6 @@ int CVirtualMachineCommands::COUNTITEMSBYTAG(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00666300_ScriptCommand_GETAUTOLEVELFOLLOWERS.cpp
 // FUNCTION: 0x00666300
 int CVirtualMachineCommands::GETAUTOLEVELFOLLOWERS(int, int)
 {
@@ -12193,7 +11734,6 @@ int CVirtualMachineCommands::GETAUTOLEVELFOLLOWERS(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00666340_ScriptCommand_GETSHOWSPECIALMOVEFLOATIES.cpp
 // FUNCTION: 0x00666340
 int CVirtualMachineCommands::GETSHOWSPECIALMOVEFLOATIES(int, int)
 {
@@ -12202,7 +11742,6 @@ int CVirtualMachineCommands::GETSHOWSPECIALMOVEFLOATIES(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00666380_ScriptCommand_INITHEARTBEAT.cpp
 // FUNCTION: 0x00666380
 int CVirtualMachineCommands::INITHEARTBEAT(int, int)
 {
@@ -12219,7 +11758,6 @@ int CVirtualMachineCommands::INITHEARTBEAT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00666400_ScriptCommand_ENDHEARTBEAT.cpp
 // FUNCTION: 0x00666400
 int CVirtualMachineCommands::ENDHEARTBEAT(int, int)
 {
@@ -12232,7 +11770,6 @@ int CVirtualMachineCommands::ENDHEARTBEAT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00666450_ScriptCommand_GETISHUMANOID.cpp
 // FUNCTION: 0x00666450
 int CVirtualMachineCommands::GETISHUMANOID(int, int)
 {
@@ -12254,7 +11791,6 @@ int CVirtualMachineCommands::GETISHUMANOID(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006664D0_ScriptCommand_SCALEEQUIPPEDITEMS.cpp
 // FUNCTION: 0x006664D0
 int CVirtualMachineCommands::SCALEEQUIPPEDITEMS(int, int)
 {
@@ -12273,7 +11809,6 @@ int CVirtualMachineCommands::SCALEEQUIPPEDITEMS(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00666550_ScriptCommand_ISMOVING.cpp
 // FUNCTION: 0x00666550
 int CVirtualMachineCommands::ISMOVING(int, int)
 {
@@ -12287,7 +11822,6 @@ int CVirtualMachineCommands::ISMOVING(int, int)
     return g_pVirtualMachine->StackPushInteger(moving) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006665C0_ScriptCommand_SHOWASALLYONMAP.cpp
 // FUNCTION: 0x006665C0
 int CVirtualMachineCommands::SHOWASALLYONMAP(int, int)
 {
@@ -12302,8 +11836,6 @@ int CVirtualMachineCommands::SHOWASALLYONMAP(int, int)
         c->showAsAllyOnMap.Set(flag != 0);
     return 0;
 }
-
-// From src/Scripting/0x00666650_ScriptCommand_GETFOLLOWERWOULDBELOCATION.cpp
 
 // FUNCTION: 0x00666650
 int CVirtualMachineCommands::GETFOLLOWERWOULDBELOCATION(int, int)
@@ -12329,7 +11861,6 @@ int CVirtualMachineCommands::GETFOLLOWERWOULDBELOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00666790_ScriptCommand_SETCAMERAZOOM.cpp
 // FUNCTION: 0x00666790
 int CVirtualMachineCommands::SETCAMERAZOOM(int, int)
 {
@@ -12357,7 +11888,6 @@ int CVirtualMachineCommands::SETCAMERAZOOM(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00666810_ScriptCommand_GETACHIEVEMENTCOUNT.cpp
 // FUNCTION: 0x00666810
 int CVirtualMachineCommands::GETACHIEVEMENTCOUNT(int, int)
 {
@@ -12373,7 +11903,6 @@ int CVirtualMachineCommands::GETACHIEVEMENTCOUNT(int, int)
     return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006668D0_ScriptCommand_GETROAMLOCATION.cpp
 // FUNCTION: 0x006668D0
 int CVirtualMachineCommands::GETROAMLOCATION(int, int)
 {
@@ -12404,7 +11933,6 @@ int CVirtualMachineCommands::GETROAMLOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00666A10_ScriptCommand_SETROAMLOCATION.cpp
 // FUNCTION: 0x00666A10
 int CVirtualMachineCommands::SETROAMLOCATION(int, int)
 {
@@ -12430,7 +11958,6 @@ int CVirtualMachineCommands::SETROAMLOCATION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00666AB0_ScriptCommand_SETROAMRADIUS.cpp
 // FUNCTION: 0x00666AB0
 int CVirtualMachineCommands::SETROAMRADIUS(int, int)
 {
@@ -12446,7 +11973,6 @@ int CVirtualMachineCommands::SETROAMRADIUS(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00666B10_ScriptCommand_GETGAMEPLOTASSIST.cpp
 // FUNCTION: 0x00666B10
 int CVirtualMachineCommands::GETGAMEPLOTASSIST(int, int)
 {
@@ -12455,7 +11981,6 @@ int CVirtualMachineCommands::GETGAMEPLOTASSIST(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00666B40_ScriptCommand_GETTIMEPLAYEDSECOND.cpp
 // FUNCTION: 0x00666B40
 int CVirtualMachineCommands::GETTIMEPLAYEDSECOND(int, int)
 {
@@ -12470,7 +11995,6 @@ int CVirtualMachineCommands::GETTIMEPLAYEDSECOND(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00666B80_ScriptCommand_BUYDOWNLOAD.cpp
 // FUNCTION: 0x00666B80
 int CVirtualMachineCommands::BUYDOWNLOAD(int, int)
 {
@@ -12499,7 +12023,6 @@ int CVirtualMachineCommands::BUYDOWNLOAD(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00666CB0_ScriptCommand_OPENJOURNALPRCTAB.cpp
 // FUNCTION: 0x00666CB0
 int CVirtualMachineCommands::OPENJOURNALPRCTAB(int, int count)
 {
@@ -12515,7 +12038,6 @@ int CVirtualMachineCommands::OPENJOURNALPRCTAB(int, int count)
     return 0;
 }
 
-// From src/Scripting/0x00666DA0_ScriptCommand_LOGSTORYEVENT.cpp
 // FUNCTION: 0x00666DA0
 int CVirtualMachineCommands::LOGSTORYEVENT(int, int)
 {
@@ -12868,7 +12390,6 @@ void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *struc
     }
 }
 
-// From src/Scripting/0x00668820_ScriptCommand_PRINTTOLOG.cpp
 // FUNCTION: 0x00668820
 int CVirtualMachineCommands::PRINTTOLOG(int, int)
 {
@@ -12886,7 +12407,6 @@ int CVirtualMachineCommands::PRINTTOLOG(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006688A0_ScriptCommand_LOGTRACE.cpp
 // FUNCTION: 0x006688A0
 int CVirtualMachineCommands::LOGTRACE(int, int)
 {
@@ -12918,7 +12438,6 @@ int CVirtualMachineCommands::LOGTRACE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00668A20_ScriptCommand_GetObjectProperty.cpp
 // FUNCTION: 0x00668A20
 int CVirtualMachineCommands::GetObjectProperty(int propertyId, int argc)
 {
@@ -13063,7 +12582,6 @@ int CVirtualMachineCommands::GetObjectProperty(int propertyId, int argc)
     return pushed != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00668DB0_ScriptCommand_CHECKLINEOFSIGHTOBJECT.cpp
 // FUNCTION: 0x00668DB0
 int CVirtualMachineCommands::CHECKLINEOFSIGHTOBJECT(int commandId, int argumentCount)
 {
@@ -13104,7 +12622,6 @@ int CVirtualMachineCommands::CHECKLINEOFSIGHTOBJECT(int commandId, int argumentC
     return g_pVirtualMachine->StackPushInteger(los) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00668F30_ScriptCommand_TOSTRING.cpp
 // FUNCTION: 0x00668F30
 int CVirtualMachineCommands::TOSTRING(int, int)
 {
@@ -13140,7 +12657,6 @@ int CVirtualMachineCommands::TOSTRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00669100_ScriptCommand_FLOATTOSTRING.cpp
 // FUNCTION: 0x00669100
 int CVirtualMachineCommands::FLOATTOSTRING(int, int)
 {
@@ -13183,7 +12699,6 @@ int CVirtualMachineCommands::FLOATTOSTRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006692A0_ScriptCommand_CHARTOINT.cpp
 // FUNCTION: 0x006692A0
 int CVirtualMachineCommands::CHARTOINT(int, int)
 {
@@ -13196,7 +12711,6 @@ int CVirtualMachineCommands::CHARTOINT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00669370_ScriptCommand_GETNAMESTRREF.cpp
 // FUNCTION: 0x00669370
 int CVirtualMachineCommands::GETNAMESTRREF(int, int)
 {
@@ -13214,7 +12728,6 @@ int CVirtualMachineCommands::GETNAMESTRREF(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x006693E0_ScriptCommand_SETTAG.cpp
 // FUNCTION: 0x006693E0
 int CVirtualMachineCommands::SETTAG(int, int)
 {
@@ -13255,7 +12768,6 @@ static inline CCObject *CreateObjectAt(CCArea *area, int type, const ResRef &tem
     return area->CreateObject(type, &templateRef, &pos);
 }
 
-// From src/Scripting/0x00669550_ScriptCommand_CREATEOBJECT.cpp
 // FUNCTION: 0x00669550
 int CVirtualMachineCommands::CREATEOBJECT(int, int argc)
 {
@@ -13317,7 +12829,6 @@ int CVirtualMachineCommands::CREATEOBJECT(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00669850_ScriptCommand_GETMODULE.cpp
 // FUNCTION: 0x00669850
 int CVirtualMachineCommands::GETMODULE(int, int)
 {
@@ -13329,7 +12840,6 @@ int CVirtualMachineCommands::GETMODULE(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00669890_ScriptCommand_SETCREATUREPROPERTY.cpp
 // FUNCTION: 0x00669890
 int CVirtualMachineCommands::SETCREATUREPROPERTY(int, int)
 {
@@ -13367,7 +12877,6 @@ int CVirtualMachineCommands::SETCREATUREPROPERTY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006699C0_ScriptCommand_UPDATECREATUREPROPERTY.cpp
 // FUNCTION: 0x006699C0
 int CVirtualMachineCommands::UPDATECREATUREPROPERTY(int, int)
 {
@@ -13456,7 +12965,6 @@ int CVirtualMachineCommands::HasAddOrRemoveAbility(int commandId, int argumentCo
     return 0;
 }
 
-// From src/Scripting/0x00669C70_ScriptCommand_GETITEMINEQUIPSLOT.cpp
 // FUNCTION: 0x00669C70
 int CVirtualMachineCommands::GETITEMINEQUIPSLOT(int, int argc)
 {
@@ -13516,7 +13024,6 @@ ClusterEntry::~ClusterEntry()
 {
 }
 
-// From src/Scripting/0x00669E80_ScriptCommand_SETMODALABILITY.cpp
 // FUNCTION: 0x00669E80
 int CVirtualMachineCommands::SETMODALABILITY(int, int)
 {
@@ -13537,7 +13044,6 @@ int CVirtualMachineCommands::SETMODALABILITY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00669F20_ScriptCommand_GETITEMMATERIALTYPE.cpp
 // FUNCTION: 0x00669F20
 int CVirtualMachineCommands::GETITEMMATERIALTYPE(int, int)
 {
@@ -13553,7 +13059,6 @@ int CVirtualMachineCommands::GETITEMMATERIALTYPE(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x00669F90_ScriptCommand_SETITEMMATERIALTYPE.cpp
 // FUNCTION: 0x00669F90
 int CVirtualMachineCommands::SETITEMMATERIALTYPE(int, int)
 {
@@ -13575,7 +13080,6 @@ int CVirtualMachineCommands::SETITEMMATERIALTYPE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066A060_ScriptCommand_GETITEMMATERIALPROGRESSION.cpp
 // FUNCTION: 0x0066A060
 int CVirtualMachineCommands::GETITEMMATERIALPROGRESSION(int, int)
 {
@@ -13594,7 +13098,6 @@ int CVirtualMachineCommands::GETITEMMATERIALPROGRESSION(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066A0D0_ScriptCommand_CLEARABILITYLIST.cpp
 // FUNCTION: 0x0066A0D0
 int CVirtualMachineCommands::CLEARABILITYLIST(int, int b)
 {
@@ -13613,7 +13116,6 @@ int CVirtualMachineCommands::CLEARABILITYLIST(int, int b)
     return 0;
 }
 
-// From src/Scripting/0x0066A150_ScriptCommand_SETCOOLDOWN.cpp
 // FUNCTION: 0x0066A150
 int CVirtualMachineCommands::SETCOOLDOWN(int, int argc)
 {
@@ -13644,7 +13146,6 @@ int CVirtualMachineCommands::SETCOOLDOWN(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x0066A280_ScriptCommand_GETREMAININGCOOLDOWN.cpp
 // FUNCTION: 0x0066A280
 int CVirtualMachineCommands::GETREMAININGCOOLDOWN(int, int argc)
 {
@@ -13752,7 +13253,6 @@ static inline void SetShowCredits(MusicController *mc, bool enabled)
     mc->endOfGameCredits = enabled;
 }
 
-// From src/Scripting/0x0066A5A0_ScriptCommand_SHOWSTARTMENU.cpp
 // FUNCTION: 0x0066A5A0
 int CVirtualMachineCommands::SHOWSTARTMENU(int, int argc)
 {
@@ -13801,7 +13301,6 @@ int CVirtualMachineCommands::SHOWSTARTMENU(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x0066A7A0_ScriptCommand_TOGGLEGAMEPAUSE.cpp
 // FUNCTION: 0x0066A7A0
 int CVirtualMachineCommands::TOGGLEGAMEPAUSE(int, int)
 {
@@ -13822,7 +13321,6 @@ int CVirtualMachineCommands::TOGGLEGAMEPAUSE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066A810_ScriptCommand_GetItemStackSizes.cpp
 // FUNCTION: 0x0066A810
 int CVirtualMachineCommands::GetItemStackSizes(int command, int)
 {
@@ -13850,7 +13348,6 @@ int CVirtualMachineCommands::GetItemStackSizes(int command, int)
     return VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066A8A0_ScriptCommand_SETITEMSTACKSIZE.cpp
 // FUNCTION: 0x0066A8A0
 int CVirtualMachineCommands::SETITEMSTACKSIZE(int, int)
 {
@@ -13891,7 +13388,6 @@ int CVirtualMachineCommands::SETITEMSTACKSIZE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066A980_ScriptCommand_GETGOLD.cpp
 // FUNCTION: 0x0066A980
 int CVirtualMachineCommands::GETGOLD(int, int)
 {
@@ -13960,7 +13456,6 @@ int CVirtualMachineCommands::ADDGOLD(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066AC20_ScriptCommand_GETPARTYLEADER.cpp
 // FUNCTION: 0x0066AC20
 int CVirtualMachineCommands::GETPARTYLEADER(int, int)
 {
@@ -13972,7 +13467,6 @@ int CVirtualMachineCommands::GETPARTYLEADER(int, int)
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066AC60_ScriptCommand_ISPARTYAIENABLED.cpp
 // FUNCTION: 0x0066AC60
 int CVirtualMachineCommands::ISPARTYAIENABLED(int, int)
 {
@@ -13988,7 +13482,6 @@ int CVirtualMachineCommands::ISPARTYAIENABLED(int, int)
     return g_pVirtualMachine->StackPushInteger(esi) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066ACC0_ScriptCommand_ISTACTICENABLED.cpp
 // FUNCTION: 0x0066ACC0
 int CVirtualMachineCommands::ISTACTICENABLED(int, int)
 {
@@ -14012,7 +13505,6 @@ int CVirtualMachineCommands::ISTACTICENABLED(int, int)
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066AD80_ScriptCommand_GETTACTICTARGETTYPE.cpp
 // FUNCTION: 0x0066AD80
 int CVirtualMachineCommands::GETTACTICTARGETTYPE(int, int)
 {
@@ -14033,7 +13525,6 @@ int CVirtualMachineCommands::GETTACTICTARGETTYPE(int, int)
     return r != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066AE10_ScriptCommand_GETTACTICTARGETOBJECT.cpp
 // FUNCTION: 0x0066AE10
 int CVirtualMachineCommands::GETTACTICTARGETOBJECT(int, int)
 {
@@ -14053,7 +13544,6 @@ int CVirtualMachineCommands::GETTACTICTARGETOBJECT(int, int)
     return g_pVirtualMachine->StackPushObject(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066AEA0_ScriptCommand_GETTACTICCONDITION.cpp
 // FUNCTION: 0x0066AEA0
 int CVirtualMachineCommands::GETTACTICCONDITION(int, int)
 {
@@ -14075,7 +13565,6 @@ int CVirtualMachineCommands::GETTACTICCONDITION(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066AF30_ScriptCommand_GETTACTICCONDITIONOBJECT.cpp
 // FUNCTION: 0x0066AF30
 int CVirtualMachineCommands::GETTACTICCONDITIONOBJECT(int, int)
 {
@@ -14098,7 +13587,6 @@ int CVirtualMachineCommands::GETTACTICCONDITIONOBJECT(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066AFC0_ScriptCommand_GETTACTICCOMMAND.cpp
 // FUNCTION: 0x0066AFC0
 int CVirtualMachineCommands::GETTACTICCOMMAND(int, int)
 {
@@ -14116,7 +13604,6 @@ int CVirtualMachineCommands::GETTACTICCOMMAND(int, int)
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066B050_ScriptCommand_GETTACTICCOMMANDPARAM.cpp
 // FUNCTION: 0x0066B050
 int CVirtualMachineCommands::GETTACTICCOMMANDPARAM(int, int)
 {
@@ -14321,7 +13808,6 @@ int CVirtualMachineCommands::SETQUICKSLOT(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x0066B800_ScriptCommand_GETQUICKSLOT.cpp
 // FUNCTION: 0x0066B800
 int CVirtualMachineCommands::GETQUICKSLOT(int, int)
 {
@@ -14341,7 +13827,6 @@ int CVirtualMachineCommands::GETQUICKSLOT(int, int)
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066B8A0_ScriptCommand_GETCANLEVELUP.cpp
 // FUNCTION: 0x0066B8A0
 int CVirtualMachineCommands::GETCANLEVELUP(int, int)
 {
@@ -14360,7 +13845,6 @@ int CVirtualMachineCommands::GETCANLEVELUP(int, int)
     return Scripting::VMError::StackUnderflow;
 }
 
-// From src/Scripting/0x0066B900_ScriptCommand_SETAUTOLEVELUP.cpp
 // FUNCTION: 0x0066B900
 int CVirtualMachineCommands::SETAUTOLEVELUP(int, int)
 {
@@ -14381,7 +13865,6 @@ int CVirtualMachineCommands::SETAUTOLEVELUP(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066B980_ScriptCommand_GETAUTOLEVELUP.cpp
 // FUNCTION: 0x0066B980
 int CVirtualMachineCommands::GETAUTOLEVELUP(int, int)
 {
@@ -14399,7 +13882,6 @@ int CVirtualMachineCommands::GETAUTOLEVELUP(int, int)
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackUnderflow;
 }
 
-// From src/Scripting/0x0066BA00_ScriptCommand_SETNAME.cpp
 // FUNCTION: 0x0066BA00
 int CVirtualMachineCommands::SETNAME(int, int)
 {
@@ -14424,7 +13906,6 @@ int CVirtualMachineCommands::SETNAME(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066BB30_ScriptCommand_GETCREATURERANK.cpp
 // FUNCTION: 0x0066BB30
 int CVirtualMachineCommands::GETCREATURERANK(int, int)
 {
@@ -14440,7 +13921,6 @@ int CVirtualMachineCommands::GETCREATURERANK(int, int)
     return g_pVirtualMachine->StackPushInteger(rank) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066BBA0_ScriptCommand_GETNAME.cpp
 // FUNCTION: 0x0066BBA0
 int CVirtualMachineCommands::GETNAME(int, int)
 {
@@ -14474,7 +13954,6 @@ int CVirtualMachineCommands::GETNAME(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066BD00_ScriptCommand_GETITEMVALUE.cpp
 // FUNCTION: 0x0066BD00
 int CVirtualMachineCommands::GETITEMVALUE(int, int)
 {
@@ -14488,7 +13967,6 @@ int CVirtualMachineCommands::GETITEMVALUE(int, int)
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066BD70_ScriptCommand_ISITEMIRREMOVABLE.cpp
 // FUNCTION: 0x0066BD70
 int CVirtualMachineCommands::ISITEMIRREMOVABLE(int, int)
 {
@@ -14504,7 +13982,6 @@ int CVirtualMachineCommands::ISITEMIRREMOVABLE(int, int)
     return g_pVirtualMachine->StackPushInteger(result) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066BDE0_ScriptCommand_ISITEMINDESTRUCTIBLE.cpp
 // FUNCTION: 0x0066BDE0
 int CVirtualMachineCommands::ISITEMINDESTRUCTIBLE(int, int)
 {
@@ -14522,7 +13999,6 @@ int CVirtualMachineCommands::ISITEMINDESTRUCTIBLE(int, int)
     return Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066BE50_ScriptCommand_SetObjectProperty.cpp
 // FUNCTION: 0x0066BE50
 int CVirtualMachineCommands::SetObjectProperty(int commandId, int argc)
 {
@@ -14626,7 +14102,6 @@ int CVirtualMachineCommands::SetObjectProperty(int commandId, int argc)
     return 0;
 }
 
-// From src/Scripting/0x0066C1F0_ScriptCommand_CANUSECONDITIONEDABILITY.cpp
 // FUNCTION: 0x0066C1F0
 int CVirtualMachineCommands::CANUSECONDITIONEDABILITY(int, int)
 {
@@ -14649,7 +14124,6 @@ int CVirtualMachineCommands::CANUSECONDITIONEDABILITY(int, int)
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066C2A0_ScriptCommand_GETMAXINVENTORYSIZE.cpp
 // FUNCTION: 0x0066C2A0
 int CVirtualMachineCommands::GETMAXINVENTORYSIZE(int, int)
 {
@@ -14692,7 +14166,6 @@ int CVirtualMachineCommands::SETMAXINVENTORYSIZE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066C400_ScriptCommand_REMOVEITEMFROMINVENTORY.cpp
 // FUNCTION: 0x0066C400
 int CVirtualMachineCommands::REMOVEITEMFROMINVENTORY(int, int argc)
 {
@@ -14721,7 +14194,6 @@ int CVirtualMachineCommands::REMOVEITEMFROMINVENTORY(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x0066C500_ScriptCommand_BACKGROUNDDEFAULTSINDEX.cpp
 // FUNCTION: 0x0066C500
 int CVirtualMachineCommands::BACKGROUNDDEFAULTSINDEX(int, int)
 {
@@ -14741,7 +14213,6 @@ int CVirtualMachineCommands::BACKGROUNDDEFAULTSINDEX(int, int)
     return VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066C580_ScriptCommand_UPLOADSCREENSHOT.cpp
 // FUNCTION: 0x0066C580
 int CVirtualMachineCommands::UPLOADSCREENSHOT(int, int)
 {
@@ -14842,7 +14313,6 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
     dirty = true;
 }
 
-// From src/Scripting/0x0066CAC0_ScriptCommand_GETMELEERINGPOSITION.cpp
 // FUNCTION: 0x0066CAC0
 int CVirtualMachineCommands::GETMELEERINGPOSITION(int, int)
 {
@@ -14873,7 +14343,6 @@ int CVirtualMachineCommands::GETMELEERINGPOSITION(int, int)
     return g_pVirtualMachine->StackPushVector(&pos.x) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066CBA0_ScriptCommand_GETTHREATTABLESIZE.cpp
 // FUNCTION: 0x0066CBA0
 int CVirtualMachineCommands::GETTHREATTABLESIZE(int, int)
 {
@@ -14890,7 +14359,6 @@ int CVirtualMachineCommands::GETTHREATTABLESIZE(int, int)
     return g_pVirtualMachine->StackPushInteger(count) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066CC30_ScriptCommand_GetCreatureManaOrStamina.cpp
 // FUNCTION: 0x0066CC30
 int CVirtualMachineCommands::GetCreatureManaOrStamina(int, int)
 {
@@ -14912,7 +14380,6 @@ int CVirtualMachineCommands::GetCreatureManaOrStamina(int, int)
     return pushed != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066CD00_ScriptCommand_SetCreatureManaOrStamina.cpp
 // FUNCTION: 0x0066CD00
 int CVirtualMachineCommands::SetCreatureManaOrStamina(int, int)
 {
@@ -14942,7 +14409,6 @@ int CVirtualMachineCommands::SetCreatureManaOrStamina(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066CDC0_ScriptCommand_GetCreatureMaxManaOrStamina.cpp
 // FUNCTION: 0x0066CDC0
 int CVirtualMachineCommands::GetCreatureMaxManaOrStamina(int, int)
 {
@@ -14964,7 +14430,6 @@ int CVirtualMachineCommands::GetCreatureMaxManaOrStamina(int, int)
     return pushed != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066CE90_ScriptCommand_SetCreatureMaxManaOrStamina.cpp
 // FUNCTION: 0x0066CE90
 int CVirtualMachineCommands::SetCreatureMaxManaOrStamina(int, int)
 {
@@ -15043,7 +14508,6 @@ int __stdcall GetCreatureProperty(float *out)
     return 0;
 }
 
-// From src/Scripting/0x0066D0A0_ScriptCommand_GETCREATUREATTRIBUTE.cpp
 // FUNCTION: 0x0066D0A0
 int CVirtualMachineCommands::GETCREATUREATTRIBUTE(int, int)
 {
@@ -15058,7 +14522,6 @@ int CVirtualMachineCommands::GETCREATUREATTRIBUTE(int, int)
     return status;
 }
 
-// From src/Scripting/0x0066D0E0_ScriptCommand_GETCREATUREPROPERTY.cpp
 // FUNCTION: 0x0066D0E0
 int CVirtualMachineCommands::GETCREATUREPROPERTY(int, int)
 {
@@ -15072,7 +14535,6 @@ int CVirtualMachineCommands::GETCREATUREPROPERTY(int, int)
     return r;
 }
 
-// From src/Scripting/0x0066D120_ScriptCommand_GETCREATUREPROPERTYTYPE.cpp
 // FUNCTION: 0x0066D120
 int CVirtualMachineCommands::GETCREATUREPROPERTYTYPE(int, int)
 {
@@ -15093,7 +14555,6 @@ int CVirtualMachineCommands::GETCREATUREPROPERTYTYPE(int, int)
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066D1C0_ScriptCommand_GETCOMMANDQUEUESIZE.cpp
 // FUNCTION: 0x0066D1C0
 int CVirtualMachineCommands::GETCOMMANDQUEUESIZE(int, int)
 {
@@ -15109,7 +14570,6 @@ int CVirtualMachineCommands::GETCOMMANDQUEUESIZE(int, int)
     return g_pVirtualMachine->StackPushInteger(size) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066D230_ScriptCommand_LOADCUTSCENE.cpp
 // FUNCTION: 0x0066D230
 int CVirtualMachineCommands::LOADCUTSCENE(int, int)
 {
@@ -15177,7 +14637,6 @@ int CVirtualMachineCommands::LOADCUTSCENE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066D580_ScriptCommand_GETNUMTACTICS.cpp
 // FUNCTION: 0x0066D580
 int CVirtualMachineCommands::GETNUMTACTICS(int, int)
 {
@@ -15195,7 +14654,6 @@ int CVirtualMachineCommands::GETNUMTACTICS(int, int)
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066D600_ScriptCommand_SETNUMTACTICS.cpp
 // FUNCTION: 0x0066D600
 int CVirtualMachineCommands::SETNUMTACTICS(int, int argc)
 {
@@ -15263,7 +14721,6 @@ int CVirtualMachineCommands::GETPRCENABLED(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066D930_ScriptCommand_ISPRCAVAILABLE.cpp
 // FUNCTION: 0x0066D930
 int CVirtualMachineCommands::ISPRCAVAILABLE(int, int)
 {
@@ -15312,7 +14769,6 @@ void MapLocation::SetStatus(int status, bool flag)
     }
 }
 
-// From src/Scripting/0x0066DA90_ScriptCommand_INTRIGGER.cpp
 // FUNCTION: 0x0066DA90
 int CVirtualMachineCommands::INTRIGGER(int, int)
 {
@@ -15333,7 +14789,6 @@ int CVirtualMachineCommands::INTRIGGER(int, int)
     return g_pVirtualMachine->StackPushInteger(value) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066DB20_ScriptCommand_GETSINGLENEARESTOBJECTBYTAG.cpp
 // FUNCTION: 0x0066DB20
 int CVirtualMachineCommands::GETSINGLENEARESTOBJECTBYTAG(int, int)
 {
@@ -15363,7 +14818,6 @@ int CVirtualMachineCommands::GETSINGLENEARESTOBJECTBYTAG(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066DC90_ScriptCommand_SETWORLDMAPLOCATIONSTATUS.cpp
 // FUNCTION: 0x0066DC90
 int CVirtualMachineCommands::SETWORLDMAPLOCATIONSTATUS(int, int argumentCount)
 {
@@ -15395,7 +14849,6 @@ bool CCCreatureStats::HasActiveModalAbility(int ability)
     return activeModalAbilities.VectorContains(ability);
 }
 
-// From src/Scripting/0x0066DD80_ScriptCommand_ISMODALABILITYACTIVE.cpp
 // FUNCTION: 0x0066DD80
 int CVirtualMachineCommands::ISMODALABILITYACTIVE(int, int)
 {
@@ -15450,7 +14903,6 @@ void CVirtualMachineCommands::DestroyGameDefinedStructure(int type, void *obj)
     }
 }
 
-// From src/Scripting/0x0066E040_ScriptCommand_IsPerceivingOrInAOE.cpp
 // FUNCTION: 0x0066E040
 int CVirtualMachineCommands::IsPerceivingOrInAOE(int commandId, int)
 {
@@ -15480,7 +14932,6 @@ int CVirtualMachineCommands::IsPerceivingOrInAOE(int commandId, int)
     return ok ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066E0E0_ScriptCommand_ADDCOMMAND.cpp
 // FUNCTION: 0x0066E0E0
 int CVirtualMachineCommands::ADDCOMMAND(int, int argumentCount)
 {
@@ -15521,7 +14972,6 @@ int CVirtualMachineCommands::ADDCOMMAND(int, int argumentCount)
     return (g_pVirtualMachine->StackPushInteger(value) != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
 
-// From src/Scripting/0x0066E1F0_ScriptCommand_COMMANDSTARTCONVERSATION.cpp
 // FUNCTION: 0x0066E1F0
 int CVirtualMachineCommands::COMMANDSTARTCONVERSATION(int, int argc)
 {
@@ -15553,7 +15003,6 @@ int CVirtualMachineCommands::COMMANDSTARTCONVERSATION(int, int argc)
     return 0;
 }
 
-// From src/Game/0x0066E3A0_CommandPool_ReleaseCommand.cpp
 // FUNCTION: 0x0066E3A0
 void CVirtualMachineCmdImplementer::ReleaseCommand(Command **command)
 {
@@ -15567,7 +15016,6 @@ ECBase::ECDynArray<unsigned int> *CCArea::GetTeam(int teamId, int teamType)
     return GetTeamMapForType(teamType)->FindValue(teamId);
 }
 
-// From src/Scripting/0x0066E3F0_ScriptCommand_SETLOCALCOMMAND.cpp
 // FUNCTION: 0x0066E3F0
 int CVirtualMachineCommands::SETLOCALCOMMAND(int, int)
 {
@@ -15612,7 +15060,6 @@ int CVirtualMachineCommands::SETLOCALCOMMAND(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066E570_ScriptCommand_GETTEAM.cpp
 // FUNCTION: 0x0066E570
 int CVirtualMachineCommands::GETTEAM(int, int argc)
 {
@@ -15684,7 +15131,6 @@ int CVirtualMachineCommands::COMMANDATTACK(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x0066E860_ScriptCommand_COMMANDDEATHBLOW.cpp
 // FUNCTION: 0x0066E860
 int CVirtualMachineCommands::COMMANDDEATHBLOW(int, int argc)
 {
@@ -15721,7 +15167,6 @@ int CVirtualMachineCommands::COMMANDDEATHBLOW(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x0066E9D0_ScriptCommand_COMMANDTURN.cpp
 // FUNCTION: 0x0066E9D0
 int CVirtualMachineCommands::COMMANDTURN(int, int)
 {
@@ -15752,7 +15197,6 @@ int CVirtualMachineCommands::COMMANDTURN(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066EB20_ScriptCommand_REMOVECOMMAND.cpp
 // FUNCTION: 0x0066EB20
 int CVirtualMachineCommands::REMOVECOMMAND(int, int)
 {
@@ -15769,7 +15213,6 @@ int CVirtualMachineCommands::REMOVECOMMAND(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066EBA0_ScriptCommand_GETCOMMANDTYPE.cpp
 // FUNCTION: 0x0066EBA0
 int CVirtualMachineCommands::GETCOMMANDTYPE(int, int)
 {
@@ -15785,7 +15228,6 @@ int CVirtualMachineCommands::GETCOMMANDTYPE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066EC10_ScriptCommand_GETCOMMANDPRIORITY.cpp
 // FUNCTION: 0x0066EC10
 int CVirtualMachineCommands::GETCOMMANDPRIORITY(int, int)
 {
@@ -15798,7 +15240,6 @@ int CVirtualMachineCommands::GETCOMMANDPRIORITY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066EC70_ScriptCommand_GETCOMMANDINT.cpp
 // FUNCTION: 0x0066EC70
 int CVirtualMachineCommands::GETCOMMANDINT(int, int)
 {
@@ -15817,7 +15258,6 @@ int CVirtualMachineCommands::GETCOMMANDINT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066ED10_ScriptCommand_SETCOMMANDINT.cpp
 // FUNCTION: 0x0066ED10
 int CVirtualMachineCommands::SETCOMMANDINT(int, int)
 {
@@ -15836,7 +15276,6 @@ int CVirtualMachineCommands::SETCOMMANDINT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066EDB0_ScriptCommand_GETCOMMANDFLOAT.cpp
 // FUNCTION: 0x0066EDB0
 int CVirtualMachineCommands::GETCOMMANDFLOAT(int, int)
 {
@@ -15855,7 +15294,6 @@ int CVirtualMachineCommands::GETCOMMANDFLOAT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066EE60_ScriptCommand_SETCOMMANDFLOAT.cpp
 // FUNCTION: 0x0066EE60
 int CVirtualMachineCommands::SETCOMMANDFLOAT(int, int)
 {
@@ -15876,7 +15314,6 @@ int CVirtualMachineCommands::SETCOMMANDFLOAT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066EF20_ScriptCommand_GETCOMMANDOBJECT.cpp
 // FUNCTION: 0x0066EF20
 int CVirtualMachineCommands::GETCOMMANDOBJECT(int, int)
 {
@@ -15895,7 +15332,6 @@ int CVirtualMachineCommands::GETCOMMANDOBJECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066EFC0_ScriptCommand_SETCOMMANDOBJECT.cpp
 // FUNCTION: 0x0066EFC0
 int CVirtualMachineCommands::SETCOMMANDOBJECT(int, int)
 {
@@ -15916,7 +15352,6 @@ int CVirtualMachineCommands::SETCOMMANDOBJECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066F080_ScriptCommand_COMMANDMOVETOLOCATION.cpp
 // FUNCTION: 0x0066F080
 int CVirtualMachineCommands::COMMANDMOVETOLOCATION(int, int argc)
 {
@@ -16114,7 +15549,6 @@ int CVirtualMachineCommands::COMMANDUSEOBJECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066F8B0_ScriptCommand_CommandEquipOrUnequipItem.cpp
 // FUNCTION: 0x0066F8B0
 int CVirtualMachineCommands::CommandEquipOrUnequipItem(int commandId, int)
 {
@@ -16151,7 +15585,6 @@ int CVirtualMachineCommands::CommandEquipOrUnequipItem(int commandId, int)
     return 0;
 }
 
-// From src/Scripting/0x0066FA20_ScriptCommand_COMMANDSWITCHWEAPONSET.cpp
 // FUNCTION: 0x0066FA20
 int CVirtualMachineCommands::COMMANDSWITCHWEAPONSET(int, int)
 {
@@ -16190,7 +15623,6 @@ int CVirtualMachineCommands::CommandSheatheOrUnsheatheWeapons(int commandId, int
     return 0;
 }
 
-// From src/Scripting/0x0066FC20_ScriptCommand_COMMANDPLAYANIMATION.cpp
 // FUNCTION: 0x0066FC20
 int CVirtualMachineCommands::COMMANDPLAYANIMATION(int, int argc)
 {
@@ -16240,7 +15672,6 @@ int CVirtualMachineCommands::COMMANDPLAYANIMATION(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x0066FDB0_ScriptCommand_COMMANDWAIT.cpp
 // FUNCTION: 0x0066FDB0
 int CVirtualMachineCommands::COMMANDWAIT(int, int)
 {
@@ -16267,7 +15698,6 @@ int CVirtualMachineCommands::COMMANDWAIT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0066FEF0_ScriptCommand_COMMANDJUMPTOOBJECT.cpp
 // FUNCTION: 0x0066FEF0
 int CVirtualMachineCommands::COMMANDJUMPTOOBJECT(int, int)
 {
@@ -16294,7 +15724,6 @@ int CVirtualMachineCommands::COMMANDJUMPTOOBJECT(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00670010_ScriptCommand_COMMANDJUMPTOLOCATION.cpp
 // FUNCTION: 0x00670010
 int CVirtualMachineCommands::COMMANDJUMPTOLOCATION(int, int)
 {
@@ -16406,7 +15835,6 @@ int CVirtualMachineCommands::COMMANDDOFUNCTION(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006704D0_ScriptCommand_COMMANDDOEVENT.cpp
 // FUNCTION: 0x006704D0
 int CVirtualMachineCommands::COMMANDDOEVENT(int, int)
 {
@@ -16433,7 +15861,6 @@ int CVirtualMachineCommands::COMMANDDOEVENT(int, int)
     return 0;
 }
 
-// From src/AI/0x006705F0_AIMaster_AppendCommaText.cpp
 // FUNCTION: 0x006705F0
 void AIMaster::AppendCommaText(const ECBase::ECString &text)
 {
@@ -16470,7 +15897,6 @@ void ThreatTable::Resize(int n)
     entries.resize(n, MakeDefaultThreatEntry());
 }
 
-// From src/Scripting/0x00670BE0_ScriptCommand_GETITEMSUBITEMS.cpp
 // FUNCTION: 0x00670BE0 CVirtualMachineCommands::GETITEMSUBITEMS
 int CVirtualMachineCommands::GETITEMSUBITEMS(int, int)
 {
@@ -16520,7 +15946,6 @@ int CVirtualMachineCommands::GETPERCEIVEDCREATURELIST(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00670EB0_ScriptCommand_FilterOrGetObjectsInShape.cpp
 // FUNCTION: 0x00670EB0 CVirtualMachineCommands::FilterOrGetObjectsInShape
 int CVirtualMachineCommands::FilterOrGetObjectsInShape(int command, int argc)
 {
@@ -16621,7 +16046,6 @@ int CVirtualMachineCommands::FilterOrGetObjectsInShape(int command, int argc)
     return 0;
 }
 
-// From src/Scripting/0x006712F0_ScriptCommand_GETCREATURESINMELEERING.cpp
 // FUNCTION: 0x006712F0 CVirtualMachineCommands::GETCREATURESINMELEERING
 int CVirtualMachineCommands::GETCREATURESINMELEERING(int, int argc)
 {
@@ -16671,7 +16095,6 @@ int CVirtualMachineCommands::GETCREATURESINMELEERING(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00671510_ScriptCommand_GetNearestObjects.cpp
 // FUNCTION: 0x00671510 CVirtualMachineCommands::GetNearestObjects
 int CVirtualMachineCommands::GetNearestObjects(int command, int argc)
 {
@@ -16978,7 +16401,6 @@ int CVirtualMachineCommands::GETCLUSTERCENTER(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00672200_ScriptCommand_APPLYEFFECTONPARTY.cpp
 // FUNCTION: 0x00672200 CVirtualMachineCommands::APPLYEFFECTONPARTY
 int CVirtualMachineCommands::APPLYEFFECTONPARTY(int, int)
 {
@@ -17030,7 +16452,6 @@ int CVirtualMachineCommands::APPLYEFFECTONPARTY(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00672410_ScriptCommand_GETITEMSININVENTORY.cpp
 // FUNCTION: 0x00672410 CVirtualMachineCommands::GETITEMSININVENTORY
 int CVirtualMachineCommands::GETITEMSININVENTORY(int commandId, int argumentCount)
 {
@@ -17175,7 +16596,6 @@ int CVirtualMachineCommands::GETITEMSININVENTORY(int commandId, int argumentCoun
     return 0;
 }
 
-// From src/Scripting/0x00672AC0_ScriptCommand_GETPARTYPOOLLIST.cpp
 // FUNCTION: 0x00672AC0 CVirtualMachineCommands::GETPARTYPOOLLIST
 int CVirtualMachineCommands::GETPARTYPOOLLIST(int, int)
 {
@@ -17210,7 +16630,6 @@ int CVirtualMachineCommands::GETPARTYLIST(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00672CC0_ScriptCommand_GetObjectsInAreaOrAOE.cpp
 // FUNCTION: 0x00672CC0 CVirtualMachineCommands::GetObjectsInAreaOrAOE
 int CVirtualMachineCommands::GetObjectsInAreaOrAOE(int id, int argc)
 {
@@ -17271,7 +16690,6 @@ int CVirtualMachineCommands::SPLITSTRING(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00673030_ScriptCommand_CLEARTHREATTABLE.cpp
 // FUNCTION: 0x00673030 CVirtualMachineCommands::CLEARTHREATTABLE
 int CVirtualMachineCommands::CLEARTHREATTABLE(int, int)
 {
@@ -17284,7 +16702,6 @@ int CVirtualMachineCommands::CLEARTHREATTABLE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00673080_ScriptCommand_GETABILITYLIST.cpp
 // FUNCTION: 0x00673080 CVirtualMachineCommands::GETABILITYLIST
 int CVirtualMachineCommands::GETABILITYLIST(int, int)
 {
@@ -17316,7 +16733,6 @@ int CVirtualMachineCommands::GETABILITYLIST(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00673280_ScriptCommand_COMMANDMOVETOMULTILOCATIONS.cpp
 // FUNCTION: 0x00673280 CVirtualMachineCommands::COMMANDMOVETOMULTILOCATIONS
 int CVirtualMachineCommands::COMMANDMOVETOMULTILOCATIONS(int, int)
 {
@@ -17379,7 +16795,6 @@ int CVirtualMachineCommands::COMMANDMOVETOMULTILOCATIONS(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006734B0_ScriptCommand_GETABILITIESDUETOAOES.cpp
 // FUNCTION: 0x006734B0 CVirtualMachineCommands::GETABILITIESDUETOAOES
 int CVirtualMachineCommands::GETABILITIESDUETOAOES(int, int)
 {
@@ -17563,7 +16978,6 @@ int CVirtualMachineCommands::GETITEMVFXS(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00673D70_ScriptCommand_GetEffectsOrHasEffects.cpp
 // FUNCTION: 0x00673D70 CVirtualMachineCommands::GetEffectsOrHasEffects
 int CVirtualMachineCommands::GetEffectsOrHasEffects(int effectType, int argc)
 {
@@ -17672,7 +17086,6 @@ int CVirtualMachineCommands::GETEFFECTSBYCREATOR(int, int argumentCount)
     return 0;
 }
 
-// From src/Scripting/0x006741E0_ScriptBackend_MakeEffectFilter.cpp
 // FUNCTION: 0x006741E0
 EffectMatcherVector::EffectMatcherVector(EffectMatcher::Predicate testFunction, int value, bool flag)
     : ECBase::ECDynArray<EffectMatcher>(0)
@@ -17680,7 +17093,6 @@ EffectMatcherVector::EffectMatcherVector(EffectMatcher::Predicate testFunction, 
     push_back(EffectMatcher(testFunction, value, flag));
 }
 
-// From src/Scripting/0x00674260_ScriptCommand_GETITEMPROPERTIES.cpp
 // FUNCTION: 0x00674260 CVirtualMachineCommands::GETITEMPROPERTIES
 int CVirtualMachineCommands::GETITEMPROPERTIES(int, int)
 {
@@ -17727,7 +17139,6 @@ int CVirtualMachineCommands::GETCONDITIONEDABILITIES(int, int)
 
 // FUNCTION: 0x006744E0 ChunkPool<Command>::Grow
 
-// From src/Scripting/0x00674590_ScriptCommand_REMOVEEFFECT.cpp
 // FUNCTION: 0x00674590 CVirtualMachineCommands::REMOVEEFFECT
 int CVirtualMachineCommands::REMOVEEFFECT(int, int)
 {
@@ -17797,7 +17208,6 @@ int CVirtualMachineCommands::REMOVEEFFECTSBYCREATOR(int, int)
     return 0;
 }
 
-// From src/Scripting/0x006747F0_ScriptCommand_REMOVEITEMVFX.cpp
 // FUNCTION: 0x006747F0 CVirtualMachineCommands::REMOVEITEMVFX
 int CVirtualMachineCommands::REMOVEITEMVFX(int, int)
 {
@@ -17868,7 +17278,6 @@ void *CVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void 
     return structureType == StructureKind::Player ? source : 0;
 }
 
-// From src/Scripting/0x00674C80_ScriptCommand_SETAPPEARANCETYPE.cpp
 // FUNCTION: 0x00674C80 CVirtualMachineCommands::SETAPPEARANCETYPE
 int CVirtualMachineCommands::SETAPPEARANCETYPE(int, int argc)
 {
@@ -17931,7 +17340,6 @@ int CVirtualMachineCommands::SETAPPEARANCETYPE(int, int argc)
     return 0;
 }
 
-// From src/Scripting/0x00674E90_ScriptCommand_READINIENTRY.cpp
 // FUNCTION: 0x00674E90 CVirtualMachineCommands::READINIENTRY
 int CVirtualMachineCommands::READINIENTRY(int, int)
 {

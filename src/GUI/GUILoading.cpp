@@ -64,14 +64,12 @@ void GUI::GUICustomLoading::Close()
 // FUNCTION: 0x00728290 [thunk]:GUI::GUILightLoading::`vector deleting destructor'
 // FUNCTION: 0x007282A0 [thunk]:GUI::GUIFadeToBlackLoading::`vector deleting destructor'
 
-// From src/Messaging/0x007282B0_FadeCompleteMessage_GetType.cpp
 // FUNCTION: 0x007282B0
 Messages::ClassInfo *FadeCompleteMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007282F0_FadeCompleteMessage_InitType.cpp
 // FUNCTION: 0x007282F0
 void FadeCompleteMessage::InitType()
 {
@@ -81,7 +79,6 @@ void FadeCompleteMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00728350_FadeCompleteMessage_GetName.cpp
 // FUNCTION: 0x00728350
 ECBase::ECString *FadeCompleteMessage::GetName()
 {
@@ -89,7 +86,6 @@ ECBase::ECString *FadeCompleteMessage::GetName()
     return &s_name;
 }
 
-// From src/GUI/0x007283C0_GUI_GUILightLoading_GetClassInfo.cpp
 // FUNCTION: 0x007283C0
 Messages::ClassInfo *GUI::GUILightLoading::GetClassInfo()
 {
@@ -106,14 +102,12 @@ Messages::ClassInfo *GUI::GUIFadeToBlackLoading::GetClassInfo()
 
 // FUNCTION: 0x00728440 GUI::GUIFadeToBlackLoading::`scalar deleting destructor'
 
-// From src/Messaging/0x00728460_FadeCompleteMessage_Create.cpp
 // FUNCTION: 0x00728460
 Messages::Message *FadeCompleteMessage::Create()
 {
     return new FadeCompleteMessage();
 }
 
-// From src/Messaging/0x007284C0_FadeCompleteMessage_Clone.cpp
 // FUNCTION: 0x007284C0
 Messages::Message *FadeCompleteMessage::Clone()
 {
@@ -141,7 +135,6 @@ GUI::GUILoading::~GUILoading()
 // FUNCTION: 0x00728600 [thunk]:GUI::GUILoading::`vector deleting destructor'
 // FUNCTION: 0x00728610 [thunk]:GUI::GUILoading::`vector deleting destructor'
 
-// From src/GUI/0x00728620_GUI_GUILoading_GetClassInfo.cpp
 // FUNCTION: 0x00728620 GUI::GUILoading::GetClassInfo
 
 // FUNCTION: 0x00728650 GUI::GUILoading::RegisterClass

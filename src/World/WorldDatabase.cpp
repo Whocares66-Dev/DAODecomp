@@ -11,7 +11,6 @@
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 
-// From src/Resources/0x004D5530_Resources_State.cpp
 // FUNCTION: 0x004D5530
 int Resources::State()
 {
@@ -21,7 +20,6 @@ int Resources::State()
     return result;
 }
 
-// From src/Resources/0x004D5540_Resources_LockSource.cpp
 // FUNCTION: 0x004D5540
 int Resources::LockSource() const
 {
@@ -37,7 +35,6 @@ int Resources::LockSource() const
     return false;
 }
 
-// From src/Resources/0x004D5570_Resources_UnlockSource.cpp
 // FUNCTION: 0x004D5570
 int Resources::UnlockSource() const
 {
@@ -52,7 +49,6 @@ int Resources::UnlockSource() const
     return 0;
 }
 
-// From src/Resources/0x004D55A0_Resources_GetSourceName.cpp
 // FUNCTION: 0x004D55A0
 ECBase::ECString Resources::GetSourceName()
 {
@@ -62,7 +58,6 @@ ECBase::ECString Resources::GetSourceName()
     return result;
 }
 
-// From src/Resources/0x004D5630_Resources_SourceIsRim.cpp
 // FUNCTION: 0x004D5630
 bool Resources::SourceIsRim()
 {
@@ -78,7 +73,6 @@ bool Resources::SourceIsRim()
     return false;
 }
 
-// From src/Resources/0x004D56D0_Resources_Data.cpp
 // FUNCTION: 0x004D56D0
 void *Resources::Data() const
 {
@@ -110,7 +104,6 @@ void *Resources::Data() const
     return result;
 }
 
-// From src/Resources/0x004D57B0_Resources_Size.cpp
 // FUNCTION: 0x004D57B0
 int Resources::Size() const
 {
@@ -123,7 +116,6 @@ int Resources::Size() const
     return result;
 }
 
-// From src/Resources/0x004D57D0_Resources_GetName.cpp
 // FUNCTION: 0x004D57D0
 ECBase::ECString Resources::GetName()
 {
@@ -136,7 +128,6 @@ ECBase::ECString Resources::GetName()
     return result;
 }
 
-// From src/Resources/0x004D5860_Resources_Release.cpp
 // FUNCTION: 0x004D5860
 void Resources::Release()
 {
@@ -158,7 +149,6 @@ Resources::~Resources()
     Release();
 }
 
-// From src/Resources/0x004D58A0_Resources_Assign.cpp
 // FUNCTION: 0x004D58A0
 void Resources::Assign(const Resources *other)
 {
@@ -175,7 +165,6 @@ void Resources::Assign(const Resources *other)
     }
 }
 
-// From src/Resources/0x004D58E0_Resources_Resources_copy.cpp
 // FUNCTION: 0x004D58E0
 Resources::Resources(const Resources &other)
 {
@@ -183,7 +172,6 @@ Resources::Resources(const Resources &other)
     Assign(&other);
 }
 
-// From src/Resources/0x004D5900_Resources_operator.cpp
 // FUNCTION: 0x004D5900
 Resources &Resources::operator=(const Resources &other)
 {
@@ -191,7 +179,6 @@ Resources &Resources::operator=(const Resources &other)
     return *this;
 }
 
-// From src/World/0x004D5920_WorldDatabase_IdPool_IdPool.cpp
 // FUNCTION: 0x004D5920
 WorldDatabase::IdPool::IdPool(unsigned int first, unsigned int last)
 {
@@ -212,7 +199,6 @@ bool WorldDatabase::AddObjectRef(EC::WDObject *object, int unused)
     return true;
 }
 
-// From src/Resources/0x004D5960_Resources_WaitLoaded.cpp
 // FUNCTION: 0x004D5960
 bool Resources::WaitLoaded(Resources *self)
 {
@@ -231,7 +217,6 @@ bool Resources::WaitLoaded(Resources *self)
     return false;
 }
 
-// From src/World/0x004D59A0_WorldDatabase_CreateIdPools.cpp
 // FUNCTION: 0x004D59A0
 void WorldDatabase::CreateIdPools()
 {
@@ -240,7 +225,6 @@ void WorldDatabase::CreateIdPools()
     idPools[2] = new IdPool(0x80000000, 0xfffffffe);
 }
 
-// From src/World/0x004D5A20_WorldDatabase_IdPool_Save.cpp
 // FUNCTION: 0x004D5A20
 void WorldDatabase::IdPool::Save(Gff4::BlockRef *writer, unsigned int group)
 {
@@ -248,7 +232,6 @@ void WorldDatabase::IdPool::Save(Gff4::BlockRef *writer, unsigned int group)
     writer->SetUInt32(Gff4::FieldId::SavegameWorldDBLastID, this->lastGiven);
 }
 
-// From src/Resources/0x004D5A50_Resources_FindNoWait.cpp
 // FUNCTION: 0x004D5A50
 Resources Resources::FindNoWait(const ECBase::ECString &name, unsigned int mode)
 {
@@ -260,7 +243,6 @@ Resources Resources::FindNoWait(const ECBase::ECString &name, unsigned int mode)
     return Resources(value);
 }
 
-// From src/Resources/0x004D5A90_Resources_FindFast.cpp
 // FUNCTION: 0x004D5A90
 Resources Resources::FindFast(const ECBase::ECString &name)
 {
@@ -273,7 +255,6 @@ Resources Resources::FindFast(const ECBase::ECString &name)
     return Resources(result);
 }
 
-// From src/World/0x004D5AD0_WorldDatabase_WriteToSave.cpp
 // FUNCTION: 0x004D5AD0
 void WorldDatabase::WriteToSave(Gff4::BlockRef *saveRef)
 {
@@ -296,7 +277,6 @@ void WorldDatabase::WriteToSave(Gff4::BlockRef *saveRef)
     }
 }
 
-// From src/Resources/0x004D5BA0_Resources_Find.cpp
 // FUNCTION: 0x004D5BA0
 Resources Resources::Find(const ECBase::ECString &name, unsigned int mode)
 {
@@ -313,7 +293,6 @@ Resources Resources::Find(const ECBase::ECString &name, unsigned int mode)
     return local;
 }
 
-// From src/World/0x004D5CD0_WorldDatabase_IdPool_Load.cpp
 // FUNCTION: 0x004D5CD0
 void WorldDatabase::IdPool::Load(Gff4::BlockRef *saveStruct)
 {
@@ -324,7 +303,6 @@ void WorldDatabase::IdPool::Load(Gff4::BlockRef *saveStruct)
     }
 }
 
-// From src/World/0x004D5D00_WorldDatabase_ReadFromSave.cpp
 // FUNCTION: 0x004D5D00
 void WorldDatabase::ReadFromSave(Gff4::BlockRef *saveRef)
 {
@@ -363,7 +341,6 @@ void WorldDatabase::ReadFromSave(Gff4::BlockRef *saveRef)
     }
 }
 
-// From src/World/0x004D5DC0_WorldDatabase_TakeNextId.cpp
 // FUNCTION: 0x004D5DC0
 unsigned int WorldDatabase::TakeNextId(int poolIndex)
 {
@@ -404,7 +381,6 @@ unsigned int WorldDatabase::TakeNextId(int poolIndex)
     return result;
 }
 
-// From src/World/0x004D5E60_WorldDatabase_TakeId.cpp
 // FUNCTION: 0x004D5E60
 bool WorldDatabase::TakeId(unsigned int id, int group)
 {
@@ -484,7 +460,6 @@ bool WorldDatabase::GetObjectIds(std::vector<unsigned int> &outIds)
 
 // FUNCTION: 0x004D6450 stdext::_Hash<stdext::_Hmap_traits<unsigned int,EC::WDObject*> >::clear
 
-// From src/World/0x004D64C0_WorldDatabase_IdPool_DefineSaveStruct.cpp
 // FUNCTION: 0x004D64C0
 int WorldDatabase::IdPool::DefineSaveStruct(Gff4::RootedFile *r)
 {
@@ -494,7 +469,6 @@ int WorldDatabase::IdPool::DefineSaveStruct(Gff4::RootedFile *r)
     return r->AddTemplate(&local);
 }
 
-// From src/World/0x004D6570_WorldDatabase_DefineSaveStruct.cpp
 // FUNCTION: 0x004D6570
 void WorldDatabase::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
@@ -502,14 +476,12 @@ void WorldDatabase::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *re
     templ->AddField(Gff4::FieldId::SavegameWorldDatabase, Gff4::FieldType(v | 0xc0000000));
 }
 
-// From src/World/0x004D65A0_WorldDatabase_WorldDatabase.cpp
 // FUNCTION: 0x004D65A0
 WorldDatabase::WorldDatabase()
 {
     CreateIdPools();
 }
 
-// From src/World/0x004D6610_WorldDatabase_AddObjectWithId.cpp
 // FUNCTION: 0x004D6610
 unsigned int WorldDatabase::AddObjectWithId(EC::WDObject *proxy, unsigned int askedId)
 {
@@ -559,7 +531,6 @@ void WorldDatabase::DeleteAllObjects()
     clear();
 }
 
-// From src/World/0x004D6700_WorldDatabase_Reset.cpp
 // FUNCTION: 0x004D6700
 void WorldDatabase::Reset(bool recreatePools)
 {
@@ -585,7 +556,6 @@ void WorldDatabase::Reset(bool recreatePools)
     }
 }
 
-// From src/World/0x004D6760_WorldDatabase_AddObject.cpp
 // FUNCTION: 0x004D6760
 unsigned int WorldDatabase::AddObject(unsigned int id, CGameObject *obj)
 {
@@ -613,7 +583,6 @@ void WorldDatabase::ReleaseObjectById(unsigned int id)
     }
 }
 
-// From src/World/0x004D6840_WorldDatabase_ReleaseObjectRef.cpp
 // FUNCTION: 0x004D6840
 void WorldDatabase::ReleaseObjectRef(EC::WDObject **slot)
 {
@@ -641,7 +610,6 @@ void WorldDatabase::ReleaseObject(EC::WDObject *object, int unused)
     ReleaseObjectRef(&object);
 }
 
-// From src/World/0x004D68B0_WorldDatabase_ReleaseObjectPtr.cpp
 // FUNCTION: 0x004D68B0
 void WorldDatabase::ReleaseObjectPtr(EC::WDObject **slot)
 {

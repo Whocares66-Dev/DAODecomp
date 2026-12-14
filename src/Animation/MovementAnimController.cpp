@@ -99,7 +99,6 @@ MovementAnimController::~MovementAnimController()
     }
 }
 
-// From src/Animation/0x00A69AA0_MovementAnimController_StopLeafClips.cpp
 // FUNCTION: 0x00A69AA0
 void MovementAnimController::StopLeafClips()
 {
@@ -112,7 +111,6 @@ void MovementAnimController::StopLeafClips()
     }
 }
 
-// From src/Animation/0x00A69AD0_MovementAnimController_StartLeafClips.cpp
 // FUNCTION: 0x00A69AD0
 void MovementAnimController::StartLeafClips(unsigned int offset)
 {
@@ -127,7 +125,6 @@ void MovementAnimController::StartLeafClips(unsigned int offset)
     data.appliedPlayRate = 1.0f;
 }
 
-// From src/Animation/0x00A69B50_MovementAnimController_ComputeRunBlend.cpp
 // FUNCTION: 0x00A69B50
 float MovementAnimController::ComputeRunBlend(float speed)
 {
@@ -146,7 +143,6 @@ float MovementAnimController::ComputeRunBlend(float speed)
     return result;
 }
 
-// From src/Animation/0x00A69BA0_MovementAnimController_GetTransitionClipId.cpp
 // FUNCTION: 0x00A69BA0
 int MovementAnimController::GetTransitionClipId(char forceNextStop)
 {
@@ -165,7 +161,6 @@ int MovementAnimController::GetTransitionClipId(char forceNextStop)
     return clipId;
 }
 
-// From src/Animation/0x00A69BD0_MovementAnimController_SetRunLeanWeights.cpp
 // FUNCTION: 0x00A69BD0
 void MovementAnimController::SetRunLeanWeights(float leanValue, float blend)
 {
@@ -190,7 +185,6 @@ void MovementAnimController::SetRunLeanWeights(float leanValue, float blend)
     data.animBase->SetWeight(&s_nameRunLeanLeft, leftWeight, blend, 0);
 }
 
-// From src/Animation/0x00A69C70_MovementAnimController_IsRunSpeed.cpp
 // FUNCTION: 0x00A69C70
 bool MovementAnimController::IsRunSpeed(float speed) const
 {
@@ -201,7 +195,6 @@ bool MovementAnimController::IsRunSpeed(float speed) const
     return running;
 }
 
-// From src/Animation/0x00A69C90_MovementAnimController_SetState.cpp
 // FUNCTION: 0x00A69C90
 void MovementAnimController::SetState(int state)
 {
@@ -213,14 +206,12 @@ void MovementAnimController::SetState(int state)
     }
 }
 
-// From src/Animation/0x00A69CC0_MovementAnimController_ActivateTree.cpp
 // FUNCTION: 0x00A69CC0
 void MovementAnimController::ActivateTree()
 {
     data.animBase->SetWeight(currentTreeName, 1.0f, data.blend, 0);
 }
 
-// From src/Animation/0x00A69CF0_MovementAnimController_ZeroTreeWeights.cpp
 // FUNCTION: 0x00A69CF0
 void MovementAnimController::ZeroTreeWeights()
 {
@@ -233,7 +224,6 @@ void MovementAnimController::ZeroTreeWeights()
     data.animBase->SetWeight(&s_paramRun, 0.0f, data.blend, 0);
 }
 
-// From src/Animation/0x00A69DF0_MovementAnimController_DeactivateWhenFaded.cpp
 // FUNCTION: 0x00A69DF0
 void MovementAnimController::DeactivateWhenFaded()
 {
@@ -246,7 +236,6 @@ void MovementAnimController::DeactivateWhenFaded()
     }
 }
 
-// From src/Animation/0x00A69E30_MovementAnimController_ApplyModeWeights.cpp
 // FUNCTION: 0x00A69E30
 void MovementAnimController::ApplyModeWeights()
 {
@@ -283,7 +272,6 @@ static inline float DotXYZ(const Math::Vector4f &lhs, const Math::Vector4f &rhs)
     return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
 }
 
-// From src/Animation/0x00A6A0B0_MovementAnimController_ComputeMoveFlags.cpp
 // FUNCTION: 0x00A6A0B0
 unsigned int MovementAnimController::ComputeMoveFlags(int dt)
 {
@@ -361,7 +349,6 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
     return flags;
 }
 
-// From src/Animation/0x00A6A2B0_MovementAnimController_ClearTransition.cpp
 // FUNCTION: 0x00A6A2B0
 void MovementAnimController::ClearTransition()
 {
@@ -377,7 +364,6 @@ void MovementAnimController::ClearTransition()
     }
 }
 
-// From src/Animation/0x00A6A300_MovementAnimController_PlayTransition.cpp
 // FUNCTION: 0x00A6A300
 void MovementAnimController::PlayTransition(unsigned int clipId, float speed)
 {
@@ -483,7 +469,6 @@ void MovementAnimController::PlayTransition(unsigned int clipId, float speed)
     }
 }
 
-// From src/Animation/0x00A6A7E0_MovementAnimController_ComputeMotionClass.cpp
 // FUNCTION: 0x00A6A7E0
 void MovementAnimController::ComputeMotionClass()
 {
@@ -508,7 +493,6 @@ void MovementAnimController::ComputeMotionClass()
     data.motionClass = 0;
 }
 
-// From src/Animation/0x00A6A830_MovementAnimController_OnEnterMotionMode.cpp
 // FUNCTION: 0x00A6A830
 void MovementAnimController::OnEnterMotionMode(int oldMode, unsigned int offset)
 {
@@ -531,7 +515,6 @@ void MovementAnimController::OnEnterMotionMode(int oldMode, unsigned int offset)
     data.animBase->SetWeight(&s_paramTransition, 0.0f, data.blend, 0);
 }
 
-// From src/Animation/0x00A6A9A0_MovementAnimController_ComputeRunLean.cpp
 // FUNCTION: 0x00A6A9A0
 float MovementAnimController::ComputeRunLean(int dtMs, const Math::Vector4f *heading, float speed)
 {
@@ -555,7 +538,6 @@ float MovementAnimController::ComputeRunLean(int dtMs, const Math::Vector4f *hea
     return result;
 }
 
-// From src/Animation/0x00A6AA70_MovementAnimController_ComputePlayRate.cpp
 // FUNCTION: 0x00A6AA70
 float MovementAnimController::ComputePlayRate(float speed)
 {
@@ -608,7 +590,6 @@ float MovementAnimController::ComputePlayRate(float speed)
     return data.playRateMultiplier * ratio;
 }
 
-// From src/Animation/0x00A6ABF0_MovementAnimController_EnterIdle.cpp
 // FUNCTION: 0x00A6ABF0
 void MovementAnimController::EnterIdle()
 {
@@ -625,7 +606,6 @@ void MovementAnimController::EnterIdle()
     DeactivateWhenFaded();
 }
 
-// From src/Animation/0x00A6ACF0_MovementAnimController_StopTriggerGuard.cpp
 // FUNCTION: 0x00A6ACF0
 float MovementAnimController::StopTriggerGuard()
 {
@@ -640,7 +620,6 @@ float MovementAnimController::StopTriggerGuard()
     return distance;
 }
 
-// From src/Animation/0x00A6AD50_MovementAnimController_EnterStop.cpp
 // FUNCTION: 0x00A6AD50
 void MovementAnimController::EnterStop()
 {
@@ -677,7 +656,6 @@ void MovementAnimController::EnterStop()
     data.nextStopClip = NoAnimation;
 }
 
-// From src/Animation/0x00A6AE30_MovementAnimController_EnterStart.cpp
 // FUNCTION: 0x00A6AE30
 void MovementAnimController::EnterStart()
 {
@@ -737,7 +715,6 @@ void MovementAnimController::EnterStart()
     EndTransition();
 }
 
-// From src/Animation/0x00A6AFF0_MovementAnimController_EnterTurnInPlace.cpp
 // FUNCTION: 0x00A6AFF0
 void MovementAnimController::EnterTurnInPlace()
 {
@@ -792,7 +769,6 @@ static const MovementAnimController::MovementAnimId s_walkAnimIdList[8] = {
     MovementAnimController::WalkDescend,      MovementAnimController::WalkBackward,
     MovementAnimController::WalkBackwardLeft, MovementAnimController::WalkBackwardRight};
 
-// From src/Animation/0x00A6B180_MovementAnimController_SetInput.cpp
 // FUNCTION: 0x00A6B180
 void MovementAnimController::SetInput(const MovementInput *in)
 {
@@ -820,7 +796,6 @@ ECBase::ECDynArray<MovementAnimController::MovementAnimId> MovementAnimControlle
 
 // FUNCTION: 0x00A6B250 std::_Copy_opt<ECBase::ECString const*,ECBase::ECString*>
 
-// From src/Animation/0x00A6B2B0_MovementAnimController_LoadAppearance.cpp
 // FUNCTION: 0x00A6B2B0
 void MovementAnimController::LoadAppearance(unsigned short appearanceRow, char gender)
 {
@@ -886,7 +861,6 @@ ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesNonComba
 
 ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesCombat(s_leafNamesCombatList, 7);
 
-// From src/Animation/0x00A6B5D0_MovementAnimController_UpdatePlayRate.cpp
 // FUNCTION: 0x00A6B5D0
 void MovementAnimController::UpdatePlayRate()
 {
@@ -903,7 +877,6 @@ void MovementAnimController::UpdatePlayRate()
     }
 }
 
-// From src/Animation/0x00A6B6C0_MovementAnimController_OnEnterIdleMode.cpp
 // FUNCTION: 0x00A6B6C0
 void MovementAnimController::OnEnterIdleMode(int oldMode)
 {
@@ -919,7 +892,6 @@ void MovementAnimController::OnEnterIdleMode(int oldMode)
     ClearTransition();
 }
 
-// From src/Animation/0x00A6B710_MovementAnimController_OnEnterStartMode.cpp
 // FUNCTION: 0x00A6B710
 void MovementAnimController::OnEnterStartMode(int oldMode)
 {
@@ -937,7 +909,6 @@ void MovementAnimController::OnEnterStartMode(int oldMode)
     }
 }
 
-// From src/Animation/0x00A6B760_MovementAnimController_OnEnterStopMode.cpp
 // FUNCTION: 0x00A6B760
 void MovementAnimController::OnEnterStopMode(int oldMode)
 {
@@ -951,7 +922,6 @@ void MovementAnimController::OnEnterStopMode(int oldMode)
     }
 }
 
-// From src/Animation/0x00A6B780_MovementAnimController_OnEnterTurnMode.cpp
 // FUNCTION: 0x00A6B780
 void MovementAnimController::OnEnterTurnMode(int oldMode)
 {
@@ -965,7 +935,6 @@ void MovementAnimController::OnEnterTurnMode(int oldMode)
     }
 }
 
-// From src/Animation/0x00A6B7A0_MovementAnimController_UpdateMotionWeights.cpp
 // FUNCTION: 0x00A6B7A0
 void MovementAnimController::UpdateMotionWeights(int dt)
 {
@@ -1012,7 +981,6 @@ void MovementAnimController::UpdateMotionWeights(int dt)
     }
 }
 
-// From src/Animation/0x00A6B9B0_MovementAnimController_UpdateStrafeWeights.cpp
 // FUNCTION: 0x00A6B9B0
 void MovementAnimController::UpdateStrafeWeights(int dt)
 {
@@ -1079,7 +1047,6 @@ void MovementAnimController::UpdateStrafeWeights(int dt)
 
 // FUNCTION: 0x00A6BC10 stdext::unchecked_copy<enum MovementAnimController::MovementAnimId const*,enum MovementAnimController::MovementAnimId*>
 
-// From src/Animation/0x00A6BC40_MovementAnimController_SetMode.cpp
 // FUNCTION: 0x00A6BC40
 void MovementAnimController::SetMode(int mode, unsigned int offset)
 {
@@ -1105,7 +1072,6 @@ void MovementAnimController::SetMode(int mode, unsigned int offset)
     }
 }
 
-// From src/Animation/0x00A6BCC0_MovementAnimController_UpdateNoMotion.cpp
 // FUNCTION: 0x00A6BCC0
 void MovementAnimController::UpdateNoMotion()
 {
@@ -1168,7 +1134,6 @@ void MovementAnimController::UpdateNoMotion()
     SetMode(IdleMode, 0);
 }
 
-// From src/Animation/0x00A6BD80_MovementAnimController_UpdateMotion.cpp
 // FUNCTION: 0x00A6BD80
 void MovementAnimController::UpdateMotion(int dt)
 {
@@ -1197,7 +1162,6 @@ void MovementAnimController::UpdateMotion(int dt)
     }
 }
 
-// From src/Animation/0x00A6BE10_MovementAnimController_HardStop.cpp
 // FUNCTION: 0x00A6BE10
 void MovementAnimController::HardStop()
 {
@@ -1209,7 +1173,6 @@ void MovementAnimController::HardStop()
     StopLeafClips();
 }
 
-// From src/Animation/0x00A6BE40_MovementAnimController_SetCombat.cpp
 // FUNCTION: 0x00A6BE40
 void MovementAnimController::SetCombat(bool combat)
 {
@@ -1265,7 +1228,6 @@ void MovementAnimController::SetCombat(bool combat)
     }
 }
 
-// From src/Animation/0x00A6BF00_MovementAnimController_Update.cpp
 // FUNCTION: 0x00A6BF00
 void MovementAnimController::Update(int dt)
 {
@@ -1300,7 +1262,6 @@ void MovementAnimController::Update(int dt)
     data.previousInput.state = data.input.state;
 }
 
-// From src/Animation/0x00A6BF70_MovementAnimController_EndTransition.cpp
 // FUNCTION: 0x00A6BF70
 void MovementAnimController::EndTransition()
 {
@@ -1316,7 +1277,6 @@ void MovementAnimController::EndTransition()
     }
 }
 
-// From src/Animation/0x00A6BFA0_MovementAnimController_OnAnimEvent.cpp
 // FUNCTION: 0x00A6BFA0
 bool MovementAnimController::OnAnimEvent(AnimEvent *event)
 {

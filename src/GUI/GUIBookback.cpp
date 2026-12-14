@@ -26,7 +26,6 @@ Messages::ClassInfo HideBookFrontMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo HideBookBackMessage::s_classInfo = {-1, 0};
 
-// From src/GUI/0x007169D0_GUI_GUIBookback_OnShow.cpp
 // FUNCTION: 0x007169D0
 void GUI::GUIBookback::OnShow()
 {
@@ -56,56 +55,48 @@ bool GUI::GUIBookback::HandleMessage(const ShowBookContentsMessage &)
     return true;
 }
 
-// From src/Messaging/0x00716A50_ShowBookContentsMessage_Create.cpp
 // FUNCTION: 0x00716A50
 Messages::Message *ShowBookContentsMessage::Create()
 {
     return new ShowBookContentsMessage();
 }
 
-// From src/Messaging/0x00716AB0_ShowBookFrontMessage_Create.cpp
 // FUNCTION: 0x00716AB0
 Messages::Message *ShowBookFrontMessage::Create()
 {
     return new ShowBookFrontMessage();
 }
 
-// From src/Messaging/0x00716B10_HideBookFrontMessage_Create.cpp
 // FUNCTION: 0x00716B10
 Messages::Message *HideBookFrontMessage::Create()
 {
     return new HideBookFrontMessage();
 }
 
-// From src/Messaging/0x00716B70_HideBookBackMessage_Create.cpp
 // FUNCTION: 0x00716B70
 Messages::Message *HideBookBackMessage::Create()
 {
     return new HideBookBackMessage();
 }
 
-// From src/Messaging/0x00716BD0_ShowBookContentsMessage_GetType.cpp
 // FUNCTION: 0x00716BD0
 Messages::ClassInfo *ShowBookContentsMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00716C00_ShowBookContentsMessage_Clone.cpp
 // FUNCTION: 0x00716C00
 Messages::Message *ShowBookContentsMessage::Clone()
 {
     return new ShowBookContentsMessage(*this);
 }
 
-// From src/Messaging/0x00716C70_ShowBookContentsMessage_InitType.cpp
 // FUNCTION: 0x00716C70
 void ShowBookContentsMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00716C90_ShowBookContentsMessage_GetName.cpp
 // FUNCTION: 0x00716C90
 ECBase::ECString *ShowBookContentsMessage::GetName()
 {
@@ -113,28 +104,24 @@ ECBase::ECString *ShowBookContentsMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00716D00_ShowBookFrontMessage_GetType.cpp
 // FUNCTION: 0x00716D00
 Messages::ClassInfo *ShowBookFrontMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00716D30_ShowBookFrontMessage_Clone.cpp
 // FUNCTION: 0x00716D30
 Messages::Message *ShowBookFrontMessage::Clone()
 {
     return new ShowBookFrontMessage(*this);
 }
 
-// From src/Messaging/0x00716DA0_ShowBookFrontMessage_InitType.cpp
 // FUNCTION: 0x00716DA0
 void ShowBookFrontMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00716DC0_ShowBookFrontMessage_GetName.cpp
 // FUNCTION: 0x00716DC0
 ECBase::ECString *ShowBookFrontMessage::GetName()
 {
@@ -142,28 +129,24 @@ ECBase::ECString *ShowBookFrontMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00716E30_HideBookFrontMessage_GetType.cpp
 // FUNCTION: 0x00716E30
 Messages::ClassInfo *HideBookFrontMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00716E60_HideBookFrontMessage_Clone.cpp
 // FUNCTION: 0x00716E60
 Messages::Message *HideBookFrontMessage::Clone()
 {
     return new HideBookFrontMessage(*this);
 }
 
-// From src/Messaging/0x00716ED0_HideBookFrontMessage_InitType.cpp
 // FUNCTION: 0x00716ED0
 void HideBookFrontMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00716EF0_HideBookFrontMessage_GetName.cpp
 // FUNCTION: 0x00716EF0
 ECBase::ECString *HideBookFrontMessage::GetName()
 {
@@ -171,28 +154,24 @@ ECBase::ECString *HideBookFrontMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00716F60_HideBookBackMessage_GetType.cpp
 // FUNCTION: 0x00716F60
 Messages::ClassInfo *HideBookBackMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00716F90_HideBookBackMessage_Clone.cpp
 // FUNCTION: 0x00716F90
 Messages::Message *HideBookBackMessage::Clone()
 {
     return new HideBookBackMessage(*this);
 }
 
-// From src/Messaging/0x00717000_HideBookBackMessage_InitType.cpp
 // FUNCTION: 0x00717000
 void HideBookBackMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00717020_HideBookBackMessage_GetName.cpp
 // FUNCTION: 0x00717020
 ECBase::ECString *HideBookBackMessage::GetName()
 {

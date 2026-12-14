@@ -39,7 +39,6 @@ const char *g_lcdServerBinaryRegKey = "SOFTWARE\\Classes\\CLSID\\{FE750200-B72E-
 
 #pragma optimize("s", on)
 // Releases the loaded library and clears its associated state.
-// From src/ThirdParty_LogitechLCD/0x00908EB5_FUN_00908EB5.cpp
 // FUNCTION: 0x00908EB5
 int FUN_00908EB5()
 {
@@ -55,7 +54,6 @@ int FUN_00908EB5()
 #pragma optimize("s", on)
 #pragma optimize("y", off)
 // Opens the registered library and retrieves its interface.
-// From src/ThirdParty_LogitechLCD/0x00908ED7_FUN_00908ED7.cpp
 // FUNCTION: 0x00908ED7
 int FUN_00908ED7()
 {
@@ -85,7 +83,6 @@ int FUN_00908ED7()
 
 #pragma optimize("s", on)
 // Initializes the LCD interface when available.
-// From src/ThirdParty_LogitechLCD/0x00908F6F_FUN_00908F6F.cpp
 // FUNCTION: 0x00908F6F
 int FUN_00908F6F()
 {
@@ -115,7 +112,6 @@ unsigned long __stdcall lgLcdDeInit()
 
 // Forwards a wide-character LCD connection request when the library is
 // initialized.
-// From src/ThirdParty_LogitechLCD/0x00908FC5_FUN_00908FC5.cpp
 // FUNCTION: 0x00908FC5
 unsigned long __stdcall lgLcdConnectExW(lgLcdConnectContextExW *context)
 {
@@ -126,7 +122,6 @@ unsigned long __stdcall lgLcdConnectExW(lgLcdConnectContextExW *context)
     return table->connectExW(context);
 }
 
-// From src/ThirdParty_LogitechLCD/0x00908FDE_lgLcdDisconnect.cpp
 // FUNCTION: 0x00908FDE
 unsigned long __stdcall lgLcdDisconnect(int connection)
 {
@@ -140,7 +135,6 @@ unsigned long __stdcall lgLcdDisconnect(int connection)
 #pragma optimize("s", on)
 // Returns an error when uninitialized, otherwise forwards the request through
 // slot 24.
-// From src/ThirdParty_LogitechLCD/0x00908FF7_FUN_00908FF7.cpp
 // FUNCTION: 0x00908FF7
 unsigned long __stdcall FUN_00908FF7(int a, int b, int c)
 {
@@ -151,7 +145,6 @@ unsigned long __stdcall FUN_00908FF7(int a, int b, int c)
 }
 
 // Returns an error when uninitialized, otherwise forwards three arguments.
-// From src/ThirdParty_LogitechLCD/0x00909010_FUN_00909010.cpp
 // FUNCTION: 0x00909010
 unsigned long __stdcall lgLcdEnumerateExW(int connection, int index, lgLcdDeviceDescExW *description)
 {
@@ -162,7 +155,6 @@ unsigned long __stdcall lgLcdEnumerateExW(int connection, int index, lgLcdDevice
 
 // Returns an error when uninitialized, otherwise forwards to the function
 // table.
-// From src/ThirdParty_LogitechLCD/0x00909029_FUN_00909029.cpp
 // FUNCTION: 0x00909029
 unsigned long __stdcall lgLcdOpen(lgLcdOpenContext *ctx)
 {
@@ -172,7 +164,6 @@ unsigned long __stdcall lgLcdOpen(lgLcdOpenContext *ctx)
     return p->open(ctx);
 }
 
-// From src/ThirdParty_LogitechLCD/0x00909042_lgLcdClose.cpp
 // FUNCTION: 0x00909042
 unsigned long __stdcall lgLcdClose(int device)
 {
@@ -183,7 +174,6 @@ unsigned long __stdcall lgLcdClose(int device)
     return functions->close(device);
 }
 
-// From src/ThirdParty_LogitechLCD/0x0090905B_lgLcdReadSoftButtons.cpp
 // FUNCTION: 0x0090905B
 unsigned long __stdcall lgLcdReadSoftButtons(int device, unsigned long *buttons)
 {
@@ -193,7 +183,6 @@ unsigned long __stdcall lgLcdReadSoftButtons(int device, unsigned long *buttons)
     return table->readSoftButtons(device, buttons);
 }
 
-// From src/ThirdParty_LogitechLCD/0x00909074_lgLcdUpdateBitmap.cpp
 // FUNCTION: 0x00909074
 unsigned long __stdcall lgLcdUpdateBitmap(int device, const lgLcdBitmapHeader *bitmap, unsigned long priority)
 {
@@ -203,7 +192,6 @@ unsigned long __stdcall lgLcdUpdateBitmap(int device, const lgLcdBitmapHeader *b
     return p->updateBitmap(device, bitmap, priority);
 }
 
-// From src/ThirdParty_LogitechLCD/0x0090908D_lgLcdSetAsLCDForegroundApp.cpp
 // FUNCTION: 0x0090908D
 unsigned long __stdcall lgLcdSetAsLCDForegroundApp(int device, int foreground)
 {

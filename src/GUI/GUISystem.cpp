@@ -21,7 +21,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 // FUNCTION: 0x00523880 FloatyLayer::Get
 
-// From src/GUI/0x00523900_GUI_GUISystem_SetGuiVisible.cpp
 // FUNCTION: 0x00523900
 void GUI::GUISystem::SetGuiVisible(bool visible)
 {
@@ -34,7 +33,6 @@ void GUI::GUISystem::SetGuiVisible(bool visible)
     }
 }
 
-// From src/GUI/0x00523920_GUI_GUISystem_HandleMessage_Message.cpp
 // FUNCTION: 0x00523920
 bool GUI::GUISystem::HandleMessage(const ::Messages::Message &message)
 {
@@ -47,7 +45,6 @@ bool GUI::GUISystem::HandleMessage(const ::Messages::Message &message)
     return result;
 }
 
-// From src/GUI/0x00523940_GUI_GUISystem_HandleMessage_SetCursorMessage.cpp
 // FUNCTION: 0x00523940
 bool GUI::GUISystem::HandleMessage(const ::GUI::SetCursorMessage &message)
 {
@@ -68,28 +65,24 @@ void GUI::GUISystem::SetCursor(const ECBase::ECString &name)
     game->platform->SetCursorByName(name);
 }
 
-// From src/GUI/0x005239B0_GUI_GUISystem_SetDefaultCursorName.cpp
 // FUNCTION: 0x005239B0
 void GUI::GUISystem::SetDefaultCursorName(const ECBase::ECString &name)
 {
     defaultCursorName = name;
 }
 
-// From src/GUI/0x005239C0_GUI_GUISystem_MouseOverInterface.cpp
 // FUNCTION: 0x005239C0
 bool GUI::GUISystem::MouseOverInterface()
 {
     return scaleformManager->MouseOverInterface();
 }
 
-// From src/GUI/0x005239D0_GUI_GUISystem_DisplayStatusMessage.cpp
 // FUNCTION: 0x005239D0
 void GUI::GUISystem::DisplayStatusMessage(ECBase::ECString *text, unsigned int colour)
 {
     FloatyLayer::Get()->DisplayStatusMessage(text, colour);
 }
 
-// From src/GUI/0x005239F0_GUI_GUISystem_Shutdown.cpp
 // FUNCTION: 0x005239F0
 bool GUI::GUISystem::Shutdown()
 {
@@ -105,21 +98,18 @@ bool GUI::GUISystem::Shutdown()
     return GUIManager::Get()->DestroyInstance();
 }
 
-// From src/GUI/0x00523A40_GUI_GUISystem_PlaySound.cpp
 // FUNCTION: 0x00523A40
 void GUI::GUISystem::PlaySound(ECBase::ECString *eventName)
 {
     GUIManager::Get()->PlaySound(eventName);
 }
 
-// From src/GUI/0x00523A60_GUI_GUISystem_PlayGUISound.cpp
 // FUNCTION: 0x00523A60
 void GUI::GUISystem::PlayGUISound(int row, const ECBase::ECString &column)
 {
     GUI::GUIManager::Get()->PlayGUISound(row, column);
 }
 
-// From src/GUI/0x00523A80_GUI_GUISystem_HasViewportChanged.cpp
 // FUNCTION: 0x00523A80
 bool GUI::GUISystem::HasViewportChanged()
 {
@@ -140,7 +130,6 @@ bool GUI::GUISystem::HasViewportChanged()
     return changed;
 }
 
-// From src/GUI/0x00523B80_GUI_GUISystem_Update.cpp
 // FUNCTION: 0x00523B80
 void GUI::GUISystem::Update(float a, float b, bool paused)
 {
@@ -160,7 +149,6 @@ void GUI::GUISystem::Update(float a, float b, bool paused)
     }
 }
 
-// From src/GUI/0x00523BF0_GUI_GUISystem_OpenScreen.cpp
 // FUNCTION: 0x00523BF0
 void GUI::GUISystem::OpenScreen(const ECBase::ECString &name)
 {
@@ -181,7 +169,6 @@ void GUI::GUISystem::OpenScreen(const ECBase::ECString &name)
     }
 }
 
-// From src/GUI/0x00523C70_GUI_GUISystem_PlayOutroByName.cpp
 // FUNCTION: 0x00523C70
 void GUI::GUISystem::PlayOutroByName(const ECBase::ECString &name)
 {
@@ -196,7 +183,6 @@ void GUI::GUISystem::PlayOutroByName(const ECBase::ECString &name)
     }
 }
 
-// From src/GUI/0x00523CB0_GUI_GUISystem_HideScreen.cpp
 // FUNCTION: 0x00523CB0
 void GUI::GUISystem::HideScreen(const ECBase::ECString &name)
 {
@@ -226,7 +212,6 @@ bool GUI::GUISystem::Initialize(ECBase::ECString *arg)
 
 // FUNCTION: 0x00523D50 MessageRegistry::RegisterHandler<GUI::GUISystem,GUI::SetCursorMessage,{GUI::GUISystem::HandleMessage,0}>
 
-// From src/GUI/0x00523EB0_GUI_GUISystem_RegisterMessageHandlers.cpp
 // FUNCTION: 0x00523EB0
 void GUI::GUISystem::RegisterMessageHandlers()
 {
@@ -234,7 +219,6 @@ void GUI::GUISystem::RegisterMessageHandlers()
     MessageRegistry::Get()->RegisterHandler<GUI::GUISystem, GUI::SetCursorMessage, &GUI::GUISystem::HandleMessage>();
 }
 
-// From src/GUI/0x00523ED0_GUI_GUISystem_SceneIdByName.cpp
 // FUNCTION: 0x00523ED0
 int GUI::GUISystem::SceneIdByName(const ECBase::ECString &name)
 {
@@ -248,14 +232,12 @@ int GUI::GUISystem::SceneIdByName(const ECBase::ECString &name)
     return -1;
 }
 
-// From src/GUI/0x00523FD0_GUI_GUISystem_Scene.cpp
 // FUNCTION: 0x00523FD0
 GUI::GUIScene *GUI::GUISystem::Scene(int key)
 {
     return scenes.FindValue(key);
 }
 
-// From src/GUI/0x00523FF0_GUI_GUISystem_CloseScreen.cpp
 // FUNCTION: 0x00523FF0
 void GUI::GUISystem::CloseScreen(const ECBase::ECString &name)
 {
@@ -277,7 +259,6 @@ void GUI::GUISystem::CloseScreen(const ECBase::ECString &name)
     }
 }
 
-// From src/GUI/0x00524070_GUI_GUISystem_UncacheScene.cpp
 // FUNCTION: 0x00524070
 void GUI::GUISystem::UncacheScene(int id)
 {
@@ -301,7 +282,6 @@ void GUI::GUISystem::UncacheScene(int id)
     }
 }
 
-// From src/GUI/0x005240D0_GUI_GUISystem_AddScene.cpp
 // FUNCTION: 0x005240D0
 void GUI::GUISystem::AddScene(int id, GUIScene *scene)
 {
@@ -313,7 +293,6 @@ void GUI::GUISystem::AddScene(int id, GUIScene *scene)
     }
 }
 
-// From src/GUI/0x00524140_GUI_GUISystem_CacheScene.cpp
 // FUNCTION: 0x00524140
 void GUI::GUISystem::CacheScene(int id)
 {
@@ -336,7 +315,6 @@ void GUI::GUISystem::CacheScene(int id)
     }
 }
 
-// From src/GUI/0x005241A0_GUI_GUISystem_UncacheAllScenes.cpp
 // FUNCTION: 0x005241A0
 void GUI::GUISystem::UncacheAllScenes()
 {
@@ -357,7 +335,6 @@ void GUI::GUISystem::UncacheAllScenes()
     cachedSceneIds.Clear(false);
 }
 
-// From src/GUI/0x00524880_GUI_GUISystem_GUISystem.cpp
 // FUNCTION: 0x00524880
 GUI::GUISystem::~GUISystem()
 {
@@ -368,14 +345,12 @@ GUI::GUISystem::~GUISystem()
     selectionBox = 0;
 }
 
-// From src/GUI/0x005249F0_GUI_GUISystem_Clone.cpp
 // FUNCTION: 0x005249F0
 SmartData::SmartObject *GUI::GUISystem::Clone()
 {
     return new GUISystem(*this);
 }
 
-// From src/GUI/0x00524240_GUI_GUISystem_GUISystem.cpp
 // FUNCTION: 0x00524240
 GUI::GUISystem::GUISystem()
     : cachedSceneIds(0), guiVisible(true), field80(0), testString(L"Default"), testInt(0), testInt2(0), testBool(false),
@@ -392,21 +367,18 @@ GUI::GUISystem::GUISystem()
     AddNamedMember(L"TestBool", &testBool);
 }
 
-// From src/GUI/0x00524650_GUI_GUISystem_GetSelectionBox.cpp
 // FUNCTION: 0x00524650
 inline GraphicsStructures::SelectionBox *GUI::GUISystem::GetSelectionBox()
 {
     return selectionBox;
 }
 
-// From src/GUI/0x00524690_GUI_GUISystem_GetClassInfo.cpp
 // FUNCTION: 0x00524690
 inline Messages::ClassInfo *GUI::GUISystem::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
-// From src/GUI/0x005246C0_GUI_GUISystem_RegisterClass.cpp
 // FUNCTION: 0x005246C0
 inline void GUI::GUISystem::RegisterClass()
 {
@@ -420,7 +392,6 @@ inline void GUI::GUISystem::RegisterClass()
     }
 }
 
-// From src/GUI/0x00524710_GUI_GUISystem_GUISystem_constGUISystem.cpp
 // FUNCTION: 0x00524710
 GUI::GUISystem::GUISystem(const GUISystem &other)
     : IGUISystem(), scenes(), cachedSceneIds(0), guiVisible(true), field80(0), testString(ECBase::ECString()),

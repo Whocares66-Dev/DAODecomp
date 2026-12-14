@@ -113,7 +113,6 @@ void AnimModelLods::ReleaseCurrentLodsInMask(unsigned int levelMask)
     }
 }
 
-// From src/Animation/0x00A67A90_AnimModelLods_HasAnyLodSlot.cpp
 // FUNCTION: 0x00A67A90
 bool AnimModelLods::HasAnyLodSlot()
 {
@@ -131,7 +130,6 @@ bool AnimModelLods::HasAnyLodSlot()
     return false;
 }
 
-// From src/Animation/0x00A67AB0_AnimModelLods_GetOwnerLodLevel.cpp
 // FUNCTION: 0x00A67AB0
 int AnimModelLods::GetOwnerLodLevel()
 {
@@ -144,7 +142,6 @@ int AnimModelLods::GetOwnerLodLevel()
     return result;
 }
 
-// From src/Resources/0x00A67AD0_ECResMan_DeleteSourceTask_Execute.cpp
 // FUNCTION: 0x00A67AD0
 int ECResMan::DeleteSourceTask::Execute(float unused)
 {
@@ -167,7 +164,6 @@ int ModelDeleteTask::Execute(float)
     return 3;
 }
 
-// From src/Rendering/0x00A67B00_ModelDeleteTask_Queue.cpp
 // FUNCTION: 0x00A67B00
 void AnimModelLods::Queue(Graphics::IBaseObject *model)
 {
@@ -185,7 +181,6 @@ void AnimModelLods::Queue(Graphics::IBaseObject *model)
 
 // FUNCTION: 0x00A67BC0 ModelDeleteTask::`scalar deleting destructor'
 
-// From src/Animation/0x00A67BE0_AnimModelLods_ModelFileForLevel.cpp
 // FUNCTION: 0x00A67BE0
 int AnimModelLods::ModelFileForLevel(const ECBase::ECString *name, unsigned int level, ECBase::ECString *out)
 {
@@ -297,7 +292,6 @@ void AnimModelLods::ReleaseCurrentModel(bool recycle)
 
 // FUNCTION: 0x00A67FB0 ECBase::ECDynArray<unsigned int>::`default constructor closure'
 
-// From src/Animation/0x00A67FC0_AnimModelLods_Reset.cpp
 // FUNCTION: 0x00A67FC0
 void AnimModelLods::Reset()
 {
@@ -312,7 +306,6 @@ void AnimModelLods::Reset()
     }
 }
 
-// From src/Animation/0x00A68100_AnimModelLods_CollectModelFilesForLevel.cpp
 // FUNCTION: 0x00A68100
 void AnimModelLods::CollectModelFilesForLevel(const ECBase::ECDynArray<ECBase::ECString> *names, unsigned int level,
                                               ECBase::ECDynArray<ECBase::ECString> *files,
@@ -332,7 +325,6 @@ void AnimModelLods::CollectModelFilesForLevel(const ECBase::ECDynArray<ECBase::E
     }
 }
 
-// From src/Animation/0x00A68220_AnimModelLods_AnimModelLods.cpp
 // FUNCTION: 0x00A68220
 AnimModelLods::AnimModelLods(AnimBase *o) : owner(o), currentModel(0), pendingModel(0)
 {
@@ -340,14 +332,12 @@ AnimModelLods::AnimModelLods(AnimBase *o) : owner(o), currentModel(0), pendingMo
     memset(lodSlots, 0, sizeof(lodSlots));
 }
 
-// From src/Animation/0x00A68320_AnimModelLods_AnimModelLods.cpp
 // FUNCTION: 0x00A68320
 AnimModelLods::~AnimModelLods()
 {
     Reset();
 }
 
-// From src/Animation/0x00A68400_AnimModelLods_CollectModelFiles.cpp
 // FUNCTION: 0x00A68400
 void AnimModelLods::CollectModelFiles(const ECBase::ECDynArray<ECBase::ECString> *modelNames)
 {
@@ -435,7 +425,6 @@ bool AnimModelLods::LoadModel(const ECBase::ECString *modelName, const ECBase::E
     return result;
 }
 
-// From src/Animation/0x00A68C60_AnimModelLods_LoadModels.cpp
 // FUNCTION: 0x00A68C60
 bool AnimModelLods::LoadModels(const ECBase::ECDynArray<ECBase::ECString> *modelNames, const ECBase::ECString &name,
                                int b, int c, int d, bool async, Graphics::IBaseObject *readyModel)
@@ -472,7 +461,6 @@ bool AnimModelLods::LoadModels(const ECBase::ECDynArray<ECBase::ECString> *model
     return result;
 }
 
-// From src/Animation/0x00A68D50_AnimModelLods_LoadCrustModel.cpp
 // FUNCTION: 0x00A68D50
 bool AnimModelLods::LoadCrustModel(ECBase::ECString *a, ECBase::ECString *b, int c, int d, int e,
                                    Graphics::IBaseObject *crustTarget)
@@ -718,7 +706,6 @@ void AnimModelLods::RequestLodModel(int level, int role, const ECBase::ECString 
     }
 }
 
-// From src/Animation/0x00A68640_AnimModelLods_RequestLodLikeCurrent.cpp
 static float DAT_00c4c544 = std::numeric_limits<float>::infinity();
 
 // FUNCTION: 0x00AD4DA0 `dynamic initializer for 'DAT_00c4c544''

@@ -6,7 +6,6 @@
 #include "EC/WorldTimer.h"
 #include "CClientExoApp.h"
 
-// From src/Core/0x006FA1D0_ObjectTimer_Update.cpp
 // FUNCTION: 0x006FA1D0
 void ObjectTimer::Update()
 {

@@ -362,8 +362,6 @@ void Eclipse::GroupedInputMappings::GroupedInputs::AddInputBindingEntries(const 
     secondKeyMappings.push_back(m);
 }
 
-// From src/Input/0x00894530_Eclipse_GroupedInputMappings_AddAction.cpp
-
 // FUNCTION: 0x00894530
 void Eclipse::GroupedInputMappings::AddAction(const ECBase::ECString &key, const LocString &desc, bool valid,
                                               bool hidden)
@@ -440,7 +438,6 @@ bool Eclipse::GroupedInputMappings::HandleMessage(const DisableKeyRemappingMessa
 
 // FUNCTION: 0x00894970 MessageRegistry::RegisterHandler<Eclipse::GroupedInputMappings,DisableKeyRemappingMessage,{Eclipse::GroupedInputMappings::HandleMessage,0}>
 
-// From src/Input/0x008949F0_Eclipse_GroupedInputMappings_GroupedInputMappings.cpp
 // FUNCTION: 0x008949F0
 Eclipse::GroupedInputMappings::~GroupedInputMappings()
 {
@@ -679,7 +676,6 @@ void Eclipse::GroupedInputMappings::SaveToConfig(const ECBase::ECString &fileNam
     }
 }
 
-// From src/Input/0x00895DC0_Eclipse_GroupedInputMappings_Get.cpp
 // FUNCTION: 0x00895DC0
 Eclipse::GroupedInputMappings *Eclipse::GroupedInputMappings::Get()
 {

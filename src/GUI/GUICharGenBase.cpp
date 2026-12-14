@@ -50,7 +50,6 @@ Messages::ClassInfo GUI::GUICharGenBase::s_classInfo = {-1, 0};
 
 Messages::ClassInfo LoadSeededCharactersMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007FBC10_LoadSeededCharactersMessage_Create.cpp
 // FUNCTION: 0x007FBC10
 Messages::Message *LoadSeededCharactersMessage::Create()
 {
@@ -65,28 +64,24 @@ Messages::Message *UpdatePaperDollFromSeededCharacterMessage::Create()
     return new UpdatePaperDollFromSeededCharacterMessage();
 }
 
-// From src/Messaging/0x007FBCF0_LoadSeededCharactersMessage_GetType.cpp
 // FUNCTION: 0x007FBCF0
 Messages::ClassInfo *LoadSeededCharactersMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007FBD20_LoadSeededCharactersMessage_Clone.cpp
 // FUNCTION: 0x007FBD20
 Messages::Message *LoadSeededCharactersMessage::Clone()
 {
     return new LoadSeededCharactersMessage(*this);
 }
 
-// From src/Messaging/0x007FBD90_LoadSeededCharactersMessage_InitType.cpp
 // FUNCTION: 0x007FBD90
 void LoadSeededCharactersMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x007FBDB0_LoadSeededCharactersMessage_GetName.cpp
 // FUNCTION: 0x007FBDB0
 ECBase::ECString *LoadSeededCharactersMessage::GetName()
 {
@@ -137,14 +132,12 @@ void UpdatePaperDollFromSeededCharacterMessage::Read(Messages::DataStream *strea
 
 Messages::ClassInfo CharGenStartMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007FBF70_CharGenStartMessage_GetType.cpp
 // FUNCTION: 0x007FBF70
 Messages::ClassInfo *CharGenStartMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007FBFB0_CharGenStartMessage_InitType.cpp
 // FUNCTION: 0x007FBFB0
 void CharGenStartMessage::InitType()
 {
@@ -161,7 +154,6 @@ void CharGenStartMessage::Read(Messages::DataStream *input)
     input->ReadUInt32(&isLevelUp);
 }
 
-// From src/Messaging/0x007FC010_CharGenStartMessage_GetName.cpp
 // FUNCTION: 0x007FC010
 ECBase::ECString *CharGenStartMessage::GetName()
 {
@@ -191,14 +183,12 @@ void CharGenStartMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo CharGenEndMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007FC080_CharGenEndMessage_GetType.cpp
 // FUNCTION: 0x007FC080
 Messages::ClassInfo *CharGenEndMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007FC0C0_CharGenEndMessage_InitType.cpp
 // FUNCTION: 0x007FC0C0
 void CharGenEndMessage::InitType()
 {
@@ -224,7 +214,6 @@ void CharGenEndMessage::Read(Messages::DataStream *input)
     input->ReadUInt32(&confirmed);
 }
 
-// From src/Messaging/0x007FC160_CharGenEndMessage_GetName.cpp
 // FUNCTION: 0x007FC160
 ECBase::ECString *CharGenEndMessage::GetName()
 {
@@ -259,14 +248,12 @@ void CharGenEndMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo CharGenAssignAttributeMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007FC1D0_CharGenAssignAttributeMessage_GetType.cpp
 // FUNCTION: 0x007FC1D0
 Messages::ClassInfo *CharGenAssignAttributeMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007FC210_CharGenAssignAttributeMessage_InitType.cpp
 // FUNCTION: 0x007FC210
 void CharGenAssignAttributeMessage::InitType()
 {
@@ -284,7 +271,6 @@ void CharGenAssignAttributeMessage::Read(Messages::DataStream *input)
     input->ReadInt32(&attributeDelta);
 }
 
-// From src/Messaging/0x007FC270_CharGenAssignAttributeMessage_GetName.cpp
 // FUNCTION: 0x007FC270
 ECBase::ECString *CharGenAssignAttributeMessage::GetName()
 {
@@ -314,14 +300,12 @@ void CharGenAssignAttributeMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo CharGenAssignAbilityMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007FC2E0_CharGenAssignAbilityMessage_GetType.cpp
 // FUNCTION: 0x007FC2E0
 Messages::ClassInfo *CharGenAssignAbilityMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007FC320_CharGenAssignAbilityMessage_InitType.cpp
 // FUNCTION: 0x007FC320
 void CharGenAssignAbilityMessage::InitType()
 {
@@ -331,7 +315,6 @@ void CharGenAssignAbilityMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007FC380_CharGenAssignAbilityMessage_Read.cpp
 // FUNCTION: 0x007FC380
 void CharGenAssignAbilityMessage::Read(Messages::DataStream *stream)
 {
@@ -340,7 +323,6 @@ void CharGenAssignAbilityMessage::Read(Messages::DataStream *stream)
     stream->ReadInt32(&abilityType);
 }
 
-// From src/Messaging/0x007FC3C0_CharGenAssignAbilityMessage_GetName.cpp
 // FUNCTION: 0x007FC3C0
 ECBase::ECString *CharGenAssignAbilityMessage::GetName()
 {
@@ -370,14 +352,12 @@ void CharGenAssignAbilityMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo ResetMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x007FC430_ResetMessage_GetType.cpp
 // FUNCTION: 0x007FC430
 Messages::ClassInfo *ResetMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007FC470_ResetMessage_InitType.cpp
 // FUNCTION: 0x007FC470
 void ResetMessage::InitType()
 {
@@ -387,7 +367,6 @@ void ResetMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007FC4D0_ResetMessage_GetName.cpp
 // FUNCTION: 0x007FC4D0
 ECBase::ECString *ResetMessage::GetName()
 {
@@ -422,7 +401,6 @@ bool GUI::GUICharGenBase::HandleMessage(const ResetMessage &)
     return true;
 }
 
-// From src/Messaging/0x007FC550_CharGenStartMessage_Create.cpp
 // FUNCTION: 0x007FC550
 Messages::Message *CharGenStartMessage::Create()
 {
@@ -432,21 +410,18 @@ Messages::Message *CharGenStartMessage::Create()
     return result;
 }
 
-// From src/Messaging/0x007FC5D0_ResetMessage_Create.cpp
 // FUNCTION: 0x007FC5D0
 Messages::Message *ResetMessage::Create()
 {
     return new ResetMessage();
 }
 
-// From src/Messaging/0x007FC630_CharGenEndMessage_Create.cpp
 // FUNCTION: 0x007FC630
 Messages::Message *CharGenEndMessage::Create()
 {
     return new CharGenEndMessage();
 }
 
-// From src/Messaging/0x007FC6B0_CharGenAssignAttributeMessage_Create.cpp
 // FUNCTION: 0x007FC6B0
 Messages::Message *CharGenAssignAttributeMessage::Create()
 {
@@ -454,49 +429,42 @@ Messages::Message *CharGenAssignAttributeMessage::Create()
     return p;
 }
 
-// From src/Messaging/0x007FC730_CharGenAssignAbilityMessage_Create.cpp
 // FUNCTION: 0x007FC730
 Messages::Message *CharGenAssignAbilityMessage::Create()
 {
     return new CharGenAssignAbilityMessage();
 }
 
-// From src/Messaging/0x007FC7B0_AutoLevelUpMessage_Create.cpp
 // FUNCTION: 0x007FC7B0
 Messages::Message *AutoLevelUpMessage::Create()
 {
     return new AutoLevelUpMessage();
 }
 
-// From src/Messaging/0x007FC830_CharGenStartMessage_Clone.cpp
 // FUNCTION: 0x007FC830
 Messages::Message *CharGenStartMessage::Clone()
 {
     return new CharGenStartMessage(*this);
 }
 
-// From src/Messaging/0x007FC8A0_CharGenEndMessage_Clone.cpp
 // FUNCTION: 0x007FC8A0
 Messages::Message *CharGenEndMessage::Clone()
 {
     return new CharGenEndMessage(*this);
 }
 
-// From src/Messaging/0x007FC920_CharGenAssignAttributeMessage_Clone.cpp
 // FUNCTION: 0x007FC920
 Messages::Message *CharGenAssignAttributeMessage::Clone()
 {
     return new CharGenAssignAttributeMessage(*this);
 }
 
-// From src/Messaging/0x007FC9A0_CharGenAssignAbilityMessage_Clone.cpp
 // FUNCTION: 0x007FC9A0
 Messages::Message *CharGenAssignAbilityMessage::Clone()
 {
     return new CharGenAssignAbilityMessage(*this);
 }
 
-// From src/Messaging/0x007FCA20_ResetMessage_Clone.cpp
 // FUNCTION: 0x007FCA20
 Messages::Message *ResetMessage::Clone()
 {
@@ -632,7 +600,6 @@ bool GUICharGenBase::HandleMessage(const AutoLevelUpMessage &message)
 
 // FUNCTION: 0x007FD250 MessageRegistry::RegisterHandler<GUI::GUICharGenBase,AutoLevelUpMessage,{GUI::GUICharGenBase::HandleMessage,0}>
 
-// From src/GUI/0x007FD2E0_GUI_GUICharGenBase_RegisterMessageHandlers.cpp
 // FUNCTION: 0x007FD2E0
 void GUI::GUICharGenBase::RegisterMessageHandlers()
 {

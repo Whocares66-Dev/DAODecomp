@@ -9,7 +9,6 @@ extern ACPFunction g_pfnGetConversionACP;
 
 // Retrieves the current thread's ANSI code page, falling back to the system
 // code page.
-// From src/ThirdParty_ATL/0x00908DE8_FUN_00908DE8.cpp
 // FUNCTION: 0x00908DE8
 UINT WINAPI _AtlGetThreadACPFake()
 {
@@ -37,7 +36,6 @@ UINT WINAPI FUN_00908E4D()
     return CP_THREAD_ACP;
 }
 
-// From src/ThirdParty_ATL/0x00908E51_ATL__AtlGetThreadACPThunk.cpp
 // FUNCTION: 0x00908E51
 UINT WINAPI _AtlGetThreadACPThunk()
 {

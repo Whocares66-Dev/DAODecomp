@@ -6,7 +6,6 @@
 #include <string.h>
 #include <wchar.h>
 
-// From src/ThirdParty_LogitechLCD/0x00899E10_CLCDStreamingText_Show.cpp
 // FUNCTION: 0x00899E10
 void CLCDStreamingText::Show(BOOL bShow)
 {
@@ -65,7 +64,6 @@ void CLCDStreamingText::SetScrollDelay(int delayMs)
     scrollDelayMs = delayMs;
 }
 
-// From src/ThirdParty_LogitechLCD/0x0089A000_FUN_0089A000.cpp
 // FUNCTION: 0x0089A000
 void CLCDStreamingText::OnUpdate(DWORD tickCount)
 {
@@ -94,7 +92,6 @@ void CLCDStreamingText::SetScrollStep(int step)
     scrollStepPixels = step;
 }
 
-// From src/ThirdParty_LogitechLCD/0x0089A440_FUN_0089A440.cpp
 // FUNCTION: 0x0089A440
 CLCDStreamingText::~CLCDStreamingText()
 {
@@ -109,7 +106,6 @@ CLCDStreamingText::~CLCDStreamingText()
 // Own members +0x40..+0x5F are not touched here (the strings sit at +0x60 and
 // +0x7C, the font and alignment at +0x98/+0x9C). Initializes the streaming text and its
 // spacing.
-// From src/ThirdParty_LogitechLCD/0x0089A530_FUN_0089A530.cpp
 // FUNCTION: 0x0089A530
 CLCDStreamingText::CLCDStreamingText()
 {

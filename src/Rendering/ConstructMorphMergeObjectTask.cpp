@@ -337,7 +337,6 @@ void ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, ECBase::ECDyn
 
 } // namespace GraphicsStructures
 
-// From src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp
 // FUNCTION: 0x00AD5F90 `GraphicsStructures::GraphicsStructuresManager::CreateCrustObject'::`5'::`dynamic atexit destructor for 's_doneEvent''
 // FUNCTION: 0x00AD5FB0 `GraphicsStructures::GraphicsStructuresManager::CreateCrustObject'::`5'::`dynamic atexit destructor for 's_task''
 
@@ -824,10 +823,8 @@ void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(const EC
 
 // FUNCTION: 0x00577F50 ECBase::ECDynArray<Resources>::ECDynArray(unsigned int)
 
-// From src/Rendering/0x00577FC0_Renderer_LightStatePool_Grow.cpp
 // FUNCTION: 0x00577FC0 ChunkPool<Renderer::LightStateOwner>::Grow
 
-// From src/Rendering/0x00578080_Renderer_LightStatePool_Acquire.cpp
 // FUNCTION: 0x00578080 ChunkPool<Renderer::LightStateOwner>::Acquire
 
 // FUNCTION: 0x00578170
@@ -1093,10 +1090,8 @@ void GraphicsStructures::GraphicsStructuresManager::CloseMeshXml(std::wofstream 
     }
 }
 
-// From src/Rendering/0x005793F0_Renderer_LightStatePool_LightStatePool.cpp
 // FUNCTION: 0x005793F0 ChunkPool<Renderer::LightStateOwner>::ChunkPool
 
-// From src/Rendering/0x00579480_Renderer_LightStatePool_AcquireConstructed.cpp
 // FUNCTION: 0x00579480 ChunkPool<Renderer::LightStateOwner>::AcquireAndInit
 
 // The entry at 0x005794E0 receives the manager and tail-calls its embedded

@@ -28,7 +28,6 @@ NxGroupsMask __cdecl ToNxGroupsMask(const NxGroupsMask &mask);
 NxMeshData __cdecl CopyNamedDesc(const MeshFootprint *src);
 } // namespace Physics
 
-// From src/Physics/0x00830240_Physics_PhysicsCloth_FreeMeshData.cpp
 // FUNCTION: 0x00830240
 void Physics::PhysicsCloth::FreeMeshData()
 {
@@ -45,35 +44,30 @@ void Physics::PhysicsCloth::FreeMeshData()
     }
 }
 
-// From src/Physics/0x008302B0_Physics_PhysicsCloth_PutToSleep.cpp
 // FUNCTION: 0x008302B0
 void Physics::PhysicsCloth::PutToSleep()
 {
     nxCloth->putToSleep();
 }
 
-// From src/Physics/0x008302C0_Physics_PhysicsCloth_IsDynamic.cpp
 // FUNCTION: 0x008302C0
 bool Physics::PhysicsCloth::IsDynamic()
 {
     return !(nxCloth->getFlags() & NX_CLF_STATIC);
 }
 
-// From src/Physics/0x008302E0_Physics_PhysicsCloth_SetStatic.cpp
 // FUNCTION: 0x008302E0
 void Physics::PhysicsCloth::SetStatic()
 {
     nxCloth->setFlags(nxCloth->getFlags() | NX_CLF_STATIC);
 }
 
-// From src/Physics/0x00830310_Physics_PhysicsCloth_ClearStatic.cpp
 // FUNCTION: 0x00830310
 void Physics::PhysicsCloth::ClearStatic()
 {
     nxCloth->setFlags(nxCloth->getFlags() & ~NX_CLF_STATIC);
 }
 
-// From src/Physics/0x00830340_Physics_PhysicsCloth_GetMemoryFootprint.cpp
 // FUNCTION: 0x00830340
 void Physics::PhysicsCloth::GetMemoryFootprint(int *size, int *other)
 {
@@ -81,7 +75,6 @@ void Physics::PhysicsCloth::GetMemoryFootprint(int *size, int *other)
     *other = 0;
 }
 
-// From src/Physics/0x00830360_Physics_PhysicsCloth_PhysicsCloth.cpp
 // FUNCTION: 0x00830360
 Physics::PhysicsCloth::PhysicsCloth(GraphicsStructures::ClothDescription *description, MeshFootprint *meshData,
                                     PhysicsObject *physicsObject, ISimulatableNode *simulatableNode)
@@ -96,7 +89,6 @@ Physics::PhysicsCloth::PhysicsCloth(GraphicsStructures::ClothDescription *descri
     this->collisionGroup = 2;
 }
 
-// From src/Physics/0x008303A0_Physics_PhysicsCloth_PhysicsCloth.cpp
 // FUNCTION: 0x008303A0
 Physics::PhysicsCloth::~PhysicsCloth()
 {
@@ -107,14 +99,12 @@ Physics::PhysicsCloth::~PhysicsCloth()
     FreeMeshData();
 }
 
-// From src/Physics/0x00830410_Physics_PhysicsCloth_WakeUp.cpp
 // FUNCTION: 0x00830410
 void Physics::PhysicsCloth::WakeUp()
 {
     nxCloth->wakeUp(description->wakeUpCounter);
 }
 
-// From src/Physics/0x00830430_Physics_PhysicsCloth_CreateClothMesh.cpp
 // FUNCTION: 0x00830430
 bool Physics::PhysicsCloth::CreateClothMesh()
 {
@@ -133,7 +123,6 @@ bool Physics::PhysicsCloth::CreateClothMesh()
     return res != 0;
 }
 
-// From src/Physics/0x008304F0_Physics_PhysicsCloth_AttachToShapes.cpp
 // FUNCTION: 0x008304F0
 void Physics::PhysicsCloth::AttachToShapes()
 {
@@ -185,7 +174,6 @@ void Physics::PhysicsCloth::AttachToShapes()
     }
 }
 
-// From src/Physics/0x00830780_Physics_PhysicsCloth_GetBoundingSphere.cpp
 // FUNCTION: 0x00830780
 void Physics::PhysicsCloth::GetBoundingSphere(Math::Sphere *outSphere)
 {
@@ -199,7 +187,6 @@ void Physics::PhysicsCloth::GetBoundingSphere(Math::Sphere *outSphere)
     outSphere->Set(ToNxVec3(center).xyzw, r);
 }
 
-// From src/Physics/0x008308B0_Physics_PhysicsCloth_CreateNxCloth.cpp
 // FUNCTION: 0x008308B0
 bool Physics::PhysicsCloth::CreateNxCloth()
 {
@@ -247,7 +234,6 @@ bool Physics::PhysicsCloth::CreateNxCloth()
     return true;
 }
 
-// From src/Physics/0x00830CB0_Physics_PhysicsCloth_Create.cpp
 // FUNCTION: 0x00830CB0
 bool Physics::PhysicsCloth::Create(int group)
 {

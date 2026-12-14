@@ -1455,7 +1455,6 @@ bool GUI::GUIPaperdoll::HandleMessage(const CharGenAssignAttributeMessage &msg)
 
 // FUNCTION: 0x007B7960 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
-// From src/GUI/0x007B7A60_GUI_GUIPaperdoll_CharData_CharData.cpp
 // FUNCTION: 0x007B7A60
 GUI::GUIPaperdoll::CharData::CharData()
     : gender(0), race(0), characterClass(0), background(0), name(ECBase::ECString()),
@@ -1475,7 +1474,6 @@ GUI::GUIPaperdoll::CharData::CharData()
     AddNamedMember(L"Filename", &filename);
 }
 
-// From src/GUI/0x007B7FE0_GUI_GUIPaperdoll_CharData_CharData_constCharData.cpp
 // FUNCTION: 0x007B7F90 [thunk]:GUI::GUIPaperdoll::CharData::`vector deleting destructor'
 
 // FUNCTION: 0x007B7FA0 [thunk]:GUI::GUIPaperdoll::CharData::`vector deleting destructor'
@@ -1835,7 +1833,6 @@ void GUI::GUIPaperdoll::ReadCharFile(ECBase::ECString *fileName, CharData *out)
 
 // FUNCTION: 0x007BAE00 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
-// From src/Resources/0x007BAE90_Gff4_FlatFile_WriteUIntList.cpp
 // FUNCTION: 0x007BAE90
 unsigned int Gff4::FlatFile::WriteIntList(unsigned int count, const int *data)
 {
@@ -2786,7 +2783,6 @@ ComposeMorphTask::ComposeMorphTask(GraphicsStructures::Object **model,
 // FUNCTION: 0x007C0B60 GUI::ComposeMorphTask::~ComposeMorphTask
 
 } // namespace GUI
-// From src/GUI/0x007C0BF0_GUI_GUIPaperdoll_CommandCreateCreature_Execute.cpp
 // FUNCTION: 0x007C0BD0 GUI::ComposeMorphTask::`scalar deleting destructor'
 
 // FUNCTION: 0x007C0BF0
@@ -2948,7 +2944,6 @@ void GUI::GUIPaperdoll::CommandCreateMorph::Execute()
     }
 }
 
-// From src/GUI/0x007C1390_GUI_GUIPaperdoll_CommandApplyMorph_Execute.cpp
 // FUNCTION: 0x007C1390
 void GUIPaperdoll::CommandApplyMorph::Execute()
 {

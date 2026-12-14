@@ -148,7 +148,6 @@ int CCVisualEffect::GetStopMode()
     return 2;
 }
 
-// From src/Game/0x007E9B50_VisualEffectParams_SetTint.cpp
 // FUNCTION: 0x007E9B50
 void VisualEffectParams::SetTint(const Math::VectorUA4f *rgba)
 {
@@ -279,7 +278,6 @@ float CCVisualEffect::GetCessationSoundPitch()
     return GetVisualEffectEntry(row)->cessationSoundPitch;
 }
 
-// From src/Rendering/0x007E9E00_VisualEffectCache_VisualEffectEntry_Load.cpp
 // FUNCTION: 0x007E9E00
 void VisualEffectCache::VisualEffectEntry::Load()
 {

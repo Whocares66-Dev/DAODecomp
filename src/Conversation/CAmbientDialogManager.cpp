@@ -58,7 +58,6 @@ static inline void UnloadBank(const ECBase::ECString &bank)
 
 extern const unsigned int DAT_00AF0468;
 
-// From src/Conversation/0x006FE200_AmbientDialogEntry_AmbientDialogEntry.cpp
 // FUNCTION: 0x006FE200
 AmbientDialogEntry::AmbientDialogEntry(unsigned int owner, Conversation *conversation, double time)
     : owner(owner), speaker(0xffffffff), listener(0xffffffff), conversation(conversation), timer(0.0f), startTime(time),
@@ -66,13 +65,11 @@ AmbientDialogEntry::AmbientDialogEntry(unsigned int owner, Conversation *convers
 {
 }
 
-// From src/Conversation/0x006FE290_AmbientDialogEntry_ReleaseResources.cpp
 // FUNCTION: 0x006FE290
 AmbientDialogEntry::~AmbientDialogEntry()
 {
 }
 
-// From src/Conversation/0x006FE2F0_AmbientDialogEntry_IsReady.cpp
 // FUNCTION: 0x006FE2F0
 bool AmbientDialogEntry::IsReady()
 {
@@ -188,7 +185,6 @@ bool CAmbientDialogManager::PlayLine(AmbientDialogEntry *entry)
     return true;
 }
 
-// From src/Conversation/0x006FE8A0_CAmbientDialogManager_ResetEntryTimers.cpp
 // FUNCTION: 0x006FE8A0
 void CAmbientDialogManager::ResetEntryTimers()
 {
@@ -255,7 +251,6 @@ int CAmbientDialogManager::DefineSaveStruct(Gff4::Template *saveTemplate, Gff4::
     return 0;
 }
 
-// From src/Conversation/0x006FED90_CAmbientDialogManager_ReadFromSave.cpp
 // FUNCTION: 0x006FED90
 void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
 {
@@ -287,7 +282,6 @@ void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
     }
 }
 
-// From src/Conversation/0x006FEF20_CAmbientDialogManager_CAmbientDialogManager.cpp
 // FUNCTION: 0x006FEF20
 CAmbientDialogManager::CAmbientDialogManager() : gateWasShut(false), savedBarks(0)
 {

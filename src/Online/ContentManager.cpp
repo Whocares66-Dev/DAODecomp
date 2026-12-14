@@ -157,14 +157,12 @@ PRCContent::PRCContent()
     detailsViewed.Set(false);
 }
 
-// From src/Data/0x004A9C40_SmartData_SmartObject_GetClassInfo.cpp
 // FUNCTION: 0x004A9C40
 Messages::ClassInfo *SmartData::SmartObject::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
-// From src/Data/0x004A9C80_SmartData_SmartObject_Clone.cpp
 // FUNCTION: 0x004A9C80
 SmartData::SmartObject *SmartData::SmartObject::Clone()
 {
@@ -226,7 +224,6 @@ PRCDownloadingContent::~PRCDownloadingContent()
 {
 }
 
-// From src/Online/0x004AA820_ContentManager_ShowPendingPopup.cpp
 // FUNCTION: 0x004AA820
 void ContentManager::ShowPendingPopup()
 {
@@ -267,7 +264,6 @@ void __cdecl Online::ParseReleaseDate(ECBase::ECString &dateText)
     }
 }
 
-// From src/Online/0x004AA940_ContentManager_MarkOffersDirty.cpp
 // FUNCTION: 0x004AA940
 void ContentManager::MarkOffersDirty()
 {
@@ -276,7 +272,6 @@ void ContentManager::MarkOffersDirty()
     dirtyOfferCount.NotifyObservers();
 }
 
-// From src/Online/0x004AA960_ContentManager_MarkProgressDirty.cpp
 // FUNCTION: 0x004AA960
 void ContentManager::MarkProgressDirty()
 {
@@ -285,7 +280,6 @@ void ContentManager::MarkProgressDirty()
     dirtyProgressCount.NotifyObservers();
 }
 
-// From src/Online/0x004AA980_ContentManager_MarkStatusDirty.cpp
 // FUNCTION: 0x004AA980
 void ContentManager::MarkStatusDirty()
 {
@@ -355,7 +349,6 @@ void ContentManager::RefreshPurchaseOffer()
     purchaseOfferDescription.Set(L"");
 }
 
-// From src/Online/0x004AACF0_ContentManager_FindDownloadingContent.cpp
 // FUNCTION: 0x004AACF0
 int ContentManager::FindDownloadingContent(ECBase::ECString *contentId)
 {
@@ -479,7 +472,6 @@ bool ContentManager::FillDownloadingContentFromOffer(ECBase::ECString *contentId
     return result;
 }
 
-// From src/Online/0x004AB290_ContentManager_IncrementDownloadFailCount.cpp
 // FUNCTION: 0x004AB290
 int ContentManager::IncrementDownloadFailCount(ECBase::ECString *contentId)
 {
@@ -497,7 +489,6 @@ int ContentManager::IncrementDownloadFailCount(ECBase::ECString *contentId)
     return result;
 }
 
-// From src/Online/0x004AB360_ContentManager_IncrementInstallFailCount.cpp
 // FUNCTION: 0x004AB360
 int ContentManager::IncrementInstallFailCount(ECBase::ECString *contentId)
 {
@@ -515,7 +506,6 @@ int ContentManager::IncrementInstallFailCount(ECBase::ECString *contentId)
     return result;
 }
 
-// From src/Online/0x004AB430_ContentManager_SelectPurchaseOffer.cpp
 // FUNCTION: 0x004AB430
 void ContentManager::SelectPurchaseOffer(const ECBase::ECString &offerId)
 {
@@ -524,7 +514,6 @@ void ContentManager::SelectPurchaseOffer(const ECBase::ECString &offerId)
     RefreshPurchaseOffer();
 }
 
-// From src/Online/0x004AB470_ContentManager_RefreshPurchaseState.cpp
 // FUNCTION: 0x004AB470
 void ContentManager::RefreshPurchaseState()
 {
@@ -586,7 +575,6 @@ refresh_downloads:
     MarkProgressDirty();
 }
 
-// From src/Online/0x004AB7C0_ContentManager_RemoveDownloadingContent.cpp
 // FUNCTION: 0x004AB7C0
 void ContentManager::RemoveDownloadingContent(ECBase::ECString *contentId)
 {
@@ -644,7 +632,6 @@ PRCInstalledContent::~PRCInstalledContent()
 {
 }
 
-// From src/Online/0x004AC250_PRCOffer_PRCOffer.cpp
 // FUNCTION: 0x004AC250
 PRCOffer::~PRCOffer()
 {
@@ -655,7 +642,6 @@ template ECBase::ECDynArray<ECBase::ECString>::ECDynArray(const ECBase::ECDynArr
 
 // FUNCTION: 0x004AC490 ECBase::ECDynArray<ECBase::ECString>::operator=
 
-// From src/Online/0x004AC4F0_ContentManager_ClearDirtyFlags.cpp
 // FUNCTION: 0x004AC4F0
 void ContentManager::ClearDirtyFlags()
 {
@@ -877,7 +863,6 @@ PRCOffer::PRCOffer(AddInItem *record)
     fileSize.NotifyObservers();
 }
 
-// From src/Online/0x004AE9B0_ContentManager_ContentManager.cpp
 // FUNCTION: 0x004AE9B0
 ContentManager::ContentManager()
     : SmartData::SmartObject(), dirtyOfferCount(0), dirtyProgressCount(0), dirtyStatusCount(0),
@@ -925,7 +910,6 @@ ContentManager::ContentManager()
     AddNamedMember(L"JournalEnabledListVisible", &journalEnabledListVisible);
 }
 
-// From src/Online/0x004AF4B0_ContentManager_StaticClassInfo.cpp
 // FUNCTION: 0x004AF4B0
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass 0x004AF550.
@@ -935,7 +919,6 @@ inline Messages::ClassInfo *ContentManager::StaticClassInfo()
     return &s_classInfo;
 }
 
-// From src/Online/0x004AF510_ContentManager_GetClassInfo.cpp
 // FUNCTION: 0x004AF510
 Messages::ClassInfo *ContentManager::GetClassInfo()
 {
@@ -976,7 +959,6 @@ ContentManager::ContentManager(const ContentManager &other)
 {
 }
 
-// From src/Online/0x004AF900_ContentManager_ContentManager.cpp
 // FUNCTION: 0x004AF900
 ContentManager::~ContentManager()
 {
@@ -990,7 +972,6 @@ ContentManager::~ContentManager()
 
 // From
 // src/Online/0x004AF720_ContentManager_ContentManager_constContentManager.cpp
-// From src/Online/0x004AFAE0_ContentManager_UpdateOfferList.cpp
 // FUNCTION: 0x004AFAE0
 void ContentManager::UpdateOfferList()
 {
@@ -1094,7 +1075,6 @@ void ContentManager::UpdateOfferList()
     offersAttr->NotifyObservers();
 }
 
-// From src/Online/0x004B0120_ContentManager_UpdateInstalledContentList.cpp
 // FUNCTION: 0x004B0120
 void ContentManager::UpdateInstalledContentList()
 {
@@ -1158,7 +1138,6 @@ void ContentManager::UpdateInstalledContentList()
         MarkStatusDirty();
 }
 
-// From src/Online/0x004B0660_ContentManager_Refresh.cpp
 // FUNCTION: 0x004B0660
 void ContentManager::Refresh(char refresh_wallet, char refresh_content)
 {
@@ -1227,7 +1206,6 @@ ECBase::ECString DAT_00c2b2f8(L"player");
 
 // FUNCTION: 0x00AD56D0 `dynamic atexit destructor for 'ECBase::ECDynArray<PrereqItem>::s_default''
 
-// From src/Online/0x004B07B0_ContentManager_ClearPurchaseList.cpp
 // FUNCTION: 0x004B07B0
 bool ContentManager::ClearPurchaseList()
 {
@@ -1235,7 +1213,6 @@ bool ContentManager::ClearPurchaseList()
     return true;
 }
 
-// From src/Online/0x004B07C0_ContentManager_UpdateDownloadProgress.cpp
 // FUNCTION: 0x004B07C0
 int ContentManager::UpdateDownloadProgress(ECBase::ECString *contentId, int status, int percent, int requestId,
                                            bool update, bool refresh)
@@ -1270,7 +1247,6 @@ int ContentManager::UpdateDownloadProgress(ECBase::ECString *contentId, int stat
     return idx;
 }
 
-// From src/Online/0x004B0A40_ContentManager_AddDownloadingContentForOffer.cpp
 // FUNCTION: 0x004B0A40
 void ContentManager::AddDownloadingContentForOffer(const ECBase::ECString &offerId)
 {
@@ -1346,7 +1322,6 @@ void ContentManager::AddDownloadingContentForSelectedOffer()
 
 // FUNCTION: 0x004B0F80 SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
-// From src/Online/0x004B1010_ContentManager_Clone.cpp
 // FUNCTION: 0x004B1010
 SmartData::SmartObject *ContentManager::Clone()
 {
@@ -1483,7 +1458,6 @@ int ContentManager::ValidatePurchase()
     return 7;
 }
 
-// From src/Data/0x004B19E0_ParseUIntFromWString.cpp
 // FUNCTION: 0x004B19E0
 void ParseUIntFromWString(const ECBase::ECString &text, unsigned int *value)
 {
@@ -1492,7 +1466,6 @@ void ParseUIntFromWString(const ECBase::ECString &text, unsigned int *value)
     stream >> *value;
 }
 
-// From src/Data/0x004B1A90_FormatUIntToWString.cpp
 // FUNCTION: 0x004B1A90 SmartData::ValueToString<unsigned int>
 
 // FUNCTION: 0x004B1B80 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText

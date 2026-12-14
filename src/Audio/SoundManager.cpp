@@ -57,7 +57,6 @@ ECBase::ECString g_allLinesListName(L"all_lines_list");
 // FUNCTION: 0x00ACFF20 `dynamic initializer for 'ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString>>::s_default''
 // FUNCTION: 0x00AD6280 `dynamic atexit destructor for 'ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString>>::s_default''
 
-// From src/Audio/0x005B5E70_SoundManager_GetListenerPosition.cpp
 // FUNCTION: 0x005B5E70
 Math::Vector4f *SoundManager::GetListenerPosition(Math::Vector4f *out)
 {
@@ -77,7 +76,6 @@ Math::Vector4f *SoundManager::GetListenerPosition(Math::Vector4f *out)
     return out;
 }
 
-// From src/Audio/0x005B5EA0_SoundManager_GetCPUUsage.cpp
 // FUNCTION: 0x005B5EA0
 bool SoundManager::GetCPUUsage(float *dsp, float *stream, float *update, float *total)
 {
@@ -88,7 +86,6 @@ bool SoundManager::GetCPUUsage(float *dsp, float *stream, float *update, float *
     return false;
 }
 
-// From src/Audio/0x005B5EC0_SoundManager_GetMemoryStats.cpp
 // FUNCTION: 0x005B5EC0
 void SoundManager::GetMemoryStats(int *current, int *maximum)
 {
@@ -107,7 +104,6 @@ void SoundManager::GetMemoryStats(int *current, int *maximum)
     renderer->GetMemoryStats(current, maximum);
 }
 
-// From src/Audio/0x005B5F00_SoundManager_StopEvent.cpp
 // FUNCTION: 0x005B5F00
 unsigned char SoundManager::StopEvent(FMOD::Event *event)
 {
@@ -173,7 +169,6 @@ bool SoundManager::LoadSoundSettings()
     return false;
 }
 
-// From src/Audio/0x005B60D0_SoundManager_GetSpeakerModeName.cpp
 // FUNCTION: 0x005B60D0
 bool SoundManager::GetSpeakerModeName(ECBase::ECString *name)
 {
@@ -184,7 +179,6 @@ bool SoundManager::GetSpeakerModeName(ECBase::ECString *name)
     return false;
 }
 
-// From src/Audio/0x005B60F0_SoundManager_GetOutputHandle.cpp
 // FUNCTION: 0x005B60F0
 void *SoundManager::GetOutputHandle()
 {
@@ -195,7 +189,6 @@ void *SoundManager::GetOutputHandle()
     return 0;
 }
 
-// From src/Audio/0x005B6110_Audio_DecibelsToGain.cpp
 // FUNCTION: 0x005B6110
 float SoundManager::DecibelsToGain(float decibels)
 {
@@ -238,7 +231,6 @@ float SoundManager::VolumeSliderToDecibels(float slider)
     return result;
 }
 
-// From src/Audio/0x005B6210_SoundManager_SetCategory.cpp
 // FUNCTION: 0x005B6210
 bool SoundManager::SetCategory(const ECBase::ECString *name, float *gain, float *volume, float *pitch)
 {
@@ -249,14 +241,12 @@ bool SoundManager::SetCategory(const ECBase::ECString *name, float *gain, float 
     return false;
 }
 
-// From src/Audio/0x005B6230_SoundDuck_OnStop.cpp
 // FUNCTION: 0x005B6230
 void SoundDuck::OnStop()
 {
     eventStopped = 1;
 }
 
-// From src/Audio/0x005B6240_SoundDuck_OnStart.cpp
 // FUNCTION: 0x005B6240
 void SoundDuck::OnStart()
 {
@@ -339,7 +329,6 @@ bool SoundManager::SetListenerPosition(const Math::Vector4f *camera, const Math:
     return result;
 }
 
-// From src/Audio/0x005B6440_SoundManager_FlushListenerPosition.cpp
 // FUNCTION: 0x005B6440
 bool SoundManager::FlushListenerPosition()
 {
@@ -398,7 +387,6 @@ bool SoundEventInstance::ApplyEventProperties()
     return false;
 }
 
-// From src/Audio/0x005B6560_SoundEventInstance_IsPlaying.cpp
 // FUNCTION: 0x005B6560
 bool SoundEventInstance::IsPlaying(bool needChannels)
 {
@@ -407,7 +395,6 @@ bool SoundEventInstance::IsPlaying(bool needChannels)
     return false;
 }
 
-// From src/Audio/0x005B6580_SoundEventInstance_IsValid.cpp
 // FUNCTION: 0x005B6580
 bool SoundEventInstance::IsValid()
 {
@@ -440,7 +427,6 @@ bool SoundEventInstance::GetInfo(float *audibility, int *numInstances, int *inst
     return content->GetInfo(audibility, numInstances, instancesActive);
 }
 
-// From src/Audio/0x005B6600_SoundEventInstance_SetPlaybackPositionMs.cpp
 // FUNCTION: 0x005B6600
 unsigned char SoundEventInstance::SetPlaybackPositionMs(unsigned long long ms)
 {
@@ -465,7 +451,6 @@ bool SoundEventInstance::GetLengthMs(unsigned long long *lengthMs, bool allowPla
     return content->GetLengthMs(lengthMs, allowPlayback);
 }
 
-// From src/Audio/0x005B6670_SoundEventInstance_Pause.cpp
 // FUNCTION: 0x005B6670
 bool SoundEventInstance::Pause()
 {
@@ -477,7 +462,6 @@ bool SoundEventInstance::Pause()
     return false;
 }
 
-// From src/Audio/0x005B6690_SoundEventInstance_Resume.cpp
 // FUNCTION: 0x005B6690
 bool SoundEventInstance::Resume()
 {
@@ -505,7 +489,6 @@ int SoundEventInstance::GetParameterIndex(ECBase::ECString *name)
     return -1;
 }
 
-// From src/Audio/0x005B6700_SoundEventInstance_GetProperty.cpp
 // FUNCTION: 0x005B6700
 bool SoundEventInstance::GetProperty(ECBase::ECString *name, void *out)
 {
@@ -539,7 +522,6 @@ bool SoundEventInstance::GetGroupName(ECBase::ECString *out)
     return false;
 }
 
-// From src/Audio/0x005B6780_SoundEventInstance_Set3DVelocity.cpp
 // FUNCTION: 0x005B6780
 void SoundEventInstance::Set3DVelocity(const Math::Vector4f *velocity)
 {
@@ -547,7 +529,6 @@ void SoundEventInstance::Set3DVelocity(const Math::Vector4f *velocity)
         content->Set3DVelocity(velocity);
 }
 
-// From src/Audio/0x005B67A0_SoundEventInstance_GetPosition.cpp
 // FUNCTION: 0x005B67A0
 Math::Vector4f *SoundEventInstance::GetPosition(Math::Vector4f *out)
 {
@@ -565,7 +546,6 @@ Math::Vector4f *SoundEventInstance::GetPosition(Math::Vector4f *out)
     return out;
 }
 
-// From src/Audio/0x005B67D0_SoundEventInstance_Set3DPosition.cpp
 // FUNCTION: 0x005B67D0
 void SoundEventInstance::Set3DPosition(const Math::Vector4f *position)
 {
@@ -580,7 +560,6 @@ void SoundEventInstance::Set3DOrientation(const Math::Vector4f *forward)
         content->Set3DOrientation(forward);
 }
 
-// From src/Audio/0x005B6810_SoundEventInstance_SetOrientationFromQuat.cpp
 // FUNCTION: 0x005B6810
 void SoundEventInstance::SetOrientationFromQuat(const Quaternion *quat)
 {
@@ -593,7 +572,6 @@ void SoundEventInstance::SetOrientationFromQuat(const Quaternion *quat)
     }
 }
 
-// From src/Audio/0x005B6860_SoundEventInstance_GetEventPath.cpp
 // FUNCTION: 0x005B6860
 bool SoundEventInstance::GetEventPath(ECBase::ECString *outName)
 {
@@ -623,7 +601,6 @@ void SoundEventInstance::SetPitchOffset(float pitch)
         content->SetPitchOffset(pitch);
 }
 
-// From src/Audio/0x005B69A0_SoundEventInstance_SetReverbPresetName.cpp
 // FUNCTION: 0x005B69A0
 void SoundEventInstance::SetReverbPresetName(const ECBase::ECString &name)
 {
@@ -632,7 +609,6 @@ void SoundEventInstance::SetReverbPresetName(const ECBase::ECString &name)
         content->SetReverbPresetName(name);
 }
 
-// From src/Audio/0x005B69D0_SoundEventInstance_ApplyReverbInstance.cpp
 // FUNCTION: 0x005B69D0
 bool SoundEventInstance::ApplyReverbInstance()
 {
@@ -702,7 +678,6 @@ bool SoundEventInstance::ApplyMaxDistanceScale()
     return false;
 }
 
-// From src/Audio/0x005B6B30_SoundEventInstance_GetCategoryName.cpp
 // FUNCTION: 0x005B6B30
 bool SoundEventInstance::GetCategoryName(ECBase::ECString &outName)
 {
@@ -714,7 +689,6 @@ bool SoundEventInstance::GetCategoryName(ECBase::ECString &outName)
     return false;
 }
 
-// From src/Audio/0x005B6B60_SoundManager_GetProjectEventNames.cpp
 // FUNCTION: 0x005B6B60
 bool SoundManager::GetProjectEventNames(const ECBase::ECString &project, ECBase::ECDynArray<ECBase::ECString> *names)
 {
@@ -725,7 +699,6 @@ bool SoundManager::GetProjectEventNames(const ECBase::ECString &project, ECBase:
     return false;
 }
 
-// From src/Audio/0x005B6B80_SoundManager_SetReverbPresets.cpp
 // FUNCTION: 0x005B6B80
 void SoundManager::SetReverbPresets(ECBase::ECDynArray<ECBase::ECString> *names)
 {
@@ -735,7 +708,6 @@ void SoundManager::SetReverbPresets(ECBase::ECDynArray<ECBase::ECString> *names)
     }
 }
 
-// From src/Audio/SoundManager.cpp
 // FUNCTION: 0x005B6BA0
 bool SoundManager::GetStringByRowId(int tableId, int rowId, int columnId, ECBase::ECString *out)
 {
@@ -782,7 +754,6 @@ bool MusicController::SetIntensity(float state, float delay)
     return false;
 }
 
-// From src/Audio/0x005B6CF0_MusicThemeWrapper_MusicThemeWrapper.cpp
 // FUNCTION: 0x005B6CF0
 MusicThemeWrapper::~MusicThemeWrapper()
 {
@@ -793,7 +764,6 @@ MusicThemeWrapper::~MusicThemeWrapper()
     }
 }
 
-// From src/Audio/0x005B6D10_MusicThemeWrapper_Restart.cpp
 // FUNCTION: 0x005B6D10
 void MusicThemeWrapper::Restart()
 {
@@ -801,7 +771,6 @@ void MusicThemeWrapper::Restart()
         content->Restart();
 }
 
-// From src/Audio/0x005B6D20_MusicThemeWrapper_SetTheme.cpp
 // FUNCTION: 0x005B6D20
 bool MusicThemeWrapper::SetTheme(const ECBase::ECString &name, int delay)
 {
@@ -810,7 +779,6 @@ bool MusicThemeWrapper::SetTheme(const ECBase::ECString &name, int delay)
     return false;
 }
 
-// From src/Audio/0x005B6D40_MusicThemeWrapper_SetTrack.cpp
 // FUNCTION: 0x005B6D40
 bool MusicThemeWrapper::SetTrack(const ECBase::ECString *track, bool returnToMain, bool force)
 {
@@ -819,7 +787,6 @@ bool MusicThemeWrapper::SetTrack(const ECBase::ECString *track, bool returnToMai
     return false;
 }
 
-// From src/Audio/0x005B6D60_MusicThemeWrapper_Update.cpp
 // FUNCTION: 0x005B6D60
 void MusicThemeWrapper::Update(float dt, bool mode)
 {
@@ -827,7 +794,6 @@ void MusicThemeWrapper::Update(float dt, bool mode)
         content->Update(dt, mode);
 }
 
-// From src/Audio/0x005B6D80_MusicThemeWrapper_SetVolume.cpp
 // FUNCTION: 0x005B6D80
 void MusicThemeWrapper::SetVolume(float volume)
 {
@@ -835,7 +801,6 @@ void MusicThemeWrapper::SetVolume(float volume)
         content->SetVolume(volume);
 }
 
-// From src/Audio/0x005B6DA0_MusicThemeWrapper_Stop.cpp
 // FUNCTION: 0x005B6DA0
 void MusicThemeWrapper::Stop(int arg)
 {
@@ -843,7 +808,6 @@ void MusicThemeWrapper::Stop(int arg)
         content->Stop(arg);
 }
 
-// From src/Audio/0x005B6DB0_MusicThemeWrapper_GetReturnToMainOnEnd.cpp
 // FUNCTION: 0x005B6DB0
 bool MusicThemeWrapper::GetReturnToMainOnEnd()
 {
@@ -852,7 +816,6 @@ bool MusicThemeWrapper::GetReturnToMainOnEnd()
     return false;
 }
 
-// From src/Audio/0x005B6DC0_MusicThemeWrapper_IsPlaying.cpp
 // FUNCTION: 0x005B6DC0
 bool MusicThemeWrapper::IsPlaying(bool needChannels)
 {
@@ -861,7 +824,6 @@ bool MusicThemeWrapper::IsPlaying(bool needChannels)
     return false;
 }
 
-// From src/Audio/0x005B6DE0_MusicThemeWrapper_HasTrackEnded.cpp
 // FUNCTION: 0x005B6DE0
 bool MusicThemeWrapper::HasTrackEnded()
 {
@@ -870,7 +832,6 @@ bool MusicThemeWrapper::HasTrackEnded()
     return false;
 }
 
-// From src/Audio/0x005B6DF0_MusicThemeWrapper_SetMusicState.cpp
 // FUNCTION: 0x005B6DF0
 bool MusicThemeWrapper::SetMusicState(float state)
 {
@@ -879,7 +840,6 @@ bool MusicThemeWrapper::SetMusicState(float state)
     return false;
 }
 
-// From src/Audio/0x005B6E10_MusicThemeWrapper_GetCurrentTrackName.cpp
 // FUNCTION: 0x005B6E10
 bool MusicThemeWrapper::GetCurrentTrackName(ECBase::ECString *outName)
 {
@@ -890,7 +850,6 @@ bool MusicThemeWrapper::GetCurrentTrackName(ECBase::ECString *outName)
 
 // FUNCTION: 0x005B6E30 std::pair<ECBase::ECString,ECBase::ECString>::pair<ECBase::ECString,ECBase::ECString>
 
-// From src/Audio/0x005B6E80_SoundManager_SetMusicIntensity.cpp
 // FUNCTION: 0x005B6E80
 bool SoundManager::SetMusicIntensity(float state, float delay)
 {
@@ -927,7 +886,6 @@ void SoundEventInstance::SmoothOcclusion(float dt)
     SetOcclusion(occlusionDirectApplied, occlusionReverbApplied);
 }
 
-// From src/Audio/0x005B6F60_SoundManager_GetMaterialLabelHash.cpp
 // FUNCTION: 0x005B6F60
 unsigned int SoundManager::GetMaterialLabelHash(int tableId, int row)
 {
@@ -949,7 +907,6 @@ void MusicController::RestartTheme()
     }
 }
 
-// From src/Audio/0x005B7080_MusicController_StopTheme.cpp
 // FUNCTION: 0x005B7080
 void MusicController::StopTheme(int arg)
 {
@@ -959,7 +916,6 @@ void MusicController::StopTheme(int arg)
     }
 }
 
-// From src/Audio/0x005B70A0_MusicController_IsThemePlaying.cpp
 // FUNCTION: 0x005B70A0
 bool MusicController::IsThemePlaying()
 {
@@ -998,7 +954,6 @@ bool MusicController::SetTrack(const ECBase::ECString *track, bool returnToMain,
     return false;
 }
 
-// From src/Audio/0x005B7130_MusicController_SetVolume.cpp
 // FUNCTION: 0x005B7130
 void MusicController::SetVolume(float volume)
 {
@@ -1117,7 +1072,6 @@ void MusicController::ResetTheme()
 
 // FUNCTION: 0x005B74E0 ECBase::ECDynArray<int>::At
 
-// From src/Audio/0x005B7540_SoundManager_SetCategoryPaused.cpp
 // FUNCTION: 0x005B7540
 bool SoundManager::SetCategoryPaused(const ECBase::ECString &categoryName, bool paused)
 {
@@ -1189,7 +1143,6 @@ void SoundEmitter::FlushTransformToInstances()
     dirty = 0;
 }
 
-// From src/Audio/0x005B7790_SoundManager_SetReverbPreset.cpp
 // FUNCTION: 0x005B7790
 bool SoundManager::SetReverbPreset(const ECBase::ECString &name, float unused, float time)
 {
@@ -1221,7 +1174,6 @@ MusicController::~MusicController()
 
 // FUNCTION: 0x005B78D0 WStringMap<CategoryDuckingEvent *>::GetFoundValue
 
-// From src/Audio/0x005B7AC0_SoundManager_UnregisterInstance.cpp
 // FUNCTION: 0x005B7AC0
 void SoundManager::UnregisterInstance(SoundEventInstance *instance)
 {
@@ -1318,7 +1270,6 @@ unsigned char SoundManager::UnloadProject(const ECBase::ECString *name, unsigned
 
 // FUNCTION: 0x005B8820 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::ECDynArray(unsigned int)
 
-// From src/Audio/0x005B8890_SoundManager_PickRandomSoundSetEntry.cpp
 // FUNCTION: 0x005B8890
 int SoundManager::PickRandomSoundSetEntry(const ECBase::ECString &project, int set)
 {
@@ -1351,7 +1302,6 @@ int SoundManager::PickRandomSoundSetEntry(const ECBase::ECString &project, int s
     return -1;
 }
 
-// From src/Audio/0x005B8970_SoundManager_AddSoundSetEntries.cpp
 // FUNCTION: 0x005B8970
 unsigned char SoundManager::AddSoundSetEntries(const ECBase::ECString &project, int set,
                                                ECBase::ECDynArray<int> *entries)
@@ -1402,13 +1352,11 @@ SoundEmitter::SoundEmitter() : position(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f,
     direction.v = down.v;
 }
 
-// From src/Audio/0x005B8B40_SoundProjectMap_SoundProjectMap.cpp
 // FUNCTION: 0x005B8B40
 SoundProjectMap::SoundProjectMap() : map(0)
 {
 }
 
-// From src/Audio/0x005B8B50_SoundProjectMap_SoundProjectMap.cpp
 // FUNCTION: 0x005B8B50
 SoundProjectMap::~SoundProjectMap()
 {
@@ -1645,7 +1593,6 @@ void SoundEmitter::StopAllInstances()
     dirty = 0;
 }
 
-// From src/Audio/0x005B9620_SoundProjectMap_LoadProject.cpp
 // FUNCTION: 0x005B9620
 unsigned char SoundProjectMap::LoadProject(const ECBase::ECString *name, unsigned char precache)
 {
@@ -1801,7 +1748,6 @@ void SoundManager::StopAllEmitters()
     }
 }
 
-// From src/Audio/0x005BA100_SoundManager_StopByPath.cpp
 // FUNCTION: 0x005BA100
 void SoundManager::StopByPath(const ECBase::ECString *path)
 {
@@ -1817,7 +1763,6 @@ void SoundManager::StopByPath(const ECBase::ECString *path)
     }
 }
 
-// From src/Audio/SoundManager_2.cpp
 // FUNCTION: 0x005BA220
 unsigned char SoundManager::LoadProject(const ECBase::ECString *name, unsigned char precache)
 {
@@ -2124,7 +2069,6 @@ bool SoundEventInstance::Start(bool startPaused, bool cutsceneScale)
     return false;
 }
 
-// From src/Audio/0x005BAF30_SoundEventInstance_PinProject.cpp
 // FUNCTION: 0x005BAF30
 void SoundEventInstance::PinProject(bool pin)
 {
@@ -2234,7 +2178,6 @@ bool SoundManager::SyncProjects()
     return true;
 }
 
-// From src/Audio/0x005BB510_MusicController_SetTheme.cpp
 // FUNCTION: 0x005BB510
 bool MusicController::SetTheme(const ECBase::ECString &name, bool oneShot)
 {
@@ -2265,7 +2208,6 @@ bool MusicController::SetTheme(const ECBase::ECString &name, bool oneShot)
     return true;
 }
 
-// From src/Audio/0x005BB630_MusicController_Update.cpp
 // FUNCTION: 0x005BB630
 void MusicController::Update(float dt)
 {
@@ -2488,7 +2430,6 @@ void SoundManager::Shutdown()
     }
 }
 
-// From src/Audio/0x005BBFF0_SoundManager_UpdatePlaybackLimits.cpp
 // FUNCTION: 0x005BBFF0
 void SoundManager::UpdatePlaybackLimits()
 {
@@ -2764,7 +2705,6 @@ bool SoundManager::PlayWeaponHitSound(int soundMatType, int surfaceMaterial, Mat
     return false;
 }
 
-// From src/Audio/0x005BCCD0_MusicController_UpdateDucks.cpp
 // FUNCTION: 0x005BCCD0
 void MusicController::UpdateDucks()
 {

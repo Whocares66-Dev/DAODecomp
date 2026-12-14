@@ -65,7 +65,6 @@ void GameModeMovie::Leave(int arg)
     DeactivateInputModeSlot(arg, L"GameModeMovie");
 }
 
-// From src/Messaging/0x006DBEB0_SkipMovieMessage_GetType.cpp
 // FUNCTION: 0x006DBEB0
 Messages::ClassInfo *SkipMovieMessage::GetType() const
 {

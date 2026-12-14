@@ -5,7 +5,6 @@
 #include "Multithreading/ScopedLock.h"
 namespace Multithreading { class Mutex; }
 
-// From src/Core/0x004C4D00_Multithreading_ScopedLock_ScopedLock.cpp
 // FUNCTION: 0x004C4D00
 Multithreading::ScopedLock::ScopedLock(Multithreading::Mutex *mutex, bool lockNow)
 {
@@ -20,7 +19,6 @@ Multithreading::ScopedLock::ScopedLock(Multithreading::Mutex *mutex, bool lockNo
     }
 }
 
-// From src/Core/0x004C4D30_Multithreading_ScopedLock_ScopedLock.cpp
 // FUNCTION: 0x004C4D30
 Multithreading::ScopedLock::~ScopedLock()
 {
@@ -32,7 +30,6 @@ Multithreading::ScopedLock::~ScopedLock()
     }
 }
 
-// From src/Core/0x004C4D50_Multithreading_ScopedLock_Lock.cpp
 // FUNCTION: 0x004C4D50
 bool Multithreading::ScopedLock::Lock(int timeout)
 {
@@ -45,7 +42,6 @@ bool Multithreading::ScopedLock::Lock(int timeout)
     return r;
 }
 
-// From src/Core/0x004C4D80_Multithreading_ScopedLock_Unlock.cpp
 // FUNCTION: 0x004C4D80
 bool Multithreading::ScopedLock::Unlock()
 {

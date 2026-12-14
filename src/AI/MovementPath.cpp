@@ -9,7 +9,6 @@ inline float GetR(MovementParameters *p)
     return r;
 }
 
-// From src/AI/0x00A62590_MovementParameters_MovementParameters.cpp
 // FUNCTION: 0x00A62590
 MovementParameters::~MovementParameters()
 {
@@ -20,7 +19,6 @@ MovementParameters::~MovementParameters()
     }
 }
 
-// From src/AI/0x00A625B0_MovementPath_Free.cpp
 // FUNCTION: 0x00A625B0
 void MovementPath::Free()
 {
@@ -32,7 +30,6 @@ void MovementPath::Free()
     }
 }
 
-// From src/AI/0x00A625E0_MovementPath_NextWaypoint.cpp
 // FUNCTION: 0x00A625E0
 int MovementPath::NextWaypoint()
 {
@@ -44,7 +41,6 @@ int MovementPath::NextWaypoint()
     return result;
 }
 
-// From src/AI/0x00A625F0_MovementPath_SetNextWaypoint.cpp
 // FUNCTION: 0x00A625F0
 void MovementPath::SetNextWaypoint(int index)
 {
@@ -54,7 +50,6 @@ void MovementPath::SetNextWaypoint(int index)
     }
 }
 
-// From src/AI/0x00A62610_MovementPath_ClearWaypoints.cpp
 // FUNCTION: 0x00A62610
 void MovementPath::ClearWaypoints()
 {
@@ -64,7 +59,6 @@ void MovementPath::ClearWaypoints()
     }
 }
 
-// From src/AI/0x00A62620_MovementPath_GetWaypoint.cpp
 // FUNCTION: 0x00A62620
 Math::Vector4f *MovementPath::GetWaypoint(Math::Vector4f *out, int index)
 {
@@ -73,7 +67,6 @@ Math::Vector4f *MovementPath::GetWaypoint(Math::Vector4f *out, int index)
     return out;
 }
 
-// From src/AI/0x00A62640_MovementPath_Step.cpp
 // FUNCTION: 0x00A62640
 int MovementPath::Step(float timeLimit)
 {
@@ -93,7 +86,6 @@ int MovementPath::Step(float timeLimit)
     return result;
 }
 
-// From src/AI/0x00A626F0_MovementPath_Direct.cpp
 // FUNCTION: 0x00A626F0
 bool MovementPath::Direct(int a, int b)
 {
@@ -106,7 +98,6 @@ bool MovementPath::Direct(int a, int b)
     return result;
 }
 
-// From src/AI/0x00A62730_MovementPath_SetRadius.cpp
 // FUNCTION: 0x00A62730
 void MovementPath::SetRadius(float r, int areaId)
 {
@@ -131,7 +122,6 @@ void MovementPath::SetRadius(float r, int areaId)
     }
 }
 
-// From src/AI/0x00A627D0_MovementPath_LiftObstacle.cpp
 // FUNCTION: 0x00A627D0
 void MovementPath::LiftObstacle()
 {
@@ -147,21 +137,18 @@ void MovementPath::LiftObstacle()
     }
 }
 
-// From src/AI/0x00A62810_MovementPath_SetFound.cpp
 // FUNCTION: 0x00A62810
 void MovementPath::SetFound(bool found, int unused)
 {
     this->found = found;
 }
 
-// From src/AI/0x00A62820_MovementPath_SetFailed.cpp
 // FUNCTION: 0x00A62820
 void MovementPath::SetFailed(bool value, int unused)
 {
     failed = value;
 }
 
-// From src/AI/0x00A62830_MovementParameters_MovementParameters.cpp
 // FUNCTION: 0x00A62830
 MovementParameters::MovementParameters()
     : moverId(-1), radius(0.0f), height(0.5f), modelLodLevel(-1), stampedRadius(0.0f)
@@ -179,7 +166,6 @@ MovementPath::~MovementPath()
     Free();
 }
 
-// From src/AI/0x00A62890_MovementPath_Reset.cpp
 // FUNCTION: 0x00A62890
 void MovementPath::Reset()
 {
@@ -198,7 +184,6 @@ void MovementPath::Reset()
     start.Clear();
 }
 
-// From src/AI/0x00A62960_MovementPath_Cancel.cpp
 // FUNCTION: 0x00A62960
 void MovementPath::Cancel()
 {
@@ -210,7 +195,6 @@ void MovementPath::Cancel()
     }
 }
 
-// From src/AI/0x00A62990_MovementPath_SetStart.cpp
 // FUNCTION: 0x00A62990
 bool MovementPath::SetStart(int areaId, const Vector4f &pos, const __m128 &facing)
 {
@@ -220,7 +204,6 @@ bool MovementPath::SetStart(int areaId, const Vector4f &pos, const __m128 &facin
     return true;
 }
 
-// From src/AI/0x00A629C0_MovementPath_SetGoal.cpp
 // FUNCTION: 0x00A629C0
 bool MovementPath::SetGoal(int areaId, const Vector4f *position, const __m128 *direction)
 {
@@ -230,7 +213,6 @@ bool MovementPath::SetGoal(int areaId, const Vector4f *position, const __m128 *d
     return true;
 }
 
-// From src/AI/0x00A629F0_MovementPath_SetObstacle.cpp
 // FUNCTION: 0x00A629F0
 void MovementPath::SetObstacle(const Vector4f *position, int areaId, unsigned char flagA, unsigned char flagB)
 {
@@ -249,7 +231,6 @@ void MovementPath::SetObstacle(const Vector4f *position, int areaId, unsigned ch
     }
 }
 
-// From src/AI/0x00A62A90_MovementPath_IsFree.cpp
 // FUNCTION: 0x00A62A90
 bool MovementPath::IsFree(const Vector4f *position, int areaId, bool flagA, bool flagB)
 {
@@ -262,7 +243,6 @@ bool MovementPath::IsFree(const Vector4f *position, int areaId, bool flagA, bool
     return result;
 }
 
-// From src/AI/0x00A62AE0_MovementPath_RandomWaitMs.cpp
 // FUNCTION: 0x00A62AE0
 int MovementPath::RandomWaitMs()
 {
@@ -274,7 +254,6 @@ int MovementPath::RandomWaitMs()
            s_randomWaitMinMs;
 }
 
-// From src/AI/0x00A62B20_MovementPath_MovementPath.cpp
 // FUNCTION: 0x00A62B20
 MovementPath::MovementPath(Pathfinding::World *w, MovementParameters *p)
     : world(w), parameters(p), path(0), holdState(0), heldWaypoint(0.0f, 0.0f, 0.0f), unk98(0)
@@ -283,14 +262,12 @@ MovementPath::MovementPath(Pathfinding::World *w, MovementParameters *p)
     Reset();
 }
 
-// From src/AI/0x00A62B90_MovementPath_AddWaypoint.cpp
 // FUNCTION: 0x00A62B90
 void MovementPath::AddWaypoint(const Vector4f &point)
 {
     path->AddWaypoint(Pathfinding::Waypoint(point.x, point.y, point.z));
 }
 
-// From src/AI/0x00A62BC0_MovementPath_HoldAtWaypoint.cpp
 // FUNCTION: 0x00A62BC0
 void MovementPath::HoldAtWaypoint()
 {
@@ -308,7 +285,6 @@ void MovementPath::HoldAtWaypoint()
     holdState = 0;
 }
 
-// From src/AI/0x00A62C30_MovementPath_FinishDirectPath.cpp
 // FUNCTION: 0x00A62C30
 void MovementPath::FinishDirectPath()
 {
@@ -324,7 +300,6 @@ void MovementPath::FinishDirectPath()
     }
 }
 
-// From src/AI/0x00A62C90_MovementPath_LookAheadApproach.cpp
 // FUNCTION: 0x00A62C90
 bool MovementPath::LookAheadApproach(const Math::Vector4f &start, const Math::Vector4f &target, float budget)
 {
@@ -370,7 +345,6 @@ bool MovementPath::LookAheadApproach(const Math::Vector4f &start, const Math::Ve
     return false;
 }
 
-// From src/AI/0x00A62E00_MovementPath_IsLongPath.cpp
 // FUNCTION: 0x00A62E00
 bool MovementPath::IsLongPath(float limit)
 {
@@ -407,7 +381,6 @@ bool MovementPath::IsLongPath(float limit)
     return false;
 }
 
-// From src/AI/0x00A62F30_MovementPath_Clear.cpp
 // FUNCTION: 0x00A62F30
 void MovementPath::Clear()
 {

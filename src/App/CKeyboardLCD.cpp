@@ -52,7 +52,6 @@ static inline const wchar_t *NameText(const LocString &name)
     return name.GetText()->c_str();
 }
 
-// From src/App/0x006C9760_CKeyboardLCD_CKeyboardLCD.cpp
 // FUNCTION: 0x006C9760
 CKeyboardLCD::CKeyboardLCD()
 {
@@ -63,7 +62,6 @@ CKeyboardLCD::CKeyboardLCD()
     firstPageBitmap = 0;
 }
 
-// From src/App/0x006C9780_CKeyboardLCD_CKeyboardLCD.cpp
 // FUNCTION: 0x006C9780
 CKeyboardLCD::~CKeyboardLCD()
 {
@@ -72,7 +70,6 @@ CKeyboardLCD::~CKeyboardLCD()
     DeleteObject(firstPageBitmap);
 }
 
-// From src/App/0x006C97B0_CKeyboardLCD_Refresh.cpp
 // FUNCTION: 0x006C97B0
 void CKeyboardLCD::Refresh()
 {
@@ -84,7 +81,6 @@ void CKeyboardLCD::Refresh()
     }
 }
 
-// From src/App/0x006C97D0_CKeyboardLCD_FormatText.cpp
 // FUNCTION: 0x006C97D0
 void CKeyboardLCD::FormatText(wchar_t *buffer, const wchar_t *format, ...)
 {
@@ -93,7 +89,6 @@ void CKeyboardLCD::FormatText(wchar_t *buffer, const wchar_t *format, ...)
     vswprintf_s(buffer, 0x100, format, args);
 }
 
-// From src/App/0x006C97F0_CKeyboardLCD_Initialize.cpp
 // FUNCTION: 0x006C97F0
 void CKeyboardLCD::Initialize()
 {
@@ -145,7 +140,6 @@ void CKeyboardLCD::Initialize()
     }
 }
 
-// From src/App/0x006C9A50_CKeyboardLCD_UpdateCharacterInfo.cpp
 // FUNCTION: 0x006C9A50
 void CKeyboardLCD::UpdateCharacterInfo(CCParty *party, float dt, unsigned char force)
 {
@@ -202,7 +196,6 @@ updateCharacter:
     lcd->Update();
 }
 
-// From src/App/0x006C9D00_CKeyboardLCD_ShowLoading.cpp
 // FUNCTION: 0x006C9D00
 void CKeyboardLCD::ShowLoading()
 {

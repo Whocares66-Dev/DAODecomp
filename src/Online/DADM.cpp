@@ -54,7 +54,6 @@ inline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
 
 extern CClientExoApp *g_clientExoApp;
 
-// From src/Online/0x004A49B0_DADM_PacketBuffer_PacketBuffer.cpp
 // FUNCTION: 0x004A49B0
 DADM::PacketBuffer::PacketBuffer()
 {
@@ -64,7 +63,6 @@ DADM::PacketBuffer::PacketBuffer()
     cursor = 0;
 }
 
-// From src/Online/0x004A49C0_DADM_PacketBuffer_Free.cpp
 // FUNCTION: 0x004A49C0
 void DADM::PacketBuffer::Free()
 {
@@ -75,7 +73,6 @@ void DADM::PacketBuffer::Free()
     data = 0;
 }
 
-// From src/Online/0x004A49E0_DADM_PacketBuffer_ReadDword.cpp
 // FUNCTION: 0x004A49E0
 unsigned int DADM::PacketBuffer::ReadDword()
 {
@@ -86,7 +83,6 @@ unsigned int DADM::PacketBuffer::ReadDword()
     return v;
 }
 
-// From src/Online/0x004A49F0_DADM_PacketBuffer_ReadByte.cpp
 // FUNCTION: 0x004A49F0
 char DADM::PacketBuffer::ReadByte()
 {
@@ -96,7 +92,6 @@ char DADM::PacketBuffer::ReadByte()
     return b;
 }
 
-// From src/Online/0x004A4A00_DADM_PacketBuffer_ReadWChars.cpp
 // FUNCTION: 0x004A4A00
 void DADM::PacketBuffer::ReadWChars(wchar_t *dest, unsigned int count)
 {
@@ -122,7 +117,6 @@ void DADM::PacketBuffer::WriteByte(unsigned char value)
     consumed += 1;
 }
 
-// From src/Online/0x004A4A70_DADM_PacketBuffer_WriteBytes.cpp
 // FUNCTION: 0x004A4A70
 void DADM::PacketBuffer::WriteBytes(const char *src, unsigned int length)
 {
@@ -131,7 +125,6 @@ void DADM::PacketBuffer::WriteBytes(const char *src, unsigned int length)
     consumed += length;
 }
 
-// From src/Online/0x004A4AA0_DADM_PacketBuffer_WriteWChars.cpp
 // FUNCTION: 0x004A4AA0
 void DADM::PacketBuffer::WriteWChars(const wchar_t *src, unsigned int count)
 {
@@ -150,7 +143,6 @@ void DADM::CloseHeartBeatSocket()
     }
 }
 
-// From src/Online/DADM.cpp
 // FUNCTION: 0x004A4AF0
 bool DADM::ConnectControlSocket()
 {
@@ -181,7 +173,6 @@ bool DADM::ConnectControlSocket()
     return ok;
 }
 
-// From src/Online/0x004A4BD0_DADM_CloseControlSocket.cpp
 // FUNCTION: 0x004A4BD0
 void DADM::CloseControlSocket()
 {
@@ -191,7 +182,6 @@ void DADM::CloseControlSocket()
     }
 }
 
-// From src/Online/0x004A4BF0_DADM_ShutdownHeartBeat.cpp
 // FUNCTION: 0x004A4BF0
 void DADM::ShutdownHeartBeat()
 {
@@ -206,13 +196,11 @@ void DADM::ShutdownHeartBeat()
     }
 }
 
-// From src/Online/0x004A4C70_DADM_ContentEntry_ContentEntry.cpp
 // FUNCTION: 0x004A4C70
 DADM::ContentEntry::ContentEntry()
 {
 }
 
-// From src/Online/0x004A4CD0_DADM_SendToControlSocket.cpp
 // FUNCTION: 0x004A4CD0
 bool DADM::SendToControlSocket(const char *data, unsigned int length)
 {
@@ -228,7 +216,6 @@ bool DADM::SendToControlSocket(const char *data, unsigned int length)
     return result;
 }
 
-// From src/Online/0x004A4D00_DADM_QueueStartServiceTask.cpp
 // FUNCTION: 0x004A4D00
 bool DADM::QueueStartServiceTask()
 {
@@ -264,7 +251,6 @@ static inline DWORD ServicePollInterval(const SERVICE_STATUS_PROCESS &status)
     return wait;
 }
 
-// From src/Online/0x004A4DC0_DADM_StartService.cpp
 // FUNCTION: 0x004A4DC0
 bool DADM::StartService()
 {
@@ -384,7 +370,6 @@ void DADM::RequestOfferReset()
     offersXmlLoaded = 0;
 }
 
-// From src/Online/0x004A52C0_DADM_RequestEntitlementRefresh.cpp
 // FUNCTION: 0x004A52C0
 void DADM::RequestEntitlementRefresh()
 {
@@ -397,14 +382,12 @@ bool DADM::LastContentOperationSucceeded()
     return contentOperationFailed == 0;
 }
 
-// From src/Online/0x004A52E0_DADM_IsIdle.cpp
 // FUNCTION: 0x004A52E0
 bool DADM::IsIdle()
 {
     return isBusy == 0;
 }
 
-// From src/Online/0x004A52F0_DADM_IsGameModePregame.cpp
 // FUNCTION: 0x004A52F0
 bool DADM::IsGameModePregame()
 {
@@ -426,31 +409,26 @@ bool DADM::IsReady()
     return true;
 }
 
-// From src/Online/0x004A5310_DADM_ContentEntry_ContentEntry.cpp
 // FUNCTION: 0x004A5310
 DADM::ContentEntry::~ContentEntry()
 {
 }
 
-// From src/Online/0x004A5380_DADM_MessageEntry_MessageEntry.cpp
 // FUNCTION: 0x004A5380
 DADM::MessageEntry::~MessageEntry()
 {
 }
 
-// From src/Online/0x004A53F0_DADM_OfferEntry_OfferEntry.cpp
 // FUNCTION: 0x004A53F0
 DADM::OfferEntry::~OfferEntry()
 {
 }
 
-// From src/Online/0x004A5470_DADM_OfferEntry_OfferEntry.cpp
 // FUNCTION: 0x004A5470
 DADM::OfferEntry::OfferEntry()
 {
 }
 
-// From src/Online/0x004A54E0_DADM_SetBusy.cpp
 // FUNCTION: 0x004A54E0
 void DADM::SetBusy()
 {
@@ -463,7 +441,6 @@ void DADM::ClearBusy(int a0)
     isBusy = false;
 }
 
-// From src/Online/0x004A5500_DADM_BeginContentEvent.cpp
 // FUNCTION: 0x004A5500
 void DADM::BeginContentEvent(bool installed)
 {
@@ -478,7 +455,6 @@ void DADM::BeginContentEvent(bool installed)
     }
 }
 
-// From src/Online/0x004A5530_DADM_MessageEntry_MessageEntry.cpp
 // FUNCTION: 0x004A5530
 DADM::MessageEntry::MessageEntry()
 {
@@ -490,7 +466,6 @@ DADM::PacketBuffer::~PacketBuffer()
     Free();
 }
 
-// From src/Online/0x004A55A0_DADM_PacketBuffer_Allocate.cpp
 // FUNCTION: 0x004A55A0
 bool DADM::PacketBuffer::Allocate(unsigned int size)
 {
@@ -508,7 +483,6 @@ bool DADM::PacketBuffer::Allocate(unsigned int size)
     return true;
 }
 
-// From src/Online/0x004A55F0_DADM_PacketBuffer_Append.cpp
 // FUNCTION: 0x004A55F0
 DADM::PacketBuffer *DADM::PacketBuffer::Append(const char *appendData, unsigned int length)
 {
@@ -522,7 +496,6 @@ DADM::PacketBuffer *DADM::PacketBuffer::Append(const char *appendData, unsigned 
     return r;
 }
 
-// From src/Online/0x004A5660_DADM_PacketBuffer_ReadWString.cpp
 // FUNCTION: 0x004A5660
 ECBase::ECString DADM::PacketBuffer::ReadWString()
 {
@@ -535,7 +508,6 @@ ECBase::ECString DADM::PacketBuffer::ReadWString()
     return result;
 }
 
-// From src/Online/0x004A56C0_StartDADMServiceTask_Execute.cpp
 // FUNCTION: 0x004A56C0
 int StartDADMServiceTask::Execute(float arg)
 {
@@ -559,7 +531,6 @@ void DADM::PacketBuffer::WriteWString(const ECBase::PoolString &str)
     WriteWChars(str.c_str(), count);
 }
 
-// From src/Online/0x004A5790_DADM_Initialize.cpp
 // FUNCTION: 0x004A5790
 bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e)
 {
@@ -618,7 +589,6 @@ bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e)
     return true;
 }
 
-// From src/Online/0x004A5980_DADM_UpdateContentProgress.cpp
 // FUNCTION: 0x004A5980
 void DADM::UpdateContentProgress(bool isNew, int index)
 {
@@ -643,7 +613,6 @@ void DADM::UpdateContentProgress(bool isNew, int index)
     }
 }
 
-// From src/Online/0x004A5B00_DADM_SendConfiguration.cpp
 // FUNCTION: 0x004A5B00
 bool DADM::SendConfiguration(const ECBase::PoolString &idString)
 {
@@ -661,7 +630,6 @@ bool DADM::SendConfiguration(const ECBase::PoolString &idString)
     return SendToControlSocket(data, n);
 }
 
-// From src/Online/0x004A5BA0_DADM_FindMessageByRequestId.cpp
 // FUNCTION: 0x004A5BA0
 DADM::MessageEntry *DADM::FindMessageByRequestId(int id)
 {
@@ -702,7 +670,6 @@ void DADM::RestartToInstall()
     }
 }
 
-// From src/Online/0x004A5DF0_DADM_IsOfferKnown.cpp
 // FUNCTION: 0x004A5DF0
 bool DADM::IsOfferKnown(const ECBase::ECString &parentContentId, const ECBase::ECString &contentId,
                         const ECBase::ECString &)
@@ -807,7 +774,6 @@ bool DADM::IsOfferAvailable(const Offer &offer)
     return available;
 }
 
-// From src/Online/0x004A61A0_DADM_CountMessagesOfKind.cpp
 // FUNCTION: 0x004A61A0
 int DADM::CountMessagesOfKind(int kind, bool onlyUnknown)
 {
@@ -827,7 +793,6 @@ int DADM::CountMessagesOfKind(int kind, bool onlyUnknown)
 
 // FUNCTION: 0x004A6380 std::deque<DADM::PacketBuffer*>::front
 
-// From src/Online/0x004A63D0_DADM_RemoveContentEntry.cpp
 // FUNCTION: 0x004A63D0
 void DADM::RemoveContentEntry(int requestId, int kind)
 {
@@ -926,7 +891,6 @@ DADM::DADM()
     }
 }
 
-// From src/Online/0x004A6BA0_DADM_HandleDisconnect.cpp
 // FUNCTION: 0x004A6BA0
 void DADM::HandleDisconnect()
 {
@@ -962,7 +926,6 @@ void DADM::HandleDisconnect()
     isBusy = 0;
 }
 
-// From src/Online/0x004A6C70_DADM_QueueDownloadRequest.cpp
 // FUNCTION: 0x004A6C70
 bool DADM::QueueDownloadRequest(const ECBase::ECString &region, const ECBase::ECString &contentId,
                                 const ECBase::ECString &version, const ECBase::ECString &name, bool flag)
@@ -986,7 +949,6 @@ bool DADM::QueueDownloadRequest(const ECBase::ECString &region, const ECBase::EC
     return true;
 }
 
-// From src/Online/0x004A6D60_DADM_QueueCommand5.cpp
 // FUNCTION: 0x004A6D60
 bool DADM::QueueCommand5(int value)
 {
@@ -1002,7 +964,6 @@ bool DADM::QueueCommand5(int value)
     return true;
 }
 
-// From src/Online/0x004A6E00_DADM_QueueCommand8.cpp
 // FUNCTION: 0x004A6E00
 bool DADM::QueueCommand8(int value, DADM *, bool flag)
 {
@@ -1019,7 +980,6 @@ bool DADM::QueueCommand8(int value, DADM *, bool flag)
     return true;
 }
 
-// From src/Online/0x004A6EB0_DADM_QueueCommand10.cpp
 // FUNCTION: 0x004A6EB0
 bool DADM::QueueCommand10(int value, DADM *)
 {
@@ -1035,7 +995,6 @@ bool DADM::QueueCommand10(int value, DADM *)
     return true;
 }
 
-// From src/Online/0x004A6F50_DADM_ClearContentEntries.cpp
 // FUNCTION: 0x004A6F50
 void DADM::ClearContentEntries()
 {
@@ -1050,7 +1009,6 @@ void DADM::ClearContentEntries()
     contentEntries.Clear(false);
 }
 
-// From src/Online/0x004A7020_DADM_ClearMessageEntries.cpp
 // FUNCTION: 0x004A7020
 void DADM::ClearMessageEntries()
 {
@@ -1073,7 +1031,6 @@ void DADM::ClearMessageEntries()
     }
 }
 
-// From src/Online/0x004A7110_DADM_ClearOfferEntries.cpp
 // FUNCTION: 0x004A7110
 void DADM::ClearOfferEntries()
 {
@@ -1233,7 +1190,6 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
     contentOperationFailed = false;
 }
 
-// From src/Online/0x004A78A0_DADM_AddMessageEntry.cpp
 // FUNCTION: 0x004A78A0
 DADM::MessageEntry *DADM::AddMessageEntry(int requestId, const ECBase::ECString &region,
                                           const ECBase::ECString &contentId, const ECBase::ECString &version, int kind)
@@ -1248,7 +1204,6 @@ DADM::MessageEntry *DADM::AddMessageEntry(int requestId, const ECBase::ECString 
     return entry;
 }
 
-// From src/Online/0x004A7950_DADM_Shutdown.cpp
 // FUNCTION: 0x004A7950
 void DADM::Shutdown()
 {
@@ -1281,7 +1236,6 @@ void DADM::Shutdown()
     state = 1;
 }
 
-// From src/Online/0x004A79F0_DADM_OpenHeartBeatSocket.cpp
 // FUNCTION: 0x004A79F0
 bool DADM::OpenHeartBeatSocket()
 {
@@ -1322,7 +1276,6 @@ bool DADM::OpenHeartBeatSocket()
     return false;
 }
 
-// From src/Online/0x004A7AF0_DADM_RequestDownloadOf.cpp
 // FUNCTION: 0x004A7AF0
 void DADM::RequestDownloadOf(MessageEntry *message)
 {
@@ -1337,7 +1290,6 @@ void DADM::RequestDownloadOf(MessageEntry *message)
     }
 }
 
-// From src/Online/0x004A7B20_DADM_RequestInstall.cpp
 // FUNCTION: 0x004A7B20
 void DADM::RequestInstall(MessageEntry *message)
 {
@@ -1549,7 +1501,6 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
         cm->MarkProgressDirty();
 }
 
-// From src/Online/0x004A8360_DADM_RequestFullStatus.cpp
 // FUNCTION: 0x004A8360
 bool DADM::RequestFullStatus()
 {
@@ -1565,7 +1516,6 @@ bool DADM::RequestFullStatus()
     return true;
 }
 
-// From src/Online/0x004A83F0_DADM_AddOfferRequest.cpp
 // FUNCTION: 0x004A83F0
 bool DADM::AddOfferRequest(const ECBase::ECString &region, const ECBase::ECString &contentId,
                            const ECBase::ECString &version, const ECBase::ECString &name, bool flag)
@@ -1574,7 +1524,6 @@ bool DADM::AddOfferRequest(const ECBase::ECString &region, const ECBase::ECStrin
     return QueueDownloadRequest(region, contentId, version, name, flag);
 }
 
-// From src/Online/0x004A8440_DADM_StartQueuedDownloads.cpp
 // FUNCTION: 0x004A8440
 void DADM::StartQueuedDownloads()
 {
@@ -1587,7 +1536,6 @@ void DADM::StartQueuedDownloads()
     }
 }
 
-// From src/Online/0x004A84F0_DADM_StartQueuedInstalls.cpp
 // FUNCTION: 0x004A84F0
 void DADM::StartQueuedInstalls()
 {
@@ -1610,7 +1558,6 @@ void DADM::StartQueuedInstalls()
     }
 }
 
-// From src/Online/0x004A8590_DADM_RetryInstall.cpp
 // FUNCTION: 0x004A8590
 void DADM::RetryInstall(int contentId)
 {
@@ -1634,7 +1581,6 @@ void DADM::RetryInstall(int contentId)
     }
 }
 
-// From src/Online/0x004A8610_DADM_RetryDownload.cpp
 // FUNCTION: 0x004A8610
 void DADM::RetryDownload(int contentId)
 {
@@ -1747,7 +1693,6 @@ bool DADM::ProcessPacket()
     return result;
 }
 
-// From src/Online/0x004A8B10_DADM_RequestOfferXml.cpp
 // FUNCTION: 0x004A8B10
 void DADM::RequestOfferXml()
 {
@@ -1762,7 +1707,6 @@ void DADM::RequestOfferXml()
     }
 }
 
-// From src/Online/0x004A8BC0_DADM_AddRequestsForOfferEntries.cpp
 // FUNCTION: 0x004A8BC0
 void DADM::AddRequestsForOfferEntries()
 {
@@ -1774,7 +1718,6 @@ void DADM::AddRequestsForOfferEntries()
     }
 }
 
-// From src/Online/0x004A8C30_DADM_AddRequestsForStoreOffers.cpp
 // FUNCTION: 0x004A8C30
 void DADM::AddRequestsForStoreOffers()
 {
@@ -1816,7 +1759,6 @@ void DADM::AddRequestsForStoreOffers()
     }
 }
 
-// From src/Online/0x004A8E60_DADM_ProcessReceivedData.cpp
 // FUNCTION: 0x004A8E60
 void DADM::ProcessReceivedData()
 {
@@ -1857,7 +1799,6 @@ void DADM::ProcessReceivedData()
     }
 }
 
-// From src/Online/0x004A8F50_DADM_RequestStoreOffersIfEnabled.cpp
 // FUNCTION: 0x004A8F50
 void DADM::RequestStoreOffersIfEnabled()
 {
@@ -1874,7 +1815,6 @@ double DAT_00c2b2d0 = std::numeric_limits<double>::infinity();
 // FUNCTION: 0x00ACEAF0 `dynamic initializer for 'DAT_00c2b2d8''
 // FUNCTION: 0x00ACEB00 `dynamic initializer for 'DAT_00c2b2d0''
 
-// From src/Online/0x004A8F70_DADM_HandleOfferResponses.cpp
 // FUNCTION: 0x004A8F70
 void DADM::HandleOfferResponses(ECBase::ECDynArray<OnlineRec24> *responses)
 {
@@ -1895,7 +1835,6 @@ void DADM::HandleOfferResponses(ECBase::ECDynArray<OnlineRec24> *responses)
     }
 }
 
-// From src/Online/0x004A9060_DADM_Update.cpp
 // FUNCTION: 0x004A9060
 void DADM::Update()
 {

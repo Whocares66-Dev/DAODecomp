@@ -247,7 +247,6 @@ bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, con
     return false;
 }
 
-// From src/World/0x006493E0_World_OverlapSphereNearest.cpp
 // FUNCTION: 0x006493E0
 bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *center, float radius, unsigned int mask)
 {

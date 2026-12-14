@@ -36,7 +36,6 @@ void Multithreading::TaskGroup::RunInline()
     queueRemovalAcknowledged = true;
 }
 
-// From src/Core/0x004D7CD0_Multithreading_TaskGroup_Wait.cpp
 // FUNCTION: 0x004D7CD0
 void Multithreading::TaskGroup::Wait()
 {
@@ -60,7 +59,6 @@ void Multithreading::TaskGroup::Wait()
     }
 }
 
-// From src/Core/0x004D7D40_Multithreading_TaskGroup_Execute.cpp
 // FUNCTION: 0x004D7D40
 int Multithreading::TaskGroup::Execute(float dt)
 {
@@ -72,7 +70,6 @@ int Multithreading::TaskGroup::Execute(float dt)
     return 3;
 }
 
-// From src/Core/0x004D7D60_Multithreading_TaskGroup_Begin.cpp
 // FUNCTION: 0x004D7D60
 void Multithreading::TaskGroup::Begin()
 {
@@ -83,7 +80,6 @@ void Multithreading::TaskGroup::Begin()
     }
 }
 
-// From src/Core/0x004D7DC0_Multithreading_TaskGroup_TaskGroup.cpp
 // FUNCTION: 0x004D7DC0
 Multithreading::TaskGroup::~TaskGroup()
 {
@@ -122,7 +118,6 @@ inline Multithreading::Task *Multithreading::TaskGroup::RemoveFromQueue(TaskQueu
     return this;
 }
 
-// From src/Core/0x004D7EA0_Multithreading_TaskGroup_TaskGroup.cpp
 // FUNCTION: 0x004D7EA0
 Multithreading::TaskGroup::TaskGroup() : Task(0), tasks(0)
 {

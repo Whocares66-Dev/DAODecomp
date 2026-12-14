@@ -12,7 +12,6 @@ static inline __m128 SubtractPosition(__m128 target, __m128 start)
     return _mm_sub_ps(*targetValue, *startValue);
 }
 
-// From src/Animation/0x00A65B70_RootMotion_RootMotion.cpp
 // FUNCTION: 0x00A65B70
 RootMotion::RootMotion()
     : position(0.0f, 0.0f, 0.0f), baseOrientation(0.0f, 0.0f, 0.0f, 1.0f), currentOrientation(0.0f, 0.0f, 0.0f, 1.0f),
@@ -22,7 +21,6 @@ RootMotion::RootMotion()
 {
 }
 
-// From src/Animation/0x00A65BD0_RootMotion_Start.cpp
 // FUNCTION: 0x00A65BD0
 void RootMotion::Start(AnimClip *clip, const Math::Vector4f &pos, Quaternion *orientation, float rate)
 {
@@ -43,7 +41,6 @@ void RootMotion::Start(AnimClip *clip, const Math::Vector4f &pos, Quaternion *or
     yawScale = 1.0f;
 }
 
-// From src/Animation/0x00A65C80_RootMotion_Init.cpp
 // FUNCTION: 0x00A65C80
 void RootMotion::Init(const Math::Vector4f *src, const Math::Vector4f *orientation)
 {
@@ -52,7 +49,6 @@ void RootMotion::Init(const Math::Vector4f *src, const Math::Vector4f *orientati
     currentOrientation = baseOrientation;
 }
 
-// From src/Animation/0x00A65CF0_RootMotion_Reset.cpp
 // FUNCTION: 0x00A65CF0
 void RootMotion::Reset()
 {
@@ -67,7 +63,6 @@ void RootMotion::Reset()
     }
 }
 
-// From src/Animation/0x00A65D10_RootMotion_SetYawScale.cpp
 // FUNCTION: 0x00A65D10
 void RootMotion::SetYawScale(float scale)
 {
@@ -93,7 +88,6 @@ void RootMotion::SetYawScale(float scale)
     }
 }
 
-// From src/Animation/0x00A65E60_RootMotion_AddRotation.cpp
 // FUNCTION: 0x00A65E60
 void RootMotion::AddRotation(const Quaternion *rot)
 {
@@ -102,7 +96,6 @@ void RootMotion::AddRotation(const Quaternion *rot)
     currentOrientation = *Quaternion::Multiply(&tmp, *rot, currentOrientation);
 }
 
-// From src/Animation/0x00A65ED0_RootMotion_Update.cpp
 // FUNCTION: 0x00A65ED0
 bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int dt)
 {
@@ -197,7 +190,6 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
     return result;
 }
 
-// From src/Animation/0x00A661E0_RootMotion_Rebase.cpp
 // FUNCTION: 0x00A661E0
 void RootMotion::Rebase(Math::Vector4f *a, Math::Vector4f *b)
 {

@@ -19,7 +19,6 @@
 #include "CCObject.h"
 #include "Gff4/FieldIds.h"
 
-// From src/AI/0x0064B570_HostilityRow_HostilityRow.cpp
 // FUNCTION: 0x0064B570
 HostilityRow::HostilityRow()
 {
@@ -31,7 +30,6 @@ HostilityRow::HostilityRow()
 template __declspec(noinline) HostilityRow *const &ECBase::ECDynArray<HostilityRow *>::operator[](
     unsigned int index) const;
 
-// From src/AI/0x0064B5B0_HostilityRow_FindGroupIndex.cpp
 // FUNCTION: 0x0064B5B0
 int HostilityRow::FindGroupIndex(unsigned int group)
 {
@@ -60,7 +58,6 @@ int HostilityRow::FindGroupIndex(unsigned int group)
     return -1;
 }
 
-// From src/AI/0x0064B690_HostilityRow_Save.cpp
 // FUNCTION: 0x0064B690
 void HostilityRow::Save(Gff4::BlockRef *block)
 {
@@ -139,14 +136,11 @@ void GroupHostility::RefreshPerceptionForGroupChange(unsigned int groupA, unsign
     }
 }
 
-// From src/AI/0x0064B810_HostilityRow_IsHostileTo.cpp
 // FUNCTION: 0x0064B810
 int HostilityRow::IsHostileTo(unsigned int group)
 {
     return FindGroupIndex(group) != -1;
 }
-
-// From src/AI/0x0064B830_GroupHostility_FindHostilityRow.cpp
 
 static inline HostilityRow *&GetRow(ECBase::ECDynArray<HostilityRow *> *v, unsigned int pos)
 {
@@ -306,7 +300,6 @@ void GroupHostility::SaveHostility(Gff4::BlockRef *saveStruct)
     }
 }
 
-// From src/AI/0x0064BB10_HostilityRow_RemoveHostileGroup.cpp
 // FUNCTION: 0x0064BB10
 int HostilityRow::RemoveHostileGroup(unsigned int group)
 {
@@ -330,7 +323,6 @@ int GroupHostility::ForScript_IsObjectHostile(unsigned int a, unsigned int b)
     return IsCreatureHostile(first, second);
 }
 
-// From src/AI/0x0064BB80_HostilityRow_Clear.cpp
 // FUNCTION: 0x0064BB80
 void HostilityRow::Clear()
 {
@@ -345,7 +337,6 @@ void HostilityRow::Clear()
     }
 }
 
-// From src/AI/0x0064BC00_HostilityRow_AddHostileGroup.cpp
 // FUNCTION: 0x0064BC00
 int HostilityRow::AddHostileGroup(unsigned long group)
 {
@@ -375,7 +366,6 @@ int HostilityRow::AddHostileGroup(unsigned long group)
     return 1;
 }
 
-// From src/AI/0x0064BD20_HostilityRow_Load.cpp
 // FUNCTION: 0x0064BD20
 void HostilityRow::Load(Gff4::BlockRef *r)
 {
@@ -402,7 +392,6 @@ void HostilityRow::Load(Gff4::BlockRef *r)
     }
 }
 
-// From src/AI/0x0064BDA0_HostilityRow_DefineSaveStruct.cpp
 // FUNCTION: 0x0064BDA0
 void HostilityRow::DefineSaveStruct(Gff4::Template *schema, Gff4::RootedFile * /*file*/)
 {

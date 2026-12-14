@@ -31,7 +31,6 @@ bool Pathfinding::MapSearchEnvironment::IsDoorCell(unsigned int node)
     return grid->CellKind(node & 0xffff, node >> 16) == 7;
 }
 
-// From src/AI/0x00A455A0_Pathfinding_Grid_CanStepOnto.cpp
 // FUNCTION: 0x00A455A0
 bool Pathfinding::Grid::CanStepOnto(unsigned row, unsigned column)
 {
@@ -47,7 +46,6 @@ bool Pathfinding::Grid::CanStep(unsigned fromRow, unsigned fromColumn, unsigned 
            CellHeightDifference(fromRow, fromColumn, toRow, toColumn) <= s_maxStepHeight;
 }
 
-// From src/AI/0x00A45620_Pathfinding_SearchEnvironment_SearchEnvironment.cpp
 // FUNCTION: 0x00A45620 Pathfinding::SearchEnvironment::~SearchEnvironment
 
 // From
@@ -93,7 +91,6 @@ float Pathfinding::MapSuperAbstractionSearchEnvironment::Cost(unsigned from, uns
     return cost;
 }
 
-// From src/AI/0x00A457E0_Pathfinding_MapAbstractionSearchEnvironment_Cost.cpp
 // FUNCTION: 0x00A457E0
 float Pathfinding::MapAbstractionSearchEnvironment::Cost(unsigned int from, unsigned int to, unsigned int goal)
 {
@@ -162,7 +159,6 @@ Pathfinding::MapSearchEnvironment::MapSearchEnvironment(Pathfinding::Grid *grid,
     this->pathfinder = pathfinder;
 }
 
-// From src/AI/0x00A45AA0_Pathfinding_MapSearchEnvironment_Cost.cpp
 // FUNCTION: 0x00A45AA0
 float Pathfinding::MapSearchEnvironment::Cost(unsigned int from, unsigned int to, unsigned int goal)
 {

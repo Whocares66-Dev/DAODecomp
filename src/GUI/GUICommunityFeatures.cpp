@@ -126,7 +126,6 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::RetrieveScreenshotListMess
     return true;
 }
 
-// From src/GUI/0x00620910_GUI_GUICommunityFeatures_UploadCategoryOf.cpp
 // FUNCTION: 0x00620910
 int GUI::GUICommunityFeatures::UploadCategoryOf(int type)
 {
@@ -141,7 +140,6 @@ int GUI::GUICommunityFeatures::UploadCategoryOf(int type)
     return type == 0 ? 7 : 0;
 }
 
-// From src/GUI/0x00620940_GUI_GUICommunityFeatures_ScreenshotFolderOf.cpp
 // FUNCTION: 0x00620940
 const wchar_t *GUI::GUICommunityFeatures::ScreenshotFolderOf(int type)
 {
@@ -158,105 +156,90 @@ const wchar_t *GUI::GUICommunityFeatures::ScreenshotFolderOf(int type)
     }
 }
 
-// From src/GUI/0x00620980_GUI_GUICommunityFeatures_IsAchievementShot.cpp
 // FUNCTION: 0x00620980
 bool __cdecl GUI::GUICommunityFeatures::IsAchievementShot(GUIScreenshotInfo *info)
 {
     return info->category == 1;
 }
 
-// From src/GUI/0x006209A0_GUI_GUICommunityFeatures_IsPlayerShot.cpp
 // FUNCTION: 0x006209A0
 bool __cdecl GUI::GUICommunityFeatures::IsPlayerShot(GUIScreenshotInfo *info)
 {
     return info->category == 0;
 }
 
-// From src/GUI/0x006209B0_GUI_GUICommunityFeatures_IsStoryShot.cpp
 // FUNCTION: 0x006209B0
 bool __cdecl GUI::GUICommunityFeatures::IsStoryShot(GUIScreenshotInfo *info)
 {
     return info->category == 2;
 }
 
-// From src/Messaging/0x006209D0_RetrieveAchievementListMessage_Create.cpp
 // FUNCTION: 0x006209D0
 Messages::Message *RetrieveAchievementListMessage::Create()
 {
     return new RetrieveAchievementListMessage();
 }
 
-// From src/Messaging/0x00620A30_RetrieveAchievementInfoMessage_Create.cpp
 // FUNCTION: 0x00620A30
 Messages::Message *RetrieveAchievementInfoMessage::Create()
 {
     return new RetrieveAchievementInfoMessage();
 }
 
-// From src/Messaging/0x00620AB0_ClearAchievementStatusMessage_Create.cpp
 // FUNCTION: 0x00620AB0
 Messages::Message *ClearAchievementStatusMessage::Create()
 {
     return new ClearAchievementStatusMessage();
 }
 
-// From src/Messaging/0x00620B30_RetrieveScreenshotListMessage_Create.cpp
 // FUNCTION: 0x00620B30
 Messages::Message *RetrieveScreenshotListMessage::Create()
 {
     return new RetrieveScreenshotListMessage();
 }
 
-// From src/Messaging/0x00620B90_SelectScreenshotMessage_Create.cpp
 // FUNCTION: 0x00620B90
 Messages::Message *SelectScreenshotMessage::Create()
 {
     return new SelectScreenshotMessage();
 }
 
-// From src/Messaging/0x00620C10_UploadSelectedScreenshotsMessage_Create.cpp
 // FUNCTION: 0x00620C10
 Messages::Message *UploadSelectedScreenshotsMessage::Create()
 {
     return new UploadSelectedScreenshotsMessage();
 }
 
-// From src/Messaging/0x00620C70_DeleteSelectedScreenshotsMessage_Create.cpp
 // FUNCTION: 0x00620C70
 Messages::Message *DeleteSelectedScreenshotsMessage::Create()
 {
     return new DeleteSelectedScreenshotsMessage();
 }
 
-// From src/Messaging/0x00620CD0_UnselectAllScreenshotsMessage_Create.cpp
 // FUNCTION: 0x00620CD0
 Messages::Message *UnselectAllScreenshotsMessage::Create()
 {
     return new UnselectAllScreenshotsMessage();
 }
 
-// From src/Messaging/0x00620D30_ScreenshotInfoChangedMessage_Create.cpp
 // FUNCTION: 0x00620D30
 Messages::Message *ScreenshotInfoChangedMessage::Create()
 {
     return new ScreenshotInfoChangedMessage();
 }
 
-// From src/Messaging/0x00620DB0_GUICanDeleteSSMessage_Create.cpp
 // FUNCTION: 0x00620DB0
 Messages::Message *GUICanDeleteSSMessage::Create()
 {
     return new GUICanDeleteSSMessage();
 }
 
-// From src/Messaging/0x00620E30_FilterScreenshotListMessage_Create.cpp
 // FUNCTION: 0x00620E30
 Messages::Message *FilterScreenshotListMessage::Create()
 {
     return new FilterScreenshotListMessage();
 }
 
-// From src/Messaging/0x00620EB0_LoadScreenshotInfoMessage_Create.cpp
 // FUNCTION: 0x00620EB0
 Messages::Message *LoadScreenshotInfoMessage::Create()
 {
@@ -265,28 +248,24 @@ Messages::Message *LoadScreenshotInfoMessage::Create()
 
 Messages::ClassInfo RetrieveAchievementListMessage::s_classInfo = {-1, 0};
 
-// From src/Messaging/0x00620F30_RetrieveAchievementListMessage_GetType.cpp
 // FUNCTION: 0x00620F30
 Messages::ClassInfo *RetrieveAchievementListMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00620F60_RetrieveAchievementListMessage_Clone.cpp
 // FUNCTION: 0x00620F60
 Messages::Message *RetrieveAchievementListMessage::Clone()
 {
     return new RetrieveAchievementListMessage(*this);
 }
 
-// From src/Messaging/0x00620FD0_RetrieveAchievementListMessage_InitType.cpp
 // FUNCTION: 0x00620FD0
 void RetrieveAchievementListMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00620FF0_RetrieveAchievementListMessage_GetName.cpp
 // FUNCTION: 0x00620FF0
 ECBase::ECString *RetrieveAchievementListMessage::GetName()
 {
@@ -294,28 +273,24 @@ ECBase::ECString *RetrieveAchievementListMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00621060_RetrieveAchievementInfoMessage_GetType.cpp
 // FUNCTION: 0x00621060
 Messages::ClassInfo *RetrieveAchievementInfoMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00621090_RetrieveAchievementInfoMessage_Clone.cpp
 // FUNCTION: 0x00621090
 Messages::Message *RetrieveAchievementInfoMessage::Clone()
 {
     return new RetrieveAchievementInfoMessage(*this);
 }
 
-// From src/Messaging/0x00621100_RetrieveAchievementInfoMessage_InitType.cpp
 // FUNCTION: 0x00621100
 void RetrieveAchievementInfoMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00621120_RetrieveAchievementInfoMessage_GetName.cpp
 // FUNCTION: 0x00621120
 ECBase::ECString *RetrieveAchievementInfoMessage::GetName()
 {
@@ -329,28 +304,24 @@ void RetrieveAchievementInfoMessage::Read(Messages::DataStream *stream)
     stream->ReadInt32(&achievementIndex);
 }
 
-// From src/Messaging/0x00621190_ClearAchievementStatusMessage_GetType.cpp
 // FUNCTION: 0x00621190
 Messages::ClassInfo *ClearAchievementStatusMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x006211C0_ClearAchievementStatusMessage_Clone.cpp
 // FUNCTION: 0x006211C0
 Messages::Message *ClearAchievementStatusMessage::Clone()
 {
     return new ClearAchievementStatusMessage(*this);
 }
 
-// From src/Messaging/0x00621230_ClearAchievementStatusMessage_InitType.cpp
 // FUNCTION: 0x00621230
 void ClearAchievementStatusMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00621250_ClearAchievementStatusMessage_GetName.cpp
 // FUNCTION: 0x00621250
 ECBase::ECString *ClearAchievementStatusMessage::GetName()
 {
@@ -364,28 +335,24 @@ void ClearAchievementStatusMessage::Read(Messages::DataStream *stream)
     stream->ReadInt32(&achievementIndex);
 }
 
-// From src/Messaging/0x006212C0_RetrieveScreenshotListMessage_GetType.cpp
 // FUNCTION: 0x006212C0
 Messages::ClassInfo *RetrieveScreenshotListMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x006212F0_RetrieveScreenshotListMessage_Clone.cpp
 // FUNCTION: 0x006212F0
 Messages::Message *RetrieveScreenshotListMessage::Clone()
 {
     return new RetrieveScreenshotListMessage(*this);
 }
 
-// From src/Messaging/0x00621360_RetrieveScreenshotListMessage_InitType.cpp
 // FUNCTION: 0x00621360
 void RetrieveScreenshotListMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00621380_RetrieveScreenshotListMessage_GetName.cpp
 // FUNCTION: 0x00621380
 ECBase::ECString *RetrieveScreenshotListMessage::GetName()
 {
@@ -393,28 +360,24 @@ ECBase::ECString *RetrieveScreenshotListMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x006213F0_SelectScreenshotMessage_GetType.cpp
 // FUNCTION: 0x006213F0
 Messages::ClassInfo *SelectScreenshotMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00621420_SelectScreenshotMessage_Clone.cpp
 // FUNCTION: 0x00621420
 Messages::Message *SelectScreenshotMessage::Clone()
 {
     return new SelectScreenshotMessage(*this);
 }
 
-// From src/Messaging/0x00621490_SelectScreenshotMessage_InitType.cpp
 // FUNCTION: 0x00621490
 void SelectScreenshotMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x006214B0_SelectScreenshotMessage_Read.cpp
 // FUNCTION: 0x006214B0
 void SelectScreenshotMessage::Read(Messages::DataStream *s)
 {
@@ -422,7 +385,6 @@ void SelectScreenshotMessage::Read(Messages::DataStream *s)
     s->ReadBool(&this->isSelected);
 }
 
-// From src/Messaging/0x006214E0_SelectScreenshotMessage_GetName.cpp
 // FUNCTION: 0x006214E0
 ECBase::ECString *SelectScreenshotMessage::GetName()
 {
@@ -430,28 +392,24 @@ ECBase::ECString *SelectScreenshotMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00621550_UploadSelectedScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00621550
 Messages::ClassInfo *UploadSelectedScreenshotsMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00621580_UploadSelectedScreenshotsMessage_Clone.cpp
 // FUNCTION: 0x00621580
 Messages::Message *UploadSelectedScreenshotsMessage::Clone()
 {
     return new UploadSelectedScreenshotsMessage(*this);
 }
 
-// From src/Messaging/0x006215F0_UploadSelectedScreenshotsMessage_InitType.cpp
 // FUNCTION: 0x006215F0
 void UploadSelectedScreenshotsMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00621610_UploadSelectedScreenshotsMessage_GetName.cpp
 // FUNCTION: 0x00621610
 ECBase::ECString *UploadSelectedScreenshotsMessage::GetName()
 {
@@ -459,28 +417,24 @@ ECBase::ECString *UploadSelectedScreenshotsMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00621680_DeleteSelectedScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x00621680
 Messages::ClassInfo *DeleteSelectedScreenshotsMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x006216B0_DeleteSelectedScreenshotsMessage_Clone.cpp
 // FUNCTION: 0x006216B0
 Messages::Message *DeleteSelectedScreenshotsMessage::Clone()
 {
     return new DeleteSelectedScreenshotsMessage(*this);
 }
 
-// From src/Messaging/0x00621720_DeleteSelectedScreenshotsMessage_InitType.cpp
 // FUNCTION: 0x00621720
 void DeleteSelectedScreenshotsMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00621740_DeleteSelectedScreenshotsMessage_GetName.cpp
 // FUNCTION: 0x00621740
 ECBase::ECString *DeleteSelectedScreenshotsMessage::GetName()
 {
@@ -488,28 +442,24 @@ ECBase::ECString *DeleteSelectedScreenshotsMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x006217B0_UnselectAllScreenshotsMessage_GetType.cpp
 // FUNCTION: 0x006217B0
 Messages::ClassInfo *UnselectAllScreenshotsMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x006217E0_UnselectAllScreenshotsMessage_Clone.cpp
 // FUNCTION: 0x006217E0
 Messages::Message *UnselectAllScreenshotsMessage::Clone()
 {
     return new UnselectAllScreenshotsMessage(*this);
 }
 
-// From src/Messaging/0x00621850_UnselectAllScreenshotsMessage_InitType.cpp
 // FUNCTION: 0x00621850
 void UnselectAllScreenshotsMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00621870_UnselectAllScreenshotsMessage_GetName.cpp
 // FUNCTION: 0x00621870
 ECBase::ECString *UnselectAllScreenshotsMessage::GetName()
 {
@@ -517,28 +467,24 @@ ECBase::ECString *UnselectAllScreenshotsMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x006218E0_ScreenshotInfoChangedMessage_GetType.cpp
 // FUNCTION: 0x006218E0
 Messages::ClassInfo *ScreenshotInfoChangedMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00621910_ScreenshotInfoChangedMessage_Clone.cpp
 // FUNCTION: 0x00621910
 Messages::Message *ScreenshotInfoChangedMessage::Clone()
 {
     return new ScreenshotInfoChangedMessage(*this);
 }
 
-// From src/Messaging/0x00621980_ScreenshotInfoChangedMessage_InitType.cpp
 // FUNCTION: 0x00621980
 void ScreenshotInfoChangedMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x006219A0_ScreenshotInfoChangedMessage_GetName.cpp
 // FUNCTION: 0x006219A0
 ECBase::ECString *ScreenshotInfoChangedMessage::GetName()
 {
@@ -552,14 +498,12 @@ void ScreenshotInfoChangedMessage::Read(Messages::DataStream *stream)
     stream->ReadInt32(&screenshotIndex);
 }
 
-// From src/Messaging/0x00621A10_GUICanDeleteSSMessage_GetType.cpp
 // FUNCTION: 0x00621A10
 Messages::ClassInfo *GUICanDeleteSSMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00621A40_GUICanDeleteSSMessage_Clone.cpp
 // FUNCTION: 0x00621A40
 Messages::Message *GUICanDeleteSSMessage::Clone()
 {
@@ -568,14 +512,12 @@ Messages::Message *GUICanDeleteSSMessage::Clone()
     return result;
 }
 
-// From src/Messaging/0x00621AB0_GUICanDeleteSSMessage_InitType.cpp
 // FUNCTION: 0x00621AB0
 void GUICanDeleteSSMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00621AD0_GUICanDeleteSSMessage_GetName.cpp
 // FUNCTION: 0x00621AD0
 ECBase::ECString *GUICanDeleteSSMessage::GetName()
 {
@@ -589,28 +531,24 @@ void GUICanDeleteSSMessage::Read(Messages::DataStream *stream)
     stream->ReadBool(&confirmed);
 }
 
-// From src/Messaging/0x00621B40_FilterScreenshotListMessage_GetType.cpp
 // FUNCTION: 0x00621B40
 Messages::ClassInfo *FilterScreenshotListMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00621B70_FilterScreenshotListMessage_Clone.cpp
 // FUNCTION: 0x00621B70
 Messages::Message *FilterScreenshotListMessage::Clone()
 {
     return new FilterScreenshotListMessage(*this);
 }
 
-// From src/Messaging/0x00621BE0_FilterScreenshotListMessage_InitType.cpp
 // FUNCTION: 0x00621BE0
 void FilterScreenshotListMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00621C00_FilterScreenshotListMessage_GetName.cpp
 // FUNCTION: 0x00621C00
 ECBase::ECString *FilterScreenshotListMessage::GetName()
 {
@@ -624,28 +562,24 @@ void FilterScreenshotListMessage::Read(Messages::DataStream *stream)
     stream->ReadInt32(&filterType);
 }
 
-// From src/Messaging/0x00621C70_LoadScreenshotInfoMessage_GetType.cpp
 // FUNCTION: 0x00621C70
 Messages::ClassInfo *LoadScreenshotInfoMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00621CA0_LoadScreenshotInfoMessage_Clone.cpp
 // FUNCTION: 0x00621CA0
 Messages::Message *LoadScreenshotInfoMessage::Clone()
 {
     return new LoadScreenshotInfoMessage(*this);
 }
 
-// From src/Messaging/0x00621D10_LoadScreenshotInfoMessage_InitType.cpp
 // FUNCTION: 0x00621D10
 void LoadScreenshotInfoMessage::InitType()
 {
     StaticClassInfo();
 }
 
-// From src/Messaging/0x00621D30_LoadScreenshotInfoMessage_GetName.cpp
 // FUNCTION: 0x00621D30
 ECBase::ECString *LoadScreenshotInfoMessage::GetName()
 {
@@ -709,7 +643,6 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::ClearAchievementStatusMess
     return false;
 }
 
-// From src/GUI/0x006220A0_GUI_GUICommunityFeatures_UpdateAchievementText.cpp
 // FUNCTION: 0x006220A0
 void GUI::GUICommunityFeatures::UpdateAchievementText()
 {
@@ -765,7 +698,6 @@ void GUI::GUIScreenshotInfo::Init(const ECBase::ECString &filenameValue, const E
     category = 0;
 }
 
-// From src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp
 // FUNCTION: 0x00622A00
 void GUI::GUICommunityFeatures::GUIAchievementInfo::Init(OnlineFeatures::Achievement *record)
 {
@@ -942,7 +874,6 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::GUICanDeleteSSMessage &mes
     return true;
 }
 
-// From src/GUI/0x00623880_GUI_GUICommunityFeatures_ApplyFilter.cpp
 // FUNCTION: 0x00623880
 void GUI::GUICommunityFeatures::ApplyFilter(int filter)
 {
@@ -1081,7 +1012,6 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::FilterScreenshotListMessag
 
 // FUNCTION: 0x00624D80 SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// From src/GUI/0x00624E00_GUI_GUICommunityFeatures_GUICommunityFeatures.cpp
 // FUNCTION: 0x00624E00
 GUI::GUICommunityFeatures::~GUICommunityFeatures()
 {
@@ -1165,7 +1095,6 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::RetrieveAchievementListMes
     return true;
 }
 
-// From src/GUI/0x00625390_GUI_GUICommunityFeatures_OnShow.cpp
 // FUNCTION: 0x00625390
 void GUI::GUICommunityFeatures::OnShow()
 {
@@ -1182,7 +1111,6 @@ void GUI::GUICommunityFeatures::OnShow()
     GUIScene::OnShow();
 }
 
-// From src/GUI/0x006256E0_GUI_GUICommunityFeatures_ClearScreenshots.cpp
 // FUNCTION: 0x006256E0
 void GUI::GUICommunityFeatures::ClearScreenshots()
 {
@@ -1191,7 +1119,6 @@ void GUI::GUICommunityFeatures::ClearScreenshots()
     screenshotCount.Set(0);
 }
 
-// From src/GUI/0x006257A0_GUI_GUICommunityFeatures_Clone.cpp
 // FUNCTION: 0x006257A0
 SmartData::SmartObject *GUI::GUICommunityFeatures::Clone()
 {
@@ -1237,7 +1164,6 @@ void GUI::GUICommunityFeatures::RefreshData()
     ApplyFilter(g_ClientOptions->screenshotFilterOption.Get());
 }
 
-// From src/GUI/0x006264D0_GUI_GUICommunityFeatures_ReadScreenshotInfoAt.cpp
 // FUNCTION: 0x00625BD0 MessageFactoryRegistry::RegisterText<RetrieveAchievementListMessage>
 // FUNCTION: 0x00625C90 MessageFactoryRegistry::RegisterText<RetrieveAchievementInfoMessage>
 // FUNCTION: 0x00625D50 MessageFactoryRegistry::RegisterText<ClearAchievementStatusMessage>
@@ -1345,7 +1271,6 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::LoadScreenshotInfoMessage 
     return true;
 }
 
-// From src/GUI/0x00626D00_GUI_GUICommunityFeatures_ReadPendingScreenshot.cpp
 // FUNCTION: 0x00626D00
 void GUI::GUICommunityFeatures::ReadPendingScreenshot()
 {
@@ -1391,7 +1316,6 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
     pendingUploadFileName.Assign(L"");
 }
 
-// From src/GUI/0x00627370_GUI_GUICommunityFeatures_Close.cpp
 // FUNCTION: 0x00627370
 void GUI::GUICommunityFeatures::Close()
 {
@@ -1401,7 +1325,6 @@ void GUI::GUICommunityFeatures::Close()
     screenshotFilters.GetValueAddress()->DestroyAll(0);
 }
 
-// From src/GUI/0x006273A0_GUI_GUICommunityFeatures_GUICommunityFeatures.cpp
 // FUNCTION: 0x006273A0
 GUI::GUICommunityFeatures::GUICommunityFeatures()
     : GUIScene(L"GUICommunityFeatures", L"GUICommunityFeatures", 6, 0, 0x22), attr0c0(L""), attr0e8(0), attr0f8(0),
@@ -1435,7 +1358,6 @@ GUI::GUICommunityFeatures::GUICommunityFeatures()
     attr194.GetValueAddress()->Assign(L"SECRET");
 }
 
-// From src/GUI/0x00627C70_GUI_GUICommunityFeatures_RegisterMessageHandlers.cpp
 // FUNCTION: 0x006221D0 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,ClearAchievementStatusMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
 
 // FUNCTION: 0x00622250 MessageRegistry::RegisterHandler<GUI::GUICommunityFeatures,RetrieveScreenshotListMessage,{GUI::GUICommunityFeatures::HandleMessage,0}>
@@ -1501,7 +1423,6 @@ void GUI::GUICommunityFeatures::RegisterMessageHandlers()
                           &GUI::GUICommunityFeatures::HandleMessage>();
 }
 
-// From src/GUI/0x00627D00_GUI_GUICommunityFeatures_RegisterClass.cpp
 // FUNCTION: 0x00627D00
 void GUI::GUICommunityFeatures::RegisterClass()
 {

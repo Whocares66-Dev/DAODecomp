@@ -97,7 +97,6 @@ Math::Vector4f CameraControllerExplore::GetFocusOffset()
     return Math::Vector4f(_mm_add_ps(panOffset.v, dragPanOffset.v));
 }
 
-// From src/Camera/0x0076EBE0_ObjectScreenPosition.cpp
 // FUNCTION: 0x0076EBE0
 unsigned char CameraControllerExplore::ObjectScreenPosition(CCObject *object, const Math::Vector4f *offset)
 {
@@ -148,7 +147,6 @@ void CameraControllerExplore::SendCameraTelemetry()
     usageSeconds = 0;
 }
 
-// From src/Camera/0x0076EE00_Camera_VectorEase_Start.cpp
 // FUNCTION: 0x0076EE00
 void Camera::VectorEase::Start(const Math::Vector4f &from, const Math::Vector4f &to, float seconds)
 {
@@ -168,7 +166,6 @@ void Camera::VectorEase::Start(const Math::Vector4f &from, const Math::Vector4f 
     }
 }
 
-// From src/Core/0x0076EE60_Math_SineEaseVector.cpp
 // FUNCTION: 0x0076EE60
 Math::Vector4f *Math::SineEase::EaseVector(Math::Vector4f *out, const __m128 *from, const Math::Vector4f *to, float t)
 {
@@ -331,7 +328,6 @@ void CameraControllerExplore::UpdatePitch(float dt)
     keptPitchDegrees = 65505.0f;
 }
 
-// From src/Camera/0x0076F380_CameraControllerExplore_IsTacticalViewClear.cpp
 // FUNCTION: 0x0076F380
 bool CameraControllerExplore::IsTacticalViewClear(bool wide)
 {
@@ -460,7 +456,6 @@ bool CameraControllerExplore::IsCameraAboveRoofCutoff()
     return diff.z > roofCutoffHeight;
 }
 
-// From src/Camera/0x0076F720_Camera_GetCurrentAreaChunkManager.cpp
 // FUNCTION: 0x0076F720
 EC::ChunkManager *__fastcall Camera::GetCurrentAreaChunkManager(CameraControllerExplore *)
 {
@@ -506,7 +501,6 @@ void CameraControllerExplore::UpdateUsageStats(float dt)
     }
 }
 
-// From src/Camera/0x0076F7F0_Camera_VectorEase_Update.cpp
 // FUNCTION: 0x0076F7F0
 void Camera::VectorEase::Update(float dt)
 {
@@ -1159,7 +1153,6 @@ ActivePartyList::~ActivePartyList()
     DeleteAll(false);
 }
 
-// From src/Camera/0x00770FF0_CameraControllerExplore_ResetBehind.cpp
 // FUNCTION: 0x00770FF0
 void CameraControllerExplore::ResetBehind()
 {

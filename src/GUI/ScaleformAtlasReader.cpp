@@ -7,7 +7,6 @@
 #include "ECBase/ECDynArray.h"
 #include "WideStringStream.h"
 
-// From src/GUI/0x005265E0_ScaleformAtlasReader_ScaleformAtlasReader.cpp
 // FUNCTION: 0x005265E0
 ScaleformAtlasReader::ScaleformAtlasReader(const ECBase::ECString &xmlName, GUI::ScaleformAtlas *atlas,
                                            ECBase::ECDynArray<ECBase::ECString> *textureNames)
@@ -17,7 +16,6 @@ ScaleformAtlasReader::ScaleformAtlasReader(const ECBase::ECString &xmlName, GUI:
     this->textureNames = textureNames;
 }
 
-// From src/GUI/0x00526620_ScaleformAtlasReader_ScaleformAtlasReader.cpp
 // FUNCTION: 0x00526620
 ScaleformAtlasReader::~ScaleformAtlasReader()
 {
@@ -36,10 +34,8 @@ bool ScaleformAtlasReader::ParseAtlas()
 // FUNCTION: 0x00526790 std::list<std::pair<ECBase::ECString const,GUI::AtlasEntry> >::_Incsize
 // FUNCTION: 0x00526830 stdext::_Hash<ECBase::ECString,GUI::AtlasEntry>::insert
 
-// From src/GUI/0x00526DE0_ScaleformAtlasMap_Insert.cpp
 // FUNCTION: 0x00526DE0 ECBase::ECHashMap<ECBase::ECString, GUI::AtlasEntry>::Insert
 
-// From src/GUI/0x00526E80_ScaleformAtlasReader_StartElement.cpp
 // FUNCTION: 0x00526E80
 void ScaleformAtlasReader::StartElement(const ECBase::ECString &elementName, Online::NameValueMap &attributes)
 {

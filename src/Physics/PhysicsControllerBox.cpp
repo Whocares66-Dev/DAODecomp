@@ -134,7 +134,6 @@ void Physics::PhysicsControllerCapsule::ReportSceneChanged()
     s->mutex.Unlock();
 }
 
-// From src/Physics/0x00837E50_Physics_PhysicsControllerCapsule_GetRadius.cpp
 // FUNCTION: 0x00837E50
 float Physics::PhysicsControllerCapsule::GetRadius()
 {
@@ -149,7 +148,6 @@ float Physics::PhysicsControllerCapsule::GetRadius()
     return r;
 }
 
-// From src/Physics/0x00837EA0_Physics_PhysicsControllerCapsule_SetRadius.cpp
 // FUNCTION: 0x00837EA0
 bool Physics::PhysicsControllerCapsule::SetRadius(float r)
 {
@@ -164,7 +162,6 @@ bool Physics::PhysicsControllerCapsule::SetRadius(float r)
     return result;
 }
 
-// From src/Physics/0x00837F00_Physics_PhysicsControllerCapsule_GetHeight.cpp
 // FUNCTION: 0x00837F00
 float Physics::PhysicsControllerCapsule::GetHeight()
 {
@@ -179,7 +176,6 @@ float Physics::PhysicsControllerCapsule::GetHeight()
     return h;
 }
 
-// From src/Physics/0x00837F50_Physics_PhysicsControllerCapsule_SetHeight.cpp
 // FUNCTION: 0x00837F50
 bool Physics::PhysicsControllerCapsule::SetHeight(float h)
 {
@@ -305,7 +301,6 @@ static inline bool HasControllerFlag(unsigned int flags, NxControllerFlag flag)
     return (static_cast<unsigned char>(flags) & flag) != 0;
 }
 
-// From src/Physics/0x00838240_Physics_PhysicsControllerCapsule_Move.cpp
 // FUNCTION: 0x00838240
 void Physics::PhysicsControllerCapsule::Move(const Math::Vector4f &displacement, unsigned int activeGroups,
                                              float minDistance, unsigned int &collisionFlags, float sharpness,
@@ -336,7 +331,6 @@ void Physics::PhysicsControllerCapsule::Move(const Math::Vector4f &displacement,
     }
 }
 
-// From src/Physics/0x00838310_Physics_PhysicsControllerCapsule_SetPosition.cpp
 // FUNCTION: 0x00838310
 bool Physics::PhysicsControllerCapsule::SetPosition(const float *pos)
 {
@@ -410,7 +404,6 @@ int Physics::PhysicsControllerCapsule::GetInteraction()
     return result;
 }
 
-// From src/Physics/0x00838500_Physics_PhysicsControllerBox_GetExtents.cpp
 // FUNCTION: 0x00838500
 NxVec3 Physics::PhysicsControllerBox::GetExtents()
 {
@@ -422,8 +415,6 @@ NxVec3 Physics::PhysicsControllerBox::GetExtents()
     owner->mutex.Unlock();
     return Physics::ToNxVec3(extents.get());
 }
-
-// From src/Physics/0x00838580_Physics_PhysicsControllerBox_SetExtents.cpp
 
 namespace Physics
 {
@@ -441,7 +432,6 @@ bool PhysicsControllerBox::SetExtents(float *extents)
 
 } // namespace Physics
 
-// From src/Physics/0x008385F0_Physics_PhysicsControllerCapsule_SetTrigger.cpp
 // FUNCTION: 0x008385F0
 void Physics::PhysicsControllerCapsule::SetTrigger(bool trigger)
 {

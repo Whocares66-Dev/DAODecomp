@@ -10,8 +10,6 @@
 
 void *__cdecl operator new(unsigned int);
 
-// From src/Physics/0x0083A620_Physics_Joint_GetActors.cpp
-
 namespace Physics
 {
 // FUNCTION: 0x0083A620
@@ -34,7 +32,6 @@ void Joint::GetActors(IPhysicsActor **out1, IPhysicsActor **out2)
 } // namespace Physics
 // FUNCTION: 0x0083A680 Physics::IPhysicsJoint::~IPhysicsJoint
 
-// From src/Physics/0x0083A6B0_Physics_Joint_Joint.cpp
 // FUNCTION: 0x0083A6B0
 Physics::Joint::Joint(NxJoint *joint)
 {
@@ -42,7 +39,6 @@ Physics::Joint::Joint(NxJoint *joint)
     joint->userData = this;
 }
 
-// From src/Physics/0x0083A6D0_Physics_Joint_Joint.cpp
 // FUNCTION: 0x0083A6D0
 Physics::Joint::~Joint()
 {
@@ -50,8 +46,6 @@ Physics::Joint::~Joint()
 }
 
 // FUNCTION: 0x0083A740 Physics::Joint::`scalar deleting destructor'
-
-// From src/Physics/0x0083A760_Physics_Joint_SetProperty.cpp
 
 namespace Physics
 {

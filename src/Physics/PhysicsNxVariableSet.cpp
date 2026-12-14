@@ -11,7 +11,6 @@
 #include "Physics/PhysicsNxClothVariableSet.h"
 #include "Physics/PhysicsUserRecord.h"
 
-// From src/Physics/0x00838700_Physics_PhysicsNxClothVariableSet_Apply.cpp
 // FUNCTION: 0x00838700
 template <> void Physics::PhysicsNxClothVariableSet<float>::Apply()
 {

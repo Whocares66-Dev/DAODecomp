@@ -9,7 +9,6 @@
 #include "General/Token.h"
 #include "SmartData/TokenManager.h"
 
-// From src/Rendering/0x0086FE10_D3DDriver_D3DViewport_Apply.cpp
 // FUNCTION: 0x0086FE10
 void D3DDriver::D3DViewport::Apply()
 {
@@ -19,7 +18,6 @@ void D3DDriver::D3DViewport::Apply()
     w->device->SetViewport((const D3DVIEWPORT9 *)&left);
 }
 
-// From src/Rendering/0x0086FE50_D3DDriver_D3DViewport_Set.cpp
 // FUNCTION: 0x0086FE50
 void D3DDriver::D3DViewport::Set(int x, int y, int width, int height, float minZ, float maxZ)
 {
@@ -31,7 +29,6 @@ void D3DDriver::D3DViewport::Set(int x, int y, int width, int height, float minZ
     this->height = height;
 }
 
-// From src/Rendering/0x0086FE80_D3DDriver_D3DViewport_D3DViewport.cpp
 // FUNCTION: 0x0086FE80
 D3DDriver::D3DViewport::D3DViewport()
 {
@@ -77,7 +74,6 @@ float D3DDriver::D3DViewport::GetMax()
     return maxDepth.f;
 }
 
-// From src/Core/0x0086FEA0_General_Token_Token.cpp
 // FUNCTION: 0x0086FEA0 General::Token::~Token
 
 // Force emission of the inline destructor for the per-file byte verifier.

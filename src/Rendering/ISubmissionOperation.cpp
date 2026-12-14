@@ -60,7 +60,6 @@ inline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
 
 } // namespace Graphics
 
-// From src/Rendering/0x0046F080_Renderer_SubmissionStage_SetKeepCopy.cpp
 // FUNCTION: 0x0046F080
 void Renderer::SubmissionStage::SetKeepCopy(bool keep)
 {
@@ -72,14 +71,12 @@ void Renderer::SubmissionStage::SetKeepCopy(bool keep)
     stageFlags &= ~8u;
 }
 
-// From src/Rendering/0x0046F0A0_Renderer_SubmissionStage_KeepsCopy.cpp
 // FUNCTION: 0x0046F0A0
 bool Renderer::SubmissionStage::KeepsCopy() const
 {
     return (stageFlags & 0x08) ? true : false;
 }
 
-// From src/Rendering/0x0046F0B0_Renderer_SubmissionStage_SetForceDraw.cpp
 // FUNCTION: 0x0046F0B0
 void Renderer::SubmissionStage::SetForceDraw(bool force)
 {
@@ -91,7 +88,6 @@ void Renderer::SubmissionStage::SetForceDraw(bool force)
     stageFlags &= ~0x20u;
 }
 
-// From src/Rendering/0x0046F0D0_Renderer_SubmissionStage_HasIncludes.cpp
 // FUNCTION: 0x0046F0D0
 bool Renderer::SubmissionStage::HasIncludes()
 {
@@ -111,7 +107,6 @@ Renderer::ISubmissionOperation::ISubmissionOperation(int phase)
 // src/Rendering/0x0046F100_Renderer_ISubmissionOperation_ISubmissionOperation.cpp
 // FUNCTION: 0x0046F100 Renderer::ISubmissionOperation::~ISubmissionOperation
 
-// From src/Rendering/0x0046F110_Renderer_SubmissionStage_SetCondition.cpp
 // FUNCTION: 0x0046F110
 void Renderer::SubmissionStage::SetCondition(ISubmissionSwitch *cond)
 {
@@ -134,7 +129,6 @@ Renderer::SOSemanticOverride::SOSemanticOverride(wchar_t *semantic) : ISubmissio
     semanticId = Graphics::MaterialSemantic::NameToId(name);
 }
 
-// From src/Rendering/0x0046F1E0_Renderer_SOSemanticOverride_ExecuteOnObject.cpp
 // FUNCTION: 0x0046F1E0
 void Renderer::SOSemanticOverride::ExecuteOnObject(Graphics::IRenderableNode *object)
 {
@@ -213,14 +207,12 @@ Renderer::SOFBEffectEventTrigger::SOFBEffectEventTrigger(int kind, int event) : 
     this->eventId = event;
 }
 
-// From src/Rendering/0x0046F440_Renderer_SOFBEffectEventTrigger_Execute.cpp
 // FUNCTION: 0x0046F440
 void Renderer::SOFBEffectEventTrigger::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
     ::Renderer::FrameBufferEffects::TriggerEvent(this->eventId);
 }
 
-// From src/Rendering/0x0046F450_Renderer_SODistanceSort_SODistanceSort.cpp
 // FUNCTION: 0x0046F450
 Renderer::SODistanceSort::SODistanceSort(int farthest) : ISubmissionOperation(0), farthest(farthest)
 {
@@ -240,7 +232,6 @@ float __cdecl Renderer::SODistanceSort::DistanceSquaredToEye(Graphics::IRenderab
     return dist;
 }
 
-// From src/Rendering/0x0046F4F0_Renderer_SOMaterialSort_SOMaterialSort.cpp
 // FUNCTION: 0x0046F4F0
 Renderer::SOMaterialSort::SOMaterialSort() : ISubmissionOperation(0)
 {
@@ -254,7 +245,6 @@ Renderer::SOSMStartPartition::SOSMStartPartition(int partition) : ISubmissionOpe
     this->partition = partition;
 }
 
-// From src/Rendering/0x0046F530_Renderer_SOSMStartPartition_Execute.cpp
 // FUNCTION: 0x0046F530
 void Renderer::SOSMStartPartition::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
@@ -268,7 +258,6 @@ Renderer::SOSMStopPartition::SOSMStopPartition() : ISubmissionOperation(2)
 {
 }
 
-// From src/Rendering/0x0046F560_Renderer_SOSMStopPartition_Execute.cpp
 // FUNCTION: 0x0046F560
 void Renderer::SOSMStopPartition::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
@@ -282,7 +271,6 @@ Renderer::SOSMRenderFadedSpeedTrees::SOSMRenderFadedSpeedTrees() : ISubmissionOp
 {
 }
 
-// From src/Rendering/0x0046F590_Renderer_SOSMRenderFadedSpeedTrees_Execute.cpp
 // FUNCTION: 0x0046F590
 void Renderer::SOSMRenderFadedSpeedTrees::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
@@ -297,7 +285,6 @@ Renderer::SOSMBlurPartition::SOSMBlurPartition(int partition) : ISubmissionOpera
     this->partition = partition;
 }
 
-// From src/Rendering/0x0046F5C0_Renderer_SOSMBlurPartition_Execute.cpp
 // FUNCTION: 0x0046F5C0
 void Renderer::SOSMBlurPartition::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
@@ -317,7 +304,6 @@ Renderer::SOSMBindBackbuffer::SOSMBindBackbuffer() : ISubmissionOperation(2)
 {
 }
 
-// From src/Rendering/0x0046F600_Renderer_SOSMBindBackbuffer_Execute.cpp
 // FUNCTION: 0x0046F600
 void Renderer::SOSMBindBackbuffer::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
@@ -340,21 +326,18 @@ void Renderer::SOSMResetInvisibles::ExecuteOnObject(Graphics::IRenderableNode *o
     object->stamp = -1;
 }
 
-// From src/Rendering/0x0046F660_Renderer_SSShadowsEnabled_IsEnabled.cpp
 // FUNCTION: 0x0046F660
 bool Renderer::SSShadowsEnabled::IsEnabled()
 {
     return ::Renderer::ShadowMaps::IsEnabled();
 }
 
-// From src/Rendering/0x0046F670_Renderer_SSFBEffectsEnabled_IsEnabled.cpp
 // FUNCTION: 0x0046F670
 bool Renderer::SSFBEffectsEnabled::IsEnabled()
 {
     return g_frameEffectsEnabled;
 }
 
-// From src/Rendering/0x0046F680_Renderer_ISubmissionSwitch_Create.cpp
 // FUNCTION: 0x0046F680
 Renderer::ISubmissionSwitch *Renderer::ISubmissionSwitch::Create(int type)
 {
@@ -420,7 +403,6 @@ int Renderer::SSShadowsEnabled::vf08()
     return 0;
 }
 
-// From src/Rendering/0x0046F760_Renderer_SOMaterialSort_Less.cpp
 // FUNCTION: 0x0046F760
 bool Renderer::SOMaterialSort::Less::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b) const
 {
@@ -739,7 +721,6 @@ bool Renderer::SubmissionStage::RemoveNode(Graphics::IRenderableNode *item)
     return false;
 }
 
-// From src/Rendering/0x004716A0_Renderer_SOFBEffectStage_SOFBEffectStage.cpp
 // FUNCTION: 0x004716A0
 Renderer::SOFBEffectStage::SOFBEffectStage(wchar_t *effect, wchar_t *stage) : ISubmissionOperation(0)
 {
@@ -773,7 +754,6 @@ Renderer::SOFBEffectStage::SOFBEffectStage(wchar_t *effect, wchar_t *stage) : IS
     }
 }
 
-// From src/Rendering/0x00471830_Renderer_SOFBEffectStage_Execute.cpp
 // FUNCTION: 0x00471830
 inline void Renderer::SOFBEffectStage::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *)
 {
@@ -783,7 +763,6 @@ inline void Renderer::SOFBEffectStage::Execute(ECBase::ECDynArray<Graphics::IRen
     }
 }
 
-// From src/Rendering/0x00471850_Renderer_SOFBEffectStage_SOFBEffectStage.cpp
 // FUNCTION: 0x00471850
 inline Renderer::SOFBEffectStage::~SOFBEffectStage()
 {
@@ -794,7 +773,6 @@ inline Renderer::SOFBEffectStage::~SOFBEffectStage()
     }
 }
 
-// From src/Rendering/0x004718E0_Renderer_ISubmissionOperation_Create.cpp
 // FUNCTION: 0x004718E0
 Renderer::ISubmissionOperation *__cdecl Renderer::ISubmissionOperation::Create(int type, ...)
 {
@@ -922,7 +900,6 @@ void Renderer::SubmissionStage::MergeAffinityDirective(IAffinityDirective *direc
     items0.push_back(directive);
 }
 
-// From src/Rendering/0x004721C0_Renderer_SODistanceSort_Execute.cpp
 // FUNCTION: 0x004721C0
 void Renderer::SODistanceSort::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes)
 {
@@ -939,7 +916,6 @@ void Renderer::SODistanceSort::Execute(ECBase::ECDynArray<Graphics::IRenderableN
     }
 }
 
-// From src/Rendering/0x00472230_Renderer_SOMaterialSort_Execute.cpp
 // FUNCTION: 0x00472230
 void Renderer::SOMaterialSort::Execute(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes)
 {

@@ -97,7 +97,6 @@ Renderer::CShadowCasterCuller::CShadowCasterCuller()
 
 // FUNCTION: 0x00A241F0 Renderer::CShadowCasterCuller::`scalar deleting destructor'
 
-// From src/Rendering/0x00A24220_Renderer_ICuller_Create.cpp
 // FUNCTION: 0x00A24220
 Renderer::ICuller *__cdecl Renderer::ICuller::Create(int kind)
 {
@@ -220,7 +219,6 @@ bool Renderer::IGenericMeshFrustumCuller::TestSphere(const Math::Vector4f *cente
     return true;
 }
 
-// From src/Rendering/0x00A246D0_Renderer_CShadowCasterCuller_SetCamera.cpp
 // FUNCTION: 0x00A246D0
 void Renderer::CShadowCasterCuller::SetCamera(ICameraInternal *camera)
 {
@@ -284,7 +282,6 @@ bool Renderer::CShadowCasterCuller::SweepSphereAgainstPlane(float *outLo, float 
     return true;
 }
 
-// From src/Rendering/0x00A24930_Renderer_IGenericMeshFrustumCuller_TestNode.cpp
 // FUNCTION: 0x00A24930
 bool Renderer::IGenericMeshFrustumCuller::TestNode(Graphics::IRenderableNode *const renderableInterface)
 {
@@ -399,7 +396,6 @@ bool Renderer::CShadowCasterCuller::IsSphereReachable(const Math::Vector4f *cent
     return false;
 }
 
-// From src/Rendering/0x00A24D30_Renderer_CShadowCasterCuller_TestSphere.cpp
 // FUNCTION: 0x00A24D30
 bool Renderer::CShadowCasterCuller::TestSphere(const Math::Vector4f *center, float radius)
 {
@@ -420,7 +416,6 @@ bool Renderer::CShadowCasterCuller::TestSphere(const Math::Vector4f *center, flo
     return false;
 }
 
-// From src/Rendering/0x00A24DB0_Renderer_CShadowCasterCuller_TestObject.cpp
 // FUNCTION: 0x00A24DB0
 bool Renderer::CShadowCasterCuller::TestObject(Graphics::IRenderable *object)
 {
@@ -456,7 +451,6 @@ bool Renderer::CShadowCasterCuller::TestObject(Graphics::IRenderable *object)
     return false;
 }
 
-// From src/Rendering/0x00A24E80_Renderer_CShadowCasterCuller_TestNode.cpp
 // FUNCTION: 0x00A24E80
 bool Renderer::CShadowCasterCuller::TestNode(Graphics::IRenderableNode *node)
 {

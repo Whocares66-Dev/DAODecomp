@@ -63,7 +63,6 @@ void CCSoundObject::OnPositionChanged(const Math::Vector4f *position, int flag)
     }
 }
 
-// From src/Audio/0x007C2040_CCSoundObject_OnOrientationChanged.cpp
 // FUNCTION: 0x007C2040
 void CCSoundObject::OnOrientationChanged()
 {
@@ -74,14 +73,12 @@ void CCSoundObject::OnOrientationChanged()
     }
 }
 
-// From src/Audio/0x007C2060_CCSoundObject_SetAddToAreaFlag.cpp
 // FUNCTION: 0x007C2060
 void CCSoundObject::SetAddToAreaFlag(bool flag)
 {
     addToArea = flag;
 }
 
-// From src/Audio/0x007C2090_CCSoundObject_SetActive.cpp
 // Overrides CCObject::SetActive(unsigned char) at vtable slot 80 (cannot be
 // renamed without breaking slot 80); semantically SetInWorld — writes `inWorld`
 // (+0x4A2) and creates/destroys `eventInstance`, leaving `active` (+0x4A0) alone.
@@ -123,7 +120,6 @@ void CCSoundObject::Play()
     }
 }
 
-// From src/Audio/0x007C2150_CCSoundObject_AIUpdate.cpp
 // FUNCTION: 0x007C2150
 void CCSoundObject::AIUpdate(float dt)
 {
@@ -137,7 +133,6 @@ void CCSoundObject::AIUpdate(float dt)
     }
 }
 
-// From src/Audio/0x007C2190_CCSoundObject_SetActive.cpp
 // FUNCTION: 0x007C2190
 void CCSoundObject::SetActive(bool active)
 {
@@ -153,7 +148,6 @@ void CCSoundObject::SetActive(bool active)
     }
 }
 
-// From src/Audio/0x007C21C0_CCSoundObject_ReadFields.cpp
 // FUNCTION: 0x007C21C0
 int CCSoundObject::ReadFields(CResGFF *reader, unsigned int *structRef, unsigned int mode)
 {
@@ -231,7 +225,6 @@ int CCSoundObject::CreateEventInstance()
     return true;
 }
 
-// From src/Audio/0x007C2710_CCSoundObject_RemoveFromArea.cpp
 // FUNCTION: 0x007C2710
 void CCSoundObject::RemoveFromArea()
 {
@@ -261,7 +254,6 @@ int CCSoundObjectPannable::CreateEventInstance()
     return result;
 }
 
-// From src/Audio/0x007C27A0_CCSoundObject_CCSoundObject.cpp
 // FUNCTION: 0x007C27A0
 CCSoundObject::~CCSoundObject()
 {
@@ -289,7 +281,6 @@ int CCSoundObject::LoadFromAreaStruct(CResGFF *gff, unsigned int *gffStruct)
     return result;
 }
 
-// From src/Audio/0x007C2970_CCSoundObject_SaveToStruct.cpp
 // FUNCTION: 0x007C2970
 void CCSoundObject::SaveToStruct(Gff4::BlockRef *blk)
 {
@@ -432,7 +423,6 @@ void CCSoundObject::AddToArea(CCArea *area)
     }
 }
 
-// From src/Audio/0x007C3170_CCSoundObject_SaveTemplate.cpp
 // FUNCTION: 0x007C3170
 unsigned int CCSoundObject::SaveTemplate(Gff4::RootedFile *schema)
 {

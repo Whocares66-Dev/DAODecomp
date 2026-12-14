@@ -2,7 +2,6 @@
 #include "MD5.h"
 #include "ECBase/ECString.h"
 
-// From src/Core/0x004E37B0_MD5_Init.cpp
 // FUNCTION: 0x004E37B0
 void MD5::Init()
 {
@@ -16,7 +15,6 @@ void MD5::Init()
     memset(digest, 0, sizeof(digest));
 }
 
-// From src/Core/0x004E3810_MD5_Transform.cpp
 // FUNCTION: 0x004E3810
 void MD5::Transform(unsigned int *state, const unsigned int *x)
 {
@@ -101,7 +99,6 @@ static inline unsigned int ReadLittleEndianWord(const unsigned char *data)
     return data[0] | (data[1] << 8) | (data[2] << 16) | (static_cast<unsigned int>(data[3]) << 24);
 }
 
-// From src/Core/0x004E3F50_MD5_Update.cpp
 // FUNCTION: 0x004E3F50
 void MD5::Update(const char *input, unsigned int inputLen)
 {
@@ -139,7 +136,6 @@ void MD5::Update(const char *input, unsigned int inputLen)
     }
 }
 
-// From src/Core/0x004E4060_MD5_Final.cpp
 // FUNCTION: 0x004E4060
 void MD5::Final()
 {
@@ -179,7 +175,6 @@ void MD5::Final()
     output[15] = stateBytes[15];
 }
 
-// From src/Core/0x004E41A0_MD5_HashString.cpp
 // FUNCTION: 0x004E41A0
 void MD5::HashString(const ECBase::ECString *s, unsigned char *out)
 {

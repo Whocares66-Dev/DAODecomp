@@ -40,7 +40,6 @@ LocString g_unknownKeyText;
 
 WStringMap<int> InputMapper::s_keyCodesByName(0);
 
-// From src/Input/0x00880570_InputWord_MakeKeyboard.cpp
 // FUNCTION: 0x00880570
 InputWord *InputWord::MakeKeyboard(const unsigned int &code, const unsigned int &mods)
 {
@@ -48,7 +47,6 @@ InputWord *InputWord::MakeKeyboard(const unsigned int &code, const unsigned int 
     return this;
 }
 
-// From src/Input/0x00880590_InputWord_MakeMouse.cpp
 // FUNCTION: 0x00880590
 InputWord *InputWord::MakeMouse(const unsigned int &code, const unsigned int &mods)
 {
@@ -56,7 +54,6 @@ InputWord *InputWord::MakeMouse(const unsigned int &code, const unsigned int &mo
     return this;
 }
 
-// From src/Input/0x008805B0_InputWord_MakeAxis.cpp
 // FUNCTION: 0x008805B0
 InputWord *InputWord::MakeAxis(const unsigned int &code)
 {
@@ -64,7 +61,6 @@ InputWord *InputWord::MakeAxis(const unsigned int &code)
     return this;
 }
 
-// From src/Input/0x008805D0_InputWord_MakeGamepad.cpp
 // FUNCTION: 0x008805D0
 InputWord *InputWord::MakeGamepad(const unsigned int &code)
 {
@@ -72,7 +68,6 @@ InputWord *InputWord::MakeGamepad(const unsigned int &code)
     return this;
 }
 
-// From src/Input/0x008805F0_InputWord_StripModifiers.cpp
 // FUNCTION: 0x008805F0
 InputWord *InputWord::StripModifiers(InputWord *out) const
 {
@@ -80,14 +75,12 @@ InputWord *InputWord::StripModifiers(InputWord *out) const
     return out;
 }
 
-// From src/Input/0x00880610_InputWord_GetCode.cpp
 // FUNCTION: 0x00880610
 int InputWord::GetCode() const
 {
     return code;
 }
 
-// From src/Input/0x00880620_InputWord_GetModifiers.cpp
 // FUNCTION: 0x00880620
 unsigned int InputWord::GetModifiers() const
 {
@@ -114,7 +107,6 @@ bool __cdecl IsGamepadButton(unsigned int code)
 }
 
 } // namespace InputCode
-// From src/Input/0x00880740_InputWord_SetKeyboard.cpp
 // FUNCTION: 0x00880740
 InputWord *InputWord::SetKeyboard(const unsigned int &code)
 {
@@ -122,7 +114,6 @@ InputWord *InputWord::SetKeyboard(const unsigned int &code)
     return this;
 }
 
-// From src/Input/0x00880760_InputWord_SetMouse.cpp
 // FUNCTION: 0x00880760
 InputWord *InputWord::SetMouse(const unsigned int &code)
 {
@@ -130,14 +121,12 @@ InputWord *InputWord::SetMouse(const unsigned int &code)
     return this;
 }
 
-// From src/Input/0x00880780_InputWord_GetState.cpp
 // FUNCTION: 0x00880780
 unsigned int InputWord::GetState() const
 {
     return word & 0xf0000;
 }
 
-// From src/Input/0x00880790_InputMapper_KeyWord_KeyWord.cpp
 // FUNCTION: 0x00880790
 InputMapper::KeyWord::KeyWord(const unsigned int *first, const unsigned int *second)
 {
@@ -145,15 +134,12 @@ InputMapper::KeyWord::KeyWord(const unsigned int *first, const unsigned int *sec
     state.value = *second;
 }
 
-// From src/Input/0x008807B0_InputMapper_KeyWord_StripModifiers.cpp
 // FUNCTION: 0x008807B0
 InputMapper::KeyWord InputMapper::KeyWord::StripModifiers()
 {
     InputWord tmp;
     return InputMapper::KeyWord(&word.StripModifiers(&tmp)->value, &state.value);
 }
-
-// From src/Input/0x00880C40_InputWord_Validated.cpp
 
 namespace
 {
@@ -295,7 +281,6 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *key, const
     return KeyWord();
 }
 
-// From src/Input/0x00880BE0_InputMapper_KeyWord_operator.cpp
 // FUNCTION: 0x00880BE0
 bool InputMapper::KeyWord::operator<(const KeyWord &other) const
 {
@@ -306,14 +291,12 @@ bool InputMapper::KeyWord::operator<(const KeyWord &other) const
     return word.value < other.word.value;
 }
 
-// From src/Input/0x00880C00_InputMapper_KeyWord_operator.cpp
 // FUNCTION: 0x00880C00
 bool InputMapper::KeyWord::operator==(const KeyWord &other) const
 {
     return word.value == other.word.value && state.value == other.state.value;
 }
 
-// From src/Input/0x00880C20_InputMapper_KeyWord_operator.cpp
 // FUNCTION: 0x00880C20
 bool InputMapper::KeyWord::operator!=(const KeyWord &other)
 {
@@ -422,7 +405,6 @@ void InputNames::Register(const InputWord *word, const ECBase::ECString &name)
     byName.map[name].value = word->value;
 }
 
-// From src/Input/0x00882070_InputNames_NameOf.cpp
 // FUNCTION: 0x00882070
 ECBase::ECString InputNames::NameOf(const InputWord *word)
 {
@@ -472,7 +454,6 @@ InputNames *InputNames::Get()
     return &s_instance;
 }
 
-// From src/Input/0x008823C0_InputWord_Parse.cpp
 // FUNCTION: 0x008823C0
 InputWord *InputWord::Parse(ECBase::ECString *text)
 {
@@ -747,7 +728,6 @@ void InputMapper::BuildKeyNames()
     ADD_KEY_GAMEPAD(3035, 35, L"Gamepad::ThumbRY");
 }
 
-// From src/Input/0x0088E560_InputWord_ToIniText.cpp
 // FUNCTION: 0x0088E560
 ECBase::ECString InputWord::ToIniText() const
 {

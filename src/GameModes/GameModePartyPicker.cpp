@@ -172,21 +172,18 @@ void GameModePartyPicker::StageEntry::SetTint(Vector3 color, float amount)
     }
 }
 
-// From src/Messaging/0x007654B0_SubmitPartyChangesMessage_GetType.cpp
 // FUNCTION: 0x007654B0
 Messages::ClassInfo *SubmitPartyChangesMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007654F0_ExitPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x007654F0
 Messages::ClassInfo *ExitPartyPickerMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00765530_ExitPartyPickerMessage_InitType.cpp
 // FUNCTION: 0x00765530
 void ExitPartyPickerMessage::InitType()
 {
@@ -196,14 +193,12 @@ void ExitPartyPickerMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00765590_UnselectPartyMemberMessage_GetType.cpp
 // FUNCTION: 0x00765590
 Messages::ClassInfo *UnselectPartyMemberMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007655D0_UnselectPartyMemberMessage_InitType.cpp
 // FUNCTION: 0x007655D0
 void UnselectPartyMemberMessage::InitType()
 {
@@ -213,14 +208,12 @@ void UnselectPartyMemberMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00765630_UnselectPartyMemberMessage_Read.cpp
 // FUNCTION: 0x00765630
 void UnselectPartyMemberMessage::Read(Messages::DataStream *stream)
 {
     stream->ReadUInt8(&slot);
 }
 
-// From src/Messaging/0x00765650_ClearPartyPickerMessage_GetType.cpp
 // FUNCTION: 0x00765650
 Messages::ClassInfo *ClearPartyPickerMessage::GetType() const
 {
@@ -328,14 +321,12 @@ bool GameModePartyPicker::HandleMessage(const PanCameraRightMessage &msg)
     return true;
 }
 
-// From src/Messaging/0x00765A30_ExitPartyPickerMessage_Clone.cpp
 // FUNCTION: 0x00765A30
 Messages::Message *ExitPartyPickerMessage::Clone()
 {
     return new ExitPartyPickerMessage(*this);
 }
 
-// From src/Messaging/0x00765AA0_ExitPartyPickerMessage_GetName.cpp
 // FUNCTION: 0x00765AA0
 ECBase::ECString *ExitPartyPickerMessage::GetName()
 {
@@ -343,14 +334,12 @@ ECBase::ECString *ExitPartyPickerMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00765B10_UnselectPartyMemberMessage_Clone.cpp
 // FUNCTION: 0x00765B10
 Messages::Message *UnselectPartyMemberMessage::Clone()
 {
     return new UnselectPartyMemberMessage(*this);
 }
 
-// From src/Messaging/0x00765B80_UnselectPartyMemberMessage_GetName.cpp
 // FUNCTION: 0x00765B80
 ECBase::ECString *UnselectPartyMemberMessage::GetName()
 {
@@ -365,7 +354,6 @@ ECBase::ECString *UnselectPartyMemberMessage::GetName()
 // FUNCTION: 0x00765D10 std::_Med3<GameModePartyPicker::StageEntry *,PartyPickerEntryLess>
 // FUNCTION: 0x00765E40 std::_Push_heap<GameModePartyPicker::StageEntry *,int,GameModePartyPicker::StageEntry,PartyPickerEntryLess>
 
-// From src/GUI/0x00765F90_GameModePartyPicker_StageEntry_PlaceEffect.cpp
 // FUNCTION: 0x00765F90
 void GameModePartyPicker::StageEntry::PlaceEffect()
 {
@@ -992,7 +980,6 @@ inline bool GameModePartyPicker::IsFinished()
     return finished;
 }
 
-// From src/GameModes/0x0076AAF0_GameModePartyPicker_GetClassInfo.cpp
 // FUNCTION: 0x0076AAF0
 inline Messages::ClassInfo *GameModePartyPicker::GetClassInfo()
 {

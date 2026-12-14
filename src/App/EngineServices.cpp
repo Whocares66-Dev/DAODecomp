@@ -41,7 +41,6 @@ __int64 EngineServices::GetMicroseconds()
     return 0;
 }
 
-// From src/App/0x004BFF90_EngineServices_GetByte_0xE4.cpp
 // FUNCTION: 0x004BFF90
 bool EngineServices::GetByte_0xE4()
 {
@@ -63,7 +62,6 @@ RandomGenerator *EngineServices::GetRandomGeneratorInstance() const
     return random;
 }
 
-// From src/App/0x004BFFA0_EngineServices_GetBuildVersion.cpp
 // FUNCTION: 0x004BFFA0
 BuildVersion *EngineServices::GetBuildVersion()
 {
@@ -74,14 +72,12 @@ BuildVersion *EngineServices::GetBuildVersion()
     return 0;
 }
 
-// From src/App/0x004BFFC0_EngineServices_Get.cpp
 // FUNCTION: 0x004BFFC0
 EngineServices *EngineServices::Get()
 {
     return g_services;
 }
 
-// From src/App/0x004BFFD0_EngineServices_GetLog.cpp
 // FUNCTION: 0x004BFFD0
 ECLog *EngineServices::GetLog()
 {
@@ -111,7 +107,6 @@ ECFileAccess::Aliases *ECFileAccess::Aliases::Get()
     return 0;
 }
 
-// From src/Network/0x004C0030_EngineServices_GetRandomGenerator.cpp
 // FUNCTION: 0x004C0030
 RandomGenerator *EngineServices::GetRandomGenerator()
 {
@@ -120,7 +115,6 @@ RandomGenerator *EngineServices::GetRandomGenerator()
     return 0;
 }
 
-// From src/App/0x004C0050_EngineServices_EngineServices.cpp
 // Candidate for 0x004C0050 EngineServices::EngineServices. Check: python
 // tools/daocheck.py <this file>
 
@@ -141,7 +135,6 @@ EngineServices::EngineServices()
     mutex = new Multithreading::Mutex(true, 0);
 }
 
-// From src/App/0x004C01A0_EngineServices_EngineServices.cpp
 // FUNCTION: 0x004C01A0
 EngineServices::~EngineServices()
 {
@@ -215,7 +208,6 @@ void EngineServices::LaunchProcess(const ECBase::ECString &app, const ECBase::EC
     delete[] buf;
 }
 
-// From src/Core/0x004CA9A0_Crc32Wide.cpp
 extern const unsigned int g_crc32Table[256];
 
 // The script variable name entry registered under key in a name table (the global table when table is null),

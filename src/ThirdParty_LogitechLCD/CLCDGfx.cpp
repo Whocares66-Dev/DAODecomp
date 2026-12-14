@@ -84,7 +84,6 @@ CLCDGfx::~CLCDGfx()
     Shutdown();
 }
 
-// From src/ThirdParty_LogitechLCD/0x0089B800_CLCDGfx_Initialize.cpp
 // FUNCTION: 0x0089B800
 HRESULT CLCDGfx::Initialize(int width, int height)
 {

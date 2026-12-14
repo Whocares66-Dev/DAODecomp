@@ -68,13 +68,11 @@ GameMode::GameMode(GameModeController *controller, CameraRig *camera) : lastAxis
     modeNumber = ScriptConst::GM_INVALID;
 }
 
-// From src/GameModes/0x00694280_GameMode_GameMode.cpp
 // FUNCTION: 0x00694280
 GameMode::~GameMode()
 {
 }
 
-// From src/GameModes/0x006942A0_GameMode_AcceptData.cpp
 // FUNCTION: 0x006942A0
 bool GameMode::AcceptData(GameModeData *data)
 {
@@ -85,7 +83,6 @@ bool GameMode::AcceptData(GameModeData *data)
     return true;
 }
 
-// From src/GameModes/0x006942C0_GameMode_UpdateCamera.cpp
 // FUNCTION: 0x006942C0
 void GameMode::UpdateCamera(float dt)
 {
@@ -95,7 +92,6 @@ void GameMode::UpdateCamera(float dt)
     }
 }
 
-// From src/GameModes/0x006942E0_GameMode_SetLodBandEdges.cpp
 // FUNCTION: 0x006942E0
 void GameMode::SetLodBandEdges()
 {
@@ -168,7 +164,6 @@ void GameMode::Update(float dt)
     }
 }
 
-// From src/GameModes/0x006946E0_GameMode_OnPausedChanged.cpp
 // FUNCTION: 0x006946E0
 void GameMode::OnPausedChanged(bool paused)
 {
@@ -291,7 +286,6 @@ void GameMode::Enter()
 
 // FUNCTION: 0x00694A60 MessageRegistry::RegisterHandler<GameMode,PrevPageMessage,{GameMode::HandleMessage,0}>
 
-// From src/GameModes/0x00694C20_GameMode_RegisterMessageHandlers.cpp
 // FUNCTION: 0x00694C20
 void GameMode::RegisterMessageHandlers()
 {

@@ -29,7 +29,6 @@ bool g_scaleformVertexCacheEnabled;
 template __declspec(noinline) ECBase::PoolCharString &ECBase::PoolCharString::assign(const char *,
                                                                                      ECBase::PoolCharString::size_type);
 
-// From src/GUI/0x00A1FA00_Renderer_ScaleformRenderer_BeginFrame.cpp
 // FUNCTION: 0x00A1FA00
 void Renderer::ScaleformRenderer::BeginFrame()
 {
@@ -44,7 +43,6 @@ void Renderer::ScaleformRenderer::BeginFrame()
     stream.BeginFrame();
 }
 
-// From src/GUI/0x00A1FA50_Renderer_ScaleformRenderer_SetPixelShader.cpp
 // FUNCTION: 0x00A1FA50
 void Renderer::ScaleformRenderer::SetPixelShader(int index)
 {
@@ -55,7 +53,6 @@ void Renderer::ScaleformRenderer::SetPixelShader(int index)
     }
 }
 
-// From src/GUI/0x00A1FA90_Renderer_ScaleformRenderer_SetVertexShader.cpp
 // FUNCTION: 0x00A1FA90
 void Renderer::ScaleformRenderer::SetVertexShader(int index)
 {
@@ -104,7 +101,6 @@ void __cdecl MipDownsample2xA8(long *width, long *height, unsigned char *pixels)
 
 } // namespace Renderer
 
-// From src/GUI/0x00A1FBA0_Renderer_ScaleformRenderer_GetRenderCaps.cpp
 // FUNCTION: 0x00A1FBA0
 bool Renderer::ScaleformRenderer::GetRenderCaps(RenderCaps *caps)
 {
@@ -117,7 +113,6 @@ bool Renderer::ScaleformRenderer::GetRenderCaps(RenderCaps *caps)
     return true;
 }
 
-// From src/GUI/0x00A1FBD0_Renderer_ScaleformRenderer_EndDisplay.cpp
 // FUNCTION: 0x00A1FBD0
 void Renderer::ScaleformRenderer::EndDisplay()
 {
@@ -128,14 +123,12 @@ void Renderer::ScaleformRenderer::EndDisplay()
     }
 }
 
-// From src/GUI/0x00A1FC00_Renderer_ScaleformRenderer_SetCxform.cpp
 // FUNCTION: 0x00A1FC00
 void Renderer::ScaleformRenderer::SetCxform(const Cxform &cx)
 {
     cxform = cx;
 }
 
-// From src/GUI/0x00A1FC20_Renderer_ScaleformRenderer_ApplyBlendMode.cpp
 // FUNCTION: 0x00A1FC20
 void Renderer::ScaleformRenderer::ApplyBlendMode(int mode)
 {
@@ -188,7 +181,6 @@ void Renderer::ScaleformRenderer::ApplyBlendMode(int mode)
     }
 }
 
-// From src/GUI/0x00A1FD20_Renderer_ScaleformRenderer_ApplySampleMode.cpp
 // FUNCTION: 0x00A1FD20
 void Renderer::ScaleformRenderer::ApplySampleMode(int stage, int mode)
 {
@@ -201,7 +193,6 @@ void Renderer::ScaleformRenderer::ApplySampleMode(int stage, int mode)
     }
 }
 
-// From src/GUI/0x00A1FD70_Renderer_ScaleformRenderer_BeginSubmitMask.cpp
 // FUNCTION: 0x00A1FD70
 void Renderer::ScaleformRenderer::BeginSubmitMask(SubmitMaskMode mode)
 {
@@ -246,7 +237,6 @@ void Renderer::ScaleformRenderer::BeginSubmitMask(SubmitMaskMode mode)
     }
 }
 
-// From src/GUI/0x00A1FF10_Renderer_ScaleformRenderer_EndSubmitMask.cpp
 // FUNCTION: 0x00A1FF10
 void Renderer::ScaleformRenderer::EndSubmitMask()
 {
@@ -258,7 +248,6 @@ void Renderer::ScaleformRenderer::EndSubmitMask()
     driver->SetRenderState(Graphics::DS_STENCILMASK, 0xff);
 }
 
-// From src/GUI/0x00A1FF80_Renderer_ScaleformRenderer_DisableMask.cpp
 // FUNCTION: 0x00A1FF80
 void Renderer::ScaleformRenderer::DisableMask()
 {
@@ -364,7 +353,6 @@ void Renderer::ScaleformRenderer::ApplyFillTexture(const FillTexture *fill, int 
                                    row, sizeof(row));
 }
 
-// From src/GUI/0x00A20200_Renderer_ScaleformRenderer_ApplyCxform.cpp
 // FUNCTION: 0x00A20200
 void Renderer::ScaleformRenderer::ApplyCxform(const Cxform *cx)
 {
@@ -396,21 +384,18 @@ GTexture *Renderer::ScaleformRenderer::CreateTexture()
     return t;
 }
 
-// From src/GUI/0x00A20340_Renderer_ScaleformRenderer_SetMatrix.cpp
 // FUNCTION: 0x00A20340
 void Renderer::ScaleformRenderer::SetMatrix(const Matrix &m)
 {
     matrix2 = m;
 }
 
-// From src/GUI/0x00A20380_Renderer_ScaleformRenderer_SetUserMatrix.cpp
 // FUNCTION: 0x00A20380
 void Renderer::ScaleformRenderer::SetUserMatrix(const Matrix &m)
 {
     userMatrix = m;
 }
 
-// From src/GUI/0x00A203C0_Renderer_ScaleformRenderer_ApplyColor.cpp
 // FUNCTION: 0x00A203C0
 void Renderer::ScaleformRenderer::ApplyColor(GColor color)
 {
@@ -432,21 +417,18 @@ void Renderer::ScaleformRenderer::ApplyColor(GColor color)
     dev->SetShaderParameterData(pixelShaders[idx].shader, pixelShaders[idx].primaryParam, rgba, sizeof(rgba));
 }
 
-// From src/GUI/0x00A204B0_Renderer_ScaleformRenderer_FillStyleDisable.cpp
 // FUNCTION: 0x00A204B0
 void Renderer::ScaleformRenderer::FillStyleDisable()
 {
     fillStyles[0].Disable();
 }
 
-// From src/GUI/0x00A204C0_Renderer_ScaleformRenderer_LineStyleDisable.cpp
 // FUNCTION: 0x00A204C0
 void Renderer::ScaleformRenderer::LineStyleDisable()
 {
     fillStyles[1].Disable();
 }
 
-// From src/GUI/0x00A204D0_Renderer_ScaleformRenderer_ReleaseCachedData.cpp
 // FUNCTION: 0x00A204D0
 void Renderer::ScaleformRenderer::ReleaseCachedData(CachedData *data, CachedDataType type)
 {
@@ -481,7 +463,6 @@ void Renderer::ScaleformRenderer::ReleaseCachedData(CachedData *data, CachedData
     }
 }
 
-// From src/GUI/0x00A20550_Renderer_ScaleformRenderer_RefreshTextureHandles.cpp
 // FUNCTION: 0x00A20550
 void Renderer::ScaleformRenderer::RefreshTextureHandles()
 {
@@ -497,7 +478,6 @@ void Renderer::ScaleformRenderer::RefreshTextureHandles()
     }
 }
 
-// From src/GUI/0x00A205B0_Renderer_ScaleformRenderer_GetRenderStats.cpp
 // FUNCTION: 0x00A205B0
 void Renderer::ScaleformRenderer::GetRenderStats(Stats *stats, bool reset)
 {
@@ -545,7 +525,6 @@ inline GRenderer::~GRenderer()
 
 // FUNCTION: 0x00A20650 GRenderer::`scalar deleting destructor'
 
-// From src/GUI/0x00A20680_Renderer_ScaleformRenderer_ApplyMatrix.cpp
 // FUNCTION: 0x00A20680
 void Renderer::ScaleformRenderer::ApplyMatrix(const GMatrix2D *mat)
 {
@@ -576,21 +555,18 @@ void Renderer::ScaleformRenderer::ApplyMatrix(const GMatrix2D *mat)
                                 0x40);
 }
 
-// From src/GUI/0x00A20770_Renderer_ScaleformRenderer_FillStyleColor.cpp
 // FUNCTION: 0x00A20770
 void Renderer::ScaleformRenderer::FillStyleColor(GColor color)
 {
     fillStyles[0].SetColor(cxform.Transform(color));
 }
 
-// From src/GUI/0x00A207A0_Renderer_ScaleformRenderer_LineStyleColor.cpp
 // FUNCTION: 0x00A207A0
 void Renderer::ScaleformRenderer::LineStyleColor(GColor color)
 {
     fillStyles[1].SetColor(cxform.Transform(color));
 }
 
-// From src/GUI/0x00A207D0_Renderer_ScaleformRenderer_SetVertexData.cpp
 // FUNCTION: 0x00A207D0
 void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count, VertexFormat format,
                                                 CacheProvider *cache)
@@ -627,7 +603,6 @@ void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count,
     stream.SetVertexData(vertices, count, format);
 }
 
-// From src/GUI/0x00A208E0_Renderer_ScaleformRenderer_SetIndexData.cpp
 // FUNCTION: 0x00A208E0
 void Renderer::ScaleformRenderer::SetIndexData(const void *indices, int count, IndexFormat format, CacheProvider *cache)
 {
@@ -650,7 +625,6 @@ void Renderer::ScaleformRenderer::SetIndexData(const void *indices, int count, I
     stream.SetIndexData(indices, count);
 }
 
-// From src/GUI/0x00A209A0_Renderer_ScaleformRenderer_DrawBitmaps.cpp
 // FUNCTION: 0x00A209A0
 void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize, int startIndex, int count,
                                               const GTexture *texture, const Matrix &m, CacheProvider *cache)
@@ -696,7 +670,6 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
     }
 }
 
-// From src/Rendering/0x00A20B30_Renderer_ScaleformRenderer_FillStyle_Apply.cpp
 // FUNCTION: 0x00A20B30
 void Renderer::ScaleformRenderer::FillStyle::Apply(ScaleformRenderer *r)
 {
@@ -769,14 +742,12 @@ void Renderer::ScaleformRenderer::FillStyle::SetGouraud(GouraudFillType type, co
     mode = 3;
 }
 
-// From src/GUI/0x00A20D20_Renderer_ScaleformRenderer_FillStyleBitmap.cpp
 // FUNCTION: 0x00A20D20
 void Renderer::ScaleformRenderer::FillStyleBitmap(const FillTexture *fill)
 {
     fillStyles[0].SetBitmap(fill, &cxform);
 }
 
-// From src/GUI/0x00A20D40_Renderer_ScaleformRenderer_FillStyleGouraud.cpp
 // FUNCTION: 0x00A20D40
 void Renderer::ScaleformRenderer::FillStyleGouraud(GouraudFillType type, const FillTexture *tex0,
                                                    const FillTexture *tex1, const FillTexture *tex2)
@@ -784,7 +755,6 @@ void Renderer::ScaleformRenderer::FillStyleGouraud(GouraudFillType type, const F
     fillStyles[0].SetGouraud(type, tex0, tex1, tex2, &cxform);
 }
 
-// From src/GUI/0x00A20D70_Renderer_ScaleformRenderer_DrawIndexedTriList.cpp
 // FUNCTION: 0x00A20D70
 void Renderer::ScaleformRenderer::DrawIndexedTriList(int baseVertexIndex, int minVertexIndex, int numVertices,
                                                      int startIndex, int triangleCount)
@@ -836,7 +806,6 @@ void Renderer::ScaleformRenderer::DrawIndexedTriList(int baseVertexIndex, int mi
     }
 }
 
-// From src/GUI/0x00A20E80_Renderer_ScaleformRenderer_DrawLineStrip.cpp
 // FUNCTION: 0x00A20E80
 void Renderer::ScaleformRenderer::DrawLineStrip(int baseVertexIndex, int lineCount)
 {
@@ -1078,7 +1047,6 @@ void Renderer::ScaleformRenderer::OnDeviceLost()
     ReleaseShaders();
 }
 
-// From src/GUI/0x00A21860_Renderer_ScaleformRenderer_LoadShaders.cpp
 // FUNCTION: 0x00A21860
 bool Renderer::ScaleformRenderer::LoadShaders()
 {

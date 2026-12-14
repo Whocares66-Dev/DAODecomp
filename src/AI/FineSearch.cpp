@@ -52,21 +52,18 @@ static inline unsigned PackCost(float cost)
     return value & 0x1fff;
 }
 
-// From src/AI/0x00A53640_Pathfinding_NodeWordTable_SetGridWidth.cpp
 // FUNCTION: 0x00A53640
 void Pathfinding::NodeWordTable::SetGridWidth(int width)
 {
     gridWidthWords = (width + 15u) >> 4;
 }
 
-// From src/AI/0x00A53650_Pathfinding_NodeWordTable_BlockIndex.cpp
 // FUNCTION: 0x00A53650
 int Pathfinding::NodeWordTable::BlockIndex(unsigned int node)
 {
     return ((node >> 4) & 0xfff) * gridWidthWords + (node >> 20);
 }
 
-// From src/AI/0x00A53670_Pathfinding_NodeWordTable_CellInBlock.cpp
 // FUNCTION: 0x00A53670
 int Pathfinding::NodeWordTable::CellInBlock(unsigned int node)
 {
@@ -81,7 +78,6 @@ unsigned int Pathfinding::FineSearch::HeapSize()
 
 namespace Pathfinding
 {
-// From src/AI/0x00A536A0_Pathfinding_FineSearch_NodeF.cpp
 // Evaluates f = g/2 + h/2 on a packed node word (ECX = const unsigned int *).
 // FUNCTION: 0x00A536A0
 float __fastcall PackedNodeF(const unsigned int *packed)
@@ -95,7 +91,6 @@ float __fastcall PackedNodeF(const unsigned int *packed)
 }
 } // namespace Pathfinding
 
-// From src/AI/0x00A53700_Pathfinding_FineSearch_HeapNodeWorse.cpp
 // FUNCTION: 0x00A53700
 bool FineSearch::IsWorse::operator()(const unsigned int &a, const unsigned int &b) const
 {
@@ -125,7 +120,6 @@ int Pathfinding::FineSearch::HeapFront()
     return heap[0];
 }
 
-// From src/AI/0x00A53F90_Pathfinding_NodeWordTable_NodeWordTable.cpp
 // FUNCTION: 0x00A53F90
 Pathfinding::NodeWordTable::NodeWordTable()
 {
@@ -133,14 +127,12 @@ Pathfinding::NodeWordTable::NodeWordTable()
     nextFreeBlock = 0;
 }
 
-// From src/AI/0x00A540F0_Pathfinding_NodeWordTable_NodeWordTable.cpp
 // FUNCTION: 0x00A540F0
 Pathfinding::NodeWordTable::~NodeWordTable()
 {
     blocks.resize(0);
 }
 
-// From src/AI/0x00A541C0_Pathfinding_NodeWordTable_Clear.cpp
 // FUNCTION: 0x00A541C0
 void Pathfinding::NodeWordTable::Clear()
 {
@@ -156,7 +148,6 @@ void Pathfinding::NodeWordTable::Clear()
     nextFreeBlock = 0;
 }
 
-// From src/AI/0x00A54320_Pathfinding_NodeWordTable_ReadNodeWord.cpp
 // FUNCTION: 0x00A54320
 void Pathfinding::NodeWordTable::ReadNodeWord(unsigned int node, unsigned int *out)
 {
@@ -185,7 +176,6 @@ void Pathfinding::NodeWordTable::ReadNodeWord(unsigned int node, unsigned int *o
     *out = b[CellInBlock(node)].bits;
 }
 
-// From src/AI/0x00A54590_Pathfinding_NodeWordTable_NodeWordRef.cpp
 // FUNCTION: 0x00A54590
 unsigned int &Pathfinding::NodeWordTable::NodeWordRef(unsigned int node)
 {
@@ -212,7 +202,6 @@ unsigned int &Pathfinding::NodeWordTable::NodeWordRef(unsigned int node)
     return b[CellInBlock(node)].bits;
 }
 
-// From src/AI/0x00A547F0_Pathfinding_NodeWordTable_WriteNodeWord.cpp
 // FUNCTION: 0x00A547F0
 void Pathfinding::NodeWordTable::WriteNodeWord(unsigned node, unsigned *value)
 {
@@ -285,7 +274,6 @@ unsigned int &Pathfinding::NodeWordTable::WordAt(unsigned int node)
     return NodeWordRef(node);
 }
 
-// From src/AI/0x00A54B80_Pathfinding_FineSearch_HeapSiftUp.cpp
 // FUNCTION: 0x00A54B80
 void FineSearch::HeapSiftUp(unsigned int index)
 {
@@ -303,7 +291,6 @@ void FineSearch::HeapSiftUp(unsigned int index)
     }
 }
 
-// From src/AI/0x00A54CD0_Pathfinding_FineSearch_HeapSiftDown.cpp
 // FUNCTION: 0x00A54CD0
 void FineSearch::HeapSiftDown(unsigned index)
 {
@@ -360,7 +347,6 @@ void FineSearch::BuildPath(SearchEnvironment *environment, unsigned endNode, std
     }
 }
 
-// From src/AI/0x00A55160_Pathfinding_FineSearch_HeapPop.cpp
 // FUNCTION: 0x00A55160
 void Pathfinding::FineSearch::HeapPop()
 {
