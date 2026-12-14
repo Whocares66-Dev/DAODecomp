@@ -3,6 +3,7 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxArray.h"
+#include "OC3Ent/Face/FxHashBucket.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include "OC3Ent/Face/FxArraySerialize.h"
 #include "OC3Ent/Face/FxString.h"
@@ -66,6 +67,12 @@ extern const FxCompiledNodeType g_fxCompiledNodeTypes[9] = {
     {7, "FUnrealFaceFXMorphNode", 0},
     {8, "FxEmotionsWeightNode", &FUN_00A18390},
 };
+
+// Folded with the interned name append at 0x00A15D40.
+void FxCompiledHashBucket::PushBack(const FxCompiledHashEntry &entry)
+{
+    PushBackHashEntry(*this, entry);
+}
 
 // Folded with the node hash insertion at 0x00A16010.
 template bool FxCompiledFaceGraphHash::Insert(const char *, const unsigned int &);

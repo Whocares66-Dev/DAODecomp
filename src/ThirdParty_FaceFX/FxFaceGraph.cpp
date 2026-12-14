@@ -201,6 +201,12 @@ void FxFaceGraph::RegisterNodeType(FxFaceGraphNode *node)
     entries.PushBack(FxFaceGraphNodeGroup(node->vf00()));
 }
 
+// Folded with the interned name append at 0x00A15D40.
+template <> void FxArray<FxFaceGraphNodeHashEntry>::PushBack(const FxFaceGraphNodeHashEntry &entry)
+{
+    PushBackHashEntry(*this, entry);
+}
+
 // The node and compiled hash insertions fold at 0x00A16010.
 // FUNCTION: 0x00A16010 OC3Ent::Face::FxHashTable<OC3Ent::Face::FxFaceGraphNodeHashEntry, OC3Ent::Face::FxFaceGraphNode *>::Insert
 template bool FxFaceGraphNodeHash::Insert(const char *, FxFaceGraphNode *const &);

@@ -1,14 +1,5 @@
-// FxArray<T> members still kept apart from their objects:
-// - ConstructAtFxBone 0x00A14BB0 (FxBone's object): defined in FxBone.cpp, VC8 inlines FxBone::FxBone() into it
-//   (the exe calls 0x00A148D0 there, while FUN_00A149D0 in the same object inlines it), wherever the definition
-//   sits and also as a function template instance.
-// - the hash-bucket appends folded with FxArray<FxUnknown_00A09060::Entry>::PushBack (0x00A15D40): defined in
-//   FxCompiledFaceGraph.cpp / FxFaceGraph.cpp they change the hashes' Insert (0x00A16010 keeps esi = 0 across the
-//   append), which then no longer fold.
-#include "OC3Ent/Face/FxArray.h"
+// ConstructAtFxBone is kept apart from FxBone.cpp so VC8 calls the constructor at 0x00A148D0.
 #include "OC3Ent/Face/FxBone.h"
-#include "OC3Ent/Face/FxFaceGraphHashEntries.h"
-#include "OC3Ent/Face/FxHashBucket.h"
 #include <new>
 
 namespace OC3Ent
@@ -20,18 +11,6 @@ namespace Face
 void ConstructAtFxBone(FxBone *bone)
 {
     new (bone) FxBone;
-}
-
-// Folded with FxArray<FxUnknown_00A09060::Entry>::PushBack at 0x00A15D40.
-void FxCompiledHashBucket::PushBack(const FxCompiledHashEntry &entry)
-{
-    PushBackHashEntry(*this, entry);
-}
-
-// Folded with FxArray<FxUnknown_00A09060::Entry>::PushBack at 0x00A15D40.
-template <> __declspec(noalias) void FxArray<FxFaceGraphNodeHashEntry>::PushBack(const FxFaceGraphNodeHashEntry &entry)
-{
-    PushBackHashEntry(*this, entry);
 }
 
 } // namespace Face

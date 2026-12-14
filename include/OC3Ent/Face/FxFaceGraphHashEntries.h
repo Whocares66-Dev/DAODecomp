@@ -35,8 +35,8 @@ struct FxCompiledHashBucket : FxArrayFields<FxCompiledHashEntry>
         capacity = 0;
         count = 0;
     }
-    ~FxCompiledHashBucket();                                             // 0x00A09450
-    __declspec(noalias) void PushBack(const FxCompiledHashEntry &entry); // 0x00A15D40
+    ~FxCompiledHashBucket();                         // 0x00A09450
+    void PushBack(const FxCompiledHashEntry &entry); // 0x00A15D40
 };
 
 struct FxFaceGraphNodeHashEntry
@@ -59,7 +59,7 @@ struct FxFaceGraphNodeHashEntry
     FxFaceGraphNode *node;
 };
 
-template <> __declspec(noalias) void FxArray<FxFaceGraphNodeHashEntry>::PushBack(const FxFaceGraphNodeHashEntry &entry);
+template <> void FxArray<FxFaceGraphNodeHashEntry>::PushBack(const FxFaceGraphNodeHashEntry &entry);
 
 } // namespace Face
 } // namespace OC3Ent
