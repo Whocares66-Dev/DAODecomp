@@ -1016,7 +1016,7 @@ void Physics::PhysicsActor::CreateTriggerShapes(float margin)
                 char *name = new char[sizeof("Trigger")];
                 desc->name = name;
                 if (name)
-                    memcpy(name, "Trigger", sizeof("Trigger"));
+                    strcpy(name, "Trigger");
                 desc->group = 3;
                 desc->mass = -1.0f;
                 desc->groupsMask = slot->ptr->getGroupsMask();
@@ -1078,8 +1078,7 @@ bool Physics::PhysicsActor::CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *o
     {
         NxShapeDesc *sd = out->Back();
         const NxGroupsMask &oldMask = sd->groupsMask;
-        NxGroupsMask mask;
-        memcpy(&mask, &oldMask, sizeof(mask));
+        NxGroupsMask mask = oldMask;
         mask.bits0 |= proto->collisionMask;
         mask.bits1 = 0;
         mask.bits2 = 0;
