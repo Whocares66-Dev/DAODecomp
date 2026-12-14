@@ -16,11 +16,6 @@
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kHttpManagerZero = 0.0f; // 0x00AEBA24
 
-__forceinline void LOG(ECBase::ECString &s)
-{
-    OnlineDebugOutput(0, s.ToNarrow().c_str());
-}
-
 // From src/Online/0x0048F720_HttpManager_Abort.cpp
 // FUNCTION: 0x0048F720
 void HttpManager::Abort()
@@ -202,7 +197,7 @@ void HttpManager::UpdateUpload()
             {
                 sent += n;
                 ECBase::ECString::Format(&msg, L"%s: uploaded %d bytes", label.c_str(), sent);
-                LOG(msg);
+                OnlineDebugOutput(0, msg.ToNarrow().c_str());
             }
         }
         if (uploadEndPending == 1 && sent == total)
@@ -221,7 +216,7 @@ void HttpManager::UpdateUpload()
                                      L"header\n----------------------------------\n%"
                                      L"s----------------------------------\n",
                                      status, hdr.c_str());
-            LOG(msg);
+            OnlineDebugOutput(0, msg.ToNarrow().c_str());
         }
         int done = CheckDone(proto, name);
         if (done != 0)
@@ -230,12 +225,12 @@ void HttpManager::UpdateUpload()
             {
                 int elapsed = GetTickCount() - tick;
                 ECBase::ECString::Format(&msg, L"%s: upload complete (%d bytes)", label.c_str(), sent);
-                LOG(msg);
+                OnlineDebugOutput(0, msg.ToNarrow().c_str());
                 int bytes = sent;
                 float elapsedMs = elapsed;
                 ECBase::ECString::Format(&msg, L"pload time: %d bytes in %.2f seconds (%.3f k/sec)", bytes,
                                          elapsedMs / 1000.0, (bytes * 1000.0) / (elapsedMs * 1024.0));
-                LOG(msg);
+                OnlineDebugOutput(0, msg.ToNarrow().c_str());
                 memset(buf, 0, sizeof(buf));
                 if (DirtySDK::ProtoHttpRecv(proto, buf, 1, sizeof(buf)) > 0)
                 {
