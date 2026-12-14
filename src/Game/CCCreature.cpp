@@ -11013,20 +11013,15 @@ void CCCreature::RefreshPoolMemberState()
     if (effectsDirty != 0)
     {
         effectsDirty = 0;
-        struct
-        {
-            CCParty *party;
-            bool canChange;
-        } locals;
-        locals.party = g_clientExoApp->GetParty();
-        if (locals.party != 0 && locals.party->IsInPartyPool(CGameObject_data.Get()))
+        CCParty *party = g_clientExoApp->GetParty();
+        if (party != 0 && party->IsInPartyPool(CGameObject_data.Get()))
         {
             paralyzed.Set(HasParalyzeEffect());
             poisoned.Set(HasPoisonEffect());
             CCCreatureStats *st = stats.Get();
             st->SetQuickbarLocked((GetEffectsFlags() & 0x100) != 0);
-            locals.canChange = (GetEffectsFlags() & 0x200) == 0;
-            canChangeEquipment.Set(locals.canChange);
+            const bool canChange = (GetEffectsFlags() & 0x200) == 0;
+            canChangeEquipment.Set(canChange);
             RefreshEffectList();
             unsigned int controlled;
             if (g_clientExoApp == 0)
@@ -11057,13 +11052,13 @@ void CCCreature::RefreshPoolMemberState()
                     isSummonedCreature.Set(true);
                     summonedCreatureId.Set(-1);
                 }
+                party->RebuildBar();
+                return;
             }
-            else
-            {
-                isSummonedCreature.Set(false);
-                summonedCreatureId.Set(-1);
-            }
-            locals.party->RebuildBar();
+
+            isSummonedCreature.Set(false);
+            summonedCreatureId.Set(-1);
+            party->RebuildBar();
         }
     }
 }
