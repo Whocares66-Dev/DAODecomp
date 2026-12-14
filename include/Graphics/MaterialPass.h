@@ -38,7 +38,7 @@ struct ParamRange
     unsigned int slotOffset;
     unsigned int startRegister;
     unsigned int count;
-    unsigned char floatFlag;
+    bool floatFlag;
 };
 
 class MaterialPass : public IMemoryFootprint

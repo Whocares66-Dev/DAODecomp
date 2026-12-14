@@ -504,15 +504,14 @@ void Graphics::MaterialPass::AddBinding(MaterialParam *parameter)
 
 // FUNCTION: 0x00504DD0
 void Graphics::MaterialParameterBlock::AddRange(unsigned int slotOffset, unsigned int startRegister, unsigned int count,
-                                                unsigned char floatFlag, unsigned char vertexStage)
+                                                bool floatFlag, bool vertexStage)
 {
     Range range;
     range.slotOffset = slotOffset;
     range.startRegister = startRegister;
     range.count = count;
-    // Callers pass the two Boolean representations as bytes.
-    memcpy(&range.vertexStage, &vertexStage, sizeof(range.vertexStage));
-    memcpy(&range.floatFlag, &floatFlag, sizeof(range.floatFlag));
+    range.vertexStage = vertexStage;
+    range.floatFlag = floatFlag;
     ranges.push_back(range);
 }
 
@@ -1167,13 +1166,13 @@ void Graphics::MaterialPass::InitParameterBlock(MaterialParameterBlock *block)
     for (unsigned i = 0; i < n; ++i)
     {
         ParamRange *r = &fieldF4[i];
-        block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, 1);
+        block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, true);
     }
     n = field104.InlineSize();
     for (unsigned i = 0; i < n; ++i)
     {
         ParamRange *r = &field104[i];
-        block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, 0);
+        block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, false);
     }
 }
 

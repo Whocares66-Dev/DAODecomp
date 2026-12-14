@@ -36,16 +36,16 @@ class MaterialParameterBlock
         parameterOffset = -1;
         owner = 0;
     }
-    void AddRange(unsigned int slotOffset, unsigned int startRegister, unsigned int count, unsigned char floatFlag,
-                  unsigned char vertexStage);          // 0x00504DD0
+    void AddRange(unsigned int slotOffset, unsigned int startRegister, unsigned int count, bool floatFlag,
+                  bool vertexStage);                   // 0x00504DD0
     void Allocate(unsigned int registers);             // 0x00505F00: parameterOffset =
                                                        // MaterialPass::AllocParameterBytes(registers
                                                        // << 4)
     void Reset();                                      // 0x00504E10: parameterOffset = -1, ranges cleared, owner = 0
     void UploadConstantRanges(GraphicsDriver *device); // 0x00504470
-    void WriteFloatParameter(MaterialParam *param, const void *src);  // 0x0050FBC0
+    void WriteFloatParameter(MaterialParam *param, const void *src);                // 0x0050FBC0
     void WriteParameter(MaterialParam *param, const void *src, unsigned int bytes); // 0x0050FB30
-    void WriteVector4Parameter(MaterialParam *param, const void *data);       // 0x0050FEB0
+    void WriteVector4Parameter(MaterialParam *param, const void *data);             // 0x0050FEB0
 
     ECBase::ECDynArray<Range> ranges; // +0x0 (0x10 bytes)
     int parameterOffset;              // +0x10: byte offset in the shared parameter pool (-1
