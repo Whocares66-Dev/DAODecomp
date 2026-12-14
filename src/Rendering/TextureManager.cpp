@@ -2,6 +2,10 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/ResourcePool.h"
+#include "Graphics/RenderTargetDepth.h"
+#include "Graphics/ResourceUsage.h"
 #include <limits>
 #include <math.h>
 #include "dao_vc8_intrin.h"
@@ -298,7 +302,7 @@ void TexManager::TextureManager::ColorizeMipLevels(TexturePtr &texture)
     int mipHeight = height;
 
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    tex = dev->CreateTexture2D(width, height, levels, 0, 3, 1);
+    tex = dev->CreateTexture2D(width, height, levels, 0, Graphics::FormatA8R8G8B8, Graphics::PoolManaged);
     texture.Get()->ReleaseNative();
     if (levels == 0)
     {
@@ -704,7 +708,8 @@ SSP TexManager::TextureManager::CreateTexture(const ECBase::ECString &name, int 
     {
         return SSP(0);
     }
-    Graphics::Texture2D *native = driver->CreateTexture2D(width, height, mipLevels, usage, format, 1);
+    Graphics::Texture2D *native =
+        driver->CreateTexture2D(width, height, mipLevels, usage, format, Graphics::PoolManaged);
     SSP texture(new Graphics::Texture());
     texture.Get()->SetNativeTexture(native);
     if (texture.target)
@@ -946,7 +951,7 @@ TexManager::TextureManager::TextureManager()
     pendingLoads = new PendingLoads();
 
     Graphics::GraphicsDriver *driver = Graphics::GetDirectDriver();
-    submitResource = driver->CreateTexture2D(1, 1, 1, 0, 3, 1);
+    submitResource = driver->CreateTexture2D(1, 1, 1, 0, Graphics::FormatA8R8G8B8, Graphics::PoolManaged);
     RECT rect = {0, 0, 1, 1};
     Graphics::LockedRect locked;
     submitResource->LockLevel(0, &rect, &locked, 0);
@@ -978,7 +983,7 @@ SSP TexManager::TextureManager::CreateRenderTarget(const ECBase::ECString &name,
     {
         return SSP(0);
     }
-    SSP texture = CreateTexture(name, width, height, mipLevels, 8, format);
+    SSP texture = CreateTexture(name, width, height, mipLevels, Graphics::UsageRenderTarget, format);
     if (!texture.target)
     {
         return SSP(0);
@@ -997,8 +1002,10 @@ SSP TexManager::TextureManager::CreateRenderTarget(const ECBase::ECString &name,
         surface->UnlockLevel(0);
     }
 
-    int mode = flagA ? 1 : (clear ? 2 : 0);
-    Graphics::RenderTarget *target = driver->CreateTextureRenderTarget(texture.Get()->GetNativeTexture(), mode, 0x1c);
+    int mode = flagA ? Graphics::RenderTargetDepthDevice
+                     : (clear ? Graphics::RenderTargetDepthOwn : Graphics::RenderTargetDepthNone);
+    Graphics::RenderTarget *target =
+        driver->CreateTextureRenderTarget(texture.Get()->GetNativeTexture(), mode, Graphics::FormatD24S8);
     texture.Get()->GetNativeTexture()->nativeTexture = target;
     return texture;
 }

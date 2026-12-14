@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/PrimitiveType.h"
 #include "IntLimits.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "CClientExoApp.h"
@@ -844,7 +846,7 @@ void Eclipse::IGraphicsInternal::DisplayMovies()
                 Renderer::SetRenderTarget(target, 0);
                 renderThreadDriver->SetClearColor(0.0f, 0.0f, 0.0f, 0.0f);
                 renderThreadDriver->SetClearStencil(0);
-                renderThreadDriver->Clear(5);
+                renderThreadDriver->Clear(D3DCLEAR_TARGET | D3DCLEAR_STENCIL);
                 entry.first->Display();
                 target->vf18();
                 target->MarkUnbound();
@@ -873,7 +875,7 @@ bool Eclipse::IGraphicsInternal::DrawGuiMovies()
     {
         Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
         driver->SetClearStencil(0);
-        driver->Clear(4);
+        driver->Clear(D3DCLEAR_STENCIL);
         fieldF0->renderingToScreen = true;
         DefaultSet<GuiMovieEntry>::Iterator it;
         for (guiMovies.Begin(it); it.second; guiMovies.Next(it))
@@ -902,7 +904,7 @@ int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
         Eclipse::IGraphicsInternal *gfx = g_graphics;
         Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
         Graphics::GraphicsDriver *s = drv->GetWrappedDriver();
-        s->Clear(1);
+        s->Clear(D3DCLEAR_TARGET);
         s->BeginScene();
         if (gfx->GetScaleformRenderer() != 0)
         {
@@ -1176,7 +1178,7 @@ void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
 
     ECBase::ECDynArray<Renderer::VertexStreamEntry> v(0);
     v.push_back(entry);
-    objE = directDriver->CreateBatch(&v, 4, 1, 0, elems, 0);
+    objE = directDriver->CreateBatch(&v, 4, Graphics::PrimitiveTriangleStrip, 0, elems, 0);
 }
 
 // FUNCTION: 0x005297B0
@@ -1209,7 +1211,7 @@ void Eclipse::IGraphicsInternal::BuildVignetteMesh()
         directDriver->CreateVertexStream(vertices, sizeof(vertices), Graphics::UsageWriteOnly, 1, 0, 0);
     unsigned short indices[12] = {0, 1, 2, 2, 1, 3, 4, 5, 6, 6, 5, 7};
     Graphics::IndexRenderStream *indexStream =
-        directDriver->CreateIndexStream(indices, sizeof(indices), Graphics::UsageWriteOnly, 0);
+        directDriver->CreateIndexStream(indices, sizeof(indices), Graphics::UsageWriteOnly, Graphics::IndexFormat16);
 
     Renderer::VertexStreamEntry stream;
     stream.number = 0;
@@ -1218,7 +1220,8 @@ void Eclipse::IGraphicsInternal::BuildVignetteMesh()
     stream.stream = verticesStream;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.push_back(stream);
-    vignetteMesh = directDriver->CreateIndexedBatch(indexStream, &streams, 12, 0, 0, 0, 0, elements, 8, 0, 0);
+    vignetteMesh = directDriver->CreateIndexedBatch(indexStream, &streams, 12, Graphics::PrimitiveTriangleList, 0, 0, 0,
+                                                    elements, 8, 0, 0);
 }
 
 // FUNCTION: 0x00529B10
@@ -1281,7 +1284,7 @@ bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, u
     GraphicsStructures::Font *font = renderer->consoleFont;
     GraphicsStructures::InitializePrimitives(directDriver, font, 0xf);
     {
-        unsigned clearFlags = 3;
+        unsigned clearFlags = D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER;
         renderer->SetClearFlags(&clearFlags);
     }
 

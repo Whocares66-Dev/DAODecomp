@@ -1,4 +1,5 @@
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/PrimitiveType.h"
 #include "Physics/PhysicsScene.h"
 #include "GraphicsStructures/ParticleRandom.h"
 #include "GraphicsStructures/SpriteParticle.h"
@@ -718,7 +719,8 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDrawBatch(VertexEleme
     ECBase::ECDynArray<Renderer::VertexStreamEntry> batch(0);
     batch.push_back(elem);
     Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    drawBatch = device->CreateIndexedBatch(ib, &batch, 0x600, 0, 0, 0, 0, vertexDeclaration, 0x400, 0, 1);
+    drawBatch = device->CreateIndexedBatch(ib, &batch, 0x600, Graphics::PrimitiveTriangleList, 0, 0, 0,
+                                           vertexDeclaration, 0x400, 0, 1);
     return true;
 }
 

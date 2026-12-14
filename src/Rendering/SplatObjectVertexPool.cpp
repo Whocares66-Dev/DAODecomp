@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
 #include "GraphicsStructures/SplatObjectVertexPool.h"
 #include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
@@ -121,8 +122,8 @@ GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int co
     }
     vertexBuffer = dev->CreateVertexStream(sourceVertices, vertexStride * total,
                                            Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, false, false);
-    indexBuffer =
-        dev->CreateIndexStream(indices, indicesPerSlot * slots * sizeof(*indices), Graphics::UsageWriteOnly, 0);
+    indexBuffer = dev->CreateIndexStream(indices, indicesPerSlot * slots * sizeof(*indices), Graphics::UsageWriteOnly,
+                                         Graphics::IndexFormat16);
     usedSlotCount = 0;
     firstSlot = 0;
     nextSlot = 0;

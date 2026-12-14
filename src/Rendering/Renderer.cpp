@@ -2,6 +2,8 @@
 
 #include "GraphicsStructures/SceneCamera.h"
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/RenderTargetDepth.h"
 #include <limits>
 #include <windows.h>
 #include <vector>
@@ -636,15 +638,15 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, HWND__ *a2, int a3, 
         {
             surface0C = device->CreateDefaultSwapChain(a9);
         }
-        clearFlags = 1;
+        clearFlags = D3DCLEAR_TARGET;
         if (a7 != 0)
         {
-            clearFlags = 3;
+            clearFlags = D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER;
             device->SetClearDepth(1.0f);
         }
         if (a8 != 0)
         {
-            clearFlags |= 4;
+            clearFlags |= D3DCLEAR_STENCIL;
             device->SetClearStencil(0x7f);
         }
         synch14 = 0;
@@ -687,10 +689,11 @@ inline bool Renderer::Renderer::IsFullScreen()
 Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, Multithreading::SynchSafePointer<Graphics::Texture> target)
     : driverManager(0), device(dev), surface0C(0), r10(0), synch14(target), unk1C(0), synch20(0),
       physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag40(false), flag41(1), flag42(0), flag43(0), flag44(1),
-      flag45(0), flag46(0), clearFlags(3), unk4C(0), frameEffects((InitializeClearColor(clearColor), 3)),
-      moviePlayer78(0), flag7C(1)
+      flag45(0), flag46(0), clearFlags(D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER), unk4C(0),
+      frameEffects((InitializeClearColor(clearColor), 3)), moviePlayer78(0), flag7C(1)
 {
-    r10 = device->CreateTextureRenderTarget(synch14.Get()->GetNativeTexture(), 2, 0x1c);
+    r10 = device->CreateTextureRenderTarget(synch14.Get()->GetNativeTexture(), Graphics::RenderTargetDepthOwn,
+                                            Graphics::FormatD24S8);
     device->SetClearDepth(1.0f);
     flag40 = true;
 }
@@ -703,7 +706,7 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev)
 {
     moviePlayer78 = 0;
     flag7C = 1;
-    clearFlags = 6;
+    clearFlags = D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL;
     r10 = device->CreateBackBufferRenderTarget(0, 0);
     surface0C = device->CreateDefaultSwapChain(false);
     consoleFont = new GraphicsStructures::Font(device, r10->GetHeight(), r10->GetWidth());

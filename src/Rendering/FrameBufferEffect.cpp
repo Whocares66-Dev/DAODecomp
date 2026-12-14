@@ -1,6 +1,8 @@
 // Original translation unit of FrameBufferEffect.obj (0x0045D070..0x00461EA0).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/RenderTargetDepth.h"
 #include "WideStringStream.h"
 #include "Graphics/Texture.h"
 #include "Graphics/TextureInternal.h"
@@ -476,7 +478,7 @@ void Renderer::IFBGenericSurfaceResource::ReadBackBufferSize()
     backBufferSettings = s->GetDisplaySettings();
     width = backBufferSettings.width;
     height = backBufferSettings.height;
-    surfaceFormat = 3;
+    surfaceFormat = Graphics::FormatA8R8G8B8;
 }
 
 // From
@@ -555,25 +557,25 @@ void Renderer::IFBGenericSurfaceResource::SetAttribute(const wchar_t *name, cons
     }
     else if (_wcsicmp(name, L"format") == 0)
     {
-        int fmt = 3;
+        int fmt = Graphics::FormatA8R8G8B8;
         if (_wcsicmp(value, L"a16b16g16r16") == 0)
-            fmt = 0xb;
+            fmt = Graphics::FormatA16B16G16R16;
         if (_wcsicmp(value, L"a16b16g16r16f") == 0)
-            fmt = 0x21;
+            fmt = Graphics::FormatA16B16G16R16F;
         else if (_wcsicmp(value, L"a32b32g32r32f") == 0)
-            fmt = 0x24;
+            fmt = Graphics::FormatA32B32G32R32F;
         else if (_wcsicmp(value, L"g16r16") == 0)
-            fmt = 9;
+            fmt = Graphics::FormatG16R16;
         else if (_wcsicmp(value, L"g16r16f") == 0)
-            fmt = 0x20;
+            fmt = Graphics::FormatG16R16F;
         else if (_wcsicmp(value, L"g32r32f") == 0)
-            fmt = 0x23;
+            fmt = Graphics::FormatG32R32F;
         else if (_wcsicmp(value, L"r32f") == 0)
-            fmt = 0x22;
+            fmt = Graphics::FormatR32F;
         else if (_wcsicmp(value, L"r8g8b8") == 0)
-            fmt = 2;
+            fmt = Graphics::FormatR8G8B8;
         else if (_wcsicmp(value, L"l8") == 0)
-            fmt = 0xc;
+            fmt = Graphics::FormatL8;
         surfaceFormat = fmt;
     }
 }
@@ -583,7 +585,7 @@ void Renderer::IFBGenericSurfaceResource::SetAttribute(const wchar_t *name, cons
 void Renderer::FBRenderTargetResource::InitFields()
 {
     configurationFlags = 0;
-    depthFormat = 0x1b;
+    depthFormat = Graphics::FormatD32;
     renderTarget = 0;
 }
 
@@ -2150,10 +2152,10 @@ void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const w
     }
     else if (_wcsicmp(name, L"depth") == 0)
     {
-        int fmt = 0x1c;
+        int fmt = Graphics::FormatD24S8;
         if (_wcsicmp(value, L"d24x8") == 0)
         {
-            fmt = 0x1d;
+            fmt = Graphics::FormatD24X8;
         }
         depthFormat = fmt;
         if (_wcsicmp(value, L"backbuffer") == 0)
@@ -2270,7 +2272,7 @@ void Renderer::FBRenderTargetResource::AdoptShared(Multithreading::SynchSafePoin
             D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
             Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
             Graphics::TextureInternal *native = shared->Get()->GetNativeTexture();
-            renderTarget = dev->CreateTextureRenderTarget(native, 0, depthFormat);
+            renderTarget = dev->CreateTextureRenderTarget(native, Graphics::RenderTargetDepthNone, depthFormat);
             textureHandle = *shared;
             const int targetWidth = renderTarget->GetWidth();
             const int targetHeight = renderTarget->GetHeight();

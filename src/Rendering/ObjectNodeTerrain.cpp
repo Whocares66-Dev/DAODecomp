@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/PrimitiveType.h"
 #include "GraphicsStructures/ObjectNodeTerrainBlueprint.h"
 #include "GraphicsStructures/ObjectNodeTerrain.h"
 #include "GraphicsStructures/ObjectNode.h"
@@ -425,13 +427,13 @@ bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int he
         ECBase::ECString text;
         ECBase::ECString::Format(&text, L"ObjectNodeTerrain Mask %d V", g_terrainMaskTextureCounter);
         Multithreading::SynchSafePointer<Graphics::Texture> maskV =
-            TexManager::TextureManager::Get()->CreateTexture(text, width, height, 1, 0, 3);
+            TexManager::TextureManager::Get()->CreateTexture(text, width, height, 1, 0, Graphics::FormatA8R8G8B8);
         ECBase::ECString::Format(&text, L"ObjectNodeTerrain Mask %d A", g_terrainMaskTextureCounter++);
         Multithreading::SynchSafePointer<Graphics::Texture> maskA =
-            TexManager::TextureManager::Get()->CreateTexture(text, width, height, 1, 0, 3);
+            TexManager::TextureManager::Get()->CreateTexture(text, width, height, 1, 0, Graphics::FormatA8R8G8B8);
         ECBase::ECString::Format(&text, L"ObjectNodeTerrain Mask %d A2", g_terrainMaskTextureCounter++);
         Multithreading::SynchSafePointer<Graphics::Texture> maskA2 =
-            TexManager::TextureManager::Get()->CreateTexture(text, width, height, 1, 0, 3);
+            TexManager::TextureManager::Get()->CreateTexture(text, width, height, 1, 0, Graphics::FormatA8R8G8B8);
         materialInstance->SetTextureParameterFromHandle(nameV, &maskV);
         materialInstance->SetTextureParameterFromHandle(nameA, &maskA);
         materialInstance->SetTextureParameterFromHandle(nameA2, &maskA2);
@@ -496,7 +498,7 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
     chunk->vertexSize = stride;
     chunk->storedVertexCount = triangles;
     chunk->indexCount = indexCount;
-    chunk->primitiveType = 0;
+    chunk->primitiveType = Graphics::PrimitiveTriangleList;
     chunk->indexFormat = format;
     chunk->baseVertex = 0;
     chunk->vertexByteOffset = 0;
@@ -514,8 +516,8 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
     streams.push_back(stream);
     if (drawBatch)
         driver->DestroyBatch(drawBatch);
-    drawBatch = driver->CreateIndexedBatch(mesh.Get()->deviceBuffer1, &streams, indexCount, 0, 0, 0, 0, declaration,
-                                           vertexCount, 0, true);
+    drawBatch = driver->CreateIndexedBatch(mesh.Get()->deviceBuffer1, &streams, indexCount,
+                                           Graphics::PrimitiveTriangleList, 0, 0, 0, declaration, vertexCount, 0, true);
     return true;
 }
 

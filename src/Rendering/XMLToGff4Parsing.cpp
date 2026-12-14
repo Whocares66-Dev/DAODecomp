@@ -1,6 +1,8 @@
 // XML stream parsing and vertex declarations (0x005B3AF0..0x005B4D80).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/PrimitiveType.h"
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "GraphicsStructures/StreamData.h"
 #include "XML_Document_Node.h"
@@ -89,15 +91,15 @@ int __cdecl GraphicsStructures::ParseVertexElementType(const ECBase::ECString &t
 // FUNCTION: 0x005B3DD0
 int GraphicsStructures::ParsePrimitiveType(const ECBase::ECString &primitiveType)
 {
-    return primitiveType.EqualsNoCase(L"TRIANGLES") ? 0 : -1;
+    return primitiveType.EqualsNoCase(L"TRIANGLES") ? Graphics::PrimitiveTriangleList : -1;
 }
 
 // FUNCTION: 0x005B3DF0
 int GraphicsStructures::ParseIndexType(const ECBase::ECString &indexType)
 {
     if (indexType.EqualsNoCase(L"Index32"))
-        return 1;
-    return indexType.EqualsNoCase(L"Index16") ? 0 : -1;
+        return Graphics::IndexFormat32;
+    return indexType.EqualsNoCase(L"Index16") ? Graphics::IndexFormat16 : -1;
 }
 
 // FUNCTION: 0x005B3E30

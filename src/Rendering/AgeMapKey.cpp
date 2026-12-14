@@ -2,6 +2,7 @@
 // the file-static g_randomState is here (dev/translation-units.md, "File statics").
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/PrimitiveType.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -1250,8 +1251,8 @@ GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString &materialNam
     elems[3].stream = -1;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     Graphics::IndexRenderStream *indices = vertexPool->indexBuffer;
-    drawBatch =
-        driver->CreateIndexedBatch(indices, &verts, (w - 1) * (h - 1) * d * 6, 0, 0, 0, 0, elems, w * h * d, 0, 1);
+    drawBatch = driver->CreateIndexedBatch(indices, &verts, (w - 1) * (h - 1) * d * 6, Graphics::PrimitiveTriangleList,
+                                           0, 0, 0, elems, w * h * d, 0, 1);
 }
 
 // FUNCTION: 0x00541E00

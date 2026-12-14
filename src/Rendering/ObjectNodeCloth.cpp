@@ -5,6 +5,8 @@
 #define WIN32
 #endif
 #include <NxPhysics.h>
+#include "Graphics/Format.h"
+#include "Graphics/PrimitiveType.h"
 #include <d3d9.h>
 #include "Quaternion.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -407,8 +409,8 @@ bool GraphicsStructures::ObjectNodeCloth::CreateRenderBuffers(Physics::MeshFootp
         Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
         vertexBuffer = dev->CreateVertexStream(0, meshData->maxVertices * vertexStride,
                                                Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, 0, 0);
-        indexBuffer =
-            dev->CreateIndexStream(0, meshData->maxIndices * 4, Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1);
+        indexBuffer = dev->CreateIndexStream(
+            0, meshData->maxIndices * 4, Graphics::UsageDynamic | Graphics::UsageWriteOnly, Graphics::IndexFormat32);
         if (indexBuffer != 0 && vertexBuffer != 0)
         {
             return true;
@@ -436,9 +438,9 @@ bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(VertexElement *
         {
             if (vertexDeclaration[offset].usage == 0 || vertexDeclaration[offset].usage == 3)
             {
-                int diff =
-                    D3DDriver::VertexElementSizeOf(vertexDeclaration[offset].type) - D3DDriver::VertexElementSizeOf(2);
-                vertexDeclaration[offset].type = 2;
+                int diff = D3DDriver::VertexElementSizeOf(vertexDeclaration[offset].type) -
+                           D3DDriver::VertexElementSizeOf(D3DDECLTYPE_FLOAT3);
+                vertexDeclaration[offset].type = D3DDECLTYPE_FLOAT3;
                 if (nextElement < count)
                 {
                     unsigned int remaining = count - nextElement;
@@ -632,8 +634,8 @@ bool GraphicsStructures::ObjectNodeCloth::CreateDrawBatch(Physics::MeshFootprint
         ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
         streams.push_back(elem);
         Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        drawBatch = device->CreateIndexedBatch(indexBuffer, &streams, 0, 0, 0, 0, 0, vertexDeclaration,
-                                               meshData->maxVertices, 0, 1);
+        drawBatch = device->CreateIndexedBatch(indexBuffer, &streams, 0, Graphics::PrimitiveTriangleList, 0, 0, 0,
+                                               vertexDeclaration, meshData->maxVertices, 0, 1);
         return true;
     }
     return false;

@@ -2,6 +2,7 @@
 // functions in exe order (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "GraphicsStructures/DeclUsage.h"
 #include "GraphicsStructures/MorphBuilderXML.h"
 
 #include "ECBase/ECDynArray.h"
@@ -444,7 +445,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
             nodeInfo.vertexDeclaration[0].stream = 0;
             nodeInfo.vertexDeclaration[0].offset = 0;
             nodeInfo.vertexDeclaration[0].type = 3;
-            nodeInfo.vertexDeclaration[0].usage = 0;
+            nodeInfo.vertexDeclaration[0].usage = GraphicsStructures::DECLUSAGE_POSITION;
             nodeInfo.vertexDeclaration[0].usageIndex = 0;
             nodeInfo.vertexDeclaration[0].method = 0;
             nodeInfo.vertexDeclaration[1].stream = -1;

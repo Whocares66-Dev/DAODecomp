@@ -1,4 +1,6 @@
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/ResourcePool.h"
 #include "TexManager.h"
 #include "Graphics/ResourceUsage.h"
 #include "TexManager/FillTGADataOp.h"
@@ -160,7 +162,7 @@ bool __cdecl TGA::Is32BitTrueColor(const TGAHdr *header)
 }
 
 // The two records at 0x00B2B4AC and 0x00B2B4C0 are selected by the source pixel depth.
-static const TGAFmt s_formatInfo[] = {{3, 4, 4, 0, 0}, {4, 4, 3, 0, 0}};
+static const TGAFmt s_formatInfo[] = {{3, 4, Graphics::FormatX8R8G8B8, 0, 0}, {4, 4, Graphics::FormatA8R8G8B8, 0, 0}};
 
 // FUNCTION: 0x0084C490
 const TGAFmt *__cdecl TGA::GetFormatInfo(const TGAHdr *header)
@@ -211,8 +213,8 @@ Graphics::Texture2D *TexManager::CreateTextureFromTGA(const void *tgaHeader, Gra
     {
         return 0;
     }
-    Graphics::Texture2D *tex =
-        device->CreateTexture2D(hdr->width, hdr->height, 0, Graphics::UsageGenerateMipmaps, info->format, 1);
+    Graphics::Texture2D *tex = device->CreateTexture2D(hdr->width, hdr->height, 0, Graphics::UsageGenerateMipmaps,
+                                                       info->format, Graphics::PoolManaged);
     FillTGADataOp op;
     op.texture = tex;
     op.fileData = tgaHeader;

@@ -1,4 +1,6 @@
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/PrimitiveType.h"
 #include <ctype.h>
 #include <d3d9.h>
 #include <stdio.h>
@@ -254,7 +256,7 @@ void GraphicsStructures::StreamDataXMLBuilder::Finish()
 // FUNCTION: 0x00587050
 int GraphicsStructures::StreamDataXMLBuilder::ParsePrimitiveType(const wchar_t *name)
 {
-    return (_wcsicmp(name, L"TRIANGLES") != 0) ? -1 : 0;
+    return (_wcsicmp(name, L"TRIANGLES") != 0) ? -1 : Graphics::PrimitiveTriangleList;
 }
 
 // FUNCTION: 0x00587070
@@ -262,9 +264,9 @@ int GraphicsStructures::StreamDataXMLBuilder::ParseIndexFormat(const wchar_t *na
 {
     if (_wcsicmp(name, L"Index32") == 0)
     {
-        return 1;
+        return Graphics::IndexFormat32;
     }
-    return (_wcsicmp(name, L"Index16") != 0) ? -1 : 0;
+    return (_wcsicmp(name, L"Index16") != 0) ? -1 : Graphics::IndexFormat16;
 }
 
 // Built at startup (0x00ACFD40..0x00ACFE60; atexit destructors 0x00AD6140..0x00AD61D0).
@@ -397,7 +399,7 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder()
     elementCount = 0;
     vertexData = 0;
     indexCount = 0;
-    primitiveType = 0;
+    primitiveType = Graphics::PrimitiveTriangleList;
     dataSize = 0;
     text = 0;
     textLength = 0;
@@ -537,7 +539,7 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(Online::NameValue
     vertexData = 0;
     indexCount = 0;
     indexType = -1;
-    primitiveType = 0;
+    primitiveType = Graphics::PrimitiveTriangleList;
     dataSize = 0;
     text = 0;
     textLength = 0;

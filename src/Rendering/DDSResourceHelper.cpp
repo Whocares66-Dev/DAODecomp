@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0084AE70..0x0084C010 (tools/tu_map.py), functions in exe order.
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
 #include "TexManager/DDS.h"
 #include "TexManager/DDSResourceHelper.h"
 #include "TexManager/TextureManager.h"
@@ -201,11 +202,16 @@ namespace TexManager
 const DDSFormat *__cdecl DDS::GetFormatInfo(const DDSPixelFormat *pixelFormat)
 {
     static const DDSFormat s_formatInfo[] = {
-        {DDSFormat::DXT1, 0x16, 4, 8, 8},          {DDSFormat::DXT3, 0x18, 4, 16, 16},
-        {DDSFormat::DXT5, 0x1A, 4, 16, 16},        {DDSFormat::ATI2, 0x28, 4, 16, 16},
-        {DDSFormat::A8R8G8B8, 3, 1, 4, 4},         {DDSFormat::R8G8B8, 4, 1, 3, 4},
-        {DDSFormat::X8R8G8B8, 4, 1, 4, 4},         {DDSFormat::A4R4G4B4, 0x25, 1, 2, 2},
-        {DDSFormat::A16B16G16R16F, 0x21, 1, 8, 8}, {DDSFormat::L8, 0xC, 1, 1, 1},
+        {DDSFormat::DXT1, Graphics::FormatDXT1, 4, 8, 8},
+        {DDSFormat::DXT3, Graphics::FormatDXT3, 4, 16, 16},
+        {DDSFormat::DXT5, Graphics::FormatDXT5, 4, 16, 16},
+        {DDSFormat::ATI2, Graphics::FormatATI2, 4, 16, 16},
+        {DDSFormat::A8R8G8B8, Graphics::FormatA8R8G8B8, 1, 4, 4},
+        {DDSFormat::R8G8B8, Graphics::FormatX8R8G8B8, 1, 3, 4},
+        {DDSFormat::X8R8G8B8, Graphics::FormatX8R8G8B8, 1, 4, 4},
+        {DDSFormat::A4R4G4B4, Graphics::FormatA4R4G4B4, 1, 2, 2},
+        {DDSFormat::A16B16G16R16F, Graphics::FormatA16B16G16R16F, 1, 8, 8},
+        {DDSFormat::L8, Graphics::FormatL8, 1, 1, 1},
     };
     if (IsDXT1(pixelFormat))
     {

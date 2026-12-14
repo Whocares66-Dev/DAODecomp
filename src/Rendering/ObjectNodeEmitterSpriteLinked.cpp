@@ -1,4 +1,5 @@
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/PrimitiveType.h"
 #include "Physics/PhysicsScene.h"
 #include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
 #include "Graphics/MaterialObjectInstance.h"
@@ -505,7 +506,8 @@ static inline Graphics::Batch *CreateParticleBatch(Graphics::GraphicsDriver *dev
                                                    ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams,
                                                    GraphicsStructures::VertexElement *declaration)
 {
-    return device->CreateIndexedBatch(indexBuffer, streams, 0x600, 0, 0, 0, 0, declaration, 0x400, 0, 1);
+    return device->CreateIndexedBatch(indexBuffer, streams, 0x600, Graphics::PrimitiveTriangleList, 0, 0, 0,
+                                      declaration, 0x400, 0, 1);
 }
 
 // FUNCTION: 0x005861A0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::CreateDrawBatch

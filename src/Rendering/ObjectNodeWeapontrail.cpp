@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "Math/MathEpsilon.h"
+#include "Graphics/PrimitiveType.h"
 #include "Math/MathPi.h"
 #include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
@@ -485,7 +486,7 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
     streams.push_back(positions);
     streams.push_back(attributes);
 
-    node->drawBatch = driver->CreateBatchWithPrimitive(&streams, 0, 1, 0, 0, decl, 1);
+    node->drawBatch = driver->CreateBatchWithPrimitive(&streams, 0, Graphics::PrimitiveTriangleStrip, 0, 0, decl, 1);
     owner->AddRenderableNode(node);
 }
 

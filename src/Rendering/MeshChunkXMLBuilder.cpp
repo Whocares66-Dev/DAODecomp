@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
+#include "Graphics/Format.h"
 #include "GraphicsStructures/MeshXMLBuilder.h"
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/MeshChunk.h"
@@ -520,13 +521,13 @@ int __cdecl ParseIndexList(const wchar_t *text, int indexType, char *out)
         {
             return n * (indexType ? 4 : 2);
         }
-        if (indexType == 0)
+        if (indexType == Graphics::IndexFormat16)
         {
             unsigned short value;
             ss.stream >> value;
             WriteComponent(out, n, value);
         }
-        else if (indexType == 1)
+        else if (indexType == Graphics::IndexFormat32)
         {
             unsigned int value;
             ss.stream >> value;
@@ -931,7 +932,8 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
             (*it)->meshChunk->vertexByteOffset = vertexBytes;
             (*it)->meshChunk->startIndex = indexOffset;
 
-            indexBytes += AlignedChunkBytes(((*it)->indexFormat == 0 ? 2u : 4u) * (*it)->indexCount);
+            indexBytes +=
+                AlignedChunkBytes(((*it)->indexFormat == Graphics::IndexFormat16 ? 2u : 4u) * (*it)->indexCount);
             vertexBytes += AlignedChunkBytes((*it)->meshChunk->vertexSize * (*it)->vertexCount);
             indexOffset += (*it)->indexCount;
             submitFlag = (*it)->allVertexStreamsInstanced;
@@ -956,7 +958,7 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
             const int indexCount = chunk->meshChunk->indexCount;
             if (indexCount > 0)
             {
-                const unsigned int size = chunk->indexFormat == 0 ? 2u : 4u;
+                const unsigned int size = chunk->indexFormat == Graphics::IndexFormat16 ? 2u : 4u;
                 memcpy(indices + chunk->meshChunk->startIndex * size, chunk->indexData, chunk->indexCount * size);
             }
             MeshChunk *chunkValue = chunk->TakeMeshChunk();
@@ -1178,8 +1180,8 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
 
     vertexData = new char[vertexCount * vertexStride];
     memset(vertexData, 0, vertexCount * vertexStride);
-    indexData = new char[(indexFormat == 0 ? 2u : 4u) * indexCount];
-    memset(indexData, 0, (indexFormat == 0 ? 2u : 4u) * indexCount);
+    indexData = new char[(indexFormat == Graphics::IndexFormat16 ? 2u : 4u) * indexCount];
+    memset(indexData, 0, (indexFormat == Graphics::IndexFormat16 ? 2u : 4u) * indexCount);
 
     StreamIterator indexIter;
     unsigned int declIdx = 0;
@@ -1274,12 +1276,13 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
 
     if (hasIndices == true)
     {
-        memcpy(indexData, (*indexIter)->GetVertexData(), (indexFormat == 0 ? 2u : 4u) * indexCount);
+        memcpy(indexData, (*indexIter)->GetVertexData(),
+               (indexFormat == Graphics::IndexFormat16 ? 2u : 4u) * indexCount);
     }
 
     unsigned int minIdx = 0xFFFFFFFF;
     unsigned int maxIdx = 0;
-    if (indexFormat == 1)
+    if (indexFormat == Graphics::IndexFormat32)
     {
         FindIndexRange32(indexData, indexCount, minIdx, maxIdx);
     }
@@ -1305,9 +1308,9 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
     }
     if (hasIndices)
     {
-        meshChunk->indexData = new char[(indexFormat == 0 ? 2u : 4u) * indexCount];
-        memset(meshChunk->indexData, 0, (indexFormat == 0 ? 2u : 4u) * indexCount);
-        memcpy(meshChunk->indexData, indexData, (indexFormat == 0 ? 2u : 4u) * indexCount);
+        meshChunk->indexData = new char[(indexFormat == Graphics::IndexFormat16 ? 2u : 4u) * indexCount];
+        memset(meshChunk->indexData, 0, (indexFormat == Graphics::IndexFormat16 ? 2u : 4u) * indexCount);
+        memcpy(meshChunk->indexData, indexData, (indexFormat == Graphics::IndexFormat16 ? 2u : 4u) * indexCount);
     }
 
     meshChunk->vertexByteOffset = vertexByteOffset;
@@ -1323,7 +1326,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
         WriteBounds(bmin, bmax, sp);
     }
 
-    indexBytes = AlignedChunkBytes((indexFormat == 0 ? 2u : 4u) * indexCount);
+    indexBytes = AlignedChunkBytes((indexFormat == Graphics::IndexFormat16 ? 2u : 4u) * indexCount);
     vertexByteOffset += AlignedChunkBytes(meshChunk->vertexSize * vertexCount);
     startIndex += indexCount;
 }

@@ -1,4 +1,6 @@
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/PrimitiveType.h"
 #include "Renderer/GDynamicVertexStream.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/VertexElement.h"
@@ -618,7 +620,7 @@ bool Renderer::GDynamicVertexStream::Initialize()
 
     const unsigned usage = Graphics::UsageDynamic | Graphics::UsageWriteOnly;
     vertexStream = driver->CreateVertexStream(0, vertexBufferSize, usage, 1, false, false);
-    indexStream = driver->CreateIndexStream(0, indexBufferSize, usage, 0);
+    indexStream = driver->CreateIndexStream(0, indexBufferSize, usage, Graphics::IndexFormat16);
     ECBase::ECDynArray<VertexStreamEntry> streams(0);
     streams.resize(1);
     streams[0].byteOffset = 0;
@@ -636,10 +638,13 @@ bool Renderer::GDynamicVertexStream::Initialize()
     streams[0].stride = sizeof(GRenderer::VertexXY16i);
     layoutStrides[0] = sizeof(GRenderer::VertexXY16i);
     ECBase::ECDynArray<VertexStreamEntry> empty(0);
-    cachedIndexedBatches[0] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    indexedBatches[0] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    primitiveBatches[0] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, elems, 1);
-    lineStripBatch = driver->CreateBatchWithPrimitive(&streams, 1, 4, 0, 0, elems, 1);
+    cachedIndexedBatches[0] =
+        driver->CreateIndexedBatch(0, &empty, 3, Graphics::PrimitiveTriangleList, 0, 0, 0, elems, 128, 0, 1);
+    indexedBatches[0] = driver->CreateIndexedBatch(indexStream, &streams, 3, Graphics::PrimitiveTriangleList, 0, 0, 0,
+                                                   elems, 128, 0, 1);
+    primitiveBatches[0] =
+        driver->CreateBatchWithPrimitive(&streams, 3, Graphics::PrimitiveTriangleList, 0, 0, elems, 1);
+    lineStripBatch = driver->CreateBatchWithPrimitive(&streams, 1, Graphics::PrimitiveLineStrip, 0, 0, elems, 1);
 
     elems[0].offset = offsetof(BitmapVertex, x);
     elems[0].stream = 0;
@@ -659,7 +664,8 @@ bool Renderer::GDynamicVertexStream::Initialize()
     elems[3].stream = -1;
     streams[0].stride = sizeof(BitmapVertex);
     layoutStrides[1] = sizeof(BitmapVertex);
-    primitiveBatches[1] = driver->CreateBatchWithPrimitive(&streams, 1, 0, 0, 0, elems, 1);
+    primitiveBatches[1] =
+        driver->CreateBatchWithPrimitive(&streams, 1, Graphics::PrimitiveTriangleList, 0, 0, elems, 1);
     cachedIndexedBatches[1] = 0;
     indexedBatches[1] = 0;
 
@@ -676,9 +682,12 @@ bool Renderer::GDynamicVertexStream::Initialize()
     elems[2].stream = -1;
     streams[0].stride = sizeof(GRenderer::VertexXY16iC32);
     layoutStrides[2] = sizeof(GRenderer::VertexXY16iC32);
-    cachedIndexedBatches[2] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    indexedBatches[2] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    primitiveBatches[2] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, elems, 1);
+    cachedIndexedBatches[2] =
+        driver->CreateIndexedBatch(0, &empty, 3, Graphics::PrimitiveTriangleList, 0, 0, 0, elems, 128, 0, 1);
+    indexedBatches[2] = driver->CreateIndexedBatch(indexStream, &streams, 3, Graphics::PrimitiveTriangleList, 0, 0, 0,
+                                                   elems, 128, 0, 1);
+    primitiveBatches[2] =
+        driver->CreateBatchWithPrimitive(&streams, 3, Graphics::PrimitiveTriangleList, 0, 0, elems, 1);
 
     elems[0].offset = offsetof(GRenderer::VertexXY16iCF32, x);
     elems[0].stream = 0;
@@ -698,9 +707,12 @@ bool Renderer::GDynamicVertexStream::Initialize()
     elems[3].stream = -1;
     streams[0].stride = sizeof(GRenderer::VertexXY16iCF32);
     layoutStrides[3] = sizeof(GRenderer::VertexXY16iCF32);
-    cachedIndexedBatches[3] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    indexedBatches[3] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    primitiveBatches[3] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, elems, 1);
+    cachedIndexedBatches[3] =
+        driver->CreateIndexedBatch(0, &empty, 3, Graphics::PrimitiveTriangleList, 0, 0, 0, elems, 128, 0, 1);
+    indexedBatches[3] = driver->CreateIndexedBatch(indexStream, &streams, 3, Graphics::PrimitiveTriangleList, 0, 0, 0,
+                                                   elems, 128, 0, 1);
+    primitiveBatches[3] =
+        driver->CreateBatchWithPrimitive(&streams, 3, Graphics::PrimitiveTriangleList, 0, 0, elems, 1);
 
     indexWriteOffset = 0;
     vertexWriteOffset = 0;

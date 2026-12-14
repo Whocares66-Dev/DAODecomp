@@ -1,4 +1,5 @@
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/PrimitiveType.h"
 #include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/MaterialObjectManager.h"
@@ -126,7 +127,7 @@ bool SelectionBox::CreateGraphics()
                         entry.stream = this->vertexBuffer;
                         ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
                         streams.push_back(entry);
-                        this->drawBatch = dev->CreateBatch(&streams, 5, 4, 0, elements, 0);
+                        this->drawBatch = dev->CreateBatch(&streams, 5, Graphics::PrimitiveLineStrip, 0, elements, 0);
                         if (this->drawBatch == 0)
                         {
                             return false;

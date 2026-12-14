@@ -1,6 +1,8 @@
 // Original translation unit of FrameBufferEffects.obj (0x004557D0..0x00458E80).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/PrimitiveType.h"
 #include "Math/PointUA4f.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ReadList.h"
@@ -1003,14 +1005,14 @@ void Renderer::CreateFullScreenQuad()
     {
         float vertices[20];
         GraphicsStructures::VertexElement declaration[3];
-        declaration[0].type = 2;
-        declaration[0].usage = 0;
+        declaration[0].type = D3DDECLTYPE_FLOAT3;
+        declaration[0].usage = D3DDECLUSAGE_POSITION;
         declaration[0].method = 0;
         declaration[0].offset = 0;
         declaration[0].stream = 0;
         declaration[0].usageIndex = 0;
-        declaration[1].type = 1;
-        declaration[1].usage = 5;
+        declaration[1].type = D3DDECLTYPE_FLOAT2;
+        declaration[1].usage = D3DDECLUSAGE_TEXCOORD;
         declaration[1].offset = 0xc;
         declaration[1].method = 0;
         declaration[1].stream = 0;
@@ -1055,7 +1057,7 @@ void Renderer::CreateFullScreenQuad()
         streams.push_back(binding);
 
         FrameBufferEffects::s_fullScreenQuad =
-            FrameBufferEffects::s_driver->CreateBatch(&streams, 4, 1, 0, declaration, 0);
+            FrameBufferEffects::s_driver->CreateBatch(&streams, 4, Graphics::PrimitiveTriangleStrip, 0, declaration, 0);
     }
 }
 
@@ -1262,7 +1264,7 @@ Renderer::FBRenderTargetResource::FBRenderTargetResource(const ECBase::ECString 
 {
     const Math::PointUA4f &o = Math::PointUA4f::GetOrigin();
     memcpy(autoClearColor.color, &o, sizeof(autoClearColor.color));
-    clearFlags = 1;
+    clearFlags = D3DCLEAR_TARGET;
     InitFields();
 }
 
@@ -1323,7 +1325,7 @@ void ::Renderer::FrameBufferEffects::CreatePreallocatedResource()
     FBRenderTargetResource *resource = new FBRenderTargetResource(L"PreallocatedResource");
     resource->width = width;
     resource->height = height;
-    resource->SetFormat(3);
+    resource->SetFormat(Graphics::FormatA8R8G8B8);
     if (resource->Create())
     {
         *s_preallocatedResources = resource;

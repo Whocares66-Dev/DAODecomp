@@ -1,4 +1,5 @@
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/PrimitiveType.h"
 #include "GraphicsStructures/FontGlyphBatch.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/LockFlags.h"
@@ -195,7 +196,8 @@ GraphicsStructures::FontGlyphBatch::FontGlyphBatch(const ECBase::ECString &name,
     elems[2].usage = D3DDECLUSAGE_TEXCOORD;
     elems[2].usageIndex = 0;
     elems[2].method = D3DDECLMETHOD_DEFAULT;
-    batch = this->driver->CreateBatchWithPrimitive(&streams, VertexCapacity, 0, 0, 0, elems, 0);
+    batch = this->driver->CreateBatchWithPrimitive(&streams, VertexCapacity, Graphics::PrimitiveTriangleList, 0, 0,
+                                                   elems, 0);
 }
 
 // folded in the exe with G2DA::GetColumnCount (0x004ECF70)

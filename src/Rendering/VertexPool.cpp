@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
 #include "GraphicsStructures/VertexPool.h"
 #include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
@@ -69,7 +70,7 @@ GraphicsStructures::ParticleVertexPool::ParticleVertexPool(unsigned int stride, 
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     vertexBuffer = driver->CreateVertexStream(0, this->capacityQuads * this->vertexStride * 4,
                                               Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, 0, 0);
-    indexBuffer = driver->CreateIndexStream(indices, indexBytes, Graphics::UsageWriteOnly, 0);
+    indexBuffer = driver->CreateIndexStream(indices, indexBytes, Graphics::UsageWriteOnly, Graphics::IndexFormat16);
     lockedVertices = 0;
     ::operator delete(indices);
 }

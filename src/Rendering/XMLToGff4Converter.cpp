@@ -1,6 +1,8 @@
 // The original translation unit of the object 0x00596940..0x005AB8F0 (XMLToGff4Converter).
 
 #include "PCH/PhysicsPCH.h"
+#include "Graphics/Format.h"
+#include "Graphics/PrimitiveType.h"
 #include "GraphicsStructures/PHYTypes.h"
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "ECBase/ECDynArray.h"
@@ -477,7 +479,8 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookClothMesh(Mes
     desc.points = meshChunk->vertexData;
     const int indexCount = meshChunk->indexCount;
     desc.numTriangles = indexCount / 3;
-    desc.triangleStrideBytes = meshChunk->indexFormat != 0 ? sizeof(unsigned int) : sizeof(unsigned short);
+    desc.triangleStrideBytes =
+        meshChunk->indexFormat != Graphics::IndexFormat16 ? sizeof(unsigned int) : sizeof(unsigned short);
     desc.triangles = meshChunk->indexData;
     if (!vertexMasses->empty())
     {
@@ -1316,7 +1319,8 @@ void GraphicsStructures::XMLToGff4Converter::StoreSpawnVolumeData(StreamData *st
     unsigned int d;
     if (stream->kind == 1)
     {
-        if (stream->indexType == 0 && (stream->primitiveType == 0 || stream->count - (stream->count / 3) * 3 == 0))
+        if (stream->indexType == Graphics::IndexFormat16 &&
+            (stream->primitiveType == Graphics::PrimitiveTriangleList || stream->count - (stream->count / 3) * 3 == 0))
         {
             b = 1;
             dstRef->SetByteFieldById(Gff4::FieldId::MMHDataIsIndexStream, b);

@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/Format.h"
 #include "Math/AABBAssignment.h"
 #include "Math/Vector3Normalized.h"
 #include "Math/Sphere.h"
@@ -79,9 +80,9 @@ float s_reachWhenOverridden = 15.0f;
 
 int s_mapSize = 512;
 
-int s_mapFormat = 9;
+int s_mapFormat = Graphics::FormatG16R16;
 
-int s_mapFormatCopy = 9;
+int s_mapFormatCopy = Graphics::FormatG16R16;
 
 float s_splitBlendReach = 20.0f;
 
@@ -1277,7 +1278,7 @@ void CreateTargets()
                 FBIBindTarget *bind = new FBIBindTarget(resource, 0, 0);
                 s_partitions[i].clearFilter->AddInstruction(bind);
                 resource->SetAutoClear(&Math::PointUA4f::GetOne().x);
-                resource->clearFlags = 3;
+                resource->clearFlags = D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER;
                 stage->AddFilter(s_partitions[i].clearFilter);
             }
             s_partitions[i].partitionMask = GetPartitionMask(i);
@@ -1395,12 +1396,12 @@ void Create()
         switch (caps->vendor)
         {
         case 1:
-            format = 0x20;
-            nearFormat = 0x20;
+            format = Graphics::FormatG16R16F;
+            nearFormat = Graphics::FormatG16R16F;
             break;
         default:
-            format = 9;
-            nearFormat = 9;
+            format = Graphics::FormatG16R16;
+            nearFormat = Graphics::FormatG16R16;
         }
         unsigned int mapSize = s_mapSize;
         s_mapFormat = nearFormat;
