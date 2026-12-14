@@ -152,3 +152,10 @@
 # next to its only caller, CreateTriangleMeshPrimitive. Defining it above
 # CreateManager reverses the EDX and EDI loads at BuildPrimitiveBlueprint
 # (0x00557590) +0xFE. The four bytes at +0xFF, +0x101, +0x103 and +0x105 change.
+# 2026-12-13. Removing Map::Iterator::UninitTag changed eight bytes in
+# BuildPrimitiveBlueprint (0x00557590) and four in FloatyLayer::Update
+# (0x0063E5B0). Sharing CopyPrimitivePosition between the mesh builders and
+# MessageCount between the four lookups restores both functions. Replacing
+# Vector3f::ScaledDirection with scalar-left multiplication also swapped
+# two loads in TreeInstanceArray::Resize (0x00A289C0 +0x106). Keep IRoomLayout.h
+# immediately after WorldPCH.h and group ListReader.h with the Gff4 headers.

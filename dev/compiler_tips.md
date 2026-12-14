@@ -1079,8 +1079,9 @@ or the recorded explanation was standing in for something simpler.
   with the callee's body visible); reusing the function's `result` for the flag is the same as the named bool.
 - Reusing one vertex index across all three passes in `ObjectNodeMeshBlueprint::ApplyMorph` restores
   the merge cursors at 0x50 and 0x5c. Each mesh needs its own previous-position array. Sharing that
-  array shortens the 2,717-byte body to 2,688 bytes. The 65 remaining differing bytes are recorded
-  in `dev/nonmatching.tsv`.
+  array shortens the 2,717-byte body to 2,688 bytes. Reading the selected duplicate flag into a
+  local `const unsigned char` before the test reduces the difference from 65 bytes to 46. The
+  remaining range check and instruction ordering differences are recorded in `dev/nonmatching.tsv`.
 - Measured, not solved: ObjectNodeMeshBlueprint::ApplyMorph 0x0057D940's first duplicate-flag loop written plainly
   in the function is the exe's size only when the last flag read comes before the w copy, and 16 bytes shorter in
   the exe's statement order, because VC8 then carries the array's count and data in ecx/edx over the back edge;
