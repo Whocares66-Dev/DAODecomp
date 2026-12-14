@@ -86,6 +86,7 @@ void D3DDriver::D3DGraphicsCapabilitiesDriver::Initialize(const D3DCAPS9 *c)
     vendor = 2;
     gpuCount = 1;
     IDirect3DDevice9 *dev = driver->device;
+    bool detected = false;
     if (dev)
     {
         void *physicalGPUs[64], *logicalGPUs[64];
@@ -101,38 +102,39 @@ void D3DDriver::D3DGraphicsCapabilitiesDriver::Initialize(const D3DCAPS9 *c)
         if (id.VendorId == 0x10de)
         {
             vendor = 0;
-            if (D3DDriver::NvapiStatusIsError(NvAPI_Initialize()))
-                goto fail;
-            if (D3DDriver::NvapiStatusIsError(FUN_00A1E870(dev, 0x926239e2)))
+            if (!D3DDriver::NvapiStatusIsError(NvAPI_Initialize()))
             {
-                DAO_LOG(0x79, L"Failed to register the nVidia driver.");
+                if (D3DDriver::NvapiStatusIsError(FUN_00A1E870(dev, 0x926239e2)))
+                {
+                    DAO_LOG(0x79, L"Failed to register the nVidia driver.");
+                }
+                unsigned int logicalCount, physicalCount;
+                if (!D3DDriver::NvapiStatusIsError(FUN_00A1E7C8(logicalGPUs, &logicalCount)) &&
+                    !D3DDriver::NvapiStatusIsError(FUN_00A1E7C2(physicalGPUs, &physicalCount)))
+                {
+                    s[0] = 0x1001c;
+                    if (FUN_00A1E86A(dev, s) == 0)
+                    {
+                        gpuCount = s[2];
+                    }
+                    else if (logicalCount < physicalCount)
+                    {
+                        gpuCount = physicalCount - logicalCount + 1;
+                    }
+                    else
+                    {
+                        gpuCount = 1;
+                    }
+                    DAO_LOG(0xaa, L"Detected %d Nvidia GPU(s) present.", gpuCount);
+                    aaOverrideEnabled = 0;
+                    int x, y, z;
+                    if (FUN_00A1E948(dev, &x, &y, &z) == 0 && (x != 0 || y != 0))
+                        aaOverrideEnabled = 1;
+                    detected = true;
+                }
             }
-            unsigned int logicalCount, physicalCount;
-            if (D3DDriver::NvapiStatusIsError(FUN_00A1E7C8(logicalGPUs, &logicalCount)))
-                goto fail;
-            if (D3DDriver::NvapiStatusIsError(FUN_00A1E7C2(physicalGPUs, &physicalCount)))
-                goto fail;
-            s[0] = 0x1001c;
-            if (FUN_00A1E86A(dev, s) == 0)
-            {
-                gpuCount = s[2];
-            }
-            else if (logicalCount < physicalCount)
-            {
-                gpuCount = physicalCount - logicalCount + 1;
-            }
-            else
-            {
-                gpuCount = 1;
-            }
-            DAO_LOG(0xaa, L"Detected %d Nvidia GPU(s) present.", gpuCount);
-            aaOverrideEnabled = 0;
-            int x, y, z;
-            if (FUN_00A1E948(dev, &x, &y, &z) == 0 && (x != 0 || y != 0))
-                aaOverrideEnabled = 1;
-            goto done;
         }
-        if (id.VendorId == 0x1002)
+        else if (id.VendorId == 0x1002)
         {
             vendor = 1;
             int n = AMDMultiGPU::GetGPUCount();
@@ -141,17 +143,21 @@ void D3DDriver::D3DGraphicsCapabilitiesDriver::Initialize(const D3DCAPS9 *c)
             else
                 gpuCount = n;
             DAO_LOG(0xc5, L"Detected %d ATI GPU(s) present.", gpuCount);
-            goto done;
+            detected = true;
         }
-        vendor = 2;
-        DAO_LOG(0xca, L"Unrecognized vendor ID, assuming single GPU present.");
-        gpuCount = 1;
-        goto done;
+        else
+        {
+            vendor = 2;
+            DAO_LOG(0xca, L"Unrecognized vendor ID, assuming single GPU present.");
+            gpuCount = 1;
+            detected = true;
+        }
     }
-fail:
-    DAO_LOG(0xd4, L"Failed trying to query number of GPUs. Assuming a single-GPU system.");
-    gpuCount = 1;
-done:
+    if (!detected)
+    {
+        DAO_LOG(0xd4, L"Failed trying to query number of GPUs. Assuming a single-GPU system.");
+        gpuCount = 1;
+    }
     capsInitialized = 1;
 }
 
