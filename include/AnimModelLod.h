@@ -40,7 +40,7 @@ class AnimModelLod
         unsigned int nextResourceIndex;
         bool resourcesReady;
     };
-    __forceinline bool TryPollResult(Graphics::IBaseObject *&result)
+    bool TryPollResult(Graphics::IBaseObject *&result)
     {
         if (taskFinished == true)
         {
