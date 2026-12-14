@@ -79,9 +79,6 @@ Messages::ClassInfo PlayMovieMessage::s_classInfo = {-1, 0};
 // Out of line in the exe: the result pairs' constructor (0x005389F0).
 template __declspec(noinline) std::pair<DefaultSet<GuiMovie *, LayerLess>::Set::const_iterator, bool>::pair();
 
-typedef DefaultSet<GuiMovie *, LayerLess>::Set::_Mybase MovieTree;
-template __declspec(noinline) void MovieTree::_Erase(_Nodeptr);
-
 // out of line in the exe (0x004C3F90)
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 

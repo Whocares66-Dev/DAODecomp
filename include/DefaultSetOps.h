@@ -36,11 +36,14 @@ template <class T, class Pr> typename DefaultSet<T, Pr>::Iterator DefaultSet<T, 
     return next;
 }
 
+// A while loop, as Map::DeleteValues: the exe calls the tree's _Erase from clear() (0x00512000).
 template <class T, class Pr> void DefaultSet<T, Pr>::DeleteAll()
 {
-    for (typename Set::const_iterator it = set.begin(); it != set.end(); ++it)
+    typename Set::const_iterator it = set.begin();
+    while (it != set.end())
     {
         delete *it;
+        ++it;
     }
     set.clear();
 }
