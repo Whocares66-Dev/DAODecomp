@@ -2502,7 +2502,7 @@ static __forceinline void CopyNarrow(char (&buffer)[32], const ECBase::PoolCharS
 }
 
 // FUNCTION: 0x0047D4D0
-void OnlineFeatures::SendOnlineTelemetry(int category, int event, const ECBase::ECString &text, int part)
+void OnlineFeatures::SendOnlineTelemetry(int category, int event, const ECBase::ECString &text, int partNumber)
 {
     if (GetEclipseGame() && GetEclipseGame()->IsConsoleEnabled())
         return;
@@ -2510,7 +2510,7 @@ void OnlineFeatures::SendOnlineTelemetry(int category, int event, const ECBase::
         return;
     if (!FUN_0041E250() || !FUN_0041E250()->GetManager7())
         return;
-    const int partNumber = ++part;
+    ++partNumber;
     if (partNumber > 99)
         return;
 
@@ -2523,7 +2523,7 @@ void OnlineFeatures::SendOnlineTelemetry(int category, int event, const ECBase::
         remaining = value.CheckedSubstring(length, ECBase::ECString::npos);
         ECBase::ECString::Format(&value, L"%d+%s", partNumber, value.Left(length).c_str());
     }
-    else if (part > 1)
+    else if (partNumber > 1)
     {
         const unsigned length = 15 - prefixLength;
         if (value.size() >= length)
@@ -2531,12 +2531,10 @@ void OnlineFeatures::SendOnlineTelemetry(int category, int event, const ECBase::
         ECBase::ECString::Format(&value, L"%d+%s", partNumber, value.Left(length).c_str());
     }
 
-    char payload[17];
-    memset(payload, 0, sizeof(payload));
+    char payload[17] = {};
     strcpy(payload, value.ToNarrow().c_str());
-    Fesl::TelemetryManagerImpl *manager = FUN_0041E250()->GetManager7();
-    manager->SubmitEvent(category, event, payload);
-    if (remaining.size())
+    FUN_0041E250()->GetManager7()->SubmitEvent(category, event, payload);
+    if (!remaining.empty())
     {
         if (partNumber > 1)
             SendOnlineTelemetry(category, event, remaining, partNumber);
@@ -2806,35 +2804,25 @@ static inline int AwardCount(Fesl::AchievementGrantList *list)
 }
 
 // FUNCTION: 0x0047E960
-void OnlineFeatures::LogAwardList(Fesl::AchievementGrantList *awardList)
+void OnlineFeatures::LogAwardList(Fesl::AchievementGrantList *list)
 {
-    if (!awardList)
+    if (!list)
         return;
-    Fesl::AchievementGrantList *list = awardList;
-    int i = 0;
-    if (AwardCount(list) > 0)
+    for (int i = 0; i < AwardCount(list); ++i)
     {
-        do
+        Fesl::AchievementGrant *e = list->At(i);
+        ECBase::ECString name(e->GetName());
+        ECBase::ECString line;
+        if (e->vf14())
         {
-            {
-                Fesl::AchievementGrant *e = list->At(i);
-                ECBase::ECString name(e->GetName());
-                ECBase::ECString line;
-                if (e->vf14())
-                {
-                    const wchar_t *p = name.c_str();
-                    ECBase::ECString::Format(&line, L"Offline %s = %d (count %d)", p, e->HasDate(), e->vf18());
-                    line.ToNarrow();
-                }
-                else
-                {
-                    const wchar_t *p = name.c_str();
-                    ECBase::ECString::Format(&line, L"Online %s = %d (count %d)", p, e->HasDate(), e->vf18());
-                    line.ToNarrow();
-                }
-            }
-            ++i;
-        } while (i < AwardCount(list));
+            ECBase::ECString::Format(&line, L"Offline %s = %d (count %d)", name.c_str(), e->HasDate(), e->vf18());
+            line.ToNarrow();
+        }
+        else
+        {
+            ECBase::ECString::Format(&line, L"Online %s = %d (count %d)", name.c_str(), e->HasDate(), e->vf18());
+            line.ToNarrow();
+        }
     }
 }
 
