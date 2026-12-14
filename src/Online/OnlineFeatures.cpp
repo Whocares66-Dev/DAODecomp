@@ -3105,16 +3105,14 @@ void OnlineFeatures::SendHardwareTelemetry()
         DWORD type = REG_SZ;
         {
             wchar_t data[256];
-            BYTE *bytes = reinterpret_cast<BYTE *>(data);
             if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", 0,
                               KEY_QUERY_VALUE, &key) == ERROR_SUCCESS)
             {
-                LONG result = RegQueryValueExW(key, L"~MHz", 0, &type, bytes, &size);
+                LONG result = RegQueryValueExW(key, L"~MHz", 0, &type, (LPBYTE)data, &size);
                 RegCloseKey(key);
                 if (result == ERROR_SUCCESS && size - 1 <= 255)
                 {
-                    DWORD mhz;
-                    memcpy(&mhz, bytes, sizeof(mhz));
+                    DWORD mhz = *(DWORD *)data;
                     ECBase::ECString text;
                     ECBase::ECString::Format(&text, L"%u", mhz);
                     SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventCpuSpeed, text, 0);
@@ -3125,7 +3123,7 @@ void OnlineFeatures::SendHardwareTelemetry()
                 ERROR_SUCCESS)
             {
                 type = REG_SZ;
-                LONG result = RegQueryValueExW(key, L"Version", 0, &type, bytes, &size);
+                LONG result = RegQueryValueExW(key, L"Version", 0, &type, (LPBYTE)data, &size);
                 RegCloseKey(key);
                 if (result == ERROR_SUCCESS && size - 1 <= 255)
                 {
@@ -3545,7 +3543,7 @@ WStringMap<ECBase::ECString>::WStringMap(const WStringMap &other)
 // FUNCTION: 0x00485630 ECBase::ECDynArray<unsigned char>::ECDynArray(unsigned int)
 
 // FUNCTION: 0x00485690 ECBase::ECDynArray<OnlineRec84>::ECDynArray
-template <> inline __declspec(noinline) ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count)
+template <> ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count)
 {
     if (count > 0)
         this->resize(count);
