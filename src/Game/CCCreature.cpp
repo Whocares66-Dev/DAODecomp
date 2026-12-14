@@ -280,7 +280,7 @@ static inline const ResRef *TemplateResourceAddress(const ResRef &resource)
     return &resource;
 }
 
-template __declspec(noinline) void std::vector<TintBlock>::push_back(const TintBlock &value);
+template void std::vector<TintBlock>::push_back(const TintBlock &value);
 
 static inline void SetNodeHidden(Graphics::IRenderableNode *node, bool hidden)
 {
@@ -293,10 +293,10 @@ extern const unsigned int DAT_00AF0468;
 typedef CCCreature::SoundSetMap SoundSetMap;
 typedef SoundSetMap::_Mybase::_Myvec SoundSetBucketVector;
 
-template __declspec(noinline) void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
-                                                                      const SoundSetBucketVector::value_type &value);
+template void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
+                                                 const SoundSetBucketVector::value_type &value);
 
-template __declspec(noinline) SoundSetMap::iterator SoundSetMap::_Mybase::lower_bound(const ECBase::ECString &key);
+template SoundSetMap::iterator SoundSetMap::_Mybase::lower_bound(const ECBase::ECString &key);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -1253,7 +1253,7 @@ void SubActionProgress::SetValue(float value)
 }
 
 // FUNCTION: 0x0069F930
-inline __declspec(noinline) Messages::ClassInfo *CCCreature::StaticClassInfo(){
+inline Messages::ClassInfo *CCCreature::StaticClassInfo(){
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
 
 SubActionProgress *CCObject::GetOrCreateSubActionProgress()
@@ -1262,8 +1262,7 @@ SubActionProgress *CCObject::GetOrCreateSubActionProgress()
 }
 
 // FUNCTION: 0x0069F990 std::pair<ECBase::ECString const,Resources>::pair
-template __declspec(noinline) std::pair<const ECBase::ECString, Resources>::pair(const ECBase::ECString &,
-                                                                                 const Resources &);
+template std::pair<const ECBase::ECString, Resources>::pair(const ECBase::ECString &, const Resources &);
 
 // FUNCTION: 0x0069F9F0
 void Gff4::Handle::SetReferenceNull()
@@ -5892,9 +5891,8 @@ bool CCCreature::FadeOutFinishedAnimation(AnimationEvent *event)
 }
 
 // FUNCTION: 0x006AA940
-inline __declspec(noinline) bool CCCreature::PlayMovementSoundInstance(SoundEventInstance *inst,
-                                                                       const ECBase::ECString *eventName,
-                                                                       FMOD::Event **out)
+inline bool CCCreature::PlayMovementSoundInstance(SoundEventInstance *inst, const ECBase::ECString *eventName,
+                                                  FMOD::Event **out)
 {
     if (inst == 0)
         return false;
@@ -6184,8 +6182,7 @@ void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECBase::ECString *
 // Same-unit static helper (0x006AB2A0): VC8 passes dst in esi and tintBlock on
 // the stack.
 // FUNCTION: 0x006AB2A0 CopyTintBlockToTintMaskColors
-static __declspec(noinline) void CopyTintBlockToTintMaskColors(ECBase::ECDynArray<Math::VectorUA4f> *dst,
-                                                               TintBlock *tintBlock)
+static void CopyTintBlockToTintMaskColors(ECBase::ECDynArray<Math::VectorUA4f> *dst, TintBlock *tintBlock)
 {
     unsigned int n = dst->size();
     if (n > 0)
@@ -7768,9 +7765,7 @@ void CCCreature::SendPerceptionAppear(CCCreature *other, unsigned char p2, unsig
 // FUNCTION: 0x006AFF00 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Remove
 
 // FUNCTION: 0x006AFF70
-template <>
-inline __declspec(noinline) DefaultSet<unsigned long>::MutableIterator DefaultSet<unsigned long>::Erase(
-    MutableIterator &it)
+template <> inline DefaultSet<unsigned long>::MutableIterator DefaultSet<unsigned long>::Erase(MutableIterator &it)
 {
     MutableIterator next;
     if (it.second)
@@ -7829,7 +7824,7 @@ bool CCCreature::HandleMessage(const ShowAbilityHeaderMessage &m)
 // FUNCTION: 0x006B0F10 ECBase::ECHashMap<ECBase::ECString,Resources>::~ECHashMap
 
 // FUNCTION: 0x006B0FB0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,Resources>>::_Hash
-template __declspec(noinline) stdext::_Hash<
+template stdext::_Hash<
     stdext::_Hmap_traits<ECBase::ECString, Resources, ECBase::ECHashParams<ECBase::ECString>,
                          SoundSetMap::allocator_type, false> >::_Hash(const SoundSetMap::key_compare &,
                                                                       const SoundSetMap::allocator_type &);
@@ -8721,8 +8716,7 @@ void CCCreature::SEffectsHolder_OnRevive()
 }
 
 // FUNCTION: 0x006B36D0 stdext::_Hash<ECString,Resources>::insert
-template __declspec(noinline) std::pair<SoundSetMap::iterator, bool> SoundSetMap::_Mybase::insert(
-    const SoundSetMap::value_type &);
+template std::pair<SoundSetMap::iterator, bool> SoundSetMap::_Mybase::insert(const SoundSetMap::value_type &);
 
 // FUNCTION: 0x006B3C80 SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x006B3D00 SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
