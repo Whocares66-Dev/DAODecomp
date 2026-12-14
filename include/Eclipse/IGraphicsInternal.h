@@ -155,7 +155,7 @@ class IGraphicsInternal : public IGraphics
     void DrawVignette();                                          // 0x005277E0
     void WaitForRenderThread();                                   // 0x00527840
     void RenderScene(Graphics::ISceneInstance *scene);            // 0x00527E10
-    __forceinline void DrawGuiMovie(const GuiMovieEntry &entry);
+    void DrawGuiMovie(const GuiMovieEntry &entry);
     void DrawMixGui(const Multithreading::SynchSafePointer<Graphics::Texture> &texture);              // 0x00528090
     void DisplayMovies();                                                                             // 0x00528640
     bool DrawGuiMovies();                                                                             // 0x005287B0
