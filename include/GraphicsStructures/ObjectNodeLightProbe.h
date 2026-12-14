@@ -1,7 +1,6 @@
 #pragma once
 
-// GraphicsStructures::ObjectNodeLightProbe, 0x1A0 bytes (structs.csv): no
-// members of its own after ObjectNodeLight.
+// GraphicsStructures::ObjectNodeLightProbe, 0x1A0 bytes: no members of its own after ObjectNodeLight.
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "ECBase/ECString.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -31,8 +30,7 @@ class ObjectNodeLightProbe : public ObjectNodeLight
     Math::Matrix4x4f *GetIrradianceBlue();                                  // 0x0053C910
 };
 
-// The light probe's blueprint, 0x220 bytes (structs.csv): its environment map
-// and three irradiance matrices.
+// The light probe's blueprint, 0x220 bytes: its environment map and three irradiance matrices.
 class ObjectNodeLightProbeBlueprint : public ObjectNodeBlueprint
 {
   public:

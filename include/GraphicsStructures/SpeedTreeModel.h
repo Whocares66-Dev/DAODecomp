@@ -38,9 +38,8 @@ class SpeedTreeLibrary;
 // species), the exe's class with RTTI and a one-slot vftable: slot 0 0x00536E60
 // `scalar deleting destructor' (RTTI -> COL -> vftable 0x00AF75EC). Size 0xD60:
 // `push 0xD60` before operator new at 0x00536D95 (SpeedTreeLibrary::AddTree),
-// constructor 0x005355B0 called at 0x00536DB2 (structs.csv
-// SpeedTreeModel.sizeof). Every member below is a structs.csv row with its
-// witness in the comment; bytes without a row stay pad_XXXX with their extent.
+// constructor 0x005355B0 called at 0x00536DB2. Every member below has its
+// witness in the comment; bytes without one stay pad_XXXX with their extent.
 // The SDK class CSpeedTreeRT is the base (0x005355DC calls its constructor
 // 0x0090A530 on this); its own data is not shown by the exe, so it is part of
 // the pad below +0xF8 and CSpeedTreeRT carries no members. Vector members are
@@ -50,7 +49,7 @@ class SpeedTreeLibrary;
 class SpeedTreeModel : public CSpeedTreeRT
 {
   public:
-    // 0x1C0 bytes (structs.csv KindGeometry.sizeof: five of them at +0x1EC,
+    // 0x1C0 bytes (five of them at +0x1EC,
     // stride 0x1C0, constructor 0x00535440)
     class KindGeometry
     {
@@ -124,7 +123,7 @@ class SpeedTreeModel : public CSpeedTreeRT
                                                            // rep movsd 13 dwords from GetFrondMaterial
                                                            // (0x00533E60)
     CSpeedTreeRT::SLightShaderParams lightShaderParams;    // +0x19C, 0x20 bytes: constructor 0x0090A52A at
-                                                           // 0x00535607; members are the eight structs.csv rows
+                                                           // 0x00535607; members are the eight
                                                            // lightScalarGlobal (+0x19C) .. billboardScalarZ
                                                            // (+0x1B8)
     unsigned int flags;                                    // +0x1BC: 0x0052C077 and dword [ecx+0x1BC],0xFBFFFFFF
@@ -230,8 +229,8 @@ class SpeedTreeModel : public CSpeedTreeRT
     ECBase::ECDynArray<Graphics::RenderStream *> indexBufferHandles; // +0xD3C: 0x0053569F lea ecx,[esi+0xD3C]
     Graphics::DeviceStatePair *frondStateEntry;    // +0xD4C: 0x0052DA34 mov dword ptr [esi + 0xd4c], eax
     Graphics::DeviceStatePair *leafCardStateEntry; // +0xD50: 0x0052DAF5 mov dword ptr [esi + 0xd50], eax
-    char pad_0D54[0x4];                            // +0xD54: no row in structs.csv covers these bytes
+    char pad_0D54[0x4];                            // +0xD54: unidentified bytes
     unsigned char noBillboard;                     // +0xD58: 0x005356FD mov byte ptr [esi + 0xd58], bl
-    char pad_0D59[0x7];                            // +0xD59: no row in structs.csv covers these bytes
+    char pad_0D59[0x7];                            // +0xD59: unidentified bytes
 };
 } // namespace GraphicsStructures

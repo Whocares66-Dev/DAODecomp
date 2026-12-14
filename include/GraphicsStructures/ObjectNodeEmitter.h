@@ -5,7 +5,7 @@
 // 0x00AF7FEC/FD8/FCC, 0x00AF7F3C). The kinds derive from it: Sprite,
 // SpriteLinked, Mesh (class templates over their particle type), each
 // overriding slots 33-39. Members: constructor 0x00541E00, destructor
-// 0x005414E0, DAOAddressLibrary data/structs.csv and the matched users.
+// 0x005414E0 and their users.
 #include "GraphicsStructures/ObjectNode.h"
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/EmitterParameters.h"

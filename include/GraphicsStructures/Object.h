@@ -29,8 +29,8 @@ class MemoryFootprintTally;
 //   the object at +4, so their [esi+0x13c] is the member at +0x140. In Object
 //   terms every Vector4f member sits on a 16-byte offset, as its movaps
 //   require.
-// - Members and offsets: DAOAddressLibrary data/structs.csv (instruction
-// evidence per member). Bytes no evidence
+// - Members and offsets: each with its instruction
+// evidence. Bytes no evidence
 //   names stay padding.
 namespace GraphicsStructures
 {
@@ -524,7 +524,7 @@ class Object : public Graphics::IAnimatable,
                                                       // it; class unknown)
     IRoomLayout *room;                                // +0x258
     Graphics::ISceneInstance *scene;                  // +0x25C
-    unsigned int flags;                               // +0x260 (structs.csv: bits read by
+    unsigned int flags;                               // +0x260 (bits read by
                                                       // SyncUmbraProxyVisibility 0x00543B4E ...)
     ECBase::ECDynArray<Dependency *> dependents;      // +0x264
     CrustHookMap *crustMap;                           // +0x274

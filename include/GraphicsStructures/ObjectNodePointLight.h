@@ -1,8 +1,7 @@
 #pragma once
 
-// GraphicsStructures::ObjectNodePointLight, 0x1C0 bytes (structs.csv): its
-// colour, radius, intensity, brightness and flicker after ObjectNodeLight
-// (0x1A0).
+// GraphicsStructures::ObjectNodePointLight, 0x1C0 bytes: its colour, radius, intensity, brightness and flicker after
+// ObjectNodeLight (0x1A0).
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "GraphicsStructures/ExportValue.h"
 #include <math.h>
@@ -16,8 +15,7 @@ namespace GraphicsStructures
 {
 class ObjectNodePointLight;
 
-// The point light's blueprint, 0x160 bytes (structs.csv); its fields as
-// Instantiate 0x0055FAC0 copies them to the node.
+// The point light's blueprint, 0x160 bytes; its fields as Instantiate 0x0055FAC0 copies them to the node.
 class ObjectNodePointLightBlueprint : public ObjectNodeBlueprint
 {
   public:

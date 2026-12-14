@@ -1,7 +1,6 @@
 #pragma once
 
-// GraphicsStructures::ObjectNodeAmbientLight, 0x1B0 bytes (structs.csv): its
-// colour after ObjectNodeLight (0x1A0).
+// GraphicsStructures::ObjectNodeAmbientLight, 0x1B0 bytes: its colour after ObjectNodeLight (0x1A0).
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include <math.h>
 namespace GraphicsStructures
@@ -23,8 +22,7 @@ class ObjectNodeAmbientLight : public ObjectNodeLight
     Math::Vector4f color;   // +0x1A0
 };
 
-// The ambient light's blueprint, 0x150 bytes (structs.csv): its colour at
-// +0x130.
+// The ambient light's blueprint, 0x150 bytes: its colour at +0x130.
 class ObjectNodeAmbientLightBlueprint : public ObjectNodeBlueprint
 {
   public:

@@ -7,7 +7,7 @@
 //
 // Size 0x1C: every derived class starts its own members at +0x1C
 // (ConstructObjectTask::completionEvent, ConstructMergeObjectTask +0x1C,
-// ConstructMorphMergeObjectTask +0x1C: structs.csv
+// ConstructMorphMergeObjectTask +0x1C:
 // ConstructMorphMergeObjectTask.field1C, the event stored by its constructor
 // 0x005794F0). Constructor: inline in every derived constructor, `push 5; call
 // 0x004C4DA0` (Task::Task) and then `mov dword ptr [esi+0x18], 0`:

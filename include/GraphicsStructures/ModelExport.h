@@ -3,7 +3,7 @@
 
 namespace GraphicsStructures
 {
-// One model export (0x28 bytes, structs.csv: 0x0056735A add esi,0x28 over
+// One model export (0x28 bytes: 0x0056735A add esi,0x28 over
 // ObjectBlueprint+0x80; BuildExportValues divides by 0x28 at 0x005665D5).
 struct ModelExport
 {

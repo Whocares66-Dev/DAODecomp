@@ -19,7 +19,7 @@ class MeshChunk;
 // A loaded mesh: its chunks and the two device streams. RTTI: IMemoryFootprint
 // at +0 (vftable 0x00AF8CA8), SynchSafePointerList<Mesh> at +4 (vftable
 // 0x00AF8C9C, its virtual base at +0x74, 0xAC bytes in all: Mesh's
-// GetMemoryFootprint adds 0xAC). Fields from structs.csv.
+// GetMemoryFootprint adds 0xAC).
 class Mesh : public Multithreading::SynchSafePointerList<Mesh>, public Graphics::IMemoryFootprint
 {
   public:

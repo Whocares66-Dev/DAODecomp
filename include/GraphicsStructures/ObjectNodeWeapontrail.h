@@ -50,7 +50,7 @@ class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Grap
     bool resetPending;                           // +0x1C1
     bool fading;                                 // +0x1C2
     bool curved;                                 // +0x1C3
-    Quaternion previousRotation;                 // +0x1C4 structs.csv
+    Quaternion previousRotation;                 // +0x1C4
     float fadeProgress;                          // +0x1D4
     char pad_01D8[0x8];                          // +0x1D8 to the end, nothing proves a field
 };

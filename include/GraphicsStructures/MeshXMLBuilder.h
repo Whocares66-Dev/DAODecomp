@@ -1,6 +1,4 @@
 #pragma once
-// Drafted by tools/gen_headers.py for GraphicsStructures::MeshXMLBuilder:
-// verify and fix; every line is from what matched files prove.
 #include "ECBase/ECString.h"
 #include "Gff4/FlatRef.h"
 #include "GraphicsStructures/XMLBuilder.h"

@@ -26,8 +26,7 @@ class Object;
 // A loaded model's blueprint: 0x160 bytes (0x00595EF0 push 0x160 before
 // operator new, then the constructor 0x00568A30). RTTI: IMemoryFootprint at +0
 // (vftable 0x00AF9CA8), SynchSafePointerList<ObjectBlueprint> at +4 (vbtable
-// 0x00AF9CB0), its SynchSafePointerListBase virtual at +0x120. Fields from
-// structs.csv.
+// 0x00AF9CB0), its SynchSafePointerListBase virtual at +0x120.
 class ObjectBlueprint : public Multithreading::SynchSafePointerList<ObjectBlueprint>, public Graphics::IMemoryFootprint
 {
   public:

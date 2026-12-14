@@ -1,7 +1,6 @@
 #pragma once
-// GraphicsStructures::CrustHookMap, 0x18 bytes (structs.csv;
-// Object::AddCrustNode 0x0054EA50 news it and stores it in Object +0x274): the
-// crust nodes by hook id, and the object they follow.
+// GraphicsStructures::CrustHookMap, 0x18 bytes (Object::AddCrustNode 0x0054EA50 news it and stores it in Object
+// +0x274): the crust nodes by hook id, and the object they follow.
 #include "Map.h"
 #include "ECBase/ECDynArray.h"
 
@@ -30,7 +29,7 @@ class CrustHookMap
         this->~CrustHookMap();
     }
     void AddNode(ObjectNodeCrust *node); // 0x00563450
-    Hooks hooks;                         // +0x00 (structs.csv: head +4, size +8, default +0x10)
+    Hooks hooks;                         // +0x00 (head +4, size +8, default +0x10)
     Object *followedObject;              // +0x14 (AttachObject 0x00563039)
 };
 } // namespace GraphicsStructures

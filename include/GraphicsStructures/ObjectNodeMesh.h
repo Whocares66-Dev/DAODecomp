@@ -13,8 +13,7 @@ class VertexRenderStream;
 // GraphicsStructures::ObjectNodeMesh, from the exe: ObjectNode (+0), the
 // renderable-node interface at +0x180 and the mesh interface IObjectNodeMesh at
 // +0x1AC (the constructor 0x0055B8E5 stores its vftable 0x00AF8E04 there; the
-// scalar deleting destructor's adjustors are {384}, {4}, {8}, {12}). Members:
-// DAOAddressLibrary data/structs.csv.
+// scalar deleting destructor's adjustors are {384}, {4}, {8}, {12})..
 namespace Renderer
 {
 class LightStateOwner;

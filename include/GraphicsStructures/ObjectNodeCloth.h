@@ -1,8 +1,6 @@
 #pragma once
 
-// Drafted by tools/gen_headers.py for GraphicsStructures::ObjectNodeCloth:
-// verify and fix; every line is from what matched files prove. sizeof 0x5C0
-// (structs.csv / matched files), 0 virtual slots own, 7 overrides.
+// sizeof 0x5C0; 0 virtual slots of its own, 7 overrides.
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/ClothWind.h"
 #include "GraphicsStructures/ObjectNode.h"
@@ -116,26 +114,26 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
 
     Renderer::LightStateOwner lightState;       // +0x1B0
     bool blueprintFlag;                         // +0x3D0 (byte store in constructor 0x00564EB0)
-    Physics::PhysicsCloth *physicsCloth;        // +0x3D4 structs.csv
-    GraphicsStructures::MeshChunk *restMesh;    // +0x3D8 structs.csv
+    Physics::PhysicsCloth *physicsCloth;        // +0x3D4
+    GraphicsStructures::MeshChunk *restMesh;    // +0x3D8
     bool tearable;                              // +0x3DC
-    ECBase::ECDynArray<VertexRange> uvRanges;   // +0x3E0 structs.csv
+    ECBase::ECDynArray<VertexRange> uvRanges;   // +0x3E0
     VertexElement *vertexDeclaration;           // +0x3F0
     Math::Matrix4x4f simulationWorldMatrix;     // +0x400
     unsigned int vertexStride;                  // +0x440
     bool simulationResultsPending;              // +0x444
     bool hasUploadedSimulationResults;          // +0x445
-    bool simulateGate;                          // +0x446 structs.csv
-    bool simulationEnabled;                     // +0x447 structs.csv
+    bool simulateGate;                          // +0x446
+    bool simulationEnabled;                     // +0x447
     bool simulationTransformChanged;            // +0x448
     Math::Sphere clothBounds;                   // +0x450
     char *workingVertices;                      // +0x480
-    unsigned int restVertexCount;               // +0x484 structs.csv
+    unsigned int restVertexCount;               // +0x484
     Graphics::VertexRenderStream *vertexBuffer; // +0x488
     Graphics::IndexRenderStream *indexBuffer;   // +0x48C
-    bool windEnabled;                           // +0x490 structs.csv
+    bool windEnabled;                           // +0x490
     unsigned int windSpace;                     // +0x494
-    GraphicsStructures::ClothWind wind;         // +0x4A0 structs.csv
+    GraphicsStructures::ClothWind wind;         // +0x4A0
     Math::Matrix4x4f windWorldMatrix;           // +0x570
     bool unk5B0;                                // +0x5B0
     bool beyondUpdateDistance;                  // +0x5B1
