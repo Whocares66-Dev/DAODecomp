@@ -1,8 +1,6 @@
 #include "PCH/CorePCH.h"
 #include "Compression.h"
-
-extern "C" int __cdecl uncompress(unsigned char *dest, unsigned long *destLength, const unsigned char *source,
-                                  unsigned long sourceLength);
+#include <zlib.h>
 
 namespace Compression
 {
