@@ -1091,12 +1091,6 @@ Conversation::~Conversation()
     LeaveDialogueMode(false);
 }
 
-static inline Gff4::GenericRef MakeLineRef(const Gff4::ListPtr &list, const Gff4::GenericListEntry &entry)
-{
-    Gff4::GenericRef ref = {list.image, list.imageSize, entry.offset, entry.type};
-    return ref;
-}
-
 static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
 {
     Gff4::StructReader root;
@@ -1125,12 +1119,11 @@ static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
     return list;
 }
 
-static __forceinline void ReadLineStruct(Gff4::ImageView &image, unsigned int index, Gff4::StructReader &out)
+static inline Gff4::GenericRef ReadLineRef(const Gff4::ListPtr &list, unsigned int index)
 {
-    Gff4::ListPtr list = LineList(image);
     const Gff4::GenericListEntry entry = list.Entries()[index];
-    Gff4::GenericRef ref = MakeLineRef(list, entry);
-    ref.GetStructReader(&out);
+    Gff4::GenericRef ref = {list.image, list.imageSize, entry.offset, entry.type};
+    return ref;
 }
 
 static __forceinline unsigned int LineLabel(ConversationFile &dlgImage, unsigned int line)
@@ -1369,7 +1362,7 @@ static __forceinline bool SkipLine(Gff4::ImageView &image, unsigned line)
 {
     unsigned char fallback = 0;
     Gff4::StructReader reader;
-    ReadLineStruct(image, line, reader);
+    ReadLineRef(LineList(image), line).GetStructReader(&reader);
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::ConversationLineSkip);
     return reader.ReadByte(field, &fallback) != 0;
 }
@@ -1386,7 +1379,7 @@ bool Conversation::OfferReplies(int line)
     for (unsigned int i = 0; i < count; ++i)
     {
         unsigned int id = children[i];
-        ReadLineStruct(dlgImage, id, item);
+        ReadLineRef(LineList(dlgImage), id).GetStructReader(&item);
         if (item.GetTemplateView().GetLabel() == ReplyLabel && IsLineAvailable(id))
         {
             if (!ambient && file->GetLineText(id).GetText()->size() == 0)
