@@ -3146,129 +3146,126 @@ void SpeedTreeModel::BuildGeometry(int kind)
 {
     KindGeometry *geom;
     const CSpeedTreeRT::SGeometry::IndexedGeometry *sdk;
-    int texCoord;
-    VertexElement *elements;
-    VertexElement *elem;
-    unsigned int count;
-    int size;
-    int offset;
     switch (kind)
     {
     case 1:
         GetGeometry(branchGeometry.sdkGeometry, 1);
         geom = &branchGeometry;
         sdk = &branchGeometry.sdkGeometry.indexed[0];
-        goto common;
+        break;
     case 2:
         GetGeometry(frondGeometry.sdkGeometry, 2);
         geom = &frondGeometry;
         sdk = &frondGeometry.sdkGeometry.indexed[1];
-    common:
-        geom->vertexSize = 0;
-        count = sdk->vertexCount;
-        offset = 0;
-        texCoord = 0;
-        geom->vertexCount = count;
-        if (!count)
-            break;
-        kindMask |= (volatile int &)kind;
-        elements = new VertexElement[14];
-        count = 0;
-        if (sdk->positions)
-        {
-            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_POSITION);
-            ++count;
-            offset += size;
-            geom->vertexSize += size;
-        }
-        if (GetBranchLightingMethod() == 1)
-        {
-            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_COLOR);
-            ++count;
-            offset += size;
-            geom->vertexSize += size;
-        }
-        else
-        {
-            if (sdk->normals)
-            {
-                size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_NORMAL);
-                ++count;
-                offset += size;
-                geom->vertexSize += size;
-            }
-            if (sdk->binormals)
-            {
-                size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_BINORMAL);
-                ++count;
-                offset += size;
-                geom->vertexSize += size;
-            }
-            if (sdk->tangents)
-            {
-                size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_TANGENT);
-                ++count;
-                offset += size;
-                geom->vertexSize += size;
-            }
-        }
-        if (GetBranchWindMethod() == 0)
-        {
-            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT4, D3DDECLUSAGE_TEXCOORD);
-            ++count;
-            offset += size;
-            geom->vertexSize += size;
-            texCoord = 1;
-        }
-        if (sdk->texCoords[0])
-        {
-            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
-            kind = 0;
-            geom->elementKinds.Insert(texCoord, kind);
-            ++texCoord;
-            geom->vertexSize += size;
-            ++count;
-            offset += size;
-        }
-        if (sdk->texCoords[2])
-        {
-            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
-            kind = 2;
-            geom->elementKinds.Insert(texCoord, kind);
-            ++texCoord;
-            geom->vertexSize += size;
-            ++count;
-            offset += size;
-        }
-        if (sdk->texCoords[1])
-        {
-            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
-            kind = 1;
-            geom->elementKinds.Insert(texCoord, kind);
-            ++texCoord;
-            geom->vertexSize += size;
-            ++count;
-            offset += size;
-        }
-        elem = elements + count;
-        size = SetVertexElement(*elem, offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
-        kind = 7;
-        geom->elementKinds.Insert(texCoord, kind);
-        geom->vertexSize += size;
-        elem[1].stream = -1;
-        geom->vertexElements = elements;
         break;
     case 4:
         BuildLeafVertexElements(4);
-        break;
+        return;
     case 8:
         BuildLeafVertexElements(8);
-        break;
+        return;
     case 0x100:
         GetGeometry(billboardGeometry.sdkGeometry, 8);
         kindMask |= 0x100;
-        break;
+        return;
+    default:
+        return;
     }
+    geom->vertexSize = 0;
+    unsigned int count = sdk->vertexCount;
+    int offset = 0;
+    int texCoord = 0;
+    geom->vertexCount = count;
+    if (!count)
+        return;
+    kindMask |= (volatile int &)kind;
+    VertexElement *elements = new VertexElement[14];
+    int size;
+    int channel;
+    count = 0;
+    if (sdk->positions)
+    {
+        size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_POSITION);
+        ++count;
+        offset += size;
+        geom->vertexSize += size;
+    }
+    if (GetBranchLightingMethod() == 1)
+    {
+        size = SetVertexElement(elements[count], offset, D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_COLOR);
+        ++count;
+        offset += size;
+        geom->vertexSize += size;
+    }
+    else
+    {
+        if (sdk->normals)
+        {
+            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_NORMAL);
+            ++count;
+            offset += size;
+            geom->vertexSize += size;
+        }
+        if (sdk->binormals)
+        {
+            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_BINORMAL);
+            ++count;
+            offset += size;
+            geom->vertexSize += size;
+        }
+        if (sdk->tangents)
+        {
+            size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_TANGENT);
+            ++count;
+            offset += size;
+            geom->vertexSize += size;
+        }
+    }
+    if (GetBranchWindMethod() == 0)
+    {
+        size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT4, D3DDECLUSAGE_TEXCOORD);
+        ++count;
+        offset += size;
+        geom->vertexSize += size;
+        texCoord = 1;
+    }
+    if (sdk->texCoords[0])
+    {
+        size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
+        channel = 0;
+        geom->elementKinds.Insert(texCoord, channel);
+        ++texCoord;
+        geom->vertexSize += size;
+        ++count;
+        offset += size;
+    }
+    if (sdk->texCoords[2])
+    {
+        size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
+        channel = 2;
+        geom->elementKinds.Insert(texCoord, channel);
+        ++texCoord;
+        geom->vertexSize += size;
+        ++count;
+        offset += size;
+    }
+    if (sdk->texCoords[1])
+    {
+        size = SetVertexElement(elements[count], offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
+        channel = 1;
+        geom->elementKinds.Insert(texCoord, channel);
+        ++texCoord;
+        geom->vertexSize += size;
+        ++count;
+        offset += size;
+    }
+    VertexElement *elem = elements + count;
+    size = SetVertexElement(*elem, offset, D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, texCoord);
+    channel = 7;
+    geom->elementKinds.Insert(texCoord, channel);
+    geom->vertexSize += size;
+    elem[1].stream = -1;
+    geom->vertexElements = elements;
 }
 
 } // namespace GraphicsStructures
