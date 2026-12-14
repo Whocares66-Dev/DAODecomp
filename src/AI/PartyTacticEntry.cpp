@@ -40,8 +40,6 @@ typedef SmartData::Attribute<int> IntAttr;
 
 typedef ECBase::ECDynArray<PartyTacticEntry *> TacticArray;
 
-template __declspec(noinline) void std::vector<PartyTacticEntry *>::resize(unsigned);
-
 static inline IntAttr &PresetIdAt(PresetIds &ids, unsigned int i)
 {
     IntAttr *const &first = ids.RawFirstRef();
@@ -1180,7 +1178,7 @@ void PartyTactics::ResizeEntries(ECBase::ECDynArray<PartyTacticEntry *> *entries
             (*entries)[i] = 0;
         }
     }
-    entries->resize(n);
+    entries->Resize(n);
     for (unsigned j = old; j < n; ++j)
     {
         (*entries)[j] = new PartyTacticEntry;

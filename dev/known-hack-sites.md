@@ -11,6 +11,27 @@ Wherever the exe calls such a member out of line, the source carries `__pragma(i
 `__declspec(noinline)` instantiation. These cannot be removed one site at a time; the original most likely had a
 per-unit (or per-region) inlining setting.
 
+An out-of-line one-argument `resize` on an `ECDynArray` is not one of these: it is `ECDynArray<T>::Resize`, which the
+header defines out of the class without `inline`, so /Ob1 never expands it. Its body is the vector's `resize(n)`
+forwarding to `resize(n, T())`. 0x0063D330 is the folded copy for pointer and `unsigned int` arrays. 0x005AE960 is a
+second folded copy, called for the `int` and `Graphics::IBaseObject *` arrays in CRoom. Each
+`ChunkPool<T>::Grow` calls `records.Resize(used + n)`. AlertPool, ScriptCommand, ScriptVariableNames, PhysicsScene and
+the other pool users no longer need `noinline` instantiations. FloatyLayer.cpp keeps its six for now:
+`items.Resize(first + count)` in `FloatyPool<T>::Grow` matches all six Grows (0x0063D340..). Removing the six
+instantiations, however, flips `FloatyLayer::Update` 0x0063E5B0 through a declaration-count tie. Two stack loads swap
+at +0x190. `tools/declcount_probe.py` shows that Update matches at k = 1 3 5 7-12 15-16 18-61 extra declarations
+there, but not at 0. The same
+applies to MeleeRings::At, CRoom's room lists and scene objects, and the selected party members. It also covers
+GroupHostility, PartyTactics::ResizeEntries, the projectile and wield node lists, PhysicsActor's trigger shapes,
+ExpatParser's builder stack, and PHYToBlueprintBuilder::EndNode.
+The remaining `noinline ... resize(size_type)` instantiations whose element type has its own forwarder are
+annotated in their units under the name `std::vector<T>::resize(unsigned int)` (D3DStateCache 0x0086E8E0,
+LightState 0x0046C420, ShaderConstantTable 0x0087B420, D3DPixelShader 0x008727A0, CScriptEvent 0x0069CC70,
+Equipment 0x00798C30, AnimWeightRequests 0x007F4CC0, GuiMovie 0x00519A20, ObjectNodeCloth 0x00564E90, OnlineFeatures
+0x00484280 / 0x00485770, CClientOptions 0x005E7D80, PartyTactics' preset list 0x007B10F0). The same
+`ECDynArray::Resize` most likely explains them too, since CClientOptions 0x005E35C0 is already named
+`ECDynArray<...>::Resize`. Switching their callers needs the address-library name changed first.
+
 Functions that stay out of line (exe evidence: a `call` to the member where default inlining would expand it):
 - CVirtualMachine.cpp uses `GrowArrayForElement` for the six typed writes in
   `CVirtualMachineStack::WriteArrayElement` (0x00A2EC20). All six call `size()` at 0x0067D390

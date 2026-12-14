@@ -28,8 +28,6 @@ extern const float kProjectileHalfExtentScale = 0.5f;       // 0x00B23A58
 extern const unsigned int kProjectileStaticMask = 0x1024;   // 0x00B23A5C
 extern const unsigned int kProjectileDynamicMask = 0x20002; // 0x00B23A60
 
-template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::resize(size_type newSize);
-
 struct StickAttachment
 {
     Quaternion rotation;
@@ -697,7 +695,7 @@ void CProjectile::SetWeaponTrailsActive(bool active)
         if (model != 0)
         {
             static ECBase::ECDynArray<Graphics::IRenderableNode *> s_trailObjects(0);
-            s_trailObjects.resize(0);
+            s_trailObjects.Resize(0);
             model->GetNodesOfKind(0x15, &s_trailObjects);
             for (unsigned int i = 0; i < s_trailObjects.InlineSize(); ++i)
             {

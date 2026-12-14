@@ -330,6 +330,10 @@ annotated functions checked before and after):
   stays out of line, the caller sees the body (as the original's caller did), and the object defines the member with
   the exe's bytes; annotate it there by name (`// FUNCTION: 0x004D94A0 std::_Tree::_Erase`) unless another unit
   already does. A plain explicit instantiation (without the attribute) is inlined like an implicit one.
+  Before writing one for `vector::resize(n)`, check the receiver. If it is an `ECDynArray`, the exe's call is
+  `ECDynArray<T>::Resize(n)`, the engine member defined out of line. That body is the vector's
+  `resize(n)` → `resize(n, T())` forwarder, 15 bytes for 4-byte elements, folded at 0x0063D330 / 0x005AE960. Every
+  `ChunkPool<T>::Grow` calls it (`records.Resize(used + n)`, 0x00628B10).
 - An engine template member the header only declares (most `SmartData::Attribute` members, several `ECDynArray`
   ones) needs its body in the header, out of the class and without `inline` (as include/ECBase/ECDynArray.h does for
   its out-of-line members): /Ob1 never inlines it, every caller sees it, and each caller's object emits it.

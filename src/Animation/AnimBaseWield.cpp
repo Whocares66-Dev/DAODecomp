@@ -14,9 +14,6 @@
 
 extern CRules *g_rules;
 
-// the node lists' resize(n) is out of line
-extern template void std::vector<Graphics::IRenderableNode *>::resize(size_type);
-
 enum
 {
     FirstWeaponSlot = 3,
@@ -520,7 +517,7 @@ bool AnimBaseWield::LoadWeapon(const ECBase::ECString *name, unsigned char slot,
         {
             AddModelToScene(weaponLods[idx]->currentModel);
             static ECBase::ECDynArray<Graphics::IRenderableNode *> s_meshList(0);
-            s_meshList.resize(0);
+            s_meshList.Resize(0);
             AnimModelLods *lod = weaponLods[idx];
             Graphics::IBaseObject *weapon = lod->currentModel;
             weapon->GetNodesOfKind(1, &s_meshList);
@@ -606,7 +603,7 @@ void AnimBaseWield::SetWeaponTrailsEnabled(bool enabled)
             if (weapon != 0)
             {
                 static ECBase::ECDynArray<Graphics::IRenderableNode *> s_nodeList(0);
-                s_nodeList.resize(0);
+                s_nodeList.Resize(0);
                 weapon->GetNodesOfKind(0x15, &s_nodeList);
                 for (unsigned j = 0; j < s_nodeList.size(); ++j)
                 {

@@ -18,8 +18,6 @@
 #include "ECBase/ECString.h"
 #include "CCObject.h"
 
-template __declspec(noinline) void std::vector<HostilityRow *>::resize(size_type count);
-
 // From src/AI/0x0064B570_HostilityRow_HostilityRow.cpp
 // FUNCTION: 0x0064B570
 HostilityRow::HostilityRow()
@@ -436,7 +434,7 @@ void GroupHostility::ClearHostility()
             }
             hostility->RemoveAt(i);
         }
-        hostility->resize(0);
+        hostility->Resize(0);
     }
 }
 

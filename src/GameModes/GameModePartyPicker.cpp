@@ -93,7 +93,6 @@ Messages::ClassInfo PanCameraRightMessage::s_classInfo = {-1, 0};
 
 typedef ECBase::ECDynArray<GameModePartyPicker::StageEntry> StageEntryArray;
 
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);                          // 0x0063D330
 template __declspec(noinline) GameModePartyPicker::StageEntry &StageEntryArray::operator[](unsigned int); // 0x00765BF0
 
 // FUNCTION: 0x00765360
@@ -1173,7 +1172,7 @@ GameModePartyPicker::GameModePartyPicker(GameModeController *a, CameraRig *b)
     modeNumber = 12;
     stageScene = 0;
     SmartData::TokenManager::Get()->RegisterToken(L"PartyPicker", this);
-    selectedPartyMember.GetValueAddress()->resize(4);
+    selectedPartyMember.GetValueAddress()->Resize(4);
     selectedPartyMember.NotifyObservers();
     mouseOverName.GetValueAddress()->Assign(L"");
     mouseOverName.NotifyObservers();

@@ -62,13 +62,6 @@ extern CClientExoApp *g_clientExoApp;
 
 extern const unsigned int DAT_00AF046C;
 
-// The exe calls these out of line.
-extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
-
-extern template void std::vector<int>::resize(size_type); // 0x005AE960
-
-template __declspec(noinline) void std::vector<Graphics::IBaseObject *>::resize(size_type); // 0x005AE960
-
 static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBaseObject **scene)
 {
     bool available = room->pendingObjects[i] != 0;
@@ -689,7 +682,7 @@ template <class T>
 static __forceinline void CopyRoomList(const Gff4::StructReader::ListPointer &list, unsigned int count,
                                        ECBase::ECDynArray<T> &values)
 {
-    values.resize(count);
+    values.Resize(count);
     if (count > 0)
     {
         const T *src = Gff4::StructReader::ListPointer::EntriesAt<T>(list.data, list.offset);
@@ -769,7 +762,7 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
     }
     ECBase::ECDynArray<Graphics::IBaseObject *> *objects = GetSceneObjectVector();
     unsigned int placementCount = modelPlacements.count;
-    objects->resize(placementCount);
+    objects->Resize(placementCount);
     NoOp();
     {
         const Gff4::StructReader::ListPointer list = ReadRoomList(root, Gff4::FieldId::EnvRoomVisibilityList);

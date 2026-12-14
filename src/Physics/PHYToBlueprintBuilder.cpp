@@ -34,8 +34,6 @@
 
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
-template __declspec(noinline) void std::vector<GraphicsStructures::ObjectNodeBlueprint *>::resize(size_type);
-
 extern template GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<
     GraphicsStructures::ObjectBlueprint>::Get() const;
 
@@ -1136,7 +1134,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::BeginNode(const ECBase::ECString
 // FUNCTION: 0x005B0370
 void GraphicsStructures::PHYToBlueprintBuilder::EndNode()
 {
-    list.resize(list.size() - 1);
+    list.Resize(list.size() - 1);
 }
 
 // From

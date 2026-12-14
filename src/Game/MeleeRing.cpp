@@ -23,8 +23,6 @@
 extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
 extern template void std::list<unsigned int>::push_back(const unsigned int &);
 
-template __declspec(noinline) void std::vector<MeleeRing *>::resize(size_type); // 0x0063D330
-
 // MeleeRing tuning constant in .rdata (0x00B230F4; s_placesPerRing and s_ringTableIds follow it at 0x00B230F8 and
 // 0x00B230FC; the 1e-6f at 0x00B23120 that ClampRadius and MarkPerceivedBody load is Math::EPSILON).
 extern const float kMeleeRingRadiusPad = 0.1f; // 0x00B230F4
@@ -847,7 +845,7 @@ MeleeRing *MeleeRings::At(unsigned int index)
     if (index >= count)
     {
         unsigned int extra = index - count + 1;
-        rings.resize(extra + count);
+        rings.Resize(extra + count);
     }
     for (unsigned int i = count; i < rings.size(); ++i)
     {

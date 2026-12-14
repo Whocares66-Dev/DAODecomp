@@ -12,8 +12,6 @@
 #include "XMLParser2/XMLParser.h"
 #include "XMLParser2/IXMLParser.h"
 
-template __declspec(noinline) void std::vector<XMLParser3000::XMLNodeBuilder *>::resize(size_type);
-
 // FUNCTION: 0x008514F0
 XMLParser2::ExpatParser::ExpatParser() throw()
 {
@@ -179,7 +177,7 @@ XMLParser3000::ExpatParser::ExpatParser() : builderStack(0)
 XMLParser3000::ExpatParser::~ExpatParser()
 {
     XML_ParserFree(parser);
-    builderStack.resize(0);
+    builderStack.Resize(0);
     s_active = 0;
 }
 

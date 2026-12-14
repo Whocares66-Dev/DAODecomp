@@ -36,9 +36,6 @@
 #include <string.h>
 #include <xmmintrin.h>
 
-// CreateTriggerShapes calls the resize specialization out of line.
-template __declspec(noinline) void std::vector<Physics::ShapeRef>::resize(size_type count);
-
 float RandomUnitFloat();
 
 namespace Physics
@@ -1003,7 +1000,7 @@ void Physics::PhysicsActor::CreateTriggerShapes(float margin)
         ShapeRef *slot = &(*sh)[i];
         slot->ptr->getActor().releaseShape(*slot->ptr);
     }
-    sh->resize(0);
+    sh->Resize(0);
     unsigned count2 = shapes.size();
     unsigned i = 0;
     if (count2 > 0)
