@@ -1646,36 +1646,38 @@ void Graphics::MaterialBuilderXML2::StartElement(const wchar_t *name, const wcha
     }
     else if (!_wcsicmp(name, L"Stage"))
     {
-        if (!stack.size())
-            goto read;
-        if ((*stack.At(stack.size() - 1))->GetKind() & PassElement)
-            stack.Add(new MaterialEffectStageTemp);
-        else
-            stack.Add(new MaterialUnknownTemp);
+        if (stack.size())
+        {
+            if ((*stack.At(stack.size() - 1))->GetKind() & PassElement)
+                stack.Add(new MaterialEffectStageTemp);
+            else
+                stack.Add(new MaterialUnknownTemp);
+        }
     }
     else if (!_wcsicmp(name, L"ParameterSet"))
     {
-        if (!stack.size())
-            goto read;
-        if ((*stack.At(stack.size() - 1))->GetKind() & MaterialElement)
-            stack.Add(new MaterialParamSetTemp);
-        else
-            stack.Add(new MaterialUnknownTemp);
+        if (stack.size())
+        {
+            if ((*stack.At(stack.size() - 1))->GetKind() & MaterialElement)
+                stack.Add(new MaterialParamSetTemp);
+            else
+                stack.Add(new MaterialUnknownTemp);
+        }
     }
     else if (!_wcsicmp(name, L"ParameterSetRef"))
     {
-        if (!stack.size())
-            goto read;
-        if ((*stack.At(stack.size() - 1))->GetKind() & PassElement)
-            stack.Add(new MaterialParamSetRef);
-        else
-            stack.Add(new MaterialUnknownTemp);
+        if (stack.size())
+        {
+            if ((*stack.At(stack.size() - 1))->GetKind() & PassElement)
+                stack.Add(new MaterialParamSetRef);
+            else
+                stack.Add(new MaterialUnknownTemp);
+        }
     }
     else
     {
         stack.Add(new MaterialUnknownTemp);
     }
-read:
     stack.Back()->ReadAttributes(attrs);
 }
 

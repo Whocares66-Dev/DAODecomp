@@ -196,14 +196,10 @@ Handle Graphics::MaterialObjectManager::GetObject(const ECBase::ECString &name)
             {
                 result = GetObject(other);
             }
-            if (result.target == 0)
-            {
-                goto done;
-            }
         }
     }
-    result.MakeStrong();
-done:
+    if (result.target != 0)
+        result.MakeStrong();
     return result;
 }
 
