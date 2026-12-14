@@ -769,8 +769,8 @@ void Renderer::LightManagerDefault::ChooseForPoint(const Math::Vector4f *place, 
 }
 
 // FUNCTION: 0x00464310
-void Renderer::LightManagerDefault::ChooseForLevel(Graphics::IRenderableNode **pr, float *p2, float *p3, bool p4,
-                                                   bool p5)
+void Renderer::LightManagerDefault::ChooseForLevel(Graphics::IRenderableNode **pr, float *direction, float *colour,
+                                                   bool chooseAmbient, bool useSubset)
 {
     Graphics::IRenderableNode *renderable = *pr;
     LightStateOwner *state = renderable->GetLightState();
@@ -798,11 +798,11 @@ void Renderer::LightManagerDefault::ChooseForLevel(Graphics::IRenderableNode **p
             owner->GetRoomIds(&room, &otherRoom);
         }
         subset = 0;
-        if (p5)
+        if (useSubset)
         {
             subset = LightSubsetOf(renderable);
         }
-        SetSunOf(state, subset, p2, p3, layoutChanged);
+        SetSunOf(state, subset, direction, colour, layoutChanged);
         radius = 0.0f;
         centre.x = 0.0f;
         centre.y = 0.0f;
@@ -834,7 +834,7 @@ void Renderer::LightManagerDefault::ChooseForLevel(Graphics::IRenderableNode **p
             levelStatic.AdvanceGroupFades(state->staticGroup, layoutChanged);
             probes.AdvanceGroupFades(state->probeGroup, layoutChanged);
         }
-        if (p4)
+        if (chooseAmbient)
         {
             if (lightsChanged)
             {
@@ -851,8 +851,8 @@ void Renderer::LightManagerDefault::ChooseForLevel(Graphics::IRenderableNode **p
 }
 
 // FUNCTION: 0x00464560
-void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **pr, Math::Vector4f *p2,
-                                                    Math::Vector4f *p3, bool p4)
+void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **pr, Math::Vector4f *direction,
+                                                    Math::Vector4f *colour, bool chooseAmbient)
 {
 
     GraphicsStructures::ObjectNodeMesh *mesh = static_cast<GraphicsStructures::ObjectNodeMesh *>(*pr);
@@ -863,7 +863,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
     bool changed = state->layoutStamp != layoutStamp;
     int flags = mesh->GetRoomId();
     FixedArray<int> *subset = LightSubsetOf(mesh);
-    SetSunOf(state, subset, &p2->x, &p3->x, changed);
+    SetSunOf(state, subset, &direction->x, &colour->x, changed);
     Graphics::IBaseObject *owner = mesh->GetOwnerObject();
     float radius = 0.0f;
     Math::Vector4f centre;
@@ -879,15 +879,15 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
     figureDynamic.ChooseFor(&centre, radius, &state->dynamicGroup, changed, 1, flags, -1, 0xff, 0);
     figureStatic.ChooseFor(&centre, radius, &state->staticGroup, changed, 0, flags, -1, 0xff, subset);
     probes.ChooseFor(&centre, radius, &state->probeGroup, changed, 0, flags, -1, 0xff, 0);
-    if (p4)
+    if (chooseAmbient)
     {
         if (atOnce)
             ambient.ChooseFor(&centre, radius, &state->ambientGroup, changed, 0, flags, -1, 0xff, 0);
         else
             ambient.AdvanceGroupFades(state->ambientGroup, changed);
     }
-    if (g_graphicsDetailLevel == 0 && figureStatic.references.size() > 1 && p3->x == 0.0f && p3->y == 0.0f &&
-        p3->z == 0.0f)
+    if (g_graphicsDetailLevel == 0 && figureStatic.references.size() > 1 && colour->x == 0.0f && colour->y == 0.0f &&
+        colour->z == 0.0f)
     {
         LightPointer *handle = figureStatic.references.At(1);
         GraphicsStructures::ObjectNodePointLight *light =
@@ -1120,18 +1120,18 @@ void Renderer::LightManagerDefault::ChooseLightsOf(Graphics::IRenderableNode *ob
     {
         if ((o->flags & 0x4000) == 0)
         {
-            bool a = false;
-            bool b = false;
+            bool chooseAmbient = false;
+            bool useSubset = false;
             Graphics::IBaseObject *owner = o->GetOwnerObject();
             if (owner != 0)
             {
                 if (owner->GetFlags() & 0x10000)
                 {
-                    a = true;
-                    b = true;
+                    chooseAmbient = true;
+                    useSubset = true;
                 }
             }
-            ChooseForLevel(&obj, &sunDirection.x, &sunColorLevel.x, a, b);
+            ChooseForLevel(&obj, &sunDirection.x, &sunColorLevel.x, chooseAmbient, useSubset);
             return;
         }
         ChooseForMoving(&obj, &sunDirection, &sunColorFigures, false);
