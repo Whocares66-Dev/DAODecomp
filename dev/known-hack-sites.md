@@ -400,7 +400,6 @@ compared with daocheck and with the compiler's listing; each change below moves 
 
 | file | site | result without it |
 | --- | --- | --- |
-| CCArea.cpp | `template __declspec(noinline) std::vector<unsigned int>::~vector()` | annotated code unchanged, but `ECDynArray<unsigned int>::~ECDynArray` inlines the vector destructor; the exe tail-calls it |
 | CCArea.cpp | `template __declspec(noinline) std::vector<CCArea::StageEntry>::~vector()` | ~CCArea 0x0068A7E0 1911 bytes vs 1869 (the exe calls 0x00680070, in this unit) |
 | CCArea.cpp | `template __declspec(noinline) ... Map<int, TeamMap *>::Tree::_Mybase::_Erase` | 0x00686FE0 222 vs 190 bytes (the `_Erase` it calls is in this unit) |
 | CCArea.cpp | `inline __declspec(noinline) Vector3::Dot3` definition | without the definition GetNearestObjects 0x006849C0 is 1041 vs 1039; non-inline definition 1040 |
