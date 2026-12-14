@@ -1305,7 +1305,7 @@ bool SaveLoadProxy::HandleMessage(const SetSaveLoadModeMessage &message)
 // FUNCTION: 0x006D1C60
 bool SaveLoadProxy::HandleMessage(const SaveGameMessage &message)
 {
-    volatile bool done = false;
+    bool done = false;
     int kind = message.kind;
     if (CanSaveOrLoad() || kind == PostCampaignSave)
     {
@@ -1317,17 +1317,16 @@ bool SaveLoadProxy::HandleMessage(const SaveGameMessage &message)
             GUI::GUIManager::Get()->PlayGUISound(0x46, L"Click");
             if (slot < 0)
                 slot = nextManualSlot.Get();
-            canSave = static_cast<unsigned>(slot) <= ManualSlotCount - 1 && savingEnabled.Get();
+            canSave = slot < ManualSlotCount && slot >= 0 && savingEnabled.Get();
             break;
         case AutoSave:
             ChooseHeroAndRefreshSaves();
             slot = nextAutoSlot.Get();
             if (slot >= 1)
             {
-                if (slot < AutoSlotCount)
-                    canSave = true;
-                else
-                    return done;
+                canSave = true;
+                if (slot >= AutoSlotCount)
+                    canSave = false;
             }
             break;
         case QuickSave:
