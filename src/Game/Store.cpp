@@ -13,12 +13,12 @@
 #include "CExoGFF.h"
 #include "CloseStoreMessage.h"
 #include "CResGFF.h"
-#include "CResRef.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include "Gff4/ZeroWordDefault.h"
@@ -45,7 +45,6 @@
 #include "SaveSchema.h"
 #include "SellItemMessage.h"
 #include "SetFullScreenGUIMessage.h"
-#include "SmartData/IAttribute.h"
 #include "SmartData/TokenManager.h"
 #include "Store.h"
 
@@ -494,13 +493,13 @@ unsigned int __cdecl SaveSchema::MakeSTO1Template(Gff4::RootedFile *schema)
     CCObject::SaveSchema_IdTagPosition(&tmpl, schema);
     CCObject::SaveSchema_TemplateResRef(&tmpl, schema);
     AddObjectEventScriptField(&tmpl, schema);
-    AddField(tmpl, 0x3f16, 5);
-    AddField(tmpl, 0x3f17, 5);
-    AddField(tmpl, 0x3f18, 5);
-    AddField(tmpl, 0x3f19, 5);
-    AddField(tmpl, 0x3f1a, 0x80000004);
-    AddField(tmpl, 0x3f1b, 0x80000004);
-    ListItemLocation::AddSaveFieldsToSchema(&tmpl, schema, 0x3f1c);
+    AddField(tmpl, Gff4::FieldId::SavegameStoreMarkDown, Gff4::kFieldTypeSint32);
+    AddField(tmpl, Gff4::FieldId::SavegameStoreMarkUp, Gff4::kFieldTypeSint32);
+    AddField(tmpl, Gff4::FieldId::SavegameStoreGold, Gff4::kFieldTypeSint32);
+    AddField(tmpl, Gff4::FieldId::SavegameStoreMaxBuyPrice, Gff4::kFieldTypeSint32);
+    AddField(tmpl, Gff4::FieldId::SavegameStoreWillNotBuy, 0x80000000u | Gff4::kFieldTypeUint32);
+    AddField(tmpl, Gff4::FieldId::SavegameStoreWillOnlyBuy, 0x80000000u | Gff4::kFieldTypeUint32);
+    ListItemLocation::AddSaveFieldsToSchema(&tmpl, schema, Gff4::FieldId::SavegameStoreItemList);
     return schema->AddTemplate(&tmpl);
 }
 
@@ -759,7 +758,7 @@ Store::Store()
     : CCObject(DAT_00B59403, -1), inventory(0), markUp(100), markDown(100), money(-1), maxBuyPrice(-1), willNotBuy(),
       willOnlyBuy()
 {
-    inventory.Set(new ItemRepository(CGameObject_data.Get()));
+    inventory.Set(new ItemRepository(GetOwnerId()));
     AddNamedMember(L"Inventory", &inventory);
     AddNamedMember(L"MarkUp", &markUp);
     AddNamedMember(L"MarkDown", &markDown);
