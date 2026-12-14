@@ -240,28 +240,21 @@ float Pathfinding::Grid::CellHeightDifference(int row1, int column1, int row2, i
     return result;
 }
 
-static __forceinline bool SetCellXY(const Grid &grid, Math::Vector4f *out, int row, int column)
-{
-    out->x = grid.origin.x;
-    out->y = grid.origin.y;
-    out->z = grid.origin.z;
-    if (IsValidCell(grid, row, column))
-    {
-        Math::Vector4f center;
-        center.x = column * grid.cellSize + grid.cellPadding + out->x;
-        out->x = center.x;
-        center.y = row * grid.cellSize + grid.cellPadding + out->y;
-        out->y = center.y;
-        return true;
-    }
-    return false;
-}
-
 // FUNCTION: 0x00A493B0
 Math::Vector4f *Pathfinding::Grid::CellCentreXY(Math::Vector4f *out, int row, int column)
 {
-    if (SetCellXY(*this, out, row, column))
+    out->x = origin.x;
+    out->y = origin.y;
+    out->z = origin.z;
+    if (IsValidCell(*this, row, column))
+    {
+        Math::Vector4f center;
+        center.x = column * cellSize + cellPadding + out->x;
+        out->x = center.x;
+        center.y = row * cellSize + cellPadding + out->y;
+        out->y = center.y;
         out->z = 0.0f;
+    }
     return out;
 }
 
@@ -512,8 +505,16 @@ bool Pathfinding::Grid::TraceGround(Math::Vector4f *position, Graphics::ISceneIn
 Math::Vector4f *Pathfinding::Grid::CellPosition(Math::Vector4f *out, int row, int column, bool useTrace,
                                                 Graphics::ISceneInstance *scene)
 {
-    if (SetCellXY(*this, out, row, column))
+    out->x = origin.x;
+    out->y = origin.y;
+    out->z = origin.z;
+    if (IsValidCell(*this, row, column))
     {
+        Math::Vector4f center;
+        center.x = column * cellSize + cellPadding + out->x;
+        out->x = center.x;
+        center.y = row * cellSize + cellPadding + out->y;
+        out->y = center.y;
         if (!useTrace)
         {
             out->z = CellHeight(row, column);

@@ -139,9 +139,11 @@ float World::GetClearance(int *areaId)
 
 } // namespace Pathfinding
 
-static __forceinline bool GetLocationCellData(Pathfinding::AreaGridEntry *entry, const Location &location,
-                                              unsigned char *soundOut, int *lightSubsetOut)
+// From src/AI/0x00A46870_Pathfinding_World_GetCellData.cpp
+// FUNCTION: 0x00A46870
+bool Pathfinding::World::GetCellData(const ::Location &location, unsigned char *soundOut, int *lightSubsetOut)
 {
+    Pathfinding::AreaGridEntry *entry = areaGrids->Find(location.areaId);
     if (entry != 0)
     {
         Pathfinding::Grid *grid = entry->grid;
@@ -161,13 +163,6 @@ static __forceinline bool GetLocationCellData(Pathfinding::AreaGridEntry *entry,
         }
     }
     return false;
-}
-
-// From src/AI/0x00A46870_Pathfinding_World_GetCellData.cpp
-// FUNCTION: 0x00A46870
-bool Pathfinding::World::GetCellData(const ::Location &location, unsigned char *soundOut, int *lightSubsetOut)
-{
-    return GetLocationCellData(areaGrids->Find(location.areaId), location, soundOut, lightSubsetOut);
 }
 
 static inline float GridCellSize(const Pathfinding::Grid &grid)
