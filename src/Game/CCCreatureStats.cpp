@@ -1803,8 +1803,6 @@ unsigned int __cdecl CCCreatureStats::SaveSchema(Gff4::RootedFile *builder)
 // FUNCTION: 0x0071DEE0
 void CCCreatureStats::CheckModalAbilities(char autoCancel, int ability, char shapechange)
 {
-    CCCreatureStats *volatile owner = this;
-    _ReadWriteBarrier();
     int modalGroup = 0;
     if (ability != 0)
     {
@@ -1817,7 +1815,8 @@ void CCCreatureStats::CheckModalAbilities(char autoCancel, int ability, char sha
         creature->GetAbilityEffects(&effects);
         for (unsigned int i = 0; i < effects.size(); ++i)
         {
-            if (effects[i]->effectType == 0x3ec)
+            const int type = effects[i]->effectType;
+            if (type == 0x3ec)
             {
                 shapechangeAbility = effects[i]->abilityId;
                 break;
@@ -1827,8 +1826,8 @@ void CCCreatureStats::CheckModalAbilities(char autoCancel, int ability, char sha
     ECBase::ECDynArray<int> *modes = &activeModalAbilities;
     if (modes != 0)
     {
-        int &flags = ability;
-        flags = 0;
+        // If the rules lookup fails to find a row or column, the last value carries over.
+        int flags = 0;
         int modeGroup = 0;
         for (unsigned int i = 0; i < modes->size(); ++i)
         {
@@ -1838,7 +1837,7 @@ void CCCreatureStats::CheckModalAbilities(char autoCancel, int ability, char sha
                 g_rules->GetInt(1, id, 0x56625c69, &flags);
                 if ((flags & 1) != 0)
                 {
-                    owner->creature->SwitchModalAbilityOff(id);
+                    creature->SwitchModalAbilityOff(id);
                     continue;
                 }
             }
@@ -1847,13 +1846,13 @@ void CCCreatureStats::CheckModalAbilities(char autoCancel, int ability, char sha
                 g_rules->GetInt(1, id, 0xe443acf6, &modeGroup);
                 if (modeGroup == modalGroup)
                 {
-                    owner->creature->SwitchModalAbilityOff(id);
+                    creature->SwitchModalAbilityOff(id);
                     continue;
                 }
             }
             if (shapechange != 0 && shapechangeAbility != 0 && id != shapechangeAbility)
             {
-                owner->creature->SwitchModalAbilityOff(id);
+                creature->SwitchModalAbilityOff(id);
             }
         }
     }
