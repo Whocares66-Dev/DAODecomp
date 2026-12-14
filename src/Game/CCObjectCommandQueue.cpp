@@ -264,16 +264,17 @@ int CCObject::RunCurrentCommand(unsigned __int64 now, unsigned int dt)
                 int remaining = delay - dt;
                 action->SetStartDelayMs(MaxInt(remaining, 0));
             }
-            if (elapsed < dt && action->startDelayMs == 0)
+            const unsigned int startTime = elapsed;
+            if (startTime < dt && action->startDelayMs == 0)
             {
                 int duration = action->durationMs;
                 if (duration > 0 && action->elapsedMs < duration)
                 {
                     unsigned int actionElapsed = action->elapsedMs;
-                    unsigned int endTime = duration - actionElapsed + elapsed;
+                    unsigned int endTime = duration - actionElapsed + startTime;
                     if (endTime >= dt)
                         endTime = dt;
-                    action->elapsedMs -= elapsed;
+                    action->elapsedMs -= startTime;
                     action->elapsedMs += endTime;
                     elapsed = endTime;
                 }
@@ -285,22 +286,23 @@ int CCObject::RunCurrentCommand(unsigned __int64 now, unsigned int dt)
                     result = ScriptConst::COMMAND_FAILED_COMMAND_CLEARED;
                     currentActionQueue->clearedWhileRunning = 0;
                 }
-                else if (result == 0)
+                if (result == 0)
                 {
                     elapsed = dt;
-                    goto next;
                 }
-                currentActionQueue->RemoveSubAction(action);
-                SubAction *completed = action;
-                handler->pool.Release(&completed);
-                if (result != ScriptConst::COMMAND_SUCCESSFUL)
-                    return result;
-                list = &currentActionQueue->subActions;
-                action = *list->GetFirst(&cursor);
-                continue;
+                else
+                {
+                    currentActionQueue->RemoveSubAction(action);
+                    SubAction *completed = action;
+                    handler->pool.Release(&completed);
+                    if (result != ScriptConst::COMMAND_SUCCESSFUL)
+                        return result;
+                    list = &currentActionQueue->subActions;
+                    action = *list->GetFirst(&cursor);
+                    continue;
+                }
             }
         }
-    next:
         action = *currentActionQueue->subActions.GetNext_0xC(&cursor);
     } while (cursor.second == true);
     return result;
