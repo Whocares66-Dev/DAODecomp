@@ -26,7 +26,6 @@ typedef ECBase::ECHashMap<ECBase::ECString, SourceList *> SourceTypeMap;
 template __declspec(noinline) void std::list<ECResMan::ResourceSource *>::push_back(ECResMan::ResourceSource *const &);
 
 typedef ECResMan::RimMap::Base RimTable;
-template __forceinline RimTable::value_type &RimTable::iterator::operator*() const;
 
 // FUNCTION: 0x004C5390
 bool ECResMan::ResMan::Lock(char tryOnly)
@@ -792,32 +791,30 @@ bool ECResMan::ResMan::FinishRimLoad(RIMSource *rim, Multithreading::Task *conti
     {
         if (!rim->OpenFile())
             return false;
+        if (rim->LoadDirectory() > 0)
         {
-            if (rim->LoadDirectory() > 0)
+            rim->SetManagerState(1);
+            if (rim->StartLoad(false, continuationTask, continuationStatus))
             {
-                rim->SetManagerState(1);
-                if (rim->StartLoad(false, continuationTask, continuationStatus))
-                {
-                    rim->Pump();
-                    ok = true;
-                }
-            }
-            src->Unlock();
-            if (ok)
-            {
-                int priority = src->priority;
-                ResourceSource *local = src;
-                ECBase::ECString *name = &src->name;
-                AddSource(name, src->GetSortRank(), priority, 0, &local, 0, 0);
-                ECBase::ECString lower;
-                src->GetFileName().ToLowerAscii(lower);
-                rimMutex.Lock(-1);
-                RimMap::Cursor result = rimMap.FindCursor(lower);
-                if (result.second == true)
-                    (*result.first).second.loaded = true;
-                rimMutex.Unlock();
+                rim->Pump();
+                ok = true;
             }
         }
+        src->Unlock();
+    }
+    if (ok)
+    {
+        int priority = src->priority;
+        ResourceSource *local = src;
+        ECBase::ECString *name = &src->name;
+        AddSource(name, src->GetSortRank(), priority, 0, &local, 0, 0);
+        ECBase::ECString lower;
+        src->GetFileName().ToLowerAscii(lower);
+        rimMutex.Lock(-1);
+        RimMap::Cursor result = rimMap.FindCursor(lower);
+        if (result.second == true)
+            (*result.first).second.loaded = true;
+        rimMutex.Unlock();
     }
     return ok;
 }
