@@ -112,14 +112,6 @@ static inline C2DASource *GetGUISoundTable(int row)
     return store ? store->FindTable(0x98) : 0;
 }
 
-static __forceinline void ReadGUISound(C2DASource *table, int row, const ECBase::ECString &column,
-                                       ECBase::ECString &sound)
-{
-    table->GetStringByRowId(row, column.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
-    if (sound.size() == 0)
-        table->GetStringByRowId(0, column.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
-}
-
 // FUNCTION: 0x00522C30
 void GUI::GUIManager::PlayGUISound(int row, const ECBase::ECString &column)
 {
@@ -127,7 +119,9 @@ void GUI::GUIManager::PlayGUISound(int row, const ECBase::ECString &column)
     if (!table)
         return;
     ECBase::ECString sound;
-    ReadGUISound(table, row, column, sound);
+    table->GetStringByRowId(row, column.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
+    if (sound.size() == 0)
+        table->GetStringByRowId(0, column.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
     if (sound.size() != 0)
         SoundManager::Get()->PlayOneShot(&sound, 0, false, 0);
 }
@@ -139,7 +133,9 @@ void GUI::GUIManager::StopGUISound(int row, const ECBase::ECString &column)
     if (!table)
         return;
     ECBase::ECString sound;
-    ReadGUISound(table, row, column, sound);
+    table->GetStringByRowId(row, column.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
+    if (sound.size() == 0)
+        table->GetStringByRowId(0, column.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
     if (sound.size() != 0)
         SoundManager::Get()->StopByPath(&sound);
 }
