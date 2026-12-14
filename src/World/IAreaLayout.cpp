@@ -6,7 +6,7 @@
 #include "EC/ChunkManager.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
+#include "Gff4/ReadFloatVector4.h"
 #include "Gff4/ReadFields.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/TemplateView.h"

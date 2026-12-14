@@ -6,7 +6,7 @@
 #include "GraphicsStructures/PHYLoader.h"
 #include "ECBase/ECString.h"
 #include "Resources.h"
-#include "Gff4/StructReader.h"
+#include "Gff4/ReadFloatVector4.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/GenericRef.h"
 #include "Gff4/ListPtr.h"
@@ -42,13 +42,7 @@ enum PhyLabel
 
 namespace Gff4
 {
-// FUNCTION: 0x00589CB0
-template <class V> V __cdecl CopyFloatVector4At(const char *data, int offset)
-{
-    const float *src = reinterpret_cast<const float *>(data + offset);
-    return V(src[0], src[1], src[2], src[3]);
-}
-
+// FUNCTION: 0x00589CB0 Gff4::CopyFloatVector4At<Quaternion>
 template Quaternion CopyFloatVector4At<Quaternion>(const char *data, int offset);
 template Math::Vector4f CopyFloatVector4At<Math::Vector4f>(const char *data, int offset);
 

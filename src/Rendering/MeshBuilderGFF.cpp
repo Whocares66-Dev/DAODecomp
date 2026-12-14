@@ -6,7 +6,7 @@
 #include "Resources.h"
 #include "GraphicsStructures/Mesh.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
+#include "Gff4/ReadFloatVector4.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/GraphicsDriver.h"
@@ -76,19 +76,9 @@ Gff4::StructReader Gff4::StructReader::ReadStructById(unsigned int id)
     return GetStructField(FindField(*this, id));
 }
 
-// VC8 uses these bodies when assigning registers and stack slots in ReadMeshChunk.
-// FUNCTION: 0x0057E6E0
-Math::Vector4f Gff4::StructReader::ReadFloatVector4(Field *field, const Math::Vector4f &defaultValue)
-{
-    if (field != 0)
-    {
-        FileHeader *image = GetQword_0x0().data;
-        char *data = image->Data();
-        int offset = field->offset + (dataPtr - data);
-        return CopyFloatVector4At<Math::Vector4f>(data, offset);
-    }
-    return defaultValue;
-}
+// FUNCTION: 0x0057E6E0 Gff4::StructReader::ReadFloatVector4<Math::Vector4f>
+template Math::Vector4f Gff4::StructReader::ReadFloatVector4<Math::Vector4f>(Field *field,
+                                                                             const Math::Vector4f &defaultValue);
 
 // FUNCTION: 0x0057E750
 Gff4::StructReader::ListPointer *Gff4::StructReader::GetListReaderById(ListPointer *out, unsigned int id)

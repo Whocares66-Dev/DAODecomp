@@ -13,7 +13,7 @@
 #include "GameModeController.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/ReadList.h"
-#include "Gff4/StructReader.h"
+#include "Gff4/ReadFloatVector4.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 #include "GraphicsStructures/Morph.h"

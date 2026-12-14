@@ -115,7 +115,7 @@ class StructReader
     unsigned char ReadByteById(unsigned int fieldId, unsigned char *defaultValue);
     StructReader *ReadStructById(StructReader *out, unsigned int id);
     StructReader ReadStructById(unsigned int id);
-    __declspec(noalias) Math::Vector4f ReadFloatVector4(Field *field, const Math::Vector4f &defaultValue);
+    template <class V> V ReadFloatVector4(Field *field, const V &defaultValue); // 0x0057E6E0
     // The orientation overloads read an unaligned quaternion. All 13 calls to
     // 0x00589D70 supply rotations, including ReadNodeRotation at 0x0058CF60.
     Quaternion ReadFloatVector4(Field *field, const Quaternion &defaultValue); // 0x00589D00

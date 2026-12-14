@@ -29,7 +29,7 @@
 #include "Resources.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
+#include "Gff4/ReadFloatVector4.h"
 #include "Math/Vector4f.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/IRenderable.h"

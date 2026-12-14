@@ -16,6 +16,7 @@
 #include "GraphicsStructures/ZeroVector4.h"
 #include "SaveGame.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/ReadFloatVector4.h"
 #include "Gff4/RootedFile.h"
 
 extern template GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get() const;

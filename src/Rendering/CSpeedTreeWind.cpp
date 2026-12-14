@@ -9,7 +9,7 @@
 #include "GraphicsStructures/ClothWind.h"
 #include "Graphics/IWindInstance.h"
 #include "Graphics/IWindInstanceContainer.h"
-#include "Gff4/StructReader.h"
+#include "Gff4/ReadFloatVector4.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
 #include "ECBase/ECDynArray.h"

@@ -7,7 +7,7 @@
 #include "FacialAnimation/FacialAnimationManager.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/GenericListEntry.h"
-#include "Gff4/StructReader.h"
+#include "Gff4/ReadFloatVector4.h"
 #include "Gff4/GenericRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListPtr.h"
