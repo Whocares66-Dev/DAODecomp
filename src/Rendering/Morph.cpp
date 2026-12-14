@@ -99,6 +99,12 @@ static inline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s, const
 
 namespace Gff4
 {
+static inline Field *FindFieldInView(FlatRef &ref, unsigned id)
+{
+    TemplateView view;
+    return ref.GetTemplateView(&view)->FindFieldById(id);
+}
+
 static inline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
 {
     int idx = templates.IndexOf(sorted);
@@ -187,8 +193,7 @@ void Gff4::FlatRef::SetVector4Field(Gff4::Field *field, const float *v)
 // FUNCTION: 0x005691E0
 void Gff4::FlatRef::SetOffsetFieldById(int fieldId, unsigned int offset)
 {
-    Gff4::TemplateView buf;
-    SetOffsetField((GetTemplateView(&buf))->FindFieldById(fieldId), offset);
+    SetOffsetField(FindFieldInView(*this, fieldId), offset);
 }
 
 // FUNCTION: 0x00569220
@@ -208,8 +213,7 @@ template <> Math::VectorUA4f *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsign
 // FUNCTION: 0x00569450
 void Gff4::FlatRef::SetVector4FieldById(unsigned int fieldId, const float *v)
 {
-    Gff4::TemplateView out;
-    SetVector4Field((GetTemplateView(&out))->FindFieldById(fieldId), v);
+    SetVector4Field(FindFieldInView(*this, fieldId), v);
 }
 
 // FUNCTION: 0x005694B0 std::pair<ECBase::ECString const ,GraphicsStructures::Morph::NodeInfo>::pair
@@ -619,12 +623,6 @@ void Gff4::FlatListRef::SetStringElement(unsigned int i, const wchar_t *text)
 
 namespace Gff4
 {
-static inline Field *FindFieldInView(FlatRef &ref, unsigned id)
-{
-    TemplateView view;
-    return ref.GetTemplateView(&view)->FindFieldById(id);
-}
-
 static inline unsigned AllocateList(FlatRef &ref, const unsigned &index, unsigned count)
 {
     FlatFile *file = ref.file;
@@ -639,8 +637,7 @@ static inline void SetStringOffset(FlatRef &ref, Field *field, const wchar_t *va
 
 static inline void StringField(FlatRef &ref, unsigned id, const ECBase::ECString &text)
 {
-    TemplateView view;
-    Field *field = ref.GetTemplateView(&view)->FindFieldById(id);
+    Field *field = FindFieldInView(ref, id);
     SetStringOffset(ref, field, text.c_str());
 }
 
@@ -699,10 +696,9 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
     Math::Vector4f position;
     position.CopyXYZ(&translation.x);
     {
-        Gff4::TemplateView view;
-        ref->SetVector4Field(ref->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::Position), &position.x);
+        ref->SetVector4Field(FindFieldInView(*ref, Gff4::FieldId::Position), &position.x);
         unsigned int zero = 0u;
-        ref->SetDwordField(ref->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MeshStreamVertexCount), &zero);
+        ref->SetDwordField(FindFieldInView(*ref, Gff4::FieldId::MeshStreamVertexCount), &zero);
         if (vertexStream && hasVertexDeltas)
         {
             VertexElement *element = vertexDeclaration;
@@ -717,11 +713,8 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
                     if (data)
                     {
                         unsigned int offset = ref->file->AppendArray(vertexCount * stride / sizeof(float), data);
-                        ref->SetOffsetField(
-                            ref->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MeshStreamVertexData), offset);
-                        ref->SetDwordField(
-                            ref->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MeshStreamVertexCount),
-                            &vertexCount);
+                        ref->SetOffsetField(FindFieldInView(*ref, Gff4::FieldId::MeshStreamVertexData), offset);
+                        ref->SetDwordField(FindFieldInView(*ref, Gff4::FieldId::MeshStreamVertexCount), &vertexCount);
                         D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->UnlockBuffer(vertexStream);
                     }
                     break;
@@ -978,12 +971,6 @@ static __forceinline unsigned int AllocStringList(Gff4::FlatFile *file, unsigned
     return offset;
 }
 
-static inline void SetListField(Gff4::FlatRef &root, unsigned int id, unsigned int offset)
-{
-    Gff4::TemplateView view;
-    root.SetOffsetField(root.GetTemplateView(&view)->FindFieldById(id), offset);
-}
-
 static inline void StoreListString(const Gff4::FlatBlockRef &list, unsigned int i, const wchar_t *text)
 {
     int value = list.file->AddString(&text);
@@ -1009,7 +996,7 @@ unsigned char Morph::Write(unsigned int platformTag, unsigned char **outData, un
     root.SetStringField(Gff4::FieldId::Name, &name);
 
     unsigned int partOffset = AllocStringList(root.file, partNames.size());
-    SetListField(root, Gff4::FieldId::MorphParts, partOffset);
+    root.SetOffsetField(FindFieldInView(root, Gff4::FieldId::MorphParts), partOffset);
     {
         Gff4::FlatListRef list;
         list.file = root.file;
@@ -1019,14 +1006,14 @@ unsigned char Morph::Write(unsigned int platformTag, unsigned char **outData, un
     }
 
     unsigned int tintOffset = AllocStringList(root.file, tintFileNames.size());
-    SetListField(root, Gff4::FieldId::MorphTintFileNames, tintOffset);
+    root.SetOffsetField(FindFieldInView(root, Gff4::FieldId::MorphTintFileNames), tintOffset);
     {
         Gff4::FlatBlockRef list(root.file, tintOffset);
         for (unsigned int i = 0; i < tintFileNames.size(); ++i)
             StoreListString(list, i, tintFileNames[i].c_str());
     }
     unsigned int nodeOffset = root.file->AllocStructArray(templates.node, nodes.size(), 0);
-    SetListField(root, Gff4::FieldId::MorphNodes, nodeOffset);
+    root.SetOffsetField(FindFieldInView(root, Gff4::FieldId::MorphNodes), nodeOffset);
     Gff4::FlatListRef first = root.file->GetOffsetFirstRefAt(nodeOffset);
     unsigned int i = 0;
     NodeMap::Cursor cursor = nodes.First();
