@@ -407,12 +407,12 @@ Gff4::BlockRef Gff4::BlockRef::GetStructField(unsigned int fieldId)
     Field *field = file->GetTemplateViewRef(&view, offset)->FindFieldById(fieldId);
     if (field)
     {
-        fieldId = field->typeWord;
-        if (TypeFlag(fieldId, StructBit))
+        TypeWord type(field->typeWord);
+        if (type.IsStruct())
         {
             unsigned int fieldOffset = GetFieldOffset(field);
-            fieldId &= 0xbfffffff;
-            return BlockRef(block, fieldOffset + blockOffset, TypeWord(fieldId));
+            type.ClearStructFlag();
+            return BlockRef(block, fieldOffset + blockOffset, type);
         }
     }
     return BlockRef(0, 0, TypeWord(0));
@@ -956,7 +956,7 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructListElement(BlockRef *out, unsigned int
         int size = block->file->GetTypeSizeFwd(TypeWord(offset));
         // Only the final pointer read needs to be volatile for VC8 to preserve the register allocation.
         Block *const volatile &entry = child;
-        SetStructListRef(out, entry, size * index + 4, offset & 0xbfffffff);
+        SetStructListRef(out, entry, size * index + 4, TypeWord(offset).ClearStructFlag());
         return out;
     }
     out->block = 0;
