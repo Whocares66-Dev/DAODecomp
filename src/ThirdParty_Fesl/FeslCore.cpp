@@ -7404,7 +7404,7 @@ int Fesl::AriesConnection::Send(const FeslAriesPacket *packet)
 }
 
 // FUNCTION: 0x00426B10
-int Fesl::AriesConnection::Connect(EndpointAddress *__restrict address, bool secure)
+int Fesl::AriesConnection::Connect(EndpointAddress *address, bool secure)
 {
     if (!aries)
         return -202;
