@@ -49,9 +49,7 @@ GASFunctionRef GASSoundCtorFunction::Register(GASGlobalContext *gc)
 // FUNCTION: 0x009BE240
 void GASSoundProto::GetTransform(const GASFnCall &fn)
 {
-    GASValue *result = fn.Result;
-    result->DropRefs();
-    result->T.Type = GASValue::UNDEFINED;
+    fn.Result->SetUndefined();
 }
 
 // Shared ICF stub (0x005BDCF0).

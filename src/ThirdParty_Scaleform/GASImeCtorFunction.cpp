@@ -88,11 +88,7 @@ void GASImeCtorFunction::getEnabled(const GASFnCall &fn)
         GPtr<GFxIMEManager> ime = fn.Env->GetMovieRoot()->GetIMEManager();
         if (ime)
         {
-            const bool enabled = ime->GetEnabled();
-            GASValue *result = fn.Result;
-            result->DropRefs();
-            result->V.BooleanValue = enabled;
-            result->T.Type = GASValue::BOOLEAN;
+            fn.Result->SetBool(ime->GetEnabled());
         }
     }
 }
