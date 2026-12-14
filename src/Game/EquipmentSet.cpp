@@ -3,13 +3,14 @@
 #include <map>
 #include "ItemLocation.h"
 #include "SlotItemLocation.h"
+#include "Game/ScriptConstants.h"
 
 // FUNCTION: 0x0080D390
-EquipmentSet::EquipmentSet() : SlotItemLocation(0xffffffff, 0xff)
+EquipmentSet::EquipmentSet() : SlotItemLocation(0xffffffff, ScriptConst::INVENTORY_SLOT_INVALID)
 {
-    AddSlot(0);
-    AddSlot(1);
-    AddSlot(2);
+    AddSlot(ScriptConst::INVENTORY_SLOT_MAIN);
+    AddSlot(ScriptConst::INVENTORY_SLOT_OFFHAND);
+    AddSlot(ScriptConst::INVENTORY_SLOT_RANGEDAMMO);
 }
 
 // FUNCTION: 0x0080D400

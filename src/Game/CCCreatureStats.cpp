@@ -1116,8 +1116,8 @@ int CCCreatureStats::ForScript_CanUseConditionedAbility(unsigned int ability, in
         Equipment *equipment = creature->equipment.Get();
         if (equipment)
         {
-            CCItem *mainHand = equipment->slots.ItemIn(0);
-            CCItem *offHand = equipment->slots.ItemIn(1);
+            CCItem *mainHand = equipment->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
+            CCItem *offHand = equipment->slots.ItemIn(ScriptConst::INVENTORY_SLOT_OFFHAND);
             int mainType = 0;
             int offType = 0;
             if (mainHand)
@@ -1708,14 +1708,14 @@ void CCCreatureStats::ForScript_Engine_SetModalAbilityGUI(int id, int status, bo
     g_rules->GetString(1, id, 0x70f463fa, &text);
     x1 = 1;
     Equipment *equipment = creature->equipment.Get();
-    CCItem *item = equipment->slots.ItemIn(0);
+    CCItem *item = equipment->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
     if (item != 0)
     {
         g_rules->GetInt(6, item->GetBaseItem(), 0x74dc804, &x1);
     }
     x2 = 1;
     equipment = creature->equipment.Get();
-    item = equipment->slots.ItemIn(1);
+    item = equipment->slots.ItemIn(ScriptConst::INVENTORY_SLOT_OFFHAND);
     if (item != 0)
     {
         g_rules->GetInt(6, item->GetBaseItem(), 0x74dc804, &x2);

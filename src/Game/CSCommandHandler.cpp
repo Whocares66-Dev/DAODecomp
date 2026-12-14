@@ -569,7 +569,7 @@ int CSCommandHandler::GetAbilityAutoDraw(CCCreature *creature, int ability)
 {
     int out[2] = {0, 0};
     Equipment *equipment = creature->equipment.Get();
-    CCItem *equippedItem = equipment->slots.ItemIn(0);
+    CCItem *equippedItem = equipment->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
     if (equippedItem != 0)
     {
         g_rules->GetInt(6, equippedItem->baseItemRow, 0x12a02374, &out[1]);
@@ -607,7 +607,7 @@ int CSCommandHandler::AttackStart(Command *command, CCObject *object)
             {
                 float reach = 65505.0f;
                 Equipment *p = self->equipment.Get();
-                CCItem *item = p->slots.ItemIn(0);
+                CCItem *item = p->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
                 if (item != 0)
                 {
                     unsigned short row = item->baseItemRow;
@@ -1673,7 +1673,7 @@ int CSCommandHandler::DeathblowStart(Command *command, CCObject *object)
     {
         bool piercing = true;
         Equipment *equipment = creature->equipment.Get();
-        CCItem *item = equipment->slots.ItemIn(0);
+        CCItem *item = equipment->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
         if (!item)
             return 0;
         int type = item->GetPiercingType();

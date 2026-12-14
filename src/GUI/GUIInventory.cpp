@@ -26,6 +26,7 @@
 #include "Messages/DataStream.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Game/ScriptConstants.h"
 
 Messages::ClassInfo PartyPlotItemsChangedMessage::s_classInfo = {-1, 0};
 
@@ -428,9 +429,9 @@ void GUI::GUIInventory::Close()
             {
                 SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *eqa = &c->equipment;
                 Equipment *eq = eqa->Get();
-                CCItem *a = eq->slots.ItemIn(0);
+                CCItem *a = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
                 eq = eqa->Get();
-                CCItem *b = eq->slots.ItemIn(1);
+                CCItem *b = eq->slots.ItemIn(ScriptConst::INVENTORY_SLOT_OFFHAND);
                 if (b != 0 && b->GetBaseItemType() != 3 && a == 0)
                 {
                     c->Unequip(b);

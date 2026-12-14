@@ -7,6 +7,7 @@
 #include "Math/Vector3.h"
 #include "SlotItemIteratorImpl.h"
 #include "dao_vc8_intrin.h"
+#include "Game/ScriptConstants.h"
 
 typedef Map<unsigned int, CCItem *> SlotMap;
 
@@ -55,7 +56,7 @@ int SlotItemLocation::GetSlotOfItem(CCItem *item)
 // FUNCTION: 0x007F4F00
 ItemLocationKey SlotItemLocation::FindLocationFor(CCItem *)
 {
-    return ItemLocationKey(ItemLocationKeySlotSet(0xff, -1));
+    return ItemLocationKey(ItemLocationKeySlotSet(ScriptConst::INVENTORY_SLOT_INVALID, -1));
 }
 
 // FUNCTION: 0x007F4F30

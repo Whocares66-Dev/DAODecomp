@@ -5,6 +5,7 @@
 #include "CCCombatData.h"
 #include "CClientExoApp.h"
 #include "CCItem.h"
+#include "Game/ScriptConstants.h"
 
 // FUNCTION: 0x007C33D0
 void CCCombatData::SetWeaponsDrawn(unsigned char drawn, int which)
@@ -71,7 +72,7 @@ void CCCombatData::ChooseWeaponSetRecord(
 {
     *outRecord = s_weaponSetNone;
     Equipment *a = attribute->Get();
-    CCItem *item = a->slots.ItemIn(0);
+    CCItem *item = a->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
     if (item != 0)
     {
         if (item->GetBaseItemType() == 2)
@@ -82,7 +83,7 @@ void CCCombatData::ChooseWeaponSetRecord(
                 return;
             }
             a = attribute->Get();
-            item = a->slots.ItemIn(1);
+            item = a->slots.ItemIn(ScriptConst::INVENTORY_SLOT_OFFHAND);
             if (item != 0)
             {
                 int t = item->GetBaseItemType();
@@ -129,7 +130,7 @@ float CCCombatData::RangedSightOffset(
     if (WeaponsDrawn())
     {
         Equipment *equipped = equipment->Get();
-        CCItem *item = equipped->slots.ItemIn(0);
+        CCItem *item = equipped->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
         if (item != 0)
         {
             int type = item->GetBaseItemType();

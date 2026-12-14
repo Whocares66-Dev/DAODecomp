@@ -540,20 +540,20 @@ void EC::Cutscene::Actor::ClearUnmaskedSlots(CAppearance *appearance)
 {
     CAppearance *a = appearance;
     if ((inventoryMask & 1) == 0)
-        a->ClearInventorySlot(0, 0);
+        a->ClearInventorySlot(ScriptConst::INVENTORY_SLOT_MAIN, 0);
     if ((inventoryMask & 2) == 0)
     {
-        a->ClearInventorySlot(1, 0);
-        a->ClearInventorySlot(2, 0);
+        a->ClearInventorySlot(ScriptConst::INVENTORY_SLOT_OFFHAND, 0);
+        a->ClearInventorySlot(ScriptConst::INVENTORY_SLOT_RANGEDAMMO, 0);
     }
     if ((inventoryMask & 4) == 0)
-        a->ClearInventorySlot(4, 0);
+        a->ClearInventorySlot(ScriptConst::INVENTORY_SLOT_CHEST, 0);
     if ((inventoryMask & 8) == 0)
-        a->ClearInventorySlot(5, 0);
+        a->ClearInventorySlot(ScriptConst::INVENTORY_SLOT_HEAD, 0);
     if ((inventoryMask & 0x10) == 0)
-        a->ClearInventorySlot(6, 0);
+        a->ClearInventorySlot(ScriptConst::INVENTORY_SLOT_BOOTS, 0);
     if ((inventoryMask & 0x20) == 0)
-        a->ClearInventorySlot(7, 0);
+        a->ClearInventorySlot(ScriptConst::INVENTORY_SLOT_GLOVES, 0);
 }
 
 // FUNCTION: 0x007CD250

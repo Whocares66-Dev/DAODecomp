@@ -430,7 +430,8 @@ static __forceinline void WriteHeroStats(ECBase::ECString &filePath)
                 int stackSize = item->stackSize.Get();
                 TiXmlElement *slotElem = new TiXmlElement("Slot");
                 slotElem->SetAttribute("Index", slot);
-                if (slot == 0 || slot == 1 || slot == 2)
+                if (slot == ScriptConst::INVENTORY_SLOT_MAIN || slot == ScriptConst::INVENTORY_SLOT_OFFHAND ||
+                    slot == ScriptConst::INVENTORY_SLOT_RANGEDAMMO)
                 {
                     bool found = false;
                     for (unsigned int j = 0; j < storedIds.InlineSize(); ++j)

@@ -14,6 +14,7 @@
 #include "ItemMove.h"
 #include "EquipmentItemIteratorImpl.h"
 #include "DirtyFlaggableInline.h"
+#include "Game/ScriptConstants.h"
 
 extern CRules *g_rules;
 
@@ -84,7 +85,7 @@ ItemLocationKey EquipmentItemIteratorImpl::CurrentLocation()
     {
         return ItemLocationKey(0, 0, ItemLocationKeySlotSet(set1.GetLocation().slot, 1));
     }
-    return ItemLocationKey(0, 0, ItemLocationKeySlotSet(0xff, -1));
+    return ItemLocationKey(0, 0, ItemLocationKeySlotSet(ScriptConst::INVENTORY_SLOT_INVALID, -1));
 }
 
 // FUNCTION: 0x007973A0
@@ -152,7 +153,7 @@ void EquipmentItemIteratorImpl::Previous()
 void Equipment::RemoveItem(CCItem *item)
 {
     ItemLocationKey key = FindItemLocationOrInvalid(item);
-    if (key.slot != 0xff)
+    if (key.slot != ScriptConst::INVENTORY_SLOT_INVALID)
     {
         if (key.set == activeWeaponSet.Get())
         {
@@ -270,7 +271,7 @@ CCItem *Equipment::GetItemAtLocation(const ItemLocationKey &location)
 ItemLocationKey Equipment::FindItemLocation(CCItem *item)
 {
     ItemLocationKey key = slots.FindItemLocationOrInvalid(item);
-    if (key.slot != 0xff)
+    if (key.slot != ScriptConst::INVENTORY_SLOT_INVALID)
     {
         key.set = activeWeaponSet.Get();
     }
@@ -279,7 +280,7 @@ ItemLocationKey Equipment::FindItemLocation(CCItem *item)
         for (unsigned int i = 0; i < weaponSets.InlineSize(); ++i)
         {
             int slot = weaponSets.GetOrDefault(i)->GetSlotOfItem(item);
-            if (slot != 0xff)
+            if (slot != ScriptConst::INVENTORY_SLOT_INVALID)
             {
                 key.slot = slot;
                 key.set = i;
@@ -311,7 +312,7 @@ void Equipment::OnItemAdded(ItemMove *move)
         g_rules->GetInt(6, move->item->baseItemRow, 0xe6203b7e, &ammo);
         if (ammo != 0)
         {
-            ItemLocationKey key(ItemLocationKeySlotSet(2, set));
+            ItemLocationKey key(ItemLocationKeySlotSet(ScriptConst::INVENTORY_SLOT_RANGEDAMMO, set));
             CCItem *item = GetItemAt(key);
             if (item == 0 || item->baseItemRow != ammo)
                 owner->MakeAmmunition(ammo, move->item, set);
@@ -353,7 +354,7 @@ inline ItemLocationKey Equipment::FindLocationFor(CCItem *volatile item)
             CCItem *equippedItem = slots.ItemIn(slot);
             if (equippedItem && equippedItem->irremovable.Get())
             {
-                if (slot == 0 && equippedItem->IsTwoHanded())
+                if (slot == ScriptConst::INVENTORY_SLOT_MAIN && equippedItem->IsTwoHanded())
                     ++slot;
             }
             else if (owner->CanEquipItemInSlot(item, slot, 0))

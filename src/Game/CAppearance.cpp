@@ -19,6 +19,7 @@
 #include "Gff4/ReadFloatVector4.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/FieldTypeCode.h"
+#include "Game/ScriptConstants.h"
 
 extern template GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get() const;
 
@@ -341,22 +342,22 @@ unsigned char CAppearance::SlotOfInventorySlot(unsigned int inventorySlot)
 {
     switch (inventorySlot)
     {
-    case 0:
+    case ScriptConst::INVENTORY_SLOT_MAIN:
         return 3;
-    case 1:
-    case 2:
+    case ScriptConst::INVENTORY_SLOT_OFFHAND:
+    case ScriptConst::INVENTORY_SLOT_RANGEDAMMO:
         return 4;
     default:
         return 0xff;
-    case 4:
+    case ScriptConst::INVENTORY_SLOT_CHEST:
         return 0;
-    case 5:
+    case ScriptConst::INVENTORY_SLOT_HEAD:
         return 5;
-    case 6:
+    case ScriptConst::INVENTORY_SLOT_BOOTS:
         return 2;
-    case 7:
+    case ScriptConst::INVENTORY_SLOT_GLOVES:
         return 1;
-    case 8:
+    case ScriptConst::INVENTORY_SLOT_CLOAK:
         return 6;
     }
 }

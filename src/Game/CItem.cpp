@@ -5,6 +5,7 @@
 #include "CItem.h"
 #include "CRules.h"
 #include "ECBase/ECString.h"
+#include "Game/ScriptConstants.h"
 
 extern CRules *g_rules;
 
@@ -68,15 +69,15 @@ unsigned int __cdecl MaskToSlot(unsigned int mask)
 // FUNCTION: 0x00A664C0
 bool CItem::IsTwoHanded()
 {
-    return GetEquippableSlots() == Items::SlotToMask(0);
+    return GetEquippableSlots() == Items::SlotToMask(ScriptConst::INVENTORY_SLOT_MAIN);
 }
 
 // FUNCTION: 0x00A664E0
 bool CItem::IsHeavyOneHanded()
 {
     bool result = false;
-    unsigned int a = Items::SlotToMask(1);
-    unsigned int b = Items::SlotToMask(0);
+    unsigned int a = Items::SlotToMask(ScriptConst::INVENTORY_SLOT_OFFHAND);
+    unsigned int b = Items::SlotToMask(ScriptConst::INVENTORY_SLOT_MAIN);
     if (GetEquippableSlots() == (a | b))
     {
         int local = 0;
