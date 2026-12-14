@@ -102,7 +102,7 @@ static __forceinline bool nearZero(float x)
 
 static __forceinline float applyLinkFn(FxCompiledFaceGraphLink *link, float x)
 {
-    float r;
+    float rootSign;
     switch (link->linkFnType)
     {
     case 1:
@@ -174,17 +174,17 @@ static __forceinline float applyLinkFn(FxCompiledFaceGraphLink *link, float x)
         }
         else if (link->params.count == 1)
         {
-            r = x < 0.0f ? -1.0f : 1.0f;
-            float magnitude = static_cast<float>(fabs(x));
-            float root = static_cast<float>(sqrt(magnitude));
-            return root * r * link->params.data[0];
+            rootSign = x < 0.0f ? -1.0f : 1.0f;
+            const float magnitude = fabs(x);
+            const float root = sqrt(magnitude);
+            return root * rootSign * link->params.data[0];
         }
         else
         {
-            r = x < 0.0f ? -1.0f : 1.0f;
-            float magnitude = static_cast<float>(fabs(x));
-            float root = static_cast<float>(sqrt(magnitude));
-            return root * r;
+            rootSign = x < 0.0f ? -1.0f : 1.0f;
+            const float magnitude = fabs(x);
+            const float root = sqrt(magnitude);
+            return root * rootSign;
         }
     case 0:
         return 0.0;
