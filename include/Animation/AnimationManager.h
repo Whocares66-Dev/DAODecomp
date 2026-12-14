@@ -3,8 +3,7 @@
 // Animation::AnimationManager, the engine's animation singleton
 // (AnimationManager::Get 0x008107F0): 0x100 bytes, vftable 0x00B26584 (26
 // slots), a function-local static. Layout from the constructor 0x00810210 and
-// the members that touch each field (dev/2026-11-24-cluster-AT.md lists every
-// structs.csv row):
+// the members that touch each field:
 //   +0x04 animations  WStringMap<SynchSafePointer<ModelAnimation>> (0x30;
 //   constructed at 0x00810258 with a null
 //                     SynchSafePointer, a by-value default)
@@ -60,22 +59,19 @@ class AnimationManager : public IAnimationManager
   public:
     WStringMap<Multithreading::SynchSafePointer<ModelAnimation> > animations; // +0x04
     WStringMap<Multithreading::SynchSafePointer<AnimationTree> > trees;       // +0x34
-    double lastTime;                                                          // +0x68 (structs.csv unk68)
+    double lastTime;                                                          // +0x68
     double pauseIndependentTime;
     double gameTime;
     double pauseIndependentFrameDelta;
     double gameFrameDelta;
     Graphics::IMemoryFootprint *unk90;
-    unsigned char paused; // +0x94
-    unsigned char unk95;
-    unsigned char unk96;
-    unsigned char unk97;
-    double timeScale;               // +0x98
+    unsigned char paused;                     // +0x94
+    double timeScale;                         // +0x98
     Core::ListQueue<AnimationEvent *> listA0; // +0xA0: events for bit 0 of ClearEvents/PopEvent/TakeEventsFor's
                                               // selector
     Core::ListQueue<AnimationEvent *> listB0; // +0xB0: bit 1
-    Multithreading::Mutex mutexC0;
-    Multithreading::Mutex mutexE0;
+    Multithreading::Mutex cacheMutex;         // +0xC0
+    Multithreading::Mutex eventMutex;         // +0xE0
 
     AnimationManager();                                                                                   // 0x00810210
     virtual ~AnimationManager();                                                                          // 0x00810360
@@ -96,7 +92,7 @@ class AnimationManager : public IAnimationManager
     virtual AnimationEvent *PopEvent(unsigned char which);                       // 0x0080E8C0
     virtual void AddEvent(AnimationEvent *event, unsigned char targets);         // 0x0080EFF0
     virtual void TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out,
-                               unsigned char which); // 0x0080F380; which: bit 0 selects listA0
+                               unsigned char which);                    // 0x0080F380; which: bit 0 selects listA0
     virtual void ClearEvents(unsigned char which);                      // 0x0080E3A0
     virtual float GetAnimationLength(const ECBase::ECString &name);     // 0x0080FDF0
     virtual unsigned char IsAdditive(const ECBase::ECString &clipName); // 0x0080FEC0
@@ -116,4 +112,4 @@ class AnimationManager : public IAnimationManager
 } // namespace Animation
 
 // sizeof proven by the static instance's 0x00C396E0 guard layout and the
-// constructor's last member (mutexE0 at +0xE0, 0x20).
+// constructor's last member (eventMutex at +0xE0, 0x20).

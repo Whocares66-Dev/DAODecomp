@@ -78,7 +78,7 @@ unsigned int Clip::EventKey::GetId()
 // FUNCTION: 0x0080E3A0
 void Animation::AnimationManager::ClearEvents(unsigned char which)
 {
-    Multithreading::ScopedLock lock(&mutexE0, true);
+    Multithreading::ScopedLock lock(&eventMutex, true);
     Core::ListQueue<AnimationEvent *> &events = (which & 1) ? listA0 : listB0;
     if (!events.empty())
     {
@@ -173,7 +173,7 @@ void Animation::AnimationManager::GetMemoryFootprint(int *a, int *b)
 // FUNCTION: 0x0080E8C0
 AnimationEvent *Animation::AnimationManager::PopEvent(unsigned char which)
 {
-    Multithreading::ScopedLock lock(&mutexE0, true);
+    Multithreading::ScopedLock lock(&eventMutex, true);
     AnimationEvent *result = 0;
     Core::ListQueue<AnimationEvent *> &events = (which & 1) ? listA0 : listB0;
     if (!events.empty())
@@ -273,7 +273,7 @@ void Animation::AnimationManager::AddEvent(AnimationEvent *event, unsigned char 
 {
     if (event != 0)
     {
-        Multithreading::ScopedLock lock(&mutexE0, true);
+        Multithreading::ScopedLock lock(&eventMutex, true);
         if ((targets & 1) != 0)
         {
             listA0.push_back(event);
@@ -290,7 +290,7 @@ void Animation::AnimationManager::AddEvent(AnimationEvent *event, unsigned char 
 // FUNCTION: 0x0080F160
 void Animation::AnimationManager::PurgeReleased()
 {
-    Multithreading::ScopedLock lock(&mutexC0, false);
+    Multithreading::ScopedLock lock(&cacheMutex, false);
     lock.Lock(-1);
     {
         typedef WStringMap<Multithreading::SynchSafePointer<ModelAnimation> > Cache;
@@ -347,7 +347,7 @@ void Animation::AnimationManager::PurgeReleased()
 void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out,
                                                 unsigned char which)
 {
-    Multithreading::ScopedLock lock(&mutexE0, true);
+    Multithreading::ScopedLock lock(&eventMutex, true);
     Core::ListQueue<AnimationEvent *>::Cursor found;
     Core::ListQueue<AnimationEvent *>::Cursor key;
     Core::ListQueue<AnimationEvent *> &events = (which & 1) ? listA0 : listB0;
@@ -395,7 +395,7 @@ Multithreading::SynchSafePointer<Animation::ModelAnimation> Animation::Animation
 Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationManager::FindTree(
     const ECBase::ECString &name)
 {
-    Multithreading::ScopedLock lock(&mutexC0, false);
+    Multithreading::ScopedLock lock(&cacheMutex, false);
     lock.Lock(-1);
     static ECBase::ECString s_keyString;
     name.ToLowerAscii(s_keyString);
@@ -416,7 +416,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
 Multithreading::SynchSafePointer<Animation::ModelAnimation> Animation::AnimationManager::FindAnimation(
     const ECBase::ECString &name)
 {
-    Multithreading::ScopedLock lock(&mutexC0, false);
+    Multithreading::ScopedLock lock(&cacheMutex, false);
     lock.Lock(-1);
     static ECBase::ECString s_keyString;
     name.ToLowerAscii(s_keyString);
@@ -582,8 +582,8 @@ unsigned char Animation::AnimationManager::IsOverride(const ECBase::ECString &cl
 // FUNCTION: 0x00810210
 Animation::AnimationManager::AnimationManager()
     : animations(Multithreading::SynchSafePointer<ModelAnimation>(0)),
-      trees(Multithreading::SynchSafePointer<AnimationTree>(0)), unk90(0), listA0(0), listB0(0), mutexC0(true, 6),
-      mutexE0(true, 6)
+      trees(Multithreading::SynchSafePointer<AnimationTree>(0)), unk90(0), listA0(0), listB0(0), cacheMutex(true, 6),
+      eventMutex(true, 6)
 {
     pauseIndependentTime = 0.0;
     paused = 0;
@@ -648,7 +648,7 @@ Animation::AnimationManager *Animation::AnimationManager::Get()
 inline void Animation::AnimationManager::RegisterAnimation(HandleArgument<ModelAnimation> clip,
                                                            const ECBase::ECString &name)
 {
-    Multithreading::ScopedLock lock(&mutexC0, false);
+    Multithreading::ScopedLock lock(&cacheMutex, false);
     lock.Lock(-1);
     ECBase::ECString s;
     name.ToLowerAscii(s);
@@ -661,7 +661,7 @@ inline void Animation::AnimationManager::RegisterAnimation(HandleArgument<ModelA
 // FUNCTION: 0x00810C40
 inline void Animation::AnimationManager::RegisterTree(HandleArgument<AnimationTree> tree, const ECBase::ECString &name)
 {
-    Multithreading::ScopedLock lock(&mutexC0, false);
+    Multithreading::ScopedLock lock(&cacheMutex, false);
     lock.Lock(-1);
     ECBase::ECString s;
     name.ToLowerAscii(s);
