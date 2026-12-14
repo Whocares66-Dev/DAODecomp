@@ -30,7 +30,7 @@ void GTextureImplNode::CallOnChange(int event)
 }
 
 // FUNCTION: 0x00A27680
-bool GTextureImplNode::CallRecreate()
+bool GTextureImplNode::CallRecreate() const
 {
     GRenderer *renderer = GetRenderer();
     if (HandlerArrayFlag)

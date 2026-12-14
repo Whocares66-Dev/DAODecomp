@@ -32,7 +32,7 @@ class GTextureD3D9Impl : public GTextureImplNode
     virtual bool IsDataValid() const;           // 0x008A4B30 (shared stub)
     virtual bool InitTextureFromResource(const Multithreading::SynchSafePointer<Graphics::Texture> *textureHandle,
                                          int width, int height); // slot 11, 0x00A27CB0
-    int GetFormat();           // 0x00A27950: the device texture's GetFormat, -1 when none
+    int GetFormat() const;     // 0x00A27950: the device texture's GetFormat, -1 when none
     void ReleaseTexture();     // 0x00A27C00
     void RemoveFromRenderer(); // 0x00A27C40
 

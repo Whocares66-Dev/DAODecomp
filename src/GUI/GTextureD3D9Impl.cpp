@@ -16,7 +16,7 @@
 #include "TexManager/TextureManager.h"
 
 // FUNCTION: 0x00A27950
-int Renderer::GTextureD3D9Impl::GetFormat()
+int Renderer::GTextureD3D9Impl::GetFormat() const
 {
     if (d3dTexture != 0)
         return d3dTexture->vf2C();

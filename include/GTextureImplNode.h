@@ -17,7 +17,7 @@ class GTextureImplNode : public GTexture, public GRendererNode
     virtual void RemoveChangeHandler(ChangeHandler *handler); // 0x00A277B0
 
     void CallOnChange(int event); // 0x00A27620
-    bool CallRecreate();          // 0x00A27680
+    bool CallRecreate() const;    // 0x00A27680
 
     Handle UserHandle;     // +0x10 (GetUserData/SetUserData)
     bool HandlerArrayFlag; // +0x14: the handlers are in pHandlerArray

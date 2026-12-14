@@ -629,7 +629,7 @@ void Renderer::ScaleformRenderer::SetIndexData(const void *indices, int count, I
 void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize, int startIndex, int count,
                                               const GTexture *texture, const Matrix &m, CacheProvider *cache)
 {
-    GTextureD3D9Impl *tex = const_cast<GTextureD3D9Impl *>(static_cast<const GTextureD3D9Impl *>(texture));
+    const GTextureD3D9Impl *tex = static_cast<const GTextureD3D9Impl *>(texture);
     if (bitmaps != 0 && tex != 0 &&
         ((tex->d3dTexture != 0 && tex->d3dTexture->HasDeviceTexture()) || tex->CallRecreate()))
     {
