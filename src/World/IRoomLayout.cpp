@@ -442,8 +442,10 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
                                  &defaultPosition.x);
     }
     record->position.simd = position.v;
-    const Quaternion defaultRotation(0.0f, 0.0f, 0.0f, 1.0f);
-    record->orientation = reader->ReadFloatVector4ById(Gff4::FieldId::Orientation, defaultRotation);
+    {
+        const Quaternion defaultRotation(0.0f, 0.0f, 0.0f, 1.0f);
+        record->orientation = reader->ReadFloatVector4ById(Gff4::FieldId::Orientation, defaultRotation);
+    }
 
     record->isProp = (record->objectParams.name.size() > 4 &&
                       record->objectParams.name.CheckedSubstring(0u, 4u).EqualsNoCase(L"prp_"))

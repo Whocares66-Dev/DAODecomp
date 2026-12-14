@@ -98,11 +98,9 @@ Gff4::StructReader::ListPointer *Gff4::StructReader::GetListReaderById(ListPoint
     return out;
 }
 
-// FUNCTION: 0x0057E790
-Math::Vector4f Gff4::StructReader::ReadFloatVector4ById(unsigned int id, const Math::Vector4f &defaultValue)
-{
-    return ReadFloatVector4(FindField(*this, id), defaultValue);
-}
+// FUNCTION: 0x0057E790 Gff4::StructReader::ReadFloatVector4ById<Math::Vector4f>
+template Math::Vector4f Gff4::StructReader::ReadFloatVector4ById<Math::Vector4f>(unsigned int id,
+                                                                                 const Math::Vector4f &defaultValue);
 
 // FUNCTION: 0x0057E7D0
 bool GraphicsStructures::MeshBuilderGFF::ReadMeshChunk(Gff4::StructReader reader, MeshChunk *chunk)

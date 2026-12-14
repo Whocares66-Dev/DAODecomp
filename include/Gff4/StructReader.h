@@ -154,8 +154,8 @@ class StructReader
     };
     __declspec(noalias) ListPointer *MakeListReader(ListPointer *out, Field *field) const;
     __declspec(noalias) ListPointer *GetListReaderById(ListPointer *out, unsigned int id);
-    Math::Vector4f ReadFloatVector4ById(unsigned int id, const Math::Vector4f &defaultValue);             // 0x0057E790
-    __declspec(noalias) Quaternion ReadFloatVector4ById(unsigned int id, const Quaternion &defaultValue); // 0x00589D70
+    // Vector4f at 0x0057E790 and Quaternion at 0x00589D70.
+    template <class V> V ReadFloatVector4ById(unsigned int id, const V &defaultValue);
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue); // 0x00587F20
     __declspec(noalias) Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId,
                                                              const float *defaultValue); // 0x00588290
@@ -168,6 +168,11 @@ class StructReader
     LocString GetLocalisedString(unsigned int id, const LocString &defaultValue);
     double ReadDouble(Field *field, double *defaultValue);
 };
+
+template <class V> V StructReader::ReadFloatVector4ById(unsigned int id, const V &defaultValue)
+{
+    return ReadFloatVector4(GetTemplateView().FindFieldById(id), defaultValue);
+}
 } // namespace Gff4
 
 // The field with an id in the reader's template.

@@ -2602,8 +2602,7 @@ char Stage::GetPlacePose(ECBase::ECString *tag, Math::Vector4f *position, Quater
             local.ReadFloatVector3(&outv, FindField(local, Gff4::FieldId::Position), &def.x);
             position->v = outv.v;
         }
-        Quaternion identity(0.0f, 0.0f, 0.0f, 1.0f);
-        *orientation = local.ReadFloatVector4ById(Gff4::FieldId::Orientation, identity);
+        *orientation = local.ReadFloatVector4ById(Gff4::FieldId::Orientation, Quaternion(0.0f, 0.0f, 0.0f, 1.0f));
         return 1;
     }
     return 0;

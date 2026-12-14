@@ -73,11 +73,9 @@ Quaternion Gff4::StructReader::ReadFloatVector4(Field *field, const Quaternion &
     return defaultValue;
 }
 
-// FUNCTION: 0x00589D70
-Quaternion Gff4::StructReader::ReadFloatVector4ById(unsigned int id, const Quaternion &defaultValue)
-{
-    return ReadFloatVector4(GetTemplateView().FindFieldById(id), defaultValue);
-}
+// FUNCTION: 0x00589D70 Gff4::StructReader::ReadFloatVector4ById<Quaternion>
+template Quaternion Gff4::StructReader::ReadFloatVector4ById<Quaternion>(unsigned int id,
+                                                                         const Quaternion &defaultValue);
 
 static inline Gff4::StructReader ReadPhyStruct(Gff4::StructReader *reader, unsigned id)
 {
