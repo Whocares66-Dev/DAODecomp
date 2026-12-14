@@ -344,15 +344,13 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
         Array<T> &activeParticles = particles;
         for (unsigned int i = 0; i < count; ++i)
         {
-            T *p = &activeParticles[i];
-            if (p->age >= 0.0f)
+            T &particle = activeParticles[i];
+            if (particle.age >= 0.0f)
             {
-                const float previousAge = p->age;
-                p->age = previousAge + dt;
+                const float previousAge = particle.age;
+                particle.age = previousAge + dt;
             }
-            bool dead = true;
-            if (!(p->age < 0.0f))
-                dead = 1.0 <= p->inverseLife * p->age;
+            const bool dead = particle.age < 0.0f || 1.0 <= particle.inverseLife * particle.age;
             if (dead)
             {
                 const unsigned int last = activeParticles.size - 1;
@@ -367,9 +365,9 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
             }
             else
             {
-                p->Update(&context, &params, dt);
-                p->UpdateSpinAndMovementSpread(&context, &params, dt);
-                float &framePosition = p->flipbookPosition;
+                particle.Update(&context, &params, dt);
+                particle.UpdateSpinAndMovementSpread(&context, &params, dt);
+                float &framePosition = particle.flipbookPosition;
                 framePosition += flipRate;
             }
         }
