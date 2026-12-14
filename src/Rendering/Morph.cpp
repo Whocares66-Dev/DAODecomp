@@ -187,11 +187,12 @@ void Gff4::FlatRef::SetOffsetFieldById(int fieldId, unsigned int offset)
 }
 
 // FUNCTION: 0x00569220
-Gff4::FlatRef *Gff4::FlatListRef::GetStructListElement(FlatRef *out, unsigned int i)
+Gff4::FlatRef Gff4::FlatListRef::GetStructListElement(unsigned int i)
 {
+    FlatRef element;
     TemplateView view;
-    GetElement(*out, i, view);
-    return out;
+    GetElement(element, i, view);
+    return element;
 }
 
 // FUNCTION: 0x00569410 ECBase::ECDynArray<Math::VectorUA4f>::GetAt

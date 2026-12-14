@@ -2473,8 +2473,7 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
             morphRef.SetOffsetFieldById(Gff4::FieldId::MorphModelParams, offset);
             for (unsigned i = 0; i < morphRecipe->weights.InlineSize(); ++i)
             {
-                FlatRef element;
-                file.GetOffsetFirstRefAt(offset).GetStructListElement(&element, i);
+                FlatRef element = file.GetOffsetFirstRefAt(offset).GetStructListElement(i);
                 HeadPreset::ModelWeight *weight = morphRecipe->weights.At(i);
                 GraphicsStructures::ObjectBlueprint *blueprint = weight->handle.Get();
                 SetString(element, Gff4::FieldId::MorphModelName, blueprint->name);
