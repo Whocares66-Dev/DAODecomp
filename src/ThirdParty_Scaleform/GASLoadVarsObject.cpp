@@ -162,7 +162,7 @@ void GASLoadVarsProto::ToString(const GASFnCall &fn)
     {
         GASEnvironment *Env;
         GFxString *Output;
-        __declspec(noinline) MemberVisitor(GASEnvironment *env, GFxString *output) : Env(env), Output(output)
+        MemberVisitor(GASEnvironment *env, GFxString *output) : Env(env), Output(output)
         {
         }
         virtual void Visit(const GASString &name, const GASValue &value, UByte)
