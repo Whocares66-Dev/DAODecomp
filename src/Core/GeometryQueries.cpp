@@ -24,7 +24,7 @@ static inline float Square(float v)
     return v * v;
 }
 
-template <class V> static __forceinline float LengthSquared(const V &v)
+template <class V> static inline float LengthSquared(const V &v)
 {
     return Square(v.y) + Square(v.x) + Square(v.z);
 }
@@ -256,7 +256,7 @@ Math::Vector4f *Geometry::NearestPointOnSegment(Math::Vector4f *out, const Math:
     static Vector3f s_segmentDir(0.0f, 0.0f, 0.0f);
     s_segmentDir.simd = _mm_sub_ps(b->v, a->v);
 
-    float d = LengthSquared(s_segmentDir);
+    float d = Square(s_segmentDir.y) + Square(s_segmentDir.x) + Square(s_segmentDir.z);
     if (d != 0.0f)
     {
         const Math::Vector4f offset = LineDifference(*p, *a);

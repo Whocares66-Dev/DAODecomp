@@ -72,7 +72,7 @@ void ECLog::SetChannelEnabled(unsigned short channel, bool enabled)
     }
     else if (channel == 0x30)
     {
-        memset(channelEnabled, enabled, 0x30);
+        memset(channelEnabled, enabled, sizeof(channelEnabled));
     }
     channelEnabled[1] = 1;
     lock->Unlock();
@@ -325,7 +325,7 @@ ECLog::ECLog()
     unk879 = 0;
     unk87B = 0;
     writeWide = false;
-    memset(channelEnabled, 1, 0x30);
+    memset(channelEnabled, 1, sizeof(channelEnabled));
     if (!IsLogSuppressed())
     {
         channelEnabled[0x20] = 0;
