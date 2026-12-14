@@ -3,8 +3,8 @@
 // The Bink handle's fields these functions read (binkw32's BINK).
 struct BINK
 {
-    int width;             // +0x0
-    int height;            // +0x4
+    unsigned width;        // +0x0
+    unsigned height;       // +0x4
     unsigned frames;       // +0x8
     unsigned frameNum;     // +0xC
     unsigned lastFrameNum; // +0x10
@@ -33,4 +33,24 @@ struct BINKFRAMEBUFFERS
     int cRcBBufferHeight;
     int FrameNum;
     BINKFRAMEPLANE Frames[2][4]; // Y, cR, cB, A per frame
+};
+
+// BinkGetSummary fills 0x7C bytes. OnDeviceReset reads the played frame count at +0x24.
+struct BINKSUMMARY
+{
+    unsigned Width, Height;
+    unsigned TotalTime;
+    unsigned FileFrameRate, FileFrameRateDiv;
+    unsigned FrameRate, FrameRateDiv;
+    unsigned TotalOpenTime;
+    unsigned TotalFrames, TotalPlayedFrames;
+    unsigned SkippedFrames, SkippedBlits, SoundSkips;
+    unsigned TotalBlitTime, TotalReadTime;
+    unsigned TotalVideoDecompTime, TotalAudioDecompTime;
+    unsigned TotalIdleReadTime, TotalBackReadTime, TotalReadSpeed;
+    unsigned SlowestFrameTime, Slowest2FrameTime;
+    unsigned SlowestFrameNum, Slowest2FrameNum;
+    unsigned AverageDataRate, AverageFrameSize;
+    unsigned HighestMemAmount, TotalIOMemory, HighestIOUsed;
+    unsigned Highest1SecRate, Highest1SecFrame;
 };

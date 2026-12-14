@@ -21,7 +21,7 @@ extern "C" __declspec(dllimport) void __stdcall BinkGetFrameBuffersInfo(BINK *bi
 
 extern "C" __declspec(dllimport) void __stdcall BinkRegisterFrameBuffers(BINK *bink, BINKFRAMEBUFFERS *buffers);
 
-extern "C" __declspec(dllimport) void __stdcall BinkGetSummary(BINK *bink, void *summary);
+extern "C" __declspec(dllimport) void __stdcall BinkGetSummary(BINK *bink, BINKSUMMARY *summary);
 
 extern "C" __declspec(dllimport) unsigned __stdcall BinkGetKeyFrame(BINK *bink, unsigned frame, int flags);
 
@@ -253,7 +253,7 @@ void Renderer::MoviePlayerInternal::Draw()
 // FUNCTION: 0x004688A0
 void Renderer::MoviePlayerInternal::OnDeviceReset()
 {
-    int summary[(0xac - 0x30) / 4];
+    BINKSUMMARY summary;
     Multithreading::ScopedLock lock(&mutex, true);
     if (field4 != 0)
     {
@@ -269,8 +269,8 @@ void Renderer::MoviePlayerInternal::OnDeviceReset()
             memset(frameBuffers, 0, sizeof(*frameBuffers));
             BinkGetFrameBuffersInfo(binkHandle, &frameBuffers->info);
             BinkVideo::CreatePlaneTextures(Graphics::GetDirectDriver(), frameBuffers);
-            BinkGetSummary(binkHandle, summary);
-            unsigned key = BinkGetKeyFrame(binkHandle, summary[9], 2);
+            BinkGetSummary(binkHandle, &summary);
+            unsigned key = BinkGetKeyFrame(binkHandle, summary.TotalPlayedFrames, 2);
             BinkGoto(binkHandle, key, 0);
         }
     }
@@ -398,9 +398,9 @@ Renderer::MoviePlayerInternal::~MoviePlayerInternal()
     field4 = 0;
 }
 
-static inline float PixelExtent(int pixels)
+static inline float PixelExtent(unsigned pixels)
 {
-    return static_cast<float>(static_cast<unsigned>(pixels));
+    return static_cast<float>(pixels);
 }
 
 // FUNCTION: 0x00469120
