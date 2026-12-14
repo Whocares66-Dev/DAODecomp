@@ -1,5 +1,5 @@
 #pragma once
-// sizeof 0xF8 (structs.csv / matched files), 0 virtual slots own, 3 overrides.
+// sizeof 0xF8; 0 virtual slots of its own, 3 overrides.
 #include "GUI/GUIScene.h"
 #include "ECBase/ECDynArray.h"
 #include "SmartData/ObjectIDArrayMemberLookup.h"

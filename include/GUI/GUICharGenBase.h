@@ -1,7 +1,6 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GUI::GUICharGenBase. Drafted by tools/gen_headers.py from the matched files;
-// offsets checked below.
+// GUI::GUICharGenBase.
 #include "GUI/GUIScene.h"
 #include <stddef.h>
 class AutoLevelUpMessage;

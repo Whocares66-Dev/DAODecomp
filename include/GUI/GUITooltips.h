@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for GUI::GUITooltips: verify and fix; every
-// line is from what matched files prove. sizeof 0x1C8 (structs.csv / matched
-// files), 0 virtual slots own, 1 overrides.
+// sizeof 0x1C8; 0 virtual slots of its own, 1 overrides.
 #include "GUI/GUIScene.h"
 #include <stddef.h>
 

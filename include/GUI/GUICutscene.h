@@ -1,8 +1,6 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// Drafted by tools/gen_headers.py for GUI::GUICutscene: verify and fix; every
-// line is from what matched files prove. Size 0xC0, as allocated by Clone at
-// 0x00733660.
+// Size 0xC0, as allocated by Clone at 0x00733660.
 #include "GUI/GUIScene.h"
 #include <stddef.h>
 

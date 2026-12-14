@@ -1,7 +1,5 @@
 #pragma once
-// Drafted by tools/gen_headers.py for GUI::GUISaveLoad: verify and fix; every
-// line is from what matched files prove. sizeof 0xC0 (structs.csv / matched
-// files), 0 virtual slots own, 2 overrides.
+// sizeof 0xC0; 0 virtual slots of its own, 2 overrides.
 #include "GUI/GUIScene.h"
 #include <stddef.h>
 

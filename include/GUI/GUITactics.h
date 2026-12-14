@@ -1,6 +1,6 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// sizeof 0xC4 (structs.csv / matched files), 0 virtual slots own, 6 overrides.
+// sizeof 0xC4; 0 virtual slots of its own, 6 overrides.
 #include "GUI/GUIScene.h"
 
 namespace GUI
