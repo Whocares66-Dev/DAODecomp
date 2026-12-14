@@ -13,30 +13,6 @@
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
 
-__forceinline bool validateMaterial(Graphics::Material *m)
-{
-    int count = m->semantics.size();
-    if (count == 0)
-        m->isValid = false;
-    if (m->defaultSemantic == 0)
-        m->isValid = false;
-    if (m->isValid)
-    {
-        unsigned int n = m->semantics.size();
-        bool r = false;
-        while (n != 0)
-        {
-            --n;
-            if (!m->semantics[n]->IsValid())
-                m->isValid = false;
-            else
-                r = true;
-        }
-        m->isValid = r;
-    }
-    return m->isValid;
-}
-
 int Graphics::Material::s_nextSerial;
 bool g_materialGlobalFlag;
 
@@ -122,7 +98,26 @@ Graphics::MaterialSemantic *Graphics::Material::FindSemanticById(int id)
 // FUNCTION: 0x00503240
 bool Graphics::Material::Validate()
 {
-    return validateMaterial(this);
+    int count = semantics.size();
+    if (count == 0)
+        isValid = false;
+    if (defaultSemantic == 0)
+        isValid = false;
+    if (isValid)
+    {
+        unsigned int n = semantics.size();
+        bool r = false;
+        while (n != 0)
+        {
+            --n;
+            if (!semantics[n]->IsValid())
+                isValid = false;
+            else
+                r = true;
+        }
+        isValid = r;
+    }
+    return isValid;
 }
 
 // FUNCTION: 0x005032D0
@@ -133,8 +128,7 @@ void Graphics::Material::RebindPasses()
     {
         if (semantics[i]->GetTechnique())
         {
-            ECBase::ECDynArray<MaterialPass *> *passes =
-                ((MaterialTechnique *)semantics[i]->GetTechnique())->GetPasses();
+            ECBase::ECDynArray<MaterialPass *> *passes = semantics[i]->GetTechnique()->GetPasses();
             for (unsigned int j = 0; j < passes->size(); ++j)
             {
                 (*passes)[j]->Rebind();
