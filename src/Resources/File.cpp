@@ -418,6 +418,18 @@ Gff4::BlockRef Gff4::BlockRef::GetStructField(unsigned int fieldId)
     return BlockRef(0, 0, TypeWord(0));
 }
 
+static inline Gff4::BlockRef *SetListFieldRef(Gff4::BlockRef *out, const Gff4::BlockRef &source,
+                                              const Gff4::Field *field)
+{
+    const TypeWord list(field->typeWord);
+    const TypeWord element = ElementType(list);
+    const unsigned int start = GetFieldOffset(field) + source.blockOffset;
+    out->block = source.block;
+    out->blockOffset = start;
+    out->offset = element;
+    return out;
+}
+
 // FUNCTION: 0x004DA040
 Gff4::BlockRef *Gff4::BlockRef::GetStructListField(BlockRef *out, unsigned int id)
 {
@@ -429,9 +441,7 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructListField(BlockRef *out, unsigned int i
         unsigned int flags = field->typeWord;
         if (TypeFlag(flags, ListBit) && TypeFlag(flags, StructBit))
         {
-            (out)->BlockRef::BlockRef(block, GetFieldOffset(field) + blockOffset,
-                                      TypeWord(field->typeWord & 0x7fffffff));
-            return out;
+            return SetListFieldRef(out, *this, field);
         }
     }
     out->block = 0;
@@ -467,8 +477,7 @@ Gff4::BlockRef *Gff4::BlockRef::GetGenericListField(BlockRef *out, unsigned int 
         unsigned int flags = field->typeWord;
         if (TypeFlag(flags, ListBit) && IsGenericValue(flags))
         {
-            out->BlockRef::BlockRef(block, GetFieldOffset(field) + blockOffset, TypeWord(field->typeWord & 0x7fffffff));
-            return out;
+            return SetListFieldRef(out, *this, field);
         }
     }
     out->block = 0;
