@@ -9704,18 +9704,14 @@ loadProjectile:
         CCObject *target = g_clientExoApp->GetObjectById(objId);
         CDataArrays *commandData = state.commandData.cmd->data;
         state.value.target = target;
-        const Vector3f *v = commandData->GetVector(0);
-        __m128 pos;
-        pos.m128_f32[0] = v->x;
-        pos.m128_f32[1] = v->y;
-        pos.m128_f32[2] = v->z;
+        Vector3f pos(*commandData->GetVector(0));
         if (state.value.target != 0 && !state.value.target->IsActive())
         {
-            pos = _mm_load_ps(&state.value.target->position.x);
+            pos.simd = _mm_load_ps(&state.value.target->position.x);
             objId = 0xffffffff;
         }
         proj->targetId = objId;
-        proj->destination.v = pos;
+        proj->destination.v = pos.simd;
 
         if (flags.type == ScriptConst::COMMAND_TYPE_ATTACK)
         {
