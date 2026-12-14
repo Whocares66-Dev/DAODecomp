@@ -887,34 +887,24 @@ CProjectile::~CProjectile()
 // FUNCTION: 0x007E8700
 void CProjectile::Start(CCArea *area)
 {
-    if (area != 0)
-    {
+    if (area)
         areaId = area->CGameObject_data.Get();
-    }
-    else
-    {
-        CCArea *pvVar2 = g_clientExoApp->GetControlledCreatureArea();
-        if (pvVar2 != 0)
-        {
-            areaId = pvVar2->CGameObject_data.Get();
-        }
-    }
+    else if (CCArea *controlledArea = g_clientExoApp->GetControlledCreatureArea())
+        areaId = controlledArea->CGameObject_data.Get();
     AddModelToArea(area);
     life = 1;
-    unsigned char flag = 0;
-    g_rules->GetBool(4, projectileRow, 0x6484b80, &flag);
-    if (flag)
+    unsigned char hideModel = 0;
+    g_rules->GetBool(4, projectileRow, 0x6484b80, &hideModel);
+    if (hideModel)
     {
         animBase->SetOpacity(0.0f, false);
-        Graphics::IBaseObject *c = animBase->modelLods->currentModel;
-        if (c != 0)
-        {
-            c->ClearFlagBits(1);
-        }
+        Graphics::IBaseObject *model = animBase->modelLods->currentModel;
+        if (model)
+            model->ClearFlagBits(1);
     }
     SetWeaponTrailsActive(false);
     AttachToHoldNode();
-    this->vf64();
+    vf64();
 }
 
 // From src/Game/0x007E87C0_CProjectile_RaiseAttackImpact.cpp
