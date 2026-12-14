@@ -467,21 +467,16 @@ bool GUI::GUIContentManager::HandleMessage(const ::GUIPRCDialogResultMessage &me
             content = online->contentManager->ContentIdAt(message.contentIndex);
         }
     }
-    int choice = message.dialogChoice;
-    if (choice > 0 && content != 0)
+    if (message.dialogChoice > 0 && content != 0)
     {
-        choice = choice - 1;
-        if (choice != 0)
+        switch (message.dialogChoice)
         {
-            choice = choice - 1;
-            if (choice == 0)
-            {
-                GetEclipseGame()->GetAddInManager()->Disable(*content->aD0.GetValueAddress(), 1, (unsigned char)choice);
-            }
-        }
-        else
-        {
+        case 1:
             GetEclipseGame()->GetAddInManager()->EnableAddIn(*content->aD0.GetValueAddress(), 1, 0);
+            break;
+        case 2:
+            GetEclipseGame()->GetAddInManager()->Disable(*content->aD0.GetValueAddress(), 1, 0);
+            break;
         }
         GetEclipseGame()->GetAddInManager()->MarkAddInsXmlDirty();
         RefreshData();

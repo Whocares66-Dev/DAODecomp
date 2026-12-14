@@ -59,9 +59,9 @@ unsigned GUI::GUICredits::CountNewlines(const ECBase::ECString *text)
         {
             if (s[i] == L'\r' && s[i + 1] == L'\n')
             {
-                r = r + 1;
+                ++r;
             }
-            i = i + 1;
+            ++i;
         } while (i < n);
     }
     return r;
