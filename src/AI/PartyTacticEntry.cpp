@@ -48,7 +48,8 @@ static inline IntAttr &PresetIdAt(PresetIds &ids, unsigned int i)
 {
     IntAttr *first = ids.RawFirst();
     _ReadBarrier();
-    if (i < (first ? (ids.RawLast() - first) : 0))
+    const PresetIds::size_type count = first ? ids.RawLast() - first : 0;
+    if (i < count)
         return first[i];
     return PresetIds::s_default;
 }
