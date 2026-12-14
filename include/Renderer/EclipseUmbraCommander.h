@@ -21,11 +21,12 @@ class EclipseUmbraCommander : public Umbra::Commander
     void DrawVisibleOnDirectDriver();   // 0x0045BEE0
     void FlushQueries();                // 0x0045C7C0
 
-    EclipseUmbraScene *owner;                           // +0x08
-    unsigned char flag;                                 // +0x0C
-    ECBase::ECDynArray<Graphics::IRenderableNode *> v1; // +0x10
-    ECBase::ECDynArray<Graphics::IRenderableNode *> v2; // +0x20
-    ECBase::ECDynArray<Graphics::IRenderableNode *> v3; // +0x30
+    EclipseUmbraScene *owner;                                     // +0x08
+    unsigned char batchOpen;                                      // +0x0C: set after BeginBatch, cleared after EndBatch
+    ECBase::ECDynArray<Graphics::IRenderableNode *> queryNodes;   // +0x10: command 0x90, drawn by FlushQueries
+    ECBase::ECDynArray<Graphics::IRenderableNode *> visibleNodes; // +0x20: command 0x30, drawn by DrawVisible
+    ECBase::ECDynArray<Graphics::IRenderableNode *>
+        queryObjectNodes; // +0x30: command 0x90 object nodes, drawn by FlushQueries
 };
 
 FBRenderTargetResource *__cdecl GetPreallocatedResource(int);
@@ -45,5 +46,5 @@ class RenderContext;
 namespace Renderer
 {
 void __cdecl SetDepthPassColorWrite(bool enable);
-RenderContext * GetViewState();
+RenderContext *GetViewState();
 } // namespace Renderer

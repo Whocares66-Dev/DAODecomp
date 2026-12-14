@@ -252,15 +252,15 @@ void Renderer::EclipseUmbraCommander::DrawVisible()
         ICameraInternal *view = ResolveCamera(scene->GetCamera());
         LightManagerDefault *lights = static_cast<LightManagerDefault *>(scene->GetManager(1));
         lights->BeginUpdate(scene, view);
-        v2.GetRange(&begin, &end);
+        visibleNodes.GetRange(&begin, &end);
         for (Graphics::IRenderableNode **it = begin; it < end; ++it)
             lights->ChooseLightsOf(*it);
         if (ShadowMaps::IsEnabled())
-            ShadowMaps::CollectCasters(&v2);
+            ShadowMaps::CollectCasters(&visibleNodes);
 
         SubmissionQueue *queue = view->GetSubmissionQueue(0);
         queue->Clear();
-        queue->AddAll(&v2);
+        queue->AddAll(&visibleNodes);
         queue->Render(&g_viewState);
         g_pUmbraRenderer->FlushLines();
         driver->SetRenderState(0x1e, 0);
@@ -324,12 +324,12 @@ void __cdecl Renderer::SetDepthPassColorWrite(bool enable)
 
 // FUNCTION: 0x0045C6C0
 Renderer::EclipseUmbraCommander::EclipseUmbraCommander(EclipseUmbraScene *owner)
-    : Umbra::Commander(), owner(owner), v1(0), v2(0), v3(0)
+    : Umbra::Commander(), owner(owner), queryNodes(0), visibleNodes(0), queryObjectNodes(0)
 {
-    v1.ReserveIfAboveSize(0x200);
-    v3.ReserveIfAboveSize(0x100);
-    v2.ReserveIfAboveSize(0x400);
-    flag = 0;
+    queryNodes.ReserveIfAboveSize(0x200);
+    queryObjectNodes.ReserveIfAboveSize(0x100);
+    visibleNodes.ReserveIfAboveSize(0x400);
+    batchOpen = 0;
 }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -338,12 +338,12 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 // FUNCTION: 0x0045C7C0
 void Renderer::EclipseUmbraCommander::FlushQueries()
 {
-    if (flag != 0)
+    if (batchOpen != 0)
     {
         g_pUmbraRenderer->EndBatch();
-        flag = 0;
+        batchOpen = 0;
     }
-    if (v1.IsEmpty() && v3.IsEmpty())
+    if (queryNodes.IsEmpty() && queryObjectNodes.IsEmpty())
     {
         return;
     }
@@ -355,14 +355,14 @@ void Renderer::EclipseUmbraCommander::FlushQueries()
     pos.y = 0.0f;
     pos.z = 0.0f;
     cam->GetPosition(&pos.x);
-    v1.Sort(::Renderer::TransformDistanceLess(pos));
-    v3.Sort(::Renderer::NodePositionDistanceLess(pos));
+    queryNodes.Sort(::Renderer::TransformDistanceLess(pos));
+    queryObjectNodes.Sort(::Renderer::NodePositionDistanceLess(pos));
     ::Renderer::g_umbraSubmissionQueue->Clear();
-    ::Renderer::g_umbraSubmissionQueue->AddAll(&v1);
-    ::Renderer::g_umbraSubmissionQueue->AddAll(&v3);
+    ::Renderer::g_umbraSubmissionQueue->AddAll(&queryNodes);
+    ::Renderer::g_umbraSubmissionQueue->AddAll(&queryObjectNodes);
     ::Renderer::g_umbraSubmissionQueue->Render(&g_viewState);
-    v1.Clear(false);
-    v3.Clear(false);
+    queryNodes.Clear(false);
+    queryObjectNodes.Clear(false);
 }
 
 // The camera vectors are consumed here. Capture xyz before starting a D3DXVECTOR3
@@ -390,7 +390,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
     switch (cmd)
     {
     case 0:
-        v2.Clear(false);
+        visibleNodes.Clear(false);
         return;
     case 0x80:
         if (!g_umbraSkippedForMultiGpu)
@@ -416,10 +416,10 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
     case 0x83:
         if (!g_umbraSkippedForMultiGpu)
         {
-            if (!flag)
+            if (!batchOpen)
             {
                 g_pUmbraRenderer->BeginBatch();
-                flag = 1;
+                batchOpen = 1;
             }
             g_pUmbraRenderer->DrawQuery(getOcclusionQuery());
         }
@@ -430,7 +430,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         {
             if (p->node)
             {
-                v1.push_back(p->node);
+                queryNodes.push_back(p->node);
                 return;
             }
             if (g_depthPassColorWrite)
@@ -442,7 +442,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
                 {
                     Graphics::IRenderableNode *node = *it;
                     if (node->GetKind() == 1 && !(node->flags & 0x400))
-                        v3.push_back(node);
+                        queryObjectNodes.push_back(node);
                 }
             }
         }
@@ -468,10 +468,10 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
     }
         return;
     case 0xa1: {
-        if (flag)
+        if (batchOpen)
         {
             g_pUmbraRenderer->EndBatch();
-            flag = 0;
+            batchOpen = 0;
         }
         Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
         if (g_depthPassColorWrite)
@@ -519,7 +519,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
                 static_cast<GraphicsStructures::Object *>(p->node->GetOwnerRenderable());
             if (object && !(object->GetFlags() & 0x20) && p->node->GetKind() != 0x15)
                 object->SetFlagBits(0x20);
-            v2.push_back(p->node);
+            visibleNodes.push_back(p->node);
         }
         else
         {
@@ -533,7 +533,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
                 for (Graphics::IRenderableNode **it = begin; it < end; ++it)
                 {
                     if (!((*it)->flags & 0x400) && (*it)->GetKind() != 0x15)
-                        v2.push_back(*it);
+                        visibleNodes.push_back(*it);
                 }
             }
         }
