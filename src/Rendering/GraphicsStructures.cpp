@@ -149,12 +149,8 @@ void __cdecl BuildSphereMesh(const Math::Vector4f *centre, float radius, int sli
     {
         float angle = i * step;
         float cosine = cos(angle);
-        Math::Vector4f offset;
-        offset.x = 0.0f;
-        offset.y = 0.0f;
-        offset.z = cosine * radius;
-        Math::Vector4f ringCentre;
-        ringCentre.v = _mm_add_ps(centre->v, offset.v);
+        const Math::Vector4f offset(0.0f, 0.0f, cosine * radius);
+        const Math::Vector4f ringCentre(_mm_add_ps(centre->v, offset.v));
         float sine = sin(angle);
         BuildCircleVertices(&ringCentre.x, sine * radius, slices, *outVertices + i * slices * 3);
     }
@@ -505,13 +501,13 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
 
     for (int i = 0; i < triVertCount; ++i)
     {
-        memcpy(&verts[i].pos, &triVerts[i].x, sizeof(Vector3));
+        verts[i].pos = triVerts[i].xyz;
         verts[i].color = PackColorARGB(triColor);
     }
 
     for (unsigned int i = 0; i < lineVertCount; ++i)
     {
-        memcpy(&verts[triVertCount + i].pos, &lineVerts[i].x, sizeof(Vector3));
+        verts[triVertCount + i].pos = lineVerts[i].xyz;
         verts[triVertCount + i].color = PackColorARGB(lineColor);
     }
 
