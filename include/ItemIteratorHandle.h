@@ -32,7 +32,7 @@ __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
     return it.handle ? it.handle->Current() : 0;
 }
 
-__forceinline void IteratorNext(const ItemIteratorHandle &it)
+inline void IteratorNext(const ItemIteratorHandle &it)
 {
     if (it.handle)
         it.handle->Next();
