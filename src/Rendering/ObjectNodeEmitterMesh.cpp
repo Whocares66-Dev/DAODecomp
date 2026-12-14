@@ -20,6 +20,7 @@
 #include "Physics/PhysicsActor.h"
 #include "Physics/PhysicsUserRecord.h"
 #include "Math/Vector3f.h"
+#include "Math/Vector3Scale.h"
 #include "GraphicsStructures/SplatObject.h"
 #include <string.h>
 #include "Graphics/MaterialObject.h"
@@ -420,7 +421,9 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
             {
                 AdvanceParticleSeed(ParticleRandomSeedMesh);
                 float fraction = UnitSample(ParticleRandomSeedMesh);
-                Vector3f emitPosition = movement.ScaledDirection(fraction) + Vector3f(previousWorldPosition.v);
+                Vector3f offset;
+                Vector3::Scale3(&offset, &movement, fraction);
+                Vector3f emitPosition = offset + Vector3f(previousWorldPosition.v);
                 SpawnParticle(&emitPosition.x, &spawnDirection.x, &context, false);
             }
         }
