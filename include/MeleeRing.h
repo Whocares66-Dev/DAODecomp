@@ -21,15 +21,15 @@ class MeleeRing
     {
         return ::operator new(size);
     }
-    __declspec(noinline) void ClampRadius();
-    __declspec(noinline) void ValidateCountIndex();
+    void ClampRadius();
+    void ValidateCountIndex();
     void WrapAngle(float *degrees);
     float ArcLength(float start, float end);
     unsigned int FloorToPlace(float degrees);
     unsigned int CeilToPlace(float degrees);
-    __declspec(noinline) Math::Vector4f PointAtRingHeight(const Math::Vector4f &point);
+    Math::Vector4f PointAtRingHeight(const Math::Vector4f &point);
     unsigned int PlaceOfPoint(Math::Vector4f *point);
-    __declspec(noinline) unsigned int WrapPlaceIndex(int index);
+    unsigned int WrapPlaceIndex(int index);
     ~MeleeRing() throw();
     struct Place;
     bool PlaceFree(Place *place, unsigned int id, bool nearOK);
