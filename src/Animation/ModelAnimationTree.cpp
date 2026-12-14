@@ -13,7 +13,6 @@ using namespace Animation;
 
 extern template void std::vector<Animation::ClipContribution>::resize(unsigned);
 extern template void std::vector<Animation::BlendNode>::resize(unsigned);
-template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
 template __declspec(noinline) void std::vector<unsigned>::push_back(const unsigned &);
 
 // FUNCTION: 0x00813630
@@ -670,7 +669,7 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
             cachedRoot = normal->Back();
             cachedRoot.weight = maximumWeight;
             normal->resize(normal->size() - 1);
-            activeNodeIndices.resize(0);
+            activeNodeIndices.Resize(0);
             return;
         }
         else
@@ -678,7 +677,7 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
     }
     else
         cachedRoot.weight = 0.0f;
-    activeNodeIndices.resize(0);
+    activeNodeIndices.Resize(0);
 }
 
 } // namespace Animation

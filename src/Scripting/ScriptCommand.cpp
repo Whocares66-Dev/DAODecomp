@@ -263,8 +263,6 @@
 #include "TickCount.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-extern template void std::vector<unsigned int>::resize(size_type);
-extern template void std::vector<int>::resize(size_type);
 extern template CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 
 template Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get() const throw();
@@ -16774,7 +16772,7 @@ int CVirtualMachineCommands::GetNearestObjects(int command, int argc)
     {
         n = count;
     }
-    result.resize(n);
+    result.Resize(n);
     for (int i = 0; i < n; ++i)
         *result.At(i) = *found.At(i);
 
@@ -17311,7 +17309,7 @@ int CVirtualMachineCommands::GETABILITYLIST(int, int)
             stats->GetAbilityList(&abilities, a, b);
     }
     ECBase::ECDynArray<int> scriptValues;
-    scriptValues.resize(abilities.InlineSize());
+    scriptValues.Resize(abilities.InlineSize());
     for (unsigned int i = 0; i < abilities.InlineSize(); ++i)
         scriptValues[i] = abilities[i];
     ScriptArray *param = new ScriptArray(&scriptValues);

@@ -226,8 +226,6 @@ typedef ECBase::ECDynArray<ObjectNodeCrust *> CrustNodes;
 } // namespace GraphicsStructures
 template __declspec(noinline) void std::vector<Animation::TrackCursor>::resize(size_type newSize);
 
-template __declspec(noinline) void std::vector<int>::resize(size_type newSize);
-
 template __declspec(noinline) void std::vector<GraphicsStructures::ExportValue>::resize(size_type newSize);
 
 template __declspec(noinline) void std::vector<Animation::BlendNode>::resize(size_type newSize);
@@ -3882,7 +3880,7 @@ void GraphicsStructures::Object::CollectUserParamNames(ECBase::ECDynArray<ECBase
 void GraphicsStructures::Object::ClearAnimationArrays()
 {
     clipKeyCursors.resize(0);
-    trackRowsInUse.resize(0);
+    trackRowsInUse.Resize(0);
     exportValues.resize(0);
     controllers.DeleteAll(false);
     dependencies.DeleteAll(false);
@@ -4044,7 +4042,7 @@ void GraphicsStructures::Object::AcquireTrackRow(Animation::ModelAnimationTree *
         if (idx == -1)
         {
             idx = trackRowsInUse.InlineSize();
-            trackRowsInUse.resize(trackRowsInUse.InlineSize() + 1);
+            trackRowsInUse.Resize(trackRowsInUse.InlineSize() + 1);
             clipKeyCursors.resize(clipKeyCursors.InlineSize() + count);
         }
         trackRowsInUse[idx] = 1; // the row is in use (the static default is the
@@ -4353,7 +4351,7 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
         animationTrees[i] = tree;
     }
     source->animationTrees.resize(0);
-    source->trackRowsInUse.resize(0);
+    source->trackRowsInUse.Resize(0);
     source->clipKeyCursors.resize(0);
 
     source->ReleaseDependents();

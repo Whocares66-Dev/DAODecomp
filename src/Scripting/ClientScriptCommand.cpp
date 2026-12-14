@@ -118,7 +118,6 @@
 #include "CVirtualMachineCmdImplementer.h"
 #include "TickCount.h"
 
-extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
 extern template std::list<Command *>::size_type std::list<Command *>::size() const;
 
 // ScriptCommand.cpp owns the command pool allocation (0x00674A90).
@@ -3840,7 +3839,7 @@ int CClientVirtualMachineCommands::GETNEARESTOBJECTBYTAG(int commandId, int argu
     {
         n = count;
     }
-    ids.resize(n);
+    ids.Resize(n);
     for (int i = 0; i < n; ++i)
         *ids.At(i) = *objects.At(i);
     ScriptArray *result = new ScriptArray(&ids);

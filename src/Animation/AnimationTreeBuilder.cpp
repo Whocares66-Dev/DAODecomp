@@ -9,8 +9,6 @@
 #include "Gff4/FlatRef.h"
 #include "dao_vc8_intrin.h"
 
-extern template void std::vector<unsigned int>::resize(unsigned int);
-
 namespace Animation
 {
 
@@ -181,7 +179,7 @@ void AnimationTreeBuilder::EndElement(const wchar_t *name)
             if (wcscmp(name, L"AnimationNode") == 0)
             {
                 unsigned int i = nodeIndices.Back();
-                nodeIndices.resize(nodeIndices.size() - 1);
+                nodeIndices.Resize(nodeIndices.size() - 1);
                 nodesB.At(i)->firstChildIndex = nodesA.size();
                 while (nodesB.InlineSize() - 1 > i)
                 {

@@ -31,6 +31,11 @@ Equipment 0x00798C30, AnimWeightRequests 0x007F4CC0, GuiMovie 0x00519A20, Object
 0x00484280 / 0x00485770, CClientOptions 0x005E7D80, PartyTactics' preset list 0x007B10F0). The same
 `ECDynArray::Resize` most likely explains them too, since CClientOptions 0x005E35C0 is already named
 `ECDynArray<...>::Resize`. Switching their callers needs the address-library name changed first.
+The `unsigned int` and `int` arrays now call `Resize` in every unit that held an `extern template` or a
+`noinline` for their one-argument `resize`. Two exceptions remain. The `float` arrays (CDataArrays, the shared map
+creature positions in DragonAgeGUISystem, SpeedTreeForest) keep theirs because their forwarder 0x00534B10 is named
+`std::vector<float>::resize`. GraphicsStructures.cpp keeps its extern because `BuildPrimitiveBlueprint` 0x00557590
+(dev/decl-count-flaky.txt) flips when it is removed.
 
 Functions that stay out of line (exe evidence: a `call` to the member where default inlining would expand it):
 - CVirtualMachine.cpp uses `GrowArrayForElement` for the six typed writes in

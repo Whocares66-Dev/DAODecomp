@@ -33,9 +33,7 @@ using ECBase::ECDynArray;
 using ECBase::ECString;
 
 // The exe calls these template members out of line.
-extern template void std::vector<int>::resize(size_type count);
 extern template void std::vector<float>::resize(size_type count);
-extern template void std::vector<unsigned int>::resize(size_type count);
 extern template void std::vector<ECString>::resize(size_type count);
 extern template void ECDynArray<float>::Clear(bool);
 extern template void ECDynArray<ECString>::Clear(bool);
@@ -604,7 +602,7 @@ void CDataArrays::SetInteger(unsigned int index, int value)
     if (integers)
     {
         if (index >= integers->Count())
-            integers->resize(index + 1);
+            integers->Resize(index + 1);
         (*integers)[index] = value;
     }
 }
@@ -630,7 +628,7 @@ void CDataArrays::SetFlag(unsigned int index, int value)
     if (flags)
     {
         if (index >= flags->Count())
-            flags->resize(index + 1);
+            flags->Resize(index + 1);
         (*flags)[index] = value;
     }
 }
@@ -643,7 +641,7 @@ void CDataArrays::SetObject(unsigned int index, int value)
     if (objects)
     {
         if (index >= objects->Count())
-            objects->resize(index + 1);
+            objects->Resize(index + 1);
         (*objects)[index] = value;
     }
 }

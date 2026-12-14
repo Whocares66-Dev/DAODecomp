@@ -222,9 +222,6 @@ extern template void std::vector<float>::resize(size_type);
 // Defined as a pick-any COMDAT in src/Data/Attribute.cpp (folded at 0x00403C70).
 extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
 
-// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-extern template void std::vector<unsigned int>::resize(size_type);
-
 Messages::ClassInfo GUI::ForceInventoryRefreshMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::HideInventoryGUIMessage::s_classInfo = {-1, 0};
@@ -3742,9 +3739,9 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, ECBase::ECDy
     unsigned int count = n + 1;
     if (s_creatureIds.size() < count)
     {
-        s_creatureIds.resize(count);
+        s_creatureIds.Resize(count);
         s_creaturePositions.resize(count * 3);
-        s_creatureFlags.resize(count);
+        s_creatureFlags.Resize(count);
     }
     float y = GameModeExplore::s_cameraPivotPositionY.Get();
     Math::Vector4f center;

@@ -100,8 +100,6 @@ extern template ItemRepository **SmartData::Attribute<ItemRepository *,
 extern template ECBase::ECDynArray<unsigned int> *SmartData::Attribute<
     ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetValueAddressForChange();
 
-extern template void std::vector<unsigned int>::resize(size_type);
-
 extern LodManager g_lodManager;
 
 extern CRules *g_rules;
@@ -2948,7 +2946,7 @@ void CCParty::Load()
         if (seen.block)
         {
             unsigned int count = seen.GetListCount();
-            seenLines.resize(count);
+            seenLines.Resize(count);
             for (unsigned int i = 0; i < count; ++i)
             {
                 unsigned int *line = seenLines.GetOrDefault(i);
@@ -3623,9 +3621,9 @@ CCParty::CCParty(int playerId, unsigned int objectId)
     AddNamedMember(L"SelectedCount", &selectedCount);
     AddNamedMember(L"InCamp", &inCamp);
 
-    members.GetValueAddress()->resize(4);
+    members.GetValueAddress()->Resize(4);
     memberSelected.GetValueAddress()->Resize(4);
-    summons.GetValueAddress()->resize(4);
+    summons.GetValueAddress()->Resize(4);
     summonSelected.GetValueAddress()->Resize(4);
 
     AddNamedMember(L"Backpack", &inventory->backpack);

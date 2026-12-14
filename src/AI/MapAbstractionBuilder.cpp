@@ -30,8 +30,6 @@ static inline unsigned char CellKindAt(Grid *grid, CellCoordinates c)
     return grid->CellKind(c.row, c.column);
 }
 
-template __declspec(noinline) void std::vector<int>::resize(unsigned);
-
 // FUNCTION: 0x00474F20 std::vector<unsigned char>::size
 
 // The upper three bits select a neighbour. The low five identify its entrance.
@@ -333,7 +331,7 @@ int MapAbstractionBuilder::RemoveInteriorRegions(unsigned int col, int row)
     {
         const int labelCount = used.InlineSize();
         if (labelCount <= regionLabels[block][i])
-            used.resize(regionLabels[block][i] + 1);
+            used.Resize(regionLabels[block][i] + 1);
     }
     for (i = 0; i < blockArea; ++i)
         if (regionLabels[block][i] > 0 &&

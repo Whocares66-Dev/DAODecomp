@@ -102,8 +102,6 @@ inline float Sq(float x)
 }
 } // namespace EC
 
-extern template void std::vector<int>::resize(unsigned int);
-
 extern float g_cutoffFade;
 
 extern unsigned char g_captureMovie;
@@ -923,7 +921,7 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             dynShadowDirection = tmp;
         }
         ReadTreeInstances(reader);
-        lightVisList.resize(0);
+        lightVisList.Resize(0);
         int minusOne = -1;
         lightVisList.push_back(minusOne);
     }

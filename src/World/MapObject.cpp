@@ -34,9 +34,6 @@
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 
-// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-extern template void std::vector<unsigned int>::resize(size_type);
-
 // FUNCTION: 0x007C5510 ECBase::ECDynArray<MapTrail>::At
 
 // FUNCTION: 0x007C5550 SmartData::Attribute<MapLocation *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
@@ -425,15 +422,15 @@ unsigned char MapObject::SetPlayerLocationByPinId(int pinId)
 void MapPathSearch::Initialize(unsigned int startIndex)
 {
     unsigned int n = map->locations.GetValueAddress()->size();
-    open.resize(n);
+    open.Resize(n);
     for (unsigned int i = 0; i < open.InlineSize(); ++i)
         open[i] = 0;
-    closed.resize(n);
+    closed.Resize(n);
     for (unsigned int j = 0; j < closed.InlineSize(); ++j)
         closed[j] = 0;
-    cost.resize(n);
-    predecessor.resize(n);
-    reachedByTrail.resize(n);
+    cost.Resize(n);
+    predecessor.Resize(n);
+    reachedByTrail.Resize(n);
     cost[startIndex] = 0;
     open[startIndex] = 1;
 }
@@ -455,7 +452,7 @@ MapPathSearch::MapPathSearch(MapObject *mapObject, unsigned int goalIndex, unsig
             break;
         RelaxNeighbours(index);
     }
-    resultTrails.resize(0);
+    resultTrails.Resize(0);
     if (index == goalIndex && index != startIndex)
     {
         do

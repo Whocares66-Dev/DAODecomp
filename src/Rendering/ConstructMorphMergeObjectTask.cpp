@@ -96,8 +96,6 @@ GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStruc
 // FUNCTION: 0x00ACFA80 `dynamic initializer for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::s_default''
 // FUNCTION: 0x00AD5FC0 `dynamic atexit destructor for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::s_default''
 
-extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
-
 // WStringMap<Gff4::FlatRef> is destroyed out of line.
 extern template WStringMap<Gff4::FlatRef>::~WStringMap();
 
@@ -915,7 +913,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreatePoly
     Array<Vector3f> pointsArr(0);
     ECBase::ECDynArray<unsigned int> indices(0);
     pointsArr.SetSize(count);
-    indices.resize(count);
+    indices.Resize(count);
     if (count > 0)
     {
         const Vector3f *src = points;

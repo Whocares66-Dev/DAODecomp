@@ -17,8 +17,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 typedef Map<unsigned int, GUI::ScaleformTokenObserver *>::Tree ObserverMap;
 template __declspec(noinline) void ObserverMap::_Mybase::_Erase(_Nodeptr);
 
-extern template void std::vector<int>::resize(size_type);
-
 template __declspec(noinline) void std::vector<GFxValue>::resize(size_type);
 
 extern Multithreading::Mutex g_observerMutex;
@@ -529,7 +527,7 @@ void GuiMovie::ProcessRemoveTokenObserverBatch()
     unsigned int count = GetMovieView()->GetVariableArraySize("TokenManager.RemoveTokenObserverBatchData");
     if (count > 0)
     {
-        tokenObserverRemoveIds.resize(count);
+        tokenObserverRemoveIds.Resize(count);
         GetMovieView()->GetVariableArray(GFxMovie::SA_Int, "TokenManager.RemoveTokenObserverBatchData", 0,
                                          tokenObserverRemoveIds.Begin(), tokenObserverRemoveIds.size());
         for (unsigned int i = 0; i < count; ++i)
