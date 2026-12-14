@@ -191,3 +191,11 @@
 # after EclipseUmbraScene.h and the Gff4 headers after IRoomLayout.h.
 # FloatyLayer::Update also needs MessageCount to take the target directly
 # with the new ProjectOnto and Distance2D declarations (0x0063E5B0 +0x190).
+# 2026-12-14. After the Vector3 and GFF reader signature changes, grouping
+# the GUI and floaty includes keeps the loads at 0x0063E5B0 +0x190 in order.
+# TreeInstanceArray::Resize (0x00A289C0 +0x106) uses the EC and Gff4 headers
+# immediately after IRoomLayout.h. Keep the creature includes grouped for
+# ReapplyGoreThreshold (0x006B19B0 +0x2C, +0x3F, +0x1C4 and +0x1C8).
+# Restoring only the old StructReader.h fixes the reversed loads in
+# ReadPortraitRow (0x007F3740 +0x12F). Include AIMaster.h at its first use
+# in PortraitRenderer::Setup to keep the original load order.

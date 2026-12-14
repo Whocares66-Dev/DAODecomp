@@ -5,7 +5,6 @@
 #include "Renderer/Renderer.h"
 #include "Renderer/ClearColor.h"
 #include "PortraitRenderer.h"
-#include "AIMaster.h"
 #include "ECFileAccess/Aliases.h"
 #include "AnimBase.h"
 #include "AnimModelLods.h"
@@ -312,6 +311,8 @@ static inline void SetPortraitAppearanceType(CCCreature &creature, CCCreature *s
     const unsigned short appearanceType = GetAppearance(sourceCreature).GetAppearanceType();
     creature.movementController.SetAppearanceType(appearanceType, sourceCreature->GetGender());
 }
+
+#include "AIMaster.h"
 
 // FUNCTION: 0x007F3E20
 void PortraitRenderer::Setup()
