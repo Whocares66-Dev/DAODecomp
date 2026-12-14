@@ -19,19 +19,19 @@ class EffectGUIInfo : public SmartData::SmartObject
     // override slot 1 of the table at +28, 0x006A9C30 (not declared: secondary
     // table) virtual ~EffectGUIInfo();  // override slot 0 of the table at +32,
     // 0x006A9C40 (not declared: secondary table)
-    EffectGUIInfo();                   // 0x006A99F0
+    EffectGUIInfo();                          // 0x006A99F0
     void SyncFromEffect(CGameEffect *effect); // 0x006A4360
 
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a58; // +0x58
+        abilityId; // +0x58
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a68; // +0x68
+        remainingPercent; // +0x68
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a78; // +0x78
+        remainingTime; // +0x78
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        a88; // +0x88
+        isConsideredHostile; // +0x88
 };

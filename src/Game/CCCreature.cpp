@@ -3487,17 +3487,17 @@ void CCCreature::UpdateModelOnScreen()
 // FUNCTION: 0x006A4360
 void EffectGUIInfo::SyncFromEffect(CGameEffect *e)
 {
-    a58.Set(e->abilityId);
+    abilityId.Set(e->abilityId);
     if (e->duration == 0)
     {
-        a68.Set(0.0f);
+        remainingPercent.Set(0.0f);
     }
     else
     {
-        a68.Set(static_cast<float>(e->duration - e->elapsed) / e->duration);
+        remainingPercent.Set(static_cast<float>(e->duration - e->elapsed) / e->duration);
     }
-    a78.Set(e->duration - e->elapsed);
-    a88.Set(e->ConsidersHostile());
+    remainingTime.Set(e->duration - e->elapsed);
+    isConsideredHostile.Set(e->ConsidersHostile());
 }
 
 // FUNCTION: 0x006A43F0
@@ -5632,12 +5632,12 @@ CCreatureAttribute::~CCreatureAttribute()
 }
 
 // FUNCTION: 0x006A99F0
-EffectGUIInfo::EffectGUIInfo() : a58(0u), a68(0.0f), a78(0), a88(false)
+EffectGUIInfo::EffectGUIInfo() : abilityId(0u), remainingPercent(0.0f), remainingTime(0), isConsideredHostile(false)
 {
-    RegisterNamedMember(this, L"AbilityID", &a58);
-    RegisterNamedMember(this, L"RemainingPercent", &a68);
-    RegisterNamedMember(this, L"RemainingTime", &a78);
-    RegisterNamedMember(this, L"IsConsideredHostile", &a88);
+    RegisterNamedMember(this, L"AbilityID", &abilityId);
+    RegisterNamedMember(this, L"RemainingPercent", &remainingPercent);
+    RegisterNamedMember(this, L"RemainingTime", &remainingTime);
+    RegisterNamedMember(this, L"IsConsideredHostile", &isConsideredHostile);
 }
 
 // FUNCTION: 0x006A9C60
@@ -6924,7 +6924,7 @@ EffectGUIInfo *__cdecl FindInListByAttribute0x58(int id, ECBase::ECDynArray<Effe
 {
     for (unsigned i = 0; i < list->size(); ++i)
     {
-        if ((*list)[i]->a58.Get() == id)
+        if ((*list)[i]->abilityId.Get() == id)
             return (*list)[i];
     }
     return 0;
