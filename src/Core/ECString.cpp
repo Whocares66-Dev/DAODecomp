@@ -618,7 +618,8 @@ ECBase::ECString ECBase::operator+(const wchar_t *text, const ECBase::ECString &
     if (!text)
         text = ECString::s_emptyChars;
     ECString result;
-    result.assign(text + s.textref());
+    const PoolString &suffix = s;
+    result.assign(text + suffix);
     return result;
 }
 
@@ -758,12 +759,12 @@ bool ECBase::ECString::RemoveInvalidCharacters(bool lowercase, bool addAtDot, bo
         wcscat(allowed, L".',_- ");
     for (unsigned i = 0; i < n; ++i)
     {
-        if (lowercase && textref()[i] >= L'A' && textref()[i] <= L'Z')
-            textref()[i] = textref()[i] + (L'a' - L'A');
-        if (!wcschr(allowed, textref()[i]))
+        if (lowercase && (*this)[i] >= L'A' && (*this)[i] <= L'Z')
+            (*this)[i] = (*this)[i] + (L'a' - L'A');
+        if (!wcschr(allowed, (*this)[i]))
         {
             for (unsigned j = i; j < n; ++j)
-                textref()[j] = textref()[j + 1];
+                (*this)[j] = (*this)[j + 1];
             --i;
             --n;
             removed = true;
