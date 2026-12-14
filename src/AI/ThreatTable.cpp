@@ -36,9 +36,7 @@ unsigned int ThreatTable::ForScript_GetThreatEnemy(unsigned int index)
 {
     unsigned int result = 0xffffffff;
     if (index < entries.size())
-    {
         result = GetEntry(index)->id;
-    }
     return result;
 }
 
@@ -47,17 +45,14 @@ float ThreatTable::ForScript_GetThreatValueByIndex(unsigned int index)
 {
     float result = 0.0f;
     if (index < entries.size())
-    {
-        ThreatEntry *entry = GetEntry(index);
-        result = entry->proximity + entry->threat;
-    }
+        result = TotalThreat(*GetEntry(index));
     return result;
 }
 
 // FUNCTION: 0x00740D70
 int ThreatTable::FindEntryIndex(unsigned int objectId)
 {
-    unsigned int result = 0xffffffff;
+    int result = -1;
     unsigned int count = entries.size();
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -74,12 +69,9 @@ int ThreatTable::FindEntryIndex(unsigned int objectId)
 float ThreatTable::ForScript_GetThreatValueByObjectID(unsigned int objectId)
 {
     float result = 0.0f;
-    unsigned int index = FindEntryIndex(objectId);
-    if (index != 0xffffffff)
-    {
-        ThreatEntry *entry = GetEntry(index);
-        result = entry->proximity + entry->threat;
-    }
+    int index = FindEntryIndex(objectId);
+    if (index != -1)
+        result = TotalThreat(*GetEntry(index));
     return result;
 }
 
@@ -109,8 +101,8 @@ void ThreatTable::RemoveAt(unsigned int index)
 // FUNCTION: 0x00741900
 void ThreatTable::ForScript_ClearEnemyThreat(unsigned int objectId)
 {
-    unsigned int index = FindEntryIndex(objectId);
-    if (index != 0xffffffff)
+    int index = FindEntryIndex(objectId);
+    if (index != -1)
     {
         RemoveAt(index);
     }
@@ -205,13 +197,8 @@ void ThreatTable::ForScript_UpdateThreatTable(unsigned int objectId, float value
     }
     else
     {
-        if (count == 5)
-        {
-            ThreatEntry *last = GetEntry(4);
-            float total = last->proximity + last->threat;
-            if (value < total)
-                return;
-        }
+        if (count == 5 && value < TotalThreat(*GetEntry(4)))
+            return;
         Resize(entries.size() + 1);
         ThreatEntry *__restrict entry = GetLastEntry();
         entry->id = objectId;
