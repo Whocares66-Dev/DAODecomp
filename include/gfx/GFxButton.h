@@ -28,11 +28,11 @@ class GFxLoadProcess;
 // GFxMouseState::SetActiveEntity 0x00952150 stores its argument at +0 (proxy,
 // object), first copying the old one to +8 and flag bit 0 to bit 1.
 // GFx_GenerateMouseEvents 0x0096EF90 tests and sets bit 2 (0x4) of +0x2C around
-// the roll-over events, and takes the entity at +0x10 (by 0x0096EF20) and the
-// one at +0 (GWeakPtr's conversion 0x0092B7C0) and compares them: the active
-// and the topmost entity. GetMouseState returns +0x20/+0x24 as the position and
-// +0x18 as the buttons; NotifyMouseState 0x009506F0 compares its buttons with
-// +0x18.
+// the roll-over events, and takes the entity at +0x10 (GetActiveEntity
+// 0x0096EF20) and the one at +0 (GetTopmostEntity 0x0092B7C0) and compares
+// them: the active and the topmost entity. GetMouseState returns +0x20/+0x24
+// as the position and +0x18 as the buttons; NotifyMouseState 0x009506F0
+// compares its buttons with +0x18.
 class GFxMouseState
 {
   public:
@@ -52,8 +52,9 @@ class GFxMouseState
     GFxMouseState();
     void UpdateState(const GFxInputEventsQueue::Entry *event); // 0x009516A0
 
-    GPtr<GFxASCharacter> GetActiveEntity();
-    __declspec(noinline) GPtr<GFxASCharacter> GetTopmostEntity() const
+    GPtr<GFxASCharacter> GetActiveEntity(); // 0x0096EF20
+    // Emitted out of line at 0x0092B7C0; both of its callers call it.
+    GPtr<GFxASCharacter> GetTopmostEntity() const
     {
         return TopmostEntity;
     }
