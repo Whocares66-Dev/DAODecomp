@@ -156,7 +156,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const Quaterni
     Quaternion worldRotation;
     Quaternion::Multiply(&worldRotation, parentRotation, rotation);
     Math::Vector4f offset;
-    const Math::Vector4f *rotated = Quaternion::RotateVector(&offset, &parentRotation, (const Vector3 *)&translation);
+    const Math::Vector4f *rotated = Quaternion::RotateVector(&offset, &parentRotation, &translation);
     __m128 delta = rotated->v;
     __m128 pos = parentPosition.simd;
     Vector3f position(_mm_add_ps(pos, delta));
