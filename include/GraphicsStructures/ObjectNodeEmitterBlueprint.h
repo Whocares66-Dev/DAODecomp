@@ -51,8 +51,9 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     virtual ~ObjectNodeEmitterBlueprint();           // 0x00561980 (deleting destructor
                                                      // 0x00561A70)
     virtual void GetMemoryFootprint(int *a, int *b); // 0x005604D0
-    virtual ObjectNode *Instantiate(char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5,
-                                    Graphics::GraphicsDriver *a6);                       // 0x005613D0
+    virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner, Object *crustTarget,
+                                    ObjectBlueprint *objectBlueprint,
+                                    Graphics::GraphicsDriver *driver);                   // 0x005613D0
     virtual unsigned GetNodeSize();                                                      // 0x0055FFE0
     virtual void AttachToObject(Object *model, GraphicsStructures::ObjectNode *emitter); // slot 6, 0x00560370
     virtual unsigned char GetUseVariationTint();                                         // 0x00561A60
@@ -76,40 +77,42 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     ECBase::ECString *GetSemanticName();                                            // 0x0087DE40
     Graphics::IBaseObject *GetMeshParticleModel();                                  // 0x00560070
     ECBase::ECString *GetMaterialName();                                            // 0x00560060
-    ObjectNode *CreatePhysicsEmitter(char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5,
-                                     Graphics::GraphicsDriver *a6); // 0x00560E10
-    ObjectNode *CreateStandardEmitter(char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5,
-                                      Graphics::GraphicsDriver *a6); // 0x005609E0
-    EmitterFlags options;                                            // +0x130
-    ECBase::ECString materialName;                                   // +0x134
-    ECBase::ECString materialLibrary;                                // +0x150
-    int orientationMode;                                             // +0x16C
-    int alignmentMode;                                               // +0x170
-    int emitType;                                                    // +0x174
-    float birthrate;                                                 // +0x178
-    float birthrateRange;                                            // +0x17C
-    float life;                                                      // +0x180
-    float lifeRange;                                                 // +0x184
-    float scaleRange;                                                // +0x188
-    float initialSpeed;                                              // +0x18C
-    float initialSpeedRange;                                         // +0x190
-    float acceleration;                                              // +0x194
-    float gravityMultiplier;                                         // +0x198
-    float initialRollBase;                                           // +0x19C, the particle roll base
-                                                                     // (ObjectNodeEmitterSprite<T>::SpawnParticle
-                                                                     // 0x005525B0/0x00552AF0 pass it to
-                                                                     // SpriteParticle::InitOrientation)
-    float initialRollRange;                                          // +0x1A0, the roll range (same calls)
-    float initialRotationSpeed;                                      // +0x1A4
-    float initialRotationSpeedRange;                                 // +0x1A8
-    float rotationalAcceleration;                                    // +0x1AC
-    Vector3f worldAxisAcceleration;                                  // +0x1B0 (the constructor zeroes x, y, z only)
-    float spawnSpreadX;                                              // +0x1C0
-    float spawnSpreadY;                                              // +0x1C4
-    float movementSpreadX;                                           // +0x1C8
-    float movementSpreadY;                                           // +0x1CC
-    float invMovementSpreadUpdateDelay;                              // +0x1D0
-    ECBase::ECDynArray<AgeMapKey> ageMap;                            // +0x1D4
+    ObjectNode *CreatePhysicsEmitter(char **cursor, void *context, Object *owner, Object *crustTarget,
+                                     ObjectBlueprint *objectBlueprint,
+                                     Graphics::GraphicsDriver *driver); // 0x00560E10
+    ObjectNode *CreateStandardEmitter(char **cursor, void *context, Object *owner, Object *crustTarget,
+                                      ObjectBlueprint *objectBlueprint,
+                                      Graphics::GraphicsDriver *driver); // 0x005609E0
+    EmitterFlags options;                                                // +0x130
+    ECBase::ECString materialName;                                       // +0x134
+    ECBase::ECString materialLibrary;                                    // +0x150
+    int orientationMode;                                                 // +0x16C
+    int alignmentMode;                                                   // +0x170
+    int emitType;                                                        // +0x174
+    float birthrate;                                                     // +0x178
+    float birthrateRange;                                                // +0x17C
+    float life;                                                          // +0x180
+    float lifeRange;                                                     // +0x184
+    float scaleRange;                                                    // +0x188
+    float initialSpeed;                                                  // +0x18C
+    float initialSpeedRange;                                             // +0x190
+    float acceleration;                                                  // +0x194
+    float gravityMultiplier;                                             // +0x198
+    float initialRollBase;                                               // +0x19C, the particle roll base
+                                                                         // (ObjectNodeEmitterSprite<T>::SpawnParticle
+                                                                         // 0x005525B0/0x00552AF0 pass it to
+                                                                         // SpriteParticle::InitOrientation)
+    float initialRollRange;                                              // +0x1A0, the roll range (same calls)
+    float initialRotationSpeed;                                          // +0x1A4
+    float initialRotationSpeedRange;                                     // +0x1A8
+    float rotationalAcceleration;                                        // +0x1AC
+    Vector3f worldAxisAcceleration;                                      // +0x1B0 (the constructor zeroes x, y, z only)
+    float spawnSpreadX;                                                  // +0x1C0
+    float spawnSpreadY;                                                  // +0x1C4
+    float movementSpreadX;                                               // +0x1C8
+    float movementSpreadY;                                               // +0x1CC
+    float invMovementSpreadUpdateDelay;                                  // +0x1D0
+    ECBase::ECDynArray<AgeMapKey> ageMap;                                // +0x1D4
     Math::PointUA4f ageMapColorMultiplier; // +0x1E4 (copied dword-wise to EmitterParameters::ageMapColorMultiplier)
     float ageMapScaleXMultiplier;          // +0x1F4
     float ageMapScaleYMultiplier;          // +0x1F8

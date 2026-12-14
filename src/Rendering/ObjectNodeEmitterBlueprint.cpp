@@ -235,7 +235,8 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::EvaluateAgeMap(Math::PointU
 
 // FUNCTION: 0x005609E0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::CreateStandardEmitter(
-    char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5, Graphics::GraphicsDriver *a6)
+    char **cursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
+    Graphics::GraphicsDriver *driver)
 {
     ObjectNodeEmitter *node = meshParticleModel != 0  ? ConstructMeshNode(*cursor, owner, this)
                               : options.linkParticles ? ConstructLinkedSpriteNode(*cursor, owner, this)
@@ -290,12 +291,13 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
         node->materialInstance->SetParameter(L"mml_vContactSheetParams", contactSheet, false);
     }
     node->InitializeDrawBatch();
-    InitNode(owner, a2, node, a6);
+    InitNode(owner, context, node, driver);
     unsigned int count = children.size();
     for (unsigned int i = 0; i < count; ++i)
     {
         ObjectNodeBlueprint *bp = children[i];
-        GraphicsStructures::ObjectNode *child = bp->Instantiate(cursor, a2, owner, a4, a5, a6);
+        GraphicsStructures::ObjectNode *child =
+            bp->Instantiate(cursor, context, owner, crustTarget, objectBlueprint, driver);
         if (child != 0)
         {
             node->AddChild(child);
@@ -317,7 +319,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
 
 // FUNCTION: 0x00560E10
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::CreatePhysicsEmitter(
-    char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5, Graphics::GraphicsDriver *a6)
+    char **cursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
+    Graphics::GraphicsDriver *driver)
 {
     unsigned int count;
     ObjectNodeEmitter *node;
@@ -393,13 +396,13 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
             node->splatObject->materialInstance->SetParameter(L"mml_vContactSheetParams", vec, false);
         }
     }
-    InitNode(owner, a2, node, a6);
+    InitNode(owner, context, node, driver);
     count = children.size();
     unsigned int i = 0;
     while (i < count)
     {
         ObjectNodeBlueprint *bp = children[i];
-        ObjectNode *child = bp->Instantiate(cursor, a2, owner, a4, a5, a6);
+        ObjectNode *child = bp->Instantiate(cursor, context, owner, crustTarget, objectBlueprint, driver);
         if (child != 0)
         {
             node->AddChild(child);
@@ -418,13 +421,14 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
 
 // FUNCTION: 0x005613D0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::Instantiate(
-    char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5, Graphics::GraphicsDriver *a6)
+    char **cursor, void *context, Object *owner, Object *crustTarget, ObjectBlueprint *objectBlueprint,
+    Graphics::GraphicsDriver *driver)
 {
     if (options.physicsEmitter)
     {
-        return CreatePhysicsEmitter(cursor, a2, owner, a4, a5, a6);
+        return CreatePhysicsEmitter(cursor, context, owner, crustTarget, objectBlueprint, driver);
     }
-    return CreateStandardEmitter(cursor, a2, owner, a4, a5, a6);
+    return CreateStandardEmitter(cursor, context, owner, crustTarget, objectBlueprint, driver);
 }
 
 // FUNCTION: 0x00561960 GraphicsStructures::EmitterSplatParameters::~EmitterSplatParameters
