@@ -1,4 +1,3 @@
-#include "dao_vc8_intrin.h"
 #include <float.h>
 #include "OC3Ent/Face/FxClass.h"
 #include <new>
@@ -6,7 +5,7 @@
 #include "OC3Ent/Face/FxAnimGroup.h"
 #include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
 #include "OC3Ent/Face/FxArchive.h"
-#include "OC3Ent/Face/FxArraySerialize.h"
+#include "OC3Ent/Face/FxArrayWordSerialize.h"
 
 namespace OC3Ent
 {
@@ -323,7 +322,6 @@ void FxAnim::Serialize(FxArchive &archive)
                 unsigned n = curves.Length(), k = 0;
                 for (unsigned i = 0; i < n; i++)
                 {
-                    _ReadWriteBarrier();
                     curves[i].InsertKeys(keys + k, counts[i]);
                     k += counts[i] * 4;
                 }

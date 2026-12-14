@@ -1,6 +1,6 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxArchive.h"
-#include "OC3Ent/Face/FxArraySerialize.h"
+#include "OC3Ent/Face/FxArrayWordSerialize.h"
 #include "OC3Ent/Face/FxLinkFn.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
 #include "OC3Ent/Face/FxNullLinkFn.h"
@@ -103,25 +103,6 @@ template <class T> void FxArray<T>::Reserve(unsigned length)
 // FUNCTION: 0x00A10B20 OC3Ent::Face::FxArray<unsigned int>::Reserve
 template void FxArray<unsigned int>::Reserve(unsigned);
 template void FxArray<float>::Reserve(unsigned);
-
-// The 32-bit POD arrays share the archive's bulk transfer path.
-template <class T> FxArchive &FxArray<T>::Serialize(FxArchive &archive)
-{
-    unsigned length;
-    SerializeArrayLength(archive, count, length);
-    if (archive.IsSaving())
-    {
-        archive.SerializePODArray(data, length);
-    }
-    else
-    {
-        FxArray pending(length);
-        archive.SerializePODArray(pending.data, length);
-        pending.count = length;
-        Swap(pending);
-    }
-    return archive;
-}
 
 // FUNCTION: 0x00A10B90 OC3Ent::Face::FxArray<unsigned int>::Serialize
 template FxArchive &FxArray<unsigned int>::Serialize(FxArchive &);
