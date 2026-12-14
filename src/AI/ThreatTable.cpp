@@ -124,11 +124,11 @@ void ThreatTable::Sort(const EntryLess &comparer)
     std::sort(entries.begin(), entries.end(), comparer);
 }
 
-static inline float PlanarDistance(__m128 difference, double z)
+static inline float PlanarDistance(__m128 difference)
 {
-    Math::Vector4f delta;
-    delta.v = difference;
-    float squared = static_cast<float>(delta.x * delta.x + delta.y * delta.y + z * z);
+    const Math::Vector4f delta(difference);
+    const float z = 0.0f;
+    const float squared = delta.x * delta.x + delta.y * delta.y + z * z;
     return sqrt(squared);
 }
 
@@ -150,11 +150,10 @@ void ThreatTable::UpdateAndSort(float amount, const Math::Vector4f *position)
         CCCreature *creature = g_clientExoApp->GetCreatureById(id);
         if (creature)
         {
-            __m128 delta = _mm_sub_ps(pos->v, creature->position.v);
-            double z = 0.0;
-            clamped = static_cast<float>(PlanarDistance(delta, z) < DAT_00ADE210 ? 0.0 : PlanarDistance(delta, z));
-            if (clamped < s_proximityRange)
-                proximity = ((s_proximityRange - clamped) / s_proximityRange) * s_proximityMax;
+            const __m128 delta = _mm_sub_ps(pos->v, creature->position.v);
+            const float distance = PlanarDistance(delta) < DAT_00ADE210 ? 0.0f : PlanarDistance(delta);
+            if (distance < s_proximityRange)
+                proximity = ((s_proximityRange - distance) / s_proximityRange) * s_proximityMax;
         }
 
         entry = GetEntry(i);
