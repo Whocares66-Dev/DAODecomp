@@ -7,6 +7,7 @@
 #include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Game/ScriptConstants.h"
 #include "CGameObject.h"
 #include "CCObject.h"
@@ -245,10 +246,10 @@ void CAmbientDialogManager::WriteToSave(Gff4::BlockRef *saveStruct)
 int CAmbientDialogManager::DefineSaveStruct(Gff4::Template *saveTemplate, Gff4::RootedFile *file)
 {
     Gff4::Template barkTemplate(0x44424d41);
-    AddField(barkTemplate, Gff4::FieldId::SavegameAmbientDialogOwner, 4);
-    AddField(barkTemplate, Gff4::FieldId::SavegameAmbientDialogSpeaker, 4);
-    AddField(barkTemplate, Gff4::FieldId::SavegameAmbientDialogResRef, 0xe);
-    AddField(barkTemplate, Gff4::FieldId::SavegameAmbientDialogLine, 4);
+    AddField(barkTemplate, Gff4::FieldId::SavegameAmbientDialogOwner, Gff4::kFieldTypeUint32);
+    AddField(barkTemplate, Gff4::FieldId::SavegameAmbientDialogSpeaker, Gff4::kFieldTypeUint32);
+    AddField(barkTemplate, Gff4::FieldId::SavegameAmbientDialogResRef, Gff4::kFieldTypeString);
+    AddField(barkTemplate, Gff4::FieldId::SavegameAmbientDialogLine, Gff4::kFieldTypeUint32);
     unsigned int barkType = file->AddTemplate(&barkTemplate);
     AddField(*saveTemplate, Gff4::FieldId::SavegameAmbientDialogList, barkType | 0xc0000000);
     return 0;
@@ -276,12 +277,12 @@ void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
         if (element.block)
         {
             SavedBark *bark = new SavedBark();
-            bark->owner = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogOwner, 0);
-            bark->otherId = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogSpeaker, 0);
+            bark->owner = element.GetUInt32(Gff4::FieldId::SavegameAmbientDialogOwner, 0u);
+            bark->otherId = element.GetUInt32(Gff4::FieldId::SavegameAmbientDialogSpeaker, 0u);
             // The original passes the same four-byte zero default as the surrounding integer fields.
             bark->text = element.GetStringById(Gff4::FieldId::SavegameAmbientDialogResRef,
                                                Gff4::ZeroWordDefault<ECBase::ECString>());
-            bark->startStrref = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogLine, 0);
+            bark->startStrref = element.GetUInt32(Gff4::FieldId::SavegameAmbientDialogLine, 0u);
             savedBarks.push_back(bark);
         }
     }
