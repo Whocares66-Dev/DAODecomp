@@ -14,7 +14,7 @@ namespace Physics
 struct SCtrlDesc
 {
   public:
-    __forceinline SCtrlDesc()
+    SCtrlDesc()
     {
     }
     virtual ~SCtrlDesc()
