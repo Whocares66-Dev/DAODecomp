@@ -200,53 +200,26 @@ bool MeleeRing::PointFits(Math::Vector4f *point, int areaId, float radius)
 // FUNCTION: 0x007CB180
 void MeleeRing::ClearDisabled()
 {
-    unsigned i;
-    memset(&i, 0, sizeof(i));
-    if (i < places.count)
-    {
-        do
-        {
-            Place **slot = places.Data() + i;
-            ++i;
-            (*slot)->disabled = false;
-        } while (i < places.count);
-    }
+    for (unsigned i = 0; i < places.count; ++i)
+        places[i]->disabled = false;
 }
 
 // From src/Game/0x007CB1A0_MeleeRing_ClearNearOnly.cpp
 // FUNCTION: 0x007CB1A0
 void MeleeRing::ClearNearOnly()
 {
-    unsigned i;
-    memset(&i, 0, sizeof(i));
-    if (i < places.count)
-    {
-        do
-        {
-            Place **slot = places.Data() + i;
-            ++i;
-            (*slot)->nearOnly = false;
-        } while (i < places.count);
-    }
+    for (unsigned i = 0; i < places.count; ++i)
+        places[i]->nearOnly = false;
 }
 
 // From src/Game/0x007CB1C0_MeleeRing_ClearClaimMargin.cpp
 // FUNCTION: 0x007CB1C0
 void MeleeRing::ClearClaimMargin(unsigned int id)
 {
-    unsigned int i = 0;
-    if (i < places.count)
+    for (unsigned int i = 0; i < places.count; ++i)
     {
-        do
-        {
-            Place *p = places[i];
-            if (p->claimMarginId == id)
-            {
-                Place *q = places[i];
-                q->claimMarginId = 0xffffffff;
-            }
-            i = i + 1;
-        } while (i < places.count);
+        if (places[i]->claimMarginId == id)
+            places[i]->claimMarginId = 0xffffffff;
     }
 }
 
@@ -254,15 +227,10 @@ void MeleeRing::ClearClaimMargin(unsigned int id)
 // FUNCTION: 0x007CB200
 void MeleeRing::ClearBodyMargin(unsigned int id)
 {
-    unsigned int i = 0;
-    while (i < places.count)
+    for (unsigned int i = 0; i < places.count; ++i)
     {
         if (places[i]->bodyMarginId == id)
-        {
-
             places[i]->bodyMarginId = 0xffffffff;
-        }
-        ++i;
     }
 }
 
@@ -541,19 +509,10 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
 // FUNCTION: 0x007CBBF0
 void MeleeRing::ClearBody(unsigned int id)
 {
-    unsigned int i = 0;
-    if (i < places.count)
+    for (unsigned int i = 0; i < places.count; ++i)
     {
-        do
-        {
-            Place *p = places[i];
-            if (p->slot.id == id)
-            {
-                Place *q = places[i];
-                q->slot.Clear();
-            }
-            i = i + 1;
-        } while (i < places.count);
+        if (places[i]->slot.id == id)
+            places[i]->slot.Clear();
     }
     ClearBodyMargin(id);
 }
@@ -606,7 +565,7 @@ void MeleeRing::Clear()
         return;
     if (updateAlways)
         return;
-    for (unsigned int i = 0; i < places.Size();)
+    for (unsigned int i = 0; i < places.Size(); ++i)
     {
         places[i]->disabled = false;
         places[i]->nearOnly = false;
@@ -616,7 +575,7 @@ void MeleeRing::Clear()
         s->id = -1;
         places[i]->bodyMarginId = -1;
         places[i]->claimId = -1;
-        places[i++]->claimMarginId = -1;
+        places[i]->claimMarginId = -1;
     }
 }
 
@@ -646,22 +605,12 @@ MeleeRing::~MeleeRing() throw()
 // FUNCTION: 0x007CC000
 void MeleeRing::ReleaseClaim(unsigned int id)
 {
-    unsigned int i = 0;
-    unsigned int want = id;
-    if (i < places.count)
+    for (unsigned int i = 0; i < places.count; ++i)
     {
-        do
-        {
-            Place *p = places[i];
-            if (p->claimId == want)
-            {
-                Place *q = places[i];
-                q->claimId = 0xffffffff;
-            }
-            i = i + 1;
-        } while (i < places.count);
+        if (places[i]->claimId == id)
+            places[i]->claimId = 0xffffffff;
     }
-    ClearClaimMargin(want);
+    ClearClaimMargin(id);
     claimants.ListRemoveValue(&id);
 }
 
@@ -892,7 +841,7 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
     {
         unsigned int idx = PlaceOfPoint(&p);
         unsigned int h = (count - 1) >> 1;
-        MarkMargin((int)(idx - h) - 1, (int)(idx + h + 1), id);
+        MarkMargin(idx - h - 1, idx + h + 1, id);
     }
 }
 
@@ -904,11 +853,7 @@ void MeleeRings::Clear(bool freeStorage)
     for (unsigned int i = 0; i < count; ++i)
     {
         MeleeRing *ring = rings.CheckedAt(i);
-        if (ring != 0)
-        {
-            ring->~MeleeRing();
-            operator delete(ring);
-        }
+        delete ring;
     }
     if (freeStorage)
     {
