@@ -1192,56 +1192,55 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         Math::Vector4f nearest;
         Math::Vector4f normalCreature;
         Math::Vector4f normalDefault;
-        __m128 lhs, rhs, posValue;
+        __m128 lhs, rhs;
         SetXYZ(pos, 0.0f, 0.0f, 0.0f);
         SetXYZ(facing, 0.0f, 0.0f, 0.0f);
         _ReadWriteBarrier();
-        int ty = target->objectType;
-        switch (ty)
+        const Math::Vector4f &targetPosition = target->position;
+        const int type = target->objectType;
+        switch (type)
         {
         default:
             rhs = Vector3::Scale3(target->orientation, creature->PersonalSpace()).v;
-            lhs = target->position.v;
-            _ReadWriteBarrier();
-            posValue = _mm_add_ps(lhs, rhs);
-            pos.v = posValue;
-            delta.v = _mm_sub_ps(target->position.v, posValue);
+            lhs = targetPosition.v;
+            pos.v = _mm_add_ps(lhs, rhs);
+            delta.v = _mm_sub_ps(_mm_load_ps(&target->position.x), pos.v);
             facing.v = Vector3::Normalized(&normalDefault, &delta)->v;
-            goto StoreLocation;
+            break;
         case 13:
-            pos.v = target->position.v;
+            pos.v = targetPosition.v;
             facing.v = target->orientation.v;
-            goto StoreLocation;
+            break;
         case 10: {
             CCPlaceable *pl = target->AsPlaceable();
             pos.v = pl->GetNearestPointInList(&nearest, &pl->position)->v;
             delta.v = _mm_sub_ps(pl->position.v, pos.v);
             facing.v = Vector3::Normalized(&normalPlaceable, &delta)->v;
+            break;
         }
-            goto StoreLocation;
         case 6: {
             CCCreature *pc = target->GetCreature();
             if (pc && pc->IsControlled() && creature->InPartyByte())
             {
                 creature->PlaceInPartyFormation(pc, &pos);
                 facing.v = creature->orientation.v;
-                goto StoreLocation;
+                break;
             }
-            float angle = RandomSymmetric(360) * 0.017453279346227646f;
-            Math::Vector4f direction;
-            Vector3::RotateAboutAxis(&direction, &Vector3f::UnitX(), &Vector3f::UnitZ(), angle);
-            float ts = target->PersonalSpace();
-            float s = creature->PersonalSpace() + ts;
-            lhs = Vector3::Scale3(direction, s).v;
-            rhs = target->position.v;
+            {
+                const float angle = RandomSymmetric(360) * 0.017453279346227646f;
+                Math::Vector4f direction;
+                Vector3::RotateAboutAxis(&direction, &Vector3f::UnitX(), &Vector3f::UnitZ(), angle);
+                const float targetSpace = target->PersonalSpace();
+                const float distance = creature->PersonalSpace() + targetSpace;
+                lhs = Vector3::Scale3(direction, distance).v;
+                rhs = targetPosition.v;
+            }
+            pos.v = _mm_add_ps(lhs, rhs);
+            delta.v = _mm_sub_ps(_mm_load_ps(&target->position.x), pos.v);
+            facing.v = Vector3::Normalized(&normalCreature, &delta)->v;
+            break;
         }
         }
-        _ReadWriteBarrier();
-        posValue = _mm_add_ps(lhs, rhs);
-        pos.v = posValue;
-        delta.v = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
-        facing.v = Vector3::Normalized(&normalCreature, &delta)->v;
-    StoreLocation:
         CCArea *area = target->Area();
         if (area == 0)
             return -1;
