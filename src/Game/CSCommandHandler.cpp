@@ -70,7 +70,6 @@ static inline void SetAimLoopDuration(CCCombatData *d, int duration)
     d->aimLoopDuration = duration;
 }
 
-// From src/Game/0x00741F10_Command_Command.cpp
 // FUNCTION: 0x00741F10
 Command::Command()
 {
@@ -82,7 +81,6 @@ Command::Command()
     playerIssued = 0;
 }
 
-// From src/Game/0x00741F30_Command_Command_constCommand.cpp
 // FUNCTION: 0x00741F30
 Command::Command(const Command &source)
 {
@@ -94,7 +92,6 @@ Command::Command(const Command &source)
     playerIssued = source.playerIssued;
 }
 
-// From src/Game/0x00741FC0_Command_CopyFrom.cpp
 // FUNCTION: 0x00741FC0
 Command *Command::CopyFrom(const Command *source)
 {
@@ -114,7 +111,6 @@ Command *Command::CopyFrom(const Command *source)
     return this;
 }
 
-// From src/Game/0x00742060_Command_Destructor.cpp
 // FUNCTION: 0x00742060
 Command::~Command()
 {
@@ -125,21 +121,18 @@ Command::~Command()
     }
 }
 
-// From src/Game/0x00742080_Command_SetSequence.cpp
 // FUNCTION: 0x00742080
 void Command::SetSequence(unsigned short sequence)
 {
     this->sequence = sequence;
 }
 
-// From src/Game/0x00742090_Command_SetType.cpp
 // FUNCTION: 0x00742090
 void Command::SetType(unsigned char t)
 {
     type = t;
 }
 
-// From src/Game/0x007420A0_Command_operator.cpp
 // FUNCTION: 0x007420A0
 int Command::operator==(const Command &other) const
 {
@@ -170,7 +163,6 @@ int Command::operator==(const Command &other) const
     return 1;
 }
 
-// From src/Game/0x007420F0_Command_RespectsHoldPosition.cpp
 // FUNCTION: 0x007420F0
 int Command::RespectsHoldPosition()
 {
@@ -179,7 +171,6 @@ int Command::RespectsHoldPosition()
     return out;
 }
 
-// From src/Game/0x00742120_SubAction_SubAction.cpp
 // FUNCTION: 0x00742120
 SubAction::SubAction()
 {
@@ -193,7 +184,6 @@ SubAction::SubAction()
     data = 0;
 }
 
-// From src/Game/0x00742140_SubAction_Destructor.cpp
 // FUNCTION: 0x00742140
 SubAction::~SubAction()
 {
@@ -204,7 +194,6 @@ SubAction::~SubAction()
     }
 }
 
-// From src/Game/0x00742160_SubAction_GetProgress.cpp
 // FUNCTION: 0x00742160
 float SubAction::GetProgress()
 {
@@ -790,11 +779,10 @@ ECBase::ECString CCItem::GetIconName()
     return *icon.GetValueAddress();
 }
 
-// From src/Game/0x007439C0_Command_Write.cpp
 // FUNCTION: 0x007439C0
-int Command::Write(CResGFF *gff, unsigned int *a2, Gff4::BlockRef &a3)
+int Command::Write(CResGFF *gff, unsigned int *parentStruct, Gff4::BlockRef &structRef)
 {
-    Gff4::BlockRef *blk = &a3;
+    Gff4::BlockRef *blk = &structRef;
     if (blk->block != 0)
     {
         blk->SetUInt8(0x4152, type);
@@ -819,7 +807,7 @@ int Command::Write(CResGFF *gff, unsigned int *a2, Gff4::BlockRef &a3)
     else
     {
         unsigned int structIndex;
-        gff->AddStructField(&structIndex, a2, "CommandNode", 0x7594);
+        gff->AddStructField(&structIndex, parentStruct, "CommandNode", 0x7594);
         gff->WriteFieldBYTE(&structIndex, type, "CommandId");
         gff->WriteFieldWORD(&structIndex, sequence, "Id");
         gff->WriteFieldBYTE(&structIndex, (unsigned char)isStatic, "Static");
@@ -835,7 +823,6 @@ int Command::Write(CResGFF *gff, unsigned int *a2, Gff4::BlockRef &a3)
     return 1;
 }
 
-// From src/Game/0x00743B20_Command_GetIconName.cpp
 // FUNCTION: 0x00743B20
 ECBase::ECString Command::GetIconName()
 {
@@ -867,7 +854,6 @@ ECBase::ECString Command::GetIconName()
     return ECBase::ECString(L"");
 }
 
-// From src/Game/0x00743C70_SubAction_Write.cpp
 // FUNCTION: 0x00743C70
 void SubAction::Write(Gff4::BlockRef *structRef)
 {
@@ -1204,7 +1190,6 @@ int CSCommandHandler::PlayAnimationStart(Command *command, CCObject *object)
     return 0;
 }
 
-// From src/Game/0x00744A80_Command_GetDisplayName.cpp
 // FUNCTION: 0x00744A80
 LocString Command::GetDisplayName()
 {
@@ -1237,7 +1222,6 @@ LocString Command::GetDisplayName()
     return LocString();
 }
 
-// From src/Game/0x00744DF0_Command_Read.cpp
 // FUNCTION: 0x00744DF0
 int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruct)
 {
@@ -1254,8 +1238,8 @@ int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruc
         if (blk->HasField(0x4156))
         {
             def = 0;
-            int v2 = blk->GetUInt8(0x4156, def);
-            playerIssued = v2;
+            int issued = blk->GetUInt8(0x4156, def);
+            playerIssued = issued;
         }
         Gff4::BlockRef child = blk->GetStructField(0x4155);
         if (child.block == 0)
@@ -1575,7 +1559,6 @@ int CSCommandHandler::UseObjectStart(Command *command, CCObject *object)
     return 0;
 }
 
-// From src/Game/0x00745A90_CommandPool_ReleaseAll.cpp
 // FUNCTION: 0x00745A90 ChunkPool<Command>::ReleaseAll
 
 // FUNCTION: 0x00745AE0
@@ -1612,7 +1595,6 @@ void CurrentActionQueue::ReleaseSubActions()
     }
 }
 
-// From src/Game/0x00745BA0_CommandPool_CommandPool.cpp
 // FUNCTION: 0x00745BA0 ChunkPool<Command>::~ChunkPool
 
 // FUNCTION: 0x00745C50
@@ -1661,7 +1643,6 @@ void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature)
 
 // FUNCTION: 0x00745DD0 CSCommandHandler::`scalar deleting destructor'
 
-// From src/App/0x00745DF0_CClientExoApp_AcquireTimeScale.cpp
 // FUNCTION: 0x00745DF0
 void CClientExoApp::AcquireTimeScale(unsigned int creatureId)
 {
@@ -1853,10 +1834,8 @@ applyDeathblow:
     return result;
 }
 
-// From src/Game/0x00746490_CommandPool_CommandPool.cpp
 // FUNCTION: 0x00746490 ChunkPool<Command>::ChunkPool
 
-// From src/Game/0x00746520_Command_BuildSaveTemplate.cpp
 // FUNCTION: 0x00746520
 int __cdecl Command::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
@@ -1869,7 +1848,6 @@ int __cdecl Command::BuildSaveTemplate(Gff4::RootedFile *builder)
     return builder->AddTemplate(&t);
 }
 
-// From src/Game/0x00746620_SubAction_BuildSaveTemplate.cpp
 // FUNCTION: 0x00746620
 int __cdecl SubAction::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
