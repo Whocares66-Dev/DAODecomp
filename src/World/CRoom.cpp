@@ -63,11 +63,11 @@ extern CClientExoApp *g_clientExoApp;
 extern const unsigned int DAT_00AF046C;
 
 // The exe calls these out of line.
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type); // 0x0063D330
+extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
 
 extern template void std::vector<int>::resize(size_type); // 0x005AE960
 
-template __declspec(noinline) void std::vector<Graphics::IBaseObject *>::resize(size_type); // 0x005AE960
+extern template void std::vector<Graphics::IBaseObject *>::resize(size_type); // 0x005AE960
 
 static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBaseObject **scene)
 {
