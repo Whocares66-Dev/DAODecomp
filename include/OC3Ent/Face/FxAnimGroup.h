@@ -28,6 +28,18 @@ class FxAnimGroup : public FxNamedObject
 
     FxArray<FxAnim> anims; // +0x8
 
+    __forceinline unsigned FindAnimIndex(const FxName &animation)
+    {
+        const unsigned count = anims.count;
+        for (unsigned index = 0; index < count; ++index)
+        {
+            FxAnim &candidate = anims[index];
+            if (candidate.name == animation)
+                return index;
+        }
+        return ~0u;
+    }
+
     // 0x00C4BD5C: the name FxActor::FxActor 0x00A0AF20 gives the actor's default
     // group; FxActor::Serialize 0x00A0AD00 moves the group of this name out of an
     // old archive's array into the default group.

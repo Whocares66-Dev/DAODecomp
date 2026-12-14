@@ -29,34 +29,6 @@ static FxObject *ReturnNullObject()
     return 0;
 }
 
-static inline bool EqualNames(FxName &name, const FxName &other)
-{
-    if (name.entry)
-        return *name.entry == *other.entry;
-    name.entry = FxName::NullName.entry;
-    return *name.entry == *other.entry;
-}
-
-static __forceinline FxAnim *FindAnim(FxActor *actor, const FxName &animation, const FxName &group)
-{
-    unsigned count = actor->animGroups.count;
-    unsigned index = actor->FindAnimGroupIndex(group, count);
-    if (index == ~0u)
-        return 0;
-    FxAnimGroup *g = actor->GetAnimGroup(index);
-    count = g->anims.count;
-    for (index = 0; index < count; ++index)
-    {
-        if (EqualNames(g->anims.data[index].name, animation))
-        {
-            if (index != ~0u)
-                return &g->anims.data[index];
-            break;
-        }
-    }
-    return 0;
-}
-
 // FUNCTION: 0x00A0B820
 FxActorInstancePlaybackState::FxActorInstancePlaybackState()
 {
@@ -148,8 +120,7 @@ int FxActorInstance::Tick(double time, float position)
                 for (j = 0; j < n; j++)
                 {
                     FxName &name = nodes->data[j].bone.name;
-                    bool equal = EqualNames(name, pair.name);
-                    if (equal)
+                    if (name == pair.name)
                     {
                         if (j != 0xffffffff)
                             nodes->data[j].weight = value;
@@ -303,7 +274,7 @@ bool FxActorInstance::PlayAnim(const FxName &animation, const FxName &group, boo
     playback.startOffset = -2147483648.0f;
     playback.ignoreNegativeTime = 0;
     playback.state = 2;
-    playback.anim = FindAnim(a, animation, group);
+    playback.anim = a->FindAnim(animation, group);
     if (playback.anim)
     {
         playback.group = group;
@@ -337,8 +308,7 @@ void FxActorInstance::PlayAnimAt(const FxName &group, const FxName &animation, f
             for (j = 0; j < n; j++)
             {
                 FxName &name = nodes->bones.data[j].bone.name;
-                bool equal = EqualNames(name, pair.name);
-                if (equal)
+                if (name == pair.name)
                 {
                     if (j != 0xffffffff)
                         nodes->bones.data[j].weight = value;

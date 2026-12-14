@@ -524,26 +524,6 @@ FacialAnimation::FacialAnimationPlayer::~FacialAnimationPlayer()
     poses.Clear(false);
 }
 
-static __forceinline FxAnim *FindAnim(FxActor *actor, const FxName &animation, const FxName &group)
-{
-    unsigned index = actor->FindAnimGroupIndex(group, actor->animGroups.count);
-    if (index == ~0u)
-        return 0;
-    FxAnimGroup *g = actor->GetAnimGroup(index);
-    const unsigned count = g->anims.count;
-    for (index = 0; index < count; ++index)
-    {
-        FxAnim &candidate = g->anims.data[index];
-        if (candidate.name == animation)
-        {
-            if (index != ~0u)
-                return &g->anims.data[index];
-            break;
-        }
-    }
-    return 0;
-}
-
 // FUNCTION: 0x00850BB0
 bool FacialAnimation::FacialAnimationPlayer::SeekAnimation(ECBase::ECString *animArg, ECBase::ECString *groupArg,
                                                            double time, int level)
@@ -566,7 +546,7 @@ bool FacialAnimation::FacialAnimationPlayer::SeekAnimation(ECBase::ECString *ani
     float position = time;
     if (actorInstance->actor)
     {
-        FxAnim *track = FindAnim(actorInstance->actor, groupName, animName);
+        FxAnim *track = actorInstance->actor->FindAnim(groupName, animName);
         if (track)
         {
             float offset = track->startTime;
