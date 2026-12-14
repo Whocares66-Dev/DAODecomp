@@ -80,42 +80,42 @@ class ChunkManager : public IAreaLayout
     static unsigned int s_globalFlags;
     static const double s_viewerJumpDistanceSquared;
 
-    Multithreading::Mutex mutex4B0; // +0x4B0
+    Multithreading::Mutex pendingRoomsMutex; // +0x4B0
     // +0x4D0: the ids of the rooms waiting to load (AddPendingRoom 0x005C9A50:
-    // IndexOf, then push_back of room+0x14, under mutex4B0); ECDynArray<unsigned
+    // IndexOf, then push_back of room+0x14, under pendingRoomsMutex); ECDynArray<unsigned
     // int>(0) 0x0040D610 in the constructor
-    ECBase::ECDynArray<unsigned int> field4D0;
+    ECBase::ECDynArray<unsigned int> pendingRoomIds;
     Graphics::ISceneInstance *scene; // +0x4E0
     // +0x4E4: the streaming policy, ILayoutPolicy::Create(4, 20.0, 120.0) in
     // LoadInteriorRooms (0x005C8FF9, stored at 0x005C8FFE), deleted through its
     // slot 0 there and in LoadExteriorChunks (0x005C8E68); UpdateRoomState
     // 0x005C8430 calls its slot 1 (Decide)
-    ILayoutPolicy *listener4E4;
+    ILayoutPolicy *layoutPolicy;
     // +0x4E8: the viewers (structs.csv); the layout update reads each one's
     // active flag (+0x20) and position (+0x10), EC::ChunkViewer's
     ECBase::ECDynArray<EC::ChunkViewer *> viewers;
     // +0x4F8: the active viewers, refilled from viewers by SetViewer (0x005C9968
     // Clear, 0x005C998B push_back of each one whose +0x20 is set)
-    ECBase::ECDynArray<EC::ChunkViewer *> field4F8;
-    ILayoutPolicy *f508;                               // +0x508
-    EC::ChunkViewer *f50C;                             // +0x50C
-    bool flag510;                                      // +0x510
-    Math::Vector4f field520;                           // +0x520 structs.csv (movaps [esi+0x520] in
-                                                       // Initialize, 0x005C970A)
-    IRoomLayout *layoutChunk;                          // +0x530 structs.csv
-    GraphicsStructures::SpeedTreeLibrary *f534;        // +0x534 structs.csv
-    Graphics::IBaseObject *scene538;                   // +0x538: the skydome (LoadSkydome calls
-                                                       // IBaseObject::SetFlagBits)
-    GraphicsStructures::CSpeedTreeWind *speedTreeWind; // +0x53C structs.csv
-    int f540;                                          // +0x540 structs.csv
-    Math::Vector4f streamPoint;                        // +0x550 structs.csv
-    bool useViewers;                                   // +0x560 structs.csv
-    unsigned char f561;         // +0x561: copied from EclipseGame::f258 without a bool conversion
-    Math::Vector4f lodPosition; // +0x570
-    bool f580;                  // +0x580 structs.csv
-    bool f581;                  // +0x581 structs.csv
-    unsigned char f582;         // +0x582 structs.csv
-    bool f583;                  // +0x583 structs.csv
-    bool f584;                  // +0x584 structs.csv
+    ECBase::ECDynArray<EC::ChunkViewer *> activeViewers;
+    ILayoutPolicy *f508;                                    // +0x508
+    EC::ChunkViewer *f50C;                                  // +0x50C
+    bool initialized;                                       // +0x510
+    Math::Vector4f field520;                                // +0x520 structs.csv (movaps [esi+0x520] in
+                                                            // Initialize, 0x005C970A)
+    IRoomLayout *layoutChunk;                               // +0x530 structs.csv
+    GraphicsStructures::SpeedTreeLibrary *speedTreeLibrary; // +0x534 structs.csv
+    Graphics::IBaseObject *skydomeObject;                   // +0x538: the skydome (LoadSkydome calls
+                                                            // IBaseObject::SetFlagBits)
+    GraphicsStructures::CSpeedTreeWind *speedTreeWind;      // +0x53C structs.csv
+    int lastUpdateTicks;                                    // +0x540 structs.csv
+    Math::Vector4f streamPoint;                             // +0x550 structs.csv
+    bool useViewers;                                        // +0x560 structs.csv
+    unsigned char forceFullDetail;      // +0x561: copied from EclipseGame::f258 without a bool conversion
+    Math::Vector4f lodPosition;         // +0x570
+    bool useLodPosition;                // +0x580 structs.csv
+    bool teleportLoading;               // +0x581 structs.csv
+    unsigned char pausedBeforeTeleport; // +0x582 structs.csv
+    bool loadingSceneShown;             // +0x583 structs.csv
+    bool lodUpdateDone;                 // +0x584 structs.csv
 };
 } // namespace EC

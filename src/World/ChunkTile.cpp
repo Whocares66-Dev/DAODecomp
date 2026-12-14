@@ -221,7 +221,7 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
 {
     if ((treeForestFlags & 1) == 0)
     {
-        GraphicsStructures::SpeedTreeLibrary *tree = mgr->f534;
+        GraphicsStructures::SpeedTreeLibrary *tree = mgr->speedTreeLibrary;
         if (tree != 0)
         {
             if (collisionTreeForest == 0)
@@ -595,7 +595,7 @@ void ChunkTile::PlaceModel(Graphics::IBaseObject *model, ChunkManager *layout, b
 // FUNCTION: 0x005CCBC0
 void ChunkTile::SetDetail(int d, ChunkManager *layout, bool block)
 {
-    if (layout != 0 && layout->f561 != 0)
+    if (layout != 0 && layout->forceFullDetail != 0)
     {
         d = 0;
     }
@@ -730,7 +730,7 @@ void ChunkTile::ChooseDetail(const Math::Vector4f *pos, ChunkManager *layout)
         break;
     }
     }
-    if (layout->f580 != 0 && detailIndex == 1)
+    if (layout->useLodPosition != 0 && detailIndex == 1)
     {
         const Math::Vector4f &t = layout->lodPosition;
         const Vector3f lodPosition(t.x, t.y, t.z);
@@ -740,7 +740,7 @@ void ChunkTile::ChooseDetail(const Math::Vector4f *pos, ChunkManager *layout)
             detailIndex = 0;
         }
     }
-    if (layout->f581 != 0)
+    if (layout->teleportLoading != 0)
     {
         block = false;
     }

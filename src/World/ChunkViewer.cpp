@@ -13,7 +13,7 @@ void EC::ChunkViewer::DecideRoomState(ChunkManager *layout, IRoomLayout *room, i
     ILayoutPolicy *d = decider;
     if (d == 0)
     {
-        d = layout->listener4E4;
+        d = layout->layoutPolicy;
     }
     if (room != 0 && d != 0 && active)
     {
@@ -24,7 +24,7 @@ void EC::ChunkViewer::DecideRoomState(ChunkManager *layout, IRoomLayout *room, i
 }
 
 // FUNCTION: 0x005D3F00
-EC::ChunkViewer::ChunkViewer(ILayoutPolicy * id) : decider(id), position(0.0f, 0.0f, 0.0f)
+EC::ChunkViewer::ChunkViewer(ILayoutPolicy *id) : decider(id), position(0.0f, 0.0f, 0.0f)
 {
     active = false;
 }

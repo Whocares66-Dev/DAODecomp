@@ -172,9 +172,9 @@ void __cdecl EC::ChunkManager::ClearGlobalFlags(unsigned int bits)
 void EC::ChunkManager::UpdateRoomState(IRoomLayout *room, ChunkViewer **, int)
 {
     int state = 1;
-    if (listener4E4 != 0)
+    if (layoutPolicy != 0)
     {
-        listener4E4->Decide(this, 0, room, &state);
+        layoutPolicy->Decide(this, 0, room, &state);
     }
     room->SetState(state, this, 0);
 }
@@ -243,7 +243,7 @@ void Core::PointerArray::DeleteAll()
 // FUNCTION: 0x005C8670
 void EC::ChunkManager::Unload()
 {
-    if (flag510)
+    if (initialized)
     {
         if (speedTreeWind != 0)
         {
@@ -255,16 +255,16 @@ void EC::ChunkManager::Unload()
             }
             speedTreeWind = 0;
         }
-        Graphics::IBaseObject *skydome = scene538;
+        Graphics::IBaseObject *skydome = skydomeObject;
         if (skydome != 0)
         {
             scene->RemoveObject(skydome, false);
-            skydome = scene538;
+            skydome = skydomeObject;
             if (skydome != 0)
             {
                 delete skydome;
             }
-            scene538 = 0;
+            skydomeObject = 0;
         }
         IRoomLayout *chunk = layoutChunk;
         if (chunk != 0)
@@ -288,17 +288,17 @@ void EC::ChunkManager::Unload()
             }
         }
         rooms.DeleteAll();
-        if (f534 != 0)
+        if (speedTreeLibrary != 0)
         {
-            delete f534;
-            f534 = 0;
+            delete speedTreeLibrary;
+            speedTreeLibrary = 0;
         }
-        if (listener4E4 != 0)
+        if (layoutPolicy != 0)
         {
-            delete listener4E4;
-            listener4E4 = 0;
+            delete layoutPolicy;
+            layoutPolicy = 0;
         }
-        flag510 = false;
+        initialized = false;
     }
 }
 
@@ -349,16 +349,16 @@ void EC::ChunkManager::LoadWind()
 // FUNCTION: 0x005C88E0
 void EC::ChunkManager::LoadSkydome()
 {
-    if (scene538 == 0)
+    if (skydomeObject == 0)
     {
         const ECBase::ECString &modelName = skydomeModel;
         if (modelName.empty())
             return;
-        scene538 = CreateSkydome(modelName, L"Skydome");
-        if (scene538 != 0)
+        skydomeObject = CreateSkydome(modelName, L"Skydome");
+        if (skydomeObject != 0)
         {
-            scene538->SetFlagBits(0x1000);
-            scene->AddObject(scene538, true);
+            skydomeObject->SetFlagBits(0x1000);
+            scene->AddObject(skydomeObject, true);
         }
     }
 }
@@ -366,14 +366,14 @@ void EC::ChunkManager::LoadSkydome()
 // FUNCTION: 0x005C89B0
 void EC::ChunkManager::LoadTrees()
 {
-    if (!f534->IsAcceptingTrees())
+    if (!speedTreeLibrary->IsAcceptingTrees())
     {
         return;
     }
     const int count = GetTreeControllerCount();
-    if (f534 == 0)
+    if (speedTreeLibrary == 0)
     {
-        f534 = new GraphicsStructures::SpeedTreeLibrary();
+        speedTreeLibrary = new GraphicsStructures::SpeedTreeLibrary();
     }
     GraphicsStructures::CSpeedTreeWind *wind = speedTreeWind;
     GraphicsStructures::WindSettings settings;
@@ -395,7 +395,7 @@ void EC::ChunkManager::LoadTrees()
         wind->GetGustStrengthMinMax(&settings.gustStrengthMin, &settings.gustStrengthMax);
         settings.gustFrequency = wind->GetGustFrequency();
     }
-    f534->LoadWinds(&settings);
+    speedTreeLibrary->LoadWinds(&settings);
     ProfileLoadTag(10);
     int i = 0;
     if (count > 0)
@@ -403,12 +403,12 @@ void EC::ChunkManager::LoadTrees()
         do
         {
             ECBase::ECString *tree = GetTreeController(i);
-            f534->AddTree(*tree, -1.0f, -1.0f);
+            speedTreeLibrary->AddTree(*tree, -1.0f, -1.0f);
             ++i;
         } while (i < count);
     }
     ProfileLoadTag(10);
-    f534->FinishLoading();
+    speedTreeLibrary->FinishLoading();
     float sun[4] = {0.0f, 0.0f, 0.0f, 1.0f};
     float diffuseColor[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     float figure[4] = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -486,11 +486,11 @@ IRoomLayout *EC::ChunkManager::NewRoom(int index, int roomId)
 // FUNCTION: 0x005C8E50
 void EC::ChunkManager::LoadExteriorChunks()
 {
-    if (listener4E4)
+    if (layoutPolicy)
     {
-        delete listener4E4;
+        delete layoutPolicy;
     }
-    listener4E4 = 0;
+    layoutPolicy = 0;
     const int columns = chunkColumnCount;
     const int rows = chunkRowCount;
     if (columns <= 0 || rows <= 0)
@@ -525,11 +525,11 @@ void EC::ChunkManager::LoadExteriorChunks()
 // FUNCTION: 0x005C8F90
 void EC::ChunkManager::LoadInteriorRooms()
 {
-    if (listener4E4 != 0)
+    if (layoutPolicy != 0)
     {
-        delete listener4E4;
+        delete layoutPolicy;
     }
-    listener4E4 = ILayoutPolicy::Create(4, 20.0, 120.0);
+    layoutPolicy = ILayoutPolicy::Create(4, 20.0, 120.0);
     unsigned int count = this->GetRoomCount();
     if (count > 0)
     {
@@ -570,9 +570,9 @@ void EC::ChunkManager::LoadInteriorRooms()
 // FUNCTION: 0x005C9170
 bool EC::ChunkManager::HasPendingRooms()
 {
-    mutex4B0.Lock(-1);
-    bool result = !field4D0.IsEmpty();
-    mutex4B0.Unlock();
+    pendingRoomsMutex.Lock(-1);
+    bool result = !pendingRoomIds.IsEmpty();
+    pendingRoomsMutex.Unlock();
     return result;
 }
 
@@ -585,9 +585,9 @@ template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBuffe
 // FUNCTION: 0x005C92B0
 void EC::ChunkManager::RemovePendingRoom(IRoomLayout *room)
 {
-    mutex4B0.Lock(-1);
-    field4D0.RemoveValue(room->roomId);
-    mutex4B0.Unlock();
+    pendingRoomsMutex.Lock(-1);
+    pendingRoomIds.RemoveValue(room->roomId);
+    pendingRoomsMutex.Unlock();
 }
 
 // FUNCTION: 0x005C9690
@@ -595,20 +595,20 @@ void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
 {
     EclipseGame *game = GetEclipseGame();
     unsigned char enabled = game->f258;
-    f561 = enabled;
+    forceFullDetail = enabled;
     this->scene = scene;
     s_instance = this;
     viewers.ReserveIfAboveSize(3);
-    field4F8.ReserveIfAboveSize(2);
+    activeViewers.ReserveIfAboveSize(2);
     Math::Vector4f zero(0.0f, 0.0f, 0.0f);
     _mm_store_ps(&field520.x, zero.v);
-    listener4E4 = 0;
+    layoutPolicy = 0;
     this->scene->SetLayout(this);
     int type = layoutType;
     if (type == 1)
     {
         SpeedTree::SetAllocator();
-        f534 = new GraphicsStructures::SpeedTreeLibrary();
+        speedTreeLibrary = new GraphicsStructures::SpeedTreeLibrary();
         LoadExteriorChunks();
     }
     else
@@ -616,13 +616,13 @@ void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
         LoadInteriorRooms();
     }
     this->scene->umbraScene->cutoffEnabled = cutoffSystemEnabled;
-    flag510 = true;
+    initialized = true;
 }
 
 // FUNCTION: 0x005C97F0
 void EC::ChunkManager::SetViewer(ChunkViewer *viewer)
 {
-    if (!f581 && g_clientExoApp->GetGameMode() == ScriptConst::GM_EXPLORE && !viewers.IsEmpty())
+    if (!teleportLoading && g_clientExoApp->GetGameMode() == ScriptConst::GM_EXPLORE && !viewers.IsEmpty())
     {
         Math::Vector4f next;
         Math::Vector4f previous;
@@ -636,11 +636,11 @@ void EC::ChunkManager::SetViewer(ChunkViewer *viewer)
         float distanceSquared = Math::Vector4f::DistanceSquared(&next, &previous);
         if (s_viewerJumpDistanceSquared < distanceSquared)
         {
-            f583 = false;
-            f581 = true;
+            loadingSceneShown = false;
+            teleportLoading = true;
             g_chunkTeleportLoading = 1;
-            f584 = false;
-            f582 = g_clientExoApp->pausedFlag.Get();
+            lodUpdateDone = false;
+            pausedBeforeTeleport = g_clientExoApp->pausedFlag.Get();
             g_clientExoApp->SetPaused(true, false);
         }
     }
@@ -662,22 +662,22 @@ void EC::ChunkManager::UpdateRoomStates()
 {
     unsigned int count = viewers.size();
     EC::ChunkViewer **viewerData = FirstViewer(viewers);
-    field4F8.Clear(false);
+    activeViewers.Clear(false);
     for (unsigned int i = 0; i < count; ++i)
     {
         EC::ChunkViewer *viewer = viewerData[i];
         if (viewer->active)
         {
-            field4F8.push_back(viewer);
+            activeViewers.push_back(viewer);
             viewer->Update(this);
         }
     }
 
-    count = field4F8.size();
+    count = activeViewers.size();
     unsigned int roomCount = rooms.Size();
     unsigned int j = 0;
     IRoomLayout **roomData = rooms.GetData();
-    EC::ChunkViewer **activeData = FirstViewer(field4F8);
+    EC::ChunkViewer **activeData = FirstViewer(activeViewers);
     for (; j < roomCount; ++j)
     {
         IRoomLayout *room = roomData[j];
@@ -691,11 +691,11 @@ void EC::ChunkManager::UpdateRoomStates()
 // FUNCTION: 0x005C9A50
 void EC::ChunkManager::AddPendingRoom(IRoomLayout *room)
 {
-    mutex4B0.Lock(-1);
+    pendingRoomsMutex.Lock(-1);
     unsigned int roomId = room->roomId;
-    if (field4D0.IndexOf(roomId) == -1)
-        field4D0.push_back(roomId);
-    mutex4B0.Unlock();
+    if (pendingRoomIds.IndexOf(roomId) == -1)
+        pendingRoomIds.push_back(roomId);
+    pendingRoomsMutex.Unlock();
 }
 
 // FUNCTION: 0x005C9AA0
@@ -738,10 +738,11 @@ inline IAreaLayout::~IAreaLayout()
 // From src/World/0x005C9FD0_EC_ChunkManager_ChunkManager.cpp
 // FUNCTION: 0x005C9FD0
 EC::ChunkManager::ChunkManager()
-    : mutex4B0(true, 0), field4D0(0), scene(0), listener4E4(0), viewers(0), field4F8(0), f508(0), f50C(0),
-      flag510(false), field520(0, 0, 0), layoutChunk(0), f534(0), scene538(0), speedTreeWind(0), f540(0),
-      streamPoint(0, 0, 0), useViewers(true), f561(false), lodPosition(0, 0, 0), f580(false), f581(false), f582(0),
-      f583(false), f584(false)
+    : pendingRoomsMutex(true, 0), pendingRoomIds(0), scene(0), layoutPolicy(0), viewers(0), activeViewers(0), f508(0),
+      f50C(0), initialized(false), field520(0, 0, 0), layoutChunk(0), speedTreeLibrary(0), skydomeObject(0),
+      speedTreeWind(0), lastUpdateTicks(0), streamPoint(0, 0, 0), useViewers(true), forceFullDetail(false),
+      lodPosition(0, 0, 0), useLodPosition(false), teleportLoading(false), pausedBeforeTeleport(0),
+      loadingSceneShown(false), lodUpdateDone(false)
 {
 }
 
@@ -755,7 +756,7 @@ inline IRoomLayout *EC::ChunkManager::GetLayoutChunk()
 // FUNCTION: 0x005CA110
 inline EC::ChunkManager::~ChunkManager()
 {
-    bool loaded = flag510;
+    bool loaded = initialized;
     if (loaded)
     {
         Unload();
@@ -791,29 +792,29 @@ void EC::ChunkManager::Update()
 {
     s_instance = this;
     const unsigned int now = GetTickCount();
-    const unsigned int elapsedMs = now - f540;
+    const unsigned int elapsedMs = now - lastUpdateTicks;
     const float dt = (elapsedMs * 0.001f) > 0.1f ? 0.1f : (elapsedMs * 0.001f);
-    f540 = now;
-    if (!flag510 || !AreaLayout::Update::s_treeUpdateEnabled)
+    lastUpdateTicks = now;
+    if (!initialized || !AreaLayout::Update::s_treeUpdateEnabled)
         return;
 
-    if (f534)
+    if (speedTreeLibrary)
     {
-        f534->UpdateModels();
+        speedTreeLibrary->UpdateModels();
         if (!g_clientExoApp->pausedFlag.Get())
         {
             if (GetEclipseGame())
             {
-                f534->UpdateWinds(GetGameTimer(GetEclipseGame())->GetDeltaSeconds());
+                speedTreeLibrary->UpdateWinds(GetGameTimer(GetEclipseGame())->GetDeltaSeconds());
             }
             else
             {
-                f534->UpdateWinds(dt);
+                speedTreeLibrary->UpdateWinds(dt);
             }
         }
     }
 
-    if (!f580)
+    if (!useLodPosition)
     {
         const Math::Vector4f *point = &streamPoint;
         Math::Vector4f previousPosition(point->x, point->y, point->z);
@@ -836,14 +837,14 @@ void EC::ChunkManager::Update()
             if (camera)
                 camera->GetPosition(&streamPoint.x);
         }
-        if (!f581 && !g_clientExoApp->GetGameMode() &&
+        if (!teleportLoading && !g_clientExoApp->GetGameMode() &&
             Math::Vector4f::DistanceSquared(&previousPosition, &streamPoint) > s_viewerJumpDistanceSquared)
         {
-            f583 = false;
-            f581 = true;
+            loadingSceneShown = false;
+            teleportLoading = true;
             g_chunkTeleportLoading = 1;
-            f584 = false;
-            f582 = g_clientExoApp->pausedFlag.Get();
+            lodUpdateDone = false;
+            pausedBeforeTeleport = g_clientExoApp->pausedFlag.Get();
             g_clientExoApp->SetPaused(true, false);
         }
     }
@@ -893,12 +894,12 @@ void EC::ChunkManager::Update()
         UpdateRoomStates();
     }
 
-    if (f581)
+    if (teleportLoading)
     {
-        if (!f584)
+        if (!lodUpdateDone)
         {
             g_lodManager.Update(1000.0f);
-            f584 = true;
+            lodUpdateDone = true;
         }
         // CountPendingRooms calls virtuals, so read the selected value again.
         const unsigned char lodPending = g_lodManager.updatePending;
@@ -910,21 +911,21 @@ void EC::ChunkManager::Update()
         }
         else
             pending = CountPendingRooms();
-        if (!f583 && pending > 0)
+        if (!loadingSceneShown && pending > 0)
         {
             g_clientExoApp->guiSystem->ShowScene(ScriptConst::GUI_LIGHT_LOADING);
-            f583 = true;
+            loadingSceneShown = true;
         }
         if (!pending)
         {
-            f581 = false;
+            teleportLoading = false;
             g_chunkTeleportLoading = 0;
-            if (f583)
+            if (loadingSceneShown)
             {
                 g_clientExoApp->guiSystem->CloseScene(ScriptConst::GUI_LIGHT_LOADING);
-                f583 = false;
+                loadingSceneShown = false;
             }
-            if (!f582)
+            if (!pausedBeforeTeleport)
                 g_clientExoApp->SetPaused(false, false);
         }
     }
@@ -933,7 +934,7 @@ void EC::ChunkManager::Update()
 // FUNCTION: 0x005CA590
 void EC::ChunkManager::LoadStatic(const Math::Vector4f &viewPoint)
 {
-    if (flag510 == 1)
+    if (initialized == 1)
     {
         LoadSkydome();
         LoadWind();

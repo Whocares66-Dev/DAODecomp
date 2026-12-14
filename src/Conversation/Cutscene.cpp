@@ -6573,7 +6573,7 @@ CutscenePlayer::~CutscenePlayer()
         if (manager)
         {
             manager->useViewers = true;
-            manager->f580 = false;
+            manager->useLodPosition = false;
         }
     }
     if (g_clientExoApp)
@@ -7169,7 +7169,7 @@ bool CutscenePlayer::Update(float dt)
         if (area && area->chunkManager)
         {
             area->chunkManager->useViewers = false;
-            AreaChunkManager(area)->f580 = true;
+            AreaChunkManager(area)->useLodPosition = true;
         }
         for (unsigned int i = 0; i < actors.size(); ++i)
         {
