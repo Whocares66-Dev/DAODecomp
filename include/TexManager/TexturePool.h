@@ -52,9 +52,9 @@ class TexturePool
     ECBase::ECDynArray<Spec> specs; // +0x00
     int unk10;                      // +0x10
     ShapeTable shapes;              // +0x14
-    Multithreading::Mutex mutex;    // +0x44 structs.csv
+    Multithreading::Mutex mutex;    // +0x44
     int pooledSystemBytes;          // +0x64
-    int pooledBytes;                // +0x68 structs.csv
-    int freeCount;                  // +0x6C structs.csv
+    int pooledBytes;                // +0x68
+    int freeCount;                  // +0x6C
 };
 } // namespace TexManager
