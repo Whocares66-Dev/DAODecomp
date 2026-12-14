@@ -411,16 +411,14 @@ void __cdecl TelemApiUpdate(TelemApiRef *ref)
     }
 }
 
-static __forceinline bool IsValidTag(unsigned tag)
-{
-    return IS_ALNUM(static_cast<char>(tag >> 24)) && IS_ALNUM(static_cast<char>(tag >> 16)) &&
-           IS_ALNUM(static_cast<char>(tag >> 8)) && IS_ALNUM(static_cast<char>(tag));
-}
+#define IS_VALID_TAG(tag)                                                                                              \
+    (IS_ALNUM((char)((unsigned)(tag) >> 24)) && IS_ALNUM((char)((unsigned)(tag) >> 16)) &&                             \
+     IS_ALNUM((char)((unsigned)(tag) >> 8)) && IS_ALNUM((char)(tag)))
 
 // FUNCTION: 0x00445A70
 void __cdecl TelemApiEvent(TelemApiRef *ref, int module, int group, const char *text)
 {
-    if (ref != 0 && IsValidTag(module) && IsValidTag(group) && TelemApiFilterAllows(ref, module, group) == 1)
+    if (ref != 0 && IS_VALID_TAG(module) && IS_VALID_TAG(group) && TelemApiFilterAllows(ref, module, group) == 1)
     {
         TelemRecord record;
         memset(&record, 0, sizeof(record));
