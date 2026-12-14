@@ -11,6 +11,7 @@
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/MaterialObjectManager.h"
+#include "Graphics/PrimitiveType.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/VertexRenderStream.h"
 #include "Math/MathPi.h"
@@ -427,17 +428,6 @@ void __cdecl ShutdownPrimitives()
     g_primitiveDebugScene = 0;
 }
 
-// These values index D3DGraphicsDriver::s_primitiveTypeToD3D.
-enum PrimitiveTopology
-{
-    TriangleList,
-    TriangleStrip,
-    TriangleFan,
-    LineList,
-    LineStrip,
-    PointList
-};
-
 // The primitive meshes use a FLOAT3 position followed by a packed D3DCOLOR.
 struct PrimitiveVertex
 {
@@ -542,7 +532,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     fillChunk->vertexSize = sizeof(PrimitiveVertex);
     fillChunk->storedVertexCount = triCount;
     fillChunk->indexCount = triCount * 3;
-    fillChunk->primitiveType = TriangleList;
+    fillChunk->primitiveType = Graphics::PrimitiveTriangleList;
     fillChunk->indexFormat = Index32;
     fillChunk->baseVertex = 0;
     fillChunk->vertexByteOffset = 0;
@@ -556,7 +546,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     lineChunk->vertexSize = sizeof(PrimitiveVertex);
     lineChunk->storedVertexCount = lineVertCount;
     lineChunk->indexCount = lineVertCount;
-    lineChunk->primitiveType = LineStrip;
+    lineChunk->primitiveType = Graphics::PrimitiveLineStrip;
     lineChunk->indexFormat = Index32;
     lineChunk->baseVertex = 0;
     lineChunk->vertexByteOffset = 0;
@@ -722,7 +712,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     bottomChunk->vertexSize = sizeof(PrimitiveVertex);
     bottomChunk->storedVertexCount = g_primitiveSegments * rings;
     bottomChunk->indexCount = g_primitiveSegments * rings * 3;
-    bottomChunk->primitiveType = TriangleList;
+    bottomChunk->primitiveType = Graphics::PrimitiveTriangleList;
     bottomChunk->indexFormat = Index16;
     bottomChunk->baseVertex = 0;
     bottomChunk->vertexByteOffset = 0;
@@ -738,7 +728,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         topChunk->vertexSize = sizeof(PrimitiveVertex);
         topChunk->storedVertexCount = g_primitiveSegments * rings;
         topChunk->indexCount = g_primitiveSegments * rings * 3;
-        topChunk->primitiveType = TriangleList;
+        topChunk->primitiveType = Graphics::PrimitiveTriangleList;
         topChunk->indexFormat = Index16;
         topChunk->baseVertex = 0;
         topChunk->vertexByteOffset = 0;
@@ -756,7 +746,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         tubeChunk->vertexSize = sizeof(PrimitiveVertex);
         tubeChunk->storedVertexCount = g_primitiveSegments * 2;
         tubeChunk->indexCount = g_primitiveSegments * 6;
-        tubeChunk->primitiveType = TriangleList;
+        tubeChunk->primitiveType = Graphics::PrimitiveTriangleList;
         tubeChunk->indexFormat = Index16;
         tubeChunk->baseVertex = 0;
         tubeChunk->vertexByteOffset = 0;
@@ -815,20 +805,20 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     }
     switch (type)
     {
-    case TriangleList:
+    case Graphics::PrimitiveTriangleList:
         primitiveCount = indexCount / 3;
         break;
-    case TriangleStrip:
-    case TriangleFan:
+    case Graphics::PrimitiveTriangleStrip:
+    case Graphics::PrimitiveTriangleFan:
         primitiveCount = indexCount - 2;
         break;
-    case LineList:
+    case Graphics::PrimitiveLineList:
         primitiveCount = indexCount / 2;
         break;
-    case LineStrip:
+    case Graphics::PrimitiveLineStrip:
         primitiveCount = indexCount - 1;
         break;
-    case PointList:
+    case Graphics::PrimitivePointList:
         primitiveCount = indexCount;
         break;
     }
@@ -893,8 +883,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> CreateBoxMesh()
                                       1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
     static unsigned short s_boxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
                                               2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
-    return CreatePrimitiveMesh(TriangleList, s_boxVertices, sizeof(s_boxVertices) / sizeof(Vector3), s_boxIndices,
-                               sizeof(s_boxIndices) / sizeof(s_boxIndices[0]));
+    return CreatePrimitiveMesh(Graphics::PrimitiveTriangleList, s_boxVertices, sizeof(s_boxVertices) / sizeof(Vector3),
+                               s_boxIndices, sizeof(s_boxIndices) / sizeof(s_boxIndices[0]));
 }
 
 // FUNCTION: 0x00558B20
@@ -930,7 +920,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateConeMesh()
 
         } while (i < g_primitiveSegments);
     Multithreading::SynchSafePointer<ObjectBlueprint> result(0);
-    result = CreatePrimitiveMesh(TriangleList, vertices, vertexCount, indices, indexCount);
+    result = CreatePrimitiveMesh(Graphics::PrimitiveTriangleList, vertices, vertexCount, indices, indexCount);
     delete[] vertices;
     delete[] indices;
     return result;
@@ -977,7 +967,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCylinderMesh()
         } while (i < g_primitiveSegments);
     }
     Multithreading::SynchSafePointer<ObjectBlueprint> result(0);
-    result = CreatePrimitiveMesh(TriangleList, vertices, vertexCount, indices, indexCount);
+    result = CreatePrimitiveMesh(Graphics::PrimitiveTriangleList, vertices, vertexCount, indices, indexCount);
     delete[] vertices;
     delete[] indices;
     return result;
@@ -993,7 +983,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateSphereMesh()
     int indexCount = 0;
     BuildSphereMesh(&centre, 1.0f, g_primitiveSegments, &vertices, &vertexCount, &indices, &indexCount);
     Multithreading::SynchSafePointer<ObjectBlueprint> result(0);
-    result = CreatePrimitiveMesh(TriangleList, vertices, vertexCount, indices, indexCount);
+    result = CreatePrimitiveMesh(Graphics::PrimitiveTriangleList, vertices, vertexCount, indices, indexCount);
     delete[] vertices;
     delete[] indices;
     return result;
@@ -1018,7 +1008,10 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *font, 
 }
 
 unsigned short s_frameStamp = 1; // 0x00BF8510
-int s_primitiveTopologies[7] = {TriangleList, TriangleStrip, TriangleFan, LineList, LineStrip, LineStrip, PointList};
+int s_primitiveTopologies[7] = {Graphics::PrimitiveTriangleList, Graphics::PrimitiveTriangleStrip,
+                                Graphics::PrimitiveTriangleFan,  Graphics::PrimitiveLineList,
+                                Graphics::PrimitiveLineStrip,    Graphics::PrimitiveLineStrip,
+                                Graphics::PrimitivePointList};
 float s_primitivePointSize = 100.0f;
 
 // FUNCTION: 0x00559260
