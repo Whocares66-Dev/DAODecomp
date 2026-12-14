@@ -919,19 +919,6 @@ void GraphicsStructures::ObjectNodeEmitter::RemoveAt(unsigned int index,
 
 namespace
 {
-inline Vector3f Negated(const Vector3f &a)
-{
-    float x = -a.x;
-    float y = -a.y;
-    float z = -a.z;
-    return Vector3f(x, y, z);
-}
-
-inline Vector3f Scaled(const Vector3f &axis, float factor)
-{
-    return axis * factor;
-}
-
 inline const float *Coordinates(const Vector3f &point)
 {
     return &point.x;
@@ -979,8 +966,10 @@ void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
     Vector3f rowAxis(negSine, -cosine, 0.0f);
     float columnStep = blueprint->splat.width / (blueprint->splat.gridColumns - 1u);
     float rowStep = blueprint->splat.height / (blueprint->splat.gridRows - 1u);
-    Vector3f columnOrigin = Scaled(Negated(columnAxis), blueprint->splat.width * 0.5f);
-    Vector3f rowOrigin = Scaled(Negated(rowAxis), blueprint->splat.height * 0.5f);
+    const Vector3f negativeColumn = -columnAxis;
+    Vector3f columnOrigin = negativeColumn * (blueprint->splat.width * 0.5f);
+    const Vector3f negativeRow = -rowAxis;
+    Vector3f rowOrigin = negativeRow * (blueprint->splat.height * 0.5f);
 
     Array<Vector3f> points(0);
     points.SetSize(blueprint->splat.gridColumns * blueprint->splat.gridRows);
@@ -1008,11 +997,11 @@ void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
     }
     do
     {
-        const Vector3f scaled = Scaled(rowAxis, y);
+        const Vector3f scaled = y * rowAxis;
         const Vector3f row = scaled + (rowOrigin + Vector3f(particle->position.simd));
         for (unsigned x = 0; x < blueprint->splat.gridColumns; ++x, ++index)
         {
-            points[index] = (columnOrigin + Scaled(columnAxis, x)) + row;
+            points[index] = (columnOrigin + x * columnAxis) + row;
         }
     } while (++y < blueprint->splat.gridRows);
 gridDone:
