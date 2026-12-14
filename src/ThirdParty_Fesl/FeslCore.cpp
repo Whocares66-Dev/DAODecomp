@@ -3194,10 +3194,6 @@ static inline char Base64Fourth(char a)
 // FUNCTION: 0x00420510
 static void FUN_00420510(int count, const char *input, char *output)
 {
-    // HACK(0x00420510): A volatile read of the input pointer preserves VC8's register allocation
-    // and shift order in the base64 loop.
-    const char *volatile *ps = &input;
-    input = *ps;
     int len = strlen(output);
     char temp[2] = {0, 0};
     int i = 0;
@@ -3206,31 +3202,30 @@ static void FUN_00420510(int count, const char *input, char *output)
         if (!temp[1])
         {
             output[len - 4] = Base64First(temp[0]);
-            output[len - 3] = Base64Second(temp[0], input[i]);
-            output[len - 2] = Base64Third(input[i], input[i + 1]);
-            output[len - 1] = Base64Fourth(input[i + 1]);
+            output[len - 3] = Base64Second(temp[0], input[0]);
+            output[len - 2] = Base64Third(input[0], input[1]);
+            output[len - 1] = Base64Fourth(input[1]);
             i = 2;
-            count -= 2;
+            count -= i;
         }
         else
         {
             output[len - 4] = Base64First(temp[0]);
             output[len - 3] = Base64Second(temp[0], temp[1]);
-            output[len - 2] = Base64Third(temp[1], input[i]);
-            output[len - 1] = Base64Fourth(input[i]);
+            output[len - 2] = Base64Third(temp[1], input[0]);
+            output[len - 1] = Base64Fourth(input[0]);
             i = 1;
-            count -= 1;
+            count -= i;
         }
     }
-    while (count >= 3)
+    for (; count >= 3; len += 4, i += 3, count -= 3)
     {
         output[len] = Base64First(input[i]);
-        output[len + 1] = Base64Second(input[i], input[i + 1]);
-        output[len + 2] = Base64Third(input[i + 1], input[i + 2]);
+        const char secondByte = input[i + 1];
+        output[len + 1] = Base64Second(input[i], secondByte);
+        const char thirdByte = input[i + 2];
+        output[len + 2] = Base64Third(input[i + 1], thirdByte);
         output[len + 3] = Base64Fourth(input[i + 2]);
-        len += 4;
-        i += 3;
-        count -= 3;
     }
     switch (count)
     {
