@@ -413,7 +413,7 @@ void GAcquireInterface_AcquireDesc::RemoveHandlers(GWaitable::WaitHandler handle
 }
 
 // FUNCTION: 0x00417550
-GWaitable::GWaitable(bool enable) throw()
+GWaitable::GWaitable(bool enable)
 {
     SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
     HandlerArray *handlers;
@@ -687,22 +687,21 @@ SInt GSemaphore::GetValue() const
 }
 
 // FUNCTION: 0x004176F0
-GWaitable::~GWaitable() throw()
+GWaitable::~GWaitable()
 {
     if (pHandlers)
         pHandlers->Release();
 }
 
 // FUNCTION: 0x00417710
-GEvent::GEvent(bool setInitially, bool multiWait) throw()
-    : GWaitable(multiWait), StateMutex(true, false), StateWaitCondition()
+GEvent::GEvent(bool setInitially, bool multiWait) : GWaitable(multiWait), StateMutex(true, false), StateWaitCondition()
 {
     State = setInitially;
     Temporary = 0;
 }
 
 // FUNCTION: 0x00417760
-GEvent::~GEvent() throw()
+GEvent::~GEvent()
 {
 }
 
@@ -826,14 +825,14 @@ bool GSemaphore::TryAcquireCancel()
 }
 
 // FUNCTION: 0x004179D0
-GSemaphoreWaitableIncrement::GSemaphoreWaitableIncrement(GSemaphore *psemaphore, SInt count) throw()
+GSemaphoreWaitableIncrement::GSemaphoreWaitableIncrement(GSemaphore *psemaphore, SInt count)
     : GWaitable(1), pSemaphore(psemaphore), Count(count)
 {
     psemaphore->AddWaitHandler(GSemaphoreWaitableIncrement_SemaphoreHandler, this);
 }
 
 // FUNCTION: 0x00417A20
-GSemaphoreWaitableIncrement::~GSemaphoreWaitableIncrement() throw()
+GSemaphoreWaitableIncrement::~GSemaphoreWaitableIncrement()
 {
     pSemaphore->RemoveWaitHandler(GSemaphoreWaitableIncrement_SemaphoreHandler, this);
 }

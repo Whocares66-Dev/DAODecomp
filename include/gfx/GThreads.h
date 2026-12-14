@@ -128,11 +128,11 @@ class GWaitable : public GRefCountBase<GWaitable>
     HandlerArray *pHandlers;
 
   public:
-    GWaitable(bool enable) throw(); // 0x00417550
+    GWaitable(bool enable); // 0x00417550
 
-    GWaitable(bool enable, GRefCountImpl *pnormalImpl, GRefCountImpl *pnullImpl = 0) throw();
+    GWaitable(bool enable, GRefCountImpl *pnormalImpl, GRefCountImpl *pnullImpl = 0);
 
-    virtual ~GWaitable() throw(); // 0x004176F0
+    virtual ~GWaitable(); // 0x004176F0
 
     GEXPORT void CallWaitHandlers(); // 0x00417690
 
@@ -183,8 +183,8 @@ class GMutex : public GWaitable, public GAcquireInterface
     GMutexImpl *pImpl;
 
   public:
-    GEXPORT GMutex(bool recursive = 1, bool multiWait = 0) throw(); // 0x00418220
-    GEXPORT ~GMutex() throw();                                      // 0x004186D0
+    GEXPORT GMutex(bool recursive = 1, bool multiWait = 0); // 0x00418220
+    GEXPORT ~GMutex();                                      // 0x004186D0
 
     GEXPORT void Lock();    // 0x00418270
     GEXPORT bool TryLock(); // 0x00418280
@@ -226,8 +226,8 @@ class GWaitCondition
     GWaitConditionImpl *pImpl;
 
   public:
-    GEXPORT GWaitCondition() throw();  // 0x004185B0
-    GEXPORT ~GWaitCondition() throw(); // 0x00418710
+    GEXPORT GWaitCondition();  // 0x004185B0
+    GEXPORT ~GWaitCondition(); // 0x00418710
 
     GEXPORT bool Wait(GMutex *pmutex, UInt delay = GFC_WAIT_INFINITE); // 0x004185E0
 
@@ -247,8 +247,8 @@ class GEvent : public GWaitable, public GAcquireInterface
     GWaitCondition StateWaitCondition;
 
   public:
-    GEXPORT GEvent(bool setInitially = 0, bool multiWait = 0) throw(); // 0x00417710
-    GEXPORT ~GEvent() throw();                                         // 0x00417760
+    GEXPORT GEvent(bool setInitially = 0, bool multiWait = 0); // 0x00417710
+    GEXPORT ~GEvent();                                         // 0x00417760
 
     GEXPORT bool Wait(UInt delay = GFC_WAIT_INFINITE); // 0x00416F50
 
@@ -398,13 +398,13 @@ class GThread : public GWaitable, public GAcquireInterface
         Suspended = 2
     };
 
-    explicit GEXPORT GThread(UPInt stackSize = 128 * 1024, int processor = -1) throw(); // 0x00418AE0
+    explicit GEXPORT GThread(UPInt stackSize = 128 * 1024, int processor = -1); // 0x00418AE0
 
     GEXPORT GThread(ThreadFn threadFunction, void *userHandle = 0, UPInt stackSize = 128 * 1024,
                     int processor = -1, // 0x00418EE0
-                    ThreadState initialState = NotRunning) throw();
+                    ThreadState initialState = NotRunning);
 
-    GEXPORT virtual ~GThread() throw(); // 0x00418730
+    GEXPORT virtual ~GThread(); // 0x00418730
 
     GEXPORT static void FinishAllThreads(); // 0x00418D40
 

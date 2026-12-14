@@ -73,7 +73,7 @@ bool GMutexImpl::IsSignaled() const
 }
 
 // FUNCTION: 0x00418220
-GMutex::GMutex(bool recursiveArg, bool multiWaitArg) throw() : GWaitable(multiWaitArg)
+GMutex::GMutex(bool recursiveArg, bool multiWaitArg) : GWaitable(multiWaitArg)
 {
 
     pImpl = new GMutexImpl(this, recursiveArg);
@@ -320,7 +320,7 @@ void GWaitConditionImpl::NotifyAll()
 }
 
 // FUNCTION: 0x004185B0
-GWaitCondition::GWaitCondition() throw()
+GWaitCondition::GWaitCondition()
 {
     pImpl = new GWaitConditionImpl;
 }
@@ -351,19 +351,19 @@ SInt GThread::Run()
 }
 
 // FUNCTION: 0x004186D0
-GMutex::~GMutex() throw()
+GMutex::~GMutex()
 {
     delete pImpl;
 }
 
 // FUNCTION: 0x00418710
-GWaitCondition::~GWaitCondition() throw()
+GWaitCondition::~GWaitCondition()
 {
     delete pImpl;
 }
 
 // FUNCTION: 0x00418730
-GThread::~GThread() throw()
+GThread::~GThread()
 {
 
     CleanupSystemThread();
@@ -645,7 +645,7 @@ bool GMutex::TryAcquireCancel()
 }
 
 // FUNCTION: 0x00418AE0
-GThread::GThread(UPInt stackSizeArg, int rocessorArg) throw() : GWaitable(1)
+GThread::GThread(UPInt stackSizeArg, int rocessorArg) : GWaitable(1)
 {
 
     ThreadFlags = 0;
@@ -787,7 +787,7 @@ void GThread::Exit(SInt exitCodeArg)
 
 // FUNCTION: 0x00418EE0
 GThread::GThread(GThread::ThreadFn threadFunctionArg, void *userHandleArg, UPInt stackSizeArg, int rocessorArg,
-                 GThread::ThreadState initialStateArg) throw()
+                 GThread::ThreadState initialStateArg)
     : GWaitable(1)
 {
 
