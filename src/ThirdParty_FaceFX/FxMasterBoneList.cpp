@@ -230,14 +230,6 @@ static __forceinline BonePoseIterator EndBonePoses(FxFaceGraph *graph)
     return graph->nodes.data + graph->nodes.count;
 }
 
-static inline bool PoseNameMatches(const FxBone &posedBone, const FxName &other)
-{
-    if (posedBone.name.entry)
-        return *posedBone.name.entry == *other.entry;
-    posedBone.name.entry = FxName::NullName.entry;
-    return *posedBone.name.entry == *other.entry;
-}
-
 // Rebuilds this bone's poses, storing translation and scale relative to the base pose.
 // FUNCTION: 0x00A18F60
 void FxMasterBoneListEntry::LinkToFaceGraph(FxFaceGraph *graph, FxCompiledFaceGraph *compiled)
@@ -268,7 +260,8 @@ void FxMasterBoneListEntry::LinkToFaceGraph(FxFaceGraph *graph, FxCompiledFaceGr
         FxBonePoseNode *pose = static_cast<FxBonePoseNode *>(node);
         for (unsigned int i = 0, num = pose->bones.count; i < num; ++i)
         {
-            if (PoseNameMatches(pose->bones.data[i], bone.name))
+            const FxBone &posedBone = pose->bones[i];
+            if (posedBone.name == bone.name)
                 ++count;
         }
     }
@@ -279,7 +272,7 @@ void FxMasterBoneListEntry::LinkToFaceGraph(FxFaceGraph *graph, FxCompiledFaceGr
         FxBonePoseNode *node = static_cast<FxBonePoseNode *>(*current);
         for (unsigned int i = 0, num = node->bones.count; i < num; ++i)
         {
-            FxBone &posedBone = node->bones.data[i];
+            const FxBone &posedBone = node->bones[i];
             if (posedBone.name == bone.name)
             {
                 FxMasterBonePose pose(compiled->FindNodeIndex(node->name), posedBone.name,
