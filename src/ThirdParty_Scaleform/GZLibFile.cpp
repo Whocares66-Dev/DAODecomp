@@ -45,9 +45,9 @@ int GZLibFile::GetErrorCode()
 }
 
 // FUNCTION: 0x00916B60
-SInt GZLibFile::SkipBytes(SInt value)
+SInt GZLibFile::SkipBytes(SInt numBytes)
 {
-    return Seek(value, Seek_Cur);
+    return Seek(numBytes, Seek_Cur);
 }
 
 // FUNCTION: 0x00916B80
@@ -75,7 +75,7 @@ GZLibFileImpl::GZLibFileImpl(GFile *pin) throw()
     pIn = pin;
     InitialStreamPos = pin->Tell();
     LogicalStreamPos = 0;
-    AtEofFlag = 0;
+    AtEofFlag = false;
     ErrorCode = 0;
     Stream.zalloc = 0;
     Stream.zfree = 0;
@@ -315,20 +315,14 @@ bool GZLibFile::Close()
     GZLibFileImpl *s = pImpl;
     if (!s)
         return false;
-    if (static_cast<unsigned>(s->Stream.avail_in) > 0)
+    if (s->Stream.avail_in > 0)
     {
         int pos = s->pIn->Tell();
         s->pIn->Seek(pos - s->Stream.avail_in, Seek_Set);
     }
     int result = inflateEnd(&pImpl->Stream);
     pImpl->pIn->Close();
-    s = pImpl;
-    if (s)
-    {
-        if (s->pIn)
-            s->pIn->Release();
-        GMemory::Free(s);
-    }
+    delete pImpl;
     pImpl = 0;
     return result == Z_OK;
 }
@@ -339,19 +333,13 @@ GZLibFile::~GZLibFile() throw()
     GZLibFileImpl *s = pImpl;
     if (s)
     {
-        if (static_cast<unsigned>(s->Stream.avail_in) > 0)
+        if (s->Stream.avail_in > 0)
         {
             int pos = s->pIn->Tell();
             s->pIn->Seek(pos - s->Stream.avail_in, Seek_Set);
         }
         inflateEnd(&pImpl->Stream);
-        s = pImpl;
-        if (s)
-        {
-            if (s->pIn)
-                s->pIn->Release();
-            GMemory::Free(s);
-        }
+        delete pImpl;
     }
 }
 
