@@ -165,3 +165,11 @@
 # through a const object. Store::Store (0x007ED830) grew back from 796 to
 # 803 bytes after sorting the existing includes after GamePCH.h without
 # regard to case. Keeping Store.h first also produced the shorter function.
+# 2026-12-13. Adding FindAnimIndex to FxAnimGroup reversed the EDI and EBP
+# loads in FxAnim::Serialize (0x00A0D330 +0x2EC). Keep the lookup on FxActor
+# with FindAnim and pass the animation group by reference. Both callers match
+# and FxAnim.cpp no longer sees the extra declaration.
+# 2026-12-13. Adding ScriptVariable::resourceValue reversed the EBP and ESI
+# loads in FloatyLayer::Update (0x0063E5B0 +0x190). Pass the Floaty to
+# MessageCount and read targetObject there. All four call sites use that
+# member and this form matches with or without the resource pointer.
