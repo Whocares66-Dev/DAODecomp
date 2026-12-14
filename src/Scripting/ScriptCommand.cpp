@@ -16867,9 +16867,9 @@ int CVirtualMachineCommands::GETCLUSTERCENTER(int, int)
         for (unsigned int i = 0; i < count; ++i)
         {
             ClusterEntry &cluster = clusters[i];
-            FixedArray<unsigned int> &members = cluster.arr8;
-            FixedArray<unsigned char> &flags = cluster.buf10;
-            FixedArray<float> &distances = cluster.arr18;
+            FixedArray<unsigned int> &members = cluster.members;
+            FixedArray<unsigned char> &flags = cluster.friendlyFlags;
+            FixedArray<float> &distances = cluster.distances;
             members.Resize(count);
             flags.Resize(count);
             distances.Resize(count);
@@ -16894,7 +16894,7 @@ int CVirtualMachineCommands::GETCLUSTERCENTER(int, int)
                     distance = 0.0f;
                     // An earlier seed may already have measured this pair.
                     if (j < i)
-                        distance = *clusters[j].arr18.At(i);
+                        distance = *clusters[j].distances.At(i);
                     if (distance == 0.0f)
                     {
                         Math::Vector4f point;
@@ -16913,7 +16913,7 @@ int CVirtualMachineCommands::GETCLUSTERCENTER(int, int)
                         unsigned int member = members[k];
                         float separation;
                         if (member <= i)
-                            separation = clusters[member].arr18[j];
+                            separation = clusters[member].distances[j];
                         else
                         {
                             const CCCreature *other = creatures[member];
@@ -16961,9 +16961,9 @@ int CVirtualMachineCommands::GETCLUSTERCENTER(int, int)
             unsigned int enemyCount = cluster.memberCount - cluster.friendlyCount;
             for (unsigned int i = 0; i < cluster.memberCount; ++i)
             {
-                if (!*cluster.buf10.At(i))
+                if (!*cluster.friendlyFlags.At(i))
                 {
-                    CCCreature *member = creatures[cluster.arr8[i]];
+                    CCCreature *member = creatures[cluster.members[i]];
                     center.simd = _mm_add_ps(member->position.v, center.simd);
                 }
             }
