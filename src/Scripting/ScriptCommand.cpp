@@ -9566,37 +9566,37 @@ int CVirtualMachineCommands::GETPLOTNAME(int, int)
 // FUNCTION: 0x006604D0
 int CVirtualMachineCommands::GETCURRENTEFFECT(int, int)
 {
-    CGameEffect *b = 0;
-    CScriptEvent *ev = 0;
-    CGameObject *o = g_clientExoApp->GetGameObjectById(selfId);
-    if (o != 0)
+    CGameEffect *effect = 0;
+    CScriptEvent *event = 0;
+    CGameObject *object = g_clientExoApp->GetGameObjectById(selfId);
+    if (object != 0)
     {
-        if (o->AsObject() != 0)
+        if (object->AsObject() != 0)
         {
-            CCObject *p = o->AsObject();
+            CCObject *p = object->AsObject();
             if (p != 0)
-                ev = p->currentScriptEvent;
+                event = p->currentScriptEvent;
         }
-        else if (o->objectType == 4)
+        else if (object->objectType == 4)
         {
-            CCArea *p = o->AsArea();
+            CCArea *p = object->AsArea();
             if (p != 0)
-                ev = p->currentEvent;
+                event = p->currentEvent;
         }
-        else if (o->objectType == 3)
+        else if (object->objectType == 3)
         {
-            CCModule *p = o->AsModule();
+            CCModule *p = object->AsModule();
             if (p != 0)
-                ev = p->currentEvent;
+                event = p->currentEvent;
         }
-        if (ev != 0)
+        if (event != 0)
         {
-            int t = ev->type;
-            if (t == 0x21 || t == 0x22)
-                b = ev->GetAttachedEffect(0);
+            int eventType = event->type;
+            if (eventType == ScriptConst::EVENT_TYPE_APPLY_EFFECT || eventType == ScriptConst::EVENT_TYPE_REMOVE_EFFECT)
+                effect = event->GetAttachedEffect(0);
         }
     }
-    int r = g_pVirtualMachine->StackPushEngineStructure(StructureKind::Effect, b);
+    int r = g_pVirtualMachine->StackPushEngineStructure(StructureKind::Effect, effect);
     return r ? 0 : Scripting::VMError::StackOverflow;
 }
 
@@ -10225,7 +10225,7 @@ int CVirtualMachineCommands::SETACTIVE(int, int argc)
             int blend = len - obj->BlendLength(len, -2.0f);
             CDataArrays *d = new CDataArrays();
             d->SetInteger(0, blend);
-            cmd->SetType(0xd);
+            cmd->SetType(ScriptConst::COMMAND_TYPE_WAIT);
             cmd->data = d;
             cmd->isStatic = 1;
             obj->AddCommand(cmd, 1, -1);
@@ -10242,7 +10242,7 @@ int CVirtualMachineCommands::SETACTIVE(int, int argc)
             Command *cmd = pool->NewCommand();
             CDataArrays *d = new CDataArrays();
             d->SetInteger(0, animation);
-            cmd->SetType(0xe);
+            cmd->SetType(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION);
             cmd->data = d;
             cmd->isStatic = 1;
             obj->AddCommand(cmd, 1, -1);
@@ -14798,7 +14798,8 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
         if (id < InlineSize() && (*this)[id])
         {
             (*At(id))->SetCurrent(value);
-            goto done;
+            dirty = true;
+            return;
         }
     }
     else if (id < 2000)
@@ -14808,7 +14809,8 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
         if (idx < n && (*heroicProperties.At(idx)))
         {
             (*heroicProperties.At(idx))->SetCurrent(value);
-            goto done;
+            dirty = true;
+            return;
         }
     }
     if (id >= 2000)
@@ -14820,7 +14822,6 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
             (*s_partyProperties.At(idx))->SetCurrent(value);
         }
     }
-done:
     dirty = true;
 }
 
@@ -17854,18 +17855,16 @@ void *CVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void 
 // FUNCTION: 0x00674C80 CVirtualMachineCommands::SETAPPEARANCETYPE
 int CVirtualMachineCommands::SETAPPEARANCETYPE(int, int argc)
 {
-    const int none = -1;
-    const int zero = 0;
-    int objectId = none;
+    int objectId = -1;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return Scripting::VMError::StackUnderflow;
-    int type = zero;
+    int type = 0;
     if (g_pVirtualMachine->StackPopInteger(&type) == 0)
         return Scripting::VMError::StackUnderflow;
     int subType = 0;
     if (argc >= 3 && g_pVirtualMachine->StackPopInteger(&subType) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (type != none && type <= zero)
+    if (type != -1 && type <= 0)
         return 0;
     CCCreature *creature = g_clientExoApp->GetCreatureById(objectId);
     if (creature == 0)
@@ -17873,13 +17872,13 @@ int CVirtualMachineCommands::SETAPPEARANCETYPE(int, int argc)
     CAppearance *app = creature->appearance;
     if (app == 0)
         return 0;
-    if (subType != zero && type > zero)
+    if (subType != 0 && type > 0)
         app->SetOriginalType(type);
     if (static_cast<unsigned short>(type) != app->GetAppearanceType())
     {
         CAppearance *newApp = new CAppearance();
         newApp->CopyFrom(app);
-        if (type == none)
+        if (type == -1)
         {
             newApp->SizeFromAprBase(app->GetOriginalAppearanceType());
         }
@@ -17889,12 +17888,14 @@ int CVirtualMachineCommands::SETAPPEARANCETYPE(int, int argc)
             Multithreading::SynchSafePointer<GraphicsStructures::Morph> ref(0);
             newApp->morphRef = ref;
         }
+        bool compatible = true;
         if (creature->GetAnimation())
         {
             unsigned char flags = creature->GetAnimation()->flags;
             if (!(flags & newApp->GetModelKind(0)))
-                goto cleanup;
+                compatible = false;
         }
+        if (compatible)
         {
             if (creature->modelBuildAllowed)
             {
@@ -17908,7 +17909,6 @@ int CVirtualMachineCommands::SETAPPEARANCETYPE(int, int argc)
                 appearance->morphRef = ref2;
             }
         }
-    cleanup:
         delete newApp;
     }
     return 0;
