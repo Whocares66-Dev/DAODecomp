@@ -38873,47 +38873,19 @@ GraphicsStructures::Object	0x218	16	ECBase::ECDynArray<Animation::ClipContributi
 GraphicsStructures::Object	0x218	16	?	overrideClips	1	1	src/Rendering/0x0054F990_GraphicsStructures_Object_Object.cpp	own
 GraphicsStructures::Object	0x228	16	ECBase::ECDynArray<Animation::ClipContribution>	additiveClips	1	1	src/Rendering/0x0054D4B0_GraphicsStructures_Object_BuildClipLists.cpp	own
 GraphicsStructures::Object	0x228	16	ClipArr overrideClips,	additiveClips	1	1	src/Rendering/0x0054F990_GraphicsStructures_Object_Object.cpp	own
-GraphicsStructures::Object	0x238	16	ECBase::ECDynArray<void*>	boundingShapeObjects	1	1	src/Rendering/0x0054CC40_GraphicsStructures_Object_ClearAnimationArrays.cpp	own
-GraphicsStructures::Object	0x238	16	VecU	boundingShapeObjects	1	1	src/Rendering/0x0054F990_GraphicsStructures_Object_Object.cpp	own
-GraphicsStructures::Object	0x240	4	TriggerSubObject*	triggerSubObject	1	1	src/Rendering/0x00542950_GraphicsStructures_Object_HasTriggerSubObject.cpp	own
-GraphicsStructures::Object	0x240	4	void*	simulatableUserData	1	1	src/Rendering/0x0054F5F0_GraphicsStructures_Object_SetSimulatableUserData.cpp	own
-GraphicsStructures::Object	0x240	4	int	unk240	1	1	src/Rendering/0x0054F600_GraphicsStructures_Object_GetSimulatableUserData.cpp	own
-GraphicsStructures::Object	0x248	4	TriggerSubObject*	triggerSubObject	2	2	src/Rendering/0x00543AD0_GraphicsStructures_Object_IntersectTriggerPolygonSegment.cpp	own
-GraphicsStructures::Object	0x248	4	?	triggerSubObject	1	1	src/Rendering/0x00546070_GraphicsStructures_Object_IntersectTriggerSegment.cpp	own
-GraphicsStructures::Object	0x248	4	Object*	boundsBox	1	1	src/Rendering/0x0054F860_GraphicsStructures_Object_GetBoundsBoxInterface.cpp	own
-GraphicsStructures::Object	0x248	28	Block3	b3	1	1	src/Rendering/0x0054F990_GraphicsStructures_Object_Object.cpp	own
-GraphicsStructures::Object	0x250	4	Object*	boundsBox	2	2	src/Rendering/0x00545330_GraphicsStructures_Object_SetUniformScale.cpp	own
-GraphicsStructures::Object	0x250	4	void*	room	1	1	src/Rendering/0x00548D50_GraphicsStructures_Object_SetRoom.cpp	own
-GraphicsStructures::Object	0x254	4	void*	scene	1	1	src/Rendering/0x0054F630_GraphicsStructures_Object_IsInScene.cpp	own
-GraphicsStructures::Object	0x254	12	Graphics::ISceneInstance*	sceneInstance	1	0	src/Rendering/0x00545830_GraphicsStructures_Object_ShowBoundsBox.cpp	own
-GraphicsStructures::Object	0x258	4	unsigned int	flags	2	2	src/Rendering/0x00549640_GraphicsStructures_Object_SetFlagBits.cpp	own
-GraphicsStructures::Object	0x258	4	?	room	1	1	src/Rendering/0x0054E180_GraphicsStructures_Object_TakeOverFrom.cpp	own
-GraphicsStructures::Object	0x258	4	int	unk258	1	1	src/Rendering/0x0054F850_GraphicsStructures_Object_GetFlags.cpp	own
-GraphicsStructures::Object	0x25C	16	Core::VectorBase	dependents	1	1	src/Rendering/0x00548D50_GraphicsStructures_Object_SetRoom.cpp	own
-GraphicsStructures::Object	0x25C	12	ECBase::ECDynArray<Dependency*>	dependents	1	1	src/Rendering/0x00549690_GraphicsStructures_Object_ReleaseDependents.cpp	own
-GraphicsStructures::Object	0x25C	4	int	unk25C	1	1	src/Rendering/0x0054F610_GraphicsStructures_Object_GetScene.cpp	own
-GraphicsStructures::Object	0x25C	4	Graphics::ISceneInstance*	scene	1	1	src/Rendering/0x0054F620_GraphicsStructures_Object_SetScene.cpp	own
-GraphicsStructures::Object	0x25C	4	?	unk25c	1	0	src/Rendering/0x0054E180_GraphicsStructures_Object_TakeOverFrom.cpp	own
-GraphicsStructures::Object	0x260	4	unsigned int	flags	2	2	src/Rendering/0x00542A70_GraphicsStructures_Object_TakeNewOrSwappedFlag.cpp	own
-GraphicsStructures::Object	0x260	4	unsigned int	unk260	1	1	src/Animation/0x00814340_Animation_ModelAnimationTree_UpdateWeights.cpp	used
-GraphicsStructures::Object	0x260	4	?	flags	1	1	src/Rendering/0x0054E180_GraphicsStructures_Object_TakeOverFrom.cpp	own
-GraphicsStructures::Object	0x264	16	ECBase::ECDynArray<Dependency*>	dependents	2	2	src/Rendering/0x00548E50_GraphicsStructures_Object_InvalidateDependencies.cpp	own
-GraphicsStructures::Object	0x264	12	ECBase::ECDynArray<Dependency*>	dependents	1	1	src/Rendering/0x00549970_GraphicsStructures_Object_OnObjectAttached.cpp	own
-GraphicsStructures::Object	0x264	4	Core::VectorBase<Dependency*>	dependents	1	1	src/Rendering/0x0054A2B0_GraphicsStructures_Object_RemoveDependent.cpp	own
-GraphicsStructures::Object	0x264	4	std::vector<unsigned int>	dependencies	1	1	src/Rendering/0x0054DCA0_GraphicsStructures_Object_AddDependent.cpp	own
-GraphicsStructures::Object	0x264	16	?	dependents	1	1	src/Rendering/0x0054E180_GraphicsStructures_Object_TakeOverFrom.cpp	own
-GraphicsStructures::Object	0x264	16	VecU	dependents	1	1	src/Rendering/0x0054F990_GraphicsStructures_Object_Object.cpp	own
-GraphicsStructures::Object	0x26C	4	int	unk26C	2	2	src/Rendering/0x00543BD0_GraphicsStructures_Object_AttachEffectObject.cpp	own
-GraphicsStructures::Object	0x26C	4	CrustHookMap*	unk26C	1	1	src/Rendering/0x00543CC0_GraphicsStructures_Object_DetachEffectObject.cpp	own
-GraphicsStructures::Object	0x26C	4	CrustHookMap*	crustMap	1	1	src/Rendering/0x00547D20_GraphicsStructures_Object_FindCrustHookNode.cpp	own
-GraphicsStructures::Object	0x274	4	CrustHookMap*	crustMap	5	5	src/Rendering/0x00543BD0_GraphicsStructures_Object_AttachEffectObject.cpp	own
-GraphicsStructures::Object	0x274	8	Multithreading::SynchSafePointer<int>	morphRef	1	1	src/Rendering/0x0054EB20_GraphicsStructures_Object_SetMorph.cpp	own
-GraphicsStructures::Object	0x274	8	?	morphRef	1	1	src/Rendering/0x0054EE40_GraphicsStructures_Object_AddMorphTargets.cpp	own
-GraphicsStructures::Object	0x274	4	int[1]	morphRef	1	1	src/Rendering/0x0054FE20_GraphicsStructures_Object_CreateCopy.cpp	own
-GraphicsStructures::Object	0x274	8	Block4	b4	1	0	src/Rendering/0x0054F990_GraphicsStructures_Object_Object.cpp	own
-GraphicsStructures::Object	0x278	1	bool	isCrustEffect	1	1	src/Rendering/0x00567F80_GraphicsStructures_ObjectBlueprint_InstantiateAsCrust.cpp	used
-GraphicsStructures::Object	0x27C	4	int	unk27C	1	1	src/Rendering/0x0054F7F0_GraphicsStructures_Object_GetMorphSafePointer.cpp	own
-GraphicsStructures::Object	0x27C	8	Multithreading::SynchSafePointer	morphRef	1	1	src/Rendering/0x0054F990_GraphicsStructures_Object_Object.cpp	own
+GraphicsStructures::Object	0x238	16	ECBase::ECDynArray<Graphics::IBaseObject*>	boundingShapeObjects	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x248	4	GraphicsStructures::TriggerSubObject*	triggerSubObject	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x24C	4	void*	simulatableUserData	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x250	4	GraphicsStructures::Object*	boundsBox	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x254	4	void*	unk254	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x258	4	IRoomLayout*	room	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x25C	4	Graphics::ISceneInstance*	scene	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x260	4	unsigned int	flags	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x264	16	ECBase::ECDynArray<GraphicsStructures::Dependency*>	dependents	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x274	4	GraphicsStructures::CrustHookMap*	crustMap	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x278	1	bool	isCrustEffect	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x279	1	unsigned char	hasInstantiatedCrustHooks	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x27C	8	Multithreading::SynchSafePointer<GraphicsStructures::Morph>	morphRef	1	1	src/Rendering/Object.cpp	own
 GraphicsStructures::Object	0x284	64	Block5	b5	1	1	src/Rendering/0x0054F990_GraphicsStructures_Object_Object.cpp	own
 GraphicsStructures::Object	0x290	16	Math::Vector4f	animationScale	3	3	src/Rendering/0x00542680_GraphicsStructures_Object_SetAnimationScale.cpp	own
 GraphicsStructures::Object	0x290	16	?	animationScale	1	1	src/Rendering/0x0054E180_GraphicsStructures_Object_TakeOverFrom.cpp	own
@@ -40188,6 +40160,9 @@ GraphicsStructures::TriangleIndices16	0x0	2	?	a	2	1	src/Rendering/0x0058E3A0_Gra
 GraphicsStructures::TriangleIndices16	0x2	2	?	b	2	1	src/Rendering/0x0058E3A0_GraphicsStructures_SpawnVolumeMesh_SpawnVolumeMesh.cpp	used
 GraphicsStructures::TriangleIndices16	0x4	2	unsigned short a, b,	c	1	1	src/Rendering/0x0058F8E0_GraphicsStructures_ReadSpawnVolumeMeshData.cpp	used
 GraphicsStructures::TriangleIndices16	0x4	2	?	c	1	0	src/Rendering/0x0058E3A0_GraphicsStructures_SpawnVolumeMesh_SpawnVolumeMesh.cpp	used
+GraphicsStructures::TriggerSubObject	0x4	12	GraphicsStructures::Array<Vector3f>	triangleCorners	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::TriggerSubObject	0x10	12	GraphicsStructures::Array<Vector3f>	points	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::TriggerSubObject	0x20	320	Math::AABB	collision	1	1	src/Rendering/Object.cpp	own
 GraphicsStructures::UsePointFields	0x20	4	ObjectNode*	rootNode	1	1	src/Rendering/0x0054BBC0_GraphicsStructures_Object_GetUsePointCount.cpp	used
 GraphicsStructures::UsePointFields	0x98	16	ObjectNodeStorage::Array<unsigned>	usePointNodes	1	1	src/Rendering/0x0054BBC0_GraphicsStructures_Object_GetUsePointCount.cpp	used
 GraphicsStructures::UsePointFields	0xAA	2	bool	usePointsBuilt	1	1	src/Rendering/0x0054BBC0_GraphicsStructures_Object_GetUsePointCount.cpp	used
@@ -60003,12 +59978,6 @@ TriggerEventObjImp	0x40	16	?	unk40	1	0	src/Physics/0x00838EB0_Physics_PhysicsTri
 TriggerEventObjImp	0x50	16	?	unk50	1	1	src/Physics/0x00838EB0_Physics_PhysicsTriggerReport_onTrigger.cpp	used
 TriggerEventObjImp	0x50	16	?	unk50	1	1	src/Physics/TriggerEventObjImp.cpp	own
 TriggerObj	0x10	4	?	f10	1	1	src/Physics/CPhysicsTriggerReport.cpp	used
-TriggerSubObject	0x4	12	?	triangleCorners	4	2	src/Rendering/0x00543AD0_GraphicsStructures_Object_IntersectTriggerPolygonSegment.cpp	used
-TriggerSubObject	0x4	12	?	triangleCorners	1	1	src/Rendering/TriggerSubObject.cpp	own
-TriggerSubObject	0x10	16	?	points	4	1	src/Rendering/0x00543AD0_GraphicsStructures_Object_IntersectTriggerPolygonSegment.cpp	used
-TriggerSubObject	0x10	16	?	points	1	1	src/Rendering/TriggerSubObject.cpp	own
-TriggerSubObject	0x20	320	?	collision	4	1	src/Rendering/0x00543AD0_GraphicsStructures_Object_IntersectTriggerPolygonSegment.cpp	used
-TriggerSubObject	0x20	320	?	collision	1	1	src/Rendering/TriggerSubObject.cpp	own
 Triple	0x0	4	?	a	10	4	src/Rendering/0x00454510_Renderer_ShadowMaps_CreateBlurFilters.cpp	used
 Triple	0x0	4	?	x	2	1	src/Game/0x006B9BC0_CCCreature_SoundSetData_InsertName.cpp	used
 Triple	0x0	4	int	a	1	1	src/Game/0x00A656F0_CGameEffect_ReadFromSave.cpp	used

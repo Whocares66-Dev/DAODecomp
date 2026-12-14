@@ -437,8 +437,6 @@ void GraphicsStructures::Object::SetGroupsMask(unsigned int mask)
     groupsMaskPending = true;
 }
 
-// From
-// src/Rendering/0x00542950_GraphicsStructures_Object_HasTriggerSubObject.cpp
 // FUNCTION: 0x00542950
 bool GraphicsStructures::Object::HasTriggerSubObject()
 {
@@ -829,16 +827,16 @@ static __forceinline Vector3f TriggerSegmentDirection(const Math::Vector4f &delt
     return Vector3::Normalized(input);
 }
 
-inline void LoadVector3(Math::Vector4f &v, const Vector3f *p)
+static inline Vector3f LoadVector3(const Vector3f *p)
 {
+    Vector3f v(Vector3f::Uninitialized);
     if (!p)
         memset(&v, 0, sizeof(Vector3));
     else
         memcpy(&v, p, sizeof(Vector3));
+    return v;
 }
 
-// From
-// src/Rendering/0x00543750_GraphicsStructures_TriggerSubObject_TriggerSubObject.cpp
 // FUNCTION: 0x00543750
 GraphicsStructures::TriggerSubObject::TriggerSubObject(const Vector3f *srcPoints, const Vector3f *srcCorners,
                                                        unsigned int pointCount, unsigned int cornerCount)
@@ -849,22 +847,16 @@ GraphicsStructures::TriggerSubObject::TriggerSubObject(const Vector3f *srcPoints
     const int numCorners = cornerCount;
     for (int i = 0; i < numCorners; ++i)
     {
-        Math::Vector4f v;
-        LoadVector3(v, &srcCorners[i]);
-        triangleCorners[i].simd = v.v;
+        triangleCorners[i] = LoadVector3(&srcCorners[i]);
     }
     const int numPoints = pointCount;
     for (int i = 0; i < numPoints; ++i)
     {
-        Math::Vector4f v;
-        LoadVector3(v, &srcPoints[i]);
-        points[i].simd = v.v;
+        points[i] = LoadVector3(&srcPoints[i]);
     }
     collision.SetFromPoints(srcPoints, sizeof(Vector3f), pointCount);
 }
 
-// From
-// src/Rendering/0x005438E0_GraphicsStructures_TriggerSubObject_TriggerSubObject.cpp
 // FUNCTION: 0x005438E0
 GraphicsStructures::TriggerSubObject::~TriggerSubObject() throw()
 {
@@ -1004,15 +996,13 @@ void GraphicsStructures::Object::SetCrustFollowedObject(Object *target)
         crustMap->followedObject = target;
 }
 
-// From
-// src/Rendering/0x00543D90_GraphicsStructures_TriggerSubObject_GetMemoryFootprint.cpp
 // FUNCTION: 0x00543D90
 void GraphicsStructures::TriggerSubObject::GetMemoryFootprint(int *systemBytes, int *otherBytes)
 {
     *systemBytes = 0;
     *otherBytes = 0;
-    *systemBytes += 0x160;
-    *systemBytes = (points.size + triangleCorners.size) * 0x10 + *systemBytes;
+    *systemBytes += sizeof(*this);
+    *systemBytes += (points.size + triangleCorners.size) * sizeof(Vector3f);
 }
 
 // From src/Rendering/0x00543DC0_GraphicsStructures_Object_GetFaceFXActor.cpp
@@ -1984,8 +1974,6 @@ void GraphicsStructures::Object::BakeStatic()
     }
 }
 
-// From
-// src/Rendering/0x00545FD0_GraphicsStructures_Object_CreateTriggerSubObject.cpp
 // FUNCTION: 0x00545FD0
 void GraphicsStructures::Object::CreateTriggerSubObject(const Vector3f *points, const Vector3f *triangleCorners,
                                                         unsigned int pointCount, unsigned int cornerCount)
@@ -5177,7 +5165,7 @@ inline GraphicsStructures::CrustHookMap *GraphicsStructures::Object::GetCrustMap
 // FUNCTION: 0x0054F820
 inline unsigned char GraphicsStructures::Object::slot33()
 {
-    return flag279;
+    return hasInstantiatedCrustHooks;
 }
 
 // From src/Rendering/0x0054F830_GraphicsStructures_Object_SetAnimationSpeed.cpp
@@ -5265,10 +5253,11 @@ GraphicsStructures::Object::Object(const ECBase::ECString &name, unsigned int a,
       physicsObject(0), facialAnimationPlayer(0), unk1C4(0), exportValues(0), exportCopies(0), completedPhases(0),
       dependencies(0), blendNodes(0), overrideClips(0), additiveClips(0), boundingShapeObjects(0), triggerSubObject(0),
       simulatableUserData(0), boundsBox(0), unk254(0), room(0), scene(0), flags(0x4001), dependents(0), crustMap(0),
-      isCrustEffect(false), flag279(0), morphRef(0), animationScale(1.0f, 1.0f, 1.0f), applyAnimationTrees(true),
-      boundingSphereCenter(0.0f, 0.0f, 0.0f, 0.0f), boundingSphereRadius(0.0f), tintColor(0.0f, 0.0f, 0.0f, 0.0f),
-      variationTint(1.0f, 1.0f, 1.0f, 1.0f), animationSpeed(1.0), soundMaterial(-1), remoteMaterial(0),
-      appliedRemoteMaterial(0), hasAppliedRemoteMaterial(false), umbraProxy(0), roomId1(-1), roomId2(-1), lightState(0)
+      isCrustEffect(false), hasInstantiatedCrustHooks(false), morphRef(0), animationScale(1.0f, 1.0f, 1.0f),
+      applyAnimationTrees(true), boundingSphereCenter(0.0f, 0.0f, 0.0f, 0.0f), boundingSphereRadius(0.0f),
+      tintColor(0.0f, 0.0f, 0.0f, 0.0f), variationTint(1.0f, 1.0f, 1.0f, 1.0f), animationSpeed(1.0), soundMaterial(-1),
+      remoteMaterial(0), appliedRemoteMaterial(0), hasAppliedRemoteMaterial(false), umbraProxy(0), roomId1(-1),
+      roomId2(-1), lightState(0)
 {
     animationTask = new Animation::AnimationTask(this);
     flags |= 0x80000;

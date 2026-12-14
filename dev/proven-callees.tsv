@@ -1475,7 +1475,6 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x0054F790	GraphicsStructures::Object::AsAnimatable	Rendering	?AsAnimatable@Object@GraphicsStructures@@UAEPAVIAnimatable@Graphics@@XZ	virtual	__thiscall	1	?AsAnimatable@Object@GraphicsStructures@@UBEPBVIAnimatable@Graphics@@XZ
 0x0054F7B0	Stub::GetFloat_0x5C	Rendering	?vfE0@Object@GraphicsStructures@@UAEMXZ	virtual	__thiscall	1	?GetCurrent@CreaturePropertyDepletable@@UAEMXZ
 0x0054F810	Stub::GetByte_0x270	Rendering	?GetByte_0x270@Stub@@QAE_NXZ	member	__thiscall	2	?vf80@Object@GraphicsStructures@@UAEEXZ
-0x0054F820	Stub::GetByte_0x271	Rendering	?vf84@Object@GraphicsStructures@@UAEEXZ	virtual	__thiscall	1	
 0x0054F890	Stub::GetAddress_0x5C	Rendering	?vf1C@MaterialPassTemp@Graphics@@UAEXXZ	virtual	__thiscall	2	?vf04@Object@GraphicsStructures@@UAEXXZ ?GetAddress_0x5C@Stub@@QAEPAXXZ
 0x0054F8E0	GraphicsStructures::Object::`scalar deleting destructor'`adjustor{4}'	Rendering	??_EObject@GraphicsStructures@@W3AEPAXI@Z	?	?	2	
 0x0054F8F0	GraphicsStructures::Object::`scalar deleting destructor'`adjustor{8}'	Rendering	??_EObject@GraphicsStructures@@W7AEPAXI@Z	?	?	2	

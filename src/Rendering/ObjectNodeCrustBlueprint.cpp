@@ -11,9 +11,6 @@
 #include "GraphicsStructures/Dependency.h"
 #include "Math/Matrix4x4f.h"
 
-// From
-// src/Rendering/0x0057B820_GraphicsStructures_ObjectNodeCrust_ObjectNodeCrust.cpp
-
 // FUNCTION: 0x005B2F80
 int GraphicsStructures::ObjectNodeCrustBlueprint::GetTreeSize(Object *target)
 {
@@ -55,7 +52,8 @@ GraphicsStructures::ObjectNodeCrust *GraphicsStructures::ObjectNodeCrust::Create
 
 // FUNCTION: 0x005B3080
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
+    Graphics::GraphicsDriver *readerWord)
 {
     if (target != 0)
     {
@@ -77,7 +75,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
         }
         if (count > 0)
         {
-            owner->flag279 = 1;
+            owner->hasInstantiatedCrustHooks = true;
         }
         return node;
     }
@@ -85,10 +83,8 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
 }
 
 // FUNCTION: 0x005B3180
-GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::InstantiateHook(char **cursor, void *a2,
-                                                                                              Object *owner,
-                                                                                              Object *target, ObjectBlueprint *a5,
-                                                                                              Graphics::GraphicsDriver *a6)
+GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::InstantiateHook(
+    char **cursor, void *a2, Object *owner, Object *target, ObjectBlueprint *a5, Graphics::GraphicsDriver *a6)
 {
     ObjectNodeCrust *node = ObjectNodeCrust::Create(*cursor, owner, this);
     *cursor += sizeof(ObjectNodeCrust);
@@ -98,8 +94,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
     const unsigned childCount = children.size();
     for (unsigned i = 0; i < childCount; ++i)
     {
-        ObjectNode *child =
-            children[i]->Instantiate(cursor, a2, owner, target, a5, a6);
+        ObjectNode *child = children[i]->Instantiate(cursor, a2, owner, target, a5, a6);
         if (child)
         {
             node->AddChild(child);

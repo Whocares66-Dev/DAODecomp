@@ -93,7 +93,7 @@ class ObjectBlueprint;
 class ObjectNodeEmitter;
 class ILight;
 class Dependency;
-class TriggerSubObject;
+struct TriggerSubObject;
 class CrustHookMap;
 class RemoteMaterial;
 class ExportValue;
@@ -251,13 +251,13 @@ class Object : public Graphics::IAnimatable,
     virtual ObjectNodeCrust *FindCrustHookNodeByName(int hookId,
                                                      const ECBase::ECString &name); // slot 30, 0x00547D60
     virtual Graphics::IAnimatableNode *FindCrustHookNode(int hookId);               // slot 31, 0x00547D20
-    virtual bool slot32();                      // slot 32, 0x0054F810 (mov al,[ecx+0x270])
-    virtual unsigned char slot33();             // slot 33, 0x0054F820 (mov al,[ecx+0x271] on the +8 base: flag279)
-    virtual bool HasTriggerSubObject();         // slot 34, 0x00542950
-    virtual void SetKinematic();                // slot 35, 0x005428B0
-    virtual void SetDynamic();                  // slot 36, 0x005428D0
-    virtual void SetRoom(IRoomLayout *newRoom); // slot 37, 0x00548D50
-    virtual void SetRoomId(int roomId);         // slot 38, 0x00548DD0
+    virtual bool slot32();                                      // slot 32, 0x0054F810 (mov al,[ecx+0x270])
+    virtual unsigned char slot33();                             // slot 33, 0x0054F820 (Object +0x279)
+    virtual bool HasTriggerSubObject();                         // slot 34, 0x00542950
+    virtual void SetKinematic();                                // slot 35, 0x005428B0
+    virtual void SetDynamic();                                  // slot 36, 0x005428D0
+    virtual void SetRoom(IRoomLayout *newRoom);                 // slot 37, 0x00548D50
+    virtual void SetRoomId(int roomId);                         // slot 38, 0x00548DD0
     virtual void SetRootNodeScale(const Math::Vector4f *scale); // slot 42, 0x00542FE0
     virtual void SetUniformScale(float scale);                  // slot 43, 0x00545330
     virtual void GetWorldBoundingBoxCorners(Math::Vector4f *c0, Math::Vector4f *c1, Math::Vector4f *c2,
@@ -522,17 +522,16 @@ class Object : public Graphics::IAnimatable,
     TriggerSubObject *triggerSubObject;                               // +0x248
     void *simulatableUserData;                                        // +0x24C
     Object *boundsBox;                                                // +0x250
-    void *unk254;                                // +0x254 (an object with a virtual destructor; ~Object deletes
-                                                 // it; class unknown)
-    IRoomLayout *room;                           // +0x258
-    Graphics::ISceneInstance *scene;             // +0x25C
-    unsigned int flags;                          // +0x260 (structs.csv: bits read by
-                                                 // SyncUmbraProxyVisibility 0x00543B4E ...)
-    ECBase::ECDynArray<Dependency *> dependents; // +0x264
-    CrustHookMap *crustMap;                      // +0x274
-    bool isCrustEffect;                          // +0x278
-    unsigned char flag279;                       // +0x279
-    char pad27A[0x27C - 0x27A];
+    void *unk254;                                     // +0x254 (an object with a virtual destructor; ~Object deletes
+                                                      // it; class unknown)
+    IRoomLayout *room;                                // +0x258
+    Graphics::ISceneInstance *scene;                  // +0x25C
+    unsigned int flags;                               // +0x260 (structs.csv: bits read by
+                                                      // SyncUmbraProxyVisibility 0x00543B4E ...)
+    ECBase::ECDynArray<Dependency *> dependents;      // +0x264
+    CrustHookMap *crustMap;                           // +0x274
+    bool isCrustEffect;                               // +0x278
+    unsigned char hasInstantiatedCrustHooks;          // +0x279
     Multithreading::SynchSafePointer<Morph> morphRef; // +0x27C (SetMorph 0x0054EB20 assigns it through 0x004F4710)
     Math::Vector4f animationScale;                    // +0x290
     bool applyAnimationTrees;                         // +0x2A0

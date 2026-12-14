@@ -109,7 +109,7 @@ class IBaseObject : public IMemoryFootprint
         const ECBase::ECString &name) = 0;                                // slot 30, 0x00547D60
     virtual Graphics::IAnimatableNode *FindCrustHookNode(int hookId) = 0; // slot 31, 0x00547D20
     virtual bool slot32() = 0;                                            // slot 32, 0x0054F810 (mov al,[ecx+0x270])
-    virtual unsigned char slot33() = 0;                                   // slot 33, 0x0054F820 (flag279 of Object)
+    virtual unsigned char slot33() = 0;                                   // slot 33, 0x0054F820 (Object +0x279)
     virtual bool HasTriggerSubObject() = 0;                               // slot 34, 0x00542950
     virtual void SetKinematic() = 0;                                      // slot 35, 0x005428B0
     virtual void SetDynamic() = 0;                                        // slot 36, 0x005428D0
