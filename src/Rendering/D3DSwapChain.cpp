@@ -115,7 +115,7 @@ void D3DDriver::D3DSwapChain::OnDeviceReset(IDirect3DDevice9 *target)
         pp.BackBufferCount = 0;
         pp.MultiSampleType = desc.MultiSampleType;
         pp.MultiSampleQuality = desc.MultiSampleQuality;
-        pp.SwapEffect = flag25 == 1 ? D3DSWAPEFFECT_COPY : D3DSWAPEFFECT_DISCARD;
+        pp.SwapEffect = copySwapEffect == 1 ? D3DSWAPEFFECT_COPY : D3DSWAPEFFECT_DISCARD;
         pp.Windowed = 1;
         pp.PresentationInterval = 0;
         pp.hDeviceWindow = hwnd;

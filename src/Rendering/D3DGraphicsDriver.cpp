@@ -1153,7 +1153,7 @@ D3DDriver::D3DSwapChain::D3DSwapChain(IDirect3DSwapChain9 *sc, D3DGraphicsDriver
     hwnd = wnd;
     driver2 = drv;
     depthStencil = depth;
-    flag25 = flag;
+    copySwapEffect = flag;
     sc->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &backBuffer);
     hasDepthStencil = depthStencil != 0;
 }

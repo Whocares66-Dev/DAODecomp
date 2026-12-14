@@ -34,7 +34,7 @@ class D3DSwapChain : public Graphics::SwapChain, private D3DResetable
     IDirect3DSurface9 *backBuffer;     // +0x1C
     IDirect3DSurface9 *depthStencil;   // +0x20
     bool hasDepthStencil;              // +0x24
-    bool flag25;                       // +0x25
+    bool copySwapEffect;               // +0x25
     char pad_0026[2];                  // +0x26
 };
 } // namespace D3DDriver
