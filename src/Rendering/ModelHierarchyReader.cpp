@@ -785,7 +785,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBl
     if (!node)
         return 0;
     node->name = reader->ReadWStringById(Gff4::FieldId::MMHName, ECBase::ECString());
-    node->name2 = reader->ReadWStringById(Gff4::FieldId::MMHMaterialObject, ECBase::ECString());
+    node->materialName = reader->ReadWStringById(Gff4::FieldId::MMHMaterialObject, ECBase::ECString());
     {
         float def = 0;
         Gff4::Field *f = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHWeapontrailSegmentLength);
@@ -799,7 +799,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBl
     {
         unsigned char b = 0;
         Gff4::Field *f = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHUseVariationTint);
-        node->flag170 = reader->ReadByte(f, &b) != 0;
+        node->useVariationTint = reader->ReadByte(f, &b) != 0;
     }
     ObjectNodeBlueprint *child = 0;
     Gff4::ListPtr list;

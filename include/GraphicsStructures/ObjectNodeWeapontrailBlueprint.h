@@ -28,14 +28,14 @@ class ObjectNodeWeapontrailBlueprint : public ObjectNodeBlueprint
     virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,
                                     Graphics::GraphicsDriver *readerWord); // 0x005B1A60
-    virtual unsigned GetNodeSize();                   // 0x005B0C60
-    virtual unsigned char GetUseVariationTint();      // 0x0058C170
+    virtual unsigned GetNodeSize();                                        // 0x005B0C60
+    virtual unsigned char GetUseVariationTint();                           // 0x0058C170
 
-    float length;              // +0x130
-    float duration;            // +0x134
-    ECBase::ECString name_138; // +0x138
-    ECBase::ECString name2;    // +0x154
-    bool flag170;              // +0x170
-    char pad_0171[0xF];        // +0x171 to the end, nothing proves a field
+    float length;                  // +0x130
+    float duration;                // +0x134
+    ECBase::ECString name_138;     // +0x138
+    ECBase::ECString materialName; // +0x154
+    bool useVariationTint;         // +0x170
+    char pad_0171[0xF];            // +0x171 to the end, nothing proves a field
 };
 } // namespace GraphicsStructures

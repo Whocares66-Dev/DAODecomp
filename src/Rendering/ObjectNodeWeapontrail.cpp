@@ -390,7 +390,7 @@ void GraphicsStructures::ObjectNodeWeapontrailBlueprint::GetMemoryFootprint(int 
     *shared = 0;
     *size += sizeof(*this);
     *size += name_138.size() * sizeof(wchar_t);
-    *size += name2.size() * sizeof(wchar_t);
+    *size += materialName.size() * sizeof(wchar_t);
     ObjectNodeBlueprint::GetMemoryFootprint(&ownBytes, &sharedBytes);
     *size += ownBytes;
     *shared += sharedBytes;
@@ -503,7 +503,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeWeapontrailBluepri
 
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     delete node->materialInstance;
-    node->materialInstance = mgr->CreateInstance(name2);
+    node->materialInstance = mgr->CreateInstance(materialName);
     node->length = length;
 
     unsigned count = children.InlineSize();

@@ -4,7 +4,7 @@
 // FUNCTION: 0x0058C080
 GraphicsStructures::ObjectNodeWeapontrailBlueprint::ObjectNodeWeapontrailBlueprint()
 {
-    flag170 = false;
+    useVariationTint = false;
 }
 
 // FUNCTION: 0x0058C0F0
@@ -15,5 +15,5 @@ GraphicsStructures::ObjectNodeWeapontrailBlueprint::~ObjectNodeWeapontrailBluepr
 // FUNCTION: 0x0058C170
 unsigned char GraphicsStructures::ObjectNodeWeapontrailBlueprint::GetUseVariationTint()
 {
-    return flag170;
+    return useVariationTint;
 }
