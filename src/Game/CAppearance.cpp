@@ -18,6 +18,7 @@
 #include "Gff4/FieldIds.h"
 #include "Gff4/ReadFloatVector4.h"
 #include "Gff4/RootedFile.h"
+#include "Gff4/FieldTypeCode.h"
 
 extern template GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get() const;
 
@@ -1070,8 +1071,8 @@ TwoDimArrayCache::~TwoDimArrayCache()
 // FUNCTION: 0x00749FA0
 void __cdecl SaveGame::AddAppearanceCommonFields(Gff4::Template *tmpl, Gff4::RootedFile *)
 {
-    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceGore, 8);
-    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceDecapitated, 0);
+    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceGore, Gff4::kFieldTypeFloat32);
+    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceDecapitated, Gff4::kFieldTypeUint8);
     AddField(*tmpl, Gff4::FieldId::SavegameAppearanceItemHeraldryVariation, 0x80000000);
 }
 
@@ -1087,9 +1088,9 @@ unsigned int __cdecl SaveGame::MakeAppearanceCreatureTemplate(Gff4::RootedFile *
 void __cdecl SaveGame::AddAppearancePoolFields(Gff4::Template *tmpl, Gff4::RootedFile *writer)
 {
     AddAppearanceCommonFields(tmpl, writer);
-    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceType, 2);
-    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceOriginalType, 2);
-    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceGender, 0);
+    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceType, Gff4::kFieldTypeUint16);
+    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceOriginalType, Gff4::kFieldTypeUint16);
+    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceGender, Gff4::kFieldTypeUint8);
 }
 
 // FUNCTION: 0x0074A0E0
@@ -1104,7 +1105,7 @@ unsigned int __cdecl SaveGame::MakeAppearancePoolTemplate(Gff4::RootedFile *writ
 void __cdecl SaveGame::AddAppearanceHeroFields(Gff4::Template *tmpl, Gff4::RootedFile *writer)
 {
     AddAppearancePoolFields(tmpl, writer);
-    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceMorphName, 0xe);
+    AddField(*tmpl, Gff4::FieldId::SavegameAppearanceMorphName, Gff4::kFieldTypeString);
 }
 
 // FUNCTION: 0x0074A1A0

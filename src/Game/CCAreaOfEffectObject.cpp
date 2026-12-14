@@ -24,6 +24,7 @@
 #include "Gff4/FieldIds.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#include "Gff4/FieldTypeCode.h"
 #include "SaveSchema.h"
 
 extern const int DAT_00B5940C;
@@ -824,17 +825,17 @@ unsigned int __cdecl SaveSchema::MakeAOE1Template(Gff4::RootedFile *schema)
     CCObject::SaveSchema_IdTagPosition(&tmpl, schema);
     CCObject::SaveSchema_Orientation(&tmpl, schema);
     AddObjectEventScriptField(&tmpl, schema);
-    AddField(tmpl, Gff4::FieldId::SavegameAOEID, 5);
-    AddField(tmpl, Gff4::FieldId::SavegameAOEShape, 0);
-    AddField(tmpl, Gff4::FieldId::SavegameAOERadius, 8);
-    AddField(tmpl, Gff4::FieldId::SavegameAOEWidth, 8);
-    AddField(tmpl, Gff4::FieldId::SavegameAOELength, 8);
-    AddField(tmpl, Gff4::FieldId::SavegameAOECreator, 5);
-    AddField(tmpl, Gff4::FieldId::SavegameAOEDuration, 4);
-    AddField(tmpl, Gff4::FieldId::SavegameAOEDurationType, 0);
-    AddField(tmpl, Gff4::FieldId::SavegameAOELinked, 0);
-    AddField(tmpl, Gff4::FieldId::SavegameAOEAbilityID, 5);
-    AddField(tmpl, Gff4::FieldId::SavegameAOEFlags, 5);
-    AddField(tmpl, Gff4::FieldId::SavegameAOEStationary, 0);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEID, Gff4::kFieldTypeSint32);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEShape, Gff4::kFieldTypeUint8);
+    AddField(tmpl, Gff4::FieldId::SavegameAOERadius, Gff4::kFieldTypeFloat32);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEWidth, Gff4::kFieldTypeFloat32);
+    AddField(tmpl, Gff4::FieldId::SavegameAOELength, Gff4::kFieldTypeFloat32);
+    AddField(tmpl, Gff4::FieldId::SavegameAOECreator, Gff4::kFieldTypeSint32);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEDuration, Gff4::kFieldTypeUint32);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEDurationType, Gff4::kFieldTypeUint8);
+    AddField(tmpl, Gff4::FieldId::SavegameAOELinked, Gff4::kFieldTypeUint8);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEAbilityID, Gff4::kFieldTypeSint32);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEFlags, Gff4::kFieldTypeSint32);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEStationary, Gff4::kFieldTypeUint8);
     return schema->AddTemplate(&tmpl);
 }

@@ -11,6 +11,7 @@
 #include "ECBase/ECDynArray.h"
 #include "DirtyFlaggableInline.h"
 #include "Gff4/Template.h"
+#include "Gff4/FieldTypeCode.h"
 
 // FUNCTION: 0x007C9F50
 void Money::UpdateDenominations()
@@ -85,5 +86,5 @@ Money::Money(int owner) : gold(0), silver(0), copper(0), total(0)
 // FUNCTION: 0x007CA4B0
 void Money::SaveSchema(Gff4::Template *t, Gff4::RootedFile *registry)
 {
-    t->AddField(Gff4::FieldId::SavegameMoney, 5);
+    t->AddField(Gff4::FieldId::SavegameMoney, Gff4::kFieldTypeSint32);
 }

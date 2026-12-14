@@ -8,6 +8,7 @@
 
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 
 extern CRules *g_rules;
 
@@ -228,17 +229,17 @@ int CGameEffect::GetFlags()
 unsigned int __cdecl CGameEffect::DefineSaveStruct(Gff4::RootedFile *templateSet)
 {
     Gff4::Template t(0x31454d47);
-    AddField(t, Gff4::FieldId::SavegameEffectID, 5);
-    AddField(t, Gff4::FieldId::SavegameEffectType, 5);
-    AddField(t, Gff4::FieldId::SavegameEffectDurationType, 5);
-    AddField(t, Gff4::FieldId::SavegameEffectDuration, 5);
-    AddField(t, Gff4::FieldId::SavegameEffectTimeIndex, 5);
-    AddField(t, Gff4::FieldId::SavegameEffectAnimation, 5);
-    AddField(t, Gff4::FieldId::SavegameEffectPriority, 5);
-    AddField(t, Gff4::FieldId::SavegameEffectCreator, 4);
-    AddField(t, Gff4::FieldId::SavegameEffectAbilityID, 5);
-    AddField(t, Gff4::FieldId::SavegameEffectResource2, 5);
-    AddField(t, Gff4::FieldId::SavegameEffectFlags, 5);
+    AddField(t, Gff4::FieldId::SavegameEffectID, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameEffectType, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameEffectDurationType, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameEffectDuration, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameEffectTimeIndex, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameEffectAnimation, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameEffectPriority, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameEffectCreator, Gff4::kFieldTypeUint32);
+    AddField(t, Gff4::FieldId::SavegameEffectAbilityID, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameEffectResource2, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameEffectFlags, Gff4::kFieldTypeSint32);
     unsigned int r = CDataArrays::DefineSaveStruct(templateSet);
     AddField(t, Gff4::FieldId::SavegameDataarray, r | 0x40000000);
     AddField(t, Gff4::FieldId::SavegameEffectEngineData, r | 0x40000000);

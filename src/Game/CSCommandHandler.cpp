@@ -7,6 +7,7 @@
 #include "CClientExoApp.h"
 #undef GetObject // Keep the Windows macro from renaming CDataArrays::GetObject.
 #include "Gff4/RootedFile.h"
+#include "Gff4/FieldTypeCode.h"
 #include "FormPackage.h"
 #include "CCPlaceable.h"
 #include "CCArea.h"
@@ -1840,10 +1841,10 @@ applyDeathblow:
 int __cdecl Command::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
     Gff4::Template t(0x31444d43);
-    AddField(t, 0x4152, 0);
-    AddField(t, 0x4153, 2);
-    AddField(t, 0x4154, 0);
-    AddField(t, 0x4156, 0);
+    AddField(t, 0x4152, Gff4::kFieldTypeUint8);
+    AddField(t, 0x4153, Gff4::kFieldTypeUint16);
+    AddField(t, 0x4154, Gff4::kFieldTypeUint8);
+    AddField(t, 0x4156, Gff4::kFieldTypeUint8);
     AddField(t, 0x4155, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
     return builder->AddTemplate(&t);
 }
@@ -1852,13 +1853,13 @@ int __cdecl Command::BuildSaveTemplate(Gff4::RootedFile *builder)
 int __cdecl SubAction::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
     Gff4::Template t(0x31434153);
-    AddField(t, 0x415b, 4);
-    AddField(t, 0x415c, 0);
-    AddField(t, 0x415d, 0);
-    AddField(t, 0x415e, 5);
-    AddField(t, 0x415f, 5);
-    AddField(t, 0x4160, 5);
-    AddField(t, 0x4161, 5);
+    AddField(t, 0x415b, Gff4::kFieldTypeUint32);
+    AddField(t, 0x415c, Gff4::kFieldTypeUint8);
+    AddField(t, 0x415d, Gff4::kFieldTypeUint8);
+    AddField(t, 0x415e, Gff4::kFieldTypeSint32);
+    AddField(t, 0x415f, Gff4::kFieldTypeSint32);
+    AddField(t, 0x4160, Gff4::kFieldTypeSint32);
+    AddField(t, 0x4161, Gff4::kFieldTypeSint32);
     AddField(t, 0x4162, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
     return builder->AddTemplate(&t);
 }

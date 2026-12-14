@@ -25,6 +25,7 @@
 #include "Gff4/BlockRef.h"
 #include "ECResMan/NameList.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "LocString.h"
 #include <cstring>
 #include <new>
@@ -548,11 +549,11 @@ unsigned int PlotManager::BuildSaveTemplate(Gff4::RootedFile *registry)
 {
     Gff4::Template t2(0x524d4c50);
     Gff4::Template t1(0x4e454c50);
-    AddField(t1, Gff4::FieldId::SavegamePlotGuid, 0xe);
-    AddField(t1, Gff4::FieldId::SavegamePlotFlags1, 4);
-    AddField(t1, Gff4::FieldId::SavegamePlotFlags2, 4);
-    AddField(t1, Gff4::FieldId::SavegamePlotFlags3, 4);
-    AddField(t1, Gff4::FieldId::SavegamePlotFlags4, 4);
+    AddField(t1, Gff4::FieldId::SavegamePlotGuid, Gff4::kFieldTypeString);
+    AddField(t1, Gff4::FieldId::SavegamePlotFlags1, Gff4::kFieldTypeUint32);
+    AddField(t1, Gff4::FieldId::SavegamePlotFlags2, Gff4::kFieldTypeUint32);
+    AddField(t1, Gff4::FieldId::SavegamePlotFlags3, Gff4::kFieldTypeUint32);
+    AddField(t1, Gff4::FieldId::SavegamePlotFlags4, Gff4::kFieldTypeUint32);
     AddField(t2, Gff4::FieldId::SavegamePlotList, registry->AddTemplate(&t1) | 0xc0000000);
     AddField(t2, Gff4::FieldId::SavegameJournalUnreadCodexList, 0x8000000e);
     return registry->AddTemplate(&t2);

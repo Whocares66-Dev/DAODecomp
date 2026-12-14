@@ -67,6 +67,7 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/Block.h"
 #include "Gff4/File.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Messages/Observer.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/MessageReceiver.h"
@@ -1406,26 +1407,26 @@ bool Journal::HandleMessage(const ClearChanterBoardMessage &message)
 unsigned int Journal::DefineSaveStruct(Gff4::RootedFile *file)
 {
     Gff4::Template d0(0x54534551);
-    AddField(d0, Gff4::FieldId::SavegameJournalResRef, 0xe);
-    AddField(d0, Gff4::FieldId::SavegameJournalTitle, 0x11);
-    AddField(d0, Gff4::FieldId::SavegameJournalText, 0x11);
-    AddField(d0, Gff4::FieldId::SavegameJournalParentPlot, 0xe);
-    AddField(d0, Gff4::FieldId::SavegameJournalAreaTag, 0xe);
-    AddField(d0, Gff4::FieldId::SavegameJournalQuestCompleted, 0);
-    AddField(d0, Gff4::FieldId::SavegameJournalQuestGroup, 0xe);
-    AddField(d0, Gff4::FieldId::SavegameJournalQuestUpdated, 0);
-    AddField(d0, Gff4::FieldId::SavegameJournalOfferID, 0xe);
+    AddField(d0, Gff4::FieldId::SavegameJournalResRef, Gff4::kFieldTypeString);
+    AddField(d0, Gff4::FieldId::SavegameJournalTitle, Gff4::kFieldTypeTlkString);
+    AddField(d0, Gff4::FieldId::SavegameJournalText, Gff4::kFieldTypeTlkString);
+    AddField(d0, Gff4::FieldId::SavegameJournalParentPlot, Gff4::kFieldTypeString);
+    AddField(d0, Gff4::FieldId::SavegameJournalAreaTag, Gff4::kFieldTypeString);
+    AddField(d0, Gff4::FieldId::SavegameJournalQuestCompleted, Gff4::kFieldTypeUint8);
+    AddField(d0, Gff4::FieldId::SavegameJournalQuestGroup, Gff4::kFieldTypeString);
+    AddField(d0, Gff4::FieldId::SavegameJournalQuestUpdated, Gff4::kFieldTypeUint8);
+    AddField(d0, Gff4::FieldId::SavegameJournalOfferID, Gff4::kFieldTypeString);
     unsigned int id0 = file->AddTemplate(&d0);
 
     Gff4::Template d1(0x54534450);
-    AddField(d1, Gff4::FieldId::SavegameJournalPlotDestinationTag, 0xe);
+    AddField(d1, Gff4::FieldId::SavegameJournalPlotDestinationTag, Gff4::kFieldTypeString);
     AddField(d1, Gff4::FieldId::SavegameJournalPlotDestinationGuidList, 0x8000000e);
     unsigned int id1 = file->AddTemplate(&d1);
 
     Gff4::Template d2(0x4e494c43);
-    AddField(d2, Gff4::FieldId::SavegameJournalConversationLineSpeaker, 4);
-    AddField(d2, Gff4::FieldId::SavegameJournalConversationLineText, 4);
-    AddField(d2, Gff4::FieldId::SavegameJournalConversationLineReply, 0);
+    AddField(d2, Gff4::FieldId::SavegameJournalConversationLineSpeaker, Gff4::kFieldTypeUint32);
+    AddField(d2, Gff4::FieldId::SavegameJournalConversationLineText, Gff4::kFieldTypeUint32);
+    AddField(d2, Gff4::FieldId::SavegameJournalConversationLineReply, Gff4::kFieldTypeUint8);
     unsigned int id2 = file->AddTemplate(&d2);
 
     Gff4::Template d3(0x564e4f43);
@@ -1433,10 +1434,10 @@ unsigned int Journal::DefineSaveStruct(Gff4::RootedFile *file)
     unsigned int id3 = file->AddTemplate(&d3);
 
     Gff4::Template d4(0x554f5247);
-    AddField(d4, Gff4::FieldId::SavegameJournalGroupResRef, 0xe);
-    AddField(d4, Gff4::FieldId::SavegameJournalGroupOpenInCurrent, 0);
-    AddField(d4, Gff4::FieldId::SavegameJournalGroupOpenInCompleted, 0);
-    AddField(d4, Gff4::FieldId::SavegameJournalGroupPriority, 2);
+    AddField(d4, Gff4::FieldId::SavegameJournalGroupResRef, Gff4::kFieldTypeString);
+    AddField(d4, Gff4::FieldId::SavegameJournalGroupOpenInCurrent, Gff4::kFieldTypeUint8);
+    AddField(d4, Gff4::FieldId::SavegameJournalGroupOpenInCompleted, Gff4::kFieldTypeUint8);
+    AddField(d4, Gff4::FieldId::SavegameJournalGroupPriority, Gff4::kFieldTypeUint16);
     unsigned int id4 = file->AddTemplate(&d4);
 
     Gff4::Template d5(0x4c4e524a);
@@ -1445,8 +1446,8 @@ unsigned int Journal::DefineSaveStruct(Gff4::RootedFile *file)
     AddField(d5, Gff4::FieldId::SavegameJournalOrphanList, id0 | 0xc0000000);
     AddField(d5, Gff4::FieldId::SavegameJournalPlotDestinationList, id1 | 0xc0000000);
     AddField(d5, Gff4::FieldId::SavegameJournalConversationList, id3 | 0xc0000000);
-    AddField(d5, Gff4::FieldId::SavegameJournalStoryText, 0x11);
-    AddField(d5, Gff4::FieldId::SavegameJournalResRef, 0xe);
+    AddField(d5, Gff4::FieldId::SavegameJournalStoryText, Gff4::kFieldTypeTlkString);
+    AddField(d5, Gff4::FieldId::SavegameJournalResRef, Gff4::kFieldTypeString);
     AddField(d5, Gff4::FieldId::SavegameJournalGroupList, id4 | 0xc0000000);
     return file->AddTemplate(&d5);
 }

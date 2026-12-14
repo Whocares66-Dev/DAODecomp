@@ -10,6 +10,7 @@
 #include "Gff4/BlockRefScalarSetters.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/RootedFile.h"
+#include "Gff4/FieldTypeCode.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "SmartData/TokenManager.h"
@@ -464,10 +465,10 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
 unsigned int ArmyInfo::DefineSaveStruct(Gff4::RootedFile *file)
 {
     Gff4::Template local(0x49415450);
-    AddField(local, Gff4::FieldId::SavegamePlotActionID, 2);
-    AddField(local, Gff4::FieldId::SavegamePlotActionState, 2);
-    AddField(local, Gff4::FieldId::SavegamePlotActionCount, 5);
-    AddField(local, Gff4::FieldId::SavegamePlotActionUpdated, 1);
+    AddField(local, Gff4::FieldId::SavegamePlotActionID, Gff4::kFieldTypeUint16);
+    AddField(local, Gff4::FieldId::SavegamePlotActionState, Gff4::kFieldTypeUint16);
+    AddField(local, Gff4::FieldId::SavegamePlotActionCount, Gff4::kFieldTypeSint32);
+    AddField(local, Gff4::FieldId::SavegamePlotActionUpdated, Gff4::kFieldTypeSint8);
     return file->AddTemplate(&local);
 }
 
@@ -495,8 +496,8 @@ unsigned int __cdecl ArmyControl::SaveSchema(Gff4::RootedFile *builder)
 {
     unsigned int armyInfoStruct = ArmyInfo::DefineSaveStruct(builder);
     Gff4::Template local(0x41415450);
-    AddField(local, Gff4::FieldId::SavegamePlotActionsEnabled, 2);
-    AddField(local, Gff4::FieldId::SavegamePlotActionsCurrentSet, 2);
+    AddField(local, Gff4::FieldId::SavegamePlotActionsEnabled, Gff4::kFieldTypeUint16);
+    AddField(local, Gff4::FieldId::SavegamePlotActionsCurrentSet, Gff4::kFieldTypeUint16);
     AddField(local, Gff4::FieldId::SavegamePlotActionsList, armyInfoStruct | 0xc0000000);
     return builder->AddTemplate(&local);
 }
