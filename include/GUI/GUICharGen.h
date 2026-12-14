@@ -45,7 +45,6 @@ class AppearanceSliderGroup;
 namespace Messages
 {
 class CharGenUpdateBeardMessage;
-class ClassInfo;
 } // namespace Messages
 
 namespace GUI

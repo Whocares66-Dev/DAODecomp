@@ -19,10 +19,6 @@ class CCCreature;
 class CCWayPoint;
 class CameraRig;
 
-namespace Messages
-{
-class ClassInfo;
-}
 class ClearPartyPickerMessage;
 class ExitPartyPickerMessage;
 class PanCameraLeftMessage;
@@ -79,7 +75,7 @@ class GameModePartyPicker : public GameMode
     CCCreature *CreateStageClone(CCCreature *sourceCreature);      // 0x007662A0
     void DeselectEntry(StageEntry *entry);                         // 0x007661B0
     GameModePartyPicker(const GameModePartyPicker &other);         // 0x0076B8A0
-    GameModePartyPicker(GameModeController *a, CameraRig *b);                           // 0x0076BAB0
+    GameModePartyPicker(GameModeController *a, CameraRig *b);      // 0x0076BAB0
     void GatherStageMarks();                                       // 0x0076CC90
     StageEntry *PickEntryUnderCursor();                            // 0x007675B0
     void BuildEntries();                                           // 0x0076C170
@@ -92,7 +88,7 @@ class GameModePartyPicker : public GameMode
     void SetOpeningPoses();                                        // 0x00766AB0
     void SetStageCamera();                                         // 0x007672C0
 
-    Graphics::ISceneInstance *stageScene;  // +0x84
+    Graphics::ISceneInstance *stageScene;   // +0x84
     ECBase::ECDynArray<StageEntry> entries; // +0x88 (s_default 0x00C375A8; entriesBegin +0x8C, entriesEnd
                                             // +0x90)
     bool finished;                          // +0x98

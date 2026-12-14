@@ -21,10 +21,6 @@ class GameModeData;
 class ArrivalPoint;
 class CameraRig;
 class GameModeLoadingState;
-namespace Messages
-{
-class ClassInfo;
-}
 
 class GameModeLoading : public GameMode
 {

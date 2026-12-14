@@ -10,10 +10,6 @@
 #include "SmartData/SmartObject.h"
 #include "OnlineFeatures.h"
 #include "IGUISystem.h"
-namespace Messages
-{
-class ClassInfo;
-}
 class ClearAchievementStatusMessage;
 class DeleteSelectedScreenshotsMessage;
 class FilterScreenshotListMessage;

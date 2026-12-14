@@ -25,10 +25,6 @@ class CameraRig;
 #endif
 class CCCreature;
 class CCObject;
-namespace Messages
-{
-class ClassInfo;
-}
 class ActivateAnalogTargetModeMessage;
 class ActivateLinearTargetModeMessage;
 class CameraZoomInMessage;

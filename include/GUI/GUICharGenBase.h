@@ -4,10 +4,6 @@
 // offsets checked below.
 #include "GUI/GUIScene.h"
 #include <stddef.h>
-namespace Messages
-{
-class ClassInfo;
-}
 class AutoLevelUpMessage;
 class CharGenAssignAbilityMessage;
 class CharGenAssignAttributeMessage;

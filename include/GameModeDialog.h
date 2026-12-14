@@ -28,10 +28,6 @@ class GameModeData;
 class CameraRig;
 class Conversation;
 class CutscenePlayer;
-namespace Messages
-{
-class ClassInfo;
-}
 class SelectResponseMessage;
 class SkipDialogMessage;
 namespace Animation

@@ -7,10 +7,6 @@
 #include "GameModeController.h"
 #include "Game/ScriptConstants.h"
 #include <stddef.h>
-namespace Messages
-{
-class ClassInfo;
-}
 class AreaTransitionMessage;
 class ExitToStartMenuMessage;
 class FindAbilityChainsMessage;

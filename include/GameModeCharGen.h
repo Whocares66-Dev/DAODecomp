@@ -7,10 +7,6 @@
 #include "Game/ScriptConstants.h"
 #include <stddef.h>
 class CameraRig;
-namespace Messages
-{
-class ClassInfo;
-}
 class CharGenGoBackMessage;
 class ExitToStartMenuMessage;
 class FindAbilityChainsMessage;

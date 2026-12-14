@@ -21,10 +21,6 @@ namespace ECBase
 {
 class ECString;
 }
-namespace Messages
-{
-class ClassInfo;
-}
 
 typedef SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>, SmartData::IndexedPointerMemberLookup,
                              SmartData::InternalStorage, SmartData::ObserverNotification>
@@ -59,8 +55,8 @@ class ContentManager : public SmartData::SmartObject
     bool CopyAddInItemToDownloadingContent(const ECBase::ECString &contentId,
                                            PRCDownloadingContent *content); // 0x004AAD80
     int FindDownloadingContent(ECBase::ECString *contentId);                // 0x004AACF0
-    int IncrementDownloadFailCount(ECBase::ECString *contentId);                        // 0x004AB290
-    int IncrementInstallFailCount(ECBase::ECString *contentId);                         // 0x004AB360
+    int IncrementDownloadFailCount(ECBase::ECString *contentId);            // 0x004AB290
+    int IncrementInstallFailCount(ECBase::ECString *contentId);             // 0x004AB360
     void MarkOffersDirty();                                                 // 0x004AA940
     void MarkProgressDirty();                                               // 0x004AA960
     void MarkStatusDirty();                                                 // 0x004AA980
@@ -69,9 +65,9 @@ class ContentManager : public SmartData::SmartObject
     PRCInstalledContent *ContentIdAt(unsigned index);                       // 0x004AAA40
     bool OpenRedeemCodePage();                                              // 0x004A9570
     void RefreshPurchaseState();                                            // 0x004AB470
-    void RemoveDownloadingContent(ECBase::ECString *contentId);                         // 0x004AB7C0
-    void SelectPurchaseOffer(const ECBase::ECString &offerId);                          // 0x004AB430
-    void RequestWalletBalance();                                                        // 0x004A9510
+    void RemoveDownloadingContent(ECBase::ECString *contentId);             // 0x004AB7C0
+    void SelectPurchaseOffer(const ECBase::ECString &offerId);              // 0x004AB430
+    void RequestWalletBalance();                                            // 0x004A9510
     void SetWalletBalance(int value);                                       // 0x004A9550
     void ShowPendingPopup();                                                // 0x004AA820
     int UpdateDownloadProgress(ECBase::ECString *contentId, int status, int percent, int requestId, bool update,
@@ -79,8 +75,8 @@ class ContentManager : public SmartData::SmartObject
     void UpdateInstalledContentList();        // 0x004B0120
     bool FillDownloadingContentFromOffer(ECBase::ECString *contentId,
                                          PRCDownloadingContent *content); // 0x004AAFD0
-    void UpdateOfferList();                              // 0x004AFAE0
-    int ValidatePurchase();                              // 0x004B10A0
+    void UpdateOfferList();                                               // 0x004AFAE0
+    int ValidatePurchase();                                               // 0x004B10A0
 
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
@@ -90,10 +86,10 @@ class ContentManager : public SmartData::SmartObject
         dirtyProgressCount; // +0x68
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        dirtyStatusCount;             // +0x78
-    AttrInstalled installedContentList;   // +0x88
+        dirtyStatusCount;                   // +0x78
+    AttrInstalled installedContentList;     // +0x88
     AttrDownloading downloadingContentList; // +0xA4
-    AttrOffer offersList;       // +0xC0
+    AttrOffer offersList;                   // +0xC0
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         purchaseOfferId; // +0xDC
@@ -126,7 +122,7 @@ class ContentManager : public SmartData::SmartObject
         journalProgressListVisible; // +0x1CC
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        journalEnabledListVisible;                     // +0x1DC
+        journalEnabledListVisible;       // +0x1DC
     char field_0x1EC;                    // +0x1EC
     char pad_01ED[0x3];                  // +0x1ED nothing proves a field here
     ECBase::ECDynArray<int> field_0x1F0; // +0x1F0

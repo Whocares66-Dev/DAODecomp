@@ -5,10 +5,6 @@
 // 0x00733660.
 #include "GUI/GUIScene.h"
 #include <stddef.h>
-namespace Messages
-{
-class ClassInfo;
-}
 
 namespace GUI
 {

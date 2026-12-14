@@ -8,10 +8,6 @@
 #include "SmartData/ObserverNotification.h"
 #include "GUI/GUIScene.h"
 #include <stddef.h>
-namespace Messages
-{
-class ClassInfo;
-}
 
 namespace GUI
 {

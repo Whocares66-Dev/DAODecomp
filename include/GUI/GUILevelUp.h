@@ -4,10 +4,6 @@
 // allocates 0xC4, then the copy constructor).
 #include "GUI/GUICharGenBase.h"
 #include <stddef.h>
-namespace Messages
-{
-class ClassInfo;
-}
 class CharGenSelectLevelupClassMessage;
 class CharGenStartMessage;
 

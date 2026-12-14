@@ -15,10 +15,6 @@
 #undef RegisterClass
 #endif
 class CameraRig;
-namespace Messages
-{
-class ClassInfo;
-}
 
 class GameModeFlyCam : public GameMode
 {
@@ -38,9 +34,9 @@ class GameModeFlyCam : public GameMode
     // override slot 1 of the table at +28, 0x0076D420 (not declared: secondary
     // table) virtual ~GameModeFlyCam();  // override slot 0 of the table at +32,
     // 0x0076D430 (not declared: secondary table)
-    GameModeFlyCam(GameModeController *a, CameraRig *b);       // 0x0076D3C0
-    bool UpdateAnalogInput(float dt);     // 0x0076D950
-    int UpdateMouseLook();                // 0x0076D620
-    static const float s_slowSpeedFactor; // 0x00B1D698
-    static const float s_fastSpeedFactor; // 0x00B1D69C
+    GameModeFlyCam(GameModeController *a, CameraRig *b); // 0x0076D3C0
+    bool UpdateAnalogInput(float dt);                    // 0x0076D950
+    int UpdateMouseLook();                               // 0x0076D620
+    static const float s_slowSpeedFactor;                // 0x00B1D698
+    static const float s_fastSpeedFactor;                // 0x00B1D69C
 };

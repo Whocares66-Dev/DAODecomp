@@ -5,10 +5,6 @@
 // files), 0 virtual slots own, 4 overrides.
 #include "GUI/GUIScene.h"
 #include <stddef.h>
-namespace Messages
-{
-class ClassInfo;
-}
 
 namespace GUI
 {

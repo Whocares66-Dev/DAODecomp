@@ -38,10 +38,6 @@ class ShutDownToStartMenuMessage;
 class TakeScreenshotMessage;
 class UnpauseMessage;
 class UserTogglePauseMessage;
-namespace Messages
-{
-class ClassInfo;
-}
 
 class GameModeController : public SmartData::SmartObject
 {

@@ -8,10 +8,6 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
-namespace Messages
-{
-class ClassInfo;
-}
 class SkipMovieMessage;
 
 class GameModeMovie : public GameMode
