@@ -4,6 +4,7 @@
 #include "PCH/AudioPCH.h"
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
+#include "Math/Vector3f.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -1065,12 +1066,7 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
 
         Math::Vector4f source;
         instance->GetPosition(&source);
-        __m128 listenerPosition = listener.v;
-        __m128 sourcePosition = source.v;
-        _ReadWriteBarrier();
-        Math::Vector4f difference;
-        difference.v = _mm_sub_ps(sourcePosition, listenerPosition);
-        if (Vector3::Magnitude(difference) > 0.05f)
+        if (Vector3::Magnitude(Math::Vector4f(_mm_sub_ps(source.v, listener.v))) > 0.05f)
         {
             if (rand() % 100 > s_testPercent)
                 return;
