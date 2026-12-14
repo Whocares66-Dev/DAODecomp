@@ -222,15 +222,13 @@ class __declspec(align(16)) Actor
     void UpdatePoseTransition();                          // 0x007CE490
     void UpdateRoom();                                    // 0x007D06C0
 
-    ECBase::ECString name; // +0x0
-    int actorId;           // +0x1C
-    int room;              // +0x20
-    bool master;           // +0x24
-    char pad_0025[0x3];
-    ECBase::ECString modelResRef; // +0x28
-    ECBase::ECString mappingTag;  // +0x44
-    char mappingRequired;         // +0x60
-    char pad_0061[0x3];
+    ECBase::ECString name;                // +0x0
+    int actorId;                          // +0x1C
+    int room;                             // +0x20
+    bool master;                          // +0x24
+    ECBase::ECString modelResRef;         // +0x28
+    ECBase::ECString mappingTag;          // +0x44
+    char mappingRequired;                 // +0x60
     float fov;                            // +0x64
     Math::Vector4f travelSlope;           // +0x70
     int cameraTarget;                     // +0x80
@@ -258,59 +256,50 @@ class __declspec(align(16)) Actor
     bool realigned;                       // +0x160
     bool realignForced;                   // +0x161
     bool movedThisStep;                   // +0x162
-    char pad_0163[0x1];
-    float nextRealignTime; // +0x164
+    float nextRealignTime;                // +0x164
     ECBase::ECHashMap<ECBase::ECString, Multithreading::SynchSafePointer<Animation::AnimationTree> >
-        member168;                   // +0x168 (0x4C: constructor 0x007DF4A0, destructor 0x007DF530)
-    unsigned int playAnimationCount; // +0x1B4
-    bool bound;                      // +0x1B8
-    bool modelNotOwned;              // +0x1B9
-    char pad_01BA[0x2];
-    int boundPlaceableId;            // +0x1BC
-    unsigned int mappedCreatureId;   // +0x1C0
-    ECBase::ECString creatureResRef; // +0x1C4
-    AnimBase *assembledEntity;       // +0x1E0
-    char pad_01E4[0xC];
-    CAppearance appearance;        // +0x1F0, 0x1F0 bytes
-    unsigned short appearanceType; // +0x3E0
-    char pad_03E2[0xE];
-    SoundEmitter soundEmitter; // +0x3F0, 0x60 bytes
-    bool usesPose;             // +0x450
-    char poseHumanoid;         // +0x451
-    char pad_0452[0x2];
-    int pose;                          // +0x454
-    int previousPose;                  // +0x458
-    ECBase::ECString treeName;         // +0x45C
-    ECBase::ECString poseClip;         // +0x478
-    ECBase::ECString previousPoseClip; // +0x494
-    ECBase::ECString transitionClip;   // +0x4B0
-    float poseTimeIn;                  // +0x4CC
-    float transitionLength;            // +0x4D0
-    float poseSpeed;                   // +0x4D4
-    float transitionDelay;             // +0x4D8
-    bool posePlaying;                  // +0x4DC
-    bool transitionPlaying;            // +0x4DD
-    bool previousPosePlaying;          // +0x4DE
-    bool followerRuleApplied;          // +0x4DF
-    bool followerEntryFound;           // +0x4E0
-    char pad_04E1[0x3];
-    float animationWeightSum;    // +0x4E4
-    int lod;                     // +0x4E8
-    int ambientAnimPattern;      // +0x4EC
-    unsigned char inventoryMask; // +0x4F0
-    char pad_04F1[0x3];
-    CutscenePlayer::BindRecord *bindRecord;         // +0x4F4
-    ECBase::ECDynArray<unsigned int> crustActorIds; // +0x4F8
-    int crustTarget;                                // +0x508
-    unsigned char crustApplied;                     // +0x50C
-    char pad_050D[0x3];
+        member168;                                   // +0x168 (0x4C: constructor 0x007DF4A0, destructor 0x007DF530)
+    unsigned int playAnimationCount;                 // +0x1B4
+    bool bound;                                      // +0x1B8
+    bool modelNotOwned;                              // +0x1B9
+    int boundPlaceableId;                            // +0x1BC
+    unsigned int mappedCreatureId;                   // +0x1C0
+    ECBase::ECString creatureResRef;                 // +0x1C4
+    AnimBase *assembledEntity;                       // +0x1E0
+    CAppearance appearance;                          // +0x1F0, 0x1F0 bytes
+    unsigned short appearanceType;                   // +0x3E0
+    SoundEmitter soundEmitter;                       // +0x3F0, 0x60 bytes
+    bool usesPose;                                   // +0x450
+    char poseHumanoid;                               // +0x451
+    int pose;                                        // +0x454
+    int previousPose;                                // +0x458
+    ECBase::ECString treeName;                       // +0x45C
+    ECBase::ECString poseClip;                       // +0x478
+    ECBase::ECString previousPoseClip;               // +0x494
+    ECBase::ECString transitionClip;                 // +0x4B0
+    float poseTimeIn;                                // +0x4CC
+    float transitionLength;                          // +0x4D0
+    float poseSpeed;                                 // +0x4D4
+    float transitionDelay;                           // +0x4D8
+    bool posePlaying;                                // +0x4DC
+    bool transitionPlaying;                          // +0x4DD
+    bool previousPosePlaying;                        // +0x4DE
+    bool followerRuleApplied;                        // +0x4DF
+    bool followerEntryFound;                         // +0x4E0
+    float animationWeightSum;                        // +0x4E4
+    int lod;                                         // +0x4E8
+    int ambientAnimPattern;                          // +0x4EC
+    unsigned char inventoryMask;                     // +0x4F0
+    CutscenePlayer::BindRecord *bindRecord;          // +0x4F4
+    ECBase::ECDynArray<unsigned int> crustActorIds;  // +0x4F8
+    int crustTarget;                                 // +0x508
+    unsigned char crustApplied;                      // +0x50C
     float modelScale;                                // +0x510
     int lightSubsetCell;                             // +0x514
     ECBase::ECDynArray<Action *> actions;            // +0x518
     ECBase::ECDynArray<ClipRecord> clipRecords;      // +0x528
     ECBase::ECDynArray<BlendGadRecord> blendList;    // +0x538
     ECBase::ECDynArray<BlendGadRecord> extendedList; // +0x548
-    char pad_0558[0x8];
 };
 } // namespace Cutscene
 } // namespace EC

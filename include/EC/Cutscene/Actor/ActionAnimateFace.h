@@ -24,7 +24,6 @@ class Actor::ActionAnimateFace : public Actor::Action
     ECBase::ECString wsA;
     ECBase::ECString wsB;
     unsigned char pendingStart;
-    char pad_0061[3];
     int headMove;
     LocString loc68;
 };

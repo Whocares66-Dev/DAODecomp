@@ -33,7 +33,6 @@ class __declspec(align(16)) Actor::ActionPlayAnimation : public Actor::Action
     float clipTimeScale;
     float clipTimeOffset;
     unsigned char isOverrideOrAdditive;
-    char pad69[3];
     float sampledTimeScale;
     FixedArray<double> emitterTimes;                 // +0x70 emitter times (freed inline by the destructor 0x007D95C0)
     WStringArray emitterNames;                       // +0x78 emitter names

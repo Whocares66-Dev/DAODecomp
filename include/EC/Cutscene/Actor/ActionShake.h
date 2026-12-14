@@ -20,13 +20,11 @@ class Actor::ActionShake : public Actor::Action
 
     // members from the constructor's StructReader reads (ReadByte 0x004EBFC0,
     // ReadDword 0x004E4300, ReadFloat 0x004EBF70)
-    unsigned char shakeType; // +0x28: ReadByte, field 0x15E0 (read by Update 0x007D0EFC)
-    char pad_0029[3];
-    int noiseSeed;           // +0x2C: ReadDword, field 0x15E3
-    float noiseFrequency;    // +0x30: ReadFloat, field 0x15E4
-    unsigned char noiseType; // +0x34: ReadByte, field 0x15E5
-    bool noiseCorrelated;    // +0x35: ReadByte != 0, field 0x15E6
-    char pad_0036[2];
+    unsigned char shakeType;                 // +0x28: ReadByte, field 0x15E0 (read by Update 0x007D0EFC)
+    int noiseSeed;                           // +0x2C: ReadDword, field 0x15E3
+    float noiseFrequency;                    // +0x30: ReadFloat, field 0x15E4
+    unsigned char noiseType;                 // +0x34: ReadByte, field 0x15E5
+    bool noiseCorrelated;                    // +0x35: ReadByte != 0, field 0x15E6
     float noiseRoughness;                    // +0x38: ReadFloat, field 0x15E7
     float rampIn;                            // +0x3C: ReadFloat, field 0x15E8
     float rampOut;                           // +0x40: ReadFloat, field 0x15E9
