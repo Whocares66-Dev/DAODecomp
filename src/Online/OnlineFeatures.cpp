@@ -2897,26 +2897,32 @@ unsigned int OnlineFeatures::ImportLocalAchievementData(char *buffer, int length
         if (value > 0)
         {
             unsigned int index = 0;
+            bool found = false;
             for (;;)
             {
                 if (index >= achievementRecords.size())
-                    goto nextEntry;
+                    break;
                 Achievement *achievement = achievementRecords.GetOrDefault(index);
                 bool matches = _stricmp(achievement->name.ToNarrow().c_str(), name) == 0;
                 if (matches == true)
+                {
+                    found = true;
                     break;
+                }
                 ++index;
             }
-            Achievement *achievement = achievementRecords.GetOrDefault(index);
-            bool matches = _stricmp(achievement->group.ToNarrow().c_str(), status) == 0;
-            if (!matches)
+            if (found)
             {
-                const char *record = name;
-                if (SendOnlineRecords(&record, 1) == 1)
-                    ++imported;
+                Achievement *achievement = achievementRecords.GetOrDefault(index);
+                bool matches = _stricmp(achievement->group.ToNarrow().c_str(), status) == 0;
+                if (!matches)
+                {
+                    const char *record = name;
+                    if (SendOnlineRecords(&record, 1) == 1)
+                        ++imported;
+                }
             }
         }
-    nextEntry:
         entry = end + 1;
         end = strstr(entry, "@");
     }

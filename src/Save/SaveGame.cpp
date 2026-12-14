@@ -468,24 +468,21 @@ Gff4::BlockRef SaveGame::GetPlayerCharCharStruct()
                 if (ref.block != 0)
                 {
                     if (ref.IsReferenceNull())
-                    {
-                        goto fail;
-                    }
-                    h = ref.ResolveReference();
+                        h.block = 0;
+                    else
+                        h = ref.ResolveReference();
                 }
                 else
                 {
                     h = r.GetStructField(Gff4::FieldId::SavegamePlayerCharChar);
                 }
-                if (h.block == 0)
+                if (h.block != 0)
                 {
-                    goto fail;
+                    return h;
                 }
-                return h;
             }
         }
     }
-fail:
     return Gff4::BlockRef(0, 0, Gff4::TypeWord(0));
 }
 

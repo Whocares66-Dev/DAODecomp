@@ -417,9 +417,9 @@ Each was removed in a copy and the unit byte-checked; the result is given.
   flag gives 2819 vs 2821.
 - SaveLoadProxy.cpp `ElementOrDefault` `__forceinline`: `folders[i]` / `GetOrDefault(i)` swap the `lea` operands in
   RefreshHeroes 0x006CFB60 (4 bytes).
-- SaveGame.cpp gotos in GetPlayerCharCharStruct 0x00643420 / IsSupportedVersion 0x00645510, CNetLayer.cpp gotos in
-  RecordSessionEntryPing 0x00A33C30 / RegisterListedHostEndpoints 0x00A352D0, ContentManager.cpp in
-  RefreshPurchaseState 0x004AB470: structured forms change the size by 1 to 26 bytes.
+- SaveGame.cpp gotos in IsSupportedVersion 0x00645510 (nested ifs with a false default: 295 bytes against 286; `result =
+  false` in each failing branch: 286 bytes, edi/ebx swapped) and GetAreaStruct 0x006439A0 (nested ifs: 602 against 586);
+  ContentManager.cpp in RefreshPurchaseState 0x004AB470 (`&&` and nested ifs: 839 against 838).
 ## Kept in src/GameModes
 
 Each removed alone, the rest of the file unchanged:

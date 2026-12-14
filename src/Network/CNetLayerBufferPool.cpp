@@ -278,6 +278,7 @@ int CNetLayerBufferPool::GetData(unsigned short id, void **outData, unsigned int
         Lock();
     *outNextId = kNoId;
     int result;
+    bool found = false;
     if (pages[page] != 0)
     {
         unsigned char nextSlot;
@@ -285,28 +286,32 @@ int CNetLayerBufferPool::GetData(unsigned short id, void **outData, unsigned int
         if (nextSlot != kNoSlot)
         {
             *outNextId = MakeId(page, nextSlot);
-            goto done;
+            found = true;
         }
     }
     else
     {
         result = 0;
     }
-    for (unsigned int i = page + 1; i < kMaxPages; i++)
+    if (!found)
     {
-        if (pages[i] != 0)
+        for (unsigned int i = page + 1; i < kMaxPages; i++)
         {
-            unsigned char slot = pages[i]->FindFirstUsedSlot();
-            if (slot != kNoSlot)
+            if (pages[i] != 0)
             {
-                unsigned char nextPage = i;
-                *outNextId = MakeId(nextPage, slot);
-                goto done;
+                unsigned char slot = pages[i]->FindFirstUsedSlot();
+                if (slot != kNoSlot)
+                {
+                    unsigned char nextPage = i;
+                    *outNextId = MakeId(nextPage, slot);
+                    found = true;
+                    break;
+                }
             }
         }
+        if (!found)
+            *outNextId = kNoId;
     }
-    *outNextId = kNoId;
-done:
     if (locked == 0)
         Unlock();
     return result;

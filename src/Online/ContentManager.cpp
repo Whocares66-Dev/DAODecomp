@@ -1107,6 +1107,7 @@ void ContentManager::UpdateInstalledContentList()
 
     for (unsigned int i = 0; i < records->GetCount(); ++i)
     {
+        bool found = false;
         unsigned int j = 0;
         for (; j < list->size(); ++j)
         {
@@ -1120,19 +1121,21 @@ void ContentManager::UpdateInstalledContentList()
                 attr->Set((*records)[i].b15e);
                 attr = &(*list)[j]->authorized;
                 attr->Set((*records)[i].b15f);
-                goto nextRecord;
+                found = true;
+                break;
             }
         }
+        if (!found)
         {
             PRCInstalledContent *content = new PRCInstalledContent((*records)[i]);
             list->push_back(content);
             added = true;
         }
-    nextRecord:;
     }
 
     for (int i = (int)list->size() - 1; i >= 0; --i)
     {
+        bool found = false;
         unsigned int j = 0;
         for (; j < records->GetCount(); ++j)
         {
@@ -1140,12 +1143,15 @@ void ContentManager::UpdateInstalledContentList()
             {
                 AttrBool *attr = &(*list)[i]->detailsViewed;
                 attr->Set((*records)[j].b174);
-                goto nextInstalled;
+                found = true;
+                break;
             }
         }
-        list->RemoveAt(i);
-        removed = true;
-    nextInstalled:;
+        if (!found)
+        {
+            list->RemoveAt(i);
+            removed = true;
+        }
     }
 
     installedContentList.NotifyObservers();

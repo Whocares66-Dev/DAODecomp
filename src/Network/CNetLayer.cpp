@@ -797,27 +797,33 @@ int CNetLayer::UpdateSessionEntryPing(unsigned int index)
 int CNetLayer::RecordSessionEntryPing(unsigned int index)
 {
     int k;
+    bool complete = true;
     for (k = 3; k >= 0; k--)
     {
         if (GetSessionEntryPingReply(sessionEntries, index, k) == 0xffffffff)
-            goto clear;
+        {
+            complete = false;
+            break;
+        }
     }
 
-    for (k = 3; k >= 0; k--)
+    if (complete)
     {
-        int elapsed;
-        if (GetSessionEntryPingReply(sessionEntries, index, k) < GetSessionEntryPingSend(sessionEntries, index, k))
-            elapsed = 10;
-        else
-            elapsed =
-                GetSessionEntryPingReply(sessionEntries, index, k) - GetSessionEntryPingSend(sessionEntries, index, k);
-        CNetLayerSessionListEntry &entry = sessionEntries[index];
-        entry.pingTotal += elapsed;
-        ++entry.pingCount;
-        SetSessionEntryMark(index, 1);
+        for (k = 3; k >= 0; k--)
+        {
+            int elapsed;
+            if (GetSessionEntryPingReply(sessionEntries, index, k) < GetSessionEntryPingSend(sessionEntries, index, k))
+                elapsed = 10;
+            else
+                elapsed = GetSessionEntryPingReply(sessionEntries, index, k) -
+                          GetSessionEntryPingSend(sessionEntries, index, k);
+            CNetLayerSessionListEntry &entry = sessionEntries[index];
+            entry.pingTotal += elapsed;
+            ++entry.pingCount;
+            SetSessionEntryMark(index, 1);
+        }
     }
 
-clear:
     for (int j = 0; j < 4; ++j)
     {
         unsigned int sample = j;
@@ -1569,13 +1575,13 @@ int CNetLayer::SendMessage(int targetId, unsigned char *data, unsigned int size,
                 stream->total_out = 0;
                 result = deflate(stream, Z_SYNC_FLUSH);
                 compressedSize -= stream->avail_out;
-                goto compressed;
+                break;
             }
         }
     }
-    result = compress2(output + 4, &compressedSize, data, size, 7);
+    if (!usingStream)
+        result = compress2(output + 4, &compressedSize, data, size, 7);
 
-compressed:
     if (result != 0)
     {
         if (capacity >= sizeof(bufferA))
@@ -1727,33 +1733,33 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
     char kind = listKind;
     if (kind == 1)
     {
-        if (historyHostCount <= 0)
-            goto done;
-        listName = "History";
-        result = 1;
-        count = historyHostCount;
-        list = historyHosts;
+        if (historyHostCount > 0)
+        {
+            listName = "History";
+            result = 1;
+            count = historyHostCount;
+            list = historyHosts;
+        }
     }
     else if (kind == 2)
     {
-        if (favoriteHostCount <= 0)
-            goto done;
-        listName = "Favorite";
-        result = 1;
-        count = favoriteHostCount;
-        list = favoriteHosts;
+        if (favoriteHostCount > 0)
+        {
+            listName = "Favorite";
+            result = 1;
+            count = favoriteHostCount;
+            list = favoriteHosts;
+        }
     }
-    else
+    else if (kind == 3 && buddyHostCount > 0)
     {
-        if (kind != 3 || buddyHostCount <= 0)
-            goto done;
         listName = "Buddy";
         result = 1;
         count = buddyHostCount;
         list = buddyHosts;
     }
 
-    if (joinInProgress == 0)
+    if (result && joinInProgress == 0)
     {
         if (count > 0)
         {
@@ -1779,7 +1785,6 @@ int CNetLayer::RegisterListedHostEndpoints(int listKind)
         }
     }
 
-done:
     return result;
 }
 

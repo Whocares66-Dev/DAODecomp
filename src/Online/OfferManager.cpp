@@ -683,27 +683,25 @@ void OfferManager::HandleWalletResponse(ECBase::ECString *responseText)
             ECBase::ECString w(node->ToElement()->GetText());
             value = w.WideToLongSigned();
         }
-        if (value >= 0)
+    }
+    if (value >= 0)
+    {
+        if (!IsLogSuppressed())
         {
-            if (!IsLogSuppressed())
+            if (EngineServices::Get() != 0)
             {
-                if (EngineServices::Get() != 0)
-                {
-                    ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x6ea, 0x2e,
-                               L"Wallet balance received (%d).", value);
-                }
+                ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x6ea, 0x2e,
+                           L"Wallet balance received (%d).", value);
             }
-            goto done;
         }
     }
-    if (!IsLogSuppressed())
+    else if (!IsLogSuppressed())
     {
         if (EngineServices::Get() != 0)
         {
             ECLog::Log(EngineServices::GetLog(), L".\\OfferManager.cpp", 0x728, 0x2e, L"Wallet balance error.");
         }
     }
-done:
     if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0)
     {
         if (EclipseGame::Get() != 0)
