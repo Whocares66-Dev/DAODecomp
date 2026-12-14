@@ -23,6 +23,11 @@ ScaleformAtlasReader::~ScaleformAtlasReader()
 {
 }
 
+bool ScaleformAtlasReader::ParseAtlas()
+{
+    return Parse();
+}
+
 // FUNCTION: 0x00526640 [thunk]:ScaleformAtlasReader::`vector deleting destructor'
 // FUNCTION: 0x00526650 ScaleformAtlasReader::`scalar deleting destructor'
 
