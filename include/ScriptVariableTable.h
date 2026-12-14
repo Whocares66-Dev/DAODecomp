@@ -22,7 +22,7 @@ class Template;
 // table's per-type arrays (ScriptVarTable::CreateVariable 0x00703A00 builds
 // {key, type, value, 0}; FindVariable 0x00702D50 steps by 0x14). The value is
 // the heap object the type names (3 ECString, 5 CScriptLocation, 8
-// CScriptEvent, 9 Command, 10/11 CGameEffect, 12 ECString; the others are
+// CScriptEvent, 9 Command, 10/11 CGameEffect, 12 ResourceName; the others are
 // stored inline in the union).
 class ScriptVariable
 {
@@ -36,6 +36,7 @@ class ScriptVariable
         unsigned int uintValue;
         float floatValue;
         ECBase::ECString *stringValue;
+        CScriptEvent::ResourceName *resourceValue;
         CScriptLocation *locationValue;
         CScriptEvent *eventValue;
         Command *commandValue;

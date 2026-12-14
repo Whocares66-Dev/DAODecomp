@@ -148,59 +148,25 @@ void __cdecl ScriptVariable::FreeValue(ScriptVariable *record)
 {
     switch (record->type)
     {
-    case 5: {
-        CScriptLocation *location = record->locationValue;
-        if (location != 0)
-        {
-            delete location;
-            return;
-        }
+    case 5:
+        delete record->locationValue;
         break;
-    }
-    case 9: {
-        Command *command = record->commandValue;
-        if (command != 0)
-        {
-            delete command;
-            return;
-        }
+    case 9:
+        delete record->commandValue;
         break;
-    }
-    case 8: {
-        CScriptEvent *event = record->eventValue;
-        if (event != 0)
-        {
-            delete event;
-            return;
-        }
+    case 8:
+        delete record->eventValue;
         break;
-    }
     case 10:
-    case 11: {
-        CGameEffect *effect = record->effectValue;
-        if (effect != 0)
-        {
-            delete effect;
-            return;
-        }
+    case 11:
+        delete record->effectValue;
         break;
-    }
     case 3:
-    case 12: {
-        ECBase::ECString *text = record->stringValue;
-        if (text != 0)
-        {
-            text->~ECString();
-            ::operator delete(text);
-        }
+        delete record->stringValue;
         break;
-    }
-    case 4:
-    case 6:
-    case 7:
+    case 12:
+        delete record->resourceValue;
         break;
-    default:
-        return;
     }
 }
 
@@ -353,7 +319,7 @@ void ScriptVariableTable::WriteValueField(ScriptVariable *record, Gff4::BlockRef
         return;
     }
     case 12:
-        saveStruct->SetStringById(Gff4::FieldId::ScriptVarTableValue, record->stringValue);
+        saveStruct->SetStringById(Gff4::FieldId::ScriptVarTableValue, record->resourceValue);
         return;
     }
 }
@@ -377,7 +343,7 @@ void ScriptVariableTable::AddValueField(ScriptVariable *record, Gff4::BlockRef *
         ref.SetUInt32(record->uintValue);
         return;
     case 12:
-        ref.SetWideString(*record->stringValue);
+        ref.SetWideString(*record->resourceValue);
         return;
     }
 }
@@ -541,8 +507,7 @@ CScriptEvent::ResourceName ScriptVariableTable::ForScript_GetLocalResource(const
     ScriptVariable *v = FindVariable(key, 12);
     if (v)
     {
-        const ECBase::ECString *src = v->stringValue;
-        result = *src;
+        result = *v->resourceValue;
     }
     else
     {
@@ -600,7 +565,7 @@ ScriptVariable *ScriptVariableTable::CreateVariable(const ScriptVariableKey *nam
         local.effectValue = new CGameEffect(0);
         break;
     case 12:
-        local.stringValue = new CScriptEvent::ResourceName();
+        local.resourceValue = new CScriptEvent::ResourceName();
         break;
     }
     byType[type].push_back(local);
@@ -773,7 +738,7 @@ void ScriptVariableTable::ForScript_SetLocalEffect(const ScriptVariableKey *key,
         if (current == 0)
             var->effectValue = new CGameEffect(*value);
         else
-            current->operator=(*value);
+            *current = *value;
         if (flag)
             var->flag = 1;
     }
@@ -790,7 +755,7 @@ void ScriptVariableTable::ForScript_SetLocalItemProperty(const ScriptVariableKey
         if (current == 0)
             var->effectValue = new CGameEffect(*value);
         else
-            current->operator=(*value);
+            *current = *value;
         if (flag)
             var->flag = 1;
     }
@@ -803,7 +768,7 @@ void ScriptVariableTable::ForScript_SetLocalResource(const ScriptVariableKey *ke
     ScriptVariable *var = FindOrCreateVariable(key, 12, create);
     if (var != 0)
     {
-        *var->stringValue = *value;
+        *var->resourceValue = *value;
         if (flag)
             var->flag = 1;
     }
