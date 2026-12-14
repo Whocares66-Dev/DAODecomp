@@ -26,7 +26,7 @@ class VertexShader : public Shader
   public:
     VertexShader()
     {
-        unk4 = 2;
+        shaderType = 2;
     }
     virtual ~VertexShader()
     {

@@ -8,7 +8,7 @@ namespace Graphics
 class Shader : public General::Token
 {
   public:
-    int unk4;
+    int shaderType; // +0x04: 1 for pixel shaders, 2 for vertex shaders (their constructors)
     virtual ~Shader()
     {
     }

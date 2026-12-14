@@ -26,7 +26,7 @@ class PixelShader : public Shader
   public:
     PixelShader()
     {
-        unk4 = 1;
+        shaderType = 1;
     }
     virtual ~PixelShader()
     {

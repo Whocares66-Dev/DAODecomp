@@ -198,7 +198,7 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const DWORD *bytecode, IDirect3DDevi
 // folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
 int Graphics::VertexShader::vf04()
 {
-    return unk4;
+    return shaderType;
 }
 
 // folded in the exe with D3DVertexStreamDriver::OnDeviceLost (0x0086FF60)
