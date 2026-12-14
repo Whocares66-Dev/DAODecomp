@@ -100,8 +100,6 @@ void init_destination(void *cinfo)
     pdest->pub.free_in_buffer = JPEG_BufferSize;
 }
 
-extern "C" int __cdecl _setjmp3(void *, int, ...);
-
 extern "C" void jpeg_destroy_decompress(GJPEGDecompressStruct *);
 
 extern "C" int jpeg_read_header(GJPEGDecompressStruct *, int);
@@ -116,11 +114,10 @@ extern "C" unsigned jpeg_read_scanlines(GJPEGDecompressStruct *, unsigned char *
 
 extern "C" void *jpeg_read_coefficients(GJPEGDecompressStruct *);
 
-#pragma optimize("y", off)
 // FUNCTION: 0x0090A5A0
-__declspec(noinline) int JpegCreateDecompress(GJPEGDecompressStruct *cinfo, GJPEGErrorMgr *jerr)
+int JpegCreateDecompress(GJPEGDecompressStruct *cinfo, GJPEGErrorMgr *jerr)
 {
-    if (_setjmp3(*jerr->pjmp_buf, 0) != 0)
+    if (setjmp(*jerr->pjmp_buf))
     {
         jpeg_destroy_decompress(cinfo);
         return 0;
@@ -130,9 +127,9 @@ __declspec(noinline) int JpegCreateDecompress(GJPEGDecompressStruct *cinfo, GJPE
 }
 
 // FUNCTION: 0x0090A5F0
-__declspec(noinline) int JpegReadHeader(GJPEGDecompressStruct *cinfo, GJPEGErrorMgr *jerr, int require_image)
+int JpegReadHeader(GJPEGDecompressStruct *cinfo, GJPEGErrorMgr *jerr, int require_image)
 {
-    if (_setjmp3(*jerr->pjmp_buf, 0) != 0)
+    if (setjmp(*jerr->pjmp_buf))
     {
         jpeg_destroy_decompress(cinfo);
         return 0;
@@ -141,7 +138,6 @@ __declspec(noinline) int JpegReadHeader(GJPEGDecompressStruct *cinfo, GJPEGError
     return 1;
 }
 
-#pragma optimize("", on)
 // Called when jpeglib has a fatal error: keeps the message and returns to the setjmp point.
 // FUNCTION: 0x0090A640
 void error_exit(void *cinfo)
@@ -154,7 +150,7 @@ void error_exit(void *cinfo)
 }
 
 // FUNCTION: 0x0090A6A0
-static __declspec(noinline) void *setup_jpeg_err(GJPEGErrorMgr *jerr)
+static void *setup_jpeg_err(GJPEGErrorMgr *jerr)
 {
     void *err = jpeg_std_error(jerr);
     jerr->error_exit = error_exit;
@@ -373,16 +369,10 @@ static void term_source(void *)
 {
 }
 
-// From src/ThirdParty_Scaleform/0x0090AB50_FUN_0090AB50.cpp
 // FUNCTION: 0x0090AB50
 GJPEGInput *GJPEGSystem_jpeglib::CreateSwfJpeg2HeaderOnly(const UByte *pbuffer, UPInt bufSize)
 {
-    GJPEGInputImpl_jpeglib *p = (GJPEGInputImpl_jpeglib *)GMemory::Alloc(0x310);
-    if (p)
-    {
-        return new (p) GJPEGInputImpl_jpeglib(0, pbuffer, bufSize);
-    }
-    return 0;
+    return new GJPEGInputImpl_jpeglib(0, pbuffer, bufSize);
 }
 
 // FUNCTION: 0x0090AB80
@@ -433,28 +423,22 @@ GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(int, GFile *pin) throw()
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0090AD00_FUN_0090AD00.cpp
 // FUNCTION: 0x0090AD00
 GJPEGInput *GJPEGSystem_jpeglib::CreateInput(GFile *file)
 {
-    if (file && (unsigned char)file->IsValid())
+    if (file && file->IsValid())
     {
-        void *p = GMemory::Alloc(0x310);
-        if (p)
-            return new (p) GJPEGInputImpl_jpeglib(file);
+        return new GJPEGInputImpl_jpeglib(file);
     }
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x0090AD40_FUN_0090AD40.cpp
 // FUNCTION: 0x0090AD40
 GJPEGInput *GJPEGSystem_jpeglib::CreateSwfJpeg2HeaderOnly(GFile *file)
 {
-    if (file && (unsigned char)file->IsValid())
+    if (file && file->IsValid())
     {
-        void *p = GMemory::Alloc(0x310);
-        if (p)
-            return new (p) GJPEGInputImpl_jpeglib(0, file);
+        return new GJPEGInputImpl_jpeglib(0, file);
     }
     return 0;
 }
@@ -558,20 +542,16 @@ GJPEGOutputImpl_jpeglib::GJPEGOutputImpl_jpeglib(GFile *pout) throw()
     setup_rw_dest(&CInfo, pout);
 }
 
-// From src/ThirdParty_Scaleform/0x0090B040_FUN_0090B040.cpp
 // FUNCTION: 0x0090B040
 GJPEGOutput *GJPEGSystem_jpeglib::CreateOutput(GFile *file, int width, int height, int quality)
 {
     if (file && file->IsWritable())
     {
-        void *p = GMemory::Alloc(0x1f8);
-        if (p)
-            return ::new (p) GJPEGOutputImpl_jpeglib(file, width, height, quality);
+        return new GJPEGOutputImpl_jpeglib(file, width, height, quality);
     }
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x0090B090_FUN_0090B090.cpp
 // FUNCTION: 0x0090B090
 GJPEGOutput *GJPEGSystem_jpeglib::CreateOutput(GFile *stream)
 {
