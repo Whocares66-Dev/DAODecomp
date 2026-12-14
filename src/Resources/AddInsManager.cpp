@@ -78,7 +78,7 @@ using ECBase::ECString;
 // FUNCTION: 0x005ECA90
 bool AddInRecord::operator==(const AddInRecord &other) const
 {
-    return w1c.ToLowerAscii() == other.w1c.ToLowerAscii();
+    return uid.ToLowerAscii() == other.uid.ToLowerAscii();
 }
 
 // FUNCTION: 0x005ECB30
@@ -318,10 +318,10 @@ void AddInsManager::SetTextureQualitySources(int quality)
                 case 0: {
                     ECBase::ECString path(L"core");
                     path = path + "\\" + L"textures" + "\\";
-                    ReleaseFolderSource(At(i)->w1c + "\\" + path + L"patch_" + previous);
-                    ReleaseFolderSource(At(i)->w1c + "\\" + path + previous);
-                    AddFolderSource(At(i)->w1c, path + current + L"\\", priority, true);
-                    AddFolderSource(At(i)->w1c, path + L"patch_" + current + L"\\", priority, true);
+                    ReleaseFolderSource(At(i)->uid + "\\" + path + L"patch_" + previous);
+                    ReleaseFolderSource(At(i)->uid + "\\" + path + previous);
+                    AddFolderSource(At(i)->uid, path + current + L"\\", priority, true);
+                    AddFolderSource(At(i)->uid, path + L"patch_" + current + L"\\", priority, true);
                     At(i)->i178 = desired;
                     break;
                 }
@@ -332,10 +332,10 @@ void AddInsManager::SetTextureQualitySources(int quality)
                     case 1: {
                         ECBase::ECString path(L"core");
                         path = path + "\\" + L"textures" + "\\";
-                        ReleaseFolderSource(At(i)->w1c + "\\" + path + L"patch_" + previous);
-                        ReleaseFolderSource(At(i)->w1c + "\\" + path + previous);
-                        AddFolderSource(At(i)->w1c, path + current + L"\\", priority, true);
-                        AddFolderSource(At(i)->w1c, path + L"patch_" + current + L"\\", priority, true);
+                        ReleaseFolderSource(At(i)->uid + "\\" + path + L"patch_" + previous);
+                        ReleaseFolderSource(At(i)->uid + "\\" + path + previous);
+                        AddFolderSource(At(i)->uid, path + current + L"\\", priority, true);
+                        AddFolderSource(At(i)->uid, path + L"patch_" + current + L"\\", priority, true);
                         At(i)->i178 = desired;
                         break;
                     }
@@ -350,8 +350,8 @@ void AddInsManager::SetTextureQualitySources(int quality)
         {
             ECBase::ECString path(L"core");
             path = path + "\\" + L"textures" + "\\";
-            ReleaseFolderSource((*this)[i].w1c + "\\" + path + L"patch_" + previous);
-            ReleaseFolderSource((*this)[i].w1c + "\\" + path + previous);
+            ReleaseFolderSource((*this)[i].uid + "\\" + path + L"patch_" + previous);
+            ReleaseFolderSource((*this)[i].uid + "\\" + path + previous);
             (*this)[i].i178 = 0;
         }
     }
@@ -363,7 +363,7 @@ bool AddInsManager::IsModuleAddInEnabled(const ECBase::ECString &uid)
     ECBase::ECString lower = uid.ToLowerAscii();
     for (unsigned i = 0; i < GetCount(); ++i)
     {
-        if ((*this)[i].enabled && (*this)[i].addInType == 2 && (*this)[i].w1c.ToLowerAscii() == lower)
+        if ((*this)[i].enabled && (*this)[i].addInType == 2 && (*this)[i].uid.ToLowerAscii() == lower)
             return true;
     }
     return false;
@@ -374,7 +374,7 @@ bool AddInsManager::IsEnabled(const ECBase::ECString *uid)
 {
     for (unsigned i = 0; i < GetCount(); ++i)
     {
-        if ((*this)[i].w1c.ToLowerAscii() == uid->ToLowerAscii())
+        if ((*this)[i].uid.ToLowerAscii() == uid->ToLowerAscii())
             return (*this)[i].enabled;
     }
     return false;
@@ -394,7 +394,7 @@ AddInRecord *AddInsManager::Find(const ECBase::ECString &uid)
                 break;
             }
             AddInRecord *entry = &(*this)[i];
-            if (entry->w1c.EqualsNoCase(uid))
+            if (entry->uid.EqualsNoCase(uid))
             {
                 result = &(*this)[i];
             }
@@ -414,26 +414,26 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
     for (int i = (int)InlineSize() - 1; i >= 0; --i)
     {
         if ((*this)[i].enabled && (*this)[i].b177 && (*this)[i].w00.ToLowerAscii() == moduleName.ToLowerAscii() &&
-            (((*this)[i].b15e && At(i)->b15f) || !(*this)[i].b15e))
+            (((*this)[i].requiresAuthorization && At(i)->authorized) || !(*this)[i].requiresAuthorization))
         {
-            ECBase::ECString lower = (*this)[i].w1c.ToLowerAscii();
+            ECBase::ECString lower = (*this)[i].uid.ToLowerAscii();
             lower.ReplaceAll(" ", "");
             if (mount)
             {
                 ++(*this)[i].i164;
-                if ((*this)[i].i164 <= 1 && !(*this)[i].b176)
+                if ((*this)[i].i164 <= 1 && !(*this)[i].moduleMounted)
                 {
                     bool ok = true;
-                    ok &= AddFolderSource(At(i)->w1c, module, priority, false);
-                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_DATA"), priority, true);
-                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_ENV"), priority, true);
-                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_AUDIO_SOUND"), priority - 1, true);
-                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_AUDIO_VO"), priority - 2, true);
-                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_LOCALE") + locale + L"\\", priority - 4,
+                    ok &= AddFolderSource(At(i)->uid, module, priority, false);
+                    ok &= AddFolderSource(At(i)->uid, module + FindAlias("CAMP_DATA"), priority, true);
+                    ok &= AddFolderSource(At(i)->uid, module + FindAlias("CAMP_ENV"), priority, true);
+                    ok &= AddFolderSource(At(i)->uid, module + FindAlias("CAMP_AUDIO_SOUND"), priority - 1, true);
+                    ok &= AddFolderSource(At(i)->uid, module + FindAlias("CAMP_AUDIO_VO"), priority - 2, true);
+                    ok &= AddFolderSource(At(i)->uid, module + FindAlias("CAMP_LOCALE") + locale + L"\\", priority - 4,
                                           true);
-                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_PATCH"), priority - 5, true);
-                    ok &= AddFolderSource(At(i)->w1c, module + FindAlias("CAMP_OVERRIDE"), priority - 6, true);
-                    At(i)->b176 = true;
+                    ok &= AddFolderSource(At(i)->uid, module + FindAlias("CAMP_PATCH"), priority - 5, true);
+                    ok &= AddFolderSource(At(i)->uid, module + FindAlias("CAMP_OVERRIDE"), priority - 6, true);
+                    At(i)->moduleMounted = true;
                     g_tlkTable->LoadTables(lower);
                     if (ok)
                         ++count;
@@ -443,12 +443,12 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
             else
             {
                 --(*this)[i].i164;
-                if ((*this)[i].i164 <= 0 && (*this)[i].b176)
+                if ((*this)[i].i164 <= 0 && (*this)[i].moduleMounted)
                 {
                     ECResMan::Manager()->ReleaseRim(lower + "_dscripts.rim");
                     At(i)->i164 = 0;
                     g_tlkTable->UnloadFile(lower);
-                    module = (At(i)->w1c + L"\\") + "module";
+                    module = (At(i)->uid + L"\\") + "module";
                     ReleaseFolderSource(module + FindAlias("CAMP_OVERRIDE"));
                     ReleaseFolderSource(module + FindAlias("CAMP_PATCH"));
                     ReleaseFolderSource(module + FindAlias("CAMP_LOCALE") + locale + L"\\");
@@ -457,7 +457,7 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
                     ReleaseFolderSource(module + FindAlias("CAMP_ENV"));
                     ReleaseFolderSource(module + FindAlias("CAMP_DATA"));
                     ReleaseFolderSource(module + L"\\");
-                    At(i)->b176 = false;
+                    At(i)->moduleMounted = false;
                 }
             }
         }
@@ -485,7 +485,8 @@ int AddInsManager::WriteToSave()
             unsigned count = 0;
             for (unsigned i = 0; i < GetCount(); ++i)
             {
-                if (GetOrDefault(i)->enabled && (!GetOrDefault(i)->b15e || (At(i)->b15e && At(i)->b15f)))
+                if (GetOrDefault(i)->enabled &&
+                    (!GetOrDefault(i)->requiresAuthorization || (At(i)->requiresAuthorization && At(i)->authorized)))
                 {
                     ++count;
                 }
@@ -496,7 +497,8 @@ int AddInsManager::WriteToSave()
             for (unsigned i = 0; i < GetCount(); ++i)
             {
                 if (GetOrDefault(i)->enabled &&
-                    (!GetOrDefault(i)->b15e || (GetOrDefault(i)->b15e && GetOrDefault(i)->b15f)))
+                    (!GetOrDefault(i)->requiresAuthorization ||
+                     (GetOrDefault(i)->requiresAuthorization && GetOrDefault(i)->authorized)))
                 {
                     const Gff4::BlockRef &src = *list.GetStructListElement(&temp, out++);
                     Gff4::Block *b = src.block;
@@ -505,7 +507,7 @@ int AddInsManager::WriteToSave()
                     element.block = b;
                     element.blockOffset = o;
                     element.offset = t;
-                    element.SetStringById(0x4024, &GetOrDefault(i)->w1c);
+                    element.SetStringById(0x4024, &GetOrDefault(i)->uid);
                     element.SetStringById(0x4025, &GetOrDefault(i)->w17c);
                     element.SetStringById(0x4026, &GetOrDefault(i)->w198);
                     element.SetStringById(0x4027, &GetOrDefault(i)->w1b4);
@@ -529,7 +531,7 @@ bool AddInsManager::HasPrerequisites(const ECBase::ECString &uid)
     for (unsigned int index = 0; index < GetCount(); ++index)
     {
         const AddInRecord &record = (*this)[index];
-        if (record.w1c.ToLowerAscii() == uid.ToLowerAscii())
+        if (record.uid.ToLowerAscii() == uid.ToLowerAscii())
         {
             return record.v294.size() > 0;
         }
@@ -634,11 +636,11 @@ void AddInsManager::MarkAddInSeen(ECBase::ECString *uid, bool quiet)
         {
             do
             {
-                if ((*this)[i].w1c.ToLowerAscii() == uid->ToLowerAscii())
+                if ((*this)[i].uid.ToLowerAscii() == uid->ToLowerAscii())
                 {
                     quiet |= !(*this)[i].b160;
                     (*this)[i].b160 = true;
-                    (*this)[i].b15e = true;
+                    (*this)[i].requiresAuthorization = true;
                 }
                 ++i;
             } while (i < GetCount());
@@ -911,7 +913,7 @@ void AddInsManager::CollectEnabledAddInNames(const ECBase::ECString &filter, uns
     {
         if ((*this)[i].enabled && (*this)[i].addInType == 1 && (*this)[i].w00.ToLowerAscii() == lower)
         {
-            ECBase::ECString uid = (*this)[i].w1c.ToLowerAscii();
+            ECBase::ECString uid = (*this)[i].uid.ToLowerAscii();
             if (decorate)
             {
                 uid.ReplaceAll(" ", "");
@@ -1019,8 +1021,8 @@ void AddInsManager::ParsePrereqItemWithStrref(const TiXmlAttribute *first_attrib
 // FUNCTION: 0x005F3AB0
 void AddInsManager::ToAddInRecord(AddInRecord *out_record)
 {
-    out_record->w1c = entry30.w0.Trim(L"\t\n ");
-    ECBase::ECString *name = &out_record->w1c;
+    out_record->uid = entry30.w0.Trim(L"\t\n ");
+    ECBase::ECString *name = &out_record->uid;
     out_record->sortKey = entry30.priority;
     if (!entry30.xmlFormat)
     {
@@ -1081,7 +1083,7 @@ void AddInsManager::ToAddInRecord(AddInRecord *out_record)
     out_record->enabled = entry30.enabled;
     out_record->addInState = entry30.addInState;
     out_record->b15c = entry30.isBioWare;
-    out_record->b15e = entry30.requiresAuthorization;
+    out_record->requiresAuthorization = entry30.requiresAuthorization;
     out_record->w17c = entry30.w13;
     out_record->w198 = entry30.w14;
     out_record->w1b4 = entry30.w15;
@@ -1127,44 +1129,45 @@ bool AddInsManager::ApplyChanges()
         {
             (*this)[i].b16c = 0;
 
-            ECBase::ECString name((*this)[i].w1c);
+            ECBase::ECString name((*this)[i].uid);
             name.ReplaceAll(" ", "");
             ECBase::ECString coreName = name + L"_c";
 
-            if ((*this)[i].enabled && (*this)[i].b177 && (((*this)[i].b15e && (At(i))->b15f) || !(*this)[i].b15e))
+            if ((*this)[i].enabled && (*this)[i].b177 &&
+                (((*this)[i].requiresAuthorization && (At(i))->authorized) || !(*this)[i].requiresAuthorization))
             {
                 if (!IsLogSuppressed() && EngineServices::Get())
                 {
-                    ECBase::ECString *uid = &At(i)->w1c;
+                    ECBase::ECString *uid = &At(i)->uid;
                     ECLog::Log(EngineServices::GetLog(), L".\\AddInsManager.cpp", 206, 0x2e, L"Enabled AddIn: %s.",
                                uid->c_str());
                 }
 
-                if (!(At(i))->b175)
+                if (!(At(i))->coreMounted)
                 {
                     switch ((At(i))->addInType)
                     {
                     case 0:
-                        ReleaseFolderSource((At(i))->w1c);
-                        AddFolderSource((At(i))->w1c, (At(i))->w1c + L"\\", priority, true);
+                        ReleaseFolderSource((At(i))->uid);
+                        AddFolderSource((At(i))->uid, (At(i))->uid + L"\\", priority, true);
                         g_tlkTable->LoadTables(coreName);
                         break;
                     case 1:
                     case 2:
-                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_DATA"), priority, true);
-                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_ENV"), priority, true);
-                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_AUDIO_SOUND"), priority - 1, true);
-                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_AUDIO_VO"), priority - 2, true);
-                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_LOCALE") + locale + L"\\", priority - 4,
+                        AddFolderSource((At(i))->uid, coreStr + FindAlias("CAMP_DATA"), priority, true);
+                        AddFolderSource((At(i))->uid, coreStr + FindAlias("CAMP_ENV"), priority, true);
+                        AddFolderSource((At(i))->uid, coreStr + FindAlias("CAMP_AUDIO_SOUND"), priority - 1, true);
+                        AddFolderSource((At(i))->uid, coreStr + FindAlias("CAMP_AUDIO_VO"), priority - 2, true);
+                        AddFolderSource((At(i))->uid, coreStr + FindAlias("CAMP_LOCALE") + locale + L"\\", priority - 4,
                                         true);
-                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_PATCH"), priority - 5, true);
-                        AddFolderSource((At(i))->w1c, coreStr + FindAlias("CAMP_OVERRIDE"), priority - 6, true);
+                        AddFolderSource((At(i))->uid, coreStr + FindAlias("CAMP_PATCH"), priority - 5, true);
+                        AddFolderSource((At(i))->uid, coreStr + FindAlias("CAMP_OVERRIDE"), priority - 6, true);
                         g_tlkTable->LoadTables(coreName);
                         break;
                     default:
                         break;
                     }
-                    (At(i))->b175 = 1;
+                    (At(i))->coreMounted = 1;
                 }
             }
             else
@@ -1172,18 +1175,18 @@ bool AddInsManager::ApplyChanges()
                 if (!IsLogSuppressed() && EngineServices::Get())
                 {
                     ECLog::Log(EngineServices::GetLog(), L".\\AddInsManager.cpp", 245, 0x2e, L"Disabled AddIn: %s.",
-                               (*this)[i].w1c.c_str());
+                               (*this)[i].uid.c_str());
                 }
 
                 switch ((*this)[i].addInType)
                 {
                 case 0:
-                    if ((*this)[i].b175)
+                    if ((*this)[i].coreMounted)
                     {
                         g_tlkTable->UnloadFile(coreName);
-                        ReleaseFolderSource((*this)[i].w1c);
-                        AddFolderSource((*this)[i].w1c, (*this)[i].w1c + L"\\", priority, false);
-                        (*this)[i].b175 = 0;
+                        ReleaseFolderSource((*this)[i].uid);
+                        AddFolderSource((*this)[i].uid, (*this)[i].uid + L"\\", priority, false);
+                        (*this)[i].coreMounted = 0;
                     }
                     break;
                 case 1:
@@ -1195,10 +1198,10 @@ bool AddInsManager::ApplyChanges()
                         g_tlkTable->UnloadFile(name);
                     }
 
-                    if ((At(i))->b175)
+                    if ((At(i))->coreMounted)
                     {
                         g_tlkTable->UnloadFile(coreName);
-                        ECBase::ECString corePath = (At(i))->w1c + L"\\" + "core";
+                        ECBase::ECString corePath = (At(i))->uid + L"\\" + "core";
                         ReleaseFolderSource(corePath + FindAlias("CAMP_OVERRIDE"));
                         ReleaseFolderSource(corePath + FindAlias("CAMP_PATCH"));
                         ReleaseFolderSource(corePath + FindAlias("CAMP_LOCALE") + locale + L"\\");
@@ -1206,12 +1209,12 @@ bool AddInsManager::ApplyChanges()
                         ReleaseFolderSource(corePath + FindAlias("CAMP_AUDIO_SOUND"));
                         ReleaseFolderSource(corePath + FindAlias("CAMP_ENV"));
                         ReleaseFolderSource(corePath + FindAlias("CAMP_DATA"));
-                        (At(i))->b175 = 0;
+                        (At(i))->coreMounted = 0;
                     }
 
-                    if ((At(i))->b176)
+                    if ((At(i))->moduleMounted)
                     {
-                        ECBase::ECString modPath = (At(i))->w1c + L"\\" + "module";
+                        ECBase::ECString modPath = (At(i))->uid + L"\\" + "module";
                         ReleaseFolderSource(modPath + FindAlias("CAMP_OVERRIDE"));
                         ReleaseFolderSource(modPath + FindAlias("CAMP_PATCH"));
                         ReleaseFolderSource(modPath + FindAlias("CAMP_LOCALE") + locale + L"\\");
@@ -1220,7 +1223,7 @@ bool AddInsManager::ApplyChanges()
                         ReleaseFolderSource(modPath + FindAlias("CAMP_ENV"));
                         ReleaseFolderSource(modPath + FindAlias("CAMP_DATA"));
                         ReleaseFolderSource(modPath + L"\\");
-                        (At(i))->b176 = 0;
+                        (At(i))->moduleMounted = 0;
                     }
                     break;
                 default:
@@ -1273,7 +1276,7 @@ int AddInsManager::ClassifyAddInFiles(ECBase::ECDynArray<ECBase::ECString> *out1
     {
         ECBase::ECString name(files[i].first);
         AddInRecord rec;
-        rec.w1c = name;
+        rec.uid = name;
         if (!ContainsAddInRecord(rec))
         {
             out1->push_back(files[i].second);
@@ -1286,7 +1289,7 @@ int AddInsManager::ClassifyAddInFiles(ECBase::ECDynArray<ECBase::ECString> *out1
                 out2->push_back(files[i].second);
                 out3->push_back(files[i].first);
             }
-            if ((*this)[idx].b15e && !(*this)[idx].b15f)
+            if ((*this)[idx].requiresAuthorization && !(*this)[idx].authorized)
             {
                 out4->push_back(files[i].second);
             }
@@ -1308,7 +1311,7 @@ void AddInsManager::EnableAddIn(const ECBase::ECString &name, unsigned char recu
     for (unsigned i = 0; i < GetCount(); ++i)
     {
         AddInRecord &record = (*this)[i];
-        if (record.w1c.ToLowerAscii() == name.ToLowerAscii())
+        if (record.uid.ToLowerAscii() == name.ToLowerAscii())
         {
             if (!record.enabled && record.b177)
             {
@@ -1346,7 +1349,7 @@ void AddInsManager::Disable(const ECBase::ECString &name, unsigned char recurse,
     }
     for (unsigned i = 0; i < GetCount(); ++i)
     {
-        if ((*this)[i].w1c.ToLowerAscii() == name.ToLowerAscii())
+        if ((*this)[i].uid.ToLowerAscii() == name.ToLowerAscii())
         {
             if ((*this)[i].enabled)
             {
@@ -1360,7 +1363,7 @@ void AddInsManager::Disable(const ECBase::ECString &name, unsigned char recurse,
                     for (unsigned k = 0; k < (*this)[j].v294.size(); ++k)
                     {
                         if ((*this)[j].v294[k].w00.ToLowerAscii() == name.ToLowerAscii())
-                            Disable((*this)[j].w1c, 1, 1);
+                            Disable((*this)[j].uid, 1, 1);
                     }
                 }
             }
@@ -1662,19 +1665,19 @@ void AddInsManager::ReleaseAllResources()
 
     for (int i = (int)InlineSize() - 1; i >= 0; --i)
     {
-        ReleaseFolderSource((*this)[i].w1c);
+        ReleaseFolderSource((*this)[i].uid);
         if ((*this)[i].enabled && ((*this)[i].addInType == 2 || (*this)[i].addInType == 1))
         {
-            ECBase::ECString tlkName = (*this)[i].w1c.ToLowerAscii();
+            ECBase::ECString tlkName = (*this)[i].uid.ToLowerAscii();
             tlkName.ReplaceAll(" ", "");
             g_tlkTable->UnloadFile(tlkName);
 
-            if ((*this)[i].b175)
+            if ((*this)[i].coreMounted)
             {
-                ECBase::ECString coreTlk = (*this)[i].w1c + L"_c";
+                ECBase::ECString coreTlk = (*this)[i].uid + L"_c";
                 g_tlkTable->UnloadFile(coreTlk);
 
-                ECBase::ECString corePath = (*this)[i].w1c + L"\\" + "core";
+                ECBase::ECString corePath = (*this)[i].uid + L"\\" + "core";
                 ReleaseFolderSource(corePath + FindAlias("CAMP_OVERRIDE"));
                 ReleaseFolderSource(corePath + FindAlias("CAMP_PATCH"));
                 ReleaseFolderSource(corePath + FindAlias("CAMP_LOCALE") + locale + L"\\");
@@ -1682,12 +1685,12 @@ void AddInsManager::ReleaseAllResources()
                 ReleaseFolderSource(corePath + FindAlias("CAMP_AUDIO_SOUND"));
                 ReleaseFolderSource(corePath + FindAlias("CAMP_ENV"));
                 ReleaseFolderSource(corePath + FindAlias("CAMP_DATA"));
-                (*this)[i].b175 = 0;
+                (*this)[i].coreMounted = 0;
             }
 
-            if ((*this)[i].b176)
+            if ((*this)[i].moduleMounted)
             {
-                ECBase::ECString modPath = (*this)[i].w1c + L"\\" + "module";
+                ECBase::ECString modPath = (*this)[i].uid + L"\\" + "module";
                 ReleaseFolderSource(modPath + FindAlias("CAMP_OVERRIDE"));
                 ReleaseFolderSource(modPath + FindAlias("CAMP_PATCH"));
                 ReleaseFolderSource(modPath + FindAlias("CAMP_LOCALE") + locale + L"\\");
@@ -1696,14 +1699,14 @@ void AddInsManager::ReleaseAllResources()
                 ReleaseFolderSource(modPath + FindAlias("CAMP_ENV"));
                 ReleaseFolderSource(modPath + FindAlias("CAMP_DATA"));
                 ReleaseFolderSource(modPath + L"\\");
-                (*this)[i].b176 = 0;
+                (*this)[i].moduleMounted = 0;
             }
         }
 
         ECBase::ECString texPath(L"core");
         texPath = texPath + "\\" + L"textures" + "\\";
-        ReleaseFolderSource((*this)[i].w1c + "\\" + texPath + L"patch_" + texQuality);
-        ReleaseFolderSource((*this)[i].w1c + "\\" + texPath + texQuality);
+        ReleaseFolderSource((*this)[i].uid + "\\" + texPath + L"patch_" + texQuality);
+        ReleaseFolderSource((*this)[i].uid + "\\" + texPath + texQuality);
     }
 
     entries20.Clear(false);
@@ -1757,7 +1760,7 @@ bool AddInsManager::SaveAddInsXml()
                     ECString uid(element->Attribute("UID"));
                     for (unsigned i = 0; i < GetCount(); ++i)
                     {
-                        if (uid == (*this)[i].w1c)
+                        if (uid == (*this)[i].uid)
                         {
                             if ((*this)[i].enabled)
                                 element->SetAttribute("Enabled", 1);
@@ -1821,9 +1824,9 @@ bool AddInsManager::AddParsedEntry()
                 {
                     do
                     {
-                        if (list->At(i)->contentId.EqualsNoCase(rec.w1c))
+                        if (list->At(i)->contentId.EqualsNoCase(rec.uid))
                         {
-                            rec.b15f = true;
+                            rec.authorized = true;
                         }
                         i = i + 1;
                     } while (i < list->size());
@@ -1860,13 +1863,13 @@ bool AddInsManager::LoadAddIns()
     for (unsigned i = 0; i < GetCount(); ++i)
     {
         AddInEntry entry;
-        entry.uid = (*this)[i].w1c;
+        entry.uid = (*this)[i].uid;
         entry.moduleMountRefCount = (*this)[i].i164;
         entry.rootSourceMountCount = (*this)[i].rootSourceMountCount;
         entry.textureQuality = (*this)[i].i178;
         entry.changed = (*this)[i].b16c;
-        entry.coreMounted = (*this)[i].b175;
-        entry.moduleMounted = (*this)[i].b176;
+        entry.coreMounted = (*this)[i].coreMounted;
+        entry.moduleMounted = (*this)[i].moduleMounted;
         entry.hasBeenSeen = (*this)[i].b174;
         saved.push_back(entry);
     }
@@ -1947,14 +1950,14 @@ bool AddInsManager::LoadAddIns()
     {
         for (int j = static_cast<int>(saved.size()) - 1; j >= 0; --j)
         {
-            if ((*this)[i].w1c.EqualsNoCase(saved[j].uid))
+            if ((*this)[i].uid.EqualsNoCase(saved[j].uid))
             {
                 (*this)[i].i164 = saved[j].moduleMountRefCount;
                 (*this)[i].rootSourceMountCount = saved[j].rootSourceMountCount;
                 (*this)[i].b16c = saved[j].changed;
                 (*this)[i].i178 = saved[j].textureQuality;
-                (*this)[i].b175 = saved[j].coreMounted;
-                (*this)[i].b176 = saved[j].moduleMounted;
+                (*this)[i].coreMounted = saved[j].coreMounted;
+                (*this)[i].moduleMounted = saved[j].moduleMounted;
                 (*this)[i].b174 = saved[j].hasBeenSeen;
                 saved.RemoveAt(j);
                 break;
@@ -1962,7 +1965,7 @@ bool AddInsManager::LoadAddIns()
         }
         if ((*this)[i].rootSourceMountCount <= 0)
         {
-            AddFolderSource((*this)[i].w1c, L"\\", priority, false);
+            AddFolderSource((*this)[i].uid, L"\\", priority, false);
             ++(*this)[i].rootSourceMountCount;
             ResolveAddInImageName(i);
         }

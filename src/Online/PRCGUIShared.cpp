@@ -732,7 +732,7 @@ bool PRCGUIShared::HandleMessage(const SetAddInSeenMessage &message)
         int count = manager->InlineSize();
         for (int i = 0; i < count; ++i)
         {
-            if (manager->GetOrDefault(i)->w1c == name)
+            if (manager->GetOrDefault(i)->uid == name)
             {
                 manager->GetOrDefault(i)->b174 = 1;
                 break;

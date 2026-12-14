@@ -741,7 +741,7 @@ PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
     AddNamedMember(L"UpdateAvailable", &updateAvailable);
 
     *aD0.GetValueAddress() = record.w38;
-    *microContentId.GetValueAddress() = record.w1c;
+    *microContentId.GetValueAddress() = record.uid;
     bool *flag = status.GetValueAddress();
     *flag = record.enabled;
     *releaseDate.GetValueAddress() = record.we0;
@@ -756,8 +756,8 @@ PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
     hadAuthenticationFailures.Set(record.b160);
     flag = meetsRequirements.GetValueAddress();
     *flag = record.b177;
-    requiresAuthorization.Set(record.b15e);
-    authorized.Set(record.b15f);
+    requiresAuthorization.Set(record.requiresAuthorization);
+    authorized.Set(record.authorized);
     gameVersion.Set(record.w118);
     detailsViewed.Set(record.b174);
     updateAvailable.Set(false);
@@ -1017,10 +1017,10 @@ void ContentManager::UpdateOfferList()
                     bool needsReinstall = false;
                     for (unsigned int k = 0; k < records->GetCount(); ++k)
                     {
-                        if ((*records)[k].w1c == item.v1c0[j].name)
+                        if ((*records)[k].uid == item.v1c0[j].name)
                         {
                             found = true;
-                            if ((*records)[k].b15e != 0 && (*records)[k].b15f == 0)
+                            if ((*records)[k].requiresAuthorization != 0 && (*records)[k].authorized == 0)
                             {
                                 needsReinstall = true;
                                 break;
@@ -1111,16 +1111,16 @@ void ContentManager::UpdateInstalledContentList()
         unsigned int j = 0;
         for (; j < list->size(); ++j)
         {
-            if (*(*list)[j]->microContentId.GetValueAddress() == (*records)[i].w1c)
+            if (*(*list)[j]->microContentId.GetValueAddress() == (*records)[i].uid)
             {
                 AttrBool *attr = &(*list)[j]->status;
                 attr->Set((*records)[i].enabled);
                 attr = &(*list)[j]->hadAuthenticationFailures;
                 attr->Set((*records)[i].b160);
                 attr = &(*list)[j]->requiresAuthorization;
-                attr->Set((*records)[i].b15e);
+                attr->Set((*records)[i].requiresAuthorization);
                 attr = &(*list)[j]->authorized;
-                attr->Set((*records)[i].b15f);
+                attr->Set((*records)[i].authorized);
                 found = true;
                 break;
             }
@@ -1139,7 +1139,7 @@ void ContentManager::UpdateInstalledContentList()
         unsigned int j = 0;
         for (; j < records->GetCount(); ++j)
         {
-            if (*(*list)[i]->microContentId.GetValueAddress() == (*records)[j].w1c)
+            if (*(*list)[i]->microContentId.GetValueAddress() == (*records)[j].uid)
             {
                 AttrBool *attr = &(*list)[i]->detailsViewed;
                 attr->Set((*records)[j].b174);
@@ -1313,7 +1313,7 @@ void ContentManager::AddDownloadingContentForOffer(const ECBase::ECString &offer
                                 {
                                     do
                                     {
-                                        if ((*mgr)[k].w1c == (*arr)[i].v1c0[j].name)
+                                        if ((*mgr)[k].uid == (*arr)[i].v1c0[j].name)
                                         {
                                             has = true;
                                             break;
@@ -1416,11 +1416,11 @@ int ContentManager::ValidatePurchase()
         }
         for (unsigned j = 0; j < addIns->GetCount(); ++j)
         {
-            if (contents[itemIndex].name.EqualsNoCase((*addIns)[j].w1c))
+            if (contents[itemIndex].name.EqualsNoCase((*addIns)[j].uid))
             {
                 if (!(*addIns)[j].enabled)
                     missing = true;
-                if (!(*addIns)[j].b175 || !(*addIns)[j].b176)
+                if (!(*addIns)[j].coreMounted || !(*addIns)[j].moduleMounted)
                     unavailable = true;
             }
         }
@@ -1453,7 +1453,7 @@ int ContentManager::ValidatePurchase()
         bool installed = false;
         for (unsigned j = 0; j < addIns->GetCount(); ++j)
         {
-            if (prerequisites[itemIndex].w00 == (*addIns)[j].w1c)
+            if (prerequisites[itemIndex].w00 == (*addIns)[j].uid)
             {
                 installed = true;
                 break;

@@ -127,9 +127,9 @@ inline GUI::IPaperdollLister::~IPaperdollLister()
 // FUNCTION: 0x00734390
 bool GUI::GUICharGen::HandleMessage(const ::CharGenUploadInfoMessage &message)
 {
-    if (paperdoll110 != 0)
+    if (paperdoll != 0)
     {
-        paperdoll110->UpdateCharacterPortrait();
+        paperdoll->UpdateCharacterPortrait();
         Online::UploadCharacterInfo(false);
         return true;
     }
@@ -139,9 +139,9 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenUploadInfoMessage &message)
 // FUNCTION: 0x007343C0
 void GUI::GUICharGen::UpdatePaperdoll(float dt)
 {
-    if (paperdoll110 != 0)
+    if (paperdoll != 0)
     {
-        paperdoll110->Update(dt);
+        paperdoll->Update(dt);
     }
 }
 
@@ -755,23 +755,23 @@ void CharGenSaveInfoMessage::vf20(int, int, int, int)
 // FUNCTION: 0x007354D0
 void GUI::GUICharGen::OnShow()
 {
-    if (paperdoll110 != 0)
+    if (paperdoll != 0)
     {
-        delete paperdoll110;
-        paperdoll110 = 0;
+        delete paperdoll;
+        paperdoll = 0;
     }
-    paperdoll110 = new GUIPaperdoll(-1, -1);
-    paperdoll110->RegisterTokens();
-    paperdoll110->RegisterClass();
-    paperdoll110->lister2d0 = this;
+    paperdoll = new GUIPaperdoll(-1, -1);
+    paperdoll->RegisterTokens();
+    paperdoll->RegisterClass();
+    paperdoll->lister2d0 = this;
     GUIScene::OnShow();
-    paperdoll110->SetMode(1);
+    paperdoll->SetMode(1);
     CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
     if (creature != 0)
     {
         creature->ReleasePortrait();
         creature->modelBuildAllowed = false;
-        paperdoll110->SetCreature(creature, true, true, 0);
+        paperdoll->SetCreature(creature, true, true, 0);
     }
 }
 
@@ -788,16 +788,16 @@ void GUI::GUICharGen::Close()
         }
         beardSliderObserver = 0;
     }
-    if (paperdoll110 != 0)
+    if (paperdoll != 0)
     {
-        paperdoll110->ShutdownInstance();
-        paperdoll110->BindToMovie(0);
-        paperdoll110->UnregisterToken();
-        if (paperdoll110 != 0)
+        paperdoll->ShutdownInstance();
+        paperdoll->BindToMovie(0);
+        paperdoll->UnregisterToken();
+        if (paperdoll != 0)
         {
-            delete paperdoll110;
+            delete paperdoll;
         }
-        paperdoll110 = 0;
+        paperdoll = 0;
     }
     ClearTokenObject(L"CharGenCreature");
     CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
@@ -811,12 +811,12 @@ void GUI::GUICharGen::Close()
 void GUI::GUICharGen::RebuildPaperCreature(int arg)
 {
     CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
-    if (paperdoll110 != 0 && creature != 0)
+    if (paperdoll != 0 && creature != 0)
     {
-        if (!HasSavedPlayerMorph(paperdoll110))
+        if (!HasSavedPlayerMorph(paperdoll))
         {
             creature->modelBuildAllowed = false;
-            paperdoll110->SetCreature(creature, true, true, arg);
+            paperdoll->SetCreature(creature, true, true, arg);
         }
     }
 }
@@ -1184,9 +1184,9 @@ enum CharGenPreviewChange
 static inline void RebuildCharGenPreview(GUI::GUICharGen &scene, CharGenPreviewChange change)
 {
     scene.RebuildPaperCreature(change);
-    if (scene.paperdoll110 != 0)
+    if (scene.paperdoll != 0)
     {
-        scene.paperdoll110->LoadHeadPreset(0.0f, true, false);
+        scene.paperdoll->LoadHeadPreset(0.0f, true, false);
     }
 }
 
@@ -1214,9 +1214,9 @@ static inline void SendCharGenSelection(CScriptEvent *ev, ObjectId creator, cons
 // FUNCTION: 0x00736680
 bool GUI::GUICharGen::HandleMessage(const ::CharGenStartMessage &message)
 {
-    if (paperdoll110 != 0)
+    if (paperdoll != 0)
     {
-        paperdoll110->RefreshSourceCreature();
+        paperdoll->RefreshSourceCreature();
     }
     ObjectId creator = GetModuleObjectId();
     CScriptEvent *ev = new CScriptEvent();
@@ -1330,10 +1330,10 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectAppearanceAndSoundSetMe
     InitCharGenEvent(ev, creator, message.creatureId, ScriptConst::EVENT_TYPE_CHARGEN_SELECT_SOUNDSET);
     ev->SetString(0, &message.name);
     DispatchCharGenEvent(creator, ev);
-    if (paperdoll110 != 0)
+    if (paperdoll != 0)
     {
-        paperdoll110->SavePortraitSettingsToPlayerChar();
-        paperdoll110->CommitHeadMorph();
+        paperdoll->SavePortraitSettingsToPlayerChar();
+        paperdoll->CommitHeadMorph();
     }
     return true;
 }
@@ -1396,7 +1396,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSaveInfoMessage &message)
         ECBase::ECString heroName =
             hero ? *hero->nameAttribute.GetValueAddress()->GetText() : ECBase::ECString(L"Hero");
         ECBase::ECString folder = FindAlias(L"PLAYERS").c_str() + save->characterFolderName;
-        paperdoll110->WriteCharFile(folder + "\\" + heroName + L".chr");
+        paperdoll->WriteCharFile(folder + "\\" + heroName + L".chr");
         g_clientExoApp->GetGUISystem()->CloseScene(ScriptConst::GUI_SAVING);
     }
     return true;
@@ -1470,7 +1470,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenResetCreatureMessage &message
     unsigned int id = party->GetHero();
     CCCreature *hero = app->GetCreatureById(id);
     creatureId = hero->CGameObject_data.Get();
-    paperdoll110->Refresh(hero, true, true);
+    paperdoll->Refresh(hero, true, true);
     SmartData::TokenManager::Get()->RegisterToken(L"CharGenCreature", hero);
     return true;
 }
@@ -1485,7 +1485,7 @@ bool GUI::GUICharGen::HandleMessage(const ::UpdateHeroAppearanceMessage &message
         return false;
     }
     CCCreature *hero = GetHeroCreature(g_clientExoApp);
-    paperdoll110->Refresh(hero, false, true);
+    paperdoll->Refresh(hero, false, true);
     SmartData::TokenManager::Get()->RegisterToken(L"CharGenCreature", hero);
     return true;
 }
@@ -1505,9 +1505,9 @@ bool GUI::GUICharGen::HandleMessage(const ::ImportHeroMessage &message)
     {
         return false;
     }
-    if (paperdoll110)
+    if (paperdoll)
     {
-        paperdoll110->Refresh(hero, false, true);
+        paperdoll->Refresh(hero, false, true);
     }
     SmartData::TokenManager::Get()->RegisterToken(L"CharGenCreature", hero);
     if (EclipseGame::Get())
@@ -1573,10 +1573,10 @@ void GUI::GUICharGen::_purecall()
 // FUNCTION: 0x00739730
 GUI::GUICharGen::~GUICharGen()
 {
-    if (paperdoll110 != 0)
+    if (paperdoll != 0)
     {
-        paperdoll110->UnregisterToken();
-        delete paperdoll110;
+        paperdoll->UnregisterToken();
+        delete paperdoll;
     }
     if (beardSliderObserver != 0)
     {
@@ -1600,7 +1600,7 @@ GUI::GUICharGen::~GUICharGen()
 // FUNCTION: 0x007399D0
 GUI::GUICharGen::GUICharGen(const GUICharGen &other)
     : GUICharGenBase(other), IPaperdollLister(), importEnabled(other.importEnabled),
-      charCreatorRunning(other.charCreatorRunning), tempCharName(other.tempCharName), paperdoll110(other.paperdoll110),
+      charCreatorRunning(other.charCreatorRunning), tempCharName(other.tempCharName), paperdoll(other.paperdoll),
       beardSliderIndex(other.beardSliderIndex), appearanceSliderGroups(other.appearanceSliderGroups),
       appearanceSliders(other.appearanceSliders), beardSliderObserver(other.beardSliderObserver)
 {
@@ -1621,9 +1621,9 @@ void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group, ECBase::ECDyn
     if (selected != 0)
     {
         AppearanceSlider<float> *slider =
-            new AppearanceSlider<float>(group, selected->text, (paperdoll110->*selected->getter)(), selected->isInteger,
+            new AppearanceSlider<float>(group, selected->text, (paperdoll->*selected->getter)(), selected->isInteger,
                                         selected->rangeMin, selected->rangeMax);
-        BindSliderAccessors(slider, paperdoll110, selected->setter.fn, selected->getter);
+        BindSliderAccessors(slider, paperdoll, selected->setter.fn, selected->getter);
         AppearanceSliders *arr = appearanceSliders.GetValueAddress();
         arr->push_back(slider);
         if (sliderId == 0x2a)
@@ -1641,22 +1641,22 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &
     (*groups)[5]->sub.Set(true);
     (*groups)[6]->sub.Set(true);
 
-    GUIPaperdoll *pd = paperdoll110;
+    GUIPaperdoll *pd = paperdoll;
     beardSliderIndex = -1;
     if (pd != 0 && pd->paperCreature.Get() != 0)
     {
         if (pd->sourceCreature != 0)
         {
             pd->sourceCreature->modelBuildAllowed = 0;
-            Graphics::IBaseObject *model = paperdoll110->sourceCreature->CCObject::GetCurrentModel();
+            Graphics::IBaseObject *model = paperdoll->sourceCreature->CCObject::GetCurrentModel();
             model->ClearMorph();
-            CCCreature *creature = paperdoll110->sourceCreature;
+            CCCreature *creature = paperdoll->sourceCreature;
             creature->appearance->ResetHead();
-            paperdoll110->ClearPlayerCharMorph();
+            paperdoll->ClearPlayerCharMorph();
             if (message.initializeDefaultAppearance == 1)
             {
                 if (message.skipDefaultAppearance == 0)
-                    paperdoll110->LoadHeadPreset(0.0f, false, false);
+                    paperdoll->LoadHeadPreset(0.0f, false, false);
                 C2DASource *table = g_rules->gdaStore->FindTable(7);
                 if (table != 0 && message.skipDefaultAppearance == 0)
                 {
@@ -1682,7 +1682,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &
                     table->GetFloatByRowIndex(row, 0x3a4bfc34, &horizontalOffset);
                     table->GetIntByRowIndex(row, 0xc9210008, &tint);
                     table->GetFloatByRowIndex(row, 0x39950924, &expressionTime);
-                    CCCreature *obj = paperdoll110->paperCreature.Get();
+                    CCCreature *obj = paperdoll->paperCreature.Get();
                     if (obj)
                     {
                         PortraitProperties **data = obj->portraitProperties.GetValueAddress();
@@ -1697,11 +1697,11 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &
                 }
             }
         }
-        paperdoll110->UpdateCharGenScreenshot();
-        paperdoll110->paperCreature.Get()->SetIsPlayerCharacter(1);
-        paperdoll110->paperCreature.Get()->UpdatePortrait();
+        paperdoll->UpdateCharGenScreenshot();
+        paperdoll->paperCreature.Get()->SetIsPlayerCharacter(1);
+        paperdoll->paperCreature.Get()->UpdatePortrait();
         ECBase::ECDynArray<GUIPaperdoll::SliderEntry> entries(0);
-        paperdoll110->BuildSliderEntries(&entries);
+        paperdoll->BuildSliderEntries(&entries);
         AddAppearanceSlider(40, 0, &entries);
         AddAppearanceSlider(44, 1, &entries);
         AddAppearanceSlider(45, 1, &entries);
@@ -1907,7 +1907,7 @@ void GUI::GUICharGen::RegisterClass()
 // FUNCTION: 0x0073B460
 GUI::GUICharGen::GUICharGen()
     : GUICharGenBase(L"CharGen", 0), importEnabled(false), charCreatorRunning(false), tempCharName(ECBase::ECString()),
-      paperdoll110(0), beardSliderIndex(-1), appearanceSliderGroups(ECBase::ECDynArray<AppearanceSliderGroup *>(0)),
+      paperdoll(0), beardSliderIndex(-1), appearanceSliderGroups(ECBase::ECDynArray<AppearanceSliderGroup *>(0)),
       appearanceSliders(ECBase::ECDynArray<AppearanceSlider<float> *>(0)), beardSliderObserver(0)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUICharGen", this);

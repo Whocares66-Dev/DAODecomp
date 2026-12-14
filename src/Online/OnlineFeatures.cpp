@@ -2246,7 +2246,7 @@ void OnlineFeatures::SaveProfileAddinList(Gff4::BlockRef *root)
                 list.GetStructListElement(&rec, i);
                 if (rec.block)
                 {
-                    rec.SetStringById(Gff4::FieldId::SaveprofileContentName, &(*mgr)[i].w1c);
+                    rec.SetStringById(Gff4::FieldId::SaveprofileContentName, &(*mgr)[i].uid);
                     (void)WriteEmptyFields(rec);
                     unsigned char a = (*mgr)[i].enabled;
                     rec.SetUInt8(Gff4::FieldId::SaveprofileContentEnabled, a);
@@ -2963,7 +2963,7 @@ void OnlineFeatures::LoadProfileAddinList()
             Gff4::BlockRef entry;
             list.GetStructListElement(&entry, i);
             ECBase::ECString uid = entry.GetStringById(Gff4::FieldId::SaveprofileContentName, ECBase::ECString());
-            if (uid == (*addIns)[j].w1c)
+            if (uid == (*addIns)[j].uid)
             {
                 (*addIns)[j].b174 = entry.GetUInt8(Gff4::FieldId::SaveprofileContentShown, ECBase::ECString()) != 0;
             }
@@ -3604,9 +3604,9 @@ AddInItem::AddInItem()
 
 // FUNCTION: 0x00486170
 AddInRecord::AddInRecord()
-    : w00(), w1c(), w38(), w54(), w70(), w8c(), wa8(), wc4(), we0(), wfc(), w118(), w134(), b15e(0), b15f(1), b160(0),
-      i164(0), b16c(1), b174(0), b175(0), b176(0), b177(1), i178(0), w17c(), w198(), w1b4(), w1d0(), w1ec(), w208(),
-      w224(), w240(), w25c(), w278(), v294(0)
+    : w00(), uid(), w38(), w54(), w70(), w8c(), wa8(), wc4(), we0(), wfc(), w118(), w134(), requiresAuthorization(0),
+      authorized(1), b160(0), i164(0), b16c(1), b174(0), coreMounted(0), moduleMounted(0), b177(1), i178(0), w17c(),
+      w198(), w1b4(), w1d0(), w1ec(), w208(), w224(), w240(), w25c(), w278(), v294(0)
 {
 }
 
@@ -4146,7 +4146,7 @@ void OnlineFeatures::Update()
         {
             AddInsManager *mgr = GetEclipseGame()->GetAddInManager();
             for (unsigned int i = 0; i < mgr->GetCount(); ++i)
-                if ((mgr->At(i))->b15e)
+                if ((mgr->At(i))->requiresAuthorization)
                     (mgr->At(i))->b16c = true;
             pendingErfSources.Clear(false);
             ModuleResourceManager *resources = g_clientExoApp->moduleResourceManager;

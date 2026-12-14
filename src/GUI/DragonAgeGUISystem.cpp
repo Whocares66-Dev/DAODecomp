@@ -2520,7 +2520,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowItemSplitDialogMess
 static inline CCCreature *CharGenCreature(GUI::GUISystem &gui)
 {
     GUI::GUICharGen *scene = dynamic_cast<GUI::GUICharGen *>(gui.Scene(ScriptConst::GUI_CHAR_GEN));
-    return scene ? scene->paperdoll110->paperCreature.Get() : 0;
+    return scene ? scene->paperdoll->paperCreature.Get() : 0;
 }
 
 // From

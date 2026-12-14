@@ -1085,8 +1085,8 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
                             ECBase::ECDynArray<AddInRecord> *addins = GetEclipseGame()->GetAddInManager();
                             for (unsigned j = 0; j < addins->GetCount(); ++j)
                             {
-                                if ((*addins)[j].w1c.EqualsNoCase(contentId))
-                                    (*addins)[j].b15f = true;
+                                if ((*addins)[j].uid.EqualsNoCase(contentId))
+                                    (*addins)[j].authorized = true;
                             }
                         }
                     }

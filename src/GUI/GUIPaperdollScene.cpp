@@ -1906,7 +1906,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const LoadSeededCharactersMessage &message
     ECBase::ECDynArray<CharData *> *characters = seededCharacters.GetValueAddress();
     characters->DestroyAll(false);
     GUICharGen *scene = GUICharGen::FromSystem(*g_clientExoApp->guiSystem);
-    if (scene && scene->paperdoll110)
+    if (scene && scene->paperdoll)
     {
         DirectoryList files((ECFileAccess::DirectoryEntry()));
         ECBase::ECString directory(ECFileAccess::Aliases::Get()->Find(L"SEEDEDCHARACTERS"));
@@ -1938,7 +1938,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
     {
         IGUISystem *gs = g_clientExoApp->guiSystem;
         cg = dynamic_cast<GUICharGen *>(gs->Scene(ScriptConst::GUI_CHAR_GEN));
-        if (cg != 0 && cg->paperdoll110 != 0)
+        if (cg != 0 && cg->paperdoll != 0)
         {
             CharData charData;
             {
@@ -1948,7 +1948,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
             GUIPaperdoll::ReadCharFile((*seeded->At(msg.characterIndex))->filename.GetValueAddress(), &charData);
             CharGenSelectGenderMessage gender;
             gender.genderId = charData.gender.Get();
-            GUIPaperdoll *p = cg->paperdoll110;
+            GUIPaperdoll *p = cg->paperdoll;
             CCCreature *q = p->sourceCreature;
             gender.creatureId = q->CGameObject_data.Get();
             gender.previousGenderId = 0;
@@ -1956,7 +1956,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
             cg->HandleMessage(gender);
 
             CharGenSelectRaceMessage race;
-            p = cg->paperdoll110;
+            p = cg->paperdoll;
             q = p->sourceCreature;
             race.creatureId = q->CGameObject_data.Get();
             race.raceId = charData.race.Get();
@@ -1965,7 +1965,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
             cg->HandleMessage(race);
 
             CharGenSelectClassMessage cls;
-            p = cg->paperdoll110;
+            p = cg->paperdoll;
             q = p->sourceCreature;
             cls.creatureId = q->CGameObject_data.Get();
             cls.classId = charData.characterClass.Get();
@@ -1974,7 +1974,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
             cg->HandleMessage(cls);
 
             CharGenSelectBackgroundMessage bg;
-            p = cg->paperdoll110;
+            p = cg->paperdoll;
             q = p->sourceCreature;
             bg.creatureId = q->CGameObject_data.Get();
             bg.backgroundId = charData.background.Get();
@@ -1982,7 +1982,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
             bg.rebuildPaperdoll = 1;
             cg->HandleMessage(bg);
 
-            GUIPaperdoll *pd = cg->paperdoll110;
+            GUIPaperdoll *pd = cg->paperdoll;
             pd->LoadHeadFromCharFile((*seeded->At(msg.characterIndex))->filename.GetValueAddress());
 
             ECBase::ECDynArray<SmartData::Attribute<float> > *attrs = charData.portraitSettings.GetValueAddress();
@@ -2236,9 +2236,9 @@ void GUI::GUIPaperdoll::Shutdown()
     if (gs != 0)
     {
         GUICharGen *p = GUICharGen::FromSystem(*gs);
-        if (p != 0 && p->paperdoll110 != 0)
+        if (p != 0 && p->paperdoll != 0)
         {
-            p->paperdoll110->RemovePaperCreature();
+            p->paperdoll->RemovePaperCreature();
         }
     }
     g_paperdollCreatures.DeleteAllVirtual(0);

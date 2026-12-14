@@ -173,7 +173,7 @@ void GameModeCharGen::RefreshPaperdoll()
         GUI::GUICharGen *charGen = GUI::GUICharGen::FromSystem(*gui);
         if (charGen != 0 && charGen->shown)
         {
-            charGen->paperdoll110->UpdateCharacterPortrait();
+            charGen->paperdoll->UpdateCharacterPortrait();
         }
     }
 }

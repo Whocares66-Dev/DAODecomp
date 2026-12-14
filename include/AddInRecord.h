@@ -13,7 +13,7 @@ class AddInRecord
   public:
     AddInRecord();        // 0x00486170
     ECBase::ECString w00; // +0x000
-    ECBase::ECString w1c; // +0x01C the UID
+    ECBase::ECString uid; // +0x01C the UID
     ECBase::ECString w38;
     ECBase::ECString w54;
     ECBase::ECString w70;
@@ -30,33 +30,33 @@ class AddInRecord
     // The flags are bools: PRCInstalledContent::PRCInstalledContent 0x004ACB90
     // stores +0x15C, +0x15D and +0x177 into bool attributes and passes +0x15E,
     // +0x15F, +0x160 and +0x174 to Attribute<bool>::Set as they are.
-    bool b15c;    // +0x15C BioWare content
-    bool enabled; // +0x15D
-    bool b15e;    // +0x15E requires authorization
-    bool b15f;    // +0x15F authorized
-    bool b160;    // +0x160 had authentication failures
+    bool b15c;                  // +0x15C BioWare content
+    bool enabled;               // +0x15D
+    bool requiresAuthorization; // +0x15E requires authorization
+    bool authorized;            // +0x15F authorized
+    bool b160;                  // +0x160 had authentication failures
     int i164;
     int rootSourceMountCount;
     unsigned char b16c;
     int addInState;
     bool b174; // +0x174 details viewed
-    unsigned char b175;
-    unsigned char b176;
+    unsigned char coreMounted;
+    unsigned char moduleMounted;
     bool b177; // +0x177 the game version check's result
     int i178;
-    ECBase::ECString w17c;               // +0x17C the localized texts: default, then
-    ECBase::ECString w198;               //   fr-fr
-    ECBase::ECString w1b4;               //   it-it
-    ECBase::ECString w1d0;               //   de-de
-    ECBase::ECString w1ec;               //   es-es
-    ECBase::ECString w208;               //   pl-pl
-    ECBase::ECString w224;               //   ru-ru
-    ECBase::ECString w240;               //   pseudo
-    ECBase::ECString w25c;               //   cs-cz
-    ECBase::ECString w278;               //   hu-hu
-    ECBase::ECDynArray<PrereqItem> v294; // +0x294
+    ECBase::ECString w17c;                           // +0x17C the localized texts: default, then
+    ECBase::ECString w198;                           //   fr-fr
+    ECBase::ECString w1b4;                           //   it-it
+    ECBase::ECString w1d0;                           //   de-de
+    ECBase::ECString w1ec;                           //   es-es
+    ECBase::ECString w208;                           //   pl-pl
+    ECBase::ECString w224;                           //   ru-ru
+    ECBase::ECString w240;                           //   pseudo
+    ECBase::ECString w25c;                           //   cs-cz
+    ECBase::ECString w278;                           //   hu-hu
+    ECBase::ECDynArray<PrereqItem> v294;             // +0x294
     bool operator==(const AddInRecord &other) const; // 0x005ECA90
-    void CheckGameVersion();             // 0x005EDDE0
+    void CheckGameVersion();                         // 0x005EDDE0
     ECBase::ECString *GetLocalizedText();            // 0x005EDEE0
 };
 

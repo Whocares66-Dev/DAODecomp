@@ -552,10 +552,10 @@ bool GUI::GUICharGenBase::HandleMessage(const CharGenEndMessage &message)
                         if (gs != 0)
                         {
                             GUI::GUICharGen *sc = dynamic_cast<GUI::GUICharGen *>(gs->Scene(ScriptConst::GUI_CHAR_GEN));
-                            if (sc != 0 && sc->paperdoll110 != 0)
+                            if (sc != 0 && sc->paperdoll != 0)
                             {
-                                sc->paperdoll110->UpdateCharacterPortrait();
-                                GUI::WriteHeroStatsXml(sc->paperdoll110);
+                                sc->paperdoll->UpdateCharacterPortrait();
+                                GUI::WriteHeroStatsXml(sc->paperdoll);
                             }
                         }
                     }

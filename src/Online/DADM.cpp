@@ -796,7 +796,7 @@ bool DADM::IsOfferAvailable(const Offer &offer)
         AddInsManager *addIns = GetEclipseGame()->GetAddInManager();
         for (unsigned int i = 0; i < addIns->GetCount(); ++i)
         {
-            if ((*addIns)[i].w1c == offer.contentId && (*addIns)[i].wfc == offer.version)
+            if ((*addIns)[i].uid == offer.contentId && (*addIns)[i].wfc == offer.version)
             {
                 available = false;
                 break;

@@ -2063,8 +2063,8 @@ int CClientExoApp::LoadModule(ECBase::ECString name, bool fromSave)
             AddInsManager *addIns = GetEclipseGame()->GetAddInManager();
             for (unsigned int i = 0; i < addIns->GetCount(); ++i)
             {
-                if (addIns->At(i)->w00.ToLowerAscii() == name.ToLowerAscii() && addIns->At(i)->b15e != 0 &&
-                    addIns->At(i)->b15f == 0)
+                if (addIns->At(i)->w00.ToLowerAscii() == name.ToLowerAscii() &&
+                    addIns->At(i)->requiresAuthorization != 0 && addIns->At(i)->authorized == 0)
                 {
                     unauthList.append(L"\n" + addIns->At(i)->w38);
                 }
@@ -2550,9 +2550,10 @@ void CClientExoApp::RefreshModuleInfoList(ECBase::ECDynArray<ModuleInfo *> *modu
     const int count = records.size();
     for (int i = 0; i < count; ++i)
     {
-        if (records[i].enabled && records[i].addInType == 2 && (records[i].b15f || !records[i].b15e))
+        if (records[i].enabled && records[i].addInType == 2 &&
+            (records[i].authorized || !records[i].requiresAuthorization))
         {
-            modules->push_back(new ModuleInfo(records[i].w1c, records[i].w38, L""));
+            modules->push_back(new ModuleInfo(records[i].uid, records[i].w38, L""));
         }
     }
 }

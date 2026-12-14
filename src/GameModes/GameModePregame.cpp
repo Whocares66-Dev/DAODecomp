@@ -322,7 +322,7 @@ bool GameModePregame::HandleMessage(const RefreshCreditEntriesMessage &)
     const int count = records.size();
     for (int i = 0; i < count; ++i)
     {
-        ECBase::ECString lower = records[i].w1c.ToLowerAscii();
+        ECBase::ECString lower = records[i].uid.ToLowerAscii();
         ECBase::ECString filename = MakeCreditsFileName(lower);
         if (ECResMan::Manager()->HasResource(filename))
         {

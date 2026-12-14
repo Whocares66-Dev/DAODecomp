@@ -15242,17 +15242,17 @@ int CVirtualMachineCommands::GETPRCENABLED(int, int)
         do
         {
             AddInRecord *rec = &(*mgr)[i];
-            if (rec->w1c == name)
+            if (rec->uid == name)
             {
                 value = (*mgr)[i].enabled;
-                if ((*mgr)[i].b15e != 0)
+                if ((*mgr)[i].requiresAuthorization != 0)
                 {
-                    if ((*mgr)[i].b15f == 0)
+                    if ((*mgr)[i].authorized == 0)
                         value = 0;
                 }
-                if ((*mgr)[i].b175 != 0)
+                if ((*mgr)[i].coreMounted != 0)
                 {
-                    if ((*mgr)[i].b176 != 0)
+                    if ((*mgr)[i].moduleMounted != 0)
                         break;
                 }
                 value = 0;
