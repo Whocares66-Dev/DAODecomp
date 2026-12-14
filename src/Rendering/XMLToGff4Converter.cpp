@@ -29,6 +29,7 @@
 #include "Math/Vector4f.h"
 #include "Physics/ClothMeshPrototype.h"
 #include "Physics/ConvexShapePrototype.h"
+#include "Physics/MemoryReadStream.h"
 #include "Physics/MemoryStream.h"
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/PhysicsManager.h"

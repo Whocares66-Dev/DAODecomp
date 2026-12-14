@@ -17,6 +17,7 @@
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsObject.h"
 #include "Physics/PhysicsActor.h"
+#include "Physics/MemoryReadStream.h"
 #include "Physics/MemoryStream.h"
 #include "Math/Sphere.h"
 #include "Math/Matrix4x4f.h"

@@ -1,6 +1,7 @@
 #ifndef WIN32
 #define WIN32
 #endif
+#include "Physics/MemoryReadStream.h"
 #include "Physics/MemoryStream.h"
 #include "Physics/MemoryWriteStream.h"
 
