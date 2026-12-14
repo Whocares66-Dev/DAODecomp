@@ -196,8 +196,6 @@
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ICamera.h"
-#include "Renderer/TransformDistanceLess.h"
-#include "Renderer/NodePositionDistanceLess.h"
 #include <stdlib.h>
 
 #include "EngineServices.h"

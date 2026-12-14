@@ -16,7 +16,7 @@ class NodePositionDistanceLess
     NodePositionDistanceLess()
     {
     }
-    __forceinline NodePositionDistanceLess(const Math::Vector4f &p) : x(p.x), y(p.y), z(p.z)
+    NodePositionDistanceLess(const Math::Vector4f &p) : x(p.x), y(p.y), z(p.z)
     {
     }
     NodePositionDistanceLess(const NodePositionDistanceLess &other)
@@ -25,7 +25,7 @@ class NodePositionDistanceLess
         y = other.y;
         z = other.z;
     }
-    __declspec(noalias) bool operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b);
+    bool operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b);
     float x;
     float y;  // +0x4
     float z;  // +0x8
