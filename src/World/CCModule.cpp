@@ -1514,11 +1514,6 @@ extern ECBase::ECString s_defaultCharStageName;
 
 extern ECBase::ECString g_partyPickerName;
 
-static __forceinline unsigned int CountModuleEvents(const std::set<int> &events, const int &key)
-{
-    return events.count(key);
-}
-
 // FUNCTION: 0x00605430
 int CCModule::Load()
 {
@@ -1527,16 +1522,12 @@ int CCModule::Load()
     ECBase::ECString formattedName;
 
     levelLoaded = 0;
-    unsigned char resourceLoaded = Resources::WaitLoaded(&res);
-    if (resourceLoaded == 1)
+    bool resourceLoaded = Resources::WaitLoaded(&res);
+    if (resourceLoaded == true)
     {
-        hasCampaignCif = resourceLoaded != 0;
-        unsigned int index = 0;
-        while (index < cifs.InlineSize())
-        {
+        hasCampaignCif = resourceLoaded;
+        for (unsigned index = 0; index < cifs.InlineSize(); ++index)
             Resources::WaitLoaded(&cifs[index]);
-            ++index;
-        }
     }
     else if (CResGFF::loaded == 0)
     {
@@ -1559,7 +1550,7 @@ int CCModule::Load()
         }
     }
 
-    if (CountModuleEvents(disabledEvents, ScriptConst::EVENT_TYPE_MODULE_LOAD) == 0)
+    if (disabledEvents.count(ScriptConst::EVENT_TYPE_MODULE_LOAD) == 0)
     {
         CScriptEvent *event = new CScriptEvent();
         event->type = ScriptConst::EVENT_TYPE_MODULE_LOAD;
@@ -1576,7 +1567,7 @@ int CCModule::Load()
 
     bool read = ReadFromSave();
     worldMap->ApplyLoadedMaps();
-    if (!read && CountModuleEvents(disabledEvents, ScriptConst::EVENT_TYPE_MODULE_START) == 0)
+    if (!read && disabledEvents.count(ScriptConst::EVENT_TYPE_MODULE_START) == 0)
     {
         CScriptEvent *event = new CScriptEvent();
         event->type = ScriptConst::EVENT_TYPE_MODULE_START;
