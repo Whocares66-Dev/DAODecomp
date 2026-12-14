@@ -3,6 +3,7 @@
 
 #include "PCH/PhysicsPCH.h"
 #include "Physics/DebugLineBatch.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "ECBase/ECString.h"
@@ -53,7 +54,7 @@ void Physics::DebugLineBatch::Draw(Graphics::MaterialObjectInstance *materialIns
     if (usedLines != 0)
     {
         unsigned int count = vertexStride * usedLines * 2;
-        void *dst = device->LockBuffer(vertexBuffer, 0, count, 1);
+        void *dst = device->LockBuffer(vertexBuffer, 0, count, Graphics::LockDiscard);
         memcpy(dst, cpuBuffer, count);
         device->UnlockBuffer(vertexBuffer);
         unsigned int lines = usedLines * 2;

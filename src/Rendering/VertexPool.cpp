@@ -3,6 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/VertexPool.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/VertexRenderStream.h"
@@ -87,7 +88,7 @@ GraphicsStructures::ParticleVertexPool::~ParticleVertexPool()
 void GraphicsStructures::ParticleVertexPool::Lock()
 {
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    lockedVertices = driver->LockBuffer(vertexBuffer, 0, 0, 1);
+    lockedVertices = driver->LockBuffer(vertexBuffer, 0, 0, Graphics::LockDiscard);
 }
 
 // FUNCTION: 0x00562500

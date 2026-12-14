@@ -3,6 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/SplatObjectVertexPool.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/VertexRenderStream.h"
@@ -216,5 +217,5 @@ void GraphicsStructures::SplatObjectVertexPool::ReleaseSlot(unsigned int id)
 void GraphicsStructures::SplatObjectVertexPool::Lock()
 {
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    lockedVertices = dev->LockBuffer(vertexBuffer, 0, 0, 1);
+    lockedVertices = dev->LockBuffer(vertexBuffer, 0, 0, Graphics::LockDiscard);
 }

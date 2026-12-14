@@ -23,6 +23,7 @@
 #include "CInstancePhysicsNode.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/VertexRenderStream.h"
 #include "ECBase/ECDynArray.h"
@@ -2762,10 +2763,10 @@ void SpeedTreeForest::DrawBillboards(Renderer::RenderContext *context, bool perF
             Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
             if (this->billboardIndexStream != 0)
             {
-                unsigned short *out = static_cast<unsigned short *>(
-                    dev->LockBuffer(this->billboardIndexStream, 0, count * 6 * sizeof(unsigned short), 1));
-                BillboardVertex *vertices =
-                    static_cast<BillboardVertex *>(dev->LockBuffer(this->billboardVertexStream, 0, 0, 1));
+                unsigned short *out = static_cast<unsigned short *>(dev->LockBuffer(
+                    this->billboardIndexStream, 0, count * 6 * sizeof(unsigned short), Graphics::LockDiscard));
+                BillboardVertex *vertices = static_cast<BillboardVertex *>(
+                    dev->LockBuffer(this->billboardVertexStream, 0, 0, Graphics::LockDiscard));
                 for (unsigned int k = 0; k < GetModelGroupCount(); ++k)
                 {
                     ModelGroup *g = GetModelGroupAt(k);
@@ -2958,8 +2959,8 @@ void SpeedTreeForest::SetStaticBillboards(bool enable)
             if (enable)
             {
                 Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
-                void *indices = drv->LockBuffer(this->billboardIndexStream, 0, 0, 1);
-                void *vertices = drv->LockBuffer(this->billboardVertexStream, 0, 0, 1);
+                void *indices = drv->LockBuffer(this->billboardIndexStream, 0, 0, Graphics::LockDiscard);
+                void *vertices = drv->LockBuffer(this->billboardVertexStream, 0, 0, Graphics::LockDiscard);
                 this->FillStaticBillboards(vertices, indices);
                 drv->UnlockBuffer(this->billboardVertexStream);
                 drv->UnlockBuffer(this->billboardIndexStream);

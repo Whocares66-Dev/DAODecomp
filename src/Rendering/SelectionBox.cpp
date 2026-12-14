@@ -1,4 +1,5 @@
 #include "PCH/GraphicsPCH.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialObjectInstance.h"
@@ -39,7 +40,7 @@ void GraphicsStructures::SelectionBox::Execute()
     }
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
-    void *locked = dev->LockBuffer(this->vertexBuffer, 0, 0, 1);
+    void *locked = dev->LockBuffer(this->vertexBuffer, 0, 0, Graphics::LockDiscard);
     memcpy(locked, this->vertices, sizeof this->vertices);
     dev->UnlockBuffer(this->vertexBuffer);
     this->materialInstance->Render(this->drawBatch, Renderer::GetViewState(), 1);

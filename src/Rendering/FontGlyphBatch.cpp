@@ -1,6 +1,7 @@
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/FontGlyphBatch.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
 #include "Graphics/VertexRenderStream.h"
 #include "Graphics/GraphicsDriver.h"
@@ -44,7 +45,7 @@ void GraphicsStructures::FontGlyphBatch::LockVertexBuffer()
 {
     vertexCount = 0;
     Graphics::GraphicsDriver *currentDriver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    lockedVertices = static_cast<Vertex *>(currentDriver->LockBuffer(vertexStream, 0, 0, 1));
+    lockedVertices = static_cast<Vertex *>(currentDriver->LockBuffer(vertexStream, 0, 0, Graphics::LockDiscard));
 }
 
 // FUNCTION: 0x0055CBA0
