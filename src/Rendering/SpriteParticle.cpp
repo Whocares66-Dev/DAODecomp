@@ -237,8 +237,7 @@ static inline int SpreadSample(unsigned seed)
 static inline float SignedSpread(unsigned seed)
 {
     int sample = SpreadSample(seed);
-    const double scale = 2.0f / 32767.0f;
-    return sample * scale - 1.0;
+    return sample * g_randomScale15 - 1.0;
 }
 
 static inline unsigned NextSpreadSeed(unsigned seed)
@@ -311,9 +310,7 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
     Vector3f velocityAxis(Vector3f::Uninitialized);
 
     ParticleRandomSeedSpread = NextSpreadSeed(ParticleRandomSeedSpread);
-    int sample = SpreadSample(ParticleRandomSeedSpread);
-    float rollSample = sample * g_randomScale15 - 1.0;
-    roll = rollSample * range + base;
+    roll = SignedSpread(ParticleRandomSeedSpread) * range + base;
 
     switch (params->orientationMode)
     {
