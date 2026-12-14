@@ -64,13 +64,7 @@ extern ECBase::ECString g_emptyString;
 
 extern const unsigned int DAT_00AF046C;
 
-// the name list's cursor is built by a call (0x005389F0); none of the cursor
-// calls lets the cursor's address escape
-extern template __declspec(noalias) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
-
-extern template __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetFirst(Cursor *cursor);
-
-extern template __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0xC(Cursor *cursor);
+extern template __declspec(noalias) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair(); // 0x005389F0
 
 Messages::ClassInfo WorldMapClosedMessage::s_classInfo = {-1, 0};
 
