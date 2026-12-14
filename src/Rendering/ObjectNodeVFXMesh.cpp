@@ -316,7 +316,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
     if (oldSphere)
     {
         const float radius = sphere.radius;
-        oldSphere->Set(&center.v, &radius);
+        oldSphere->Set(center, radius);
     }
     else
     {

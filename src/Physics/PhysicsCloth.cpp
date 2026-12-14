@@ -202,7 +202,7 @@ void Physics::PhysicsCloth::GetBoundingSphere(Math::Sphere *outSphere)
     b.getExtents(half);
     b.getCenter(center);
     float r = half.magnitude();
-    outSphere->Set(&ToNxVec3(center).simd, &r);
+    outSphere->Set(ToNxVec3(center).xyzw, r);
 }
 
 // From src/Physics/0x008308B0_Physics_PhysicsCloth_CreateNxCloth.cpp

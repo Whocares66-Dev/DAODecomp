@@ -20,10 +20,10 @@ void Math::Sphere::SetCenterRadius(const Vector4f *centerRadius)
 }
 
 // FUNCTION: 0x004D4FA0
-void Math::Sphere::Set(const __m128 *c, const float *r)
+void Math::Sphere::Set(const Vector4f &c, const float &r)
 {
-    radius = *r;
-    center.v = *c;
+    radius = r;
+    center.v = c.v;
 }
 
 // FUNCTION: 0x004D4FC0

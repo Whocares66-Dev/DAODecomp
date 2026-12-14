@@ -2548,7 +2548,7 @@ void GraphicsStructures::SpeedTreeForest::GrowBoundsByInstance(SpeedTreeInstance
     Math::Sphere sphere;
     {
         float instanceRadius = inst->size;
-        sphere.Set(&inst->sphereCenter.v, &instanceRadius);
+        sphere.Set(inst->sphereCenter, instanceRadius);
     }
 
     const float &radius = sphere.radius;
@@ -2602,7 +2602,7 @@ void GraphicsStructures::SpeedTreeForest::GrowBoundsByInstance(SpeedTreeInstance
                     Math::Vector4f sum(_mm_add_ps(_mm_add_ps(bounds.center.v, scaled.v), sphere.center.v));
                     Vector3::DivideScalar(&c, &sum, 2.0f);
                 }
-                bounds.Set(&c.v, &newRadius);
+                bounds.Set(c, newRadius);
             }
         }
     }

@@ -3531,7 +3531,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x004D4F10	Vector3::Zero	static	__cdecl	?Zero@Vector3@@SAPAXXZ	void* Vector3::Zero()	src/Core/0x004D4F10_Vector3_Zero.cpp
 0x004D4F40	Math::Sphere::Sphere	member	__thiscall	??0Sphere@Math@@QAE@XZ	Math::Sphere::Sphere()	src/Core/Sphere.cpp
 0x004D4F80	Math::Sphere::SetCenterRadius	member	__thiscall	?SetCenterRadius@Sphere@Math@@QAEXPBVVector4f@2@@Z	void Math::Sphere::SetCenterRadius(const Math::Vector4f *centerRadius)	src/Core/Sphere.cpp
-0x004D4FA0	Math::Sphere::Set	member	__thiscall	?Set@Sphere@Math@@QAEXPBT__m128@@PBM@Z	void Math::Sphere::Set(const __m128* c, const float* r)	src/Core/Sphere.cpp
+0x004D4FA0	Math::Sphere::Set	member	__thiscall	?Set@Sphere@Math@@QAEXABVVector4f@2@ABM@Z	void Math::Sphere::Set(const Math::Vector4f &c, const float &r)	src/Core/Sphere.cpp
 0x004D4FC0	Math::Sphere::operator=	member	__thiscall	??4Sphere@Math@@QAEAAV01@ABV01@@Z	Math::Sphere& Math::Sphere::operator=(const Sphere& other)	src/Core/Sphere.cpp
 0x004D4FF0	TransformPositionInPlace	member	__thiscall	?TransformPositionInPlace@Transformable@@QAEXPAM@Z	void Transformable::TransformPositionInPlace(float* matrix)	src/Rendering/0x004D4FF0_TransformPositionInPlace.cpp
 0x004D50E0	Gff4::StructReader::StructReader	member	__thiscall	??0StructReader@Gff4@@QAE@PAUFileHeader@1@IIPAD@Z	Gff4::StructReader::StructReader(FileHeader *base, unsigned int size, unsigned int type, char *data)	src/Resources/ImageView.cpp
