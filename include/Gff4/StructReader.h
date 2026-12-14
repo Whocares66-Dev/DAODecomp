@@ -31,7 +31,7 @@ class ListReader;
 class GenericRef;
 struct ListPtr;
 
-__declspec(noinline) const wchar_t *ReadStringPtrAt(const char *base, int offset);
+const wchar_t *ReadStringPtrAt(const char *base, int offset);
 unsigned int ReadDwordAt(const char *base, unsigned int offset);
 ECBase::ECString __cdecl ReadStringAt(const char *base, unsigned int offset);
 ECBase::ECString __cdecl ReadWString(const char *base, int fieldOffset);
