@@ -7154,59 +7154,59 @@ void CCCreature::ApplySavedPortraitSettings()
         Gff4::BlockRef local = g_clientExoApp->saveGame->GetPlayerCharCharStruct();
         if (local.block != 0)
         {
-            if (local.HasField(0x3FCC))
+            if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitPitch))
             {
-                if (!local.IsFieldUnset(0x3FCC))
+                if (!local.IsFieldUnset(Gff4::FieldId::SavegamePlayerPortraitPitch))
                 {
-                    v = ReadPortraitFloat(local, 0x3FCC);
+                    v = ReadPortraitFloat(local, Gff4::FieldId::SavegamePlayerPortraitPitch);
                     (*portraitProperties.GetValueAddress())->f58 = v;
                 }
             }
-            if (local.HasField(0x3FCD))
+            if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitYaw))
             {
-                if (!local.IsFieldUnset(0x3FCD))
+                if (!local.IsFieldUnset(Gff4::FieldId::SavegamePlayerPortraitYaw))
                 {
-                    v = ReadPortraitFloat(local, 0x3FCD);
+                    v = ReadPortraitFloat(local, Gff4::FieldId::SavegamePlayerPortraitYaw);
                     (*portraitProperties.GetValueAddress())->f5c = v;
                 }
             }
-            if (local.HasField(0x3FD0))
+            if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitDistance))
             {
-                if (!local.IsFieldUnset(0x3FD0))
+                if (!local.IsFieldUnset(Gff4::FieldId::SavegamePlayerPortraitDistance))
                 {
-                    v = ReadPortraitFloat(local, 0x3FD0);
+                    v = ReadPortraitFloat(local, Gff4::FieldId::SavegamePlayerPortraitDistance);
                     (*portraitProperties.GetValueAddress())->f60 = v;
                 }
             }
-            if (local.HasField(0x3FD1))
+            if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitPositionH))
             {
-                if (!local.IsFieldUnset(0x3FD1))
+                if (!local.IsFieldUnset(Gff4::FieldId::SavegamePlayerPortraitPositionH))
                 {
-                    v = ReadPortraitFloat(local, 0x3FD1);
+                    v = ReadPortraitFloat(local, Gff4::FieldId::SavegamePlayerPortraitPositionH);
                     (*portraitProperties.GetValueAddress())->f64 = v;
                 }
             }
-            if (local.HasField(0x3FD2))
+            if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitPositionV))
             {
-                if (!local.IsFieldUnset(0x3FD2))
+                if (!local.IsFieldUnset(Gff4::FieldId::SavegamePlayerPortraitPositionV))
                 {
-                    v = ReadPortraitFloat(local, 0x3FD2);
+                    v = ReadPortraitFloat(local, Gff4::FieldId::SavegamePlayerPortraitPositionV);
                     (*portraitProperties.GetValueAddress())->f68 = v;
                 }
             }
-            if (local.HasField(0x3FCE))
+            if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitTint))
             {
-                if (!local.IsFieldUnset(0x3FCE))
+                if (!local.IsFieldUnset(Gff4::FieldId::SavegamePlayerPortraitTint))
                 {
-                    v = ReadPortraitFloat(local, 0x3FCE);
+                    v = ReadPortraitFloat(local, Gff4::FieldId::SavegamePlayerPortraitTint);
                     (*portraitProperties.GetValueAddress())->portraitTint.Set(v);
                 }
             }
-            if (local.HasField(0x3FCF))
+            if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitExpression))
             {
-                if (!local.IsFieldUnset(0x3FCF))
+                if (!local.IsFieldUnset(Gff4::FieldId::SavegamePlayerPortraitExpression))
                 {
-                    v = ReadPortraitFloat(local, 0x3FCF);
+                    v = ReadPortraitFloat(local, Gff4::FieldId::SavegamePlayerPortraitExpression);
                     (*portraitProperties.GetValueAddress())->expressionTime = v;
                 }
             }
@@ -8166,11 +8166,11 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
     return true;
 }
 
-static __forceinline void ApplyModelGoreToNodes(Graphics::IBaseObject *object, float *goreLevel, int &count)
+static __forceinline void ApplyModelGoreToNodes(Graphics::IBaseObject *object, float *goreLevel)
 {
     ECBase::ECDynArray<Graphics::IRenderableNode *> nodes(0);
     object->GetNodesOfKind(1, &nodes);
-    count = nodes.InlineSize();
+    const int count = nodes.InlineSize();
     for (int i = 0; i < count; ++i)
     {
         Graphics::IRenderableNode *node = nodes[i];
@@ -8183,15 +8183,14 @@ static __forceinline void ApplyModelGoreToNodes(Graphics::IBaseObject *object, f
 // FUNCTION: 0x006B1BC0
 bool __cdecl SetModelGoreThreshold(AnimBase *model, float goreLevel)
 {
-    int count = 0;
     if (model != 0)
     {
         if (model->modelLods->currentModel != 0)
-            ApplyModelGoreToNodes(model->modelLods->currentModel, &goreLevel, count);
+            ApplyModelGoreToNodes(model->modelLods->currentModel, &goreLevel);
         if ((model->flags & 4) != 0)
         {
             if (model->modelLods->currentModel != 0)
-                ApplyModelGoreToNodes(model->modelLods->currentModel, &goreLevel, count);
+                ApplyModelGoreToNodes(model->modelLods->currentModel, &goreLevel);
         }
         if ((model->flags & 2) != 0)
         {
@@ -8202,7 +8201,7 @@ bool __cdecl SetModelGoreThreshold(AnimBase *model, float goreLevel)
             {
                 Graphics::IBaseObject *weapon = wield->GetWeapon(slot);
                 if (weapon != 0)
-                    ApplyModelGoreToNodes(weapon, &goreLevel, count);
+                    ApplyModelGoreToNodes(weapon, &goreLevel);
                 slot = slot + 1;
                 remaining = remaining - 1;
             } while (remaining != 0);
