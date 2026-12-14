@@ -453,6 +453,11 @@ void __fastcall CreatureAbilities::DeleteAndClearMap<int, QuickslotEntry *>(std:
 
 // FUNCTION: 0x0062B140 ECBase::ECDynArray<QueuedAbility>::IndexOf
 
+static inline void SaveQuickbarString(Gff4::BlockRef &target, unsigned int field, const ECString &value)
+{
+    target.SetStringById(field, &value);
+}
+
 // FUNCTION: 0x0062B1E0
 void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
 {
@@ -483,11 +488,11 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
                     Gff4::BlockRef item;
                     list.GetStructListElement(&item, index);
                     item.SetUInt32(Gff4::FieldId::SavegameQuickslotAbility, entry->abilityId);
-                    item.SetStringById(Gff4::FieldId::SavegameQuickslotItemTag, &entry->name);
+                    SaveQuickbarString(item, Gff4::FieldId::SavegameQuickslotItemTag, entry->name);
                     if (item.HasField(Gff4::FieldId::SavegameQuickslotTemplate))
                     {
-                        item.SetStringById(Gff4::FieldId::SavegameQuickslotTemplate,
-                                           &ECString(entry->resRef.ToCString()));
+                        SaveQuickbarString(item, Gff4::FieldId::SavegameQuickslotTemplate,
+                                           ECString(entry->resRef.ToCString()));
                     }
                     if (item.HasField(Gff4::FieldId::SavegameQuickslotNumber))
                     {
@@ -510,9 +515,9 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
         saveStruct->SetInt8(Gff4::FieldId::SavegameAutoLevelUp, autoLevelUp.Get());
     }
     if (saveStruct->HasField(kModuleListField))
-        saveStruct->SetStringById(kModuleListField, &GetModuleListWithCurrent());
+        SaveQuickbarString(*saveStruct, kModuleListField, GetModuleListWithCurrent());
     if (saveStruct->HasField(kModuleOverrideListField))
-        saveStruct->SetStringById(kModuleOverrideListField, &GetModuleOverrideListWithCurrent());
+        SaveQuickbarString(*saveStruct, kModuleOverrideListField, GetModuleOverrideListWithCurrent());
 }
 
 // The out-of-line DeleteAll AbilityChains::Clear (0x0062DA80) calls on g_guiAbilityRecords.
