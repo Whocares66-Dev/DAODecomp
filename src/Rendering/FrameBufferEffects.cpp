@@ -492,7 +492,9 @@ unsigned int Gff4::ListReader::GetCount()
 // FUNCTION: 0x00456240
 Renderer::ClearColor Renderer::FBRenderTargetResource::GetClearColor() const
 {
-    return autoClearColor.color;
+    ClearColor result;
+    memcpy(&result, autoClearColor.color, sizeof(result));
+    return result;
 }
 
 namespace Renderer
@@ -1258,7 +1260,7 @@ Renderer::FBRenderTargetResource::FBRenderTargetResource(const ECBase::ECString 
     : IFBGenericSurfaceResource(name, FrameBufferResource::KindRenderTarget), textureHandle(0)
 {
     const Math::PointUA4f &o = Math::PointUA4f::GetOrigin();
-    memcpy(&autoClearColor.color, &o, sizeof(autoClearColor.color));
+    memcpy(autoClearColor.color, &o, sizeof(autoClearColor.color));
     clearFlags = 1;
     InitFields();
 }

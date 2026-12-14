@@ -9,17 +9,17 @@ struct Vec4Field
 {
     Vec4Field()
     {
-        color.r = 0.0f;
-        color.g = 0.0f;
-        color.b = 0.0f;
-        color.a = 0.0f;
+        color[0] = 0.0f;
+        color[1] = 0.0f;
+        color[2] = 0.0f;
+        color[3] = 0.0f;
     }
     Vec4Field &operator=(const float *rgba)
     {
-        memcpy(&color, rgba, sizeof(color));
+        memcpy(color, rgba, sizeof(color));
         return *this;
     }
-    Renderer::ClearColor color;
+    float color[4];
 };
 
 namespace Graphics

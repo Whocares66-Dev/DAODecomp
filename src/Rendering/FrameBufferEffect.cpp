@@ -2202,17 +2202,9 @@ void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const w
             configurationFlags |= 0x80;
             WideStringStream ss;
             ss.WideIostreamClearAndWrite(value);
-            float *p = &autoClearColor.color.r;
-            if (!ss.AtEnd())
-            {
-                do
-                {
-                    if (p > &autoClearColor.color.a)
-                        break;
-                    ss.stream >> *p;
-                    p = p + 1;
-                } while (!ss.AtEnd());
-            }
+            for (float *component = autoClearColor.color; !ss.AtEnd() && component <= &autoClearColor.color[3];
+                 ++component)
+                ss.stream >> *component;
         }
     }
 }
