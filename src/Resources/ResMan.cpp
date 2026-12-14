@@ -922,8 +922,8 @@ bool ECResMan::ResMan::LoadRim(const ECBase::ECString &name, bool async, Multith
             if (source && source->open && state != 2 && source->GetReferenceCount() == 1)
             {
                 RIMSource *rim = static_cast<RIMSource *>(source);
-                rim->word114 = c;
-                rim->word118 = d;
+                rim->poolId = c;
+                rim->gpuPoolId = d;
                 if (async && g_streamingThreadId != -1 && Multithreading::GetCurrentThreadId() != g_streamingThreadId)
                 {
                     RIMLoadTask *task = new RIMLoadTask(rim, continuationTask, continuationStatus);

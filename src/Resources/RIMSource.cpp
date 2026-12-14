@@ -156,7 +156,7 @@ bool ECResMan::RIMSource::StartLoad(bool noPendingUser, Multithreading::Task *co
                                     ReadRequest *continuationStatus)
 {
     AddReference();
-    flag10E = 1;
+    asyncLoad = 1;
     index = 3;
     if (!noPendingUser)
     {
@@ -352,19 +352,19 @@ bool ECResMan::RIMSource::FinishLoad()
         {
             if (Manager()->IsRimRegistered(&local) == 1)
             {
-                int d = word118;
+                int d = gpuPoolId;
                 Multithreading::Task *task = continuationTask;
                 ReadRequest *status = continuationStatus;
                 continuationTask = 0;
                 continuationStatus = 0;
                 flag111 = 0;
-                Manager()->LoadRim(local, flag10E, task, status, -1, word114, d);
+                Manager()->LoadRim(local, asyncLoad, task, status, -1, poolId, d);
             }
         }
     }
     if (continuationTask != 0)
     {
-        if (flag10E == 1)
+        if (asyncLoad == 1)
         {
             done = Multithreading::ThreadManager::Get()->QueueTask(continuationTask, continuationStatus);
             continuationTask = 0;
@@ -436,8 +436,8 @@ ECResMan::RIMSource::RIMSource(const ECBase::ECString *path, int prio, unsigned 
     : ErfSource(), Multithreading::Task(3)
 {
     name = *path;
-    word114 = -1;
-    word118 = -1;
+    poolId = -1;
+    gpuPoolId = -1;
     ResourceSource::priority = prio;
     flag6a = flg;
     blockData = 0;
@@ -450,7 +450,7 @@ ECResMan::RIMSource::RIMSource(const ECBase::ECString *path, int prio, unsigned 
     packedSize = 0;
     unpackedSize = 0;
     headerFlags = 0;
-    flag10E = 1;
+    asyncLoad = 1;
     flag10F = 0;
     ownsStatusTask = 0;
     flag111 = 1;
@@ -507,11 +507,11 @@ bool ECResMan::RIMSource::ReadBlock()
     {
         if ((headerFlags & 0x10) == 0)
         {
-            if (word114 != -1)
+            if (poolId != -1)
             {
-                PoolIdPush(word114);
+                PoolIdPush(poolId);
                 packedData = ::operator new(packedSize);
-                PoolIdPop(word114);
+                PoolIdPop(poolId);
             }
             else
             {
@@ -520,11 +520,11 @@ bool ECResMan::RIMSource::ReadBlock()
         }
         else
         {
-            if (word118 != -1)
+            if (gpuPoolId != -1)
             {
-                PoolIdPush(word118);
+                PoolIdPush(gpuPoolId);
                 packedData = ::operator new(packedSize);
-                PoolIdPop(word118);
+                PoolIdPop(gpuPoolId);
             }
             else
             {
@@ -641,7 +641,7 @@ int ECResMan::RIMSource::Execute(float dt)
             const bool read = ReadBlock();
             SetLoadPhase(read ? 1 : 3);
         }
-        if (flag10E && index == 3 && GetLoadPhase() == 1)
+        if (asyncLoad && index == 3 && GetLoadPhase() == 1)
         {
             index = 7;
         }
