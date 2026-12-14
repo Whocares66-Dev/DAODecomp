@@ -152,14 +152,12 @@ inline __declspec(noinline) PartyMemberRecord::PartyMemberRecord(unsigned int ow
     unk1C = 0;
 }
 
-// From src/Messaging/0x0062EAB0_FocusCameraOnObject_GetType.cpp
 // FUNCTION: 0x0062EAB0
 Messages::ClassInfo *FocusCameraOnObject::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0062EAF0_FocusCameraOnObject_InitType.cpp
 // FUNCTION: 0x0062EAF0
 void FocusCameraOnObject::InitType()
 {
@@ -300,7 +298,6 @@ LocString TlkString::ReadFromStruct(Gff4::Block *reader, unsigned int offset)
     return result;
 }
 
-// From src/World/0x0062EE20_CCModule_GetPartyPicker.cpp
 // FUNCTION: 0x0062EE20
 ECBase::ECString CCModule::GetPartyPicker()
 {
@@ -318,14 +315,12 @@ ItemLocationKey ItemIteratorHandle::GetLocation()
 
 // FUNCTION: 0x0062EEC0 std::_Tree<std::_Tmap_traits<unsigned int,PartyStoredItem,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,PartyStoredItem> >,0> >::_Min
 
-// From src/Messaging/0x0062EEE0_HideAlertMessage_GetType.cpp
 // FUNCTION: 0x0062EEE0
 Messages::ClassInfo *HideAlertMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0062EF10_HideAlertMessage_InitType.cpp
 // FUNCTION: 0x0062EF10
 void HideAlertMessage::InitType()
 {
@@ -338,14 +333,12 @@ void HideAlertMessage::Read(Messages::DataStream *stream)
     stream->ReadInt32(&alertType);
 }
 
-// From src/Messaging/0x0062EF30_HideUberAlertMessage_GetType.cpp
 // FUNCTION: 0x0062EF30
 Messages::ClassInfo *HideUberAlertMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0062EF60_HideUberAlertMessage_InitType.cpp
 // FUNCTION: 0x0062EF60
 void HideUberAlertMessage::InitType()
 {
@@ -358,14 +351,12 @@ void HideUberAlertMessage::InitType()
 inline __declspec(noinline) Messages::ClassInfo *CCParty::StaticClassInfo(){
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
 
-// From src/Messaging/0x0062EFE0_HideAlertMessage_Create.cpp
 // FUNCTION: 0x0062EFE0
 Messages::Message *HideAlertMessage::Create()
 {
     return new HideAlertMessage();
 }
 
-// From src/Messaging/0x0062F060_HideUberAlertMessage_Create.cpp
 // FUNCTION: 0x0062F060
 Messages::Message *HideUberAlertMessage::Create()
 {
@@ -385,14 +376,12 @@ LocString __cdecl Data::StructAccessor::ReadFieldNameSet(Gff4::Block *accessor, 
     return TlkString::ReadFromStruct(accessor, offset);
 }
 
-// From src/Messaging/0x0062F110_FocusCameraOnObject_Clone.cpp
 // FUNCTION: 0x0062F110
 Messages::Message *FocusCameraOnObject::Clone()
 {
     return new FocusCameraOnObject(*this);
 }
 
-// From src/Messaging/0x0062F180_FocusCameraOnObject_GetName.cpp
 // FUNCTION: 0x0062F180
 ECBase::ECString *FocusCameraOnObject::GetName()
 {
@@ -400,7 +389,6 @@ ECBase::ECString *FocusCameraOnObject::GetName()
     return &s_name;
 }
 
-// From src/Game/0x0062F1F0_CCParty_HandleMessage_ToggleHoldPartyMessage.cpp
 // FUNCTION: 0x0062F1F0
 bool CCParty::HandleMessage(const ToggleHoldPartyMessage &message)
 {
@@ -475,7 +463,6 @@ unsigned int CCParty::GetHero()
     return this->hero.Get();
 }
 
-// From src/Messaging/0x0062F3A0_HideAlertMessage_Clone.cpp
 // FUNCTION: 0x0062F3A0
 Messages::Message *HideAlertMessage::Clone()
 {
@@ -483,7 +470,6 @@ Messages::Message *HideAlertMessage::Clone()
     return p;
 }
 
-// From src/Messaging/0x0062F410_HideAlertMessage_GetName.cpp
 // FUNCTION: 0x0062F410
 ECBase::ECString *HideAlertMessage::GetName()
 {
@@ -491,14 +477,12 @@ ECBase::ECString *HideAlertMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x0062F480_HideUberAlertMessage_Clone.cpp
 // FUNCTION: 0x0062F480
 Messages::Message *HideUberAlertMessage::Clone()
 {
     return new HideUberAlertMessage(*this);
 }
 
-// From src/Messaging/0x0062F4F0_HideUberAlertMessage_GetName.cpp
 // FUNCTION: 0x0062F4F0
 ECBase::ECString *HideUberAlertMessage::GetName()
 {
@@ -998,7 +982,6 @@ float Gff4::Block::ReadFloatAt(unsigned int offset, TypeWord typeWord)
 
 // FUNCTION: 0x00630B40 std::_Uninit_copy<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
-// From src/GUI/0x00630B80_PartyPickerEntry_PartyPickerEntry.cpp
 // FUNCTION: 0x00630B80
 PartyPickerEntry::PartyPickerEntry()
 {
@@ -1076,7 +1059,6 @@ void CCParty::ModifyFollowerApproval(unsigned int id, int delta)
     approval.NotifyObservers();
 }
 
-// From src/Game/0x00631290_CCParty_ForScript_SetFollowerApprovalDescription.cpp
 // FUNCTION: 0x00631290
 void CCParty::ForScript_SetFollowerApprovalDescription(unsigned int id, const LocString &src)
 {
@@ -1194,7 +1176,6 @@ float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
 
 // FUNCTION: 0x00631690 std::_Copy_backward_opt<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,std::forward_iterator_tag>
 
-// From src/Scripting/0x006316D0_CCParty_IsSelected.cpp
 // FUNCTION: 0x006316D0
 bool CCParty::IsSelected(unsigned int id)
 {
@@ -2221,7 +2202,6 @@ void CCParty::SelectAllControllable()
     }
 }
 
-// From src/Game/0x00635960_CCParty_SetApprovalEnabled.cpp
 // FUNCTION: 0x00635960
 void CCParty::SetApprovalEnabled(unsigned int id, bool enabled)
 {

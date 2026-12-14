@@ -82,7 +82,6 @@ const Vector3f *CDataArrays::GetVector(unsigned int index)
 
 // FUNCTION: 0x00A59F80 GraphicsStructures::Array<Math::PointUA4f>::~Array
 
-// From src/Rendering/0x00A59FB0_GraphicsStructures_Array_SetCapacity.cpp
 // FUNCTION: 0x00A59FB0
 template <> void GraphicsStructures::Array<Math::PointUA4f>::SetCapacity(unsigned int n)
 {
@@ -267,7 +266,6 @@ void Gff4::BlockRef::SetListElementFloat(unsigned int index, const float &value)
     }
 }
 
-// From src/Resources/0x00A5A8E0_Gff4_BlockRef_GetStructFieldRef.cpp
 // FUNCTION: 0x00A5A8E0
 Gff4::BlockRef *Gff4::BlockRef::GetStructFieldRef(Gff4::BlockRef *outBlockRef, unsigned int fieldId)
 {
@@ -293,7 +291,6 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructFieldRef(Gff4::BlockRef *outBlockRef, u
     return outBlockRef;
 }
 
-// From src/Resources/0x00A5A960_Gff4_BlockRef_SetListElementVector4.cpp
 // FUNCTION: 0x00A5A960
 void Gff4::BlockRef::SetListElementVector4(unsigned int index, const Math::PointUA4f *vec4)
 {
@@ -494,7 +491,6 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
     }
 }
 
-// From src/Resources/0x00A5B2D0_Gff4_BlockRef_GetListElementFloat.cpp
 // FUNCTION: 0x00A5B2D0
 float Gff4::BlockRef::GetListElementFloat(unsigned int index)
 {

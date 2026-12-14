@@ -8,7 +8,6 @@
 
 extern CRules *g_rules;
 
-// From src/Game/0x00A66270_CItem_CItem.cpp
 // FUNCTION: 0x00A66270
 CItem::CItem()
     : flag4(0), ownerId(0xffffffff), location(ItemLocation::s_invalidLocation), baseItemRow(0), variation(0),
@@ -16,7 +15,6 @@ CItem::CItem()
 {
 }
 
-// From src/Game/0x00A66320_CItem_CItem_constCItem.cpp
 // FUNCTION: 0x00A66320
 CItem::CItem(const CItem &other)
     : flag4(other.flag4), ownerId(other.ownerId), location(other.location), baseItemRow(other.baseItemRow),
@@ -25,13 +23,11 @@ CItem::CItem(const CItem &other)
 {
 }
 
-// From src/Game/0x00A663E0_CItem_CItem.cpp
 // FUNCTION: 0x00A663E0
 CItem::~CItem()
 {
 }
 
-// From src/Game/0x00A66440_CItem_GetEquippableSlots.cpp
 // FUNCTION: 0x00A66440
 unsigned int CItem::GetEquippableSlots()
 {
@@ -69,14 +65,12 @@ unsigned int __cdecl MaskToSlot(unsigned int mask)
 
 } // namespace Items
 
-// From src/Game/0x00A664C0_CItem_IsTwoHanded.cpp
 // FUNCTION: 0x00A664C0
 bool CItem::IsTwoHanded()
 {
     return GetEquippableSlots() == Items::SlotToMask(0);
 }
 
-// From src/Game/0x00A664E0_CItem_IsHeavyOneHanded.cpp
 // FUNCTION: 0x00A664E0
 bool CItem::IsHeavyOneHanded()
 {
@@ -95,7 +89,6 @@ bool CItem::IsHeavyOneHanded()
     return result;
 }
 
-// From src/Game/0x00A66570_CItem_GetInventorySize.cpp
 // FUNCTION: 0x00A66570
 int *CItem::GetInventorySize(int *out)
 {
@@ -156,7 +149,6 @@ bool __cdecl GetVariationNames(unsigned short baseItem, unsigned char variation,
 
 } // namespace Items
 
-// From src/Game/0x00A66770_CItem_SetBaseItem.cpp
 // FUNCTION: 0x00A66770
 void CItem::SetBaseItem(unsigned short baseItemId)
 {
@@ -164,7 +156,6 @@ void CItem::SetBaseItem(unsigned short baseItemId)
     baseItemRow = baseItemId;
 }
 
-// From src/Game/0x00A667A0_CItem_SetVariation.cpp
 // FUNCTION: 0x00A667A0
 void CItem::SetVariation(unsigned char variation)
 {

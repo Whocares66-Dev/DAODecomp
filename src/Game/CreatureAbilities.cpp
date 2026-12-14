@@ -191,7 +191,6 @@ AbilityInstance *CreatureAbilities::FindInList(int abilityId, ECBase::ECDynArray
     return 0;
 }
 
-// From src/Game/0x0062A3B0_CreatureAbilities_GetModuleListWithCurrent.cpp
 // FUNCTION: 0x0062A3B0
 ECString CreatureAbilities::GetModuleListWithCurrent()
 {
@@ -405,7 +404,6 @@ AbilityInstance *CreatureAbilities::FindInstance(int abilityId, ECBase::ECString
     return FindInList(abilityId, GetInstanceList(abilityType)->GetValueAddress(), itemTag);
 }
 
-// From src/Game/0x0062AFD0_CreatureAbilities_SetInstanceError.cpp
 // FUNCTION: 0x0062AFD0
 void CreatureAbilities::SetInstanceError(int abilityId, int errorStrRef, ECString *itemTag)
 {
@@ -794,7 +792,6 @@ unsigned int GuiAbilityRecords::FindPrereqRoot(unsigned int abilityId, int maxSt
     return abilityId;
 }
 
-// From src/Core/0x0062CDF0_AbilityTreeNode_FreeChildren.cpp
 // FUNCTION: 0x0062CD70 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
 
 // FUNCTION: 0x0062CDD0 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=

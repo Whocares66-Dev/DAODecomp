@@ -43,21 +43,18 @@ template __declspec(noinline) void std::list<SubAction *>::push_back(SubAction *
 // ChunkPool<SubAction>::Grow calls resize(count) at 0x0063D330.
 template __declspec(noinline) void std::vector<SubAction *>::resize(size_type);
 
-// From src/Game/0x0073C5E0_CCObject_GetPreviousCommand.cpp
 // FUNCTION: 0x0073C5E0
 Command *CCObject::GetPreviousCommand()
 {
     return previousCommand;
 }
 
-// From src/Game/0x0073C5F0_CCObject_GetCurrentCommand.cpp
 // FUNCTION: 0x0073C5F0
 Command *CCObject::GetCurrentCommand()
 {
     return this->currentActionQueue->command;
 }
 
-// From src/Game/0x0073C600_CCObject_GetCurrentCommandType.cpp
 // FUNCTION: 0x0073C600
 int CCObject::GetCurrentCommandType()
 {
@@ -71,7 +68,6 @@ int CCObject::GetCurrentCommandType()
 
 // FUNCTION: 0x0073C620 ECBase::ECDynArray<SubAction *>::At
 
-// From src/Game/0x0073C650_CCObject_HasCommandOfType.cpp
 // FUNCTION: 0x0073C650
 unsigned char CCObject::HasCommandOfType(int type)
 {
@@ -94,7 +90,6 @@ unsigned char CCObject::HasCommandOfType(int type)
     return found;
 }
 
-// From src/Game/0x0073C6D0_CCObject_GetCommandByIndex.cpp
 // FUNCTION: 0x0073C6D0
 Command *CCObject::GetCommandByIndex(unsigned short index)
 {
@@ -116,7 +111,6 @@ Command *CCObject::GetCommandByIndex(unsigned short index)
     return 0;
 }
 
-// From src/Game/0x0073C730_CCObject_ClearCurrentCommand.cpp
 // FUNCTION: 0x0073C730
 void CCObject::ClearCurrentCommand(int result, int immediateEvent, unsigned char hard, unsigned char andStatic)
 {
@@ -142,7 +136,6 @@ unsigned int CCCreature::ForScript_IsConjuring()
     return 0;
 }
 
-// From src/Game/0x0073C7D0_CCObject_StartNextCommand.cpp
 // FUNCTION: 0x0073C7D0
 void CCObject::StartNextCommand()
 {
@@ -162,7 +155,6 @@ void CCObject::StartNextCommand()
 
 // FUNCTION: 0x0073C810 ChunkPool<SubAction>::Release
 
-// From src/Game/0x0073C930_CCObject_ForScript_ClearAllCommands.cpp
 // FUNCTION: 0x0073C930
 void CCObject::ForScript_ClearAllCommands(bool hard, bool andStatic)
 {
@@ -182,7 +174,6 @@ void CCObject::ForScript_ClearAllCommands(bool hard, bool andStatic)
     ClearCurrentCommand(ScriptConst::COMMAND_FAILED_COMMAND_CLEARED, 0, hard, andStatic);
 }
 
-// From src/Game/0x0073C9E0_CCObject_ForScript_RemoveCommand.cpp
 // FUNCTION: 0x0073C9E0
 void CCObject::ForScript_RemoveCommand(short commandId)
 {
@@ -205,7 +196,6 @@ void CCObject::ForScript_RemoveCommand(short commandId)
     }
 }
 
-// From src/Game/0x0073CA90_CCObject_ForScript_RemoveCommandByIndex.cpp
 // FUNCTION: 0x0073CA90
 void CCObject::ForScript_RemoveCommandByIndex(unsigned short index)
 {
@@ -228,7 +218,6 @@ void CCObject::ForScript_RemoveCommandByIndex(unsigned short index)
     }
 }
 
-// From src/Game/0x0073CB20_CCObject_SetPreviousCommand.cpp
 // FUNCTION: 0x0073CB20
 void CCObject::SetPreviousCommand(Command *command)
 {
@@ -237,7 +226,6 @@ void CCObject::SetPreviousCommand(Command *command)
     previousCommand = command;
 }
 
-// From src/Game/0x0073CB60_CCObject_RunCurrentCommand.cpp
 // FUNCTION: 0x0073CB60
 int CCObject::RunCurrentCommand(unsigned __int64 now, unsigned int dt)
 {
@@ -379,7 +367,6 @@ int CCObject::AddCommand(Command *command, int where, int mode)
     return 1;
 }
 
-// From src/Game/0x0073CF20_CCObject_LinkSubAction.cpp
 // FUNCTION: 0x0073CF20
 void CCObject::LinkSubAction(SubAction *subAction, int front)
 {
@@ -393,7 +380,6 @@ void CCObject::LinkSubAction(SubAction *subAction, int front)
 
 // FUNCTION: 0x0073CF50 ChunkPool<SubAction>::Grow
 
-// From src/Game/0x0073D000_CCObject_QueueNewCommand.cpp
 // FUNCTION: 0x0073D000
 int CCObject::QueueNewCommand(int type, CDataArrays *data, int where, int isStatic, int playerIssued, int mode,
                               unsigned char signalComplete)
@@ -408,14 +394,12 @@ int CCObject::QueueNewCommand(int type, CDataArrays *data, int where, int isStat
     return 1;
 }
 
-// From src/Game/0x0073D060_CCObject_QueuePlayerCommand.cpp
 // FUNCTION: 0x0073D060
 void CCObject::QueuePlayerCommand(int type, CDataArrays *data, int where)
 {
     QueueNewCommand(type, data, where, 0, 1, -1, 1);
 }
 
-// From src/Game/0x0073D080_CCObject_QueueJumpToLocation.cpp
 // FUNCTION: 0x0073D080
 int CCObject::QueueJumpToLocation(Math::Vector4f *position, int area, int flag, int where, int isStatic)
 {
@@ -428,7 +412,6 @@ int CCObject::QueueJumpToLocation(Math::Vector4f *position, int area, int flag, 
     return 1;
 }
 
-// From src/Game/0x0073D150_CCObject_QueuePlayAnimation.cpp
 // FUNCTION: 0x0073D150
 int CCObject::QueuePlayAnimation(CommandParameterBlock *block, int where, int isStatic, int mode)
 {
@@ -444,7 +427,6 @@ int CCObject::QueuePlayAnimation(CommandParameterBlock *block, int where, int is
 
 // FUNCTION: 0x0073D230 ChunkPool<SubAction>::Acquire
 
-// From src/Game/0x0073D320_CCObject_StepCommands.cpp
 // FUNCTION: 0x0073D320
 void CCObject::StepCommands(unsigned __int64 now)
 {
@@ -472,7 +454,6 @@ void CCObject::StepCommands(unsigned __int64 now)
 
 // FUNCTION: 0x0073D470 ChunkPool<SubAction>::AcquireAndInit
 
-// From src/Game/0x0073D4D0_CCObject_AddSubAction.cpp
 // FUNCTION: 0x0073D4D0
 void CCObject::AddSubAction(int type, CDataArrays *data, int front, unsigned char uninterruptible, int durationMs)
 {

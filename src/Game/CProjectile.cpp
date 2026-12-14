@@ -92,7 +92,6 @@ static inline Vector3f ScaleDirection(const Vector3f &v, float width)
     return v * width;
 }
 
-// From src/Game/0x007E67F0_CProjectile_PlaySurfaceHitSound.cpp
 // FUNCTION: 0x007E67F0
 void CProjectile::PlaySurfaceHitSound(World::RaycastHit *hit)
 {
@@ -106,14 +105,12 @@ void CProjectile::PlaySurfaceHitSound(World::RaycastHit *hit)
     }
 }
 
-// From src/Game/0x007E6850_CProjectile_MarkForRemoval.cpp
 // FUNCTION: 0x007E6850
 void CProjectile::MarkForRemoval()
 {
     life = 2;
 }
 
-// From src/Game/0x007E6860_CProjectile_StopAttachedEffect.cpp
 // FUNCTION: 0x007E6860
 void CProjectile::StopAttachedEffect()
 {
@@ -123,14 +120,12 @@ void CProjectile::StopAttachedEffect()
     }
 }
 
-// From src/Game/0x007E6880_CProjectile_SetModelRotation.cpp
 // FUNCTION: 0x007E6880
 bool CProjectile::SetModelRotation(Quaternion *rotation)
 {
     return GetAnimation()->SetOrientation(rotation);
 }
 
-// From src/Game/0x007E68A0_CProjectile_GetAttackRecord.cpp
 // FUNCTION: 0x007E68A0
 AttackRecord *CProjectile::GetAttackRecord()
 {
@@ -143,7 +138,6 @@ CastRecord *CProjectile::GetCastRecord()
     return records.GetCastRecord();
 }
 
-// From src/Game/0x007E68C0_ProjectileCache_ProjectileEntry_Load.cpp
 // FUNCTION: 0x007E68C0
 void ProjectileCache::ProjectileEntry::Load()
 {
@@ -162,7 +156,6 @@ void ProjectileCache::ProjectileEntry::Load()
     }
 }
 
-// From src/Game/0x007E69B0_CProjectile_AddModelToArea.cpp
 // FUNCTION: 0x007E69B0
 bool CProjectile::AddModelToArea(CCArea *area)
 {
@@ -183,7 +176,6 @@ bool CProjectile::AddModelToArea(CCArea *area)
     return result;
 }
 
-// From src/Game/0x007E6A10_CProjectile_IsInsideCasterSpace.cpp
 // FUNCTION: 0x007E6A10
 bool CProjectile::IsInsideCasterSpace()
 {
@@ -204,7 +196,6 @@ bool CProjectile::IsInsideCasterSpace()
     return false;
 }
 
-// From src/Game/0x007E6A80_CProjectile_ComputeStuckPosition.cpp
 // FUNCTION: 0x007E6A80
 Math::Vector4f CProjectile::ComputeStuckPosition(const Math::Vector4f &hitPoint)
 {
@@ -224,7 +215,6 @@ Math::Vector4f CProjectile::ComputeStuckPosition(const Math::Vector4f &hitPoint)
     return result;
 }
 
-// From src/Game/0x007E6B40_CProjectile_BeginCessation.cpp
 // FUNCTION: 0x007E6B40
 void CProjectile::BeginCessation()
 {
@@ -242,7 +232,6 @@ void CProjectile::BeginCessation()
     state = 4;
 }
 
-// From src/Game/0x007E6C60_CProjectile_UpdateImpactTimer.cpp
 // FUNCTION: 0x007E6C60
 void CProjectile::UpdateImpactTimer(float dt)
 {
@@ -254,7 +243,6 @@ void CProjectile::UpdateImpactTimer(float dt)
     }
 }
 
-// From src/Game/0x007E6CB0_CProjectile_UpdateCessation.cpp
 // FUNCTION: 0x007E6CB0
 void CProjectile::UpdateCessation(float dt)
 {
@@ -285,7 +273,6 @@ void CProjectile::UpdateCessation(float dt)
     }
 }
 
-// From src/Game/0x007E6D80_CProjectile_GetModelRotation.cpp
 // FUNCTION: 0x007E6D80
 Quaternion *CProjectile::GetModelRotation(Quaternion *out)
 {
@@ -293,7 +280,6 @@ Quaternion *CProjectile::GetModelRotation(Quaternion *out)
     return out;
 }
 
-// From src/Game/0x007E6DA0_CProjectile_GetCasterHoldNode.cpp
 // FUNCTION: 0x007E6DA0
 GraphicsStructures::ObjectNode *CProjectile::GetCasterHoldNode()
 {
@@ -321,7 +307,6 @@ GraphicsStructures::ObjectNode *CProjectile::GetCasterHoldNode()
     return result;
 }
 
-// From src/Game/0x007E6EA0_CProjectile_GetSourcePosition.cpp
 // FUNCTION: 0x007E6EA0
 Math::Vector4f CProjectile::GetSourcePosition()
 {
@@ -334,7 +319,6 @@ Math::Vector4f CProjectile::GetSourcePosition()
     return out;
 }
 
-// From src/Game/0x007E6F00_CProjectile_GetTargetHookNode.cpp
 // FUNCTION: 0x007E6F00
 GraphicsStructures::ObjectNode *CProjectile::GetTargetHookNode()
 {
@@ -361,7 +345,6 @@ GraphicsStructures::ObjectNode *CProjectile::GetTargetHookNode()
     return result;
 }
 
-// From src/Game/0x007E6F70_CProjectile_AttachToHoldNode.cpp
 // FUNCTION: 0x007E6F70
 void CProjectile::AttachToHoldNode()
 {
@@ -397,7 +380,6 @@ void CProjectile::AttachToHoldNode()
     }
 }
 
-// From src/Game/0x007E70E0_CProjectile_DetachFromTarget.cpp
 // FUNCTION: 0x007E70E0
 void CProjectile::DetachFromTarget()
 {
@@ -411,7 +393,6 @@ void CProjectile::DetachFromTarget()
     stuckInTarget = false;
 }
 
-// From src/Game/0x007E7120_CProjectile_GetDestination.cpp
 // FUNCTION: 0x007E7120
 Math::Vector4f *CProjectile::GetDestination(Math::Vector4f *out)
 {
@@ -437,7 +418,6 @@ Math::Vector4f *CProjectile::GetDestination(Math::Vector4f *out)
     return out;
 }
 
-// From src/Game/0x007E71C0_CProjectile_QueueAbilityCastImpact.cpp
 // FUNCTION: 0x007E71C0
 void CProjectile::QueueAbilityCastImpact(CGameObject *receiver, ECBase::ECDynArray<unsigned int> *hitObjects)
 {
@@ -514,7 +494,6 @@ bool CProjectile::LoadModel()
     return true;
 }
 
-// From src/Game/0x007E7680_CProjectile_ReleaseModelAndEffects.cpp
 // FUNCTION: 0x007E7680
 void CProjectile::ReleaseModelAndEffects()
 {
@@ -579,7 +558,6 @@ void CProjectile::ScatterMissAim()
     targetId = 0xffffffff;
 }
 
-// From src/Game/0x007E79D0_CProjectile_StickInTarget.cpp
 // FUNCTION: 0x007E79D0
 void CProjectile::StickInTarget(CCObject *hitObject)
 {
@@ -644,7 +622,6 @@ void CProjectile::StickInTarget(CCObject *hitObject)
         model->AttachToObjectNode(attachment.hook, target, target->GetName(), &offset, &attachment.rotation);
 }
 
-// From src/Game/0x007E7CF0_CProjectile_ComputeLaunchAngle.cpp
 // FUNCTION: 0x007E7CF0
 float CProjectile::ComputeLaunchAngle()
 {
@@ -684,7 +661,6 @@ float CProjectile::ComputeLaunchAngle()
     return (float)(angle * 57.29582595825195);
 }
 
-// From src/Game/0x007E7F20_CProjectile_GetLaunchRotation.cpp
 // FUNCTION: 0x007E7F20
 Quaternion CProjectile::GetLaunchRotation()
 {
@@ -712,7 +688,6 @@ Quaternion CProjectile::GetLaunchRotation()
     return Quaternion::FromYawPitchRoll(Vector3::ToAngle(direction), angle, 0.0f);
 }
 
-// From src/Game/0x007E7FC0_CProjectile_SetWeaponTrailsActive.cpp
 // FUNCTION: 0x007E7FC0
 void CProjectile::SetWeaponTrailsActive(bool active)
 {
@@ -788,7 +763,6 @@ void CProjectile::Launch()
     launched = true;
 }
 
-// From src/Game/0x007E8410_CProjectile_CProjectile.cpp
 // FUNCTION: 0x007E8410
 CProjectile::CProjectile()
     : CCObject(9, -1), velocity(0.0f, 0.0f, 0.0f), reportedObjects(0), sourcePosition(0.0f, 0.0f, 0.0f),
@@ -834,7 +808,6 @@ CProjectile::CProjectile()
 
 // FUNCTION: 0x007E85F0 [thunk]:CProjectile::`vector deleting destructor'
 
-// From src/Game/0x007E8600_CProjectile_CProjectile.cpp
 // FUNCTION: 0x007E8600
 CProjectile::~CProjectile()
 {
@@ -854,7 +827,6 @@ CProjectile::~CProjectile()
     ReleaseModelAndEffects();
 }
 
-// From src/Game/0x007E8700_CProjectile_Start.cpp
 // FUNCTION: 0x007E8700
 void CProjectile::Start(CCArea *area)
 {
@@ -878,7 +850,6 @@ void CProjectile::Start(CCArea *area)
     vf64();
 }
 
-// From src/Game/0x007E87C0_CProjectile_RaiseAttackImpact.cpp
 // FUNCTION: 0x007E87C0
 void CProjectile::RaiseAttackImpact(CGameObject *object, ECBase::ECDynArray<unsigned int> *hitIds)
 {
@@ -921,7 +892,6 @@ void CProjectile::RaiseAttackImpact(CGameObject *object, ECBase::ECDynArray<unsi
 
 // FUNCTION: 0x007E89D0 CProjectile::`scalar deleting destructor'
 
-// From src/Game/0x007E89F0_CProjectile_RaiseImpact.cpp
 // FUNCTION: 0x007E89F0
 void CProjectile::RaiseImpact(ECBase::ECDynArray<unsigned int> *hitIds)
 {
@@ -950,7 +920,6 @@ void CProjectile::RaiseImpact(ECBase::ECDynArray<unsigned int> *hitIds)
     }
 }
 
-// From src/Game/0x007E8AB0_ProjectileCache_ProjectileEntry_ProjectileEntry.cpp
 // FUNCTION: 0x007E8AB0
 ProjectileCache::ProjectileEntry::ProjectileEntry()
 {
@@ -964,7 +933,6 @@ ProjectileCache::ProjectileEntry::ProjectileEntry()
     alphaFade = false;
 }
 
-// From src/Game/0x007E8B30_ProjectileCache_CreateEntry.cpp
 // FUNCTION: 0x007E8B30
 ProjectileCache::ProjectileEntry *ProjectileCache::CreateEntry()
 {
@@ -1038,7 +1006,6 @@ bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outH
     return false;
 }
 
-// From src/Game/0x007E90B0_CProjectile_Arrive.cpp
 // FUNCTION: 0x007E90B0
 void CProjectile::Arrive(Math::Vector4f *position)
 {
@@ -1215,7 +1182,6 @@ void CProjectile::UpdateFlying(float step)
     Arrive(&newPos);
 }
 
-// From src/Game/0x007E9630_CProjectile_Update.cpp
 // FUNCTION: 0x007E9630
 void CProjectile::Update(float param_1)
 {

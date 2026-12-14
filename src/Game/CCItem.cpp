@@ -373,7 +373,6 @@ unsigned int CCItem::GetRuneSlotMask()
     return runeSlotMask.Get();
 }
 
-// From src/Game/0x007532E0_ItemTemplate_ReadDisplay.cpp
 // FUNCTION: 0x007532E0
 void __cdecl ItemTemplate::ReadDisplay(const ResRef &resourceName, ECString *name, ECString *icon,
                                        ECString *description, int *abilityId)

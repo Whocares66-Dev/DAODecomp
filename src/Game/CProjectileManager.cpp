@@ -27,14 +27,12 @@ template __declspec(noinline) ActiveCursor::pair(); // 0x005389F0
 extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;         // 0x007B51E0
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
 
-// From src/Game/0x00679670_CProjectile_New.cpp
 // FUNCTION: 0x00679670
 CProjectile *CProjectileManager::NewProjectile()
 {
     return new CProjectile();
 }
 
-// From src/Game/ProjectileLoadTask.cpp
 // FUNCTION: 0x006796F0
 ProjectileLoadTask::ProjectileLoadTask(CProjectile *projectile, CCArea *area) : Multithreading::Task(5)
 {
@@ -57,7 +55,6 @@ inline ProjectileInitTask::ProjectileInitTask(CProjectile *projectile, CCArea *a
 {
 }
 
-// From src/Game/0x006797D0_CProjectileManager_PickTargetHook.cpp
 // FUNCTION: 0x006797D0
 unsigned int CProjectileManager::PickTargetHook(int result)
 {
@@ -79,7 +76,6 @@ unsigned int CProjectileManager::PickTargetHook(int result)
     return *p->At(idx);
 }
 
-// From src/Game/0x00679840_CProjectileManager_InitTargetHookTables.cpp
 // FUNCTION: 0x00679840
 void CProjectileManager::InitTargetHookTables()
 {
@@ -101,7 +97,6 @@ void CProjectileManager::InitTargetHookTables()
     *result4Hooks.At(1) = 6;
 }
 
-// From src/Game/0x006799A0_CProjectileManager_RemoveAllProjectiles.cpp
 // FUNCTION: 0x006799A0
 void CProjectileManager::RemoveAllProjectiles()
 {
@@ -118,8 +113,6 @@ void CProjectileManager::RemoveAllProjectiles()
     }
 }
 
-// From
-// src/Game/0x00679A00_CProjectileManager_RemoveProjectilesStuckInTarget.cpp
 // FUNCTION: 0x00679A00
 void CProjectileManager::RemoveProjectilesStuckInTarget(unsigned int targetId)
 {
@@ -140,14 +133,12 @@ void CProjectileManager::RemoveProjectilesStuckInTarget(unsigned int targetId)
     }
 }
 
-// From src/Game/0x00679A90_CProjectileManager_CProjectileManager.cpp
 // FUNCTION: 0x00679A90
 CProjectileManager::~CProjectileManager()
 {
     RemoveAllProjectiles();
 }
 
-// From src/Game/0x00679B10_CProjectileManager_StartProjectile.cpp
 // FUNCTION: 0x00679B10
 void CProjectileManager::StartProjectile(CProjectile *p, CCArea *area)
 {
@@ -180,7 +171,6 @@ void CProjectileManager::StartProjectile(CProjectile *p, CCArea *area)
     }
 }
 
-// From src/Game/0x00679B90_CProjectileManager_RemoveProjectile.cpp
 // FUNCTION: 0x00679B90
 void CProjectileManager::RemoveProjectile(unsigned int id)
 {
@@ -195,7 +185,6 @@ void CProjectileManager::RemoveProjectile(unsigned int id)
     }
 }
 
-// From src/Game/ProjectileInitTask.cpp
 // FUNCTION: 0x00679BE0
 int ProjectileInitTask::Execute(float dt)
 {
@@ -218,14 +207,12 @@ int ProjectileInitTask::Execute(float dt)
     return 3;
 }
 
-// From src/Game/0x00679C80_CProjectileManager_CProjectileManager.cpp
 // FUNCTION: 0x00679C80
 CProjectileManager::CProjectileManager() : hitHooks(0), missHooks(0), result4Hooks(0), active(0), loading(0)
 {
     InitTargetHookTables();
 }
 
-// From src/Game/0x00679D20_CProjectileManager_Update.cpp
 // FUNCTION: 0x00679D20
 void CProjectileManager::Update(float dt)
 {
@@ -259,7 +246,6 @@ void CProjectileManager::Update(float dt)
     }
 }
 
-// From src/Game/0x00679EA0_CProjectileManager_AddProjectile.cpp
 // FUNCTION: 0x00679EA0
 void CProjectileManager::AddProjectile(CProjectile *projectile, CCArea *area)
 {

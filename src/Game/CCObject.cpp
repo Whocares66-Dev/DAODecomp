@@ -129,14 +129,12 @@ AnimationRequest::AnimationRequest()
     counter = 0;
 }
 
-// From src/Game/0x00694CD0_CCObject_SetId.cpp
 // FUNCTION: 0x00694CD0
 void CCObject::SetId(int id)
 {
     CGameObject_data.Set(id);
 }
 
-// From src/Game/0x00694CE0_CCObject_SetOrientation.cpp
 // FUNCTION: 0x00694CE0
 void CCObject::SetOrientation(const Math::Vector4f *v)
 {
@@ -144,7 +142,6 @@ void CCObject::SetOrientation(const Math::Vector4f *v)
     OnOrientationChanged();
 }
 
-// From src/Game/0x00694D10_CCObject_GetDebugString.cpp
 // FUNCTION: 0x00694D10
 void CCObject::GetDebugString(ECBase::ECString *outName)
 {
@@ -152,7 +149,6 @@ void CCObject::GetDebugString(ECBase::ECString *outName)
     *outName = *outName + L" Tag:" + tagText;
 }
 
-// From src/Game/0x00694DB0_CCObject_CreateAnimBase.cpp
 // FUNCTION: 0x00694DB0
 bool CCObject::CreateAnimBase(int arg)
 {
@@ -165,7 +161,6 @@ bool CCObject::CreateAnimBase(int arg)
     return wasCreated;
 }
 
-// From src/Game/0x00694DF0_CCObject_IsWithinCameraRange.cpp
 // FUNCTION: 0x00694DF0
 bool CCObject::IsWithinCameraRange()
 {
@@ -177,14 +172,12 @@ bool CCObject::IsWithinCameraRange()
     return true;
 }
 
-// From src/Game/0x00694E10_CCObject_SetHighlighted.cpp
 // FUNCTION: 0x00694E10
 void CCObject::SetHighlighted(bool value)
 {
     highlighted = value;
 }
 
-// From src/Game/0x00694E20_CCObject_IsAnimationActive.cpp
 // FUNCTION: 0x00694E20
 int CCObject::IsAnimationActive(int row)
 {
@@ -194,7 +187,6 @@ int CCObject::IsAnimationActive(int row)
     return false;
 }
 
-// From src/Game/0x00694E50_CCObject_AnimationLength.cpp
 // FUNCTION: 0x00694E50
 int CCObject::AnimationLength(int id)
 {
@@ -205,7 +197,6 @@ int CCObject::AnimationLength(int id)
     return 0;
 }
 
-// From src/Game/0x00694E70_CCObject_HasAnimation.cpp
 // FUNCTION: 0x00694E70
 bool CCObject::HasAnimation(int id)
 {
@@ -217,7 +208,6 @@ bool CCObject::HasAnimation(int id)
     return result;
 }
 
-// From src/Game/0x00694E90_CCObject_FadeOutFinishedAnimation.cpp
 // FUNCTION: 0x00694E90
 bool CCObject::FadeOutFinishedAnimation(AnimationEvent *event)
 {
@@ -227,7 +217,6 @@ bool CCObject::FadeOutFinishedAnimation(AnimationEvent *event)
     return true;
 }
 
-// From src/Game/0x00694EE0_CCObject_OnAnimationEvent.cpp
 // FUNCTION: 0x00694EE0
 bool CCObject::OnAnimationEvent(AnimationEvent *event, bool skip)
 {
@@ -273,7 +262,6 @@ bool CCObject::OnAnimationEvent(AnimationEvent *event, bool skip)
     return result;
 }
 
-// From src/Game/0x00694FC0_CCObject_HasAnimationModel.cpp
 // FUNCTION: 0x00694FC0
 unsigned char CCObject::HasAnimationModel()
 {
@@ -296,7 +284,6 @@ int CCObject::BlendLength(int lengthMs, float x)
     return (percent * lengthMs) / 100;
 }
 
-// From src/Game/0x00695060_CCObject_SetFade.cpp
 // FUNCTION: 0x00695060
 void CCObject::SetFade(float alpha, bool flag)
 {
@@ -304,7 +291,6 @@ void CCObject::SetFade(float alpha, bool flag)
     fadeFlag = flag;
 }
 
-// From src/Game/0x00695080_CCObject_ApplyFade.cpp
 // FUNCTION: 0x00695080
 bool CCObject::ApplyFade(bool force)
 {
@@ -325,14 +311,12 @@ bool CCObject::ApplyFade(bool force)
     return result;
 }
 
-// From src/Game/0x00695140_CCObject_GetAppliedFade.cpp
 // FUNCTION: 0x00695140
 float CCObject::GetAppliedFade()
 {
     return appliedFadeValue;
 }
 
-// From src/Game/0x00695150_CCObject_IsInChunkedArea.cpp
 // FUNCTION: 0x00695150
 unsigned char CCObject::IsInChunkedArea()
 {
@@ -344,14 +328,12 @@ unsigned char CCObject::IsInChunkedArea()
     return 0;
 }
 
-// From src/Game/0x00695170_CCObject_RequestAILevelUpdate.cpp
 // FUNCTION: 0x00695170
 void CCObject::RequestAILevelUpdate(bool current)
 {
     UpdateAILevel();
 }
 
-// From src/Game/0x00695180_CCObject_Area.cpp
 // FUNCTION: 0x00695180
 CCArea *CCObject::Area()
 {
@@ -365,7 +347,6 @@ CCArea *CCObject::Area()
     return 0;
 }
 
-// From src/Game/0x006951A0_CCObject_SetModelRoom.cpp
 // FUNCTION: 0x006951A0
 void CCObject::SetModelRoom()
 {
@@ -375,14 +356,12 @@ void CCObject::SetModelRoom()
     }
 }
 
-// From src/Game/0x006951C0_CCObject_GetShownInRoom.cpp
 // FUNCTION: 0x006951C0
 bool CCObject::GetShownInRoom()
 {
     return shownInRoom;
 }
 
-// From src/Game/0x006951D0_CCObject_ResetFade.cpp
 // FUNCTION: 0x006951D0
 void CCObject::ResetFade()
 {
@@ -392,7 +371,6 @@ void CCObject::ResetFade()
     ApplyFade(false);
 }
 
-// From src/Game/0x00695200_CCObject_SetModelLodMask.cpp
 // FUNCTION: 0x00695200
 void CCObject::SetModelLodMask(unsigned int mask)
 {
@@ -403,7 +381,6 @@ void CCObject::SetModelLodMask(unsigned int mask)
     }
 }
 
-// From src/Game/0x00695220_CCObject_SetUnavailableLevels.cpp
 // FUNCTION: 0x00695220
 void CCObject::SetUnavailableLevels(unsigned int mask)
 {
@@ -414,7 +391,6 @@ void CCObject::SetUnavailableLevels(unsigned int mask)
     }
 }
 
-// From src/Game/0x00695240_CCObject_GetUnavailableLevels.cpp
 // FUNCTION: 0x00695240
 unsigned int CCObject::GetUnavailableLevels()
 {
@@ -425,7 +401,6 @@ unsigned int CCObject::GetUnavailableLevels()
     return levels;
 }
 
-// From src/Game/0x00695260_CCObject_UpdateModelLoads.cpp
 // FUNCTION: 0x00695260
 void CCObject::UpdateModelLoads()
 {
@@ -436,21 +411,18 @@ void CCObject::UpdateModelLoads()
     }
 }
 
-// From src/Game/0x00695280_CCObject_SaveSchema_ScriptVarTable.cpp
 // FUNCTION: 0x00695280
 void __cdecl CCObject::SaveSchema_ScriptVarTable(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
     ScriptVariableTable::DefineSaveStruct(builder, unused);
 }
 
-// From src/Game/0x00695290_CCObject_SaveSchema_EffectList.cpp
 // FUNCTION: 0x00695290
 void __cdecl CCObject::SaveSchema_EffectList(Gff4::Template *schema, Gff4::RootedFile *builder)
 {
     EffectsHolder::AddEffectList(schema, builder);
 }
 
-// From src/Game/0x006952A0_CCObject_SaveLodState.cpp
 // FUNCTION: 0x006952A0
 void CCObject::SaveLodState()
 {
@@ -458,7 +430,6 @@ void CCObject::SaveLodState()
     savedModelLodLevel = GetModelLodLevel();
 }
 
-// From src/Game/0x006952C0_CCObject_RestoreLodState.cpp
 // FUNCTION: 0x006952C0
 void CCObject::RestoreLodState()
 {
@@ -468,7 +439,6 @@ void CCObject::RestoreLodState()
     savedModelLodLevel = 0xffffffff;
 }
 
-// From src/Game/0x00695300_CCObject_ForScript_IsDead.cpp
 // FUNCTION: 0x00695300
 int CCObject::ForScript_IsDead()
 {
@@ -476,7 +446,6 @@ int CCObject::ForScript_IsDead()
     return v <= 0;
 }
 
-// From src/Game/0x00695320_CCObject_PersonalSpaces.cpp
 // FUNCTION: 0x00695320
 float CCObject::PersonalSpaces(CCObject *first, CCObject *second)
 {
@@ -492,14 +461,12 @@ float CCObject::PersonalSpaces(CCObject *first, CCObject *second)
     return total;
 }
 
-// From src/Game/0x00695360_CCObject_RemoveVfx.cpp
 // FUNCTION: 0x00695360
 void CCObject::RemoveVfx(int handle, bool immediate)
 {
     VfxManager::Get()->Remove(handle, immediate);
 }
 
-// From src/Game/0x00695380_CCObject_SetAnimationPaused.cpp
 // FUNCTION: 0x00695380
 void CCObject::SetAnimationPaused(unsigned char paused)
 {
@@ -507,7 +474,6 @@ void CCObject::SetAnimationPaused(unsigned char paused)
     a->SetAnimationPaused(paused);
 }
 
-// From src/Game/0x00695390_CCObject_IsAnimationLooping.cpp
 // FUNCTION: 0x00695390
 unsigned char CCObject::IsAnimationLooping(int animId)
 {
@@ -517,7 +483,6 @@ unsigned char CCObject::IsAnimationLooping(int animId)
     return GdaTables::AnimTypeHasFlag(animId, 1) == 1;
 }
 
-// From src/Game/0x006953C0_CCObject_IsNotDeathblowing.cpp
 // FUNCTION: 0x006953C0
 bool CCObject::IsNotDeathblowing()
 {
@@ -526,7 +491,6 @@ bool CCObject::IsNotDeathblowing()
     return true;
 }
 
-// From src/Game/0x006953D0_CCObject_GetInteractionRadius.cpp
 // FUNCTION: 0x006953D0
 float CCObject::GetInteractionRadius()
 {
@@ -574,7 +538,6 @@ Quaternion __cdecl Gff4::Block::ReadFloatVector4At(Gff4::Block *structPtr, unsig
     return Gff4::CopyFloatVector4At<Quaternion>(structPtr->data, offset);
 }
 
-// From src/Game/0x006954C0_CCObject_RefreshGroundCache.cpp
 // FUNCTION: 0x006954C0
 void CCObject::RefreshGroundCache()
 {
@@ -591,7 +554,6 @@ void CCObject::RefreshGroundCache()
     }
 }
 
-// From src/Game/0x00695540_CCObject_SetPosition.cpp
 // FUNCTION: 0x00695540
 void CCObject::SetPosition(const Math::Vector4f *pos, bool force)
 {
@@ -603,7 +565,6 @@ void CCObject::SetPosition(const Math::Vector4f *pos, bool force)
     OnPositionChanged(&old, 0);
 }
 
-// From src/Game/0x006955C0_CCObject_OnOrientationChanged.cpp
 // FUNCTION: 0x006955C0
 void CCObject::OnOrientationChanged()
 {
@@ -615,7 +576,6 @@ void CCObject::OnOrientationChanged()
     worldOrientationY.Set(Vector3::ToAngle(orientation));
 }
 
-// From src/Game/0x00695620_CCObject_DebugTraceByTag.cpp
 // FUNCTION: 0x00695620
 void CCObject::DebugTraceByTag(int a, const ECBase::ECString &tag, const ECBase::ECString &c)
 {
@@ -625,7 +585,6 @@ void CCObject::DebugTraceByTag(int a, const ECBase::ECString &tag, const ECBase:
     }
 }
 
-// From src/Game/0x00695640_CCObject_CanGlow.cpp
 // FUNCTION: 0x00695640
 bool CCObject::CanGlow()
 {
@@ -639,7 +598,6 @@ bool CCObject::CanGlow()
     return false;
 }
 
-// From src/Game/0x00695670_CCObject_IsRootMotionClipHeld.cpp
 // FUNCTION: 0x00695670
 unsigned char CCObject::IsRootMotionClipHeld()
 {
@@ -651,7 +609,6 @@ unsigned char CCObject::IsRootMotionClipHeld()
     return 0;
 }
 
-// From src/Game/0x00695690_CCObject_GetAnimBaseField_0xBC.cpp
 // FUNCTION: 0x00695690
 int CCObject::GetAnimBaseField_0xBC()
 {
@@ -668,7 +625,6 @@ static inline bool ObjectIsInArea(CCObject *object, CCArea *area)
     return objectArea == area->CGameObject_data.Get();
 }
 
-// From src/Game/0x006956B0_CCObject_GetPlayingAnimation.cpp
 // FUNCTION: 0x006956B0
 int CCObject::GetPlayingAnimation()
 {
@@ -679,7 +635,6 @@ int CCObject::GetPlayingAnimation()
     return 0;
 }
 
-// From src/Game/0x006956D0_CCObject_SetNextAnimation.cpp
 // FUNCTION: 0x006956D0
 void CCObject::SetNextAnimation(int animId)
 {
@@ -691,7 +646,6 @@ void CCObject::SetNextAnimation(int animId)
     }
 }
 
-// From src/Game/0x00695700_CCObject_GetNextAnimation.cpp
 // FUNCTION: 0x00695700
 int CCObject::GetNextAnimation()
 {
@@ -782,7 +736,6 @@ int CCObject::AnimationStepLength(unsigned int animId)
     return total;
 }
 
-// From src/Game/0x006958A0_CCObject_OnAnimEventDetonateEmitter.cpp
 // FUNCTION: 0x006958A0
 bool CCObject::OnAnimEventDetonateEmitter(AnimationEvent *eventRecord)
 {
@@ -793,7 +746,6 @@ bool CCObject::OnAnimEventDetonateEmitter(AnimationEvent *eventRecord)
     return 1;
 }
 
-// From src/Game/0x006958D0_CCObject_GetModelObject.cpp
 // FUNCTION: 0x006958D0
 Graphics::IBaseObject *CCObject::GetCurrentModel()
 {
@@ -805,7 +757,6 @@ Graphics::IBaseObject *CCObject::GetCurrentModel()
     return 0;
 }
 
-// From src/Game/0x006958F0_CCObject_PlayOnAnimBase.cpp
 // FUNCTION: 0x006958F0
 void CCObject::PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, const ECBase::ECString &name,
                               const ECBase::ECString &treeName, bool rootMotion)
@@ -818,14 +769,12 @@ void CCObject::PlayOnAnimBase(unsigned int anim, float speed, float blend, float
     }
 }
 
-// From src/Game/0x00695970_CCObject_OnAnimationPlayed.cpp
 // FUNCTION: 0x00695970
 void CCObject::OnAnimationPlayed()
 {
     unusedFlag250 = 0;
 }
 
-// From src/Game/0x00695980_CCObject_ApplyRootMotion.cpp
 // FUNCTION: 0x00695980
 void CCObject::ApplyRootMotion(float dt)
 {
@@ -856,7 +805,6 @@ void CCObject::ApplyRootMotion(float dt)
     SetOrientation(&orient);
 }
 
-// From src/Game/0x00695A60_CCObject_GetFadeTargetAlpha.cpp
 // FUNCTION: 0x00695A60
 float CCObject::GetFadeTargetAlpha()
 {
@@ -874,7 +822,6 @@ float CCObject::GetFadeTargetAlpha()
     return 0.0f;
 }
 
-// From src/Game/0x00695A90_CCObject_UpdateFade.cpp
 // FUNCTION: 0x00695A90
 void CCObject::UpdateFade()
 {
@@ -920,7 +867,6 @@ void CCObject::UpdateFade()
     SetFade(alpha, fadeFlag);
 }
 
-// From src/Game/0x00695C00_CCObject_SetVisibilityTarget.cpp
 // FUNCTION: 0x00695C00
 void CCObject::SetVisibilityTarget(unsigned char visible)
 {
@@ -930,7 +876,6 @@ void CCObject::SetVisibilityTarget(unsigned char visible)
     }
 }
 
-// From src/Game/0x00695C20_CCObject_SetVisibilityImmediate.cpp
 // FUNCTION: 0x00695C20
 void CCObject::SetVisibilityImmediate(unsigned char visible)
 {
@@ -952,14 +897,12 @@ void CCObject::SetVisibilityImmediate(unsigned char visible)
     }
 }
 
-// From src/Game/0x00695C80_CCObject_GetObjectById.cpp
 // FUNCTION: 0x00695C80
 CCObject *CCObject::GetObjectById(unsigned int objectId)
 {
     return g_clientExoApp->GetObjectById(objectId);
 }
 
-// From src/Game/0x00695C90_CCObject_SetModelFlag0x80.cpp
 // FUNCTION: 0x00695C90
 void CCObject::SetModelFlag0x80(unsigned char set)
 {
@@ -977,7 +920,6 @@ void CCObject::SetModelFlag0x80(unsigned char set)
     }
 }
 
-// From src/Game/0x00695CD0_CCObject_GetArea.cpp
 // FUNCTION: 0x00695CD0
 CCArea *CCObject::GetArea()
 {
@@ -994,7 +936,6 @@ CCArea *CCObject::GetArea()
     return 0;
 }
 
-// From src/Game/0x00695D10_CCObject_SetRoom.cpp
 // FUNCTION: 0x00695D10
 void CCObject::SetRoom(CRoom *r)
 {
@@ -1016,7 +957,6 @@ void CCObject::SetRoom(CRoom *r)
     }
 }
 
-// From src/Game/0x00695D70_CCObject_UpdateRoom.cpp
 // FUNCTION: 0x00695D70
 void CCObject::UpdateRoom()
 {
@@ -1035,7 +975,6 @@ void CCObject::UpdateRoom()
     SetRoom(room);
 }
 
-// From src/Game/0x00695DE0_CCObject_GetModelLodLevel.cpp
 // FUNCTION: 0x00695DE0
 int CCObject::GetModelLodLevel()
 {
@@ -1047,7 +986,6 @@ int CCObject::GetModelLodLevel()
     return r;
 }
 
-// From src/Game/0x00695E00_CCObject_SetModelLodLevel.cpp
 // FUNCTION: 0x00695E00
 unsigned char CCObject::SetModelLodLevel(int level)
 {
@@ -1063,7 +1001,6 @@ unsigned char CCObject::SetModelLodLevel(int level)
     return result;
 }
 
-// From src/Game/0x00695E70_CCObject_CreateVisualForEffect.cpp
 // FUNCTION: 0x00695E70
 int CCObject::CreateVisualForEffect(CGameEffect *effect)
 {
@@ -1077,7 +1014,6 @@ int CCObject::CreateVisualForEffect(CGameEffect *effect)
     return CreateVisual(&p, h, out, 0, 0);
 }
 
-// From src/Game/0x00695F20_CCObject_QueueExecuteEffect.cpp
 // FUNCTION: 0x00695F20
 void CCObject::QueueExecuteEffect(CGameEffect *effect)
 {
@@ -1093,7 +1029,6 @@ void CCObject::QueueExecuteEffect(CGameEffect *effect)
     QueueNewCommand(0x20, arr, 1, 1, 0, -1, 1);
 }
 
-// From src/Game/0x00695FE0_CCObject_ApplyCameraShake.cpp
 // FUNCTION: 0x00695FE0
 void CCObject::ApplyCameraShake(CGameEffect *effect)
 {
@@ -1225,7 +1160,6 @@ void CCObject::GetOffscreenIndicatorPosition(long *outX, long *outY)
     }
 }
 
-// From src/Game/0x006964D0_CCObject_ReplayEffectAnimation.cpp
 // FUNCTION: 0x006964D0
 void CCObject::ReplayEffectAnimation(unsigned char playPause)
 {
@@ -1252,7 +1186,6 @@ void CCObject::ReplayEffectAnimation(unsigned char playPause)
     }
 }
 
-// From src/Game/0x00696590_CCObject_SetTag.cpp
 // FUNCTION: 0x00696590
 void CCObject::SetTag(const ECBase::ECString *tag)
 {
@@ -1264,7 +1197,6 @@ void CCObject::SetTag(const ECBase::ECString *tag)
     }
 }
 
-// From src/Game/0x006965E0_CCObject_UpdateGlow.cpp
 // FUNCTION: 0x006965E0
 void CCObject::UpdateGlow()
 {
@@ -1338,7 +1270,6 @@ SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::Ext
 
 // FUNCTION: 0x006968B0 ECBase::ECDynArray<CCVisualEffect *>::operator[]
 
-// From src/Resources/0x006968E0_Gff4_BlockRef_SetQuaternion.cpp
 // FUNCTION: 0x006968E0
 void Gff4::BlockRef::SetQuaternion(unsigned int label, const Quaternion *value)
 {
@@ -1361,7 +1292,6 @@ Quaternion __cdecl Gff4::Block::ReadQuaternion(Gff4::Block *file, int offset)
     return ReadFloatVector4At(file, offset);
 }
 
-// From src/Game/0x006969F0_CCObject_MoveLinkedObjects.cpp
 // FUNCTION: 0x006969F0
 void CCObject::MoveLinkedObjects()
 {
@@ -1378,7 +1308,6 @@ void CCObject::MoveLinkedObjects()
     }
 }
 
-// From src/Game/0x00696A60_CCObject_ForScript_DestroyObject.cpp
 // FUNCTION: 0x00696A60
 void CCObject::ForScript_DestroyObject(int delay)
 {
@@ -1389,7 +1318,6 @@ void CCObject::ForScript_DestroyObject(int delay)
     }
 }
 
-// From src/Game/0x00696AB0_CCObject_ClearModelStateMasks.cpp
 // FUNCTION: 0x00696AB0
 void CCObject::ClearModelStateMasks()
 {
@@ -1409,7 +1337,6 @@ void CCObject::ClearModelStateMasks()
     }
 }
 
-// From src/Game/0x00696B50_CCObject_PlayOverlayAnimation.cpp
 // FUNCTION: 0x00696B50
 void CCObject::PlayOverlayAnimation(int animId, unsigned char force, float blend)
 {
@@ -1421,7 +1348,6 @@ void CCObject::PlayOverlayAnimation(int animId, unsigned char force, float blend
     animBase->PlayAnimationById(animId, 1.0f, 0.0f, 1.0f, blend, 0, false);
 }
 
-// From src/Game/0x00696BD0_CCObject_OnAnimEventBlendStart.cpp
 // FUNCTION: 0x00696BD0
 bool CCObject::OnAnimEventBlendStart(AnimationEvent *eventRecord)
 {
@@ -1439,7 +1365,6 @@ bool CCObject::OnAnimEventBlendStart(AnimationEvent *eventRecord)
     return 1;
 }
 
-// From src/Game/0x00696C50_CCObject_OnAnimEventAnimationDone.cpp
 // FUNCTION: 0x00696C50
 bool CCObject::OnAnimEventAnimationDone(AnimationEvent *eventRecord)
 {
@@ -1479,7 +1404,6 @@ fade:
     return FadeOutFinishedAnimation(rec);
 }
 
-// From src/Game/0x00696D20_CCObject_OnAnimEventGameSpeed.cpp
 // FUNCTION: 0x00696D20
 bool CCObject::OnAnimEventGameSpeed(AnimationEvent *eventRecord)
 {
@@ -1494,7 +1418,6 @@ bool CCObject::OnAnimEventGameSpeed(AnimationEvent *eventRecord)
     return 1;
 }
 
-// From src/Game/0x00696DE0_CCObject_OnAnimEventVFXInstant.cpp
 // FUNCTION: 0x00696DE0
 bool CCObject::OnAnimEventVFXInstant(AnimationEvent *eventRecord)
 {
@@ -1520,7 +1443,6 @@ bool CCObject::OnAnimEventVFXInstant(AnimationEvent *eventRecord)
     return 0;
 }
 
-// From src/Game/0x00696F00_CCObject_AddToScene.cpp
 // FUNCTION: 0x00696F00
 void CCObject::AddToScene(Graphics::ISceneInstance *scene)
 {
@@ -1539,7 +1461,6 @@ void CCObject::AddToScene(Graphics::ISceneInstance *scene)
     }
 }
 
-// From src/Game/0x00696F50_CCObject_ResetVisualState.cpp
 // FUNCTION: 0x00696F50
 void CCObject::ResetVisualState()
 {
@@ -1554,7 +1475,6 @@ void CCObject::ResetVisualState()
     }
 }
 
-// From src/Game/0x00696F90_CCObject_SetLocation.cpp
 // FUNCTION: 0x00696F90
 void CCObject::SetLocation(CCArea *area, const Math::Vector4f *position, int flag)
 {
@@ -1584,7 +1504,6 @@ void CCObject::SetLocation(CCArea *area, const Math::Vector4f *position, int fla
     }
 }
 
-// From src/Game/0x00697060_CCObject_RemoveFromArea.cpp
 // FUNCTION: 0x00697060
 void CCObject::RemoveFromArea()
 {
@@ -1600,7 +1519,6 @@ void CCObject::RemoveFromArea()
     }
 }
 
-// From src/Game/0x006970C0_AttackRecordList_AttackRecordList.cpp
 // FUNCTION: 0x006970C0
 AttackRecordList::AttackRecordList() : hands(0)
 {
@@ -1619,7 +1537,6 @@ AttackRecordList::AttackRecordList() : hands(0)
     castRecord = 0;
 }
 
-// From src/Game/0x00697150_AttackRecordList_AttackRecordList.cpp
 // FUNCTION: 0x00697150
 AttackRecordList::~AttackRecordList()
 {
@@ -1638,7 +1555,6 @@ AttackRecordList::~AttackRecordList()
     }
 }
 
-// From src/Game/0x00697220_AttackRecordList_Get.cpp
 // FUNCTION: 0x00697220
 AttackRecord *AttackRecordList::Get(unsigned int index)
 {
@@ -1681,7 +1597,6 @@ void CCObject::RunScriptWithEvent(CScriptEvent *scriptEvent, ECBase::ECString *s
     currentScriptEvent = prev;
 }
 
-// From src/Game/0x00697350_CCObject_FindEventListener.cpp
 // FUNCTION: 0x00697350
 EventListener *CCObject::FindEventListener(int eventType)
 {
@@ -1754,7 +1669,6 @@ int CCObject::FindNearestByTag(const ECBase::ECString *tag, unsigned char includ
     return bestIndex;
 }
 
-// From src/Game/0x006976B0_CCObject_BeginConversation.cpp
 // FUNCTION: 0x006976B0
 unsigned char CCObject::BeginConversation(unsigned int targetId, const ECBase::ECString *dialogName)
 {
@@ -1784,7 +1698,6 @@ unsigned char CCObject::BeginConversation(unsigned int targetId, const ECBase::E
     return 0;
 }
 
-// From src/Game/0x006977C0_CCObject_QueueEffectAnimation.cpp
 // FUNCTION: 0x006977C0
 void CCObject::QueueEffectAnimation(CGameEffect *effect)
 {
@@ -1812,7 +1725,6 @@ void CCObject::QueueEffectAnimation(CGameEffect *effect)
     }
 }
 
-// From src/Game/0x00697830_CCObject_CreateVisual.cpp
 // FUNCTION: 0x00697830
 int CCObject::CreateVisual(VisualEffectParams *a0, int a1, int a2, const Math::Vector4f *a3, const Math::Vector4f *a4)
 {
@@ -1828,7 +1740,6 @@ int CCObject::CreateVisual(VisualEffectParams *a0, int a1, int a2, const Math::V
     return result;
 }
 
-// From src/Game/0x006978C0_CCObject_RemoveVisualEffects.cpp
 // FUNCTION: 0x006978C0
 void CCObject::RemoveVisualEffects()
 {
@@ -1838,7 +1749,6 @@ void CCObject::RemoveVisualEffects()
     VfxManager::Get()->RemoveEffectsOfObject(objectId, stop);
 }
 
-// From src/Game/0x006978F0_CCObject_ResumeEffects.cpp
 // FUNCTION: 0x006978F0
 void CCObject::ResumeEffects()
 {
@@ -1854,7 +1764,6 @@ void CCObject::ResumeEffects()
     }
 }
 
-// From src/Game/0x00697930_CCObject_UpdateControlledRoom.cpp
 // FUNCTION: 0x00697930
 void CCObject::UpdateControlledRoom()
 {
@@ -1870,7 +1779,6 @@ void CCObject::UpdateControlledRoom()
     }
 }
 
-// From src/Game/0x00697970_CCObject_SetMapNoteVisible.cpp
 // FUNCTION: 0x00697970
 void CCObject::SetMapNoteVisible(bool visible)
 {
@@ -1878,7 +1786,6 @@ void CCObject::SetMapNoteVisible(bool visible)
     mapNoteVisibleAttribute.NotifyObservers();
 }
 
-// From src/Game/0x006979A0_CCObject_UpdatePlotMarker.cpp
 // FUNCTION: 0x006979A0
 void CCObject::UpdatePlotMarker()
 {
@@ -1916,7 +1823,6 @@ Quaternion Gff4::Block::ReadQuaternionChecked(unsigned int offset, TypeWord type
     return Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
-// From src/Game/0x00697AE0_CCObject_OnPositionChanged.cpp
 // FUNCTION: 0x00697AE0
 void CCObject::OnPositionChanged(const Math::Vector4f *newPosition, int flag)
 {
@@ -1934,7 +1840,6 @@ void CCObject::OnPositionChanged(const Math::Vector4f *newPosition, int flag)
     worldPositionY.Set(this->position.y);
 }
 
-// From src/Game/0x00697B50_CCObject_LoadPlacementFromStruct.cpp
 // FUNCTION: 0x00697B50
 unsigned char CCObject::LoadPlacementFromStruct(Gff4::StructReader *reader, int b)
 {
@@ -1968,7 +1873,6 @@ Quaternion Gff4::BlockRef::GetQuaternion(unsigned int fieldId, const Quaternion 
     return defaultValue;
 }
 
-// From src/Game/0x00697C90_CCObject_UpdateMovement.cpp
 // FUNCTION: 0x00697C90
 void CCObject::UpdateMovement(float dt)
 {
@@ -2188,7 +2092,6 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
     }
 }
 
-// From src/Game/0x006983A0_CCObject_UnregisterEventListener.cpp
 // FUNCTION: 0x006983A0
 void CCObject::UnregisterEventListener(unsigned int listenerId, int eventType)
 {
@@ -2200,7 +2103,6 @@ void CCObject::UnregisterEventListener(unsigned int listenerId, int eventType)
     }
 }
 
-// From src/Game/0x006983D0_CCObject_RemoveAttachedObject.cpp
 // FUNCTION: 0x006983D0
 void CCObject::RemoveAttachedObject(unsigned int objectId)
 {
@@ -2215,7 +2117,6 @@ void CCObject::RemoveAttachedObject(unsigned int objectId)
 
 // FUNCTION: 0x00698420 ChunkPool<Command>::ReleaseQueue
 
-// From src/Game/0x00698460_CCObject_ListPopFront.cpp
 // FUNCTION: 0x00698460
 template <> unsigned int Core::ListQueue<unsigned int>::PopFront()
 {
@@ -2228,7 +2129,6 @@ template <> unsigned int Core::ListQueue<unsigned int>::PopFront()
     return result;
 }
 
-// From src/Game/0x00698490_CCObject_IsEventEnabled.cpp
 // FUNCTION: 0x00698490
 int CCObject::IsEventEnabled(int key)
 {
@@ -2245,7 +2145,6 @@ Core::ListQueue<unsigned int> *CCObject::GetProjectileQueue()
     return projectileQueue;
 }
 
-// From src/Game/0x006985A0_CCObject_RaiseProjectileLaunched.cpp
 // FUNCTION: 0x006985A0
 bool CCObject::RaiseProjectileLaunched(AnimationEvent *eventRecord)
 {
@@ -2262,7 +2161,6 @@ bool CCObject::RaiseProjectileLaunched(AnimationEvent *eventRecord)
     return 1;
 }
 
-// From src/Game/0x006985F0_CCObject_DeliverEventScript.cpp
 // FUNCTION: 0x006985F0
 void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
 {
@@ -2361,7 +2259,6 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
     }
 }
 
-// From src/Game/0x00698850_CCObject_RaiseEnterOrExitEvent.cpp
 // FUNCTION: 0x00698850
 void CCObject::RaiseEnterOrExitEvent(unsigned char enter, int creatorId, int targetId, int abilityId,
                                      unsigned char runNow)
@@ -2390,7 +2287,6 @@ void CCObject::RaiseEnterOrExitEvent(unsigned char enter, int creatorId, int tar
     }
 }
 
-// From src/Game/0x00698960_CCObject_RunEventScript.cpp
 // FUNCTION: 0x00698960
 void CCObject::RunEventScript(CScriptEvent *&ev)
 {
@@ -2421,7 +2317,6 @@ void CCObject::RunEventScript(CScriptEvent *&ev)
     }
 }
 
-// From src/Game/0x00698A50_CCObject_EventHandler.cpp
 // FUNCTION: 0x00698A50
 void CCObject::EventHandler(int event, int a, AIEventPayload payload, int b, int c)
 {
@@ -2496,7 +2391,6 @@ void CCObject::EventHandler(int event, int a, AIEventPayload payload, int b, int
     g_pVirtualMachine->RunScript(*eventData->GetString(0), objectId, 1, -1);
 }
 
-// From src/Game/0x00698C00_CCObject_SetEventEnabled.cpp
 // FUNCTION: 0x00698C00
 void CCObject::SetEventEnabled(int event, int enable)
 {
@@ -2525,7 +2419,6 @@ void CCObject::AddAttachedObject(unsigned int objectId)
     }
 }
 
-// From src/Game/0x00698CD0_CCObject_SetActive.cpp
 // FUNCTION: 0x00698CD0
 void CCObject::SetActive(unsigned char active)
 {
@@ -2602,7 +2495,6 @@ lab:
     }
 }
 
-// From src/Game/0x00698E50_CCObject_SetSceneControlled.cpp
 // FUNCTION: 0x00698E50
 void CCObject::SetSceneControlled(unsigned int scene)
 {
@@ -2987,7 +2879,6 @@ void CCObject::DispatchAnimationEvents(bool soundOnly)
     s_events.DeleteAll(0);
 }
 
-// From src/Game/0x0069A6E0_CCObject_QueueLoopingAnimationRequest.cpp
 // FUNCTION: 0x0069A6E0
 void CCObject::QueueLoopingAnimationRequest(unsigned int animId, int durationMs, float speed, int flag)
 {
@@ -3001,7 +2892,6 @@ void CCObject::QueueLoopingAnimationRequest(unsigned int animId, int durationMs,
     animationRequestsLooping.push_back(req);
 }
 
-// From src/Game/0x0069A740_CCObject_QueueOnceAnimationRequest.cpp
 // FUNCTION: 0x0069A740
 void CCObject::QueueOnceAnimationRequest(unsigned int animId, int durationMs, float speed, int flag)
 {
@@ -3015,7 +2905,6 @@ void CCObject::QueueOnceAnimationRequest(unsigned int animId, int durationMs, fl
     animationRequestsOnce.push_back(req);
 }
 
-// From src/Game/0x0069A7A0_CCObject_ApplyShownInRoomFlag.cpp
 // FUNCTION: 0x0069A7A0
 void CCObject::ApplyShownInRoomFlag()
 {
@@ -3054,7 +2943,6 @@ void CCObject::ApplyShownInRoomFlag()
     }
 }
 
-// From src/Game/0x0069A920_CCObject_AppendModelObjects.cpp
 // FUNCTION: 0x0069A920
 void CCObject::AppendModelObjects(std::vector<Graphics::IBaseObject *> *outVector)
 {
@@ -3065,7 +2953,6 @@ void CCObject::AppendModelObjects(std::vector<Graphics::IBaseObject *> *outVecto
     }
 }
 
-// From src/Game/0x0069A950_CCObject_SetVisible.cpp
 // FUNCTION: 0x0069A950
 void CCObject::SetVisible(bool show)
 {
@@ -3225,7 +3112,6 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     return result;
 }
 
-// From src/Game/0x0069B270_CCObject_RegisterEventListener.cpp
 // FUNCTION: 0x0069B270
 void CCObject::RegisterEventListener(unsigned int listenerId, int eventType)
 {
@@ -3254,7 +3140,6 @@ void CCObject::RegisterEventListener(unsigned int listenerId, int eventType)
     entry->objects.push_back(id);
 }
 
-// From src/Game/0x0069B3D0_CCObject_Play.cpp
 // FUNCTION: 0x0069B3D0
 void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
 {
@@ -3301,7 +3186,6 @@ void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
     }
 }
 
-// From src/Game/0x0069B640_CCObject_SetShownInRoom.cpp
 // FUNCTION: 0x0069B640
 void CCObject::SetShownInRoom(bool on)
 {
@@ -3312,7 +3196,6 @@ void CCObject::SetShownInRoom(bool on)
     }
 }
 
-// From src/Game/0x0069B660_CCObject_SaveSchema_IdTagPosition.cpp
 // FUNCTION: 0x0069B660
 void __cdecl CCObject::SaveSchema_IdTagPosition(Gff4::Template *builder, Gff4::RootedFile *arg2)
 {
@@ -3321,49 +3204,42 @@ void __cdecl CCObject::SaveSchema_IdTagPosition(Gff4::Template *builder, Gff4::R
     builder->AddField(Gff4::FieldId::Position, Gff4::FieldType(Gff4::kFieldTypeVector3f));
 }
 
-// From src/Game/0x0069B6A0_CCObject_SaveSchema_TemplateResRef.cpp
 // FUNCTION: 0x0069B6A0
 void CCObject::SaveSchema_TemplateResRef(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
     builder->AddField(Gff4::FieldId::TemplateResRef, Gff4::FieldType(Gff4::kFieldTypeString));
 }
 
-// From src/Game/0x0069B6C0_CCObject_SaveSchema_Orientation.cpp
 // FUNCTION: 0x0069B6C0
 void CCObject::SaveSchema_Orientation(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
     builder->AddField(Gff4::FieldId::Orientation, Gff4::FieldType(Gff4::kFieldTypeQuaternionf));
 }
 
-// From src/Game/0x0069B6E0_CCObject_SaveSchema_Active.cpp
 // FUNCTION: 0x0069B6E0
 void CCObject::SaveSchema_Active(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
     builder->AddField(Gff4::FieldId::SavegameObjectActive, Gff4::FieldType(Gff4::kFieldTypeUint8));
 }
 
-// From src/Game/0x0069B700_CCObject_SaveSchema_InteractionRadius.cpp
 // FUNCTION: 0x0069B700
 void CCObject::SaveSchema_InteractionRadius(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
     builder->AddField(Gff4::FieldId::SavegameObjectInteractionRadius, Gff4::FieldType(Gff4::kFieldTypeFloat32));
 }
 
-// From src/Game/0x0069B720_CCObject_SaveSchema_Immortal.cpp
 // FUNCTION: 0x0069B720
 void CCObject::SaveSchema_Immortal(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
     builder->AddField(Gff4::FieldId::SavegameObjectImmortal, Gff4::FieldType(Gff4::kFieldTypeUint8));
 }
 
-// From src/Game/0x0069B740_CCObject_SaveSchema_Plot.cpp
 // FUNCTION: 0x0069B740
 void CCObject::SaveSchema_Plot(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
     builder->AddField(Gff4::FieldId::SavegameObjectPlot, Gff4::FieldType());
 }
 
-// From src/Game/0x0069B760_CCObject_SaveSchema_IsPlotGiver.cpp
 // FUNCTION: 0x0069B760
 void CCObject::SaveSchema_IsPlotGiver(Gff4::Template *builder, Gff4::RootedFile *unused)
 {
@@ -3490,7 +3366,6 @@ void SaveSchema::AddObjectLoopingAnimationField(Gff4::Template *builder, Gff4::R
     builder->AddField(Gff4::FieldId::SavegameObjectLoopingAnimation, Gff4::FieldType(Gff4::kFieldTypeUint32));
 }
 
-// From src/Game/0x0069B830_CCObject_RemoveInteractiveEffect.cpp
 // FUNCTION: 0x0069B830
 void CCObject::RemoveInteractiveEffect()
 {
@@ -3501,7 +3376,6 @@ void CCObject::RemoveInteractiveEffect()
     RemoveMatchingEffects(&v, true);
 }
 
-// From src/Game/0x0069B900_CCObject_AddInteractiveEffect.cpp
 // FUNCTION: 0x0069B900
 void CCObject::AddInteractiveEffect()
 {
@@ -3529,7 +3403,6 @@ void CCObject::AddInteractiveEffect()
     }
 }
 
-// From src/Game/0x0069BA70_CCObject_SetObjectInteractive.cpp
 // FUNCTION: 0x0069BA70
 void CCObject::SetObjectInteractive(bool value)
 {

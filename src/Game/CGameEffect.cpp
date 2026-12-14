@@ -44,7 +44,6 @@ CGameEffect::~CGameEffect()
 {
 }
 
-// From src/Game/0x00A65250_CGameEffect_SetCreator.cpp
 // FUNCTION: 0x00A65250
 void CGameEffect::SetCreator(int id)
 {
