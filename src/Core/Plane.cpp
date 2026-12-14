@@ -55,33 +55,14 @@ float Plane::SignedDistance(const Math::Vector4f *p) const
 bool Plane::IntersectSegment(const Math::Vector4f *start, const Math::Vector4f *end, Math::Vector4f *out,
                              bool clamp) const
 {
-    const Math::Vector4f *startCopy = static_cast<const Math::Vector4f *volatile &>(start);
-    static unsigned int s_guard;
-    static __m128 s_segmentDir;
-    const Math::Vector4f *endCopy;
-    if (!(s_guard & 1))
-    {
-        endCopy = end;
-        s_guard |= 1;
-        s_segmentDir.m128_f32[0] = 0.0;
-        s_segmentDir.m128_f32[1] = 0.0;
-        s_segmentDir.m128_f32[2] = 0.0;
-    }
-    else
-    {
-        endCopy = static_cast<const Math::Vector4f *volatile &>(end);
-    }
-    s_segmentDir = _mm_sub_ps(_mm_load_ps(&endCopy->x), startCopy->v);
+    static Vector3f s_segmentDir;
+    s_segmentDir.simd = _mm_sub_ps(_mm_load_ps(&end->x), start->v);
 
-    const float *dir = s_segmentDir.m128_f32;
-    const double normalY = normal.y;
-    const double yProduct = normalY * dir[1];
-    const double directionX = static_cast<const volatile float &>(dir[0]);
-    const float denominator = static_cast<float>(directionX * normal.x + yProduct + normal.z * dir[2]);
+    const float denominator = Dot(s_segmentDir.xyzw, normal);
 
     if (denominator != 0.0f)
     {
-        float t = -SignedDistance(startCopy) / denominator;
+        float t = -SignedDistance(start) / denominator;
         bool result;
         if (clamp)
         {
@@ -101,11 +82,8 @@ bool Plane::IntersectSegment(const Math::Vector4f *start, const Math::Vector4f *
             result = true;
         }
 
-        Math::Vector4f offset;
-        offset.x = dir[0] * t;
-        offset.y = dir[1] * t;
-        offset.z = dir[2] * t;
-        out->v = _mm_add_ps(startCopy->v, offset.v);
+        const Vector3f offset = s_segmentDir.ScaledDirection(t);
+        out->v = _mm_add_ps(start->v, offset.simd);
         return result;
     }
     return false;
