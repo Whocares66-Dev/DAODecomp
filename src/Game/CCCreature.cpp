@@ -453,7 +453,7 @@ void CreaturePoolRef::SetAvailable(bool available)
 {
     if (ptr != 0)
     {
-        ptr->flag1C = available;
+        ptr->available = available;
     }
 }
 
@@ -463,7 +463,7 @@ unsigned char CreaturePoolRef::GetAvailable()
     unsigned char result = 0;
     if (ptr != 0)
     {
-        result = ptr->flag1C;
+        result = ptr->available;
     }
     return result;
 }
@@ -1194,7 +1194,7 @@ float SyncAlign::s_dwarfOffset = 1.0f;
 CreaturePool::CreaturePool(const ECBase::ECString &name)
 {
     nameMember = name;
-    flag1C = true;
+    available = true;
 }
 
 // FUNCTION: 0x0069F8D0
