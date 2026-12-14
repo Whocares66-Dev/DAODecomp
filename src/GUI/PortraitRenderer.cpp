@@ -20,8 +20,6 @@
 
 extern CRules *g_rules;
 
-extern Eclipse::IGraphicsInternal *g_graphics;
-
 ECBase::ECString g_TagPaperdoll(L"paperdoll");
 
 ECBase::ECString g_TagPlayer(L"player");
@@ -30,11 +28,6 @@ bool SetModelGoreThreshold(AnimBase *model, float goreLevel);
 
 // Render passes this float for each setting that PlaceCamera should read from the portrait table.
 static const float s_unsetCameraValue = 65505.0f;
-
-static inline const CAppearance &GetAppearance(const CCCreature *c)
-{
-    return *c->appearance;
-}
 
 static inline const ECBase::ECString &GetTag(const CCCreature *c)
 {
@@ -310,7 +303,8 @@ PortraitRenderer::PortraitRenderer(CCCreature *owner)
 
 static inline void SetPortraitAppearanceType(CCCreature &creature, CCCreature *sourceCreature)
 {
-    const unsigned short appearanceType = GetAppearance(sourceCreature).GetAppearanceType();
+    const CAppearance &appearance = *sourceCreature->appearance;
+    const unsigned short appearanceType = appearance.GetAppearanceType();
     creature.movementController.SetAppearanceType(appearanceType, sourceCreature->GetGender());
 }
 
@@ -434,8 +428,10 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
             for (int row = 1; row < count; ++row)
             {
                 int value;
-                if (table->GetIntByRowIndex(row, 0x52bea01, &value) == true &&
-                    value == GetAppearance(sourceCreature).GetAppearanceType())
+                if (table->GetIntByRowIndex(row, 0x52bea01, &value) != true)
+                    continue;
+                const CAppearance &appearance = *sourceCreature->appearance;
+                if (value == appearance.GetAppearanceType())
                 {
                     table->GetStringByRowIndex(row, 0x66b0206f, &name);
                     break;
