@@ -12,12 +12,11 @@
 #include "Math/VectorUA4f.h"
 #include "Quaternion.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
-#include "dao_x87.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "GraphicsStructures/ObjectFrameDelta.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ICamera.h"
-#include "Physics/PhysicsActor.h"
+#include "GraphicsStructures/ParticleUpdate.h"
 #include "Physics/PhysicsUserRecord.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector3Scale.h"
@@ -361,11 +360,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
             if (dead)
             {
                 const unsigned int last = activeParticles.size - 1;
-                if (i != last)
-                {
-                    memcpy(&activeParticles[i], &activeParticles[last], sizeof(T));
-                }
-                activeParticles[i].~T();
+                ReplaceParticleWithLast(activeParticles, i, last);
                 activeParticles.SetSize(last);
                 --i;
                 --count;
@@ -404,17 +399,10 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
                     it->spawnAccumulator += spawnCount * (volume / attachmentTotalVolume);
                     if (it->spawnAccumulator > 1.0f)
                     {
-                        unsigned int n = DAO_FloatToInt(it->spawnAccumulator);
-                        it->spawnAccumulator -= n;
-                        for (unsigned int k = n; k > 0; --k)
+                        const unsigned int shapeSpawnCount = ConsumeSpawnCount(it->spawnAccumulator);
+                        for (unsigned int k = shapeSpawnCount; k > 0; --k)
                         {
-                            if (it->spawnOnSurface)
-                                actor->GetRandomPointAndNormalInShape(shape->Get(), &spawnPosition, &spawnDirection);
-                            else
-                            {
-                                Vector3f point(Vector3f::Uninitialized);
-                                spawnPosition = *actor->GetRandomPointInShape(&point, shape->Get());
-                            }
+                            SampleAttachmentPoint(*actor, *shape, it->spawnOnSurface, spawnPosition, spawnDirection);
                             SpawnParticle(&spawnPosition.x, &spawnDirection.x, &context, it->useNormalForVelocity);
                         }
                     }
