@@ -1,12 +1,15 @@
 #pragma once
 #include "Messages/GameMessage.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class SelectPartyMemberUnderCursorMessage : public Messages::GameMessage
 {
   public:
     SelectPartyMemberUnderCursorMessage()
     {
-        flag4 = 0;
+        addToSelection = 0;
     }
     virtual Messages::ClassInfo *GetType() const;
     virtual Messages::Message *Clone();
@@ -19,5 +22,5 @@ class SelectPartyMemberUnderCursorMessage : public Messages::GameMessage
     virtual void vf28(int);
     static Messages::Message *Create();
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
-    bool flag4;
+    bool addToSelection;
 };

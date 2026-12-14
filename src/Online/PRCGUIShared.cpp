@@ -137,7 +137,7 @@ void InstallContentMessage::InitType()
 // the exe folds this body with 0x00774030
 void InstallContentMessage::Read(Messages::DataStream *stream)
 {
-    stream->ReadBool(&flag4);
+    stream->ReadBool(&confirmed);
 }
 
 // FUNCTION: 0x004B2700
@@ -292,7 +292,7 @@ bool PRCGUIShared::HandleMessage(const InstallContentMessage &message)
         {
             GUI::DialogBoxClosedMessage msg;
             Messages::Send(&msg, guiSystem);
-            if (message.flag4 != 0)
+            if (message.confirmed != 0)
             {
                 if (EclipseGame::Get() != 0)
                 {

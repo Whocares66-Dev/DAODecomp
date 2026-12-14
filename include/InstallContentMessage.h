@@ -1,13 +1,16 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 
 class InstallContentMessage : public Messages::Message
 {
   public:
     InstallContentMessage()
     {
-        flag4 = 0;
+        confirmed = 0;
     }
     static Messages::Message *Create();
     virtual ECBase::ECString *GetName();
@@ -15,6 +18,6 @@ class InstallContentMessage : public Messages::Message
     virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    bool flag4;
+    bool confirmed;
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
 };

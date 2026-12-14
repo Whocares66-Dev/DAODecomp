@@ -586,7 +586,7 @@ ECBase::ECString *GUICanDeleteSSMessage::GetName()
 // the exe folds this body with 0x00774030
 void GUICanDeleteSSMessage::Read(Messages::DataStream *stream)
 {
-    stream->ReadBool(&flag4);
+    stream->ReadBool(&confirmed);
 }
 
 // From src/Messaging/0x00621B40_FilterScreenshotListMessage_GetType.cpp
@@ -927,7 +927,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::GUICanDeleteSSMessage &mes
         GUI::DialogBoxClosedMessage closed;
         Messages::Send(&closed, system);
     }
-    if (message.flag4 == 1)
+    if (message.confirmed == 1)
     {
         for (unsigned int i = 0; i < screenshotInfo.GetValueAddress()->InlineSize(); ++i)
         {

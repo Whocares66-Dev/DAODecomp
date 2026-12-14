@@ -2,7 +2,10 @@
 #include "ECBase/ECString.h"
 #include "Messages/Message.h"
 #include "VC8StringOperations.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class ShowItemExamineMessage : public Messages::Message
 {
   public:
@@ -16,6 +19,6 @@ class ShowItemExamineMessage : public Messages::Message
     static Messages::Message *Create();
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     ECBase::ECString name;
-    bool flag20;
-    bool flag21;
+    bool rightSide;
+    bool checkRequirements;
 };

@@ -1,17 +1,20 @@
 #pragma once
 #include <new>
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class GUICanDeleteSSMessage : public Messages::Message
 {
   public:
     GUICanDeleteSSMessage() : Messages::Message()
     {
-        flag4 = 0;
+        confirmed = 0;
     }
     GUICanDeleteSSMessage(const GUICanDeleteSSMessage &other) : Messages::Message(other)
     {
-        flag4 = other.flag4;
+        confirmed = other.confirmed;
     }
     static Messages::Message *Create();
     virtual ECBase::ECString *GetName();
@@ -19,6 +22,6 @@ class GUICanDeleteSSMessage : public Messages::Message
     virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
-    bool flag4;
+    bool confirmed;
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
 };

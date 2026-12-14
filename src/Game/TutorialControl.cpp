@@ -224,7 +224,7 @@ bool TutorialControl::HandleMessage(const ConsumeTutorialMessage &message)
                 g_clientExoApp->SetPaused(false, false);
             }
         }
-    } while (message.flag4 != 0);
+    } while (message.consumeAll != 0);
     return true;
 }
 

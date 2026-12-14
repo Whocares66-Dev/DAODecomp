@@ -1,12 +1,15 @@
 #pragma once
 #include "Messages/GameMessage.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class ConsumeTutorialMessage : public Messages::GameMessage
 {
   public:
     ConsumeTutorialMessage()
     {
-        flag4 = 0;
+        consumeAll = 0;
     }
     static Messages::Message *Create();
     virtual Messages::ClassInfo *GetType() const;
@@ -18,6 +21,6 @@ class ConsumeTutorialMessage : public Messages::GameMessage
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
     virtual void vf28(int);
-    bool flag4;
+    bool consumeAll;
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::GameMessage::StaticClassInfo())
 };

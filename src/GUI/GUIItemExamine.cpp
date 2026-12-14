@@ -21,16 +21,16 @@ extern template SmartData::Attribute<bool>::Attribute(const SmartData::Attribute
 // FUNCTION: 0x0071FD60
 ShowItemExamineMessage::ShowItemExamineMessage()
 {
-    flag20 = false;
-    flag21 = false;
+    rightSide = false;
+    checkRequirements = false;
 }
 
 // FUNCTION: 0x0071FDC0
 ShowItemExamineMessage::ShowItemExamineMessage(const ShowItemExamineMessage &other)
     : Messages::Message(other), name(other.name)
 {
-    flag20 = other.flag20;
-    flag21 = other.flag21;
+    rightSide = other.rightSide;
+    checkRequirements = other.checkRequirements;
 }
 
 // FUNCTION: 0x0071FE30
@@ -61,8 +61,8 @@ void ShowItemExamineMessage::InitType()
 void ShowItemExamineMessage::Read(Messages::DataStream *stream)
 {
     stream->ReadString(&this->name);
-    stream->ReadBool(&this->flag20);
-    stream->ReadBool(&this->flag21);
+    stream->ReadBool(&this->rightSide);
+    stream->ReadBool(&this->checkRequirements);
 }
 
 // FUNCTION: 0x0071FFA0
@@ -78,8 +78,8 @@ namespace GUI
 bool GUIItemExamine::HandleMessage(const ShowItemExamineMessage &message)
 {
     itemToken.Set(message.name);
-    rightSide.Set(message.flag20);
-    checkRequirements.Set(message.flag21);
+    rightSide.Set(message.rightSide);
+    checkRequirements.Set(message.checkRequirements);
     DragonAgeGUISystem *guiSystem = DragonAgeGUISystem::FromClient(*g_clientExoApp);
     if (guiSystem)
     {

@@ -3888,7 +3888,7 @@ void ConsumeTutorialMessage::vf20(int, int, int, int)
 // the exe folds this body with 0x00774030
 void ConsumeTutorialMessage::Read(Messages::DataStream *stream)
 {
-    stream->ReadBool(&flag4);
+    stream->ReadBool(&consumeAll);
 }
 
 Messages::ClassInfo CycleFullScreenGUILeftMessage::s_classInfo = {-1, 0};
@@ -5856,7 +5856,7 @@ void SelectPartyMemberUnderCursorMessage::vf20(int, int, int, int)
 // the exe folds this body with 0x00774030
 void SelectPartyMemberUnderCursorMessage::Read(Messages::DataStream *stream)
 {
-    stream->ReadBool(&flag4);
+    stream->ReadBool(&addToSelection);
 }
 
 Messages::ClassInfo SelectHostileUnderCursorMessage::s_classInfo = {-1, 0};
