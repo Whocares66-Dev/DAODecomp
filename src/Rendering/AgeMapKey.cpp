@@ -71,12 +71,6 @@
 #include "GraphicsStructures/ParticleColor.h"
 #include "GraphicsStructures/ParticleRandom.h"
 
-namespace GraphicsStructures
-{
-// Defined out of line in Array.cpp.
-template <> Array<Vector3>::~Array() throw();
-} // namespace GraphicsStructures
-
 // FUNCTION: 0x00ACF710 `dynamic initializer for 'GraphicsStructures::ObjectNodeEmitter::s_infinity''
 float GraphicsStructures::ObjectNodeEmitter::s_infinity = std::numeric_limits<float>::infinity();
 
