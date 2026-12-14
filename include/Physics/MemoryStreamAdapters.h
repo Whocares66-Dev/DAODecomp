@@ -15,6 +15,9 @@
 
 namespace Physics
 {
+// CreateTriangleMesh and CreateConvexMesh (0x00818D60, 0x00818DC0) reserve
+// 0x10 bytes for the returned stream. MakeReadStream (0x00830160) fills the
+// vptr, data, cursor and length at offsets 0, 4, 8 and 0xC.
 class MemoryReadStream : public NxStream
 {
   public:
