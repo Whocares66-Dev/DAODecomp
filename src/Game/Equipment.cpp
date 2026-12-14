@@ -122,13 +122,10 @@ ItemLocationKey SlotItemLocation::PositionToLocation(const Math::Vector4f *posit
 }
 
 // FUNCTION: 0x00797490
-Math::Vector4f *SlotItemLocation::LocationToPosition(Math::Vector4f *__restrict out, const ItemLocationKey *record)
+Math::Vector4f SlotItemLocation::LocationToPosition(const ItemLocationKey &location)
 {
-    out->x = record->slot;
-    unsigned int set = record->set;
-    out->y = set;
-    out->z = 0.0f;
-    return out;
+    const unsigned int set = location.set;
+    return Math::Vector4f(location.slot, set, 0.0f);
 }
 
 // FUNCTION: 0x007974D0 ECBase::ECDynArray<EquipmentSet>::operator[]
@@ -536,13 +533,10 @@ ItemLocationKey Equipment::PositionToLocation(const Math::Vector4f *position)
 }
 
 // ICF-folded with SlotItemLocation::LocationToPosition (0x00797490)
-Math::Vector4f *Equipment::LocationToPosition(Math::Vector4f *__restrict out, const ItemLocationKey *record)
+Math::Vector4f Equipment::LocationToPosition(const ItemLocationKey &location)
 {
-    out->x = record->slot;
-    unsigned int set = record->set;
-    out->y = set;
-    out->z = 0.0f;
-    return out;
+    const unsigned int set = location.set;
+    return Math::Vector4f(location.slot, set, 0.0f);
 }
 
 // FUNCTION: 0x00AD2E30 `dynamic initializer for 'ECBase::ECDynArray<EquipmentSet>::s_default''

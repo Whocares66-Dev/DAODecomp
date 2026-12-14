@@ -161,13 +161,10 @@ ItemLocationKey ItemLocation::PositionToLocation(const Math::Vector4f *positionI
 }
 
 // FUNCTION: 0x007615A0
-Math::Vector4f *ItemLocation::LocationToPosition(Math::Vector4f *__restrict out, const ItemLocationKey *locationIn)
+Math::Vector4f ItemLocation::LocationToPosition(const ItemLocationKey &location)
 {
     const Vector3f &zero = Vector3f::Zero();
-    out->x = zero.x;
-    out->y = zero.y;
-    out->z = zero.z;
-    return out;
+    return Math::Vector4f(zero.x, zero.y, zero.z);
 }
 
 // FUNCTION: 0x007615F0
@@ -331,7 +328,6 @@ ItemMove ItemLocation::RemoveByTag(const ECBase::ECString &tag, int count)
 // FUNCTION: 0x00761D10
 void ItemLocation::SaveItemList(Gff4::BlockRef *sb, unsigned int listId)
 {
-    Math::Vector4f pos;
     if (sb->block != 0)
     {
         Gff4::BlockRef list;
@@ -367,7 +363,7 @@ void ItemLocation::SaveItemList(Gff4::BlockRef *sb, unsigned int listId)
                 CCItem *item = *savedItem;
                 item->SaveToStruct(&elem);
                 ItemLocationKey key = FindItemLocationOrInvalid(item);
-                LocationToPosition(&pos, &key);
+                Math::Vector4f pos = LocationToPosition(key);
                 elem.SetVector3(Gff4::FieldId::Position, &pos);
             }
         }

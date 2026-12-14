@@ -53,7 +53,7 @@ class ItemLocation
                          const ItemLocationKey &requested) const = 0; // slot 8
     virtual CCItem *GetItemByIndex(unsigned int index) = 0;           // slot 9
     virtual void ReAddItem(CCItem *item); // slot 10 (NoOp_4 here; 0x007CA770 in ListItemLocation)
-    virtual int GetSortMode();          // slot 11 (ReturnZero here; 0x007CAB80 in ListItemLocation)
+    virtual int GetSortMode();            // slot 11 (ReturnZero here; 0x007CAB80 in ListItemLocation)
     virtual bool CanAdd(CCItem *item,
                         const ItemLocationKey &location); // slot 12, 0x007612A0
     virtual bool CanRemove(CCItem *item);                 // slot 13, 0x007612B0
@@ -63,34 +63,33 @@ class ItemLocation
     virtual int GetItemCount() = 0;                          // slot 16 (a body at 0x00761220 too)
     int CountItems();                                        // 0x00761270: ItemLocation::GetItemCount, called directly
     int CountItemsIf(unsigned char (*predicate)(CCItem *));  // 0x0069FA00 (Equipment and Inventory call it)
-    virtual unsigned char ContainsItem(CCItem *item) = 0;      // slot 17 (ContainsItemOrFalse is the
+    virtual unsigned char ContainsItem(CCItem *item) = 0;    // slot 17 (ContainsItemOrFalse is the
                                                              // non-virtual wrapper)
     virtual CCItem *GetItemAtLocation(
-        const ItemLocationKey &location) = 0; // slot 18 (the subclasses call theirs GetItemAt;
-                                              // GetItemAt below is the base wrapper)
-    virtual ItemLocationKey FindItemLocation(CCItem *item) = 0;  // slot 19
-    virtual ItemLocationKey FindLocationFor(CCItem *item) = 0;   // slot 20
-    virtual void OnItemAdded(ItemMove *event);                        // slot 21 (NoOp_4 here; Equipment 0x00797D10)
-    virtual void OnItemRemoved(ItemMove *event);                      // slot 22 (NoOp_4 here; Equipment 0x00797E20)
-    virtual ItemIteratorImpl *CreateIterator() = 0;                          // slot 23
-    virtual ItemLocationKey PositionToLocation(const Math::Vector4f *position);  // slot 24, 0x00761560
-    virtual Math::Vector4f *LocationToPosition(Math::Vector4f *outVector,
-                                      const ItemLocationKey *location); // slot 25, 0x007615A0
+        const ItemLocationKey &location) = 0;                   // slot 18 (the subclasses call theirs GetItemAt;
+                                                                // GetItemAt below is the base wrapper)
+    virtual ItemLocationKey FindItemLocation(CCItem *item) = 0; // slot 19
+    virtual ItemLocationKey FindLocationFor(CCItem *item) = 0;  // slot 20
+    virtual void OnItemAdded(ItemMove *event);                  // slot 21 (NoOp_4 here; Equipment 0x00797D10)
+    virtual void OnItemRemoved(ItemMove *event);                // slot 22 (NoOp_4 here; Equipment 0x00797E20)
+    virtual ItemIteratorImpl *CreateIterator() = 0;             // slot 23
+    virtual ItemLocationKey PositionToLocation(const Math::Vector4f *position); // slot 24, 0x00761560
+    virtual Math::Vector4f LocationToPosition(const ItemLocationKey &location); // slot 25, 0x007615A0
 
     bool CanAddChecked(CCItem *item,
-                       const ItemLocationKey &location);            // 0x007611A0
-    bool CanRemoveChecked(CCItem *item);                            // 0x007611E0
-    CCItem *GetItemAt(const ItemLocationKey &location);             // 0x00761260: slot 18
-    int ContainsItemOrFalse(CCItem *item);                            // 0x00761230
-    SmartData::IAttribute *GetItemAttributeByIndex(int index); // 0x00761280
-    ItemLocationKey FindItemLocationOrInvalid(CCItem *item);        // 0x007612E0
-    ItemLocationKey FindLocationForOrInvalid(CCItem *item);         // 0x00761340
-    CCItem *FindByTag(const ECBase::ECString &tag);                 // 0x007613A0
-    void MakeAllItemsDroppable(int unused);                         // 0x007614B0
-    int CountByTag(const ECBase::ECString &tag);                    // 0x007615F0
-    void AppendItemsTo(ECBase::ECDynArray<CCItem *> *out);          // 0x00761870
-    void DestroyAllItems();                                         // 0x00761720
-    ItemMove AddItemFindingPlace(CCItem *item);                     // 0x00761940
+                       const ItemLocationKey &location);                  // 0x007611A0
+    bool CanRemoveChecked(CCItem *item);                                  // 0x007611E0
+    CCItem *GetItemAt(const ItemLocationKey &location);                   // 0x00761260: slot 18
+    int ContainsItemOrFalse(CCItem *item);                                // 0x00761230
+    SmartData::IAttribute *GetItemAttributeByIndex(int index);            // 0x00761280
+    ItemLocationKey FindItemLocationOrInvalid(CCItem *item);              // 0x007612E0
+    ItemLocationKey FindLocationForOrInvalid(CCItem *item);               // 0x00761340
+    CCItem *FindByTag(const ECBase::ECString &tag);                       // 0x007613A0
+    void MakeAllItemsDroppable(int unused);                               // 0x007614B0
+    int CountByTag(const ECBase::ECString &tag);                          // 0x007615F0
+    void AppendItemsTo(ECBase::ECDynArray<CCItem *> *out);                // 0x00761870
+    void DestroyAllItems();                                               // 0x00761720
+    ItemMove AddItemFindingPlace(CCItem *item);                           // 0x00761940
     void LoadItemsFromTemplate(CResGFF *gff, unsigned int *structHandle); // 0x00761EC0
     static ItemMove __cdecl TryAddItem(CCItem *item, ItemLocation *dest,
                                        const ItemLocationKey &location); // 0x00762010

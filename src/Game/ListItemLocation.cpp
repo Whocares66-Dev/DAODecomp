@@ -92,12 +92,9 @@ ItemLocationKey ListItemLocation::PositionToLocation(const Math::Vector4f *posit
 }
 
 // FUNCTION: 0x007CA730
-Math::Vector4f *ListItemLocation::LocationToPosition(Math::Vector4f *__restrict out, const ItemLocationKey *location)
+Math::Vector4f ListItemLocation::LocationToPosition(const ItemLocationKey &location)
 {
-    out->x = (float)location->index;
-    out->y = (float)location->group;
-    out->z = 0.0f;
-    return out;
+    return Math::Vector4f(location.index, location.group, 0.0f);
 }
 
 // From src/Game/0x007CA770_ListItemLocation_ReAddItem.cpp
