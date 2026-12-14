@@ -461,28 +461,6 @@ static inline const unsigned char &DuplicateFlag(unsigned int index, const unsig
     return index >= flags.Size() ? FixedArray<unsigned char>::s_default : data[index];
 }
 
-static __forceinline int CountPositions(FixedArray<unsigned char> &duplicates, int count, void *source,
-                                        const VertexElement *position, unsigned stride, float initial)
-{
-    int uniqueCount = count;
-    float previous[3] = {initial, initial, initial};
-    unsigned byteOffset = 0;
-    for (int vertexIndex = 0; vertexIndex < count; ++vertexIndex, byteOffset += stride)
-    {
-        const float *input = PositionAt(source, byteOffset + position->offset);
-        duplicates[vertexIndex] = 1;
-        for (int axis = 0; axis < 3; ++axis)
-        {
-            unsigned char &duplicate = duplicates[vertexIndex];
-            duplicate &= previous[axis] == input[axis];
-            previous[axis] = input[axis];
-        }
-        if (duplicates[vertexIndex])
-            --uniqueCount;
-        _ReadWriteBarrier();
-    }
-    return uniqueCount;
-}
 } // namespace GraphicsStructures
 // NONMATCHING: 65 bytes differ; range check, weight address registers and instruction order
 // FUNCTION: 0x0057D940
@@ -618,8 +596,26 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
         unsigned morphStride = mesh->boundingShape->vertexSize;
         int morphCount = mesh->boundingShape->vertexCount;
         FixedArray<unsigned char> morphDuplicates(morphCount);
-        int morphUnique = CountPositions(morphDuplicates, morphCount, morphSource, morphPosition, morphStride,
-                                         std::numeric_limits<float>::quiet_NaN());
+        int morphUnique = morphCount;
+        {
+            float previous[3] = {std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::quiet_NaN(),
+                                 std::numeric_limits<float>::quiet_NaN()};
+            unsigned byteOffset = 0;
+            for (vertexIndex = 0; vertexIndex < morphCount; ++vertexIndex, byteOffset += morphStride)
+            {
+                const float *input = PositionAt(morphSource, byteOffset + morphPosition->offset);
+                morphDuplicates[vertexIndex] = 1;
+                for (int axis = 0; axis < 3; ++axis)
+                {
+                    unsigned char &duplicate = morphDuplicates[vertexIndex];
+                    duplicate &= previous[axis] == input[axis];
+                    previous[axis] = input[axis];
+                }
+                if (morphDuplicates[vertexIndex])
+                    --morphUnique;
+                _ReadWriteBarrier();
+            }
+        }
         if (morphUnique != uniqueCount)
         {
             Graphics::RenderStream *locked = blueprint.Get()->GetMesh(0)->Get()->deviceBuffer0;
