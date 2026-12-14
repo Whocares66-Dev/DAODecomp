@@ -17,8 +17,8 @@ candidacy, size class and site weight"). Each one stands for one of two things, 
   CCObjectCommandQueue.cpp, ClientAIMaster.cpp, Object.cpp, CCCreature.cpp and GUIPaperdollScene.cpp match without
   their list instantiations (14 lines), and `ECList<T>::Insert` 0x00649DB0 is byte-identical. It needs the address
   library to record the engine names beside the folded `std::list<?>::push_back` / `push_front` names first, and
-  the new declarations move the declaration count (FloatyLayer::Update 0x0063E5B0 and ForScript_PreloadCharGen
-  0x007C0480 flip, both registered ties);
+  the new declarations move the declaration count (FloatyLayer::Update 0x0063E5B0 flips, the tie described under
+  the `Resize` note below);
 - a call site whose weight differs from the original's because the loop or the branches around it are written
   differently: a `for` loop weighs its body, and everything after it, four times; a `while`/`do` body eight times;
   each `if` (each `&&` operand), `else if` step or early return halves it. `vector::push_back` of a 4-byte element needs weight 4,
