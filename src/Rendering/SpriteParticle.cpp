@@ -188,19 +188,16 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
     const Vector3f &offset = direction;
     double y = offset.y, x = offset.x, z = offset.z;
     float lengthSquared = x * x + y * y + z * z;
-    struct
-    {
-        const float &lengthSquared;
-        const Vector3 &fallback;
-    } target = {lengthSquared, velocity.xyz};
-    if (DAT_00AFA650 > target.lengthSquared)
+    const Vector3 &fallbackVelocity = velocity.xyz;
+    const bool tooClose = DAT_00AFA650 > lengthSquared;
+    if (tooClose)
     {
         Vector3f temp(Vector3f::Uninitialized);
-        direction.simd = LoadAlignedXYZ(Vector3::Normalized(&temp.xyz, target.fallback));
+        direction.simd = LoadAlignedXYZ(Vector3::Normalized(&temp.xyz, fallbackVelocity));
     }
     else
     {
-        float inverseLength = FastInvSqrt(target.lengthSquared);
+        float inverseLength = FastInvSqrt(lengthSquared);
         const Vector3f factors(inverseLength, inverseLength, inverseLength);
         direction.simd = _mm_mul_ps(factors.simd, direction.simd);
     }
