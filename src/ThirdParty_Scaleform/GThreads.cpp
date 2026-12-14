@@ -50,7 +50,8 @@ GAcquireInterface *GWaitable::GetAcquireInterface()
 // FUNCTION: 0x00416E40
 GAcquireInterface_AcquireList::GAcquireInterface_AcquireList(GWaitable **pwaitList, UInt waitCount)
 {
-    pList = waitCount > 32 ? (GAcquireInterface **)GALLOC(waitCount * sizeof(GAcquireInterface *)) : StaticList;
+    pList = waitCount > 32 ? static_cast<GAcquireInterface **>(GALLOC(waitCount * sizeof(GAcquireInterface *)))
+                           : StaticList;
     for (UInt i = 0; i < waitCount; i++)
         pList[i] = pwaitList[i]->GetAcquireInterface();
 }
@@ -199,32 +200,27 @@ bool GSemaphore::ObtainSemaphore(SInt count, UInt delay)
     {
         if (delay == GFC_WAIT_INFINITE)
         {
-            if (Value + count > MaxValue)
-                do
-                {
-                    ValueWaitCondition.Wait(&ValueMutex, GFC_WAIT_INFINITE);
-                } while (Value + count > MaxValue);
-        }
-        else
-        {
-            UInt64 start = GTimer::GetTicks();
-            bool waited = ValueWaitCondition.Wait(&ValueMutex, delay);
-            while (waited)
-            {
-                if (Value + count <= MaxValue)
-                    goto obtained;
-                UInt elapsed = (UInt)(GTimer::GetTicks() - start);
-                if (elapsed >= delay)
-                    break;
-                waited = ValueWaitCondition.Wait(&ValueMutex, delay - elapsed);
-            }
+            while (Value + count > MaxValue)
+                ValueWaitCondition.Wait(&ValueMutex, GFC_WAIT_INFINITE);
+            Value += count;
             ValueMutex.Unlock();
-            return false;
+            return true;
         }
-    obtained:
-        Value += count;
-        ValueMutex.Unlock();
-        return true;
+        UInt64 start = GTimer::GetTicks();
+        UInt waitDelay = delay;
+        while (ValueWaitCondition.Wait(&ValueMutex, waitDelay))
+        {
+            if (Value + count <= MaxValue)
+            {
+                Value += count;
+                ValueMutex.Unlock();
+                return true;
+            }
+            UInt elapsed = (UInt)(GTimer::GetTicks() - start);
+            if (elapsed >= delay)
+                break;
+            waitDelay = delay - elapsed;
+        }
     }
     ValueMutex.Unlock();
     return false;
@@ -473,13 +469,13 @@ bool GEvent::TryAcquireCancel()
 // FUNCTION: 0x004176A0
 void GSemaphoreWaitableIncrement_SemaphoreHandler(void *pdata)
 {
-    ((GSemaphoreWaitableIncrement *)pdata)->CallWaitHandlers();
+    static_cast<GSemaphoreWaitableIncrement *>(pdata)->CallWaitHandlers();
 }
 
 // FUNCTION: 0x00417BA0
 void GWaitable_SingleWaitHandler(void *pdata)
 {
-    GWaitable_SingleWaitData *data = (GWaitable_SingleWaitData *)pdata;
+    GWaitable_SingleWaitData *data = static_cast<GWaitable_SingleWaitData *>(pdata);
     if (data->pWaitable->IsSignaled())
         data->pEvent->PulseEvent();
 }
@@ -539,7 +535,7 @@ bool GWaitable::Acquire(UInt delay)
 // FUNCTION: 0x00417CE0
 void GAcquireInterface_MultipleWaitHandler(void *pdata)
 {
-    GAcquireInterface_AcquireDesc *desc = (GAcquireInterface_AcquireDesc *)pdata;
+    GAcquireInterface_AcquireDesc *desc = static_cast<GAcquireInterface_AcquireDesc *>(pdata);
     for (UInt i = 0; i < desc->WaitCount; i++)
     {
         if (!desc->pAcquireList[i]->CanAcquire())
@@ -595,7 +591,7 @@ bool GAcquireInterface::AcquireMultipleObjects(GWaitable **pwaitList, UInt waitC
 // FUNCTION: 0x00417ED0
 void GAcquireInterface_OneOfMultipleWaitHandler(void *pdata)
 {
-    GAcquireInterface_AcquireDesc *desc = (GAcquireInterface_AcquireDesc *)pdata;
+    GAcquireInterface_AcquireDesc *desc = static_cast<GAcquireInterface_AcquireDesc *>(pdata);
     for (UInt i = 0; i < desc->WaitCount; i++)
     {
         if (desc->pWaitList[i]->GetAcquireInterface()->CanAcquire())
