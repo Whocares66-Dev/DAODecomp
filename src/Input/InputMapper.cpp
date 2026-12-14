@@ -10,13 +10,12 @@
 #include "RawInputMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
+#include "ECBase/ECListFront.h"
 
 InputMapper *g_inputMapper;
 
-// GOG calls list::push_back at 0x00698C30 and the input cursor constructor at 0x005389F0.
+// GOG calls list::push_back at 0x00698C30.
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
-
-extern template __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
 // From src/Input/0x0087B630_InputMapper_Entry_Entry.cpp
 // FUNCTION: 0x0087B630
@@ -44,14 +43,6 @@ int InputMapper::IsKeyValidForEntry(unsigned index, InputWord *key)
 
 // FUNCTION: 0x0087C8C0 ECBase::ECDynArray<ECInput::Event>::ECDynArray
 
-static inline unsigned int &CurrentIndex(ECBase::ECList<unsigned int> *list,
-                                         const ECBase::ECList<unsigned int>::Cursor *cursor)
-{
-    if (cursor->second)
-        return *cursor->first;
-    return list->defaultValue;
-}
-
 // Turns each listed mapping whose text the active input modes allow into its
 // message; stops at a text that names none.
 // FUNCTION: 0x0087C950
@@ -61,7 +52,7 @@ void InputMapper::CollectMessages(ECBase::ECList<unsigned int> *entries, std::ve
     entries->GetFirst(&it);
     while (it.second)
     {
-        ECBase::ECString text(texts[CurrentIndex(entries, &it)].text);
+        ECBase::ECString text(texts[ECBase::CurrentListValue(*entries, it)].text);
         if (InputModes::Get()->AllowsText(text))
         {
             Messages::Message *message = Messages::FromBindingText(text);

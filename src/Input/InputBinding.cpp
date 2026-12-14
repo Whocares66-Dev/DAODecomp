@@ -8,20 +8,12 @@
 #include "Input/StateAnswer.h"
 #include "InputModes.h"
 #include "InputWord.h"
+#include "ECBase/ECListFront.h"
 
 extern Input *g_input;
 
-// The list and cursor operations are shared with InputMapper.
+// The list insertion is shared with InputMapper.
 extern template void std::list<unsigned int>::push_back(const unsigned int &);
-
-extern template __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
-
-static inline unsigned int &CurrentBindingIndex(Input::BindingList *list, const Input::BindingList::Cursor *cursor)
-{
-    if (cursor->second)
-        return *cursor->first;
-    return list->defaultValue;
-}
 
 using namespace ECBase;
 
@@ -146,7 +138,7 @@ bool Input::IsDown(const int *key)
     list->GetFirst(&it);
     while (it.second)
     {
-        InputBinding *b = &bindings[CurrentBindingIndex(list, &it)];
+        InputBinding *b = &bindings[ECBase::CurrentListValue(*list, it)];
         if (b->hasSecondKey)
         {
             StateAnswer a, c;

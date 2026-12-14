@@ -100,13 +100,11 @@
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
 #include "Diagnostics.h"
+#include "ECBase/ECListFront.h"
 
 extern CRules *g_rules;
 extern LodManager g_lodManager;
 extern GUI::ScaleformManager *g_scaleformManager;
-
-// DeactivateHostiles constructs its ECList cursor out of line (0x005389F0).
-template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
 MapWithDescriptor DAT_00c34e18((LocString()));
 MapWithDescriptor DAT_00c34e50((LocString()));

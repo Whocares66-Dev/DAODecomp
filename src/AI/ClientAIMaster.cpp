@@ -18,9 +18,6 @@ extern template ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
 extern template __declspec(nothrow) ECBase::ECDynArray<unsigned int>::~ECDynArray();
 extern template void std::vector<unsigned int>::push_back(const unsigned int &);
 
-// The exe calls these list members out of line.
-template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair(); // 0x005389F0
-
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
 
 typedef ECBase::ECList<CAIEvent *>::Cursor EventCursor;
