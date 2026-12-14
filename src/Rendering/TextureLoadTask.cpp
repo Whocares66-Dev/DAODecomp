@@ -22,8 +22,6 @@ template TexManager::TextureLoadTask *&stdext::hash_map<
 
 extern template void std::vector<void *>::push_back(void *const &);
 
-extern template void std::vector<void *>::_Tidy() throw();
-
 // FUNCTION: 0x00849C50 ECBase::ECDynArray<TexManager::TextureLoadTask *>::At
 
 // FUNCTION: 0x00849C80 ChunkPool<TexManager::TextureLoadTask>::Release
