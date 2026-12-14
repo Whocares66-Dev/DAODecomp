@@ -58,14 +58,6 @@ extern CRules *g_rules;
 
 template __declspec(noinline) void std::vector<TacticArray>::resize(unsigned int);
 
-template <> inline __declspec(noinline) ECBase::ECDynArray<TacticArray>::ECDynArray(unsigned int count)
-{
-    if (count > 0)
-    {
-        this->resize(count, TacticArray());
-    }
-}
-
 // FUNCTION: 0x0062F680 ECBase::ECDynArray<CCItem *>::At
 
 extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
@@ -1665,12 +1657,7 @@ void PartyTactics::RegisterClass()
     }
 }
 
-// FUNCTION: 0x007B0F10
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<TacticArray>::ECDynArray(const ECBase::ECDynArray<TacticArray> &other)
-{
-    ECDynArrayCopyAssign(*this, other);
-}
+// FUNCTION: 0x007B0F10 ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry *> >::ECDynArray(const ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry *> > &)
 
 // FUNCTION: 0x007B0F70
 PartyTactics::PartyTactics(const PartyTactics &other)
