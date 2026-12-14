@@ -177,3 +177,7 @@
 # out Map<unsigned int, unsigned int> in place of the MessageCounts alias.
 # The 5435 bytes and 286 relocations match again. Removing any of the
 # resize instantiations changes the corresponding pool's call target.
+# 2026-12-14. Returning the room bounds center by value in IRoomLayout.h
+# changed the same two loads in FloatyLayer::Update. Restoring only the old
+# room header isolates the cause. MessageCount takes the target CCObject
+# directly, so it no longer declares a local to extract it from the floaty.
