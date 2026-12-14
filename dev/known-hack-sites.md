@@ -125,22 +125,7 @@ A site is listed when removing it changes at least one function. Sites whose rem
 | src/Conversation/CConversation.cpp | barrier | `(value == DeactivateOnEnd && (_ReadWriteBarrier(), true)))))` |
 | src/Conversation/CConversation.cpp | noinline | `template __declspec(noinline) bool std::vector<unsigned int>::empty() const;` |
 | src/Conversation/CConversation.cpp | noinline | `template <> inline __declspec(noinline) ECBase::ECDynArray<Conversation::Participant>::ECDynArray(unsigned int` |
-| src/Save/SaveGame.cpp | volatile | `static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)` |
-| src/Save/SaveGame.cpp | volatile | `AddOffset(*(volatile int *)&blockOffset, GetFieldOffset(static_cast<volatile Gff4::Field *>(f))),` |
-| src/Save/SaveGame.cpp | noinline | `template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();` |
-| src/Save/SaveGame.cpp | noinline | `template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();` |
-| src/Save/SaveLoadProxy.cpp | barrier | `_ReadWriteBarrier();` |
-| src/Save/SaveLoadProxy.cpp | barrier | `_ReadWriteBarrier();` |
-| src/Save/SaveLoadProxy.cpp | barrier | `_ReadWriteBarrier();` |
-| src/Save/SaveLoadProxy.cpp | volatile | `void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, void *destLocString, unsigned int *volatile outCl` |
-| src/Save/SaveLoadProxy.cpp | volatile | `int kind = saves.At(0, static_cast<SaveFileInfo **const volatile &>(saves.storage.first))->saveType.Get();` |
-| src/Save/SaveLoadProxy.cpp | volatile | `volatile bool done = false;` |
-| src/Save/SaveLoadProxy.cpp | noinline | `template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();` |
-| src/Save/SaveLoadProxy.cpp | noinline | `inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()` |
-| src/Save/SaveLoadProxy.cpp | noinline | `inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::front(` |
-| src/Save/SaveLoadProxy.cpp | noinline | `template __declspec(noinline) std::vector<SaveLoadProxy::SaveEntry>::~vector();` |
-| src/Save/SaveLoadProxy.cpp | noinline | `template <> inline __declspec(noinline) bool DefaultSet<int>::Contains(const int *key)` |
-| src/Save/SaveLoadProxy.cpp | noinline | `template <> inline __declspec(noinline) void DefaultSet<int>::Insert(const int *value)` |
+| src/Save/SaveLoadProxy.cpp | noinline | `template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();` |
 | src/Conversation/Cutscene.cpp | barrier | `_ReadWriteBarrier();` |
 | src/Conversation/Cutscene.cpp | barrier | `_ReadWriteBarrier();` |
 | src/Conversation/Cutscene.cpp | barrier | `_ReadWriteBarrier();` |
@@ -333,3 +318,37 @@ and StartTheaterLookup 0x00430210 need it).
   and of ServiceHubImpl. Fesl has no RTTI, so the exe does not name it. FUN_00431FA0's `volatile` parameter models the
   same call. Writing it as a member-pointer call through an existing multiple-inheritance class gives 30 bytes
   against 26.
+## Kept in src/Online, src/Network, src/Messaging, src/Save
+
+Each was removed in a copy and the unit byte-checked; the result is given.
+
+- OnlineFeatures.cpp `WriteStringField`/`WriteEmptyFields` in SaveProfileAddinList 0x0047BF60: the exe builds two
+  empty-string temporaries in one stack slot with no /GS cookie. Named block locals add a cookie (567 vs 543 bytes);
+  `&ECBase::ECString(L"")` temporaries get two slots (535); an inline helper is not inlined, a `__forceinline` one
+  with a named local adds the cookie.
+- OnlineFeatures.cpp `CopyNarrow` + `#pragma inline_depth(0)` in UnlockAchievementByIndex 0x0047DAC0: with `strcpy`
+  written in place `c_str()` is called out of line under the pragma (21 bytes); without the pragma the string
+  constructor/destructor calls the exe keeps are inlined (413 vs 402). UnlockAchievementByName matches either way.
+- OnlineFeatures.cpp `std::vector<OnlineFeatures::Achievement>::resize` noinline instantiation: without it
+  InitializeOfflineAchievements 0x00486B80 is 2561 vs 2541 bytes.
+- OfferManager.cpp `PoolString::resize` noinline instantiation: the only unit that emits 0x004C3F90 (the others
+  declare it `extern template`); a plain instantiation inlines it into DecodeObfuscatedString (423 vs 399).
+- HttpManager.cpp `ECDynArray<Online::HttpRecord>::operator[]` noinline specialization 0x0048F780: without it Update
+  0x00491180 inlines it (121 vs 95).
+- PRCGUIShared.cpp `inline __declspec(noinline) StaticClassInfo` 0x004B2890, MessageRegistry.h
+  `inline __declspec(noinline) GetRow` 0x004D7F40: as plain out-of-line members the callers defined after them in the
+  unit get custom register conventions (RegisterClass 0x004B4E30 28 vs 30, HasHandler 0x004D8230 118 vs 111).
+- MessageRegistry.cpp `std::vector<RegistryHandler *>::resize` specialization: without `inline __declspec(noinline)`
+  Register 0x004D9190 is 292 vs 290.
+- CNetLayerWindow.cpp: the two noinline instantiations (cursor `pair()`, `list<unsigned short>::push_back`) are the
+  per-unit inlining pattern above; `__assume(index > count)` in DeliverNextMessage 0x00A42570 (without it ebx/ebp
+  swap); `int &out = result` in IsInWrappedRange 0x00A418C0 (a plain body matches itself but its callers get its
+  register usage: ReceiveFrame 858 vs 855); `const unsigned short &idRef` and `GetBufferPool` in ReceiveFrame.
+- SaveGame.cpp `StoryPropertyValue`, `IsStoredItem`, `WriteAbilityList` `__forceinline`: as plain `inline` they stay
+  out of line (RecordStorySoFarLevelUp 0x00646740, ExportStorySoFar 0x00643F30); IsStoredItem written in place with a
+  flag gives 2819 vs 2821.
+- SaveLoadProxy.cpp `ElementOrDefault` `__forceinline`: `folders[i]` / `GetOrDefault(i)` swap the `lea` operands in
+  RefreshHeroes 0x006CFB60 (4 bytes).
+- SaveGame.cpp gotos in GetPlayerCharCharStruct 0x00643420 / IsSupportedVersion 0x00645510, CNetLayer.cpp gotos in
+  RecordSessionEntryPing 0x00A33C30 / RegisterListedHostEndpoints 0x00A352D0, ContentManager.cpp in
+  RefreshPurchaseState 0x004AB470: structured forms change the size by 1 to 26 bytes.
