@@ -27,7 +27,7 @@ class TwoDimArrayCache
         unsigned int referenceCount; // +0x08
 
         void Reset();
-        __forceinline unsigned int GetReferenceCount() const
+        unsigned int GetReferenceCount() const
         {
             return referenceCount;
         }
