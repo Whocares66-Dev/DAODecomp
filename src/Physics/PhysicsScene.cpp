@@ -2854,6 +2854,6 @@ bool Physics::PhysicsScene::SweepBox(ECBase::ECDynArray<Math::CollisionOutputPar
 }
 
 // folded in the exe with Stub::NoOp (0x005BDCF0)
-__declspec(noinline) void Physics::PhysicsScene::PostFetchResults()
+void Physics::PhysicsScene::PostFetchResults()
 {
 }
