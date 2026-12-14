@@ -209,6 +209,7 @@
 #include "SelectResponseMessage.h"
 #include "MapWithDescriptor.h"
 #include "Gff4/ReadFloatVector3.h"
+#include "Gff4/FieldTypeCode.h"
 
 // The ID array destructor tail-calls this vector destructor in GOG.
 template __declspec(noinline) std::vector<unsigned int>::~vector();
@@ -4102,13 +4103,13 @@ TeamMap *CCArea::GetTeamMapForType(int object_type)
 int __cdecl CCArea::BuildSaveTemplate(Gff4::RootedFile *definition_arg)
 {
     Gff4::Template local(0x31455241);
-    Gff4::AddField(local, Gff4::FieldId::Tag, 0xe);
-    Gff4::AddField(local, Gff4::FieldId::ObjectID, 4);
+    Gff4::AddField(local, Gff4::FieldId::Tag, Gff4::kFieldTypeString);
+    Gff4::AddField(local, Gff4::FieldId::ObjectID, Gff4::kFieldTypeUint32);
     ScriptVariableTable::DefineSaveStruct(&local, definition_arg);
     EffectsHolder::AddEffectList(&local, definition_arg);
     Gff4::AddField(local, Gff4::FieldId::SavegameAreaCreatures,
                    SaveSchema::MakeCRE1Template(definition_arg) | 0xc0000000);
-    Gff4::AddField(local, Gff4::FieldId::SavegameAreaMinCreatureImportance, 5);
+    Gff4::AddField(local, Gff4::FieldId::SavegameAreaMinCreatureImportance, Gff4::kFieldTypeSint32);
     Gff4::AddField(local, Gff4::FieldId::SavegameAreaPlaceables,
                    CCPlaceable::BuildSaveTemplate(definition_arg) | 0xc0000000);
     CCTrigger::RegisterSaveStruct(definition_arg);

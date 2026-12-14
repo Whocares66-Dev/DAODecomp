@@ -22,6 +22,7 @@
 #include "Equipment.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Inventory.h"
 #include "ListItemLocation.h"
 #include "PartyTactics.h"
@@ -110,11 +111,11 @@ unsigned int __cdecl SaveSchema::MakeWPT1Template(Gff4::RootedFile *writer)
     CCObject::SaveSchema_IdTagPosition(&t, writer);
     CCObject::SaveSchema_Orientation(&t, writer);
     CCObject::SaveSchema_Active(&t, writer);
-    AddField(t, Gff4::FieldId::SavegameWaypointMapNote, 0U);
-    AddField(t, Gff4::FieldId::SavegameWaypointMapNoteEnabled, 0U);
-    AddField(t, Gff4::FieldId::SavegameWaypointMapNoteType, 4U);
-    AddField(t, Gff4::FieldId::SavegameWaypointMapNoteText, 0xeU);
-    AddField(t, Gff4::FieldId::SavegameWaypointMapNoteLocText, 0x11U);
+    AddField(t, Gff4::FieldId::SavegameWaypointMapNote, Gff4::kFieldTypeUint8);
+    AddField(t, Gff4::FieldId::SavegameWaypointMapNoteEnabled, Gff4::kFieldTypeUint8);
+    AddField(t, Gff4::FieldId::SavegameWaypointMapNoteType, Gff4::kFieldTypeUint32);
+    AddField(t, Gff4::FieldId::SavegameWaypointMapNoteText, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::SavegameWaypointMapNoteLocText, Gff4::kFieldTypeTlkString);
     return writer->AddTemplate(&t);
 }
 

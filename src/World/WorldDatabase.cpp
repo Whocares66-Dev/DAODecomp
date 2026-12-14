@@ -7,6 +7,7 @@
 #include "EC/GameObjectProxy.h"
 #include "ECResMan/ResourceSource.h"
 #include "Resources.h"
+#include "Gff4/FieldTypeCode.h"
 
 template __forceinline void std::vector<unsigned int>::push_back(const unsigned int &value);
 
@@ -485,8 +486,8 @@ bool WorldDatabase::GetObjectIds(std::vector<unsigned int> &outIds)
 int WorldDatabase::IdPool::DefineSaveStruct(Gff4::RootedFile *r)
 {
     Gff4::Template local(0x45424457);
-    AddField(local, 0x4075, 4);
-    AddField(local, 0x4076, 4);
+    AddField(local, 0x4075, Gff4::kFieldTypeUint32);
+    AddField(local, 0x4076, Gff4::kFieldTypeUint32);
     return r->AddTemplate(&local);
 }
 
