@@ -41,32 +41,3 @@ class Actor::Action
 } // namespace EC
 
 typedef std::vector<EC::Cutscene::Curve *> CurveVector;
-
-// VC8 uses the visible constructor body when allocating registers in
-// ActionSound. The executable calls this constructor out of line.
-__declspec(noinline) inline EC::Cutscene::Actor::Action::Action(Gff4::StructReader *reader, EC::Cutscene::Actor *actor)
-    : start(0.0f), stop(0.0f), type(0xff), curves(0)
-{
-    unsigned char typeDefault = 0;
-    Gff4::TemplateView buf;
-    Gff4::Field *f = reader->GetTemplateView(&buf)->FindFieldById(0x14b4);
-    type = reader->ReadByte(f, &typeDefault);
-    {
-        float startDefault = 0.0f;
-        f = reader->GetTemplateView(&buf)->FindFieldById(0x14b5);
-        start = reader->ReadFloat(f, &startDefault);
-    }
-    {
-        float stopDefault = 0.0f;
-        f = reader->GetTemplateView(&buf)->FindFieldById(0x14b6);
-        stop = reader->ReadFloat(f, &stopDefault);
-    }
-    {
-        unsigned char categoryDefault = 0xff;
-        f = reader->GetTemplateView(&buf)->FindFieldById(0x14b8);
-        category = reader->ReadByte(f, &categoryDefault);
-    }
-    firstFrame = true;
-    LoadCurves(reader);
-    this->actor = actor;
-}
