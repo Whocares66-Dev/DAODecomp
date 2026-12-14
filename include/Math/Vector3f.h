@@ -78,11 +78,10 @@ struct __declspec(align(16)) Vector3f
     {
         return Vector3f(x * s, y * s, z * s);
     }
-    Vector3f ScaledDirection(const float &distance) const
+    friend Vector3f operator*(const float &factor, const Vector3f &v)
     {
-        const float dx = x;
-        const float scale = distance;
-        return Vector3f(dx * scale, y * scale, z * scale);
+        const float scale = factor;
+        return v * scale;
     }
     Vector3f operator-() const
     {

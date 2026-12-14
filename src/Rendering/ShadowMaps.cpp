@@ -383,14 +383,13 @@ void Renderer::ShadowMaps::Partition::BuildFrustum(ICameraInternal *camera, floa
     camera->GetRight(&right.x);
     up = right.Cross(fwd);
 
-    Vector3f nearCenter = pos + fwd.ScaledDirection(sliceStart);
+    Vector3f nearCenter = pos + sliceStart * fwd;
     sliceCorners[0] = nearCenter + up * nearHeight - right * nearWidth;
     sliceCorners[1] = nearCenter + up * nearHeight + right * nearWidth;
     sliceCorners[2] = nearCenter - up * nearHeight + right * nearWidth;
     sliceCorners[3] = nearCenter - up * nearHeight - right * nearWidth;
 
-    float farDistance = sliceEnd;
-    Vector3f farCenter = pos + fwd * farDistance;
+    Vector3f farCenter = pos + sliceEnd * fwd;
     sliceCorners[4] = farCenter + up * farHeight - right * farWidth;
     sliceCorners[5] = farCenter + up * farHeight + right * farWidth;
     sliceCorners[6] = farCenter - up * farHeight + right * farWidth;
@@ -400,7 +399,7 @@ void Renderer::ShadowMaps::Partition::BuildFrustum(ICameraInternal *camera, floa
     endPlane.SetFromNormalDistance(&neg.simd, -farCenter.Dot(neg), true);
 
     float mid = (sliceEnd - sliceStart) * 0.5 + sliceStart;
-    sliceCenter.v = (pos + fwd.ScaledDirection(mid)).simd;
+    sliceCenter.v = (pos + mid * fwd).simd;
 }
 
 // FUNCTION: 0x004522E0 Math::CollisionObject::operator=

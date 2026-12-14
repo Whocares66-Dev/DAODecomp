@@ -1183,7 +1183,8 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
                     {
                         ParticleRandomSeedSpawn = NextParticleSeed(ParticleRandomSeedSpawn);
                         const int sample = ParticleSample(ParticleRandomSeedSpawn);
-                        offset = movement.ScaledDirection(sample * (1.0f / 32767.0f)).simd;
+                        const float fraction = sample * (1.0f / 32767.0f);
+                        offset = (fraction * movement).simd;
                         base = previousWorldPosition.v;
                     }
                     emitPosition.simd = _mm_add_ps(base, offset);
