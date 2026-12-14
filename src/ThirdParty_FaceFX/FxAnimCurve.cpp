@@ -108,7 +108,7 @@ void FxAnimCurve::GetRange(float *minimum, float *maximum)
 }
 
 // FUNCTION: 0x00A16C50
-template <> __declspec(noinline) FxArrayStorage<FxAnimCurve::Key>::~FxArrayStorage()
+template <> FxArrayStorage<FxAnimCurve::Key>::~FxArrayStorage()
 {
     FxAnimCurve::Key *end = data + count;
     for (FxAnimCurve::Key *key = data; key != end; ++key)

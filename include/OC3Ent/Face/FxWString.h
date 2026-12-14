@@ -14,7 +14,7 @@ class FxWString
                                        unsigned int count); // 0x0084C660
     FxWString(const char *ansi);                            // 0x0084C6A0
     ~FxWString();                                           // 0x0084C6F0
-    __forceinline const wchar_t *GetData() const
+    const wchar_t *GetData() const
     {
         return data;
     }

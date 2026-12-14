@@ -77,7 +77,7 @@ template <> inline FxArrayStorage<FxAnimCurve::Key>::FxArrayStorage(const FxArra
 }
 
 // The storage base releases partially constructed arrays during copy-constructor unwinding.
-template <> __declspec(noinline) FxArrayStorage<FxAnimCurve::Key>::~FxArrayStorage(); // 0x00A16C50
+template <> FxArrayStorage<FxAnimCurve::Key>::~FxArrayStorage(); // 0x00A16C50
 template <> inline FxArray<FxAnimCurve::Key>::~FxArray()
 {
 }

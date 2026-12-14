@@ -44,11 +44,11 @@ class FxFaceGraphNodeUserProperty : public FxNamedObject
 
 template <> struct FxArrayStorage<FxFaceGraphNodeUserProperty> : public FxArrayFields<FxFaceGraphNodeUserProperty>
 {
-    __forceinline FxArrayStorage()
+    FxArrayStorage()
     {
     }
 
-    explicit __forceinline FxArrayStorage(unsigned length)
+    explicit FxArrayStorage(unsigned length)
     {
         if (!length)
             data = 0;
@@ -58,7 +58,7 @@ template <> struct FxArrayStorage<FxFaceGraphNodeUserProperty> : public FxArrayF
         count = 0;
     }
 
-    explicit __forceinline FxArrayStorage(const FxArrayFields<FxFaceGraphNodeUserProperty> *source)
+    explicit FxArrayStorage(const FxArrayFields<FxFaceGraphNodeUserProperty> *source)
     {
         unsigned length = source->count;
         FxFaceGraphNodeUserProperty *buffer;
@@ -75,7 +75,7 @@ template <> struct FxArrayStorage<FxFaceGraphNodeUserProperty> : public FxArrayF
 };
 
 // Out of line at 0x00A140E0.
-inline __declspec(noinline) FxArrayStorage<FxFaceGraphNodeUserProperty>::~FxArrayStorage()
+inline FxArrayStorage<FxFaceGraphNodeUserProperty>::~FxArrayStorage()
 {
     FxFaceGraphNodeUserProperty *end = data + count;
     for (FxFaceGraphNodeUserProperty *property = data; property != end; ++property)
@@ -90,7 +90,7 @@ inline __declspec(noinline) FxArrayStorage<FxFaceGraphNodeUserProperty>::~FxArra
 }
 
 template <>
-__forceinline FxArray<FxFaceGraphNodeUserProperty>::FxArray(unsigned length)
+inline FxArray<FxFaceGraphNodeUserProperty>::FxArray(unsigned length)
     : FxArrayStorage<FxFaceGraphNodeUserProperty>(length)
 {
 }
