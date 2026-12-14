@@ -21,10 +21,10 @@ class GuiExternal
         // Built in the caller's return slot before the locals are destroyed
         // (BuildSendMessage 0x00524F2E stores both words through the hidden
         // pointer, then runs the string destructors).
-        __forceinline SendMessageResult(Messages::MessageReceiver *r, Messages::Message *m) : receiver(r), message(m)
+        SendMessageResult(Messages::MessageReceiver *r, Messages::Message *m) : receiver(r), message(m)
         {
         }
-        __forceinline ~SendMessageResult()
+        ~SendMessageResult()
         {
             delete message;
         }
@@ -32,7 +32,7 @@ class GuiExternal
 
   public:
     static void AbilityExists(GuiMovie *movie, const GFxValue *v,
-                              unsigned flag); // 0x0051D130
+                              unsigned flag);                                          // 0x0051D130
     static void AddTokenObserver(GuiMovie *movie, const GFxValue *args, unsigned int); // 0x0051CD50
     static void AddTokenObserverWithID(GuiMovie *movie, const GFxValue *args,
                                        unsigned argc); // 0x0051CEA0
@@ -47,7 +47,7 @@ class GuiExternal
     static void GetAbilityAttributes(GuiMovie *movie, const GFxValue *args, unsigned int); // 0x00714570
     static void GetCurrentModuleName(GuiMovie *movie, const GFxValue *, unsigned int);     // 0x0051EE10
     static void GetGender(GuiMovie *movie, const GFxValue *args,
-                          unsigned int count); // 0x007140C0
+                          unsigned int count);                                          // 0x007140C0
     static void GetItemAttributes(GuiMovie *movie, const GFxValue *args, unsigned int); // 0x007141F0
     static void GetMainModuleName(GuiMovie *movie, const GFxValue *args,
                                   unsigned int flag); // 0x0051EF50
