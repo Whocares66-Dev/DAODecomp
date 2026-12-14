@@ -8,8 +8,6 @@
 #include "SmartData/Attribute.h"
 #include "SaveLoadProxy.h"
 
-#define LOCSTRING_ASSIGN
-
 #include "AutoLevelUpMessage.h"
 #include "MapWithDescriptor.h"
 #include "Messages/DataStream.h"
@@ -1181,8 +1179,6 @@ extern CClientOptions *g_ClientOptions;
 extern const float g_lineOfSightEyeHeight;
 
 Messages::ClassInfo ShowPartyPickerMessage::s_classInfo = {-1, 0};
-
-#undef LOCSTRING_ASSIGN
 
 extern const int DAT_00B5940C;
 

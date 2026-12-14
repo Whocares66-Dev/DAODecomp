@@ -3,7 +3,6 @@
 
 #include "PCH/WorldPCH.h"
 #include "Math/MathEpsilon.h"
-#define LOCSTRING_COPY_CTOR
 #include "EC/IndoorStreamPolicy.h"
 #include "EC/ChunkManager.h"
 #include "Graphics/ISceneInstance.h"
@@ -84,16 +83,9 @@ EC::IndoorStreamPolicy::~IndoorStreamPolicy()
 {
 }
 
-// Still a forced emission (below): other units define this inline copy constructor too, and this object's
-// own caller is not identified yet.
-// FUNCTION: 0x005D40D0
-inline __declspec(noinline) LocString::LocString(const LocString &other)
-    : resolved(other.resolved), stringId(other.stringId), text(other.text)
-{
-    tlkFlag = other.tlkFlag;
-    hasText = other.hasText;
-    isLiteral = other.isLiteral;
-}
+// LocString's implicit copy constructor, out of line (CCWayPoint::Load and CResGFF::ReadFieldCExoLocString call
+// it). Still a forced emission (below): this object's own caller is not identified yet.
+// FUNCTION: 0x005D40D0 LocString::LocString(const LocString &)
 
 LocString *dao_emit_LocString_copy(void *mem, const LocString &other)
 {

@@ -1,11 +1,8 @@
 // The original translation unit of the object 0x007C3950..0x007C4970 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// Load uses the executable's out-of-line LocString assignment.
 #include "PCH/WorldPCH.h"
-#define LOCSTRING_ASSIGN
 #include "CCWayPoint.h"
-#undef LOCSTRING_ASSIGN
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "CRules.h"

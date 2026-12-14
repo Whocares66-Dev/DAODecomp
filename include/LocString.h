@@ -3,36 +3,17 @@
 #ifndef LOCSTRING_H
 #define LOCSTRING_H
 
-// The copy constructor, destructor and copy assignment are declared only on
-// request: files whose original callers use the compiler-generated (inlined
-// member-wise) versions must NOT see a declaration, because declaring it turns
-// the inline expansion into a call. Define before including:
-//   LOCSTRING_COPY_CTOR  (0x005D40D0)   LOCSTRING_DTOR  (0x00401C90)
-//   LOCSTRING_ASSIGN  (0x00401E90)
 #include "ECBase/ECString.h"
 
+// The copy constructor, destructor and copy assignment are compiler-generated: VC8 expands them in place in most
+// callers and emits them out of line where it does not (copy 0x005D40D0, destructor 0x00401C90 from unwind
+// funclets only, assignment 0x00401E90).
 class LocString
 {
   public:
-    LocString();                      // 0x004D1BD0
-    LocString(unsigned int stringId); // 0x004D1C70
-    LocString(const wchar_t *s);      // 0x004D1CD0
-#ifdef LOCSTRING_COPY_CTOR
-    LocString(const LocString &other); // 0x005D40D0 (out of line)
-#else
-    // Inline member-wise copy (as 0x006F8320 wrote it).
-    LocString(const LocString &o)
-        : resolved(o.resolved), stringId(o.stringId), text(o.text), tlkFlag(o.tlkFlag), hasText(o.hasText),
-          isLiteral(o.isLiteral)
-    {
-    }
-#endif
-#ifdef LOCSTRING_DTOR
-    ~LocString(); // 0x00401C90
-#endif
-#ifdef LOCSTRING_ASSIGN
-    LocString &operator=(const LocString &other); // 0x00401E90
-#endif
+    LocString();                                         // 0x004D1BD0
+    LocString(unsigned int stringId);                    // 0x004D1C70
+    LocString(const wchar_t *s);                         // 0x004D1CD0
     bool operator==(const LocString &other) const;       // 0x004D1F00
     bool operator!=(const LocString &other) const;       // 0x004D1F60
     void Reset();                                        // 0x004D1B80

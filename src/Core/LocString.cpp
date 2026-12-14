@@ -2,9 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
-#define LOCSTRING_COPY_CTOR
-#define LOCSTRING_DTOR
-#define LOCSTRING_ASSIGN
 #include "LocString.h"
 #include <new>
 #include "CClientOptions.h"

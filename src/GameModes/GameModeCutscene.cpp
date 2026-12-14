@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#define LOCSTRING_ASSIGN
 
 #include <xlocale>
 #include "MapWithDescriptor.h"

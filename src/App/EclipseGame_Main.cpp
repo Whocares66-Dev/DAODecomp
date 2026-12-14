@@ -27,8 +27,6 @@
 #include "Multithreading/ScopedLock.h"
 #include "ECFileAccess/Directory.h"
 #include "Multithreading/Task.h"
-#define LOCSTRING_DTOR
-#define LOCSTRING_ASSIGN
 #include "LocString.h"
 #include "Messages/IObservable.h"
 #include "Messages/Observable.h"
@@ -106,10 +104,6 @@
 #include "ECResMan/RIMSource.h"
 #include "Renderer/ClearColor.h"
 #include <sstream>
-
-inline LocString::~LocString()
-{
-}
 
 static bool g_splashScreenActive = true;
 
@@ -357,16 +351,6 @@ static inline void AddNamedSource(const ECBase::ECString &name, unsigned key, in
 // FUNCTION: 0x00401E50 IGUISystem::`scalar deleting destructor'
 
 // FUNCTION: 0x00401E90 LocString::operator=
-inline LocString &LocString::operator=(const LocString &o)
-{
-    resolved = o.resolved;
-    stringId = o.stringId;
-    text = o.text;
-    tlkFlag = o.tlkFlag;
-    hasText = o.hasText;
-    isLiteral = o.isLiteral;
-    return *this;
-}
 
 // The splash task InitializeGraphics starts (0x0040E8CE).
 // FUNCTION: 0x00401ED0
