@@ -16,7 +16,7 @@ class DeathblowParams
     __declspec(nothrow) DeathblowParams(); // 0x00742D60
 
     // The inline clip setup in PlayClipOnce and SyncEffectPlacement.
-    __forceinline DeathblowParams(int partner, unsigned char initiator)
+    DeathblowParams(int partner, unsigned char initiator)
         : tableId(0), rowId(0), reserved10(0), distanceOffset(0.0f), reserved18(0.0f), reserved20(0.0f, 0.0f, 0.0f),
           reserved30(0), reserved31(0), reserved34(0), blendTime(0.0f)
     {
