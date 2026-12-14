@@ -1287,25 +1287,22 @@ bool Physics::RaycastReportRay::onHit(const NxRaycastHit &hit)
     }
     if (!found)
     {
-        Math::CollisionOutputParameter storage;
-        Math::CollisionOutputParameter *__restrict record = &storage;
+        Math::CollisionOutputParameter record;
         IPhysicsActor *owner = GetActorOwner(&actor);
         if (owner)
         {
-            ISimulatable *value = owner->GetOwnerSimulatable();
-            record->ownerSimulatable = value;
-            record->writtenFields |= 8;
+            record.ownerSimulatable = owner->GetOwnerSimulatable();
+            record.writtenFields |= 8;
         }
-        SetHitPoint(record, ToNxVec3(hit.worldImpact));
-        SetHitNormal(record, ToNxVec3(hit.worldNormal));
-        unsigned mask = hit.shape->getGroupsMask().bits0;
-        record->collisionMask = mask;
-        record->writtenFields |= 4;
-        record->objectId = id;
-        record->writtenFields |= 16;
-        record->roomId = GetActorRoomId(&actor);
-        record->soundMaterial = GetActorSoundMaterial(&actor);
-        results->push_back(*record);
+        SetHitPoint(&record, ToNxVec3(hit.worldImpact));
+        SetHitNormal(&record, ToNxVec3(hit.worldNormal));
+        record.collisionMask = hit.shape->getGroupsMask().bits0;
+        record.writtenFields |= 4;
+        record.objectId = id;
+        record.writtenFields |= 16;
+        record.roomId = GetActorRoomId(&actor);
+        record.soundMaterial = GetActorSoundMaterial(&actor);
+        results->push_back(record);
     }
     return true;
 }

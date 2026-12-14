@@ -210,7 +210,7 @@ NxMeshData __cdecl CopyNamedDesc(const MeshFootprint *s)
 // FUNCTION: 0x00837970
 ControllerShapeHit __cdecl FromNxControllerShapeHit(const NxControllerShapeHit *hit)
 {
-    const ControllerHitReportBlock *__restrict data =
+    const ControllerHitReportBlock *data =
         static_cast<const ControllerHitReportBlock *>(hit->controller->getUserData());
     ControllerShapeHit out;
     out.controller = data->controller;
