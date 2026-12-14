@@ -41,6 +41,7 @@
 #include "GraphicsStructures/SpawnVolumeSphere.h"
 #include "IntLimits.h"
 #include "Math/Float4.h"
+#include "Math/PointUA4f.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
@@ -383,11 +384,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructRea
     element->percentLifeElapsed = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeAgeMapElementPercentLifeElapsed, 0.0f);
     element->scaleX = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeAgeMapElementScaleX, 0.0f);
     element->scaleY = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeAgeMapElementScaleY, 0.0f);
-    Math::VectorUA4f zero;
-    zero.x = 0.0f;
-    zero.y = 0.0f;
-    zero.z = 0.0f;
-    zero.w = 0.0f;
+    const Math::PointUA4f zero(0.0f, 0.0f, 0.0f, 0.0f);
     Math::VectorUA4f buf;
     const Math::VectorUA4f *color = reader->ReadVector4ById(&buf, Gff4::FieldId::MMHNodeAgeMapElementColor, &zero.x);
     memcpy(&element->color, color, sizeof(buf));
@@ -1007,11 +1004,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
     splat.lifetime = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeEmitSplatParamsLife, 0.0f);
     splat.name = reader->ReadWStringById(Gff4::FieldId::MMHNodeEmitSplatParamsMaterialName, ECBase::ECString());
     {
-        Math::VectorUA4f one;
-        one.x = 1.0f;
-        one.y = 1.0f;
-        one.z = 1.0f;
-        one.w = 1.0f;
+        const Math::PointUA4f one(1.0f, 1.0f, 1.0f, 1.0f);
         Math::VectorUA4f out;
         const Math::VectorUA4f *color =
             reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier, &one.x);
@@ -1734,11 +1727,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     bp->targetRadius = ReadSpawnFloat(structReader, Gff4::FieldId::MMHEmitterTargetRadius, 0.0f);
 
     {
-        Math::VectorUA4f def4;
-        def4.x = 1.0f;
-        def4.y = 1.0f;
-        def4.z = 1.0f;
-        def4.w = 1.0f;
+        const Math::PointUA4f def4(1.0f, 1.0f, 1.0f, 1.0f);
         Math::VectorUA4f out4;
         const Math::VectorUA4f *color =
             structReader->ReadVector4ById(&out4, Gff4::FieldId::MMHNodeEmitAgemapColorMultiplier, &def4.x);
@@ -2003,11 +1992,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         return 0;
     node->name = reader->ReadWStringById(Gff4::FieldId::MMHName, ECBase::ECString());
     {
-        Math::VectorUA4f def;
-        def.x = 0.0f;
-        def.y = 0.0f;
-        def.z = 0.0f;
-        def.w = 0.0f;
+        const Math::PointUA4f def(0.0f, 0.0f, 0.0f, 0.0f);
         Math::VectorUA4f out;
         const Math::VectorUA4f *color = reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeAmbientLightColor, &def.x);
         memcpy(&node->color, color, sizeof(out));
@@ -2107,13 +2092,9 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         return 0;
     node->name = reader->ReadWStringById(Gff4::FieldId::MMHName, ECBase::ECString());
     {
-        Math::VectorUA4f def;
-        def.x = 0.0f;
-        def.y = 0.0f;
-        def.z = 0.0f;
-        def.w = 0.0f;
+        const Math::PointUA4f def(0.0f, 0.0f, 0.0f, 0.0f);
         Math::VectorUA4f out;
-        memcpy(&node->color.x, reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodePointLightColor, &def.x),
+        memcpy(&node->color, reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodePointLightColor, &def.x),
                sizeof(Math::VectorUA4f));
     }
     {
@@ -2294,11 +2275,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     node->defaultHidden = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshDefaultHidden);
     if (node->isVFXMesh)
     {
-        Math::VectorUA4f fallback;
-        fallback.x = 1.0f;
-        fallback.y = 1.0f;
-        fallback.z = 1.0f;
-        fallback.w = 1.0f;
+        const Math::PointUA4f fallback(1.0f, 1.0f, 1.0f, 1.0f);
         Math::VectorUA4f value;
         const Math::VectorUA4f *color =
             reader->ReadVector4ById(&value, Gff4::FieldId::MMHMeshMaterialColor, &fallback.x);
