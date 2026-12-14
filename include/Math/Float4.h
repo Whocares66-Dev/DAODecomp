@@ -7,7 +7,7 @@ namespace Math
 struct Float4
 {
     float x, y, z, w;
-    __forceinline Float4()
+    Float4()
     {
     } // trivial: resize(n) 0x0046C420 builds one with no stores
     Float4(const Float4 &other);            // out of line, code folded with VectorUA4f's
