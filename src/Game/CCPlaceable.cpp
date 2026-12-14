@@ -171,10 +171,8 @@ extern const float DAT_00B0F268;
 
 extern const unsigned char DAT_00B59400;
 
-// Out-of-line STL/engine specializations present in the game binary.
+// OnAnimEventProjectileLoad calls the out-of-line list insertion at 0x00698C30.
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
-template __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
-template std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
 namespace
 {
