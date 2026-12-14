@@ -46,7 +46,7 @@ ObjectNodeVFXMesh *ObjectNodeVFXMesh::Construct(void *where, Object *owner,
 
 // FUNCTION: 0x0057CBE0 FixedArray<unsigned char>::FixedArray
 
-static inline void CollectTextureFootprint(Multithreading::SynchSafePointer<Graphics::Texture> &texture,
+static inline void CollectTextureFootprint(const Multithreading::SynchSafePointer<Graphics::Texture> &texture,
                                            Graphics::MemoryFootprintTally *collector)
 {
     if (texture.IsValid())
@@ -193,15 +193,13 @@ static inline Graphics::RenderStream *GetVertexBuffer(const GraphicsStructures::
 // FUNCTION: 0x0057D010
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Instantiate(
     char **cursor, void *aux, Object *owner, Object *crustTarget, ObjectBlueprint *blueprint,
-    Graphics::GraphicsDriver *driverArg)
+    Graphics::GraphicsDriver *driver)
 {
-    Graphics::GraphicsDriver *driver = driverArg;
     ObjectNodeMesh *node;
     if (!isVFXMesh)
     {
-        ObjectNodeMesh *mesh = ObjectNodeMesh::Construct(*cursor, owner, this);
+        node = ObjectNodeMesh::Construct(*cursor, owner, this);
         *cursor += sizeof(ObjectNodeMesh);
-        node = mesh;
     }
     else
     {
@@ -237,21 +235,17 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
             vertexBuffer = GetVertexBuffer(*blueprint->GetMesh(meshIndex)->Get());
         }
 
-        const MeshChunk *chunk = boundingShape;
-        Graphics::RenderStream *buffer = vertexBuffer;
-        const unsigned int stride = chunk->vertexSize;
-        const unsigned int offset = chunk->vertexByteOffset;
         Renderer::VertexStreamEntry stream;
-        stream.stream = buffer;
+        stream.stream = vertexBuffer;
         stream.number = 0;
-        stream.stride = stride;
-        stream.byteOffset = offset;
+        stream.stride = boundingShape->vertexSize;
+        stream.byteOffset = boundingShape->vertexByteOffset;
         ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
         streams.push_back(stream);
 
         if (!drawBatch)
         {
-            MeshChunk *mesh = boundingShape;
+            const MeshChunk *mesh = boundingShape;
             if (mesh->indexCount > 0)
             {
                 drawBatch = driver->CreateIndexedBatch(indexBuffer, &streams, mesh->indexCount, mesh->primitiveType,
@@ -284,24 +278,19 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
 
         if (boneIndices.InlineSize() != 0)
         {
-            unsigned int n = 3 * boneIndices.InlineSize();
+            const unsigned int n = 3 * boneIndices.InlineSize();
             node->bonePalette = new Math::Float4[n];
             node->bonePaletteRowCount = static_cast<unsigned short>(n);
         }
     }
 
     InitNode(owner, aux, node, driver);
-    unsigned int count = children.size();
-    unsigned int i = 0;
-    if (count > 0)
+    const unsigned int count = children.size();
+    for (unsigned int i = 0; i < count; ++i)
     {
-        do
-        {
-            ObjectNode *child = children[i]->Instantiate(cursor, aux, owner, crustTarget, blueprint, driverArg);
-            if (child)
-                node->AddChild(child);
-            ++i;
-        } while (i < count);
+        ObjectNode *child = children[i]->Instantiate(cursor, aux, owner, crustTarget, blueprint, driver);
+        if (child)
+            node->AddChild(child);
     }
 
     if (!node->instantiated && node->materialInstance)
