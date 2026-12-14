@@ -267,54 +267,41 @@ void CCPlayer::RaiseEntryEvents(CCObject *creature)
 // FUNCTION: 0x0069DBB0
 int CCPlayer::LoadFromSavegame(bool async)
 {
-    register unsigned int heroId = 0xffffffff;
-    Gff4::BlockRef rec(0, 0, 0);
-    const unsigned int zero = 0;
+    unsigned int heroId = 0xffffffffu;
+    Gff4::BlockRef creatureRecord(0, 0, 0);
 
     if (g_clientExoApp->GetLoadingData()->loadedFromSave != 0)
     {
-        Gff4::BlockRef root;
-        g_clientExoApp->saveGame->GetPlayerCharStruct(&root);
-        if (root.block != zero)
+        Gff4::BlockRef playerRecord;
+        g_clientExoApp->saveGame->GetPlayerCharStruct(&playerRecord);
+        if (playerRecord.block != 0)
         {
             SaveGame *save = g_clientExoApp->saveGame;
-            rec = save->GetPlayerCharCharStruct();
-            if (rec.block != zero)
+            creatureRecord = save->GetPlayerCharCharStruct();
+            if (creatureRecord.block != 0)
+                heroId = creatureRecord.GetUInt32(Gff4::FieldId::ObjectID, heroId);
+            if (playerRecord.HasField(Gff4::FieldId::SavegamePlayerMapZoom))
             {
-                unsigned int tmp = heroId;
-                heroId = rec.GetRawDword(Gff4::FieldId::ObjectID, tmp);
+                attrFloat64.Set(playerRecord.GetFloat(Gff4::FieldId::SavegamePlayerMapZoom, attrFloat64.Get()));
+                const unsigned char legendVisible = attrBool74.Get();
+                attrBool74.Set(playerRecord.GetUInt8(Gff4::FieldId::SavegamePlayerMapLegend, legendVisible) != 0);
             }
-            if (root.HasField(Gff4::FieldId::SavegamePlayerMapZoom))
-            {
-                SmartData::Attribute<float> *fa = &attrFloat64;
-                float def = fa->Get();
-                fa->Set(root.GetFloat(Gff4::FieldId::SavegamePlayerMapZoom, def));
-                SmartData::Attribute<bool> *ba = &attrBool74;
-                unsigned char def8 = ba->Get();
-                ba->Set(root.GetUInt8(Gff4::FieldId::SavegamePlayerMapLegend, def8) != 0);
-            }
-            if (!root.IsFieldUnset(Gff4::FieldId::SavegamePlayerTimePlayed))
-            {
-                unsigned int z = zero;
-                secondsPlayed = root.GetRawDword(Gff4::FieldId::SavegamePlayerTimePlayed, z);
-            }
+            if (!playerRecord.IsFieldUnset(Gff4::FieldId::SavegamePlayerTimePlayed))
+                secondsPlayed = playerRecord.GetUInt32(Gff4::FieldId::SavegamePlayerTimePlayed, 0);
             else
-            {
-                secondsPlayed = zero;
-            }
+                secondsPlayed = 0;
             EclipseGame *game = GetEclipseGame();
             playTime = static_cast<int>(game->timerB4->GetTotalSeconds());
         }
     }
-    CCCreature *hero = CreateHero(heroId, &rec, async);
+    CCCreature *hero = CreateHero(heroId, &creatureRecord, async);
     CClientExoApp *app = g_clientExoApp;
     CCObject *creature = app->GetObjectById(g_clientExoApp->GetParty()->GetHero());
     if (hero != 0 && creature == hero)
     {
-        SmartData::Attribute<TlkString> *obj = &hero->nameAttribute;
-        LocString *name = obj->GetValueAddress();
-        obj->GetValueAddress()->SetText(*name->GetText());
-        obj->NotifyObservers();
+        LocString *name = hero->nameAttribute.GetValueAddress();
+        hero->nameAttribute.GetValueAddress()->SetText(*name->GetText());
+        hero->nameAttribute.NotifyObservers();
         RaiseEntryEvents(creature);
         return true;
     }
