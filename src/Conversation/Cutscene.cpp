@@ -90,7 +90,6 @@ extern const float kBezierSolveEpsilon = 1e-05f; // 0x00B23124
 
 #pragma intrinsic(_WriteBarrier)
 #pragma intrinsic(_ReadBarrier)
-#pragma intrinsic(fabs)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern CClientExoApp *g_clientExoApp;
