@@ -337,15 +337,13 @@ GraphicsStructures::ObjectNode *CProjectile::GetCasterHoldNode()
 
 // From src/Game/0x007E6EA0_CProjectile_GetSourcePosition.cpp
 // FUNCTION: 0x007E6EA0
-Math::Vector4f *CProjectile::GetSourcePosition(Math::Vector4f *__restrict out)
+Math::Vector4f CProjectile::GetSourcePosition()
 {
-    out->x = sourcePosition.x;
-    out->y = sourcePosition.y;
-    out->z = sourcePosition.z;
+    Math::Vector4f out(sourcePosition.x, sourcePosition.y, sourcePosition.z);
     CCObject *obj;
     if (casterId != 0xffffffff && (obj = g_clientExoApp->GetObjectById(casterId)) != 0)
     {
-        out->v = obj->position.v;
+        out.v = obj->position.v;
     }
     return out;
 }
@@ -782,7 +780,7 @@ void CProjectile::Launch()
     }
     else
     {
-        SetPosition(GetSourcePosition(&Math::Vector4f()), false);
+        SetPosition(&GetSourcePosition(), false);
         SetModelRotation(&GetLaunchRotation());
         animBase->SetPosition(position);
     }

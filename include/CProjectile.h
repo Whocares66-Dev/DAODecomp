@@ -26,8 +26,8 @@ class ObjectNode;
 class CProjectile : public CCObject
 {
   public:
-    CProjectile();             // 0x007E8410
-    virtual ~CProjectile();    // slot 0: 0x007E8600 (scalar deleting 0x007E89D0)
+    CProjectile();                      // 0x007E8410
+    virtual ~CProjectile();             // slot 0: 0x007E8600 (scalar deleting 0x007E89D0)
     virtual CProjectile *AsProjectile() // CGameObject slot 8: Stub::ReturnThis 0x0079AF30
     {
         return this;
@@ -39,22 +39,22 @@ class CProjectile : public CCObject
     virtual void Update();         // slot 87: folded with Stub::NoOp 0x005BDCF0
     virtual void Update(float dt); // slot 113, new: 0x007E9630
 
-    void PlaySurfaceHitSound(World::RaycastHit *hit);   // 0x007E67F0
-    void MarkForRemoval();                 // 0x007E6850
-    void StopAttachedEffect();             // 0x007E6860
-    bool SetModelRotation(Quaternion *rotation); // 0x007E6880
-    AttackRecord *GetAttackRecord();       // 0x007E68A0: records.Get(0)
-    CastRecord *GetCastRecord();           // 0x007E68B0: add ecx,0x488; jmp 0x006972A0 (the
-                                           // records' cast record)
-    bool AddModelToArea(CCArea *area);     // 0x007E69B0
-    bool IsInsideCasterSpace();            // 0x007E6A10
+    void PlaySurfaceHitSound(World::RaycastHit *hit); // 0x007E67F0
+    void MarkForRemoval();                            // 0x007E6850
+    void StopAttachedEffect();                        // 0x007E6860
+    bool SetModelRotation(Quaternion *rotation);      // 0x007E6880
+    AttackRecord *GetAttackRecord();                  // 0x007E68A0: records.Get(0)
+    CastRecord *GetCastRecord();                      // 0x007E68B0: add ecx,0x488; jmp 0x006972A0 (the
+                                                      // records' cast record)
+    bool AddModelToArea(CCArea *area);                // 0x007E69B0
+    bool IsInsideCasterSpace();                       // 0x007E6A10
     Math::Vector4f ComputeStuckPosition(const Math::Vector4f &hitPoint); // 0x007E6A80
     void BeginCessation();                                               // 0x007E6B40
     void UpdateImpactTimer(float dt);                                    // 0x007E6C60
     void UpdateCessation(float dt);                                      // 0x007E6CB0
     Quaternion *GetModelRotation(Quaternion *out);                       // 0x007E6D80
     GraphicsStructures::ObjectNode *GetCasterHoldNode();                 // 0x007E6DA0
-    Math::Vector4f *GetSourcePosition(Math::Vector4f *out);              // 0x007E6EA0
+    Math::Vector4f GetSourcePosition();                                  // 0x007E6EA0
     GraphicsStructures::ObjectNode *GetTargetHookNode();                 // 0x007E6F00
     void AttachToHoldNode();                                             // 0x007E6F70
     void DetachFromTarget();                                             // 0x007E70E0
@@ -78,7 +78,7 @@ class CProjectile : public CCObject
     void RaiseImpact(ECBase::ECDynArray<unsigned int> *hitIds);       // 0x007E89F0
     bool SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outHitObject, Math::Vector4f *from,
                         Math::Vector4f *to); // 0x007E8C10
-    void Arrive(Math::Vector4f *position);             // 0x007E90B0
+    void Arrive(Math::Vector4f *position);   // 0x007E90B0
     void UpdateFlying(float step);           // 0x007E9170
 
     static Vector3f s_gravity; // 0x00C11840 (16-aligned)
