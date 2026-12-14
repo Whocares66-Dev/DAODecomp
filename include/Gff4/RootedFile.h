@@ -16,7 +16,7 @@ class RootedFile : public File
     bool CommitRootBlock();
     int AddTemplate(const Template *value);
     void Reset();
-    bool Load(const void *volatile image, unsigned int size);
+    bool Load(void *volatile image, unsigned int size);
     bool Write(ECBase::ECDynArray<unsigned char> &output); // 0x004DBF40
     // both read rootBlock (+0x30), past File's 0x2C bytes (addr-lib 5155, 5175)
     BlockRef GetRootRef();   // 0x004DAAA0: {rootBlock, 0, the root template's label}, ret 4

@@ -1631,9 +1631,9 @@ bool Gff4::File::ReadBlockFromImage(const char *source, unsigned int limit, unsi
 // 0x004DD520 to 0 bytes). Call-graph post-order still emits RootedFile::Load
 // after RootedFile::Reset (0x004DF3E0).
 // FUNCTION: 0x004DF3E0
-bool Gff4::RootedFile::Load(const void *volatile image, unsigned int size)
+bool Gff4::RootedFile::Load(void *volatile image, unsigned int size)
 {
-    FileHeader *header = static_cast<FileHeader *>(const_cast<void *>(image));
+    FileHeader *header = static_cast<FileHeader *>(image);
     ImageView view(header, size);
     if (!view.IsValid())
         return false;

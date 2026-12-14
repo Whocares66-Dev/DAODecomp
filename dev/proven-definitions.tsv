@@ -3739,7 +3739,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x004DF2D0	Gff4::RootedFile::RootedFile	member	__thiscall	??0RootedFile@Gff4@@QAE@XZ	Gff4::RootedFile::RootedFile()	src/Resources/RootedFile.cpp
 0x004DF2F0	Gff4::RootedFile::AddTemplate	member	__thiscall	?AddTemplate@RootedFile@Gff4@@QAEHPBVTemplate@2@@Z	int Gff4::RootedFile::AddTemplate(const Template *value)	src/Resources/File.cpp
 0x004DF390	Gff4::RootedFile::Reset	member	__thiscall	?Reset@RootedFile@Gff4@@QAEXXZ	void Gff4::RootedFile::Reset()	src/Resources/RootedFile.cpp
-0x004DF3E0	Gff4::RootedFile::Load	member	__thiscall	?Load@RootedFile@Gff4@@QAE_NRBXI@Z	bool Gff4::RootedFile::Load(const void* volatile image, unsigned int size)	src/Resources/RootedFile.cpp
+0x004DF3E0	Gff4::RootedFile::Load	member	__thiscall	?Load@RootedFile@Gff4@@QAE_NRAXI@Z	bool Gff4::RootedFile::Load(void *volatile image, unsigned int size)	src/Resources/File.cpp
 0x004DF490	Gff4::RootedFile::~RootedFile	member	__thiscall	??1RootedFile@Gff4@@QAE@XZ	Gff4::RootedFile::~RootedFile()	src/Resources/File.cpp
 0x004DF4E0	BuildVersion::BuildVersion	member	__thiscall	??0BuildVersion@@QAE@XZ	BuildVersion::BuildVersion()	src/App/BuildVersion.cpp
 0x004DF4F0	GdaStore::GetRowId	member	__thiscall	?GetRowId@GdaStore@@QAE_NHPAH@Z	bool GdaStore::GetRowId(int row, int* value)	src/Resources/0x004DF4F0_GdaStore_GetRowId.cpp
