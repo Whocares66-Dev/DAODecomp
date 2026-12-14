@@ -267,9 +267,8 @@ extern template void std::vector<int>::resize(size_type);
 template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
 extern template CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 
-template __declspec(noinline) Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get()
-    const throw();
-template __declspec(noinline) float *FixedArray<float>::At(unsigned int index) const;
+template Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get() const throw();
+template float *FixedArray<float>::At(unsigned int index) const;
 
 #ifdef GetObject
 #undef GetObject
@@ -4826,12 +4825,14 @@ int CVirtualMachineCommands::GETLOCALSTRING(int, int)
             CCModule *module = go->AsModule();
             sb = &module->variableTable;
         }
-        else
+        else if (go->AsObject() != 0)
         {
-            if (go->AsObject() == 0)
-                goto done;
             CCObject *object = go->AsObject();
             sb = &object->scriptVariables;
+        }
+        else
+        {
+            sb = 0;
         }
         if (sb != 0)
         {
@@ -4839,7 +4840,6 @@ int CVirtualMachineCommands::GETLOCALSTRING(int, int)
             result = sb->ForScript_GetLocalString(&key);
         }
     }
-done:
     if (g_pVirtualMachine->StackPushString(&result) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -6217,29 +6217,24 @@ int CVirtualMachineCommands::GETTAG(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(id);
     if (obj != 0)
     {
-        const ECBase::ECString *p;
         if (obj->AsObject() != 0)
         {
-            p = &obj->AsObject()->tagText;
+            s = obj->AsObject()->tagText;
         }
         else if (obj->objectType == 4)
         {
-            p = &(obj->AsArea())->tag;
+            s = obj->AsArea()->tag;
         }
         else if (obj->objectType == 3)
         {
-            p = &(obj->AsModule())->tag;
+            s = obj->AsModule()->tag;
         }
         else if (obj->objectType == 0x11)
         {
             MapLocation *h = obj->AsMapLocation();
-            p = h->tag.Get();
+            s = *h->tag.Get();
         }
-        else
-            goto push;
-        s = *p;
     }
-push:
     if (g_pVirtualMachine->StackPushString(&s) == 0)
         return Scripting::VMError::StackOverflow;
     return 0;
@@ -9573,41 +9568,33 @@ int CVirtualMachineCommands::GETCURRENTEFFECT(int, int)
     CGameEffect *b = 0;
     CScriptEvent *ev = 0;
     CGameObject *o = g_clientExoApp->GetGameObjectById(selfId);
-    if (o == 0)
-        goto done;
-    if (o->AsObject() != 0)
+    if (o != 0)
     {
-        CCObject *p = o->AsObject();
-        if (p == 0)
-            goto done;
-        ev = p->currentScriptEvent;
-    }
-    else
-    {
-        if (o->objectType == 4)
+        if (o->AsObject() != 0)
+        {
+            CCObject *p = o->AsObject();
+            if (p != 0)
+                ev = p->currentScriptEvent;
+        }
+        else if (o->objectType == 4)
         {
             CCArea *p = o->AsArea();
-            if (p == 0)
-                goto done;
-            ev = p->currentEvent;
+            if (p != 0)
+                ev = p->currentEvent;
         }
-        else
+        else if (o->objectType == 3)
         {
-            if (o->objectType != 3)
-                goto done;
             CCModule *p = o->AsModule();
-            if (p == 0)
-                goto done;
-            ev = p->currentEvent;
+            if (p != 0)
+                ev = p->currentEvent;
+        }
+        if (ev != 0)
+        {
+            int t = ev->type;
+            if (t == 0x21 || t == 0x22)
+                b = ev->GetAttachedEffect(0);
         }
     }
-    if (ev != 0)
-    {
-        int t = ev->type;
-        if (t == 0x21 || t == 0x22)
-            b = ev->GetAttachedEffect(0);
-    }
-done:
     int r = g_pVirtualMachine->StackPushEngineStructure(StructureKind::Effect, b);
     return r ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -10383,14 +10370,11 @@ int CVirtualMachineCommands::SETPROJECTILEIMPACTEVENT(int, int)
     if (g_pVirtualMachine->StackPopEngineStructure(StructureKind::Event, &ev) == 0)
         return Scripting::VMError::StackUnderflow;
     CProjectile *p = g_clientExoApp->GetProjectileById(id);
-    if (p != 0)
+    if (p != 0 && ev != 0)
     {
-        if (ev == 0)
-            goto done;
         CScriptEvent *copy = new CScriptEvent(*ev);
         p->impactEvent = copy;
     }
-done:
     if (ev != 0)
         delete ev;
     return 0;
@@ -13120,23 +13104,19 @@ int CVirtualMachineCommands::TOSTRING(int, int)
         CGameObject *o = g_clientExoApp->GetGameObjectById(v.value.i);
         if (o)
         {
-            const wchar_t *p;
             if (o->AsObject())
             {
                 CCObject *info = o->AsObject();
-                p = info->tagText.c_str();
+                s.Assign(info->tagText.c_str());
             }
             else
             {
                 s.Assign(L"OBJECT_INVALID");
-                goto push;
             }
-            s.Assign(p);
         }
     }
     else
         s.Assign(L"(can not cast variable to string)");
-push:
     if (!g_pVirtualMachine->StackPushString(&s))
         return Scripting::VMError::StackOverflow;
     return 0;
@@ -13480,14 +13460,9 @@ int CVirtualMachineCommands::GETITEMINEQUIPSLOT(int, int argc)
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     int result = DAT_00B5940C; // OBJECT_INVALID (-1)
     bool ok = objects->GetGameObject(objId, &gameObj);
-    if (ok != DAT_00B59409) // DAT_00B59409 = 0 (success)
-        goto end;
+    CCCreature *body;
+    if (ok == DAT_00B59409 && (body = gameObj->GetCreature()) != 0 && body->equipment.Get() != 0)
     {
-        CCCreature *body = gameObj->GetCreature();
-        if (body == 0)
-            goto end;
-        if (body->equipment.Get() == 0)
-            goto end;
         CCItem *item = 0;
         if (type == ScriptConst::INVENTORY_SLOT_MAIN)
         {
@@ -13504,14 +13479,10 @@ int CVirtualMachineCommands::GETITEMINEQUIPSLOT(int, int argc)
             slotAndSet[1] = slot;
             ItemLocationKey key2(slotAndSet);
             item = body->equipment.Get()->GetItemAt(key2);
-            if (item == 0)
-                goto end;
         }
-        if (item->defaultAmmo.Get() != 0)
-            goto end;
-        result = item->CGameObject_data.Get();
+        if (item != 0 && item->defaultAmmo.Get() == 0)
+            result = item->CGameObject_data.Get();
     }
-end:
     return g_pVirtualMachine->StackPushObject(result) ? 0 : VMError::StackOverflow;
 }
 
