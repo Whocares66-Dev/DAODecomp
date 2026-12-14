@@ -256,7 +256,7 @@ void Graphics::MaterialObjectInstance::SetInstanceOverride(MaterialObjectInstanc
         p = instance;
     }
     clearOverrideAfterRender = c;
-    inst44 = p;
+    instanceOverride = p;
 }
 
 // FUNCTION: 0x004F28A0 ECBase::ECDynArray<Math::VectorUA4f>::At
@@ -355,7 +355,7 @@ void Graphics::MaterialObjectInstance::VisitResources(Graphics::MemoryFootprintT
         semantic->NotifyPasses(sink);
     if (semanticOverride.first)
         semanticOverride.first->NotifyPasses(sink);
-    MaterialObjectInstance *instance = inst44;
+    MaterialObjectInstance *instance = instanceOverride;
     if (instance)
         instance->VisitResources(sink);
     for (TextureMap::Iterator i = textureParameters.Begin(); i.valid; textureParameters.Next(i))
@@ -966,7 +966,7 @@ void Graphics::MaterialPassStateArray::Resize(unsigned int count)
 // FUNCTION: 0x004F5080
 Graphics::MaterialObjectInstance::MaterialObjectInstance(
     Multithreading::SynchSafePointer<MaterialObject> *material_object)
-    : materialObject(0), semantic(0), flag10(1), passBlocks(0), inst44(0), clearOverrideAfterRender(0),
+    : materialObject(0), semantic(0), flag10(1), passBlocks(0), instanceOverride(0), clearOverrideAfterRender(0),
       textureParameters(Multithreading::SynchSafePointer<Graphics::Texture>(0))
 {
     SetMaterialObject(material_object);
@@ -1054,9 +1054,9 @@ void Graphics::MaterialStateOverride::Apply()
 // FUNCTION: 0x004F5840
 bool Graphics::MaterialObjectInstance::Render(Batch *batch, Renderer::RenderContext *context, int instanceCount)
 {
-    if (inst44 != 0)
+    if (instanceOverride != 0)
     {
-        bool r = inst44->Render(batch, context, instanceCount);
+        bool r = instanceOverride->Render(batch, context, instanceCount);
         if (clearOverrideAfterRender == 1)
             SetInstanceOverride(0, 0);
         return r;

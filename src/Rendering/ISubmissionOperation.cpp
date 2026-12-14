@@ -31,8 +31,8 @@
 
 static inline Graphics::MaterialTechnique *GetTechnique(Graphics::MaterialObjectInstance *material)
 {
-    if (material->inst44)
-        return material->inst44->ResolveShader();
+    if (material->instanceOverride)
+        return material->instanceOverride->ResolveShader();
     if (material->semanticOverride.first)
         return material->semanticOverride.first->GetTechnique();
     return material->semantic->GetTechnique();
@@ -51,7 +51,7 @@ namespace Graphics
 {
 inline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
 {
-    MaterialObjectInstance *n = p->inst44;
+    MaterialObjectInstance *n = p->instanceOverride;
     if (!n)
         return false;
     p = n;
@@ -557,9 +557,9 @@ static inline bool TryResolveNextTechnique(bool lastNode, Graphics::IRenderableN
 {
     if (!lastNode)
     {
-        if (!material->inst44)
+        if (!material->instanceOverride)
             return false;
-        nextTechnique = material->inst44->ResolveShader();
+        nextTechnique = material->instanceOverride->ResolveShader();
     }
     else
     {

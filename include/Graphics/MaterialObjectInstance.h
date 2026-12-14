@@ -182,8 +182,8 @@ class MaterialObjectInstance : public IMemoryFootprint
                       unsigned int index); // 0x004F4AC0 (pass: PreparePassBlock's and Apply's)
     void SetTextureParameter(const ECBase::ECString &name,
                              const ECBase::ECString &resourceName); // 0x004F5CE0
-    Graphics::MaterialTechnique *ResolveShader();                   // 0x0046F6D0 (ecx only: follows inst44 to the last
-                                                                    // instance, then its technique)
+    Graphics::MaterialTechnique *ResolveShader(); // 0x0046F6D0 (ecx only: follows instanceOverride to the last
+                                                  // instance, then its technique)
     void SetTextureParameterFromHandle(const ECBase::ECString *,
                                        Multithreading::SynchSafePointer<Texture> *); // 0x004F5D80 (a SynchSafePointer*)
     void CopyParametersFrom(MaterialObjectInstance *source); // 0x004F5E30 (Object::TakeOverFrom 0x0054E180)
@@ -201,8 +201,8 @@ class MaterialObjectInstance : public IMemoryFootprint
     // default-constructed (the constructor zeroes both before the EH state of
     // +0x4C, 0x004F50DD)
     std::pair<MaterialSemantic *, int> semanticOverride;
-    MaterialObjectInstance *inst44; // +0x44 (SetInstanceOverride 0x004F2830)
-    int clearOverrideAfterRender;   // +0x48 (SetInstanceOverride 0x004F2830)
+    MaterialObjectInstance *instanceOverride; // +0x44 (SetInstanceOverride 0x004F2830)
+    int clearOverrideAfterRender;             // +0x48 (SetInstanceOverride 0x004F2830)
     Map<unsigned int, Multithreading::SynchSafePointer<Texture> > textureParameters; // +0x4C (0x004F50FD)
     Map<unsigned int, Vector4ArrayProvider *> vector4ArrayProviders;                 // +0x64
     Map<unsigned int, Vector4Provider *> vector4Providers;                           // +0x78
