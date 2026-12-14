@@ -35,8 +35,7 @@ double AttributeTable::GetNumber()
 
 Messages::Observable *AttributeTable::GetObservable()
 {
-    __assume(this != 0);
-    return this;
+    return ObserverNotification::GetObservable();
 }
 
 template ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<

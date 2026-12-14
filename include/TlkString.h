@@ -212,8 +212,7 @@ void *Attribute<TlkString, L, S, N>::CreateMemberIterator()
 template <template <class> class L, template <class> class S, class N>
 Messages::Observable *Attribute<TlkString, L, S, N>::GetObservable()
 {
-    __assume(this != 0);
-    return static_cast<Messages::Observable *>(this);
+    return N::GetObservable();
 }
 
 template <template <class> class L, template <class> class S, class N> void *Attribute<TlkString, L, S, N>::GetOwner()

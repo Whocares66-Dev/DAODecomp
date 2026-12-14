@@ -785,8 +785,7 @@ void *Attribute<T, L, S, N>::CreateMemberIterator()
 template <class T, template <class> class L, template <class> class S, class N>
 Messages::Observable *Attribute<T, L, S, N>::GetObservable()
 {
-    __assume(this != 0);
-    return this;
+    return N::GetObservable();
 }
 
 template <class T, template <class> class L, template <class> class S, class N> void *Attribute<T, L, S, N>::GetOwner()
@@ -963,8 +962,7 @@ void *Attribute<ECBase::ECDynArray<E>, L, S, N>::CreateMemberIterator()
 template <class E, template <class> class L, template <class> class S, class N>
 Messages::Observable *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetObservable()
 {
-    __assume(this != 0);
-    return this;
+    return N::GetObservable();
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
@@ -1134,8 +1132,7 @@ void *Attribute<ECBase::ECString, L, S, N>::CreateMemberIterator()
 template <template <class> class L, template <class> class S, class N>
 Messages::Observable *Attribute<ECBase::ECString, L, S, N>::GetObservable()
 {
-    __assume(this != 0);
-    return this;
+    return N::GetObservable();
 }
 
 template <template <class> class L, template <class> class S, class N>
