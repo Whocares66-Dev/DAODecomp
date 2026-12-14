@@ -8,6 +8,8 @@
 #include "ECResMan/ResourceSource.h"
 #include "Resources.h"
 #include "Gff4/FieldTypeCode.h"
+#include "Gff4/FieldIds.h"
+#include "Game/ScriptConstants.h"
 
 template __forceinline void std::vector<unsigned int>::push_back(const unsigned int &value);
 
@@ -244,8 +246,8 @@ void WorldDatabase::CreateIdPools()
 // FUNCTION: 0x004D5A20
 void WorldDatabase::IdPool::Save(Gff4::BlockRef *writer, unsigned int group)
 {
-    writer->SetUInt32(0x4075, group);
-    writer->SetUInt32(0x4076, this->lastGiven);
+    writer->SetUInt32(Gff4::FieldId::SavegameWorldDBIDgroup, group);
+    writer->SetUInt32(Gff4::FieldId::SavegameWorldDBLastID, this->lastGiven);
 }
 
 // From src/Resources/0x004D5A50_Resources_FindNoWait.cpp
@@ -282,7 +284,7 @@ void WorldDatabase::WriteToSave(Gff4::BlockRef *saveRef)
     Gff4::BlockRef temp;
     if (saveRef->block != 0)
     {
-        saveRef->GetStructListField(&list, 0x4074);
+        saveRef->GetStructListField(&list, Gff4::FieldId::SavegameWorldDatabase);
         if (list.block != 0)
         {
             list.ResizeList(3);
@@ -316,7 +318,7 @@ Resources Resources::Find(const ECBase::ECString &name, unsigned int mode)
 // FUNCTION: 0x004D5CD0
 void WorldDatabase::IdPool::Load(Gff4::BlockRef *saveStruct)
 {
-    unsigned int v = saveStruct->GetRawDword(0x4076, this->lastGiven);
+    unsigned int v = saveStruct->GetRawDword(Gff4::FieldId::SavegameWorldDBLastID, this->lastGiven);
     if (v < this->last && v >= this->first)
     {
         this->lastGiven = v;
@@ -330,7 +332,7 @@ void WorldDatabase::ReadFromSave(Gff4::BlockRef *saveRef)
     if (saveRef->block != 0)
     {
         Gff4::BlockRef list;
-        saveRef->GetStructListField(&list, 0x4074);
+        saveRef->GetStructListField(&list, Gff4::FieldId::SavegameWorldDatabase);
         if (list.block != 0)
         {
             unsigned int count = list.GetListCount();
@@ -342,7 +344,7 @@ void WorldDatabase::ReadFromSave(Gff4::BlockRef *saveRef)
                 {
                     Gff4::BlockRef buf;
                     Gff4::BlockRef element = *list.GetStructListElement(&buf, index);
-                    unsigned int type = element.GetRawDword(0x4075, tmp);
+                    unsigned int type = element.GetRawDword(Gff4::FieldId::SavegameWorldDBIDgroup, tmp);
                     if (type == 1)
                     {
                         idPools[1]->Load(&element);
@@ -486,8 +488,8 @@ bool WorldDatabase::GetObjectIds(std::vector<unsigned int> &outIds)
 int WorldDatabase::IdPool::DefineSaveStruct(Gff4::RootedFile *r)
 {
     Gff4::Template local(0x45424457);
-    AddField(local, 0x4075, Gff4::kFieldTypeUint32);
-    AddField(local, 0x4076, Gff4::kFieldTypeUint32);
+    AddField(local, Gff4::FieldId::SavegameWorldDBIDgroup, Gff4::kFieldTypeUint32);
+    AddField(local, Gff4::FieldId::SavegameWorldDBLastID, Gff4::kFieldTypeUint32);
     return r->AddTemplate(&local);
 }
 
@@ -496,7 +498,7 @@ int WorldDatabase::IdPool::DefineSaveStruct(Gff4::RootedFile *r)
 void WorldDatabase::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     unsigned int v = IdPool::DefineSaveStruct(registry);
-    templ->AddField(0x4074, Gff4::FieldType(v | 0xc0000000));
+    templ->AddField(Gff4::FieldId::SavegameWorldDatabase, Gff4::FieldType(v | 0xc0000000));
 }
 
 // From src/World/0x004D65A0_WorldDatabase_WorldDatabase.cpp

@@ -12705,7 +12705,8 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
             Gff4::BlockRef list;
             SaveGame *save = g_clientExoApp->saveGame;
             Gff4::BlockRef root = save->GetPlayerCharCharStruct();
-            if (root.block && (root.GetStructFieldRef(&list, 0x4236), list.block) && list.GetListCount() > 0)
+            if (root.block && (root.GetStructFieldRef(&list, Gff4::FieldId::SavegamePlayerMorph), list.block) &&
+                list.GetListCount() > 0)
             {
                 unsigned int count = list.GetListCount();
                 unsigned char *data = new unsigned char[count];

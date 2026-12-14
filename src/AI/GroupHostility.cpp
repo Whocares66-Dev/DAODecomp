@@ -17,6 +17,7 @@
 #include "CCModule.h"
 #include "ECBase/ECString.h"
 #include "CCObject.h"
+#include "Gff4/FieldIds.h"
 
 // From src/AI/0x0064B570_HostilityRow_HostilityRow.cpp
 // FUNCTION: 0x0064B570
@@ -66,8 +67,8 @@ void HostilityRow::Save(Gff4::BlockRef *block)
     if (block->block)
     {
         Gff4::BlockRef local;
-        block->SetUInt32(0x4043, groupId);
-        block->GetStructFieldRef(&local, 0x4044);
+        block->SetUInt32(Gff4::FieldId::SavegameGroupID, groupId);
+        block->GetStructFieldRef(&local, Gff4::FieldId::SavegameGroupHostiles);
         if (local.block)
         {
             unsigned int count = groups ? groups->size() : 0;
@@ -284,7 +285,7 @@ void GroupHostility::SaveHostility(Gff4::BlockRef *saveStruct)
     Gff4::BlockRef elem;
     if (saveStruct->block != 0)
     {
-        saveStruct->GetStructListField(&local, 0x4042);
+        saveStruct->GetStructListField(&local, Gff4::FieldId::SavegameGroupList);
         if (local.block != 0)
         {
             v = hostility;
@@ -380,9 +381,9 @@ void HostilityRow::Load(Gff4::BlockRef *r)
 {
     if (r->block != 0)
     {
-        groupId = r->GetUInt32(0x4043, groupId);
+        groupId = r->GetUInt32(Gff4::FieldId::SavegameGroupID, groupId);
         Gff4::BlockRef sub;
-        r->GetStructFieldRef(&sub, 0x4044);
+        r->GetStructFieldRef(&sub, Gff4::FieldId::SavegameGroupHostiles);
         if (sub.block != 0)
         {
             Gff4::BlockRef *list = &sub;
@@ -405,8 +406,8 @@ void HostilityRow::Load(Gff4::BlockRef *r)
 // FUNCTION: 0x0064BDA0
 void HostilityRow::DefineSaveStruct(Gff4::Template *schema, Gff4::RootedFile * /*file*/)
 {
-    schema->AddField(0x4043, Gff4::FieldType(Gff4::kFieldTypeUint32));
-    schema->AddField(0x4044, Gff4::FieldType(0x80000004));
+    schema->AddField(Gff4::FieldId::SavegameGroupID, Gff4::FieldType(Gff4::kFieldTypeUint32));
+    schema->AddField(Gff4::FieldId::SavegameGroupHostiles, Gff4::FieldType(0x80000004));
 }
 
 // FUNCTION: 0x0064BDE0
@@ -585,7 +586,7 @@ void GroupHostility::Save(Gff4::Template *parent, Gff4::RootedFile *file)
 {
     Gff4::Template local(0x31474d47);
     HostilityRow::DefineSaveStruct(&local, file);
-    AddField(*parent, 0x4042, file->AddTemplate(&local) | 0xc0000000);
+    AddField(*parent, Gff4::FieldId::SavegameGroupList, file->AddTemplate(&local) | 0xc0000000);
 }
 
 // FUNCTION: 0x0064C310
@@ -594,7 +595,7 @@ void GroupHostility::Load(Gff4::BlockRef &saveReader)
     if (saveReader.block != 0)
     {
         Gff4::BlockRef local;
-        saveReader.GetStructListField(&local, 0x4042);
+        saveReader.GetStructListField(&local, Gff4::FieldId::SavegameGroupList);
         if (local.block != 0)
         {
             ECBase::ECDynArray<HostilityRow *> *v = hostility;

@@ -13,6 +13,7 @@
 #include "Gff4/Template.h"
 #include "EffectsManager.h"
 #include <stddef.h>
+#include "Gff4/FieldIds.h"
 
 inline const ECBase::ECDynArray<CGameEffect *> &EffectList::GetEffects()
 {
@@ -33,7 +34,7 @@ ILodRecycler::ILodRecycler()
 // FUNCTION: 0x00A64630
 bool EffectsHolder::HasEffectListField(Gff4::BlockRef *saveStruct)
 {
-    return saveStruct->HasField(0x40ef);
+    return saveStruct->HasField(Gff4::FieldId::SavegameEffectList);
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
@@ -196,7 +197,7 @@ void EffectList::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4:
     if (blockRef->block != 0)
     {
         Gff4::BlockRef listBlock;
-        blockRef->GetStructListField(&listBlock, 0x40ef);
+        blockRef->GetStructListField(&listBlock, Gff4::FieldId::SavegameEffectList);
         if (listBlock.block != 0)
         {
             unsigned int count = listBlock.GetListCount();
@@ -252,7 +253,7 @@ void EffectList::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4:
 void __cdecl EffectsHolder::AddEffectListField(Gff4::Template *schema, Gff4::RootedFile *builder)
 {
     unsigned int effectStruct = CGameEffect::DefineSaveStruct(builder);
-    schema->AddField(0x40ef, Gff4::FieldType(effectStruct | 0xc0000000));
+    schema->AddField(Gff4::FieldId::SavegameEffectList, Gff4::FieldType(effectStruct | 0xc0000000));
 }
 
 // FUNCTION: 0x00A64D10
@@ -304,7 +305,7 @@ void EffectList::WriteToSave(Gff4::BlockRef *saveStruct)
     const ECBase::ECDynArray<CGameEffect *> &allEffects = GetEffects();
     const unsigned int total = allEffects.size();
     Gff4::BlockRef list;
-    saveStruct->GetStructListField(&list, 0x40ef);
+    saveStruct->GetStructListField(&list, Gff4::FieldId::SavegameEffectList);
     if (!list.block)
         return;
 

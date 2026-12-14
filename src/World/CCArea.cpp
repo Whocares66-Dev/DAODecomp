@@ -2974,7 +2974,7 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
 
     if (saveStructPtr->block)
     {
-        list = *saveStructPtr->GetStructListField(&temp, 0x3e8a);
+        list = *saveStructPtr->GetStructListField(&temp, Gff4::FieldId::SavegameAreaPlaceables);
         if (list.block)
         {
             unsigned int count = list.GetListCount();
@@ -2983,7 +2983,7 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
                 item = *list.GetStructListElement(&temp, i);
                 if (!item.block)
                     continue;
-                int id = item.GetRawDword(0x17, ~0u);
+                int id = item.GetRawDword(Gff4::FieldId::ObjectID, ~0u);
                 CCPlaceable *placeable = new CCPlaceable(id);
                 if (!placeable)
                     continue;

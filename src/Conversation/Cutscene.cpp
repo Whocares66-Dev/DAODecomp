@@ -5178,7 +5178,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
 // FUNCTION: 0x007DC0D0
 EC::Cutscene::Actor::ActionSpeakLine::ActionSpeakLine(Gff4::StructReader *reader, Actor *owner) : Action(reader, owner)
 {
-    reader->GetLocalisedString(0x16, LocString()).CopyTo(&text);
+    reader->GetLocalisedString(Gff4::FieldId::Text, LocString()).CopyTo(&text);
     const wchar_t *projectName;
     Gff4::TemplateView view;
     {
@@ -5547,7 +5547,7 @@ EC::Cutscene::Actor::ActionAnimateFace::ActionAnimateFace(Gff4::StructReader *gf
 {
 
     Gff4::StructReader *reader = gffStruct;
-    reader->GetLocalisedString(0x16, LocString()).CopyTo(&loc68);
+    reader->GetLocalisedString(Gff4::FieldId::Text, LocString()).CopyTo(&loc68);
     {
         unsigned long id = loc68.stringId;
         wsB = ECBase::ECString(id, 0) + L"_m";

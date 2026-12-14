@@ -30,6 +30,7 @@
 #include "CAppearance.h"
 #include "DeathblowParams.h"
 #include "CSSubActionHandler.h"
+#include "Gff4/FieldIds.h"
 
 // ScriptCommand.cpp owns ChunkPool<Command>::Grow (0x006744E0).
 extern template bool ChunkPool<Command>::Grow(unsigned int);
@@ -785,18 +786,18 @@ int Command::Write(CResGFF *gff, unsigned int *parentStruct, Gff4::BlockRef &str
     Gff4::BlockRef *blk = &structRef;
     if (blk->block != 0)
     {
-        blk->SetUInt8(0x4152, type);
-        blk->SetUInt16(0x4153, sequence);
+        blk->SetUInt8(Gff4::FieldId::SavegameCommandCommandid, type);
+        blk->SetUInt16(Gff4::FieldId::SavegameCommandID, sequence);
         unsigned char temp = (unsigned char)isStatic;
-        blk->SetUInt8(0x4154, temp);
-        if (blk->HasField(0x4156))
+        blk->SetUInt8(Gff4::FieldId::SavegameCommandStatic, temp);
+        if (blk->HasField(Gff4::FieldId::SavegameCommandPlayerIssued))
         {
             temp = (unsigned char)playerIssued;
-            blk->SetUInt8(0x4156, temp);
+            blk->SetUInt8(Gff4::FieldId::SavegameCommandPlayerIssued, temp);
         }
         if (data != 0)
         {
-            Gff4::BlockRef local = blk->GetStructField(0x4155);
+            Gff4::BlockRef local = blk->GetStructField(Gff4::FieldId::SavegameCommandData);
             if (local.block != 0)
             {
                 data->WriteToSave(0, 0, &local);
@@ -857,16 +858,16 @@ ECBase::ECString Command::GetIconName()
 // FUNCTION: 0x00743C70
 void SubAction::Write(Gff4::BlockRef *structRef)
 {
-    structRef->SetUInt32(0x415b, type);
+    structRef->SetUInt32(Gff4::FieldId::SavegameSubactionID, type);
     unsigned char b = uninterruptible;
-    structRef->SetUInt8(0x415c, b);
+    structRef->SetUInt8(Gff4::FieldId::SavegameSubactionCoreSubaction, b);
     b = (unsigned char)savedField415D;
-    structRef->SetUInt8(0x415d, b);
-    structRef->SetInt32(0x415e, elapsedMs);
-    structRef->SetInt32(0x415f, savedField415F);
-    structRef->SetInt32(0x4160, durationMs);
-    structRef->SetInt32(0x4161, startDelayMs);
-    Gff4::BlockRef buf = structRef->GetStructField(0x4162);
+    structRef->SetUInt8(Gff4::FieldId::SavegameSubactionCoreInterruptable, b);
+    structRef->SetInt32(Gff4::FieldId::SavegameSubactionTimeIndex, elapsedMs);
+    structRef->SetInt32(Gff4::FieldId::SavegameSubactionLastTimeIndex, savedField415F);
+    structRef->SetInt32(Gff4::FieldId::SavegameSubactionLength, durationMs);
+    structRef->SetInt32(Gff4::FieldId::SaveNameSubactionStartTime, startDelayMs);
+    Gff4::BlockRef buf = structRef->GetStructField(Gff4::FieldId::SavegameSubactionData);
     if (data != 0)
     {
         bool bl;
@@ -894,9 +895,9 @@ void CurrentActionQueue::WriteBlank(Gff4::BlockRef *structRef)
 {
     Gff4::BlockRef list;
     Gff4::BlockRef *ref = structRef;
-    Gff4::Handle commandRef = ref->GetReferenceField(0x4150);
+    Gff4::Handle commandRef = ref->GetReferenceField(Gff4::FieldId::SavegameCurrentCommand);
     commandRef.SetReferenceNull();
-    ref->GetStructListField(&list, 0x415a);
+    ref->GetStructListField(&list, Gff4::FieldId::SavegameSubactionList);
     if (list.block != 0)
     {
         list.ResizeList(0);
@@ -1230,17 +1231,17 @@ int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruc
     {
         Gff4::BlockRef *blk = &gffStruct;
         def = 0;
-        SetType(blk->GetUInt8(0x4152, def));
+        SetType(blk->GetUInt8(Gff4::FieldId::SavegameCommandCommandid, def));
         def = 0;
-        int v = blk->GetUInt8(0x4154, def);
+        int v = blk->GetUInt8(Gff4::FieldId::SavegameCommandStatic, def);
         isStatic = v;
-        if (blk->HasField(0x4156))
+        if (blk->HasField(Gff4::FieldId::SavegameCommandPlayerIssued))
         {
             def = 0;
-            int issued = blk->GetUInt8(0x4156, def);
+            int issued = blk->GetUInt8(Gff4::FieldId::SavegameCommandPlayerIssued, def);
             playerIssued = issued;
         }
-        Gff4::BlockRef child = blk->GetStructField(0x4155);
+        Gff4::BlockRef child = blk->GetStructField(Gff4::FieldId::SavegameCommandData);
         if (child.block == 0)
         {
             return true;
@@ -1284,16 +1285,16 @@ int Command::Read(CResGFF *dataNode, unsigned int *key, Gff4::BlockRef &gffStruc
 // FUNCTION: 0x00744FC0
 int SubAction::Read(Gff4::BlockRef *gffStruct)
 {
-    type = gffStruct->GetUInt32(0x415b, type);
+    type = gffStruct->GetUInt32(Gff4::FieldId::SavegameSubactionID, type);
     unsigned char b = uninterruptible;
-    uninterruptible = gffStruct->GetUInt8(0x415c, b) != 0;
+    uninterruptible = gffStruct->GetUInt8(Gff4::FieldId::SavegameSubactionCoreSubaction, b) != 0;
     b = (unsigned char)savedField415D;
-    savedField415D = gffStruct->GetUInt8(0x415d, b);
-    elapsedMs = gffStruct->GetInt32(0x415e, elapsedMs);
-    savedField415F = gffStruct->GetInt32(0x415f, savedField415F);
-    durationMs = gffStruct->GetInt32(0x4160, durationMs);
-    startDelayMs = gffStruct->GetInt32(0x4161, startDelayMs);
-    Gff4::BlockRef buf = gffStruct->GetStructField(0x4162);
+    savedField415D = gffStruct->GetUInt8(Gff4::FieldId::SavegameSubactionCoreInterruptable, b);
+    elapsedMs = gffStruct->GetInt32(Gff4::FieldId::SavegameSubactionTimeIndex, elapsedMs);
+    savedField415F = gffStruct->GetInt32(Gff4::FieldId::SavegameSubactionLastTimeIndex, savedField415F);
+    durationMs = gffStruct->GetInt32(Gff4::FieldId::SavegameSubactionLength, durationMs);
+    startDelayMs = gffStruct->GetInt32(Gff4::FieldId::SaveNameSubactionStartTime, startDelayMs);
+    Gff4::BlockRef buf = gffStruct->GetStructField(Gff4::FieldId::SavegameSubactionData);
     if (buf.block != 0)
     {
         if (data == 0)
@@ -1311,7 +1312,7 @@ void CurrentActionQueue::Write(Gff4::BlockRef *gffStruct)
     Gff4::BlockRef *target = gffStruct;
     {
         bool keep = false;
-        Gff4::Handle commandRef = target->GetReferenceField(0x4150);
+        Gff4::Handle commandRef = target->GetReferenceField(Gff4::FieldId::SavegameCurrentCommand);
         if (command != 0)
         {
             commandRef.AllocateReferenced();
@@ -1328,7 +1329,7 @@ void CurrentActionQueue::Write(Gff4::BlockRef *gffStruct)
     }
     Gff4::BlockRef list;
     Gff4::BlockRef out;
-    target->GetStructListField(&list, 0x415a);
+    target->GetStructListField(&list, Gff4::FieldId::SavegameSubactionList);
     if (list.block != 0)
     {
         unsigned int count = subActions.size();
@@ -1838,11 +1839,11 @@ applyDeathblow:
 int __cdecl Command::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
     Gff4::Template t(0x31444d43);
-    AddField(t, 0x4152, Gff4::kFieldTypeUint8);
-    AddField(t, 0x4153, Gff4::kFieldTypeUint16);
-    AddField(t, 0x4154, Gff4::kFieldTypeUint8);
-    AddField(t, 0x4156, Gff4::kFieldTypeUint8);
-    AddField(t, 0x4155, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
+    AddField(t, Gff4::FieldId::SavegameCommandCommandid, Gff4::kFieldTypeUint8);
+    AddField(t, Gff4::FieldId::SavegameCommandID, Gff4::kFieldTypeUint16);
+    AddField(t, Gff4::FieldId::SavegameCommandStatic, Gff4::kFieldTypeUint8);
+    AddField(t, Gff4::FieldId::SavegameCommandPlayerIssued, Gff4::kFieldTypeUint8);
+    AddField(t, Gff4::FieldId::SavegameCommandData, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
     return builder->AddTemplate(&t);
 }
 
@@ -1850,14 +1851,14 @@ int __cdecl Command::BuildSaveTemplate(Gff4::RootedFile *builder)
 int __cdecl SubAction::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
     Gff4::Template t(0x31434153);
-    AddField(t, 0x415b, Gff4::kFieldTypeUint32);
-    AddField(t, 0x415c, Gff4::kFieldTypeUint8);
-    AddField(t, 0x415d, Gff4::kFieldTypeUint8);
-    AddField(t, 0x415e, Gff4::kFieldTypeSint32);
-    AddField(t, 0x415f, Gff4::kFieldTypeSint32);
-    AddField(t, 0x4160, Gff4::kFieldTypeSint32);
-    AddField(t, 0x4161, Gff4::kFieldTypeSint32);
-    AddField(t, 0x4162, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
+    AddField(t, Gff4::FieldId::SavegameSubactionID, Gff4::kFieldTypeUint32);
+    AddField(t, Gff4::FieldId::SavegameSubactionCoreSubaction, Gff4::kFieldTypeUint8);
+    AddField(t, Gff4::FieldId::SavegameSubactionCoreInterruptable, Gff4::kFieldTypeUint8);
+    AddField(t, Gff4::FieldId::SavegameSubactionTimeIndex, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameSubactionLastTimeIndex, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameSubactionLength, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SaveNameSubactionStartTime, Gff4::kFieldTypeSint32);
+    AddField(t, Gff4::FieldId::SavegameSubactionData, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
     return builder->AddTemplate(&t);
 }
 
@@ -1870,8 +1871,8 @@ void SubAction::SetStartDelayMs(int value)
 int __cdecl CurrentActionQueue::BuildSaveTemplate(Gff4::RootedFile *builder)
 {
     Gff4::Template tmpl(0x31514143);
-    AddField(tmpl, 0x4150, Command::BuildSaveTemplate(builder) | 0x60000000);
-    AddField(tmpl, 0x415a, SubAction::BuildSaveTemplate(builder) | 0xc0000000);
+    AddField(tmpl, Gff4::FieldId::SavegameCurrentCommand, Command::BuildSaveTemplate(builder) | 0x60000000);
+    AddField(tmpl, Gff4::FieldId::SavegameSubactionList, SubAction::BuildSaveTemplate(builder) | 0xc0000000);
     return builder->AddTemplate(&tmpl);
 }
 
@@ -2150,7 +2151,7 @@ int CurrentActionQueue::Read(Gff4::BlockRef *structRef)
 {
     Gff4::BlockRef *source = structRef;
     Gff4::BlockRef list;
-    Gff4::Handle reference = source->GetReferenceField(0x4150);
+    Gff4::Handle reference = source->GetReferenceField(Gff4::FieldId::SavegameCurrentCommand);
     if (!reference.IsReferenceNull())
     {
         Gff4::BlockRef resolved = reference.ResolveReference();
@@ -2169,7 +2170,7 @@ int CurrentActionQueue::Read(Gff4::BlockRef *structRef)
         }
     }
 
-    source->GetStructListField(&list, 0x415a);
+    source->GetStructListField(&list, Gff4::FieldId::SavegameSubactionList);
     if (list.block != 0)
     {
         CSSubActionHandler *subHandler = g_clientExoApp->aiMaster->subActionHandler;
