@@ -309,3 +309,27 @@ compared with daocheck and with the compiler's listing; each change below moves 
 | IndoorStreamPolicy.cpp | `inline __declspec(noinline) LocString::LocString(const LocString &)` and its emitter | the copy constructor is only emitted through the emitter; its own caller in this unit is not identified |
 | World.cpp | `template __declspec(noinline) ... CollisionOutputParameter>::empty() const` | RaycastObjectIds 0x00648FC0 240 vs 234 |
 | WorldDatabase.cpp | `template __forceinline ... std::vector<unsigned int>::push_back` | GetObjectIds 0x004D5F00 108 vs 198 |
+## Fesl member-pointer model (`#pragma pointers_to_members(full_generality, multiple_inheritance)`)
+
+Sites: src/ThirdParty_Fesl/ConnectionManagerImpl.cpp (two, before the ConnectionState7..13 request builders),
+UserManagerImpl.cpp (before FUN_00443B80), FeslCore.cpp (before ServiceHubImpl::FUN_00428900; ConnectFesl 0x00428940
+and StartTheaterLookup 0x00430210 need it).
+
+- Exe: member pointers of these receivers are 8 bytes (function, this-adjust). TransactorImpl::SendRequest 0x00433700
+  ends `ret 0x18` (six argument words, the member pointer is two of them). It stores the function word and the
+  adjust word into the callback storage. FUN_00443B80 writes exactly two storage words (`mov [..],ebx` = 0x004438B0,
+  `mov [..],ebp` = 0). The thunk FUN_00431FA0 loads `ecx = [cb+0xC] + [cb+4]` and calls `[cb+8]`: that is a
+  multiple-inheritance member-pointer call.
+- Not caused by an incomplete class: VC8 gives a member pointer formed on an incomplete class the general 16-byte
+  form, which keeps that form after the class is completed. That is four storage words and `ret 0x20`.
+- `class __multiple_inheritance UserManagerImpl` is rejected (C2292: the class is single inheritance).
+- `/vmg /vmm` for the whole unit fixes FUN_00443B80 but changes FUN_004432C0 and FUN_00443630, which use
+  UserManagerListener member pointers (single inheritance in the exe).
+- A pragma moved to the top of UserManagerImpl.cpp also changes those two functions.
+- An empty second base (`class D : public A, public Empty`) gives exactly the exe's picture in VC8: the same layout
+  (members still at +4) and 8-byte member pointers. AchievementManagerImpl and TelemetryManagerImpl get 8-byte member
+  pointers from their real listener bases and need no pragma.
+- Removed by: the real second (empty, vptr-less) base of UserManagerImpl, of ConnectionStateHandler or its handlers,
+  and of ServiceHubImpl. Fesl has no RTTI, so the exe does not name it. FUN_00431FA0's `volatile` parameter models the
+  same call. Writing it as a member-pointer call through an existing multiple-inheritance class gives 30 bytes
+  against 26.
