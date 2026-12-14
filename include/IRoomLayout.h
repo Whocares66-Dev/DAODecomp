@@ -145,7 +145,7 @@ class IRoomLayout
     EC::ChunkManager *chunkManager; // +0x10: assigned by ChunkManager when it creates the room or chunk
     int roomId;                     // +0x14: -1 in the constructor (0x00A2943C); CRoom::CRoom stores
                                     // the room's number (0x005D3699)
-    char pad_0018[8];               // +0x18
+    // +0x18..+0x1F: alignment before position.
     // +0x20: placement position from RML field 4. A 16-aligned 3-vector: the constructor
     // zeroes x, y and z and never the fourth float (0x00A2943F..0x00A29445), and
     // CRoom::LoadRml / CExteriorChunk::ReadRmlHeader store it whole with movaps
@@ -157,31 +157,31 @@ class IRoomLayout
     // (0x00A29448..0x00A29451); the tree placement passes it to Quaternion::RotateVector
     // and Quaternion::Multiply (lea eax,[ebx+0x30] at 0x005CBF47, 0x005CBF5C).
     Quaternion rotation;
-    Math::Vector4f dynShadowDirection;               // +0x40 (structs.csv: 0x005D3A75 16-byte copy in
-                                                     // CRoom::LoadRml; constructor 0x00A294B7..0x00A294CC)
-    Math::Vector4f fogColor;                         // +0x50: SetFogColor 0x005CE3A0, initially white
-    float fogMaxDistance;                            // +0x60: stored from 0x00AFFDF8 (0x00A294E2); read by
-                                                     // slot 13
-    float fogMinDistance;                            // +0x64: SetFogMinDistance 0x005CE334 fstp [ecx+0x64]
-    float fogMaxIntensity;                           // +0x68: stored from 0x00AE7BD8 (0x00A294EE)
-    unsigned char dynShadowEnabled;                  // +0x6C: 1 in the constructor (0x00A294D8);
-                                                     // LoadRml 0x005D3972 stores it
-    ResRef name;                                     // +0x6D: 0x41 bytes, constructed by 0x00A29E50 (lea ecx,[esi+0x6D]
-                                                     // at 0x00A29488); EC::ChunkManager::LoadInteriorRooms 0x005C9084
-                                                     // lowers the room's name into it through CResRef::CopyLowered
-    char pad_00AE[2];                                // +0xAE
-    ECBase::ECDynArray<unsigned int> visibilityList; // +0xB0: the ids of the rooms this one sees (read from
-                                                     // the room file's field 0xBE7, 0x005D3B59; its
-                                                     // out-of-range element is ECDynArray<unsigned
-                                                     // int>::s_default, CCArea::RoomsSeen 0x0068880A);
-                                                     // constructor 0x00519A40 at 0x00A294FD (structs.csv
-                                                     // visibilityList)
-    ECBase::ECDynArray<int> lightVisList;            // +0xC0: constructor 0x0040D610 at 0x00A2950D
+    Math::Vector4f dynShadowDirection; // +0x40 (structs.csv: 0x005D3A75 16-byte copy in
+                                       // CRoom::LoadRml; constructor 0x00A294B7..0x00A294CC)
+    Math::Vector4f fogColor;           // +0x50: SetFogColor 0x005CE3A0, initially white
+    float fogMaxDistance;              // +0x60: stored from 0x00AFFDF8 (0x00A294E2); read by
+                                       // slot 13
+    float fogMinDistance;              // +0x64: SetFogMinDistance 0x005CE334 fstp [ecx+0x64]
+    float fogMaxIntensity;             // +0x68: stored from 0x00AE7BD8 (0x00A294EE)
+    unsigned char dynShadowEnabled;    // +0x6C: 1 in the constructor (0x00A294D8);
+                                       // LoadRml 0x005D3972 stores it
+    ResRef name;                       // +0x6D: 0x41 bytes, constructed by 0x00A29E50 (lea ecx,[esi+0x6D]
+                                       // at 0x00A29488); EC::ChunkManager::LoadInteriorRooms 0x005C9084
+                                       // lowers the room's name into it through CResRef::CopyLowered
+    // +0xAE..+0xAF: alignment before visibilityList.
+    ECBase::ECDynArray<unsigned int> visibilityList;   // +0xB0: the ids of the rooms this one sees (read from
+                                                       // the room file's field 0xBE7, 0x005D3B59; its
+                                                       // out-of-range element is ECDynArray<unsigned
+                                                       // int>::s_default, CCArea::RoomsSeen 0x0068880A);
+                                                       // constructor 0x00519A40 at 0x00A294FD (structs.csv
+                                                       // visibilityList)
+    ECBase::ECDynArray<int> lightVisList;              // +0xC0: constructor 0x0040D610 at 0x00A2950D
     ECBase::ECDynArray<unsigned int> connectivityList; // +0xD0: constructor 0x00519A40 at 0x00A2951E, the same
                                                        // as visibilityList's (lightVisList's and sceneObjects'
                                                        // are 0x0040D610)
     int treeForestFlags; // +0xE0: bit 0 is set when the chunk adds the forests to the scene
-    char pad_00E4[0xC];  // +0xE4
+    // +0xE4..+0xEF: alignment before layoutBoundsCenter.
     // +0xF0: midpoint of the parent layout bounds. A 16-aligned 3-vector: the constructor
     // copies Vector3f::Zero()'s x, y, z into it (0x00A29552..0x00A29577), LoadRml and
     // ReadRmlHeader store it with movaps (0x005D392A), and its getter 0x006C5280 copies
@@ -191,29 +191,29 @@ class IRoomLayout
     GraphicsStructures::SpeedTreeForest *collisionTreeForest; // +0x104: released by ~IRoomLayout (0x00A29110)
     GraphicsStructures::SpeedTreeForest *plainTreeForest;     // +0x108: released by ~IRoomLayout (0x00A29145)
     TreeInstanceArray treeInstances;                          // +0x10C: constructor 0x00A287A0 at 0x00A29589 (8 bytes)
-    char pad_0114[0xC];                                       // +0x114: up to the 16-aligned AABB
-    Math::AABB bounds;                                        // +0x120, 0x140 bytes: vftable 0x00AE70BC stored at
-                                                              // 0x00A29596; SetBounds writes min +0x230, max +0x240
-    Renderer::FrameBufferEffects *frameBufferEffects;         // +0x260: 0 in the constructor (0x00A295D2); slot 2
-                                                              // creates it (0x00A285A4)
-    int loadState;                                            // +0x264: 3 in the constructor (0x00A295D8)
-    int requestedState;                                       // +0x268: 0 (0x00A295E2); CRoom::SetState stores it
-                                                              // (0x005D3202)
-    int unk26C;                                               // +0x26C: 0 (0x00A295E8)
-    unsigned char rmlLoaded;                                  // +0x270: 0 (0x00A295EE); LoadRml tests and sets it
-    char pad_0271[7];                                         // +0x271
-    RoomMask masks;                                           // +0x278: the room's own bit and the bits of the rooms it
-                    // sees; zeroed by the constructor (0x00A295F4..0x00A2962A),
-                    // BuildVisibilityMasks 0x00A29025
-    int poolIds[4];                                           // +0x298: -1 in the constructor (0x00A29657..0x00A29669)
+    // +0x114..+0x11F: alignment before the 16-aligned AABB.
+    Math::AABB bounds;                                // +0x120, 0x140 bytes: vftable 0x00AE70BC stored at
+                                                      // 0x00A29596; SetBounds writes min +0x230, max +0x240
+    Renderer::FrameBufferEffects *frameBufferEffects; // +0x260: 0 in the constructor (0x00A295D2); slot 2
+                                                      // creates it (0x00A285A4)
+    int loadState;                                    // +0x264: 3 in the constructor (0x00A295D8)
+    int requestedState;                               // +0x268: 0 (0x00A295E2); CRoom::SetState stores it
+                                                      // (0x005D3202)
+    int unk26C;                                       // +0x26C: 0 (0x00A295E8)
+    unsigned char rmlLoaded;                          // +0x270: 0 (0x00A295EE); LoadRml tests and sets it
+    char pad_0271[7];                                 // +0x271
+    RoomMask masks;                                   // +0x278: the room's own bit and the bits of the rooms it
+                                                      // sees; zeroed by the constructor (0x00A295F4..0x00A2962A),
+                                                      // BuildVisibilityMasks 0x00A29025
+    int poolIds[4];                                   // +0x298: -1 in the constructor (0x00A29657..0x00A29669)
     ECBase::ECDynArray<Graphics::IBaseObject *> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630
                                                               // (structs.csv sceneObjects)
-    char pad_02B8[8];                                         // +0x2B8
-    Math::Vector4f boundsCenter;                              // +0x2C0: 0.0f x3 in the constructor
-                                                              // (0x00A29637..0x00A29645); SetBounds writes the
-                                                              // middle (movaps 0x00A28738)
-    float boundsRadius;                                       // +0x2D0: 0.0f (0x00A2964B); SetBounds writes half the
-                                                              // diagonal (0x00A28788)
-    unsigned char unk2D4;                                     // +0x2D4: 0 in the constructor (0x00A29651)
-    char pad_02D5[0xB];                                       // +0x2D5..0x2E0: padding up to CRoom's first member
+    // +0x2B8..+0x2BF: the compiler aligns boundsCenter to 16 bytes.
+    Math::Vector4f boundsCenter; // +0x2C0: 0.0f x3 in the constructor
+                                 // (0x00A29637..0x00A29645); SetBounds writes the
+                                 // middle (movaps 0x00A28738)
+    float boundsRadius;          // +0x2D0: 0.0f (0x00A2964B); SetBounds writes half the
+                                 // diagonal (0x00A28788)
+    unsigned char unk2D4;        // +0x2D4: 0 in the constructor (0x00A29651)
+    // +0x2D5..+0x2DF: tail padding up to CRoom's first member at +0x2E0.
 };
