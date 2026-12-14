@@ -18,7 +18,7 @@ class MovementParameters
     unsigned char stampRecordSize; // +0x4C
     unsigned char ghost;           // +0x4D
     unsigned char soft;            // +0x4E
-    __forceinline float GetRadius() const
+    float GetRadius() const
     {
         return radius;
     }
