@@ -1834,7 +1834,7 @@ int TelemetryManagerImpl::SubmitEvent(int type, int value, const char *text)
 
 // Formats an integer for the telemetry event.
 // FUNCTION: 0x0041E5B0
-__declspec(noinline) int TelemetryManagerImpl::SubmitIntEvent(int type, int key, int value)
+int TelemetryManagerImpl::SubmitIntEvent(int type, int key, int value)
 {
     char text[16] = {0};
     sprintf(text, "%d", value);
@@ -1843,7 +1843,7 @@ __declspec(noinline) int TelemetryManagerImpl::SubmitIntEvent(int type, int key,
 
 // Formats a floating-point value for the telemetry event.
 // FUNCTION: 0x0041E610
-__declspec(noinline) void TelemetryManagerImpl::FUN_0041E610(int type, int key, float value)
+void TelemetryManagerImpl::FUN_0041E610(int type, int key, float value)
 {
     char text[16] = {0};
     sprintf(text, "%f", value);
