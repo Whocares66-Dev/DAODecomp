@@ -283,7 +283,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern const double g_particleSubstepDivisor;
 extern const float g_particleSubstepSeconds;
 
-// NONMATCHING: 6 bytes differ; reversed x87 operands when adding the time step to particle age
 // FUNCTION: 0x00583F80
 template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(bool presimulate, float presimulateTime)
 {
@@ -300,8 +299,12 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
     if (presimulate)
     {
         if (presimulateTime < 0.0f)
-            presimulateTime = owner->slot43()->Get()->presimulateTime;
-        steps = static_cast<unsigned int>(presimulateTime / g_particleSubstepDivisor);
+        {
+            ObjectBlueprint *blueprint = owner->slot43()->Get();
+            presimulateTime = blueprint->presimulateTime;
+        }
+        const double durationInSteps = presimulateTime / g_particleSubstepDivisor;
+        steps = static_cast<unsigned int>(durationInSteps);
         dt = g_particleSubstepSeconds;
     }
     else
@@ -311,6 +314,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
         steps = 1;
     }
     Vector3f forward(*Vector3::UnitY());
+    const Math::Vector4f &stepOrigin = previousWorldPosition;
     Vector3f cameraUp(Vector3f::UnitZ());
     Vector3f cameraRight(Vector3f::UnitX());
     Vector3f position;
@@ -329,7 +333,6 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
     unsigned int count = particles.size;
     for (; steps > 0; --steps)
     {
-        const Math::Vector4f &stepOrigin = previousWorldPosition;
         EmitterUpdateContext context;
         BuildUpdateContext(&context, position, forward, cameraUp, cameraRight);
         float flipRate = 0.0f;
