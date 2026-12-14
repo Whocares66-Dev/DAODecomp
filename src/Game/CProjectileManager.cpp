@@ -19,12 +19,13 @@ extern ProjectileCache g_projectileCache;
 
 unsigned int g_graphicsThreadId;
 
-// The exe calls these list and vector members out of line.
+// The exe calls these list and cursor members out of line.
 typedef ECBase::ECList<unsigned int>::Cursor ActiveCursor;
 
 template __declspec(noinline) ActiveCursor::pair(); // 0x005389F0
 
-template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
+template __declspec(noinline) std::list<unsigned int>::size_type std::list<unsigned int>::size() const; // 0x007B51E0
+template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value);       // 0x00698C30
 
 // From src/Game/0x00679670_CProjectile_New.cpp
 // FUNCTION: 0x00679670
@@ -77,7 +78,6 @@ unsigned int CProjectileManager::PickTargetHook(int result)
     unsigned int idx = (unsigned int)rand() % count;
     return *p->At(idx);
 }
-
 
 // From src/Game/0x00679840_CProjectileManager_InitTargetHookTables.cpp
 // FUNCTION: 0x00679840
@@ -225,23 +225,15 @@ CProjectileManager::CProjectileManager() : hitHooks(0), missHooks(0), result4Hoo
     InitTargetHookTables();
 }
 
-template <class T> static inline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
-{
-    __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
-}
-
 // From src/Game/0x00679D20_CProjectileManager_Update.cpp
 // FUNCTION: 0x00679D20
 void CProjectileManager::Update(float dt)
 {
     ECBase::ECDynArray<unsigned int> doomed(0);
-    ECBase::ECList<unsigned int> *list = &active;
-    doomed.ReserveIfAboveSize(CallListSize(list));
+    doomed.ReserveIfAboveSize(active.size());
     ActiveCursor r;
-    unsigned int *p = list->GetFirst(&r);
-    unsigned int id = *p;
-    while (r.second != 0)
+    unsigned int id = *active.GetFirst(&r);
+    while (r.second)
     {
         CProjectile *pr = g_clientExoApp->GetProjectileById(id);
         if (pr != 0)
@@ -259,10 +251,9 @@ void CProjectileManager::Update(float dt)
         {
             doomed.push_back(id);
         }
-        p = list->GetNext_0xC(&r);
-        id = *p;
+        id = *active.GetNext_0xC(&r);
     }
-    for (unsigned int i = 0; i < doomed.size(); i = i + 1)
+    for (unsigned int i = 0; i < doomed.size(); ++i)
     {
         this->RemoveProjectile(doomed[i]);
     }
