@@ -379,7 +379,7 @@ bool Renderer::Renderer::AttachWindow(HWND__ *hwnd, int *width, int *height, boo
     ShowWindow(hwnd, 1);
     if (flag46 == 0)
     {
-        device->SetDisplayMode(width, height, *(&flag));
+        device->SetDisplayMode(width, height, flag);
         TexManager::TextureManager::Get()->ReloadTextures(true);
     }
     if (flag46 == 1)
