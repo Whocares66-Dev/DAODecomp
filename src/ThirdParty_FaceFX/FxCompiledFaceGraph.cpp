@@ -11,7 +11,7 @@
 #include "OC3Ent/Face/FxCurrentTimeNode.h"
 #include "OC3Ent/Face/FxDeltaNode.h"
 #include "OC3Ent/Face/FxGenericTargetNode.h"
-#include <float.h>
+#include "OC3Ent/Face/FxQuat.h"
 #include <new>
 #include <math.h>
 #include <string.h>
@@ -97,8 +97,7 @@ extern const float g_fxUnitRange[2] = {0.0f, 1.0f};
 
 static __forceinline bool nearZero(float x)
 {
-    float d = static_cast<float>((x - 0.0));
-    return d < FLT_EPSILON && d > -FLT_EPSILON;
+    return FxRealEquality(x, 0.0);
 }
 
 static __forceinline float applyLinkFn(FxCompiledFaceGraphLink *link, float x)
