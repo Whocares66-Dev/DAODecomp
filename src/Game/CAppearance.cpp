@@ -1119,18 +1119,10 @@ bool CAppearance::LoadHairTint(TintBlock *dest)
 // FUNCTION: 0x00749BE0
 bool CAppearance::LoadSlotTints(TintBlock *record, unsigned char slot)
 {
-    bool bVar1;
-    bool bVar2;
-    int iVar3;
-
-    iVar3 = GetSlotMaterialType(slot);
-    bVar1 = LoadMaterialTypeTint(record, iVar3);
-    iVar3 = GetSlotTintOverride(slot);
-    bVar2 = LoadTintOverride(record, iVar3);
-    if (bVar2 && bVar1)
-    {
+    const bool materialLoaded = LoadMaterialTypeTint(record, GetSlotMaterialType(slot));
+    const bool overrideLoaded = LoadTintOverride(record, GetSlotTintOverride(slot));
+    if (overrideLoaded && materialLoaded)
         return true;
-    }
     return false;
 }
 
