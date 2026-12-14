@@ -924,40 +924,6 @@ void OfferManager::BuildPresentationLists()
     }
 }
 
-static __forceinline void AuthorizeInstalledAddIn(ECBase::ECString &contentId)
-{
-    if (GetEclipseGame())
-    {
-        ECBase::ECDynArray<AddInRecord> *addins = GetEclipseGame()->GetAddInManager();
-        for (unsigned j = 0; j < addins->GetCount(); ++j)
-        {
-            if ((*addins)[j].w1c.EqualsNoCase(contentId))
-                (*addins)[j].b15f = true;
-        }
-    }
-}
-
-static __forceinline void ReadEntitlementStatus(TiXmlElement *root, int &status)
-{
-    TiXmlElement *head = root->FirstChildElement("head");
-    if (head && !strcmp(head->Value(), "head"))
-    {
-        const TiXmlNode *title = head->FirstChild("title");
-        if (title && title->ToElement())
-        {
-            ECBase::ECString value(title->ToElement()->GetText());
-            status = value.WideToLongSigned();
-        }
-    }
-}
-
-static __forceinline void ReadOptionalEntitlementText(TiXmlElement *parent, const char *tag, ECBase::ECString &dest)
-{
-    const TiXmlNode *child = parent->FirstChild(tag);
-    if (child && child->ToElement())
-        dest = child->ToElement()->GetText();
-}
-
 // FUNCTION: 0x0049E6D0
 void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
 {
@@ -973,7 +939,16 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
     }
     else
     {
-        ReadEntitlementStatus(root, unk94);
+        TiXmlElement *head = root->FirstChildElement("head");
+        if (head && !strcmp(head->Value(), "head"))
+        {
+            const TiXmlNode *title = head->FirstChild("title");
+            if (title && title->ToElement())
+            {
+                ECString value(title->ToElement()->GetText());
+                unk94 = value.WideToLongSigned();
+            }
+        }
         if (!strcmp(root->Value(), "microContentList"))
         {
             bool changed = false;
@@ -1052,8 +1027,12 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
                             if (!image.size())
                                 image.Assign(L"DefaultAddIn");
                         }
-                        ReadOptionalEntitlementText(addin, "ReleaseDate", date);
-                        ReadOptionalEntitlementText(addin, "GameVersion", gameVersion);
+                        field = addin->FirstChild("ReleaseDate");
+                        if (field && field->ToElement())
+                            date = field->ToElement()->GetText();
+                        field = addin->FirstChild("GameVersion");
+                        if (field && field->ToElement())
+                            gameVersion = field->ToElement()->GetText();
                     }
                     if (contentId.size() && version.size() && url.size() && filename.size())
                     {
@@ -1102,7 +1081,15 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
                             changed = true;
                             offers.push_back(offer);
                         }
-                        AuthorizeInstalledAddIn(contentId);
+                        if (GetEclipseGame())
+                        {
+                            ECBase::ECDynArray<AddInRecord> *addins = GetEclipseGame()->GetAddInManager();
+                            for (unsigned j = 0; j < addins->GetCount(); ++j)
+                            {
+                                if ((*addins)[j].w1c.EqualsNoCase(contentId))
+                                    (*addins)[j].b15f = true;
+                            }
+                        }
                     }
                     item = item->NextSiblingElement("microContent");
                 } while (item);
