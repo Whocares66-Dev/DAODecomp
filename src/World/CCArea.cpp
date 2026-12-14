@@ -3844,12 +3844,12 @@ int CCArea::WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, con
         CWalkHitInfo *collision;
         Math::Vector4f perpendicular, direction, temporary;
 
-        __forceinline void ScalePerpendicular(float tangentX)
+        __forceinline void SetPerpendicular(float tangentX)
         {
+            perpendicular.x = -direction.y;
             scale = *width;
-            perpendicular.x = static_cast<volatile float &>(perpendicular.x) * scale;
-            perpendicular.y = scale * tangentX;
-            perpendicular.z = 0.0 * scale;
+            perpendicular.y = tangentX;
+            perpendicular.z = 0.0f;
         }
         __forceinline Work(const float *w, CWalkHitInfo *c) : width(w), collision(c)
         {
@@ -3860,8 +3860,11 @@ int CCArea::WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, con
     work.direction.v = _mm_sub_ps(end.v, start.v);
     work.direction.z = 0.0f;
     work.direction.v = Vector3::Normalized(&work.temporary, &work.direction)->v;
-    work.perpendicular.x = -work.direction.y;
-    work.ScalePerpendicular(work.direction.x);
+    const float tangentX = work.direction.x;
+    work.SetPerpendicular(tangentX);
+    work.perpendicular.x *= work.scale;
+    work.perpendicular.y *= work.scale;
+    work.perpendicular.z *= work.scale;
     Vector3::DivideScalar(&work.direction, &work.perpendicular, 2.0f);
 
     int result = WalkSegment(start, end, height, work.collision);
