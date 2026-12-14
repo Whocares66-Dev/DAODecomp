@@ -207,7 +207,7 @@ class IGraphicsInternal : public IGraphics
     bool rendererReloadRequested;            // +0xEC
     bool displayModeChanged;                 // +0xED
     char padEE[2];
-    Renderer::ScaleformRenderer *fieldF0;               // +0xF0
+    Renderer::ScaleformRenderer *scaleformRenderer;     // +0xF0
     DefaultSet<GuiMovieEntry> guiMovies;                // +0xF4
     Graphics::MaterialObjectInstance *objD;             // +0x104
     Graphics::Batch *objE;                              // +0x108
@@ -219,9 +219,9 @@ class IGraphicsInternal : public IGraphics
     Renderer::RenderCommandProcessorTask *renderCommandTask; // +0x118
     ECBase::ECDynArray<IGameRenderOperation *> vecRange;     // +0x11C
     ECBase::ECString screenshotName;                         // +0x12C
-    int f148;                                                // +0x148
-    int f14C;                                                // +0x14C
-    ECFileAccess::ImageTextInfo *f150;                       // +0x150
+    int screenshotImageFormat;                               // +0x148
+    int screenshotCaptureMode;                               // +0x14C
+    ECFileAccess::ImageTextInfo *screenshotImageInfo;        // +0x150
     unsigned char hideInterface;                             // +0x154
     char pad155[3];
     Renderer::SubmissionQueueNULL *field158; // +0x158

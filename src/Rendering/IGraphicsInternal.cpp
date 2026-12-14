@@ -201,13 +201,13 @@ void Eclipse::IGraphicsInternal::BeginPillarbox()
                 const int x = centerX - width / 2;
                 Graphics::ICamera *camera = currentScene->GetCamera();
                 camera->SetViewport(x, 0, width, height);
-                if (fieldF0 != 0)
+                if (scaleformRenderer != 0)
                 {
-                    fieldF0->useFixedViewport = 1;
-                    fieldF0->fixedViewportLeft = x;
-                    fieldF0->fixedViewportTop = 0;
-                    fieldF0->width = width;
-                    fieldF0->height = height;
+                    scaleformRenderer->useFixedViewport = 1;
+                    scaleformRenderer->fixedViewportLeft = x;
+                    scaleformRenderer->fixedViewportTop = 0;
+                    scaleformRenderer->width = width;
+                    scaleformRenderer->height = height;
                 }
                 if (g_scaleformManager != 0)
                 {
@@ -231,9 +231,9 @@ void Eclipse::IGraphicsInternal::EndPillarbox()
                 camera->SetViewport(0, 0, windowWidth, windowHeight);
             }
         }
-        if (fieldF0 != 0)
+        if (scaleformRenderer != 0)
         {
-            fieldF0->useFixedViewport = 0;
+            scaleformRenderer->useFixedViewport = 0;
         }
         if (g_scaleformManager != 0)
         {
@@ -549,11 +549,11 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
         delete field158;
         field158 = 0;
     }
-    if (fieldF0 != 0)
+    if (scaleformRenderer != 0)
     {
-        fieldF0->OnDeviceLost();
-        fieldF0->Release();
-        fieldF0 = 0;
+        scaleformRenderer->OnDeviceLost();
+        scaleformRenderer->Release();
+        scaleformRenderer = 0;
     }
     if (objE != 0)
     {
@@ -677,9 +677,9 @@ void Eclipse::IGraphicsInternal::RequestScreenshot(Renderer::ShaderParameter *re
     {
         const Renderer::ShaderParameter &screenshot = *request;
         screenshotName = screenshot.name;
-        f148 = screenshot.imageFormat;
-        f14C = screenshot.captureMode;
-        f150 = screenshot.imageInfo;
+        screenshotImageFormat = screenshot.imageFormat;
+        screenshotCaptureMode = screenshot.captureMode;
+        screenshotImageInfo = screenshot.imageInfo;
         hideInterface = hideInterfaceArg;
     }
     else
@@ -830,9 +830,9 @@ static inline const GuiMovieEntry &CurrentGuiMovie(const DefaultSet<GuiMovieEntr
 void Eclipse::IGraphicsInternal::DisplayMovies()
 {
     static unsigned char s_suppressMovies;
-    if (fieldF0 != 0 && hideInterface == 0 && s_suppressMovies == 0)
+    if (scaleformRenderer != 0 && hideInterface == 0 && s_suppressMovies == 0)
     {
-        Renderer::ScaleformRenderer *const &scaleform = fieldF0;
+        Renderer::ScaleformRenderer *const &scaleform = scaleformRenderer;
         scaleform->renderingToScreen = false;
         scaleform->BeginFrame();
         DefaultSet<GuiMovieEntry>::Iterator it;
@@ -871,12 +871,12 @@ bool Eclipse::IGraphicsInternal::DrawGuiMovies()
 {
     if (hideInterface)
         return true;
-    if (fieldF0)
+    if (scaleformRenderer)
     {
         Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
         driver->SetClearStencil(0);
         driver->Clear(D3DCLEAR_STENCIL);
-        fieldF0->renderingToScreen = true;
+        scaleformRenderer->renderingToScreen = true;
         DefaultSet<GuiMovieEntry>::Iterator it;
         for (guiMovies.Begin(it); it.second; guiMovies.Next(it))
         {
@@ -1021,16 +1021,17 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
         {
             if (renderer != 0)
             {
-                renderer->QueueScreenshot(Renderer::ShaderParameter(screenshotName, f148, f14C,
-                                                                    Renderer::ShaderParameter::Vec4I(), f150, 1, 4));
+                renderer->QueueScreenshot(
+                    Renderer::ShaderParameter(screenshotName, screenshotImageFormat, screenshotCaptureMode,
+                                              Renderer::ShaderParameter::Vec4I(), screenshotImageInfo, 1, 4));
                 SaveScreenshots();
                 screenshotSaved = true;
                 hideInterface = 0;
             }
             screenshotName = g_emptyString;
-            f148 = 0;
-            f14C = 0;
-            f150 = 0;
+            screenshotImageFormat = 0;
+            screenshotCaptureMode = 0;
+            screenshotImageInfo = 0;
         }
         DisplayMovies();
         if (renderer->GetSwapChain() != 0)
@@ -1303,7 +1304,7 @@ bool Eclipse::IGraphicsInternal::StartRenderer(HWND__ *window, unsigned width, u
     if (gameRenderingFlag != 0)
     {
         field158 = new Renderer::SubmissionQueueNULL();
-        fieldF0 = new Renderer::ScaleformRenderer();
+        scaleformRenderer = new Renderer::ScaleformRenderer();
 
         if (objD)
             delete objD;
@@ -1373,8 +1374,8 @@ void Eclipse::IGraphicsInternal::ResetDevice()
     int a = vf40();
     int b = GetFrequency();
     renderThreadDriver->SetDisplayMode(&a, &b, isFullScreen == 0);
-    if (fieldF0 != 0)
-        fieldF0->OnDeviceReset();
+    if (scaleformRenderer != 0)
+        scaleformRenderer->OnDeviceReset();
     if (gameRenderingFlag)
     {
         BuildMixGuiQuad();
@@ -1403,7 +1404,7 @@ void Eclipse::IGraphicsInternal::HandleDeviceEvents()
         WaitForRenderThread();
         Renderer::Renderer *r = renderer;
         r->ResetDisplay();
-        Renderer::ScaleformRenderer *s = fieldF0;
+        Renderer::ScaleformRenderer *s = scaleformRenderer;
         if (s != 0)
             s->OnDeviceReset();
         r = renderer;
@@ -1412,7 +1413,7 @@ void Eclipse::IGraphicsInternal::HandleDeviceEvents()
     }
     else if (displayModeChanged == true)
     {
-        Renderer::ScaleformRenderer *s = fieldF0;
+        Renderer::ScaleformRenderer *s = scaleformRenderer;
         displayModeChanged = false;
         if (s != 0)
             s->OnDeviceReset();
@@ -1422,7 +1423,7 @@ void Eclipse::IGraphicsInternal::HandleDeviceEvents()
     {
         WaitForRenderThread();
         renderer->RecoverDevice();
-        Renderer::ScaleformRenderer *s = fieldF0;
+        Renderer::ScaleformRenderer *s = scaleformRenderer;
         if (s != 0)
             s->OnDeviceReset();
         if (gameRenderingFlag != 0)
@@ -1568,7 +1569,7 @@ void Eclipse::IGraphicsInternal::RenderFrame(bool present)
 Eclipse::IGraphicsInternal::IGraphicsInternal()
     : objects(0), pillarboxOn(false), mutex18(true, 0), offscreenScenes(0), str74(L"RenderComponent"), event90(0, 0),
       screenshotSequence(), cutsceneRunning(0), applicationTimePaused(0), deviceReady(true), defaultSubmissionQueue(),
-      fieldF0(0), guiMovies(GuiMovieEntry()), objD(0), objE(0), vignetteMaterial(0), vignetteMesh(0),
+      scaleformRenderer(0), guiMovies(GuiMovieEntry()), objD(0), objE(0), vignetteMaterial(0), vignetteMesh(0),
       gameRenderingFlag(0), f_115(false), renderCommandTask(0), vecRange(0), screenshotName(), hideInterface(0),
       field158(0), vec15C(0), loadingScreenOn(false), loadingTask(0), deferredDeletes(0)
 {
@@ -1604,7 +1605,7 @@ inline void Eclipse::IGraphicsInternal::SetApplicationTimePaused(bool paused)
 // FUNCTION: 0x0052AE20
 inline Renderer::ScaleformRenderer *Eclipse::IGraphicsInternal::GetScaleformRenderer()
 {
-    return fieldF0;
+    return scaleformRenderer;
 }
 
 // FUNCTION: 0x0052AE30
