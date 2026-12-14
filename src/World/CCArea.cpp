@@ -3782,18 +3782,11 @@ int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, 
 {
     Math::Vector4f firstHit;
     Math::Vector4f hit;
-    Math::Vector4f pos;
-    Math::Vector4f target;
-    float clearance;
+    Math::Vector4f pos(start.x, start.y, start.z);
+    Math::Vector4f target(end.x, end.y, end.z);
     int done = 0;
-    bool found = done != 0;
+    bool found = false;
 
-    pos.x = start.x;
-    pos.y = start.y;
-    pos.z = start.z;
-    target.x = end.x;
-    target.y = end.y;
-    target.z = end.z;
     hit.x = 0.0f;
     hit.y = 0.0f;
 
@@ -3803,8 +3796,8 @@ int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, 
     retry:
         if (done)
             break;
-        double startZ = pos.z;
-        double raise = static_cast<volatile float &>(height);
+        const double startZ = pos.z;
+        const double raise = static_cast<volatile float &>(height);
         pos.z = startZ + raise;
         target.z = raise + raise + target.z;
         target.z = GroundHeight(&target, &found, 0);
@@ -3812,8 +3805,8 @@ int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, 
         {
             target.z = end.z;
         }
-        target.z = target.z + height;
-        clearance = GetGridClearance(&pos);
+        target.z += height;
+        const float clearance = GetGridClearance(&pos);
         if (pos.z < target.z && target.z - pos.z > clearance)
         {
             target.z = clearance + pos.z;
