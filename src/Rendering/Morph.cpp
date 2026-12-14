@@ -85,18 +85,6 @@ static inline const Math::VectorUA4f &MorphVectorAt(VectorParameterArray &values
     return VectorParameterArray::s_default;
 }
 
-static __forceinline WideStringStream *WriteMorphXmlText(WideStringStream *s, const char *v)
-{
-    s->stream.clear();
-    std::operator<<(s->stream, v);
-    return s;
-}
-
-static inline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s, const float &v)
-{
-    return &(*s << v);
-}
-
 namespace Gff4
 {
 static inline Field *FindFieldInView(FlatRef &ref, unsigned id)
@@ -446,16 +434,11 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
 {
     if (!Vector3::Equals(&translation, &Vector3::Zero()) || (vertexStream && hasVertexDeltas) || material)
     {
-        WriteMorphXmlText(WriteMorphXmlText(stream, "<MeshHierarchy Name=\"")->ResetWideStringStream(name), "\">\n");
+        (*stream << "<MeshHierarchy Name=\"").ResetWideStringStream(name) << "\">\n";
         if (Vector3::NotEquals(&translation, &Vector3::Zero()))
         {
-            WriteMorphXmlText(stream, "<Translation>\n<![CDATA[");
-            *stream << translation.x;
-            WriteMorphXmlText(stream, " ");
-            *stream << translation.y;
-            WriteMorphXmlText(stream, " ");
-            *stream << translation.z;
-            WriteMorphXmlText(stream, " 1.0 ]]>\n</Translation>\n");
+            *stream << "<Translation>\n<![CDATA[" << translation.x << " " << translation.y << " " << translation.z
+                    << " 1.0 ]]>\n</Translation>\n";
         }
 
         if (vertexStream && hasVertexDeltas)
@@ -471,22 +454,24 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                         static_cast<const char *>(driver->LockBuffer(vertexStream, 0, vertexCount * stride, 2));
                     if (data)
                     {
-                        WriteMorphXmlText(stream, "<Data Semantic=\"POSITION\" Type=\"Float4\" ElementCount=\"");
+                        std::wstringstream &output = stream->stream;
+                        output.clear();
+                        output << "<Data Semantic=\"POSITION\" Type=\"Float4\" ElementCount=\"";
                         unsigned int count = vertexCount;
-                        stream->stream.clear();
-                        stream->stream << count;
-                        WriteMorphXmlText(stream, "\">\n<![CDATA[");
+                        output.clear();
+                        output << count;
+                        output.clear();
+                        output << "\">\n<![CDATA[";
                         for (unsigned int i = 0; i < vertexCount; ++i)
                         {
                             const float *values = reinterpret_cast<const float *>(data + element->offset + i * stride);
                             for (int j = 0; j < 4; ++j)
                             {
-                                *stream << values[j];
-                                WriteMorphXmlText(stream, " ");
+                                *stream << values[j] << " ";
                             }
-                            WriteMorphXmlText(stream, "\n");
+                            *stream << "\n";
                         }
-                        WriteMorphXmlText(stream, "]]>\n</Data>\n");
+                        *stream << "]]>\n</Data>\n";
                         Graphics::GraphicsDriver *driver =
                             D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
                         driver->UnlockBuffer(vertexStream);
@@ -503,7 +488,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
             const TextureParameterMap &textures = material->textureDefaults;
             if (arrays.entries.size() || vectors.entries.size() || floats.entries.size() || textures.entries.size())
             {
-                WriteMorphXmlText(stream, "<MaterialObjectParameters>\n");
+                *stream << "<MaterialObjectParameters>\n";
 
                 {
                     TextureParameterMap::ConstIterator it;
@@ -515,12 +500,9 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                             TexManager::TextureManager::Get()->FindNameByTexture(textures.Value(it));
                         if (resource.length())
                         {
-                            WriteMorphXmlText(
-                                WriteMorphXmlText(
-                                    WriteMorphXmlText(stream, "\t<texture Name=\"")->ResetWideStringStream(key),
-                                    "\" ResName=\"")
-                                    ->ResetWideStringStream(resource),
-                                "\" />\n");
+                            ((*stream << "\t<texture Name=\"").ResetWideStringStream(key) << "\" ResName=\"")
+                                    .ResetWideStringStream(resource)
+                                << "\" />\n";
                         }
                     }
                 }
@@ -531,9 +513,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                         const ECBase::ECString &key =
                             *(Graphics::MaterialParameterNames::Get()->GetName(arrays.Key(it)));
                         VectorParameterArray &value = it.valid ? *arrays.ValuePtr(it) : arrays.defaultValue;
-                        WriteMorphXmlText(
-                            WriteMorphXmlText(stream, "\t<vector4farray Name=\"")->ResetWideStringStream(key),
-                            "\" value=\"");
+                        (*stream << "\t<vector4farray Name=\"").ResetWideStringStream(key) << "\" value=\"";
                         unsigned int i = 0;
                         if (value.size() > 0)
                         {
@@ -544,19 +524,12 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                                 const Math::VectorUA4f &elemZ = MorphVectorAt(value, i, byteOffset);
                                 const Math::VectorUA4f &elemY = MorphVectorAt(value, i, byteOffset);
                                 const Math::VectorUA4f &elemX = MorphVectorAt(value, i, byteOffset);
-                                *stream << elemX.x;
-                                WriteMorphXmlText(stream, " ");
-                                *stream << elemY.y;
-                                WriteMorphXmlText(stream, " ");
-                                *stream << elemZ.z;
-                                WriteMorphXmlText(stream, " ");
-                                *stream << elemW.w;
-                                WriteMorphXmlText(stream, " ");
+                                *stream << elemX.x << " " << elemY.y << " " << elemZ.z << " " << elemW.w << " ";
                                 ++i;
                                 byteOffset += sizeof(Math::VectorUA4f);
                             } while (i < value.size());
                         }
-                        WriteMorphXmlText(stream, "\"/>\n");
+                        *stream << "\"/>\n";
                     }
                 }
                 {
@@ -566,17 +539,8 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                         const ECBase::ECString &key =
                             *(Graphics::MaterialParameterNames::Get()->GetName(vectors.Key(it)));
                         const Math::VectorUA4f &value = vectors.Value(it);
-                        WriteMorphXmlText(WriteMorphXmlText(stream, "\t<vector4f Name=\"")->ResetWideStringStream(key),
-                                          "\" value=\"");
-                        *stream << value.x;
-                        WriteMorphXmlText(stream, " ");
-                        *stream << value.y;
-                        WriteMorphXmlText(stream, " ");
-                        *stream << value.z;
-                        WriteMorphXmlText(stream, " ");
-                        *stream << value.w;
-                        WriteMorphXmlText(stream, " ");
-                        WriteMorphXmlText(stream, "\"/>\n");
+                        (*stream << "\t<vector4f Name=\"").ResetWideStringStream(key) << "\" value=\"";
+                        *stream << value.x << " " << value.y << " " << value.z << " " << value.w << " " << "\"/>\n";
                     }
                 }
                 {
@@ -586,19 +550,14 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                         const ECBase::ECString &key =
                             *(Graphics::MaterialParameterNames::Get()->GetName(floats.Key(it)));
                         const float &value = floats.Value(it);
-                        WriteMorphXmlText(
-                            WriteMorphXmlFloatRef(
-                                WriteMorphXmlText(
-                                    WriteMorphXmlText(stream, "\t<float Name=\"")->ResetWideStringStream(key),
-                                    "\" value=\""),
-                                value),
-                            "\" />\n");
+                        (*stream << "\t<float Name=\"").ResetWideStringStream(key)
+                            << "\" value=\"" << value << "\" />\n";
                     }
                 }
-                WriteMorphXmlText(stream, "</MaterialObjectParameters>\n");
+                *stream << "</MaterialObjectParameters>\n";
             }
         }
-        WriteMorphXmlText(stream, "</MeshHierarchy>\n");
+        *stream << "</MeshHierarchy>\n";
     }
 }
 
@@ -654,15 +613,15 @@ bool Morph::WriteXML(WideStringStream &stream)
     }
 
     stream << "<?xml version=\"1.0\" ?>\n";
-    *(stream << "<Morph Name=\"").ResetWideStringStream(name) << ".mor.xml\">\n";
+    (stream << "<Morph Name=\"").ResetWideStringStream(name) << ".mor.xml\">\n";
 
     for (unsigned int i = 0; i < partNames.InlineSize(); ++i)
     {
-        *(stream << "<Part Name=\"").ResetWideStringStream(partNames[i]) << "\"/>\n";
+        (stream << "<Part Name=\"").ResetWideStringStream(partNames[i]) << "\"/>\n";
     }
     for (unsigned int i = 0; i < tintFileNames.InlineSize(); ++i)
     {
-        *(stream << "<TintFile Name=\"").ResetWideStringStream(tintFileNames[i]) << "\"/>\n";
+        (stream << "<TintFile Name=\"").ResetWideStringStream(tintFileNames[i]) << "\"/>\n";
     }
 
     NodeMap::Cursor pos;

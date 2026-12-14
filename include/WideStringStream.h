@@ -2,8 +2,7 @@
 
 // The engine's string-stream wrapper. The class name is INFERRED: nothing in
 // the exe names it; the library's free name ResetWideStringStream (0x0050F440)
-// is its member, taking the object in ecx. Evidence
-// (dev/2026-11-24-widestringstream.md):
+// is the string insertion member, taking the stream in ecx and returning it in eax.
 // - 0x004D2A20 is `push 1; push 3; mov esi,ecx; call
 // basic_stringstream(openmode, vbase flag); mov eax,esi; ret`:
 //   an out-of-line default constructor building one std::wstringstream (in|out)
@@ -28,11 +27,11 @@ class WideStringStream
     // 0x0050F440: clears the stream state, writes text into it (through
     // ECString's unnamed member 0x004C4BC0) and returns this; the string is
     // passed by value (ret 0x1C).
-    WideStringStream *ResetWideStringStream(ECBase::ECString text);
+    WideStringStream &ResetWideStringStream(ECBase::ECString text);
     WideStringStream *WideIostreamClearAndWrite(const wchar_t *text); // 0x00454F20
     // Clears the stream state and writes the value, by value. Mostly inline in
     // the exe (GameModeDialog::AddResponse 0x00690810 builds its "(" and ") "
-    // this way, around the out-of-line ResetWideStringStream, in one chained
+    // this way, around the out-of-line ECString insertion, in one chained
     // expression); two copies are out of line (__thiscall, ret 4): const char *
     // at 0x00520660 and unsigned long at 0x00705A30 (CCObject::StepCommands
     // 0x0073D320 calls both).

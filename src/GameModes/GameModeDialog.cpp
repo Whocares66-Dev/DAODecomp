@@ -1318,7 +1318,7 @@ void GameModeDialog::AddResponse(int reply_index)
         int icon = conversation->GetLineIcon(reply_index);
         if (icon > 0)
         {
-            *(ss << "(").ResetWideStringStream(GetReplyIconLabel(icon)) << ") ";
+            (ss << "(").ResetWideStringStream(GetReplyIconLabel(icon)) << ") ";
         }
         ss.ResetWideStringStream(*text.GetText());
         conversationData.AddResponse(ss.str(), icon);
