@@ -10,10 +10,9 @@ namespace
 {
 // find(key)'s value or the map's default, inline here (std::map::find out of
 // line, 0x007F4F60)
-template <class K, class V>
-__forceinline const V &FindOrDefault(const Map<K, V> &map, const K &key,
-                                     typename Map<K, V>::Tree::const_iterator &found)
+template <class K, class V> inline const V &FindOrDefault(const Map<K, V> &map, const K &key)
 {
+    typename Map<K, V>::Tree::const_iterator found;
     found = map.entries.find(key);
     if (found != map.entries.end())
         return found->second;
@@ -45,12 +44,11 @@ bool GraphicsStructures::CrustHookMap::HasSameNodeCounts(const CrustHookMap &oth
 {
     bool same = true;
     Hooks::ConstIterator i;
-    Hooks::Tree::const_iterator first, second;
     for (hooks.Begin(i); i.valid; hooks.Next(i))
     {
         unsigned key = hooks.Key(i);
-        NodeList *nodes = FindOrDefault(hooks, key, first);
-        NodeList *otherNodes = FindOrDefault(otherMap.hooks, key, second);
+        NodeList *nodes = FindOrDefault(hooks, key);
+        NodeList *otherNodes = FindOrDefault(otherMap.hooks, key);
         if (nodes && otherNodes && nodes->size() != otherNodes->size())
         {
             same = false;
@@ -70,12 +68,11 @@ bool GraphicsStructures::CrustHookMap::AttachObject(Object *childObject)
         return false;
     followedObject = childObject;
     Hooks::ConstIterator i;
-    Hooks::Tree::const_iterator first, second;
     for (hooks.Begin(i); i.valid; hooks.Next(i))
     {
         unsigned int key = hooks.Key(i);
-        NodeList *otherNodes = FindOrDefault(otherMap->hooks, key, first);
-        NodeList *nodes = FindOrDefault(hooks, key, second);
+        NodeList *otherNodes = FindOrDefault(otherMap->hooks, key);
+        NodeList *nodes = FindOrDefault(hooks, key);
         if (otherNodes && nodes)
         {
             key = nodes->size();
