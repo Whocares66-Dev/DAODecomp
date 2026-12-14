@@ -1425,10 +1425,11 @@ void GUI::GUIPaperdoll::Update(float dt)
 // stores, as in the exe) is emitted here.
 // FUNCTION: 0x007B6FD0 GUI::GUIPaperdoll::CharData::~CharData
 
+typedef Map<unsigned int, unsigned int> AttributeMap;
+
 // FUNCTION: 0x007B70C0
 bool GUI::GUIPaperdoll::HandleMessage(const CharGenAssignAttributeMessage &msg)
 {
-    typedef Map<unsigned int, unsigned int> AttributeMap;
     AttributeMap::Iterator lookup;
     {
         AttributeMap::Iterator tmp = tree.TryFind(msg.attributeId);
@@ -1899,24 +1900,8 @@ static inline void ListElement(Gff4::FlatFile &file, unsigned offset, unsigned i
     list->GetElement(out, index, view);
 }
 
-typedef Map<unsigned, unsigned> AbilityMap;
-
-static inline AbilityMap::Iterator BeginAttributes(AbilityMap &map)
-{
-    AbilityMap::Iterator first;
-    if (map.entries.size() == 0)
-        first.valid = false;
-    else
-    {
-        first.it = map.entries.begin();
-        first.valid = true;
-    }
-    return first;
-}
-
-static inline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset,
-                                          const std::map<unsigned, unsigned> &entries, unsigned index,
-                                          Gff4::FlatRef &element)
+static inline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset, const AttributeMap::Tree &entries,
+                                          unsigned index, Gff4::FlatRef &element)
 {
     if (index >= entries.size())
         return false;
@@ -2578,14 +2563,15 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
     if (vecF0.size())
         SetOffset(appearanceRef, Gff4::FieldId::CharAbilities, file.WriteIntList(vecF0.size(), &vecF0[0]));
 
-    std::map<unsigned, unsigned> &entries = tree.entries;
+    AttributeMap::Tree &entries = tree.entries;
     if (tree.entries.size() > 0)
     {
         unsigned offset = file.AllocStructArray(abilityId, entries.size(), 0);
         SetOffset(appearanceRef, Gff4::FieldId::CharAttributes, offset);
         const unsigned &defaultId = tree.key;
         const unsigned &defaultPoints = tree.defaultValue;
-        AbilityMap::Iterator it = BeginAttributes(tree);
+        AttributeMap::ConstIterator it;
+        tree.Begin(it);
         FlatRef element;
         for (unsigned i = 0; TryGetAttributeElement(file, offset, entries, i, element); ++i)
         {

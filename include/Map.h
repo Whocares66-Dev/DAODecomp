@@ -122,14 +122,14 @@ template <class K, class V> class Map
     }
     void Begin(ConstIterator &i) const
     {
-        if (entries.size() != 0)
+        if (entries.size() == 0)
         {
-            i.it = entries.begin();
-            i.valid = true;
+            i.valid = false;
         }
         else
         {
-            i.valid = false;
+            i.it = entries.begin();
+            i.valid = true;
         }
     }
     template <class Position> const V &Value(const Position &i) const
