@@ -415,7 +415,7 @@ void Graphics::MaterialPass::ApplyParameters(Renderer::RenderContext *context, M
     GraphicsDriver *driver;
     MaterialParam **begin;
     MaterialParam **end;
-    fieldB8.GetRange(&begin, &end);
+    textureParameters.GetRange(&begin, &end);
     vs = GetVertexShaderHandle();
     ps = GetPixelShaderHandle();
     driver = GetCurrentDriver();
@@ -637,11 +637,11 @@ void Graphics::MaterialPass::BuildConstantRanges(ECBase::ECDynArray<MaterialPara
             range.floatFlag = rangeFloatFlag;
             if (cursor.vertex)
             {
-                fieldF4.push_back(range);
+                vertexRanges.push_back(range);
             }
             else
             {
-                field104.push_back(range);
+                pixelRanges.push_back(range);
             }
 
             if (!lastParameter)
@@ -659,9 +659,9 @@ void Graphics::MaterialPass::BuildConstantRanges(ECBase::ECDynArray<MaterialPara
                 finalRange.count = count;
                 finalRange.floatFlag = floatFlag;
                 if (cursor.vertex)
-                    fieldF4.push_back(finalRange);
+                    vertexRanges.push_back(finalRange);
                 else
-                    field104.push_back(finalRange);
+                    pixelRanges.push_back(finalRange);
             }
         }
     }
@@ -768,7 +768,7 @@ void Graphics::MaterialPass::ResolveParameters()
         }
     }
 
-    fieldB8.Clear(false);
+    textureParameters.Clear(false);
     fieldC8.Clear(false);
     for (unsigned int listIndex = 0; listIndex < 2; ++listIndex)
     {
@@ -780,7 +780,7 @@ void Graphics::MaterialPass::ResolveParameters()
             int paramType = param->GetType();
             if (paramType == 0 || (paramType > 6 && paramType <= 8))
             {
-                fieldB8.push_back(param);
+                textureParameters.push_back(param);
             }
             else
             {
@@ -790,7 +790,7 @@ void Graphics::MaterialPass::ResolveParameters()
     }
 
     parameterRequests.Clear(false);
-    fieldA8.Clear(false);
+    artTextureParameters.Clear(false);
 
     for (unsigned int i = 0; i < artParameters.InlineSize(); ++i)
     {
@@ -901,7 +901,7 @@ void Graphics::MaterialPass::ResolveParameters()
             parameterRequests.push_back(created);
             if (IsTextureType(artType))
             {
-                fieldA8.push_back(created);
+                artTextureParameters.push_back(created);
             }
         }
     }
@@ -1040,7 +1040,7 @@ Graphics::MaterialPass::MaterialPass() : registers(0)
     state = 0;
     deviceVertexShader = 0;
     devicePixelShader = 0;
-    unkEC = 0;
+    stateFlags = 0;
     valid = true;
 }
 
@@ -1135,16 +1135,16 @@ void Graphics::MaterialPass::InitParameterBlock(MaterialParameterBlock *block)
     block->Allocate(registers);
     block->owner = this;
 
-    unsigned n = fieldF4.InlineSize();
+    unsigned n = vertexRanges.InlineSize();
     for (unsigned i = 0; i < n; ++i)
     {
-        const ParamRange &range = fieldF4[i];
+        const ParamRange &range = vertexRanges[i];
         block->AddRange(range.slotOffset, range.startRegister, range.count, range.floatFlag, true);
     }
-    n = field104.InlineSize();
+    n = pixelRanges.InlineSize();
     for (unsigned i = 0; i < n; ++i)
     {
-        const ParamRange &range = field104[i];
+        const ParamRange &range = pixelRanges[i];
         block->AddRange(range.slotOffset, range.startRegister, range.count, range.floatFlag, false);
     }
 }
@@ -1172,7 +1172,7 @@ bool Graphics::MaterialPass::Apply(Graphics::Batch *batch, Renderer::RenderConte
     MaterialParam **begin;
     MaterialParam **end;
     bool passChanged = this != g_lastAppliedMaterialPass;
-    fieldA8.GetRange(&begin, &end);
+    artTextureParameters.GetRange(&begin, &end);
     VertexShader *vertex = deviceVertexShader;
     PixelShader *pixel = devicePixelShader;
     GraphicsDriver *device = GetCurrentDriver();
@@ -1193,16 +1193,16 @@ bool Graphics::MaterialPass::Apply(Graphics::Batch *batch, Renderer::RenderConte
         if (!(pixelBound && vertexBound))
             return false;
     }
-    if (passChanged || ((unkEC | force) & 1) != 0)
+    if (passChanged || ((stateFlags | force) & 1) != 0)
     {
         if (!ApplyState())
             return false;
-        unsigned int stateFlags = unkEC;
-        if (stateFlags & 1)
-            stateFlags &= ~1u;
+        unsigned int flags = stateFlags;
+        if (flags & 1)
+            flags &= ~1u;
         else
-            stateFlags |= 1u;
-        unkEC = stateFlags;
+            flags |= 1u;
+        stateFlags = flags;
     }
     block->UploadConstantRanges(device);
     device->DrawBatch(batch, instanceCount, 0xffffffff, 0, 0);

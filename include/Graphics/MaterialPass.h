@@ -114,16 +114,16 @@ class MaterialPass : public IMemoryFootprint
     // 0x004F3340 walks (ECDynArray::GetRange 0x005D2480 on pass+0x98, each
     // element handed to ProvideParameter)
     ECBase::ECDynArray<MaterialParam *> parameterRequests;
-    ECBase::ECDynArray<MaterialParam *> fieldA8; // +0xA8
-    ECBase::ECDynArray<MaterialParam *> fieldB8; // +0xB8
-    ECBase::ECDynArray<MaterialParam *> fieldC8; // +0xC8
-    unsigned char dataD8[8];                     // +0xD8
-    VertexStreamMask vertexStreamMask;           // +0xE0
-    unsigned int unkEC;                          // +0xEC
+    ECBase::ECDynArray<MaterialParam *> artTextureParameters; // +0xA8
+    ECBase::ECDynArray<MaterialParam *> textureParameters;    // +0xB8
+    ECBase::ECDynArray<MaterialParam *> fieldC8;              // +0xC8
+    unsigned char dataD8[8];                                  // +0xD8
+    VertexStreamMask vertexStreamMask;                        // +0xE0
+    unsigned int stateFlags;                                  // +0xEC
     // +0xF0: the constant register count MaterialObjectInstance::PreparePassBlock
     // 0x004F4358 hands to MaterialParameterBlock::Allocate
     unsigned int registers;
-    ECBase::ECDynArray<ParamRange> fieldF4;  // +0xF4
-    ECBase::ECDynArray<ParamRange> field104; // +0x104
+    ECBase::ECDynArray<ParamRange> vertexRanges; // +0xF4
+    ECBase::ECDynArray<ParamRange> pixelRanges;  // +0x104
 };
 } // namespace Graphics
