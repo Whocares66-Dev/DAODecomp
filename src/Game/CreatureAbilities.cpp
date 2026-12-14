@@ -488,7 +488,7 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
                     Gff4::BlockRef item;
                     list.GetStructListElement(&item, index);
                     item.SetUInt32(Gff4::FieldId::SavegameQuickslotAbility, entry->abilityId);
-                    SaveQuickbarString(item, Gff4::FieldId::SavegameQuickslotItemTag, entry->name);
+                    item.SetStringById(Gff4::FieldId::SavegameQuickslotItemTag, &entry->name);
                     if (item.HasField(Gff4::FieldId::SavegameQuickslotTemplate))
                     {
                         SaveQuickbarString(item, Gff4::FieldId::SavegameQuickslotTemplate,
@@ -692,7 +692,7 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
     if (saveStruct->HasField(Gff4::FieldId::SavegameAutoLevelUp))
     {
         autoLevelUp.Set(static_cast<char>(
-            saveStruct->GetUInt8(Gff4::FieldId::SavegameAutoLevelUp, static_cast<unsigned char>(autoLevelUp.Get()))));
+            saveStruct->GetUInt8<unsigned char>(Gff4::FieldId::SavegameAutoLevelUp, autoLevelUp.Get())));
     }
 
     if (saveStruct->HasField(kModuleListField))
