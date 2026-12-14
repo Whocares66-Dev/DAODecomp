@@ -24,7 +24,7 @@ class ListReader
 };
 
 // The number of elements: the count word the list address points at (0 for no list).
-__forceinline unsigned int ListCount(const ListReader &list)
+inline unsigned int ListCount(const ListReader &list)
 {
     return list.base ? StructReader::ListPointer::ReadCount(list.base, 0) : 0;
 }
