@@ -334,25 +334,16 @@ int GameModeExplore::AimRingEffect(int shape, char outOfReach)
 void CursorTarget::ResetAbilityTargeting()
 {
     attr.Set(0);
-    float z = 0.0f;
-    size = z;
-    length = z;
     ability = 0;
-    float t[4];
-    t[0] = z;
     abilityType = 0;
-    t[1] = z;
     caster = -1;
-    t[2] = z;
     targetType = 0;
     areaRow = 0;
-    __m128 a = _mm_load_ps(t);
-    t[0] = z;
-    t[1] = z;
     shape = 0;
-    center.v = a;
-    t[2] = z;
-    _mm_store_ps(&direction.x, _mm_load_ps(t));
+    size = 0.0f;
+    length = 0.0f;
+    _mm_store_ps(&center.x, Math::Vector4f(0.0f, 0.0f, 0.0f).v);
+    _mm_store_ps(&direction.x, Math::Vector4f(0.0f, 0.0f, 0.0f).v);
     scriptRequest = 0;
     scriptArg3 = 0;
     scriptArg4 = -1;
