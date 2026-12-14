@@ -109,7 +109,7 @@ template <class T> void ListQueue<T>::ListRemoveValue(const T *value)
     }
 }
 
-template <class T> __declspec(noinline) T *ListQueue<T>::DerefValidListIterator(Cursor *cursor)
+template <class T> inline T *ListQueue<T>::DerefValidListIterator(Cursor *cursor)
 {
     return cursor->second ? &*cursor->first : &this->defaultValue;
 }

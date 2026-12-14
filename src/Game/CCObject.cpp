@@ -103,12 +103,6 @@ template <>
 SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
                      SmartData::ObserverNotification>::Attribute(const ECBase::ECString &value) throw();
 
-static inline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
-                                           const ECBase::ECList<Command *>::Cursor *position)
-{
-    return position->second ? *position->first : queue.defaultValue;
-}
-
 template <class T> inline void DeleteAndClear(T *&ptr)
 {
     if (ptr)
@@ -2153,7 +2147,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
                     unsigned index = 0;
                     while (it.second)
                     {
-                        Command *cmd = ReadCurrentCommand(commandQueue, &it);
+                        Command *cmd = *commandQueue.DerefValidListIterator(&it);
                         Gff4::BlockRef element;
                         list.GetStructListElement(&element, index);
                         if (cmd && element.block)
