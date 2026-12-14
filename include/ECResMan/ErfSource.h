@@ -4,7 +4,10 @@
 #include "ECResMan/ResourceSource.h"
 #include "ECFileAccess/FileAccess.h"
 #include "Resource.h"
-namespace ECBase { class ECString; }
+namespace ECBase
+{
+class ECString;
+}
 
 class CBWCBase;
 
@@ -15,13 +18,13 @@ class ErfSource : public ResourceSource
 {
   public:
     virtual ~ErfSource(); // slot 0, 0x004CE250 (scalar deleting)
-    virtual bool RequestRead(Resource *resource, unsigned int a, Multithreading::Task * b,
-                             bool wait);                  // slot 1, 0x004D0930
-    virtual bool Empty(bool a, bool b);                   // slot 3, 0x004D0D70
-    virtual bool Add(ECBase::ECString *resource, unsigned int a);     // slot 4
+    virtual bool RequestRead(Resource *resource, unsigned int a, Multithreading::Task *b,
+                             bool wait);                           // slot 1, 0x004D0930
+    virtual bool Empty(bool a, bool b);                            // slot 3, 0x004D0D70
+    virtual bool Add(ECBase::ECString *resource, unsigned int a);  // slot 4
     virtual bool Decrypt(unsigned char *bytes, unsigned int size); // slot 6, 0x004D0790
-    virtual void Close();                                 // slot 7, 0x004D0EC0
-    virtual int GetSortRank();                            // slot 8
+    virtual void Close();                                          // slot 7, 0x004D0EC0
+    virtual int GetSortRank();                                     // slot 8
 
     ErfSource();                                                                   // 0x004CE190
     ErfSource(const ECBase::ECString *name, unsigned int arg2, unsigned int arg3); // 0x004D19D0
@@ -32,11 +35,11 @@ class ErfSource : public ResourceSource
     bool LoadDirectory();                          // 0x004D16B0
     bool OpenFile();                               // 0x004D0800
     bool ReadHeader(unsigned int *outCount, unsigned int *outUnused,
-                    unsigned short *outFlags); // 0x004D03D0
-    bool SetKeyFromPassword(ECBase::ECString *password);   // 0x004D09D0
+                    unsigned short *outFlags);           // 0x004D03D0
+    bool SetKeyFromPassword(ECBase::ECString *password); // 0x004D09D0
 
-    int unk8C;
-    int unk90;
+    int formatVersion;          // +0x8C: 0 = ERF V2.0, 1 = ERF V2.2 (selects the directory row layout)
+    int erfFlags;               // +0x90: V2.2 header flags; bits 4-7 select the cipher (0x10 XOR, 0x20 Blowfish)
     int id;                     // +0x94
     unsigned char keyCheck[16]; // +0x98
     CBWCBase *cipher;           // +0xA8

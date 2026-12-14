@@ -100,9 +100,9 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
                                     *outFlags |= 0x10;
                             }
                         }
-                        unk90 = h22.flags;
+                        erfFlags = h22.flags;
                         id = h22.moduleId;
-                        unk8C = 1;
+                        formatVersion = 1;
                         for (int i = 0; i < 16; ++i)
                             keyCheck[i] = h22.digest[i];
                         if (cipher != 0)
@@ -110,7 +110,7 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
                             delete cipher;
                             cipher = 0;
                         }
-                        unsigned int kind = unk90 & 0xf0;
+                        unsigned int kind = erfFlags & 0xf0;
                         switch (kind)
                         {
                         case 0:
@@ -351,7 +351,7 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
 {
     bool ok = false;
     ResMan *manager = Manager();
-    switch (unk8C)
+    switch (formatVersion)
     {
     case 0: {
         ErfRow20 *rows = new ErfRow20[count];
@@ -498,8 +498,8 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *inputName, unsigned int size)
 
 // FUNCTION: 0x004D19D0
 ECResMan::ErfSource::ErfSource(const ECBase::ECString *name, unsigned int priority, unsigned int flags)
-    : ResourceSource(*name, priority, static_cast<unsigned char>(flags)), unk8C(0), unk90(0), id(0), cipher(0), key0(0),
-      key1(0), resources(0)
+    : ResourceSource(*name, priority, static_cast<unsigned char>(flags)), formatVersion(0), erfFlags(0), id(0),
+      cipher(0), key0(0), key1(0), resources(0)
 {
     if (OpenFile() == 1)
     {
@@ -508,7 +508,7 @@ ECResMan::ErfSource::ErfSource(const ECBase::ECString *name, unsigned int priori
         unsigned short nameFlags = 0;
         if (ReadHeader(&count, &unused, &nameFlags) == 1 && unused == 0)
         {
-            if (unk90 != 0)
+            if (erfFlags != 0)
             {
                 if (EclipseGame::Get() != 0)
                 {

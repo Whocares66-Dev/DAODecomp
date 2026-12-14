@@ -413,7 +413,7 @@ bool ECResMan::RIMSource::FinishLoad()
 
 // FUNCTION: 0x004CE190
 ECResMan::ErfSource::ErfSource()
-    : ResourceSource(L"", 0, false), unk8C(0), unk90(0), id(0), cipher(0), key0(0), key1(0), resources(0)
+    : ResourceSource(L"", 0, false), formatVersion(0), erfFlags(0), id(0), cipher(0), key0(0), key1(0), resources(0)
 {
 }
 
