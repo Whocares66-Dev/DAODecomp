@@ -818,15 +818,6 @@ static inline Math::Vector4f TriggerSegmentDelta(const Math::Vector4f &end, __m1
     return delta;
 }
 
-static __forceinline Vector3f TriggerSegmentDirection(const Math::Vector4f &delta, float &length)
-{
-    Math::Vector4f v;
-    v.v = delta.v;
-    length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
-    Vector3f input(delta.v);
-    return Vector3::Normalized(input);
-}
-
 static inline Vector3f LoadVector3(const Vector3f *p)
 {
     Vector3f v(Vector3f::Uninitialized);
@@ -870,8 +861,12 @@ unsigned char GraphicsStructures::Object::FindTriggerVertexNearSegment(const Mat
     const Math::Vector4f &start = *startPtr;
     const Math::Vector4f &end = *endPtr;
     *outVertexIndex = -1;
-    float length;
-    Vector3f direction = TriggerSegmentDirection(TriggerSegmentDelta(end, start.v), length);
+    Math::Vector4f delta = TriggerSegmentDelta(end, start.v);
+    Math::Vector4f v;
+    v.v = delta.v;
+    float length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    Vector3f input(delta.v);
+    Vector3f direction = Vector3::Normalized(input);
     unsigned int index = 0;
     TriggerSubObject *trigger = triggerSubObject;
     unsigned int count = trigger->points.size;
