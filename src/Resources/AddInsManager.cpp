@@ -67,12 +67,6 @@ void __cdecl ParseReleaseDate(ECBase::ECString &dateText);
 
 }
 
-static __forceinline void ReportInvalidPrereq()
-{
-    ECBase::ECString message;
-    ECBase::ECString::Format(&message, L"AddIns.xml : Invalid attribute data found in PrereqItem");
-}
-
 using ECBase::ECString;
 
 // FUNCTION: 0x005ECA90
@@ -969,7 +963,11 @@ void AddInsManager::ParsePrereqItem(const TiXmlAttribute *first_attribute, const
             return;
         }
     }
-    ReportInvalidPrereq();
+    {
+        // the message is formatted in a block of its own and dropped unused
+        ECBase::ECString message;
+        ECBase::ECString::Format(&message, L"AddIns.xml : Invalid attribute data found in PrereqItem");
+    }
 }
 
 // FUNCTION: 0x005F38C0
@@ -1015,7 +1013,11 @@ void AddInsManager::ParsePrereqItemWithStrref(const TiXmlAttribute *first_attrib
             return;
         }
     }
-    ReportInvalidPrereq();
+    {
+        // the message is formatted in a block of its own and dropped unused
+        ECBase::ECString message;
+        ECBase::ECString::Format(&message, L"AddIns.xml : Invalid attribute data found in PrereqItem");
+    }
 }
 
 // FUNCTION: 0x005F3AB0
