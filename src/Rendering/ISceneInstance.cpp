@@ -413,20 +413,20 @@ AtmosphereSky &AtmosphereSky::operator=(const AtmosphereSky &source)
     moonCloudAlpha = s->moonCloudAlpha;
     dirty = s->dirty;
     lastFogBlend = s->lastFogBlend;
-    if (&v90 != &s->v90)
-        v90 = s->v90;
-    if (&va0 != &s->va0)
-        va0 = s->va0;
-    if (&vb0 != &s->vb0)
-        vb0 = s->vb0;
-    if (&vc0 != &s->vc0)
-        vc0 = s->vc0;
-    if (&vd0 != &s->vd0)
-        vd0 = s->vd0;
-    if (&ve0 != &s->ve0)
-        ve0 = s->ve0;
-    if (&vf0 != &s->vf0)
-        vf0 = s->vf0;
+    if (&phaseParameters != &s->phaseParameters)
+        phaseParameters = s->phaseParameters;
+    if (&extinction != &s->extinction)
+        extinction = s->extinction;
+    if (&mieAngular != &s->mieAngular)
+        mieAngular = s->mieAngular;
+    if (&rayleighAngular != &s->rayleighAngular)
+        rayleighAngular = s->rayleighAngular;
+    if (&cloudShape != &s->cloudShape)
+        cloudShape = s->cloudShape;
+    if (&cloudColorRange != &s->cloudColorRange)
+        cloudColorRange = s->cloudColorRange;
+    if (&fogColorDensity != &s->fogColorDensity)
+        fogColorDensity = s->fogColorDensity;
     if (&v100 != &s->v100)
         v100 = s->v100;
     if (&v110 != &s->v110)
@@ -693,17 +693,17 @@ void Graphics::ISceneInstance::UpdateSky()
     Math::VectorUA4f *fog = fogParameters.Begin();
     Math::VectorUA4f *sky = skyParameters.Begin();
     Math::VectorUA4f *cloud = cloudParameters.Begin();
-    sky[0].Math::VectorUA4f::VectorUA4f(atmosphere->v90);
-    sky[1].Math::VectorUA4f::VectorUA4f(atmosphere->va0);
-    sky[2].Math::VectorUA4f::VectorUA4f(atmosphere->vb0);
-    sky[3].Math::VectorUA4f::VectorUA4f(atmosphere->vc0);
+    sky[0].Math::VectorUA4f::VectorUA4f(atmosphere->phaseParameters);
+    sky[1].Math::VectorUA4f::VectorUA4f(atmosphere->extinction);
+    sky[2].Math::VectorUA4f::VectorUA4f(atmosphere->mieAngular);
+    sky[3].Math::VectorUA4f::VectorUA4f(atmosphere->rayleighAngular);
     sky[4].Math::VectorUA4f::VectorUA4f(atmosphere->v110);
     memcpy(&sky[5], &atmosphere->skyMatrix, sizeof(atmosphere->skyMatrix));
-    cloud[0].Math::VectorUA4f::VectorUA4f(atmosphere->vd0);
-    cloud[1].Math::VectorUA4f::VectorUA4f(atmosphere->ve0);
+    cloud[0].Math::VectorUA4f::VectorUA4f(atmosphere->cloudShape);
+    cloud[1].Math::VectorUA4f::VectorUA4f(atmosphere->cloudColorRange);
     cloud[2].Math::VectorUA4f::VectorUA4f(atmosphere->v160);
     waterFogParameters.Set(atmosphere->v110);
-    fog[0].Math::VectorUA4f::VectorUA4f(atmosphere->vf0);
+    fog[0].Math::VectorUA4f::VectorUA4f(atmosphere->fogColorDensity);
     fog[1].Math::VectorUA4f::VectorUA4f(atmosphere->v100);
 }
 

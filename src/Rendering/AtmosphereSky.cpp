@@ -93,23 +93,23 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float fogBlend,
     ScaleTo(weighted, mie, factor, broadcast);
     ScaleTo(mie, weighted, mieMultiplier, broadcast);
 
-    SetVector(v90, phaseEccentricity * phaseEccentricity + 1.0, phaseEccentricity + phaseEccentricity, earthReflectance,
-              distanceMultiplier);
+    SetVector(phaseParameters, phaseEccentricity * phaseEccentricity + 1.0, phaseEccentricity + phaseEccentricity,
+              earthReflectance, distanceMultiplier);
     ScaleToAngular(angular, ray, 3.0f, broadcast);
-    CopyVector(vc0, Math::Vector4f::DivideXYZ(&result, &angular, 16.0f * Math::PI));
-    vc0.w = sunColor.b * sunIntensity;
+    CopyVector(rayleighAngular, Math::Vector4f::DivideXYZ(&result, &angular, 16.0f * Math::PI));
+    rayleighAngular.w = sunColor.b * sunIntensity;
     ScaleToAngular(angular, mie, 1.0f - phaseEccentricity * phaseEccentricity, broadcast);
-    CopyVector(vb0, Math::Vector4f::DivideXYZ(&result, &angular, 4.0f * Math::PI));
-    vb0.w = sunColor.g * sunIntensity;
-    CopyVector(va0, Math::Vector4f::AddHomogeneous(&result, &ray, &mie));
-    va0.w = sunColor.r * sunIntensity;
+    CopyVector(mieAngular, Math::Vector4f::DivideXYZ(&result, &angular, 4.0f * Math::PI));
+    mieAngular.w = sunColor.g * sunIntensity;
+    CopyVector(extinction, Math::Vector4f::AddHomogeneous(&result, &ray, &mie));
+    extinction.w = sunColor.r * sunIntensity;
 
-    SetVector(vd0, cloudDensity, cloudSharpness, cloudDepth, cloudRangeMultiplier1);
-    SetVector(ve0, cloudColor.r, cloudColor.g, cloudColor.b, cloudRangeMultiplier2);
+    SetVector(cloudShape, cloudDensity, cloudSharpness, cloudDepth, cloudRangeMultiplier1);
+    SetVector(cloudColorRange, cloudColor.r, cloudColor.g, cloudColor.b, cloudRangeMultiplier2);
     float minimumFog = fogTacticalMultiplier * fogIntensity;
     float fog = fogBlend * (fogIntensity - minimumFog) + minimumFog;
     lastFogBlend = fogBlend;
-    SetVector(vf0, fogColor.r, fogColor.g, fogColor.b, fog * fog);
+    SetVector(fogColorDensity, fogColor.r, fogColor.g, fogColor.b, fog * fog);
     const double radiansPerDegree = 0.01745328f;
     SetVector(v100, 1.0f - fogCap, atmosphereAlpha, fogZenith * radiansPerDegree, m18);
     SetVector(v110, moonAlpha, moonCloudAlpha, fogWaterIntensity * fogWaterIntensity, 1.0f - fogWaterCap);
