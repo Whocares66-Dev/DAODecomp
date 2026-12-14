@@ -452,7 +452,7 @@ template <> FixedArray<Math::Vector4f>::FixedArray(unsigned int size)
 }
 
 // FUNCTION: 0x0074BF90 FixedArray<Math::Vector4f>::At
-template __declspec(noinline) Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int) const;
+template Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int) const;
 
 // FUNCTION: 0x0074BFB0
 int CCPlaceable::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString *tag)
@@ -1572,7 +1572,7 @@ void CCPlaceable::InitFields()
 
 // FUNCTION: 0x0074EFE0
 unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *structHandle, Gff4::BlockRef *blockRef,
-                                               unsigned int param4, ECBase::ECString *param5)
+                                               unsigned int loadFlags, ECBase::ECString *tag)
 {
     int success;
     ResRef templateRef;
@@ -1581,7 +1581,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
     {
         templateRef.CopyLowered(gff->ReadFieldCResRef(structHandle, "TemplateResRef", &success, ResRef("")));
         if (success)
-            result = LoadTemplate(&templateRef, false, param5);
+            result = LoadTemplate(&templateRef, false, tag);
         if (CResRef(gff->ref68).IsNotEqual(&templateRef))
             result |= ReadFields(gff, structHandle, 2);
         else
@@ -1594,11 +1594,11 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
         // GetStringById read beyond that word when it copies the default.
         templateRef.CopyLowered(
             CResRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef, Gff4::ZeroWordDefault<ECBase::ECString>())));
-        result = LoadTemplate(&templateRef, true, param5);
+        result = LoadTemplate(&templateRef, true, tag);
         result |= LoadFromStruct(blockRef);
     }
     if (result)
-        FinishLoad(param4);
+        FinishLoad(loadFlags);
     return result;
 }
 
@@ -1617,18 +1617,6 @@ void CCPlaceable::SetActive(unsigned char active)
     }
     ApplyWalkPatch(state, true);
 }
-
-namespace
-{
-static __forceinline bool CheckSpotSightAtGridHeight(CCPlaceable *placeable, CCObject *attacker, CCArea *area,
-                                                     Math::Vector4f *spot)
-{
-    spot->z = area->GetGridHeightAt(spot);
-    unsigned int ignoreId = placeable->CGameObject_data.Get();
-    return Combat::LineOfSight(attacker, placeable, ignoreId, spot);
-}
-
-} // namespace
 
 // FUNCTION: 0x0074F240
 unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float radius, bool claim,
@@ -1682,7 +1670,9 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
             found = movement->IsFree(out, areaId, 0, 0);
             if (found && checkSight)
             {
-                found = CheckSpotSightAtGridHeight(this, attacker, area, out);
+                out->z = area->GetGridHeightAt(out);
+                unsigned int selfId = CGameObject_data.Get();
+                found = Combat::LineOfSight(attacker, this, selfId, out);
             }
         }
         if (!found && patchResult == 1)
@@ -1695,7 +1685,9 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
                 found = movement->IsFree(&spot, areaId, 0, 0);
                 if (found && checkSight)
                 {
-                    found = CheckSpotSightAtGridHeight(this, attacker, area, &spot);
+                    spot.z = area->GetGridHeightAt(&spot);
+                    unsigned int selfId = CGameObject_data.Get();
+                    found = Combat::LineOfSight(attacker, this, selfId, &spot);
                 }
             }
             if (!found)
@@ -1704,7 +1696,9 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
                 found = movement->IsFree(&spot, areaId, 0, 0);
                 if (found && checkSight)
                 {
-                    found = CheckSpotSightAtGridHeight(this, attacker, area, &spot);
+                    spot.z = area->GetGridHeightAt(&spot);
+                    unsigned int selfId = CGameObject_data.Get();
+                    found = Combat::LineOfSight(attacker, this, selfId, &spot);
                 }
             }
             if (found)
@@ -1860,13 +1854,13 @@ void CCPlaceable::ForScript_SetPlaceableState(int stateId, int immediate)
         unsigned short oldState = state;
         state = requestedState < stateTable->stateCount ? stateId : 0;
         ApplyWalkPatch(oldState, 1);
-        CCArea *a2 = Area();
-        if (a2 != 0)
+        CCArea *currentArea = Area();
+        if (currentArea != 0)
         {
             UpdateDoorCollision(false);
             ApplyWalkPatch(state, 0);
             if (immediate == 0)
-                a2->VisitCreatures_NoOp();
+                currentArea->VisitCreatures_NoOp();
         }
         unsigned short act0 = stateTable->GetAction(state, 0);
         unsigned short act1 = stateTable->GetAction(state, 1);
@@ -2194,9 +2188,10 @@ void CCPlaceable::SetLocation(CCArea *area, const Math::Vector4f *position, int 
         int handled = spawnHandled;
         if (handled == 0 && IsEventEnabled(ScriptConst::EVENT_TYPE_SPAWN) == 1)
         {
-            CScriptEvent *a6 = new CScriptEvent();
-            a6->type = ScriptConst::EVENT_TYPE_SPAWN;
-            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, a6);
+            CScriptEvent *event = new CScriptEvent();
+            event->type = ScriptConst::EVENT_TYPE_SPAWN;
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10,
+                                                        event);
         }
         spawnHandled = 1;
         area->AddToStaticObjectList(CGameObject_data.Get());
