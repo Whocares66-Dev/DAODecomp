@@ -49,7 +49,7 @@ class Aliases
 } // namespace ECFileAccess
 
 // The path an alias names.
-__forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
+inline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
 }
