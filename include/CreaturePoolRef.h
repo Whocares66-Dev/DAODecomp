@@ -1,7 +1,5 @@
 #pragma once
-// CreaturePoolRef: promoted from the generated draft; offsets and size asserted
-// below. sizeof 0x4 (structs.csv / matched files), 0 virtual slots own, 0
-// overrides.
+// CreaturePoolRef: owns a CreaturePool and deletes it on destruction; sizeof 0x4, no virtual slots.
 #include <stddef.h>
 #include "CreaturePool.h"
 
@@ -10,14 +8,14 @@ class CreaturePoolRef
   public:
     // inline: CCCreature's constructors store 0 at +0xB60 between their
     // AttackRecordList and userSelected members (0x006BAE77)
-    __forceinline CreaturePoolRef() : ptr(0)
+    CreaturePoolRef() : ptr(0)
     {
     }
-    __forceinline ~CreaturePoolRef()
+    ~CreaturePoolRef()
     {
         delete ptr;
     }
-    __forceinline operator CreaturePool *() const
+    operator CreaturePool *() const
     {
         return ptr;
     }
