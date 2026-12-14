@@ -128,6 +128,32 @@ Functions that stay out of line (exe evidence: a `call` to the member where defa
   `s_namePrefix` (0x007F3F14) after the `scene` store at 0x007F3F0C; without the barrier the load of the local static
   moves above the store (13 bytes differ). Folding the counter into the expression (`+ s_counter++` with an
   `unsigned long` counter) keeps the counter load in place but not the prefix load.
+- EclipseGame_Main.cpp EclipseGame::FrameStep 0x004025C0: `static volatile float s_smoothedFps`. The exe copies the
+  static to a stack slot (`fld [0xC1D098]; fstp [esp+0xc]`) before computing `1 / frameDeltaSeconds` and reads the
+  copy back; plain source uses the static directly (186 bytes against 194). An inline smoothing helper taking the
+  static by value (any parameter order) or by `const float &` spills the `1 / delta` argument instead (20 bytes).
+- CameraRig.cpp CameraRig::ReleasePullIn 0x006C35A0: `static volatile float s_releaseRateMode2Scale`. Without it
+  the rate stays on the x87 stack (`fst; fmul [scale]` instead of `fstp; fld [scale]; fmul [esp+8]`) and the
+  ClearPullIn tail is merged differently (384 bytes against 365); `*=`, a conditional expression and reusing the
+  `nextPullIn` slot do not help.
+- PooledList.h `volatile int count`: without it PushFront/PushBack (0x00A38430 / 0x00A38470) hoist `count++` above the
+  `tail`/`head` test; the exe increments on both paths after it.
+- Quaternion.cpp Quaternion::Conjugate 0x004CBCB0 `Quaternion *__restrict out`: without it the first `fld [ecx]` is
+  scheduled before `mov eax,[esp+4]` (6 bytes); a temporary `Quaternion(-x, -y, -z, w)` (71 bytes), a named local and
+  a `const` member do not help.
+
+## Forced inlining measured in Core, App, Input, Camera, Video (each removal changes the function named)
+
+- ECString.h `GetLength`: OnlineFeatures.cpp compiles UnlockAchievementByIndex 0x0047DAC0 under
+  `#pragma inline_depth(0)`, where only `__forceinline` still inlines it (407 bytes against 402 as plain inline).
+- CameraControllerBase.cpp ReadCreatureHeight: plain inline or written into UpdateTargetHeight 0x007EEA70, 14 bytes.
+- CClientOptions.cpp RegisterOption / FindOptionPair / FindOptionPairAt: plain inline changes the constructor and
+  ApplyChangedOptions 0x005E1370; RegisterOption written as a macro changes the constructor too.
+- Quaternion.cpp RotateXYZ: plain inline leaves it out of line in all three RotateVector instances and RotateVector4.
+- MoviePlayerInternal.cpp: the four `template __forceinline` instantiations are what inlines the hash reset into
+  ClearPreloaded 0x00468F20 (dropping either clear instantiation gives 197 or 287 bytes against 335).
+- GeometryQueries.cpp: `LengthSquared` is a plain inline helper for ProjectOnLine; NearestPointOnSegment 0x004EED50
+  needs the sum written in place (the plain inline call there gives 346 bytes against 376).
 
 ## Removed this way (for reference)
 
