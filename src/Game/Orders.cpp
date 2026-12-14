@@ -8,17 +8,18 @@
 #include "CRules.h"
 #include "CScriptEvent.h"
 #include "GroupHostility.h"
+#include "Game/ScriptConstants.h"
 
 extern CRules *g_rules;
 
 // FUNCTION: 0x007F6370
-void Orders::OrderReceived(CCObject *param_1, unsigned param_2)
+void Orders::OrderReceived(CCObject *object, unsigned targetId)
 {
     CScriptEvent *ev = new CScriptEvent();
-    ev->type = 0x5a;
-    ev->creator = param_1->CGameObject_data.Get();
-    ev->target = param_2;
-    param_1->RunEventScript(ev);
+    ev->type = ScriptConst::EVENT_TYPE_ON_ORDER_RECEIVED;
+    ev->creator = object->CGameObject_data.Get();
+    ev->target = targetId;
+    object->RunEventScript(ev);
 }
 
 // FUNCTION: 0x007F6410
@@ -75,7 +76,7 @@ void Orders::UseObject(int creatureId, int targetId, unsigned short action)
     arr->SetInteger(0, action);
     obj->QueuePlayerCommand(0x1f, arr, 0);
     CScriptEvent *ev = new CScriptEvent();
-    ev->type = 0x4e;
+    ev->type = ScriptConst::EVENT_TYPE_PLACEABLE_ONCLICK;
     ev->creator = creatureId;
     ev->target = targetId;
     ev->SetInteger(0, action);

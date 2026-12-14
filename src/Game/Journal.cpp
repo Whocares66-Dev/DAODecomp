@@ -78,6 +78,7 @@
 #include <sstream>
 #include "IGUISystem.h"
 #include "GUI/GUILoading.h"
+#include "Game/ScriptConstants.h"
 
 extern template ECBase::ECDynArray<ECBase::ECString> &ECBase::ECDynArray<ECBase::ECString>::operator=(
     const ECDynArray &);
@@ -1567,7 +1568,7 @@ void Journal::UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, cons
                             CCModule *mod = g_clientExoApp->GetModule();
                             unsigned int moduleId = mod->CGameObject_data.Get();
                             CScriptEvent *ev = new CScriptEvent();
-                            ev->type = 0x64;
+                            ev->type = ScriptConst::EVENT_TYPE_CODEX_CHANGED;
                             ev->creator = moduleId;
                             ev->SetString(0, entryResRef);
                             if (locked && !entry->locked.Get())
@@ -1858,7 +1859,7 @@ void Journal::CompletePlot(const ECBase::ECString &resref, bool fireEvent)
         CCModule *module = g_clientExoApp->GetModule();
         unsigned int id = module->CGameObject_data.Get();
         CScriptEvent *event = new CScriptEvent;
-        event->type = 0x62;
+        event->type = ScriptConst::EVENT_TYPE_PLOT_COMPLETED;
         event->creator = id;
         event->SetString(0, entry->title.GetValueAddress()->GetText());
         ai->AddEventDeltaTime(0, 0, id, id, 10, event);

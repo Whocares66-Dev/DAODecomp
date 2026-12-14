@@ -16,6 +16,7 @@
 #include "Gff4/FieldIds.h"
 #include "Gff4/RootedFile.h"
 #include "SaveLoadProxy.h"
+#include "Game/ScriptConstants.h"
 
 template __declspec(noinline) void std::vector<CCItem *>::push_back(CCItem *const &value);
 
@@ -591,7 +592,7 @@ void ItemLocation::LoadItemList(Gff4::BlockRef *structReader, unsigned int listI
                             {
                                 delete item;
                                 item = 0;
-                                if (g_clientExoApp->GetGameMode() == 0xb)
+                                if (g_clientExoApp->GetGameMode() == ScriptConst::GM_CHARGEN)
                                 {
                                     g_clientExoApp->saveLoadProxy->SetFlag_0x170(true);
                                 }

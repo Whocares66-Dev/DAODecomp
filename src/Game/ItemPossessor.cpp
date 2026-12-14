@@ -5,15 +5,10 @@
 #include "CCItem.h"
 #include "CClientExoApp.h"
 #include "AIMaster.h"
+#include "Game/ScriptConstants.h"
 #include <new>
-namespace ECBase
-{
-class ECString;
-}
 
 extern unsigned int g_inventoryFlags;
-
-#define LOCSTRING_DTOR
 
 // FUNCTION: 0x00763020
 ItemPossessor::ItemPossessor()
@@ -62,12 +57,12 @@ void ItemPossessor::RaiseInventoryAddedEvent(CCItem *item)
     CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj == 0)
         return;
-    if (obj->IsEventEnabled(6) != 1)
+    if (obj->IsEventEnabled(ScriptConst::EVENT_TYPE_INVENTORY_ADDED) != 1)
         return;
     if (item->defaultAmmo.Get())
         return;
     CScriptEvent *ev = new CScriptEvent();
-    ev->type = 6;
+    ev->type = ScriptConst::EVENT_TYPE_INVENTORY_ADDED;
     ev->creator = id;
     ev->SetObject(0, item->CGameObject_data.Get());
     if ((g_inventoryFlags & 0x400) == 0)
@@ -89,12 +84,12 @@ void ItemPossessor::RaiseInventoryRemovedEvent(CCItem *item)
     CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj == 0)
         return;
-    if (obj->IsEventEnabled(7) != 1)
+    if (obj->IsEventEnabled(ScriptConst::EVENT_TYPE_INVENTORY_REMOVED) != 1)
         return;
     if (item->defaultAmmo.Get())
         return;
     CScriptEvent *ev = new CScriptEvent();
-    ev->type = 7;
+    ev->type = ScriptConst::EVENT_TYPE_INVENTORY_REMOVED;
     ev->creator = id;
     ev->SetObject(0, item->CGameObject_data.Get());
     ev->SetFlag(0, (g_inventoryFlags >> 5) & 1);

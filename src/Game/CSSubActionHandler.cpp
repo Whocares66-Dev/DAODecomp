@@ -4077,7 +4077,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                 else
                     result = -1;
             }
-            if (effect->durationType == 6)
+            if (effect->durationType == ScriptConst::EFFECT_DURATION_TYPE_DEATH)
             {
                 if (owner->GetHealth() > 0)
                     owner->SetCurrentHealth(0, 0);

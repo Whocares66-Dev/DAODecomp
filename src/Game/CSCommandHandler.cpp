@@ -1123,7 +1123,7 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
             if (conjureVfx > 0)
             {
                 CGameEffect *effect = new CGameEffect(4);
-                effect->durationType = 2;
+                effect->durationType = ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY;
                 effect->duration = static_cast<unsigned>(duration / speed);
                 CGameEffect::SetCreatorFromObjectId(effect, object->CGameObject_data.Get());
                 effect->abilityId = ability;
@@ -1757,7 +1757,7 @@ applyDeathblow:
     if (target)
     {
         CGameEffect *effect = new CGameEffect(7);
-        effect->durationType = 6;
+        effect->durationType = ScriptConst::EFFECT_DURATION_TYPE_DEATH;
         CGameEffect::SetCreatorFromObjectId(effect, id->Get());
         if (row)
         {
