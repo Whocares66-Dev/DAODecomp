@@ -6,6 +6,7 @@
 #include "gfx/GRenderer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/LockedRect.h"
 #include "Graphics/Texture.h"
@@ -246,7 +247,7 @@ bool Renderer::GTextureD3D9Impl::InitTexture(GImageBase *image, int targetWidth,
         levelsNeeded = GTL::gmax(1u, levelsNeeded - 1);
 
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    d3dTexture = driver->CreateTexture2D(texWidth, texHeight, levelsNeeded, 1, textureFormat, 1);
+    d3dTexture = driver->CreateTexture2D(texWidth, texHeight, levelsNeeded, Graphics::UsageDynamic, textureFormat, 1);
 
     if ((bytesPerPixel == 1) && (levelsNeeded > 1) && !resampleImage)
     {
@@ -320,7 +321,8 @@ bool Renderer::GTextureD3D9Impl::InitTexture(int sourceWidth, int sourceHeight, 
 
     D3DDriver::D3DGraphicsDriverManager *manager = D3DDriver::D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *driver = manager->GetCurrentDriver();
-    Graphics::Texture2D *texture = driver->CreateTexture2D(width, height, mipmaps + 1, 1, formatIndex, 1);
+    Graphics::Texture2D *texture =
+        driver->CreateTexture2D(width, height, mipmaps + 1, Graphics::UsageDynamic, formatIndex, 1);
     d3dTexture = texture;
     if (texture == 0)
     {

@@ -8,6 +8,7 @@
 #include "CCArea.h"
 #include "ExploredAreaMap.h"
 #include "SmartData/TokenManager.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/RenderTarget.h"
 #include "Graphics/Texture.h"
@@ -246,7 +247,7 @@ void GUI::GUIMap::CreateMaskResources()
     vertices[3].color = -1;
     vertices[3].u = 1.0f;
     vertices[3].v = 1.0f;
-    brushVertexStream = driver->CreateVertexStream(vertices, sizeof(vertices), 2, 1, 0, 0);
+    brushVertexStream = driver->CreateVertexStream(vertices, sizeof(vertices), Graphics::UsageWriteOnly, 1, 0, 0);
 
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     Renderer::VertexStreamEntry binding;

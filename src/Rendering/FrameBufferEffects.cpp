@@ -9,6 +9,7 @@
 #include "Resources.h"
 #include "SmartData/AttributeFormatters.h"
 #include "SmartData/TokenManager.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "GraphicsStructures/VertexElement.h"
@@ -1042,8 +1043,8 @@ void Renderer::CreateFullScreenQuad()
         vertices[18] = halfTexelX + 1.0f;
         vertices[19] = halfTexelY + 1.0f;
 
-        FrameBufferEffects::s_fullScreenQuadVertexBuffer =
-            FrameBufferEffects::s_driver->CreateVertexStream(vertices, sizeof(vertices), 2, 1, false, false);
+        FrameBufferEffects::s_fullScreenQuadVertexBuffer = FrameBufferEffects::s_driver->CreateVertexStream(
+            vertices, sizeof(vertices), Graphics::UsageWriteOnly, 1, false, false);
 
         ECBase::ECDynArray<VertexStreamEntry> streams(0);
         VertexStreamEntry binding;

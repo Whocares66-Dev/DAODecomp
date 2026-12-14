@@ -7,6 +7,7 @@
 // its strings, shader pointers and stream array with no unwind frame.
 #include "PCH/GraphicsPCH.h"
 #include "BinkVideo.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/MaterialShaderManager.h"
 #include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DVertexShader.h"
@@ -109,19 +110,23 @@ int BinkVideo::CreatePlaneTextures(Graphics::GraphicsDriver *device, FrameBuffer
         textures.alpha = 0;
         if (info.Frames[i].YPlane.Allocate != 0)
         {
-            textures.y = device->CreateTexture2D(info.YABufferWidth, info.YABufferHeight, 1, 1, 0xc, 1);
+            textures.y =
+                device->CreateTexture2D(info.YABufferWidth, info.YABufferHeight, 1, Graphics::UsageDynamic, 0xc, 1);
         }
         if (info.Frames[i].cRPlane.Allocate != 0)
         {
-            textures.cr = device->CreateTexture2D(info.cRcBBufferWidth, info.cRcBBufferHeight, 1, 1, 0xc, 1);
+            textures.cr =
+                device->CreateTexture2D(info.cRcBBufferWidth, info.cRcBBufferHeight, 1, Graphics::UsageDynamic, 0xc, 1);
         }
         if (info.Frames[i].cBPlane.Allocate != 0)
         {
-            textures.cb = device->CreateTexture2D(info.cRcBBufferWidth, info.cRcBBufferHeight, 1, 1, 0xc, 1);
+            textures.cb =
+                device->CreateTexture2D(info.cRcBBufferWidth, info.cRcBBufferHeight, 1, Graphics::UsageDynamic, 0xc, 1);
         }
         if (info.Frames[i].APlane.Allocate != 0)
         {
-            textures.alpha = device->CreateTexture2D(info.YABufferWidth, info.YABufferHeight, 1, 1, 0xc, 1);
+            textures.alpha =
+                device->CreateTexture2D(info.YABufferWidth, info.YABufferHeight, 1, Graphics::UsageDynamic, 0xc, 1);
         }
     }
     return true;
@@ -349,7 +354,8 @@ void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned i
     static D3DDriver::ShaderParameter *s_vsAdjustParam;
     g_binkTargetWidth = (float)width;
     g_binkTargetHeight = (float)height;
-    g_binkQuadVertexBuffer = device->CreateVertexStream(0, 96, 3, 1, false, false);
+    g_binkQuadVertexBuffer =
+        device->CreateVertexStream(0, 96, Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, false, false);
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.resize(1);
     streams[0].byteOffset = 0;

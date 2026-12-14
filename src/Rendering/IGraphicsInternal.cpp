@@ -12,6 +12,7 @@
 #include "Eclipse/UpdateAndRenderLoadingGUITask.h"
 #include "EclipseGame.h"
 #include "FacialAnimation/FacialAnimationManager.h"
+#include "Graphics/ResourceUsage.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/MaterialManager.h"
@@ -1164,7 +1165,8 @@ void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
     vertices[1].Set(1.0f, -1.0f, 1.0f + hx, 1.0f + hy);
     vertices[2].Set(-1.0f, 1.0f, 0.0f + hx, 0.0f + hy);
     vertices[3].Set(1.0f, 1.0f, 1.0f + hx, 0.0f + hy);
-    Graphics::VertexRenderStream *buffer = directDriver->CreateVertexStream(vertices, sizeof(vertices), 2, 1, 0, 0);
+    Graphics::VertexRenderStream *buffer =
+        directDriver->CreateVertexStream(vertices, sizeof(vertices), Graphics::UsageWriteOnly, 1, 0, 0);
 
     Renderer::VertexStreamEntry entry;
     entry.number = 0;
@@ -1204,9 +1206,10 @@ void Eclipse::IGraphicsInternal::BuildVignetteMesh()
     vertices[7].Set(1.0f, -1.0f, 0.0f, 1.0f);
 
     Graphics::VertexRenderStream *verticesStream =
-        directDriver->CreateVertexStream(vertices, sizeof(vertices), 2, 1, 0, 0);
+        directDriver->CreateVertexStream(vertices, sizeof(vertices), Graphics::UsageWriteOnly, 1, 0, 0);
     unsigned short indices[12] = {0, 1, 2, 2, 1, 3, 4, 5, 6, 6, 5, 7};
-    Graphics::IndexRenderStream *indexStream = directDriver->CreateIndexStream(indices, sizeof(indices), 2, 0);
+    Graphics::IndexRenderStream *indexStream =
+        directDriver->CreateIndexStream(indices, sizeof(indices), Graphics::UsageWriteOnly, 0);
 
     Renderer::VertexStreamEntry stream;
     stream.number = 0;

@@ -1,5 +1,6 @@
 #include "PCH/GraphicsPCH.h"
 #include "TexManager.h"
+#include "Graphics/ResourceUsage.h"
 #include "TexManager/FillTGADataOp.h"
 
 namespace TexManager
@@ -210,7 +211,8 @@ Graphics::Texture2D *TexManager::CreateTextureFromTGA(const void *tgaHeader, Gra
     {
         return 0;
     }
-    Graphics::Texture2D *tex = device->CreateTexture2D(hdr->width, hdr->height, 0, 4, info->format, 1);
+    Graphics::Texture2D *tex =
+        device->CreateTexture2D(hdr->width, hdr->height, 0, Graphics::UsageGenerateMipmaps, info->format, 1);
     FillTGADataOp op;
     op.texture = tex;
     op.fileData = tgaHeader;
