@@ -113,13 +113,13 @@ int GameModeFlyCam::UpdateMouseLook()
             else if (InputIsDown(0x25))
                 direction.z = pitch * (speed * -0.25);
         }
-        CameraRig *rig = cameraRig;
-        const Quaternion *__restrict orientation = &rig->orientation;
+        const Quaternion &orientation = cameraRig->GetOrientation();
+        const Math::Vector4f &origin = cameraRig->GetFinalPosition();
         Math::Vector4f rotated;
-        const Math::Vector4f *r = Quaternion::RotateVector(&rotated, orientation, &direction);
+        const Math::Vector4f *r = Quaternion::RotateVector(&rotated, &orientation, &direction);
         {
             Math::Vector4f position;
-            position.v = _mm_add_ps(_mm_load_ps(&r->x), rig->finalPosition.v);
+            position.v = _mm_add_ps(_mm_load_ps(&r->x), origin.v);
             cameraRig->SetPosition(&position, 0.0f, 0);
         }
         GetPlatform(EclipseGame::Get())->HoldCursor();
@@ -292,12 +292,12 @@ void GameModeFlyCam::Update(float dt)
         }
         if (moving)
         {
-            CameraRig *rig = cameraRig;
-            const Quaternion *__restrict orientation = &rig->orientation;
+            const Quaternion &orientation = cameraRig->GetOrientation();
+            const Math::Vector4f &origin = cameraRig->GetFinalPosition();
             Math::Vector4f rot;
-            const Math::Vector4f *rotated = Quaternion::RotateVector(&rot, orientation, &move.xyz);
+            const Math::Vector4f *rotated = Quaternion::RotateVector(&rot, &orientation, &move.xyz);
             Math::Vector4f pos;
-            pos.v = _mm_add_ps(rig->finalPosition.v, rotated->v);
+            pos.v = _mm_add_ps(_mm_load_ps(&origin.x), rotated->v);
             cameraRig->SetPosition(&pos, 0.0f, 0);
         }
         UpdateMouseLook();

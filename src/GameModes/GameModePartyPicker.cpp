@@ -305,12 +305,12 @@ bool GameModePartyPicker::HandleMessage(const ::ExitPartyPickerMessage &messageR
 // FUNCTION: 0x00765990
 bool GameModePartyPicker::HandleMessage(const PanCameraLeftMessage &msg)
 {
-    CameraRig *rig = cameraRig;
     Vector3f axis(Vector3f::Uninitialized);
     Math::Vector4f pos;
-    Quaternion *__restrict q = &rig->orientation;
-    Vector3 *ax = q->GetXAxis(&axis.xyz);
-    pos.v = _mm_sub_ps(_mm_load_ps(&rig->finalPosition.x), _mm_load_ps(&ax->x));
+    const Quaternion &orientation = cameraRig->GetOrientation();
+    const Math::Vector4f &origin = cameraRig->GetFinalPosition();
+    const Vector3 *right = orientation.GetXAxis(&axis.xyz);
+    pos.v = _mm_sub_ps(_mm_load_ps(&origin.x), _mm_load_ps(&right->x));
     cameraRig->SetPosition(&pos, 1.0f, 3);
     return true;
 }
@@ -320,10 +320,10 @@ bool GameModePartyPicker::HandleMessage(const PanCameraRightMessage &msg)
 {
     Vector3f axis(Vector3f::Uninitialized);
     Math::Vector4f pos;
-    CameraRig *rig = cameraRig;
-    Quaternion *__restrict q = &rig->orientation;
-    Vector3 *ax = q->GetXAxis(&axis.xyz);
-    pos.v = _mm_add_ps(_mm_load_ps(&rig->finalPosition.x), _mm_load_ps(&ax->x));
+    const Quaternion &orientation = cameraRig->GetOrientation();
+    const Math::Vector4f &origin = cameraRig->GetFinalPosition();
+    const Vector3 *right = orientation.GetXAxis(&axis.xyz);
+    pos.v = _mm_add_ps(_mm_load_ps(&origin.x), _mm_load_ps(&right->x));
     cameraRig->SetPosition(&pos, 1.0f, 3);
     return true;
 }
