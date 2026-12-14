@@ -1148,6 +1148,14 @@ inline bool HasActiveCamera()
     return controller->modes[mode] != 0 && controller->cameraController != 0;
 }
 
+inline void SetHomogeneousPoint(Math::Vector4f &out, const Math::Vector4f &point)
+{
+    out.x = point.x;
+    out.y = point.y;
+    out.z = point.z;
+    out.w = 1.0f;
+}
+
 __forceinline void SetFrustumPlane(Math::Plane &plane, const Vector3f &corner, const Vector3f &next,
                                    const Vector3f &last)
 {
@@ -1167,14 +1175,10 @@ void CCObject::GetOffscreenIndicatorPosition(long *outX, long *outY)
         return;
 
     Math::Vector4f world;
-    world.x = position.x;
-    world.y = position.y;
-    world.z = position.z;
-    world.w = 1.0f;
+    SetHomogeneousPoint(world, position);
     world.z += GetHeight(false);
     char inFront;
-    const Math::Vector4f &worldCoords = world;
-    camera->ProjectToScreenInt(worldCoords, outX, outY, &inFront);
+    camera->ProjectToScreenInt(world, outX, outY, &inFront);
 
     if (!HasActiveCamera())
         return;
@@ -1220,10 +1224,7 @@ void CCObject::GetOffscreenIndicatorPosition(long *outX, long *outY)
     if (nearestDistance < FLT_MAX)
     {
         Math::Vector4f edge;
-        edge.x = nearestPoint.x;
-        edge.y = nearestPoint.y;
-        edge.z = nearestPoint.z;
-        edge.w = 1.0f;
+        SetHomogeneousPoint(edge, nearestPoint);
         char edgeInFront;
         camera->ProjectToScreenInt(edge, outX, outY, &edgeInFront);
     }
