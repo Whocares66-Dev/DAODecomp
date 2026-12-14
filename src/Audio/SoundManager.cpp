@@ -812,10 +812,10 @@ bool MusicThemeWrapper::SetTheme(const ECBase::ECString &name, int delay)
 
 // From src/Audio/0x005B6D40_MusicThemeWrapper_SetTrack.cpp
 // FUNCTION: 0x005B6D40
-bool MusicThemeWrapper::SetTrack(const ECBase::ECString *track, bool flag, bool force)
+bool MusicThemeWrapper::SetTrack(const ECBase::ECString *track, bool returnToMain, bool force)
 {
     if (content != 0)
-        return content->SetTrack(track, flag, force);
+        return content->SetTrack(track, returnToMain, force);
     return false;
 }
 
@@ -989,11 +989,11 @@ bool MusicController::PlayTrack(SoundEventInstance::MusicTrack *trackInfo)
 }
 
 // FUNCTION: 0x005B7110
-bool MusicController::SetTrack(const ECBase::ECString *track, bool flag, bool force)
+bool MusicController::SetTrack(const ECBase::ECString *track, bool returnToMain, bool force)
 {
     if (this->theme != 0)
     {
-        return this->theme->SetTrack(track, flag, force);
+        return this->theme->SetTrack(track, returnToMain, force);
     }
     return false;
 }
@@ -2943,36 +2943,36 @@ bool SoundManager::Initialize(bool loadMusicProject, bool forceStereo, void *out
     settings.output.forceStereo = forceStereo;
     LoadSoundSettings();
     if (renderer == 0)
-    {
         renderer = EclipsePrivate::CreateContentRenderer_FMOD();
-        if (renderer == 0)
+    if (renderer != 0)
+    {
+        if (projects == 0)
         {
-            goto setReverbPresets;
+            projects = new SoundProjectMap();
+        }
+        // The renderer reads its settings from the contiguous option fields.
+        if (!renderer->Init(&settings, loadMusicProject, outputData))
+        {
+            Shutdown();
+        }
+        else
+        {
+            allowMusicProjectLoad = loadMusicProject;
+            if (!projects->Initialize())
+            {
+                Shutdown();
+            }
+            else
+            {
+                if (music == 0)
+                {
+                    music = new MusicController();
+                    music->Initialize(false);
+                }
+                initialised = true;
+            }
         }
     }
-    if (projects == 0)
-    {
-        projects = new SoundProjectMap();
-    }
-    // The renderer reads its settings from the contiguous option fields.
-    if (!renderer->Init(&settings, loadMusicProject, outputData))
-    {
-        Shutdown();
-        goto setReverbPresets;
-    }
-    allowMusicProjectLoad = loadMusicProject;
-    if (!projects->Initialize())
-    {
-        Shutdown();
-        goto setReverbPresets;
-    }
-    if (music == 0)
-    {
-        music = new MusicController();
-        music->Initialize(false);
-    }
-    initialised = true;
-setReverbPresets:
     LoadCategoryDuckingEvents();
     ECBase::ECDynArray<ECBase::ECString> presets(0);
     int i = 3;

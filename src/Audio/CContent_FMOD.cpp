@@ -262,7 +262,7 @@ EclipsePrivate::CContentRenderer_FMOD::CContentRenderer_FMOD()
     g_fmodSystem = 0;
     g_fmodEventSystem = 0;
     categoryProject = 0;
-    unk9C = false;
+    musicProjectEnabled = false;
     speakerMode = -1;
 }
 
@@ -275,7 +275,7 @@ EclipsePrivate::CContentBank *EclipsePrivate::CContentRenderer_FMOD::CreateConte
 // FUNCTION: 0x005BE530
 bool EclipsePrivate::CContentRenderer_FMOD::GetInitFlag()
 {
-    return unk9C;
+    return musicProjectEnabled;
 }
 
 // FUNCTION: 0x005BE540
@@ -3700,9 +3700,9 @@ void EclipsePrivate::CContentRenderer::Update(float)
     ECLog::Log(EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", line, 0x15, message)
 
 // FUNCTION: 0x005C54B0
-bool EclipsePrivate::CContentRenderer_FMOD::Init(SoundSettings *settings, bool flag, void *extra)
+bool EclipsePrivate::CContentRenderer_FMOD::Init(SoundSettings *settings, bool loadMusicProject, void *outputData)
 {
-    void *output = extra;
+    void *output = outputData;
     FMOD_Memory_Initialize(0, 0, FMODMemoryAllocCallback, FMODMemoryReallocCallback, FMODMemoryFreeCallback,
                            FMOD_MEMORY_XBOX360_PHYSICAL);
     FMOD::EventSystem_Create(&g_fmodEventSystem);
@@ -3804,7 +3804,7 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(SoundSettings *settings, bool f
     }
     g_fmodSystem->setFileSystem(FMODFileOpenCallback, FMODFileCloseCallback, FMODFileReadCallback, FMODFileSeekCallback,
                                 -1);
-    unk9C = flag;
+    musicProjectEnabled = loadMusicProject;
     LoadAudioCategories();
     s_initThreadId = GetCurrentThreadId();
     return true;

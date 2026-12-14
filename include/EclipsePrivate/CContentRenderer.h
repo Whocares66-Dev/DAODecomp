@@ -4,9 +4,18 @@
 #include <vector>
 #include <string>
 #include "Math/Vector4f.h"
-namespace EclipsePrivate { class CContent; }
-namespace FMOD { class Event; }
-namespace ECBase { template <class T> class ECDynArray; }
+namespace EclipsePrivate
+{
+class CContent;
+}
+namespace FMOD
+{
+class Event;
+}
+namespace ECBase
+{
+template <class T> class ECDynArray;
+}
 
 namespace ECBase
 {
@@ -34,24 +43,24 @@ class CContentRenderer
         listenerUp.z = 0;
     }
     virtual ~CContentRenderer(); // slot 0, 0x005BDEF0
-    virtual bool Init(SoundSettings *settings, bool flag,
-                      void *extra); // slot 1, 0x005C54B0 (CContentRenderer_FMOD::Init, matched)
-    virtual bool GetInitFlag();     /* new slot 2, not yet matched, named after
-                                       EclipsePrivate::CContentRenderer_FMOD::GetInitFlag */
-    virtual void Update(float dt);  /* new slot 3, not yet matched, named after
-                                       EclipsePrivate::CContentRenderer_FMOD::Update */
-    virtual void Pause();           /* new slot 4, not yet matched, named after
-                                       EclipsePrivate::CContentRenderer_FMOD::Pause */
-    virtual void Resume();          /* new slot 5, not yet matched, named after
-                                       EclipsePrivate::CContentRenderer_FMOD::Resume */
+    virtual bool Init(SoundSettings *settings, bool loadMusicProject,
+                      void *outputData); // slot 1, 0x005C54B0 (CContentRenderer_FMOD::Init, matched)
+    virtual bool GetInitFlag();          /* new slot 2, not yet matched, named after
+                                            EclipsePrivate::CContentRenderer_FMOD::GetInitFlag */
+    virtual void Update(float dt);       /* new slot 3, not yet matched, named after
+                                            EclipsePrivate::CContentRenderer_FMOD::Update */
+    virtual void Pause();                /* new slot 4, not yet matched, named after
+                                            EclipsePrivate::CContentRenderer_FMOD::Pause */
+    virtual void Resume();               /* new slot 5, not yet matched, named after
+                                            EclipsePrivate::CContentRenderer_FMOD::Resume */
     virtual void SetListenerPosition(const Math::Vector4f *position); // new slot 6, matched, 0x005BDD00
     virtual void SetListenerOrientation(const Math::Vector4f *forward,
                                         const Math::Vector4f *up); // new slot 7, matched, 0x005BDD20
-    virtual void vf20(int a, int b);                      /* new slot 8: two stack arguments (ret 8), does nothing */
+    virtual void vf20(int a, int b); /* new slot 8: two stack arguments (ret 8), does nothing */
     virtual EclipsePrivate::CContentBank *
-    CreateContentBank();           /* new slot 9, not yet matched, named after
-                                      EclipsePrivate::CContentRenderer_FMOD::CreateContentBank
-                                    */
+    CreateContentBank();                               /* new slot 9, not yet matched, named after
+                                                          EclipsePrivate::CContentRenderer_FMOD::CreateContentBank
+                                                        */
     virtual EclipsePrivate::CContent *CreateContent(); /* new slot 10, not yet matched, named after
                                       EclipsePrivate::CContentRenderer_FMOD::CreateContent */
     virtual EclipsePrivate::CMusicThemeContent_FMOD *
@@ -83,17 +92,17 @@ class CContentRenderer
     virtual void GetMemoryStats(int *current, int *maximum); /* new slot 19, 0x00738C90 (Stub::NoOp_8), named after
                                         EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats */
     virtual bool GetWaveBankDebugText(ECBase::ECString *outText,
-                                      bool streamsOnly); // slot 20, 0x005C0310 (matched)
-    virtual bool GetReverbDebugText(ECBase::ECString *out);          /* new slot 21, not yet matched, named after
-                                                            EclipsePrivate::CContentRenderer_FMOD::GetReverbDebugText */
-    virtual void GetCategoryDebugText(ECBase::ECString *out);        /* new slot 22, not yet matched, named after
-                                                            EclipsePrivate::CContentRenderer_FMOD::GetCategoryDebugText
-                                                          */
-    virtual bool StopEvent(FMOD::Event *event);                 /* new slot 23, not yet matched, named after
-                                                            EclipsePrivate::CContentRenderer_FMOD::StopEvent */
-    virtual void *GetOutputHandle();                     /* new slot 24, not yet matched, named after
-                                                            EclipsePrivate::CContentRenderer_FMOD::GetOutputHandle
-                                                          */
+                                      bool streamsOnly);      // slot 20, 0x005C0310 (matched)
+    virtual bool GetReverbDebugText(ECBase::ECString *out);   /* new slot 21, not yet matched, named after
+                                                     EclipsePrivate::CContentRenderer_FMOD::GetReverbDebugText */
+    virtual void GetCategoryDebugText(ECBase::ECString *out); /* new slot 22, not yet matched, named after
+                                                     EclipsePrivate::CContentRenderer_FMOD::GetCategoryDebugText
+                                                   */
+    virtual bool StopEvent(FMOD::Event *event);               /* new slot 23, not yet matched, named after
+                                                          EclipsePrivate::CContentRenderer_FMOD::StopEvent */
+    virtual void *GetOutputHandle();                          /* new slot 24, not yet matched, named after
+                                                                 EclipsePrivate::CContentRenderer_FMOD::GetOutputHandle
+                                                               */
     virtual bool GetSpeakerModeName(
         ECBase::ECString *outName);  /* new slot 25, not yet matched, named after
                                         EclipsePrivate::CContentRenderer_FMOD::GetSpeakerModeName
