@@ -283,7 +283,7 @@ void FloatyLayer::DisplayStatusMessage(ECBase::ECString *text, unsigned int colo
         GFxValue result;
         GFxValue args[2];
         args[0].SetStringW(text->c_str());
-        args[1].SetNumber((double)colour);
+        args[1].SetNumber(colour);
         movie->Invoke("FloatyLayer.DisplayStatusMessage", &result, args, 2);
     }
 }

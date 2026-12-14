@@ -107,7 +107,6 @@ class LookAt
     unsigned char shotFollowHead;        // +0x0C (1)
     unsigned char shotFollowBody;        // +0x0D (0)
     unsigned char shotLoaded;            // +0x0E
-    char pad_000F[1];                    // +0x0F nothing proves a field here
     PartLookAtController eyesController; // +0x10 0x006CA6E1 call 0x007F5BC0 with
                                          // ecx = esi+0x10 (part config 0)
     PartLookAtController headController; // +0x54 0x006CA703 (part config 1)
@@ -121,15 +120,12 @@ class LookAt
     Math::Vector4f targetPosition;       // +0x120 SetTargetPosition 0x006CA119 movaps
                                          // [ecx+0x120],xmm0
     unsigned char hasTarget;             // +0x130 0x006CA109
-    char pad_0131[3];                    // +0x131
     Quaternion neutralOffset;            // +0x134 SetNeutralOffset 0x006CA00A
     unsigned char dirty;                 // +0x144 InitState 0x006C9FBA (1)
-    char pad_0145[3];                    // +0x145
     int glanceCountdownMs;               // +0x148 Update 0x006CAF3A
     int targetSlots[4];                  // +0x14C SetTargetSlot 0x006CA97C mov
                                          // [esi+edx*4+0x14c],ecx
     Quaternion targetRotation;           // +0x15C RecomputeTargetRotation 0x006CA2ED
     unsigned char enabled;               // +0x16C InitState 0x006C9FB4 (1)
     unsigned char keepEyeOffsetRotation; // +0x16D Update 0x006CAE3A
-    char pad_016E[2];                    // +0x16E
 };

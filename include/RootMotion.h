@@ -23,18 +23,16 @@ class RootMotion
     void AddRotation(const Quaternion *); // 0x00A65E60
     bool Update(Math::Vector4f *, Math::Vector4f *, int);
     void Rebase(Math::Vector4f *, Math::Vector4f *);
-    Math::Vector4f position;       // +0x00 x, y, z zeroed by the constructor
-    Quaternion baseOrientation;    // +0x10 the identity quaternion after the constructor
-    Quaternion currentOrientation; // +0x20
-    float playRate;
-    float translationScale, yawScale;
-    int clipTimeMs;
-    AnimClip *clip;
-    char pad[12];
-    Math::Vector4f targetPosition;
-    float targetYaw;
-    int endTimeMs;
-    unsigned char hasTargetPosition, hasTargetYaw, runWithoutClip;
-    char pad2;
-    float pauseFactor;
+    Math::Vector4f position;          // +0x00 x, y, z zeroed by the constructor
+    Quaternion baseOrientation;       // +0x10 the identity quaternion after the constructor
+    Quaternion currentOrientation;    // +0x20
+    float playRate;                   // +0x30
+    float translationScale, yawScale; // +0x34
+    int clipTimeMs;                   // +0x3C
+    AnimClip *clip;                   // +0x40
+    Math::Vector4f targetPosition;    // +0x50
+    float targetYaw;                  // +0x60
+    int endTimeMs;                    // +0x64
+    unsigned char hasTargetPosition, hasTargetYaw, runWithoutClip; // +0x68
+    float pauseFactor;                                             // +0x6C
 };
