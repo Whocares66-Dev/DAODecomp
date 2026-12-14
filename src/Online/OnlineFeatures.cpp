@@ -2574,14 +2574,14 @@ unsigned char OnlineFeatures::UnlockAchievementByName(ECBase::ECString &name)
         {
             if (vec6EF0[i].isUnlocked)
                 return 1;
-            vec6EF0[i].isUnlocked = 1;
-            vec6EF0[i].isNew = 1;
+            vec6EF0[i].isUnlocked = true;
+            vec6EF0[i].isNew = true;
             if (name.GetLength() > 32)
                 name = name.Left(32);
             char buffer[32];
-            strcpy(buffer, name.ToNarrow().c_str());
-            const char *record = buffer;
-            unsigned char sent = SendOnlineRecords(&record, 1);
+            CopyNarrow(buffer, name.ToNarrow());
+            const char *records[] = {buffer};
+            const unsigned char sent = SendOnlineRecords(records, 1);
             if (sent)
             {
                 ECBase::ECString text;
@@ -2604,11 +2604,11 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
             return 1;
         if (vec6EF0.At(index)->str00.GetLength() != 0)
         {
-            vec6EF0.At(index)->isUnlocked = 1;
-            vec6EF0.At(index)->isNew = 1;
+            vec6EF0.At(index)->isUnlocked = true;
+            vec6EF0.At(index)->isNew = true;
             CopyNarrow(buffer, vec6EF0.At(index)->str00.ToNarrow());
-            const char *record = buffer;
-            unsigned char sent = SendOnlineRecords(&record, 1);
+            const char *records[] = {buffer};
+            const unsigned char sent = SendOnlineRecords(records, 1);
             if (sent)
             {
                 ECBase::ECString text;
