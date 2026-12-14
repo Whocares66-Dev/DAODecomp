@@ -197,5 +197,8 @@
 # immediately after IRoomLayout.h. Keep the creature includes grouped for
 # ReapplyGoreThreshold (0x006B19B0 +0x2C, +0x3F, +0x1C4 and +0x1C8).
 # Restoring only the old StructReader.h fixes the reversed loads in
-# ReadPortraitRow (0x007F3740 +0x12F). Include AIMaster.h at its first use
-# in PortraitRenderer::Setup to keep the original load order.
+# ReadPortraitRow (0x007F3740 +0x12F). Use the GUI precompiled header and
+# include CRules.h directly for the portrait table lookup.
+# BuildPrimitiveBlueprint (0x00557590 +0xFE) also depends on the visible
+# declarations. MemoryStream.h only needs to forward declare the reader.
+# Include the NxStream adapters where the concrete types are needed.

@@ -1,10 +1,12 @@
 // The original translation unit of the object 0x007F3120..0x007F4A50 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GamePCH.h"
+#include "PCH/GUIPCH.h"
+#include "CRules.h"
 #include "Renderer/Renderer.h"
 #include "Renderer/ClearColor.h"
 #include "PortraitRenderer.h"
+#include "AIMaster.h"
 #include "ECFileAccess/Aliases.h"
 #include "AnimBase.h"
 #include "AnimModelLods.h"
@@ -311,8 +313,6 @@ static inline void SetPortraitAppearanceType(CCCreature &creature, CCCreature *s
     const unsigned short appearanceType = GetAppearance(sourceCreature).GetAppearanceType();
     creature.movementController.SetAppearanceType(appearanceType, sourceCreature->GetGender());
 }
-
-#include "AIMaster.h"
 
 // FUNCTION: 0x007F3E20
 void PortraitRenderer::Setup()
