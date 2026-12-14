@@ -123,7 +123,7 @@ void SetGraphicsDetailLevel(int level)
     if (g_lowEndHardwareMode)
         level = 0;
     g_graphicsDetailLevel = level;
-    float uVar1;
+    float creatureShowDistance;
     switch (level)
     {
     case 0:
@@ -132,7 +132,7 @@ void SetGraphicsDetailLevel(int level)
         g_emitterLodDistance0[2] = 5.0f;
         Renderer::ShadowMaps::SetEnabled(0);
         g_treeLodFactor = 0.5f;
-        uVar1 = 30.0f;
+        creatureShowDistance = 30.0f;
         break;
     case 1:
         g_emitterLodDistance0[0] = 1000.0f;
@@ -140,7 +140,7 @@ void SetGraphicsDetailLevel(int level)
         g_emitterLodDistance0[2] = 15.0f;
         Renderer::ShadowMaps::SetEnabled(1);
         g_treeLodFactor = 1.0f;
-        uVar1 = 35.0f;
+        creatureShowDistance = 35.0f;
         break;
     case 3:
         g_emitterLodDistance0[0] = 1000.0f;
@@ -148,7 +148,7 @@ void SetGraphicsDetailLevel(int level)
         g_emitterLodDistance0[2] = 30.0f;
         Renderer::ShadowMaps::SetEnabled(1);
         g_treeLodFactor = 1.5f;
-        uVar1 = 60.0f;
+        creatureShowDistance = 60.0f;
         break;
     default:
         g_emitterLodDistance0[0] = 1000.0f;
@@ -156,7 +156,7 @@ void SetGraphicsDetailLevel(int level)
         g_emitterLodDistance0[2] = 30.0f;
         Renderer::ShadowMaps::SetEnabled(1);
         g_treeLodFactor = 1.2f;
-        uVar1 = 50.0f;
+        creatureShowDistance = 50.0f;
         break;
     }
     Graphics::MaterialManager::Get()->RebindMaterials();
@@ -164,15 +164,15 @@ void SetGraphicsDetailLevel(int level)
     if (g_graphics)
         g_graphics->ApplyLightQuality();
     Renderer::ShadowMaps::SetDetailLevel(level);
-    float s = 0.0f;
+    float ambient = 0.0f;
     if (g_graphicsDetailLevel == 0)
-        s = 0.2f;
-    float *vs = Renderer::GetViewState()->ambientColor;
-    vs[0] = s;
-    vs[1] = s;
-    vs[2] = s;
-    vs[3] = 1.0f;
-    g_creatureShowDistance = uVar1;
+        ambient = 0.2f;
+    float *color = Renderer::GetViewState()->ambientColor;
+    color[0] = ambient;
+    color[1] = ambient;
+    color[2] = ambient;
+    color[3] = 1.0f;
+    g_creatureShowDistance = creatureShowDistance;
     if (g_clientExoApp)
         g_clientExoApp->RemakeTreeBounds();
 }
