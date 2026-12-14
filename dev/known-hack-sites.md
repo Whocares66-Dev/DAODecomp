@@ -70,24 +70,17 @@ Functions that stay out of line (exe evidence: a `call` to the member where defa
   `HandleMessage` 0x007BB090; the three `HeadPreset` vector destructors for `~HeadPreset` 0x007BC080),
   GUIScreenshots.cpp (the same pair, `RefreshData` 0x00721C30), ScaleformManager.cpp (the set-insert pair for seven
   functions from `SetRunning` 0x005118C0, `MovieTree::_Erase` for `DeleteAll` 0x00512000, the string-list pair for
-  `LoadAtlasDescriptors` 0x00515A70), ScaleformRenderer.cpp (`PoolCharString::assign` for `LoadShaders` 0x00A21860)
-  and GUISystem.cpp (`SceneTree::_Erase`: no annotated function changes, but the unannotated
-  `DeletingMap<int, GUIScene *>::DeleteAll` inlines the first `_Erase` level without it; not retried since
-  `Map::DeleteValues` lost the same instantiations by becoming a `while` loop, see below).
+  `LoadAtlasDescriptors` 0x00515A70) and ScaleformRenderer.cpp (`PoolCharString::assign` for `LoadShaders` 0x00A21860).
 - `Map::DeleteValues` (0x007F93A0, 0x00519230, 0x00A5E250, 0x00A5E2F0, 0x00686FE0) is a `while` loop over the
   tree followed by `entries.clear()`. Written as a `for` loop, the `clear()` after it has weight 4 and VC8 expands
   one level of `_Tree::_Erase` into the function (174 bytes against 143), which the twelve `noinline`
   `_Erase` instantiations of AnimBase.cpp, Console.cpp, SlotItemLocation.cpp, FilteredGroupedItemView.cpp,
   GuiMovie.cpp, MaterialObjectInstance.cpp and CCArea.cpp undid; they are gone, and so is AreaGridMap.cpp's
-  (`AreaGridMap::Clear` 0x00A48600 is the same `while` loop). The remaining `_Erase`
-  instantiations (CreatureAbilities.cpp, GUISystem.cpp, ScaleformManager.cpp, CrustHookMap.cpp)
-  and GdaStore.cpp's `__forceinline` pair sit beside other delete-and-clear loops: try the loop statement first.
-  CreatureAbilities::DeleteAndClearMap 0x0062B020 is such a `while` loop and its unit lost the quickbar tree's
-  `_Erase`; the ability map's stays for `DeletingMap::DeleteAll` 0x0062B530, whose `for` loop is in
-  include/DeletingMap.h (GUISystem.cpp's `SceneTree::_Erase` is the same `DeleteAll`).
-  GuiMovie.cpp, MaterialObjectInstance.cpp and CCArea.cpp undid; they are gone. The remaining `_Erase`
-  instantiations (AreaGridMap.cpp, CreatureAbilities.cpp, GUISystem.cpp, ScaleformManager.cpp, CrustHookMap.cpp)
-  sit beside other delete-and-clear loops: try the loop statement first. GdaStore::DeleteIndexedTables 0x004DF940
+  (`AreaGridMap::Clear` 0x00A48600 is the same `while` loop), and so are CreatureAbilities.cpp's and
+  GUISystem.cpp's (`DeletingMap::DeleteAll` 0x0062B530 in include/DeletingMap.h is the same `while` loop). The
+  remaining `_Erase` instantiations (ScaleformManager.cpp, CrustHookMap.cpp) and GdaStore.cpp's `__forceinline` pair
+  sit beside other delete-and-clear loops: try the loop statement first. CreatureAbilities::DeleteAndClearMap
+  0x0062B020 is such a `while` loop. GdaStore::DeleteIndexedTables 0x004DF940
   needed no `__forceinline` `clear`/`_Erase`: its `clear()` after the `for` loop weighs 4 and expands the level.
 - CCCreature::UpdateAbilityEffectStatus 0x006BCF50 is a plain `for (i = 0; i < size; ++i)` loop: its `push_back`
   under one `if` then has weight 2 and is called, as in the exe. The `for (;;)` with a `break` it was written as

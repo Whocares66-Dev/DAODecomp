@@ -19,11 +19,6 @@ ECBase::ECString GUI::GUISystem::s_name(L"GUI");
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-typedef DeletingMap<int, GUI::GUIScene *> SceneMap;
-typedef SceneMap::Tree::_Mybase SceneTree;
-// The exe calls _Tree::_Erase 0x004D94A0 out of line; without this line VC8 inlines it into clear().
-template __declspec(noinline) void SceneTree::_Erase(_Nodeptr);
-
 // FUNCTION: 0x00523880 FloatyLayer::Get
 
 // From src/GUI/0x00523900_GUI_GUISystem_SetGuiVisible.cpp

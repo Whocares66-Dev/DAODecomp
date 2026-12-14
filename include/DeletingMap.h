@@ -4,7 +4,8 @@
 // The map that deletes its values: the address library's DeletingMap
 // (g_guiAbilityRecords, GUISystem::scenes at +0x58, both 0x14 bytes). DeleteAll
 // (0x0062B530 <int,?>): delete every value (virtual deleting destructor), then
-// clear.
+// clear. A while loop: after a for loop VC8 expands one level of the tree's
+// _Erase into clear(), and the exe calls it from 0x0062B530.
 template <class K, class V> class DeletingMap : public Map<K, V>
 {
   public:
@@ -13,10 +14,11 @@ template <class K, class V> class DeletingMap : public Map<K, V>
 
 template <class K, class V> void DeletingMap<K, V>::DeleteAll()
 {
-    const typename Map<K, V>::Tree &items = this->entries;
-    for (typename Map<K, V>::Tree::const_iterator it = items.begin(); it != items.end(); ++it)
+    typename Map<K, V>::Tree::iterator it = this->entries.begin();
+    while (it != this->entries.end())
     {
         delete it->second;
+        ++it;
     }
     this->entries.clear();
 }

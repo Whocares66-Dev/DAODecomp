@@ -55,10 +55,6 @@ int __cdecl GetAbilityType(unsigned int ability, int hint);
 // FUNCTION: 0x00AD6AF0 `dynamic atexit destructor for 'g_guiAbilityRecords''
 DeletingMap<unsigned int, Ability *> g_guiAbilityRecords;
 
-typedef DeletingMap<unsigned int, Ability *>::Tree::_Mybase AbilityMapTree;
-
-template __declspec(noinline) void AbilityMapTree::_Erase(_Nodeptr);
-
 // FUNCTION: 0x00AD0780 `dynamic initializer for 'AbilityChains::s_skillRoot''
 // FUNCTION: 0x00AD6AE0 `dynamic atexit destructor for 'AbilityChains::s_skillRoot''
 AbilityTreeNode AbilityChains::s_skillRoot;
