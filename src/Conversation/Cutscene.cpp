@@ -892,10 +892,7 @@ Quaternion *EC::Cutscene::Actor::GetOrientation(Quaternion *outQuaternion)
             return outQuaternion;
         }
     }
-    outQuaternion->x = 0.0f;
-    outQuaternion->y = 0.0f;
-    outQuaternion->z = 0.0f;
-    outQuaternion->w = 1.0f;
+    *outQuaternion = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
     return outQuaternion;
 }
 
@@ -1752,7 +1749,10 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                 if (voiceEvent)
                 {
                     voiceEvent->Set3DPosition(&actor->GetPosition());
-                    voiceEvent->SetOrientationFromQuat(actor->GetOrientation(&Quaternion()));
+                    {
+                        Quaternion orientation;
+                        voiceEvent->SetOrientationFromQuat(actor->GetOrientation(&orientation));
+                    }
                     if (!voiceEvent->IsPlaying(true) && voiceEvent->Start(0, false))
                         isSpeaking = true;
                 }
