@@ -45,28 +45,6 @@ extern unsigned int g_materialApplyGeneration;
 
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
 
-typedef ECBase::ECDynArray<Renderer::FrameBufferStage *> StageArray;
-
-// The vector's size and checked start as the exe's inline code computes them.
-static inline unsigned StageCount(StageArray &v)
-{
-    return v.RawFirst() == 0 ? 0 : v.RawLast() - v.RawFirst();
-}
-
-static inline Renderer::FrameBufferStage **StageData(StageArray &v, unsigned i)
-{
-    Renderer::FrameBufferStage **begin = v.RawFirst();
-    if (begin != 0 && i < StageCount(v))
-    {
-        if (begin > v.RawLast())
-            _invalid_parameter_noinfo();
-        if (begin >= v.RawLast())
-            _invalid_parameter_noinfo();
-        return begin;
-    }
-    return 0;
-}
-
 // FUNCTION: 0x00439320
 ECBase::ECDynArray<Graphics::MaterialArtParameter *> *Graphics::MaterialPass::GetArtParameters()
 {
@@ -210,60 +188,57 @@ void Graphics::MaterialPass::ApplyParameter(MaterialParam *binding, MaterialPara
 // FUNCTION: 0x00503D80
 void Graphics::MaterialPass::SetRequiredStreams(ECBase::ECDynArray<ECBase::ECString> *names)
 {
-    ECBase::ECDynArray<ECBase::ECString> *arr = names;
-    ECBase::ECString *s;
-
-    unsigned count = arr->size();
+    unsigned count = names->size();
     while (count)
     {
         --count;
-        s = &(*arr)[count];
+        const ECBase::ECString &name = (*names)[count];
 
-        if (s->EqualsNoCase(L"POSITION"))
-            vertexStreamMask.AddUsage(0);
-        else if (s->EqualsNoCase(L"BLENDWEIGHT"))
-            vertexStreamMask.AddUsage(1);
-        else if (s->EqualsNoCase(L"BLENDINDICES"))
-            vertexStreamMask.AddUsage(2);
-        else if (s->EqualsNoCase(L"NORMAL"))
-            vertexStreamMask.AddUsage(3);
-        else if (s->EqualsNoCase(L"PSIZE"))
-            vertexStreamMask.AddUsage(4);
-        else if (s->EqualsNoCase(L"TANGENT"))
-            vertexStreamMask.AddUsage(6);
-        else if (s->EqualsNoCase(L"BINORMAL"))
-            vertexStreamMask.AddUsage(7);
-        else if (s->EqualsNoCase(L"TESSFACTOR"))
-            vertexStreamMask.AddUsage(8);
-        else if (s->EqualsNoCase(L"POSITIONT"))
-            vertexStreamMask.AddUsage(9);
-        else if (s->EqualsNoCase(L"FOG"))
-            vertexStreamMask.AddUsage(0xb);
-        else if (s->EqualsNoCase(L"DEPTH"))
-            vertexStreamMask.AddUsage(0xc);
-        else if (s->EqualsNoCase(L"SAMPLE"))
-            vertexStreamMask.AddUsage(0xd);
+        if (name.EqualsNoCase(L"POSITION"))
+            vertexStreamMask.AddUsage(D3DDECLUSAGE_POSITION);
+        else if (name.EqualsNoCase(L"BLENDWEIGHT"))
+            vertexStreamMask.AddUsage(D3DDECLUSAGE_BLENDWEIGHT);
+        else if (name.EqualsNoCase(L"BLENDINDICES"))
+            vertexStreamMask.AddUsage(D3DDECLUSAGE_BLENDINDICES);
+        else if (name.EqualsNoCase(L"NORMAL"))
+            vertexStreamMask.AddUsage(D3DDECLUSAGE_NORMAL);
+        else if (name.EqualsNoCase(L"PSIZE"))
+            vertexStreamMask.AddUsage(D3DDECLUSAGE_PSIZE);
+        else if (name.EqualsNoCase(L"TANGENT"))
+            vertexStreamMask.AddUsage(D3DDECLUSAGE_TANGENT);
+        else if (name.EqualsNoCase(L"BINORMAL"))
+            vertexStreamMask.AddUsage(D3DDECLUSAGE_BINORMAL);
+        else if (name.EqualsNoCase(L"TESSFACTOR"))
+            vertexStreamMask.AddUsage(D3DDECLUSAGE_TESSFACTOR);
+        else if (name.EqualsNoCase(L"POSITIONT"))
+            vertexStreamMask.AddUsage(D3DDECLUSAGE_POSITIONT);
+        else if (name.EqualsNoCase(L"FOG"))
+            vertexStreamMask.AddUsage(D3DDECLUSAGE_FOG);
+        else if (name.EqualsNoCase(L"DEPTH"))
+            vertexStreamMask.AddUsage(D3DDECLUSAGE_DEPTH);
+        else if (name.EqualsNoCase(L"SAMPLE"))
+            vertexStreamMask.AddUsage(D3DDECLUSAGE_SAMPLE);
         else
         {
-            bool c = s->CheckedSubstring(0, 5).EqualsNoCase(L"COLOR");
-            if (c)
+            const bool color = name.CheckedSubstring(0, 5).EqualsNoCase(L"COLOR");
+            if (color)
             {
-                ECBase::ECString b = s->CheckedSubstring(5, -1);
-                int v = 0;
-                if (b.size() > 0)
-                    v = b.WideToLongSigned();
-                vertexStreamMask.AddColor(v);
+                ECBase::ECString suffix = name.CheckedSubstring(5, -1);
+                int index = 0;
+                if (suffix.size() > 0)
+                    index = suffix.WideToLongSigned();
+                vertexStreamMask.AddColor(index);
             }
             else
             {
-                bool d = s->CheckedSubstring(0, 8).EqualsNoCase(L"TEXCOORD");
-                if (d)
+                const bool texcoord = name.CheckedSubstring(0, 8).EqualsNoCase(L"TEXCOORD");
+                if (texcoord)
                 {
-                    ECBase::ECString b = s->CheckedSubstring(8, -1);
-                    int v = 0;
-                    if (b.size() > 0)
-                        v = b.WideToLongSigned();
-                    vertexStreamMask.AddTexCoord(v);
+                    ECBase::ECString suffix = name.CheckedSubstring(8, -1);
+                    int index = 0;
+                    if (suffix.size() > 0)
+                        index = suffix.WideToLongSigned();
+                    vertexStreamMask.AddTexCoord(index);
                 }
             }
         }
@@ -470,8 +445,8 @@ void Graphics::MaterialPass::ApplyParameters(Renderer::RenderContext *context, M
 bool Graphics::MaterialEffectPass::Apply(Graphics::Batch *, Renderer::RenderContext *, int, MaterialParameterBlock *,
                                          unsigned int)
 {
-    unsigned count = StageCount(stages);
-    Renderer::FrameBufferStage **base = StageData(stages, 0);
+    unsigned count = stages.InlineSize();
+    Renderer::FrameBufferStage *const *base = stages.GetData();
     for (unsigned i = 0; i < count; ++i)
         base[i]->RunOwnEvent();
     return true;
@@ -983,8 +958,7 @@ void __cdecl Graphics::MaterialPass::ResetParameterPool()
         unsigned int n = s_parameterPoolFullBlocks.InlineSize();
         for (unsigned int i = 0; i < n; ++i)
         {
-            char **p = &s_parameterPoolFullBlocks[i];
-            operator delete(*p);
+            operator delete(s_parameterPoolFullBlocks[i]);
         }
         s_parameterPoolFullBlocks.Clear(false);
     }
@@ -1079,14 +1053,13 @@ void Graphics::MaterialPass::SetStateOverride(const Multithreading::SynchSafePoi
 // FUNCTION: 0x005060C0
 bool Graphics::MaterialPass::ApplyState()
 {
-    Multithreading::SynchSafePointer<MaterialState> *sp = &stateOverride;
-    if (sp->target == 0)
+    if (stateOverride.target == 0)
     {
         return state.Get()->SetMaterialObject(&pixelShader);
     }
-    bool r = sp->Get()->SetMaterialObject(&pixelShader);
-    *sp = 0;
-    return r;
+    const bool applied = stateOverride.Get()->SetMaterialObject(&pixelShader);
+    stateOverride = 0;
+    return applied;
 }
 
 // FUNCTION: 0x00506110
@@ -1165,14 +1138,14 @@ void Graphics::MaterialPass::InitParameterBlock(MaterialParameterBlock *block)
     unsigned n = fieldF4.InlineSize();
     for (unsigned i = 0; i < n; ++i)
     {
-        ParamRange *r = &fieldF4[i];
-        block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, true);
+        const ParamRange &range = fieldF4[i];
+        block->AddRange(range.slotOffset, range.startRegister, range.count, range.floatFlag, true);
     }
     n = field104.InlineSize();
     for (unsigned i = 0; i < n; ++i)
     {
-        ParamRange *r = &field104[i];
-        block->AddRange(r->slotOffset, r->startRegister, r->count, r->floatFlag, false);
+        const ParamRange &range = field104[i];
+        block->AddRange(range.slotOffset, range.startRegister, range.count, range.floatFlag, false);
     }
 }
 
