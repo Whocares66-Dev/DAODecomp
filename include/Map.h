@@ -192,11 +192,14 @@ template <class K, class V> void Map<K, V>::Erase(Iterator &i)
     }
 }
 
+// A while loop, as DeleteValues: the exe calls the tree's _Erase from clear() (0x005BDF30).
 template <class K, class V> void Map<K, V>::ClearMapOfOwnedVectors()
 {
-    for (typename Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+    typename Tree::iterator it = entries.begin();
+    while (it != entries.end())
     {
         delete it->second;
+        ++it;
     }
     entries.clear();
 }

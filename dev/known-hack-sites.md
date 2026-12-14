@@ -78,9 +78,10 @@ Functions that stay out of line (exe evidence: a `call` to the member where defa
   GuiMovie.cpp, MaterialObjectInstance.cpp and CCArea.cpp undid; they are gone, and so is AreaGridMap.cpp's
   (`AreaGridMap::Clear` 0x00A48600 is the same `while` loop), and so are CreatureAbilities.cpp's and
   GUISystem.cpp's (`DeletingMap::DeleteAll` 0x0062B530 in include/DeletingMap.h is the same `while` loop). The
-  remaining `_Erase` instantiations (ScaleformManager.cpp, CrustHookMap.cpp) and GdaStore.cpp's `__forceinline` pair
-  sit beside other delete-and-clear loops: try the loop statement first. CreatureAbilities::DeleteAndClearMap
-  0x0062B020 is such a `while` loop. GdaStore::DeleteIndexedTables 0x004DF940
+  same holds for CrustHookMap.cpp's (`Map::ClearMapOfOwnedVectors` 0x005BDF30 is the same `while` loop). The
+  remaining `_Erase` instantiation (ScaleformManager.cpp) and GdaStore.cpp's `__forceinline` pair sit beside other
+  delete-and-clear loops: try the loop statement first. CreatureAbilities::DeleteAndClearMap 0x0062B020 is such a
+  `while` loop. GdaStore::DeleteIndexedTables 0x004DF940
   needed no `__forceinline` `clear`/`_Erase`: its `clear()` after the `for` loop weighs 4 and expands the level.
 - CCCreature::UpdateAbilityEffectStatus 0x006BCF50 is a plain `for (i = 0; i < size; ++i)` loop: its `push_back`
   under one `if` then has weight 2 and is called, as in the exe. The `for (;;)` with a `break` it was written as
