@@ -6819,11 +6819,9 @@ bool CCCreature::CanLevelUp()
     scratch.unspentPoints = ReadStatValue(&stats, 0x23);
     scratch.unspentPoints += scratch.statValue;
     scratch.statValue = ReadStatValue(&stats, 0x24);
-    scratch.hasUnspentPoints = true;
     const double additionalPoints = scratch.statValue;
     scratch.unspentPoints = static_cast<float>(scratch.unspentPoints + additionalPoints);
-    if (!(scratch.unspentPoints > 0.0f))
-        scratch.hasUnspentPoints = false;
+    scratch.hasUnspentPoints = scratch.unspentPoints > 0.0f;
     scratch.statValue = ReadStatValue(&stats, 0x26);
     if (scratch.statValue > 0.0f)
     {
