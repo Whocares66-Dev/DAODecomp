@@ -57,7 +57,7 @@ class FontGlyphBatch
     int unk83C;                                 // +0x83C
     int unk840;                                 // +0x840
     Graphics::GraphicsDriver *driver;           // +0x844
-    int unk848;                                 // +0x848
+    int lineHeight;                             // +0x848
     Vertex *lockedVertices;                     // +0x84C
 };
 

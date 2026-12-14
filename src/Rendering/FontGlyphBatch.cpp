@@ -64,7 +64,7 @@ Graphics::Batch *GraphicsStructures::FontGlyphBatch::GetBatch() const
 // FUNCTION: 0x0055CBE0
 unsigned int GraphicsStructures::FontGlyphBatch::GetLineHeight() const
 {
-    return unk848;
+    return lineHeight;
 }
 
 // FUNCTION: 0x0055CBF0
@@ -165,7 +165,7 @@ GraphicsStructures::FontGlyphBatch::FontGlyphBatch(const ECBase::ECString &name,
     vertexStream = 0;
     batch = 0;
     vertexCount = 0;
-    unk848 = 20;
+    lineHeight = 20;
     vertexStream = this->driver->CreateVertexStream(vertexStorage, bufferBytes,
                                                     Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, false, false);
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
