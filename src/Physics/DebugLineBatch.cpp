@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/PhysicsPCH.h"
+#include "Graphics/PrimitiveType.h"
 #include "Physics/DebugLineBatch.h"
 #include "Graphics/LockFlags.h"
 #include "Graphics/ResourceUsage.h"
@@ -29,14 +30,14 @@ void Physics::DebugLineBatch::FillVertexElements(GraphicsStructures::VertexEleme
 {
     out[0].stream = 0;
     out[0].offset = 0;
-    out[0].type = 2;
-    out[0].usage = 0;
+    out[0].type = D3DDECLTYPE_FLOAT3;
+    out[0].usage = D3DDECLUSAGE_POSITION;
     out[0].usageIndex = 0;
     out[0].method = 0;
     out[1].stream = 0;
     out[1].offset = 0xc;
-    out[1].type = 4;
-    out[1].usage = 10;
+    out[1].type = D3DDECLTYPE_D3DCOLOR;
+    out[1].usage = D3DDECLUSAGE_COLOR;
     out[1].usageIndex = 0;
     out[1].method = 0;
     out[2].stream = -1;
@@ -105,7 +106,7 @@ Physics::DebugLineBatch::DebugLineBatch(Graphics::GraphicsDriver *driver) : mute
         driver->CreateVertexStream(0, bufferBytes, Graphics::UsageDynamic | Graphics::UsageWriteOnly, 1, false, false);
     ECBase::ECDynArray<Renderer::VertexStreamEntry> vec(0);
     AddStream(vertexBuffer, vertexStride, &vec);
-    vertexDeclaration = device->CreateBatchWithPrimitive(&vec, 5000, 3, 0, 0, elems, 1);
+    vertexDeclaration = device->CreateBatchWithPrimitive(&vec, 5000, Graphics::PrimitiveLineList, 0, 0, elems, 1);
 }
 
 // FUNCTION: 0x0053BD30
@@ -140,7 +141,8 @@ void Physics::DebugLineBatch::AddLines(unsigned int lineCount, Vector3f *vertice
             ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
             AddStream(vertexBuffer, vertexStride, &streams);
             int count = DAO_FloatToInt((float)((float)((usedLines + lineCount) * 2) * 1.4140000343322754));
-            vertexDeclaration = device->CreateBatchWithPrimitive(&streams, count, 3, 0, 0, elems, 1);
+            vertexDeclaration =
+                device->CreateBatchWithPrimitive(&streams, count, Graphics::PrimitiveLineList, 0, 0, elems, 1);
         }
         const Vector3f *verts = vertices;
         const unsigned int *cols = colours;
