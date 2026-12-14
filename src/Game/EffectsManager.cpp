@@ -19,8 +19,6 @@
 #include "AIMaster.h"
 #include "Math/Vector3f.h"
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 namespace
 {
 const int EffectHandlerCount = 12;
@@ -927,7 +925,8 @@ int EffectsManager::RemoveEffect(SEffectsHolder *holder, CGameEffect *effect)
 
         RaiseRemoveEffect(holder, effect);
         holder->SEffectsHolder_OnSyncEffectRemoved(effect);
-        if (effect->effectType == EffectTypeSimulateDeath && !holder->HasTopDeathEffect(false) &&
+        const int resolvedType = effect->effectType;
+        if (resolvedType == EffectTypeSimulateDeath && !holder->HasTopDeathEffect(false) &&
             !holder->HasSimulateDeath(false))
         {
             holder->SEffectsHolder_OnRevive();
@@ -939,19 +938,12 @@ int EffectsManager::RemoveEffect(SEffectsHolder *holder, CGameEffect *effect)
             {
                 ECBase::ECDynArray<CGameEffect *> effects(list->GetEffects());
                 float sum = 0.0f;
-                CGameEffect **first = effects.RawFirst();
-                const unsigned count = effects.InlineSize();
-                unsigned i = 0;
-                _ReadWriteBarrier();
-                for (; i < count; ++i)
+                const unsigned count = effects.size();
+                for (unsigned i = 0; i < count; ++i)
                 {
-                    const unsigned available = first ? effects.RawLast() - first : 0;
-                    CGameEffect *const &other = i < available ? first[i] : ECBase::ECDynArray<CGameEffect *>::s_default;
+                    CGameEffect *other = effects[i];
                     if (IsUpkeepEffect(other) && other->id != effect->id)
-                    {
-                        sum = other->GetFloat(0) + sum;
-                        first = effects.RawFirst();
-                    }
+                        sum += other->GetFloat(0);
                 }
                 holder->SEffectsHolder_SetAbilityUpkeepCost(sum);
             }
@@ -1151,7 +1143,8 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
         {
             effect->SetInvalidWord(1);
             unsigned creatorId = effect->creatorId;
-            CCObject *creator = g_clientExoApp->GetObjectById(creatorId);
+            CClientExoApp *app = g_clientExoApp;
+            CCObject *creator = app->GetObjectById(creatorId);
             if (creator)
             {
                 EffectMatcherVector filters(&EffectMatcherVector::AbilityIs, ability, false);
@@ -1166,9 +1159,11 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
             table->GetFloatByRowId(ability, 0x909085da, &syncDistance))
         {
             CClientExoApp *app = g_clientExoApp;
-            CCObject *first = app->GetObjectById(holder->Get());
+            unsigned firstId = holder->Get();
+            CCObject *first = app->GetObjectById(firstId);
             app = g_clientExoApp;
-            CCObject *second = app->GetObjectById(holder->SyncPartner(effect));
+            unsigned secondId = holder->SyncPartner(effect);
+            CCObject *second = app->GetObjectById(secondId);
             if (first && second)
             {
                 float actual = Math::Vector4f::Distance(first->position, second->position);
@@ -1199,10 +1194,6 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
                 for (unsigned index = 0; index < count; ++index)
                 {
                     CGameEffect *other = *effects.At(index);
-                    if (count)
-                        _ReadWriteBarrier();
-                    else
-                        _ReadWriteBarrier();
                     if (IsUpkeepEffect(other))
                     {
                         int otherId = other->id;
@@ -1245,7 +1236,8 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
     }
     if (effect->invalid)
         return 3;
-    if (effect->effectType == EffectTypeSimulateDeath && !holder->HasTopDeathEffect(false) &&
+    const int resolvedType = effect->effectType;
+    if (resolvedType == EffectTypeSimulateDeath && !holder->HasTopDeathEffect(false) &&
         !holder->HasSimulateDeath(false))
         holder->SEffectsHolder_OnDeath();
     holder->QueueEffectAnimation(effect);
