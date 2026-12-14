@@ -127,17 +127,17 @@ The game was compiled with `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (frame point
 - 0x00521AF0 / 0x00716540: a string literal passed to a `const ECString&` parameter. `F(L"name", h)` (converted at the call) gives the exe's code: the temporary's address recomputed (`lea eax,[esp+N]`) and no /GS cookie. An explicit temporary `F(ECString(L"name"), h)` pushes the constructor's eax instead; a named local `ECString name(L"name"); F(name, h);` adds a /GS buffer check (the string's inline buffer is a character array).
 - 0x005C3A80: a by-value result read straight out of the call's return slot into registers (`cmp byte ptr [eax+8],0; mov edi,[eax]; mov esi,[eax+4]`) is an assignment, not an initialisation: `FindResult r; r = map.Find(k);`. Initialising (`FindResult r = map.Find(k);`) keeps it on the stack and reads it from there.
 - 0x00559FF0 (`Math::Sphere::Sphere(const Vector4f &, const float &)`): five units had their own copies of this constructor, one `__forceinline` and two with `: center()`. Neither qualifier made a difference: with each removed, the old copies still matched in every caller (CCCreature::FindPerceptionNewcomers 0x006B8540 included), and `center()` value-initializes a Vector4f whose user default constructor is empty, so it emits nothing. One plain in-class body in `Math/Sphere.h` matches all six callers and every annotated function of its 81 includers. The exe's `fld [..]; fstp [esp+N]; lea; push` for the radius is a float rvalue bound to the `const float &` parameter (`Sphere(source->position, PerceptionRange(*source))`, `new Sphere(center, GetRadius(sphere))`), so `&static_cast<const float &>(f())` and address-returning helpers are not needed. CVirtualMachineCommands::GETCLUSTERCENTER 0x00671980 calls the same plain-inline body out of line while the others inline it, so whether a call is inlined is VC8's choice per caller and does not show that the units had different source. The out-of-line copy is ObjectNodeVFXMesh's, the first object in link order to emit it. When per-unit copies of one inline function differ only in `__forceinline` or a `member()` initializer, test each copy without them before you keep a difference.
-- 0x0050D090 (MaterialBuilderXML2::StartElement): VC8 runs out of inline budget in a large function and then calls even `vector::size` out of line by itself (0x0067D390); do not declare an out-of-line specialization for it, since that breaks the calls that stay inline elsewhere. Leave it to the compiler.
+- 0x0050D090 (MaterialBuilderXML2::StartElement): deep in a long handler VC8 calls even `vector::size` out of line by itself (0x0067D390): the call site's weight halves with every `else if` step and every early return above it ("Calls to template members: candidacy, size class and site weight" below); do not declare an out-of-line specialization for it, since that breaks the calls that stay inline elsewhere. Leave it to the compiler.
 - 0x0050D090: a `new T` whose constructor's body is in the same source file gets no cleanup state around it (the compiler sees that it cannot throw); declared only, it does. Restore the original source file instead of marking the constructor `throw()`.
 - 0x00509090 (MaterialPassTemp::ReadAttributes): `member = static_cast<const ECString&>(text)` converts at the assignment, like a `const ECString&` argument (the temporary's address is recomputed for operator=); `member = ECString(text)` reuses the constructor's eax and puts the temporary in another slot.
 - 0x007DE060 (ActionJumpToCamera::ApplyLookAtHeight): the same budget effect inside one function: the loop condition's `size()` is an out-of-line call (0x008714C0) while `operator[]`'s own `size()` stays inline. Write the plain `size()` and `operator[]` and let the compiler choose; a declared out-of-line `size()` specialization takes both out of line.
-- 0x00822E20 (PhysicsScene::FetchResults), 0x0050D090 (StartElement): the exe calls some in-class STL members out of line everywhere (`std::pair<_Tree_iterator,bool>`'s default constructor 0x005389F0 from 104 sites, `vector<unsigned int>::push_back` 0x0049D170) while the callers' code shows the optimizer saw their bodies. Declared without a body the caller differs (an address passed to a hidden callee counts as escaped); inlined it differs too. Matching form: the STL body as an explicit specialization marked `inline __declspec(noinline)` (inline for the COMDAT). Why the original did not inline them is open.
+- 0x00822E20 (PhysicsScene::FetchResults), 0x0050D090 (StartElement): the exe calls some in-class STL members out of line everywhere (`std::pair<_Tree_iterator,bool>`'s default constructor 0x005389F0 from 104 sites, `vector<unsigned int>::push_back` 0x0049D170) while the callers' code shows the optimizer saw their bodies. Declared without a body the caller differs (an address passed to a hidden callee counts as escaped); inlined it differs too. Matching form: the STL body as an explicit specialization marked `inline __declspec(noinline)` (inline for the COMDAT). What the two stand for (measured 2026-12-14, "Calls to template members: candidacy, size class and site weight" below): the pair is an engine cursor class whose constructor is defined below its class, so /Ob1 never expands it, and `vector::push_back` of a 4-byte element is expanded only at a call site of weight 4 or more (directly in a `for` body or after a `for` loop, one `if` deep in a `while` body), so the statement around the call decides it. Prefer the engine member or the right loop statement to the `noinline` specialization.
 - `#pragma strict_gs_check(on)` is not a project-wide setting: forced on every unit it breaks about a quarter of the matched functions. Only 7 functions need it; don't add it elsewhere without measuring the function with and without it.
 - Declaration-count sensitivity (0x00557590 BuildPrimitiveBlueprint): cl itself, not the checker, emits a different order for two independent loads depending on HOW MANY symbols were declared earlier in the unit (any kind: functions, typedefs, externs, enumerators, members; names, lengths, comments, paths and declarations after the function don't count). Matching counts come in windows about 20 wide, so a header edit can flip such a function. Recognise it: only a small local reorder differs, and adding/removing an unrelated declaration changes the score. Do NOT pad with dummy declarations to land in a window: that is a stand-in. The count is set by the original unit's real content (its real headers and the other functions of its original source file), so these functions settle through complete headers and translation-unit restoration; until then record them as exceptions.
 
-- STL / template members the exe calls out of line (measured 2026-11-24, tools/absorb_smartdata.py work). (1) `#pragma inline_depth(1)` ahead of the function turns `std::list<int>::push_back` (0x00698C30) into the exe's single call (AddObject 0x00649BE0 matches in layout otherwise; the default depth expands `_Buynode`/`_Incsize` inline, 109 bytes vs 77); `auto_inline(off)` around `<list>` and an explicit `template class std::list<int>;` change nothing. Depth 2-4 on a destructor does not help. (2) The exe's `~ECDynArray` is inlined into some callers (D3DDeviceInfo::~D3DDeviceInfo 0x0086D560: a direct `std::vector::_Tidy` call per member) and called out of line from others (0x005E05A0). Defining `~ECDynArray() {}` in the class header-wide LOSES MATCHES: of the 1895 src files that mention ECDynArray, 259 fail with it and 166 without (93 files regress), so it is not a header fix. (3) What makes the exe call `vector<T>::_Tidy` (one folded body, 0x0046C760) rather than expand it is the `inline __declspec(noinline)` explicit specialization recipe above: with `~ECDynArray() {}` in class and `template<> inline __declspec(noinline) void std::vector<T>::_Tidy() { if (_Myfirst != 0) { _Destroy(_Myfirst, _Mylast); this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst); } _Myfirst = 0, _Mylast = 0, _Myend = 0; }` for the four element types, 0x0086D560 MATCHes on the real headers (208 bytes). The _Tidy specialization is therefore the per-unit lever; the dtor placement is per unit as well. Why the original unit had them out of line is still open.
+- STL / template members the exe calls out of line (first measured 2026-11-24; corrected 2026-12-14, see "Calls to template members: candidacy, size class and site weight" below). What still holds: `#pragma inline_depth(1)` ahead of a function turns `std::list<int>::push_back` (0x00698C30) into a single call but also calls the `size()` inside `operator[]`, and `auto_inline(off)` around `<list>` or an explicit `template class std::list<int>;` change nothing. What was wrong: the exe does expand these members where the library calls them itself (the hash map destructors 0x004839E0 / 0x00891A60 and `ECDynArray::Clear(bool)` 0x005198D0 have the vector's `_Tidy` expanded; `stdext::_Hash::insert` 0x004857A0 has `list::insert` expanded), so nothing in the original's compiler setup kept them out of line. The calls to 0x0046C760 are calls to `ECDynArray<T>::~ECDynArray`, which the header defines below the class without `inline` (so /Ob1 never expands it; its body is the vector's `_Tidy` for trivially destructible elements and a `jmp` to the vector's destructor for the others, e.g. 0x006AF230). Defining `~ECDynArray() {}` in the class was the wrong direction (93 files regressed), and the `inline __declspec(noinline)` `_Tidy` specializations that made 0x0086D560 match stood for the out-of-class destructor.
 
-- Out-of-line STL and engine template members: the rule (measured 2026-11-24). The exe's bodies for `std::list<T>::push_back` (0x698C30, 0x54B3E0), `_Buynode` 0x538A00, `_Incsize` 0x7D4F60 and `vector<T*>::~vector`/`_Tidy` 0x46C760 are byte-identical to VC8 SP1's stock headers compiled with our flags (checked by compiling `template class std::list<int>;` etc. and searching the exe for each COMDAT with relocations wildcarded). What differs is the call sites: those members are never inlined anywhere in the exe (`~vector` 2447 call or jmp sites and zero inlined tails; list push_back 29 and 49 callers and no inlined copy), while `size()`, checked `operator[]` and iterator helpers are inlined in the same functions. No flag or pragma reproduces that selectively: /Ob0-2, /Ox, /Ot, /Oi-, /EH variants, /GS-, /Zp, /fp, `_SECURE_SCL`, `extern template`, `auto_inline(off)` all inline them; /Os and /O1 call them but also stop inlining `size()` and `operator[]` and change the code generation; `inline_depth(1)` does the same. What works, for one member and the whole program: `__declspec(noinline)` on the member's definition in the header (stock `<list>` with it on `push_back`/`push_front` and `<vector>` with it on `~vector`: `Add` calls push_back, a destructor calls `~vector` per member, `size()` stays inline, bodies unchanged). The original mechanism is not identified. So handle every such case the same way: a daocheck diff that shows `call X` where we expand a member whose library name is N means "N is out of line in the original"; make it so once in the header (an overlay copy of the real header with the attribute added, or the `template<> inline __declspec(noinline)` specialization where the header cannot be overlaid), not in the file. Check an overlay over its whole reach with tools/verify.py before and after; the engine templates (ECDynArray, Attribute, CCItem's members) take the same attribute on their real definitions in include/.
+- Out-of-line STL and engine template members: the rule (first measured 2026-11-24; replaced 2026-12-14 by "Calls to template members: candidacy, size class and site weight" below). Still true: the exe's bodies for `std::list<T>::push_back` (0x698C30, 0x54B3E0), `_Buynode` 0x538A00, `_Incsize` 0x7D4F60 and the vector's `_Tidy` 0x46C760 are byte-identical to what VC8 SP1's stock headers give with our flags, and no flag or pragma reproduces the exe's call sites selectively. No longer true: that these members are never expanded anywhere in the exe, and that a header overlay or a `noinline` specialization is the way to handle them. A stock member the exe calls from straight-line game code is an engine member defined below its class (the array's destructor, `Resize`, `IsEmpty`, `GetSize`, the list's append, prepend and `Clear`, the list cursor's constructor); the linker folded it with the standard member it forwards to, which is why the call target carries a `std::` name. `_Buynode` and `_Incsize` are never expanded by the stock compile either (a try block, a throw). The rest is decided per call site by its weight.
 
 ### Bag of tricks learned from recent 2–20 point matches (2026-11-27)
 
@@ -337,7 +337,7 @@ annotated functions checked before and after):
 - An engine template member the header only declares (most `SmartData::Attribute` members, several `ECDynArray`
   ones) needs its body in the header, out of the class and without `inline` (as include/ECBase/ECDynArray.h does for
   its out-of-line members): /Ob1 never inlines it, every caller sees it, and each caller's object emits it.
-Why the original's VC8 did not inline these stock members is still not identified; tried without effect here, besides
+Why these stock members were not expanded is answered in "Calls to template members: candidacy, size class and site weight" below (2026-12-14): engine members defined below their class, and the weight of the call site. Tried without effect here, besides
 the flags in the out-of-line STL rule above: /Zi and /Z7, a precompiled header (`#pragma hdrstop`), 150 unrelated
 functions before or after the caller (no unit-wide inline budget), a plain explicit instantiation in the same unit.
 Two checks after deleting one: the member's instance can differ by unit (`std::vector<Resource>::erase` 0x004CD710 is 107 bytes from ResourceArray.cpp, the exe's 105 from ErfSource.cpp; keep the declaration where the instance differs and annotate the matching one), and the new instance can call something no object defines (an only-declared comparator or engine member): the measuring link's unresolved count must not rise.
@@ -368,6 +368,108 @@ Two checks after deleting one: the member's instance can differ by unit (`std::v
   `a.value == b.value`) next to the template `operator==` (0x0069FC20, `a.Get() == b.Get()`), and the measuring tools
   bound the overload to 0x0069FC20 with another body. Delete such overloads; the template instance is the exe's
   (annotated by name, `// FUNCTION: 0x0069FC20 SmartData::operator==<short,...>`, no explicit specialization needed).
+
+## Calls to template members: candidacy, size class and site weight (measured 2026-12-14)
+
+Why the exe calls some standard-library and engine template members where a compile of the same-looking source
+expands them (and the reverse) has three parts. None of them is a compiler setting: the library headers of the RTM,
+SP1 and platform-SDK toolchains are identical file for file (`<vector> <list> <xtree> <map> <set> <utility> <xhash>
+<xmemory> <xutility> <deque> <xstring> <algorithm> <hash_map> <memory>`), and code in which the library calls itself
+is byte-identical between a stock compile and the exe with these members expanded: `stdext::_Hash::insert`
+(0x004857A0, 0x00610180: `list::insert` expanded down to its `_Buynode` call), the hash map destructors 0x004839E0 and
+0x00891A60 and the temporary of `std::vector<T>().swap(*this)` in `ECDynArray::Clear(bool)` 0x005198D0 (the vector's
+`_Tidy` expanded: `call operator delete`, then the three stores). Tried without effect on the pattern, in a test unit
+holding a list append, a list cursor, a set cursor, `size()`, `operator[]` and a map-clearing loop: /Ob0, /Ob2, /Ox,
+/O1, /Os, /Ot, /Oy-, /EHa, /GR-, /GS-, /G7, /arch:SSE2, /Zi, /fp:fast, /Oi-, /Gh, /GH, /openmp, /hotpatch,
+/Zc:forScope-, /vmg, /Zp1, /J, /GF-, /Gy-, /GT, /Gr, /Gz, /GA, /Gs0 (/Ob0, /O1 and /Os call everything including
+`size()`; /Ob2 expands more; the rest change nothing). `#pragma inline_depth(n)` cuts the innermost levels, not the
+member: n = 2..5 leaves calls to the iterator base constructors inside a member that is still expanded, and n = 1
+expands `operator[]` while calling its `size()`.
+
+**1. Candidacy.** Under /Ob1 a member is an inline candidate only when it is defined in its class body or marked
+`inline`. The engine's container classes define most members below the class without `inline`
+(`SmartData::Attribute<T>::Get` 0x0053CC40 is a 4-byte getter with 2044 call sites). Such a member is called from
+every site, every user's object emits it, and its body is the standard member it forwards to, expanded. The linker
+then folds it with the standard member's own out-of-line copy, so the library name at a call target
+(`std::vector<void*>::_Tidy`, `std::list<?>::push_back`, `std::pair<...>::pair`) does not say which function the
+caller named. Members identified this way (a forwarding member compiled with the stock headers is byte-identical at
+the address):
+- `ECDynArray<T>::~ECDynArray` (0x0046C760 for trivially destructible elements: the vector's `_Tidy`, 2447 call
+  sites; a 5-byte `jmp` to the vector's destructor for the others). A 5-byte `jmp` to 0x0046C760 itself is the
+  out-of-line destructor of a class derived from the array or holding only it.
+- `ECDynArray<T>::Resize(n)` (0x0063D330, 0x005AE960, 0x0054C880, 0x0054C920, 0x0054CA70, 0x0054CB20, 0x0069CC70,
+  0x0046C420), `IsEmpty` (0x00543F80, 0x0086BEE0, 0x00648C30), `GetSize`/`GetCount` (0x0067D390 and the other
+  `vector::size` bodies), `ECList<T>::Clear` (0x005484B0) and the list's size (0x007B51E0).
+- The list's append and prepend (0x00698C30, 0x0054B3E0, 0x004C68E0, 0x004C93E0, 0x00A42A10; 0x0073CCD0,
+  0x004DFE00): apart from constructors, which allocate the head node, the only callers of any
+  `std::list::_Buynode` in the exe are `push_back`, `push_front`, `insert`, `_Insert`, `sort` and `_Hash::insert`
+  bodies, so no function outside the library has a list insertion expanded, while a stock compile expands
+  `list::push_back` at every site down to weight 1/4 (below).
+- The list cursor's constructor (0x005389F0, 13 bytes, 104 calls from 96 functions, 53 of them without an exception
+  frame): a class holding the iterator and the flag whose constructor is defined below the class. With such members
+  `ECList<T>::Insert` 0x00649DB0 compiles byte-identically and calls all three (the cursor, `list::insert`
+  0x00649AD0, the append), and the units that used the list cursor need no instantiation with `noinline`.
+The set's cursor is not one class: over the same `DefaultSet` the constructor is called in some functions
+(CCCreature::QueuePerceivedOfGroup 0x006B8470, OnGroupChanged 0x006B8250, UpdatePerception 0x006B89B0,
+IGraphicsInternal::MarkMixGuiMoviesDirty 0x0052BBA0, ScaleformManager::SetRunning 0x005118C0) and expanded in others
+at the same weight (IsPerceivingHostiles 0x006AC230, ForScript_GetPerceivedCreatureList 0x006B3330, DrawGuiMovies
+0x005287B0, DisplayMovies 0x00528640, ScaleformManager::FindMovie 0x00511730, MoviesUnderPoint 0x00515560). The
+functions that expand it only read the set, so it is most likely a second, const cursor class whose constructor is
+defined in the class; both kinds call the same folded `Begin`/`Next` (0x006AD480 / 0x006AD4D0). The hash map's
+cursor is expanded (CAmbientDialogManager::ResetEntryTimers 0x006FE8A0 keeps the whole cursor in registers).
+
+**2. Size class.** A candidate is expanded when the weight of its call site reaches a threshold that grows with the
+callee. Measured with the stock headers (the weight scale is in part 3; "never" means not at any weight tried):
+
+| lowest weight at which it is expanded | members |
+|---|---|
+| below 1/256 | `list::size`, `pair<iterator, bool>()` |
+| 1/16 | `vector::size`; the vector's destructor for trivially destructible elements and `list::front` (expanded at 1/16, called at 1/256) |
+| 1/8 | `vector::operator[]`, `empty` |
+| 1/4 | `list::push_back`, `push_front`; `vector::pop_back` (expanded at 1/4, called at 1/16) |
+| 1/2 | `vector::back` |
+| 1 | `list::clear` |
+| 1 or lower (expanded in straight-line code, lower limit not measured) | `vector::erase(it)`, `front`, `begin`, `swap`, `list::back`, `deque::front`/`pop_front`, `wstring::c_str`/`operator[]`, `map::size`/`begin` |
+| 2 | one level of `_Tree::_Erase` inside an expanded `clear()` |
+| 4 | `vector<int>::push_back` |
+| above 1, at most 4 (called in straight-line code, expanded after a `for` loop and in a loop body) | `vector::clear` and `erase(first, last)` (their `erase`), `list::erase(it)`, `pop_front`, `pop_back`, the list's destructor (`_Tidy`), `vector::at`, `map::erase(key)`, `wstring == literal` |
+| never (called in a loop body too) | `vector::insert`, `resize(n, value)`, `reserve`, `operator=`, `push_back` of a string element, `list::remove`, `list::_Buynode` (a try block), `_Incsize` (a throw), `map::find`, `insert`, `operator[]`, `erase(it)`, `hash_map::operator[]`, `lower_bound`, `deque::push_back`, `wstring::assign`/`append`, `std::find` |
+
+**3. Site weight.** Straight-line code at the top of a function has weight 1. Measured by nesting a call in up to
+nine `if`s, alone and under each kind of loop: the deepest level that still expands a member moves by two levels
+under a `for` and three under a `while` for six of the seven members tried (`vector::size` moved by three under
+both):
+- the body of a `while` or `do` loop, or of a `for (;;)` left by `break`: x8 (two nested loops: x64);
+- the body of a `for (init; cond; incr)` with an increment expression: x4, **and the x4 is not taken back when the
+  loop ends**: the code after it keeps it, also after an enclosing `while` or `{ }` block ends, and a second `for`
+  multiplies again (after two, a `push_back` one `if` deep is still expanded). Only the end of an enclosing `if` or `else` body restores the weight that
+  statement started with. A `for` without the increment expression behaves as a `while`; a loop that arrives
+  through an expanded helper gives nothing;
+- each enclosing `if` or `else`: x1/2, a condition `a && b` counting as two and `a || b` as one; each earlier
+  `if (...) return;` or `if (...) continue;` guard: x1/2; each step down an `else if` chain: x1/2; a `switch` with
+  four or more cases: between 1/16 and 1/8 per case;
+- code before a loop, after a `while`/`do` loop that holds no `for`, or after an `if` that contains the loop:
+  unchanged.
+So `vector::size` is called five steps down an `else if` chain or behind eight guards (which is what a long handler
+such as MaterialBuilderXML2::StartElement 0x0050D090 shows, rather than a spent budget; not re-measured on that
+function), `operator[]` four steps down, behind four guards or in a `switch` case, and
+`push_back` of a 4-byte element is expanded directly in a `for` body or after a `for` loop, one `if` deep in a
+`while` body, and nowhere outside a loop.
+
+**What to do with a mismatch.** `call X` where our compile expands a member, or the reverse:
+- A member the stock compile expands at weight 1 and the exe calls from straight-line code is an engine member
+  (part 1): call the engine member (`Resize`, `IsEmpty`, `GetSize`, `Clear`, the list's append, the list cursor),
+  not a `noinline` instantiation, not `inline_depth`.
+- Otherwise the site's weight differs: change the statement that sets it before forcing anything. A hand-shaped
+  `for (;;) { if (i >= n) break; ...; ++i; }` weighs x8 where the original's `for (i = 0; i < n; ++i)` weighs x4
+  (CCCreature::UpdateAbilityEffectStatus 0x006BCF50: the plain `for` calls `push_back` under its `if` as the exe
+  does); a `for` loop before a statement weighs x4 where a `while` loop leaves 1 (`Map::DeleteValues` 0x007F93A0,
+  0x00519230, 0x00A5E250, 0x00A5E2F0, 0x00686FE0: `while (it != entries.end()) { delete it->second; ++it; }
+  entries.clear();` calls `_Erase` as the exe does, the `for` form expands one level of it and is 31 bytes longer).
+  The exe expands that level in three places only, each after a `for` loop: GdaStore::DeleteIndexedTables 0x004DF940
+  and twice in AnimModelLods::Reset 0x00A67FC0; its other 92 `_Erase` call sites are plain calls.
+- An explicit instantiation with `__declspec(noinline)` (or `__forceinline`) hides the difference for every site of
+  the unit at once; when one is removed, compare every function of the object, not only the annotated ones.
 
 ## Emitter fills: operand order, shared template bodies (2026-12-02)
 
