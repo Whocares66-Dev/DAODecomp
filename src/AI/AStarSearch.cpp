@@ -213,13 +213,13 @@ Pathfinding::AbstractSearch::AbstractSearch() : AStarSearch()
 // FUNCTION: 0x00A53340
 void Pathfinding::AbstractSearch::PushOpenNode(Quad *cur, Quad *node, SearchEnvironment *env, unsigned int goal)
 {
-    float g = cur->costSoFar;
-    unsigned np = node->id;
-    unsigned cp = cur->id;
-    float gn = node->costSoFar = env->Cost(cp, np, goal) + g;
-    unsigned np2 = node->id;
-    float h2 = env->Cost(np2, goal, goal);
-    node->priority = h2 * 1.2000000476837158 + gn;
+    const float currentCost = cur->costSoFar;
+    const unsigned nextId = node->id;
+    const unsigned currentId = cur->id;
+    const float nextCost = node->costSoFar = env->Cost(currentId, nextId, goal) + currentCost;
+    const unsigned successorId = node->id;
+    const float heuristic = env->Cost(successorId, goal, goal);
+    node->priority = heuristic * 1.2f + nextCost;
     node->parent = cur->id;
     HeapPush(*node);
 }
@@ -263,17 +263,18 @@ void Pathfinding::AbstractSearch::Search(SearchEnvironment *env, unsigned start,
     while (!timedOut)
     {
         current = HeapFront();
-        unsigned id = current.id;
+        const unsigned id = current.id;
         HeapPop();
         ++expanded;
         if (id == goal)
         {
-            goto found;
+            BuildPath(&current, route);
+            break;
         }
         neighbours.resize(0, 0);
         env->GetSuccessors(id, &neighbours);
         std::vector<unsigned>::iterator it;
-        for (it = neighbours.begin(); !(it == neighbours.end()); ++it)
+        for (it = neighbours.begin(); it != neighbours.end(); ++it)
         {
             Quad next;
             next.id = *it;
@@ -293,12 +294,7 @@ void Pathfinding::AbstractSearch::Search(SearchEnvironment *env, unsigned start,
             }
         }
         if (heap.size() <= 0)
-            goto finished;
+            break;
     }
-    Clear();
-    return;
-found:
-    BuildPath(&current, route);
-finished:
     Clear();
 }
