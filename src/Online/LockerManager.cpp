@@ -148,20 +148,21 @@ bool LockerManager::AcquireLockerUrl()
         {
             if (FUN_0041E250()->GetService0()->vf00() != 0)
             {
-                FUN_0041E250()->GetService0()->vf2C(download2924);
+                FUN_0041E250()->GetService0()->vf2C(urlRequest);
                 TransactorImpl *u = FUN_0041E250()->GetService0()->vf00();
-                u->SendBlocking(download2924, download2928, 10000);
-                if (download2928->HasError() == 1 || download2928->GetStatus() != 0)
+                u->SendBlocking(urlRequest, urlResponse, 10000);
+                if (urlResponse->HasError() == 1 || urlResponse->GetStatus() != 0)
                 {
-                    ECBase::ECString w130;
-                    w130 = EclipseGame::Get()->GetOnlineFeatures()->GetFeslErrorText(download2928->GetStatus(), 0, 0);
+                    ECBase::ECString errorText;
+                    errorText =
+                        EclipseGame::Get()->GetOnlineFeatures()->GetFeslErrorText(urlResponse->GetStatus(), 0, 0);
                     OnlineDebugOutput(0, "GetStats() Failed to obtain Locker URL!\n");
                 }
                 else
                 {
                     Fesl::TagBufferReader buf;
-                    buf.ReadUrl(download2928);
-                    wname4 = buf.GetValue();
+                    buf.ReadUrl(urlResponse);
+                    lockerUrl = buf.GetValue();
                     return true;
                 }
             }
@@ -200,14 +201,14 @@ void LockerManager::UpdateDirectoryStats(LockerTransfer *event)
     {
         lockerFileCount = obj->numFiles;
         maxLockerFiles = obj->maxFiles;
-        unk2934 = obj->maxBytes;
-        unk2938 = obj->numBytes;
+        maxLockerBytes = obj->maxBytes;
+        lockerByteCount = obj->numBytes;
         if (obj->numFiles > 0)
         {
-            unk2944 = 0;
-            unk294c = 0;
+            fileCountTypes3To7 = 0;
+            fileCountTypes1To2 = 0;
             unk2954 = 0;
-            unk295c = 0;
+            fileCountOtherTypes = 0;
             if (obj->numFiles > 0)
             {
                 DirtySDK::LockerFile *entryPtr = obj->files;
@@ -219,17 +220,17 @@ void LockerManager::UpdateDirectoryStats(LockerTransfer *event)
                         {
                         case 1:
                         case 2:
-                            unk294c = unk294c + 1;
+                            fileCountTypes1To2 = fileCountTypes1To2 + 1;
                             break;
                         case 3:
                         case 4:
                         case 5:
                         case 6:
                         case 7:
-                            unk2944 = unk2944 + 1;
+                            fileCountTypes3To7 = fileCountTypes3To7 + 1;
                             break;
                         default:
-                            unk295c = unk295c + 1;
+                            fileCountOtherTypes = fileCountOtherTypes + 1;
                         }
                     }
                     i = i + 1;
@@ -480,12 +481,13 @@ void LockerManager::FinishDownload(LockerTransfer *locker, int result)
 
 // FUNCTION: 0x004940A0
 LockerManager::LockerManager()
-    : uploadQueue(0), downloadQueue(0), unk2934(-1), unk2938(-1), maxLockerFiles(-1), lockerFileCount(-1), unk2944(-1),
-      unk2948(0x15e), unk294c(-1), unk2950(10), unk2954(-1), unk2958(10), unk295c(-1), unk2960(100),
-      uploadQueueMutex(true, 0), deleteQueueMutex(true, 0), deleteQueue(0)
+    : uploadQueue(0), downloadQueue(0), maxLockerBytes(-1), lockerByteCount(-1), maxLockerFiles(-1),
+      lockerFileCount(-1), fileCountTypes3To7(-1), unk2948(0x15e), fileCountTypes1To2(-1), unk2950(10), unk2954(-1),
+      unk2958(10), fileCountOtherTypes(-1), unk2960(100), uploadQueueMutex(true, 0), deleteQueueMutex(true, 0),
+      deleteQueue(0)
 {
-    download2924 = new Fesl::TxnPacket();
-    download2928 = new Fesl::TxnPacket();
+    urlRequest = new Fesl::TxnPacket();
+    urlResponse = new Fesl::TxnPacket();
     transfer.api = 0;
     transferFile = 0;
     uploadBuffer = 0;
@@ -798,7 +800,7 @@ bool LockerManager::StartUpload()
         features->pendingUploadFileName = req.fileName;
     }
     transfer.startTime = GetTickCount();
-    DirtySDK::LockerApiStartUpload(transfer.api, &entry, transfer.name24, overwrite, 0);
+    DirtySDK::LockerApiStartUpload(transfer.api, &entry, transfer.userName, overwrite, 0);
     return true;
 }
 
@@ -889,13 +891,13 @@ void LockerManager::Disconnect()
         DirtySDK::FUN_00A1D850(transfer.api);
         transfer.api = 0;
     }
-    if (download2924 != 0)
+    if (urlRequest != 0)
     {
-        download2924->Clear();
+        urlRequest->Clear();
     }
-    if (download2928 != 0)
+    if (urlResponse != 0)
     {
-        download2928->Clear();
+        urlResponse->Clear();
     }
     ECFileAccess::FileAccess *fa = transferFile;
     currentOperation = 0;
@@ -1267,15 +1269,15 @@ double DAT_00c2afc0 = std::numeric_limits<double>::infinity();
 LockerManager::~LockerManager()
 {
     Disconnect();
-    if (download2924 != 0)
+    if (urlRequest != 0)
     {
-        delete download2924;
-        download2924 = 0;
+        delete urlRequest;
+        urlRequest = 0;
     }
-    if (download2928 != 0)
+    if (urlResponse != 0)
     {
-        delete download2928;
-        download2928 = 0;
+        delete urlResponse;
+        urlResponse = 0;
     }
 }
 
@@ -1287,8 +1289,9 @@ bool LockerManager::Connect()
     {
         return false;
     }
-    if (!(wname4.size() != 0 && wname4.size() <= 0x100 && FUN_0041E250() != 0 && FUN_0041E250()->GetManager5() != 0 &&
-          FUN_0041E250()->GetManager5()->GetCurrentUser() != 0 && FUN_0041E250()->vf54() != 0))
+    if (!(lockerUrl.size() != 0 && lockerUrl.size() <= 0x100 && FUN_0041E250() != 0 &&
+          FUN_0041E250()->GetManager5() != 0 && FUN_0041E250()->GetManager5()->GetCurrentUser() != 0 &&
+          FUN_0041E250()->vf54() != 0))
     {
         if (GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp))
         {
@@ -1305,15 +1308,15 @@ bool LockerManager::Connect()
     const char *name = FUN_0041E250()->GetManager5()->GetCurrentUser()->GetUnk04();
     FUN_0041E250()->vf54()->Format(buf);
     strncpy(transfer.host64, FUN_0041E260()->vf26(), 0x80);
-    strncpy(transfer.name24, name, 0x40);
-    ATL::CW2AEX<128> conv(wname4.c_str());
+    strncpy(transfer.userName, name, 0x40);
+    ATL::CW2AEX<128> conv(lockerUrl.c_str());
     DirtySDK::LockerApiRef *h = DirtySDK::FUN_00A1D750(conv.m_psz, StaticLockerCallback, &transfer);
     transfer.api = h;
     transfer.currentFile = -1;
-    DirtySDK::FUN_00A1D890(h, transfer.host64, transfer.name24);
+    DirtySDK::FUN_00A1D890(h, transfer.host64, transfer.userName);
     deleteQueue.Clear(false);
     directoryReceived = false;
     cleanupQueued = false;
-    DirtySDK::FUN_00A1D8D0(transfer.api, transfer.name24, buf);
+    DirtySDK::FUN_00A1D8D0(transfer.api, transfer.userName, buf);
     return true;
 }
