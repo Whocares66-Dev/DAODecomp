@@ -145,19 +145,6 @@ template ImageTextTree::iterator ImageTextTree::find(const key_type &key);
 // FUNCTION: 0x004E2FD0 WStringMap<ECBase::ECString>::Find
 template ImageTextMap::FindResult ImageTextMap::Find(const ECBase::ECString &key);
 
-static __forceinline void UploadScreenshot(const ECBase::ECString &name, int kind)
-{
-    LockerUploadRequest request;
-    request.fileName = name;
-    request.description.Assign(L"Screenshot");
-    request.resourceType = 0xce9;
-    request.category = kind;
-    request.directory.Assign(L"");
-    request.overwrite = 1;
-    request.silent = 1;
-    GetEclipseGame()->GetOnlineFeatures()->QueueLockerUpload(request);
-}
-
 // FUNCTION: 0x004E3030
 void ECFileAccess::JPGFileAccess::PostScreenshotToOnlineFeatures(ImageTextInfo *info)
 {
@@ -183,7 +170,18 @@ void ECFileAccess::JPGFileAccess::PostScreenshotToOnlineFeatures(ImageTextInfo *
             return;
         kind = 6;
     }
-    UploadScreenshot(name, kind);
+    // the request in its own block: the exe keeps it in the stack slots of the text lookups' temporaries
+    {
+        LockerUploadRequest request;
+        request.fileName = name;
+        request.description.Assign(L"Screenshot");
+        request.resourceType = 0xce9;
+        request.category = kind;
+        request.directory.Assign(L"");
+        request.overwrite = 1;
+        request.silent = 1;
+        GetEclipseGame()->GetOnlineFeatures()->QueueLockerUpload(request);
+    }
 }
 
 // FUNCTION: 0x004E3280
