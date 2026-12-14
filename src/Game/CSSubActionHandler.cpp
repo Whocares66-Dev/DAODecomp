@@ -3477,17 +3477,6 @@ int CSSubActionHandler::MoveToLocation(SubAction *subAction, CCObject *owner)
     return MoveUpdate(creature, arrays, 0.05f, 7);
 }
 
-static __forceinline void ClearAlternate(MovementController &mc)
-{
-    mc.alternateInUse = false;
-    if (mc.alternatePath)
-    {
-        delete mc.alternatePath;
-        mc.alternatePath = 0;
-    }
-    mc.alternatePath = 0;
-}
-
 // FUNCTION: 0x007A9BD0
 int CSSubActionHandler::MoveToMultiLocations(SubAction *subAction, CCObject *owner)
 {
@@ -3534,7 +3523,13 @@ int CSSubActionHandler::MoveToMultiLocations(SubAction *subAction, CCObject *own
         ClampRangeFloats(data);
         double diff = data->GetFloat(0) - data->GetFloat(1);
         data->SetFloat(2, diff < 0.0 ? 0.0 : data->GetFloat(0) - data->GetFloat(1));
-        ClearAlternate(creature->movementController);
+        creature->movementController.alternateInUse = false;
+        if (creature->movementController.alternatePath)
+        {
+            delete creature->movementController.alternatePath;
+            creature->movementController.alternatePath = 0;
+        }
+        creature->movementController.alternatePath = 0;
     }
 
     int current = data->GetInteger(5);
@@ -3631,7 +3626,15 @@ int CSSubActionHandler::MoveToMultiLocations(SubAction *subAction, CCObject *own
     }
 done:
     if (result)
-        ClearAlternate(creature->movementController);
+    {
+        creature->movementController.alternateInUse = false;
+        if (creature->movementController.alternatePath)
+        {
+            delete creature->movementController.alternatePath;
+            creature->movementController.alternatePath = 0;
+        }
+        creature->movementController.alternatePath = 0;
+    }
     return result;
 }
 
