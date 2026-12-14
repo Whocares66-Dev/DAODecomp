@@ -19,6 +19,16 @@
 
 Eclipse::IGraphicsInternal *g_graphics;
 
+inline void Renderer::GraphicsCommandRing::Reserve(int bytes)
+{
+    freeBytes -= bytes;
+    if (freeBytes <= 0)
+    {
+        g_graphics->WaitForRenderThread();
+        freeBytes -= bytes;
+    }
+}
+
 // From
 // src/Rendering/0x00A21F10_Renderer_ThreadedGraphicsDriver_CreateSwapChain.cpp
 // FUNCTION: 0x00A21F10
@@ -425,18 +435,9 @@ void ::Renderer::ThreadedGraphicsDriver::DestroySwapChain(Graphics::SwapChain *s
         wrappedDriver->DestroySwapChain(swapChain);
         return;
     }
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 8;
-    int left = ring->freeBytes;
-    if (!(left > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 8;
-    }
-    ring = commandRing;
-    ring->PushInt(0x19);
-    ring = commandRing;
-    ring->PushPtr(swapChain);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdDestroySwapChain);
+    commandRing->PushPtr(swapChain);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -450,17 +451,9 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyViewport(Graphics::IViewport *vi
         wrappedDriver->DestroyViewport(viewport);
         return;
     }
-    GraphicsCommandRing *r = commandRing;
-    r->freeBytes = r->freeBytes - 8;
-    if (r->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        r->freeBytes = r->freeBytes - 8;
-    }
-    r = commandRing;
-    r->PushInt(0x1a);
-    r = commandRing;
-    r->PushPtr(viewport);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdDestroyViewport);
+    commandRing->PushPtr(viewport);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -474,17 +467,9 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyStream(Graphics::RenderStream *s
         wrappedDriver->DestroyStream(stream);
         return;
     }
-    GraphicsCommandRing *r = commandRing;
-    r->freeBytes = r->freeBytes - 8;
-    if (r->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        r->freeBytes = r->freeBytes - 8;
-    }
-    r = commandRing;
-    r->PushInt(0x1b);
-    r = commandRing;
-    r->PushPtr(stream);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdDestroyStream);
+    commandRing->PushPtr(stream);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -498,18 +483,9 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyBatch(Graphics::Batch *batch)
         wrappedDriver->DestroyBatch(batch);
         return;
     }
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 8;
-    int left = ring->freeBytes;
-    if (!(left > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 8;
-    }
-    ring = commandRing;
-    ring->PushInt(0x1c);
-    ring = commandRing;
-    ring->PushPtr(batch);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdDestroyBatch);
+    commandRing->PushPtr(batch);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -523,18 +499,9 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyShader(Graphics::Shader *shader)
         wrappedDriver->DestroyShader(shader);
         return;
     }
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 8;
-    int left = ring->freeBytes;
-    if (!(left > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 8;
-    }
-    ring = commandRing;
-    ring->PushInt(0x1d);
-    ring = commandRing;
-    ring->PushPtr(shader);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdDestroyShader);
+    commandRing->PushPtr(shader);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -548,17 +515,9 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyTexture(Graphics::TextureInterna
         wrappedDriver->DestroyTexture(texture);
         return;
     }
-    GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes = ring->freeBytes + -8;
-    if (!(ring->freeBytes > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes = ring->freeBytes + -8;
-    }
-    ring = commandRing;
-    ring->PushInt(0x1e);
-    ring = commandRing;
-    ring->PushPtr(texture);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdDestroyTexture);
+    commandRing->PushPtr(texture);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -572,18 +531,9 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyRenderTarget(Graphics::RenderTar
         wrappedDriver->DestroyRenderTarget(renderTarget);
         return;
     }
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 8;
-    int left = ring->freeBytes;
-    if (!(left > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 8;
-    }
-    ring = commandRing;
-    ring->PushInt(0x1f);
-    ring = commandRing;
-    ring->PushPtr(renderTarget);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdDestroyRenderTarget);
+    commandRing->PushPtr(renderTarget);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -597,18 +547,9 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyFontGlyphBatch(GraphicsStructure
         wrappedDriver->DestroyFontGlyphBatch(batch);
         return;
     }
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 8;
-    int left = ring->freeBytes;
-    if (!(left > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 8;
-    }
-    ring = commandRing;
-    ring->PushInt(0x20);
-    ring = commandRing;
-    ring->PushPtr(batch);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdDestroyFontGlyphBatch);
+    commandRing->PushPtr(batch);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -616,17 +557,9 @@ void ::Renderer::ThreadedGraphicsDriver::DestroyFontGlyphBatch(GraphicsStructure
 // FUNCTION: 0x00A22790
 void ::Renderer::ThreadedGraphicsDriver::Clear(unsigned int flags)
 {
-    GraphicsCommandRing *r = commandRing;
-    r->freeBytes = r->freeBytes - 8;
-    if (r->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        r->freeBytes = r->freeBytes - 8;
-    }
-    r = commandRing;
-    r->PushInt(3);
-    r = commandRing;
-    r->PushInt(flags);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdClear);
+    commandRing->PushInt(flags);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -634,15 +567,8 @@ void ::Renderer::ThreadedGraphicsDriver::Clear(unsigned int flags)
 // FUNCTION: 0x00A22800
 void ::Renderer::ThreadedGraphicsDriver::BeginScene()
 {
-    GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes = ring->freeBytes - 4;
-    if (ring->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes = ring->freeBytes - 4;
-    }
-    ring = commandRing;
-    ring->PushInt(0);
+    commandRing->Reserve(4);
+    commandRing->PushInt(CmdBeginScene);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -650,15 +576,8 @@ void ::Renderer::ThreadedGraphicsDriver::BeginScene()
 // FUNCTION: 0x00A22860
 void ::Renderer::ThreadedGraphicsDriver::EndScene()
 {
-    GraphicsCommandRing *r = commandRing;
-    r->freeBytes = r->freeBytes - 4;
-    if (r->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        r->freeBytes = r->freeBytes - 4;
-    }
-    r = commandRing;
-    r->PushInt(1);
+    commandRing->Reserve(4);
+    commandRing->PushInt(CmdEndScene);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -666,15 +585,8 @@ void ::Renderer::ThreadedGraphicsDriver::EndScene()
 // FUNCTION: 0x00A228C0
 bool ::Renderer::ThreadedGraphicsDriver::Present()
 {
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes = ring->freeBytes + -4;
-    if (ring->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes = ring->freeBytes + -4;
-    }
-    ring = commandRing;
-    ring->PushInt(2);
+    commandRing->Reserve(4);
+    commandRing->PushInt(CmdPresent);
     InterlockedIncrement(&commandRing->pendingCommands);
     return true;
 }
@@ -689,23 +601,12 @@ void ::Renderer::ThreadedGraphicsDriver::SetClearColor(float r, float g, float b
         wrappedDriver->SetClearColor(r, g, b, a);
         return;
     }
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes += -0x14;
-    if (!(ring->freeBytes > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes += -0x14;
-    }
-    ring = commandRing;
-    ring->PushInt(0x13);
-    ring = commandRing;
-    ring->PushFloat(r);
-    ring = commandRing;
-    ring->PushFloat(g);
-    ring = commandRing;
-    ring->PushFloat(b);
-    ring = commandRing;
-    ring->PushFloat(a);
+    commandRing->Reserve(0x14);
+    commandRing->PushInt(CmdSetClearColor);
+    commandRing->PushFloat(r);
+    commandRing->PushFloat(g);
+    commandRing->PushFloat(b);
+    commandRing->PushFloat(a);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -719,18 +620,9 @@ void ::Renderer::ThreadedGraphicsDriver::SetClearDepth(float z)
         wrappedDriver->SetClearDepth(z);
         return;
     }
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 8;
-    int left = ring->freeBytes;
-    if (!(left > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 8;
-    }
-    ring = commandRing;
-    ring->PushInt(0x14);
-    ring = commandRing;
-    ring->PushFloat(z);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdSetClearDepth);
+    commandRing->PushFloat(z);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -744,18 +636,9 @@ void ::Renderer::ThreadedGraphicsDriver::SetClearStencil(unsigned int stencil)
         wrappedDriver->SetClearStencil(stencil);
         return;
     }
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 8;
-    int left = ring->freeBytes;
-    if (!(left > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 8;
-    }
-    ring = commandRing;
-    ring->PushInt(0x15);
-    ring = commandRing;
-    ring->PushInt(stencil);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdSetClearStencil);
+    commandRing->PushInt(stencil);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -764,120 +647,59 @@ void ::Renderer::ThreadedGraphicsDriver::SetClearStencil(unsigned int stencil)
 // FUNCTION: 0x00A22B40
 void ::Renderer::ThreadedGraphicsDriver::SetScissorRect(const tagRECT *rect)
 {
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 0x14;
-    if (!(ring->freeBytes > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 0x14;
-    }
-    ring = commandRing;
-    ring->PushInt(4);
-    ring = commandRing;
-    ring->PushInt(rect->left);
-    ring = commandRing;
-    ring->PushInt(rect->top);
-    ring = commandRing;
-    ring->PushInt(rect->right);
-    ring = commandRing;
-    ring->PushInt(rect->bottom);
+    commandRing->Reserve(0x14);
+    commandRing->PushInt(CmdSetScissorRect);
+    commandRing->PushInt(rect->left);
+    commandRing->PushInt(rect->top);
+    commandRing->PushInt(rect->right);
+    commandRing->PushInt(rect->bottom);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From src/Rendering/0x00A22BF0_Renderer_ThreadedGraphicsDriver_DrawBatch.cpp
 // FUNCTION: 0x00A22BF0
-void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int p2, int p3,
-                                                   const D3DDriver::VertexStreamBinding *p4,
-                                                   Graphics::IndexRenderStream *p5)
+void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batch, int instances, int offset,
+                                                   const D3DDriver::VertexStreamBinding *streamBinding,
+                                                   Graphics::IndexRenderStream *indexStream)
 {
-    Graphics::Batch *batch = batchp;
-    unsigned flags = batch->GetFlags();
-    GraphicsCommandRing *r = commandRing;
-    if (flags & 0x10)
+    if (batch->GetFlags() & 0x10)
     {
         if (batch->indexed)
         {
-            r->freeBytes = r->freeBytes + -0x2c;
-            if (r->freeBytes <= 0)
-            {
-                g_graphics->WaitForRenderThread();
-                r->freeBytes = r->freeBytes + -0x2c;
-            }
-            r = commandRing;
-            r->PushInt(0x23);
-            r = commandRing;
-            r->PushPtr(batch);
-            r = commandRing;
-            r->PushPtr(p4);
-            r = commandRing;
-            r->PushPtr(p5);
-            int uVar4 = batch->GetParam();
-            r = commandRing;
-            r->PushInt(uVar4);
-            uVar4 = batch->GetResourceContext();
-            r = commandRing;
-            r->PushInt(uVar4);
-            uVar4 = batch->GetVertexCount();
-            r = commandRing;
-            r->PushInt(uVar4);
-            int v = batch->GetStartIndex();
-            r = commandRing;
-            r->PushInt(v);
-            uVar4 = batch->GetPrimitiveCount();
-            r = commandRing;
-            r->PushInt(uVar4);
-            r = commandRing;
-            r->PushInt(p2);
-            r = commandRing;
-            r->PushInt(p3);
+            commandRing->Reserve(0x2c);
+            commandRing->PushInt(CmdDrawBatchIndexedRange);
+            commandRing->PushPtr(batch);
+            commandRing->PushPtr(streamBinding);
+            commandRing->PushPtr(indexStream);
+            commandRing->PushInt(batch->GetParam());
+            commandRing->PushInt(batch->GetResourceContext());
+            commandRing->PushInt(batch->GetVertexCount());
+            commandRing->PushInt(batch->GetStartIndex());
+            commandRing->PushInt(batch->GetPrimitiveCount());
+            commandRing->PushInt(instances);
+            commandRing->PushInt(offset);
             InterlockedIncrement(&commandRing->pendingCommands);
             return;
         }
-        r->freeBytes = r->freeBytes + -0x20;
-        if (r->freeBytes <= 0)
-        {
-            g_graphics->WaitForRenderThread();
-            r->freeBytes = r->freeBytes + -0x20;
-        }
-        r = commandRing;
-        r->PushInt(0x12);
-        r = commandRing;
-        r->PushPtr(batch);
-        r = commandRing;
-        r->PushPtr(p4);
-        r = commandRing;
-        r->PushPtr(p5);
-        int v = batch->GetParam();
-        r = commandRing;
-        r->PushInt(v);
-        int uVar4 = batch->GetPrimitiveCount();
-        r = commandRing;
-        r->PushInt(uVar4);
-        r = commandRing;
-        r->PushInt(p2);
-        r = commandRing;
-        r->PushInt(p3);
+        commandRing->Reserve(0x20);
+        commandRing->PushInt(CmdDrawBatchRange);
+        commandRing->PushPtr(batch);
+        commandRing->PushPtr(streamBinding);
+        commandRing->PushPtr(indexStream);
+        commandRing->PushInt(batch->GetParam());
+        commandRing->PushInt(batch->GetPrimitiveCount());
+        commandRing->PushInt(instances);
+        commandRing->PushInt(offset);
         InterlockedIncrement(&commandRing->pendingCommands);
         return;
     }
-    r->freeBytes = r->freeBytes + -0x18;
-    if (r->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        r->freeBytes = r->freeBytes + -0x18;
-    }
-    r = commandRing;
-    r->PushInt(0x11);
-    r = commandRing;
-    r->PushPtr(batch);
-    r = commandRing;
-    r->PushPtr(p4);
-    r = commandRing;
-    r->PushPtr(p5);
-    r = commandRing;
-    r->PushInt(p2);
-    r = commandRing;
-    r->PushInt(p3);
+    commandRing->Reserve(0x18);
+    commandRing->PushInt(CmdDrawBatch);
+    commandRing->PushPtr(batch);
+    commandRing->PushPtr(streamBinding);
+    commandRing->PushPtr(indexStream);
+    commandRing->PushInt(instances);
+    commandRing->PushInt(offset);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -918,40 +740,21 @@ void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(Graphics::RenderStream *st
     {
         size = stream->GetSizeInBytes();
     }
-    GraphicsCommandRing *r = commandRing;
-    r->freeBytes = r->freeBytes - 0x14;
-    if (r->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        r->freeBytes = r->freeBytes - 0x14;
-    }
-    r = commandRing;
-    r->PushInt(0x26);
-    r = commandRing;
-    r->PushPtr(stream);
-    r = commandRing;
-    r->PushInt(stream->lockState.offset);
-    r = commandRing;
-    r->PushInt(size);
-    r = commandRing;
-    r->PushInt(stream->lockState.flags);
+    commandRing->Reserve(0x14);
+    commandRing->PushInt(CmdUnlockBuffer);
+    commandRing->PushPtr(stream);
+    commandRing->PushInt(stream->lockState.offset);
+    commandRing->PushInt(size);
+    commandRing->PushInt(stream->lockState.flags);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // FUNCTION: 0x00A22F80
 void ::Renderer::ThreadedGraphicsDriver::SetPixelShader(Graphics::Shader *shader)
 {
-    GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes = ring->freeBytes - 8;
-    if (ring->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes = ring->freeBytes - 8;
-    }
-    ring = commandRing;
-    ring->PushInt(0xc);
-    ring = commandRing;
-    ring->PushPtr(shader);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdSetPixelShader);
+    commandRing->PushPtr(shader);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -960,17 +763,9 @@ void ::Renderer::ThreadedGraphicsDriver::SetPixelShader(Graphics::Shader *shader
 // FUNCTION: 0x00A22FF0
 void ::Renderer::ThreadedGraphicsDriver::SetVertexShader(Graphics::Shader *shader)
 {
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes = ring->freeBytes + -8;
-    if (ring->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes = ring->freeBytes + -8;
-    }
-    ring = commandRing;
-    ring->PushInt(0xb);
-    ring = commandRing;
-    ring->PushPtr(shader);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdSetVertexShader);
+    commandRing->PushPtr(shader);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -979,18 +774,10 @@ void ::Renderer::ThreadedGraphicsDriver::SetVertexShader(Graphics::Shader *shade
 // FUNCTION: 0x00A23060
 void ::Renderer::ThreadedGraphicsDriver::SetRenderState(int state, unsigned int value)
 {
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 8;
-    if (ring->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 8;
-    }
-    ring = commandRing;
-    ring->PushInt(0xd);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdSetRenderState);
     unsigned int packed = static_cast<unsigned char>(state) | (static_cast<unsigned char>(value) << 8);
-    ring = commandRing;
-    ring->PushInt(packed);
+    commandRing->PushInt(packed);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -999,19 +786,10 @@ void ::Renderer::ThreadedGraphicsDriver::SetRenderState(int state, unsigned int 
 // FUNCTION: 0x00A230E0
 void ::Renderer::ThreadedGraphicsDriver::SetSamplerState(int sampler, int state, int value)
 {
-    GraphicsCommandRing *r = commandRing;
-    r->freeBytes = r->freeBytes - 12;
-    if (r->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        r->freeBytes = r->freeBytes - 12;
-    }
-    r = commandRing;
-    r->PushInt(14);
-    r = commandRing;
-    r->PushInt(static_cast<unsigned char>(sampler) | (static_cast<unsigned char>(state) << 8));
-    r = commandRing;
-    r->PushInt(value);
+    commandRing->Reserve(12);
+    commandRing->PushInt(CmdSetSamplerState);
+    commandRing->PushInt(static_cast<unsigned char>(sampler) | (static_cast<unsigned char>(state) << 8));
+    commandRing->PushInt(value);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1020,19 +798,10 @@ void ::Renderer::ThreadedGraphicsDriver::SetSamplerState(int sampler, int state,
 // FUNCTION: 0x00A23170
 void ::Renderer::ThreadedGraphicsDriver::CopyBackBufferToSurface(Graphics::RenderTarget *target, int backBufferIndex)
 {
-    GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes = ring->freeBytes - 12;
-    if (ring->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes = ring->freeBytes - 12;
-    }
-    ring = commandRing;
-    ring->PushInt(0x10);
-    ring = commandRing;
-    ring->PushPtr(target);
-    ring = commandRing;
-    ring->PushInt(backBufferIndex);
+    commandRing->Reserve(12);
+    commandRing->PushInt(CmdCopyBackBufferToSurface);
+    commandRing->PushPtr(target);
+    commandRing->PushInt(backBufferIndex);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1041,17 +810,9 @@ void ::Renderer::ThreadedGraphicsDriver::CopyBackBufferToSurface(Graphics::Rende
 // FUNCTION: 0x00A23200
 void ::Renderer::ThreadedGraphicsDriver::UnbindRenderTarget(unsigned int index)
 {
-    GraphicsCommandRing *r = commandRing;
-    r->freeBytes += -8;
-    if (r->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        r->freeBytes += -8;
-    }
-    r = commandRing;
-    r->PushInt(5);
-    r = commandRing;
-    r->PushInt(index);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdUnbindRenderTarget);
+    commandRing->PushInt(index);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1060,25 +821,13 @@ void ::Renderer::ThreadedGraphicsDriver::UnbindRenderTarget(unsigned int index)
 void ::Renderer::ThreadedGraphicsDriver::StretchRect(Graphics::RenderTarget *src, Graphics::RenderTarget *dst,
                                                      const tagRECT *srcRect, const tagRECT *dstRect, int filter)
 {
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 0x18;
-    if (!(ring->freeBytes > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 0x18;
-    }
-    ring = commandRing;
-    ring->PushInt(0x21);
-    ring = commandRing;
-    ring->PushPtr(src);
-    ring = commandRing;
-    ring->PushPtr(dst);
-    ring = commandRing;
-    ring->PushPtr(srcRect);
-    ring = commandRing;
-    ring->PushPtr(dstRect);
-    ring = commandRing;
-    ring->PushInt(filter);
+    commandRing->Reserve(0x18);
+    commandRing->PushInt(CmdStretchRect);
+    commandRing->PushPtr(src);
+    commandRing->PushPtr(dst);
+    commandRing->PushPtr(srcRect);
+    commandRing->PushPtr(dstRect);
+    commandRing->PushInt(filter);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1087,19 +836,10 @@ void ::Renderer::ThreadedGraphicsDriver::StretchRect(Graphics::RenderTarget *src
 // FUNCTION: 0x00A23330
 void ::Renderer::ThreadedGraphicsDriver::BindSwapSurface(Graphics::SwapChain *surface)
 {
-    GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 8;
-    if (ring->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 8;
-    }
-    ring = commandRing;
-    ring->PushInt(6);
-    ring = commandRing;
-    ring->PushPtr(surface);
-    ring = commandRing;
-    InterlockedIncrement(&ring->pendingCommands);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdBindSwapSurface);
+    commandRing->PushPtr(surface);
+    InterlockedIncrement(&commandRing->pendingCommands);
 }
 
 // From
@@ -1107,17 +847,9 @@ void ::Renderer::ThreadedGraphicsDriver::BindSwapSurface(Graphics::SwapChain *su
 // FUNCTION: 0x00A233A0
 void ::Renderer::ThreadedGraphicsDriver::PresentSurface(Graphics::SwapChain *surface)
 {
-    GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 8;
-    if (ring->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 8;
-    }
-    ring = commandRing;
-    ring->PushInt(7);
-    ring = commandRing;
-    ring->PushPtr(surface);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdPresentSurface);
+    commandRing->PushPtr(surface);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1127,33 +859,20 @@ void ::Renderer::ThreadedGraphicsDriver::PresentSurface(Graphics::SwapChain *sur
 void ::Renderer::ThreadedGraphicsDriver::PresentSurfaceRect(Graphics::SwapChain *surface, int a, int b, int c, int d,
                                                             HWND__ *e)
 {
-    GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes = ring->freeBytes - 0x1c;
-    if (ring->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes = ring->freeBytes - 0x1c;
-    }
-    ring = commandRing;
-    ring->PushInt(8);
+    commandRing->Reserve(0x1c);
+    commandRing->PushInt(CmdPresentSurfaceRect);
 
-    ring = commandRing;
-    ring->PushPtr(surface);
+    commandRing->PushPtr(surface);
 
-    ring = commandRing;
-    ring->PushInt(a);
+    commandRing->PushInt(a);
 
-    ring = commandRing;
-    ring->PushInt(b);
+    commandRing->PushInt(b);
 
-    ring = commandRing;
-    ring->PushInt(c);
+    commandRing->PushInt(c);
 
-    ring = commandRing;
-    ring->PushInt(d);
+    commandRing->PushInt(d);
 
-    ring = commandRing;
-    ring->PushPtr(e);
+    commandRing->PushPtr(e);
 
     InterlockedIncrement(&commandRing->pendingCommands);
 }
@@ -1164,23 +883,12 @@ void ::Renderer::ThreadedGraphicsDriver::PresentSurfaceRect(Graphics::SwapChain 
 void ::Renderer::ThreadedGraphicsDriver::SetRenderTargetTexture(Graphics::RenderTarget *texture, int index, bool a,
                                                                 bool b)
 {
-    GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 20;
-    if (!(ring->freeBytes > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 20;
-    }
-    ring = commandRing;
-    ring->PushInt(9);
-    ring = commandRing;
-    ring->PushPtr(texture);
-    ring = commandRing;
-    ring->PushInt(index);
-    ring = commandRing;
-    ring->PushInt(a ? 1 : 0);
-    ring = commandRing;
-    ring->PushInt(b ? 1 : 0);
+    commandRing->Reserve(20);
+    commandRing->PushInt(CmdSetRenderTargetTexture);
+    commandRing->PushPtr(texture);
+    commandRing->PushInt(index);
+    commandRing->PushInt(a ? 1 : 0);
+    commandRing->PushInt(b ? 1 : 0);
     InterlockedIncrement(&commandRing->pendingCommands);
     texture->flags |= 0x100;
 }
@@ -1189,17 +897,9 @@ void ::Renderer::ThreadedGraphicsDriver::SetRenderTargetTexture(Graphics::Render
 // FUNCTION: 0x00A235C0
 void ::Renderer::ThreadedGraphicsDriver::ApplyViewport(Graphics::IViewport *viewport)
 {
-    GraphicsCommandRing *r = commandRing;
-    r->freeBytes += -8;
-    if (r->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        r->freeBytes += -8;
-    }
-    r = commandRing;
-    r->PushInt(10);
-    r = commandRing;
-    r->PushPtr(viewport);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdApplyViewport);
+    commandRing->PushPtr(viewport);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1207,19 +907,10 @@ void ::Renderer::ThreadedGraphicsDriver::ApplyViewport(Graphics::IViewport *view
 // FUNCTION: 0x00A23630
 void ::Renderer::ThreadedGraphicsDriver::SetTexture(Graphics::TextureInternal *texture, int stage)
 {
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 12;
-    if (ring->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 12;
-    }
-    ring = commandRing;
-    ring->PushInt(0xf);
-    ring = commandRing;
-    ring->PushPtr(texture);
-    ring = commandRing;
-    ring->PushInt(stage);
+    commandRing->Reserve(12);
+    commandRing->PushInt(CmdSetTexture);
+    commandRing->PushPtr(texture);
+    commandRing->PushInt(stage);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1230,24 +921,12 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader
                                                                 D3DDriver::ShaderParameter *parameter, const void *data,
                                                                 int size)
 {
-    GraphicsCommandRing *ring = commandRing;
-    int total = size + 0x10;
-    ring->freeBytes -= total;
-    if (ring->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= total;
-    }
-    ring = commandRing;
-    ring->PushInt(0x16);
-    ring = commandRing;
-    ring->PushPtr(shader);
-    ring = commandRing;
-    ring->PushPtr(parameter);
-    ring = commandRing;
-    ring->PushInt(size);
-    ring = commandRing;
-    ring->PushBytes(data, size);
+    commandRing->Reserve(size + 0x10);
+    commandRing->PushInt(CmdSetShaderParameterData);
+    commandRing->PushPtr(shader);
+    commandRing->PushPtr(parameter);
+    commandRing->PushInt(size);
+    commandRing->PushBytes(data, size);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1257,26 +936,13 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterData(Graphics::Shader
 void ::Renderer::ThreadedGraphicsDriver::SetShaderConstants(int startRegister, const void *data, int count, bool vertex,
                                                             bool isFloat)
 {
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 0x18;
-    int left = ring->freeBytes;
-    if (left > 0)
-        goto skip;
-    g_graphics->WaitForRenderThread();
-    ring->freeBytes -= 0x18;
-skip:;
-    ring = commandRing;
-    ring->PushInt(0x17);
-    ring = commandRing;
-    ring->PushInt(startRegister);
-    ring = commandRing;
-    ring->PushPtr(data);
-    ring = commandRing;
-    ring->PushInt(count);
-    ring = commandRing;
-    ring->PushInt(vertex ? 1 : 0);
-    ring = commandRing;
-    ring->PushInt(isFloat ? 1 : 0);
+    commandRing->Reserve(0x18);
+    commandRing->PushInt(CmdSetShaderConstants);
+    commandRing->PushInt(startRegister);
+    commandRing->PushPtr(data);
+    commandRing->PushInt(count);
+    commandRing->PushInt(vertex ? 1 : 0);
+    commandRing->PushInt(isFloat ? 1 : 0);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1296,27 +962,14 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterScalar(Graphics::Shad
 void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterFloat4(Graphics::Shader *shader,
                                                                   D3DDriver::ShaderParameter *parameter, float *data)
 {
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes += -0x1c;
-    if (!(ring->freeBytes > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes += -0x1c;
-    }
-    ring = commandRing;
-    ring->PushInt(0x18);
-    ring = commandRing;
-    ring->PushPtr(shader);
-    ring = commandRing;
-    ring->PushPtr(parameter);
-    ring = commandRing;
-    ring->PushFloat(data[0]);
-    ring = commandRing;
-    ring->PushFloat(data[1]);
-    ring = commandRing;
-    ring->PushFloat(data[2]);
-    ring = commandRing;
-    ring->PushFloat(data[3]);
+    commandRing->Reserve(0x1c);
+    commandRing->PushInt(CmdSetShaderParameterFloat4);
+    commandRing->PushPtr(shader);
+    commandRing->PushPtr(parameter);
+    commandRing->PushFloat(data[0]);
+    commandRing->PushFloat(data[1]);
+    commandRing->PushFloat(data[2]);
+    commandRing->PushFloat(data[3]);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1346,22 +999,11 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterMatrix(Graphics::Shad
 void ::Renderer::ThreadedGraphicsDriver::SetShaderParameterBool(Graphics::Shader *shader,
                                                                 D3DDriver::ShaderParameter *parameter, bool value)
 {
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 16;
-    int left = ring->freeBytes;
-    if (!(left > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 16;
-    }
-    ring = commandRing;
-    ring->PushInt(0x22);
-    ring = commandRing;
-    ring->PushPtr(shader);
-    ring = commandRing;
-    ring->PushPtr(parameter);
-    ring = commandRing;
-    ring->PushInt(value ? 1 : 0);
+    commandRing->Reserve(16);
+    commandRing->PushInt(CmdSetShaderParameterBool);
+    commandRing->PushPtr(shader);
+    commandRing->PushPtr(parameter);
+    commandRing->PushInt(value ? 1 : 0);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1425,32 +1067,17 @@ void ::Renderer::ThreadedGraphicsDriver::UploadTextureLevel(Graphics::Texture2D 
                                                             unsigned int flags)
 {
     texture->UnlockMutex();
-    GraphicsCommandRing *ring = commandRing;
-    int extra = texture->lockedSpan;
-    ring->freeBytes -= 0x24;
-    if (ring->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 0x24;
-    }
-    GraphicsCommandRing *r = commandRing;
-    r->PushInt(0x25);
-    r = commandRing;
-    r->PushPtr(texture);
-    r = commandRing;
-    r->PushInt(level);
-    r = commandRing;
-    r->PushInt(rect->left);
-    r = commandRing;
-    r->PushInt(rect->right);
-    r = commandRing;
-    r->PushInt(rect->bottom);
-    r = commandRing;
-    r->PushInt(rect->top);
-    r = commandRing;
-    r->PushInt(flags);
-    r = commandRing;
-    r->PushInt(extra);
+    const int lockedSpan = texture->lockedSpan;
+    commandRing->Reserve(0x24);
+    commandRing->PushInt(CmdUploadTextureLevel);
+    commandRing->PushPtr(texture);
+    commandRing->PushInt(level);
+    commandRing->PushInt(rect->left);
+    commandRing->PushInt(rect->right);
+    commandRing->PushInt(rect->bottom);
+    commandRing->PushInt(rect->top);
+    commandRing->PushInt(flags);
+    commandRing->PushInt(lockedSpan);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1460,22 +1087,14 @@ void ::Renderer::ThreadedGraphicsDriver::UploadTextureLevel(Graphics::Texture2D 
 void ::Renderer::ThreadedGraphicsDriver::SetGammaRamp(const unsigned short *red, const unsigned short *green,
                                                       const unsigned short *blue)
 {
-    ::Renderer::GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 8;
-    if (!(ring->freeBytes > 0))
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 8;
-    }
-    ring = commandRing;
-    ring->PushInt(0x24);
+    commandRing->Reserve(8);
+    commandRing->PushInt(CmdSetGammaRamp);
     // The threaded path copies the red ramp into all three channels.
     unsigned short *buf = static_cast<unsigned short *>(::operator new(3 * 256 * sizeof(unsigned short)));
     memcpy(buf, red, 256 * sizeof(*buf));
     memcpy(buf + 256, red, 256 * sizeof(*buf));
     memcpy(buf + 512, red, 256 * sizeof(*buf));
-    ring = commandRing;
-    ring->PushPtr(buf);
+    commandRing->PushPtr(buf);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1487,39 +1106,20 @@ void ::Renderer::ThreadedGraphicsDriver::SaveToFile(Graphics::SwapChain *swapCha
                                                     int format, int mode, Graphics::Rect rect,
                                                     ECFileAccess::ImageTextInfo *info, bool asynchronous)
 {
-    int delta = -0x428;
-    GraphicsCommandRing *r = commandRing;
-    r->freeBytes += delta;
-    if (r->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        r->freeBytes += delta;
-    }
-    r = commandRing;
-    r->PushInt(0x27);
-    r = commandRing;
-    r->PushPtr(swapChain);
+    commandRing->Reserve(0x428);
+    commandRing->PushInt(CmdSaveToFile);
+    commandRing->PushPtr(swapChain);
 
-    const void *src = path.c_str();
-    r = commandRing;
-    r->PushBytes(src, 0x400);
+    commandRing->PushBytes(path.c_str(), 0x400);
 
-    r = commandRing;
-    r->PushInt(format);
-    r = commandRing;
-    r->PushInt(mode);
-    r = commandRing;
-    r->PushInt(rect.x);
-    r = commandRing;
-    r->PushInt(rect.y);
-    r = commandRing;
-    r->PushInt(rect.width);
-    r = commandRing;
-    r->PushInt(rect.height);
-    r = commandRing;
-    r->PushPtr(info);
-    r = commandRing;
-    r->PushInt((asynchronous != false) ? 1u : 0u);
+    commandRing->PushInt(format);
+    commandRing->PushInt(mode);
+    commandRing->PushInt(rect.x);
+    commandRing->PushInt(rect.y);
+    commandRing->PushInt(rect.width);
+    commandRing->PushInt(rect.height);
+    commandRing->PushPtr(info);
+    commandRing->PushInt(asynchronous ? 1 : 0);
     InterlockedIncrement(&commandRing->pendingCommands);
 }
 
@@ -1530,31 +1130,15 @@ void ::Renderer::ThreadedGraphicsDriver::SaveToFileOther(Graphics::RenderTarget 
                                                          int format, Graphics::Rect rect,
                                                          ECFileAccess::ImageTextInfo *info)
 {
-    GraphicsCommandRing *ring = commandRing;
-    ring->freeBytes -= 0x420;
-    if (ring->freeBytes <= 0)
-    {
-        g_graphics->WaitForRenderThread();
-        ring->freeBytes -= 0x420;
-    }
-    ring = commandRing;
-    ring->PushInt(0x28);
-    ring = commandRing;
-    ring->PushPtr(target);
-    const void *src = path.c_str();
-    ring = commandRing;
-    ring->PushBytes(src, 0x400);
-    ring = commandRing;
-    ring->PushInt(format);
-    ring = commandRing;
-    ring->PushInt(rect.x);
-    ring = commandRing;
-    ring->PushInt(rect.y);
-    ring = commandRing;
-    ring->PushInt(rect.width);
-    ring = commandRing;
-    ring->PushInt(rect.height);
-    ring = commandRing;
-    ring->PushPtr(info);
+    commandRing->Reserve(0x420);
+    commandRing->PushInt(CmdSaveToFileOther);
+    commandRing->PushPtr(target);
+    commandRing->PushBytes(path.c_str(), 0x400);
+    commandRing->PushInt(format);
+    commandRing->PushInt(rect.x);
+    commandRing->PushInt(rect.y);
+    commandRing->PushInt(rect.width);
+    commandRing->PushInt(rect.height);
+    commandRing->PushPtr(info);
     InterlockedIncrement(&commandRing->pendingCommands);
 }

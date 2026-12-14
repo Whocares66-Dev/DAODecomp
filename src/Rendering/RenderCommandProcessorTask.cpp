@@ -16,52 +16,6 @@ template <class T> __forceinline T Read(Renderer::GraphicsCommandRing *r)
 
 extern unsigned int g_renderThreadId;
 
-// Command ids written by Renderer::ThreadedGraphicsDriver (one per recorded call).
-enum GraphicsCommandId
-{
-    CmdBeginScene = 0,
-    CmdEndScene = 1,
-    CmdPresent = 2,
-    CmdClear = 3,
-    CmdSetScissorRect = 4,
-    CmdUnbindRenderTarget = 5,
-    CmdBindSwapSurface = 6,
-    CmdPresentSurface = 7,
-    CmdPresentSurfaceRect = 8,
-    CmdSetRenderTargetTexture = 9,
-    CmdApplyViewport = 10,
-    CmdSetVertexShader = 11,
-    CmdSetPixelShader = 12,
-    CmdSetRenderState = 13,
-    CmdSetSamplerState = 14,
-    CmdSetTexture = 15,
-    CmdCopyBackBufferToSurface = 16,
-    CmdDrawBatch = 17,
-    CmdDrawBatchRange = 18,
-    CmdSetClearColor = 19,
-    CmdSetClearDepth = 20,
-    CmdSetClearStencil = 21,
-    CmdSetShaderParameterData = 22,
-    CmdSetShaderConstants = 23,
-    CmdSetShaderParameterFloat4 = 24,
-    CmdDestroySwapChain = 25,
-    CmdDestroyViewport = 26,
-    CmdDestroyStream = 27,
-    CmdDestroyBatch = 28,
-    CmdDestroyShader = 29,
-    CmdDestroyTexture = 30,
-    CmdDestroyRenderTarget = 31,
-    CmdDestroyFontGlyphBatch = 32,
-    CmdStretchRect = 33,
-    CmdSetShaderParameterBool = 34,
-    CmdDrawBatchIndexedRange = 35,
-    CmdSetGammaRamp = 36,
-    CmdUploadTextureLevel = 37,
-    CmdUnlockBuffer = 38,
-    CmdSaveToFile = 39,
-    CmdSaveToFileOther = 40,
-};
-
 // From src/Rendering/0x00A1ECB0_Renderer_GraphicsCommandRing_SkipBytes.cpp
 // FUNCTION: 0x00A1ECB0
 void Renderer::GraphicsCommandRing::SkipBytes(unsigned int byteCount)
