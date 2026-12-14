@@ -1823,7 +1823,8 @@ void GUI::GUIPaperdoll::ReadCharFile(ECBase::ECString *fileName, CharData *out)
     out->a88.Set(ReadDwordById(character, Gff4::FieldId::CharBack, 0));
     out->a98.Set(character.ReadWStringById(Gff4::FieldId::CharName, ECBase::ECString()));
 
-    Gff4::ListReader attributes = Gff4::ReadListField(character, FindField(character, Gff4::FieldId::CharAttributes));
+    Gff4::ListReader attributes;
+    Gff4::ReadListField(attributes, character, FindField(character, Gff4::FieldId::CharAttributes));
     if (attributes.base)
     {
         ECBase::ECDynArray<SmartData::Attribute<unsigned int> > *ids = out->aC0.GetValueAddress();

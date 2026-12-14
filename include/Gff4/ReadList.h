@@ -16,7 +16,8 @@ __forceinline ListReader ReadListField(const StructReader &reader, const Field *
         if (offset != ~0u)
         {
             unsigned int type = field->typeWord & 0xffffu;
-            char *address = reader.image->Data() + offset;
+            char *base = reader.image->Data();
+            char *address = base + offset;
             return ListReader(address, reader.image, reader.imageSize, type);
         }
     }

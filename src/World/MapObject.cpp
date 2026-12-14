@@ -778,7 +778,8 @@ void MapObject::LoadFromResource(Resources *resource)
     if (!ECResMan::Manager()->HasResource(*resourceName.GetValueAddress()))
         resourceName.Set(base + "_en-us.dds");
 
-    Gff4::ListReader pins = Gff4::ReadListField(root, FindField(root, Gff4::FieldId::MapPinList));
+    Gff4::ListReader pins;
+    Gff4::ReadListField(pins, root, FindField(root, Gff4::FieldId::MapPinList));
     for (unsigned i = 0; i < Gff4::ListCount(pins); ++i)
     {
         Gff4::StructReader element = pins.GetStructElement(i);
@@ -788,7 +789,8 @@ void MapObject::LoadFromResource(Resources *resource)
     }
     locations.NotifyObservers();
 
-    Gff4::ListReader paths = Gff4::ReadListField(root, FindField(root, Gff4::FieldId::MapTrailList));
+    Gff4::ListReader paths;
+    Gff4::ReadListField(paths, root, FindField(root, Gff4::FieldId::MapTrailList));
     for (unsigned j = 0; j < Gff4::ListCount(paths); ++j)
     {
         Gff4::StructReader element = paths.GetStructElement(j);
