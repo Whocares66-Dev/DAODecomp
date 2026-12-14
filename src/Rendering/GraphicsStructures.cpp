@@ -13,9 +13,6 @@
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/VertexRenderStream.h"
 #include "Math/MathPi.h"
-#include "Physics/MemoryStream.h"
-#include "Physics/MeshShapePrototype.h"
-#include "Physics/PhysicsManager.h"
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/ShapePrototype.h"
 #include "Quaternion.h"
@@ -1025,6 +1022,10 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *font, 
 } // namespace GraphicsStructures
 
 extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
+
+#include "Physics/MemoryStream.h"
+#include "Physics/MeshShapePrototype.h"
+#include "Physics/PhysicsManager.h"
 
 namespace Physics
 {
