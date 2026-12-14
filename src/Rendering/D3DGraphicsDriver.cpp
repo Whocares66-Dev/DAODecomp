@@ -1651,7 +1651,7 @@ void D3DDriver::D3DGraphicsDriver::QueryTextureFilterSupport()
     if (device)
     {
         D3DCAPS9 caps;
-        IDirect3DDevice9 *const volatile &current = device;
+        IDirect3DDevice9 *const &current = device;
         current->GetDeviceCaps(&caps);
         unsigned int f = caps.TextureFilterCaps;
         if (!(f & D3DPTFILTERCAPS_MAGFLINEAR))
