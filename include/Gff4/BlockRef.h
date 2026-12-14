@@ -138,7 +138,7 @@ class BlockRef
     __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId,
                                                  const unsigned int &defaultValue); // 0x0047C8E0
     // Save profile records can supply an empty string as the raw fallback.
-    __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId, const ECBase::ECString &defaultValue);
+    unsigned int GetRawDword(unsigned int fieldId, const ECBase::ECString &defaultValue);
 
     __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId, const int &defaultValue);
     unsigned int GetUInt32(unsigned int fieldId, unsigned int defaultValue)
