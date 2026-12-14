@@ -274,25 +274,25 @@ class CClientExoApp : public SmartData::SmartObject
     int reserved200;
     int playStartupMovies; // set to 1 0x005DC732
     int reserved208;
-    int reserved20C;                                 // 0x005DC752 from [0xb5940c]
-    int conversationParameter;                       // +0x210: 0x007EEDF1 in Conversation::RunAction
-    unsigned char conversationAmbient;               // +0x214: 0x007EEE00 in RunAction
-    ECBase::ECString str218;                         // +0x218: 0x005DC764
-    ECBase::ECString str234;                         // +0x234: 0x005DC774
-    unsigned int pendingLoadSlot;                    // +0x250
-    unsigned int pendingLoadSlotKind;                // +0x254
-    ECBase::ECDynArray<ECBase::ECString> v258;       // +0x258: 0x005DC785
-    ECBase::ECDynArray<ECBase::ECString> v268;       // +0x268: 0x005DC796
-    ECBase::ECDynArray<ECBase::ECString> v278;       // +0x278: 0x005DC7A7
-    ECBase::ECDynArray<ECBase::ECString> v288;       // +0x288: 0x005DC7B8
-    bool addInWarningAccepted;                       // +0x298: cleared 0x005DC7C8
-    bool field_0x299;                                // +0x299: 0x005DAE19 in
-                                                     // HandleMessage_LoadModuleSkipUnauthorizedMessage
-    ECBase::ECString moduleName;                     // +0x29C: 0x005DC7D4
-    unsigned int moduleId;                           // +0x2B8: 0x005D4FD4 in GetModule
-    Math::SineFade timeScale;                        // +0x2BC: 0x005D77AA in FrameUpdate
-    ECBase::ECDynArray<unsigned int> timeScaleHolds; // +0x2DC: 0x005DC80F
-    int reserved2EC;                                 // +0x2EC
+    int reserved20C;                                         // 0x005DC752 from [0xb5940c]
+    int conversationParameter;                               // +0x210: 0x007EEDF1 in Conversation::RunAction
+    unsigned char conversationAmbient;                       // +0x214: 0x007EEE00 in RunAction
+    ECBase::ECString pendingLoadPath;                        // +0x218: 0x005DC764; LoadGameFromFile's path
+    ECBase::ECString pendingLoadCharacter;                   // +0x234: 0x005DC774; LoadSelectedSlot's character
+    unsigned int pendingLoadSlot;                            // +0x250
+    unsigned int pendingLoadSlotKind;                        // +0x254
+    ECBase::ECDynArray<ECBase::ECString> disabledAddInNames; // +0x258: 0x005DC785; AddInsManager::ClassifyAddInFiles
+    ECBase::ECDynArray<ECBase::ECString> disabledAddInUids;  // +0x268: 0x005DC796
+    ECBase::ECDynArray<ECBase::ECString> missingAddInNames;  // +0x278: 0x005DC7A7
+    ECBase::ECDynArray<ECBase::ECString> unauthorizedAddInNames; // +0x288: 0x005DC7B8
+    bool addInWarningAccepted;                                   // +0x298: cleared 0x005DC7C8
+    bool field_0x299;                                            // +0x299: 0x005DAE19 in
+                                                                 // HandleMessage_LoadModuleSkipUnauthorizedMessage
+    ECBase::ECString moduleName;                                 // +0x29C: 0x005DC7D4
+    unsigned int moduleId;                                       // +0x2B8: 0x005D4FD4 in GetModule
+    Math::SineFade timeScale;                                    // +0x2BC: 0x005D77AA in FrameUpdate
+    ECBase::ECDynArray<unsigned int> timeScaleHolds;             // +0x2DC: 0x005DC80F
+    int reserved2EC;                                             // +0x2EC
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the

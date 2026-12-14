@@ -2001,17 +2001,18 @@ int CClientExoApp::LoadModule(ECBase::ECString name, bool fromSave)
     {
         if (!addInWarningAccepted)
         {
-            if (GetEclipseGame()->GetAddInManager()->ClassifyAddInFiles(&v278, &v258, &v268, &v288) == 0)
+            if (GetEclipseGame()->GetAddInManager()->ClassifyAddInFiles(
+                    &missingAddInNames, &disabledAddInNames, &disabledAddInUids, &unauthorizedAddInNames) == 0)
             {
                 PopupData popup;
                 ECBase::ECString text;
-                if (v288.size() > 0)
+                if (unauthorizedAddInNames.size() > 0)
                 {
                     text = *LocString(0x4c4c80).GetText();
-                    for (unsigned int i = 0; i < v288.size(); ++i)
+                    for (unsigned int i = 0; i < unauthorizedAddInNames.size(); ++i)
                     {
                         text.append(L"\n");
-                        text.append(*v288.At(i));
+                        text.append(*unauthorizedAddInNames.At(i));
                     }
                     popup.locs28[0].AssignText(*LocString(0x4f76b).GetText());
                     popup.slots[0].Assign(L"GUI.DialogBoxClosed");
@@ -2019,22 +2020,22 @@ int CClientExoApp::LoadModule(ECBase::ECString name, bool fromSave)
                 else
                 {
                     int cancelButton = 1;
-                    if (v278.size() > 0)
+                    if (missingAddInNames.size() > 0)
                     {
                         text = *LocString(0x590bb).GetText();
-                        for (unsigned int i = 0; i < v278.size(); ++i)
+                        for (unsigned int i = 0; i < missingAddInNames.size(); ++i)
                         {
                             text.append(L"\n");
-                            text.append(*v278.At(i));
+                            text.append(*missingAddInNames.At(i));
                         }
                     }
                     else
                     {
                         text = *LocString(0x590ba).GetText();
-                        for (unsigned int i = 0; i < v258.size(); ++i)
+                        for (unsigned int i = 0; i < disabledAddInNames.size(); ++i)
                         {
                             text.append(L"\n");
-                            text.append(*v258.At(i));
+                            text.append(*disabledAddInNames.At(i));
                         }
                         ECBase::ECString command;
                         ECBase::ECString::Format(&command, L"CClientExoApp.GUIDialogResult 1 0");
@@ -2136,8 +2137,8 @@ bool CClientExoApp::LoadGameFromSlot(ECBase::ECString *character, unsigned int s
                 delete this->saveGame;
             }
             this->saveGame = oldSave;
-            this->str218.Assign(L"");
-            this->str234 = *character;
+            this->pendingLoadPath.Assign(L"");
+            this->pendingLoadCharacter = *character;
             this->pendingLoadSlot = slot;
             this->pendingLoadSlotKind = kind;
             return false;
@@ -2160,8 +2161,8 @@ bool CClientExoApp::LoadGameFromSlot(ECBase::ECString *character, unsigned int s
     {
         this->saveGame = new SaveGame();
     }
-    this->str218.Assign(L"");
-    this->str234.Assign(L"");
+    this->pendingLoadPath.Assign(L"");
+    this->pendingLoadCharacter.Assign(L"");
     this->pendingLoadSlot = 0;
     this->pendingLoadSlotKind = 0;
     return false;
@@ -2185,8 +2186,8 @@ bool CClientExoApp::LoadGameFromFile(const ECBase::ECString &path)
             SaveGame *cur = saveGame;
             delete cur;
             saveGame = oldSave;
-            str218 = path;
-            str234.Assign(L"");
+            pendingLoadPath = path;
+            pendingLoadCharacter.Assign(L"");
             pendingLoadSlot = 0;
             pendingLoadSlotKind = 0;
             return false;
@@ -2203,8 +2204,8 @@ bool CClientExoApp::LoadGameFromFile(const ECBase::ECString &path)
     }
     if (saveGame == 0)
         saveGame = new SaveGame;
-    str218.Assign(L"");
-    str234.Assign(L"");
+    pendingLoadPath.Assign(L"");
+    pendingLoadCharacter.Assign(L"");
     pendingLoadSlot = 0;
     pendingLoadSlotKind = 0;
     return false;
@@ -2222,14 +2223,14 @@ bool CClientExoApp::HandleMessage(const GUIDialogResultMessage &message)
     switch (message.result)
     {
     case 1:
-        for (unsigned int i = 0; i < v268.size(); ++i)
-            GetEclipseGame()->GetAddInManager()->EnableAddIn(v268[i], true, false);
+        for (unsigned int i = 0; i < disabledAddInUids.size(); ++i)
+            GetEclipseGame()->GetAddInManager()->EnableAddIn(disabledAddInUids[i], true, false);
         GetEclipseGame()->GetAddInManager()->MarkAddInsXmlDirty();
         GetEclipseGame()->GetAddInManager()->ApplyChanges();
-        if (str218.size() == 0)
-            LoadSelectedSlot(str234, pendingLoadSlot, pendingLoadSlotKind);
+        if (pendingLoadPath.size() == 0)
+            LoadSelectedSlot(pendingLoadCharacter, pendingLoadSlot, pendingLoadSlotKind);
         else
-            g_clientExoApp->LoadGameFromFile(str218);
+            g_clientExoApp->LoadGameFromFile(pendingLoadPath);
         break;
     case 2: {
         ECBase::ECString title(LocString(0x62a52).GetText()->c_str());
@@ -2245,10 +2246,10 @@ bool CClientExoApp::HandleMessage(const GUIDialogResultMessage &message)
     }
     case 3:
         addInWarningAccepted = true;
-        if (str218.size() == 0)
-            LoadSelectedSlot(str234, pendingLoadSlot, pendingLoadSlotKind);
+        if (pendingLoadPath.size() == 0)
+            LoadSelectedSlot(pendingLoadCharacter, pendingLoadSlot, pendingLoadSlotKind);
         else
-            g_clientExoApp->LoadGameFromFile(str218);
+            g_clientExoApp->LoadGameFromFile(pendingLoadPath);
         break;
     }
     if (gui != 0 && GetGameMode() == ScriptConst::GM_PREGAME)
@@ -2307,10 +2308,13 @@ CClientExoApp::CClientExoApp(const CClientExoApp &o)
       nameRegistry(o.nameRegistry), scriptCommands(o.scriptCommands), netHostState(o.netHostState), v1ec(o.v1ec),
       reserved1FC(o.reserved1FC), reserved200(o.reserved200), playStartupMovies(o.playStartupMovies),
       reserved208(o.reserved208), reserved20C(o.reserved20C), conversationParameter(o.conversationParameter),
-      conversationAmbient(o.conversationAmbient), str218(o.str218), str234(o.str234),
-      pendingLoadSlot(o.pendingLoadSlot), pendingLoadSlotKind(o.pendingLoadSlotKind), v258(o.v258), v268(o.v268),
-      v278(o.v278), v288(o.v288), addInWarningAccepted(o.addInWarningAccepted), field_0x299(o.field_0x299),
-      moduleName(o.moduleName), moduleId(o.moduleId), timeScale(o.timeScale), timeScaleHolds(o.timeScaleHolds)
+      conversationAmbient(o.conversationAmbient), pendingLoadPath(o.pendingLoadPath),
+      pendingLoadCharacter(o.pendingLoadCharacter), pendingLoadSlot(o.pendingLoadSlot),
+      pendingLoadSlotKind(o.pendingLoadSlotKind), disabledAddInNames(o.disabledAddInNames),
+      disabledAddInUids(o.disabledAddInUids), missingAddInNames(o.missingAddInNames),
+      unauthorizedAddInNames(o.unauthorizedAddInNames), addInWarningAccepted(o.addInWarningAccepted),
+      field_0x299(o.field_0x299), moduleName(o.moduleName), moduleId(o.moduleId), timeScale(o.timeScale),
+      timeScaleHolds(o.timeScaleHolds)
 {
 }
 
@@ -2458,8 +2462,9 @@ CClientExoApp::CClientExoApp()
       reserved1B4(0), reserved1B8(0), reserved1BC(0), reserved1C0(0), reserved1C4(0), clientVirtualMachineCommands(0),
       nameRegistry(0), scriptCommands(0), netHostState(0), v1ec(0), reserved1FC(0), reserved200(0),
       playStartupMovies(1), reserved208(0), reserved20C(DAT_00B5940C), conversationParameter(0), conversationAmbient(0),
-      str218(), str234(), v258(0), v268(0), v278(0), v288(0), addInWarningAccepted(false), field_0x299(false),
-      moduleName(), moduleId(-1), timeScaleHolds(0)
+      pendingLoadPath(), pendingLoadCharacter(), disabledAddInNames(0), disabledAddInUids(0), missingAddInNames(0),
+      unauthorizedAddInNames(0), addInWarningAccepted(false), field_0x299(false), moduleName(), moduleId(-1),
+      timeScaleHolds(0)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"CClientExoApp", this);
     if (StaticClassInfo()->id == -1)
