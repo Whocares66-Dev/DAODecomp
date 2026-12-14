@@ -47,22 +47,12 @@ template <> struct FxArrayStorage<FxBone> : public FxArrayFields<FxBone>
     }
     explicit FxArrayStorage(unsigned length)
     {
-        if (length == 0)
-            data = 0;
-        else
-            data = static_cast<FxBone *>(FxAlloc(length * sizeof(*data)));
-        capacity = length;
-        count = 0;
+        Initialize(length);
     }
     explicit FxArrayStorage(const FxArrayFields<FxBone> *source)
     {
         unsigned length = source->count;
-        FxBone *buffer;
-        if (length == 0)
-            buffer = 0;
-        else
-            buffer = static_cast<FxBone *>(FxAlloc(length * sizeof(*data)));
-        data = buffer;
+        data = AllocateArrayStorage<FxBone>(length);
         capacity = length;
         count = 0;
     }
@@ -72,10 +62,7 @@ template <> struct FxArrayStorage<FxBone> : public FxArrayFields<FxBone>
         for (FxBone *element = data; element != end; ++element)
             if (element)
                 element->~FxBone();
-        FxFree(data, capacity * sizeof(*data));
-        data = 0;
-        count = 0;
-        capacity = 0;
+        ReleaseStorage();
     }
 };
 
