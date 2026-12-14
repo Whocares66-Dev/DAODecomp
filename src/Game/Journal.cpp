@@ -94,6 +94,12 @@ extern ECBase::ECString g_emptyString;
 
 typedef Map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > PlotDestinations;
 
+static inline ECBase::ECDynArray<ECBase::ECString> &DestinationGuids(PlotDestinations &destinations,
+                                                                     const PlotDestinations::Iterator &entry)
+{
+    return entry.valid ? entry.it->second : destinations.defaultValue;
+}
+
 static inline unsigned ObjectIdOf(CCObject *object)
 {
     return object->CGameObject_data.Get();
@@ -778,8 +784,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
             dest.SetStringById(Gff4::FieldId::SavegameJournalPlotDestinationTag, &tag);
             Gff4::BlockRef guids;
             dest.GetStructFieldRef(&guids, Gff4::FieldId::SavegameJournalPlotDestinationGuidList);
-            ECBase::ECDynArray<ECBase::ECString> &plotGuids =
-                cursor.valid ? cursor.it->second : plotDestinationMap.defaultValue;
+            ECBase::ECDynArray<ECBase::ECString> &plotGuids = DestinationGuids(plotDestinationMap, cursor);
             unsigned int guidCount = plotGuids.InlineSize();
             guids.ResizeList(guidCount);
             for (unsigned int j = 0; j < guidCount; ++j)
@@ -1190,8 +1195,7 @@ void Journal::RebuildPlotDestinations()
             {
                 PlotDestinations::Tree::iterator it = cursor.it;
                 const ECBase::ECString &tag = cursor.valid ? it->first : plotDestinationMap.key;
-                ECBase::ECDynArray<ECBase::ECString> &guids =
-                    cursor.valid ? it->second : plotDestinationMap.defaultValue;
+                ECBase::ECDynArray<ECBase::ECString> &guids = DestinationGuids(plotDestinationMap, cursor);
                 ECBase::ECString text;
                 bool active = false;
                 for (unsigned i = 0; i < guids.size(); ++i)
@@ -2008,9 +2012,7 @@ void Journal::AddPlotDestination(ECBase::ECString *tag, ECBase::ECString *plotGu
         PlotDestinations::Iterator found = plotDestinationMap.TryFind(*tag);
         if (found.valid)
         {
-            const PlotDestinations::Tree::iterator &it = found.it;
-            ECBase::ECDynArray<ECBase::ECString> *__restrict guids = &it->second;
-            guids->push_back(*plotGuid);
+            DestinationGuids(plotDestinationMap, found).push_back(*plotGuid);
         }
         else
         {
