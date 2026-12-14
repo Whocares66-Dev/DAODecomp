@@ -1231,48 +1231,6 @@ static __forceinline bool TryGetObjectProperty(CCObject *obj, int propertyId, in
     return false;
 }
 
-static __forceinline bool TryGetCreatureProperty(CCCreature *creature, int propertyId, const int &first,
-                                                 const int &second, int &result)
-{
-    if (creature == 0)
-        return false;
-    switch (propertyId)
-    {
-    case 0xa0:
-        if (creature->combatData)
-            result = creature->combatData->WeaponsDrawn();
-        return true;
-    case 0xa4:
-        result = creature->IsPerceivingHostiles();
-        return true;
-    case 0xa5: {
-        CCParty *party = creature->GetParty();
-        if (party)
-            result = party->IsPerceivingHostiles();
-        return true;
-    }
-    case 0x146:
-        result = creature->HasTopDeathEffect(first > 0);
-        return true;
-    case 0x162:
-        result = creature->GetWeaponStyle();
-        return true;
-    case 0x267: {
-        CCCreatureStats *stats = creature->stats.Get();
-        result = stats->CountAbilities(first, second);
-        return true;
-    }
-    case 0x2f7:
-        result = creature->stealthMode;
-        return true;
-    case 0x2fd:
-        result = creature->trackable;
-        return true;
-    }
-
-    return false;
-}
-
 extern ECBase::ECString g_partyPickerName;
 
 static inline const ECBase::ECString &NamedCreatureTag(const ECBase::ECString &tag)
@@ -13004,6 +12962,7 @@ int CVirtualMachineCommands::GetObjectProperty(int propertyId, int argc)
 
     int result = 0;
     CCObject *obj = g_clientExoApp->GetObjectById(objectId);
+    CCCreature *creature = 0;
     CCItem *item = 0;
     CCPlaceable *placeable = 0;
     CCAreaOfEffectObject *aoe = 0;
@@ -13011,8 +12970,44 @@ int CVirtualMachineCommands::GetObjectProperty(int propertyId, int argc)
         goto push;
     if (TryGetObjectProperty(obj, propertyId, result))
         goto push;
-    if (TryGetCreatureProperty(obj->GetCreature(), propertyId, first, second, result))
-        goto push;
+
+    creature = obj->GetCreature();
+    if (creature != 0)
+    {
+        switch (propertyId)
+        {
+        case 0xa0:
+            if (creature->combatData)
+                result = creature->combatData->WeaponsDrawn();
+            goto push;
+        case 0xa4:
+            result = creature->IsPerceivingHostiles();
+            goto push;
+        case 0xa5: {
+            CCParty *party = creature->GetParty();
+            if (party)
+                result = party->IsPerceivingHostiles();
+            goto push;
+        }
+        case 0x146:
+            result = creature->HasTopDeathEffect(first > 0);
+            goto push;
+        case 0x162:
+            result = creature->GetWeaponStyle();
+            goto push;
+        case 0x267: {
+            CCCreatureStats *stats = creature->stats.Get();
+            result = stats->CountAbilities(first, second);
+            goto push;
+        }
+        case 0x2f7:
+            result = creature->stealthMode;
+            goto push;
+        case 0x2fd:
+            result = creature->trackable;
+            goto push;
+        }
+    }
 
     item = obj->AsItem();
     if (item != 0)
