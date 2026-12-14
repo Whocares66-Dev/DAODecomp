@@ -291,19 +291,11 @@ float Renderer::MoviePlayerInternal::GetDuration(const ECBase::ECString &name)
     return result;
 }
 
-// ClearPreloaded inlines the VC8 hash reset, list destruction and bucket assignment.
 typedef ECBase::ECHashMap<ECBase::ECString, BINK *>::Base PreloadedMap;
 
 // These two instantiations use normal STL inlining in Renderer.cpp.
 extern template ECBase::ECHashMap<ECBase::ECString, BINK *>::~ECHashMap();
 extern template PreloadedMap::iterator PreloadedMap::_Mybase::erase(PreloadedMap::iterator, PreloadedMap::iterator);
-
-template __forceinline void PreloadedMap::_Mylist::clear();
-template __forceinline void PreloadedMap::_Myvec::assign(PreloadedMap::_Myvec::size_type,
-                                                         const PreloadedMap::_Myvec::value_type &);
-template __forceinline void PreloadedMap::_Myvec::_Assign_n(PreloadedMap::_Myvec::size_type,
-                                                            const PreloadedMap::_Myvec::value_type &);
-template __forceinline void PreloadedMap::_Mybase::clear();
 
 // FUNCTION: 0x00468D00
 Renderer::MoviePlayerInternal::MoviePlayerInternal(Graphics::GraphicsDriver *renderer)
@@ -347,13 +339,13 @@ bool Renderer::MoviePlayerInternal::Preload(ECBase::ECString *name)
 void Renderer::MoviePlayerInternal::ClearPreloaded()
 {
     Multithreading::ScopedLock lock(&mutex, true);
-    ECBase::ECHashMap<ECBase::ECString, BINK *>::Cursor cursor = preloaded.First();
-    while (cursor.second)
+    // clear() after the for loop is expanded down to the list clear and the bucket assignment.
+    for (ECBase::ECHashMap<ECBase::ECString, BINK *>::Cursor cursor = preloaded.First(); cursor.second;
+         preloaded.Next(cursor))
     {
         BINK *bink = preloaded.GetValue(cursor);
         if (bink)
             BinkClose(bink);
-        preloaded.Next(cursor);
     }
     preloaded.clear();
 }
