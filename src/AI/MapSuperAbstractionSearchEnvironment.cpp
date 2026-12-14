@@ -177,7 +177,7 @@ float Pathfinding::MapSearchEnvironment::Cost(unsigned int from, unsigned int to
     if (!ignoreCellPenalties && to != goal && cost != 0.0f)
     {
         unsigned char kind = grid->CellKind(row, column);
-        if (!pathfinder || !pathfinder->flag0C0)
+        if (!pathfinder || !pathfinder->ghostMover)
         {
             if (kind == 6)
                 cost += 7.0;

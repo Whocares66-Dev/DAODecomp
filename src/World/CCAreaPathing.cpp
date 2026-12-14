@@ -566,7 +566,7 @@ static inline const Math::Vector4f &NormalizeDirection(Math::Vector4f &out, cons
 
 static inline void SetMoverClass(Pathfinding::World *world, bool ghost)
 {
-    world->pathfinder.flag0C0 = ghost;
+    world->pathfinder.ghostMover = ghost;
 }
 static inline void SetMoverSize(Pathfinding::World *world, float size)
 {

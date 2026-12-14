@@ -55,7 +55,7 @@ class Pathfinder
     AbstractSearch abstractSearch; // +0x00
     FineSearch fineSearch;         // +0x64
     int unkBC;                     // +0xBC
-    char flag0C0;                  // +0xC0
+    char ghostMover;               // +0xC0
     float moverSize;               // +0xC4
     float smoothingSize;           // +0xC8
     EC::ITimer *timer;             // +0xCC

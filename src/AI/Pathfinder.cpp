@@ -141,8 +141,8 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const Math::Vector4f &from, const 
             for (int b = -1; b <= 1; ++b)
             {
                 unsigned char kind = g->CellKind(row + a, b + col);
-                if (kind >= 8 || kind == 7 || (kind == 6 && flag0C0 == 0 && flagA == 0) ||
-                    (kind == 5 && flag0C0 != 0 && flagA == 0))
+                if (kind >= 8 || kind == 7 || (kind == 6 && ghostMover == 0 && flagA == 0) ||
+                    (kind == 5 && ghostMover != 0 && flagA == 0))
                 {
                     if (tooWide)
                         return false;
@@ -1034,7 +1034,7 @@ Pathfinding::Pathfinder::Pathfinder()
 {
     smoothingSize = s_pathSmoothingSize;
     unkBC = 0;
-    flag0C0 = 0;
+    ghostMover = 0;
     timeLimit = 0.0f;
     timer = 0;
     areaGrid = 0;
