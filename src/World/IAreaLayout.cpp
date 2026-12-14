@@ -239,8 +239,8 @@ void IAreaLayout::ReadAtmosphere(Gff4::StructReader *gff)
     if (needsFallbackColor)
     {
         Math::VectorUA4f color;
-        Math::Vector4f defaultColor(0.0f, 0.0f, 0.0f, 0.0f);
-        gff->ReadVector4ById(&color, Gff4::FieldId::EnvAreaSunlightColor, &defaultColor.x);
+        Math::PointUA4f defaultColor(0.0f, 0.0f, 0.0f, 0.0f);
+        gff->ReadVector4ById(&color, Gff4::FieldId::EnvAreaSunlightColor, defaultColor);
         float luminance = fabs(color.x) * 0.299f + fabs(color.y) * 0.587f + fabs(color.z) * 0.114f;
         if (luminance > 0.1f)
         {
@@ -434,7 +434,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
     {
         Math::VectorUA4f out;
         Math::PointUA4f fallback(0.0f, 0.0f, 0.0f, 0.0f);
-        const Math::VectorUA4f *color = reader.ReadVector4ById(&out, Gff4::FieldId::EnvAreaSunlightColor, &fallback.x);
+        const Math::VectorUA4f *color = reader.ReadVector4ById(&out, Gff4::FieldId::EnvAreaSunlightColor, fallback);
         memcpy(&sunlightColor, color, sizeof(sunlightColor));
     }
     {
@@ -449,8 +449,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
     {
         Math::VectorUA4f out;
         Math::PointUA4f fallback(0.0f, 0.0f, 0.0f, 0.0f);
-        const Math::VectorUA4f *color =
-            reader.ReadVector4ById(&out, Gff4::FieldId::EnvAreaSunlightColorChar, &fallback.x);
+        const Math::VectorUA4f *color = reader.ReadVector4ById(&out, Gff4::FieldId::EnvAreaSunlightColorChar, fallback);
         memcpy(&sunlightCharacterColor, color, sizeof(sunlightCharacterColor));
     }
     else

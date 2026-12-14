@@ -335,7 +335,8 @@ bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBluep
 // FUNCTION: 0x0058CDF0 stdext::_Unchecked_move_backward<GraphicsStructures::TriangleIndices16 *,GraphicsStructures::TriangleIndices16 *>
 
 // FUNCTION: 0x0058CE20
-Math::VectorUA4f *Gff4::StructReader::ReadVector4(Math::VectorUA4f *out, Field *field, const float *defaultValue)
+Math::VectorUA4f *Gff4::StructReader::ReadVector4(Math::VectorUA4f *out, Field *field,
+                                                  const Math::PointUA4f &defaultValue)
 {
     if (field != 0)
     {
@@ -344,7 +345,7 @@ Math::VectorUA4f *Gff4::StructReader::ReadVector4(Math::VectorUA4f *out, Field *
         ReadVector4At(out, base, field->offset + (dataPtr - base));
         return out;
     }
-    memcpy(out, defaultValue, sizeof(*out));
+    memcpy(out, &defaultValue, sizeof(*out));
     return out;
 }
 
@@ -372,7 +373,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeScale(Gff4::StructReader 
 
 // FUNCTION: 0x0058D060
 Math::VectorUA4f *Gff4::StructReader::ReadVector4ById(Math::VectorUA4f *out, unsigned int fieldId,
-                                                      const float *defaultValue)
+                                                      const Math::PointUA4f &defaultValue)
 {
     ReadVector4(out, FindField(*this, fieldId), defaultValue);
     return out;
@@ -386,7 +387,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructRea
     element->scaleY = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeAgeMapElementScaleY, 0.0f);
     const Math::PointUA4f zero(0.0f, 0.0f, 0.0f, 0.0f);
     Math::VectorUA4f buf;
-    const Math::VectorUA4f *color = reader->ReadVector4ById(&buf, Gff4::FieldId::MMHNodeAgeMapElementColor, &zero.x);
+    const Math::VectorUA4f *color = reader->ReadVector4ById(&buf, Gff4::FieldId::MMHNodeAgeMapElementColor, zero);
     memcpy(&element->color, color, sizeof(buf));
     return true;
 }
@@ -1007,7 +1008,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
         const Math::PointUA4f one(1.0f, 1.0f, 1.0f, 1.0f);
         Math::VectorUA4f out;
         const Math::VectorUA4f *color =
-            reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier, &one.x);
+            reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier, one);
         memcpy(&splat.colourMultiplier, color, sizeof(out));
     }
     splat.flip.flag0 = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookType);
@@ -1730,7 +1731,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         const Math::PointUA4f def4(1.0f, 1.0f, 1.0f, 1.0f);
         Math::VectorUA4f out4;
         const Math::VectorUA4f *color =
-            structReader->ReadVector4ById(&out4, Gff4::FieldId::MMHNodeEmitAgemapColorMultiplier, &def4.x);
+            structReader->ReadVector4ById(&out4, Gff4::FieldId::MMHNodeEmitAgemapColorMultiplier, def4);
         memcpy(&bp->ageMapColorMultiplier, color, sizeof(out4));
     }
 
@@ -1994,7 +1995,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     {
         const Math::PointUA4f def(0.0f, 0.0f, 0.0f, 0.0f);
         Math::VectorUA4f out;
-        const Math::VectorUA4f *color = reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeAmbientLightColor, &def.x);
+        const Math::VectorUA4f *color = reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeAmbientLightColor, def);
         memcpy(&node->color, color, sizeof(out));
     }
     {
@@ -2094,7 +2095,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     {
         const Math::PointUA4f def(0.0f, 0.0f, 0.0f, 0.0f);
         Math::VectorUA4f out;
-        memcpy(&node->color, reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodePointLightColor, &def.x),
+        memcpy(&node->color, reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodePointLightColor, def),
                sizeof(Math::VectorUA4f));
     }
     {
@@ -2277,8 +2278,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     {
         const Math::PointUA4f fallback(1.0f, 1.0f, 1.0f, 1.0f);
         Math::VectorUA4f value;
-        const Math::VectorUA4f *color =
-            reader->ReadVector4ById(&value, Gff4::FieldId::MMHMeshMaterialColor, &fallback.x);
+        const Math::VectorUA4f *color = reader->ReadVector4ById(&value, Gff4::FieldId::MMHMeshMaterialColor, fallback);
         memcpy(&node->vfxColor, color, sizeof(value));
     }
 

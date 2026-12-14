@@ -161,9 +161,9 @@ class StructReader
                                                              const float *defaultValue); // 0x00588290
     __declspec(noalias) ListPtr GetListPtrById(unsigned int id);
     Math::Matrix4x4f *ReadMatrix4(Math::Matrix4x4f *out, Field *field, const Math::Matrix4x4f *defaultValue);
-    Math::VectorUA4f *ReadVector4(Math::VectorUA4f *out, Field *field, const float *defaultValue);
+    Math::VectorUA4f *ReadVector4(Math::VectorUA4f *out, Field *field, const Math::PointUA4f &defaultValue);
     __declspec(noalias) Math::VectorUA4f *ReadVector4ById(Math::VectorUA4f *out, unsigned int id,
-                                                          const float *defaultValue); // 0x0058D060
+                                                          const Math::PointUA4f &defaultValue); // 0x0058D060
     LocString ReadLocalisedString(const Field *field, const LocString &defaultValue);
     LocString GetLocalisedString(unsigned int id, const LocString &defaultValue);
     double ReadDouble(Field *field, double *defaultValue);
