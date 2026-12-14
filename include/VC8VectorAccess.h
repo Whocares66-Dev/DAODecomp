@@ -9,13 +9,13 @@ template <class T> struct VC8VectorAccess : std::vector<T>
     using std::vector<T>::_Mylast;
 };
 
-template <class T> __forceinline T *VC8VectorFirst(const std::vector<T> &values)
+template <class T> inline T *VC8VectorFirst(const std::vector<T> &values)
 {
     T *std::vector<T>::*field = static_cast<T * std::vector<T>::*>(&VC8VectorAccess<T>::_Myfirst);
     return values.*field;
 }
 
-template <class T> __forceinline T *VC8VectorLast(const std::vector<T> &values)
+template <class T> inline T *VC8VectorLast(const std::vector<T> &values)
 {
     T *std::vector<T>::*field = static_cast<T * std::vector<T>::*>(&VC8VectorAccess<T>::_Mylast);
     return values.*field;
