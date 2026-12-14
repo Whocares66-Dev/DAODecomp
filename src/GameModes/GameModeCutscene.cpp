@@ -92,16 +92,14 @@ ECBase::ECString CutscenePlayer::GetEndScript()
 // FUNCTION: 0x00691D20
 bool GameModeCutscene::AcceptData(GameModeData *data)
 {
-    GameModeData *src = data;
-    GameModeCutsceneData *request = src->vf08();
+    GameModeCutsceneData *request = data->vf08();
     if (request == 0)
     {
-        src->FreeContents();
+        data->FreeContents();
         return false;
     }
-    CutscenePlayer *p = request->player4;
-    pendingPlayer = p;
-    if (p == 0)
+    pendingPlayer = request->player4;
+    if (pendingPlayer == 0)
         return false;
     return true;
 }
@@ -114,13 +112,12 @@ bool GameModeCutscene::HandleMessage(const SkipCutsceneMessage &m)
         if (!skipTelemetrySent)
         {
             ECBase::ECString text;
-            float v = player->accumulator;
-            ECBase::ECString::Format(&text, L"%f", (double)v);
+            const float elapsed = player->accumulator;
+            ECBase::ECString::Format(&text, L"%f", elapsed);
             EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4d54494d, text, 0);
             skipTelemetrySent = true;
         }
-        bool found = player->SeekToNextSkipMarker();
-        if (!found)
+        if (!player->SeekToNextSkipMarker())
         {
             player->skipped = true;
             player->Skip();
@@ -150,11 +147,9 @@ bool GameModeCutscene::HasActor(unsigned int objectId)
 // FUNCTION: 0x00691F10
 void GameModeCutsceneData::FreeContents()
 {
-    CutscenePlayer *p = player4;
-    if (p)
+    if (player4)
     {
-        p->~CutscenePlayer();
-        ::operator delete(p);
+        delete player4;
         player4 = 0;
     }
 }
@@ -168,10 +163,7 @@ void GameModeCutscene::MarkFinished()
     pos.y = rig->finalPosition.y;
     pos.z = rig->finalPosition.z;
     Quaternion q;
-    q.x = rig->orientation.x;
-    q.y = rig->orientation.y;
-    q.z = rig->orientation.z;
-    q.w = rig->orientation.w;
+    CopyCameraOrientation(q, rig->orientation);
     float fov = rig->fieldOfViewDegrees;
     rig->SetPosition(&pos, 0.0f, 0);
     cameraRig->SetOrientation(&q, 0.0f, 0);
@@ -182,13 +174,10 @@ void GameModeCutscene::MarkFinished()
 // FUNCTION: 0x00691FF0
 void GameModeCutscene::SetSubtitle(const ECBase::ECString &text, bool hasVO)
 {
-    if (hasVO)
+    if (hasVO && g_ClientOptions->subtitlesLevel.Get() <= 0)
     {
-        if (g_ClientOptions->subtitlesLevel.Get() <= 0) // SubtitlesLevel option
-        {
-            subtitleText.Set(L"");
-            return;
-        }
+        subtitleText.Set(L"");
+        return;
     }
     subtitleText.Set(text);
 }
@@ -196,11 +185,8 @@ void GameModeCutscene::SetSubtitle(const ECBase::ECString &text, bool hasVO)
 // FUNCTION: 0x006920B0
 void GameModeCutscene::ClearSubtitle(const ECBase::ECString &text)
 {
-    if (!text.empty())
-    {
-        if (!(text == *subtitleText.GetValueAddress()))
-            return;
-    }
+    if (!text.empty() && !(text == *subtitleText.GetValueAddress()))
+        return;
     subtitleText.Set(L"");
 }
 
@@ -211,8 +197,7 @@ GameModeCutsceneData *GameModeCutsceneData::Create(const ECBase::ECString *name)
     CutscenePlayer *p = new CutscenePlayer(*name);
     if (p->state == 6)
     {
-        p->~CutscenePlayer();
-        ::operator delete(p);
+        delete p;
         return 0;
     }
     return new GameModeCutsceneData(p);
@@ -233,8 +218,7 @@ GameModeCutsceneData *GameModeCutsceneData::vf08()
 // FUNCTION: 0x00692200
 bool GameModeCutscene::ShouldUpdateLod()
 {
-    Graphics::IMoviePlayer *player = g_graphics->GetMoviePlayer();
-    return !player->IsPlaying();
+    return !g_graphics->GetMoviePlayer()->IsPlaying();
 }
 
 // FUNCTION: 0x00692230 GameModeData::`scalar deleting destructor'
@@ -353,13 +337,12 @@ void GameModeCutscene::Enter()
     CopyCameraOrientation(savedCameraOrientation, cameraRig->orientation);
     float fov = cameraRig->fieldOfViewDegrees;
     savedCameraFov = fov;
-    CutscenePlayer *p = player;
-    if (p != 0)
+    if (CutscenePlayer *activePlayer = player)
     {
         float camFov;
         Math::Vector4f pos(0.0f, 0.0f, 0.0f);
         Quaternion orient(0.0f, 0.0f, 0.0f, 1.0f);
-        p->GetCameraView(&pos, &orient, &camFov);
+        activePlayer->GetCameraView(&pos, &orient, &camFov);
         cameraRig->SetCutscenePlayer(player);
         cameraRig->SetCollisionMode(0, true);
         g_clientExoApp->SetWorldClocksStopped(true);

@@ -171,13 +171,11 @@ inline Messages::ClassInfo *GameModeController::StaticClassInfo()
 void GameModeController::DestroyModes()
 {
     ClearToken(L"GameModeController");
-    int i = 0;
-    do
+    for (int i = 0; i < 13; ++i)
     {
-        if (modes[i] != 0)
+        if (modes[i])
             delete modes[i];
-        ++i;
-    } while (i < 13);
+    }
     ::operator delete(modes);
     modes = 0;
 }
@@ -191,7 +189,7 @@ int GameModeController::GetGameMode()
     {
         return currentModeObject->modeNumber;
     }
-    return -1;
+    return ScriptConst::GM_INVALID;
 }
 
 // From src/GameModes/0x00640070_GameModeController_IsLoading.cpp
@@ -206,16 +204,12 @@ bool GameModeController::IsLoading()
 // FUNCTION: 0x00640080
 bool GameModeController::HandleMessage(const ::Messages::GameMessage &messageRef)
 {
-    const Messages::Message *msg = &messageRef;
     IGUISystem *gui = g_clientExoApp->guiSystem;
-    bool handled = Messages::Send(msg, gui);
+    bool handled = Messages::Send(&messageRef, gui);
     if (!handled)
     {
-        GameMode *mode = currentModeObject;
-        if (mode != 0)
-        {
-            handled = Messages::Send(msg, mode);
-        }
+        if (GameMode *mode = currentModeObject)
+            handled = Messages::Send(&messageRef, mode);
     }
     return handled;
 }
@@ -349,11 +343,8 @@ void GameModeController::SetRoofFade(bool fadeOut, float length, bool flag)
 // FUNCTION: 0x006402F0
 void GameModeController::OnPausedChanged(bool paused)
 {
-    GameMode *mode = currentModeObject;
-    if (mode != 0)
-    {
+    if (GameMode *mode = currentModeObject)
         mode->OnPausedChanged(paused);
-    }
 }
 
 // From src/Game/0x00640310_CCObject_GetNameText.cpp
@@ -383,8 +374,7 @@ bool GameModeController::HasLoadingRequest()
 // FUNCTION: 0x006403C0
 bool GameModeController::HandleMessage(const UserTogglePauseMessage &msg)
 {
-    CClientExoApp *app = g_clientExoApp;
-    app->SetPaused(!app->pausedFlag.Get(), true);
+    g_clientExoApp->SetPaused(!g_clientExoApp->pausedFlag.Get(), true);
     return true;
 }
 
@@ -412,8 +402,7 @@ static inline void SetRoofFadeNow(Math::SineFade &fade, float value)
 // FUNCTION: 0x006403F0
 void GameModeController::ShowRoofsForScene(bool restore)
 {
-    bool keep = restore;
-    if (keep)
+    if (restore)
     {
         SetRoofFadeNow(roofFade, roofFade.saved);
     }
@@ -428,7 +417,7 @@ void GameModeController::ShowRoofsForScene(bool restore)
     if (mode == ScriptConst::GM_DIALOG || mode == ScriptConst::GM_CUTSCENE)
     {
         collision = true;
-        if (!keep)
+        if (!restore)
             collision = false;
     }
     else
@@ -457,11 +446,9 @@ GameModeController::~GameModeController()
         delete orders;
         orders = 0;
     }
-    CameraRig *rig = cameraRig;
-    if (rig != 0)
+    if (cameraRig != 0)
     {
-        rig->~CameraRig();
-        ::operator delete(rig);
+        delete cameraRig;
         cameraRig = 0;
     }
     if (cameraController != 0)
@@ -516,7 +503,7 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
             out->FreeData();
         }
         if (!*taken)
-            goto fail;
+            break;
 
         bool accepted = true;
         if (out->mode == ScriptConst::GM_INVALID)
@@ -527,7 +514,7 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
         if (modes[out->mode]->TakesData())
         {
             if (out->data == 0)
-                goto fail;
+                break;
             accepted = modes[out->mode]->AcceptData(out->data);
             if (!*fromQueue)
                 accepted = true;
@@ -540,7 +527,6 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
         if (accepted)
             return true;
     } while (true);
-fail:
     return false;
 }
 
@@ -811,23 +797,16 @@ void GameModeController::Update(float dt)
     PreUpdate();
     SwitchMode();
     GameMode *mode = currentModeObject;
-    if (mode != 0)
+    if (mode && mode->RunsWorld())
     {
-        if (mode->RunsWorld())
+        if (ClientAIMaster *ai = g_clientExoApp->clientAIMaster)
         {
-            ClientAIMaster *ai = g_clientExoApp->clientAIMaster;
-            if (ai != 0)
-            {
-                ai->Update();
-                g_clientExoApp->aiMaster->UpdateObjects();
-            }
+            ai->Update();
+            g_clientExoApp->aiMaster->UpdateObjects();
         }
     }
-    mode = currentModeObject;
-    if (mode != 0)
-    {
-        mode->Update(dt);
-    }
+    if (GameMode *active = currentModeObject)
+        active->Update(dt);
     roofFade.Advance(dt);
     roofFadeValueCopy = roofFade.current;
 }
@@ -836,14 +815,13 @@ void GameModeController::Update(float dt)
 // FUNCTION: 0x00642010
 void GameModeController::Shutdown()
 {
-    GameMode *m = currentModeObject;
-    if (m != 0)
+    if (currentModeObject != 0)
     {
-        previousMode = m->modeNumber;
-        m->Leave(-1);
+        previousMode = currentModeObject->modeNumber;
+        currentModeObject->Leave(ScriptConst::GM_INVALID);
     }
     ClearRequests();
-    SetGameMode(-1, 0, 0);
+    SetGameMode(ScriptConst::GM_INVALID, 0, 0);
     SwitchMode();
 }
 
