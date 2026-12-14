@@ -1034,27 +1034,29 @@ bool __cdecl Fesl::FUN_004395E0(AchievementAward a, AchievementAward b)
 void Fesl::AchievementGrant::vf24(AchievementService::DateRange *range)
 {
     history.values.clear();
-    if (!FUN_0041E260())
-        goto offline;
-    if (FUN_0041E260()->GetConnectionState() != 5 && FUN_0041E260()->GetConnectionState() != 4)
-        goto offline;
-    goto online;
-offline: {
-    TransactorImpl *transactor = Fesl::GetAchievementService()->vf00();
-    AchievementManagerImpl *manager = Fesl::GetAchievementManager();
-    int code = manager->TranslateError(-707);
-    AwardCompletion method = &AchievementGrant::FUN_00439050;
-    transactor->errors.AddNewErrorCase(code, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0);
-    return;
-}
-online: {
+    bool ready = false;
+    if (FUN_0041E260())
+    {
+        if (FUN_0041E260()->GetConnectionState() == 5)
+            ready = true;
+        else if (FUN_0041E260()->GetConnectionState() == 4)
+            ready = true;
+    }
+    if (!ready)
+    {
+        TransactorImpl *transactor = Fesl::GetAchievementService()->vf00();
+        AchievementManagerImpl *manager = Fesl::GetAchievementManager();
+        int code = manager->TranslateError(-707);
+        AwardCompletion method = &AchievementGrant::FUN_00439050;
+        transactor->errors.AddNewErrorCase(code, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0);
+        return;
+    }
     char buffer[256];
     TxnPacket request(buffer, 256);
     const char *names = name;
     Fesl::GetAchievementService()->GetAchievementHistories(&request, &owner, &names, 1, range, 0);
     TransactorImpl *dispatcher = Fesl::GetAchievementService()->vf00();
     dispatcher->SendWithCallback(&request, AchievementCallback(this, &AchievementGrant::FUN_00439050), 0, 10000);
-}
 }
 
 // FUNCTION: 0x004397C0

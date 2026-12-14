@@ -1399,6 +1399,7 @@ void __cdecl ProtoSSLUpdate(ProtoSSLRef *ssl)
                 {
                     int s = ssl->state;
                     int ns;
+                    bool advance = true;
                     if (s == 0x15)
                     {
                         unsigned char *hello = ProtoSSLFindHandshakeMessage(ssl, 2);
@@ -1433,7 +1434,7 @@ void __cdecl ProtoSSLUpdate(ProtoSSLRef *ssl)
                                     {
                                         ssl->state = 0x16;
                                     }
-                                    goto stateDone;
+                                    advance = false;
                                 }
                             }
                         }
@@ -1445,21 +1446,22 @@ void __cdecl ProtoSSLUpdate(ProtoSSLRef *ssl)
                             ssl->state = ProtoSSLActivateReadCipher(ssl);
                             buf->recvOff = buf->recvLen;
                         }
-                        goto stateDone;
+                        advance = false;
                     }
                     else if (s == 0x1a)
                     {
                         unsigned char *p = ProtoSSLFindHandshakeMessage(ssl, 0x14);
                         if (!p)
-                            goto stateDone;
-                        ns = ProtoSSLVerifyServerFinished(ssl, p);
+                            advance = false;
+                        else
+                            ns = ProtoSSLVerifyServerFinished(ssl, p);
                     }
                     else
                     {
-                        goto stateDone;
+                        advance = false;
                     }
-                    ssl->state = ns;
-                stateDone:;
+                    if (advance)
+                        ssl->state = ns;
                 }
                 if (buf->recvOff >= buf->recvLen)
                 {
@@ -1517,15 +1519,9 @@ int ProtoSSLRecv(ProtoSSLRef *ref, char *buf, int len)
         result = 0;
         if (s->recvDone == 0 || s->recvDone != s->recvLen)
             ProtoSSLUpdate(ref);
-        if (s->recvLen < 5 || s->recvDone < s->recvLen)
-        {
-            if (ref->error)
-            {
-                result = -1;
-                goto done;
-            }
-        }
-        if (s->recvDone == s->recvLen && s->recvOff < s->recvLen && s->recvData[0] == 0x17)
+        if ((s->recvLen < 5 || s->recvDone < s->recvLen) && ref->error)
+            result = -1;
+        else if (s->recvDone == s->recvLen && s->recvOff < s->recvLen && s->recvData[0] == 0x17)
         {
             result = s->recvLen - s->recvOff;
             if (result > len)
@@ -1540,7 +1536,6 @@ int ProtoSSLRecv(ProtoSSLRef *ref, char *buf, int len)
             }
         }
     }
-done:
     if (ref->state == 31)
         result = SocketRecvfrom(ref->sock, buf, len, 0, 0, 0);
     if (result > 0 && result < len)

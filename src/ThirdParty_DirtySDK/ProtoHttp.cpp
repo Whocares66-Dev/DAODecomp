@@ -743,7 +743,7 @@ ProtoHttpRef *ProtoHttpCreate(int size)
         size = 0x1000;
     ProtoHttpRef *p = (ProtoHttpRef *)FESL::Alloc(sizeof(ProtoHttpRef), 'phtp', group);
     if (!p)
-        goto fail;
+        return 0;
     memset(p, 0, sizeof(*p));
     p->ssl = ProtoSSLCreate();
     if (!p->ssl)
@@ -767,10 +767,6 @@ ProtoHttpRef *ProtoHttpCreate(int size)
     p->timeout = 30000;
     p->maxRedirect = 3;
     return p;
-destroy:
-    ProtoHttpDestroy(p);
-fail:
-    return 0;
 }
 
 // FUNCTION: 0x00447A10

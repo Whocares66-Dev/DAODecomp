@@ -1013,14 +1013,9 @@ bool TagFieldReader::ReadNextField(const char **input, char *output, unsigned si
     while (*input)
     {
         char *end = 0;
-        if (!len || strstr(buffer, prefix) == buffer)
+        if ((!len || strstr(buffer, prefix) == buffer) &&
+            (!*suffix || (end = strstr(buffer + strlen(prefix), suffix)) != 0))
         {
-            if (*suffix)
-            {
-                end = strstr(buffer + strlen(prefix), suffix);
-                if (!end)
-                    goto next;
-            }
             char *start = buffer + len;
             unsigned count;
             if (!*suffix)
@@ -1040,7 +1035,6 @@ bool TagFieldReader::ReadNextField(const char **input, char *output, unsigned si
                 break;
             }
         }
-    next:
         *input = DirtySDK::TagFieldSplit(*input, buffer, sizeof(buffer));
     }
     return result;
@@ -1890,26 +1884,16 @@ const char *FUN_0041E700()
             if (info.dwMinorVersion != 0)
             {
                 if (info.wSuiteMask & VER_SUITE_PERSONAL)
-                {
                     result = "xp_home";
-                    goto done;
-                }
-                if (info.wProductType == VER_NT_WORKSTATION)
-                {
+                else if (info.wProductType == VER_NT_WORKSTATION)
                     result = "xp_pro";
-                    goto done;
-                }
-                if (GetSystemMetrics(SM_MEDIACENTER))
-                {
+                else if (GetSystemMetrics(SM_MEDIACENTER))
                     result = "xp_media";
-                    goto done;
-                }
             }
         }
         else if (info.dwMajorVersion == 6)
             result = "vista";
     }
-done:
     return result;
 }
 
@@ -2017,11 +2001,8 @@ void ServerInfoImpl::SetEnvironment(int value)
 {
     environment = value;
     if (value < 0)
-    {
         environment = 1;
-        goto resetId;
-    }
-    if (value <= 2)
+    else if (value <= 2)
     {
         serviceId360 = 0x45410004;
         if (value != 1)
@@ -2031,8 +2012,8 @@ void ServerInfoImpl::SetEnvironment(int value)
                 "\n\n");
         return;
     }
-    environment = 1;
-resetId:
+    else
+        environment = 1;
     serviceId360 = 0;
 }
 
@@ -4815,20 +4796,15 @@ void ConnectionStateNotifier::AddListener(ConnectionStateListener *listener, Tra
 // FUNCTION: 0x00423580
 void ConnectionStateNotifier::RemoveListener(ConnectionStateListener *listener)
 {
-    Entry *entry = entries;
-    Entry *end = entries + 8;
-    if (!(entry < end))
-        return;
-loop:
-    if (entry->listener == listener)
-        goto clear;
-    ++entry;
-    if (entry < end)
-        goto loop;
-    return;
-clear:
-    entry->listener = 0;
-    entry->connection = 0;
+    for (Entry *entry = entries; entry < entries + 8; ++entry)
+    {
+        if (entry->listener == listener)
+        {
+            entry->listener = 0;
+            entry->connection = 0;
+            return;
+        }
+    }
 }
 
 void ConnectionStateNotifier::operator delete(void *memory)
@@ -9649,7 +9625,10 @@ void Fesl::AccountService::vf8C(TxnPacket *fields, __int64 *ids, unsigned nids, 
     if (nids > 0)
     {
         if (nnames > 0 || nxuids > 0)
-            goto error;
+        {
+            fields->SetStatus(0x15);
+            return;
+        }
         fields->SetNumber("userInfo.[]", nids);
         for (unsigned i = 0; i < nids; ++i)
         {
@@ -9661,7 +9640,10 @@ void Fesl::AccountService::vf8C(TxnPacket *fields, __int64 *ids, unsigned nids, 
     if (nnames > 0)
     {
         if (nids > 0 || nxuids > 0)
-            goto error;
+        {
+            fields->SetStatus(0x15);
+            return;
+        }
         fields->SetNumber("userInfo.[]", nnames);
         for (unsigned i = 0; i < nnames; ++i)
         {
@@ -9672,7 +9654,10 @@ void Fesl::AccountService::vf8C(TxnPacket *fields, __int64 *ids, unsigned nids, 
     if (nxuids > 0)
     {
         if (nnames > 0 || nids > 0)
-            goto error;
+        {
+            fields->SetStatus(0x15);
+            return;
+        }
         fields->SetNumber("userInfo.[]", nxuids);
         for (unsigned i = 0; i < nxuids; ++i)
         {
@@ -9681,9 +9666,6 @@ void Fesl::AccountService::vf8C(TxnPacket *fields, __int64 *ids, unsigned nids, 
             fields->SetString(key, value);
         }
     }
-    return;
-error:
-    fields->SetStatus(0x15);
 }
 
 // FUNCTION: 0x0042B560

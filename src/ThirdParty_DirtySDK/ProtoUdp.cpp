@@ -66,16 +66,15 @@ int ProtoUdpRecv(ProtoUdpRef *udp, void *dest, unsigned length, ProtoUdpSender *
         const ProtoUdpPacket *entry = (const ProtoUdpPacket *)(udp->buffer + pos);
         count = entry->length;
         if (length < count)
-        {
             count = -1;
-            goto done;
+        else
+        {
+            if (sender)
+                *sender = entry->sender;
+            memcpy(dest, entry + 1, count);
+            udp->read = pos;
         }
-        if (sender)
-            *sender = entry->sender;
-        memcpy(dest, entry + 1, count);
-        udp->read = pos;
     }
-done:
     NetCritLeave(&udp->crit);
     return count;
 }

@@ -352,20 +352,23 @@ UserInfoImpl *UserManagerImpl::FUN_00443630(UserKey *value, __int64 id, const ch
     bool inserted = false;
     PoolNode *head = entries.head;
     UserRecordEntry *entry;
+    bool found = false;
     if (head)
     {
         PoolNode *node = head;
         do
         {
             entry = entries.GetNext(node);
-            if (id > 0 && static_cast<__int64>(entry->user.GetUnk88()) == id)
-                goto found;
-            if (strcmp(entry->user.GetUnk04(), name) == 0)
-                goto found;
+            if (id > 0 && static_cast<__int64>(entry->user.GetUnk88()) == id ||
+                strcmp(entry->user.GetUnk04(), name) == 0)
+            {
+                found = true;
+                break;
+            }
         } while (node);
     }
-    entry = entries.Add();
-found:
+    if (!found)
+        entry = entries.Add();
     entry->user.SetNameAndId(name, id);
     {
         bool absent;
