@@ -1702,8 +1702,8 @@ GFxMouseState::GFxMouseState()
     TopmostEntityIsNull = 0;
     PrevTopmostEntityIsNull = 0;
     MouseInsideEntityLast = 0;
-    unk2C_3 = 0;
-    unk2C_4 = 0;
+    PositionChanged = 0;
+    Activated = 0;
     CursorType = GFxMouseCursorEvent::ARROW;
     PrevButtonsState = 0;
     CurButtonsState = 0;
@@ -1712,7 +1712,7 @@ GFxMouseState::GFxMouseState()
 // FUNCTION: 0x009516A0
 void GFxMouseState::UpdateState(const GFxInputEventsQueue::Entry *event)
 {
-    unk2C_4 = 1;
+    Activated = 1;
     UInt old = CurButtonsState;
     PrevButtonsState = old;
     const GPointF &pos = LastPosition;
@@ -1725,9 +1725,9 @@ void GFxMouseState::UpdateState(const GFxInputEventsQueue::Entry *event)
             CurButtonsState = old | mask;
     }
     if (int(event->Mouse.X) == int(pos.x) && int(event->Mouse.Y) == int(pos.y))
-        unk2C_3 = 0;
+        PositionChanged = 0;
     else
-        unk2C_3 = 1;
+        PositionChanged = 1;
     LastPosition = GPointF(event->Mouse.X, event->Mouse.Y);
 }
 
@@ -4360,11 +4360,11 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
                     GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
                     if (buttonEvent != GFxEventId::Event_Invalid)
                         pmovie->PropagateMouseEvent(GFxEventId(buttonEvent, 0, 0, 0, eventIndex));
-                    if (MouseState[mouseIndex].unk2C_3)
+                    if (MouseState[mouseIndex].PositionChanged)
                         pmovie->PropagateMouseEvent(GFxEventId(GFxEventId::Event_MouseMove, 0, 0, 0, eventIndex));
                 }
 
-                if (MouseState[mouseIndex].unk2C_3 && !DisableFocusAutoRelease.IsTrue())
+                if (MouseState[mouseIndex].PositionChanged && !DisableFocusAutoRelease.IsTrue())
                     HideFocusRect();
 
                 if (pev->Mouse.Flags & GFxInputEventsQueue::Entry::MouseWheel)
@@ -4374,11 +4374,11 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
                 }
 
                 if (pASMouseListener && !pASMouseListener->IsEmpty() &&
-                    (MouseState[mouseIndex].unk2C_3 || pev->Mouse.Buttons != 0 ||
+                    (MouseState[mouseIndex].PositionChanged || pev->Mouse.Buttons != 0 ||
                      (pev->Mouse.Flags & GFxInputEventsQueue::Entry::MouseWheel)))
                 {
                     bool extensions = penv->CheckExtensions();
-                    if (MouseState[mouseIndex].unk2C_3)
+                    if (MouseState[mouseIndex].PositionChanged)
                         pASMouseListener->OnMouseMove(penv, mouseIndex);
                     if ((pev->Mouse.Flags & GFxInputEventsQueue::Entry::MouseWheel) || pev->Mouse.Buttons != 0)
                     {
@@ -4432,7 +4432,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
             UInt mask = 1;
             for (UInt i = 0; i < MouseCursorCount; i++, mask <<= 1)
             {
-                if (!(updatedMask & mask) && MouseState[i].unk2C_4)
+                if (!(updatedMask & mask) && MouseState[i].Activated)
                 {
                     MouseState[i].RememberButtons();
                     GPointF pos = MouseState[i].LastPosition;

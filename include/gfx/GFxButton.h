@@ -46,8 +46,8 @@ class GFxMouseState
     UInt8 TopmostEntityIsNull : 1;
     UInt8 PrevTopmostEntityIsNull : 1;
     UInt8 MouseInsideEntityLast : 1;
-    UInt8 unk2C_3 : 1;
-    UInt8 unk2C_4 : 1;
+    UInt8 PositionChanged : 1;
+    UInt8 Activated : 1;
 
     GFxMouseState();
     void UpdateState(const GFxInputEventsQueue::Entry *event); // 0x009516A0
