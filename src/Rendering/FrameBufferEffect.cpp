@@ -1666,8 +1666,6 @@ namespace Renderer
 {
 bool __cdecl BindTargetToFilter(FrameBufferFilter *, FBRenderTargetResource *, wchar_t *);
 
-#pragma strict_gs_check(on)
-
 // From src/Rendering/0x00460590_Renderer_FBParseAssignment.cpp
 // FUNCTION: 0x00460590
 bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBufferEffect *effect)
@@ -1862,8 +1860,6 @@ bool __cdecl FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect *effect)
     }
     return false;
 }
-
-#pragma strict_gs_check(off)
 
 // FUNCTION: 0x00460CE0
 bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)

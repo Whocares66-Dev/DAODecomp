@@ -499,7 +499,6 @@ Renderer::FBEffectBuilderXML2::FBEffectBuilderXML2(XMLParser2::IXMLParser *parse
 }
 
 // folded in the exe with Renderer::SQProgramBuilderXML2::StripHashComment (0x00472580)
-#pragma intrinsic(wcslen)
 bool Renderer::FBEffectBuilderXML2::StripHashComment(wchar_t *text)
 {
     if (text != 0)
@@ -518,4 +517,3 @@ bool Renderer::FBEffectBuilderXML2::StripHashComment(wchar_t *text)
     }
     return false;
 }
-#pragma function(wcslen)
