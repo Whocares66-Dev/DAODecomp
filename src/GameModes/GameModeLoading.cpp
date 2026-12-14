@@ -288,7 +288,7 @@ void Graphics::Batch::SetStartIndex(unsigned int)
 // FUNCTION: 0x006C5110
 void GameModeLoadingData::InitDefaults()
 {
-    flag8 = false;
+    fromSave = false;
     moduleName.Assign(L"");
     arrivalPoint.areaTag.Assign(L"");
     saveSlot = 0;
@@ -389,7 +389,7 @@ GameModeLoadingData::GameModeLoadingData(int kind, unsigned char flag, ECBase::E
 {
     InitDefaults();
     kind4 = kind;
-    flag8 = flag;
+    fromSave = flag;
     moduleName = *name;
 }
 
@@ -1107,7 +1107,7 @@ bool GameModeLoading::AcceptData(GameModeData *data)
     case LoadFromSave:
     case LoadNewGame:
         SetLoadKind(kind);
-        state->loadedFromSave = r->flag8;
+        state->loadedFromSave = r->fromSave;
         state->moduleName = r->moduleName;
         break;
     case LoadAreaListSwap:

@@ -12,7 +12,7 @@ class GameModeLoadingData : public GameModeData
     GameModeLoadingData(int kind, ArrivalPoint *request);
     GameModeLoadingData(int kind, int a, int b, const ECBase::ECString &path, const ECBase::ECString &name);
     int kind4;                   // +0x04
-    unsigned char flag8;         // +0x08
+    unsigned char fromSave;      // +0x08
     ECBase::ECString moduleName; // +0x0C
     int pad28[2];                // +0x28
     ArrivalPoint arrivalPoint;   // +0x30
