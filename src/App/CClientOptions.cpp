@@ -92,11 +92,6 @@ static inline const wchar_t &PathCharacter(const ECBase::ECString &path, unsigne
     return index <= path.size() ? path[index] : path[path.size()];
 }
 
-template <>
-inline __declspec(noinline) SmartData::Attribute<float>::Attribute(const float &value) : InternalStorage<float>(value)
-{
-}
-
 // FUNCTION: 0x005DD600
 void __cdecl CClientOptions::DestroyGlobals()
 {
