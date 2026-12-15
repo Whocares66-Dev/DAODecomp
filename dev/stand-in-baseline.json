@@ -13,7 +13,7 @@
  "bound temporary": 0,
  "forced barrier": 38,
  "forced volatile": 49,
- "forced noinline": 172,
- "forced inline": 215,
+ "forced noinline": 158,
+ "forced inline": 213,
  "duplicate definition": 0
 }
