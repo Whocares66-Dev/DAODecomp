@@ -1197,8 +1197,8 @@ template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotifi
 } // namespace SmartData
 
 // Registers a member under a name (its CRC is the key).
-__forceinline void RegisterNamedMember(SmartData::IAttribute *owner, const ECBase::ECString &name,
-                                       SmartData::IAttribute *member)
+inline void RegisterNamedMember(SmartData::IAttribute *owner, const ECBase::ECString &name,
+                                SmartData::IAttribute *member)
 {
     const unsigned int key = Crc32Wide(name.c_str(), name.size());
     owner->AddMember(key, member);
