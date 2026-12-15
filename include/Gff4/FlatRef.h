@@ -41,30 +41,16 @@ class FlatRef
     void SetVector4Field(Field *field, const float *value);          // 0x00569170
     void SetVector4Field(Field *field, const Math::Vector4f &value); // 0x0057F720
     // Both signed and unsigned 32-bit fields use the same store.
-    template <class T> void SetDwordField(Field *field, const T *value) const;       // 0x005691A0
-    inline __declspec(noinline) void SetFloatField(Field *field, const float *value) // 0x005691C0
-    {
-        if (field)
-        {
-            float *p = static_cast<float *>(GetFieldPtr(field));
-            *p = *value;
-        }
-    }
-    TemplateView *GetTemplateView(TemplateView *) const; // 0x00A2AE90
+    template <class T> void SetDwordField(Field *field, const T *value) const; // 0x005691A0
+    template <class T> void SetFloatField(Field *field, const T *value);       // 0x005691C0
+    TemplateView *GetTemplateView(TemplateView *) const;                       // 0x00A2AE90
     TemplateView GetTemplateView() const;
     void SetOffsetField(Field *field, unsigned int value);
     void SetOffsetFieldById(int, unsigned int);
     FlatRef *Set(FlatFile *file, unsigned int index, unsigned int offset);
     void SetVector4FieldById(unsigned int, const float *);
-    void SetStringField(unsigned int fieldId, const ECBase::ECString *text);                // 0x0056CC70
-    inline __declspec(noinline) void SetByteField(Field *field, const unsigned char *value) // 0x0057F700
-    {
-        if (field)
-        {
-            unsigned char *p = static_cast<unsigned char *>(GetFieldPtr(field));
-            *p = *value;
-        }
-    }
+    void SetStringField(unsigned int fieldId, const ECBase::ECString *text); // 0x0056CC70
+    template <class T> void SetByteField(Field *field, const T *value);      // 0x0057F700
     void SetByteFieldById(unsigned int id, const unsigned char &value)
     {
         SetByteField((GetTemplateView)().FindFieldById(id), &value);
@@ -81,6 +67,22 @@ class FlatRef
     void SetStructRefField(Field *field, FlatRef *target);
 };
 template <class T> void FlatRef::SetDwordField(Field *field, const T *value) const
+{
+    if (field)
+    {
+        T *p = static_cast<T *>(GetFieldPtr(field));
+        *p = *value;
+    }
+}
+template <class T> void FlatRef::SetFloatField(Field *field, const T *value)
+{
+    if (field)
+    {
+        T *p = static_cast<T *>(GetFieldPtr(field));
+        *p = *value;
+    }
+}
+template <class T> void FlatRef::SetByteField(Field *field, const T *value)
 {
     if (field)
     {
