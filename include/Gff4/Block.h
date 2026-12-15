@@ -46,17 +46,11 @@ class Block
                     unsigned int alignment); // 0x004DC750: reallocates the data (memset/memmove)
     bool ShiftData(unsigned int pos,
                    int delta); // 0x004DC930: shifts data and child offsets
-    inline __declspec(noinline) void WriteInt32(unsigned int offset, const int *value) // folded with WriteUint32
-    {
-        memcpy(data + offset, value, sizeof(*value));
-    }
-    inline __declspec(noinline) void WriteUint32(unsigned int offset, const unsigned int *value) // 0x00474E10
-    {
-        memcpy(data + offset, value, sizeof(*value));
-    }
-    void WriteVector4AlignedAt(unsigned int offset, const __m128 *source); // 0x005FE3E0
-    void WriteByte(unsigned int offset, const unsigned char *value);       // 0x0062A040
-    LocString ReadTlkStringAt(unsigned int offset, TypeWord typeWord);     // 0x0062F700
+    template <class T> void WriteInt32(unsigned int offset, const T *value);  // folded with WriteUint32
+    template <class T> void WriteUint32(unsigned int offset, const T *value); // 0x00474E10
+    void WriteVector4AlignedAt(unsigned int offset, const __m128 *source);    // 0x005FE3E0
+    template <class T> void WriteByte(unsigned int offset, const T *value);   // 0x0062A040
+    LocString ReadTlkStringAt(unsigned int offset, TypeWord typeWord);        // 0x0062F700
     void WriteUInt64(unsigned int offset,
                      const unsigned long long *value);                        // 0x00642DF0
     void WriteVector4At(unsigned int offset, const float *q);                 // 0x00695470
@@ -104,4 +98,14 @@ class Block
     char *buffer;                         // +0x10
     Map<unsigned int, Block *> *children; // +0x14
 };
+
+template <class T> void Block::WriteInt32(unsigned int offset, const T *value)
+{
+    memcpy(data + offset, value, sizeof(*value));
+}
+
+template <class T> void Block::WriteUint32(unsigned int offset, const T *value)
+{
+    memcpy(data + offset, value, sizeof(*value));
+}
 } // namespace Gff4

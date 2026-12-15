@@ -7,7 +7,7 @@
 // The scalar writers have out-of-line copies in several objects. VC8 also
 // needs the definitions visible to reuse the value temporaries in
 // PartyTacticEntry::WriteToSave (0x007AD880).
-inline __declspec(noinline) void Gff4::Block::WriteByte(unsigned int offset, const unsigned char *value)
+template <class T> void Gff4::Block::WriteByte(unsigned int offset, const T *value)
 {
     data[offset] = *value;
 }
