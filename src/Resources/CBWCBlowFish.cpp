@@ -445,30 +445,6 @@ int CBWCBlowFish::DecryptInPlace(unsigned char *data, unsigned int length, unsig
     return 0;
 }
 
-inline void CBWCBlowFish::ExpandKey()
-{
-    Block blk(0, 0);
-    unsigned int k = 0;
-    do
-    {
-        EncryptBlock(&blk);
-        state.pArray[k++] = blk.a;
-        state.pArray[k++] = blk.b;
-    } while (k < 0x12);
-    unsigned int j = 0;
-    do
-    {
-        k = 0;
-        do
-        {
-            EncryptBlock(&blk);
-            state.sBox[j][k++] = blk.a;
-            state.sBox[j][k++] = blk.b;
-        } while (k < 0x100);
-        ++j;
-    } while (j < 4);
-}
-
 // FUNCTION: 0x004F23B0
 int CBWCBlowFish::SetKey(void *key, unsigned int keyLength, unsigned char *status)
 {
@@ -502,7 +478,26 @@ int CBWCBlowFish::SetKey(void *key, unsigned int keyLength, unsigned char *statu
             state.pArray[r] ^= w;
             ++r;
         } while (r < 0x12);
-        ExpandKey();
+        Block blk(0, 0);
+        unsigned int k = 0;
+        do
+        {
+            EncryptBlock(&blk);
+            state.pArray[k++] = blk.a;
+            state.pArray[k++] = blk.b;
+        } while (k < 0x12);
+        unsigned int j = 0;
+        do
+        {
+            k = 0;
+            do
+            {
+                EncryptBlock(&blk);
+                state.sBox[j][k++] = blk.a;
+                state.sBox[j][k++] = blk.b;
+            } while (k < 0x100);
+            ++j;
+        } while (j < 4);
         return true;
     }
     *st = 2;

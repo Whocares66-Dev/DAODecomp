@@ -72,5 +72,4 @@ class CBWCBlowFish : public CBWCBase
 
   private:
     unsigned char FUN_004E2060(unsigned int word); // 0x004E2060
-    __forceinline void ExpandKey();
 };
