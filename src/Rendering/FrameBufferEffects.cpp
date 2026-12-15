@@ -288,18 +288,19 @@ Renderer::FBEffectRequest::FBEffectRequest(FrameBufferEffect *owner, const ECBas
 }
 
 // FUNCTION: 0x00455CF0
-Gff4::GenericRef *Gff4::StructReader::GetValueRefById(GenericRef *out, unsigned int fieldId)
+Gff4::GenericRef Gff4::StructReader::GetValueRefById(unsigned int fieldId)
 {
+    Gff4::GenericRef ref;
     Gff4::TemplateView buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
     unsigned int *tw = GetFieldTypeWord(&fieldId, f);
     unsigned int t = *tw;
     unsigned int offset = GetFieldRawDword(f);
-    out->image = image;
-    out->imageSize = imageSize;
-    out->offset = offset;
-    out->typeIndex = t;
-    return out;
+    ref.image = image;
+    ref.imageSize = imageSize;
+    ref.offset = offset;
+    ref.typeIndex = t;
+    return ref;
 }
 
 // FUNCTION: 0x00455D50

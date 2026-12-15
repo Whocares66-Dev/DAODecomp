@@ -75,9 +75,9 @@ static inline unsigned char ReadLineAmbient(ConversationFile *dlg, int line)
     return Gff4::ByteById(dlg->GetLine(line), Gff4::FieldId::ConversationLineAmbient, defaultValue);
 }
 
-static inline Gff4::StructReader ReadCutStruct(const Gff4::GenericRef *value)
+static inline Gff4::StructReader ReadCutStruct(const Gff4::GenericRef &value)
 {
-    Gff4::GenericRef ref = {value->image, value->imageSize, value->offset, value->typeIndex & 0xffff};
+    Gff4::GenericRef ref = {value.image, value.imageSize, value.offset, value.typeIndex & 0xffff};
     return ref.GetStructReader();
 }
 
@@ -488,9 +488,7 @@ int ConversationFile::GetLineActionScriptParameter(unsigned int line)
 // FUNCTION: 0x007EFC30
 bool ConversationFile::LineHasCut(int line)
 {
-    Gff4::GenericRef cut;
-    Gff4::GenericRef *v = GetLine(line).GetValueRefById(&cut, Gff4::FieldId::ConversationLineCut);
-    return v->offset != 0xFFFFFFFF;
+    return GetLine(line).GetValueRefById(Gff4::FieldId::ConversationLineCut).offset != 0xFFFFFFFF;
 }
 
 // FUNCTION: 0x007EFC70
@@ -504,9 +502,7 @@ bool ConversationFile::IsLineSkip(int line)
 // FUNCTION: 0x007EFCC0
 void ConversationFile::GetLineCut(Gff4::StructReader *out, unsigned int line)
 {
-    Gff4::GenericRef valueOut;
-    const Gff4::GenericRef *value = GetLine(line).GetValueRefById(&valueOut, Gff4::FieldId::ConversationLineCut);
-    Gff4::StructReader sr = ReadCutStruct(value);
+    Gff4::StructReader sr = ReadCutStruct(GetLine(line).GetValueRefById(Gff4::FieldId::ConversationLineCut));
     if (sr.dataPtr != 0)
     {
         Gff4::TemplateView tvBuf;
@@ -526,9 +522,7 @@ void ConversationFile::GetLineCut(Gff4::StructReader *out, unsigned int line)
 // FUNCTION: 0x007EFD80
 const wchar_t *ConversationFile::GetLineCutResRef(unsigned int line)
 {
-    Gff4::GenericRef valueRef;
-    const Gff4::GenericRef *value = GetLine(line).GetValueRefById(&valueRef, Gff4::FieldId::ConversationLineCut);
-    Gff4::StructReader sr = ReadCutStruct(value);
+    Gff4::StructReader sr = ReadCutStruct(GetLine(line).GetValueRefById(Gff4::FieldId::ConversationLineCut));
     if (sr.dataPtr != 0)
     {
         if (sr.GetTemplateView().GetLabel() == 0x52545543)
@@ -1188,8 +1182,7 @@ static inline const unsigned int *Children(ConversationFile &image, unsigned int
 
 static inline unsigned int LineValue(ConversationFile &image, unsigned int line, unsigned int id)
 {
-    Gff4::GenericRef value;
-    return image.GetLine(line).GetValueRefById(&value, id)->offset;
+    return image.GetLine(line).GetValueRefById(id).offset;
 }
 
 static __forceinline bool SkipLine(const Gff4::ImageView &image, unsigned line)

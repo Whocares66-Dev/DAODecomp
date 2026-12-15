@@ -73,8 +73,7 @@ template Quaternion Gff4::StructReader::ReadFloatVector4ById<Quaternion>(unsigne
 
 static inline Gff4::StructReader ReadPhyStruct(Gff4::StructReader *reader, unsigned id)
 {
-    Gff4::GenericRef value;
-    reader->GetValueRefById(&value, id);
+    Gff4::GenericRef value = reader->GetValueRefById(id);
     Gff4::GenericRef ref;
     ref.image = value.image;
     ref.imageSize = value.imageSize;

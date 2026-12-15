@@ -80,7 +80,7 @@ class StructReader
     GenericRef *GetGenericRef(GenericRef *out, Field *field); // 0x00815800
     StructReader GetStructField(Field *field) const;
     void GetStructField(StructReader *out, Field *field);
-    GenericRef *GetValueRefById(GenericRef *out, unsigned int fieldId);
+    GenericRef GetValueRefById(unsigned int fieldId);
     // 0x00456370
     __declspec(noalias) inline __declspec(noinline) const wchar_t *ReadStringPtr(Field *field,
                                                                                  const wchar_t **defaultValue) const
