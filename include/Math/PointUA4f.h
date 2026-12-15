@@ -84,7 +84,7 @@ class PointUA4f
         return *this;
     }
     void Saturate(); // 0x0053DD70
-    inline __declspec(noinline) PointUA4f Scaled(float s) const
+    PointUA4f Scaled(float s) const
     {
         PointUA4f out;
         out.x = s * x;
