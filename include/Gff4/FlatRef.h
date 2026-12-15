@@ -41,14 +41,7 @@ class FlatRef
     void SetVector4Field(Field *field, const float *value);          // 0x00569170
     void SetVector4Field(Field *field, const Math::Vector4f &value); // 0x0057F720
     // Both signed and unsigned 32-bit fields use the same store.
-    template <class T> inline __declspec(noinline) void SetDwordField(Field *field, const T *value) const // 0x005691A0
-    {
-        if (field)
-        {
-            T *p = static_cast<T *>(GetFieldPtr(field));
-            *p = *value;
-        }
-    }
+    template <class T> void SetDwordField(Field *field, const T *value) const;       // 0x005691A0
     inline __declspec(noinline) void SetFloatField(Field *field, const float *value) // 0x005691C0
     {
         if (field)
@@ -63,17 +56,7 @@ class FlatRef
     void SetOffsetFieldById(int, unsigned int);
     FlatRef *Set(FlatFile *file, unsigned int index, unsigned int offset);
     void SetVector4FieldById(unsigned int, const float *);
-    inline __declspec(noinline) void SetStringField(unsigned int fieldId, const ECBase::ECString *text)
-    {
-        Gff4::TemplateView buf;
-        Field *field = GetTemplateView(&buf)->FindFieldById(fieldId);
-        const wchar_t *s = text->c_str();
-        if (field)
-        {
-            unsigned int off = file->AddString(&s);
-            SetOffsetField(field, off);
-        }
-    }
+    void SetStringField(unsigned int fieldId, const ECBase::ECString *text);                // 0x0056CC70
     inline __declspec(noinline) void SetByteField(Field *field, const unsigned char *value) // 0x0057F700
     {
         if (field)
@@ -97,6 +80,14 @@ class FlatRef
     void SetGenericRef(Field *field, TypeWord type, unsigned int offset);
     void SetStructRefField(Field *field, FlatRef *target);
 };
+template <class T> void FlatRef::SetDwordField(Field *field, const T *value) const
+{
+    if (field)
+    {
+        T *p = static_cast<T *>(GetFieldPtr(field));
+        *p = *value;
+    }
+}
 } // namespace Gff4
 
 // The field with an id in the reference's template.

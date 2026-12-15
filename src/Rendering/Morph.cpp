@@ -641,7 +641,18 @@ bool Morph::WriteXML(WideStringStream &stream)
 } // namespace GraphicsStructures
 
 // Defined inline in include/Gff4/FlatRef.h and emitted here.
-// FUNCTION: 0x0056CC70 Gff4::FlatRef::SetStringField
+// FUNCTION: 0x0056CC70
+void Gff4::FlatRef::SetStringField(unsigned int fieldId, const ECBase::ECString *text)
+{
+    Gff4::TemplateView buf;
+    Field *field = GetTemplateView(&buf)->FindFieldById(fieldId);
+    const wchar_t *s = text->c_str();
+    if (field)
+    {
+        unsigned int off = file->AddString(&s);
+        SetOffsetField(field, off);
+    }
+}
 
 // FUNCTION: 0x0056CE50
 Gff4::FlatFile::~FlatFile()
