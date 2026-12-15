@@ -523,7 +523,7 @@ bool __cdecl DeleteTree(const ECBase::ECString &path, bool deleteFiles, bool rem
     if (dir.Right(1) != L"\\")
         dir.append(L"\\");
     FindAllFiles(&dir, &list, false);
-    entry = *list.front(&it);
+    entry = *list.GetFirst(&it);
     while (it.second == true && ok == true)
     {
         if (entry.isDirectory == 1)

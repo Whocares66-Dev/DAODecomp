@@ -517,7 +517,7 @@ void SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, 
     ECFileAccess::FindFiles(dir, prefix + L"*", files, true);
 
     DirectoryEntries::Cursor it;
-    files.front(&it);
+    files.GetFirst(&it);
     while (it.second)
     {
         ECBase::ECString folder;
@@ -611,7 +611,7 @@ void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &out)
     DirectoryEntries files((ECFileAccess::DirectoryEntry()));
     ECFileAccess::FindFiles(players, L"*", files, true);
     DirectoryEntries::Cursor cursor;
-    files.front(&cursor);
+    files.GetFirst(&cursor);
     while (cursor.second)
     {
         const ECBase::ECString &directory = CurrentEntry(files, cursor).name;
@@ -964,7 +964,7 @@ void SaveLoadProxy::GatherSaves(SaveKind kind, int *outSlot)
     ECFileAccess::FindFiles(folder, prefix + L"*", dirs, true);
 
     DirectoryEntries::Cursor it;
-    dirs.front(&it);
+    dirs.GetFirst(&it);
     while (it.second)
     {
         ECFileAccess::DirectoryEntry &dirEntry = CurrentEntry(dirs, it);

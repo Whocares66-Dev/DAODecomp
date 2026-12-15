@@ -1500,7 +1500,7 @@ bool EclipseGame::FindLanguageEntry(const ECBase::ECString &path, const ECBase::
     {
         ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor it;
         ECFileAccess::DirectoryEntry current;
-        current = *files.front(&it);
+        current = *files.GetFirst(&it);
         while (it.second)
         {
             if (current.name.EqualsNoCase(wanted))
@@ -1513,7 +1513,7 @@ bool EclipseGame::FindLanguageEntry(const ECBase::ECString &path, const ECBase::
 
         for (unsigned i = 0; i < fallbacks.size(); ++i)
         {
-            current = *files.front(&it);
+            current = *files.GetFirst(&it);
             while (it.second)
             {
                 if (current.name.EqualsNoCase(fallbacks[i]))
@@ -1525,7 +1525,7 @@ bool EclipseGame::FindLanguageEntry(const ECBase::ECString &path, const ECBase::
             }
         }
 
-        current = *files.front(&it);
+        current = *files.GetFirst(&it);
         out = current.name;
         return false;
     }

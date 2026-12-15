@@ -35,7 +35,7 @@ The single biggest source of rework in a large C++ decompilation is mutating wid
   - **`LOST_STANDIN`** (regression in a legacy stand-in unit → requeue for migration, never blocks a proven header), and
   - **`LOST_FLAKY`** (known VC8 declaration-count tie-breaks like `BuildPrimitiveBlueprint` or `Store::Store`)
   unblocks header recovery without sacrificing correctness.
-- **Isolate specialization additions that perturb declaration counts.** VC8's register allocator breaks equal-weight ties using internal symbol/declaration numbering. Adding a helper method or explicit specialization to a heavily included header (`include/Map.h`, `include/ECBase/ECList.h`, `include/MessageFactoryRegistry.h`) can flip a register in an unrelated function. Placing rare explicit specializations in a narrow opt-in header (e.g., `include/ECBase/ECListDirectoryEntry.h`) avoids perturbing unrelated TUs.
+- **Limit the reach of explicit specializations.** VC8's register allocator breaks equal-weight ties using internal symbol and declaration numbers. Adding a member or specialization to a widely included header can change register choices in unrelated functions. Do not answer that with a second copy of the class: `include/ECFileAccess/DirectoryEntry.h` declares the directory-entry list's specialized constructor and destructor beside the element type, and every user shares the one class definition in `include/ECBase/ECList.h`.
 - **Identify types by compiled bytes, not names.** `DAOrigins.exe` uses both `std::wstring` (`std::allocator`, `_Copy` = 128B) and `ECBase::ECString` (`ECMemory::StringAllocator`, `_Copy` = 136B). Which type a call site uses is settled by the callee address and compiled bytes, never by heuristic naming.
 
 ---

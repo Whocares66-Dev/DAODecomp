@@ -19,7 +19,7 @@
 #include "CClientExoApp.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "PopupData.h"
-#include "ECBase/ECListDirectoryEntry.h"
+#include "ECFileAccess/DirectoryEntry.h"
 
 typedef SmartData::Attribute<ECBase::ECString> StrAttr;
 typedef SmartData::Attribute<bool> BoolAttr;
@@ -347,7 +347,7 @@ void GUI::GUIScreenshots::RefreshData()
     ECBase::ECString dir = ECFileAccess::Aliases::Get()->Find(L"SCREENSHOTS");
 
     ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor it;
-    files.front(&it);
+    files.GetFirst(&it);
     while (it.second)
     {
         {

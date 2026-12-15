@@ -23,11 +23,10 @@ inline DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirec
 }
 } // namespace ECFileAccess
 
-#ifndef DAO_ECLIST_DIRECTORY_ENTRY_SPECIALIZED
 namespace ECBase
 {
+template <> ECList<ECFileAccess::DirectoryEntry>::ECList(ECFileAccess::DirectoryEntry fallback);
 template <> inline __declspec(noinline) ECList<ECFileAccess::DirectoryEntry>::~ECList()
 {
 }
 } // namespace ECBase
-#endif

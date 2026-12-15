@@ -7,7 +7,6 @@
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/Task.h"
 #include "Resource.h"
-#include "ECBase/ECListDirectoryEntry.h"
 #include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/DirectoryEntry.h"
 #include "ECFileAccess/FileAccess.h"
@@ -122,7 +121,7 @@ void DirectorySource::ReleaseChildren()
 } // namespace ECResMan
 
 // FUNCTION: 0x004CEEA0
-ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::ValueOrDefault(Cursor *cursor)
+template <> ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::ValueOrDefault(Cursor *cursor)
 {
     if (cursor->second)
         return *cursor->first;
@@ -222,7 +221,7 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
         if (ECFileAccess::FindAllFiles(&folder, &files, false))
         {
             open = true;
-            item = *files.front(&pos);
+            item = *files.GetFirst(&pos);
             while (pos.second == true)
             {
                 bool skipped = false;
@@ -387,7 +386,7 @@ bool DirectorySource::Empty(bool skipDiscovery, bool sweepAll)
                         if (ECFileAccess::FindAllFiles(&folder, &files, false) == true)
                         {
                             ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor cursor;
-                            files.front(&cursor);
+                            files.GetFirst(&cursor);
                             while (cursor.second)
                             {
                                 if (files.ValueOrDefault(&cursor).isDirectory == 1)

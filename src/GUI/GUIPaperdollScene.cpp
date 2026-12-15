@@ -1909,7 +1909,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const LoadSeededCharactersMessage &message
         ECBase::ECString directory(ECFileAccess::Aliases::Get()->Find(L"SEEDEDCHARACTERS"));
         ECFileAccess::FindFiles(directory, "*.chr", files, true);
         DirectoryList::Cursor cursor;
-        files.front(&cursor);
+        files.GetFirst(&cursor);
         const unsigned int count = files.size();
         AddSeededSource(L"SEEDEDCHARACTERS:");
         for (unsigned int i = 0; i < count; ++i)

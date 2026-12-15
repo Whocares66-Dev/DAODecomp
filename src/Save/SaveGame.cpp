@@ -1112,7 +1112,7 @@ int SaveGame::s_areaTemplate;
 template <> ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::front()
 {
     Cursor cursor;
-    return *front(&cursor);
+    return *GetFirst(&cursor);
 }
 
 // FUNCTION: 0x00645650
@@ -1208,19 +1208,19 @@ ECBase::ECString __stdcall SaveGame::MakeNewHeroFolderName()
     {
         ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor it;
         ECFileAccess::FindFiles(folder, name, files, true);
-        files.front(&it);
+        files.GetFirst(&it);
         if (!it.second)
             return name;
         files.Clear();
         {
             ECBase::ECString path = folder + name;
             ECFileAccess::FindFiles(path, "Saves", files, true);
-            files.front(&it);
+            files.GetFirst(&it);
             if (!it.second)
             {
                 files.Clear();
                 ECFileAccess::FindFiles(path, "*.gff", files, true);
-                files.front(&it);
+                files.GetFirst(&it);
                 if (!it.second)
                     return name;
             }

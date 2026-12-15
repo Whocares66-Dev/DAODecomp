@@ -392,9 +392,8 @@ void CNetLayerWindow::SendQueuedFrame(unsigned short frameBufferId)
 }
 
 // FUNCTION: 0x00A41FE0
-CNetLayerIdQueue::CNetLayerIdQueue(unsigned short tag)
+CNetLayerIdQueue::CNetLayerIdQueue(unsigned short tag) : ids(tag)
 {
-    ids.defaultValue = tag;
 }
 
 // FUNCTION: 0x00A42010

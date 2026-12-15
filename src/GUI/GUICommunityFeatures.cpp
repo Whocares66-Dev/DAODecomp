@@ -5,7 +5,7 @@
 #include "GUI/GUICommunityFeatures.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/DialogBoxClosedMessage.h"
-#include "ECBase/ECListDirectoryEntry.h"
+#include "ECFileAccess/DirectoryEntry.h"
 #include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/JPGFileAccess.h"
 #include "ECFileAccess/ImageTextInfo.h"
@@ -1144,7 +1144,7 @@ void GUI::GUICommunityFeatures::RefreshData()
     for (unsigned int category = 0; category < _countof(lists); ++category)
     {
         ECBase::ECString folder = ECFileAccess::Aliases::Get()->Find(ScreenshotFolderOf(category));
-        lists[category].front(&cursor);
+        lists[category].GetFirst(&cursor);
         while (cursor.second)
         {
             ECFileAccess::DirectoryEntry &entry = cursor.second ? *cursor.first : lists[category].defaultValue;

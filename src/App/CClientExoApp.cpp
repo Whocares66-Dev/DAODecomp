@@ -1288,7 +1288,7 @@ template <class T> inline bool ExplicitObjectIDMemberLookup<T>::HasMemberPolicy(
 
 // FUNCTION: 0x005D7060 SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
-// FUNCTION: 0x005D7080 ECBase::ECList<ECFileAccess::DirectoryEntry>::front
+// FUNCTION: 0x005D7080 ECBase::ECList<ECFileAccess::DirectoryEntry>::GetFirst
 
 // FUNCTION: 0x005D7180
 void CClientExoApp::ShutdownGame()
@@ -2419,7 +2419,7 @@ void CClientExoApp::RefreshModuleInfoList(ECBase::ECDynArray<ModuleInfo *> *modu
     if (ECFileAccess::FindAllFiles(&path, &files, false))
     {
         AppDirectoryList::Cursor cursor;
-        files.front(&cursor);
+        files.GetFirst(&cursor);
         while (cursor.second)
         {
             if (!ECBase::CurrentListValue(files, cursor).name.EqualsNoCase(L"single player"))
@@ -2436,7 +2436,7 @@ void CClientExoApp::RefreshModuleInfoList(ECBase::ECDynArray<ModuleInfo *> *modu
     if (ECFileAccess::FindAllFiles(&path, &files, false))
     {
         AppDirectoryList::Cursor cursor;
-        files.front(&cursor);
+        files.GetFirst(&cursor);
         while (cursor.second)
         {
             if (!cursor.second)

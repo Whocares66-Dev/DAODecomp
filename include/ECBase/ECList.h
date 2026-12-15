@@ -14,16 +14,13 @@ template <class T> class ECList : public std::list<T>
     // A position in the list and whether it is valid.
     typedef std::pair<typename std::list<T>::iterator, bool> Cursor;
 
-    __forceinline ECList()
-    {
-    }
     ~ECList();
     // The list's head node (std::list::_Buynode, out of line), the fallback
     // element and the size, one COMDAT per T
     // (<ECInput::Event> 0x0087DAC0: thiscall, the 16-byte fallback by value, ret
     // 0x10; called by DeviceStates' constructor 0x0087DD00 with a default-built
-    // Event). Defined in the file the exe places it in.
-    explicit ECList(T fallback);
+    // Event).
+    explicit ECList(T fallback = T());
 
   protected:
     struct CopyFallback
@@ -34,23 +31,13 @@ template <class T> class ECList : public std::list<T>
     }
 
   public:
-    void Clear();                // 0x00645A50 for DirectoryEntry, ECString and IniSectionEntry
-    T *GetNext(Cursor *cursor);  // 0x00406030
-    T *GetPrev(Cursor *cursor);  // 0x006AD400
-    T *GetFirst(Cursor *cursor); // 0x004DF670
-    T &front();                  // 0x00697BF0 (<unsigned int>)
-    // 0x005D7080 for ECFileAccess::DirectoryEntry. Sets the cursor to the first position.
-    __declspec(noinline) T *front(Cursor *cursor)
-    {
-        if (this->empty())
-        {
-            cursor->second = false;
-            return &this->defaultValue;
-        }
-        cursor->first = this->begin();
-        cursor->second = true;
-        return &*cursor->first;
-    }
+    void Clear();                      // 0x00645A50 for DirectoryEntry, ECString and IniSectionEntry
+    T &ValueOrDefault(Cursor *cursor); // 0x004CEEA0 for DirectoryEntry
+    T *GetNext(Cursor *cursor);        // 0x00406030
+    T *GetPrev(Cursor *cursor);        // 0x006AD400
+    // Sets the cursor to the first position (0x004DF670; 0x005D7080 for ECFileAccess::DirectoryEntry).
+    T *GetFirst(Cursor *cursor);
+    T &front();                        // 0x00697BF0 (<unsigned int>)
     using std::list<T>::erase;
     Cursor erase(Cursor *position); // 0x0062ABC0
     T *GetNext_0xC(Cursor *cursor); // 0x0071C190
@@ -65,6 +52,10 @@ template <class T> class ECList : public std::list<T>
 // Keep the primary destructor out of line in callers that use the list
 // directly.
 template <class T> inline ECList<T>::~ECList()
+{
+}
+
+template <class T> inline ECList<T>::ECList(T fallback) : defaultValue(fallback)
 {
 }
 

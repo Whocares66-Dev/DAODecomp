@@ -144,8 +144,11 @@ removes a line instead. Findings:
   (two names for one exe function, an out-pointer form beside a by-value form, an unused `HandleMessage_X` beside the
   handler name the exe's RTTI shows). Example: dropping the second declarations of `Find` (0x004CA8D0) and
   `HasExtensionOfThree` (0x004CA910) in `ECFileAccess/Aliases.h` restored two functions that `~Aliases()` had flipped.
-- Rare explicit specializations belong in a narrow opt-in header (`ECBase/ECListDirectoryEntry.h`) instead of high-reach
-  headers (`Map.h`, `ECBase/ECList.h`, `MessageFactoryRegistry.h`).
+- Keep the primary template in one header and declare type-specific members where the type is defined
+  (`ECFileAccess/DirectoryEntry.h` declares the list constructor and destructor specializations for directory
+  entries). When a new member of a widely included template moves these ties, look for a member of the same template
+  that duplicates another one and merge the two: `ECList::ValueOrDefault` weighs 8 declarations and went in together
+  with the removal of the cursor form of `front`, whose body was `GetFirst`'s.
 - Never pad with dummy or unused declarations, not even as a HACK: the next header edit moves the window again.
 - When a real change flips one of these and no duplicate can be removed, register the function NONMATCHING in the same
   change (`AGENTS.md`). `daocheck.py` accepts a registered function that matches again later and only notes it, so the
