@@ -7,7 +7,7 @@ class CNetLayerIdQueue
 {
   public:
     CNetLayerIdQueue(unsigned short tag); // 0x00A41FE0
-    __declspec(noinline) ~CNetLayerIdQueue()
+    ~CNetLayerIdQueue()
     {
     }
     unsigned short PopFront(); // 0x00A42010
