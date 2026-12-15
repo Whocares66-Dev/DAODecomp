@@ -45,7 +45,13 @@ void GraphicsStructures::ObjectNodeEmitterTarget::UpdateWorldTransform(Math::Mat
         scale.x = ownerScale;
         scale.y = ownerScale;
         scale.z = ownerScale;
-        UpdateChildren(children.size(), &scale, &inverse, &product);
+        unsigned count = children.size();
+        for (unsigned i = 0; i < count; i++)
+        {
+            children[i]->UpdateWorldTransform(
+                &worldMatrix, &objectWorldMatrix,
+                Math::Matrix4x4f::Multiply(&product, &modelSpaceMatrix, worldMatrix.InverseScaled(&inverse, scale)));
+        }
     }
     else
     {

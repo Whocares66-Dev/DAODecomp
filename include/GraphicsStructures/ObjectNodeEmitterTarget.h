@@ -19,15 +19,6 @@ class ObjectNodeEmitterTarget : public GraphicsStructures::ObjectNode
     virtual void GetMemoryFootprint(int *a,
                                     int *b); // override slot 1 of the table at +12, matched, 0x0057B9A0
     void SetFollowObject(Dependency *target);
-    __forceinline void UpdateChildren(unsigned count, Math::Vector4f *sc, Math::Matrix4x4f *inv, Math::Matrix4x4f *prod)
-    {
-        for (unsigned i = 0; i < count; i++)
-        {
-            children[i]->UpdateWorldTransform(
-                &worldMatrix, &objectWorldMatrix,
-                Math::Matrix4x4f::Multiply(prod, &modelSpaceMatrix, worldMatrix.InverseScaled(inv, *sc)));
-        }
-    }
     ObjectNodeEmitterTarget(Object *owner, ObjectNodeBlueprint *blueprint) : ObjectNode(owner, blueprint)
     {
         followDependency = 0;
