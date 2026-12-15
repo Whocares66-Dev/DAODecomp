@@ -1829,7 +1829,11 @@ bodies with a known exe address).
   0x004E4300 (CTlkTable here, SaveGame there) and `StructReader::ReadStringPtr` 0x00456370 (FrameBufferEffects here,
   ModelAnimation there) are called out of line by every caller, yet each is a COMDAT the first object that needs it
   emits. As in-class `inline __declspec(noinline)` bodies they keep every includer's bytes, the private copies
-  (the "visible to this caller" ones included) go, and the exe's copy is annotated by name in its unit.
+  (the "visible to this caller" ones included) go, and the exe's copy is annotated by name in its unit. What they
+  are (2026-12-14): template members defined below their class, never candidates under /Ob1; `WriteUint32`,
+  `SetFloatField`, `SetByteField` and `ReadByte` match that way in every includer. `ReadStringPtr` and `ReadDword`
+  match too, but each together with the other header edits of that round moved ForScript_PreloadCharGen 0x007C0480 or
+  TreeInstanceArray::Resize 0x00A289C0 out of their declaration-count windows, so they wait.
 - **A getter that its own unit never calls, sitting between its class's members, is that unit's plain function.**
   `TextureManager::GetMipSkip` / `GetTexturePool` (0x00844F90 / 0x00844FA0, between SetMipSkip and SetNextTextureSize):
   TextureManager.cpp has no call to them, so an `inline` body there is never emitted and the exe's copy can only be an
@@ -1838,7 +1842,9 @@ bodies with a known exe address).
   0x005691A0 moves between units like its siblings, but with its body visible XMLToGff4Converter's ReadXMLNode
   0x0059EEC0 and ReadXMLJoint 0x005A5620 lay out a branch to the common exit differently (164 and 2510 bytes), whether
   the body is in the class or after it; SetFloatField's and SetByteField's bodies the same callers do see. Kept per
-  unit (Morph, GUIPaperdollScene, XMLToGff4Parsing).
+  unit (Morph, GUIPaperdollScene, XMLToGff4Parsing). Superseded 2026-12-14: written as a template member defined
+  below the class (with SetFloatField and SetByteField; "Calls to template members", What to do with a mismatch),
+  every includer keeps its bytes.
 - **A header body compiles what its includers did not.** `AddString` compares `ECString` keys of a `std::map`, which
   needs std's `operator<` from `<string>` (C2678 in three includers without it), and it instantiates the hash map's
   `insert`, so a body-less `template <>` declaration of that member later in an includer is C2908. Deleting that
