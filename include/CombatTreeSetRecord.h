@@ -12,8 +12,3 @@ class CombatTreeSetRecord
     ECBase::ECString name;  // +0x4
     ECBase::ECString desc;  // +0x20
 };
-
-// The linker shared the two-string cleanup with NameRegistry::Entry40.
-inline __declspec(noinline) CombatTreeSetRecord::~CombatTreeSetRecord()
-{
-}

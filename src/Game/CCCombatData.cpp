@@ -33,6 +33,11 @@ CombatTreeSetRecord::CombatTreeSetRecord(int id, const ECBase::ECString &tree, c
     desc = overlay;
 }
 
+// The linker shared the two-string cleanup with NameRegistry::Entry40 (0x00A322A0).
+CombatTreeSetRecord::~CombatTreeSetRecord()
+{
+}
+
 // FUNCTION: 0x007C3490
 void CCCombatData::ClearTargetIfGone()
 {
