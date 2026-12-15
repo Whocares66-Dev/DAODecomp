@@ -3,9 +3,8 @@
 #include "Gff4/FileHeader.h"
 #include "Math/Vector4f.h"
 
-inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out,
-                                                                                 const Gff4::Field *field,
-                                                                                 const float *fallback)
+inline Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out, const Gff4::Field *field,
+                                                            const float *fallback)
 {
     if (field != 0)
     {
