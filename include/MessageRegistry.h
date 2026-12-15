@@ -46,8 +46,7 @@ class MessageRegistry
     void RemovePostedForReceiver(
         Messages::MessageReceiver *receiver); // 0x004D8970: drops the receiver's posted messages
 
-    // Preserve the out-of-line call in HasHandler.
-    inline __declspec(noinline) SlotVectorBase &GetRow(unsigned int index);
+    inline SlotVectorBase &GetRow(unsigned int index); // 0x004D7F40
     bool HasHandler(Messages::ClassInfo *a, Messages::ClassInfo *b);
     RegistryHandler *Find(Messages::ClassInfo *a, Messages::ClassInfo *b);
     bool Dispatch(Messages::MessageReceiver *receiver, const Messages::Message *message);
