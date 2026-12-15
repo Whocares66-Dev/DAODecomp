@@ -16,10 +16,9 @@ struct ParticleVertexTangent
     Vector3 binormal;
     Vector3 tangent;
 
-    inline __declspec(noinline) void SetParticleVertexTangent(const Math::Vector4f &pos, const Math::Vector4f &uv,
-                                                              unsigned int color, const Vector3f &tangent,
-                                                              const Vector3f &binormal,
-                                                              const Vector3f &normal) // 0x005506B0
+    void SetParticleVertexTangent(const Math::Vector4f &pos, const Math::Vector4f &uv, unsigned int color,
+                                  const Vector3f &tangent, const Vector3f &binormal,
+                                  const Vector3f &normal) // 0x005506B0
     {
         float z = pos.z;
         float y = pos.y;
