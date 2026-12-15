@@ -107,11 +107,8 @@ class FlatFile : public File
         result = r;
         return result;
     }
-    int AddSortedTemplate(const Template &def);                             // 0x0056F010
-    inline __declspec(noinline) int AddAlignedTemplate(const Template *def) // 0x0056F0D0
-    {
-        return AddSortedTemplate(MakeAlignedStruct(*def));
-    }
+    int AddSortedTemplate(const Template &def);  // 0x0056F010
+    int AddAlignedTemplate(const Template *def); // 0x0056F0D0
     unsigned int AppendByteArray(unsigned int count,
                                  const void *src);                             // 0x00580260
     int AppendUIntArray(unsigned int count, unsigned int *data);               // 0x0059D440

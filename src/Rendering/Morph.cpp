@@ -880,8 +880,11 @@ int Gff4::FlatFile::AddSortedTemplate(const Template &def)
     return AddUniqueTemplate(templates, MakeSortedStruct(def));
 }
 
-// Defined inline in include/Gff4/FlatFile.h and emitted here.
-// FUNCTION: 0x0056F0D0 Gff4::FlatFile::AddAlignedTemplate
+// FUNCTION: 0x0056F0D0
+int Gff4::FlatFile::AddAlignedTemplate(const Template *def)
+{
+    return AddSortedTemplate(MakeAlignedStruct(*def));
+}
 
 namespace GraphicsStructures
 {
