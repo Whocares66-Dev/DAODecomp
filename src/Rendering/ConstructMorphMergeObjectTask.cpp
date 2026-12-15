@@ -103,6 +103,10 @@ extern template bool std::vector<MeshLightmapRecord>::empty() const;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
+extern template GraphicsStructures::Array<Math::Point4f>::~Array() throw();
+
+extern template GraphicsStructures::Array<Vector3f>::~Array() throw();
+
 extern ECBase::ECString g_emptyString;
 
 extern const unsigned int DAT_00AF046C;
