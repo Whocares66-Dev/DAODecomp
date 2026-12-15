@@ -19,7 +19,7 @@
 #include "Physics/ShapeUserRecord.h"
 
 // The record arrays use the one-argument vector::resize (0x00826B30 and 0x00826BC0).
-template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRecord>::ECDynArray(unsigned int count)
+template <> ECBase::ECDynArray<Physics::ActorUserRecord>::ECDynArray(unsigned int count)
 {
     if (count > 0)
     {
@@ -27,7 +27,7 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRec
     }
 }
 
-template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count)
+template <> ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count)
 {
     if (count > 0)
     {
