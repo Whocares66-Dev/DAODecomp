@@ -66,16 +66,18 @@ class RIMSource : public ErfSource, public Multithreading::Task
     unsigned int unpackedSize;              // +0x108
     unsigned short headerFlags;             // +0x10C zeroed by the constructor 0x004CE325 (16-bit store)
     bool asyncLoad;                         // +0x10E set to 1 by the constructor 0x004CE32C
-    bool flag10F;                           // +0x10F cleared by the constructor 0x004CE333
-    bool ownsStatusTask;                    // +0x110 cleared by the constructor 0x004CE339; StartLoad
-                                            // 0x004CC641 sets it to 1
-    bool flag111;                           // +0x111 set to 1 by the constructor 0x004CE33F; FinishLoad
-                                            // 0x004CCC91/0x004CCD40 clear it
-    int poolId;                             // +0x114 -1 from the constructor (0x004CE2DD); read by
-                                            // FinishLoad 0x004CCC6D
-    int gpuPoolId;                          // +0x118 -1 from the constructor (0x004CE2E3); read by
-                                            // FinishLoad 0x004CCC5A
-    char pad_011C[4];                       // +0x11C no instruction reads or writes it; the allocation
-                                            // is 0x120 (unproven: possibly tail alignment)
+    bool running;        // +0x10F a run is in progress: TryBeginRun 0x004CC830 sets it with status 2,
+                         // Execute 0x004CE970 clears it when the run ends; the constructor clears it
+    bool ownsStatusTask; // +0x110 cleared by the constructor 0x004CE339; StartLoad
+                         // 0x004CC641 sets it to 1
+    bool reportsStatus;  // +0x111 Execute 0x004CE970 stores its final status in the status task only
+                         // when set; set to 1 by the constructor 0x004CE33F; FinishLoad
+                         // 0x004CCC91/0x004CCD40 clear it
+    int poolId;          // +0x114 -1 from the constructor (0x004CE2DD); read by
+                         // FinishLoad 0x004CCC6D
+    int gpuPoolId;       // +0x118 -1 from the constructor (0x004CE2E3); read by
+                         // FinishLoad 0x004CCC5A
+    char pad_011C[4];    // +0x11C no instruction reads or writes it; the allocation
+                         // is 0x120 (unproven: possibly tail alignment)
 };
 } // namespace ECResMan

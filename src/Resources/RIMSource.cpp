@@ -247,15 +247,15 @@ bool ECResMan::RIMSource::TryBeginRun(unsigned int *status)
     {
         statusTask->mutex.Lock(-1);
         code = statusTask->status;
-        if (flag10F == 0 && loadPhase == 2)
+        if (running == 0 && loadPhase == 2)
         {
             code = 3;
             statusTask->status = 3;
             ok = false;
         }
-        else if (flag10F == 0 && loadPhase != 2)
+        else if (running == 0 && loadPhase != 2)
         {
-            flag10F = 1;
+            running = 1;
             statusTask->status = 2;
             code = 2;
         }
@@ -357,7 +357,7 @@ bool ECResMan::RIMSource::FinishLoad()
                 ReadRequest *status = continuationStatus;
                 continuationTask = 0;
                 continuationStatus = 0;
-                flag111 = 0;
+                reportsStatus = 0;
                 Manager()->LoadRim(local, asyncLoad, task, status, -1, poolId, d);
             }
         }
@@ -381,7 +381,7 @@ bool ECResMan::RIMSource::FinishLoad()
             done = r == 3;
             continuationTask = 0;
             continuationStatus = 0;
-            flag111 = 0;
+            reportsStatus = 0;
         }
     }
     else
@@ -451,9 +451,9 @@ ECResMan::RIMSource::RIMSource(const ECBase::ECString *path, int prio, unsigned 
     unpackedSize = 0;
     headerFlags = 0;
     asyncLoad = 1;
-    flag10F = 0;
+    running = 0;
     ownsStatusTask = 0;
-    flag111 = 1;
+    reportsStatus = 1;
     file = 0;
     open = true;
 }
@@ -687,9 +687,9 @@ int ECResMan::RIMSource::Execute(float dt)
         if (statusTask)
         {
             statusTask->mutex.Lock(-1);
-            if (flag111 == 1)
+            if (reportsStatus == 1)
                 statusTask->status = status;
-            flag10F = 0;
+            running = 0;
             statusTask->mutex.Unlock();
         }
         EndRun();
