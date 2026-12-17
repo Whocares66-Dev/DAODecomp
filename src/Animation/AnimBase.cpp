@@ -1781,16 +1781,16 @@ bool AnimBase::SetTintMaskColors(Graphics::IRenderableNode *node, TintBlock *tin
     {
         ECBase::ECDynArray<Math::VectorUA4f> values(0);
         values.Reserve(10);
-        values.push_back(tintBlock->Colour(0));
-        values.push_back(tintBlock->Colour(1));
-        values.push_back(tintBlock->Colour(3));
-        values.push_back(tintBlock->Colour(7));
-        values.push_back(tintBlock->Colour(4));
-        values.push_back(tintBlock->Colour(8));
-        values.push_back(tintBlock->Colour(5));
-        values.push_back(tintBlock->Colour(9));
-        values.push_back(tintBlock->Colour(2));
-        values.push_back(tintBlock->Colour(6));
+        values.push_back(tintBlock->diffuseOpacity);
+        values.push_back(tintBlock->specularOpacity);
+        values.push_back(tintBlock->diffuseR);
+        values.push_back(tintBlock->specularR);
+        values.push_back(tintBlock->diffuseG);
+        values.push_back(tintBlock->specularG);
+        values.push_back(tintBlock->diffuseB);
+        values.push_back(tintBlock->specularB);
+        values.push_back(tintBlock->diffuseA);
+        values.push_back(tintBlock->specularA);
         SetVector4Array(node, L"mml_vTintMaskColours", &values);
     }
     return true;

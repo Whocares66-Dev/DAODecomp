@@ -775,20 +775,7 @@ void CCItem::ApplyAllEffectsCallback(CCItem *item)
     item->ApplyAllEffects(0);
 }
 
-// FUNCTION: 0x0069EC70
-TintBlock::TintBlock(const TintBlock &src) : name(src.name)
-{
-    Colour(0) = src.Colour(0);
-    Colour(1) = src.Colour(1);
-    Colour(2) = src.Colour(2);
-    Colour(3) = src.Colour(3);
-    Colour(4) = src.Colour(4);
-    Colour(5) = src.Colour(5);
-    Colour(6) = src.Colour(6);
-    Colour(7) = src.Colour(7);
-    Colour(8) = src.Colour(8);
-    Colour(9) = src.Colour(9);
-}
+// FUNCTION: 0x0069EC70 TintBlock::TintBlock(const TintBlock &)
 
 // FUNCTION: 0x0069ED50
 unsigned char CCCreature::RenderPortrait()
@@ -1128,22 +1115,7 @@ CommandParameterBlock::CommandParameterBlock()
     animationType = 1;
 }
 
-// FUNCTION: 0x0069F6A0
-TintBlock &TintBlock::operator=(const TintBlock &source)
-{
-    name = source.name;
-    Colour(0) = source.Colour(0);
-    Colour(1) = source.Colour(1);
-    Colour(2) = source.Colour(2);
-    Colour(3) = source.Colour(3);
-    Colour(4) = source.Colour(4);
-    Colour(5) = source.Colour(5);
-    Colour(6) = source.Colour(6);
-    Colour(7) = source.Colour(7);
-    Colour(8) = source.Colour(8);
-    Colour(9) = source.Colour(9);
-    return *this;
-}
+// FUNCTION: 0x0069F6A0 TintBlock::operator=
 
 // Compiler-emitted COMDAT: the base destructor of CWalkHitInfo (its constructor 0x006A43F0 emits the vftable).
 // FUNCTION: 0x0069F740 Math::CollisionOutputParameter::~CollisionOutputParameter
@@ -1884,10 +1856,10 @@ void __cdecl ApplyFacialHairColor(CAppearance *appearance, AnimBase *model, cons
         Math::VectorUA4f *v = node->GetMaterialInstance()->GetVector4Parameter(&s_facialHairColourParamName);
         if (v != 0)
         {
-            *v = block->Colour(3);
+            *v = block->diffuseR;
             return;
         }
-        node->GetMaterialInstance()->SetParameter(s_facialHairColourParamName, block->Colour(3), false);
+        node->GetMaterialInstance()->SetParameter(s_facialHairColourParamName, block->diffuseR, false);
     }
 }
 
@@ -6084,19 +6056,19 @@ void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECBase::ECString *
             unsigned int n = arr->size();
             if (n > 1)
             {
-                *arr->At(1) = tintBlock->Colour(3);
+                *arr->At(1) = tintBlock->diffuseR;
             }
             if (n > 2)
             {
-                *arr->At(2) = tintBlock->Colour(4);
+                *arr->At(2) = tintBlock->diffuseG;
             }
             if (n > 3)
             {
-                *arr->At(3) = tintBlock->Colour(5);
+                *arr->At(3) = tintBlock->diffuseB;
             }
             if (n > 4)
             {
-                *arr->At(4) = tintBlock->Colour(2);
+                *arr->At(4) = tintBlock->diffuseA;
             }
         }
     }
@@ -6110,23 +6082,23 @@ static void CopyTintBlockToTintMaskColors(ECBase::ECDynArray<Math::VectorUA4f> *
     unsigned int n = dst->size();
     if (n > 0)
     {
-        float w = tintBlock->Colour(0).w;
+        float w = tintBlock->diffuseOpacity.w;
         (*dst)[0].w = w;
     }
     if (n > 1)
     {
-        float w = tintBlock->Colour(1).w;
+        float w = tintBlock->specularOpacity.w;
         (*dst)[1].w = w;
     }
     if (n > 8)
     {
         Math::VectorUA4f &target = (*dst)[8];
-        target = tintBlock->Colour(2);
+        target = tintBlock->diffuseA;
     }
     if (n > 9)
     {
         Math::VectorUA4f &target = (*dst)[9];
-        target = tintBlock->Colour(6);
+        target = tintBlock->specularA;
     }
 }
 
@@ -11523,12 +11495,12 @@ void __cdecl CCCreature::ApplyHeadMorph(CAppearance *appearance, AnimBase *model
     appearance->CopySkinColor(&blocks[1], &blocks[0]);
     appearance->CopySkinColor(&blocks[2], &blocks[0]);
     appearance->CopySkinColor(&blocks[3], &blocks[0]);
-    blocks[1].Colour(4) = blocks[4].Colour(4);
-    blocks[1].Colour(8) = blocks[4].Colour(8);
-    blocks[1].Colour(0).y = blocks[4].Colour(0).y;
-    blocks[1].Colour(5) = blocks[5].Colour(5);
-    blocks[1].Colour(9) = blocks[5].Colour(9);
-    blocks[1].Colour(0).z = blocks[5].Colour(0).z;
+    blocks[1].diffuseG = blocks[4].diffuseG;
+    blocks[1].specularG = blocks[4].specularG;
+    blocks[1].diffuseOpacity.y = blocks[4].diffuseOpacity.y;
+    blocks[1].diffuseB = blocks[5].diffuseB;
+    blocks[1].specularB = blocks[5].specularB;
+    blocks[1].diffuseOpacity.z = blocks[5].diffuseOpacity.z;
 
     {
         ECString name;
@@ -11537,13 +11509,13 @@ void __cdecl CCCreature::ApplyHeadMorph(CAppearance *appearance, AnimBase *model
         ECBase::ECDynArray<Math::VectorUA4f> *values = node.FindVector4ArrayParameter(&s_tintMaskColoursParamName);
         if (values)
         {
-            blocks[1].Colour(0).x = (*values)[0].x;
-            blocks[1].Colour(0).y = (*values)[0].y;
-            blocks[1].Colour(0).z = (*values)[0].z;
+            blocks[1].diffuseOpacity.x = (*values)[0].x;
+            blocks[1].diffuseOpacity.y = (*values)[0].y;
+            blocks[1].diffuseOpacity.z = (*values)[0].z;
         }
-        blocks[6].Colour(4) = blocks[7].Colour(4);
-        blocks[6].Colour(5) = blocks[8].Colour(5);
-        blocks[6].Colour(2) = blocks[9].Colour(2);
+        blocks[6].diffuseG = blocks[7].diffuseG;
+        blocks[6].diffuseB = blocks[8].diffuseB;
+        blocks[6].diffuseA = blocks[9].diffuseA;
     }
 
     ECString part;

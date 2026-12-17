@@ -393,16 +393,16 @@ bool CAppearance::HeadPartName(ECBase::ECString *out, unsigned char part)
 // FUNCTION: 0x007481A0
 void CAppearance::CopyColors(TintBlock *d, const TintBlock *s)
 {
-    d->Colour(0) = s->Colour(0);
-    d->Colour(1) = s->Colour(1);
-    d->Colour(3) = s->Colour(3);
-    d->Colour(4) = s->Colour(4);
-    d->Colour(5) = s->Colour(5);
-    d->Colour(2) = s->Colour(2);
-    d->Colour(7) = s->Colour(7);
-    d->Colour(8) = s->Colour(8);
-    d->Colour(9) = s->Colour(9);
-    d->Colour(6) = s->Colour(6);
+    d->diffuseOpacity = s->diffuseOpacity;
+    d->specularOpacity = s->specularOpacity;
+    d->diffuseR = s->diffuseR;
+    d->diffuseG = s->diffuseG;
+    d->diffuseB = s->diffuseB;
+    d->diffuseA = s->diffuseA;
+    d->specularR = s->specularR;
+    d->specularG = s->specularG;
+    d->specularB = s->specularB;
+    d->specularA = s->specularA;
 }
 
 // FUNCTION: 0x00748240
@@ -418,9 +418,9 @@ void CAppearance::ClearSlots()
 // FUNCTION: 0x00748280
 TintBlock::TintBlock()
 {
-    Colour(0) = Colour(1) = Math::VectorUA4f::Zero();
-    Colour(2) = Colour(5) = Colour(4) = Colour(3) = Math::VectorUA4f(1.f, 1.f, 1.f, 1.f);
-    Colour(6) = Colour(9) = Colour(8) = Colour(7) = Math::VectorUA4f(1.f, 1.f, 1.f, 1.f);
+    diffuseOpacity = specularOpacity = Math::VectorUA4f::Zero();
+    diffuseA = diffuseB = diffuseG = diffuseR = Math::VectorUA4f(1.f, 1.f, 1.f, 1.f);
+    specularA = specularB = specularG = specularR = Math::VectorUA4f(1.f, 1.f, 1.f, 1.f);
 }
 
 // FUNCTION: 0x00748370
@@ -602,27 +602,27 @@ ECBase::ECString __cdecl TintFile::GetFileNameFromGdaRow(int row, int table)
 // FUNCTION: 0x007488F0
 void CAppearance::CopySkinColor(TintBlock *d, const TintBlock *s)
 {
-    d->Colour(0).w = s->Colour(0).w;
-    d->Colour(1).w = s->Colour(1).w;
-    d->Colour(2) = s->Colour(2);
-    d->Colour(6) = s->Colour(6);
+    d->diffuseOpacity.w = s->diffuseOpacity.w;
+    d->specularOpacity.w = s->specularOpacity.w;
+    d->diffuseA = s->diffuseA;
+    d->specularA = s->specularA;
 }
 
 // FUNCTION: 0x00748930
 void CAppearance::CopyOtherColors(TintBlock *d, const TintBlock *s)
 {
-    d->Colour(0).x = s->Colour(0).x;
-    d->Colour(0).y = s->Colour(0).y;
-    d->Colour(0).z = s->Colour(0).z;
-    d->Colour(1).x = s->Colour(1).x;
-    d->Colour(1).y = s->Colour(1).y;
-    d->Colour(1).z = s->Colour(1).z;
-    d->Colour(3) = s->Colour(3);
-    d->Colour(7) = s->Colour(7);
-    d->Colour(4) = s->Colour(4);
-    d->Colour(8) = s->Colour(8);
-    d->Colour(5) = s->Colour(5);
-    d->Colour(9) = s->Colour(9);
+    d->diffuseOpacity.x = s->diffuseOpacity.x;
+    d->diffuseOpacity.y = s->diffuseOpacity.y;
+    d->diffuseOpacity.z = s->diffuseOpacity.z;
+    d->specularOpacity.x = s->specularOpacity.x;
+    d->specularOpacity.y = s->specularOpacity.y;
+    d->specularOpacity.z = s->specularOpacity.z;
+    d->diffuseR = s->diffuseR;
+    d->specularR = s->specularR;
+    d->diffuseG = s->diffuseG;
+    d->specularG = s->specularG;
+    d->diffuseB = s->diffuseB;
+    d->specularB = s->specularB;
 }
 
 // FUNCTION: 0x007489C0
@@ -940,18 +940,18 @@ bool CAppearance::LoadTint(TintBlock *block, ECBase::ECString *name)
             {
                 Gff4::StructReader reader;
                 view.GetRootStructReader(&reader);
-                ReadTintColour(reader, block->Colour(0), Gff4::FieldId::TintMaskDiffuseOpacity,
+                ReadTintColour(reader, block->diffuseOpacity, Gff4::FieldId::TintMaskDiffuseOpacity,
                                *GraphicsStructures::GetZeroVector4());
-                ReadTintColour(reader, block->Colour(1), Gff4::FieldId::TintMaskSpecularOpacity,
+                ReadTintColour(reader, block->specularOpacity, Gff4::FieldId::TintMaskSpecularOpacity,
                                *GraphicsStructures::GetZeroVector4());
-                ReadTintColour(reader, block->Colour(3), Gff4::FieldId::TintMaskDiffuseR);
-                ReadTintColour(reader, block->Colour(4), Gff4::FieldId::TintMaskDiffuseG);
-                ReadTintColour(reader, block->Colour(5), Gff4::FieldId::TintMaskDiffuseB);
-                ReadTintColour(reader, block->Colour(2), Gff4::FieldId::TintMaskDiffuseA);
-                ReadTintColour(reader, block->Colour(7), Gff4::FieldId::TintMaskSpecularR);
-                ReadTintColour(reader, block->Colour(8), Gff4::FieldId::TintMaskSpecularG);
-                ReadTintColour(reader, block->Colour(9), Gff4::FieldId::TintMaskSpecularB);
-                ReadTintColour(reader, block->Colour(6), Gff4::FieldId::TintMaskSpecularA);
+                ReadTintColour(reader, block->diffuseR, Gff4::FieldId::TintMaskDiffuseR);
+                ReadTintColour(reader, block->diffuseG, Gff4::FieldId::TintMaskDiffuseG);
+                ReadTintColour(reader, block->diffuseB, Gff4::FieldId::TintMaskDiffuseB);
+                ReadTintColour(reader, block->diffuseA, Gff4::FieldId::TintMaskDiffuseA);
+                ReadTintColour(reader, block->specularR, Gff4::FieldId::TintMaskSpecularR);
+                ReadTintColour(reader, block->specularG, Gff4::FieldId::TintMaskSpecularG);
+                ReadTintColour(reader, block->specularB, Gff4::FieldId::TintMaskSpecularB);
+                ReadTintColour(reader, block->specularA, Gff4::FieldId::TintMaskSpecularA);
                 return true;
             }
         }
