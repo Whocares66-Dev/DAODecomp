@@ -14,9 +14,6 @@
 
 namespace Multithreading
 {
-// Morph CopyFrom (0x004F71A0) is instantiated in MaterialObjectManager.cpp.
-extern template void SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
-    const SynchSafePointer<GraphicsStructures::Morph> &);
 
 // FUNCTION: 0x00534A70 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer
 template SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer(GraphicsStructures::Morph *);

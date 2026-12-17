@@ -21,8 +21,6 @@
 #include "Gff4/FieldTypeCode.h"
 #include "Game/ScriptConstants.h"
 
-extern template GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get() const;
-
 extern CRules *g_rules;
 
 extern CClientOptions *g_ClientOptions;
