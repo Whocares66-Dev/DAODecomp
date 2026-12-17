@@ -979,6 +979,12 @@ Not explained:
   bytes against 26.
   A plain parameter (same body, one expression, a named `Method` local, a named adjusted receiver): 26 bytes with 17
   differing; the exe loads both arguments before it forms the receiver.
+- AriesConnection.h `__forceinline AriesConnection(int)`: with a class `operator new` allocating through the FESL
+  allocator (the counterpart of its `operator delete`) and `return new AriesConnection(size);` in FUN_00426D60
+  0x00426D60, the plain constructor expands and FUN_00426D60 matches; the added declaration flips the tie in
+  FUN_004365F0 (ConnectionManagerImpl.cpp, 8 bytes differ).
+- TagArchive.cpp `__forceinline ReadBigEndian16` / `ReadBigEndian32`: ReadBigEndian16 written in place in
+  ReadUInt16 0x00436AE0 gives 155 bytes against 147.
 
 ## src/ThirdParty_Scaleform
 
@@ -993,6 +999,8 @@ Shared header or class:
   line (0x00913500) where ProcessLoadXML / ProcessLoadCSS inline it. A plain block-local LocationInfo, with or without
   the pragma, a nested block for the file name, and `GPtr<GFile> pfile = *OpenFile(...)` all inline the destructor
   (356 bytes against 309).
+- GFxTextField.cpp `__forceinline RestoreLinkText` (one call): written in place, ApplyLinkStyle 0x00925E10 is 980 bytes
+  against 972 (`ebx` and `ebp` swap roles: the zero register is set up before the `switch` instead of after).
 
 ## src/Video
 
@@ -1039,9 +1047,13 @@ Helpers the exe expands:
   three call sites), `WriteObjectList` (six) and `LoadTrigger` (two, with different `gff` / `handle` arguments) are
   helpers the exe expands at every site and stay.
 - CCModule.cpp `__forceinline SavePlacementString` constructors, `ReadAreaList`: WriteToSave is 458 bytes against 1029,
-  ReadCifAreaLists 1292 against 1397 without them.
+  ReadCifAreaLists 1292 against 1397 without them. `Gff4::ReadListField(area, FindField(...))` in place of
+  ReadAreaList: 1391 against 1397.
 - CRoom.cpp `__forceinline TakeObject`, `CopyRoomList`: TakeInObjects 237 bytes against 430, LoadRml 1603 against 1887.
-- ChunkTile.cpp `__forceinline ReadScatterList`: LoadRml 0x005CEA80 is 641 bytes against 737.
+  TakeObject written in place (its one call): TakeInObjects 410 against 430; the exe materialises the helper's bool
+  (`setne al; cmp al,1` ... `test al,al`).
+- ChunkTile.cpp `__forceinline ReadScatterList`: LoadRml 0x005CEA80 is 641 bytes against 737. Either
+  `Gff4::ReadListField` overload in its place: 732 against 737 (`this` spilled early, other register choice).
 - IAreaLayout.cpp `__forceinline ReadByteField`: IAreaLayout::Load 0x005D1290 is 2743 bytes against 2734.
 
 Not explained:
@@ -1078,6 +1090,30 @@ Not explained:
 - CBWCXor.h `__forceinline XorInPlace`, `XorBuffer`: as plain `inline` both are called (Encrypt 0x004EEF80 is 5 bytes
   against 95, EncryptInPlace 0x004EEFE0 5 against 81). Each has two callers (Encrypt / Decrypt and the two in-place
   members, folded to one address each).
+- Bezier.h `__forceinline CubicCoordinate`: plain inline is called at both sites (Bezier::SolveParameter 0x007CCDF0 167
+  bytes against 247 inside its `while`, ValueAt 0x007CCEF0 39 against 152 at weight 1).
+- GUI/ExternalReturnValue.h `__forceinline SetExternalReturnValue` (ten calls in GuiCommands.cpp and GuiFSCommand.cpp):
+  plain inline is called at every site (e.g. GuiExternal::IgnoreItemRequirements 0x00713F00 110 bytes against 211).
+- AppearanceCache.h, ProjectileCache.h, VisualEffectCache.h `__forceinline` constructors: plain, each dynamic
+  initializer calls the constructor (22 bytes against 132).
+- GraphicsStructures/ParticleColor.h `__forceinline PackScaledColor`: plain, called in the sprite fills
+  (ObjectNodeEmitterSpriteLinked<SpriteParticle>::Fill 0x005850E0 1748 bytes against 1869, FillSplats 549 against 622).
+- GraphicsStructures/NodeAttachDependency.h `__forceinline` constructor: plain, AttachEmitterTargetToObjectNode 0x00543660
+  is 219 bytes against 227.
+- Renderer/FBEffectRequest.h `__forceinline ~FBEffectRequest`: plain, ProcessFBEffectRequests 0x004578D0 433 bytes
+  against 455.
+- Gff4/BlockRefScalarSetters.h `inline __declspec(noinline) SetUInt8` (0x00478340): plain inline expands it in
+  Journal::WriteToSave 0x006ED770 (3296 bytes against 2958).
+- General/SafePointer.h `__declspec(noinline) Get`: defined below the class as a non-inline template member,
+  `_Unguarded_partition<LightSlot **>` 0x0046A860 in LightState.cpp is 594 bytes against 562.
+- Map.h `__forceinline Key`: plain, CreatureAbilities::NextFreeQuickslot 0x0062AD80 leaves calls (419 bytes against
+  463); that function's hand-copied cursor loop is the suspect.
+- Core/PointerArrayOps.h `inline __declspec(noinline) PointerArray::Free`: a plain definition in ChunkManager.cpp at
+  0x005C8650 (its unit in the exe) matches there, but MeleeRing.cpp without the inline body (it then calls the
+  declaration) changes NearestUsableRing 0x007CC1A0 (278 bytes against 267) and ClaimNearest 0x007CC5B0 (284 against
+  296).
+- WorldMap.cpp `extern template __declspec(noalias) pair<list<ECString>::iterator, bool>::pair()` (the list cursor,
+  0x005389F0): without `noalias` LoadMapResources 0x00701990 is 629 bytes against 631, without the line 632.
 
 ## Fesl member-pointer model (`#pragma pointers_to_members(full_generality, multiple_inheritance)`)
 
