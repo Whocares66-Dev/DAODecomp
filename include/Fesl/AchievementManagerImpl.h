@@ -83,7 +83,7 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     // 0x00437C20: unless state is 3, resets every group definition's unk60 (-1) and unk64 (0).
     void FUN_00437C20(int unused);
     void FUN_00441B90(TxnPacket *response, int unused); // 0x00441B90
-    void FUN_00441FE0();                                // 0x00441FE0
+    void GetAchievementGroupDefinitions();              // 0x00441FE0
     void FUN_00442090(TxnPacket *response, int unused); // 0x00442090
 
     AchievementGroupEntry *FindGroup(const char *group);               // 0x00439C00
@@ -93,16 +93,16 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     void FUN_00441330(const AchievementDefinitionEntry &entry);        // 0x00441330
     void UpsertEntry(const AchievementDefinitionEntry &entry);         // 0x0043D000
 
-    void FUN_0043BBD0(TxnPacket *response, int unused);     // 0x0043BBD0
-    void FUN_0043C940(TxnPacket *, AchievementGrantList *); // 0x0043C940
-    void FUN_0043D0E0(TxnPacket *response, int unused);     // 0x0043D0E0
-    void FUN_0043AF50(TxnPacket *response, int unused);     // 0x0043AF50
-    void FUN_0043B6F0();                                    // 0x0043B6F0
-    void RebuildGroupList();                                // 0x0043FB30
-    void FUN_0043B390();                                    // 0x0043B390
-    void FUN_0043B9A0(TxnPacket *response, int unused);     // 0x0043B9A0
-    void FUN_0043D390(TxnPacket *, AchievementGrantList *); // 0x0043D390
-    void FUN_0043DA00(TxnPacket *response, int unused);     // 0x0043DA00
+    void FUN_0043BBD0(TxnPacket *response, int unused);              // 0x0043BBD0
+    void FUN_0043C940(TxnPacket *, AchievementGrantList *);          // 0x0043C940
+    void FUN_0043D0E0(TxnPacket *response, int unused);              // 0x0043D0E0
+    void FUN_0043AF50(TxnPacket *response, int unused);              // 0x0043AF50
+    void FUN_0043B6F0();                                             // 0x0043B6F0
+    void RebuildGroupList();                                         // 0x0043FB30
+    void FUN_0043B390();                                             // 0x0043B390
+    void FUN_0043B9A0(TxnPacket *response, int unused);              // 0x0043B9A0
+    void FUN_0043D390(TxnPacket *, AchievementGrantList *);          // 0x0043D390
+    void OnAchievementStatusChange(TxnPacket *response, int unused); // 0x0043DA00
 
     static void *operator new(size_t size)
     {

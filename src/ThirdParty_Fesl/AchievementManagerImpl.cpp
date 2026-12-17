@@ -2146,7 +2146,7 @@ void AchievementManagerImpl::UnsetAchievements(const AchievementService::Owner *
 
 // Applies server changes and dispatches notifications for added and removed records.
 // FUNCTION: 0x0043DA00
-void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
+void AchievementManagerImpl::OnAchievementStatusChange(TxnPacket *input, int)
 {
     if (input->HasError())
         return;
@@ -3311,7 +3311,7 @@ void AchievementManagerImpl::vf04()
 
 } // namespace Fesl
 // FUNCTION: 0x00441FE0
-void Fesl::AchievementManagerImpl::FUN_00441FE0()
+void Fesl::AchievementManagerImpl::GetAchievementGroupDefinitions()
 {
     char buffer[128];
     TxnPacket fields(buffer, 128);
@@ -3332,7 +3332,7 @@ void AchievementManagerImpl::FUN_00442090(TxnPacket *response, int)
 {
     if (!response->HasError())
     {
-        FUN_00441FE0();
+        GetAchievementGroupDefinitions();
         return;
     }
     state = 5;
@@ -3349,7 +3349,7 @@ void Fesl::AchievementManagerImpl::vf10()
 {
     {
         typedef void (AchievementManagerImpl::*CallbackMethod)(TxnPacket *, int);
-        CallbackMethod m = &AchievementManagerImpl::FUN_0043DA00;
+        CallbackMethod m = &AchievementManagerImpl::OnAchievementStatusChange;
         Transactor *request = serviceHub->GetService1()->vf00();
         {
             MemberCallback cb(this, m);
@@ -3373,5 +3373,5 @@ void Fesl::AchievementManagerImpl::vf10()
             return;
         }
     }
-    FUN_00441FE0();
+    GetAchievementGroupDefinitions();
 }
