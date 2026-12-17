@@ -108,6 +108,15 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
     // 0x004303C0: an unsolicited reply for id (or the active transaction, or a new one).
     bool FUN_004303C0(Fesl::TxnPacket *packet, int id);
 
+    static void *operator new(size_t size)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            return DAT_00C1D9E0->vf07_Allocate(size, 0);
+        return malloc(size);
+    }
+
     // The scalar deleting destructor 0x0042FB40 frees through the FESL allocator.
     static void operator delete(void *p)
     {

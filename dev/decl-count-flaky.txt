@@ -235,3 +235,10 @@
 #   does not use (--at top then k = 0-15 17-21 51-63).
 # 2026-12-17. TransactorImpl's SendRequest and QueueMemberError templates defined below the class without noinline:
 #   0x004365F0 stays inside its window (--at top k = 0 2-6 36-63 after; one more declaration in front of it loses it).
+# 2026-12-17. Class operator new through the FESL allocator (the counterpart of each class's operator delete) at
+#   every allocation site, weights in ConnectionManagerImpl.cpp's count: RegisteredService, TransactorImpl,
+#   TelemetryManagerImpl, TitleParametersImpl, ServiceHubImpl and TransactionPayload 5 each, HubService 1 (with
+#   SystemService's own one gone), ConnectionStateNotifier 2, UserManagerImpl, CountryTable and TextList 3 each;
+#   HostResolverImpl.h and AchievementManagerImpl.h are outside its closure. 0x004365F0 matches at k = 0 2-6 36-63
+#   (--at top), so no single class may follow another from 0-6 to 36 or more: the six weight-5 classes go in one
+#   change (window offset 6 -> 36), all thirteen together are 42.

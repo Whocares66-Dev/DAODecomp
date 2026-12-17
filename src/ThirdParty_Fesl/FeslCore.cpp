@@ -5367,36 +5367,31 @@ void TitleInfoImpl::Dump() const
 // FUNCTION: 0x004241F0
 void ServiceRegistrar::RegisterCoreServices()
 {
-    void *memory = FeslAllocImpl(sizeof(CoreServicesRegistration));
-    FUN_0041F530(memory ? new (memory) CoreServicesRegistration : 0);
+    FUN_0041F530(new CoreServicesRegistration);
 }
 
 // FUNCTION: 0x00424260
 void ServiceRegistrar::RegisterGameSummaryService()
 {
-    void *memory = FeslAllocImpl(sizeof(GameSummaryServiceRegistration));
-    FUN_0041F530(memory ? new (memory) GameSummaryServiceRegistration : 0);
+    FUN_0041F530(new GameSummaryServiceRegistration);
 }
 
 // FUNCTION: 0x004242D0
 void ServiceRegistrar::RegisterRankingService()
 {
-    void *memory = FeslAllocImpl(sizeof(RankingServiceRegistration));
-    FUN_0041F530(memory ? new (memory) RankingServiceRegistration : 0);
+    FUN_0041F530(new RankingServiceRegistration);
 }
 
 // FUNCTION: 0x00424340
 void ServiceRegistrar::RegisterAchievementManager()
 {
-    void *memory = FeslAllocImpl(sizeof(AchievementManagerRegistration));
-    FUN_0041F4A0(memory ? new (memory) AchievementManagerRegistration : 0);
+    FUN_0041F4A0(new AchievementManagerRegistration);
 }
 
 // FUNCTION: 0x004243B0
 void ServiceRegistrar::RegisterTelemetryManager()
 {
-    void *memory = FeslAllocImpl(sizeof(TelemetryManagerRegistration));
-    FUN_0041F4A0(memory ? new (memory) TelemetryManagerRegistration : 0);
+    FUN_0041F4A0(new TelemetryManagerRegistration);
 }
 
 // FUNCTION: 0x00424420
@@ -5702,8 +5697,7 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
     Fesl::TransactionPayload *block = req->block;
     if (!block)
     {
-        void *memory = FeslAllocImpl(sizeof(Fesl::TransactionPayload));
-        block = memory ? new (memory) Fesl::TransactionPayload : 0;
+        block = new Fesl::TransactionPayload;
         req->block = block;
         block->expectedSize = transactionTransport->vf24(msg);
         block->data = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(block->expectedSize + 4, 1));
@@ -8882,8 +8876,7 @@ void AchievementManagerRegistration::Initialize()
 void TelemetryManagerRegistration::Initialize()
 {
     ServiceHubImpl *hub = DAT_00C1D9E4;
-    void *memory = FeslAllocImpl(sizeof(TelemetryManagerImpl));
-    DAT_00C1D9E4->managers[7] = memory ? new (memory) TelemetryManagerImpl(hub) : 0;
+    DAT_00C1D9E4->managers[7] = new TelemetryManagerImpl(hub);
 }
 
 } // namespace Fesl
@@ -10813,11 +10806,7 @@ void FUN_0042E130()
 {
     if (!DAT_00C1DA08)
     {
-        void *memory = FeslAllocImpl(sizeof(Fesl::TitleParametersImpl));
-        if (memory)
-            DAT_00C1DA08 = new (memory) Fesl::TitleParametersImpl;
-        else
-            DAT_00C1DA08 = 0;
+        DAT_00C1DA08 = new Fesl::TitleParametersImpl;
     }
 }
 
@@ -11471,8 +11460,7 @@ void ServiceHubImpl::InitializeTransport()
     hostResolver = FUN_00428400(this);
     feslConnection = FUN_00426D60(DAT_00C1DA08->GetFrameworkParameters()->GetPacketFragmentationSize());
     feslConnection->SetTimeout(0);
-    void *mem = FeslAllocImpl(sizeof(TransactorImpl));
-    TransactorImpl *transactor = mem ? new (mem) TransactorImpl(this) : 0;
+    TransactorImpl *transactor = new TransactorImpl(this);
     feslTransactor = transactor;
     feslConnection->SetListener(transactor);
     feslTransactor->transport = feslConnection;
@@ -11487,8 +11475,7 @@ void ServiceHubImpl::FUN_00430100()
         return;
     theaterConnection = FUN_00426D60(0x1fa0);
     theaterConnection->SetTimeout(0);
-    void *p = FeslAllocImpl(sizeof(TransactorImpl));
-    theaterTransactor = p ? new (p) TransactorImpl(this) : 0;
+    theaterTransactor = new TransactorImpl(this);
     theaterConnection->SetListener(theaterTransactor);
     theaterTransactor->transport = theaterConnection;
     theaterTransactor->transactionTransport = &DAT_00BF1DE0;
@@ -11766,11 +11753,7 @@ ServiceHubImpl *FUN_00430B10()
 {
     if (!DAT_00C1D9E4)
     {
-        void *memory = FeslAllocImpl(sizeof(ServiceHubImpl));
-        if (memory)
-            DAT_00C1D9E4 = new (memory) ServiceHubImpl;
-        else
-            DAT_00C1D9E4 = 0;
+        DAT_00C1D9E4 = new ServiceHubImpl;
     }
     return DAT_00C1D9E4;
 }

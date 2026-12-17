@@ -74,6 +74,15 @@ class TelemetryManagerImpl : public ManagerBase, public IdleListener, public Con
     void FUN_0041E610(int type, int key, float value); // 0x0041E610
     void ReportSystemInfo();                           // 0x00423840
 
+    static void *operator new(size_t size)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            return DAT_00C1D9E0->vf07_Allocate(size, 0);
+        return malloc(size);
+    }
+
     // The scalar deleting destructor (0x004236A0) frees through the FESL allocator.
     static void operator delete(void *memory)
     {
