@@ -45,7 +45,7 @@ class LockerManager
     void FinishDownload(LockerTransfer *locker, int result);  // 0x00493850
     DirectoryEntry GetDirectoryEntry(ECBase::ECString *name); // 0x004923A0
     LockerManager();                                          // 0x004940A0
-    int QueueCleanup(DirtySDK::LockerApiRef **locker);        // 0x004954D0
+    int QueueLockerCleanup(DirtySDK::LockerApiRef **locker);  // 0x004954D0
     bool QueueUpload(LockerUploadRequest req);                // 0x00494400
     int ReadChunk(LockerTransfer *transfer, int count);       // 0x00491960
     void ShowTransferProgress(LockerTransfer *transfer, DirtySDK::LockerFile *unused,

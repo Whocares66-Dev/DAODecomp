@@ -773,7 +773,7 @@ bool LockerManager::StartUpload()
 }
 
 // FUNCTION: 0x004954D0
-int LockerManager::QueueCleanup(DirtySDK::LockerApiRef **locker)
+int LockerManager::QueueLockerCleanup(DirtySDK::LockerApiRef **locker)
 {
     DirtySDK::LockerDirectory *directory = locker != 0 && *locker != 0 ? DirtySDK::LockerApiGetDirectory(*locker) : 0;
     int result = 0;
@@ -1097,7 +1097,7 @@ void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, Di
         if (!cleanupQueued)
         {
             cleanupQueued = true;
-            QueueCleanup(&locker->api);
+            QueueLockerCleanup(&locker->api);
         }
         if (currentOperation == 4)
         {
