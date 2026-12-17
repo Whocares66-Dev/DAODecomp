@@ -222,14 +222,12 @@ void EC::ChunkManager::RemakeTreeBounds()
 }
 
 // FUNCTION: 0x005C8600
-void Core::PointerArray::DeleteAll()
+template <> void FixedArray<IRoomLayout *>::DeleteElements()
 {
-    // All four callers pass IAreaLayout::rooms. The destructor can change the data pointer.
-    FixedArray<IRoomLayout *> &rooms = static_cast<FixedArray<IRoomLayout *> &>(*this);
-    for (unsigned int index = 0; index < count; ++index)
+    for (unsigned int i = 0; i < count; ++i)
     {
-        delete rooms.Data()[index];
-        rooms.Data()[index] = 0;
+        delete Data()[i];
+        Data()[i] = 0;
     }
 }
 
@@ -282,7 +280,7 @@ void EC::ChunkManager::Unload()
                 scene->RemoveLayoutObjects(rooms[i]);
             }
         }
-        rooms.DeleteAll();
+        rooms.DeleteElements();
         if (speedTreeLibrary != 0)
         {
             delete speedTreeLibrary;
@@ -524,7 +522,7 @@ void EC::ChunkManager::LoadInteriorRooms()
     {
         if (rooms.count > 0)
         {
-            rooms.DeleteAll();
+            rooms.DeleteElements();
         }
         rooms.Resize(count);
         for (unsigned int key = 0; key < count; ++key)

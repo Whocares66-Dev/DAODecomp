@@ -20,7 +20,7 @@ template <class T> class FixedArray : public Core::PointerArray
     // storage freed; ret 4.
     void Copy(const FixedArray &source, unsigned int count); // 0x00750FD0 (unsigned int)
     void Resize(unsigned int count);
-    // deletes each element and clears its slot (0x0074D470, <Pathfinding::AreaGridEntry*>)
+    // deletes each element and clears its slot (0x0074D470 <Pathfinding::AreaGridEntry*>, 0x005C8600 <IRoomLayout*>)
     void DeleteElements();
 
     T *Data() const

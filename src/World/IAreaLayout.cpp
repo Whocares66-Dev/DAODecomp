@@ -59,7 +59,7 @@ IRoomLayout *IAreaLayout::GetLayoutChunk()
 void IAreaLayout::Clear()
 {
     if (rooms.Size() > 0)
-        rooms.DeleteAll();
+        rooms.DeleteElements();
     if (treeControllers)
     {
         delete[] treeControllers;
@@ -516,7 +516,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int areaId)
         Gff4::ListReader list = ReadRoomList(reader);
         unsigned int count = Gff4::ListCount(list);
         if (rooms.Size() > 0)
-            rooms.DeleteAll();
+            rooms.DeleteElements();
         rooms.Resize(count);
         if (count > 0)
         {
