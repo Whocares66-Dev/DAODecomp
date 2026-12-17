@@ -451,23 +451,12 @@ int FxCompiledFaceGraph::FindNodeIndex(FxName &name)
     return static_cast<int>(index);
 }
 
-// FUNCTION: 0x00A1AB80
-void FUN_00A1AB80(FxCompiledFaceGraphLink *first, FxCompiledFaceGraphLink *end)
-{
-    if (first != end)
-    {
-        do
-        {
-            if (first)
-                first->FxCompiledFaceGraphLink::~FxCompiledFaceGraphLink();
-            ++first;
-        } while (first != end);
-    }
-}
+// FUNCTION: 0x00A1AB80 OC3Ent::Face::FxArray<OC3Ent::Face::FxCompiledFaceGraphLink>::DestroyRange
+template void FxArray<FxCompiledFaceGraphLink>::DestroyRange(FxCompiledFaceGraphLink *, FxCompiledFaceGraphLink *);
 
 FxArrayStorage<FxCompiledFaceGraphLink>::~FxArrayStorage()
 {
-    FUN_00A1AB80(data, data + count);
+    FxArray<FxCompiledFaceGraphLink>::DestroyRange(data, data + count);
     FxFree(data, capacity * sizeof(*data));
     data = 0;
     count = 0;

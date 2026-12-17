@@ -33,8 +33,6 @@ struct FxCompiledFaceGraphLink
     FxArray<float> params;  // +0x08
 };
 
-void FUN_00A1AB80(FxCompiledFaceGraphLink *first, FxCompiledFaceGraphLink *end);
-
 // Array storage owns the constructed links during copy construction and growth.
 template <> struct FxArrayStorage<FxCompiledFaceGraphLink> : public FxArrayFields<FxCompiledFaceGraphLink>
 {
