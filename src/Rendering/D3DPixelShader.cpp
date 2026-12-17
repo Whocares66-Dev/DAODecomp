@@ -12,8 +12,6 @@
 #include "Graphics/Shader.h"
 #include <d3d9.h>
 
-extern template D3DDriver::ShaderMember ECBase::ECDynArray<D3DDriver::ShaderMember>::s_default;
-
 static inline void CopyColumn(unsigned *dst, const unsigned **source, unsigned column)
 {
     dst[0] = (*source)[column];

@@ -20,9 +20,6 @@ typedef ECBase::ECDynArray<BlueprintPointer> BlueprintParts;
 
 // GOG calls the list's push_back out of line (0x0054B3E0).
 
-// ObjectNodeEmitterGroup.cpp emits the emitter-array clear operation.
-extern template void ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::Clear(bool);
-
 // Object.cpp instantiates erase (0x0057A680) and resize (0x0054C920).
 extern template std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator, iterator);
 

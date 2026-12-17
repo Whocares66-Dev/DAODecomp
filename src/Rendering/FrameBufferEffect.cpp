@@ -50,9 +50,6 @@ typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
-extern template void ECBase::ECDynArray<Renderer::FrameBufferEffect *>::RemoveAt(unsigned int);
-extern template ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ECDynArray(unsigned int);
-
 namespace Renderer
 {
 extern float g_effectDeltaTime;

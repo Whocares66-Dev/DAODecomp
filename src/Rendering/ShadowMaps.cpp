@@ -29,9 +29,6 @@
 #include "Renderer/IUmbraRenderer.h"
 #include "Renderer/FBIRunSemantic.h"
 
-// EclipseUmbraCommander emits this same node-array specialization.
-extern template void ECBase::ECDynArray<Graphics::IRenderableNode *>::Clear(bool);
-
 Renderer::IPartitionUmbraCommander *g_pIPartitionUmbraCommander;
 
 extern int g_graphicsDetailLevel;
