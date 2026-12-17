@@ -259,7 +259,7 @@ void ECLog::Log(ECLog *log, const wchar_t *file, int line, unsigned short level,
 void ECLog::LogNoFlush(ECLog *log, const wchar_t *file, int line, int level, const wchar_t *fmt, ...)
 {
     ECLog *self = log;
-    unsigned short ch = (unsigned short)level;
+    unsigned short ch = level;
     if (ch <= 0x30 && self->channelEnabled[(short)ch] != 0)
     {
         self->lock->Lock(-1);

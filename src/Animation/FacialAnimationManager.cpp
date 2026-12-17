@@ -386,7 +386,7 @@ int FacialAnimation::FacialAnimationBlueprint::GetBoneIndex(ECBase::ECString *na
     {
         return -1;
     }
-    return static_cast<int>(r.first->second);
+    return r.first->second;
 }
 
 // FUNCTION: 0x0084D720

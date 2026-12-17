@@ -784,7 +784,7 @@ void PartyTactics::Save(Gff4::BlockRef *gffStruct)
                     {
                         do
                         {
-                            byteValue = static_cast<unsigned char>((*pv)[j].Get());
+                            byteValue = (*pv)[j].Get();
                             presetIds.SetListUInt8(j, byteValue);
                             ++j;
                         } while (j < count);

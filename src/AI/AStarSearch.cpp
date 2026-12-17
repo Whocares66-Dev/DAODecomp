@@ -96,8 +96,8 @@ void Pathfinding::AStarSearch::HeapSiftUp(unsigned short index)
 void Pathfinding::AStarSearch::HeapSiftDown(unsigned short index)
 {
     IsWorse isWorse;
-    const unsigned short left = static_cast<unsigned short>(index * 2 + 1);
-    const unsigned short right = static_cast<unsigned short>(index * 2 + 2);
+    const unsigned short left = index * 2 + 1;
+    const unsigned short right = index * 2 + 2;
     if (left >= heap.size())
     {
         nodes[heap[index]].heapIndex = index;
@@ -173,7 +173,7 @@ void Pathfinding::AStarSearch::HeapPush(const Quad &input)
     nodes[key] = Node(input, kAStarClosedHeapIndex);
     key = input.id;
     heap.push_back(key);
-    HeapSiftUp(static_cast<unsigned short>(heap.size() - 1));
+    HeapSiftUp(heap.size() - 1);
 }
 
 // FUNCTION: 0x00A53290

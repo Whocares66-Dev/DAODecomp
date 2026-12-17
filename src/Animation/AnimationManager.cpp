@@ -117,7 +117,7 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
                 for (unsigned int i = 0; i < Gff4::ListCount(list); ++i)
                 {
                     element = list.GetStructElement(i);
-                    if (ReadDwordAt(&element, 1, 0) == static_cast<unsigned int>(eventId))
+                    if (ReadDwordAt(&element, 1, 0) == eventId)
                     {
                         return ReadDoubleAt(&element, 0, 0.0);
                     }
@@ -354,7 +354,7 @@ void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<An
     AnimationEvent *event = *events.GetFirst(&found);
     while (found.second == true)
     {
-        if (event != 0 && event->owner == static_cast<unsigned int>(owner))
+        if (event != 0 && event->owner == owner)
         {
             ECBase::AssignCursor(key, found);
             AnimationEvent *next = *events.GetNext_0xC(&found);

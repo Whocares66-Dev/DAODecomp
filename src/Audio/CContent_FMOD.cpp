@@ -1591,7 +1591,7 @@ bool EclipsePrivate::CContent_FMOD::SetPlaybackPositionMs(unsigned long long ms)
         FMOD::ChannelGroup *group;
         if (event->getChannelGroup(&group) == FMOD_OK && group != 0)
         {
-            return SetChannelGroupPositionMs(group, (unsigned int)ms);
+            return SetChannelGroupPositionMs(group, ms);
         }
     }
     return false;

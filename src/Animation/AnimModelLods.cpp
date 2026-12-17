@@ -359,7 +359,7 @@ void AnimModelLods::PollLoads()
             if ((*p)->Poll(&model))
             {
                 bool kept = false;
-                unsigned char f1 = (unsigned char)(((*p)->flags >> 1) & 1);
+                unsigned char f1 = ((*p)->flags >> 1) & 1;
                 if (f1 != 0)
                 {
                     kept = true;
@@ -372,7 +372,7 @@ void AnimModelLods::PollLoads()
                     pendingModel = model;
                     ActivatePendingModel(0, level);
                 }
-                unsigned char f2 = (unsigned char)(((*p)->flags >> 2) & 1);
+                unsigned char f2 = ((*p)->flags >> 2) & 1;
                 if (f2 != 0)
                 {
                     LodModelMap &models = mapA.entries;

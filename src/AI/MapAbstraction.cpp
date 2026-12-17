@@ -245,8 +245,7 @@ void Pathfinding::MapAbstraction::OverrideEntrancePlace(int block, int entrance,
     place.index = block;
     place.entrance = entrance;
     place.place = memory[BlockOffset(block) + entrance * 2];
-    memory[BlockOffset(block) + entrance * 2] =
-        static_cast<unsigned char>(row % blockSize * blockSize + column % blockSize);
+    memory[BlockOffset(block) + entrance * 2] = row % blockSize * blockSize + column % blockSize;
     savedPlaces.push_back(place);
 }
 
@@ -271,7 +270,7 @@ void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int
     // Each coordinate occupies four bits of the packed entrance cell.
     column = SuperCellCoordinate(column, blockSize + blockSize);
     row = SuperCellCoordinate(row, blockSize + blockSize);
-    memory[BlockOffset(index) + entranceOffset] = static_cast<unsigned char>((row & 0xf) | (column << 4));
+    memory[BlockOffset(index) + entranceOffset] = (row & 0xf) | (column << 4);
 }
 
 // FUNCTION: 0x00A4A9F0
@@ -311,7 +310,7 @@ Pathfinding::AStarSearch::~AStarSearch() throw()
 
 static inline void AppendNeighbour(std::vector<EdgeRef> *out, EdgeRef &entry, int block)
 {
-    entry.block = static_cast<unsigned short>(block);
+    entry.block = block;
     out->push_back(entry);
 }
 

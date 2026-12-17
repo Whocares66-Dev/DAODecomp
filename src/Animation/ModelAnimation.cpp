@@ -271,7 +271,7 @@ int Animation::ModelAnimation::FindEventIndex(double t)
         const double eventTime = ReadDoubleAt(&element, 0, 0.0);
         if (t > eventTime)
         {
-            result = static_cast<int>(i);
+            result = i;
         }
         else
         {

@@ -23,7 +23,7 @@ void Animation::KeyTrack::FindKeyPair(void *key0, void *key1, float *blend, unsi
     {
         if (time > *current)
         {
-            idx = (unsigned short)(count - 1);
+            idx = count - 1;
             previous = current;
             current = Key(idx);
         }

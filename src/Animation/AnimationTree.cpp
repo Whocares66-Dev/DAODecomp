@@ -30,7 +30,7 @@ void ModelAnimationTree::Entry::Advance(double dt, unsigned int flags)
     {
         int step = static_cast<int>(rate * dt);
         int position = static_cast<unsigned short>(step) + playhead;
-        const unsigned char loopFlags = static_cast<unsigned char>(~flags);
+        const unsigned char loopFlags = ~flags;
         if (loopFlags & 1)
             position = (position + 0x10000) % 0x10000;
         else
@@ -39,7 +39,7 @@ void ModelAnimationTree::Entry::Advance(double dt, unsigned int flags)
             if (position >= 0xffff)
                 position = 0xffff;
         }
-        playhead = static_cast<unsigned short>(position);
+        playhead = position;
     }
 }
 

@@ -260,9 +260,9 @@ void MapAbstractionBuilder::EncodeFirstLevel(std::vector<Block> *table, std::vec
         bytes->resize(bytes->size() + counts[block] * 2 + edgeTotal + counts[block], 0);
 
         unsigned edgeCount = 0;
-        (*table)[block].entranceCount = static_cast<unsigned char>(counts[block]);
+        (*table)[block].entranceCount = counts[block];
         offset += counts[block];
-        (*table)[block].offset = static_cast<unsigned short>(offset);
+        (*table)[block].offset = offset;
 
         int region = 0;
         unsigned centre = offset, back = centre - 1;
@@ -541,8 +541,8 @@ void MapAbstractionBuilder::EncodeSuperLevel(MapAbstraction *map, std::vector<in
         int start = cursor;
         int count = (*counts)[block];
         cursor += count * 2;
-        (*table)[block + tableCount].offset = static_cast<unsigned short>(start);
-        (*table)[block + tableCount].entranceCount = static_cast<unsigned char>((*counts)[block]);
+        (*table)[block + tableCount].offset = start;
+        (*table)[block + tableCount].entranceCount = (*counts)[block];
 
         int pos = start;
         for (int i = 0; i < (*counts)[block]; ++i, pos += 2)
@@ -696,8 +696,8 @@ void MapAbstractionBuilder::BuildSuperLevelFromComponents(std::vector<Block> *ta
             if (!((visited[block] >> entrance) & 1))
             {
                 EdgeRef entry;
-                entry.block = static_cast<unsigned short>(block);
-                entry.entrance = static_cast<unsigned short>(entrance);
+                entry.block = block;
+                entry.entrance = entrance;
                 entrances.push_back(entry);
                 int count = CountConnectedEntrances(&abstraction, block, entrance, &visited);
                 counts.push_back(count);

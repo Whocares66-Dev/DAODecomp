@@ -1909,7 +1909,7 @@ void AnimBase::SetBlendTreePriority(const ECBase::ECString *treeName, int positi
                         treeNames.InsertAt(name, position);
                     }
                 }
-                else if (idx != (int)(treeNames.size() - 1))
+                else if (idx != treeNames.size() - 1)
                 {
                     treeNames.RemoveAt(idx);
                     treeNames.push_back(name);

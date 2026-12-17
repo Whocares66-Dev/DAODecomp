@@ -526,7 +526,7 @@ void AIMaster::UpdateObjects()
                 }
             }
         } while (unlimited || now - start <= budget);
-        int elapsed = static_cast<int>(Clock::Microseconds() - start);
+        int elapsed = Clock::Microseconds() - start;
         int used = elapsed - World_Update::s_phaseBudgetsMicroseconds[level];
         carry += (used < 0) ? 0 : used;
     }

@@ -163,7 +163,7 @@ float Animation::KeyTrack::SampleFloatTrack(unsigned int time, unsigned short *c
     float key0;
     float key1;
     float blend;
-    FindKeyPair(&key0, &key1, &blend, static_cast<unsigned short>(time), cache);
+    FindKeyPair(&key0, &key1, &blend, time, cache);
     return (1.0f - blend) * key0 + key1 * blend;
 }
 
@@ -245,7 +245,7 @@ void DecodeRotation64(unsigned __int64 packed, Quaternion &out)
 
     float component[4];
     // The 21-, 21- and 20-bit fields and their half-integer offsets are all exact in a float.
-    const unsigned index = static_cast<unsigned>(packed & 3);
+    const unsigned index = packed & 3;
     component[1] = s_scale21 * ((packed >> 43) - s_center21);
     component[2] = (((packed >> 22) & 0x1fffff) - s_center21) * s_scale21;
     component[3] = (((packed >> 2) & 0xfffff) - s_center20) * s_scale20;
@@ -307,7 +307,7 @@ Vector3f Animation::KeyTrack::SampleVector3Track(unsigned int time, unsigned sho
     Math::Vector4f key0;
     Math::Vector4f key1;
     float blend;
-    FindKeyPair(&key0, &key1, &blend, static_cast<unsigned short>(time), cache);
+    FindKeyPair(&key0, &key1, &blend, time, cache);
     Vector3f result(key0.x, key0.y, key0.z);
     Vector3f right(blend * key1.x, blend * key1.y, blend * key1.z);
     result = result * (1.0f - blend) + right;
@@ -323,7 +323,7 @@ Math::PointUA4f Animation::KeyTrack::SampleVector4Track(unsigned int time, unsig
     Math::Float4 key0;
     Math::Float4 key1;
     float blend;
-    FindKeyPair(&key0, &key1, &blend, static_cast<unsigned short>(time), cache);
+    FindKeyPair(&key0, &key1, &blend, time, cache);
     Math::PointUA4f a(key0.x, key0.y, key0.z, key0.w);
     Math::PointUA4f b(key1.x, key1.y, key1.z, key1.w);
     return a.Scaled(1.0f - blend).Add(b.Scaled(blend));

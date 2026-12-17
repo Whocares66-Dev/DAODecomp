@@ -53,7 +53,7 @@ Pathfinding::World::~World()
 static inline bool WalkStraight(Pathfinding::Pathfinder &pathfinder, const Math::Vector4f &from,
                                 const Math::Vector4f &to, int flagA, int flagB)
 {
-    return pathfinder.CanWalkStraight(from, to, static_cast<char>(flagA), static_cast<char>(flagB));
+    return pathfinder.CanWalkStraight(from, to, flagA, flagB);
 }
 
 // FUNCTION: 0x00A46710
