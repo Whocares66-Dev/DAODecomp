@@ -373,16 +373,6 @@ static inline D3DXVECTOR3 *CameraXYZ(Math::Vector4f &v)
     return new (&v) D3DXVECTOR3(x, y, z);
 }
 
-static inline UserPointer *GetInstanceUser(const Umbra::Commander::Instance *instance)
-{
-    return static_cast<UserPointer *>(instance->getUserPointer());
-}
-
-static inline GraphicsStructures::Object *BoundObject(const UserPointer *user)
-{
-    return static_cast<GraphicsStructures::Object *>(user->object);
-}
-
 // FUNCTION: 0x0045C8E0
 void Renderer::EclipseUmbraCommander::command(unsigned cmd)
 {
@@ -425,7 +415,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         }
         return;
     case 0x90: {
-        UserPointer *p = GetInstanceUser(getInstance());
+        UserPointer *p = static_cast<UserPointer *>(getInstance()->getUserPointer());
         if (!g_umbraSkippedForMultiGpu || g_depthPassColorWrite)
         {
             if (p->node)
@@ -436,7 +426,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
             if (g_depthPassColorWrite)
             {
                 Graphics::IRenderableNode **begin, **end;
-                ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes = BoundObject(p)->GetRenderableNodes();
+                ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes = static_cast<GraphicsStructures::Object *>(p->object)->GetRenderableNodes();
                 nodes->GetRange(&begin, &end);
                 for (Graphics::IRenderableNode **it = begin; it < end; ++it)
                 {
@@ -511,7 +501,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
     }
         return;
     case 0x30: {
-        UserPointer *p = GetInstanceUser(getInstance());
+        UserPointer *p = static_cast<UserPointer *>(getInstance()->getUserPointer());
         if (p->node)
         {
             if (p->node->flags & 0x400)
@@ -524,7 +514,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         }
         else
         {
-            GraphicsStructures::Object *object = BoundObject(p);
+            GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(p->object);
             if ((object->GetFlags() & 1) && !(object->GetFlags() & 2))
             {
                 object->SetFlagBits(0x20);
