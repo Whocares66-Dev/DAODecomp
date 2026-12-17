@@ -82,9 +82,9 @@ extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern LodManager g_lodManager;
 extern const bool DAT_00B59409;
-extern const int DAT_00B5940C;
+extern const int kInvalidObjectId;
 extern const int g_invalidTeamId;
-extern const unsigned char DAT_00B59407;
+extern const unsigned char kObjectTypeVisualEffect;
 extern unsigned char g_objectGlowEnabled;
 
 // VC8 calls this list member out of line in PopFront.
@@ -569,7 +569,7 @@ void CCObject::OnOrientationChanged()
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
-        anim->SetFacingFromDirection(&orientation, objectType == DAT_00B59407);
+        anim->SetFacingFromDirection(&orientation, objectType == kObjectTypeVisualEffect);
     }
     worldOrientationY.Set(Vector3::ToAngle(orientation));
 }
@@ -2655,7 +2655,7 @@ CCObject::CCObject(unsigned char objectType, int objectId)
       placementRotation(0.0f, 0.0f, 0.0f, 1.0f), roomId(-1), animBase(0), effectList(0), animationRequestsOnce(0),
       animationRequestsLooping(0), appliedFadeValue(0.0f), fadeScale(1.0f), appliedFadeScale(0.0f), fadeFlag(0),
       appliedFadeFlag(0), visible(0), groundVector(0.0f, 0.0f, 0.0f), visibilityLock(0), shownInRoom(0),
-      notHeldByCutscene(1), reserved248(0), reserved24C(0.0f), unusedFlag250(0), areaId(DAT_00B5940C),
+      notHeldByCutscene(1), reserved248(0), reserved24C(0.0f), unusedFlag250(0), areaId(kInvalidObjectId),
       animBaseCreated(0), isPlotDestination(0), isPlotGiver(0), mapNoteVisibleAttribute(false), eventListeners(0),
       previousCommand(0), commandQueue(0), interactionRadius(0.0f)
 {

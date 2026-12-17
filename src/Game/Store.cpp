@@ -48,7 +48,7 @@
 #include "SmartData/TokenManager.h"
 #include "Store.h"
 
-extern const unsigned char DAT_00B59403;
+extern const unsigned char kObjectTypeStore;
 
 Messages::ClassInfo BuyItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo SellItemMessage::s_classInfo = {-1, 0};
@@ -737,8 +737,8 @@ inline void Store::RegisterClass()
 
 // FUNCTION: 0x007ED830
 Store::Store()
-    : CCObject(DAT_00B59403, -1), inventory(0), markUp(100), markDown(100), money(-1), maxBuyPrice(-1), willNotBuy(),
-      willOnlyBuy()
+    : CCObject(kObjectTypeStore, -1), inventory(0), markUp(100), markDown(100), money(-1), maxBuyPrice(-1),
+      willNotBuy(), willOnlyBuy()
 {
     inventory.Set(new ItemRepository(GetOwnerId()));
     AddNamedMember(L"Inventory", &inventory);

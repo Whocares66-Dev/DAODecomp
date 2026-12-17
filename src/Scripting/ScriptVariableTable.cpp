@@ -34,7 +34,7 @@
 #include <wchar.h>
 
 extern ECBase::ECString g_emptyString;
-extern const int DAT_00B5940C;
+extern const int kInvalidObjectId;
 
 unsigned int g_scriptVarTemplateSVI1;
 unsigned int g_scriptVarTemplateSVF1;
@@ -411,7 +411,7 @@ ECBase::ECString ScriptVariableTable::ForScript_GetLocalString(const ScriptVaria
 // FUNCTION: 0x00702FB0
 int ScriptVariableTable::ForScript_GetLocalObject(const ScriptVariableKey *key)
 {
-    int result = DAT_00B5940C;
+    int result = kInvalidObjectId;
     ScriptVariable *var = FindVariable(key, 4);
     if (var != 0)
         return var->intValue;

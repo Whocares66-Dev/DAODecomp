@@ -270,7 +270,7 @@ ECBase::ECString __cdecl GetVariationModelName(unsigned short baseItem, unsigned
 using ECBase::ECString;
 using GraphicsStructures::Morph;
 
-extern const unsigned char DAT_00B593FC; // 6: creature game object type ID
+extern const unsigned char kObjectTypeCreature;
 
 template <class T, template <class> class L> static inline void DeleteAttribute(SmartData::Attribute<T *, L> &a)
 {
@@ -10537,7 +10537,7 @@ template bool SoundSetMap::Insert(const ECBase::ECString &key, const Resources &
 
 // FUNCTION: 0x006B9ED0
 CCCreature::CCCreature(int id, int a, int b)
-    : CCObject(DAT_00B593FC, id), isCreature(true), tag(ECBase::ECString()), description(TlkString(0)), rank(0),
+    : CCObject(kObjectTypeCreature, id), isCreature(true), tag(ECBase::ECString()), description(TlkString(0)), rank(0),
       portrait(ECBase::ECString()), isHostile(false), isInParty(false), isDeadAttribute(false), combatTarget(0),
       attributes(ECBase::ECDynArray<CCreatureAttribute *>(0)), classRanks(ECBase::ECDynArray<ClassRank *>(0)),
       heroicStats(ECBase::ECDynArray<CCreatureAttribute *>(0)),
@@ -10612,7 +10612,7 @@ void CCCreature::EndManualPlacement()
 
 // FUNCTION: 0x006BA890
 CCCreature::CCCreature(const CCCreature &other)
-    : CCObject(DAT_00B593FC, -1), isCreature(false), tag(ECBase::ECString()), description(LocString()), rank(0),
+    : CCObject(kObjectTypeCreature, -1), isCreature(false), tag(ECBase::ECString()), description(LocString()), rank(0),
       portrait(ECBase::ECString()), isHostile(false), isInParty(false), isDeadAttribute(false), combatTarget(0),
       attributes(ECBase::ECDynArray<CCreatureAttribute *>(0)), classRanks(ECBase::ECDynArray<ClassRank *>(0)),
       heroicStats(ECBase::ECDynArray<CCreatureAttribute *>(0)),

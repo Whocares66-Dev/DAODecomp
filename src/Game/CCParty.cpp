@@ -123,7 +123,7 @@ static inline FollowerInfo &LookupFollower(ECBase::ECHashMap<unsigned int, Follo
     return m.defaultValue;
 }
 
-extern const unsigned char DAT_00B59405;
+extern const unsigned char kObjectTypeParty;
 
 static inline bool IteratorValid(const ItemIteratorHandle &it)
 {
@@ -3381,17 +3381,17 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
 
 // FUNCTION: 0x006398B0
 CCParty::CCParty(const CCParty &)
-    : CGameObject(DAT_00B59405, 0xffffffff), partyPickerGuiStatus(0), autoLevelDefault(false), quickbarLocked(false),
-      holdPositions(false), quickbarExpandValue(0.0f), members(ECBase::ECDynArray<unsigned int>(0)),
-      memberSelected(ECBase::ECDynArray<SmartData::Attribute<bool> >(0)), summons(ECBase::ECDynArray<unsigned int>(0)),
-      summonSelected(ECBase::ECDynArray<SmartData::Attribute<bool> >(0)), unk138(ECBase::ECDynArray<unsigned int>(0)),
-      selectableMemberCount(0), selectedCount(0), selectedChar(0), selectedIds(0),
-      selectedCreatures(ECBase::ECDynArray<CCCreature *>(0)), maxMembers(0), survivalSkill(0), capturedOnDeath(false),
-      leader(0), hero(0), memberRecords(0), activePartyIds(0), poolMembers(ECBase::ECDynArray<unsigned int>(0)),
-      nonPartyFollowerIds(0), partyPickerList(ECBase::ECDynArray<PartyPickerEntry *>(0)),
-      trackedCreatures(ECBase::ECDynArray<unsigned int>(0)), inCamp(false), seenLines(0),
-      followerStates(0, FollowerInfo()), approval(ECBase::ECDynArray<PartyMemberApproval *>(0)), unk320(0.0f),
-      unk324(0.0f), unk328(0.0f), survival()
+    : CGameObject(kObjectTypeParty, 0xffffffff), partyPickerGuiStatus(0), autoLevelDefault(false),
+      quickbarLocked(false), holdPositions(false), quickbarExpandValue(0.0f),
+      members(ECBase::ECDynArray<unsigned int>(0)), memberSelected(ECBase::ECDynArray<SmartData::Attribute<bool> >(0)),
+      summons(ECBase::ECDynArray<unsigned int>(0)), summonSelected(ECBase::ECDynArray<SmartData::Attribute<bool> >(0)),
+      unk138(ECBase::ECDynArray<unsigned int>(0)), selectableMemberCount(0), selectedCount(0), selectedChar(0),
+      selectedIds(0), selectedCreatures(ECBase::ECDynArray<CCCreature *>(0)), maxMembers(0), survivalSkill(0),
+      capturedOnDeath(false), leader(0), hero(0), memberRecords(0), activePartyIds(0),
+      poolMembers(ECBase::ECDynArray<unsigned int>(0)), nonPartyFollowerIds(0),
+      partyPickerList(ECBase::ECDynArray<PartyPickerEntry *>(0)), trackedCreatures(ECBase::ECDynArray<unsigned int>(0)),
+      inCamp(false), seenLines(0), followerStates(0, FollowerInfo()),
+      approval(ECBase::ECDynArray<PartyMemberApproval *>(0)), unk320(0.0f), unk324(0.0f), unk328(0.0f), survival()
 {
 }
 
@@ -3570,7 +3570,7 @@ static inline void RegisterRootToken(const ECBase::ECString &name, SmartData::IA
 
 // FUNCTION: 0x0063A3C0
 CCParty::CCParty(int playerId, unsigned int objectId)
-    : CGameObject(DAT_00B59405, objectId), maxLevel(0), members(ECBase::ECDynArray<unsigned int>(0)),
+    : CGameObject(kObjectTypeParty, objectId), maxLevel(0), members(ECBase::ECDynArray<unsigned int>(0)),
       memberSelected(ECBase::ECDynArray<SmartData::Attribute<bool> >(0)), summons(ECBase::ECDynArray<unsigned int>(0)),
       summonSelected(ECBase::ECDynArray<SmartData::Attribute<bool> >(0)), unk138(ECBase::ECDynArray<unsigned int>(0)),
       selectedChar(0xffffffff), selectedCreatures(ECBase::ECDynArray<CCCreature *>(0)), maxMembers(4),

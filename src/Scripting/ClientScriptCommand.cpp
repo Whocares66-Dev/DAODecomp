@@ -306,7 +306,7 @@ CVirtualMachine *g_VirtualMachine;
 
 extern const bool DAT_00B59409;
 
-extern const unsigned char DAT_00B593FC;
+extern const unsigned char kObjectTypeCreature;
 
 extern const unsigned char DAT_00B59400;
 
@@ -3628,7 +3628,7 @@ int CClientVirtualMachineCommands::GETITEMSININVENTORY(int commandId, int argume
     CGameObject *obj = g_clientExoApp->GetGameObjectById(object);
     if (obj)
     {
-        if (obj->objectType == DAT_00B593FC)
+        if (obj->objectType == kObjectTypeCreature)
         {
             CCCreature *creature = obj->GetCreature();
             if (creature && creature->equipment.Get())

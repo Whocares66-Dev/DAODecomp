@@ -99,7 +99,7 @@ template <> ECBase::ECDynArray<TagIndexEntry>::ECDynArray(unsigned int count)
 
 extern const unsigned char DAT_00B593FA;
 
-extern const unsigned char DAT_00B59402;
+extern const unsigned char kObjectTypeWaypoint;
 
 extern const bool DAT_00B59409;
 
@@ -611,7 +611,7 @@ void CCModule::EventHandler(int type, int caller, AIEventPayload payload, int du
 // FUNCTION: 0x005FF890
 int CCModule::GetWaypointIdByTag(ECBase::ECString *tag)
 {
-    return GetObjectIdByTag(tag, DAT_00B59402, 0);
+    return GetObjectIdByTag(tag, kObjectTypeWaypoint, 0);
 }
 
 // FUNCTION: 0x005FF8B0

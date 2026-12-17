@@ -53,7 +53,7 @@ extern CRules *g_rules;
 
 extern const unsigned int DAT_00AF046C;
 
-extern const unsigned char DAT_00B593FD;
+extern const unsigned char kObjectTypeItem;
 
 namespace
 {
@@ -1272,7 +1272,7 @@ void CCItem::CollectProperties(ECBase::ECDynArray<int> *out, char includeRunes)
 
 // FUNCTION: 0x00756A40
 CCItem::CCItem(int id, int baseItem)
-    : CCObject(DAT_00B593FD, id), CItem(), runeSlots(ECBase::ECDynArray<unsigned int>(0)), runeSlotMask(0u),
+    : CCObject(kObjectTypeItem, id), CItem(), runeSlots(ECBase::ECDynArray<unsigned int>(0)), runeSlotMask(0u),
       location(0), baseItemId(0), materialType(0), materialProgression(0), description(LocString()), sizeX(0), sizeY(0),
       icon(ECBase::ECString()), equippableSlots(0u), cost(0), storeFlag(0u), defaultAmmo(false), damaged(0),
       stackSize(1), stackingGroupId(0u), unique(0), newlyAcquired(false), irremovable(false), indestructible(false),
@@ -1286,7 +1286,7 @@ CCItem::CCItem(int id, int baseItem)
 
 // FUNCTION: 0x00756DA0
 CCItem::CCItem(const CCItem &other)
-    : CCObject(DAT_00B593FD, -1), CItem(other), runeSlots(ECBase::ECDynArray<unsigned int>(0)), runeSlotMask(0u),
+    : CCObject(kObjectTypeItem, -1), CItem(other), runeSlots(ECBase::ECDynArray<unsigned int>(0)), runeSlotMask(0u),
       location(0), baseItemId(0), materialType(0), materialProgression(0), description(LocString()), sizeX(0), sizeY(0),
       icon(ECBase::ECString()), equippableSlots(0u), cost(0), storeFlag(0u), defaultAmmo(false), damaged(0),
       stackSize(other.stackSize), stackingGroupId(other.stackingGroupId), unique(0), newlyAcquired(false),

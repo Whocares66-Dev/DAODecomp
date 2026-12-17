@@ -1181,13 +1181,13 @@ extern const float g_lineOfSightEyeHeight;
 
 Messages::ClassInfo ShowPartyPickerMessage::s_classInfo = {-1, 0};
 
-extern const int DAT_00B5940C;
+extern const int kInvalidObjectId;
 
-extern const unsigned char DAT_00B593FC;
+extern const unsigned char kObjectTypeCreature;
 
 extern const unsigned char DAT_00B59400;
 
-extern const unsigned char DAT_00B59403;
+extern const unsigned char kObjectTypeStore;
 
 extern const int g_invalidTeamId;
 
@@ -12973,7 +12973,7 @@ int CVirtualMachineCommands::GETITEMINEQUIPSLOT(int, int argc)
             return VMError::StackUnderflow;
     }
     CGameObjectArray *objects = g_clientExoApp->objectArray;
-    int result = DAT_00B5940C; // OBJECT_INVALID (-1)
+    int result = kInvalidObjectId;
     bool ok = objects->GetGameObject(objId, &gameObj);
     CCCreature *body;
     if (ok == DAT_00B59409 && (body = gameObj->GetCreature()) != 0 && body->equipment.Get() != 0)
@@ -16463,7 +16463,7 @@ int CVirtualMachineCommands::GETITEMSININVENTORY(int commandId, int argumentCoun
     CGameObject *obj = g_clientExoApp->GetGameObjectById(object);
     if (obj)
     {
-        if (obj->objectType == DAT_00B593FC) // 6 (creature)
+        if (obj->objectType == kObjectTypeCreature)
         {
             CCCreature *creature = obj->GetCreature();
             if (creature && creature->equipment.Get())
@@ -16556,7 +16556,7 @@ int CVirtualMachineCommands::GETITEMSININVENTORY(int commandId, int argumentCoun
                 }
             }
         }
-        else if (obj->objectType == DAT_00B59403) // 5 (store)
+        else if (obj->objectType == kObjectTypeStore)
         {
             Store *placeable = obj->AsStore();
             if (placeable && placeable->inventory.Get())
@@ -16835,7 +16835,7 @@ int CVirtualMachineCommands::CREATEITEMONOBJECT(int, int argc)
     args[3] = 1;
     if (argc >= 6 && g_pVirtualMachine->StackPopInteger(&args[3]) == 0)
         return Scripting::VMError::StackUnderflow;
-    result = DAT_00B5940C; // OBJECT_INVALID (-1)
+    result = kInvalidObjectId;
     if (selfValid == 1 && args[0] > 0)
     {
         ItemPossessor *p = g_clientExoApp->GetItemPossessorById(args[2]);

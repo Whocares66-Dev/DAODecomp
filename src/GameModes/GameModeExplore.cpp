@@ -218,7 +218,7 @@ struct DragPoint : Input::AxisPoint
 
 extern LodManager g_lodManager;
 
-extern const unsigned char DAT_00B593FC;
+extern const unsigned char kObjectTypeCreature;
 
 static __forceinline unsigned char IsInsideAimedArea(CCObject *object, CursorTarget &target)
 {
@@ -2550,7 +2550,7 @@ void GameModeExplore::MarkAimedArea()
     for (unsigned i = 0; i < ids.size(); ++i)
     {
         CCObject *object = g_clientExoApp->GetObjectById(ids[i]);
-        if (valid && object->objectType != DAT_00B593FC && IsInsideAimedArea(object, g_abilityTargeting))
+        if (valid && object->objectType != kObjectTypeCreature && IsInsideAimedArea(object, g_abilityTargeting))
         {
             if (object->areaTargetHighlight == 1)
                 continue;

@@ -27,7 +27,7 @@
 #include "Gff4/FieldTypeCode.h"
 #include "SaveSchema.h"
 
-extern const int DAT_00B5940C;
+extern const int kInvalidObjectId;
 extern const bool DAT_00B59409;
 extern CRules *g_rules;
 
@@ -463,7 +463,7 @@ CCAreaOfEffectObject::~CCAreaOfEffectObject()
 {
     CGameObject *obj;
     this->FreeStateBuffers();
-    if (this->attachedToId != DAT_00B5940C)
+    if (this->attachedToId != kInvalidObjectId)
     {
         CGameObjectArray *objects = g_clientExoApp->objectArray;
         if (objects->GetGameObject(this->attachedToId, &obj) == DAT_00B59409)
@@ -679,9 +679,9 @@ CCAreaOfEffectObject::CCAreaOfEffectObject(unsigned int id)
     stateAnimatorReady = 0;
     unk498 = 0;
     unk4A8 = -1;
-    lastEntered = DAT_00B5940C;
-    lastLeft = DAT_00B5940C;
-    creatorId = DAT_00B5940C;
+    lastEntered = kInvalidObjectId;
+    lastLeft = kInvalidObjectId;
+    creatorId = kInvalidObjectId;
     corners = 0;
     durationMs = 0;
     durationType = ScriptConst::EFFECT_DURATION_TYPE_PERMANENT;
@@ -787,7 +787,7 @@ void CCAreaOfEffectObject::AttachToObject(unsigned int ownerId)
 {
     CGameObject *raw;
 
-    if (attachedToId != DAT_00B5940C)
+    if (attachedToId != kInvalidObjectId)
     {
         CCCreature *oldOwner = LookupCreature(g_clientExoApp->objectArray, attachedToId, raw);
         if (oldOwner)

@@ -111,8 +111,8 @@ unsigned int g_randomSeed = 0; // 0x00C327E8: the srand seed Initialize keeps
 extern const unsigned char DAT_00B588D6;
 extern const unsigned char DAT_00B593FA;
 extern const unsigned char DAT_00B593FB;
-extern const unsigned char DAT_00B593FC;
-extern const unsigned char DAT_00B593FD;
+extern const unsigned char kObjectTypeCreature;
+extern const unsigned char kObjectTypeItem;
 extern const unsigned char DAT_00B593FE;
 extern const unsigned char DAT_00B593FF;
 extern const unsigned char DAT_00B59400;
@@ -121,7 +121,7 @@ extern const unsigned char DAT_00B59404;
 extern const unsigned char DAT_00B59406;
 extern const unsigned char DAT_00B59408;
 extern const bool DAT_00B59409;
-extern const int DAT_00B5940C;
+extern const int kInvalidObjectId;
 extern const unsigned int DAT_00AF0444;
 extern const unsigned int DAT_00AF0458;
 
@@ -669,7 +669,7 @@ CGameObject *CClientExoApp::GetGameObjectById(unsigned int id)
 CCItem *CClientExoApp::GetItemById(unsigned int id)
 {
     CGameObject *obj = 0;
-    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FD)
+    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == kObjectTypeItem)
     {
         return obj->AsItem();
     }
@@ -680,7 +680,7 @@ CCItem *CClientExoApp::GetItemById(unsigned int id)
 CCCreature *CClientExoApp::GetCreatureById(unsigned int id)
 {
     CGameObject *obj = 0;
-    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FC)
+    if (objectArray->GetGameObject(id, &obj) == DAT_00B59409 && obj != 0 && obj->objectType == kObjectTypeCreature)
     {
         return obj->GetCreature();
     }
@@ -2362,10 +2362,10 @@ CClientExoApp::CClientExoApp()
       reserved198(0), reserved19C(0), reserved1A0(0), reserved1A4(0), reserved1A8(0), aiMaster(0), groupHostility(0),
       reserved1B4(0), reserved1B8(0), reserved1BC(0), reserved1C0(0), reserved1C4(0), clientVirtualMachineCommands(0),
       nameRegistry(0), scriptCommands(0), netHostState(0), v1ec(0), reserved1FC(0), reserved200(0),
-      playStartupMovies(1), reserved208(0), reserved20C(DAT_00B5940C), conversationParameter(0), conversationAmbient(0),
-      pendingLoadPath(), pendingLoadCharacter(), disabledAddInNames(0), disabledAddInUids(0), missingAddInNames(0),
-      unauthorizedAddInNames(0), addInWarningAccepted(false), skipUnauthorizedAddInCheck(false), moduleName(),
-      moduleId(-1), timeScaleHolds(0)
+      playStartupMovies(1), reserved208(0), reserved20C(kInvalidObjectId), conversationParameter(0),
+      conversationAmbient(0), pendingLoadPath(), pendingLoadCharacter(), disabledAddInNames(0), disabledAddInUids(0),
+      missingAddInNames(0), unauthorizedAddInNames(0), addInWarningAccepted(false), skipUnauthorizedAddInCheck(false),
+      moduleName(), moduleId(-1), timeScaleHolds(0)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"CClientExoApp", this);
     if (StaticClassInfo()->id == -1)
