@@ -13,8 +13,6 @@
 #include "ECBase/ECListFront.h"
 #include "AIEventQueue.h"
 
-extern template void std::vector<unsigned int>::push_back(const unsigned int &);
-
 typedef ECBase::ECList<CAIEvent *>::Cursor EventCursor;
 
 // Keep the out-of-line queue helpers visible to VC8 so its register and

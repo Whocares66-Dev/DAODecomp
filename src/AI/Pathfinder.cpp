@@ -7,9 +7,6 @@
 #include "Pathfinding/MapSearchEnvironment.h"
 #include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
 
-extern template void std::vector<unsigned int>::resize(size_type, unsigned int);
-extern template void std::vector<unsigned int>::push_back(const unsigned int &);
-
 namespace
 {
 

@@ -56,18 +56,6 @@ extern CRules *g_rules;
 
 // FUNCTION: 0x0062F680 ECBase::ECDynArray<CCItem *>::At
 
-typedef std::list<std::pair<const unsigned int, Messages::MessageFactoryEntry> > FactoryHashList;
-extern template void std::vector<unsigned int>::_Insert_n(std::vector<unsigned int>::iterator,
-                                                          std::vector<unsigned int>::size_type, const unsigned int &);
-extern template void std::vector<int>::_Insert_n(std::vector<int>::iterator, std::vector<int>::size_type, const int &);
-typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::_Mybase FactoryHashBase;
-extern template FactoryHashBase::iterator FactoryHashBase::lower_bound(const unsigned int &);
-typedef std::vector<SmartData::Attribute<int> > IntAttrVec;
-extern template void IntAttrVec::_Insert_n(IntAttrVec::iterator, IntAttrVec::size_type,
-                                           const SmartData::Attribute<int> &);
-extern template FactoryHashList::iterator FactoryHashList::erase(FactoryHashList::iterator, FactoryHashList::iterator);
-typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::_Mybase::_Myvec FactoryHashVec;
-
 // FUNCTION: 0x007ABEC0
 void PartyTacticEntry::Reset()
 {

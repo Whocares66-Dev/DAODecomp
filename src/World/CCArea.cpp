@@ -356,9 +356,6 @@ static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::V
     return &dir;
 }
 
-// Another unit instantiates clear (the calls go to 0x00406880).
-extern template void CCArea::CreaturePoolMap::Base::_Mylist::clear();
-
 template <> MinimapLink *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
 
 typedef WStringMap<float> PresetWeights;

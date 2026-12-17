@@ -290,12 +290,6 @@ float Renderer::MoviePlayerInternal::GetDuration(const ECBase::ECString &name)
     return result;
 }
 
-typedef ECBase::ECHashMap<ECBase::ECString, BINK *>::Base PreloadedMap;
-
-// These two instantiations use normal STL inlining in Renderer.cpp.
-extern template ECBase::ECHashMap<ECBase::ECString, BINK *>::~ECHashMap();
-extern template PreloadedMap::iterator PreloadedMap::_Mybase::erase(PreloadedMap::iterator, PreloadedMap::iterator);
-
 // FUNCTION: 0x00468D00
 Renderer::MoviePlayerInternal::MoviePlayerInternal(Graphics::GraphicsDriver *renderer)
     : driver(renderer), mutex(true, 0), binkHandle(0), frameBuffers(0), scaleX(1.0f), scaleY(1.0f), offsetX(0.0f),

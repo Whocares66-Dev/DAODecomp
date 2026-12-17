@@ -184,8 +184,6 @@ ECBase::ECString DAT_00c354d8[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
 // FUNCTION: 0x00AD71A0 `dynamic atexit destructor for 'g_axisTexts''
 // FUNCTION: 0x00AD71B0 `dynamic atexit destructor for 'g_triggerTexts''
 
-extern template void std::vector<int>::push_back(const int &);
-
 // CCCreature tuning constants in .rdata (0x00B0F264..0x00B0F2AC, in this order; 0x00B0F2A4 is Math::EPSILON).
 // External linkage keeps the non-COMDAT .rdata block intact.
 extern const float g_lineOfSightEyeHeight = 1.8f;               // 0x00B0F264

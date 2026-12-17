@@ -7,10 +7,6 @@
 #endif
 #include "EclipsePrivate/CContentBank.h"
 
-typedef Map<int, ECBase::ECDynArray<int> *>::Tree OwnedVectorTree;
-
-extern template void OwnedVectorTree::_Mybase::_Erase(_Nodeptr);
-
 // FUNCTION: 0x005BDF30 Map<int, ECBase::ECDynArray<int> *>::ClearMapOfOwnedVectors
 
 // FUNCTION: 0x005BDFD0
