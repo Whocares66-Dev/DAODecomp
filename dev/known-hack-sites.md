@@ -228,6 +228,10 @@ Not explained:
   `const` member do not help.
 - PooledList.h `volatile int count`: without it PushFront / PushBack (0x00A38430 / 0x00A38470) hoist `count++` above the
   `tail` / `head` test; the exe increments on both paths after it.
+- DAThreadManager.cpp `#pragma hdrstop` (all its headers precompiled): the exe has the inline DAThreadManager
+  constructor, IsMultithreaded and destructor at 0x00401000..0x00401030, ahead of the std::bad_alloc COMDATs at
+  0x00401040. With `PCH/CorePCH.h` first (or without any precompiled header) all functions still match, but the
+  object emits the bad_alloc COMDATs first (CorePCH.h starts with `<new>`; AppPCH.h does too).
 
 ## src/Data
 
@@ -393,6 +397,11 @@ Not explained:
 - GameModeLoading.cpp UpdateGameLoad 0x006C76F0 and UpdateAreaListSwap 0x006C8800, `goto resetStep` (two per
   function) into a reset block placed between two cases: the reset call written in each `else` branch changes both
   functions.
+- GameModePartyPicker.cpp `FieldValue` (a memcpy copy of each compared field) in HandleMessage(Unselect...)
+  0x00767100: written plainly (`entry.slot == message.slot && !entry.isLeader && entry.state == 1`, through a
+  pointer, `== false`, operands swapped, an `int` local for either slot, `continue` form) the function is 294 bytes
+  against 300 (201 differ): the exe compares the slots register against register (`mov ecx,[eax+0x24]; cmp ecx,edx`),
+  ours compares against memory, and ebx / ebp swap (message, element offset).
 
 ## src/GUI
 
@@ -423,6 +432,11 @@ Not explained:
   D3DPixelShader.cpp the `if (0)` block with two `std::string` locals in the compiling constructor: daocheck sees no
   difference without them (the three dead unwind entries 0x00BA398C, the two at 0x00BDE5A4 are data), so only the
   unwind tables can tell; no source form with live code was found that makes those entries.
+- GuiCommands.cpp GetItemRequirements 0x00715440, `if (false) ss.stream >> meets;`: the exe keeps `meets` in a
+  byte of the frame ([esp+0x17], `true` stored before GetRequirement, MeetsItemRequirement's result stored back) and
+  calls no extraction there. Without the line the frame is 8 bytes smaller (0x1F8 against 0x200; 2107 bytes against
+  2141); `meets` declared first, after GetRequirement, before the loop, or `value` / `property` / `meets` all before
+  the loop: the same.
 
 ## src/Input
 
@@ -894,12 +908,27 @@ Helpers the exe expands:
 - CCModule.cpp `__forceinline SavePlacementString` constructors, `ReadAreaList`: WriteToSave is 458 bytes against 1029,
   ReadCifAreaLists 1292 against 1397 without them. `Gff4::ReadListField(area, FindField(...))` in place of
   ReadAreaList: 1391 against 1397.
+  WriteToSave with each branch's two strings as plain locals in place (area list name, then tag): instruction for
+  instruction the exe's, but VC8 gives the four strings their own slots (frame 0xEC against 0xB4, 45 bytes differ);
+  the exe shares the two slots across the branches, crosswise (area list name at +0xA8 in the creature branch and
+  +0x8C in the arrival branch). A `__forceinline` helper taking the tag by value: 1014 bytes against 1029.
 - CRoom.cpp `__forceinline TakeObject`, `CopyRoomList`: TakeInObjects 237 bytes against 430, LoadRml 1603 against 1887.
   TakeObject written in place (its one call): TakeInObjects 410 against 430; the exe materialises the helper's bool
   (`setne al; cmp al,1` ... `test al,al`).
 - ChunkTile.cpp `__forceinline ReadScatterList`: LoadRml 0x005CEA80 is 641 bytes against 737. Either
   `Gff4::ReadListField` overload in its place: 732 against 737 (`this` spilled early, other register choice).
 - IAreaLayout.cpp `__forceinline ReadByteField`: IAreaLayout::Load 0x005D1290 is 2743 bytes against 2734.
+
+Kept as the original's:
+- CSAreaList.cpp GetAreaById 0x006FA790, `char key[8]` filled by memcpy: the exe function has a /GS cookie in a
+  4-byte frame and compares the argument directly, so a character buffer existed and was optimised away.
+- D3DUmbraRenderer.cpp FlushLines 0x008784E0, the two `memcpy`s of a line's endpoints into `D3DVECTOR vertices[2]`:
+  the exe copies three dwords of each 16-byte vector. `D3DXVECTOR3(&line->from.x)` assignments: 422 bytes differ
+  (x87 loads and a larger frame).
+- IndoorStreamPolicy.cpp `dao_emit_LocString_copy`: the exe's only out-of-line callers of LocString's copy
+  constructor 0x005D40D0 are CCWayPoint::Load (0x007C4668, 0x007C47D0) and CResGFF::ReadFieldCExoLocString
+  (0x00A373E4..0x00A3746E), both outside the unit; CClientExoApp.cpp (the next object, from 0x005D4110) does not emit
+  the constructor. No caller in the unit's range was found.
 
 Not explained:
 - CCArea.cpp `static_cast<volatile float &>(height)` in WalkSegment 0x00685790: 392 to 394 bytes against 396 for five
@@ -996,6 +1025,17 @@ Not explained:
   keeps it as long as RootedFile::Load's definition (File.cpp) does.
 - WorldMap.cpp `extern template __declspec(noalias) pair<list<ECString>::iterator, bool>::pair()` (the list cursor,
   0x005389F0): without `noalias` LoadMapResources 0x00701990 is 629 bytes against 631, without the line 632.
+- RoomMask.h `Bits4` (four `unsigned int`s, `operator[]` viewing them as two `unsigned __int64`): the exe uses both
+  widths. FromIndex 0x0067A440 stores a 64-bit `_allshl` result at `[esi+eax*8]` and Intersects 0x0067A3C0 /
+  IntersectsRoomMask 0x0067A400 loop twice over 64-bit words, but SetOwn 0x0067B890, KDCreatureBranch::Set 0x0067F960
+  and IRoomLayout::BuildVisibilityMasks 0x00A28FC0 OR four independent dwords, scheduled across the 64-bit halves.
+  Declared as `unsigned __int64 words[2]` with 64-bit ORs (also as a loop of two): SetOwn 10 bytes and Set 7 bytes
+  differ (each half's two ORs stay together), BuildVisibilityMasks differs too.
+- Gff4/ZeroWordDefault.h: the exe passes the address of one zero dword as the default of GetStringById 0x00479960
+  (whose miss path copy-constructs an ECString from it), GetTlkString and GetUInt64 0x00643ED0 (which reads 8 bytes
+  from it; SaveGame 0x0064437A writes only the low dword). A type-correct default writes a whole object (the ECString
+  and LocString constructors are out of line, a 64-bit zero is two stores), so no plain default argument gives these
+  bytes.
 
 ## Fesl member-pointer model (`#pragma pointers_to_members(full_generality, multiple_inheritance)`)
 
