@@ -10,9 +10,6 @@
 #include "ECBase/ECString.h"
 #include <wchar.h>
 
-// SQProgramBuilderXML2 emits the shared state queue operation at 0x004729A0.
-extern template int Core::ListQueue<int>::PopBack();
-
 extern ECBase::ECString g_emptyString;
 
 namespace Renderer
