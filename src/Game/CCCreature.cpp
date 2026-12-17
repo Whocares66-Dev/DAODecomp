@@ -3820,7 +3820,7 @@ void CCCreature::UpdateVegetationSound(const float *position)
                         {
                             SoundManager::Get()->PlayOneShot(&s, &pos, false, 0);
                         }
-                        vel9F0.v = pos.v;
+                        vel9F0 = pos;
                         int r = rand() % 100;
                         vegetationSoundDistance = r * 0.004f + 0.8f;
                     }
@@ -5541,7 +5541,7 @@ float *CCCreature::UpdateMapIconPosition(float dt)
         const float dist = sqrtf(planar.Dot(planar));
         if (dist > 10.0f)
         {
-            mapIconPosition.v = pos.v;
+            mapIconPosition = pos;
             return &mapIconPosition.x;
         }
         float speed = 10.0f;
@@ -5550,7 +5550,7 @@ float *CCCreature::UpdateMapIconPosition(float dt)
             speed = (dist / 10.0f) * 5.0f + 5.0f;
         }
         const float factor = __min(__max(speed * dt / dist, 0.0f), 1.0f);
-        mapIconPosition.v = Vector3::Lerp(&diff, &mapIconPosition, &pos, factor)->v;
+        mapIconPosition = *Vector3::Lerp(&diff, &mapIconPosition, &pos, factor);
         return &mapIconPosition.x;
     }
     _ReadWriteBarrier();
@@ -7327,7 +7327,7 @@ void CCCreature::UpdatePartyAreaSlot()
     bool reserved = false;
     if (pooledVfxHandle != -1)
     {
-        if (Vector3::NotEquals(&areaSlotPosition, &pos))
+        if (Vector3::NotEquals<Math::Vector4f>(&areaSlotPosition, &pos))
         {
             ReleaseAreaSlot();
             ReserveAreaSlot(&pos, Math::Vector4f(0.0f, 0.0f, 0.0f));
@@ -7340,7 +7340,7 @@ void CCCreature::UpdatePartyAreaSlot()
     }
     if (!reserved)
         ReserveAreaSlot(&pos, Math::Vector4f(0.0f, 0.0f, 0.0f));
-    areaSlotPosition.v = pos.v;
+    areaSlotPosition = pos;
 }
 
 // FUNCTION: 0x006AE8B0
@@ -9349,7 +9349,7 @@ void CCCreature::SetLocation(CCArea *area, const Math::Vector4f *position, int f
     {
         area->AddPooledObject(creaturePoolRef.GetName(), CGameObject_data.Get());
     }
-    mapIconPosition.v = this->position.v;
+    mapIconPosition = this->position;
 }
 
 // FUNCTION: 0x006B6E60
@@ -12139,12 +12139,9 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *block)
         if (block->HasField(Gff4::FieldId::SavegameCreatureRoamCenter) &&
             !block->IsFieldUnset(Gff4::FieldId::SavegameCreatureRoamCenter))
         {
-            Math::Vector4f def;
-            def.x = roamCenter.x;
-            def.y = roamCenter.y;
-            def.z = roamCenter.z;
+            Pathfinding::Vector4f def(roamCenter);
             Math::Vector4f center;
-            roamCenter.v = block->ReadVector3ById(&center, Gff4::FieldId::SavegameCreatureRoamCenter, def)->v;
+            roamCenter = *block->ReadVector3ById(&center, Gff4::FieldId::SavegameCreatureRoamCenter, def);
         }
         if (block->HasField(Gff4::FieldId::SavegameCreatureRoamRadius) &&
             !block->IsFieldUnset(Gff4::FieldId::SavegameCreatureRoamRadius))

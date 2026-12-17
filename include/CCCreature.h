@@ -710,7 +710,7 @@ class CCCreature : public CCObject, public ItemPossessor
     int selectionVfxRow;                     // +0xA0C
     unsigned char cursorTargeted;            // +0xA10
     int pooledVfxHandle;                     // +0xA14
-    Math::Vector4f areaSlotPosition;         // +0xA20
+    Pathfinding::Vector4f areaSlotPosition;  // +0xA20
     MovementController movementController;   // +0xA30
     float bodyTiltA;                         // +0xB30
     float bodyTiltB;                         // +0xB34
@@ -773,7 +773,7 @@ class CCCreature : public CCObject, public ItemPossessor
     int equippableSlotMask;                                       // +0xCB0
     SmartData::Attribute<bool> showAsAllyOnMap;                   // +0xCB4
     bool equippedItemsScaled;                                     // +0xCC4
-    Math::Vector4f roamCenter;                                    // +0xCD0
+    Pathfinding::Vector4f roamCenter;                             // +0xCD0
     float roamDistance;                                           // +0xCE0
     bool roamReturnPending;                                       // +0xCE4
     int roamCheckTimer;                                           // +0xCE8
@@ -785,6 +785,6 @@ class CCCreature : public CCObject, public ItemPossessor
     int importance;            // +0xCF8
     bool modelOnScreen;        // +0xCFC
     float timeSinceFullUpdate; // +0xD00
-    Math::Vector4f mapIconPosition; // +0xD10
-                                    // static_assert(sizeof(CCCreature) == 0xD20);
+    Pathfinding::Vector4f mapIconPosition; // +0xD10
+                                           // static_assert(sizeof(CCCreature) == 0xD20);
 };

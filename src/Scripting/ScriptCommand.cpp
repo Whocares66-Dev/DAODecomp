@@ -11927,7 +11927,7 @@ int CVirtualMachineCommands::SETROAMLOCATION(int, int)
         v.x = data->position.x;
         v.y = data->position.y;
         v.z = data->position.z;
-        creature->roamCenter.v = v.v;
+        creature->roamCenter = v;
     }
     if (data != 0)
     {
