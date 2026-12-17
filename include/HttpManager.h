@@ -29,10 +29,6 @@ class HttpRecord
 };
 } // namespace Online
 
-// Out of line in the exe for this element (0x0048F780): the element, or
-// s_default past the end.
-template <> Online::HttpRecord &ECBase::ECDynArray<Online::HttpRecord>::operator[](unsigned int n);
-
 // A received response, 0x24 bytes (the address library's OnlineRec24): the
 // request type, the HTTP status, the text.
 struct OnlineRec24

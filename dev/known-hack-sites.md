@@ -398,11 +398,6 @@ Not explained:
 
 ## src/Online
 
-Names:
-- HttpManager.cpp `template <> noinline ECDynArray<HttpRecord>::operator[]` 0x0048F780: Update 0x00491180 inlines it
-  without it (121 bytes against 95). The target has `At`'s body; the header's `operator[]` is `__forceinline`, which
-  an explicit specialization without `noinline` inherits.
-
 Shared header or class:
 - OfferManager.cpp `noinline PoolString::resize` 0x004C3F90: the only unit that emits it (the others declare it
   `extern template`); a plain instantiation inlines it into DecodeObfuscatedString (423 bytes against 399). Ten other

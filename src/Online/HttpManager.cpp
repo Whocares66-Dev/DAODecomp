@@ -37,15 +37,7 @@ void HttpManager::CreateSession()
     }
 }
 
-// This element type's element-or-default access: out of line in the exe, with
-// HttpManager's code (HttpManager.h declares the specialization).
-// FUNCTION: 0x0048F780
-template <> __declspec(noinline) Online::HttpRecord &ECBase::ECDynArray<Online::HttpRecord>::operator[](unsigned int n)
-{
-    if (n < this->size())
-        return std::vector<Online::HttpRecord>::operator[](n);
-    return s_default;
-}
+// FUNCTION: 0x0048F780 ECBase::ECDynArray<Online::HttpRecord>::At
 
 // FUNCTION: 0x0048F7C0
 int HttpManager::GetResponseStatusCode()
@@ -409,7 +401,7 @@ void HttpManager::Update()
     }
     if (queue.size() > 0)
     {
-        InitiateRequest(&queue[0]);
+        InitiateRequest(queue.At(0));
         queue.RemoveAt(0);
     }
 }
