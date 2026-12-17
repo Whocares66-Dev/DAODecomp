@@ -188,25 +188,26 @@ ECBase::ECString DAT_00c354d8[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
 
 extern template void std::vector<int>::push_back(const int &);
 
-// CCCreature tuning constants in .rdata (0x00B0F264..0x00B0F2AC, in this order; 0x00B0F280/84 are
-// CreatePhysicsController's s_minHeight/s_minRadius, 0x00B0F2A4 is Math::EPSILON). External linkage keeps
-// the non-COMDAT .rdata block intact.
-extern const float g_lineOfSightEyeHeight = 1.8f;         // 0x00B0F264
-extern const float kCreatureReachDistance = 1.0f;         // 0x00B0F268
-const float CCCreature::s_wieldBodyOverlayWeight = 0.05f; // 0x00B0F26C
-extern const float kCreatureExtentStep = 0.1f;            // 0x00B0F270
-extern const float DAT_00B0F274 = -9.81f;                 // 0x00B0F274 (CCCreature::UpdateController::s_gravity)
-extern const float DAT_00B0F278 = 0.001f; // 0x00B0F278 (CCCreature::UpdateController::s_minMoveDistance)
-extern const float DAT_00B0F27C = 0.6f;   // 0x00B0F27C (PortraitProperties::PortraitProperties::s_defaultDistance)
-extern const float kCreatureThrottleMaxStep = 1.0f;  // 0x00B0F288
-extern const float kCreatureThrottleDefault = 0.5f;  // 0x00B0F28C (ThrottleUpdate default interval)
-extern const float kCreatureThrottleLod0 = 0.1f;     // 0x00B0F290 (ThrottleUpdate LOD 0 interval)
-extern const float kCreatureThrottleLod2 = 0.2f;     // 0x00B0F294 (ThrottleUpdate LOD 2 interval)
-extern const float kCreatureMapIconSnapDist = 10.0f; // 0x00B0F298 (UpdateMapIconPosition snap threshold)
-extern const float kCreatureMapIconMaxSpeed = 10.0f; // 0x00B0F29C (UpdateMapIconPosition paused/max speed)
-extern const float kCreatureMapIconMinSpeed = 5.0f;  // 0x00B0F2A0 (UpdateMapIconPosition base speed)
-extern const float kCreatureTuningSixty = 60.0f;     // 0x00B0F2A8
-extern const float kCreatureTuningHalf = 0.5f;       // 0x00B0F2AC
+// CCCreature tuning constants in .rdata (0x00B0F264..0x00B0F2AC, in this order; 0x00B0F2A4 is Math::EPSILON).
+// External linkage keeps the non-COMDAT .rdata block intact.
+extern const float g_lineOfSightEyeHeight = 1.8f;               // 0x00B0F264
+extern const float kCreatureReachDistance = 1.0f;               // 0x00B0F268
+const float CCCreature::s_wieldBodyOverlayWeight = 0.05f;       // 0x00B0F26C
+extern const float kCreatureExtentStep = 0.1f;                  // 0x00B0F270
+extern const float kCreatureGravity = -9.81f;                   // 0x00B0F274 (UpdateController's controller move)
+extern const float kCreatureControllerMinMoveDistance = 0.001f; // 0x00B0F278 (NxController::move minDist)
+extern const float kPortraitDefaultDistance = 0.6f;             // 0x00B0F27C
+extern const float kPartyControllerMinHeight = 1.426f;          // 0x00B0F280 (CreatePhysicsController)
+extern const float kPartyControllerMinRadius = 0.35f;           // 0x00B0F284 (CreatePhysicsController)
+extern const float kCreatureThrottleMaxStep = 1.0f;             // 0x00B0F288
+extern const float kCreatureThrottleDefault = 0.5f;             // 0x00B0F28C (ThrottleUpdate default interval)
+extern const float kCreatureThrottleLod0 = 0.1f;                // 0x00B0F290 (ThrottleUpdate LOD 0 interval)
+extern const float kCreatureThrottleLod2 = 0.2f;                // 0x00B0F294 (ThrottleUpdate LOD 2 interval)
+extern const float kCreatureMapIconSnapDist = 10.0f;            // 0x00B0F298 (UpdateMapIconPosition snap threshold)
+extern const float kCreatureMapIconMaxSpeed = 10.0f;            // 0x00B0F29C (UpdateMapIconPosition paused/max speed)
+extern const float kCreatureMapIconMinSpeed = 5.0f;             // 0x00B0F2A0 (UpdateMapIconPosition base speed)
+extern const float kCreatureTuningSixty = 60.0f;                // 0x00B0F2A8
+extern const float kCreatureTuningHalf = 0.5f;                  // 0x00B0F2AC
 
 extern const float kRoomSeenDarknessLevel;
 
@@ -5609,7 +5610,7 @@ PortraitProperties::PortraitProperties() : portraitTint(0.0f)
     AddNamedMember(L"PortraitTint", &portraitTint);
     pitch = 0.0f;
     yaw = 0.0f;
-    distance = DAT_00B0F27C;
+    distance = kPortraitDefaultDistance;
     horizontalOffset = 0.0f;
     verticalOffset = 0.0f;
     portraitTint.Set(0.0f);
@@ -8054,12 +8055,10 @@ void CCCreature::CreatePhysicsController(float a, float b)
     float radius = appearance->radius;
     if (IsActivePartyMember())
     {
-        static const float s_minHeight = 1.426f;
-        static const float s_minRadius = 0.35f;
         if (1.4259999990463257 > height)
-            height = s_minHeight;
+            height = kPartyControllerMinHeight;
         if (0.3499999940395355 > radius)
-            radius = s_minRadius;
+            radius = kPartyControllerMinRadius;
     }
     float body = radius * 0.6f;
     float slope = (float)cos(1.0471967458724976) + Math::EPSILON;
@@ -9252,16 +9251,16 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
                 damping = 0.1f;
             speed = damping * speed;
         }
-        diff.z = DAT_00B0F274;
+        diff.z = kCreatureGravity;
         unsigned int flags = 0x2011134;
         unsigned int collisionFlags;
         Math::Vector4f controllerPosition = physicsController->GetDebugPosition();
-        physicsController->Move(diff, 0x2011134, DAT_00B0F278, collisionFlags, 1.0f, &flags);
+        physicsController->Move(diff, 0x2011134, kCreatureControllerMinMoveDistance, collisionFlags, 1.0f, &flags);
         if (physicsController->IsCollidingUp())
         {
             physicsController->SetPosition(&controllerPosition.x);
             physicsController->SetStepOffset(0.0f);
-            physicsController->Move(diff, 0x2011134, DAT_00B0F278, collisionFlags, 1.0f, &flags);
+            physicsController->Move(diff, 0x2011134, kCreatureControllerMinMoveDistance, collisionFlags, 1.0f, &flags);
             physicsController->SetStepOffset(0.5f);
         }
         SyncPositionFromController();
