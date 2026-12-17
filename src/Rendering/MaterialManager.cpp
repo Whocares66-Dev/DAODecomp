@@ -92,7 +92,7 @@ void Graphics::MaterialManager::ReloadShaders()
     MaterialShaderManager *m = MaterialShaderManager::Get();
     m->ReloadVertexShaders();
     m->ReloadPixelShaders();
-    int n = (int)materials.size();
+    int n = materials.size();
     for (int i = 0; i < n; ++i)
     {
         materials[i].Get()->RebindPasses();
@@ -103,7 +103,7 @@ void Graphics::MaterialManager::ReloadShaders()
 void Graphics::MaterialManager::RebindMaterials()
 {
     Multithreading::ScopedLock lk(&lock, true);
-    int n = (int)materials.size();
+    int n = materials.size();
     for (int i = 0; i < n; ++i)
     {
         materials[i].Get()->SelectTechniques();
@@ -118,8 +118,8 @@ void Graphics::MaterialManager::GetMemoryFootprint(int *main, int *other)
     *main = 0;
     *other = 0;
     *main = *main + 0x34;
-    *main = *main + (int)s_defaultMaterialName.length() * (int)sizeof(wchar_t);
-    int count = (int)materials.size();
+    *main = *main + s_defaultMaterialName.length() * sizeof(wchar_t);
+    int count = materials.size();
     for (int i = 0; i < count; ++i)
     {
         if (materials[i].IsValid())

@@ -200,7 +200,7 @@ int Renderer::LightGroup::AdvanceFades(unsigned char force)
     if (size() == 0)
         return 0;
     int removed = 0;
-    for (int i = static_cast<int>(size()) - 1; i >= 0; --i)
+    for (int i = size() - 1; i >= 0; --i)
     {
         LightSlot *slot = slots[i];
         if (slot->light.target == 0)

@@ -35,7 +35,7 @@ bool Graphics::MaterialTechnique::ValidatePasses()
         return true;
     }
     int count = passes.size();
-    for (unsigned i = 0; i < (unsigned)count; ++i)
+    for (unsigned i = 0; i < count; ++i)
     {
         Graphics::MaterialPass *p = passes[i];
         if (!p->Load())
@@ -61,7 +61,7 @@ bool Graphics::MaterialTechnique::Validate()
     if (passes.size() == 0)
         isValid = false;
     int count = passes.size();
-    for (unsigned i = 0; i < (unsigned)count; ++i)
+    for (unsigned i = 0; i < count; ++i)
     {
         if (!passes[i]->IsValid())
         {
@@ -107,7 +107,7 @@ Graphics::MaterialTechnique::MaterialTechnique() : name(), isValid(1), passesLoa
 Graphics::MaterialTechnique::~MaterialTechnique()
 {
     int n = passes.size();
-    for (unsigned i = 0; i < (unsigned)n; ++i)
+    for (unsigned i = 0; i < n; ++i)
     {
         delete passes[i];
         passes[i] = 0;

@@ -156,8 +156,8 @@ unsigned long long __cdecl Graphics::ParseMaterialCategories(const wchar_t *list
 {
     unsigned long long r = 0;
     static wchar_t s_buffer[512];
-    int n = wcslen(list);
-    if ((unsigned)n >= 0x200)
+    unsigned int n = wcslen(list);
+    if (n >= 0x200)
         n = 0x1ff;
     memcpy(s_buffer, list, n * 2);
     s_buffer[n] = 0;
