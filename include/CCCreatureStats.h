@@ -94,17 +94,17 @@ class CCCreatureStats : public SmartData::SmartObject
                                  int type);                               // 0x0071ECD0
     void LoadTemplateAbilityLists(CResGFF *gff, unsigned int *structure); // 0x0071F1F0
     void NotifyPropertyChanged(int property, float oldValue,
-                               bool playEffects);                      // 0x00719A00
-    void PublishQuickslotReasons();                                    // 0x0071D2B0
+                               bool playEffects);                         // 0x00719A00
+    void PublishQuickslotReasons();                                       // 0x0071D2B0
     void QueueAbilityAcquiredEvent(int ability, int delta, int objectId); // 0x0071A450
-    void ReapplyAnimationTrees();                                      // 0x0071C990
-    void ReapplyPassivesForCondition();                                // 0x0071B970
-    void RebuildQuickbar();                                            // 0x00719AB0
-    void RefreshCreatureAttributes();                                  // 0x0071E300
-    void RefreshQueuedAbilities();                                     // 0x0071E1D0
-    void RefreshQuickslotUsable(unsigned char all);                    // 0x0071D1B0
-    void RegisterAttributes();                                         // 0x0071A940
-    void RegisterCreatureAbilitiesAttributes();                        // 0x0071AB10
+    void ReapplyAnimationTrees();                                         // 0x0071C990
+    void ReapplyPassivesForCondition();                                   // 0x0071B970
+    void RebuildQuickbar();                                               // 0x00719AB0
+    void RefreshCreatureAttributes();                                     // 0x0071E300
+    void RefreshQueuedAbilities();                                        // 0x0071E1D0
+    void RefreshQuickslotUsable(unsigned char all);                       // 0x0071D1B0
+    void RegisterAttributes();                                            // 0x0071A940
+    void RegisterCreatureAbilitiesAttributes();                           // 0x0071AB10
     void RemoveAbility(unsigned int ability, int type, ECBase::ECString *tag,
                        int mode);                                      // 0x0071EF00 (the tag is copied into an
                                                                        // ECString with ECString::operator= 0x004C2AB0)
@@ -132,10 +132,9 @@ class CCCreatureStats : public SmartData::SmartObject
     void UpdateRegeneration(int delta, bool flag); // 0x0071B0E0
     // data members at their offsets; the bytes between stay unidentified
     // until a function proves them
-    int regenerationAccumulatorMs; // +0x58
-    CCCreature *creature;          // +0x5C
-    unsigned char startingPackage; // +0x60
-    unsigned char unk61[0x3];
+    int regenerationAccumulatorMs;             // +0x58
+    CCCreature *creature;                      // +0x5C
+    unsigned char startingPackage;             // +0x60
     int perceptionClass;                       // +0x64
     float perceptionRange;                     // +0x68
     SmartData::Attribute<bool> classHasMana;   // +0x6C

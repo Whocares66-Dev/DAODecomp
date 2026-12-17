@@ -73,15 +73,13 @@ class CCAreaOfEffectObject : public CCObject
     unsigned int lastLeft;      // +0x4B4
     int durationMs;             // +0x4B8
     unsigned char durationType; // +0x4BC
-    unsigned char unk4BD[0x3];
-    int spellLevel;          // +0x4C0
-    int placeAtOwnerPending; // +0x4C4
-    Vector3f *corners;       // +0x4C8 (new Vector3f[4] in SetShape)
-    int areaEffectId;        // +0x4CC
+    int spellLevel;             // +0x4C0
+    int placeAtOwnerPending;    // +0x4C4
+    Vector3f *corners;          // +0x4C8 (new Vector3f[4] in SetShape)
+    int areaEffectId;           // +0x4CC
     int unk4D0;
-    int abilityId;         // +0x4D4
-    bool heartbeatPending; // +0x4D8
-    unsigned char unk4D9[0x3];
+    int abilityId;                            // +0x4D4
+    bool heartbeatPending;                    // +0x4D8
     int flags;                                // +0x4DC
     ECBase::ECDynArray<int> stampedGridCells; // +0x4E0
     // static_assert(sizeof(CCAreaOfEffectObject) == 0x4F0);

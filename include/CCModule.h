@@ -117,35 +117,32 @@ class CCModule : public CGameObject, public CResIFO
     void WriteToSave();                        // 0x005FEC00
     // data members at their offsets; the bytes between stay unidentified
     // until a function proves them
-    ArrivalPoint arrival; // +0xD0 (aligned to 16 after CResIFO ending at +0xCC)
-    int unk170;           // +0x170 (CCModule::Load 0x0060584C)
-    bool hasCampaignCif;  // +0x174 (CCArea::LoadLayout 0x0067F290)
-    unsigned char unk175[0x3];
+    ArrivalPoint arrival;                               // +0xD0 (aligned to 16 after CResIFO ending at +0xCC)
+    int unk170;                                         // +0x170 (CCModule::Load 0x0060584C)
+    bool hasCampaignCif;                                // +0x174 (CCArea::LoadLayout 0x0067F290)
     std::set<int> disabledEvents;                       // +0x178
     ECBase::ECDynArray<EventListener *> eventListeners; // +0x184
     unsigned char allowScriptDebugger;                  // +0x194
     unsigned char unk195;                               // +0x195
     unsigned char xpScale;                              // +0x196
-    unsigned char pad197;
-    ECBase::ECDynArray<TagIndexEntry> tagIndex; // +0x198
-    LocString loc1;                             // +0x1A8
-    LocString loc2;                             // +0x1D0
-    ECBase::ECString eventScriptName;           // +0x1F8 (CVirtualMachineCommands::HANDLEEVENT_STRING 0x00658A2D:
-                                                // ECString::operator= 0x004C2AB0 from it)
-    ECBase::ECString clientEventScriptName;     // +0x214
-    ECBase::ECString name;                      // +0x230 (CCModule::Load 0x00605552, ForScript_GetName 0x0051B370)
-    ECBase::ECString tag;                       // +0x24C
+    ECBase::ECDynArray<TagIndexEntry> tagIndex;         // +0x198
+    LocString loc1;                                     // +0x1A8
+    LocString loc2;                                     // +0x1D0
+    ECBase::ECString eventScriptName;       // +0x1F8 (CVirtualMachineCommands::HANDLEEVENT_STRING 0x00658A2D:
+                                            // ECString::operator= 0x004C2AB0 from it)
+    ECBase::ECString clientEventScriptName; // +0x214
+    ECBase::ECString name;                  // +0x230 (CCModule::Load 0x00605552, ForScript_GetName 0x0051B370)
+    ECBase::ECString tag;                   // +0x24C
     ECBase::ECDynArray<ECBase::ECString> extraEventScriptNames; // +0x268
     ECBase::ECDynArray<ECBase::ECString> clientScriptNames;     // +0x278
     ResRef startMovie;                                          // +0x288
-    unsigned char pad2C9[3];
-    CSAreaList *areaList;                              // +0x2CC
-    WStringMap<int> areaMap;                           // +0x2D0
-    ECBase::ECDynArray<AreaListEntry> addInAreaMaps;   // +0x2FC
-    Gff4::StructReader campaignStruct;                 // +0x30C
-    Gff4::ListReader areaListReader;                   // +0x31C
-    ECBase::ECDynArray<Gff4::ListReader> cifAreaLists; // +0x32C: the array the module loads its GFF lists into
-    int unk33C;                                        // +0x33C
+    CSAreaList *areaList;                                       // +0x2CC
+    WStringMap<int> areaMap;                                    // +0x2D0
+    ECBase::ECDynArray<AreaListEntry> addInAreaMaps;            // +0x2FC
+    Gff4::StructReader campaignStruct;                          // +0x30C
+    Gff4::ListReader areaListReader;                            // +0x31C
+    ECBase::ECDynArray<Gff4::ListReader> cifAreaLists;          // +0x32C: the array the module loads its GFF lists into
+    int unk33C;                                                 // +0x33C
     ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > linkedMiniMaps; // +0x340
     ECBase::ECString sharedCharAreaName; // +0x350 (CCModule::Load 0x006057DF)
     ECBase::ECString partyPicker;        // +0x36C (CCModule::Load 0x006057FD)
@@ -164,7 +161,5 @@ class CCModule : public CGameObject, public CResIFO
     ArmyControl *armyControl;            // +0x494
     TutorialControl *tutorialControl;    // +0x498
     unsigned char levelLoaded;           // +0x49C (CCModule::Load 0x006054A0)
-    unsigned char pad49D[3];
-    unsigned long loadTickCount; // +0x4A0 (CCModule::Load 0x00605861)
-    unsigned char unk4A4[0xC];
+    unsigned long loadTickCount;         // +0x4A0 (CCModule::Load 0x00605861)
 };
