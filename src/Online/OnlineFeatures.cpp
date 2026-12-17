@@ -525,16 +525,7 @@ void OnlineFeatures::OnPersonaNameSuggested(Fesl::TextList *suggestions, Fesl::N
     FUN_0041E260()->vf21(&request);
 }
 
-// FUNCTION: 0x00474A90
-OnlineFeatures::Achievement::Achievement(const OnlineFeatures::Achievement &src)
-    : name(src.name), group(src.group), isDefaultGroup(src.isDefaultGroup), id(src.id), rowIndex(src.rowIndex),
-      points(src.points), title(src.title), description(src.description), requirements(src.requirements),
-      howToUnlock(src.howToUnlock), strB8(src.strB8), unlockDate(src.unlockDate), icon(src.icon),
-      isUnlocked(src.isUnlocked), isSecret(src.isSecret), isOnline(src.isOnline), isNew(src.isNew),
-      requiredCount(src.requiredCount), currentCount(src.currentCount), tableFlag(src.tableFlag),
-      reserved11C(src.reserved11C), sortOrder(src.sortOrder)
-{
-}
+// FUNCTION: 0x00474A90 OnlineFeatures::Achievement::Achievement(const OnlineFeatures::Achievement &)
 
 // FUNCTION: 0x00474C10
 ECBase::ECDynArray<OnlineFeatures::Achievement *> *OnlineFeatures::GetAchievementList()
@@ -662,33 +653,7 @@ ECBase::ECString __cdecl ReadChildString(Gff4::Block *block, unsigned int offset
 }
 } // namespace Gff4
 
-// FUNCTION: 0x00475410
-OnlineFeatures::Achievement &OnlineFeatures::Achievement::operator=(const OnlineFeatures::Achievement &src)
-{
-    name = src.name;
-    group = src.group;
-    isDefaultGroup = src.isDefaultGroup;
-    id = src.id;
-    rowIndex = src.rowIndex;
-    points = src.points;
-    title = src.title;
-    description = src.description;
-    requirements = src.requirements;
-    howToUnlock = src.howToUnlock;
-    strB8 = src.strB8;
-    unlockDate = src.unlockDate;
-    icon = src.icon;
-    isUnlocked = src.isUnlocked;
-    isSecret = src.isSecret;
-    isOnline = src.isOnline;
-    isNew = src.isNew;
-    requiredCount = src.requiredCount;
-    currentCount = src.currentCount;
-    tableFlag = src.tableFlag;
-    reserved11C = src.reserved11C;
-    sortOrder = src.sortOrder;
-    return *this;
-}
+// FUNCTION: 0x00475410 OnlineFeatures::Achievement::operator=
 
 // FUNCTION: 0x00475530 std::_Copy_opt<OnlineRec24*,OnlineRec24*,std::forward_iterator_tag>
 

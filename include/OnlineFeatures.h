@@ -87,18 +87,15 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     class Achievement
     {
       public:
-        Achievement();                                  // 0x00474290
-        ~Achievement();                                 // 0x004743A0
-        Achievement(const Achievement &src);            // 0x00474A90
-        Achievement &operator=(const Achievement &src); // 0x00475410
+        Achievement();  // 0x00474290
+        ~Achievement(); // 0x004743A0
 
         ECBase::ECString name;        // +0x00
         ECBase::ECString group;       // +0x1C
         unsigned char isDefaultGroup; // +0x38
-        char pad39[3];
-        int id;                // +0x3C
-        unsigned int rowIndex; // +0x40
-        unsigned int points;   // +0x44
+        int id;                       // +0x3C
+        unsigned int rowIndex;        // +0x40
+        unsigned int points;          // +0x44
         // The texts the achievement screen shows under these names
         // (GUIAchievementInfo::Init: Title, Description, Requires, HowToUnlock,
         // UnlockedDate, Icon).
@@ -116,9 +113,8 @@ class OnlineFeatures : public Fesl::ConnectionListener,
         int requiredCount;             // +0x110
         unsigned int currentCount;     // +0x114
         unsigned char tableFlag;       // +0x118
-        char pad119[3];
-        unsigned int reserved11C; // +0x11C
-        unsigned int sortOrder;   // +0x120
+        unsigned int reserved11C;      // +0x11C
+        unsigned int sortOrder;        // +0x120
     };
 
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x00474500
