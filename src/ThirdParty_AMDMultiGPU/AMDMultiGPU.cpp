@@ -77,7 +77,7 @@ struct AtiVistaPrivateData
 
 // Checks whether the Windows major version is at least 6.
 // FUNCTION: 0x00A1E260
-int FUN_00A1E260()
+int AMDMultiGPU::IsWindowsVistaOrLater()
 {
     OSVERSIONINFOA info;
     int result = 0;
@@ -90,9 +90,9 @@ int FUN_00A1E260()
 // Opens the primary display adapter via D3DKMTOpenAdapterFromHdc.
 // File-local in the original TU, with an output pointer passed in EBX.
 // FUNCTION: 0x00A1E2D0
-static HRESULT FUN_00A1E2D0(PFN_EnumDisplayDevicesA pfnEnumDisplayDevicesA, D3DKMT_HANDLE *pAdapter,
-                            D3DDDI_VIDEO_PRESENT_SOURCE_ID *pVidPnSourceId,
-                            PFN_D3DKMTOpenAdapterFromHdc pfnOpenAdapterFromHdc)
+static HRESULT GetPrimaryAdapterHandle(PFN_EnumDisplayDevicesA pfnEnumDisplayDevicesA, D3DKMT_HANDLE *pAdapter,
+                                       D3DDDI_VIDEO_PRESENT_SOURCE_ID *pVidPnSourceId,
+                                       PFN_D3DKMTOpenAdapterFromHdc pfnOpenAdapterFromHdc)
 {
     *pAdapter = 0;
     *pVidPnSourceId = 0;
@@ -128,7 +128,7 @@ static HRESULT FUN_00A1E2D0(PFN_EnumDisplayDevicesA pfnEnumDisplayDevicesA, D3DK
 
 // Queries the AMD GPU count on Windows XP using GDI ExtEscape.
 // FUNCTION: 0x00A1E3D0
-int FUN_00A1E3D0(int *pGpuCount)
+int AMDMultiGPU::QueryGPUCountViaEscape(int *pGpuCount)
 {
     int result = 0;
     AtiEscapeInput input;
@@ -151,7 +151,7 @@ int FUN_00A1E3D0(int *pGpuCount)
 
 // Queries the AMD GPU count on Windows Vista+ using D3DKMTEscape.
 // FUNCTION: 0x00A1E480
-int FUN_00A1E480(int *pGpuCount)
+int AMDMultiGPU::EnumerateAdapters(int *pGpuCount)
 {
     HMODULE hUser32;
     HMODULE hGdi32;
@@ -201,7 +201,7 @@ int FUN_00A1E480(int *pGpuCount)
         return E_FAIL;
     }
 
-    if (FUN_00A1E2D0(query.enumDevices, &hAdapter, &vidPnSourceId, pfnOpenAdapter) != S_OK)
+    if (GetPrimaryAdapterHandle(query.enumDevices, &hAdapter, &vidPnSourceId, pfnOpenAdapter) != S_OK)
     {
         FreeLibrary(hUser32);
         FreeLibrary(hGdi32);
@@ -243,10 +243,10 @@ int AMDMultiGPU::GetGPUCount()
 {
     int local;
     int result;
-    if (FUN_00A1E260() == 1)
-        result = FUN_00A1E480(&local);
+    if (IsWindowsVistaOrLater() == 1)
+        result = EnumerateAdapters(&local);
     else
-        result = FUN_00A1E3D0(&local);
+        result = QueryGPUCountViaEscape(&local);
     if (result == 0 || local == 0)
         local = 1;
     return local;
