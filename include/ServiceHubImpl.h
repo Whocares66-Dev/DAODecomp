@@ -75,16 +75,16 @@ class ServiceHubImpl : public Fesl::ServiceHub
 
     virtual ~ServiceHubImpl();                               // slot 0: body 0x0042F830, scalar deleting 0x0042FFB0
     virtual Fesl::AccountService *GetService0();             // slot 1, 0x0042F930
-    virtual void *GetService8();                             // slot 2, 0x00866CA0
-    virtual void *GetService3();                             // slot 3 (folded getter of +0x78)
+    virtual Fesl::TxnService *GetService8();                 // slot 2, 0x00866CA0
+    virtual Fesl::TxnService *GetService3();                 // slot 3 (folded getter of +0x78)
     virtual Fesl::TxnService *GetService10();                // slot 4, 0x0086E100
     virtual void *GetService11();                            // slot 5, 0x0042F980
     virtual Fesl::ChunkService *GetService4();               // slot 6, 0x0042F950
     virtual Fesl::RankingService *GetService16();            // slot 7, 0x00844F90
-    virtual void *GetService17();                            // slot 8, 0x0042F9B0
-    virtual void *GetService9();                             // slot 9, 0x0042F970
-    virtual void *GetService15();                            // slot 10 (folded getter of +0xA8)
-    virtual void *GetService7();                             // slot 11, 0x0042F960
+    virtual Fesl::TxnService *GetService17();                // slot 8, 0x0042F9B0
+    virtual Fesl::TxnService *GetService9();                 // slot 9, 0x0042F970
+    virtual Fesl::TxnService *GetService15();                // slot 10 (folded getter of +0xA8)
+    virtual Fesl::TxnService *GetService7();                 // slot 11, 0x0042F960
     virtual void *GetManager3();                             // slot 12, 0x0042F9E0
     virtual void *GetManager4();                             // slot 13, 0x0042F9F0
     virtual void *GetManager6();                             // slot 14, 0x0042FA20
@@ -98,19 +98,19 @@ class ServiceHubImpl : public Fesl::ServiceHub
     virtual Fesl::TitleParametersImpl *GetTitleParameters(); // slot 22, 0x0042F920
     virtual void RemoveRegistrations(int value);             // slot 23, 0x00430B70
     virtual Fesl::AchievementService *GetService1();         // slot 24 (folded getter of +0x70)
-    virtual void *GetService2();                             // slot 25, 0x0042F940
-    virtual void *GetService5();                             // slot 26 (folded getter of +0x80)
+    virtual Fesl::TxnService *GetService2();                 // slot 25, 0x0042F940
+    virtual Fesl::TxnService *GetService5();                 // slot 26 (folded getter of +0x80)
     virtual Fesl::SystemService *GetService6();              // slot 27, 0x005CF910
     virtual void *GetService12();                            // slot 28, 0x0042F990
-    virtual void *GetService13();                            // slot 29, 0x00844FA0
-    virtual void *GetService14();                            // slot 30, 0x0042F9A0
+    virtual Fesl::TxnService *GetService13();                // slot 29, 0x00844FA0
+    virtual Fesl::TxnService *GetService14();                // slot 30, 0x0042F9A0
     virtual Fesl::TxnService *GetService18();                // slot 31 (folded getter of +0xB4)
 
     Fesl::HostResolverImpl *hostResolver;  // +0x004
     Fesl::IdleListener *listeners[16];     // +0x008, idled by Idle; cleared by RemoveListener
     char macAddress[0x20];                 // +0x048
     unsigned lastIdleTick;                 // +0x068, GetTickCount() of the last Idle
-    void *services[19];                    // +0x06C..+0x0B7
+    Fesl::TxnService *services[19];        // +0x06C..+0x0B7
     Fesl::ManagerBase *managers[9];        // +0x0B8..+0x0DB
     Fesl::AriesConnection *feslConnection; // +0x0DC
     TransactorImpl *feslTransactor;        // +0x0E0
