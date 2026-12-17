@@ -339,22 +339,23 @@ void CameraRig::FlagControllerBlocked()
 }
 
 // FUNCTION: 0x006C2950
-Math::Vector4f *CameraRig::GetBehaviourCentre(Math::Vector4f *out, CameraRigBehaviour *record)
+Math::Vector4f CameraRig::GetBehaviourCentre(CameraRigBehaviour *record)
 {
+    Math::Vector4f out;
     CameraRigBehaviour *r = record;
-    out->x = 0.0f;
-    out->y = 0.0f;
-    out->z = 0.0f;
+    out.x = 0.0f;
+    out.y = 0.0f;
+    out.z = 0.0f;
     CCObject *object = FindObject(r->objectId);
     if (object != 0)
     {
-        out->v = object->position.v;
+        out.v = object->position.v;
     }
     else
     {
-        out->v = r->focus.v;
+        out.v = r->focus.v;
     }
-    out->v = _mm_add_ps(out->v, r->targetOrOffset.v);
+    out.v = _mm_add_ps(out.v, r->targetOrOffset.v);
     return out;
 }
 
@@ -457,8 +458,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     static float s_zoomEaseAcceleration = 20.0f;
     Math::Vector4f targetSpherical(record->farSpherical.x, 0.0f, record->farSpherical.z);
     Math::Vector4f position(rawPosition.x, rawPosition.y, rawPosition.z);
-    Math::Vector4f centre;
-    GetBehaviourCentre(&centre, record);
+    Math::Vector4f centre = GetBehaviourCentre(record);
     Math::Vector4f delta;
     OrbitDisplacement(delta, position, centre);
     float yawVelocity = record->yawVelocity;
@@ -619,8 +619,7 @@ Math::Vector4f *CameraRig::GetOrbitCentre(Math::Vector4f *out)
     CameraRigBehaviour *record = FindBehaviour(BehaviourOrbit, 0);
     if (record != 0)
     {
-        Math::Vector4f centre;
-        out->v = GetBehaviourCentre(&centre, record)->v;
+        out->v = GetBehaviourCentre(record).v;
     }
     return out;
 }
@@ -654,13 +653,14 @@ bool CameraRig::HasOrbit()
 }
 
 // FUNCTION: 0x006C3270
-Math::Vector4f *CameraRig::GetOrbitPlace(Math::Vector4f *out)
+Math::Vector4f CameraRig::GetOrbitPlace()
 {
+    Math::Vector4f out;
     Math::Vector4f offset;
     Math::Vector4f centre;
     const Math::Vector4f *positionOffset = Vector3::FromSphericalVector(&offset, OrbitFarOffset());
     const Math::Vector4f *origin = GetOrbitCentre(&centre);
-    out->v = _mm_add_ps(positionOffset->v, origin->v);
+    out.v = _mm_add_ps(positionOffset->v, origin->v);
     return out;
 }
 
@@ -786,8 +786,7 @@ void CameraRig::UpdatePullIn(float dt)
     CameraRigBehaviour *behaviour = FindBehaviour(BehaviourOrbit, 0);
     if (behaviour != 0)
     {
-        Math::Vector4f centre;
-        GetBehaviourCentre(&centre, behaviour);
+        Math::Vector4f centre = GetBehaviourCentre(behaviour);
         World *w = g_clientExoApp->world;
         if (w != 0)
         {

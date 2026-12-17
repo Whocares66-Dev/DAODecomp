@@ -17,19 +17,19 @@ class CameraRig
   public:
     unsigned int AddBehaviour(int kind, int key); // 0x006C4430
     void ApplyPullInHit(const Math::Vector4f *hitPosition,
-                        float dt);                                                       // 0x006C32C0
-    void ClearBehaviours();                                                              // 0x006C4410
-    void ClearPullIn();                                                                  // 0x006C2350
-    CameraRigBehaviour *FindBehaviour(int kind, int key);                                // 0x006C2A90
-    CCObject *FindObject(unsigned int objectId);                                         // 0x006C2850
-    void FlagControllerBlocked();                                                        // 0x006C2930
-    Math::Vector4f *GetBehaviourCentre(Math::Vector4f *out, CameraRigBehaviour *record); // 0x006C2950
+                        float dt);                                 // 0x006C32C0
+    void ClearBehaviours();                                        // 0x006C4410
+    void ClearPullIn();                                            // 0x006C2350
+    CameraRigBehaviour *FindBehaviour(int kind, int key);          // 0x006C2A90
+    CCObject *FindObject(unsigned int objectId);                   // 0x006C2850
+    void FlagControllerBlocked();                                  // 0x006C2930
+    Math::Vector4f GetBehaviourCentre(CameraRigBehaviour *record); // 0x006C2950
     bool GetCutsceneCameraView(Math::Vector4f *outPosition, Quaternion *outOrientation,
                                float *outFov);               // 0x006C2320
     float GetObjectFade(unsigned int objectId);              // 0x006C2550
     Math::Vector4f *GetOrbitCentre(Math::Vector4f *out);     // 0x006C31A0
     Math::Vector4f *GetOrbitDirection(Math::Vector4f *out);  // 0x006C31F0
-    Math::Vector4f *GetOrbitPlace(Math::Vector4f *out);      // 0x006C3270
+    Math::Vector4f GetOrbitPlace();                          // 0x006C3270
     float GetOrbitRadius(CameraRigBehaviour *orbitRecord);   // 0x006C2360
     Math::Vector4f *GetShakeOffset();                        // 0x006C23E0
     float GetYawDegrees();                                   // 0x006C21C0

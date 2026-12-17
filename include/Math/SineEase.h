@@ -9,6 +9,6 @@ class SineEase
 {
   public:
     float operator()(const float &from, const float &to, float t); // 0x005CBC90
-    Vector4f *EaseVector(Vector4f *out, const __m128 *from, const Vector4f *to, float t);
+    Vector4f EaseVector(const __m128 *from, const Vector4f *to, float t);
 };
 } // namespace Math

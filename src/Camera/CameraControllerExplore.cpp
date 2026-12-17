@@ -167,7 +167,7 @@ void Camera::VectorEase::Start(const Math::Vector4f &from, const Math::Vector4f 
 }
 
 // FUNCTION: 0x0076EE60
-Math::Vector4f *Math::SineEase::EaseVector(Math::Vector4f *out, const __m128 *from, const Math::Vector4f *to, float t)
+Math::Vector4f Math::SineEase::EaseVector(const __m128 *from, const Math::Vector4f *to, float t)
 {
     float arg = t * Math::PI - Math::PI * 0.5f;
     float sine = sinf(arg);
@@ -178,7 +178,8 @@ Math::Vector4f *Math::SineEase::EaseVector(Math::Vector4f *out, const __m128 *fr
     offset.x = delta.x * fraction;
     offset.y = delta.y * fraction;
     offset.z = delta.z * fraction;
-    _mm_store_ps(&out->x, _mm_add_ps(*from, offset.v));
+    Math::Vector4f out;
+    _mm_store_ps(&out.x, _mm_add_ps(*from, offset.v));
     return out;
 }
 
@@ -333,8 +334,7 @@ bool CameraControllerExplore::IsTacticalViewClear(bool wide)
 {
     if (roomLevel)
         return true;
-    Math::Vector4f pos;
-    rig->GetOrbitPlace(&pos);
+    Math::Vector4f pos = rig->GetOrbitPlace();
     CameraRig *r = rig;
     if (r->IsSphereClear(&pos, wide))
     {
@@ -517,8 +517,7 @@ void Camera::VectorEase::Update(float dt)
             fraction = 1.0f;
             active = 0;
         }
-        Math::Vector4f buf;
-        current = *curve.EaseVector(&buf, &from.v, &to, fraction);
+        current = curve.EaseVector(&from.v, &to, fraction);
     }
 }
 
