@@ -2397,7 +2397,7 @@ CClientExoApp::CClientExoApp()
 }
 
 // FUNCTION: 0x005DCC20
-void *CClientExoApp::CreateInstance()
+CClientExoApp *CClientExoApp::CreateInstance()
 {
     if (g_clientExoApp == 0)
     {

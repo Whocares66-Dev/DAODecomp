@@ -103,9 +103,9 @@ class CClientExoApp : public SmartData::SmartObject
     virtual ~CClientExoApp(); // 0x005D9340 (the vftable slot 4 entry is the
                               // deleting destructor 0x005DB4A0)
 
-    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x005D4A50
-    static void *CreateInstance();       // 0x005DCC20
-    static void DestroyInstance();       // 0x005D42C0
+    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()    // StaticClassInfo 0x005D4A50
+    static CClientExoApp *CreateInstance(); // 0x005DCC20
+    static void DestroyInstance();          // 0x005D42C0
     // 0x00C327F4: the token root Initialize registers as "Objects" (0x10 bytes)
     static SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> s_objectsRoot;
     void SendLoadExternalSave(ECBase::ECString *path); // 0x005D6060
