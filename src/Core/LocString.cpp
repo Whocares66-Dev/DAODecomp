@@ -53,7 +53,7 @@ LocString &LocString::AssignText(const ECBase::ECString &text)
 }
 
 // FUNCTION: 0x004D1C50
-void *LocString::SetStringId(unsigned int stringId)
+LocString *LocString::SetStringId(unsigned int stringId)
 {
     Reset();
     this->stringId = stringId;

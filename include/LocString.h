@@ -20,7 +20,7 @@ class LocString
     void SetText(const ECBase::ECString &text);          // 0x004D1BB0: assigns through
                                                          // ECString::operator=(const ECString&) 0x004C2AB0
     LocString &AssignText(const ECBase::ECString &text); // 0x004D1C30: Reset, then SetText(text), return *this
-    void *SetStringId(unsigned int stringId);            // 0x004D1C50
+    LocString *SetStringId(unsigned int stringId);       // 0x004D1C50
     void Resolve() const;                                // 0x004D1D50
     unsigned char EnsureResolved() const;                // 0x004D1E90
     ECBase::ECString *GetText() const;                   // 0x004D1EB0
