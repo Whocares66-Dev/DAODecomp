@@ -49,7 +49,6 @@ class RigidBodyPrototype : public Graphics::IMemoryFootprint
     ECBase::ECDynArray<ShapePrototype *> shapes;        // +0x04
     ECBase::ECDynArray<JointPrototype *> joints;        // +0x14
     ECBase::ECDynArray<LinkedObjectPrototype *> linked; // +0x24
-    int unk34[3];                                       // +0x34
     Vector3f position;                                  // +0x40, 16 bytes, 16-aligned
     int bodyType;                                       // +0x50, -1 at construction (PhysicsObject reads it)
     bool collisionResponseEnabled;                      // +0x54, true at construction
